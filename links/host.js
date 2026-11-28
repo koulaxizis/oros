@@ -561,7 +561,8 @@
     // a new WooCommerce product (Publishing P2) is not idempotent either:
     // never sent a second way after a failure (it may have arrived)
     var once = !!(pl.once && writes) || (a.p === "woo" && reqs.some(function (r) { return r.m === "POST" && r.path === "/products"; })) ||
-      (a.p === "mlite" && reqs.some(function (r) { return r.m === "POST" && r.path === "/campaigns"; }));   // AS-ML: a draft is made once
+      (a.p === "mlite" && reqs.some(function (r) { return r.m === "POST" && r.path === "/campaigns"; })) ||   // AS-ML: a draft is made once
+      (a.p === "buffer" && reqs.some(function (r) { return r.body && typeof r.body.query === "string" && r.body.query.indexOf("mutation") === 0; }));   // AS-BF: so is a Buffer draft
     if (once && reqs.length > 1) return Promise.reject(err("bad"));
     // A write that must not happen twice (an invoicing provider issues a
     // tax document) is never retried another way after it was tried:

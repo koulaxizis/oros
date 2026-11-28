@@ -16,7 +16,7 @@
 //             1.14.2 contracts and 1.18.0 profile-requests / production routes only,
 //             RS_ROUTE: the contracts key, never ck/cs)
 //           POST /v1 { op: "ext", p: "tol", env: "test" | "live", key, reqs: [...] }
-//           POST /v1 { op: "ext", p: "mlite" | "mchimp" | "brevo" | "hubspot" | "pdrive" | "stripe" | "todoist" | "github" | "printful" | "raindrop" | "notion" | "ebank", key, reqs: [...] }
+//           POST /v1 { op: "ext", p: "mlite" | "mchimp" | "brevo" | "hubspot" | "pdrive" | "stripe" | "todoist" | "github" | "printful" | "buffer" | "raindrop" | "notion" | "ebank", key, reqs: [...] }
 //           POST /v1 { op: "ext", p: "trello" | "paypal", key, token, reqs: [...] }
 //           POST /v1 { op: "ext", p: "toggl" | "clockify", key, reqs: [...] }, { p: "harvest", key, token (the account id), reqs }
 //   Toggl https://api.track.toggl.com/api/v9<path> (Basic key:api_token), Clockify
@@ -331,7 +331,24 @@ function okCoupon(x) {
   if (x.email_restrictions !== undefined && !listOf(x.email_restrictions, 1, 1, okEmail)) return false;
   return x.description === undefined || (typeof x.description === "string" && x.description.length <= 200 && !/[\u0000-\u001f\u007f]/.test(x.description));
 }
+// AS-BF (Assistant wave 6b, AH-4b): Buffer's GraphQL API, the same three
+// queries as links/core.js (organizations, channels, one post saved as a
+// DRAFT); the text is one JSON string literal written as JSON.stringify
+// writes it (≤ 3,000 characters), so it cannot end early.
+const BF_ACCOUNT = "query{account{organizations{id name}}}";
+const BF_CHANNELS = /^query\{channels\(input:\{organizationId:"[a-f0-9]{24}"\}\)\{id name service\}\}$/;
+const BF_DRAFT = /^mutation\{createPost\(input:\{channelId:"[a-f0-9]{24}",text:("[\s\S]*"),schedulingType:automatic,mode:addToQueue,saveToDraft:true\}\)\{\.\.\. on PostActionSuccess\{post\{id\}\} \.\.\. on MutationError\{message\}\}\}$/;
+function okBfQuery(q) {
+  if (typeof q !== "string" || q.length > 20000) return false;
+  if (q === BF_ACCOUNT || BF_CHANNELS.test(q)) return true;
+  const m = BF_DRAFT.exec(q);
+  if (!m) return false;
+  let t;
+  try { t = JSON.parse(m[1]); } catch (e) { return false; }
+  return typeof t === "string" && t.trim().length > 0 && t.length <= 3000 && JSON.stringify(t) === m[1];
+}
 const WHOLE = {
+  bfq: (b) => "query" in b,   // AS-BF
   // AS-ML: a campaign draft names itself, its type and its one email
   mlcamp: (b) => "name" in b && "type" in b && "emails" in b,
   // Production Ledger 1.3+: the fields each write needs
@@ -702,6 +719,16 @@ export const PLATFORMS = {
       ["GET", /^\/time_entries$/, { from: DAY, to: DAY, page: NUM, per_page: TT_PER2000 }, null]
     ]
   },
+  // AS-BF (Assistant wave 6b, AH-4b): Buffer, the same row as links/core.js
+  buffer: {
+    root: "",
+    host: "api.buffer.com",
+    keys: { key: /^[A-Za-z0-9._-]{20,400}$/ },
+    auth: (b) => ["Authorization", "Bearer " + b.key],
+    allow: [
+      ["POST", /^\/$/, null, { query: "bfquery" }, "bfq"]
+    ]
+  },
   // AS-PF (Assistant wave 6, AH-5): Printful, read only, the same rows as links/core.js
   printful: {
     root: "",
@@ -788,6 +815,7 @@ function okVal(kind, v) {
   if (kind === "tolinv") return okInvoice(v);
   if (kind === "mlbatch") return listOf(v, 1, 50, okMlItem);
   if (kind === "mlcname") return mlText(v, 255);
+  if (kind === "bfquery") return okBfQuery(v);   // AS-BF
   if (kind === "mlctype") return v === "regular";
   if (kind === "mlcemails") return listOf(v, 1, 1, okMlEmail);
   if (kind === "mlcgroups") return listOf(v, 1, 20, (g) => typeof g === "string" && /^[0-9]{1,20}$/.test(g));
