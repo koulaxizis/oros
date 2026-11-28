@@ -65,7 +65,7 @@ test("a deleted folder that holds something on the other device stays there and 
   assert.equal(await A.read("/internal/Shared/new.txt"), "mine", "and A gets it back");
 });
 
-test("a tombstone never removes a folder this device made and never synced", async () => {
+test("a folder this device already had goes up again when another device deleted that name", async () => {
   const db = new BinDropbox();
   const A = await vaultDevice(db, "A");
   const B = await vaultDevice(db, "B");
@@ -74,12 +74,29 @@ test("a tombstone never removes a folder this device made and never synced", asy
   await B.sync();
   await A.rm("/internal/Mine");
   await A.sync();
-  // C has its own empty "Mine" from before it ever synced.
+  // C has its own empty "Mine" from before it ever synced: it is offered
+  // once, so it is local work and wins.
   const C = await vaultDevice(db, "C");
   C.dirs.add("/internal/Mine");
-  C.localStorage.setItem("oros-vault-dirs-seeded", "1");
   await C.sync();
-  assert.ok(has(C, "/internal/Mine"), "only noted, not removed");
+  assert.ok(has(C, "/internal/Mine"));
+  assert.ok(!(await cloudDoc(C)).dirs["/internal/Mine"].x);
+});
+
+test("a folder removed with its files reaches the others as a deletion, not only its files", async () => {
+  const db = new BinDropbox();
+  const A = await vaultDevice(db, "A");
+  const B = await vaultDevice(db, "B");
+  await A.write("/internal/Proj/a.txt", "a");
+  await A.sync();
+  await B.sync();
+  B.dirs.add("/internal/Proj");                  // a real disk keeps the folder when files go
+  await A.rm("/internal/Proj");
+  await A.sync();
+  assert.equal((await cloudDoc(A)).dirs["/internal/Proj"].x, 1);
+  await B.sync();
+  assert.equal(await B.read("/internal/Proj/a.txt"), null);
+  assert.ok(!has(B, "/internal/Proj"), "the emptied folder goes too");
 });
 
 test("an older orOS that rewrites the manifest without dirs deletes nothing; the folders go up again", async () => {

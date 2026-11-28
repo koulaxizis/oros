@@ -251,6 +251,7 @@
     Object.keys(lm.dirs || {}).forEach(function (p) {
       if ((p === path || p.indexOf(pre) === 0) && dirLive(lm.dirs[p])) known.push(p);
     });
+    if (path !== ROOT_PATH && known.indexOf(path) < 0) known.push(path);   // VD-DIR: a removed folder
     return Promise.all([walkFiles(path), walkDirs(path)]).then(function (r) {
       var found = r[0].concat(r[1].filter(function (d) { return d !== ROOT_PATH; }));
       var all = known.concat(found);
@@ -927,12 +928,9 @@
     });
     gone.forEach(function (p) {
       chain = chain.then(function () {
-        var was = lm.dirs[p];
-        if (!dirLive(was)) {                           // never synced here: only noted
-          lm.dirs[p] = cd[p];
-          setLocalManifest(lm);
-          return null;
-        }
+        // A folder this device holds and has not queued: deleted elsewhere
+        // (also one that was only there because of its files), it goes
+        // when it is empty.
         return FS().ls(p).then(function (list) { return list || []; },
                                function (e) { if (isMissing(e)) return null; throw e; })
           .then(function (list) {
@@ -1037,7 +1035,8 @@
         }, function (e) {
           if (isMissing(e)) {                          // deleted locally
             if (lm.files[path]) { delete lm.files[path]; stats.deleted++; emptied[path] = true; }
-            if (dirLive(lm.dirs[path])) lm.dirs[path] = { m: nowIso(), x: 1 };   // VD-DIR: a deleted folder
+            // VD-DIR: a deleted folder, listed or there because of its files.
+            if (dirLive(lm.dirs[path]) || (!lm.dirs[path] && !emptied[path] && hadFilesUnder(path, cloud))) lm.dirs[path] = { m: nowIso(), x: 1 };
             else gone[path] = true;
             done[path] = snap[path];
             return null;
@@ -1099,6 +1098,12 @@
   // device then read as a deletion.
   // (An idle check hands over this device's own list as the "cloud"
   // manifest, so the cloud-only list is added too.)
+  function hadFilesUnder(path, cloud) {
+    var pre = path + "/", cf = cloud.manifest.files;
+    for (var k in cf) { if (Object.prototype.hasOwnProperty.call(cf, k) && k.indexOf(pre) === 0) return true; }
+    return false;
+  }
+
   function keepEmptied(lm, gone) {
     var seen = {}, chain = Promise.resolve();
     Object.keys(gone).forEach(function (p) {
