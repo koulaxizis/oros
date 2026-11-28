@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.27.00
+- **Photo Lab compares before and after, and has a vectorscope.** Press \ (or the split button at the bottom, or View › Before / after) and drag the line: the picture as you opened it is on the left, as it is now on the right. In adjustment and filter dialogs the Before / after button compares without and with the change you are making. The new Scopes tab of the side panel shows a colour histogram and a vectorscope with the skin-tone line, and Levels shows a small vectorscope too.
+
 ## Version 9.26.00
 - **The Assistant does more in Budget, like Claude through orOS Gate.** It can make or change Budget's areas and categories, turn an entry that is really money between your own accounts into a transfer, bring accounts to your bank's real balances, and ask the banks for new bookings now. It needs Budget to be allowed to change. Each change shows on a card first and changes nothing until you apply it, and you can undo it from the change history. Routines never do these.
 
