@@ -860,6 +860,7 @@
       "hist.more": "and {n} more",
       "hist.noMod": "that app's part of the Assistant could not be loaded",
       "hist.kbKept": "the columns were changed since, so they were kept",
+      "bg.areas": "Budget's areas", "bg.cats": "Budget's categories", "bg.xfer": "An entry becomes a transfer", "bg.bal": "Account balances", "tool.bank": "Budget: new bookings from the banks", "hist.bgKept": "the entries were changed since, so they were kept",
       "hist.noStickies": "Sticky Notes is not running in this orOS window",
       "hist.k.add": "Added in {app}",
       "hist.k.change": "Changed in {app}",
@@ -1703,6 +1704,7 @@
       "hist.more": "και {n} ακόμη",
       "hist.noMod": "δεν φορτώθηκε το κομμάτι του Βοηθού για αυτή την εφαρμογή",
       "hist.kbKept": "οι στήλες άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
+      "bg.areas": "Οι τομείς του Budget", "bg.cats": "Οι κατηγορίες του Budget", "bg.xfer": "Μια εγγραφή γίνεται μεταφορά", "bg.bal": "Υπόλοιπα λογαριασμών", "tool.bank": "Budget: νέες κινήσεις από τις τράπεζες", "hist.bgKept": "οι εγγραφές άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
       "hist.noStickies": "οι Σημειώσεις δεν τρέχουν σε αυτό το παράθυρο του orOS",
       "hist.k.add": "Προσθήκη: {app}",
       "hist.k.change": "Αλλαγή: {app}",
@@ -3723,7 +3725,7 @@
                                             changes: chgApps.length > 0, creates: crIds, links: lkOn, partnerLinks: plOn, web: !!wmode && wmode !== "native", page: wmode === "native",
                                             actions: acts, history: hiOn,
                                             recipes: rcApps.map(function (a) { return a.id; }), rules: ruOn, newsletter: nlOn, cover: cvOn, openFile: fileOn, edits: edCats, rebuild: rbOn, house: rbOn, epub: rbOn, mockup: !builtin && !!installed().mockups,
-                                            lines: lineIds(apps), kbCols: kbColsOn(chgApps), files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode });
+                                            lines: lineIds(apps), kbCols: kbColsOn(chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode });
     if (ro) tools = tools.filter(function (x) { return !!RT_READ[x.name]; }).concat(builtin ? [] : RT.TOOLS);
     var system = C.systemPrompt({
       lang: LANG, now: Date.now(), chatOnly: !!data.set.chat, builtin: builtin, pre: preApps.length > 0,
@@ -3975,6 +3977,8 @@
     if (LINE_APPS[call.name]) return lineTool(c, call.name, call.args, apps);
     if (call.name === "kanban_add_columns") return kanbanColumns(c, call.args, apps);
     if (call.name === "kanban_add_board") return kanbanColumns(c, call.args, apps, "add_board");   // KB-BOARD
+    if (C.BUDGET_OPS[call.name]) return budgetTool(c, call.name, call.args, apps);   // AH-3
+    if (call.name === "budget_refresh") return bankNow(apps);
     if (call.name === "propose_entry") return Promise.resolve(proposeEntry(call.args));
     if (call.name === "open_file") return Promise.resolve(proposeOpenFile(c, call.args));
     if (call.name === "rebuild_in_layout") return Promise.resolve(proposeRebuild(c, call.args));
@@ -7422,6 +7426,16 @@
     if (mem.files) return filesUndo(mem.files);
     if (mem.woo) return shopUndo(mem.woo);   // AS-SHOP
     if (mem.cf) return cfUndo(mem.cf);
+    if (mem.bu) {   // AH-3: a Budget change of budgetTool
+      var GB = gateCore();
+      if (!GB || typeof GB.budgetUndo !== "function") return Promise.resolve(undoFail(t("hist.noMod")));
+      var rb = GB.budgetUndo(readStore(mem.key), mem.bu, now);
+      if (!rb.ok) return Promise.resolve(undoFail(rb.err));
+      if (!rb.n) return Promise.resolve(undoFail(t("hist.bgKept")));
+      if (!writeStore(mem.key, rb.data)) return Promise.resolve(undoFail(t("chg.storage")));
+      markAppDirty();
+      return Promise.resolve({ ok: true });
+    }
     if (mem.kb) {
       var G = gateCore();
       if (!G) return Promise.resolve(undoFail(t("hist.noMod")));
@@ -8083,6 +8097,69 @@
     return !!gateCore() && chgApps.some(function (a) { return a.id === "kanban"; });
   }
   function kbId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }   // = kanban.js uid
+  // AH-3 (Gate parity, Chris 2026-11-28): Budget's areas, categories,
+  // transfers and balances with the gate's own budgetWrite, after the
+  // user's yes on a card; budget_refresh = Budget's Update now.
+  function bgOn(chgApps) {
+    return !!gateCore() && typeof gateCore().budgetWrite === "function" && chgApps.some(function (a) { return a.id === "budget"; });
+  }
+  function bnOn(chgApps) {
+    var sh = shell();
+    return !!sh && typeof sh.__orosBankNow === "function" && !!gateCore() && chgApps.some(function (a) { return a.id === "budget"; });
+  }
+  function txId() {
+    var r = new Uint32Array(1);
+    crypto.getRandomValues(r);
+    return Date.now().toString(36) + (r[0] % 46656).toString(36);   // = budget.js newId (gate.js newTxId)
+  }
+  // Invoices' series whose payments come to Budget (= gate.js invSeries), or null.
+  function invSeriesHere() {
+    var sh = shell(), I = sh && sh.OrosInvoicesCore;
+    if (!I || typeof I.seriesList !== "function") return null;
+    try {
+      var d = typeof I.parse === "function" ? I.parse(localStorage.getItem("oros-invoices-data")) : null;
+      return I.seriesList(d).filter(function (x) { return x && typeof x.id === "string" && (x.kind === "inv" || x.kind === "rcpt"); })
+        .map(function (x) { return { id: x.id, prefix: String(x.prefix || ""), kind: x.kind }; });
+    } catch (e) { return null; }
+  }
+  function budgetTool(c, name, args, apps) {
+    var G = gateCore(), app = null, op = C.BUDGET_OPS[name];
+    changeApps(apps).forEach(function (x) { if (x.id === "budget") app = x; });
+    if (!app || !G || typeof G.budgetWrite !== "function") return Promise.resolve({ content: "Error: the user does not let the assistant change Budget.", err: 1 });
+    args = args && typeof args === "object" && !Array.isArray(args) ? args : {};
+    var key = "oros-budget-data", sh = shell();
+    function run() { return G.budgetWrite(op, readStore(key), args, Date.now(), txId, op === "areas" ? invSeriesHere() : undefined, (sh && sh.OrosBudgetLoans) || null); }
+    var test = run();
+    if (!test.ok) return Promise.resolve({ content: "Error: " + test.err + " Nothing was changed.", err: 1, ui: { k: "chgErr", app: app.name } });
+    var base = { k: "create", app: app.name, rows: [{ title: t("bg." + op), sub: String(test.text || "").slice(0, 300) }] };
+    return askCreate(app.name, base.rows, false).then(function (ok) {
+      if (!ok || ok.skip[0]) { base.st = "declined"; return { content: JSON.stringify({ done: "", note: "The user did not apply it. Nothing was changed." }), ui: base }; }
+      var res = run();   // again on what is stored now
+      if (!res.ok) { base.st = "failed"; base.msg = res.err; return { content: "Error: " + res.err + " Nothing was changed.", err: 1, ui: base }; }
+      if (!writeStore(key, res.data)) { base.st = "failed"; base.msg = t("chg.storage"); return { content: "Error: Budget could not be saved on the device (storage full?). Nothing was changed.", err: 1, ui: base }; }
+      markAppDirty();
+      var uid = newId();
+      remember(uid, { app: "budget", key: key, bu: res.undo }, { kind: "change", act: "edit", app: "budget", name: app.name, items: [t("bg." + op)] });
+      base.st = "done";
+      base.u = uid;
+      base.added = [0];
+      return { content: JSON.stringify({ app: "budget", done: res.text, ids: res.ids, note: "The user applied it. They can undo it." }), ui: base };
+    });
+  }
+  var bankLast = 0;
+  function bankNow(apps) {
+    var G = gateCore(), sh = shell(), ok = changeApps(apps).some(function (x) { return x.id === "budget"; });
+    if (!ok || !G || !sh || typeof sh.__orosBankNow !== "function") return Promise.resolve({ content: "Error: the user does not let the assistant change Budget.", err: 1 });
+    var now = Date.now(), last = 0;
+    try { var dv = JSON.parse(localStorage.getItem("oros-budget-bank-dev") || "null"); last = dv && typeof dv.t === "number" ? dv.t : 0; } catch (e) { last = 0; }
+    last = Math.max(last, bankLast);
+    if (last && now - last >= 0 && now - last < G.BANK_GAP) return Promise.resolve({ content: G.bankNowText({ gap: 1, last: last }, now).c, ui: { k: "bank" } });
+    bankLast = now;
+    return Promise.resolve(sh.__orosBankNow(20000)).then(function (r) {
+      var o = G.bankNowText(r, Date.now());
+      return { content: o.ok ? o.c : "Error: " + o.c, err: o.ok ? 0 : 1, ui: { k: "bank" } };
+    }, function () { return { content: "Error: the bank update failed on the device. Nothing was read.", err: 1, ui: { k: "bank" } }; });
+  }
   // op "add_board" (KB-BOARD): a new board, its name on the first row (unticked = nothing), then its columns
   function kanbanColumns(c, args, apps, op) {
     op = op === "add_board" ? op : "add_columns";
@@ -9081,6 +9158,7 @@
         else if (ui.k === "ghErr") txt = t("tool.ghErr", { repo: ui.repo || "" });
         else if (ui.k === "pf") txt = t("tool.pf", { what: t("pf.w." + (ui.what || "products")) });   // AS-PF
         else if (ui.k === "sb") txt = t("tool.sb", { tool: ui.tool || "", host: ui.host || "" });   // AS-SBR
+        else if (ui.k === "bank") txt = t("tool.bank");   // AH-3
         else if (ui.k === "sbErr") txt = t("tool.sbErr");
         else if (ui.k === "pfErr") txt = t("tool.pfErr");
         else if (ui.k === "toolErr" && /^(args|unknown|empty|off)$/.test(ui.why)) txt = t("tool.err." + ui.why, { name: ui.name || "" });
