@@ -14611,3 +14611,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** gate/gate.js, tests/gate-hot.test.js (new), whatsnew EN/EL, shell.js, OROS_BIBLE.md.
 - **Tests:** full `node --test tests/*.test.js`.
 - **Not tested:** a real closed copy from Chris's PC (checked after deploy).
+
+### 2026-11-28 — 9.32.00 — The Assistant records documents issued elsewhere (INV-EXT-AS, #1354)
+- **Why:** Chris 2026-11-28 22:13Z, parity routine card #3 «Ναι, με κάρτα Εφαρμογή» (gate-parity#3: the Assistant gets the gate's invoices_record).
+- **What:** INV-EXT-AS (Part II, next to AS-BUDGET-GATE): `core.TOOL_INV_RECORD` (switch `invRecord`, params = relay `inputSchema`), `invRecordTool` runs gate.js `invoicesRecord` with a card row per document (each can be left out, known ones greyed), again on what is stored after Apply; undo with gate.js `invoicesUndo`; never in routines; Budget areas only when Budget may be read. invoices_record left GATE_ONLY; shop_find/shop_change whys and the AS-SHOP text say GATE-SHOP was dropped (Chris 2026-11-23).
+- **Files:** assistant/{core.js, assistant.js, help.en.txt, help.el.txt}, i18n/de/{assistant.js, help/assistant.txt}, tests/assistant-invoices-record.test.js (new), tests/{gate-parity, assistant-actions}.test.js, whatsnew EN/EL, shell.js, OROS_BIBLE.md.
+- **Tests:** full `node --test tests/*.test.js` (one count check updated, then green); Playwright: Assistant and Settings pages load with no page errors.
+- **Not tested:** a real export from another provider through a live model; a real phone.
