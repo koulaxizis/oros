@@ -80,8 +80,7 @@ export const EXT_LIMITS = {
 const LIMITS_BY = {
   tol: { reqBytes: 64 * 1024, timeout: 65000, budget: 70000 },
   // a batch of subscribers (≤ 250 or 50 per request)
-  // a batch of subscribers, or one campaign draft with its HTML (AS-ML: ≤ 100,000 characters; RS_RELAY_BYTES says why not more)
-  mlite: { reqBytes: 256 * 1024 },
+  mlite: { reqBytes: 64 * 1024 },
   mchimp: { reqBytes: 64 * 1024 },
   brevo: { reqBytes: 64 * 1024 }
 };
@@ -96,7 +95,12 @@ function rsPush(p, reqs) {
   return p === "woo" && Array.isArray(reqs) && reqs.length === 1 && !!reqs[0] &&
     reqs[0].m === "POST" && (reqs[0].path === "/rs/contracts" || reqs[0].path === "/rs/production");
 }
-function bodyCap(p, reqs) { return rsPush(p, reqs) ? RS_RELAY_BYTES : lim(p, "reqBytes"); }
+// AS-ML: one MailerLite campaign draft with its HTML (≤ 100,000
+// characters), alone in its call, gets the same 256 KB for the same reason.
+function mlDraft(p, reqs) {
+  return p === "mlite" && Array.isArray(reqs) && reqs.length === 1 && !!reqs[0] && reqs[0].m === "POST" && reqs[0].path === "/campaigns";
+}
+function bodyCap(p, reqs) { return rsPush(p, reqs) || mlDraft(p, reqs) ? RS_RELAY_BYTES : lim(p, "reqBytes"); }
 // The largest "ext" request JSON a call can need (relay/core.js): its
 // request bodies, escaped once more inside the outer JSON.
 export function extCap(b) {

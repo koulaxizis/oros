@@ -91,3 +91,10 @@ test("the Assistant offers mailerlite only with an account, never in routines; a
   assert.match(accts, /lk\.list\("mlite"\)/);
   assert.match(accts, /return \{ id: a\.id, name: a\.name \|\| "" \};/);
 });
+
+test("the relay gives 256 KB only to a single draft call; subscriber batches stay at 64 KB", () => {
+  const big = C.mlReq(Object.assign({}, DRAFT, { html: "<p>" + "a".repeat(99000) + "</p>" })).req;
+  assert.ok(X.extCap({ p: "mlite", reqs: [big] }) >= 2 * X.RS_RELAY_BYTES);
+  assert.ok(X.extCap({ p: "mlite", reqs: [{ m: "POST", path: "/batch", body: {} }] }) < 2 * X.RS_RELAY_BYTES);
+  assert.ok(X.extCap({ p: "mlite", reqs: [big, big] }) < 2 * X.RS_RELAY_BYTES);
+});
