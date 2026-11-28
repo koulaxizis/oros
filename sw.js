@@ -537,6 +537,7 @@ var PRECACHE_URLS = [
   "todo/todo.css",
   "todo/todo.js",
   "todo/import.js",
+  "todo/fromtext.js",
   "todo/gtasks.js",
   "todo/search.js",
   "todo/platforms.js",
