@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.29.00
+- **Claude's changes that waited for orOS to open now say what became of them.** When orOS was closed and Claude asked for a change through the orOS Gate, Claude can now see afterwards whether it was made, or not and why (for example, a board with that name was already there), for 30 days. Waiting Kanban changes also name their board and the labels they add.
+
 ## Version 9.28.00
 - **The Assistant makes drafts in MailerLite and Buffer.** Add your MailerLite or Buffer account in Settings › Connected services, then ask for example for a newsletter draft for one of your MailerLite groups, or a post draft for one of your Buffer channels. The draft shows on a card first and is saved only when you press its button. The Assistant never sends, schedules, queues or publishes anything: you check the draft and send or share it yourself in MailerLite or Buffer. Routines do not make drafts.
 
