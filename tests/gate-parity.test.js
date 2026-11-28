@@ -16,7 +16,7 @@ test.before(async () => { R = await import("../relay/gate.js"); });
 function assistantTools() {
   return C.toolsFor({ data: 1, summary: 1, entries: 1, openFile: 1, rebuild: 1, house: 1, epub: 1, changes: 1, creates: ["todo"], links: 1,
                       partnerLinks: 1, actions: ["timer"], history: 1, edits: { writer: 1 }, recipes: ["layout"], newsletter: 1,
-                      cover: 1, rules: 1, web: 1, lines: ["budget", "invoices", "stock", "publish"], kbCols: 1, budget: 1, bankNow: 1, files: "write", fonts: 1, mockup: 1, shop: "write", github: 1, printful: 1, siteBridge: [{ name: "site_info", description: "x", schema: {} }], calc: 1, check: 1 });
+                      cover: 1, rules: 1, web: 1, lines: ["budget", "invoices", "stock", "publish"], kbCols: 1, budget: 1, bankNow: 1, files: "write", fonts: 1, mockup: 1, shop: "write", github: 1, printful: 1, mailerlite: 1, siteBridge: [{ name: "site_info", description: "x", schema: {} }], calc: 1, check: 1 });
 }
 
 // A tool on one side only: { twin: [tools on the other side that do the
@@ -54,6 +54,7 @@ const ASSISTANT_ONLY = {
   // AS-GH / AS-CALC (Assistant waves 5-6, Chris 2026-11-28)
   github_read: { why: "Claude reads GitHub with its own GitHub access; the gate reads and changes orOS, not GitHub." },
   printful_read: { why: "Claude reads Printful through its own access when the owner connects it; the gate reads and changes orOS, not Printful (AS-PF)." },
+  mailerlite: { why: "Claude makes MailerLite drafts through its own MailerLite connector; the gate reads and changes orOS, not MailerLite (AS-ML)." },
   site_bridge: { why: "Claude reaches the owner's sites through its own Site Bridge connector; the gate reads and changes orOS, not WordPress (AS-SBR)." },
   web_check: { why: "Claude checks sites with its own web tools; the gate reads and changes orOS, not the web." },
   calc: { why: "Claude computes with its own tools; the gate reads and changes orOS." },

@@ -80,7 +80,8 @@ export const EXT_LIMITS = {
 const LIMITS_BY = {
   tol: { reqBytes: 64 * 1024, timeout: 65000, budget: 70000 },
   // a batch of subscribers (≤ 250 or 50 per request)
-  mlite: { reqBytes: 64 * 1024 },
+  // a batch of subscribers, or one campaign draft with its HTML (AS-ML: ≤ 100,000 characters; RS_RELAY_BYTES says why not more)
+  mlite: { reqBytes: 256 * 1024 },
   mchimp: { reqBytes: 64 * 1024 },
   brevo: { reqBytes: 64 * 1024 }
 };
@@ -251,6 +252,18 @@ function okRsWork(x) {
   if (!rsDay(x.since) || !(x.release === "" || rsDay(x.release))) return false;
   return rsLong(x.note, 1000);
 }
+// AS-ML: a campaign draft's one email: subject, sender, HTML (≤ 100,000 characters)
+function mlText(v, max) { return typeof v === "string" && v.length > 0 && v.length <= max && !/[\u0000-\u001f\u007f]/.test(v); }
+function okMlEmail(x) {
+  if (!x || typeof x !== "object" || Array.isArray(x)) return false;
+  if (!("subject" in x) || !("from_name" in x) || !("from" in x)) return false;
+  return Object.keys(x).every((k) => {
+    if (k === "subject" || k === "from_name") return mlText(x[k], 255);
+    if (k === "from") return okEmail(x[k]);
+    if (k === "content") return typeof x[k] === "string" && x[k].length > 0 && x[k].length <= 100000;
+    return false;
+  });
+}
 function okMlItem(x) {
   if (!onlyKeys(x, ["method", "path", "body"]) || x.method !== "POST" || x.path !== "api/subscribers") return false;
   const b = x.body;
@@ -315,6 +328,8 @@ function okCoupon(x) {
   return x.description === undefined || (typeof x.description === "string" && x.description.length <= 200 && !/[\u0000-\u001f\u007f]/.test(x.description));
 }
 const WHOLE = {
+  // AS-ML: a campaign draft names itself, its type and its one email
+  mlcamp: (b) => "name" in b && "type" in b && "emails" in b,
   // Production Ledger 1.3+: the fields each write needs
   plrate: (b) => "key" in b && "from" in b && "net" in b,
   plpromo: (b) => "product_id" in b && "date" in b,
@@ -431,7 +446,9 @@ export const PLATFORMS = {
     allow: [
       ["GET", /^\/groups$/, { limit: LIM1000, page: NUM }, null],
       ["GET", /^\/groups\/[0-9]{1,20}\/subscribers$/, { "filter[status]": ML_ST, limit: LIM1000, cursor: CURSOR }, null],
-      ["POST", /^\/batch$/, null, { requests: "mlbatch" }]
+      ["POST", /^\/batch$/, null, { requests: "mlbatch" }],
+      // AS-ML (Assistant wave 6b): a campaign DRAFT, never scheduled or sent
+      ["POST", /^\/campaigns$/, null, { name: "mlcname", type: "mlctype", emails: "mlcemails", groups: "mlcgroups" }, "mlcamp"]
     ]
   },
   mchimp: {
@@ -766,6 +783,10 @@ function okVal(kind, v) {
     Object.keys(v).every((k) => (k === "length" || k === "width" || k === "height") && okVal("dec0", v[k]));
   if (kind === "tolinv") return okInvoice(v);
   if (kind === "mlbatch") return listOf(v, 1, 50, okMlItem);
+  if (kind === "mlcname") return mlText(v, 255);
+  if (kind === "mlctype") return v === "regular";
+  if (kind === "mlcemails") return listOf(v, 1, 1, okMlEmail);
+  if (kind === "mlcgroups") return listOf(v, 1, 20, (g) => typeof g === "string" && /^[0-9]{1,20}$/.test(g));
   if (kind === "mcmembers") return listOf(v, 1, 250, okMcMember);
   if (kind === "bvrows") return listOf(v, 1, 250, okBvRow);
   if (kind === "bvlist") return listOf(v, 1, 1, (n) => Number.isInteger(n) && n > 0 && n < 1e12);

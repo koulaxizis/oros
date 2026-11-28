@@ -651,6 +651,19 @@
   // MailerLite batch: only subscriber upserts, never "resubscribe" and
   // never a status other than "unsubscribed" (a new address starts
   // active; one that left can't be brought back from here).
+  // AS-ML: a campaign draft's one email: subject, sender, HTML (≤ 100,000 characters)
+  function mlText(v, max) { return typeof v === "string" && v.length > 0 && v.length <= max && !/[\u0000-\u001f\u007f]/.test(v); }
+  function okMlEmail(x) {
+    if (!x || typeof x !== "object" || Array.isArray(x)) return false;
+    var ks = Object.keys(x);
+    if (!has(x, "subject") || !has(x, "from_name") || !has(x, "from")) return false;
+    return ks.every(function (k) {
+      if (k === "subject" || k === "from_name") return mlText(x[k], 255);
+      if (k === "from") return okEmail(x[k]);
+      if (k === "content") return typeof x[k] === "string" && x[k].length > 0 && x[k].length <= 100000;
+      return false;
+    });
+  }
   function okMlItem(x) {
     if (!onlyKeys(x, ["method", "path", "body"]) || x.method !== "POST" || x.path !== "api/subscribers") return false;
     var b = x.body;
@@ -753,6 +766,8 @@
   }
   // Rules across a whole body (after the per-key checks).
   var WHOLE = {
+    // AS-ML: a campaign draft names itself, its type and its one email
+    mlcamp: function (b) { return has(b, "name") && has(b, "type") && has(b, "emails"); },
     // Production Ledger 1.3+: the fields each write needs
     plrate: function (b) { return has(b, "key") && has(b, "from") && has(b, "net"); },
     plpromo: function (b) { return has(b, "product_id") && has(b, "date"); },
@@ -934,7 +949,10 @@
     mlite: [
       ["GET", /^\/groups$/, { limit: LIM1000, page: NUM }, null],
       ["GET", /^\/groups\/[0-9]{1,20}\/subscribers$/, { "filter[status]": ML_ST, limit: LIM1000, cursor: CURSOR }, null],
-      ["POST", /^\/batch$/, null, { requests: "mlbatch" }]
+      ["POST", /^\/batch$/, null, { requests: "mlbatch" }],
+      // AS-ML (Assistant wave 6b): a campaign DRAFT, never scheduled or sent
+      // (no /schedule, /cancel or /actions path is allowed)
+      ["POST", /^\/campaigns$/, null, { name: "mlcname", type: "mlctype", emails: "mlcemails", groups: "mlcgroups" }, "mlcamp"]
     ],
     mchimp: [
       ["GET", /^\/ping$/, null, null],
@@ -1114,6 +1132,10 @@
     if (kind === "rspv") return v === 1 || v === 2;
     if (kind === "rsflows") return listOf(v, 0, RS_FLOWS, okRsFlow);
     if (kind === "mlbatch") return listOf(v, 1, 50, okMlItem);
+    if (kind === "mlcname") return mlText(v, 255);
+    if (kind === "mlctype") return v === "regular";
+    if (kind === "mlcemails") return listOf(v, 1, 1, okMlEmail);
+    if (kind === "mlcgroups") return listOf(v, 1, 20, function (g) { return typeof g === "string" && /^[0-9]{1,20}$/.test(g); });
     if (kind === "mcmembers") return listOf(v, 1, 250, okMcMember);
     if (kind === "bvrows") return listOf(v, 1, 250, okBvRow);
     if (kind === "bvlist") return listOf(v, 1, 1, function (n) { return isInt(n) && n > 0 && n < 1e12; });
