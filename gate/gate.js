@@ -3500,7 +3500,30 @@
     try { return typeof root.orosAssistApps === "function" ? root.orosAssistApps() : []; } catch (e) { return []; }
   }
   function appNames(list) { var n = {}; list.forEach(function (a) { n[a.id] = a.name; }); return n; }
-  function readStore(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  function readStore(k) {
+    try {
+      var v = localStorage.getItem(k);
+      if (v === null && carryAdopt(k)) v = localStorage.getItem(k);   // SY-CA
+      return v ? JSON.parse(v) : null;
+    } catch (e) { return null; }
+  }
+  // SY-CA (2026-11-28): an app never opened on this device has the
+  // cloud's copy of its data in the sync mailbox, not under its key;
+  // orOS Gate read nothing there (Chris's PC: 0 invoices, 52 in the
+  // mailbox). Before Claude reads, the copy of each app Claude may
+  // read moves to its key (orosSync.carryAdopt; only when the key is
+  // empty, so local data is never touched).
+  function carryAdopt(k) {
+    var S = root.orosSync;
+    try { return !!(S && typeof S.carryAdopt === "function" && S.carryAdopt(k)); } catch (e) { return false; }
+  }
+  function adoptCarried(ids) {
+    ids.forEach(function (id) {
+      var key = id === "montage" ? "oros-montage" : "oros-" + id + "-data", v = null;
+      try { v = localStorage.getItem(key); } catch (e) { return; }
+      if (v === null) carryAdopt(key);
+    });
+  }
 
   var summaryP = null;
   function summary() {
@@ -3534,6 +3557,7 @@
     var p = pref();
     var all = offered(), ok = allowed(all, p.lv), names = appNames(all), okIds = ok.map(function (a) { return a.id; });
     args = isObj(args) ? args : {};
+    adoptCarried(okIds);                    // SY-CA
     if (name === "list_apps") {
       return Promise.resolve({ ok: true, a: [], k: ok.length, c: JSON.stringify({
         apps: ok.map(function (a) {
@@ -3746,8 +3770,7 @@
     var I = root.OrosInvoicesCore;
     if (!I || typeof I.seriesList !== "function") return null;
     try {
-      var raw = null;
-      try { raw = localStorage.getItem("oros-invoices-data"); } catch (e0) { raw = null; }
+      var st = readStore("oros-invoices-data"), raw = st ? JSON.stringify(st) : null;   // SY-CA: also an Invoices never opened here
       var d = typeof I.parse === "function" ? I.parse(raw) : null;
       return I.seriesList(d).filter(function (x) { return x && SER_ID.test(x.id) && (x.kind === "inv" || x.kind === "rcpt"); })
         .map(function (x) { return { id: x.id, prefix: String(x.prefix || ""), kind: x.kind }; });

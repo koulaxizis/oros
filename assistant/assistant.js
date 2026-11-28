@@ -7325,7 +7325,7 @@
   function linkCands(apps) {
     var p = shell() || {}, ok = {};
     apps.forEach(function (a) { ok[a.id] = 1; });
-    function raw(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+    function raw(key) { var r = readStore(key); return r === null || r === undefined ? null : JSON.stringify(r); }   // SY-CA via readStore
     var SC = p.OrosStockCore || null, T = p.orosTimesheetCore || null, I = p.OrosInvoicesCore || null, src = {};
     try { if (ok.stock && SC && raw("oros-stock-data")) src.stock = SC.merge(JSON.parse(raw("oros-stock-data")), null); } catch (e) {}
     try { if (ok.timesheet && T && raw("oros-timesheet-data")) src.ts = T.parse(raw("oros-timesheet-data")); } catch (e) {}
@@ -7960,7 +7960,16 @@
   }
   function readStore(key) {
     if (key === "disk:flashcards") return fcMem ? JSON.parse(JSON.stringify(fcMem)) : null;
-    try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
+    try {
+      var v = localStorage.getItem(key);
+      // SY-CA: an app never opened on this device keeps the cloud's copy
+      // in the sync mailbox; it moves to its key before the read (= Gate).
+      if (v === null) {
+        var api = syncApi();
+        if (api && typeof api.carryAdopt === "function" && api.carryAdopt(key)) v = localStorage.getItem(key);
+      }
+      return JSON.parse(v);
+    } catch (e) { return null; }
   }
   function ymdNow() {
     var d = new Date();
@@ -8004,7 +8013,7 @@
       if (!ok) throw new Error("no core");
       var C = window.OrosCrmCore, OV = window.OrosCrmOverview, p = shell() || {};
       var data = C.norm(readStore("oros-crm-data"));
-      function raw(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+      function raw(key) { var r = readStore(key); return r === null || r === undefined ? null : JSON.stringify(r); }   // SY-CA via readStore
       var I = p.OrosInvoicesCore || null, SC = p.OrosStockCore || null, T = p.orosTimesheetCore || null;
       var inv = null, stock = null, ts = null;
       try { inv = I && raw("oros-invoices-data") ? I.parse(raw("oros-invoices-data")) : null; } catch (e) { inv = null; }
