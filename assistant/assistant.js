@@ -5941,12 +5941,16 @@
       var V = cfVault(), lim = path.split("/").length + depth, cloud = [];
       try { cloud = V ? V.remoteOnly(path) : []; } catch (e) { cloud = []; }
       cloud.forEach(function (e) {
-        if (!e || typeof e.path !== "string" || e.path.indexOf(path + "/") !== 0 || have[e.path] || e.path.split("/").length > lim) return;
+        if (!e || typeof e.path !== "string" || e.path.indexOf(path + "/") !== 0 || have[e.path]) return;
+        // GATE-PC2: a deeper cloud-only file still shows its folders down
+        // to this depth (a Drive folder holding only subfolders, such as
+        // Τιμολόγια/Έξοδα/<supplier>/…, listed empty at depth 1)
         var segs = e.path.slice(path.length + 1).split("/");
-        for (var i = 1; i < segs.length; i++) {
+        for (var i = 1; i < segs.length && i <= depth; i++) {
           var dp = path + "/" + segs.slice(0, i).join("/");
           if (!have[dp]) { have[dp] = 1; rows.push({ path: dp, dir: true }); }
         }
+        if (e.path.split("/").length > lim) return;
         have[e.path] = 1;
         rows.push({ path: e.path, dir: false, size: e.s || 0, mtime: e.m || 0, cloud: true });
       });
