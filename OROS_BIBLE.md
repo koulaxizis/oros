@@ -14525,3 +14525,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** todo/fromtext.js (new), todo.js, model.js, index.html, todo.css, help EN/EL, i18n/de (todo, help), i18n/apps.json + de/STATUS.md (generated), sw.js precache, whatsnew EN/EL, shell.js, OROS_BIBLE.md; tests todo-fromtext and todo-table (new).
 - **Tests:** full `node --test tests/*.test.js`; Playwright Chromium `?standalone` at 1280 and 360 px (paste, a photo read by Tesseract, a Chromium PDF, the table in a list and a smart list).
 - **Not tested:** a phone camera, Safari, HEIC, a real Assistant AI answer.
+
+### 2026-11-28 — 9.25.01 — Claude's file copy sends the names first (GATE-FAST, #1347)
+- **Why:** after #1314 the PC's orOS listed the whole Drive mirror (its `oros-vault-od` held `Drive/ckDesktop/Documents/Τιμολόγια/Έσοδα`), yet the closed Gate answered from a copy without it: one run over ~80,000 files uploaded contents before sending any index and orOS closed first. Chris approved proposal 1 (2026-11-28 17:51Z).
+- **What:** GATE-FAST (Part VI): a names-first index (`quick`, `fcQuick`) right after the walk when it has 200+ files and new paths (`fcNewPaths`, count + checksum in `oros-gate-fpaths`); known content links kept, others `pending`; the full index follows (`fcSend`). `oros-gate-fcopy` keeps only rows with content links. No relay change.
+- **Files:** gate/gate.js, shell.js, help/topics/whatsnew.en/el.txt; tests gate-fast (new).
+- **Tests:** full `node --test tests/*.test.js` (9706 pass before main 9.25.00 was merged in); gate tests re-run after.
+- **Not tested:** a real browser run over the real 80k-file mirror, the live relay.
