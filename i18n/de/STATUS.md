@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 53249 of 53298 (99%)
+- Strings: 53273 of 53322 (99%)
 - Help pages: 164 of 164 (100%)
 - Shown in the language list: yes
 
@@ -117,7 +117,7 @@ en and el); translators change them there, not in a pack.
 | pet | 100% | 106 / 106 |
 | petcare | 100% | 390 / 390 |
 | petworld | 100% | 256 / 256 |
-| photolab | 100% | 879 / 879 |
+| photolab | 100% | 903 / 903 |
 | pixel | 100% | 101 / 101 |
 | plants | 100% | 236 / 236 |
 | podcasts | 100% | 349 / 349 |
