@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.33.00
+- **Studio separates a song into vocals and instruments, on your device.** Select a clip and choose Separate…: it splits the song into vocals, drums, bass and the rest (or vocals and instrumental) with the Demucs model, and puts each part on its own track. The model (about 90 MB) is downloaded once when you first ask for it; nothing of your song is uploaded. It takes about a minute per minute of music on a computer, longer on a phone.
+
 ## Version 9.32.00
 - **The Assistant records invoices you issued elsewhere, like Claude through orOS Gate.** Give it an export or a list of invoices and receipts from another provider, and it records them in Invoices with their own numbers, never as drafts, and sends nothing to myDATA. It needs Invoices to be allowed to change. The card lists every document; untick the ones to leave out, and those Invoices already has are greyed and skipped. Nothing is saved until you apply it, and you can undo it from the change history. Routines never do this.
 
