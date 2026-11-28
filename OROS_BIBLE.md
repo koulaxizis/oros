@@ -14568,3 +14568,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** relay/gate.js, gate/gate.js, tests/gate-queue-results.test.js (new), tests/gate-queue-results-shell.test.js (new, real shell), whatsnew EN/EL, shell.js, OROS_BIBLE.md.
 - **Tests:** full `node --test tests/*.test.js`; real shell in Chromium (LANG=C.UTF-8, ?standalone): two queued kanban_add_board «Noxpress», the first made, the second refused as a duplicate, both outcomes sealed in `cqr`. Mail thread relay OK at 240739ef.
 - **Not tested:** a real phone, Safari, the deployed relay.
+
+### 2026-11-28 — 9.29.01 — Claude's live folder listing shows cloud-only subfolders (GATE-PC2, #1350)
+- **Why:** the Γλαρόλυκοι routine's live `files_list Drive/ckDesktop/Documents/Τιμολόγια` at depth 1 returned no entries (863 at depth 3), and Documents at depth 2 lacked Τιμολόγια, Εκδόσεις and Συμφωνητικά: `cfWalk` added on-demand (VD-ODB) files only when their own depth fitted, so folders that hold nothing local were never listed.
+- **What:** `cfWalk` in assistant/assistant.js adds every parent folder of a cloud-only file down to the asked depth (once each), then the file itself when it fits. Rule in Part VI (GATE-PC2), with the GATE-FAST bullet missing from 9.25.01.
+- **Files:** assistant/assistant.js, tests/gate-pc2.test.js (new), whatsnew EN/EL, shell.js, OROS_BIBLE.md.
+- **Tests:** full `node --test tests/*.test.js`.
+- **Not tested:** the live listing on Chris's PC (checked after deploy).
