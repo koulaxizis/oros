@@ -1757,7 +1757,7 @@ orosPack("de", "assistant", {
  "hist.k.delete": "Gelöscht in {app}",
  "hist.k.link": "Verknüpft in {app}",
  "hist.kbKept": "die Spalten wurden inzwischen geändert und bleiben, wie sie sind",
- "bg.areas": "Die Bereiche im Budget", "bg.cats": "Die Kategorien im Budget", "bg.xfer": "Ein Eintrag wird zur Umbuchung", "bg.bal": "Kontostände", "tool.bank": "Budget: neue Buchungen von den Banken", "hist.bgKept": "die Einträge wurden inzwischen geändert und blieben deshalb so",
+ "bg.areas": "Die Bereiche im Budget", "bg.cats": "Die Kategorien im Budget", "bg.xfer": "Ein Eintrag wird zur Umbuchung", "bg.bal": "Kontostände", "tool.bank": "Budget: neue Buchungen von den Banken", "hist.bgKept": "die Einträge wurden inzwischen geändert und blieben deshalb so", "iv.have": "Schon in Invoices", "iv.paid": "bezahlt", "hist.ivKept": "die Belege wurden inzwischen geändert und blieben deshalb so",
  "hist.more": "und {n} weitere",
  "hist.noMod": "der Teil des Assistenten für diese App konnte nicht geladen werden",
  "hist.noStickies": "Haftnotizen läuft nicht in diesem orOS-Fenster",
