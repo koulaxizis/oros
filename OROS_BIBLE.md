@@ -14508,3 +14508,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** assistant/core.js, gate/gate.js, help EN/EL/DE, whatsnew EN/EL, shell.js, OROS_BIBLE.md, tests (gate-parity, gate-act).
 - **Tests:** full `node --test tests/*.test.js`.
 - **Not tested:** a live Gate call from Claude.
+
+### 2026-11-28 — 9.24.00 — The Assistant reads the owner's sites through Site Bridge; tokens a month per routine (AS-SBR, AS-RT-MONTH)
+- **Why:** Chris 2026-11-28, approved Assistant plan W5 (Site Bridge connector, read only) and AH-10 (token cap per run and per month).
+- **What:** Assistant › Settings › Site Bridge connects to the owner's Hub (OAuth 2.1 + PKCE, CIMD client `assistant/site-bridge-client.json`, callback `assistant/sbr-done.html` on BroadcastChannel `oros-sbr`); only the Hub's readOnlyHint tools, as `site_bridge`; tokens sealed on this device only; routine switch `sb`. No plugin change: the Hub's allowed clients must list `https://useoros.online/`. Routines get `mtok` (tokens a month, all runs; skipped runs `st: skip`, one notice a month; Run now counts). Rules in Part II (AS-SBR, AS-RT-MONTH).
+- **Files:** assistant/core.js, assistant.js, routines.js, site-bridge-client.json (new), sbr-done.html + sbr-done.js (new), help EN/EL, i18n/de (assistant, help), i18n/apps.json + de/STATUS.md (generated), whatsnew EN/EL, shell.js, OROS_BIBLE.md; tests assistant-sitebridge and assistant-routine-month (new), gate-parity, assistant-calc, assistant-github, fonts-list.
+- **Tests:** full `node --test tests/*.test.js`; the Hub's ASM of glarolykoi.net read and accepted by `sbrAsm`; CORS preflight from useoros.online answered by the Hub (POST refused with "origin" until the owner allows the client).
+- **Not tested:** a full sign-in against the real Hub (needs the owner's allowed-clients entry and his WordPress login), a real routine month rollover.
