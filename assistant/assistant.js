@@ -175,6 +175,13 @@
       "rt.f.local": "May use a model on this computer",
       "rt.f.rounds": "Rounds of tool use at most",
       "rt.f.tok": "Tokens per run at most",
+      "rt.f.mtok": "Tokens per month at most, all runs together (0 = no limit)",
+      "rt.monthStop": "The run stopped: the routine's {n} tokens for this month are used up.",
+      "rt.month": "this month {n} of {max} tokens",
+      "rt.lastSkip": "Skipped {when}: {why}",
+      "rt.why.month": "this month's tokens are used up",
+      "rt.nMonth": "Routine paused for this month: {name}",
+      "rt.nMonthBody": "Its {n} tokens for this month are used up. It runs again next month, or raise the limit in the routine.",
       "rt.f.dev": "Runs on",
       "rt.f.devAny": "Any open device",
       "rt.f.devMe": "This device",
@@ -1008,6 +1015,13 @@
       "rt.f.local": "Μπορεί να χρησιμοποιεί μοντέλο σε αυτόν τον υπολογιστή",
       "rt.f.rounds": "Το πολύ γύροι με εργαλεία",
       "rt.f.tok": "Το πολύ tokens ανά εκτέλεση",
+      "rt.f.mtok": "Το πολύ tokens τον μήνα, όλες οι εκτελέσεις μαζί (0 = χωρίς όριο)",
+      "rt.monthStop": "Η εκτέλεση σταμάτησε: τελείωσαν τα {n} tokens της ρουτίνας για αυτόν τον μήνα.",
+      "rt.month": "αυτόν τον μήνα {n} από {max} tokens",
+      "rt.lastSkip": "Παραλείφθηκε {when}: {why}",
+      "rt.why.month": "τελείωσαν τα tokens του μήνα",
+      "rt.nMonth": "Η ρουτίνα σταμάτησε για αυτόν τον μήνα: {name}",
+      "rt.nMonthBody": "Τελείωσαν τα {n} tokens της για αυτόν τον μήνα. Τρέχει ξανά τον επόμενο μήνα, ή ανέβασε το όριο στη ρουτίνα.",
       "rt.f.dev": "Τρέχει σε",
       "rt.f.devAny": "Όποια συσκευή είναι ανοιχτή",
       "rt.f.devMe": "Αυτή τη συσκευή",
@@ -3782,7 +3796,11 @@
         }
         if (!res.tools.length) return null;
         // AS-RT (AH-10): a routine stops at its token budget
-        if (ro && rtCtx.tok >= rtCtx.r.tok) { note("info", t("rt.tokStop", { n: fmtNum(rtCtx.r.tok) })); rtCtx.cut = "tok"; return null; }
+        if (ro && rtCtx.tok >= rtCtx.lim) {
+          if (rtCtx.limM) { note("info", t("rt.monthStop", { n: fmtNum(rtCtx.r.mtok) })); rtCtx.cut = "month"; }
+          else { note("info", t("rt.tokStop", { n: fmtNum(rtCtx.r.tok) })); rtCtx.cut = "tok"; }
+          return null;
+        }
         return runTools(c, res.tools, apps).then(function (results) {
           c.msgs.push({ r: "tool", results: results });
           saveChat(c);
@@ -11585,7 +11603,10 @@
     else if (!run) parts.push(t("rt.never"));
     else if (run.st === "run") parts.push(t("rt.lastRun", { when: rtWhen(run.at) }));
     else if (run.st === "fail") parts.push(t("rt.lastFail", { when: rtWhen(run.at), why: rtWhy(run.why) }));
-    else parts.push(t("rt.lastOk", { when: rtWhen(run.at) }));
+    else if (run.st === "skip") parts.push(t("rt.lastSkip", { when: rtWhen(run.at), why: rtWhy(run.why) }));
+    else if (run.at) parts.push(t("rt.lastOk", { when: rtWhen(run.at) }));
+    else parts.push(t("rt.never"));
+    if (r.mtok) parts.push(t("rt.month", { n: fmtNum(RT.monthUsed(run, now)), max: fmtNum(r.mtok) }));   // AH-10
     var nx = r.on && !(data.rp && data.rp.on) ? RT.nextOcc(r.sched, now) : 0;
     if (nx) parts.push(t("rt.next", { when: rtWhen(nx) }));
     return parts.join(" · ");
@@ -11800,6 +11821,8 @@
     rounds.min = 1; rounds.max = RT.ROUNDS_MAX;
     var tok = field("rt-tok", t("rt.f.tok"), input("number", r.tok));
     tok.min = 5000; tok.step = 5000;
+    var mtok = field("rt-mtok", t("rt.f.mtok"), input("number", r.mtok || 0));   // AH-10
+    mtok.min = 0; mtok.step = 100000; mtok.max = RT.MTOK_MAX;
     var dev = field("rt-dev", t("rt.f.dev"), el("select", "dlg-input"));
     var me = devId(), devs = [];
     try { var cn = shell() && shell().orosContinue; devs = cn && typeof cn.devices === "function" ? cn.devices() || [] : []; } catch (e) { devs = []; }
@@ -11827,7 +11850,7 @@
         id: r.id, m: Math.max(Date.now(), (r0 ? r0.m : 0) + 1), at: r0 ? r0.at : Date.now(),
         name: name.value, text: text.value, file: file.value, refs: refs.value.split(/\n+/), sched: sched,
         apps: appCbs.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
-        prov: prov.value, model: r.model, rounds: +rounds.value, tok: +tok.value, dev: dev.value,
+        prov: prov.value, model: r.model, rounds: +rounds.value, tok: +tok.value, mtok: +mtok.value, dev: dev.value,
         on: on ? 1 : 0, local: local ? 1 : 0, web: web ? 1 : 0,
         cmp: cmp.value, kb: kb.value, kbc: kbc.value, gh: gh ? 1 : 0, pf: pf ? 1 : 0, sb: sb ? 1 : 0
       });
@@ -11967,6 +11990,16 @@
         }
         run = RT.claim(job.key, dev, now, prev);
         data.rr = data.rr || {};
+        // AH-10: the month's tokens are used up: this run is skipped
+        // (scheduled, file and Automations runs; Run now is the owner's
+        // own choice and still runs, and counts).
+        if (RT.monthLeft(r, prev, now) === 0) {
+          data.rr[job.id] = RT.skip(run, now, "month");
+          saveData();
+          rtNotice("rt:month:" + r.id + ":" + RT.monthOf(now), t("rt.nMonth", { name: r.name }), t("rt.nMonthBody", { n: fmtNum(r.mtok) }), RT.chatIdOf(r.id));
+          resolve({ ok: false, why: "month" });
+          return;
+        }
         data.rr[job.id] = run;
         saveData();
       }
@@ -11986,7 +12019,9 @@
           c.msgs.push({ r: "user", text: text, run: { id: r.id, key: String(job.key || ""), at: now, man: job.manual ? 1 : 0, auto: job.auto ? 1 : 0 } });
           saveChat(c);
           rtBroadcast(c.id);
-          rtCtx = { r: r, c: c, job: job, tok: 0, at: c.msgs.length - 1, run: run, cut: "", resolve: resolve };
+          var mLeft = job.manual ? -1 : RT.monthLeft(r, prev, now);   // AH-10
+          rtCtx = { r: r, c: c, job: job, tok: 0, at: c.msgs.length - 1, run: run, cut: "", resolve: resolve,
+                    lim: mLeft >= 0 && mLeft < r.tok ? mLeft : r.tok, limM: mLeft >= 0 && mLeft < r.tok };
           var keys = [data.set.prov, r.prov].concat(C.chainOrder(data)).filter(function (p, i, a) { return p && a.indexOf(p) === i && C.PROVIDERS[p] && !C.PROVIDERS[p].local && !C.PROVIDERS[p].device; });
           return Promise.all(keys.map(function (p) { return loadKey(p).catch(function () {}); })).then(function () {
             var keep = false;
@@ -12102,6 +12137,13 @@
         c.msgs.push({ r: "note", kind: "err", text: t("rt.stopped", { n: RT.FAIL_STOP }) });
         stopped = true;
       }
+      saveData();
+    } else if (x.tok > 0) {
+      // AH-10: Run now counts toward the month too
+      data.rr = data.rr || {};
+      var mr = RT.monthAdd(data.rr[x.r.id] || null, now, x.tok);
+      mr.m = Math.max(now, (mr.m || 0) + 1);
+      data.rr[x.r.id] = mr;
       saveData();
     }
     c.msgs.push({ r: "note", kind: "info", text: t("rt.done", { tok: fmtNum(x.tok) }) });
