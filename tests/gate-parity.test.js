@@ -16,7 +16,7 @@ test.before(async () => { R = await import("../relay/gate.js"); });
 function assistantTools() {
   return C.toolsFor({ data: 1, summary: 1, entries: 1, openFile: 1, rebuild: 1, house: 1, epub: 1, changes: 1, creates: ["todo"], links: 1,
                       partnerLinks: 1, actions: ["timer"], history: 1, edits: { writer: 1 }, recipes: ["layout"], newsletter: 1,
-                      cover: 1, rules: 1, web: 1, lines: ["budget", "invoices", "stock", "publish"], kbCols: 1, budget: 1, bankNow: 1, files: "write", fonts: 1, mockup: 1, shop: "write", github: 1, printful: 1, mailerlite: 1, buffer: 1, siteBridge: [{ name: "site_info", description: "x", schema: {} }], calc: 1, check: 1 });
+                      cover: 1, rules: 1, web: 1, lines: ["budget", "invoices", "stock", "publish"], kbCols: 1, budget: 1, bankNow: 1, invRecord: 1, files: "write", fonts: 1, mockup: 1, shop: "write", github: 1, printful: 1, mailerlite: 1, buffer: 1, siteBridge: [{ name: "site_info", description: "x", schema: {} }], calc: 1, check: 1 });
 }
 
 // A tool on one side only: { twin: [tools on the other side that do the
@@ -35,7 +35,7 @@ const GATE_ONLY = {
   kanban_move_cards: { twin: ["change_item"] },    // change_item action move
   kanban_change_card: { twin: ["change_item"] },
   // INV-EXT (Chris 2026-11-18 card «Νέο εργαλείο στο Gate»)
-  invoices_record: { why: "Recording a batch of documents issued at another provider is bookkeeping import Claude does from outside (an export of that provider); inside orOS the owner records one with Invoices › New › Record an invoice issued elsewhere." },
+  // invoices_record: the Assistant has it since INV-EXT-AS (Chris 2026-11-28)
   // GATE-FILES F2: the Assistant runs on the device and reads the live disk (files_read); a download link is for a cloud thread with orOS closed
   // ST-IMP (Chris 2026-11-21): the relay runs them as edit_in_app's create
   studio_import: { twin: ["edit_in_app"] },
@@ -47,10 +47,9 @@ const GATE_ONLY = {
 const ASSISTANT_ONLY = {
   web_search: { why: "Claude has its own web search; the gate reads and changes orOS, not the web." },
   read_page: { why: "Claude reads pages with its own tools." },
-  // AS-SHOP W1 (Chris 2026-11-23): the Gate twin is wave 2 (GATE-SHOP), with its own
-  // per-app level for the Shop app (read: shop_find, write: shop_change)
-  shop_find: { why: "Wave 2 (GATE-SHOP) offers it through the gate once the owner sets the Shop app; the Assistant reads the shop with this device's own shop key." },
-  shop_change: { why: "Wave 2 (GATE-SHOP) offers it through the gate once the owner sets the Shop app to write; until then only the owner's Apply on the device changes the shop." },
+  // AS-SHOP W1 (Chris 2026-11-23 20:55Z): no Gate twin (GATE-SHOP dropped)
+  shop_find: { why: "Claude reaches the shop with Site Bridge (Chris 2026-11-23: no gate twin); the Assistant reads the shop with this device's own shop key." },
+  shop_change: { why: "Claude reaches the shop with Site Bridge (Chris 2026-11-23: no gate twin, one write path to the shop); only the owner's Apply on the device changes the shop." },
   // AS-GH / AS-CALC (Assistant waves 5-6, Chris 2026-11-28)
   github_read: { why: "Claude reads GitHub with its own GitHub access; the gate reads and changes orOS, not GitHub." },
   printful_read: { why: "Claude reads Printful through its own access when the owner connects it; the gate reads and changes orOS, not Printful (AS-PF)." },

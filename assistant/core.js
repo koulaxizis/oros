@@ -3264,6 +3264,59 @@
     }
   };
   var BUDGET_OPS = { budget_areas: "areas", budget_categories: "cats", budget_transfer: "xfer", budget_balances: "bal" };
+  // INV-EXT-AS (gate parity, Chris 2026-11-28 card «Ναι, με κάρτα
+  // Εφαρμογή»): the gate's invoices_record, same name and arguments as
+  // relay/gate.js, run with gate/gate.js's invoicesRecord / invoicesUndo
+  // after the user's yes on a card (each document can be left out there).
+  var TOOL_INV_RECORD = {
+    name: "invoices_record",
+    description: "Records documents ISSUED ELSEWHERE (another invoicing provider, myDATA) in Invoices, at most 100 per call, checked all or none: each becomes an issued «recorded» document with its own series and number, never a draft, never numbered from orOS's series, never sent to myDATA or anyone. Use it for an export or list of another provider's documents the user gives you. A document whose number (or provider_uid) Invoices already has is skipped and listed, not refused. The client is matched as Invoices does (tax id, then name) or made. Amounts are decimal strings; withholding is the amount withheld (e.g. 20% of net) and total_payable, when given, must equal net + vat − withholding. paid records one payment of the whole amount payable (it does not go to Budget by itself). area: a Budget area name (budget_lines areas; only when the user lets you read Budget). The user sees every document on a card, may leave some out and applies it there; they can undo it. Returns the new document ids and the skipped ones.",
+    params: {
+      type: "object",
+      properties: {
+        documents: { type: "array", minItems: 1, maxItems: 100, items: {
+          type: "object",
+          properties: {
+            number: { type: "string", description: "Series and number as printed, e.g. \"ΤΠΥ0148\" (at most 40 characters)." },
+            date: { type: "string", description: "The issue day, YYYY-MM-DD." },
+            client: { type: "string", description: "The client's name on the document." },
+            client_vat_id: { type: "string", description: "The client's tax id (ΑΦΜ), if any." },
+            net: { type: "string", description: "Net amount, e.g. \"600.00\"." },
+            vat: { type: "string", description: "VAT amount, e.g. \"144.00\" (\"0\" when exempt)." },
+            withholding: { type: "string", description: "Amount withheld, e.g. \"120.00\"; left out = none." },
+            total_payable: { type: "string", description: "What the client pays (a check)." },
+            currency: { type: "string", description: "ISO code; EUR when left out." },
+            lines: { type: "array", maxItems: 50, items: {
+              type: "object",
+              properties: {
+                text: { type: "string", description: "The line's description (at most 500 characters)." },
+                qty: { type: "number", description: "1 when left out." },
+                price: { type: "string", description: "Unit price before VAT, e.g. \"25.00\"." },
+                vat_rate: { type: "number", description: "VAT %, e.g. 24." }
+              },
+              required: ["text"],
+              additionalProperties: false
+            }, description: "The printed lines, kept for the record (the totals are net and vat above)." },
+            paid: { type: "object", properties: {
+              method: { type: "string", enum: ["bank", "cash", "card", "iris", "paypal", "other"] },
+              date: { type: "string", description: "YYYY-MM-DD; the issue day when left out." }
+            }, required: ["method"], additionalProperties: false, description: "Paid in full: how and when." },
+            mark: { type: "string", description: "The myDATA ΜΑΡΚ, if any." },
+            mydata_type: { type: "string", description: "The myDATA document type, e.g. \"1.1\", \"2.1\", \"11.1\", \"11.2\"." },
+            provider_uid: { type: "string", description: "The provider's own id of the document (e.g. invoiceUid), to match it later." },
+            auth_code: { type: "string", description: "The provider's authentication code, if any." },
+            area: { type: "string", description: "A Budget area name (budget_lines areas)." },
+            source: { type: "string", description: "Where it was issued, e.g. \"timologisi.online\" (at most 60 characters)." },
+            note: { type: "string", description: "At most 2000 characters." }
+          },
+          required: ["number", "date", "client", "net", "vat"],
+          additionalProperties: false
+        } }
+      },
+      required: ["documents"],
+      additionalProperties: false
+    }
+  };
 
   var TOOL_KB_COLS = {
     name: "kanban_add_columns",
@@ -4640,6 +4693,7 @@
     if (opts.kbCols) out.push(TOOL_KB_COLS, TOOL_KB_BOARD);
     if (opts.budget) out.push(TOOL_BUDGET.budget_areas, TOOL_BUDGET.budget_categories, TOOL_BUDGET.budget_transfer, TOOL_BUDGET.budget_balances);   // AH-3
     if (opts.bankNow) out.push(TOOL_BUDGET.budget_refresh);
+    if (opts.invRecord) out.push(TOOL_INV_RECORD);   // INV-EXT-AS
     if (opts.data && opts.edits && Object.keys(opts.edits).length) out.push(readAppTool(Object.keys(opts.edits)), editTool(opts.edits));
     if (opts.recipes && opts.recipes.length && share()) out.push(recipeTool(opts.recipes));
     if (opts.newsletter) out.push(TOOL_NEWSLETTER, TOOL_NL_CHECK);
@@ -6285,7 +6339,7 @@
     labelHit: labelHit, filterLabel: filterLabel, isNoLabel: isNoLabel, WIDE: WIDE, LABEL_WIDE: LABEL_WIDE,
     parseMd: parseMd, parseInline: parseInline, linkKind: linkKind,
     systemPrompt: systemPrompt, chatTitle: chatTitle, monthKey: monthKey,
-    toolsFor: toolsFor, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
+    toolsFor: toolsFor, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
     DO_KINDS: DO_KINDS, normAction: normAction, HIST_DAYS: HIST_DAYS, HIST_MAX: HIST_MAX, histEntry: histEntry, histPrune: histPrune, histQuery: histQuery, histForModel: histForModel, undoPick: undoPick, UNDO_MAX: UNDO_MAX, canUndo: canUndo,
     CHAT_DIR: CHAT_DIR, chatPath: chatPath, chatFile: chatFile, parseChatFile: parseChatFile,
     normChat: normChat, mergeChat: mergeChat, msgSig: msgSig,

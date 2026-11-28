@@ -866,7 +866,7 @@
       "hist.more": "and {n} more",
       "hist.noMod": "that app's part of the Assistant could not be loaded",
       "hist.kbKept": "the columns were changed since, so they were kept",
-      "bg.areas": "Budget's areas", "bg.cats": "Budget's categories", "bg.xfer": "An entry becomes a transfer", "bg.bal": "Account balances", "tool.bank": "Budget: new bookings from the banks", "hist.bgKept": "the entries were changed since, so they were kept",
+      "bg.areas": "Budget's areas", "bg.cats": "Budget's categories", "bg.xfer": "An entry becomes a transfer", "bg.bal": "Account balances", "tool.bank": "Budget: new bookings from the banks", "hist.bgKept": "the entries were changed since, so they were kept", "iv.have": "Already in Invoices", "iv.paid": "paid", "hist.ivKept": "the documents were changed since, so they were kept",
       "hist.noStickies": "Sticky Notes is not running in this orOS window",
       "hist.k.add": "Added in {app}",
       "hist.k.change": "Changed in {app}",
@@ -1716,7 +1716,7 @@
       "hist.more": "και {n} ακόμη",
       "hist.noMod": "δεν φορτώθηκε το κομμάτι του Βοηθού για αυτή την εφαρμογή",
       "hist.kbKept": "οι στήλες άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
-      "bg.areas": "Οι τομείς του Budget", "bg.cats": "Οι κατηγορίες του Budget", "bg.xfer": "Μια εγγραφή γίνεται μεταφορά", "bg.bal": "Υπόλοιπα λογαριασμών", "tool.bank": "Budget: νέες κινήσεις από τις τράπεζες", "hist.bgKept": "οι εγγραφές άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
+      "bg.areas": "Οι τομείς του Budget", "bg.cats": "Οι κατηγορίες του Budget", "bg.xfer": "Μια εγγραφή γίνεται μεταφορά", "bg.bal": "Υπόλοιπα λογαριασμών", "tool.bank": "Budget: νέες κινήσεις από τις τράπεζες", "hist.bgKept": "οι εγγραφές άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "iv.have": "Υπάρχει ήδη στο Invoices", "iv.paid": "εξοφλημένο", "hist.ivKept": "τα παραστατικά άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
       "hist.noStickies": "οι Σημειώσεις δεν τρέχουν σε αυτό το παράθυρο του orOS",
       "hist.k.add": "Προσθήκη: {app}",
       "hist.k.change": "Αλλαγή: {app}",
@@ -3739,7 +3739,7 @@
                                             changes: chgApps.length > 0, creates: crIds, links: lkOn, partnerLinks: plOn, web: !!wmode && wmode !== "native", page: wmode === "native",
                                             actions: acts, history: hiOn,
                                             recipes: rcApps.map(function (a) { return a.id; }), rules: ruOn, newsletter: nlOn, cover: cvOn, openFile: fileOn, edits: edCats, rebuild: rbOn, house: rbOn, epub: rbOn, mockup: !builtin && !!installed().mockups,
-                                            lines: lineIds(apps), kbCols: kbColsOn(chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode });
+                                            lines: lineIds(apps), kbCols: kbColsOn(chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode });
     if (ro) tools = tools.filter(function (x) { return !!RT_READ[x.name]; }).concat(builtin ? [] : RT.TOOLS);
     var system = C.systemPrompt({
       lang: LANG, now: Date.now(), chatOnly: !!data.set.chat, builtin: builtin, pre: preApps.length > 0,
@@ -3992,6 +3992,7 @@
     if (call.name === "kanban_add_columns") return kanbanColumns(c, call.args, apps);
     if (call.name === "kanban_add_board") return kanbanColumns(c, call.args, apps, "add_board");   // KB-BOARD
     if (C.BUDGET_OPS[call.name]) return budgetTool(c, call.name, call.args, apps);   // AH-3
+    if (call.name === "invoices_record") return invRecordTool(c, call.args, apps);   // INV-EXT-AS
     if (call.name === "budget_refresh") return bankNow(apps);
     if (call.name === "propose_entry") return Promise.resolve(proposeEntry(call.args));
     if (call.name === "open_file") return Promise.resolve(proposeOpenFile(c, call.args));
@@ -7582,6 +7583,19 @@
       markAppDirty();
       return Promise.resolve({ ok: true });
     }
+    if (mem.iv) {   // INV-EXT-AS: documents of invRecordTool
+      var GI = gateCore();
+      if (!GI || typeof GI.invoicesUndo !== "function") return Promise.resolve(undoFail(t("hist.noMod")));
+      return coreOf("OrosInvoicesCore", "../invoices/core.js").then(function (IC) {
+        if (!IC) return undoFail(t("hist.noMod"));
+        var ri = GI.invoicesUndo(IC, readStore(mem.key), mem.iv, now);
+        if (!ri.ok) return undoFail(t("hist.noMod"));
+        if (!ri.n) return undoFail(t("hist.ivKept"));
+        if (!writeStore(mem.key, ri.data)) return undoFail(t("chg.storage"));
+        markAppDirty();
+        return { ok: true };
+      });
+    }
     if (mem.kb) {
       var G = gateCore();
       if (!G) return Promise.resolve(undoFail(t("hist.noMod")));
@@ -8291,6 +8305,56 @@
       base.added = [0];
       return { content: JSON.stringify({ app: "budget", done: res.text, ids: res.ids, note: "The user applied it. They can undo it." }), ui: base };
     });
+  }
+  // INV-EXT-AS (gate parity, Chris 2026-11-28 card «Ναι, με κάρτα
+  // Εφαρμογή»): invoices_record with the gate's own invoicesRecord. One
+  // card row per document (those Invoices has already shown greyed); the
+  // ticked ones are checked again on what is stored after the user's yes.
+  function ivOn(chgApps) {
+    return !!gateCore() && typeof gateCore().invoicesRecord === "function" && chgApps.some(function (a) { return a.id === "invoices"; });
+  }
+  function invRecordTool(c, args, apps) {
+    var G = gateCore(), app = null;
+    changeApps(apps).forEach(function (x) { if (x.id === "invoices") app = x; });
+    if (!app || !G || typeof G.invoicesRecord !== "function") return Promise.resolve({ content: "Error: the user does not let the assistant change Invoices.", err: 1 });
+    args = args && typeof args === "object" && !Array.isArray(args) ? args : {};
+    var key = "oros-invoices-data", bgRead = readableApps().some(function (a) { return a.id === "budget"; });
+    return coreOf("OrosInvoicesCore", "../invoices/core.js").then(function (IC) {
+      if (!IC) return { content: "Error: Invoices could not be loaded; try again in a moment. Nothing was recorded.", err: 1 };
+      function run(a) { return G.invoicesRecord(IC, readStore(key), bgRead ? readStore("oros-budget-data") : null, a, Date.now()); }
+      var test = run(args);
+      if (!test.ok) return { content: "Error: " + test.err + " Nothing was recorded.", err: 1, ui: { k: "chgErr", app: app.name } };
+      if (!test.data) return { content: JSON.stringify({ recorded: [], skipped: test.skipped, note: "Nothing new: every document is in Invoices already." }) };
+      var docs = args.documents, why = {};
+      test.skipped.forEach(function (k) { why[k.i] = k; });
+      var rows = docs.map(function (e, i) {
+        var w = e.withholding ? " − " + e.withholding : "";
+        var row = { title: String(e.number || "") + " · " + String(e.client || ""), sub: [e.date, e.net + " + " + e.vat + w + " " + (e.currency || "EUR"), e.paid ? t("iv.paid") : ""].filter(Boolean).join(" · ").slice(0, 300) };
+        if (why[i]) { row.same = 1; row.sub = t("iv.have"); }
+        return row;
+      });
+      var base = { k: "create", app: app.name, rows: rows };
+      return askCreate(app.name, rows, false).then(function (ok) {
+        if (!ok) { base.st = "declined"; return { content: JSON.stringify({ recorded: [], note: "The user did not record them. Nothing was changed." }), ui: base }; }
+        var pick = [], at = [];
+        docs.forEach(function (e, i) { if (!ok.skip[i]) { pick.push(e); at.push(i); } });
+        if (!pick.length) { base.st = "declined"; return { content: JSON.stringify({ recorded: [], note: "The user left every document out. Nothing was changed." }), ui: base }; }
+        var res = run({ documents: pick });   // again on what is stored now
+        if (!res.ok) { base.st = "failed"; base.msg = res.err; return { content: "Error: " + res.err + " Nothing was recorded.", err: 1, ui: base }; }
+        var back = function (o) { return Object.assign({}, o, { i: at[o.i] }); };
+        var ids = res.ids.map(back), skipped = test.skipped.concat(res.skipped.map(back)), left = [];
+        docs.forEach(function (e, i) { if (ok.skip[i] && !why[i]) left.push({ i: i, number: String(e.number || "") }); });
+        if (!res.data) { base.st = "declined"; return { content: JSON.stringify({ recorded: [], skipped: skipped, left_out: left, note: "Nothing new: every document is in Invoices already." }), ui: base }; }
+        if (!writeStore(key, res.data)) { base.st = "failed"; base.msg = t("chg.storage"); return { content: "Error: Invoices could not be saved on the device (storage full?). Nothing was recorded.", err: 1, ui: base }; }
+        markAppDirty();
+        var uid = newId();
+        remember(uid, { app: "invoices", key: key, iv: res.undo }, { kind: "add", app: "invoices", name: app.name, items: ids.map(function (o) { return o.number; }) });
+        base.st = "done";
+        base.u = uid;
+        base.added = ids.map(function (o) { return o.i; });
+        return { content: JSON.stringify({ app: "invoices", recorded: ids, skipped: skipped, left_out: left, note: "The user applied it. They can undo it." }), ui: base };
+      });
+    }, function () { return { content: "Error: Invoices could not be loaded; try again in a moment. Nothing was recorded.", err: 1 }; });
   }
   var bankLast = 0;
   function bankNow(apps) {
