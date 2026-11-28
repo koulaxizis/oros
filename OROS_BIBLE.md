@@ -14499,3 +14499,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** montage/vad.js (new), montage/listen.js (new), montage/asr.js, core.js, export.js, montage.js, notes/notes.js + notes.css, assistant/assistant.js, modelfetch.js (same as #1327), vendor/ort (WebGPU build, unmodified) + LICENSE, help EN/EL/DE (Montage, Notes, Assistant), i18n/de (montage, notes, assistant, shell), CREDITS.md, shell.js credits, translations.js, sw.js precache (vad.js, listen.js, modelfetch.js), whatsnew EN/EL, OROS_BIBLE.md; tests vad, montage-silences, dictate, modelfetch (new), assistant-voice.
 - **Tests:** full `node --test tests/*.test.js`; Chromium with a fake microphone: Montage Remove silences at 360 px (37 s → 4 pauses, 6.8 s), Greek subtitles through VAD windows, Notes Dictate (base), Assistant phrase by phrase (base; English orOS + Greek browser → Greek), Whisper small files from oros-models-large hash-checked and loaded on the WebGPU build (SwiftShader); small vs base on the same Greek clip (CPU onnxruntime): small far better on numbers.
 - **Not tested:** a real GPU (speed of Whisper small), a real microphone, phones, Safari/Firefox, long dictations.
+
+### 2026-11-28 — 9.23.01 — file_hash as a Gate read tool (AS-GHASH, #1343)
+- **Why:** Chris 2026-11-28, approved Assistant plan (Gate ↔ Assistant parity): the Assistant's `file_hash` gets its Gate twin.
+- **What:** `file_hash` in `C.GATE_TOOLS` (right after `files_read`, same order as gate.js `ACT_TOOLS`), in gate.js `FILE_READ` and in the read-only hint set; no relay change. Rule in Part II (AS-CALC, AS-GHASH).
+- **Files:** assistant/core.js, gate/gate.js, help EN/EL/DE, whatsnew EN/EL, shell.js, OROS_BIBLE.md, tests (gate-parity, gate-act).
+- **Tests:** full `node --test tests/*.test.js`.
+- **Not tested:** a live Gate call from Claude.

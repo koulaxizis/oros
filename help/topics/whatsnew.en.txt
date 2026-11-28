@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.23.01
+- **Claude can check a file's fingerprint through orOS Gate.** `file_hash` (the SHA-256 and size of a file on the orOS disk) is now a Gate read tool too, so Claude and the Assistant compare downloads and backups the same way. It only reads.
+
 ## Version 9.23.00
 - **Dictation in Notes.** `Dictate` (the first button of the formatting bar) writes what you say at the cursor, phrase by phrase, while you keep talking. It stops when you tap it or stop speaking. One `Undo` takes the whole dictation out again.
 - **Remove silences in Montage.** It finds the pauses in the main row's speech, says how many and how long, and cuts them in one edit. Automatic subtitles now listen only where someone speaks.
