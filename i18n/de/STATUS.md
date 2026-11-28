@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 53082 of 53131 (99%)
+- Strings: 53174 of 53223 (99%)
 - Help pages: 164 of 164 (100%)
 - Shown in the language list: yes
 
@@ -16,7 +16,7 @@ en and el); translators change them there, not in a pack.
 
 | App | Translated | Strings |
 |---|---|---|
-| assistant | 99% | 2618 / 2619 |
+| assistant | 99% | 2672 / 2673 |
 | atelier | 100% | 1534 / 1534 |
 | aura | 100% | 84 / 84 |
 | automations | 100% | 337 / 337 |
@@ -101,7 +101,7 @@ en and el); translators change them there, not in a pack.
 | minimalism | 100% | 1492 / 1492 |
 | mixer | 100% | 59 / 59 |
 | mockups | 97% | 798 / 819 |
-| montage | 100% | 384 / 384 |
+| montage | 100% | 401 / 401 |
 | mood | 100% | 256 / 256 |
 | museum | 100% | 46 / 46 |
 | music | 100% | 705 / 705 |
@@ -109,7 +109,7 @@ en and el); translators change them there, not in a pack.
 | netizen | 100% | 175 / 175 |
 | newsletter | 100% | 1061 / 1061 |
 | nonogram | 100% | 70 / 70 |
-| notes | 100% | 293 / 293 |
+| notes | 100% | 308 / 308 |
 | oracle | 100% | 38 / 38 |
 | orbit | 100% | 158 / 158 |
 | pad | 100% | 307 / 307 |
@@ -139,10 +139,10 @@ en and el); translators change them there, not in a pack.
 | rps | 100% | 60 / 60 |
 | scanpdf | 100% | 558 / 558 |
 | scores | 100% | 147 / 147 |
-| settings | 100% | 2130 / 2130 |
+| settings | 100% | 2134 / 2134 |
 | share | 100% | 222 / 222 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1701 / 1701 |
+| shell | 100% | 1703 / 1703 |
 | shop | 100% | 102 / 102 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
