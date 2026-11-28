@@ -332,6 +332,18 @@
       apps: ["assistant"],
       probe: "/stores"
     },
+    // AS-BF (Assistant wave 6b, AH-4b): Buffer, for the Assistant: the
+    // channels, and posts saved as drafts only (the owner queues,
+    // schedules or shares them in Buffer). A personal API key (Bearer).
+    buffer: {
+      name: "Buffer",
+      site: false,
+      host: "api.buffer.com",
+      root: "",
+      keys: [{ k: "key", re: /^[A-Za-z0-9._-]{20,400}$/ }],
+      apps: ["assistant"],
+      probe: { m: "POST", path: "/", body: { query: "query{account{organizations{id name}}}" } }   // = BF_ACCOUNT below
+    },
     // Newsletter wave E4: products from a Shopify shop through its
     // Storefront API (GraphQL, the public Storefront access token the
     // shop owner makes in a Headless or custom app). Read-only by
@@ -651,6 +663,19 @@
   // MailerLite batch: only subscriber upserts, never "resubscribe" and
   // never a status other than "unsubscribed" (a new address starts
   // active; one that left can't be brought back from here).
+  // AS-ML: a campaign draft's one email: subject, sender, HTML (≤ 100,000 characters)
+  function mlText(v, max) { return typeof v === "string" && v.length > 0 && v.length <= max && !/[\u0000-\u001f\u007f]/.test(v); }
+  function okMlEmail(x) {
+    if (!x || typeof x !== "object" || Array.isArray(x)) return false;
+    var ks = Object.keys(x);
+    if (!has(x, "subject") || !has(x, "from_name") || !has(x, "from")) return false;
+    return ks.every(function (k) {
+      if (k === "subject" || k === "from_name") return mlText(x[k], 255);
+      if (k === "from") return okEmail(x[k]);
+      if (k === "content") return typeof x[k] === "string" && x[k].length > 0 && x[k].length <= 100000;
+      return false;
+    });
+  }
   function okMlItem(x) {
     if (!onlyKeys(x, ["method", "path", "body"]) || x.method !== "POST" || x.path !== "api/subscribers") return false;
     var b = x.body;
@@ -752,7 +777,30 @@
     return n;
   }
   // Rules across a whole body (after the per-key checks).
+  // AS-BF (Assistant wave 6b, AH-4b): Buffer's GraphQL API, three queries
+  // only, exactly as assistant/core.js bfReq builds them: the account's
+  // organizations, one organization's channels, and one post saved as a
+  // DRAFT on one channel (never queued for sharing, scheduled or shared).
+  // Ids are 24 hex; the text is one JSON string literal (≤ 3,000
+  // characters) that must be written the way JSON.stringify writes it,
+  // so it cannot end early and add anything to the query.
+  var BF_ACCOUNT = "query{account{organizations{id name}}}";
+  var BF_CHANNELS = /^query\{channels\(input:\{organizationId:"[a-f0-9]{24}"\}\)\{id name service\}\}$/;
+  var BF_DRAFT = /^mutation\{createPost\(input:\{channelId:"[a-f0-9]{24}",text:("[\s\S]*"),schedulingType:automatic,mode:addToQueue,saveToDraft:true\}\)\{\.\.\. on PostActionSuccess\{post\{id\}\} \.\.\. on MutationError\{message\}\}\}$/;
+  var BF_TEXT_MAX = 3000;
+  function okBfQuery(q) {
+    if (typeof q !== "string" || q.length > 20000) return false;
+    if (q === BF_ACCOUNT || BF_CHANNELS.test(q)) return true;
+    var m = BF_DRAFT.exec(q), t;
+    if (!m) return false;
+    try { t = JSON.parse(m[1]); } catch (e) { return false; }
+    return typeof t === "string" && t.trim().length > 0 && t.length <= BF_TEXT_MAX && JSON.stringify(t) === m[1];
+  }
   var WHOLE = {
+    // AS-BF: a Buffer call always carries its query
+    bfq: function (b) { return has(b, "query"); },
+    // AS-ML: a campaign draft names itself, its type and its one email
+    mlcamp: function (b) { return has(b, "name") && has(b, "type") && has(b, "emails"); },
     // Production Ledger 1.3+: the fields each write needs
     plrate: function (b) { return has(b, "key") && has(b, "from") && has(b, "net"); },
     plpromo: function (b) { return has(b, "product_id") && has(b, "date"); },
@@ -934,7 +982,10 @@
     mlite: [
       ["GET", /^\/groups$/, { limit: LIM1000, page: NUM }, null],
       ["GET", /^\/groups\/[0-9]{1,20}\/subscribers$/, { "filter[status]": ML_ST, limit: LIM1000, cursor: CURSOR }, null],
-      ["POST", /^\/batch$/, null, { requests: "mlbatch" }]
+      ["POST", /^\/batch$/, null, { requests: "mlbatch" }],
+      // AS-ML (Assistant wave 6b): a campaign DRAFT, never scheduled or sent
+      // (no /schedule, /cancel or /actions path is allowed)
+      ["POST", /^\/campaigns$/, null, { name: "mlcname", type: "mlctype", emails: "mlcemails", groups: "mlcgroups" }, "mlcamp"]
     ],
     mchimp: [
       ["GET", /^\/ping$/, null, null],
@@ -1037,6 +1088,10 @@
       ["GET", /^\/version$/, null, null],
       ["GET", /^\/timesheets$/, { begin: TT_LDT, end: TT_LDT, size: LIM500, page: NUM, full: TT_TRUE }, null]
     ],
+    // AS-BF: one POST to the GraphQL endpoint, the three queries of okBfQuery
+    buffer: [
+      ["POST", /^\/$/, null, { query: "bfquery" }, "bfq"]
+    ],
     // AS-PF: GET only; numeric ids only (no @external_id: "@" is never in a path)
     printful: [
       ["GET", /^\/stores$/, null, null],
@@ -1114,6 +1169,11 @@
     if (kind === "rspv") return v === 1 || v === 2;
     if (kind === "rsflows") return listOf(v, 0, RS_FLOWS, okRsFlow);
     if (kind === "mlbatch") return listOf(v, 1, 50, okMlItem);
+    if (kind === "mlcname") return mlText(v, 255);
+    if (kind === "bfquery") return okBfQuery(v);   // AS-BF
+    if (kind === "mlctype") return v === "regular";
+    if (kind === "mlcemails") return listOf(v, 1, 1, okMlEmail);
+    if (kind === "mlcgroups") return listOf(v, 1, 20, function (g) { return typeof g === "string" && /^[0-9]{1,20}$/.test(g); });
     if (kind === "mcmembers") return listOf(v, 1, 250, okMcMember);
     if (kind === "bvrows") return listOf(v, 1, 250, okBvRow);
     if (kind === "bvlist") return listOf(v, 1, 1, function (n) { return isInt(n) && n > 0 && n < 1e12; });
@@ -1216,6 +1276,7 @@
     if (p === "trello") return ["Authorization", 'OAuth oauth_consumer_key="' + keys.key + '", oauth_token="' + keys.token + '"'];
     if (p === "github") return ["Authorization", "Bearer " + keys.key];
     if (p === "printful") return ["Authorization", "Bearer " + keys.key];
+    if (p === "buffer") return ["Authorization", "Bearer " + keys.key];
     if (p === "raindrop") return ["Authorization", "Bearer " + keys.key];
     if (p === "notion") return ["Authorization", "Bearer " + keys.key];
     if (p === "shopify") return ["X-Shopify-Storefront-Access-Token", keys.key];

@@ -4355,6 +4355,101 @@
   // never the recipient (name, address, e-mail, phone).
   var PF_WHAT = ["stores", "products", "product", "orders", "order", "catalog", "catalog_product"];
   var PF_ORDER_ST = ["draft", "pending", "failed", "canceled", "inprocess", "onhold", "partial", "fulfilled", "archived"];
+  // AS-ML (Assistant wave 6b, AH-4b): MailerLite through the account in
+  // Connected services: list groups, and make a campaign DRAFT only (it is
+  // never scheduled or sent from orOS; the owner sends it in MailerLite).
+  var TOOL_MAILERLITE = {
+    name: "mailerlite",
+    description: "The owner's MailerLite account (orOS Connected services). what: groups (the groups with their ids and how many subscribers), " +
+      "draft (make a campaign DRAFT: name, subject, from_name, from (a sender the account has verified), html (the whole email as HTML, at most 100,000 characters), groups (group ids from what: groups)). " +
+      "The user sees the draft on a card and makes it there; nothing is ever scheduled or sent from here: the owner checks and sends it in MailerLite. Never put customers' personal data in a draft.",
+    params: { type: "object", properties: {
+      what: { type: "string", "enum": ["groups", "draft"] },
+      name: { type: "string", description: "draft: the campaign's name in MailerLite (only the owner sees it)." },
+      subject: { type: "string", description: "draft: the email's subject." },
+      from_name: { type: "string", description: "draft: the sender's name." },
+      from: { type: "string", description: "draft: the sender's address (verified in MailerLite)." },
+      html: { type: "string", description: "draft: the email as HTML." },
+      groups: { type: "array", items: { type: "string" }, description: "draft: the group ids it goes to (1 to 20)." },
+      account: { type: "string", description: "The account's name when there is more than one." } },
+      required: ["what"] }
+  };
+  var ML_HTML_MAX = 100000;
+  // → { req: { m, path, body? } } | { err }
+  function mlReq(a) {
+    a = isObj(a) ? a : {};
+    if (a.what === "groups") return { req: { m: "GET", path: "/groups?limit=100&page=1" } };
+    if (a.what !== "draft") return { err: "what must be groups or draft." };
+    function t(v, max) { return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max) : ""; }
+    var name = t(a.name, 255) || t(a.subject, 255), subject = t(a.subject, 255), fromName = t(a.from_name, 255), from = t(a.from, 254);
+    if (!subject) return { err: "subject is needed." };
+    if (!fromName) return { err: "from_name is needed." };
+    if (!/^[^\s@"<>,;]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$/.test(from)) return { err: "from must be the sender's email address (verified in MailerLite)." };
+    var html = typeof a.html === "string" ? a.html : "";
+    if (!html.trim()) return { err: "html is needed (the whole email)." };
+    if (html.length > ML_HTML_MAX) return { err: "html is longer than " + ML_HTML_MAX + " characters." };
+    var gs = (Array.isArray(a.groups) ? a.groups : []).map(function (g) { return String(g); }).filter(function (g, i, all) { return /^[0-9]{1,20}$/.test(g) && all.indexOf(g) === i; });
+    if (!gs.length || gs.length > 20) return { err: "groups must name 1 to 20 group ids (what: groups lists them)." };
+    return { req: { m: "POST", path: "/campaigns", body: { name: name, type: "regular",
+      emails: [{ subject: subject, from_name: fromName, from: from, content: html }], groups: gs } } };
+  }
+  // MailerLite's answers → what the model sees (no subscriber data).
+  function mlShape(what, d) {
+    var x = isObj(d) && d.data !== undefined ? d.data : d;
+    if (what === "groups") return (Array.isArray(x) ? x : []).slice(0, 100).map(function (g) {
+      return isObj(g) ? { id: String(g.id || ""), name: str(g.name, 120), subscribers: typeof g.active_count === "number" ? g.active_count : null } : null;
+    }).filter(Boolean);
+    return isObj(x) ? { id: String(x.id || ""), name: str(x.name, 255), status: str(x.status, 40) } : null;
+  }
+  // AS-BF (Assistant wave 6b, AH-4b): Buffer through the key in Connected
+  // services: the channels, and a post saved as a DRAFT on one channel.
+  // Nothing is ever queued, scheduled or shared from orOS: the owner does
+  // that in Buffer. The queries are the only three links/core.js allows.
+  var TOOL_BUFFER = {
+    name: "buffer",
+    description: "The owner's Buffer account (orOS Connected services). what: channels (the social channels with their ids, service and organization), " +
+      "draft (save ONE post as a DRAFT on one channel: channel (an id from what: channels), text (at most 3,000 characters)). " +
+      "The user sees the draft on a card and saves it there; nothing is ever queued, scheduled or published from here: the owner does that in Buffer. Text only (no images). Never put customers' personal data in a post.",
+    params: { type: "object", properties: {
+      what: { type: "string", "enum": ["channels", "draft"] },
+      channel: { type: "string", description: "draft: the channel's id (24 hex characters, from what: channels)." },
+      text: { type: "string", description: "draft: the post's text." },
+      organization: { type: "string", description: "channels: the organization's name when there is more than one." },
+      account: { type: "string", description: "The account's name when there is more than one." } },
+      required: ["what"] }
+  };
+  var BF_ID = /^[a-f0-9]{24}$/, BF_TEXT_MAX = 3000;
+  var BF_Q_ACCOUNT = "query{account{organizations{id name}}}";
+  function bfAccountReq() { return { m: "POST", path: "/", body: { query: BF_Q_ACCOUNT } }; }
+  function bfChannelsReq(org) {
+    return BF_ID.test(org || "") ? { m: "POST", path: "/", body: { query: 'query{channels(input:{organizationId:"' + org + '"}){id name service}}' } } : null;
+  }
+  // → { req } | { err }
+  function bfDraftReq(a) {
+    a = isObj(a) ? a : {};
+    var ch = typeof a.channel === "string" ? a.channel.trim().toLowerCase() : "";
+    if (!BF_ID.test(ch)) return { err: "channel must be a channel id from what: channels." };
+    // control characters other than line breaks and tabs are dropped (each
+    // would travel as \u00XX, six times its size, past the relay's 16 KB)
+    var text = typeof a.text === "string" ? a.text.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]+/g, "").trim() : "";
+    if (!text) return { err: "text is needed." };
+    if (text.length > BF_TEXT_MAX) return { err: "text is longer than " + BF_TEXT_MAX + " characters." };
+    return { req: { m: "POST", path: "/", body: { query: 'mutation{createPost(input:{channelId:"' + ch + '",text:' + JSON.stringify(text) +
+      ',schedulingType:automatic,mode:addToQueue,saveToDraft:true}){... on PostActionSuccess{post{id}} ... on MutationError{message}}}' } } };
+  }
+  // Buffer's answers → { orgs } | { channels } | { post } | { err }
+  function bfShape(kind, d) {
+    if (!isObj(d)) return { err: "Buffer gave no answer." };
+    if (Array.isArray(d.errors) && d.errors.length) return { err: str(isObj(d.errors[0]) ? d.errors[0].message : "", 200) || "Buffer refused the request." };
+    var x = isObj(d.data) ? d.data : {};
+    if (kind === "orgs") return { orgs: (isObj(x.account) && Array.isArray(x.account.organizations) ? x.account.organizations : []).slice(0, 20).map(function (o) {
+      return isObj(o) && BF_ID.test(String(o.id || "")) ? { id: String(o.id), name: str(o.name, 120) } : null; }).filter(Boolean) };
+    if (kind === "channels") return { channels: (Array.isArray(x.channels) ? x.channels : []).slice(0, 100).map(function (c) {
+      return isObj(c) && BF_ID.test(String(c.id || "")) ? { id: String(c.id), name: str(c.name, 120), service: str(c.service, 40) } : null; }).filter(Boolean) };
+    var p = isObj(x.createPost) ? x.createPost : null;
+    if (p && isObj(p.post) && p.post.id) return { post: { id: str(String(p.post.id), 40) } };
+    return { err: (p && str(p.message, 200)) || "Buffer did not save the draft." };
+  }
   var TOOL_PRINTFUL = {
     name: "printful_read",
     description: "Read the owner's Printful store through the Printful token in orOS Connected services (read only: nothing can be ordered, changed or cancelled). " +
@@ -4554,6 +4649,8 @@
     if (opts.rules && autoCore()) out.push(TOOL_RULE);
     if (opts.github) out.push(TOOL_GITHUB);   // AS-GH
     if (opts.printful) out.push(TOOL_PRINTFUL);   // AS-PF
+    if (opts.mailerlite) out.push(TOOL_MAILERLITE);   // AS-ML
+    if (opts.buffer) out.push(TOOL_BUFFER);   // AS-BF
     if (Array.isArray(opts.siteBridge) && opts.siteBridge.length) out.push(toolSiteBridge(opts.siteBridge));   // AS-SBR
     if (opts.calc) out.push(TOOL_CALC);   // AS-CALC
     if (opts.check) out.push(TOOL_WEB_CHECK);   // AS-WCHK
@@ -6188,7 +6285,7 @@
     labelHit: labelHit, filterLabel: filterLabel, isNoLabel: isNoLabel, WIDE: WIDE, LABEL_WIDE: LABEL_WIDE,
     parseMd: parseMd, parseInline: parseInline, linkKind: linkKind,
     systemPrompt: systemPrompt, chatTitle: chatTitle, monthKey: monthKey,
-    toolsFor: toolsFor, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
+    toolsFor: toolsFor, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
     DO_KINDS: DO_KINDS, normAction: normAction, HIST_DAYS: HIST_DAYS, HIST_MAX: HIST_MAX, histEntry: histEntry, histPrune: histPrune, histQuery: histQuery, histForModel: histForModel, undoPick: undoPick, UNDO_MAX: UNDO_MAX, canUndo: canUndo,
     CHAT_DIR: CHAT_DIR, chatPath: chatPath, chatFile: chatFile, parseChatFile: parseChatFile,
     normChat: normChat, mergeChat: mergeChat, msgSig: msgSig,

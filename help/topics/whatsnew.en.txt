@@ -3,8 +3,11 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
-## Version 9.27.01
+## Version 9.28.01
 - **Budget: a bank connection you left half way no longer stops the updates.** If you start connecting a bank and leave it at the bank's page, after 30 minutes it is over: automatic updates and Claude's «update the banks» run again. Claude also sees when the banks were last read on any of your devices.
+
+## Version 9.28.00
+- **The Assistant makes drafts in MailerLite and Buffer.** Add your MailerLite or Buffer account in Settings › Connected services, then ask for example for a newsletter draft for one of your MailerLite groups, or a post draft for one of your Buffer channels. The draft shows on a card first and is saved only when you press its button. The Assistant never sends, schedules, queues or publishes anything: you check the draft and send or share it yourself in MailerLite or Buffer. Routines do not make drafts.
 
 ## Version 9.27.00
 - **Photo Lab compares before and after, and has a vectorscope.** Press \ (or the split button at the bottom, or View › Before / after) and drag the line: the picture as you opened it is on the left, as it is now on the right. In adjustment and filter dialogs the Before / after button compares without and with the change you are making. The new Scopes tab of the side panel shows a colour histogram and a vectorscope with the skin-tone line, and Levels shows a small vectorscope too.
