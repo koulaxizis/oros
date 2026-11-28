@@ -4334,14 +4334,56 @@
     var f = "";
     (folders || []).forEach(function (x) { if (p.indexOf(x + "/") === 0 && x.length > f.length) f = x; });
     if (!f) return "";
+    f = fcRoot(f, p);
     var rest = p.slice(f.length + 1), i = rest.indexOf("/");
     return i > 0 ? f + "/" + rest.slice(0, i) : f;
   }
-  function fcOrder(files, folders) {
+  // GATE-HOT (Chris 2026-11-28): a granted Drive (or Drive/<computer>) is
+  // grouped by each computer folder's subfolder (Drive/<pc>/Documents/
+  // Τιμολόγια), not as one tree, so a cut drops ComfyUI, not the whole PC
+  function fcRoot(f, p) {
+    var m = /^(\/internal\/Drive)(\/[^\/]+)?$/.exec(f);
+    if (!m) return f;
+    var rest = p.slice(f.length + 1).split("/"), need = m[2] ? 1 : 2;
+    return rest.length > need ? f + "/" + rest.slice(0, need).join("/") : f;
+  }
+  // GATE-HOT: the folders Claude listed or read lately (this device, 60
+  // days, ≤ 50) go first in a cut, so a routine's folders stay in the copy
+  var FC_HOT = "oros-gate-fhot", FC_HOT_DAYS = 60;
+  function fcHotNorm(p) {
+    if (typeof p !== "string") return "";
+    p = p.trim().replace(/\/+$/, "");
+    if (!p || /(^|\/)\.\.?(\/|$)/.test(p)) return "";
+    return p.indexOf("/internal/") === 0 ? p : "/internal/" + p.replace(/^\/+/, "");
+  }
+  function fcHotAdd(name, a) {
+    if (!isObj(a)) return;
+    var p = fcHotNorm(a.path);
+    if (!p) return;
+    if (name !== "files_list") p = p.slice(0, p.lastIndexOf("/"));   // a file: its folder
+    if (!/^\/internal\/[^\/]/.test(p)) return;
+    var h = readJSON(FC_HOT), now = Date.now();
+    h = isObj(h) ? h : {};
+    h[p] = now;
+    var keep = Object.keys(h).filter(function (k) { return typeof h[k] === "number" && now - h[k] < FC_HOT_DAYS * 864e5; })
+      .sort(function (x, y) { return h[y] - h[x]; }).slice(0, 50), out = {};
+    keep.forEach(function (k) { out[k] = h[k]; });
+    writeJSON(FC_HOT, out);
+  }
+  function fcHot() {
+    var h = readJSON(FC_HOT), now = Date.now();
+    if (!isObj(h)) return [];
+    return Object.keys(h).filter(function (k) { return typeof h[k] === "number" && now - h[k] < FC_HOT_DAYS * 864e5; });
+  }
+  function fcOrder(files, folders, hot) {
     var n = {};
-    files.forEach(function (e) { var t = fcTop(e.p, folders); e.__t = t; n[t] = (n[t] || 0) + 1; });
-    files.sort(function (a, b) { return n[a.__t] - n[b.__t] || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0); });
-    files.forEach(function (e) { delete e.__t; });
+    hot = hot || [];
+    files.forEach(function (e) {
+      var t = fcTop(e.p, folders); e.__t = t; n[t] = (n[t] || 0) + 1;
+      e.__h = hot.some(function (h) { return e.p.indexOf(h + "/") === 0; }) ? 0 : 1;
+    });
+    files.sort(function (a, b) { return a.__h - b.__h || n[a.__t] - n[b.__t] || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0); });
+    files.forEach(function (e) { delete e.__t; delete e.__h; });
   }
   // the subfolders a cut left out, the biggest first
   function fcTops(files, folders) {
@@ -4374,7 +4416,7 @@
     if (utf8Len(text) > FIDX_MAX) {
       // the files of the smallest subfolders first, so a cut drops the
       // biggest trees (a ComfyUI install) and keeps Invoices and the like
-      fcOrder(idx.files, idx.f);
+      fcOrder(idx.files, idx.f, fcHot());
       var lo = 0, hi = idx.files.length, all = idx.files;
       while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); idx.files = all.slice(0, mid); if (utf8Len(JSON.stringify(fcPack(idx))) <= FIDX_MAX) lo = mid; else hi = mid - 1; }
       idx.files = all.slice(0, lo); idx.cut = all.length - lo;
@@ -4610,6 +4652,7 @@
       // GX-4: what Claude just wrote or exported is in the files copy within
       // seconds, so files_link finds it (it was 60 s and more)
       if (res && res.ok && FRESH_COPY.indexOf(q.n) >= 0) fileCopySoon(3000);
+      if (res && res.ok && FILE_READ.indexOf(q.n) >= 0) fcHotAdd(q.n, q.a);   // GATE-HOT
       // 7.48.00: a deletion this screen could not ask about (nobody here)
       // is handed back to the box, which queues it for a device on screen.
       if (res && !res.ok && askLast === "none" && (core.delCount(q.n, q.a) || q.n === "edit_in_app")) {   // TRAY-3: Layout's removals too
