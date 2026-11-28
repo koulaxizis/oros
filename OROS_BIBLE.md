@@ -14533,3 +14533,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** gate/gate.js, shell.js, help/topics/whatsnew.en/el.txt; tests gate-fast (new).
 - **Tests:** full `node --test tests/*.test.js` (9706 pass before main 9.25.00 was merged in); gate tests re-run after.
 - **Not tested:** a real browser run over the real 80k-file mirror, the live relay.
+
+### 2026-11-28 — 9.26.00 — The Assistant has the Gate's Budget tools (AS-BUDGET-GATE, AH-3, #1346)
+- **Why:** Chris 2026-11-28, approved Assistant plan AH-3 (Gate parity: the Assistant gets every Gate tool it lacks, with the same contracts).
+- **What:** `budget_areas`, `budget_categories`, `budget_transfer`, `budget_balances`, `budget_refresh` in the Assistant, same names and arguments as relay/gate.js; gate.js `budgetWrite` after the user's yes on a card, `budgetUndo` for Undo; bank update through the shell's `__orosBankNow` at most once per 10 minutes; never in routines. Rule in Part II (AS-BUDGET-GATE).
+- **Files:** assistant/core.js, assistant.js, help EN/EL/DE, i18n/de/assistant.js, i18n/de/STATUS.md (generated), whatsnew EN/EL, shell.js, OROS_BIBLE.md; tests assistant-budget-gate (new), gate-parity, assistant-actions.
+- **Tests:** full `node --test tests/*.test.js`; a real areas change and its undo through gate.js.
+- **Not tested:** the card in a browser, a real bank read.
