@@ -14586,3 +14586,11 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** assistant/assistant.js, tests/gate-pc2.test.js (new), whatsnew EN/EL, shell.js, OROS_BIBLE.md.
 - **Tests:** full `node --test tests/*.test.js`.
 - **Not tested:** the live listing on Chris's PC (checked after deploy).
+
+### 2026-11-28 — 9.30.00 — Photo Lab: Enlarge with AI 2×/4× on the device (PL-UP, #1299)
+- **Why:** Chris approved on-device enlarging (model ideas item 1, 2026-11-27) and the plan («Προχώρα όπως είναι»).
+- **What:** `Image` › `Enlarge with AI (2×/4×)…`: Real-ESRGAN general x4v3 from koulaxizis/oros-models-vision (SHA-256 pinned, checked before it is kept) in ONNX Runtime Web, in a worker, tile by tile; every photo layer, one undo step; `upscale` command `prov: "device"` and the default when the chosen image AI cannot upscale. Rules in the Photo Lab block (PL-UP) and Part IX.
+- **Files:** photolab/{upscale.js, upscale-worker.js, enlarge.js} (new, precached), photolab/{ops.js, panels.js, aiedit.js, commands.js, subject.js, strings.js, help.en.txt, help.el.txt}, atelier/cutout.js (sha check, `filesOf`), assistant/assistant.js, i18n/de/{photolab.js, assistant.js, shell.js, help/photolab.txt}, shell.js credits, translations.js, CREDITS.md, sw.js precache, whatsnew EN/EL, tests/photolab-upscale.test.js (new).
+- **Tests:** full `node --test tests/*.test.js`; real Photo Lab in Chromium (download from a served copy, hash refusal, 4× and 2×, Cancel, 360 px EN/EL); the live Pages file checked (200, CORS *, SHA-256 matches).
+- **Not tested:** a real phone, Safari, Firefox.
+
