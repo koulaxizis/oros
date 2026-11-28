@@ -11,6 +11,8 @@
 //     service worker's caches are renewed on every release), so it
 //     works offline from then on
 //   - pure steps (prep / toMask / alphaFor) are unit-tested in node
+//   - a file spec with sha (SHA-256) is kept only when it matches
+//     (Photo Lab's Enlarge with AI model, from oros-models-vision)
 // Exposes window.AtelierCutout (browser) or module.exports.
 // ============================================================
 (function (root) {
@@ -140,7 +142,11 @@
   // shared by every picture tool, so it downloads once for all.
   function list(urls, v) {
     var o = {};
-    Object.keys(urls).forEach(function (k) { o[k] = { url: urls[k], v: v }; });
+    Object.keys(urls).forEach(function (k) {
+      o[k] = { url: urls[k], v: v };
+      var c = sumOf(urls[k]);                   // our model copies carry their SHA-256
+      if (c) o[k].sha = c.sha;
+    });
     return o;
   }
   var CUT_FILES = list(FILES, FILES_VER);
@@ -171,18 +177,16 @@
       return pump();
     });
   }
-  // A model file must be exactly the copy named in SUMS before it is
-  // used or kept; the runtime files come from this site.
-  function hex(buf) {
-    var b = new Uint8Array(buf), out = "";
-    for (var i = 0; i < b.length; i++) out += (b[i] < 16 ? "0" : "") + b[i].toString(16);
-    return out;
-  }
-  function checked(blob, sum) {
-    if (!sum) return blob;
-    if (blob.size !== sum.size) throw new Error("hash");
-    return blob.arrayBuffer().then(function (buf) { return crypto.subtle.digest("SHA-256", buf); }).then(function (d) {
-      if (hex(d) !== sum.sha) throw new Error("hash");
+  // A file whose spec has a sha (SHA-256, hex) is kept only when its
+  // bytes match it; otherwise the download fails with "hash" (and
+  // nothing is stored). No Web Crypto (not a secure page) = no check
+  // possible = fails too.
+  function checkSha(blob, want) {
+    var sub = root.crypto && root.crypto.subtle;
+    if (!sub) return Promise.reject(new Error("hash"));
+    return blob.arrayBuffer().then(function (buf) { return sub.digest("SHA-256", buf); }).then(function (h) {
+      var hex = Array.prototype.map.call(new Uint8Array(h), function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join("");
+      if (hex !== String(want).toLowerCase()) throw new Error("hash");
       return blob;
     });
   }
@@ -198,7 +202,7 @@
             done += n;
             if (onProgress) onProgress(Math.min(0.99, done / total));
           }, signal).then(function (blob) {
-            return checked(blob, sumOf(spec[name].url));
+            return spec[name].sha ? checkSha(blob, spec[name].sha) : blob;
           }).then(function (blob) {
             got[name] = blob;
             return tx("readwrite", function (s) { s.put({ v: spec[name].v, blob: blob }, name); }).catch(function () {});
@@ -301,6 +305,7 @@
     S: S, prep: prep, toMask: toMask, alphaFor: alphaFor, applyAlpha: applyAlpha,
     LO: LO, ready: ready, cut: cut, forget: forget, APPROX_MB: APPROX_MB,
     // for the other picture tools (inpaint.js)
-    FILES: FILES, FILES_VER: FILES_VER, list: list, readyOf: readyOf, sessionOf: sessionOf, scaled: scaled
+    FILES: FILES, FILES_VER: FILES_VER, list: list, readyOf: readyOf, sessionOf: sessionOf, scaled: scaled,
+    filesOf: filesOf   // Photo Lab's Enlarge with AI (its own worker runs the model)
   };
 })(typeof window !== "undefined" ? window : this);

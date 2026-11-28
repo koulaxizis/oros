@@ -75,6 +75,8 @@ test("wiring: files, precache, model credits and both languages", () => {
   const CUT = require("../atelier/cutout.js");
   assert.deepEqual(CUT.sumOf(INP.MODEL.url), { size: 26639447, sha: "8cf778c94b2b20d93ee7dca47d85468e71f2d6a07f0f91323d3b886d1ef69ab1" });
   assert.ok(!fs.existsSync(path.join(ROOT, "vendor/migan")), "no second copy in this repo");
+  assert.equal(INP.MODEL.sha, CUT.sumOf(INP.MODEL.url).sha, "the spec carries the pinned SHA-256");
+  assert.match(fs.readFileSync(path.join(ROOT, "atelier/cutout.js"), "utf8"), /var c = sumOf\(urls\[k\]\);[\s\S]*?o\[k\]\.sha = c\.sha/, "list() pins u2netp too");
   assert.match(fs.readFileSync(path.join(ROOT, "CREDITS.md"), "utf8"), /MI-GAN/);
   assert.match(fs.readFileSync(path.join(ROOT, "shell.js"), "utf8"), /MI-GAN/);
   ["en", "el"].forEach((l) => {
