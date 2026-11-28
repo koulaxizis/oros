@@ -14542,3 +14542,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** assistant/core.js, assistant.js, help EN/EL/DE, i18n/de/assistant.js, i18n/de/STATUS.md (generated), whatsnew EN/EL, shell.js, OROS_BIBLE.md; tests assistant-budget-gate (new), gate-parity, assistant-actions.
 - **Tests:** full `node --test tests/*.test.js`; a real areas change and its undo through gate.js.
 - **Not tested:** the card in a browser, a real bank read.
+
+### 2026-11-28 — 9.27.00 — Photo Lab: before / after and a vectorscope (PL-CMP, #1297)
+- **Why:** Chris's card 2026-11-27 (evolution idea 3, «Ναι, και τα δύο»): Lightroom/Photoshop-style quick compare and a vectorscope next to the histogram.
+- **What:** View › Before / after (`\`, status-bar button, a toggle in adjustment and filter dialogs), a draggable split line (left = as opened this session or without the dialog's preview, right = now); Scopes side-panel tab (RGB + brightness histogram, BT.709 vectorscope with colour targets, skin-tone line, ×2); Levels shows a small vectorscope beside its histogram. Details Part IV "Wave PL-CMP", decision Part IX. Nothing stored or synced.
+- **Files:** photolab/{adjust,app,panels,tools,view}.js, photolab/{index.html,photolab.css,strings.js,help.en.txt,help.el.txt}, i18n/de/{photolab.js,help/photolab.txt}, tests/photolab-compare.test.js (new, 9), shell.js, help/topics/whatsnew.en/el.txt, OROS_BIBLE.md.
+- **Tests:** full suite; Playwright Chromium through the real shell at 1280 px EN and 360 px EL (split, drag without painting, Scopes, Levels toggle, Esc restores, no overflow, no console errors).
+- **Not tested:** a real phone (touch drag), Safari, Firefox, 8192 px pictures for timing.
