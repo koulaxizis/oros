@@ -16,7 +16,7 @@ test.before(async () => { R = await import("../relay/gate.js"); });
 function assistantTools() {
   return C.toolsFor({ data: 1, summary: 1, entries: 1, openFile: 1, rebuild: 1, house: 1, epub: 1, changes: 1, creates: ["todo"], links: 1,
                       partnerLinks: 1, actions: ["timer"], history: 1, edits: { writer: 1 }, recipes: ["layout"], newsletter: 1,
-                      cover: 1, rules: 1, web: 1, lines: ["budget", "invoices", "stock", "publish"], kbCols: 1, files: "write", fonts: 1, mockup: 1, shop: "write", github: 1, printful: 1, siteBridge: [{ name: "site_info", description: "x", schema: {} }], calc: 1, check: 1 });
+                      cover: 1, rules: 1, web: 1, lines: ["budget", "invoices", "stock", "publish"], kbCols: 1, budget: 1, bankNow: 1, files: "write", fonts: 1, mockup: 1, shop: "write", github: 1, printful: 1, siteBridge: [{ name: "site_info", description: "x", schema: {} }], calc: 1, check: 1 });
 }
 
 // A tool on one side only: { twin: [tools on the other side that do the
@@ -25,12 +25,7 @@ const GATE_ONLY = {
   budget_add: { twin: ["create_items"] },          // create_items app budget
   budget_change: { twin: ["change_item"] },
   budget_delete: { twin: ["change_item"] },        // change_item action delete
-  budget_areas: { why: "Areas are Budget's own settings (words, invoice series, shares of shared costs) that Claude keeps in order from outside; inside orOS the owner sets them in Budget › Areas." },
-  budget_categories: { why: "Categories with their areas are Budget's own settings that Claude keeps in order from outside (like budget_areas); inside orOS the owner sets them in Budget › Categories." },
-  budget_balances: { why: "Matching several accounts to the bank's real balances on a day is a daily check Claude runs from outside; inside orOS the owner does it per account with Update balance or Match." },
   // BK-AO (Chris 2026-11-18)
-  budget_refresh: { why: "Reading the banks now is for Claude's checks from outside, before it reads budget_lines; inside orOS the owner presses Update now in Budget › More › Banks, and Budget updates by itself on its schedule." },
-  budget_transfer: { why: "Turning entries into a transfer replaces them with an item of another collection in one undoable step; inside orOS the owner does it from the entry (It's a transfer)." },
   // TRAY-2 (Chris 2026-11-21)
   gate_tools: { why: "GL-5: the relay's own list of its tools as they are now, for a conversation that started before a tool was added; the Assistant always has the current list." },
   oros_update: { why: "GL-7: asks the owner's other open devices to fetch and apply the newest orOS, for Claude working from outside while the owner is away; inside orOS the owner presses Update in Settings or the app updates itself." },

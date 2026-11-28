@@ -3204,6 +3204,67 @@
         offset: OFFSET } }
     }
   };
+  // AH-3 (Chris 2026-11-28, Gate parity): Budget's own tools of the
+  // gate, under the same names and arguments as relay/gate.js TOOLS. They
+  // run gate/gate.js's budgetWrite / budgetUndo (window.orosGateCore)
+  // after the user's yes on a card; budget_refresh is Budget's Update now.
+  var BUDGET_SAME = " The user sees what will change on a card and applies it there; they can undo it.";
+  var TOOL_BUDGET = {
+    budget_areas: {
+      name: "budget_areas",
+      description: "Make, change or remove Budget's areas (parts of the owner's life or work that entries belong to, at most 12), by name, all or none. words: the words in a bank line's text that put it in the area on import (comma-separated, the longest found wins). invoice_series: the Invoices series (prefixes or ids) whose payments come into the area. shared_costs: true makes it the one area of shared costs; share: another area's whole % of those costs (all shares at most 100). personal: true marks a personal area. Removing an area leaves its entries without one." + BUDGET_SAME,
+      params: { type: "object", properties: {
+        areas: { type: "array", minItems: 1, maxItems: 12, items: { type: "object", properties: {
+          name: { type: "string", description: "The area's name (an existing one changes it, a new one makes it), at most 40 characters." },
+          rename: { type: "string", description: "A new name." },
+          words: { type: "string", description: "Comma-separated, at most 300 characters; \"\" clears them." },
+          invoice_series: { type: "array", maxItems: 20, items: { type: "string" }, description: "Invoices series prefixes or ids; [] clears them." },
+          shared_costs: { type: "boolean" },
+          personal: { type: "boolean", description: "true: a personal area (outside the business result; no share of the shared costs)." },
+          share: { type: "integer", minimum: 0, maximum: 100, description: "% of the shared costs; 0 clears it." },
+          remove: { type: "boolean", description: "true removes the area." } }, required: ["name"] } } },
+        required: ["areas"] }
+    },
+    budget_categories: {
+      name: "budget_categories",
+      description: "Make, change or remove Budget's own categories, by kind and name, all or none (at most 30 per call). area: the area a main category belongs to (its subcategories follow it), \"\" = any area. main: the main category it sits under (one level), \"\" = a main one. A category that entries use, or one with subcategories, is not removed. Built-in categories that were never changed show as ids (o-…, i-…)." + BUDGET_SAME,
+      params: { type: "object", properties: {
+        categories: { type: "array", minItems: 1, maxItems: 30, items: { type: "object", properties: {
+          name: { type: "string", description: "The category's name (an existing one of that kind changes it, a new one makes it), at most 30 characters." },
+          kind: { type: "string", "enum": ["expense", "income"] },
+          rename: { type: "string", description: "A new name." },
+          main: { type: "string", description: "A main category of the same kind; \"\" makes it a main one." },
+          area: { type: "string", description: "An area name from budget_lines (areas); \"\" = any area." },
+          remove: { type: "boolean", description: "true removes the category." } }, required: ["name", "kind"] } } },
+        required: ["categories"] }
+    },
+    budget_transfer: {
+      name: "budget_transfer",
+      description: "Turn one Budget entry (an id from budget_lines) that is really money moved between the owner's own accounts into a transfer, which counts as neither income nor an expense. The entry needs an account; other_account is the other side (an expense goes from the entry's account to it, an income comes from it). other_id: the same money already in Budget as an entry on other_account (opposite kind, same amount, at most 5 days apart); it is replaced by the same transfer. The entries are deleted. Entries from another app or a shop, with receipts or in another currency are refused." + BUDGET_SAME,
+      params: { type: "object", properties: {
+        id: { type: "string" },
+        other_account: { type: "string", description: "A Budget account name or id." },
+        other_id: { type: "string", description: "The entry on other_account that is the other side, if there is one." } },
+        required: ["id", "other_account"] }
+    },
+    budget_balances: {
+      name: "budget_balances",
+      description: "Bring Budget's accounts to the owner's real balances (at most 20 per call, all or none): for each account, its balance at the end of date, in the account's own currency (a credit card's or a loan's debt is negative). Budget does it as its own Update balance: an account with nothing but a starting balance has that changed; any other gets a balance correction on that day, which is neither income nor an expense and counts in no total. The answer says each account's balance before and after; an account that already agrees is left as it is." + BUDGET_SAME,
+      params: { type: "object", properties: {
+        accounts: { type: "array", minItems: 1, maxItems: 20, items: { type: "object", properties: {
+          account: { type: "string", description: "A Budget account name or id (budget_lines accounts)." },
+          balance: { type: "string", description: "The real balance, e.g. \"2770.56\" or \"-1447.37\"." },
+          date: { type: "string", description: "The day of that balance, YYYY-MM-DD (the balance at its end)." } }, required: ["account", "balance", "date"] } } },
+        required: ["accounts"] }
+    },
+    budget_refresh: {
+      name: "budget_refresh",
+      description: "Ask the owner's banks (and PayPal) connected in Budget › More › Banks for their new bookings now, exactly as the owner's Update now: new entries come in with Budget's own rules, areas and duplicate checks. At most once per 10 minutes; banks allow about 4 unattended reads a day, so call it once before a check, not in a loop. The answer says how many entries came in and which bank accounts failed and why. Then read them with budget_lines.",
+      params: { type: "object", properties: {} }
+    }
+  };
+  var BUDGET_OPS = { budget_areas: "areas", budget_categories: "cats", budget_transfer: "xfer", budget_balances: "bal" };
+
   var TOOL_KB_COLS = {
     name: "kanban_add_columns",
     description: "Add columns to a Kanban board (at most 20 per call), at the end or after a given column, and rename columns " +
@@ -4482,6 +4543,8 @@
     if (opts.files === "write") out.push(TOOL_FILES_WRITE, TOOL_FILES_MOVE, TOOL_FILES_DELETE);
     if (opts.data && opts.lines) opts.lines.forEach(function (id) { if (TOOL_LINE[id]) out.push(TOOL_LINE[id]); });
     if (opts.kbCols) out.push(TOOL_KB_COLS, TOOL_KB_BOARD);
+    if (opts.budget) out.push(TOOL_BUDGET.budget_areas, TOOL_BUDGET.budget_categories, TOOL_BUDGET.budget_transfer, TOOL_BUDGET.budget_balances);   // AH-3
+    if (opts.bankNow) out.push(TOOL_BUDGET.budget_refresh);
     if (opts.data && opts.edits && Object.keys(opts.edits).length) out.push(readAppTool(Object.keys(opts.edits)), editTool(opts.edits));
     if (opts.recipes && opts.recipes.length && share()) out.push(recipeTool(opts.recipes));
     if (opts.newsletter) out.push(TOOL_NEWSLETTER, TOOL_NL_CHECK);
@@ -6125,7 +6188,7 @@
     labelHit: labelHit, filterLabel: filterLabel, isNoLabel: isNoLabel, WIDE: WIDE, LABEL_WIDE: LABEL_WIDE,
     parseMd: parseMd, parseInline: parseInline, linkKind: linkKind,
     systemPrompt: systemPrompt, chatTitle: chatTitle, monthKey: monthKey,
-    toolsFor: toolsFor, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
+    toolsFor: toolsFor, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
     DO_KINDS: DO_KINDS, normAction: normAction, HIST_DAYS: HIST_DAYS, HIST_MAX: HIST_MAX, histEntry: histEntry, histPrune: histPrune, histQuery: histQuery, histForModel: histForModel, undoPick: undoPick, UNDO_MAX: UNDO_MAX, canUndo: canUndo,
     CHAT_DIR: CHAT_DIR, chatPath: chatPath, chatFile: chatFile, parseChatFile: parseChatFile,
     normChat: normChat, mergeChat: mergeChat, msgSig: msgSig,
