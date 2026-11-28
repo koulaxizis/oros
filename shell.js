@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "9.29.01";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "9.29.02";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -16036,12 +16036,22 @@
     var d = bankBgJson(BUDGET_DATA_KEY);
     if (!d || !Array.isArray(d.bnk) || !d.bnk.length || !d.set) return;
     // a bank connection waiting for the bank's answer: not now
-    if (bankBgJson("oros-budget-bank-pend")) return;
+    if (bankPendLive()) return;
     var now = Date.now(), dev = bankBgJson("oros-budget-bank-dev") || {}, mine = bankBgJson("oros-budget-bank-bg") || {};
     var slot = K.autoDue(d.set, d.bnk, dev.t, mine.at, now);
     if (!slot) return;
     try { localStorage.setItem("oros-budget-bank-bg", JSON.stringify({ at: slot })); } catch (e) { return; }
     bankBgStart(app, "bankbg=1", null);
+  }
+  // BK-PEND (2026-11-28): a bank connection waits for the bank's answer
+  // for 30 minutes (banklive.js PEND_MS); one left at the bank's page is
+  // over after that and no longer holds the updates back.
+  var BANK_PEND_MS = 30 * 60000;
+  function bankPendLive() {
+    var p = bankBgJson("oros-budget-bank-pend");
+    if (!p) return null;
+    if (!(Date.now() - (typeof p.t === "number" ? p.t : 0) <= BANK_PEND_MS)) { try { localStorage.removeItem("oros-budget-bank-pend"); } catch (e) {} return null; }
+    return p;
   }
   function bankBgStart(app, q, cb) {
     var f = bgFrame("bankbg");
@@ -16059,11 +16069,18 @@
     var wait = typeof waitMs === "number" && waitMs > 0 ? Math.min(waitMs, BANKBG_LIMIT) : 20000;
     var app = davBgApp("budget");
     var d = bankBgJson(BUDGET_DATA_KEY);
-    function lastT() { var v = bankBgJson("oros-budget-bank-dev"); return v && typeof v.t === "number" ? v.t : 0; }
+    // BK-PEND: the newest read on any device (each bank row's bt, synced),
+    // not only this device's (it stayed at a week-old time while another
+    // device read the banks every day)
+    function lastT() {
+      var v = bankBgJson("oros-budget-bank-dev"), t = v && typeof v.t === "number" ? v.t : 0;
+      (d && Array.isArray(d.bnk) ? d.bnk : []).forEach(function (r) { if (r && typeof r.bt === "number" && r.bt > t && r.bt <= Date.now() + 60000) t = r.bt; });
+      return t;
+    }
     if (!app) return Promise.resolve({ why: "noapp" });
     if (!d || !Array.isArray(d.bnk) || !d.bnk.length) return Promise.resolve({ why: "nobanks" });
     if (navigator.onLine === false) return Promise.resolve({ why: "offline", last: lastT() });
-    if (bankBgJson("oros-budget-bank-pend")) return Promise.resolve({ why: "pending", last: lastT() });
+    if (bankPendLive()) return Promise.resolve({ why: "pending", last: lastT() });
     return new Promise(function (done) {
       var over = false;
       var t0 = setTimeout(function () { over = true; done({ why: "slow", last: lastT() }); }, wait);
