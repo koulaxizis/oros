@@ -4333,6 +4333,61 @@
   // file over 32 MB that was not read, from its size and time.
   function fcMetaVer(FC, r) { return FC.sha256(new TextEncoder().encode("size:" + r.s + ":" + (r.m || 0))).then(function (h) { return h.slice(0, 16); }); }
   function fcLater() { if (fcAgain) { fcAgain = false; fileCopySoon(2000); } }
+  // GATE-FAST: the index as the relay takes it (v2, cut to FIDX_MAX)
+  function fcIndex(CF, FC, eff, fr, files, used) {
+    var pp = pref();
+    var idx = { v: 1, at: Date.now(), f: CF.cleanFolders(eff), q: FC.quotaOf(fr.q), used: used, files: files,
+                w: isObj(pp.lv) && pp.lv.files === "write" ? 1 : 0 };   // F3: the relay checks closed changes against these
+    if (typeof pp.hold === "number" && pp.hold > Date.now()) idx.hold = pp.hold;
+    return idx;
+  }
+  function fcSend(k, idx, quick) {
+    if (quick) idx.quick = 1;                          // names first, contents follow
+    // GATE-PC: v2 lists each folder once (d) and a file by its folder's
+    // number and name; the relay turns it back into paths. A mirror of a
+    // computer's Documents is tens of thousands of files.
+    var text = JSON.stringify(fcPack(idx));
+    if (utf8Len(text) > FIDX_MAX) {
+      // the files of the smallest subfolders first, so a cut drops the
+      // biggest trees (a ComfyUI install) and keeps Invoices and the like
+      fcOrder(idx.files, idx.f);
+      var lo = 0, hi = idx.files.length, all = idx.files;
+      while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); idx.files = all.slice(0, mid); if (utf8Len(JSON.stringify(fcPack(idx))) <= FIDX_MAX) lo = mid; else hi = mid - 1; }
+      idx.files = all.slice(0, lo); idx.cut = all.length - lo;
+      idx.cutIn = fcTops(all.slice(lo), idx.f).slice(0, 10);
+      text = JSON.stringify(fcPack(idx));
+    }
+    return seal(k, text).then(function (sealed) {
+      if (!ws || ws.readyState !== 1) throw new Error("offline");
+      ws.send(JSON.stringify({ fidx: sealed }));
+    });
+  }
+  // GATE-FAST: the names-first index rows; a file keeps the content links
+  // the last index gave its version, a new one is "pending"
+  function fcQuick(rows, known) {
+    return rows.map(function (x) {
+      var e = { p: x.p, s: x.s, m: x.m, k: x.kind }, c = x.h ? known[x.h + "|c"] : null, t = x.h ? known[x.h + "|t"] : null;
+      if (x.h) e.v = x.h.slice(0, 16);
+      if (c) { e.h = x.h; e.c = c; if (t) e.t = t; }
+      else e.x = "pending";
+      return e;
+    });
+  }
+  // GATE-FAST: a count and a checksum of the paths the last index listed
+  // (not the paths: tens of thousands do not fit localStorage)
+  var FC_PATHS = "oros-gate-fpaths";
+  function fcSig(rows) {
+    var h = 0;
+    rows.forEach(function (x) { var p = x.p; for (var i = 0; i < p.length; i++) h = (h * 31 + p.charCodeAt(i)) | 0; h = (h * 31 + 47) | 0; });
+    return rows.length + ":" + (h >>> 0).toString(36);
+  }
+  function fcPaths(rows) { try { localStorage.setItem(FC_PATHS, fcSig(rows)); } catch (e) {} }
+  function fcNewPaths(st, rows) {
+    if (rows.length < 200) return false;               // a small copy is quick anyway
+    var was = null;
+    try { was = localStorage.getItem(FC_PATHS); } catch (e) {}
+    return was !== fcSig(rows);
+  }
   function fileCopy() {
     var p = pref(), k = gateKey(), D = fcDrop();
     if (fcBusy) { fcAgain = true; return Promise.resolve(false); }
@@ -4364,6 +4419,19 @@
           if (x.h && !x.cloud) newCache[x.p] = { s: x.s, m: x.m, h: x.h };   // GATE-PC: a cloud entry carries its hash (tens of thousands must not fill localStorage)
         });
       }, Promise.resolve());
+    }).then(function () {
+      // GATE-FAST (Chris 2026-11-28): the names go first. A computer's
+      // mirror is tens of thousands of files, and uploading the contents
+      // took longer than orOS stayed open, so Claude saw no file at all.
+      // When the walk found paths the last index did not list, an index
+      // of names (sizes, times, versions) goes at once; a file keeps the
+      // content links the last index had (those pieces stay until a full
+      // index replaces it), a new one says "pending" until the full copy.
+      if (!fcNewPaths(st, rows)) return null;
+      var quick = fcQuick(rows, known);
+      return Promise.all(quick.map(function (e, i) { return e.v ? null : fcMetaVer(FC, rows[i]).then(function (v) { e.v = v; }); })).then(function () {
+        return fcSend(k, fcIndex(CF, FC, eff, fr, quick, 0), true);
+      }).then(function () { fcPaths(rows); }, function () {});
     }).then(function () {
       return D.list(gid).then(function (l) { l.forEach(function (e) { have[e.name] = e; }); }, function () {});
     }).then(function () {
@@ -4428,28 +4496,12 @@
         });
       }, Promise.resolve()).then(function () { return pl; });
     }).then(function (pl) {
-      var pp = pref();
-      var idx = { v: 1, at: Date.now(), f: CF.cleanFolders(eff), q: FC.quotaOf(fr.q), used: pl.used, files: files,
-                  w: isObj(pp.lv) && pp.lv.files === "write" ? 1 : 0 };   // F3: the relay checks closed changes against these
-      if (typeof pp.hold === "number" && pp.hold > Date.now()) idx.hold = pp.hold;
-      // GATE-PC: v2 lists each folder once (d) and a file by its folder's
-      // number and name; the relay turns it back into paths. A mirror of a
-      // computer's Documents is tens of thousands of files.
-      var text = JSON.stringify(fcPack(idx));
-      if (utf8Len(text) > FIDX_MAX) {
-        // the files of the smallest subfolders first, so a cut drops the
-        // biggest trees (a ComfyUI install) and keeps Invoices and the like
-        fcOrder(idx.files, idx.f);
-        var lo = 0, hi = idx.files.length, all = idx.files;
-        while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); idx.files = all.slice(0, mid); if (utf8Len(JSON.stringify(fcPack(idx))) <= FIDX_MAX) lo = mid; else hi = mid - 1; }
-        idx.files = all.slice(0, lo); idx.cut = all.length - lo;
-        idx.cutIn = fcTops(all.slice(lo), idx.f).slice(0, 10);
-        text = JSON.stringify(fcPack(idx));
-      }
-      return seal(k, text).then(function (sealed) {
-        if (!ws || ws.readyState !== 1) throw new Error("offline");
-        ws.send(JSON.stringify({ fidx: sealed }));
-        writeJSON(FC_KEY, { at: idx.at, c: newCache, idx: { files: files.map(function (e) { return { h: e.h, c: e.c, t: e.t }; }).filter(function (e) { return e.h; }) }, n: Object.keys(names), up: put, used: pl.used, err: fcErr });
+      return fcSend(k, fcIndex(CF, FC, eff, fr, files, pl.used), false).then(function () {
+        // GATE-FAST: only files with content links are kept here; tens of
+        // thousands of hash-only rows did not fit localStorage, and a failed
+        // write kept a stale state (cloud entries carry their hash anyway)
+        writeJSON(FC_KEY, { at: Date.now(), c: newCache, idx: { files: files.map(function (e) { return { h: e.h, c: e.c, t: e.t }; }).filter(function (e) { return e.h && (e.c || e.t); }) }, n: Object.keys(names), up: put, used: pl.used, err: fcErr });
+        fcPaths(rows);
         changed();
       });
     }).then(function () { fcBusy = false; fcLater(); return true; }, function () { fcBusy = false; fcLater(); return false; });
