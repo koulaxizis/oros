@@ -14603,3 +14603,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** files/{clip-core.js, clip.js, clip-worker.js, photo-search.js} (new, precached), files/{photos.js, photos.css, help.en.txt, help.el.txt}, montage/asr.js, atelier/{cutout.js, inpaint.js}, photolab/subject.js, shell.js (factory reset, credits), translations.js, i18n/de (files, shell, help), CREDITS.md, lyricsync/montage strings and help, sw.js, tests (files-clip new; assistant-voice, atelier-ai, atelier-magic, photolab-batch).
 - **Tests:** full `node --test tests/*.test.js`; real shell in Chromium 1280 EN / 390 + 360 EL (search, Greek translated on the device, Similar photos, no overflow); the live Pages mirror: all 24 files 200, CORS *, SHA-256 match; with those bytes: search "a blue square" → only the blue square, Whisper tiny download + load, a tampered file refused ("hash"), u2netp and MI-GAN sessions load.
 - **Not tested:** real phones, Safari, Firefox, large libraries (thousands of photos), cloud-only photos from orOS Drive, real-world photo quality (synthetic test images only).
+
+### 2026-11-28 — 9.31.01 — The closed copy keeps the folders Claude reads (GATE-HOT, #1356)
+- **Why:** with every orOS closed the copy left out all 78,393 files of `Drive/ckDesktop` for size, so the Γλαρόλυκοι routine saw `Τιμολόγια` empty: the grant is `Drive`, and the cut took the whole computer as one subfolder.
+- **What:** GATE-HOT (Part VI): `fcRoot` groups a granted Drive by each computer folder's subfolder; `oros-gate-fhot` records the folders of successful files_list / files_read / file_hash calls (per device, 60 days, ≤ 50) and a cut keeps them first. No relay change.
+- **Files:** gate/gate.js, tests/gate-hot.test.js (new), whatsnew EN/EL, shell.js, OROS_BIBLE.md.
+- **Tests:** full `node --test tests/*.test.js`.
+- **Not tested:** a real closed copy from Chris's PC (checked after deploy).
