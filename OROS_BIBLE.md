@@ -14549,3 +14549,12 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** photolab/{adjust,app,panels,tools,view}.js, photolab/{index.html,photolab.css,strings.js,help.en.txt,help.el.txt}, i18n/de/{photolab.js,help/photolab.txt}, tests/photolab-compare.test.js (new, 9), shell.js, help/topics/whatsnew.en/el.txt, OROS_BIBLE.md.
 - **Tests:** full suite; Playwright Chromium through the real shell at 1280 px EN and 360 px EL (split, drag without painting, Scopes, Levels toggle, Esc restores, no overflow, no console errors).
 - **Not tested:** a real phone (touch drag), Safari, Firefox, 8192 px pictures for timing.
+
+### 2026-11-28 — 9.27.01 — Budget: a bank connection left half way expires (BK-PEND)
+- **Why:** the daily finance check reported that Gate `budget_refresh` had answered «The owner is connecting a bank right now» on every call since 27/11 20:44Z, with `last_update` stuck at 20/11. Meanwhile Budget's own updates read the banks.
+- **Cause:** `oros-budget-bank-pend`, the consent request waiting for the bank's answer, is kept on the device. A connection left at the bank's page was never cleared. `takeAnswer` already ignored a request older than `PEND_MS` (30 minutes), but `__orosBankNow`, the shell's hidden run (`bankBgTick`) and `canAuto` only checked that the request existed. `last` came only from this device's `oros-budget-bank-dev`.
+- **What:**
+  - shell.js `bankPendLive()` and banklive.js `pendLive()` drop a request older than 30 minutes.
+  - `__orosBankNow`'s `last` is the newest of this device's update and each bank row's synced `bt`, so it is the newest read on any device.
+- **Files:** shell.js, budget/banklive.js, tests/budget-bank-auto.test.js, help/topics/whatsnew.en/el.txt.
+- **Tests:** budget-bank-auto BK-PEND: the real `__orosBankNow` in a vm; a fresh request is still "pending", a day-old one is dropped and the update runs, and `last` comes from `bt`. It fails on 9.27.00.
