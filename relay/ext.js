@@ -16,7 +16,7 @@
 //             1.14.2 contracts and 1.18.0 profile-requests / production routes only,
 //             RS_ROUTE: the contracts key, never ck/cs)
 //           POST /v1 { op: "ext", p: "tol", env: "test" | "live", key, reqs: [...] }
-//           POST /v1 { op: "ext", p: "mlite" | "mchimp" | "brevo" | "hubspot" | "pdrive" | "stripe" | "todoist" | "github" | "raindrop" | "notion" | "ebank", key, reqs: [...] }
+//           POST /v1 { op: "ext", p: "mlite" | "mchimp" | "brevo" | "hubspot" | "pdrive" | "stripe" | "todoist" | "github" | "printful" | "raindrop" | "notion" | "ebank", key, reqs: [...] }
 //           POST /v1 { op: "ext", p: "trello" | "paypal", key, token, reqs: [...] }
 //           POST /v1 { op: "ext", p: "toggl" | "clockify", key, reqs: [...] }, { p: "harvest", key, token (the account id), reqs }
 //   Toggl https://api.track.toggl.com/api/v9<path> (Basic key:api_token), Clockify
@@ -103,6 +103,11 @@ export function extCap(b) {
   return Math.max(EXT_LIMITS.reqs * EXT_LIMITS.reqBytes, bodyCap(p, b && b.reqs)) * 2;
 }
 
+// AS-GH: GitHub repository routes the Assistant reads (= relay/ext.js)
+const GH_RP = "^\\/repos\\/[A-Za-z0-9-]{1,39}\\/[A-Za-z0-9._-]{1,100}\\/";
+function GH_REPO(rest) { return new RegExp(GH_RP + rest + "$"); }
+const GH_CONTENTS = new RegExp(GH_RP + "contents(\\/(?!\\.\\.?(\\/|$))[A-Za-z0-9._-]{1,100}){1,12}$");
+const GH_REF = /^(?!.*\.\.)[A-Za-z0-9._\/-]{1,100}$/;
 const NUM = /^[0-9]{1,9}$/, PER = /^([1-9]|[1-9][0-9]|100)$/,
       DT = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$/,
       WORDS = /^[a-z][a-z,-]{0,80}$/, ORDERBY = /^(date|id|modified|title)$/, ORD = /^(asc|desc)$/;
@@ -154,6 +159,8 @@ const LIM1000 = /^([1-9][0-9]{0,2}|1000)$/, LIM500 = /^([1-9][0-9]?|[1-4][0-9]{2
 const LIM100 = /^([1-9]|[1-9][0-9]|100)$/, AFTER = /^[A-Za-z0-9_-]{1,200}$/,
       PD_CURSOR = /^([A-Za-z0-9._=-]|%2B|%2F|%3D){1,800}$/, LIM200 = /^([1-9]|[1-9][0-9]|1[0-9]{2}|200)$/, PER50 = /^([1-9]|[1-4][0-9]|50)$/,
       TR_CARD_F = /^name,desc,due,idList,idLabels,closed,pos$/, TR_LIST_F = /^name,closed,pos$/,
+      PF_SYNC = /^(synced|unsynced|all)$/, PF_SEARCH = /^[A-Za-z0-9._+-]{1,60}$/,
+      PF_ORDER = /^(draft|pending|failed|canceled|inprocess|onhold|partial|fulfilled|archived)$/,
       HS_CO_F = /^name,domain,phone,address,city,zip,country,industry$/,
       HS_CT_F = /^firstname,lastname,email,phone,jobtitle$/,
       HS_DL_F = /^dealname,amount,dealstage,pipeline,closedate,deal_currency_code,closed_lost_reason$/,
@@ -601,7 +608,16 @@ export const PLATFORMS = {
       ["GET", /^\/user\/repos$/, { per_page: PER, page: NUM, sort: /^updated$/ }, null],
       ["GET", /^\/repos\/[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}\/issues$/, { state: /^(open|all)$/, per_page: PER, page: NUM }, null],
       // the open issues assigned to the token's owner, across repositories (wave 6G, To-Do)
-      ["GET", /^\/issues$/, { filter: /^assigned$/, state: /^open$/, per_page: PER, page: NUM }, null]
+      ["GET", /^\/issues$/, { filter: /^assigned$/, state: /^open$/, per_page: PER, page: NUM }, null],
+      // AS-GH (Assistant wave 6, AH-5 / AH-PNoxpress-1 / AH-PWaymark-3):
+      // the Assistant reads releases, files on a branch, Actions runs,
+      // pull requests and commits. GET only; nothing here writes.
+      ["GET", GH_REPO("releases"), { per_page: PER, page: NUM }, null],
+      ["GET", GH_REPO("releases\\/latest"), null, null],
+      ["GET", GH_CONTENTS, { ref: GH_REF }, null],
+      ["GET", GH_REPO("actions\\/runs"), { per_page: PER, page: NUM, branch: GH_REF, status: /^(completed|in_progress|queued|success|failure)$/ }, null],
+      ["GET", GH_REPO("pulls"), { state: /^(open|closed|all)$/, per_page: PER, page: NUM }, null],
+      ["GET", GH_REPO("commits"), { per_page: PER, sha: GH_REF }, null]
     ]
   },
   // Wave 6C, read-only: Raindrop.io collections and bookmarks → Bookmarks
@@ -663,6 +679,22 @@ export const PLATFORMS = {
     allow: [
       ["GET", /^\/users\/me$/, null, null],
       ["GET", /^\/time_entries$/, { from: DAY, to: DAY, page: NUM, per_page: TT_PER2000 }, null]
+    ]
+  },
+  // AS-PF (Assistant wave 6, AH-5): Printful, read only, the same rows as links/core.js
+  printful: {
+    root: "",
+    host: "api.printful.com",
+    keys: { key: /^[A-Za-z0-9]{30,100}$/ },
+    auth: (b) => ["Authorization", "Bearer " + b.key],
+    allow: [
+      ["GET", /^\/stores$/, null, null],
+      ["GET", /^\/sync\/products$/, { offset: NUM, limit: PER, status: PF_SYNC, search: PF_SEARCH }, null],
+      ["GET", /^\/sync\/products\/[0-9]{1,12}$/, null, null],
+      ["GET", /^\/orders$/, { offset: NUM, limit: PER, status: PF_ORDER }, null],
+      ["GET", /^\/orders\/[0-9]{1,12}$/, null, null],
+      ["GET", /^\/products$/, { category_id: NUM }, null],
+      ["GET", /^\/products\/[0-9]{1,9}$/, null, null]
     ]
   },
   // Kimai 2: the person's own install (or kimai.cloud), host checked like WooCommerce's
