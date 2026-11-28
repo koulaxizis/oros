@@ -3,6 +3,13 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.25.01
+- **Claude finds big computer folders sooner with orOS closed.** When the folders you gave Claude hold many new files (a computer mirrored by orOS Drive), orOS now sends their names first and the contents after, so Claude can list them even if orOS closes before the copy is done.
+
+## Version 9.25.00
+- **To-Do makes tasks from your notes.** Paste a list, or read a photo of a whiteboard or a PDF: each line or bullet becomes a task, indented lines become subtasks and days like “tomorrow” or “15/12” become due dates. You check and correct the list before anything is added. Photos are read on your device; if you like, the Assistant's AI can split the text instead.
+- **To-Do has a table view.** The new button next to sorting shows your tasks with columns for list, due date, priority and labels, in lists, smart lists and saved filters. Click a column to sort by it.
+
 ## Version 9.24.00
 - **The Assistant reads your sites through Site Bridge.** With the Site Bridge Hub on one of your WordPress sites, ask for example "is there a plugin update on my shop?" or "what do the last error lines say?". First add `https://useoros.online/` in WordPress › Site Bridge › Connections › allowed clients, then connect in Assistant › Settings › Site Bridge. Only the Hub's read tools are offered: it never writes or installs anything. The sign-in stays on this device. It works in orOS on useoros.online.
 - **A routine can read your sites too**, only when you tick `May read your sites through Site Bridge`.
