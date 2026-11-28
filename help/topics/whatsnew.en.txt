@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.31.00
+- **Photos: search by description.** In `Files` › `Photos`, the magnifier finds photos by what is in them ("dog on the beach"), even when no name or tag says so, and `Details` › `Similar photos` finds photos like the open one. It runs on your device with an AI model (CLIP, about 160 MB) that is downloaded only when you ask; your photos and words never leave the device, and `⋯` › `Search by description…` removes the model and its index.
+- **Models from orOS's own copy.** The speech model (Montage, Lyric Sync, Notes, Assistant), the background remover and the Magic eraser now download from orOS's own checked copy on GitHub. A model you already have stays and is not downloaded again.
+
 ## Version 9.30.00
 - **Photo Lab: Enlarge with AI (2×/4×).** `Image` › `Enlarge with AI (2×/4×)…` makes a picture 2 or 4 times larger and sharper with an AI model (Real-ESRGAN) that runs on your device: nothing is uploaded. The model (about 5 MB, 16 MB with the runtime the first time) is downloaded only when you first use it and checked before it is kept. The Assistant and Claude use it too when they enlarge a picture.
 
