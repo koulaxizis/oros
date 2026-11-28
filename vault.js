@@ -284,6 +284,11 @@
   var DIR_GONE_MS = 30 * 864e5;
   function dirLive(e) { return !!e && !e.x; }
   function dirTime(e) { var t = e && Date.parse(e.m); return isFinite(t) ? t : 0; }
+  // A new state of a folder is always later than the one it replaces
+  // (made and deleted within the same millisecond, or a clock behind).
+  function dirStamp(prev) {
+    return new Date(Math.max(Date.now(), dirTime(prev) + 1)).toISOString();
+  }
   // b replaces a when it is later (or the same time and a folder).
   function dirNewer(b, a) {
     if (!b) return false;
@@ -936,7 +941,7 @@
           .then(function (list) {
             if (list && list.length) {
               // Something is in it here: the folder stays and goes up again.
-              lm.dirs[p] = { m: nowIso() };
+              lm.dirs[p] = { m: dirStamp(lm.dirs[p]) };
               setLocalManifest(lm);
               queueTouch(p);
               stats.kept++;
@@ -1036,13 +1041,13 @@
           if (isMissing(e)) {                          // deleted locally
             if (lm.files[path]) { delete lm.files[path]; stats.deleted++; emptied[path] = true; }
             // VD-DIR: a deleted folder, listed or there because of its files.
-            if (dirLive(lm.dirs[path]) || (!lm.dirs[path] && !emptied[path] && hadFilesUnder(path, cloud))) lm.dirs[path] = { m: nowIso(), x: 1 };
+            if (dirLive(lm.dirs[path]) || (!lm.dirs[path] && !emptied[path] && hadFilesUnder(path, cloud))) lm.dirs[path] = { m: dirStamp(lm.dirs[path]), x: 1 };
             else gone[path] = true;
             done[path] = snap[path];
             return null;
           }
           if (isDirErr(e)) {                           // VD-DIR: a folder is listed, nothing stored
-            if (!dirLive(lm.dirs[path])) lm.dirs[path] = { m: nowIso() };
+            if (!dirLive(lm.dirs[path])) lm.dirs[path] = { m: dirStamp(lm.dirs[path]) };
             done[path] = snap[path];
             return null;
           }
@@ -1112,7 +1117,7 @@
       seen[dir] = true;
       chain = chain.then(function () {
         return FS().stat(dir).then(function (st) {
-          if (st.dir) lm.dirs[dir] = { m: nowIso() };
+          if (st.dir) lm.dirs[dir] = { m: dirStamp(lm.dirs[dir]) };
         }, function () {});
       });
     });
