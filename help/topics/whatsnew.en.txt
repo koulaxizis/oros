@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.35.00
+- **Read aloud: a natural German voice, Thorsten.** Download it once in Settings › Accessibility › Read aloud (about 63 MB); it then reads German on your device, offline. Free for any use (CC0).
+- **Read aloud: natural English voices, Heart and Michael.** One download (about 99 MB) in the same place brings both; Automatic reads with Heart, and you can pick Michael. Free for any use (Apache-2.0).
+
 ## Version 9.34.00
 - **Read aloud: orOS's own natural Greek voice (Joy).** Download it once in Settings › Accessibility › Read aloud (about 63 MB); it then reads Greek on your device, offline. Licence CC BY-NC 4.0 (non-commercial use).
 
