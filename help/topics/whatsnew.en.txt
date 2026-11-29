@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.46.00
+- **Share without limits in [Transfer](app:transfer).** Through your Dropbox, files can now stay 7, 14 or 30 days, or until you delete them, and the link works for as many people as you like. History › Links in my Dropbox lists every link from all your devices, with Copy link and Delete. Up to 100,000 files at a time.
+- **One direct link, many people.** A direct link stays open while your page is open: one person after another can receive the same files; someone who comes while another is receiving waits their turn. When two devices cannot connect directly and it is over 50 MB, one press sends the same files through your Dropbox instead.
+
 ## Version 9.45.02
 - **Fill suggestions inside forms (browser add-on 2.3).** Click into a login, card or address field on a website and the orOS add-on shows a short list of your entries under it; pick one and it fills. Allow it once with one click in the add-on's window; turn it off in its options. The page never sees the list, and nothing fills before you pick. See [Passwords](app:passwords).
 
