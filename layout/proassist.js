@@ -296,7 +296,7 @@
           list.forEach(function (it) { c3 = c3.then(function () { if (ctl && ctl.tick) ctl.tick(); return fillOne(it, st.mode).then(function (f) { if (f) fills[it.id] = f; }); }); });
           return c3.then(function () { env.fills = fills; LY_DOC_FOR_FILL = null; }, function (e) { LY_DOC_FOR_FILL = null; throw e; });
         }
-        // combine (Γ9): each file part read like a picture of `images`; a PDF,
+        // combine (G9 in Chris's spec): each file part read like a picture of `images`; a PDF,
         // Scribus or InDesign file drawn page by page (io.js pageImage), at
         // most COMBINE_PAGES pages in all; doc: parts are found by commands.js
         if (st.op === "combine") {
