@@ -2374,6 +2374,8 @@ var PRECACHE_URLS = [
   "fitness/gps-core.js",
   "fitness/plan-core.js",
   "fitness/wger.js",
+  "fitness/reps-core.js",
+  "fitness/camera.js",
   "gamecenter/",
   "gamecenter/challenge.js",
   "gamecenter/core.js",

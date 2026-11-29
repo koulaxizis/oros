@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 53331 of 53380 (99%)
+- Strings: 53508 of 53557 (99%)
 - Help pages: 164 of 164 (100%)
 - Shown in the language list: yes
 
@@ -16,7 +16,7 @@ en and el); translators change them there, not in a pack.
 
 | App | Translated | Strings |
 |---|---|---|
-| assistant | 99% | 2698 / 2699 |
+| assistant | 99% | 2703 / 2704 |
 | atelier | 100% | 1534 / 1534 |
 | aura | 100% | 84 / 84 |
 | automations | 100% | 337 / 337 |
@@ -62,7 +62,7 @@ en and el); translators change them there, not in a pack.
 | fieldwarden | 100% | 330 / 330 |
 | fileopen | 100% | 6 / 6 |
 | files | 99% | 997 / 1005 (25 in the code) |
-| fitness | 100% | 413 / 413 |
+| fitness | 100% | 445 / 445 |
 | flashcards | 100% | 263 / 263 |
 | flow | 100% | 75 / 75 |
 | forms | 100% | 381 / 381 |
@@ -104,7 +104,7 @@ en and el); translators change them there, not in a pack.
 | montage | 100% | 401 / 401 |
 | mood | 100% | 256 / 256 |
 | museum | 100% | 46 / 46 |
-| music | 100% | 705 / 705 |
+| music | 100% | 715 / 715 |
 | names | 100% | 40 / 40 |
 | netizen | 100% | 175 / 175 |
 | newsletter | 100% | 1061 / 1061 |
@@ -117,7 +117,7 @@ en and el); translators change them there, not in a pack.
 | pet | 100% | 106 / 106 |
 | petcare | 100% | 390 / 390 |
 | petworld | 100% | 256 / 256 |
-| photolab | 100% | 924 / 924 |
+| photolab | 100% | 977 / 977 |
 | pixel | 100% | 101 / 101 |
 | plants | 100% | 236 / 236 |
 | podcasts | 100% | 349 / 349 |
@@ -139,10 +139,10 @@ en and el); translators change them there, not in a pack.
 | rps | 100% | 60 / 60 |
 | scanpdf | 100% | 558 / 558 |
 | scores | 100% | 147 / 147 |
-| settings | 100% | 2138 / 2138 |
-| share | 100% | 222 / 222 |
+| settings | 100% | 2150 / 2150 |
+| share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1705 / 1705 |
+| shell | 100% | 1712 / 1712 |
 | shop | 100% | 102 / 102 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
@@ -160,7 +160,7 @@ en and el); translators change them there, not in a pack.
 | stickies | 100% | 125 / 125 |
 | stock | 100% | 813 / 813 |
 | storage | 100% | 179 / 179 |
-| studio | 100% | 946 / 946 |
+| studio | 100% | 984 / 984 |
 | sudoku | 100% | 139 / 139 |
 | television | 100% | 234 / 234 |
 | tetris | 100% | 60 / 60 |

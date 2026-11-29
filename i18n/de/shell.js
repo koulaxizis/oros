@@ -395,6 +395,7 @@ orosPack("de", "shell", {
  "cr.oasa-telematics": "Busankünfte live an Haltestellen in Athen, über das orOS-Relay (Karten)",
  "cr.odoo-api": "Verbundene Dienste: Kontakte und Verkaufschancen importieren (CRM)",
  "cr.onnx-runtime": "Hintergrund entfernen (Atelier, Fotolabor), Spracherkennung (Montage) und die natürlichen Stimmen (Griechisch, Deutsch, Englisch) auf dem Gerät",
+ "cr.movenet": "Wiederholungen mit der Kamera zählen im Training, auf dem Gerät (nur auf Wunsch geladen)",
  "cr.piper-joy": "Die natürliche griechische Stimme von Vorlesen, auf Wunsch geladen und auf dem Gerät ausgeführt (nur nicht kommerzielle Nutzung)",
  "cr.piper-thorsten": "Die natürliche deutsche Stimme von Vorlesen, auf Wunsch geladen und auf dem Gerät ausgeführt (frei für jede Nutzung)",
  "cr.kokoro": "Die natürlichen englischen Stimmen von Vorlesen, Heart und Michael, auf Wunsch geladen und auf dem Gerät ausgeführt (frei für jede Nutzung)",

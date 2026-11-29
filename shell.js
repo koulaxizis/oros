@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "9.38.01";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "9.39.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -10263,6 +10263,9 @@
         { name: "ONNX Runtime Web 1.22.0", url: "https://onnxruntime.ai/",
           by: "Microsoft Corporation", lic: "MIT",
           k: "cr.onnx-runtime" },
+        { name: "MoveNet (SinglePose Lightning)", url: "https://www.kaggle.com/models/google/movenet",
+          by: "Google", lic: "Apache-2.0",
+          k: "cr.movenet" },
         { name: "Piper voice el_GR-joy-medium", url: "https://huggingface.co/rhasspy/piper-voices",
           by: "Piper voices project (rhasspy) & the recordings in its model card", lic: "CC BY-NC 4.0",
           k: "cr.piper-joy" },
@@ -11424,7 +11427,7 @@
       reloaded = true;
       location.reload();
     }
-    ["oros-vault", "oros-fs", "oros-ofs", "oros-wallpaper", "oros-mail", "oros-feeds", "oros-museum", "oros-jigsaw", "oros-montage-media", "oros-montage-thumbs", "oros-maps-rec", "oros-links", "oros-chess", "oros-files-dbx", "oros-files-photos", "oros-files-thumbs", "oros-files-clip", "oros-files-dupes", "oros-time-stage", "oros-podcasts", "oros-podcasts-sync", "oros-music", "oros-music-meta", "oros-music-srv", "oros-music-lb", "oros-lyricsync", "oros-dav", "oros-pad", "oros-assistant", "oros-legacy"].forEach(function (name) {
+    ["oros-vault", "oros-fs", "oros-ofs", "oros-wallpaper", "oros-mail", "oros-feeds", "oros-museum", "oros-jigsaw", "oros-montage-media", "oros-montage-thumbs", "oros-maps-rec", "oros-links", "oros-chess", "oros-files-dbx", "oros-files-photos", "oros-files-thumbs", "oros-files-clip", "oros-files-dupes", "oros-time-stage", "oros-podcasts", "oros-podcasts-sync", "oros-music", "oros-music-meta", "oros-music-srv", "oros-music-lb", "oros-lyricsync", "oros-dav", "oros-fitness-ai", "oros-pad", "oros-assistant", "oros-legacy"].forEach(function (name) {
       try {
         var req = indexedDB.deleteDatabase(name);
         req.onsuccess = function () { setTimeout(bail, 50); };
