@@ -44,7 +44,7 @@
   "use strict";
 
   var DATA_VER = 1;
-  var PT_PER = { pt: 1, mm: 72 / 25.4, in: 72 };
+  var PT_PER = { pt: 1, mm: 72 / 25.4, cm: 720 / 25.4, in: 72 };   // cm: LY-CM (Δ1), shown only; lengths stay points
   var MAX_COORD = 20000, MAX_ITEMS = 5000, MAX_PAGES = 999, MAX_TEXT = 400000;
   var HIST = 50;
   var MODEL_LEVEL = 3;   // 3 (LY-W12): a paragraph's table may be larger (X_MAX_TBL)
@@ -200,7 +200,7 @@
     s = s && typeof s === "object" ? s : {};
     return withX({
       w: num(s.w, 36, 14400, 595.276), h: num(s.h, 36, 14400, 841.89),
-      unit: oneOf(s.unit, ["mm", "pt", "in"], "mm"),
+      unit: oneOf(s.unit, ["mm", "cm", "pt", "in"], "mm"),
       bleed: num(s.bleed, 0, 72, 8.504),
       mt: num(s.mt, 0, 2000, 36), mb: num(s.mb, 0, 2000, 36),
       mi: num(s.mi, 0, 2000, 36), mo: num(s.mo, 0, 2000, 36),

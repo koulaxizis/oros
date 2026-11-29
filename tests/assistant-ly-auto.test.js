@@ -47,7 +47,7 @@ test("the in-app run uses the gate's own path, never through the gate's checks, 
   assert.match(SRC, /function lyAutoOn\(call\) \{ return !GATE && !!data\.set\.ly/);
   assert.match(SRC, /function gateEdit\(args, apps, deadline, own\)/);
   assert.match(SRC, /why = own \? "" : g && typeof g\.writeOk/);
-  assert.match(SRC, /if \(removes && p\.pv\.n > 5\) return runTool\(c, call, apps\);/);   // many removals: still a card
+  assert.match(SRC, /if \(removes && delCount\(p\) > 5\) return runTool\(c, call, apps\);/);   // many removals: still a card
   assert.match(SRC, /return toolNow\(c, call, apps\)/);
 });
 

@@ -204,6 +204,7 @@
     switch (spec.t) {
       case "str": return "text" + (spec.req ? ", not empty" : "");
       case "color": return "a colour #rrggbb";
+      case "ink": return "a colour #rrggbb, cmyk(c,m,y,k) in % or a swatch's name";
       case "font": return "sans, serif, mono or an fs_ font id";
       case "num": case "int": return (spec.t === "int" ? "an integer " : "a number ") + spec.lo + "-" + spec.hi;
       case "enum": return "one of " + spec.v.join("|");

@@ -5,6 +5,7 @@
 // itself, a Budget area, invoice_list showing them, and undo.
 // Run: node --test tests/
 const test = require("node:test");
+test.before(async () => { (await import("../relay/gate.js")).GATE_LIMITS.liveMs = 0; }); // GATE-LIVE: closed answers at once here (tests/gate-live.test.js tests the wait)
 const assert = require("node:assert/strict");
 global.window = global.window || {};
 const G = require("../gate/gate.js");

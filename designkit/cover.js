@@ -29,7 +29,9 @@
   // the printer's own figure always wins (the dialog says so).
   var PAPERS = [
     ["u70", 0.09], ["u80", 0.10], ["u90", 0.115], ["u100", 0.125],
-    ["bulk80", 0.14], ["bulk90", 0.155], ["c115", 0.09], ["c135", 0.11], ["c150", 0.125]
+    ["bulk80", 0.14], ["bulk90", 0.155], ["c115", 0.09], ["c135", 0.11], ["c150", 0.125],
+    ["silk150", 0.115]                                   // LY-COVER (Γ8): 150 g silk, Chris's printer
+
   ];
   var COVER_ALLOW = 0.5;   // mm added for the cover board's own fold (paperback)
 
@@ -192,6 +194,8 @@
     pg.ms = "";                                    // a cover has no master items
     doc.setup.ext = { cover: { w: num(s.w, 50, 500, 140), h: num(s.h, 50, 700, 210), spine: spine,
       flap: num(s.flap, 0, 200, 0), pages: Math.round(num(s.pages, 0, 5000, 0)) } };
+    var sheet = num(s.sheet, 0.02, 1, 0);
+    if (sheet) doc.setup.ext.cover.sheet = Math.round(sheet * 1000) / 1000;
     function item(t, x, y, w, h, extra) {
       var it = { id: M.newId("it"), m: now, t: t, pg: pg.id, x: x, y: y, w: w, h: h, z: ++z * 1024 };
       Object.keys(extra || {}).forEach(function (k) { it[k] = extra[k]; });
@@ -284,6 +288,14 @@
     if (price) text(g.back.x + g.back.w - m - bcW - addW, g.H - m - (code ? bcH : 0) - 6 * MM, bcW, 5 * MM, [["ps-price", price]], { va: "b" });
     // fold guides (spine edges, flap folds)
     g.folds.forEach(function (x) { doc.guides.push({ id: M.newId("gd"), m: now, pg: pg.id, o: "v", p: x }); });
+    // LY-COVER (Γ8): the inside of the cover as page 2 (inside front ·
+    // spine · inside back, so its guides mirror the outside), empty
+    if (s.inner) {
+      var pg2 = { id: M.newId("pg"), m: now, pos: (pg.pos || 1024) + 1024, ms: "" };
+      doc.pages.push(pg2);
+      g.folds.forEach(function (x) { doc.guides.push({ id: M.newId("gd"), m: now, pg: pg2.id, o: "v", p: g.W - x }); });
+      doc.setup.ext.cover.inner = 1;
+    }
     return M.normDoc(doc);
   }
 

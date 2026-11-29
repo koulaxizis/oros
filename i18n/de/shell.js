@@ -10,6 +10,7 @@ orosPack("de", "shell", {
  "gate.ask.fail": "orOS hat das Relay nicht erreicht. Prüfe die Verbindung und versuche es noch einmal.",
  "gate.del.title": "Claude diese Einträge löschen lassen?",
  "gate.del.body": "Claude möchte über orOS Gate {n} Einträge löschen. Du kannst es danach in Einstellungen › Verbundene Dienste › orOS Gate › Aktivität rückgängig machen.",
+ "gate.del.stale": "Achtung: Claude hat das früher verlangt, und {docs} hat sich seitdem geändert. Prüfe, ob das noch das Richtige zum Löschen ist.",
  "gate.lf.why": "Claude sagt, warum: {why}",
  "gate.lf.no": "Nicht öffnen",
  "gate.lf.yes": "Für Claude öffnen",

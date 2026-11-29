@@ -119,9 +119,9 @@
   }
   // Stops the run now: nothing more is changed, what it changed so far stays (with Undo).
   function stopRun(by) { if (run && run.stop) run.stop(by); }
-  var PRO_ASYNC = { images: 1, bleedfill: 1, thumbs: 1, addfont: 1, placepage: 1 };
+  var PRO_ASYNC = { images: 1, bleedfill: 1, thumbs: 1, addfont: 1, placepage: 1, place: 1 };
   // defstyle with a font Layout must look up (the disk, Fontsource)
-  function slowStep(st) { return PRO_ASYNC[st.op] || ((st.op === "defstyle" || st.op === "masterfield") && st.font && window.LayoutPro && !window.LayoutPro.fontFor({ setup: {} }, st.font)); }
+  function slowStep(st) { return PRO_ASYNC[st.op] || (st.op === "picture" && !!st.path) || ((st.op === "defstyle" || st.op === "masterfield") && st.font && window.LayoutPro && !window.LayoutPro.fontFor({ setup: {} }, st.font)); }
   function edit(rq) {
     var key = rq && typeof rq.key === "string" ? rq.key : "";
     var chk = C.check(rq && rq.steps);
@@ -289,7 +289,32 @@
       if (rec.st === "undone") { LY.toast(t("as.gone")); back(key, { failed: 1, why: "undone" }); return; }
       LY.flushStory && LY.flushStory();
       var changed = rec.docs.some(function (s) { var d = LY.findDoc(s.id); return !d || fp(d) !== s.fp; });
-      if (changed) { LY.toast(t("as.changed")); back(key, { failed: 1, why: "changed" }); return; }
+      if (changed) {
+        // GATE-ONCE (Chris 2026-11-29 A1): the documents changed since, so
+        // the change is not undone as a whole; the pages it removed still
+        // come back (with their frames), the newer work stays
+        var P = window.LayoutPro, nb = 0, now0 = LY.now();
+        if (P && P.pagesBack) {
+          rec.docs.forEach(function (s) {
+            if (s.made || !s.before) return;
+            var d = LY.findDoc(s.id);
+            if (!d) return;
+            var pb = P.pagesBack(d, s.before, now0);
+            if (!pb.n) return;
+            if (d === LY.doc) LY.op(function (w) { var r = P.pagesBack(w, s.before, now0); if (!r.n) return false; Object.keys(r.doc).forEach(function (k) { w[k] = r.doc[k]; }); });
+            else LY.putDoc(pb.doc);
+            nb += pb.n;
+          });
+        }
+        if (!nb) { LY.toast(t("as.changed")); back(key, { failed: 1, why: "changed" }); return; }
+        rec.st = "undone";
+        rec.docs = rec.docs.map(function (s) { return { id: s.id }; });
+        return put(rec).then(function () {
+          if (!LY.doc) LY.renderHome();
+          LY.toast(t("as.pagesBack", { n: nb }));
+          back(key, { ok: 1, part: 1, pages: nb });
+        });
+      }
       rec.docs.forEach(function (s) { if (s.made) { if (LY.dropDoc) LY.dropDoc(s.id); } else LY.restoreDoc(s.before); });
       rec.st = "undone";
       rec.docs = rec.docs.map(function (s) { return { id: s.id }; });   // nothing left to undo: the copies go

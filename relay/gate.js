@@ -77,6 +77,22 @@ export const GATE_LIMITS = {
   // one made with orOS closed.
   aliveMs: 150000,
   lateMs: 120000,                 // a timed-out change waits this long before another device gets it
+  // GATE-ONCE (Chris 2026-11-29, «Στην καρδιά του βυθού» A1): a device
+  // claims a waiting change before it runs it; another device's claim is
+  // refused for this long (a device that claimed it and vanished frees it then).
+  claimMs: 30 * 60000,
+  // GATE-LIVE (Chris 2026-11-29, «Στην καρδιά του βυθού» point 1): an orOS
+  // reached the gate less than liveMs ago but has no awake socket now (it
+  // is reconnecting: the tray host after a window, a renewed socket). The
+  // call waits up to liveWaitMs for it and goes to it live; a change that
+  // still had to wait is queued, and its result is awaited liveResMs more.
+  liveMs: 60000,
+  liveWaitMs: 20000,             // Chris 2026-11-29 (second list, point 1): «έως ~20 δευτερόλεπτα»
+  liveResMs: 8000,
+  cqrChars: 12000,               // GATE-DUP: one change's sealed outcome (the device keeps up to 6000 characters of its answer)
+  // GATE-LINK: files_link (and thumbs) ask the open device for a file the copy does not have yet
+  flinkMs: 20000,
+  thumbLinks: 6,
   // GATE-FILES F2: Claude's folders while orOS is closed
   fshN: 48,                      // FSH-1: shards of one file index (each at most fidxChars, one per message)
   fshOpen: 6,                    // FSH-1: shards one closed call opens at most
@@ -871,6 +887,15 @@ const LOCAL_GONE = "local:… paths are gone: orOS Drive mirrors the computer's 
 // TRAY-2, CF-ASK: questions for the owner about a folder, kept for a screen
 const FOLDER_ASKS = ["local_folders_request", "claude_folders_request"];
 const LF_NOTE = "Nobody is at an orOS screen now, so the question waits, encrypted, and is asked the next time orOS is on screen on one of the owner's devices (the phone too). Nothing is opened before the owner allows it. Tell the owner to open orOS (on the phone is enough) and answer; change_history shows it pending, and undo_change with change_id cancels it.";
+const TRAY_NOTE = "orOS runs in the tray on the owner's computer: it applies this there, unseen, usually within a few seconds to a few minutes (Layout's work), and its report comes then. change_history shows what became of it (queued_results); undo_change with change_id cancels it before then.";
+// GATE-TRAY: a result the tray host gave while the call waited
+export function trayRan(c, ms) {
+  const sec = Math.max(1, Math.round(ms / 1000));
+  let o = null;
+  try { o = JSON.parse(c); } catch (e) { o = null; }
+  if (o && typeof o === "object" && !Array.isArray(o)) { o.ran_in = "the tray, in about " + sec + " s"; return JSON.stringify(o); }
+  return "Ran in orOS in the tray, in about " + sec + " s. " + c;
+}
 const SCREEN_NOTE = "This works on the owner's screen (Layout's own work, an app's form or document), and nobody sees orOS right now. It waits, encrypted, and runs the next time orOS is on screen and unlocked on one of the owner's devices, or (Layout's work and edit_in_app) as soon as orOS runs on the owner's computer in the tray or in a minimised orOS window; its report, proofs and previews come only then (read the result afterwards with read_in_app or change_history). Until then change_history shows it pending; undo_change with change_id cancels it. Tell the owner to bring orOS to the front.";
 // closed copy's switches → why Claude may not keep this screen call, or ""
 export function screenRefusal(name, args, lv, hold, now, when) {
@@ -1235,6 +1260,7 @@ export function folderWaitNote(pend) {
 // change_history says what became of it. how: "applied" | "refused" |
 // "late" (the owner changed it since) | "declined" (the owner pressed
 // Keep) | "failed" | "cancelled" (undo_change before it was applied).
+export const QR_ANSWER = 1500;          // GATE-DUP (Chris 2026-11-29): an answer as change_history shows it
 export const QR_HOW = { applied: "applied", refused: "not applied: refused", late: "not applied: the owner changed the same item after you asked", declined: "not applied: the owner pressed Keep", failed: "not applied: it failed on the device", cancelled: "cancelled with undo_change before orOS opened", expired: "not applied: nobody answered it within 14 days (it expired)" };
 // rows = [{ id, t, qt, h: opened header {n, a}, r: opened outcome | null, ok? }] → the list change_history shows (newest first)
 export function qrList(rows, args) {
@@ -1250,7 +1276,7 @@ export function qrList(rows, args) {
                 summary: typeof ha.sum === "string" && ha.sum ? ha.sum : undefined,
                 asked: new Date(x.qt || x.t).toISOString(), finished: new Date(x.t).toISOString(),
                 result: how ? QR_HOW[how] : x.ex === 1 ? QR_HOW.expired : x.ok === 0 ? "not applied (the device gave no reason)" : x.ok === 1 ? "applied" : "handled by a device (it sent no details: an older orOS there)" };
-    if (r && typeof r.c === "string" && r.c) o[how === "applied" ? "answer" : "why"] = one(r.c, 300);
+    if (r && typeof r.c === "string" && r.c) o[how === "applied" ? "answer" : "why"] = one(r.c, QR_ANSWER);   // GATE-DUP: an edit's report and saved_files fit
     return o;
   }).filter((o) => (!app || o.app === app) && (!from || o.finished.slice(0, 10) >= from) && (!to || o.finished.slice(0, 10) <= to))
     .sort((x, y) => (x.finished < y.finished ? 1 : x.finished > y.finished ? -1 : 0));
@@ -1870,6 +1896,55 @@ export function fileEntry(idx, path) {
   const e = (Array.isArray(idx.files) ? idx.files : []).find((x) => x && x.p === p);
   return e ? { e } : { err: "\"" + fileShow(p) + "\" is not in the copy." };
 }
+// GATE-LIVE: an orOS reached the gate a moment ago (it is reconnecting)
+export function liveSoon(m, now) { return !!m && (now || Date.now()) - (m.seen || 0) < GATE_LIMITS.liveMs; }
+export const SOON_READ = "orOS reached this gate a moment ago but did not come back within " + Math.round(GATE_LIMITS.liveWaitMs / 1000) + " s (it is reconnecting)";
+export const SOON_QUEUED = "Queued: an orOS of the owner reached this gate a moment ago and is reconnecting; it takes this change as it connects (usually within seconds), with the time you asked. change_history shows what became of it (queued_results); undo_change with change_id cancels it before then.";
+// A queued answer's change_id (queueChange's JSON), else ""
+export function queuedId(c) {
+  let o = null;
+  try { o = typeof c === "string" ? JSON.parse(c) : null; } catch (e) { o = null; }
+  return o && o.queued === true && typeof o.change_id === "string" && /^[A-Za-z0-9_-]{16}$/.test(o.change_id) ? o.change_id : "";
+}
+// The queued answer while a device is about to take it: the same fields, the note says so
+export function soonQueued(c) {
+  let o = null;
+  try { o = JSON.parse(c); } catch (e) { return c; }
+  if (!o || o.queued !== true) return c;
+  o.note = SOON_QUEUED + (typeof o.note === "string" && /p- refs|KB_PREF|board/.test(o.note) ? " New items have p- refs that the change tools take now." : "");
+  return JSON.stringify(o);
+}
+// A queued change's result row (qr:, opened: r = { how, c? } | null) → the answer of a live call
+export function liveResult(row, r) {
+  if (!row) return null;
+  const how = r && typeof r.how === "string" && QR_HOW[r.how] ? r.how : "";
+  if (how === "applied") return { ok: true, c: typeof r.c === "string" && r.c ? r.c : JSON.stringify({ applied: true }) };
+  if (how) return { ok: false, c: "A device of the owner took it a moment after it was queued: " + QR_HOW[how] + (r.c ? ": " + String(r.c).slice(0, 2000) : "") + "." };
+  if (row.ok === 1) return { ok: true, c: JSON.stringify({ applied: true, note: "A device of the owner applied it a moment after it was queued." }) };
+  if (row.ok === 0) return { ok: false, c: "A device of the owner took it a moment after it was queued and did not apply it (it gave no reason)." };
+  return null;                                  // no outcome yet: keep waiting
+}
+// GATE-LINK: one index entry the open device made for a link → the entry, or null
+export const FLINK_BYTES = 64 * 1048576;
+export function flinkEntry(raw, want) {
+  let o = null;
+  try { o = typeof raw === "string" ? JSON.parse(raw) : null; } catch (e) { o = null; }
+  if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+  const p = filePath(o.p);
+  if (!p || p !== filePath(want)) return null;
+  if (!Number.isInteger(o.s) || o.s < 1 || o.s > FLINK_BYTES || !H64_RE.test(o.h || "")) return null;
+  if (!Array.isArray(o.c) || o.c.length !== Math.max(1, Math.ceil(o.s / 1048576)) || !o.c.every((u) => typeof u === "string" && FILE_URL_RE.test(u))) return null;
+  return { p, s: o.s, h: o.h, c: o.c.slice(), v: typeof o.v === "string" && /^[0-9a-f]{16}$/.test(o.v) ? o.v : o.h.slice(0, 16) };
+}
+// thumbs (edit_in_app): the PNG pages it saved into Claude's folders → their paths
+export function thumbPaths(name, args, c) {
+  if (name !== "edit_in_app" || !args || typeof args !== "object" || String(args.app || "").toLowerCase() !== "layout") return [];
+  if (!Array.isArray(args.steps) || !args.steps.some((st) => st && st.op === "thumbs")) return [];
+  let o = null;
+  try { o = JSON.parse(c); } catch (e) { o = null; }
+  const list = o && Array.isArray(o.saved_files) ? o.saved_files : [];
+  return list.filter((x) => typeof x === "string" && /^\/internal\/.+\.png$/i.test(x)).slice(0, GATE_LIMITS.thumbLinks);
+}
 // The pieces of one part, opened and joined (text: at most `max` bytes).
 async function readPart(kRaw, e, part, fetchFn) {
   const links = part === "t" ? e.t : e.c;
@@ -2244,10 +2319,16 @@ function setAtt(ws, a) {
 // GQ-VER (2026-11-22): ver = the device's orOS (verNum; 0 = not said yet):
 // a change that needs a newer orOS (row.mv, minVer) is not sent to it.
 // Left out, every row goes (as before).
-export function queueFor(q, now, ver) {
+// GATE-ONCE: a row another device claimed less than claimMs ago
+export function claimedElsewhere(v, th, now) {
+  return !!(v && typeof v.cl === "string" && v.cl && v.cl !== th && typeof v.clt === "number" && now - v.clt < GATE_LIMITS.claimMs);
+}
+export function queueFor(q, now, ver, th) {
   const items = [];
   q.forEach((v, k) => {
-    if (!v || (typeof v.nb === "number" && v.nb > now)) return;
+    // GATE-NOW: a row offered to one device (od) waits lateMs for the others, not for that device
+    if (!v || (typeof v.nb === "number" && v.nb > now && !(th && v.od && v.od === th))) return;
+    if (claimedElsewhere(v, th, now)) return;          // GATE-ONCE: another device is running it
     if (ver !== undefined && typeof v.mv === "number" && !(ver >= v.mv)) return;
     items.push({ id: k.slice(2), c: v.c, t: v.t, s: typeof v.s === "number" ? v.s : 0 });
   });
@@ -2697,7 +2778,7 @@ export class GateBox {
     setAtt(server, { th: th, v: 1, at: now });
     // 6.01.02: the box's clock, so the device can tell a call it reads
     // late (after a sleep) from a fresh one (each call carries dl).
-    try { server.send(JSON.stringify({ hi: now })); } catch (e) {}
+    try { server.send(JSON.stringify({ hi: now, cl: 1 })); } catch (e) {}   // cl: GATE-ONCE claims are answered here
     // The app switches the devices share (5.77.00): the newest set goes to a device as it connects.
     if (m.lv) { try { server.send(JSON.stringify({ lv: m.lv, lvt: m.lvt || 0 })); } catch (e) {} }
     if (typeof m.lf === "string") { try { server.send(JSON.stringify({ lf: m.lf })); } catch (e) {} }   // TRAY-2
@@ -2706,7 +2787,7 @@ export class GateBox {
     m.seen = now;
     await this.st.put("meta", m);
     const q = await this.st.list({ prefix: "q:" });
-    const items = queueFor(q, now, 0);             // GQ-VER: the rest once the device says its version
+    const items = queueFor(q, now, 0, th);         // GQ-VER: the rest once the device says its version
     if (items.length) { try { server.send(JSON.stringify({ cq: items })); } catch (e) {} }
     return new Response(null, { status: 101, webSocket: client, headers: { "Sec-WebSocket-Protocol": "gt1" } });
   }
@@ -2737,6 +2818,8 @@ export class GateBox {
     }
     let o;
     try { o = JSON.parse(msg); } catch (e) { return; }
+    // GATE-LIVE: any message of a device is a sign of life (a copy, results, answers)
+    { const a = attOf(ws); a.lt = Date.now(); setAtt(ws, a); }
     if (o && o.lv !== undefined && o.r === undefined) { await this.shareLv(ws, o.lv, o.base === 1); return; }
     if (o && typeof o.lf === "string" && o.r === undefined) { await this.shareLf(ws, o.lf); return; }
     if (o && o.upd === 1 && o.r === undefined) { this.askUpdate(ws); return; }   // GL-7: the owner's Update button
@@ -2750,6 +2833,7 @@ export class GateBox {
       if (o.cqa.length) this.qChanged(ws);            // GATE-INBOX: answered here, gone everywhere
       return;
     }
+    if (o && typeof o.clm === "string" && o.r === undefined) { await this.claim(ws, o.clm, o.rel === 1); return; }   // GATE-ONCE
     if (o && o.qls === 1 && o.r === undefined) { await this.askList(ws); return; }                  // GATE-INBOX
     if (o && Array.isArray(o.cqd) && o.r === undefined) { await this.askSeen(ws, o.cqd, "dl"); return; }
     if (o && Array.isArray(o.cqs) && o.r === undefined) { await this.askSeen(ws, o.cqs, "dl"); await this.askSeen(ws, o.cqs, "sh"); return; }
@@ -2762,10 +2846,15 @@ export class GateBox {
     if (!w) {
       if (o.ok === false && o.c === "__held" && /^[A-Za-z0-9_-]{16}$/.test(o.r)) {
         const row = await this.st.get("q:" + o.r);
-        if (row) { row.hd = 1; delete row.nb; await this.st.put("q:" + o.r, row); await this.sendHeld(this.sockets().filter((s) => s !== ws)); }
+        if (row) { row.hd = 1; delete row.nb; delete row.cl; delete row.clt; await this.st.put("q:" + o.r, row); await this.sendHeld(this.sockets().filter((s) => s !== ws)); }
         return;
       }
-      if (!(o.ok === false && o.c === "late") && /^[A-Za-z0-9_-]{16}$/.test(o.r)) {
+      if (o.ok === false && o.c === "late" && /^[A-Za-z0-9_-]{16}$/.test(o.r)) {   // GATE-ONCE: never started there: its hold goes
+        const row = await this.st.get("q:" + o.r);
+        if (row && row.cl === attOf(ws).th) { delete row.cl; delete row.clt; await this.st.put("q:" + o.r, row); }
+        return;
+      }
+      if (/^[A-Za-z0-9_-]{16}$/.test(o.r)) {
         await this.keepResults([{ id: o.r, ok: o.ok ? 1 : 0 }]);   // KB-QRES
         await this.st.delete("q:" + o.r);
       }
@@ -3092,13 +3181,27 @@ export class GateBox {
   }
   // files_link: a one-time link, 15 minutes. The box keeps K only wrapped
   // under the link's own secret (as for tokens) until it is used or expires.
-  async fileLink(args, kRaw, gid, base, now) {
-    const idx = kRaw ? await this.readFileIndex(kRaw, argPaths(args)) : null;
-    if (!idx) return { ok: false, c: "There is no copy of Claude's folders yet (an open orOS with Files allowed and folders chosen makes it). Ask the owner to open orOS." };
-    const f = fileEntry(idx, args && args.path);
-    if (f.err) return { ok: false, c: f.err };
-    const e = f.e, when = new Date(+idx.at || 0).toISOString();
-    if (!Array.isArray(e.c) || !e.c.length || !H64_RE.test(e.h || "")) return { ok: false, c: "\"" + fileShow(e.p) + "\" is not in the copy" + (e.x ? " (" + e.x + ")" : "") + ", so it has no link. With orOS open, files_read gives its text." };
+  // GATE-LINK (Chris 2026-11-29, point 2): live = a file the copy does not
+  // have yet (just saved by an app, or no copy) is asked of the open device,
+  // which seals it like the copy and gives its one entry; the link keeps it.
+  async fileLink(args, kRaw, gid, base, now, live, idxIn) {
+    if (!kRaw) return { ok: false, c: "The gate key is not here (ask the owner to open orOS once)." };
+    const idx = idxIn !== undefined ? idxIn : await this.readFileIndex(kRaw, argPaths(args));
+    const f = idx ? fileEntry(idx, args && args.path) : null;
+    let e = f && f.e && Array.isArray(f.e.c) && f.e.c.length && H64_RE.test(f.e.h || "") ? f.e : null, when = idx ? new Date(+idx.at || 0).toISOString() : "", fresh = false;
+    const outside = f && f.err && / is outside the folders /.test(f.err);
+    const never = IMG_NEVER_RE.test(String(args && args.path || "").trim().replace(/^(\.\/)+/, ""));   // relay review: never Mail's, Passwords' or the Assistant's
+    if (!e && !outside && !never && live && this.awake().length) {
+      const ans = await this.ask("__flink", { path: String(args && args.path || "") }, GATE_LIMITS.flinkMs);
+      const le = ans && ans.ok === true ? flinkEntry(ans.c, args && args.path) : null;
+      if (le) { e = le; fresh = true; when = new Date(now).toISOString(); }
+      else if (ans && ans.ok === false && typeof ans.c === "string" && !ans.e && ans.c.indexOf("__") !== 0) return { ok: false, c: ans.c.slice(0, 600) };
+    }
+    if (!e) {
+      if (!idx) return { ok: false, c: "There is no copy of Claude's folders yet (an open orOS with Files allowed and folders chosen makes it). Ask the owner to open orOS." };
+      if (f.err) return { ok: false, c: f.err };
+      return { ok: false, c: "\"" + fileShow(f.e.p) + "\" is not in the copy" + (f.e.x ? " (" + f.e.x + ")" : "") + ", so it has no link. With orOS open, files_read gives its text." };
+    }
     const old = await this.st.list({ prefix: "lk:" });
     const gone = [];
     old.forEach((v, k) => { if (!v || v.exp <= now) gone.push(k); });
@@ -3108,9 +3211,11 @@ export class GateBox {
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await wrapKey("link|" + sec), kRaw));
     const exp = now + GATE_LIMITS.linkMs;
-    await this.st.put("lk:" + await sha256hex(sec), { p: e.p, exp: exp, w: b64u(iv) + "." + b64u(ct) });
+    const row = { p: e.p, exp: exp, w: b64u(iv) + "." + b64u(ct) };
+    if (fresh) row.e = await sealText(kRaw, JSON.stringify({ p: e.p, s: e.s, h: e.h, c: e.c }));   // GATE-LINK: not in the copy; its pieces' links, sealed with K
+    await this.st.put("lk:" + await sha256hex(sec), row);
     return { ok: true, c: JSON.stringify({ url: base + "/gate/f/" + gid + "/" + sec, name: e.p.slice(e.p.lastIndexOf("/") + 1), size: e.s || 0, version: e.v || undefined,
-      expires: new Date(exp).toISOString(), as_of: when, note: "One download, within 15 minutes, e.g. curl -fL -o <name> <url>. The file is as it was in the copy of " + when + "." }) };
+      expires: new Date(exp).toISOString(), as_of: when, note: fresh ? "One download, within 15 minutes, e.g. curl -fL -o <name> <url>. The file is as it is now on the owner's open orOS." : "One download, within 15 minutes, e.g. curl -fL -o <name> <url>. The file is as it was in the copy of " + when + "." }) };
   }
   // ---- GL-8 (Chris 2026-11-21 «Πρέπει να βρούμε λύσεις»): files Claude
   // brings into the owner's folders without anybody at a computer. The box
@@ -3212,8 +3317,11 @@ export class GateBox {
       const [iv, ct] = String(row.w).split(".");
       kRaw = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64u(iv) }, await wrapKey("link|" + sec), unb64u(ct)));
     } catch (e) { return new Response("This link does not open.", { status: 410 }); }
-    const idx = await this.readFileIndex(kRaw, [row.p]);
-    const e = idx && Array.isArray(idx.files) ? idx.files.find((x) => x && x.p === row.p) : null;
+    // GATE-LINK: a link made live carries its own entry
+    let le = null;
+    if (typeof row.e === "string") { try { le = flinkEntry(await openText(kRaw, row.e), row.p); } catch (err) { le = null; } }
+    const idx = le ? null : await this.readFileIndex(kRaw, [row.p]);
+    const e = le || (idx && Array.isArray(idx.files) ? idx.files.find((x) => x && x.p === row.p) : null);
     if (!e || !Array.isArray(e.c) || !e.c.length) return new Response("The file is no longer in the copy.", { status: 410 });
     const fetchFn = this.fetchFn;
     const name = e.p.slice(e.p.lastIndexOf("/") + 1);
@@ -3240,7 +3348,7 @@ export class GateBox {
     if (!keys.length) return;
     // KB-QRES: the device's sealed outcome of each (cqr; an older orOS sends none)
     const rs = cqr && typeof cqr === "object" && !Array.isArray(cqr) ? cqr : {};
-    await this.keepResults(keys.map((k) => ({ id: k.slice(2), r: typeof rs[k.slice(2)] === "string" && rs[k.slice(2)].length <= 4000 ? rs[k.slice(2)] : undefined })));
+    await this.keepResults(keys.map((k) => ({ id: k.slice(2), r: typeof rs[k.slice(2)] === "string" && rs[k.slice(2)].length <= GATE_LIMITS.cqrChars ? rs[k.slice(2)] : undefined })));
     await this.st.delete(keys);
   }
   // KB-QRES: rows leaving the queue → qr:<id> (only rows still there), pruned to qrMs / qr
@@ -3248,7 +3356,13 @@ export class GateBox {
     const now = Date.now();
     for (const x of list) {
       const row = await this.st.get("q:" + x.id);
-      if (!row || typeof row.h !== "string") continue;
+      if (!row || typeof row.h !== "string") {
+        // GATE-DUP: a second copy of the change was acknowledged first, without
+        // its outcome; the first run's outcome still fills the row in
+        const was = typeof x.r === "string" ? await this.st.get("qr:" + x.id) : null;
+        if (was && typeof was.h === "string" && typeof was.r !== "string") { was.r = x.r; await this.st.put("qr:" + x.id, was); }
+        continue;
+      }
       const o = { t: now, qt: typeof row.t === "number" ? row.t : now, h: row.h };
       if (typeof x.r === "string") o.r = x.r;
       if (x.ok === 0 || x.ok === 1) o.ok = x.ok;
@@ -3306,7 +3420,7 @@ export class GateBox {
     if (!m || !devList(m).some((d) => d.th === attOf(ws).th)) return;
     const q = await this.st.list({ prefix: "q:" }), sel = new Map();
     q.forEach((v, k) => { if (v && typeof v.mv === "number" && v.mv > was && v.mv <= ver) sel.set(k, v); });
-    const items = queueFor(sel, Date.now(), ver);
+    const items = queueFor(sel, Date.now(), ver, attOf(ws).th);
     if (items.length) { try { ws.send(JSON.stringify({ cq: items })); } catch (e) {} }
   }
   // A call while no device is open: reads from the copy, changes wait
@@ -3406,7 +3520,7 @@ export class GateBox {
         // not hours later on a device; a dry run ends here
         if (name === "edit_in_app") {
           const chk = await this.closedEdit(cp, args, kRaw);
-          if (!chk && dry) return { ok: false, c: "A dry run with orOS closed needs a copy made by a newer orOS (it carries the commands to check against), and the owner's last copy is older. Ask the owner to open orOS once (or use oros_update when it is open). Nothing was changed." };
+          if (!chk && dry) return { ok: false, c: "A dry run with orOS closed needs the commands to check against in the owner's copy, and the last copy does not carry them (an older orOS made it, or one that could leave them out of a full copy). Ask the owner to open orOS once (or use oros_update when it is open). Nothing was changed." };
           if (chk && chk.errs.length) return { ok: false, c: "Checked with orOS closed, against the copy of " + when + ": " + chk.errs.join(". ") + ". Nothing was " + (dry ? "changed." : "kept; fix the commands and send them again.") };
           if (dry) return { ok: true, c: closedDryText(chk, args, when) };
         }
@@ -3568,6 +3682,7 @@ export class GateBox {
     const mv = minVer(name, args);
     if (mv) row.mv = mv;                          // GQ-VER: only for an orOS that knows it
     await this.st.put("q:" + qid, row);
+    await this.offerQueued(qid, row);
     if (row.qk && m) { await this.askWake(m, now); this.qChanged(); }
     const out = { queued: true, pending: true, change_id: qid, note };
     if (name === "create_items" && args && Array.isArray(args.items)) {
@@ -3601,6 +3716,82 @@ export class GateBox {
         (name === "files_write" ? " If the file changed meanwhile, the text is saved next to it as a conflict copy instead." : " If the file changed meanwhile, nothing is moved."));
   }
 
+  // GATE-NOW (Chris 2026-11-29, second list, point 1: queued work ran 2-3
+  // minutes later): a change queued while a device has a socket that looks
+  // asleep goes to it at once, as it would on its next connect (the same
+  // rules: version-bound ones only to an orOS that knows them, none that
+  // waits for a late answer; held ones go through sendHeld). The device runs each id once (gate.js GATE-DUP).
+  async offerQueued(qid, row) {
+    // held ones (hd) go through sendHeld, which the paths that hold them call
+    if (!row || row.hd || (typeof row.nb === "number" && row.nb > Date.now())) return 0;
+    // One device only (relay review): two devices asleep could both apply it,
+    // since a device's duplicate check (GATE-DUP) is its own. The awake
+    // ones first, then the rest, each in pickOrder; the others get it after
+    // lateMs (row.nb) unless that device answers first.
+    const fits = (s) => !(typeof row.mv === "number" && !((attOf(s).ver || 0) >= row.mv));
+    const aw = this.awake(), rest = this.sockets().filter((s) => aw.indexOf(s) < 0);
+    const s = pickOrder(aw.filter(fits))[0] || pickOrder(rest.filter(fits))[0];
+    if (!s) return 0;
+    // GATE-ORDER (A2): with what still waits before it, in the order Claude
+    // asked, so a files_write runs before the edit that uses the file
+    // (the device runs one batch after the other and skips what it ran)
+    const all = await this.st.list({ prefix: "q:" });
+    all.set("q:" + qid, row);
+    const sel = new Map();
+    all.forEach((v, k) => { if (v && !v.hd && (k === "q:" + qid || (v.t < row.t || (v.t === row.t && (v.s || 0) <= (row.s || 0))))) sel.set(k, v); });
+    const items = queueFor(sel, Date.now(), attOf(s).ver || 0, attOf(s).th || "");
+    if (!items.some((x) => x.id === qid)) items.push({ id: qid, c: row.c, t: row.t });
+    try { s.send(JSON.stringify({ cq: items })); } catch (e) { return 0; }
+    const now = Date.now();
+    row.nb = now + GATE_LIMITS.lateMs; row.od = attOf(s).th || "";
+    const cur = await this.st.get("q:" + qid);
+    if (cur) { cur.nb = row.nb; cur.od = row.od; await this.st.put("q:" + qid, cur); }
+    return 1;
+  }
+  // GATE-ONCE (Chris 2026-11-29 A1: a change held on one device for its
+  // screen ran there 45 minutes after the tray host had applied it, and
+  // deleted a page): a device claims each waiting change right before it
+  // runs it. Only one device gets "ok"; a change already done (no row) or
+  // claimed by another device less than claimMs ago gets "no", and that
+  // device drops its own copy. Durable Object messages run one at a time,
+  // so two claims cannot both pass.
+  // rel: the device that claimed it gives it back (held there: nobody answered).
+  async claim(ws, id, rel) {
+    if (!/^[A-Za-z0-9_-]{8,24}$/.test(id)) return;
+    const m = await this.meta(), th = attOf(ws).th || "";
+    if (!m || !th || !devList(m).some((d) => d.th === th)) return;
+    const row = await this.st.get("q:" + id), now = Date.now();
+    if (rel) {
+      if (row && row.cl === th) { delete row.cl; delete row.clt; await this.st.put("q:" + id, row); }
+      return;
+    }
+    let ok = 0, why = "";
+    if (!row) why = "gone";
+    else if (claimedElsewhere(row, th, now)) why = "elsewhere";
+    else { row.cl = th; row.clt = now; await this.st.put("q:" + id, row); ok = 1; }
+    try { ws.send(JSON.stringify({ clmr: id, ok: ok, why: why || undefined })); } catch (e) {}
+  }
+  // GATE-LIVE: wait up to ms for an awake socket (a device reconnecting)
+  async waitAwake(ms) {
+    const end = Date.now() + ms;
+    while (!this.awake().length && Date.now() < end) await new Promise((ok) => setTimeout(ok, 250));
+    return this.awake().length > 0;
+  }
+  // GATE-LIVE: a queued change's result as a device reports it (qr:), up to ms → answer | null
+  async waitResult(qid, kRaw, ms) {
+    const end = Date.now() + ms;
+    let row = null;
+    while (Date.now() < end) {
+      await new Promise((ok) => setTimeout(ok, 300));
+      row = await this.st.get("qr:" + qid);
+      if (!row) continue;
+      let r = null;
+      if (typeof row.r === "string") { try { r = JSON.parse(await openText(kRaw, row.r)); } catch (e) { r = null; } }
+      const a = liveResult(row, r);
+      if (a) return a;
+    }
+    return row ? { ok: true, c: JSON.stringify({ queued: true, change_id: qid, handled: true, note: "A device of the owner took it a moment after it was queued; its outcome is not in yet. change_history shows it (queued_results)." }) } : null;
+  }
   // The device's own tools (GATE-ACT). fresh: ask the open device first.
   async devTools(fresh) {
     if (fresh && this.awake().length) {
@@ -3730,6 +3921,8 @@ export class GateBox {
     m.used = now;
     await this.st.put("meta", m);
     await this.touch(m, now);
+    // GATE-LIVE (Chris 2026-11-29): an orOS that reached the gate a moment ago is waited for
+    if (!this.awake().length && liveSoon(m, Date.now())) await this.waitAwake(GATE_LIMITS.liveWaitMs);
     if (p.name === "files_upload") {
       const fu = await this.uploadNew(args, await this.unwrapK(tok), String(request.headers.get("X-Gid") || ""), String(request.headers.get("X-Base") || ""), now);
       return jsonRes(200, rpcOk(id, toolText(fu.c, !fu.ok)));
@@ -3739,7 +3932,7 @@ export class GateBox {
       if (why) return jsonRes(200, rpcOk(id, toolText(why + " Nothing was written.", true)));
     }
     if (p.name === "files_link") {
-      const fl = await this.fileLink(args, await this.unwrapK(tok), String(request.headers.get("X-Gid") || ""), String(request.headers.get("X-Base") || ""), now);
+      const fl = await this.fileLink(args, await this.unwrapK(tok), String(request.headers.get("X-Gid") || ""), String(request.headers.get("X-Base") || ""), now, true);
       return jsonRes(200, rpcOk(id, toolText(fl.c, !fl.ok)));
     }
     let ans = await this.ask(p.name, args);
@@ -3748,6 +3941,27 @@ export class GateBox {
     // GATE-IMG: pictures only from this open device's answer, taken out of it at once
     const pics = ans && ans.ok === true && !ans.e ? gateImages(p.name, args, ans.img) : { imgs: [], dropped: 0 };
     if (ans && ans.img !== undefined) delete ans.img;
+    // GATE-LINK (Chris 2026-11-29, point 2): thumbs' PNG pages come with one-time links
+    if (ans && ans.ok === true && !ans.e && typeof ans.c === "string") {
+      const tp = thumbPaths(p.name, args, ans.c);
+      if (tp.length) {
+        const kL = await this.unwrapK(tok), links = [];
+        // relay review (CPU): the index is opened once for all the pages
+        const tIdx = kL ? await this.readFileIndex(kL, tp) : null;
+        for (const tpath of tp) {
+          const fl = await this.fileLink({ path: tpath }, kL, String(request.headers.get("X-Gid") || ""), String(request.headers.get("X-Base") || ""), Date.now(), true, tIdx);
+          let lo = null;
+          try { lo = fl.ok ? JSON.parse(fl.c) : null; } catch (e) { lo = null; }
+          links.push(lo && lo.url ? { path: tpath.replace(/^\/internal\//, ""), url: lo.url, expires: lo.expires } : { path: tpath.replace(/^\/internal\//, ""), link: "none: " + String(fl.c || "").slice(0, 200) });
+        }
+        try {
+          const o = JSON.parse(ans.c);
+          o.links = links;
+          o.links_note = "One download each, within 15 minutes (curl -fL -o <name> <url>); files_link makes a link for the other saved files.";
+          ans.c = JSON.stringify(o);
+        } catch (e) {}
+      }
+    }
     // GATE-PC: a folder the owner just added counts for calls made with orOS closed before the next copy
     if (ans && ans.fadd !== undefined) {
       if (p.name === "claude_folders_request" && ans.ok === true && typeof ans.fadd === "string") { try { await this.addGrant(await this.unwrapK(tok), ans.fadd, now); } catch (e) {} }
@@ -3762,6 +3976,14 @@ export class GateBox {
       const kC = await this.unwrapK(tok);
       const box = {};
       ans = await this.closedCall(p.name, args, kC, now, undefined, box);
+      // GATE-LIVE: a device is reconnecting: a queued change's result is awaited, else the answer says a device takes it now
+      const soon = liveSoon((await this.meta()) || m, Date.now());
+      // a change kept for a screen (Layout's work): offered now to a device that runs it unseen
+      if (ans.ok && typeof ans.c === "string" && queuedId(ans.c)) { const row = await this.st.get("q:" + queuedId(ans.c)); if (row && row.hd) await this.sendHeld(); }
+      if (soon && ans.ok && typeof ans.c === "string" && queuedId(ans.c)) {
+        const got = kC ? await this.waitResult(queuedId(ans.c), kC, GATE_LIMITS.liveResMs) : null;
+        ans = got || { ok: true, c: soonQueued(ans.c) };
+      } else if (soon && typeof ans.c === "string") ans.c = ans.c.split("orOS is closed").join(SOON_READ);
       if (asleep && typeof ans.c === "string") ans.c = ans.c.split("orOS is closed").join("orOS is asleep in the background on the owner's device (as if closed)");
       // GATE-WHO (Chris 2026-11-23): which gate this is and when an orOS last reached it
       if (!ans.ok && typeof ans.c === "string") ans.c += tag;
@@ -3774,6 +3996,11 @@ export class GateBox {
       // (a late answer of the device takes it back out), so Claude's
       // request is not lost.
       const late = await this.closedCall(p.name, args, await this.unwrapK(tok), Date.now(), ans.rid);
+      // GATE-ONCE: the device that got the call may still run it; no other device may for claimMs
+      if (late.ok && typeof late.c === "string" && queuedId(late.c) && ans.__ws) {
+        const lr = await this.st.get("q:" + queuedId(late.c)), lth = attOf(ans.__ws).th || "";
+        if (lr && lth) { lr.cl = lth; lr.clt = Date.now(); await this.st.put("q:" + queuedId(late.c), lr); }
+      }
       ans = { ok: late.ok, e: late.ok ? undefined : "timeout", c: typeof late.c === "string" ? late.c.split("orOS is closed").join("orOS did not answer in time (asleep in the background or busy)") : late.c };
     }
     else if (!ans.ok && ans.c === "__held") {
@@ -3791,9 +4018,20 @@ export class GateBox {
       // GATE-SCREEN: the device that got it has nobody at its screen (a
       // hidden tab, the background host); it already checked the rules.
       const kRaw = await this.unwrapK(tok);
-      ans = kRaw ? await this.queueChange(p.name, args, kRaw, Date.now(), null, "orOS is open but not on screen. " + SCREEN_NOTE, 1)
+      // GATE-TRAY (Chris 2026-11-29 B1): with orOS in the tray (the background
+      // host) Layout's work runs there unseen: not "nobody sees orOS", and its
+      // result is awaited up to liveWaitMs
+      const tray = this.sockets().some((s) => attOf(s).b);
+      ans = kRaw ? await this.queueChange(p.name, args, kRaw, Date.now(), null, tray ? TRAY_NOTE : "orOS is open but not on screen. " + SCREEN_NOTE, 1)
                  : { ok: false, c: "orOS is open but not on screen, and this call could not be kept for later. Nothing was done. Ask the owner to bring orOS to the front and try once more." };
       if (ans.ok) await this.sendHeld();
+      if (ans.ok && tray && typeof ans.c === "string" && queuedId(ans.c)) {
+        const t0 = Date.now(), got = await this.waitResult(queuedId(ans.c), kRaw, GATE_LIMITS.liveWaitMs);
+        if (got) {
+          ans = got;
+          if (typeof ans.c === "string" && ans.ok) ans.c = trayRan(ans.c, Date.now() - t0);
+        }
+      }
     }
     else if (ans.ok && !(await this.st.get("kw:" + await sha256hex(tok)))) {
       const kRaw = await this.keyFromDevice();          // a link made before 5.80.00: wrap the key for it now

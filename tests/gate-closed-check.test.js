@@ -7,6 +7,7 @@
 // app's own check() as the referee.
 // Run: node --test tests/
 const test = require("node:test");
+test.before(async () => { (await import("../relay/gate.js")).GATE_LIMITS.liveMs = 0; }); // GATE-LIVE: closed answers at once here (tests/gate-live.test.js tests the wait)
 const assert = require("node:assert/strict");
 const path = require("path");
 const ROOT = path.join(__dirname, "..");
