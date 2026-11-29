@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.40.00
+- **Search by meaning.** The menu search and the [Assistant](app:assistant) also find notes, mail, documents and articles that say the same thing in other words. Turn it on in [Settings](app:settings) › Language & search; the model downloads only then, and everything stays on your device.
+
 ## Version 9.39.00
 - **Workouts counts your reps with the camera.** In a running [workout](app:fitness), `Count with camera` counts squats, push-ups, curls and more, and `Time with camera` times a plank. The picture stays on your device; only the number goes into the set, and you can always change it.
 
