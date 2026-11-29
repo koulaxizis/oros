@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.47.03
+- **Proton Mail Bridge with your own domain.** In the Mail account form, writing 127.0.0.1 as the server (or choosing port 1143 or 1025) now fills in both of Proton Mail Bridge's servers and ports for you, also for a Proton address on your own domain.
+
 ## Version 9.47.02
 - **Claude and the Assistant see apps you never opened on that device.** Data of an app you never opened on a device waited in the sync mailbox there, so orOS Gate and the Assistant on that device saw nothing (for example 0 invoices in Billing on the computer that answers Claude, while all of them were synced). Now they take that synced copy into the app before they read it. Nothing is lost or changed on your other devices.
 
