@@ -327,6 +327,14 @@
       return e;
     });
     var frames = [];
+    // E7 (Chris 2026-11-29): each frame's place in its page's stack (1 =
+    // the back), its group and symbol, its effects
+    var stackAt = {}, byPage = {};
+    doc.items.forEach(function (it, i) { (byPage[it.pg] = byPage[it.pg] || []).push([it.z || 0, i, it.id]); });
+    Object.keys(byPage).forEach(function (pg) { byPage[pg].sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (e, k) { stackAt[e[2]] = k + 1; }); });
+    var SY = Sy(), symName = {};
+    if (SY) SY.list(doc).forEach(function (sy) { symName[sy.id] = sy.n || sy.id; });
+    var VA = { t: "top", c: "middle", b: "bottom" };
     doc.items.forEach(function (it) {
       if (frames.length >= MAX_FRAMES || !pos[it.pg]) return;
       var f = { id: it.id, page: pos[it.pg], kind: it.t === "img" ? "picture" : it.t === "text" ? "text" : it.t === "path" ? "path" : it.t === "line" ? "line" : it.t === "ell" ? "ellipse" : "rectangle",
@@ -357,9 +365,36 @@
       if (it.t === "img" && it.ext && it.ext.pp) f.page_of = { file: it.ext.pp.f, page: it.ext.pp.p };
       if (it.wrap && it.wrap !== "none") { f.wrap = it.ext && it.ext.wc ? it.ext.wc : it.wrap; f.wrap_mm = mm(it.wo || 0); }   // W4b
       lookOf(doc, it, f);   // E3
+      // E7: stack, group, symbol, effects, a text frame's vertical alignment and inset
+      f.z_order = stackAt[it.id] || 0;
+      if (it.grp) f.group = it.grp;
+      if (it.ext && it.ext.sym && typeof it.ext.sym.s === "string") f.symbol = { name: symName[it.ext.sym.s] || it.ext.sym.s, key: it.ext.sym.k || "" };
+      var fx = M.itemFx ? M.itemFx(it) : null;
+      if (fx) {
+        var swn = function (c) { var w = c ? M.find(doc.swatches || [], c) : null; return w ? nameOf(w.name) || c : "black"; }, ef = {};
+        if (fx.bm) ef.blend = fx.bm;
+        if (fx.sh) ef.shadow = { x_pt: fx.sh.x, y_pt: fx.sh.y, blur_pt: fx.sh.b, opacity: fx.sh.o, color: swn(fx.sh.c) };
+        if (fx.gl) ef.glow = { blur_pt: fx.gl.b, opacity: fx.gl.o, color: swn(fx.gl.c) };
+        if (fx.fe) ef.soft_edges_pt = fx.fe;
+        f.effects = ef;
+      }
+      if (it.t === "text") {
+        f.vertical_align = it.ext && it.ext.vj ? "justify" : VA[it.va] || "top";
+        if (it.ins > 0) f.inset_mm = mm(it.ins);
+        if ((it.cols || 1) > 1) f.gutter_mm = mm(it.gut || 0);
+      }
       frames.push(f);
     });
     o.frames = frames;
+    // E7: the groups and the symbols with their placements
+    var grps = {};
+    doc.items.forEach(function (it) { if (it.grp && pos[it.pg]) (grps[it.grp] = grps[it.grp] || { id: it.grp, page: pos[it.pg], frames: [] }).frames.push(it.id); });
+    o.groups = Object.keys(grps).slice(0, 200).map(function (k) { return grps[k]; });
+    if (SY) o.symbols = SY.list(doc).slice(0, 60).map(function (sy) {
+      var places = {};
+      doc.items.forEach(function (it) { if (it.ext && it.ext.sym && it.ext.sym.s === sy.id && pos[it.pg]) places[it.grp || it.id] = pos[it.pg]; });
+      return { name: sy.n || sy.id, objects: (sy.it || []).length, placements: Object.keys(places).map(function (g) { return { group: g, page: places[g] }; }) };
+    });
     if (doc.items.length > frames.length) o.frames_note = "Only the first " + MAX_FRAMES + " frames are listed.";
     var paras = 0;
     o.stories = (doc.stories || []).map(function (st) {
@@ -1685,6 +1720,7 @@
 
   // ---------- E1 (Chris 2026-11-29): comments, tracked changes, versions ----------
   function Cm() { return node ? require("./comments.js") : root.LY_COMMENTS; }
+  function Sy() { return node ? require("./symbols.js") : root.LY_SYM; }
   function Tk() { return node ? require("./track.js") : root.LY_TRACK; }
   function Vr() { return node ? require("./versions.js") : root.LY_VERSIONS; }
   function iso(at) { return at > 0 ? new Date(at).toISOString() : ""; }
@@ -1860,6 +1896,14 @@
       if (it.t === "text" && storiesCh[it.story]) fCh++;
       var on = (byPg[it.pg] || []).some(function (c) { return !c.ok && c.x >= it.x && c.x <= it.x + it.w && c.y >= it.y && c.y <= it.y + it.h; });
       if (on) fCm++;
+    });
+    // E7: per frame, its story's tracked changes and the open comments pinned on it
+    (o.frames || []).forEach(function (f) {
+      var it = M.find(doc.items || [], f.id);
+      if (!it) return;
+      if (it.t === "text" && storiesCh[it.story]) { var stc = M.find(doc.stories || [], it.story); f.tracked_changes = T && stc ? T.list(stc.paras).length : 0; }
+      var oc = (byPg[it.pg] || []).filter(function (c) { return !c.ok && c.x >= it.x && c.x <= it.x + it.w && c.y >= it.y && c.y <= it.y + it.h; }).length;
+      if (oc) f.open_comments = oc;
     });
     o.review = { comments_open: cms.filter(function (c) { return !c.c.ok; }).length, comments_resolved: cms.filter(function (c) { return c.c.ok; }).length,
                  tracked_changes: nCh, stories_with_changes: Object.keys(storiesCh).length, frames_with_changes: fCh, frames_with_open_comments: fCm };

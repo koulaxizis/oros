@@ -357,6 +357,8 @@
     "skip_pages page positions like 1-2,5 (none = none), cover_doc a Book cover document's name for an e-book's first page (none = none), epub_layout reflowable | fixed | pictures, epub_fonts on|off, epub_page_list on|off, " +
     "print_bleed, print_marks, print_spreads on|off, pictures print | screen, isbn_from pb | hb | eb (the Publishing format whose ISBN it carries; auto = the usual one); act remove deletes it; " +
     "act export makes that edition's file on the device (a PDF under /internal/Layout/PDF/, an EPUB under /internal/Layout/EPUB/, with its format's ISBN), out = a folder of Claude's for a copy; list and export go alone" +
+    "\nread back (read_in_app): each frame has z_order (1 = the back of its page), group, symbol { name, key }, effects { blend, shadow, glow, soft_edges_pt }, fill, stroke, opacity, rotation, locked, hidden, " +
+    "a text frame's vertical_align, inset_mm, gutter_mm, tracked_changes and open_comments; groups and symbols list their frames and placements" +
     "\nversions: the named versions kept on this device (version saves one): act list gives each with its number, name, author and time; act compare gives what changed between version `version` (its number from the list, 1 = the newest, or its name) and the document now: " +
     "pages, words, frames, styles and each paragraph changed; act restore puts version `version` back (the document as it is now is kept as a version first, and Undo on the card brings it back); list and compare change nothing and answer at once; versions goes alone";
 
