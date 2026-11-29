@@ -3,6 +3,11 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.55.00
+- **Claude's changes run once, in order, also with orOS in the tray:** a change Claude queues now runs on exactly one device, in the order Claude asked, and a removal on a document you changed since is asked again. While orOS is in the tray Claude no longer hears "orOS is closed", and Undo brings removed pages back.
+- **Layout: swap a picture, cover spreads, one book from parts:** Claude can put a new picture into a frame keeping its place, size and effects, build a cover spread with the spine worked out from the page count and the paper, and join documents, pictures and PDFs into one book. Colours take CMYK values and named swatches, pictures keep up to 6000 px, and black text prints on black ink only.
+- **Layout in centimetres, with a ratio lock and a better rotate handle:** cm is a document unit, the chain under W and H keeps a frame's proportions, and the rotate handle sits below the frame, snaps to 45° and has 90° buttons in Properties. Removing empty pages no longer asks.
+
 ## Version 9.54.00
 - **Claude's questions wait for you in one place:** Settings › Connected services › orOS Gate › `Waiting approvals` lists every question from Claude (folders, deletions, work on your screen) from every project, with who asked, why and when it expires (14 days). Approve or Refuse each one, or `Approve all` in a group; an answer on one device counts on all of them. One notification says how many wait, instead of one per question, at most every 15 minutes.
 - **Claude reads your folders with orOS closed:** the copy Claude reads while orOS is closed now keeps each folder on its own, so a big Drive no longer pushes out small folders such as invoices or manuscripts, and Claude is told exactly what was left out.
