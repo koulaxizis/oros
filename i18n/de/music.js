@@ -712,6 +712,9 @@ orosPack("de", "music", {
  "em.tagOpen": "{g}: Künstler auf Bandcamp und SoundCloud",
  "em.tagSub": "Künstler mit diesem Genre auf MusicBrainz. Ein Abzeichen zeigt, wer Bandcamp oder SoundCloud hat; ihre Seite spielt es.",
  "em.checking": "Suche ihre Bandcamp- und SoundCloud-Seiten…",
+ "em.qOff": "Schalte die Bandcamp- und SoundCloud-Player ein, um {q} auch dort zu finden.",
+ "em.qNone": "Nichts auf Bandcamp oder SoundCloud unter dem Namen {q}. Hat der Künstler eine andere Adresse, füge sie hier ein.",
+ "em.qHow": "Über den Namen gefunden. Ist es nicht der gemeinte Künstler, füge hier seine Adresse ein.",
  "s.emb": "Bandcamp- und SoundCloud-Player",
- "s.embHint": "Füge einen Bandcamp- oder SoundCloud-Link ein (oder tippe ihn in die Suche) und er spielt hier, im eigenen Player des Dienstes. Like ihn oder füge ihn wie jeden Song einer Playlist hinzu. Der Dienst sieht, was du hörst, wie auf seiner eigenen Website; eine Bandcamp-Seite wird einmal über das orOS-Relay gelesen, um ihren Player zu finden. Nicht in der Warteschlange, kein Equalizer, nicht offline, und er stoppt, wenn Musik geschlossen wird."
+ "s.embHint": "Tippe den Namen eines Künstlers in die Suche (gesucht in Wikidata und als name.bandcamp.com und soundcloud.com/name) oder füge einen Bandcamp- oder SoundCloud-Link ein, und er spielt hier, im eigenen Player des Dienstes. Like ihn oder füge ihn wie jeden Song einer Playlist hinzu. Der Dienst sieht, was du hörst, wie auf seiner eigenen Website; eine Bandcamp-Seite wird einmal über das orOS-Relay gelesen, um ihren Player zu finden. Nicht in der Warteschlange, kein Equalizer, nicht offline, und er stoppt, wenn Musik geschlossen wird."
 });

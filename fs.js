@@ -168,6 +168,7 @@
   // Files app, any other orosFS consumer, the console). This replaces
   // the old "__orosFilesDiskTouched" hook of the whole-disk blob.
   //   kind "file": one file was written
+  //   kind "dir":  a folder was made (VD-DIR: folders sync too, even empty)
   //   kind "tree": something at or under the path was removed or
   //                moved (the vault looks at what is there now)
   // wipe() is NOT reported: an emptied disk (factory reset) is not a
@@ -182,6 +183,8 @@
       if (!v) return;
       if (kind === "file") {
         if (typeof v.fileChanged === "function") v.fileChanged(key);
+      } else if (kind === "dir") {
+        if (typeof v.dirChanged === "function") v.dirChanged(key);
       } else if (typeof v.touchTree === "function") {
         var p = v.touchTree(key);
         if (p && typeof p.catch === "function") p.catch(function () {});
@@ -993,7 +996,7 @@
   function ls(path)            { return dispatch({ path: path, args: [] }, opfsLs,    idbLs); }
   function mkdir(path)         {
     return dispatch({ path: path, args: [] }, opfsMkdir, idbMkdir)
-      .then(function (r) { markDirty(); return r; });
+      .then(function (r) { markDirty(); notifyVault("dir", path); return r; });
   }
   function rm(path)            {
     return dispatch({ path: path, args: [] }, opfsRm, idbRm)
