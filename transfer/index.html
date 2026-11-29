@@ -7,8 +7,8 @@
   <script>if (window.top === window.self && !/[?&]standalone\b/.test(location.search)) location.replace("../?open=transfer" + (location.search || location.hash ? "&app-at=" + encodeURIComponent(location.search + location.hash) : ""));</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Transfer · orOS</title>
-  <link rel="stylesheet" href="../fonts.css?v=9.29.00">
-  <link rel="stylesheet" href="app.css?v=9.29.00">
+  <link rel="stylesheet" href="../fonts.css?v=9.47.02">
+  <link rel="stylesheet" href="app.css?v=9.47.02">
 </head>
 <body data-page="app">
   <div id="art" class="art" aria-hidden="true"></div>
@@ -80,12 +80,13 @@
         <div class="progress ring" id="send-prog" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="44"/><circle class="fill" cx="50" cy="50" r="44" pathLength="100"/></svg><div class="pc"><b class="pct"></b></div></div>
         <p id="send-detail" class="dim center"></p>
         <div id="share-match" class="match" hidden><span class="th" aria-hidden="true"></span><span data-i18n="share.match">The other person sees this same background. If theirs matches, you are connected to each other.</span></div>
-        <p id="share-keep" class="hint" data-i18n="share.keep">Keep this page open until the transfer is done. The link works once, for one person.</p>
+        <p id="share-keep" class="hint" data-i18n="share.keep">Keep this page open while people receive. The link works while it is open, for one person at a time, as many people as you like.</p>
         <div class="bar end">
           <button type="button" id="send-cancel" class="chip" data-i18n="btn.cancel">Cancel</button>
           <button type="button" id="later-mail" class="chip" hidden data-i18n="btn.laterMail">Open the email</button>
           <button type="button" id="later-out" class="chip" hidden data-i18n="btn.laterOut">Mail's Outbox</button>
           <button type="button" id="cloud-del" class="chip" hidden data-i18n="btn.cloudDel">Delete now</button>
+          <button type="button" id="to-cloud" class="chip pri" hidden data-i18n="btn.toCloud">Send through my Dropbox instead</button>
           <button type="button" id="resign" class="chip" hidden data-i18n="btn.resign">Sign in to Dropbox again</button>
           <button type="button" id="send-again" class="chip pri" hidden data-i18n="btn.sendMore">Send something else</button>
         </div>
@@ -143,6 +144,16 @@
 
     <!-- History (synced slice "transfer") -->
     <section id="hist" role="tabpanel" aria-labelledby="tab-hist" hidden>
+      <!-- TR-UNL: what waits in the person's own Dropbox, from every device -->
+      <div id="links-box" class="card" hidden>
+        <h2 class="lbl" data-i18n="links.head">Links in my Dropbox</h2>
+        <p id="links-sum" class="dim" hidden></p>
+        <ul id="links-list" class="rows"></ul>
+        <p id="links-status" class="status" role="status"></p>
+        <div class="bar end">
+          <button type="button" id="links-refresh" class="chip" data-i18n="links.refresh">Refresh</button>
+        </div>
+      </div>
       <div class="card">
         <ul id="hist-list" class="rows"></ul>
         <p id="hist-empty" class="hint" data-i18n="hist.empty">No transfers yet. Finished ones are listed here, on every device you sync.</p>
@@ -166,15 +177,15 @@
 
   <div id="toast" role="status"></div>
 
-  <script src="../i18n.js?v=9.29.00" data-app="transfer"></script>
-  <script src="../qr/qr-encode.js?v=9.29.00"></script>
-  <script src="art.js?v=9.29.00"></script>
-  <script src="core.js?v=9.29.00"></script>
-  <script src="cloud.js?v=9.29.00"></script>
-  <script src="engine.js?v=9.29.00"></script>
-  <script src="store.js?v=9.29.00"></script>
-  <script src="app.js?v=9.29.00"></script>
+  <script src="../i18n.js?v=9.47.02" data-app="transfer"></script>
+  <script src="../qr/qr-encode.js?v=9.47.02"></script>
+  <script src="art.js?v=9.47.02"></script>
+  <script src="core.js?v=9.47.02"></script>
+  <script src="cloud.js?v=9.47.02"></script>
+  <script src="engine.js?v=9.47.02"></script>
+  <script src="store.js?v=9.47.02"></script>
+  <script src="app.js?v=9.47.02"></script>
 
-  <script src="../pickers.js?v=9.29.00" defer></script>
+  <script src="../pickers.js?v=9.47.02" defer></script>
 </body>
 </html>
