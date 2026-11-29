@@ -219,18 +219,18 @@
     }).then(function (cv) { return addPixels(cv, 0, 0, t("ai.layerExpand"), t("ai.stepExpand"), true, "e") + 1; });
   }
   // PL-UP: on this device (Real-ESRGAN, enlarge.js), one undo step.
-  function onDevice(f) {
-    return PL.enlargeTool().then(function (E) { return E.run(f); }).then(function (r) { return r.same ? 0 : 1; },
+  function onDevice(f, dn) {
+    return PL.enlargeTool().then(function (E) { return E.run(f, { dn: dn }); }).then(function (r) { return r.same ? 0 : 1; },
       function () { return Promise.reject({ note: "aiUpFail" }); });
   }
   function upscale(s) {
     var d = st.doc, z = window.PhotoLabCommands.aiSize(d, s);
     if (!z) return Promise.resolve(0);
     var f = z.w / d.w;
-    if (s.prov === "device") return onDevice(f);
+    if (s.prov === "device") return onDevice(f, s.dn);
     return imageAI().then(function (IA) {
       var cf = s.prov ? IA.conf(s.prov === IA.readPref().prov ? IA.readPref() : { prov: s.prov }) : IA.conf(IA.readPref());
-      if (!s.prov && !(cf && cf.p.upscale)) return onDevice(f);   // PL-UP: rather than a plain resize
+      if (!s.prov && !(cf && cf.p.upscale)) return onDevice(f, s.dn);   // PL-UP: rather than a plain resize
       var src = cf && cf.p.upscale ? PL.view.flatten(null, 1) : null;
       return Promise.resolve(PL.ops.resizeImage(z.w, z.h)).then(function () {
         if (!src) return 1;

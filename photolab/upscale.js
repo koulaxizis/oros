@@ -1,10 +1,14 @@
 // ============================================================
 // orOS Photo Lab — upscale.js: Enlarge with AI, the pure steps
-// (PL-UP, v1.0.0)
+// (PL-UP, v1.1.0)
 // Real-ESRGAN general x4v3 (Xintao Wang, BSD-3-Clause; ONNX written
-// from the official weights in koulaxizis/oros-models-vision) makes a
+// from the official weights in koulaxizis/oros-models-large) makes a
 // picture 4 times larger and sharper, on this device, in ONNX Runtime
-// Web. This file holds everything that needs no browser:
+// Web. v1.1.0 (PL-UP-DN): the graph also holds the "wdn" weights (weak
+// denoising) and mixes the two by its input "dn" 0..1, Noise removal
+// (Real-ESRGAN's own weight mixing: 1 = x4v3, the v1.0.0 result; 0 =
+// wdn, keeps more detail and grain; DN is upstream's default).
+// This file holds everything that needs no browser:
 //   factor(k)            the model run for a target factor k (1 < k ≤ 4):
 //                        { m: 2 | 4, s } = shrink the input by s first
 //                        (only when s < 1), run ×4, halve when m is 2
@@ -17,6 +21,7 @@
 //                        output (×4) → the picture (×4, or ×2 by 2 × 2
 //                        averages)
 //   run(img, o)          the whole picture through o.infer, tile by tile
+//   feeds(names, ort, data, w, h, dn)  the model's inputs for one tile
 // Alpha is never guessed by the model: it is resampled (bicubic) and
 // put back. Used by upscale-worker.js (and enlarge.js when no worker
 // can run it) and by the Node tests.
@@ -27,10 +32,25 @@
 
   var TILE = 128, PAD = 12, SCALE = 4;
   var MODEL = {
-    url: "https://koulaxizis.github.io/oros-models-vision/realesrgan/realesr-general-x4v3.onnx",
-    sha: "10279d50668a171356ee5e4b4cef12d11037eb338c437d900664eb79a29159d5",
-    v: "realesr-general-x4v3-1"
+    url: "https://koulaxizis.github.io/oros-models-large/realesrgan/realesr-general-dni-x4v3.onnx",
+    sha: "39c155364114a934812922c10cd056294a39fe0ffcfeae22819a86ff79efa059",
+    v: "realesr-general-dni-x4v3-1"
   };
+  var DN = 0.5;
+
+  // Noise removal: 0..1 (a percent from a command or the slider is
+  // divided by 100 before); anything else is DN.
+  function dnOf(x) {
+    x = typeof x === "string" && x !== "" ? +x : x;
+    return typeof x === "number" && x >= 0 && x <= 1 ? x : DN;
+  }
+  // The inputs of one run: the picture, and dn when the model takes it.
+  function feeds(names, ort, data, w, h, dn) {
+    var f = {};
+    f[names[0]] = new ort.Tensor("float32", data, [1, 3, h, w]);
+    if (names.indexOf("dn") >= 0) f.dn = new ort.Tensor("float32", new Float32Array([dnOf(dn)]), [1]);
+    return f;
+  }
 
   // The run for a target factor k: m (the model's 4, halved to 2 when
   // k ≤ 2, which keeps all the input's detail) and s, the input's
@@ -166,7 +186,7 @@
     });
   }
 
-  var api = { TILE: TILE, PAD: PAD, SCALE: SCALE, MODEL: MODEL, factor: factor, outSize: outSize, plan: plan,
+  var api = { TILE: TILE, PAD: PAD, SCALE: SCALE, MODEL: MODEL, DN: DN, dnOf: dnOf, feeds: feeds, factor: factor, outSize: outSize, plan: plan,
     hasAlpha: hasAlpha, bleed: bleed, tileInput: tileInput, putTile: putTile, run: run };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else { root.PhotoLab = root.PhotoLab || {}; root.PhotoLab.upscale = api; }
