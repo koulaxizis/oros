@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.38.01
+- **The Light show keeps the beat.** When orOS was behind another window and the next song started, the [Light show](app:wallpaper) wallpaper moved on its own for that song. It now follows the music as soon as you are back.
+
 ## Version 9.38.00
 - **Music finds artists on Bandcamp and SoundCloud:** with `Artist pages online` and the Bandcamp and SoundCloud players on, an artist's page shows their albums on Bandcamp and their SoundCloud, and they play right there. A genre lists its artists and marks those on Bandcamp or SoundCloud.
 
