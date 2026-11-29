@@ -152,8 +152,12 @@
     return r;
   }
 
+  // LOOK-1: "computers" (the shell's look slice) reads "This device"
+  // on a phone or tablet and while the switch is off here.
+  var lookNow = null;
   function scopeBadge(name) {
     var scope = C.scopeOf(name);
+    if (scope === "computers" && !(lookNow && lookNow.active)) scope = "device";
     var b = el("span", "scope scope-" + scope, t("scope." + scope));
     b.title = t("scope." + scope + ".title");
     return b;
@@ -476,6 +480,14 @@
 
   function secAppearance(host, s) {
     secYours(host, s);
+    // LOOK-1: the same look on every computer (computers only)
+    if (s.look && s.look.here) {
+      var cl = card(t("a.look"), "look");
+      cl.id = "look-card";
+      cl.appendChild(row(t("a.look.on"), switchBtn(!!s.look.on, "look", function (v) { set("look", v); }, t("a.look.on")),
+        { hint: t(s.look.on ? "a.look.hint" : "a.look.off") }));
+      host.appendChild(cl);
+    }
     var c1 = card(t("a.theme"), "theme");
     c1.appendChild(segmented([
       { value: "dark", label: t("a.dark") }, { value: "light", label: t("a.light") }
@@ -869,9 +881,14 @@
       // W2: a voice per language, from this device's own voices, with Test
       if (r.on && r.voices && r.voices.length) {
         r.voices.forEach(function (g) {
-          var vr = row(t("ac.read.voice." + g.lang), null, g.list.length ? null : { hint: t("ac.read.novoices") });
-          if (g.list.length) {
-            var opts = [{ value: "", label: t("ac.read.auto") }].concat(g.list.map(function (v) {
+          // VOICE-1: orOS's own natural voice for this language, if there is one
+          var nv = (r.natural || []).filter(function (n) { return n.lang === g.lang; })[0] || null;
+          // VOICE-3: a language may have more than one (English: Heart, Michael)
+          var natOpt = !nv ? [] : (nv.voices || [{ id: nv.id, name: nv.name, ready: nv.ready }]).filter(function (v) { return v.ready; })
+            .map(function (v) { return { value: "oros:" + v.id, label: t("ac.read.nat.opt", { name: v.name }) }; });
+          var vr = row(t("ac.read.voice." + g.lang), null, g.list.length || natOpt.length ? null : { hint: t("ac.read.novoices") });
+          if (g.list.length || natOpt.length) {
+            var opts = [{ value: "", label: t("ac.read.auto") }].concat(natOpt, g.list.map(function (v) {
               return { value: v.uri, label: v.name + (v.lang ? " (" + v.lang + ")" : "") };
             }));
             var sel = select(opts, g.pick, "readVoice-" + g.lang, function (val) { set("readVoice", { lang: g.lang, uri: val }); });
@@ -879,12 +896,33 @@
             vr.appendChild(actions(sel, button(t("ac.read.test"), "readTest-" + g.lang, function () { act("read.test", g.lang); })));
           }
           c7.appendChild(vr);
+          if (nv) c7.appendChild(natRow(nv));
         });
         c7.appendChild(el("p", "hint", t("ac.read.voices.hint")));
       }
       if (!r.available) c7.appendChild(el("p", "hint", t("ac.read.none")));
       if (r.strict) c7.appendChild(el("p", "hint", t("ac.read.strict")));
       host.appendChild(c7);
+    }
+
+    // VOICE-1: download, progress and removal of a natural voice. The
+    // licence is said before the download (CC BY-NC 4.0 for Joy, CC0 for Thorsten).
+    function natRow(nv) {
+      var free = nv.free ? ".free" : "";   // VOICE-2: a voice free for any use (CC0) says so
+      var hint = nv.err ? t("ac.read.nat.err") : nv.ready ? t("ac.read.nat.ready" + free, { licence: nv.licence })
+        : t("ac.read.nat.hint" + free, { mb: nv.mb, licence: nv.licence });
+      var nr = row(t(nv.many ? "ac.read.nat.many" : "ac.read.nat", { name: nv.name }), null, { hint: hint });
+      var btns;
+      if (nv.pct != null) {
+        btns = actions(el("span", "hint", t("ac.read.nat.pct", { pct: nv.pct })),
+          button(t("ac.read.nat.cancel"), "readNatCancel-" + nv.lang, function () { act("read.natCancel"); }));
+      } else if (nv.ready) {
+        btns = actions(button(t("ac.read.nat.remove"), "readNatRemove-" + nv.lang, function () { act("read.natRemove", nv.lang); }));
+      } else {
+        btns = actions(button(t("ac.read.nat.get", { mb: nv.mb }), "readNatGet-" + nv.lang, function () { act("read.natGet", nv.lang); }, "primary"));
+      }
+      nr.appendChild(btns);
+      return nr;
     }
 
     // FM-5: the font of orOS (chosen on a font's page in Fonts)
@@ -1089,6 +1127,7 @@
     host.appendChild(c1);
     secPhoneReminders(host);
     secWebPush(host);
+    secComputer(host, N);
 
     var c2 = card(null);
     c2.appendChild(row(t("n.position"), select(C.POSITIONS.map(function (p) {
@@ -1564,6 +1603,43 @@
   function isBrave() {
     try { return !!(navigator.brave && typeof navigator.brave.isBrave === "function"); } catch (e) { return false; }
   }
+  // NOTIF-OS (Chris 2026-11-28): the device's own notifications. Under
+  // orOS on a computer the tray shows them; private apps go without text
+  // unless allowed; the tray can keep orOS running for reminders while
+  // every window is closed (installed copies, off by default).
+  var bgNotif = null, bgNotifAt = 0, bgNotifNote = "";
+  function secComputer(host, N) {
+    var c = card(null);
+    var D = typeof N.desk === "function" ? N.desk() : { ok: false, origin: false };
+    c.appendChild(row(t("n.os"), switchBtn(N.getSetting("osNotify", true) !== false, "n.os", function (v) { nSet("osNotify", v); }, t("n.os")),
+      { hint: t(D.ok ? "n.os.hint.desk" : "n.os.hint.web") }));
+    c.appendChild(row(t("n.os.private"), switchBtn(N.getSetting("osShowPrivate", false) === true, "n.os.private", function (v) { nSet("osShowPrivate", v); }, t("n.os.private")),
+      { hint: t("n.os.private.hint") }));
+    if (D.origin && typeof N.bgState === "function") {
+      if (Date.now() - bgNotifAt > 5000) {
+        bgNotifAt = Date.now();
+        N.bgState().then(function (st) {
+          var was = JSON.stringify(bgNotif);
+          bgNotif = st;
+          if (JSON.stringify(st) !== was) render();
+        });
+      }
+      if (bgNotif && bgNotif.can) {
+        c.appendChild(row(t("n.os.bg"), switchBtn(bgNotif.on, "n.os.bg", function (v) {
+          bgNotifNote = "";
+          N.bgSet(v).then(function (ok) {
+            if (ok) bgNotif = { can: true, on: !!v };
+            else bgNotifNote = "n.os.bg.failed";
+            bgNotifAt = 0;
+            render();
+          });
+        }, t("n.os.bg")), { hint: t("n.os.bg.hint") }));
+        if (bgNotifNote) c.appendChild(el("div", "hint", t(bgNotifNote)));
+      }
+    }
+    host.appendChild(c);
+  }
+
   function secWebPush(host) {
     var W = webPush();
     if (!W || phone()) return;
@@ -4342,9 +4418,79 @@
       c2.appendChild(list);
     }
     host.appendChild(c2);
+    secMeaning(host);
 
     if (window.OrosTranslate) secTranslation(host);
     else txLoad();
+  }
+
+  // Search by meaning (MEANING-1, the shell's semantic.js through
+  // window.parent.orosMeaningLoad): one switch, this device only. On
+  // downloads the model once (size shown first, progress, Cancel);
+  // Off removes the model and the index (two taps).
+  var mn = { M: null, loading: false, on: false, count: null, prog: -1, err: "", stop: false, counting: false };
+  function meaningApi() {
+    if (mn.M || mn.loading) return;
+    var p = parentWin();
+    if (!p || typeof p.orosMeaningLoad !== "function") return;
+    mn.loading = true;
+    p.orosMeaningLoad().then(function (M) {
+      mn.M = M; mn.on = M.on();
+      return M.count();
+    }).then(function (n) { mn.count = n; }, function () { mn.err = "load"; })
+      .then(function () { mn.loading = false; render(); });
+  }
+  function secMeaning(host) {
+    var p = parentWin();
+    if (!p || typeof p.orosMeaningLoad !== "function") return;
+    var c = card(t("mn.title"), "device");
+    c.appendChild(el("p", "hint", t("mn.hint")));
+    if (!mn.M) {
+      meaningApi();
+      host.appendChild(c);
+      return;
+    }
+    var M = mn.M;
+    if (mn.prog >= 0) {
+      c.appendChild(row(t("mn.getting", { p: Math.round(mn.prog * 100) }), button(t("mn.cancel"), "mn.cancel", function () { mn.stop = true; })));
+    } else if (!mn.on) {
+      c.appendChild(row(t("mn.switch"), switchBtn(false, "mn.on", function () {
+        mn.prog = 0; mn.err = ""; mn.stop = false;
+        render();
+        var last = 0;
+        M.install(function (f) {
+          mn.prog = f;
+          if (Date.now() - last > 400) { last = Date.now(); render(); }
+        }, function () { return mn.stop; }).then(function () {
+          mn.on = true; mn.prog = -1; mn.count = 0;
+          if (p && typeof p.orosMeaningSync === "function") p.orosMeaningSync();
+          render();
+        }, function (e) {
+          mn.prog = -1;
+          mn.err = e && e.code === "cancelled" ? "" : (e && e.code) || "download";
+          render();
+        });
+      }, t("mn.switch")), { hint: t("mn.size", { mb: M.MB }) }));
+      if (mn.err) c.appendChild(el("p", "hint warn", t("mn.err." + (mn.err === "hash" || mn.err === "quota" ? mn.err : "download"))));
+    } else {
+      if (!mn.counting) {                // the index grows while Settings is open
+        mn.counting = true;
+        M.count().then(function (n) {
+          setTimeout(function () { mn.counting = false; }, 3000);
+          if (n !== mn.count) { mn.count = n; render(); }
+        }, function () { mn.counting = false; });
+      }
+      // Turning the switch off arms "Turn off and remove" (second tap removes).
+      c.appendChild(row(t("mn.switch"), switchBtn(true, "mn.on", function () {
+        armed.key = "mn.remove"; armed.until = Date.now() + 10000;
+        render();
+      }, t("mn.switch")),
+        { hint: t("mn.count", { n: mn.count == null ? "…" : mn.count }) }));
+      c.appendChild(actions(confirmBtn(t("mn.remove"), t("mn.removeSure"), "mn.remove", function () {
+        M.remove().then(function () { mn.on = false; mn.count = null; render(); });
+      }, "danger")));
+    }
+    host.appendChild(c);
   }
 
   // translate/engine.js loads only when this section first shows, so
@@ -5787,6 +5933,27 @@
     h.id = "part-" + id;
     host.appendChild(h);
   }
+  // LOOK-1 / proposal 4 (Chris 2026-11-28): what travels between
+  // devices and what stays here, in three groups, folded by default.
+  var WS_GROUPS = [["all", 8], ["pc", 1], ["dev", 5]];
+  function secWhatSyncs(host, s) {
+    var c = card(t("ws.title"));
+    c.id = "ws-card";
+    var d = el("details", "ws");
+    d.appendChild(el("summary", "ws-sum", t("ws.open")));
+    d.appendChild(el("p", "hint", t("ws.hint")));
+    var pc = !!(s.look && s.look.active);
+    WS_GROUPS.forEach(function (g) {
+      d.appendChild(el("h4", "sub", t("ws." + g[0])));
+      if (g[0] === "pc") d.appendChild(el("p", "hint", t(pc ? "ws.pc.on" : s.look && s.look.here ? "ws.pc.off" : "ws.pc.phone")));
+      var ul = el("ul", "ws-list");
+      for (var i = 1; i <= g[1]; i++) ul.appendChild(el("li", null, t("ws." + g[0] + "." + i)));
+      d.appendChild(ul);
+    });
+    c.appendChild(d);
+    host.appendChild(c);
+  }
+
   function both(first, rest) {
     return function (host, s) {
       first(host, s);
@@ -5795,7 +5962,7 @@
   }
   var SECTION_FN = {
     appearance: secAppearance, fonts: secFonts, accessibility: secAccessibility, notifications: secNotifications,
-    sync: both(secSync, [["backup", secBackup]]),
+    sync: both(function (host, s) { secSync(host, s); secWhatSyncs(host, s); }, [["backup", secBackup]]),
     lock: both(secLock, [["sensitive", secSensitive], ["users", secUsers]]),
     language: secLanguage,
     apps: both(function (host, s) { part(host, "menu"); secMenu(host, s); }, [["files", secFiles], ["solo", secSolo]]),
@@ -5845,6 +6012,7 @@
   // the user is typing the passphrase or holding a select).
   function render() {
     var s = snap();
+    lookNow = s ? s.look || null : null;
     var page = $("page");
     var body = document.body;
     if (!s) {
@@ -5904,10 +6072,12 @@
   function findOk(s, need) {
     if (need.indexOf("app:") === 0) return (s.apps || []).indexOf(need.slice(4)) !== -1;
     if (need === "phone") return !!phone();
+    if (need === "computer") return !!(s.look && s.look.here);      // LOOK-1
     if (need === "textrepl") return !!textRepl();
     if (need === "a11yfx") return !!(s.a11y && s.a11y.fx);
     if (need === "a11yfine") return !!(s.a11y && s.a11y.fx && s.a11y.fine);
     if (need === "push") return !!webPush() && !phone();
+    if (need === "deskbg") return !!(bgNotif && bgNotif.can);
     if (need === "translate") return !!(window.orosI18n && window.orosI18n.LANGS.some(function (l) { return l.code !== "en" && l.code !== "el"; }));
     return !!s[need];
   }

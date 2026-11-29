@@ -3,6 +3,102 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.49.00
+- **Photo Lab: Noise removal when you enlarge with AI.** `Image` › `Enlarge with AI` has a new `Noise removal` slider: more smooths away noise and JPEG blocks, less keeps fine detail and grain. It starts at 50 % and remembers your setting. Everything still runs on your device; the first time, the model downloads again (about 10 MB).
+
+## Version 9.48.00
+- **Folders sync, empty ones too.** A folder you make now reaches your other devices even when nothing is in it yet, also with orOS Drive on your computer: a folder made in the orOS folder on the computer shows in orOS Files, and folders apps make (Mockups, Montage) show on the computer. Deleting a folder on one device removes it on the others only when it is empty there, so nothing inside is ever lost.
+
+## Version 9.47.03
+- **Proton Mail Bridge with your own domain.** In the Mail account form, writing 127.0.0.1 as the server (or choosing port 1143 or 1025) now fills in both of Proton Mail Bridge's servers and ports for you, also for a Proton address on your own domain.
+
+## Version 9.47.02
+- **Claude and the Assistant see apps you never opened on that device.** Data of an app you never opened on a device waited in the sync mailbox there, so orOS Gate and the Assistant on that device saw nothing (for example 0 invoices in Billing on the computer that answers Claude, while all of them were synced). Now they take that synced copy into the app before they read it. Nothing is lost or changed on your other devices.
+
+## Version 9.47.01
+- **orOS for Mac on the download page.** The [download page](https://useoros.online/download/#mac) now has an orOS for Mac card (macOS 11 or later, Apple Silicon and Intel): what it is, how to open it the first time (it has no Apple signature, so macOS asks once), the one-line Terminal install and what is not on the Mac yet. It shows "Coming soon" until the next orOS Portable release carries the Mac files. On iPhone and iPad, orOS stays a web app: Share › Add to Home Screen.
+
+## Version 9.47.00
+- **orOS notifications on your computer's own notifications.** While orOS runs on your computer with its icon in the tray, a notification you are not looking at also appears as a Windows 10/11 or Linux notification; click it to open that app. Private apps (Passwords, One-Sentence Diary, Mood, Cycle, Health, Baby, Mail, Assistant, Workouts) and locked apps show only "New notification" there, unless you allow their text. New in Settings › Notifications: `On the device's notifications`, `Text of private apps on the device`, and `Reminders with orOS closed (this computer)`, off by default. The tray part comes with the next orOS Setup. See [Notifications](help:t/notifications).
+
+## Version 9.46.01
+- **Clearer colours in the Tux theme and light themes.** In the Widgets and cards window, Quick settings, Clipboard and Share, the selected chip and the main button no longer show white text on the near-white Tux colour. Characters, Minimalism and Dice now follow light themes, and red, green and orange text (Mood, Water, Radio, Calendar holidays, game counters) is darker on a light page.
+
+## Version 9.46.00
+- **Share without limits in [Transfer](app:transfer).** Through your Dropbox, files can now stay 7, 14 or 30 days, or until you delete them, and the link works for as many people as you like. History › Links in my Dropbox lists every link from all your devices, with Copy link and Delete. Up to 100,000 files at a time.
+- **One direct link, many people.** A direct link stays open while your page is open: one person after another can receive the same files; someone who comes while another is receiving waits their turn. When two devices cannot connect directly and it is over 50 MB, one press sends the same files through your Dropbox instead.
+
+## Version 9.45.02
+- **Fill suggestions inside forms (browser add-on 2.3).** Click into a login, card or address field on a website and the orOS add-on shows a short list of your entries under it; pick one and it fills. Allow it once with one click in the add-on's window; turn it off in its options. The page never sees the list, and nothing fills before you pick. See [Passwords](app:passwords).
+
+## Version 9.45.01
+- **Copied passwords stay hidden on Android.** In the orOS app and in orOS Passwords, a password, hidden field or 2FA code you copy in [Passwords](app:passwords) shows as dots in Android's copy preview, keyboards leave it out of their clipboard history, and it is cleared after 30 seconds even when you are in another app. Needs the new Android apps.
+
+## Version 9.45.00
+- **The same look on all your computers.** The top bar, Dock, desktop widgets, menu icon, font, motion, interface sounds and Accent from wallpaper now follow you to every computer (browser, installed, Portable, USB). Phones and tablets keep their own. [Settings](app:settings) › Appearance has the switch.
+- **Your own wallpaper picture on every device.** A picture you set as wallpaper from Aura or Photo Lab (up to 20 MB) is kept in Pictures › My wallpaper and shows on your other devices once it has arrived.
+- **What syncs.** Settings › Sync › What syncs lists what travels to all your devices, to your computers only, or stays on this device, and every Appearance setting says which.
+
+## Version 9.44.00
+- **Clean the voice on your device.** [Studio](app:studio) (Clean voice… on a clip, also every voice of a podcast or audiobook at once), [Montage](app:montage) (Reduce noise) and [Notes](app:notes) voice notes take hum, hiss, fans and the room out of speech. The original stays and Undo brings it back. The cleaner (about 14 MB) downloads once when you first use it, and nothing is uploaded.
+- **Sound to MIDI in Studio.** To MIDI… turns a melody or chords on a clip into notes on a new instrument track, and Hum or whistle to MIDI… in the Keyboard turns a tune you hum into notes.
+
+## Version 9.43.00
+- **Your theme stays when an older orOS syncs.** A phone, USB stick or computer with an older orOS no longer sends its default theme over the one you picked elsewhere; it keeps your choice and shows it once it is updated.
+- **A notice when another device is newer.** When another device has choices this orOS does not know yet, a notice says so with Update now.
+
+## Version 9.42.00
+- **Describe a picture on your device.** [Files](app:files) › Photos (Details › Description), Writer (Insert image) and Layout (an image frame's Description) suggest a short description, also as alt text for e-books. You check and save it; Photos descriptions sync and the search finds them. The model (about 275 MB) downloads once after you say yes, and pictures never leave the device.
+
+## Version 9.41.01
+- **Add a browser from orOS USB, Portable and the installed orOS.** In [Settings](app:settings) › Sync, "I have orOS on another device" no longer ends with "Could not reach the pairing service" when orOS runs on your own computer.
+
+## Version 9.41.00
+- **Smart select and Colourize.** In [Photo Lab](app:photolab), the new Smart select tool picks the person or thing you click (Shift adds, Alt takes away), and Filter › Colourize gives a black-and-white photo its colours as a new layer with a strength slider. In [Atelier](app:atelier), a photo's AI tools now have Pick an object and Colourize. Both run on your device; the models download once, only when you first use them.
+
+## Version 9.40.00
+- **Search by meaning.** The menu search and the [Assistant](app:assistant) also find notes, mail, documents and articles that say the same thing in other words. Turn it on in [Settings](app:settings) › Language & search; the model downloads only then, and everything stays on your device.
+
+## Version 9.39.00
+- **Workouts counts your reps with the camera.** In a running [workout](app:fitness), `Count with camera` counts squats, push-ups, curls and more, and `Time with camera` times a plank. The picture stays on your device; only the number goes into the set, and you can always change it.
+
+## Version 9.38.01
+- **The Light show keeps the beat.** When orOS was behind another window and the next song started, the [Light show](app:wallpaper) wallpaper moved on its own for that song. It now follows the music as soon as you are back.
+
+## Version 9.38.00
+- **Music finds artists on Bandcamp and SoundCloud:** with `Artist pages online` and the Bandcamp and SoundCloud players on, an artist's page shows their albums on Bandcamp and their SoundCloud, and they play right there. A genre lists its artists and marks those on Bandcamp or SoundCloud.
+
+## Version 9.37.01
+- **Notes opened on its own page** (without the orOS desktop) no longer reports a sync error in the browser console: there is no sync there by design, so it says so once as a note.
+
+## Version 9.37.00
+- **Blur faces before you send photos.** Turn on «Blur faces» in the window that sends photos (Photos, Files, Photo Lab) and orOS finds the faces on your device and blurs them only in the copies that go. Tap a photo to check it: keep a face clear or add one that was missed. It finds where a face is, never who it is.
+- **Photo Lab: Filter › Blur faces… and Select › Faces…** blur the faces on a new layer, or select them for your own filter.
+
+## Version 9.36.00
+- **Photo Lab: Portrait blur.** Filter › Portrait blur… blurs the background like a phone's portrait mode, on your device: tap what stays sharp, set the blur, and the result is a new layer with a mask you can paint. The depth model (about 27 MB) downloads once, when you ask.
+- **Photo Lab: Select › By depth…** selects the near or the far parts of a picture.
+
+## Version 9.35.00
+- **Read aloud: a natural German voice, Thorsten.** Download it once in Settings › Accessibility › Read aloud (about 63 MB); it then reads German on your device, offline. Free for any use (CC0).
+- **Read aloud: natural English voices, Heart and Michael.** One download (about 99 MB) in the same place brings both; Automatic reads with Heart, and you can pick Michael. Free for any use (Apache-2.0).
+
+## Version 9.34.00
+- **Read aloud: orOS's own natural Greek voice (Joy).** Download it once in Settings › Accessibility › Read aloud (about 63 MB); it then reads Greek on your device, offline. Licence CC BY-NC 4.0 (non-commercial use).
+
+## Version 9.33.00
+- **Studio separates a song into vocals and instruments, on your device.** Select a clip and choose Separate…: it splits the song into vocals, drums, bass and the rest (or vocals and instrumental) with the Demucs model, and puts each part on its own track. The model (about 90 MB) is downloaded once when you first ask for it; nothing of your song is uploaded. It takes about a minute per minute of music on a computer, longer on a phone.
+
+## Version 9.32.00
+- **The Assistant records invoices you issued elsewhere, like Claude through orOS Gate.** Give it an export or a list of invoices and receipts from another provider, and it records them in Invoices with their own numbers, never as drafts, and sends nothing to myDATA. It needs Invoices to be allowed to change. The card lists every document; untick the ones to leave out, and those Invoices already has are greyed and skipped. Nothing is saved until you apply it, and you can undo it from the change history. Routines never do this.
+
+## Version 9.31.01
+- **With orOS closed, Claude still finds the computer folders it works with.** When your computer's folders in orOS Drive are too many for Claude's copy, the copy now leaves out the biggest subfolders, not the whole computer, and keeps the folders Claude read in the last 60 days first (for example Invoices).
+
+## Version 9.31.00
+- **Photos: search by description.** In `Files` › `Photos`, the magnifier finds photos by what is in them ("dog on the beach"), even when no name or tag says so, and `Details` › `Similar photos` finds photos like the open one. It runs on your device with an AI model (CLIP, about 160 MB) that is downloaded only when you ask; your photos and words never leave the device, and `⋯` › `Search by description…` removes the model and its index.
+- **Models from orOS's own copy.** The speech model (Montage, Lyric Sync, Notes, Assistant), the background remover and the Magic eraser now download from orOS's own checked copy on GitHub. A model you already have stays and is not downloaded again.
+
 ## Version 9.30.00
 - **Photo Lab: Enlarge with AI (2×/4×).** `Image` › `Enlarge with AI (2×/4×)…` makes a picture 2 or 4 times larger and sharper with an AI model (Real-ESRGAN) that runs on your device: nothing is uploaded. The model (about 5 MB, 16 MB with the runtime the first time) is downloaded only when you first use it and checked before it is kept. The Assistant and Claude use it too when they enlarge a picture.
 
