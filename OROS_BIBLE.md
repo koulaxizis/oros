@@ -14667,3 +14667,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** facekit.js (new), photolab/faces.js (new), share/{album,send}.js, photolab/{panels,strings,photolab.css,index.html,help.en.txt,help.el.txt}, help/topics/share.en/el.txt, files/help.en/el.txt, i18n/de/{share,photolab,shell}.js + help (photolab, files, topics/share), translations.js, shell.js (CREDIT_GROUPS `cr.yunet`), CREDITS.md, sw.js (precache), whatsnew EN/EL, tests/facekit.test.js (new), tests/share-album.test.js.
 - **Tests:** full `node --test` suite; Playwright Chromium: detection equals an onnxruntime (Python) reference, the album bytes sent are blurred, the shell send window at 360/390 px (switch, styles, review with keep clear and add), Photo Lab blur layer + undo + Select › Faces, a damaged download refused.
 - **Not tested:** a real phone; Safari; the live model download from a browser (curl confirmed CORS + SHA-256).
+
+### 2026-11-29 — 9.37.01 — Notes standalone: no false sync error (UJ-1, #1315)
+- **Why:** user-journeys routine 2026-11-28 finding #1 (orOS 9.10.01): Notes opened with `?standalone` logged `console.error "[notes] CRITICAL: orosSync never became available — sync WILL FAIL"` after 5 s. Chris approved fixing all proposed findings (2026-11-28 09:26Z).
+- **What:** `registerNotesSlice` checks for a shell parent first; without one (`window.parent === window`) it logs one `console.info` that sync is off and returns, without the 5 s retry. Embedded in the shell the retry and the CRITICAL error stay unchanged.
+- **Files:** notes/notes.js, tests/notes-standalone-sync.test.js (new), shell.js (APP_VERSION), whatsnew EN/EL, OROS_BIBLE.md.
+- **Tests:** full `node --test tests/*.test.js` (also with TZ=Europe/Athens); Playwright Chromium (LANG=C.UTF-8): `notes/index.html?standalone` shows only the info line after 7 s, `/?open=notes` registers the slice with no error.
+- **Not tested:** a real phone; Safari; Dropbox (no sync code changed).
