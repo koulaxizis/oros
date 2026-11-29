@@ -232,7 +232,17 @@
   CATALOG.defstyle.args.grep_cs = { t: "str", max: 60 };
   CATALOG.defstyle.args.grep_clear = { t: "bool", def: 0 };
   CATALOG.defstyle.args.next = { t: "str", max: 60 };
-  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle"];
+  // E6 (Chris 2026-11-29): the document's language, Publishing title and
+  // bleed per side; overprint by colour; the editions (Export › Editions)
+  CATALOG.setup = { kind: "doc", args: { language: { t: "str", max: 20 }, publishing_title: { t: "str", max: 200 },
+    bleed_top: MMv(-1, 25, -1), bleed_bottom: MMv(-1, 25, -1), bleed_inside: MMv(-1, 25, -1), bleed_outside: MMv(-1, 25, -1) } };
+  CATALOG.overprint = { kind: "doc", args: { state: { t: "enum", v: ["", "on", "off"], def: "" }, swatch: { t: "str", max: 300 }, frame: { t: "str", max: 400 }, black: OO } };
+  CATALOG.edition = { kind: "doc", args: { act: { t: "enum", v: ["list", "set", "remove", "export"], def: "list" }, edition: { t: "str", max: 60 },
+    kind: { t: "enum", v: ["", "print", "ebook", "epub"], def: "" }, new_name: { t: "str", max: 60 }, skip_empty: OO, skip_contents: OO, skip_pages: { t: "str", max: 200 },
+    cover_doc: { t: "str", max: 200 }, epub_layout: { t: "enum", v: ["", "reflowable", "fixed", "pictures"], def: "" }, epub_fonts: OO, epub_page_list: OO,
+    print_bleed: OO, print_marks: OO, print_spreads: OO, pictures: { t: "enum", v: ["", "print", "screen"], def: "" }, isbn_from: { t: "enum", v: ["", "auto", "pb", "hb", "eb"], def: "" },
+    out: { t: "str", max: 1030 } } };
+  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -338,6 +348,15 @@
     "\nbarcode: an ISBN barcode (EAN-13, vector, black ink, on white, with \"ISBN …\" above and the digits below, its quiet zones inside) on page `page` at x, y mm from the page's top left (-1: 15 mm from the bottom right corner); " +
     "the ISBN comes from the Publishing title the document is linked to (or has its name), else from isbn; never make one up: with neither nothing is placed; isbn must agree with the linked title's; price_code = 5 digits for the EAN-5 add-on beside it (90000 = no price); " +
     "w (or h) in mm scales it: 100% = 37.29 × 30 mm (55.44 mm wide with price_code), never under 80%" +
+    "\nsetup: the document's language (language: el, en, de, en-GB, grc …; auto = the linked Publishing title's), publishing_title (the Publishing title's name: the book's ISBNs, people and details come from it; none = no link), " +
+    "and the bleed per side in mm (bleed_top, bleed_bottom, bleed_inside, bleed_outside; -1 = as it is; read back as bleed_mm)" +
+    "\noverprint: state on | off for the colours swatch (names, comma-separated) or the colours (fill, outline, gradient) of the frames `frame`; the PDF overprints by colour, so every object in that colour does (the note names them); " +
+    "white never overprints; black on | off = 100 % black overprints (on by default); read back: swatches[].overprint and print_checks" +
+    "\nedition: the document's editions as Export › Editions shows them (read_in_app lists them under editions): act list answers at once; act set changes edition `edition` (its name, or print, ebook, epub for the first of that kind) " +
+    "or makes it when no edition has that name (kind print = Print PDF | ebook = E-book PDF | epub = EPUB needed; at most 8): new_name, skip_empty on|off (leave out empty pages), skip_contents on|off (leave out the contents pages), " +
+    "skip_pages page positions like 1-2,5 (none = none), cover_doc a Book cover document's name for an e-book's first page (none = none), epub_layout reflowable | fixed | pictures, epub_fonts on|off, epub_page_list on|off, " +
+    "print_bleed, print_marks, print_spreads on|off, pictures print | screen, isbn_from pb | hb | eb (the Publishing format whose ISBN it carries; auto = the usual one); act remove deletes it; " +
+    "act export makes that edition's file on the device (a PDF under /internal/Layout/PDF/, an EPUB under /internal/Layout/EPUB/, with its format's ISBN), out = a folder of Claude's for a copy; list and export go alone" +
     "\nversions: the named versions kept on this device (version saves one): act list gives each with its number, name, author and time; act compare gives what changed between version `version` (its number from the list, 1 = the newest, or its name) and the document now: " +
     "pages, words, frames, styles and each paragraph changed; act restore puts version `version` back (the document as it is now is kept as a version first, and Undo on the card brings it back); list and compare change nothing and answer at once; versions goes alone";
 
@@ -401,6 +420,17 @@
     if (steps.some(function (st) { return st.op === "barcode" && st.isbn && !PRO.isbnOk(st.isbn); })) return { ok: false, err: "barcode: isbn is not a valid ISBN (13 digits starting 978 or 979, or an ISBN-10, with its check digit right; hyphens allowed)" };
     var bcSmall = steps.filter(function (st) { return st.op === "barcode" && ((st.w > 0 && st.w < PRO.BC_MIN * PRO.barcodeW(st.price_code) - 0.005) || (st.h > 0 && st.h < PRO.BC_MIN * 30 - 0.005)); })[0];
     if (bcSmall) return { ok: false, err: "barcode: at least 80% of its size: w " + (Math.ceil(PRO.BC_MIN * PRO.barcodeW(bcSmall.price_code) * 10) / 10) + " mm and h 24 mm or more (quiet zones included)" };
+    // E6
+    var lgBad = steps.filter(function (st) { return st.op === "setup" && st.language && st.language !== "auto" && !/^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|\d{3}))?$/.test(st.language); })[0];
+    if (lgBad) return { ok: false, err: "setup: language is a language code such as el, en, de, en-GB or grc (auto = the Publishing title's)" };
+    if (steps.some(function (st) { return st.op === "setup" && !st.language && !st.publishing_title && !(st.bleed_top >= 0 || st.bleed_bottom >= 0 || st.bleed_inside >= 0 || st.bleed_outside >= 0); })) return { ok: false, err: "setup needs language, publishing_title or a bleed side" };
+    if (steps.some(function (st) { return st.op === "overprint" && (st.swatch || st.frame) && !st.state; })) return { ok: false, err: "overprint needs state on or off for swatch or frame" };
+    if (steps.some(function (st) { return st.op === "overprint" && !st.swatch && !st.frame && !st.black; })) return { ok: false, err: "overprint needs swatch (colour names), frame (ids) or black on|off" };
+    if (steps.some(function (st) { return st.op === "edition" && st.act !== "list" && !st.edition; })) return { ok: false, err: "edition set, remove and export need edition (its name, or print, ebook, epub)" };
+    if (steps.some(function (st) { return st.op === "edition" && st.skip_pages && st.skip_pages !== "none" && !/^\d{1,5}(-\d{1,5})?(,\d{1,5}(-\d{1,5})?)*$/.test(String(st.skip_pages).replace(/\s+/g, "")); })) return { ok: false, err: "edition: skip_pages are page positions like 1-2,5 (none = no pages left out)" };
+    if (steps.length > 1 && steps.some(function (st) { return st.op === "edition" && (st.act === "export" || st.act === "list"); })) return { ok: false, err: "edition export and list go alone" };
+    if (steps.some(function (st) { return st.op === "edition" && st.out && st.act !== "export"; })) return { ok: false, err: "edition: out is for act export" };
+    if (steps.some(function (st) { return st.op === "edition" && st.out && !/^local:/i.test(String(st.out).trim()) && !PRO.normPath(st.out); })) return { ok: false, err: "edition: out is a folder of Claude's on the orOS disk (/internal/… or as files_list shows it) or local:<root>/<folder>" };
     if (steps.some(function (st) { return st.op === "charstyle" && !st.find && !(st.remove && st.style); })) return { ok: false, err: "charstyle needs find (the words), or remove true with style (take that style off everywhere)" };
     if (steps.some(function (st) { return st.op === "charstyle" && st.find && !st.remove && !st.style; })) return { ok: false, err: "charstyle needs style (a character style's name) for the words find" };
     var grepBad = steps.filter(function (st) { return st.op === "defstyle" && st.grep && (st.kind === "char" || !st.grep_cs || !grepOk(st.grep)); })[0];
@@ -563,6 +593,12 @@
     if (st.op === "swatch") return PRO.setSwatch(doc, st, now);
     if (st.op === "comment") return PRO.setComment(doc, st, now, env.notes, env.idf);
     if (st.op === "charstyle") return applyCharStyle(doc, st, env, now);
+    if (st.op === "setup") return PRO.setSetup(doc, st, now, env.pub !== undefined ? env.pub : pubData(), env.notes);
+    if (st.op === "overprint") return PRO.setOverprint(doc, st, now, env.notes);
+    if (st.op === "edition") {
+      if (st.act === "list" || st.act === "export") return 0;   // list: answered at once; export: Layout makes the file (proassist.js)
+      return PRO.setEdition(doc, st, now, { docs: env.docs, pub: env.pub !== undefined ? env.pub : pubData() }, env.notes);
+    }
     if (st.op === "shape") { var shp = PRO.addShape(doc, st, now, env.idf); if (!shp && env.notes && env.notes.indexOf("noPage") < 0) env.notes.push("noPage"); return shp ? 1 : 0; }
     if (st.op === "barcode") {
       var bc = PRO.placeBarcode(doc, st, now, { pub: env.pub !== undefined ? env.pub : pubData() }, env.idf);
@@ -892,7 +928,7 @@
     if (steps.length && steps[0].op === "create") {
       var nd = PRO.makeDoc(steps[0], 1), k0 = 0;
       out.made = 1;
-      steps.slice(1).forEach(function (st) { if (st.op === "thumbs") out.files++; else k0 += apply(nd, st, { now: 1, notes: out.notes, grey: {}, docs: docs }); });
+      steps.slice(1).forEach(function (st) { if (st.op === "thumbs" || (st.op === "edition" && st.act === "export")) out.files++; else k0 += apply(nd, st, { now: 1, notes: out.notes, grey: {}, docs: docs }); });
       out.n = k0;
       out.per.push({ id: "", name: steps[0].title || "", n: k0 });
       return out;
@@ -903,7 +939,7 @@
       if (ad.err) { out.notes.push(ad.err === "one" ? "altOne" : "altBad"); return out; }
       var k1 = 0;
       out.made = 1;
-      steps.slice(1).forEach(function (st) { if (st.op === "thumbs") out.files++; else k1 += apply(ad, st, { now: 1, notes: out.notes, grey: {}, docs: docs }); });
+      steps.slice(1).forEach(function (st) { if (st.op === "thumbs" || (st.op === "edition" && st.act === "export")) out.files++; else k1 += apply(ad, st, { now: 1, notes: out.notes, grey: {}, docs: docs }); });
       out.n = k1;
       out.per.push({ id: "", name: ad.name || "", n: k1 });
       return out;
@@ -915,7 +951,7 @@
       var w = JSON.parse(JSON.stringify(src)), k = 0, grey = {};
       steps.forEach(function (st) {
         if (st.op === "grey") S.greyAssets(w, st).forEach(function (a) { grey[a] = a + "~"; });
-        if (st.op === "thumbs") { out.files++; return; }
+        if (st.op === "thumbs" || (st.op === "edition" && st.act === "export")) { out.files++; return; }
         if (st.op === "version") { if (out.notes.length < 40) out.notes.push("version saved first: " + st.name); return; }
         k += apply(w, st, { now: 1, notes: out.notes, grey: grey, docs: docs });
       });

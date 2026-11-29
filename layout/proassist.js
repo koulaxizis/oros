@@ -383,6 +383,21 @@
             if (e) { env.fonts = {}; env.fonts[PRO.fontKey(st.font)] = e; }
           }, function () {});
         }
+        // E6: an edition's file (pdfout.js; an EPUB edition goes on to epubout.js)
+        if (st.op === "edition" && st.act === "export") {
+          if (ctl && ctl.tick) ctl.tick(st.edition);
+          return LY.io.script("pdfout.js", "LY_PDFOUT").then(function () {
+            return new Promise(function (res) {
+              window.LY_PDFOUT.run({ doc: doc.name || "", id: doc.id, edition: st.edition, preset: "print", bleed: 1, down: 1, out: st.out ? [st.out] : [] }, function (r) {
+                if (!r || r.failed) { notes.push("editionFailed: " + ((r && r.why) || "error")); res(); return; }
+                if (r.path) saved.push(r.path);
+                (r.saved || []).forEach(function (x) { saved.push(x); });
+                notes.push("editionMade: " + (r.edition || st.edition) + (r.isbn ? ", ISBN " + r.isbn : "") + (r.pages ? ", " + r.pages + " pages" : ""));
+                res();
+              });
+            });
+          });
+        }
         if (st.op === "thumbs") {
           TICK = ctl && ctl.tick ? function () { ctl.tick(); } : null;
           return thumbs(scratch, st).then(function (list) { TICK = null; saved = saved.concat(list); }, function (e) { TICK = null; throw e; });

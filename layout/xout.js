@@ -860,9 +860,18 @@
     if (!doc) return;
     busy = true;
     LY.toast(t("xo.pkgWorking"));
+    var p = packageZip(doc).then(function (r) {
+      return LY.io.saveBlob(new Blob([r.bytes], { type: "application/zip" }), r.base + " - " + t("xo.pkgFile") + ".zip", "application/zip", "ZIP", ".zip");
+    });
+    done(p, t("xo.pkgDone"));
+  }
+  // the package's ZIP (E6: also for export_pdf preset package) →
+  // Promise<{ bytes, base, files: [names], pdf }>; pf: the preflight list
+  // to report (the editor's own when left out)
+  function packageZip(doc, pf0) {
     var base = LY.io.fileName(doc, ""), dir = base + "/", files = [], pics = null, names = linkNames(doc), faces = facesUsed(doc);
     var pdfName = base + " (PDF-X-4).pdf";
-    var p = pictureBytes(doc).then(function (pb) {
+    return pictureBytes(doc).then(function (pb) {
       pics = pb;
       Object.keys(names).forEach(function (id) { if (pics[id]) files.push({ name: dir + "Links/" + names[id], data: pics[id] }); });
       return LY.io.bundleBytes(doc);
@@ -895,7 +904,7 @@
       });
       return chain;
     }).then(function () {
-      var ED = LY.ed, pf = doc === LY.doc && ED && ED.pf ? ED.pf : [];
+      var ED = LY.ed, pf = pf0 || (doc === LY.doc && ED && ED.pf ? ED.pf : []);
       pf = pf.map(function (x) {
         var it = M.find(doc.items, x.id);
         return { pg: x.pg, code: x.code, text: x.code === "ppi" && it ? t("pf.ppi", { n: Math.round(R.effectivePpi(it)) }) : x.code === "glyph" ? t("pf.glyph", { c: x.chars || "" }) : t("pf." + x.code, { n: x.n, m: x.m }) };
@@ -904,10 +913,8 @@
       files.push({ name: dir + t("xo.r.file") + ".txt", data: enc(report(doc, t, { date: date, pf: pf, links: names, faces: faces, pdf: pdfName, lang: LY.LANG, familyName: famNamer(doc) })) });
       return zip();
     }).then(function (Z) {
-      var bytes = Z.write(files);
-      return LY.io.saveBlob(new Blob([bytes], { type: "application/zip" }), base + " - " + t("xo.pkgFile") + ".zip", "application/zip", "ZIP", ".zip");
+      return { bytes: Z.write(files), base: base, pdf: pdfName, files: files.map(function (f) { return f.name.slice(dir.length); }) };
     });
-    done(p, t("xo.pkgDone"));
   }
-  LY.xout = { exportIdml: exportIdml, exportSla: exportSla, exportPackage: exportPackage };
+  LY.xout = { exportIdml: exportIdml, exportSla: exportSla, exportPackage: exportPackage, packageZip: packageZip };
 })(typeof window !== "undefined" ? window : this);

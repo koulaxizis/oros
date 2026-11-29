@@ -17,7 +17,9 @@
 
   var LY = window.LY, M = LY.M, t = LY.t;
   var MM = 25.4 / 72, LAST_KEY = "oros-layout-pdfout", LAST_MAX = 30;
-  var PRESETS = { pdfx4: 1, print: 1, screen: 1 }, MARKS = ["crop", "bleed", "reg", "bars", "info"];
+  // E6: pdfx1a (all CMYK, the document's printer profile) and package
+  // (the ZIP of Export › Package: PDF/X-4, IDML, SLA, Links, Fonts, report)
+  var PRESETS = { pdfx4: 1, print: 1, screen: 1, pdfx1a: 1, "package": 1 }, MARKS = ["crop", "bleed", "reg", "bars", "info"];
   var ICC = { cmyk: "../vendor/icc/ISOcoated_v2_eci.icc", srgb: "../vendor/icc/sRGB_IEC61966-2-1.icc" };
 
   function clean(v, n) { return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : ""; }
@@ -28,15 +30,16 @@
     if (pages && !/^(all|odd|even|\d{1,4}(-\d{1,4})?(,\d{1,4}(-\d{1,4})?)*)$/.test(pages)) return null;
     var mk = {}, any = false, src = rq.marks && typeof rq.marks === "object" ? rq.marks : {};
     MARKS.forEach(function (k) { if (src[k]) { mk[k] = true; any = true; } });
-    return { doc: clean(rq.doc, 200), preset: preset, pages: pages === "all" ? "" : pages, bleed: !!rq.bleed,
+    return { doc: clean(rq.doc, 200), id: typeof rq.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(rq.id) ? rq.id : "", edition: clean(rq.edition, 60), preset: preset, pages: pages === "all" ? "" : pages, bleed: !!rq.bleed,
              marks: any ? mk : null, spreads: !!rq.spreads, down: rq.down !== 0,
              creep: Math.max(0, Math.min(5, Number(rq.creep) || 0)), tagged: !!rq.tagged,
              out: (Array.isArray(rq.out) ? rq.out : typeof rq.out === "string" ? [rq.out] : []).filter(function (o) { return typeof o === "string" && o.trim() && o.length <= 1030; }).slice(0, 2) };
   }
   // the document by name: the same name first, else a part of it; the
   // newest one wins
-  function docFor(want) {
+  function docFor(want, id) {
     var live = LY.data().docs.filter(function (d) { return !d.del && !M.needsNewer(d); });
+    if (id) return live.filter(function (d) { return d.id === id; })[0] || null;
     want = want.toLowerCase();
     if (!want) return LY.doc && live.indexOf(LY.doc) !== -1 ? LY.doc : null;
     var eq = live.filter(function (d) { return LY.docTitle(d).toLowerCase() === want; });
@@ -114,28 +117,42 @@
   }
 
   var busy = false;
-  function make(doc, q) {
-    var ids = pageIds(doc, q.pages);
+  function make(doc0, q) {
+    // E6: an edition (Export › Editions): its copy of the document (its
+    // format's ISBN), its pages and its settings
+    var O = window.LY_OUT, prof = q.prof || null, ed = prof && O ? O.edition(doc0, prof, LY.publishData ? LY.publishData() : null) : null, doc = ed ? ed.doc : doc0;
+    var ids = prof && O ? O.pagesFor(doc, prof) : pageIds(doc, q.pages);
     if (!ids.length) return Promise.reject(new Error("nopages"));
     var L = doc === LY.doc && LY.ed && LY.ed.L ? LY.ed.L : LY.R.computeLayout(doc);
-    var stat = {}, print = q.preset !== "screen";
-    var opts = { pages: ids, layout: L, spreads: !!(q.spreads && doc.setup.facing), bleed: print && q.bleed, marks: print ? q.marks : null,
-                 ppi: !q.down ? 2400 : q.preset === "screen" ? 150 : 300, rgb: q.preset === "screen", imgStat: stat,
-                 creep: print && q.creep ? q.creep * 72 / 25.4 : 0, tagged: !!q.tagged };
+    var ebook = !!(prof && prof.k === "ebook");
+    var stat = {}, print = !ebook && q.preset !== "screen";
+    var opts = { pages: ids, layout: L, spreads: !!((prof ? prof.spreads : q.spreads) && doc.setup.facing), bleed: print && (prof ? !!prof.bleed : q.bleed),
+                 marks: print ? (prof ? (prof.marks ? { crop: true } : null) : q.marks) : null,
+                 ppi: !q.down ? 2400 : prof ? (prof.q === "screen" ? 150 : 300) : q.preset === "screen" ? 150 : 300, rgb: ebook || q.preset === "screen", imgStat: stat,
+                 creep: print && q.creep ? q.creep * 72 / 25.4 : 0, tagged: ebook ? prof.tag !== 0 : !!q.tagged };
     // the screen PDF: web and e-mail addresses are links (Chris 2026-11-18)
-    if (!print && window.LY_OUT && window.LY_OUT.urlLinks) opts.links = window.LY_OUT.urlLinks(doc, L);
+    if (!print && O && O.urlLinks) opts.links = O.urlLinks(doc, L);
+    if (ebook && O) {
+      var heads = O.headings(doc, L);
+      opts.lang = O.lang(doc, ed.pub); opts.outline = heads;
+      opts.links = O.tocLinks(doc, L, heads).concat(opts.links || []);
+      var cd = prof.cover ? LY.data().docs.filter(function (x) { return x.id === prof.cover && !x.del; })[0] : null;
+      if (cd) opts.cover = { doc: cd };
+    }
     var fontP = LY.T && LY.T.load ? Promise.resolve(LY.T.load(["sans-r"])).then(null, function () {}) : Promise.resolve();
-    var libs = q.preset === "pdfx4" ? pdfxLib() : Promise.resolve(null);
+    var libs = q.preset === "pdfx4" && !ebook ? pdfxLib() : Promise.resolve(null);
     return Promise.all([fontP, libs]).then(function (r) {
       return LY.io.pdfDoc(doc, opts).then(function (pdf) { return { pdf: pdf, libs: r[1] }; });
     }).then(function (o) {
       var boxes = (o.pdf.orosBoxes || []).slice(), n = o.pdf.getNumberOfPages();
-      var base = { boxes: boxes, n: n, stat: stat, L: L };
+      var base = { boxes: boxes, n: n, stat: stat, L: L, isbn: ed ? ed.isbn || "" : "" };
       // tagged (LY-N6): the structure first, PDF/X keeps it
       var tg = q.tagged && o.pdf.orosTag ? LY.io.tagBytes(o.pdf, doc, opts) : Promise.resolve({ bytes: new Uint8Array(o.pdf.output("arraybuffer")) });
       return tg.then(function (tb) {
       if (tb.elems !== undefined) base.tagged = { elems: tb.elems, figures: tb.figures, links: tb.links };
       var bytes = tb.bytes;
+      // E6: PDF/X-1a, every colour and picture in the printer's CMYK
+      if (q.preset === "pdfx1a" && !ebook) return pdfx(doc0, bytes, { x1a: true }).then(function (x) { return Object.assign(base, { bytes: x.bytes, fx: x.problems || [], intent: x.intent, pdfx: "PDF/X-1a" }); });
       if (!o.libs) return Object.assign(base, { bytes: bytes, fx: [] });
       return o.libs[1].make(o.libs[0], bytes, { icc: o.libs[2].icc, srgb: o.libs[2].srgb, title: doc.name || LY.docTitle(doc) })
         .then(function (x) { return Object.assign(base, { bytes: x.bytes, fx: x.problems, intent: x.intent, pdfx: "PDF/X-4" }); });
@@ -145,29 +162,60 @@
   function save(doc, q, bytes) {
     var fs = LY.io.diskFs();
     if (!fs || typeof fs.writeBlob !== "function") return Promise.resolve("");
-    var suffix = q.preset === "pdfx4" ? " (PDF-X-4).pdf" : q.preset === "screen" ? " (screen).pdf" : " (print).pdf";
-    var dir = LY.io.PDF_DIR;
+    var zip = q.preset === "package", dir = LY.io.PDF_DIR;
     return Promise.resolve(fs.mkdir ? fs.mkdir(dir) : null).then(null, function () {}).then(function () {
-      return LY.io.freePdfPath(fs, LY.io.fileName(doc, suffix));
+      return freePath(fs, dir, LY.io.fileName(doc, suffixOf(q, " (", ")")).replace(/\.(pdf|zip)$/i, ""), zip ? ".zip" : ".pdf");
     }).then(function (p) {
       if (!p) return "";
-      return Promise.resolve(fs.writeBlob(p, new Blob([bytes], { type: "application/pdf" }))).then(function () { return p; });
+      return Promise.resolve(fs.writeBlob(p, new Blob([bytes], { type: zip ? "application/zip" : "application/pdf" }))).then(function () { return p; });
     }).then(null, function () { return ""; });
   }
 
+  // the file name's ending: the edition's name, else the preset's
+  function suffixOf(q, a, b) {
+    if (q.prof) return a + (q.prof.n || (q.prof.k === "ebook" ? "e-book" : "print")).replace(/[\\\/:*?"<>|]+/g, " ").trim() + b + ".pdf";
+    if (q.preset === "package") return a + "package" + b + ".zip";
+    return a + ({ pdfx4: "PDF-X-4", pdfx1a: "PDF-X-1a", screen: "screen" }[q.preset] || "print") + b + ".pdf";
+  }
+  // a free name in dir: "name.ext", else "name (2).ext" …
+  function freePath(fs, dir, base, ext) {
+    var n = 1;
+    function next() {
+      var p = dir + "/" + (n === 1 ? base : base + " (" + n + ")") + ext;
+      return Promise.resolve(fs.stat(p)).then(function (st) { return !!st; }, function () { return false; }).then(function (taken) {
+        if (!taken) return p;
+        n++;
+        return n > 500 ? null : next();
+      });
+    }
+    return next();
+  }
   // LOCAL-1, GX-1: a copy in out (a local write folder the owner opened
   // and/or a folder of Claude's on the orOS disk); never replaces a file
   function saveOut(doc, q, bytes) {
     if (!q.out.length) return Promise.resolve({ saved: [], outFail: [] });
-    var suffix = q.preset === "pdfx4" ? " - PDF-X-4.pdf" : q.preset === "screen" ? " - screen.pdf" : " - print.pdf";
-    return LY.io.saveOut(q.out, LY.io.fileName(doc, suffix), new Blob([bytes], { type: "application/pdf" }), "export_pdf");
+    var zip = q.preset === "package";
+    return LY.io.saveOut(q.out, LY.io.fileName(doc, suffixOf(q, " - ", "")), new Blob([bytes], { type: zip ? "application/zip" : "application/pdf" }), "export_pdf");
   }
   function run(rq, back) {
     var q = norm(rq || {});
     if (!q) { back({ failed: 1, why: "bad" }); return; }
     if (busy) { back({ failed: 1, why: "busy" }); return; }
-    var doc = docFor(q.doc);
+    var doc = docFor(q.doc, q.id);
     if (!doc) { LY.toast(t("ep.noDoc")); back({ failed: 1, why: "noDoc" }); return; }
+    // E6: an edition by name (print or e-book PDF; an EPUB edition goes to epubout.js)
+    if (q.edition) {
+      var O = window.LY_OUT, P = window.LayoutPro, prof = O && P ? P.editionOf(O.list(doc), q.edition) : null;
+      if (!prof) { back({ failed: 1, why: "noEdition" }); return; }
+      if (prof.k === "epub") {
+        LY.io.script("epubout.js", "LY_EPUBOUT").then(function () {
+          window.LY_EPUBOUT.run({ doc: q.doc, id: doc.id, edition: prof.n || "", out: q.out }, function (r) { back(Object.assign({ edition: prof.n || "epub", kind: "epub" }, r || {})); });
+        }, function () { back({ failed: 1, why: "error" }); });
+        return;
+      }
+      q.prof = prof;
+      if (q.preset === "package") q.preset = "pdfx4";
+    }
     busy = true;
     if (!LY.doc || LY.doc.id !== doc.id) { if (LY.doc) LY.goHome(); LY.openDoc(doc.id); }
     var done = function (rep) { busy = false; back(rep); };
@@ -177,13 +225,14 @@
       LY.flushStory && LY.flushStory();
       LY.toast(t("exp.working"));
       var d = LY.doc;
-      make(d, q).then(function (res) {
+      (q.preset === "package" && !q.prof ? pkg(d, q) : make(d, q)).then(function (res) {
         return Promise.all([save(d, q, res.bytes), saveOut(d, q, res.bytes)]).then(function (two) {
           var path = two[0], loc = two[1];
           var pf = problems(d, res.L);
           (res.fx || []).forEach(function (p) { pf.push({ sev: "err", code: p.code, page: p.page || 0 }); });
           var b0 = res.boxes[0] || null;
           var rep = { ok: 1, doc: LY.docTitle(d).slice(0, 120), preset: q.preset, path: path, bytes: res.bytes.length, pages: res.n,
+                      edition: q.prof ? q.prof.n || q.prof.k : undefined, kind: q.prof ? q.prof.k : undefined, isbn: res.isbn || undefined, files: res.files,
                       trim: b0 ? boxMm(b0.trim) : null, bleedBox: b0 ? boxMm(b0.bleed) : null, problems: pf.slice(0, 80), down: res.stat.down || 0 };
           if (res.intent) rep.intent = res.intent;
           if (res.pdfx) rep.pdfx = res.pdfx;
@@ -204,6 +253,16 @@
     }, 300);
   }
 
+  // E6: the print package (xout.js packageZip): a PDF/X-4, IDML, SLA, the
+  // pictures, the fonts and the report in one ZIP
+  function pkg(d, q) {
+    var L = d === LY.doc && LY.ed && LY.ed.L ? LY.ed.L : LY.R.computeLayout(d);
+    var pf = LY.R.preflight(d, L, { isMissing: LY.A.isMissing });
+    return LY.io.script("xout.js", "LY_XOUT").then(function () { return LY.xout.packageZip(d, pf); }).then(function (r) {
+      var pdfs = d.pages.length;
+      return { bytes: r.bytes, boxes: [], n: pdfs, stat: {}, L: L, fx: [], files: r.files.slice(0, 200), pdfx: "PDF/X-4" };
+    });
+  }
   // The person's own PDF/X-4 (Export › Quality › PDF/X-4, LY-PORT-C):
   // a print PDF's bytes → Promise<{ bytes, problems, cmyk }>; o.cmyk
   // converts its colours to the print profile's CMYK.
