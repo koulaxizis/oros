@@ -118,7 +118,7 @@ test("assistant.js: the log is device-local, every write is remembered, Undo thr
   assert.match(src, /\["keys", "creds", "chats", "log"\]/);
   // every undoMem write goes through remember()
   assert.equal((src.match(/undoMem\[uid\] = /g) || []).length, 1);
-  assert.equal((src.match(/remember\(uid, \{/g) || []).length, 14);   // + INV-EXT-AS invoices_record (invRecordTool), + AH-3 budget_* (budgetTool), + AS-SHOP (shop_change), + AS-FILES (disk files), + orOS Gate edit_in_app (gateTake), + kanban_add_columns (GATE-PAR), + files_* (GATE-FILES)
+  assert.equal((src.match(/remember\(uid, \{/g) || []).length, 15);   // + AS-SHOP W2 order status (shopOrderChange), + INV-EXT-AS invoices_record (invRecordTool), + AH-3 budget_* (budgetTool), + AS-SHOP (shop_change), + AS-FILES (disk files), + orOS Gate edit_in_app (gateTake), + kanban_add_columns (GATE-PAR), + files_* (GATE-FILES)
   // the log never goes into the synced slice or the conversation files
   const sync = src.slice(src.indexOf("// ---------- 7b."), src.indexOf("// ---------- 8."));
   assert.doesNotMatch(sync, /"log"|histList/);

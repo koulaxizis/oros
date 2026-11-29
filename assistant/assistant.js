@@ -835,7 +835,7 @@
       "pf.w.stores": "stores", "pf.w.products": "products", "pf.w.product": "product", "pf.w.orders": "orders", "pf.w.order": "order", "pf.w.catalog": "catalogue", "pf.w.catalog_product": "catalogue product",
       "tool.calc": "Computed with Spreadsheet's formulas: {n}", "tool.wchk.status": "Checked {host}", "tool.wchk.dns": "DNS of {host}", "tool.wchk.sitemap": "Sitemap of {host}", "tool.hash": "SHA-256 of {path}",
       "gh.w.releases": "releases", "gh.w.latest_release": "latest release", "gh.w.file": "file", "gh.w.runs": "Actions runs", "gh.w.pulls": "pull requests", "gh.w.commits": "commits", "gh.w.issues": "issues",
-      "f.pweight": "Weight", "f.length": "Length", "f.width": "Width", "f.height": "Height", "f.saleprice": "Sale price", "f.stock": "In stock", "f.managestock": "Stock counted", "f.stockstatus": "Availability",
+      "f.ostatus": "Order status", "f.onote": "Private note", "f.onotecust": "Note to the customer (sent by e-mail)", "v.os.pending": "Pending payment", "v.os.processing": "Processing", "v.os.on-hold": "On hold", "v.os.completed": "Completed", "v.os.cancelled": "Cancelled", "v.os.refunded": "Refunded", "v.os.failed": "Failed", "tool.shopRd.orders": "Orders of {shop}: {n}", "tool.shopRd.sales": "Sales of {shop}", "tool.shopRd.coupons": "Coupons of {shop}: {n}", "shop.qOrders": "the newest orders", "shop.qSales": "Sales {from} – {to}", "shop.ordMoved": "The order changed in the shop while the card was open, so nothing was changed.", "shop.cpnNone": "The shop made none of the coupons.", "shop.draft": "Draft", "f.pweight": "Weight", "f.length": "Length", "f.width": "Width", "f.height": "Height", "f.saleprice": "Sale price", "f.stock": "In stock", "f.managestock": "Stock counted", "f.stockstatus": "Availability",
       "v.ms.true": "yes", "v.ms.false": "no", "v.ss.instock": "in stock", "v.ss.outofstock": "out of stock", "v.ss.onbackorder": "on backorder",
       "shop.moved": "The product changed in the shop while the card was open, so nothing was changed.", "shop.undoMoved": "It was changed again in the shop since, so it was left as it is.", "shop.undoGone": "The product is no longer in the shop.",
       "sum.title": "Share this summary of {app} with {name}?",
@@ -1687,7 +1687,7 @@
       "pf.w.stores": "καταστήματα", "pf.w.products": "προϊόντα", "pf.w.product": "προϊόν", "pf.w.orders": "παραγγελίες", "pf.w.order": "παραγγελία", "pf.w.catalog": "κατάλογος", "pf.w.catalog_product": "προϊόν καταλόγου",
       "tool.calc": "Υπολογισμός με τους τύπους του Υπολογιστικού φύλλου: {n}", "tool.wchk.status": "Έλεγχος: {host}", "tool.wchk.dns": "DNS του {host}", "tool.wchk.sitemap": "Χάρτης σελίδων του {host}", "tool.hash": "SHA-256 του {path}",
       "gh.w.releases": "εκδόσεις", "gh.w.latest_release": "τελευταία έκδοση", "gh.w.file": "αρχείο", "gh.w.runs": "εκτελέσεις Actions", "gh.w.pulls": "pull requests", "gh.w.commits": "commits", "gh.w.issues": "issues",
-      "f.pweight": "Βάρος", "f.length": "Μήκος", "f.width": "Πλάτος", "f.height": "Ύψος", "f.saleprice": "Τιμή προσφοράς", "f.stock": "Απόθεμα", "f.managestock": "Μέτρηση αποθέματος", "f.stockstatus": "Διαθεσιμότητα",
+      "f.ostatus": "Κατάσταση παραγγελίας", "f.onote": "Ιδιωτική σημείωση", "f.onotecust": "Σημείωση στον πελάτη (στέλνεται με email)", "v.os.pending": "Σε αναμονή πληρωμής", "v.os.processing": "Σε επεξεργασία", "v.os.on-hold": "Σε αναμονή", "v.os.completed": "Ολοκληρώθηκε", "v.os.cancelled": "Ακυρώθηκε", "v.os.refunded": "Επιστράφηκαν χρήματα", "v.os.failed": "Απέτυχε", "tool.shopRd.orders": "Παραγγελίες του {shop}: {n}", "tool.shopRd.sales": "Πωλήσεις του {shop}", "tool.shopRd.coupons": "Κουπόνια του {shop}: {n}", "shop.qOrders": "οι πιο πρόσφατες παραγγελίες", "shop.qSales": "Πωλήσεις {from} – {to}", "shop.ordMoved": "Η παραγγελία άλλαξε στο κατάστημα όσο ήταν ανοιχτή η κάρτα, οπότε δεν άλλαξε τίποτα.", "shop.cpnNone": "Το κατάστημα δεν έφτιαξε κανένα από τα κουπόνια.", "shop.draft": "Πρόχειρο", "f.pweight": "Βάρος", "f.length": "Μήκος", "f.width": "Πλάτος", "f.height": "Ύψος", "f.saleprice": "Τιμή προσφοράς", "f.stock": "Απόθεμα", "f.managestock": "Μέτρηση αποθέματος", "f.stockstatus": "Διαθεσιμότητα",
       "v.ms.true": "ναι", "v.ms.false": "όχι", "v.ss.instock": "σε απόθεμα", "v.ss.outofstock": "εξαντλημένο", "v.ss.onbackorder": "με προπαραγγελία",
       "shop.moved": "Το προϊόν άλλαξε στο κατάστημα όσο ήταν ανοιχτή η κάρτα, οπότε δεν άλλαξε τίποτα.", "shop.undoMoved": "Άλλαξε ξανά στο κατάστημα από τότε, οπότε έμεινε όπως είναι.", "shop.undoGone": "Το προϊόν δεν υπάρχει πια στο κατάστημα.",
       "sum.title": "Να δει το {name} αυτή τη σύνοψη ({app});",
@@ -4073,6 +4073,12 @@
     if (call.name === "files_delete") return filesDelete(c, call.args, apps);
     if (call.name === "shop_find") return shopFind(c, call.args, apps);       // AS-SHOP
     if (call.name === "shop_change") return shopChange(c, call.args, apps);
+    if (call.name === "shop_orders") return shopOrders(c, call.args, apps);   // AS-SHOP W2
+    if (call.name === "shop_order_change") return shopOrderChange(c, call.args, apps);
+    if (call.name === "shop_sales") return shopSales(c, call.args, apps);
+    if (call.name === "shop_coupons") return shopCoupons(c, call.args, apps);
+    if (call.name === "shop_coupon_create") return shopCouponCreate(c, call.args, apps);
+    if (call.name === "shop_new_product") return shopNewProduct(c, call.args, apps);
     if (call.name === "change_item") return changeItem(c, call.args, apps);
     if (call.name === "create_items") return createItems(c, call.args, apps);
     if (call.name === "link_contact") return linkContact(c, call.args, apps);
@@ -5897,6 +5903,215 @@
       });
     });
   }
+  // ---- AS-SHOP W2 (Chris 2026-11-29): orders, sales, coupons, drafts ----
+  // shop.js plans (no customer's personal data); reads go through the
+  // Shop app's consent like shop_find, changes through a card and Apply.
+  function shopStart(a, apps) {
+    var app = shopApp(apps);
+    if (!app) return Promise.reject({ msg: "the user does not let the Assistant read the Shop app any more." });
+    return shopMod().then(function (S) {
+      if (!S) throw { msg: "the shop tools could not be loaded right now." };
+      var pick = S.pickShop(shopAccts(apps), a && a.shop);
+      if (pick.err) throw { msg: pick.err };
+      return { S: S, app: app, pick: pick, acct: pick.id };
+    });
+  }
+  function shopFail(e) { return shopErr(e && e.msg ? e.msg : shopWhy(e && e.code)); }
+  // the Shop app at «Ask first»: the user picks what is shared
+  function shopShare(x, q, items) {
+    if (x.app.perm === "always" || !items.length) return Promise.resolve(items.map(function (it) { return it.r; }));
+    return askConsent(q, items.map(function (it) { return { app: "shop", appName: x.pick.name, title: it.title, text: it.text || "", r: it.r }; })).then(function (ch) {
+      if (ch && ch.always && ch.always.indexOf("shop") >= 0) setPerm("shop", "always");
+      return (ch && ch.chosen ? ch.chosen : []).map(function (it) { return it.r; });
+    });
+  }
+  function shopOrder(x, n) {
+    return shopGet(x.acct, x.S.orderReq(n)).then(function (o) {
+      var v = x.S.orderView(o);
+      if (!v) throw { code: "server" };
+      return v;
+    }, function (e) {
+      if (e && e.code === "notfound") throw { msg: "The shop has no order " + n + ". Call shop_orders to list the newest." };
+      throw e;
+    });
+  }
+  function shopOrders(c, a, apps) {
+    a = a || {};
+    var x;
+    return shopStart(a, apps).then(function (r) {
+      x = r;
+      var g = x.S.ordersArgs(a);
+      if (!g.ok) throw { msg: g.err };
+      if (a.order != null && a.order !== "" && !g.order) throw { msg: "order is an order number." };
+      var got = g.order ? shopOrder(x, g.order).then(function (v) { return [v]; })
+        : shopGet(x.acct, x.S.ordersReq(g)).then(function (l) { return (Array.isArray(l) ? l : []).map(x.S.orderView).filter(Boolean); });
+      return got.then(function (list) {
+        var q = g.order ? "#" + g.order : t("shop.qOrders");
+        return shopShare(x, q, list.map(function (v) { return { title: "#" + v.number + " · " + t("v.os." + v.status) + " · " + v.total + " " + v.currency, text: v.date, r: v }; })).then(function (shared) {
+          var res = { shop: x.pick.name, orders: shared };
+          if (list.length - shared.length) res.declined = list.length - shared.length;
+          if (!list.length) res.note = "No order matches.";
+          if (!g.order && list.length >= x.S.ORDERS_MAX) res.more = "Only the newest " + x.S.ORDERS_MAX + "; give status or a later after day for others.";
+          return { content: JSON.stringify(res), ui: { k: "shopRd", what: "orders", n: shared.length, shop: x.pick.name } };
+        });
+      });
+    }).catch(shopFail);
+  }
+  function shopOrderChange(c, a, apps) {
+    a = a || {};
+    var x, n, cur, p;
+    return shopStart(a, apps).then(function (r) {
+      x = r;
+      n = x.S.wooId(a.order);
+      if (!n) throw { msg: "order is an order number (shop_orders lists them)." };
+      return shopOrder(x, n);
+    }).then(function (v) {
+      cur = v;
+      p = x.S.orderPlan(cur, a);
+      if (!p.ok) throw { msg: p.err };
+      var title = "#" + cur.number + " · " + cur.total + " " + cur.currency;
+      var base = { k: "change", app: x.pick.name, act: "update", title: title, rows: p.rows };
+      return askChange(x.pick.name, { title: title, rows: p.rows }, "update").then(function (ok) {
+        if (!ok) { base.st = "declined"; return { content: JSON.stringify({ applied: false, note: "The user did not apply it. Nothing changed in the shop." }), ui: base }; }
+        return shopOrder(x, n).then(function (now) {
+          var p2 = x.S.orderPlan(now, a);
+          if (!p2.ok || JSON.stringify(p2.rows) !== JSON.stringify(p.rows)) {
+            base.st = "failed";
+            base.msg = t("shop.ordMoved");
+            return { content: "Error: the order changed in the shop while the card was open. Nothing was changed; call shop_orders again.", err: 1, ui: base };
+          }
+          var done = [];
+          var step = p.put ? shopGet(x.acct, x.S.orderPutReq(n, p.put)).then(function () { done.push("status"); }) : Promise.resolve();
+          return step.then(function () {
+            return p.note ? shopGet(x.acct, x.S.orderNoteReq(n, p.note)).then(function () { done.push("note"); }) : null;
+          }).then(function () {
+            var res = { applied: true, order: cur.number, shop: x.pick.name, changed: p.rows.map(function (r) { return r.k + ": " + (r.b || "none") + " → " + r.a; }) };
+            if (p.put) {
+              var uid = newId();
+              remember(uid, { app: "shop", wooOrd: { acct: x.acct, id: n, after: p.after, before: p.before } },
+                       { kind: "change", app: "shop", name: x.pick.name, act: "update", title: title, items: [title] });
+              base.u = uid;
+            }
+            base.st = "done";
+            res.note = "Done in the shop." + (p.put ? " They can undo the status." : "") + (p.note ? " A note cannot be taken back." : "");
+            return { content: JSON.stringify(res), ui: base };
+          }, function (e) {
+            base.st = "failed";
+            base.msg = shopWhy(e && e.code);
+            return { content: "Error: " + shopWhy(e && e.code) + (done.length ? " Done before it stopped: " + done.join(", ") + "." : " Nothing was changed."), err: 1, ui: base };
+          });
+        });
+      });
+    }).catch(shopFail);
+  }
+  function shopOrderUndo(w) {
+    return shopMod().then(function (S) {
+      if (!S || !w || !w.id) return undoFail(t("hist.noMod"));
+      return shopGet(w.acct, S.orderReq(w.id)).then(function (o) {
+        var u = S.orderUndoPlan(S.orderView(o), w);
+        if (!u.ok) return undoFail(t(u.err === "changed" ? "shop.undoMoved" : u.err === "gone" ? "shop.undoGone" : "hist.noMod"));
+        return shopGet(w.acct, S.orderPutReq(w.id, u.body)).then(function () { return { ok: true }; });
+      }).catch(function (e) { return undoFail(shopWhy(e && e.code)); });
+    });
+  }
+  function shopSales(c, a, apps) {
+    a = a || {};
+    var x;
+    return shopStart(a, apps).then(function (r) {
+      x = r;
+      var g = x.S.salesArgs(a);
+      if (!g.ok) throw { msg: g.err };
+      var rq = x.S.salesReqs(g);
+      return Promise.all([shopGet(x.acct, rq[0]), shopGet(x.acct, rq[1])]).then(function (got) {
+        var v = x.S.salesView(got[0], got[1]);
+        return shopShare(x, g.from + " – " + g.to, [{ title: t("shop.qSales", { from: g.from, to: g.to }), r: v }]).then(function (sh) {
+          if (!sh.length) return { content: JSON.stringify({ declined: 1, note: "The user chose not to share the sales." }), ui: { k: "shopRd", what: "sales", n: 0, shop: x.pick.name } };
+          return { content: JSON.stringify({ shop: x.pick.name, from: g.from, to: g.to, sales: v }), ui: { k: "shopRd", what: "sales", n: 1, shop: x.pick.name } };
+        });
+      });
+    }).catch(shopFail);
+  }
+  function shopCoupons(c, a, apps) {
+    a = a || {};
+    var x;
+    return shopStart(a, apps).then(function (r) {
+      x = r;
+      var rq = x.S.couponReq(String(a.code || "").trim());
+      if (!rq) throw { msg: "code is 3 to 40 letters, digits, - or _." };
+      return shopGet(x.acct, rq).then(function (l) {
+        var list = (Array.isArray(l) ? l : []).map(x.S.couponView).filter(Boolean);
+        return shopShare(x, String(a.code), list.map(function (v) { return { title: v.code, text: v.amount + (v.discount_type === "percent" ? "%" : ""), r: v }; })).then(function (sh) {
+          var res = { shop: x.pick.name, coupons: sh };
+          if (!list.length) res.note = "The shop has no coupon with that code.";
+          if (list.length - sh.length) res.declined = list.length - sh.length;
+          return { content: JSON.stringify(res), ui: { k: "shopRd", what: "coupons", n: sh.length, shop: x.pick.name } };
+        });
+      });
+    }).catch(shopFail);
+  }
+  function shopCouponCreate(c, a, apps) {
+    a = a || {};
+    var x, p;
+    return shopStart(a, apps).then(function (r) {
+      x = r;
+      p = x.S.couponsPlan(a.coupons, ymdNow());
+      if (!p.ok) throw { msg: p.err };
+      // a code the shop has already is refused (nothing is changed)
+      return Promise.all(p.list.map(function (cp) { return shopGet(x.acct, x.S.couponReq(cp.code)); }));
+    }).then(function (found) {
+      var have = p.list.filter(function (cp, i) { return Array.isArray(found[i]) && found[i].some(function (h) { return h && String(h.code || "").toLowerCase() === cp.code.toLowerCase(); }); });
+      if (have.length) throw { msg: "The shop has these codes already: " + have.map(function (cp) { return cp.code; }).join(", ") + ". Nothing was made; use other codes." };
+      var base = { k: "create", app: x.pick.name, rows: p.rows };
+      return askCreate(x.pick.name, p.rows, false).then(function (ok) {
+        if (!ok) { base.st = "declined"; return { content: JSON.stringify({ made: [], note: "The user did not make them. Nothing changed in the shop." }), ui: base }; }
+        var pick = [], at = [];
+        p.list.forEach(function (cp, i) { if (!ok.skip[i]) { pick.push(cp); at.push(i); } });
+        if (!pick.length) { base.st = "declined"; return { content: JSON.stringify({ made: [], note: "The user left every coupon out." }), ui: base }; }
+        return shopGet(x.acct, x.S.couponsReq(pick)).then(function (res) {
+          var made = [], failed = [];
+          ((res && res.create) || []).forEach(function (cr, j) {
+            if (cr && cr.id && !cr.error) made.push({ code: pick[j] ? pick[j].code : String(cr.code || ""), id: cr.id });
+            else failed.push({ code: pick[j] ? pick[j].code : "", why: x.S.plain(cr && cr.error && cr.error.message || "refused", 160) });
+          });
+          base.st = made.length ? "done" : "failed";
+          base.added = made.map(function (m) { var i = -1; pick.forEach(function (cp, j) { if (cp.code === m.code) i = at[j]; }); return i; }).filter(function (i) { return i >= 0; });
+          if (!made.length) base.msg = t("shop.cpnNone");
+          return { content: JSON.stringify({ shop: x.pick.name, made: made, failed: failed, note: "No Undo: the owner removes a coupon in WooCommerce." }), ui: base };
+        }, function (e) {
+          base.st = "failed";
+          base.msg = shopWhy(e && e.code);
+          return { content: "Error: " + shopWhy(e && e.code) + " Nothing was made.", err: 1, ui: base };
+        });
+      });
+    }).catch(shopFail);
+  }
+  function shopNewProduct(c, a, apps) {
+    a = a || {};
+    var x, p;
+    return shopStart(a, apps).then(function (r) {
+      x = r;
+      p = x.S.draftPlan(a);
+      if (!p.ok) throw { msg: p.err };
+      return p.body.sku ? shopGet(x.acct, x.S.skuReq(p.body.sku)) : [];
+    }).then(function (same) {
+      if (Array.isArray(same) && same.length) throw { msg: "The shop has a product with SKU " + p.body.sku + " already (id " + same[0].id + "). Nothing was made; use shop_change for it." };
+      var rows = [{ title: p.body.name, sub: [t("shop.draft")].concat(p.rows.slice(1).map(function (r) { return r.a; })).join(" · ").slice(0, 300) }];
+      var base = { k: "create", app: x.pick.name, rows: rows };
+      return askCreate(x.pick.name, rows, false).then(function (ok) {
+        if (!ok || ok.skip[0]) { base.st = "declined"; return { content: JSON.stringify({ made: false, note: "The user did not make it. Nothing changed in the shop." }), ui: base }; }
+        return shopGet(x.acct, x.S.draftReq(p.body)).then(function (made) {
+          if (shopMem[x.acct]) shopMem[x.acct].at = 0;
+          base.st = "done";
+          base.added = [0];
+          return { content: JSON.stringify({ made: true, shop: x.pick.name, id: made && made.id, status: "draft", note: "A draft: the owner adds pictures and publishes it in WooCommerce. No Undo (the owner moves it to the trash there)." }), ui: base };
+        }, function (e) {
+          base.st = "failed";
+          base.msg = shopWhy(e && e.code);
+          return { content: "Error: " + shopWhy(e && e.code) + " Nothing was made.", err: 1, ui: base };
+        });
+      });
+    }).catch(shopFail);
+  }
   function shopUndo(w) {
     return shopMod().then(function (S) {
       if (!S || !w || !w.t) return undoFail(t("hist.noMod"));
@@ -6875,6 +7090,7 @@
     if (f === "kind") return t("v." + v);
     if (f === "managestock" && (v === "true" || v === "false" || v === true || v === false)) return t("v.ms." + String(v));   // AS-SHOP
     if (f === "stockstatus" && /^(instock|outofstock|onbackorder)$/.test(v)) return t("v.ss." + v);
+    if (f === "ostatus" && STRINGS.en["v.os." + v] !== undefined) return t("v.os." + v);   // AS-SHOP W2
     if (f === "status" && STRINGS.en["st." + v] !== undefined) return t("st." + v);
     if (f === "status" && /^inv:/.test(v) && STRINGS.en["inv." + v.slice(4)] !== undefined) return t("inv." + v.slice(4));
     if (v === "" || v === undefined) return t("v.empty");
@@ -7635,6 +7851,7 @@
     if (mem.edit) return editUndo(mem.edit);
     if (mem.files) return filesUndo(mem.files);
     if (mem.woo) return shopUndo(mem.woo);   // AS-SHOP
+    if (mem.wooOrd) return shopOrderUndo(mem.wooOrd);   // AS-SHOP W2
     if (mem.cf) return cfUndo(mem.cf);
     if (mem.bu) {   // AH-3: a Budget change of budgetTool
       var GB = gateCore();
@@ -9433,6 +9650,7 @@
         else if (ui.k === "chgErr") txt = t("chg.err", { app: ui.app || "" });
         else if (ui.k === "shopFind") txt = t("tool.shopFind", { q: ui.q || "", n: ui.n || 0, shop: ui.shop || "" });   // AS-SHOP
         else if (ui.k === "shopErr") txt = t("tool.shopErr");
+        else if (ui.k === "shopRd") txt = t("tool.shopRd." + (ui.what || "orders"), { n: ui.n || 0, shop: ui.shop || "" });   // AS-SHOP W2
         else if (ui.k === "wchk") txt = t("tool.wchk." + (ui.what || "status"), { host: ui.host || "" });   // AS-WCHK
         else if (ui.k === "calc") txt = t("tool.calc", { n: ui.n || 0 });   // AS-CALC
         else if (ui.k === "hash") txt = t("tool.hash", { path: ui.path || "" });
