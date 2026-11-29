@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.45.02
+- **Fill suggestions inside forms (browser add-on 2.3).** Click into a login, card or address field on a website and the orOS add-on shows a short list of your entries under it; pick one and it fills. Allow it once with one click in the add-on's window; turn it off in its options. The page never sees the list, and nothing fills before you pick. See [Passwords](app:passwords).
+
 ## Version 9.45.01
 - **Copied passwords stay hidden on Android.** In the orOS app and in orOS Passwords, a password, hidden field or 2FA code you copy in [Passwords](app:passwords) shows as dots in Android's copy preview, keyboards leave it out of their clipboard history, and it is cleared after 30 seconds even when you are in another app. Needs the new Android apps.
 
