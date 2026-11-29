@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.53.00
+- **Music mood pages play again:** Jamendo's song search answers with nothing at the moment, so a mood page now takes the same mood from Audius until Jamendo is back.
+- **Find artists on Bandcamp and SoundCloud by name:** with the Bandcamp and SoundCloud players on, typing an artist's name in Search finds their Bandcamp albums and their SoundCloud, also when the address is not their name (through Wikidata), and they play here with one tap.
+
 ## Version 9.52.00
 - **Kanban: move a card to another column or board.** Right-click a card (on a phone or tablet, press and hold it) and pick another column under `Move to`, or `Another board…` to choose a board and a column. The card's window has the same `Move to…` under `Column`. The card keeps its notes, subtasks, dates, attachments and links; `Undo` brings it back.
 
