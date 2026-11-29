@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "9.40.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "9.41.01";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -10475,6 +10475,12 @@
         { name: "Depth Anything V2 Small (depth model)", url: "https://github.com/DepthAnything/Depth-Anything-V2",
           by: "Lihe Yang, Bingyi Kang, Zilong Huang & co-authors", lic: "Apache-2.0",
           k: "cr.depth-anything" },
+        { name: "SlimSAM-77 (Segment Anything)", url: "https://github.com/czg1225/SlimSAM",
+          by: "SlimSAM authors, Meta (Segment Anything)", lic: "Apache-2.0",
+          k: "cr.slimsam" },
+        { name: "DDColor tiny", url: "https://github.com/piddnad/DDColor",
+          by: "DDColor authors", lic: "Apache-2.0",
+          k: "cr.ddcolor" },
         { name: "Tesseract.js 7.0.0 + tesseract.js-core 6.1.2", url: "https://github.com/naptha/tesseract.js",
           by: "Project Naptha, Google (Tesseract OCR) & contributors", lic: "Apache-2.0",
           k: "cr.tesseract-js" },

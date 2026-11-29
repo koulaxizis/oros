@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 53541 of 53590 (99%)
+- Strings: 53605 of 53654 (99%)
 - Help pages: 164 of 164 (100%)
 - Shown in the language list: yes
 
@@ -16,8 +16,8 @@ en and el); translators change them there, not in a pack.
 
 | App | Translated | Strings |
 |---|---|---|
-| assistant | 99% | 2703 / 2704 |
-| atelier | 100% | 1534 / 1534 |
+| assistant | 99% | 2709 / 2710 |
+| atelier | 100% | 1559 / 1559 |
 | aura | 100% | 84 / 84 |
 | automations | 100% | 337 / 337 |
 | baby | 100% | 341 / 341 |
@@ -117,7 +117,7 @@ en and el); translators change them there, not in a pack.
 | pet | 100% | 106 / 106 |
 | petcare | 100% | 390 / 390 |
 | petworld | 100% | 256 / 256 |
-| photolab | 100% | 977 / 977 |
+| photolab | 100% | 1008 / 1008 |
 | pixel | 100% | 101 / 101 |
 | plants | 100% | 236 / 236 |
 | podcasts | 100% | 349 / 349 |
@@ -142,7 +142,7 @@ en and el); translators change them there, not in a pack.
 | settings | 100% | 2162 / 2162 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1715 / 1715 |
+| shell | 100% | 1717 / 1717 |
 | shop | 100% | 102 / 102 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |

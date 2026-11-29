@@ -384,6 +384,8 @@ orosPack("de", "shell", {
  "cr.mi-gan": "Einen Teil eines Bildes füllen: Magischer Radierer und Magischer Griff (Atelier)",
  "cr.real-esrgan": "Mit KI vergrößern 2×/4× (Photo Lab), auf dem Gerät",
  "cr.depth-anything": "Wie nah oder fern jeder Teil eines Fotos ist: Porträt-Unschärfe und Auswahl nach Tiefe (Photo Lab)",
+ "cr.slimsam": "Das angeklickte Objekt auswählen: Intelligente Auswahl (Photo Lab) und Objekt herauslösen (Atelier)",
+ "cr.ddcolor": "Farben für Schwarzweißfotos: Einfärben (Photo Lab, Atelier)",
  "cr.musicbrainz": "Albumdetails (Medienregal, Cover in Musik); Künstlerseiten, Diskografie und Titellisten (Musik)",
  "cr.nasa-gibs": "Satelliten-Regenkarte (Wetter)",
  "cr.notion-api": "Verbundene Dienste: Seiten (Notizen) und Datenbanken (Tabelle, Kanban) importieren",
