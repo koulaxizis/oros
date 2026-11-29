@@ -47,6 +47,17 @@
     if (st.gray === "on") { out.gray = 1; any = true; } else if (st.gray === "off") { out.gray = 0; any = true; }
     return any ? out : null;
   }
+  // E5: the place, alt and decorative fields → setPicture's record
+  function pictureSet(st) {
+    var o = { flip: st.flip, corner: st.corner >= 0 ? st.corner * PT_PER_MM : -1, fit: st.fit, adj: pictureAdj(st), half: st.half };
+    if (st.scale_pct > 0) o.scale = Math.max(0.1, st.scale_pct);
+    if (st.offset_x > -9999) o.ox = st.offset_x * PT_PER_MM;
+    if (st.offset_y > -9999) o.oy = st.offset_y * PT_PER_MM;
+    if (st.focal_x >= 0 && st.focal_y >= 0) o.focal = [st.focal_x / 100, st.focal_y / 100];
+    if (st.noalt) o.alt = ""; else if (st.alt && String(st.alt).trim()) o.alt = String(st.alt);
+    if (st.decorative === "on") o.deco = 1; else if (st.decorative === "off") o.deco = 0;
+    return o;
+  }
   var OPS = ["text", "pstyle", "style", "master", "margins", "pages", "delpages", "fit", "numbering", "bleed", "grey", "imgfit"];
   var CATALOG = {};
   OPS.forEach(function (op) { CATALOG[op] = S.CATALOG[op]; });
@@ -178,6 +189,17 @@
   CATALOG.images.args.keep_full = { t: "bool", def: 0 };
   CATALOG.picture.args.keep_full = { t: "bool", def: 0 };
   CATALOG.place.args.keep_full = { t: "bool", def: 0 };
+  // E5 (Chris 2026-11-29): scale in % (of 72 ppi, as the Properties panel
+  // shows it), the picture's offset in the frame in mm or a focal point in
+  // % of the picture, its description (alt) or decorative
+  CATALOG.picture.args.scale_pct = { t: "num", lo: 0, hi: 100000, def: 0 };
+  CATALOG.picture.args.offset_x = MMv(-5000, 5000, -9999);
+  CATALOG.picture.args.offset_y = MMv(-5000, 5000, -9999);
+  CATALOG.picture.args.focal_x = { t: "int", lo: -1, hi: 100, def: -1 };
+  CATALOG.picture.args.focal_y = { t: "int", lo: -1, hi: 100, def: -1 };
+  CATALOG.picture.args.alt = { t: "str", max: 1000 };
+  CATALOG.picture.args.noalt = { t: "bool", def: 0 };
+  CATALOG.picture.args.decorative = OO;
   // E1 (Chris 2026-11-29): comments (pins), tracked changes, named versions
   CATALOG.comment = { kind: "doc", args: { act: { t: "enum", v: ["add", "reply", "resolve", "reopen"], def: "add" }, id: { t: "str", max: 20 }, text: { t: "str", max: 500 },
     page: { t: "int", lo: 1, hi: 9999, def: 1 }, x: MMv(0, 5000, 10), y: MMv(0, 5000, 10), by: { t: "str", max: 40 } } };
@@ -298,7 +320,10 @@
     "levels \"black white gamma [out_black out_white]\" (0-255, gamma 0.1-9.99, e.g. \"12 240 1.1\"), curves \"shadows mids highlights\" (outputs at 64 128 192, e.g. \"56 132 200\"), " +
     "bc \"brightness contrast\" (-150..150, -100..100), balance \"red green blue\" midtones -100..100, hsl \"hue saturation lightness\" (-180..180, -100..100, -100..100), gray on|off (black and white), adjust none takes every correction off; " +
     "half left|right|top|bottom|centre: the picture fills the frame and shows that part of it (a cover spread's left half = the back cover, its right half = the front; an endpaper spread's half on one page): one picture file, nothing cut; " +
-    "path (with frame): the file inside those frames becomes this picture (a file in Claude's folders on the orOS disk as files_list shows it, or local:<root>/…); position, size, fit, crop, corners, flip, colour corrections, effects and a bleed fill (made again from the new file) stay, Undo brings the old file back; keep_full true (images, place, picture path) keeps the file's own pixels instead of 6000 px a side" +
+    "path (with frame): the file inside those frames becomes this picture (a file in Claude's folders on the orOS disk as files_list shows it, or local:<root>/…); position, size, fit, crop, corners, flip, colour corrections, effects and a bleed fill (made again from the new file) stay, Undo brings the old file back; keep_full true (images, place, picture path) keeps the file's own pixels instead of 6000 px a side; " +
+    "scale_pct the picture's size in % (100 = 72 ppi, as the Properties panel shows it; 24 = 300 ppi; 0 = as it is; it keeps its centre), offset_x offset_y the picture's top-left corner in mm from the frame's top-left (as read back; may be negative), " +
+    "or focal_x focal_y (0-100, % of the picture from its left and top: a face, a boat) put in the frame's centre as far as the picture still covers the frame; " +
+    "alt the description of the picture for people who can't see it (EPUB and the accessible PDF; with frame), noalt true takes it off, decorative on (no description wanted, read aloud as nothing) | off; read back: scale_percent, offset_x_mm, offset_y_mm, alt, decorative" +
     "\nlink: the words `find` (exact text, cs true = same case, word true = whole words) become a clickable link to `url` (http, https or mailto; empty = the words themselves are the address: www.x.gr or x.gr/y become https://…, an e-mail address mailto:) wherever they stand in the document's text; " +
     "their style and look do not change (PDF and EPUB links; a link is never coloured or underlined by this); remove true takes the link off those words" +
     "\ncomment: the comment pins on the pages (read_in_app lists them under comments with their id, page, place, text, author, resolved and replies): act add puts a new one on page `page` at x, y mm from the page's top left with `text`; " +
@@ -406,6 +431,19 @@
     if (badPart) return { ok: false, err: badPart };
     if (steps.some(function (st) { return st.op === "place" && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "place: path is a file on the orOS disk (/internal/… or as files_list shows it) or local:<root>/…" };
     if (steps.some(function (st) { return st.op === "place" && !PRO.PIC.test(String(st.path).trim()); })) return { ok: false, err: "place: path is a picture file (.jpg, .png, .webp, .gif, .tif or the other kinds images takes)" };
+    // E5: a focal point or an offset, not both; alt is one picture's
+    var picBad = "";
+    steps.forEach(function (st) {
+      if (st.op !== "picture" || picBad) return;
+      var fx = st.focal_x >= 0, fy = st.focal_y >= 0, off = st.offset_x > -9999 || st.offset_y > -9999;
+      if (fx !== fy) picBad = "picture: give focal_x and focal_y together (0-100 % of the picture from its left and top)";
+      else if (fx && off) picBad = "picture: a focal point or offset_x/offset_y, not both";
+      else if ((fx || off || st.scale_pct > 0) && (st.fit || st.half)) picBad = "picture: scale_pct, offset and focal place the picture themselves; leave fit and half out";
+      else if (st.alt && st.noalt) picBad = "picture: alt or noalt, not both";
+      else if (st.alt && st.decorative === "on") picBad = "picture: a decorative picture has no alt";
+      else if ((st.alt || st.noalt) && !st.frame) picBad = "picture: alt needs frame (the description belongs to one picture)";
+    });
+    if (picBad) return { ok: false, err: picBad };
     if (steps.some(function (st) { return st.op === "picture" && st.path && !st.frame; })) return { ok: false, err: "picture with path needs frame (the ids of the picture frames whose file it replaces)" };
     if (steps.some(function (st) { return st.op === "picture" && st.path && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "picture: path is a file on the orOS disk (/internal/… or as files_list shows it) or local:<root>/…" };
     if (steps.some(function (st) { return st.op === "picture" && st.path && !PRO.PIC.test(String(st.path).trim()); })) return { ok: false, err: "picture: path is a picture file (.jpg, .png, .webp, .gif, .tif or the other kinds images takes)" };
@@ -574,7 +612,7 @@
         else swapped = PRO.swapPicture(doc, fids, env.pic, env.fills || null, now);
         if (!env.pic) return swapped;
       }
-      return swapped + PRO.setPicture(doc, fids, st.pages ? S.pageTest(st.pages) : null, { flip: st.flip, corner: st.corner >= 0 ? st.corner * PT_PER_MM : -1, fit: st.fit, adj: pictureAdj(st), half: st.half }, now);
+      return swapped + PRO.setPicture(doc, fids, st.pages ? S.pageTest(st.pages) : null, pictureSet(st), now);
     }
     if (st.op === "link") return applyLink(doc, st, env, now);
     if (st.op === "masterfield") {
