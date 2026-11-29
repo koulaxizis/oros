@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.47.00
+- **orOS notifications on your computer's own notifications.** While orOS runs on your computer with its icon in the tray, a notification you are not looking at also appears as a Windows 10/11 or Linux notification; click it to open that app. Private apps (Passwords, One-Sentence Diary, Mood, Cycle, Health, Baby, Mail, Assistant, Workouts) and locked apps show only "New notification" there, unless you allow their text. New in Settings › Notifications: `On the device's notifications`, `Text of private apps on the device`, and `Reminders with orOS closed (this computer)`, off by default. The tray part comes with the next orOS Setup. See [Notifications](help:t/notifications).
+
 ## Version 9.46.01
 - **Clearer colours in the Tux theme and light themes.** In the Widgets and cards window, Quick settings, Clipboard and Share, the selected chip and the main button no longer show white text on the near-white Tux colour. Characters, Minimalism and Dice now follow light themes, and red, green and orange text (Mood, Water, Radio, Calendar holidays, game counters) is darker on a light page.
 
