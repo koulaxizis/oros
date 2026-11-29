@@ -381,6 +381,8 @@ orosPack("de", "shell", {
  "cr.mediabunny": "Videodateien lesen und schreiben (Montage)",
  "cr.meteoalarm": "Amtliche Wetterwarnungen (Wetter)",
  "cr.demucs": "Ein Lied in Gesang, Schlagzeug, Bass und Rest trennen (Studio)",
+ "cr.deepfilter": "Hintergrundrauschen aus Sprache entfernen (Studio, Montage, Notizen)",
+ "cr.basicpitch": "Klang, Summen und Pfeifen in MIDI-Noten verwandeln (Studio)",
  "cr.mi-gan": "Einen Teil eines Bildes füllen: Magischer Radierer und Magischer Griff (Atelier)",
  "cr.real-esrgan": "Mit KI vergrößern 2×/4× (Photo Lab), auf dem Gerät",
  "cr.depth-anything": "Wie nah oder fern jeder Teil eines Fotos ist: Porträt-Unschärfe und Auswahl nach Tiefe (Photo Lab)",

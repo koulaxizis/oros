@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.44.00
+- **Clean the voice on your device.** [Studio](app:studio) (Clean voice… on a clip, also every voice of a podcast or audiobook at once), [Montage](app:montage) (Reduce noise) and [Notes](app:notes) voice notes take hum, hiss, fans and the room out of speech. The original stays and Undo brings it back. The cleaner (about 14 MB) downloads once when you first use it, and nothing is uploaded.
+- **Sound to MIDI in Studio.** To MIDI… turns a melody or chords on a clip into notes on a new instrument track, and Hum or whistle to MIDI… in the Keyboard turns a tune you hum into notes.
+
 ## Version 9.43.00
 - **Your theme stays when an older orOS syncs.** A phone, USB stick or computer with an older orOS no longer sends its default theme over the one you picked elsewhere; it keeps your choice and shows it once it is updated.
 - **A notice when another device is newer.** When another device has choices this orOS does not know yet, a notice says so with Update now.
