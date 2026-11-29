@@ -853,6 +853,8 @@
     ntq: function (b) { return has(b, "filter"); },
     // WooCommerce: a new product only as a draft, always with a name
     wdraft: function (b) { return b.status === "draft" && has(b, "name"); },
+    // AS-SHOP W3: a product's texts, all together under the request cap
+    wtext: function (b) { return utf8Len(JSON.stringify(b)) <= PTEXT_BYTES; },
     // Enable Banking: a consent request always names all its parts
     ebauth: function (b) { return has(b, "access") && has(b, "aspsp") && has(b, "state") && has(b, "redirect_url"); },
     // Shopify: a query is always there; products with a page size,
@@ -873,6 +875,23 @@
     // weight or size on Undo. regular_price never "" (the product would
     // stop being for sale).
     weight: "dec0", dimensions: "dims0", sale_price: "money0", stock_status: "stst" };
+  // AS-SHOP W3 (= relay/ext.js): an existing product's name, texts,
+  // status, categories and tags, on PUT /products/<id> only (never on
+  // variations); the whole body stays under the 16 KB request cap.
+  var PRODUCT_TEXT = {};
+  Object.keys(PRODUCT_PUT).forEach(function (k) { PRODUCT_TEXT[k] = PRODUCT_PUT[k]; });
+  PRODUCT_TEXT.name = "ptitle"; PRODUCT_TEXT.description = "phtml"; PRODUCT_TEXT.short_description = "phtml";
+  PRODUCT_TEXT.status = "pstatus"; PRODUCT_TEXT.categories = "pterms"; PRODUCT_TEXT.tags = "pterms";
+  var PTEXT_BYTES = 15000;
+  var TERM_Q = /^[\p{L}\p{N}._-]{1,40}$/u;
+  function okPHtml(v) {
+    if (typeof v !== "string" || v.length > 8000 || /[\u0000-\u0008\u000b-\u001f\u007f]/.test(v)) return false;
+    if (/<\s*\/?\s*(script|iframe|object|embed|style)\b/i.test(v) || /[\s"'\/]on[a-z]+\s*=/i.test(v)) return false;
+    var d = v.replace(/&#x0*([0-9a-f]{1,6});?/gi, function (m, h) { var c = parseInt(h, 16); return c < 0x110000 ? String.fromCodePoint(c) : ""; })
+      .replace(/&#0*([0-9]{1,7});?/g, function (m, n) { var c = +n; return c < 0x110000 ? String.fromCodePoint(c) : ""; })
+      .replace(/&colon;/gi, ":").replace(/[\s\u0000-\u001f]+/g, "");
+    return !/(javascript|vbscript|data):/i.test(d);
+  }
   // Publishing wave P2: a title becomes a DRAFT product (the person
   // publishes it in the shop); found again by its SKU (the ISBN).
   var SKU = /^[A-Za-z0-9_-]{1,40}$/;
@@ -920,7 +939,9 @@
       ["GET", /^\/products\/[0-9]{1,12}\/variations$/, q(null), null],
       ["POST", /^\/products$/, null, DRAFT_BODY, "wdraft"],
       ["GET", /^\/settings\/products\/woocommerce_(weight|dimension)_unit$/, null, null],
-      ["PUT", /^\/products\/[0-9]{1,12}$/, null, PRODUCT_PUT],
+      ["PUT", /^\/products\/[0-9]{1,12}$/, null, PRODUCT_TEXT, "wtext"],
+      // AS-SHOP W3: the shop's categories and tags, to name them by id
+      ["GET", /^\/products\/(categories|tags)$/, { page: NUM, per_page: PER, search: TERM_Q }, null],
       ["PUT", /^\/products\/[0-9]{1,12}\/variations\/[0-9]{1,12}$/, null, PRODUCT_PUT],
       ["GET", /^\/orders$/, q({ status: WORDS, after: DT, modified_after: DT }), null],
       ["GET", /^\/orders\/[0-9]{1,12}$/, null, null],
@@ -1153,6 +1174,11 @@
     if (kind === "dec0" || kind === "money0") return v === "" || okVal(kind.slice(0, -1), v);
     if (kind === "stst") return v === "instock" || v === "outofstock" || v === "onbackorder";
     if (kind === "desc") return typeof v === "string" && v.length <= 8000;
+    if (kind === "ptitle") return typeof v === "string" && v.trim().length > 0 && v.length <= 200 && !/[\u0000-\u001f\u007f<>]/.test(v);
+    if (kind === "phtml") return okPHtml(v);
+    if (kind === "pstatus") return v === "draft" || v === "pending" || v === "private" || v === "publish";
+    if (kind === "pterms") return Array.isArray(v) && v.length >= 1 && v.length <= 10 && v.every(function (t) { return !!t && typeof t === "object" && !Array.isArray(t) &&
+      Object.keys(t).length === 1 && isInt(t.id) && t.id >= 1 && t.id <= 1e12; });
     if (kind === "dims") return !!v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length > 0 &&
       Object.keys(v).every(function (k) { return (k === "length" || k === "width" || k === "height") && okVal("dec", v[k]); });
     if (kind === "dims0") return !!v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length > 0 &&
@@ -1309,7 +1335,7 @@
     ORDER_ST: ORDER_ST, NAME_LEN: NAME_LEN, VAT_RE: VAT_RE, DB_RE: DB_RE, TOL_TYPES: TOL_TYPES, ODOO: ODOO,
     validHost: validHost, normSite: normSite, siteParts: siteParts,
     normAcct: normAcct, merge: merge, live: live, find: find, checkKeys: checkKeys,
-    extId: extId, checkReq: checkReq, rsPhoto: rsPhoto, photoType: photoType, RS_PHOTO_MAX: RS_PHOTO_MAX, keysFor: keysFor, rsRoute: rsRoute, rsCall: rsCall, utf8Len: utf8Len, relayTooBig: relayTooBig, RS_MAX: RS_MAX, RS_BYTES: RS_BYTES, RS_RELAY_BYTES: RS_RELAY_BYTES, SHOPIFY_Q: SHOPIFY_Q, query: query, apiUrl: apiUrl, authHeader: authHeader, extraHeaders: extraHeaders, probeReq: probeReq, cleanText: cleanText,
+    extId: extId, checkReq: checkReq, okPHtml: okPHtml, PTEXT_BYTES: PTEXT_BYTES, rsPhoto: rsPhoto, photoType: photoType, RS_PHOTO_MAX: RS_PHOTO_MAX, keysFor: keysFor, rsRoute: rsRoute, rsCall: rsCall, utf8Len: utf8Len, relayTooBig: relayTooBig, RS_MAX: RS_MAX, RS_BYTES: RS_BYTES, RS_RELAY_BYTES: RS_RELAY_BYTES, SHOPIFY_Q: SHOPIFY_Q, query: query, apiUrl: apiUrl, authHeader: authHeader, extraHeaders: extraHeaders, probeReq: probeReq, cleanText: cleanText,
     okEmail: okEmail
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

@@ -14,8 +14,9 @@
 // Pure: requests are built here and sent by assistant.js through the
 // shell (orosLinks.call, the allowlist in links/core.js and
 // relay/ext.js). Everything from the shop is plain text from here on
-// (names: tags out, entities decoded). Nothing is ever deleted; an
-// existing product's name, texts and status are not changed here.
+// (names: tags out, entities decoded). Nothing is ever deleted; no
+// picture is changed. W3: an existing product's name, texts, status,
+// categories and tags (shop_product_text).
 // W2 (2026-11-29): orders (read, status, note), sales, coupons (find,
 // make) and new DRAFT products; no customer's personal data.
 // Tests: tests/assistant-shop.test.js.
@@ -551,6 +552,124 @@
   }
   function draftReq(body) { return { m: "POST", path: "/products", body: body }; }
 
+  // ---- AS-SHOP W3 (Mail thread OK 2026-11-29): an existing product's
+  // name, texts, status, categories and tags (PUT /products/<id>, never a
+  // variation; = links/core.js PRODUCT_TEXT, okPHtml, PTEXT_BYTES) ----
+  var P_STATUS = ["draft", "pending", "private", "publish"], PTEXT_BYTES = 15000, TERMS_MAX = 10, HTML_MAX = 8000;
+  function okPHtml(v) {                          // = links/core.js okPHtml
+    if (typeof v !== "string" || v.length > HTML_MAX || /[\u0000-\u0008\u000b-\u001f\u007f]/.test(v)) return false;
+    if (/<\s*\/?\s*(script|iframe|object|embed|style)\b/i.test(v) || /[\s"'\/]on[a-z]+\s*=/i.test(v)) return false;
+    var d = v.replace(/&#x0*([0-9a-f]{1,6});?/gi, function (m, h) { var c = parseInt(h, 16); return c < 0x110000 ? String.fromCodePoint(c) : ""; })
+      .replace(/&#0*([0-9]{1,7});?/g, function (m, n) { var c = +n; return c < 0x110000 ? String.fromCodePoint(c) : ""; })
+      .replace(/&colon;/gi, ":").replace(/[\s\u0000-\u001f]+/g, "");
+    return !/(javascript|vbscript|data):/i.test(d);
+  }
+  function utf8Len(t) { return unescape(encodeURIComponent(t)).length; }
+  // the HTML as it would be sent: \r\n → \n, other control characters out
+  function cleanHtml(v) { return String(v).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim(); }
+  function terms(l) {
+    return (Array.isArray(l) ? l : []).filter(function (x) { return isObj(x) && wooId(x.id); })
+      .map(function (x) { return { id: x.id, name: plain(String(x.name || ""), 80) }; });
+  }
+  // a product's texts as the shop has them (raw HTML kept for the before)
+  function textView(p) {
+    if (!isObj(p) || !wooId(p.id)) return null;
+    return { id: p.id, name: typeof p.name === "string" ? p.name : "", description: typeof p.description === "string" ? p.description : "",
+             short_description: typeof p.short_description === "string" ? p.short_description : "", status: String(p.status || ""),
+             categories: terms(p.categories), tags: terms(p.tags), type: String(p.type || "") };
+  }
+  // a search word for /products/categories|tags (= links/core.js TERM_Q)
+  function termWord(name) {
+    var w = String(name || "").split(/[^\p{L}\p{N}._-]+/u).filter(Boolean).sort(function (a, b) { return b.length - a.length; })[0] || "";
+    return w.slice(0, 40);
+  }
+  function termsReq(kind, name) {
+    var w = termWord(name);
+    return w ? { m: "GET", path: "/products/" + (kind === "tags" ? "tags" : "categories") + "?search=" + w + "&per_page=100" } : null;
+  }
+  // the shop's answer for a name → { id, name } | { err }
+  function termPick(kind, name, list) {
+    var f = fold(name), all = terms(list);
+    var hit = all.filter(function (x) { return fold(x.name) === f; });
+    if (hit.length === 1) return hit[0];
+    var what = kind === "tags" ? "tag" : "category";
+    if (hit.length > 1) return { err: "Several " + what + " named \"" + plain(name, 60) + "\": ids " + hit.map(function (x) { return x.id; }).join(", ") + ". Give the id." };
+    var near = all.slice(0, 8).map(function (x) { return x.name + " (id " + x.id + ")"; });
+    return { err: "The shop has no " + what + " \"" + plain(name, 60) + "\"" + (near.length ? ". Close: " + near.join(", ") : "") + ". New ones are made in WooCommerce." };
+  }
+  // the tool's arguments → { ok, set, names: { categories, tags } }
+  function textArgs(a) {
+    a = isObj(a) ? a : {};
+    var set = {}, names = {}, n = 0;
+    if (a.name != null && a.name !== "") {
+      var nm = String(a.name).replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+      if (!nm || nm.length > 200 || /[<>]/.test(nm)) return { ok: false, err: "name is plain text, 1 to 200 characters, without < or >." };
+      set.name = nm; n++;
+    }
+    ["description", "short_description"].forEach(function (k) {
+      if (a[k] == null) return;
+      set[k] = cleanHtml(a[k]); n++;
+    });
+    if (set.description != null && !okPHtml(set.description)) return { ok: false, err: "description must be at most " + HTML_MAX + " characters of plain HTML: no script, iframe, object, embed or style, no on…= attributes, no javascript: or data: links." };
+    if (set.short_description != null && !okPHtml(set.short_description)) return { ok: false, err: "short_description must be at most " + HTML_MAX + " characters of plain HTML: no script, iframe, object, embed or style, no on…= attributes, no javascript: or data: links." };
+    if (a.status != null && a.status !== "") {
+      if (P_STATUS.indexOf(a.status) < 0) return { ok: false, err: "status is one of " + P_STATUS.join(", ") + "." };
+      set.status = a.status; n++;
+    }
+    var bad = "";
+    ["categories", "tags"].forEach(function (k) {
+      if (a[k] == null) return;
+      if (!Array.isArray(a[k]) || !a[k].length || a[k].length > TERMS_MAX) { bad = k + " is the whole new list, 1 to " + TERMS_MAX + " names or ids."; return; }
+      names[k] = a[k].map(function (x) { return String(x == null ? "" : x).trim(); });
+      if (names[k].some(function (x) { return !x; })) bad = k + ": an empty name.";
+      n++;
+    });
+    if (bad) return { ok: false, err: bad };
+    if (!n) return { ok: false, err: "Give name, description, short_description, status, categories or tags." };
+    return { ok: true, set: set, names: names };
+  }
+  function idsOf(l) { return l.map(function (x) { return x.id; }).sort(function (a, b) { return a - b; }).join(","); }
+  // cur = textView (now), want = { name?, description?, …, categories?: [{id,name}], tags? }
+  // → { ok, body, rows, after, before, undoOk }
+  function textPlan(cur, want) {
+    if (!cur) return { ok: false, err: "The product was not found in the shop." };
+    var body = {}, rows = [], after = {}, before = {};
+    ["name", "short_description", "description", "status"].forEach(function (k) {
+      if (want[k] == null || want[k] === cur[k]) return;
+      body[k] = want[k]; after[k] = want[k]; before[k] = cur[k];
+      var show = k === "name" || k === "status" ? function (v) { return v; } : function (v) { return plain(v, 300); };
+      rows.push({ f: k === "name" ? "pname" : k === "status" ? "pstatus" : k === "description" ? "pdesc" : "pshort", k: k, b: show(cur[k]), a: show(want[k]) });
+    });
+    ["categories", "tags"].forEach(function (k) {
+      if (!want[k] || idsOf(want[k]) === idsOf(cur[k])) return;
+      body[k] = want[k].map(function (x) { return { id: x.id }; });
+      after[k] = idsOf(want[k]); before[k] = cur[k].map(function (x) { return { id: x.id }; });
+      rows.push({ f: k === "tags" ? "ptags" : "pcats", k: k, b: cur[k].map(function (x) { return x.name; }).join(", "), a: want[k].map(function (x) { return x.name; }).join(", ") });
+    });
+    if (!rows.length) return { ok: false, err: "Nothing would change: the product already has that." };
+    if (utf8Len(JSON.stringify(body)) > PTEXT_BYTES) return { ok: false, err: "The texts are too long together (at most about " + PTEXT_BYTES + " bytes; Greek letters count twice). Shorten them or change one at a time." };
+    // Undo sends the old values back: only when they pass the same rules
+    var undoOk = Object.keys(before).every(function (k) {
+      if (k === "description" || k === "short_description") return okPHtml(before[k]);
+      if (k === "name") return before[k].trim().length > 0 && before[k].length <= 200 && !/[\u0000-\u001f\u007f<>]/.test(before[k]);
+      if (k === "status") return P_STATUS.indexOf(before[k]) >= 0;
+      return before[k].length >= 1 && before[k].length <= TERMS_MAX;
+    }) && utf8Len(JSON.stringify(before)) <= PTEXT_BYTES;
+    return { ok: true, body: body, rows: rows, after: after, before: before, undoOk: undoOk };
+  }
+  function textPutReq(id, body) { return { m: "PUT", path: "/products/" + id, body: body }; }
+  // Undo only while the shop still shows every value the Assistant set
+  function textUndoPlan(cur, mem) {
+    if (!cur) return { ok: false, err: "gone" };
+    var ks = Object.keys(mem.after || {});
+    for (var i = 0; i < ks.length; i++) {
+      var k = ks[i];
+      var now = k === "categories" || k === "tags" ? idsOf(cur[k]) : cur[k];
+      if (now !== mem.after[k]) return { ok: false, err: "changed" };
+    }
+    return { ok: true, body: mem.before };
+  }
+
   var api = {
     FIELDS: FIELDS, ROW: ROW, PER_PAGE: PER_PAGE, MAX_PAGES: MAX_PAGES, FIND_MAX: FIND_MAX, VAR_MAX: VAR_MAX,
     fold: fold, plain: plain, pickShop: pickShop, listReq: listReq, skuReq: skuReq, productReq: productReq, varsReq: varsReq,
@@ -559,7 +678,10 @@
     // AS-SHOP W2
     ORDER_ST: ORDER_ST, ORDERS_MAX: ORDERS_MAX, CPN_MAX: CPN_MAX, okDay: okDay, ordersArgs: ordersArgs, ordersReq: ordersReq, orderReq: orderReq, orderView: orderView,
     orderPlan: orderPlan, orderPutReq: orderPutReq, orderNoteReq: orderNoteReq, orderUndoPlan: orderUndoPlan, salesArgs: salesArgs, salesReqs: salesReqs, salesView: salesView,
-    couponReq: couponReq, couponView: couponView, couponsPlan: couponsPlan, couponsReq: couponsReq, draftPlan: draftPlan, draftReq: draftReq
+    couponReq: couponReq, couponView: couponView, couponsPlan: couponsPlan, couponsReq: couponsReq, draftPlan: draftPlan, draftReq: draftReq,
+    // AS-SHOP W3
+    P_STATUS: P_STATUS, PTEXT_BYTES: PTEXT_BYTES, okPHtml: okPHtml, cleanHtml: cleanHtml, textView: textView, termWord: termWord, termsReq: termsReq, termPick: termPick,
+    textArgs: textArgs, textPlan: textPlan, textPutReq: textPutReq, textUndoPlan: textUndoPlan
   };
   root.OrosAssistShop = api;
   if (NODE) module.exports = api;

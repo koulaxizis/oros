@@ -43,7 +43,7 @@ test("every request is one the allowlist already lets through", async () => {
   ok(S.draftReq(d.body));
   // the relay checks the same requests (a shop that answers only through it)
   const R = await import("../relay/ext.js");
-  if (typeof R.checkReq === "function") assert.equal(R.checkReq("woo", S.orderPutReq(1, { status: "completed" })), "");
+  assert.equal(R.checkExtReq("woo", S.orderPutReq(1, { status: "completed" })), "");
 });
 
 test("an order carries no customer's personal data", () => {
@@ -104,4 +104,76 @@ test("the Assistant: cards, Apply, re-check, undo, never in routines", () => {
     assert.equal(SRC.split('"' + k + '":').length - 1, 2, k);
     assert.ok(DE.includes('"' + k + '":'), k + " DE");
   }
+});
+
+// AS-SHOP W3 (Mail thread OK 2026-11-29, its six conditions)
+test("W3: product texts only on PUT /products/<id>, the same on the relay", async () => {
+  const R = await import("../relay/ext.js");
+  const both = (r, want) => {
+    assert.equal(L.checkReq("woo", r), want, "links " + JSON.stringify(r).slice(0, 120));
+    assert.equal(R.checkExtReq("woo", r), want, "relay " + JSON.stringify(r).slice(0, 120));
+  };
+  const put = (body) => ({ m: "PUT", path: "/products/5", body });
+  both(put({ name: "Νέο βιβλίο", short_description: "<p>Μικρό</p>", description: "<p>Line\n\t<a href=\"https://x.gr\">x</a></p>", status: "publish", categories: [{ id: 3 }], tags: [{ id: 9 }, { id: 10 }] }), "");
+  both(put({ stock_quantity: 4, regular_price: "12.00" }), "");   // shop_change still works
+  // 1) never on a variation
+  both({ m: "PUT", path: "/products/5/variations/2", body: { name: "x" } }, "body");
+  both({ m: "PUT", path: "/products/5/variations/2", body: { description: "x" } }, "body");
+  // 2) the whole body under the cap
+  both(put({ description: "α".repeat(7999), short_description: "β".repeat(7999) }), "body");
+  // 3) no active content, no control characters but \n and \t
+  for (const bad of ["<script>x</script>", "<SCRIPT >", "< iframe src=x>", "<object>", "<embed src=x>", "<style>b{}</style>", "<img src=x onerror=alert(1)>",
+    "<a href=\"javascript:alert(1)\">", "<a href=\"JaVaScRiPt:x\">", "<a href=\"java\tscript:x\">", "<a href=\"&#106;avascript:x\">", "<a href=\"&#x6A;avascript:x\">",
+    "<a href=\"data:text/html,x\">", "<a href=\"javascript&colon;x\">", "a\rb", "a\u0000b", "a\u001bb", "x".repeat(8001)]) {
+    both(put({ description: bad }), "body");
+    assert.equal(S.okPHtml(bad), false, bad);
+  }
+  assert.equal(S.okPHtml("<p>One — «two» &amp; &#8217;</p>"), true);
+  // 4) status and terms
+  for (const st of ["trash", "future", "auto-draft", ""]) both(put({ status: st }), "body");
+  for (const t of [[], Array(11).fill({ id: 1 }), [{ id: 0 }], [{ id: "3" }], [{ id: 3, name: "x" }], [{ name: "x" }], [3], [{ id: 1.5 }]]) both(put({ categories: t }), "body");
+  both(put({ name: "<b>x</b>" }), "body");
+  both(put({ name: "" }), "body");
+  both(put({ images: [{ src: "https://x.gr/a.jpg" }] }), "body");   // never pictures
+  // 5) categories and tags with a Greek search
+  both({ m: "GET", path: "/products/categories?search=Ποίηση&per_page=100" }, "");
+  both({ m: "GET", path: "/products/tags?search=book-2&page=2&per_page=50" }, "");
+  both({ m: "GET", path: "/products/categories?search=a b" }, "path");
+  both({ m: "GET", path: "/products/categories?search=<x>" }, "query");
+  both({ m: "DELETE", path: "/products/5" }, "method");
+  // the device sends only what passes
+  ok(S.termsReq("categories", "Ελληνική ποίηση"));
+  ok(S.termsReq("tags", "e-book"));
+});
+
+test("W3: plan, card rows, undo only while unchanged and only when the old texts pass", () => {
+  const cur = S.textView({ id: 5, name: "Old", description: "<p>a</p>", short_description: "", status: "draft", categories: [{ id: 1, name: "Books" }], tags: [] });
+  const g = S.textArgs({ name: "Νέο", status: "publish", categories: ["Ποίηση"], description: "<p>b</p>\r\n" });
+  assert.ok(g.ok, g.err);
+  assert.equal(g.set.description, "<p>b</p>");
+  const p = S.textPlan(cur, Object.assign({}, g.set, { categories: [{ id: 7, name: "Ποίηση" }] }));
+  assert.ok(p.ok, p.err);
+  ok(S.textPutReq(5, p.body));
+  assert.deepEqual(p.rows.map((r) => r.f), ["pname", "pdesc", "pstatus", "pcats"]);
+  assert.ok(p.undoOk);
+  const now = S.textView({ id: 5, name: "Νέο", description: "<p>b</p>", short_description: "", status: "publish", categories: [{ id: 7, name: "Ποίηση" }], tags: [] });
+  const u = S.textUndoPlan(now, p);
+  assert.ok(u.ok);
+  ok(S.textPutReq(5, u.body));
+  assert.equal(S.textUndoPlan(Object.assign({}, now, { status: "draft" }), p).err, "changed");
+  // an old description with a script cannot be sent back: no Undo
+  const risky = S.textView({ id: 6, name: "A", description: "<script>x</script>", short_description: "", status: "publish", categories: [], tags: [] });
+  const p2 = S.textPlan(risky, { description: "<p>clean</p>" });
+  assert.ok(p2.ok && p2.undoOk === false);
+  // refusals on the device
+  assert.ok(!S.textArgs({ description: "<iframe>" }).ok);
+  assert.ok(!S.textArgs({ status: "trash" }).ok);
+  assert.ok(!S.textArgs({ categories: [] }).ok);
+  assert.ok(!S.textArgs({}).ok);
+  assert.ok(!S.textPlan(cur, { name: "Old" }).ok, "nothing would change");
+  assert.ok(!S.textPlan(cur, { description: "α".repeat(7999), short_description: "β".repeat(7999) }).ok, "too long together");
+  assert.equal(S.termPick("categories", "ποιηση", [{ id: 7, name: "Ποίηση" }, { id: 8, name: "Ποίηση για παιδιά" }]).id, 7);
+  assert.ok(S.termPick("categories", "Πεζά", [{ id: 7, name: "Ποίηση" }]).err);
+  assert.match(SRC, /if \(mem\.wooTxt\) return shopTextUndo\(mem\.wooTxt\);/);
+  assert.match(SRC, /var p2 = x\.S\.textPlan\(now, want\);/);
 });

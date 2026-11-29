@@ -835,7 +835,7 @@
       "pf.w.stores": "stores", "pf.w.products": "products", "pf.w.product": "product", "pf.w.orders": "orders", "pf.w.order": "order", "pf.w.catalog": "catalogue", "pf.w.catalog_product": "catalogue product",
       "tool.calc": "Computed with Spreadsheet's formulas: {n}", "tool.wchk.status": "Checked {host}", "tool.wchk.dns": "DNS of {host}", "tool.wchk.sitemap": "Sitemap of {host}", "tool.hash": "SHA-256 of {path}",
       "gh.w.releases": "releases", "gh.w.latest_release": "latest release", "gh.w.file": "file", "gh.w.runs": "Actions runs", "gh.w.pulls": "pull requests", "gh.w.commits": "commits", "gh.w.issues": "issues",
-      "f.ostatus": "Order status", "f.onote": "Private note", "f.onotecust": "Note to the customer (sent by e-mail)", "v.os.pending": "Pending payment", "v.os.processing": "Processing", "v.os.on-hold": "On hold", "v.os.completed": "Completed", "v.os.cancelled": "Cancelled", "v.os.refunded": "Refunded", "v.os.failed": "Failed", "tool.shopRd.orders": "Orders of {shop}: {n}", "tool.shopRd.sales": "Sales of {shop}", "tool.shopRd.coupons": "Coupons of {shop}: {n}", "shop.qOrders": "the newest orders", "shop.qSales": "Sales {from} – {to}", "shop.ordMoved": "The order changed in the shop while the card was open, so nothing was changed.", "shop.cpnNone": "The shop made none of the coupons.", "shop.draft": "Draft", "f.pweight": "Weight", "f.length": "Length", "f.width": "Width", "f.height": "Height", "f.saleprice": "Sale price", "f.stock": "In stock", "f.managestock": "Stock counted", "f.stockstatus": "Availability",
+      "f.pname": "Name", "f.pshort": "Short description", "f.pdesc": "Description", "f.pstatus": "Product status", "f.pcats": "Categories", "f.ptags": "Tags", "v.ps.draft": "Draft", "v.ps.pending": "Pending review", "v.ps.private": "Private", "v.ps.publish": "Published", "f.ostatus": "Order status", "f.onote": "Private note", "f.onotecust": "Note to the customer (sent by e-mail)", "v.os.pending": "Pending payment", "v.os.processing": "Processing", "v.os.on-hold": "On hold", "v.os.completed": "Completed", "v.os.cancelled": "Cancelled", "v.os.refunded": "Refunded", "v.os.failed": "Failed", "tool.shopRd.orders": "Orders of {shop}: {n}", "tool.shopRd.sales": "Sales of {shop}", "tool.shopRd.coupons": "Coupons of {shop}: {n}", "shop.qOrders": "the newest orders", "shop.qSales": "Sales {from} – {to}", "shop.ordMoved": "The order changed in the shop while the card was open, so nothing was changed.", "shop.cpnNone": "The shop made none of the coupons.", "shop.draft": "Draft", "f.pweight": "Weight", "f.length": "Length", "f.width": "Width", "f.height": "Height", "f.saleprice": "Sale price", "f.stock": "In stock", "f.managestock": "Stock counted", "f.stockstatus": "Availability",
       "v.ms.true": "yes", "v.ms.false": "no", "v.ss.instock": "in stock", "v.ss.outofstock": "out of stock", "v.ss.onbackorder": "on backorder",
       "shop.moved": "The product changed in the shop while the card was open, so nothing was changed.", "shop.undoMoved": "It was changed again in the shop since, so it was left as it is.", "shop.undoGone": "The product is no longer in the shop.",
       "sum.title": "Share this summary of {app} with {name}?",
@@ -1687,7 +1687,7 @@
       "pf.w.stores": "καταστήματα", "pf.w.products": "προϊόντα", "pf.w.product": "προϊόν", "pf.w.orders": "παραγγελίες", "pf.w.order": "παραγγελία", "pf.w.catalog": "κατάλογος", "pf.w.catalog_product": "προϊόν καταλόγου",
       "tool.calc": "Υπολογισμός με τους τύπους του Υπολογιστικού φύλλου: {n}", "tool.wchk.status": "Έλεγχος: {host}", "tool.wchk.dns": "DNS του {host}", "tool.wchk.sitemap": "Χάρτης σελίδων του {host}", "tool.hash": "SHA-256 του {path}",
       "gh.w.releases": "εκδόσεις", "gh.w.latest_release": "τελευταία έκδοση", "gh.w.file": "αρχείο", "gh.w.runs": "εκτελέσεις Actions", "gh.w.pulls": "pull requests", "gh.w.commits": "commits", "gh.w.issues": "issues",
-      "f.ostatus": "Κατάσταση παραγγελίας", "f.onote": "Ιδιωτική σημείωση", "f.onotecust": "Σημείωση στον πελάτη (στέλνεται με email)", "v.os.pending": "Σε αναμονή πληρωμής", "v.os.processing": "Σε επεξεργασία", "v.os.on-hold": "Σε αναμονή", "v.os.completed": "Ολοκληρώθηκε", "v.os.cancelled": "Ακυρώθηκε", "v.os.refunded": "Επιστράφηκαν χρήματα", "v.os.failed": "Απέτυχε", "tool.shopRd.orders": "Παραγγελίες του {shop}: {n}", "tool.shopRd.sales": "Πωλήσεις του {shop}", "tool.shopRd.coupons": "Κουπόνια του {shop}: {n}", "shop.qOrders": "οι πιο πρόσφατες παραγγελίες", "shop.qSales": "Πωλήσεις {from} – {to}", "shop.ordMoved": "Η παραγγελία άλλαξε στο κατάστημα όσο ήταν ανοιχτή η κάρτα, οπότε δεν άλλαξε τίποτα.", "shop.cpnNone": "Το κατάστημα δεν έφτιαξε κανένα από τα κουπόνια.", "shop.draft": "Πρόχειρο", "f.pweight": "Βάρος", "f.length": "Μήκος", "f.width": "Πλάτος", "f.height": "Ύψος", "f.saleprice": "Τιμή προσφοράς", "f.stock": "Απόθεμα", "f.managestock": "Μέτρηση αποθέματος", "f.stockstatus": "Διαθεσιμότητα",
+      "f.pname": "Όνομα", "f.pshort": "Σύντομη περιγραφή", "f.pdesc": "Περιγραφή", "f.pstatus": "Κατάσταση προϊόντος", "f.pcats": "Κατηγορίες", "f.ptags": "Ετικέτες", "v.ps.draft": "Πρόχειρο", "v.ps.pending": "Σε αναμονή έγκρισης", "v.ps.private": "Ιδιωτικό", "v.ps.publish": "Δημοσιευμένο", "f.ostatus": "Κατάσταση παραγγελίας", "f.onote": "Ιδιωτική σημείωση", "f.onotecust": "Σημείωση στον πελάτη (στέλνεται με email)", "v.os.pending": "Σε αναμονή πληρωμής", "v.os.processing": "Σε επεξεργασία", "v.os.on-hold": "Σε αναμονή", "v.os.completed": "Ολοκληρώθηκε", "v.os.cancelled": "Ακυρώθηκε", "v.os.refunded": "Επιστράφηκαν χρήματα", "v.os.failed": "Απέτυχε", "tool.shopRd.orders": "Παραγγελίες του {shop}: {n}", "tool.shopRd.sales": "Πωλήσεις του {shop}", "tool.shopRd.coupons": "Κουπόνια του {shop}: {n}", "shop.qOrders": "οι πιο πρόσφατες παραγγελίες", "shop.qSales": "Πωλήσεις {from} – {to}", "shop.ordMoved": "Η παραγγελία άλλαξε στο κατάστημα όσο ήταν ανοιχτή η κάρτα, οπότε δεν άλλαξε τίποτα.", "shop.cpnNone": "Το κατάστημα δεν έφτιαξε κανένα από τα κουπόνια.", "shop.draft": "Πρόχειρο", "f.pweight": "Βάρος", "f.length": "Μήκος", "f.width": "Πλάτος", "f.height": "Ύψος", "f.saleprice": "Τιμή προσφοράς", "f.stock": "Απόθεμα", "f.managestock": "Μέτρηση αποθέματος", "f.stockstatus": "Διαθεσιμότητα",
       "v.ms.true": "ναι", "v.ms.false": "όχι", "v.ss.instock": "σε απόθεμα", "v.ss.outofstock": "εξαντλημένο", "v.ss.onbackorder": "με προπαραγγελία",
       "shop.moved": "Το προϊόν άλλαξε στο κατάστημα όσο ήταν ανοιχτή η κάρτα, οπότε δεν άλλαξε τίποτα.", "shop.undoMoved": "Άλλαξε ξανά στο κατάστημα από τότε, οπότε έμεινε όπως είναι.", "shop.undoGone": "Το προϊόν δεν υπάρχει πια στο κατάστημα.",
       "sum.title": "Να δει το {name} αυτή τη σύνοψη ({app});",
@@ -4079,6 +4079,7 @@
     if (call.name === "shop_coupons") return shopCoupons(c, call.args, apps);
     if (call.name === "shop_coupon_create") return shopCouponCreate(c, call.args, apps);
     if (call.name === "shop_new_product") return shopNewProduct(c, call.args, apps);
+    if (call.name === "shop_product_text") return shopText(c, call.args, apps);   // AS-SHOP W3
     if (call.name === "change_item") return changeItem(c, call.args, apps);
     if (call.name === "create_items") return createItems(c, call.args, apps);
     if (call.name === "link_contact") return linkContact(c, call.args, apps);
@@ -6112,6 +6113,90 @@
       });
     }).catch(shopFail);
   }
+  // AS-SHOP W3: an existing product's name, texts, status, categories, tags
+  function shopTerms(x, kind, names) {
+    return Promise.all(names.map(function (nm) {
+      if (/^[0-9]{1,12}$/.test(nm)) return { id: +nm, name: "#" + nm };
+      var rq = x.S.termsReq(kind, nm);
+      if (!rq) throw { msg: kind + ": \"" + nm.slice(0, 60) + "\" is not a name the shop can search." };
+      return shopGet(x.acct, rq).then(function (l) {
+        var hit = x.S.termPick(kind, nm, l);
+        if (hit.err) throw { msg: hit.err };
+        return hit;
+      });
+    }));
+  }
+  function shopProdText(x, id) {
+    return shopGet(x.acct, x.S.productReq(id)).then(function (p) {
+      var v = x.S.textView(p);
+      if (!v) throw { code: "server" };
+      if (v.type === "variation") throw { msg: "That is a variation; texts belong to its product." };
+      return v;
+    });
+  }
+  function shopText(c, a, apps) {
+    a = a || {};
+    var x, g, want, cur, p, id;
+    return shopStart(a, apps).then(function (r) {
+      x = r;
+      g = x.S.textArgs(a);
+      if (!g.ok) throw { msg: g.err };
+      if (a.product == null || a.product === "") throw { msg: "product is required (its id from shop_find)." };
+      return shopTarget(x.S, x.acct, { q: String(a.product).slice(0, 120), vq: "" });
+    }).then(function (tg) {
+      id = tg.t.pid;
+      want = {};
+      Object.keys(g.set).forEach(function (k) { want[k] = g.set[k]; });
+      return Promise.all(["categories", "tags"].map(function (k) { return g.names[k] ? shopTerms(x, k, g.names[k]) : null; }));
+    }).then(function (tt) {
+      if (tt[0]) want.categories = tt[0];
+      if (tt[1]) want.tags = tt[1];
+      return shopProdText(x, id);
+    }).then(function (v) {
+      cur = v;
+      p = x.S.textPlan(cur, want);
+      if (!p.ok) throw { msg: p.err };
+      var title = x.S.plain(cur.name, 120);
+      var base = { k: "change", app: x.pick.name, act: "update", title: title, rows: p.rows };
+      return askChange(x.pick.name, { title: title, rows: p.rows }, "update").then(function (ok) {
+        if (!ok) { base.st = "declined"; return { content: JSON.stringify({ applied: false, note: "The user did not apply it. Nothing changed in the shop." }), ui: base }; }
+        return shopProdText(x, id).then(function (now) {
+          var p2 = x.S.textPlan(now, want);
+          if (!p2.ok || JSON.stringify(p2.body) !== JSON.stringify(p.body) || JSON.stringify(p2.before) !== JSON.stringify(p.before)) {
+            base.st = "failed";
+            base.msg = t("shop.moved");
+            return { content: "Error: the product changed in the shop while the card was open. Nothing was changed; call shop_find again.", err: 1, ui: base };
+          }
+          return shopGet(x.acct, x.S.textPutReq(id, p.body)).then(function () {
+            if (shopMem[x.acct]) shopMem[x.acct].at = 0;
+            if (p.undoOk) {
+              var uid = newId();
+              remember(uid, { app: "shop", wooTxt: { acct: x.acct, id: id, after: p.after, before: p.before } },
+                       { kind: "change", app: "shop", name: x.pick.name, act: "update", title: title, items: [title] });
+              base.u = uid;
+            }
+            base.st = "done";
+            return { content: JSON.stringify({ applied: true, product: title, shop: x.pick.name, changed: p.rows.map(function (r) { return r.k; }),
+              note: p.undoOk ? "Done in the shop. They can undo it." : "Done in the shop. Undo is not offered: the old texts would not pass orOS's checks (too long or with active content)." }), ui: base };
+          }, function (e) {
+            base.st = "failed";
+            base.msg = shopWhy(e && e.code);
+            return { content: "Error: " + shopWhy(e && e.code) + " Nothing was changed.", err: 1, ui: base };
+          });
+        });
+      });
+    }).catch(shopFail);
+  }
+  function shopTextUndo(w) {
+    return shopMod().then(function (S) {
+      if (!S || !w || !w.id) return undoFail(t("hist.noMod"));
+      return shopGet(w.acct, S.productReq(w.id)).then(function (p) {
+        var u = S.textUndoPlan(S.textView(p), w);
+        if (!u.ok) return undoFail(t(u.err === "changed" ? "shop.undoMoved" : u.err === "gone" ? "shop.undoGone" : "hist.noMod"));
+        return shopGet(w.acct, S.textPutReq(w.id, u.body)).then(function () { if (shopMem[w.acct]) shopMem[w.acct].at = 0; return { ok: true }; });
+      }).catch(function (e) { return undoFail(shopWhy(e && e.code)); });
+    });
+  }
   function shopUndo(w) {
     return shopMod().then(function (S) {
       if (!S || !w || !w.t) return undoFail(t("hist.noMod"));
@@ -7091,6 +7176,7 @@
     if (f === "managestock" && (v === "true" || v === "false" || v === true || v === false)) return t("v.ms." + String(v));   // AS-SHOP
     if (f === "stockstatus" && /^(instock|outofstock|onbackorder)$/.test(v)) return t("v.ss." + v);
     if (f === "ostatus" && STRINGS.en["v.os." + v] !== undefined) return t("v.os." + v);   // AS-SHOP W2
+    if (f === "pstatus" && STRINGS.en["v.ps." + v] !== undefined) return t("v.ps." + v);   // AS-SHOP W3
     if (f === "status" && STRINGS.en["st." + v] !== undefined) return t("st." + v);
     if (f === "status" && /^inv:/.test(v) && STRINGS.en["inv." + v.slice(4)] !== undefined) return t("inv." + v.slice(4));
     if (v === "" || v === undefined) return t("v.empty");
@@ -7852,6 +7938,7 @@
     if (mem.files) return filesUndo(mem.files);
     if (mem.woo) return shopUndo(mem.woo);   // AS-SHOP
     if (mem.wooOrd) return shopOrderUndo(mem.wooOrd);   // AS-SHOP W2
+    if (mem.wooTxt) return shopTextUndo(mem.wooTxt);   // AS-SHOP W3
     if (mem.cf) return cfUndo(mem.cf);
     if (mem.bu) {   // AH-3: a Budget change of budgetTool
       var GB = gateCore();

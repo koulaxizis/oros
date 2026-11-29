@@ -3603,10 +3603,28 @@
       shop: SHOP_ARG },
       required: ["name"] }
   };
+  var TOOL_SHOP_TEXT = {
+    name: "shop_product_text",
+    description: "Change an existing product's name, short description, description (simple HTML such as <p>, <strong>, <ul>, <a href>; " +
+      "no scripts, frames, styles or on…= attributes), status (draft, pending, private, publish), categories or tags in the user's own online shop. " +
+      "categories and tags are the whole new list (1 to 10), by the names the shop has (or ids); new ones are made in WooCommerce, not here. " +
+      "Pictures, prices and stock are not changed here (prices and stock: shop_change). The user sees before → after on a card and must press Apply. " +
+      "Undo puts the old values back while the shop still shows the new ones.",
+    params: { type: "object", properties: {
+      product: { type: "string", description: "The product: its id from shop_find (best), its SKU or its exact name." },
+      name: { type: "string", description: "At most 200 characters, plain text." },
+      short_description: { type: "string" },
+      description: { type: "string" },
+      status: { type: "string", "enum": ["draft", "pending", "private", "publish"] },
+      categories: { type: "array", minItems: 1, maxItems: 10, items: { type: "string" }, description: "The whole new list of category names (or ids)." },
+      tags: { type: "array", minItems: 1, maxItems: 10, items: { type: "string" }, description: "The whole new list of tag names (or ids)." },
+      shop: SHOP_ARG },
+      required: ["product"] }
+  };
   var TOOL_SHOP_CHANGE = {
     name: "shop_change",
     description: "Change one product (or one variation) in the user's own online shop: weight, dimensions, regular or sale price, stock. " +
-      "Only the fields given change; names, texts, pictures, status and orders never change here, and nothing is deleted. " +
+      "Only the fields given change; names, texts, status and categories change with shop_product_text, pictures and orders never here, and nothing is deleted. " +
       "Give a weight or a size with its unit (\"350 g\", \"0.35 kg\", \"21 cm\"): it is converted to the shop's unit. " +
       "The user sees exactly what would change (before → after) and must press Apply; they may refuse. The result says whether it was applied. " +
       "The card has Undo, which puts the old values back while the shop still shows the new ones.",
@@ -4929,7 +4947,7 @@
     if (opts.shop) out.push(TOOL_SHOP_FIND);
     if (opts.shop) out.push(TOOL_SHOP_ORDERS, TOOL_SHOP_SALES, TOOL_SHOP_COUPONS);   // AS-SHOP W2
     if (opts.shop === "write") out.push(TOOL_SHOP_CHANGE);   // AS-SHOP
-    if (opts.shop === "write") out.push(TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT);   // AS-SHOP W2
+    if (opts.shop === "write") out.push(TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT);   // AS-SHOP W2, W3
     if (opts.cover) out.push(TOOL_COVER);
     if (opts.rules && autoCore()) out.push(TOOL_RULE);
     if (opts.github) out.push(TOOL_GITHUB);   // AS-GH
@@ -6571,7 +6589,7 @@
     labelHit: labelHit, filterLabel: filterLabel, isNoLabel: isNoLabel, WIDE: WIDE, LABEL_WIDE: LABEL_WIDE,
     parseMd: parseMd, parseInline: parseInline, linkKind: linkKind,
     systemPrompt: systemPrompt, chatTitle: chatTitle, monthKey: monthKey,
-    toolsFor: toolsFor, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
+    toolsFor: toolsFor, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
     DO_KINDS: DO_KINDS, normAction: normAction, HIST_DAYS: HIST_DAYS, HIST_MAX: HIST_MAX, histEntry: histEntry, histPrune: histPrune, histQuery: histQuery, histForModel: histForModel, undoPick: undoPick, UNDO_MAX: UNDO_MAX, canUndo: canUndo,
     CHAT_DIR: CHAT_DIR, chatPath: chatPath, chatFile: chatFile, parseChatFile: parseChatFile,
     normChat: normChat, mergeChat: mergeChat, msgSig: msgSig,
