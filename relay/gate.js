@@ -2281,10 +2281,11 @@ function setAtt(ws, a) {
 // GQ-VER (2026-11-22): ver = the device's orOS (verNum; 0 = not said yet):
 // a change that needs a newer orOS (row.mv, minVer) is not sent to it.
 // Left out, every row goes (as before).
-export function queueFor(q, now, ver) {
+export function queueFor(q, now, ver, th) {
   const items = [];
   q.forEach((v, k) => {
-    if (!v || (typeof v.nb === "number" && v.nb > now)) return;
+    // GATE-NOW: a row offered to one device (od) waits lateMs for the others, not for that device
+    if (!v || (typeof v.nb === "number" && v.nb > now && !(th && v.od && v.od === th))) return;
     if (ver !== undefined && typeof v.mv === "number" && !(ver >= v.mv)) return;
     items.push({ id: k.slice(2), c: v.c, t: v.t, s: typeof v.s === "number" ? v.s : 0 });
   });
@@ -2743,7 +2744,7 @@ export class GateBox {
     m.seen = now;
     await this.st.put("meta", m);
     const q = await this.st.list({ prefix: "q:" });
-    const items = queueFor(q, now, 0);             // GQ-VER: the rest once the device says its version
+    const items = queueFor(q, now, 0, th);         // GQ-VER: the rest once the device says its version
     if (items.length) { try { server.send(JSON.stringify({ cq: items })); } catch (e) {} }
     return new Response(null, { status: 101, webSocket: client, headers: { "Sec-WebSocket-Protocol": "gt1" } });
   }
@@ -3134,13 +3135,14 @@ export class GateBox {
   // GATE-LINK (Chris 2026-11-29, point 2): live = a file the copy does not
   // have yet (just saved by an app, or no copy) is asked of the open device,
   // which seals it like the copy and gives its one entry; the link keeps it.
-  async fileLink(args, kRaw, gid, base, now, live) {
+  async fileLink(args, kRaw, gid, base, now, live, idxIn) {
     if (!kRaw) return { ok: false, c: "The gate key is not here (ask the owner to open orOS once)." };
-    const idx = await this.readFileIndex(kRaw, argPaths(args));
+    const idx = idxIn !== undefined ? idxIn : await this.readFileIndex(kRaw, argPaths(args));
     const f = idx ? fileEntry(idx, args && args.path) : null;
     let e = f && f.e && Array.isArray(f.e.c) && f.e.c.length && H64_RE.test(f.e.h || "") ? f.e : null, when = idx ? new Date(+idx.at || 0).toISOString() : "", fresh = false;
     const outside = f && f.err && / is outside the folders /.test(f.err);
-    if (!e && !outside && live && this.awake().length) {
+    const never = IMG_NEVER_RE.test(String(args && args.path || "").trim().replace(/^(\.\/)+/, ""));   // relay review: never Mail's, Passwords' or the Assistant's
+    if (!e && !outside && !never && live && this.awake().length) {
       const ans = await this.ask("__flink", { path: String(args && args.path || "") }, GATE_LIMITS.flinkMs);
       const le = ans && ans.ok === true ? flinkEntry(ans.c, args && args.path) : null;
       if (le) { e = le; fresh = true; when = new Date(now).toISOString(); }
@@ -3161,7 +3163,7 @@ export class GateBox {
     const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await wrapKey("link|" + sec), kRaw));
     const exp = now + GATE_LIMITS.linkMs;
     const row = { p: e.p, exp: exp, w: b64u(iv) + "." + b64u(ct) };
-    if (fresh) row.e = { p: e.p, s: e.s, h: e.h, c: e.c };     // GATE-LINK: not in the copy; its pieces' links only (sealed with K)
+    if (fresh) row.e = await sealText(kRaw, JSON.stringify({ p: e.p, s: e.s, h: e.h, c: e.c }));   // GATE-LINK: not in the copy; its pieces' links, sealed with K
     await this.st.put("lk:" + await sha256hex(sec), row);
     return { ok: true, c: JSON.stringify({ url: base + "/gate/f/" + gid + "/" + sec, name: e.p.slice(e.p.lastIndexOf("/") + 1), size: e.s || 0, version: e.v || undefined,
       expires: new Date(exp).toISOString(), as_of: when, note: fresh ? "One download, within 15 minutes, e.g. curl -fL -o <name> <url>. The file is as it is now on the owner's open orOS." : "One download, within 15 minutes, e.g. curl -fL -o <name> <url>. The file is as it was in the copy of " + when + "." }) };
@@ -3267,8 +3269,10 @@ export class GateBox {
       kRaw = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64u(iv) }, await wrapKey("link|" + sec), unb64u(ct)));
     } catch (e) { return new Response("This link does not open.", { status: 410 }); }
     // GATE-LINK: a link made live carries its own entry
-    const idx = row.e ? null : await this.readFileIndex(kRaw, [row.p]);
-    const e = row.e && typeof row.e === "object" ? row.e : idx && Array.isArray(idx.files) ? idx.files.find((x) => x && x.p === row.p) : null;
+    let le = null;
+    if (typeof row.e === "string") { try { le = flinkEntry(await openText(kRaw, row.e), row.p); } catch (err) { le = null; } }
+    const idx = le ? null : await this.readFileIndex(kRaw, [row.p]);
+    const e = le || (idx && Array.isArray(idx.files) ? idx.files.find((x) => x && x.p === row.p) : null);
     if (!e || !Array.isArray(e.c) || !e.c.length) return new Response("The file is no longer in the copy.", { status: 410 });
     const fetchFn = this.fetchFn;
     const name = e.p.slice(e.p.lastIndexOf("/") + 1);
@@ -3367,7 +3371,7 @@ export class GateBox {
     if (!m || !devList(m).some((d) => d.th === attOf(ws).th)) return;
     const q = await this.st.list({ prefix: "q:" }), sel = new Map();
     q.forEach((v, k) => { if (v && typeof v.mv === "number" && v.mv > was && v.mv <= ver) sel.set(k, v); });
-    const items = queueFor(sel, Date.now(), ver);
+    const items = queueFor(sel, Date.now(), ver, attOf(ws).th);
     if (items.length) { try { ws.send(JSON.stringify({ cq: items })); } catch (e) {} }
   }
   // A call while no device is open: reads from the copy, changes wait
@@ -3671,13 +3675,20 @@ export class GateBox {
   async offerQueued(qid, row) {
     // held ones (hd) go through sendHeld, which the paths that hold them call
     if (!row || row.hd || (typeof row.nb === "number" && row.nb > Date.now())) return 0;
-    let n = 0;
-    for (const s of this.sockets()) {
-      const a = attOf(s);
-      if (typeof row.mv === "number" && !((a.ver || 0) >= row.mv)) continue;
-      try { s.send(JSON.stringify({ cq: [{ id: qid, c: row.c, t: row.t }] })); n++; } catch (e) {}
-    }
-    return n;
+    // One device only (relay review): two devices asleep could both apply it,
+    // since a device's duplicate check (GATE-DUP) is its own. The awake
+    // ones first, then the rest, each in pickOrder; the others get it after
+    // lateMs (row.nb) unless that device answers first.
+    const fits = (s) => !(typeof row.mv === "number" && !((attOf(s).ver || 0) >= row.mv));
+    const aw = this.awake(), rest = this.sockets().filter((s) => aw.indexOf(s) < 0);
+    const s = pickOrder(aw.filter(fits))[0] || pickOrder(rest.filter(fits))[0];
+    if (!s) return 0;
+    try { s.send(JSON.stringify({ cq: [{ id: qid, c: row.c, t: row.t }] })); } catch (e) { return 0; }
+    const now = Date.now();
+    row.nb = now + GATE_LIMITS.lateMs; row.od = attOf(s).th || "";
+    const cur = await this.st.get("q:" + qid);
+    if (cur) { cur.nb = row.nb; cur.od = row.od; await this.st.put("q:" + qid, cur); }
+    return 1;
   }
   // GATE-LIVE: wait up to ms for an awake socket (a device reconnecting)
   async waitAwake(ms) {
@@ -3854,8 +3865,10 @@ export class GateBox {
       const tp = thumbPaths(p.name, args, ans.c);
       if (tp.length) {
         const kL = await this.unwrapK(tok), links = [];
+        // relay review (CPU): the index is opened once for all the pages
+        const tIdx = kL ? await this.readFileIndex(kL, tp) : null;
         for (const tpath of tp) {
-          const fl = await this.fileLink({ path: tpath }, kL, String(request.headers.get("X-Gid") || ""), String(request.headers.get("X-Base") || ""), Date.now(), true);
+          const fl = await this.fileLink({ path: tpath }, kL, String(request.headers.get("X-Gid") || ""), String(request.headers.get("X-Base") || ""), Date.now(), true, tIdx);
           let lo = null;
           try { lo = fl.ok ? JSON.parse(fl.c) : null; } catch (e) { lo = null; }
           links.push(lo && lo.url ? { path: tpath.replace(/^\/internal\//, ""), url: lo.url, expires: lo.expires } : { path: tpath.replace(/^\/internal\//, ""), link: "none: " + String(fl.c || "").slice(0, 200) });

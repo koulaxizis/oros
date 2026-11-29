@@ -725,7 +725,11 @@ test("a device asleep in the background (6.01.02): skipped at once, a change tha
     assert.deepEqual(JSON.parse(sock.sent[n]).cq.map((x) => x.id), [JSON.parse(r.content[0].text).change_id]);
     const all = await b.st.storage.list({ prefix: "q:" });
     assert.equal(all.size, 2);
-    assert.equal([...all.values()].filter((v) => v.nb).length, 1, "a change queued with orOS asleep (not a timeout) goes to the next device at once");
+    // GATE-NOW (relay review): offered to that one device; the others get it after lateMs, that device at once when it reconnects
+    const offered = [...all.values()].find((v) => v.od);
+    assert.equal(offered.od, hex(TOK));
+    assert.equal(G.queueFor(new Map([["q:x", offered]]), Date.now(), 0, "other").length, 0);
+    assert.equal(G.queueFor(new Map([["q:x", offered]]), Date.now(), 0, hex(TOK)).length, 1);
     // any message wakes it again
     await b.box.webSocketMessage(sock, "v1");
     assert.equal(b.box.awake(Date.now()).length, 1);

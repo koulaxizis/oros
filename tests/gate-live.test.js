@@ -188,11 +188,14 @@ test("a change queued while the device reconnects is offered at once, and its re
     }, 5);
   }, close() {} };
   back.__g.lt = Date.now() - 200000;               // open but asleep: it gets no call, only the offer
-  b.socks.push(back);
+  back.__g.ver = 99000;
+  const other = { sent: [], closed: false, __g: { th: "x".repeat(64), v: 0, at: 2, ver: 90000, lt: Date.now() - 200000 }, pongAt: Date.now() - 200000, send(x) { this.sent.push(x); }, close() {} };
+  b.socks.push(back, other);
   const r = await tc("create_items", { app: "todo", items: [{ title: "x" }] });
   assert.equal(r.isError, false);
   assert.equal(r.content[0].text, '{"made":1}', "the device's own result");
   assert.equal(back.sent.filter((x) => JSON.parse(x).cq).length, 1, "offered once (GATE-NOW)");
+  assert.equal(other.sent.filter((x) => JSON.parse(x).cq).length, 0, "to one device only: the newest version first");
   assert.equal((await b.st.storage.list({ prefix: "q:" })).size, 0);
 });
 
@@ -239,4 +242,35 @@ test("GATE-LINK: a live entry is checked; thumbs' PNG pages get links", () => {
   assert.match(src, /o\.links = links;/);
   assert.match(gate, /__flink/);
   assert.match(gate, /function fileLinkNow\(/);
+});
+
+test("GATE-LINK never asks the device for Mail's, Passwords' or the Assistant's files", async () => {
+  const w = world();
+  const { b, K } = await opened(w);
+  const asked = [];
+  const live = { sent: [], closed: false, __g: { th: hex(TOK), v: 1, at: 3 }, send(x) { const q = JSON.parse(x); if (q.q) { asked.push(q.n); setTimeout(() => b.box.webSocketMessage(live, JSON.stringify({ r: q.q, ok: false, c: "no" })), 1); } }, close() {} };
+  b.socks.push(live);
+  for (const pa of ["Mail/a.png", "/internal/Passwords/v.png", "assistant/x.png"]) {
+    const r = await b.box.fileLink({ path: pa }, K, ID, "https://relay.example", Date.now(), true, null);
+    assert.equal(r.ok, false, pa);
+  }
+  assert.deepEqual(asked.filter((n) => n === "__flink"), []);
+  await b.box.fileLink({ path: "Claude/B/p1.png" }, K, ID, "https://relay.example", Date.now(), true, null);
+  assert.deepEqual(asked.filter((n) => n === "__flink"), ["__flink"], "Claude's folders do");
+});
+
+test("GATE-LINK: a live link keeps its entry sealed with K in the lk: row", async () => {
+  const w = world();
+  const { b, K } = await opened(w);
+  const ent = { p: "/internal/Claude/B/p1.png", s: 10, h: "b".repeat(64), c: ["https://dl.dropboxusercontent.com/scl/fi/abc/p?rlkey=k1"] };
+  const live = { sent: [], closed: false, __g: { th: hex(TOK), v: 1, at: 3 }, send(x) { const q = JSON.parse(x); if (q.q && q.n === "__flink") setTimeout(() => b.box.webSocketMessage(live, JSON.stringify({ r: q.q, ok: true, c: JSON.stringify(ent) })), 1); }, close() {} };
+  b.socks.push(live);
+  const r = await b.box.fileLink({ path: "Claude/B/p1.png" }, K, ID, "https://relay.example", Date.now(), true, null);
+  assert.equal(r.ok, true, r.c);
+  assert.match(JSON.parse(r.c).url, /^https:\/\/relay\.example\/gate\/f\//);
+  const rows = [...(await b.st.storage.list({ prefix: "lk:" })).values()];
+  assert.equal(rows.length, 1);
+  assert.equal(typeof rows[0].e, "string");
+  assert.ok(rows[0].e.indexOf("dropboxusercontent") < 0, "the piece links are not in plain text");
+  assert.equal(G.flinkEntry(await G.openText(K, rows[0].e), ent.p).h, ent.h);
 });
