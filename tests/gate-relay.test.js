@@ -11,6 +11,7 @@ let handle, G;
 test.before(async () => {
   ({ handle } = await import("../relay/core.js"));
   G = await import("../relay/gate.js");
+  G.GATE_LIMITS.liveMs = 0;   // GATE-LIVE has its own tests (gate-live.test.js); here a closed orOS answers at once
 });
 
 const ORIGIN = "https://useoros.online";
@@ -714,11 +715,14 @@ test("a device asleep in the background (6.01.02): skipped at once, a change tha
     assert.deepEqual([...held.keys()], ["q:" + calls[2].q]);
     // no ping answered for 150 s: the socket is asleep and gets nothing; the change waits at once
     sock.pongAt = Date.now() - 200000;
+    sock.__g.lt = Date.now() - 200000;          // GATE-LIVE: any message counts as a sign of life; none for 200 s
     const n = sock.sent.length;
     r = await tc("create_items", { app: "todo", items: [{ title: "z" }] });
     assert.match(r.content[0].text, /"queued":true/);
     assert.match(r.content[0].text, /orOS is asleep in the background/);
-    assert.equal(sock.sent.length, n, "nothing sent to the sleeping socket");
+    // GATE-NOW: no call goes to the sleeping socket; the queued change is offered to it (it runs it if it wakes)
+    assert.equal(sock.sent.length, n + 1);
+    assert.deepEqual(JSON.parse(sock.sent[n]).cq.map((x) => x.id), [JSON.parse(r.content[0].text).change_id]);
     const all = await b.st.storage.list({ prefix: "q:" });
     assert.equal(all.size, 2);
     assert.equal([...all.values()].filter((v) => v.nb).length, 1, "a change queued with orOS asleep (not a timeout) goes to the next device at once");
@@ -885,7 +889,7 @@ test("GATE-SCREEN: Layout's work with nobody at a screen waits for one, live or 
   assert.equal(rows.length, 1);
   assert.equal(rows[0].hd, 1);
   assert.match((await tc("edit_in_app", { app: "budget", commands: [] })).content[0].text, /may not change budget/);
-  assert.match((await tc("edit_in_app", { app: "layout", dry_run: true, commands: [] })).content[0].text, /dry run with orOS closed needs a copy made by a newer orOS/, "GATE-PL11: a copy without the commands");
+  assert.match((await tc("edit_in_app", { app: "layout", dry_run: true, commands: [] })).content[0].text, /dry run with orOS closed needs the commands to check against in the owner.s copy/, "GATE-PL11: a copy without the commands");
   assert.match((await tc("do_action", { app: "music" })).content[0].text, /needs orOS open/, "do_action is never kept for later");
   assert.equal((await b.st.storage.list({ prefix: "q:" })).size, 1);
   assert.equal((await tc("edit_in_app", { app: "layout", commands: [{ op: "set" }] })).isError, false);
@@ -1149,7 +1153,8 @@ test("GQ-VER: a waiting change that needs a newer orOS goes only to a device tha
   const rows = await b.st.storage.list({ prefix: "q:" });
   assert.equal(rows.get("q:" + r1.change_id).mv, 84500, "the folder question needs 8.45.00");
   assert.equal(rows.get("q:" + r2.change_id).mv, undefined);
-  const cqs = () => sock.sent.map((x) => { try { return JSON.parse(x); } catch (e) { return {}; } }).filter((o) => Array.isArray(o.cq));
+  // GATE-NOW: budget_add (no version needed) is offered at once; only the folder question counts here
+  const cqs = () => sock.sent.map((x) => { try { return JSON.parse(x); } catch (e) { return {}; } }).filter((o) => Array.isArray(o.cq) && o.cq.some((x) => x.id === r1.change_id));
   await b.box.webSocketMessage(sock, "ver:8.44.01");
   assert.equal(cqs().length, 0, "an older orOS is not offered it");
   await b.box.sendHeld([sock]);

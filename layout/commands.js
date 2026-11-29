@@ -109,14 +109,20 @@
   CATALOG.addfont = { kind: "doc", args: { family: { t: "str", max: 60 }, source: { t: "enum", v: ["free", "local"], def: "free" }, path: { t: "str", max: 600 },
     styles: { t: "list", of: { t: "str", max: 12 }, max: 4 }, collection: { t: "str", max: 60 } } };
   // framemod (Chris 2026-11-18, P0): change or remove frames by id
-  CATALOG.framemod = { kind: "doc", args: { frame: { t: "str", max: 400, req: 1 }, x: MMv(-1, 5000, -1), y: MMv(-1, 5000, -1), w: MMv(-1, 5000, -1), h: MMv(-1, 5000, -1),
+  // LY-BLEEDXY (Chris 2026-11-29): x and y reach into the bleed and slug (-1 = as it is)
+  CATALOG.framemod = { kind: "doc", args: { frame: { t: "str", max: 400, req: 1 }, x: MMv(-500, 5000, -1), y: MMv(-500, 5000, -1), w: MMv(-1, 5000, -1), h: MMv(-1, 5000, -1),
     ncol: { t: "int", lo: 0, hi: 20, def: 0 }, gut: MMv(-1, 100, -1), ins: MMv(-1, 50, -1), va: { t: "enum", v: ["", "t", "m", "b", "j"], def: "" },
     fill: { t: "color" }, nofill: { t: "bool", def: 0 }, opacity: { t: "int", lo: -1, hi: 100, def: -1 }, del: { t: "bool", def: 0 },
     // text wrap (W4b): around the frame, an ellipse, its outline or a picture's transparent edges
     wrap: { t: "enum", v: ["", "none", "box", "ell", "shape", "alpha"], def: "" }, wrap_mm: MMv(-1, 100, -1),
     // anchored in the text (W4b): the frame moves with its place in the text
     anchor: { t: "enum", v: ["", "inline", "off"], def: "" }, anchor_in: { t: "str", max: 80 }, anchor_para: { t: "int", lo: 1, hi: 99999, def: 1 },
-    anchor_at: { t: "enum", v: ["start", "end"], def: "start" } } };
+    anchor_at: { t: "enum", v: ["start", "end"], def: "start" },
+    // LY-PLACE (Chris 2026-11-29): the stacking order and the page a frame is on
+    order: { t: "enum", v: ["", "front", "back", "forward", "backward"], def: "" }, page: { t: "int", lo: 0, hi: 9999, def: 0 } } };
+  // place (LY-PLACE): a picture as a free frame on top of an existing page
+  CATALOG.place = { kind: "async", args: { path: { t: "str", max: 1024, req: 1 }, page: { t: "int", lo: 1, hi: 9999, def: 1, req: 1 },
+    x: MMv(-500, 5000, -1), y: MMv(-500, 5000, -1), w: MMv(-1, 5000, -1), h: MMv(-1, 5000, -1), fit: { t: "enum", v: ["fit", "fill"], def: "fit" } } };
   // placepage (W4b): a page of a PDF / Scribus / InDesign file as a picture frame's picture
   CATALOG.placepage = { kind: "async", args: { frame: { t: "str", max: 80, req: 1 }, path: { t: "str", max: 1024, req: 1 }, page: { t: "int", lo: 1, hi: 9999, def: 1 } } };
   // colormode (Chris 2026-11-18, P1): the document's colour after create
@@ -153,7 +159,9 @@
   // wherever they stand; their look does not change
   CATALOG.link = { kind: "doc", args: { find: { t: "str", max: 400, req: 1 }, url: { t: "str", max: 2000 }, cs: { t: "bool", def: 0 }, word: { t: "bool", def: 0 }, remove: { t: "bool", def: 0 } } };
   CATALOG.picture.args.half = { t: "enum", v: ["", "left", "right", "top", "bottom", "centre"], def: "" };
-  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "framemod", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link"];
+  // LY-PICSWAP (Chris 2026-11-29): the file inside the frames `frame` becomes `path`
+  CATALOG.picture.args.path = { t: "str", max: 1024 };
+  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "framemod", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -192,8 +200,13 @@
     "\ndefmaster: makes or changes a master by `name`: prefix 1-3 letters, base the master it is based on (its objects show under this one's; none = not based on any)" +
     "\npagesize: the pages `pages` get their own trim w × h in mm (a fold-out, a smaller insert; at least 13 mm); w 0 and h 0 = the document's size again; the PDF, the pictures and the editor follow" +
     "\nplacepage: the picture frame `frame` (an id from the frames list) gets page `page` (1 = the first) of the file `path` (a .pdf, .sla or .idml on the orOS disk inside Claude's folders), drawn at 300 ppi and shown whole; read-back says page_of" +
+    "\nplace: the picture file `path` (in Claude's folders on the orOS disk as files_list shows it, or local:<root>/…) as a free picture frame on top of everything on page `page` (1 = the first): " +
+    "x y its top-left corner in mm from the page's top-left (-1 = centred; negative down to -(bleed + slug) reaches into the bleed), w h in mm (-1 = from the picture's proportions; both -1 = the width between the margins), " +
+    "fit fit (whole picture) | fill (fills the frame); a logo, a badge or an age mark on a cover; its id is in the frames list (read_in_app), framemod moves it later" +
     "\nframemod: the frames `frame` (ids as the document's frames list shows, comma-separated; text or picture) get x y (mm from the page's top left) w h (mm; -1 = as it is), " +
     "ncol columns (0 = as it is), gut the gutter and ins the inset in mm (-1 = as it is), va t|m|b, fill #rrggbb or nofill true, opacity 0-100 (-1 = as it is); del true removes them " +
+    "(x and y may be negative, into the bleed and slug, down to -(bleed + slug) of that edge, e.g. -3 for a picture to the bleed edge; -1 exactly leaves it as it is; w and h up to the trim plus both bleeds); " +
+    "order front|back|forward|backward its place among the frames of its page; page n moves it to page n (1 = the first) at the same x and y " +
     "(a story goes with its last frame; with other frames in its chain the text flows on in them); " +
     "wrap: text of other frames goes around it: none | box (its frame) | ell (an ellipse in the frame) | shape (its outline: a path's curve, a turned box) | alpha (a picture's opaque part, its transparent edges let the text in), wrap_mm the distance in mm (-1 = as it is); " +
     "anchor inline puts the first frame `frame` (a picture or shape) into the text of `anchor_in` (a text frame id or story id) at paragraph `anchor_para` (1 = the first), anchor_at start|end of it: it then sits on the line like a big letter and moves with the text; anchor off frees it where it is" +
@@ -223,7 +236,8 @@
     "colour corrections, kept apart from the file (numbers separated by spaces; empty = as it is; values that change nothing take that correction off; applied in this order): " +
     "levels \"black white gamma [out_black out_white]\" (0-255, gamma 0.1-9.99, e.g. \"12 240 1.1\"), curves \"shadows mids highlights\" (outputs at 64 128 192, e.g. \"56 132 200\"), " +
     "bc \"brightness contrast\" (-150..150, -100..100), balance \"red green blue\" midtones -100..100, hsl \"hue saturation lightness\" (-180..180, -100..100, -100..100), gray on|off (black and white), adjust none takes every correction off; " +
-    "half left|right|top|bottom|centre: the picture fills the frame and shows that part of it (a cover spread's left half = the back cover, its right half = the front; an endpaper spread's half on one page): one picture file, nothing cut" +
+    "half left|right|top|bottom|centre: the picture fills the frame and shows that part of it (a cover spread's left half = the back cover, its right half = the front; an endpaper spread's half on one page): one picture file, nothing cut; " +
+    "path (with frame): the file inside those frames becomes this picture (a file in Claude's folders on the orOS disk as files_list shows it, or local:<root>/…); position, size, fit, crop, corners, flip, colour corrections, effects and a bleed fill (made again from the new file) stay, Undo brings the old file back" +
     "\nlink: the words `find` (exact text, cs true = same case, word true = whole words) become a clickable link to `url` (http, https or mailto; empty = the words themselves are the address: www.x.gr or x.gr/y become https://…, an e-mail address mailto:) wherever they stand in the document's text; " +
     "their style and look do not change (PDF and EPUB links; a link is never coloured or underlined by this); remove true takes the link off those words";
 
@@ -285,6 +299,11 @@
     if (steps.some(function (st) { return st.op === "images" && (st.paths || []).some(function (p) { return !/^local:/i.test(String(p).trim()) && !PRO.normPath(p); }); })) return { ok: false, err: "images: every path is a file on the orOS disk (/internal/… or as files_list shows it)" };
     if (steps.some(function (st) { return st.op === "placepage" && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "placepage: path is a file on the orOS disk (/internal/… or as files_list shows it)" };
     if (steps.some(function (st) { return st.op === "placepage" && !/\.(pdf|sla|sla\.gz|idml)$/i.test(String(st.path).trim()); })) return { ok: false, err: "placepage: path is a .pdf, .sla (or .sla.gz) or .idml file (an Affinity .af page: export it as a PDF first)" };
+    if (steps.some(function (st) { return st.op === "place" && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "place: path is a file on the orOS disk (/internal/… or as files_list shows it) or local:<root>/…" };
+    if (steps.some(function (st) { return st.op === "place" && !PRO.PIC.test(String(st.path).trim()); })) return { ok: false, err: "place: path is a picture file (.jpg, .png, .webp, .gif, .tif or the other kinds images takes)" };
+    if (steps.some(function (st) { return st.op === "picture" && st.path && !st.frame; })) return { ok: false, err: "picture with path needs frame (the ids of the picture frames whose file it replaces)" };
+    if (steps.some(function (st) { return st.op === "picture" && st.path && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "picture: path is a file on the orOS disk (/internal/… or as files_list shows it) or local:<root>/…" };
+    if (steps.some(function (st) { return st.op === "picture" && st.path && !PRO.PIC.test(String(st.path).trim()); })) return { ok: false, err: "picture: path is a picture file (.jpg, .png, .webp, .gif, .tif or the other kinds images takes)" };
     if (steps.some(function (st) { return st.op === "retext" && !st.frame && !st.story; })) return { ok: false, err: "retext needs frame or story" };
     if (steps.some(function (st) { return st.op === "table" && !st.frame && !st.story; })) return { ok: false, err: "table needs frame or story" };
     if (steps.some(function (st) { return st.op === "addfont" && st.source === "free" && !st.family; })) return { ok: false, err: "addfont source free needs family (a Fontsource family name, e.g. Carlito)" };
@@ -358,7 +377,14 @@
     if (st.op === "picture") {
       var fids = st.frame ? String(st.frame).split(/[\s,]+/).filter(Boolean) : [];
       if (!fids.length && !st.pages) return 0;
-      return PRO.setPicture(doc, fids, st.pages ? S.pageTest(st.pages) : null, { flip: st.flip, corner: st.corner >= 0 ? st.corner * PT_PER_MM : -1, fit: st.fit, adj: pictureAdj(st), half: st.half }, now);
+      // LY-PICSWAP: env.pic, the new file Layout read and stored (proassist.js)
+      var swapped = 0;
+      if (st.path) {
+        if (!env.pic) swapped = fids.filter(function (id) { var x = M.find(doc.items, id); return x && x.t === "img" && !x.lock; }).length;
+        else swapped = PRO.swapPicture(doc, fids, env.pic, env.fills || null, now);
+        if (!env.pic) return swapped;
+      }
+      return swapped + PRO.setPicture(doc, fids, st.pages ? S.pageTest(st.pages) : null, { flip: st.flip, corner: st.corner >= 0 ? st.corner * PT_PER_MM : -1, fit: st.fit, adj: pictureAdj(st), half: st.half }, now);
     }
     if (st.op === "link") return applyLink(doc, st, env, now);
     if (st.op === "masterfield") {
@@ -378,6 +404,13 @@
       if (cm) { cx.cm = cm; cx.icc = ic; } else { delete cx.cm; delete cx.icc; }
       doc.m = Math.max(now, (doc.m || 0) + 1);
       return 1;
+    }
+    if (st.op === "place") {
+      // LY-PLACE: env.pic, the picture Layout read and stored (proassist.js)
+      if (!env.pic) return M.pagesInOrder(doc)[(st.page || 1) - 1] ? 1 : 0;
+      var pid = PRO.placeFree(doc, st, env.pic, now, env.idf);
+      if (!pid && env.notes && env.notes.indexOf("noPage") < 0) env.notes.push("noPage");
+      return pid ? 1 : 0;
     }
     if (st.op === "placepage") {
       // env.page: the page Layout drew and stored (proassist.js)

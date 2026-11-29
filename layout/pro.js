@@ -578,7 +578,18 @@
       if (!it) return;
       if (st.del) { gone[it.id] = it; n++; return; }
       var set = {};
-      ["x", "y", "w", "h"].forEach(function (k) { if (st[k] >= 0 && (k === "x" || k === "y" || st[k] > 0)) set[k] = r3(Math.max(k === "w" || k === "h" ? 1 : -1e6, st[k] * MM)); });
+      // LY-BLEEDXY (Chris 2026-11-29, point 3 of the second list): x and y
+      // may go into the bleed and slug, down to −(bleed + slug) of that
+      // edge (-1 exactly still means "as it is"); w and h up to the trim
+      // plus both bleeds and slugs
+      var lim = outLimits(doc, it);
+      ["x", "y"].forEach(function (k) { if (typeof st[k] === "number" && st[k] !== -1 && st[k] > -1000) set[k] = r3(Math.max(k === "x" ? lim.x : lim.y, st[k] * MM)); });
+      ["w", "h"].forEach(function (k) { if (st[k] > 0) set[k] = r3(Math.min(k === "w" ? lim.w : lim.h, Math.max(1, st[k] * MM))); });
+      // the page it goes to (LY-PLACE): x and y stay as they are on it
+      if (st.page > 0 && !M.find(doc.masters || [], it.pg)) {
+        var tp = M.pagesInOrder(doc)[st.page - 1];
+        if (tp && tp.id !== it.pg) set.pg = tp.id;
+      }
       if (it.t === "text") {
         if (st.ncol > 0) set.cols = st.ncol;
         if (st.gut >= 0) set.gut = r3(st.gut * MM);
@@ -591,6 +602,7 @@
       Object.keys(set).forEach(function (key) { if (it[key] !== set[key]) { it[key] = set[key]; k = 1; } });
       if (st.nofill && it.fill) { delete it.fill; k = 1; }
       if (st.opacity === 100 && it.op !== undefined) { delete it.op; k = 1; }
+      if (st.order && zOrder(doc, it, st.order)) k = 1;
       if (k) { M.touch(it, now); n++; }
     });
     var ids2 = Object.keys(gone);
@@ -610,6 +622,58 @@
       });
     }
     return n;
+  }
+  // LY-BLEEDXY: how far a frame may reach out of the trim, in points:
+  // { x, y } the lowest top-left corner, { w, h } the largest size
+  function outLimits(doc, it) {
+    var order = M.pagesInOrder(doc), idx = -1;
+    for (var i = 0; i < order.length; i++) if (order[i].id === it.pg) { idx = i; break; }
+    var side = idx >= 0 ? M.sideOf(doc, idx) : "R", bl = M.bleeds(doc, side), sl = M.slugOf(doc);
+    var sz = M.pageSize(doc, idx >= 0 ? order[idx] : null);
+    return { x: -(bl.l + sl), y: -(bl.t + sl), w: sz.w + bl.l + bl.r + 2 * sl, h: sz.h + bl.t + bl.b + 2 * sl };
+  }
+  // LY-PLACE (framemod order): front | back | forward | backward among the
+  // frames of its page (and that page's side) → true if it moved
+  function zOrder(doc, it, how) {
+    var on = doc.items.filter(function (x) { return x.pg === it.pg && (!it.side || !x.side || x.side === it.side); })
+      .sort(function (a, b) { return (a.z || 0) - (b.z || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
+    var at = on.indexOf(it);
+    if (at < 0) return false;
+    var hi = on.reduce(function (a, x) { return Math.max(a, x.z || 0); }, 0), lo = on.reduce(function (a, x) { return Math.min(a, x.z || 0); }, 0);
+    if (how === "front") { if (at === on.length - 1) return false; it.z = hi + 16; return true; }
+    if (how === "back") { if (at === 0) return false; it.z = lo - 16; return true; }
+    var other = on[how === "forward" ? at + 1 : at - 1];
+    if (!other) return false;
+    var z1 = it.z || 0, z2 = other.z || 0;
+    if (z1 === z2) z2 = how === "forward" ? z1 + 1 : z1 - 1;
+    it.z = z2; other.z = z1;
+    M.touch(other, Date.now());
+    return true;
+  }
+  // LY-PLACE (Chris 2026-11-29, point 2 of the second list): a picture as a
+  // free frame on top of page `page` (1 = the first): x y w h in mm from the
+  // page's top-left corner (-1: centred; w or h -1 keeps the picture's
+  // proportions; both -1 = the width between the margins); x y may go into
+  // the bleed and slug; fit fit | fill. → the new frame's id, or ""
+  function placeFree(doc, st, pic, now, idf) {
+    var order = M.pagesInOrder(doc), pg = order[(st.page || 1) - 1];
+    if (!pg || !pic || !pic.a || !(pic.iw > 0) || !(pic.ih > 0)) return "";
+    var idx = order.indexOf(pg), side = M.sideOf(doc, idx), sz = M.pageSize(doc, pg), mg = M.margins(doc, side);
+    var w = st.w > 0 ? st.w * MM : 0, h = st.h > 0 ? st.h * MM : 0;
+    if (!w && !h) w = Math.max(36, sz.w - mg.l - mg.r);
+    if (!w) w = h * pic.iw / pic.ih;
+    if (!h) h = w * pic.ih / pic.iw;
+    var it = { id: (idf || M.newId)("it"), m: now, t: "img", pg: pg.id, x: 0, y: 0, w: 1, h: 1, a: pic.a, nm: String(pic.nm || "").slice(0, 120),
+               iw: pic.iw, ih: pic.ih, fit: st.fit === "fill" ? "fill" : "fit", ix: 0, iy: 0, isc: 1, sw: 0, z: 0 };
+    if (pic.lc) it.ext = { lc: 1 };
+    var lim = outLimits(doc, it);
+    w = Math.min(lim.w, Math.max(1, w)); h = Math.min(lim.h, Math.max(1, h));
+    it.w = r3(w); it.h = r3(h);
+    it.x = r3(typeof st.x === "number" && st.x !== -1 && st.x > -1000 ? Math.max(lim.x, st.x * MM) : (sz.w - w) / 2);
+    it.y = r3(typeof st.y === "number" && st.y !== -1 && st.y > -1000 ? Math.max(lim.y, st.y * MM) : (sz.h - h) / 2);
+    it.z = doc.items.filter(function (x) { return x.pg === pg.id; }).reduce(function (a, x) { return Math.max(a, x.z || 0); }, 0) + 16;
+    doc.items.push(it);
+    return it.id;
   }
   // Everything on a page goes (tombstones, so the deletion syncs); a
   // story goes with its last frame.
@@ -859,6 +923,46 @@
       }
       if (JSON.stringify([it.ext && it.ext.fl, it.ext && it.ext.adj, it.r, it.fit, it.w, it.h, it.isc, it.ix, it.iy]) === before) return;
       M.touch(it, now);
+      n++;
+    });
+    return n;
+  }
+  // LY-PICSWAP (Chris 2026-11-29, «Στην καρδιά του βυθού» point 3): the
+  // file inside picture frames `ids` becomes pic = { a, iw, ih, nm, lc? }
+  // (proassist.js importPath). Position, size, fit, crop, corners, flip,
+  // colour corrections and effects stay; a custom crop keeps the same
+  // shown width (and height with its own y scale); a bleed fill made by
+  // bleedfill (ext.bf) is made again from the new file when fills[id]
+  // = { a, iw, ih, need, mode } (proassist.js), else the frame goes back
+  // to the trim it had and the new picture fills it. Locked frames and
+  // other kinds are left alone. Undo is the document's (assist.js).
+  // → how many frames changed
+  function swapPicture(doc, ids, pic, fills, now) {
+    if (!pic || !pic.a || !(pic.iw > 0) || !(pic.ih > 0)) return 0;
+    var n = 0;
+    (ids || []).forEach(function (id) {
+      var it = M.find(doc.items, id);
+      if (!it || it.t !== "img" || it.lock) return;
+      var x = it.ext || {}, bf = x.bf && x.bf.src ? x.bf : null;
+      if (bf) {
+        // back to the frame as it was before the bleed fill
+        it.x = bf.x; it.y = bf.y; it.w = bf.w; it.h = bf.h;
+        it.fit = "fill"; it.ix = 0; it.iy = 0; it.isc = 1;
+        delete x.bf;
+      } else if (it.fit === "custom" && it.iw > 0 && it.ih > 0) {
+        var kx = it.iw / pic.iw;
+        it.isc = r3(Math.max(0.001, (it.isc || 1) * kx));
+        if (x.iscy > 0) x.iscy = r3(Math.max(0.001, x.iscy * it.ih / pic.ih));
+      }
+      if (it.a === pic.a && it.iw === pic.iw && it.ih === pic.ih && !bf) return;
+      it.a = pic.a; it.nm = String(pic.nm || "").slice(0, 120); it.iw = pic.iw; it.ih = pic.ih;
+      // what came from the old file goes: its wrap outline, a placed page
+      delete x.wpr; delete x.wpa; delete x.pp;
+      if (pic.lc) x.lc = 1; else delete x.lc;
+      if (Object.keys(x).length) it.ext = x; else delete it.ext;
+      var f = fills && fills[id];
+      if (bf && f && f.a) applyFill(doc, it, f, now);
+      else M.touch(it, now);
       n++;
     });
     return n;
@@ -1156,7 +1260,7 @@
     return n;
   }
 
-  var api = { setPicture: setPicture, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
+  var api = { setPicture: setPicture, swapPicture: swapPicture, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
               fullPage: fullPage, bleedTargets: bleedTargets, needPx: needPx, applyFill: applyFill, noBleed: noBleed, outline: outline, PIC: PIC,
               styleNamed: styleNamed, defStyle: defStyle, fontFor: fontFor, fontKey: fontKey, listFont: listFont, swatchFor: swatchFor, playStyles: playStyles, parseParas: parseParas, addFrame: addFrame, modFrame: modFrame, masterField: masterField, setStory: setStory, addTable: addTable, setEffects: setEffects, clearPage: clearPage, housePages: housePages, PLAY: PLAY };
   if (node) module.exports = api;

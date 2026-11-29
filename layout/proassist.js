@@ -312,6 +312,33 @@
             throw Object.assign({ path: st.path }, e && e.why ? e : { why: "unreadable" });
           });
         }
+        // LY-PICSWAP: picture with path, the new file read like a picture of
+        // `images`; a frame whose picture had a bleed fill gets one again
+        if ((st.op === "picture" && st.path) || st.op === "place") {
+          if (ctl && ctl.tick) ctl.tick(st.path);
+          var pp = isLocal(st.path) ? String(st.path).trim() : PRO.normPath(st.path);
+          if (!isLocal(pp)) {
+            var fl2 = folders();
+            if (!fl2.length) return Promise.reject({ why: "noFolders" });
+            if (PRO.pathOk(pp, fl2, false)) return Promise.reject({ why: "outside", path: st.path });
+          }
+          return importPath(pp).then(function (pic) {
+            env.pic = pic;
+            if (st.op === "place") return;           // LY-PLACE: a new frame, no bleed fill
+            var fills = {}, c4 = Promise.resolve();
+            String(st.frame || "").split(/[\s,]+/).filter(Boolean).forEach(function (id) {
+              var it = M.find(scratch.items, id), bf = it && it.t === "img" && it.ext && it.ext.bf && it.ext.bf.src ? it.ext.bf : null;
+              if (!bf) return;
+              c4 = c4.then(function () {
+                if (ctl && ctl.tick) ctl.tick();
+                LY_DOC_FOR_FILL = scratch;
+                var tmp = Object.assign({}, it, { x: bf.x, y: bf.y, w: bf.w, h: bf.h, a: pic.a, iw: pic.iw, ih: pic.ih, nm: pic.nm, fit: "fill", ix: 0, iy: 0, isc: 1, ext: {} });
+                return fillOne(tmp, bf.mode || "smart").then(function (f) { LY_DOC_FOR_FILL = null; if (f) fills[id] = f; }, function () { LY_DOC_FOR_FILL = null; });
+              });
+            });
+            return c4.then(function () { env.fills = fills; });
+          });
+        }
         if (st.op === "addfont") return addFont(st, notes, ctl || {}).then(function (e) { env.font = e; });
         if ((st.op === "defstyle" || st.op === "masterfield") && st.font && !PRO.fontFor(scratch, st.font)) {
           if (ctl && ctl.tick) ctl.tick(st.font);
@@ -331,7 +358,7 @@
     });
     return chain.then(function () { return { envs: envs, saved: saved, skipped: skipped, stopped: stopped }; });
   }
-  var FILE_OPS = { images: 1, placepage: 1, addfont: 1 };
+  var FILE_OPS = { images: 1, placepage: 1, addfont: 1, picture: 1, place: 1 };
   var SKIPPABLE = /^(notAllowedRoot|badPath|bridgePaused|needsReconnect|notHere|notThere|notFile|notFolder|unreadable|tooBig|outside|empty|noFolders|noBridge)$/;
 
   // ---------- fonts (Chris 2026-11-18: "fonts_add") ----------

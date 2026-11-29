@@ -2386,8 +2386,10 @@
   // KB-QRES (Chris 2026-11-27, Noxpress gap 11): a queued change's result,
   // as change_history shows it: applied (with the start of its answer, e.g.
   // the new board's id), late (the owner changed it since) or refused (why).
+  var QOUT_MAX = 6000;
   function qOutcome(res) {
-    var c = res && typeof res.c === "string" ? res.c.replace(/\s+/g, " ").trim().slice(0, 300) : "";
+    // GATE-DUP (Chris 2026-11-29): the whole answer (an edit's report, its saved_files), up to QOUT_MAX
+    var c = res && typeof res.c === "string" ? res.c.replace(/\s+/g, " ").trim().slice(0, QOUT_MAX) : "";
     var o = { how: res && res.ok ? "applied" : res && res.late ? "late" : "refused" };
     if (c && !(res && res.late)) o.c = c;
     return o;
@@ -2694,7 +2696,8 @@
   function pingStart(fn) {
     pingStop();
     tickFn = fn;
-    if (!tickBad && !HOST.bg && typeof Worker === "function" && typeof Blob === "function" && typeof URL !== "undefined" && URL.createObjectURL) {
+    // GATE-NOW (Chris 2026-11-29): the background host ticks in the worker too (its page timers were late)
+    if (!tickBad && typeof Worker === "function" && typeof Blob === "function" && typeof URL !== "undefined" && URL.createObjectURL) {
       try {
         if (!tickW) {
           var u = URL.createObjectURL(new Blob(["var t=0;onmessage=function(e){clearInterval(t);t=e.data>0?setInterval(function(){postMessage(0)},e.data):0;};"], { type: "text/javascript" }));
@@ -2804,6 +2807,17 @@
   }
   function ranAdd(id) { var l = ranList(); l.push({ id: id, t: Date.now() }); writeJSON(RAN_KEY, l.slice(-RAN_MAX)); }
   function ranHas(id) { return ranList().some(function (e) { return e.id === id; }); }
+  // GATE-DUP: the outcome a queued change had, kept with its entry (cut short)
+  function ranSet(id, o) {
+    if (!isObj(o)) return;
+    var keep = { how: o.how };
+    if (typeof o.c === "string") keep.c = o.c.slice(0, 1500);
+    writeJSON(RAN_KEY, ranList().map(function (e) { return e.id === id ? Object.assign({}, e, { o: keep }) : e; }));
+  }
+  function ranOut(id) {
+    var e = ranList().filter(function (x) { return x.id === id; })[0];
+    return e && isObj(e.o) && typeof e.o.how === "string" ? e.o : null;
+  }
   function ranDrop(id) { writeJSON(RAN_KEY, ranList().filter(function (e) { return e.id !== id; })); }
   function chgList() {
     var l = readJSON(CHG_KEY);
@@ -3078,7 +3092,14 @@
       if (!ok.length) return;
       return actFrame().then(function (F) {
         if (!F || typeof F.index !== "function") { ans.__ixerr = "no index on this device"; return; }
-        return F.index(ok).then(function (r) {
+        // GATE-EDITPACK (Chris 2026-11-29: a dry run refused with "copy made by
+        // an older orOS"): edit_in_app's commands go into the copy first, so a
+        // large index can no longer push them out
+        var packP = typeof F.editPack === "function" ? Promise.resolve().then(function () { return F.editPack(); }).then(function (pk) {
+          var txt = isObj(pk) && Object.keys(pk).length ? JSON.stringify(pk) : "", b = utf8Len(txt);
+          if (txt && size + b <= COPY_MAX) { ans.__edit = txt; size += b; }
+        }, function () {}) : Promise.resolve();
+        return packP.then(function () { return F.index(ok); }).then(function (r) {
           if (!r || !r.ok) { ans.__ixerr = r && r.c ? String(r.c) : "no index"; return; }
           var list = [], n = 0;
           for (var i = 0; i < r.items.length; i++) {
@@ -3098,9 +3119,7 @@
             while (list.length && size + utf8Len(txt) > COPY_MAX) { list = list.slice(0, Math.floor(list.length / 2)); txt = JSON.stringify(list); }
             if (list.length || !all.length) { ans.__hist = txt; size += utf8Len(txt); if (list.length < all.length) ans.__histpart = String(all.length); }
           }, function () {}) : Promise.resolve();
-          return hp.then(function () { return F.editPack(); }).then(function (pk) {
-            var txt = isObj(pk) && Object.keys(pk).length ? JSON.stringify(pk) : "", b = utf8Len(txt);
-            if (txt && size + b <= COPY_MAX) { ans.__edit = txt; size += b; }
+          return hp.then(function () {
             // GATE-PL10: the mockups' names, for mockup_render with orOS closed
             if (ok.indexOf("mockups") >= 0) {
               var names = [];
@@ -3164,9 +3183,16 @@
       o.cq.slice(0, 50).reduce(function (chain, it) {
         return chain.then(function () {
           if (!isObj(it) || typeof it.id !== "string") return;
-          if (ranHas(it.id)) { done.push(it.id); return; }   // done live already (answered late), or sent twice (6.01.02)
-          if (cqBusy[it.id]) return BUSY;                     // F3: its dialog is open now
+          // GATE-DUP (Chris 2026-11-29: "handled by a device (it sent no
+          // details)"): a change sent again while it still runs here (the
+          // box sends a held one on connect and again when this device says
+          // b1, and again after a new socket) waits for the first run's
+          // answer instead of being acknowledged without its outcome; one
+          // that ran already is acknowledged with the outcome it had.
+          if (cqBusy[it.id]) return BUSY;                     // F3: its dialog is open now, or it still runs
+          if (ranHas(it.id)) { var ro = ranOut(it.id); if (ro) outs[it.id] = ro; done.push(it.id); return; }   // done live already (answered late), or sent twice (6.01.02)
           ranAdd(it.id);
+          cqBusy[it.id] = 1;                                  // GATE-DUP: a second copy of it waits from now on
           return unseal(k, it.c).then(function (plain) {
             var x = JSON.parse(plain);
             if (!isObj(x) || typeof x.n !== "string") return { ok: false, c: "refused" };
@@ -3207,7 +3233,7 @@
               if (how === "no") {                       // Keep: dropped, logged, nothing deleted
                 delete cqBusy[it.id]; delete cqHeld[it.id];
                 writeJSON(LOG_KEY, pushLog(readJSON(LOG_KEY), { t: Date.now(), n: String(x.n).slice(0, 20), a: [], k: 0, ok: 0, q: 1 }));
-                outs[it.id] = { how: "declined" };
+                outs[it.id] = { how: "declined" }; ranSet(it.id, outs[it.id]);
                 return DECL;
               }
               preYes = nDel;                            // the owner just said Delete to these: no second question
@@ -3224,9 +3250,10 @@
               if (res.u) entry.u = res.u;
               writeJSON(LOG_KEY, pushLog(readJSON(LOG_KEY), entry));
               outs[it.id] = qOutcome(res);
+              ranSet(it.id, outs[it.id]);
               return res;
             });
-          }).then(function (r) { if (r !== BUSY) done.push(it.id); }, function (e) {
+          }).then(function (r) { if (r !== BUSY) { delete cqBusy[it.id]; done.push(it.id); } }, function (e) {
             delete cqBusy[it.id];
             if (e === HELD) held.push(it.id);
             else if (e !== KEEP) { done.push(it.id); if (!outs[it.id]) outs[it.id] = { how: "failed", c: String(e && e.message || e || "").slice(0, 200) }; }
@@ -3625,6 +3652,7 @@
         note: ok.length ? "Find items with search_data or app_summary (each item has a ref), then change them by ref. The owner is notified of each change and can undo it." : "The owner has not allowed any app yet (orOS › Settings › Connected services › orOS Gate)."
       }) });
     }
+    if (name === "__flink") return fileLinkNow(args);   // GATE-LINK: one file sealed for files_link now
     if (name === "__tools") {
       return actFrame().then(function (F) {
         // GL-9: a frame that did not start answers not-ok, so the relay
@@ -4780,6 +4808,43 @@
       });
     }).then(function () { fcBusy = false; fcLater(); return true; }, function () { fcBusy = false; fcLater(); return false; });
   }
+  // GATE-LINK (Chris 2026-11-29, «Στην καρδιά του βυθού» point 2: a
+  // thumbs PNG Layout had just saved was "not in the copy" for
+  // files_link): the relay asks the open device for one file of Claude's
+  // folders. It is sealed with the gate key in pieces exactly as the copy
+  // seals them (gate/filecopy.js) and put next to the copy's pieces in
+  // Dropbox; the answer is that one index entry { p, s, h, c, v }, which
+  // the relay keeps only in the link it makes. Same checks as the copy:
+  // Files allowed, not under Sensitive work or the lock, inside Claude's
+  // folders, never a secret; at most LINK_BYTES. Not logged (a read).
+  var LINK_BYTES = 64 * 1048576;
+  function fileLinkNow(a) {
+    var p = pref(), k = gateKey(), D = fcDrop();
+    if (!p.on || !k || !p.id || !fcFilesOn(p) || strictOn() || !D || locked() || !root.orosFS) {
+      return Promise.resolve({ ok: false, quiet: 1, c: "This orOS cannot make a link now (Files is not allowed, Sensitive work or the lock is on, or Dropbox is not signed in)." });
+    }
+    var gid = p.id, kRaw = keyBytes(k);
+    return Promise.all([fcMod(), claudeFiles()]).then(function (m) {
+      var FC = m[0], CF = m[1], path = CF.normPath(isObj(a) ? a.path : ""), why = CF.reach(path, CF.cleanFolders(foldersEff()));
+      if (why) return { ok: false, quiet: 1, c: why };
+      var V = root.orosVault, cloud = false;
+      try { cloud = !!(V && typeof V.isRemoteOnly === "function" && V.isRemoteOnly(path)); } catch (e) { cloud = false; }
+      return fcBytes({ p: path, cloud: cloud ? {} : null }).then(function (bytes) {
+        if (!bytes || !bytes.length) return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" is empty or not a file." };
+        if (bytes.length > LINK_BYTES) return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" is over " + (LINK_BYTES / 1048576) + " MB; a link can't carry it." };
+        return FC.sha256(bytes).then(function (h) {
+          var n = FC.count(bytes.length), links = [], chain = Promise.resolve();
+          for (var i = 0; i < n; i++) (function (i) {
+            chain = chain.then(function () { return FC.pieceName(kRaw, h, "c", i); }).then(function (nm) {
+              return FC.seal(kRaw, h, "c", i, bytes.slice(i * FC.PIECE, (i + 1) * FC.PIECE)).then(function (b) { return D.put(gid + "/" + nm, b); })
+                .then(function () { return D.share(gid + "/" + nm); }).then(function (u) { links[i] = u; });
+            });
+          })(i);
+          return chain.then(function () { return { ok: true, quiet: 1, c: JSON.stringify({ p: path, s: bytes.length, h: h, c: links, v: h.slice(0, 16) }) }; });
+        });
+      }, function () { return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" could not be read on this device." }; });
+    }).then(null, function () { return { ok: false, quiet: 1, c: "This orOS could not make the link (Dropbox did not take the file)." }; });
+  }
   // The box kept the new index: pieces no index names any more go, once
   // they are a day old (another device may still name them for a while).
   function fileCopyAck() {
@@ -4874,7 +4939,7 @@
   function callRun(sock, q, done) {
     askLast = "";
     run(q.n, q.a).then(function (res) {
-      if (res && res.ok && q.n !== "__tools") ranAdd(q.q);
+      if (res && res.ok && q.n !== "__tools" && q.n !== "__flink") ranAdd(q.q);
       // GX-4: what Claude just wrote or exported is in the files copy within
       // seconds, so files_link finds it (it was 60 s and more)
       if (res && res.ok && FRESH_COPY.indexOf(q.n) >= 0) fileCopySoon(3000);
