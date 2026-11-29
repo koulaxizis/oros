@@ -2556,6 +2556,33 @@
     }
     fMail.addEventListener("input", applyPreset);
     if (!existing) applyPreset();
+    // A server on this computer (Proton Mail Bridge, also with an address on
+    // the person's own domain, which no preset knows): 127.0.0.1 or Bridge's
+    // ports in any field set the rest, since both servers are on this
+    // computer with Bridge's ports, or neither.
+    function goLocal() {
+      fImap.value = LOCAL_HOST; fPort.value = "1143";
+      fSmtp.value = LOCAL_HOST; fSport.value = "1025";
+      touched.imap = touched.smtp = true;
+      if (!fUser.value.trim()) fUser.value = fMail.value.trim();
+      hint.textContent = t("dlg.bridge");
+    }
+    function leaveLocal(hostIn, portSel, def) {
+      if (normSrvHost(hostIn.value) !== LOCAL_HOST && LOCAL_PORTS[+portSel.value]) portSel.value = String(def);
+    }
+    fImap.addEventListener("change", function () {
+      if (normSrvHost(fImap.value) === LOCAL_HOST) { goLocal(); return; }
+      leaveLocal(fImap, fPort, 993);
+      if (normSrvHost(fSmtp.value) === LOCAL_HOST) {   // back to a provider: its own SMTP, not Bridge's
+        fSmtp.value = fImap.value.trim(); fSport.value = "465";
+        if (hint.textContent === t("dlg.bridge")) hint.textContent = "";
+      }
+    });
+    fSmtp.addEventListener("change", function () {
+      if (normSrvHost(fSmtp.value) === LOCAL_HOST) goLocal(); else leaveLocal(fSmtp, fSport, 465);
+    });
+    fPort.addEventListener("change", function () { if (LOCAL_PORTS[+fPort.value]) goLocal(); });
+    fSport.addEventListener("change", function () { if (LOCAL_PORTS[+fSport.value]) goLocal(); });
 
     var acts = el("div", "dlg-actions");
     if (existing) {

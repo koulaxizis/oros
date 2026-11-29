@@ -111,10 +111,11 @@ test("run: tiles give exactly what one whole-picture run gives (4× and 2×), al
   assert.equal(await U.run(same, { k: 1, R, infer: fakeInfer }), same);
 });
 
-test("the model: oros-models-vision, pinned by SHA-256", () => {
-  assert.match(U.MODEL.url, /^https:\/\/koulaxizis\.github\.io\/oros-models-vision\/realesrgan\/realesr-general-x4v3\.onnx$/);
+test("the model: oros-models-large (x4v3 + wdn, Noise removal), pinned by SHA-256", () => {
+  assert.match(U.MODEL.url, /^https:\/\/koulaxizis\.github\.io\/oros-models-large\/realesrgan\/realesr-general-dni-x4v3\.onnx$/);
   assert.match(U.MODEL.sha, /^[0-9a-f]{64}$/);
-  assert.equal(U.MODEL.sha, "10279d50668a171356ee5e4b4cef12d11037eb338c437d900664eb79a29159d5");
+  assert.equal(U.MODEL.sha, "39c155364114a934812922c10cd056294a39fe0ffcfeae22819a86ff79efa059");
+  assert.equal(U.MODEL.v, "realesr-general-dni-x4v3-1", "a new v: the 9.30 model on a device is replaced");
   // cutout.js keeps a file with a sha only when it matches (Web Crypto)
   const cut = read("atelier/cutout.js");
   assert.match(cut, /return spec\[name\]\.sha \? checkSha\(blob, spec\[name\]\.sha\) : blob;/);
@@ -139,8 +140,9 @@ test("wiring: loaded on first use, worker, editor step, Assistant / Claude upsca
   assert.ok(CMD.check([{ op: "upscale", f: "4", prov: "device" }]).ok);
   assert.match(CMD.check([{ op: "generate", prompt: "x", prov: "device" }]).err, /prov "device" is not allowed/);
   const ai = read("photolab/aiedit.js");
-  assert.match(ai, /if \(s\.prov === "device"\) return onDevice\(f\);/);
-  assert.match(ai, /if \(!s\.prov && !\(cf && cf\.p\.upscale\)\) return onDevice\(f\);/);
+  assert.match(ai, /if \(s\.prov === "device"\) return onDevice\(f, s\.dn\);/);
+  assert.match(ai, /if \(!s\.prov && !\(cf && cf\.p\.upscale\)\) return onDevice\(f, s\.dn\);/);
+  assert.match(ai, /return E\.run\(f, \{ dn: dn \}\);/);
   assert.match(read("assistant/assistant.js"), /if \(k === "prov" && app === "photolab" && v === "device"\) return t\("ed\.v\.prov\.device"\);/);
 });
 
@@ -161,4 +163,35 @@ test("every Enlarge string is in EN, EL and DE", () => {
   }
   // the enlarge.js keys all exist
   for (const m of read("photolab/enlarge.js").matchAll(/t\("([a-zA-Z.]+)"/g)) assert.ok(S.en[m[1]], m[1]);
+});
+
+test("Noise removal: dn 0..1 for the model, from commands, the slider and the saved value", () => {
+  assert.equal(U.DN, 0.5);
+  assert.equal(U.dnOf(0), 0); assert.equal(U.dnOf(1), 1); assert.equal(U.dnOf("0.25"), 0.25);
+  for (const bad of [undefined, null, "", NaN, -0.1, 1.5, "x"]) assert.equal(U.dnOf(bad), 0.5, String(bad));
+  // feeds: the picture always, dn only when the model takes it
+  const ort = { Tensor: function (type, data, dims) { this.type = type; this.data = data; this.dims = dims; } };
+  const px = new Float32Array(3 * 4 * 2);
+  const two = U.feeds(["input", "dn"], ort, px, 4, 2, 0.3);
+  assert.deepEqual(two.input.dims, [1, 3, 2, 4]); assert.equal(two.input.data, px);
+  assert.deepEqual(two.dn.dims, [1]); assert.ok(Math.abs(two.dn.data[0] - 0.3) < 1e-7);
+  assert.equal(U.feeds(["input", "dn"], ort, px, 4, 2).dn.data[0], 0.5);
+  assert.deepEqual(Object.keys(U.feeds(["x"], ort, px, 4, 2, 0.3)), ["x"], "a one-input model gets no dn");
+  // commands: dn 0..100, an integer
+  const CMD = require(path.join(ROOT, "photolab/commands.js"));
+  assert.ok(CMD.check([{ op: "upscale", f: "4", prov: "device", dn: 80 }]).ok);
+  assert.ok(!CMD.check([{ op: "upscale", f: "4", prov: "device", dn: 101 }]).ok);
+  // the worker and the page feed dn; the dialog has the slider and remembers it
+  assert.match(read("photolab/upscale-worker.js"), /sess\.run\(U\.feeds\(sess\.inputNames, ort, data, w, h, m\.dn\)\)/);
+  const en = read("photolab/enlarge.js");
+  assert.match(en, /w\.postMessage\(\{ op: "run", img: img, k: k, dn: dn \}, \[img\.data\.buffer\]\);/);
+  assert.match(en, /sess\.run\(U\.feeds\(sess\.inputNames, window\.ort, data, w, h, dn\)\)/);
+  assert.match(en, /var noise = PL\.ui\.range\(t\("up\.dn"\), dn0, 0, 100\);/);
+  assert.match(en, /DN_KEY = "oros-pl-up-dn"/);
+  assert.match(en, /try \{ localStorage\.setItem\(DN_KEY, String\(pct\)\); \} catch \(e\) \{\}/);
+  assert.match(en, /MODEL_MB = 10/);
+  // the Assistant names the field
+  const asst = read("assistant/assistant.js");
+  assert.equal(asst.split('"ed.f.dn":').length, 3);
+  assert.ok(read("i18n/de/assistant.js").indexOf('"ed.f.dn":') >= 0);
 });
