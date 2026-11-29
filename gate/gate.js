@@ -3524,7 +3524,30 @@
     try { return typeof root.orosAssistApps === "function" ? root.orosAssistApps() : []; } catch (e) { return []; }
   }
   function appNames(list) { var n = {}; list.forEach(function (a) { n[a.id] = a.name; }); return n; }
-  function readStore(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  function readStore(k) {
+    try {
+      var v = localStorage.getItem(k);
+      if (v === null && carryAdopt(k)) v = localStorage.getItem(k);   // SY-CA
+      return v ? JSON.parse(v) : null;
+    } catch (e) { return null; }
+  }
+  // SY-CA (2026-11-28): an app never opened on this device has the
+  // cloud's copy of its data in the sync mailbox, not under its key;
+  // orOS Gate read nothing there (Chris's PC: 0 invoices, 52 in the
+  // mailbox). Before Claude reads, the copy of each app Claude may
+  // read moves to its key (orosSync.carryAdopt; only when the key is
+  // empty, so local data is never touched).
+  function carryAdopt(k) {
+    var S = root.orosSync;
+    try { return !!(S && typeof S.carryAdopt === "function" && S.carryAdopt(k)); } catch (e) { return false; }
+  }
+  function adoptCarried(ids) {
+    ids.forEach(function (id) {
+      var key = id === "montage" ? "oros-montage" : "oros-" + id + "-data", v = null;
+      try { v = localStorage.getItem(key); } catch (e) { return; }
+      if (v === null) carryAdopt(key);
+    });
+  }
 
   var summaryP = null;
   function summary() {
@@ -3558,6 +3581,7 @@
     var p = pref();
     var all = offered(), ok = allowed(all, p.lv), names = appNames(all), okIds = ok.map(function (a) { return a.id; });
     args = isObj(args) ? args : {};
+    adoptCarried(okIds);                    // SY-CA
     if (name === "list_apps") {
       return Promise.resolve({ ok: true, a: [], k: ok.length, c: JSON.stringify({
         apps: ok.map(function (a) {
@@ -3770,8 +3794,7 @@
     var I = root.OrosInvoicesCore;
     if (!I || typeof I.seriesList !== "function") return null;
     try {
-      var raw = null;
-      try { raw = localStorage.getItem("oros-invoices-data"); } catch (e0) { raw = null; }
+      var st = readStore("oros-invoices-data"), raw = st ? JSON.stringify(st) : null;   // SY-CA: also an Invoices never opened here
       var d = typeof I.parse === "function" ? I.parse(raw) : null;
       return I.seriesList(d).filter(function (x) { return x && SER_ID.test(x.id) && (x.kind === "inv" || x.kind === "rcpt"); })
         .map(function (x) { return { id: x.id, prefix: String(x.prefix || ""), kind: x.kind }; });
@@ -4334,14 +4357,56 @@
     var f = "";
     (folders || []).forEach(function (x) { if (p.indexOf(x + "/") === 0 && x.length > f.length) f = x; });
     if (!f) return "";
+    f = fcRoot(f, p);
     var rest = p.slice(f.length + 1), i = rest.indexOf("/");
     return i > 0 ? f + "/" + rest.slice(0, i) : f;
   }
-  function fcOrder(files, folders) {
+  // GATE-HOT (Chris 2026-11-28): a granted Drive (or Drive/<computer>) is
+  // grouped by each computer folder's subfolder (Drive/<pc>/Documents/
+  // Τιμολόγια), not as one tree, so a cut drops ComfyUI, not the whole PC
+  function fcRoot(f, p) {
+    var m = /^(\/internal\/Drive)(\/[^\/]+)?$/.exec(f);
+    if (!m) return f;
+    var rest = p.slice(f.length + 1).split("/"), need = m[2] ? 1 : 2;
+    return rest.length > need ? f + "/" + rest.slice(0, need).join("/") : f;
+  }
+  // GATE-HOT: the folders Claude listed or read lately (this device, 60
+  // days, ≤ 50) go first in a cut, so a routine's folders stay in the copy
+  var FC_HOT = "oros-gate-fhot", FC_HOT_DAYS = 60;
+  function fcHotNorm(p) {
+    if (typeof p !== "string") return "";
+    p = p.trim().replace(/\/+$/, "");
+    if (!p || /(^|\/)\.\.?(\/|$)/.test(p)) return "";
+    return p.indexOf("/internal/") === 0 ? p : "/internal/" + p.replace(/^\/+/, "");
+  }
+  function fcHotAdd(name, a) {
+    if (!isObj(a)) return;
+    var p = fcHotNorm(a.path);
+    if (!p) return;
+    if (name !== "files_list") p = p.slice(0, p.lastIndexOf("/"));   // a file: its folder
+    if (!/^\/internal\/[^\/]/.test(p)) return;
+    var h = readJSON(FC_HOT), now = Date.now();
+    h = isObj(h) ? h : {};
+    h[p] = now;
+    var keep = Object.keys(h).filter(function (k) { return typeof h[k] === "number" && now - h[k] < FC_HOT_DAYS * 864e5; })
+      .sort(function (x, y) { return h[y] - h[x]; }).slice(0, 50), out = {};
+    keep.forEach(function (k) { out[k] = h[k]; });
+    writeJSON(FC_HOT, out);
+  }
+  function fcHot() {
+    var h = readJSON(FC_HOT), now = Date.now();
+    if (!isObj(h)) return [];
+    return Object.keys(h).filter(function (k) { return typeof h[k] === "number" && now - h[k] < FC_HOT_DAYS * 864e5; });
+  }
+  function fcOrder(files, folders, hot) {
     var n = {};
-    files.forEach(function (e) { var t = fcTop(e.p, folders); e.__t = t; n[t] = (n[t] || 0) + 1; });
-    files.sort(function (a, b) { return n[a.__t] - n[b.__t] || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0); });
-    files.forEach(function (e) { delete e.__t; });
+    hot = hot || [];
+    files.forEach(function (e) {
+      var t = fcTop(e.p, folders); e.__t = t; n[t] = (n[t] || 0) + 1;
+      e.__h = hot.some(function (h) { return e.p.indexOf(h + "/") === 0; }) ? 0 : 1;
+    });
+    files.sort(function (a, b) { return a.__h - b.__h || n[a.__t] - n[b.__t] || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0); });
+    files.forEach(function (e) { delete e.__t; delete e.__h; });
   }
   // the subfolders a cut left out, the biggest first
   function fcTops(files, folders) {
@@ -4374,7 +4439,7 @@
     if (utf8Len(text) > FIDX_MAX) {
       // the files of the smallest subfolders first, so a cut drops the
       // biggest trees (a ComfyUI install) and keeps Invoices and the like
-      fcOrder(idx.files, idx.f);
+      fcOrder(idx.files, idx.f, fcHot());
       var lo = 0, hi = idx.files.length, all = idx.files;
       while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); idx.files = all.slice(0, mid); if (utf8Len(JSON.stringify(fcPack(idx))) <= FIDX_MAX) lo = mid; else hi = mid - 1; }
       idx.files = all.slice(0, lo); idx.cut = all.length - lo;
@@ -4610,6 +4675,7 @@
       // GX-4: what Claude just wrote or exported is in the files copy within
       // seconds, so files_link finds it (it was 60 s and more)
       if (res && res.ok && FRESH_COPY.indexOf(q.n) >= 0) fileCopySoon(3000);
+      if (res && res.ok && FILE_READ.indexOf(q.n) >= 0) fcHotAdd(q.n, q.a);   // GATE-HOT
       // 7.48.00: a deletion this screen could not ask about (nobody here)
       // is handed back to the box, which queues it for a device on screen.
       if (res && !res.ok && askLast === "none" && (core.delCount(q.n, q.a) || q.n === "edit_in_app")) {   // TRAY-3: Layout's removals too
