@@ -968,7 +968,7 @@ orosPack("de", "photolab", {
  "step.blurFaces": "Gesichter unkenntlich machen",
  "layer.faces": "Unkenntliche Gesichter",
  "faces.bad": "der Download war beschädigt, versuche es noch einmal",
- "faces.net": "keine Verbindung für den Download"
+ "faces.net": "keine Verbindung für den Download",
  "tool.smart": "Intelligente Auswahl",
  "hint.smart": "Klicke auf ein Objekt, um es auszuwählen. Mit Umschalt fügst du ein weiteres hinzu, mit Alt nimmst du eines weg. Läuft auf diesem Gerät.",
  "menu.selSmart": "Intelligente Auswahl",
