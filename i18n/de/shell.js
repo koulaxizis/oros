@@ -1692,6 +1692,7 @@ orosPack("de", "shell", {
  "cr.firefox-translations": "Übersetzungsmodelle Griechisch ↔ Englisch, werden bei Bedarf heruntergeladen (Textwerkzeuge)",
  "cr.e5-small": "Suche nach Bedeutung auf dem Gerät, wird beim Einschalten heruntergeladen (Menüsuche, Assistent)",
  "cr.clip": "Bild-und-Wort-Modell für die Fotosuche nach Beschreibung, wird bei Bedarf heruntergeladen (Dateien › Fotos)",
+ "cr.florence2": "Bildmodell, das eine Beschreibung oder einen Alternativtext vorschlägt, wird bei Bedarf heruntergeladen (Dateien › Fotos, Writer, Layout)",
  "sos.locked": "Entsperre zuerst die Synchronisierung mit deiner Passphrase: SOS braucht sie, um die Cloud zu schließen.",
  "sos.wrongpass": "Das ist nicht deine Sync-Passphrase. Es wurde nichts gelöscht.",
  "sos.count.title": "SOS: Alles wird überall gelöscht in",
