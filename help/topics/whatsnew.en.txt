@@ -6,6 +6,9 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 ## Version 9.49.00
 - **Photo Lab: Noise removal when you enlarge with AI.** `Image` › `Enlarge with AI` has a new `Noise removal` slider: more smooths away noise and JPEG blocks, less keeps fine detail and grain. It starts at 50 % and remembers your setting. Everything still runs on your device; the first time, the model downloads again (about 10 MB).
 
+## Version 9.48.01
+- **Budget: shop money is no longer counted twice.** Bank lines imported before the shop's records were read now show in [Budget](app:budget) › `Shop records` under `Already here from the bank`; one press joins them, so each order counts once and stays in its bank account.
+
 ## Version 9.48.00
 - **Folders sync, empty ones too.** A folder you make now reaches your other devices even when nothing is in it yet, also with orOS Drive on your computer: a folder made in the orOS folder on the computer shows in orOS Files, and folders apps make (Mockups, Montage) show on the computer. Deleting a folder on one device removes it on the others only when it is empty there, so nothing inside is ever lost.
 
