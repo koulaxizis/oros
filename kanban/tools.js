@@ -924,6 +924,59 @@
     return cards.length ? { title: oneLine(x.title, MAX.name), cards: cards } : null;
   }
 
+  // KB-MOVE in the app (Chris 2026-11-29): a card to another board,
+  // into column dstColId (else the first one), at the end. Same rules
+  // as the Assistant's move (assistant/edits.js kbMoveBoard): the card
+  // keeps its id (links, attachments, the deep link and time entries
+  // follow it; tombstones are per board), the old board gets a
+  // tombstone at or after the card's mtime and the card is restamped
+  // whole after it, so every device's merge drops it there and keeps it
+  // here; the new board loses any old tombstone of it (a card moved
+  // back). Labels go by name (case and accents aside); a label the new
+  // board lacks is left off and named in `dropped`. Plan links (deps)
+  // name cards of the old board, so they go; a key that a card of the
+  // new board already uses goes too (keys are unique per board).
+  // Returns { card, col, dropped } or null (nothing changed).
+  function fold(v) {
+    return String(v == null ? "" : v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/\u03c2/g, "\u03c3").replace(/\s+/g, " ").trim();
+  }
+  function moveToBoard(src, dst, cardId, dstColId, now) {
+    if (!src || !dst || src === dst || src.id === dst.id) return null;
+    var f = findCard(src, cardId);
+    var cols = arr(dst.columns).filter(function (c) { return c && Array.isArray(c.cards); });
+    if (!f || !cols.length) return null;
+    var dest = cols[0];
+    for (var i = 0; i < cols.length; i++) if (cols[i].id === dstColId) dest = cols[i];
+    now = typeof now === "number" ? now : Date.now();
+    var card = f.card, have = labelIds(src), ids = [], dropped = [];
+    arr(card.labels).forEach(function (id) {
+      var l = have[id];
+      if (!l) return;
+      var hit = null;
+      arr(dst.labels).forEach(function (x) { if (!hit && x && fold(x.name) === fold(l.name)) hit = x; });
+      if (hit) { if (ids.indexOf(hit.id) === -1) ids.push(hit.id); }
+      else if (dropped.indexOf(l.name) === -1) dropped.push(String(l.name || ""));
+    });
+    f.col.cards.splice(f.idx, 1);
+    f.col.om = Math.max(now, (f.col.om || 0) + 1);
+    f.col.cards.forEach(function (c, k) { c.pos = k; });
+    if (!src.deleted || typeof src.deleted !== "object") src.deleted = {};
+    var tomb = Math.max(now, src.deleted[card.id] || 0, card.mtime || 0);
+    src.deleted[card.id] = tomb;
+    if (dst.deleted && typeof dst.deleted === "object") delete dst.deleted[card.id];
+    card.labels = ids;
+    delete card.deps;
+    if (card.key && arr(dst.columns).some(function (c) {
+      return arr(c && c.cards).some(function (x) { return x && x.key === card.key; });
+    })) delete card.key;
+    M.stampCard(card, null, tomb + 1);
+    dest.cards.push(card);
+    dest.om = Math.max(card.mtime, (dest.om || 0) + 1);
+    dest.cards.forEach(function (c, k) { c.pos = k; });
+    return { card: card, col: dest, dropped: dropped };
+  }
+
   // Every attachment file name any card of the state still points at.
   function usedFiles(state) {
     var used = {};
@@ -947,7 +1000,7 @@
     boardCsv: boardCsv, csvCell: csvCell, packBoard: packBoard, isPackage: isPackage, parsePackage: parsePackage, boardMd: boardMd,
     PKG_KIND: PKG_KIND, templateFromBoard: templateFromBoard, boardFromTemplate: boardFromTemplate,
     builtinList: builtinList, builtinBoard: builtinBoard, usedFiles: usedFiles, asNew: asNew,
-    asCards: asCards, ADD_MAX: ADD_MAX
+    asCards: asCards, ADD_MAX: ADD_MAX, moveToBoard: moveToBoard
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root && root.document) root.OrosKanbanTools = api;

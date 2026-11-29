@@ -3,6 +3,31 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.53.00
+- **Music mood pages play again:** Jamendo's song search answers with nothing at the moment, so a mood page now takes the same mood from Audius until Jamendo is back.
+- **Find artists on Bandcamp and SoundCloud by name:** with the Bandcamp and SoundCloud players on, typing an artist's name in Search finds their Bandcamp albums and their SoundCloud, also when the address is not their name (through Wikidata), and they play here with one tap.
+
+## Version 9.52.00
+- **Kanban: move a card to another column or board.** Right-click a card (on a phone or tablet, press and hold it) and pick another column under `Move to`, or `Another board…` to choose a board and a column. The card's window has the same `Move to…` under `Column`. The card keeps its notes, subtasks, dates, attachments and links; `Undo` brings it back.
+
+## Version 9.51.00
+- **Assistant: the local AI answers again.** A model on your computer (orOS's own Local AI or your own Ollama) now gets only what the apps you name need, so a request fits what it can read: about 10,000 tokens instead of 60,000. Name the app in your question («In Kanban…»); without one it works with To-Do, Calendar, Notes, Kanban, Budget and Contacts. If the model reads only part of a request or answers nothing, the Assistant says so. Greek requests to act are recognised also without accents, and «Done?» after an action goes to the model for actions again. With orOS's next Setup, Portable and USB, its Ollama reads 16,000 tokens at once, keeps two models loaded from 24 GB of memory, and uses the processor's own graphics with `Use the graphics card` on.
+
+## Version 9.50.00
+- **Claude can mark an invoice paid from outside orOS.** Claude records a payment on an invoice that is already in Invoices by its number as printed (for example one issued at timologisi.online), also with orOS closed: it waits and is applied when orOS opens. You get the usual notice and can undo it. Claude also finds your items more reliably when this device's storage is nearly full.
+
+## Version 9.49.00
+- **Photo Lab: Noise removal when you enlarge with AI.** `Image` › `Enlarge with AI` has a new `Noise removal` slider: more smooths away noise and JPEG blocks, less keeps fine detail and grain. It starts at 50 % and remembers your setting. Everything still runs on your device; the first time, the model downloads again (about 10 MB).
+
+## Version 9.48.01
+- **Budget: shop money is no longer counted twice.** Bank lines imported before the shop's records were read now show in [Budget](app:budget) › `Shop records` under `Already here from the bank`; one press joins them, so each order counts once and stays in its bank account.
+
+## Version 9.48.00
+- **Folders sync, empty ones too.** A folder you make now reaches your other devices even when nothing is in it yet, also with orOS Drive on your computer: a folder made in the orOS folder on the computer shows in orOS Files, and folders apps make (Mockups, Montage) show on the computer. Deleting a folder on one device removes it on the others only when it is empty there, so nothing inside is ever lost.
+
+## Version 9.47.03
+- **Proton Mail Bridge with your own domain.** In the Mail account form, writing 127.0.0.1 as the server (or choosing port 1143 or 1025) now fills in both of Proton Mail Bridge's servers and ports for you, also for a Proton address on your own domain.
+
 ## Version 9.47.02
 - **Claude and the Assistant see apps you never opened on that device.** Data of an app you never opened on a device waited in the sync mailbox there, so orOS Gate and the Assistant on that device saw nothing (for example 0 invoices in Billing on the computer that answers Claude, while all of them were synced). Now they take that synced copy into the app before they read it. Nothing is lost or changed on your other devices.
 
