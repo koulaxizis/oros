@@ -14847,3 +14847,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** notifications.js, settings/settings.js, settings/core.js, i18n/de/settings.js, help/topics/notifications.{en,el}.txt, i18n/de/help/topics/notifications.txt, settings/help.{en,el}.txt, i18n/de/help/settings.txt, tests/notif-os.test.js (new), tests/applock.test.js, tests/settings.test.js; whatsnew EN/EL; shell.js.
 - **Tests:** full suite; tests/notif-os.test.js (real shell at 127.0.0.1:47800, fake launcher: tray only when not looking, private text hidden/allowed, catch-up/transient/switch off stay in orOS, 503 fallback, background host bye); Settings card at 360 px EL and 1280 px EN. Launcher: Go tests incl. real D-Bus and `TestWindowsNotifyTrayClick` on the Windows runner.
 - **Not tested:** a real Windows/Linux desktop notification, the background host on Christos's PC (needs the next orOS Setup, after v0.9.11), real phone, Safari.
+
+### 2026-11-29 — 9.47.01 — Download page: orOS for Mac (MAC-1, #1344; launcher oros-portable #59)
+- **Why:** Chris 2026-11-28 16:19Z (thread «🔌 orOS για Mac»): «Να προστεθεί και στη σελίδα λήψεων»; the Mac launcher itself is oros-portable #59 (unsigned .app/.dmg, card «Ναι, χωρίς υπογραφή», CI-only check «Φτιάξ' το, έλεγχος CI»).
+- **What:** download/index.html gets an orOS for Mac card in EN (`#mac`, after the installer card) and EL (`#mac-el`): macOS 11+, Apple Silicon/Intel, menu bar app, Chromium-family window or Safari, Proton Mail Bridge, Drive mirrored folders, first open (Sequoia: Open Anyway; 11–14: right-click › Open), the Terminal install line (`code.fp`, wraps at 360 px), what is missing on the Mac; iPhone/iPad Add to Home Screen. Badge "Coming soon"/«Σύντομα» until the Portable release carries orOS-<ver>-mac.dmg/.zip/install-mac.sh, then "Available"/«Διαθέσιμο».
+- **Files:** download/index.html; whatsnew EN/EL; shell.js.
+- **Tests:** full suite; the page at 360 px and 1280 px EN/EL (no horizontal overflow). Launcher: Go tests and scripts/test-mac.sh on the macOS 15 runner.
+- **Not tested:** a real Mac (nobody has one), the download links before the Portable release.
