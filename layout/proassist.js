@@ -123,11 +123,12 @@
     else if (st.sort === "name") list.sort();
     return Promise.resolve(list);
   }
-  function importPath(path) {
+  // keep (LY-FULL): the original pixels instead of MAX_SIDE
+  function importPath(path, keep) {
     return readBytes(path).then(function (blob) {
       if (blob.size > MAX_BYTES) throw { why: "tooBig", path: path };
       var name = path.replace(/\\/g, "/").slice(path.replace(/\\/g, "/").lastIndexOf("/") + 1);
-      return A.importFile(new File([blob], name, { type: blob.type || "" })).then(function (r) { return { a: r.id, iw: r.w, ih: r.h, nm: name, lc: isLocal(path) ? 1 : 0 }; });
+      return A.importFile(new File([blob], name, { type: blob.type || "" }), keep ? { keep_full: 1 } : undefined).then(function (r) { return { a: r.id, iw: r.w, ih: r.h, nm: name, lc: isLocal(path) ? 1 : 0 }; });
     }, function (e) { throw { why: isLocal(path) ? localWhy(e) : "unreadable", path: path }; });
   }
 
@@ -283,7 +284,7 @@
               c2 = c2.then(function () {
                 if (ctl && ctl.signal && ctl.signal.aborted) return;
                 if (ctl && ctl.tick) ctl.tick(p);
-                return importPath(p).then(function (x) { pics.push(x); if (ctl && ctl.tick) ctl.tick(); });
+                return importPath(p, st.keep_full).then(function (x) { pics.push(x); if (ctl && ctl.tick) ctl.tick(); });
               });
             });
             return c2.then(function () { env.pics = pics; });
@@ -322,7 +323,7 @@
             if (!fl2.length) return Promise.reject({ why: "noFolders" });
             if (PRO.pathOk(pp, fl2, false)) return Promise.reject({ why: "outside", path: st.path });
           }
-          return importPath(pp).then(function (pic) {
+          return importPath(pp, st.keep_full).then(function (pic) {
             env.pic = pic;
             if (st.op === "place") return;           // LY-PLACE: a new frame, no bleed fill
             var fills = {}, c4 = Promise.resolve();

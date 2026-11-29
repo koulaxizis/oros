@@ -975,7 +975,7 @@
     var doc = LY.doc;
     if (!doc || !window.LayoutPro) return;
     LY.openDialog(t("links.title"), function (body, close) {
-      var small = window.LY_SLA ? function (it) { return window.LY_SLA.shrunk(it, LY.A.MAX_SIDE); } : null;
+      var small = window.LY_SLA ? function (it) { return window.LY_SLA.shrunk(it, LY.A.OLD_SIDE); } : null;
       var list = window.LayoutPro.links(doc, LY.A.isMissing, R.effectivePpi, 200, small);
       var labels = M.pageLabels(doc), miss = list.filter(function (x) { return x.state === "missing" || x.state === "empty"; }).length;
       var nSmall = list.filter(function (x) { return x.state === "small"; }).length;

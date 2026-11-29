@@ -124,7 +124,7 @@ test("shrunk(): a picture imported before the fix is found, and Find pictures pl
   const L = PRO.links(doc, () => false, R.effectivePpi, 200, (it) => S.shrunk(it, 3500));
   assert.equal(L[0].state, "small");
   const io = read("layout/io.js");
-  assert.match(io, /var fill = function \(it\) \{ return it\.t === "img" && it\.nm && \(!it\.a \|\| !!\(window\.LY_SLA && window\.LY_SLA\.shrunk\(it, A\.MAX_SIDE\)\)\); \};/);
+  assert.match(io, /var fill = function \(it\) \{ return it\.t === "img" && it\.nm && \(!it\.a \|\| !!\(window\.LY_SLA && window\.LY_SLA\.shrunk\(it, A\.OLD_SIDE\)\)\); \};/);
   assert.match(io, /var r = fill\(it\) \? got\[nameKey\(it\.nm\)\] : null;/);
   const pn = read("layout/panels.js");
   assert.match(pn, /if \(\(miss \|\| nSmall\) && LY\.io\.relinkPick\)/);

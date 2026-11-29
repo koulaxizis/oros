@@ -484,9 +484,27 @@
   }
   // "#1a6fb0" (or a swatch's name) → a swatch id; a new RGB swatch is
   // made for a colour the document does not have.
+  // ink (Γ6): a swatch's name, cmyk(c,m,y,k) in % (a CMYK swatch, made
+  // once) or #rrggbb (an RGB one) → its id, "" = none
+  function inkOf(v) {
+    var s = String(v == null ? "" : v).trim(), m = /^cmyk\(([\d.]+),([\d.]+),([\d.]+),([\d.]+)\)$/i.exec(s.replace(/\s+/g, ""));
+    if (m) { var c = [m[1], m[2], m[3], m[4]].map(Number); return c.every(function (x) { return isFinite(x) && x >= 0 && x <= 100; }) ? { mode: "cmyk", v: c } : null; }
+    var h = /^#?([0-9a-f]{6})$/i.exec(s);
+    if (h) { var hex = h[1].toLowerCase(); return { mode: "rgb", v: [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4), 16)], hex: hex }; }
+    return null;
+  }
   function swatchFor(doc, v, now) {
     var hit = styleNamed(doc.swatches, v);
     if (hit) return hit.id;
+    var ink = inkOf(v);
+    if (ink && ink.mode === "cmyk") {
+      var sameK = (doc.swatches || []).filter(function (w) { return w.mode === "cmyk" && w.v && w.v.length === 4 && w.v.every(function (x, i) { return Math.abs(x - ink.v[i]) < 0.05; }); })[0];
+      if (sameK) return sameK.id;
+      var kid = "sw-k" + ink.v.map(function (x) { return String(Math.round(x * 10)); }).join("x");
+      doc.swatches = doc.swatches || [];
+      if (!doc.swatches.some(function (w) { return w.id === kid; })) doc.swatches.push({ id: kid, m: now, name: "C" + ink.v.join(" "), mode: "cmyk", v: ink.v });
+      return kid;
+    }
     var m = /^#?([0-9a-f]{6})$/i.exec(String(v).trim());
     if (!m) return "";
     var hex = m[1].toLowerCase(), rgb = [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4), 16)];
@@ -561,6 +579,7 @@
                cols: st.ncol || 1, gut: r3((st.gut >= 0 ? st.gut : 5) * MM), ins: r3((st.ins > 0 ? st.ins : 0) * MM), va: vaOf(st.va), sw: 0 };
     if (st.fill) { var f = swatchFor(doc, st.fill, now); if (f) it.fill = f; }
     if (st.opacity >= 0 && st.opacity < 100) it.op = st.opacity;
+    if (typeof st.rot === "number" && rotOf(st.rot)) it.rot = rotOf(st.rot);   // Γ4: e.g. a spine's title, 90 or -90
     doc.items.push(it);
     return { id: id, story: sid };
   }
@@ -598,6 +617,7 @@
       }
       if (st.fill) { var f = swatchFor(doc, st.fill, now); if (f) set.fill = f; }
       if (st.opacity >= 0) set.op = st.opacity;
+      if (typeof st.rot === "number" && st.rot > -999 && rotOf(st.rot) !== (it.rot || 0)) set.rot = rotOf(st.rot);   // Γ4: around the frame's centre (x y w h stay)
       var k = 0;
       Object.keys(set).forEach(function (key) { if (it[key] !== set[key]) { it[key] = set[key]; k = 1; } });
       if (st.nofill && it.fill) { delete it.fill; k = 1; }
@@ -668,6 +688,22 @@
     });
     return { doc: out, n: n };
   }
+  // swatch (Γ6): a swatch `name` made, or changed to `value` (cmyk(...) or #rrggbb) → 0 | 1
+  function setSwatch(doc, st, now) {
+    var ink = inkOf(st.value), name = String(st.name || "").replace(/\s+/g, " ").trim().slice(0, 60);
+    if (!ink || !name) return 0;
+    doc.swatches = doc.swatches || [];
+    var sw = styleNamed(doc.swatches, name);
+    if (sw) {
+      if (sw.mode === ink.mode && JSON.stringify(sw.v) === JSON.stringify(ink.v)) return 0;
+      sw.mode = ink.mode; sw.v = ink.v.slice(); M.touch(sw, now);
+      return 1;
+    }
+    doc.swatches.push({ id: M.newId("sw"), m: now, name: name, mode: ink.mode, v: ink.v.slice() });
+    return 1;
+  }
+  // rot (Γ4): degrees → (-180, 180], one decimal
+  function rotOf(v) { var a = ((+v % 360) + 360) % 360; if (a > 180) a -= 360; return Math.round(a * 10) / 10; }
   function outLimits(doc, it) {
     var order = M.pagesInOrder(doc), idx = -1;
     for (var i = 0; i < order.length; i++) if (order[i].id === it.pg) { idx = i; break; }
@@ -703,6 +739,7 @@
     if (!pg || !pic || !pic.a || !(pic.iw > 0) || !(pic.ih > 0)) return "";
     var idx = order.indexOf(pg), side = M.sideOf(doc, idx), sz = M.pageSize(doc, pg), mg = M.margins(doc, side);
     var w = st.w > 0 ? st.w * MM : 0, h = st.h > 0 ? st.h * MM : 0;
+    if (st.fit === "frame" && w && h) h = 0;                   // frame: the frame takes the picture's proportions
     if (!w && !h) w = Math.max(36, sz.w - mg.l - mg.r);
     if (!w) w = h * pic.iw / pic.ih;
     if (!h) h = w * pic.ih / pic.iw;
@@ -1303,7 +1340,7 @@
     return n;
   }
 
-  var api = { setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
+  var api = { setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, setSwatch: setSwatch, inkOf: inkOf, rotOf: rotOf, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
               fullPage: fullPage, bleedTargets: bleedTargets, needPx: needPx, applyFill: applyFill, noBleed: noBleed, outline: outline, PIC: PIC,
               styleNamed: styleNamed, defStyle: defStyle, fontFor: fontFor, fontKey: fontKey, listFont: listFont, swatchFor: swatchFor, playStyles: playStyles, parseParas: parseParas, addFrame: addFrame, modFrame: modFrame, masterField: masterField, setStory: setStory, addTable: addTable, setEffects: setEffects, clearPage: clearPage, housePages: housePages, PLAY: PLAY };
   if (node) module.exports = api;

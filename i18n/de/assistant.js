@@ -1020,7 +1020,7 @@ orosPack("de", "assistant", {
  "ed.v.source.free": "Freie Schriften (Fontsource)",
  "ed.v.source.local": "Ein lokaler Ordner",
  "ed.f.out": "gespeichert in",
- "ed.f.corner": "Eckenradius (mm)", "ed.f.picture.path": "neue Bilddatei", "ed.op.place.layout": "Bild auf einer Seite", "ed.f.framemod.page": "auf Seite", "ed.note.noPage": "Eine in den Befehlen genannte Seite wurde nicht gefunden.",
+ "ed.f.corner": "Eckenradius (mm)", "ed.f.picture.path": "neue Bilddatei", "ed.op.place.layout": "Bild auf einer Seite", "ed.op.swatch": "Farbfeld", "ed.f.value": "Wert", "ed.f.keep_full": "Bild in voller Größe", "ed.f.framemod.page": "auf Seite", "ed.note.noPage": "Eine in den Befehlen genannte Seite wurde nicht gefunden.",
  "ed.v.flip.hv": "in beide Richtungen",
  "ed.v.fit.frame": "Rahmen an das Bild",
  "ed.f.adjust": "Farbkorrekturen",

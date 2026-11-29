@@ -893,7 +893,7 @@
 
   // A free Scribus placement imported before 7.96.01 from a picture
   // stored smaller than its original (a side at `max`, the assets'
-  // MAX_SIDE) and not changed since: its scale is still LOCALSC, so it
+  // limit then, assets OLD_SIDE) and not changed since: its scale is still LOCALSC, so it
   // draws too small. Find pictures with the original places it again
   // (and placePicture with the original's size sets ext.ow: done).
   function shrunk(it, max) {
