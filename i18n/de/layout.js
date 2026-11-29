@@ -1418,6 +1418,7 @@ orosPack("de", "layout", {
  "as.bad": "Die Anfrage des Assistenten konnte nicht gelesen werden. Nichts wurde geändert.",
  "as.undone": "Die Änderung des Assistenten wurde rückgängig gemacht.",
  "as.changed": "Diese Dokumente wurden inzwischen geändert, daher wurde die Änderung des Assistenten nicht rückgängig gemacht.",
+ "as.pagesBack": "Die Dokumente wurden inzwischen geändert, daher kamen nur die Seiten zurück, die der Assistent entfernt hatte ({n}); die neuere Arbeit bleibt.",
  "as.gone": "Es gibt nichts mehr rückgängig zu machen.",
  "rc.op.pages": "Seiten hinzufügen",
  "rc.op.delpages": "Seiten entfernen",

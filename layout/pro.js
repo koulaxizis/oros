@@ -625,6 +625,49 @@
   }
   // LY-BLEEDXY: how far a frame may reach out of the trim, in points:
   // { x, y } the lowest top-left corner, { w, h } the largest size
+  // GATE-ONCE (Chris 2026-11-29 A1): Undo of an Assistant change after the
+  // document changed since. The pages the change removed (in `before`,
+  // gone from `cur`) come back with their frames, stories and guides, at
+  // their old places among the pages still there; nothing else in `cur`
+  // changes. → { doc, n: pages brought back } (doc a copy; n 0 = none)
+  function pagesBack(cur, before, now) {
+    var out = JSON.parse(JSON.stringify(cur)), n = 0;
+    if (!before || !Array.isArray(before.pages)) return { doc: out, n: 0 };
+    var have = {}, gone = {};
+    out.pages.forEach(function (p) { have[p.id] = 1; });
+    before.pages.forEach(function (p) { if (!have[p.id]) gone[p.id] = 1; });
+    if (!Object.keys(gone).length) return { doc: out, n: 0 };
+    out.tombs = out.tombs || {};
+    var back = function (coll, x) { var c = JSON.parse(JSON.stringify(x)); delete out.tombs[c.id]; M.touch(c, now); coll.push(c); };
+    var items = {}, stories = {}, guides = {};
+    out.items.forEach(function (it) { items[it.id] = 1; });
+    (out.stories || []).forEach(function (st) { stories[st.id] = 1; });
+    (out.guides || []).forEach(function (g) { guides[g.id] = 1; });
+    before.pages.forEach(function (p) { if (gone[p.id]) { back(out.pages, p); n++; } });
+    before.items.forEach(function (it) {
+      if (!gone[it.pg] || items[it.id]) return;
+      back(out.items, it);
+      if (it.t === "text" && it.story && !stories[it.story]) {
+        var st = (before.stories || []).filter(function (x) { return x.id === it.story; })[0];
+        if (st) { out.stories = out.stories || []; back(out.stories, st); stories[st.id] = 1; }
+      }
+    });
+    (before.guides || []).forEach(function (g) { if (gone[g.pg] && !guides[g.id]) { out.guides = out.guides || []; back(out.guides, g); } });
+    // their old places: after the page that came before them then
+    var bo = M.pagesInOrder(before).map(function (p) { return p.id; });
+    var order = M.pagesInOrder(cur).map(function (p) { return p.id; });
+    bo.forEach(function (id, i) {
+      if (!gone[id]) return;
+      var at = 0;
+      for (var j = i - 1; j >= 0; j--) { var k = order.indexOf(bo[j]); if (k >= 0) { at = k + 1; break; } }
+      order.splice(at, 0, id);
+    });
+    order.forEach(function (id, i) {
+      var p = M.find(out.pages, id);
+      if (p && p.pos !== (i + 1) * 1024) { p.pos = (i + 1) * 1024; M.touch(p, now); }
+    });
+    return { doc: out, n: n };
+  }
   function outLimits(doc, it) {
     var order = M.pagesInOrder(doc), idx = -1;
     for (var i = 0; i < order.length; i++) if (order[i].id === it.pg) { idx = i; break; }
@@ -1260,7 +1303,7 @@
     return n;
   }
 
-  var api = { setPicture: setPicture, swapPicture: swapPicture, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
+  var api = { setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
               fullPage: fullPage, bleedTargets: bleedTargets, needPx: needPx, applyFill: applyFill, noBleed: noBleed, outline: outline, PIC: PIC,
               styleNamed: styleNamed, defStyle: defStyle, fontFor: fontFor, fontKey: fontKey, listFont: listFont, swatchFor: swatchFor, playStyles: playStyles, parseParas: parseParas, addFrame: addFrame, modFrame: modFrame, masterField: masterField, setStory: setStory, addTable: addTable, setEffects: setEffects, clearPage: clearPage, housePages: housePages, PLAY: PLAY };
   if (node) module.exports = api;

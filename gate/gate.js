@@ -2765,6 +2765,7 @@
     sock.onmessage = function (ev) {
       if (typeof ev.data !== "string" || ev.data === "pong") return;
       if (ev.data.indexOf('{"hi"') === 0) { onHi(ev.data); return; }
+      if (ev.data.indexOf('{"clmr"') === 0) { onClaim(ev.data); return; }   // GATE-ONCE
       if (ev.data.indexOf('{"lv"') === 0) { onLv(ev.data); return; }
       if (ev.data.indexOf('{"lf"') === 0) return;   // TRAY-2 computer folders: removed (LOCAL-GONE)
       if (ev.data.indexOf('{"upd"') === 0) { onUpd(); return; }
@@ -2790,7 +2791,34 @@
     var o;
     try { o = JSON.parse(text); } catch (e) { return; }
     if (isObj(o) && typeof o.hi === "number" && isFinite(o.hi)) hiOff = Date.now() - o.hi;
+    if (isObj(o) && typeof o.hi === "number") hiCl = o.cl === 1;   // GATE-ONCE: this box answers claims
   }
+  // ---- GATE-ONCE (Chris 2026-11-29, «Στην καρδιά του βυθού» A1): the
+  // change TiG334… was held here for the screen at 15:07, applied by the
+  // tray host at 15:09 and run again here at 15:54 when orOS came to the
+  // front, deleting a finished cover spread. Before a waiting change runs,
+  // this device claims it in the box; "no" (another device ran or runs
+  // it, or it was cancelled) drops this device's copy; no answer keeps it
+  // waiting. A box that does not answer claims (older relay) is not asked.
+  var hiCl = false, CLAIM_MS = 15000, clmWait = {};
+  function onClaim(text) {
+    var o;
+    try { o = JSON.parse(text); } catch (e) { return; }
+    if (!isObj(o) || typeof o.clmr !== "string" || !clmWait[o.clmr]) return;
+    var f = clmWait[o.clmr];
+    delete clmWait[o.clmr];
+    f(o.ok === 1 ? "ok" : "no");
+  }
+  function claimQ(sock, id) {
+    if (!hiCl) return Promise.resolve("ok");
+    return new Promise(function (done) {
+      var timer = setTimeout(function () { if (clmWait[id]) { delete clmWait[id]; done("wait"); } }, CLAIM_MS);
+      clmWait[id] = function (how) { clearTimeout(timer); done(how); };
+      try { if (sock.readyState !== 1) throw new Error("closed"); sock.send(JSON.stringify({ clm: id })); }
+      catch (e) { clearTimeout(timer); delete clmWait[id]; done("wait"); }
+    });
+  }
+  var CLAIMED = { claimed: 1 };
   // A fresh socket after a sleep: the box sends the changes that waited
   // meanwhile, and it counts this device awake again.
   function renew() {
@@ -3172,14 +3200,27 @@
     if (!ids.length || !ws || ws.readyState !== 1 || document.visibilityState !== "visible") return;
     applyQueue(ws, JSON.stringify({ cq: ids.map(function (id) { return cqHeld[id]; }) }));
   }
+  // GATE-ORDER (A2): one batch after the other, each in the order Claude
+  // asked; a files_write sent alone a moment before the edit that uses
+  // its file finishes before that edit starts.
+  var qRun = Promise.resolve();
   function applyQueue(sock, text, fin) {
+    qRun = qRun.then(function () {
+      return new Promise(function (next) {
+        var ended = false;
+        function end(d) { if (ended) return; ended = true; try { if (fin) fin(d); } finally { next(); } }
+        try { applyQueueNow(sock, text, !!fin, end); } catch (e) { end(); }
+      });
+    });
+  }
+  function applyQueueNow(sock, text, hasFin, fin) {
     var o, k = gateKey();
-    try { o = JSON.parse(text); } catch (e) { if (fin) fin(); return; }
-    if (!isObj(o) || !Array.isArray(o.cq) || !k || !pref().on) { if (fin) fin(); return; }
+    try { o = JSON.parse(text); } catch (e) { fin(); return; }
+    if (!isObj(o) || !Array.isArray(o.cq) || !k || !pref().on) { fin(); return; }
     // GATE-INBOX: the box notes that this orOS took them (delivered)
-    if (!fin) { try { if (sock.readyState === 1) sock.send(JSON.stringify({ cqd: o.cq.slice(0, 50).map(function (it) { return isObj(it) ? String(it.id) : ""; }).filter(Boolean) })); } catch (e) {} }
+    if (!hasFin) { try { if (sock.readyState === 1) sock.send(JSON.stringify({ cqd: o.cq.slice(0, 50).map(function (it) { return isObj(it) ? String(it.id) : ""; }).filter(Boolean) })); } catch (e) {} }
     queueSettled(function () { whenOpen(function () {
-      var done = [], files = false, held = [], outs = {};   // KB-QRES: outs = what became of each, for change_history
+      var done = [], files = false, held = [], outs = {}, mine = {};   // KB-QRES: outs = what became of each, for change_history; mine: claimed here (GATE-ONCE)
       o.cq.slice(0, 50).reduce(function (chain, it) {
         return chain.then(function () {
           if (!isObj(it) || typeof it.id !== "string") return;
@@ -3236,10 +3277,16 @@
                 outs[it.id] = { how: "declined" }; ranSet(it.id, outs[it.id]);
                 return DECL;
               }
-              preYes = nDel;                            // the owner just said Delete to these: no second question
-              if (preset === "yes" && x.n === "files_delete") preFd = 1;   // GATE-INBOX: and files_delete's own question
-              askLast = "";
-              return run(x.n, x.a, { at: at, q: 1 }).then(function (res) { preYes = 0; preCf = ""; preFd = 0; return res; }, function (e) { preYes = 0; preCf = ""; preFd = 0; throw e; });
+              // GATE-ONCE: only the device whose claim the box takes runs it
+              return claimQ(sock, it.id).then(function (cl) {
+                if (cl === "no") { delete cqHeld[it.id]; delete cqBusy[it.id]; throw CLAIMED; }
+                if (cl !== "ok") { ranDrop(it.id); throw KEEP; }
+                mine[it.id] = 1;
+                preYes = nDel;                            // the owner just said Delete to these: no second question
+                if (preset === "yes" && x.n === "files_delete") preFd = 1;   // GATE-INBOX: and files_delete's own question
+                askLast = "";
+                return run(x.n, x.a, { at: at, q: 1 });
+              }).then(function (res) { preYes = 0; preCf = ""; preFd = 0; return res; }, function (e) { preYes = 0; preCf = ""; preFd = 0; throw e; });   // (claim, then run)
             }).then(function (res) {
               if (res === DECL) return res;
               delete cqBusy[it.id];
@@ -3255,7 +3302,12 @@
             });
           }).then(function (r) { if (r !== BUSY) { delete cqBusy[it.id]; done.push(it.id); } }, function (e) {
             delete cqBusy[it.id];
-            if (e === HELD) held.push(it.id);
+            if (e === HELD) {
+              held.push(it.id);
+              // GATE-ONCE: held after this device claimed it (nobody answered here): the claim goes back
+              if (mine[it.id]) { try { if (sock.readyState === 1) sock.send(JSON.stringify({ clm: it.id, rel: 1 })); } catch (x) {} }
+            }
+            else if (e === CLAIMED) ranDrop(it.id);            // GATE-ONCE: another device has it, or it is gone: nothing sent back, nothing kept
             else if (e !== KEEP) { done.push(it.id); if (!outs[it.id]) outs[it.id] = { how: "failed", c: String(e && e.message || e || "").slice(0, 200) }; }
           });   // never in a loop
         });
@@ -3274,7 +3326,7 @@
         changed();
         copySoon(2000);
         if (files) fileCopySoon(60000);
-        if (fin) fin(done);
+        fin(done);
       });
     }); });
   }
@@ -4011,13 +4063,18 @@
   // "none" (nobody at this screen: hidden, locked, the background host,
   // or no answer in 20 s). A live deletion that ends "none" is not
   // refused: onCall answers __held and the box queues it for a screen.
-  function askDelete(n) {
-    if (preYes && n <= preYes) { preYes = 0; askLast = "yes"; return Promise.resolve(true); }   // 7.44.00: a queued deletion the owner confirmed a moment ago
+  // GATE-ONCE (A1): opt.stale = the documents changed after Claude asked
+  // ([names]): always asked, whatever the count and any earlier yes.
+  function askDelete(n, opt) {
+    var stale = isObj(opt) && Array.isArray(opt.stale) ? opt.stale.filter(function (x) { return typeof x === "string"; }).slice(0, 5) : [];
+    if (!stale.length && preYes && n <= preYes) { preYes = 0; askLast = "yes"; return Promise.resolve(true); }   // 7.44.00: a queued deletion the owner confirmed a moment ago
     return new Promise(function (ok) {
       var settled = false, wrap = null;
       function end(v, how) { if (settled) return; settled = true; askLast = how; if (wrap) wrap.remove(); ok(v); }
       if (away() || document.visibilityState !== "visible" || (root.orosLock && root.orosLock.isLocked && root.orosLock.isLocked())) { end(false, "none"); return; }
-      wrap = dialog(tr("gate.del.title"), tr("gate.del.body").replace("{n}", String(n)), "", tr("gate.del.no"), tr("gate.del.yes"),
+      var body = tr("gate.del.body").replace("{n}", String(n));
+      if (stale.length) body += "\n\n" + tr("gate.del.stale").replace("{docs}", stale.map(function (x) { return "\u201c" + x.slice(0, 80) + "\u201d"; }).join(", "));
+      wrap = dialog(tr("gate.del.title"), body, "", tr("gate.del.no"), tr("gate.del.yes"),
         function () { end(false, "no"); }, function () { end(true, "yes"); });
       setTimeout(function () { end(false, "none"); }, 20000);
     });
@@ -4985,7 +5042,7 @@
       if (typeof p.hold === "number" && p.hold > now) return "The owner paused Claude's changes until " + new Date(p.hold).toISOString() + ". Nothing was done.";
       return "";
     },
-    askDelete: function (n) { return askDelete(n); },
+    askDelete: function (n, opt) { return askDelete(n, opt); },
     // GATE-FILES: every delete of files is asked on the device, with the names.
     askFiles: function (names) { return askFiles(names); },
     // GATE-INBOX: Settings › orOS Gate › Waiting approvals

@@ -4713,6 +4713,18 @@
   }
   // The stored arguments → { ok, app, docs, steps, pv } (checked again
   // and counted again whenever the card is drawn before Apply).
+  // A command that takes things away (pages, frames, tracks, a symbol)
+  function editRemoves(s) {
+    return !!s && (s.op === "remove" || s.op === "delpages" || s.op === "deltrack" || (s.op === "framemod" && s.del === true) || (s.op === "symbol" && s.act === "delete"));
+  }
+  // GATE-ONCE: the names of the plan's documents changed after `at`
+  function editStale(p, at) {
+    var src = editSource(p.app), full = (src.full && src.full.docs) || [], out = [];
+    (p.docs || []).forEach(function (d) {
+      full.forEach(function (x) { if (x && x.id === d.id && typeof x.m === "number" && x.m > at + 1000) out.push(String(d.name || x.name || "").slice(0, 80)); });
+    });
+    return out;
+  }
   function editPlan(args, apps) {
     var cats = editCats(apps), n = C.normEdit(args, cats);
     if (!n.ok) return n;
@@ -12793,8 +12805,12 @@
         dv.note = "Nothing was changed. Pictures, fonts and files are read only when the commands run, so a missing file or font shows then.";
         return { ok: true, a: [p.app], k: 0, c: name + ": " + JSON.stringify(dv) };
       }
-      var removes = p.steps.some(function (s) { return s.op === "remove" || s.op === "delpages" || s.op === "deltrack"; });
-      var askP = !own && removes && p.pv.n > 5 && typeof g.askDelete === "function" ? Promise.resolve(g.askDelete(p.pv.n)) : Promise.resolve(true);
+      var removes = p.steps.some(editRemoves);
+      // GATE-ONCE (Chris 2026-11-29 A1): a queued change that removes
+      // things from a document changed after Claude asked is always asked
+      // on the device, whatever its size (nobody at the screen: it waits)
+      var stale = !own && removes && gateAt ? editStale(p, gateAt) : [];
+      var askP = !own && removes && (p.pv.n > 5 || stale.length) && typeof g.askDelete === "function" ? Promise.resolve(g.askDelete(Math.max(1, p.pv.n), stale.length ? { stale: stale } : undefined)) : Promise.resolve(true);
       return askP.then(function (yes) {
         if (!yes) return { ok: false, c: "The owner did not confirm removing " + p.pv.n + " things on the device; nothing was changed." };
         var ui = { key: attId() };

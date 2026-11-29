@@ -131,3 +131,26 @@ test("framemod: negative x y into the bleed and slug, order and page", () => {
   assert.equal(CMD.apply(d, steps([{ op: "framemod", frame: "it-t", page: 3 }])[0], { now: 56 }), 1);
   assert.equal(it().pg, M.pagesInOrder(d)[2].id);
 });
+
+// GATE-ONCE (Chris 2026-11-29 A1): Undo after the document changed since
+test("pagesBack: the pages a change removed come back in their places, newer work stays", () => {
+  const d = PRO.makeDoc(steps([{ op: "create", title: "Βυθός", w: 140, h: 210, n: 4 }])[0], 10);
+  const o = M.pagesInOrder(d);
+  d.items.push({ id: "it-sp", m: 1, t: "img", pg: o[2].id, x: 0, y: 0, w: 10, h: 10, a: OLD, iw: 1, ih: 1, fit: "fit", ix: 0, iy: 0, isc: 1, z: 2 });
+  const before = JSON.parse(JSON.stringify(d));
+  assert.equal(CMD.apply(d, steps([{ op: "delpages", first: 3, last: 4 }])[0], { now: 50 }), 2);
+  assert.equal(d.pages.length, 2);
+  // the owner works on afterwards: a new frame on page 1
+  d.items.push({ id: "it-new", m: 60, t: "img", pg: o[0].id, x: 5, y: 5, w: 10, h: 10, a: NEW, iw: 1, ih: 1, fit: "fit", ix: 0, iy: 0, isc: 1, z: 3 });
+  const pb = PRO.pagesBack(d, before, 70);
+  assert.equal(pb.n, 2);
+  assert.deepEqual(M.pagesInOrder(pb.doc).map((p) => p.id), o.map((p) => p.id), "in their old places");
+  assert.ok(M.find(pb.doc.items, "it-sp"), "their frames too");
+  assert.ok(M.find(pb.doc.items, "it-new"), "newer work stays");
+  assert.equal(pb.doc.tombs[o[2].id], undefined, "no tombstone keeps them away");
+  assert.ok(M.find(pb.doc.pages, o[2].id).m >= 70, "newer than the deletion, so a sync keeps them");
+  assert.equal(PRO.pagesBack(pb.doc, before, 80).n, 0, "nothing more to bring back");
+  const as = read("layout/assist.js");
+  assert.match(as, /var pb = P\.pagesBack\(d, s\.before, now0\);/);
+  assert.match(as, /back\(key, \{ ok: 1, part: 1, pages: nb \}\);/);
+});
