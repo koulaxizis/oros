@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.39.00
+- **Workouts counts your reps with the camera.** In a running [workout](app:fitness), `Count with camera` counts squats, push-ups, curls and more, and `Time with camera` times a plank. The picture stays on your device; only the number goes into the set, and you can always change it.
+
 ## Version 9.38.01
 - **The Light show keeps the beat.** When orOS was behind another window and the next song started, the [Light show](app:wallpaper) wallpaper moved on its own for that song. It now follows the music as soon as you are back.
 
