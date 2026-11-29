@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.43.00
+- **Your theme stays when an older orOS syncs.** A phone, USB stick or computer with an older orOS no longer sends its default theme over the one you picked elsewhere; it keeps your choice and shows it once it is updated.
+- **A notice when another device is newer.** When another device has choices this orOS does not know yet, a notice says so with Update now.
+
 ## Version 9.42.00
 - **Describe a picture on your device.** [Files](app:files) › Photos (Details › Description), Writer (Insert image) and Layout (an image frame's Description) suggest a short description, also as alt text for e-books. You check and save it; Photos descriptions sync and the search finds them. The model (about 275 MB) downloads once after you say yes, and pictures never leave the device.
 
