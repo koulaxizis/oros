@@ -220,8 +220,9 @@
       "em.tagBtn": "Bandcamp and SoundCloud", "em.tagOpen": "{g}: artists on Bandcamp and SoundCloud",
       "em.tagSub": "Artists with this genre on MusicBrainz. A badge shows who has Bandcamp or SoundCloud; their page plays it.",
       "em.checking": "Looking for their Bandcamp and SoundCloud pages…",
+      "em.qOff": "Turn on the Bandcamp and SoundCloud players to find {q} there too.", "em.qNone": "Nothing on Bandcamp or SoundCloud under the name {q}. If the artist uses another address, paste it here.", "em.qHow": "Found by the exact name. If this is not the artist you mean, paste their address here.",
       "s.emb": "Bandcamp and SoundCloud players",
-      "s.embHint": "Paste a Bandcamp or SoundCloud link (or type it in Search) and it plays here, in the service's own player. Like it or add it to a playlist like any song. The service sees what you play, as on its own site; a Bandcamp page is read once through the orOS relay to find its player. It is not in the queue, has no equalizer, does not play offline and stops when Music closes.",
+      "s.embHint": "Type an artist's name in Search (looked up as name.bandcamp.com and soundcloud.com/name), or paste a Bandcamp or SoundCloud link, and it plays here, in the service's own player. Like it or add it to a playlist like any song. The service sees what you play, as on its own site; a Bandcamp page is read once through the orOS relay to find its player. It is not in the queue, has no equalizer, does not play offline and stops when Music closes.",
       "src.moby": "mobygratis: Moby's free instrumentals for your own non-commercial videos, films and remixes, under its own licence. Opens the site; it does not play here.",
       "fl.sort.dig": "Deep dig: rarely played, best rated (Internet Archive)",
       "fl.ll": "Lossless only (FLAC)",
@@ -552,8 +553,9 @@
       "em.tagBtn": "Bandcamp και SoundCloud", "em.tagOpen": "{g}: καλλιτέχνες στο Bandcamp και στο SoundCloud",
       "em.tagSub": "Καλλιτέχνες με αυτό το είδος στο MusicBrainz. Ένα σήμα δείχνει ποιος έχει Bandcamp ή SoundCloud· η σελίδα του τα παίζει.",
       "em.checking": "Ψάχνω τις σελίδες τους στο Bandcamp και στο SoundCloud…",
+      "em.qOff": "Ενεργοποίησε τους players του Bandcamp και του SoundCloud για να βρεις εκεί και το {q}.", "em.qNone": "Τίποτα στο Bandcamp ή στο SoundCloud με το όνομα {q}. Αν ο καλλιτέχνης έχει άλλη διεύθυνση, επικόλλησέ την εδώ.", "em.qHow": "Βρέθηκε με το ακριβές όνομα. Αν δεν είναι ο καλλιτέχνης που εννοείς, επικόλλησε εδώ τη διεύθυνσή του.",
       "s.emb": "Players του Bandcamp και του SoundCloud",
-      "s.embHint": "Επικόλλησε έναν σύνδεσμο Bandcamp ή SoundCloud (ή γράψ' τον στην Αναζήτηση) και παίζει εδώ, στον δικό του player της υπηρεσίας. Βάλ' τον στα αγαπημένα ή σε λίστα όπως κάθε τραγούδι. Η υπηρεσία βλέπει τι ακούς, όπως και στον δικό της ιστότοπο· μια σελίδα του Bandcamp διαβάζεται μία φορά μέσω του relay του orOS για να βρεθεί ο player της. Δεν μπαίνει στην ουρά, δεν έχει ισοσταθμιστή, δεν παίζει εκτός σύνδεσης και σταματά όταν κλείσει το Music.",
+      "s.embHint": "Γράψε το όνομα ενός καλλιτέχνη στην Αναζήτηση (αναζητείται ως όνομα.bandcamp.com και soundcloud.com/όνομα) ή επικόλλησε έναν σύνδεσμο Bandcamp ή SoundCloud, και παίζει εδώ, στον δικό του player της υπηρεσίας. Βάλ' τον στα αγαπημένα ή σε λίστα όπως κάθε τραγούδι. Η υπηρεσία βλέπει τι ακούς, όπως και στον δικό της ιστότοπο· μια σελίδα του Bandcamp διαβάζεται μία φορά μέσω του relay του orOS για να βρεθεί ο player της. Δεν μπαίνει στην ουρά, δεν έχει ισοσταθμιστή, δεν παίζει εκτός σύνδεσης και σταματά όταν κλείσει το Music.",
       "src.moby": "mobygratis: δωρεάν ορχηστρικά του Moby για τα δικά σου μη εμπορικά βίντεο, ταινίες και remix, με δική του άδεια. Ανοίγει τον ιστότοπο· δεν παίζει εδώ.",
       "fl.sort.dig": "Βαθύ σκάψιμο: σπάνια ακουσμένα, τα καλύτερα πρώτα (Internet Archive)",
       "fl.ll": "Μόνο lossless (FLAC)",
@@ -2825,6 +2827,62 @@
     } catch (x) {}
     return { dark: dark, color: col };
   }
+  // MU-EMB3: a name typed in Search -> that artist's Bandcamp page
+  // (name.bandcamp.com, read once through the relay; its grid carries
+  // every album's player id) and SoundCloud page (soundcloud.com/name,
+  // through SoundCloud's own oEmbed). Neither can be searched, so only
+  // the addresses of the exact name are tried, after typing stops.
+  function emLookup(q) {
+    var slugs = C.nameSlugs(q), out = { bc: [], sc: [] }, fails = 0, asks = 0;
+    var one = function (i) {
+      var slug = slugs[i];
+      if (!slug || (i > 0 && out.bc.length && out.sc.length)) return Promise.resolve();
+      var scU = "https://soundcloud.com/" + slug;
+      asks += 2;
+      var bc = out.bc.length ? Promise.resolve() : emFetch("https://" + slug + ".bandcamp.com/", "text/html", "relay").then(function (html) {
+        var b = C.bcBand(html, slug);
+        if (b) out.bc.push(b);
+      }, function () { fails++; });
+      var sc = out.sc.length || !C.embedUrl(scU) ? Promise.resolve() : emFetch(C.scOembedUrl(scU), "application/json").then(function (txt) {
+        var j = null;
+        try { j = JSON.parse(txt); } catch (x) {}
+        var r = C.scParse(j, scU);
+        if (r) { if (!r.a) r.a = r.t; out.sc.push(r); }
+      }, function () { /* 404 = no such page */ });
+      return Promise.all([bc, sc]).then(function () { return one(i + 1); });
+    };
+    return one(0).then(function () {
+      if (!out.bc.length && !out.sc.length && fails && fails * 2 >= asks) { var e = new Error("net"); e.code = "net"; throw e; }
+      return out;
+    });
+  }
+  function emSearch(box, q) {
+    var sec = section(box, t("em.tagBtn"));
+    if (!prefs.emb) {
+      var p = el("div", "o-note");
+      p.appendChild(el("span", "dim small", t("em.qOff", { q: q })));
+      p.appendChild(button(t("em.turnOn0"), "pill small-pill", function () { prefs.emb = true; savePrefs(); renderKeepScroll(); }));
+      sec.appendChild(p);
+      return;
+    }
+    if (onlineQ !== q) { sec.appendChild(el("p", "dim small o-note", t("o.wait"))); return; }
+    var k = "emq|" + C.nameSlugs(q).join(","), f = feed(k, fOne(function () { return emLookup(q); }));
+    if (oneStatus(sec, k, "Bandcamp / SoundCloud")) return;
+    var r = f.extra;
+    r.bc.forEach(function (b) {
+      sec.appendChild(el("h3", "sub-h", t("em.onBc") + " · " + b.n));
+      var cb = el("div", "cards");
+      b.items.slice(0, 60).forEach(function (x) {
+        cb.appendChild(card(cover(x.art, x.t, ""), x.t, [t("em.bc"), t(x.vi === "track" ? "kind.single" : "kind.album")].join(" · "), function () { embedPlay(x); }));
+      });
+      sec.appendChild(cb);
+    });
+    if (r.sc.length) {
+      sec.appendChild(el("h3", "sub-h", t("em.onSc")));
+      sec.appendChild(rowList(r.sc, { src: { kind: "song", id: r.sc[0].k, n: r.sc[0].t } }));
+    }
+    sec.appendChild(el("p", "dim small o-note", r.bc.length || r.sc.length ? t("em.qHow") : t("em.qNone", { q: q })));
+  }
   function embedClose() {
     var d = $("emb");
     if (d) d.remove();
@@ -3246,6 +3304,7 @@
       var cp = el("div", "cards"); pls.forEach(function (p) { cp.appendChild(plCard(p)); }); box.appendChild(cp);
     }
     if (SV && q.length >= 2 && !fOn) serverResults(box, q);
+    if (!fOn && C.nameSlugs(q).length) emSearch(box, q);
     if (A && O && q.length >= 2 && !fOn) mbResults(box, q);
     if (openOn() && q.length >= 2) onlineResults(box, q);
   }

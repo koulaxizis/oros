@@ -1113,6 +1113,71 @@
     var p = e.u.split("/");
     return normRef({ k: "em:" + hash(e.u), s: "em", u: e.u, vi: "sc", t: p.pop().replace(/-/g, " "), a: p[3] });
   }
+  // MU-EMB3: a name typed in Search -> the addresses a band of that
+  // name would have (name.bandcamp.com, soundcloud.com/name): the name
+  // run together, and with hyphens when it has several words. Neither
+  // service can be searched, so only these exact addresses are tried.
+  function nameSlugs(q) {
+    if (typeof q !== "string") return [];
+    q = q.trim();
+    if (q.length < 2 || q.length > 60 || /[\/:@]/.test(q)) return [];
+    var w = fold(q).replace(/&/g, " and ").split(/[^a-z0-9]+/).filter(Boolean);
+    if (!w.length || w.length > 6) return [];
+    var out = [w.join("")];
+    if (w.length > 1) out.push(w.join("-"));
+    return out.filter(function (x, i) { return x.length >= 2 && x.length <= 63 && out.indexOf(x) === i; });
+  }
+  // A Bandcamp artist's own page (name.bandcamp.com, read once through
+  // the relay) -> { n name, u, art?, items [refs] }: every album and
+  // song in its grid, each with the player id the grid carries, so no
+  // further page is read. A page that is itself one release (an artist
+  // with one album) gives that release. Anything else -> null.
+  function bcBand(html, slug) {
+    if (typeof html !== "string" || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(slug || "")) return null;
+    var base = "https://" + slug + ".bandcamp.com";
+    var ou = metaOf(html, "og:url").split(/[?#]/)[0].replace(/\/+$/, "").toLowerCase();
+    if (ou.indexOf(base) !== 0) return null;
+    var ty = metaOf(html, "og:type"), name = clean(metaOf(html, "og:title"), 200), art = metaOf(html, "og:image");
+    var band = { n: name || slug, u: base, items: [] };
+    if (EM_ART.test(art)) band.art = art;
+    if (ty === "album" || ty === "song") {
+      var one = bcParse(html, ou);
+      if (!one) return null;
+      band.n = one.a || band.n;
+      band.items.push(one);
+      return band;
+    }
+    if (ty !== "band") return null;
+    var seen = {};
+    var add = function (vi, id, path, title, img, by) {
+      id = String(id);
+      if (!/^\d{1,15}$/.test(id) || seen[vi + id] || band.items.length >= 200) return;
+      var e = embedUrl(base + path);
+      if (!e || e.kind !== "bc" || e.vi !== vi) return;
+      var r = { k: "em:" + hash(e.u), s: "em", u: e.u, vi: vi, ai: id, t: clean(deEnt(title || ""), 200) || "?", a: clean(by || "", 200) || band.n };
+      if (vi === "album") r.al = r.t;
+      if (typeof img === "string" && EM_ART.test(img)) r.art = img;
+      r = normRef(r);
+      if (r) { seen[vi + id] = 1; band.items.push(r); }
+    };
+    var re = /<li\s+data-item-id="(album|track)-(\d{1,15})"[\s\S]{0,600}?<a\s+href="(\/(?:album|track)\/[a-z0-9-]{1,200})"[\s\S]{0,800}?<\/li>/gi, m;
+    while ((m = re.exec(html))) {
+      var blk = m[0];
+      var im = /data-original="([^"]+)"/.exec(blk) || /<img\s+src="([^"]+)"/.exec(blk);
+      var tm = /<p class="title">([\s\S]{0,600}?)<\/p>/.exec(blk);
+      var tt = tm ? tm[1].replace(/<span class="artist-override">[\s\S]*?<\/span>/g, "").replace(/<[^>]*>/g, " ") : "";
+      var bm = tm && /<span class="artist-override">([\s\S]{0,300}?)<\/span>/.exec(tm[1]);
+      add(m[1].toLowerCase(), m[2], m[3].toLowerCase(), tt, im && im[1], bm ? deEnt(bm[1].replace(/<[^>]*>/g, " ")) : "");
+    }
+    var ci = /data-client-items="([^"]{2,400000})"/.exec(html), list = null;
+    if (ci) { try { list = JSON.parse(deEnt(ci[1])); } catch (x) {} }
+    if (Array.isArray(list)) list.forEach(function (x) {
+      if (!x || (x.type !== "album" && x.type !== "track") || typeof x.page_url !== "string") return;
+      var img = /^\d{1,15}$/.test(String(x.art_id)) ? "https://f4.bcbits.com/img/a" + x.art_id + "_2.jpg" : "";
+      add(x.type, x.id, x.page_url.toLowerCase(), String(x.title || ""), img, typeof x.artist === "string" ? x.artist : "");
+    });
+    return band.items.length ? band : null;
+  }
   function scOembedUrl(pageUrl) { return "https://soundcloud.com/oembed?format=json&url=" + encodeURIComponent(pageUrl); }
   // The player's address. o = { dark: bool, color: "rrggbb", small: bool
   // (a phone: a Bandcamp album without its track list, a SoundCloud
@@ -1355,7 +1420,7 @@
   }
 
   var api = {
-    VERSION: "1.9.0", DATA_VER: DATA_VER, LIM: LIM, GENRES: GENRES, REPEAT: REPEAT, AUDIO_EXT: AUDIO_EXT,
+    VERSION: "1.10.0", DATA_VER: DATA_VER, LIM: LIM, GENRES: GENRES, REPEAT: REPEAT, AUDIO_EXT: AUDIO_EXT,
     clean: clean, fold: fold, hash: hash, newId: newId, decodeLegacy: decodeLegacy, looksGreek: looksGreek, utf16: utf16,
     sniffImage: sniffImage, genreName: genreName, fromName: fromName, stem: stem,
     id3Size: id3Size, parseId3v2: parseId3v2, parseId3v1: parseId3v1, mp3Duration: mp3Duration,
@@ -1369,7 +1434,7 @@
     qRepeat: qRepeat, qCycleRepeat: qCycleRepeat, qAddNext: qAddNext, qAddLast: qAddLast, qRemoveUp: qRemoveUp,
     qClearUp: qClearUp, qJump: qJump, qUpcoming: qUpcoming,
     albums: albums, artists: artists, genres: genres, folderView: folderView, sortTracks: sortTracks, search: search,
-    words: words, matches: matches, resolver: resolver, refOf: refOf, itemOf: itemOf, isRemote: isRemote, isServer: isServer, embedUrl: embedUrl, isEmbed: isEmbed, embedKind: embedKind, bcParse: bcParse, scParse: scParse, scBare: scBare, scOembedUrl: scOembedUrl, embedSrc: embedSrc, embedHeight: embedHeight, embedGrows: embedGrows, addPlay: addPlay, fmtTime: fmtTime,
+    words: words, matches: matches, resolver: resolver, refOf: refOf, itemOf: itemOf, isRemote: isRemote, isServer: isServer, embedUrl: embedUrl, isEmbed: isEmbed, embedKind: embedKind, bcParse: bcParse, scParse: scParse, scBare: scBare, scOembedUrl: scOembedUrl, nameSlugs: nameSlugs, bcBand: bcBand, embedSrc: embedSrc, embedHeight: embedHeight, embedGrows: embedGrows, addPlay: addPlay, fmtTime: fmtTime,
     byTrackNo: byTrackNo, collator: collator,
     parseLrc: parseLrc, lrcAt: lrcAt, lrclibPick: lrclibPick,
     EQ_HZ: EQ_HZ, EQ_PRESETS: EQ_PRESETS, SLEEP_MIN: SLEEP_MIN, normSound: normSound, rgFactor: rgFactor, eqPreamp: eqPreamp,
