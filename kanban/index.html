@@ -73,6 +73,7 @@
       <!-- K1: move the card to another column (runs that column's rules) -->
       <label for="c-col" data-i18n="card.col">Column</label>
       <select id="c-col"></select>
+      <button type="button" id="c-move" class="ghost" data-i18n="move.title">Move to…</button>
 
       <label for="c-notes" data-i18n="card.notes">Notes</label>
       <textarea id="c-notes" rows="4"></textarea>
@@ -251,6 +252,30 @@
       </menu>
     </form>
   </dialog>
+
+  <!-- KB-MOVE: a card to another column or board (right-click / long-press › Another board…, or Move to… in the card) -->
+  <dialog id="dlg-move">
+    <form method="dialog" id="move-form" autocomplete="off">
+      <h3 data-i18n="move.title">Move to…</h3>
+      <div class="dlg-hint" id="mv-card"></div>
+
+      <label for="mv-board" data-i18n="move.board">Board</label>
+      <select id="mv-board"></select>
+
+      <label for="mv-col" data-i18n="card.col">Column</label>
+      <select id="mv-col"></select>
+      <div class="dlg-hint" id="mv-note" hidden></div>
+
+      <menu>
+        <span class="spacer"></span>
+        <button type="button" id="mv-cancel" data-i18n="move.cancel">Cancel</button>
+        <button type="submit" id="mv-go" data-i18n="move.go">Move</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <!-- KB-MOVE: card menu (right-click, long-press) -->
+  <div id="card-menu" role="menu" hidden></div>
 
   <!-- Undo / feedback toast -->
   <div id="toast" role="status"></div>

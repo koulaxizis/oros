@@ -806,6 +806,7 @@ input, textarea, select {
   box-shadow: 0 1px 2px var(--shadow);
   touch-action: pan-y;           /* vertical scroll passes through;
                                     horizontal pointer moves = ours (drag) */
+  -webkit-touch-callout: none;   /* KB-MOVE: a long press opens our menu */
 }
 .card:hover { border-color: var(--accent); }
 
@@ -1857,3 +1858,24 @@ dialog label.chk.sel select { flex: 1; min-width: 0; width: auto; }
 .ap-box > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .ap-box[open] > summary { margin-bottom: 6px; }
 #c-ap .dlg-hint { margin-top: 4px; }
+
+/* KB-MOVE: the card's menu (right-click, long press) */
+#card-menu {
+  position: fixed;
+  z-index: 950;
+  width: 240px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px var(--shadow);
+  padding: 6px;
+}
+#card-menu .mp-item { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#card-menu .mp-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#mv-card { margin: -4px 0 4px; overflow-wrap: anywhere; }
+@media (pointer: coarse) {
+  #card-menu .mp-item { min-height: 44px; }
+}

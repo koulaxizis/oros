@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 53755 of 53804 (99%)
+- Strings: 53785 of 53834 (99%)
 - Help pages: 164 of 164 (100%)
 - Shown in the language list: yes
 
@@ -16,7 +16,7 @@ en and el); translators change them there, not in a pack.
 
 | App | Translated | Strings |
 |---|---|---|
-| assistant | 99% | 2709 / 2710 |
+| assistant | 99% | 2710 / 2711 |
 | atelier | 100% | 1559 / 1559 |
 | aura | 100% | 84 / 84 |
 | automations | 100% | 337 / 337 |
@@ -28,7 +28,7 @@ en and el); translators change them there, not in a pack.
 | bookmarks | 100% | 235 / 235 |
 | breakout | 100% | 56 / 56 |
 | bubble | 100% | 54 / 54 |
-| budget | 100% | 1184 / 1184 |
+| budget | 100% | 1188 / 1188 |
 | calculator | 100% | 170 / 170 |
 | calendar | 100% | 650 / 650 (49 in the code) |
 | capture | 100% | 67 / 67 |
@@ -80,7 +80,7 @@ en and el); translators change them there, not in a pack.
 | household | 100% | 142 / 142 |
 | invoices | 100% | 693 / 693 |
 | jigsaw | 100% | 90 / 90 |
-| kanban | 97% | 379 / 387 |
+| kanban | 97% | 391 / 399 |
 | labels | 100% | 88 / 88 |
 | layout | 100% | 2035 / 2035 |
 | library | 100% | 330 / 330 |
@@ -117,7 +117,7 @@ en and el); translators change them there, not in a pack.
 | pet | 100% | 106 / 106 |
 | petcare | 100% | 390 / 390 |
 | petworld | 100% | 256 / 256 |
-| photolab | 100% | 1008 / 1008 |
+| photolab | 100% | 1010 / 1010 |
 | pixel | 100% | 101 / 101 |
 | plants | 100% | 236 / 236 |
 | podcasts | 100% | 349 / 349 |
@@ -139,7 +139,7 @@ en and el); translators change them there, not in a pack.
 | rps | 100% | 60 / 60 |
 | scanpdf | 100% | 558 / 558 |
 | scores | 100% | 147 / 147 |
-| settings | 100% | 2192 / 2192 |
+| settings | 100% | 2203 / 2203 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
 | shell | 100% | 1722 / 1722 |
