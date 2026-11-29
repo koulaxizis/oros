@@ -1127,6 +1127,61 @@
     if (w.length > 1) out.push(w.join("-"));
     return out.filter(function (x, i) { return x.length >= 2 && x.length <= 63 && out.indexOf(x) === i; });
   }
+  // More addresses to try when the exact name has no page (MU-EMB3b):
+  // "the" added or dropped, and the usual endings (band, music, official).
+  function nameMore(q) {
+    var ex = nameSlugs(q);
+    if (!ex.length) return [];
+    var w = fold(q).replace(/&/g, " and ").split(/[^a-z0-9]+/).filter(Boolean), out = [];
+    var base = w[0] === "the" && w.length > 1 ? w.slice(1) : ["the"].concat(w);
+    out.push(base.join(""));
+    ["band", "music", "official"].forEach(function (x) { if (w[w.length - 1] !== x) out.push(w.join("") + x); });
+    return out.filter(function (x, i) { return x.length >= 2 && x.length <= 63 && ex.indexOf(x) < 0 && out.indexOf(x) === i; });
+  }
+  // A page found under another address belongs to the artist only when
+  // its name, letters and digits only, is the typed name (or with "the").
+  function sameName(a, q) {
+    var k = function (x) { return fold(String(x || "")).replace(/&/g, "and").replace(/^the\s+/, "").replace(/[^a-z0-9]+/g, ""); };
+    return !!k(q) && k(a) === k(q);
+  }
+  // Wikidata (CC0) keeps an artist's Bandcamp (P3283) and SoundCloud
+  // (P3040) ids, even when they differ from the name.
+  var WD_API = "https://www.wikidata.org/w/api.php?";
+  function wdFindUrl(q, lang) {
+    if (!nameSlugs(q).length) return "";
+    return WD_API + "action=wbsearchentities&type=item&limit=7&format=json&origin=*&language=" + (/^[a-z]{2}$/.test(lang || "") ? lang : "en") + "&uselang=en&search=" + encodeURIComponent(q.trim());
+  }
+  // The search answer -> ids of the items whose label or alias is the name.
+  function wdHits(j, q) {
+    var l = j && Array.isArray(j.search) ? j.search : [], out = [];
+    l.forEach(function (x) {
+      if (!x || !/^Q[1-9]\d{0,11}$/.test(x.id || "") || out.length >= 4) return;
+      var m = x.match && x.match.text || x.label;
+      if (sameName(m, q) || sameName(x.label, q)) out.push(x.id);
+    });
+    return out;
+  }
+  function wdClaimsUrl(ids) {
+    ids = (ids || []).filter(function (x) { return /^Q[1-9]\d{0,11}$/.test(x); }).slice(0, 4);
+    return ids.length ? WD_API + "action=wbgetentities&props=claims&format=json&origin=*&ids=" + ids.join("|") : "";
+  }
+  // wbgetentities answer -> { bc: [subdomains], sc: [profile names] }, in
+  // the order of ids (the best match first).
+  function wdEmbedIds(j, ids) {
+    var out = { bc: [], sc: [] }, es = j && j.entities || {};
+    (ids || []).forEach(function (id) {
+      var c = es[id] && es[id].claims || {};
+      var vals = function (p) {
+        return (Array.isArray(c[p]) ? c[p] : []).map(function (x) {
+          var v = x && x.mainsnak && x.mainsnak.datavalue && x.mainsnak.datavalue.value;
+          return x && x.rank !== "deprecated" && typeof v === "string" ? v.trim() : "";
+        });
+      };
+      vals("P3283").forEach(function (v) { v = v.toLowerCase(); if (/^[a-z0-9][a-z0-9-]{0,62}$/.test(v) && out.bc.indexOf(v) < 0 && out.bc.length < 3) out.bc.push(v); });
+      vals("P3040").forEach(function (v) { if (/^[A-Za-z0-9_-]{1,100}$/.test(v) && embedUrl("https://soundcloud.com/" + v) && out.sc.indexOf(v) < 0 && out.sc.length < 3) out.sc.push(v); });
+    });
+    return out;
+  }
   // A Bandcamp artist's own page (name.bandcamp.com, read once through
   // the relay) -> { n name, u, art?, items [refs] }: every album and
   // song in its grid, each with the player id the grid carries, so no
@@ -1434,7 +1489,7 @@
     qRepeat: qRepeat, qCycleRepeat: qCycleRepeat, qAddNext: qAddNext, qAddLast: qAddLast, qRemoveUp: qRemoveUp,
     qClearUp: qClearUp, qJump: qJump, qUpcoming: qUpcoming,
     albums: albums, artists: artists, genres: genres, folderView: folderView, sortTracks: sortTracks, search: search,
-    words: words, matches: matches, resolver: resolver, refOf: refOf, itemOf: itemOf, isRemote: isRemote, isServer: isServer, embedUrl: embedUrl, isEmbed: isEmbed, embedKind: embedKind, bcParse: bcParse, scParse: scParse, scBare: scBare, scOembedUrl: scOembedUrl, nameSlugs: nameSlugs, bcBand: bcBand, embedSrc: embedSrc, embedHeight: embedHeight, embedGrows: embedGrows, addPlay: addPlay, fmtTime: fmtTime,
+    words: words, matches: matches, resolver: resolver, refOf: refOf, itemOf: itemOf, isRemote: isRemote, isServer: isServer, embedUrl: embedUrl, isEmbed: isEmbed, embedKind: embedKind, bcParse: bcParse, scParse: scParse, scBare: scBare, scOembedUrl: scOembedUrl, nameSlugs: nameSlugs, nameMore: nameMore, sameName: sameName, wdFindUrl: wdFindUrl, wdHits: wdHits, wdClaimsUrl: wdClaimsUrl, wdEmbedIds: wdEmbedIds, bcBand: bcBand, embedSrc: embedSrc, embedHeight: embedHeight, embedGrows: embedGrows, addPlay: addPlay, fmtTime: fmtTime,
     byTrackNo: byTrackNo, collator: collator,
     parseLrc: parseLrc, lrcAt: lrcAt, lrclibPick: lrclibPick,
     EQ_HZ: EQ_HZ, EQ_PRESETS: EQ_PRESETS, SLEEP_MIN: SLEEP_MIN, normSound: normSound, rgFactor: rgFactor, eqPreamp: eqPreamp,

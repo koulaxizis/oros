@@ -196,3 +196,37 @@ test("MU-EMB3: what is not an artist page of that name gives nothing", () => {
   assert.equal(one.items[0].vi, "album");
   assert.equal(one.n, "Ghosts and Vodka");
 });
+
+// MU-EMB3b: addresses that are not the name (Wikidata ids, variants).
+test("MU-EMB3b: name variants and the same-name check", () => {
+  assert.deepEqual(C.nameMore("Door213"), ["thedoor213", "door213band", "door213music", "door213official"]);
+  assert.deepEqual(C.nameMore("The Cure"), ["cure", "thecureband", "thecuremusic", "thecureofficial"]);
+  assert.deepEqual(C.nameMore("Sun Music"), ["thesunmusic", "sunmusicband", "sunmusicofficial"]);
+  assert.deepEqual(C.nameMore("https://x"), []);
+  assert.ok(C.sameName("The Cure", "cure"));
+  assert.ok(C.sameName("Door 213", "Door213"));
+  assert.ok(C.sameName("Simon & Garfunkel", "simon and garfunkel"));
+  assert.ok(!C.sameName("Door213 Tribute", "Door213"));
+  assert.ok(!C.sameName("", ""));
+});
+
+test("MU-EMB3b: Wikidata keeps Bandcamp and SoundCloud ids", () => {
+  assert.match(C.wdFindUrl("King Gizzard", "el"), /^https:\/\/www\.wikidata\.org\/w\/api\.php\?action=wbsearchentities&.*origin=\*.*language=el.*search=King%20Gizzard$/);
+  assert.equal(C.wdFindUrl("https://x", "en"), "");
+  const found = { search: [
+    { id: "Q19366461", label: "King Gizzard & the Lizard Wizard", match: { type: "alias", text: "King Gizzard and the Lizard Wizard" } },
+    { id: "Q1", label: "King Gizzard (album)", match: { type: "label", text: "King Gizzard (album)" } },
+    { id: "bad", label: "King Gizzard and the Lizard Wizard" }
+  ] };
+  assert.deepEqual(C.wdHits(found, "King Gizzard and the Lizard Wizard"), ["Q19366461"]);
+  assert.deepEqual(C.wdHits(null, "x"), []);
+  assert.equal(C.wdClaimsUrl(["Q19366461", "nope"]), "https://www.wikidata.org/w/api.php?action=wbgetentities&props=claims&format=json&origin=*&ids=Q19366461");
+  assert.equal(C.wdClaimsUrl([]), "");
+  const snak = (v, rank) => ({ rank: rank || "normal", mainsnak: { datavalue: { value: v } } });
+  const ents = { entities: { Q19366461: { claims: {
+    P3283: [snak("KingGizzard"), snak("evil.example/x"), snak("old", "deprecated")],
+    P3040: [snak("king-gizzard-the-lizard-wizard"), snak("discover"), snak("a/b")]
+  } } } };
+  assert.deepEqual(C.wdEmbedIds(ents, ["Q19366461", "Q2"]), { bc: ["kinggizzard"], sc: ["king-gizzard-the-lizard-wizard"] });
+  assert.deepEqual(C.wdEmbedIds(null, ["Q1"]), { bc: [], sc: [] });
+});
