@@ -4542,14 +4542,24 @@
   // every folder granted to Claude … apply the cap per granted folder»):
   // an index too big for one message goes in shards. Each subfolder group
   // (fcTop: Drive/<pc>/Documents/Τιμολόγια, Claude/orOS/…) has its own cap
-  // (FSH_MAX), so a broad Drive grant with a ComfyUI install no longer
+  // (FSH_GMAX), so a broad Drive grant with a ComfyUI install no longer
   // crowds out the narrow folders a routine reads; groups are packed into
-  // at most FSH_N shards, the folders Claude used lately and the smallest
-  // first. The head (folders, each group's shard and what was cut) goes
-  // last and is what the box opens on every closed call; a call opens only
-  // the shards of the groups its path touches.
-  var FSH_MAX = 600000, FSH_N = 16, FSH_G = 3000;
+  // at most FSH_N shards of FSH_MAX each (a group over FSH_MAX takes
+  // shards s..e of its own), the folders Claude used lately and the
+  // smallest first. The head (folders, each group's shards and what was
+  // cut) goes last and is what the box opens on every closed call; a call
+  // opens only the shards of the groups its path touches, within the box's
+  // byte budget per call (relay fshBytes: head + a group of FSH_GMAX fit).
+  var FSH_MAX = 150000, FSH_GMAX = 450000, FSH_N = 48, FSH_G = 1500;
   function fcLen(list) { return utf8Len(JSON.stringify(fcPack({ files: list }))); }
+  // the longest start of list whose packed JSON fits max bytes
+  function fcFit(list, max) {
+    var n = list.length, size = fcLen(list);
+    if (size <= max) return n;
+    var lo = 0, hi = Math.min(n, Math.ceil(max / (size / n) * 1.25));
+    while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); if (fcLen(list.slice(0, mid)) <= max) lo = mid; else hi = mid - 1; }
+    return lo;
+  }
   function fcShards(idx, hot) {
     var groups = {}, order = [];
     hot = hot || [];
@@ -4562,22 +4572,31 @@
     order.sort(function (a, b) { return (isHot(a) ? 0 : 1) - (isHot(b) ? 0 : 1) || groups[a].length - groups[b].length || (a < b ? -1 : a > b ? 1 : 0); });
     var shards = [], sizes = [], g = [], cut = 0, cuts = [];
     order.forEach(function (t) {
-      var list = groups[t], n = list.length, size = fcLen(list), left = 0;
-      if (size > FSH_MAX) {                        // one group over its cap: its smallest subfolders first
+      var list = groups[t], n = list.length, size = fcLen(list), left = 0, s = -1, e = -1;
+      if (size > FSH_GMAX) {                       // one group over its cap: its smallest subfolders first
         fcOrder(list, [t], hot);
-        var lo = 0, hi = Math.min(n, Math.ceil(FSH_MAX / (size / n) * 1.25));
-        while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); if (fcLen(list.slice(0, mid)) <= FSH_MAX) lo = mid; else hi = mid - 1; }
-        left = n - lo; list = list.slice(0, lo); size = fcLen(list);
+        var keep = fcFit(list, FSH_GMAX);
+        left = n - keep; list = list.slice(0, keep); size = fcLen(list);
       }
-      var s = shards.length - 1;
-      if (s < 0 || sizes[s] + size > FSH_MAX) {
-        if (shards.length >= FSH_N) s = -1;        // no room left: the whole group stays out
-        else { shards.push([]); sizes.push(0); s = shards.length - 1; }
+      if (size <= FSH_MAX) {                       // shares the last shard when it fits there
+        s = shards.length - 1;
+        if (s < 0 || sizes[s] + size > FSH_MAX) {
+          if (shards.length >= FSH_N) s = -1;      // no room left: the whole group stays out
+          else { shards.push([]); sizes.push(0); s = shards.length - 1; }
+        }
+        if (s >= 0) { shards[s] = shards[s].concat(list); sizes[s] += size; e = s; }
+      } else {                                     // shards of its own, s..e
+        var parts = [], rest = list;
+        while (rest.length) { var k = Math.max(1, fcFit(rest, FSH_MAX)); parts.push(rest.slice(0, k)); rest = rest.slice(k); }
+        if (shards.length + parts.length <= FSH_N) {
+          s = shards.length;
+          parts.forEach(function (pl) { shards.push(pl); sizes.push(FSH_MAX); });
+          e = shards.length - 1;
+        }
       }
       if (s < 0) { left = n; list = []; }
-      else { shards[s] = shards[s].concat(list); sizes[s] += size; }
       if (left) { cut += left; cuts.push({ p: t, n: left }); }
-      if (g.length < FSH_G) { var o = { p: t, s: s, n: n }; if (left) o.cut = left; g.push(o); }
+      if (g.length < FSH_G) { var o = { p: t, s: s, n: n }; if (e > s) o.e = e; if (left) o.cut = left; g.push(o); }
     });
     var head = {};
     Object.keys(idx).forEach(function (k) { if (k !== "files") head[k] = idx[k]; });

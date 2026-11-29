@@ -78,8 +78,9 @@ export const GATE_LIMITS = {
   aliveMs: 150000,
   lateMs: 120000,                 // a timed-out change waits this long before another device gets it
   // GATE-FILES F2: Claude's folders while orOS is closed
-  fshN: 16,                      // FSH-1: shards of one file index (each at most fidxChars, one per message)
-  fshOpen: 8,                    // FSH-1: shards one closed call opens at most
+  fshN: 48,                      // FSH-1: shards of one file index (each at most fidxChars, one per message)
+  fshOpen: 6,                    // FSH-1: shards one closed call opens at most
+  fshBytes: 900 * 1024,          // FSH-1: sealed chars one closed call opens at most (head + shards; CPU)
   fidxChars: 900 * 1024,         // the sealed file index (base64url); one message, opened on every closed files call (Mail-thread review of GATE-PC: CPU per call)
   faddMs: 7 * 86400000,          // GATE-PC: a folder added while the copy is older counts this long
   linkMs: 15 * 60000,            // a files_link download link lives this long, for one download
@@ -986,7 +987,7 @@ export function mockupCheck(mock, args, idx, queued, lv) {
   else {
     const fp = filePath(img);
     if (!fp) errs.push("image: a /internal/… path on the orOS disk");
-    else if (idx && Array.isArray(idx.files) && !(Array.isArray(queued) && queued.indexOf(fp) >= 0) && !idx.files.some((x) => x && x.p === fp)) {
+    else if (idx && Array.isArray(idx.files) && !(Array.isArray(queued) && queued.indexOf(fp) >= 0) && !idx.files.some((x) => x && x.p === fp) && !idxUnsure(idx, fp)) {
       errs.push("image: " + JSON.stringify(fileShow(fp).slice(0, 200)) + " is neither in the copy of Claude's folders nor waiting in a files_write (bring it in with files_upload and files_write first)");
     }
   }
@@ -1732,7 +1733,8 @@ export function fileIndexOpen(o) {
   if (o.v === 3) {                                   // FSH-1: a head; its files are in shards
     o.files = [];
     o.g = (Array.isArray(o.g) ? o.g : []).filter((x) => x && typeof x.p === "string" && x.p !== "/internal" && filePath(x.p) === x.p &&
-      Number.isInteger(x.s) && x.s >= -1 && x.s < GATE_LIMITS.fshN && Number.isInteger(x.n) && x.n >= 0 && (x.cut === undefined || (Number.isInteger(x.cut) && x.cut >= 0)));
+      Number.isInteger(x.s) && x.s >= -1 && x.s < GATE_LIMITS.fshN && Number.isInteger(x.n) && x.n >= 0 && (x.cut === undefined || (Number.isInteger(x.cut) && x.cut >= 0)) &&
+      (x.e === undefined || (x.s >= 0 && Number.isInteger(x.e) && x.e > x.s && x.e < GATE_LIMITS.fshN)));
     return o;
   }
   if (o.v !== 2) return o;
@@ -1747,10 +1749,6 @@ export function fileIndexOpen(o) {
   delete o.d;
   return o;
 }
-// FSH-1: which shards a call opens. For each path: the groups inside it
-// (or equal) and the deepest group that holds it; at most fshOpen
-// shards, in that order. paths null = every shard.
-// → { open: [shard numbers], left: [group paths whose shard stayed shut] }
 // FSH-1: the paths a files call names (path, from, to, paths[])
 export function argPaths(args) {
   const a = args && typeof args === "object" ? args : {}, out = [];
@@ -1758,23 +1756,32 @@ export function argPaths(args) {
   (Array.isArray(a.paths) ? a.paths : []).slice(0, 50).forEach((x) => { const v = x && typeof x === "object" ? x.path : x; if (typeof v === "string" && v.trim()) out.push(v); });
   return out;
 }
+// FSH-1: which groups a call opens. For each path: the deepest group
+// that holds it, then the groups inside it, in that order (paths null =
+// every group). The box opens them in this order while its byte budget
+// (fshBytes) and fshOpen last; each group opens whole (shards s..e) or not.
+// → [{ p, sh: [shard numbers] }]; a group left out of the copy (s -1) is skipped
+export function groupShards(x) { const out = []; if (x.s < 0) return out; for (let i = x.s; i <= (x.e || x.s); i++) out.push(i); return out; }
 export function shardsFor(idx, paths) {
   const g = Array.isArray(idx && idx.g) ? idx.g : [];
-  const all = g.map((x) => x.s).filter((s, i, l) => s >= 0 && l.indexOf(s) === i).sort((a, b) => a - b);
-  if (paths == null) return { open: all.slice(0, GATE_LIMITS.fshN), left: [] };
-  const want = [];
-  (Array.isArray(paths) ? paths : [paths]).map((x) => filePath(x)).filter(Boolean).forEach((p) => {
+  let want = [];
+  if (paths == null) want = g.slice();
+  else (Array.isArray(paths) ? paths : [paths]).map((x) => filePath(x)).filter(Boolean).forEach((p) => {
     let deep = null;
     g.forEach((x) => { if (underDir(p, x.p) && (!deep || x.p.length > deep.p.length)) deep = x; });
     if (deep) want.push(deep);
     g.filter((x) => x !== deep && underDir(x.p, p)).sort((a, b) => (a.p < b.p ? -1 : 1)).forEach((x) => want.push(x));
   });
-  const open = [], left = [];
-  want.forEach((x) => {
-    if (x.s < 0 || open.indexOf(x.s) >= 0) return;
-    if (open.length < GATE_LIMITS.fshOpen) open.push(x.s); else left.push(x.p);
-  });
-  return { open: open, left: left.filter((p) => !want.some((x) => x.p === p && open.indexOf(x.s) >= 0)) };
+  return want.filter((x, i) => x.s >= 0 && want.indexOf(x) === i).map((x) => ({ p: x.p, sh: groupShards(x) }));
+}
+// FSH-1: may a file be missing from this copy only because its group was
+// not opened in this call, was cut or left out? (then "not in the copy" is unknown)
+export function idxUnsure(idx, fp) {
+  if (!idx || idx.v !== 3 || !fp) return false;
+  if ((idx.shLeft || []).some((p) => underDir(fp, p))) return true;
+  let deep = null;
+  (Array.isArray(idx.g) ? idx.g : []).forEach((x) => { if (underDir(fp, x.p) && (!deep || x.p.length > deep.p.length)) deep = x; });
+  return !deep || deep.s < 0 || deep.cut > 0;
 }
 export function filesListFrom(idx, args, when) {
   const folders = Array.isArray(idx.f) ? idx.f : [];
@@ -2938,7 +2945,7 @@ export class GateBox {
     await this.dropShards([g, cur && cur.g]);           // another device's unfinished generation
     const c = Math.ceil(sealed.length / GATE_LIMITS.chunkChars);
     for (let j = 0; j < c; j++) await this.st.put("fs:" + g + ":" + i + ":" + j, sealed.slice(j * GATE_LIMITS.chunkChars, (j + 1) * GATE_LIMITS.chunkChars));
-    await this.st.put("fsn:" + g + ":" + i, { n: c });
+    await this.st.put("fsn:" + g + ":" + i, { n: c, b: sealed.length });   // b: its size, so a call can skip it unread
   }
   // the shard rows of every generation but those in keep
   async dropShards(keep) {
@@ -2979,20 +2986,46 @@ export class GateBox {
     try { o = fileIndexOpen(JSON.parse(await openText(kRaw, parts.join("")))); } catch (e) { return null; }
     if (!o) return null;
     if (c.g && o.v === 3) {
-      const want = shardsFor(o, paths);
+      // FSH-1: the head and the groups the call names, while the byte
+      // budget lasts (relay CPU: one call parses at most fshBytes); a group
+      // that does not fit stays shut and is named in shLeft
+      let used = parts.reduce((n, x) => n + x.length, 0), opened = [];
+      const left = [];
       o.files = [];
-      for (const i of want.open) {
-        const r = await this.st.get("fsn:" + c.g + ":" + i);
-        if (!r || !(r.n > 0)) continue;
-        const sp = [];
-        for (let j = 0; j < r.n; j++) { const x = await this.st.get("fs:" + c.g + ":" + i + ":" + j); if (typeof x === "string") sp.push(x); }
-        if (sp.length !== r.n) continue;
-        try {
-          const sh = fileIndexOpen(JSON.parse(await openText(kRaw, sp.join(""))));
-          if (sh) sh.files.forEach((e) => { if ((o.f || []).some((f) => underDir(e.p, f))) o.files.push(e); });
-        } catch (e) {}
+      for (const w of shardsFor(o, paths)) {
+        const todo = w.sh.filter((i) => opened.indexOf(i) < 0);
+        if (!todo.length) continue;
+        if (opened.length + todo.length > GATE_LIMITS.fshOpen) { left.push(w.p); continue; }
+        const got = [], rows = [];
+        let size = 0, bad = false;
+        for (const i of todo) {
+          const r = await this.st.get("fsn:" + c.g + ":" + i);
+          if (!r || !(r.n > 0)) { bad = true; break; }
+          rows.push(r);
+          size += r.b > 0 ? r.b : 0;
+        }
+        if (bad || used + size > GATE_LIMITS.fshBytes) { left.push(w.p); continue; }   // not read at all
+        size = 0;
+        for (let k = 0; k < todo.length && !bad; k++) {
+          const i = todo[k], r = rows[k];
+          const sp = [];
+          for (let j = 0; j < r.n; j++) { const x = await this.st.get("fs:" + c.g + ":" + i + ":" + j); if (typeof x === "string") sp.push(x); }
+          if (sp.length !== r.n) { bad = true; break; }
+          const t = sp.join("");
+          size += t.length;
+          got.push(t);
+        }
+        if (bad || used + size > GATE_LIMITS.fshBytes) { left.push(w.p); continue; }
+        used += size;
+        opened = opened.concat(todo);
+        for (const t of got) {
+          try {
+            const sh = fileIndexOpen(JSON.parse(await openText(kRaw, t)));
+            if (sh) sh.files.forEach((e) => { if ((o.f || []).some((f) => underDir(e.p, f))) o.files.push(e); });
+          } catch (e) {}
+        }
       }
-      if (want.left.length) o.shLeft = want.left;
+      if (left.length) o.shLeft = left;
     }
     // GATE-PC: folders the owner added after this copy was made count now
     // (their files come with the next copy); never the ones the copy has
@@ -3394,11 +3427,14 @@ export class GateBox {
     let pack = null;
     try { pack = typeof cp.ans.__edit === "string" ? JSON.parse(cp.ans.__edit) : null; } catch (e) { pack = null; }
     if (!pack || typeof pack !== "object" || Array.isArray(pack)) return null;
-    const idx = await this.readFileIndex(kRaw), q = await this.queuedNames(kRaw);
+    const st0 = Array.isArray(args && args.steps) ? args.steps[0] : null;
+    const idx = await this.readFileIndex(kRaw, st0 && typeof st0.from === "string" ? [st0.from] : []), q = await this.queuedNames(kRaw);
     const app = args && typeof args.app === "string" ? args.app.toLowerCase() : "";
     const has = (raw) => {
       const fp = filePath(raw);
-      return !!fp && (q.paths.indexOf(fp) >= 0 || (Array.isArray(idx.files) && idx.files.some((x) => x && x.p === fp)));
+      if (!fp) return false;
+      if (q.paths.indexOf(fp) >= 0 || (Array.isArray(idx.files) && idx.files.some((x) => x && x.p === fp))) return true;
+      return idxUnsure(idx, fp) ? null : false;     // FSH-1: its group not opened or cut: looked for when it runs
     };
     // no copy of Claude's folders (none picked, Files off, no Dropbox): only the queue is known
     return editCheck(pack, args, { hasFile: idx ? has : (raw) => (q.paths.indexOf(filePath(raw)) >= 0 ? true : null), newDocs: q.docs[app] || [] });
@@ -3407,7 +3443,7 @@ export class GateBox {
   async closedMockup(cp, args, kRaw) {
     let mock = null;
     try { mock = typeof cp.ans.__mock === "string" ? JSON.parse(cp.ans.__mock) : null; } catch (e) { mock = null; }
-    const idx = await this.readFileIndex(kRaw), q = await this.queuedNames(kRaw);
+    const idx = await this.readFileIndex(kRaw, argPaths({ path: args && args.image })), q = await this.queuedNames(kRaw);
     return mockupCheck(mock, args, idx, q.paths, cp.lv);
   }
   // GATE-PL11: what the waiting changes bring: file paths, new documents' names

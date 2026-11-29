@@ -117,11 +117,12 @@ test("FSH-1 device: every subfolder has its own cap; the narrow ones stay whole"
   assert.equal(kept.length + sp.head.cut, files.length);
   assert.ok(kept.filter((e) => e.p.indexOf(P + "/Τιμολόγια/") === 0).length === 861);
   assert.ok(sp.head.g.every((x) => x.s >= 0 && x.s < sp.shards.length));
+  assert.ok(g["Εκδόσεις"].e > g["Εκδόσεις"].s, "a group over one shard takes shards of its own");
 });
 
 test("FSH-1 device: past the last shard a group is left out whole and named", () => {
   const f = dev3(), files = [];
-  for (let d = 0; d < 40; d++) for (let i = 0; i < 3500; i++) files.push({ p: P + "/G" + String(d).padStart(2, "0") + "/" + i + ".bin", s: 1, m: 1, k: "other", v: "0123456789abcdef" });
+  for (let d = 0; d < 80; d++) for (let i = 0; i < 2500; i++) files.push({ p: P + "/G" + String(d).padStart(2, "0") + "/" + i + ".bin", s: 1, m: 1, k: "other", v: "0123456789abcdef" });
   const sp = f.fcShards({ v: 1, at: 1, f: [R], files }, []);
   assert.equal(sp.shards.length, f.FSH_N);
   const out = sp.head.g.filter((x) => x.s === -1);
@@ -130,12 +131,19 @@ test("FSH-1 device: past the last shard a group is left out whole and named", ()
 });
 
 test("FSH-1 relay: which shards a call opens", () => {
-  const idx = { g: [{ p: P, s: 0, n: 1 }, { p: P + "/Τιμολόγια", s: 0, n: 1 }, { p: P + "/Εκδόσεις", s: 1, n: 1 }, { p: P + "/ComfyUI", s: 2, n: 1 }, { p: P + "/Gone", s: -1, n: 5, cut: 5 }] };
-  assert.deepEqual(G.shardsFor(idx, ["Drive/ckDesktop/Documents/Τιμολόγια/Έσοδα"]).open, [0]);
-  assert.deepEqual(G.shardsFor(idx, [P + "/Εκδόσεις/a.indd"]).open, [1]);
-  assert.deepEqual(G.shardsFor(idx, [P]).open.sort(), [0, 1, 2]);
-  assert.deepEqual(G.shardsFor(idx, []).open, []);
-  assert.deepEqual(G.shardsFor(idx, null).open, [0, 1, 2]);
+  const idx = { g: [{ p: P, s: 0, n: 1 }, { p: P + "/Τιμολόγια", s: 0, n: 1 }, { p: P + "/Εκδόσεις", s: 1, e: 3, n: 1 }, { p: P + "/ComfyUI", s: 4, n: 1 }, { p: P + "/Gone", s: -1, n: 5, cut: 5 }] };
+  const sh = (paths) => [...new Set(G.shardsFor(idx, paths).flatMap((x) => x.sh))];
+  assert.deepEqual(sh(["Drive/ckDesktop/Documents/Τιμολόγια/Έσοδα"]), [0]);
+  assert.deepEqual(sh([P + "/Εκδόσεις/a.indd"]), [1, 2, 3], "a group with shards of its own opens whole");
+  assert.deepEqual(G.shardsFor(idx, [P]).map((x) => x.p), [P, P + "/ComfyUI", P + "/Εκδόσεις", P + "/Τιμολόγια"], "the folder first, then the ones inside");
+  assert.deepEqual(sh([]), []);
+  assert.deepEqual(sh(null).sort(), [0, 1, 2, 3, 4]);
+  // may a missing file be only unopened or cut? then "not in the copy" is unknown
+  const o = Object.assign({ v: 3, shLeft: [P + "/ComfyUI"] }, idx);
+  assert.equal(G.idxUnsure(o, P + "/ComfyUI/x.bin"), true);
+  assert.equal(G.idxUnsure(o, P + "/Gone/x.bin"), true);
+  assert.equal(G.idxUnsure(o, P + "/Εκδόσεις/x.indd"), false);
+  assert.equal(G.idxUnsure({ v: 2 }, P + "/x"), false);
   assert.deepEqual(G.argPaths({ from: "a", to: "b", paths: [{ path: "c" }, "d"] }), ["a", "b", "c", "d"]);
 });
 
@@ -187,6 +195,16 @@ test("FSH-1 relay: shards round trip; orOS closed lists the narrow folders and s
   r = await tc("files_read", { path: "Drive/ckDesktop/Documents/Τιμολόγια/Έσοδα/2.pdf" });
   assert.equal(r.isError, false, r.content[0].text);
   assert.match(r.content[0].text, /"path":"Drive\/ckDesktop\/Documents\/Τιμολόγια\/Έσοδα\/2\.pdf"/);
+  // CPU: one call opens at most fshBytes of sealed text; the rest is named, not parsed
+  const reads = [];
+  const get0 = b.st.storage.get;
+  b.st.storage.get = async (k) => { const v = await get0(k); if (/^(fs|x):/.test(k) && typeof v === "string") reads.push(v.length); return v; };
+  const all = await b.box.readFileIndex(K, null);
+  b.st.storage.get = get0;
+  assert.ok(all.shLeft && all.shLeft.length > 0, "groups past the budget stay shut");
+  assert.ok(all.files.length > 0);
+  const opened = reads.reduce((n, x) => n + x, 0);
+  assert.ok(opened <= G.GATE_LIMITS.fshBytes, "read at most the budget: " + opened);
   // a single-message index from an older orOS drops the shards
   sock.closed = false;
   await b.box.webSocketMessage(sock, JSON.stringify({ fidx: await G.sealText(K, JSON.stringify({ v: 1, at: 1, f: [R], files: [] })) }));
@@ -207,7 +225,7 @@ test("FSH-1 relay: a stranger cannot put shards; bad shard numbers are ignored",
   await b.box.webSocketMessage(odd, JSON.stringify({ fsh: "aaaa.bbbb", g: "D".repeat(16), i: 0, n: 1 }));
   assert.equal((await b.st.storage.list({ prefix: "fs" })).size, 0);
   const own = { sent: [], __g: { th: hex(TOK), v: 1, at: 1 }, send(x) { this.sent.push(x); }, close() {} };
-  for (const bad of [{ i: 1, n: 1 }, { i: 0, n: 17 }, { i: -1, n: 2 }, { g: "short", i: 0, n: 1 }]) await b.box.webSocketMessage(own, JSON.stringify(Object.assign({ fsh: "aaaa.bbbb", g: "D".repeat(16) }, bad)));
+  for (const bad of [{ i: 1, n: 1 }, { i: 0, n: 49 }, { i: -1, n: 2 }, { g: "short", i: 0, n: 1 }]) await b.box.webSocketMessage(own, JSON.stringify(Object.assign({ fsh: "aaaa.bbbb", g: "D".repeat(16) }, bad)));
   assert.equal((await b.st.storage.list({ prefix: "fs" })).size, 0);
 });
 
