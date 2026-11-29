@@ -1761,6 +1761,69 @@
     box.appendChild(body);
     return { box: box, body: body };
   }
+  // GATE-INBOX (Chris 2026-11-29): every question Claude left for the owner
+  // (folder requests, deletions, work for the screen), from every project,
+  // with Approve / Refuse and «Approve all» per group. The list comes from
+  // the gate (gate.js waiting); answering here answers on every device.
+  var gateWaitMsg = "", gateWaitAsked = 0, gateWaitBusy = false;
+  function gateWaitInto(c, G, st) {
+    var list = G.waiting() || [];
+    if (Date.now() - gateWaitAsked > 30000) { gateWaitAsked = Date.now(); try { G.waitingRefresh(); } catch (e) {} }
+    var box = el("div", "gt-wait");
+    box.id = "gt-wait";
+    box.appendChild(el("div", "pair-label", t("gt.wait.title") + (list.length ? " (" + list.length + ")" : "")));
+    box.appendChild(el("div", "hint", t("gt.wait.hint")));
+    if (gateWaitMsg) box.appendChild(el("div", "hint", gateWaitMsg));
+    if (!list.length) {
+      box.appendChild(el("div", "hint", t(st.conn === "on" || G.waitingAt() ? "gt.wait.none" : "gt.wait.offline")));
+      c.appendChild(box);
+      return;
+    }
+    var answer = function (ids, yes) {
+      if (gateWaitBusy) return;
+      gateWaitBusy = true; gateWaitMsg = "";
+      G.waitingAnswer(ids, yes).then(function (done) {
+        gateWaitBusy = false; gateWaitMsg = t("gt.wait.done", { n: (done || []).length }); render();
+      }, function () { gateWaitBusy = false; gateWaitMsg = t("gt.wait.fail"); render(); });
+    };
+    var when = function (ms) { return ms ? gateWhen(ms) : "…"; };
+    ["folder", "delete", "screen"].forEach(function (kind) {
+      var items = list.filter(function (it) { return it.kind === kind; });
+      if (!items.length) return;
+      var gh = el("div", "gt-wait-head");
+      gh.appendChild(el("h5", "sub", t("gt.wait.g." + kind) + " · " + items.length));
+      // «Approve all» per group; a deletion group asks twice (armed button)
+      if (items.length > 1) gh.appendChild(confirmBtn(t("gt.wait.all", { n: items.length }), t("gt.wait.allSure", { n: items.length }), "gt.wait.all:" + kind,
+        function () { answer(items.map(function (it) { return it.id; }), true); }));
+      box.appendChild(gh);
+      items.forEach(function (it) {
+        var r = el("div", "gt-wait-row");
+        var what = kind === "folder" ? t(it.write ? "gt.wait.k.write" : "gt.wait.k.read")
+          : kind === "delete" ? (it.tool === "files_delete" ? t("gt.wait.k.delFiles", { n: it.n || 0 }) : t("gt.wait.k.del", { n: it.n || 0, app: appLabel(it.app) }))
+          : t("gt.wait.k.screen", { tool: it.tool, app: appLabel(it.app) });
+        r.appendChild(el("div", "gt-wait-what", what));
+        var detail = kind === "folder" ? it.path : it.paths && it.paths.length ? it.paths.join(", ") + (it.n > it.paths.length ? " …" : "") : it.what || "";
+        if (detail) r.appendChild(el("div", "gt-wait-path", detail));
+        if (it.by) r.appendChild(el("div", "hint", t("gt.wait.by", { who: it.by })));
+        if (it.why) r.appendChild(el("div", "hint", t("gt.wait.why", { why: it.why })));
+        r.appendChild(el("div", "hint", t("gt.wait.when", { when: when(it.asked), exp: when(it.exp) })));
+        var yes = kind === "delete" ? confirmBtn(t("gt.wait.yesDel"), t("gt.wait.delSure"), "gt.wait.yes:" + it.id, function () { answer([it.id], true); }, "danger")
+          : button(t("gt.wait.yes"), "gt.wait.yes:" + it.id, function () { answer([it.id], true); });
+        var no = button(t("gt.wait.no"), "gt.wait.no:" + it.id, function () { answer([it.id], false); });
+        yes.disabled = no.disabled = gateWaitBusy;
+        r.appendChild(actions(yes, no));
+        box.appendChild(r);
+      });
+    });
+    c.appendChild(box);
+    try { G.waitingSeen(list.map(function (it) { return it.id; })); } catch (e) {}
+  }
+  function appLabel(id) {
+    var s = String(id || ""), G = gateApi(), hit = null;
+    if (!s) return "orOS";
+    try { hit = (G && typeof G.apps === "function" ? G.apps() : []).filter(function (a) { return a.id === s; })[0]; } catch (e) { hit = null; }
+    return hit && hit.name ? hit.name : s.charAt(0).toUpperCase() + s.slice(1);
+  }
   // STRUCT-2: the Gate is the last part of the «Assistant and Claude» card.
   function gateInto(c, G) {
     var st = G.state();
@@ -1809,6 +1872,7 @@
     }
     if (st.on) {
       c.appendChild(el("div", "hint", t("gt.conn." + (["on", "connecting", "other", "gone"].indexOf(st.conn) >= 0 ? st.conn : "connecting"))));
+      if (typeof G.waiting === "function") gateWaitInto(c, G, st);   // GATE-INBOX
       var url = el("input", "dav-input");
       url.id = "f-gt-url";
       url.type = "text";

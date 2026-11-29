@@ -163,7 +163,7 @@ test("closed orOS: a queued deletion of items is asked on the device first, one 
   const src = require("fs").readFileSync(require("path").join(__dirname, "../gate/gate.js"), "utf8");
   const aq = src.slice(src.indexOf("function applyQueue("), src.indexOf("function seatRead("));
   assert.doesNotMatch(aq, /action === "delete"[^\n]*refused/, "deletions are no longer refused");
-  assert.match(aq, /nDel \? askQueued\(x, nDel\)/, "every queued deletion is asked");
+  assert.match(aq, /nDel \? \(preset === "yes" \? Promise\.resolve\("yes"\) : askQueued\(x, nDel\)\)/, "every queued deletion is asked (or was answered in the approvals list, GATE-INBOX)");
   assert.match(aq, /how === "none"\) \{ ranDrop\(it\.id\); cqHeld\[it\.id\] = it; throw HELD; \}/, "no answer: it stays queued");
   assert.match(aq, /if \(nDel && \(away\(\) \|\| document\.visibilityState !== "visible"/, "hidden or locked: held, never asked off screen");
   const ak = src.slice(src.indexOf("function askQueued("), src.indexOf("function askFiles("));

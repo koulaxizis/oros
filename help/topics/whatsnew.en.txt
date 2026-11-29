@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.54.00
+- **Claude's questions wait for you in one place:** Settings › Connected services › orOS Gate › `Waiting approvals` lists every question from Claude (folders, deletions, work on your screen) from every project, with who asked, why and when it expires (14 days). Approve or Refuse each one, or `Approve all` in a group; an answer on one device counts on all of them. One notification says how many wait, instead of one per question, at most every 15 minutes.
+- **Claude reads your folders with orOS closed:** the copy Claude reads while orOS is closed now keeps each folder on its own, so a big Drive no longer pushes out small folders such as invoices or manuscripts, and Claude is told exactly what was left out.
+
 ## Version 9.53.00
 - **Music mood pages play again:** Jamendo's song search answers with nothing at the moment, so a mood page now takes the same mood from Audius until Jamendo is back.
 - **Find artists on Bandcamp and SoundCloud by name:** with the Bandcamp and SoundCloud players on, typing an artist's name in Search finds their Bandcamp albums and their SoundCloud, also when the address is not their name (through Wikidata), and they play here with one tap.
