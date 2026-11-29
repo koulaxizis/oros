@@ -295,6 +295,38 @@
     }
   };
 
+  // ---------- Smart select (SC) ----------
+  // Click an object: it becomes the selection (selection mode, Shift
+  // adds, Alt takes away, feather as the other selection tools). The
+  // model runs on this device (photolab/smart.js, loaded when first
+  // used; the picture is read once, then each click is quick).
+  var smartP = null;
+  PL.smartLoad = function () {
+    if (PL.smart) return Promise.resolve(PL.smart);
+    if (!smartP) {
+      smartP = new Promise(function (ok, fail) {
+        var v = (document.querySelector('script[src*="app.js?v="]') || {}).src || "", m = v.match(/[?&]v=([^&#]+)/);
+        var s = document.createElement("script");
+        s.src = "smart.js" + (m ? "?v=" + m[1] : "");
+        s.onload = function () { if (PL.smart) ok(PL.smart); else fail(new Error("smart")); };
+        s.onerror = function () { fail(new Error("smart")); };
+        document.head.appendChild(s);
+      });
+      smartP.catch(function () { smartP = null; });
+    }
+    return smartP;
+  };
+  var smart = {
+    id: "smart", cursor: "crosshair",
+    enter: function () { PL.smartLoad().then(function (M) { M.warm(); }, function () {}); },
+    down: function (p, e) {
+      if (!inDoc(p)) { PL.toast(PL.t("msg.outside")); return null; }
+      var mode = selMode(e);
+      PL.smartLoad().then(function (M) { M.click(p, mode); }, function () { PL.toast(PL.t("msg.failed")); });
+      return null;
+    }
+  };
+
   // ---------- Quick selection ----------
   // Paint over an area: it grows out to the edges of similar colour.
   // Shift adds (default once there is a selection), Alt subtracts.
@@ -1002,7 +1034,7 @@
 
   // ---------- Registry ----------
   var TOOLS = {
-    move: move, marquee: null, lasso: lasso, wand: wand, quick: quick, crop: cropTool,
+    move: move, marquee: null, lasso: lasso, wand: wand, quick: quick, smart: smart, crop: cropTool,
     brush: brushTool("brush", false), eraser: brushTool("eraser", true),
     clone: brushTool("clone", false, true), heal: brushTool("heal", false, true),
     tone: brushTool("tone", false, true), smudge: brushTool("smudge", false, true),
@@ -1014,7 +1046,7 @@
     if (id === "marquee") return pr().marqueeEllipse ? ellSel : rectSel;
     return TOOLS[id] || TOOLS.brush;
   }
-  var ORDER = ["move", "marquee", "lasso", "wand", "quick", "crop", "brush", "eraser", "clone", "heal", "tone", "smudge", "fill", "gradient", "picker", "text", "shape", "hand", "zoom"];
+  var ORDER = ["move", "marquee", "lasso", "wand", "quick", "smart", "crop", "brush", "eraser", "clone", "heal", "tone", "smudge", "fill", "gradient", "picker", "text", "shape", "hand", "zoom"];
 
   var PAINTS = ["brush", "eraser", "clone", "heal", "tone", "smudge"];
 
@@ -1039,6 +1071,7 @@
     if (e.button === 2) return;
     var sp = view().screenPoint(e.clientX, e.clientY), ax = view().rulerAt(sp);
     if (ax) { op = guideOp(ax, -1, ax === "x" ? p.x : p.y); return; }
+    if (view().compareAt(sp)) { op = compareOp(); return; }
     if (st.tool === "move" || st.tool === "hand") {
       var gh = view().guideAt(sp);
       if (gh) { op = guideOp(gh.axis, gh.i, gh.v); return; }
@@ -1083,6 +1116,12 @@
       cancel: function () { view().setGuideDrag(null); PL.setDocRecord(JSON.parse(before)); }
     };
   }
+  // Drags the before / after line (PL-CMP); nothing in the picture changes.
+  function compareOp() {
+    function at(ev) { var sp = view().screenPoint(ev.clientX, ev.clientY); view().setCompareX(sp.x / Math.max(1, view().size().w)); }
+    return { move: function (q, ev) { at(ev); }, up: function (q, ev) { at(ev); }, cancel: function () {} };
+  }
+  var onLine = false;
   function onMove(e) {
     if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pinch && pointers.size === 2) {
@@ -1096,6 +1135,10 @@
     }
     var p = view().toDoc(e.clientX, e.clientY);
     hoverPt = e.pointerType === "touch" ? null : p;
+    if (!op && e.pointerType !== "touch") {
+      var line = view().compareAt(view().screenPoint(e.clientX, e.clientY));
+      if (line !== onLine) { onLine = line; e.currentTarget.style.cursor = line ? "ew-resize" : cursor(); }
+    }
     PL.emit("pointer", p);
     if (op) {
       var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
