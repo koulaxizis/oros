@@ -2457,6 +2457,7 @@ var PRECACHE_URLS = [
   "photolab/upscale.js",
   "photolab/upscale-worker.js",
   "photolab/enlarge.js",
+  "photolab/portrait.js",
   "plants/identify.js",
   "podcasts/gpodder.js",
   "qr/qr-bulk.js",
