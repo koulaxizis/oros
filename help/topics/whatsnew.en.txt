@@ -3,6 +3,34 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.49.00
+- **Photo Lab: Noise removal when you enlarge with AI.** `Image` › `Enlarge with AI` has a new `Noise removal` slider: more smooths away noise and JPEG blocks, less keeps fine detail and grain. It starts at 50 % and remembers your setting. Everything still runs on your device; the first time, the model downloads again (about 10 MB).
+
+## Version 9.48.01
+- **Budget: shop money is no longer counted twice.** Bank lines imported before the shop's records were read now show in [Budget](app:budget) › `Shop records` under `Already here from the bank`; one press joins them, so each order counts once and stays in its bank account.
+
+## Version 9.48.00
+- **Folders sync, empty ones too.** A folder you make now reaches your other devices even when nothing is in it yet, also with orOS Drive on your computer: a folder made in the orOS folder on the computer shows in orOS Files, and folders apps make (Mockups, Montage) show on the computer. Deleting a folder on one device removes it on the others only when it is empty there, so nothing inside is ever lost.
+
+## Version 9.47.03
+- **Proton Mail Bridge with your own domain.** In the Mail account form, writing 127.0.0.1 as the server (or choosing port 1143 or 1025) now fills in both of Proton Mail Bridge's servers and ports for you, also for a Proton address on your own domain.
+
+## Version 9.47.02
+- **Claude and the Assistant see apps you never opened on that device.** Data of an app you never opened on a device waited in the sync mailbox there, so orOS Gate and the Assistant on that device saw nothing (for example 0 invoices in Billing on the computer that answers Claude, while all of them were synced). Now they take that synced copy into the app before they read it. Nothing is lost or changed on your other devices.
+
+## Version 9.47.01
+- **orOS for Mac on the download page.** The [download page](https://useoros.online/download/#mac) now has an orOS for Mac card (macOS 11 or later, Apple Silicon and Intel): what it is, how to open it the first time (it has no Apple signature, so macOS asks once), the one-line Terminal install and what is not on the Mac yet. It shows "Coming soon" until the next orOS Portable release carries the Mac files. On iPhone and iPad, orOS stays a web app: Share › Add to Home Screen.
+
+## Version 9.47.00
+- **orOS notifications on your computer's own notifications.** While orOS runs on your computer with its icon in the tray, a notification you are not looking at also appears as a Windows 10/11 or Linux notification; click it to open that app. Private apps (Passwords, One-Sentence Diary, Mood, Cycle, Health, Baby, Mail, Assistant, Workouts) and locked apps show only "New notification" there, unless you allow their text. New in Settings › Notifications: `On the device's notifications`, `Text of private apps on the device`, and `Reminders with orOS closed (this computer)`, off by default. The tray part comes with the next orOS Setup. See [Notifications](help:t/notifications).
+
+## Version 9.46.01
+- **Clearer colours in the Tux theme and light themes.** In the Widgets and cards window, Quick settings, Clipboard and Share, the selected chip and the main button no longer show white text on the near-white Tux colour. Characters, Minimalism and Dice now follow light themes, and red, green and orange text (Mood, Water, Radio, Calendar holidays, game counters) is darker on a light page.
+
+## Version 9.46.00
+- **Share without limits in [Transfer](app:transfer).** Through your Dropbox, files can now stay 7, 14 or 30 days, or until you delete them, and the link works for as many people as you like. History › Links in my Dropbox lists every link from all your devices, with Copy link and Delete. Up to 100,000 files at a time.
+- **One direct link, many people.** A direct link stays open while your page is open: one person after another can receive the same files; someone who comes while another is receiving waits their turn. When two devices cannot connect directly and it is over 50 MB, one press sends the same files through your Dropbox instead.
+
 ## Version 9.45.02
 - **Fill suggestions inside forms (browser add-on 2.3).** Click into a login, card or address field on a website and the orOS add-on shows a short list of your entries under it; pick one and it fills. Allow it once with one click in the add-on's window; turn it off in its options. The page never sees the list, and nothing fills before you pick. See [Passwords](app:passwords).
 
