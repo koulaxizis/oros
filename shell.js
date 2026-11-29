@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "9.43.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "9.44.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -11042,6 +11042,12 @@
         { name: "DDColor tiny", url: "https://github.com/piddnad/DDColor",
           by: "DDColor authors", lic: "Apache-2.0",
           k: "cr.ddcolor" },
+        { name: "DeepFilterNet3", url: "https://github.com/Rikorose/DeepFilterNet",
+          by: "Hendrik Schröter", lic: "MIT / Apache-2.0",
+          k: "cr.deepfilter" },
+        { name: "Basic Pitch (icassp_2022 model)", url: "https://github.com/spotify/basic-pitch",
+          by: "Spotify AB", lic: "Apache-2.0",
+          k: "cr.basicpitch" },
         { name: "Tesseract.js 7.0.0 + tesseract.js-core 6.1.2", url: "https://github.com/naptha/tesseract.js",
           by: "Project Naptha, Google (Tesseract OCR) & contributors", lic: "Apache-2.0",
           k: "cr.tesseract-js" },
