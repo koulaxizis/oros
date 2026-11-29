@@ -1,8 +1,9 @@
 // ============================================================
 // orOS Photo Lab — enlarge.js: Image › Enlarge with AI (2× / 4×)
-// (PL-UP, v1.0.0)
+// (PL-UP, v1.1.0)
 // Chris 2026-11-27 (model ideas, item 1): Real-ESRGAN general x4v3
-// (BSD-3-Clause, about 5 MB) on this device, downloaded only when the
+// (BSD-3-Clause, about 10 MB with the "wdn" weights that Noise removal
+// mixes in, PL-UP-DN 2026-11-28) on this device, downloaded only when the
 // person asks, checked by SHA-256 before it is kept, in the ONNX
 // Runtime Web Photo Lab and Atelier already share (atelier/cutout.js
 // loads and keeps the files in the IndexedDB "oros-atelier-ai", so the
@@ -15,14 +16,16 @@
 //   - the device's size limits (8192 px, phones 4096 px) still apply:
 //     a picture too big for the factor is enlarged as far as they allow
 // Loaded with upscale.js on first use (panels.js PL.enlargeTool).
-// PL.enlarge = { open(), run(k) → Promise<{ w, h }> } (run: aiedit.js,
-// the Assistant's and Claude's upscale with prov "device").
+//   - Noise removal 0–100 % (the model's dn): the dialog remembers the
+//     last value on this device (localStorage "oros-pl-up-dn"; first 50)
+// PL.enlarge = { open(), run(k, o) → Promise<{ w, h }> } (run: aiedit.js,
+// the Assistant's and Claude's upscale with prov "device", dn 0..100).
 // ============================================================
 (function () {
   "use strict";
 
   var PL = window.PL, C = PL.C, st = PL.st, el = PL.el, U = window.PhotoLab.upscale;
-  var RUNTIME_MB = 11, MODEL_MB = 5;
+  var RUNTIME_MB = 11, MODEL_MB = 10, DN_KEY = "oros-pl-up-dn";
   function t(k, p) { return PL.t(k, p); }
   function ver() {
     var m = ((document.querySelector('script[src*="app.js?v="]') || {}).src || "").match(/[?&]v=([^&#]+)/);
@@ -93,10 +96,10 @@
           if (m.op === "done") { var d = job; job = null; if (d) d.ok(m.img); }
         };
         var runner = {
-          run: function (img, k, onTile) {
+          run: function (img, k, onTile, dn) {
             return new Promise(function (ok2, fail2) {
               job = { ok: ok2, fail: fail2, onTile: onTile };
-              w.postMessage({ op: "run", img: img, k: k }, [img.data.buffer]);
+              w.postMessage({ op: "run", img: img, k: k, dn: dn }, [img.data.buffer]);
             });
           },
           stop: function () {
@@ -114,16 +117,14 @@
     return CUT.sessionOf(spec, "esrgan", MODEL_MB, null, null).then(function (sess) {
       var stopped = false;
       return {
-        run: function (img, k, onTile) {
+        run: function (img, k, onTile, dn) {
           stopped = false;
           return U.run(img, {
             k: k, R: window.PhotoLab.resample, onTile: onTile,
             infer: function (data, w, h) {
               return new Promise(function (r) { setTimeout(r, 0); }).then(function () {
                 if (stopped) throw quiet();
-                var feeds = {};
-                feeds[sess.inputNames[0]] = new window.ort.Tensor("float32", data, [1, 3, h, w]);
-                return sess.run(feeds);
+                return sess.run(U.feeds(sess.inputNames, window.ort, data, w, h, dn));
               }).then(function (o) { return o[sess.outputNames[0]].data; });
             }
           });
@@ -145,11 +146,19 @@
     var d = st.doc;
     return C.fitSize(d.w * k, d.h * k, PL.limits);
   }
+  // Noise removal as the person last set it (0..1).
+  function savedDn() {
+    try { var v = localStorage.getItem(DN_KEY); if (v !== null && v !== "") return U.dnOf(+v / 100); } catch (e) {}
+    return U.DN;
+  }
+  function saveDn(pct) { try { localStorage.setItem(DN_KEY, String(pct)); } catch (e) {} }
+
   // k (2 or 4, or 3 from a command) → Promise<{ w, h }>, one undo step.
   // o = { onProgress(0..1) (download), onTile(done, total, layer, layers),
-  //       signal }
+  //       signal, dn (Noise removal 0..100; left out: savedDn()) }
   function run(k, o) {
     o = o || {};
+    var dn = o.dn == null || o.dn === "" || !isFinite(+o.dn) ? savedDn() : U.dnOf(Math.min(100, Math.max(0, +o.dn)) / 100);
     var d = st.doc;
     if (!d) return Promise.reject(new Error("no picture"));
     var z = sizeFor(k);
@@ -167,7 +176,7 @@
             return engine().then(function (r) {
               return r.run(c.img, Math.min(kx, ky), function (done, total) {
                 if (o.onTile) o.onTile(done, total, n, Math.max(n, layers));
-              });
+              }, dn);
             }).then(function (img) {
               return img.w === tw && img.h === th ? img : PL.job("resize", { img: img, w: tw, h: th });
             });
@@ -212,6 +221,9 @@
       lim.textContent = z.scaled ? t("up.limit", { w: z.w, h: z.h }) : "";
     }
     pick.addEventListener("change", limits); limits();
+    var dn0 = Math.round(savedDn() * 100);
+    var noise = PL.ui.range(t("up.dn"), dn0, 0, 100);
+    var noiseHint = el("p", "hint", t("up.dnHint"));
     var bar = el("progress", "up-bar"); bar.max = 1; bar.value = 0; bar.hidden = true;
     var stat = el("p", "hint up-stat"); stat.setAttribute("aria-live", "polite");
     var big = z2.w <= d.w && z2.h <= d.h;
@@ -219,16 +231,19 @@
     var dlg = PL.dialog({
       title: t("dlg.enlarge"),
       ok: t(have ? "up.go" : "up.download"),
-      body: [about, PL.ui.field(t("up.size"), pick), lim, need, bar, stat],
+      body: [about, PL.ui.field(t("up.size"), pick), lim, noise, noiseHint, need, bar, stat],
       onOk: function () { if (!working && !big) go(); return false; },
       onCancel: function () { if (ctl) ctl.abort(); if (working) stop(); }
     });
     if (big) dlg.ok.disabled = true;
     function go() {
-      working = true; dlg.ok.disabled = true; pick.disabled = true; bar.hidden = false;
+      working = true; dlg.ok.disabled = true; pick.disabled = true; noise.input.disabled = true; bar.hidden = false;
+      var pct = +noise.input.value;
+      saveDn(pct);
       var t0 = 0;
       stat.textContent = have ? t("up.start") : t("up.load", { p: 0 });
       run(+pick.value, {
+        dn: pct,
         signal: ctl ? ctl.signal : undefined,
         onProgress: function (p) { if (!have) { bar.value = p; stat.textContent = t("up.load", { p: Math.round(p * 100) }); } },
         onTile: function (done, total, layer, layers) {
@@ -249,7 +264,7 @@
         if (e && e.message === "cancel") return;
         bar.hidden = true;
         stat.textContent = t("msg.upFail", { why: why(e && e.cause || e) });
-        dlg.ok.disabled = false; pick.disabled = false;
+        dlg.ok.disabled = false; pick.disabled = false; noise.input.disabled = false;
       });
     }
   }
