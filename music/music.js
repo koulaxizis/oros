@@ -4030,10 +4030,19 @@
       src = { kind: "omood", id: mo.id, n: mn };
       k = "m|jm|" + mo.id;
       f = feed(k, typeof O.jmMoodQueries === "function" ? fJmTry(O.jmMoodQueries(mo.id)) : fJm({ mood: mo.id, order: "popularity_month" }));
-      pageHead(m, cover("", "mood" + mo.id, "big", I.globe), t("kind.mood"), mn, el("div", "ph-sub dim", srcName("jm")), liveFeeds([k]), src);
+      // MU-MOOD3: Jamendo with no songs (its track search has answered
+      // empty for every filter since 2026-11-29) or no answer -> the same
+      // mood from Audius (free to listen), when that source is on.
+      var mk = k, msk = "jm";
+      if (!f.busy && !f.list.length && srcOn("au")) {
+        mk = "m|au|" + mo.id; msk = "au";
+        f = feed(mk, fAu({ f: { mood: mo.id } }));
+      }
+      pageHead(m, cover("", "mood" + mo.id, "big", I.globe), t("kind.mood"), mn, el("div", "ph-sub dim", srcName(msk)), liveFeeds([mk]), src);
+      if (msk === "au") m.appendChild(el("p", "dim small o-note", t("au.note")));
       m.appendChild(rowList(f.list, { src: src }));
       if (!f.busy && !f.list.length && playingQueue(m, src)) return;
-      feedStatus(m, k, srcName("jm"));
+      feedStatus(m, mk, srcName(msk));
     } else if (v.kind === "ia" || v.kind === "jm") {
       var sk0 = v.kind;
       k = sk0 + "|" + v.id;
