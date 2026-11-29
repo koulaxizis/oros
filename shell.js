@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "9.32.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "9.33.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -10263,6 +10263,9 @@
         { name: "MI-GAN (512 Places2 model)", url: "https://github.com/Picsart-AI-Research/MI-GAN",
           by: "Picsart AI Research", lic: "MIT",
           k: "cr.mi-gan" },
+        { name: "Demucs v4 (htdemucs model)", url: "https://github.com/facebookresearch/demucs",
+          by: "Meta Platforms, Inc. & affiliates", lic: "MIT",
+          k: "cr.demucs" },
         { name: "Real-ESRGAN (general x4v3 model)", url: "https://github.com/xinntao/Real-ESRGAN",
           by: "Xintao Wang", lic: "BSD-3-Clause",
           k: "cr.real-esrgan" },

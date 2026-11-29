@@ -2479,6 +2479,8 @@ var PRECACHE_URLS = [
   "studio/flac.js",
   "studio/aac.js",
   "studio/mp4.js",
+  "studio/stems.js",
+  "studio/stems.worker.js",
   "studio/podcast.js",
   "studio/ghpages.js",
   "studio/davpub.js",
