@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.45.01
+- **Copied passwords stay hidden on Android.** In the orOS app and in orOS Passwords, a password, hidden field or 2FA code you copy in [Passwords](app:passwords) shows as dots in Android's copy preview, keyboards leave it out of their clipboard history, and it is cleared after 30 seconds even when you are in another app. Needs the new Android apps.
+
 ## Version 9.45.00
 - **The same look on all your computers.** The top bar, Dock, desktop widgets, menu icon, font, motion, interface sounds and Accent from wallpaper now follow you to every computer (browser, installed, Portable, USB). Phones and tablets keep their own. [Settings](app:settings) › Appearance has the switch.
 - **Your own wallpaper picture on every device.** A picture you set as wallpaper from Aura or Photo Lab (up to 20 MB) is kept in Pictures › My wallpaper and shows on your other devices once it has arrived.
