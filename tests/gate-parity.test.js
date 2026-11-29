@@ -16,7 +16,7 @@ test.before(async () => { R = await import("../relay/gate.js"); });
 function assistantTools() {
   return C.toolsFor({ data: 1, summary: 1, entries: 1, openFile: 1, rebuild: 1, house: 1, epub: 1, changes: 1, creates: ["todo"], links: 1,
                       partnerLinks: 1, actions: ["timer"], history: 1, edits: { writer: 1 }, recipes: ["layout"], newsletter: 1,
-                      cover: 1, rules: 1, web: 1, lines: ["budget", "invoices", "stock", "publish"], kbCols: 1, files: "write", fonts: 1, mockup: 1, shop: "write", github: 1, calc: 1 });
+                      cover: 1, rules: 1, web: 1, lines: ["budget", "invoices", "stock", "publish"], kbCols: 1, budget: 1, bankNow: 1, invRecord: 1, files: "write", fonts: 1, mockup: 1, shop: "write", github: 1, printful: 1, mailerlite: 1, buffer: 1, siteBridge: [{ name: "site_info", description: "x", schema: {} }], calc: 1, check: 1 });
 }
 
 // A tool on one side only: { twin: [tools on the other side that do the
@@ -25,12 +25,7 @@ const GATE_ONLY = {
   budget_add: { twin: ["create_items"] },          // create_items app budget
   budget_change: { twin: ["change_item"] },
   budget_delete: { twin: ["change_item"] },        // change_item action delete
-  budget_areas: { why: "Areas are Budget's own settings (words, invoice series, shares of shared costs) that Claude keeps in order from outside; inside orOS the owner sets them in Budget › Areas." },
-  budget_categories: { why: "Categories with their areas are Budget's own settings that Claude keeps in order from outside (like budget_areas); inside orOS the owner sets them in Budget › Categories." },
-  budget_balances: { why: "Matching several accounts to the bank's real balances on a day is a daily check Claude runs from outside; inside orOS the owner does it per account with Update balance or Match." },
   // BK-AO (Chris 2026-11-18)
-  budget_refresh: { why: "Reading the banks now is for Claude's checks from outside, before it reads budget_lines; inside orOS the owner presses Update now in Budget › More › Banks, and Budget updates by itself on its schedule." },
-  budget_transfer: { why: "Turning entries into a transfer replaces them with an item of another collection in one undoable step; inside orOS the owner does it from the entry (It's a transfer)." },
   // TRAY-2 (Chris 2026-11-21)
   gate_tools: { why: "GL-5: the relay's own list of its tools as they are now, for a conversation that started before a tool was added; the Assistant always has the current list." },
   oros_update: { why: "GL-7: asks the owner's other open devices to fetch and apply the newest orOS, for Claude working from outside while the owner is away; inside orOS the owner presses Update in Settings or the app updates itself." },
@@ -40,7 +35,7 @@ const GATE_ONLY = {
   kanban_move_cards: { twin: ["change_item"] },    // change_item action move
   kanban_change_card: { twin: ["change_item"] },
   // INV-EXT (Chris 2026-11-18 card «Νέο εργαλείο στο Gate»)
-  invoices_record: { why: "Recording a batch of documents issued at another provider is bookkeeping import Claude does from outside (an export of that provider); inside orOS the owner records one with Invoices › New › Record an invoice issued elsewhere." },
+  // invoices_record: the Assistant has it since INV-EXT-AS (Chris 2026-11-28)
   // GATE-FILES F2: the Assistant runs on the device and reads the live disk (files_read); a download link is for a cloud thread with orOS closed
   // ST-IMP (Chris 2026-11-21): the relay runs them as edit_in_app's create
   studio_import: { twin: ["edit_in_app"] },
@@ -52,14 +47,17 @@ const GATE_ONLY = {
 const ASSISTANT_ONLY = {
   web_search: { why: "Claude has its own web search; the gate reads and changes orOS, not the web." },
   read_page: { why: "Claude reads pages with its own tools." },
-  // AS-SHOP W1 (Chris 2026-11-23): the Gate twin is wave 2 (GATE-SHOP), with its own
-  // per-app level for the Shop app (read: shop_find, write: shop_change)
-  shop_find: { why: "Wave 2 (GATE-SHOP) offers it through the gate once the owner sets the Shop app; the Assistant reads the shop with this device's own shop key." },
-  shop_change: { why: "Wave 2 (GATE-SHOP) offers it through the gate once the owner sets the Shop app to write; until then only the owner's Apply on the device changes the shop." },
+  // AS-SHOP W1 (Chris 2026-11-23 20:55Z): no Gate twin (GATE-SHOP dropped)
+  shop_find: { why: "Claude reaches the shop with Site Bridge (Chris 2026-11-23: no gate twin); the Assistant reads the shop with this device's own shop key." },
+  shop_change: { why: "Claude reaches the shop with Site Bridge (Chris 2026-11-23: no gate twin, one write path to the shop); only the owner's Apply on the device changes the shop." },
   // AS-GH / AS-CALC (Assistant waves 5-6, Chris 2026-11-28)
   github_read: { why: "Claude reads GitHub with its own GitHub access; the gate reads and changes orOS, not GitHub." },
+  printful_read: { why: "Claude reads Printful through its own access when the owner connects it; the gate reads and changes orOS, not Printful (AS-PF)." },
+  buffer: { why: "Claude saves Buffer drafts through its own Buffer connector; the gate reads and changes orOS, not Buffer (AS-BF)." },
+  mailerlite: { why: "Claude makes MailerLite drafts through its own MailerLite connector; the gate reads and changes orOS, not MailerLite (AS-ML)." },
+  site_bridge: { why: "Claude reaches the owner's sites through its own Site Bridge connector; the gate reads and changes orOS, not WordPress (AS-SBR)." },
+  web_check: { why: "Claude checks sites with its own web tools; the gate reads and changes orOS, not the web." },
   calc: { why: "Claude computes with its own tools; the gate reads and changes orOS." },
-  file_hash: { why: "Gate twin is planned with wave 5b (it needs the gate's tool list in the relay, a Mail-thread change); until then Claude reads the file's text with files_read." },
   open_file: { why: "It opens a file attached to the Assistant's conversation; a gate call has no attachments (a file on the orOS disk opens with do_action open)." }
 };
 

@@ -10,8 +10,16 @@
 //   fill      a box redrawn from words (generative fill) → a new layer
 //   expand    the canvas grows and AI draws beyond the edges
 //             (generative expand) → a new bottom layer
-//   upscale   the whole picture larger; with an AI that can (WebUI /
+//   portrait  portrait blur by depth (on this device: portrait.js)
+//             → a new top layer with a mask
+//   upscale   the whole picture larger: on this device (Real-ESRGAN,
+//             enlarge.js) with prov device or when the owner's image AI
+//             cannot upscale; with an AI that can (WebUI /
 //             Forge) its sharper copy as a top layer
+//   smartselect  the object at x, y → a new layer or the selection (on
+//             this device: smart.js, SlimSAM)
+//   colorize  colours for a black-and-white photo → a new top layer (on
+//             this device: smart.js, DDColor)
 //   image     a picture file from Claude's folders → a new photo layer
 // The image AI is the one the owner chose in the Assistant (Settings ›
 // Pictures, assistant/imgai.js: AI Horde free, Hugging Face, OpenAI,
@@ -210,12 +218,19 @@
       return redraw(A0, s.prompt || "", src, { x: 0, y: 0, w: z.w, h: z.h }, null, { x: ox, y: oy, w: w0, h: h0 });
     }).then(function (cv) { return addPixels(cv, 0, 0, t("ai.layerExpand"), t("ai.stepExpand"), true, "e") + 1; });
   }
+  // PL-UP: on this device (Real-ESRGAN, enlarge.js), one undo step.
+  function onDevice(f) {
+    return PL.enlargeTool().then(function (E) { return E.run(f); }).then(function (r) { return r.same ? 0 : 1; },
+      function () { return Promise.reject({ note: "aiUpFail" }); });
+  }
   function upscale(s) {
     var d = st.doc, z = window.PhotoLabCommands.aiSize(d, s);
     if (!z) return Promise.resolve(0);
     var f = z.w / d.w;
+    if (s.prov === "device") return onDevice(f);
     return imageAI().then(function (IA) {
       var cf = s.prov ? IA.conf(s.prov === IA.readPref().prov ? IA.readPref() : { prov: s.prov }) : IA.conf(IA.readPref());
+      if (!s.prov && !(cf && cf.p.upscale)) return onDevice(f);   // PL-UP: rather than a plain resize
       var src = cf && cf.p.upscale ? PL.view.flatten(null, 1) : null;
       return Promise.resolve(PL.ops.resizeImage(z.w, z.h)).then(function () {
         if (!src) return 1;
@@ -238,6 +253,12 @@
       });
     });
     return chain.then(function () { return n; });
+  }
+  // PB: portrait blur of the whole visible picture → a new top layer
+  // with its mask (portrait.js, on this device)
+  function portrait(s) {
+    if (!PL.subject || typeof PL.subject.portrait !== "function") return Promise.reject({ note: "aiNoCut" });
+    return PL.subject.portrait().then(function (P) { return P.auto(s); }).then(function (ok) { return ok ? 1 : 0; });
   }
   // Claude's folders, as the gate keeps them
   function inFolders(path) {
@@ -276,7 +297,17 @@
     });
   }
 
-  var RUN = { generate: generate, fill: fill, expand: expand, upscale: upscale, nobg: nobg, image: image };
+  // SC: Smart select and Colourize on this device (smart.js)
+  function smartselect(s) {
+    if (typeof PL.smartLoad !== "function") return Promise.reject({ note: "aiNoSmart" });
+    return PL.smartLoad().then(function (M) { return M.autoSelect(s); }).then(function (n) { if (!n) throw { note: "aiNoObject" }; return n; });
+  }
+  function colorize(s) {
+    if (typeof PL.smartLoad !== "function") return Promise.reject({ note: "aiNoSmart" });
+    return PL.smartLoad().then(function (M) { return M.autoColor(s); });
+  }
+
+  var RUN = { generate: generate, fill: fill, expand: expand, upscale: upscale, nobg: nobg, portrait: portrait, smartselect: smartselect, colorize: colorize, image: image };
   function run(s, notes) {
     var f = RUN[s.op];
     if (!f) return Promise.resolve(0);
