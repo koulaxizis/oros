@@ -117,7 +117,7 @@
       "props.none": "Nothing selected", "props.doc": "Document", "props.size": "Page size",
       "props.setup": "Document setup…", "props.pageMaster": "Master of this page", "props.noMaster": "[None]",
       "props.pos": "Position and size", "props.x": "X", "props.y": "Y", "props.w": "W", "props.h": "H",
-      "props.rot": "Rotation", "props.op": "Opacity", "props.fill": "Fill", "props.stroke": "Stroke",
+      "props.rot": "Rotation", "props.rotL": "Turn 90° left", "props.rotR": "Turn 90° right", "props.rot0": "Back to 0°", "props.ratio": "Keep proportions", "props.ratio.on": "Proportions kept: W and H change together", "props.ratio.off": "Proportions free: W and H change apart", "props.op": "Opacity", "props.fill": "Fill", "props.stroke": "Stroke",
       "props.sw": "Weight", "props.dash": "Dashed", "props.r": "Corners", "props.none2": "None",
       "props.path": "Shape", "props.grad": "Gradient", "props.grad.l": "Linear", "props.grad.r": "Radial", "props.grad.from": "Start colour", "props.grad.to": "End colour", "props.grad.ang": "Angle (°)",
       "props.text": "Text frame", "props.cols": "Columns", "props.gut": "Gutter", "props.ins": "Inset",
@@ -163,7 +163,7 @@
       "cov.title": "Book cover", "cov.btn": "Book cover…", "cov.docName": "Cover: {title}",
       "cov.intro": "Back cover, spine and front cover on one page, with bleed, fold guides and the ISBN barcode. Ask your printer for the spine width: their figure is the one to use.",
       "cov.f.title": "Title", "cov.f.sub": "Subtitle", "cov.f.author": "Author", "cov.f.size": "Trim size", "cov.f.w": "Width (mm)", "cov.f.h": "Height (mm)",
-      "cov.f.pages": "Pages", "cov.f.paper": "Paper", "cov.f.spine": "Spine (mm)", "cov.f.flap": "Flaps (mm, 0 = none)", "cov.f.bleed": "Bleed (mm)",
+      "cov.f.pages": "Pages", "cov.f.paper": "Paper", "cov.f.spine": "Spine (mm)", "cov.f.sheet": "Paper per sheet (mm, e.g. 0.115)", "cov.f.inner": "Also the inside of the cover (page 2)", "cov.p.silk150": "Silk 150 g/m²", "cov.f.flap": "Flaps (mm, 0 = none)", "cov.f.bleed": "Bleed (mm)",
       "cov.f.blurb": "Back cover text", "cov.f.isbn": "ISBN", "cov.f.price": "Price (optional)", "cov.f.imprint": "Publisher", "cov.f.pic": "Front picture",
       "cov.pickPic": "Choose picture…", "cov.noPic": "None (a coloured cover; place one later)", "cov.f.logo": "Publisher logo", "cov.noLogo": "None",
       "cov.spineHint": "Spine: {mm} mm. Estimated from the pages and the paper; type the printer's figure to override it.",
@@ -180,7 +180,7 @@
       "preset.a4": "A4", "preset.a5": "A5", "preset.a3": "A3", "preset.a6": "A6", "preset.b5": "B5",
       "preset.letter": "US Letter", "preset.legal": "US Legal", "preset.card": "Business card", "preset.dl": "DL flyer",
       "preset.square": "Square post", "preset.poster": "Poster 50×70", "preset.bk120x190": "Book 120×190", "preset.bk140x210": "Book 140×210", "preset.bk170x240": "Book 170×240", "preset.bk180x250": "Book 180×250", "preset.bk215x215": "Square book 215×215", "preset.custom": "Custom",
-      "unit.mm": "mm", "unit.pt": "pt", "unit.in": "in",
+      "unit.mm": "mm", "unit.cm": "cm", "unit.pt": "pt", "unit.in": "in",
       "exp.title": "Export", "exp.img": "Image (PNG / JPG / SVG)", "svg.copy": "Copy as SVG", "svg.save": "Download as SVG", "svg.copied": "Copied as SVG. Paste it into a vector app or a text file.", "svg.noClip": "Copying did not work here. Use Download as SVG.", "svg.none": "Nothing here can go into an SVG.", "exp.page": "Page", "exp.format": "Format", "exp.res": "Resolution", "exp.imgGo": "Export image", "exp.capped": "Exported at {n} dpi (16 megapixel limit)", "exp.x4": "PDF/X-4 (300 ppi)", "exp.cmyk": "Colours in CMYK (Coated FOGRA39)", "exp.cmykHint": "Text, lines and shapes in the printer's CMYK, black and greys in black ink alone. Photos keep their sRGB profile; the printer converts them, as PDF/X-4 allows.", "exp.x4Bad": "Exported, but {n} PDF/X-4 checks failed. Open Preflight before you send it.", "exp.pdf": "PDF", "exp.pkg": "Package", "exp.range": "Pages", "exp.all": "All",
       "exp.cur": "Current page", "exp.custom": "Range", "exp.rangeHint": "e.g. 1-3, 5",
       "exp.spreads": "Spreads", "exp.bleed": "Include bleed", "exp.marks": "Crop marks",
@@ -547,7 +547,7 @@
       "rc.undone": "Documents are back as they were.",
       "as.done": "The Assistant changed {n} things in {d} documents.", "as.done1": "The Assistant changed {n} things in the document.",
       "as.done0": "Nothing needed changing.", "as.made1": "The new document is ready.", "as.working": "Working on Claude's commands…", "as.busy": "Layout is still working on Claude's earlier commands.", "btn.stop": "Stop", "as.bad": "The Assistant's request could not be read. Nothing was changed.",
-      "as.undone": "The Assistant's change was undone.", "as.changed": "These documents were changed since, so the Assistant's change was not undone.",
+      "as.undone": "The Assistant's change was undone.", "as.changed": "These documents were changed since, so the Assistant's change was not undone.", "as.pagesBack": "The documents were changed since, so only the pages the Assistant removed came back ({n}); the newer work stays.",
       "as.gone": "There is nothing left to undo.",
       "rc.op.pages": "Add pages",
       "rc.op.delpages": "Remove pages",
@@ -817,7 +817,7 @@
       "props.none": "Δεν έχει επιλεγεί τίποτα", "props.doc": "Έγγραφο", "props.size": "Μέγεθος σελίδας",
       "props.setup": "Ρυθμίσεις εγγράφου…", "props.pageMaster": "Master αυτής της σελίδας", "props.noMaster": "[Κανένα]",
       "props.pos": "Θέση και μέγεθος", "props.x": "X", "props.y": "Y", "props.w": "Π", "props.h": "Υ",
-      "props.rot": "Περιστροφή", "props.op": "Αδιαφάνεια", "props.fill": "Γέμισμα", "props.stroke": "Περίγραμμα",
+      "props.rot": "Περιστροφή", "props.rotL": "Στροφή 90° αριστερά", "props.rotR": "Στροφή 90° δεξιά", "props.rot0": "Πίσω στις 0°", "props.ratio": "Διατήρηση αναλογιών", "props.ratio.on": "Οι αναλογίες μένουν: Π και Υ αλλάζουν μαζί", "props.ratio.off": "Ελεύθερες αναλογίες: Π και Υ αλλάζουν χωριστά", "props.op": "Αδιαφάνεια", "props.fill": "Γέμισμα", "props.stroke": "Περίγραμμα",
       "props.sw": "Πάχος", "props.dash": "Διακεκομμένο", "props.r": "Γωνίες", "props.none2": "Κανένα",
       "props.path": "Σχήμα", "props.grad": "Διαβάθμιση", "props.grad.l": "Γραμμική", "props.grad.r": "Ακτινική", "props.grad.from": "Αρχικό χρώμα", "props.grad.to": "Τελικό χρώμα", "props.grad.ang": "Γωνία (°)",
       "props.text": "Πλαίσιο κειμένου", "props.cols": "Στήλες", "props.gut": "Κενό στηλών", "props.ins": "Εσωτερικό περιθώριο",
@@ -863,7 +863,7 @@
       "cov.title": "Εξώφυλλο βιβλίου", "cov.btn": "Εξώφυλλο βιβλίου…", "cov.docName": "Εξώφυλλο: {title}",
       "cov.intro": "Οπισθόφυλλο, ράχη και εξώφυλλο σε μία σελίδα, με bleed, οδηγούς για τα διπλώματα και το barcode του ISBN. Ζήτα από το τυπογραφείο το πάχος της ράχης: ισχύει το δικό τους νούμερο.",
       "cov.f.title": "Τίτλος", "cov.f.sub": "Υπότιτλος", "cov.f.author": "Συγγραφέας", "cov.f.size": "Διάσταση βιβλίου", "cov.f.w": "Πλάτος (mm)", "cov.f.h": "Ύψος (mm)",
-      "cov.f.pages": "Σελίδες", "cov.f.paper": "Χαρτί", "cov.f.spine": "Ράχη (mm)", "cov.f.flap": "Αυτιά (mm, 0 = χωρίς)", "cov.f.bleed": "Bleed (mm)",
+      "cov.f.pages": "Σελίδες", "cov.f.paper": "Χαρτί", "cov.f.spine": "Ράχη (mm)", "cov.f.sheet": "Πάχος χαρτιού ανά φύλλο (mm, π.χ. 0,115)", "cov.f.inner": "Και το εσωτερικό του εξωφύλλου (σελίδα 2)", "cov.p.silk150": "Silk 150 γρ.", "cov.f.flap": "Αυτιά (mm, 0 = χωρίς)", "cov.f.bleed": "Bleed (mm)",
       "cov.f.blurb": "Κείμενο οπισθόφυλλου", "cov.f.isbn": "ISBN", "cov.f.price": "Τιμή (προαιρετικά)", "cov.f.imprint": "Εκδότης", "cov.f.pic": "Εικόνα εξωφύλλου",
       "cov.pickPic": "Επιλογή εικόνας…", "cov.noPic": "Καμία (χρωματιστό εξώφυλλο· βάζεις εικόνα μετά)", "cov.f.logo": "Λογότυπο εκδότη", "cov.noLogo": "Κανένα",
       "cov.spineHint": "Ράχη: {mm} mm. Εκτίμηση από τις σελίδες και το χαρτί· γράψε το νούμερο του τυπογραφείου για να το αλλάξεις.",
@@ -880,7 +880,7 @@
       "preset.a4": "A4", "preset.a5": "A5", "preset.a3": "A3", "preset.a6": "A6", "preset.b5": "B5",
       "preset.letter": "US Letter", "preset.legal": "US Legal", "preset.card": "Επαγγελματική κάρτα", "preset.dl": "Φυλλάδιο DL",
       "preset.square": "Τετράγωνο post", "preset.poster": "Αφίσα 50×70", "preset.bk120x190": "Βιβλίο 120×190", "preset.bk140x210": "Βιβλίο 140×210", "preset.bk170x240": "Βιβλίο 170×240", "preset.bk180x250": "Βιβλίο 180×250", "preset.bk215x215": "Τετράγωνο βιβλίο 215×215", "preset.custom": "Προσαρμοσμένο",
-      "unit.mm": "mm", "unit.pt": "pt", "unit.in": "in",
+      "unit.mm": "mm", "unit.cm": "cm", "unit.pt": "pt", "unit.in": "in",
       "exp.title": "Εξαγωγή", "exp.img": "Εικόνα (PNG / JPG / SVG)", "svg.copy": "Αντιγραφή ως SVG", "svg.save": "Λήψη ως SVG", "svg.copied": "Αντιγράφηκε ως SVG. Επικόλλησέ το σε εφαρμογή vector ή σε αρχείο κειμένου.", "svg.noClip": "Η αντιγραφή δεν δούλεψε εδώ. Χρησιμοποίησε τη Λήψη ως SVG.", "svg.none": "Τίποτα εδώ δεν μπορεί να γίνει SVG.", "exp.page": "Σελίδα", "exp.format": "Μορφή", "exp.res": "Ανάλυση", "exp.imgGo": "Εξαγωγή εικόνας", "exp.capped": "Εξήχθη στα {n} dpi (όριο 16 megapixel)", "exp.x4": "PDF/X-4 (300 ppi)", "exp.cmyk": "Χρώματα σε CMYK (Coated FOGRA39)", "exp.cmykHint": "Κείμενο, γραμμές και σχήματα στο CMYK του τυπογραφείου, το μαύρο και τα γκρι μόνο με μαύρο μελάνι. Οι φωτογραφίες κρατούν το προφίλ sRGB τους· τις μετατρέπει το τυπογραφείο, όπως επιτρέπει το PDF/X-4.", "exp.x4Bad": "Εξήχθη, αλλά {n} έλεγχοι του PDF/X-4 απέτυχαν. Άνοιξε τον Προέλεγχο εκτύπωσης πριν το στείλεις.", "exp.pdf": "PDF", "exp.pkg": "Πακέτο", "exp.range": "Σελίδες", "exp.all": "Όλες",
       "exp.cur": "Τρέχουσα σελίδα", "exp.custom": "Εύρος", "exp.rangeHint": "π.χ. 1-3, 5",
       "exp.spreads": "Ανά ζεύγος σελίδων", "exp.bleed": "Με bleed", "exp.marks": "Σημάδια κοπής",
@@ -1247,7 +1247,7 @@
       "rc.undone": "Τα έγγραφα γύρισαν όπως ήταν.",
       "as.done": "Ο Βοηθός άλλαξε {n} στοιχεία σε {d} έγγραφα.", "as.done1": "Ο Βοηθός άλλαξε {n} στοιχεία στο έγγραφο.",
       "as.done0": "Δεν χρειάστηκε καμία αλλαγή.", "as.made1": "Το νέο έγγραφο είναι έτοιμο.", "as.working": "Εκτελώ τις εντολές του Claude…", "as.busy": "Η Σελιδοποίηση εκτελεί ακόμα τις προηγούμενες εντολές του Claude.", "btn.stop": "Διακοπή", "as.bad": "Το αίτημα του Βοηθού δεν διαβάστηκε. Δεν άλλαξε τίποτα.",
-      "as.undone": "Η αλλαγή του Βοηθού αναιρέθηκε.", "as.changed": "Τα έγγραφα άλλαξαν στο μεταξύ, γι' αυτό η αλλαγή του Βοηθού δεν αναιρέθηκε.",
+      "as.undone": "Η αλλαγή του Βοηθού αναιρέθηκε.", "as.changed": "Τα έγγραφα άλλαξαν στο μεταξύ, γι' αυτό η αλλαγή του Βοηθού δεν αναιρέθηκε.", "as.pagesBack": "Τα έγγραφα άλλαξαν στο μεταξύ, γι' αυτό επανήλθαν μόνο οι σελίδες που αφαίρεσε ο Βοηθός ({n})· η νεότερη δουλειά μένει.",
       "as.gone": "Δεν έμεινε κάτι για αναίρεση.",
       "rc.op.pages": "Προσθήκη σελίδων",
       "rc.op.delpages": "Αφαίρεση σελίδων",
@@ -1587,7 +1587,7 @@
   LY.unit = function () { return LY.doc ? LY.doc.setup.unit : "mm"; };
   LY.fmt = function (pt, unit) {
     var u = unit || LY.unit(), v = M.toUnit(pt, u);
-    var d = u === "pt" ? 1 : u === "mm" ? 2 : 3;
+    var d = u === "pt" ? 1 : u === "mm" ? 2 : 3;          // cm and in: three decimals
     return String(Math.round(v * Math.pow(10, d)) / Math.pow(10, d));
   };
   LY.parse = function (s, unit) {

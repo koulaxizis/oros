@@ -301,7 +301,7 @@
   // → { text, n (colours changed), ops (gs inserted) }.
   function recolor(src, conv, op) {
     var out = "", i = 0, L = src.length, ops = [], n = 0, last = 0, nOp = 0;
-    var st = { s: false, f: false }, stack = [];
+    var st = { s: false, f: false }, stack = [], inText = false;
     var DELIM = "()<>[]{}/%";
     function isWs(c) { return c === " " || c === "\n" || c === "\r" || c === "\t" || c === "\f" || c === "\0"; }
     // the gs that the colour about to be set needs ("" none)
@@ -334,7 +334,8 @@
       var cl = function (v) { return Math.max(0, Math.min(1, v)); };
       if ((tok === "rg" || tok === "RG") && ops.length >= 3) {
         var a = ops.slice(-3), rgb3 = [cl(a[0].v), cl(a[1].v), cl(a[2].v)];
-        var q = conv ? conv(rgb3[0], rgb3[1], rgb3[2]) : null, g1 = gsFor(q || rgbK(rgb3), tok === "rg" ? "f" : "s");
+        // LY-K100 (Chris 2026-11-29 Γ6): pure RGB black in text is black ink alone (0/0/0/100), never four-colour black
+        var q = conv ? (inText && rgb3[0] === 0 && rgb3[1] === 0 && rgb3[2] === 0 ? [0, 0, 0, 1] : conv(rgb3[0], rgb3[1], rgb3[2])) : null, g1 = gsFor(q || rgbK(rgb3), tok === "rg" ? "f" : "s");
         if (q) { out += src.slice(last, a[0].s) + g1 + q.map(num).join(" ") + " " + (tok === "rg" ? "k" : "K"); last = i; n++; }
         else if (g1) { out += src.slice(last, a[0].s) + g1; last = a[0].s; }
       } else if ((tok === "k" || tok === "K") && ops.length >= 4 && op) {
@@ -343,7 +344,9 @@
       } else if ((tok === "g" || tok === "G") && ops.length >= 1 && op) {
         var a1 = ops[ops.length - 1], g3 = gsFor([0, 0, 0, 1 - cl(a1.v)], tok === "g" ? "f" : "s");
         if (g3) { out += src.slice(last, a1.s) + g3; last = a1.s; }
-      } else if (tok === "q") stack.push({ s: st.s, f: st.f });
+      } else if (tok === "BT") inText = true;
+      else if (tok === "ET") inText = false;
+      else if (tok === "q") stack.push({ s: st.s, f: st.f });
       else if (tok === "Q") { if (stack.length) st = stack.pop(); }
       else if (tok === "BI") {
         // an inline image: up to "EI" after its data

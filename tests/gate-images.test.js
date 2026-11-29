@@ -5,6 +5,7 @@
 // or the Assistant.
 // Run: node --test tests/
 const test = require("node:test");
+test.before(async () => { (await import("../relay/gate.js")).GATE_LIMITS.liveMs = 0; }); // GATE-LIVE: closed answers at once here (tests/gate-live.test.js tests the wait)
 const assert = require("node:assert/strict");
 const fs = require("fs"), path = require("path");
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");

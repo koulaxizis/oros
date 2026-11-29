@@ -7,7 +7,9 @@
 // R30).
 //   - import: decoded by the browser as an IMAGE (an SVG goes
 //     through <img>, where scripts never run), downscaled to
-//     MAX_SIDE, re-encoded (JPEG when opaque, PNG with alpha):
+//     MAX_SIDE (6000 px: 300 ppi up to ~50 cm; keep_full keeps up to
+//     FULL_SIDE / FULL_AREA, and a browser that cannot draw that big
+//     a canvas gets SAFE_AREA instead), re-encoded (JPEG when opaque, PNG with alpha):
 //     metadata and anything that is not pixels is dropped.
 //   - get(id): a decoded, cached drawable, or null while the file is
 //     missing (not synced yet); onChange() tells the caller when a
@@ -18,7 +20,21 @@
   "use strict";
 
   var FOLDER = "/internal/Assets";
-  var MAX_SIDE = 3500;
+  var MAX_SIDE = 6000;            // LY-FULL (Γ7): was 3500
+  var FULL_SIDE = 16000, FULL_AREA = 120e6;
+  var OLD_SIDE = 3500;            // the limit before LY-FULL (LY_SLA.shrunk finds pictures cut to it)
+  var SAFE_AREA = 16e6;           // iOS Safari's canvas limit (~16.7 Mpx)
+
+  // Scale factor (≤ 1) for a w×h picture: MAX_SIDE, or with keep_full
+  // the original up to FULL_SIDE / FULL_AREA; `area` caps the pixel
+  // count (the retry for browsers with small canvases).
+  function scaleFor(w, h, opts) {
+    var full = !!(opts && opts.keep_full);
+    var s = Math.min(1, (full ? FULL_SIDE : MAX_SIDE) / Math.max(w, h));
+    var area = Math.min(full ? FULL_AREA : Infinity, (opts && opts.area) || Infinity);
+    if (w * h * s * s > area) s = Math.sqrt(area / (w * h));
+    return s;
+  }
   var ID_RE = /^[0-9a-f]{64}\.(jpg|png)$/;
 
   function fs() {
@@ -65,7 +81,8 @@
 
   // File → { id, w, h, name }. Rejects "decode" for a file that is
   // not an image, "nofs" when the disk is unavailable.
-  function importFile(file) {
+  // opts.keep_full (LY-FULL): keep the original pixels (see scaleFor).
+  function importFile(file, opts) {
     var F = fs();
     if (!F) return Promise.reject(new Error("nofs"));
     return decode(file).then(function (img) {
@@ -73,14 +90,26 @@
       if (!w || !h) {            // an SVG without intrinsic size
         w = 1200; h = 1200;
       }
-      var s = Math.min(1, MAX_SIDE / Math.max(w, h));
-      var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
-      var cv = document.createElement("canvas");
-      cv.width = cw; cv.height = ch;
-      var ctx = cv.getContext("2d");
-      ctx.drawImage(img, 0, 0, cw, ch);
-      var alpha = hasAlpha(ctx, cw, ch);
-      return toBlob(cv, alpha ? "image/png" : "image/jpeg", 0.92).then(function (blob) {
+      function draw(o) {
+        var s = scaleFor(w, h, o);
+        var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+        var cv = document.createElement("canvas");
+        cv.width = cw; cv.height = ch;
+        var ctx = cv.getContext("2d");
+        if (!ctx) throw new Error("encode");
+        ctx.drawImage(img, 0, 0, cw, ch);
+        var alpha = hasAlpha(ctx, cw, ch);
+        return toBlob(cv, alpha ? "image/png" : "image/jpeg", 0.92).then(function (b) { return { blob: b, alpha: alpha, cw: cw, ch: ch }; });
+      }
+      // a canvas too big for this browser fails to draw or encode: once more within SAFE_AREA
+      function tryDraw() {
+        try { return draw(opts); } catch (e) { return Promise.reject(e); }
+      }
+      return tryDraw().then(null, function (e) {
+        if (w * h * Math.pow(scaleFor(w, h, opts), 2) <= SAFE_AREA) throw e;
+        return draw(Object.assign({}, opts, { area: SAFE_AREA }));
+      }).then(function (r) {
+        var blob = r.blob, alpha = r.alpha, cw = r.cw, ch = r.ch;
         return sha256(blob).then(function (h256) {
           var id = h256 + (alpha ? ".png" : ".jpg");
           var path = pathOf(id);
@@ -160,7 +189,7 @@
 
   root.orosDK = root.orosDK || {};
   root.orosDK.assets = {
-    FOLDER: FOLDER, MAX_SIDE: MAX_SIDE, ID_RE: ID_RE,
+    FOLDER: FOLDER, MAX_SIDE: MAX_SIDE, FULL_SIDE: FULL_SIDE, FULL_AREA: FULL_AREA, SAFE_AREA: SAFE_AREA, OLD_SIDE: OLD_SIDE, ID_RE: ID_RE, scaleFor: scaleFor,
     importFile: importFile, get: get, load: load, blob: blob, put: put,
     onChange: onChange, retryMissing: retryMissing, isMissing: isMissing, decode: decode
   };

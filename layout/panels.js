@@ -50,7 +50,7 @@
         e.preventDefault();
         var cur = raw ? parseFloat(inp.value) : LY.parse(inp.value);
         if (!isFinite(cur)) cur = 0;
-        var step = (e.shiftKey ? 10 : 1) * (raw ? (opts.step || 1) : M.fromUnit(1, LY.unit()) * (LY.unit() === "mm" ? 1 : LY.unit() === "in" ? 0.1 : 1));
+        var step = (e.shiftKey ? 10 : 1) * (raw ? (opts.step || 1) : M.fromUnit(1, LY.unit()) * (LY.unit() === "mm" ? 1 : LY.unit() === "in" || LY.unit() === "cm" ? 0.1 : 1));
         var nv = cur + (e.key === "ArrowUp" ? step : -step);
         if (opts.min !== undefined) nv = Math.max(opts.min, nv);
         if (opts.max !== undefined) nv = Math.min(opts.max, nv);
@@ -198,25 +198,61 @@
     // position + size
     var s1 = section(t("props.pos"));
     var g = el("div", "grid2");
+    // LY-RATIO (Δ2): the chain beside W and H; on, a typed W or H keeps the proportions
+    var PRO = window.LayoutPro, sizable = items.filter(function (it) { return it.t !== "line"; });
+    var locked = sizable.length > 0 && sizable.every(function (it) { return PRO.ratioLocked(it); });
     [["x", "props.x"], ["y", "props.y"], ["w", "props.w"], ["h", "props.h"]].forEach(function (d) {
       var v = common(items, d[0]);
       g.appendChild(field(t(d[1]), numInput(v, function (val) {
         editSel(function (it) {
           if (it.lock) return false;
-          if ((d[0] === "w" || d[0] === "h") && it.t !== "line") val = Math.max(1, val);
+          if ((d[0] === "w" || d[0] === "h") && it.t !== "line") {
+            var nz = PRO.sizeTyped(it, d[0], val, PRO.ratioLocked(it));
+            if (it.t === "img" && it.fit === "custom" && it.w > 0 && PRO.ratioLocked(it)) { var k = nz.w / it.w; it.isc = (it.isc || 1) * k; it.ix = (it.ix || 0) * k; it.iy = (it.iy || 0) * k; }
+            it.w = nz.w; it.h = nz.h;
+            return;
+          }
           it[d[0]] = val;
         });
       }, { label: t(d[1]) })));
     });
     s1.appendChild(g);
+    if (sizable.length) {
+      var chain = el("button", "icon-btn ratio-lock" + (locked ? " on" : ""), locked ? "\ud83d\udd17" : "\u26d3\ufe0e");
+      chain.type = "button";
+      chain.setAttribute("aria-pressed", locked ? "true" : "false");
+      chain.title = t(locked ? "props.ratio.on" : "props.ratio.off");
+      chain.setAttribute("aria-label", t("props.ratio"));
+      chain.addEventListener("click", function () {
+        editSel(function (it) { if (it.t === "line") return false; it.ext = Object.assign({}, it.ext || {}, { ar: locked ? 0 : 1 }); });
+      });
+      var rr = el("div", "ratio-row");
+      rr.appendChild(chain);
+      rr.appendChild(el("span", "hint", t(locked ? "props.ratio.on" : "props.ratio.off")));
+      s1.appendChild(rr);
+    }
     var g2 = el("div", "grid2");
     g2.appendChild(field(t("props.rot"), numInput(common(items, "rot"), function (v) {
       editSel(function (it) { if (it.lock) return false; it.rot = ((v + 540) % 360) - 180; });
     }, { unit: "raw", min: -360, max: 360, step: 1 })));
+    // LY-ROT (Δ4): turn 90° either way, or back to 0°
+    var rotRow = el("div", "rot-row");
+    [["\u21ba", "props.rotL", -90], ["\u21bb", "props.rotR", 90], ["0\u00b0", "props.rot0", null]].forEach(function (b) {
+      var btn = el("button", "btn small", b[0]);
+      btn.type = "button"; btn.title = t(b[1]); btn.setAttribute("aria-label", t(b[1]));
+      btn.addEventListener("click", function () {
+        editSel(function (it) {
+          if (it.lock) return false;
+          it.rot = b[2] === null ? 0 : window.LayoutPro.rotOf((it.rot || 0) + b[2]);
+        });
+      });
+      rotRow.appendChild(btn);
+    });
     g2.appendChild(field(t("props.op") + " %", numInput(common(items, "op"), function (v) {
       editSel(function (it) { it.op = Math.round(v); });
     }, { unit: "raw", min: 0, max: 100, step: 5 })));
     s1.appendChild(g2);
+    s1.appendChild(rotRow);
     body.appendChild(s1);
 
     // fill + stroke
@@ -975,7 +1011,7 @@
     var doc = LY.doc;
     if (!doc || !window.LayoutPro) return;
     LY.openDialog(t("links.title"), function (body, close) {
-      var small = window.LY_SLA ? function (it) { return window.LY_SLA.shrunk(it, LY.A.MAX_SIDE); } : null;
+      var small = window.LY_SLA ? function (it) { return window.LY_SLA.shrunk(it, LY.A.OLD_SIDE); } : null;
       var list = window.LayoutPro.links(doc, LY.A.isMissing, R.effectivePpi, 200, small);
       var labels = M.pageLabels(doc), miss = list.filter(function (x) { return x.state === "missing" || x.state === "empty"; }).length;
       var nSmall = list.filter(function (x) { return x.state === "small"; }).length;
@@ -1763,7 +1799,7 @@
       pages.addEventListener("change", function () { s.pages = Math.max(1, Math.min(M.MAX_PAGES, parseInt(pages.value, 10) || 1)); pages.value = s.pages; });
       g2.appendChild(field(t("new.pages"), pages));
     }
-    var unitSel = select([["mm", t("unit.mm")], ["pt", t("unit.pt")], ["in", t("unit.in")]], unit, function (v) {
+    var unitSel = select([["mm", t("unit.mm")], ["cm", t("unit.cm")], ["pt", t("unit.pt")], ["in", t("unit.in")]], unit, function (v) {
       s.unit = unit = v;
       // re-show every length in the new unit
       [].forEach.call(body.querySelectorAll("[data-len]"), function (inp) { inp.value = ufmt(s[inp.getAttribute("data-len")]); });

@@ -12,6 +12,7 @@ let handle, G;
 test.before(async () => {
   ({ handle } = await import("../relay/core.js"));
   G = await import("../relay/gate.js");
+  G.GATE_LIMITS.liveMs = 0; // GATE-LIVE: these test the closed answers at once
 });
 const GD = require("../gate/gate.js");
 
@@ -138,7 +139,7 @@ test("device: a queued change's outcome", () => {
   assert.deepEqual(GD.qOutcome({ ok: true, c: "{\"board\":\"b7\"}" }), { how: "applied", c: "{\"board\":\"b7\"}" });
   assert.deepEqual(GD.qOutcome({ ok: false, c: "A board called \"Noxpress\" is already there." }), { how: "refused", c: "A board called \"Noxpress\" is already there." });
   assert.deepEqual(GD.qOutcome({ ok: false, late: 1, c: "long text" }), { how: "late" });
-  assert.equal(GD.qOutcome({ ok: false, c: "x".repeat(900) }).c.length, 300);
+  assert.equal(GD.qOutcome({ ok: false, c: "x".repeat(9000) }).c.length, 6000, "GATE-DUP: the details stay (QOUT_MAX)");
   // applyQueue sends them sealed with the acknowledgement
   const src = require("fs").readFileSync(require("path").join(__dirname, "../gate/gate.js"), "utf8");
   assert.match(src, /outs\[it\.id\] = qOutcome\(res\);/);

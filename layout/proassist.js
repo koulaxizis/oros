@@ -123,11 +123,12 @@
     else if (st.sort === "name") list.sort();
     return Promise.resolve(list);
   }
-  function importPath(path) {
+  // keep (LY-FULL): the original pixels instead of MAX_SIDE
+  function importPath(path, keep) {
     return readBytes(path).then(function (blob) {
       if (blob.size > MAX_BYTES) throw { why: "tooBig", path: path };
       var name = path.replace(/\\/g, "/").slice(path.replace(/\\/g, "/").lastIndexOf("/") + 1);
-      return A.importFile(new File([blob], name, { type: blob.type || "" })).then(function (r) { return { a: r.id, iw: r.w, ih: r.h, nm: name, lc: isLocal(path) ? 1 : 0 }; });
+      return A.importFile(new File([blob], name, { type: blob.type || "" }), keep ? { keep_full: 1 } : undefined).then(function (r) { return { a: r.id, iw: r.w, ih: r.h, nm: name, lc: isLocal(path) ? 1 : 0 }; });
     }, function (e) { throw { why: isLocal(path) ? localWhy(e) : "unreadable", path: path }; });
   }
 
@@ -263,7 +264,7 @@
       if (!e || typeof e.why !== "string" || !SKIPPABLE.test(e.why) || !FILE_OPS[st.op] || (ctl && ctl.signal && ctl.signal.aborted)) throw e;
       envs[i].skip = 1; skipped++;
       notes.push("skipped step " + (i + 1) + " (" + st.op + "): " + e.why + (e.path ? ": " + String(e.path).slice(0, 200) : ""));
-      if (st.op === "images") {
+      if (st.op === "images" || st.op === "combine") {
         stopped = i;
         for (var j = i + 1; j < steps.length; j++) { envs[j].skip = 1; skipped++; }
         if (i + 1 < steps.length) notes.push("skipped steps " + (i + 2) + "-" + steps.length + " (after the picture step that failed, their pages would be wrong; send them again)");
@@ -283,7 +284,7 @@
               c2 = c2.then(function () {
                 if (ctl && ctl.signal && ctl.signal.aborted) return;
                 if (ctl && ctl.tick) ctl.tick(p);
-                return importPath(p).then(function (x) { pics.push(x); if (ctl && ctl.tick) ctl.tick(); });
+                return importPath(p, st.keep_full).then(function (x) { pics.push(x); if (ctl && ctl.tick) ctl.tick(); });
               });
             });
             return c2.then(function () { env.pics = pics; });
@@ -294,6 +295,42 @@
           var list = PRO.bleedTargets(scratch, S.pageTest(st.pages)), fills = {}, c3 = Promise.resolve();
           list.forEach(function (it) { c3 = c3.then(function () { if (ctl && ctl.tick) ctl.tick(); return fillOne(it, st.mode).then(function (f) { if (f) fills[it.id] = f; }); }); });
           return c3.then(function () { env.fills = fills; LY_DOC_FOR_FILL = null; }, function (e) { LY_DOC_FOR_FILL = null; throw e; });
+        }
+        // combine (G9 in Chris's spec): each file part read like a picture of `images`; a PDF,
+        // Scribus or InDesign file drawn page by page (io.js pageImage), at
+        // most COMBINE_PAGES pages in all; doc: parts are found by commands.js
+        if (st.op === "combine") {
+          var parts = [], c5 = Promise.resolve(), left = COMBINE_PAGES;
+          (st.parts || []).forEach(function (s, pi) {
+            var cp = PRO.combinePart(s);
+            if (cp.doc) return;
+            c5 = c5.then(function () {
+              if (ctl && ctl.signal && ctl.signal.aborted) return;
+              if (ctl && ctl.tick) ctl.tick(cp.path);
+              var pth = isLocal(cp.path) ? cp.path : PRO.normPath(cp.path);
+              if (!isLocal(pth)) {
+                var fl3 = folders();
+                if (!fl3.length) return Promise.reject({ why: "noFolders" });
+                if (PRO.pathOk(pth, fl3, false)) return Promise.reject({ why: "outside", path: s });
+              }
+              if (PRO.PIC.test(pth)) return importPath(pth).then(function (pic) { if (left > 0) { left--; parts[pi] = [pic]; } });
+              return readBytes(pth).then(function (blob) {
+                if (blob.size > MAX_BYTES) throw { why: "tooBig", path: s };
+                var name = pth.replace(/\\/g, "/").slice(pth.replace(/\\/g, "/").lastIndexOf("/") + 1);
+                var file = new File([blob], name, { type: /\.pdf$/i.test(name) ? "application/pdf" : "" }), got = [];
+                function one(k) {
+                  if (left <= 0 || (cp.to && k > cp.to) || (ctl && ctl.signal && ctl.signal.aborted)) return Promise.resolve();
+                  if (ctl && ctl.tick) ctl.tick();
+                  return LY.io.pageImage(file, k).then(function (pic) { got.push(pic); left--; return one(k + 1); }, function (e) {
+                    if (e && e.why === "noPage" && got.length) return;          // past the last page
+                    throw e && e.why === "noPage" ? { why: "empty", path: s } : e;
+                  });
+                }
+                return one(cp.from).then(function () { parts[pi] = got; });
+              }, function (e) { throw e && e.why ? e : { why: isLocal(pth) ? localWhy(e) : "unreadable", path: s }; });
+            }).then(null, function (e) { throw Object.assign({ path: s }, e && e.why ? e : { why: "unreadable" }); });
+          });
+          return c5.then(function () { env.parts = parts; });
         }
         // placepage (W4b): the file read like a picture of `images`, its page drawn by io.js
         if (st.op === "placepage") {
@@ -310,6 +347,33 @@
             return LY.io.pageImage(new File([blob], name, { type: /\.pdf$/i.test(name) ? "application/pdf" : "" }), st.page || 1);
           }, function (e) { throw e && e.why ? e : { why: isLocal(pth) ? localWhy(e) : "unreadable", path: st.path }; }).then(function (pic) { env.page = pic; }, function (e) {
             throw Object.assign({ path: st.path }, e && e.why ? e : { why: "unreadable" });
+          });
+        }
+        // LY-PICSWAP: picture with path, the new file read like a picture of
+        // `images`; a frame whose picture had a bleed fill gets one again
+        if ((st.op === "picture" && st.path) || st.op === "place") {
+          if (ctl && ctl.tick) ctl.tick(st.path);
+          var pp = isLocal(st.path) ? String(st.path).trim() : PRO.normPath(st.path);
+          if (!isLocal(pp)) {
+            var fl2 = folders();
+            if (!fl2.length) return Promise.reject({ why: "noFolders" });
+            if (PRO.pathOk(pp, fl2, false)) return Promise.reject({ why: "outside", path: st.path });
+          }
+          return importPath(pp, st.keep_full).then(function (pic) {
+            env.pic = pic;
+            if (st.op === "place") return;           // LY-PLACE: a new frame, no bleed fill
+            var fills = {}, c4 = Promise.resolve();
+            String(st.frame || "").split(/[\s,]+/).filter(Boolean).forEach(function (id) {
+              var it = M.find(scratch.items, id), bf = it && it.t === "img" && it.ext && it.ext.bf && it.ext.bf.src ? it.ext.bf : null;
+              if (!bf) return;
+              c4 = c4.then(function () {
+                if (ctl && ctl.tick) ctl.tick();
+                LY_DOC_FOR_FILL = scratch;
+                var tmp = Object.assign({}, it, { x: bf.x, y: bf.y, w: bf.w, h: bf.h, a: pic.a, iw: pic.iw, ih: pic.ih, nm: pic.nm, fit: "fill", ix: 0, iy: 0, isc: 1, ext: {} });
+                return fillOne(tmp, bf.mode || "smart").then(function (f) { LY_DOC_FOR_FILL = null; if (f) fills[id] = f; }, function () { LY_DOC_FOR_FILL = null; });
+              });
+            });
+            return c4.then(function () { env.fills = fills; });
           });
         }
         if (st.op === "addfont") return addFont(st, notes, ctl || {}).then(function (e) { env.font = e; });
@@ -331,7 +395,8 @@
     });
     return chain.then(function () { return { envs: envs, saved: saved, skipped: skipped, stopped: stopped }; });
   }
-  var FILE_OPS = { images: 1, placepage: 1, addfont: 1 };
+  var FILE_OPS = { images: 1, placepage: 1, addfont: 1, picture: 1, place: 1, combine: 1 };
+  var COMBINE_PAGES = 200;
   var SKIPPABLE = /^(notAllowedRoot|badPath|bridgePaused|needsReconnect|notHere|notThere|notFile|notFolder|unreadable|tooBig|outside|empty|noFolders|noBridge)$/;
 
   // ---------- fonts (Chris 2026-11-18: "fonts_add") ----------

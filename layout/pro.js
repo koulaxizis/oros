@@ -26,7 +26,7 @@
   function Rd() { return node ? require("../designkit/render.js") : root.orosDK && root.orosDK.render; }
   function Tb() { return node ? require("../designkit/table.js") : root.orosDK && root.orosDK.table; }
   var MM = 72 / 25.4;
-  var PT_PER = { pt: 1, mm: MM, in: 72, px: 72 / 96 };
+  var PT_PER = { pt: 1, mm: MM, cm: MM * 10, in: 72, px: 72 / 96 };
 
   // ---------- names in reading order ----------
   // Digit runs compare as numbers, letters without case or accents,
@@ -86,7 +86,25 @@
   // a starter book (LY-N1): layout/starters.js where it is loaded
   function starter() { return node ? require("./starters.js") : root.LY_START; }
   function retrimLib() { return node ? require("./retrim.js") : root.LY_RETRIM; }
+  function coverKit() { return node ? require("../designkit/cover.js") : root.orosDK && root.orosDK.cover; }
+  // LY-COVER (Γ8): the spine in mm for a cover create step: spine typed (≥ 0)
+  // wins, else the book's pages / 2 sheets × sheet (or the paper's typical sheet)
+  function sheetOf(st) { var CV = coverKit(); return st.sheet > 0 ? st.sheet : (CV && st.paper ? CV.paper(st.paper) : 0) || 0; }
+  function coverSpine(st) {
+    var CV = coverKit();
+    if (typeof st.spine === "number" && st.spine >= 0) return Math.round(st.spine * 10) / 10;
+    return CV ? CV.spineMm(st.book_pages || 0, sheetOf(st) || 0.1) : 0;
+  }
+  function makeCover(st, now) {
+    var CV = coverKit(), u = PT_PER[st.u] ? st.u : "mm";
+    var doc = CV.build({ name: st.title || "", title: st.title || "", w: toPt(st.w, u) / MM, h: toPt(st.h, u) / MM, pages: st.book_pages || 0,
+      sheet: sheetOf(st), spine: coverSpine(st), flap: st.flap > 0 ? st.flap : 0, bleed: st.mm >= 0 ? st.mm : 3, inner: !!st.inner }, { now: now });
+    if (st.paper) doc.setup.ext.cover.paper = st.paper;
+    if (st.color === "cmyk") { doc.setup.ext.cm = "cmyk"; doc.setup.ext.icc = st.icc || "fogra39"; }
+    return M.normDoc(doc);
+  }
   function makeDoc(st, now) {
+    if (st.cover && coverKit()) return makeCover(st, now);
     var u = PT_PER[st.u] ? st.u : "mm";
     var w = toPt(st.w, u), h = toPt(st.h, u);
     var SK = st.starter ? starter() : null;
@@ -484,9 +502,27 @@
   }
   // "#1a6fb0" (or a swatch's name) → a swatch id; a new RGB swatch is
   // made for a colour the document does not have.
+  // ink (Γ6): a swatch's name, cmyk(c,m,y,k) in % (a CMYK swatch, made
+  // once) or #rrggbb (an RGB one) → its id, "" = none
+  function inkOf(v) {
+    var s = String(v == null ? "" : v).trim(), m = /^cmyk\(([\d.]+),([\d.]+),([\d.]+),([\d.]+)\)$/i.exec(s.replace(/\s+/g, ""));
+    if (m) { var c = [m[1], m[2], m[3], m[4]].map(Number); return c.every(function (x) { return isFinite(x) && x >= 0 && x <= 100; }) ? { mode: "cmyk", v: c } : null; }
+    var h = /^#?([0-9a-f]{6})$/i.exec(s);
+    if (h) { var hex = h[1].toLowerCase(); return { mode: "rgb", v: [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4), 16)], hex: hex }; }
+    return null;
+  }
   function swatchFor(doc, v, now) {
     var hit = styleNamed(doc.swatches, v);
     if (hit) return hit.id;
+    var ink = inkOf(v);
+    if (ink && ink.mode === "cmyk") {
+      var sameK = (doc.swatches || []).filter(function (w) { return w.mode === "cmyk" && w.v && w.v.length === 4 && w.v.every(function (x, i) { return Math.abs(x - ink.v[i]) < 0.05; }); })[0];
+      if (sameK) return sameK.id;
+      var kid = "sw-k" + ink.v.map(function (x) { return String(Math.round(x * 10)); }).join("x");
+      doc.swatches = doc.swatches || [];
+      if (!doc.swatches.some(function (w) { return w.id === kid; })) doc.swatches.push({ id: kid, m: now, name: "C" + ink.v.join(" "), mode: "cmyk", v: ink.v });
+      return kid;
+    }
     var m = /^#?([0-9a-f]{6})$/i.exec(String(v).trim());
     if (!m) return "";
     var hex = m[1].toLowerCase(), rgb = [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4), 16)];
@@ -561,6 +597,7 @@
                cols: st.ncol || 1, gut: r3((st.gut >= 0 ? st.gut : 5) * MM), ins: r3((st.ins > 0 ? st.ins : 0) * MM), va: vaOf(st.va), sw: 0 };
     if (st.fill) { var f = swatchFor(doc, st.fill, now); if (f) it.fill = f; }
     if (st.opacity >= 0 && st.opacity < 100) it.op = st.opacity;
+    if (typeof st.rot === "number" && rotOf(st.rot)) it.rot = rotOf(st.rot);   // Γ4: e.g. a spine's title, 90 or -90
     doc.items.push(it);
     return { id: id, story: sid };
   }
@@ -578,7 +615,18 @@
       if (!it) return;
       if (st.del) { gone[it.id] = it; n++; return; }
       var set = {};
-      ["x", "y", "w", "h"].forEach(function (k) { if (st[k] >= 0 && (k === "x" || k === "y" || st[k] > 0)) set[k] = r3(Math.max(k === "w" || k === "h" ? 1 : -1e6, st[k] * MM)); });
+      // LY-BLEEDXY (Chris 2026-11-29, point 3 of the second list): x and y
+      // may go into the bleed and slug, down to −(bleed + slug) of that
+      // edge (-1 exactly still means "as it is"); w and h up to the trim
+      // plus both bleeds and slugs
+      var lim = outLimits(doc, it);
+      ["x", "y"].forEach(function (k) { if (typeof st[k] === "number" && st[k] !== -1 && st[k] > -1000) set[k] = r3(Math.max(k === "x" ? lim.x : lim.y, st[k] * MM)); });
+      ["w", "h"].forEach(function (k) { if (st[k] > 0) set[k] = r3(Math.min(k === "w" ? lim.w : lim.h, Math.max(1, st[k] * MM))); });
+      // the page it goes to (LY-PLACE): x and y stay as they are on it
+      if (st.page > 0 && !M.find(doc.masters || [], it.pg)) {
+        var tp = M.pagesInOrder(doc)[st.page - 1];
+        if (tp && tp.id !== it.pg) set.pg = tp.id;
+      }
       if (it.t === "text") {
         if (st.ncol > 0) set.cols = st.ncol;
         if (st.gut >= 0) set.gut = r3(st.gut * MM);
@@ -587,10 +635,12 @@
       }
       if (st.fill) { var f = swatchFor(doc, st.fill, now); if (f) set.fill = f; }
       if (st.opacity >= 0) set.op = st.opacity;
+      if (typeof st.rot === "number" && st.rot > -999 && rotOf(st.rot) !== (it.rot || 0)) set.rot = rotOf(st.rot);   // Γ4: around the frame's centre (x y w h stay)
       var k = 0;
       Object.keys(set).forEach(function (key) { if (it[key] !== set[key]) { it[key] = set[key]; k = 1; } });
       if (st.nofill && it.fill) { delete it.fill; k = 1; }
       if (st.opacity === 100 && it.op !== undefined) { delete it.op; k = 1; }
+      if (st.order && zOrder(doc, it, st.order)) k = 1;
       if (k) { M.touch(it, now); n++; }
     });
     var ids2 = Object.keys(gone);
@@ -610,6 +660,141 @@
       });
     }
     return n;
+  }
+  // LY-BLEEDXY: how far a frame may reach out of the trim, in points:
+  // { x, y } the lowest top-left corner, { w, h } the largest size
+  // GATE-ONCE (Chris 2026-11-29 A1): Undo of an Assistant change after the
+  // document changed since. The pages the change removed (in `before`,
+  // gone from `cur`) come back with their frames, stories and guides, at
+  // their old places among the pages still there; nothing else in `cur`
+  // changes. → { doc, n: pages brought back } (doc a copy; n 0 = none)
+  function pagesBack(cur, before, now) {
+    var out = JSON.parse(JSON.stringify(cur)), n = 0;
+    if (!before || !Array.isArray(before.pages)) return { doc: out, n: 0 };
+    var have = {}, gone = {};
+    out.pages.forEach(function (p) { have[p.id] = 1; });
+    before.pages.forEach(function (p) { if (!have[p.id]) gone[p.id] = 1; });
+    if (!Object.keys(gone).length) return { doc: out, n: 0 };
+    out.tombs = out.tombs || {};
+    var back = function (coll, x) { var c = JSON.parse(JSON.stringify(x)); delete out.tombs[c.id]; M.touch(c, now); coll.push(c); };
+    var items = {}, stories = {}, guides = {};
+    out.items.forEach(function (it) { items[it.id] = 1; });
+    (out.stories || []).forEach(function (st) { stories[st.id] = 1; });
+    (out.guides || []).forEach(function (g) { guides[g.id] = 1; });
+    before.pages.forEach(function (p) { if (gone[p.id]) { back(out.pages, p); n++; } });
+    before.items.forEach(function (it) {
+      if (!gone[it.pg] || items[it.id]) return;
+      back(out.items, it);
+      if (it.t === "text" && it.story && !stories[it.story]) {
+        var st = (before.stories || []).filter(function (x) { return x.id === it.story; })[0];
+        if (st) { out.stories = out.stories || []; back(out.stories, st); stories[st.id] = 1; }
+      }
+    });
+    (before.guides || []).forEach(function (g) { if (gone[g.pg] && !guides[g.id]) { out.guides = out.guides || []; back(out.guides, g); } });
+    // their old places: after the page that came before them then
+    var bo = M.pagesInOrder(before).map(function (p) { return p.id; });
+    var order = M.pagesInOrder(cur).map(function (p) { return p.id; });
+    bo.forEach(function (id, i) {
+      if (!gone[id]) return;
+      var at = 0;
+      for (var j = i - 1; j >= 0; j--) { var k = order.indexOf(bo[j]); if (k >= 0) { at = k + 1; break; } }
+      order.splice(at, 0, id);
+    });
+    order.forEach(function (id, i) {
+      var p = M.find(out.pages, id);
+      if (p && p.pos !== (i + 1) * 1024) { p.pos = (i + 1) * 1024; M.touch(p, now); }
+    });
+    return { doc: out, n: n };
+  }
+  // swatch (Γ6): a swatch `name` made, or changed to `value` (cmyk(...) or #rrggbb) → 0 | 1
+  function setSwatch(doc, st, now) {
+    var ink = inkOf(st.value), name = String(st.name || "").replace(/\s+/g, " ").trim().slice(0, 60);
+    if (!ink || !name) return 0;
+    doc.swatches = doc.swatches || [];
+    var sw = styleNamed(doc.swatches, name);
+    if (sw) {
+      if (sw.mode === ink.mode && JSON.stringify(sw.v) === JSON.stringify(ink.v)) return 0;
+      sw.mode = ink.mode; sw.v = ink.v.slice(); M.touch(sw, now);
+      return 1;
+    }
+    doc.swatches.push({ id: M.newId("sw"), m: now, name: name, mode: ink.mode, v: ink.v.slice() });
+    return 1;
+  }
+  // LY-RATIO (Δ2): the aspect lock beside W and H. Kept on the frame
+  // (ext.ar 1 | 0); without it a picture is locked, anything else not.
+  function ratioLocked(it) {
+    if (!it || it.t === "line") return false;
+    var v = it.ext && it.ext.ar;
+    return v === 1 || v === 0 ? v === 1 : it.t === "img";
+  }
+  // A typed W or H (`key`, points) → the new { w, h } (the other side
+  // follows when the lock is on)
+  function sizeTyped(it, key, val, locked) {
+    var w = it.w, h = it.h, v = Math.max(1, val);
+    if (key === "w") { if (locked && w > 0) h = Math.max(1, h * v / w); w = v; }
+    else { if (locked && h > 0) w = Math.max(1, w * v / h); h = v; }
+    return { w: w, h: h };
+  }
+  // LY-ROT (Δ4): the rotate handle's angle; it snaps to 0, 45, 90, 135,
+  // 180 … within 4° without Shift, Shift gives 15° steps
+  function rotSnap(ang, shift) {
+    var a = ((ang + 540) % 360) - 180;
+    if (shift) a = Math.round(a / 15) * 15;
+    else { var n = Math.round(a / 45) * 45; if (Math.abs(a - n) <= 4) a = n; }
+    return rotOf(a);
+  }
+  // rot (Γ4): degrees → (-180, 180], one decimal
+  function rotOf(v) { var a = ((+v % 360) + 360) % 360; if (a > 180) a -= 360; return Math.round(a * 10) / 10; }
+  function outLimits(doc, it) {
+    var order = M.pagesInOrder(doc), idx = -1;
+    for (var i = 0; i < order.length; i++) if (order[i].id === it.pg) { idx = i; break; }
+    var side = idx >= 0 ? M.sideOf(doc, idx) : "R", bl = M.bleeds(doc, side), sl = M.slugOf(doc);
+    var sz = M.pageSize(doc, idx >= 0 ? order[idx] : null);
+    return { x: -(bl.l + sl), y: -(bl.t + sl), w: sz.w + bl.l + bl.r + 2 * sl, h: sz.h + bl.t + bl.b + 2 * sl };
+  }
+  // LY-PLACE (framemod order): front | back | forward | backward among the
+  // frames of its page (and that page's side) → true if it moved
+  function zOrder(doc, it, how) {
+    var on = doc.items.filter(function (x) { return x.pg === it.pg && (!it.side || !x.side || x.side === it.side); })
+      .sort(function (a, b) { return (a.z || 0) - (b.z || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
+    var at = on.indexOf(it);
+    if (at < 0) return false;
+    var hi = on.reduce(function (a, x) { return Math.max(a, x.z || 0); }, 0), lo = on.reduce(function (a, x) { return Math.min(a, x.z || 0); }, 0);
+    if (how === "front") { if (at === on.length - 1) return false; it.z = hi + 16; return true; }
+    if (how === "back") { if (at === 0) return false; it.z = lo - 16; return true; }
+    var other = on[how === "forward" ? at + 1 : at - 1];
+    if (!other) return false;
+    var z1 = it.z || 0, z2 = other.z || 0;
+    if (z1 === z2) z2 = how === "forward" ? z1 + 1 : z1 - 1;
+    it.z = z2; other.z = z1;
+    M.touch(other, Date.now());
+    return true;
+  }
+  // LY-PLACE (Chris 2026-11-29, point 2 of the second list): a picture as a
+  // free frame on top of page `page` (1 = the first): x y w h in mm from the
+  // page's top-left corner (-1: centred; w or h -1 keeps the picture's
+  // proportions; both -1 = the width between the margins); x y may go into
+  // the bleed and slug; fit fit | fill. → the new frame's id, or ""
+  function placeFree(doc, st, pic, now, idf) {
+    var order = M.pagesInOrder(doc), pg = order[(st.page || 1) - 1];
+    if (!pg || !pic || !pic.a || !(pic.iw > 0) || !(pic.ih > 0)) return "";
+    var idx = order.indexOf(pg), side = M.sideOf(doc, idx), sz = M.pageSize(doc, pg), mg = M.margins(doc, side);
+    var w = st.w > 0 ? st.w * MM : 0, h = st.h > 0 ? st.h * MM : 0;
+    if (st.fit === "frame" && w && h) h = 0;                   // frame: the frame takes the picture's proportions
+    if (!w && !h) w = Math.max(36, sz.w - mg.l - mg.r);
+    if (!w) w = h * pic.iw / pic.ih;
+    if (!h) h = w * pic.ih / pic.iw;
+    var it = { id: (idf || M.newId)("it"), m: now, t: "img", pg: pg.id, x: 0, y: 0, w: 1, h: 1, a: pic.a, nm: String(pic.nm || "").slice(0, 120),
+               iw: pic.iw, ih: pic.ih, fit: st.fit === "fill" ? "fill" : "fit", ix: 0, iy: 0, isc: 1, sw: 0, z: 0 };
+    if (pic.lc) it.ext = { lc: 1 };
+    var lim = outLimits(doc, it);
+    w = Math.min(lim.w, Math.max(1, w)); h = Math.min(lim.h, Math.max(1, h));
+    it.w = r3(w); it.h = r3(h);
+    it.x = r3(typeof st.x === "number" && st.x !== -1 && st.x > -1000 ? Math.max(lim.x, st.x * MM) : (sz.w - w) / 2);
+    it.y = r3(typeof st.y === "number" && st.y !== -1 && st.y > -1000 ? Math.max(lim.y, st.y * MM) : (sz.h - h) / 2);
+    it.z = doc.items.filter(function (x) { return x.pg === pg.id; }).reduce(function (a, x) { return Math.max(a, x.z || 0); }, 0) + 16;
+    doc.items.push(it);
+    return it.id;
   }
   // Everything on a page goes (tombstones, so the deletion syncs); a
   // story goes with its last frame.
@@ -720,21 +905,11 @@
     return 1;
   }
 
-  // house_pages: the front and back pages of a house style document
-  // (LY-HS: pages before / after its body page) copied into the book,
-  // scaled to its trim, their fields ({title} {author} …) filled from
-  // meta; blank pages pad the book to a multiple of `pad` (before the
-  // back pages), and with keep the first page of the book keeps its
-  // side. → { front, back, blank }
-  function housePages(doc, house, meta, st, now, idf, fill) {
-    var nid = idf || M.newId, out = { front: 0, back: 0, blank: 0 };
-    if (!house) return out;
-    var ho = M.pagesInOrder(house), bi = -1;
-    ho.forEach(function (p, i) { if (bi < 0 && p.ext && p.ext.hs === "body") bi = i; });
-    var front = bi < 0 ? ho.slice() : ho.slice(0, bi), back = bi < 0 ? [] : ho.slice(bi + 1);
-    if (st.where === "front") back = [];
-    if (st.where === "back") front = [];
-    if (st.where === "none") { front = []; back = []; }
+  // Pages of another document `src` copied into `doc` (house_pages,
+  // combine): items moved as a designer would to the new trim (retrim.js),
+  // stories copied, the styles and swatches they need brought along.
+  // → { copy(page) → the new page (pos 0: the caller renumbers), stories, items }
+  function pageCopier(doc, house, now, nid) {
     var sx = doc.setup.w / house.setup.w, sy = doc.setup.h / house.setup.h, k = Math.min(sx, sy), RT = retrimLib();
     var have = {};
     ["pstyles", "cstyles", "swatches"].forEach(function (list) { (doc[list] || []).forEach(function (e) { have[e.id] = 1; }); });
@@ -750,7 +925,7 @@
         id = c.base;
       }
     }
-    var stories = [], items = [];
+    var stories = [], items = [], sMap = {};      // a story threaded over several frames is copied once
     function copyPage(p) {
       var np = { id: nid("pg"), m: now, pos: 0, ms: M.find(doc.masters, p.ms) ? p.ms : "" };
       house.items.forEach(function (it) {
@@ -768,17 +943,86 @@
         if (c.fill) needStyle("swatches", c.fill);
         if (c.stroke) needStyle("swatches", c.stroke);
         if (c.t === "text") {
-          var s0 = M.find(house.stories, it.story);
-          if (!s0) return;
-          var sc = JSON.parse(JSON.stringify(s0)); sc.id = nid("st"); sc.m = now; sc.h = [];
-          sc.paras.forEach(function (pa) { needStyle("pstyles", pa.ps); (pa.runs || []).forEach(function (r) { if (r.cs) needStyle("cstyles", r.cs); }); });
-          c.story = sc.id;
-          stories.push(sc);
+          if (sMap[it.story]) c.story = sMap[it.story];
+          else {
+            var s0 = M.find(house.stories, it.story);
+            if (!s0) return;
+            var sc = JSON.parse(JSON.stringify(s0)); sc.id = nid("st"); sc.m = now; sc.h = [];
+            sc.paras.forEach(function (pa) { needStyle("pstyles", pa.ps); (pa.runs || []).forEach(function (r) { if (r.cs) needStyle("cstyles", r.cs); }); });
+            c.story = sMap[it.story] = sc.id;
+            stories.push(sc);
+          }
         }
         items.push(c);
       });
       return np;
     }
+    return { copy: copyPage, stories: stories, items: items };
+  }
+  // combine (Γ9, Chris 2026-11-29): parts put together into one book, e.g.
+  // an eBook of cover, inner cover, body, inner back and back. segs, in
+  // order: { pics: [{ a, iw, ih, nm, lc? }] } (pictures or the pages of a
+  // PDF / Scribus / InDesign file Layout drew, one page each, framed by
+  // `fit`) or { src: a document, ids: [its page ids] } (copied as they
+  // are, moved to this trim). at end | start | before | after page `page`.
+  // → the number of pages added
+  function combinePages(doc, segs, st, now, idf) {
+    var nid = idf || M.newId, order = M.pagesInOrder(doc), room = M.MAX_PAGES - order.length;
+    var at = st.at === "start" ? 0 : st.at === "before" && st.page ? st.page - 1 : st.at === "after" && st.page ? st.page : order.length;
+    at = Math.max(0, Math.min(order.length, at));
+    var like = order[Math.max(0, at - 1)] || order[0], add = [], pics = [], copiers = [];
+    (segs || []).forEach(function (sg) {
+      if (sg && sg.src && Array.isArray(sg.ids)) {
+        var cp = pageCopier(doc, sg.src, now, nid);
+        copiers.push(cp);
+        sg.ids.forEach(function (id) { var p = M.find(sg.src.pages, id); if (p && add.length < room) add.push(cp.copy(p)); });
+      } else if (sg && Array.isArray(sg.pics)) {
+        sg.pics.forEach(function (pic) {
+          if (add.length >= room || !pic || !pic.a) return;
+          var pg = { id: nid("pg"), m: now, pos: 0, ms: like ? like.ms : "" };
+          add.push(pg); pics.push([pg, pic]);
+        });
+      }
+    });
+    if (!add.length) return 0;
+    order.splice.apply(order, [at, 0].concat(add));
+    renumber(order, now);
+    doc.pages = order;
+    copiers.forEach(function (cp) { doc.items = doc.items.concat(cp.items); doc.stories = doc.stories.concat(cp.stories); });
+    var z = doc.items.reduce(function (a, it) { return Math.max(a, it.z || 0); }, 0);
+    pics.forEach(function (pp) {
+      var pg = pp[0], p = pp[1], f = frameFor(doc, M.sideOf(doc, order.indexOf(pg)), st.fit || "proportional", pg);
+      var it = { id: nid("it"), m: now, t: "img", pg: pg.id, x: r3(f.x), y: r3(f.y), w: r3(f.w), h: r3(f.h), a: p.a, nm: String(p.nm || "").slice(0, 120),
+                 iw: p.iw, ih: p.ih, fit: f.fit, sw: 0, z: (z += 16) };
+      if (p.lc) it.ext = { lc: 1 };
+      if (p.pp) it.ext = Object.assign(it.ext || {}, { pp: p.pp });
+      doc.items.push(it);
+    });
+    return add.length;
+  }
+  // "doc:<name>[#a-b]" / "<path>[#a-b]" → { doc: name | "", path, from, to }
+  function combinePart(s) {
+    var v = String(s || "").trim(), m = /#(\d{1,4})(?:-(\d{1,4}))?$/.exec(v), from = 1, to = 0;
+    if (m) { from = Math.max(1, +m[1]); to = m[2] ? Math.max(from, +m[2]) : from; v = v.slice(0, m.index).trim(); }
+    var d = /^doc:\s*(.+)$/i.exec(v);
+    return { doc: d ? d[1].trim() : "", path: d ? "" : v, from: from, to: to };
+  }
+  // house_pages: the front and back pages of a house style document
+  // (LY-HS: pages before / after its body page) copied into the book,
+  // scaled to its trim, their fields ({title} {author} …) filled from
+  // meta; blank pages pad the book to a multiple of `pad` (before the
+  // back pages), and with keep the first page of the book keeps its
+  // side. → { front, back, blank }
+  function housePages(doc, house, meta, st, now, idf, fill) {
+    var nid = idf || M.newId, out = { front: 0, back: 0, blank: 0 };
+    if (!house) return out;
+    var ho = M.pagesInOrder(house), bi = -1;
+    ho.forEach(function (p, i) { if (bi < 0 && p.ext && p.ext.hs === "body") bi = i; });
+    var front = bi < 0 ? ho.slice() : ho.slice(0, bi), back = bi < 0 ? [] : ho.slice(bi + 1);
+    if (st.where === "front") back = [];
+    if (st.where === "back") front = [];
+    if (st.where === "none") { front = []; back = []; }
+    var cp = pageCopier(doc, house, now, nid), copyPage = cp.copy, stories = cp.stories, items = cp.items;
     var F = front.map(copyPage), B = back.map(copyPage);
     var order = M.pagesInOrder(doc);
     var lead = F.slice();
@@ -859,6 +1103,46 @@
       }
       if (JSON.stringify([it.ext && it.ext.fl, it.ext && it.ext.adj, it.r, it.fit, it.w, it.h, it.isc, it.ix, it.iy]) === before) return;
       M.touch(it, now);
+      n++;
+    });
+    return n;
+  }
+  // LY-PICSWAP (Chris 2026-11-29, «Στην καρδιά του βυθού» point 3): the
+  // file inside picture frames `ids` becomes pic = { a, iw, ih, nm, lc? }
+  // (proassist.js importPath). Position, size, fit, crop, corners, flip,
+  // colour corrections and effects stay; a custom crop keeps the same
+  // shown width (and height with its own y scale); a bleed fill made by
+  // bleedfill (ext.bf) is made again from the new file when fills[id]
+  // = { a, iw, ih, need, mode } (proassist.js), else the frame goes back
+  // to the trim it had and the new picture fills it. Locked frames and
+  // other kinds are left alone. Undo is the document's (assist.js).
+  // → how many frames changed
+  function swapPicture(doc, ids, pic, fills, now) {
+    if (!pic || !pic.a || !(pic.iw > 0) || !(pic.ih > 0)) return 0;
+    var n = 0;
+    (ids || []).forEach(function (id) {
+      var it = M.find(doc.items, id);
+      if (!it || it.t !== "img" || it.lock) return;
+      var x = it.ext || {}, bf = x.bf && x.bf.src ? x.bf : null;
+      if (bf) {
+        // back to the frame as it was before the bleed fill
+        it.x = bf.x; it.y = bf.y; it.w = bf.w; it.h = bf.h;
+        it.fit = "fill"; it.ix = 0; it.iy = 0; it.isc = 1;
+        delete x.bf;
+      } else if (it.fit === "custom" && it.iw > 0 && it.ih > 0) {
+        var kx = it.iw / pic.iw;
+        it.isc = r3(Math.max(0.001, (it.isc || 1) * kx));
+        if (x.iscy > 0) x.iscy = r3(Math.max(0.001, x.iscy * it.ih / pic.ih));
+      }
+      if (it.a === pic.a && it.iw === pic.iw && it.ih === pic.ih && !bf) return;
+      it.a = pic.a; it.nm = String(pic.nm || "").slice(0, 120); it.iw = pic.iw; it.ih = pic.ih;
+      // what came from the old file goes: its wrap outline, a placed page
+      delete x.wpr; delete x.wpa; delete x.pp;
+      if (pic.lc) x.lc = 1; else delete x.lc;
+      if (Object.keys(x).length) it.ext = x; else delete it.ext;
+      var f = fills && fills[id];
+      if (bf && f && f.a) applyFill(doc, it, f, now);
+      else M.touch(it, now);
       n++;
     });
     return n;
@@ -1156,7 +1440,7 @@
     return n;
   }
 
-  var api = { setPicture: setPicture, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
+  var api = { ratioLocked: ratioLocked, sizeTyped: sizeTyped, rotSnap: rotSnap, combinePages: combinePages, combinePart: combinePart, pageCopier: pageCopier, coverSpine: coverSpine, setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, setSwatch: setSwatch, inkOf: inkOf, rotOf: rotOf, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
               fullPage: fullPage, bleedTargets: bleedTargets, needPx: needPx, applyFill: applyFill, noBleed: noBleed, outline: outline, PIC: PIC,
               styleNamed: styleNamed, defStyle: defStyle, fontFor: fontFor, fontKey: fontKey, listFont: listFont, swatchFor: swatchFor, playStyles: playStyles, parseParas: parseParas, addFrame: addFrame, modFrame: modFrame, masterField: masterField, setStory: setStory, addTable: addTable, setEffects: setEffects, clearPage: clearPage, housePages: housePages, PLAY: PLAY };
   if (node) module.exports = api;
