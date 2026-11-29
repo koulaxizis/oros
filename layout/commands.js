@@ -187,7 +187,19 @@
   // E2 (Chris 2026-11-29): an ISBN barcode (EAN-13, EAN-5 price code)
   CATALOG.barcode = { kind: "doc", args: { isbn: { t: "str", max: 24 }, price_code: { t: "str", max: 5 }, page: { t: "int", lo: 1, hi: 9999, def: 1 },
     x: MMv(-1, 5000, -1), y: MMv(-1, 5000, -1), w: MMv(0, 120, 0), h: MMv(0, 80, 0) } };
-  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode"];
+  // E3 (Chris 2026-11-29): shapes with fill, outline, corners, opacity
+  // and gradients; framemod outlines and corners on every frame
+  CATALOG.shape = { kind: "doc", args: { kind: { t: "enum", v: ["rect", "ellipse", "line"], def: "rect" }, page: { t: "int", lo: 1, hi: 9999, def: 1, req: 1 },
+    x: MMv(-500, 5000, -1), y: MMv(-500, 5000, -1), w: MMv(-5000, 5000, 0), h: MMv(-5000, 5000, 0),
+    x1: MMv(-500, 5000, -999), y1: MMv(-500, 5000, -999), x2: MMv(-500, 5000, -999), y2: MMv(-500, 5000, -999),
+    fill: { t: "ink" }, stroke: { t: "ink" }, sw: { t: "num", lo: -1, hi: 200, def: -1 }, corner: MMv(0, 500, 0), opacity: { t: "int", lo: 0, hi: 100, def: 100 },
+    rot: { t: "num", lo: -360, hi: 360, def: 0 }, gradient: { t: "enum", v: ["", "linear", "radial"], def: "" }, c1: { t: "ink" }, c2: { t: "ink" },
+    ang: { t: "int", lo: -360, hi: 360, def: 0 }, op1: { t: "int", lo: 0, hi: 100, def: 100 }, op2: { t: "int", lo: 0, hi: 100, def: 100 } } };
+  CATALOG.framemod.args.stroke = { t: "ink" };
+  CATALOG.framemod.args.nostroke = { t: "bool", def: 0 };
+  CATALOG.framemod.args.sw = { t: "num", lo: -1, hi: 200, def: -1 };
+  CATALOG.framemod.args.corner = MMv(-1, 500, -1);
+  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -237,7 +249,7 @@
     "x y its top-left corner in mm from the page's top-left (-1 = centred; negative down to -(bleed + slug) reaches into the bleed), w h in mm (-1 = from the picture's proportions; both -1 = the width between the margins), " +
     "fit fit (whole picture) | fill (fills the frame) | frame (the frame takes the picture's proportions from w); a logo, a badge or an age mark on a cover; its id is in the frames list (read_in_app), framemod moves it later" +
     "\nframemod: the frames `frame` (ids as the document's frames list shows, comma-separated; text or picture) get x y (mm from the page's top left) w h (mm; -1 = as it is), " +
-    "ncol columns (0 = as it is), gut the gutter and ins the inset in mm (-1 = as it is), va t|m|b, fill (#rrggbb, cmyk(c,m,y,k) or a swatch's name) or nofill true, opacity 0-100 (-1 = as it is), rot degrees around the frame's centre (0 = upright; -999 or empty = as it is); del true removes them " +
+    "stroke (an outline colour, as fill; on text and picture frames too) or nostroke true, sw the outline width in pt (-1 = as it is), corner rounded corners in mm (-1 = as it is; not on lines, ellipses or paths), ncol columns (0 = as it is), gut the gutter and ins the inset in mm (-1 = as it is), va t|m|b, fill (#rrggbb, cmyk(c,m,y,k) or a swatch's name) or nofill true, opacity 0-100 (-1 = as it is), rot degrees around the frame's centre (0 = upright; -999 or empty = as it is); del true removes them " +
     "(x and y may be negative, into the bleed and slug, down to -(bleed + slug) of that edge, e.g. -3 for a picture to the bleed edge; -1 exactly leaves it as it is; w and h up to the trim plus both bleeds); " +
     "order front|back|forward|backward its place among the frames of its page; page n moves it to page n (1 = the first) at the same x and y " +
     "(a story goes with its last frame; with other frames in its chain the text flows on in them); " +
@@ -279,6 +291,9 @@
     "act reply adds `text` as a reply to the comment `id`; act resolve marks the comment `id` resolved, act reopen opens it again; by = the name shown as the author (Claude when empty); at most 20 comments a page and 20 replies a comment" +
     "\nchanges: the tracked changes (read_in_app lists them per story under tracked_changes, with their paragraph): act accept keeps them (an insertion stays as text, a deletion goes), act reject undoes them; " +
     "story (an id) or frame (a text frame's id) = that story only, neither = every story; from_para and to_para = only the changes in those paragraphs (1 = the first; 0 = all)" +
+    "\nshape: a new shape on page `page`: kind rect | ellipse | line at x, y with size w, h in mm from the page's top left (a line from x, y by w, h; or any kind from x1, y1 to x2, y2), " +
+    "fill and stroke (#rrggbb, cmyk(c,m,y,k) in % or a swatch's name; a rect or ellipse needs fill, stroke or gradient; a line's stroke is black when left out), sw = the outline's width in pt (1 when a stroke is given), corner = rounded corners in mm (rect), opacity 0-100, rot degrees; " +
+    "gradient linear | radial from c1 to c2 (colours as fill), ang = a linear gradient's angle in degrees (0 = left to right, 90 = top to bottom), op1 and op2 = each end's opacity 0-100" +
     "\nbarcode: an ISBN barcode (EAN-13, vector, black ink, on white, with \"ISBN …\" above and the digits below, its quiet zones inside) on page `page` at x, y mm from the page's top left (-1: 15 mm from the bottom right corner); " +
     "the ISBN comes from the Publishing title the document is linked to (or has its name), else from isbn; never make one up: with neither nothing is placed; isbn must agree with the linked title's; price_code = 5 digits for the EAN-5 add-on beside it (90000 = no price); " +
     "w (or h) in mm scales it: 100% = 37.29 × 30 mm (55.44 mm wide with price_code), never under 80%" +
@@ -345,6 +360,11 @@
     if (steps.some(function (st) { return st.op === "barcode" && st.isbn && !PRO.isbnOk(st.isbn); })) return { ok: false, err: "barcode: isbn is not a valid ISBN (13 digits starting 978 or 979, or an ISBN-10, with its check digit right; hyphens allowed)" };
     var bcSmall = steps.filter(function (st) { return st.op === "barcode" && ((st.w > 0 && st.w < PRO.BC_MIN * PRO.barcodeW(st.price_code) - 0.005) || (st.h > 0 && st.h < PRO.BC_MIN * 30 - 0.005)); })[0];
     if (bcSmall) return { ok: false, err: "barcode: at least 80% of its size: w " + (Math.ceil(PRO.BC_MIN * PRO.barcodeW(bcSmall.price_code) * 10) / 10) + " mm and h 24 mm or more (quiet zones included)" };
+    var shp = steps.filter(function (st) { return st.op === "shape"; });
+    if (shp.some(function (st) { return st.kind !== "line" && !st.fill && !st.stroke && !st.gradient; })) return { ok: false, err: "shape: a rect or ellipse needs fill, stroke or gradient" };
+    if (shp.some(function (st) { return st.gradient && (!st.c1 || !st.c2); })) return { ok: false, err: "shape: gradient needs c1 and c2 (its two colours)" };
+    if (shp.some(function (st) { return st.gradient && st.kind === "line"; })) return { ok: false, err: "shape: a line has no gradient (give it stroke)" };
+    if (shp.some(function (st) { var two = st.x1 > -999 && st.y1 > -999 && st.x2 > -999 && st.y2 > -999; return !two && !(st.x >= 0 && st.y >= 0 && (st.kind === "line" ? (st.w || st.h) : st.w > 0 && st.h > 0)); })) return { ok: false, err: "shape: give x y w h in mm (a line: w and h are how far it goes, one may be 0) or x1 y1 x2 y2" };
     if (steps.some(function (st) { return st.op === "changes" && st.to_para && st.to_para < st.from_para; })) return { ok: false, err: "changes: to_para is a paragraph after from_para" };
     if (steps.some(function (st) { return st.op === "masterfield" && ((st.hide && !S.pageTest(st.hide)) || (st.show && !S.pageTest(st.show))); })) return { ok: false, err: "masterfield: hide and show are page lists such as 1-6,23" };
     var bad = steps.filter(function (st) { return st.op === "images" && !(st.paths && st.paths.length) && !st.folder; });
@@ -418,6 +438,7 @@
     if (st.op === "table") return PRO.addTable(doc, st, now);
     if (st.op === "swatch") return PRO.setSwatch(doc, st, now);
     if (st.op === "comment") return PRO.setComment(doc, st, now, env.notes, env.idf);
+    if (st.op === "shape") { var shp = PRO.addShape(doc, st, now, env.idf); if (!shp && env.notes && env.notes.indexOf("noPage") < 0) env.notes.push("noPage"); return shp ? 1 : 0; }
     if (st.op === "barcode") {
       var bc = PRO.placeBarcode(doc, st, now, { pub: env.pub !== undefined ? env.pub : pubData() }, env.idf);
       if (bc.note && env.notes && env.notes.indexOf(bc.note) < 0) env.notes.push(bc.note);

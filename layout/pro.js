@@ -342,6 +342,7 @@
       if (it.ext && typeof it.ext.anc === "string") f.anchored_in = it.ext.anc;   // W4b
       if (it.t === "img" && it.ext && it.ext.pp) f.page_of = { file: it.ext.pp.f, page: it.ext.pp.p };
       if (it.wrap && it.wrap !== "none") { f.wrap = it.ext && it.ext.wc ? it.ext.wc : it.wrap; f.wrap_mm = mm(it.wo || 0); }   // W4b
+      lookOf(doc, it, f);   // E3
       frames.push(f);
     });
     o.frames = frames;
@@ -650,10 +651,15 @@
       }
       if (st.fill) { var f = swatchFor(doc, st.fill, now); if (f) set.fill = f; }
       if (st.opacity >= 0) set.op = st.opacity;
+      // E3: an outline and corners on any frame (text and pictures too)
+      if (st.stroke) { var sk = swatchFor(doc, st.stroke, now); if (sk) { set.stroke = sk; if (!(st.sw >= 0) && !(it.stroke && it.sw > 0)) set.sw = 1; } }
+      if (st.sw >= 0) set.sw = r3(st.sw);
+      if (st.corner >= 0 && it.t !== "line" && it.t !== "ell" && it.t !== "path") set.r = r3(st.corner * MM);
       if (typeof st.rot === "number" && st.rot > -999 && rotOf(st.rot) !== (it.rot || 0)) set.rot = rotOf(st.rot);   // Γ4: around the frame's centre (x y w h stay)
       var k = 0;
       Object.keys(set).forEach(function (key) { if (it[key] !== set[key]) { it[key] = set[key]; k = 1; } });
       if (st.nofill && it.fill) { delete it.fill; k = 1; }
+      if (st.nostroke && it.stroke) { delete it.stroke; k = 1; }
       if (st.opacity === 100 && it.op !== undefined) { delete it.op; k = 1; }
       if (st.order && zOrder(doc, it, st.order)) k = 1;
       if (k) { M.touch(it, now); n++; }
@@ -1455,6 +1461,56 @@
     return n;
   }
 
+  // ---------- E3 (Chris 2026-11-29): shapes ----------
+  // a gradient's geometry: linear at `ang` degrees across a w × h box
+  // (as the properties panel makes it), radial from the centre
+  function gradOf(doc, st, w, h, now) {
+    var a = swatchFor(doc, st.c1, now), b = swatchFor(doc, st.c2, now);
+    if (!a || !b) return null;
+    var stops = [[0, a, st.op1 >= 0 ? st.op1 : 100], [1, b, st.op2 >= 0 ? st.op2 : 100]];
+    if (st.gradient === "radial") return { k: "r", x1: 0.5, y1: 0.5, x2: 1, y2: 1, st: stops };
+    var r = (st.ang || 0) * Math.PI / 180, c = Math.cos(r), n = Math.sin(r), half = (Math.abs(w * c) + Math.abs(h * n)) / 2;
+    var dx = c * half / Math.max(0.5, w), dy = n * half / Math.max(0.5, h);
+    return { k: "l", x1: r3(0.5 - dx) || 0, y1: r3(0.5 - dy) || 0, x2: r3(0.5 + dx) || 0, y2: r3(0.5 + dy) || 0, st: stops };
+  }
+  // shape → its id, or "" (no such page)
+  function addShape(doc, st, now, idf) {
+    var nid = idf || M.newId, pg = M.pagesInOrder(doc)[(st.page || 1) - 1];
+    if (!pg) return "";
+    var two = st.x1 > -999 && st.y1 > -999 && st.x2 > -999 && st.y2 > -999, x, y, w, h, line = st.kind === "line";
+    if (two) {
+      x = Math.min(st.x1, st.x2) * MM; y = Math.min(st.y1, st.y2) * MM; w = Math.abs(st.x2 - st.x1) * MM; h = Math.abs(st.y2 - st.y1) * MM;
+      if (line) { x = st.x1 * MM; y = st.y1 * MM; w = (st.x2 - st.x1) * MM; h = (st.y2 - st.y1) * MM; }
+    } else { x = st.x * MM; y = st.y * MM; w = (st.w || 0) * MM; h = (st.h || 0) * MM; }
+    if (!line) { w = Math.max(0.5, w); h = Math.max(0.5, h); }
+    var z = doc.items.reduce(function (a, it) { return it.pg === pg.id ? Math.max(a, it.z || 0) : a; }, 0) + 16;
+    var it = { id: nid("it"), m: now, t: line ? "line" : st.kind === "ellipse" ? "ell" : "rect", pg: pg.id, x: r3(x), y: r3(y), w: r3(w), h: r3(h), z: z, sw: 0 };
+    var stroke = st.stroke ? swatchFor(doc, st.stroke, now) : line ? swatchFor(doc, "cmyk(0,0,0,100)", now) : "";
+    if (stroke) { it.stroke = stroke; it.sw = st.sw >= 0 ? r3(st.sw) : 1; }
+    if (!line && st.fill) { var f = swatchFor(doc, st.fill, now); if (f) it.fill = f; }
+    if (!line && st.gradient) { var g = gradOf(doc, st, w, h, now); if (g) it.gr = g; }
+    if (it.t === "rect" && st.corner > 0) it.r = r3(st.corner * MM);
+    if (st.opacity >= 0 && st.opacity < 100) it.op = st.opacity;
+    if (typeof st.rot === "number" && rotOf(st.rot)) it.rot = rotOf(st.rot);
+    doc.items.push(it);
+    doc.m = Math.max(now, (doc.m || 0) + 1);
+    return it.id;
+  }
+  // a frame's look for read_in_app: fill, outline, corners, opacity, gradient
+  function lookOf(doc, it, f) {
+    var sn = function (id) { var w = M.find(doc.swatches || [], id); return w ? nameOf(w.name) || id : id; };
+    if (it.fill) f.fill = sn(it.fill);
+    if (it.stroke && it.sw > 0) { f.stroke = sn(it.stroke); f.stroke_pt = it.sw; if (it.dash) f.dashed = true; }
+    if (it.r && it.t !== "img") f.corner_mm = mm(it.r);
+    if (typeof it.op === "number" && it.op < 100) f.opacity = it.op;
+    if (it.gr) {
+      var g = it.gr, s0 = g.st[0], s1 = g.st[g.st.length - 1];
+      f.gradient = { kind: g.k === "r" ? "radial" : "linear", c1: sn(s0[1]), c2: sn(s1[1]), op1: s0[2], op2: s1[2] };
+      if (g.k === "l") f.gradient.ang = Math.round(Math.atan2((g.y2 - g.y1) * it.h, (g.x2 - g.x1) * it.w) * 180 / Math.PI);
+    }
+    return f;
+  }
+
   // ---------- E2 (Chris 2026-11-29): an ISBN barcode ----------
   // EAN-13 at 100 %: a module of 0.33 mm, 11 modules of quiet zone on
   // the left, 95 of bars, 7 on the right (37.29 mm); with an EAN-5 price
@@ -1724,7 +1780,7 @@
     return o;
   }
 
-  var api = { isbnOk: isbnOk, placeBarcode: placeBarcode, pubIsbn: pubIsbn, barcodeW: barcodeW, BC_MIN: BC_MIN, spellWords: spellWords, docDict: docDict, setComment: setComment, commentsOf: commentsOf, settleChanges: settleChanges, restoreInto: restoreInto, versionsList: versionsList, versionPick: versionPick, versionCompare: versionCompare, reviewOut: reviewOut,
+  var api = { addShape: addShape, gradOf: gradOf, lookOf: lookOf, isbnOk: isbnOk, placeBarcode: placeBarcode, pubIsbn: pubIsbn, barcodeW: barcodeW, BC_MIN: BC_MIN, spellWords: spellWords, docDict: docDict, setComment: setComment, commentsOf: commentsOf, settleChanges: settleChanges, restoreInto: restoreInto, versionsList: versionsList, versionPick: versionPick, versionCompare: versionCompare, reviewOut: reviewOut,
               ratioLocked: ratioLocked, sizeTyped: sizeTyped, rotSnap: rotSnap, combinePages: combinePages, combinePart: combinePart, pageCopier: pageCopier, coverSpine: coverSpine, setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, setSwatch: setSwatch, inkOf: inkOf, rotOf: rotOf, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
               fullPage: fullPage, bleedTargets: bleedTargets, needPx: needPx, applyFill: applyFill, noBleed: noBleed, outline: outline, PIC: PIC,
               styleNamed: styleNamed, defStyle: defStyle, fontFor: fontFor, fontKey: fontKey, listFont: listFont, swatchFor: swatchFor, playStyles: playStyles, parseParas: parseParas, addFrame: addFrame, modFrame: modFrame, masterField: masterField, setStory: setStory, addTable: addTable, setEffects: setEffects, clearPage: clearPage, housePages: housePages, PLAY: PLAY };
