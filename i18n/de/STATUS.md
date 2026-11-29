@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 53508 of 53557 (99%)
+- Strings: 53523 of 53572 (99%)
 - Help pages: 164 of 164 (100%)
 - Shown in the language list: yes
 
@@ -139,10 +139,10 @@ en and el); translators change them there, not in a pack.
 | rps | 100% | 60 / 60 |
 | scanpdf | 100% | 558 / 558 |
 | scores | 100% | 147 / 147 |
-| settings | 100% | 2150 / 2150 |
+| settings | 100% | 2162 / 2162 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1712 / 1712 |
+| shell | 100% | 1715 / 1715 |
 | shop | 100% | 102 / 102 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
