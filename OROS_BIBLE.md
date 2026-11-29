@@ -14868,3 +14868,12 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** mail/mail.js, whatsnew EN/EL, shell.js, OROS_BIBLE.md.
 - **Tests:** `node --test tests/mail*.test.js`; Playwright Chromium on /mail/?standalone with an own-domain address.
 - **Not tested:** a real Bridge (Chris).
+
+### 2026-11-29 — 9.48.00 — Gate: invoices_payment, payments on documents already in Invoices; gate refs survive a full storage (INV-PAY)
+- **Why:** the finance thread (2026-11-29): ΤΠΥ0148 and ΤΠΥ0149, issued elsewhere and recorded with `invoices_record`, were paid, and nothing could mark them paid: `invoices_record` skips a number Invoices has, and `change_item` (action complete) needs refs from search_data, which failed that day with «This device could not keep the refs (storage full)».
+- **What:**
+  - gate.js `invoicesPay` and gate tool `invoices_payment` (relay/gate.js): `payments` (1 to 50), each `document` (number as printed or id), `method`, optional `amount` (left out = what is owed), `date` (today when left out, never after today, never before the document), `note`. The row is the app's Payment dialog row. Only a document that owes (issued invoice, receipt, ext); at most what is still owed, several in one call counted together; a paid one is skipped, not refused, so a resent change does nothing twice; two documents with one number ask for the id. All or none. Undo is `invoicesUndo` (the payments go, the documents stay). Own write of Invoices (OWN_WRITES), queued with orOS closed (QUEUED), relay minVer 94800, in NEW_TOOLS (kanban_add_board leaves the list of 8). GATE-PAR twin: `change_item` action complete on an invoice.
+  - assistant.js `gateRefsSave(keep)`: when localStorage refuses, the oldest refs go, half at a time, down to 500, never one in `keep` (the index just made, whose refs go into the closed copy); false only when even that does not fit.
+- **Files:** gate/gate.js, relay/gate.js, assistant/assistant.js, tests/gate-invoices-payment.test.js (new), tests/gate-invoices-record.test.js, tests/gate-relay.test.js, tests/gate-parity.test.js, whatsnew EN/EL, shell.js.
+- **Tests:** gate-invoices-payment: by number and id, partial payments adding up, balances, skip when paid, refusals, undo, wiring; the refs trim in a fake localStorage with a quota. gate and assistant suites.
+- **Not tested:** a real device with a full storage; the real relay after deploy.
