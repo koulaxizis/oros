@@ -124,7 +124,7 @@
     });
     function why(e) {
       var m = String(e && e.message || e || "");
-      if (m === "checksum") return t("faces.bad");
+      if (m === "checksum" || m === "hash") return t("faces.bad");
       if (/http|fetch|network/i.test(m)) return t("faces.net");
       return m.slice(0, 120);
     }

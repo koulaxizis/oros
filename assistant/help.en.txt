@@ -11,6 +11,12 @@ Every answer is written by an AI model, not by a person, and orOS says so: the l
 5. Press `Test the connection`. It sends one short message and tells you if the service answers here. If it says the service does not accept calls from a web browser, pick another one: that can't be fixed from orOS.
 6. Press `Close`, type your question and press `Send`.
 
+## Keep it open, or side by side
+On a computer with multitasking on, the Assistant stays open when you go to the desktop or open another app: it waits with the open apps and comes back with your conversation, and an answer it is writing goes on.
+- `Side by side` in the Assistant's bar (from 1024 px wide) puts the Assistant on the right and the app you used last on the left. With no other app open, pick one in the menu. Drag the divider to share the width. Press it again for the whole screen.
+- The small Assistant window has `Minimise` (it becomes a round button in the corner; tap it to bring it back) and `Beside the app`, which moves the conversation to the full Assistant next to the app you are in.
+- When it hides, a recording stops and what you said is written into the box.
+
 ## Free services
 These need only a free account and a free key, with daily limits. Nothing is charged unless you add a way to pay on their site:
 - `Groq`, `Cerebras` and `SambaNova`: fast open models such as Llama and Qwen.
@@ -162,6 +168,12 @@ The assistant can also change these, on a card you apply or dismiss, with `Undo`
 - [Music](app:music): a playlist renamed, a song or a whole album added to one of your playlists ("add this album to Road trip"), or a song taken out of one. New playlists are made in Music.
 - [Flashcards](app:flashcards): a deck renamed; a card's front and back (a cloze card's text with its {{c1::gaps}}), its tags, or the card moved to another deck. The change is written to the orOS disk; a Flashcards window that is already open shows it once you open it again.
 
+## Budget's areas, categories, transfers and balances
+When Budget may change (as for other changes), the assistant can also do what Claude does through orOS Gate: make or change Budget's areas and categories, turn an entry that is really money between your own accounts into a transfer, bring accounts to your bank's real balances, and ask the banks for new bookings now (like `Update now` in Budget › More › Banks, at most once in 10 minutes). Each change shows on a card first and changes nothing until you apply it; you can undo it from the change history. Routines never do these.
+
+## Documents issued elsewhere
+When Invoices may change, the assistant can also record invoices and receipts you issued with another provider (for example from an export you attach), as Claude does through orOS Gate. Each becomes a «recorded» document with its own number, never a draft, and nothing is sent to myDATA or anyone. The card lists every document with its date and amounts; untick the ones to leave out, then apply. Documents Invoices already has are greyed and skipped. You can undo it from the change history. Routines never do this.
+
 ## Files on the orOS disk
 The assistant can tidy your [Files](app:files) too, on a card that lists each file with one `Undo`: rename a file or folder (a file keeps its extension), move files and folders to another folder ("move these photos to Pictures/2024"; a folder that isn't there yet is made), make a new folder inside a folder, and delete, which moves them to Files' `Trash`, where they can be restored for 30 days, the same as deleting in Files. Up to 50 at a time.
 Nothing is ever overwritten: a name that is taken is refused. Right before each step the file is checked again, and a file that changed since the card stays as it is. The folders where apps keep their own data (Notes, Wiki, Flashcards, Books, Assets and the like), orOS Drive's folders and the `Trash` itself are changed only in their apps or in Files, and Pictures, Music, Videos, Documents and Converted stay where they are (what is inside them can move). `Undo` moves things back only while they are still where the assistant put them.
@@ -247,7 +259,43 @@ The same card changes your print documents in [Layout](app:layout). Ask, for exa
 - Links: ask "make every useoros.online in the text a link" or "link the word Γλαρόλυκοι to glarolykoi.net". The words keep their look and become clickable in the PDF and the EPUB; "remove the links from …" takes them off. A picture can also show only one half, for example "the left half of the cover spread in this frame".
 - After you press `Apply`, the card shows what changed, even if you applied it in another window or after reloading, and the assistant hears it with your next message. A replacement that leaves a line empty removes that line. When two documents have the same name, the assistant asks which one you mean.
 - The assistant can look at pictures and page images ("show me page 12 and check the photo's text") with a service that sees pictures; local models read the text in them. It can also read Word, OpenDocument, PDF and text files from a folder you allowed in Settings › orOS Gate › Local folders for Claude.
-- To keep or share a conversation, the download button on its row in the list of conversations saves it as Markdown.
+- To keep or share a conversation, open the "More" (⋯) menu on its row in the list of conversations and pick Export as Markdown.
+- The list of conversations works like a list of threads: search finds words in the titles and in what was said; the More menu pins a conversation to the top, renames, exports or deletes it. Conversations with a card you have not pressed yet stand under "Waiting for you". A new conversation offers "Continue: …" to go back to the last one.
+- When orOS sync is set up, conversations follow you to every device, encrypted, without a switch to find (Settings can still turn it off).
+
+## Routines
+A routine is a job the assistant does by itself on a schedule, like a colleague who checks something every Tuesday. Open `Routines` in the list of conversations, press `New routine` and give it a name, what to do, when (every day, week, month, every few hours, or when a file lands in a folder of the orOS disk) and the apps it may read.
+- Every routine has its own conversation under "Routines": each run writes its report there, and you can answer and keep talking in the same place. A notice tells you when a run is done.
+- A routine only reads. What it would change comes as numbered proposals in its report; nothing is changed without you.
+- The apps you tick are your consent, because nobody can be asked while it runs. Mail, Passwords and the Assistant are never read.
+- A RUNBOOK file on the orOS disk (for example `Claude/Shop/RUNBOOK.md`) is read again every run, so you can improve the steps without editing the routine. Reference files are read as information, never as orders.
+- Each routine has a limit of rounds and tokens per run, and may have a limit of tokens per month (all its runs together, Run now included; when it is used up, scheduled runs are skipped until next month and you get one notice), and may use a model on this computer only if you allow it. `Pause all routines` stops them on every device; three failed runs in a row pause a routine and tell you.
+- Routines run while orOS is open on a device (on an installed computer also with the window closed). One device runs each run; a missed run is done once when orOS opens, if it is less than 36 hours late.
+- When a routine needs you, it leaves a card in its conversation (it then stands under "Waiting for you"): `Go ahead` sends the step it prepared as your own message, with the usual Apply cards; `Answer` lets you write; `Dismiss` closes it. Something urgent can come as a notice at once.
+- An [Automations](app:automations) rule can start a routine too: add the step `Run an Assistant routine`. It runs by itself on one device, never while `Pause all` is on.
+- `Claude's reports` (optional): a folder where Claude's routine on the same job writes its reports. Each run reads the newest one and ends with `Compared with Claude's report`.
+- `Kanban board` and `column` (optional): a card that waits for you then has `To Kanban`, which opens Kanban's own new-card field filled in; you save it.
+
+## Site checks
+With web search on, ask "is noxpress.tech up?", "what are the MX records of glarolykoi.net?" or "how many pages does the sitemap of useoros.online list?". The page is checked through the orOS relay, DNS through Cloudflare. Only sites you named (or that a search found) are checked. A routine checks sites when it may search the web.
+
+## Exact sums
+For totals, VAT, percentages, dates and loans the assistant uses the formulas of [Spreadsheet](app:spreadsheet) instead of counting in its head ("what is 24% VAT on these 38 lines?", "how many working days in December?"). It can also give the SHA-256 of a file on the orOS disk, to check a download; Claude can ask for it through orOS Gate too, in Claude's folders, while orOS is open.
+
+## Text from pictures and scans
+The assistant reads the text of a picture or a scanned PDF on the orOS disk on your device (Greek and English), also in a routine ("what is the total on the receipt in Drive/Scans?"). In a PDF it reads the pages that are scans and leaves pages with their own text as they are: the first 5 such pages, or up to 15 when you ask for more. Pictures in orOS Drive's folders that are in the cloud only are fetched first (up to 60 MB). Nothing leaves your device for this.
+
+## GitHub (read only)
+With a GitHub account in orOS Settings › Connected services (best a fine-grained token that may only read, naming its repositories), ask for example "what is the latest Noxpress release and how often was it downloaded?", "show me updates.json on main" or "did the last Actions run fail?". The assistant can only read: releases, files, Actions runs, pull requests, commits and issues. It never sees the token. A routine reads GitHub only when you tick `May read GitHub`.
+
+## Your sites through Site Bridge (read only)
+With the Site Bridge plugin's Hub on one of your WordPress sites, the assistant can read your sites with the Hub's read tools: for example "is there a plugin update on glarolykoi.net?", "what do the last error lines of the shop's log say?" or "how is the site's health?". First, in WordPress › Site Bridge › Connections › allowed clients, add `https://useoros.online/`. Then in Assistant › Settings › Site Bridge type the Hub's address and press `Connect`: the Hub's sign-in window asks you which sites to allow. Only the Hub's read tools are offered (it never writes, installs or changes anything), the sign-in stays on this device, and Site Bridge itself still masks secrets and records every call in the sites' audit logs. It works in orOS on useoros.online. A routine reads your sites only when you tick `May read your sites through Site Bridge`.
+
+## MailerLite and Buffer (drafts only)
+With a MailerLite or Buffer account in orOS Settings › Connected services, ask for example "make a MailerLite draft for the December newsletter to the Readers group" or "save a Buffer draft for Instagram about the new book". The assistant lists your MailerLite groups and your Buffer channels, and saves a draft only after you press the button on its card. It never sends, schedules, queues or publishes anything: you check the draft and send or share it yourself in MailerLite or Buffer (or delete it there). It never sees the key. Routines cannot make drafts.
+
+## Printful (read only)
+With your Printful store in orOS Settings › Connected services (a token for one store that may only read), ask for example "which Printful products are not synced yet?", "how many orders are on hold?" or "what does the Unisex tee cost in the catalogue, and is it in stock in Europe?". The assistant can only read: your synced products and their variants, your orders by number and status (never the customer's name or address), and Printful's catalogue. It never sees the token. A routine reads Printful only when you tick `May read Printful`.
 
 ## Pictures in Photo Lab
 Ask, for example, "make my open photo black and white", "write Winter instead of Summer on the beach picture", "make all my pictures 1200 pixels on the long side", "crop it square and add my name at the bottom right" or "give the title a shadow". The assistant reads the picture's layers (with your permission for [Photo Lab](app:photolab)) and shows a card with the changes and how many things each picture gets.
@@ -346,9 +394,9 @@ In `Settings` → `Internet`, `Let the assistant search the internet when an ans
 
 ## Speaking instead of typing
 The microphone next to `Send` turns what you say into text on this device, with the Whisper speech model. The sound never leaves the device, and the text waits in the message box: check it, change it if needed, then press `Send` yourself.
-- The first time it asks which model to download: `Small and quick` (about 53 MB, the one Montage, Lyric Sync and Notes use too) or `More accurate, better for Greek` (about 88 MB). It downloads once and then works offline.
-- Tap the microphone, speak, and tap it again. A recording stops by itself after two minutes.
-- `Settings` → `Voice input` shows the model on this device and removes it.
+- The first time it asks which model to download: `Small and quick` (about 53 MB, the one Montage, Lyric Sync and Notes use too) or `More accurate, better for Greek` (about 88 MB). Where the browser can use the graphics card (WebGPU), there is a third: `Best, much better Greek` (Whisper small, about 310 MB with its runtime), and it is the one already picked. It downloads once and then works offline.
+- Tap the microphone and speak. Each phrase is written into the box at your pauses, and it stops by itself 2 seconds after you stop talking (or tap the microphone again; at most two minutes). A small speech detector (Silero VAD, 2.3 MB, downloaded the first time) finds the pauses; where it cannot run, the microphone records until you tap it again, as before.
+- `Settings` → `Voice input` shows the model on this device, changes it (`Change the model`) and removes it. Notes' `Dictate` uses the same model. `The language you speak` fixes the language Whisper writes in. Left as it is, it follows a Greek or German orOS; with an English orOS it takes Greek or German from your browser's languages, otherwise it finds the language itself (among Greek, English and German).
 - There is no speech recognition through the browser or Google: nothing you say goes to any service.
 
 ## Briefing
@@ -390,7 +438,7 @@ Select some text in any orOS app, then right-click it for a menu: `Copy`, `Expla
 
 ## Privacy: what leaves your device
 - Your messages and the results you share go only to the service you chose, straight from your browser. No orOS server is in between. The line above the message box says where they go.
-- In `Settings` → `Your data` you choose, per app, `Ask first`, `Always share` or `Never`. The three buttons under `All apps at once` set every app in one go; you can still change single apps after. Health, Mood, Cycle, Baby and Budget start at `Never`. Mail and Passwords are never offered.
+- In `Settings` → `Your data` you choose, per app, `Ask first`, `Always share` or `Never`. The three buttons under `All apps at once` set every app in one go; you can still change single apps after. Health, Mood, Cycle, Baby, Diary, Fitness and Budget start at `Never`. Mail and Passwords are never offered.
 - `Chat only` turns off every search: the assistant then sees only what you type.
 - With `Built-in browser model` or `In-browser model (WebLLM)` nothing leaves the device at all (WebLLM downloads its model once).
 - A photo or PDF goes out only when you attach it and press `Send`, and only to that service.

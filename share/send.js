@@ -495,7 +495,7 @@
   }
   function whyOf(e) {
     var m = String(e && e.message || e || "");
-    if (m === "checksum") return T("fxBad");
+    if (m === "checksum" || m === "hash") return T("fxBad");
     if (/http|fetch|network|Failed/i.test(m)) return T("fxNet");
     return m.slice(0, 80);
   }

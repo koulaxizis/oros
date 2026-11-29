@@ -278,7 +278,7 @@
   function specOf(CUT, modelUrl) {
     var spec = CUT.list(CUT.FILES, CUT.FILES_VER);
     delete spec.model;                       // not the background model
-    spec.yunet = { url: modelUrl || MODEL.url, v: MODEL.v };
+    spec.yunet = { url: modelUrl || MODEL.url, v: MODEL.v, sha: MODEL.sha };   // cutout.js checks it again
     return spec;
   }
   function runtimeSpec(CUT) { var s = specOf(CUT); delete s.yunet; return s; }
