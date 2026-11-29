@@ -1497,8 +1497,15 @@
       if (localStorage.getItem("oros-files-docs-inbox")) return true;      // Scanner & PDF left some
       // A fresh device: the sync has these slices waiting for Files
       // (sync.js carry mailbox, same origin) until the scripts register them.
-      var carry = localStorage.getItem("oros-remote-carry");
-      if (carry) { var co = JSON.parse(carry); if (co && (co["files-docs"] || co["files-tags"])) return true; }
+      // (SY-Z: the mailbox may be packed, so the shell's engine reads it.)
+      var os = null;
+      try { os = window.parent && window.parent.orosSync; } catch (e) { os = null; }
+      if (os && typeof os.carryPeek === "function") {
+        if (os.carryPeek("files-docs") || os.carryPeek("files-tags")) return true;
+      } else {
+        var carry = localStorage.getItem("oros-remote-carry");
+        if (carry && carry.charAt(0) === "{") { var co = JSON.parse(carry); if (co && (co["files-docs"] || co["files-tags"])) return true; }
+      }
       var tg = localStorage.getItem("oros-files-tags");                   // tags on files, smart folders
       if (tg) { var to = JSON.parse(tg); if (to && ((to.files && to.files.length) || (to.smart && to.smart.length))) return true; }
       var raw = localStorage.getItem("oros-files-docs");
@@ -1601,7 +1608,11 @@
       zipCreate: zipCreate,
       zipExtract: zipExtract,
       zipOpen: zipOpen,
-      findDupes: openDupes
+      findDupes: openDupes,
+      // DRIVE-OPEN: files of folders orOS Drive mirrors open from orOS
+      vault: vaultApi,
+      openFile: openFileAt,
+      openDrive: function (p) { var d = drv(); if (d) d.enter(p); }
     });
   }
 
@@ -1728,7 +1739,7 @@
   // Files open stays inside its first-open budget (.github/qa). Until
   // then the tree shows this stand-in node with the same look.
   var PHOTOS_VIEW_KEY = "oros-files-photos-view";
-  var PHOTOS_SCRIPTS = ["photos-core.js", "albums-core.js", "photos.js"];
+  var PHOTOS_SCRIPTS = ["photos-core.js", "albums-core.js", "captions-core.js", "../caption/ui.js", "photo-caption.js", "photos.js"];
   var photosLoading = null;
   function photosWasOpen() {
     try { var v = JSON.parse(localStorage.getItem(PHOTOS_VIEW_KEY) || "null"); return !!(v && v.on); }

@@ -1,0 +1,10 @@
+{
+  "client_id": "https://useoros.online/assistant/site-bridge-client.json",
+  "client_name": "orOS Assistant",
+  "client_uri": "https://useoros.online/",
+  "redirect_uris": ["https://useoros.online/assistant/sbr-done.html"],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none",
+  "scope": "read"
+}

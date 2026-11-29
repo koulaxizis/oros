@@ -379,6 +379,11 @@
     if (s.skins) c.appendChild(row(t("my.colour"), button(t("my.skin"), "y-skin-go", function () {
       yoursGo("skin-card", ".swatch.on", null);
     })));
+    if (s.menuIcon) {
+      var ymi = select(s.menuIcon.choices.map(function (v) { return { value: v, label: t("a.menuicon." + v) }; }), s.menuIcon.now, "y-menuicon",
+        function (v) { set("menuicon", v); });
+      c.appendChild(row(t("a.menuicon"), ymi, { forId: ymi.id }));
+    }
     // The top bar's look
     if (s.smartbar && s.smartbar.looks) {
       var ls = select(s.smartbar.looks.map(function (v) { return { value: v, label: t("sb.look." + (v || "classic")) }; }),
@@ -497,6 +502,12 @@
       sw.appendChild(b);
     });
     c2.appendChild(sw);
+    // MENUICON-1: the menu button's icon (this device; the bar shows it at once)
+    if (s.menuIcon) {
+      var mi = select(s.menuIcon.choices.map(function (v) { return { value: v, label: t("a.menuicon." + v) }; }), s.menuIcon.now, "menuicon",
+        function (v) { set("menuicon", v); });
+      c2.appendChild(row(t("a.menuicon"), mi, { forId: mi.id, scope: "menuicon" }));
+    }
     if (s.wpaccent) secWpAccent(c2, s.wpaccent);
     host.appendChild(c2);
 
@@ -563,6 +574,7 @@
         function (v) { set("wpviz:style", v); }, t("a.wallpaper.viz.style")), { stack: true }));
       c3.appendChild(el("p", "hint", t("a.wallpaper.viz.hint")));
       if (WP_STILL.indexOf(s.viz.still) >= 0) c3.appendChild(el("p", "hint wp-still", t("a.wallpaper.still." + s.viz.still)));   // VIZ-SLOW
+      else if (s.viz.calm) c3.appendChild(el("p", "hint wp-still", t("a.wallpaper.viz.calm")));   // MU-VIZ-BEAT
     }
     if (s.land) {                                      // Living land: style, motion, another shape
       var lst = (s.land.styles || ["islands"]).map(function (v) { return { value: v, label: t("a.wallpaper.land." + v) }; });
@@ -666,6 +678,11 @@
           s.smartbar.look || "", "smartbar-look", function (v) { set("smartbar-look", v); });
         cb2.appendChild(row(t("sb.look"), lsel, { forId: lsel.id }));
         cb2.appendChild(el("p", "hint", t("sb.look.hint")));
+      }
+      // ISLAND-1: live pills and what plays in one pill at the top centre
+      if (typeof s.smartbar.island === "boolean") {
+        cb2.appendChild(row(t("sb.island"), switchBtn(s.smartbar.island, "smartbar-island", function (v) { set("smartbar-island", v); }, t("sb.island")),
+          { scope: "sb-island", hint: t("sb.island.hint") }));
       }
       // SBZ-1: where each card sits (left / centre / right) on wide windows.
       if (s.smartbar.zones) {
@@ -852,9 +869,14 @@
       // W2: a voice per language, from this device's own voices, with Test
       if (r.on && r.voices && r.voices.length) {
         r.voices.forEach(function (g) {
-          var vr = row(t("ac.read.voice." + g.lang), null, g.list.length ? null : { hint: t("ac.read.novoices") });
-          if (g.list.length) {
-            var opts = [{ value: "", label: t("ac.read.auto") }].concat(g.list.map(function (v) {
+          // VOICE-1: orOS's own natural voice for this language, if there is one
+          var nv = (r.natural || []).filter(function (n) { return n.lang === g.lang; })[0] || null;
+          // VOICE-3: a language may have more than one (English: Heart, Michael)
+          var natOpt = !nv ? [] : (nv.voices || [{ id: nv.id, name: nv.name, ready: nv.ready }]).filter(function (v) { return v.ready; })
+            .map(function (v) { return { value: "oros:" + v.id, label: t("ac.read.nat.opt", { name: v.name }) }; });
+          var vr = row(t("ac.read.voice." + g.lang), null, g.list.length || natOpt.length ? null : { hint: t("ac.read.novoices") });
+          if (g.list.length || natOpt.length) {
+            var opts = [{ value: "", label: t("ac.read.auto") }].concat(natOpt, g.list.map(function (v) {
               return { value: v.uri, label: v.name + (v.lang ? " (" + v.lang + ")" : "") };
             }));
             var sel = select(opts, g.pick, "readVoice-" + g.lang, function (val) { set("readVoice", { lang: g.lang, uri: val }); });
@@ -862,12 +884,33 @@
             vr.appendChild(actions(sel, button(t("ac.read.test"), "readTest-" + g.lang, function () { act("read.test", g.lang); })));
           }
           c7.appendChild(vr);
+          if (nv) c7.appendChild(natRow(nv));
         });
         c7.appendChild(el("p", "hint", t("ac.read.voices.hint")));
       }
       if (!r.available) c7.appendChild(el("p", "hint", t("ac.read.none")));
       if (r.strict) c7.appendChild(el("p", "hint", t("ac.read.strict")));
       host.appendChild(c7);
+    }
+
+    // VOICE-1: download, progress and removal of a natural voice. The
+    // licence is said before the download (CC BY-NC 4.0 for Joy, CC0 for Thorsten).
+    function natRow(nv) {
+      var free = nv.free ? ".free" : "";   // VOICE-2: a voice free for any use (CC0) says so
+      var hint = nv.err ? t("ac.read.nat.err") : nv.ready ? t("ac.read.nat.ready" + free, { licence: nv.licence })
+        : t("ac.read.nat.hint" + free, { mb: nv.mb, licence: nv.licence });
+      var nr = row(t(nv.many ? "ac.read.nat.many" : "ac.read.nat", { name: nv.name }), null, { hint: hint });
+      var btns;
+      if (nv.pct != null) {
+        btns = actions(el("span", "hint", t("ac.read.nat.pct", { pct: nv.pct })),
+          button(t("ac.read.nat.cancel"), "readNatCancel-" + nv.lang, function () { act("read.natCancel"); }));
+      } else if (nv.ready) {
+        btns = actions(button(t("ac.read.nat.remove"), "readNatRemove-" + nv.lang, function () { act("read.natRemove", nv.lang); }));
+      } else {
+        btns = actions(button(t("ac.read.nat.get", { mb: nv.mb }), "readNatGet-" + nv.lang, function () { act("read.natGet", nv.lang); }, "primary"));
+      }
+      nr.appendChild(btns);
+      return nr;
     }
 
     // FM-5: the font of orOS (chosen on a font's page in Fonts)
@@ -1113,6 +1156,7 @@
     if (s && s.uisounds) secUiSounds(host, s.uisounds);
 
     secFocus(host, N);
+    if (s && s.gamemode) secGameMode(host, s.gamemode);
 
     var known = (typeof N.getKnownApps === "function") ? N.getKnownApps() : [];
     if (known.length) {
@@ -1161,6 +1205,18 @@
       c.appendChild(row(t("us.vol"), wrap, { forId: "f-uisnd-vol" }));
       c.appendChild(actions(button(t("us.try"), "uisnd:try", function () { set("uisnd:try", true); })));
     }
+    host.appendChild(c);
+  }
+
+  // Game mode (GAMEMODE-1): off by default, this device only. While a
+  // game from the Games category runs full screen, notifications stay
+  // silent and the top bar and the Dock step aside.
+  function secGameMode(host, g) {
+    var c = card(t("gm.title"), "gamemode");
+    c.appendChild(el("p", "hint", t("gm.hint")));
+    var r = row(t("gm.on"), switchBtn(!!g.on, "gamemode", function (v) { set("gamemode", v); }, t("gm.on")));
+    if (g.on) r.appendChild(el("div", "hint", t(g.active ? "gm.now.on" : "gm.now.off")));
+    c.appendChild(r);
     host.appendChild(c);
   }
 
@@ -2045,88 +2101,14 @@
     if (m.childNodes.length) c.appendChild(mo.box);
   }
 
-  // LOCAL-1 (temporary, Chris 2026-11-18): folders of this device that
-  // Layout may read through orOS Gate (read roots) and write proofs and
-  // print PDFs to (write roots), picked with the browser's folder
-  // picker; localroots.js in the shell keeps them (this device only).
-  var locRoots = null, locBusy = false, locWired = false, locMsg = "", locPc = null, updMsg = "";
-  function localApi() { var p = parentWin(); try { return p && p.orosLocal ? p.orosLocal : null; } catch (e) { return null; } }
+  // LOCAL-GONE (Chris 2026-11-27): the local folders for Claude (LOCAL-1,
+  // TRAY-2: by the browser's folder picker or a computer path) are gone;
+  // orOS Drive mirrors the computer's folders into /internal/Drive, which
+  // Claude reaches as Claude's folders. What stays here: Layout's proofs
+  // and PDFs among Claude's folders.
+  var updMsg = "";
   function localSection(c, G) {
-    var L = localApi();
-    if (!L) return;
-    if (!locWired) { locWired = true; L.onChange(function () { locRoots = null; render(); }); }
-    if (locRoots === null && !locBusy) {
-      locBusy = true;
-      L.list().then(function (l) { locRoots = l; locBusy = false; render(); }, function () { locRoots = []; locBusy = false; render(); });
-    }
     var box = el("div", "gt-folders");
-    box.appendChild(el("div", "pair-label", t("gt.loc.title")));
-    box.appendChild(el("div", "hint", t("gt.loc.hint")));
-    if (locMsg) box.appendChild(el("div", "hint", locMsg));
-    // orOS Setup / Portable: real folders of the computer by their path
-    if (locPc === null && typeof L.pcOn === "function") { locPc = false; L.pcOn().then(function (v) { if (v) { locPc = true; render(); } }); }
-    var canPick = locPc || typeof window.showDirectoryPicker === "function" && L.supported();
-    if (!canPick) box.appendChild(el("div", "hint", t("gt.loc.unsupported")));
-    (locRoots || []).forEach(function (r) {
-      var ln = el("div", "gt-chg-row gt-loc-row");
-      var when = r.exp ? new Date(r.exp).toLocaleDateString(appLang()) : "";
-      ln.appendChild(el("span", "gt-loc-name", (r.mode === "w" ? t("gt.loc.write") : t("gt.loc.read")) + " · local:" + r.name + (r.label ? " (" + (/^[A-Za-z]:\//.test(r.label) ? r.label.replace(/\//g, "\\") : r.label) + ")" : "") +
-        " · " + (r.expired ? t("gt.loc.expired") : t("gt.loc.until", { when: when })) + (r.granted ? "" : " · " + t(r.elsewhere ? "gt.loc.elsewhere" : "gt.loc.needs")) + (r.by === "claude" ? " · " + t("gt.loc.byClaude") : "")));
-      ln.appendChild(button(t("gt.loc.extend"), "gt.loc.ext:" + r.id, function () { L.extend(r.id, 30); }, "btn-sm"));
-      if (r.mode === "r" && !r.elsewhere) ln.appendChild(button(t("gt.loc.copyIn"), "gt.loc.copy:" + r.id, function () {
-        var F = parentWin() && parentWin().orosFS, dest = "/internal/Local/" + r.name;
-        gateNote = "gt.loc.copying"; render();
-        L.copyIn(r.id, F, dest).then(function (res) {
-          return G.setFolders(G.folders().concat([dest])).then(function () { gateNote = ""; locMsg = t("gt.loc.copied", { n: res.files, path: "Local/" + r.name }); render(); });
-        }, function () { gateNote = "gt.fail"; render(); });
-      }, "btn-sm"));
-      ln.appendChild(button(t("gt.fold.rm"), "gt.loc.rm:" + r.id, function () { L.remove(r.id); }, "btn-sm"));
-      box.appendChild(ln);
-    });
-    // TRAY-2: a folder of the owner's computer by its path, from any device
-    // (the phone too): shared with the gate's other devices, used where
-    // orOS runs on that computer (also in the tray).
-    if (!locPc && typeof L.addPc === "function") {
-      var rp = el("input", "dav-input");
-      rp.id = "f-gt-loc-remote"; rp.type = "text"; rp.autocomplete = "off"; rp.spellcheck = false;
-      rp.placeholder = "C:\\Users\\…\\Final Images";   // i18n-inline-ok: an example path
-      box.appendChild(row(t("gt.loc.remote"), rp, { hint: t("gt.loc.remoteHint"), forId: "f-gt-loc-remote", stack: true }));
-      var addRemote = function (mode) {
-        if (!rp.value.trim()) { gateNote = "gt.loc.pcNeed"; render(); return; }
-        L.addPc(rp.value.trim(), { mode: mode, days: 30, anywhere: true }).then(function () { gateNote = ""; render(); }, function (e) {
-          gateNote = e && e.why === "tooMany" ? "gt.loc.tooMany" : e && e.why === "riskyPath" ? "gt.loc.risky" : e && /^(badPath|notFolder)$/.test(e.why) ? "gt.loc.pcBad" : "gt.fail"; render();
-        });
-      };
-      box.appendChild(actions(button(t("gt.loc.addRead"), "gt.loc.remR", function () { addRemote("r"); }), button(t("gt.loc.addWrite"), "gt.loc.remW", function () { addRemote("w"); })));
-    }
-    if (!canPick && !(locRoots || []).length) { c.appendChild(box); return; }
-    if (locRoots && !locRoots.length) box.appendChild(el("div", "hint", t("gt.fold.none")));
-    var lab = el("input", "dav-input");
-    lab.id = "f-gt-loc-label"; lab.type = "text"; lab.autocomplete = "off"; lab.spellcheck = false;
-    lab.placeholder = "C:\\Users\\…\\Final Images";   // i18n-inline-ok: an example path
-    if (canPick) box.appendChild(row(t(locPc ? "gt.loc.pcPath" : "gt.loc.label"), lab, { hint: t(locPc ? "gt.loc.pcHint" : "gt.loc.labelHint"), forId: "f-gt-loc-label", stack: true }));
-    function pick(mode) {
-      if (locPc) {
-        if (!lab.value.trim()) { gateNote = "gt.loc.pcNeed"; render(); return; }
-        L.addPc(lab.value.trim(), { mode: mode, days: 30 }).then(function () { gateNote = ""; render(); }, function (e) {
-          gateNote = e && e.why === "tooMany" ? "gt.loc.tooMany" : e && e.why === "riskyPath" ? "gt.loc.risky" : e && /^(badPath|notFolder|notThere|notAllowedRoot)$/.test(e.why) ? "gt.loc.pcBad" : "gt.fail"; render();
-        });
-        return;
-      }
-      window.showDirectoryPicker({ mode: mode === "w" ? "readwrite" : "read" }).then(function (h) {
-        return L.add(h, { mode: mode, label: lab.value.trim(), days: 30 });
-      }).then(function () { gateNote = ""; render(); }, function (e) {
-        if (e && e.name === "AbortError") return;
-        gateNote = e && e.why === "tooMany" ? "gt.loc.tooMany" : "gt.fail"; render();
-      });
-    }
-    var need = (locRoots || []).some(function (r) { return !r.granted && !r.expired; });
-    box.appendChild(actions(
-      canPick ? button(t("gt.loc.addRead"), "gt.loc.addR", function () { pick("r"); }) : null,
-      canPick ? button(t("gt.loc.addWrite"), "gt.loc.addW", function () { pick("w"); }) : null,
-      need ? button(t("loc.reconnect"), "gt.loc.re", function () { L.reconnect(); }) : null,
-      (locRoots || []).length ? button(L.paused() ? t("loc.resume") : t("loc.pause"), "gt.loc.pause", function () { L.setPaused(!L.paused()); render(); }) : null
-    ));
     // proofs and PDFs back to Claude (files_link reads Claude's folders)
     var fl = G.folders(), want = ["/internal/Layout/Proofs", "/internal/Layout/PDF"];
     if (!want.every(function (w) { return fl.some(function (f) { return f === w || w.indexOf(f + "/") === 0; }); })) {
@@ -2135,7 +2117,7 @@
         G.setFolders(fl.concat(want.filter(function (w) { return !fl.some(function (f) { return f === w || w.indexOf(f + "/") === 0; }); }))).then(function () { render(); }, function () { gateNote = "gt.fail"; render(); });
       })));
     }
-    c.appendChild(box);
+    if (box.childNodes.length) c.appendChild(box);
   }
 
   // CLAUDE-1: Claude in a window, and Claude desktop. On orOS USB and
@@ -4386,9 +4368,79 @@
       c2.appendChild(list);
     }
     host.appendChild(c2);
+    secMeaning(host);
 
     if (window.OrosTranslate) secTranslation(host);
     else txLoad();
+  }
+
+  // Search by meaning (MEANING-1, the shell's semantic.js through
+  // window.parent.orosMeaningLoad): one switch, this device only. On
+  // downloads the model once (size shown first, progress, Cancel);
+  // Off removes the model and the index (two taps).
+  var mn = { M: null, loading: false, on: false, count: null, prog: -1, err: "", stop: false, counting: false };
+  function meaningApi() {
+    if (mn.M || mn.loading) return;
+    var p = parentWin();
+    if (!p || typeof p.orosMeaningLoad !== "function") return;
+    mn.loading = true;
+    p.orosMeaningLoad().then(function (M) {
+      mn.M = M; mn.on = M.on();
+      return M.count();
+    }).then(function (n) { mn.count = n; }, function () { mn.err = "load"; })
+      .then(function () { mn.loading = false; render(); });
+  }
+  function secMeaning(host) {
+    var p = parentWin();
+    if (!p || typeof p.orosMeaningLoad !== "function") return;
+    var c = card(t("mn.title"), "device");
+    c.appendChild(el("p", "hint", t("mn.hint")));
+    if (!mn.M) {
+      meaningApi();
+      host.appendChild(c);
+      return;
+    }
+    var M = mn.M;
+    if (mn.prog >= 0) {
+      c.appendChild(row(t("mn.getting", { p: Math.round(mn.prog * 100) }), button(t("mn.cancel"), "mn.cancel", function () { mn.stop = true; })));
+    } else if (!mn.on) {
+      c.appendChild(row(t("mn.switch"), switchBtn(false, "mn.on", function () {
+        mn.prog = 0; mn.err = ""; mn.stop = false;
+        render();
+        var last = 0;
+        M.install(function (f) {
+          mn.prog = f;
+          if (Date.now() - last > 400) { last = Date.now(); render(); }
+        }, function () { return mn.stop; }).then(function () {
+          mn.on = true; mn.prog = -1; mn.count = 0;
+          if (p && typeof p.orosMeaningSync === "function") p.orosMeaningSync();
+          render();
+        }, function (e) {
+          mn.prog = -1;
+          mn.err = e && e.code === "cancelled" ? "" : (e && e.code) || "download";
+          render();
+        });
+      }, t("mn.switch")), { hint: t("mn.size", { mb: M.MB }) }));
+      if (mn.err) c.appendChild(el("p", "hint warn", t("mn.err." + (mn.err === "hash" || mn.err === "quota" ? mn.err : "download"))));
+    } else {
+      if (!mn.counting) {                // the index grows while Settings is open
+        mn.counting = true;
+        M.count().then(function (n) {
+          setTimeout(function () { mn.counting = false; }, 3000);
+          if (n !== mn.count) { mn.count = n; render(); }
+        }, function () { mn.counting = false; });
+      }
+      // Turning the switch off arms "Turn off and remove" (second tap removes).
+      c.appendChild(row(t("mn.switch"), switchBtn(true, "mn.on", function () {
+        armed.key = "mn.remove"; armed.until = Date.now() + 10000;
+        render();
+      }, t("mn.switch")),
+        { hint: t("mn.count", { n: mn.count == null ? "…" : mn.count }) }));
+      c.appendChild(actions(confirmBtn(t("mn.remove"), t("mn.removeSure"), "mn.remove", function () {
+        M.remove().then(function () { mn.on = false; mn.count = null; render(); });
+      }, "danger")));
+    }
+    host.appendChild(c);
   }
 
   // translate/engine.js loads only when this section first shows, so
@@ -5006,15 +5058,15 @@
   // monogram each (no third-party logos), a search box and how many
   // accounts of that service this orOS already has.
   var SVC_GROUPS = [
-    { id: "shop", ps: ["woo", "shopify", "tol", "ininja", "stripe", "paypal", "ebank"] },
-    { id: "mail", ps: ["mlite", "mchimp", "brevo"] },
+    { id: "shop", ps: ["woo", "shopify", "printful", "tol", "ininja", "stripe", "paypal", "ebank"] },
+    { id: "mail", ps: ["mlite", "mchimp", "brevo", "buffer"] },
     { id: "crm", ps: ["hubspot", "pdrive", "odoo"] },
     { id: "work", ps: ["todoist", "trello", "github", "notion", "raindrop", "toggl", "clockify", "harvest", "kimai"] }
   ];
   // monogram per service; its brand colour is in settings.css (.svc-mark.m-<id>)
   var SVC_MARK = {
     woo: "Wo", shopify: "Sh", tol: "t", ininja: "IN", stripe: "S", mlite: "ML", mchimp: "M", brevo: "B",
-    hubspot: "H", pdrive: "P", odoo: "O", todoist: "Td", trello: "Tr", github: "GH", notion: "N", raindrop: "R", ebank: "EB", paypal: "PP",
+    hubspot: "H", pdrive: "P", odoo: "O", todoist: "Td", trello: "Tr", github: "GH", printful: "PF", buffer: "Bu", notion: "N", raindrop: "R", ebank: "EB", paypal: "PP",
     toggl: "Tg", clockify: "Cl", harvest: "Hv", kimai: "K"
   };
   // platforms with a second secret (Trello's token, PayPal's Secret,
@@ -5380,7 +5432,10 @@
     var wait = el("p", "hint", t("dv.loading"));
     host.appendChild(wait);
     loadDevice().then(function () {
-      if (current !== "device" || !host.isConnected) return;
+      // Drawn inside System too (both()): "current" is then "system", so
+      // only a host that left the page stops it (SY-Z: the storage notice
+      // opens settings/device; it stayed on "Reading this device…").
+      if (!host.isConnected) return;
       if (wait.parentNode) wait.parentNode.removeChild(wait);
       window.SettingsDevice.mount(host);
       if (lit && lit.row[1] === "device" && Date.now() < lit.until) lightUp(true);

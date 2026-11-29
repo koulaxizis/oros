@@ -86,7 +86,7 @@ test("shell: Light show is a wallpaper, travels in the slice, pauses under apps"
   assert.match(cut(SHELL, "wpVizCovered"), /!!state\.running \|\| document\.hidden/);
   assert.match(cut(SHELL, "wpVizApply"), /soft: 0\.5,\n        rest: true/);
   assert.match(cut(SHELL, "wpVizApply"), /data-oros-saver"\) === "1"/);
-  assert.match(cut(SHELL, "wpVizTick"), /var p = covered \? null : wpVizPlaying\(\);/);
+  assert.match(cut(SHELL, "wpVizTick"), /var on = wpVizPlaying\(\);\n    var p = covered \? null : on;/);
   assert.match(cut(SHELL, "wpVizStop"), /C\.src\.h\.viz\(false, "wall"\)/);
   assert.match(cut(SHELL, "returnToDesktop"), /wpVizRefresh\(\)/);
   assert.match(cut(SHELL, "settingsSet"), /case "wpviz:style":/);
@@ -123,7 +123,7 @@ test("Wallpaper Generator: Light show tab, kit loaded, set through setViz", () =
 // ---------- Wave 2: the bigger Playing widget (WG-MEDIA-2) ----------
 test("widget: big row with cover, progress, prev / next, light; text through textContent", () => {
   const w = read("widgets.js");
-  assert.match(w, /var VER = "1\.6\.0";/);
+  assert.match(w, /var VER = "1\.7\.0";/);
   const media = w.slice(w.indexOf("    media: function (c) {"), w.indexOf("    // PHONE-1"));
   assert.match(media, /var main = list2\.filter\(function \(m\) \{ return m\.playing; \}\)\[0\] \|\| list2\[0\] \|\| null;/);
   assert.match(media, /if \(main\.prev\)/);
