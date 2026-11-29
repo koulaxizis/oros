@@ -5,6 +5,7 @@
    "files": [
     "assistant/assistant.js",
     "assistant/edits.js",
+    "assistant/sbr-done.js",
     "assistant/summary.js"
    ]
   },
@@ -356,6 +357,7 @@
     "files/dupes.js",
     "files/files.js",
     "files/gmedia.js",
+    "files/photo-search.js",
     "files/photos.js",
     "files/tags.js"
    ]
@@ -1179,6 +1181,7 @@
   {
    "app": "todo",
    "files": [
+    "todo/fromtext.js",
     "todo/gtasks.js",
     "todo/import.js",
     "todo/package.js",
