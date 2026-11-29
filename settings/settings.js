@@ -869,9 +869,14 @@
       // W2: a voice per language, from this device's own voices, with Test
       if (r.on && r.voices && r.voices.length) {
         r.voices.forEach(function (g) {
-          var vr = row(t("ac.read.voice." + g.lang), null, g.list.length ? null : { hint: t("ac.read.novoices") });
-          if (g.list.length) {
-            var opts = [{ value: "", label: t("ac.read.auto") }].concat(g.list.map(function (v) {
+          // VOICE-1: orOS's own natural voice for this language, if there is one
+          var nv = (r.natural || []).filter(function (n) { return n.lang === g.lang; })[0] || null;
+          // VOICE-3: a language may have more than one (English: Heart, Michael)
+          var natOpt = !nv ? [] : (nv.voices || [{ id: nv.id, name: nv.name, ready: nv.ready }]).filter(function (v) { return v.ready; })
+            .map(function (v) { return { value: "oros:" + v.id, label: t("ac.read.nat.opt", { name: v.name }) }; });
+          var vr = row(t("ac.read.voice." + g.lang), null, g.list.length || natOpt.length ? null : { hint: t("ac.read.novoices") });
+          if (g.list.length || natOpt.length) {
+            var opts = [{ value: "", label: t("ac.read.auto") }].concat(natOpt, g.list.map(function (v) {
               return { value: v.uri, label: v.name + (v.lang ? " (" + v.lang + ")" : "") };
             }));
             var sel = select(opts, g.pick, "readVoice-" + g.lang, function (val) { set("readVoice", { lang: g.lang, uri: val }); });
@@ -879,12 +884,33 @@
             vr.appendChild(actions(sel, button(t("ac.read.test"), "readTest-" + g.lang, function () { act("read.test", g.lang); })));
           }
           c7.appendChild(vr);
+          if (nv) c7.appendChild(natRow(nv));
         });
         c7.appendChild(el("p", "hint", t("ac.read.voices.hint")));
       }
       if (!r.available) c7.appendChild(el("p", "hint", t("ac.read.none")));
       if (r.strict) c7.appendChild(el("p", "hint", t("ac.read.strict")));
       host.appendChild(c7);
+    }
+
+    // VOICE-1: download, progress and removal of a natural voice. The
+    // licence is said before the download (CC BY-NC 4.0 for Joy, CC0 for Thorsten).
+    function natRow(nv) {
+      var free = nv.free ? ".free" : "";   // VOICE-2: a voice free for any use (CC0) says so
+      var hint = nv.err ? t("ac.read.nat.err") : nv.ready ? t("ac.read.nat.ready" + free, { licence: nv.licence })
+        : t("ac.read.nat.hint" + free, { mb: nv.mb, licence: nv.licence });
+      var nr = row(t(nv.many ? "ac.read.nat.many" : "ac.read.nat", { name: nv.name }), null, { hint: hint });
+      var btns;
+      if (nv.pct != null) {
+        btns = actions(el("span", "hint", t("ac.read.nat.pct", { pct: nv.pct })),
+          button(t("ac.read.nat.cancel"), "readNatCancel-" + nv.lang, function () { act("read.natCancel"); }));
+      } else if (nv.ready) {
+        btns = actions(button(t("ac.read.nat.remove"), "readNatRemove-" + nv.lang, function () { act("read.natRemove", nv.lang); }));
+      } else {
+        btns = actions(button(t("ac.read.nat.get", { mb: nv.mb }), "readNatGet-" + nv.lang, function () { act("read.natGet", nv.lang); }, "primary"));
+      }
+      nr.appendChild(btns);
+      return nr;
     }
 
     // FM-5: the font of orOS (chosen on a font's page in Fonts)
@@ -4342,9 +4368,79 @@
       c2.appendChild(list);
     }
     host.appendChild(c2);
+    secMeaning(host);
 
     if (window.OrosTranslate) secTranslation(host);
     else txLoad();
+  }
+
+  // Search by meaning (MEANING-1, the shell's semantic.js through
+  // window.parent.orosMeaningLoad): one switch, this device only. On
+  // downloads the model once (size shown first, progress, Cancel);
+  // Off removes the model and the index (two taps).
+  var mn = { M: null, loading: false, on: false, count: null, prog: -1, err: "", stop: false, counting: false };
+  function meaningApi() {
+    if (mn.M || mn.loading) return;
+    var p = parentWin();
+    if (!p || typeof p.orosMeaningLoad !== "function") return;
+    mn.loading = true;
+    p.orosMeaningLoad().then(function (M) {
+      mn.M = M; mn.on = M.on();
+      return M.count();
+    }).then(function (n) { mn.count = n; }, function () { mn.err = "load"; })
+      .then(function () { mn.loading = false; render(); });
+  }
+  function secMeaning(host) {
+    var p = parentWin();
+    if (!p || typeof p.orosMeaningLoad !== "function") return;
+    var c = card(t("mn.title"), "device");
+    c.appendChild(el("p", "hint", t("mn.hint")));
+    if (!mn.M) {
+      meaningApi();
+      host.appendChild(c);
+      return;
+    }
+    var M = mn.M;
+    if (mn.prog >= 0) {
+      c.appendChild(row(t("mn.getting", { p: Math.round(mn.prog * 100) }), button(t("mn.cancel"), "mn.cancel", function () { mn.stop = true; })));
+    } else if (!mn.on) {
+      c.appendChild(row(t("mn.switch"), switchBtn(false, "mn.on", function () {
+        mn.prog = 0; mn.err = ""; mn.stop = false;
+        render();
+        var last = 0;
+        M.install(function (f) {
+          mn.prog = f;
+          if (Date.now() - last > 400) { last = Date.now(); render(); }
+        }, function () { return mn.stop; }).then(function () {
+          mn.on = true; mn.prog = -1; mn.count = 0;
+          if (p && typeof p.orosMeaningSync === "function") p.orosMeaningSync();
+          render();
+        }, function (e) {
+          mn.prog = -1;
+          mn.err = e && e.code === "cancelled" ? "" : (e && e.code) || "download";
+          render();
+        });
+      }, t("mn.switch")), { hint: t("mn.size", { mb: M.MB }) }));
+      if (mn.err) c.appendChild(el("p", "hint warn", t("mn.err." + (mn.err === "hash" || mn.err === "quota" ? mn.err : "download"))));
+    } else {
+      if (!mn.counting) {                // the index grows while Settings is open
+        mn.counting = true;
+        M.count().then(function (n) {
+          setTimeout(function () { mn.counting = false; }, 3000);
+          if (n !== mn.count) { mn.count = n; render(); }
+        }, function () { mn.counting = false; });
+      }
+      // Turning the switch off arms "Turn off and remove" (second tap removes).
+      c.appendChild(row(t("mn.switch"), switchBtn(true, "mn.on", function () {
+        armed.key = "mn.remove"; armed.until = Date.now() + 10000;
+        render();
+      }, t("mn.switch")),
+        { hint: t("mn.count", { n: mn.count == null ? "…" : mn.count }) }));
+      c.appendChild(actions(confirmBtn(t("mn.remove"), t("mn.removeSure"), "mn.remove", function () {
+        M.remove().then(function () { mn.on = false; mn.count = null; render(); });
+      }, "danger")));
+    }
+    host.appendChild(c);
   }
 
   // translate/engine.js loads only when this section first shows, so
@@ -4962,15 +5058,15 @@
   // monogram each (no third-party logos), a search box and how many
   // accounts of that service this orOS already has.
   var SVC_GROUPS = [
-    { id: "shop", ps: ["woo", "shopify", "tol", "ininja", "stripe", "paypal", "ebank"] },
-    { id: "mail", ps: ["mlite", "mchimp", "brevo"] },
+    { id: "shop", ps: ["woo", "shopify", "printful", "tol", "ininja", "stripe", "paypal", "ebank"] },
+    { id: "mail", ps: ["mlite", "mchimp", "brevo", "buffer"] },
     { id: "crm", ps: ["hubspot", "pdrive", "odoo"] },
     { id: "work", ps: ["todoist", "trello", "github", "notion", "raindrop", "toggl", "clockify", "harvest", "kimai"] }
   ];
   // monogram per service; its brand colour is in settings.css (.svc-mark.m-<id>)
   var SVC_MARK = {
     woo: "Wo", shopify: "Sh", tol: "t", ininja: "IN", stripe: "S", mlite: "ML", mchimp: "M", brevo: "B",
-    hubspot: "H", pdrive: "P", odoo: "O", todoist: "Td", trello: "Tr", github: "GH", notion: "N", raindrop: "R", ebank: "EB", paypal: "PP",
+    hubspot: "H", pdrive: "P", odoo: "O", todoist: "Td", trello: "Tr", github: "GH", printful: "PF", buffer: "Bu", notion: "N", raindrop: "R", ebank: "EB", paypal: "PP",
     toggl: "Tg", clockify: "Cl", harvest: "Hv", kimai: "K"
   };
   // platforms with a second secret (Trello's token, PayPal's Secret,
