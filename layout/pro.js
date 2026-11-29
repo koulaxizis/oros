@@ -395,6 +395,8 @@
     if (opts.problems) o.preflight = opts.problems;
     if (opts.livePf) o.preflight_now = opts.livePf;
     if (opts.lastExport) o.last_export = opts.lastExport;
+    reviewOut(doc, o);
+    if (opts.spelling) o.spelling = opts.spelling;
     return o;
   }
 
@@ -1440,7 +1442,191 @@
     return n;
   }
 
-  var api = { ratioLocked: ratioLocked, sizeTyped: sizeTyped, rotSnap: rotSnap, combinePages: combinePages, combinePart: combinePart, pageCopier: pageCopier, coverSpine: coverSpine, setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, setSwatch: setSwatch, inkOf: inkOf, rotOf: rotOf, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
+  // ---------- E1 (Chris 2026-11-29): comments, tracked changes, versions ----------
+  function Cm() { return node ? require("./comments.js") : root.LY_COMMENTS; }
+  function Tk() { return node ? require("./track.js") : root.LY_TRACK; }
+  function Vr() { return node ? require("./versions.js") : root.LY_VERSIONS; }
+  function iso(at) { return at > 0 ? new Date(at).toISOString() : ""; }
+  // every comment → [{ id, pg, page, c }]
+  function commentsOf(doc) {
+    var C = Cm();
+    return C ? C.list(doc, M).map(function (x) { return { id: x.c.id, pg: x.pg, page: x.n, c: x.c }; }) : [];
+  }
+  // comment: act add (page, x, y mm, text), reply (id, text), resolve
+  // or reopen (id); by Claude unless `by`. → 1 changed, 0 not
+  // (env.notes: noComment, commentsFull, noText)
+  function setComment(doc, st, now, notes, idf) {
+    var C = Cm();
+    if (!C) return 0;
+    var note = function (k) { if (notes && notes.indexOf(k) < 0) notes.push(k); };
+    var text = String(st.text || "").trim(), by = String(st.by || "").trim().slice(0, 40) || "Claude";
+    var act = st.act || "add", pg = null, cur;
+    if (act === "add") {
+      pg = M.pagesInOrder(doc)[(st.page || 1) - 1];
+      if (!pg) { note("noPage"); return 0; }
+      if (!text) { note("noText"); return 0; }
+      cur = ((pg.ext && pg.ext.cm) || []).slice();
+      if (cur.length >= C.MAX) { note("commentsFull"); return 0; }
+      var raw = idf ? String(idf("c")).toLowerCase().replace(/[^a-z0-9]/g, "") : "";
+      var id = "c" + (raw.length >= 4 ? raw.slice(-12) : (now || Date.now()).toString(36) + Math.random().toString(36).slice(2, 6));
+      cur.push({ id: id, x: (st.x > 0 ? st.x : 10) * MM, y: (st.y > 0 ? st.y : 10) * MM, t: text, by: by, at: now });
+    } else {
+      var hit = commentsOf(doc).filter(function (x) { return x.id === st.id; })[0];
+      if (!hit) { note("noComment"); return 0; }
+      pg = M.find(doc.pages, hit.pg);
+      cur = ((pg.ext && pg.ext.cm) || []).map(function (c) { return Object.assign({}, c); });
+      var c = cur.filter(function (x) { return x.id === st.id; })[0];
+      if (act === "reply") {
+        if (!text) { note("noText"); return 0; }
+        if ((c.re || []).length >= C.RE_MAX) { note("commentsFull"); return 0; }
+        c.re = (c.re || []).concat([{ t: text, by: by, at: now }]);
+      } else if (act === "resolve") { if (c.ok) return 0; c.ok = 1; }
+      else if (act === "reopen") { if (!c.ok) return 0; delete c.ok; }
+      else return 0;
+    }
+    var sz = M.pageSize(doc, pg), x = Object.assign({}, pg.ext || {});
+    x.cm = C.norm(cur, sz.w, sz.h);
+    pg.ext = x;
+    M.touch(pg, now);
+    doc.m = Math.max(now, (doc.m || 0) + 1);
+    return 1;
+  }
+  // the stories a review command means: story id, a frame's story, or all
+  function storiesFor(doc, st) {
+    var sid = st.story || "";
+    if (!sid && st.frame) { var fr = M.find(doc.items, st.frame); if (fr && fr.t === "text") sid = fr.story; else return []; }
+    return (doc.stories || []).filter(function (s) { return !sid || s.id === sid; });
+  }
+  // changes: accept or reject tracked changes in a story (or every
+  // story), in paragraphs from..to (1 = the first; 0 = all) → how many
+  function settleChanges(doc, st, now) {
+    var T = Tk();
+    if (!T) return 0;
+    var range = st.from_para > 0 ? { a: { p: st.from_para - 1, o: 0 }, b: { p: Math.max(st.from_para, st.to_para || st.from_para) - 1, o: 1e9 } } : null;
+    var n = 0;
+    storiesFor(doc, st).forEach(function (story) {
+      if (!T.hasMarks(story.paras)) return;
+      var r = (st.act === "reject" ? T.reject : T.accept)(story.paras, range);
+      if (!r.n) return;
+      story.paras = r.paras;
+      M.touch(story, now);
+      n += r.n;
+    });
+    if (n) doc.m = Math.max(now, (doc.m || 0) + 1);
+    return n;
+  }
+  // restore: the document becomes a version's copy with fresh stamps
+  // (as LY.restoreDoc and undo do, so it syncs like any edit; its own
+  // id kept) → 1 changed, 0 the same
+  function withoutM(e, c) { var o = {}; Object.keys(e).forEach(function (k) { if (k !== "m" && !(k === "h" && c === "stories")) o[k] = e[k]; }); return o; }
+  function restoreInto(doc, vdoc, now) {
+    if (!vdoc || typeof vdoc !== "object") return 0;
+    var t0 = now, n = 0;
+    doc.tombs = doc.tombs || {};
+    if (doc.name !== vdoc.name || JSON.stringify(doc.setup) !== JSON.stringify(vdoc.setup)) {
+      doc.name = vdoc.name; doc.setup = JSON.parse(JSON.stringify(vdoc.setup)); n++;
+    }
+    M.COLLECTIONS.forEach(function (c) {
+      if (c === "rec") return;
+      var tmap = {}, cmap = {}, list = [];
+      (vdoc[c] || []).forEach(function (e) { tmap[e.id] = e; });
+      (doc[c] || []).forEach(function (e) { cmap[e.id] = e; });
+      Object.keys(tmap).forEach(function (id) {
+        var e = tmap[id], ce = cmap[id];
+        if (ce && JSON.stringify(withoutM(ce, c)) === JSON.stringify(withoutM(e, c))) { list.push(ce); return; }
+        var copy = JSON.parse(JSON.stringify(e));
+        copy.m = Math.max(t0, (ce ? ce.m : 0) + 1, (doc.tombs[id] || 0) + 1);
+        if (c === "stories" && ce) copy.h = [ce.m].concat(ce.h || []);
+        list.push(copy);
+        n++;
+      });
+      Object.keys(cmap).forEach(function (id) { if (!tmap[id]) { doc.tombs[id] = Math.max(t0, cmap[id].m); n++; } });
+      doc[c] = list;
+    });
+    if (n) doc.m = Math.max(now, (doc.m || 0) + 1);
+    return n ? 1 : 0;
+  }
+  // versions list / compare for the model: list → [{ n, name, by, at,
+  // stats }]; compare a version (rec with data) with now
+  function versionsList(recs) {
+    return (recs || []).slice(0, 30).map(function (r, i) { return { n: i + 1, name: r.name, by: r.by === "claude" ? "Claude" : "owner", saved: iso(r.at), pages: (r.st || {}).pages, words: (r.st || {}).words }; });
+  }
+  function versionPick(recs, want) {
+    var w = String(want || "").trim(), k = /^\d+$/.test(w) ? parseInt(w, 10) : 0;
+    if (k) return (recs || [])[k - 1] || null;
+    var f = fold(w);
+    return (recs || []).filter(function (r) { return fold(r.name) === f; })[0] || (recs || []).filter(function (r) { return f && fold(r.name).indexOf(f) >= 0; })[0] || null;
+  }
+  function versionCompare(then, now) {
+    var V = Vr(), d = V.diff(then, now);
+    return {
+      then: d.stats[0], now: d.stats[1], frames: d.items, styles: d.styles, swatches: d.swatches, pages: d.pages, setup_changed: d.setup,
+      paragraphs: d.paras.slice(0, 80).map(function (x) {
+        var e = { story: x.sid, paragraph: x.p + 1, change: x.k === "chg" ? "changed" : x.k === "add" ? "added" : "removed" };
+        if (x.a) e.was = x.a.slice(0, 300);
+        if (x.b) e.now = x.b.slice(0, 300);
+        if (x.gone) e.story_removed = true;
+        return e;
+      }),
+      more_paragraphs: d.paras.length > 80 || d.more
+    };
+  }
+  // spelling (E1): every word worth checking with where it stands, by
+  // Writer's spell.js rules (WS = window.WriterSpell) → { word: { lang,
+  // n, at: [{ story, paragraph }] ≤ 5 } }; deleted (tracked) text is left out
+  function spellWords(doc, WS) {
+    var V = Vr(), words = {}, n = 0;
+    (doc.stories || []).forEach(function (st) {
+      (st.paras || []).forEach(function (p, pi) {
+        if (n > 300000) return;
+        WS.tokens(V.paraText(p)).forEach(function (tk) {
+          if (!WS.shouldCheck(tk.w)) return;
+          var lang = WS.scriptOf(tk.w);
+          if (!lang) return;
+          var e = words[tk.w] || (words[tk.w] = { lang: lang, n: 0, at: [] });
+          e.n++;
+          if (e.at.length < 5) e.at.push({ story: st.id, paragraph: pi + 1 });
+          n++;
+        });
+      });
+    });
+    return words;
+  }
+  // the document's own dictionary (Spelling's Add to dictionary)
+  function docDict(doc) { var x = doc.setup && doc.setup.ext, d = x && Array.isArray(x.dict) ? x.dict : []; return d.filter(function (w) { return typeof w === "string" && w; }); }
+  // the review part of the read-back: comments and tracked changes
+  function reviewOut(doc, o, frames) {
+    var T = Tk(), pos = {}, cms = commentsOf(doc), byPg = {};
+    M.pagesInOrder(doc).forEach(function (p, i) { pos[p.id] = i + 1; });
+    o.comments = cms.slice(0, 400).map(function (x) {
+      var e = { id: x.id, page: x.page, x_mm: mm(x.c.x), y_mm: mm(x.c.y), text: x.c.t, by: x.c.by, at: iso(x.c.at), resolved: !!x.c.ok };
+      e.replies = (x.c.re || []).map(function (r) { return { text: r.t, by: r.by, at: iso(r.at) }; });
+      return e;
+    });
+    cms.forEach(function (x) { (byPg[x.pg] = byPg[x.pg] || []).push(x.c); });
+    var x = doc.setup.ext || {}, nCh = 0, storiesCh = {};
+    o.track_changes = !!x.trk;
+    (o.stories || []).forEach(function (e) {
+      var st = M.find(doc.stories || [], e.id), list = T && st ? T.list(st.paras) : [];
+      if (!list.length) return;
+      nCh += list.length;
+      storiesCh[e.id] = 1;
+      e.tracked_changes = list.slice(0, 100).map(function (c) { return { paragraph: c.p + 1, kind: c.k === "ins" ? "insertion" : "deletion", text: c.t.slice(0, 200), by: c.by, at: iso(c.at) }; });
+      if (list.length > 100) e.tracked_changes_note = list.length + " changes; the first 100 are listed.";
+    });
+    var fCh = 0, fCm = 0;
+    (doc.items || []).forEach(function (it) {
+      if (it.t === "text" && storiesCh[it.story]) fCh++;
+      var on = (byPg[it.pg] || []).some(function (c) { return !c.ok && c.x >= it.x && c.x <= it.x + it.w && c.y >= it.y && c.y <= it.y + it.h; });
+      if (on) fCm++;
+    });
+    o.review = { comments_open: cms.filter(function (c) { return !c.c.ok; }).length, comments_resolved: cms.filter(function (c) { return c.c.ok; }).length,
+                 tracked_changes: nCh, stories_with_changes: Object.keys(storiesCh).length, frames_with_changes: fCh, frames_with_open_comments: fCm };
+    return o;
+  }
+
+  var api = { spellWords: spellWords, docDict: docDict, setComment: setComment, commentsOf: commentsOf, settleChanges: settleChanges, restoreInto: restoreInto, versionsList: versionsList, versionPick: versionPick, versionCompare: versionCompare, reviewOut: reviewOut,
+              ratioLocked: ratioLocked, sizeTyped: sizeTyped, rotSnap: rotSnap, combinePages: combinePages, combinePart: combinePart, pageCopier: pageCopier, coverSpine: coverSpine, setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, setSwatch: setSwatch, inkOf: inkOf, rotOf: rotOf, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
               fullPage: fullPage, bleedTargets: bleedTargets, needPx: needPx, applyFill: applyFill, noBleed: noBleed, outline: outline, PIC: PIC,
               styleNamed: styleNamed, defStyle: defStyle, fontFor: fontFor, fontKey: fontKey, listFont: listFont, swatchFor: swatchFor, playStyles: playStyles, parseParas: parseParas, addFrame: addFrame, modFrame: modFrame, masterField: masterField, setStory: setStory, addTable: addTable, setEffects: setEffects, clearPage: clearPage, housePages: housePages, PLAY: PLAY };
   if (node) module.exports = api;

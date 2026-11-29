@@ -4150,7 +4150,8 @@
           app: { type: "string", "enum": apps.slice().sort() },
           designs: { type: "string", "enum": ["open", "named", "style"], description: "open (the one open in the app, the default) or named. Atelier only: style reads the user's own style (fonts by role, sizes, colours, alignment of their designs, worked out on their device) for one kind of design named in `name` (square, 4:5, 9:16, 16:9, A portrait, bookmark, banner) or, without a name, every kind; use it before making a new design in their style." },
           name: { type: "string", description: "designs named: the document's name; designs style: the kind of design." },
-          full: { type: "boolean", description: "Layout: whole paragraphs (not cut at 400 characters, for proofreading) and the preflight Layout last found, without an export." }
+          full: { type: "boolean", description: "Layout: whole paragraphs (not cut at 400 characters, for proofreading) and the preflight Layout last found, without an export." },
+          spelling: { type: "boolean", description: "Layout: also check the spelling (Greek and English dictionaries on the device, the document's own dictionary counts): spelling.words lists each flagged word with its language, count, places (story, paragraph) and suggestions." }
         },
         required: ["app"]
       }
@@ -4183,6 +4184,7 @@
     if (designs === "named" && !name) return bad("give the " + EDIT_APP[app].noun + "'s name.");
     var r = { ok: true, app: app, designs: designs, name: name };
     if (a.full === true) r.full = true;
+    if (a.spelling === true && app === "layout") r.spelling = true;
     return r;
   }
 

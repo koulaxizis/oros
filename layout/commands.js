@@ -178,7 +178,13 @@
   CATALOG.images.args.keep_full = { t: "bool", def: 0 };
   CATALOG.picture.args.keep_full = { t: "bool", def: 0 };
   CATALOG.place.args.keep_full = { t: "bool", def: 0 };
-  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link"];
+  // E1 (Chris 2026-11-29): comments (pins), tracked changes, named versions
+  CATALOG.comment = { kind: "doc", args: { act: { t: "enum", v: ["add", "reply", "resolve", "reopen"], def: "add" }, id: { t: "str", max: 20 }, text: { t: "str", max: 500 },
+    page: { t: "int", lo: 1, hi: 9999, def: 1 }, x: MMv(0, 5000, 10), y: MMv(0, 5000, 10), by: { t: "str", max: 40 } } };
+  CATALOG.changes = { kind: "doc", args: { act: { t: "enum", v: ["accept", "reject"], def: "accept" }, story: { t: "str", max: 60 }, frame: { t: "str", max: 60 },
+    from_para: { t: "int", lo: 0, hi: 99999, def: 0 }, to_para: { t: "int", lo: 0, hi: 99999, def: 0 } } };
+  CATALOG.versions = { kind: "doc", args: { act: { t: "enum", v: ["list", "compare", "restore"], def: "list" }, version: { t: "str", max: 80 } } };
+  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -265,7 +271,13 @@
     "half left|right|top|bottom|centre: the picture fills the frame and shows that part of it (a cover spread's left half = the back cover, its right half = the front; an endpaper spread's half on one page): one picture file, nothing cut; " +
     "path (with frame): the file inside those frames becomes this picture (a file in Claude's folders on the orOS disk as files_list shows it, or local:<root>/…); position, size, fit, crop, corners, flip, colour corrections, effects and a bleed fill (made again from the new file) stay, Undo brings the old file back; keep_full true (images, place, picture path) keeps the file's own pixels instead of 6000 px a side" +
     "\nlink: the words `find` (exact text, cs true = same case, word true = whole words) become a clickable link to `url` (http, https or mailto; empty = the words themselves are the address: www.x.gr or x.gr/y become https://…, an e-mail address mailto:) wherever they stand in the document's text; " +
-    "their style and look do not change (PDF and EPUB links; a link is never coloured or underlined by this); remove true takes the link off those words";
+    "their style and look do not change (PDF and EPUB links; a link is never coloured or underlined by this); remove true takes the link off those words" +
+    "\ncomment: the comment pins on the pages (read_in_app lists them under comments with their id, page, place, text, author, resolved and replies): act add puts a new one on page `page` at x, y mm from the page's top left with `text`; " +
+    "act reply adds `text` as a reply to the comment `id`; act resolve marks the comment `id` resolved, act reopen opens it again; by = the name shown as the author (Claude when empty); at most 20 comments a page and 20 replies a comment" +
+    "\nchanges: the tracked changes (read_in_app lists them per story under tracked_changes, with their paragraph): act accept keeps them (an insertion stays as text, a deletion goes), act reject undoes them; " +
+    "story (an id) or frame (a text frame's id) = that story only, neither = every story; from_para and to_para = only the changes in those paragraphs (1 = the first; 0 = all)" +
+    "\nversions: the named versions kept on this device (version saves one): act list gives each with its number, name, author and time; act compare gives what changed between version `version` (its number from the list, 1 = the newest, or its name) and the document now: " +
+    "pages, words, frames, styles and each paragraph changed; act restore puts version `version` back (the document as it is now is kept as a version first, and Undo on the card brings it back); list and compare change nothing and answer at once; versions goes alone";
 
   // addfont styles → fonts.js variants
   var STYLE_OF = { regular: "r", "400": "r", bold: "b", "700": "b", italic: "i", "400i": "i", "400 italic": "i", "bold italic": "bi", "700i": "bi", "700 italic": "bi" };
@@ -319,6 +331,11 @@
     if (steps.some(function (st, i) { return isAltMake(st) && i > 0; })) return { ok: false, err: "alternate mode make can only be the first command" };
     if (steps.some(function (st) { return isAltMake(st) && (!st.name || !(st.w >= 13) || !(st.h >= 13)); })) return { ok: false, err: "alternate mode make needs name and w and h in mm (at least 13)" };
     if (steps.length > 1 && steps.some(function (st) { return st.op === "cancel"; })) return { ok: false, err: "cancel goes alone" };
+    if (steps.length > 1 && steps.some(function (st) { return st.op === "versions"; })) return { ok: false, err: "versions goes alone" };
+    if (steps.some(function (st) { return st.op === "versions" && st.act !== "list" && !st.version; })) return { ok: false, err: "versions compare and restore need version (its number from act list, 1 = the newest, or its name)" };
+    if (steps.some(function (st) { return st.op === "comment" && st.act !== "add" && !/^c[a-z0-9]{4,16}$/.test(String(st.id || "")); })) return { ok: false, err: "comment reply, resolve and reopen need id (a comment's id from read_in_app)" };
+    if (steps.some(function (st) { return st.op === "comment" && (st.act === "add" || st.act === "reply") && !String(st.text || "").trim(); })) return { ok: false, err: "comment add and reply need text" };
+    if (steps.some(function (st) { return st.op === "changes" && st.to_para && st.to_para < st.from_para; })) return { ok: false, err: "changes: to_para is a paragraph after from_para" };
     if (steps.some(function (st) { return st.op === "masterfield" && ((st.hide && !S.pageTest(st.hide)) || (st.show && !S.pageTest(st.show))); })) return { ok: false, err: "masterfield: hide and show are page lists such as 1-6,23" };
     var bad = steps.filter(function (st) { return st.op === "images" && !(st.paths && st.paths.length) && !st.folder; });
     if (bad.length) return { ok: false, err: "images needs paths or folder" };
@@ -384,6 +401,12 @@
     if (st.op === "retext") return PRO.setStory(doc, st, now);
     if (st.op === "table") return PRO.addTable(doc, st, now);
     if (st.op === "swatch") return PRO.setSwatch(doc, st, now);
+    if (st.op === "comment") return PRO.setComment(doc, st, now, env.notes, env.idf);
+    if (st.op === "changes") return PRO.settleChanges(doc, st, now);
+    // versions: list and compare change nothing; restore with the
+    // version Layout read (env.vdoc, assist.js; false = not found),
+    // 1 before Layout reads it
+    if (st.op === "versions") return st.act !== "restore" ? 0 : env.vdoc ? PRO.restoreInto(doc, env.vdoc, now) : env.vdoc === false ? 0 : 1;
     if (st.op === "index") return applyIndex(doc, st, env, now);
     if (st.op === "symbol") return applySymbol(doc, st, env, now);
     if (st.op === "alternate") return applyAlternate(doc, st, env, now);

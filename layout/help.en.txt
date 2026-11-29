@@ -190,7 +190,7 @@ Text changed on two devices at once? The other version waits in `Recovered text`
 - **Keep a version**: `More › Versions…` keeps the whole document under a name (e.g. "Sent to the editor"). The 30 newest versions of each document stay on this device.
 - **Compare**: shows what changed since a version: pages, words, frames, styles, colours, the document's setup, and each changed paragraph with the words taken out struck through and the new words marked. `Show` opens the paragraph.
 - **Restore**: brings a version back. The current state is kept as a version first, and Undo takes the restore back.
-- **Claude**: before large changes Claude can keep a version too (marked "by Claude").
+- **Claude**: before large changes Claude can keep a version too (marked "by Claude"). Claude can also list the versions kept on this device, compare one with the document now, and restore one; a restore keeps the current state as a version first and has Undo like any change Claude makes.
 
 ## Tables
 - **Insert a table**: in the Story Editor, put the caret where the table goes and press `▦`. A table is a paragraph of the story: it flows with the text, from frame to frame and page to page.
@@ -204,7 +204,8 @@ Text changed on two devices at once? The other version waits in `Recovered text`
 - **Track changes**: in the Story Editor, `✎` › `Track changes: turn on`. From then on every change to the text, in the Story Editor or typed in the frame, is kept: added words are green and underlined, deleted words stay struck through in the Story Editor and leave the page. Hover a change to see who made it and when.
 - **Accept or reject**: select some text and `✎` › `Accept` or `Reject the changes in the selection`, or settle them all at once. A deleted word goes only when its change is accepted.
 - **Your name**: `✎` › `Your name…` (kept on this device) marks your changes and comments.
-- **Comments on the page**: `More › Comments…` shows the comments as pins. `Add`, then tap the page where it goes. Tap a pin to change it, resolve it or delete it; resolved comments can be hidden.
+- **Comments on the page**: `More › Comments…` shows the comments as pins. `Add`, then tap the page where it goes. Tap a pin to change it, reply to it, resolve it or delete it; its replies show under it. Resolved comments can be hidden.
+- **With Claude**: Claude reads the comments with their replies and the tracked changes of each story, and can add a comment, reply, resolve or reopen one, and accept or reject tracked changes in a story or in some of its paragraphs. Claude can also check the spelling (the same dictionaries as `Spelling…`; words you added to the document count as right) and lists each word it flags with where it stands and suggestions.
 - **Proof PDF**: in the comments bar, `Proof PDF` saves the pages with every open comment and every tracked change as a note in the PDF, ready for an author or an editor.
 
 ## Index
