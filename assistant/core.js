@@ -269,6 +269,147 @@
     if (/^qwen3(:|$)/.test(m)) return { nt: 0, vis: 0 };
     return null;
   }
+  // ---------- 2a. A lean request for a model on the user's computer (AS-LOCAL-CTX) ----------
+  // Every tool of every app is about 60,000 tokens. A local server
+  // reads far less at once (Ollama on a processor: 4,096 tokens unless
+  // told otherwise) and cuts the rest without a word, and a processor
+  // reads about 50 tokens a second; Chris's 2026-11-29 report: a
+  // Kanban question cut from 60,117 to 2,050 tokens and no answer.
+  // So a local model gets the tools of the apps the conversation
+  // names (else LOCAL_DEFAULT), the change and add tools trimmed to
+  // those apps, and none of the big optional ones nobody asked for.
+  var LOCAL_DEFAULT = ["todo", "calendar", "notes", "kanban", "budget", "contacts"];
+  // Words (folded: lower case, no accents) that name an app besides
+  // its id and its name in the interface language.
+  var LOCAL_ALIASES = {
+    todo: ["to-do", "εργασι", "aufgabe"], calendar: ["ημερολογ", "ραντεβου", "kalender", "termin"],
+    notes: ["σημειωσ", "notiz"], kanban: ["καρτ"], budget: ["προυπολογ", "εξοδ", "εσοδ", "ausgabe"],
+    contacts: ["επαφ", "kontakt"], crm: ["πελατ", "kunde"], bookmarks: ["σελιδοδεικ", "lesezeichen"],
+    invoices: ["τιμολογ", "rechnung"], files: ["αρχει", "datei"], layout: ["σελιδοποι"],
+    library: ["βιβλιοθηκ"], meals: ["συνταγ", "rezept"], timesheet: ["ωρες", "ωρολογ"],
+    newsletter: ["ενημερωτικ"], automations: ["αυτοματισ"], writer: ["εγγραφ"]
+  };
+  function fold(s) {
+    s = String(s || "").toLowerCase();
+    try { s = s.normalize("NFD").replace(/[̀-ͯ]/g, ""); } catch (e) {}
+    return s.replace(/ς/g, "σ");
+  }
+  // texts: what the user wrote; apps: [{ id, name }] → the ids named.
+  function localFocus(texts, apps) {
+    var hay = " " + fold((texts || []).join(" \n ")) + " ";
+    var out = [];
+    (apps || []).forEach(function (a) {
+      if (!a || !a.id) return;
+      var words = [a.id, a.name].concat(LOCAL_ALIASES[a.id] || []).map(fold).filter(function (w) { return w.length >= 3; });
+      var hit = words.some(function (w) {
+        var i = hay.indexOf(w);
+        // a word, or the start of one ("καρτες" for "καρτ")
+        while (i >= 0) {
+          if (!/[a-z0-9α-ω]/.test(hay.charAt(i - 1))) return true;
+          i = hay.indexOf(w, i + 1);
+        }
+        return false;
+      });
+      if (hit && out.indexOf(a.id) < 0) out.push(a.id);
+    });
+    return out;
+  }
+  // The apps a local turn works with: those named, else the everyday ones.
+  function localApps(texts, apps) {
+    var f = localFocus(texts, apps);
+    if (f.length) return f;
+    return (apps || []).map(function (a) { return a.id; }).filter(function (id) { return LOCAL_DEFAULT.indexOf(id) >= 0; });
+  }
+  // "todo, kanban, contacts (tags): …" → ["todo", "kanban", "contacts"];
+  // "New title (…)" → [] (it is for every app).
+  function leadApps(desc, known) {
+    var m = /^([a-z_, \/]{2,80}?)(?: \([^)]*\))?:/.exec(String(desc || ""));
+    if (!m) return [];
+    return m[1].split(/[, \/]+/).filter(function (w) { return known[w]; });
+  }
+  // change_item and create_items trimmed to the apps in ids: the other
+  // apps' parts of the description and the fields only they take go.
+  function leanTool(t, ids) {
+    var c = JSON.parse(JSON.stringify(t));
+    var known = {}, keep = {};
+    ids.forEach(function (id) { keep[id] = 1; });
+    var d = c.description, k = d.indexOf("Apps and actions: ");
+    if (k >= 0) {
+      var e = d.lastIndexOf(". Never guess");
+      if (e < k) e = d.length;
+      var segs = d.slice(k + 18, e).split(" · ");
+      segs.forEach(function (s) { var m = /^([a-z]+)/.exec(s); if (m) known[m[1]] = 1; });
+      var kept = segs.filter(function (s) { var m = /^([a-z]+)/.exec(s); return !m || keep[m[1]]; });
+      c.description = d.slice(0, k + 18) + kept.join(" · ") + d.slice(e);
+    }
+    var props = c.params && c.params.properties;
+    if (props && props.app && Array.isArray(props.app["enum"])) {
+      props.app["enum"].forEach(function (id) { known[id] = 1; });
+      props.app["enum"] = props.app["enum"].filter(function (id) { return keep[id]; });
+    }
+    function prune(p) {
+      if (!p) return;
+      Object.keys(p).forEach(function (n) {
+        var apps = leadApps(p[n] && p[n].description, known);
+        if (apps.length && !apps.some(function (a) { return keep[a]; })) delete p[n];
+      });
+    }
+    prune(props);
+    if (props && props.items && props.items.items) prune(props.items.items.properties);
+    if (props && props.changes && props.changes.items) prune(props.changes.items.properties);
+    return c;
+  }
+  // app_summary: "…device: budget (…), timesheet (…), … . automations
+  // lists …" keeps the parts of the apps in ids (and the sentences
+  // that are not about another app).
+  function leanSummary(t, ids) {
+    var c = JSON.parse(JSON.stringify(t)), keep = {}, known = {};
+    ids.forEach(function (id) { keep[id] = 1; });
+    var d = c.description, k = d.indexOf(": ");
+    if (k < 0) return c;
+    var segs = [], depth = 0, from = k + 2, end = d.length;
+    for (var i = from; i < d.length; i++) {
+      var ch = d.charAt(i);
+      if (ch === "(") depth++;
+      else if (ch === ")") depth--;
+      else if (depth === 0 && ch === "," && d.charAt(i + 1) === " ") { segs.push(d.slice(from, i)); from = i + 2; }
+      else if (depth === 0 && ch === "." && (d.charAt(i + 1) === " " || i === d.length - 1)) { end = i; break; }
+    }
+    segs.push(d.slice(from, end));
+    segs.forEach(function (s) { var m = /^([a-z]+)/.exec(s); if (m) known[m[1]] = 1; });
+    var kept = segs.filter(function (s) { var m = /^([a-z]+)/.exec(s); return !m || keep[m[1]]; });
+    // a sentence that starts in lower case starts with an app id
+    var tail = d.slice(end).split(/(?<=\.) (?=[a-z])/).filter(function (s) {
+      var m = /^([a-z]+) /.exec(s);
+      if (m) known[m[1]] = 1;
+      return !m || keep[m[1]];
+    }).join(" ");
+    c.description = d.slice(0, k + 2) + kept.join(", ") + (/^\./.test(tail) ? "" : ".") + (tail.charAt(0) === "." ? tail : " " + tail);
+    var props = c.params && c.params.properties;
+    if (props) Object.keys(props).forEach(function (n) {
+      var apps = leadApps(props[n] && props[n].description, known);
+      if (apps.length && !apps.some(function (a) { return keep[a]; })) delete props[n];
+    });
+    return c;
+  }
+  function leanTools(tools, ids) {
+    ids = ids || [];
+    return (tools || []).map(function (t) {
+      if (t && (t.name === "change_item" || t.name === "create_items")) return leanTool(t, ids);
+      if (t && t.name === "app_summary") return leanSummary(t, ids);
+      return t;
+    }).filter(function (t) { return !(t && t.name === "list_fonts" && ids.indexOf("layout") < 0); });
+  }
+  // About how many tokens a request is (Greek and JSON: ~2.5 characters each).
+  function estTokens(x) {
+    var s = typeof x === "string" ? x : JSON.stringify(x || "");
+    return Math.ceil(s.length / 2.5);
+  }
+  // A local server that read much less than was sent cut the request.
+  function localCut(sent, read) {
+    return read > 0 && sent > 0 && read < sent * 0.6;
+  }
+
   // Web search services that take a key of their own (section 3e).
   var KEY_EXTRA = ["tavily", "stability", "horde"];   // stability, horde: image AI (imgai.js)
   var KEY_IDS = PROV_IDS.concat(KEY_EXTRA);
@@ -580,12 +721,15 @@
   // used tools or cards, brief: a Briefing }
   var NEED_ACT = /\b(add|create|make|new|remind|schedule|book|set up|change|edit|update|rename|move|delete|remove|mark|save|send|log|track|plan)\b|πρόσθ|προσθ|φτιάξ|δημιούργ|κλείσε|όρισε|θύμισ|υπενθύμ|άλλαξ|διόρθωσ|μετακίν|μετονόμ|σβήσ|διάγραψ|σημείωσ|αποθήκευσ|βάλε|καταχώρ|στείλ|προγραμμάτισ|hinzuf|füge|erstell|erinner|änder|lösch|verschieb|speicher|eintrag|trag .* ein|plane/i;
   var NEED_WEB = /\b(search|look up|google|latest|news|today|tonight|price|weather|score|who won|current)\b|ψάξ|ψάχ|βρες|αναζήτ|ειδήσ|νέα |σήμερα|απόψε|τιμή|καιρ|ποιος κέρδισε|τρέχουσ|such|aktuell|nachricht|heute|preis|wetter/i;
+  // Greek typed with or without accents (folded: lower case, no
+  // accents, σ for ς), and the verbs NEED_ACT leaves out (AS-LOCAL-CTX).
+  var NEED_ACT_EL = /προσθ|φτιαξ|δημιουργ|κλεισε|ορισε|θυμισ|υπενθυμ|αλλαξ|διορθωσ|μετακιν|μεταφερ|μετεφερ|μετονομ|σβησ|διαγραψ|διεγραψ|αφαιρεσ|βγαλε|σημειωσε|αποθηκευσ|βαλε|καταχωρ|στειλ|προγραμματισ|ενημερωσ|ολοκληρωσ|τσεκαρ|ακυρωσ|αρχειοθετ|κανε το|κανε τισ|κανε τα|κανε την|κανε τον/;
   function needsTools(text, o) {
     o = o || {};
     if (o.brief) return false;
     if (o.prev) return true;
     var t = String(text || "");
-    if (NEED_ACT.test(t)) return true;
+    if (NEED_ACT.test(t) || NEED_ACT_EL.test(fold(t))) return true;
     return !!o.web && NEED_WEB.test(t);
   }
   // The provider for one call: the first in chainOrder(d) that is
@@ -1509,7 +1653,8 @@
       }
     });
     var body = { model: model, messages: messages, stream: true };
-    if (PROVIDERS[pid].usage) body.stream_options = { include_usage: true };
+    // Ollama tells how much it read too (AS-LOCAL-CTX: a cut request).
+    if (PROVIDERS[pid].usage || (PROVIDERS[pid].local && /:11434(\/v1)?$/.test(provBase(pid, conf)))) body.stream_options = { include_usage: true };
     // Quick answers (conf.fast, a local server): the model answers
     // without thinking first, which on a processor saves most of the
     // wait (Ollama and others take reasoning_effort "none").
@@ -6326,6 +6471,7 @@
     WEBLLM_MODELS: WEBLLM_MODELS, webllmModel: webllmModel, WEBLLM_CHARS: WEBLLM_CHARS, webllmMessages: webllmMessages,
     LOCAL_KITS: LOCAL_KITS, KIT_IDS: KIT_IDS, TOOLS: TOOLS,
     GREEK_AI: GREEK_AI, ollamaRoot: ollamaRoot, greekSteps: greekSteps, ollamaProgress: ollamaProgress, localTraits: localTraits, toolModel: toolModel,
+    LOCAL_DEFAULT: LOCAL_DEFAULT, localFocus: localFocus, localApps: localApps, leanTools: leanTools, estTokens: estTokens, localCut: localCut,
     sysAIRead: sysAIRead, sysAIModel: sysAIModel, sysAIAdopt: sysAIAdopt, sysAIConf: sysAIConf, localUse: localUse,
     fbOk: fbOk, fbFor: fbFor, probeFresh: probeFresh, probeSet: probeSet, probeLocal: probeLocal, pickProv: pickProv, pickChain: pickChain, chainOrder: chainOrder, provTier: provTier, isOnline: isOnline, needsTools: needsTools, coolFor: coolFor, COOL: COOL, PROBE_MS: PROBE_MS, PROBE_UP: PROBE_UP, PROBE_DOWN: PROBE_DOWN,
     TOOL_ROUNDS: TOOL_ROUNDS, WEB_ROUNDS: WEB_ROUNDS, LAYOUT_ROUNDS: LAYOUT_ROUNDS, layoutRound: layoutRound, lyAutoCall: lyAutoCall, MAX_TOKENS: MAX_TOKENS, CONT_ROUNDS: CONT_ROUNDS, CONT_TEXT: CONT_TEXT,
