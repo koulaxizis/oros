@@ -218,6 +218,18 @@
       "lanes.nolane":     "No lane",
       "card.col":         "Column",
       "card.lane":        "Lane",
+      "move.title":       "Move to…",
+      "move.head":        "Move to",
+      "move.open":        "Open card",
+      "move.other":       "Another board…",
+      "move.board":       "Board",
+      "move.go":          "Move",
+      "move.cancel":      "Cancel",
+      "move.here":        "{col} (here)",
+      "move.done":        "Moved to “{to}”",
+      "move.dropped":     "Labels that board doesn't have were left off: {list}.",
+      "move.noCols":      "That board has no columns yet. Add one there first.",
+      "move.aria":        "Card: {s}",
       "card.laneph":      "e.g. Team A",
       "card.cover":       "Cover",
       "card.cover.none":  "No cover",
@@ -522,6 +534,18 @@
       "lanes.nolane":     "Χωρίς λωρίδα",
       "card.col":         "Στήλη",
       "card.lane":        "Λωρίδα",
+      "move.title":       "Μεταφορά σε…",
+      "move.head":        "Μεταφορά σε",
+      "move.open":        "Άνοιγμα κάρτας",
+      "move.other":       "Άλλος πίνακας…",
+      "move.board":       "Πίνακας",
+      "move.go":          "Μεταφορά",
+      "move.cancel":      "Άκυρο",
+      "move.here":        "{col} (εδώ)",
+      "move.done":        "Μεταφέρθηκε: «{to}»",
+      "move.dropped":     "Οι ετικέτες που δεν έχει εκείνος ο πίνακας αφαιρέθηκαν: {list}.",
+      "move.noCols":      "Αυτός ο πίνακας δεν έχει ακόμα στήλες. Πρόσθεσε πρώτα μία εκεί.",
+      "move.aria":        "Κάρτα: {s}",
       "card.laneph":      "π.χ. Ομάδα Α",
       "card.cover":       "Εξώφυλλο",
       "card.cover.none":  "Χωρίς εξώφυλλο",
@@ -2725,8 +2749,12 @@
       el.appendChild(ip);
     }
 
-    el.addEventListener("click", function () { openCardDialog(col.id, card.id); });
+    el.addEventListener("click", function () {
+      if (el._kbLong && Date.now() - el._kbLong < 1500) return;   // KB-MOVE: a long press opened the menu
+      openCardDialog(col.id, card.id);
+    });
     attachCardDrag(el, col, card);
+    attachCardMenu(el, col, card);
     return el;
   }
 
@@ -3489,6 +3517,226 @@
     save(); scheduleRender();
     return true;
   }
+  // --- KB-MOVE: "Move to…" (Chris 2026-11-29) ---
+  // A card's menu (right-click, or a long press on touch) lists the
+  // board's other columns (one tap moves it there, with Undo) and
+  // "Another board…"; the card dialog's "Move to…" opens the same
+  // picker (board + column). Inside a board it is the usual move
+  // (moveCard: column stamp p, both columns' om, arrival rules); to
+  // another board T.moveToBoard (tombstone on the old board, the card
+  // restamped after it, labels by name), then the new column's
+  // arrival rules. Both are one Undo step (KN-10 diff Undo).
+  function openBoards() {
+    return state.boards.filter(function (b) {
+      return !isTpl(b) && !b.archived && Array.isArray(b.columns);
+    });
+  }
+  function cardLine(card) {
+    return String(card && card.text || "").replace(/\s+/g, " ").trim().slice(0, 80);
+  }
+  function moveCardWithUndo(cardId, destColId) {
+    var board = currentBoard();
+    var f = board && T.findCard(board, cardId);
+    var dest = colById(destColId);
+    if (!f || !dest || f.col.id === destColId) return false;
+    pushUndo("move.done");
+    moveCardTo(cardId, destColId);
+    showToast(t("move.done", { to: dest.name || "" }), true);
+    return true;
+  }
+  function moveCardToBoard(cardId, dstBoardId, dstColId) {
+    var src = currentBoard(), dst = boardById(dstBoardId);
+    if (!src || !dst) return false;
+    if (dst.id === src.id) return moveCardWithUndo(cardId, dstColId);
+    if (!T.findCard(src, cardId) || !dst.columns.length) return false;
+    pushUndo("move.done");
+    var r = T.moveToBoard(src, dst, cardId, dstColId, Date.now());
+    var did = T.applyArrival(dst, r.col.id, cardId, todayYmd(), Date.now());
+    if (T.isDoneCol(dst, r.col.id)) doneEvent(dst, r.col, cardId);
+    save(); scheduleRender();
+    var msg = t("move.done", { to: (dst.name || "") + " › " + (r.col.name || "") });
+    if (r.dropped.length) msg += " " + t("move.dropped", { list: r.dropped.join(", ") });
+    else if (did.length) msg += " " + t("auto.ran", { col: r.col.name || "" });
+    showToast(msg, true);
+    return true;
+  }
+
+  // The picker (board + column). Opens on the card's board and column.
+  var moveCardId = null;
+  function fillMoveCols(boardId) {
+    var sel = $("mv-col"), b = boardById(boardId), src = currentBoard();
+    var f = src && moveCardId ? T.findCard(src, moveCardId) : null;
+    sel.innerHTML = "";
+    var cols = b ? b.columns : [];
+    cols.forEach(function (c) {
+      var o = document.createElement("option");
+      o.value = c.id;
+      var here = f && b === src && c.id === f.col.id;
+      o.textContent = here ? t("move.here", { col: c.name || "" }) : (c.name || "");
+      sel.appendChild(o);
+    });
+    // default: the card's own column on its board, else the first one
+    if (f && b === src) sel.value = f.col.id;
+    var note = $("mv-note");
+    note.hidden = !!cols.length;
+    note.textContent = cols.length ? "" : t("move.noCols");
+    syncMoveGo();
+  }
+  function syncMoveGo() {
+    var src = currentBoard(), f = src && moveCardId ? T.findCard(src, moveCardId) : null;
+    var same = !!f && $("mv-board").value === src.id && $("mv-col").value === f.col.id;
+    $("mv-go").disabled = !f || !$("mv-col").value || same;
+  }
+  function openMoveDialog(cardId, toOther) {
+    var src = currentBoard(), f = src && T.findCard(src, cardId);
+    if (!f) return;
+    moveCardId = cardId;
+    $("mv-card").textContent = cardLine(f.card);
+    var bs = $("mv-board");
+    bs.innerHTML = "";
+    var list = openBoards();
+    if (list.indexOf(src) === -1) list.unshift(src);
+    list.forEach(function (b) {
+      var o = document.createElement("option");
+      o.value = b.id;
+      o.textContent = b.name || "";
+      bs.appendChild(o);
+    });
+    var pick = src.id;
+    if (toOther) for (var i = 0; i < list.length; i++) if (list[i] !== src) { pick = list[i].id; break; }
+    bs.value = pick;
+    fillMoveCols(pick);
+    var d = $("dlg-move");
+    if (!d.open) d.showModal();
+    try { bs.focus(); } catch (e) {}
+  }
+  function submitMove() {
+    var id = moveCardId, bId = $("mv-board").value, cId = $("mv-col").value;
+    $("dlg-move").close();
+    moveCardId = null;
+    if (id && bId && cId) moveCardToBoard(id, bId, cId);
+  }
+
+  // The card's menu: right-click or long press.
+  function closeCardMenu() {
+    var m = $("card-menu");
+    if (!m || m.hidden) return;
+    m.hidden = true;
+    m.innerHTML = "";
+    document.removeEventListener("pointerdown", cardMenuOutside, true);
+    document.removeEventListener("keydown", cardMenuKey, true);
+    window.removeEventListener("resize", closeCardMenu);
+    window.removeEventListener("blur", closeCardMenu);
+    var sc = $("board-scroll");
+    if (sc) sc.removeEventListener("scroll", closeCardMenu, true);
+  }
+  function cardMenuOutside(e) {
+    var m = $("card-menu");
+    if (m && !m.contains(e.target)) closeCardMenu();
+  }
+  function cardMenuKey(e) {
+    var m = $("card-menu");
+    if (e.key === "Escape") { e.preventDefault(); closeCardMenu(); return; }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    var items = Array.prototype.slice.call(m.querySelectorAll("button"));
+    if (!items.length) return;
+    e.preventDefault();
+    var i = items.indexOf(document.activeElement);
+    i = e.key === "ArrowDown" ? (i + 1) % items.length : (i <= 0 ? items.length - 1 : i - 1);
+    items[i].focus();
+  }
+  function openCardMenu(colId, cardId, x, y) {
+    var board = currentBoard(), m = $("card-menu");
+    var f = board && T.findCard(board, cardId);
+    if (!m || !f) return;
+    closeCardMenu();
+    m.innerHTML = "";
+    m.setAttribute("aria-label", t("move.aria", { s: cardLine(f.card) }));
+    function item(text, k, fn) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "mp-item";
+      b.setAttribute("role", "menuitem");
+      b.setAttribute("data-k", k);
+      b.textContent = text;
+      b.addEventListener("click", function () { closeCardMenu(); fn(); });
+      m.appendChild(b);
+      return b;
+    }
+    item(t("move.open"), "cm.open", function () { openCardDialog(f.col.id, cardId); });
+    var others = board.columns.filter(function (c) { return c.id !== f.col.id; });
+    if (others.length) {
+      var h = document.createElement("div");
+      h.className = "mp-head";
+      h.textContent = t("move.head");
+      m.appendChild(h);
+      others.forEach(function (c) {
+        item(c.name || "", "cm.col", function () { moveCardWithUndo(cardId, c.id); }).setAttribute("data-col", c.id);
+      });
+    }
+    if (openBoards().some(function (b) { return b !== board; })) {
+      var sep = document.createElement("hr");
+      sep.className = "dropdown-sep";
+      m.appendChild(sep);
+      item(t("move.other"), "cm.board", function () { openMoveDialog(cardId, true); });
+    }
+    m.hidden = false;
+    // at the pointer, kept inside the window
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var r = m.getBoundingClientRect();
+    var left = Math.max(8, Math.min(x, vw - r.width - 8));
+    var top = y + r.height + 8 > vh ? Math.max(8, y - r.height) : y;
+    m.style.left = left + "px";
+    m.style.top = Math.max(8, Math.min(top, vh - r.height - 8)) + "px";
+    var first = m.querySelector("button");
+    if (first) try { first.focus({ preventScroll: true }); } catch (e) {}
+    setTimeout(function () {
+      document.addEventListener("pointerdown", cardMenuOutside, true);
+      document.addEventListener("keydown", cardMenuKey, true);
+      window.addEventListener("resize", closeCardMenu);
+      window.addEventListener("blur", closeCardMenu);
+      var sc = $("board-scroll");
+      if (sc) sc.addEventListener("scroll", closeCardMenu, true);
+    }, 0);
+  }
+  // Right-click (and the context-menu key) on a card; a long press on
+  // touch (pen too) that did not turn into a drag. The tap that ends
+  // a long press does not also open the card.
+  var LONG_PRESS_MS = 500;
+  function attachCardMenu(el, col, card) {
+    el.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+      if (el._kbLong && Date.now() - el._kbLong < 1500) return;   // the long press opened it
+      var x = e.clientX, y = e.clientY;
+      if (!x && !y) { var r = el.getBoundingClientRect(); x = r.left + 12; y = r.top + 12; }
+      openCardMenu(col.id, card.id, x, y);
+    });
+    el.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" || (e.button !== undefined && e.button !== 0)) return;
+      if ($("dlg-card").open) return;
+      var sx = e.clientX, sy = e.clientY, timer;
+      function stop() {
+        clearTimeout(timer);
+        window.removeEventListener("pointermove", mv);
+        window.removeEventListener("pointerup", stop);
+        window.removeEventListener("pointercancel", stop);
+      }
+      function mv(ev) {
+        var dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (dx * dx + dy * dy >= DRAG_THRESHOLD * DRAG_THRESHOLD) stop();
+      }
+      timer = setTimeout(function () {
+        stop();
+        if (document.body.classList.contains("is-dragging")) return;
+        el._kbLong = Date.now();
+        openCardMenu(col.id, card.id, sx, sy);
+      }, LONG_PRESS_MS);
+      window.addEventListener("pointermove", mv);
+      window.addEventListener("pointerup", stop);
+      window.addEventListener("pointercancel", stop);
+    });
+  }
+
   // Arrival rules after a move into another column (all move paths).
   function runArrival(colId, cardId) {
     var board = currentBoard();
@@ -7225,6 +7473,23 @@
     var cTrack = $("c-track");
     if (cTrack) cTrack.addEventListener("click", trackCard);
     // Send to an app (BR-SEND): only inside orOS
+    // KB-MOVE: Move to… (card dialog) and the picker
+    var cMove = $("c-move");
+    if (cMove) cMove.addEventListener("click", function () {
+      var card = editingCard();
+      if (!card) return;
+      var id = card.id;
+      $("dlg-card").close();         // commits the dialog's edits first
+      openMoveDialog(id, false);
+    });
+    var mvForm = $("move-form");
+    if (mvForm) {
+      mvForm.addEventListener("submit", function (e) { e.preventDefault(); if (!$("mv-go").disabled) submitMove(); });
+      $("mv-board").addEventListener("change", function () { fillMoveCols($("mv-board").value); });
+      $("mv-col").addEventListener("change", syncMoveGo);
+      $("mv-cancel").addEventListener("click", function () { $("dlg-move").close(); });
+      $("dlg-move").addEventListener("close", function () { moveCardId = null; });
+    }
     var cSend = $("c-send"), colSend = $("col-send");
     if (sendApi()) {
       if (cSend) { cSend.hidden = false; cSend.addEventListener("click", sendCard); }
