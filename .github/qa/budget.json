@@ -5,8 +5,8 @@
   },
   "apps": {
     "assistant": {
-      "bytes": 2005627,
-      "ms": 191
+      "bytes": 2425080,
+      "ms": 223
     },
     "atelier": {
       "bytes": 2955373,
@@ -289,8 +289,8 @@
       "ms": 31
     },
     "music": {
-      "bytes": 781727,
-      "ms": 115
+      "bytes": 938240,
+      "ms": 88
     },
     "names": {
       "bytes": 220159,

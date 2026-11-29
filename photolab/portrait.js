@@ -463,7 +463,7 @@
 
   function loadCut() {
     if (window.AtelierCutout) return Promise.resolve(window.AtelierCutout);
-    return PL.subject.loader();
+    return PL.subject.cutout();
   }
 
   // ---------- Filter › Portrait blur… / Select › By depth… ----------
