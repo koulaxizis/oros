@@ -113,7 +113,7 @@
   // ---------- 2. Catalogs: what may run ----------
   // A catalog: { op: { args: { name: spec }, kind } } with spec
   //   { t: "str", max, req }   { t: "color", req }   { t: "ink", req }   { t: "font", req }
-  //   { t: "num", lo, hi, def, req }   { t: "int", lo, hi, def }
+  //   { t: "num", lo, hi, def, req, dp (decimals, default 2) }   { t: "int", lo, hi, def }
   //   { t: "enum", v: [...], def }   { t: "bool", def }
   //   { t: "list", of: spec, min, max }   { t: "obj", f: { name: spec } }
   // arg() returns the clean value, or undefined (invalid / missing).
@@ -144,7 +144,8 @@
       case "num": case "int":
         if (!isNum(v)) return spec.req ? undefined : spec.def;
         v = Math.min(spec.hi, Math.max(spec.lo, v));
-        return spec.t === "int" ? Math.round(v) : Math.round(v * 100) / 100;
+        var dp = spec.dp > 2 ? Math.pow(10, Math.min(6, spec.dp)) : 100;      // dp: more decimals (a paper's thickness)
+        return spec.t === "int" ? Math.round(v) : Math.round(v * dp) / dp;
       case "enum":
         return spec.v.indexOf(v) >= 0 ? v : spec.def;
       case "bool":

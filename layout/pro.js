@@ -86,7 +86,25 @@
   // a starter book (LY-N1): layout/starters.js where it is loaded
   function starter() { return node ? require("./starters.js") : root.LY_START; }
   function retrimLib() { return node ? require("./retrim.js") : root.LY_RETRIM; }
+  function coverKit() { return node ? require("../designkit/cover.js") : root.orosDK && root.orosDK.cover; }
+  // LY-COVER (Γ8): the spine in mm for a cover create step: spine typed (≥ 0)
+  // wins, else the book's pages / 2 sheets × sheet (or the paper's typical sheet)
+  function sheetOf(st) { var CV = coverKit(); return st.sheet > 0 ? st.sheet : (CV && st.paper ? CV.paper(st.paper) : 0) || 0; }
+  function coverSpine(st) {
+    var CV = coverKit();
+    if (typeof st.spine === "number" && st.spine >= 0) return Math.round(st.spine * 10) / 10;
+    return CV ? CV.spineMm(st.book_pages || 0, sheetOf(st) || 0.1) : 0;
+  }
+  function makeCover(st, now) {
+    var CV = coverKit(), u = PT_PER[st.u] ? st.u : "mm";
+    var doc = CV.build({ name: st.title || "", title: st.title || "", w: toPt(st.w, u) / MM, h: toPt(st.h, u) / MM, pages: st.book_pages || 0,
+      sheet: sheetOf(st), spine: coverSpine(st), flap: st.flap > 0 ? st.flap : 0, bleed: st.mm >= 0 ? st.mm : 3, inner: !!st.inner }, { now: now });
+    if (st.paper) doc.setup.ext.cover.paper = st.paper;
+    if (st.color === "cmyk") { doc.setup.ext.cm = "cmyk"; doc.setup.ext.icc = st.icc || "fogra39"; }
+    return M.normDoc(doc);
+  }
   function makeDoc(st, now) {
+    if (st.cover && coverKit()) return makeCover(st, now);
     var u = PT_PER[st.u] ? st.u : "mm";
     var w = toPt(st.w, u), h = toPt(st.h, u);
     var SK = st.starter ? starter() : null;
@@ -864,21 +882,11 @@
     return 1;
   }
 
-  // house_pages: the front and back pages of a house style document
-  // (LY-HS: pages before / after its body page) copied into the book,
-  // scaled to its trim, their fields ({title} {author} …) filled from
-  // meta; blank pages pad the book to a multiple of `pad` (before the
-  // back pages), and with keep the first page of the book keeps its
-  // side. → { front, back, blank }
-  function housePages(doc, house, meta, st, now, idf, fill) {
-    var nid = idf || M.newId, out = { front: 0, back: 0, blank: 0 };
-    if (!house) return out;
-    var ho = M.pagesInOrder(house), bi = -1;
-    ho.forEach(function (p, i) { if (bi < 0 && p.ext && p.ext.hs === "body") bi = i; });
-    var front = bi < 0 ? ho.slice() : ho.slice(0, bi), back = bi < 0 ? [] : ho.slice(bi + 1);
-    if (st.where === "front") back = [];
-    if (st.where === "back") front = [];
-    if (st.where === "none") { front = []; back = []; }
+  // Pages of another document `src` copied into `doc` (house_pages,
+  // combine): items moved as a designer would to the new trim (retrim.js),
+  // stories copied, the styles and swatches they need brought along.
+  // → { copy(page) → the new page (pos 0: the caller renumbers), stories, items }
+  function pageCopier(doc, house, now, nid) {
     var sx = doc.setup.w / house.setup.w, sy = doc.setup.h / house.setup.h, k = Math.min(sx, sy), RT = retrimLib();
     var have = {};
     ["pstyles", "cstyles", "swatches"].forEach(function (list) { (doc[list] || []).forEach(function (e) { have[e.id] = 1; }); });
@@ -894,7 +902,7 @@
         id = c.base;
       }
     }
-    var stories = [], items = [];
+    var stories = [], items = [], sMap = {};      // a story threaded over several frames is copied once
     function copyPage(p) {
       var np = { id: nid("pg"), m: now, pos: 0, ms: M.find(doc.masters, p.ms) ? p.ms : "" };
       house.items.forEach(function (it) {
@@ -912,17 +920,86 @@
         if (c.fill) needStyle("swatches", c.fill);
         if (c.stroke) needStyle("swatches", c.stroke);
         if (c.t === "text") {
-          var s0 = M.find(house.stories, it.story);
-          if (!s0) return;
-          var sc = JSON.parse(JSON.stringify(s0)); sc.id = nid("st"); sc.m = now; sc.h = [];
-          sc.paras.forEach(function (pa) { needStyle("pstyles", pa.ps); (pa.runs || []).forEach(function (r) { if (r.cs) needStyle("cstyles", r.cs); }); });
-          c.story = sc.id;
-          stories.push(sc);
+          if (sMap[it.story]) c.story = sMap[it.story];
+          else {
+            var s0 = M.find(house.stories, it.story);
+            if (!s0) return;
+            var sc = JSON.parse(JSON.stringify(s0)); sc.id = nid("st"); sc.m = now; sc.h = [];
+            sc.paras.forEach(function (pa) { needStyle("pstyles", pa.ps); (pa.runs || []).forEach(function (r) { if (r.cs) needStyle("cstyles", r.cs); }); });
+            c.story = sMap[it.story] = sc.id;
+            stories.push(sc);
+          }
         }
         items.push(c);
       });
       return np;
     }
+    return { copy: copyPage, stories: stories, items: items };
+  }
+  // combine (Γ9, Chris 2026-11-29): parts put together into one book, e.g.
+  // an eBook of cover, inner cover, body, inner back and back. segs, in
+  // order: { pics: [{ a, iw, ih, nm, lc? }] } (pictures or the pages of a
+  // PDF / Scribus / InDesign file Layout drew, one page each, framed by
+  // `fit`) or { src: a document, ids: [its page ids] } (copied as they
+  // are, moved to this trim). at end | start | before | after page `page`.
+  // → the number of pages added
+  function combinePages(doc, segs, st, now, idf) {
+    var nid = idf || M.newId, order = M.pagesInOrder(doc), room = M.MAX_PAGES - order.length;
+    var at = st.at === "start" ? 0 : st.at === "before" && st.page ? st.page - 1 : st.at === "after" && st.page ? st.page : order.length;
+    at = Math.max(0, Math.min(order.length, at));
+    var like = order[Math.max(0, at - 1)] || order[0], add = [], pics = [], copiers = [];
+    (segs || []).forEach(function (sg) {
+      if (sg && sg.src && Array.isArray(sg.ids)) {
+        var cp = pageCopier(doc, sg.src, now, nid);
+        copiers.push(cp);
+        sg.ids.forEach(function (id) { var p = M.find(sg.src.pages, id); if (p && add.length < room) add.push(cp.copy(p)); });
+      } else if (sg && Array.isArray(sg.pics)) {
+        sg.pics.forEach(function (pic) {
+          if (add.length >= room || !pic || !pic.a) return;
+          var pg = { id: nid("pg"), m: now, pos: 0, ms: like ? like.ms : "" };
+          add.push(pg); pics.push([pg, pic]);
+        });
+      }
+    });
+    if (!add.length) return 0;
+    order.splice.apply(order, [at, 0].concat(add));
+    renumber(order, now);
+    doc.pages = order;
+    copiers.forEach(function (cp) { doc.items = doc.items.concat(cp.items); doc.stories = doc.stories.concat(cp.stories); });
+    var z = doc.items.reduce(function (a, it) { return Math.max(a, it.z || 0); }, 0);
+    pics.forEach(function (pp) {
+      var pg = pp[0], p = pp[1], f = frameFor(doc, M.sideOf(doc, order.indexOf(pg)), st.fit || "proportional", pg);
+      var it = { id: nid("it"), m: now, t: "img", pg: pg.id, x: r3(f.x), y: r3(f.y), w: r3(f.w), h: r3(f.h), a: p.a, nm: String(p.nm || "").slice(0, 120),
+                 iw: p.iw, ih: p.ih, fit: f.fit, sw: 0, z: (z += 16) };
+      if (p.lc) it.ext = { lc: 1 };
+      if (p.pp) it.ext = Object.assign(it.ext || {}, { pp: p.pp });
+      doc.items.push(it);
+    });
+    return add.length;
+  }
+  // "doc:<name>[#a-b]" / "<path>[#a-b]" → { doc: name | "", path, from, to }
+  function combinePart(s) {
+    var v = String(s || "").trim(), m = /#(\d{1,4})(?:-(\d{1,4}))?$/.exec(v), from = 1, to = 0;
+    if (m) { from = Math.max(1, +m[1]); to = m[2] ? Math.max(from, +m[2]) : from; v = v.slice(0, m.index).trim(); }
+    var d = /^doc:\s*(.+)$/i.exec(v);
+    return { doc: d ? d[1].trim() : "", path: d ? "" : v, from: from, to: to };
+  }
+  // house_pages: the front and back pages of a house style document
+  // (LY-HS: pages before / after its body page) copied into the book,
+  // scaled to its trim, their fields ({title} {author} …) filled from
+  // meta; blank pages pad the book to a multiple of `pad` (before the
+  // back pages), and with keep the first page of the book keeps its
+  // side. → { front, back, blank }
+  function housePages(doc, house, meta, st, now, idf, fill) {
+    var nid = idf || M.newId, out = { front: 0, back: 0, blank: 0 };
+    if (!house) return out;
+    var ho = M.pagesInOrder(house), bi = -1;
+    ho.forEach(function (p, i) { if (bi < 0 && p.ext && p.ext.hs === "body") bi = i; });
+    var front = bi < 0 ? ho.slice() : ho.slice(0, bi), back = bi < 0 ? [] : ho.slice(bi + 1);
+    if (st.where === "front") back = [];
+    if (st.where === "back") front = [];
+    if (st.where === "none") { front = []; back = []; }
+    var cp = pageCopier(doc, house, now, nid), copyPage = cp.copy, stories = cp.stories, items = cp.items;
     var F = front.map(copyPage), B = back.map(copyPage);
     var order = M.pagesInOrder(doc);
     var lead = F.slice();
@@ -1340,7 +1417,7 @@
     return n;
   }
 
-  var api = { setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, setSwatch: setSwatch, inkOf: inkOf, rotOf: rotOf, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
+  var api = { combinePages: combinePages, combinePart: combinePart, pageCopier: pageCopier, coverSpine: coverSpine, setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, setSwatch: setSwatch, inkOf: inkOf, rotOf: rotOf, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
               fullPage: fullPage, bleedTargets: bleedTargets, needPx: needPx, applyFill: applyFill, noBleed: noBleed, outline: outline, PIC: PIC,
               styleNamed: styleNamed, defStyle: defStyle, fontFor: fontFor, fontKey: fontKey, listFont: listFont, swatchFor: swatchFor, playStyles: playStyles, parseParas: parseParas, addFrame: addFrame, modFrame: modFrame, masterField: masterField, setStory: setStory, addTable: addTable, setEffects: setEffects, clearPage: clearPage, housePages: housePages, PLAY: PLAY };
   if (node) module.exports = api;

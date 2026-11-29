@@ -125,3 +125,68 @@ test("place fit frame: the frame takes the picture's proportions from w", () => 
   const it = d.items.filter((x) => x.t === "img").pop();
   assert.ok(Math.abs(it.h - it.w / 2) < 0.01, "h from the picture: 2:1");
 });
+
+test("Γ8: a cover spread for any trim, the spine from pages × the paper per sheet, guides, the inside of the cover", () => {
+  const CV = require(path.join(ROOT, "designkit/cover.js"));
+  const [st] = steps([{ op: "create", title: "Στην καρδιά του βυθού", w: 165, h: 235, cover: true, book_pages: 240, sheet: 0.115, inner: true, mm: 5 }]);
+  assert.equal(st.sheet, 0.115, "three decimals kept");
+  assert.equal(PRO.coverSpine(st), 14.3, "240 pages = 120 sheets × 0.115 + 0.5");
+  const d = PRO.makeDoc(st, 5);
+  const cx = d.setup.ext.cover;
+  assert.deepEqual([cx.w, cx.h, cx.spine, cx.sheet, cx.pages, cx.inner], [165, 235, 14.3, 0.115, 240, 1]);
+  assert.ok(Math.abs(d.setup.w - (2 * 165 + 14.3) * CV.MM) < 0.01, "back + spine + front");
+  const [p1, p2] = M.pagesInOrder(d);
+  const g1 = d.guides.filter((g) => g.pg === p1.id).map((g) => g.p).sort((a, b) => a - b);
+  const g2 = d.guides.filter((g) => g.pg === p2.id).map((g) => g.p).sort((a, b) => a - b);
+  assert.deepEqual(g1.map((x) => Math.round(x / CV.MM * 10) / 10), [165, 179.3], "the spine's two folds");
+  assert.deepEqual(g2.map((x) => Math.round(x * 100)), g1.map((x) => Math.round(x * 100)), "inside: the same folds (a symmetric wrap)");
+  assert.equal(d.items.filter((it) => it.pg === p2.id).length, 0, "the inside starts empty");
+  const typed = steps([{ op: "create", w: 140, h: 210, cover: true, book_pages: 240, paper: "silk150", spine: 16 }])[0];
+  assert.equal(PRO.coverSpine(typed), 16, "the printer's figure wins");
+  assert.equal(PRO.coverSpine(steps([{ op: "create", w: 140, h: 210, cover: true, book_pages: 240, paper: "silk150" }])[0]), 14.3);
+  const P = require(path.join(ROOT, "publish/core.js"));
+  assert.ok(read("publish/core.js").includes("sht: num(raw.sht, 0, 1, 3)"), "Publishing keeps the paper per sheet per format");
+  assert.ok(read("publish/app.js").includes("spine: f.sp || 0, sheet: f.sht || 0"), "and hands it to the cover");
+  assert.ok(P);
+});
+
+test("Γ9: combine puts a cover, another document's pages and a PDF's pages together, in order", () => {
+  assert.deepEqual(PRO.combinePart("doc:Βυθός σώμα#2-3"), { doc: "Βυθός σώμα", path: "", from: 2, to: 3 });
+  assert.deepEqual(PRO.combinePart("Claude/Βιβλία/back.pdf#4"), { doc: "", path: "Claude/Βιβλία/back.pdf", from: 4, to: 4 });
+  assert.deepEqual(PRO.combinePart("Claude/front.png"), { doc: "", path: "Claude/front.png", from: 1, to: 0 });
+  assert.match(CMD.check([{ op: "combine", parts: ["Claude/a.docx"] }]).err, /picture or a \.pdf/);
+  assert.match(CMD.check([{ op: "combine", parts: ["../../etc"] }]).err, /doc:<name> or a file/);
+  assert.equal(CMD.check([{ op: "combine", parts: [] }]).ok, false);
+  // the body: a 3-page book whose story runs over two pages
+  const body = book();
+  body.id = "doc-body"; body.name = "Βυθός σώμα";
+  const bo = M.pagesInOrder(body);
+  body.stories.push({ id: "st-run", m: 1, h: [], paras: [{ ps: "ps-base", runs: [{ t: "Κείμενο" }] }] });
+  body.items.push({ id: "it-t1", m: 1, t: "text", pg: bo[0].id, story: "st-run", seq: 1024, x: 40, y: 40, w: 300, h: 500, z: 1 });
+  body.items.push({ id: "it-t2", m: 1, t: "text", pg: bo[1].id, story: "st-run", seq: 2048, x: 40, y: 40, w: 300, h: 500, z: 1 });
+  const ebook = PRO.makeDoc(steps([{ op: "create", title: "eBook", w: 140, h: 210, n: 1 }])[0], 10);
+  ebook.id = "doc-ebook";
+  const cover = { a: "e".repeat(64) + ".jpg", iw: 1654, ih: 2480, nm: "front.jpg" };
+  const pdfPage = (k) => ({ a: String(k).repeat(64) + ".png", iw: 1654, ih: 2480, nm: "back · " + k + ".png", pp: { f: "back.pdf", k: "pdf", p: k } });
+  const [st] = steps([{ op: "combine", parts: ["Claude/front.jpg", "doc:σώμα", "Claude/back.pdf#1-2"], at: "start" }]);
+  assert.equal(CMD.apply(JSON.parse(JSON.stringify(ebook)), st, { now: 20, docs: [body, ebook] }), 1 + 2 + 2, "preview: the pages to come");
+  const n = CMD.apply(ebook, st, { now: 20, docs: [body, ebook], parts: [[cover], undefined, [pdfPage(1), pdfPage(2)]] });
+  assert.equal(n, 5);
+  const ord = M.pagesInOrder(ebook);
+  assert.equal(ord.length, 6, "five new pages before the empty first one");
+  const on = (pg) => ebook.items.filter((it) => it.pg === pg.id);
+  assert.equal(on(ord[0])[0].a, cover.a);
+  const t1 = on(ord[1])[0], t2 = on(ord[2])[0];
+  assert.equal(t1.story, t2.story, "a story threaded over two pages stays one story");
+  assert.equal(ebook.stories.filter((s) => s.id === t1.story).length, 1);
+  assert.notEqual(t1.story, "st-run", "copied, not shared with the body document");
+  assert.equal(on(ord[3])[0].ext.pp.p, 1);
+  assert.equal(on(ord[4])[0].ext.pp.p, 2);
+  assert.equal(on(ord[4])[0].fit, "fit", "proportional: the whole page");
+  const miss = { notes: [] };
+  CMD.apply(ebook, steps([{ op: "combine", parts: ["doc:δεν υπάρχει"] }])[0], Object.assign(miss, { now: 30, docs: [body], parts: [] }));
+  assert.deepEqual(miss.notes, ["noDoc"]);
+  const pa = read("layout/proassist.js");
+  assert.match(pa, /var FILE_OPS = \{[^}]*combine: 1 \}/);
+  assert.match(pa, /LY\.io\.pageImage\(file, k\)/);
+});

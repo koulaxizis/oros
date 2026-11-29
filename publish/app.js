@@ -80,7 +80,7 @@
       "fmt.pb": "Paperback", "fmt.hb": "Hardback", "fmt.eb": "E-book", "fmt.ab": "Audiobook", "fmt.ot": "Other",
       "fmt.add": "+ Format", "fmt.none": "No formats yet. Add the paperback, the e-book and so on, each with its own ISBN.",
       "fmt.kind": "Format", "fmt.isbn": "ISBN", "fmt.price": "Price ({cur})", "fmt.pages": "Pages",
-      "fmt.w": "Width (mm)", "fmt.h": "Height (mm)", "fmt.sp": "Spine (mm)", "fmt.wt": "Weight (g)",
+      "fmt.w": "Width (mm)", "fmt.h": "Height (mm)", "fmt.sp": "Spine (mm)", "fmt.sht": "Paper per sheet (mm)", "fmt.wt": "Weight (g)",
       "fmt.bind": "Binding", "fmt.paper": "Paper", "fmt.dur": "Length (minutes)", "fmt.note": "Note",
       "fmt.next": "Next free", "fmt.barcode": "Barcode", "fmt.cover": "Cover in Layout", "cov.noLayout": "Layout could not be opened from here.",
       "fmt.epub": "EPUB from Layout", "fmt.epubReady": "EPUB ready, {d}", "fmt.epubOpen": "Preview", "ep.marked": "EPUB marked ready", "ep.noFmt": "That e-book format is no longer here.", "fmt.del": "Remove format",
@@ -536,7 +536,7 @@
       "fmt.pb": "Χαρτόδετο", "fmt.hb": "Σκληρόδετο", "fmt.eb": "E-book", "fmt.ab": "Ηχητικό βιβλίο", "fmt.ot": "Άλλο",
       "fmt.add": "+ Μορφή", "fmt.none": "Καμία μορφή ακόμα. Πρόσθεσε το χαρτόδετο, το e-book κ.λπ., το καθένα με το δικό του ISBN.",
       "fmt.kind": "Μορφή", "fmt.isbn": "ISBN", "fmt.price": "Τιμή ({cur})", "fmt.pages": "Σελίδες",
-      "fmt.w": "Πλάτος (mm)", "fmt.h": "Ύψος (mm)", "fmt.sp": "Ράχη (mm)", "fmt.wt": "Βάρος (g)",
+      "fmt.w": "Πλάτος (mm)", "fmt.h": "Ύψος (mm)", "fmt.sp": "Ράχη (mm)", "fmt.sht": "Χαρτί ανά φύλλο (mm)", "fmt.wt": "Βάρος (g)",
       "fmt.bind": "Βιβλιοδεσία", "fmt.paper": "Χαρτί", "fmt.dur": "Διάρκεια (λεπτά)", "fmt.note": "Σημείωση",
       "fmt.next": "Επόμενο ελεύθερο", "fmt.barcode": "Barcode", "fmt.cover": "Εξώφυλλο στο Layout", "cov.noLayout": "Το Layout δεν άνοιξε από εδώ.",
       "fmt.epub": "EPUB από το Layout", "fmt.epubReady": "EPUB έτοιμο, {d}", "fmt.epubOpen": "Προεπισκόπηση", "ep.marked": "Το EPUB σημειώθηκε έτοιμο", "ep.noFmt": "Αυτή η μορφή e-book δεν υπάρχει πια.", "fmt.del": "Αφαίρεση μορφής",
@@ -1676,6 +1676,7 @@
       numField("w", t("fmt.w"), "0.1", 2000);
       numField("h", t("fmt.h"), "0.1", 2000);
       numField("sp", t("fmt.sp"), "0.1", 500);
+      numField("sht", t("fmt.sht"), "0.001", 1);       // LY-COVER (Γ8): the cover's spine = pages / 2 × this
       numField("wt", t("fmt.wt"), "1", 100000);
       txtField("bind", t("fmt.bind"), 60);
       txtField("paper", t("fmt.paper"), 80);
@@ -2525,7 +2526,7 @@
     var pre = {
       title: tt.t, sub: tt.sub, author: C.authors(tt).join(", "), blurb: tt.blurb, imprint: data.set.imp,
       isbn: f.isbn, isbnShown: f.isbn ? C.hyphen(f.isbn, data.blocks) : "", price: price,
-      pages: f.pages || 0, w: f.w || 0, h: f.h || 0, spine: f.sp || 0
+      pages: f.pages || 0, w: f.w || 0, h: f.h || 0, spine: f.sp || 0, sheet: f.sht || 0
     };
     var p = tt.cov ? C.coverPath(tt.cov) : null;
     if (p) pre.img = p;

@@ -63,7 +63,12 @@
     color: { t: "enum", v: ["rgb", "cmyk"], def: "rgb" }, icc: { t: "enum", v: ["", "fogra39"], def: "" },
     // a starter book (LY-N1, layout/starters.js) and its type pair
     starter: { t: "enum", v: ["", "novel", "stories", "poetry", "essay", "study", "children", "photo", "cookbook", "catalogue", "magazine", "workbook", "zine"], def: "" },
-    pair: { t: "enum", v: ["", "noto", "garamond", "literata", "alegreya", "sans"], def: "" } } };
+    pair: { t: "enum", v: ["", "noto", "garamond", "literata", "alegreya", "sans"], def: "" },
+    // LY-COVER (Γ8): a cover spread for any trim w × h: back · spine · front, the spine from
+    // pages × the paper's thickness per sheet (or typed), fold guides; inner adds the inside of the cover
+    cover: { t: "bool", def: 0 }, book_pages: { t: "int", lo: 0, hi: 5000, def: 0 }, sheet: { t: "num", lo: 0, hi: 1, def: 0, dp: 3 },
+    paper: { t: "enum", v: ["", "u70", "u80", "u90", "u100", "bulk80", "bulk90", "c115", "c135", "c150", "silk150"], def: "" },
+    spine: MMv(-1, 150, -1), flap: MMv(0, 200, 0), inner: { t: "bool", def: 0 } } };
   CATALOG.images = { kind: "async", args: { paths: { t: "list", of: { t: "str", max: 1024 }, max: 400 }, folder: { t: "str", max: 1024 },
     sort: { t: "enum", v: ["natural", "name", "given"], def: "natural" }, fit: { t: "enum", v: ["trim", "bleed", "margins", "proportional"], def: "trim" },
     at: { t: "enum", v: ["end", "before", "after"], def: "end" }, page: { t: "int", lo: 0, hi: 9999, def: 0 }, side: { t: "enum", v: ["any", "right", "left"], def: "any" } } };
@@ -125,6 +130,10 @@
   // place (LY-PLACE): a picture as a free frame on top of an existing page
   CATALOG.place = { kind: "async", args: { path: { t: "str", max: 1024, req: 1 }, page: { t: "int", lo: 1, hi: 9999, def: 1, req: 1 },
     x: MMv(-500, 5000, -1), y: MMv(-500, 5000, -1), w: MMv(-1, 5000, -1), h: MMv(-1, 5000, -1), fit: { t: "enum", v: ["fit", "fill", "frame"], def: "fit" } } };
+  // combine (Γ9): parts put together into this document (an eBook of cover, inner cover, body, inner back, back)
+  CATALOG.combine = { kind: "async", args: { parts: { t: "list", of: { t: "str", max: 1100 }, min: 1, max: 40 },
+    at: { t: "enum", v: ["end", "start", "before", "after"], def: "end" }, page: { t: "int", lo: 0, hi: 9999, def: 0 },
+    fit: { t: "enum", v: ["proportional", "trim", "bleed", "margins"], def: "proportional" } } };
   // placepage (W4b): a page of a PDF / Scribus / InDesign file as a picture frame's picture
   CATALOG.placepage = { kind: "async", args: { frame: { t: "str", max: 80, req: 1 }, path: { t: "str", max: 1024, req: 1 }, page: { t: "int", lo: 1, hi: 9999, def: 1 } } };
   // colormode (Chris 2026-11-18, P1): the document's colour after create
@@ -169,7 +178,7 @@
   CATALOG.images.args.keep_full = { t: "bool", def: 0 };
   CATALOG.picture.args.keep_full = { t: "bool", def: 0 };
   CATALOG.place.args.keep_full = { t: "bool", def: 0 };
-  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link"];
+  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -183,7 +192,10 @@
     "\ncreate: a new document (only as the first command, with designs new): title, w and h the trim in u mm|pt|in|px, n pages, facing (facing pages, default true), " +
     "side right|left (the side of the first page), mm the bleed on every side in mm, or bt bb bi bo for top, bottom, inside and outside (-1 = as mm), slug in mm, " +
     "margins t b i o in mm (-1 = 15), ncol columns, gut the gutter in mm, grid a baseline grid step in pt (0 = none), color rgb|cmyk, icc fogra39 (the print profile for cmyk), " +
-    "starter novel|stories|poetry|essay|study|children|photo|cookbook|catalogue|magazine|workbook|zine (a starter book of that kind made for the trim: its styles, masters with page numbers and running heads, title, copyright and contents pages, a sample chapter or spread; n, facing and side are then the starter's; margins given still apply), pair noto|garamond|literata|alegreya|sans (its type: built-in Noto, EB Garamond + Fira Sans, Literata + Open Sans, Alegreya + Alegreya Sans, Fira Sans)" +
+    "starter novel|stories|poetry|essay|study|children|photo|cookbook|catalogue|magazine|workbook|zine (a starter book of that kind made for the trim: its styles, masters with page numbers and running heads, title, copyright and contents pages, a sample chapter or spread; n, facing and side are then the starter's; margins given still apply), pair noto|garamond|literata|alegreya|sans (its type: built-in Noto, EB Garamond + Fira Sans, Literata + Open Sans, Alegreya + Alegreya Sans, Fira Sans); " +
+    "cover true: a cover spread instead, for any trim w × h in mm (one page: back cover · spine · front cover, flaps when flap > 0 mm, bleed mm all round, fold guides at the spine and flaps, the title on the front and the spine): " +
+    "the spine = the book's pages (book_pages) / 2 sheets × sheet (the paper's thickness per sheet in mm, e.g. 0.115 for 150 g silk) + 0.5 mm, or paper u70|u80|u90|u100|bulk80|bulk90|c115|c135|c150|silk150 for a typical thickness, or spine in mm as the printer gave it (wins); " +
+    "inner true adds page 2, the inside of the cover (inside front · spine · inside back, same guides), for a printed inner cover; place pictures and texts on it with place, frame and picture" +
     "\nimages: one new page per picture, in order: paths (files on the orOS disk inside Claude's folders, as files_list shows them) or folder (every picture in it), " +
     "sort natural (1_A, 2_a … 10, 27) | name | given (paths as listed), fit trim (the picture fills the trim) | bleed (it fills trim and bleed) | margins | proportional (whole picture, no crop), " +
     "at end | before | after page `page`, side any | right | left (a blank page goes first when the first picture would land on the other side); Layout copies the pictures into the document (each kept up to 6000 px a side, 300 ppi up to about 50 cm; keep_full true keeps the original up to 16000 px), the folder is never changed" +
@@ -208,6 +220,10 @@
     "\ndefmaster: makes or changes a master by `name`: prefix 1-3 letters, base the master it is based on (its objects show under this one's; none = not based on any)" +
     "\npagesize: the pages `pages` get their own trim w × h in mm (a fold-out, a smaller insert; at least 13 mm); w 0 and h 0 = the document's size again; the PDF, the pictures and the editor follow" +
     "\nplacepage: the picture frame `frame` (an id from the frames list) gets page `page` (1 = the first) of the file `path` (a .pdf, .sla or .idml on the orOS disk inside Claude's folders), drawn at 300 ppi and shown whole; read-back says page_of" +
+    "\ncombine: parts put together into this document, in the order given (e.g. an eBook: cover, inner cover, body, inner back, back; then export_pdf or export_epub): " +
+    "each part is doc:<name> (another Layout document by its name, its pages copied as they are and moved to this trim; doc:<name>#2-3 only those pages) " +
+    "or a file in Claude's folders on the orOS disk (as files_list shows it) or local:<root>/…: a picture (one page) or a .pdf, .sla or .idml (every page, or file.pdf#1-2 those pages, drawn at 300 ppi, one picture page each); " +
+    "at end | start | before | after page `page`; fit proportional (the whole page or picture, no crop) | trim | bleed | margins for pictures and file pages; at most 40 parts and 200 file pages" +
     "\nplace: the picture file `path` (in Claude's folders on the orOS disk as files_list shows it, or local:<root>/…) as a free picture frame on top of everything on page `page` (1 = the first): " +
     "x y its top-left corner in mm from the page's top-left (-1 = centred; negative down to -(bleed + slug) reaches into the bleed), w h in mm (-1 = from the picture's proportions; both -1 = the width between the margins), " +
     "fit fit (whole picture) | fill (fills the frame) | frame (the frame takes the picture's proportions from w); a logo, a badge or an age mark on a cover; its id is in the frames list (read_in_app), framemod moves it later" +
@@ -309,6 +325,17 @@
     if (steps.some(function (st) { return st.op === "images" && (st.paths || []).some(function (p) { return !/^local:/i.test(String(p).trim()) && !PRO.normPath(p); }); })) return { ok: false, err: "images: every path is a file on the orOS disk (/internal/… or as files_list shows it)" };
     if (steps.some(function (st) { return st.op === "placepage" && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "placepage: path is a file on the orOS disk (/internal/… or as files_list shows it)" };
     if (steps.some(function (st) { return st.op === "placepage" && !/\.(pdf|sla|sla\.gz|idml)$/i.test(String(st.path).trim()); })) return { ok: false, err: "placepage: path is a .pdf, .sla (or .sla.gz) or .idml file (an Affinity .af page: export it as a PDF first)" };
+    var badPart = null;
+    steps.forEach(function (st) {
+      if (st.op !== "combine" || badPart) return;
+      (st.parts || []).forEach(function (s) {
+        var cp = PRO.combinePart(s);
+        if (badPart || cp.doc) return;
+        if (!cp.path || (!/^local:/i.test(cp.path) && !PRO.normPath(cp.path))) badPart = "combine: each part is doc:<name> or a file on the orOS disk (as files_list shows it) or local:<root>/…: " + String(s).slice(0, 120);
+        else if (!PRO.PIC.test(cp.path) && !/\.(pdf|sla|sla\.gz|idml)$/i.test(cp.path)) badPart = "combine: a file part is a picture or a .pdf, .sla or .idml: " + String(s).slice(0, 120);
+      });
+    });
+    if (badPart) return { ok: false, err: badPart };
     if (steps.some(function (st) { return st.op === "place" && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "place: path is a file on the orOS disk (/internal/… or as files_list shows it) or local:<root>/…" };
     if (steps.some(function (st) { return st.op === "place" && !PRO.PIC.test(String(st.path).trim()); })) return { ok: false, err: "place: path is a picture file (.jpg, .png, .webp, .gif, .tif or the other kinds images takes)" };
     if (steps.some(function (st) { return st.op === "picture" && st.path && !st.frame; })) return { ok: false, err: "picture with path needs frame (the ids of the picture frames whose file it replaces)" };
@@ -415,6 +442,29 @@
       if (cm) { cx.cm = cm; cx.icc = ic; } else { delete cx.cm; delete cx.icc; }
       doc.m = Math.max(now, (doc.m || 0) + 1);
       return 1;
+    }
+    if (st.op === "combine") {
+      // env.parts: per part the pictures Layout read and the pages it drew (proassist.js);
+      // doc: parts are found here, among the documents (never this one)
+      var segs = [], want = 0;
+      (st.parts || []).forEach(function (s, i) {
+        var cp = PRO.combinePart(s);
+        if (cp.doc) {
+          var q = norm(cp.doc), all = (env.docs || []).filter(function (d) { return d && d.id !== doc.id && !d.del && !M.needsNewer(d) && Array.isArray(d.pages); });
+          var src = all.filter(function (d) { return norm(d.name) === q; })[0] || all.filter(function (d) { return norm(d.name).indexOf(q) >= 0; })[0];
+          if (!src) { if (env.notes && env.notes.indexOf("noDoc") < 0) env.notes.push("noDoc"); return; }
+          var ord = M.pagesInOrder(src), lo = cp.from - 1, hi = cp.to ? cp.to : ord.length;
+          var ids = ord.slice(lo, hi).map(function (p) { return p.id; });
+          want += ids.length;
+          segs.push({ src: src, ids: ids });
+        } else {
+          var got = env.parts && env.parts[i];
+          want += got ? got.length : (cp.to ? cp.to - cp.from + 1 : 1);
+          if (got) segs.push({ pics: got });
+        }
+      });
+      if (!env.parts) return want;
+      return PRO.combinePages(doc, segs, st, now, env.idf);
     }
     if (st.op === "place") {
       // LY-PLACE: env.pic, the picture Layout read and stored (proassist.js)
