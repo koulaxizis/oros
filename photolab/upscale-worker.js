@@ -5,7 +5,7 @@
 // downloaded and hash-checked) and then one picture at a time; the
 // steps are upscale.js. Cancel = the page terminates this worker.
 //   in:  { op: "init", js, mjs, wasm (blob URLs), model (ArrayBuffer) }
-//        { op: "run", img { w, h, data }, k }
+//        { op: "run", img { w, h, data }, k, dn (Noise removal 0..1) }
 //   out: { op: "ready" } | { op: "tile", done, total }
 //        | { op: "done", img } | { op: "error", e }
 // ============================================================
@@ -37,9 +37,7 @@ self.onmessage = function (ev) {
     U.run(m.img, {
       k: m.k, R: self.PhotoLab.resample,
       infer: function (data, w, h) {
-        var feeds = {};
-        feeds[sess.inputNames[0]] = new ort.Tensor("float32", data, [1, 3, h, w]);
-        return sess.run(feeds).then(function (o) { return o[sess.outputNames[0]].data; });
+        return sess.run(U.feeds(sess.inputNames, ort, data, w, h, m.dn)).then(function (o) { return o[sess.outputNames[0]].data; });
       },
       onTile: function (done, total) { self.postMessage({ op: "tile", done: done, total: total }); }
     }).then(function (img) {

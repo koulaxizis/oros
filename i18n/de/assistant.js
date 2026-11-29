@@ -832,6 +832,7 @@ orosPack("de", "assistant", {
  "ed.f.prompt": "Worte",
  "ed.f.prov": "mit",
  "ed.f.f": "mal",
+ "ed.f.dn": "Rauschentfernung",
  "ed.f.path.photolab": "Datei",
  "ed.v.fit.contain": "ganzes Bild darin",
  "ed.v.fit.cover": "ausfüllend",
