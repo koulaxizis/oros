@@ -735,6 +735,8 @@
       "share.always": "Always share from {apps} without asking",
       "share.yes": "Share ({n})", "share.no": "Don't share",
       "note.stopped": "Stopped.", "note.refused": "The assistant declined to answer this.",
+      "note.localCut": "The local AI read only about {read} of the {sent} tokens of this request: its context length is too small, so it lost most of your question and of what it can do. Start a new chat, ask about one app at a time, or raise its context length (Ollama: Settings › Context length, 16k or more). orOS's own local AI (System › Local AI) gets a big enough one from its next update.",
+      "note.localEmpty": "The local AI sent back an empty answer. Try again, ask more simply and name the app, or choose a bigger model in the settings.",
       "note.cut": "The answer was cut off: it was still too long after it went on 4 times. Write \"go on\" for the rest.",
       "note.rounds": "The assistant stopped after too many searches. Ask again more precisely.",
       "err.key": "{name} did not accept the key. Check it in Settings.",
@@ -1585,6 +1587,8 @@
       "share.always": "Να μοιράζονται πάντα χωρίς ερώτηση από: {apps}",
       "share.yes": "Κοινοποίηση ({n})", "share.no": "Όχι",
       "note.stopped": "Διακόπηκε.", "note.refused": "Ο βοηθός αρνήθηκε να απαντήσει σε αυτό.",
+      "note.localCut": "Το τοπικό AI διάβασε μόνο περίπου {read} από τα {sent} tokens αυτού του αιτήματος: το μήκος συμφραζομένων (context) του είναι πολύ μικρό, οπότε έχασε το μεγαλύτερο μέρος της ερώτησής σου και όσων μπορεί να κάνει. Ξεκίνα νέα συζήτηση, ρώτα για μία εφαρμογή τη φορά ή μεγάλωσε το context του (Ollama: Settings › Context length, 16k ή περισσότερο). Το τοπικό AI του orOS (Σύστημα › Τοπικό AI) παίρνει αρκετά μεγάλο από την επόμενη ενημέρωσή του.",
+      "note.localEmpty": "Το τοπικό AI επέστρεψε κενή απάντηση. Δοκίμασε ξανά, ρώτα πιο απλά και πες το όνομα της εφαρμογής, ή διάλεξε μεγαλύτερο μοντέλο στις ρυθμίσεις.",
       "note.cut": "Η απάντηση κόπηκε: ήταν ακόμα πολύ μεγάλη αφού συνέχισε 4 φορές. Γράψε «συνέχισε» για το υπόλοιπο.",
       "note.rounds": "Ο βοηθός σταμάτησε μετά από πολλές αναζητήσεις. Ρώτα ξανά πιο συγκεκριμένα.",
       "err.key": "Το {name} δεν δέχτηκε το κλειδί. Έλεγξέ το στις Ρυθμίσεις.",
@@ -2275,13 +2279,27 @@
     if (!data.set.auto) return false;
     return turnNeeds(c);
   }
+  // The user's message the answer at index j replied to.
+  function askedBefore(c, j) {
+    for (var k = j - 1; k >= 0; k--) if (c.msgs[k].r === "user" && !c.msgs[k].cont) return c.msgs[k].text || "";
+    return "";
+  }
+  function tmAnswered(m) {
+    var pid = curProv(), P = C.PROVIDERS[pid];
+    if (!P || !P.local || !m || !m.model) return false;
+    var pc = useConf(pid);
+    return !!(pc.nt && pc.tm && m.model === pc.tm && m.prov === pid);
+  }
   function turnNeeds(c) {
     if (data.set.chat || !c) return false;
     var i = c.msgs.length - 1;
     while (i >= 0 && !(c.msgs[i].r === "user" && !c.msgs[i].cont)) i--;
     var u = i >= 0 ? c.msgs[i] : null, prev = false;
     for (var j = i - 1; j >= 0; j--) {
-      if (c.msgs[j].r === "asst") { prev = !!c.msgs[j].tools; break; }
+      // the last answer acted, or the model for actions answered a
+      // request to act (a follow-up such as "Έγινε;" stays with it once,
+      // AS-LOCAL-CTX)
+      if (c.msgs[j].r === "asst") { prev = !!c.msgs[j].tools || (tmAnswered(c.msgs[j]) && C.needsTools(askedBefore(c, j))); break; }
       if (c.msgs[j].r === "user" && !c.msgs[j].cont) break;
     }
     return !!u && C.needsTools(u.text, { web: !!data.set.web, prev: prev, brief: !!u.brief });
@@ -3711,22 +3729,34 @@
     }
     // A model without tools: orOS searches the user's data for it first.
     var preApps = builtin && !data.set.chat ? readableApps() : [];
-    var apps = builtin ? [] : readableApps();
-    var kinds = builtin ? [] : entryKinds();
+    var allApps = builtin ? [] : readableApps();
+    // AS-LOCAL-CTX: a model on the user's computer gets the tools of the
+    // apps this conversation names (else the everyday ones) and none of
+    // the big optional ones, so the request fits what it can read.
+    var lean = !builtin && !!C.PROVIDERS[pid] && !!C.PROVIDERS[pid].local;
+    var said = lean ? userTexts(c) : [];
+    var focus = lean ? C.localApps(said, allApps) : null;
+    function inFocus(id) { return !lean || focus.indexOf(id) >= 0; }
+    function saidWord(re) { return !lean || said.some(function (x) { return re.test(String(x || "")); }); }
+    // apps: the ones it may change, add to or edit (all of them for any other model)
+    var apps = lean ? allApps.filter(function (a) { return inFocus(a.id); }) : allApps;
+    var kinds = builtin ? [] : entryKinds().filter(function (k) { return inFocus(C.ENTRY_KINDS[k]); });
     var sumIds = summaryIds(apps);
     var chgApps = builtin || ro ? [] : changeApps(apps);
     var crIds = builtin || ro ? [] : createApps(apps).map(function (a) { return a.id; });
+    // the entry card is only for apps create_items cannot add to (a local model)
+    if (lean) kinds = kinds.filter(function (k) { return crIds.indexOf(C.ENTRY_KINDS[k]) < 0; });
     var lkOn = crIds.indexOf("crm") >= 0 && crIds.indexOf("contacts") >= 0;
     var plOn = !builtin && partnerLinksOn(crIds, apps);
-    var rcApps = builtin || ro ? [] : recipeApps();
-    var nlOn = !builtin && !ro && !!installed().newsletter;
-    var ruOn = !builtin && !ro && !!installed().automations && !!window.OrosAutoCore;
-    var cvOn = !builtin && !ro && !!installed().layout;
+    var rcApps = builtin || ro || !inFocus("meals") ? [] : recipeApps();
+    var nlOn = !builtin && !ro && !!installed().newsletter && inFocus("newsletter");
+    var ruOn = !builtin && !ro && !!installed().automations && !!window.OrosAutoCore && inFocus("automations");
+    var cvOn = !builtin && !ro && !!installed().layout && inFocus("layout");
     var wmode = ro && !rtCtx.r.web ? "" : webMode(pid);
     var acts = builtin || ro ? [] : actionKinds();
-    var hiOn = !builtin && !data.set.chat && apps.length > 0;
-    var fileOn = !builtin && !ro && !!installed().writer;
-    var rbOn = !builtin && !ro && !!installed().layout;
+    var hiOn = !builtin && !data.set.chat && allApps.length > 0;
+    var fileOn = !builtin && !ro && !!installed().writer && inFocus("writer");
+    var rbOn = !builtin && !ro && !!installed().layout && inFocus("layout");
     var edCats = builtin || ro || data.set.chat ? {} : editCats(apps);
     var shops = builtin || ro ? [] : shopAccts(apps);   // AS-SHOP
     var ghOn = !builtin && ghAccts().length > 0 && (!ro || !!(rtCtx && rtCtx.r.gh));   // AS-GH
@@ -3734,17 +3764,26 @@
     var mlOn = !builtin && !ro && mlAccts().length > 0;   // AS-ML: never in routines (a draft is a change)
     var bfOn = !builtin && !ro && bfAccts().length > 0;   // AS-BF: the same
     var sbTools = !builtin && sbrMem && (!ro || !!(rtCtx && rtCtx.r.sb)) ? sbrMem.tools : [];   // AS-SBR
+    // AS-LOCAL-CTX: a local model gets these services only when the conversation names them
+    if (lean) {
+      ghOn = ghOn && saidWord(/github/i);
+      pfOn = pfOn && saidWord(/printful/i);
+      mlOn = mlOn && saidWord(/mailer ?lite/i);
+      bfOn = bfOn && saidWord(/buffer/i);
+      if (!saidWord(/site ?bridge|wordpress|woo/i)) sbTools = [];
+    }
     if (ro) kinds = [];
     var tools = builtin ? [] : C.toolsFor({ shop: shops.length ? "write" : "", data: apps.length > 0, summary: sumIds.length > 0, entries: kinds.length > 0,
                                             changes: chgApps.length > 0, creates: crIds, links: lkOn, partnerLinks: plOn, web: !!wmode && wmode !== "native", page: wmode === "native",
                                             actions: acts, history: hiOn,
-                                            recipes: rcApps.map(function (a) { return a.id; }), rules: ruOn, newsletter: nlOn, cover: cvOn, openFile: fileOn, edits: edCats, rebuild: rbOn, house: rbOn, epub: rbOn, mockup: !builtin && !!installed().mockups,
+                                            recipes: rcApps.map(function (a) { return a.id; }), rules: ruOn, newsletter: nlOn, cover: cvOn, openFile: fileOn, edits: edCats, rebuild: rbOn, house: rbOn, epub: rbOn, mockup: !builtin && !!installed().mockups && inFocus("mockups"),
                                             lines: lineIds(apps), kbCols: kbColsOn(chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode });
     if (ro) tools = tools.filter(function (x) { return !!RT_READ[x.name]; }).concat(builtin ? [] : RT.TOOLS);
+    if (lean) tools = C.leanTools(tools, focus);
     var system = C.systemPrompt({
       lang: LANG, now: Date.now(), chatOnly: !!data.set.chat, builtin: builtin, pre: preApps.length > 0,
       tz: (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } })(),
-      apps: apps.map(function (a) { return a.name + " (" + a.id + ")"; }),
+      apps: allApps.map(function (a) { return a.name + " (" + a.id + ")"; }),
       entries: kinds,
       changes: chgApps.map(function (a) { return a.name + " (" + a.id + ")"; }),
       creates: crIds,
@@ -3778,6 +3817,9 @@
       var before = head >= 0 ? joinedText(c.msgs, head) : "";
       busy.join = head;
       if (head >= 0) { busy.live = before; renderMessages(); }
+      // AS-LOCAL-CTX: about how much this request is, to tell when a
+      // local server read only a part of it
+      var sent = lean ? C.estTokens(system) + C.estTokens(tools) + C.estTokens(withFiles(c.msgs)) : 0;
       return callRetry(pid, withFiles(c.msgs), { system: system, tools: tools, web: web }, ctl && ctl.signal, function (txt) {
         busy.live = before + txt;
         scheduleLive();
@@ -3789,6 +3831,8 @@
         if (res.cut && !res.tools.length) m.cut = 1;
         c.msgs.push(m);
         if (res.refused) note("info", t("note.refused"));
+        if (lean && C.localCut(sent, res.usage && res.usage.i)) note("err", t("note.localCut", { read: fmtNum(res.usage.i), sent: fmtNum(sent) }));
+        else if (lean && !res.text && !res.tools.length && !res.cut) note("err", t("note.localEmpty"));
         busy.live = "";
         busy.join = -1;
         // Cut at the output limit (with no complete tool call to run):
@@ -3817,7 +3861,7 @@
           else { note("info", t("rt.tokStop", { n: fmtNum(rtCtx.r.tok) })); rtCtx.cut = "tok"; }
           return null;
         }
-        return runTools(c, res.tools, apps).then(function (results) {
+        return runTools(c, res.tools, allApps).then(function (results) {
           c.msgs.push({ r: "tool", results: results });
           saveChat(c);
           renderMessages();
@@ -3868,6 +3912,12 @@
 
   // A model without tools (wave 5): no tools at all, or a local model
   // the user marked "can't use tools".
+  // AS-LOCAL-CTX: what the user wrote in this conversation (the last
+  // messages first count most: up to 4, without hidden "continue"s).
+  function userTexts(c) {
+    return c.msgs.filter(function (m) { return m.r === "user" && !m.cont && m.text; })
+      .slice(-4).map(function (m) { return String(m.text); });
+  }
   function noTools(pid) {
     var P = C.PROVIDERS[pid];
     return !!P && (!!P.device || (!!P.local && !!provConf(pid).nt && !turnModel(pid)));
@@ -12502,14 +12552,27 @@
   }
   // → false when the device could not keep them (R30: the index then
   // says so and the copy goes without it).
-  function gateRefsSave() {
-    var keys = Object.keys(gateConv.refs);
-    if (keys.length > GATE_REFS_MAX) {
-      keys.sort(function (a, b) { return +a.slice(1) - +b.slice(1); }).slice(0, keys.length - GATE_REFS_MAX).forEach(function (r) {
-        delete gateKeys[gateKey(gateConv.refs[r])]; delete gateConv.refs[r];
-      });
+  // INV-PAY (finance thread 2026-11-29): with the device's storage full
+  // the whole index failed («could not keep the refs»). The oldest refs
+  // now go first, half at a time, down to GATE_REFS_MIN, but never one
+  // in keep (the index just made, whose refs go into the closed copy).
+  var GATE_REFS_MIN = 500;
+  function gateRefsTrim(max, keep) {
+    var keys = Object.keys(gateConv.refs).filter(function (r) { return !(keep && keep[r]); });
+    var over = Object.keys(gateConv.refs).length - max;
+    if (over <= 0 || !keys.length) return false;
+    keys.sort(function (a, b) { return +a.slice(1) - +b.slice(1); }).slice(0, over).forEach(function (r) {
+      delete gateKeys[gateKey(gateConv.refs[r])]; delete gateConv.refs[r];
+    });
+    return true;
+  }
+  function gateRefsSave(keep) {
+    gateRefsTrim(GATE_REFS_MAX, keep);
+    for (;;) {
+      try { localStorage.setItem(GATE_REFS_KEY, JSON.stringify({ n: gateConv.refN, refs: gateConv.refs })); return true; } catch (e) {}
+      var n = Object.keys(gateConv.refs).length;
+      if (n <= GATE_REFS_MIN || !gateRefsTrim(Math.max(GATE_REFS_MIN, Math.floor(n / 2)), keep)) return false;
     }
-    try { localStorage.setItem(GATE_REFS_KEY, JSON.stringify({ n: gateConv.refN, refs: gateConv.refs })); return true; } catch (e) { return false; }
   }
   // The closed-orOS copy's search (5.96.00): every item of these apps
   // (the gate passes the allowed apps, never the personal ones) with its
@@ -12528,7 +12591,9 @@
         if (it.labels && it.labels.length) o.l = it.labels.slice(0, 8);
         return o;
       });
-      if (!gateRefsSave()) return { ok: false, c: "This device could not keep the refs (storage full)." };
+      var keep = {};
+      out.forEach(function (o) { keep[o.r] = 1; });
+      if (!gateRefsSave(keep)) return { ok: false, c: "This device could not keep the refs (storage full)." };
       return { ok: true, items: out };
     });
   }

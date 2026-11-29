@@ -3,6 +3,12 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.51.00
+- **Assistant: the local AI answers again.** A model on your computer (orOS's own Local AI or your own Ollama) now gets only what the apps you name need, so a request fits what it can read: about 10,000 tokens instead of 60,000. Name the app in your question («In Kanban…»); without one it works with To-Do, Calendar, Notes, Kanban, Budget and Contacts. If the model reads only part of a request or answers nothing, the Assistant says so. Greek requests to act are recognised also without accents, and «Done?» after an action goes to the model for actions again. With orOS's next Setup, Portable and USB, its Ollama reads 16,000 tokens at once, keeps two models loaded from 24 GB of memory, and uses the processor's own graphics with `Use the graphics card` on.
+
+## Version 9.50.00
+- **Claude can mark an invoice paid from outside orOS.** Claude records a payment on an invoice that is already in Invoices by its number as printed (for example one issued at timologisi.online), also with orOS closed: it waits and is applied when orOS opens. You get the usual notice and can undo it. Claude also finds your items more reliably when this device's storage is nearly full.
+
 ## Version 9.49.00
 - **Photo Lab: Noise removal when you enlarge with AI.** `Image` › `Enlarge with AI` has a new `Noise removal` slider: more smooths away noise and JPEG blocks, less keeps fine detail and grain. It starts at 50 % and remembers your setting. Everything still runs on your device; the first time, the model downloads again (about 10 MB).
 
