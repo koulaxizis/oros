@@ -6,6 +6,7 @@ Ein neues Board hat drei Spalten: Zu erledigen, In Arbeit und Erledigt.
 
 - Tippe unten in einer Spalte in `Karte hinzufügen…` und drück [[Enter]] oder den Knopf +. Neue Karten landen oben in der Spalte.
 - Halte eine Karte gedrückt und zieh sie, um sie umzusortieren oder in eine andere Spalte zu bringen. Das geht mit der Maus oder dem Finger.
+- Ein Rechtsklick auf eine Karte (auf Handy oder Tablet: gedrückt halten, ohne zu ziehen) öffnet ihr Menü: `Karte öffnen`, die anderen Spalten des Boards unter `Verschieben nach` (ein Tippen verschiebt sie, mit `Rückgängig`) und `Anderes Board…`, wo du Board und Spalte wählst. Die Karte behält Notizen, Unteraufgaben, Termine, Anhänge und Links; Labels gehen nach Namen, ein Label, das das andere Board nicht hat, wird weggelassen (die Meldung nennt es), und die Liste `Hängt ab von` wird geleert, weil diese Karten auf dem alten Board bleiben.
 - Tippe oder klicke auf eine Karte, um sie zu öffnen.
 
 ## Karten
@@ -18,6 +19,7 @@ Der Dialog `Karte` speichert, während du tippst. Er hat:
 - `Unteraufgaben`: eine Checkliste. Die Karte zeigt, wie viele erledigt sind, zum Beispiel 2/5.
 - `Weitere Infos`: eigene Felder, jedes mit einem Namen (`Feld`) und einem `Wert`.
 - `Spalte`: verschiebt die Karte in eine andere Spalte, praktisch auf dem Handy.
+- `Verschieben nach…` (unter `Spalte`): schickt die Karte in eine andere Spalte oder auf ein anderes Board, wie das Menü der Karte.
 - `Bahn`: ein freier Name wie „Team A“, den die Swimlanes nutzen (siehe unten).
 - `Anhänge` und `Titelbild`: siehe unten.
 
