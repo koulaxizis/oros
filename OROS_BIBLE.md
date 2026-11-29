@@ -14958,3 +14958,12 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** relay/gate.js, gate/gate.js, layout/{pro, commands, proassist, assist, editor, panels, layout, cover, io, sla, smart, xout}.js, designkit/{assets, cover, model, pdfx}.js, recipes/{core, share}.js, publish/{app, core}.js, assistant/assistant.js, i18n/de, translations.js, tests (gate-once, gate-live, layout-gamma and others), .github/qa/budget.json, whatsnew EN/EL, shell.js, OROS_BIBLE.md (III, VI, XII). Companion oros-portable#62 (tray host no longer halted every 10 minutes).
 - **Tests:** full `node --test tests/*.test.js`; Playwright Chromium (LANG=C.UTF-8, ?standalone) for the Layout panels. Relay reviewed and re-approved by the Mail thread at 2a9fdd81.
 - **Not tested:** the two-device claim on real devices (after the relay deploy); a printed cover spread.
+
+
+
+### 2026-11-29 — 9.56.00 — Layout review through the Gate: comments, tracked changes, versions, spelling (LY-E1, #1363)
+- **Why:** Chris 2026-11-29 spec Ε1: Claude could not see or answer Layout's comments, settle tracked changes, use versions or check spelling, so proofing a book went through screenshots.
+- **What:** Part III LY-E1: comment replies (`page.ext.cm[].re`), commands `comment`, `changes`, `versions`; read-back of comments, tracked changes and review counts in every outline; read_in_app `spelling` with Writer's dictionaries.
+- **Files:** layout/{pro, commands, comments, assist, layout}.js, layout/layout.css, layout help EN/EL, assistant/{assistant, core}.js, assistant/index.html, i18n/de/{assistant, layout}.js, tests/layout-review.test.js (new), layout-commands and photolab-commands tests, whatsnew EN/EL, shell.js, OROS_BIBLE.md (III, XII).
+- **Tests:** full `node --test tests/*.test.js`.
+- **Not tested:** a real proofing round on the book through the live Gate.

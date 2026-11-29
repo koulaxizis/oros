@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.56.00
+- **Claude reviews your Layout documents with you:** Claude reads the comments and their replies, adds, answers, resolves and reopens comments, accepts or rejects tracked changes, lists, compares and restores saved versions, and checks the spelling with Writer's dictionaries. Comments in Layout now have replies too.
+
 ## Version 9.55.00
 - **Claude's changes run once, in order, also with orOS in the tray:** a change Claude queues now runs on exactly one device, in the order Claude asked, and a removal on a document you changed since is asked again. While orOS is in the tray Claude no longer hears "orOS is closed", and Undo brings removed pages back.
 - **Layout: swap a picture, cover spreads, one book from parts:** Claude can put a new picture into a frame keeping its place, size and effects, build a cover spread with the spine worked out from the page count and the paper, and join documents, pictures and PDFs into one book. Colours take CMYK values and named swatches, pictures keep up to 6000 px, and black text prints on black ink only.
