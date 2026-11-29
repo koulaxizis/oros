@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.36.00
+- **Photo Lab: Portrait blur.** Filter › Portrait blur… blurs the background like a phone's portrait mode, on your device: tap what stays sharp, set the blur, and the result is a new layer with a mask you can paint. The depth model (about 27 MB) downloads once, when you ask.
+- **Photo Lab: Select › By depth…** selects the near or the far parts of a picture.
+
 ## Version 9.35.00
 - **Read aloud: a natural German voice, Thorsten.** Download it once in Settings › Accessibility › Read aloud (about 63 MB); it then reads German on your device, offline. Free for any use (CC0).
 - **Read aloud: natural English voices, Heart and Michael.** One download (about 99 MB) in the same place brings both; Automatic reads with Heart, and you can pick Michael. Free for any use (Apache-2.0).
