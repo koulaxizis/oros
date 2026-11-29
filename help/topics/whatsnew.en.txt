@@ -3,8 +3,11 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
-## Version 9.49.00
+## Version 9.50.00
 - **Claude can mark an invoice paid from outside orOS.** Claude records a payment on an invoice that is already in Invoices by its number as printed (for example one issued at timologisi.online), also with orOS closed: it waits and is applied when orOS opens. You get the usual notice and can undo it. Claude also finds your items more reliably when this device's storage is nearly full.
+
+## Version 9.49.00
+- **Photo Lab: Noise removal when you enlarge with AI.** `Image` › `Enlarge with AI` has a new `Noise removal` slider: more smooths away noise and JPEG blocks, less keeps fine detail and grain. It starts at 50 % and remembers your setting. Everything still runs on your device; the first time, the model downloads again (about 10 MB).
 
 ## Version 9.48.01
 - **Budget: shop money is no longer counted twice.** Bank lines imported before the shop's records were read now show in [Budget](app:budget) › `Shop records` under `Already here from the bank`; one press joins them, so each order counts once and stays in its bank account.

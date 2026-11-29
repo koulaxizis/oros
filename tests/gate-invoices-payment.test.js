@@ -1,7 +1,7 @@
-// orOS Gate INV-PAY (9.49.00): invoices_payment — payments on documents
+// orOS Gate INV-PAY (9.50.00): invoices_payment — payments on documents
 // already in Invoices, found by number or id (no refs), the app's own
 // payment row, at most what is owed, a paid one skipped, all or none,
-// undo with invoicesUndo, queued with orOS closed (9.49.00 or newer).
+// undo with invoicesUndo, queued with orOS closed (9.50.00 or newer).
 // Also the Assistant's gate refs: with storage full the oldest go first
 // and the index's own refs stay.
 // Run: node --test tests/
@@ -83,7 +83,7 @@ test("refusals: all or none", () => {
   assert.match(r.err, /2 documents numbered "ΤΠΥ0148"; give the id/);
 });
 
-test("wiring: queued, gate tool with version 9.49.00, notice words, Assistant twin", () => {
+test("wiring: queued, gate tool with version 9.50.00, notice words, Assistant twin", () => {
   assert.ok(G.QUEUED.indexOf("invoices_payment") >= 0);
   const t = R.TOOLS.find((x) => x.name === "invoices_payment");
   assert.ok(t);
@@ -91,7 +91,7 @@ test("wiring: queued, gate tool with version 9.49.00, notice words, Assistant tw
   assert.deepEqual(t.inputSchema.required, ["payments"]);
   assert.deepEqual(t.inputSchema.properties.payments.items.required, ["document", "method"]);
   assert.equal(R.pendApp("invoices_payment", {}), "invoices");
-  assert.equal(R.minVer("invoices_payment", {}), 94900);
+  assert.equal(R.minVer("invoices_payment", {}), 95000);
   assert.ok(R.NEW_TOOLS.indexOf("invoices_payment") >= 0);
   const src = fs.readFileSync(path.join(__dirname, "../gate/gate.js"), "utf8");
   assert.match(src, /if \(name === "invoices_payment"\) return invoicesPayChange\(/);

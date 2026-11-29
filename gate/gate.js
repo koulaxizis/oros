@@ -431,7 +431,7 @@
     return { ok: true, data: C.normalize(d), n: n, kept: kept };
   }
 
-  // INV-PAY (9.49.00, finance thread 2026-11-29: ΤΠΥ0148 and ΤΠΥ0149
+  // INV-PAY (9.50.00, finance thread 2026-11-29: ΤΠΥ0148 and ΤΠΥ0149
   // were paid, recorded elsewhere, and nothing could mark them paid
   // while the refs were missing): invoices_payment — payments on
   // documents ALREADY in Invoices, found by id or by number as printed
