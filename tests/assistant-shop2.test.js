@@ -124,7 +124,7 @@ test("W3: product texts only on PUT /products/<id>, the same on the relay", asyn
   // 3) no active content, no control characters but \n and \t
   for (const bad of ["<script>x</script>", "<SCRIPT >", "< iframe src=x>", "<object>", "<embed src=x>", "<style>b{}</style>", "<img src=x onerror=alert(1)>",
     "<a href=\"javascript:alert(1)\">", "<a href=\"JaVaScRiPt:x\">", "<a href=\"java\tscript:x\">", "<a href=\"&#106;avascript:x\">", "<a href=\"&#x6A;avascript:x\">",
-    "<a href=\"data:text/html,x\">", "<a href=\"javascript&colon;x\">", "a\rb", "a\u0000b", "a\u001bb", "x".repeat(8001)]) {
+    "<a href=\"data:text/html,x\">", "<a href=\"javascript&colon;x\">", "<a href=\"java&Tab;script:alert(1)\">", "<a href=\"javascript&NewLine;:x\">", "<a href=\"jav&#x09;ascript:x\">", "a\rb", "a\u0000b", "a\u001bb", "x".repeat(8001)]) {
     both(put({ description: bad }), "body");
     assert.equal(S.okPHtml(bad), false, bad);
   }
