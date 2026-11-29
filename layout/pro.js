@@ -26,7 +26,7 @@
   function Rd() { return node ? require("../designkit/render.js") : root.orosDK && root.orosDK.render; }
   function Tb() { return node ? require("../designkit/table.js") : root.orosDK && root.orosDK.table; }
   var MM = 72 / 25.4;
-  var PT_PER = { pt: 1, mm: MM, in: 72, px: 72 / 96 };
+  var PT_PER = { pt: 1, mm: MM, cm: MM * 10, in: 72, px: 72 / 96 };
 
   // ---------- names in reading order ----------
   // Digit runs compare as numbers, letters without case or accents,
@@ -719,6 +719,29 @@
     }
     doc.swatches.push({ id: M.newId("sw"), m: now, name: name, mode: ink.mode, v: ink.v.slice() });
     return 1;
+  }
+  // LY-RATIO (Δ2): the aspect lock beside W and H. Kept on the frame
+  // (ext.ar 1 | 0); without it a picture is locked, anything else not.
+  function ratioLocked(it) {
+    if (!it || it.t === "line") return false;
+    var v = it.ext && it.ext.ar;
+    return v === 1 || v === 0 ? v === 1 : it.t === "img";
+  }
+  // A typed W or H (`key`, points) → the new { w, h } (the other side
+  // follows when the lock is on)
+  function sizeTyped(it, key, val, locked) {
+    var w = it.w, h = it.h, v = Math.max(1, val);
+    if (key === "w") { if (locked && w > 0) h = Math.max(1, h * v / w); w = v; }
+    else { if (locked && h > 0) w = Math.max(1, w * v / h); h = v; }
+    return { w: w, h: h };
+  }
+  // LY-ROT (Δ4): the rotate handle's angle; it snaps to 0, 45, 90, 135,
+  // 180 … within 4° without Shift, Shift gives 15° steps
+  function rotSnap(ang, shift) {
+    var a = ((ang + 540) % 360) - 180;
+    if (shift) a = Math.round(a / 15) * 15;
+    else { var n = Math.round(a / 45) * 45; if (Math.abs(a - n) <= 4) a = n; }
+    return rotOf(a);
   }
   // rot (Γ4): degrees → (-180, 180], one decimal
   function rotOf(v) { var a = ((+v % 360) + 360) % 360; if (a > 180) a -= 360; return Math.round(a * 10) / 10; }
@@ -1417,7 +1440,7 @@
     return n;
   }
 
-  var api = { combinePages: combinePages, combinePart: combinePart, pageCopier: pageCopier, coverSpine: coverSpine, setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, setSwatch: setSwatch, inkOf: inkOf, rotOf: rotOf, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
+  var api = { ratioLocked: ratioLocked, sizeTyped: sizeTyped, rotSnap: rotSnap, combinePages: combinePages, combinePart: combinePart, pageCopier: pageCopier, coverSpine: coverSpine, setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, setSwatch: setSwatch, inkOf: inkOf, rotOf: rotOf, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
               fullPage: fullPage, bleedTargets: bleedTargets, needPx: needPx, applyFill: applyFill, noBleed: noBleed, outline: outline, PIC: PIC,
               styleNamed: styleNamed, defStyle: defStyle, fontFor: fontFor, fontKey: fontKey, listFont: listFont, swatchFor: swatchFor, playStyles: playStyles, parseParas: parseParas, addFrame: addFrame, modFrame: modFrame, masterField: masterField, setStory: setStory, addTable: addTable, setEffects: setEffects, clearPage: clearPage, housePages: housePages, PLAY: PLAY };
   if (node) module.exports = api;

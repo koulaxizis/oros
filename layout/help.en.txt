@@ -15,6 +15,7 @@ A short hint shows the first time you open a book, a master and so on; `Show the
 Pick a tool on the left and drag on the page: `Text frame (T)`, `Image frame (F)`, `Rectangle (R)`, `Ellipse (E)`, `Line (L)` or `Pen (P)`. `Select (V)` moves and resizes objects; `Hand (H)` moves the view.
 
 With something selected, the `Properties` panel sets position and size, `Rotation`, `Opacity`, `Fill`, `Gradient` (for shapes: `Linear` or `Radial`, start and end colour, angle), `Stroke`, `Arrange`, `Align`, `Group` and `Lock position`. Right-click (or long-press) an object for a quick menu. `Hide` hides an object; with nothing selected, the page panel has `Show hidden objects`.
+The chain under W and H (`Keep proportions`) keeps an object's shape: with it on, a typed width changes the height too, and so does dragging a corner (hold [[Shift]] to do the other). It is on for pictures and off for other objects until you press it, and each object remembers it. To turn an object, drag the round ↻ handle below it: it shows the angle and stops at 0°, 45°, 90°, 180° and 270° on the way ([[Shift]] turns in 15° steps). Under `Rotation`, ↺ and ↻ turn 90° left or right and `0°` puts it straight again. `Document setup…` and the ruler corner switch lengths between mm, cm, pt and in; what is stored never changes.
 
 Blend: select two shapes (rectangles, ellipses or paths) and the `Properties` panel shows `Blend`. Set `Steps` (1 to 50) and press `Blend`: new shapes appear in between, changing evenly in place, size, rotation, outline and colours. Each step gets a colour swatch of its own when its colour is new. Changed one of the two ends? Select a step and press `Update`, or change `Steps`. `Release` keeps the steps as plain shapes.
 
@@ -35,6 +36,7 @@ If the text doesn't fit, the status bar shows `Overset text`. Use `Continue in a
 
 ### Images
 Double-click an image frame, or use `Place image…`, to choose a picture. Pick `Fit` or `Fill` and adjust `Scale`; the panel warns when the resolution is low for print. `Text wrap` lets text flow around a frame.
+Pictures are kept up to 6000 pixels on the long side, enough for 300 ppi up to about 50 cm; Claude can keep a picture's own size (`keep_full`, up to 16000 pixels) when a page needs more.
 A picture sent from another app with `Send to…` (for example from [Files](app:files)) lands on the current page in a new frame that fits the margins, or in a new document when none is open.
 
 ## Pages, masters, styles and colours
@@ -67,6 +69,8 @@ The `Preflight` badge in the status bar turns green, orange or red. Click it for
 
 ## Book cover
 In `New document`, press `Book cover…`. Choose the `Trim size`, the number of `Pages` and the `Paper`: Layout works out the spine, but ask your printer for its width and type their figure in `Spine (mm)`, because theirs is the one that counts. Add `Flaps (mm, 0 = none)` for a cover with flaps. Fill in the title, author, `Back cover text`, `ISBN` and `Publisher`, and press `Choose picture…` for the front. You get one page with the back cover, the spine and the front cover side by side, bleed all round, guides on the folds and a vector ISBN barcode in black on the back. Everything stays editable, and the PDF export works as for any document. The Publishing app opens this dialog already filled in with `Cover in Layout`.
+Any trim works: choose `Custom` and type the width and height. `Paper per sheet (mm, e.g. 0.115)` takes the thickness your printer gives for one sheet (two pages), for example 0.115 mm for 150 g silk: the spine is then the pages / 2 × that thickness + 0.5 mm. Publishing keeps that thickness for each format (`Paper per sheet (mm)`), so the next cover of that title has it already. Tick `Also the inside of the cover (page 2)` for a printed inner cover: page 2 is the same spread seen from inside, with the same fold guides.
+Put a book together: Claude (through the Assistant or the orOS Gate) can join parts into one document for an eBook or a print file, in order: cover, inner cover, the body (another Layout document), inner back and back cover, or pages of a PDF. Each picture or PDF page becomes one page; the pages of another document are copied as they are, moved to this trim. Then export the PDF or the EPUB as usual.
 
 ## Data merge
 Make many name cards, labels, badges or certificates from one design and a CSV file (from Spreadsheet, Excel or any address book export; separated by commas, semicolons or tabs, with the field names in the first row).
@@ -168,6 +172,7 @@ Text changed on two devices at once? The other version waits in `Recovered text`
 - **Print profile**: it is Coated FOGRA39 unless you give the printer's own CMYK profile (.icc). It stays with the document, and the PDF/X uses it.
 - **Print checks**: Preflight warns about too much ink, small text in rich black, lines thinner than 0.25 pt, text too close to the trim and white that overprints. Set the ink limit and the distance from the trim in Print colours.
 - **Overprint and tints**: 100 % black overprints, so black text never shows a white gap around it; switch it off in Print colours. A swatch can overprint too, and a swatch can be a tint of another: change the colour and its tints follow.
+- **Pure black text**: in the print export, text in pure black (#000000) prints with black ink alone (0/0/0/100), never as four-colour black. Claude can name colours too: a frame's colour can be a swatch's name or cmyk(c,m,y,k), and a named swatch can be made or changed in one step.
 - **PDF/X-1a**: `Export › PDF/X-1a` puts everything in CMYK, pictures too, for printers that ask for it. It holds no transparency: transparent pictures go on white, and the report says what else had to change.
 
 ## Imposition and images

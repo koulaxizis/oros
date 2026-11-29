@@ -56,7 +56,7 @@
   // pictures and page pictures for Claude to look at.
   var MMv = function (lo, hi, def) { return { t: "num", lo: lo, hi: hi, def: def }; };
   CATALOG.create = { kind: "new", args: { title: { t: "str", max: 120 }, w: { t: "num", lo: 10, hi: 5000, def: 210, req: 1 }, h: { t: "num", lo: 10, hi: 5000, def: 297, req: 1 },
-    u: { t: "enum", v: ["mm", "pt", "in", "px"], def: "mm" }, n: { t: "int", lo: 1, hi: 999, def: 1 }, facing: { t: "bool", def: 1 }, side: { t: "enum", v: ["right", "left"], def: "right" },
+    u: { t: "enum", v: ["mm", "cm", "pt", "in", "px"], def: "mm" }, n: { t: "int", lo: 1, hi: 999, def: 1 }, facing: { t: "bool", def: 1 }, side: { t: "enum", v: ["right", "left"], def: "right" },
     mm: MMv(0, 25, 3), bt: MMv(-1, 25, -1), bb: MMv(-1, 25, -1), bi: MMv(-1, 25, -1), bo: MMv(-1, 25, -1), slug: MMv(0, 50, 0),
     t: MMv(-1, 500, -1), b: MMv(-1, 500, -1), i: MMv(-1, 500, -1), o: MMv(-1, 500, -1),
     ncol: { t: "int", lo: 1, hi: 20, def: 1 }, gut: MMv(-1, 100, -1), grid: MMv(0, 72, 0),
@@ -189,7 +189,7 @@
   var GUIDE = "Layout commands (documents are print layouts: books, magazines, brochures; styles and masters by name, e.g. Body text; pages by position, 1 = the first page; null or \"\" leaves a field as it is):\n" +
     OPS.map(function (op) { return op + ": " + SH.GUIDE.layout.ops[op]; }).join("\n") +
     "\nrename: the document's name becomes `title`" +
-    "\ncreate: a new document (only as the first command, with designs new): title, w and h the trim in u mm|pt|in|px, n pages, facing (facing pages, default true), " +
+    "\ncreate: a new document (only as the first command, with designs new): title, w and h the trim in u mm|cm|pt|in|px, n pages, facing (facing pages, default true), " +
     "side right|left (the side of the first page), mm the bleed on every side in mm, or bt bb bi bo for top, bottom, inside and outside (-1 = as mm), slug in mm, " +
     "margins t b i o in mm (-1 = 15), ncol columns, gut the gutter in mm, grid a baseline grid step in pt (0 = none), color rgb|cmyk, icc fogra39 (the print profile for cmyk), " +
     "starter novel|stories|poetry|essay|study|children|photo|cookbook|catalogue|magazine|workbook|zine (a starter book of that kind made for the trim: its styles, masters with page numbers and running heads, title, copyright and contents pages, a sample chapter or spread; n, facing and side are then the starter's; margins given still apply), pair noto|garamond|literata|alegreya|sans (its type: built-in Noto, EB Garamond + Fira Sans, Literata + Open Sans, Alegreya + Alegreya Sans, Fira Sans); " +
@@ -675,8 +675,28 @@
   // What a list of commands would change, on copies: { n, d, per[{id,
   // name, n}], cut: 0, notes[] }. Black and white counts the pictures
   // it would change (their copies are made when Layout applies it).
+  // LY-DELREAL (Δ3, Chris 2026-11-29): what a change removes, counted as
+  // the owner sees it: frames with something in them (a text frame whose
+  // story is empty, an empty picture frame, a guide or an empty page is
+  // not a thing); the Assistant and the orOS Gate ask before removing
+  // more than 5, never for empty pages alone.
+  function realGone(before, after) {
+    var left = {};
+    (after.items || []).forEach(function (it) { left[it.id] = 1; });
+    var stories = {};
+    (before.stories || []).forEach(function (s) { stories[s.id] = s; });
+    return (before.items || []).filter(function (it) {
+      if (left[it.id]) return false;
+      if (it.t === "text") {
+        var s = stories[it.story];
+        return !!(s && (s.paras || []).some(function (p) { return (p.runs || []).some(function (r) { return r && typeof r.t === "string" && r.t.trim(); }); }));
+      }
+      if (it.t === "img") return !!it.a;
+      return true;
+    }).length;
+  }
   function preview(data, ids, steps) {
-    var docs = docsOf(data), out = { n: 0, d: 0, per: [], cut: 0, made: 0, files: 0, notes: [] };
+    var docs = docsOf(data), out = { n: 0, d: 0, per: [], cut: 0, made: 0, files: 0, notes: [], rm: 0 };
     // cancel changes no document: it stops the run that holds Layout
     if (steps.length && steps[0].op === "cancel") { out.ctl = 1; return out; }
     if (steps.length && steps[0].op === "create") {
@@ -709,6 +729,7 @@
         if (st.op === "version") { if (out.notes.length < 40) out.notes.push("version saved first: " + st.name); return; }
         k += apply(w, st, { now: 1, notes: out.notes, grey: grey, docs: docs });
       });
+      out.rm += realGone(src, w);
       out.n += k;
       if (k) out.d++;
       out.per.push({ id: id, name: src.name || "", n: k });
@@ -785,7 +806,7 @@
     return o;
   }
 
-  var api = { houseIn: houseIn, fontVars: fontVars, altMake: altMake, isAltMake: isAltMake, CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS, check: check, apply: apply, targets: targets, preview: preview, outline: outline };
+  var api = { houseIn: houseIn, fontVars: fontVars, altMake: altMake, isAltMake: isAltMake, CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS, check: check, apply: apply, targets: targets, preview: preview, realGone: realGone, outline: outline };
   if (node) module.exports = api;
   else root.LayoutCommands = api;
 })(typeof window !== "undefined" ? window : this);

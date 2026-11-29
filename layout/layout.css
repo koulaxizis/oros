@@ -797,3 +797,10 @@ body.inframe #cv { cursor: text; }
 .alt-box { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
 .alt-box p { margin: 4px 0; }
 .alt-n { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+
+/* LY-RATIO (Δ2) and LY-ROT (Δ4): the aspect lock beside W and H, the turn buttons */
+.ratio-row { display: flex; align-items: center; gap: 8px; margin: 4px 0 2px; }
+.ratio-lock { min-width: 32px; min-height: 32px; opacity: 0.6; }
+.ratio-lock.on { opacity: 1; color: var(--accent); }
+.rot-row { display: flex; gap: 6px; margin-top: 6px; }
+.rot-row .btn { min-width: 40px; min-height: 32px; }

@@ -190,3 +190,66 @@ test("Γ9: combine puts a cover, another document's pages and a PDF's pages toge
   assert.match(pa, /var FILE_OPS = \{[^}]*combine: 1 \}/);
   assert.match(pa, /LY\.io\.pageImage\(file, k\)/);
 });
+
+test("Δ1: cm as a document unit, lengths still stored in points", () => {
+  assert.ok(Math.abs(M.PT_PER.cm - 10 * M.PT_PER.mm) < 1e-9);
+  const d = PRO.makeDoc(steps([{ op: "create", w: 14, h: 21, u: "cm", n: 1 }])[0], 5);
+  assert.equal(d.setup.unit, "cm");
+  assert.ok(Math.abs(d.setup.w - 140 * M.PT_PER.mm) < 0.01, "14 cm = 140 mm, in points");
+  assert.equal(M.normDoc(JSON.parse(JSON.stringify(d))).setup.unit, "cm", "kept by the model");
+  const SM = require(path.join(ROOT, "layout/smart.js"));
+  assert.equal(SM.fmt(140 * M.PT_PER.mm, "cm"), "14 cm");
+  assert.ok(Math.abs(SM.nudge("cm") - 0.5 * M.PT_PER.mm) < 1e-9, "arrow keys: 0.5 mm");
+  assert.match(read("layout/editor.js"), /var order = \["mm", "cm", "pt", "in"\]/);
+  assert.match(read("layout/panels.js"), /\["cm", t\("unit\.cm"\)\]/);
+  assert.match(read("layout/xout.js"), /s\.unit === "cm" \? "Centimeters"/);
+});
+
+test("Δ2: the aspect lock: on for pictures by default, kept on the frame, typed W or H keeps the shape", () => {
+  assert.equal(PRO.ratioLocked({ t: "img" }), true);
+  assert.equal(PRO.ratioLocked({ t: "text" }), false);
+  assert.equal(PRO.ratioLocked({ t: "img", ext: { ar: 0 } }), false);
+  assert.equal(PRO.ratioLocked({ t: "rect", ext: { ar: 1 } }), true);
+  assert.equal(PRO.ratioLocked({ t: "line", ext: { ar: 1 } }), false);
+  assert.deepEqual(PRO.sizeTyped({ w: 200, h: 100 }, "w", 100, true), { w: 100, h: 50 });
+  assert.deepEqual(PRO.sizeTyped({ w: 200, h: 100 }, "h", 300, true), { w: 600, h: 300 });
+  assert.deepEqual(PRO.sizeTyped({ w: 200, h: 100 }, "w", 100, false), { w: 100, h: 100 });
+  const pn = read("layout/panels.js"), ed = read("layout/editor.js");
+  assert.match(pn, /PRO\.sizeTyped\(it, d\[0\], val, PRO\.ratioLocked\(it\)\)/);
+  assert.match(pn, /ar: locked \? 0 : 1/);
+  assert.match(ed, /resizeTo\(w, !!e\.shiftKey !== window\.LayoutPro\.ratioLocked\(drag\.item\), tol\)/, "dragging a corner keeps it too, Shift frees it");
+  for (const f of ["layout/layout.js", "i18n/de/layout.js"]) for (const k of ["props.ratio", "props.ratio.on", "props.ratio.off"]) assert.ok(read(f).includes('"' + k + '":'), f + " " + k);
+});
+
+test("Δ3: removing pages counts what is on them; empty pages ask nothing", () => {
+  const d = book(); d.id = "doc-a"; d.name = "A";
+  const o = M.pagesInOrder(d);
+  d.stories.push({ id: "st-e", m: 1, h: [], paras: [{ ps: "ps-base", runs: [] }] }, { id: "st-f", m: 1, h: [], paras: [{ ps: "ps-base", runs: [{ t: "Λέξεις" }] }] });
+  d.items.push({ id: "it-e", m: 1, t: "text", pg: o[0].id, story: "st-e", x: 0, y: 0, w: 10, h: 10, z: 1 });
+  d.items.push({ id: "it-f", m: 1, t: "text", pg: o[1].id, story: "st-f", x: 0, y: 0, w: 10, h: 10, z: 1 });
+  d.items.push({ id: "it-p", m: 1, t: "img", pg: o[1].id, x: 0, y: 0, w: 10, h: 10, z: 2 });
+  const data = { docs: [d] };
+  const empty = CMD.preview(data, ["doc-a"], steps([{ op: "delpages", first: 1 }]));
+  assert.equal(empty.rm, 0, "an empty text frame is not a thing");
+  const full = CMD.preview(data, ["doc-a"], steps([{ op: "delpages", first: 2 }]));
+  assert.equal(full.rm, 1, "the text with words; the empty picture frame is not counted");
+  const as = read("assistant/assistant.js");
+  assert.match(as, /function delCount\(p\) \{ return p && p\.pv && typeof p\.pv\.rm === "number" \? p\.pv\.rm/);
+  assert.match(as, /&& delCount\(p2\) > 0;/);
+});
+
+test("Δ4: the rotate handle below the frame, snapping to 0/45/90/180/270, 90° buttons and back to 0°", () => {
+  assert.equal(PRO.rotSnap(2), 0);
+  assert.equal(PRO.rotSnap(88), 90);
+  assert.equal(PRO.rotSnap(-93.5), -90, "270");
+  assert.equal(PRO.rotSnap(178), 180);
+  assert.equal(PRO.rotSnap(47), 45);
+  assert.equal(PRO.rotSnap(30), 30, "free between the snaps");
+  assert.equal(PRO.rotSnap(31, true), 30, "Shift: 15° steps");
+  const ed = read("layout/editor.js"), pn = read("layout/panels.js");
+  assert.match(ed, /var rot = \[s\[0\] - ROT_OFF \* Math\.sin\(ang\), s\[1\] \+ ROT_OFF \* Math\.cos\(ang\)\];/, "below, on the south side");
+  assert.match(ed, /if \(h\.k === "rot" && d <= \(touch \? 24 : 16\)\)/, "hit area at least 32 px across");
+  assert.match(ed, /window\.LayoutPro\.rotSnap\(Math\.atan2\(w\[1\] - cy, w\[0\] - cx\) \* 180 \/ Math\.PI - 90, e\.shiftKey\)/);
+  assert.match(ed, /drag\.kind !== "rotate"\)\) return;/, "the angle label even with measurements off");
+  assert.match(pn, /\["\\u21ba", "props\.rotL", -90\], \["\\u21bb", "props\.rotR", 90\], \["0\\u00b0", "props\.rot0", null\]/);
+});

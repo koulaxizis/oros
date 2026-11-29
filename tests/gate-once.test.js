@@ -209,8 +209,8 @@ test("A1: a queued removal on a document changed since Claude asked is asked aga
   assert.match(as, /function editRemoves\(s\)/);
   assert.match(as, /s\.op === "framemod" && s\.del === true/);
   assert.match(as, /s\.op === "symbol" && s\.act === "delete"/);
-  assert.match(as, /var stale = !own && removes && gateAt \? editStale\(p, gateAt\) : \[\];/);
-  assert.match(as, /\(p\.pv\.n > 5 \|\| stale\.length\)/);
+  assert.match(as, /var stale = !own && removes && nDel > 0 && gateAt \? editStale\(p, gateAt\) : \[\];/);
+  assert.match(as, /\(nDel > 5 \|\| stale\.length\)/);
   const gate = read("gate/gate.js");
   assert.match(gate, /if \(!stale\.length && preYes && n <= preYes\)/, "an earlier yes does not cover it");
   for (const f of ["translations.js", "i18n/de/shell.js"]) assert.match(read(f), /"gate\.del\.stale":/);

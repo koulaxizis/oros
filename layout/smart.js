@@ -21,8 +21,8 @@
 (function (root) {
   "use strict";
 
-  var PT_PER = { pt: 1, mm: 72 / 25.4, in: 72 };
-  var DEC = { mm: 1, pt: 1, in: 2 };
+  var PT_PER = { pt: 1, mm: 72 / 25.4, cm: 720 / 25.4, in: 72 };
+  var DEC = { mm: 1, cm: 2, pt: 1, in: 2 };
 
   function fmt(pt, unit) {
     var u = PT_PER[unit] ? unit : "mm", v = pt / PT_PER[u], p = Math.pow(10, DEC[u]);
@@ -206,7 +206,7 @@
   }
 
   // ---------- arrow keys ----------
-  var NUDGE = { mm: 0.5, pt: 1, in: 0.05 };
+  var NUDGE = { mm: 0.5, cm: 0.05, pt: 1, in: 0.05 };
   function nudge(unit, saved) {
     var u = PT_PER[unit] ? unit : "mm", v = Number(saved);
     if (!(isFinite(v) && v > 0 && v <= 100)) v = NUDGE[u];

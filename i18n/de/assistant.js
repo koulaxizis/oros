@@ -871,7 +871,7 @@ orosPack("de", "assistant", {
  "ed.op.create.layout": "Neues Dokument",
  "ed.op.create.montage": "Neues Projekt aus einer Datei",
  "ed.op.create.studio": "Neues Projekt aus einer Datei",
- "ed.v.u.mm": "mm",
+ "ed.v.u.mm": "mm", "ed.v.u.cm": "cm",
  "ed.v.u.pt": "pt",
  "ed.v.u.in": "Zoll",
  "ed.v.u.px": "px",
