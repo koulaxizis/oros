@@ -52,6 +52,14 @@ const ASSISTANT_ONLY = {
   // AS-SHOP W1 (Chris 2026-11-23 20:55Z): no Gate twin (GATE-SHOP dropped)
   shop_find: { why: "Claude reaches the shop with Site Bridge (Chris 2026-11-23: no gate twin); the Assistant reads the shop with this device's own shop key." },
   shop_change: { why: "Claude reaches the shop with Site Bridge (Chris 2026-11-23: no gate twin, one write path to the shop); only the owner's Apply on the device changes the shop." },
+  // AS-SHOP W2 (Chris 2026-11-29, parity card): the same shop through the device's own key
+  shop_orders: { why: "Claude reads the shop's orders with Site Bridge; the Assistant with this device's own shop key (no customer's personal data)." },
+  shop_order_change: { why: "Claude reaches the shop with Site Bridge; only the owner's Apply on the device changes an order here." },
+  shop_sales: { why: "Claude reads the shop's reports with Site Bridge; the Assistant with this device's own shop key." },
+  shop_coupons: { why: "Claude reads coupons with Site Bridge; the Assistant with this device's own shop key." },
+  shop_coupon_create: { why: "Claude reaches the shop with Site Bridge; only the owner's Apply on the device makes a coupon here." },
+  shop_new_product: { why: "Claude reaches the shop with Site Bridge; only the owner's Apply on the device makes a draft product here." },
+  shop_product_text: { why: "Claude reaches the shop with Site Bridge; only the owner's Apply on the device changes a product's texts here (AS-SHOP W3)." },
   // AS-GH / AS-CALC (Assistant waves 5-6, Chris 2026-11-28)
   github_read: { why: "Claude reads GitHub with its own GitHub access; the gate reads and changes orOS, not GitHub." },
   printful_read: { why: "Claude reads Printful through its own access when the owner connects it; the gate reads and changes orOS, not Printful (AS-PF)." },
