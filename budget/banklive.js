@@ -325,10 +325,19 @@
     var dev = load(DEV_KEY);
     return !!K.autoDue(A.data().set, live(), dev && dev.t, 0, now);
   }
+  // BK-PEND (2026-11-28): a bank connection the owner left at the bank's
+  // page kept its waiting request here for days, and every update (and
+  // Claude's budget_refresh) waited for it. After PEND_MS it is over, as
+  // takeAnswer already treats it: it is dropped.
+  function pendLive() {
+    var p = load(PEND_KEY);
+    if (p && !(Date.now() - (typeof p.t === "number" ? p.t : 0) <= PEND_MS)) { store(PEND_KEY, null); return null; }
+    return p;
+  }
   function canAuto() {
     // not while a bank connection is being made: its accounts get their
     // Budget account first (mapDialog), then the first update runs
-    if (!live().length || !links() || connecting || load(PEND_KEY)) return false;
+    if (!live().length || !links() || connecting || pendLive()) return false;
     return !(typeof navigator !== "undefined" && navigator.onLine === false);
   }
   function autoRefresh() {
