@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.34.00
+- **Read aloud: orOS's own natural Greek voice (Joy).** Download it once in Settings › Accessibility › Read aloud (about 63 MB); it then reads Greek on your device, offline. Licence CC BY-NC 4.0 (non-commercial use).
+
 ## Version 9.33.00
 - **Studio separates a song into vocals and instruments, on your device.** Select a clip and choose Separate…: it splits the song into vocals, drums, bass and the rest (or vocals and instrumental) with the Demucs model, and puts each part on its own track. The model (about 90 MB) is downloaded once when you first ask for it; nothing of your song is uploaded. It takes about a minute per minute of music on a computer, longer on a phone.
 
