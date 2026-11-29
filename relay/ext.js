@@ -16,7 +16,7 @@
 //             1.14.2 contracts and 1.18.0 profile-requests / production routes only,
 //             RS_ROUTE: the contracts key, never ck/cs)
 //           POST /v1 { op: "ext", p: "tol", env: "test" | "live", key, reqs: [...] }
-//           POST /v1 { op: "ext", p: "mlite" | "mchimp" | "brevo" | "hubspot" | "pdrive" | "stripe" | "todoist" | "github" | "raindrop" | "notion" | "ebank", key, reqs: [...] }
+//           POST /v1 { op: "ext", p: "mlite" | "mchimp" | "brevo" | "hubspot" | "pdrive" | "stripe" | "todoist" | "github" | "printful" | "buffer" | "raindrop" | "notion" | "ebank", key, reqs: [...] }
 //           POST /v1 { op: "ext", p: "trello" | "paypal", key, token, reqs: [...] }
 //           POST /v1 { op: "ext", p: "toggl" | "clockify", key, reqs: [...] }, { p: "harvest", key, token (the account id), reqs }
 //   Toggl https://api.track.toggl.com/api/v9<path> (Basic key:api_token), Clockify
@@ -95,7 +95,12 @@ function rsPush(p, reqs) {
   return p === "woo" && Array.isArray(reqs) && reqs.length === 1 && !!reqs[0] &&
     reqs[0].m === "POST" && (reqs[0].path === "/rs/contracts" || reqs[0].path === "/rs/production");
 }
-function bodyCap(p, reqs) { return rsPush(p, reqs) ? RS_RELAY_BYTES : lim(p, "reqBytes"); }
+// AS-ML: one MailerLite campaign draft with its HTML (≤ 100,000
+// characters), alone in its call, gets the same 256 KB for the same reason.
+function mlDraft(p, reqs) {
+  return p === "mlite" && Array.isArray(reqs) && reqs.length === 1 && !!reqs[0] && reqs[0].m === "POST" && reqs[0].path === "/campaigns";
+}
+function bodyCap(p, reqs) { return rsPush(p, reqs) || mlDraft(p, reqs) ? RS_RELAY_BYTES : lim(p, "reqBytes"); }
 // The largest "ext" request JSON a call can need (relay/core.js): its
 // request bodies, escaped once more inside the outer JSON.
 export function extCap(b) {
@@ -159,6 +164,8 @@ const LIM1000 = /^([1-9][0-9]{0,2}|1000)$/, LIM500 = /^([1-9][0-9]?|[1-4][0-9]{2
 const LIM100 = /^([1-9]|[1-9][0-9]|100)$/, AFTER = /^[A-Za-z0-9_-]{1,200}$/,
       PD_CURSOR = /^([A-Za-z0-9._=-]|%2B|%2F|%3D){1,800}$/, LIM200 = /^([1-9]|[1-9][0-9]|1[0-9]{2}|200)$/, PER50 = /^([1-9]|[1-4][0-9]|50)$/,
       TR_CARD_F = /^name,desc,due,idList,idLabels,closed,pos$/, TR_LIST_F = /^name,closed,pos$/,
+      PF_SYNC = /^(synced|unsynced|all)$/, PF_SEARCH = /^[A-Za-z0-9._+-]{1,60}$/,
+      PF_ORDER = /^(draft|pending|failed|canceled|inprocess|onhold|partial|fulfilled|archived)$/,
       HS_CO_F = /^name,domain,phone,address,city,zip,country,industry$/,
       HS_CT_F = /^firstname,lastname,email,phone,jobtitle$/,
       HS_DL_F = /^dealname,amount,dealstage,pipeline,closedate,deal_currency_code,closed_lost_reason$/,
@@ -249,6 +256,18 @@ function okRsWork(x) {
   if (!rsDay(x.since) || !(x.release === "" || rsDay(x.release))) return false;
   return rsLong(x.note, 1000);
 }
+// AS-ML: a campaign draft's one email: subject, sender, HTML (≤ 100,000 characters)
+function mlText(v, max) { return typeof v === "string" && v.length > 0 && v.length <= max && !/[\u0000-\u001f\u007f]/.test(v); }
+function okMlEmail(x) {
+  if (!x || typeof x !== "object" || Array.isArray(x)) return false;
+  if (!("subject" in x) || !("from_name" in x) || !("from" in x)) return false;
+  return Object.keys(x).every((k) => {
+    if (k === "subject" || k === "from_name") return mlText(x[k], 255);
+    if (k === "from") return okEmail(x[k]);
+    if (k === "content") return typeof x[k] === "string" && x[k].length > 0 && x[k].length <= 100000;
+    return false;
+  });
+}
 function okMlItem(x) {
   if (!onlyKeys(x, ["method", "path", "body"]) || x.method !== "POST" || x.path !== "api/subscribers") return false;
   const b = x.body;
@@ -312,7 +331,26 @@ function okCoupon(x) {
   if (x.email_restrictions !== undefined && !listOf(x.email_restrictions, 1, 1, okEmail)) return false;
   return x.description === undefined || (typeof x.description === "string" && x.description.length <= 200 && !/[\u0000-\u001f\u007f]/.test(x.description));
 }
+// AS-BF (Assistant wave 6b, AH-4b): Buffer's GraphQL API, the same three
+// queries as links/core.js (organizations, channels, one post saved as a
+// DRAFT); the text is one JSON string literal written as JSON.stringify
+// writes it (≤ 3,000 characters), so it cannot end early.
+const BF_ACCOUNT = "query{account{organizations{id name}}}";
+const BF_CHANNELS = /^query\{channels\(input:\{organizationId:"[a-f0-9]{24}"\}\)\{id name service\}\}$/;
+const BF_DRAFT = /^mutation\{createPost\(input:\{channelId:"[a-f0-9]{24}",text:("[\s\S]*"),schedulingType:automatic,mode:addToQueue,saveToDraft:true\}\)\{\.\.\. on PostActionSuccess\{post\{id\}\} \.\.\. on MutationError\{message\}\}\}$/;
+function okBfQuery(q) {
+  if (typeof q !== "string" || q.length > 20000) return false;
+  if (q === BF_ACCOUNT || BF_CHANNELS.test(q)) return true;
+  const m = BF_DRAFT.exec(q);
+  if (!m) return false;
+  let t;
+  try { t = JSON.parse(m[1]); } catch (e) { return false; }
+  return typeof t === "string" && t.trim().length > 0 && t.length <= 3000 && JSON.stringify(t) === m[1];
+}
 const WHOLE = {
+  bfq: (b) => "query" in b,   // AS-BF
+  // AS-ML: a campaign draft names itself, its type and its one email
+  mlcamp: (b) => "name" in b && "type" in b && "emails" in b,
   // Production Ledger 1.3+: the fields each write needs
   plrate: (b) => "key" in b && "from" in b && "net" in b,
   plpromo: (b) => "product_id" in b && "date" in b,
@@ -429,7 +467,9 @@ export const PLATFORMS = {
     allow: [
       ["GET", /^\/groups$/, { limit: LIM1000, page: NUM }, null],
       ["GET", /^\/groups\/[0-9]{1,20}\/subscribers$/, { "filter[status]": ML_ST, limit: LIM1000, cursor: CURSOR }, null],
-      ["POST", /^\/batch$/, null, { requests: "mlbatch" }]
+      ["POST", /^\/batch$/, null, { requests: "mlbatch" }],
+      // AS-ML (Assistant wave 6b): a campaign DRAFT, never scheduled or sent
+      ["POST", /^\/campaigns$/, null, { name: "mlcname", type: "mlctype", emails: "mlcemails", groups: "mlcgroups" }, "mlcamp"]
     ]
   },
   mchimp: {
@@ -679,6 +719,32 @@ export const PLATFORMS = {
       ["GET", /^\/time_entries$/, { from: DAY, to: DAY, page: NUM, per_page: TT_PER2000 }, null]
     ]
   },
+  // AS-BF (Assistant wave 6b, AH-4b): Buffer, the same row as links/core.js
+  buffer: {
+    root: "",
+    host: "api.buffer.com",
+    keys: { key: /^[A-Za-z0-9._-]{20,400}$/ },
+    auth: (b) => ["Authorization", "Bearer " + b.key],
+    allow: [
+      ["POST", /^\/$/, null, { query: "bfquery" }, "bfq"]
+    ]
+  },
+  // AS-PF (Assistant wave 6, AH-5): Printful, read only, the same rows as links/core.js
+  printful: {
+    root: "",
+    host: "api.printful.com",
+    keys: { key: /^[A-Za-z0-9]{30,100}$/ },
+    auth: (b) => ["Authorization", "Bearer " + b.key],
+    allow: [
+      ["GET", /^\/stores$/, null, null],
+      ["GET", /^\/sync\/products$/, { offset: NUM, limit: PER, status: PF_SYNC, search: PF_SEARCH }, null],
+      ["GET", /^\/sync\/products\/[0-9]{1,12}$/, null, null],
+      ["GET", /^\/orders$/, { offset: NUM, limit: PER, status: PF_ORDER }, null],
+      ["GET", /^\/orders\/[0-9]{1,12}$/, null, null],
+      ["GET", /^\/products$/, { category_id: NUM }, null],
+      ["GET", /^\/products\/[0-9]{1,9}$/, null, null]
+    ]
+  },
   // Kimai 2: the person's own install (or kimai.cloud), host checked like WooCommerce's
   kimai: {
     root: "/api",
@@ -748,6 +814,11 @@ function okVal(kind, v) {
     Object.keys(v).every((k) => (k === "length" || k === "width" || k === "height") && okVal("dec0", v[k]));
   if (kind === "tolinv") return okInvoice(v);
   if (kind === "mlbatch") return listOf(v, 1, 50, okMlItem);
+  if (kind === "mlcname") return mlText(v, 255);
+  if (kind === "bfquery") return okBfQuery(v);   // AS-BF
+  if (kind === "mlctype") return v === "regular";
+  if (kind === "mlcemails") return listOf(v, 1, 1, okMlEmail);
+  if (kind === "mlcgroups") return listOf(v, 1, 20, (g) => typeof g === "string" && /^[0-9]{1,20}$/.test(g));
   if (kind === "mcmembers") return listOf(v, 1, 250, okMcMember);
   if (kind === "bvrows") return listOf(v, 1, 250, okBvRow);
   if (kind === "bvlist") return listOf(v, 1, 1, (n) => Number.isInteger(n) && n > 0 && n < 1e12);

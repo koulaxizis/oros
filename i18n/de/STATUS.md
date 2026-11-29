@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 52914 of 52963 (99%)
+- Strings: 53755 of 53804 (99%)
 - Help pages: 164 of 164 (100%)
 - Shown in the language list: yes
 
@@ -16,10 +16,10 @@ en and el); translators change them there, not in a pack.
 
 | App | Translated | Strings |
 |---|---|---|
-| assistant | 99% | 2483 / 2484 |
-| atelier | 100% | 1534 / 1534 |
+| assistant | 99% | 2709 / 2710 |
+| atelier | 100% | 1559 / 1559 |
 | aura | 100% | 84 / 84 |
-| automations | 100% | 332 / 332 |
+| automations | 100% | 337 / 337 |
 | baby | 100% | 341 / 341 |
 | backgammon | 100% | 92 / 92 |
 | banner | 100% | 284 / 284 |
@@ -30,7 +30,7 @@ en and el); translators change them there, not in a pack.
 | bubble | 100% | 54 / 54 |
 | budget | 100% | 1184 / 1184 |
 | calculator | 100% | 170 / 170 |
-| calendar | 100% | 638 / 638 (49 in the code) |
+| calendar | 100% | 650 / 650 (49 in the code) |
 | capture | 100% | 67 / 67 |
 | caravan | 100% | 170 / 170 |
 | cardkit | 100% | 9 / 9 |
@@ -61,8 +61,8 @@ en and el); translators change them there, not in a pack.
 | feeds | 100% | 329 / 329 |
 | fieldwarden | 100% | 330 / 330 |
 | fileopen | 100% | 6 / 6 |
-| files | 99% | 964 / 972 (25 in the code) |
-| fitness | 100% | 413 / 413 |
+| files | 99% | 1010 / 1018 (25 in the code) |
+| fitness | 100% | 445 / 445 |
 | flashcards | 100% | 263 / 263 |
 | flow | 100% | 75 / 75 |
 | forms | 100% | 381 / 381 |
@@ -82,14 +82,14 @@ en and el); translators change them there, not in a pack.
 | jigsaw | 100% | 90 / 90 |
 | kanban | 97% | 379 / 387 |
 | labels | 100% | 88 / 88 |
-| layout | 100% | 2033 / 2033 |
+| layout | 100% | 2035 / 2035 |
 | library | 100% | 330 / 330 |
 | lighthouse | 100% | 215 / 215 |
 | lightsout | 100% | 52 / 52 |
 | links | 100% | 2 / 2 |
 | lyricsync | 100% | 299 / 299 |
 | mahjong | 100% | 70 / 70 |
-| mail | 100% | 507 / 507 |
+| mail | 100% | 520 / 520 |
 | mancala | 100% | 61 / 61 |
 | maps | 100% | 1710 / 1710 |
 | mastermind | 100% | 74 / 74 |
@@ -101,15 +101,15 @@ en and el); translators change them there, not in a pack.
 | minimalism | 100% | 1492 / 1492 |
 | mixer | 100% | 59 / 59 |
 | mockups | 97% | 798 / 819 |
-| montage | 100% | 384 / 384 |
+| montage | 100% | 406 / 406 |
 | mood | 100% | 256 / 256 |
 | museum | 100% | 46 / 46 |
-| music | 100% | 705 / 705 |
+| music | 100% | 715 / 715 |
 | names | 100% | 40 / 40 |
 | netizen | 100% | 175 / 175 |
 | newsletter | 100% | 1061 / 1061 |
 | nonogram | 100% | 70 / 70 |
-| notes | 100% | 293 / 293 |
+| notes | 100% | 316 / 316 |
 | oracle | 100% | 38 / 38 |
 | orbit | 100% | 158 / 158 |
 | pad | 100% | 307 / 307 |
@@ -117,7 +117,7 @@ en and el); translators change them there, not in a pack.
 | pet | 100% | 106 / 106 |
 | petcare | 100% | 390 / 390 |
 | petworld | 100% | 256 / 256 |
-| photolab | 100% | 879 / 879 |
+| photolab | 100% | 1008 / 1008 |
 | pixel | 100% | 101 / 101 |
 | plants | 100% | 236 / 236 |
 | podcasts | 100% | 349 / 349 |
@@ -139,10 +139,10 @@ en and el); translators change them there, not in a pack.
 | rps | 100% | 60 / 60 |
 | scanpdf | 100% | 558 / 558 |
 | scores | 100% | 147 / 147 |
-| settings | 100% | 2130 / 2130 |
-| share | 100% | 222 / 222 |
+| settings | 100% | 2192 / 2192 |
+| share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1698 / 1698 |
+| shell | 100% | 1722 / 1722 |
 | shop | 100% | 102 / 102 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
@@ -160,7 +160,7 @@ en and el); translators change them there, not in a pack.
 | stickies | 100% | 125 / 125 |
 | stock | 100% | 813 / 813 |
 | storage | 100% | 179 / 179 |
-| studio | 100% | 946 / 946 |
+| studio | 100% | 1055 / 1055 |
 | sudoku | 100% | 139 / 139 |
 | television | 100% | 234 / 234 |
 | tetris | 100% | 60 / 60 |
@@ -169,9 +169,9 @@ en and el); translators change them there, not in a pack.
 | time | 100% | 411 / 411 |
 | timesheet | 100% | 382 / 382 |
 | today | 100% | 158 / 158 |
-| todo | 100% | 273 / 273 |
+| todo | 100% | 320 / 320 |
 | together | 100% | 303 / 303 |
-| transfer | 100% | 157 / 157 |
+| transfer | 100% | 188 / 188 |
 | travel | 100% | 558 / 558 |
 | typewriter | 100% | 46 / 46 |
 | typing | 100% | 170 / 170 |
@@ -186,7 +186,7 @@ en and el); translators change them there, not in a pack.
 | wiki | 100% | 404 / 404 |
 | wordle | 100% | 77 / 77 |
 | wordsearch | 100% | 112 / 112 |
-| writer | 100% | 601 / 601 |
+| writer | 100% | 604 / 604 |
 | xeri | 100% | 108 / 108 |
 | zen | 100% | 91 / 91 |
 
