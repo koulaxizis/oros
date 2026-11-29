@@ -2382,6 +2382,15 @@
   // the time Claude asked (at), not the time it runs. The time is kept
   // within the box's 7 days and never after now.
   var AT_SPAN = 8 * 86400000;
+  // KB-QRES (Chris 2026-11-27, Noxpress gap 11): a queued change's result,
+  // as change_history shows it: applied (with the start of its answer, e.g.
+  // the new board's id), late (the owner changed it since) or refused (why).
+  function qOutcome(res) {
+    var c = res && typeof res.c === "string" ? res.c.replace(/\s+/g, " ").trim().slice(0, 300) : "";
+    var o = { how: res && res.ok ? "applied" : res && res.late ? "late" : "refused" };
+    if (c && !(res && res.late)) o.c = c;
+    return o;
+  }
   function queuedAt(t, now) {
     return typeof t === "number" && isFinite(t) && t > now - AT_SPAN ? Math.min(Math.floor(t), now) : 0;
   }
@@ -2559,7 +2568,7 @@
                stableArgs: stableArgs, digMerge: digMerge, digClean: digClean, digDue: digDue, digText: digText, ymd: ymd,
                WRITES: WRITES, ACT: ACT, DOCS: DOCS, QUEUED: QUEUED, actable: actable, ACT_TOOLS: ACT_TOOLS, ACT_OPEN: ACT_OPEN, ACT_WRITE: ACT_WRITE, writable: writable, ASK_OVER: ASK_OVER, packHits: packHits, allowed: allowed, toolsOf: toolsOf,
                pushLog: pushLog, cents: cents, LOG_MAX: LOG_MAX, PAGE: PAGE,
-               queuedAt: queuedAt, lateIn: lateIn, mapRefs: mapRefs, pRefsIn: pRefsIn, P_REF: P_REF, kbMapP: kbMapP, kbMade: kbMade };
+               queuedAt: queuedAt, qOutcome: qOutcome, lateIn: lateIn, mapRefs: mapRefs, pRefsIn: pRefsIn, P_REF: P_REF, kbMapP: kbMapP, kbMade: kbMade };
   if (typeof module !== "undefined" && module.exports) module.exports = core;
   if (!root || !root.document) return;
   root.orosGateCore = core;
@@ -3140,7 +3149,7 @@
     try { o = JSON.parse(text); } catch (e) { return; }
     if (!isObj(o) || !Array.isArray(o.cq) || !k || !pref().on) return;
     queueSettled(function () { whenOpen(function () {
-      var done = [], files = false, held = [];
+      var done = [], files = false, held = [], outs = {};   // KB-QRES: outs = what became of each, for change_history
       o.cq.slice(0, 50).reduce(function (chain, it) {
         return chain.then(function () {
           if (!isObj(it) || typeof it.id !== "string") return;
@@ -3175,6 +3184,7 @@
               if (how === "no") {                       // Keep: dropped, logged, nothing deleted
                 delete cqBusy[it.id]; delete cqHeld[it.id];
                 writeJSON(LOG_KEY, pushLog(readJSON(LOG_KEY), { t: Date.now(), n: String(x.n).slice(0, 20), a: [], k: 0, ok: 0, q: 1 }));
+                outs[it.id] = { how: "declined" };
                 return DECL;
               }
               preYes = nDel;                            // the owner just said Delete to these: no second question
@@ -3189,13 +3199,27 @@
               var entry = { t: Date.now(), n: String(x.n).slice(0, 20), a: (res.a || []).slice(0, 10), k: res.k || 0, ok: res.ok ? 1 : 0, q: 1 };
               if (res.u) entry.u = res.u;
               writeJSON(LOG_KEY, pushLog(readJSON(LOG_KEY), entry));
+              outs[it.id] = qOutcome(res);
               return res;
             });
-          }).then(function (r) { if (r !== BUSY) done.push(it.id); }, function (e) { delete cqBusy[it.id]; if (e === HELD) held.push(it.id); else if (e !== KEEP) done.push(it.id); });   // never in a loop
+          }).then(function (r) { if (r !== BUSY) done.push(it.id); }, function (e) {
+            delete cqBusy[it.id];
+            if (e === HELD) held.push(it.id);
+            else if (e !== KEEP) { done.push(it.id); if (!outs[it.id]) outs[it.id] = { how: "failed", c: String(e && e.message || e || "").slice(0, 200) }; }
+          });   // never in a loop
         });
       }, Promise.resolve()).then(function () {
+        // KB-QRES: cqr = each one's outcome, sealed with the gate key (the box keeps it for change_history)
+        var cqr = {};
+        return Promise.all(done.filter(function (id) { return outs[id]; }).map(function (id) {
+          return seal(k, JSON.stringify(outs[id])).then(function (x) { cqr[id] = x; }, function () {});
+        })).then(function () { return cqr; });
+      }).then(function (cqr) {
         // 7.48.00: cqh = deletions held for the owner here; the box offers them to a device on screen
-        try { if (sock.readyState === 1) sock.send(JSON.stringify(held.length ? { cqa: done, cqh: held } : { cqa: done })); } catch (e) {}
+        var msg = { cqa: done };
+        if (held.length) msg.cqh = held;
+        if (Object.keys(cqr).length) msg.cqr = cqr;
+        try { if (sock.readyState === 1) sock.send(JSON.stringify(msg)); } catch (e) {}
         changed();
         copySoon(2000);
         if (files) fileCopySoon(60000);
@@ -4333,14 +4357,56 @@
     var f = "";
     (folders || []).forEach(function (x) { if (p.indexOf(x + "/") === 0 && x.length > f.length) f = x; });
     if (!f) return "";
+    f = fcRoot(f, p);
     var rest = p.slice(f.length + 1), i = rest.indexOf("/");
     return i > 0 ? f + "/" + rest.slice(0, i) : f;
   }
-  function fcOrder(files, folders) {
+  // GATE-HOT (Chris 2026-11-28): a granted Drive (or Drive/<computer>) is
+  // grouped by each computer folder's subfolder (Drive/<pc>/Documents/
+  // Τιμολόγια), not as one tree, so a cut drops ComfyUI, not the whole PC
+  function fcRoot(f, p) {
+    var m = /^(\/internal\/Drive)(\/[^\/]+)?$/.exec(f);
+    if (!m) return f;
+    var rest = p.slice(f.length + 1).split("/"), need = m[2] ? 1 : 2;
+    return rest.length > need ? f + "/" + rest.slice(0, need).join("/") : f;
+  }
+  // GATE-HOT: the folders Claude listed or read lately (this device, 60
+  // days, ≤ 50) go first in a cut, so a routine's folders stay in the copy
+  var FC_HOT = "oros-gate-fhot", FC_HOT_DAYS = 60;
+  function fcHotNorm(p) {
+    if (typeof p !== "string") return "";
+    p = p.trim().replace(/\/+$/, "");
+    if (!p || /(^|\/)\.\.?(\/|$)/.test(p)) return "";
+    return p.indexOf("/internal/") === 0 ? p : "/internal/" + p.replace(/^\/+/, "");
+  }
+  function fcHotAdd(name, a) {
+    if (!isObj(a)) return;
+    var p = fcHotNorm(a.path);
+    if (!p) return;
+    if (name !== "files_list") p = p.slice(0, p.lastIndexOf("/"));   // a file: its folder
+    if (!/^\/internal\/[^\/]/.test(p)) return;
+    var h = readJSON(FC_HOT), now = Date.now();
+    h = isObj(h) ? h : {};
+    h[p] = now;
+    var keep = Object.keys(h).filter(function (k) { return typeof h[k] === "number" && now - h[k] < FC_HOT_DAYS * 864e5; })
+      .sort(function (x, y) { return h[y] - h[x]; }).slice(0, 50), out = {};
+    keep.forEach(function (k) { out[k] = h[k]; });
+    writeJSON(FC_HOT, out);
+  }
+  function fcHot() {
+    var h = readJSON(FC_HOT), now = Date.now();
+    if (!isObj(h)) return [];
+    return Object.keys(h).filter(function (k) { return typeof h[k] === "number" && now - h[k] < FC_HOT_DAYS * 864e5; });
+  }
+  function fcOrder(files, folders, hot) {
     var n = {};
-    files.forEach(function (e) { var t = fcTop(e.p, folders); e.__t = t; n[t] = (n[t] || 0) + 1; });
-    files.sort(function (a, b) { return n[a.__t] - n[b.__t] || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0); });
-    files.forEach(function (e) { delete e.__t; });
+    hot = hot || [];
+    files.forEach(function (e) {
+      var t = fcTop(e.p, folders); e.__t = t; n[t] = (n[t] || 0) + 1;
+      e.__h = hot.some(function (h) { return e.p.indexOf(h + "/") === 0; }) ? 0 : 1;
+    });
+    files.sort(function (a, b) { return a.__h - b.__h || n[a.__t] - n[b.__t] || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0); });
+    files.forEach(function (e) { delete e.__t; delete e.__h; });
   }
   // the subfolders a cut left out, the biggest first
   function fcTops(files, folders) {
@@ -4373,7 +4439,7 @@
     if (utf8Len(text) > FIDX_MAX) {
       // the files of the smallest subfolders first, so a cut drops the
       // biggest trees (a ComfyUI install) and keeps Invoices and the like
-      fcOrder(idx.files, idx.f);
+      fcOrder(idx.files, idx.f, fcHot());
       var lo = 0, hi = idx.files.length, all = idx.files;
       while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); idx.files = all.slice(0, mid); if (utf8Len(JSON.stringify(fcPack(idx))) <= FIDX_MAX) lo = mid; else hi = mid - 1; }
       idx.files = all.slice(0, lo); idx.cut = all.length - lo;
@@ -4609,6 +4675,7 @@
       // GX-4: what Claude just wrote or exported is in the files copy within
       // seconds, so files_link finds it (it was 60 s and more)
       if (res && res.ok && FRESH_COPY.indexOf(q.n) >= 0) fileCopySoon(3000);
+      if (res && res.ok && FILE_READ.indexOf(q.n) >= 0) fcHotAdd(q.n, q.a);   // GATE-HOT
       // 7.48.00: a deletion this screen could not ask about (nobody here)
       // is handed back to the box, which queues it for a device on screen.
       if (res && !res.ok && askLast === "none" && (core.delCount(q.n, q.a) || q.n === "edit_in_app")) {   // TRAY-3: Layout's removals too
