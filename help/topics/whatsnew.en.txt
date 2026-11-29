@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.41.00
+- **Smart select and Colourize.** In [Photo Lab](app:photolab), the new Smart select tool picks the person or thing you click (Shift adds, Alt takes away), and Filter › Colourize gives a black-and-white photo its colours as a new layer with a strength slider. In [Atelier](app:atelier), a photo's AI tools now have Pick an object and Colourize. Both run on your device; the models download once, only when you first use them.
+
 ## Version 9.40.00
 - **Search by meaning.** The menu search and the [Assistant](app:assistant) also find notes, mail, documents and articles that say the same thing in other words. Turn it on in [Settings](app:settings) › Language & search; the model downloads only then, and everything stays on your device.
 
