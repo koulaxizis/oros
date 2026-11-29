@@ -6,6 +6,7 @@ A new board comes with three columns: To Do, Doing and Done.
 
 - Type in `Add a card…` at the bottom of a column and press [[Enter]] or the + button. New cards go to the top of the column.
 - Press and drag a card to reorder it or move it to another column. This works with a mouse or a finger.
+- Right-click a card (on a phone or tablet: press and hold it without dragging) for its menu: `Open card`, the board's other columns under `Move to` (one tap moves it, with `Undo`) and `Another board…`, which picks a board and a column. The card keeps its notes, subtasks, dates, attachments and links; labels go by name, so a label the other board doesn't have is left off (the message names it), and its `Depends on` list is cleared, because those cards stay on the old board.
 - Tap or click a card to open it.
 
 ## Cards
@@ -19,6 +20,7 @@ The `Card` dialog saves as you type. It has:
 - `Extra info`: your own fields, each with a `Field` name and a `Value`.
 - `Links`: web addresses (https://…) or paths on the orOS disk (/Folder/file). Each opens with one press: a web address in a new tab, a path in Files. A card with one link shows a link button that opens it straight away. A card added by Claude or a routine may also show its `Key`, which it uses to find the card again.
 - `Column`: moves the card to another column, which is handy on a phone.
+- `Move to…` (under `Column`): sends the card to another column or another board, as in the card's menu.
 - `Lane`: a free name such as "Team A", used by swimlanes (see below).
 - `Attachments` and `Cover`: see below.
 
