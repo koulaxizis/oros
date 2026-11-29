@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 53606 of 53655 (99%)
+- Strings: 53755 of 53804 (99%)
 - Help pages: 164 of 164 (100%)
 - Shown in the language list: yes
 
@@ -101,7 +101,7 @@ en and el); translators change them there, not in a pack.
 | minimalism | 100% | 1492 / 1492 |
 | mixer | 100% | 59 / 59 |
 | mockups | 97% | 798 / 819 |
-| montage | 100% | 401 / 401 |
+| montage | 100% | 406 / 406 |
 | mood | 100% | 256 / 256 |
 | museum | 100% | 46 / 46 |
 | music | 100% | 715 / 715 |
@@ -109,7 +109,7 @@ en and el); translators change them there, not in a pack.
 | netizen | 100% | 175 / 175 |
 | newsletter | 100% | 1061 / 1061 |
 | nonogram | 100% | 70 / 70 |
-| notes | 100% | 308 / 308 |
+| notes | 100% | 316 / 316 |
 | oracle | 100% | 38 / 38 |
 | orbit | 100% | 158 / 158 |
 | pad | 100% | 307 / 307 |
@@ -139,10 +139,10 @@ en and el); translators change them there, not in a pack.
 | rps | 100% | 60 / 60 |
 | scanpdf | 100% | 558 / 558 |
 | scores | 100% | 147 / 147 |
-| settings | 100% | 2162 / 2162 |
+| settings | 100% | 2192 / 2192 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1718 / 1718 |
+| shell | 100% | 1722 / 1722 |
 | shop | 100% | 102 / 102 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
@@ -160,7 +160,7 @@ en and el); translators change them there, not in a pack.
 | stickies | 100% | 125 / 125 |
 | stock | 100% | 813 / 813 |
 | storage | 100% | 179 / 179 |
-| studio | 100% | 984 / 984 |
+| studio | 100% | 1055 / 1055 |
 | sudoku | 100% | 139 / 139 |
 | television | 100% | 234 / 234 |
 | tetris | 100% | 60 / 60 |
@@ -171,7 +171,7 @@ en and el); translators change them there, not in a pack.
 | today | 100% | 158 / 158 |
 | todo | 100% | 320 / 320 |
 | together | 100% | 303 / 303 |
-| transfer | 100% | 157 / 157 |
+| transfer | 100% | 188 / 188 |
 | travel | 100% | 558 / 558 |
 | typewriter | 100% | 46 / 46 |
 | typing | 100% | 170 / 170 |
