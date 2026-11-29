@@ -291,6 +291,15 @@
   // story); opts: { problems: preflight list, fonts: { key: name } }
   function outline(doc, L, opts) {
     opts = opts || {};
+    var swName = {};
+    (doc.swatches || []).forEach(function (w) { swName[w.id] = nameOf(w.name) || w.id; });
+    // a style's colour by swatch name, small caps and position
+    function styleLook(sv, e) {
+      if (sv.color) e.color = swName[sv.color] || sv.color;
+      if (sv.ext && sv.ext.sc) e.smallcaps = true;
+      if (sv.ext && (sv.ext.pos === "sup" || sv.ext.pos === "sub")) e.position = sv.ext.pos;
+      if (sv.ext && sv.ext.kern === 0) e.kerning = false;
+    }
     var s = doc.setup, order = M.pagesInOrder(doc), x = s.ext || {};
     var msName = {}, psName = {}, csName = {}, pos = {};
     (doc.masters || []).forEach(function (m) { msName[m.id] = nameOf(m.name) || m.id; });
@@ -382,11 +391,19 @@
       if (p.ext && Array.isArray(p.ext.nest) && p.ext.nest[0]) e.nested = p.ext.nest.map(function (q) { return { character_style: csName[q.cs] || q.cs, through: q.to }; });
       if (p.ext && p.ext.kwn) e.keep_with_next = true;
       if (p.ext && p.ext.brk) e.starts = p.ext.brk;
+      // E4 / E7: colour by swatch name, small caps, position, next style, GREP styles
+      styleLook(p, e);
+      if (p.ext && p.ext.next && psName[p.ext.next]) e.next = psName[p.ext.next];
+      if (p.ext && Array.isArray(p.ext.grep) && p.ext.grep.length) e.grep = p.ext.grep.map(function (r) { return { grep: r.re, character_style: csName[r.cs] || r.cs }; });
       return e;
     });
     o.character_styles = (doc.cstyles || []).map(function (c) {
       var e = { name: csName[c.id] };
-      ["b", "i", "u", "size", "color", "caps", "track"].forEach(function (k) { if (c[k] !== undefined && c[k] !== "" && c[k] !== 0) e[k] = c[k]; });
+      if (c.base && csName[c.base]) e.based_on = csName[c.base];
+      ["font", "b", "i", "u", "size", "caps", "track"].forEach(function (k) { if (c[k] !== undefined && c[k] !== "" && c[k] !== 0) e[k] = c[k]; });
+      if (c.ext && c.ext.fam) e.family = c.ext.fam;
+      styleLook(c, e);
+      if (!e.color && c.color) e.color = c.color;
       return e;
     });
     o.masters = (doc.masters || []).map(function (m) { return msName[m.id]; });
@@ -511,6 +528,31 @@
       if (st.keep === "on" || st.keep === "off") { var kv2 = st.keep === "on" ? 1 : 0; if (x.kwn !== kv2) { x.kwn = kv2; n = 1; } }
       if (st.brk) { var bv = st.brk === "any" ? "" : st.brk; if ((x.brk || "") !== bv) { x.brk = bv; n = 1; } }
       if (st.hyph === "on" || st.hyph === "off") { var hv = st.hyph === "on" ? 1 : 0; if (x.hyph !== hv) { x.hyph = hv; n = 1; } }
+      // E4: GREP styles (ext.grep [{ re, cs }] ≤ 10, LY-W5a) and the next style (ext.next)
+      var note = function (k) { if (env && env.notes && env.notes.indexOf(k) < 0) env.notes.push(k); };
+      if (st.grep_clear && x.grep) { delete x.grep; n = 1; }
+      if (st.grep && st.grep_cs) {
+        var gcs = styleNamed(doc.cstyles, st.grep_cs);
+        if (!gcs) note("noStyle");
+        else {
+          var rules = (Array.isArray(x.grep) ? x.grep : []).filter(function (r) { return r && r.re !== st.grep; }).concat([{ re: String(st.grep), cs: gcs.id }]).slice(-10);
+          if (JSON.stringify(rules) !== JSON.stringify(x.grep || [])) { x.grep = rules; n = 1; }
+        }
+      }
+      if (st.next) {
+        if (/^none$/i.test(st.next)) { if (x.next) { delete x.next; n = 1; } }
+        else {
+          var nx = styleNamed(doc.pstyles, st.next);
+          if (!nx || nx.id === "ps-base" || nx.id === cur.id) note("noStyle");
+          else if (x.next !== nx.id) { x.next = nx.id; n = 1; }
+        }
+      }
+    }
+    // E4: small capitals and super- or subscript (ext.sc, ext.pos: text.js famOf)
+    if (st.smallcaps === "on" || st.smallcaps === "off") { var scv = st.smallcaps === "on" ? 1 : 0; if (x.sc !== scv) { x.sc = scv; n = 1; } }
+    if (st.position) {
+      if (st.position === "normal") { if (x.pos) { delete x.pos; n = 1; } }
+      else if (x.pos !== st.position) { x.pos = st.position; n = 1; }
     }
     if (Object.keys(x).length) cur.ext = x;
     if (n) M.touch(cur, now);
