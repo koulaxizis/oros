@@ -1,14 +1,18 @@
 // ============================================================
 // orOS Atelier — cutout.js: remove a picture's background (v1.0.0)
 // On the device, no key, no upload: the U²-Net "u2netp" model
-// (Apache-2.0, vendor/u2netp/) runs in ONNX Runtime Web (MIT,
-// vendor/ort/, WebAssembly, one thread). The model finds the main
+// (Apache-2.0; rembg's ONNX copy, kept unchanged in our own
+// koulaxizis/oros-models-vision on GitHub Pages and checked against the
+// SHA-256 below) runs in ONNX Runtime Web (MIT, vendor/ort/,
+// WebAssembly, one thread). The model finds the main
 // subject; everything else becomes transparent.
 //   - the files (about 16 MB) are fetched once, on the first use,
 //     and kept in this app's IndexedDB "oros-atelier-ai" (the
 //     service worker's caches are renewed on every release), so it
 //     works offline from then on
 //   - pure steps (prep / toMask / alphaFor) are unit-tested in node
+//   - a file spec with sha (SHA-256) is kept only when it matches
+//     (Photo Lab's Enlarge with AI model, from oros-models-vision)
 // Exposes window.AtelierCutout (browser) or module.exports.
 // ============================================================
 (function (root) {
@@ -20,8 +24,15 @@
     js:   "../vendor/ort/ort.wasm.min.js",
     mjs:  "../vendor/ort/ort-wasm-simd-threaded.mjs",
     wasm: "../vendor/ort/ort-wasm-simd-threaded.wasm",
-    model: "../vendor/u2netp/u2netp.onnx"
+    model: "https://koulaxizis.github.io/oros-models-vision/u2netp/u2netp.onnx"
   };
+  // size = bytes, sha = SHA-256 of the model files (oros-models-vision
+  // index.json); a downloaded file is kept only when it matches.
+  var SUMS = {
+    "u2netp.onnx": { size: 4574861, sha: "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8" },
+    "migan512.onnx": { size: 26639447, sha: "8cf778c94b2b20d93ee7dca47d85468e71f2d6a07f0f91323d3b886d1ef69ab1" }
+  };
+  function sumOf(url) { return SUMS[String(url).split("/").pop()] || null; }
   var FILES_VER = "ort1.22.0-u2netp";           // a new value fetches them again
   var APPROX_MB = 16;
   var LO = 0.12, SPAN = 0.76;                   // the soft edge: below LO gone, above LO + SPAN kept
@@ -98,7 +109,7 @@
     return n ? kept / n : 0;
   }
 
-  var pure = { S: S, LO: LO, prep: prep, toMask: toMask, alphaFor: alphaFor, applyAlpha: applyAlpha, FILES: FILES, APPROX_MB: APPROX_MB };
+  var pure = { S: S, LO: LO, prep: prep, toMask: toMask, alphaFor: alphaFor, applyAlpha: applyAlpha, FILES: FILES, APPROX_MB: APPROX_MB, SUMS: SUMS, sumOf: sumOf };
   if (typeof module !== "undefined" && module.exports) { module.exports = pure; return; }
 
   // ---------- Files (IndexedDB) ----------
@@ -131,7 +142,11 @@
   // shared by every picture tool, so it downloads once for all.
   function list(urls, v) {
     var o = {};
-    Object.keys(urls).forEach(function (k) { o[k] = { url: urls[k], v: v }; });
+    Object.keys(urls).forEach(function (k) {
+      o[k] = { url: urls[k], v: v };
+      var c = sumOf(urls[k]);                   // our model copies carry their SHA-256
+      if (c) o[k].sha = c.sha;
+    });
     return o;
   }
   var CUT_FILES = list(FILES, FILES_VER);
@@ -162,6 +177,19 @@
       return pump();
     });
   }
+  // A file whose spec has a sha (SHA-256, hex) is kept only when its
+  // bytes match it; otherwise the download fails with "hash" (and
+  // nothing is stored). No Web Crypto (not a secure page) = no check
+  // possible = fails too.
+  function checkSha(blob, want) {
+    var sub = root.crypto && root.crypto.subtle;
+    if (!sub) return Promise.reject(new Error("hash"));
+    return blob.arrayBuffer().then(function (buf) { return sub.digest("SHA-256", buf); }).then(function (h) {
+      var hex = Array.prototype.map.call(new Uint8Array(h), function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join("");
+      if (hex !== String(want).toLowerCase()) throw new Error("hash");
+      return blob;
+    });
+  }
   // → { name: Blob } for every file. onProgress(0..1) while downloading
   // (mb: about how much a first download is).
   function filesOf(spec, mb, onProgress, signal) {
@@ -174,6 +202,8 @@
             done += n;
             if (onProgress) onProgress(Math.min(0.99, done / total));
           }, signal).then(function (blob) {
+            return spec[name].sha ? checkSha(blob, spec[name].sha) : blob;
+          }).then(function (blob) {
             got[name] = blob;
             return tx("readwrite", function (s) { s.put({ v: spec[name].v, blob: blob }, name); }).catch(function () {});
           });
@@ -275,6 +305,7 @@
     S: S, prep: prep, toMask: toMask, alphaFor: alphaFor, applyAlpha: applyAlpha,
     LO: LO, ready: ready, cut: cut, forget: forget, APPROX_MB: APPROX_MB,
     // for the other picture tools (inpaint.js)
-    FILES: FILES, FILES_VER: FILES_VER, list: list, readyOf: readyOf, sessionOf: sessionOf, scaled: scaled
+    FILES: FILES, FILES_VER: FILES_VER, list: list, readyOf: readyOf, sessionOf: sessionOf, scaled: scaled,
+    filesOf: filesOf   // Photo Lab's Enlarge with AI (its own worker runs the model)
   };
 })(typeof window !== "undefined" ? window : this);

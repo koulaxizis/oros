@@ -139,6 +139,7 @@
       fill: { tol: 32, contiguous: true, opacity: 100, all: false },
       wand: { tol: 32, contiguous: true, all: false },
       quick: { size: 20, tol: 40, all: false },
+      smart: { part: false },
       gradient: { type: "linear", opacity: 100, toClear: false },
       shape: { id: "rect", noFill: false, stroke: false, sw: 8 },
       rulers: false, guides: true, grid: false, gridSize: 50, snap: true,
@@ -236,6 +237,7 @@
 
   // ---------- Undo plumbing ----------
   PL.pushStep = function (step) {
+    if (PL.view && PL.view.beforeStep) PL.view.beforeStep(step);   // PL-CMP: "before" = as opened
     st.hist.push(step);
     if (st.hist.dropped()) PL.toast(PL.t("msg.histDropped"));
     PL.emit("history");
@@ -429,7 +431,7 @@
     st.doc = doc; st.surfaces = surfaces || {};
     st.active = doc.layers.length ? doc.layers[doc.layers.length - 1].id : null;
     st.sel = null; st.hist.clear(); st.dirty = false; st.missing = 0;
-    PL.view.resetCaches(); PL.view.selChanged();
+    PL.view.resetCaches(); PL.view.selChanged(); PL.view.newBefore();
   }
   PL.showEditor = function () {
     document.body.classList.add("editing");
