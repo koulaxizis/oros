@@ -91,3 +91,17 @@ test("localctx: the Assistant sends a local model the lean tools and says when i
     assert.ok(read("i18n/de/assistant.js").includes('"' + k + '"'), k + " in DE");
   });
 });
+
+test("localctx: Greek actions go to the model for actions, with or without accents", () => {
+  ["Βάλε τις κάρτες στο label Εντυπο", "βαλε τις καρτες στο label", "ΠΡΟΣΘΕΣΕ γάλα", "αλλαξε την ημερομηνια",
+   "Μετέφερε την κάρτα στη στήλη Τέλος", "διέγραψε το ραντεβού", "ολοκληρωσε την εργασια", "Αρχειοθέτησε τον πίνακα"]
+    .forEach((x) => assert.equal(C.needsTools(x), true, x));
+  ["Τι έχω αύριο;", "πες μου ένα ανέκδοτο", "Ποιες κάρτες έχει η στήλη Επικοινωνία;"]
+    .forEach((x) => assert.equal(C.needsTools(x), false, x));
+});
+
+test("localctx: a follow-up to the model for actions stays with it", () => {
+  const src = read("assistant/assistant.js");
+  assert.match(src, /prev = !!c\.msgs\[j\]\.tools \|\| \(tmAnswered\(c\.msgs\[j\]\) && C\.needsTools\(askedBefore\(c, j\)\)\)/);
+  assert.match(src, /return !!\(pc\.nt && pc\.tm && m\.model === pc\.tm && m\.prov === pid\);/);
+});

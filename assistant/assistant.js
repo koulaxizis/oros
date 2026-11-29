@@ -2279,13 +2279,27 @@
     if (!data.set.auto) return false;
     return turnNeeds(c);
   }
+  // The user's message the answer at index j replied to.
+  function askedBefore(c, j) {
+    for (var k = j - 1; k >= 0; k--) if (c.msgs[k].r === "user" && !c.msgs[k].cont) return c.msgs[k].text || "";
+    return "";
+  }
+  function tmAnswered(m) {
+    var pid = curProv(), P = C.PROVIDERS[pid];
+    if (!P || !P.local || !m || !m.model) return false;
+    var pc = useConf(pid);
+    return !!(pc.nt && pc.tm && m.model === pc.tm && m.prov === pid);
+  }
   function turnNeeds(c) {
     if (data.set.chat || !c) return false;
     var i = c.msgs.length - 1;
     while (i >= 0 && !(c.msgs[i].r === "user" && !c.msgs[i].cont)) i--;
     var u = i >= 0 ? c.msgs[i] : null, prev = false;
     for (var j = i - 1; j >= 0; j--) {
-      if (c.msgs[j].r === "asst") { prev = !!c.msgs[j].tools; break; }
+      // the last answer acted, or the model for actions answered a
+      // request to act (a follow-up such as "Έγινε;" stays with it once,
+      // AS-LOCAL-CTX)
+      if (c.msgs[j].r === "asst") { prev = !!c.msgs[j].tools || (tmAnswered(c.msgs[j]) && C.needsTools(askedBefore(c, j))); break; }
       if (c.msgs[j].r === "user" && !c.msgs[j].cont) break;
     }
     return !!u && C.needsTools(u.text, { web: !!data.set.web, prev: prev, brief: !!u.brief });

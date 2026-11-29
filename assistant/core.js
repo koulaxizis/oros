@@ -721,12 +721,15 @@
   // used tools or cards, brief: a Briefing }
   var NEED_ACT = /\b(add|create|make|new|remind|schedule|book|set up|change|edit|update|rename|move|delete|remove|mark|save|send|log|track|plan)\b|πρόσθ|προσθ|φτιάξ|δημιούργ|κλείσε|όρισε|θύμισ|υπενθύμ|άλλαξ|διόρθωσ|μετακίν|μετονόμ|σβήσ|διάγραψ|σημείωσ|αποθήκευσ|βάλε|καταχώρ|στείλ|προγραμμάτισ|hinzuf|füge|erstell|erinner|änder|lösch|verschieb|speicher|eintrag|trag .* ein|plane/i;
   var NEED_WEB = /\b(search|look up|google|latest|news|today|tonight|price|weather|score|who won|current)\b|ψάξ|ψάχ|βρες|αναζήτ|ειδήσ|νέα |σήμερα|απόψε|τιμή|καιρ|ποιος κέρδισε|τρέχουσ|such|aktuell|nachricht|heute|preis|wetter/i;
+  // Greek typed with or without accents (folded: lower case, no
+  // accents, σ for ς), and the verbs NEED_ACT leaves out (AS-LOCAL-CTX).
+  var NEED_ACT_EL = /προσθ|φτιαξ|δημιουργ|κλεισε|ορισε|θυμισ|υπενθυμ|αλλαξ|διορθωσ|μετακιν|μεταφερ|μετεφερ|μετονομ|σβησ|διαγραψ|διεγραψ|αφαιρεσ|βγαλε|σημειωσε|αποθηκευσ|βαλε|καταχωρ|στειλ|προγραμματισ|ενημερωσ|ολοκληρωσ|τσεκαρ|ακυρωσ|αρχειοθετ|κανε το|κανε τισ|κανε τα|κανε την|κανε τον/;
   function needsTools(text, o) {
     o = o || {};
     if (o.brief) return false;
     if (o.prev) return true;
     var t = String(text || "");
-    if (NEED_ACT.test(t)) return true;
+    if (NEED_ACT.test(t) || NEED_ACT_EL.test(fold(t))) return true;
     return !!o.web && NEED_WEB.test(t);
   }
   // The provider for one call: the first in chainOrder(d) that is
