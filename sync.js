@@ -2519,6 +2519,42 @@
     markDirty();
     return true;
   }
+  // SY-CA (2026-11-28): an app never opened on this device keeps the
+  // cloud's copy of its data in the mailbox (carry), not under its own
+  // key, so a reader of the key (orOS Gate, the Assistant, search) saw
+  // nothing: Chris's PC orOS answered Gate with 0 issued invoices while
+  // its mailbox held all 52 (recorded on 11-18 from another device).
+  // carryAdopt moves that copy to the app's key, as the app's first
+  // opening with no data here would (mergeless restore), and keeps the
+  // slice as a closed-app proxy from then on. The copy is what the
+  // cloud last gave, so its baseline is recorded: the slice is clean,
+  // later cloud changes apply as for any closed app, nothing is pushed.
+  // Only for a slice unknown here, with no local data under the key;
+  // the mailbox entry is consumed only after the key was written.
+  // → true when the data was moved.
+  function carryAdopt(storageKey) {
+    var name = sliceNameOfKey(storageKey);
+    if (!name || RETIRED_SLICES[name] || slices[name]) return false;
+    var reg = readJson(SLICES_KEY) || {};
+    if (reg[name] !== undefined) return false;          // known here: not a stranger's mailbox entry
+    var have = null;
+    try { have = localStorage.getItem(storageKey); } catch (e) { return false; }
+    if (have !== null) return false;                    // data here: adoptKey's case, never overwritten
+    var carry = readCarry();
+    if (!carry || carry[name] === undefined || carry[name] === null) return false;
+    var data = carry[name], str = JSON.stringify(data);
+    try { writeJsonStrict(storageKey, data); }
+    catch (e) {
+      if (!freeDeviceCaches()) return false;            // full store: the mailbox keeps it
+      try { writeJsonStrict(storageKey, data); } catch (e2) { return false; }
+    }
+    persistSliceEntry(name, storageKey);
+    slices[name] = makeProxySlice(storageKey);
+    recordBaseline(name, str);
+    delete carry[name];
+    writeCarry(carry);
+    return true;
+  }
   function persistSliceEntry(name, storageKey) {
     var reg = readJson(SLICES_KEY) || {};
     reg[name] = storageKey;
@@ -4826,6 +4862,7 @@
   window.orosSync = {
     carryPeek:          carryPeek,        // SY-Z
     carryDrop:          carryDrop,
+    carryAdopt:         carryAdopt,       // SY-CA: (storageKey) the mailbox copy of an app never opened here → its key
     carrySizes:         carrySizes,
     _lz:                { pack: lzPack, unpack: lzUnpack },   // tests
     // Lifecycle

@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.47.02
+- **Claude and the Assistant see apps you never opened on that device.** Data of an app you never opened on a device waited in the sync mailbox there, so orOS Gate and the Assistant on that device saw nothing (for example 0 invoices in Billing on the computer that answers Claude, while all of them were synced). Now they take that synced copy into the app before they read it. Nothing is lost or changed on your other devices.
+
 ## Version 9.47.01
 - **orOS for Mac on the download page.** The [download page](https://useoros.online/download/#mac) now has an orOS for Mac card (macOS 11 or later, Apple Silicon and Intel): what it is, how to open it the first time (it has no Apple signature, so macOS asks once), the one-line Terminal install and what is not on the Mac yet. It shows "Coming soon" until the next orOS Portable release carries the Mac files. On iPhone and iPad, orOS stays a web app: Share › Add to Home Screen.
 
