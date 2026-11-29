@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 53587 of 53636 (99%)
+- Strings: 53606 of 53655 (99%)
 - Help pages: 164 of 164 (100%)
 - Shown in the language list: yes
 
@@ -61,7 +61,7 @@ en and el); translators change them there, not in a pack.
 | feeds | 100% | 329 / 329 |
 | fieldwarden | 100% | 330 / 330 |
 | fileopen | 100% | 6 / 6 |
-| files | 99% | 997 / 1005 (25 in the code) |
+| files | 99% | 1010 / 1018 (25 in the code) |
 | fitness | 100% | 445 / 445 |
 | flashcards | 100% | 263 / 263 |
 | flow | 100% | 75 / 75 |
@@ -82,7 +82,7 @@ en and el); translators change them there, not in a pack.
 | jigsaw | 100% | 90 / 90 |
 | kanban | 97% | 379 / 387 |
 | labels | 100% | 88 / 88 |
-| layout | 100% | 2033 / 2033 |
+| layout | 100% | 2035 / 2035 |
 | library | 100% | 330 / 330 |
 | lighthouse | 100% | 215 / 215 |
 | lightsout | 100% | 52 / 52 |
@@ -142,7 +142,7 @@ en and el); translators change them there, not in a pack.
 | settings | 100% | 2162 / 2162 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1717 / 1717 |
+| shell | 100% | 1718 / 1718 |
 | shop | 100% | 102 / 102 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
@@ -186,7 +186,7 @@ en and el); translators change them there, not in a pack.
 | wiki | 100% | 404 / 404 |
 | wordle | 100% | 77 / 77 |
 | wordsearch | 100% | 112 / 112 |
-| writer | 100% | 601 / 601 |
+| writer | 100% | 604 / 604 |
 | xeri | 100% | 108 / 108 |
 | zen | 100% | 91 / 91 |
 
