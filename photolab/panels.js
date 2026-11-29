@@ -73,6 +73,24 @@
   // ---------- Generic dialog (R32: centred) ----------
   // o = { title, body: [nodes], ok: label, onOk() → false keeps it open,
   //       onCancel(), extra: [buttons] }
+  // FACE-BLUR: photolab/faces.js loads on its first use (first-open budget).
+  var facesP = null;
+  function facesRun(kind) {
+    if (PL.faces) { PL.faces.run(kind); return; }
+    if (!facesP) {
+      facesP = new Promise(function (ok, fail) {
+        var v = (document.querySelector('script[src*="app.js?v="]') || {}).src || "";
+        var m = v.match(/[?&]v=([^&#]+)/);
+        var s = document.createElement("script");
+        s.src = "faces.js" + (m ? "?v=" + m[1] : "");
+        s.onload = function () { if (PL.faces) ok(); else fail(new Error("faces")); };
+        s.onerror = function () { fail(new Error("faces")); };
+        document.head.appendChild(s);
+      });
+      facesP.catch(function () { facesP = null; });
+    }
+    facesP.then(function () { PL.faces.run(kind); }, function () { PL.toast(t("msg.facesFail", { why: t("subject.noLoader") })); });
+  }
   PL.dialog = function (o) {
     var d = el("dialog", "dlg" + (o.wide ? " wide" : ""));
     var f = el("form", "dlg-form");
@@ -971,7 +989,7 @@
       { id: "invertSel", k: "Ctrl+Shift+I", run: function () { ops().invertSel(); }, on: hasSel },
       { id: "selSubject", run: function () { PL.subject.run("select"); }, on: has },
       { id: "selDepth", run: function () { PL.subject.runPortrait("select"); }, on: has },
-      { id: "selFaces", run: function () { PL.faces.run("select"); }, on: has },
+      { id: "selFaces", run: function () { facesRun("select"); }, on: has },
       { id: "selLayer", run: function () { ops().selectLayerPixels(); }, on: has },
       { id: "colorRange", run: colorRangeDialog, on: has },
       { id: "saveSel", run: saveSelDialog, on: hasSel },
@@ -1007,7 +1025,7 @@
       { id: "fMedian", run: function () { adjustDialog("median"); }, on: has },
       "-",
       { id: "fPixelate", run: function () { adjustDialog("pixelate"); }, on: has },
-      { id: "fBlurFaces", run: function () { PL.faces.run("blur"); }, on: has },
+      { id: "fBlurFaces", run: function () { facesRun("blur"); }, on: has },
       { id: "fEmboss", run: function () { adjustDialog("emboss"); }, on: has },
       { id: "fEdges", run: function () { quickFilter("edges"); }, on: has },
       { id: "fVignette", run: function () { adjustDialog("vignette"); }, on: has }
