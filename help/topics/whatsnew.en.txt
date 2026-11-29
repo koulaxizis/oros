@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.47.01
+- **orOS for Mac on the download page.** The [download page](https://useoros.online/download/#mac) now has an orOS for Mac card (macOS 11 or later, Apple Silicon and Intel): what it is, how to open it the first time (it has no Apple signature, so macOS asks once), the one-line Terminal install and what is not on the Mac yet. It shows "Coming soon" until the next orOS Portable release carries the Mac files. On iPhone and iPad, orOS stays a web app: Share › Add to Home Screen.
+
 ## Version 9.47.00
 - **orOS notifications on your computer's own notifications.** While orOS runs on your computer with its icon in the tray, a notification you are not looking at also appears as a Windows 10/11 or Linux notification; click it to open that app. Private apps (Passwords, One-Sentence Diary, Mood, Cycle, Health, Baby, Mail, Assistant, Workouts) and locked apps show only "New notification" there, unless you allow their text. New in Settings › Notifications: `On the device's notifications`, `Text of private apps on the device`, and `Reminders with orOS closed (this computer)`, off by default. The tray part comes with the next orOS Setup. See [Notifications](help:t/notifications).
 
