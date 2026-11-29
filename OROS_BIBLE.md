@@ -14864,3 +14864,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** sync.js, gate/gate.js, assistant/assistant.js, tests/sync-carry-adopt.test.js (new); whatsnew EN/EL; shell.js.
 - **Tests:** full suite; tests/sync-carry-adopt.test.js (move and consume, clean afterwards with a later change from another device and a reboot, no overwrite of local data, known slice left alone, Gate/Assistant call sites).
 - **Not tested:** the real Gate host after this version (Chris already opened Billing there), real phone, Safari. Note: `oros-gate-changes` keeps 100 entries, so change_history cannot show older records.
+
+### 2026-11-29 — 9.47.03 — Mail: 127.0.0.1 fills in Proton Mail Bridge's servers (MAIL-LOCAL, #1352)
+- **Why:** Chris's first real Bridge try (2026-11-28): his Proton address is on his own domain, so no preset applied, and the old Mail on his PC had no 1143/1025 (he was sent an update through Gate).
+- **What:** in the account dialog, 127.0.0.1/localhost in either server field, or port 1143/1025, sets both servers to 127.0.0.1:1143/1025 STARTTLS with the Bridge hint; IMAP back to a name restores 993 and SMTP to that name with 465. Submit rules unchanged.
+- **Files:** mail/mail.js, whatsnew EN/EL, shell.js, OROS_BIBLE.md.
+- **Tests:** `node --test tests/mail*.test.js`; Playwright Chromium on /mail/?standalone with an own-domain address.
+- **Not tested:** a real Bridge (Chris).
