@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "9.18.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "9.43.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -1090,14 +1090,20 @@
     var C = wpVizCtl;
     if (!C) return;
     var covered = wpVizCovered();
-    var p = covered ? null : wpVizPlaying();
+    var on = wpVizPlaying();
+    var p = covered ? null : on;
     // MU-VIZ-BEAT: with nothing playing the wallpaper already listens to
     // Music (nothing is read until a song plays), so the first song
     // that streams is asked about before it starts and can move the
     // light from its first beat.
+    // VIZ-HIDDEN (Chris 2026-11-28): it keeps listening while covered
+    // (another window in front, the tab hidden, an app open): a song
+    // that starts meanwhile must load readable, because a stream is
+    // never reloaded for the light afterwards. Listening reads nothing:
+    // no frames are drawn while covered.
     var mu = hostApi(window.__orosMusicHost);
-    var pre = !p && !covered && mu && typeof mu.viz === "function" && typeof mu.vizFrame === "function" ? { id: "music", h: mu } : null;
-    wpVizListen(p || pre);
+    var pre = !on && mu && typeof mu.viz === "function" && typeof mu.vizFrame === "function" ? { id: "music", h: mu } : null;
+    wpVizListen(on || pre);
     var was = C.playing;
     C.playing = !!p;
     // MU-VIZ-BEAT: playing with no sound to read (a stream whose server
@@ -6396,11 +6402,129 @@
     home: function () { if (state.running) returnToDesktop(); },
     open: function (id) { openAppById(id); }
   };
+  // ---------- Search by meaning (MEANING-1) ----------
+  // semantic.js (with semantic-core.js and modelfetch.js) loads only
+  // when the switch in Settings › Language & search is on, never at
+  // boot otherwise. Its index covers MEANING_APPS whose search is on
+  // and that no app lock hides; it is built from the providers' every-
+  // item answers (ctx.words empty), a few items at a time when the page
+  // is idle. Results show under the word results ("By meaning") and
+  // reach the Assistant through orosAssistSearch(q, ids, { meaning }).
+  var MEANING_APPS = ["notes", "mail", "files", "feeds"];
+  var meaningLoading = null, meaningTimer = null, meaningLast = 0;
+  function meaningOn() {
+    try { var p = JSON.parse(localStorage.getItem("oros-meaning-prefs") || "null"); return !!(p && p.on === true); }
+    catch (e) { return false; }
+  }
+  function meaningLoad() {
+    if (window.orosMeaning) return Promise.resolve(window.orosMeaning);
+    if (!meaningLoading) {
+      meaningLoading = Promise.all([
+        window.OrosModelFetch ? null : recScript("modelfetch.js"),
+        window.OrosSemanticCore ? null : recScript("semantic-core.js")
+      ]).then(function () {
+        return window.orosMeaning ? null : recScript("semantic.js");
+      }).then(function () {
+        if (!window.orosMeaning) throw new Error("semantic");
+        return window.orosMeaning;
+      }, function (e) { meaningLoading = null; throw e; });
+    }
+    return meaningLoading;
+  }
+  window.orosMeaningLoad = meaningLoad;     // Settings › Language & search
+  window.orosMeaningSync = function () { meaningLast = 0; meaningSync(); };
+  // The meaning apps this search may read: installed, search on, not locked.
+  function meaningAllowed(ids) {
+    var want = {};
+    (ids || MEANING_APPS).forEach(function (id) { want[String(id)] = true; });
+    return searchApps().filter(function (a) {
+      return want[a.id] && MEANING_APPS.indexOf(a.id) >= 0 && !a.alias && searchEnabled(a.id) && !appLockSet(a.id);
+    });
+  }
+  // Every item of these apps: [{ id, hits }] (an app that fails or
+  // takes over 8 s is left out, and keeps its index entries).
+  function meaningLists(apps) {
+    var S = window.orosSearch;
+    if (!S || !apps.length) return Promise.resolve([]);
+    if (!searchReader) searchReader = S.makeReader(localStorage);
+    var allow = {};
+    apps.forEach(function (a) { allow[a.id] = true; });
+    return S.load(apps, APP_VERSION).then(function () {
+      var ctx = { q: "", words: [], fold: S.fold, lang: langBase(), code: state.lang, limit: 5000, readJSON: searchReader };
+      return Promise.all((window.orosSearchProviders || []).filter(function (pv) {
+        return pv && typeof pv.search === "function" && allow[pv.id];
+      }).map(function (pv) {
+        var out;
+        try { out = pv.search(ctx); } catch (e) { out = null; }
+        return Promise.race([Promise.resolve(out), new Promise(function (r) { setTimeout(function () { r(null); }, 8000); })])
+          .then(function (list) {
+            if (!Array.isArray(list)) return null;
+            return { id: pv.id, hits: list.map(S.cleanHit).filter(Boolean).slice(0, 5000) };
+          }, function () { return null; });
+      }));
+    }).then(function (l) { return l.filter(Boolean); });
+  }
+  // One index round; more rounds follow while items are left.
+  function meaningSync() {
+    clearTimeout(meaningTimer);
+    meaningTimer = null;
+    if (!meaningOn() || document.hidden) return;
+    meaningLast = Date.now();
+    meaningLoad().then(function (M) {
+      if (M.busy()) return null;
+      return M.ready().then(function (ok) {
+        if (!ok) return null;
+        return meaningLists(meaningAllowed()).then(function (lists) { return M.sync(lists); });
+      });
+    }).then(function (r) {
+      if (r && r.left > 0) meaningTimer = setTimeout(meaningSync, 3000);
+    }, function () {});
+  }
+  function meaningSoon() {
+    if (meaningOn() && !meaningTimer && Date.now() - meaningLast > 60000) meaningTimer = setTimeout(meaningSync, 5000);
+  }
+  if (meaningOn()) setTimeout(meaningSync, 45000);
+  setInterval(function () { if (meaningOn() && Date.now() - meaningLast > 600000) meaningSync(); }, 120000);
+  // Meaning hits as search groups { id, total, hits, meaning: true },
+  // the hits exactly as the providers gave them, best first.
+  function meaningFind(q, ids) {
+    if (!meaningOn() || String(q || "").trim().length < 3) return Promise.resolve([]);
+    var apps = meaningAllowed(ids);
+    if (!apps.length) return Promise.resolve([]);
+    return meaningLoad().then(function (M) {
+      return M.ready().then(function (ok) {
+        if (!ok) return [];
+        return Promise.all([M.search(String(q), apps.map(function (a) { return a.id; })), meaningLists(apps)]).then(function (r) {
+          var byKey = {};
+          r[1].forEach(function (g) { g.hits.forEach(function (h) { byKey[g.id + "\n" + h.id] = h; }); });
+          var groups = {}, order = [];
+          r[0].forEach(function (x) {
+            var h = byKey[x.app + "\n" + x.k];
+            if (!h) return;
+            if (!groups[x.app]) { groups[x.app] = { id: x.app, total: 0, hits: [], best: x.s, meaning: true }; order.push(x.app); }
+            var hit = JSON.parse(JSON.stringify(h));
+            hit.score = Math.round(x.s * 1000) / 1000;
+            hit.snippet = window.orosSearch.snippet(hit.text, []);
+            groups[x.app].hits.push(hit);
+            groups[x.app].total++;
+          });
+          meaningSoon();
+          return order.map(function (id) { return groups[id]; });
+        });
+      });
+    }).catch(function () { return []; });
+  }
+
   window.orosAssistSearch = function (q, ids, opts) {
     var S = window.orosSearch;
     if (!S) return Promise.resolve([]);
     var allow = {};
     (Array.isArray(ids) ? ids : []).forEach(function (id) { if (!appLockSet(String(id))) allow[String(id)] = true; });   // APPLOCK-1: never a locked app
+    // { meaning: true } (MEANING-1): the items that mean what q says,
+    // from the same allowed apps (only those in the meaning index).
+    if (opts && opts.meaning) {
+      return meaningFind(q, Object.keys(allow)).then(function (g) { return JSON.parse(JSON.stringify(g)); });
+    }
     var apps = searchApps().filter(function (a) { return allow[a.id]; });
     if (!apps.length) return Promise.resolve([]);
     if (!searchReader) searchReader = S.makeReader(localStorage);
@@ -7231,6 +7355,19 @@
           if (token !== searchToken) return;          // a newer query won
           searchRes = { q: q, groups: groups, pending: false, at: Date.now() };
           renderResults();
+          // MEANING-1: the items that mean the same, under the word hits.
+          if (meaningOn()) {
+            meaningFind(q).then(function (mg) {
+              if (token !== searchToken || searchRes.q !== q) return;
+              var seen = {};
+              (searchRes.groups || []).forEach(function (g) { g.hits.forEach(function (h) { seen[g.id + "\n" + h.id] = true; }); });
+              var flat = [];
+              mg.forEach(function (g) { g.hits.forEach(function (h) { if (!seen[g.id + "\n" + h.id]) flat.push({ id: g.id, hit: h }); }); });
+              flat.sort(function (a, b) { return b.hit.score - a.hit.score; });
+              searchRes.meaning = flat.slice(0, 6);
+              if (flat.length) renderResults();
+            });
+          }
         }, function () {
           if (token !== searchToken) return;
           searchRes = { q: q, groups: [], pending: false, at: Date.now() };
@@ -7272,10 +7409,13 @@
       }
       var groups = (searchRes.groups || []).slice();
       if (!groups.length) {
-        var none = document.createElement("div");
-        none.className = "menu-empty menu-search-none";
-        none.textContent = window.t("search.none");
-        host.appendChild(none);
+        if (!(searchRes.meaning && searchRes.meaning.length)) {   // MEANING-1: no "nothing" over meaning hits
+          var none = document.createElement("div");
+          none.className = "menu-empty menu-search-none";
+          none.textContent = window.t("search.none");
+          host.appendChild(none);
+        }
+        appendMeaning(host);
         appendAsk(host, q);
         return;
       }
@@ -7366,7 +7506,52 @@
         wrap.setAttribute("data-app", g.id);
         host.appendChild(wrap);
       });
+      appendMeaning(host);
       appendAsk(host, q);
+    }
+
+    // MEANING-1: "By meaning", the items that say the same thing in
+    // other words (not already among the word hits). Plain text only.
+    function appendMeaning(host) {
+      var list = searchRes.meaning;
+      if (!Array.isArray(list) || !list.length) return;
+      var byId = {};
+      state.apps.forEach(function (a) { byId[a.id] = a; });
+      var wrap = document.createElement("div");
+      wrap.className = "menu-category menu-hit-group menu-meaning";
+      var h = document.createElement("h4");
+      h.className = "menu-hit-app";
+      var ht = document.createElement("span");
+      ht.textContent = window.t("search.meaning");
+      h.appendChild(ht);
+      wrap.appendChild(h);
+      list.forEach(function (x) {
+        var hit = x.hit, b = document.createElement("button");
+        b.type = "button";
+        b.className = "menu-item menu-hit";
+        var top = document.createElement("span");
+        top.className = "menu-hit-top";
+        var tt = document.createElement("span");
+        tt.className = "menu-hit-title";
+        tt.textContent = hit.title;
+        top.appendChild(tt);
+        var w = document.createElement("span");
+        w.className = "menu-hit-when";
+        var k = "app." + x.id, v = window.t(k);
+        w.textContent = v === k ? ((byId[x.id] && byId[x.id].name) || x.id) : v;
+        top.appendChild(w);
+        b.appendChild(top);
+        if (hit.snippet) {
+          var sn = document.createElement("span");
+          sn.className = "menu-hit-snip";
+          sn.textContent = hit.snippet;
+          b.appendChild(sn);
+        }
+        b.addEventListener("click", function () { openSearchHit(x.id, hit); });
+        wrap.appendChild(b);
+      });
+      wrap.setAttribute("data-app", "meaning");
+      host.appendChild(wrap);
     }
 
     renderCmdRow();
@@ -8048,6 +8233,10 @@
     return {
       f: f,
       ex: ex,
+      // FWD-1: where a newer orOS put its fields, so this one writes
+      // them back in the same places (the engine compares the JSON
+      // text: another key order would read as a change, an upload).
+      ord: Object.keys(ex).length ? { body: Object.keys(x), sm: legacy ? [] : Object.keys(x.sm) } : null,
       alarms: Array.isArray(x.alarms) ? x.alarms : [],
       // Expired tombstones are dropped per side, BEFORE the union: an
       // entry that is already dead must not lend its stamp to a live
@@ -8075,6 +8264,7 @@
   var AHEAD_VMAX = 8192;         // characters of JSON per value at most
   var AHEAD_NAME_RE = /^[a-z][a-zA-Z0-9]{0,31}$/;
   var SHELL_RESERVED = ["alarms", "ver", "sm", "alarmTombs"];
+  var SHELL_AHEAD_ORD = "oros-shell-ahead-ord";   // { body:[keys], sm:[keys] } of the copy the extras came in
 
   function aheadOwn(o, k) { return !!o && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k); }
   // A field name a newer orOS may have added (not ours, not reserved).
@@ -8089,6 +8279,13 @@
     try { s = JSON.stringify(v); } catch (e) { return undefined; }
     if (typeof s !== "string" || s.length > AHEAD_VMAX) return undefined;
     return JSON.parse(s);
+  }
+  // A stored key order, checked: two short lists of field names.
+  function aheadOrd(o) {
+    function names(a) {
+      return Array.isArray(a) ? a.filter(function (k) { return typeof k === "string" && /^[A-Za-z][A-Za-z0-9]{0,31}$/.test(k); }).slice(0, 96) : [];
+    }
+    return (o && typeof o === "object") ? { body: names(o.body), sm: names(o.sm) } : null;
   }
   // Same order as shellMerge: newer stamp, then the larger JSON.
   function aheadWins(e, mine) {
@@ -8118,6 +8315,32 @@
       else localStorage.removeItem(SHELL_AHEAD_KEY);
     } catch (e) {}
   }
+  // FWD-2 (Chris 2026-11-28, proposal 5): say once, on this device
+  // only, that choices of a newer orOS arrived, with Update now. Once
+  // per set of kept fields and stamps ("oros-shell-ahead-seen"); not
+  // marked seen while the notices are not ready (the next pull tries).
+  var SHELL_AHEAD_SEEN = "oros-shell-ahead-seen";
+  function aheadNotice(ah) {
+    var keys = Object.keys(ah).sort();
+    if (!keys.length) return;
+    var sig = keys.map(function (k) { return k + ":" + ah[k].t; }).join(",");
+    try { if (localStorage.getItem(SHELL_AHEAD_SEEN) === sig) return; } catch (e) { return; }
+    var N = window.orosNotifs;
+    if (!N || typeof N.transient !== "function") return;
+    var cand = { ns: "system", title: window.t("fwd.title"), body: window.t("fwd.body") };
+    if (typeof window.orosUpdateNow === "function") {
+      cand.action = { label: window.t("update.now"), fn: function () {
+        window.orosUpdateNow(function (st, why) {
+          if (st === "checking" || typeof window.orosUpdateNowText !== "function") return;
+          try { N.transient({ ns: "system", title: window.orosUpdateNowText(st, why) }); } catch (e2) {}
+        });
+      } };
+    }
+    var id = null;
+    try { id = N.transient(cand); } catch (e3) {}
+    if (id) { try { localStorage.setItem(SHELL_AHEAD_SEEN, sig); } catch (e4) {} }
+  }
+
   // A value kept for a newer orOS that this orOS now knows (it was
   // updated, or the module that checks it has loaded): apply it as a
   // pull would, with its stamp. Never a push (the cloud has it).
@@ -8135,7 +8358,7 @@
   // `extras` (FWD-1): fields of a newer orOS, after the known ones,
   // sorted; absent when there are none, so the slice of a device
   // without them is exactly what it was before FWD-1.
-  function shellBuild(vals, stamps, alarms, tombs, extras) {
+  function shellBuild(vals, stamps, alarms, tombs, extras, ord) {
     var sm = {};
     for (var i = 0; i < SHELL_FIELDS.length; i++) sm[SHELL_FIELDS[i]] = stamps[SHELL_FIELDS[i]];
     var out = {
@@ -8158,13 +8381,29 @@
       sm:           sm,
       alarmTombs:   tombs
     };
-    if (extras) {
-      Object.keys(extras).sort().forEach(function (k) {
-        out[k] = extras[k].v;
-        sm[k] = extras[k].t;
-      });
-    }
-    return out;
+    if (!extras || !Object.keys(extras).length) return out;
+    var smx = {};
+    Object.keys(extras).forEach(function (k2) { smx[k2] = extras[k2].t; });
+    var body = {};
+    Object.keys(extras).forEach(function (k2) { body[k2] = extras[k2].v; });
+    var res = shellOrdered(out, body, ord && ord.body);
+    res.sm = shellOrdered(sm, smx, ord && ord.sm);
+    return res;
+  }
+
+  // `base` (our keys, our order) and `more` (a newer orOS's fields)
+  // laid out in the order `keys` gives; what `keys` does not name
+  // follows: ours in our order, then the rest sorted.
+  function shellOrdered(base, more, keys) {
+    var res = {};
+    (Array.isArray(keys) ? keys : []).forEach(function (k) {
+      if (typeof k !== "string" || aheadOwn(res, k)) return;
+      if (aheadOwn(base, k)) res[k] = base[k];
+      else if (aheadOwn(more, k)) res[k] = more[k];
+    });
+    Object.keys(base).forEach(function (k) { if (!aheadOwn(res, k)) res[k] = base[k]; });
+    Object.keys(more).sort().forEach(function (k) { if (!aheadOwn(res, k)) res[k] = more[k]; });
+    return res;
   }
 
   function shellSliceGet() {
@@ -8185,7 +8424,9 @@
     });
     if (drop) aheadWrite(ah);
     if (promote) aheadPromote();
-    return shellBuild(vals, stamps, alarmsCanonical(alarmsRead(), tombs, now), tombs, extras);
+    var ord = null;
+    if (extras) { try { ord = JSON.parse(localStorage.getItem(SHELL_AHEAD_ORD)); } catch (eO) {} }
+    return shellBuild(vals, stamps, alarmsCanonical(alarmsRead(), tombs, now), tombs, extras, aheadOrd(ord));
   }
 
   // mergeFn(local, remote) — symmetric: shellMerge(a, b) and
@@ -8224,7 +8465,10 @@
       });
     });
     tombs = alarmTombsLive(tombs, now);
-    return shellBuild(vals, stamps, alarmsCanonical(A.alarms.concat(B.alarms), tombs, now), tombs, extras);
+    // The order of the copy that brought them; both did: the larger
+    // key list (the same answer in both argument orders).
+    var ord = A.ord && B.ord ? (JSON.stringify(A.ord) >= JSON.stringify(B.ord) ? A.ord : B.ord) : (A.ord || B.ord);
+    return shellBuild(vals, stamps, alarmsCanonical(A.alarms.concat(B.alarms), tombs, now), tombs, extras, ord);
   }
 
   function shellSliceSet(data) {
@@ -8325,6 +8569,11 @@
     }
     Object.keys(side.ex).forEach(function (k) { ahNew[k] = side.ex[k]; });
     aheadWrite(ahNew);
+    try {
+      if (side.ord) localStorage.setItem(SHELL_AHEAD_ORD, JSON.stringify(aheadOrd(side.ord)));
+      else localStorage.removeItem(SHELL_AHEAD_ORD);
+    } catch (eOrd) {}
+    aheadNotice(ahNew);
     if (Array.isArray(data.alarms)) {
       var tombsNew = alarmTombsLive(side.tombs, nowSet);
       var keep = alarmsCanonical(side.alarms, tombsNew, nowSet);
@@ -10754,12 +11003,45 @@
         { name: "ONNX Runtime Web 1.22.0", url: "https://onnxruntime.ai/",
           by: "Microsoft Corporation", lic: "MIT",
           k: "cr.onnx-runtime" },
+        { name: "MoveNet (SinglePose Lightning)", url: "https://www.kaggle.com/models/google/movenet",
+          by: "Google", lic: "Apache-2.0",
+          k: "cr.movenet" },
+        { name: "Piper voice el_GR-joy-medium", url: "https://huggingface.co/rhasspy/piper-voices",
+          by: "Piper voices project (rhasspy) & the recordings in its model card", lic: "CC BY-NC 4.0",
+          k: "cr.piper-joy" },
+        { name: "Piper voice de_DE-thorsten-medium", url: "https://huggingface.co/rhasspy/piper-voices",
+          by: "Thorsten Müller (Thorsten-Voice) & the Piper voices project (rhasspy)", lic: "CC0",
+          k: "cr.piper-thorsten" },
+        { name: "Kokoro-82M v1.0 (voices Heart and Michael)", url: "https://huggingface.co/hexgrad/Kokoro-82M",
+          by: "hexgrad, ONNX export by onnx-community; CC BY training audio: Koniwa, SIWIS", lic: "Apache-2.0",
+          k: "cr.kokoro" },
+        { name: "misaki English dictionaries", url: "https://github.com/hexgrad/misaki",
+          by: "hexgrad", lic: "Apache-2.0",
+          k: "cr.misaki" },
         { name: "U²-Net (u2netp model)", url: "https://github.com/xuebinqin/U-2-Net",
           by: "Xuebin Qin & contributors", lic: "Apache-2.0",
           k: "cr.u2-net" },
+        { name: "YuNet (face detection model, OpenCV Zoo)", url: "https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet",
+          by: "Shiqi Yu & OpenCV Zoo contributors", lic: "MIT",
+          k: "cr.yunet" },
         { name: "MI-GAN (512 Places2 model)", url: "https://github.com/Picsart-AI-Research/MI-GAN",
           by: "Picsart AI Research", lic: "MIT",
           k: "cr.mi-gan" },
+        { name: "Demucs v4 (htdemucs model)", url: "https://github.com/facebookresearch/demucs",
+          by: "Meta Platforms, Inc. & affiliates", lic: "MIT",
+          k: "cr.demucs" },
+        { name: "Real-ESRGAN (general x4v3 model)", url: "https://github.com/xinntao/Real-ESRGAN",
+          by: "Xintao Wang", lic: "BSD-3-Clause",
+          k: "cr.real-esrgan" },
+        { name: "Depth Anything V2 Small (depth model)", url: "https://github.com/DepthAnything/Depth-Anything-V2",
+          by: "Lihe Yang, Bingyi Kang, Zilong Huang & co-authors", lic: "Apache-2.0",
+          k: "cr.depth-anything" },
+        { name: "SlimSAM-77 (Segment Anything)", url: "https://github.com/czg1225/SlimSAM",
+          by: "SlimSAM authors, Meta (Segment Anything)", lic: "Apache-2.0",
+          k: "cr.slimsam" },
+        { name: "DDColor tiny", url: "https://github.com/piddnad/DDColor",
+          by: "DDColor authors", lic: "Apache-2.0",
+          k: "cr.ddcolor" },
         { name: "Tesseract.js 7.0.0 + tesseract.js-core 6.1.2", url: "https://github.com/naptha/tesseract.js",
           by: "Project Naptha, Google (Tesseract OCR) & contributors", lic: "Apache-2.0",
           k: "cr.tesseract-js" },
@@ -10793,15 +11075,30 @@
         { name: "RNNoise 0.1.1", url: "https://github.com/xiph/rnnoise",
           by: "Jean-Marc Valin, Xiph.Org Foundation, Mozilla, Amazon", lic: "BSD-3-Clause",
           k: "cr.rnnoise" },
-        { name: "Whisper tiny (ONNX export by Xenova)", url: "https://huggingface.co/Xenova/whisper-tiny",
+        { name: "Whisper tiny and base (ONNX export by Xenova)", url: "https://huggingface.co/Xenova/whisper-tiny",
           by: "OpenAI; ONNX export by Joshua Lochner", lic: "MIT; Apache-2.0 (export)",
           k: "cr.whisper-tiny" },
+        { name: "Silero VAD 6.2", url: "https://github.com/snakers4/silero-vad",
+          by: "Silero Team", lic: "MIT",
+          k: "cr.silero-vad" },
+        { name: "Whisper small (4-bit ONNX export by onnx-community)", url: "https://huggingface.co/onnx-community/whisper-small",
+          by: "OpenAI; ONNX export by onnx-community", lic: "MIT; Apache-2.0 (export)",
+          k: "cr.whisper-small" },
         { name: "Bergamot translator 0.4.9", url: "https://github.com/browsermt/bergamot-translator",
           by: "The Bergamot project (Edinburgh, Prague, Sheffield, Tartu, Mozilla); Marian NMT", lic: "MPL-2.0",
           k: "cr.bergamot" },
         { name: "Firefox Translations models", url: "https://github.com/mozilla/translations",
           by: "Mozilla", lic: "MPL-2.0",
           k: "cr.firefox-translations" },
+        { name: "multilingual-e5-small (ONNX export by Xenova)", url: "https://huggingface.co/intfloat/multilingual-e5-small",
+          by: "Liang Wang, Nan Yang, Xiaolong Huang, Linjun Yang, Rangan Majumder, Furu Wei; ONNX export by Joshua Lochner", lic: "MIT; Apache-2.0 (export)",
+          k: "cr.e5-small" },
+        { name: "CLIP ViT-B/32 (ONNX export by Xenova)", url: "https://github.com/openai/CLIP",
+          by: "OpenAI; ONNX export by Joshua Lochner", lic: "MIT; Apache-2.0 (export)",
+          k: "cr.clip" },
+        { name: "Florence-2 base-ft (ONNX export by onnx-community)", url: "https://huggingface.co/microsoft/Florence-2-base-ft",
+          by: "Microsoft; ONNX export by onnx-community", lic: "MIT; Apache-2.0 (export)",
+          k: "cr.florence2" },
         { name: "NULL JSFX", url: "https://nulljsfx.tech",
           by: "Christos Koulaxizis", lic: "MIT",
           k: "cr.null-jsfx" },
@@ -11882,7 +12179,7 @@
       reloaded = true;
       location.reload();
     }
-    ["oros-vault", "oros-fs", "oros-ofs", "oros-wallpaper", "oros-mail", "oros-feeds", "oros-museum", "oros-jigsaw", "oros-montage-media", "oros-montage-thumbs", "oros-maps-rec", "oros-links", "oros-chess", "oros-files-dbx", "oros-files-photos", "oros-files-thumbs", "oros-files-dupes", "oros-time-stage", "oros-podcasts", "oros-podcasts-sync", "oros-music", "oros-music-meta", "oros-music-srv", "oros-music-lb", "oros-lyricsync", "oros-dav", "oros-pad", "oros-assistant", "oros-legacy"].forEach(function (name) {
+    ["oros-vault", "oros-fs", "oros-ofs", "oros-wallpaper", "oros-mail", "oros-feeds", "oros-museum", "oros-jigsaw", "oros-montage-media", "oros-montage-thumbs", "oros-maps-rec", "oros-links", "oros-chess", "oros-files-dbx", "oros-files-photos", "oros-files-thumbs", "oros-files-clip", "oros-caption", "oros-files-dupes", "oros-meaning", "oros-time-stage", "oros-podcasts", "oros-podcasts-sync", "oros-music", "oros-music-meta", "oros-music-srv", "oros-music-lb", "oros-lyricsync", "oros-dav", "oros-fitness-ai", "oros-pad", "oros-assistant", "oros-legacy"].forEach(function (name) {
       try {
         var req = indexedDB.deleteDatabase(name);
         req.onsuccess = function () { setTimeout(bail, 50); };
@@ -14994,6 +15291,9 @@
       case "pocket.open":     if (window.orosPocket) window.orosPocket.open(); return;    // POCKET-1
       case "pocket.clear":    if (window.orosPocket) window.orosPocket.clear(); return;
       case "read.test":       if (window.orosRead) window.orosRead.test(String(arg)); return;   // READ-1 W2
+      case "read.natGet":     if (window.orosRead) window.orosRead.natGet(String(arg)); return;      // VOICE-1
+      case "read.natCancel":  if (window.orosRead) window.orosRead.natCancel(); return;
+      case "read.natRemove":  if (window.orosRead) window.orosRead.natRemove(String(arg)); return;
       case "caldav.bg":       // CalDAV W6 (10e): the background pass switch, this device only
         davBgSetOn(!!(arg && arg.on));
         settingsNotify();
@@ -16536,12 +16836,22 @@
     var d = bankBgJson(BUDGET_DATA_KEY);
     if (!d || !Array.isArray(d.bnk) || !d.bnk.length || !d.set) return;
     // a bank connection waiting for the bank's answer: not now
-    if (bankBgJson("oros-budget-bank-pend")) return;
+    if (bankPendLive()) return;
     var now = Date.now(), dev = bankBgJson("oros-budget-bank-dev") || {}, mine = bankBgJson("oros-budget-bank-bg") || {};
     var slot = K.autoDue(d.set, d.bnk, dev.t, mine.at, now);
     if (!slot) return;
     try { localStorage.setItem("oros-budget-bank-bg", JSON.stringify({ at: slot })); } catch (e) { return; }
     bankBgStart(app, "bankbg=1", null);
+  }
+  // BK-PEND (2026-11-28): a bank connection waits for the bank's answer
+  // for 30 minutes (banklive.js PEND_MS); one left at the bank's page is
+  // over after that and no longer holds the updates back.
+  var BANK_PEND_MS = 30 * 60000;
+  function bankPendLive() {
+    var p = bankBgJson("oros-budget-bank-pend");
+    if (!p) return null;
+    if (!(Date.now() - (typeof p.t === "number" ? p.t : 0) <= BANK_PEND_MS)) { try { localStorage.removeItem("oros-budget-bank-pend"); } catch (e) {} return null; }
+    return p;
   }
   function bankBgStart(app, q, cb) {
     var f = bgFrame("bankbg");
@@ -16559,11 +16869,18 @@
     var wait = typeof waitMs === "number" && waitMs > 0 ? Math.min(waitMs, BANKBG_LIMIT) : 20000;
     var app = davBgApp("budget");
     var d = bankBgJson(BUDGET_DATA_KEY);
-    function lastT() { var v = bankBgJson("oros-budget-bank-dev"); return v && typeof v.t === "number" ? v.t : 0; }
+    // BK-PEND: the newest read on any device (each bank row's bt, synced),
+    // not only this device's (it stayed at a week-old time while another
+    // device read the banks every day)
+    function lastT() {
+      var v = bankBgJson("oros-budget-bank-dev"), t = v && typeof v.t === "number" ? v.t : 0;
+      (d && Array.isArray(d.bnk) ? d.bnk : []).forEach(function (r) { if (r && typeof r.bt === "number" && r.bt > t && r.bt <= Date.now() + 60000) t = r.bt; });
+      return t;
+    }
     if (!app) return Promise.resolve({ why: "noapp" });
     if (!d || !Array.isArray(d.bnk) || !d.bnk.length) return Promise.resolve({ why: "nobanks" });
     if (navigator.onLine === false) return Promise.resolve({ why: "offline", last: lastT() });
-    if (bankBgJson("oros-budget-bank-pend")) return Promise.resolve({ why: "pending", last: lastT() });
+    if (bankPendLive()) return Promise.resolve({ why: "pending", last: lastT() });
     return new Promise(function (done) {
       var over = false;
       var t0 = setTimeout(function () { over = true; done({ why: "slow", last: lastT() }); }, wait);
@@ -19745,13 +20062,103 @@
       }
     } catch (e) {}
     function raAvailable() { return !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function"); }
+    // VOICE-1: orOS's own natural voices (voicekit/voicekit.js, loaded
+    // only when Settings or a reading needs it). nat[id] = { ready, pct, err }
+    // on this device; the download is the person's own click in Settings.
+    // VOICE-2: + German. VOICE-3: + English, two voices in one download
+    // (the first is the one Automatic uses); nat is kept per voice id.
+    var NAT = { el: ["el-joy"], de: ["de-thorsten"], en: ["en-heart", "en-michael"] }, nat = {}, vkLoading = null, natAbort = null;
+    function vkLoad() {
+      if (window.OrosVoice) return Promise.resolve(window.OrosVoice);
+      if (!vkLoading) vkLoading = new Promise(function (res, rej) {
+        var sc = document.createElement("script");
+        sc.src = "voicekit/voicekit.js?v=" + encodeURIComponent(APP_VERSION);
+        sc.onload = function () { if (window.OrosVoice) res(window.OrosVoice); else { vkLoading = null; rej(new Error("voicekit")); } };
+        sc.onerror = function () { vkLoading = null; sc.remove(); rej(new Error("voicekit")); };
+        document.head.appendChild(sc);
+      });
+      return vkLoading;
+    }
+    function natCheck() {
+      return vkLoad().then(function (OV) {
+        var all = [];
+        Object.keys(NAT).forEach(function (l) { all = all.concat(NAT[l]); });
+        return Promise.all(all.map(function (id) {
+          return OV.ready(id).then(function (r) {
+            var was = nat[id] && nat[id].ready;
+            nat[id] = nat[id] || {};
+            if (nat[id].pct == null) nat[id].ready = r;
+            if (was !== nat[id].ready) settingsNotify();
+          });
+        }));
+      }).catch(function () {});
+    }
+    // the natural voice that reads lang now: downloaded, and chosen or Automatic
+    function natFor(l) {
+      var ids = (NAT[l] || []).filter(function (id) { return nat[id] && nat[id].ready; });
+      if (!ids.length) return "";
+      var pick = raPrefs().vo[l] || "";
+      if (/^oros:/.test(pick)) return ids.indexOf(pick.slice(5)) !== -1 ? pick.slice(5) : ids[0];
+      return !pick || !raAvailable() ? ids[0] : "";
+    }
+    function natSnap() {
+      var VS = window.OrosVoice ? window.OrosVoice.VOICES : {};
+      return Object.keys(NAT).map(function (l) {
+        var ids = NAT[l], id = ids[0], n = nat[id] || {}, V = VS[id];
+        var voices = ids.map(function (k) { return { id: k, name: VS[k] ? VS[k].name : "", ready: !!(nat[k] && nat[k].ready) }; });
+        return { lang: l, id: id, name: voices.map(function (v) { return v.name; }).filter(Boolean).join(", "),
+                 many: ids.length > 1, voices: voices, mb: V ? V.mb : 63, licence: V ? V.licence : "", free: !!(V && V.free),
+                 ready: voices.every(function (v) { return v.ready; }), pct: n.pct == null ? null : n.pct, err: !!n.err };
+      });
+    }
+    // every voice of the language, one after the other (a shared file is
+    // downloaded once); the first sets the progress
+    function natGet(l) {
+      var ids = NAT[l], id = ids && ids[0];
+      if (!id || (nat[id] && nat[id].pct != null)) return;
+      nat[id] = { ready: !!(nat[id] && nat[id].ready), pct: 0 };
+      settingsNotify();
+      natAbort = typeof AbortController === "function" ? new AbortController() : null;
+      var last = 0, signal = natAbort && natAbort.signal;
+      vkLoad().then(function (OV) {
+        return ids.reduce(function (p, k, i) {
+          return p.then(function () {
+            return OV.download(k, function (f) {
+              var pct = Math.min(99, Math.round(((i ? 0.99 : 0) + f * (i ? 0.01 : 0.99)) * 100));
+              if (pct !== last) { last = pct; nat[id].pct = pct; settingsNotify(); }
+            }, signal).then(function () { if (k !== id) nat[k] = { ready: true, pct: null }; });
+          });
+        }, Promise.resolve());
+      }).then(function () {
+        nat[id] = { ready: true, pct: null };
+        settingsNotify();
+      }, function () {
+        nat[id] = { ready: false, pct: null, err: true };
+        settingsNotify();
+      });
+    }
+    function natCancel() { if (natAbort) { try { natAbort.abort(); } catch (e) {} natAbort = null; } }
+    function natRemove(l) {
+      var ids = NAT[l];
+      if (!ids) return;
+      natCancel();
+      if (raEngine) raEngine.stop();
+      vkLoad().then(function (OV) { return OV.forget(ids); }).then(function () {
+        ids.forEach(function (id) { nat[id] = { ready: false, pct: null }; });
+        var p = raPrefs();
+        if (/^oros:/.test(p.vo[l] || "")) { delete p.vo[l]; raWrite(p); }
+        settingsNotify();
+      }, function () {});
+    }
     var raEngine = null, raLoading = null;
     var raHost = {
       frames: function () { return appFrames(); },
       lang: function () { return state.lang; },
       rate: function () { return raPrefs().rate; },
       setRate: function (r) { var p = raPrefs(); if (p.on && RA_RATES.indexOf(r) !== -1) { p.rate = r; raWrite(p); settingsNotify(); } },
-      voice: function (l) { return raPrefs().vo[l] || ""; },
+      voice: function (l) { var v = raPrefs().vo[l] || ""; return /^oros:/.test(v) ? "" : v; },
+      natural: natFor,
+      voices: vkLoad,
       toast: function (kind, msg) { scToast(kind, msg); },
       changed: function () { settingsNotify(); }
     };
@@ -19777,7 +20184,8 @@
         return;
       }
       if (strictLevelNow()) { scToast("err", window.t("ra.strict")); return; }
-      raLoad().then(fn, function () { scToast("err", window.t("ra.loadfail")); });
+      // VOICE-1: know whether a natural voice is on this device before reading
+      Promise.all([raLoad(), natCheck()]).then(function (r) { fn(r[0]); }, function () { scToast("err", window.t("ra.loadfail")); });
     }
     window.orosRead = {
       isOn: function () { return raPrefs().on && !strictLevelNow(); },
@@ -19795,8 +20203,9 @@
       // Settings › Accessibility
       snapshot: function () {
         var p = raPrefs();
+        if (p.on && !vkLoading && !window.OrosVoice) natCheck();
         return { on: p.on, rate: p.rate, rates: RA_RATES.slice(), strict: !!strictLevelNow(), available: raAvailable(),
-                 voices: p.on ? raVoices() : [] };
+                 voices: p.on ? raVoices() : [], natural: p.on ? natSnap() : [] };
       },
       setOn: function (on) {
         var p = raPrefs();
@@ -19815,6 +20224,10 @@
         settingsNotify();
       },
       test: function (l) { if (RA_LANGS.indexOf(l) !== -1) raThen(function (e) { e.test(l, raPrefs().vo[l] || ""); }); },
+      // VOICE-1: download (the person's click), cancel, remove a natural voice
+      natGet: function (l) { if (raPrefs().on && NAT[l]) natGet(l); },
+      natCancel: function () { natCancel(); },
+      natRemove: function (l) { if (NAT[l]) natRemove(l); },
       refresh: function () { if (raEngine) raEngine.refresh(); }
     };
   })();
