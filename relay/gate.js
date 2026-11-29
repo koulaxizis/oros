@@ -593,6 +593,31 @@ export const TOOLS = [
   }
   ,
   {
+    name: "invoices_payment",
+    description: "Records payments on documents ALREADY in Invoices (an invoice, a receipt or one issued elsewhere and recorded with invoices_record), at most 50 per call, all or none, as the app's Payment dialog does. document is the number as printed (e.g. \"ΤΠΥ0148\") or the id from invoice_list; no refs are needed. amount left out = all that is still owed; never more than what is owed, never dated after today. A document already paid is skipped and listed, not refused. The payment does not go to Budget by itself (Budget gets the money from the bank lines). Works when the owner lets Claude change Invoices and has not paused changes; with orOS closed it waits and is applied when orOS opens. The owner is notified and can undo it. Returns each payment with the document's balance after it.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        payments: { type: "array", minItems: 1, maxItems: 50, items: {
+          type: "object",
+          properties: {
+            document: { type: "string", description: "The document's number as printed (series and number, e.g. \"ΤΠΥ0148\") or its id from invoice_list." },
+            amount: { type: "string", description: "The amount paid, e.g. \"624.00\"; left out = all that is still owed." },
+            date: { type: "string", description: "The day it was paid, YYYY-MM-DD; today when left out." },
+            method: { type: "string", enum: ["bank", "cash", "card", "iris", "paypal", "other"] },
+            note: { type: "string", description: "At most 500 characters." }
+          },
+          required: ["document", "method"],
+          additionalProperties: false
+        } }
+      },
+      required: ["payments"],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  }
+  ,
+  {
     name: "files_link",
     description: "A one-time download link (15 minutes, one download) for a file in Claude's folders on the orOS disk, made from the owner's sealed copy of those folders (it works with orOS closed; the answer says of when). Use it for PDFs, images, audio, video and other files a tool answer cannot carry: fetch the link with curl or similar. Paths are as files_list shows them. Files not in the copy (too big, media, over the owner's quota) have no link.",
     inputSchema: {
@@ -1598,7 +1623,7 @@ export function cleanDevTools(list) {
 // GL-NEW (Chris 2026-11-23): the newest tools, named in the instructions for a
 // conversation whose tool list is older (newest first, at most 8; a test keeps
 // every name a real tool)
-export const NEW_TOOLS = ["kanban_add_board", "files_link", "files_upload", "claude_folders_request", "budget_transfer", "invoices_record", "photolab_import", "oros_update"];
+export const NEW_TOOLS = ["files_link", "files_upload", "claude_folders_request", "budget_transfer", "invoices_record", "invoices_payment", "photolab_import", "oros_update"];
 export const INSTRUCTIONS = "orOS Gate reads the owner's orOS (a private, encrypted, local-first workspace) through their own open device, " +
   "and changes Budget, Kanban and the other apps where the owner allows it (the owner is notified of each change and can undo it or pause changes). " +
   "Find items with search_data or app_summary first: each item has a ref, which change_item and the other tools take. " +
@@ -2158,7 +2183,7 @@ export function queueFor(q, now, ver) {
 // queued for the phone never showed): the cached older orOS a phone runs
 // before it updates did not know claude_folders_request and dropped it.
 // The orOS a queued change needs at least (verNum), 0 = any.
-const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600 };   // GATE-PL10: 8.56.00
+const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
 // KB-PREF: every p- ref in a Kanban call's arguments (board, column, after, card)
 export function kbRefsIn(v, out) {

@@ -12552,14 +12552,27 @@
   }
   // → false when the device could not keep them (R30: the index then
   // says so and the copy goes without it).
-  function gateRefsSave() {
-    var keys = Object.keys(gateConv.refs);
-    if (keys.length > GATE_REFS_MAX) {
-      keys.sort(function (a, b) { return +a.slice(1) - +b.slice(1); }).slice(0, keys.length - GATE_REFS_MAX).forEach(function (r) {
-        delete gateKeys[gateKey(gateConv.refs[r])]; delete gateConv.refs[r];
-      });
+  // INV-PAY (finance thread 2026-11-29): with the device's storage full
+  // the whole index failed («could not keep the refs»). The oldest refs
+  // now go first, half at a time, down to GATE_REFS_MIN, but never one
+  // in keep (the index just made, whose refs go into the closed copy).
+  var GATE_REFS_MIN = 500;
+  function gateRefsTrim(max, keep) {
+    var keys = Object.keys(gateConv.refs).filter(function (r) { return !(keep && keep[r]); });
+    var over = Object.keys(gateConv.refs).length - max;
+    if (over <= 0 || !keys.length) return false;
+    keys.sort(function (a, b) { return +a.slice(1) - +b.slice(1); }).slice(0, over).forEach(function (r) {
+      delete gateKeys[gateKey(gateConv.refs[r])]; delete gateConv.refs[r];
+    });
+    return true;
+  }
+  function gateRefsSave(keep) {
+    gateRefsTrim(GATE_REFS_MAX, keep);
+    for (;;) {
+      try { localStorage.setItem(GATE_REFS_KEY, JSON.stringify({ n: gateConv.refN, refs: gateConv.refs })); return true; } catch (e) {}
+      var n = Object.keys(gateConv.refs).length;
+      if (n <= GATE_REFS_MIN || !gateRefsTrim(Math.max(GATE_REFS_MIN, Math.floor(n / 2)), keep)) return false;
     }
-    try { localStorage.setItem(GATE_REFS_KEY, JSON.stringify({ n: gateConv.refN, refs: gateConv.refs })); return true; } catch (e) { return false; }
   }
   // The closed-orOS copy's search (5.96.00): every item of these apps
   // (the gate passes the allowed apps, never the personal ones) with its
@@ -12578,7 +12591,9 @@
         if (it.labels && it.labels.length) o.l = it.labels.slice(0, 8);
         return o;
       });
-      if (!gateRefsSave()) return { ok: false, c: "This device could not keep the refs (storage full)." };
+      var keep = {};
+      out.forEach(function (o) { keep[o.r] = 1; });
+      if (!gateRefsSave(keep)) return { ok: false, c: "This device could not keep the refs (storage full)." };
       return { ok: true, items: out };
     });
   }

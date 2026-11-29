@@ -431,6 +431,70 @@
     return { ok: true, data: C.normalize(d), n: n, kept: kept };
   }
 
+  // INV-PAY (9.50.00, finance thread 2026-11-29: ΤΠΥ0148 and ΤΠΥ0149
+  // were paid, recorded elsewhere, and nothing could mark them paid
+  // while the refs were missing): invoices_payment — payments on
+  // documents ALREADY in Invoices, found by id or by number as printed
+  // (no refs needed, so it also waits with orOS closed). The same row
+  // as the app's Payment dialog { id, doc, date, amt, how, note, m }.
+  // Only an issued invoice, receipt or one issued elsewhere that still
+  // owes; at most what is owed (several in one call count together);
+  // never dated after today. A document already paid is skipped, not
+  // refused (a resent change does nothing twice). All or none.
+  // → { ok, data, paid, skipped, undo } | { ok: false, err }
+  var XP = { pays: 50, ref: 80, note: 500 };
+  function invoicesPay(C, raw, args, now) {
+    if (!isObj(args)) return { ok: false, err: "The arguments must be an object." };
+    var list = args.payments;
+    if (!Array.isArray(list) || !list.length || list.length > XP.pays) return { ok: false, err: "payments must be a list of 1 to " + XP.pays + " payments." };
+    if (!(isObj(raw) && Array.isArray(raw.docs))) return { ok: false, err: "Invoices' data on this device could not be read; nothing was recorded." };
+    var d = C.normalize(raw), docs = C.live(d.docs).filter(function (x) { return x.st !== "draft"; });
+    var byNum = {};
+    docs.forEach(function (x) { if (x.num) (byNum[numKey(x.num)] = byNum[numKey(x.num)] || []).push(x); });
+    var last = new Date(now + 86400000).toISOString().slice(0, 10);   // a day of slack for time zones
+    var owed = {}, rows = [], skipped = [];
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i], w = "payments[" + i + "]: ";
+      if (!isObj(e)) return { ok: false, err: w + "must be an object." };
+      var ref = xText(e.document, XP.ref);
+      if (!ref) return { ok: false, err: w + "document is required (its number as printed, e.g. \"ΤΠΥ0148\", or its id from invoice_list)." };
+      var doc = docs.filter(function (x) { return x.id === ref; })[0];
+      if (!doc) {
+        var hits = byNum[numKey(ref)] || [];
+        if (hits.length > 1) return { ok: false, err: w + "Invoices has " + hits.length + " documents numbered \"" + ref + "\"; give the id instead (" + hits.map(function (x) { return x.id + " " + x.date; }).join(", ") + ")." };
+        doc = hits[0];
+      }
+      if (!doc) return { ok: false, err: w + "no issued document \"" + ref + "\" in Invoices (a document issued elsewhere is recorded first with invoices_record)." };
+      if (!C.owes(doc)) return { ok: false, err: w + (doc.num || doc.id) + " owes nothing (a proforma, a credit note or a void document)." };
+      if (owed[doc.id] === undefined) owed[doc.id] = C.balance(d, doc);
+      if (owed[doc.id] <= 0) { skipped.push({ i: i, document: doc.num || doc.id, id: doc.id, why: "already paid" }); continue; }
+      var amt = e.amount === undefined || e.amount === null || e.amount === "" ? owed[doc.id] : zCents(e.amount);
+      if (amt === null || amt <= 0) return { ok: false, err: w + "amount must be an amount such as \"624.00\" (more than 0); left out = all that is owed." };
+      if (amt > owed[doc.id]) return { ok: false, err: w + "amount " + cents(amt) + " is more than what " + (doc.num || doc.id) + " still owes (" + cents(owed[doc.id]) + ")." };
+      if (XR_HOWS.indexOf(e.method) < 0) return { ok: false, err: w + "method must be one of " + XR_HOWS.join(", ") + "." };
+      var day = e.date === undefined || e.date === "" ? new Date(now).toISOString().slice(0, 10) : String(e.date);
+      if (!YMD.test(day) || isNaN(Date.parse(day))) return { ok: false, err: w + "date must be a day as YYYY-MM-DD." };
+      if (day > last) return { ok: false, err: w + "a payment can't be dated in the future." };
+      if (day < doc.date) return { ok: false, err: w + "the payment's date " + day + " is before the document's date " + doc.date + "." };
+      owed[doc.id] -= amt;
+      rows.push({ i: i, doc: doc, amt: amt, day: day, how: e.method, note: typeof e.note === "string" ? xText(e.note, XP.note) : "" });
+    }
+    if (!rows.length) return { ok: true, data: null, paid: [], skipped: skipped, undo: null };
+    var s = stampAfter(now, 0), paid = [], undo = { app: "invoices", docs: [], pays: [], clients: [] };
+    for (var k = 0; k < rows.length; k++) {
+      var o = rows[k], pid;
+      do { pid = C.newId(); } while (C.anyId(d.pays, pid));
+      var np = C.normPay({ id: pid, doc: o.doc.id, date: o.day, amt: o.amt, how: o.how, note: o.note, m: s });
+      if (!np) return { ok: false, err: "payments[" + o.i + "]: Invoices refused the payment; nothing was recorded." };
+      d.pays.push(np);
+      undo.pays.push({ id: pid, m: np.m });
+      paid.push({ i: o.i, document: o.doc.num || o.doc.id, id: o.doc.id, payment_id: pid, amount: cents(o.amt), date: o.day });
+    }
+    var nd = C.normalize(d);
+    paid.forEach(function (x) { x.balance = cents(C.balance(nd, C.doc(nd, x.id))); });
+    return { ok: true, data: nd, paid: paid, skipped: skipped, undo: undo };
+  }
+
   // stock_items: S = OrosStockCore, raw = oros-stock-data. Products
   // with the quantity on hand (the sum of movements, never stored).
   function stockItems(S, raw, args) {
@@ -2160,7 +2224,7 @@
   // Apps whose items Claude may change, and the tools for them.
   // INV-EXT: gate tools for apps that are also in ACT (their other
   // changes go through the Assistant's tools).
-  var OWN_WRITES = { invoices: ["invoices_record"] };
+  var OWN_WRITES = { invoices: ["invoices_record", "invoices_payment"] };
   var WRITES = { budget: ["budget_add", "budget_change", "budget_delete", "budget_areas", "budget_categories", "budget_transfer", "budget_balances", "budget_refresh"],
                  kanban: ["kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board"] };
   // GATE-ACT (2026-11-08): the apps Claude may change with the
@@ -2188,6 +2252,7 @@
   // create_items. applyQueue runs nothing else (defence in depth).
   var QUEUED = ["budget_add", "budget_change", "budget_areas", "budget_categories", "budget_balances", "budget_delete", "budget_transfer", "kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board", "create_items",
                 "invoices_record",   // INV-EXT
+                "invoices_payment",   // INV-PAY
                 "local_folders_request",   // LOCAL-GONE: kept so a queued one is answered (localAsk says it is gone)
                 "claude_folders_request",   // CF-ASK: the same for a folder of the orOS disk
                 // 5.96.00: by refs from the copy's index (kept on the device); never action delete
@@ -2339,21 +2404,21 @@
           undone: "undone", undo: "To undo one: orOS › Settings › Claude (orOS Gate) › Claude's changes.", items: "{n} items",
           tools: { budget_add: "added Budget entries", budget_change: "changed a Budget entry", budget_delete: "deleted Budget entries", budget_areas: "changed Budget's areas", budget_categories: "changed Budget's categories", budget_transfer: "turned a Budget entry into a transfer", budget_balances: "matched Budget's account balances",
                    kanban_add_cards: "added Kanban cards", kanban_move_cards: "moved Kanban cards", kanban_change_card: "changed a Kanban card",
-                   kanban_add_columns: "added, renamed or set up Kanban columns", kanban_add_board: "made a Kanban board", invoices_record: "recorded invoices issued elsewhere",
+                   kanban_add_columns: "added, renamed or set up Kanban columns", kanban_add_board: "made a Kanban board", invoices_record: "recorded invoices issued elsewhere", invoices_payment: "recorded payments on invoices",
                    create_items: "added items in {app}", change_item: "changed items in {app}", link_contact: "linked contacts in {app}",
                    link_items: "linked items in {app}", undo_change: "undid changes in {app}", edit_in_app: "changed documents in {app}", files_write: "wrote files", files_move: "moved files", files_delete: "deleted files" } },
     el: { subject: "orOS: οι αλλαγές του Claude στις {day}", intro: "Ο Claude έκανε σήμερα αυτές τις αλλαγές στο orOS σου ({n}):",
           undone: "αναιρέθηκε", undo: "Για αναίρεση: orOS › Ρυθμίσεις › Claude (orOS Gate) › Αλλαγές του Claude.", items: "{n} στοιχεία",
           tools: { budget_add: "πρόσθεσε εγγραφές στο Budget", budget_change: "άλλαξε μια εγγραφή του Budget", budget_delete: "έσβησε εγγραφές του Budget", budget_areas: "άλλαξε τους τομείς του Budget", budget_categories: "άλλαξε τις κατηγορίες του Budget", budget_transfer: "έκανε μια εγγραφή του Budget μεταφορά", budget_balances: "συμφώνησε τα υπόλοιπα λογαριασμών του Budget",
                    kanban_add_cards: "πρόσθεσε κάρτες στο Kanban", kanban_move_cards: "μετακίνησε κάρτες στο Kanban", kanban_change_card: "άλλαξε μια κάρτα του Kanban",
-                   kanban_add_columns: "πρόσθεσε, μετονόμασε ή ρύθμισε στήλες στο Kanban", kanban_add_board: "έφτιαξε πίνακα στο Kanban", invoices_record: "κατέγραψε παραστατικά που εκδόθηκαν αλλού",
+                   kanban_add_columns: "πρόσθεσε, μετονόμασε ή ρύθμισε στήλες στο Kanban", kanban_add_board: "έφτιαξε πίνακα στο Kanban", invoices_record: "κατέγραψε παραστατικά που εκδόθηκαν αλλού", invoices_payment: "κατέγραψε πληρωμές τιμολογίων",
                    create_items: "πρόσθεσε εγγραφές ({app})", change_item: "άλλαξε εγγραφές ({app})", link_contact: "συνέδεσε επαφές ({app})",
                    link_items: "συνέδεσε εγγραφές ({app})", undo_change: "αναίρεσε αλλαγές ({app})", edit_in_app: "άλλαξε έγγραφα ({app})", files_write: "έγραψε αρχεία", files_move: "μετακίνησε αρχεία", files_delete: "έσβησε αρχεία" } },
     de: { subject: "orOS: Claudes Änderungen am {day}", intro: "Claude hat heute Folgendes in deinem orOS geändert ({n}):",
           undone: "rückgängig gemacht", undo: "Rückgängig machen: orOS › Einstellungen › Claude (orOS Gate) › Claudes Änderungen.", items: "{n} Einträge",
           tools: { budget_add: "Budget-Einträge hinzugefügt", budget_change: "einen Budget-Eintrag geändert", budget_delete: "Budget-Einträge gelöscht", budget_areas: "die Bereiche im Budget geändert", budget_categories: "die Kategorien im Budget geändert", budget_transfer: "einen Budget-Eintrag in eine Umbuchung verwandelt", budget_balances: "die Kontostände im Budget abgeglichen",
                    kanban_add_cards: "Kanban-Karten hinzugefügt", kanban_move_cards: "Kanban-Karten verschoben", kanban_change_card: "eine Kanban-Karte geändert",
-                   kanban_add_columns: "Kanban-Spalten hinzugefügt, umbenannt oder eingestellt", kanban_add_board: "ein Kanban-Board angelegt", invoices_record: "anderswo ausgestellte Rechnungen erfasst",
+                   kanban_add_columns: "Kanban-Spalten hinzugefügt, umbenannt oder eingestellt", kanban_add_board: "ein Kanban-Board angelegt", invoices_record: "anderswo ausgestellte Rechnungen erfasst", invoices_payment: "Zahlungen zu Rechnungen erfasst",
                    create_items: "Einträge hinzugefügt ({app})", change_item: "Einträge geändert ({app})", link_contact: "Kontakte verknüpft ({app})",
                    link_items: "Einträge verknüpft ({app})", undo_change: "Änderungen rückgängig gemacht ({app})", edit_in_app: "Dokumente geändert ({app})", files_write: "Dateien geschrieben", files_move: "Dateien verschoben", files_delete: "Dateien gelöscht" } }
   };
@@ -2562,7 +2627,7 @@
     l.slice(0, 50).forEach(function (id, i) { if (typeof id === "string" && id) out.push({ i: i, rec: { kb: id } }); });
     return out;
   }
-  var core = { screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesUndo: invoicesUndo, OWN_WRITES: OWN_WRITES, stockItems: stockItems, publishTitles: publishTitles,
+  var core = { screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, publishTitles: publishTitles,
                relayOf: relayOf, RELAY: RELAY, isLate: isLate, budgetWrite: budgetWrite, budgetUndo: budgetUndo, canWrite: canWrite,
                kanbanWrite: kanbanWrite, kanbanUndo: kanbanUndo, lvFrom: lvFrom, joinHash: joinHash, chgMerge: chgMerge, seatMerge: seatMerge, seatClean: seatClean,
                stableArgs: stableArgs, digMerge: digMerge, digClean: digClean, digDue: digDue, digText: digText, ymd: ymd,
@@ -3727,6 +3792,7 @@
     var kop = { kanban_add_cards: "add_cards", kanban_move_cards: "move_cards", kanban_change_card: "change_card", kanban_add_columns: "add_columns", kanban_add_board: "add_board" }[name];
     if (kop) return kanbanChange(kop, args, p, names, opt.at);
     if (name === "invoices_record") return invoicesChange(args, p, names, okIds, opt.at);
+    if (name === "invoices_payment") return invoicesPayChange(args, p, names, opt.at);   // INV-PAY
     if (name === "local_folders_request") return localAsk(args, p);   // TRAY-2
     if (name === "claude_folders_request") return claudeAsk(args, p);   // CF-ASK
     return Promise.resolve({ ok: false, c: "Unknown tool." });
@@ -3838,6 +3904,23 @@
     try { if (root.orosSync && typeof root.orosSync.markDirty === "function") root.orosSync.markDirty(); } catch (e) {}
     var uid = remember("invoices", "invoices_record", r.undo, now, r.ids.length);
     return Promise.resolve({ ok: true, a: ["invoices"], k: r.ids.length, u: uid, c: JSON.stringify(out) });
+  }
+  // INV-PAY: invoices_payment on this device (Invoices set to «may change»).
+  function invoicesPayChange(args, p, names, at) {
+    var now = Date.now(), C = root.OrosInvoicesCore;
+    if (!canWrite(p.lv, p.hold, "invoices", now)) return Promise.resolve({ ok: false, c: closedMsg(p, "invoices", names.invoices || "Invoices") });
+    if (!C) return Promise.resolve({ ok: false, c: "Invoices is not loaded on the device yet; try again in a moment. Nothing was recorded." });
+    var iv = readStore("oros-invoices-data");
+    var r = invoicesPay(C, iv, args, at || now);
+    if (!r.ok) return Promise.resolve({ ok: false, c: r.err });
+    var out = { paid: r.paid, skipped: r.skipped };
+    if (!r.data) return Promise.resolve({ ok: true, a: ["invoices"], k: 0, c: JSON.stringify(Object.assign(out, { note: "Nothing new: every document is paid already." })) });
+    if (at && lateIn(iv, r.data, at)) return Promise.resolve({ ok: false, late: 1, c: LATE_TXT });
+    if (!writeJSON("oros-invoices-data", r.data)) return Promise.resolve({ ok: false, c: "orOS could not save the change on the device; nothing was recorded." });
+    try { if (root.orosSync && typeof root.orosSync.adoptKey === "function") root.orosSync.adoptKey("oros-invoices-data"); } catch (e0) {}
+    try { if (root.orosSync && typeof root.orosSync.markDirty === "function") root.orosSync.markDirty(); } catch (e) {}
+    var uid = remember("invoices", "invoices_payment", r.undo, now, r.paid.length);
+    return Promise.resolve({ ok: true, a: ["invoices"], k: r.paid.length, u: uid, c: JSON.stringify(out) });
   }
   // Kanban's sync model (kanban/model.js), loaded on first use.
   var modelP = null;
