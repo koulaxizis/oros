@@ -62,6 +62,12 @@ export const GATE_LIMITS = {
   // waiting after nudgeAfterMs wakes the owner's devices with the
   // device's own "changes are waiting" packet, at most once per nudgeGapMs.
   nudgeAfterMs: 6 * 3600000,
+  // GATE-INBOX (Chris 2026-11-29): a question for the owner (a folder
+  // request, a deletion, a call kept for a screen) waits askMs, then
+  // expires (change_history says so); while questions wait and no orOS is
+  // on screen, the devices get one "approvals waiting" push per askGapMs.
+  askMs: 14 * 86400000,
+  askGapMs: 15 * 60000,
   nudgeGapMs: 24 * 3600000,
   keyMs: 4000,                   // asking an open device for the gate key
   // A device asleep (6.01.02): a phone puts orOS in the background and
@@ -72,6 +78,8 @@ export const GATE_LIMITS = {
   aliveMs: 150000,
   lateMs: 120000,                 // a timed-out change waits this long before another device gets it
   // GATE-FILES F2: Claude's folders while orOS is closed
+  fshN: 16,                      // FSH-1: shards of one file index (each at most fidxChars, one per message)
+  fshOpen: 8,                    // FSH-1: shards one closed call opens at most
   fidxChars: 900 * 1024,         // the sealed file index (base64url); one message, opened on every closed files call (Mail-thread review of GATE-PC: CPU per call)
   faddMs: 7 * 86400000,          // GATE-PC: a folder added while the copy is older counts this long
   linkMs: 15 * 60000,            // a files_link download link lives this long, for one download
@@ -637,7 +645,8 @@ export const TOOLS = [
       properties: {
         path: { type: "string", description: "The folder on the orOS disk, as Files shows it (\"Studio/Podcasts\") or as an /internal/ path (\"/internal/Studio/Podcasts\")." },
         access: { type: "string", enum: ["read", "write"], description: "What the work needs there, shown to the owner: read (default) or write (new and changed files; every change is notified and undoable, deletions are asked on the device)." },
-        reason: { type: "string", description: "One line for the owner: what it is for." }
+        reason: { type: "string", description: "One line for the owner: what it is for." },
+        asked_by: { type: "string", description: "Who asks, shown in the owner's list of waiting approvals: the project and the thread or routine, e.g. \"Γλαρόλυκοι / nightly invoices check\"." }
       },
       required: ["path"],
       additionalProperties: false
@@ -1132,7 +1141,8 @@ export function pendingOf(rows, ix, kbl) {
     const kb = typeof o.kb === "string" ? o.kb : (/^kanban_/.test(q.n) && typeof o.board === "string" ? o.board.slice(0, 80) : (q.n === "kanban_add_board" && typeof o.name === "string" ? o.name.slice(0, 80) : ""));
     const kbn = kb && bName[kb] && bName[kb] !== kb ? bName[kb] : "";
     const sm = kbn && sum ? sum.split(" on " + kb.slice(0, 60)).join(" on " + kbn.slice(0, 60)) : sum;
-    changes.push({ id: q.id, tool: q.n, app: app, apps: apps, refs: refs, t: q.t, board: (kbn || kb) || undefined, board_id: kbn ? kb : undefined, sum: sm || undefined });
+    changes.push({ id: q.id, tool: q.n, app: app, apps: apps, refs: refs, t: q.t, board: (kbn || kb) || undefined, board_id: kbn ? kb : undefined, sum: sm || undefined,
+                   qk: q.qk === 1 || isQuestion(q.n, q.a) ? 1 : 0, dl: q.dl || 0, sh: q.sh || 0, qt0: q.qt0 || q.t });   // GATE-INBOX
   });
   const busy = (Array.isArray(rows) ? rows : []).filter((q) => q && typeof q.nb === "number" && q.nb > 0).map((q) => ({ id: q.id, nb: q.nb }));
   return { creates, changes, byRef, busy };
@@ -1178,12 +1188,19 @@ export function closedWho(gid, seen, dv, now) {
   return "[orOS Gate " + (g || "?") + ": " + (seen ? "an orOS last reached this gate " + copyWhen(seen, now) + (d ? ", from " + d : "") : "no orOS has reached this gate yet") +
     ". If the owner's orOS is open but this is old, it uses another gate: orOS › Settings › Connected services › orOS Gate shows each device's gate, and the owner reconnects the connector if it differs.]";
 }
-// FOLDER-WAIT: the folder questions waiting for the owner (open orOS, nobody answered yet)
+// FOLDER-WAIT: the folder questions waiting for the owner (open orOS, nobody answered yet).
+// GATE-INBOX (Chris 2026-11-29): every question for the owner (folder
+// requests, deletions waiting for Delete, calls kept for a screen), with
+// whether a device took it (delivered) and put it on a screen (shown), and
+// when it expires, so Claude tells "not seen yet" from "lost".
+export function isQuestion(n, a) { return FOLDER_ASKS.indexOf(n) >= 0 || n === "files_delete" || isDeletion(n, a); }
 export function folderWaitNote(pend) {
-  const qs = (pend && Array.isArray(pend.changes) ? pend.changes : []).filter((c) => FOLDER_ASKS.indexOf(c.tool) >= 0);
+  const qs = (pend && Array.isArray(pend.changes) ? pend.changes : []).filter((c) => c.qk === 1 || FOLDER_ASKS.indexOf(c.tool) >= 0);
   if (!qs.length) return "";
-  return "\n[Questions waiting for the owner's answer on an orOS screen; undo_change with a change_id cancels one]\n" +
-    JSON.stringify({ waiting_questions: qs.slice(-PEND_NOTE).reverse().map((c) => ({ change_id: c.id, tool: c.tool, summary: c.sum, asked: new Date(c.t).toISOString(), pending: true })) });
+  const iso = (t) => (t ? new Date(t).toISOString() : undefined);
+  return "\n[Questions waiting for the owner's answer (orOS › Settings › Connected services › orOS Gate › Waiting approvals, on any device); delivered = an orOS took it, shown = it was on an orOS screen; undo_change with a change_id cancels one]\n" +
+    JSON.stringify({ waiting_questions: qs.slice(-PEND_NOTE).reverse().map((c) => ({ change_id: c.id, tool: c.tool, summary: c.sum, asked: new Date(c.t).toISOString(), pending: true,
+      delivered: iso(c.dl) || false, shown: iso(c.sh) || false, expires: iso((c.qt0 || c.t) + GATE_LIMITS.askMs) })) });
 }
 // KB-QRES (Chris 2026-11-27, Noxpress gap 11): a waiting change that
 // left the queue keeps one row qr:<change id> = { t: when it left, qt:
@@ -1192,7 +1209,7 @@ export function folderWaitNote(pend) {
 // change_history says what became of it. how: "applied" | "refused" |
 // "late" (the owner changed it since) | "declined" (the owner pressed
 // Keep) | "failed" | "cancelled" (undo_change before it was applied).
-export const QR_HOW = { applied: "applied", refused: "not applied: refused", late: "not applied: the owner changed the same item after you asked", declined: "not applied: the owner pressed Keep", failed: "not applied: it failed on the device", cancelled: "cancelled with undo_change before orOS opened" };
+export const QR_HOW = { applied: "applied", refused: "not applied: refused", late: "not applied: the owner changed the same item after you asked", declined: "not applied: the owner pressed Keep", failed: "not applied: it failed on the device", cancelled: "cancelled with undo_change before orOS opened", expired: "not applied: nobody answered it within 14 days (it expired)" };
 // rows = [{ id, t, qt, h: opened header {n, a}, r: opened outcome | null, ok? }] → the list change_history shows (newest first)
 export function qrList(rows, args) {
   const a = args && typeof args === "object" ? args : {}, YMD = /^\d{4}-\d{2}-\d{2}$/;
@@ -1206,7 +1223,7 @@ export function qrList(rows, args) {
                 board: (h.f && typeof h.f.kb === "string" ? h.f.kb : (typeof ha.kb === "string" ? ha.kb : "")) || undefined,
                 summary: typeof ha.sum === "string" && ha.sum ? ha.sum : undefined,
                 asked: new Date(x.qt || x.t).toISOString(), finished: new Date(x.t).toISOString(),
-                result: how ? QR_HOW[how] : x.ok === 0 ? "not applied (the device gave no reason)" : x.ok === 1 ? "applied" : "handled by a device (it sent no details: an older orOS there)" };
+                result: how ? QR_HOW[how] : x.ex === 1 ? QR_HOW.expired : x.ok === 0 ? "not applied (the device gave no reason)" : x.ok === 1 ? "applied" : "handled by a device (it sent no details: an older orOS there)" };
     if (r && typeof r.c === "string" && r.c) o[how === "applied" ? "answer" : "why"] = one(r.c, 300);
     return o;
   }).filter((o) => (!app || o.app === app) && (!from || o.finished.slice(0, 10) >= from) && (!to || o.finished.slice(0, 10) <= to))
@@ -1709,8 +1726,15 @@ function underDir(p, d) { return p === d || p.indexOf(d + "/") === 0; }
 // GATE-PC: an index of version 2 lists each folder once (d) and a file by
 // its folder's number (d) and name (n); this gives every file its path (p)
 // back. Version 1 (a path per file) is kept as it is.
+export const FSH_GEN_RE = /^[A-Za-z0-9_-]{16}$/;
 export function fileIndexOpen(o) {
   if (!o || typeof o !== "object" || !Array.isArray(o.files)) return null;
+  if (o.v === 3) {                                   // FSH-1: a head; its files are in shards
+    o.files = [];
+    o.g = (Array.isArray(o.g) ? o.g : []).filter((x) => x && typeof x.p === "string" && x.p !== "/internal" && filePath(x.p) === x.p &&
+      Number.isInteger(x.s) && x.s >= -1 && x.s < GATE_LIMITS.fshN && Number.isInteger(x.n) && x.n >= 0 && (x.cut === undefined || (Number.isInteger(x.cut) && x.cut >= 0)));
+    return o;
+  }
   if (o.v !== 2) return o;
   const dirs = (Array.isArray(o.d) ? o.d : []).map((d) => (typeof d === "string" && d !== "/internal" && filePath(d) === d ? d : null));
   o.files = o.files.map((e) => {
@@ -1722,6 +1746,35 @@ export function fileIndexOpen(o) {
   }).filter(Boolean);
   delete o.d;
   return o;
+}
+// FSH-1: which shards a call opens. For each path: the groups inside it
+// (or equal) and the deepest group that holds it; at most fshOpen
+// shards, in that order. paths null = every shard.
+// → { open: [shard numbers], left: [group paths whose shard stayed shut] }
+// FSH-1: the paths a files call names (path, from, to, paths[])
+export function argPaths(args) {
+  const a = args && typeof args === "object" ? args : {}, out = [];
+  [a.path, a.from, a.to].forEach((x) => { if (typeof x === "string" && x.trim()) out.push(x); });
+  (Array.isArray(a.paths) ? a.paths : []).slice(0, 50).forEach((x) => { const v = x && typeof x === "object" ? x.path : x; if (typeof v === "string" && v.trim()) out.push(v); });
+  return out;
+}
+export function shardsFor(idx, paths) {
+  const g = Array.isArray(idx && idx.g) ? idx.g : [];
+  const all = g.map((x) => x.s).filter((s, i, l) => s >= 0 && l.indexOf(s) === i).sort((a, b) => a - b);
+  if (paths == null) return { open: all.slice(0, GATE_LIMITS.fshN), left: [] };
+  const want = [];
+  (Array.isArray(paths) ? paths : [paths]).map((x) => filePath(x)).filter(Boolean).forEach((p) => {
+    let deep = null;
+    g.forEach((x) => { if (underDir(p, x.p) && (!deep || x.p.length > deep.p.length)) deep = x; });
+    if (deep) want.push(deep);
+    g.filter((x) => x !== deep && underDir(x.p, p)).sort((a, b) => (a.p < b.p ? -1 : 1)).forEach((x) => want.push(x));
+  });
+  const open = [], left = [];
+  want.forEach((x) => {
+    if (x.s < 0 || open.indexOf(x.s) >= 0) return;
+    if (open.length < GATE_LIMITS.fshOpen) open.push(x.s); else left.push(x.p);
+  });
+  return { open: open, left: left.filter((p) => !want.some((x) => x.p === p && open.indexOf(x.s) >= 0)) };
 }
 export function filesListFrom(idx, args, when) {
   const folders = Array.isArray(idx.f) ? idx.f : [];
@@ -1739,6 +1792,13 @@ export function filesListFrom(idx, args, when) {
     for (let i = 1; i < segs.length && i <= depth; i++) dirs[p + "/" + segs.slice(0, i).join("/")] = 1;
     if (e.p.split("/").length <= lim) rows.push(e);
   });
+  // FSH-1: the head's groups are folders too (a shard this call did not open, a group cut whole)
+  const groups = Array.isArray(idx.g) ? idx.g : [];
+  groups.forEach((x) => {
+    if (x.p.indexOf(p + "/") !== 0) return;
+    const segs = x.p.slice(p.length + 1).split("/");
+    for (let i = 1; i <= segs.length && i <= depth; i++) dirs[p + "/" + segs.slice(0, i).join("/")] = 1;
+  });
   // GATE-PC: say why a granted folder shows nothing, instead of a bare empty list
   const added = (Array.isArray(idx.fnew) ? idx.fnew : []).find((x) => underDir(p, x.p) || underDir(x.p, p));
   if (!rows.length && !Object.keys(dirs).length && added) {
@@ -1751,6 +1811,7 @@ export function filesListFrom(idx, args, when) {
       const o = { name: e.p.slice(p.length + 1), kind: e.k || "other", size: e.s || 0 };
       if (e.m) o.modified = new Date(e.m).toISOString();
       if (e.v) o.version = e.v;
+      if (idx.od === 1) o.on_device = e.o !== 0;     // DRV-FB: false = in the cloud only on the device that made the copy
       o.in_copy = !!(Array.isArray(e.c) && e.c.length);
       if (e.x) o.not_in_copy = e.x;
       return o;
@@ -1758,7 +1819,15 @@ export function filesListFrom(idx, args, when) {
   const off = Math.max(0, Math.floor(Number(a.offset) || 0)), part = all.slice(off, off + 200);
   let note = "orOS is closed: this is the copy of " + when + ". Changes wait until orOS opens (files_write and the other changes say so).";
   if (!all.length) note += " The copy has no files in " + fileShow(p) + ": it is empty, or its files are not on the orOS disk yet (a computer folder mirrored by orOS Drive shows once orOS Drive has uploaded it and an open orOS has made a new copy).";
-  if (idx.cut) note += " The copy lists only part of Claude's folders (" + idx.cut + " files left out for size, from the folders with the most files" + (Array.isArray(idx.cutIn) && idx.cutIn.length ? ": " + idx.cutIn.filter((x) => typeof x === "string").slice(0, 10).map(fileShow).join(", ") : "") + "); ask the owner to give Claude smaller folders, or open orOS for live answers.";
+  if (idx.v === 3) {
+    // FSH-1: each folder has its own cap; say only what this folder lost
+    let deep = null;
+    groups.forEach((x) => { if (underDir(p, x.p) && (!deep || x.p.length > deep.p.length)) deep = x; });
+    const lost = groups.filter((x) => x.cut && (x === deep || underDir(x.p, p)));
+    if (lost.length) note += " Left out of the copy for size (each subfolder has its own cap, the biggest are cut first): " + lost.slice(0, 10).map((x) => fileShow(x.p) + " " + x.cut + " of " + x.n + " files" + (x.s < 0 ? " (all)" : "")).join("; ") + (lost.length > 10 ? "; and " + (lost.length - 10) + " more subfolders" : "") + ". Open orOS for live answers, or list a smaller subfolder.";
+    if (Array.isArray(idx.shLeft) && idx.shLeft.length) note += " These subfolders are in the copy but were not opened in this answer (too many at once): " + idx.shLeft.slice(0, 10).map(fileShow).join(", ") + ". List each one with its own path.";
+  }
+  else if (idx.cut) note += " The copy lists only part of Claude's folders (" + idx.cut + " files left out for size, from the folders with the most files" + (Array.isArray(idx.cutIn) && idx.cutIn.length ? ": " + idx.cutIn.filter((x) => typeof x === "string").slice(0, 10).map(fileShow).join(", ") : "") + "); ask the owner to give Claude smaller folders, or open orOS for live answers.";
   return { ok: true, c: JSON.stringify({ path: fileShow(p), as_of: when, folders: folders.map(fileShow), entries: part, total: all.length, offset: off,
     next_offset: off + part.length < all.length ? off + part.length : null, note: note }) };
 }
@@ -2256,11 +2325,12 @@ async function devCall(request, env, now) {
   if (b.act === "pair" && !normPair(b.pc)) return devErr(400, "bad-request");
   if (b.act === "ping" && b.pid !== "" && !(ID_RE.test(b.pid || "") && TOK_RE.test(b.wt || "") && validCt(b.ct))) return devErr(400, "bad-request");
   if (b.act === "ping" && b.cw !== undefined && !validCt(b.cw)) return devErr(400, "bad-request");     // PEND-1: the "waiting" packet, optional
+  if (b.act === "ping" && b.ca !== undefined && !validCt(b.ca)) return devErr(400, "bad-request");     // GATE-INBOX: the "approvals waiting" packet, optional
   if (b.act === "up" && (!ID_RE.test(b.up || "") || !(Number.isInteger(b.from) && b.from >= 0 && b.from < 100000) || (b.del !== undefined && b.del !== true))) return devErr(400, "bad-request");   // GL-8
   return stub(env, b.id).fetch(new Request("https://gate/dev", {
     method: "POST",
     headers: { "X-Now": String(now) },
-    body: JSON.stringify({ act: b.act, id: b.id, th: b.th, tok: b.tok, c: b.c, r: b.r, pc: normPair(b.pc), lv: cleanLv(b.lv), sh: b.sh, ss: b.ss, pid: b.pid, wt: b.wt, ct: b.ct, cw: b.cw, up: b.up, from: b.from, del: b.del })
+    body: JSON.stringify({ act: b.act, id: b.id, th: b.th, tok: b.tok, c: b.c, r: b.r, pc: normPair(b.pc), lv: cleanLv(b.lv), sh: b.sh, ss: b.ss, pid: b.pid, wt: b.wt, ct: b.ct, cw: b.cw, ca: b.ca, up: b.up, from: b.from, del: b.del })
   }));
 }
 
@@ -2462,7 +2532,7 @@ export class GateBox {
     if (b.act === "ping") {
       const th = await sha256hex(b.tok);
       const pg = (Array.isArray(m.pg) ? m.pg : []).filter((r) => r.th !== th);
-      if (b.pid) { const row = { th: th, pid: b.pid, wt: b.wt, ct: b.ct }; if (typeof b.cw === "string") row.cw = b.cw; pg.push(row); }
+      if (b.pid) { const row = { th: th, pid: b.pid, wt: b.wt, ct: b.ct }; if (typeof b.cw === "string") row.cw = b.cw; if (typeof b.ca === "string") row.ca = b.ca; pg.push(row); }
       m.pg = pg.slice(-GATE_LIMITS.devices);
       await this.st.put("meta", m);
       return jsonRes(200, { ok: true, data: { ok: true } });
@@ -2639,13 +2709,18 @@ export class GateBox {
     if (o && typeof o.lf === "string" && o.r === undefined) { await this.shareLf(ws, o.lf); return; }
     if (o && o.upd === 1 && o.r === undefined) { this.askUpdate(ws); return; }   // GL-7: the owner's Update button
     if (o && typeof o.snap === "string" && o.r === undefined) { await this.putCopy(ws, o.snap); return; }
-    if (o && typeof o.fidx === "string" && o.r === undefined) { await this.putFileIndex(ws, o.fidx); return; }
+    if (o && typeof o.fsh === "string" && o.r === undefined) { await this.putShard(ws, o); return; }   // FSH-1
+    if (o && typeof o.fidx === "string" && o.r === undefined) { await this.putFileIndex(ws, o.fidx, o.g, o.sn); return; }
     if (o && o.fdrop === 1 && o.r === undefined) { await this.dropFromDevice(ws); return; }
     if (o && Array.isArray(o.cqa) && o.r === undefined) {
       await this.queueDone(ws, o.cqa, o.cqr);
       if (Array.isArray(o.cqh) && o.cqh.length) await this.markHeld(ws, o.cqh);
+      if (o.cqa.length) this.qChanged(ws);            // GATE-INBOX: answered here, gone everywhere
       return;
     }
+    if (o && o.qls === 1 && o.r === undefined) { await this.askList(ws); return; }                  // GATE-INBOX
+    if (o && Array.isArray(o.cqd) && o.r === undefined) { await this.askSeen(ws, o.cqd, "dl"); return; }
+    if (o && Array.isArray(o.cqs) && o.r === undefined) { await this.askSeen(ws, o.cqs, "dl"); await this.askSeen(ws, o.cqs, "sh"); return; }
     if (!o || typeof o.r !== "string") return;
     const w = this.wait.get(o.r);
     // 6.01.02: a late answer. The box gave up on it and queued the change
@@ -2706,6 +2781,7 @@ export class GateBox {
     if (!m || now - (m.last || 0) >= GATE_LIMITS.idleMs) { await this.wipe(); return; }
     if (m.cp && now - (m.seen || 0) >= GATE_LIMITS.copyMs) { await this.dropCopy(true); delete m.cp; await this.st.put("meta", m); }
     await this.nudge(m, now);
+    await this.askExpire(now);
     await this.arm(m, now);
   }
   // One alarm, three deadlines: the idle wipe, the copy's 7 days, and
@@ -2713,8 +2789,10 @@ export class GateBox {
   async arm(m, now) {
     let at = (m.last || now) + GATE_LIMITS.idleMs;
     if (m.cp) at = Math.min(at, (m.seen || now) + GATE_LIMITS.copyMs);
-    const nd = nudgeAt(await this.st.list({ prefix: "q:" }), m);
+    const q = await this.st.list({ prefix: "q:" });
+    const nd = nudgeAt(q, m);
     if (nd) at = Math.min(at, nd);
+    q.forEach((v) => { if (v && v.qk === 1 && typeof v.t === "number") at = Math.min(at, v.t + GATE_LIMITS.askMs); });   // GATE-INBOX: a question's expiry
     await this.st.setAlarm(Math.max(at, now + 1000));
   }
   // PEND-1 (e3): a change has waited nudgeAfterMs for an open device:
@@ -2735,6 +2813,63 @@ export class GateBox {
         });
       } catch (e) {}                                // no retry loop
     }));
+  }
+
+  // GATE-INBOX (Chris 2026-11-29): a question nobody answered in askMs
+  // leaves the queue; change_history says it expired.
+  async askExpire(now) {
+    const gone = [];
+    (await this.st.list({ prefix: "q:" })).forEach((v, k) => { if (v && v.qk === 1 && typeof v.t === "number" && v.t + GATE_LIMITS.askMs <= now) gone.push(k.slice(2)); });
+    if (!gone.length) return;
+    await this.keepResults(gone.map((id) => ({ id, ex: 1 })));
+    await this.st.delete(gone.map((id) => "q:" + id));
+    this.qChanged();
+  }
+  // GATE-INBOX: questions changed (asked, answered, cancelled, expired):
+  // every open orOS refreshes its approvals list.
+  qChanged(except) {
+    this.sockets().forEach((s) => { if (s === except) return; try { s.send('{"qchg":1}'); } catch (e) {} });
+  }
+  // GATE-INBOX: while questions wait and no orOS is on screen, one push
+  // "approvals are waiting" (each device's own encrypted packet; ca, else
+  // the older "changes are waiting" cw) at most once per askGapMs.
+  async askWake(m, now) {
+    if (this.sockets().some((s) => attOf(s).v)) return;
+    const pg = (Array.isArray(m.pg) ? m.pg : []).filter((r) => typeof r.ca === "string" || typeof r.cw === "string");
+    if (!pg.length || !this.env || !this.env.PUSH || now - ((await this.st.get("askw")) || 0) < GATE_LIMITS.askGapMs) return;
+    await this.st.put("askw", now);                 // its own key: meta is re-written by the caller
+    await Promise.all(pg.map(async (r) => {
+      try {
+        await this.env.PUSH.get(this.env.PUSH.idFromName(r.pid)).fetch("https://push.box/", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ act: "wake", wt: r.wt, ct: typeof r.ca === "string" ? r.ca : r.cw, now: now })
+        });
+      } catch (e) {}                                // no retry loop
+    }));
+  }
+  // GATE-INBOX: the questions waiting, for an orOS's approvals list
+  // (sealed as queued; the device opens them). delivered / shown: when a
+  // device said it took one, and put it on a screen; dv: sealed device name.
+  async askList(ws) {
+    const m = await this.meta();
+    if (!m || !devList(m).some((d) => d.th === attOf(ws).th)) return;
+    const out = [];
+    (await this.st.list({ prefix: "q:" })).forEach((v, k) => {
+      if (!v || v.qk !== 1 || typeof v.c !== "string") return;
+      if (typeof v.mv === "number" && !((attOf(ws).ver || 0) >= v.mv) && attOf(ws).ver) return;
+      out.push({ id: k.slice(2), c: v.c, t: v.t, exp: v.t + GATE_LIMITS.askMs, dl: v.dl || 0, sh: v.sh || 0 });
+    });
+    out.sort((a, b) => a.t - b.t);
+    try { ws.send(JSON.stringify({ qlist: out.slice(0, GATE_LIMITS.queue) })); } catch (e) {}
+  }
+  async askSeen(ws, ids, field) {
+    const m = await this.meta();
+    if (!m || !devList(m).some((d) => d.th === attOf(ws).th) || !Array.isArray(ids)) return;
+    const now = Date.now();
+    for (const id of ids.filter((x) => typeof x === "string" && /^[A-Za-z0-9_-]{8,24}$/.test(x)).slice(0, GATE_LIMITS.queue)) {
+      const row = await this.st.get("q:" + id);
+      if (row && !row[field]) { row[field] = now; await this.st.put("q:" + id, row); }
+    }
   }
 
   // ---- orOS closed (5.80.00) ----
@@ -2759,7 +2894,7 @@ export class GateBox {
   }
   async dropCopy(wraps) {
     const keys = [];
-    for (const pre of wraps ? ["s:", "q:", "qr:", "kw:", "x:", "lk:"] : ["s:", "q:", "qr:", "x:", "lk:"]) (await this.st.list({ prefix: pre })).forEach((v, k) => keys.push(k));
+    for (const pre of wraps ? ["s:", "q:", "qr:", "kw:", "x:", "lk:", "fs:", "fsn:"] : ["s:", "q:", "qr:", "x:", "lk:", "fs:", "fsn:"]) (await this.st.list({ prefix: pre })).forEach((v, k) => keys.push(k));
     keys.push("copy", "fidx", "fadd");
     for (let i = 0; i < keys.length; i += 128) await this.st.delete(keys.slice(i, i + 128));
   }
@@ -2788,22 +2923,54 @@ export class GateBox {
     try { const o = JSON.parse(await openText(kRaw, parts.join(""))); return o && typeof o === "object" ? o : null; } catch (e) { return null; }
   }
   // GATE-FILES F2: the sealed index of Claude's folders (gate/gate.js fileCopy).
-  async putFileIndex(ws, sealed) {
+  // FSH-1 (Chris 2026-11-29): an index too big for one message comes as
+  // shards { fsh, g: its generation, i, n } and then the head { fidx, g,
+  // sn }. A shard is kept under fs:<g>:<i>:<chunk> (fsn:<g>:<i> = chunk
+  // count); the head commits the generation only when all sn shards are
+  // here, and the shards of every other generation go.
+  async putShard(ws, o) {
+    const m = await this.meta();
+    if (!m || !devList(m).some((d) => d.th === attOf(ws).th)) return;
+    const sealed = o.fsh, g = o.g, i = o.i, n = o.n;
+    if (!FSH_GEN_RE.test(g || "") || !Number.isInteger(n) || n < 1 || n > GATE_LIMITS.fshN || !Number.isInteger(i) || i < 0 || i >= n) return;
+    if (sealed.length > GATE_LIMITS.fidxChars || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(sealed)) return;
+    const cur = await this.st.get("fidx");
+    await this.dropShards([g, cur && cur.g]);           // another device's unfinished generation
+    const c = Math.ceil(sealed.length / GATE_LIMITS.chunkChars);
+    for (let j = 0; j < c; j++) await this.st.put("fs:" + g + ":" + i + ":" + j, sealed.slice(j * GATE_LIMITS.chunkChars, (j + 1) * GATE_LIMITS.chunkChars));
+    await this.st.put("fsn:" + g + ":" + i, { n: c });
+  }
+  // the shard rows of every generation but those in keep
+  async dropShards(keep) {
+    const gone = [];
+    for (const pre of ["fs:", "fsn:"]) (await this.st.list({ prefix: pre })).forEach((v, k) => { if (keep.indexOf(k.split(":")[1]) < 0) gone.push(k); });
+    for (let i = 0; i < gone.length; i += 128) await this.st.delete(gone.slice(i, i + 128));
+  }
+  async putFileIndex(ws, sealed, g, sn) {
     const m = await this.meta();
     if (!m || !devList(m).some((d) => d.th === attOf(ws).th)) return;
     if (sealed.length > GATE_LIMITS.fidxChars || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(sealed)) return;
+    const shard = g !== undefined;
+    if (shard) {                                        // FSH-1: all its shards must be here
+      if (!FSH_GEN_RE.test(g || "") || !Number.isInteger(sn) || sn < 1 || sn > GATE_LIMITS.fshN) return;
+      for (let i = 0; i < sn; i++) { const r = await this.st.get("fsn:" + g + ":" + i); if (!r || !(r.n > 0)) return; }
+    }
     const old = await this.st.get("fidx");
     const n = Math.ceil(sealed.length / GATE_LIMITS.chunkChars);
     for (let i = 0; i < n; i++) await this.st.put("x:" + i, sealed.slice(i * GATE_LIMITS.chunkChars, (i + 1) * GATE_LIMITS.chunkChars));
     if (old && old.n > n) { const gone = []; for (let i = n; i < old.n; i++) gone.push("x:" + i); await this.st.delete(gone); }
     const now = Date.now();
-    await this.st.put("fidx", { n: n, at: now });
+    await this.st.put("fidx", shard ? { n: n, at: now, g: g, sn: sn } : { n: n, at: now });
+    await this.dropShards(shard ? [g] : []);
     m.cp = 1; m.seen = now;
     await this.st.put("meta", m);
     await this.arm(m, now);
     try { ws.send(JSON.stringify({ fidxok: now })); } catch (e) {}
   }
-  async readFileIndex(kRaw) {
+  // paths (FSH-1): the paths a call names (filePath form), so only the
+  // shards of the groups they touch are opened; null = every shard.
+  // list: a files_list (its folder's subgroups count, not only its own).
+  async readFileIndex(kRaw, paths) {
     const c = await this.st.get("fidx");
     if (!c || !kRaw) return null;
     const parts = [];
@@ -2811,6 +2978,22 @@ export class GateBox {
     let o = null;
     try { o = fileIndexOpen(JSON.parse(await openText(kRaw, parts.join("")))); } catch (e) { return null; }
     if (!o) return null;
+    if (c.g && o.v === 3) {
+      const want = shardsFor(o, paths);
+      o.files = [];
+      for (const i of want.open) {
+        const r = await this.st.get("fsn:" + c.g + ":" + i);
+        if (!r || !(r.n > 0)) continue;
+        const sp = [];
+        for (let j = 0; j < r.n; j++) { const x = await this.st.get("fs:" + c.g + ":" + i + ":" + j); if (typeof x === "string") sp.push(x); }
+        if (sp.length !== r.n) continue;
+        try {
+          const sh = fileIndexOpen(JSON.parse(await openText(kRaw, sp.join(""))));
+          if (sh) sh.files.forEach((e) => { if ((o.f || []).some((f) => underDir(e.p, f))) o.files.push(e); });
+        } catch (e) {}
+      }
+      if (want.left.length) o.shLeft = want.left;
+    }
     // GATE-PC: folders the owner added after this copy was made count now
     // (their files come with the next copy); never the ones the copy has
     const fa = await this.readGrants(kRaw);
@@ -2843,7 +3026,7 @@ export class GateBox {
     try { ws.send(JSON.stringify({ fdropok: Date.now() })); } catch (e) {}
   }
   async closedFiles(name, args, kRaw) {
-    const idx = kRaw ? await this.readFileIndex(kRaw) : null;
+    const idx = kRaw ? await this.readFileIndex(kRaw, argPaths(args)) : null;
     if (!idx) return { ok: false, c: "orOS is closed and there is no copy of Claude's folders yet (an open orOS with Files allowed and folders chosen makes it; it is wiped after 7 days without an open device). Ask the owner to open orOS." };
     const when = new Date(+idx.at || 0).toISOString();
     if (name === "files_list") return filesListFrom(idx, args, when);
@@ -2852,7 +3035,7 @@ export class GateBox {
   // files_link: a one-time link, 15 minutes. The box keeps K only wrapped
   // under the link's own secret (as for tokens) until it is used or expires.
   async fileLink(args, kRaw, gid, base, now) {
-    const idx = kRaw ? await this.readFileIndex(kRaw) : null;
+    const idx = kRaw ? await this.readFileIndex(kRaw, argPaths(args)) : null;
     if (!idx) return { ok: false, c: "There is no copy of Claude's folders yet (an open orOS with Files allowed and folders chosen makes it). Ask the owner to open orOS." };
     const f = fileEntry(idx, args && args.path);
     if (f.err) return { ok: false, c: f.err };
@@ -2971,7 +3154,7 @@ export class GateBox {
       const [iv, ct] = String(row.w).split(".");
       kRaw = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64u(iv) }, await wrapKey("link|" + sec), unb64u(ct)));
     } catch (e) { return new Response("This link does not open.", { status: 410 }); }
-    const idx = await this.readFileIndex(kRaw);
+    const idx = await this.readFileIndex(kRaw, [row.p]);
     const e = idx && Array.isArray(idx.files) ? idx.files.find((x) => x && x.p === row.p) : null;
     if (!e || !Array.isArray(e.c) || !e.c.length) return new Response("The file is no longer in the copy.", { status: 410 });
     const fetchFn = this.fetchFn;
@@ -3011,6 +3194,7 @@ export class GateBox {
       const o = { t: now, qt: typeof row.t === "number" ? row.t : now, h: row.h };
       if (typeof x.r === "string") o.r = x.r;
       if (x.ok === 0 || x.ok === 1) o.ok = x.ok;
+      if (x.ex === 1) o.ex = 1;                      // GATE-INBOX: a question nobody answered in askMs
       await this.st.put("qr:" + x.id, o);
     }
     const all = [...(await this.st.list({ prefix: "qr:" })).entries()].sort((a, b) => ((b[1] && b[1].t) || 0) - ((a[1] && a[1].t) || 0));
@@ -3027,7 +3211,7 @@ export class GateBox {
         const h = JSON.parse(await openText(kRaw, v.h));
         let r = null;
         if (typeof v.r === "string") { try { r = JSON.parse(await openText(kRaw, v.r)); } catch (e) { r = null; } }
-        rows.push({ id: k.slice(3), t: v.t, qt: v.qt, h, r, ok: v.ok });
+        rows.push({ id: k.slice(3), t: v.t, qt: v.qt, h, r, ok: v.ok, ex: v.ex });
       } catch (e) {}
     }
     return qrList(rows, args);
@@ -3132,6 +3316,15 @@ export class GateBox {
     // found in a live session or on the owner's screen, so they need orOS open.
     if (FOLDER_ASKS.indexOf(name) >= 0) {             // TRAY-2, CF-ASK: a question for the owner, kept for a screen
       if (typeof cp.hold === "number" && cp.hold > now) return { ok: false, c: "The owner paused Claude's changes until " + new Date(cp.hold).toISOString() + ". Nothing was asked." };
+      // GATE-INBOX (Chris 2026-11-29: 9 requests showed as waiting for 27
+      // minutes, then "Already one of Claude's folders"): a folder already
+      // inside Claude's folders (the copy's list, and folders added since)
+      // is answered at once; nothing waits and nothing is asked.
+      if (name === "claude_folders_request") {
+        const fx = await this.readFileIndex(kRaw, []), fp = filePath(args && args.path);
+        const has = fx && fp && fp !== "/internal" ? (fx.f || []).filter((f) => underDir(fp, f)).sort((x, y) => y.length - x.length)[0] : null;
+        if (has) return { ok: true, c: "Already one of Claude's folders" + (has === fp ? "" : " (inside " + fileShow(has) + ")") + ": " + fileShow(fp) + " (orOS is closed: Claude's folders as of the copy of " + new Date(+fx.at || 0).toISOString() + ", with the folders added since). Nothing was asked." };
+      }
       return await this.queueChange(name, args, kRaw, now, qidWant, LF_NOTE, 1);
     }
     let app = name.split("_")[0];
@@ -3274,7 +3467,8 @@ export class GateBox {
           if (typeof v.h === "string" && /^kanban_/.test(x.n) && x.a && typeof x.a.sum === "string" && /: $/.test(x.a.sum)) {
             try { const full = JSON.parse(await openText(kRaw, v.c)); const sm = full && typeof full.n === "string" ? pendSum(full.n, full.a) : ""; if (sm) x.a = Object.assign({}, x.a, { sum: sm.slice(0, 200) }); } catch (e) {}
           }
-          rows.push({ id: k.slice(2), n: x.n, a: x.a, f: x.f, t: typeof x.t === "number" ? x.t : v.t, s: typeof v.s === "number" ? v.s : 0, nb: typeof v.nb === "number" ? v.nb : 0 });
+          rows.push({ id: k.slice(2), n: x.n, a: x.a, f: x.f, t: typeof x.t === "number" ? x.t : v.t, s: typeof v.s === "number" ? v.s : 0, nb: typeof v.nb === "number" ? v.nb : 0,
+                      qk: v.qk === 1 || v.hd === 1 ? 1 : 0, dl: typeof v.dl === "number" ? v.dl : 0, sh: typeof v.sh === "number" ? v.sh : 0, qt0: typeof v.t === "number" ? v.t : 0 });
         } catch (e) {}
       }
     }
@@ -3290,6 +3484,7 @@ export class GateBox {
     // KB-QRES: change_history says they were cancelled
     if (kRaw) { const r = await sealText(kRaw, JSON.stringify({ how: "cancelled" })); await this.keepResults(pl.ids.map((id) => ({ id, r }))); }
     await this.st.delete(pl.ids.map((x) => "q:" + x));
+    this.qChanged();                                 // GATE-INBOX
     const out = { cancelled: pl.ids.length, ids: pl.ids, note: "These changes were waiting for orOS to open and are taken back; they will not be applied." + (pl.ids.length > pl.asked.length ? " Changes to items they were to add are taken back with them." : "") };
     if (pl.other.length) out.not_waiting = pl.other.slice(0, 20);
     if (pl.busy.length) out.on_a_device_now = pl.busy.slice(0, 20);
@@ -3308,9 +3503,11 @@ export class GateBox {
     // got it; no other device gets it for lateMs (its late answer ends it).
     if (qid === qidWant) row.nb = now + GATE_LIMITS.lateMs;
     if (hd) row.hd = 1;                           // 7.48.00: a deletion waiting for a screen
+    if (hd || isQuestion(name, args)) row.qk = 1;  // GATE-INBOX: a question for the owner (the approvals list, its expiry)
     const mv = minVer(name, args);
     if (mv) row.mv = mv;                          // GQ-VER: only for an orOS that knows it
     await this.st.put("q:" + qid, row);
+    if (row.qk && m) { await this.askWake(m, now); this.qChanged(); }
     const out = { queued: true, pending: true, change_id: qid, note };
     if (name === "create_items" && args && Array.isArray(args.items)) {
       out.refs = args.items.slice(0, PEND_ITEMS).map((it, i) => ({ ref: "p-" + qid + "." + i, title: itemTitle(it) }));
@@ -3328,7 +3525,7 @@ export class GateBox {
   // (writes) or is left alone (moves, deletes); deletes wait for the
   // owner's Delete on the device, however long that takes.
   async closedFileChange(name, args, kRaw, now, qidWant) {
-    const idx = kRaw ? await this.readFileIndex(kRaw) : null;
+    const idx = kRaw ? await this.readFileIndex(kRaw, argPaths(args)) : null;
     if (!idx) return { ok: false, c: "orOS is closed and there is no copy of Claude's folders yet, so changes can't be checked. Ask the owner to open orOS. Nothing was changed." };
     const when = new Date(+idx.at || 0).toISOString();
     const cp = await this.readCopy(kRaw);
@@ -3362,6 +3559,29 @@ export class GateBox {
     return Array.isArray(kept) ? kept : [];
   }
 
+  // DRV-FB (Chris 2026-11-29: files_list "Drive" answered "is not there"
+  // live while the copy of the night before listed it): an open orOS
+  // that holds no orOS Drive folder at all answers __nodrive. The other
+  // open orOS are asked in turn; when none holds Drive, the closed copy
+  // answers, and the answer says which device could not and who made the copy.
+  async noDrive(name, args, tok, first) {
+    const skip = [first.__ws], who = [first.dv];
+    for (let i = 0; i < GATE_LIMITS.devices; i++) {
+      const a = await this.ask(name, args, undefined, skip);
+      if (a.e === "closed") break;
+      if (a.ok === false && a.c === "__nodrive") { skip.push(a.__ws); who.push(a.dv); continue; }
+      if (a.e === "timeout") break;
+      return a;
+    }
+    const names = who.map((d) => String(d || "").replace(/[\u0000-\u001f\[\]]/g, " ").trim().slice(0, 40)).filter((d, i, l) => d && l.indexOf(d) === i);
+    const head = "The open orOS" + (names.length ? " (" + names.join(", ") + ")" : "") + " holds no orOS Drive folder right now (its list of cloud files is not loaded yet, or orOS Drive never synced there)";
+    const kRaw = await this.unwrapK(tok);
+    const cp = kRaw ? await this.readCopy(kRaw) : null;
+    const maker = cp && typeof cp.dv === "string" && cp.dv ? ", made by " + cp.dv.replace(/[\u0000-\u001f\[\]]/g, " ").trim().slice(0, 40) : "";
+    const r = kRaw && (name === "files_list" || name === "files_read") ? await this.closedFiles(name, args, kRaw) : null;
+    if (r && r.ok) return { ok: true, c: r.c, who: "[" + head + ", so this answer comes from the closed copy of Claude's folders" + maker + ". The orOS that mirrors these folders answers live while it is open; the owner can also open orOS on another device.]" };
+    return { ok: false, c: head + (r ? ", and the closed copy" + maker + " cannot answer it either: " + r.c : ", and " + name + " has no closed answer.") + " Ask the owner to open orOS on the computer whose folders orOS Drive mirrors (Drive/<computer>), or wait a minute and try again." };
+  }
   // GL-7: every other open orOS updates itself now (→ how many were asked)
   askUpdate(from) {
     let n = 0;
@@ -3372,14 +3592,17 @@ export class GateBox {
   // Passes one tool call to an awake device and waits for its answer.
   // e: "closed" (no awake device) or "timeout" (rid: the call's id).
   // dl (6.01.02): the box's time after which the device must not start it.
-  ask(name, args, ms) {
+  // skip (DRV-FB): sockets that already said they cannot answer it. The
+  // answer carries the socket that gave it as __ws (not enumerable).
+  ask(name, args, ms, skip) {
     const now = Date.now();
-    const live = pickOrder(this.awake(now));
+    const live = pickOrder(this.awake(now)).filter((s) => !(skip && skip.indexOf(s) >= 0));
     if (!live.length) return Promise.resolve({ ok: false, e: "closed" });
     const ws = live[0];
     const rid = rand43().slice(0, 16);
     const wait = ms || GATE_LIMITS.callMs;
-    return new Promise((done) => {
+    return new Promise((done0) => {
+      const done = (r) => { if (r && typeof r === "object") Object.defineProperty(r, "__ws", { value: ws, enumerable: false }); done0(r); };
       const timer = setTimeout(() => { this.wait.delete(rid); done({ ok: false, e: "timeout", rid: rid }); }, wait);
       this.wait.set(rid, { done, timer });
       try { ws.send(JSON.stringify({ q: rid, n: name, a: args, dl: now + wait })); }
@@ -3459,6 +3682,8 @@ export class GateBox {
       return jsonRes(200, rpcOk(id, toolText(fl.c, !fl.ok)));
     }
     let ans = await this.ask(p.name, args);
+    // DRV-FB (Chris 2026-11-29): the device that got it holds no orOS Drive folder
+    if (ans && ans.ok === false && ans.c === "__nodrive") ans = await this.noDrive(p.name, args, tok, ans);
     // GATE-IMG: pictures only from this open device's answer, taken out of it at once
     const pics = ans && ans.ok === true && !ans.e ? gateImages(p.name, args, ans.img) : { imgs: [], dropped: 0 };
     if (ans && ans.img !== undefined) delete ans.img;

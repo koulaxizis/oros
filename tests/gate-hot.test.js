@@ -74,5 +74,5 @@ test("GATE-HOT: old and extra entries drop", () => {
 
 test("GATE-HOT: onCall records successful file reads and the cut uses them", () => {
   assert.match(src, /FILE_READ\.indexOf\(q\.n\) >= 0\) fcHotAdd\(q\.n, q\.a\)/);
-  assert.match(src, /fcOrder\(idx\.files, idx\.f, fcHot\(\)\)/);
+  assert.match(src, /fcShards\(idx, fcHot\(\)\)/);   // FSH-1: the cut is per subfolder now
 });

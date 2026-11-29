@@ -373,6 +373,13 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .sum-time { display: flex; align-items: center; gap: 8px; }
 .sum-time .sel { flex: 1 1 auto; min-width: 0; }
 .sum-time .btn { flex: 0 0 44px; min-width: 44px; padding-left: 0; padding-right: 0; }
+/* GATE-INBOX: waiting approvals */
+.gt-wait { margin: 10px 0 4px; }
+.gt-wait-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.gt-wait-head h5 { margin: 0; font-size: 13px; }
+.gt-wait-row { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-top: 8px; min-width: 0; }
+.gt-wait-what { font-size: 14px; font-weight: 700; }
+.gt-wait-path { font-size: 13px; overflow-wrap: anywhere; margin-top: 2px; }
 /* orOS Gate app switches: one box per app, the same in every column */
 .gt-apps {
   display: grid;
