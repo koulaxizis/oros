@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "9.36.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "9.37.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -10272,6 +10272,9 @@
         { name: "U²-Net (u2netp model)", url: "https://github.com/xuebinqin/U-2-Net",
           by: "Xuebin Qin & contributors", lic: "Apache-2.0",
           k: "cr.u2-net" },
+        { name: "YuNet (face detection model, OpenCV Zoo)", url: "https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet",
+          by: "Shiqi Yu & OpenCV Zoo contributors", lic: "MIT",
+          k: "cr.yunet" },
         { name: "MI-GAN (512 Places2 model)", url: "https://github.com/Picsart-AI-Research/MI-GAN",
           by: "Picsart AI Research", lic: "MIT",
           k: "cr.mi-gan" },

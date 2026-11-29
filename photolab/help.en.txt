@@ -73,6 +73,12 @@ On a phone all menus are under the menu button.
 - `Select` › `By depth…` uses the same depth: tap where the selection should end, or move the slider; tick `Select the far parts instead` for the background.
 - The first time it needs a download of about 27 MB (the depth model Depth Anything V2 Small, from the orOS model mirror; its fingerprint is checked before it is kept), plus about 12 MB if Remove background was never used. After that it works offline, and the picture never leaves your device. If Remove background's files are here too, the subject's edge stays cleaner.
 
+## Blur faces
+- `Filter` › `Blur faces…` finds the faces in the picture and puts them, blurred, on a new layer `Blurred faces` on top. Nothing below changes: hide the layer, move it or delete it. One `Undo` takes it back.
+- `Select` › `Faces…` selects the faces instead (soft edge), for any filter or adjustment of your own.
+- Before you apply, every face found has a yellow outline. Tap a face to keep it clear (the outline turns dashed) and tap it again to take it back. A face can be missed (in profile, very small, half hidden): drag over the picture to add it. `Style` is `Blur`, `Pixelate` or `Cover` (a solid colour, the safest).
+- It finds where a face is, never who it is. The face finder (YuNet, about 0.3 MB) is downloaded once, checked, and kept on this device with the tool `Subject…` uses (about 11 MB if that is not here yet); after that it works offline, and the picture never leaves your device.
+
 ## From Google Photos
 - On the projects screen, `From Google Photos`: sign in to Google, press `Open Google Photos`, pick one picture and press `Done`. It opens here as a new project.
 - orOS reads only that picture, once, and lets go of the sign-in right away. Videos don't open here.

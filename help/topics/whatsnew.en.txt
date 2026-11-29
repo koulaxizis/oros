@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.37.00
+- **Blur faces before you send photos.** Turn on «Blur faces» in the window that sends photos (Photos, Files, Photo Lab) and orOS finds the faces on your device and blurs them only in the copies that go. Tap a photo to check it: keep a face clear or add one that was missed. It finds where a face is, never who it is.
+- **Photo Lab: Filter › Blur faces… and Select › Faces…** blur the faces on a new layer, or select them for your own filter.
+
 ## Version 9.36.00
 - **Photo Lab: Portrait blur.** Filter › Portrait blur… blurs the background like a phone's portrait mode, on your device: tap what stays sharp, set the blur, and the result is a new layer with a mask you can paint. The depth model (about 27 MB) downloads once, when you ask.
 - **Photo Lab: Select › By depth…** selects the near or the far parts of a picture.
