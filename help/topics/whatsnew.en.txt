@@ -3,6 +3,112 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.41.00
+- **Smart select and Colourize.** In [Photo Lab](app:photolab), the new Smart select tool picks the person or thing you click (Shift adds, Alt takes away), and Filter › Colourize gives a black-and-white photo its colours as a new layer with a strength slider. In [Atelier](app:atelier), a photo's AI tools now have Pick an object and Colourize. Both run on your device; the models download once, only when you first use them.
+
+## Version 9.40.00
+- **Search by meaning.** The menu search and the [Assistant](app:assistant) also find notes, mail, documents and articles that say the same thing in other words. Turn it on in [Settings](app:settings) › Language & search; the model downloads only then, and everything stays on your device.
+
+## Version 9.39.00
+- **Workouts counts your reps with the camera.** In a running [workout](app:fitness), `Count with camera` counts squats, push-ups, curls and more, and `Time with camera` times a plank. The picture stays on your device; only the number goes into the set, and you can always change it.
+
+## Version 9.38.01
+- **The Light show keeps the beat.** When orOS was behind another window and the next song started, the [Light show](app:wallpaper) wallpaper moved on its own for that song. It now follows the music as soon as you are back.
+
+## Version 9.38.00
+- **Music finds artists on Bandcamp and SoundCloud:** with `Artist pages online` and the Bandcamp and SoundCloud players on, an artist's page shows their albums on Bandcamp and their SoundCloud, and they play right there. A genre lists its artists and marks those on Bandcamp or SoundCloud.
+
+## Version 9.37.01
+- **Notes opened on its own page** (without the orOS desktop) no longer reports a sync error in the browser console: there is no sync there by design, so it says so once as a note.
+
+## Version 9.37.00
+- **Blur faces before you send photos.** Turn on «Blur faces» in the window that sends photos (Photos, Files, Photo Lab) and orOS finds the faces on your device and blurs them only in the copies that go. Tap a photo to check it: keep a face clear or add one that was missed. It finds where a face is, never who it is.
+- **Photo Lab: Filter › Blur faces… and Select › Faces…** blur the faces on a new layer, or select them for your own filter.
+
+## Version 9.36.00
+- **Photo Lab: Portrait blur.** Filter › Portrait blur… blurs the background like a phone's portrait mode, on your device: tap what stays sharp, set the blur, and the result is a new layer with a mask you can paint. The depth model (about 27 MB) downloads once, when you ask.
+- **Photo Lab: Select › By depth…** selects the near or the far parts of a picture.
+
+## Version 9.35.00
+- **Read aloud: a natural German voice, Thorsten.** Download it once in Settings › Accessibility › Read aloud (about 63 MB); it then reads German on your device, offline. Free for any use (CC0).
+- **Read aloud: natural English voices, Heart and Michael.** One download (about 99 MB) in the same place brings both; Automatic reads with Heart, and you can pick Michael. Free for any use (Apache-2.0).
+
+## Version 9.34.00
+- **Read aloud: orOS's own natural Greek voice (Joy).** Download it once in Settings › Accessibility › Read aloud (about 63 MB); it then reads Greek on your device, offline. Licence CC BY-NC 4.0 (non-commercial use).
+
+## Version 9.33.00
+- **Studio separates a song into vocals and instruments, on your device.** Select a clip and choose Separate…: it splits the song into vocals, drums, bass and the rest (or vocals and instrumental) with the Demucs model, and puts each part on its own track. The model (about 90 MB) is downloaded once when you first ask for it; nothing of your song is uploaded. It takes about a minute per minute of music on a computer, longer on a phone.
+
+## Version 9.32.00
+- **The Assistant records invoices you issued elsewhere, like Claude through orOS Gate.** Give it an export or a list of invoices and receipts from another provider, and it records them in Invoices with their own numbers, never as drafts, and sends nothing to myDATA. It needs Invoices to be allowed to change. The card lists every document; untick the ones to leave out, and those Invoices already has are greyed and skipped. Nothing is saved until you apply it, and you can undo it from the change history. Routines never do this.
+
+## Version 9.31.01
+- **With orOS closed, Claude still finds the computer folders it works with.** When your computer's folders in orOS Drive are too many for Claude's copy, the copy now leaves out the biggest subfolders, not the whole computer, and keeps the folders Claude read in the last 60 days first (for example Invoices).
+
+## Version 9.31.00
+- **Photos: search by description.** In `Files` › `Photos`, the magnifier finds photos by what is in them ("dog on the beach"), even when no name or tag says so, and `Details` › `Similar photos` finds photos like the open one. It runs on your device with an AI model (CLIP, about 160 MB) that is downloaded only when you ask; your photos and words never leave the device, and `⋯` › `Search by description…` removes the model and its index.
+- **Models from orOS's own copy.** The speech model (Montage, Lyric Sync, Notes, Assistant), the background remover and the Magic eraser now download from orOS's own checked copy on GitHub. A model you already have stays and is not downloaded again.
+
+## Version 9.30.00
+- **Photo Lab: Enlarge with AI (2×/4×).** `Image` › `Enlarge with AI (2×/4×)…` makes a picture 2 or 4 times larger and sharper with an AI model (Real-ESRGAN) that runs on your device: nothing is uploaded. The model (about 5 MB, 16 MB with the runtime the first time) is downloaded only when you first use it and checked before it is kept. The Assistant and Claude use it too when they enlarge a picture.
+
+## Version 9.29.02
+- **Claude sees all your computer's folders in the orOS Drive copy.** When Claude looks at a folder from your computer, it now also lists the subfolders whose files are only in the cloud (for example Invoices › Expenses and Income), not only the ones already on this device.
+
+## Version 9.29.01
+- **Budget: a bank connection you left half way no longer stops the updates.** If you start connecting a bank and leave it at the bank's page, after 30 minutes it is over: automatic updates and Claude's «update the banks» run again. Claude also sees when the banks were last read on any of your devices.
+
+## Version 9.29.00
+- **Claude's changes that waited for orOS to open now say what became of them.** When orOS was closed and Claude asked for a change through the orOS Gate, Claude can now see afterwards whether it was made, or not and why (for example, a board with that name was already there), for 30 days. Waiting Kanban changes also name their board and the labels they add.
+
+## Version 9.28.00
+- **The Assistant makes drafts in MailerLite and Buffer.** Add your MailerLite or Buffer account in Settings › Connected services, then ask for example for a newsletter draft for one of your MailerLite groups, or a post draft for one of your Buffer channels. The draft shows on a card first and is saved only when you press its button. The Assistant never sends, schedules, queues or publishes anything: you check the draft and send or share it yourself in MailerLite or Buffer. Routines do not make drafts.
+
+## Version 9.27.00
+- **Photo Lab compares before and after, and has a vectorscope.** Press \ (or the split button at the bottom, or View › Before / after) and drag the line: the picture as you opened it is on the left, as it is now on the right. In adjustment and filter dialogs the Before / after button compares without and with the change you are making. The new Scopes tab of the side panel shows a colour histogram and a vectorscope with the skin-tone line, and Levels shows a small vectorscope too.
+
+## Version 9.26.00
+- **The Assistant does more in Budget, like Claude through orOS Gate.** It can make or change Budget's areas and categories, turn an entry that is really money between your own accounts into a transfer, bring accounts to your bank's real balances, and ask the banks for new bookings now. It needs Budget to be allowed to change. Each change shows on a card first and changes nothing until you apply it, and you can undo it from the change history. Routines never do these.
+
+## Version 9.25.01
+- **Claude finds big computer folders sooner with orOS closed.** When the folders you gave Claude hold many new files (a computer mirrored by orOS Drive), orOS now sends their names first and the contents after, so Claude can list them even if orOS closes before the copy is done.
+
+## Version 9.25.00
+- **To-Do makes tasks from your notes.** Paste a list, or read a photo of a whiteboard or a PDF: each line or bullet becomes a task, indented lines become subtasks and days like “tomorrow” or “15/12” become due dates. You check and correct the list before anything is added. Photos are read on your device; if you like, the Assistant's AI can split the text instead.
+- **To-Do has a table view.** The new button next to sorting shows your tasks with columns for list, due date, priority and labels, in lists, smart lists and saved filters. Click a column to sort by it.
+
+## Version 9.24.00
+- **The Assistant reads your sites through Site Bridge.** With the Site Bridge Hub on one of your WordPress sites, ask for example "is there a plugin update on my shop?" or "what do the last error lines say?". First add `https://useoros.online/` in WordPress › Site Bridge › Connections › allowed clients, then connect in Assistant › Settings › Site Bridge. Only the Hub's read tools are offered: it never writes or installs anything. The sign-in stays on this device. It works in orOS on useoros.online.
+- **A routine can read your sites too**, only when you tick `May read your sites through Site Bridge`.
+- **Tokens per month for each routine.** Set how many tokens a routine may use in a month, all its runs together. When they are used up, its scheduled runs wait until next month and you get one notice; `Run now` still runs. The routine list shows how much of the month is used.
+
+## Version 9.23.01
+- **Claude can check a file's fingerprint through orOS Gate.** `file_hash` (the SHA-256 and size of a file on the orOS disk) is now a Gate read tool too, so Claude and the Assistant compare downloads and backups the same way. It only reads.
+
+## Version 9.23.00
+- **Dictation in Notes.** `Dictate` (the first button of the formatting bar) writes what you say at the cursor, phrase by phrase, while you keep talking. It stops when you tap it or stop speaking. One `Undo` takes the whole dictation out again.
+- **Remove silences in Montage.** It finds the pauses in the main row's speech, says how many and how long, and cuts them in one edit. Automatic subtitles now listen only where someone speaks.
+- **The Assistant's microphone writes phrase by phrase** and stops by itself 2 seconds after you stop talking.
+- **Better Greek with the graphics card.** Where the browser can use it (WebGPU), dictation and the Assistant use Whisper small, which writes Greek much better.
+- **Choose the language you speak** (Assistant › Settings › Voice input). With an English orOS, Greek speech no longer comes out in English.
+- All of it happens on this device: a small speech detector (Silero VAD) finds the pauses and Whisper writes. Nothing you say leaves the device.
+
+## Version 9.22.00
+- **The Assistant reads your Printful store.** Add Printful in `Settings › Connected services` (a token for one store that may only read) and ask "which products are not synced yet?", "how many orders are on hold?" or "what does this tee cost in the catalogue?". Orders come by number and status only, never with the customer's name or address. A routine reads Printful only when you tick `May read Printful`.
+
+## Version 9.21.00
+- **Proton Mail in orOS Mail, through Proton Mail Bridge.** In installed orOS, orOS Portable and orOS USB, Mail now talks to every provider from your own computer, without the orOS relay. That includes Proton Mail Bridge (127.0.0.1, ports 1143 and 1025): add your Proton address, use the password Bridge shows, and trust Bridge's certificate once when Mail asks. In orOS in the browser and on the phone Mail works as before.
+
+## Version 9.20.00
+- **The Assistant reads the text in pictures and scans.** Ask about a receipt, a scanned letter or a photo of a page on the orOS disk, also in a routine: its text is read on your device (Greek and English). In a PDF only the scanned pages are read, up to 15 when you ask for more, and pictures in orOS Drive folders that are only in the cloud are fetched first.
+- **Fixed:** a PDF attached to the Assistant was not read and the message could not be sent.
+
+## Version 9.19.00
+- **The Assistant checks web sites.** With web search on, ask "is noxpress.tech up?", "what are the MX records of my domain?" or "how many pages does its sitemap list?". The page is checked through the orOS relay and DNS through Cloudflare, and only sites you named are checked. A routine that may search the web can check your sites on its own schedule.
+
+## Version 9.18.00
+- **Time zones side by side in Calendar.** `More` › `Time zones…` puts up to 3 places from Time's World clock next to your own hours. The Day view shows their hours in columns, with +1 or −1 when it is already another day there; the Week view shows how far ahead or behind each place is, and an event's tooltip gives its time in each place. The choice syncs to all your devices.
+
 ## Version 9.17.00
 - **The Assistant reads GitHub and counts exactly.** With a GitHub account in Connected services, the Assistant can read releases and how often they were downloaded, files such as updates.json, Actions runs, pull requests, commits and issues. It only reads, and it never sees the token. A routine reads GitHub only when you tick its switch. Totals, VAT, percentages, dates and loans now come from Spreadsheet's formulas instead of mental arithmetic, and the Assistant can give a file's SHA-256 to check a download.
 
