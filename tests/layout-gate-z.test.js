@@ -212,3 +212,99 @@ test("Ζ4 the guide names the group command and its fields", () => {
   assert.match(CMD.GUIDE, /\ngroup: act make = the frames `frame`/);
   assert.match(CMD.GUIDE, /act ungroup = the frames `frame` or every frame of group `group`/);
 });
+
+// ---------- Ζ5: pagesize → the document's trim; trim with an anchor; a cover's spine ----------
+const MM = 72 / 25.4;
+const mmOf = (v) => Math.round(v / MM * 100) / 100;
+
+test("Ζ5 pagesize on every page makes that size the document's trim (read-back)", () => {
+  const d = PRO.makeDoc(steps([{ op: "create", title: "Ανάπτυγμα", w: 365, h: 250, n: 2 }])[0], 10);
+  CMD.apply(d, inLayout([{ op: "frame", page: 1, x: 10, y: 10, w: 50, h: 20, lines: ["Βυθός"] }])[0], { now: 20, notes: [] });
+  const x0 = d.items[0].x;
+  // one page only: the document stays 365
+  assert.equal(CMD.apply(d, inLayout([{ op: "pagesize", pages: "1", w: 363, h: 250 }])[0], { now: 30, notes: [] }), 1);
+  assert.equal(CMD.outline(d).trim_mm.w, 365);
+  // every page: 363 is the document's trim, no page keeps a size of its own
+  CMD.apply(d, inLayout([{ op: "pagesize", pages: "1-2", w: 363, h: 250 }])[0], { now: 40, notes: [] });
+  const o = CMD.outline(d);
+  assert.deepEqual(o.trim_mm, { w: 363, h: 250 });
+  assert.ok(M.pagesInOrder(d).every((p) => !(p.ext && p.ext.sz)));
+  assert.equal(d.items[0].x, x0, "frames stay where they are");
+});
+
+test("Ζ5 trim w h with anchor left | centre | right", () => {
+  const make = () => {
+    const d = PRO.makeDoc(steps([{ op: "create", title: "Βιβλίο", w: 140, h: 210, n: 2 }])[0], 10);
+    CMD.apply(d, inLayout([{ op: "frame", page: 1, x: 20, y: 30, w: 50, h: 20, lines: ["α"] }])[0], { now: 20, notes: [] });
+    return d;
+  };
+  const xs = {};
+  ["left", "centre", "right"].forEach((a) => {
+    const d = make();
+    assert.ok(CMD.apply(d, inLayout([{ op: "trim", w: 150, h: 220, anchor: a }])[0], { now: 30, notes: [] }) > 0);
+    assert.deepEqual(CMD.outline(d).trim_mm, { w: 150, h: 220 });
+    xs[a] = mmOf(d.items[0].x);
+    assert.equal(mmOf(d.items[0].y), 30, "v_anchor top by default");
+  });
+  assert.deepEqual(xs, { left: 20, centre: 25, right: 30 });
+  const d = make();
+  CMD.apply(d, inLayout([{ op: "trim", w: 140, h: 230, v_anchor: "bottom" }])[0], { now: 30, notes: [] });
+  assert.equal(mmOf(d.items[0].y), 50);
+  assert.match(CMD.check([{ op: "trim", w: 150 }]).err, /h is missing/);
+});
+
+function coverDoc() {
+  const d = PRO.makeDoc(steps([{ op: "create", cover: true, title: "Στην καρδιά του βυθού", w: 180, h: 250, book_pages: 100, paper: "silk150", mm: 3 }])[0], 10);
+  const pg = M.pagesInOrder(d)[0];
+  // one picture for the whole spread, bleed to bleed
+  d.items.push({ id: "it-bg", m: 1, t: "img", pg: pg.id, x: -3 * MM, y: -3 * MM, w: d.setup.w + 6 * MM, h: 256 * MM, a: "a".repeat(64) + ".jpg", nm: "anaptygma.jpg",
+    iw: 4400, ih: 3050, fit: "fill", ix: 0, iy: 0, isc: 1, z: 1, ext: { alt: "Ο βυθός" } });
+  return d;
+}
+// where a picture pixel (u, v in the file) lands on the page, in mm
+function pixelAt(it, u) { const sc = it.fit === "custom" ? it.isc : Math.max(it.w / it.iw, it.h / it.ih); const rx = it.fit === "custom" ? it.ix : (it.w - it.iw * sc) / 2; return mmOf(it.x + rx + u * sc); }
+
+test("Ζ5 spine: the front moves, the spine stays centred, guides follow; a picture across asks first", () => {
+  const d = coverDoc(), W0 = mmOf(d.setup.w), sp0 = d.setup.ext.cover.spine;
+  assert.equal(sp0, 6.3);
+  const title = d.items.filter((x) => x.rot === 90)[0], front = d.items.filter((x) => x.t === "text" && !x.rot && mmOf(x.x) > 186)[0];
+  const tx = mmOf(title.x + title.w / 2), fx = mmOf(front.x);
+  const notes = [];
+  assert.equal(CMD.apply(d, inLayout([{ op: "spine", mm: 9 }])[0], { now: 30, notes }), 0);
+  assert.match(notes[0], /run across the spine: it-bg; send background stretch or crop/);
+  assert.equal(mmOf(d.setup.w), W0, "nothing changed");
+  // stretch
+  assert.ok(CMD.apply(d, inLayout([{ op: "spine", mm: 9, background: "stretch" }])[0], { now: 40, notes: [] }) > 0);
+  const dd = 9 - sp0;
+  assert.equal(mmOf(d.setup.w), Math.round((W0 + dd) * 100) / 100);
+  assert.equal(d.setup.ext.cover.spine, 9);
+  assert.equal(mmOf(front.x), Math.round((fx + dd) * 100) / 100, "the front cover's text moved by the difference");
+  assert.equal(mmOf(title.x + title.w / 2), Math.round((tx + dd / 2) * 100) / 100, "the spine title stays centred");
+  assert.equal(mmOf(title.h), 9, "and takes the new spine's width");
+  assert.deepEqual(d.guides.map((g) => mmOf(g.p)).sort((a, b) => a - b), [180, 189], "fold guides at the new spine");
+  assert.equal(mmOf(M.find(d.items, "it-bg").w), Math.round((W0 + 6 + dd) * 100) / 100, "the background stretched");
+  // book_pages with paper
+  assert.ok(CMD.apply(d, inLayout([{ op: "spine", book_pages: 120, paper: "silk150", background: "stretch" }])[0], { now: 50, notes: [] }) > 0);
+  assert.equal(d.setup.ext.cover.spine, 7.4);
+  assert.equal(d.setup.ext.cover.pages, 120);
+  assert.match(CMD.check([{ op: "spine" }]).err, /spine needs mm/);
+  assert.match(CMD.check([{ op: "spine", book_pages: 120 }]).err, /needs paper/);
+});
+
+test("Ζ5 spine crop: the spread picture is cut at the spine; back and front keep their pixels", () => {
+  const d = coverDoc(), bg = M.find(d.items, "it-bg");
+  const back0 = pixelAt(bg, 100), front0 = pixelAt(bg, 4300);
+  const notes = [];
+  assert.ok(CMD.apply(d, inLayout([{ op: "spine", mm: 9, background: "crop" }])[0], { now: 30, notes, idf: () => "it-front" }) > 0);
+  assert.match(notes.join(" "), /it-bg was cut at the spine's middle: it-bg = the back cover's part, it-front = the front cover's/);
+  const L = M.find(d.items, "it-bg"), R = M.find(d.items, "it-front"), dd = 9 - 6.3;
+  assert.equal(pixelAt(L, 100), back0, "the back cover's pixels stay");
+  assert.equal(pixelAt(R, 4300), Math.round((front0 + dd) * 100) / 100, "the front cover's pixels move with the front");
+  assert.equal(mmOf(L.x), -3); assert.equal(mmOf(R.x + R.w), mmOf(d.setup.w) + 3, "to the bleed on both sides");
+  assert.equal(mmOf(L.x + L.w), mmOf(R.x), "the halves meet at the new spine's middle");
+  assert.equal(R.ext.alt, "Ο βυθός"); assert.equal(R.a, L.a);
+  // not a cover
+  const n2 = [];
+  assert.equal(CMD.apply(shapes(1), inLayout([{ op: "spine", mm: 9 }])[0], { now: 30, notes: n2 }), 0);
+  assert.match(n2[0], /not a cover spread/);
+});

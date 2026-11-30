@@ -40,6 +40,7 @@ Pictures are kept up to 6000 pixels on the long side, enough for 300 ppi up to a
 Claude can also put another file into a picture frame (a file in its folders, also in folders with Greek names and spaces): the frame keeps its place, size, crop, colour corrections, effects and description, and Undo brings the old file back.
 When Layout cannot do what Claude asked, Claude hears which command failed, which field and why (a value out of range, a file that is not in its folders or that is not a picture), and the change history keeps the same reason.
 Claude can also group frames and ungroup them, by their ids or by a group's id from what it reads; ungrouping a symbol's placement detaches it first.
+Claude can change the document's size too, keeping the frames on the left, in the centre or on the right; when it gives every page the same new size, that becomes the document's size. On a cover spread Claude can change the spine for a new page count or paper: the front cover moves with everything on it, the spine title stays centred, and a picture that runs across the whole spread is either stretched or cut at the spine, so both covers keep their picture exactly where it was.
 A picture sent from another app with `Send to…` (for example from [Files](app:files)) lands on the current page in a new frame that fits the margins, or in a new document when none is open.
 
 ## Pages, masters, styles and colours
