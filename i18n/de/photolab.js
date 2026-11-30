@@ -831,6 +831,7 @@ orosPack("de", "photolab", {
  "up.size": "Neue Größe",
  "up.x": "{f}× — {w} × {h} px",
  "up.need": "Dafür ist einmalig ein Download von etwa {mb} MB nötig. Danach funktioniert es offline.",
+ "up.gpu": "Auf der Grafikkarte.",
  "up.dn": "Rauschentfernung",
  "up.dnHint": "Mehr glättet Rauschen und JPEG-Blöcke weg; weniger behält feine Details und Korn.",
  "up.limit": "Dieses Gerät erlaubt für dieses Bild höchstens {w} × {h} px, daher wird es auf diese Größe vergrößert.",

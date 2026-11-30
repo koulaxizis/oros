@@ -1,6 +1,6 @@
 // ============================================================
 // orOS Photo Lab — enlarge.js: Image › Enlarge with AI (2× / 4×)
-// (PL-UP, v1.1.0)
+// (PL-UP, v1.2.0)
 // Chris 2026-11-27 (model ideas, item 1): Real-ESRGAN general x4v3
 // (BSD-3-Clause, about 10 MB with the "wdn" weights that Noise removal
 // mixes in, PL-UP-DN 2026-11-28) on this device, downloaded only when the
@@ -16,6 +16,12 @@
 //   - the device's size limits (8192 px, phones 4096 px) still apply:
 //     a picture too big for the factor is enlarged as far as they allow
 // Loaded with upscale.js on first use (panels.js PL.enlargeTool).
+//   - WebGPU (PL-UP-GPU, Chris 2026-11-29): where the browser has a
+//     graphics adapter, the worker runs ONNX Runtime's WebGPU build
+//     (vendor/ort, the same version Whisper small uses; its own files in
+//     the shared store, keys g.js / g.mjs / g.wasm, about 22 MB once) with
+//     bigger tiles; a session the GPU cannot make is made on the CPU part
+//     of the same build, and a worker that fails falls back as before
 //   - Noise removal 0–100 % (the model's dn): the dialog remembers the
 //     last value on this device (localStorage "oros-pl-up-dn"; first 50)
 // PL.enlarge = { open(), run(k, o) → Promise<{ w, h }> } (run: aiedit.js,
@@ -25,27 +31,55 @@
   "use strict";
 
   var PL = window.PL, C = PL.C, st = PL.st, el = PL.el, U = window.PhotoLab.upscale;
-  var RUNTIME_MB = 11, MODEL_MB = 10, DN_KEY = "oros-pl-up-dn";
+  var RUNTIME_MB = 11, GPU_RUNTIME_MB = 22, MODEL_MB = 10, DN_KEY = "oros-pl-up-dn";
+  var GPU_FILES = { "g.js": "../vendor/ort/ort.webgpu.min.js", "g.mjs": "../vendor/ort/ort-wasm-simd-threaded.jsep.mjs",
+                    "g.wasm": "../vendor/ort/ort-wasm-simd-threaded.jsep.wasm" };
+  var GPU_VER = "ort1.22.0-webgpu";
   function t(k, p) { return PL.t(k, p); }
   function ver() {
     var m = ((document.querySelector('script[src*="app.js?v="]') || {}).src || "").match(/[?&]v=([^&#]+)/);
     return m ? "?v=" + m[1] : "";
   }
 
+  // ---------- Graphics card ----------
+  // true when this browser has a WebGPU adapter (asked once; the high
+  // performance one, so a laptop with two graphics chips uses the faster).
+  var gpuP = null;
+  function gpuOk() {
+    if (gpuP) return gpuP;
+    var g = window.navigator && navigator.gpu;
+    gpuP = !g || typeof g.requestAdapter !== "function" || typeof Worker !== "function" ? Promise.resolve(false)
+      : Promise.resolve().then(function () { return g.requestAdapter({ powerPreference: "high-performance" }); })
+          .then(function (a) { return !!a; }, function () { return false; });
+    return gpuP;
+  }
+
   // ---------- Files ----------
-  function specOf(CUT) {
+  // The runtime: the plain build (shared with the background tool) or,
+  // gpu, the WebGPU build.
+  function runtimeOf(CUT, gpu) {
+    if (gpu) {
+      var g = {};
+      Object.keys(GPU_FILES).forEach(function (k) { g[k] = { url: GPU_FILES[k], v: GPU_VER }; });
+      return g;
+    }
     var s = CUT.list(CUT.FILES, CUT.FILES_VER);
     delete s.model;                               // the background model is not needed
+    return s;
+  }
+  function specOf(CUT, gpu) {
+    var s = runtimeOf(CUT, gpu);
     s.esrgan = { url: U.MODEL.url, v: U.MODEL.v, sha: U.MODEL.sha };
     return s;
   }
-  // { have: everything is on the device, mb: a first download's size }
+  // { have: everything is on the device, mb: a first download's size,
+  //   gpu: runs on the graphics card }
   function state() {
-    return PL.subject.cutout().then(function (CUT) {
-      var s = specOf(CUT), rt = CUT.list(CUT.FILES, CUT.FILES_VER);
-      delete rt.model;
-      return Promise.all([CUT.readyOf(s), CUT.readyOf(rt)]).then(function (r) {
-        return { have: r[0], mb: r[1] ? MODEL_MB : RUNTIME_MB + MODEL_MB };
+    return Promise.all([PL.subject.cutout(), gpuOk()]).then(function (a) {
+      var CUT = a[0], gpu = a[1], model = { esrgan: specOf(CUT, gpu).esrgan };
+      return Promise.all([CUT.readyOf(runtimeOf(CUT, gpu)), CUT.readyOf(model)]).then(function (r) {
+        return { have: r[0] && r[1], gpu: gpu,
+                 mb: (r[0] ? 0 : gpu ? GPU_RUNTIME_MB : RUNTIME_MB) + (r[1] ? 0 : MODEL_MB) };
       });
     });
   }
@@ -56,14 +90,14 @@
   function engine(onProgress, signal) {
     if (engineP) return engineP;
     var p = engineP = PL.subject.cutout().then(function (CUT) {
-      var spec = specOf(CUT);
       return state().then(function (s) {
-        return CUT.filesOf(spec, s.mb, onProgress, signal);
-      }).then(function (f) {
-        if (signal && signal.aborted) throw quiet();
-        return inWorker(f).catch(function (e) {
-          if (e && e.quiet) throw e;
-          return onPage(CUT, spec);
+        return CUT.filesOf(specOf(CUT, s.gpu), s.mb, onProgress, signal).then(function (f) {
+          if (signal && signal.aborted) throw quiet();
+          var rt = s.gpu ? { js: f["g.js"], mjs: f["g.mjs"], wasm: f["g.wasm"], gpu: true } : f;
+          return inWorker(rt, f.esrgan).catch(function (e) {
+            if (e && e.quiet) throw e;
+            return onPage(CUT, specOf(CUT, false));   // the plain build on the page
+          });
         });
       });
     });
@@ -71,17 +105,20 @@
     return p;
   }
   function quiet() { var e = new Error("cancel"); e.quiet = true; return e; }
-  var urls = null;
-  function inWorker(f) {
-    return f.esrgan.arrayBuffer().then(function (buf) {
+  var urls = {};
+  // rt = { js, mjs, wasm (Blobs), gpu }, model = the model's Blob
+  function inWorker(rt, model) {
+    return model.arrayBuffer().then(function (buf) {
       return new Promise(function (ok, fail) {
         var w;
         try { w = new Worker("upscale-worker.js" + ver()); } catch (e) { fail(e); return; }
-        if (!urls) urls = {
-          js: URL.createObjectURL(new Blob([f.js], { type: "text/javascript" })),
-          mjs: URL.createObjectURL(new Blob([f.mjs], { type: "text/javascript" })),
-          wasm: URL.createObjectURL(new Blob([f.wasm], { type: "application/wasm" }))
+        var kind = rt.gpu ? "gpu" : "cpu";
+        if (!urls[kind]) urls[kind] = {
+          js: URL.createObjectURL(new Blob([rt.js], { type: "text/javascript" })),
+          mjs: URL.createObjectURL(new Blob([rt.mjs], { type: "text/javascript" })),
+          wasm: URL.createObjectURL(new Blob([rt.wasm], { type: "application/wasm" }))
         };
+        var u = urls[kind];
         var job = null;
         w.onerror = function (ev) {
           if (ev && ev.preventDefault) ev.preventDefault();
@@ -90,12 +127,13 @@
         };
         w.onmessage = function (ev) {
           var m = ev.data || {};
-          if (m.op === "ready") { ok(runner); return; }
+          if (m.op === "ready") { runner.ep = m.ep || "wasm"; ok(runner); return; }
           if (m.op === "error") { var j = job; job = null; if (j) j.fail(new Error(m.e)); else fail(new Error(m.e)); return; }
           if (m.op === "tile") { if (job && job.onTile) job.onTile(m.done, m.total); return; }
           if (m.op === "done") { var d = job; job = null; if (d) d.ok(m.img); }
         };
         var runner = {
+          ep: "wasm",
           run: function (img, k, onTile, dn) {
             return new Promise(function (ok2, fail2) {
               job = { ok: ok2, fail: fail2, onTile: onTile };
@@ -108,7 +146,7 @@
             if (j) j.fail(quiet());
           }
         };
-        w.postMessage({ op: "init", js: urls.js, mjs: urls.mjs, wasm: urls.wasm, model: buf }, [buf]);
+        w.postMessage({ op: "init", js: u.js, mjs: u.mjs, wasm: u.wasm, gpu: !!rt.gpu, model: buf }, [buf]);
       });
     });
   }
@@ -117,6 +155,7 @@
     return CUT.sessionOf(spec, "esrgan", MODEL_MB, null, null).then(function (sess) {
       var stopped = false;
       return {
+        ep: "wasm",
         run: function (img, k, onTile, dn) {
           stopped = false;
           return U.run(img, {
@@ -155,7 +194,8 @@
 
   // k (2 or 4, or 3 from a command) → Promise<{ w, h }>, one undo step.
   // o = { onProgress(0..1) (download), onTile(done, total, layer, layers),
-  //       signal, dn (Noise removal 0..100; left out: savedDn()) }
+  //       signal, dn (Noise removal 0..100; left out: savedDn()),
+  //       onEngine(ep) ("webgpu" or "wasm", before each layer) }
   function run(k, o) {
     o = o || {};
     var dn = o.dn == null || o.dn === "" || !isFinite(+o.dn) ? savedDn() : U.dnOf(Math.min(100, Math.max(0, +o.dn)) / 100);
@@ -174,6 +214,7 @@
             if (err) throw quiet();
             n++;
             return engine().then(function (r) {
+              if (o.onEngine) o.onEngine(r.ep);
               return r.run(c.img, Math.min(kx, ky), function (done, total) {
                 if (o.onTile) o.onTile(done, total, n, Math.max(n, layers));
               }, dn);
@@ -242,8 +283,10 @@
       saveDn(pct);
       var t0 = 0;
       stat.textContent = have ? t("up.start") : t("up.load", { p: 0 });
+      var onGpu = false;
       run(+pick.value, {
         dn: pct,
+        onEngine: function (ep) { onGpu = ep === "webgpu"; },
         signal: ctl ? ctl.signal : undefined,
         onProgress: function (p) { if (!have) { bar.value = p; stat.textContent = t("up.load", { p: Math.round(p * 100) }); } },
         onTile: function (done, total, layer, layers) {
@@ -253,6 +296,7 @@
           bar.value = p;
           var txt = done > 2 ? t(left < 60000 ? "up.leftS" : "up.left", { p: Math.round(p * 100), m: Math.ceil(left / 60000) })
                              : t("up.run", { p: Math.round(p * 100) });
+          if (onGpu) txt = t("up.gpu") + " " + txt;
           stat.textContent = layers > 1 ? t("up.layer", { i: layer, n: layers }) + " " + txt : txt;
         }
       }).then(function (r) {

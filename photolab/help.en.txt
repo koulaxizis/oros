@@ -66,6 +66,7 @@ On a phone all menus are under the menu button.
 - `Noise removal` (0–100 %, first 50 %): more smooths noise and JPEG blocks away, less keeps fine detail and film grain. The window remembers your last setting.
 - The first time, it needs a download of about 21 MB (10 MB if the background tool is already on this device). The model is checked before it is kept; after that it works offline, and the picture never leaves your device.
 - Without a graphics card it takes a while: on a computer about a minute and a half for every million pixels of the original at 4×, longer on a phone. The window shows how long is left, and `Cancel` stops it with nothing changed.
+- Where the browser can use the graphics card (WebGPU), it runs there and is much faster; the window then says `On the graphics card`. The first download is then about 32 MB (the graphics card build of the runtime and the model). If the graphics card cannot run it, the computer's processor does, as above.
 - The device's size limit still counts (8192 px a side, 4096 on a phone): a picture too big for the factor is enlarged as far as it allows.
 - The Assistant and Claude can ask for it too: their `Upscale` runs here when no other image AI that can upscale is chosen.
 ## Portrait blur

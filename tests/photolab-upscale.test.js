@@ -195,3 +195,24 @@ test("Noise removal: dn 0..1 for the model, from commands, the slider and the sa
   assert.equal(asst.split('"ed.f.dn":').length, 3);
   assert.ok(read("i18n/de/assistant.js").indexOf('"ed.f.dn":') >= 0);
 });
+
+test("WebGPU: the graphics card build where there is an adapter, the CPU otherwise", () => {
+  const en = read("photolab/enlarge.js"), wk = read("photolab/upscale-worker.js");
+  // the same WebGPU build Whisper small uses, kept under its own keys
+  assert.match(en, /"g\.js": "\.\.\/vendor\/ort\/ort\.webgpu\.min\.js"/);
+  assert.match(en, /"g\.wasm": "\.\.\/vendor\/ort\/ort-wasm-simd-threaded\.jsep\.wasm"/);
+  assert.match(read("montage/asr.js"), /var GPU_VER = "ort1\.22\.0-webgpu"/);
+  assert.match(en, /var GPU_VER = "ort1\.22\.0-webgpu";/);
+  for (const f of ["ort.webgpu.min.js", "ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm"]) assert.ok(fs.existsSync(path.join(ROOT, "vendor/ort", f)), f);
+  // asked once, the high-performance adapter, and only with workers
+  assert.match(en, /g\.requestAdapter\(\{ powerPreference: "high-performance" \}\)/);
+  assert.match(en, /typeof Worker !== "function" \? Promise\.resolve\(false\)/);
+  // a worker that fails: the plain build on the page
+  assert.match(en, /return onPage\(CUT, specOf\(CUT, false\)\);/);
+  // the worker: WebGPU first, the CPU part of the same build when the GPU cannot make the session
+  assert.match(wk, /make\(\["webgpu", "wasm"\]\)\.then\(function \(s\) \{ onGpu = true; return s; \},\s*function \(\) \{ return make\(\["wasm"\]\); \}\)/);
+  assert.match(wk, /self\.postMessage\(\{ op: "ready", ep: onGpu \? "webgpu" : "wasm" \}\);/);
+  assert.match(wk, /tile: onGpu \? GPU_TILE : undefined/);
+  // the first download's size follows the build
+  assert.match(en, /mb: \(r\[0\] \? 0 : gpu \? GPU_RUNTIME_MB : RUNTIME_MB\) \+ \(r\[1\] \? 0 : MODEL_MB\)/);
+});

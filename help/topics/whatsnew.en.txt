@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.64.00
+- **Photo Lab: Enlarge with AI on the graphics card.** Where your browser can use the graphics card (WebGPU), `Image` › `Enlarge with AI` now runs there and is much faster; the window says `On the graphics card`. The first time, it downloads about 32 MB. Without one, your processor does it as before.
+
 ## Version 9.63.00
 - **Claude reads every Layout frame as the Properties panel shows it:** stacking order, group, symbol, effects (shadow, glow, soft edges, blend), a text frame's vertical alignment, inset and gutter, and each frame's tracked changes and open comments, plus the document's groups and symbols with where they are placed.
 
