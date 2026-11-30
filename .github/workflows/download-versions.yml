@@ -1,0 +1,40 @@
+name: Downloads page versions
+
+# DL-VER (Chris 2026-11-30): when orOS Portable/Setup, orOS USB or
+# orOS Drive publish a release, download/index.html follows by itself:
+# tools/download-versions.js swaps the links, version labels and sizes
+# for the latest release's (only files that release carries) and this
+# job commits the page to main. Runs every 3 hours and by hand.
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: download-versions
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Move the page to the latest releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/download-versions.js
+      - name: Commit
+        run: |
+          if git diff --quiet -- download/index.html; then echo "nothing to change"; exit 0; fi
+          node --test tests/download-versions.test.js
+          git config user.name  "orOS version bot"
+          git config user.email "actions@github.com"
+          git add download/index.html
+          git commit -m "chore: downloads page to the latest releases (auto, DL-VER)"
+          git pull --rebase -q origin main
+          git push
