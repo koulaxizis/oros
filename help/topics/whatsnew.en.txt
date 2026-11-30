@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.65.01
+- **orOS Gate: clearer list of finished changes.** When Claude looks back at the changes that waited for orOS to open, each Kanban change now names its board («on Noxpress»), not an internal code, so it is clear which board a change touched and what became of it.
+
 ## Version 9.65.00
 - **Music on your phone.** Saving songs for offline now really downloads them: it goes on in the background when you switch to another app, shows how far it is with a Stop button, tries again when the connection drops and continues after a restart. ccMixter and Kevin MacLeod answer on phones too, and searching finds the songs and artists you already like, keep in playlists or played lately. Kevin MacLeod's pieces now only stream: their site does not let a browser keep a copy.
 
