@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.59.00
+- **Claude draws shapes in Layout:** rectangles, ellipses and lines with fill, outline, line width, rounded corners and opacity, also with linear or radial gradients. Claude can also outline any frame and round its corners, and it reads back how every frame looks.
+
 ## Version 9.58.00
 - **Claude places an ISBN barcode on any page in Layout:** a vector EAN-13 with the price code (EAN-5) when you want one, at 80% or more of its standard size, from the ISBN in Publishing. Claude never makes up an ISBN, and it can read the barcodes already on a page.
 

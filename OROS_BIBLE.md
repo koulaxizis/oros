@@ -14984,3 +14984,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** layout/{pro, commands}.js, layout help EN/EL, assistant/assistant.js, assistant/index.html, i18n/de/assistant.js, tests/layout-barcode.test.js (new), layout-commands test, whatsnew EN/EL, shell.js, OROS_BIBLE.md (III, XII).
 - **Tests:** full `node --test tests/*.test.js`.
 - **Not tested:** a printed barcode scanned with a real reader.
+
+### 2026-11-30 — 9.59.00 — Layout shapes and frame outlines through the Gate (LY-E3, #1365)
+- **Why:** Chris 2026-11-29 spec Ε3: Claude could not draw shapes or outline frames, so decorative elements had to be made by hand.
+- **What:** Part III LY-E3: command `shape` (rect, ellipse, line; fill, stroke, sw, corner, opacity; linear and radial gradients), `framemod` stroke/sw/corner on every frame, frames read back their look.
+- **Files:** layout/{pro, commands}.js, layout help EN/EL, assistant/assistant.js, i18n/de/assistant.js, tests/layout-shape.test.js (new), layout-commands test, whatsnew EN/EL, shell.js, OROS_BIBLE.md (III, XII).
+- **Tests:** full `node --test tests/*.test.js`.
+- **Not tested:** a printed gradient.
