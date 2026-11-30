@@ -3,9 +3,6 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
-## Version 9.65.02
-- **Layout: Claude can replace a picture again.** When Claude puts another file into a picture frame (from a folder of Claude's, also one with Greek letters and spaces in its name), the frame keeps its place, size, crop, corrections, effects and description. Before, every such picture command was refused as «bad».
-
 ## Version 9.65.01
 - **orOS Gate: clearer list of finished changes.** When Claude looks back at the changes that waited for orOS to open, each Kanban change now names its board («on Noxpress»), not an internal code, so it is clear which board a change touched and what became of it.
 
