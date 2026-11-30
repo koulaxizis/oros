@@ -224,6 +224,8 @@
   // E4 (Chris 2026-11-29): typography. charstyle puts a character style
   // on words (or takes it off); defstyle gains small caps, superscript
   // and subscript, GREP styles and the next style
+  // Z4 (Chris 2026-11-30): group make | ungroup by frame ids or a group id
+  CATALOG.group = { kind: "doc", args: { act: { t: "enum", v: ["make", "ungroup"], def: "make" }, frame: { t: "str", max: 4000 }, group: { t: "str", max: 60 } } };
   CATALOG.charstyle = { kind: "doc", args: { find: { t: "str", max: 400 }, style: { t: "str", max: 60 }, cs: { t: "bool", def: 0 }, word: { t: "bool", def: 0 },
     remove: { t: "bool", def: 0 }, story: { t: "str", max: 60 }, frame: { t: "str", max: 60 } } };
   CATALOG.defstyle.args.smallcaps = OO;
@@ -242,7 +244,7 @@
     cover_doc: { t: "str", max: 200 }, epub_layout: { t: "enum", v: ["", "reflowable", "fixed", "pictures"], def: "" }, epub_fonts: OO, epub_page_list: OO,
     print_bleed: OO, print_marks: OO, print_spreads: OO, pictures: { t: "enum", v: ["", "print", "screen"], def: "" }, isbn_from: { t: "enum", v: ["", "auto", "pb", "hb", "eb"], def: "" },
     out: { t: "str", max: 1030 } } };
-  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition"];
+  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -318,7 +320,9 @@
     "an outer glow glow_blur glow_opacity (0 = none) glow_color; soft_edges in pt for pictures (0 = none); -1 or empty leaves a field as it is; the PDF and every export show them" +
     "\nsymbol: a reusable group of objects (a logo, a badge, a series emblem) by `name`: act make = the frames `frame` (ids, comma-separated, one page) become the symbol and its first placement; " +
     "place = a placement on page `page` at x y (mm from the page's top-left corner; -1 = centred) w wide (mm; -1 = its own size); update = the symbol becomes what its placement holding frame `frame` is now and every other placement follows; " +
-    "detach = the placement holding `frame` becomes plain objects; rename to new_name; delete = the symbol goes, its placements stay as plain objects" +
+    "detach = the placement holding `frame` becomes plain objects; rename to new_name; delete = the symbol goes, its placements stay as plain objects, no longer grouped" +
+    "\ngroup: act make = the frames `frame` (ids, comma-separated, at least 2, one page) become one group (as Properties › Group; a frame leaves the group it was in); " +
+    "act ungroup = the frames `frame` or every frame of group `group` (a group id from read_in_app's groups) are no longer grouped (a symbol's placement becomes plain objects first); read back: each frame's group, the document's groups" +
     "\nalternate: an alternate layout, the same design in another size kept as a document of its own (a book page as a square post, an A5 flyer as an A4 poster): " +
     "mode make (only as the first command, on one document: designs open or named) = a new document called after this one and `name` (e.g. Square post), w × h mm, its pages fitted to the size, text sizes in proportion (scale_text false = they stay), its texts linked to this document's; the commands after it change the new document; " +
     "mode update (on an alternate) = the texts changed in its original and the styles and colours the original gained come in (a text also changed in the alternate is replaced); mode unlink = the alternate becomes a plain document; read_in_app shows alternate_of" +
@@ -519,6 +523,14 @@
     if (steps.some(function (st) { return st.op === "picture" && st.path && !st.frame; })) return { ok: false, err: "picture with path needs frame (the ids of the picture frames whose file it replaces)" };
     if (steps.some(function (st) { return st.op === "picture" && st.path && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "picture: path is a file on the orOS disk (/internal/… or as files_list shows it) or local:<root>/…" };
     if (steps.some(function (st) { return st.op === "picture" && st.path && !PRO.PIC.test(String(st.path).trim()); })) return { ok: false, err: "picture: path is a picture file (.jpg, .png, .webp, .gif, .tif or the other kinds images takes)" };
+    var gb = steps.filter(function (st) { return st.op === "group"; }).map(function (st) {
+      var n = String(st.frame || "").split(/[\s,]+/).filter(Boolean).length;
+      if (st.act === "make" && st.group) return "group make takes frame ids, not group";
+      if (st.act === "make" && n < 2) return "group make needs frame with at least 2 frame ids (comma-separated)";
+      if (st.act === "ungroup" && !n && !st.group) return "group ungroup needs frame (frame ids) or group (a group id from read_in_app)";
+      return "";
+    }).filter(Boolean)[0];
+    if (gb) return { ok: false, err: gb };
     if (steps.some(function (st) { return st.op === "retext" && !st.frame && !st.story; })) return { ok: false, err: "retext needs frame or story" };
     if (steps.some(function (st) { return st.op === "table" && !st.frame && !st.story; })) return { ok: false, err: "table needs frame or story" };
     if (steps.some(function (st) { return st.op === "addfont" && st.source === "free" && !st.family; })) return { ok: false, err: "addfont source free needs family (a Fontsource family name, e.g. Carlito)" };
@@ -654,6 +666,7 @@
     if (st.op === "versions") return st.act !== "restore" ? 0 : env.vdoc ? PRO.restoreInto(doc, env.vdoc, now) : env.vdoc === false ? 0 : 1;
     if (st.op === "index") return applyIndex(doc, st, env, now);
     if (st.op === "symbol") return applySymbol(doc, st, env, now);
+    if (st.op === "group") return applyGroup(doc, st, env, now);
     if (st.op === "alternate") return applyAlternate(doc, st, env, now);
     if (st.op === "effects") {
       // shadow_x/y -145 = as it is (an offset can be below 0)
@@ -867,6 +880,49 @@
     var s = M.pageSize(doc, pg), MM = 72 / 25.4, w = st.w > 0 ? st.w * MM : sym.w, h = sym.h * w / sym.w;
     var x = st.x >= 0 ? st.x * MM : (s.w - w) / 2, y = st.y >= 0 ? st.y * MM : (s.h - h) / 2;
     return SY.place(doc, sym.id, pg.id, x, y, now, env.idf, w).length;
+  }
+
+  // group (Z4, Chris 2026-11-30): make puts the frames `frame` (one
+  // page, not locked) into a new group; ungroup takes the frames `frame`
+  // or every frame of group `group` out of their groups. A symbol's
+  // placement is detached first (its group is what makes it one
+  // placement, symbols.js instances), never split. → frames changed
+  function applyGroup(doc, st, env, now) {
+    var ids = String(st.frame || "").split(/[\s,]+/).filter(Boolean).slice(0, 500);
+    var note = function (n) { if (env.notes && env.notes.indexOf(n) < 0) env.notes.push(n); };
+    var items = ids.map(function (id) { return M.find(doc.items, id); }).filter(Boolean);
+    if (ids.length > items.length) note("group: no such frame: " + ids.filter(function (id) { return !M.find(doc.items, id); }).slice(0, 10).join(", "));
+    if (st.act === "make") {
+      items = items.filter(function (it) { return !it.lock; });
+      if (items.length < 2) { note("group: fewer than 2 frames found that are not locked; nothing grouped"); return 0; }
+      if (items.some(function (it) { return it.pg !== items[0].pg; })) { note("group: the frames are on different pages; a group is on one page"); return 0; }
+      if (items.some(function (it) { return it.ext && it.ext.sym; })) { note("group: a symbol's placement is already a group; detach it first (symbol act detach)"); return 0; }
+      var g = (env.idf || M.newId)("gr");
+      items.forEach(function (it) { it.grp = g; M.touch(it, now); });
+      doc.m = Math.max(now, (doc.m || 0) + 1);
+      return items.length;
+    }
+    if (st.group) {
+      var gid = String(st.group).trim();
+      var more = doc.items.filter(function (it) { return it.grp === gid; });
+      if (!more.length) note("group: no such group: " + gid.slice(0, 60));
+      more.forEach(function (it) { if (items.indexOf(it) < 0) items.push(it); });
+    }
+    var SY = node ? require("./symbols.js") : root.LY_SYM, n = 0, detached = 0;
+    items.slice().forEach(function (it) {
+      if (!it.grp) return;
+      if (SY && it.ext && it.ext.sym) {
+        var hit = SY.groupOf(doc, it);
+        if (hit) {
+          detached += SY.detach(doc, it.id, now) ? 1 : 0;
+          hit.items.forEach(function (o) { if (items.indexOf(o) < 0) items.push(o); });
+        }
+      }
+    });
+    items.forEach(function (it) { if (it.grp) { it.grp = ""; M.touch(it, now); n++; } });
+    if (detached) note("group: a symbol's placement was detached first (its objects are plain now)");
+    if (n) doc.m = Math.max(now, (doc.m || 0) + 1);
+    return n;
   }
 
   // alternate (LY-W16): make is done before the other commands (altMake,

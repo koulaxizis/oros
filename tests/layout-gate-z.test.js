@@ -137,3 +137,78 @@ test("Ζ2 wiring: Layout's report, the Gate's answer and the Assistant card carr
   assert.match(ast, /if \(!said && notes\.length && \/\^\(bad\|gone\|error\|skipped\)\$\/\.test\(why\)\) said = ": " \+ notes\.shift\(\);/);
   assert.match(ast, /j\.result = String\(res && res\.c \|\| ""\)\.slice\(0, 700\);/);
 });
+
+// ---------- Ζ4: group make | ungroup; a deleted symbol's placements are not grouped ----------
+const SY = require(path.join(ROOT, "layout/symbols.js"));
+function shapes(n) {
+  const d = PRO.makeDoc(steps([{ op: "create", title: "Εξώφυλλο", w: 363, h: 250, n: 2 }])[0], 10);
+  for (let i = 0; i < n; i++) CMD.apply(d, steps([{ op: "shape", page: 1, x: 10 + 20 * i, y: 10, w: 15, h: 15, fill: "#003366" }])[0], { now: 20, notes: [] });
+  return d;
+}
+const run1 = (d, cmd, notes) => CMD.apply(d, inLayout([cmd])[0], { now: 60, notes: notes || [] });
+
+test("Ζ4 group make and ungroup by frames or by the group's id (read-back)", () => {
+  const d = shapes(3), ids = d.items.map((x) => x.id);
+  assert.equal(run1(d, { op: "group", frame: ids.slice(0, 2).join(",") }), 2);
+  const g = fr(d, ids[0]).group;
+  assert.ok(g);
+  assert.equal(fr(d, ids[1]).group, g);
+  assert.equal(fr(d, ids[2]).group, undefined);
+  assert.deepEqual(CMD.outline(d).groups, [{ id: g, page: 1, frames: ids.slice(0, 2) }]);
+  // a frame moves from its group into a new one
+  assert.equal(run1(d, { op: "group", frame: ids[1] + "," + ids[2] }), 2);
+  assert.notEqual(fr(d, ids[1]).group, g);
+  // ungroup by group id
+  const g2 = fr(d, ids[2]).group;
+  assert.equal(run1(d, { op: "group", act: "ungroup", group: g2 }), 2);
+  assert.equal(fr(d, ids[1]).group, undefined); assert.equal(fr(d, ids[2]).group, undefined);
+  // ungroup by frame
+  assert.equal(run1(d, { op: "group", act: "ungroup", frame: ids[0] }), 1);
+  assert.deepEqual(CMD.outline(d).groups, []);
+});
+
+test("Ζ4 checks and notes: at least 2 frames, one page, locked frames stay out", () => {
+  assert.match(CMD.check([{ op: "group", frame: "it-a" }]).err, /at least 2 frame ids/);
+  assert.match(CMD.check([{ op: "group", act: "ungroup" }]).err, /needs frame .* or group/);
+  assert.match(CMD.check([{ op: "group", group: "gr-x" }]).err, /make takes frame ids, not group/);
+  const d = shapes(2), ids = d.items.map((x) => x.id), notes = [];
+  d.items[1].pg = M.pagesInOrder(d)[1].id;
+  assert.equal(run1(d, { op: "group", frame: ids.join(",") }, notes), 0);
+  assert.match(notes[0], /different pages/);
+  d.items[1].pg = d.items[0].pg; d.items[1].lock = 1;
+  const n2 = [];
+  assert.equal(run1(d, { op: "group", frame: ids.join(",") }, n2), 0);
+  assert.match(n2[0], /fewer than 2 frames/);
+  const n3 = [];
+  assert.equal(run1(d, { op: "group", act: "ungroup", frame: "it-nope" }, n3), 0);
+  assert.match(n3[0], /no such frame: it-nope/);
+});
+
+test("Ζ4 ungrouping a symbol's placement detaches it (never splits it); deleting a symbol ungroups its placements (point 44)", () => {
+  const d = shapes(2), ids = d.items.map((x) => x.id);
+  assert.ok(run1(d, { op: "symbol", act: "make", name: "Σήμα", frame: ids.join(",") }) > 0);
+  assert.ok(run1(d, { op: "symbol", act: "place", name: "Σήμα", page: 2, x: 20, y: 20 }) > 0);
+  const placed = d.items.filter((x) => x.pg === M.pagesInOrder(d)[1].id);
+  assert.equal(new Set(placed.map((x) => x.grp)).size, 1);
+  assert.equal(SY.instances(d, "Σήμα").length, 2);
+  // group make refuses a placement
+  const nm = [];
+  assert.equal(run1(d, { op: "group", frame: ids.join(",") }, nm), 0);
+  assert.match(nm[0], /symbol's placement/);
+  // ungroup the first placement: detached, plain, not grouped; the other placement stays
+  const notes = [];
+  assert.equal(run1(d, { op: "group", act: "ungroup", frame: ids[0] }, notes), 2);
+  assert.match(notes.join(" "), /detached first/);
+  assert.ok(ids.every((id) => !fr(d, id).group && !fr(d, id).symbol));
+  assert.equal(SY.instances(d, "Σήμα").length, 1);
+  // delete the symbol: the other placement is plain and not grouped
+  assert.ok(run1(d, { op: "symbol", act: "delete", name: "Σήμα" }) > 0);
+  placed.forEach((x) => { assert.equal(fr(d, x.id).group, undefined, "no group left"); assert.equal(fr(d, x.id).symbol, undefined); });
+  assert.deepEqual(CMD.outline(d).groups, []);
+});
+
+test("Ζ4 the guide names the group command and its fields", () => {
+  assert.ok(CMD.ORDER.indexOf("group") >= 0);
+  assert.match(CMD.GUIDE, /\ngroup: act make = the frames `frame`/);
+  assert.match(CMD.GUIDE, /act ungroup = the frames `frame` or every frame of group `group`/);
+});
