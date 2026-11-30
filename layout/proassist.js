@@ -269,7 +269,7 @@
         throw e;
       }
       envs[i].skip = 1; skipped++;
-      notes.push("skipped step " + (i + 1) + " (" + st.op + "): " + e.why + (e.path ? ": " + String(e.path).slice(0, 200) : "") + " (" + C.why(e.why) + ")");
+      notes.push("skipped step " + (i + 1) + " (" + st.op + "): " + e.why + (e.path ? ": " + String(e.path).slice(0, 200) : "") + (C.why ? " (" + C.why(e.why) + ")" : ""));
       if (st.op === "images" || st.op === "combine") {
         stopped = i;
         for (var j = i + 1; j < steps.length; j++) { envs[j].skip = 1; skipped++; }
