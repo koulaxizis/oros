@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.60.00
+- **Claude sets character styles in Layout:** character styles, small caps, superscript and subscript, GREP styles (a style for every match, such as numbers or names) and the next paragraph style. Greek text in all capitals now drops its accents and keeps the dialytika, also in EPUB, and Claude reads every style back in full.
+
 ## Version 9.59.00
 - **Claude draws shapes in Layout:** rectangles, ellipses and lines with fill, outline, line width, rounded corners and opacity, also with linear or radial gradients. Claude can also outline any frame and round its corners, and it reads back how every frame looks.
 

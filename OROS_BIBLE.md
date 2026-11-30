@@ -14992,3 +14992,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** layout/{pro, commands}.js, layout help EN/EL, assistant/assistant.js, i18n/de/assistant.js, tests/layout-shape.test.js (new), layout-commands test, whatsnew EN/EL, shell.js, OROS_BIBLE.md (III, XII).
 - **Tests:** full `node --test tests/*.test.js`.
 - **Not tested:** a printed gradient.
+
+### 2026-11-30 — 9.60.00 — Layout character styles, small caps, GREP styles, Greek capitals without accents (LY-E4, #1366)
+- **Why:** Chris 2026-11-29 spec Ε4: Claude could only set paragraph styles, and Greek all caps kept their accents.
+- **What:** Part III LY-E4: command `charstyle`, defstyle smallcaps and position sup/sub, GREP styles and next style, Greek all caps without accents (dialytika kept, EPUB too), styles read back fully.
+- **Files:** layout/{pro, commands, epub}.js, designkit/text.js, layout help EN/EL, assistant/assistant.js, i18n/de/assistant.js, tests/layout-typo.test.js (new), layout-commands and layout-epub tests, whatsnew EN/EL, shell.js, OROS_BIBLE.md (III, XII).
+- **Tests:** full `node --test tests/*.test.js`.
+- **Not tested:** the EPUB in a real reader app.
