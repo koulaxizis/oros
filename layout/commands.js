@@ -224,6 +224,11 @@
   // E4 (Chris 2026-11-29): typography. charstyle puts a character style
   // on words (or takes it off); defstyle gains small caps, superscript
   // and subscript, GREP styles and the next style
+  // Z5 (Chris 2026-11-30): the document's trim with an anchor; a cover's spine
+  CATALOG.trim = { kind: "doc", args: { w: { t: "num", lo: 13, hi: 5080, def: 0, req: 1 }, h: { t: "num", lo: 13, hi: 5080, def: 0, req: 1 },
+    anchor: { t: "enum", v: ["centre", "left", "right"], def: "centre" }, v_anchor: { t: "enum", v: ["top", "middle", "bottom"], def: "top" } } };
+  CATALOG.spine = { kind: "doc", args: { mm: { t: "num", lo: 0, hi: 150, def: -1, dp: 2 }, book_pages: { t: "int", lo: 0, hi: 5000, def: 0 },
+    sheet: { t: "num", lo: 0, hi: 1, def: 0, dp: 3 }, paper: CATALOG.create.args.paper, background: { t: "enum", v: ["", "stretch", "crop"], def: "" } } };
   // Z4 (Chris 2026-11-30): group make | ungroup by frame ids or a group id
   CATALOG.group = { kind: "doc", args: { act: { t: "enum", v: ["make", "ungroup"], def: "make" }, frame: { t: "str", max: 4000 }, group: { t: "str", max: 60 } } };
   CATALOG.charstyle = { kind: "doc", args: { find: { t: "str", max: 400 }, style: { t: "str", max: 60 }, cs: { t: "bool", def: 0 }, word: { t: "bool", def: 0 },
@@ -244,7 +249,7 @@
     cover_doc: { t: "str", max: 200 }, epub_layout: { t: "enum", v: ["", "reflowable", "fixed", "pictures"], def: "" }, epub_fonts: OO, epub_page_list: OO,
     print_bleed: OO, print_marks: OO, print_spreads: OO, pictures: { t: "enum", v: ["", "print", "screen"], def: "" }, isbn_from: { t: "enum", v: ["", "auto", "pb", "hb", "eb"], def: "" },
     out: { t: "str", max: 1030 } } };
-  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group"];
+  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -287,7 +292,11 @@
     "\nduppages: copies of the pages `pages` (with their own copy of the text) go after the last of them" +
     "\nmasterpages: the pages `pages` (all, odd, even or 3-10) get the master `master` by name (\"\" = none)" +
     "\ndefmaster: makes or changes a master by `name`: prefix 1-3 letters, base the master it is based on (its objects show under this one's; none = not based on any)" +
-    "\npagesize: the pages `pages` get their own trim w × h in mm (a fold-out, a smaller insert; at least 13 mm); w 0 and h 0 = the document's size again; the PDF, the pictures and the editor follow" +
+    "\npagesize: the pages `pages` get their own trim w × h in mm (a fold-out, a smaller insert; at least 13 mm); w 0 and h 0 = the document's size again; the PDF, the pictures and the editor follow; when every page ends up the same size, that becomes the document's trim (read_in_app size_mm, trim_mm)" +
+    "\ntrim: the document's trim becomes w × h mm (every page without a size of its own; at least 13 mm); the frames, master items and guides keep their place from anchor left | centre | right of the page (centre: the extra width shared on both sides) and v_anchor top | middle | bottom; not for a cover spread (use spine)" +
+    "\nspine: a cover spread (made with create cover) gets a new spine: mm (as the printer gave it, wins) or book_pages with paper (or sheet, mm per sheet); the spread grows or shrinks by the difference, " +
+    "the back cover stays, the front cover (and its flap) and everything on it moves, what sits on the spine stays centred on it (a spine title as wide as the old spine takes the new width), the fold guides follow, the inner cover page too; " +
+    "a picture that runs across the spine (one background for the whole spread) needs background: stretch (the frame grows or shrinks by the difference, the picture fills it again) or crop (the picture is cut at the spine's middle into two frames, each keeps its pixels where they were on its cover, the spine shows more or less of the picture); without it nothing changes and the note names the picture" +
     "\nplacepage: the picture frame `frame` (an id from the frames list) gets page `page` (1 = the first) of the file `path` (a .pdf, .sla or .idml on the orOS disk inside Claude's folders), drawn at 300 ppi and shown whole; read-back says page_of" +
     "\ncombine: parts put together into this document, in the order given (e.g. an eBook: cover, inner cover, body, inner back, back; then export_pdf or export_epub): " +
     "each part is doc:<name> (another Layout document by its name, its pages copied as they are and moved to this trim; doc:<name>#2-3 only those pages) " +
@@ -393,7 +402,7 @@
       // offset_x -9999). The Assistant checks the commands and hands the
       // checked list to Layout, which checks it again: check(steps) of a
       // checked list must pass, or every picture command was "bad".
-      var isDef = spec.def !== undefined && raw[k] === spec.def;
+      var isDef = !spec.req && spec.def !== undefined && raw[k] === spec.def;
       if (v === undefined || (spec.t === "enum" && spec.v.indexOf(raw[k]) < 0) ||
           ((spec.t === "num" || spec.t === "int") && !isDef && (raw[k] < spec.lo || raw[k] > spec.hi))) {
         bad.push(k + " " + JSON.stringify(raw[k]).slice(0, 60) + " is not allowed");
@@ -523,6 +532,8 @@
     if (steps.some(function (st) { return st.op === "picture" && st.path && !st.frame; })) return { ok: false, err: "picture with path needs frame (the ids of the picture frames whose file it replaces)" };
     if (steps.some(function (st) { return st.op === "picture" && st.path && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "picture: path is a file on the orOS disk (/internal/… or as files_list shows it) or local:<root>/…" };
     if (steps.some(function (st) { return st.op === "picture" && st.path && !PRO.PIC.test(String(st.path).trim()); })) return { ok: false, err: "picture: path is a picture file (.jpg, .png, .webp, .gif, .tif or the other kinds images takes)" };
+    if (steps.some(function (st) { return st.op === "spine" && !(st.mm >= 0) && !(st.book_pages > 0); })) return { ok: false, err: "spine needs mm (the spine's width in mm) or book_pages (with paper or sheet)" };
+    if (steps.some(function (st) { return st.op === "spine" && st.mm < 0 && st.book_pages > 0 && !st.paper && !(st.sheet > 0); })) return { ok: false, err: "spine with book_pages needs paper (e.g. silk150) or sheet (mm per sheet)" };
     var gb = steps.filter(function (st) { return st.op === "group"; }).map(function (st) {
       var n = String(st.frame || "").split(/[\s,]+/).filter(Boolean).length;
       if (st.act === "make" && st.group) return "group make takes frame ids, not group";
@@ -667,6 +678,8 @@
     if (st.op === "index") return applyIndex(doc, st, env, now);
     if (st.op === "symbol") return applySymbol(doc, st, env, now);
     if (st.op === "group") return applyGroup(doc, st, env, now);
+    if (st.op === "trim") return applyTrim(doc, st, env, now);
+    if (st.op === "spine") return applySpine(doc, st, env, now);
     if (st.op === "alternate") return applyAlternate(doc, st, env, now);
     if (st.op === "effects") {
       // shadow_x/y -145 = as it is (an offset can be below 0)
@@ -923,6 +936,137 @@
     if (detached) note("group: a symbol's placement was detached first (its objects are plain now)");
     if (n) doc.m = Math.max(now, (doc.m || 0) + 1);
     return n;
+  }
+
+  // trim (Z5, Chris 2026-11-30): the document's size w × h mm; frames,
+  // master items and guides keep their place from the anchor; pages with
+  // a size of their own and their frames stay. → 1 + frames moved, or 0
+  function r3(v) { return Math.round(v * 1000) / 1000; }
+  function zNote(env, n) { if (env.notes && env.notes.indexOf(n) < 0) env.notes.push(n); }
+  function applyTrim(doc, st, env, now) {
+    if (doc.setup.ext && doc.setup.ext.cover) { zNote(env, "trim: this is a cover spread; its spine changes with spine, another trim needs a new cover (create cover)"); return 0; }
+    var w1 = st.w * PT_PER_MM, h1 = st.h * PT_PER_MM, w0 = doc.setup.w, h0 = doc.setup.h;
+    if (Math.abs(w1 - w0) < 0.01 && Math.abs(h1 - h0) < 0.01) return 0;
+    var dx = st.anchor === "left" ? 0 : st.anchor === "right" ? w1 - w0 : (w1 - w0) / 2;
+    var dy = st.v_anchor === "middle" ? (h1 - h0) / 2 : st.v_anchor === "bottom" ? h1 - h0 : 0;
+    var own = {};
+    (doc.pages || []).forEach(function (p) { if (p.ext && p.ext.sz) own[p.id] = 1; });
+    var n = 0;
+    doc.items.forEach(function (it) {
+      if (own[it.pg] || (!dx && !dy)) return;
+      it.x = r3(it.x + dx); it.y = r3(it.y + dy); M.touch(it, now); n++;
+    });
+    (doc.guides || []).forEach(function (g) {
+      if (own[g.pg]) return;
+      var d = g.o === "v" ? dx : dy;
+      if (d) { g.p = r3(g.p + d); M.touch(g, now); }
+    });
+    doc.setup.w = r3(w1); doc.setup.h = r3(h1);
+    doc.m = Math.max(now, (doc.m || 0) + 1);
+    if (Object.keys(own).length) zNote(env, "trim: " + Object.keys(own).length + " pages keep their own size (pagesize)");
+    return 1 + n;
+  }
+  // a frame's box as drawn (turned around its centre) → { l, r }
+  function hSpan(it) {
+    var a = (it.rot || 0) * Math.PI / 180, c = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a));
+    var vw = it.w * c + it.h * sn, cx = it.x + it.w / 2;
+    return { l: cx - vw / 2, r: cx + vw / 2, vw: vw, turned: sn > c };
+  }
+  // spine (Z5): a cover spread (designkit/cover.js geometry: flap · back ·
+  // spine · front · flap; the inner page mirrored) gets a new spine.
+  function applySpine(doc, st, env, now) {
+    var cv = doc.setup.ext && doc.setup.ext.cover;
+    if (!cv) { zNote(env, "spine: this document is not a cover spread (make one with create cover true)"); return 0; }
+    var mm1 = st.mm >= 0 ? Math.round(st.mm * 100) / 100 : PRO.coverSpine({ book_pages: st.book_pages, sheet: st.sheet, paper: st.paper });
+    var sp0 = (+cv.spine || 0) * PT_PER_MM, sp1 = mm1 * PT_PER_MM, d = sp1 - sp0, TOL = 0.75;
+    if (Math.abs(d) < 0.01) return 0;
+    var W0 = doc.setup.w, side = ((+cv.flap || 0) + (+cv.w || 0)) * PT_PER_MM;
+    var order = M.pagesInOrder(doc), spineOf = {};
+    order.forEach(function (p, i) { if (i === 0) spineOf[p.id] = side; else if (i === 1 && cv.inner) spineOf[p.id] = W0 - side - sp0; });
+    // a picture across the spine needs to know what happens to it
+    var across = doc.items.filter(function (it) {
+      var a = spineOf[it.pg];
+      if (a === undefined || it.t !== "img") return false;
+      var sp = hSpan(it);
+      return sp.l < a - TOL && sp.r > a + sp0 + TOL;
+    });
+    if (across.length && !st.background) {
+      zNote(env, "spine: these pictures run across the spine: " + across.map(function (it) { return it.id; }).slice(0, 10).join(", ") + "; send background stretch or crop (nothing was changed)");
+      return 0;
+    }
+    if (st.background === "crop" && across.some(function (it) { return it.rot || (it.ext && it.ext.fl) || it.lock; })) {
+      zNote(env, "spine: a turned, mirrored or locked picture across the spine can only stretch (nothing was changed)");
+      return 0;
+    }
+    var n = 0, made = [];
+    doc.items.slice().forEach(function (it) {
+      var a = spineOf[it.pg];
+      if (a === undefined) return;
+      var b = a + sp0, sp = hSpan(it), mid = (sp.l + sp.r) / 2;
+      if (sp.r <= a + TOL) return;                                  // the back cover
+      if (sp.l >= b - TOL) { it.x = r3(it.x + d); M.touch(it, now); n++; return; }   // the front cover
+      if (sp.l >= a - TOL && sp.r <= b + TOL) {                    // on the spine: centred on it
+        // a frame as wide as the old spine (its title) takes the new width
+        if (sp0 > 0 && Math.abs(sp.vw - sp0) < 1 && sp1 > 1) {
+          if (sp.turned) { it.h = r3(it.h + d); it.y = r3(it.y - d / 2); }
+          else { it.w = r3(it.w + d); it.x = r3(it.x - d / 2); }
+        }
+        it.x = r3(it.x + d / 2);
+        M.touch(it, now); n++;
+        return;
+      }
+      if (!(sp.l < a - TOL && sp.r > b + TOL)) {                    // partly on the spine: goes with its side
+        if (mid > a + sp0 / 2) { it.x = r3(it.x + d); M.touch(it, now); n++; }
+        return;
+      }
+      // across the whole spine
+      if (it.t !== "img" || st.background !== "crop") {
+        var w0 = it.w;
+        if (sp.turned) { it.y = r3(it.y - d / 2); it.h = r3(it.h + d); it.x = r3(it.x + d / 2); }
+        else it.w = r3(it.w + d);
+        if (it.t === "img" && it.fit === "custom" && w0 > 0) {
+          var k = it.w / w0;
+          it.isc = Math.round(it.isc * k * 100000) / 100000; it.ix = r3(it.ix * k); it.iy = r3(it.iy * k);
+          if (it.ext && it.ext.iscy > 0) it.ext.iscy = Math.round(it.ext.iscy * k * 100000) / 100000;
+        }
+        M.touch(it, now); n++;
+        return;
+      }
+      // crop: two frames cut at the spine's middle, each picture where it was
+      var c = a + sp0 / 2, iw = it.iw || 1, ih = it.ih || 1, rx, ry, sc, scy;
+      if (it.fit === "custom") { rx = it.ix; ry = it.iy; sc = it.isc; scy = it.ext && it.ext.iscy > 0 ? it.ext.iscy : 0; }
+      else {
+        var s0 = it.fit === "fit" ? Math.min(it.w / iw, it.h / ih) : Math.max(it.w / iw, it.h / ih);
+        rx = (it.w - iw * s0) / 2; ry = (it.h - ih * s0) / 2; sc = s0; scy = 0;
+      }
+      var x0 = it.x, wl = c - x0 + d / 2, wr = x0 + it.w - c + d / 2;
+      if (wl < 1 || wr < 1) { zNote(env, "spine: " + it.id + " is too narrow to cut at the spine; it stays"); return; }
+      var right = JSON.parse(JSON.stringify(it));
+      right.id = (env.idf || M.newId)("it");
+      right.m = now;
+      right.x = r3(c + d / 2); right.w = r3(wr);
+      right.fit = "custom"; right.ix = r3(x0 + rx - c + d / 2); right.iy = r3(ry); right.isc = sc;
+      it.w = r3(wl); it.fit = "custom"; it.ix = r3(rx); it.iy = r3(ry); it.isc = sc;
+      if (scy) { right.ext.iscy = scy; it.ext.iscy = scy; }
+      M.touch(it, now);
+      made.push(right);
+      zNote(env, "spine: " + it.id + " was cut at the spine's middle: " + it.id + " = the back cover's part, " + right.id + " = the front cover's");
+      n += 2;
+    });
+    made.forEach(function (it) { doc.items.push(it); });
+    (doc.guides || []).forEach(function (g) {
+      var a = spineOf[g.pg];
+      if (a === undefined || g.o !== "v") return;
+      if (g.p >= a + sp0 - TOL) { g.p = r3(g.p + d); M.touch(g, now); }
+      else if (g.p > a + TOL) { g.p = r3(g.p + d / 2); M.touch(g, now); }
+    });
+    doc.setup.w = r3(W0 + d);
+    cv.spine = mm1;
+    if (st.book_pages > 0) cv.pages = st.book_pages;
+    if (st.sheet > 0) cv.sheet = st.sheet;
+    if (st.paper) cv.paper = st.paper;
+    doc.m = Math.max(now, (doc.m || 0) + 1);
+    return 1 + n;
   }
 
   // alternate (LY-W16): make is done before the other commands (altMake,
