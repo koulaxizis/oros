@@ -281,7 +281,7 @@ export const TOOLS = [
   },
   {
     name: "budget_change",
-    description: "Changes one Budget entry by its id from budget_lines: date, amount, category, account, area or note (an empty category, account or area clears it). Same rule as budget_add. An entry that comes from a shop or another app (id l-…) takes only an area here.",
+    description: "Changes one Budget entry by its id from budget_lines: date, amount, category, account, area or note (an empty category, account or area clears it). Same rule as budget_add. A shop entry (id l-pl-…) takes account, category, area and note (its date and amount follow the shop); an entry from another app (other l-… ids) takes only an area here.",
     inputSchema: {
       type: "object",
       properties: {
@@ -396,7 +396,7 @@ export const TOOLS = [
   },
   {
     name: "budget_delete",
-    description: "Deletes Budget entries by id (at most 100 per call, all or none). Same rule as budget_add; more than 5 at once must also be confirmed by the owner on the device within 20 seconds. With orOS closed the deletion waits and is applied when orOS opens (more than 5 then ask the owner there; not confirmed = nothing deleted). The owner is notified and can undo it from any of their devices.",
+    description: "Deletes Budget entries by id (at most 100 per call, all or none); a shop entry (l-pl-…) deleted here is not read again, other apps' entries (l-…) are refused. Same rule as budget_add; more than 5 at once must also be confirmed by the owner on the device within 20 seconds. With orOS closed the deletion waits and is applied when orOS opens (more than 5 then ask the owner there; not confirmed = nothing deleted). The owner is notified and can undo it from any of their devices.",
     inputSchema: {
       type: "object",
       properties: {

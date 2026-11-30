@@ -176,3 +176,25 @@ test("app_summary budget: the month per area, and what has none", () => {
   assert.deepEqual(s.without_area, { income: 0, expenses: 3, entries: 1 });
   assert.equal(SUM.budgetMonth(Object.assign({}, d, { area: [] }), "2026-11", "el").areas, undefined);
 });
+
+// GATE-PL (Chris 2026-11-30): a shop entry (Production Ledger, l-pl-) can
+// be deleted (tombstoned: the shop's next read doesn't bring it back) and
+// take an account, category and note; its date and amount stay the shop's.
+// Other apps' entries (l-…) keep the old rule.
+test("gate: shop entries (l-pl-) can be deleted and moved into an account; other apps' not", () => {
+  const d = { ver: 1, set: { m: 1, cur: "EUR" }, acc: [{ id: "alpha", m: 1, n: "Alpha Bank", cur: "EUR" }], cats: [], area: [], tombs: {},
+    tx: [{ id: "l-pl-s1-o9", m: 1, d: "2026-11-20", a: 1600, k: "i", c: "i-free", n: "#9", src: "pl" },
+         { id: "l-inv-1", m: 1, d: "2026-11-20", a: 500, k: "i", c: "i-free", n: "", src: "invoices" }] };
+  const del = G.budgetWrite("delete", d, { ids: ["l-pl-s1-o9"] }, 5000, newId);
+  assert.equal(del.ok, true, del.err);
+  assert.equal(del.data.tx.some((x) => x.id === "l-pl-s1-o9"), false);
+  assert.ok(del.data.tombs["tx:l-pl-s1-o9"] >= 5000);
+  // the shop's next read keeps it deleted
+  assert.deepEqual(L.plan(del.data, "pl", [{ key: "s1-o9", m: 2, d: "2026-11-20", a: 1600, k: "i", n: "#9" }]).put, []);
+  assert.match(G.budgetWrite("delete", d, { ids: ["l-inv-1"] }, 5000, newId).err, /another app/);
+  const mv = G.budgetWrite("change", d, { id: "l-pl-s1-o9", account: "Alpha Bank", note: "Ρίτσα" }, 5000, newId);
+  assert.equal(mv.ok, true, mv.err);
+  assert.equal(mv.data.tx.find((x) => x.id === "l-pl-s1-o9").ac, "alpha");
+  assert.match(G.budgetWrite("change", d, { id: "l-pl-s1-o9", amount: "2.00" }, 5000, newId).err, /follow the shop/);
+  assert.equal(G.budgetWrite("change", d, { id: "l-inv-1", account: "Alpha Bank" }, 5000, newId).ok, false);
+});

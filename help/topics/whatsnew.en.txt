@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.64.01
+- **orOS Gate and shop entries.** Claude can now delete a shop entry in [Budget](app:budget) when you ask (it doesn't come back on the next read) and put one into an account; its date and amount still follow the shop.
+
 ## Version 9.64.00
 - **Photo Lab: Enlarge with AI on the graphics card.** Where your browser can use the graphics card (WebGPU), `Image` › `Enlarge with AI` now runs there and is much faster; the window says `On the graphics card`. The first time, it downloads about 32 MB. Without one, your processor does it as before.
 
