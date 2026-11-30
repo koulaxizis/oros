@@ -15023,3 +15023,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** layout/{pro, commands}.js, layout help EN/EL, tests/layout-readback.test.js (new), whatsnew EN/EL, shell.js, OROS_BIBLE.md (III, XII).
 - **Tests:** full `node --test tests/*.test.js`.
 - **Not tested:** read_in_app on the book through the live Gate.
+
+### 2026-11-30 — 9.64.00 — Photo Lab: Enlarge with AI on the graphics card (PL-UP-GPU, #1362)
+- **Why:** Chris («Ναι, με WebGPU», 2026-11-29, proposal card 2 after PL-UP): about 95 s per megapixel at 4× on the CPU is slow.
+- **What:** with a high-performance WebGPU adapter the worker runs ONNX Runtime's WebGPU build (vendor/ort, keys g.js/g.mjs/g.wasm, v ort1.22.0-webgpu) with `["webgpu", "wasm"]` and 256 px tiles; a session the GPU cannot make runs on the CPU part of that build; a failing worker falls back to the page as before. First download about 32 MB; progress says `up.gpu`.
+- **Files:** photolab/enlarge.js, upscale-worker.js, strings.js, help EN/EL/DE, i18n/de/photolab.js, OROS_BIBLE.md (PL-UP, IX), tests/photolab-upscale.test.js, whatsnew EN/EL, shell.js.
+- **Tests:** full suite; Playwright Chromium with a software WebGPU adapter: ep webgpu, same 800×600 picture as the CPU run within 7/255 (mean 0.03).
+- **Not tested:** speed on a real graphics card (Chris's PC after release).
