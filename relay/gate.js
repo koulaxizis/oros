@@ -1167,10 +1167,27 @@ function itemWords(it) {
 // KB-WAITNAME (Chris 2026-11-27, Noxpress gap 10): kbl = the copy's board
 // list (kbListOf), so a change that names its board by id or p- ref shows
 // the board's name.
-export function pendingOf(rows, ix, kbl) {
-  const byRef = {}, bName = {};
+// KB-QRNAME (Chris 2026-11-30, Noxpress items 10-11): board id / p- ref →
+// name, from the copy's board list and the kanban_add_board rows given
+// (rows of { id, n, f } or { id, h: { n, f } }).
+export function kbNameMap(kbl, rows) {
+  const bName = {};
   (kbl && Array.isArray(kbl.boards) ? kbl.boards : []).forEach((b) => { if (b && typeof b.id === "string" && typeof b.name === "string" && b.name) bName[b.id] = b.name; });
-  (Array.isArray(rows) ? rows : []).forEach((q) => { if (q && q.n === "kanban_add_board" && q.f && typeof q.f.kb === "string" && q.f.kb) bName["p-" + q.id + ".0"] = q.f.kb; });
+  (Array.isArray(rows) ? rows : []).forEach((q) => {
+    const x = q && q.h && typeof q.h === "object" ? q.h : q;
+    if (q && x && x.n === "kanban_add_board" && x.f && typeof x.f.kb === "string" && x.f.kb && !bName["p-" + q.id + ".0"]) bName["p-" + q.id + ".0"] = x.f.kb;
+  });
+  return bName;
+}
+// A change's board kb (id, p- ref or name) and summary, with the board's
+// name in both when bName knows it → { board, board_id?, sum }
+export function kbNamed(kb, sum, bName) {
+  const kbn = kb && bName && bName[kb] && bName[kb] !== kb ? bName[kb] : "";
+  const sm = kbn && sum ? sum.split(" on " + kb.slice(0, 60)).join(" on " + kbn.slice(0, 60)) : sum;
+  return { board: (kbn || kb) || undefined, board_id: kbn ? kb : undefined, sum: sm || undefined };
+}
+export function pendingOf(rows, ix, kbl) {
+  const byRef = {}, bName = kbNameMap(kbl, rows);
   (Array.isArray(ix) ? ix : []).forEach((it) => { byRef[it.r] = it.a; });
   const creates = [], changes = [];
   (Array.isArray(rows) ? rows : []).slice().sort((x, y) => x.t - y.t || (x.s || 0) - (y.s || 0)).forEach((q) => {
@@ -1190,9 +1207,8 @@ export function pendingOf(rows, ix, kbl) {
     const o = q.a && typeof q.a === "object" ? q.a : {};
     const sum = typeof o.sum === "string" ? o.sum : pendSum(q.n, o);
     const kb = typeof o.kb === "string" ? o.kb : (/^kanban_/.test(q.n) && typeof o.board === "string" ? o.board.slice(0, 80) : (q.n === "kanban_add_board" && typeof o.name === "string" ? o.name.slice(0, 80) : ""));
-    const kbn = kb && bName[kb] && bName[kb] !== kb ? bName[kb] : "";
-    const sm = kbn && sum ? sum.split(" on " + kb.slice(0, 60)).join(" on " + kbn.slice(0, 60)) : sum;
-    changes.push({ id: q.id, tool: q.n, app: app, apps: apps, refs: refs, t: q.t, board: (kbn || kb) || undefined, board_id: kbn ? kb : undefined, sum: sm || undefined,
+    const nm = kbNamed(kb, sum, bName);
+    changes.push({ id: q.id, tool: q.n, app: app, apps: apps, refs: refs, t: q.t, board: nm.board, board_id: nm.board_id, sum: nm.sum,
                    qk: q.qk === 1 || isQuestion(q.n, q.a) ? 1 : 0, dl: q.dl || 0, sh: q.sh || 0, qt0: q.qt0 || q.t });   // GATE-INBOX
   });
   const busy = (Array.isArray(rows) ? rows : []).filter((q) => q && typeof q.nb === "number" && q.nb > 0).map((q) => ({ id: q.id, nb: q.nb }));
@@ -1263,17 +1279,21 @@ export function folderWaitNote(pend) {
 export const QR_ANSWER = 1500;          // GATE-DUP (Chris 2026-11-29): an answer as change_history shows it
 export const QR_HOW = { applied: "applied", refused: "not applied: refused", late: "not applied: the owner changed the same item after you asked", declined: "not applied: the owner pressed Keep", failed: "not applied: it failed on the device", cancelled: "cancelled with undo_change before orOS opened", expired: "not applied: nobody answered it within 14 days (it expired)" };
 // rows = [{ id, t, qt, h: opened header {n, a}, r: opened outcome | null, ok? }] → the list change_history shows (newest first)
-export function qrList(rows, args) {
+// KB-QRNAME (Chris 2026-11-30): kbl = the copy's board list (kbListOf), so a
+// board given by id or p- ref shows as its name (board_id keeps the id), as
+// in waiting_changes; boards made by queued kanban_add_board rows count too.
+export function qrList(rows, args, kbl) {
   const a = args && typeof args === "object" ? args : {}, YMD = /^\d{4}-\d{2}-\d{2}$/;
   const from = YMD.test(String(a.from || "")) ? String(a.from) : "", to = YMD.test(String(a.to || "")) ? String(a.to) : "";
   const app = typeof a.app === "string" ? a.app.trim().toLowerCase() : "";
   const one = (v, k) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, k);
+  const bName = kbNameMap(kbl, rows);
   return (Array.isArray(rows) ? rows : []).filter((x) => x && x.h && typeof x.h.n === "string").map((x) => {
     const h = x.h, ha = h.a && typeof h.a === "object" ? h.a : {}, r = x.r && typeof x.r === "object" ? x.r : null;
     const how = r && typeof r.how === "string" && QR_HOW[r.how] ? r.how : "";
+    const nm = kbNamed((h.f && typeof h.f.kb === "string" ? h.f.kb : (typeof ha.kb === "string" ? ha.kb : "")), typeof ha.sum === "string" && ha.sum ? ha.sum : "", bName);
     const o = { change_id: x.id, tool: h.n, app: pendApp(h.n, ha, null) || undefined,
-                board: (h.f && typeof h.f.kb === "string" ? h.f.kb : (typeof ha.kb === "string" ? ha.kb : "")) || undefined,
-                summary: typeof ha.sum === "string" && ha.sum ? ha.sum : undefined,
+                board: nm.board, board_id: nm.board_id, summary: nm.sum,
                 asked: new Date(x.qt || x.t).toISOString(), finished: new Date(x.t).toISOString(),
                 result: how ? QR_HOW[how] : x.ex === 1 ? QR_HOW.expired : x.ok === 0 ? "not applied (the device gave no reason)" : x.ok === 1 ? "applied" : "handled by a device (it sent no details: an older orOS there)" };
     if (r && typeof r.c === "string" && r.c) o[how === "applied" ? "answer" : "why"] = one(r.c, QR_ANSWER);   // GATE-DUP: an edit's report and saved_files fit
@@ -3386,7 +3406,9 @@ export class GateBox {
         rows.push({ id: k.slice(3), t: v.t, qt: v.qt, h, r, ok: v.ok, ex: v.ex });
       } catch (e) {}
     }
-    return qrList(rows, args);
+    // KB-QRNAME: board names from the copy, read only when a Kanban row is there
+    const kbl = rows.some((x) => x.h && typeof x.h.n === "string" && /^kanban_/.test(x.h.n)) ? kbListOf(await this.readCopy(kRaw)) : null;
+    return qrList(rows, args, kbl);
   }
   // 7.48.00 (Chris 2026-11-17 «Η ερώτηση δεν εμφανίστηκε ποτέ»): a
   // deletion that a device could not ask about (nobody at its screen: the
