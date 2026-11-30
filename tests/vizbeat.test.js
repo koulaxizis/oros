@@ -53,7 +53,7 @@ test("every style answers the beat; without sound no fake beat", () => {
 
 test("Music host 1.6.0 reads streams that allow it, never restarts one", () => {
   const h = read("music/host.js");
-  assert.match(h, /host\.js \(player \+ data owner, v1\.6\.0\)/);
+  assert.match(h, /host\.js \(player \+ data owner, v1\.([6-9]|[1-9]\d)\.\d+\)/);   // 1.6.0 or later (1.7.0: MU-DL)
   assert.match(h, /sourceFor\(item\)\.then\(vizPrep\), rgFor\(item\)\]\)\.then\(function \(r\) \{\n      if \(!nx/, "the next song is asked about too");
   assert.match(h, /sourceFor\(item\)\.then\(vizPrep\), rgFor\(item\)\]\)\.then\(function \(r\) \{\n      var src = r\[0\];/);
   assert.match(h, /w\.setTimeout\(fin, 1500\);/, "at most 1.5 s before the first song of a host");
