@@ -14,8 +14,11 @@
 // Pure: requests are built here and sent by assistant.js through the
 // shell (orosLinks.call, the allowlist in links/core.js and
 // relay/ext.js). Everything from the shop is plain text from here on
-// (names: tags out, entities decoded). Nothing is ever deleted, no
-// product is made, no status, name or text is changed.
+// (names: tags out, entities decoded). Nothing is ever deleted; no
+// picture is changed. W3: an existing product's name, texts, status,
+// categories and tags (shop_product_text).
+// W2 (2026-11-29): orders (read, status, note), sales, coupons (find,
+// make) and new DRAFT products; no customer's personal data.
 // Tests: tests/assistant-shop.test.js.
 // ============================================================
 (function (root) {
@@ -343,11 +346,342 @@
     return { ok: true, body: body };
   }
 
+  // ---------- AS-SHOP W2 (Chris 2026-11-29, parity card «Ναι, με κάρτα
+  // Εφαρμογή»): orders, sales, coupons and new draft products, inside the
+  // allowlist links/core.js and relay/ext.js already have (orders: read,
+  // status, a note; reports: sales and top sellers; coupons: by code,
+  // created; products: a new DRAFT). No customer's name, address, e-mail
+  // or phone ever leaves this file: an order is its number, status,
+  // date, money and lines.
+  var ORDER_ST = ["pending", "processing", "on-hold", "completed", "cancelled", "refunded", "failed"];   // = links/core.js ORDER_ST
+  var ORDERS_MAX = 50, ITEMS_MAX = 30, NOTE_MAX = 1000, TOP_MAX = 20, CPN_MAX = 10, SALES_DAYS = 400;
+  var CPN_CODE = /^[A-Za-z0-9_-]{3,40}$/, YMD = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+  function okDay(v) { return typeof v === "string" && YMD.test(v) && !isNaN(Date.parse(v + "T00:00:00Z")) && new Date(v + "T00:00:00Z").toISOString().slice(0, 10) === v; }
+  function ordersReq(o) {
+    var q = "/orders?per_page=" + ORDERS_MAX + "&page=1&orderby=date&order=desc";
+    if (o.status) q += "&status=" + o.status;
+    if (o.after) q += "&after=" + o.after + "T00:00:00";
+    return { m: "GET", path: q };
+  }
+  function orderReq(id) { return { m: "GET", path: "/orders/" + id }; }
+  // the order list's arguments → { ok, status, after } | { ok:false, err }
+  function ordersArgs(a) {
+    a = isObj(a) ? a : {};
+    var st = a.status == null || a.status === "" || a.status === "any" ? "" : String(a.status);
+    if (st && ORDER_ST.indexOf(st) < 0) return { ok: false, err: "status is one of " + ORDER_ST.join(", ") + " (or leave it out for all)." };
+    var af = a.after == null || a.after === "" ? "" : String(a.after);
+    if (af && !okDay(af)) return { ok: false, err: "after is a day as YYYY-MM-DD." };
+    return { ok: true, status: st, after: af, order: wooId(a.order) };
+  }
+  // an order as the Assistant may see it (no person's data)
+  function orderView(o) {
+    if (!isObj(o) || !wooId(o.id)) return null;
+    var v = { id: o.id, number: plain(String(o.number || o.id), 40), status: ORDER_ST.indexOf(o.status) >= 0 ? o.status : plain(String(o.status || ""), 30),
+              date: plain(String(o.date_created || ""), 19).replace("T", " ").slice(0, 16), total: money(o.total), currency: plain(String(o.currency || ""), 3) };
+    if (money(o.total_tax)) v.tax = money(o.total_tax);
+    if (money(o.shipping_total) && +o.shipping_total > 0) v.shipping = money(o.shipping_total);
+    if (money(o.discount_total) && +o.discount_total > 0) v.discount = money(o.discount_total);
+    if (o.payment_method_title) v.payment = plain(o.payment_method_title, 60);
+    if (o.date_paid) v.paid = plain(String(o.date_paid), 19).replace("T", " ").slice(0, 16);
+    if (o.date_completed) v.completed = plain(String(o.date_completed), 19).replace("T", " ").slice(0, 16);
+    var items = Array.isArray(o.line_items) ? o.line_items : [];
+    v.items = items.slice(0, ITEMS_MAX).map(function (l) {
+      var x = { name: plain(l && l.name, 120), qty: isInt(l && l.quantity) ? l.quantity : 0, total: money(l && l.total) };
+      if (l && l.sku) x.sku = plain(String(l.sku), 40);
+      if (l && wooId(l.product_id)) x.product_id = l.product_id;
+      return x;
+    });
+    if (items.length > ITEMS_MAX) v.more_items = items.length - ITEMS_MAX;
+    var refunds = Array.isArray(o.refunds) ? o.refunds : [];
+    if (refunds.length) v.refunded = money(refunds.reduce(function (n, r) { return n + Math.abs(parseFloat(r && r.total) || 0); }, 0));
+    return v;
+  }
+  // shop_order_change: cur = the order now (orderView), a = the tool's
+  // arguments → { ok, rows, put, note, after, before } | { ok:false, err }
+  function orderPlan(cur, a) {
+    if (!cur) return { ok: false, err: "The order was not found in the shop." };
+    a = isObj(a) ? a : {};
+    var st = a.status == null || a.status === "" ? "" : String(a.status);
+    if (st && ORDER_ST.indexOf(st) < 0) return { ok: false, err: "status is one of " + ORDER_ST.join(", ") + "." };
+    var note = typeof a.note === "string" ? a.note.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim() : "";
+    if (note.length > NOTE_MAX) return { ok: false, err: "note is at most " + NOTE_MAX + " characters." };
+    if (a.note_to_customer === true && !note) return { ok: false, err: "note_to_customer needs a note." };
+    var rows = [], out = { ok: true, rows: rows, put: null, note: null, after: {}, before: {} };
+    if (st && st !== cur.status) {
+      out.put = { status: st };
+      out.after.status = st;
+      out.before.status = cur.status;
+      rows.push({ f: "ostatus", k: "status", b: cur.status, a: st });
+    }
+    if (note) {
+      out.note = { note: note, customer_note: a.note_to_customer === true };
+      rows.push({ f: a.note_to_customer === true ? "onotecust" : "onote", k: "note", b: "", a: note.length > 300 ? note.slice(0, 299) + "…" : note });
+    }
+    if (!rows.length) return { ok: false, err: st ? "Nothing would change: order " + cur.number + " is already " + st + "." : "Give status, note or both." };
+    return out;
+  }
+  function orderPutReq(id, body) { return { m: "PUT", path: "/orders/" + id, body: body }; }
+  function orderNoteReq(id, body) { return { m: "POST", path: "/orders/" + id + "/notes", body: body }; }
+  // Undo of a status: only while the shop still shows the Assistant's
+  function orderUndoPlan(cur, mem) {
+    if (!cur) return { ok: false, err: "gone" };
+    if (!mem || !mem.after || !mem.after.status) return { ok: false, err: "none" };
+    if (cur.status !== mem.after.status) return { ok: false, err: "changed" };
+    return { ok: true, body: { status: mem.before.status } };
+  }
+  // ---- sales between two days (WooCommerce's own reports) ----
+  function salesArgs(a) {
+    a = isObj(a) ? a : {};
+    var from = String(a.from || ""), to = String(a.to || "");
+    if (!okDay(from) || !okDay(to)) return { ok: false, err: "from and to are days as YYYY-MM-DD." };
+    var d = (Date.parse(to) - Date.parse(from)) / 86400000;
+    if (d < 0) return { ok: false, err: "from must not be after to." };
+    if (d > SALES_DAYS) return { ok: false, err: "At most " + SALES_DAYS + " days per call." };
+    return { ok: true, from: from, to: to };
+  }
+  function salesReqs(x) {
+    var q = "?date_min=" + x.from + "&date_max=" + x.to;
+    return [{ m: "GET", path: "/reports/sales" + q }, { m: "GET", path: "/reports/top_sellers" + q }];
+  }
+  function salesView(sales, top) {
+    var s = Array.isArray(sales) && isObj(sales[0]) ? sales[0] : isObj(sales) ? sales : {}, o = {};
+    ["total_sales", "net_sales", "average_sales", "total_tax", "total_shipping", "total_refunds", "total_discount"].forEach(function (k) {
+      if (s[k] != null && money(s[k]) !== "") o[k] = money(s[k]);
+    });
+    ["total_orders", "total_items", "total_customers"].forEach(function (k) { var n = parseInt(s[k], 10); if (isFinite(n)) o[k] = n; });
+    o.top_sellers = (Array.isArray(top) ? top : []).slice(0, TOP_MAX).map(function (r) {
+      var x = { name: plain(r && r.title || r && r.name, 120), quantity: parseInt(r && r.quantity, 10) || 0 };
+      if (r && wooId(r.product_id)) x.product_id = r.product_id;
+      return x;
+    });
+    return o;
+  }
+  // ---- coupons ----
+  function couponReq(code) { return CPN_CODE.test(code) ? { m: "GET", path: "/coupons?code=" + code } : null; }
+  function couponView(c) {
+    if (!isObj(c)) return null;
+    var o = { id: wooId(c.id), code: plain(String(c.code || ""), 40), discount_type: plain(String(c.discount_type || ""), 20), amount: money(c.amount) };
+    if (c.date_expires) o.expires = String(c.date_expires).slice(0, 10);
+    o.used = parseInt(c.usage_count, 10) || 0;
+    if (c.usage_limit) o.usage_limit = c.usage_limit;
+    if (c.usage_limit_per_user) o.usage_limit_per_user = c.usage_limit_per_user;
+    if (money(c.minimum_amount) && +c.minimum_amount > 0) o.minimum_amount = money(c.minimum_amount);
+    if (c.individual_use) o.individual_use = true;
+    if (c.free_shipping) o.free_shipping = true;
+    if (c.description) o.description = plain(c.description, 200);
+    if (Array.isArray(c.email_restrictions) && c.email_restrictions.length) o.email_restricted = true;   // never the addresses
+    return o;
+  }
+  // coupons to make → { ok, list, rows } | { ok:false, err }; the same
+  // limits as links/core.js okCoupon (no e-mail restrictions here)
+  function couponsPlan(list, today) {
+    if (!Array.isArray(list) || !list.length || list.length > CPN_MAX) return { ok: false, err: "coupons is a list of 1 to " + CPN_MAX + " coupons." };
+    var out = [], rows = [], seen = {};
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i], w = "coupons[" + i + "]: ";
+      if (!isObj(c)) return { ok: false, err: w + "must be an object." };
+      var code = String(c.code || "").trim();
+      if (!CPN_CODE.test(code)) return { ok: false, err: w + "code is 3 to 40 letters, digits, - or _ (e.g. WINTER10)." };
+      if (seen[code.toLowerCase()]) return { ok: false, err: w + "code " + code + " is twice in this call." };
+      seen[code.toLowerCase()] = 1;
+      var ty = c.discount_type || "percent";
+      if (ty !== "percent" && ty !== "fixed_cart") return { ok: false, err: w + "discount_type is percent or fixed_cart." };
+      var am = money(c.amount);
+      if (!am || !(+am > 0) || +am > 999999.99) return { ok: false, err: w + "amount must be more than 0, e.g. \"10\"." };
+      if (ty === "percent" && +am > 100) return { ok: false, err: w + "a percentage is at most 100." };
+      var ex = String(c.expires || "");
+      if (!okDay(ex)) return { ok: false, err: w + "expires is the last day it works, YYYY-MM-DD." };
+      if (today && ex < today) return { ok: false, err: w + "expires " + ex + " is already past." };
+      var x = { code: code, discount_type: ty, amount: am.replace(/\.00$/, ""), date_expires: ex + "T23:59:59" };
+      if (c.minimum_amount != null && c.minimum_amount !== "") {
+        var mn = money(c.minimum_amount);
+        if (!mn || +mn > 9999999.99) return { ok: false, err: w + "minimum_amount is an amount such as \"30\"." };
+        x.minimum_amount = mn;
+      }
+      if (c.individual_use != null) {
+        if (c.individual_use !== true && c.individual_use !== false) return { ok: false, err: w + "individual_use is true or false." };
+        x.individual_use = c.individual_use;
+      }
+      if (c.usage_limit != null) {
+        if (!isInt(c.usage_limit) || c.usage_limit < 1 || c.usage_limit > 100000) return { ok: false, err: w + "usage_limit is 1 to 100000." };
+        x.usage_limit = c.usage_limit;
+      }
+      if (c.usage_limit_per_user != null) {
+        if (!isInt(c.usage_limit_per_user) || c.usage_limit_per_user < 1 || c.usage_limit_per_user > 100) return { ok: false, err: w + "usage_limit_per_user is 1 to 100." };
+        x.usage_limit_per_user = c.usage_limit_per_user;
+      }
+      if (c.description != null && c.description !== "") {
+        var ds = String(c.description).replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 200);
+        if (ds) x.description = ds;
+      }
+      out.push(x);
+      rows.push({ title: code, sub: (ty === "percent" ? am.replace(/\.00$/, "") + "%" : am) + " · " + ex + (x.minimum_amount ? " · min " + x.minimum_amount : "") + (x.usage_limit ? " · ×" + x.usage_limit : "") });
+    }
+    return { ok: true, list: out, rows: rows };
+  }
+  function couponsReq(list) { return { m: "POST", path: "/coupons/batch", body: { create: list } }; }
+  // ---- a new product, always a DRAFT (= links/core.js DRAFT_BODY) ----
+  function draftPlan(a) {
+    a = isObj(a) ? a : {};
+    var name = plain(typeof a.name === "string" ? a.name : "", 200);
+    if (!name) return { ok: false, err: "name is required." };
+    var b = { name: name, type: "simple", status: "draft" }, rows = [{ f: "pname", k: "name", b: "", a: name }];
+    if (a.sku != null && a.sku !== "") {
+      if (!SKU_RE.test(String(a.sku))) return { ok: false, err: "sku is 1 to 40 letters, digits, - or _." };
+      b.sku = String(a.sku);
+      rows.push({ f: "psku", k: "sku", b: "", a: b.sku });
+    }
+    if (a.regular_price != null && a.regular_price !== "") {
+      var pr = price(a.regular_price, "regular_price");
+      if (pr.err) return { ok: false, err: pr.err };
+      b.regular_price = pr.v;
+      rows.push({ f: "price", k: "regular_price", b: "", a: pr.v });
+    }
+    ["short_description", "description"].forEach(function (k) {
+      if (typeof a[k] === "string" && a[k].trim()) {
+        b[k] = a[k].trim().slice(0, 8000);
+        rows.push({ f: k === "description" ? "pdesc" : "pshort", k: k, b: "", a: plain(b[k], 300) });
+      }
+    });
+    if (a.virtual != null) {
+      if (a.virtual !== true && a.virtual !== false) return { ok: false, err: "virtual is true or false." };
+      b.virtual = a.virtual;
+      if (a.virtual) rows.push({ f: "pvirtual", k: "virtual", b: "", a: "true" });
+    }
+    return { ok: true, body: b, rows: rows };
+  }
+  function draftReq(body) { return { m: "POST", path: "/products", body: body }; }
+
+  // ---- AS-SHOP W3 (Mail thread OK 2026-11-29): an existing product's
+  // name, texts, status, categories and tags (PUT /products/<id>, never a
+  // variation; = links/core.js PRODUCT_TEXT, okPHtml, PTEXT_BYTES) ----
+  var P_STATUS = ["draft", "pending", "private", "publish"], PTEXT_BYTES = 15000, TERMS_MAX = 10, HTML_MAX = 8000;
+  function okPHtml(v) {                          // = links/core.js okPHtml
+    if (typeof v !== "string" || v.length > HTML_MAX || /[\u0000-\u0008\u000b-\u001f\u007f]/.test(v)) return false;
+    if (/<\s*\/?\s*(script|iframe|object|embed|style)\b/i.test(v) || /[\s"'\/]on[a-z]+\s*=/i.test(v)) return false;
+    var d = v.replace(/&#x0*([0-9a-f]{1,6});?/gi, function (m, h) { var c = parseInt(h, 16); return c < 0x110000 ? String.fromCodePoint(c) : ""; })
+      .replace(/&#0*([0-9]{1,7});?/g, function (m, n) { var c = +n; return c < 0x110000 ? String.fromCodePoint(c) : ""; })
+      .replace(/&colon;/gi, ":").replace(/&[A-Za-z][A-Za-z0-9]{1,31};?/g, "").replace(/[\s\u0000-\u001f]+/g, "");
+    return !/(javascript|vbscript|data):/i.test(d);
+  }
+  function utf8Len(t) { return unescape(encodeURIComponent(t)).length; }
+  // the HTML as it would be sent: \r\n → \n, other control characters out
+  function cleanHtml(v) { return String(v).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim(); }
+  function terms(l) {
+    return (Array.isArray(l) ? l : []).filter(function (x) { return isObj(x) && wooId(x.id); })
+      .map(function (x) { return { id: x.id, name: plain(String(x.name || ""), 80) }; });
+  }
+  // a product's texts as the shop has them (raw HTML kept for the before)
+  function textView(p) {
+    if (!isObj(p) || !wooId(p.id)) return null;
+    return { id: p.id, name: typeof p.name === "string" ? p.name : "", description: typeof p.description === "string" ? p.description : "",
+             short_description: typeof p.short_description === "string" ? p.short_description : "", status: String(p.status || ""),
+             categories: terms(p.categories), tags: terms(p.tags), type: String(p.type || "") };
+  }
+  // a search word for /products/categories|tags (= links/core.js TERM_Q)
+  function termWord(name) {
+    var w = String(name || "").split(/[^\p{L}\p{N}._-]+/u).filter(Boolean).sort(function (a, b) { return b.length - a.length; })[0] || "";
+    return w.slice(0, 40);
+  }
+  function termsReq(kind, name) {
+    var w = termWord(name);
+    return w ? { m: "GET", path: "/products/" + (kind === "tags" ? "tags" : "categories") + "?search=" + w + "&per_page=100" } : null;
+  }
+  // the shop's answer for a name → { id, name } | { err }
+  function termPick(kind, name, list) {
+    var f = fold(name), all = terms(list);
+    var hit = all.filter(function (x) { return fold(x.name) === f; });
+    if (hit.length === 1) return hit[0];
+    var what = kind === "tags" ? "tag" : "category";
+    if (hit.length > 1) return { err: "Several " + what + " named \"" + plain(name, 60) + "\": ids " + hit.map(function (x) { return x.id; }).join(", ") + ". Give the id." };
+    var near = all.slice(0, 8).map(function (x) { return x.name + " (id " + x.id + ")"; });
+    return { err: "The shop has no " + what + " \"" + plain(name, 60) + "\"" + (near.length ? ". Close: " + near.join(", ") : "") + ". New ones are made in WooCommerce." };
+  }
+  // the tool's arguments → { ok, set, names: { categories, tags } }
+  function textArgs(a) {
+    a = isObj(a) ? a : {};
+    var set = {}, names = {}, n = 0;
+    if (a.name != null && a.name !== "") {
+      var nm = String(a.name).replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+      if (!nm || nm.length > 200 || /[<>]/.test(nm)) return { ok: false, err: "name is plain text, 1 to 200 characters, without < or >." };
+      set.name = nm; n++;
+    }
+    ["description", "short_description"].forEach(function (k) {
+      if (a[k] == null) return;
+      set[k] = cleanHtml(a[k]); n++;
+    });
+    if (set.description != null && !okPHtml(set.description)) return { ok: false, err: "description must be at most " + HTML_MAX + " characters of plain HTML: no script, iframe, object, embed or style, no on…= attributes, no javascript: or data: links." };
+    if (set.short_description != null && !okPHtml(set.short_description)) return { ok: false, err: "short_description must be at most " + HTML_MAX + " characters of plain HTML: no script, iframe, object, embed or style, no on…= attributes, no javascript: or data: links." };
+    if (a.status != null && a.status !== "") {
+      if (P_STATUS.indexOf(a.status) < 0) return { ok: false, err: "status is one of " + P_STATUS.join(", ") + "." };
+      set.status = a.status; n++;
+    }
+    var bad = "";
+    ["categories", "tags"].forEach(function (k) {
+      if (a[k] == null) return;
+      if (!Array.isArray(a[k]) || !a[k].length || a[k].length > TERMS_MAX) { bad = k + " is the whole new list, 1 to " + TERMS_MAX + " names or ids."; return; }
+      names[k] = a[k].map(function (x) { return String(x == null ? "" : x).trim(); });
+      if (names[k].some(function (x) { return !x; })) bad = k + ": an empty name.";
+      n++;
+    });
+    if (bad) return { ok: false, err: bad };
+    if (!n) return { ok: false, err: "Give name, description, short_description, status, categories or tags." };
+    return { ok: true, set: set, names: names };
+  }
+  function idsOf(l) { return l.map(function (x) { return x.id; }).sort(function (a, b) { return a - b; }).join(","); }
+  // cur = textView (now), want = { name?, description?, …, categories?: [{id,name}], tags? }
+  // → { ok, body, rows, after, before, undoOk }
+  function textPlan(cur, want) {
+    if (!cur) return { ok: false, err: "The product was not found in the shop." };
+    var body = {}, rows = [], after = {}, before = {};
+    ["name", "short_description", "description", "status"].forEach(function (k) {
+      if (want[k] == null || want[k] === cur[k]) return;
+      body[k] = want[k]; after[k] = want[k]; before[k] = cur[k];
+      var show = k === "name" || k === "status" ? function (v) { return v; } : function (v) { return plain(v, 300); };
+      rows.push({ f: k === "name" ? "pname" : k === "status" ? "pstatus" : k === "description" ? "pdesc" : "pshort", k: k, b: show(cur[k]), a: show(want[k]) });
+    });
+    ["categories", "tags"].forEach(function (k) {
+      if (!want[k] || idsOf(want[k]) === idsOf(cur[k])) return;
+      body[k] = want[k].map(function (x) { return { id: x.id }; });
+      after[k] = idsOf(want[k]); before[k] = cur[k].map(function (x) { return { id: x.id }; });
+      rows.push({ f: k === "tags" ? "ptags" : "pcats", k: k, b: cur[k].map(function (x) { return x.name; }).join(", "), a: want[k].map(function (x) { return x.name; }).join(", ") });
+    });
+    if (!rows.length) return { ok: false, err: "Nothing would change: the product already has that." };
+    if (utf8Len(JSON.stringify(body)) > PTEXT_BYTES) return { ok: false, err: "The texts are too long together (at most about " + PTEXT_BYTES + " bytes; Greek letters count twice). Shorten them or change one at a time." };
+    // Undo sends the old values back: only when they pass the same rules
+    var undoOk = Object.keys(before).every(function (k) {
+      if (k === "description" || k === "short_description") return okPHtml(before[k]);
+      if (k === "name") return before[k].trim().length > 0 && before[k].length <= 200 && !/[\u0000-\u001f\u007f<>]/.test(before[k]);
+      if (k === "status") return P_STATUS.indexOf(before[k]) >= 0;
+      return before[k].length >= 1 && before[k].length <= TERMS_MAX;
+    }) && utf8Len(JSON.stringify(before)) <= PTEXT_BYTES;
+    return { ok: true, body: body, rows: rows, after: after, before: before, undoOk: undoOk };
+  }
+  function textPutReq(id, body) { return { m: "PUT", path: "/products/" + id, body: body }; }
+  // Undo only while the shop still shows every value the Assistant set
+  function textUndoPlan(cur, mem) {
+    if (!cur) return { ok: false, err: "gone" };
+    var ks = Object.keys(mem.after || {});
+    for (var i = 0; i < ks.length; i++) {
+      var k = ks[i];
+      var now = k === "categories" || k === "tags" ? idsOf(cur[k]) : cur[k];
+      if (now !== mem.after[k]) return { ok: false, err: "changed" };
+    }
+    return { ok: true, body: mem.before };
+  }
+
   var api = {
     FIELDS: FIELDS, ROW: ROW, PER_PAGE: PER_PAGE, MAX_PAGES: MAX_PAGES, FIND_MAX: FIND_MAX, VAR_MAX: VAR_MAX,
     fold: fold, plain: plain, pickShop: pickShop, listReq: listReq, skuReq: skuReq, productReq: productReq, varsReq: varsReq,
     unitReqs: unitReqs, putReq: putReq, units: units, norm: norm, find: find, findVar: findVar, view: view,
-    amount: amount, normArgs: normArgs, plan: plan, undoPlan: undoPlan, wooId: wooId
+    amount: amount, normArgs: normArgs, plan: plan, undoPlan: undoPlan, wooId: wooId,
+    // AS-SHOP W2
+    ORDER_ST: ORDER_ST, ORDERS_MAX: ORDERS_MAX, CPN_MAX: CPN_MAX, okDay: okDay, ordersArgs: ordersArgs, ordersReq: ordersReq, orderReq: orderReq, orderView: orderView,
+    orderPlan: orderPlan, orderPutReq: orderPutReq, orderNoteReq: orderNoteReq, orderUndoPlan: orderUndoPlan, salesArgs: salesArgs, salesReqs: salesReqs, salesView: salesView,
+    couponReq: couponReq, couponView: couponView, couponsPlan: couponsPlan, couponsReq: couponsReq, draftPlan: draftPlan, draftReq: draftReq,
+    // AS-SHOP W3
+    P_STATUS: P_STATUS, PTEXT_BYTES: PTEXT_BYTES, okPHtml: okPHtml, cleanHtml: cleanHtml, textView: textView, termWord: termWord, termsReq: termsReq, termPick: termPick,
+    textArgs: textArgs, textPlan: textPlan, textPutReq: textPutReq, textUndoPlan: textUndoPlan
   };
   root.OrosAssistShop = api;
   if (NODE) module.exports = api;

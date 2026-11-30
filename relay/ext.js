@@ -124,6 +124,23 @@ const PRODUCT_PUT = { stock_quantity: "int", manage_stock: "bool", regular_price
   // weight or size on Undo. regular_price never "" (the product would
   // stop being for sale).
   weight: "dec0", dimensions: "dims0", sale_price: "money0", stock_status: "stst" };
+// AS-SHOP W3 (Chris 2026-11-29, Mail thread OK): an existing product's
+// name, texts, status, categories and tags, on PUT /products/<id> only
+// (never on variations); the whole body stays under the 16 KB request cap.
+const PRODUCT_TEXT = Object.assign({}, PRODUCT_PUT, { name: "ptitle", description: "phtml", short_description: "phtml",
+  status: "pstatus", categories: "pterms", tags: "pterms" });
+export const PTEXT_BYTES = 15000;
+const TERM_Q = /^[\p{L}\p{N}._-]{1,40}$/u;
+// HTML the shop would keep as it is (its key usually has unfiltered_html):
+// no active content, no control characters but \n and \t
+function okPHtml(v) {
+  if (typeof v !== "string" || v.length > 8000 || /[\u0000-\u0008\u000b-\u001f\u007f]/.test(v)) return false;
+  if (/<\s*\/?\s*(script|iframe|object|embed|style)\b/i.test(v) || /[\s"'\/]on[a-z]+\s*=/i.test(v)) return false;
+  const d = v.replace(/&#x0*([0-9a-f]{1,6});?/gi, (m, h) => { const c = parseInt(h, 16); return c < 0x110000 ? String.fromCodePoint(c) : ""; })
+    .replace(/&#0*([0-9]{1,7});?/g, (m, n) => { const c = +n; return c < 0x110000 ? String.fromCodePoint(c) : ""; })
+    .replace(/&colon;/gi, ":").replace(/&[A-Za-z][A-Za-z0-9]{1,31};?/g, "").replace(/[\s\u0000-\u001f]+/g, "");
+  return !/(javascript|vbscript|data):/i.test(d);
+}
 // Publishing wave P2: a title becomes a DRAFT product, found again by its SKU.
 const SKU = /^[A-Za-z0-9_-]{1,40}$/;
 const DRAFT_BODY = {
@@ -380,6 +397,8 @@ const WHOLE = {
   ntq: (b) => "filter" in b,
   // WooCommerce: a new product only as a draft, always with a name
   wdraft: (b) => b.status === "draft" && "name" in b,
+  // AS-SHOP W3: a product's texts, all together under the request cap
+  wtext: (b) => new TextEncoder().encode(JSON.stringify(b)).length <= PTEXT_BYTES,
   // Enable Banking: a consent request always names all its parts
   ebauth: (b) => "access" in b && "aspsp" in b && "state" in b && "redirect_url" in b
 };
@@ -400,7 +419,9 @@ export const PLATFORMS = {
       ["GET", /^\/products\/[0-9]{1,12}\/variations$/, q(null), null],
       ["POST", /^\/products$/, null, DRAFT_BODY, "wdraft"],
       ["GET", /^\/settings\/products\/woocommerce_(weight|dimension)_unit$/, null, null],
-      ["PUT", /^\/products\/[0-9]{1,12}$/, null, PRODUCT_PUT],
+      ["PUT", /^\/products\/[0-9]{1,12}$/, null, PRODUCT_TEXT, "wtext"],
+      // AS-SHOP W3: the shop's categories and tags, to name them by id
+      ["GET", /^\/products\/(categories|tags)$/, { page: NUM, per_page: PER, search: TERM_Q }, null],
       ["PUT", /^\/products\/[0-9]{1,12}\/variations\/[0-9]{1,12}$/, null, PRODUCT_PUT],
       ["GET", /^\/orders$/, q({ status: WORDS, after: DT, modified_after: DT }), null],
       ["GET", /^\/orders\/[0-9]{1,12}$/, null, null],
@@ -798,6 +819,11 @@ function okVal(kind, v) {
   if (kind === "dec0" || kind === "money0") return v === "" || okVal(kind.slice(0, -1), v);
   if (kind === "stst") return v === "instock" || v === "outofstock" || v === "onbackorder";
   if (kind === "desc") return typeof v === "string" && v.length <= 8000;
+  if (kind === "ptitle") return typeof v === "string" && v.trim().length > 0 && v.length <= 200 && !/[\u0000-\u001f\u007f<>]/.test(v);
+  if (kind === "phtml") return okPHtml(v);
+  if (kind === "pstatus") return v === "draft" || v === "pending" || v === "private" || v === "publish";
+  if (kind === "pterms") return Array.isArray(v) && v.length >= 1 && v.length <= 10 && v.every((t) => !!t && typeof t === "object" && !Array.isArray(t) &&
+    Object.keys(t).length === 1 && Number.isInteger(t.id) && t.id >= 1 && t.id <= 1e12);
   if (kind === "cpns") return listOf(v, 1, 100, okCoupon);
   if (kind === "rsv") return v === 1;
   if (kind === "rsday") return typeof v === "string" && RS_DAY.test(v);
