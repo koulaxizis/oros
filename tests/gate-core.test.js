@@ -218,7 +218,7 @@ test("budget_write: add with names, change, delete, all or none", () => {
   assert.equal(G.budgetWrite("change", base, { id: "t2", amount: "2" }, 9, id).ok, false, "typed in another currency");
   assert.equal(G.budgetWrite("change", base, { id: "t4", note: "x" }, 9, id).ok, false, "a deleted entry");
   assert.equal(G.budgetWrite("change", base, { id: "t3" }, 9, id).ok, false, "nothing to change");
-  assert.equal(G.budgetWrite("change", { tx: [{ id: "l-pl-ab-o1", m: 1, d: "2026-12-01", a: 1, k: "i" }] }, { id: "l-pl-ab-o1", note: "x" }, 9, id).ok, false, "a shop entry");
+  assert.equal(G.budgetWrite("change", { tx: [{ id: "l-pl-ab-o1", m: 1, d: "2026-12-01", a: 1, k: "i" }] }, { id: "l-pl-ab-o1", amount: "2" }, 9, id).ok, false, "a shop entry's amount follows the shop (GATE-PL)");
 
   const del = G.budgetWrite("delete", base, { ids: ["t1", "t3"] }, 50, id);
   assert.equal(del.ok, true);

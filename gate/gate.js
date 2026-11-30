@@ -1374,9 +1374,14 @@
       var at = liveTx(d, cid);
       if (at < 0) return { ok: false, err: "No Budget entry with id " + cid.slice(0, 64) + "." };
       var keys = ["date", "amount", "category", "account", "area", "note"].filter(function (k) { return args[k] !== undefined; });
-      // AR-INV: an entry from another app or a shop takes only an area here
+      // AR-INV: an entry from another app takes only an area here
       // (as in Budget's own form, where yours wins over the source)
-      if (cid.indexOf("l-") === 0 && !(keys.length === 1 && keys[0] === "area")) return { ok: false, err: "That entry comes from another app or a shop; change it there (only its area can change here)." };
+      // GATE-PL (Chris 2026-11-30): a shop entry (Production Ledger, l-pl-)
+      // also takes its account, category and note, as in Budget's own form
+      // (the shop's next read keeps them); amount and date stay the shop's
+      if (cid.indexOf("l-pl-") === 0) {
+        if (keys.some(function (k) { return k === "date" || k === "amount"; })) return { ok: false, err: "That entry comes from the shop; its date and amount follow the shop (account, category, area and note can change here)." };
+      } else if (cid.indexOf("l-") === 0 && !(keys.length === 1 && keys[0] === "area")) return { ok: false, err: "That entry comes from another app or a shop; change it there (only its area can change here)." };
       var cx = d.tx[at], before = clone(cx), y = clone(cx);
       if (!keys.length) return { ok: false, err: "Say what to change: date, amount, category, account, area or note." };
       err = setFields(y, args, ix, "");
@@ -1395,7 +1400,9 @@
       for (i = 0; i < del.length; i++) {
         var did = String(del[i]), k = liveTx(d, did);
         if (k < 0) return { ok: false, err: "No Budget entry with id " + did.slice(0, 64) + "; nothing was deleted." };
-        if (did.indexOf("l-") === 0) return { ok: false, err: did + " comes from another app or a shop; delete it there. Nothing was deleted." };
+        // GATE-PL: a shop entry can go, as in Budget (its tombstone keeps
+        // the shop's next read from bringing it back); other apps' cannot
+        if (did.indexOf("l-") === 0 && did.indexOf("l-pl-") !== 0) return { ok: false, err: did + " comes from another app; delete it there. Nothing was deleted." };
         if (d.tx[k].rc) return { ok: false, err: did + " has receipts on the orOS disk; delete it in Budget. Nothing was deleted." };
         if (undo.b[did] !== undefined) continue;
         var gone = d.tx.splice(k, 1)[0];
