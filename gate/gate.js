@@ -4979,18 +4979,27 @@
       return fcBytes({ p: path, cloud: cloud ? {} : null }).then(function (bytes) {
         if (!bytes || !bytes.length) return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" is empty or not a file." };
         if (bytes.length > LINK_BYTES) return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" is over " + (LINK_BYTES / 1048576) + " MB; a link can't carry it." };
+        // Z3 (Chris 2026-11-30): a file an app has just saved is also being
+        // put by the copy (it starts 3 s later, same piece names), and
+        // Dropbox refuses parallel writes. The link waits for a running
+        // copy (up to 8 s), takes the copy's links when it already holds
+        // this content, and retries each piece (FC.linkFile).
         return FC.sha256(bytes).then(function (h) {
-          var n = FC.count(bytes.length), links = [], chain = Promise.resolve();
-          for (var i = 0; i < n; i++) (function (i) {
-            chain = chain.then(function () { return FC.pieceName(kRaw, h, "c", i); }).then(function (nm) {
-              return FC.seal(kRaw, h, "c", i, bytes.slice(i * FC.PIECE, (i + 1) * FC.PIECE)).then(function (b) { return D.put(gid + "/" + nm, b); })
-                .then(function () { return D.share(gid + "/" + nm); }).then(function (u) { links[i] = u; });
-            });
-          })(i);
-          return chain.then(function () { return { ok: true, quiet: 1, c: JSON.stringify({ p: path, s: bytes.length, h: h, c: links, v: h.slice(0, 16) }) }; });
+          return fcIdle(8000).then(function () {
+            return FC.linkFile(kRaw, h, bytes, D, { gid: gid, known: FC.known(fcState().idx) });
+          }).then(function (r) {
+            return { ok: true, quiet: 1, c: JSON.stringify({ p: path, s: bytes.length, h: h, c: r.links, v: h.slice(0, 16) }) };
+          }, function (e) { return { ok: false, quiet: 1, c: "This orOS could not make the link for \"" + CF.show(path) + "\": " + FC.linkWhy(e) + "." }; });
         });
       }, function () { return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" could not be read on this device." }; });
-    }).then(null, function () { return { ok: false, quiet: 1, c: "This orOS could not make the link (Dropbox did not take the file)." }; });
+    }).then(null, function (e) { return { ok: false, quiet: 1, c: "This orOS could not make the link (" + String(e && e.message || "error").slice(0, 80) + ")." }; });
+  }
+  // Z3: resolves once no copy runs, or after ms
+  function fcIdle(ms) {
+    var until = Date.now() + ms;
+    return new Promise(function (res) {
+      (function look() { if (!fcBusy || Date.now() >= until) res(); else setTimeout(look, 250); })();
+    });
   }
   // The box kept the new index: pieces no index names any more go, once
   // they are a day old (another device may still name them for a while).
