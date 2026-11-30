@@ -408,6 +408,37 @@
     if (!st) return { err: raw.op + ": " + (bad.join("; ") || "not valid") };
     return { step: st };
   }
+  // Z2 (Chris 2026-11-30): what a reason code of Layout's report means,
+  // in plain words, for the answer to Claude and change_history
+  var WHY = {
+    bad: "the command list did not pass Layout's check",
+    busy: "Layout is still running earlier commands",
+    gone: "none of the documents is on this device (closed, deleted or not synced yet)",
+    outside: "path not allowed: the file is not inside Claude's folders",
+    noFolders: "Claude has no folders on this orOS yet (claude_folders_request)",
+    unreadable: "file not found in Claude's folders on this device, or it could not be read",
+    undecodable: "the file is not a picture this browser can open",
+    tooBig: "the file is larger than 80 MB",
+    empty: "the folder has no pictures",
+    noPicture: "the picture could not be loaded",
+    encode: "the picture could not be written",
+    noDisk: "the orOS disk is not ready",
+    noBridge: "paths starting with local: are no longer offered; use the orOS Drive folder under /internal/Drive",
+    notThere: "there is no such file or folder there",
+    notFile: "that is a folder, not a file",
+    notFolder: "that is a file, not a folder",
+    badPath: "that is not a usable path",
+    notAllowedRoot: "that path is not inside a folder the owner opened for Claude",
+    timeout: "a file did not answer in time",
+    cancelled: "the commands were stopped",
+    skipped: "every command was skipped (the notes say why)",
+    error: "an unexpected error"
+  };
+  function why(code) { return WHY[code] || String(code || "error"); }
+  // "command 2 picture: file not found …: Claude/a.jpg"
+  function failNote(i, op, code, path) {
+    return "command " + (i + 1) + " " + String(op || "") + ": " + why(code) + (path ? ": " + String(path).slice(0, 200) : "");
+  }
   // A command list → { ok, steps } | { ok: false, err }
   function check(list) {
     if (!Array.isArray(list) || !list.length) return { ok: false, err: "steps is empty" };
@@ -1043,7 +1074,7 @@
     return o;
   }
 
-  var api = { houseIn: houseIn, fontVars: fontVars, altMake: altMake, isAltMake: isAltMake, CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS, check: check, apply: apply, targets: targets, preview: preview, realGone: realGone, outline: outline };
+  var api = { why: why, failNote: failNote, houseIn: houseIn, fontVars: fontVars, altMake: altMake, isAltMake: isAltMake, CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS, check: check, apply: apply, targets: targets, preview: preview, realGone: realGone, outline: outline };
   if (node) module.exports = api;
   else root.LayoutCommands = api;
 })(typeof window !== "undefined" ? window : this);

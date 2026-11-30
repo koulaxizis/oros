@@ -81,3 +81,59 @@ test("Ζ1 picture path in a folder with Greek and spaces: new file, same place, 
   const it = M.find(d.items, "it-cov");
   assert.deepEqual([it.ix, it.iy, it.isc], [-12, -6, 0.24]);
 });
+
+// ---------- Ζ2: "bad" says which command, which field and why ----------
+const fs = require("fs");
+const vm = require("vm");
+const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+
+test("Ζ2 a refused list names the command, the field and why", () => {
+  const r = CMD.check([{ op: "rename", title: "x" }, { op: "picture", frame: "it-a", offset_x: 99999 }]);
+  assert.equal(r.ok, false);
+  assert.match(r.err, /^command 2 picture: offset_x 99999 is not allowed/);
+  assert.match(CMD.check([{ op: "picture", frame: "it-a", fit: "squash" }]).err, /^command 1 picture: fit "squash" is not allowed/);
+  assert.match(CMD.check([{ op: "picture", frame: "it-a", path: "Claude/a.pdf" }]).err, /picture: path is a picture file/);
+});
+
+test("Ζ2 reason codes read as plain words", () => {
+  assert.equal(CMD.failNote(0, "picture", "unreadable", BOOK + "a.jpg"),
+    "command 1 picture: file not found in Claude's folders on this device, or it could not be read: " + BOOK + "a.jpg");
+  assert.match(CMD.failNote(2, "place", "outside", "Documents/a.png"), /^command 3 place: path not allowed: the file is not inside Claude's folders: Documents\/a\.png$/);
+  ["bad", "busy", "gone", "outside", "noFolders", "unreadable", "undecodable", "tooBig", "timeout", "cancelled", "skipped", "error"].forEach((c) => assert.notEqual(CMD.why(c), c, c));
+  assert.equal(CMD.why("someNewCode"), "someNewCode", "an unknown code stays as it is");
+});
+
+function proBox(read0) {
+  const win = {
+    LY: { M: {}, now: () => 1, data: () => ({ docs: [] }) },
+    LayoutPro: { natSort: (x) => x, PIC: /\.(jpe?g|png)$/i, normPath: (x) => x },
+    LayoutCommands: { apply: () => 1, why: CMD.why },
+    orosDK: { assets: {} },
+    orosLocal: { read: read0 },
+    localStorage: { getItem: () => null }
+  };
+  win.window = win; win.parent = win;
+  const ctx = vm.createContext(Object.assign(win, { Promise, JSON, Object, Array, String, RegExp, Math, Blob: function () {}, File: function () {} }));
+  vm.runInContext(read("layout/proassist.js"), ctx);
+  return win.LY.pro;
+}
+
+test("Ζ2 a skipped step's note says why in words; a stopping error carries its command", async () => {
+  const notes = [];
+  const r = await proBox(() => Promise.reject({ why: "notAllowedRoot" })).prepare({}, [{ op: "retext" }, { op: "placepage", path: "local:Vythos/a.pdf" }], {}, notes, {});
+  assert.equal(r.skipped, 1);
+  assert.match(notes[0], /^skipped step 2 \(placepage\): notAllowedRoot: local:Vythos\/a\.pdf \(that path is not inside a folder the owner opened for Claude\)$/);
+  await assert.rejects(proBox(() => Promise.reject({ why: "timeout" })).prepare({}, [{ op: "retext" }, { op: "placepage", path: "local:Vythos/a.pdf" }], {}, [], {}),
+    (e) => e.why === "timeout" && e.step === 2 && e.op === "placepage");
+});
+
+test("Ζ2 wiring: Layout's report, the Gate's answer and the Assistant card carry the reason", () => {
+  const as = read("layout/assist.js"), ast = read("assistant/assistant.js"), pa = read("layout/proassist.js");
+  assert.match(as, /else if \(!chk\.ok\) no\.notes = \[String\(chk\.err \|\| C\.why\("bad"\)\)\.slice\(0, 600\)\];/);
+  assert.match(as, /if \(why && e\.step > 0\) notes\.push\(C\.failNote\(e\.step - 1, e\.op, why, e\.path\)/);
+  assert.match(pa, /if \(e && typeof e === "object" && !e\.step\) \{ e\.step = i \+ 1; e\.op = st\.op; \}/);
+  assert.match(pa, /function \(e\) \{ throw e && e\.why \? e : \{ why: "undecodable", path: path \}; \}/);
+  // the gate's answer (and so change_history's edit job) puts the first note in the reason
+  assert.match(ast, /if \(!said && notes\.length && \/\^\(bad\|gone\|error\|skipped\)\$\/\.test\(why\)\) said = ": " \+ notes\.shift\(\);/);
+  assert.match(ast, /j\.result = String\(res && res\.c \|\| ""\)\.slice\(0, 700\);/);
+});
