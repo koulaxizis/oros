@@ -202,7 +202,7 @@
       "set.clip": "Copied passwords and codes are cleared from the clipboard after 30 seconds.",
       "del.title": "Delete the vault", "del.text": "This deletes every password in the vault, on every device that syncs with this one. Export first if you want to keep them. It cannot be undone.",
       "del.go": "Delete the vault", "del.done": "The vault has been deleted.",
-      "c.copied": "Copied. The clipboard clears in 30 seconds.", "c.copiedPlain": "Copied",
+      "c.copied": "Copied. The clipboard clears in 30 seconds.", "c.copiedHidden": "Copied as private: Android shows dots. It clears in 30 seconds.", "c.copiedPlain": "Copied",
       "c.fail": "Could not copy", "c.cleared": "Clipboard cleared",
       "locked.auto": "The vault locked itself.", "locked": "Vault locked",
       "d.cancel": "Cancel", "d.ok": "OK", "d.close": "Close", "d.delete": "Delete",
@@ -455,7 +455,7 @@
       "set.clip": "Οι κωδικοί που αντιγράφεις σβήνουν από το πρόχειρο μετά από 30 δευτερόλεπτα.",
       "del.title": "Διαγραφή της κρύπτης", "del.text": "Διαγράφει κάθε κωδικό της κρύπτης, σε κάθε συσκευή που συγχρονίζεται με αυτή. Κάνε πρώτα εξαγωγή αν θέλεις να τους κρατήσεις. Δεν αναιρείται.",
       "del.go": "Διαγραφή της κρύπτης", "del.done": "Η κρύπτη διαγράφηκε.",
-      "c.copied": "Αντιγράφηκε. Το πρόχειρο καθαρίζει σε 30 δευτερόλεπτα.", "c.copiedPlain": "Αντιγράφηκε",
+      "c.copied": "Αντιγράφηκε. Το πρόχειρο καθαρίζει σε 30 δευτερόλεπτα.", "c.copiedHidden": "Αντιγράφηκε ως ιδιωτικό: το Android δείχνει τελείες. Σβήνει σε 30 δευτερόλεπτα.", "c.copiedPlain": "Αντιγράφηκε",
       "c.fail": "Δεν έγινε αντιγραφή", "c.cleared": "Το πρόχειρο καθαρίστηκε",
       "locked.auto": "Η κρύπτη κλείδωσε μόνη της.", "locked": "Η κρύπτη κλείδωσε",
       "d.cancel": "Ακύρωση", "d.ok": "OK", "d.close": "Κλείσιμο", "d.delete": "Διαγραφή",
@@ -828,7 +828,8 @@
     }).then(function (how) {
       if (!how) { toast(t("c.fail")); return; }
       if (!secret) { toast(t("c.copiedPlain")); return; }
-      toast(t("c.copied"));
+      // PW-CLIP: the toast says which way it went (the app, marked private, or the web)
+      toast(t(how === "app" ? "c.copiedHidden" : "c.copied"));
       clip.pending = true; clip.waitFocus = false; clip.app = how === "app";
       clearTimeout(clip.timer);
       clip.timer = setTimeout(function () { clearClip(false); }, CLIP_MS);

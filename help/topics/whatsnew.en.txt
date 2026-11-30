@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.65.02
+- **Copied passwords now really stay hidden in orOS Passwords on Android.** A copy from orOS Passwords went the plain way because the app's first answer was missed; now it shows as dots in your keyboard and Android, and the message says "Copied as private".
+
 ## Version 9.65.01
 - **orOS Gate: clearer list of finished changes.** When Claude looks back at the changes that waited for orOS to open, each Kanban change now names its board («on Noxpress»), not an internal code, so it is clear which board a change touched and what became of it.
 
