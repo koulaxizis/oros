@@ -93,12 +93,16 @@ test("PW-CLIP pages: Passwords and the generator copy secrets through the app, u
   assert.match(pm, /p\.clip\(text, CLIP_MS\)/);
   assert.match(pm, /return writeClip\(text\)\.then/, "fallback: the web copy");
   assert.match(pm, /if \(clip\.app\) \{[\s\S]*?p\.clipClear\(\)/, "Lock clears the app's copy");
+  assert.match(pm, /toast\(t\(how === "app" \? "c\.copiedHidden" : "c\.copied"\)\)/, "the toast says which way it went");
+  assert.match(read("i18n", "de", "passwords.js"), /"c\.copiedHidden":/);
   const gen = read("passwords", "passwords.js");
   assert.match(gen, /p\.clip\(value, prefs\.clear \? CLEAR_MS : 0\)/);
   for (const f of ["help.en.txt", "help.el.txt"]) assert.match(read("passwords", f), /Android/, f);
 });
 
 test("PW-CLIP solo.js: orOS Passwords relays clip both ways, nothing more", () => {
+  // the port reaches the top page before the shell frame listens: phone.js asks af-state again (Chris 2026-11-30)
+  assert.match(read("phone.js"), /h\.listen\(function \(m\)[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(h\.available\(\)\) h\.send\(\{ t: "af-state" \}\);/);
   const so = read("solo.js");
   assert.match(so, /var TO_APP = \{ "pw-bio": 1, "af-keys": 1, "af-index": 1, "af-state": 1, "clip": 1 \};/);
   assert.match(so, /var TO_PAGE = \{ "pw-bio": 1, "af-keys": 1, "af-state": 1, "af-save": 1 \};/, "no plain clip to the page");
