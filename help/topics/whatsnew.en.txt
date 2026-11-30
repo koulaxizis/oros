@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.67.01
+- **orOS Gate: checking document commands with orOS closed.** Claude can check a list of document commands without making it (a dry run) also when your phone made the last closed copy: every device now puts the commands of each app Claude may change into the copy, and the relay keeps the last list it got. If no device ever added one, Claude hears why.
+
 ## Version 9.67.00
 - **Layout: sizes and spines for Claude.** When every page gets the same size, that size becomes the document's size. Claude can change a document's trim with an anchor (left, centre or right; top, middle or bottom) and give a cover a new spine, in mm or from the page count and paper: the front of the cover moves with it, and a picture across the whole cover is stretched or cut at the spine, as you choose.
 
