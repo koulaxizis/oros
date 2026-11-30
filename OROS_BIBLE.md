@@ -15000,3 +15000,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** layout/{pro, commands, epub}.js, designkit/text.js, layout help EN/EL, assistant/assistant.js, i18n/de/assistant.js, tests/layout-typo.test.js (new), layout-commands and layout-epub tests, whatsnew EN/EL, shell.js, OROS_BIBLE.md (III, XII).
 - **Tests:** full `node --test tests/*.test.js`.
 - **Not tested:** the EPUB in a real reader app.
+
+### 2026-11-30 — 9.61.00 — Layout picture placement and descriptions through the Gate (LY-E5, #1367)
+- **Why:** Chris 2026-11-29 spec Ε5: Claude could only fit or fill a picture, not place it by scale, offset or focal point, and could not write alt text.
+- **What:** Part III LY-E5: `picture` scale_pct, offset_x/offset_y mm, focal_x+focal_y, alt, noalt, decorative (`PRO.setPicture`, the picture keeps covering the frame); read back scale_percent, offset_x_mm, offset_y_mm, alt or decorative.
+- **Files:** layout/{pro, commands}.js, layout help EN/EL, assistant/assistant.js, i18n/de/assistant.js, tests/layout-picture-place.test.js (new), whatsnew EN/EL, shell.js, OROS_BIBLE.md (III, XII).
+- **Tests:** full `node --test tests/*.test.js`.
+- **Not tested:** alt text in an exported EPUB with a screen reader.
