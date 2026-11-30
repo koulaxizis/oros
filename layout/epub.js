@@ -235,15 +235,18 @@
       if (run.ext && run.ext.del) { base += run.f ? 1 : String(run.t || "").length; return; }   // a tracked deletion (LY-W12) is not read
       if (run.f) { base += 1; return; }   // page-number fields: no pages here
       var txt = String(run.t || ""), html = "";
+      // E4: all caps written as capitals, so Greek loses its accents in
+      // every reading system (CSS uppercase keeps them in many)
+      var cap = function (x) { return a.caps && T.capsText ? T.capsText(x) : x; };
       keys[a.key] = 1;
       // a page of the print edition that starts inside this run
       var pos = 0;
       while (bi < breaks.length && breaks[bi].o < base + txt.length) {
         var cut = Math.max(0, breaks[bi].o - base);
-        html += piece(txt.slice(pos, cut)) + marker(breaks[bi++].page);
+        html += piece(cap(txt.slice(pos, cut))) + marker(breaks[bi++].page);
         pos = cut;
       }
-      html += piece(txt.slice(pos));
+      html += piece(cap(txt.slice(pos)));
       base += txt.length;
       if (!html) return;
       if (run.ext && run.ext.sup) html = "<sup>" + html + "</sup>";

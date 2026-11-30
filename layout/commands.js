@@ -199,7 +199,18 @@
   CATALOG.framemod.args.nostroke = { t: "bool", def: 0 };
   CATALOG.framemod.args.sw = { t: "num", lo: -1, hi: 200, def: -1 };
   CATALOG.framemod.args.corner = MMv(-1, 500, -1);
-  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape"];
+  // E4 (Chris 2026-11-29): typography. charstyle puts a character style
+  // on words (or takes it off); defstyle gains small caps, superscript
+  // and subscript, GREP styles and the next style
+  CATALOG.charstyle = { kind: "doc", args: { find: { t: "str", max: 400 }, style: { t: "str", max: 60 }, cs: { t: "bool", def: 0 }, word: { t: "bool", def: 0 },
+    remove: { t: "bool", def: 0 }, story: { t: "str", max: 60 }, frame: { t: "str", max: 60 } } };
+  CATALOG.defstyle.args.smallcaps = OO;
+  CATALOG.defstyle.args.position = { t: "enum", v: ["", "normal", "sup", "sub"], def: "" };
+  CATALOG.defstyle.args.grep = { t: "str", max: 200 };
+  CATALOG.defstyle.args.grep_cs = { t: "str", max: 60 };
+  CATALOG.defstyle.args.grep_clear = { t: "bool", def: 0 };
+  CATALOG.defstyle.args.next = { t: "str", max: 60 };
+  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -225,6 +236,9 @@
     "\ndefstyle: makes or changes a style by `name`: kind para (paragraph) | char (character), base the style it is based on, font a family as list_fonts shows it (serif, sans, mono, a family the document or the owner's fonts have, or any Fontsource family by name: Layout adds it to the document), " +
     "size, lead (leading) and track in pt (0 = as it is), align l|c|r|j, sb sa (space before, after) fi (first line indent) li ri (left, right indent) in pt (-1 = as it is), " +
     "bold ital caps under on|off, color (#rrggbb, cmyk(c,m,y,k) in % or a swatch's name such as Black), a nested style: nest_cs a character style for the start of each paragraph up to and including the first nest_to (e.g. \":\" for a speaker; nest_cs none removes it), " +
+    "smallcaps on|off (small capitals: lower-case letters drawn as smaller capitals), position sup | sub | normal (superscript, subscript; mostly for character styles, e.g. 1st, H2O), " +
+    "grep with grep_cs (paragraph styles: every match of the regular expression grep, flags g and u, gets the character style grep_cs, e.g. grep \"\\\\d+\" grep_cs Numbers; the same grep again replaces its rule, at most 10; grep_clear true removes them all), " +
+    "next (paragraph styles: the style the next paragraph gets when Enter is pressed at the end of one in this style, e.g. a heading's next is Body text; none removes it), " +
     "keep on = keep with the next paragraph, brk any|col|page|odd|even (start the paragraph there), hyph on|off" +
     "\nstyleset: set play makes the styles of a play (lang el|en names): Speaker (character), Cast list heading, Cast list, Act heading (new page), Scene heading, Dialogue (speaker up to \":\" nested), Stage direction, Song; changes no existing style" +
     "\nframe: a new text frame on page `page`: x y w h in mm from the page's top left (-1 = the margins), lines the paragraphs, one per entry (\"[Style name] text\" picks a paragraph style, " +
@@ -291,6 +305,8 @@
     "act reply adds `text` as a reply to the comment `id`; act resolve marks the comment `id` resolved, act reopen opens it again; by = the name shown as the author (Claude when empty); at most 20 comments a page and 20 replies a comment" +
     "\nchanges: the tracked changes (read_in_app lists them per story under tracked_changes, with their paragraph): act accept keeps them (an insertion stays as text, a deletion goes), act reject undoes them; " +
     "story (an id) or frame (a text frame's id) = that story only, neither = every story; from_para and to_para = only the changes in those paragraphs (1 = the first; 0 = all)" +
+    "\ncharstyle: the character style `style` goes on every `find` (exact text; cs true = same case, word true = whole words) in the story `story` or the text frame `frame`'s story, or in every story; remove true takes the character style off those words (only `style` when given), " +
+    "or with style and no find takes `style` off everywhere; footnote marks and cross-references keep theirs" +
     "\nshape: a new shape on page `page`: kind rect | ellipse | line at x, y with size w, h in mm from the page's top left (a line from x, y by w, h; or any kind from x1, y1 to x2, y2), " +
     "fill and stroke (#rrggbb, cmyk(c,m,y,k) in % or a swatch's name; a rect or ellipse needs fill, stroke or gradient; a line's stroke is black when left out), sw = the outline's width in pt (1 when a stroke is given), corner = rounded corners in mm (rect), opacity 0-100, rot degrees; " +
     "gradient linear | radial from c1 to c2 (colours as fill), ang = a linear gradient's angle in degrees (0 = left to right, 90 = top to bottom), op1 and op2 = each end's opacity 0-100" +
@@ -360,6 +376,11 @@
     if (steps.some(function (st) { return st.op === "barcode" && st.isbn && !PRO.isbnOk(st.isbn); })) return { ok: false, err: "barcode: isbn is not a valid ISBN (13 digits starting 978 or 979, or an ISBN-10, with its check digit right; hyphens allowed)" };
     var bcSmall = steps.filter(function (st) { return st.op === "barcode" && ((st.w > 0 && st.w < PRO.BC_MIN * PRO.barcodeW(st.price_code) - 0.005) || (st.h > 0 && st.h < PRO.BC_MIN * 30 - 0.005)); })[0];
     if (bcSmall) return { ok: false, err: "barcode: at least 80% of its size: w " + (Math.ceil(PRO.BC_MIN * PRO.barcodeW(bcSmall.price_code) * 10) / 10) + " mm and h 24 mm or more (quiet zones included)" };
+    if (steps.some(function (st) { return st.op === "charstyle" && !st.find && !(st.remove && st.style); })) return { ok: false, err: "charstyle needs find (the words), or remove true with style (take that style off everywhere)" };
+    if (steps.some(function (st) { return st.op === "charstyle" && st.find && !st.remove && !st.style; })) return { ok: false, err: "charstyle needs style (a character style's name) for the words find" };
+    var grepBad = steps.filter(function (st) { return st.op === "defstyle" && st.grep && (st.kind === "char" || !st.grep_cs || !grepOk(st.grep)); })[0];
+    if (grepBad) return { ok: false, err: "defstyle grep: a paragraph style's rule needs grep_cs (a character style) and a regular expression that works with flags g and u and never matches nothing: " + String(grepBad.grep).slice(0, 80) };
+    if (steps.some(function (st) { return st.op === "defstyle" && st.kind === "char" && (st.next || st.grep_clear); })) return { ok: false, err: "defstyle next and grep are for paragraph styles (kind para)" };
     var shp = steps.filter(function (st) { return st.op === "shape"; });
     if (shp.some(function (st) { return st.kind !== "line" && !st.fill && !st.stroke && !st.gradient; })) return { ok: false, err: "shape: a rect or ellipse needs fill, stroke or gradient" };
     if (shp.some(function (st) { return st.gradient && (!st.c1 || !st.c2); })) return { ok: false, err: "shape: gradient needs c1 and c2 (its two colours)" };
@@ -396,6 +417,71 @@
     return { ok: true, steps: steps };
   }
 
+  // a GREP style's rule (LY-W5a: compiles with g u, never matches "")
+  function grepOk(re) {
+    try { var rx = new RegExp(re, "gu"); return !rx.test("") && !new RegExp(re, "u").test(""); } catch (e) { return false; }
+  }
+  // charstyle (E4): the character style `style` on every `find` (cs:
+  // same case, word: whole words) in a story (story, a frame's) or all;
+  // remove: the words lose their character style (only `style` when
+  // given), or without find every run loses `style` → runs changed
+  function applyCharStyle(doc, st, env, now) {
+    var cs = st.style ? PRO.styleNamed(doc.cstyles, st.style) : null;
+    if (st.style && !cs) { if (env.notes && env.notes.indexOf("noStyle") < 0) env.notes.push("noStyle"); return 0; }
+    var sid = st.story || "";
+    if (!sid && st.frame) { var fr = M.find(doc.items, st.frame); if (!fr || fr.t !== "text") return 0; sid = fr.story; }
+    var rx = null;
+    if (st.find) {
+      var esc = String(st.find).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (st.word) esc = "(?<![\\p{L}\\p{N}_])" + esc + "(?![\\p{L}\\p{N}_])";
+      rx = new RegExp(esc, "gu" + (st.cs ? "" : "i"));
+    }
+    var n = 0;
+    (doc.stories || []).forEach(function (story) {
+      if (sid && story.id !== sid) return;
+      var k = 0;
+      (story.paras || []).forEach(function (p) {
+        var runs = p.runs || [], out = [];
+        if (!rx) {
+          runs.forEach(function (r) { if (r.cs === cs.id) { var c = JSON.parse(JSON.stringify(r)); delete c.cs; out.push(c); k++; } else out.push(r); });
+          if (k) p.runs = out;
+          return;
+        }
+        var i = 0;
+        while (i < runs.length) {
+          if (typeof runs[i].t !== "string") { out.push(runs[i]); i++; continue; }
+          var j = i, txt = "", starts = [];
+          while (j < runs.length && typeof runs[j].t === "string") { starts.push(txt.length); txt += runs[j].t; j++; }
+          var hits = [], m;
+          rx.lastIndex = 0;
+          while ((m = rx.exec(txt))) { if (!m[0].length) { rx.lastIndex++; continue; } hits.push([m.index, m.index + m[0].length]); }
+          for (var q = i; q < j; q++) {
+            var r = runs[q], rs = starts[q - i], re = rs + r.t.length, cuts = [rs, re];
+            var keep = r.ext && (r.ext.fn || r.ext.xr || r.ext.del);
+            hits.forEach(function (h) { if (h[0] > rs && h[0] < re) cuts.push(h[0]); if (h[1] > rs && h[1] < re) cuts.push(h[1]); });
+            cuts = cuts.filter(function (v, x, a) { return a.indexOf(v) === x; }).sort(function (a, b) { return a - b; });
+            for (var c = 0; c + 1 < cuts.length; c++) {
+              var x0 = cuts[c], x1 = cuts[c + 1], hit = hits.some(function (h) { return x0 >= h[0] && x1 <= h[1]; });
+              var piece = JSON.parse(JSON.stringify(r));
+              piece.t = r.t.slice(x0 - rs, x1 - rs);
+              if (hit && !keep) {
+                var was = piece.cs || "";
+                if (st.remove) { if (!cs || piece.cs === cs.id) delete piece.cs; }
+                else piece.cs = cs.id;
+                if ((piece.cs || "") !== was) k++;
+              }
+              if (piece.t.length) out.push(piece);
+            }
+          }
+          i = j;
+        }
+        if (JSON.stringify(out) !== JSON.stringify(runs)) p.runs = out;
+      });
+      if (k) { story.h = [story.m].concat(story.h || []).slice(0, 20); M.touch(story, now); n += k; }
+    });
+    if (n) doc.m = Math.max(now, (doc.m || 0) + 1);
+    return n;
+  }
   // Publishing's titles (read only, for barcode's ISBN) where the
   // Assistant and Layout run; null in Node
   function pubData() {
@@ -438,6 +524,7 @@
     if (st.op === "table") return PRO.addTable(doc, st, now);
     if (st.op === "swatch") return PRO.setSwatch(doc, st, now);
     if (st.op === "comment") return PRO.setComment(doc, st, now, env.notes, env.idf);
+    if (st.op === "charstyle") return applyCharStyle(doc, st, env, now);
     if (st.op === "shape") { var shp = PRO.addShape(doc, st, now, env.idf); if (!shp && env.notes && env.notes.indexOf("noPage") < 0) env.notes.push("noPage"); return shp ? 1 : 0; }
     if (st.op === "barcode") {
       var bc = PRO.placeBarcode(doc, st, now, { pub: env.pub !== undefined ? env.pub : pubData() }, env.idf);
