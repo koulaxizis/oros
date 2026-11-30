@@ -1377,6 +1377,10 @@
     // The same handler as the orOS app's port; the top page lets
     // through only pw-bio and the autofill rows (solo.js).
     h.listen(function (m) { if (m && typeof m === "object") onAppMessage({ data: JSON.stringify(m) }); });
+    // The app's port usually reaches the top page before this frame
+    // listens, and the first af-state answer (autofill, PW-CLIP clip:true)
+    // is then dropped: ask again now (a later port asks by itself).
+    if (h.available()) h.send({ t: "af-state" });
   })();
 
   function prefs() {
