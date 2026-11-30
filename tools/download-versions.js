@@ -32,7 +32,7 @@ function sizeText(bytes, greek) {
   let n, unit;
   if (mb >= 1000) { n = (Math.round(mb / 1024 * 10) / 10).toFixed(1); unit = 'GB'; if (greek) n = n.replace('.', ','); }
   else { n = String(mb >= 50 ? Math.round(mb / 5) * 5 : Math.max(1, Math.round(mb))); unit = 'MB'; }
-  return (greek ? 'περίπου ' : 'about ') + n + ' ' + unit;
+  return (greek ? 'περίπου ' : 'about ') + n + ' ' + unit; // i18n-inline-ok: the downloads page's own Greek words, matched as data
 }
 
 // releases: { repo: { version: '0.10.1', assets: { name: bytes } } }
@@ -49,11 +49,11 @@ function update(html, releases) {
       return url.replace('/v' + oldV + '/', '/v' + rel.version + '/').replace(file, newFile) + '\u0000' + rel.assets[newFile];
     });
     // the size right after each moved link: "...">label</a> (zip, about 525 MB)
-    out = out.replace(/\u0000(\d+)("[^>]*>[\s\S]*?<\/a>[^<(]{0,60}\([^)]*?)(about|περίπου) [0-9]+(?:[.,][0-9])? [MG]B/g,
-      (m, bytes, mid, word) => mid + sizeText(+bytes, word === 'περίπου'));
+    out = out.replace(/\u0000(\d+)("[^>]*>[\s\S]*?<\/a>[^<(]{0,60}\([^)]*?)(about|περίπου) [0-9]+(?:[.,][0-9])? [MG]B/g, // i18n-inline-ok: the downloads page's own Greek words, matched as data
+      (m, bytes, mid, word) => mid + sizeText(+bytes, word === 'περίπου')); // i18n-inline-ok: the downloads page's own Greek words, matched as data
     out = out.replace(/\u0000\d+/g, '');
     for (const [o, n] of bumps) {
-      out = out.replace(new RegExp('(<b>(?:Version|Έκδοση|Beta) )' + esc(o) + '(?=[ :(<])', 'g'), '$1' + n);
+      out = out.replace(new RegExp('(<b>(?:Version|Έκδοση|Beta) )' + esc(o) + '(?=[ :(<])', 'g'), '$1' + n); // i18n-inline-ok: the downloads page's own Greek words, matched as data
     }
     return out;
   });
