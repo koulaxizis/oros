@@ -3016,7 +3016,7 @@ export class GateBox {
   async dropCopy(wraps) {
     const keys = [];
     for (const pre of wraps ? ["s:", "q:", "qr:", "kw:", "x:", "lk:", "fs:", "fsn:"] : ["s:", "q:", "qr:", "x:", "lk:", "fs:", "fsn:"]) (await this.st.list({ prefix: pre })).forEach((v, k) => keys.push(k));
-    keys.push("copy", "fidx", "fadd");
+    keys.push("copy", "fidx", "fadd", "ep");
     for (let i = 0; i < keys.length; i += 128) await this.st.delete(keys.slice(i, i + 128));
   }
   // A device sends the encrypted copy of what Claude may read (the
@@ -3520,7 +3520,7 @@ export class GateBox {
         // not hours later on a device; a dry run ends here
         if (name === "edit_in_app") {
           const chk = await this.closedEdit(cp, args, kRaw);
-          if (!chk && dry) return { ok: false, c: "A dry run with orOS closed needs the commands to check against in the owner's copy, and the last copy does not carry them (an older orOS made it, or one that could leave them out of a full copy). Ask the owner to open orOS once (or use oros_update when it is open). Nothing was changed." };
+          if (!chk && dry) return { ok: false, c: "A dry run with orOS closed needs the commands to check against in the owner's copy, and the last copy does not carry them" + (typeof cp.ans.__editerr === "string" ? " (" + cp.ans.__editerr.slice(0, 120) + ")" : " (an older orOS made it)") + ", nor did one before it. Ask the owner to open orOS once on a computer (or use oros_update when it is open). Nothing was changed." };
           if (chk && chk.errs.length) return { ok: false, c: "Checked with orOS closed, against the copy of " + when + ": " + chk.errs.join(". ") + ". Nothing was " + (dry ? "changed." : "kept; fix the commands and send them again.") };
           if (dry) return { ok: true, c: closedDryText(chk, args, when) };
         }
@@ -3565,7 +3565,17 @@ export class GateBox {
   async closedEdit(cp, args, kRaw) {
     let pack = null;
     try { pack = typeof cp.ans.__edit === "string" ? JSON.parse(cp.ans.__edit) : null; } catch (e) { pack = null; }
-    if (!pack || typeof pack !== "object" || Array.isArray(pack)) return null;
+    // Z6 (Chris 2026-11-30): the newest command list is kept, sealed with
+    // K (ep), so a copy from a device that could not add one (a slow
+    // phone) still has the list of the copy before it
+    if (pack && typeof pack === "object" && !Array.isArray(pack)) {
+      const ep = await this.st.get("ep");
+      if (!ep || ep.at !== cp.at) await this.st.put("ep", { at: cp.at || 0, e: await sealText(kRaw, cp.ans.__edit) });
+    } else {
+      const ep = await this.st.get("ep");
+      try { pack = ep && typeof ep.e === "string" ? JSON.parse(await openText(kRaw, ep.e)) : null; } catch (e) { pack = null; }
+      if (!pack || typeof pack !== "object" || Array.isArray(pack)) return null;
+    }
     const st0 = Array.isArray(args && args.steps) ? args.steps[0] : null;
     const idx = await this.readFileIndex(kRaw, st0 && typeof st0.from === "string" ? [st0.from] : []), q = await this.queuedNames(kRaw);
     const app = args && typeof args.app === "string" ? args.app.toLowerCase() : "";

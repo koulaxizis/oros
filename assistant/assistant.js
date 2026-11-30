@@ -4588,12 +4588,14 @@
     }
     return formsP;
   }
-  function editCats(apps) {
+  // any (Z6): the closed copy's command list names every app the owner
+  // lets Claude change, also one not on this device's menu (a phone)
+  function editCats(apps, any) {
     var have = installed(), ok = {}, out = {};
     (apps || []).forEach(function (a) { ok[a.id] = 1; });
     Object.keys(EDIT_SRC).forEach(function (id) {
       var mod = window[EDIT_SRC[id].mod];
-      if (have[id] && ok[id] && mod) out[id] = mod;
+      if ((any || have[id]) && ok[id] && mod) out[id] = mod;
     });
     return out;
   }
@@ -13069,7 +13071,7 @@
     return typeof o.t === "string" ? o : null;
   }
   function gateEditPack() {
-    var ga = gateApps(), cats = editCats(ga.write), ids = Object.keys(cats).sort(), out = {};
+    var ga = gateApps(), cats = editCats(ga.write, true), ids = Object.keys(cats).sort(), out = {};
     return ids.reduce(function (pr, id) {
       return pr.then(function () { return EDIT_SRC[id].disk ? diskScan(id) : null; }).then(function () {
         var mod = cats[id], ops = {}, src = editSource(id), names = [], open = "";

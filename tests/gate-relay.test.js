@@ -1169,3 +1169,60 @@ test("GQ-VER: a waiting change that needs a newer orOS goes only to a device tha
   await b.box.webSocketMessage(sock, "ver:8.51.00");
   assert.equal(cqs().length, 1, "not again for the same version");
 });
+
+// Z6 (Chris 2026-11-30): a dry run with orOS closed after a copy from an
+// Android phone that could not add the command list: the relay keeps the
+// newest list (sealed with K, "ep") and uses it; with none at all the
+// answer says why the last copy has none (ans.__editerr).
+test("Z6: a copy without the command list falls back to the one kept; else the reason shows", async () => {
+  const w = world();
+  await newGate(w);
+  const b = w.boxes.get(ID);
+  const K = crypto.randomBytes(32), KS = b64u(K);
+  const sock = { sent: [], closed: false, __g: { th: hex(TOK), v: 0, at: 1 }, send(x) { this.sent.push(x); const q = JSON.parse(x); if (q.q) setTimeout(() => b.box.webSocketMessage(sock, JSON.stringify({ r: q.q, ok: true, c: q.n === "_key" ? KS : "ok" })), 1); }, close() {} };
+  b.socks.push(sock);
+  const t = await tokens(w);
+  const obj = { type: "object", properties: {} };
+  await b.st.storage.put("devtools", ["edit_in_app"].map((name) => ({ name, description: "c", inputSchema: obj, annotations: { readOnlyHint: false } })));
+  const tc = async (name, args) => (await (await rpc(w, t.access_token, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args || {} } })).json()).result;
+  const LC = require("../layout/commands.js"), ops = {};
+  Object.keys(LC.CATALOG).forEach((op) => { ops[op] = JSON.parse(JSON.stringify(LC.CATALOG[op].args || {})); });
+  const pack = { layout: { max: LC.MAX_STEPS, ops, docs: ["Στην καρδιά του βυθού - εξώφυλλο"], open: "Στην καρδιά του βυθού - εξώφυλλο" } };
+  await tc("edit_in_app", { app: "layout", dry_run: true, steps: [{ op: "rename", title: "x" }] });   // live: the box keeps a key
+  const snap = async (ans, at) => b.box.webSocketMessage(sock, JSON.stringify({ snap: await G.sealText(K, JSON.stringify({ at, lv: { layout: "write" }, hold: 0, ans })) }));
+  const dry = { app: "layout", dry_run: true, designs: "open", steps: [{ op: "group", act: "ungroup", group: "gr-1" }] };
+  // the computer's copy carries the list
+  await snap({ __edit: JSON.stringify(pack) }, 1e12);
+  sock.closed = true; b.socks.length = 0;
+  let r = await tc("edit_in_app", dry);
+  assert.equal(r.isError, false, r.content[0].text);
+  const ep = await b.st.storage.get("ep");
+  assert.equal(ep.at, 1e12);
+  assert.ok(ep.e.indexOf("layout") < 0, "kept sealed");
+  // the phone's copy has none: the kept one checks
+  sock.closed = false; b.socks.push(sock);
+  await snap({ __editerr: "the Assistant frame did not load on this device in 60 s" }, 2e12);
+  sock.closed = true; b.socks.length = 0;
+  r = await tc("edit_in_app", dry);
+  assert.equal(r.isError, false, r.content[0].text);
+  assert.equal(JSON.parse(r.content[0].text).checked_with_oros_closed, true);
+  r = await tc("edit_in_app", { app: "layout", dry_run: true, steps: [{ op: "group", act: "split" }] });
+  assert.equal(r.isError, true);
+  assert.match(r.content[0].text, /command 1 group: act "split" is not allowed/);
+  // none kept either: the reason of the last copy
+  await b.st.storage.delete("ep");
+  r = await tc("edit_in_app", dry);
+  assert.equal(r.isError, true);
+  assert.match(r.content[0].text, /does not carry them \(the Assistant frame did not load on this device in 60 s\), nor did one before it/);
+});
+
+test("Z6 device: the command list goes into the copy first, a phone waits 60 s, a copy without it says why", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const g = fs.readFileSync(path.join(__dirname, "..", "gate/gate.js"), "utf8"), a = fs.readFileSync(path.join(__dirname, "..", "assistant/assistant.js"), "utf8");
+  assert.match(g, /var pack0 = !ok\.length \? Promise\.resolve\(\) : actFrame\(60000\)\.then\(function \(F\) \{/);
+  assert.match(g, /pack0\.then\(function \(\) \{ return calls\.reduce\(/, "before every other answer");
+  assert.match(g, /ans\.__editerr = F \? "this orOS has no command list" : "the Assistant frame did not load on this device in 60 s"/);
+  assert.match(g, /function actFrame\(ms\) \{[\s\S]{0,300}ms > 20000 \? ms : 20000/);
+  assert.match(a, /cats = editCats\(ga\.write, true\)/, "every app Claude may change, also one off this device's menu");
+  assert.match(fs.readFileSync(path.join(__dirname, "..", "relay/gate.js"), "utf8"), /keys\.push\("copy", "fidx", "fadd", "ep"\);/, "dropping the copy drops the kept list");
+});
