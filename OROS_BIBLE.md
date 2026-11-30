@@ -14960,3 +14960,12 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** assistant/{shop.js, core.js, assistant.js, help.en.txt, help.el.txt}, i18n/de/{assistant.js, help/assistant.txt}, links/core.js, relay/ext.js, tests/assistant-shop2.test.js (new), tests/{links, gate-parity, assistant-actions}.test.js, whatsnew EN/EL, shell.js, OROS_BIBLE.md.
 - **Tests:** full `node --test tests/*.test.js` (old cases that refused a product name or status and the remember count updated); assistant-shop2 checks every request on both checkReq and checkExtReq; Playwright: Assistant and Settings load with no page errors.
 - **Not tested:** a real WooCommerce shop; the relay deploys through Workers Builds from main.
+
+
+
+### 2026-11-29 — 9.57.00 — Layout review through the Gate: comments, tracked changes, versions, spelling (LY-E1, #1363)
+- **Why:** Chris 2026-11-29 spec Ε1: Claude could not see or answer Layout's comments, settle tracked changes, use versions or check spelling, so proofing a book went through screenshots.
+- **What:** Part III LY-E1: comment replies (`page.ext.cm[].re`), commands `comment`, `changes`, `versions`; read-back of comments, tracked changes and review counts in every outline; read_in_app `spelling` with Writer's dictionaries.
+- **Files:** layout/{pro, commands, comments, assist, layout}.js, layout/layout.css, layout help EN/EL, assistant/{assistant, core}.js, assistant/index.html, i18n/de/{assistant, layout}.js, tests/layout-review.test.js (new), layout-commands and photolab-commands tests, whatsnew EN/EL, shell.js, OROS_BIBLE.md (III, XII).
+- **Tests:** full `node --test tests/*.test.js`.
+- **Not tested:** a real proofing round on the book through the live Gate.

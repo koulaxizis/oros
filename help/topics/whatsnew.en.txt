@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.57.00
+- **Claude reviews your Layout documents with you:** Claude reads the comments and their replies, adds, answers, resolves and reopens comments, accepts or rejects tracked changes, lists, compares and restores saved versions, and checks the spelling with Writer's dictionaries. Comments in Layout now have replies too.
+
 ## Version 9.56.00
 - **The Assistant does more in your online shop, like Claude through Site Bridge.** It reads your orders (never the customer's name, address, e-mail or phone), your sales between two days with the best sellers, and a coupon by its code. After you press Apply on its card it changes an order's status or adds a note (a note to the customer is e-mailed, and the card says so), makes new coupons, makes a new product as a draft, and changes an existing product's name, descriptions, status, categories or tags. Pictures are never changed, and descriptions with scripts or similar active content are refused. An order status or a product's texts can be undone from the change history while the shop still shows them. Routines never do these.
 

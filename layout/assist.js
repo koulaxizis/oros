@@ -206,6 +206,28 @@
           return LY.versions.save(LY.findDoc(id), v.name, "claude");
         }).then(function () { if (notes.length < 40) notes.push("version saved: " + v.name); }, function () { if (notes.length < 40) notes.push("version not saved: " + v.name); });
       });
+      // versions restore (E1, Chris 2026-11-29): the version is read and
+      // the document as it is now kept as a version first; apply puts it
+      // back with fresh stamps (env.vdoc), so the card's Undo works too
+      var vdoc = null;
+      steps.forEach(function (v) {
+        if (v.op !== "versions" || v.act !== "restore") return;
+        pre = pre.then(function () {
+          if (!LY.versions || !window.LayoutPro) throw new Error("noStore");
+          return LY.versions.list(id).then(function (recs) {
+            var r = window.LayoutPro.versionPick(recs, v.version);
+            if (!r) { notes.push("noVersion"); return; }
+            return LY.versions.get(r.key).then(function (rec) {
+              if (!rec || !rec.data) { notes.push("noVersion"); return; }
+              var then = JSON.parse(rec.data);
+              return LY.versions.save(LY.findDoc(id), t("ver.beforeRestore", { name: r.name }), "claude").then(function () {
+                vdoc = then;
+                notes.push("version restored: " + r.name + " (the document as it was is kept as the version " + JSON.stringify(t("ver.beforeRestore", { name: r.name })) + ")");
+              });
+            });
+          });
+        }).then(null, function () { if (notes.indexOf("noVersion") < 0) notes.push("version not restored: " + v.version); vdoc = null; });
+      });
       return pre.then(function () { return LY.recipeGrey(cur, editing, ctl); }).then(function (ctx) {
         cur = LY.findDoc(id);
         if (!cur) return null;
@@ -219,6 +241,7 @@
         function envAt(i, now) {
           var e = pp.envs && LY.pro ? LY.pro.envOf(pp.envs[i]) : {};
           e.now = now; e.grey = ctx.grey;
+          if (steps.some(function (v) { return v.op === "versions"; })) e.vdoc = vdoc || false;
           // house_pages: the house documents and the book's details
           e.docs = LY.data().docs;
           if (LY.pro && LY.pro.metaFor) e.meta = LY.pro.metaFor(cur);
