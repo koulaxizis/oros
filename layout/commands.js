@@ -402,7 +402,7 @@
       // offset_x -9999). The Assistant checks the commands and hands the
       // checked list to Layout, which checks it again: check(steps) of a
       // checked list must pass, or every picture command was "bad".
-      var isDef = spec.def !== undefined && raw[k] === spec.def;
+      var isDef = !spec.req && spec.def !== undefined && raw[k] === spec.def;
       if (v === undefined || (spec.t === "enum" && spec.v.indexOf(raw[k]) < 0) ||
           ((spec.t === "num" || spec.t === "int") && !isDef && (raw[k] < spec.lo || raw[k] > spec.hi))) {
         bad.push(k + " " + JSON.stringify(raw[k]).slice(0, 60) + " is not allowed");

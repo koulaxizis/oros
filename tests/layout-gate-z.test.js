@@ -46,7 +46,7 @@ test("Ζ1 every field's own default passes the check (no 'as it is' sentinel is 
     const args = CMD.CATALOG[op].args;
     Object.keys(args).forEach((k) => {
       const s = args[k];
-      if ((s.t !== "num" && s.t !== "int") || s.def === undefined) return;
+      if ((s.t !== "num" && s.t !== "int") || s.def === undefined || s.req) return; // a required field must be given in lo..hi
       const r = CMD.check([{ op: op, [k]: s.def }]);
       assert.ok(!(r.err || "").includes(k + " " + JSON.stringify(s.def) + " is not allowed"), op + "." + k + ": " + r.err);
     });
