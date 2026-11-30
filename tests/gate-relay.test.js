@@ -1174,7 +1174,10 @@ test("GQ-VER: a waiting change that needs a newer orOS goes only to a device tha
 // Android phone that could not add the command list: the relay keeps the
 // newest list (sealed with K, "ep") and uses it; with none at all the
 // answer says why the last copy has none (ans.__editerr).
-test("Z6: a copy without the command list falls back to the one kept; else the reason shows", async () => {
+test("Z6: a copy without the command list falls back to the one kept; else the reason shows", async (t0) => {
+  const chunk0 = G.GATE_LIMITS.chunkChars;
+  G.GATE_LIMITS.chunkChars = 4000;        // the kept list goes in several pieces here
+  t0.after(() => { G.GATE_LIMITS.chunkChars = chunk0; });
   const w = world();
   await newGate(w);
   const b = w.boxes.get(ID);
@@ -1198,7 +1201,8 @@ test("Z6: a copy without the command list falls back to the one kept; else the r
   assert.equal(r.isError, false, r.content[0].text);
   const ep = await b.st.storage.get("ep");
   assert.equal(ep.at, 1e12);
-  assert.ok(ep.e.indexOf("layout") < 0, "kept sealed");
+  assert.ok(ep.n > 1, "kept in pieces under chunkChars (" + ep.n + ")");
+  for (let i = 0; i < ep.n; i++) { const c = await b.st.storage.get("ep:" + i); assert.ok(c.length <= G.GATE_LIMITS.chunkChars); assert.ok(c.indexOf("layout") < 0, "kept sealed"); }
   // the phone's copy has none: the kept one checks
   sock.closed = false; b.socks.push(sock);
   await snap({ __editerr: "the Assistant frame did not load on this device in 60 s" }, 2e12);
@@ -1210,6 +1214,9 @@ test("Z6: a copy without the command list falls back to the one kept; else the r
   assert.equal(r.isError, true);
   assert.match(r.content[0].text, /command 1 group: act "split" is not allowed/);
   // none kept either: the reason of the last copy
+  await b.st.storage.delete("ep:1");
+  r = await tc("edit_in_app", dry);
+  assert.equal(r.isError, true, "a piece missing: no kept list");
   await b.st.storage.delete("ep");
   r = await tc("edit_in_app", dry);
   assert.equal(r.isError, true);
@@ -1225,4 +1232,5 @@ test("Z6 device: the command list goes into the copy first, a phone waits 60 s, 
   assert.match(g, /function actFrame\(ms\) \{[\s\S]{0,300}ms > 20000 \? ms : 20000/);
   assert.match(a, /cats = editCats\(ga\.write, true\)/, "every app Claude may change, also one off this device's menu");
   assert.match(fs.readFileSync(path.join(__dirname, "..", "relay/gate.js"), "utf8"), /keys\.push\("copy", "fidx", "fadd", "ep"\);/, "dropping the copy drops the kept list");
+  assert.match(fs.readFileSync(path.join(__dirname, "..", "relay/gate.js"), "utf8"), /"fsn:", "ep:"\] : \["s:", "q:", "qr:", "x:", "lk:", "fs:", "fsn:", "ep:"\]/, "and its pieces");
 });

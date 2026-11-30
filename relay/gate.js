@@ -3015,7 +3015,7 @@ export class GateBox {
   }
   async dropCopy(wraps) {
     const keys = [];
-    for (const pre of wraps ? ["s:", "q:", "qr:", "kw:", "x:", "lk:", "fs:", "fsn:"] : ["s:", "q:", "qr:", "x:", "lk:", "fs:", "fsn:"]) (await this.st.list({ prefix: pre })).forEach((v, k) => keys.push(k));
+    for (const pre of wraps ? ["s:", "q:", "qr:", "kw:", "x:", "lk:", "fs:", "fsn:", "ep:"] : ["s:", "q:", "qr:", "x:", "lk:", "fs:", "fsn:", "ep:"]) (await this.st.list({ prefix: pre })).forEach((v, k) => keys.push(k));
     keys.push("copy", "fidx", "fadd", "ep");
     for (let i = 0; i < keys.length; i += 128) await this.st.delete(keys.slice(i, i + 128));
   }
@@ -3568,12 +3568,25 @@ export class GateBox {
     // Z6 (Chris 2026-11-30): the newest command list is kept, sealed with
     // K (ep), so a copy from a device that could not add one (a slow
     // phone) still has the list of the copy before it
+    // (chunked like the copy, ep:<i>, each value under chunkChars; keeping
+    // it never stops the check)
     if (pack && typeof pack === "object" && !Array.isArray(pack)) {
-      const ep = await this.st.get("ep");
-      if (!ep || ep.at !== cp.at) await this.st.put("ep", { at: cp.at || 0, e: await sealText(kRaw, cp.ans.__edit) });
+      try {
+        const ep = await this.st.get("ep");
+        if (!ep || ep.at !== cp.at) {
+          const sealed = await sealText(kRaw, cp.ans.__edit), n = Math.ceil(sealed.length / GATE_LIMITS.chunkChars);
+          for (let i = 0; i < n; i++) await this.st.put("ep:" + i, sealed.slice(i * GATE_LIMITS.chunkChars, (i + 1) * GATE_LIMITS.chunkChars));
+          if (ep && ep.n > n) { const gone = []; for (let i = n; i < ep.n; i++) gone.push("ep:" + i); await this.st.delete(gone); }
+          await this.st.put("ep", { at: cp.at || 0, n: n });
+        }
+      } catch (e) { /* the list of this copy is used; the kept one stays as it was */ }
     } else {
-      const ep = await this.st.get("ep");
-      try { pack = ep && typeof ep.e === "string" ? JSON.parse(await openText(kRaw, ep.e)) : null; } catch (e) { pack = null; }
+      try {
+        const ep = await this.st.get("ep");
+        let sealed = "";
+        if (ep && ep.n > 0) for (let i = 0; i < ep.n; i++) { const c = await this.st.get("ep:" + i); if (typeof c !== "string") { sealed = ""; break; } sealed += c; }
+        pack = sealed ? JSON.parse(await openText(kRaw, sealed)) : null;
+      } catch (e) { pack = null; }
       if (!pack || typeof pack !== "object" || Array.isArray(pack)) return null;
     }
     const st0 = Array.isArray(args && args.steps) ? args.steps[0] : null;
