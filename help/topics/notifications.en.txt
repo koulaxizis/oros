@@ -91,5 +91,7 @@ While orOS runs on your computer with its icon in the tray, its notifications al
 
 `Reminders with orOS closed (this computer)` is off until you turn it on, on an installed orOS. With it on, the tray keeps orOS running in the background without a window while every orOS window is closed, so alarms and reminders still reach the computer's notifications. Nothing leaves the computer and no push service is involved. It uses some memory (about 200 to 300 MB) and turns on `Start with the computer` in the tray menu.
 
+On orOS for the computer (installed, Portable or USB), `Notifications with orOS closed` is not offered: the orOS relay sends push notifications only to orOS at useoros.online. There this switch does the job. If it is missing, Settings says why in its place: an older orOS program (it updates itself, the switch appears after a start), orOS USB (its window stays open, so reminders arrive anyway), or a Portable copy that is not installed.
+
 ## Game mode
 Settings › Notifications › Game mode (off by default, this device only). While a game from the Games category runs full screen, or its window fills the screen, notifications stay silent and the top bar and the Dock step aside. Move the pointer to the top edge to see the bar for three seconds. Leave full screen and everything comes back.
