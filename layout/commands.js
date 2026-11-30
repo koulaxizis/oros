@@ -184,7 +184,10 @@
   CATALOG.changes = { kind: "doc", args: { act: { t: "enum", v: ["accept", "reject"], def: "accept" }, story: { t: "str", max: 60 }, frame: { t: "str", max: 60 },
     from_para: { t: "int", lo: 0, hi: 99999, def: 0 }, to_para: { t: "int", lo: 0, hi: 99999, def: 0 } } };
   CATALOG.versions = { kind: "doc", args: { act: { t: "enum", v: ["list", "compare", "restore"], def: "list" }, version: { t: "str", max: 80 } } };
-  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions"];
+  // E2 (Chris 2026-11-29): an ISBN barcode (EAN-13, EAN-5 price code)
+  CATALOG.barcode = { kind: "doc", args: { isbn: { t: "str", max: 24 }, price_code: { t: "str", max: 5 }, page: { t: "int", lo: 1, hi: 9999, def: 1 },
+    x: MMv(-1, 5000, -1), y: MMv(-1, 5000, -1), w: MMv(0, 120, 0), h: MMv(0, 80, 0) } };
+  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -276,6 +279,9 @@
     "act reply adds `text` as a reply to the comment `id`; act resolve marks the comment `id` resolved, act reopen opens it again; by = the name shown as the author (Claude when empty); at most 20 comments a page and 20 replies a comment" +
     "\nchanges: the tracked changes (read_in_app lists them per story under tracked_changes, with their paragraph): act accept keeps them (an insertion stays as text, a deletion goes), act reject undoes them; " +
     "story (an id) or frame (a text frame's id) = that story only, neither = every story; from_para and to_para = only the changes in those paragraphs (1 = the first; 0 = all)" +
+    "\nbarcode: an ISBN barcode (EAN-13, vector, black ink, on white, with \"ISBN …\" above and the digits below, its quiet zones inside) on page `page` at x, y mm from the page's top left (-1: 15 mm from the bottom right corner); " +
+    "the ISBN comes from the Publishing title the document is linked to (or has its name), else from isbn; never make one up: with neither nothing is placed; isbn must agree with the linked title's; price_code = 5 digits for the EAN-5 add-on beside it (90000 = no price); " +
+    "w (or h) in mm scales it: 100% = 37.29 × 30 mm (55.44 mm wide with price_code), never under 80%" +
     "\nversions: the named versions kept on this device (version saves one): act list gives each with its number, name, author and time; act compare gives what changed between version `version` (its number from the list, 1 = the newest, or its name) and the document now: " +
     "pages, words, frames, styles and each paragraph changed; act restore puts version `version` back (the document as it is now is kept as a version first, and Undo on the card brings it back); list and compare change nothing and answer at once; versions goes alone";
 
@@ -335,6 +341,10 @@
     if (steps.some(function (st) { return st.op === "versions" && st.act !== "list" && !st.version; })) return { ok: false, err: "versions compare and restore need version (its number from act list, 1 = the newest, or its name)" };
     if (steps.some(function (st) { return st.op === "comment" && st.act !== "add" && !/^c[a-z0-9]{4,16}$/.test(String(st.id || "")); })) return { ok: false, err: "comment reply, resolve and reopen need id (a comment's id from read_in_app)" };
     if (steps.some(function (st) { return st.op === "comment" && (st.act === "add" || st.act === "reply") && !String(st.text || "").trim(); })) return { ok: false, err: "comment add and reply need text" };
+    if (steps.some(function (st) { return st.op === "barcode" && st.price_code && !/^\d{5}$/.test(st.price_code); })) return { ok: false, err: "barcode: price_code is 5 digits (EAN-5, e.g. 90000 = no price)" };
+    if (steps.some(function (st) { return st.op === "barcode" && st.isbn && !PRO.isbnOk(st.isbn); })) return { ok: false, err: "barcode: isbn is not a valid ISBN (13 digits starting 978 or 979, or an ISBN-10, with its check digit right; hyphens allowed)" };
+    var bcSmall = steps.filter(function (st) { return st.op === "barcode" && ((st.w > 0 && st.w < PRO.BC_MIN * PRO.barcodeW(st.price_code) - 0.005) || (st.h > 0 && st.h < PRO.BC_MIN * 30 - 0.005)); })[0];
+    if (bcSmall) return { ok: false, err: "barcode: at least 80% of its size: w " + (Math.ceil(PRO.BC_MIN * PRO.barcodeW(bcSmall.price_code) * 10) / 10) + " mm and h 24 mm or more (quiet zones included)" };
     if (steps.some(function (st) { return st.op === "changes" && st.to_para && st.to_para < st.from_para; })) return { ok: false, err: "changes: to_para is a paragraph after from_para" };
     if (steps.some(function (st) { return st.op === "masterfield" && ((st.hide && !S.pageTest(st.hide)) || (st.show && !S.pageTest(st.show))); })) return { ok: false, err: "masterfield: hide and show are page lists such as 1-6,23" };
     var bad = steps.filter(function (st) { return st.op === "images" && !(st.paths && st.paths.length) && !st.folder; });
@@ -366,6 +376,12 @@
     return { ok: true, steps: steps };
   }
 
+  // Publishing's titles (read only, for barcode's ISBN) where the
+  // Assistant and Layout run; null in Node
+  function pubData() {
+    if (node || !root.localStorage) return null;
+    try { return JSON.parse(root.localStorage.getItem("oros-publish-data") || "null"); } catch (e) { return null; }
+  }
   // ---------- 2. Applying ----------
   function apply(doc, st, env) {
     env = env || {};
@@ -402,6 +418,11 @@
     if (st.op === "table") return PRO.addTable(doc, st, now);
     if (st.op === "swatch") return PRO.setSwatch(doc, st, now);
     if (st.op === "comment") return PRO.setComment(doc, st, now, env.notes, env.idf);
+    if (st.op === "barcode") {
+      var bc = PRO.placeBarcode(doc, st, now, { pub: env.pub !== undefined ? env.pub : pubData() }, env.idf);
+      if (bc.note && env.notes && env.notes.indexOf(bc.note) < 0) env.notes.push(bc.note);
+      return bc.n;
+    }
     if (st.op === "changes") return PRO.settleChanges(doc, st, now);
     // versions: list and compare change nothing; restore with the
     // version Layout read (env.vdoc, assist.js; false = not found),

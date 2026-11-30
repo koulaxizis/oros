@@ -395,6 +395,19 @@
     if (opts.problems) o.preflight = opts.problems;
     if (opts.livePf) o.preflight_now = opts.livePf;
     if (opts.lastExport) o.last_export = opts.lastExport;
+    // E2: each barcode with its ISBN, price code, place and size (its group's box)
+    var bcs = [];
+    doc.items.forEach(function (it) {
+      var bc = it.ext && it.ext.bc;
+      if (!bc || !pos[it.pg] || bcs.length >= 50) return;
+      var g = it.grp ? doc.items.filter(function (x) { return x.grp === it.grp; }) : [it];
+      var x0 = Math.min.apply(null, g.map(function (x) { return x.x; })), y0 = Math.min.apply(null, g.map(function (x) { return x.y; }));
+      var x1 = Math.max.apply(null, g.map(function (x) { return x.x + x.w; })), y1 = Math.max.apply(null, g.map(function (x) { return x.y + x.h; }));
+      var e = { page: pos[it.pg], isbn: bc.isbn, x_mm: mm(x0), y_mm: mm(y0), w_mm: mm(x1 - x0), h_mm: mm(y1 - y0), scale_percent: bc.sc, frames: g.map(function (x) { return x.id; }) };
+      if (bc.add) e.price_code = bc.add;
+      bcs.push(e);
+    });
+    if (bcs.length) o.barcodes = bcs;
     reviewOut(doc, o);
     if (opts.spelling) o.spelling = opts.spelling;
     return o;
@@ -1442,6 +1455,92 @@
     return n;
   }
 
+  // ---------- E2 (Chris 2026-11-29): an ISBN barcode ----------
+  // EAN-13 at 100 %: a module of 0.33 mm, 11 modules of quiet zone on
+  // the left, 95 of bars, 7 on the right (37.29 mm); with an EAN-5 price
+  // code 9 more of gap, 48 of bars and 5 of quiet zone (55.44 mm); 30 mm
+  // high with "ISBN …" above and the digits below. Never under 80 %.
+  var BC_MOD = 0.33, BC_H = 30, BC_MIN = 0.8, BC_MAX = 2;
+  function isbnOk(v) { var CV = coverKit(); return !CV || !!CV.isbn13(v); }
+  function barcodeW(addon) { return (addon ? 11 + 95 + 9 + 48 + 5 : 11 + 95 + 7) * BC_MOD; }
+  // the ISBN of the Publishing title the document is linked to
+  // (setup.ext.pub; else the title with the document's name; print
+  // formats first), or ""
+  function pubIsbn(doc, data) {
+    var id = doc && doc.setup && doc.setup.ext && doc.setup.ext.pub;
+    if (!data || !Array.isArray(data.titles)) return "";
+    var tombs = data.tombs || {}, nm = String((doc && doc.name) || "").trim().toLocaleLowerCase();
+    var live = data.titles.filter(function (x) { return x && x.id && !(tombs[x.id] >= x.m); });
+    var t = live.filter(function (x) { return x.id === id; })[0] || (nm ? live.filter(function (x) { return String(x.t || "").trim().toLocaleLowerCase() === nm; })[0] : null);
+    var fm = t && Array.isArray(t.fmts) ? t.fmts.filter(function (f) { return f && f.isbn; }) : [];
+    var f = fm.filter(function (x) { return x.k === "pb"; })[0] || fm.filter(function (x) { return x.k === "hb"; })[0] || fm[0];
+    return f ? String(f.isbn) : "";
+  }
+  // → { n: frames made, note }; env.pub = Publishing's data (read only)
+  function placeBarcode(doc, st, now, env, idf) {
+    var CV = coverKit(), nid = idf || M.newId;
+    env = env || {};
+    if (!CV) return { n: 0, note: "noBarcode" };
+    var linked = pubIsbn(doc, env.pub);
+    var lcode = linked ? CV.isbn13(linked) : "", gcode = st.isbn ? CV.isbn13(st.isbn) : "";
+    if (st.isbn && !gcode) return { n: 0, note: "badIsbn" };
+    if (lcode && gcode && lcode !== gcode) return { n: 0, note: "isbnDiffers" };
+    var code = lcode || gcode;
+    if (!code) return { n: 0, note: "noIsbn" };
+    var add = st.price_code ? String(st.price_code) : "";
+    if (add && !CV.ean5(add)) return { n: 0, note: "badPriceCode" };
+    var order = M.pagesInOrder(doc), pg = order[(st.page || 1) - 1];
+    if (!pg) return { n: 0, note: "noPage" };
+    var W0 = barcodeW(add), sc = st.w > 0 ? st.w / W0 : st.h > 0 ? st.h / BC_H : 1;
+    var hmm = st.h > 0 ? st.h : BC_H * sc;
+    if (sc < BC_MIN - 1e-9 || hmm < BC_H * BC_MIN - 1e-9) return { n: 0, note: "barcodeSmall" };
+    if (sc > BC_MAX) sc = BC_MAX;
+    var mod = BC_MOD * sc * MM, W = W0 * sc * MM, H = hmm * MM;
+    var sz = M.pageSize(doc, pg);
+    var x = st.x >= 0 ? st.x * MM : sz.w - W - 15 * MM, y = st.y >= 0 ? st.y * MM : sz.h - H - 15 * MM;
+    var black = swatchFor(doc, "cmyk(0,0,0,100)", now), paper = swatchFor(doc, "cmyk(0,0,0,0)", now);
+    // the digits' paragraph style: Noto Sans Mono, black, centred, at the barcode's scale
+    var pct = Math.round(sc * 100), sname = pct === 100 ? "Barcode digits" : "Barcode digits " + pct + "%";
+    var ps = styleNamed(doc.pstyles, sname);
+    if (!ps) {
+      ps = { id: slugId("ps", "barcode" + pct, doc.pstyles, idf), m: now, name: sname, base: "ps-base", font: "mono", size: Math.round(7.5 * sc * 10) / 10, lead: Math.round(8 * sc * 10) / 10, align: "c", color: black, sb: 0, sa: 0 };
+      doc.pstyles.push(ps);
+    }
+    var grp = nid("gr"), z = doc.items.reduce(function (a, it) { return it.pg === pg.id ? Math.max(a, it.z || 0) : a; }, 0) + 16, made = 0;
+    function item(t, ix, iy, iw, ih, extra) {
+      var it = Object.assign({ id: nid("it"), m: now, t: t, pg: pg.id, x: r3(ix), y: r3(iy), w: r3(iw), h: r3(ih), z: z++, grp: grp, sw: 0 }, extra || {});
+      doc.items.push(it);
+      made++;
+      return it;
+    }
+    function text(ix, iy, iw, ih, line, va) {
+      var sid = nid("st");
+      doc.stories.push({ id: sid, m: now, h: [], paras: [{ ps: ps.id, runs: [{ t: line }] }] });
+      return item("text", ix, iy, iw, ih, { story: sid, cols: 1, gut: 0, ins: 0, va: va || "t" });
+    }
+    var top = 4 * sc * MM, digits = 3.4 * sc * MM, guard = 1.6 * sc * MM, barsH = Math.max(4 * MM, H - top - digits);
+    var hy = code.slice(0, 3) + "-" + code.slice(3, 12) + "-" + code[12];
+    var given = String(linked || st.isbn || "").replace(/^\s*isbn(-1[03])?:?\s*/i, "").trim();
+    if (/^[\d-]{13,17}$/.test(given) && given.replace(/-/g, "") === code) hy = given;
+    var mainW = (11 + 95 + 7) * mod;
+    item("rect", x, y, W, H, { fill: paper });
+    text(x, y, mainW, top, "ISBN " + hy, "m");
+    var bx = x + 11 * mod;
+    item("path", bx, y + top, 95 * mod, barsH + guard, { d: CV.barsPath(code, barsH / (barsH + guard)), fill: black, ext: { bc: { isbn: code, add: add, sc: pct } } });
+    // the digits in their places: the first in the left quiet zone, then
+    // each half under its bars, between the guard bars
+    text(x, y + top + barsH, 11 * mod, digits, code[0], "t");
+    text(bx + 3 * mod, y + top + barsH, 42 * mod, digits, code.slice(1, 7), "t");
+    text(bx + 50 * mod, y + top + barsH, 42 * mod, digits, code.slice(7), "t");
+    if (add) {
+      var ax = bx + 95 * mod + 9 * mod, aw = 48 * mod;
+      text(ax - 2 * MM, y + top, aw + 4 * MM, digits, add, "m");
+      item("path", ax, y + top + digits, aw, barsH + guard - digits, { d: CV.addonPath(add), fill: black });
+    }
+    doc.m = Math.max(now, (doc.m || 0) + 1);
+    return { n: made, isbn: code, scale: pct };
+  }
+
   // ---------- E1 (Chris 2026-11-29): comments, tracked changes, versions ----------
   function Cm() { return node ? require("./comments.js") : root.LY_COMMENTS; }
   function Tk() { return node ? require("./track.js") : root.LY_TRACK; }
@@ -1625,7 +1724,7 @@
     return o;
   }
 
-  var api = { spellWords: spellWords, docDict: docDict, setComment: setComment, commentsOf: commentsOf, settleChanges: settleChanges, restoreInto: restoreInto, versionsList: versionsList, versionPick: versionPick, versionCompare: versionCompare, reviewOut: reviewOut,
+  var api = { isbnOk: isbnOk, placeBarcode: placeBarcode, pubIsbn: pubIsbn, barcodeW: barcodeW, BC_MIN: BC_MIN, spellWords: spellWords, docDict: docDict, setComment: setComment, commentsOf: commentsOf, settleChanges: settleChanges, restoreInto: restoreInto, versionsList: versionsList, versionPick: versionPick, versionCompare: versionCompare, reviewOut: reviewOut,
               ratioLocked: ratioLocked, sizeTyped: sizeTyped, rotSnap: rotSnap, combinePages: combinePages, combinePart: combinePart, pageCopier: pageCopier, coverSpine: coverSpine, setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, setSwatch: setSwatch, inkOf: inkOf, rotOf: rotOf, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
               fullPage: fullPage, bleedTargets: bleedTargets, needPx: needPx, applyFill: applyFill, noBleed: noBleed, outline: outline, PIC: PIC,
               styleNamed: styleNamed, defStyle: defStyle, fontFor: fontFor, fontKey: fontKey, listFont: listFont, swatchFor: swatchFor, playStyles: playStyles, parseParas: parseParas, addFrame: addFrame, modFrame: modFrame, masterField: masterField, setStory: setStory, addTable: addTable, setEffects: setEffects, clearPage: clearPage, housePages: housePages, PLAY: PLAY };
