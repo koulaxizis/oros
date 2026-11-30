@@ -47,6 +47,17 @@
     if (st.gray === "on") { out.gray = 1; any = true; } else if (st.gray === "off") { out.gray = 0; any = true; }
     return any ? out : null;
   }
+  // E5: the place, alt and decorative fields → setPicture's record
+  function pictureSet(st) {
+    var o = { flip: st.flip, corner: st.corner >= 0 ? st.corner * PT_PER_MM : -1, fit: st.fit, adj: pictureAdj(st), half: st.half };
+    if (st.scale_pct > 0) o.scale = Math.max(0.1, st.scale_pct);
+    if (st.offset_x > -9999) o.ox = st.offset_x * PT_PER_MM;
+    if (st.offset_y > -9999) o.oy = st.offset_y * PT_PER_MM;
+    if (st.focal_x >= 0 && st.focal_y >= 0) o.focal = [st.focal_x / 100, st.focal_y / 100];
+    if (st.noalt) o.alt = ""; else if (st.alt && String(st.alt).trim()) o.alt = String(st.alt);
+    if (st.decorative === "on") o.deco = 1; else if (st.decorative === "off") o.deco = 0;
+    return o;
+  }
   var OPS = ["text", "pstyle", "style", "master", "margins", "pages", "delpages", "fit", "numbering", "bleed", "grey", "imgfit"];
   var CATALOG = {};
   OPS.forEach(function (op) { CATALOG[op] = S.CATALOG[op]; });
@@ -56,14 +67,19 @@
   // pictures and page pictures for Claude to look at.
   var MMv = function (lo, hi, def) { return { t: "num", lo: lo, hi: hi, def: def }; };
   CATALOG.create = { kind: "new", args: { title: { t: "str", max: 120 }, w: { t: "num", lo: 10, hi: 5000, def: 210, req: 1 }, h: { t: "num", lo: 10, hi: 5000, def: 297, req: 1 },
-    u: { t: "enum", v: ["mm", "pt", "in", "px"], def: "mm" }, n: { t: "int", lo: 1, hi: 999, def: 1 }, facing: { t: "bool", def: 1 }, side: { t: "enum", v: ["right", "left"], def: "right" },
+    u: { t: "enum", v: ["mm", "cm", "pt", "in", "px"], def: "mm" }, n: { t: "int", lo: 1, hi: 999, def: 1 }, facing: { t: "bool", def: 1 }, side: { t: "enum", v: ["right", "left"], def: "right" },
     mm: MMv(0, 25, 3), bt: MMv(-1, 25, -1), bb: MMv(-1, 25, -1), bi: MMv(-1, 25, -1), bo: MMv(-1, 25, -1), slug: MMv(0, 50, 0),
     t: MMv(-1, 500, -1), b: MMv(-1, 500, -1), i: MMv(-1, 500, -1), o: MMv(-1, 500, -1),
     ncol: { t: "int", lo: 1, hi: 20, def: 1 }, gut: MMv(-1, 100, -1), grid: MMv(0, 72, 0),
     color: { t: "enum", v: ["rgb", "cmyk"], def: "rgb" }, icc: { t: "enum", v: ["", "fogra39"], def: "" },
     // a starter book (LY-N1, layout/starters.js) and its type pair
     starter: { t: "enum", v: ["", "novel", "stories", "poetry", "essay", "study", "children", "photo", "cookbook", "catalogue", "magazine", "workbook", "zine"], def: "" },
-    pair: { t: "enum", v: ["", "noto", "garamond", "literata", "alegreya", "sans"], def: "" } } };
+    pair: { t: "enum", v: ["", "noto", "garamond", "literata", "alegreya", "sans"], def: "" },
+    // LY-COVER (Γ8): a cover spread for any trim w × h: back · spine · front, the spine from
+    // pages × the paper's thickness per sheet (or typed), fold guides; inner adds the inside of the cover
+    cover: { t: "bool", def: 0 }, book_pages: { t: "int", lo: 0, hi: 5000, def: 0 }, sheet: { t: "num", lo: 0, hi: 1, def: 0, dp: 3 },
+    paper: { t: "enum", v: ["", "u70", "u80", "u90", "u100", "bulk80", "bulk90", "c115", "c135", "c150", "silk150"], def: "" },
+    spine: MMv(-1, 150, -1), flap: MMv(0, 200, 0), inner: { t: "bool", def: 0 } } };
   CATALOG.images = { kind: "async", args: { paths: { t: "list", of: { t: "str", max: 1024 }, max: 400 }, folder: { t: "str", max: 1024 },
     sort: { t: "enum", v: ["natural", "name", "given"], def: "natural" }, fit: { t: "enum", v: ["trim", "bleed", "margins", "proportional"], def: "trim" },
     at: { t: "enum", v: ["end", "before", "after"], def: "end" }, page: { t: "int", lo: 0, hi: 9999, def: 0 }, side: { t: "enum", v: ["any", "right", "left"], def: "any" } } };
@@ -77,13 +93,14 @@
   CATALOG.defstyle = { kind: "doc", args: { kind: { t: "enum", v: ["para", "char"], def: "para" }, name: { t: "str", max: 60, req: 1 }, base: { t: "str", max: 60 },
     font: { t: "str", max: 80 }, size: { t: "num", lo: 0, hi: 400, def: 0 }, lead: { t: "num", lo: 0, hi: 500, def: 0 },
     align: { t: "enum", v: ["", "l", "c", "r", "j"], def: "" }, track: { t: "num", lo: -500, hi: 2000, def: 0 },
-    sb: PTv, sa: PTv, fi: PTv, li: PTv, ri: PTv, bold: OO, ital: OO, caps: OO, under: OO, color: { t: "color" },
+    sb: PTv, sa: PTv, fi: PTv, li: PTv, ri: PTv, bold: OO, ital: OO, caps: OO, under: OO, color: { t: "ink" },
     nest_cs: { t: "str", max: 60 }, nest_to: { t: "str", max: 4 }, keep: OO,
     brk: { t: "enum", v: ["", "any", "col", "page", "odd", "even"], def: "" }, hyph: OO } };
   CATALOG.styleset = { kind: "doc", args: { set: { t: "enum", v: ["play"], def: "play", req: 1 }, lang: { t: "enum", v: ["el", "en"], def: "el" } } };
   CATALOG.frame = { kind: "doc", args: { page: { t: "int", lo: 1, hi: 9999, def: 1, req: 1 }, x: MMv(-1, 5000, -1), y: MMv(-1, 5000, -1), w: MMv(-1, 5000, -1), h: MMv(-1, 5000, -1),
     lines: LINES, style: { t: "str", max: 60 }, ncol: { t: "int", lo: 1, hi: 20, def: 1 }, gut: MMv(-1, 100, -1), ins: MMv(0, 50, 0),
-    va: { t: "enum", v: ["t", "m", "b", "j"], def: "t" }, fill: { t: "color" }, opacity: { t: "int", lo: 0, hi: 100, def: 100 }, clear: { t: "bool", def: 0 } } };
+    va: { t: "enum", v: ["t", "m", "b", "j"], def: "t" }, fill: { t: "ink" }, opacity: { t: "int", lo: 0, hi: 100, def: 100 }, clear: { t: "bool", def: 0 },
+    rot: { t: "num", lo: -360, hi: 360, def: 0 } } };
   CATALOG.retext = { kind: "doc", args: { frame: { t: "str", max: 80 }, story: { t: "str", max: 80 }, lines: LINES, style: { t: "str", max: 60 } } };
   CATALOG.house_pages = { kind: "doc", args: { house: { t: "str", max: 120 }, where: { t: "enum", v: ["both", "front", "back", "none"], def: "both" },
     pad: { t: "enum", v: [0, 2, 4, 8, 16], def: 0 }, keep_side: { t: "bool", def: 1 },
@@ -109,14 +126,25 @@
   CATALOG.addfont = { kind: "doc", args: { family: { t: "str", max: 60 }, source: { t: "enum", v: ["free", "local"], def: "free" }, path: { t: "str", max: 600 },
     styles: { t: "list", of: { t: "str", max: 12 }, max: 4 }, collection: { t: "str", max: 60 } } };
   // framemod (Chris 2026-11-18, P0): change or remove frames by id
-  CATALOG.framemod = { kind: "doc", args: { frame: { t: "str", max: 400, req: 1 }, x: MMv(-1, 5000, -1), y: MMv(-1, 5000, -1), w: MMv(-1, 5000, -1), h: MMv(-1, 5000, -1),
+  // LY-BLEEDXY (Chris 2026-11-29): x and y reach into the bleed and slug (-1 = as it is)
+  CATALOG.framemod = { kind: "doc", args: { frame: { t: "str", max: 400, req: 1 }, x: MMv(-500, 5000, -1), y: MMv(-500, 5000, -1), w: MMv(-1, 5000, -1), h: MMv(-1, 5000, -1),
     ncol: { t: "int", lo: 0, hi: 20, def: 0 }, gut: MMv(-1, 100, -1), ins: MMv(-1, 50, -1), va: { t: "enum", v: ["", "t", "m", "b", "j"], def: "" },
-    fill: { t: "color" }, nofill: { t: "bool", def: 0 }, opacity: { t: "int", lo: -1, hi: 100, def: -1 }, del: { t: "bool", def: 0 },
+    fill: { t: "ink" }, nofill: { t: "bool", def: 0 }, opacity: { t: "int", lo: -1, hi: 100, def: -1 }, del: { t: "bool", def: 0 },
+    rot: { t: "num", lo: -999, hi: 360, def: -999 },
     // text wrap (W4b): around the frame, an ellipse, its outline or a picture's transparent edges
     wrap: { t: "enum", v: ["", "none", "box", "ell", "shape", "alpha"], def: "" }, wrap_mm: MMv(-1, 100, -1),
     // anchored in the text (W4b): the frame moves with its place in the text
     anchor: { t: "enum", v: ["", "inline", "off"], def: "" }, anchor_in: { t: "str", max: 80 }, anchor_para: { t: "int", lo: 1, hi: 99999, def: 1 },
-    anchor_at: { t: "enum", v: ["start", "end"], def: "start" } } };
+    anchor_at: { t: "enum", v: ["start", "end"], def: "start" },
+    // LY-PLACE (Chris 2026-11-29): the stacking order and the page a frame is on
+    order: { t: "enum", v: ["", "front", "back", "forward", "backward"], def: "" }, page: { t: "int", lo: 0, hi: 9999, def: 0 } } };
+  // place (LY-PLACE): a picture as a free frame on top of an existing page
+  CATALOG.place = { kind: "async", args: { path: { t: "str", max: 1024, req: 1 }, page: { t: "int", lo: 1, hi: 9999, def: 1, req: 1 },
+    x: MMv(-500, 5000, -1), y: MMv(-500, 5000, -1), w: MMv(-1, 5000, -1), h: MMv(-1, 5000, -1), fit: { t: "enum", v: ["fit", "fill", "frame"], def: "fit" } } };
+  // combine (Γ9): parts put together into this document (an eBook of cover, inner cover, body, inner back, back)
+  CATALOG.combine = { kind: "async", args: { parts: { t: "list", of: { t: "str", max: 1100 }, min: 1, max: 40 },
+    at: { t: "enum", v: ["end", "start", "before", "after"], def: "end" }, page: { t: "int", lo: 0, hi: 9999, def: 0 },
+    fit: { t: "enum", v: ["proportional", "trim", "bleed", "margins"], def: "proportional" } } };
   // placepage (W4b): a page of a PDF / Scribus / InDesign file as a picture frame's picture
   CATALOG.placepage = { kind: "async", args: { frame: { t: "str", max: 80, req: 1 }, path: { t: "str", max: 1024, req: 1 }, page: { t: "int", lo: 1, hi: 9999, def: 1 } } };
   // colormode (Chris 2026-11-18, P1): the document's colour after create
@@ -134,7 +162,9 @@
   CATALOG.table = { kind: "doc", args: { frame: { t: "str", max: 80 }, story: { t: "str", max: 80 }, rows: { t: "list", of: { t: "str", max: 4000 }, max: 1000, req: 1 },
     header: { t: "int", lo: 0, hi: 20, def: 1 }, repeat: { t: "bool", def: 1 }, after_para: { t: "int", lo: 0, hi: 99999, def: 0 }, replace: { t: "int", lo: 0, hi: 9999, def: 0 },
     widths: { t: "str", max: 200 }, rule: { t: "num", lo: -1, hi: 12, def: -1 }, padding: { t: "num", lo: -1, hi: 36, def: -1 },
-    rule_color: { t: "color" }, header_fill: { t: "color" }, style: { t: "str", max: 60 } } };
+    rule_color: { t: "ink" }, header_fill: { t: "ink" }, style: { t: "str", max: 60 } } };
+  // swatch (Chris 2026-11-29 Γ6): a named swatch made or changed: value cmyk(c,m,y,k) in % or #rrggbb
+  CATALOG.swatch = { kind: "doc", args: { name: { t: "str", max: 60, req: 1 }, value: { t: "ink", req: 1 } } };
   // index (LY-W13): words marked for the book's index, the index made
   // effects (LY-W14): shadow, glow, soft edges, blend mode on frames
   CATALOG.effects = { kind: "doc", args: { frame: { t: "str", max: 400, req: 1 }, blend: { t: "enum", v: ["", "normal", "multiply", "screen", "overlay", "darken", "lighten"], def: "" },
@@ -153,7 +183,66 @@
   // wherever they stand; their look does not change
   CATALOG.link = { kind: "doc", args: { find: { t: "str", max: 400, req: 1 }, url: { t: "str", max: 2000 }, cs: { t: "bool", def: 0 }, word: { t: "bool", def: 0 }, remove: { t: "bool", def: 0 } } };
   CATALOG.picture.args.half = { t: "enum", v: ["", "left", "right", "top", "bottom", "centre"], def: "" };
-  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "framemod", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link"];
+  // LY-PICSWAP (Chris 2026-11-29): the file inside the frames `frame` becomes `path`
+  CATALOG.picture.args.path = { t: "str", max: 1024 };
+  // LY-FULL (Γ7): the picture kept at its own size (up to 16000 px a side) instead of 6000 px
+  CATALOG.images.args.keep_full = { t: "bool", def: 0 };
+  CATALOG.picture.args.keep_full = { t: "bool", def: 0 };
+  CATALOG.place.args.keep_full = { t: "bool", def: 0 };
+  // E5 (Chris 2026-11-29): scale in % (of 72 ppi, as the Properties panel
+  // shows it), the picture's offset in the frame in mm or a focal point in
+  // % of the picture, its description (alt) or decorative
+  CATALOG.picture.args.scale_pct = { t: "num", lo: 0, hi: 100000, def: 0 };
+  CATALOG.picture.args.offset_x = MMv(-5000, 5000, -9999);
+  CATALOG.picture.args.offset_y = MMv(-5000, 5000, -9999);
+  CATALOG.picture.args.focal_x = { t: "int", lo: -1, hi: 100, def: -1 };
+  CATALOG.picture.args.focal_y = { t: "int", lo: -1, hi: 100, def: -1 };
+  CATALOG.picture.args.alt = { t: "str", max: 1000 };
+  CATALOG.picture.args.noalt = { t: "bool", def: 0 };
+  CATALOG.picture.args.decorative = OO;
+  // E1 (Chris 2026-11-29): comments (pins), tracked changes, named versions
+  CATALOG.comment = { kind: "doc", args: { act: { t: "enum", v: ["add", "reply", "resolve", "reopen"], def: "add" }, id: { t: "str", max: 20 }, text: { t: "str", max: 500 },
+    page: { t: "int", lo: 1, hi: 9999, def: 1 }, x: MMv(0, 5000, 10), y: MMv(0, 5000, 10), by: { t: "str", max: 40 } } };
+  CATALOG.changes = { kind: "doc", args: { act: { t: "enum", v: ["accept", "reject"], def: "accept" }, story: { t: "str", max: 60 }, frame: { t: "str", max: 60 },
+    from_para: { t: "int", lo: 0, hi: 99999, def: 0 }, to_para: { t: "int", lo: 0, hi: 99999, def: 0 } } };
+  CATALOG.versions = { kind: "doc", args: { act: { t: "enum", v: ["list", "compare", "restore"], def: "list" }, version: { t: "str", max: 80 } } };
+  // E2 (Chris 2026-11-29): an ISBN barcode (EAN-13, EAN-5 price code)
+  CATALOG.barcode = { kind: "doc", args: { isbn: { t: "str", max: 24 }, price_code: { t: "str", max: 5 }, page: { t: "int", lo: 1, hi: 9999, def: 1 },
+    x: MMv(-1, 5000, -1), y: MMv(-1, 5000, -1), w: MMv(0, 120, 0), h: MMv(0, 80, 0) } };
+  // E3 (Chris 2026-11-29): shapes with fill, outline, corners, opacity
+  // and gradients; framemod outlines and corners on every frame
+  CATALOG.shape = { kind: "doc", args: { kind: { t: "enum", v: ["rect", "ellipse", "line"], def: "rect" }, page: { t: "int", lo: 1, hi: 9999, def: 1, req: 1 },
+    x: MMv(-500, 5000, -1), y: MMv(-500, 5000, -1), w: MMv(-5000, 5000, 0), h: MMv(-5000, 5000, 0),
+    x1: MMv(-500, 5000, -999), y1: MMv(-500, 5000, -999), x2: MMv(-500, 5000, -999), y2: MMv(-500, 5000, -999),
+    fill: { t: "ink" }, stroke: { t: "ink" }, sw: { t: "num", lo: -1, hi: 200, def: -1 }, corner: MMv(0, 500, 0), opacity: { t: "int", lo: 0, hi: 100, def: 100 },
+    rot: { t: "num", lo: -360, hi: 360, def: 0 }, gradient: { t: "enum", v: ["", "linear", "radial"], def: "" }, c1: { t: "ink" }, c2: { t: "ink" },
+    ang: { t: "int", lo: -360, hi: 360, def: 0 }, op1: { t: "int", lo: 0, hi: 100, def: 100 }, op2: { t: "int", lo: 0, hi: 100, def: 100 } } };
+  CATALOG.framemod.args.stroke = { t: "ink" };
+  CATALOG.framemod.args.nostroke = { t: "bool", def: 0 };
+  CATALOG.framemod.args.sw = { t: "num", lo: -1, hi: 200, def: -1 };
+  CATALOG.framemod.args.corner = MMv(-1, 500, -1);
+  // E4 (Chris 2026-11-29): typography. charstyle puts a character style
+  // on words (or takes it off); defstyle gains small caps, superscript
+  // and subscript, GREP styles and the next style
+  CATALOG.charstyle = { kind: "doc", args: { find: { t: "str", max: 400 }, style: { t: "str", max: 60 }, cs: { t: "bool", def: 0 }, word: { t: "bool", def: 0 },
+    remove: { t: "bool", def: 0 }, story: { t: "str", max: 60 }, frame: { t: "str", max: 60 } } };
+  CATALOG.defstyle.args.smallcaps = OO;
+  CATALOG.defstyle.args.position = { t: "enum", v: ["", "normal", "sup", "sub"], def: "" };
+  CATALOG.defstyle.args.grep = { t: "str", max: 200 };
+  CATALOG.defstyle.args.grep_cs = { t: "str", max: 60 };
+  CATALOG.defstyle.args.grep_clear = { t: "bool", def: 0 };
+  CATALOG.defstyle.args.next = { t: "str", max: 60 };
+  // E6 (Chris 2026-11-29): the document's language, Publishing title and
+  // bleed per side; overprint by colour; the editions (Export › Editions)
+  CATALOG.setup = { kind: "doc", args: { language: { t: "str", max: 20 }, publishing_title: { t: "str", max: 200 },
+    bleed_top: MMv(-1, 25, -1), bleed_bottom: MMv(-1, 25, -1), bleed_inside: MMv(-1, 25, -1), bleed_outside: MMv(-1, 25, -1) } };
+  CATALOG.overprint = { kind: "doc", args: { state: { t: "enum", v: ["", "on", "off"], def: "" }, swatch: { t: "str", max: 300 }, frame: { t: "str", max: 400 }, black: OO } };
+  CATALOG.edition = { kind: "doc", args: { act: { t: "enum", v: ["list", "set", "remove", "export"], def: "list" }, edition: { t: "str", max: 60 },
+    kind: { t: "enum", v: ["", "print", "ebook", "epub"], def: "" }, new_name: { t: "str", max: 60 }, skip_empty: OO, skip_contents: OO, skip_pages: { t: "str", max: 200 },
+    cover_doc: { t: "str", max: 200 }, epub_layout: { t: "enum", v: ["", "reflowable", "fixed", "pictures"], def: "" }, epub_fonts: OO, epub_page_list: OO,
+    print_bleed: OO, print_marks: OO, print_spreads: OO, pictures: { t: "enum", v: ["", "print", "screen"], def: "" }, isbn_from: { t: "enum", v: ["", "auto", "pb", "hb", "eb"], def: "" },
+    out: { t: "str", max: 1030 } } };
+  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -164,23 +253,29 @@
   var GUIDE = "Layout commands (documents are print layouts: books, magazines, brochures; styles and masters by name, e.g. Body text; pages by position, 1 = the first page; null or \"\" leaves a field as it is):\n" +
     OPS.map(function (op) { return op + ": " + SH.GUIDE.layout.ops[op]; }).join("\n") +
     "\nrename: the document's name becomes `title`" +
-    "\ncreate: a new document (only as the first command, with designs new): title, w and h the trim in u mm|pt|in|px, n pages, facing (facing pages, default true), " +
+    "\ncreate: a new document (only as the first command, with designs new): title, w and h the trim in u mm|cm|pt|in|px, n pages, facing (facing pages, default true), " +
     "side right|left (the side of the first page), mm the bleed on every side in mm, or bt bb bi bo for top, bottom, inside and outside (-1 = as mm), slug in mm, " +
     "margins t b i o in mm (-1 = 15), ncol columns, gut the gutter in mm, grid a baseline grid step in pt (0 = none), color rgb|cmyk, icc fogra39 (the print profile for cmyk), " +
-    "starter novel|stories|poetry|essay|study|children|photo|cookbook|catalogue|magazine|workbook|zine (a starter book of that kind made for the trim: its styles, masters with page numbers and running heads, title, copyright and contents pages, a sample chapter or spread; n, facing and side are then the starter's; margins given still apply), pair noto|garamond|literata|alegreya|sans (its type: built-in Noto, EB Garamond + Fira Sans, Literata + Open Sans, Alegreya + Alegreya Sans, Fira Sans)" +
+    "starter novel|stories|poetry|essay|study|children|photo|cookbook|catalogue|magazine|workbook|zine (a starter book of that kind made for the trim: its styles, masters with page numbers and running heads, title, copyright and contents pages, a sample chapter or spread; n, facing and side are then the starter's; margins given still apply), pair noto|garamond|literata|alegreya|sans (its type: built-in Noto, EB Garamond + Fira Sans, Literata + Open Sans, Alegreya + Alegreya Sans, Fira Sans); " +
+    "cover true: a cover spread instead, for any trim w × h in mm (one page: back cover · spine · front cover, flaps when flap > 0 mm, bleed mm all round, fold guides at the spine and flaps, the title on the front and the spine): " +
+    "the spine = the book's pages (book_pages) / 2 sheets × sheet (the paper's thickness per sheet in mm, e.g. 0.115 for 150 g silk) + 0.5 mm, or paper u70|u80|u90|u100|bulk80|bulk90|c115|c135|c150|silk150 for a typical thickness, or spine in mm as the printer gave it (wins); " +
+    "inner true adds page 2, the inside of the cover (inside front · spine · inside back, same guides), for a printed inner cover; place pictures and texts on it with place, frame and picture" +
     "\nimages: one new page per picture, in order: paths (files on the orOS disk inside Claude's folders, as files_list shows them) or folder (every picture in it), " +
     "sort natural (1_A, 2_a … 10, 27) | name | given (paths as listed), fit trim (the picture fills the trim) | bleed (it fills trim and bleed) | margins | proportional (whole picture, no crop), " +
-    "at end | before | after page `page`, side any | right | left (a blank page goes first when the first picture would land on the other side); Layout copies the pictures into the document, the folder is never changed" +
+    "at end | before | after page `page`, side any | right | left (a blank page goes first when the first picture would land on the other side); Layout copies the pictures into the document (each kept up to 6000 px a side, 300 ppi up to about 50 cm; keep_full true keeps the original up to 16000 px), the folder is never changed" +
     "\nbleedfill: the full-page pictures on `pages` that stop at the trim get a bleed: mode smart (the texture of paper, wood or cloth carried on) | mirror | stretch; the original picture is kept for undo" +
     "\nthumbs: page pictures (PNG, dpi 36-150) of `pages`, spreads true = facing pages side by side, saved under /internal/Layout/Proofs/ (read them with files_link when that folder is one of Claude's folders), out a folder of Claude's on the orOS disk (e.g. Drive/Books/Proofs; Files at «may change») saves them there too; changes nothing" +
     "\ndefstyle: makes or changes a style by `name`: kind para (paragraph) | char (character), base the style it is based on, font a family as list_fonts shows it (serif, sans, mono, a family the document or the owner's fonts have, or any Fontsource family by name: Layout adds it to the document), " +
     "size, lead (leading) and track in pt (0 = as it is), align l|c|r|j, sb sa (space before, after) fi (first line indent) li ri (left, right indent) in pt (-1 = as it is), " +
-    "bold ital caps under on|off, color #rrggbb, a nested style: nest_cs a character style for the start of each paragraph up to and including the first nest_to (e.g. \":\" for a speaker; nest_cs none removes it), " +
+    "bold ital caps under on|off, color (#rrggbb, cmyk(c,m,y,k) in % or a swatch's name such as Black), a nested style: nest_cs a character style for the start of each paragraph up to and including the first nest_to (e.g. \":\" for a speaker; nest_cs none removes it), " +
+    "smallcaps on|off (small capitals: lower-case letters drawn as smaller capitals), position sup | sub | normal (superscript, subscript; mostly for character styles, e.g. 1st, H2O), " +
+    "grep with grep_cs (paragraph styles: every match of the regular expression grep, flags g and u, gets the character style grep_cs, e.g. grep \"\\\\d+\" grep_cs Numbers; the same grep again replaces its rule, at most 10; grep_clear true removes them all), " +
+    "next (paragraph styles: the style the next paragraph gets when Enter is pressed at the end of one in this style, e.g. a heading's next is Body text; none removes it), " +
     "keep on = keep with the next paragraph, brk any|col|page|odd|even (start the paragraph there), hyph on|off" +
     "\nstyleset: set play makes the styles of a play (lang el|en names): Speaker (character), Cast list heading, Cast list, Act heading (new page), Scene heading, Dialogue (speaker up to \":\" nested), Stage direction, Song; changes no existing style" +
     "\nframe: a new text frame on page `page`: x y w h in mm from the page's top left (-1 = the margins), lines the paragraphs, one per entry (\"[Style name] text\" picks a paragraph style, " +
     "\"{Character style|words}\" a character style; style is the default paragraph style), ncol columns, gut the gutter in mm, ins the inset in mm, va t|m|b vertical alignment (top, middle, bottom), " +
-    "fill #rrggbb, opacity 0-100, clear true = what is on the page goes first (for a picture of a text page retypeset as live text)" +
+    "fill (a colour: #rrggbb, cmyk(c,m,y,k) in %, or a swatch's name such as Black), opacity 0-100, rot degrees turned around the frame's centre (90 or -90 for a spine's title), clear true = what is on the page goes first (for a picture of a text page retypeset as live text)" +
     "\nretext: the paragraphs of a story (story id, or the frame id of one of its frames, as the document's frames list shows) become `lines` (same marks as frame; style the default)" +
     "\nhouse_pages: the front and back pages of the house style document `house` (or the only one) are added before and after the book, scaled to its trim, their fields " +
     "({title} {subtitle} {author} {isbn} {year} {publisher}) filled from title subtitle author isbn year publisher or the Publishing app's title of that name; " +
@@ -192,8 +287,17 @@
     "\ndefmaster: makes or changes a master by `name`: prefix 1-3 letters, base the master it is based on (its objects show under this one's; none = not based on any)" +
     "\npagesize: the pages `pages` get their own trim w × h in mm (a fold-out, a smaller insert; at least 13 mm); w 0 and h 0 = the document's size again; the PDF, the pictures and the editor follow" +
     "\nplacepage: the picture frame `frame` (an id from the frames list) gets page `page` (1 = the first) of the file `path` (a .pdf, .sla or .idml on the orOS disk inside Claude's folders), drawn at 300 ppi and shown whole; read-back says page_of" +
+    "\ncombine: parts put together into this document, in the order given (e.g. an eBook: cover, inner cover, body, inner back, back; then export_pdf or export_epub): " +
+    "each part is doc:<name> (another Layout document by its name, its pages copied as they are and moved to this trim; doc:<name>#2-3 only those pages) " +
+    "or a file in Claude's folders on the orOS disk (as files_list shows it) or local:<root>/…: a picture (one page) or a .pdf, .sla or .idml (every page, or file.pdf#1-2 those pages, drawn at 300 ppi, one picture page each); " +
+    "at end | start | before | after page `page`; fit proportional (the whole page or picture, no crop) | trim | bleed | margins for pictures and file pages; at most 40 parts and 200 file pages" +
+    "\nplace: the picture file `path` (in Claude's folders on the orOS disk as files_list shows it, or local:<root>/…) as a free picture frame on top of everything on page `page` (1 = the first): " +
+    "x y its top-left corner in mm from the page's top-left (-1 = centred; negative down to -(bleed + slug) reaches into the bleed), w h in mm (-1 = from the picture's proportions; both -1 = the width between the margins), " +
+    "fit fit (whole picture) | fill (fills the frame) | frame (the frame takes the picture's proportions from w); a logo, a badge or an age mark on a cover; its id is in the frames list (read_in_app), framemod moves it later" +
     "\nframemod: the frames `frame` (ids as the document's frames list shows, comma-separated; text or picture) get x y (mm from the page's top left) w h (mm; -1 = as it is), " +
-    "ncol columns (0 = as it is), gut the gutter and ins the inset in mm (-1 = as it is), va t|m|b, fill #rrggbb or nofill true, opacity 0-100 (-1 = as it is); del true removes them " +
+    "stroke (an outline colour, as fill; on text and picture frames too) or nostroke true, sw the outline width in pt (-1 = as it is), corner rounded corners in mm (-1 = as it is; not on lines, ellipses or paths), ncol columns (0 = as it is), gut the gutter and ins the inset in mm (-1 = as it is), va t|m|b, fill (#rrggbb, cmyk(c,m,y,k) or a swatch's name) or nofill true, opacity 0-100 (-1 = as it is), rot degrees around the frame's centre (0 = upright; -999 or empty = as it is); del true removes them " +
+    "(x and y may be negative, into the bleed and slug, down to -(bleed + slug) of that edge, e.g. -3 for a picture to the bleed edge; -1 exactly leaves it as it is; w and h up to the trim plus both bleeds); " +
+    "order front|back|forward|backward its place among the frames of its page; page n moves it to page n (1 = the first) at the same x and y " +
     "(a story goes with its last frame; with other frames in its chain the text flows on in them); " +
     "wrap: text of other frames goes around it: none | box (its frame) | ell (an ellipse in the frame) | shape (its outline: a path's curve, a turned box) | alpha (a picture's opaque part, its transparent edges let the text in), wrap_mm the distance in mm (-1 = as it is); " +
     "anchor inline puts the first frame `frame` (a picture or shape) into the text of `anchor_in` (a text frame id or story id) at paragraph `anchor_para` (1 = the first), anchor_at start|end of it: it then sits on the line like a big letter and moves with the text; anchor off frees it where it is" +
@@ -204,10 +308,12 @@
     "\naddfont: a font family into the owner's font collection `collection` (default Claude; list_fonts then shows it) and this document's fonts, so defstyle font can use it: " +
     "source free = a Fontsource family by `family` (e.g. Carlito, as fontsource.org names it; its files are kept on the device for offline use), styles regular|bold|italic|bold italic (or 400, 700, 400i, 700i; default all it has); " +
     "source local = the font file `path` local:<root>/<file>.ttf|.otf in a local folder the owner opened (one file per command: add the bold and italic files too), kept in the owner's fonts" +
+    "\nswatch: makes the swatch `name`, or changes it, to `value`: cmyk(c,m,y,k) in % (e.g. cmyk(0,0,0,100) for black ink alone, cmyk(100,0,0,0) cyan) or #rrggbb; " +
+    "every colour field (defstyle color, frame and framemod fill, table rule_color and header_fill) then takes its name; text in pure #000000 prints as black ink alone (0/0/0/100) in a CMYK print PDF" +
     "\nversion: keeps a named version `name` of the document as it is before the other commands (the owner compares and restores it in More › Versions; 30 per document, kept on their device); use it before large changes" +
     "\ntable: a table into the story `story` (or the frame `frame` of it): rows one entry per row, cells separated by | (\\n = a new line in a cell), header the first rows that repeat at the top of each new column or page (repeat false = not repeated), " +
     "after_para after that paragraph (1 = the first; 0 = at the end), replace n = the story's n-th table becomes this one, widths relative column widths (e.g. \"2 1 1\"), rule the rule width in pt (0 = none, -1 = 0.5), padding the cell padding in pt (-1 = 4), " +
-    "rule_color and header_fill #rrggbb, style the paragraph style of the cells; rows never split, the owner merges cells in the Story Editor" +
+    "rule_color and header_fill (#rrggbb, cmyk(c,m,y,k) or a swatch's name), style the paragraph style of the cells; rows never split, the owner merges cells in the Story Editor" +
     "\neffects: on the frames `frame` (ids, comma-separated): blend normal|multiply|screen|overlay|darken|lighten; a drop shadow shadow_x shadow_y (offset in pt, -144..144; -145 = as it is) shadow_blur (pt) shadow_opacity (%, 0 = no shadow) shadow_color #rrggbb (none = black); " +
     "an outer glow glow_blur glow_opacity (0 = none) glow_color; soft_edges in pt for pictures (0 = none); -1 or empty leaves a field as it is; the PDF and every export show them" +
     "\nsymbol: a reusable group of objects (a logo, a badge, a series emblem) by `name`: act make = the frames `frame` (ids, comma-separated, one page) become the symbol and its first placement; " +
@@ -223,9 +329,38 @@
     "colour corrections, kept apart from the file (numbers separated by spaces; empty = as it is; values that change nothing take that correction off; applied in this order): " +
     "levels \"black white gamma [out_black out_white]\" (0-255, gamma 0.1-9.99, e.g. \"12 240 1.1\"), curves \"shadows mids highlights\" (outputs at 64 128 192, e.g. \"56 132 200\"), " +
     "bc \"brightness contrast\" (-150..150, -100..100), balance \"red green blue\" midtones -100..100, hsl \"hue saturation lightness\" (-180..180, -100..100, -100..100), gray on|off (black and white), adjust none takes every correction off; " +
-    "half left|right|top|bottom|centre: the picture fills the frame and shows that part of it (a cover spread's left half = the back cover, its right half = the front; an endpaper spread's half on one page): one picture file, nothing cut" +
+    "half left|right|top|bottom|centre: the picture fills the frame and shows that part of it (a cover spread's left half = the back cover, its right half = the front; an endpaper spread's half on one page): one picture file, nothing cut; " +
+    "path (with frame): the file inside those frames becomes this picture (a file in Claude's folders on the orOS disk as files_list shows it, or local:<root>/…); position, size, fit, crop, corners, flip, colour corrections, effects and a bleed fill (made again from the new file) stay, Undo brings the old file back; keep_full true (images, place, picture path) keeps the file's own pixels instead of 6000 px a side; " +
+    "scale_pct the picture's size in % (100 = 72 ppi, as the Properties panel shows it; 24 = 300 ppi; 0 = as it is; it keeps its centre), offset_x offset_y the picture's top-left corner in mm from the frame's top-left (as read back; may be negative), " +
+    "or focal_x focal_y (0-100, % of the picture from its left and top: a face, a boat) put in the frame's centre as far as the picture still covers the frame; " +
+    "alt the description of the picture for people who can't see it (EPUB and the accessible PDF; with frame), noalt true takes it off, decorative on (no description wanted, read aloud as nothing) | off; read back: scale_percent, offset_x_mm, offset_y_mm, alt, decorative" +
     "\nlink: the words `find` (exact text, cs true = same case, word true = whole words) become a clickable link to `url` (http, https or mailto; empty = the words themselves are the address: www.x.gr or x.gr/y become https://…, an e-mail address mailto:) wherever they stand in the document's text; " +
-    "their style and look do not change (PDF and EPUB links; a link is never coloured or underlined by this); remove true takes the link off those words";
+    "their style and look do not change (PDF and EPUB links; a link is never coloured or underlined by this); remove true takes the link off those words" +
+    "\ncomment: the comment pins on the pages (read_in_app lists them under comments with their id, page, place, text, author, resolved and replies): act add puts a new one on page `page` at x, y mm from the page's top left with `text`; " +
+    "act reply adds `text` as a reply to the comment `id`; act resolve marks the comment `id` resolved, act reopen opens it again; by = the name shown as the author (Claude when empty); at most 20 comments a page and 20 replies a comment" +
+    "\nchanges: the tracked changes (read_in_app lists them per story under tracked_changes, with their paragraph): act accept keeps them (an insertion stays as text, a deletion goes), act reject undoes them; " +
+    "story (an id) or frame (a text frame's id) = that story only, neither = every story; from_para and to_para = only the changes in those paragraphs (1 = the first; 0 = all)" +
+    "\ncharstyle: the character style `style` goes on every `find` (exact text; cs true = same case, word true = whole words) in the story `story` or the text frame `frame`'s story, or in every story; remove true takes the character style off those words (only `style` when given), " +
+    "or with style and no find takes `style` off everywhere; footnote marks and cross-references keep theirs" +
+    "\nshape: a new shape on page `page`: kind rect | ellipse | line at x, y with size w, h in mm from the page's top left (a line from x, y by w, h; or any kind from x1, y1 to x2, y2), " +
+    "fill and stroke (#rrggbb, cmyk(c,m,y,k) in % or a swatch's name; a rect or ellipse needs fill, stroke or gradient; a line's stroke is black when left out), sw = the outline's width in pt (1 when a stroke is given), corner = rounded corners in mm (rect), opacity 0-100, rot degrees; " +
+    "gradient linear | radial from c1 to c2 (colours as fill), ang = a linear gradient's angle in degrees (0 = left to right, 90 = top to bottom), op1 and op2 = each end's opacity 0-100" +
+    "\nbarcode: an ISBN barcode (EAN-13, vector, black ink, on white, with \"ISBN …\" above and the digits below, its quiet zones inside) on page `page` at x, y mm from the page's top left (-1: 15 mm from the bottom right corner); " +
+    "the ISBN comes from the Publishing title the document is linked to (or has its name), else from isbn; never make one up: with neither nothing is placed; isbn must agree with the linked title's; price_code = 5 digits for the EAN-5 add-on beside it (90000 = no price); " +
+    "w (or h) in mm scales it: 100% = 37.29 × 30 mm (55.44 mm wide with price_code), never under 80%" +
+    "\nsetup: the document's language (language: el, en, de, en-GB, grc …; auto = the linked Publishing title's), publishing_title (the Publishing title's name: the book's ISBNs, people and details come from it; none = no link), " +
+    "and the bleed per side in mm (bleed_top, bleed_bottom, bleed_inside, bleed_outside; -1 = as it is; read back as bleed_mm)" +
+    "\noverprint: state on | off for the colours swatch (names, comma-separated) or the colours (fill, outline, gradient) of the frames `frame`; the PDF overprints by colour, so every object in that colour does (the note names them); " +
+    "white never overprints; black on | off = 100 % black overprints (on by default); read back: swatches[].overprint and print_checks" +
+    "\nedition: the document's editions as Export › Editions shows them (read_in_app lists them under editions): act list answers at once; act set changes edition `edition` (its name, or print, ebook, epub for the first of that kind) " +
+    "or makes it when no edition has that name (kind print = Print PDF | ebook = E-book PDF | epub = EPUB needed; at most 8): new_name, skip_empty on|off (leave out empty pages), skip_contents on|off (leave out the contents pages), " +
+    "skip_pages page positions like 1-2,5 (none = none), cover_doc a Book cover document's name for an e-book's first page (none = none), epub_layout reflowable | fixed | pictures, epub_fonts on|off, epub_page_list on|off, " +
+    "print_bleed, print_marks, print_spreads on|off, pictures print | screen, isbn_from pb | hb | eb (the Publishing format whose ISBN it carries; auto = the usual one); act remove deletes it; " +
+    "act export makes that edition's file on the device (a PDF under /internal/Layout/PDF/, an EPUB under /internal/Layout/EPUB/, with its format's ISBN), out = a folder of Claude's for a copy; list and export go alone" +
+    "\nread back (read_in_app): each frame has z_order (1 = the back of its page), group, symbol { name, key }, effects { blend, shadow, glow, soft_edges_pt }, fill, stroke, opacity, rotation, locked, hidden, " +
+    "a text frame's vertical_align, inset_mm, gutter_mm, tracked_changes and open_comments; groups and symbols list their frames and placements" +
+    "\nversions: the named versions kept on this device (version saves one): act list gives each with its number, name, author and time; act compare gives what changed between version `version` (its number from the list, 1 = the newest, or its name) and the document now: " +
+    "pages, words, frames, styles and each paragraph changed; act restore puts version `version` back (the document as it is now is kept as a version first, and Undo on the card brings it back); list and compare change nothing and answer at once; versions goes alone";
 
   // addfont styles → fonts.js variants
   var STYLE_OF = { regular: "r", "400": "r", bold: "b", "700": "b", italic: "i", "400i": "i", "400 italic": "i", "bold italic": "bi", "700i": "bi", "700 italic": "bi" };
@@ -279,12 +414,71 @@
     if (steps.some(function (st, i) { return isAltMake(st) && i > 0; })) return { ok: false, err: "alternate mode make can only be the first command" };
     if (steps.some(function (st) { return isAltMake(st) && (!st.name || !(st.w >= 13) || !(st.h >= 13)); })) return { ok: false, err: "alternate mode make needs name and w and h in mm (at least 13)" };
     if (steps.length > 1 && steps.some(function (st) { return st.op === "cancel"; })) return { ok: false, err: "cancel goes alone" };
+    if (steps.length > 1 && steps.some(function (st) { return st.op === "versions"; })) return { ok: false, err: "versions goes alone" };
+    if (steps.some(function (st) { return st.op === "versions" && st.act !== "list" && !st.version; })) return { ok: false, err: "versions compare and restore need version (its number from act list, 1 = the newest, or its name)" };
+    if (steps.some(function (st) { return st.op === "comment" && st.act !== "add" && !/^c[a-z0-9]{4,16}$/.test(String(st.id || "")); })) return { ok: false, err: "comment reply, resolve and reopen need id (a comment's id from read_in_app)" };
+    if (steps.some(function (st) { return st.op === "comment" && (st.act === "add" || st.act === "reply") && !String(st.text || "").trim(); })) return { ok: false, err: "comment add and reply need text" };
+    if (steps.some(function (st) { return st.op === "barcode" && st.price_code && !/^\d{5}$/.test(st.price_code); })) return { ok: false, err: "barcode: price_code is 5 digits (EAN-5, e.g. 90000 = no price)" };
+    if (steps.some(function (st) { return st.op === "barcode" && st.isbn && !PRO.isbnOk(st.isbn); })) return { ok: false, err: "barcode: isbn is not a valid ISBN (13 digits starting 978 or 979, or an ISBN-10, with its check digit right; hyphens allowed)" };
+    var bcSmall = steps.filter(function (st) { return st.op === "barcode" && ((st.w > 0 && st.w < PRO.BC_MIN * PRO.barcodeW(st.price_code) - 0.005) || (st.h > 0 && st.h < PRO.BC_MIN * 30 - 0.005)); })[0];
+    if (bcSmall) return { ok: false, err: "barcode: at least 80% of its size: w " + (Math.ceil(PRO.BC_MIN * PRO.barcodeW(bcSmall.price_code) * 10) / 10) + " mm and h 24 mm or more (quiet zones included)" };
+    // E6
+    var lgBad = steps.filter(function (st) { return st.op === "setup" && st.language && st.language !== "auto" && !/^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|\d{3}))?$/.test(st.language); })[0];
+    if (lgBad) return { ok: false, err: "setup: language is a language code such as el, en, de, en-GB or grc (auto = the Publishing title's)" };
+    if (steps.some(function (st) { return st.op === "setup" && !st.language && !st.publishing_title && !(st.bleed_top >= 0 || st.bleed_bottom >= 0 || st.bleed_inside >= 0 || st.bleed_outside >= 0); })) return { ok: false, err: "setup needs language, publishing_title or a bleed side" };
+    if (steps.some(function (st) { return st.op === "overprint" && (st.swatch || st.frame) && !st.state; })) return { ok: false, err: "overprint needs state on or off for swatch or frame" };
+    if (steps.some(function (st) { return st.op === "overprint" && !st.swatch && !st.frame && !st.black; })) return { ok: false, err: "overprint needs swatch (colour names), frame (ids) or black on|off" };
+    if (steps.some(function (st) { return st.op === "edition" && st.act !== "list" && !st.edition; })) return { ok: false, err: "edition set, remove and export need edition (its name, or print, ebook, epub)" };
+    if (steps.some(function (st) { return st.op === "edition" && st.skip_pages && st.skip_pages !== "none" && !/^\d{1,5}(-\d{1,5})?(,\d{1,5}(-\d{1,5})?)*$/.test(String(st.skip_pages).replace(/\s+/g, "")); })) return { ok: false, err: "edition: skip_pages are page positions like 1-2,5 (none = no pages left out)" };
+    if (steps.length > 1 && steps.some(function (st) { return st.op === "edition" && (st.act === "export" || st.act === "list"); })) return { ok: false, err: "edition export and list go alone" };
+    if (steps.some(function (st) { return st.op === "edition" && st.out && st.act !== "export"; })) return { ok: false, err: "edition: out is for act export" };
+    if (steps.some(function (st) { return st.op === "edition" && st.out && !/^local:/i.test(String(st.out).trim()) && !PRO.normPath(st.out); })) return { ok: false, err: "edition: out is a folder of Claude's on the orOS disk (/internal/… or as files_list shows it) or local:<root>/<folder>" };
+    if (steps.some(function (st) { return st.op === "charstyle" && !st.find && !(st.remove && st.style); })) return { ok: false, err: "charstyle needs find (the words), or remove true with style (take that style off everywhere)" };
+    if (steps.some(function (st) { return st.op === "charstyle" && st.find && !st.remove && !st.style; })) return { ok: false, err: "charstyle needs style (a character style's name) for the words find" };
+    var grepBad = steps.filter(function (st) { return st.op === "defstyle" && st.grep && (st.kind === "char" || !st.grep_cs || !grepOk(st.grep)); })[0];
+    if (grepBad) return { ok: false, err: "defstyle grep: a paragraph style's rule needs grep_cs (a character style) and a regular expression that works with flags g and u and never matches nothing: " + String(grepBad.grep).slice(0, 80) };
+    if (steps.some(function (st) { return st.op === "defstyle" && st.kind === "char" && (st.next || st.grep_clear); })) return { ok: false, err: "defstyle next and grep are for paragraph styles (kind para)" };
+    var shp = steps.filter(function (st) { return st.op === "shape"; });
+    if (shp.some(function (st) { return st.kind !== "line" && !st.fill && !st.stroke && !st.gradient; })) return { ok: false, err: "shape: a rect or ellipse needs fill, stroke or gradient" };
+    if (shp.some(function (st) { return st.gradient && (!st.c1 || !st.c2); })) return { ok: false, err: "shape: gradient needs c1 and c2 (its two colours)" };
+    if (shp.some(function (st) { return st.gradient && st.kind === "line"; })) return { ok: false, err: "shape: a line has no gradient (give it stroke)" };
+    if (shp.some(function (st) { var two = st.x1 > -999 && st.y1 > -999 && st.x2 > -999 && st.y2 > -999; return !two && !(st.x >= 0 && st.y >= 0 && (st.kind === "line" ? (st.w || st.h) : st.w > 0 && st.h > 0)); })) return { ok: false, err: "shape: give x y w h in mm (a line: w and h are how far it goes, one may be 0) or x1 y1 x2 y2" };
+    if (steps.some(function (st) { return st.op === "changes" && st.to_para && st.to_para < st.from_para; })) return { ok: false, err: "changes: to_para is a paragraph after from_para" };
     if (steps.some(function (st) { return st.op === "masterfield" && ((st.hide && !S.pageTest(st.hide)) || (st.show && !S.pageTest(st.show))); })) return { ok: false, err: "masterfield: hide and show are page lists such as 1-6,23" };
     var bad = steps.filter(function (st) { return st.op === "images" && !(st.paths && st.paths.length) && !st.folder; });
     if (bad.length) return { ok: false, err: "images needs paths or folder" };
     if (steps.some(function (st) { return st.op === "images" && (st.paths || []).some(function (p) { return !/^local:/i.test(String(p).trim()) && !PRO.normPath(p); }); })) return { ok: false, err: "images: every path is a file on the orOS disk (/internal/… or as files_list shows it)" };
     if (steps.some(function (st) { return st.op === "placepage" && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "placepage: path is a file on the orOS disk (/internal/… or as files_list shows it)" };
     if (steps.some(function (st) { return st.op === "placepage" && !/\.(pdf|sla|sla\.gz|idml)$/i.test(String(st.path).trim()); })) return { ok: false, err: "placepage: path is a .pdf, .sla (or .sla.gz) or .idml file (an Affinity .af page: export it as a PDF first)" };
+    var badPart = null;
+    steps.forEach(function (st) {
+      if (st.op !== "combine" || badPart) return;
+      (st.parts || []).forEach(function (s) {
+        var cp = PRO.combinePart(s);
+        if (badPart || cp.doc) return;
+        if (!cp.path || (!/^local:/i.test(cp.path) && !PRO.normPath(cp.path))) badPart = "combine: each part is doc:<name> or a file on the orOS disk (as files_list shows it) or local:<root>/…: " + String(s).slice(0, 120);
+        else if (!PRO.PIC.test(cp.path) && !/\.(pdf|sla|sla\.gz|idml)$/i.test(cp.path)) badPart = "combine: a file part is a picture or a .pdf, .sla or .idml: " + String(s).slice(0, 120);
+      });
+    });
+    if (badPart) return { ok: false, err: badPart };
+    if (steps.some(function (st) { return st.op === "place" && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "place: path is a file on the orOS disk (/internal/… or as files_list shows it) or local:<root>/…" };
+    if (steps.some(function (st) { return st.op === "place" && !PRO.PIC.test(String(st.path).trim()); })) return { ok: false, err: "place: path is a picture file (.jpg, .png, .webp, .gif, .tif or the other kinds images takes)" };
+    // E5: a focal point or an offset, not both; alt is one picture's
+    var picBad = "";
+    steps.forEach(function (st) {
+      if (st.op !== "picture" || picBad) return;
+      var fx = st.focal_x >= 0, fy = st.focal_y >= 0, off = st.offset_x > -9999 || st.offset_y > -9999;
+      if (fx !== fy) picBad = "picture: give focal_x and focal_y together (0-100 % of the picture from its left and top)";
+      else if (fx && off) picBad = "picture: a focal point or offset_x/offset_y, not both";
+      else if ((fx || off || st.scale_pct > 0) && (st.fit || st.half)) picBad = "picture: scale_pct, offset and focal place the picture themselves; leave fit and half out";
+      else if (st.alt && st.noalt) picBad = "picture: alt or noalt, not both";
+      else if (st.alt && st.decorative === "on") picBad = "picture: a decorative picture has no alt";
+      else if ((st.alt || st.noalt) && !st.frame) picBad = "picture: alt needs frame (the description belongs to one picture)";
+    });
+    if (picBad) return { ok: false, err: picBad };
+    if (steps.some(function (st) { return st.op === "picture" && st.path && !st.frame; })) return { ok: false, err: "picture with path needs frame (the ids of the picture frames whose file it replaces)" };
+    if (steps.some(function (st) { return st.op === "picture" && st.path && !/^local:/i.test(String(st.path).trim()) && !PRO.normPath(st.path); })) return { ok: false, err: "picture: path is a file on the orOS disk (/internal/… or as files_list shows it) or local:<root>/…" };
+    if (steps.some(function (st) { return st.op === "picture" && st.path && !PRO.PIC.test(String(st.path).trim()); })) return { ok: false, err: "picture: path is a picture file (.jpg, .png, .webp, .gif, .tif or the other kinds images takes)" };
     if (steps.some(function (st) { return st.op === "retext" && !st.frame && !st.story; })) return { ok: false, err: "retext needs frame or story" };
     if (steps.some(function (st) { return st.op === "table" && !st.frame && !st.story; })) return { ok: false, err: "table needs frame or story" };
     if (steps.some(function (st) { return st.op === "addfont" && st.source === "free" && !st.family; })) return { ok: false, err: "addfont source free needs family (a Fontsource family name, e.g. Carlito)" };
@@ -293,6 +487,77 @@
     return { ok: true, steps: steps };
   }
 
+  // a GREP style's rule (LY-W5a: compiles with g u, never matches "")
+  function grepOk(re) {
+    try { var rx = new RegExp(re, "gu"); return !rx.test("") && !new RegExp(re, "u").test(""); } catch (e) { return false; }
+  }
+  // charstyle (E4): the character style `style` on every `find` (cs:
+  // same case, word: whole words) in a story (story, a frame's) or all;
+  // remove: the words lose their character style (only `style` when
+  // given), or without find every run loses `style` → runs changed
+  function applyCharStyle(doc, st, env, now) {
+    var cs = st.style ? PRO.styleNamed(doc.cstyles, st.style) : null;
+    if (st.style && !cs) { if (env.notes && env.notes.indexOf("noStyle") < 0) env.notes.push("noStyle"); return 0; }
+    var sid = st.story || "";
+    if (!sid && st.frame) { var fr = M.find(doc.items, st.frame); if (!fr || fr.t !== "text") return 0; sid = fr.story; }
+    var rx = null;
+    if (st.find) {
+      var esc = String(st.find).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (st.word) esc = "(?<![\\p{L}\\p{N}_])" + esc + "(?![\\p{L}\\p{N}_])";
+      rx = new RegExp(esc, "gu" + (st.cs ? "" : "i"));
+    }
+    var n = 0;
+    (doc.stories || []).forEach(function (story) {
+      if (sid && story.id !== sid) return;
+      var k = 0;
+      (story.paras || []).forEach(function (p) {
+        var runs = p.runs || [], out = [];
+        if (!rx) {
+          runs.forEach(function (r) { if (r.cs === cs.id) { var c = JSON.parse(JSON.stringify(r)); delete c.cs; out.push(c); k++; } else out.push(r); });
+          if (k) p.runs = out;
+          return;
+        }
+        var i = 0;
+        while (i < runs.length) {
+          if (typeof runs[i].t !== "string") { out.push(runs[i]); i++; continue; }
+          var j = i, txt = "", starts = [];
+          while (j < runs.length && typeof runs[j].t === "string") { starts.push(txt.length); txt += runs[j].t; j++; }
+          var hits = [], m;
+          rx.lastIndex = 0;
+          while ((m = rx.exec(txt))) { if (!m[0].length) { rx.lastIndex++; continue; } hits.push([m.index, m.index + m[0].length]); }
+          for (var q = i; q < j; q++) {
+            var r = runs[q], rs = starts[q - i], re = rs + r.t.length, cuts = [rs, re];
+            var keep = r.ext && (r.ext.fn || r.ext.xr || r.ext.del);
+            hits.forEach(function (h) { if (h[0] > rs && h[0] < re) cuts.push(h[0]); if (h[1] > rs && h[1] < re) cuts.push(h[1]); });
+            cuts = cuts.filter(function (v, x, a) { return a.indexOf(v) === x; }).sort(function (a, b) { return a - b; });
+            for (var c = 0; c + 1 < cuts.length; c++) {
+              var x0 = cuts[c], x1 = cuts[c + 1], hit = hits.some(function (h) { return x0 >= h[0] && x1 <= h[1]; });
+              var piece = JSON.parse(JSON.stringify(r));
+              piece.t = r.t.slice(x0 - rs, x1 - rs);
+              if (hit && !keep) {
+                var was = piece.cs || "";
+                if (st.remove) { if (!cs || piece.cs === cs.id) delete piece.cs; }
+                else piece.cs = cs.id;
+                if ((piece.cs || "") !== was) k++;
+              }
+              if (piece.t.length) out.push(piece);
+            }
+          }
+          i = j;
+        }
+        if (JSON.stringify(out) !== JSON.stringify(runs)) p.runs = out;
+      });
+      if (k) { story.h = [story.m].concat(story.h || []).slice(0, 20); M.touch(story, now); n += k; }
+    });
+    if (n) doc.m = Math.max(now, (doc.m || 0) + 1);
+    return n;
+  }
+  // Publishing's titles (read only, for barcode's ISBN) where the
+  // Assistant and Layout run; null in Node
+  function pubData() {
+    if (node || !root.localStorage) return null;
+    try { return JSON.parse(root.localStorage.getItem("oros-publish-data") || "null"); } catch (e) { return null; }
+  }
   // ---------- 2. Applying ----------
   function apply(doc, st, env) {
     env = env || {};
@@ -327,6 +592,26 @@
     if (st.op === "frame") return PRO.addFrame(doc, st, now, env.idf) ? 1 : 0;
     if (st.op === "retext") return PRO.setStory(doc, st, now);
     if (st.op === "table") return PRO.addTable(doc, st, now);
+    if (st.op === "swatch") return PRO.setSwatch(doc, st, now);
+    if (st.op === "comment") return PRO.setComment(doc, st, now, env.notes, env.idf);
+    if (st.op === "charstyle") return applyCharStyle(doc, st, env, now);
+    if (st.op === "setup") return PRO.setSetup(doc, st, now, env.pub !== undefined ? env.pub : pubData(), env.notes);
+    if (st.op === "overprint") return PRO.setOverprint(doc, st, now, env.notes);
+    if (st.op === "edition") {
+      if (st.act === "list" || st.act === "export") return 0;   // list: answered at once; export: Layout makes the file (proassist.js)
+      return PRO.setEdition(doc, st, now, { docs: env.docs, pub: env.pub !== undefined ? env.pub : pubData() }, env.notes);
+    }
+    if (st.op === "shape") { var shp = PRO.addShape(doc, st, now, env.idf); if (!shp && env.notes && env.notes.indexOf("noPage") < 0) env.notes.push("noPage"); return shp ? 1 : 0; }
+    if (st.op === "barcode") {
+      var bc = PRO.placeBarcode(doc, st, now, { pub: env.pub !== undefined ? env.pub : pubData() }, env.idf);
+      if (bc.note && env.notes && env.notes.indexOf(bc.note) < 0) env.notes.push(bc.note);
+      return bc.n;
+    }
+    if (st.op === "changes") return PRO.settleChanges(doc, st, now);
+    // versions: list and compare change nothing; restore with the
+    // version Layout read (env.vdoc, assist.js; false = not found),
+    // 1 before Layout reads it
+    if (st.op === "versions") return st.act !== "restore" ? 0 : env.vdoc ? PRO.restoreInto(doc, env.vdoc, now) : env.vdoc === false ? 0 : 1;
     if (st.op === "index") return applyIndex(doc, st, env, now);
     if (st.op === "symbol") return applySymbol(doc, st, env, now);
     if (st.op === "alternate") return applyAlternate(doc, st, env, now);
@@ -358,7 +643,14 @@
     if (st.op === "picture") {
       var fids = st.frame ? String(st.frame).split(/[\s,]+/).filter(Boolean) : [];
       if (!fids.length && !st.pages) return 0;
-      return PRO.setPicture(doc, fids, st.pages ? S.pageTest(st.pages) : null, { flip: st.flip, corner: st.corner >= 0 ? st.corner * PT_PER_MM : -1, fit: st.fit, adj: pictureAdj(st), half: st.half }, now);
+      // LY-PICSWAP: env.pic, the new file Layout read and stored (proassist.js)
+      var swapped = 0;
+      if (st.path) {
+        if (!env.pic) swapped = fids.filter(function (id) { var x = M.find(doc.items, id); return x && x.t === "img" && !x.lock; }).length;
+        else swapped = PRO.swapPicture(doc, fids, env.pic, env.fills || null, now);
+        if (!env.pic) return swapped;
+      }
+      return swapped + PRO.setPicture(doc, fids, st.pages ? S.pageTest(st.pages) : null, pictureSet(st), now);
     }
     if (st.op === "link") return applyLink(doc, st, env, now);
     if (st.op === "masterfield") {
@@ -378,6 +670,36 @@
       if (cm) { cx.cm = cm; cx.icc = ic; } else { delete cx.cm; delete cx.icc; }
       doc.m = Math.max(now, (doc.m || 0) + 1);
       return 1;
+    }
+    if (st.op === "combine") {
+      // env.parts: per part the pictures Layout read and the pages it drew (proassist.js);
+      // doc: parts are found here, among the documents (never this one)
+      var segs = [], want = 0;
+      (st.parts || []).forEach(function (s, i) {
+        var cp = PRO.combinePart(s);
+        if (cp.doc) {
+          var q = norm(cp.doc), all = (env.docs || []).filter(function (d) { return d && d.id !== doc.id && !d.del && !M.needsNewer(d) && Array.isArray(d.pages); });
+          var src = all.filter(function (d) { return norm(d.name) === q; })[0] || all.filter(function (d) { return norm(d.name).indexOf(q) >= 0; })[0];
+          if (!src) { if (env.notes && env.notes.indexOf("noDoc") < 0) env.notes.push("noDoc"); return; }
+          var ord = M.pagesInOrder(src), lo = cp.from - 1, hi = cp.to ? cp.to : ord.length;
+          var ids = ord.slice(lo, hi).map(function (p) { return p.id; });
+          want += ids.length;
+          segs.push({ src: src, ids: ids });
+        } else {
+          var got = env.parts && env.parts[i];
+          want += got ? got.length : (cp.to ? cp.to - cp.from + 1 : 1);
+          if (got) segs.push({ pics: got });
+        }
+      });
+      if (!env.parts) return want;
+      return PRO.combinePages(doc, segs, st, now, env.idf);
+    }
+    if (st.op === "place") {
+      // LY-PLACE: env.pic, the picture Layout read and stored (proassist.js)
+      if (!env.pic) return M.pagesInOrder(doc)[(st.page || 1) - 1] ? 1 : 0;
+      var pid = PRO.placeFree(doc, st, env.pic, now, env.idf);
+      if (!pid && env.notes && env.notes.indexOf("noPage") < 0) env.notes.push("noPage");
+      return pid ? 1 : 0;
     }
     if (st.op === "placepage") {
       // env.page: the page Layout drew and stored (proassist.js)
@@ -581,14 +903,34 @@
   // What a list of commands would change, on copies: { n, d, per[{id,
   // name, n}], cut: 0, notes[] }. Black and white counts the pictures
   // it would change (their copies are made when Layout applies it).
+  // LY-DELREAL (Δ3, Chris 2026-11-29): what a change removes, counted as
+  // the owner sees it: frames with something in them (a text frame whose
+  // story is empty, an empty picture frame, a guide or an empty page is
+  // not a thing); the Assistant and the orOS Gate ask before removing
+  // more than 5, never for empty pages alone.
+  function realGone(before, after) {
+    var left = {};
+    (after.items || []).forEach(function (it) { left[it.id] = 1; });
+    var stories = {};
+    (before.stories || []).forEach(function (s) { stories[s.id] = s; });
+    return (before.items || []).filter(function (it) {
+      if (left[it.id]) return false;
+      if (it.t === "text") {
+        var s = stories[it.story];
+        return !!(s && (s.paras || []).some(function (p) { return (p.runs || []).some(function (r) { return r && typeof r.t === "string" && r.t.trim(); }); }));
+      }
+      if (it.t === "img") return !!it.a;
+      return true;
+    }).length;
+  }
   function preview(data, ids, steps) {
-    var docs = docsOf(data), out = { n: 0, d: 0, per: [], cut: 0, made: 0, files: 0, notes: [] };
+    var docs = docsOf(data), out = { n: 0, d: 0, per: [], cut: 0, made: 0, files: 0, notes: [], rm: 0 };
     // cancel changes no document: it stops the run that holds Layout
     if (steps.length && steps[0].op === "cancel") { out.ctl = 1; return out; }
     if (steps.length && steps[0].op === "create") {
       var nd = PRO.makeDoc(steps[0], 1), k0 = 0;
       out.made = 1;
-      steps.slice(1).forEach(function (st) { if (st.op === "thumbs") out.files++; else k0 += apply(nd, st, { now: 1, notes: out.notes, grey: {}, docs: docs }); });
+      steps.slice(1).forEach(function (st) { if (st.op === "thumbs" || (st.op === "edition" && st.act === "export")) out.files++; else k0 += apply(nd, st, { now: 1, notes: out.notes, grey: {}, docs: docs }); });
       out.n = k0;
       out.per.push({ id: "", name: steps[0].title || "", n: k0 });
       return out;
@@ -599,7 +941,7 @@
       if (ad.err) { out.notes.push(ad.err === "one" ? "altOne" : "altBad"); return out; }
       var k1 = 0;
       out.made = 1;
-      steps.slice(1).forEach(function (st) { if (st.op === "thumbs") out.files++; else k1 += apply(ad, st, { now: 1, notes: out.notes, grey: {}, docs: docs }); });
+      steps.slice(1).forEach(function (st) { if (st.op === "thumbs" || (st.op === "edition" && st.act === "export")) out.files++; else k1 += apply(ad, st, { now: 1, notes: out.notes, grey: {}, docs: docs }); });
       out.n = k1;
       out.per.push({ id: "", name: ad.name || "", n: k1 });
       return out;
@@ -611,10 +953,11 @@
       var w = JSON.parse(JSON.stringify(src)), k = 0, grey = {};
       steps.forEach(function (st) {
         if (st.op === "grey") S.greyAssets(w, st).forEach(function (a) { grey[a] = a + "~"; });
-        if (st.op === "thumbs") { out.files++; return; }
+        if (st.op === "thumbs" || (st.op === "edition" && st.act === "export")) { out.files++; return; }
         if (st.op === "version") { if (out.notes.length < 40) out.notes.push("version saved first: " + st.name); return; }
         k += apply(w, st, { now: 1, notes: out.notes, grey: grey, docs: docs });
       });
+      out.rm += realGone(src, w);
       out.n += k;
       if (k) out.d++;
       out.per.push({ id: id, name: src.name || "", n: k });
@@ -691,7 +1034,7 @@
     return o;
   }
 
-  var api = { houseIn: houseIn, fontVars: fontVars, altMake: altMake, isAltMake: isAltMake, CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS, check: check, apply: apply, targets: targets, preview: preview, outline: outline };
+  var api = { houseIn: houseIn, fontVars: fontVars, altMake: altMake, isAltMake: isAltMake, CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS, check: check, apply: apply, targets: targets, preview: preview, realGone: realGone, outline: outline };
   if (node) module.exports = api;
   else root.LayoutCommands = api;
 })(typeof window !== "undefined" ? window : this);

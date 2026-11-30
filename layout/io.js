@@ -1737,7 +1737,7 @@
     if (!doc) return Promise.resolve(0);
     // empty frames, and frames whose Scribus picture was stored smaller
     // than its original before 7.96.01 (LY_SLA.shrunk): placed again
-    var fill = function (it) { return it.t === "img" && it.nm && (!it.a || !!(window.LY_SLA && window.LY_SLA.shrunk(it, A.MAX_SIDE))); };
+    var fill = function (it) { return it.t === "img" && it.nm && (!it.a || !!(window.LY_SLA && window.LY_SLA.shrunk(it, A.OLD_SIDE))); };
     doc.items.forEach(function (it) { if (fill(it) && byName[nameKey(it.nm)]) want[nameKey(it.nm)] = byName[nameKey(it.nm)]; });
     Object.keys(want).forEach(function (k) {
       chain = chain.then(function () { return A.importFile(want[k]); }).then(function (r) { got[k] = r; }, function () {});

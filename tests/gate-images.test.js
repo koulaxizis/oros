@@ -5,6 +5,7 @@
 // or the Assistant.
 // Run: node --test tests/
 const test = require("node:test");
+test.before(async () => { (await import("../relay/gate.js")).GATE_LIMITS.liveMs = 0; }); // GATE-LIVE: closed answers at once here (tests/gate-live.test.js tests the wait)
 const assert = require("node:assert/strict");
 const fs = require("fs"), path = require("path");
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
@@ -66,7 +67,7 @@ test("at most 3 pictures per answer; only files_read; never the apps that are ne
 
 test("wiring: only an open device's answer, taken out at once; nothing stored", () => {
   const src = read("relay/gate.js");
-  assert.match(src, /let ans = await this\.ask\(p\.name, args\);\n.*\n    const pics = ans && ans\.ok === true && !ans\.e \? gateImages\(p\.name, args, ans\.img\) : \{ imgs: \[\], dropped: 0 \};\n    if \(ans && ans\.img !== undefined\) delete ans\.img;/);
+  assert.match(src, /let ans = await this\.ask\(p\.name, args\);\n(?:.*\n){1,3}    const pics = ans && ans\.ok === true && !ans\.e \? gateImages\(p\.name, args, ans\.img\) : \{ imgs: \[\], dropped: 0 \};\n    if \(ans && ans\.img !== undefined\) delete ans\.img;/);
   assert.match(src, /toolText\(typeof ans\.c === "string" \? ans\.c : "", false, ans\.who, pics\.imgs\.concat\(imgNote\(pics\.dropped\)\)\)/);
   assert.equal((src.match(/pics\.imgs/g) || []).length, 1, "the pictures go only into the answer");
   // the device sends at most 3 from files_read, within the answer's room

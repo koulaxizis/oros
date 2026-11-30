@@ -291,7 +291,7 @@ test("wiring: Photo Lab applies and undoes through assist.js; the Assistant load
   // the Assistant: Photo Lab's source is the disk, loaded before the card counts
   const asst = read("assistant/assistant.js");
   assert.match(asst, /photolab: \{ mod: "PhotoLabCommands", data: "oros-photolab-data", prefs: "oros-photolab-prefs", disk: 1 \}/);
-  assert.match(asst, /return editLoadFor\(app, args\)\.then\(function \(\) \{ return proposeEditNow/);
+  assert.match(asst, /return editLoadFor\(app, args\)\.then\(function \(\) \{\n\s+var vr = lyVersionsRead\(args, apps\);[\s\S]{0,400}?return proposeEditNow\(c, args, apps\);/);
   assert.match(read("assistant/index.html"), /<script src="\.\.\/photolab\/commands\.js/);
   assert.ok(read("sw.js").indexOf('"photolab/commands.js"') > 0 && read("sw.js").indexOf('"photolab/assist.js"') > 0);
 });

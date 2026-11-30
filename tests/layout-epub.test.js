@@ -43,7 +43,8 @@ test("a novel: files, reading order, chapters, headings and the page-list", asyn
   assert.match(all, /<h1 id="h1" class="ps-hspart">/);
   assert.match(all, /<h2 id="h1" class="ps-chap">/);
   assert.match(all, /<h3 id="h2" class="ps-sub">Το λιμάνι<\/h3>/);
-  assert.match(all, /<span class="cs-name">Μαρία<\/span>/);
+  // E4: all caps are written as capitals (Greek without accents in every reading system)
+  assert.match(all, /<span class="cs-name">ΜΑΡΙΑ<\/span>/);
   assert.match(all, /χαμογέλασε<sup>1<\/sup>/);
   assert.match(all, /<em>Στο λιμάνι είχε <\/em><strong>πολύ<\/strong> κόσμο &amp; φασαρία &lt;όπως πάντα&gt;\.<br\/>Μια νέα γραμμή\./);
   assert.match(all, /<ul class="ps-li">\n<li>ψωμί<\/li>\n<li>ελιές<\/li>\n<\/ul>/);

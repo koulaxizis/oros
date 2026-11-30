@@ -269,6 +269,147 @@
     if (/^qwen3(:|$)/.test(m)) return { nt: 0, vis: 0 };
     return null;
   }
+  // ---------- 2a. A lean request for a model on the user's computer (AS-LOCAL-CTX) ----------
+  // Every tool of every app is about 60,000 tokens. A local server
+  // reads far less at once (Ollama on a processor: 4,096 tokens unless
+  // told otherwise) and cuts the rest without a word, and a processor
+  // reads about 50 tokens a second; Chris's 2026-11-29 report: a
+  // Kanban question cut from 60,117 to 2,050 tokens and no answer.
+  // So a local model gets the tools of the apps the conversation
+  // names (else LOCAL_DEFAULT), the change and add tools trimmed to
+  // those apps, and none of the big optional ones nobody asked for.
+  var LOCAL_DEFAULT = ["todo", "calendar", "notes", "kanban", "budget", "contacts"];
+  // Words (folded: lower case, no accents) that name an app besides
+  // its id and its name in the interface language.
+  var LOCAL_ALIASES = {
+    todo: ["to-do", "εργασι", "aufgabe"], calendar: ["ημερολογ", "ραντεβου", "kalender", "termin"],
+    notes: ["σημειωσ", "notiz"], kanban: ["καρτ"], budget: ["προυπολογ", "εξοδ", "εσοδ", "ausgabe"],
+    contacts: ["επαφ", "kontakt"], crm: ["πελατ", "kunde"], bookmarks: ["σελιδοδεικ", "lesezeichen"],
+    invoices: ["τιμολογ", "rechnung"], files: ["αρχει", "datei"], layout: ["σελιδοποι"],
+    library: ["βιβλιοθηκ"], meals: ["συνταγ", "rezept"], timesheet: ["ωρες", "ωρολογ"],
+    newsletter: ["ενημερωτικ"], automations: ["αυτοματισ"], writer: ["εγγραφ"]
+  };
+  function fold(s) {
+    s = String(s || "").toLowerCase();
+    try { s = s.normalize("NFD").replace(/[̀-ͯ]/g, ""); } catch (e) {}
+    return s.replace(/ς/g, "σ");
+  }
+  // texts: what the user wrote; apps: [{ id, name }] → the ids named.
+  function localFocus(texts, apps) {
+    var hay = " " + fold((texts || []).join(" \n ")) + " ";
+    var out = [];
+    (apps || []).forEach(function (a) {
+      if (!a || !a.id) return;
+      var words = [a.id, a.name].concat(LOCAL_ALIASES[a.id] || []).map(fold).filter(function (w) { return w.length >= 3; });
+      var hit = words.some(function (w) {
+        var i = hay.indexOf(w);
+        // a word, or the start of one ("καρτες" for "καρτ")
+        while (i >= 0) {
+          if (!/[a-z0-9α-ω]/.test(hay.charAt(i - 1))) return true;
+          i = hay.indexOf(w, i + 1);
+        }
+        return false;
+      });
+      if (hit && out.indexOf(a.id) < 0) out.push(a.id);
+    });
+    return out;
+  }
+  // The apps a local turn works with: those named, else the everyday ones.
+  function localApps(texts, apps) {
+    var f = localFocus(texts, apps);
+    if (f.length) return f;
+    return (apps || []).map(function (a) { return a.id; }).filter(function (id) { return LOCAL_DEFAULT.indexOf(id) >= 0; });
+  }
+  // "todo, kanban, contacts (tags): …" → ["todo", "kanban", "contacts"];
+  // "New title (…)" → [] (it is for every app).
+  function leadApps(desc, known) {
+    var m = /^([a-z_, \/]{2,80}?)(?: \([^)]*\))?:/.exec(String(desc || ""));
+    if (!m) return [];
+    return m[1].split(/[, \/]+/).filter(function (w) { return known[w]; });
+  }
+  // change_item and create_items trimmed to the apps in ids: the other
+  // apps' parts of the description and the fields only they take go.
+  function leanTool(t, ids) {
+    var c = JSON.parse(JSON.stringify(t));
+    var known = {}, keep = {};
+    ids.forEach(function (id) { keep[id] = 1; });
+    var d = c.description, k = d.indexOf("Apps and actions: ");
+    if (k >= 0) {
+      var e = d.lastIndexOf(". Never guess");
+      if (e < k) e = d.length;
+      var segs = d.slice(k + 18, e).split(" · ");
+      segs.forEach(function (s) { var m = /^([a-z]+)/.exec(s); if (m) known[m[1]] = 1; });
+      var kept = segs.filter(function (s) { var m = /^([a-z]+)/.exec(s); return !m || keep[m[1]]; });
+      c.description = d.slice(0, k + 18) + kept.join(" · ") + d.slice(e);
+    }
+    var props = c.params && c.params.properties;
+    if (props && props.app && Array.isArray(props.app["enum"])) {
+      props.app["enum"].forEach(function (id) { known[id] = 1; });
+      props.app["enum"] = props.app["enum"].filter(function (id) { return keep[id]; });
+    }
+    function prune(p) {
+      if (!p) return;
+      Object.keys(p).forEach(function (n) {
+        var apps = leadApps(p[n] && p[n].description, known);
+        if (apps.length && !apps.some(function (a) { return keep[a]; })) delete p[n];
+      });
+    }
+    prune(props);
+    if (props && props.items && props.items.items) prune(props.items.items.properties);
+    if (props && props.changes && props.changes.items) prune(props.changes.items.properties);
+    return c;
+  }
+  // app_summary: "…device: budget (…), timesheet (…), … . automations
+  // lists …" keeps the parts of the apps in ids (and the sentences
+  // that are not about another app).
+  function leanSummary(t, ids) {
+    var c = JSON.parse(JSON.stringify(t)), keep = {}, known = {};
+    ids.forEach(function (id) { keep[id] = 1; });
+    var d = c.description, k = d.indexOf(": ");
+    if (k < 0) return c;
+    var segs = [], depth = 0, from = k + 2, end = d.length;
+    for (var i = from; i < d.length; i++) {
+      var ch = d.charAt(i);
+      if (ch === "(") depth++;
+      else if (ch === ")") depth--;
+      else if (depth === 0 && ch === "," && d.charAt(i + 1) === " ") { segs.push(d.slice(from, i)); from = i + 2; }
+      else if (depth === 0 && ch === "." && (d.charAt(i + 1) === " " || i === d.length - 1)) { end = i; break; }
+    }
+    segs.push(d.slice(from, end));
+    segs.forEach(function (s) { var m = /^([a-z]+)/.exec(s); if (m) known[m[1]] = 1; });
+    var kept = segs.filter(function (s) { var m = /^([a-z]+)/.exec(s); return !m || keep[m[1]]; });
+    // a sentence that starts in lower case starts with an app id
+    var tail = d.slice(end).split(/(?<=\.) (?=[a-z])/).filter(function (s) {
+      var m = /^([a-z]+) /.exec(s);
+      if (m) known[m[1]] = 1;
+      return !m || keep[m[1]];
+    }).join(" ");
+    c.description = d.slice(0, k + 2) + kept.join(", ") + (/^\./.test(tail) ? "" : ".") + (tail.charAt(0) === "." ? tail : " " + tail);
+    var props = c.params && c.params.properties;
+    if (props) Object.keys(props).forEach(function (n) {
+      var apps = leadApps(props[n] && props[n].description, known);
+      if (apps.length && !apps.some(function (a) { return keep[a]; })) delete props[n];
+    });
+    return c;
+  }
+  function leanTools(tools, ids) {
+    ids = ids || [];
+    return (tools || []).map(function (t) {
+      if (t && (t.name === "change_item" || t.name === "create_items")) return leanTool(t, ids);
+      if (t && t.name === "app_summary") return leanSummary(t, ids);
+      return t;
+    }).filter(function (t) { return !(t && t.name === "list_fonts" && ids.indexOf("layout") < 0); });
+  }
+  // About how many tokens a request is (Greek and JSON: ~2.5 characters each).
+  function estTokens(x) {
+    var s = typeof x === "string" ? x : JSON.stringify(x || "");
+    return Math.ceil(s.length / 2.5);
+  }
+  // A local server that read much less than was sent cut the request.
+  function localCut(sent, read) {
+    return read > 0 && sent > 0 && read < sent * 0.6;
+  }
+
   // Web search services that take a key of their own (section 3e).
   var KEY_EXTRA = ["tavily", "stability", "horde"];   // stability, horde: image AI (imgai.js)
   var KEY_IDS = PROV_IDS.concat(KEY_EXTRA);
@@ -580,12 +721,15 @@
   // used tools or cards, brief: a Briefing }
   var NEED_ACT = /\b(add|create|make|new|remind|schedule|book|set up|change|edit|update|rename|move|delete|remove|mark|save|send|log|track|plan)\b|πρόσθ|προσθ|φτιάξ|δημιούργ|κλείσε|όρισε|θύμισ|υπενθύμ|άλλαξ|διόρθωσ|μετακίν|μετονόμ|σβήσ|διάγραψ|σημείωσ|αποθήκευσ|βάλε|καταχώρ|στείλ|προγραμμάτισ|hinzuf|füge|erstell|erinner|änder|lösch|verschieb|speicher|eintrag|trag .* ein|plane/i;
   var NEED_WEB = /\b(search|look up|google|latest|news|today|tonight|price|weather|score|who won|current)\b|ψάξ|ψάχ|βρες|αναζήτ|ειδήσ|νέα |σήμερα|απόψε|τιμή|καιρ|ποιος κέρδισε|τρέχουσ|such|aktuell|nachricht|heute|preis|wetter/i;
+  // Greek typed with or without accents (folded: lower case, no
+  // accents, σ for ς), and the verbs NEED_ACT leaves out (AS-LOCAL-CTX).
+  var NEED_ACT_EL = /προσθ|φτιαξ|δημιουργ|κλεισε|ορισε|θυμισ|υπενθυμ|αλλαξ|διορθωσ|μετακιν|μεταφερ|μετεφερ|μετονομ|σβησ|διαγραψ|διεγραψ|αφαιρεσ|βγαλε|σημειωσε|αποθηκευσ|βαλε|καταχωρ|στειλ|προγραμματισ|ενημερωσ|ολοκληρωσ|τσεκαρ|ακυρωσ|αρχειοθετ|κανε το|κανε τισ|κανε τα|κανε την|κανε τον/;
   function needsTools(text, o) {
     o = o || {};
     if (o.brief) return false;
     if (o.prev) return true;
     var t = String(text || "");
-    if (NEED_ACT.test(t)) return true;
+    if (NEED_ACT.test(t) || NEED_ACT_EL.test(fold(t))) return true;
     return !!o.web && NEED_WEB.test(t);
   }
   // The provider for one call: the first in chainOrder(d) that is
@@ -1509,7 +1653,8 @@
       }
     });
     var body = { model: model, messages: messages, stream: true };
-    if (PROVIDERS[pid].usage) body.stream_options = { include_usage: true };
+    // Ollama tells how much it read too (AS-LOCAL-CTX: a cut request).
+    if (PROVIDERS[pid].usage || (PROVIDERS[pid].local && /:11434(\/v1)?$/.test(provBase(pid, conf)))) body.stream_options = { include_usage: true };
     // Quick answers (conf.fast, a local server): the model answers
     // without thinking first, which on a processor saves most of the
     // wait (Ollama and others take reasoning_effort "none").
@@ -3374,10 +3519,112 @@
       shop: { type: "string", description: "The shop's name or address, only when the user has several shops." } },
       required: ["query"] }
   };
+  // AS-SHOP W2 (Chris 2026-11-29, parity card «Ναι, με κάρτα Εφαρμογή»):
+  // orders, sales, coupons and new draft products of the same shop.
+  // Reads go through the Shop app's consent; every change through a
+  // card and Apply. No customer's name, address, e-mail or phone.
+  var SHOP_ARG = { type: "string", description: "The shop's name or address, only when the user has several shops." };
+  var TOOL_SHOP_ORDERS = {
+    name: "shop_orders",
+    description: "Read orders of the user's own online shop (WooCommerce): one order by its number, or the newest 50, optionally by status and from a day on. " +
+      "Each order comes with its number, status, date, total, tax, shipping, discount, payment method, paid / completed dates and lines (product, quantity, total); " +
+      "the customer's name, address, e-mail and phone are never given (do not ask for them).",
+    params: { type: "object", properties: {
+      order: { type: "string", description: "An order number, for that one order." },
+      status: { type: "string", "enum": ["any", "pending", "processing", "on-hold", "completed", "cancelled", "refunded", "failed"] },
+      after: { type: "string", description: "Only orders made on or after this day, YYYY-MM-DD." },
+      shop: SHOP_ARG } }
+  };
+  var TOOL_SHOP_ORDER_CHANGE = {
+    name: "shop_order_change",
+    description: "Change one order of the user's own online shop: its status, and/or add a note. A private note is seen only in the shop; " +
+      "note_to_customer true sends the note to the customer by e-mail (say so to the user). The shop may e-mail the customer about a status too " +
+      "(e.g. completed) and a cancelled or refunded status may put stock back, as when the owner does it in WooCommerce; refunding money is not done here. " +
+      "The user sees the change (before → after) and must press Apply. Undo puts the old status back while the shop still shows the new one; a note stays.",
+    params: { type: "object", properties: {
+      order: { type: "string", description: "The order number." },
+      status: { type: "string", "enum": ["pending", "processing", "on-hold", "completed", "cancelled", "refunded", "failed"] },
+      note: { type: "string", description: "A note on the order, at most 1000 characters." },
+      note_to_customer: { type: "boolean", description: "true: the customer gets the note by e-mail." },
+      shop: SHOP_ARG },
+      required: ["order"] }
+  };
+  var TOOL_SHOP_SALES = {
+    name: "shop_sales",
+    description: "The user's own online shop's sales between two days (at most 400 days), from WooCommerce's own reports: total and net sales, orders, items, " +
+      "tax, shipping, refunds, discounts, and the best sellers (product and quantity).",
+    params: { type: "object", properties: {
+      from: { type: "string", description: "The first day, YYYY-MM-DD." },
+      to: { type: "string", description: "The last day, YYYY-MM-DD." },
+      shop: SHOP_ARG },
+      required: ["from", "to"] }
+  };
+  var TOOL_SHOP_COUPONS = {
+    name: "shop_coupons",
+    description: "Look up a coupon of the user's own online shop by its code: type, amount, end date, how often it was used and its limits.",
+    params: { type: "object", properties: {
+      code: { type: "string", description: "The coupon's code, e.g. WINTER10." },
+      shop: SHOP_ARG },
+      required: ["code"] }
+  };
+  var TOOL_SHOP_COUPON_CREATE = {
+    name: "shop_coupon_create",
+    description: "Make new coupons in the user's own online shop (1 to 10): a code, a percentage or a fixed amount off the cart, the last day it works, " +
+      "and optionally a minimum order, usage limits and individual use. An existing coupon is never changed or deleted here (a code the shop has is refused). " +
+      "The user sees every coupon on a card and must press Apply; there is no Undo (the owner removes a coupon in WooCommerce).",
+    params: { type: "object", properties: {
+      coupons: { type: "array", minItems: 1, maxItems: 10, items: { type: "object", properties: {
+        code: { type: "string", description: "3 to 40 letters, digits, - or _." },
+        discount_type: { type: "string", "enum": ["percent", "fixed_cart"], description: "percent (default) or a fixed amount off the cart." },
+        amount: { type: "string", description: "e.g. \"10\" (10% or 10 in the shop's currency)." },
+        expires: { type: "string", description: "The last day it works, YYYY-MM-DD." },
+        minimum_amount: { type: "string", description: "The smallest order it works for, e.g. \"30\"." },
+        usage_limit: { type: "integer", description: "How many times it may be used in all." },
+        usage_limit_per_user: { type: "integer", description: "How many times per customer." },
+        individual_use: { type: "boolean", description: "true: not together with other coupons." },
+        description: { type: "string", description: "A note for the shop owner, at most 200 characters." } },
+        required: ["code", "amount", "expires"] } },
+      shop: SHOP_ARG },
+      required: ["coupons"] }
+  };
+  var TOOL_SHOP_NEW_PRODUCT = {
+    name: "shop_new_product",
+    description: "Make a new product in the user's own online shop as a DRAFT (never published here; the owner adds pictures and publishes it in WooCommerce): " +
+      "name, and optionally SKU, regular price, short description, description (simple HTML such as <p>, <strong>, <ul>) and virtual. " +
+      "A SKU the shop has already is refused. The user sees it on a card and must press Apply; there is no Undo (the owner moves the draft to the trash in WooCommerce). " +
+      "Weight, size and stock are set afterwards with shop_change.",
+    params: { type: "object", properties: {
+      name: { type: "string", description: "At most 200 characters." },
+      sku: { type: "string", description: "1 to 40 letters, digits, - or _ (e.g. the ISBN)." },
+      regular_price: { type: "string", description: "e.g. \"14.90\" (the shop's currency, no symbol)." },
+      short_description: { type: "string" },
+      description: { type: "string" },
+      virtual: { type: "boolean", description: "true: nothing is shipped (an ebook, a service)." },
+      shop: SHOP_ARG },
+      required: ["name"] }
+  };
+  var TOOL_SHOP_TEXT = {
+    name: "shop_product_text",
+    description: "Change an existing product's name, short description, description (simple HTML such as <p>, <strong>, <ul>, <a href>; " +
+      "no scripts, frames, styles or on…= attributes), status (draft, pending, private, publish), categories or tags in the user's own online shop. " +
+      "categories and tags are the whole new list (1 to 10), by the names the shop has (or ids); new ones are made in WooCommerce, not here. " +
+      "Pictures, prices and stock are not changed here (prices and stock: shop_change). The user sees before → after on a card and must press Apply. " +
+      "Undo puts the old values back while the shop still shows the new ones.",
+    params: { type: "object", properties: {
+      product: { type: "string", description: "The product: its id from shop_find (best), its SKU or its exact name." },
+      name: { type: "string", description: "At most 200 characters, plain text." },
+      short_description: { type: "string" },
+      description: { type: "string" },
+      status: { type: "string", "enum": ["draft", "pending", "private", "publish"] },
+      categories: { type: "array", minItems: 1, maxItems: 10, items: { type: "string" }, description: "The whole new list of category names (or ids)." },
+      tags: { type: "array", minItems: 1, maxItems: 10, items: { type: "string" }, description: "The whole new list of tag names (or ids)." },
+      shop: SHOP_ARG },
+      required: ["product"] }
+  };
   var TOOL_SHOP_CHANGE = {
     name: "shop_change",
     description: "Change one product (or one variation) in the user's own online shop: weight, dimensions, regular or sale price, stock. " +
-      "Only the fields given change; names, texts, pictures, status and orders never change here, and nothing is deleted. " +
+      "Only the fields given change; names, texts, status and categories change with shop_product_text, pictures and orders never here, and nothing is deleted. " +
       "Give a weight or a size with its unit (\"350 g\", \"0.35 kg\", \"21 cm\"): it is converted to the shop's unit. " +
       "The user sees exactly what would change (before → after) and must press Apply; they may refuse. The result says whether it was applied. " +
       "The card has Undo, which puts the old values back while the shop still shows the new ones.",
@@ -3927,7 +4174,7 @@
   // made on the device (PDF/X-4 with the print profile as its output
   // intent, or print / screen), saved under /internal/Layout/PDF/; the
   // report has the path, pages, boxes in mm, size and the preflight.
-  var PDF_PRESETS = ["print", "screen", "pdfx4"], PDF_MARKS = ["crop", "bleed", "reg", "bars", "info"];
+  var PDF_PRESETS = ["print", "screen", "pdfx4", "pdfx1a", "package"], PDF_MARKS = ["crop", "bleed", "reg", "bars", "info"];
   // GATE-PL10 (Chris 2026-11-22, dogfooding «Πλανόδιο», item 10): a
   // mockup picture from one of the user's mockups and a picture; Mockups
   // makes it on the device (mockups.js renderFor) and saves it under a
@@ -4006,6 +4253,8 @@
     description: "Make a print PDF of a Layout document on the device: preset pdfx4 (PDF/X-4 for the printer: the print profile Coated FOGRA39 as output intent, " +
       "TrimBox and BleedBox on every page, fonts embedded, pictures as they are), print (300 ppi) or screen (150 ppi, RGB). " +
       "bleed true takes the document's bleed (per side as set in Layout); marks crop, bleed, reg (registration), bars (colour bars), info (name, pages, date) sit outside the bleed; " +
+      "pdfx1a (PDF/X-1a: every colour and picture in the printer's CMYK, the document's own printer profile when it has one, for printers that ask for X-1a) or package (one ZIP for the printer: a PDF/X-4, the .idml and .sla, the Links folder with every picture, the Fonts folder and a report; out puts a copy in a folder of Claude's). " +
+      "edition (instead of a preset) makes one of the document's editions as Export › Editions has it (its name, or print / ebook / epub): its pages, settings and its format's ISBN (an EPUB edition is made as export_epub would). " +
       "spreads puts facing pages side by side; pages picks some (\"\" all, odd, even or positions like 1-4,9). Layout saves it under /internal/Layout/PDF/ and checks it first " +
       "(missing pictures, low resolution under 300 ppi, text that does not fit, full-page pictures that stop at the trim, an empty ISBN); you never get the file itself here. " +
       "The user gets a card and presses Make PDF; the report (path, pages, TrimBox and BleedBox in mm, size, preflight) is added to this tool's result. " +
@@ -4014,7 +4263,8 @@
       type: "object",
       properties: {
         document: { type: "string", description: "The Layout document's name, as the user calls it." },
-        preset: { type: "string", "enum": PDF_PRESETS, description: "pdfx4 for the printer (default), print, or screen." },
+        preset: { type: "string", "enum": PDF_PRESETS, description: "pdfx4 for the printer (default), pdfx1a, print, screen, or package (a ZIP for the printer)." },
+        edition: { type: "string", description: "One of the document's editions (read_in_app lists them under editions): its name, or print, ebook, epub. Its own pages and settings are used." },
         pages: { type: "string", description: "Which pages: \"\" all (default), odd, even, or positions like 1-4,9 (1 = the first page)." },
         bleed: { type: "boolean", description: "Include the bleed (default true for pdfx4 and print)." },
         marks: { type: "array", items: { type: "string", "enum": PDF_MARKS }, description: "Printer's marks, outside the bleed (default for pdfx4: crop)." },
@@ -4032,7 +4282,8 @@
     var doc = hsStr(a.document, EP_NAME);
     if (!doc) return { ok: false, err: "Give the Layout document's name (document)." };
     var preset = a.preset === undefined || a.preset === null || a.preset === "" ? "pdfx4" : a.preset;
-    if (PDF_PRESETS.indexOf(preset) < 0) return { ok: false, err: "preset is pdfx4, print or screen." };
+    if (PDF_PRESETS.indexOf(preset) < 0) return { ok: false, err: "preset is pdfx4, pdfx1a, print, screen or package." };
+    var edition = typeof a.edition === "string" ? squash(a.edition).slice(0, 60) : "";
     var pages = typeof a.pages === "string" ? a.pages.replace(/\s+/g, "").toLowerCase().slice(0, 60) : "";
     if (pages && !/^(all|odd|even|\d{1,4}(-\d{1,4})?(,\d{1,4}(-\d{1,4})?)*)$/.test(pages)) return { ok: false, err: "pages is \"\", odd, even or positions like 1-4,9." };
     var marks = {};
@@ -4049,10 +4300,11 @@
     var out = normOut(a.out);
     if (!out.ok) return out;
     out = out.list;
-    return { ok: true, doc: doc, preset: preset, pages: pages === "all" ? "" : pages, bleed: bleed ? 1 : 0, marks: marks,
+    if (edition && (pages || preset === "package")) return { ok: false, err: "edition brings its own pages and form; leave pages and preset package out." };
+    return { ok: true, doc: doc, edition: edition, preset: preset, pages: pages === "all" ? "" : pages, bleed: bleed ? 1 : 0, marks: marks,
              spreads: a.spreads === true ? 1 : 0, down: a.downsample === false ? 0 : 1, creep: Math.round(creep * 100) / 100, tagged: a.tagged === true ? 1 : 0, out: out };
   }
-  var PDF_PATH = /^\/internal\/Layout\/PDF\/[^\/]{1,200}\.pdf$/, PF_CODE = /^[a-z][a-zA-Z0-9]{0,19}$/;
+  var PDF_PATH = /^\/internal\/Layout\/(PDF\/[^\/]{1,200}\.(pdf|zip)|EPUB\/[^\/]{1,200}\.epub)$/, PF_CODE = /^[a-z][a-zA-Z0-9]{0,19}$/;
   // Layout's report → what the model gets (numbers, codes and pages only).
   function pdfReport(rep) {
     if (!isObj(rep)) return null;
@@ -4064,6 +4316,10 @@
               trim_box: box(rep.trim), bleed_box: box(rep.bleedBox) };
     if (rep.intent) o.output_intent = hsStr(rep.intent, 60);
     if (rep.pdfx) o.pdfx = hsStr(rep.pdfx, 20);
+    // E6: an edition, its ISBN, the package's files
+    if (rep.edition) { o.edition = hsStr(rep.edition, 60); o.kind = ["print", "ebook", "epub"].indexOf(rep.kind) >= 0 ? rep.kind : "print"; }
+    if (typeof rep.isbn === "string" && /^[0-9X -]{10,17}$/.test(rep.isbn)) o.isbn = rep.isbn;
+    if (Array.isArray(rep.files)) o.files = rep.files.slice(0, 200).map(function (f) { return hsStr(f, 200); });
     var pf = (Array.isArray(rep.problems) ? rep.problems : []).filter(isObj).slice(0, 80).map(function (p) {
       var e = { severity: p.sev === "err" ? "error" : "warning", code: typeof p.code === "string" && PF_CODE.test(p.code) ? p.code : "other" };
       if (p.page) e.page = Math.floor(n(p.page));
@@ -4150,7 +4406,8 @@
           app: { type: "string", "enum": apps.slice().sort() },
           designs: { type: "string", "enum": ["open", "named", "style"], description: "open (the one open in the app, the default) or named. Atelier only: style reads the user's own style (fonts by role, sizes, colours, alignment of their designs, worked out on their device) for one kind of design named in `name` (square, 4:5, 9:16, 16:9, A portrait, bookmark, banner) or, without a name, every kind; use it before making a new design in their style." },
           name: { type: "string", description: "designs named: the document's name; designs style: the kind of design." },
-          full: { type: "boolean", description: "Layout: whole paragraphs (not cut at 400 characters, for proofreading) and the preflight Layout last found, without an export." }
+          full: { type: "boolean", description: "Layout: whole paragraphs (not cut at 400 characters, for proofreading) and the preflight Layout last found, without an export." },
+          spelling: { type: "boolean", description: "Layout: also check the spelling (Greek and English dictionaries on the device, the document's own dictionary counts): spelling.words lists each flagged word with its language, count, places (story, paragraph) and suggestions." }
         },
         required: ["app"]
       }
@@ -4183,6 +4440,7 @@
     if (designs === "named" && !name) return bad("give the " + EDIT_APP[app].noun + "'s name.");
     var r = { ok: true, app: app, designs: designs, name: name };
     if (a.full === true) r.full = true;
+    if (a.spelling === true && app === "layout") r.spelling = true;
     return r;
   }
 
@@ -4698,7 +4956,9 @@
     if (opts.recipes && opts.recipes.length && share()) out.push(recipeTool(opts.recipes));
     if (opts.newsletter) out.push(TOOL_NEWSLETTER, TOOL_NL_CHECK);
     if (opts.shop) out.push(TOOL_SHOP_FIND);
+    if (opts.shop) out.push(TOOL_SHOP_ORDERS, TOOL_SHOP_SALES, TOOL_SHOP_COUPONS);   // AS-SHOP W2
     if (opts.shop === "write") out.push(TOOL_SHOP_CHANGE);   // AS-SHOP
+    if (opts.shop === "write") out.push(TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT);   // AS-SHOP W2, W3
     if (opts.cover) out.push(TOOL_COVER);
     if (opts.rules && autoCore()) out.push(TOOL_RULE);
     if (opts.github) out.push(TOOL_GITHUB);   // AS-GH
@@ -6326,6 +6586,7 @@
     WEBLLM_MODELS: WEBLLM_MODELS, webllmModel: webllmModel, WEBLLM_CHARS: WEBLLM_CHARS, webllmMessages: webllmMessages,
     LOCAL_KITS: LOCAL_KITS, KIT_IDS: KIT_IDS, TOOLS: TOOLS,
     GREEK_AI: GREEK_AI, ollamaRoot: ollamaRoot, greekSteps: greekSteps, ollamaProgress: ollamaProgress, localTraits: localTraits, toolModel: toolModel,
+    LOCAL_DEFAULT: LOCAL_DEFAULT, localFocus: localFocus, localApps: localApps, leanTools: leanTools, estTokens: estTokens, localCut: localCut,
     sysAIRead: sysAIRead, sysAIModel: sysAIModel, sysAIAdopt: sysAIAdopt, sysAIConf: sysAIConf, localUse: localUse,
     fbOk: fbOk, fbFor: fbFor, probeFresh: probeFresh, probeSet: probeSet, probeLocal: probeLocal, pickProv: pickProv, pickChain: pickChain, chainOrder: chainOrder, provTier: provTier, isOnline: isOnline, needsTools: needsTools, coolFor: coolFor, COOL: COOL, PROBE_MS: PROBE_MS, PROBE_UP: PROBE_UP, PROBE_DOWN: PROBE_DOWN,
     TOOL_ROUNDS: TOOL_ROUNDS, WEB_ROUNDS: WEB_ROUNDS, LAYOUT_ROUNDS: LAYOUT_ROUNDS, layoutRound: layoutRound, lyAutoCall: lyAutoCall, MAX_TOKENS: MAX_TOKENS, CONT_ROUNDS: CONT_ROUNDS, CONT_TEXT: CONT_TEXT,
@@ -6339,7 +6600,7 @@
     labelHit: labelHit, filterLabel: filterLabel, isNoLabel: isNoLabel, WIDE: WIDE, LABEL_WIDE: LABEL_WIDE,
     parseMd: parseMd, parseInline: parseInline, linkKind: linkKind,
     systemPrompt: systemPrompt, chatTitle: chatTitle, monthKey: monthKey,
-    toolsFor: toolsFor, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
+    toolsFor: toolsFor, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
     DO_KINDS: DO_KINDS, normAction: normAction, HIST_DAYS: HIST_DAYS, HIST_MAX: HIST_MAX, histEntry: histEntry, histPrune: histPrune, histQuery: histQuery, histForModel: histForModel, undoPick: undoPick, UNDO_MAX: UNDO_MAX, canUndo: canUndo,
     CHAT_DIR: CHAT_DIR, chatPath: chatPath, chatFile: chatFile, parseChatFile: parseChatFile,
     normChat: normChat, mergeChat: mergeChat, msgSig: msgSig,

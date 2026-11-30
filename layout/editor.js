@@ -317,7 +317,7 @@
       if (!doc || !Array.isArray(ED.pf) || ED.master) return;
       var pos = {};
       M.pagesInOrder(doc).forEach(function (p, i) { pos[p.id] = i + 1; });
-      var list = ED.pf.slice(0, 200).map(function (x) { var o = { severity: x.sev, problem: x.code }; if (x.id) o.frame = x.id; if (pos[x.pg]) o.page = pos[x.pg]; return o; });
+      var list = ED.pf.slice(0, 200).map(function (x) { var o = { severity: x.sev, problem: x.code }; if (x.id) o.frame = x.id; if (pos[x.pg]) o.page = pos[x.pg]; if (x.chars) o.chars = String(x.chars).slice(0, 60); if (x.n) o.value = x.n; if (x.m) o.limit = x.m; return o; });
       try {
         var all = JSON.parse(localStorage.getItem("oros-layout-pf") || "{}") || {};
         all[doc.id] = { at: Date.now(), m: doc.m, n: ED.pf.length, list: list };
@@ -497,7 +497,7 @@
   // while an object is moved, resized, turned or drawn: where it is, its size, its angle
   function drawMeasure() {
     var SM = window.LY_SMART;
-    if (!SM || !drag || !drag.moved || LY.prefs.measure === 0) return;
+    if (!SM || !drag || !drag.moved || (LY.prefs.measure === 0 && drag.kind !== "rotate")) return;
     var u = unitOf(), txt = "", at = null;
     if (drag.kind === "create" && ED.draft) {
       var d = ED.draft;
@@ -510,7 +510,7 @@
       if (!bb) return;
       if (drag.kind === "move") txt = "X " + SM.fmt(bb.x, u) + " · Y " + SM.fmt(bb.y, u);
       else if (drag.kind === "resize") { var it0 = items[0]; txt = SM.fmt(Math.abs(it0.w), u) + " × " + SM.fmt(Math.abs(it0.h), u); }
-      else txt = (items[0].rot || 0) + "°";
+      else txt = (items[0].rot || 0) + "°";              // LY-ROT: the angle while turning
       at = toScreen(P.x + bb.x + bb.w, P.y + bb.y + bb.h);
     }
     if (txt && at) pill(txt, at[0] + 8, at[1] + 8);
@@ -546,7 +546,13 @@
       var it0 = items[0];
       handles(it0).forEach(function (h) {
         ctx.fillStyle = "#fff"; ctx.strokeStyle = palette.accent; ctx.lineWidth = 1.5;
-        if (h.k === "rot") { ctx.beginPath(); ctx.arc(h.x, h.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+        if (h.k === "rot") {
+          var hs = handles(it0).filter(function (q) { return q.k === "s"; })[0];
+          if (hs) { ctx.beginPath(); ctx.moveTo(hs.x, hs.y); ctx.lineTo(h.x, h.y); ctx.stroke(); }
+          ctx.beginPath(); ctx.arc(h.x, h.y, ROT_R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = palette.accent; ctx.font = "bold 14px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("\u21bb", h.x, h.y + 1);
+        }
         else { ctx.fillRect(h.x - 4, h.y - 4, 8, 8); ctx.strokeRect(h.x - 4, h.y - 4, 8, 8); }
       });
       if (it0.t === "text") {
@@ -706,9 +712,9 @@
     }
     ctx.restore();
   }
-  // the rulers' unit: mm → pt → in → mm (the document's unit, one undo step)
+  // the rulers' unit: mm → cm → pt → in → mm (the document's unit, one undo step; LY-CM Δ1)
   ED.nextUnit = function () {
-    var order = ["mm", "pt", "in"], u = LY.doc.setup.unit || "mm", nu = order[(order.indexOf(u) + 1) % 3];
+    var order = ["mm", "cm", "pt", "in"], u = LY.doc.setup.unit || "mm", nu = order[(order.indexOf(u) + 1) % order.length];
     LY.op(function (doc, now) { doc.setup.unit = nu; doc.m = Math.max(now, doc.m + 1); });
     LY.toast(t("ruler.unit", { u: nu }));
   };
@@ -792,6 +798,7 @@
   }
 
   // Handles of one item, in screen space.
+  var ROT_OFF = 34, ROT_R = 11;          // the rotate handle: 34 px below, a 22 px circle, hit within 16 px (32 px across; touch 24)
   function handles(it) {
     var P = pOf(it);
     if (!P) return [];
@@ -803,7 +810,8 @@
     function mid(p, q) { return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }
     var n = mid(c[0], c[1]), e = mid(c[1], c[2]), s = mid(c[2], c[3]), w = mid(c[3], c[0]);
     var ang = (it.rot || 0) * Math.PI / 180;
-    var rot = [n[0] + 26 * Math.sin(ang), n[1] - 26 * Math.cos(ang)];
+    // LY-ROT (Δ4): the rotate handle ↻ below the frame, as in Canva
+    var rot = [s[0] - ROT_OFF * Math.sin(ang), s[1] + ROT_OFF * Math.cos(ang)];
     return [
       { k: "nw", x: c[0][0], y: c[0][1] }, { k: "n", x: n[0], y: n[1] }, { k: "ne", x: c[1][0], y: c[1][1] },
       { k: "e", x: e[0], y: e[1] }, { k: "se", x: c[2][0], y: c[2][1] }, { k: "s", x: s[0], y: s[1] },
@@ -1033,6 +1041,7 @@
     var r = touch ? 20 : 9, best = null, bd = r;
     handles(items[0]).forEach(function (h) {
       var d = Math.hypot(h.x - sx, h.y - sy);
+      if (h.k === "rot" && d <= (touch ? 24 : 16)) { if (!best || best.k !== "rot") { best = h; bd = d; } return; }
       if (d <= bd) { bd = d; best = h; }
     });
     return best;
@@ -1282,15 +1291,15 @@
       });
     } else if (drag.kind === "resize") {
       if (!LY.inGesture()) LY.beginGesture();
-      resizeTo(w, e.shiftKey, tol);
+      // LY-RATIO (Δ2): a locked frame keeps its proportions, Shift does the other
+      resizeTo(w, !!e.shiftKey !== window.LayoutPro.ratioLocked(drag.item), tol);
     } else if (drag.kind === "rotate") {
       if (!LY.inGesture()) LY.beginGesture();
       var o = drag.item, P = drag.P;
       var cx = P.x + o.x + o.w / 2, cy = P.y + o.y + o.h / 2;
-      var ang = Math.atan2(w[1] - cy, w[0] - cx) * 180 / Math.PI + 90;
-      if (e.shiftKey) ang = Math.round(ang / 15) * 15;
-      ang = ((ang + 540) % 360) - 180;
-      liveEdit(function (doc) { var it = M.find(doc.items, o.id); if (it) it.rot = Math.round(ang * 10) / 10; });
+      // the handle is below the frame: straight down = 0°; snaps to 0/45/90/180/270 (Shift: 15° steps)
+      var ang = window.LayoutPro.rotSnap(Math.atan2(w[1] - cy, w[0] - cx) * 180 / Math.PI - 90, e.shiftKey);
+      liveEdit(function (doc) { var it = M.find(doc.items, o.id); if (it) it.rot = ang; });
     }
   }
 

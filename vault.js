@@ -1939,6 +1939,8 @@
       });
       return out;
     },
+    // DRV-FB: resolves once the cloud-only list is read (VD-ODB)
+    odReady: function () { return odLoad(); },
     isRemoteOnly: function (path) {
       return Object.prototype.hasOwnProperty.call(odGet(), path);
     },

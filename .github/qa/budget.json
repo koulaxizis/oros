@@ -201,16 +201,16 @@
       "ms": 44
     },
     "kanban": {
-      "bytes": 760259,
-      "ms": 120
+      "bytes": 926551,
+      "ms": 117
     },
     "labels": {
       "bytes": 296959,
       "ms": 52
     },
     "layout": {
-      "bytes": 2607948,
-      "ms": 350
+      "bytes": 3144741,
+      "ms": 487
     },
     "library": {
       "bytes": 677887,

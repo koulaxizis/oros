@@ -94,6 +94,7 @@ orosPack("de", "publish", {
  "fmt.pb": "Taschenbuch",
  "fmt.price": "Preis ({cur})",
  "fmt.sp": "Buchrücken (mm)",
+ "fmt.sht": "Papier pro Blatt (mm)",
  "fmt.w": "Breite (mm)",
  "fmt.wt": "Gewicht (g)",
  "full": "Der Speicher dieses Geräts ist voll. Die Änderung wurde nicht gespeichert.",
