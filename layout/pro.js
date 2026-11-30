@@ -338,8 +338,13 @@
         f.file = it.nm || "";
         f.pixels = { w: it.iw, h: it.ih };
         f.fit = it.fit;
-        var sc = it.fit === "fit" ? Math.min(it.w / (it.iw || 1), it.h / (it.ih || 1)) : it.fit === "fill" ? Math.max(it.w / (it.iw || 1), it.h / (it.ih || 1)) : (it.isc || 1) * (it.w / (it.iw || 1));
+        var ir = Rd() && it.iw > 0 ? Rd().imageRect(it) : null;
+        var sc = ir ? ir.w / it.iw : it.fit === "fit" ? Math.min(it.w / (it.iw || 1), it.h / (it.ih || 1)) : Math.max(it.w / (it.iw || 1), it.h / (it.ih || 1));
         f.effective_ppi = sc > 0 ? Math.round(72 / sc) : 0;
+        // E5: scale and offset as the Properties panel shows them
+        if (ir) { f.scale_percent = Math.round(sc * 1000) / 10; f.offset_x_mm = mm(ir.x); f.offset_y_mm = mm(ir.y); }
+        if (it.ext && it.ext.deco) f.decorative = true;
+        else f.alt = it.ext && typeof it.ext.alt === "string" ? it.ext.alt : "";
         if (it.ext && it.ext.bf) f.bleed_fill = it.ext.bf.mode;
         if (it.ext && it.ext.fl) f.flip = it.ext.fl;
         var adj = Rd() && Rd().adjOf(it);
@@ -1131,7 +1136,7 @@
     var pick = ids && ids.length ? function (it) { return ids.indexOf(it.id) >= 0; } : function (it) { return !!on[it.pg]; };
     doc.items.forEach(function (it) {
       if (it.t !== "img" || it.lock || !pick(it)) return;
-      var before = JSON.stringify([it.ext && it.ext.fl, it.ext && it.ext.adj, it.r, it.fit, it.w, it.h, it.isc, it.ix, it.iy]);
+      var before = JSON.stringify([it.ext && it.ext.fl, it.ext && it.ext.adj, it.r, it.fit, it.w, it.h, it.isc, it.ix, it.iy, it.ext && it.ext.alt, it.ext && it.ext.deco]);
       if (st.flip) {
         var x = it.ext || {};
         if (st.flip === "none") delete x.fl; else x.fl = st.flip;
@@ -1164,7 +1169,37 @@
         it.iy = r3(st.half === "top" ? 0 : st.half === "bottom" ? it.h - hh : (it.h - hh) / 2);
         if (it.ext && it.ext.iscy !== undefined) { delete it.ext.iscy; if (!Object.keys(it.ext).length) delete it.ext; }
       }
-      if (JSON.stringify([it.ext && it.ext.fl, it.ext && it.ext.adj, it.r, it.fit, it.w, it.h, it.isc, it.ix, it.iy]) === before) return;
+      // E5 (Chris 2026-11-29): scale (% of 72 ppi, as the Properties
+      // panel shows it), the picture's top-left offset in the frame
+      // (pt), or a focal point (0..1 of the picture) put in the frame's
+      // centre as far as the picture still covers the frame
+      if ((st.scale > 0 || st.ox !== undefined || st.oy !== undefined || st.focal) && it.iw > 0 && it.ih > 0 && Rd()) {
+        var cur = Rd().imageRect(it), k = st.scale > 0 ? st.scale / 100 : cur.w / it.iw;
+        k = Math.max(0.001, Math.round(k * 1000) / 1000);
+        var pw = it.iw * k, ph = it.ih * k, nx, ny;
+        if (st.focal) {
+          var along = function (size, pic, f) {
+            var v = size / 2 - f * pic;
+            return pic >= size ? Math.min(0, Math.max(size - pic, v)) : (size - pic) / 2;
+          };
+          nx = along(it.w, pw, st.focal[0]); ny = along(it.h, ph, st.focal[1]);
+        } else {
+          nx = st.ox !== undefined ? st.ox : st.scale > 0 ? cur.x + cur.w / 2 - pw / 2 : cur.x;
+          ny = st.oy !== undefined ? st.oy : st.scale > 0 ? cur.y + cur.h / 2 - ph / 2 : cur.y;
+        }
+        it.fit = "custom"; it.isc = k; it.ix = r3(nx); it.iy = r3(ny);
+        Rd().uniform(it);
+      }
+      // E5: the description for people who can't see it (ext.alt, "" =
+      // none) and decorative (ext.deco: no description wanted), as the
+      // Properties panel keeps them
+      if (typeof st.alt === "string" || st.deco === 1 || st.deco === 0) {
+        var xd = Object.assign({}, it.ext || {});
+        if (typeof st.alt === "string") { var av = st.alt.replace(/\s+/g, " ").trim().slice(0, 1000); if (av) xd.alt = av; else delete xd.alt; }
+        if (st.deco === 1) xd.deco = 1; else if (st.deco === 0) delete xd.deco;
+        if (Object.keys(xd).length) it.ext = xd; else delete it.ext;
+      }
+      if (JSON.stringify([it.ext && it.ext.fl, it.ext && it.ext.adj, it.r, it.fit, it.w, it.h, it.isc, it.ix, it.iy, it.ext && it.ext.alt, it.ext && it.ext.deco]) === before) return;
       M.touch(it, now);
       n++;
     });
