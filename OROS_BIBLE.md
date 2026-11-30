@@ -15038,6 +15038,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** gate/gate.js, relay/gate.js, whatsnew EN/EL, shell.js, OROS_BIBLE.md, tests/gate-core.test.js (shop-entry case now checks the amount), tests/budget-areas-inv.test.js.
 - **Tests:** `node --test tests/gate-core.test.js tests/budget-areas-inv.test.js` and the full suite; the tombstone keeps `links.plan` from re-adding the entry.
 - **Not tested:** a live call before the relay deploys from main.
+
 ### 2026-11-30 — 9.64.02 — /support/: laptop sleeve, desk mat, mousepad and poster (SUP-1)
 - **Why:** Chris (koulaxizis.gr project, weekly stats thread, 2026-11-30): add the 16 newly public project items of the Glarolykoi shop to every /support/ page.
 - **What:** `support/index.html` «Buy something» lists four more orOS items after the sticker, in the generator's markup: laptop sleeve (from €35, `thiki-laptop-oros`), desk mat (from €25, `desk-mat-oros`), mousepad (€18, `mousepad-oros`), poster (from €18, `afisa-oros`); prices from the shop. Self-hosted 300×300 photos in `support/merch/`, resized from the shop's own product images, never hotlinked. The «Buy something» line (EN/EL) names the seven item types. The shared generator (`support-pages/gen.py`, `oros.json` in the project files) has the same items. No script changed, so the CSP hash stays.
