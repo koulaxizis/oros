@@ -14976,3 +14976,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** layout/{pro, commands, comments, assist, layout}.js, layout/layout.css, layout help EN/EL, assistant/{assistant, core}.js, assistant/index.html, i18n/de/{assistant, layout}.js, tests/layout-review.test.js (new), layout-commands and photolab-commands tests, whatsnew EN/EL, shell.js, OROS_BIBLE.md (III, XII).
 - **Tests:** full `node --test tests/*.test.js`.
 - **Not tested:** a real proofing round on the book through the live Gate.
+
+### 2026-11-30 — 9.58.00 — Layout barcode through the Gate (LY-E2, #1364)
+- **Why:** Chris 2026-11-29 spec Ε2: the back cover's ISBN barcode had to be made outside orOS.
+- **What:** Part III LY-E2: command `barcode` (vector EAN-13 + EAN-5, at least 80%, ISBN from Publishing only) and read_in_app `barcodes`. Also puts back the Part III LY-E1 entry that the 9.57.00 stamp merge left out.
+- **Files:** layout/{pro, commands}.js, layout help EN/EL, assistant/assistant.js, assistant/index.html, i18n/de/assistant.js, tests/layout-barcode.test.js (new), layout-commands test, whatsnew EN/EL, shell.js, OROS_BIBLE.md (III, XII).
+- **Tests:** full `node --test tests/*.test.js`.
+- **Not tested:** a printed barcode scanned with a real reader.
