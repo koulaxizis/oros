@@ -15016,3 +15016,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** layout/{pro, commands, pdfout, xout, epubout, proassist, assist, editor}.js, layout help EN/EL, assistant/{assistant, core}.js, assistant/index.html (loads layout/outprof.js), i18n/de/assistant.js, tests/layout-output.test.js (new), layout-commands test, whatsnew EN/EL, shell.js, OROS_BIBLE.md (III, XII).
 - **Tests:** full `node --test tests/*.test.js`.
 - **Not tested:** a PDF/X-1a checked by a printer's preflight tool.
+
+### 2026-11-30 — 9.63.00 — Layout full read-back through the Gate (LY-E7, #1369)
+- **Why:** Chris 2026-11-29 spec Ε7: read_in_app left out much of what the Properties panel shows, so Claude could not check a page without a picture of it.
+- **What:** Part III LY-E7: outline frames gain z_order, group, symbol, effects, vertical_align, inset_mm, gutter_mm, tracked_changes and open_comments; the document gains groups and symbols with their placements.
+- **Files:** layout/{pro, commands}.js, layout help EN/EL, tests/layout-readback.test.js (new), whatsnew EN/EL, shell.js, OROS_BIBLE.md (III, XII).
+- **Tests:** full `node --test tests/*.test.js`.
+- **Not tested:** read_in_app on the book through the live Gate.
