@@ -626,6 +626,7 @@
     ix = C.index(data);
     persist();                 // R6: no markDirty for a pull
     noteFiles();
+    upgradeOld();              // BREACH-2: an old ROPA base pulled in gets its new fields (a save, so sync hears of it)
     if (editing) return;       // the editor's cell repaints when it closes
     var a = document.activeElement;
     if (a && a.closest && a.closest(".bform")) return;   // do not pull the form away from the typist
@@ -879,6 +880,21 @@
       ] };
     }
   };
+  // BREACH-2 (Chris 2026-11-30 «Ναι, αυτόματα»): a ROPA base made before
+  // 9.65.02 gets the six Breaches fields of the shared breach plan, and
+  // Found on takes a time. Only fields that are missing are added (core.js
+  // upgradeTables); records and the person's own fields stay as they are.
+  var TPL_UPGRADES = [{
+    table: "t.ropaInc", sig: ["rf.found", "rf.what", "rf.toDpa", "rf.actions"],
+    add: [["rf.area", "select", { ch: [] }], ["rf.occurred", "text"], ["rf.why", "long"], ["rf.evidence", "text"], ["rf.lessons", "long"], ["rf.closed", "date"]],
+    opt: { "rf.found": { time: true } }
+  }];
+  function upgradeOld() {
+    var next = data, now = Date.now();
+    TPL_UPGRADES.forEach(function (p) { next = C.upgradeTables(next, STRINGS, p, now); });
+    if (C.serialize(next) === C.serialize(data)) return false;
+    return save(next, { quiet: true });
+  }
   function tableNames() { return { field: t("f.name"), grid: t("v.grid"), cards: t("v.cards"), column: t("fld.defName", { n: "" }).trim() }; }
   function buildTemplate(key) {
     var tpl = TEMPLATES[key](), now = Date.now();
@@ -3754,6 +3770,7 @@
 
   function boot() {
     load();
+    upgradeOld();
     applyI18n();
     wire();
     registerSync();
