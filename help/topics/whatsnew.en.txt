@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.65.03
+- **Layout: Claude can replace a picture again.** When Claude puts another file into a picture frame (from a folder of Claude's, also one with Greek letters and spaces in its name), the frame keeps its place, size, crop, corrections, effects and description. Before, every such picture command was refused as «bad».
+
 ## Version 9.65.02
 - **Copied passwords now really stay hidden in orOS Passwords on Android.** A copy from orOS Passwords went the plain way because the app's first answer was missed; now it shows as dots in your keyboard and Android, and the message says "Copied as private".
 
