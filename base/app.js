@@ -85,7 +85,8 @@
       "rf.dpaUrl": "Agreement link", "rf.found": "Found on", "rf.what": "What happened",
       "rf.affData": "Data affected", "rf.affPeople": "People affected", "rf.risk": "Risk to people",
       "rf.toDpa": "Reported to the authority (72 h)", "rf.toDpaOn": "Reported on", "rf.told": "People told (Art. 34)",
-      "rf.actions": "What was done", "rf.reqType": "Request", "rf.received": "Received on",
+      "rf.actions": "What was done", "rf.occurred": "When it happened", "rf.why": "Why not reported, or why late",
+      "rf.evidence": "Evidence (where it is kept)", "rf.lessons": "What changes so it does not happen again", "rf.closed": "Closed on", "rf.reqType": "Request", "rf.received": "Received on",
       "rf.answered": "Answered on", "rc.controller": "Controller", "rc.joint": "Joint controller",
       "rc.processor": "Processor", "rc.b6a": "6(1)(a) Consent", "rc.b6b": "6(1)(b) Contract",
       "rc.b6c": "6(1)(c) Legal obligation", "rc.b6d": "6(1)(d) Vital interests", "rc.b6e": "6(1)(e) Public task",
@@ -310,7 +311,8 @@
       "rf.dpaUrl": "Σύνδεσμος σύμβασης", "rf.found": "Εντοπίστηκε στις", "rf.what": "Τι συνέβη",
       "rf.affData": "Δεδομένα που επηρεάστηκαν", "rf.affPeople": "Άτομα που επηρεάστηκαν", "rf.risk": "Κίνδυνος για τα άτομα",
       "rf.toDpa": "Γνωστοποιήθηκε στην Αρχή (72 ώρες)", "rf.toDpaOn": "Γνωστοποίηση στις", "rf.told": "Ενημερώθηκαν τα άτομα (άρθ. 34)",
-      "rf.actions": "Τι έγινε", "rf.reqType": "Αίτημα", "rf.received": "Παραλήφθηκε στις",
+      "rf.actions": "Τι έγινε", "rf.occurred": "Πότε συνέβη", "rf.why": "Γιατί δεν γνωστοποιήθηκε ή γιατί αργά",
+      "rf.evidence": "Τεκμήρια (πού φυλάσσονται)", "rf.lessons": "Τι αλλάζει για να μην ξαναγίνει", "rf.closed": "Έκλεισε στις", "rf.reqType": "Αίτημα", "rf.received": "Παραλήφθηκε στις",
       "rf.answered": "Απαντήθηκε στις", "rc.controller": "Υπεύθυνος", "rc.joint": "Από κοινού υπεύθυνος",
       "rc.processor": "Εκτελών", "rc.b6a": "6(1)(α) Συγκατάθεση", "rc.b6b": "6(1)(β) Σύμβαση",
       "rc.b6c": "6(1)(γ) Νομική υποχρέωση", "rc.b6d": "6(1)(δ) Ζωτικό συμφέρον", "rc.b6e": "6(1)(ε) Δημόσιο συμφέρον",
@@ -862,9 +864,11 @@
           ["rf.dpa", "check", {}], ["rf.dpaUrl", "url", {}], ["f.notes", "long", {}]
         ] },
         { name: t("t.ropaInc"), fields: [
-          ["f.title", "text"], ["rf.found", "date", {}], ["rf.what", "long", {}], ["rf.affData", "long", {}],
+          ["f.title", "text"], ["rf.area", "select", { ch: [] }], ["rf.occurred", "text"], ["rf.found", "date", { time: true }],
+          ["rf.what", "long", {}], ["rf.affData", "long", {}],
           ["rf.affPeople", "number", { dec: 0 }], ["rf.risk", "select", ch(["rc.rLow", "rc.rRisk", "rc.rHigh"], ["green", "orange", "red"])],
-          ["rf.toDpa", "check", {}], ["rf.toDpaOn", "date", {}], ["rf.told", "check", {}], ["rf.actions", "long", {}]
+          ["rf.toDpa", "check", {}], ["rf.toDpaOn", "date", {}], ["rf.told", "check", {}], ["rf.why", "long", {}],
+          ["rf.actions", "long", {}], ["rf.evidence", "text"], ["rf.lessons", "long", {}], ["rf.closed", "date", {}]
         ] },
         { name: t("t.ropaReq"), fields: [
           ["f.name", "text"], ["rf.reqType", "select", ch(["rc.qAccess", "rc.qFix", "rc.qErase", "rc.qLimit", "rc.qPort", "rc.qObject", "rc.qConsent"],
