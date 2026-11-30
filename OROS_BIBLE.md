@@ -15008,3 +15008,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** layout/{pro, commands}.js, layout help EN/EL, assistant/assistant.js, i18n/de/assistant.js, tests/layout-picture-place.test.js (new), whatsnew EN/EL, shell.js, OROS_BIBLE.md (III, XII).
 - **Tests:** full `node --test tests/*.test.js`.
 - **Not tested:** alt text in an exported EPUB with a screen reader.
+
+### 2026-11-30 — 9.62.00 — Layout print output and editions through the Gate: PDF/X-1a, printer's package, setup, overprint (LY-E6, #1368)
+- **Why:** Chris 2026-11-29 spec Ε6: Claude could export only print, screen and PDF/X-4, and could not set the document's language, title, bleed, overprint or editions.
+- **What:** Part III LY-E6: export_pdf presets pdfx1a and package, edition profiles; Layout commands `setup`, `overprint`, `edition` (list, set, remove, export); read back language, publishing title, bleed per side, editions, print_checks, swatch overprint.
+- **Files:** layout/{pro, commands, pdfout, xout, epubout, proassist, assist, editor}.js, layout help EN/EL, assistant/{assistant, core}.js, assistant/index.html (loads layout/outprof.js), i18n/de/assistant.js, tests/layout-output.test.js (new), layout-commands test, whatsnew EN/EL, shell.js, OROS_BIBLE.md (III, XII).
+- **Tests:** full `node --test tests/*.test.js`.
+- **Not tested:** a PDF/X-1a checked by a printer's preflight tool.
