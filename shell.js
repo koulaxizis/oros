@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "8.98.03";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "9.64.01";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -577,15 +577,26 @@
   var wpShown = null;        // { key, w, h, url } of the picture on the desktop
   var wpGen = 0;             // newer request = older drawing is dropped
 
-  // A finished picture (Aura Painter, setImage): THIS device only,
-  // never synced, and it never changes state.wallpaper (the synced
-  // choice), so other devices keep theirs. The picture sits in the
-  // same IndexedDB under "picture"; WP_PIC_KEY ({ at, bg }) says it
-  // is on, and then it is the desktop here, shown as "Mine" in
+  // A finished picture (Aura Painter, setImage, Files): it never
+  // changes state.wallpaper (the synced choice). The picture sits in
+  // the same IndexedDB under "picture"; WP_PIC_KEY ({ at, bg, path? })
+  // says it is on, and then it is the desktop here, shown as "Mine" in
   // Settings. Picking another wallpaper here, or making a recipe in
   // the Generator (setCustom), takes it away.
+  // WPPIC-1 (Chris 2026-11-28, proposal 7 of the sync check): the
+  // picture is also written to the orOS disk (WP_PIC_DIR, so Vault
+  // Drive carries it, up to 20 MB) and the choice travels in the shell
+  // slice as the field `wppic` { at, bg, path } | null; another device
+  // shows it once Vault Drive has brought the file (WP_PIC_WAIT_KEY
+  // holds the choice until then). A picture the disk could not take
+  // stays on this device only, as before.
   var WP_PIC_KEY = "oros-wallpaper-pic";
   var WP_PIC_MAX = 20 * 1024 * 1024;
+  var WP_PIC_DIR = "/internal/Pictures/My wallpaper";
+  var WP_PIC_WAIT_KEY = "oros-wallpaper-pic-wait";
+  var WP_PIC_PATH_RE = /^\/internal\/Pictures\/My wallpaper\/wallpaper-[0-9]{1,15}\.(jpg|png|webp|gif|avif)$/;
+  var WP_PIC_EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/avif": "avif" };
+  var WP_PIC_MIME = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", avif: "image/avif" };
 
   function wpPic() {
     try {
@@ -593,9 +604,99 @@
       return (p && typeof p.at === "number" && /^#[0-9a-f]{6}$/i.test(p.bg)) ? p : null;
     } catch (e) { return null; }
   }
-  function wpPicClear() {
-    try { localStorage.removeItem(WP_PIC_KEY); } catch (e) {}
+  // A picture is on here, or one from another device is on its way.
+  function wpPicOn() { return !!(wpPic() || wppicWait()); }
+  // pulled = the removal came from another device (its file is gone
+  // there already); otherwise this device's own synced file goes too.
+  function wpPicClear(pulled) {
+    var p = wpPic();
+    try { localStorage.removeItem(WP_PIC_KEY); localStorage.removeItem(WP_PIC_WAIT_KEY); } catch (e) {}
     wpCacheDel("picture");
+    if (!pulled && p && wppicCanon(p) && window.orosFS) window.orosFS.rm(p.path).catch(function () {});
+  }
+  // WPPIC-1: the synced form of the picture choice, or undefined.
+  function wppicCanon(v) {
+    if (v === null) return null;
+    if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
+    if (typeof v.at !== "number" || !isFinite(v.at) || v.at <= 0 || Math.floor(v.at) !== v.at) return undefined;
+    if (typeof v.bg !== "string" || !/^#[0-9a-f]{6}$/.test(v.bg)) return undefined;
+    if (typeof v.path !== "string" || !WP_PIC_PATH_RE.test(v.path)) return undefined;
+    return { at: v.at, bg: v.bg, path: v.path };
+  }
+  function wppicWait() {
+    try { var w = wppicCanon(JSON.parse(localStorage.getItem(WP_PIC_WAIT_KEY))); return w || null; } catch (e) { return null; }
+  }
+  // What this device shows (or waits to show) as the synced choice.
+  function wppicNow() {
+    var w = wppicWait();
+    if (w) return w;
+    var p = wpPic();
+    if (p && p.local) return wppicCanon(p.keep) || null;      // From a folder: the synced choice waits
+    return (p && wppicCanon(p)) || null;
+  }
+  // A choice pulled from another device (shellSliceSet).
+  function wppicPulled(v) {
+    var cur = wpPic();
+    if (cur && cur.local) {
+      // WPDIR-1 "From a folder" shows this device's own picture: the
+      // synced choice is kept beside it, not shown.
+      var c2 = { at: cur.at, bg: cur.bg, local: 1 };
+      if (v) c2.keep = v;
+      try { localStorage.setItem(WP_PIC_KEY, JSON.stringify(c2)); localStorage.removeItem(WP_PIC_WAIT_KEY); } catch (e) {}
+      return;
+    }
+    if (v === null) {
+      try { localStorage.removeItem(WP_PIC_WAIT_KEY); } catch (e) {}
+      if (cur && wppicCanon(cur)) wpPicClear(true);
+      return;
+    }
+    if (cur && cur.at === v.at && cur.path === v.path) {
+      try { localStorage.removeItem(WP_PIC_WAIT_KEY); } catch (e) {}
+      return;
+    }
+    try { localStorage.setItem(WP_PIC_WAIT_KEY, JSON.stringify(v)); } catch (e) { return; }
+    wppicFetch();
+  }
+  // A picture set before WPPIC-1 (on this device only) goes to the
+  // orOS disk once, so it syncs like a new one.
+  function wppicMigrate() {
+    var p = wpPic();
+    if (!p || p.path || p.local || !window.orosFS) return;
+    wpCacheGet("picture").then(function (rec) {
+      var b = rec && rec.key === "pic:" + p.at ? rec.blob : null;
+      var ext = b ? WP_PIC_EXT[b.type] : "";
+      if (!ext || !b.size || b.size > WP_PIC_MAX) return;
+      var path = WP_PIC_DIR + "/wallpaper-" + p.at + "." + ext;
+      return window.orosFS.write(path, b).then(function () {
+        var now = wpPic();
+        if (!now || now.at !== p.at || now.path) return;
+        localStorage.setItem(WP_PIC_KEY, JSON.stringify({ at: p.at, bg: p.bg, path: path }));
+        noteLocalChange();
+      });
+    }).catch(function () {});
+  }
+  // The waiting picture from the orOS disk, once Vault Drive brought it.
+  var wppicBusy = false;
+  function wppicFetch() {
+    var w = wppicWait();
+    if (!w || wppicBusy || !window.orosFS) return;
+    wppicBusy = true;
+    window.orosFS.read(w.path).then(function (b) {
+      if (!b || !b.size || b.size > WP_PIC_MAX) return null;
+      var mime = WP_PIC_MIME[w.path.split(".").pop()];
+      var blob = new Blob([b], { type: mime });
+      return wpCachePut({ key: "pic:" + w.at, w: 0, h: 0, blob: blob }, "picture").then(function (ok) {
+        var now = wppicWait();
+        if (!ok || !now || now.at !== w.at) return null;
+        localStorage.setItem(WP_PIC_KEY, JSON.stringify(w));
+        localStorage.removeItem(WP_PIC_WAIT_KEY);
+        applyWallpaper();
+        settingsNotify();
+        return null;
+      });
+    }).catch(function () { /* not here yet: the next Vault Drive sync tries again */ }).then(function () {
+      wppicBusy = false;
+    });
   }
 
   function wpArt() { return window.OrosWallArt || null; }
@@ -704,6 +805,14 @@
     wpCacheGet("picture").then(function (rec) {
       if (gen !== wpGen) return;
       if (rec && rec.key === key && rec.blob) { wpShow(desktop, rec, pic.bg); return; }
+      // WPPIC-1: a synced picture comes back from the orOS disk (the
+      // choice stays: removing it here would remove it everywhere).
+      var syn = wppicCanon(pic) || (pic.local ? wppicCanon(pic.keep) : undefined);
+      if (syn) {
+        try { localStorage.setItem(WP_PIC_WAIT_KEY, JSON.stringify(syn)); localStorage.removeItem(WP_PIC_KEY); } catch (e) {}
+        wppicFetch();
+        return;
+      }
       try { localStorage.removeItem(WP_PIC_KEY); } catch (e) {}   // picture gone: back to the choice
       applyWallpaper();
     });
@@ -981,10 +1090,30 @@
     var C = wpVizCtl;
     if (!C) return;
     var covered = wpVizCovered();
-    var p = covered ? null : wpVizPlaying();
-    wpVizListen(p);
+    var on = wpVizPlaying();
+    var p = covered ? null : on;
+    // MU-VIZ-BEAT: with nothing playing the wallpaper already listens to
+    // Music (nothing is read until a song plays), so the first song
+    // that streams is asked about before it starts and can move the
+    // light from its first beat.
+    // VIZ-HIDDEN (Chris 2026-11-28): it keeps listening while covered
+    // (another window in front, the tab hidden, an app open): a song
+    // that starts meanwhile must load readable, because a stream is
+    // never reloaded for the light afterwards. Listening reads nothing:
+    // no frames are drawn while covered.
+    var mu = hostApi(window.__orosMusicHost);
+    var pre = !on && mu && typeof mu.viz === "function" && typeof mu.vizFrame === "function" ? { id: "music", h: mu } : null;
+    wpVizListen(on || pre);
     var was = C.playing;
     C.playing = !!p;
+    // MU-VIZ-BEAT: playing with no sound to read (a stream whose server
+    // does not allow it): Settings says why the light moves on its own.
+    // Kept while covered (Settings itself covers the desktop).
+    if (!covered) {
+      var fr = null;
+      if (p) { try { fr = p.h.vizFrame(); } catch (e) { fr = null; } }
+      C.calm = !!p && !(fr && fr.live);
+    }
     if (C.v && !covered && (C.playing || was !== C.playing || C.wasCovered)) C.v.wake();
     C.wasCovered = covered;
   }
@@ -994,7 +1123,7 @@
       if (wpVizCtl.v) { wpVizCtl.v.setStyle(wpVizNow().style); wpVizCtl.v.redraw(); }
       return;
     }
-    var C = wpVizCtl = { cv: null, v: null, src: null, iv: 0, playing: false, wasCovered: false };
+    var C = wpVizCtl = { cv: null, v: null, src: null, iv: 0, playing: false, wasCovered: false, calm: false };
     wpVizKit().then(function (V) {
       if (wpVizCtl !== C) return;
       var cv = document.getElementById("wp-viz");
@@ -1048,7 +1177,7 @@
     if (WP_VIZ_STYLES.indexOf(style) < 0) return false;
     state.wpviz = wpvizCanon({ style: style });
     wpVizWrite(state.wpviz);
-    if (wpPic()) wpPicClear();
+    if (wpPicOn()) wpPicClear();
     if (state.wallpaper !== "viz") {
       state.wallpaper = "viz";
       localStorage.setItem("oros-wallpaper", state.wallpaper);
@@ -1182,13 +1311,37 @@
         soft: "rgba(" + rgb.join(", ") + ", " + (dark ? "0.16" : "0.12") + ")"
       };
     }
-    return { swatches: swatches, stops: stops, palette: palette, contrast: contrast, parse: parse };
+    // COVERTINT-1 (video ideas 2026-11-23 #21): the colours a player
+    // takes from its cover's main swatch: a dark panel (bg) where the
+    // fixed light text (ink) reaches 7:1 and the dim text 4.5:1, and a
+    // light tint (progress, play button, dot) at 4.5:1 on that panel,
+    // with its own ink. null when no lightness gets there.
+    var CT_INK = [243, 245, 249], CT_DIM = [196, 203, 214];
+    function coverTint(sw) {
+      if (!sw || typeof sw.h !== "number") return null;
+      var c = Math.max(0.04, Math.min(0.10, (sw.c || 0) * 1.4)), bg = null, L, x;
+      for (L = 0.36; L > 0.08; L -= 0.02) {
+        x = rgbAt(L, c, sw.h);
+        if (contrast(x, CT_INK) >= 7 && contrast(x, CT_DIM) >= 4.5) { bg = x; break; }
+      }
+      if (!bg) return null;
+      var tc = Math.max(0.09, Math.min(0.19, (sw.c || 0) * 2.2)), tint = null;
+      for (L = 0.80; L < 0.99; L += 0.02) {
+        x = rgbAt(L, tc, sw.h);
+        if (contrast(x, bg) >= 4.5) { tint = x; break; }
+      }
+      if (!tint) tint = CT_INK.slice();
+      var tink = contrast(tint, [255, 255, 255]) >= contrast(tint, [20, 20, 20]) ? "#ffffff" : "#141414";
+      return { bg: hex(bg), ink: hex(CT_INK), dim: hex(CT_DIM), tint: hex(tint), tintInk: tink,
+               soft: "rgba(" + tint.join(", ") + ", 0.16)", border: "rgba(255, 255, 255, 0.16)" };
+    }
+    return { swatches: swatches, stops: stops, palette: palette, contrast: contrast, parse: parse, coverTint: coverTint };
   })();
 
   // ---------- 5b'''. Accent from wallpaper (WPACC-1) ----------
   // Settings › Appearance › System colour: off by default and THIS
-  // device only, never synced (the "Mine" picture is per device too,
-  // WPACC-1 decision 3). On, the four accent variables of the shell
+  // device only (the "Mine" picture is per device too, WPACC-1
+  // decision 3); since LOOK-1 the switch and pick travel between computers. On, the four accent variables of the shell
   // root come from the wallpaper on screen (inline style beats the
   // skin's block); backgrounds, panels, text and borders stay the
   // skin's. Apps copy them with inheritPalette, which watchPalette
@@ -1368,7 +1521,7 @@
       }
       var r = A ? A.normRecipe(src) : null;
       if (!r) return false;
-      if (wpPic()) wpPicClear();  // a recipe made here replaces the device picture
+      if (wpPicOn()) wpPicClear();  // a recipe made here replaces the device picture
       state.wpart = r;
       wpArtWrite(r);
       state.wallpaper = "custom";
@@ -1393,23 +1546,42 @@
       noteLocalChange();
       return true;
     },
-    // A finished picture (Blob, image/*) → the wallpaper of THIS
-    // device ("Mine" in Settings). opts.bg = colour around the
-    // picture. Resolves true once it is stored and shown. Nothing
-    // syncs: not the picture, not the choice.
+    // A finished picture (Blob, image/*) → the wallpaper ("Mine" in
+    // Settings). opts.bg = colour around the picture. Resolves true
+    // once it is stored and shown. WPPIC-1: it is also written to the
+    // orOS disk and the choice syncs; if the disk cannot take it, it
+    // stays on this device only.
     setImage: function (blob, opts) {
       var bg = opts && typeof opts.bg === "string" ? opts.bg.toLowerCase() : "#000000";
       // duck-typed: a Blob made in the app's frame is another realm's Blob
       if (!blob || typeof blob.size !== "number" || typeof blob.slice !== "function" ||
           typeof blob.type !== "string" || !/^image\//.test(blob.type) ||
           !blob.size || blob.size > WP_PIC_MAX || !/^#[0-9a-f]{6}$/.test(bg)) return Promise.resolve(false);
-      var at = Date.now();
-      return wpCachePut({ key: "pic:" + at, w: 0, h: 0, blob: blob }, "picture").then(function (ok) {
+      var at = Date.now(), old = wpPic(), local = !!(opts && opts.local);
+      var ext = WP_PIC_EXT[blob.type], path = ext && !local ? WP_PIC_DIR + "/wallpaper-" + at + "." + ext : "";
+      var own = new Blob([blob], { type: blob.type });
+      return wpCachePut({ key: "pic:" + at, w: 0, h: 0, blob: own }, "picture").then(function (ok) {
         if (!ok) return false;
-        try { localStorage.setItem(WP_PIC_KEY, JSON.stringify({ at: at, bg: bg })); }
-        catch (e) { return false; }
-        applyWallpaper();
-        return true;
+        if (local) {
+          // WPDIR-1 (From a folder): this device only; the synced choice waits beside it
+          var keep = wppicNow(), lr = { at: at, bg: bg, local: 1 };
+          if (keep) lr.keep = keep;
+          try { localStorage.setItem(WP_PIC_KEY, JSON.stringify(lr)); localStorage.removeItem(WP_PIC_WAIT_KEY); }
+          catch (e) { return false; }
+          applyWallpaper();
+          return true;
+        }
+        var onDisk = (path && window.orosFS) ? window.orosFS.write(path, own).then(function () { return true; }, function () { return false; }) : Promise.resolve(false);
+        return onDisk.then(function (written) {
+          var rec = written ? { at: at, bg: bg, path: path } : { at: at, bg: bg };
+          try { localStorage.setItem(WP_PIC_KEY, JSON.stringify(rec)); localStorage.removeItem(WP_PIC_WAIT_KEY); }
+          catch (e) { return false; }
+          // the picture it replaces leaves the disk (only our own file)
+          if (old && wppicCanon(old) && old.path !== path && window.orosFS) window.orosFS.rm(old.path).catch(function () {});
+          applyWallpaper();
+          noteLocalChange();
+          return true;
+        });
       });
     },
     // { style, seed } → the Living land wallpaper, selected; gentle
@@ -1418,7 +1590,7 @@
       if (!l || typeof l !== "object" || Array.isArray(l)) return false;
       var c = wplandCanon({ style: l.style, seed: l.seed, motion: wpLandNow().motion, light: wpLandNow().light });
       if (!c || c.style !== l.style || c.seed !== l.seed) return false;
-      if (wpPic()) wpPicClear();  // a land picked here replaces the device picture
+      if (wpPicOn()) wpPicClear();  // a land picked here replaces the device picture
       wpLandNewShape({ style: c.style, seed: c.seed });
       return true;
     },
@@ -1439,6 +1611,97 @@
                viz: !pic && state.wallpaper === "viz" ? wpVizNow() : null };
     }
   };
+
+  // ---------- 5b-game. GAMEMODE-1: Game mode ----------
+  // Off by default, this device only ("oros-gamemode" "1"). While a
+  // Games app is in front AND orOS fills the screen (the Fullscreen API,
+  // or a window as large as the screen: F11, the USB kiosk, Portable in
+  // full screen), notifications stay in the bell without a pop-up or a
+  // sound (notifications.js asks __orosGameQuiet) and the top bar and the
+  // Dock step aside (<html data-oros-game="1">). The pointer at the very
+  // top edge brings the bar back for a moment.
+  var GAME_KEY = "oros-gamemode";
+  function gameModeOn() { try { return localStorage.getItem(GAME_KEY) === "1"; } catch (e) { return false; } }
+  // Pure: { on, game, fs, sw, sh, w, h } → active?
+  function gameActive(x) {
+    if (!x || !x.on || !x.game) return false;
+    if (x.fs) return true;
+    return x.sw > 0 && x.sh > 0 && x.w >= x.sw - 2 && x.h >= x.sh - 2;
+  }
+  var gameNow = false, gamePeek = 0;
+  function gameCheck() {
+    var app = state.running;
+    var fs = false;
+    try { fs = !!(document.fullscreenElement || document.webkitFullscreenElement); } catch (e) {}
+    var sc = window.screen || {};
+    var on = !SOLO && gameActive({ on: gameModeOn(), game: !!(app && app.category === "Games"), fs: fs,
+      sw: sc.width || 0, sh: sc.height || 0, w: window.innerWidth || 0, h: window.innerHeight || 0 });
+    if (on === gameNow) return;
+    gameNow = on;
+    if (on) document.documentElement.setAttribute("data-oros-game", "1");
+    else document.documentElement.removeAttribute("data-oros-game");
+  }
+  window.__orosGameQuiet = function () { return gameNow; };
+  function gameModeSet(on) {
+    try { if (on) localStorage.setItem(GAME_KEY, "1"); else localStorage.removeItem(GAME_KEY); } catch (e) {}
+    gameCheck();
+  }
+  (function () {
+    ["fullscreenchange", "webkitfullscreenchange", "resize"].forEach(function (ev) {
+      (ev === "resize" ? window : document).addEventListener(ev, function () { setTimeout(gameCheck, 50); });
+    });
+    setInterval(gameCheck, 2000);          // an app opened or closed
+    // The pointer at the top edge: the bar for 3 s (and while over it).
+    document.addEventListener("pointermove", function (e) {
+      if (!gameNow || e.pointerType !== "mouse") return;
+      var root = document.documentElement;
+      if (e.clientY <= 2) {
+        root.setAttribute("data-oros-game-peek", "1");
+        clearTimeout(gamePeek);
+        gamePeek = setTimeout(function () { root.removeAttribute("data-oros-game-peek"); }, 3000);
+      } else if (root.hasAttribute("data-oros-game-peek") && e.clientY < 48) {
+        clearTimeout(gamePeek);
+        gamePeek = setTimeout(function () { root.removeAttribute("data-oros-game-peek"); }, 3000);
+      }
+    }, { passive: true });
+  })();
+
+  // ---------- 5b-icon. MENUICON-1: the menu button's icon ----------
+  // "oros-menuicon" (between computers since LOOK-1): one of MENU_ICONS (default "grid",
+  // the four squares in index.html) or "none" (the label alone). Static
+  // SVGs from this file only.
+  var MENU_ICON_KEY = "oros-menuicon";
+  var MI_SV = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var MENU_ICONS = {
+    grid: MI_SV + '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    dots: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>',
+    ring: MI_SV + '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',
+    spark: MI_SV + '<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>',
+    leaf: MI_SV + '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19l7-7"/></svg>',
+    lines: MI_SV + '<path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    none: ""
+  };
+  var MENU_ICON_IDS = ["grid", "dots", "ring", "spark", "leaf", "lines", "none"];
+  function menuIconOf(v) { return MENU_ICON_IDS.indexOf(v) !== -1 ? v : "grid"; }
+  function menuIconNow() { try { return menuIconOf(localStorage.getItem(MENU_ICON_KEY)); } catch (e) { return "grid"; } }
+  function menuIconApply() {
+    var mb = document.getElementById("btn-menu");
+    if (!mb) return;
+    var old = mb.querySelector("svg");
+    if (old) old.parentNode.removeChild(old);
+    var id = menuIconNow();
+    if (!MENU_ICONS[id]) return;
+    var tmp = document.createElement("span");
+    tmp.innerHTML = MENU_ICONS[id];            // static icon from this file
+    mb.insertBefore(tmp.firstChild, mb.firstChild);
+  }
+  function menuIconSet(v) {
+    var id = menuIconOf(v);
+    try { if (id === "grid") localStorage.removeItem(MENU_ICON_KEY); else localStorage.setItem(MENU_ICON_KEY, id); } catch (e) {}
+    menuIconApply();
+    if (typeof fitBar === "function") { try { fitBar(); } catch (e) {} }
+  }
+  try { if (menuIconNow() !== "grid") menuIconApply(); } catch (e) {}
 
   // ---------- 5b-dir. WPDIR-1: Random, and a picture from a folder ----------
   // Random: one of the drawn wallpapers (never Mine, Living land, Light
@@ -1510,7 +1773,7 @@
     return Promise.resolve(F.ls(dir)).then(function (list) {
       var name = wpdirNext(list, c.last);
       if (!name) return "empty";
-      return sendWallpaper({ path: dir + "/" + name, max: WP_PIC_MAX }).then(function (r) {
+      return sendWallpaper({ path: dir + "/" + name, max: WP_PIC_MAX }, true).then(function (r) {
         if (r === "big") { c.last = name; wpdirWrite(c); return "big"; }   // skip it next time
         if (!r) return "fail";
         c.last = name; c.day = today;
@@ -1873,7 +2136,7 @@
   };
   // ---------- The font of orOS (FM-5, uifont.js) ----------
   // A family of the person's (Settings › Fonts) instead of Nunito, on
-  // this device only (like the text size). uifont.js and the designkit
+  // this device (between computers since LOOK-1). uifont.js and the designkit
   // font files load only while one is set.
   var UIF_KEY = "oros-uifont";
   var UIF_FILE = /^[0-9a-f]{64}\.ttf$/;
@@ -5110,6 +5373,84 @@
       try { v.play().catch(function () {}); } catch (e) {}
     }, function () {});
   }
+  // QS-REC-1: a screen recording from Quick settings. As above, the
+  // browser's picker opens on the tap (the gesture is the shell's); then
+  // screenrec.js (a shell component, loaded on demand with Screen
+  // Capture's pure helpers capture/core.js) records it HERE, so the
+  // recording goes on while apps open and close, and saves the clip in
+  // Files › Videos. Screen Capture's options apply (quality, frame rate;
+  // the screen's sound as ticked in the picker; the microphone only
+  // when on there). One recording at a time (Screen Capture's own too).
+  function recOk() {
+    var md = navigator.mediaDevices;
+    return !!(md && typeof md.getDisplayMedia === "function" && window.MediaRecorder && hasApp("capture")) || recPhone();
+  }
+  // QS-REC-1 Android: Chrome on a phone cannot share the screen with a
+  // page; the orOS app records it (phone.js rec(): its own consent screen,
+  // a notification with Stop, the video in the phone's Movies › orOS).
+  function recPhone() {
+    var md = navigator.mediaDevices;
+    if (md && typeof md.getDisplayMedia === "function") return false;
+    try { return !!(window.orosPhone && typeof window.orosPhone.canRec === "function" && window.orosPhone.canRec()); }
+    catch (e) { return false; }
+  }
+  function recLive() {
+    try { return window.orosSmartBar && typeof window.orosSmartBar.recNow === "function" ? window.orosSmartBar.recNow() : null; }
+    catch (e) { return null; }
+  }
+  function recPrefs() {
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem("oros-capture-prefs") || "null"); } catch (e) { p = null; }
+    return p && typeof p === "object" ? p : {};
+  }
+  var recLoading = null;
+  function recScript(src) {
+    return new Promise(function (res, rej) {
+      var sc = document.createElement("script");
+      sc.src = src + "?v=" + encodeURIComponent(APP_VERSION);
+      sc.onload = res;
+      sc.onerror = function () { sc.remove(); rej(new Error(src)); };
+      document.head.appendChild(sc);
+    });
+  }
+  function recLoad() {
+    if (window.orosScreenRec && window.CaptureCore) return Promise.resolve(window.orosScreenRec);
+    if (!recLoading) recLoading = Promise.all([
+      window.CaptureCore ? null : recScript("capture/core.js"),
+      window.orosScreenRec ? null : recScript("screenrec.js")
+    ]).then(function () {
+      var api = window.orosScreenRec;
+      if (!api || !window.CaptureCore) throw new Error("screenrec");
+      api.attach({
+        t: function (k) { return window.t(k); },
+        toast: function (kind, text, onClick) { scToast(kind, text, onClick); },
+        fs: function () { return window.orosFS || null; },
+        bar: function (h) { if (window.orosSmartBar && typeof window.orosSmartBar.live === "function") window.orosSmartBar.live("rec", h); },
+        calm: function () { window.__orosCalmScreen(); },
+        openFile: function (path) { window.__orosOpenAt("files", /\/$/.test(path) ? { path: path.slice(0, -1), dir: true } : { path: path }); },
+        busy: function () { return !!recLive(); }
+      });
+      return api;
+    }, function (e) { recLoading = null; throw e; });
+    return recLoading;
+  }
+  function recTake() {
+    if (recPhone()) { window.orosPhone.rec(recPrefs().mic === true); return; }   // the app starts or stops it
+    if (!recOk() || recLive() || (window.orosScreenRec && window.orosScreenRec.running())) return;
+    var raw = recPrefs(), sys = raw.sys !== false, fps = raw.fps === 60 ? 60 : 30;
+    var v = { cursor: raw.cursor === false ? "never" : "always", frameRate: { ideal: fps, max: fps } };
+    if (raw.res === "1080" || raw.res === "720" || raw.res === "480") v.height = { max: Number(raw.res) };
+    var o = { video: v, audio: sys, selfBrowserSurface: "include", surfaceSwitching: "include" };
+    if (sys) o.systemAudio = "include";
+    var p;
+    try { p = navigator.mediaDevices.getDisplayMedia(o); } catch (e) { p = Promise.reject(e); }
+    p.then(function (st) {
+      recLoad().then(function (api) { api.start(st, raw); }, function () {
+        st.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) {} });
+        scToast("err", window.t("qs.rec.fail"));
+      });
+    }, function () {});
+  }
   window.__orosTakeShot = function () {
     var s = shotHeld;
     shotHeld = null;
@@ -5602,13 +5943,14 @@
       return true;
     }, function () { return false; });
   }
-  // Wallpaper: the sheet already asked; THIS device only (setImage).
-  function sendWallpaper(pic) {
+  // Wallpaper: the sheet already asked (setImage; WPPIC-1: it syncs).
+  // local = From a folder (WPDIR-1): this device only.
+  function sendWallpaper(pic, local) {
     return sendDiskBlob(pic).then(function (b) {
       if (b === "big" || !b) return b === "big" ? "big" : false;
       var ext = String(pic.path).toLowerCase().replace(/^.*\./, "");
       var type = /^image\//.test(b.type || "") ? b.type : "image/" + (ext === "jpg" ? "jpeg" : ext);
-      return window.orosWallpaper.setImage(b.slice(0, b.size, type), { bg: "#000000" });
+      return window.orosWallpaper.setImage(b.slice(0, b.size, type), { bg: "#000000", local: !!local });
     }, function () { return false; });
   }
   window.orosSend = {
@@ -6060,11 +6402,129 @@
     home: function () { if (state.running) returnToDesktop(); },
     open: function (id) { openAppById(id); }
   };
+  // ---------- Search by meaning (MEANING-1) ----------
+  // semantic.js (with semantic-core.js and modelfetch.js) loads only
+  // when the switch in Settings › Language & search is on, never at
+  // boot otherwise. Its index covers MEANING_APPS whose search is on
+  // and that no app lock hides; it is built from the providers' every-
+  // item answers (ctx.words empty), a few items at a time when the page
+  // is idle. Results show under the word results ("By meaning") and
+  // reach the Assistant through orosAssistSearch(q, ids, { meaning }).
+  var MEANING_APPS = ["notes", "mail", "files", "feeds"];
+  var meaningLoading = null, meaningTimer = null, meaningLast = 0;
+  function meaningOn() {
+    try { var p = JSON.parse(localStorage.getItem("oros-meaning-prefs") || "null"); return !!(p && p.on === true); }
+    catch (e) { return false; }
+  }
+  function meaningLoad() {
+    if (window.orosMeaning) return Promise.resolve(window.orosMeaning);
+    if (!meaningLoading) {
+      meaningLoading = Promise.all([
+        window.OrosModelFetch ? null : recScript("modelfetch.js"),
+        window.OrosSemanticCore ? null : recScript("semantic-core.js")
+      ]).then(function () {
+        return window.orosMeaning ? null : recScript("semantic.js");
+      }).then(function () {
+        if (!window.orosMeaning) throw new Error("semantic");
+        return window.orosMeaning;
+      }, function (e) { meaningLoading = null; throw e; });
+    }
+    return meaningLoading;
+  }
+  window.orosMeaningLoad = meaningLoad;     // Settings › Language & search
+  window.orosMeaningSync = function () { meaningLast = 0; meaningSync(); };
+  // The meaning apps this search may read: installed, search on, not locked.
+  function meaningAllowed(ids) {
+    var want = {};
+    (ids || MEANING_APPS).forEach(function (id) { want[String(id)] = true; });
+    return searchApps().filter(function (a) {
+      return want[a.id] && MEANING_APPS.indexOf(a.id) >= 0 && !a.alias && searchEnabled(a.id) && !appLockSet(a.id);
+    });
+  }
+  // Every item of these apps: [{ id, hits }] (an app that fails or
+  // takes over 8 s is left out, and keeps its index entries).
+  function meaningLists(apps) {
+    var S = window.orosSearch;
+    if (!S || !apps.length) return Promise.resolve([]);
+    if (!searchReader) searchReader = S.makeReader(localStorage);
+    var allow = {};
+    apps.forEach(function (a) { allow[a.id] = true; });
+    return S.load(apps, APP_VERSION).then(function () {
+      var ctx = { q: "", words: [], fold: S.fold, lang: langBase(), code: state.lang, limit: 5000, readJSON: searchReader };
+      return Promise.all((window.orosSearchProviders || []).filter(function (pv) {
+        return pv && typeof pv.search === "function" && allow[pv.id];
+      }).map(function (pv) {
+        var out;
+        try { out = pv.search(ctx); } catch (e) { out = null; }
+        return Promise.race([Promise.resolve(out), new Promise(function (r) { setTimeout(function () { r(null); }, 8000); })])
+          .then(function (list) {
+            if (!Array.isArray(list)) return null;
+            return { id: pv.id, hits: list.map(S.cleanHit).filter(Boolean).slice(0, 5000) };
+          }, function () { return null; });
+      }));
+    }).then(function (l) { return l.filter(Boolean); });
+  }
+  // One index round; more rounds follow while items are left.
+  function meaningSync() {
+    clearTimeout(meaningTimer);
+    meaningTimer = null;
+    if (!meaningOn() || document.hidden) return;
+    meaningLast = Date.now();
+    meaningLoad().then(function (M) {
+      if (M.busy()) return null;
+      return M.ready().then(function (ok) {
+        if (!ok) return null;
+        return meaningLists(meaningAllowed()).then(function (lists) { return M.sync(lists); });
+      });
+    }).then(function (r) {
+      if (r && r.left > 0) meaningTimer = setTimeout(meaningSync, 3000);
+    }, function () {});
+  }
+  function meaningSoon() {
+    if (meaningOn() && !meaningTimer && Date.now() - meaningLast > 60000) meaningTimer = setTimeout(meaningSync, 5000);
+  }
+  if (meaningOn()) setTimeout(meaningSync, 45000);
+  setInterval(function () { if (meaningOn() && Date.now() - meaningLast > 600000) meaningSync(); }, 120000);
+  // Meaning hits as search groups { id, total, hits, meaning: true },
+  // the hits exactly as the providers gave them, best first.
+  function meaningFind(q, ids) {
+    if (!meaningOn() || String(q || "").trim().length < 3) return Promise.resolve([]);
+    var apps = meaningAllowed(ids);
+    if (!apps.length) return Promise.resolve([]);
+    return meaningLoad().then(function (M) {
+      return M.ready().then(function (ok) {
+        if (!ok) return [];
+        return Promise.all([M.search(String(q), apps.map(function (a) { return a.id; })), meaningLists(apps)]).then(function (r) {
+          var byKey = {};
+          r[1].forEach(function (g) { g.hits.forEach(function (h) { byKey[g.id + "\n" + h.id] = h; }); });
+          var groups = {}, order = [];
+          r[0].forEach(function (x) {
+            var h = byKey[x.app + "\n" + x.k];
+            if (!h) return;
+            if (!groups[x.app]) { groups[x.app] = { id: x.app, total: 0, hits: [], best: x.s, meaning: true }; order.push(x.app); }
+            var hit = JSON.parse(JSON.stringify(h));
+            hit.score = Math.round(x.s * 1000) / 1000;
+            hit.snippet = window.orosSearch.snippet(hit.text, []);
+            groups[x.app].hits.push(hit);
+            groups[x.app].total++;
+          });
+          meaningSoon();
+          return order.map(function (id) { return groups[id]; });
+        });
+      });
+    }).catch(function () { return []; });
+  }
+
   window.orosAssistSearch = function (q, ids, opts) {
     var S = window.orosSearch;
     if (!S) return Promise.resolve([]);
     var allow = {};
     (Array.isArray(ids) ? ids : []).forEach(function (id) { if (!appLockSet(String(id))) allow[String(id)] = true; });   // APPLOCK-1: never a locked app
+    // { meaning: true } (MEANING-1): the items that mean what q says,
+    // from the same allowed apps (only those in the meaning index).
+    if (opts && opts.meaning) {
+      return meaningFind(q, Object.keys(allow)).then(function (g) { return JSON.parse(JSON.stringify(g)); });
+    }
     var apps = searchApps().filter(function (a) { return allow[a.id]; });
     if (!apps.length) return Promise.resolve([]);
     if (!searchReader) searchReader = S.makeReader(localStorage);
@@ -6094,6 +6554,64 @@
       return JSON.parse(JSON.stringify(groups || []));
     });
   };
+  // AS-RB2 (Chris 2026-11-27, «Οι κάρτες εφαρμόστηκαν, δεν ξέρω γιατί
+  // δεν έφυγαν»): an app's report for an Assistant card (rb[key]) is also
+  // kept on this device (localStorage "oros-assist-rb", never synced, 7
+  // days, at most 200), so a report written while the Assistant was not
+  // in this frame, in another orOS window or before a reload still
+  // reaches its card and the model. Another window's report arrives by
+  // the "storage" event and wakes the open Assistant (rb's onRb).
+  function assistReports() {
+    var KEY = "oros-assist-rb", KEEP = 7 * 864e5, MAX = 200, mem = {};
+    function load() {
+      var raw = null;
+      try { raw = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { raw = null; }
+      return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    }
+    function save(all) {
+      var now = Date.now(), keys = Object.keys(all).filter(function (k) {
+        var x = all[k];
+        return x && typeof x === "object" && typeof x.at === "number" && now - x.at < KEEP;
+      }).sort(function (a, b) { return all[b].at - all[a].at; }).slice(0, MAX), out = {};
+      keys.forEach(function (k) { out[k] = all[k]; });
+      try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) {}
+      return out;
+    }
+    function fill(all) {
+      Object.keys(all).forEach(function (k) {
+        var x = all[k];
+        if (x && typeof x === "object" && x.rep && typeof x.rep === "object" && !(k in mem)) mem[k] = x.rep;
+      });
+    }
+    fill(save(load()));
+    if (typeof Proxy !== "function") return mem;
+    var rb = new Proxy(mem, {
+      set: function (o, k, v) {
+        o[k] = v;
+        if (typeof k === "string" && k !== "onRb" && v && typeof v === "object") {
+          var all = load();
+          all[k.slice(0, 80)] = { at: Date.now(), rep: v };
+          save(all);
+        }
+        return true;
+      },
+      deleteProperty: function (o, k) {
+        delete o[k];
+        if (typeof k === "string") { var all = load(); if (k in all) { delete all[k]; save(all); } }
+        return true;
+      }
+    });
+    window.addEventListener("storage", function (e) {
+      if (e.key !== KEY) return;
+      var before = Object.keys(mem).length;
+      fill(load());
+      var st = window.orosAssistAtt;
+      if (Object.keys(mem).length !== before && st && typeof st.onRb === "function") {
+        try { st.onRb(""); } catch (x) {}
+      }
+    });
+    return rb;
+  }
   // The Assistant's attached files (AS-ATT-MEM): base64, text read on
   // the device and PDF page counts, kept here in memory while orOS is
   // open, so an app opened from the Assistant (it takes the Assistant's
@@ -6101,7 +6619,7 @@
   // when the tab closes. assistant.js owns what goes in. blob: files
   // for an app only (AS-DEV), as Files; rb: Layout's rebuild reports
   // for the Assistant's cards (AS-RB, written by layout.js).
-  window.orosAssistAtt = { mem: {}, text: {}, pages: {}, blob: {}, rb: {} };
+  window.orosAssistAtt = { mem: {}, text: {}, pages: {}, blob: {}, rb: assistReports() };
   window.orosAssistOpen = function (appId, target) {
     openSearchHit(String(appId || ""), { target: target === undefined ? null : target });
   };
@@ -6837,6 +7355,19 @@
           if (token !== searchToken) return;          // a newer query won
           searchRes = { q: q, groups: groups, pending: false, at: Date.now() };
           renderResults();
+          // MEANING-1: the items that mean the same, under the word hits.
+          if (meaningOn()) {
+            meaningFind(q).then(function (mg) {
+              if (token !== searchToken || searchRes.q !== q) return;
+              var seen = {};
+              (searchRes.groups || []).forEach(function (g) { g.hits.forEach(function (h) { seen[g.id + "\n" + h.id] = true; }); });
+              var flat = [];
+              mg.forEach(function (g) { g.hits.forEach(function (h) { if (!seen[g.id + "\n" + h.id]) flat.push({ id: g.id, hit: h }); }); });
+              flat.sort(function (a, b) { return b.hit.score - a.hit.score; });
+              searchRes.meaning = flat.slice(0, 6);
+              if (flat.length) renderResults();
+            });
+          }
         }, function () {
           if (token !== searchToken) return;
           searchRes = { q: q, groups: [], pending: false, at: Date.now() };
@@ -6878,10 +7409,13 @@
       }
       var groups = (searchRes.groups || []).slice();
       if (!groups.length) {
-        var none = document.createElement("div");
-        none.className = "menu-empty menu-search-none";
-        none.textContent = window.t("search.none");
-        host.appendChild(none);
+        if (!(searchRes.meaning && searchRes.meaning.length)) {   // MEANING-1: no "nothing" over meaning hits
+          var none = document.createElement("div");
+          none.className = "menu-empty menu-search-none";
+          none.textContent = window.t("search.none");
+          host.appendChild(none);
+        }
+        appendMeaning(host);
         appendAsk(host, q);
         return;
       }
@@ -6972,7 +7506,52 @@
         wrap.setAttribute("data-app", g.id);
         host.appendChild(wrap);
       });
+      appendMeaning(host);
       appendAsk(host, q);
+    }
+
+    // MEANING-1: "By meaning", the items that say the same thing in
+    // other words (not already among the word hits). Plain text only.
+    function appendMeaning(host) {
+      var list = searchRes.meaning;
+      if (!Array.isArray(list) || !list.length) return;
+      var byId = {};
+      state.apps.forEach(function (a) { byId[a.id] = a; });
+      var wrap = document.createElement("div");
+      wrap.className = "menu-category menu-hit-group menu-meaning";
+      var h = document.createElement("h4");
+      h.className = "menu-hit-app";
+      var ht = document.createElement("span");
+      ht.textContent = window.t("search.meaning");
+      h.appendChild(ht);
+      wrap.appendChild(h);
+      list.forEach(function (x) {
+        var hit = x.hit, b = document.createElement("button");
+        b.type = "button";
+        b.className = "menu-item menu-hit";
+        var top = document.createElement("span");
+        top.className = "menu-hit-top";
+        var tt = document.createElement("span");
+        tt.className = "menu-hit-title";
+        tt.textContent = hit.title;
+        top.appendChild(tt);
+        var w = document.createElement("span");
+        w.className = "menu-hit-when";
+        var k = "app." + x.id, v = window.t(k);
+        w.textContent = v === k ? ((byId[x.id] && byId[x.id].name) || x.id) : v;
+        top.appendChild(w);
+        b.appendChild(top);
+        if (hit.snippet) {
+          var sn = document.createElement("span");
+          sn.className = "menu-hit-snip";
+          sn.textContent = hit.snippet;
+          b.appendChild(sn);
+        }
+        b.addEventListener("click", function () { openSearchHit(x.id, hit); });
+        wrap.appendChild(b);
+      });
+      wrap.setAttribute("data-app", "meaning");
+      host.appendChild(wrap);
     }
 
     renderCmdRow();
@@ -7298,10 +7877,10 @@
 
   function setWallpaperUser(id) {
     if (!findWallpaper(id)) return;
-    if (wpPic()) {                     // the device picture gives way to the pick
-      if (id === "custom") return;     // "Mine" = the picture: already on
+    if (wpPicOn()) {                   // the picture gives way to the pick
+      if (id === "custom" && wpPic()) return;   // "Mine" = the picture: already on
       wpPicClear();
-      if (state.wallpaper === id) { applyWallpaper(); renderMenu(); return; }
+      if (state.wallpaper === id) { applyWallpaper(); noteLocalChange(); renderMenu(); return; }   // WPPIC-1: the removal syncs
     }
     if (state.wallpaper === id) return;
     state.wallpaper = id;
@@ -7386,7 +7965,7 @@
     } catch (e) {}
   }
 
-  var SHELL_FIELDS = ["lang", "theme", "skin", "wallpaper", "syncInterval", "autoexport", "weather", "wpart", "wpland", "wpviz", "icons", "fopen", "keys"];
+  var SHELL_FIELDS = ["lang", "theme", "skin", "wallpaper", "syncInterval", "autoexport", "weather", "wpart", "wpland", "wpviz", "icons", "fopen", "keys", "wppic"];
   var TOMB_GRACE_MS = 24 * 60 * 60 * 1000;      // a once-alarm tombstone outlives its alarm by a day (clock skew)
 
   function shellDefault(name) {
@@ -7403,6 +7982,7 @@
       case "icons":        return "classic";
       case "fopen":        return {};
       case "keys":         return {};
+      case "wppic":        return null;                     // WPPIC-1
       default:             return { on: false, auto: false, lat: null, lon: null, label: "" };   // weather
     }
   }
@@ -7432,6 +8012,7 @@
       case "icons":        return iconsCanon(v);
       case "fopen":        return fopenCanon(v);
       case "keys":         return keysCanon(v);
+      case "wppic":        return wppicCanon(v);            // WPPIC-1
       default:
         if (!v || typeof v !== "object") return undefined;
         return {
@@ -7455,7 +8036,7 @@
       wallpaper: state.wallpaper, syncInterval: syncInterval,
       autoexport: state.autoexport, weather: wxRead(),
       wpart: state.wpart, wpland: state.wpland, wpviz: state.wpviz, icons: state.icons,
-      fopen: fopenRead(), keys: keysRead()
+      fopen: fopenRead(), keys: keysRead(), wppic: wppicNow()
     };
     var out = {};
     for (var i = 0; i < SHELL_FIELDS.length; i++) {
@@ -7479,6 +8060,11 @@
   // since. The old engine would have dropped it at this very
   // registration ("older than this device's last push") — do the same.
   function shellDropParkedLegacy() {
+    // SY-Z: the mailbox may be packed; the engine reads it.
+    if (window.orosSync && typeof window.orosSync.carryDrop === "function") {
+      try { window.orosSync.carryDrop("shell"); } catch (e) {}
+      return;
+    }
     try {
       var c = JSON.parse(localStorage.getItem("oros-remote-carry"));
       if (c && typeof c === "object" && c.shell !== undefined) {
@@ -7618,16 +8204,39 @@
     x = (x && typeof x === "object") ? x : {};
     var legacy = !(x.sm && typeof x.sm === "object");
     var f = {};
+    function stampOf(n) {
+      return legacy ? 1
+           : (aheadOwn(x.sm, n) && typeof x.sm[n] === "number" && isFinite(x.sm[n]) && x.sm[n] >= 0) ? x.sm[n] : 0;
+    }
     for (var i = 0; i < SHELL_FIELDS.length; i++) {
       var n = SHELL_FIELDS[i];
       var v = shellCanon(n, x[n]);
-      if (v === undefined) { f[n] = { v: shellDefault(n), t: 0 }; continue; }
-      var t = legacy ? 1
-            : (typeof x.sm[n] === "number" && isFinite(x.sm[n]) && x.sm[n] >= 0) ? x.sm[n] : 0;
+      var t = stampOf(n);
+      if (v === undefined) {
+        // FWD-1: a value this version cannot read (a newer orOS's
+        // wallpaper, skin, pack…) that someone chose (stamp > 0)
+        // keeps its place in the merge instead of turning into the
+        // default here, so it is never overwritten from this device.
+        var av = (x[n] === null) ? undefined : aheadVal(x[n]);
+        if (av !== undefined && t > 0) { f[n] = { v: av, t: t, ahead: true }; continue; }
+        f[n] = { v: shellDefault(n), t: 0 };
+        continue;
+      }
       f[n] = { v: v, t: t };
     }
+    // FWD-1: fields a newer orOS added, carried as they came.
+    var ex = {};
+    Object.keys(x).filter(aheadName).sort().slice(0, AHEAD_MAX).forEach(function (k) {
+      var av = aheadVal(x[k]);
+      if (av !== undefined) ex[k] = { v: av, t: stampOf(k) };
+    });
     return {
       f: f,
+      ex: ex,
+      // FWD-1: where a newer orOS put its fields, so this one writes
+      // them back in the same places (the engine compares the JSON
+      // text: another key order would read as a change, an upload).
+      ord: Object.keys(ex).length ? { body: Object.keys(x), sm: legacy ? [] : Object.keys(x.sm) } : null,
       alarms: Array.isArray(x.alarms) ? x.alarms : [],
       // Expired tombstones are dropped per side, BEFORE the union: an
       // entry that is already dead must not lend its stamp to a live
@@ -7636,11 +8245,123 @@
     };
   }
 
+  // ----- FWD-1: what a newer orOS sends survives this one -----
+  // An older orOS (a Live USB image, a Portable copy or a phone not
+  // updated yet) used to read a wallpaper, skin or pack it did not
+  // know as "the default, stamp 0", and a field it did not know not
+  // at all. Its merge then differed from the cloud, so it uploaded
+  // the default; the newer device won again and uploaded its value;
+  // and so on at every sync (Chris 2026-11-28: the theme "never
+  // synced" to orOS USB, whose orOS was older than the Light show
+  // wallpaper). Now such a value or field keeps its stamp, wins or
+  // loses like any other, and when it wins it is kept here in
+  // "oros-shell-ahead" { <field>: { v, t } } (device-local, never
+  // applied) and sent on unchanged, so the merge equals the cloud
+  // and nothing is uploaded. Once this device's orOS knows the
+  // value (after an update) it is applied (aheadPromote).
+  var SHELL_AHEAD_KEY = "oros-shell-ahead";
+  var AHEAD_MAX = 32;            // fields of a newer orOS kept at most
+  var AHEAD_VMAX = 8192;         // characters of JSON per value at most
+  var AHEAD_NAME_RE = /^[a-z][a-zA-Z0-9]{0,31}$/;
+  var SHELL_RESERVED = ["alarms", "ver", "sm", "alarmTombs"];
+  var SHELL_AHEAD_ORD = "oros-shell-ahead-ord";   // { body:[keys], sm:[keys] } of the copy the extras came in
+
+  function aheadOwn(o, k) { return !!o && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k); }
+  // A field name a newer orOS may have added (not ours, not reserved).
+  function aheadName(k) {
+    return AHEAD_NAME_RE.test(k) && SHELL_FIELDS.indexOf(k) < 0 && SHELL_RESERVED.indexOf(k) < 0;
+  }
+  // A plain-data copy of a value small enough to carry, or undefined.
+  // Never applied, never executed: it only travels.
+  function aheadVal(v) {
+    if (v === undefined || typeof v === "function") return undefined;
+    var s;
+    try { s = JSON.stringify(v); } catch (e) { return undefined; }
+    if (typeof s !== "string" || s.length > AHEAD_VMAX) return undefined;
+    return JSON.parse(s);
+  }
+  // A stored key order, checked: two short lists of field names.
+  function aheadOrd(o) {
+    function names(a) {
+      return Array.isArray(a) ? a.filter(function (k) { return typeof k === "string" && /^[A-Za-z][A-Za-z0-9]{0,31}$/.test(k); }).slice(0, 96) : [];
+    }
+    return (o && typeof o === "object") ? { body: names(o.body), sm: names(o.sm) } : null;
+  }
+  // Same order as shellMerge: newer stamp, then the larger JSON.
+  function aheadWins(e, mine) {
+    if (e.t !== mine.t) return e.t > mine.t;
+    return JSON.stringify(e.v) >= JSON.stringify(mine.v);
+  }
+  function aheadRead() {
+    var out = {};
+    try {
+      var raw = JSON.parse(localStorage.getItem(SHELL_AHEAD_KEY));
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+      Object.keys(raw).sort().forEach(function (k) {
+        if (Object.keys(out).length >= AHEAD_MAX) return;
+        if (SHELL_FIELDS.indexOf(k) < 0 && !aheadName(k)) return;
+        var e = raw[k];
+        if (!e || typeof e !== "object" || typeof e.t !== "number" || !isFinite(e.t) || e.t < 0) return;
+        var v = aheadVal(e.v);
+        if (v === undefined) return;
+        out[k] = { v: v, t: e.t };
+      });
+    } catch (e2) {}
+    return out;
+  }
+  function aheadWrite(ah) {
+    try {
+      if (Object.keys(ah).length) localStorage.setItem(SHELL_AHEAD_KEY, JSON.stringify(ah));
+      else localStorage.removeItem(SHELL_AHEAD_KEY);
+    } catch (e) {}
+  }
+  // FWD-2 (Chris 2026-11-28, proposal 5): say once, on this device
+  // only, that choices of a newer orOS arrived, with Update now. Once
+  // per set of kept fields and stamps ("oros-shell-ahead-seen"); not
+  // marked seen while the notices are not ready (the next pull tries).
+  var SHELL_AHEAD_SEEN = "oros-shell-ahead-seen";
+  function aheadNotice(ah) {
+    var keys = Object.keys(ah).sort();
+    if (!keys.length) return;
+    var sig = keys.map(function (k) { return k + ":" + ah[k].t; }).join(",");
+    try { if (localStorage.getItem(SHELL_AHEAD_SEEN) === sig) return; } catch (e) { return; }
+    var N = window.orosNotifs;
+    if (!N || typeof N.transient !== "function") return;
+    var cand = { ns: "system", title: window.t("fwd.title"), body: window.t("fwd.body") };
+    if (typeof window.orosUpdateNow === "function") {
+      cand.action = { label: window.t("update.now"), fn: function () {
+        window.orosUpdateNow(function (st, why) {
+          if (st === "checking" || typeof window.orosUpdateNowText !== "function") return;
+          try { N.transient({ ns: "system", title: window.orosUpdateNowText(st, why) }); } catch (e2) {}
+        });
+      } };
+    }
+    var id = null;
+    try { id = N.transient(cand); } catch (e3) {}
+    if (id) { try { localStorage.setItem(SHELL_AHEAD_SEEN, sig); } catch (e4) {} }
+  }
+
+  // A value kept for a newer orOS that this orOS now knows (it was
+  // updated, or the module that checks it has loaded): apply it as a
+  // pull would, with its stamp. Never a push (the cloud has it).
+  var aheadPromoting = false;
+  function aheadPromote() {
+    if (aheadPromoting) return;
+    aheadPromoting = true;
+    setTimeout(function () {
+      aheadPromoting = false;
+      try { shellSliceSet(shellSliceGet()); } catch (e) {}
+    }, 0);
+  }
+
   // Canonical slice object — ONE builder for the getter and the merge.
-  function shellBuild(vals, stamps, alarms, tombs) {
+  // `extras` (FWD-1): fields of a newer orOS, after the known ones,
+  // sorted; absent when there are none, so the slice of a device
+  // without them is exactly what it was before FWD-1.
+  function shellBuild(vals, stamps, alarms, tombs, extras, ord) {
     var sm = {};
     for (var i = 0; i < SHELL_FIELDS.length; i++) sm[SHELL_FIELDS[i]] = stamps[SHELL_FIELDS[i]];
-    return {
+    var out = {
       lang:         vals.lang,
       theme:        vals.theme,
       skin:         vals.skin,
@@ -7655,17 +8376,57 @@
       icons:        vals.icons,   // icon pack (ICONPACK-1)
       fopen:        vals.fopen,   // default apps per file type (DEF-APPS D1)
       keys:         vals.keys,    // the person's own shortcut keys (DEF-APPS D2)
+      wppic:        vals.wppic,   // your own picture on the orOS disk (WPPIC-1)
       ver:          2,
       sm:           sm,
       alarmTombs:   tombs
     };
+    if (!extras || !Object.keys(extras).length) return out;
+    var smx = {};
+    Object.keys(extras).forEach(function (k2) { smx[k2] = extras[k2].t; });
+    var body = {};
+    Object.keys(extras).forEach(function (k2) { body[k2] = extras[k2].v; });
+    var res = shellOrdered(out, body, ord && ord.body);
+    res.sm = shellOrdered(sm, smx, ord && ord.sm);
+    return res;
+  }
+
+  // `base` (our keys, our order) and `more` (a newer orOS's fields)
+  // laid out in the order `keys` gives; what `keys` does not name
+  // follows: ours in our order, then the rest sorted.
+  function shellOrdered(base, more, keys) {
+    var res = {};
+    (Array.isArray(keys) ? keys : []).forEach(function (k) {
+      if (typeof k !== "string" || aheadOwn(res, k)) return;
+      if (aheadOwn(base, k)) res[k] = base[k];
+      else if (aheadOwn(more, k)) res[k] = more[k];
+    });
+    Object.keys(base).forEach(function (k) { if (!aheadOwn(res, k)) res[k] = base[k]; });
+    Object.keys(more).sort().forEach(function (k) { if (!aheadOwn(res, k)) res[k] = more[k]; });
+    return res;
   }
 
   function shellSliceGet() {
     var now = Date.now();
     var stamps = shellStampsRefresh();
     var tombs = alarmTombsLive(alarmTombsRead(), now);
-    return shellBuild(shellNow(), stamps, alarmsCanonical(alarmsRead(), tombs, now), tombs);
+    var vals = shellNow();
+    // FWD-1: what is kept for a newer orOS goes out as it came, where
+    // it still wins over this device's own choice.
+    var ah = aheadRead(), extras = null, drop = false, promote = false;
+    Object.keys(ah).forEach(function (n) {
+      var e = ah[n];
+      if (SHELL_FIELDS.indexOf(n) < 0) { (extras = extras || {})[n] = e; return; }
+      if (!aheadWins(e, { v: vals[n], t: stamps[n] })) { delete ah[n]; drop = true; return; }
+      vals[n] = e.v;
+      stamps[n] = e.t;
+      if (shellCanon(n, e.v) !== undefined) promote = true;
+    });
+    if (drop) aheadWrite(ah);
+    if (promote) aheadPromote();
+    var ord = null;
+    if (extras) { try { ord = JSON.parse(localStorage.getItem(SHELL_AHEAD_ORD)); } catch (eO) {} }
+    return shellBuild(vals, stamps, alarmsCanonical(alarmsRead(), tombs, now), tombs, extras, aheadOrd(ord));
   }
 
   // mergeFn(local, remote) — symmetric: shellMerge(a, b) and
@@ -7682,6 +8443,14 @@
       vals[n] = w.v;
       stamps[n] = w.t;
     }
+    // FWD-1: fields of a newer orOS, the same rule per field.
+    var extras = null;
+    Object.keys(A.ex).concat(Object.keys(B.ex)).sort().forEach(function (k) {
+      if (extras && aheadOwn(extras, k)) return;
+      var p = aheadOwn(A.ex, k) ? A.ex[k] : null, q = aheadOwn(B.ex, k) ? B.ex[k] : null;
+      var w = (!p || !q) ? (p || q) : (aheadWins(p, q) ? p : q);
+      if (Object.keys(extras || {}).length < AHEAD_MAX) (extras = extras || {})[k] = w;
+    });
     var tombs = {};
     [A.tombs, B.tombs].forEach(function (src) {
       Object.keys(src).forEach(function (id) {
@@ -7696,7 +8465,10 @@
       });
     });
     tombs = alarmTombsLive(tombs, now);
-    return shellBuild(vals, stamps, alarmsCanonical(A.alarms.concat(B.alarms), tombs, now), tombs);
+    // The order of the copy that brought them; both did: the larger
+    // key list (the same answer in both argument orders).
+    var ord = A.ord && B.ord ? (JSON.stringify(A.ord) >= JSON.stringify(B.ord) ? A.ord : B.ord) : (A.ord || B.ord);
+    return shellBuild(vals, stamps, alarmsCanonical(A.alarms.concat(B.alarms), tombs, now), tombs, extras, ord);
   }
 
   function shellSliceSet(data) {
@@ -7720,6 +8492,9 @@
       state.wpviz = shellCanon("wpviz", data.wpviz);
       wpVizWrite(state.wpviz);
     }
+    // WPPIC-1: your own picture; shown once Vault Drive brought the
+    // file (no push from a pull).
+    if (data.wppic !== undefined && wppicCanon(data.wppic) !== undefined) wppicPulled(wppicCanon(data.wppic));
     // Default apps (DEF-APPS D1): pulled, written for fileopen.js only
     // (no push from a pull).
     if (data.fopen !== undefined && fopenCanon(data.fopen) !== undefined) {
@@ -7786,6 +8561,19 @@
     // pull-fed path, NO markDirty.
     var nowSet = Date.now();
     var side = shellSide(data, nowSet);
+    // FWD-1: keep (never apply) what only a newer orOS can read.
+    var ahNew = {};
+    for (var ah = 0; ah < SHELL_FIELDS.length; ah++) {
+      var an = SHELL_FIELDS[ah];
+      if (side.f[an].ahead) ahNew[an] = { v: side.f[an].v, t: side.f[an].t };
+    }
+    Object.keys(side.ex).forEach(function (k) { ahNew[k] = side.ex[k]; });
+    aheadWrite(ahNew);
+    try {
+      if (side.ord) localStorage.setItem(SHELL_AHEAD_ORD, JSON.stringify(aheadOrd(side.ord)));
+      else localStorage.removeItem(SHELL_AHEAD_ORD);
+    } catch (eOrd) {}
+    aheadNotice(ahNew);
     if (Array.isArray(data.alarms)) {
       var tombsNew = alarmTombsLive(side.tombs, nowSet);
       var keep = alarmsCanonical(side.alarms, tombsNew, nowSet);
@@ -7944,6 +8732,234 @@
       fopenHooked = true;
       window.orosFileOpen.onChange(noteLocalChange);
     }
+  }
+
+  // ---------- 9e-look. LOOK-1: the same look on every computer ----------
+  // Chris 2026-11-28 (proposals 3, 4, 8 of the sync check «Τι
+  // συγχρονίζεται στο orOS»): the smart bar's cards and look, the Dock
+  // settings, the desktop widgets, the menu icon, the font of orOS, the
+  // motion (feel and the app zoom), the interface sounds and Accent from wallpaper travel
+  // between COMPUTERS (web on a computer, installed, Portable, USB);
+  // phones and tablets keep their own (the screen is another one).
+  // Settings › Appearance has the switch, on by default.
+  //
+  // Slice "look" = { v: 1, e: { <name>: { v: <stored text> | null, t } } }:
+  // each entry is the module's own localStorage text, carried verbatim
+  // (null = not set = the module's default), with its own ms stamp; the
+  // newer stamp wins, a tie goes to the larger JSON (shellMerge's rule).
+  // Verbatim text is FWD-1 by construction: a value a newer orOS wrote
+  // (a new card, Dock style or pack) is kept and sent on unchanged by an
+  // older one, which reads it with its own validation and never writes
+  // it back unless the person changes that setting here. An entry name
+  // this orOS does not know (a newer orOS's) is kept in "oros-look-ahead"
+  // and sent on; it is never written to any other key.
+  //
+  // Stamps ("oros-look-stamps" { since, e: { <name>: { t, h } } }, h = a
+  // hash of the stored text): a change is seen when the text differs
+  // from h (at every get, and after every Settings change), whoever
+  // wrote it. A value found the first time gets a SEED stamp, below
+  // every real one and the higher the earlier this computer started
+  // (LOOK_SEED − since in s): the computer that had this version first
+  // keeps its look, a newly joined one (orOS USB) takes it. Not set =
+  // stamp 0. Turning the switch on again starts a new `since`, so this
+  // computer takes the common look.
+  //
+  // Not registered at all on a phone or tablet, or while the switch is
+  // off at start: sync.js then carries the slice on untouched (unknown
+  // slice), as every older orOS does. Turned off while running: the
+  // slice hands back the cloud copy it was last given ("oros-look-pass")
+  // and applies nothing. Tests tests/look-sync.test.js.
+  var LOOK_OFF_KEY = "oros-look";          // "0" = this computer keeps its own look
+  var LOOK_STAMPS_KEY = "oros-look-stamps";
+  var LOOK_AHEAD_KEY = "oros-look-ahead";
+  var LOOK_PASS_KEY = "oros-look-pass";
+  var LOOK_ENTRIES = {
+    dock: "oros-launcher-prefs", feel: "oros-feel", menuicon: "oros-menuicon", smartbar: "oros-smartbar",
+    uifont: "oros-uifont", uisounds: "oros-uisounds", widgets: "oros-widgets", wpaccent: "oros-wpaccent",
+    zoom: "oros-zoom"
+  };
+  var LOOK_NAMES = Object.keys(LOOK_ENTRIES).sort();
+  var LOOK_VMAX = 16384;                   // characters per entry at most (larger: stays here)
+  var LOOK_MAX = 64;                       // entries at most
+  var LOOK_NAME_RE = /^[a-z][a-z0-9]{0,31}$/;
+  var LOOK_SEED = 1e12;                    // every real stamp (Date.now()) is above it
+  var lookReg = false;
+
+  function lookComputer() {
+    try {
+      var sc = window.screen || {};
+      return !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) &&
+        Math.max(sc.width || 0, sc.height || 0) >= 1024;
+    } catch (e) { return false; }
+  }
+  var LOOK_HERE = lookComputer();
+  function lookOn() { try { return localStorage.getItem(LOOK_OFF_KEY) !== "0"; } catch (e) { return true; } }
+  function lookActive() { return LOOK_HERE && lookOn(); }
+  function lookHash(s) {
+    if (s === null) return "-";
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(36) + ":" + s.length;
+  }
+  function lookSeed(since) { return Math.max(1, LOOK_SEED - Math.floor(since / 1000)); }
+  function lookRaw(n) {
+    var v = null;
+    try { v = localStorage.getItem(LOOK_ENTRIES[n]); } catch (e) { v = null; }
+    return typeof v === "string" ? v : null;
+  }
+  function lookJson(k) {
+    try { var o = JSON.parse(localStorage.getItem(k)); return (o && typeof o === "object" && !Array.isArray(o)) ? o : null; }
+    catch (e) { return null; }
+  }
+  function lookEntry(e) {
+    if (!e || typeof e !== "object" || typeof e.t !== "number" || !isFinite(e.t) || e.t < 0) return null;
+    if (e.v !== null && (typeof e.v !== "string" || e.v.length > LOOK_VMAX)) return null;
+    return { v: e.v, t: e.t };
+  }
+  // A slice (from the cloud, a merge or this device) → { <name>: { v, t } }.
+  function lookSide(x) {
+    var out = {}, e = (x && typeof x === "object" && x.e && typeof x.e === "object" && !Array.isArray(x.e)) ? x.e : {};
+    Object.keys(e).filter(function (k) { return LOOK_NAME_RE.test(k); }).sort().slice(0, LOOK_MAX).forEach(function (k) {
+      var c = lookEntry(e[k]);
+      if (c) out[k] = c;
+    });
+    return out;
+  }
+  function lookWins(a, b) {
+    if (a.t !== b.t) return a.t > b.t;
+    return JSON.stringify(a.v) >= JSON.stringify(b.v);
+  }
+  function lookBuild(map) {
+    var e = {};
+    Object.keys(map).sort().slice(0, LOOK_MAX).forEach(function (k) { e[k] = { v: map[k].v, t: map[k].t }; });
+    return { v: 1, e: e };
+  }
+  function lookMerge(a, b) {
+    var A = lookSide(a), B = lookSide(b), out = {};
+    Object.keys(A).concat(Object.keys(B)).forEach(function (k) {
+      if (out[k]) return;
+      var p = A[k], q = B[k];
+      out[k] = (!p || !q) ? (p || q) : (lookWins(p, q) ? p : q);
+    });
+    return lookBuild(out);
+  }
+  // Stamps: a stored text that differs from what was last seen is a
+  // change made here, now. → { st, changed }
+  function lookStamps(now) {
+    var st = lookJson(LOOK_STAMPS_KEY) || {}, dirty = false, write = false;
+    if (typeof st.since !== "number" || !isFinite(st.since) || st.since <= 0) { st.since = now; st.e = {}; write = true; }
+    if (!st.e || typeof st.e !== "object" || Array.isArray(st.e)) { st.e = {}; write = true; }
+    LOOK_NAMES.forEach(function (n) {
+      var raw = lookRaw(n), h = lookHash(raw), r = st.e[n];
+      if (!r || typeof r.t !== "number" || !isFinite(r.t) || typeof r.h !== "string") {
+        st.e[n] = { t: raw === null ? 0 : lookSeed(st.since), h: h };
+        write = true;
+      } else if (r.h !== h) {
+        st.e[n] = { t: Math.max(now, r.t + 1), h: h };
+        write = dirty = true;
+      }
+    });
+    if (write) { try { localStorage.setItem(LOOK_STAMPS_KEY, JSON.stringify(st)); } catch (e) {} }
+    return { st: st, changed: dirty };
+  }
+  // This computer's look, with the entries kept for a newer orOS.
+  function lookOwn() {
+    var st = lookStamps(Date.now()).st, map = {};
+    var ah = lookSide({ e: lookJson(LOOK_AHEAD_KEY) || {} });
+    Object.keys(ah).forEach(function (k) { if (!LOOK_ENTRIES[k]) map[k] = ah[k]; });
+    LOOK_NAMES.forEach(function (n) {
+      var raw = lookRaw(n);
+      if (raw !== null && raw.length > LOOK_VMAX) return;      // too large to carry: stays here
+      map[n] = { v: raw, t: st.e[n].t };
+    });
+    return lookBuild(map);
+  }
+  function lookSliceGet() {
+    if (!lookActive()) {
+      var pass = lookJson(LOOK_PASS_KEY);
+      return pass ? lookBuild(lookSide(pass)) : lookOwn();
+    }
+    return lookOwn();
+  }
+  function lookSliceSet(data) {
+    var side = lookSide(data);
+    if (!lookActive()) {
+      try { localStorage.setItem(LOOK_PASS_KEY, JSON.stringify(lookBuild(side))); } catch (e) {}
+      return;
+    }
+    var st = lookStamps(Date.now()).st, ahead = {}, changed = [];
+    Object.keys(side).forEach(function (n) {
+      var e = side[n];
+      if (!LOOK_ENTRIES[n]) { ahead[n] = e; return; }
+      var raw = lookRaw(n);
+      if (raw !== null && raw.length > LOOK_VMAX) return;
+      if (!lookWins(e, { v: raw, t: st.e[n].t })) return;     // ours is newer: it goes up
+      if (e.v !== raw) {
+        try {
+          if (e.v === null) localStorage.removeItem(LOOK_ENTRIES[n]);
+          else localStorage.setItem(LOOK_ENTRIES[n], e.v);
+        } catch (x) { return; }                                // not stored: keep our stamp
+        changed.push(n);
+      }
+      st.e[n] = { t: e.t, h: lookHash(e.v) };
+    });
+    try { localStorage.setItem(LOOK_STAMPS_KEY, JSON.stringify(st)); } catch (e) {}
+    try {
+      if (Object.keys(ahead).length) localStorage.setItem(LOOK_AHEAD_KEY, JSON.stringify(lookBuild(ahead).e));
+      else localStorage.removeItem(LOOK_AHEAD_KEY);
+    } catch (e) {}
+    if (changed.length) lookApply(changed);
+  }
+  // Show what a pull changed, as each module does after its own save.
+  function lookApply(names) {
+    var has = function (n) { return names.indexOf(n) !== -1; };
+    var step = function (fn) { try { fn(); } catch (e) {} };
+    if (has("menuicon")) step(function () { menuIconApply(); });
+    if (has("feel")) step(feelApply);
+    if (has("zoom")) step(function () { if (!zoomOn()) zoomStop(); });
+    if (has("uifont")) step(uifApply);
+    if (has("uisounds")) step(function () { uis.rec = null; });
+    if (has("wpaccent")) step(function () { if (wpAccPref().on) wpAccRefresh(); else wpAccPoke(); });
+    if (has("dock")) step(function () { var L = window.orosLauncher; if (L) { L.refreshDock(); L.refresh(); } });
+    if (has("smartbar")) step(function () { var B = window.orosSmartBar; if (B && typeof B.reload === "function") B.reload(); });
+    if (has("widgets")) step(function () { var W = window.orosWidgets; if (W) W.refresh(); });
+    if (typeof fitBar === "function") step(fitBar);
+    settingsNotify();
+  }
+  // After a change made here (Settings, the gallery…): stamp it and ask
+  // for an upload. Cheap: nine small reads.
+  function lookPoke() {
+    if (!lookReg || !lookActive()) return;
+    var r = lookStamps(Date.now());
+    if (r.changed && window.orosSync && typeof window.orosSync.markDirty === "function") window.orosSync.markDirty();
+  }
+  function registerLookSlice() {
+    if (lookReg || !lookActive() || !window.orosSync || typeof window.orosSync.registerSlice !== "function") return;
+    try { localStorage.removeItem(LOOK_PASS_KEY); } catch (e) {}
+    try { lookStamps(Date.now()); } catch (e) {}
+    lookReg = true;
+    window.orosSync.registerSlice("look", lookSliceGet, lookSliceSet, null, lookMerge);
+  }
+  // Settings › Appearance › "Same look on all computers".
+  function lookSetUser(on) {
+    if (!LOOK_HERE || on === lookOn()) return;
+    try {
+      if (on) {
+        localStorage.removeItem(LOOK_OFF_KEY);
+        localStorage.removeItem(LOOK_PASS_KEY);
+        localStorage.removeItem(LOOK_STAMPS_KEY);   // a new `since`: this computer takes the common look
+      } else {
+        localStorage.setItem(LOOK_PASS_KEY, JSON.stringify(lookOwn()));
+        localStorage.setItem(LOOK_OFF_KEY, "0");
+      }
+    } catch (e) {}
+    if (on) {
+      if (!lookReg) registerLookSlice();
+      else { try { lookStamps(Date.now()); } catch (e) {} }
+      var S = window.orosSync;
+      if (S && typeof S.reconcile === "function" && S.isConnected && S.isConnected()) { try { S.reconcile("look"); } catch (e) {} }
+    }
+    settingsNotify();
   }
 
   // ---------- 9f. Files disk — backups + legacy cleanup (FILES-V) ----------
@@ -9547,9 +10563,11 @@
   // A72: an automatic sync that fails for a reason only the person
   // can fix (storage full, sign-in expired, a newer orOS needed) puts
   // ONE line a day in the bell, with a link to the place to fix it.
+  // SY-Z: a full store links to Settings › Device, where Space per app
+  // shows what takes the room (sync's mailbox counted under its apps).
   // Network trouble stays a red dot only: it heals by itself.
   var SYNC_NOTICE_FOR = {
-    "sync.err.storage":   "settings/backup",
+    "sync.err.storage":   "settings/device",   // SY-Z: Space per app (was Backups)
     "sync.err.auth":      "settings/sync",
     "sync.err.dav-auth":  "settings/sync",
     "sync.err.version":   "",
@@ -9985,12 +11003,51 @@
         { name: "ONNX Runtime Web 1.22.0", url: "https://onnxruntime.ai/",
           by: "Microsoft Corporation", lic: "MIT",
           k: "cr.onnx-runtime" },
+        { name: "MoveNet (SinglePose Lightning)", url: "https://www.kaggle.com/models/google/movenet",
+          by: "Google", lic: "Apache-2.0",
+          k: "cr.movenet" },
+        { name: "Piper voice el_GR-joy-medium", url: "https://huggingface.co/rhasspy/piper-voices",
+          by: "Piper voices project (rhasspy) & the recordings in its model card", lic: "CC BY-NC 4.0",
+          k: "cr.piper-joy" },
+        { name: "Piper voice de_DE-thorsten-medium", url: "https://huggingface.co/rhasspy/piper-voices",
+          by: "Thorsten Müller (Thorsten-Voice) & the Piper voices project (rhasspy)", lic: "CC0",
+          k: "cr.piper-thorsten" },
+        { name: "Kokoro-82M v1.0 (voices Heart and Michael)", url: "https://huggingface.co/hexgrad/Kokoro-82M",
+          by: "hexgrad, ONNX export by onnx-community; CC BY training audio: Koniwa, SIWIS", lic: "Apache-2.0",
+          k: "cr.kokoro" },
+        { name: "misaki English dictionaries", url: "https://github.com/hexgrad/misaki",
+          by: "hexgrad", lic: "Apache-2.0",
+          k: "cr.misaki" },
         { name: "U²-Net (u2netp model)", url: "https://github.com/xuebinqin/U-2-Net",
           by: "Xuebin Qin & contributors", lic: "Apache-2.0",
           k: "cr.u2-net" },
+        { name: "YuNet (face detection model, OpenCV Zoo)", url: "https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet",
+          by: "Shiqi Yu & OpenCV Zoo contributors", lic: "MIT",
+          k: "cr.yunet" },
         { name: "MI-GAN (512 Places2 model)", url: "https://github.com/Picsart-AI-Research/MI-GAN",
           by: "Picsart AI Research", lic: "MIT",
           k: "cr.mi-gan" },
+        { name: "Demucs v4 (htdemucs model)", url: "https://github.com/facebookresearch/demucs",
+          by: "Meta Platforms, Inc. & affiliates", lic: "MIT",
+          k: "cr.demucs" },
+        { name: "Real-ESRGAN (general x4v3 model)", url: "https://github.com/xinntao/Real-ESRGAN",
+          by: "Xintao Wang", lic: "BSD-3-Clause",
+          k: "cr.real-esrgan" },
+        { name: "Depth Anything V2 Small (depth model)", url: "https://github.com/DepthAnything/Depth-Anything-V2",
+          by: "Lihe Yang, Bingyi Kang, Zilong Huang & co-authors", lic: "Apache-2.0",
+          k: "cr.depth-anything" },
+        { name: "SlimSAM-77 (Segment Anything)", url: "https://github.com/czg1225/SlimSAM",
+          by: "SlimSAM authors, Meta (Segment Anything)", lic: "Apache-2.0",
+          k: "cr.slimsam" },
+        { name: "DDColor tiny", url: "https://github.com/piddnad/DDColor",
+          by: "DDColor authors", lic: "Apache-2.0",
+          k: "cr.ddcolor" },
+        { name: "DeepFilterNet3", url: "https://github.com/Rikorose/DeepFilterNet",
+          by: "Hendrik Schröter", lic: "MIT / Apache-2.0",
+          k: "cr.deepfilter" },
+        { name: "Basic Pitch (icassp_2022 model)", url: "https://github.com/spotify/basic-pitch",
+          by: "Spotify AB", lic: "Apache-2.0",
+          k: "cr.basicpitch" },
         { name: "Tesseract.js 7.0.0 + tesseract.js-core 6.1.2", url: "https://github.com/naptha/tesseract.js",
           by: "Project Naptha, Google (Tesseract OCR) & contributors", lic: "Apache-2.0",
           k: "cr.tesseract-js" },
@@ -10024,15 +11081,30 @@
         { name: "RNNoise 0.1.1", url: "https://github.com/xiph/rnnoise",
           by: "Jean-Marc Valin, Xiph.Org Foundation, Mozilla, Amazon", lic: "BSD-3-Clause",
           k: "cr.rnnoise" },
-        { name: "Whisper tiny (ONNX export by Xenova)", url: "https://huggingface.co/Xenova/whisper-tiny",
+        { name: "Whisper tiny and base (ONNX export by Xenova)", url: "https://huggingface.co/Xenova/whisper-tiny",
           by: "OpenAI; ONNX export by Joshua Lochner", lic: "MIT; Apache-2.0 (export)",
           k: "cr.whisper-tiny" },
+        { name: "Silero VAD 6.2", url: "https://github.com/snakers4/silero-vad",
+          by: "Silero Team", lic: "MIT",
+          k: "cr.silero-vad" },
+        { name: "Whisper small (4-bit ONNX export by onnx-community)", url: "https://huggingface.co/onnx-community/whisper-small",
+          by: "OpenAI; ONNX export by onnx-community", lic: "MIT; Apache-2.0 (export)",
+          k: "cr.whisper-small" },
         { name: "Bergamot translator 0.4.9", url: "https://github.com/browsermt/bergamot-translator",
           by: "The Bergamot project (Edinburgh, Prague, Sheffield, Tartu, Mozilla); Marian NMT", lic: "MPL-2.0",
           k: "cr.bergamot" },
         { name: "Firefox Translations models", url: "https://github.com/mozilla/translations",
           by: "Mozilla", lic: "MPL-2.0",
           k: "cr.firefox-translations" },
+        { name: "multilingual-e5-small (ONNX export by Xenova)", url: "https://huggingface.co/intfloat/multilingual-e5-small",
+          by: "Liang Wang, Nan Yang, Xiaolong Huang, Linjun Yang, Rangan Majumder, Furu Wei; ONNX export by Joshua Lochner", lic: "MIT; Apache-2.0 (export)",
+          k: "cr.e5-small" },
+        { name: "CLIP ViT-B/32 (ONNX export by Xenova)", url: "https://github.com/openai/CLIP",
+          by: "OpenAI; ONNX export by Joshua Lochner", lic: "MIT; Apache-2.0 (export)",
+          k: "cr.clip" },
+        { name: "Florence-2 base-ft (ONNX export by onnx-community)", url: "https://huggingface.co/microsoft/Florence-2-base-ft",
+          by: "Microsoft; ONNX export by onnx-community", lic: "MIT; Apache-2.0 (export)",
+          k: "cr.florence2" },
         { name: "NULL JSFX", url: "https://nulljsfx.tech",
           by: "Christos Koulaxizis", lic: "MIT",
           k: "cr.null-jsfx" },
@@ -10210,6 +11282,12 @@
         { name: "Audius", url: "https://audius.co/",
           by: "The Audius community; each track by its artist", lic: { k: "cr.lic.audius" },
           k: "cr.audius" },
+        { name: "Bandcamp", url: "https://bandcamp.com/",
+          by: "Bandcamp; each release by its artist or label", lic: { k: "cr.lic.bandcamp" },
+          k: "cr.bandcamp" },
+        { name: "SoundCloud", url: "https://soundcloud.com/",
+          by: "SoundCloud Global Limited; each track by its uploader", lic: { k: "cr.lic.soundcloud" },
+          k: "cr.soundcloud" },
         { name: "open.audio (Funkwhale)", url: "https://open.audio/",
           by: "The Funkwhale project's public pod; each song by its uploader", lic: { k: "cr.lic.openaudio" },
           k: "cr.openaudio" },
@@ -10481,7 +11559,10 @@
           k: "cr.appimage" },
         { name: "Android Browser Helper 2.7.4", url: "https://github.com/GoogleChrome/android-browser-helper",
           by: "Google LLC", lic: "Apache-2.0",
-          k: "cr.android-browser-helper" }
+          k: "cr.android-browser-helper" },
+        { name: "Shizuku API 13.1.5", url: "https://github.com/RikkaApps/Shizuku-API",
+          by: "RikkaW & contributors", lic: "Apache-2.0",
+          k: "cr.shizuku" }
       ]
     },
     {
@@ -11104,7 +12185,7 @@
       reloaded = true;
       location.reload();
     }
-    ["oros-vault", "oros-fs", "oros-ofs", "oros-wallpaper", "oros-mail", "oros-feeds", "oros-museum", "oros-jigsaw", "oros-montage-media", "oros-montage-thumbs", "oros-maps-rec", "oros-links", "oros-chess", "oros-files-dbx", "oros-files-photos", "oros-files-thumbs", "oros-files-dupes", "oros-time-stage", "oros-podcasts", "oros-podcasts-sync", "oros-music", "oros-music-meta", "oros-music-srv", "oros-music-lb", "oros-lyricsync", "oros-dav", "oros-pad", "oros-assistant", "oros-legacy"].forEach(function (name) {
+    ["oros-vault", "oros-fs", "oros-ofs", "oros-wallpaper", "oros-mail", "oros-feeds", "oros-museum", "oros-jigsaw", "oros-montage-media", "oros-montage-thumbs", "oros-maps-rec", "oros-links", "oros-chess", "oros-files-dbx", "oros-files-photos", "oros-files-thumbs", "oros-files-clip", "oros-caption", "oros-files-dupes", "oros-meaning", "oros-time-stage", "oros-podcasts", "oros-podcasts-sync", "oros-music", "oros-music-meta", "oros-music-srv", "oros-music-lb", "oros-lyricsync", "oros-dav", "oros-fitness-ai", "oros-pad", "oros-assistant", "oros-legacy"].forEach(function (name) {
       try {
         var req = indexedDB.deleteDatabase(name);
         req.onsuccess = function () { setTimeout(bail, 50); };
@@ -11995,6 +13076,12 @@
   function initSyncIntegration() {
     registerShellSlice();
     registerMeSlice();
+    registerLookSlice();     // LOOK-1: computers only, while the switch is on
+    // WPPIC-1: a pulled picture shows once Vault Drive brought its file
+    if (window.orosVault && typeof window.orosVault.onStatus === "function") {
+      window.orosVault.onStatus(function (k) { if (k === "done" || k === "fetched") wppicFetch(); });
+    }
+    setTimeout(function () { wppicFetch(); wppicMigrate(); }, 2500);
     // CONT-1 (continue.js): the "continue" slice, lazy flush
     if (window.orosContinue) {
       window.orosContinue.init({
@@ -12218,7 +13305,7 @@
   }
   // ---------- UISND-1: interface sounds (video ideas 2026-11-23 #5) ----------
   // Soft sounds for taps, switches and opening and closing apps and
-  // panels. OFF by default; device-local "oros-uisounds" = { on, pack:
+  // panels. OFF by default; "oros-uisounds" (between computers, LOOK-1) = { on, pack:
   // "pebble" | "keys" | "crystal", vol: 0..100 }. The packs are five
   // short MP3s each from koulaxizis/oros-sounds ui/ (CC0, made from its
   // own VSCO 2 CE files), fetched the first time they are needed and kept
@@ -13768,6 +14855,7 @@
   var settingsNotifyQueued = false;
 
   function settingsNotify() {
+    try { lookPoke(); } catch (e) {}     // LOOK-1: a look change made here goes up
     if (settingsNotifyQueued || !settingsListeners.length) return;
     settingsNotifyQueued = true;
     setTimeout(function () {
@@ -13877,9 +14965,12 @@
       icons: { pack: iconsPack(state.icons), packs: ICON_PACKS.slice(),   // ICONPACK-1
                own: iconsOwn(state.icons) || iconsOwn(ICON_OWN_DEFAULT), choices: ICON_OWN },   // ICONPACK-3
       wallpaper: pic ? "custom" : state.wallpaper,
+      menuIcon: { now: menuIconNow(), choices: MENU_ICON_IDS.slice() },   // MENUICON-1
+      look: { here: LOOK_HERE, on: lookOn(), active: lookActive() },      // LOOK-1
+      gamemode: SOLO ? null : { on: gameModeOn(), active: gameNow },     // GAMEMODE-1
       wpdir: wpdirSnapshot(),                 // WPDIR-1
       suggested: skinWallpaper(state.skin),   // SKIN-WP: marked in the grid
-      viz: (!pic && state.wallpaper === "viz") ? { style: wpVizNow().style, styles: WP_VIZ_STYLES.slice(), still: wpVizStill() } : null,   // VIZWALL-1, VIZ-SLOW
+      viz: (!pic && state.wallpaper === "viz") ? { style: wpVizNow().style, styles: WP_VIZ_STYLES.slice(), still: wpVizStill(), calm: !!(wpVizCtl && wpVizCtl.calm) } : null,   // VIZWALL-1, VIZ-SLOW, MU-VIZ-BEAT
       land: (!pic && state.wallpaper === "land") ? { style: wpLandNow().style, motion: !!wpLandNow().motion, light: wpLandNow().light !== 0, styles: WP_LAND_STYLES.slice() } : null,
       wallpapers: WALLPAPERS.map(function (w) {
         var css = w.css;
@@ -14031,6 +15122,9 @@
       case "wpdir:mode": wpdirSet("mode", String(value || "")); return;
       case "wpdir:dir":  wpdirSet("dir", value); return;
       case "wpdir:next": wpdirSet("next"); return;
+      case "gamemode":   if (!SOLO) { gameModeSet(!!value); settingsNotify(); } return;   // GAMEMODE-1
+      case "menuicon":   if (!SOLO) { menuIconSet(String(value || "")); settingsNotify(); } return;   // MENUICON-1
+      case "look":       lookSetUser(!!value); return;                     // LOOK-1
       case "pet":
         if (window.orosPet && typeof window.orosPet.toggle === "function" &&
             !!value !== !!window.orosPet.isEnabled()) {
@@ -14131,6 +15225,10 @@
       if (window.orosSmartBar) window.orosSmartBar.set(name.slice(9), !!value);
       return;
     }
+    if (name === "smartbar-island") {    // smartbar.js ISLAND-1: the island on/off
+      if (window.orosSmartBar && window.orosSmartBar.setIsland) window.orosSmartBar.setIsland(!!value);
+      return;
+    }
     if (name === "smartbar-live") {      // smartbar.js SB-LIVE: live pills on/off
       if (window.orosSmartBar && window.orosSmartBar.setLive) window.orosSmartBar.setLive(!!value);
       return;
@@ -14199,6 +15297,9 @@
       case "pocket.open":     if (window.orosPocket) window.orosPocket.open(); return;    // POCKET-1
       case "pocket.clear":    if (window.orosPocket) window.orosPocket.clear(); return;
       case "read.test":       if (window.orosRead) window.orosRead.test(String(arg)); return;   // READ-1 W2
+      case "read.natGet":     if (window.orosRead) window.orosRead.natGet(String(arg)); return;      // VOICE-1
+      case "read.natCancel":  if (window.orosRead) window.orosRead.natCancel(); return;
+      case "read.natRemove":  if (window.orosRead) window.orosRead.natRemove(String(arg)); return;
       case "caldav.bg":       // CalDAV W6 (10e): the background pass switch, this device only
         davBgSetOn(!!(arg && arg.on));
         settingsNotify();
@@ -14716,11 +15817,13 @@
   // Close when you leave them, as before, even with multitasking on:
   // another window writes their data while they would be hidden
   // (the M1 writer scan's "check" list: mail, radio, television,
-  // weather, calendar, assistant), they hold the camera or microphone
+  // weather, calendar), they hold the camera or microphone
   // (getUserMedia), they unlock secrets (passwords), or they mirror
-  // shell state (settings).
+  // shell state (settings). The Assistant left this list on AS-KEEP
+  // (Chris 2026-11-28): it stops its microphone on __orosAppPause and
+  // merges its own key when another window writes it (MT_SELF_MERGE).
   var MT_CLOSE_ON_LEAVE = {
-    mail: 1, radio: 1, television: 1, weather: 1, calendar: 1, assistant: 1,
+    mail: 1, radio: 1, television: 1, weather: 1, calendar: 1,
     flashcards: 1, meals: 1, montage: 1, qr: 1, scanpdf: 1, stock: 1, storage: 1, studio: 1,
     passwords: 1, settings: 1
   };
@@ -14732,8 +15835,13 @@
   // pickSide: the next app chosen in the menu opens beside
   var mtOnChange = null;     // set by the switcher (10c): repaint on change
   var mtNoKeep = false;      // the switcher closes the app in front
+  var mtAsSide = false;      // AS-KEEP: the app leaving the front goes beside the one coming
   function mtChanged() {
     if (typeof mtOnChange === "function") { try { mtOnChange(); } catch (e) {} }
+    // AS-KEEP: an app that draws its own side-by-side button hears of it
+    appFrames().forEach(function (f) {
+      try { if (typeof f.contentWindow.__orosMtNote === "function") f.contentWindow.__orosMtNote(); } catch (e) {}
+    });
     if (typeof appsLastNote === "function") appsLastNote(false);   // RS-1: what is open, for the next start (absent in the section-10 test sandbox)
   }
 
@@ -14837,9 +15945,14 @@
   // are screens over their own shell host follow its change events and
   // are left alone.
   var MT_HOSTED = { music: 1, podcasts: 1, today: 1, stickies: 1, newsletter: 1 };
+  // AS-KEEP: apps that read their own key back on every write by
+  // another window and merge it with what they hold (the Assistant:
+  // "oros-assistant-data" through C.mergeAssist), so no stale copy can
+  // undo that write; like the hosted apps they are left alone.
+  var MT_SELF_MERGE = { assistant: 1 };
   var mtKeyOwner = {};       // key → id of the app seen writing it
   function mtOwns(id, key) {
-    if (!key || MT_HOSTED[id]) return false;
+    if (!key || MT_HOSTED[id] || MT_SELF_MERGE[id]) return false;
     return key.indexOf("oros-" + id + "-") === 0 || mtKeyOwner[key] === id;
   }
   // The app of a document URL of this orOS ("…/todo/index.html" → "todo").
@@ -14907,6 +16020,11 @@
     el.style.display = "";
     mtVis(el, false);
   }
+  // An app at work behind (the Assistant writing an answer) says so
+  // through window.__orosAppBusy(); it is never the one closed for room.
+  function mtBusy(el) {
+    try { var f = el.contentWindow.__orosAppBusy; return typeof f === "function" && !!f(); } catch (e) { return false; }
+  }
   // Oldest hidden apps close until front + hidden fit the slots.
   function mtFit(front) {
     var slots = mtSlotsHere();
@@ -14914,8 +16032,11 @@
     if (mt.side) used += mtWeight(mt.side.app.id);
     mt.hidden.forEach(function (r) { used += mtWeight(r.app.id); });
     mt.hidden.sort(function (a, b) { return a.at - b.at; });
-    while (used > slots && mt.hidden.length) {
-      var r = mt.hidden.shift();
+    var i = 0;
+    while (used > slots && i < mt.hidden.length) {
+      var r = mt.hidden[i];
+      if (mtBusy(r.el)) { i++; continue; }   // AS-KEEP: busy apps wait
+      mt.hidden.splice(i, 1);
       used -= mtWeight(r.app.id);
       mtDrop(r.el);
     }
@@ -15015,12 +16136,74 @@
     mtDropAll();
     if (state.running) mtClose(state.running.id);
   }
+  // AS-KEEP (Chris 2026-11-28): an app's own "side by side" button
+  // (the Assistant's). Where it is: "front" | "side" | "".
+  function mtWhere(id) {
+    if (mtSideIs(id)) return "side";
+    return state.running && state.running.id === id ? "front" : "";
+  }
+  function mtBesideState(id) {
+    return { can: mtActive() && mtSplitFits(), where: mtWhere(id), split: !!mt.side };
+  }
+  // The button: in side by side it takes the whole screen again (the
+  // other app waits behind, live); alone in front it goes beside the
+  // app used last, which comes in front; with none behind, the menu
+  // picks the app ("swap": the pick comes in front, this app beside).
+  // → "full" | "split" | "pick" | "no"
+  function mtBesideMe(id) {
+    if (!mtActive() || !mtSplitFits() || !state.running) return "no";
+    var run = document.getElementById("oros-running");
+    if (mtSideIs(id)) {
+      var sd = mt.side;
+      mt.side = null;
+      sd.el.removeAttribute("data-oros-side");
+      run.classList.remove("mt-split");
+      appFrames().concat([sd.el]).forEach(function (f) { if (f.classList) f.classList.remove("mt-focus"); });
+      mt.hidden.push({ app: sd.app, el: sd.el, at: Date.now() });
+      openApp(sd.app);   // the app in front steps back, kept
+      return "full";
+    }
+    if (state.running.id !== id) return "no";
+    if (mt.side) { mtSideEnd(true); mtChanged(); return "full"; }
+    var last = null;
+    mtList().forEach(function (r) { if (!appHiddenNow(r.app.id) && (!last || r.at > last.at)) last = r; });
+    if (last) {
+      mtAsSide = true;
+      try { openApp(last.app); } finally { mtAsSide = false; }
+      return mtSideIs(id) ? "split" : "no";
+    }
+    mt.pickSide = "swap";
+    if (typeof openMenuSearch === "function") openMenuSearch();
+    return "pick";
+  }
+  window.__orosMtState = mtBesideState;
+  window.__orosMtBeside = mtBesideMe;
+  // Quick access mini window → the full app beside the app in front,
+  // at `target` (a live one keeps its window and takes the target).
+  function mtOpenBeside(appId, target) {
+    var app = null;
+    for (var i = 0; i < state.apps.length; i++) if (state.apps[i].id === appId) app = state.apps[i];
+    if (!app || app.type !== "internal" || !appLockOk(app.id)) return false;
+    if (!mtActive() || !mtSplitFits() || !state.running || state.running.id === appId || state.running.type !== "internal") return false;
+    var live = appLive(appId), t = null;
+    try { t = JSON.parse(JSON.stringify(target === undefined ? null : target)); } catch (e) { t = null; }
+    if (!live && t) { try { sessionStorage.setItem("oros-open-at", JSON.stringify({ app: appId, target: t })); } catch (e) {} }
+    if (!mtSideOpen(app)) return false;
+    if (live && t) {
+      try { var w = appFrameOf(appId).contentWindow; if (typeof w.__orosOpenAt === "function") w.__orosOpenAt(t); } catch (e) {}
+    }
+    return true;
+  }
   // openApp with multitasking on: `prev` was in front, `app` comes.
   function mtSwitch(prev, app, at) {
     var front = document.getElementById("app-frame");
     if (prev && prev.id === app.id) { frameGo(front, app.url + (at || "")); return; }   // reopen = reload, as before
     var back = mtTake(app.id);
-    if (prev && !mtNoKeep && mtKeepable(prev) && mtHasDoc(front)) { mtHide(front, prev); front = null; }
+    if (prev && mtAsSide && !mt.side && !mtNoKeep && mtKeepable(prev) && mtHasDoc(front) && mtSplitFits()) {
+      front.removeAttribute("id");   // AS-KEEP: the app leaving goes beside, live
+      mtSideShow(prev, front);
+      front = null;
+    } else if (prev && !mtNoKeep && mtKeepable(prev) && mtHasDoc(front)) { mtHide(front, prev); front = null; }
     if (back) {
       if (front) mtDrop(front);
       mtShow(back.el);
@@ -15210,7 +16393,7 @@
   // nothing waits for it and no state depends on it: openApp and
   // returnToDesktop do their work first, the motion is drawn after.
   var ZOOM_KEY = "oros-zoom", ZOOM_OPEN_MS = 240, ZOOM_CLOSE_MS = 200;
-  // FEEL-1 (video ideas 2026-11-23 #6): the motion feel, device-local
+  // FEEL-1 (video ideas 2026-11-23 #6): the motion feel (between computers since LOOK-1)
   // "oros-feel" = "calm" | "lively" (default: the timings from before) |
   // "bouncy". One set of timings for the app zoom here and, through
   // html[data-oros-feel], the CSS of menus and panels (style.css
@@ -15408,8 +16591,15 @@
     if (typeof scrWins !== "undefined" && scrElsewhere(app)) return;   // SS1: it lives on the other screen
     if (app && app.id === "assistant" && aiHelper() === "claude") { claudeInstead(""); return; }   // HELPER-1 (desktop, Dock, links)
     if (app && app.type === "internal") { davBgStop(app.id); bankBgStop(app.id); }   // 10e/10f: the background frame of this app goes first
-    var pick = mt.pickSide && document.getElementById("app-menu").classList.contains("open");
+    var pickMode = mt.pickSide;
+    var pick = pickMode && document.getElementById("app-menu").classList.contains("open");
     mt.pickSide = false;
+    if (pick && pickMode === "swap" && state.running && state.running.id !== app.id) {
+      // AS-KEEP: the app picked comes in front, the one asking goes beside
+      mtAsSide = true;
+      try { openApp(app, at); } finally { mtAsSide = false; }
+      return;
+    }
     if (mtActive() && app.type === "internal" && (mtSideIs(app.id) || pick) && mtSideOpen(app, at)) {
       closeMenu();
       menuReset();
@@ -15652,12 +16842,22 @@
     var d = bankBgJson(BUDGET_DATA_KEY);
     if (!d || !Array.isArray(d.bnk) || !d.bnk.length || !d.set) return;
     // a bank connection waiting for the bank's answer: not now
-    if (bankBgJson("oros-budget-bank-pend")) return;
+    if (bankPendLive()) return;
     var now = Date.now(), dev = bankBgJson("oros-budget-bank-dev") || {}, mine = bankBgJson("oros-budget-bank-bg") || {};
     var slot = K.autoDue(d.set, d.bnk, dev.t, mine.at, now);
     if (!slot) return;
     try { localStorage.setItem("oros-budget-bank-bg", JSON.stringify({ at: slot })); } catch (e) { return; }
     bankBgStart(app, "bankbg=1", null);
+  }
+  // BK-PEND (2026-11-28): a bank connection waits for the bank's answer
+  // for 30 minutes (banklive.js PEND_MS); one left at the bank's page is
+  // over after that and no longer holds the updates back.
+  var BANK_PEND_MS = 30 * 60000;
+  function bankPendLive() {
+    var p = bankBgJson("oros-budget-bank-pend");
+    if (!p) return null;
+    if (!(Date.now() - (typeof p.t === "number" ? p.t : 0) <= BANK_PEND_MS)) { try { localStorage.removeItem("oros-budget-bank-pend"); } catch (e) {} return null; }
+    return p;
   }
   function bankBgStart(app, q, cb) {
     var f = bgFrame("bankbg");
@@ -15675,11 +16875,18 @@
     var wait = typeof waitMs === "number" && waitMs > 0 ? Math.min(waitMs, BANKBG_LIMIT) : 20000;
     var app = davBgApp("budget");
     var d = bankBgJson(BUDGET_DATA_KEY);
-    function lastT() { var v = bankBgJson("oros-budget-bank-dev"); return v && typeof v.t === "number" ? v.t : 0; }
+    // BK-PEND: the newest read on any device (each bank row's bt, synced),
+    // not only this device's (it stayed at a week-old time while another
+    // device read the banks every day)
+    function lastT() {
+      var v = bankBgJson("oros-budget-bank-dev"), t = v && typeof v.t === "number" ? v.t : 0;
+      (d && Array.isArray(d.bnk) ? d.bnk : []).forEach(function (r) { if (r && typeof r.bt === "number" && r.bt > t && r.bt <= Date.now() + 60000) t = r.bt; });
+      return t;
+    }
     if (!app) return Promise.resolve({ why: "noapp" });
     if (!d || !Array.isArray(d.bnk) || !d.bnk.length) return Promise.resolve({ why: "nobanks" });
     if (navigator.onLine === false) return Promise.resolve({ why: "offline", last: lastT() });
-    if (bankBgJson("oros-budget-bank-pend")) return Promise.resolve({ why: "pending", last: lastT() });
+    if (bankPendLive()) return Promise.resolve({ why: "pending", last: lastT() });
     return new Promise(function (done) {
       var over = false;
       var t0 = setTimeout(function () { over = true; done({ why: "slow", last: lastT() }); }, wait);
@@ -18395,6 +19602,8 @@
       },
       desktop: document.getElementById("oros-desktop"),
       menuChanged: function () { renderMenu(); },
+      // DOCK-GRP: a new group of two apps of one category takes its name.
+      category: function (c) { var k = "category." + String(c).toLowerCase(), v = window.t(k); return v === k ? "" : v; },
       // The Pocket's button at the Dock's end (POCKET-1), or null.
       dockExtra: function () { return window.orosPocket ? window.orosPocket.dockButton() : null; }
     });
@@ -18408,6 +19617,9 @@
       open: openApp,
       running: function () { return state.running || null; },
       isOpen: function (id) { return mtActive() && appLive(id); },   // multitasking: alive behind
+      // AS-KEEP: the mini window hands over to the full app beside the app in front
+      canBeside: function () { return mtActive() && mtSplitFits() && !!state.running && state.running.type === "internal" && state.running.id !== "assistant"; },
+      beside: function (id, target) { return mtOpenBeside(id, target); },
       icons: ICONS,
       lang: function () { return langBase(); },
       label: function (app) {
@@ -18511,6 +19723,39 @@
     if (!md || !md.title || String(title || "").indexOf(md.title) !== 0) return "";
     var a = md.artwork && md.artwork[0], src = a && String(a.src || "");
     return /^(blob:|https:\/\/|data:image\/)/i.test(src) ? src : "";
+  }
+  // COVERTINT-1: the cover's colours for the Now playing peek, the media
+  // widget and the island. Read once per cover (32×32, WpAcc.swatches),
+  // the 24 newest kept in memory; null while it is read, for a cover
+  // from another site that does not allow reading (no CORS), one with no
+  // clear colour, under high contrast and while Sensitive work is on
+  // (then no cover shows either). The next paint picks it up.
+  var coverTints = {}, coverKeys = [];
+  function coverTint(src) {
+    src = String(src || "");
+    if (!/^(blob:|https:\/\/|data:image\/)/i.test(src)) return null;
+    if (Object.prototype.hasOwnProperty.call(coverTints, src)) return coverTints[src];
+    coverTints[src] = null;
+    coverKeys.push(src);
+    if (coverKeys.length > 24) delete coverTints[coverKeys.shift()];
+    var img = new Image();
+    if (/^https:/i.test(src)) { img.crossOrigin = "anonymous"; img.referrerPolicy = "no-referrer"; }
+    img.onload = function () {
+      try {
+        var cv = document.createElement("canvas");
+        cv.width = cv.height = 32;
+        var g = cv.getContext("2d");
+        g.drawImage(img, 0, 0, 32, 32);
+        var sw = WpAcc.swatches(g.getImageData(0, 0, 32, 32).data, 1);
+        if (Object.prototype.hasOwnProperty.call(coverTints, src)) coverTints[src] = sw.length ? WpAcc.coverTint(sw[0]) : null;
+      } catch (e) {}                                   // a cover that may not be read: no tint
+    };
+    img.src = src;
+    return null;
+  }
+  function coverTintFor(title) {
+    if (strictLevelNow() || document.documentElement.getAttribute("data-oros-contrast") === "high") return null;
+    return coverTint(wgMediaArt(title));
   }
   // The Media card's little light listens like the wallpaper (passive:
   // it never restarts a stream), as its own listener "widget".
@@ -18693,7 +19938,16 @@
       media: qsMedia,
       // QS-SHOT-1: the menu search and a screenshot (not in a single app).
       search: SOLO ? null : function (text) { ovToMenu(String(text || "").slice(0, 200)); },
-      shot: SOLO ? null : function (kind) { if (hasApp("capture")) shotTake(kind === "region" ? "region" : "screen"); }
+      shot: SOLO ? null : function (kind) { if (hasApp("capture")) shotTake(kind === "region" ? "region" : "screen"); },
+      // QS-REC-1: Screen recording (screenrec.js). state/stop: the smart bar's
+      // recording handle, this one or Screen Capture's own.
+      rec: SOLO ? null : {
+        can: recOk,
+        state: function () { var h = recLive(); return h ? h.state() : null; },
+        start: recTake,
+        stop: function () { var h = recLive(); if (h) h.stop(); },
+        settings: function () { window.__orosOpenAt("capture", { rec: "settings" }); }
+      }
     });
   }
   // Clipboard history (cliphist.js, CLIP-1): what is copied inside orOS
@@ -18814,13 +20068,103 @@
       }
     } catch (e) {}
     function raAvailable() { return !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function"); }
+    // VOICE-1: orOS's own natural voices (voicekit/voicekit.js, loaded
+    // only when Settings or a reading needs it). nat[id] = { ready, pct, err }
+    // on this device; the download is the person's own click in Settings.
+    // VOICE-2: + German. VOICE-3: + English, two voices in one download
+    // (the first is the one Automatic uses); nat is kept per voice id.
+    var NAT = { el: ["el-joy"], de: ["de-thorsten"], en: ["en-heart", "en-michael"] }, nat = {}, vkLoading = null, natAbort = null;
+    function vkLoad() {
+      if (window.OrosVoice) return Promise.resolve(window.OrosVoice);
+      if (!vkLoading) vkLoading = new Promise(function (res, rej) {
+        var sc = document.createElement("script");
+        sc.src = "voicekit/voicekit.js?v=" + encodeURIComponent(APP_VERSION);
+        sc.onload = function () { if (window.OrosVoice) res(window.OrosVoice); else { vkLoading = null; rej(new Error("voicekit")); } };
+        sc.onerror = function () { vkLoading = null; sc.remove(); rej(new Error("voicekit")); };
+        document.head.appendChild(sc);
+      });
+      return vkLoading;
+    }
+    function natCheck() {
+      return vkLoad().then(function (OV) {
+        var all = [];
+        Object.keys(NAT).forEach(function (l) { all = all.concat(NAT[l]); });
+        return Promise.all(all.map(function (id) {
+          return OV.ready(id).then(function (r) {
+            var was = nat[id] && nat[id].ready;
+            nat[id] = nat[id] || {};
+            if (nat[id].pct == null) nat[id].ready = r;
+            if (was !== nat[id].ready) settingsNotify();
+          });
+        }));
+      }).catch(function () {});
+    }
+    // the natural voice that reads lang now: downloaded, and chosen or Automatic
+    function natFor(l) {
+      var ids = (NAT[l] || []).filter(function (id) { return nat[id] && nat[id].ready; });
+      if (!ids.length) return "";
+      var pick = raPrefs().vo[l] || "";
+      if (/^oros:/.test(pick)) return ids.indexOf(pick.slice(5)) !== -1 ? pick.slice(5) : ids[0];
+      return !pick || !raAvailable() ? ids[0] : "";
+    }
+    function natSnap() {
+      var VS = window.OrosVoice ? window.OrosVoice.VOICES : {};
+      return Object.keys(NAT).map(function (l) {
+        var ids = NAT[l], id = ids[0], n = nat[id] || {}, V = VS[id];
+        var voices = ids.map(function (k) { return { id: k, name: VS[k] ? VS[k].name : "", ready: !!(nat[k] && nat[k].ready) }; });
+        return { lang: l, id: id, name: voices.map(function (v) { return v.name; }).filter(Boolean).join(", "),
+                 many: ids.length > 1, voices: voices, mb: V ? V.mb : 63, licence: V ? V.licence : "", free: !!(V && V.free),
+                 ready: voices.every(function (v) { return v.ready; }), pct: n.pct == null ? null : n.pct, err: !!n.err };
+      });
+    }
+    // every voice of the language, one after the other (a shared file is
+    // downloaded once); the first sets the progress
+    function natGet(l) {
+      var ids = NAT[l], id = ids && ids[0];
+      if (!id || (nat[id] && nat[id].pct != null)) return;
+      nat[id] = { ready: !!(nat[id] && nat[id].ready), pct: 0 };
+      settingsNotify();
+      natAbort = typeof AbortController === "function" ? new AbortController() : null;
+      var last = 0, signal = natAbort && natAbort.signal;
+      vkLoad().then(function (OV) {
+        return ids.reduce(function (p, k, i) {
+          return p.then(function () {
+            return OV.download(k, function (f) {
+              var pct = Math.min(99, Math.round(((i ? 0.99 : 0) + f * (i ? 0.01 : 0.99)) * 100));
+              if (pct !== last) { last = pct; nat[id].pct = pct; settingsNotify(); }
+            }, signal).then(function () { if (k !== id) nat[k] = { ready: true, pct: null }; });
+          });
+        }, Promise.resolve());
+      }).then(function () {
+        nat[id] = { ready: true, pct: null };
+        settingsNotify();
+      }, function () {
+        nat[id] = { ready: false, pct: null, err: true };
+        settingsNotify();
+      });
+    }
+    function natCancel() { if (natAbort) { try { natAbort.abort(); } catch (e) {} natAbort = null; } }
+    function natRemove(l) {
+      var ids = NAT[l];
+      if (!ids) return;
+      natCancel();
+      if (raEngine) raEngine.stop();
+      vkLoad().then(function (OV) { return OV.forget(ids); }).then(function () {
+        ids.forEach(function (id) { nat[id] = { ready: false, pct: null }; });
+        var p = raPrefs();
+        if (/^oros:/.test(p.vo[l] || "")) { delete p.vo[l]; raWrite(p); }
+        settingsNotify();
+      }, function () {});
+    }
     var raEngine = null, raLoading = null;
     var raHost = {
       frames: function () { return appFrames(); },
       lang: function () { return state.lang; },
       rate: function () { return raPrefs().rate; },
       setRate: function (r) { var p = raPrefs(); if (p.on && RA_RATES.indexOf(r) !== -1) { p.rate = r; raWrite(p); settingsNotify(); } },
-      voice: function (l) { return raPrefs().vo[l] || ""; },
+      voice: function (l) { var v = raPrefs().vo[l] || ""; return /^oros:/.test(v) ? "" : v; },
+      natural: natFor,
+      voices: vkLoad,
       toast: function (kind, msg) { scToast(kind, msg); },
       changed: function () { settingsNotify(); }
     };
@@ -18846,7 +20190,8 @@
         return;
       }
       if (strictLevelNow()) { scToast("err", window.t("ra.strict")); return; }
-      raLoad().then(fn, function () { scToast("err", window.t("ra.loadfail")); });
+      // VOICE-1: know whether a natural voice is on this device before reading
+      Promise.all([raLoad(), natCheck()]).then(function (r) { fn(r[0]); }, function () { scToast("err", window.t("ra.loadfail")); });
     }
     window.orosRead = {
       isOn: function () { return raPrefs().on && !strictLevelNow(); },
@@ -18864,8 +20209,9 @@
       // Settings › Accessibility
       snapshot: function () {
         var p = raPrefs();
+        if (p.on && !vkLoading && !window.OrosVoice) natCheck();
         return { on: p.on, rate: p.rate, rates: RA_RATES.slice(), strict: !!strictLevelNow(), available: raAvailable(),
-                 voices: p.on ? raVoices() : [] };
+                 voices: p.on ? raVoices() : [], natural: p.on ? natSnap() : [] };
       },
       setOn: function (on) {
         var p = raPrefs();
@@ -18884,6 +20230,10 @@
         settingsNotify();
       },
       test: function (l) { if (RA_LANGS.indexOf(l) !== -1) raThen(function (e) { e.test(l, raPrefs().vo[l] || ""); }); },
+      // VOICE-1: download (the person's click), cancel, remove a natural voice
+      natGet: function (l) { if (raPrefs().on && NAT[l]) natGet(l); },
+      natCancel: function () { natCancel(); },
+      natRemove: function (l) { if (NAT[l]) natRemove(l); },
       refresh: function () { if (raEngine) raEngine.refresh(); }
     };
   })();
@@ -18937,6 +20287,7 @@
       weather: wgWeather,
       media: qsMedia,
       mediaArt: wgMediaArt,                 // WG-MEDIA-2: the cover of what plays
+      mediaTint: coverTintFor,              // COVERTINT-1: its colours
       mediaLight: { kit: wpVizKit, tap: wgMediaTap, frame: function () { return wgTap ? wgTap.h.vizFrame() : null; } },
       settings: function (section) { if (window.orosSettings) window.orosSettings.open(section); },
       sync: {
@@ -18968,6 +20319,14 @@
       weather: function () { return wxPeekData(); },                 // PEEK-1
       // NOWPLAY-1: the players (never a locked app's), with their controls
       media: function () { return qsMedia().filter(function (m) { return !appLockSet(m.id); }); },
+      // ISLAND-1: the cover of what plays (mediaSession) and Music's synced line now
+      art: function (title) { return wgMediaArt(title); },
+      tint: coverTintFor,                   // COVERTINT-1: the cover's colours
+      lyric: function (id) {
+        if (id !== "music" || appLockSet("music")) return null;
+        var mu = hostApi(window.__orosMusicHost);
+        return mu && typeof mu.lyricNow === "function" ? mu.lyricNow() : null;
+      },
       openDay: function (ymd) { window.__orosOpenCalendar("-", ymd); }   // PEEK-1: a day of the month
     });
   }

@@ -5,8 +5,8 @@
   },
   "apps": {
     "assistant": {
-      "bytes": 2005627,
-      "ms": 191
+      "bytes": 2425080,
+      "ms": 223
     },
     "atelier": {
       "bytes": 2955373,
@@ -201,16 +201,16 @@
       "ms": 44
     },
     "kanban": {
-      "bytes": 760259,
-      "ms": 120
+      "bytes": 926551,
+      "ms": 117
     },
     "labels": {
       "bytes": 296959,
       "ms": 52
     },
     "layout": {
-      "bytes": 2607948,
-      "ms": 350
+      "bytes": 3144741,
+      "ms": 487
     },
     "library": {
       "bytes": 677887,
@@ -289,8 +289,8 @@
       "ms": 31
     },
     "music": {
-      "bytes": 950612,
-      "ms": 110
+      "bytes": 938240,
+      "ms": 88
     },
     "names": {
       "bytes": 220159,
@@ -325,8 +325,8 @@
       "ms": 111
     },
     "passwords": {
-      "bytes": 592650,
-      "ms": 211
+      "bytes": 712602,
+      "ms": 134
     },
     "petcare": {
       "bytes": 488447,
@@ -337,7 +337,7 @@
       "ms": 46
     },
     "photolab": {
-      "bytes": 958463,
+      "bytes": 1150231,
       "ms": 91
     },
     "pixel": {
@@ -493,8 +493,8 @@
       "ms": 54
     },
     "today": {
-      "bytes": 529465,
-      "ms": 66
+      "bytes": 638273,
+      "ms": 63
     },
     "todo": {
       "bytes": 738736,

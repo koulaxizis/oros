@@ -34,13 +34,14 @@
   var DIG_KEY = "oros-gate-digest", DIG_HOUR = 20, DIG_TRIES = 3;
   var RELAY = "https://oros-mail-relay.koulaxizis.workers.dev";   // = mail.js; the gate box lives there
   // Never offered, whatever a setting says (BR-GATE).
-  // Never offered: Passwords (secrets) and the Assistant itself.
-  var NEVER = ["assistant", "passwords"];
+  // Never offered: Passwords (secrets), the Assistant itself and Mail
+  // (GATE-NEVER2, Chris 2026-11-27: the same never list as the Assistant).
+  var NEVER = ["assistant", "mail", "passwords"];
   // Sensitive (5.90.00, Chris 08/11: «ως επιλογή με σαφές warning»):
   // offered only after a clear warning on the device, read only (never
   // changed by Claude), and never in the closed-orOS copy, so they leave
   // the device only while orOS is open and Claude asks.
-  var SENSITIVE = ["baby", "cycle", "diary", "fitness", "health", "mail", "mood"];
+  var SENSITIVE = ["baby", "cycle", "diary", "fitness", "health", "mood"];
   function sensitive(id) { return SENSITIVE.indexOf(id) >= 0; }
   var SUMMARY = { budget: 1, stock: 1, kanban: 1, studio: 1 };   // studio: STUDIO-POD P4, read only
   // AS-SUM8 (2026-11-17): apps outside ACT whose app_summary the frame
@@ -428,6 +429,70 @@
       drop("clients", r);
     });
     return { ok: true, data: C.normalize(d), n: n, kept: kept };
+  }
+
+  // INV-PAY (9.50.00, finance thread 2026-11-29: ΤΠΥ0148 and ΤΠΥ0149
+  // were paid, recorded elsewhere, and nothing could mark them paid
+  // while the refs were missing): invoices_payment — payments on
+  // documents ALREADY in Invoices, found by id or by number as printed
+  // (no refs needed, so it also waits with orOS closed). The same row
+  // as the app's Payment dialog { id, doc, date, amt, how, note, m }.
+  // Only an issued invoice, receipt or one issued elsewhere that still
+  // owes; at most what is owed (several in one call count together);
+  // never dated after today. A document already paid is skipped, not
+  // refused (a resent change does nothing twice). All or none.
+  // → { ok, data, paid, skipped, undo } | { ok: false, err }
+  var XP = { pays: 50, ref: 80, note: 500 };
+  function invoicesPay(C, raw, args, now) {
+    if (!isObj(args)) return { ok: false, err: "The arguments must be an object." };
+    var list = args.payments;
+    if (!Array.isArray(list) || !list.length || list.length > XP.pays) return { ok: false, err: "payments must be a list of 1 to " + XP.pays + " payments." };
+    if (!(isObj(raw) && Array.isArray(raw.docs))) return { ok: false, err: "Invoices' data on this device could not be read; nothing was recorded." };
+    var d = C.normalize(raw), docs = C.live(d.docs).filter(function (x) { return x.st !== "draft"; });
+    var byNum = {};
+    docs.forEach(function (x) { if (x.num) (byNum[numKey(x.num)] = byNum[numKey(x.num)] || []).push(x); });
+    var last = new Date(now + 86400000).toISOString().slice(0, 10);   // a day of slack for time zones
+    var owed = {}, rows = [], skipped = [];
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i], w = "payments[" + i + "]: ";
+      if (!isObj(e)) return { ok: false, err: w + "must be an object." };
+      var ref = xText(e.document, XP.ref);
+      if (!ref) return { ok: false, err: w + "document is required (its number as printed, e.g. \"ΤΠΥ0148\", or its id from invoice_list)." };
+      var doc = docs.filter(function (x) { return x.id === ref; })[0];
+      if (!doc) {
+        var hits = byNum[numKey(ref)] || [];
+        if (hits.length > 1) return { ok: false, err: w + "Invoices has " + hits.length + " documents numbered \"" + ref + "\"; give the id instead (" + hits.map(function (x) { return x.id + " " + x.date; }).join(", ") + ")." };
+        doc = hits[0];
+      }
+      if (!doc) return { ok: false, err: w + "no issued document \"" + ref + "\" in Invoices (a document issued elsewhere is recorded first with invoices_record)." };
+      if (!C.owes(doc)) return { ok: false, err: w + (doc.num || doc.id) + " owes nothing (a proforma, a credit note or a void document)." };
+      if (owed[doc.id] === undefined) owed[doc.id] = C.balance(d, doc);
+      if (owed[doc.id] <= 0) { skipped.push({ i: i, document: doc.num || doc.id, id: doc.id, why: "already paid" }); continue; }
+      var amt = e.amount === undefined || e.amount === null || e.amount === "" ? owed[doc.id] : zCents(e.amount);
+      if (amt === null || amt <= 0) return { ok: false, err: w + "amount must be an amount such as \"624.00\" (more than 0); left out = all that is owed." };
+      if (amt > owed[doc.id]) return { ok: false, err: w + "amount " + cents(amt) + " is more than what " + (doc.num || doc.id) + " still owes (" + cents(owed[doc.id]) + ")." };
+      if (XR_HOWS.indexOf(e.method) < 0) return { ok: false, err: w + "method must be one of " + XR_HOWS.join(", ") + "." };
+      var day = e.date === undefined || e.date === "" ? new Date(now).toISOString().slice(0, 10) : String(e.date);
+      if (!YMD.test(day) || isNaN(Date.parse(day))) return { ok: false, err: w + "date must be a day as YYYY-MM-DD." };
+      if (day > last) return { ok: false, err: w + "a payment can't be dated in the future." };
+      if (day < doc.date) return { ok: false, err: w + "the payment's date " + day + " is before the document's date " + doc.date + "." };
+      owed[doc.id] -= amt;
+      rows.push({ i: i, doc: doc, amt: amt, day: day, how: e.method, note: typeof e.note === "string" ? xText(e.note, XP.note) : "" });
+    }
+    if (!rows.length) return { ok: true, data: null, paid: [], skipped: skipped, undo: null };
+    var s = stampAfter(now, 0), paid = [], undo = { app: "invoices", docs: [], pays: [], clients: [] };
+    for (var k = 0; k < rows.length; k++) {
+      var o = rows[k], pid;
+      do { pid = C.newId(); } while (C.anyId(d.pays, pid));
+      var np = C.normPay({ id: pid, doc: o.doc.id, date: o.day, amt: o.amt, how: o.how, note: o.note, m: s });
+      if (!np) return { ok: false, err: "payments[" + o.i + "]: Invoices refused the payment; nothing was recorded." };
+      d.pays.push(np);
+      undo.pays.push({ id: pid, m: np.m });
+      paid.push({ i: o.i, document: o.doc.num || o.doc.id, id: o.doc.id, payment_id: pid, amount: cents(o.amt), date: o.day });
+    }
+    var nd = C.normalize(d);
+    paid.forEach(function (x) { x.balance = cents(C.balance(nd, C.doc(nd, x.id))); });
+    return { ok: true, data: nd, paid: paid, skipped: skipped, undo: undo };
   }
 
   // stock_items: S = OrosStockCore, raw = oros-stock-data. Products
@@ -1309,9 +1374,14 @@
       var at = liveTx(d, cid);
       if (at < 0) return { ok: false, err: "No Budget entry with id " + cid.slice(0, 64) + "." };
       var keys = ["date", "amount", "category", "account", "area", "note"].filter(function (k) { return args[k] !== undefined; });
-      // AR-INV: an entry from another app or a shop takes only an area here
+      // AR-INV: an entry from another app takes only an area here
       // (as in Budget's own form, where yours wins over the source)
-      if (cid.indexOf("l-") === 0 && !(keys.length === 1 && keys[0] === "area")) return { ok: false, err: "That entry comes from another app or a shop; change it there (only its area can change here)." };
+      // GATE-PL (Chris 2026-11-30): a shop entry (Production Ledger, l-pl-)
+      // also takes its account, category and note, as in Budget's own form
+      // (the shop's next read keeps them); amount and date stay the shop's
+      if (cid.indexOf("l-pl-") === 0) {
+        if (keys.some(function (k) { return k === "date" || k === "amount"; })) return { ok: false, err: "That entry comes from the shop; its date and amount follow the shop (account, category, area and note can change here)." };
+      } else if (cid.indexOf("l-") === 0 && !(keys.length === 1 && keys[0] === "area")) return { ok: false, err: "That entry comes from another app or a shop; change it there (only its area can change here)." };
       var cx = d.tx[at], before = clone(cx), y = clone(cx);
       if (!keys.length) return { ok: false, err: "Say what to change: date, amount, category, account, area or note." };
       err = setFields(y, args, ix, "");
@@ -1330,7 +1400,9 @@
       for (i = 0; i < del.length; i++) {
         var did = String(del[i]), k = liveTx(d, did);
         if (k < 0) return { ok: false, err: "No Budget entry with id " + did.slice(0, 64) + "; nothing was deleted." };
-        if (did.indexOf("l-") === 0) return { ok: false, err: did + " comes from another app or a shop; delete it there. Nothing was deleted." };
+        // GATE-PL: a shop entry can go, as in Budget (its tombstone keeps
+        // the shop's next read from bringing it back); other apps' cannot
+        if (did.indexOf("l-") === 0 && did.indexOf("l-pl-") !== 0) return { ok: false, err: did + " comes from another app; delete it there. Nothing was deleted." };
         if (d.tx[k].rc) return { ok: false, err: did + " has receipts on the orOS disk; delete it in Budget. Nothing was deleted." };
         if (undo.b[did] !== undefined) continue;
         var gone = d.tx.splice(k, 1)[0];
@@ -2159,7 +2231,7 @@
   // Apps whose items Claude may change, and the tools for them.
   // INV-EXT: gate tools for apps that are also in ACT (their other
   // changes go through the Assistant's tools).
-  var OWN_WRITES = { invoices: ["invoices_record"] };
+  var OWN_WRITES = { invoices: ["invoices_record", "invoices_payment"] };
   var WRITES = { budget: ["budget_add", "budget_change", "budget_delete", "budget_areas", "budget_categories", "budget_transfer", "budget_balances", "budget_refresh"],
                  kanban: ["kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board"] };
   // GATE-ACT (2026-11-08): the apps Claude may change with the
@@ -2178,7 +2250,8 @@
   // joins the gate with its own tools (assistant/claudefiles.js), only
   // inside Claude's folders (FILES_KEY, synced). Files stays outside
   // ACT: change_item on files is not offered through the gate.
-  var FILE_READ = ["files_list", "files_read"], FILE_WRITE = ["files_write", "files_move", "files_delete"];
+  // AS-GHASH (2026-11-28): file_hash is the Assistant's SHA-256 of a file, read only like files_read
+  var FILE_READ = ["files_list", "files_read", "file_hash"], FILE_WRITE = ["files_write", "files_move", "files_delete"];
   var FRESH_COPY = FILE_WRITE.concat(["export_pdf", "export_epub", "edit_in_app"]);
   // The changes the relay may queue while orOS is closed (relay/gate.js
   // closedCall): its own change tools less budget_delete and
@@ -2186,7 +2259,8 @@
   // create_items. applyQueue runs nothing else (defence in depth).
   var QUEUED = ["budget_add", "budget_change", "budget_areas", "budget_categories", "budget_balances", "budget_delete", "budget_transfer", "kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board", "create_items",
                 "invoices_record",   // INV-EXT
-                "local_folders_request",   // TRAY-2: the owner's answer on a screen
+                "invoices_payment",   // INV-PAY
+                "local_folders_request",   // LOCAL-GONE: kept so a queued one is answered (localAsk says it is gone)
                 "claude_folders_request",   // CF-ASK: the same for a folder of the orOS disk
                 // 5.96.00: by refs from the copy's index (kept on the device); never action delete
                 "change_item", "link_items", "link_contact",
@@ -2241,7 +2315,8 @@
   }
   // a screen tool that must wait here for a person at the screen
   function screenWait(name, args) {
-    if (name === "local_folders_request" || name === "claude_folders_request") return offScreen() || !!(root.orosLock && root.orosLock.isLocked && root.orosLock.isLocked());   // TRAY-2: a question for the owner
+    // GATE-INBOX: a folder already inside Claude's folders needs nobody: claudeAsk answers it at once
+    if (name === "claude_folders_request") return !cfCovered(args) && (offScreen() || !!(root.orosLock && root.orosLock.isLocked && root.orosLock.isLocked()));   // TRAY-2: a question for the owner
     if (!screenTool(name, args) || backOk(name)) return false;
     return offScreen() || !!(root.orosLock && root.orosLock.isLocked && root.orosLock.isLocked());
   }
@@ -2337,21 +2412,21 @@
           undone: "undone", undo: "To undo one: orOS › Settings › Claude (orOS Gate) › Claude's changes.", items: "{n} items",
           tools: { budget_add: "added Budget entries", budget_change: "changed a Budget entry", budget_delete: "deleted Budget entries", budget_areas: "changed Budget's areas", budget_categories: "changed Budget's categories", budget_transfer: "turned a Budget entry into a transfer", budget_balances: "matched Budget's account balances",
                    kanban_add_cards: "added Kanban cards", kanban_move_cards: "moved Kanban cards", kanban_change_card: "changed a Kanban card",
-                   kanban_add_columns: "added, renamed or set up Kanban columns", kanban_add_board: "made a Kanban board", invoices_record: "recorded invoices issued elsewhere",
+                   kanban_add_columns: "added, renamed or set up Kanban columns", kanban_add_board: "made a Kanban board", invoices_record: "recorded invoices issued elsewhere", invoices_payment: "recorded payments on invoices",
                    create_items: "added items in {app}", change_item: "changed items in {app}", link_contact: "linked contacts in {app}",
                    link_items: "linked items in {app}", undo_change: "undid changes in {app}", edit_in_app: "changed documents in {app}", files_write: "wrote files", files_move: "moved files", files_delete: "deleted files" } },
     el: { subject: "orOS: οι αλλαγές του Claude στις {day}", intro: "Ο Claude έκανε σήμερα αυτές τις αλλαγές στο orOS σου ({n}):",
           undone: "αναιρέθηκε", undo: "Για αναίρεση: orOS › Ρυθμίσεις › Claude (orOS Gate) › Αλλαγές του Claude.", items: "{n} στοιχεία",
           tools: { budget_add: "πρόσθεσε εγγραφές στο Budget", budget_change: "άλλαξε μια εγγραφή του Budget", budget_delete: "έσβησε εγγραφές του Budget", budget_areas: "άλλαξε τους τομείς του Budget", budget_categories: "άλλαξε τις κατηγορίες του Budget", budget_transfer: "έκανε μια εγγραφή του Budget μεταφορά", budget_balances: "συμφώνησε τα υπόλοιπα λογαριασμών του Budget",
                    kanban_add_cards: "πρόσθεσε κάρτες στο Kanban", kanban_move_cards: "μετακίνησε κάρτες στο Kanban", kanban_change_card: "άλλαξε μια κάρτα του Kanban",
-                   kanban_add_columns: "πρόσθεσε, μετονόμασε ή ρύθμισε στήλες στο Kanban", kanban_add_board: "έφτιαξε πίνακα στο Kanban", invoices_record: "κατέγραψε παραστατικά που εκδόθηκαν αλλού",
+                   kanban_add_columns: "πρόσθεσε, μετονόμασε ή ρύθμισε στήλες στο Kanban", kanban_add_board: "έφτιαξε πίνακα στο Kanban", invoices_record: "κατέγραψε παραστατικά που εκδόθηκαν αλλού", invoices_payment: "κατέγραψε πληρωμές τιμολογίων",
                    create_items: "πρόσθεσε εγγραφές ({app})", change_item: "άλλαξε εγγραφές ({app})", link_contact: "συνέδεσε επαφές ({app})",
                    link_items: "συνέδεσε εγγραφές ({app})", undo_change: "αναίρεσε αλλαγές ({app})", edit_in_app: "άλλαξε έγγραφα ({app})", files_write: "έγραψε αρχεία", files_move: "μετακίνησε αρχεία", files_delete: "έσβησε αρχεία" } },
     de: { subject: "orOS: Claudes Änderungen am {day}", intro: "Claude hat heute Folgendes in deinem orOS geändert ({n}):",
           undone: "rückgängig gemacht", undo: "Rückgängig machen: orOS › Einstellungen › Claude (orOS Gate) › Claudes Änderungen.", items: "{n} Einträge",
           tools: { budget_add: "Budget-Einträge hinzugefügt", budget_change: "einen Budget-Eintrag geändert", budget_delete: "Budget-Einträge gelöscht", budget_areas: "die Bereiche im Budget geändert", budget_categories: "die Kategorien im Budget geändert", budget_transfer: "einen Budget-Eintrag in eine Umbuchung verwandelt", budget_balances: "die Kontostände im Budget abgeglichen",
                    kanban_add_cards: "Kanban-Karten hinzugefügt", kanban_move_cards: "Kanban-Karten verschoben", kanban_change_card: "eine Kanban-Karte geändert",
-                   kanban_add_columns: "Kanban-Spalten hinzugefügt, umbenannt oder eingestellt", kanban_add_board: "ein Kanban-Board angelegt", invoices_record: "anderswo ausgestellte Rechnungen erfasst",
+                   kanban_add_columns: "Kanban-Spalten hinzugefügt, umbenannt oder eingestellt", kanban_add_board: "ein Kanban-Board angelegt", invoices_record: "anderswo ausgestellte Rechnungen erfasst", invoices_payment: "Zahlungen zu Rechnungen erfasst",
                    create_items: "Einträge hinzugefügt ({app})", change_item: "Einträge geändert ({app})", link_contact: "Kontakte verknüpft ({app})",
                    link_items: "Einträge verknüpft ({app})", undo_change: "Änderungen rückgängig gemacht ({app})", edit_in_app: "Dokumente geändert ({app})", files_write: "Dateien geschrieben", files_move: "Dateien verschoben", files_delete: "Dateien gelöscht" } }
   };
@@ -2380,6 +2455,17 @@
   // the time Claude asked (at), not the time it runs. The time is kept
   // within the box's 7 days and never after now.
   var AT_SPAN = 8 * 86400000;
+  // KB-QRES (Chris 2026-11-27, Noxpress gap 11): a queued change's result,
+  // as change_history shows it: applied (with the start of its answer, e.g.
+  // the new board's id), late (the owner changed it since) or refused (why).
+  var QOUT_MAX = 6000;
+  function qOutcome(res) {
+    // GATE-DUP (Chris 2026-11-29): the whole answer (an edit's report, its saved_files), up to QOUT_MAX
+    var c = res && typeof res.c === "string" ? res.c.replace(/\s+/g, " ").trim().slice(0, QOUT_MAX) : "";
+    var o = { how: res && res.ok ? "applied" : res && res.late ? "late" : "refused" };
+    if (c && !(res && res.late)) o.c = c;
+    return o;
+  }
   function queuedAt(t, now) {
     return typeof t === "number" && isFinite(t) && t > now - AT_SPAN ? Math.min(Math.floor(t), now) : 0;
   }
@@ -2551,13 +2637,13 @@
     l.slice(0, 50).forEach(function (id, i) { if (typeof id === "string" && id) out.push({ i: i, rec: { kb: id } }); });
     return out;
   }
-  var core = { screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesUndo: invoicesUndo, OWN_WRITES: OWN_WRITES, stockItems: stockItems, publishTitles: publishTitles,
+  var core = { screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, publishTitles: publishTitles,
                relayOf: relayOf, RELAY: RELAY, isLate: isLate, budgetWrite: budgetWrite, budgetUndo: budgetUndo, canWrite: canWrite,
                kanbanWrite: kanbanWrite, kanbanUndo: kanbanUndo, lvFrom: lvFrom, joinHash: joinHash, chgMerge: chgMerge, seatMerge: seatMerge, seatClean: seatClean,
                stableArgs: stableArgs, digMerge: digMerge, digClean: digClean, digDue: digDue, digText: digText, ymd: ymd,
                WRITES: WRITES, ACT: ACT, DOCS: DOCS, QUEUED: QUEUED, actable: actable, ACT_TOOLS: ACT_TOOLS, ACT_OPEN: ACT_OPEN, ACT_WRITE: ACT_WRITE, writable: writable, ASK_OVER: ASK_OVER, packHits: packHits, allowed: allowed, toolsOf: toolsOf,
                pushLog: pushLog, cents: cents, LOG_MAX: LOG_MAX, PAGE: PAGE,
-               queuedAt: queuedAt, lateIn: lateIn, mapRefs: mapRefs, pRefsIn: pRefsIn, P_REF: P_REF, kbMapP: kbMapP, kbMade: kbMade };
+               queuedAt: queuedAt, qOutcome: qOutcome, lateIn: lateIn, mapRefs: mapRefs, pRefsIn: pRefsIn, P_REF: P_REF, kbMapP: kbMapP, kbMade: kbMade };
   if (typeof module !== "undefined" && module.exports) module.exports = core;
   if (!root || !root.document) return;
   root.orosGateCore = core;
@@ -2682,7 +2768,8 @@
   function pingStart(fn) {
     pingStop();
     tickFn = fn;
-    if (!tickBad && !HOST.bg && typeof Worker === "function" && typeof Blob === "function" && typeof URL !== "undefined" && URL.createObjectURL) {
+    // GATE-NOW (Chris 2026-11-29): the background host ticks in the worker too (its page timers were late)
+    if (!tickBad && typeof Worker === "function" && typeof Blob === "function" && typeof URL !== "undefined" && URL.createObjectURL) {
       try {
         if (!tickW) {
           var u = URL.createObjectURL(new Blob(["var t=0;onmessage=function(e){clearInterval(t);t=e.data>0?setInterval(function(){postMessage(0)},e.data):0;};"], { type: "text/javascript" }));
@@ -2733,10 +2820,10 @@
       sendVis(sock);
       if (pref().lvd) sendLv(sock);
       else sendBase(sock);
-      lfSend(sock);
       pushReg();
       copySoon(4000);
       fileCopySoon(60000);
+      setTimeout(waitingAsk, 3000);                  // GATE-INBOX: the approvals waiting now
       awakeOn();
       pingAt = Date.now();
       pingStart(function () {
@@ -2750,12 +2837,15 @@
     sock.onmessage = function (ev) {
       if (typeof ev.data !== "string" || ev.data === "pong") return;
       if (ev.data.indexOf('{"hi"') === 0) { onHi(ev.data); return; }
+      if (ev.data.indexOf('{"clmr"') === 0) { onClaim(ev.data); return; }   // GATE-ONCE
       if (ev.data.indexOf('{"lv"') === 0) { onLv(ev.data); return; }
-      if (ev.data.indexOf('{"lf"') === 0) { onLf(sock, ev.data); return; }
+      if (ev.data.indexOf('{"lf"') === 0) return;   // TRAY-2 computer folders: removed (LOCAL-GONE)
       if (ev.data.indexOf('{"upd"') === 0) { onUpd(); return; }
       if (ev.data.indexOf('{"cq"') === 0) { applyQueue(sock, ev.data); return; }
       if (ev.data.indexOf('{"snapok"') === 0) return;
       if (ev.data.indexOf('{"fidxok"') === 0) { fileCopyAck(); return; }
+      if (ev.data.indexOf('{"qlist"') === 0) { onQlist(ev.data); return; }   // GATE-INBOX
+      if (ev.data.indexOf('{"qchg"') === 0) { waitingAsk(); return; }
       onCall(sock, ev.data);
     };
     sock.onclose = function (ev) {
@@ -2773,7 +2863,34 @@
     var o;
     try { o = JSON.parse(text); } catch (e) { return; }
     if (isObj(o) && typeof o.hi === "number" && isFinite(o.hi)) hiOff = Date.now() - o.hi;
+    if (isObj(o) && typeof o.hi === "number") hiCl = o.cl === 1;   // GATE-ONCE: this box answers claims
   }
+  // ---- GATE-ONCE (Chris 2026-11-29, «Στην καρδιά του βυθού» A1): the
+  // change TiG334… was held here for the screen at 15:07, applied by the
+  // tray host at 15:09 and run again here at 15:54 when orOS came to the
+  // front, deleting a finished cover spread. Before a waiting change runs,
+  // this device claims it in the box; "no" (another device ran or runs
+  // it, or it was cancelled) drops this device's copy; no answer keeps it
+  // waiting. A box that does not answer claims (older relay) is not asked.
+  var hiCl = false, CLAIM_MS = 15000, clmWait = {};
+  function onClaim(text) {
+    var o;
+    try { o = JSON.parse(text); } catch (e) { return; }
+    if (!isObj(o) || typeof o.clmr !== "string" || !clmWait[o.clmr]) return;
+    var f = clmWait[o.clmr];
+    delete clmWait[o.clmr];
+    f(o.ok === 1 ? "ok" : "no");
+  }
+  function claimQ(sock, id) {
+    if (!hiCl) return Promise.resolve("ok");
+    return new Promise(function (done) {
+      var timer = setTimeout(function () { if (clmWait[id]) { delete clmWait[id]; done("wait"); } }, CLAIM_MS);
+      clmWait[id] = function (how) { clearTimeout(timer); done(how); };
+      try { if (sock.readyState !== 1) throw new Error("closed"); sock.send(JSON.stringify({ clm: id })); }
+      catch (e) { clearTimeout(timer); delete clmWait[id]; done("wait"); }
+    });
+  }
+  var CLAIMED = { claimed: 1 };
   // A fresh socket after a sleep: the box sends the changes that waited
   // meanwhile, and it counts this device awake again.
   function renew() {
@@ -2790,6 +2907,17 @@
   }
   function ranAdd(id) { var l = ranList(); l.push({ id: id, t: Date.now() }); writeJSON(RAN_KEY, l.slice(-RAN_MAX)); }
   function ranHas(id) { return ranList().some(function (e) { return e.id === id; }); }
+  // GATE-DUP: the outcome a queued change had, kept with its entry (cut short)
+  function ranSet(id, o) {
+    if (!isObj(o)) return;
+    var keep = { how: o.how };
+    if (typeof o.c === "string") keep.c = o.c.slice(0, 1500);
+    writeJSON(RAN_KEY, ranList().map(function (e) { return e.id === id ? Object.assign({}, e, { o: keep }) : e; }));
+  }
+  function ranOut(id) {
+    var e = ranList().filter(function (x) { return x.id === id; })[0];
+    return e && isObj(e.o) && typeof e.o.how === "string" ? e.o : null;
+  }
   function ranDrop(id) { writeJSON(RAN_KEY, ranList().filter(function (e) { return e.id !== id; })); }
   function chgList() {
     var l = readJSON(CHG_KEY);
@@ -2818,7 +2946,10 @@
   // PEND-1 (e3, Chris 2026-11-16 «Ναι, μία φορά τη μέρα»): the second
   // packet, sent by the box when a change has waited 6 hours (once a day).
   var PUSH_WAIT = { en: "Claude's changes are waiting: open orOS to apply them", el: "Αλλαγές του Claude περιμένουν: άνοιξε το orOS για να εφαρμοστούν", de: "Änderungen von Claude warten: Öffne orOS, um sie anzuwenden" };
-  var PUSH_V = 2;                                     // 2: the box also has the "waiting" packet
+  // GATE-INBOX (Chris 2026-11-29): the third packet, sent by the box when a
+  // question for the owner waits and no orOS is on screen (≤ 1 per 15 min).
+  var PUSH_ASK = { en: "Claude is waiting for your approval in orOS", el: "Ο Claude περιμένει την έγκρισή σου στο orOS", de: "Claude wartet in orOS auf deine Freigabe" };
+  var PUSH_V = 3;                                     // 2: the box also has the "waiting" packet; 3: and the "approvals" packet
   var pushBusy = false;
   function pushReg() {
     var P = root.orosPush, p = pref();
@@ -2846,7 +2977,9 @@
     Promise.resolve(pp && pp.pid === want && pp.wt ? pp.wt : P.wakeToken()).then(function (wt) {
       return P.wakePacket("gate:changes", "orOS Gate", PUSH_TXT[lang] || PUSH_TXT.en, "gate:changes", "gate").then(function (ct) {
         return P.wakePacket("gate:waiting", "orOS Gate", PUSH_WAIT[lang] || PUSH_WAIT.en, "gate:changes", "gate").then(function (cw) {
-          return devCall({ act: "ping", id: p.id, tok: p.tok, pid: want, wt: wt, ct: ct, cw: cw }).then(function () { done({ pid: want, wt: wt, g: p.id, v: PUSH_V }); });
+          return P.wakePacket("gate:asks", "orOS Gate", PUSH_ASK[lang] || PUSH_ASK.en, "gate:asks", "gate").then(function (ca) {
+            return devCall({ act: "ping", id: p.id, tok: p.tok, pid: want, wt: wt, ct: ct, cw: cw, ca: ca }).then(function () { done({ pid: want, wt: wt, g: p.id, v: PUSH_V }); });
+          });
         });
       });
     }).catch(function () { pushBusy = false; });
@@ -3059,7 +3192,14 @@
       if (!ok.length) return;
       return actFrame().then(function (F) {
         if (!F || typeof F.index !== "function") { ans.__ixerr = "no index on this device"; return; }
-        return F.index(ok).then(function (r) {
+        // GATE-EDITPACK (Chris 2026-11-29: a dry run refused with "copy made by
+        // an older orOS"): edit_in_app's commands go into the copy first, so a
+        // large index can no longer push them out
+        var packP = typeof F.editPack === "function" ? Promise.resolve().then(function () { return F.editPack(); }).then(function (pk) {
+          var txt = isObj(pk) && Object.keys(pk).length ? JSON.stringify(pk) : "", b = utf8Len(txt);
+          if (txt && size + b <= COPY_MAX) { ans.__edit = txt; size += b; }
+        }, function () {}) : Promise.resolve();
+        return packP.then(function () { return F.index(ok); }).then(function (r) {
           if (!r || !r.ok) { ans.__ixerr = r && r.c ? String(r.c) : "no index"; return; }
           var list = [], n = 0;
           for (var i = 0; i < r.items.length; i++) {
@@ -3079,9 +3219,7 @@
             while (list.length && size + utf8Len(txt) > COPY_MAX) { list = list.slice(0, Math.floor(list.length / 2)); txt = JSON.stringify(list); }
             if (list.length || !all.length) { ans.__hist = txt; size += utf8Len(txt); if (list.length < all.length) ans.__histpart = String(all.length); }
           }, function () {}) : Promise.resolve();
-          return hp.then(function () { return F.editPack(); }).then(function (pk) {
-            var txt = isObj(pk) && Object.keys(pk).length ? JSON.stringify(pk) : "", b = utf8Len(txt);
-            if (txt && size + b <= COPY_MAX) { ans.__edit = txt; size += b; }
+          return hp.then(function () {
             // GATE-PL10: the mockups' names, for mockup_render with orOS closed
             if (ok.indexOf("mockups") >= 0) {
               var names = [];
@@ -3134,18 +3272,40 @@
     if (!ids.length || !ws || ws.readyState !== 1 || document.visibilityState !== "visible") return;
     applyQueue(ws, JSON.stringify({ cq: ids.map(function (id) { return cqHeld[id]; }) }));
   }
-  function applyQueue(sock, text) {
+  // GATE-ORDER (A2): one batch after the other, each in the order Claude
+  // asked; a files_write sent alone a moment before the edit that uses
+  // its file finishes before that edit starts.
+  var qRun = Promise.resolve();
+  function applyQueue(sock, text, fin) {
+    qRun = qRun.then(function () {
+      return new Promise(function (next) {
+        var ended = false;
+        function end(d) { if (ended) return; ended = true; try { if (fin) fin(d); } finally { next(); } }
+        try { applyQueueNow(sock, text, !!fin, end); } catch (e) { end(); }
+      });
+    });
+  }
+  function applyQueueNow(sock, text, hasFin, fin) {
     var o, k = gateKey();
-    try { o = JSON.parse(text); } catch (e) { return; }
-    if (!isObj(o) || !Array.isArray(o.cq) || !k || !pref().on) return;
+    try { o = JSON.parse(text); } catch (e) { fin(); return; }
+    if (!isObj(o) || !Array.isArray(o.cq) || !k || !pref().on) { fin(); return; }
+    // GATE-INBOX: the box notes that this orOS took them (delivered)
+    if (!hasFin) { try { if (sock.readyState === 1) sock.send(JSON.stringify({ cqd: o.cq.slice(0, 50).map(function (it) { return isObj(it) ? String(it.id) : ""; }).filter(Boolean) })); } catch (e) {} }
     queueSettled(function () { whenOpen(function () {
-      var done = [], files = false, held = [];
+      var done = [], files = false, held = [], outs = {}, mine = {};   // KB-QRES: outs = what became of each, for change_history; mine: claimed here (GATE-ONCE)
       o.cq.slice(0, 50).reduce(function (chain, it) {
         return chain.then(function () {
           if (!isObj(it) || typeof it.id !== "string") return;
-          if (ranHas(it.id)) { done.push(it.id); return; }   // done live already (answered late), or sent twice (6.01.02)
-          if (cqBusy[it.id]) return BUSY;                     // F3: its dialog is open now
+          // GATE-DUP (Chris 2026-11-29: "handled by a device (it sent no
+          // details)"): a change sent again while it still runs here (the
+          // box sends a held one on connect and again when this device says
+          // b1, and again after a new socket) waits for the first run's
+          // answer instead of being acknowledged without its outcome; one
+          // that ran already is acknowledged with the outcome it had.
+          if (cqBusy[it.id]) return BUSY;                     // F3: its dialog is open now, or it still runs
+          if (ranHas(it.id)) { var ro = ranOut(it.id); if (ro) outs[it.id] = ro; done.push(it.id); return; }   // done live already (answered late), or sent twice (6.01.02)
           ranAdd(it.id);
+          cqBusy[it.id] = 1;                                  // GATE-DUP: a second copy of it waits from now on
           return unseal(k, it.c).then(function (plain) {
             var x = JSON.parse(plain);
             if (!isObj(x) || typeof x.n !== "string") return { ok: false, c: "refused" };
@@ -3153,6 +3313,15 @@
             // copy, e.g. the cached one that runs before an update) stays queued
             // for a newer one, never acknowledged as done
             if (QUEUED.indexOf(x.n) < 0) { ranDrop(it.id); throw KEEP; }
+            // GATE-INBOX: the owner answered it in the approvals list
+            var preset = wqPre[it.id] || "";
+            delete wqPre[it.id];
+            if (preset === "no") {
+              delete cqHeld[it.id];
+              writeJSON(LOG_KEY, pushLog(readJSON(LOG_KEY), { t: Date.now(), n: String(x.n).slice(0, 20), a: [], k: 0, ok: 0, q: 1 }));
+              outs[it.id] = { how: "declined" };
+              return DECL;
+            }
             // 7.44.00 (Chris 2026-11-11 «Ρύθμισε το gate ώστε να δουλεύεις και με
             // το orOS κλειστό»): a deletion of items (change_item delete, budget_delete)
             // waits like files_delete: always asked here (askQueued, one question per
@@ -3168,17 +3337,28 @@
             if (FILE_WRITE.indexOf(x.n) >= 0) { files = true; if (x.n === "files_write") x.a = Object.assign({}, isObj(x.a) ? x.a : {}, { __q: 1 }); }
             cqBusy[it.id] = 1;
             askLast = "";
+            // GATE-INBOX: a question now on this screen (its dialog, or answered in the list)
+            if (wqKind(x) && !away() && document.visibilityState === "visible") { try { if (sock.readyState === 1) sock.send(JSON.stringify({ cqs: [it.id] })); } catch (e) {} }
+            if (preset === "yes" && FOLDER_ASKS_D.indexOf(x.n) >= 0) preCf = "yes";
             var at = queuedAt(x.t, Date.now());       // PEND-1 (e2): the time Claude asked
-            return (nDel ? askQueued(x, nDel) : Promise.resolve("yes")).then(function (how) {
+            return (nDel ? (preset === "yes" ? Promise.resolve("yes") : askQueued(x, nDel)) : Promise.resolve("yes")).then(function (how) {
               if (how === "none") { ranDrop(it.id); cqHeld[it.id] = it; throw HELD; }   // nobody answered: asked again later
               if (how === "no") {                       // Keep: dropped, logged, nothing deleted
                 delete cqBusy[it.id]; delete cqHeld[it.id];
                 writeJSON(LOG_KEY, pushLog(readJSON(LOG_KEY), { t: Date.now(), n: String(x.n).slice(0, 20), a: [], k: 0, ok: 0, q: 1 }));
+                outs[it.id] = { how: "declined" }; ranSet(it.id, outs[it.id]);
                 return DECL;
               }
-              preYes = nDel;                            // the owner just said Delete to these: no second question
-              askLast = "";
-              return run(x.n, x.a, { at: at, q: 1 }).then(function (res) { preYes = 0; return res; }, function (e) { preYes = 0; throw e; });
+              // GATE-ONCE: only the device whose claim the box takes runs it
+              return claimQ(sock, it.id).then(function (cl) {
+                if (cl === "no") { delete cqHeld[it.id]; delete cqBusy[it.id]; throw CLAIMED; }
+                if (cl !== "ok") { ranDrop(it.id); throw KEEP; }
+                mine[it.id] = 1;
+                preYes = nDel;                            // the owner just said Delete to these: no second question
+                if (preset === "yes" && x.n === "files_delete") preFd = 1;   // GATE-INBOX: and files_delete's own question
+                askLast = "";
+                return run(x.n, x.a, { at: at, q: 1 });
+              }).then(function (res) { preYes = 0; preCf = ""; preFd = 0; return res; }, function (e) { preYes = 0; preCf = ""; preFd = 0; throw e; });   // (claim, then run)
             }).then(function (res) {
               if (res === DECL) return res;
               delete cqBusy[it.id];
@@ -3188,16 +3368,37 @@
               var entry = { t: Date.now(), n: String(x.n).slice(0, 20), a: (res.a || []).slice(0, 10), k: res.k || 0, ok: res.ok ? 1 : 0, q: 1 };
               if (res.u) entry.u = res.u;
               writeJSON(LOG_KEY, pushLog(readJSON(LOG_KEY), entry));
+              outs[it.id] = qOutcome(res);
+              ranSet(it.id, outs[it.id]);
               return res;
             });
-          }).then(function (r) { if (r !== BUSY) done.push(it.id); }, function (e) { delete cqBusy[it.id]; if (e === HELD) held.push(it.id); else if (e !== KEEP) done.push(it.id); });   // never in a loop
+          }).then(function (r) { if (r !== BUSY) { delete cqBusy[it.id]; done.push(it.id); } }, function (e) {
+            delete cqBusy[it.id];
+            if (e === HELD) {
+              held.push(it.id);
+              // GATE-ONCE: held after this device claimed it (nobody answered here): the claim goes back
+              if (mine[it.id]) { try { if (sock.readyState === 1) sock.send(JSON.stringify({ clm: it.id, rel: 1 })); } catch (x) {} }
+            }
+            else if (e === CLAIMED) ranDrop(it.id);            // GATE-ONCE: another device has it, or it is gone: nothing sent back, nothing kept
+            else if (e !== KEEP) { done.push(it.id); if (!outs[it.id]) outs[it.id] = { how: "failed", c: String(e && e.message || e || "").slice(0, 200) }; }
+          });   // never in a loop
         });
       }, Promise.resolve()).then(function () {
+        // KB-QRES: cqr = each one's outcome, sealed with the gate key (the box keeps it for change_history)
+        var cqr = {};
+        return Promise.all(done.filter(function (id) { return outs[id]; }).map(function (id) {
+          return seal(k, JSON.stringify(outs[id])).then(function (x) { cqr[id] = x; }, function () {});
+        })).then(function () { return cqr; });
+      }).then(function (cqr) {
         // 7.48.00: cqh = deletions held for the owner here; the box offers them to a device on screen
-        try { if (sock.readyState === 1) sock.send(JSON.stringify(held.length ? { cqa: done, cqh: held } : { cqa: done })); } catch (e) {}
+        var msg = { cqa: done };
+        if (held.length) msg.cqh = held;
+        if (Object.keys(cqr).length) msg.cqr = cqr;
+        try { if (sock.readyState === 1) sock.send(JSON.stringify(msg)); } catch (e) {}
         changed();
         copySoon(2000);
         if (files) fileCopySoon(60000);
+        fin(done);
       });
     }); });
   }
@@ -3364,42 +3565,6 @@
     if (lv.kanban === "write") kanbanModel().then(null, function () {});
     changed();
   }
-  // TRAY-2: the computer folders (localroots.js, "oros-local-pc") go to
-  // the gate's other devices sealed with the gate's key: the relay keeps
-  // and passes on a blob it cannot read. Every device sends the list it
-  // has merged, so the newest of each folder wins everywhere; a device
-  // that gets a list missing something it knows answers with its own.
-  function localL() { return root.orosLocal && typeof root.orosLocal.mergeShared === "function" ? root.orosLocal : null; }
-  function lfSend(sock) {
-    var L = localL(), k = gateKey();
-    sock = sock || ws;
-    if (!L || !k || !sock || sock.readyState !== 1) return;
-    var list = L.shared();
-    if (!list.length) return;
-    seal(k, JSON.stringify({ v: 1, l: list })).then(function (sealed) {
-      try { if (sock.readyState === 1) sock.send(JSON.stringify({ lf: sealed })); } catch (e) {}
-    }, function () {});
-  }
-  var lfTimer = 0;
-  root.orosLocalShare = function () { clearTimeout(lfTimer); lfTimer = setTimeout(function () { lfSend(); }, 300); };
-  function onLf(sock, text) {
-    var o, L = localL(), k = gateKey();
-    try { o = JSON.parse(text); } catch (e) { return; }
-    if (!isObj(o) || typeof o.lf !== "string" || !L || !k) return;
-    unseal(k, o.lf).then(function (t) {
-      var d = JSON.parse(t);
-      if (!isObj(d) || d.v !== 1 || !Array.isArray(d.l)) return;
-      return Promise.resolve(L.mergeShared(d.l)).then(function () {
-        // the other side lacks something this device has: send the merged list back
-        if (JSON.stringify(L.shared()) !== JSON.stringify(L.pcMerge(d.l, [], Date.now()))) lfSend(sock);
-      });
-    }).then(null, function () {});
-  }
-  // TRAY-2: Claude asks for a folder of the owner's computer; the owner
-  // allows it on any device where orOS is on screen (the phone too).
-  // Nobody at a screen (hidden, background host, locked) → __held, and
-  // the box keeps it for the next device on screen. → Promise of the
-  // answer to Claude.
   // FOLDER-WAIT (Chris 2026-11-23): a folder question nobody answered here
   // stays as a notice (synced, so the phone shows it too) until it is
   // answered; it opens Settings › orOS Gate, and orOS on screen asks again.
@@ -3409,55 +3574,43 @@
       var N = root.orosNotifs, key = "gate-ask:" + kind + ":" + fold(shown).slice(0, 200) + ":" + Math.floor(Date.now() / 86400000);
       if (!N) return;
       if (how === "none") {
-        if (askNotes[key] || typeof N.emit !== "function") return;
-        var id = N.emit({ ns: "system", key: key, type: "gate-ask", title: tr("gate.ask.note"), body: tr("gate.ask.noteBody").replace("{path}", shown), deepLink: "gate:asks", ttlDays: 30 });
-        if (id) askNotes[key] = id;
+        // GATE-INBOX: one grouped notice for every waiting question, not one per folder
+        setTimeout(waitingAsk, 1500);
       } else if (askNotes[key]) {
         if (typeof N.markAsRead === "function") N.markAsRead(askNotes[key]);
         delete askNotes[key];
       }
     } catch (e) {}
   }
-  function localAsk(args, p) {
-    var L = localL();
-    if (!L) return Promise.resolve({ ok: false, c: "This orOS has no local folders yet; ask the owner to update orOS." });
-    if (typeof p.hold === "number" && p.hold > Date.now()) return Promise.resolve({ ok: false, c: "The owner paused Claude's changes until " + new Date(p.hold).toISOString() + ". Nothing was asked." });
-    var typed = typeof args.path === "string" ? args.path.trim().slice(0, 400) : "", pc = L.pcPath(typed);
-    if (!pc) return Promise.resolve({ ok: false, c: "path must be a full folder path of the owner's computer, e.g. C:\\Users\\<name>\\Documents\\<folder> (or ~/<folder>). Nothing was asked." });
-    if (L.pcRisky(pc)) return Promise.resolve({ ok: false, c: "That folder cannot be opened for Claude (a whole drive or home folder, or a system, program or key folder). Ask for the folder of the work itself. Nothing was asked." });
-    var mode = args.access === "write" ? "w" : "r", days = Math.max(1, Math.min(90, Math.floor(+args.days || 30)));
-    var why = typeof args.reason === "string" ? args.reason.replace(/\s+/g, " ").trim().slice(0, 300) : "";
-    var now = Date.now(), same = L.shared().filter(function (e) { return !e.gone && e.pc.toLowerCase() === pc.toLowerCase() && e.mode === mode && e.exp > now + days * 86400000 - 86400000; })[0];
-    if (same) return Promise.resolve({ ok: true, a: [], k: 0, c: "Already open for Claude: local:" + same.name + " (" + typed + "), " + (mode === "w" ? "write (new files only)" : "read") + ", until " + new Date(same.exp).toISOString().slice(0, 10) + ". Nothing was asked." });
-    return new Promise(function (ok) {
-      var settled = false, wrap = null;
-      function end(v, how) { if (settled) return; settled = true; askLast = how; askNotice("pc", typed, how); if (wrap) wrap.remove(); ok(v); }
-      if (offScreen() || locked() || (root.orosLock && root.orosLock.isLocked && root.orosLock.isLocked())) { end(false, "none"); return; }
-      var body = tr(mode === "w" ? "gate.lf.bodyW" : "gate.lf.bodyR").replace("{days}", String(days));
-      var list = typed + (why ? "\n\n" + tr("gate.lf.why").replace("{why}", why) : "");
-      wrap = dialog(tr("gate.lf.title"), body, list, tr("gate.lf.no"), tr("gate.lf.yes"),
-        function () { end(false, "no"); }, function () { end(true, "yes"); });
-      setTimeout(function () { end(false, "none"); }, 60000);
-    }).then(function (yes) {
-      if (!yes) return askLast === "none" ? { ok: false, c: "__held" } : { ok: false, c: "The owner did not open that folder for Claude. Nothing was opened." };
-      return Promise.resolve(L.addPc(typed, { mode: mode, days: days, anywhere: true, by: "claude" })).then(function (r) {
-        return { ok: true, a: [], k: 1, c: "The owner opened it for Claude: local:" + r.name + " (" + typed + "), " + (mode === "w" ? "write (new files only, never replacing one)" : "read only") + ", until " + new Date(r.exp).toISOString().slice(0, 10) +
-          ". It works on the owner's computer where orOS runs (a window, minimised, or in the tray); that computer gets it as soon as orOS runs there. Use local:" + r.name + "/<path inside it>." };
-      }, function (e) {
-        return { ok: false, c: "The owner allowed it, but the folder could not be opened" + (e && e.why === "notFolder" ? ": it is not a folder on that computer" : e && e.why === "tooMany" ? ": there are already 8 local folders (the owner closes one in Settings › Connected services › orOS Gate)" : "") + ". Nothing was opened." };
-      });
-    });
+  // LOCAL-GONE (Chris 2026-11-27): computer folders by path (TRAY-2,
+  // LOCAL-1) are gone. orOS Drive mirrors the computer's folders into
+  // /internal/Drive/<device>/<name>, so Claude asks for that folder of
+  // the orOS disk with claude_folders_request instead. Nothing is asked.
+  function localAsk() {
+    return Promise.resolve({ ok: false, c: "Folders of the owner's computer by their path are no longer offered. orOS Drive mirrors the computer's folders into the orOS disk at /internal/Drive/<computer>/<folder>: ask for that folder with claude_folders_request (files_list on /internal/Drive shows the computers and folders). Nothing was asked." });
   }
   // CF-ASK (Chris 2026-11-22 «Πρόσθεσε τους φακέλους που χρειάζεσαι, σου
   // δίνω έγκριση»): Claude asks for a folder of the orOS disk among
   // Claude's folders. Asked on a screen like localAsk; on Yes it joins the
   // synced list (setFolders), as if the owner added it in Settings.
-  function claudeAsk(args, p) {
+  function claudeAsk(args, p, pcFrom) {
     if (typeof p.hold === "number" && p.hold > Date.now()) return Promise.resolve({ ok: false, c: "The owner paused Claude's changes until " + new Date(p.hold).toISOString() + ". Nothing was asked." });
     return claudeFiles().then(function (CF) {
       var typed = typeof args.path === "string" ? args.path.trim().slice(0, 1024) : "", path = CF.normPath(typed);
       if (!path || path === "/internal") return { ok: false, c: "path must be a folder of the orOS disk, e.g. \"Studio/Podcasts\" (not the whole disk). Nothing was asked." };
       if (CF.secret(path)) return { ok: false, c: "\"" + CF.show(path) + "\" looks like a folder of keys or secrets; it is never opened for Claude. Nothing was asked." };
+      // GATE-PC: a computer path is asked for as its orOS Drive mirror, or refused with the reason
+      if (CF.pcPath(path)) {
+        return driveKnow().then(function (K) {
+          return CF.pcFind(path, K.devices, K.has).then(function (f) {
+            if (f.to) return claudeAsk({ path: f.to, access: args.access, reason: args.reason }, p, CF.show(path));
+            var tops = K.devices.map(function (d) { return "Drive/" + d; }).join(", ");
+            return { ok: false, c: "\"" + CF.show(path) + "\" is a folder of the owner's computer, not a folder of the orOS disk. orOS Drive mirrors a computer's folders to Drive/<computer>/<folder> (C:/Users/<name>/Documents becomes Drive/<computer>/Documents). " +
+              (f.many.length > 1 ? "It is mirrored more than once: " + f.many.map(CF.show).join(", ") + "; ask for the one you need. " :
+               "No device has synced a mirror of it into orOS yet" + (tops ? " (computers in Drive now: " + tops + "; list one with files_list path \"Drive\" once it is among Claude's folders)" : "") + ": orOS Drive on that computer may still be uploading, or the folder is not mirrored (orOS Drive › Folders). ") + "Nothing was asked." };
+          });
+        });
+      }
       var cur = foldersEff(), wantW = args.access === "write";   // GATE-PL9: app folders count
       var filesW = isObj(p.lv) && p.lv.files === "write", wNote = wantW && !filesW ? " Writing there also needs the owner's switch for Files at write (it is not now)." : "";
       var has = cur.filter(function (f) { return path === f || path.indexOf(f + "/") === 0; })[0];
@@ -3467,6 +3620,7 @@
       return new Promise(function (ok) {
         var settled = false, wrap = null;
         function end(v, how) { if (settled) return; settled = true; askLast = how; askNotice("disk", CF.show(path), how); if (wrap) wrap.remove(); ok(v); }
+        if (preCf) { var pv = preCf; preCf = ""; end(pv === "yes", pv); return; }   // GATE-INBOX: answered in the approvals list
         if (offScreen() || locked() || (root.orosLock && root.orosLock.isLocked && root.orosLock.isLocked())) { end(false, "none"); return; }
         var list = CF.show(path) + (why ? "\n\n" + tr("gate.lf.why").replace("{why}", why) : "");
         wrap = dialog(tr("gate.cf.title"), tr(wantW ? "gate.cf.bodyW" : "gate.cf.bodyR"), list, tr("gate.lf.no"), tr("gate.lf.yes"),
@@ -3476,7 +3630,8 @@
         if (!yes) return askLast === "none" ? { ok: false, c: "__held" } : { ok: false, c: "The owner did not add that folder to Claude's folders. Nothing was opened." };
         return api.setFolders(cur.concat([path])).then(function (f) {
           if (f.indexOf(path) < 0 && !f.some(function (x) { return path.indexOf(x + "/") === 0; })) return { ok: false, c: "The owner allowed it, but the folder could not be added. Nothing was opened." };
-          return { ok: true, a: ["files"], k: 1, c: "The owner added it to Claude's folders: " + path + " (synced to every device; the owner can remove it in Settings › Connected services › orOS Gate). Use paths inside it with files_list, files_write, studio_import and the others." + wNote };
+          // fadd: the relay keeps the new folder (sealed) for calls made with orOS closed before the next copy (GATE-PC)
+          return { ok: true, a: ["files"], k: 1, fadd: path, c: "The owner added it to Claude's folders: " + path + (pcFrom ? " (the orOS Drive mirror of the computer folder " + pcFrom + ")" : "") + " (synced to every device; the owner can remove it in Settings › Connected services › orOS Gate). Use paths inside it with files_list, files_write, studio_import and the others. With orOS closed, its files are listed from the next copy, made when an orOS with the folder open is on." + wNote };
         }, function () { return { ok: false, c: "The owner allowed it, but the folder list could not be saved on this device. Nothing was opened." }; });
       });
     }, function () { return { ok: false, c: "This orOS could not load Claude's folders; ask the owner to update orOS. Nothing was asked." }; });
@@ -3545,7 +3700,30 @@
     try { return typeof root.orosAssistApps === "function" ? root.orosAssistApps() : []; } catch (e) { return []; }
   }
   function appNames(list) { var n = {}; list.forEach(function (a) { n[a.id] = a.name; }); return n; }
-  function readStore(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  function readStore(k) {
+    try {
+      var v = localStorage.getItem(k);
+      if (v === null && carryAdopt(k)) v = localStorage.getItem(k);   // SY-CA
+      return v ? JSON.parse(v) : null;
+    } catch (e) { return null; }
+  }
+  // SY-CA (2026-11-28): an app never opened on this device has the
+  // cloud's copy of its data in the sync mailbox, not under its key;
+  // orOS Gate read nothing there (Chris's PC: 0 invoices, 52 in the
+  // mailbox). Before Claude reads, the copy of each app Claude may
+  // read moves to its key (orosSync.carryAdopt; only when the key is
+  // empty, so local data is never touched).
+  function carryAdopt(k) {
+    var S = root.orosSync;
+    try { return !!(S && typeof S.carryAdopt === "function" && S.carryAdopt(k)); } catch (e) { return false; }
+  }
+  function adoptCarried(ids) {
+    ids.forEach(function (id) {
+      var key = id === "montage" ? "oros-montage" : "oros-" + id + "-data", v = null;
+      try { v = localStorage.getItem(key); } catch (e) { return; }
+      if (v === null) carryAdopt(key);
+    });
+  }
 
   var summaryP = null;
   function summary() {
@@ -3579,6 +3757,7 @@
     var p = pref();
     var all = offered(), ok = allowed(all, p.lv), names = appNames(all), okIds = ok.map(function (a) { return a.id; });
     args = isObj(args) ? args : {};
+    adoptCarried(okIds);                    // SY-CA
     if (name === "list_apps") {
       return Promise.resolve({ ok: true, a: [], k: ok.length, c: JSON.stringify({
         apps: ok.map(function (a) {
@@ -3597,6 +3776,7 @@
         note: ok.length ? "Find items with search_data or app_summary (each item has a ref), then change them by ref. The owner is notified of each change and can undo it." : "The owner has not allowed any app yet (orOS › Settings › Connected services › orOS Gate)."
       }) });
     }
+    if (name === "__flink") return fileLinkNow(args);   // GATE-LINK: one file sealed for files_link now
     if (name === "__tools") {
       return actFrame().then(function (F) {
         // GL-9: a frame that did not start answers not-ok, so the relay
@@ -3724,6 +3904,7 @@
     var kop = { kanban_add_cards: "add_cards", kanban_move_cards: "move_cards", kanban_change_card: "change_card", kanban_add_columns: "add_columns", kanban_add_board: "add_board" }[name];
     if (kop) return kanbanChange(kop, args, p, names, opt.at);
     if (name === "invoices_record") return invoicesChange(args, p, names, okIds, opt.at);
+    if (name === "invoices_payment") return invoicesPayChange(args, p, names, opt.at);   // INV-PAY
     if (name === "local_folders_request") return localAsk(args, p);   // TRAY-2
     if (name === "claude_folders_request") return claudeAsk(args, p);   // CF-ASK
     return Promise.resolve({ ok: false, c: "Unknown tool." });
@@ -3791,8 +3972,7 @@
     var I = root.OrosInvoicesCore;
     if (!I || typeof I.seriesList !== "function") return null;
     try {
-      var raw = null;
-      try { raw = localStorage.getItem("oros-invoices-data"); } catch (e0) { raw = null; }
+      var st = readStore("oros-invoices-data"), raw = st ? JSON.stringify(st) : null;   // SY-CA: also an Invoices never opened here
       var d = typeof I.parse === "function" ? I.parse(raw) : null;
       return I.seriesList(d).filter(function (x) { return x && SER_ID.test(x.id) && (x.kind === "inv" || x.kind === "rcpt"); })
         .map(function (x) { return { id: x.id, prefix: String(x.prefix || ""), kind: x.kind }; });
@@ -3836,6 +4016,23 @@
     try { if (root.orosSync && typeof root.orosSync.markDirty === "function") root.orosSync.markDirty(); } catch (e) {}
     var uid = remember("invoices", "invoices_record", r.undo, now, r.ids.length);
     return Promise.resolve({ ok: true, a: ["invoices"], k: r.ids.length, u: uid, c: JSON.stringify(out) });
+  }
+  // INV-PAY: invoices_payment on this device (Invoices set to «may change»).
+  function invoicesPayChange(args, p, names, at) {
+    var now = Date.now(), C = root.OrosInvoicesCore;
+    if (!canWrite(p.lv, p.hold, "invoices", now)) return Promise.resolve({ ok: false, c: closedMsg(p, "invoices", names.invoices || "Invoices") });
+    if (!C) return Promise.resolve({ ok: false, c: "Invoices is not loaded on the device yet; try again in a moment. Nothing was recorded." });
+    var iv = readStore("oros-invoices-data");
+    var r = invoicesPay(C, iv, args, at || now);
+    if (!r.ok) return Promise.resolve({ ok: false, c: r.err });
+    var out = { paid: r.paid, skipped: r.skipped };
+    if (!r.data) return Promise.resolve({ ok: true, a: ["invoices"], k: 0, c: JSON.stringify(Object.assign(out, { note: "Nothing new: every document is paid already." })) });
+    if (at && lateIn(iv, r.data, at)) return Promise.resolve({ ok: false, late: 1, c: LATE_TXT });
+    if (!writeJSON("oros-invoices-data", r.data)) return Promise.resolve({ ok: false, c: "orOS could not save the change on the device; nothing was recorded." });
+    try { if (root.orosSync && typeof root.orosSync.adoptKey === "function") root.orosSync.adoptKey("oros-invoices-data"); } catch (e0) {}
+    try { if (root.orosSync && typeof root.orosSync.markDirty === "function") root.orosSync.markDirty(); } catch (e) {}
+    var uid = remember("invoices", "invoices_payment", r.undo, now, r.paid.length);
+    return Promise.resolve({ ok: true, a: ["invoices"], k: r.paid.length, u: uid, c: JSON.stringify(out) });
   }
   // Kanban's sync model (kanban/model.js), loaded on first use.
   var modelP = null;
@@ -3956,13 +4153,18 @@
   // "none" (nobody at this screen: hidden, locked, the background host,
   // or no answer in 20 s). A live deletion that ends "none" is not
   // refused: onCall answers __held and the box queues it for a screen.
-  function askDelete(n) {
-    if (preYes && n <= preYes) { preYes = 0; askLast = "yes"; return Promise.resolve(true); }   // 7.44.00: a queued deletion the owner confirmed a moment ago
+  // GATE-ONCE (A1): opt.stale = the documents changed after Claude asked
+  // ([names]): always asked, whatever the count and any earlier yes.
+  function askDelete(n, opt) {
+    var stale = isObj(opt) && Array.isArray(opt.stale) ? opt.stale.filter(function (x) { return typeof x === "string"; }).slice(0, 5) : [];
+    if (!stale.length && preYes && n <= preYes) { preYes = 0; askLast = "yes"; return Promise.resolve(true); }   // 7.44.00: a queued deletion the owner confirmed a moment ago
     return new Promise(function (ok) {
       var settled = false, wrap = null;
       function end(v, how) { if (settled) return; settled = true; askLast = how; if (wrap) wrap.remove(); ok(v); }
       if (away() || document.visibilityState !== "visible" || (root.orosLock && root.orosLock.isLocked && root.orosLock.isLocked())) { end(false, "none"); return; }
-      wrap = dialog(tr("gate.del.title"), tr("gate.del.body").replace("{n}", String(n)), "", tr("gate.del.no"), tr("gate.del.yes"),
+      var body = tr("gate.del.body").replace("{n}", String(n));
+      if (stale.length) body += "\n\n" + tr("gate.del.stale").replace("{docs}", stale.map(function (x) { return "\u201c" + x.slice(0, 80) + "\u201d"; }).join(", "));
+      wrap = dialog(tr("gate.del.title"), body, "", tr("gate.del.no"), tr("gate.del.yes"),
         function () { end(false, "no"); }, function () { end(true, "yes"); });
       setTimeout(function () { end(false, "none"); }, 20000);
     });
@@ -3978,6 +4180,104 @@
   // "no" | "none"> (none: no answer in 60 s, or orOS hidden or locked;
   // it stays queued and heldAgain asks again when orOS is on screen).
   var preYes = 0;
+  // ---- GATE-INBOX (Chris 2026-11-29 «If he misses one at that moment, it
+  // should wait for him in one place where he can approve it»): the
+  // approvals list. The box keeps every question for the owner (qk rows:
+  // folder requests, deletions, calls kept for a screen) until it is
+  // answered, cancelled (undo_change) or expires (14 days); each open orOS
+  // asks for them ({qls}) when it connects, comes on screen and whenever
+  // the box says they changed ({qchg}), opens them with the gate key and
+  // shows them in Settings › Connected services › orOS Gate › Waiting
+  // approvals. Approve / Refuse run the row through applyQueue with the
+  // answer given (wqPre), so the rules are the queue's own; the box drops
+  // it everywhere. One notice for all of them ("N approvals are waiting"),
+  // replaced, not stacked, at most once per 15 minutes.
+  var preCf = "", preFd = 0, wqPre = {}, FOLDER_ASKS_D = ["claude_folders_request", "local_folders_request"];
+  var WQ = { list: [], rows: {}, at: 0 }, wqNoteId = "", wqNoteAt = 0, wqNoteN = 0, WQ_GAP = 15 * 60000;
+  function wqKind(x) {
+    if (!isObj(x) || typeof x.n !== "string") return "";
+    if (FOLDER_ASKS_D.indexOf(x.n) >= 0) return "folder";
+    if (x.n === "files_delete" || core.delCount(x.n, x.a)) return "delete";
+    return "screen";
+  }
+  // a folder request for a path already inside Claude's folders
+  function cfCovered(a) {
+    var p = isObj(a) && typeof a.path === "string" ? fcHotNorm(a.path.normalize("NFC").replace(/\s*›\s*/g, "/").replace(/\\/g, "/")) : "";
+    if (!p || p === "/internal" || /^\/internal\/[A-Za-z]:/.test(p)) return false;
+    return foldersEff().some(function (f) { return p === f || p.indexOf(f + "/") === 0; });
+  }
+  function waitingAsk() {
+    if (!pref().on || !ws || ws.readyState !== 1) return;
+    try { ws.send('{"qls":1}'); } catch (e) {}
+  }
+  function wqItem(row, x) {
+    var a = isObj(x.a) ? x.a : {}, kind = wqKind(x);
+    function one(v, k) { return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, k) : ""; }
+    function show(v) { return one(v, 300).replace(/^\/internal\/?/, ""); }
+    var it = { id: row.id, tool: x.n, kind: kind, asked: +row.t || 0, exp: +row.exp || 0, dl: +row.dl || 0, sh: +row.sh || 0, by: one(a.asked_by, 80), why: one(a.reason, 300) };
+    if (kind === "folder") { it.path = show(a.path); it.write = a.access === "write"; }
+    else if (x.n === "files_delete") {
+      var ps = Array.isArray(a.paths) ? a.paths : [];
+      it.n = ps.length; it.paths = ps.slice(0, 10).map(function (q) { return show(isObj(q) ? q.path : q); }).filter(Boolean); it.app = "files";
+    } else if (kind === "delete") { it.n = core.delCount(x.n, a); it.app = x.n === "budget_delete" ? "budget" : x.n === "kanban_change_card" ? "kanban" : one(a.app, 40); }
+    else { it.app = one(a.app, 40); it.what = one(a.sum || a.title || a.name || a.path || "", 200); }
+    return it;
+  }
+  function onQlist(text) {
+    var o, k = gateKey();
+    try { o = JSON.parse(text); } catch (e) { return; }
+    if (!isObj(o) || !Array.isArray(o.qlist) || !k) return;
+    var rows = o.qlist.slice(0, 50).filter(function (r) { return isObj(r) && typeof r.id === "string" && typeof r.c === "string"; });
+    Promise.all(rows.map(function (r) {
+      return unseal(k, r.c).then(function (plain) { var x = JSON.parse(plain); return isObj(x) && typeof x.n === "string" ? wqItem(r, x) : null; }, function () { return null; });
+    })).then(function (items) {
+      WQ.rows = {};
+      rows.forEach(function (r) { WQ.rows[r.id] = { id: r.id, c: r.c, t: r.t }; });
+      WQ.list = items.filter(Boolean);
+      WQ.at = Date.now();
+      waitingNotice();
+      listeners.slice().forEach(function (fn) { try { fn(); } catch (e) {} });
+      try { root.dispatchEvent(new CustomEvent("oros-gate-waiting", { detail: WQ.list.length })); } catch (e) {}
+    });
+  }
+  function waitingNotice() {
+    var N = root.orosNotifs, n = WQ.list.length, now = Date.now();
+    if (!N || typeof N.emit !== "function") return;
+    var drop = function () { if (wqNoteId && typeof N.markAsRead === "function") { try { N.markAsRead(wqNoteId); } catch (e) {} } wqNoteId = ""; };
+    if (!n) { drop(); wqNoteN = 0; return; }
+    if (n <= wqNoteN && wqNoteId) { wqNoteN = n; return; }       // nothing new
+    if (wqNoteId && now - wqNoteAt < WQ_GAP) return;               // at most one per 15 minutes
+    drop();
+    var id = N.emit({ ns: "system", key: "gate-wait:" + Math.floor(now / WQ_GAP), type: "gate-ask",
+      title: n === 1 ? tr("gate.wait.note1") : tr("gate.wait.note").replace("{n}", String(n)), body: tr("gate.wait.body"), deepLink: "gate:asks", ttlDays: 14 });
+    if (id) { wqNoteId = id; wqNoteAt = now; wqNoteN = n; }
+  }
+  // ids answered yes (true) or no (false) → Promise<[ids handled]>
+  function waitingAnswer(ids, yes) {
+    if (!ws || ws.readyState !== 1) { var e = new Error("offline"); e.code = "offline"; return Promise.reject(e); }
+    var rows = (Array.isArray(ids) ? ids : []).map(function (id) { return WQ.rows[id]; }).filter(Boolean).slice(0, 50);
+    if (!rows.length) return Promise.resolve([]);
+    rows.forEach(function (r) { wqPre[r.id] = yes ? "yes" : "no"; delete cqHeld[r.id]; ranDrop(r.id); });
+    var sock = ws;
+    return new Promise(function (ok) {
+      applyQueue(sock, JSON.stringify({ cq: rows }), function (done) {
+        rows.forEach(function (r) { delete wqPre[r.id]; });
+        WQ.list = WQ.list.filter(function (it) { return (done || []).indexOf(it.id) < 0; });
+        waitingNotice();
+        listeners.slice().forEach(function (fn) { try { fn(); } catch (e) {} });
+        setTimeout(waitingAsk, 500);
+        ok(done || []);
+      });
+    });
+  }
+  // the list was on this screen: the box notes them shown
+  function waitingSeen(ids) {
+    var l = (Array.isArray(ids) ? ids : []).filter(function (id) { var it = WQ.list.filter(function (x) { return x.id === id; })[0]; return it && !it.sh; });
+    if (!l.length || !ws || ws.readyState !== 1 || document.visibilityState !== "visible") return;
+    var now = Date.now();
+    WQ.list.forEach(function (it) { if (l.indexOf(it.id) >= 0) it.sh = now; });
+    try { ws.send(JSON.stringify({ cqs: l.slice(0, 50) })); } catch (e) {}
+  }
   function askQueued(x, n) {
     var what = x.n === "change_item" ? actFrame().then(function (F) { return F && typeof F.peek === "function" ? F.peek(core.refsOf(x.a)) : []; }, function () { return []; })
       : x.n === "kanban_change_card" ? kbRemovePeek(x.a) : Promise.resolve([]);
@@ -3994,6 +4294,7 @@
     });
   }
   function askFiles(names) {
+    if (preFd) { preFd = 0; askLast = "yes"; return Promise.resolve(true); }   // GATE-INBOX: answered in the approvals list
     return new Promise(function (ok) {
       var settled = false, wrap = null, list = Array.isArray(names) ? names.map(String) : [];
       function end(v, how) { if (settled) return; settled = true; askLast = how; if (wrap) wrap.remove(); ok(v); }
@@ -4038,10 +4339,56 @@
   // The folders Claude may use: the owner's list and the app folders
   // (cleaned again by claudefiles.js where they are used).
   function foldersEff() {
-    var fr = foldersRead(), out = fr.f.slice();
+    var fr = foldersRead(), out = [];
+    fr.f.forEach(function (p) {
+      var q = pcPathOf(p) ? pcMap[p] : p;            // GATE-PC: a computer path counts as its Drive mirror
+      if (pcPathOf(p) && pcMap[p] === undefined) pcRefreshSoon();
+      if (!q) q = p;                                  // no mirror yet: kept as granted (files_list says why)
+      if (out.indexOf(q) < 0) out.push(q);
+    });
     appFoldersOn(fr).forEach(function (p) { if (out.indexOf(p) < 0) out.push(p); });
     return out.sort();
   }
+  // GATE-PC (Chris 2026-11-28): Claude's folders once held computer paths
+  // ("C:/Users/koulaxizis/Documents"), which no orOS disk has: orOS Drive
+  // mirrors that folder to /internal/Drive/<computer>/Documents. Such a
+  // grant counts as its mirror once the mirror is on the disk (here or in
+  // the cloud). Computed, never written back (as GATE-PL9's app folders):
+  // a device that has not seen the mirror yet must not change the list.
+  var pcMap = {}, pcAt = 0, pcRun = null;
+  function pcPathOf(p) { return /^\/internal\/[A-Za-z]:(\/|$)/.test(String(p || "")); }
+  // → Promise<{ devices: [names in /internal/Drive], has(dir) → Promise<bool> }>
+  function driveKnow() {
+    var FS = root.orosFS, V = root.orosVault, D = "/internal/Drive", devs = {};
+    var cloud = [];
+    try { cloud = V && typeof V.remoteOnly === "function" ? V.remoteOnly(D) || [] : []; } catch (e) { cloud = []; }
+    cloud.forEach(function (e) { var r = e && typeof e.path === "string" ? e.path.slice(D.length + 1) : ""; var n = r.split("/")[0]; if (n && r.indexOf("/") > 0) devs[n] = 1; });
+    function has(dir) {
+      return Promise.resolve().then(function () { return FS && FS.stat ? FS.stat(dir) : null; }).then(function (st) { return !!(st && st.dir); }, function () { return false; })
+        .then(function (y) { return y || cloud.some(function (e) { return e && typeof e.path === "string" && e.path.indexOf(dir + "/") === 0; }); });
+    }
+    return Promise.resolve().then(function () { return FS && FS.ls ? FS.ls(D) : []; }).then(function (l) { return l || []; }, function () { return []; }).then(function (l) {
+      l.forEach(function (e) { if (e && e.dir && e.name && e.name.charAt(0) !== ".") devs[e.name] = 1; });
+      return { devices: Object.keys(devs).sort(), has: has };
+    });
+  }
+  function pcRefresh() {
+    if (pcRun) return pcRun;
+    var list = foldersRead().f.filter(pcPathOf);
+    if (!list.length) return Promise.resolve();
+    pcRun = Promise.all([claudeFiles(), driveKnow()]).then(function (r) {
+      var CF = r[0], K = r[1], next = {};
+      return list.reduce(function (pr, p) {
+        return pr.then(function () { return CF.pcFind(p, K.devices, K.has).then(function (f) { next[p] = f.to || ""; }); });
+      }, Promise.resolve()).then(function () {
+        var was = JSON.stringify(pcMap);
+        pcMap = next; pcAt = Date.now();
+        if (JSON.stringify(next) !== was) { try { changed(); } catch (e) {} }
+      });
+    }).then(function () { pcRun = null; }, function () { pcRun = null; pcAt = Date.now(); });
+    return pcRun;
+  }
+  function pcRefreshSoon() { if (!pcRun && Date.now() - pcAt > 60000) { pcAt = Date.now(); setTimeout(pcRefresh, 0); } }
   // The app folders exist on the disk (made once, empty; never removed).
   var appDirsDone = {};
   function appFoldersMake() {
@@ -4097,7 +4444,8 @@
   // Never while Sensitive work is on (window.orosStrict, PR #1010) or
   // the device is locked; one run at a time; unchanged files are not
   // read again (FC_KEY keeps size, time and hash per path).
-  var FC_KEY = "oros-gate-fcopy", FIDX_MAX = 880000, fcBusy = false, fcTimer = null, fcErr = "";
+  var FC_KEY = "oros-gate-fcopy", FIDX_MAX = 660000,   // GATE-PC: sealed base64 is 4/3 of it and must stay under the relay's 900 KiB (880000 did not)
+      fcBusy = false, fcTimer = null, fcErr = "";
   var fcModP = null;
   function fcMod() {
     if (root.OrosGateFileCopy) return Promise.resolve(root.OrosGateFileCopy);
@@ -4205,20 +4553,16 @@
   }
   // GX-1 (Chris 2026-11-21 «δώσε στο gate τη δυνατότητα να μπορεί να
   // κάνει εξαγωγή σε τοπικό φάκελο ή/και orOS Files»): an app's export
-  // also goes to out, a local write folder the owner opened
-  // (local:<root>/<folder>, localroots.js) or a folder of Claude's on the
-  // orOS disk while Files is at «may change» and not paused. Never
+  // also goes to out, a folder of Claude's on the orOS disk (an orOS
+  // Drive folder reaches the computer through Drive; local: folders are
+  // gone, LOCAL-GONE) while Files is at «may change» and not paused. Never
   // replaces a file (name-2.ext, -3…). → the saved path, or throws { why }.
   var EXPORT_WHY = ["noBridge", "gateOff", "locked", "notAllowed", "paused", "outside", "badName", "noDisk", "nameTaken", "error"];
   function exportTo(out, name, blob, tool) {
     out = typeof out === "string" ? out.trim() : "";
     var fail = function (why) { return Promise.reject({ why: why }); };
     if (!out || !blob || typeof blob.size !== "number") return fail("error");
-    if (/^local:/i.test(out)) {
-      var L = root.orosLocal;
-      if (!L || typeof L.write !== "function") return fail("noBridge");
-      return Promise.resolve(L.write(out, name, blob, String(tool || "export").slice(0, 40))).then(null, function (e) { throw { why: e && typeof e.why === "string" ? e.why : "error" }; });
-    }
+    if (/^local:/i.test(out)) return fail("noBridge");   // LOCAL-GONE
     return claudeFiles().then(function (CF) {
       var p = pref(), dir = CF.normPath(out), now = Date.now();
       name = typeof name === "string" ? name.trim() : "";
@@ -4292,6 +4636,149 @@
       return rows;
     });
   }
+  // GATE-PC: { …, files: [{ p, … }] } → { v: 2, d: [folder], files: [{ d, n, … }] }
+  function fcPack(idx) {
+    var dirs = [], at = {}, out = {};
+    Object.keys(idx).forEach(function (k) { if (k !== "files") out[k] = idx[k]; });
+    out.v = 2;
+    out.files = idx.files.map(function (e) {
+      var i = e.p.lastIndexOf("/"), dir = e.p.slice(0, i), o = { d: 0, n: e.p.slice(i + 1) };
+      if (at[dir] === undefined) { at[dir] = dirs.length; dirs.push(dir); }
+      o.d = at[dir];
+      Object.keys(e).forEach(function (k) { if (k !== "p") o[k] = e[k]; });
+      return o;
+    });
+    out.d = dirs;
+    return out;
+  }
+  // GATE-PC: the subfolder of a granted folder a file is in (or the folder itself)
+  function fcTop(p, folders) {
+    var f = "";
+    (folders || []).forEach(function (x) { if (p.indexOf(x + "/") === 0 && x.length > f.length) f = x; });
+    if (!f) return "";
+    f = fcRoot(f, p);
+    var rest = p.slice(f.length + 1), i = rest.indexOf("/");
+    return i > 0 ? f + "/" + rest.slice(0, i) : f;
+  }
+  // GATE-HOT (Chris 2026-11-28): a granted Drive (or Drive/<computer>) is
+  // grouped by each computer folder's subfolder (Drive/<pc>/Documents/
+  // Τιμολόγια), not as one tree, so a cut drops ComfyUI, not the whole PC
+  function fcRoot(f, p) {
+    var m = /^(\/internal\/Drive)(\/[^\/]+)?$/.exec(f);
+    if (!m) return f;
+    var rest = p.slice(f.length + 1).split("/"), need = m[2] ? 1 : 2;
+    return rest.length > need ? f + "/" + rest.slice(0, need).join("/") : f;
+  }
+  // GATE-HOT: the folders Claude listed or read lately (this device, 60
+  // days, ≤ 50) go first in a cut, so a routine's folders stay in the copy
+  var FC_HOT = "oros-gate-fhot", FC_HOT_DAYS = 60;
+  function fcHotNorm(p) {
+    if (typeof p !== "string") return "";
+    p = p.trim().replace(/\/+$/, "");
+    if (!p || /(^|\/)\.\.?(\/|$)/.test(p)) return "";
+    return p.indexOf("/internal/") === 0 ? p : "/internal/" + p.replace(/^\/+/, "");
+  }
+  function fcHotAdd(name, a) {
+    if (!isObj(a)) return;
+    var p = fcHotNorm(a.path);
+    if (!p) return;
+    if (name !== "files_list") p = p.slice(0, p.lastIndexOf("/"));   // a file: its folder
+    if (!/^\/internal\/[^\/]/.test(p)) return;
+    var h = readJSON(FC_HOT), now = Date.now();
+    h = isObj(h) ? h : {};
+    h[p] = now;
+    var keep = Object.keys(h).filter(function (k) { return typeof h[k] === "number" && now - h[k] < FC_HOT_DAYS * 864e5; })
+      .sort(function (x, y) { return h[y] - h[x]; }).slice(0, 50), out = {};
+    keep.forEach(function (k) { out[k] = h[k]; });
+    writeJSON(FC_HOT, out);
+  }
+  function fcHot() {
+    var h = readJSON(FC_HOT), now = Date.now();
+    if (!isObj(h)) return [];
+    return Object.keys(h).filter(function (k) { return typeof h[k] === "number" && now - h[k] < FC_HOT_DAYS * 864e5; });
+  }
+  function fcOrder(files, folders, hot) {
+    var n = {};
+    hot = hot || [];
+    files.forEach(function (e) {
+      var t = fcTop(e.p, folders); e.__t = t; n[t] = (n[t] || 0) + 1;
+      e.__h = hot.some(function (h) { return e.p.indexOf(h + "/") === 0; }) ? 0 : 1;
+    });
+    files.sort(function (a, b) { return a.__h - b.__h || n[a.__t] - n[b.__t] || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0); });
+    files.forEach(function (e) { delete e.__t; delete e.__h; });
+  }
+  // the subfolders a cut left out, the biggest first
+  function fcTops(files, folders) {
+    var n = {};
+    files.forEach(function (e) { var t = fcTop(e.p, folders); n[t] = (n[t] || 0) + 1; });
+    return Object.keys(n).filter(Boolean).sort(function (a, b) { return n[b] - n[a]; });
+  }
+  // FSH-1 (Chris 2026-11-29, «make the closed copy carry the listing for
+  // every folder granted to Claude … apply the cap per granted folder»):
+  // an index too big for one message goes in shards. Each subfolder group
+  // (fcTop: Drive/<pc>/Documents/Τιμολόγια, Claude/orOS/…) has its own cap
+  // (FSH_GMAX), so a broad Drive grant with a ComfyUI install no longer
+  // crowds out the narrow folders a routine reads; groups are packed into
+  // at most FSH_N shards of FSH_MAX each (a group over FSH_MAX takes
+  // shards s..e of its own), the folders Claude used lately and the
+  // smallest first. The head (folders, each group's shards and what was
+  // cut) goes last and is what the box opens on every closed call; a call
+  // opens only the shards of the groups its path touches, within the box's
+  // byte budget per call (relay fshBytes: head + a group of FSH_GMAX fit).
+  var FSH_MAX = 150000, FSH_GMAX = 450000, FSH_N = 48, FSH_G = 1500;
+  function fcLen(list) { return utf8Len(JSON.stringify(fcPack({ files: list }))); }
+  // the longest start of list whose packed JSON fits max bytes
+  function fcFit(list, max) {
+    var n = list.length, size = fcLen(list);
+    if (size <= max) return n;
+    var lo = 0, hi = Math.min(n, Math.ceil(max / (size / n) * 1.25));
+    while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); if (fcLen(list.slice(0, mid)) <= max) lo = mid; else hi = mid - 1; }
+    return lo;
+  }
+  function fcShards(idx, hot) {
+    var groups = {}, order = [];
+    hot = hot || [];
+    idx.files.forEach(function (e) {
+      var t = fcTop(e.p, idx.f) || e.p.slice(0, e.p.lastIndexOf("/"));
+      if (!groups[t]) { groups[t] = []; order.push(t); }
+      groups[t].push(e);
+    });
+    function isHot(t) { return hot.some(function (h) { return h === t || h.indexOf(t + "/") === 0 || t.indexOf(h + "/") === 0; }); }
+    order.sort(function (a, b) { return (isHot(a) ? 0 : 1) - (isHot(b) ? 0 : 1) || groups[a].length - groups[b].length || (a < b ? -1 : a > b ? 1 : 0); });
+    var shards = [], sizes = [], g = [], cut = 0, cuts = [];
+    order.forEach(function (t) {
+      var list = groups[t], n = list.length, size = fcLen(list), left = 0, s = -1, e = -1;
+      if (size > FSH_GMAX) {                       // one group over its cap: its smallest subfolders first
+        fcOrder(list, [t], hot);
+        var keep = fcFit(list, FSH_GMAX);
+        left = n - keep; list = list.slice(0, keep); size = fcLen(list);
+      }
+      if (size <= FSH_MAX) {                       // shares the last shard when it fits there
+        s = shards.length - 1;
+        if (s < 0 || sizes[s] + size > FSH_MAX) {
+          if (shards.length >= FSH_N) s = -1;      // no room left: the whole group stays out
+          else { shards.push([]); sizes.push(0); s = shards.length - 1; }
+        }
+        if (s >= 0) { shards[s] = shards[s].concat(list); sizes[s] += size; e = s; }
+      } else {                                     // shards of its own, s..e
+        var parts = [], rest = list;
+        while (rest.length) { var k = Math.max(1, fcFit(rest, FSH_MAX)); parts.push(rest.slice(0, k)); rest = rest.slice(k); }
+        if (shards.length + parts.length <= FSH_N) {
+          s = shards.length;
+          parts.forEach(function (pl) { shards.push(pl); sizes.push(FSH_MAX); });
+          e = shards.length - 1;
+        }
+      }
+      if (s < 0) { left = n; list = []; }
+      if (left) { cut += left; cuts.push({ p: t, n: left }); }
+      if (g.length < FSH_G) { var o = { p: t, s: s, n: n }; if (e > s) o.e = e; if (left) o.cut = left; g.push(o); }
+    });
+    var head = {};
+    Object.keys(idx).forEach(function (k) { if (k !== "files") head[k] = idx[k]; });
+    head.v = 3; head.files = []; head.g = g; head.sh = shards.length;
+    if (cut) { head.cut = cut; head.cutIn = cuts.sort(function (a, b) { return b.n - a.n; }).slice(0, 10).map(function (x) { return x.p; }); }
+    return { head: head, shards: shards };
+  }
   function fcBytes(r) {
     if (r.cloud) return root.orosVault.peek(r.p).then(function (b) { return new Uint8Array(b); });
     return Promise.resolve(root.orosFS.read(r.p)).then(function (b) { return b && typeof b.arrayBuffer === "function" ? b.arrayBuffer() : b; }).then(function (b) { return new Uint8Array(b); });
@@ -4300,6 +4787,55 @@
   // file over 32 MB that was not read, from its size and time.
   function fcMetaVer(FC, r) { return FC.sha256(new TextEncoder().encode("size:" + r.s + ":" + (r.m || 0))).then(function (h) { return h.slice(0, 16); }); }
   function fcLater() { if (fcAgain) { fcAgain = false; fileCopySoon(2000); } }
+  // GATE-FAST: the index as the relay takes it (v2, cut to FIDX_MAX)
+  function fcIndex(CF, FC, eff, fr, files, used) {
+    var pp = pref();
+    var idx = { v: 1, at: Date.now(), f: CF.cleanFolders(eff), q: FC.quotaOf(fr.q), used: used, files: files, od: 1,   // DRV-FB: rows carry o: 0 when cloud only
+                w: isObj(pp.lv) && pp.lv.files === "write" ? 1 : 0 };   // F3: the relay checks closed changes against these
+    if (typeof pp.hold === "number" && pp.hold > Date.now()) idx.hold = pp.hold;
+    return idx;
+  }
+  function fcSend(k, idx, quick) {
+    if (quick) idx.quick = 1;                          // names first, contents follow
+    // GATE-PC: v2 lists each folder once (d) and a file by its folder's
+    // number and name; the relay turns it back into paths. A mirror of a
+    // computer's Documents is tens of thousands of files.
+    var text = JSON.stringify(fcPack(idx));
+    function put(o) { if (!ws || ws.readyState !== 1) throw new Error("offline"); ws.send(JSON.stringify(o)); }
+    if (utf8Len(text) <= FIDX_MAX) return seal(k, text).then(function (sealed) { put({ fidx: sealed }); });
+    // FSH-1: too big for one message: shards, then the head naming them
+    var sp = fcShards(idx, fcHot()), gen = randomB64u(12), n = sp.shards.length;
+    return sp.shards.reduce(function (pr, list, i) {
+      return pr.then(function () { return seal(k, JSON.stringify(fcPack({ files: list }))); }).then(function (sealed) { put({ fsh: sealed, g: gen, i: i, n: n }); });
+    }, Promise.resolve()).then(function () { return seal(k, JSON.stringify(sp.head)); }).then(function (sealed) { put({ fidx: sealed, g: gen, sn: n }); });
+  }
+  // GATE-FAST: the names-first index rows; a file keeps the content links
+  // the last index gave its version, a new one is "pending"
+  function fcQuick(rows, known) {
+    return rows.map(function (x) {
+      var e = { p: x.p, s: x.s, m: x.m, k: x.kind }, c = x.h ? known[x.h + "|c"] : null, t = x.h ? known[x.h + "|t"] : null;
+      if (x.cloud) e.o = 0;                            // DRV-FB: in the cloud only on the device that made the copy (on_device false)
+      if (x.h) e.v = x.h.slice(0, 16);
+      if (c) { e.h = x.h; e.c = c; if (t) e.t = t; }
+      else e.x = "pending";
+      return e;
+    });
+  }
+  // GATE-FAST: a count and a checksum of the paths the last index listed
+  // (not the paths: tens of thousands do not fit localStorage)
+  var FC_PATHS = "oros-gate-fpaths";
+  function fcSig(rows) {
+    var h = 0;
+    rows.forEach(function (x) { var p = x.p; for (var i = 0; i < p.length; i++) h = (h * 31 + p.charCodeAt(i)) | 0; h = (h * 31 + 47) | 0; });
+    return rows.length + ":" + (h >>> 0).toString(36);
+  }
+  function fcPaths(rows) { try { localStorage.setItem(FC_PATHS, fcSig(rows)); } catch (e) {} }
+  function fcNewPaths(st, rows) {
+    if (rows.length < 200) return false;               // a small copy is quick anyway
+    var was = null;
+    try { was = localStorage.getItem(FC_PATHS); } catch (e) {}
+    return was !== fcSig(rows);
+  }
   function fileCopy() {
     var p = pref(), k = gateKey(), D = fcDrop();
     if (fcBusy) { fcAgain = true; return Promise.resolve(false); }
@@ -4316,7 +4852,7 @@
     return Promise.all([fcMod(), claudeFiles()]).then(function (m) {
       FC = m[0]; CF = m[1];
       known = FC.known(st.idx);
-      return appFoldersMake().then(function () { return fcWalk(CF, CF.cleanFolders(eff)); });
+      return appFoldersMake().then(pcRefresh).then(function () { eff = foldersEff(); return fcWalk(CF, CF.cleanFolders(eff)); });   // GATE-PC: computer paths as their mirrors
     }).then(function (r) {
       rows = r;
       // hashes: cloud entries carry theirs; unchanged files keep theirs
@@ -4328,9 +4864,22 @@
           else if (isObj(c) && c.s === x.s && c.m === x.m && typeof c.h === "string") x.h = c.h;
           else if (FC.wants(x).c) return fcBytes(x).then(function (b) { return FC.sha256(b); }).then(function (h) { x.h = h; }, function () { x.h = ""; });
         }).then(function () {
-          if (x.h) newCache[x.p] = { s: x.s, m: x.m, h: x.h };
+          if (x.h && !x.cloud) newCache[x.p] = { s: x.s, m: x.m, h: x.h };   // GATE-PC: a cloud entry carries its hash (tens of thousands must not fill localStorage)
         });
       }, Promise.resolve());
+    }).then(function () {
+      // GATE-FAST (Chris 2026-11-28): the names go first. A computer's
+      // mirror is tens of thousands of files, and uploading the contents
+      // took longer than orOS stayed open, so Claude saw no file at all.
+      // When the walk found paths the last index did not list, an index
+      // of names (sizes, times, versions) goes at once; a file keeps the
+      // content links the last index had (those pieces stay until a full
+      // index replaces it), a new one says "pending" until the full copy.
+      if (!fcNewPaths(st, rows)) return null;
+      var quick = fcQuick(rows, known);
+      return Promise.all(quick.map(function (e, i) { return e.v ? null : fcMetaVer(FC, rows[i]).then(function (v) { e.v = v; }); })).then(function () {
+        return fcSend(k, fcIndex(CF, FC, eff, fr, quick, 0), true);
+      }).then(function () { fcPaths(rows); }, function () {});
     }).then(function () {
       return D.list(gid).then(function (l) { l.forEach(function (e) { have[e.name] = e; }); }, function () {});
     }).then(function () {
@@ -4369,6 +4918,7 @@
       return rows.reduce(function (pr, x) {
         return pr.then(function () {
           var e = { p: x.p, s: x.s, m: x.m, k: x.kind };
+          if (x.cloud) e.o = 0;                        // DRV-FB: on_device false
           files.push(e);
           var t = pl.take[x.p];
           var vP = x.h && !(x.s > 33554432 && !x.cloud) ? Promise.resolve(x.h.slice(0, 16)) : fcMetaVer(FC, x);
@@ -4395,19 +4945,52 @@
         });
       }, Promise.resolve()).then(function () { return pl; });
     }).then(function (pl) {
-      var pp = pref();
-      var idx = { v: 1, at: Date.now(), f: CF.cleanFolders(eff), q: FC.quotaOf(fr.q), used: pl.used, files: files,
-                  w: isObj(pp.lv) && pp.lv.files === "write" ? 1 : 0 };   // F3: the relay checks closed changes against these
-      if (typeof pp.hold === "number" && pp.hold > Date.now()) idx.hold = pp.hold;
-      var text = JSON.stringify(idx);
-      while (utf8Len(text) > FIDX_MAX && idx.files.length) { idx.files.pop(); idx.cut = 1; text = JSON.stringify(idx); }
-      return seal(k, text).then(function (sealed) {
-        if (!ws || ws.readyState !== 1) throw new Error("offline");
-        ws.send(JSON.stringify({ fidx: sealed }));
-        writeJSON(FC_KEY, { at: idx.at, c: newCache, idx: { files: files.map(function (e) { return { h: e.h, c: e.c, t: e.t }; }).filter(function (e) { return e.h; }) }, n: Object.keys(names), up: put, used: pl.used, err: fcErr });
+      return fcSend(k, fcIndex(CF, FC, eff, fr, files, pl.used), false).then(function () {
+        // GATE-FAST: only files with content links are kept here; tens of
+        // thousands of hash-only rows did not fit localStorage, and a failed
+        // write kept a stale state (cloud entries carry their hash anyway)
+        writeJSON(FC_KEY, { at: Date.now(), c: newCache, idx: { files: files.map(function (e) { return { h: e.h, c: e.c, t: e.t }; }).filter(function (e) { return e.h && (e.c || e.t); }) }, n: Object.keys(names), up: put, used: pl.used, err: fcErr });
+        fcPaths(rows);
         changed();
       });
     }).then(function () { fcBusy = false; fcLater(); return true; }, function () { fcBusy = false; fcLater(); return false; });
+  }
+  // GATE-LINK (Chris 2026-11-29, «Στην καρδιά του βυθού» point 2: a
+  // thumbs PNG Layout had just saved was "not in the copy" for
+  // files_link): the relay asks the open device for one file of Claude's
+  // folders. It is sealed with the gate key in pieces exactly as the copy
+  // seals them (gate/filecopy.js) and put next to the copy's pieces in
+  // Dropbox; the answer is that one index entry { p, s, h, c, v }, which
+  // the relay keeps only in the link it makes. Same checks as the copy:
+  // Files allowed, not under Sensitive work or the lock, inside Claude's
+  // folders, never a secret; at most LINK_BYTES. Not logged (a read).
+  var LINK_BYTES = 64 * 1048576;
+  function fileLinkNow(a) {
+    var p = pref(), k = gateKey(), D = fcDrop();
+    if (!p.on || !k || !p.id || !fcFilesOn(p) || strictOn() || !D || locked() || !root.orosFS) {
+      return Promise.resolve({ ok: false, quiet: 1, c: "This orOS cannot make a link now (Files is not allowed, Sensitive work or the lock is on, or Dropbox is not signed in)." });
+    }
+    var gid = p.id, kRaw = keyBytes(k);
+    return Promise.all([fcMod(), claudeFiles()]).then(function (m) {
+      var FC = m[0], CF = m[1], path = CF.normPath(isObj(a) ? a.path : ""), why = CF.reach(path, CF.cleanFolders(foldersEff()));
+      if (why) return { ok: false, quiet: 1, c: why };
+      var V = root.orosVault, cloud = false;
+      try { cloud = !!(V && typeof V.isRemoteOnly === "function" && V.isRemoteOnly(path)); } catch (e) { cloud = false; }
+      return fcBytes({ p: path, cloud: cloud ? {} : null }).then(function (bytes) {
+        if (!bytes || !bytes.length) return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" is empty or not a file." };
+        if (bytes.length > LINK_BYTES) return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" is over " + (LINK_BYTES / 1048576) + " MB; a link can't carry it." };
+        return FC.sha256(bytes).then(function (h) {
+          var n = FC.count(bytes.length), links = [], chain = Promise.resolve();
+          for (var i = 0; i < n; i++) (function (i) {
+            chain = chain.then(function () { return FC.pieceName(kRaw, h, "c", i); }).then(function (nm) {
+              return FC.seal(kRaw, h, "c", i, bytes.slice(i * FC.PIECE, (i + 1) * FC.PIECE)).then(function (b) { return D.put(gid + "/" + nm, b); })
+                .then(function () { return D.share(gid + "/" + nm); }).then(function (u) { links[i] = u; });
+            });
+          })(i);
+          return chain.then(function () { return { ok: true, quiet: 1, c: JSON.stringify({ p: path, s: bytes.length, h: h, c: links, v: h.slice(0, 16) }) }; });
+        });
+      }, function () { return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" could not be read on this device." }; });
+    }).then(null, function () { return { ok: false, quiet: 1, c: "This orOS could not make the link (Dropbox did not take the file)." }; });
   }
   // The box kept the new index: pieces no index names any more go, once
   // they are a day old (another device may still name them for a while).
@@ -4436,6 +5019,23 @@
     return (D ? D.remove(p.id).catch(function () {}) : Promise.resolve()).then(function () { return { ok: true }; });
   }
 
+  // GATE-IMG (Chris 2026-11-27): the pictures files_read made for Claude
+  // go with the answer as {data, mimeType} (the relay passes them on as MCP
+  // image parts and keeps none): at most 3, each under 512 KB, all within
+  // the answer's room; never for an app that is never offered.
+  var GATE_IMG_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+  function gateImgs(name, list, room) {
+    if (name !== "files_read" || !Array.isArray(list)) return null;
+    var out = [];
+    list.forEach(function (x) {
+      if (out.length >= 3 || !isObj(x) || typeof x.data !== "string" || GATE_IMG_TYPES.indexOf(x.mimeType) < 0) return;
+      if (x.data.length > 699052 || x.data.length + 200 > room) return;
+      room -= x.data.length + 200;
+      out.push({ data: x.data, mimeType: x.mimeType });
+    });
+    return out.length ? out : null;
+  }
+
   function onCall(sock, text) {
     var q;
     try { q = JSON.parse(text); } catch (e) { return; }
@@ -4444,7 +5044,9 @@
     var done = function (res) {
       var c = typeof res.c === "string" ? res.c : "";
       if (c.length > 880000) { res = { ok: false, c: "The answer is too big; ask for a shorter period or fewer apps." }; c = res.c; }
-      try { sock.send(JSON.stringify({ r: q.q, ok: !!res.ok, c: c })); } catch (e) {}
+      var out = { r: q.q, ok: !!res.ok, c: c }, img = res.ok ? gateImgs(q.n, res.img, 880000 - c.length) : null;
+      if (img) out.img = img;
+      try { sock.send(JSON.stringify(out)); } catch (e) {}
       if (res.quiet) return;
       var entry = { t: Date.now(), n: q.n.slice(0, 20), a: (res.a || []).slice(0, 10), k: res.k || 0, ok: res.ok ? 1 : 0 };
       if (res.u) entry.u = res.u;
@@ -4464,12 +5066,31 @@
       try { sock.send(JSON.stringify({ r: q.q, ok: false, c: "late" })); } catch (e) {}
       return;
     }
+    // DRV-FB (Chris 2026-11-29): an orOS that holds no orOS Drive folder at
+    // all (its cloud-only list not there yet, a fresh device) does not say
+    // "is not there" for a Drive path: the box asks another open orOS, or
+    // answers from the closed copy, and says which device answered.
+    driveMiss(q.n, q.a).then(function (miss) {
+      if (miss) { try { sock.send(JSON.stringify({ r: q.q, ok: false, c: "__nodrive", dv: devName() })); } catch (e) {} return; }
+      callRun(sock, q, done);
+    }, function () { callRun(sock, q, done); });
+  }
+  var DRIVE_DIR = "/internal/Drive";
+  function driveMiss(name, a) {
+    if (FILE_READ.indexOf(name) < 0 || !isObj(a) || typeof a.path !== "string") return Promise.resolve(false);
+    var p = fcHotNorm(a.path.replace(/\s*›\s*/g, "/").replace(/\\/g, "/"));
+    if (!p || (p !== DRIVE_DIR && p.indexOf(DRIVE_DIR + "/") !== 0)) return Promise.resolve(false);
+    var V = root.orosVault, wait = V && typeof V.odReady === "function" ? Promise.race([Promise.resolve().then(function () { return V.odReady(); }), new Promise(function (ok) { setTimeout(ok, 3000); })]) : Promise.resolve();
+    return wait.then(null, function () {}).then(driveKnow).then(function (K) { return !K.devices.length; });
+  }
+  function callRun(sock, q, done) {
     askLast = "";
     run(q.n, q.a).then(function (res) {
-      if (res && res.ok && q.n !== "__tools") ranAdd(q.q);
+      if (res && res.ok && q.n !== "__tools" && q.n !== "__flink") ranAdd(q.q);
       // GX-4: what Claude just wrote or exported is in the files copy within
       // seconds, so files_link finds it (it was 60 s and more)
       if (res && res.ok && FRESH_COPY.indexOf(q.n) >= 0) fileCopySoon(3000);
+      if (res && res.ok && FILE_READ.indexOf(q.n) >= 0) fcHotAdd(q.n, q.a);   // GATE-HOT
       // 7.48.00: a deletion this screen could not ask about (nobody here)
       // is handed back to the box, which queues it for a device on screen.
       if (res && !res.ok && askLast === "none" && (core.delCount(q.n, q.a) || q.n === "edit_in_app")) {   // TRAY-3: Layout's removals too
@@ -4511,9 +5132,15 @@
       if (typeof p.hold === "number" && p.hold > now) return "The owner paused Claude's changes until " + new Date(p.hold).toISOString() + ". Nothing was done.";
       return "";
     },
-    askDelete: function (n) { return askDelete(n); },
+    askDelete: function (n, opt) { return askDelete(n, opt); },
     // GATE-FILES: every delete of files is asked on the device, with the names.
     askFiles: function (names) { return askFiles(names); },
+    // GATE-INBOX: Settings › orOS Gate › Waiting approvals
+    waiting: function () { return WQ.list.map(function (it) { return Object.assign({}, it, { paths: it.paths ? it.paths.slice() : undefined }); }); },
+    waitingAt: function () { return WQ.at; },
+    waitingRefresh: function () { waitingAsk(); },
+    waitingAnswer: function (ids, yes) { return waitingAnswer(ids, yes); },
+    waitingSeen: function (ids) { waitingSeen(ids); },
     // F2: drop Claude's closed copy now (Sensitive work, Settings) → Promise<{ ok }>;
     // rejects with e.code "gate-off" | "offline" | "locked"
     dropCopy: function () { return dropCopyNow(); },
@@ -4808,16 +5435,6 @@
     reconnect: function () { if (!ws) { retry = 0; connect(); } },
     // GATE-HOST: this computer's background Gate (orOS Portable / USB)
     host: { state: function () { return hostState(); }, set: function (on) { return hostSet(on); }, active: function () { return HOST.ok; } },
-    // LOCAL-1: a read or write through the local-folder bridge
-    // (localroots.js): kind list|read|write, the local: path, bytes, the
-    // command that asked
-    localLog: function (e) {
-      if (!isObj(e)) return;
-      var kind = /^(list|read|write)$/.test(e.kind) ? e.kind : "read";
-      writeJSON(LOG_KEY, pushLog(readJSON(LOG_KEY), { t: Date.now(), n: "local-" + kind, a: [], k: 1, ok: 1,
-        lp: String(e.path || "").slice(0, 300), sz: Math.max(0, Math.floor(+e.size || 0)), c: String(e.cmd || "").slice(0, 40) }));
-      changed();
-    },
     log: function () { var l = readJSON(LOG_KEY); return Array.isArray(l) ? l.slice().reverse() : []; },
     clearLog: function () { try { localStorage.removeItem(LOG_KEY); } catch (e) {} changed(); },
     onChange: function (fn) {
@@ -4990,7 +5607,7 @@
       if (n < 40) setTimeout(function () { pushWatch(n + 1); }, 500);
     })(0);
     setTimeout(function () { if (pref().on) makeSeat(); else whenUnlocked(function () { sit(false); }); }, 3000);
-    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") api.reconnect(); else copySoon(0); });
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { api.reconnect(); setTimeout(waitingAsk, 1500); } else copySoon(0); });   // GATE-INBOX: the list again on screen
     root.addEventListener("online", function () { api.reconnect(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

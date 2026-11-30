@@ -132,3 +132,43 @@ test("autoDue, every 6 hours: another device's read counts too (BK-6S, PSD2 ~4 r
   assert.equal(K.autoDue({}, [{ bt: now - 7 * H }], now - 8 * H, 0, now), now, "6 hours since any read: due");
   assert.equal(K.autoDue({}, [{ bt: now + H }], 0, 0, now), now, "a read stamped in the future is not counted");
 });
+
+// BK-PEND (2026-11-28): Claude's budget_refresh answered "connecting a
+// bank" for days and its last_update stayed a week old, while another
+// device read the banks every day.
+test("BK-PEND: a bank connection left over 30 minutes no longer holds updates back; last is the newest read on any device", async () => {
+  const vm = require("vm");
+  const sh = fs.readFileSync(path.join(__dirname, "../shell.js"), "utf8");
+  const grab = (re) => { const m = re.exec(sh); assert.ok(m, String(re)); return m[0]; };
+  const code = grab(/  function bankBgJson\(k\) \{[\s\S]*?\n  \}\n/) +
+    grab(/  var BANK_PEND_MS = [\s\S]*?\n  function bankPendLive\(\) \{[\s\S]*?\n  \}\n/) +
+    grab(/  window\.__orosBankNow = function \(waitMs\) \{[\s\S]*?\n  \};\n/);
+  const ls = new Map();
+  const now = Date.now();
+  const box = {
+    window: {}, navigator: { onLine: true }, setTimeout, clearTimeout, Date, JSON, Promise, Math,
+    localStorage: { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)), removeItem: (k) => ls.delete(k) },
+    BUDGET_DATA_KEY: "oros-budget-data", BANKBG_LIMIT: 120000, bankBg: null,
+    davBgApp: () => ({ id: "budget" }), appFrameOf: () => null,
+    bankBgStart: (app, q, cb) => { box.started = q; cb({ n: 2, err: "", text: "", errs: [] }); }
+  };
+  vm.createContext(box);
+  vm.runInContext(code, box);
+  ls.set("oros-budget-data", JSON.stringify({ bnk: [{ id: "a", bt: now - 3600000 }, { id: "b", bt: now - 7200000 }] }));
+  ls.set("oros-budget-bank-dev", JSON.stringify({ t: now - 8 * 86400000 }));
+  // a connection being made right now: still "pending"
+  ls.set("oros-budget-bank-pend", JSON.stringify({ state: "x", t: now - 5 * 60000 }));
+  let r = await box.window.__orosBankNow(1000);
+  assert.equal(r.why, "pending");
+  assert.equal(r.last, now - 3600000, "the newest read on any device (bt), not this device's week-old one");
+  // left at the bank's page for a day: over, dropped, the update runs
+  ls.set("oros-budget-bank-pend", JSON.stringify({ state: "x", t: now - 86400000 }));
+  r = await box.window.__orosBankNow(1000);
+  assert.equal(r.n, 2);
+  assert.match(box.started, /bankforce=1/);
+  assert.equal(ls.has("oros-budget-bank-pend"), false, "the old request is dropped");
+  // banklive: automatic updates use the same rule
+  const bl = fs.readFileSync(path.join(__dirname, "../budget/banklive.js"), "utf8");
+  assert.match(bl, /connecting \|\| pendLive\(\)\) return false;/);
+  assert.match(bl, /function pendLive\(\) \{/);
+});

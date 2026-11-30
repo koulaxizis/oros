@@ -112,8 +112,8 @@
 
   // ---------- 2. Catalogs: what may run ----------
   // A catalog: { op: { args: { name: spec }, kind } } with spec
-  //   { t: "str", max, req }   { t: "color", req }   { t: "font", req }
-  //   { t: "num", lo, hi, def, req }   { t: "int", lo, hi, def }
+  //   { t: "str", max, req }   { t: "color", req }   { t: "ink", req }   { t: "font", req }
+  //   { t: "num", lo, hi, def, req, dp (decimals, default 2) }   { t: "int", lo, hi, def }
   //   { t: "enum", v: [...], def }   { t: "bool", def }
   //   { t: "list", of: spec, min, max }   { t: "obj", f: { name: spec } }
   // arg() returns the clean value, or undefined (invalid / missing).
@@ -127,13 +127,25 @@
         v = typeof v === "string" ? v.toLowerCase() : "";
         if (COLOR.test(v)) return v;
         return spec.req ? undefined : "";
+      // ink (Layout, Chris 2026-11-29 Γ6): #rrggbb, cmyk(c,m,y,k) in % or a swatch's name
+      case "ink":
+        v = typeof v === "string" ? clean(v, 60) : "";
+        if (COLOR.test(v.toLowerCase())) return v.toLowerCase();
+        var ck = /^cmyk\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)$/i.exec(v);
+        if (ck) {
+          var cv = [ck[1], ck[2], ck[3], ck[4]].map(Number);
+          return cv.every(function (x) { return isFinite(x) && x >= 0 && x <= 100; }) ? "cmyk(" + cv.map(function (x) { return Math.round(x * 10) / 10; }).join(",") + ")" : (spec.req ? undefined : "");
+        }
+        if (/^#|^cmyk\(/i.test(v)) return spec.req ? undefined : "";
+        return v || (spec.req ? undefined : "");
       case "font":
         if (typeof v === "string" && v.length <= 63 && FONT.test(v)) return v;
         return spec.req ? undefined : "";
       case "num": case "int":
         if (!isNum(v)) return spec.req ? undefined : spec.def;
         v = Math.min(spec.hi, Math.max(spec.lo, v));
-        return spec.t === "int" ? Math.round(v) : Math.round(v * 100) / 100;
+        var dp = spec.dp > 2 ? Math.pow(10, Math.min(6, spec.dp)) : 100;      // dp: more decimals (a paper's thickness)
+        return spec.t === "int" ? Math.round(v) : Math.round(v * dp) / dp;
       case "enum":
         return spec.v.indexOf(v) >= 0 ? v : spec.def;
       case "bool":

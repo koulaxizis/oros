@@ -95,12 +95,19 @@ class BinDropbox {
 // ---------- In-memory disk (the orosFS surface vault.js uses) ----------
 function memoryDisk(ctx) {
   const disk = new Map();   // path -> Blob
+  const dirs = new Set();   // VD-DIR: folders made with mkdir (a file's parents are implied)
   function enoent(p) { const e = new Error("ENOENT " + p); e.code = "ENOENT"; return e; }
-  function isDir(p) { const pre = p + "/"; for (const k of disk.keys()) if (k.startsWith(pre)) return true; return false; }
+  function isDir(p) {
+    if (dirs.has(p)) return true;
+    const pre = p + "/";
+    for (const k of disk.keys()) if (k.startsWith(pre)) return true;
+    for (const k of dirs) if (k.startsWith(pre)) return true;
+    return false;
+  }
   // Like fs.js: every write / removal is reported to the vault.
   function vault() { return ctx.orosVault; }
   return {
-    disk,
+    disk, dirs,
     ready: async () => {},
     stat: async (p) => {
       if (disk.has(p)) return { dir: false, size: disk.get(p).size };
@@ -114,7 +121,12 @@ function memoryDisk(ctx) {
         const rest = k.slice(pre.length), i = rest.indexOf("/");
         seen.set(i < 0 ? rest : rest.slice(0, i), i >= 0);
       }
-      if (!seen.size && p !== "/internal") throw enoent(p);
+      for (const k of dirs) {
+        if (!k.startsWith(pre)) continue;
+        const rest = k.slice(pre.length), i = rest.indexOf("/");
+        seen.set(i < 0 ? rest : rest.slice(0, i), true);
+      }
+      if (!seen.size && p !== "/internal" && !dirs.has(p)) throw enoent(p);
       return [...seen].map(([name, dir]) => ({ name, dir }));
     },
     read: async (p) => {
@@ -123,7 +135,22 @@ function memoryDisk(ctx) {
       throw enoent(p);
     },
     write: async (p, blob) => { disk.set(p, blob); if (vault()) vault().fileChanged(p); },
-    rm: async (p) => { if (!disk.delete(p)) throw enoent(p); if (vault()) vault().touchTree(p); }
+    mkdir: async (p) => {
+      if (disk.has(p)) { const e = new Error("EEXIST"); e.code = "EEXIST"; throw e; }
+      for (let d = p; d && d !== "/internal"; d = d.slice(0, d.lastIndexOf("/"))) dirs.add(d);
+      if (vault() && vault().dirChanged) vault().dirChanged(p);
+    },
+    rm: async (p) => {
+      let hit = disk.delete(p);
+      if (!hit && isDir(p)) {
+        const pre = p + "/";
+        for (const k of [...disk.keys()]) if (k.startsWith(pre)) disk.delete(k);
+        for (const k of [...dirs]) if (k === p || k.startsWith(pre)) dirs.delete(k);
+        hit = true;
+      }
+      if (!hit) throw enoent(p);
+      if (vault()) vault().touchTree(p);
+    }
   };
 }
 
@@ -167,6 +194,7 @@ async function vaultDevice(dropbox, name, opts) {
     TextEncoder, TextDecoder, URL, URLSearchParams, Uint8Array, ArrayBuffer, Blob,
     btoa, atob, Promise, JSON, Date, Math, Error, TypeError, Object, Array
   };
+  if (opts.idb) ctx.indexedDB = opts.idb;   // VD-ODB: a fake IndexedDB (tests/vault-od-idb.test.js)
   ctx.window = ctx;
   vm.createContext(ctx);
   vm.runInContext(SYNC_SRC, ctx, { filename: "sync.js" });
@@ -179,6 +207,8 @@ async function vaultDevice(dropbox, name, opts) {
     name, ctx, localStorage, timers,
     vault: ctx.orosVault,
     disk: fsApi.disk,
+    dirs: fsApi.dirs,
+    mkdir: (p) => fsApi.mkdir(p),
     write: (p, text) => fsApi.write(p, new Blob([text])),
     rm: (p) => fsApi.rm(p),
     read: async (p) => (fsApi.disk.has(p) ? Buffer.from(await fsApi.disk.get(p).arrayBuffer()).toString("utf8") : null),
@@ -205,7 +235,45 @@ async function cloudPaths(dev) {
   return Object.keys(JSON.parse(Buffer.from(plain).toString("utf8")).files).sort();
 }
 
+// VD-DIR: the whole decrypted cloud manifest ({ ver, files, dirs, ... }).
+async function cloudDoc(dev) {
+  const st = dev.ctx.orosSync.storage;
+  const buf = await st.getObject("manifest.json");
+  if (!buf) return null;
+  const keyBuf = await st.getObject("key.json");
+  const doc = JSON.parse(Buffer.from(keyBuf).toString("utf8"));
+  const sealed = await dev.ctx.orosSync.vaultCrypto.decryptJson(doc.wraps[0]);
+  const raw = Buffer.from(sealed.k, "base64");
+  const enc = webcrypto.subtle.digest("SHA-256", Buffer.concat([Buffer.from("orOS-vault-enc:"), raw]));
+  const key = await webcrypto.subtle.importKey("raw", await enc, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+  const env = new Uint8Array(buf);
+  const plain = await webcrypto.subtle.decrypt({ name: "AES-GCM", iv: env.slice(1, 13) }, key, env.slice(13));
+  return JSON.parse(Buffer.from(plain).toString("utf8"));
+}
+
+// VD-DIR: rewrite the cloud manifest as another program would (e.g. an
+// older orOS that drops `dirs`): same envelope, new revision.
+async function rewriteCloud(dev, fn) {
+  const st = dev.ctx.orosSync.storage;
+  const buf = await st.getObject("manifest.json");
+  const keyBuf = await st.getObject("key.json");
+  const kdoc = JSON.parse(Buffer.from(keyBuf).toString("utf8"));
+  const sealed = await dev.ctx.orosSync.vaultCrypto.decryptJson(kdoc.wraps[0]);
+  const raw = Buffer.from(sealed.k, "base64");
+  const enc = webcrypto.subtle.digest("SHA-256", Buffer.concat([Buffer.from("orOS-vault-enc:"), raw]));
+  const key = await webcrypto.subtle.importKey("raw", await enc, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+  const env = new Uint8Array(buf);
+  const plain = await webcrypto.subtle.decrypt({ name: "AES-GCM", iv: env.slice(1, 13) }, key, env.slice(13));
+  const next = fn(JSON.parse(Buffer.from(plain).toString("utf8")));
+  const iv = webcrypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await webcrypto.subtle.encrypt({ name: "AES-GCM", iv }, key, Buffer.from(JSON.stringify(next))));
+  const out = new Uint8Array(1 + 12 + ct.length);
+  out[0] = env[0]; out.set(iv, 1); out.set(ct, 13);
+  const rev = await st.getRevision("manifest.json");
+  await st.putObject("manifest.json", new Blob([out]), rev);
+}
+
 // OROS_CLOUD=webdav: the same tests against the WebDAV provider.
 const BinCloud = process.env.OROS_CLOUD === "webdav" ? require("./harness").FakeWebDAV : BinDropbox;
 
-module.exports = { BinDropbox: BinCloud, vaultDevice, cloudPaths };
+module.exports = { BinDropbox: BinCloud, vaultDevice, cloudPaths, cloudDoc, rewriteCloud };

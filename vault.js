@@ -41,6 +41,7 @@
   var MANIFEST_KEY   = "manifest.json";
   var KEY_FILE       = "key.json";                // VD-KEY: the wrapped vault key
   var SEED_KEY       = "oros-vault-seeded";       // FILES-V: this device's disk was queued once
+  var DIR_SEED_KEY   = "oros-vault-dirs-seeded";  // VD-DIR: this device's empty folders were queued once
   var CONFLICT_KEY   = "oros-vault-conflicts";    // FILES-V: { path: remoteHash } copies already made
   var ROOT_PATH      = "/internal";
   var OBJECTS_PREFIX = "objects/";
@@ -194,6 +195,11 @@
     return FS().rm(path).then(function (r) { ownEnd(path); return r; },
                               function (e) { ownEnd(path); throw e; });
   }
+  function ownMkdir(path) {
+    ownBegin(path);
+    return FS().mkdir(path).then(function (r) { ownEnd(path); return r; },
+                                 function (e) { ownEnd(path); throw e; });
+  }
 
   // Every FILE at or under a path (a missing path = none).
   function walkFiles(path) {
@@ -213,17 +219,41 @@
     }, function () { return []; });
   }
 
+  // VD-DIR: every folder at or under a path, the path itself included
+  // (a missing path or a file = none).
+  function walkDirs(path) {
+    return FS().stat(path).then(function (st) {
+      if (!st.dir) return [];
+      return FS().ls(path).then(function (list) {
+        var out = [path], chain = Promise.resolve();
+        (list || []).forEach(function (e) {
+          if (!e.dir) return;
+          chain = chain.then(function () {
+            return walkDirs(path + "/" + e.name).then(function (more) { out = out.concat(more); });
+          });
+        });
+        return chain.then(function () { return out; });
+      });
+    }, function () { return []; });
+  }
+
   // "Something changed at or under this path": queue every file this
   // device has synced there (covers deletions and moves away) and
   // every file that is there now (covers creations and moves in).
   // The push sorts them out: gone = deletion, same bytes = nothing.
+  // VD-DIR: the same for folders (synced ones and the ones there now).
   function touchTree(path) {
     if (typeof path !== "string" || !path || ownWrites[path]) return Promise.resolve(0);
     var known = [], pre = path + "/", lm = getLocalManifest();
     Object.keys(lm.files).forEach(function (p) {
       if (p === path || p.indexOf(pre) === 0) known.push(p);
     });
-    return walkFiles(path).then(function (found) {
+    Object.keys(lm.dirs || {}).forEach(function (p) {
+      if ((p === path || p.indexOf(pre) === 0) && dirLive(lm.dirs[p])) known.push(p);
+    });
+    if (path !== ROOT_PATH && known.indexOf(path) < 0) known.push(path);   // VD-DIR: a removed folder
+    return Promise.all([walkFiles(path), walkDirs(path)]).then(function (r) {
+      var found = r[0].concat(r[1].filter(function (d) { return d !== ROOT_PATH; }));
       var all = known.concat(found);
       queueTouchMany(all);
       if (all.length) { armDebounce(); tellQueue(); }
@@ -235,7 +265,67 @@
   function emptyManifest() { return { ver: 1, files: {} }; }
   function getLocalManifest() {
     var m = readJson(LM_KEY);
-    return (m && m.files && typeof m.files === "object") ? m : emptyManifest();
+    if (!(m && m.files && typeof m.files === "object")) m = emptyManifest();
+    m.dirs = dirsClean(m.dirs) || {};
+    return m;
+  }
+
+  // ---------- VD-DIR: folders in the manifest (2026-11-28) ----------
+  // The manifest held files only, so a folder with nothing in it never
+  // reached another device (a folder made on the computer's orOS disk
+  // folder, or one an app makes for its output). `dirs` lists folders:
+  //   { "/internal/A/B": { m: iso } }          the folder exists
+  //   { "/internal/A/B": { m: iso, x: 1 } }    it was deleted (tombstone)
+  // Per path the later `m` wins (a tie keeps the folder). Only a
+  // tombstone deletes, and only an EMPTY folder: a missing entry or a
+  // missing `dirs` (an older orOS or orOS Drive rewrote the manifest
+  // without it) deletes nothing, like VD-1 for files. Tombstones are
+  // dropped after DIR_GONE_DAYS. lm.dirs is what this device applied.
+  var DIR_GONE_MS = 30 * 864e5;
+  function dirLive(e) { return !!e && !e.x; }
+  function dirTime(e) { var t = e && Date.parse(e.m); return isFinite(t) ? t : 0; }
+  // A new state of a folder is always later than the one it replaces
+  // (made and deleted within the same millisecond, or a clock behind).
+  function dirStamp(prev) {
+    return new Date(Math.max(Date.now(), dirTime(prev) + 1)).toISOString();
+  }
+  // b replaces a when it is later (or the same time and a folder).
+  function dirNewer(b, a) {
+    if (!b) return false;
+    if (!a) return true;
+    var tb = dirTime(b), ta = dirTime(a);
+    return tb > ta || (tb === ta && dirLive(b) && !dirLive(a));
+  }
+  function dirsClean(d) {
+    if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+    var out = {};
+    Object.keys(d).forEach(function (p) {
+      var e = d[p];
+      if (typeof p !== "string" || p.indexOf(ROOT_PATH + "/") !== 0) return;
+      if (!e || typeof e !== "object" || typeof e.m !== "string") return;
+      out[p] = e.x ? { m: e.m, x: 1 } : { m: e.m };
+    });
+    return out;
+  }
+  function dirsMerge(a, b, now) {
+    var out = {};
+    [a || {}, b || {}].forEach(function (src) {
+      Object.keys(src).forEach(function (p) {
+        if (dirNewer(src[p], out[p])) out[p] = src[p];
+      });
+    });
+    Object.keys(out).forEach(function (p) {
+      if (!dirLive(out[p]) && now - dirTime(out[p]) > DIR_GONE_MS) delete out[p];
+    });
+    return out;
+  }
+  // Top-level manifest fields this version does not know are kept as
+  // they are when it rewrites the manifest (a newer orOS added them).
+  var MANIFEST_OWN = { ver: true, files: true, dirs: true };
+  function manifestMore(m) {
+    var more = {};
+    Object.keys(m || {}).forEach(function (k) { if (!MANIFEST_OWN[k]) more[k] = m[k]; });
+    return more;
   }
   function setLocalManifest(m) { writeJson(LM_KEY, m); }
   function setRev(r) {
@@ -246,13 +336,96 @@
 
   // ---------- VD-OD: on-demand paths ----------
   function under(path, root) { return path === root || path.indexOf(root + "/") === 0; }
+  // VD-ODB (2026-11-28): the cloud-only list is kept in memory and in
+  // IndexedDB, not in localStorage. A computer's mirrored folders are tens
+  // of thousands of files (Chris's Documents: 83,841, about 20 M
+  // characters as JSON); the ~5 MB localStorage refused the write without
+  // a word, so no device ever listed /internal/Drive/<computer>. Where
+  // IndexedDB cannot be opened, localStorage is still tried (as before).
+  // sync() waits for the list to be loaded, so a pull never starts from
+  // an empty list that is only not read yet.
+  var OD_DB = "oros-vault-od", odMem = null, odSet = false, odReady = null, odLS = false, odSaveT = null;
+  function odShape(m) { return (m && typeof m === "object" && !Array.isArray(m)) ? m : null; }
+  function odIdb() { try { return typeof indexedDB !== "undefined" && indexedDB && typeof indexedDB.open === "function" ? indexedDB : null; } catch (e) { return null; } }
+  var odDbP = null;
+  function odDb() {
+    if (odDbP) return odDbP;
+    odDbP = new Promise(function (ok, no) {
+      var r;
+      try { r = odIdb().open(OD_DB, 1); } catch (e) { no(e); return; }
+      r.onupgradeneeded = function () { try { r.result.createObjectStore("od"); } catch (e) {} };
+      r.onsuccess = function () { ok(r.result); };
+      r.onerror = function () { no(r.error || new Error("idb")); };
+      r.onblocked = function () { no(new Error("idb blocked")); };
+    });
+    odDbP.then(function (db) { try { db.onclose = function () { odDbP = null; }; db.onversionchange = function () { try { db.close(); } catch (e) {} odDbP = null; }; } catch (e) {} }, function () { odDbP = null; });
+    return odDbP;
+  }
+  function odLoad() {
+    if (odReady) return odReady;
+    var ls = odShape(readJson(OD_KEY));
+    if (!odIdb()) { odLS = true; if (!odSet) odMem = ls || {}; odReady = Promise.resolve(); return odReady; }
+    odReady = odDb().then(function (db) {
+      return new Promise(function (ok) {
+        try {
+          var g = db.transaction("od", "readonly").objectStore("od").get("m");
+          g.onsuccess = function () { ok({ v: odShape(g.result) }); };
+          g.onerror = function () { ok(null); };
+        } catch (e) { ok(null); }
+      });
+    }).then(function (got) {
+      if (!got) throw new Error("idb read");
+      if (!odSet) {
+        if (got.v) odMem = got.v;
+        else {
+          odMem = ls || {};
+          // First start with IndexedDB: a list that never fit was never
+          // stored, and the saved revision would skip the manifest until
+          // the cloud moves. Download it once more (applying is idempotent).
+          if (!ls) { try { localStorage.removeItem(REV_KEY); } catch (e) {} }
+        }
+      }
+      odSave(0);
+      try { localStorage.removeItem(OD_KEY); } catch (e) {}
+    }).catch(function () { odLS = true; if (!odSet) odMem = ls || {}; });
+    return odReady;
+  }
+  function odWrite() {
+    var m = odMem || {};
+    if (odLS) {
+      if (Object.keys(m).length) writeJson(OD_KEY, m);
+      else { try { localStorage.removeItem(OD_KEY); } catch (e) {} }
+      return Promise.resolve();
+    }
+    return odDb().then(function (db) {
+      return new Promise(function (ok) {
+        try {
+          var tx = db.transaction("od", "readwrite");
+          tx.objectStore("od").put(m, "m");
+          tx.oncomplete = tx.onerror = tx.onabort = function () { ok(); };
+        } catch (e) { ok(); }
+      });
+    }, function () {});
+  }
+  function odSave(ms) {
+    if (odSaveT) clearTimeout(odSaveT);
+    odSaveT = setTimeout(function () { odSaveT = null; odWrite(); }, ms || 0);
+  }
+  // Read only (no copy): the live list. Before it is loaded, what
+  // localStorage still holds from an older version.
+  function odGet() { return odMem || odShape(readJson(OD_KEY)) || {}; }
+  // A copy to change and give back with setOnDemand.
   function getOnDemand() {
-    var m = readJson(OD_KEY);
-    return (m && typeof m === "object" && !Array.isArray(m)) ? m : {};
+    var m = odGet(), out = {};
+    Object.keys(m).forEach(function (k) { out[k] = m[k]; });
+    return out;
   }
   function setOnDemand(m) {
-    if (Object.keys(m).length) writeJson(OD_KEY, m);
-    else { try { localStorage.removeItem(OD_KEY); } catch (e) {} }
+    odMem = odShape(m) || {};
+    odSet = true;
+    if (!odReady) odLoad();
+    else if (odLS) odWrite();
+    else odSave(400);
   }
   function deviceFolders() {
     var l = readJson(OFFLINE_KEY);
@@ -457,7 +630,11 @@
       }).then(function (plain) {
         var m = JSON.parse(new TextDecoder().decode(plain));
         if (!m || m.ver !== 2 || !m.files) throw new Error("bad manifest");
-        return { ver: 1, files: m.files };
+        // VD-DIR: dirs undefined = this manifest says nothing about folders.
+        var out = { ver: 1, files: m.files, more: manifestMore(m) };
+        var d = dirsClean(m.dirs);
+        if (d) out.dirs = d;
+        return out;
       }, function (e) {
         // A key cached from BEFORE the cloud vault was wiped and
         // rebuilt elsewhere cannot open the new manifest: forget it,
@@ -470,7 +647,8 @@
   }
 
   function fetchCloudManifest(lm) {
-    var idle = getQueue().length === 0 && Object.keys(lm.files).length === 0;
+    var idle = getQueue().length === 0 && Object.keys(lm.files).length === 0 &&
+               Object.keys(lm.dirs || {}).length === 0;
     var absentAt = parseInt(localStorage.getItem(ABSENT_KEY) || "0", 10) || 0;
     if (idle && Date.now() - absentAt < ABSENT_TTL_MS) {
       return Promise.resolve({ rev: null, manifest: emptyManifest() });
@@ -481,7 +659,7 @@
       // last sync that completed WITHOUT a failed file (setRev below);
       // an idle check costs one metadata call.
       if (rev !== null && rev === getRev() && getQueue().length === 0) {
-        return { rev: rev, manifest: { ver: 1, files: lm.files }, same: true };
+        return { rev: rev, manifest: { ver: 1, files: lm.files, dirs: lm.dirs, more: lm.more || {} }, same: true };
       }
       if (rev === null) {
         // No manifest in the cloud — empty vault (first run / after wipe)
@@ -633,6 +811,11 @@
     // cloud did not move, `same`) lists only this device's files, so the
     // cloud-only list stays as it was.
     var od = cloud.same ? getOnDemand() : {};
+    // VD-ODB: a cloud-only file the last pull already listed, unchanged in
+    // the cloud and not written here since (a local write is queued), is
+    // listed again without asking the disk: a computer's mirror is tens of
+    // thousands of files, and a phone stat-ed each one on every pull.
+    var odWas = odGet();
 
     Object.keys(cf).forEach(function (path) {
       chain = chain.then(function () {
@@ -644,6 +827,8 @@
           if (!queued) lm.files[path] = entry;         // meta refresh only
           return null;                                 // the cloud did not move: plain local work, or nothing
         }
+        var was = odWas[path];
+        if (!cached && !queued && was && was.h === entry.h && isOnDemand(path)) { od[path] = entry; return null; }
         // The cloud has a version this device has not seen.
         return localState(path, cached, entry).then(function (state) {
           // VD-OD: a Drive file this device never held stays in the
@@ -708,12 +893,69 @@
       });
     }
 
+    chain = chain.then(function () { return applyDirs(cloud, lm, stats); });
+
     return chain.then(function () {
       // An entry the device now holds is no longer "in the cloud only".
       Object.keys(od).forEach(function (p) { if (lm.files[p]) delete od[p]; });
       setOnDemand(od);
       return lm;
     });
+  }
+
+  // VD-DIR: folders, after the files (a deleted folder's files are gone
+  // by now, so it can be empty). New folders shallow first, deletions
+  // deepest first. A queued path is local work: the push decides it.
+  function applyDirs(cloud, lm, stats) {
+    if (!cloud.same) lm.more = cloud.manifest.more || {};
+    var cd = cloud.manifest.dirs;
+    if (!cd || cloud.same) return Promise.resolve();
+    var paths = Object.keys(cd).filter(function (p) {
+      return dirNewer(cd[p], lm.dirs[p]) && !queueHas(p);
+    });
+    var made = paths.filter(function (p) { return dirLive(cd[p]); }).sort();
+    var gone = paths.filter(function (p) { return !dirLive(cd[p]); }).sort().reverse();
+    var chain = Promise.resolve();
+    made.forEach(function (p) {
+      chain = chain.then(function () {
+        return FS().stat(p).then(function (st) { return st.dir ? "dir" : "file"; },
+                                 function (e) { if (isMissing(e)) return "none"; throw e; })
+          .then(function (have) {
+            if (have === "file") return null;          // a file holds the name here: leave both
+            var step = have === "none" ? ownMkdir(p) : Promise.resolve();
+            return step.then(function () {
+              lm.dirs[p] = cd[p];
+              setLocalManifest(lm);
+              if (have === "none") stats.dirs = (stats.dirs || 0) + 1;
+            });
+          }).catch(function (e) { fileFail(stats, p, e); });
+      });
+    });
+    gone.forEach(function (p) {
+      chain = chain.then(function () {
+        // A folder this device holds and has not queued: deleted elsewhere
+        // (also one that was only there because of its files), it goes
+        // when it is empty.
+        return FS().ls(p).then(function (list) { return list || []; },
+                               function (e) { if (isMissing(e)) return null; throw e; })
+          .then(function (list) {
+            if (list && list.length) {
+              // Something is in it here: the folder stays and goes up again.
+              lm.dirs[p] = { m: dirStamp(lm.dirs[p]) };
+              setLocalManifest(lm);
+              queueTouch(p);
+              stats.kept++;
+              return null;
+            }
+            var rm = list ? ownRemove(p).then(function () { stats.deleted++; }) : Promise.resolve();
+            return rm.then(function () {
+              lm.dirs[p] = cd[p];
+              setLocalManifest(lm);
+            });
+          }).catch(function (e) { fileFail(stats, p, e); });
+      });
+    });
+    return chain;
   }
 
   // ---------- Object upload (encrypt + content-address) ----------
@@ -756,6 +998,7 @@
     });
     var legacyDone = [];                           // legacy hashes converted in this push
     var gone = {};                                 // paths this push deletes
+    var emptied = {};                              // VD-DIR: files this push deletes
     var sent = [];                                 // VD-GC: [path, hash] uploaded in this push
 
     // VD-KEY: nothing goes up before the vault key exists IN THE
@@ -796,12 +1039,15 @@
           });
         }, function (e) {
           if (isMissing(e)) {                          // deleted locally
-            if (lm.files[path]) { delete lm.files[path]; stats.deleted++; }
-            gone[path] = true;
+            if (lm.files[path]) { delete lm.files[path]; stats.deleted++; emptied[path] = true; }
+            // VD-DIR: a deleted folder, listed or there because of its files.
+            if (dirLive(lm.dirs[path]) || (!lm.dirs[path] && !emptied[path] && hadFilesUnder(path, cloud))) lm.dirs[path] = { m: dirStamp(lm.dirs[path]), x: 1 };
+            else gone[path] = true;
             done[path] = snap[path];
             return null;
           }
-          if (isDirErr(e)) {                           // a folder was queued: nothing to store
+          if (isDirErr(e)) {                           // VD-DIR: a folder is listed, nothing stored
+            if (!dirLive(lm.dirs[path])) lm.dirs[path] = { m: dirStamp(lm.dirs[path]) };
             done[path] = snap[path];
             return null;
           }
@@ -810,12 +1056,23 @@
       });
     });
 
+    // VD-DIR: a folder whose last file was deleted here, and that is
+    // still here, stays a folder on the other devices too.
+    chain = chain.then(function () { return keepEmptied(lm, emptied); });
+
     return chain.then(function () {
       // Conditional manifest write — the convergence point. The queue
       // is settled only AFTER it lands (SQ1), and only for what this
       // sync picked up (VD-5); a conflict re-runs attempt() with the
       // queue intact.
-      var plain = new TextEncoder().encode(JSON.stringify({ ver: 2, files: manifestToWrite(lm, cloud, gone) }));
+      var doc = {};
+      var more = cloud.manifest.more || {};
+      Object.keys(more).forEach(function (k) { doc[k] = more[k]; });
+      doc.ver = 2;
+      doc.files = manifestToWrite(lm, cloud, gone);
+      doc.dirs = dirsMerge(cloud.manifest.dirs, lm.dirs, Date.now());
+      lm.dirs = dirsMerge(lm.dirs, null, Date.now());
+      var plain = new TextEncoder().encode(JSON.stringify(doc));
       return sealV2(plain.buffer).then(function (sealed) {
         return ST().putObject(MANIFEST_KEY, new Blob([sealed]), cloud.rev)
           .then(function (res) {
@@ -846,8 +1103,29 @@
   // device then read as a deletion.
   // (An idle check hands over this device's own list as the "cloud"
   // manifest, so the cloud-only list is added too.)
+  function hadFilesUnder(path, cloud) {
+    var pre = path + "/", cf = cloud.manifest.files;
+    for (var k in cf) { if (Object.prototype.hasOwnProperty.call(cf, k) && k.indexOf(pre) === 0) return true; }
+    return false;
+  }
+
+  function keepEmptied(lm, gone) {
+    var seen = {}, chain = Promise.resolve();
+    Object.keys(gone).forEach(function (p) {
+      var dir = p.slice(0, p.lastIndexOf("/"));
+      if (dir === ROOT_PATH || !dir || seen[dir] || dirLive(lm.dirs[dir])) return;
+      seen[dir] = true;
+      chain = chain.then(function () {
+        return FS().stat(dir).then(function (st) {
+          if (st.dir) lm.dirs[dir] = { m: dirStamp(lm.dirs[dir]) };
+        }, function () {});
+      });
+    });
+    return chain;
+  }
+
   function manifestToWrite(lm, cloud, gone) {
-    var out = {}, cf = cloud.manifest.files, od = getOnDemand();
+    var out = {}, cf = cloud.manifest.files, od = odGet();
     [od, cf].forEach(function (src) {
       Object.keys(src).forEach(function (p) {
         if (!lm.files[p] && !gone[p] && src[p] && typeof src[p].h === "string") out[p] = src[p];
@@ -870,6 +1148,32 @@
     });
   }
 
+  // VD-DIR: once per device, the folders that are already empty here
+  // are offered too (they were made before folders synced). A folder
+  // with something in it needs no entry: what is in it brings it along.
+  function emptyDirs(path) {
+    return FS().ls(path).then(function (list) {
+      list = list || [];
+      if (!list.length) return path === ROOT_PATH ? [] : [path];
+      var out = [], chain = Promise.resolve();
+      list.forEach(function (e) {
+        if (!e.dir) return;
+        chain = chain.then(function () {
+          return emptyDirs(path + "/" + e.name).then(function (more) { out = out.concat(more); });
+        });
+      });
+      return chain.then(function () { return out; });
+    }, function () { return []; });
+  }
+  function seedDirsOnce() {
+    if (localStorage.getItem(DIR_SEED_KEY) === "1") return Promise.resolve();
+    return emptyDirs(ROOT_PATH).then(function (dirs) {
+      var lm = getLocalManifest();
+      queueTouchMany(dirs.filter(function (d) { return !dirLive(lm.dirs[d]); }));
+      try { localStorage.setItem(DIR_SEED_KEY, "1"); } catch (e) {}
+    });
+  }
+
   var lastError = null, lastOkAt = 0;
   var idle = Promise.resolve();                    // settles when no sync runs
 
@@ -888,7 +1192,7 @@
   // ordinary synced file of this device.
   function fetchOnDemand(path) {
     return betweenSyncs(function () {
-      var od = getOnDemand(), entry = od[path];
+      var od = odGet(), entry = od[path];
       if (!entry) {
         return FS().stat(path).then(function () { return path; }, function () {
           throw new Error("not in the vault");
@@ -1025,8 +1329,9 @@
       var cloud = null;                             // what THIS attempt pulled
       // The disk must answer first: an unavailable disk (EIO) reads
       // like "every file is missing" — never sync against that.
-      return fsReady()
+      return odLoad().then(function () { return fsReady(); })
         .then(seedOnce)
+        .then(seedDirsOnce)
         .then(function () { return fetchCloudManifest(lm); })
         .then(function (c) {
           cloud = c;
@@ -1037,6 +1342,14 @@
             // again; nothing local is touched.
             Object.keys(lm.files).forEach(function (p) {
               if (!queueHas(p)) queueTouch(p);
+            });
+          }
+          // VD-DIR: no manifest, or one an older orOS / orOS Drive wrote
+          // without `dirs`: this device's folders go up again; nothing
+          // local is touched.
+          if (!cloud.same && !cloud.manifest.dirs) {
+            Object.keys(lm.dirs).forEach(function (p) {
+              if (dirLive(lm.dirs[p]) && !queueHas(p)) queueTouch(p);
             });
           }
           return applyRemote(cloud, lm, stats);
@@ -1546,6 +1859,7 @@
     });
   }
 
+  odLoad();   // VD-ODB: read the cloud-only list early
   window.orosVault = {
     version: "0.1.0",
 
@@ -1557,6 +1871,21 @@
     fileChanged: function (path) {
       if (typeof path !== "string" || !path || ownWrites[path]) return;
       queueAdd(path);
+    },
+    // VD-DIR: fs.js after mkdir. A folder already listed costs nothing
+    // (apps make their folders at every start).
+    // mkdir makes the missing parents too: they are listed with it, so
+    // deleting the top folder later removes them everywhere.
+    dirChanged: function (path) {
+      if (typeof path !== "string" || !path || path === ROOT_PATH || ownWrites[path]) return;
+      var d = getLocalManifest().dirs, add = [];
+      for (var p = path; p.indexOf(ROOT_PATH + "/") === 0; p = p.slice(0, p.lastIndexOf("/"))) {
+        if (!dirLive(d[p]) && !ownWrites[p]) add.push(p);
+      }
+      if (!add.length) return;
+      queueTouchMany(add);
+      armDebounce();
+      tellQueue();
     },
     fileDeleted: function (path) {
       if (ownWrites[path]) return;
@@ -1601,7 +1930,7 @@
     // Files at or under `prefix` that are in the cloud only:
     // [{ path, h, s, m, mime }] (no content on this device yet).
     remoteOnly: function (prefix) {
-      var od = getOnDemand(), out = [];
+      var od = odGet(), out = [];
       Object.keys(od).forEach(function (p) {
         if (!prefix || under(p, prefix)) {
           var e = od[p];
@@ -1610,15 +1939,17 @@
       });
       return out;
     },
+    // DRV-FB: resolves once the cloud-only list is read (VD-ODB)
+    odReady: function () { return odLoad(); },
     isRemoteOnly: function (path) {
-      return Object.prototype.hasOwnProperty.call(getOnDemand(), path);
+      return Object.prototype.hasOwnProperty.call(odGet(), path);
     },
     fetch: fetchOnDemand,
     // GATE-FILES (2026-11-13): a cloud-only file's content, hash-checked
     // (VD-H), in memory only: nothing is written to the disk and the
     // file stays on demand. → Promise<bytes>
     peek: function (path) {
-      var entry = getOnDemand()[path];
+      var entry = odGet()[path];
       if (!entry) return Promise.reject(new Error("not in the cloud only"));
       return downloadObject(entry);
     },

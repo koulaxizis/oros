@@ -5,6 +5,7 @@
 // itself, a Budget area, invoice_list showing them, and undo.
 // Run: node --test tests/
 const test = require("node:test");
+test.before(async () => { (await import("../relay/gate.js")).GATE_LIMITS.liveMs = 0; }); // GATE-LIVE: closed answers at once here (tests/gate-live.test.js tests the wait)
 const assert = require("node:assert/strict");
 global.window = global.window || {};
 const G = require("../gate/gate.js");
@@ -136,7 +137,7 @@ test("undo takes back what it made while unchanged; a client in other use stays"
 });
 
 test("wiring: own write of Invoices, queued with orOS closed, relay names it and its app", () => {
-  assert.deepEqual(G.OWN_WRITES.invoices, ["invoices_record"]);
+  assert.deepEqual(G.OWN_WRITES.invoices, ["invoices_record", "invoices_payment"]);   // + INV-PAY
   assert.ok(G.QUEUED.indexOf("invoices_record") >= 0);
   assert.equal(G.WRITES.invoices, undefined, "Invoices stays an ACT app (change_item, create_items)");
   assert.ok(G.ACT.indexOf("invoices") >= 0);

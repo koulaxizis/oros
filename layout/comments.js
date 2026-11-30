@@ -2,7 +2,8 @@
 // orOS Layout — comments pinned on the page and the proof PDF
 // (v1.0.0, LY-N5). A comment is a pin on a page (page.ext.cm, so each
 // page syncs its own): { id, x, y (pt from the page's top left), t
-// (≤ 500), by (≤ 40), at, ok (1 = resolved) }, at most 20 per page.
+// (≤ 500), by (≤ 40), at, ok (1 = resolved), re (replies, E1:
+// [{ t, by, at }] ≤ 20) }, at most 20 per page.
 // More › Comments… shows the pins and a bar: Add (the next tap on a
 // page places one), resolved ones shown or hidden, Proof PDF (the
 // pages with every open comment as a PDF note, pdf-lib), Close. A pin
@@ -14,7 +15,7 @@
 (function (root) {
   "use strict";
 
-  var MAX = 20, TXT = 500, ID = /^c[a-z0-9]{4,16}$/;
+  var MAX = 20, TXT = 500, RE_MAX = 20, ID = /^c[a-z0-9]{4,16}$/;
 
   function num(v, lo, hi) { v = Number(v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; }
   function txt(v, n) { return typeof v === "string" ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, n) : ""; }
@@ -28,6 +29,10 @@
       seen[c.id] = 1;
       var o = { id: c.id, x: Math.round(num(c.x, 0, w || 20000) * 10) / 10, y: Math.round(num(c.y, 0, h || 20000) * 10) / 10, t: t, by: txt(c.by, 40), at: Math.round(num(c.at, 0, 9e15)) };
       if (c.ok) o.ok = 1;
+      var re = (Array.isArray(c.re) ? c.re : []).map(function (r) {
+        return r && typeof r === "object" ? { t: txt(r.t, TXT), by: txt(r.by, 40), at: Math.round(num(r.at, 0, 9e15)) } : null;
+      }).filter(function (r) { return r && r.t; }).slice(-RE_MAX);
+      if (re.length) o.re = re;
       out.push(o);
     });
     return out;
@@ -109,7 +114,11 @@
     return out;
   }
 
-  var api = { norm: norm, list: list, annotate: annotate, changeNotes: changeNotes, MAX: MAX, TXT: TXT };
+  // a comment's text with its replies, for the proof PDF's note
+  function withReplies(c) {
+    return [c.t].concat((c.re || []).map(function (r) { return "— " + (r.by ? r.by + ": " : "") + r.t; })).join("\n");
+  }
+  var api = { norm: norm, list: list, annotate: annotate, changeNotes: changeNotes, withReplies: withReplies, MAX: MAX, TXT: TXT, RE_MAX: RE_MAX };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   root.LY_COMMENTS = api;
 
@@ -182,7 +191,17 @@
     }, function (body, close) {
       var d = new Date(c.at);
       body.appendChild(el("p", "hint", (c.by || "") + (c.at ? " · " + d.toLocaleString() : "") + (c.ok ? " · " + t("cm.resolved") : "")));
+      // E1: the replies, oldest first, and one more
+      (c.re || []).forEach(function (r) {
+        body.appendChild(el("p", "cm-re", (r.by ? r.by + " · " : "") + (r.at ? new Date(r.at).toLocaleString() + ": " : "") + r.t));
+      });
       var row = el("div", "pn-row wrap");
+      if ((c.re || []).length < RE_MAX) row.appendChild(LY.ui.btn(t("cm.reply"), function () {
+        close();
+        textDlg(t("cm.replyTitle", { n: n }), "", function (v) {
+          edit(pgId, function (list) { var x = list.filter(function (y) { return y.id === id; })[0]; if (!x) return false; x.re = (x.re || []).concat([{ t: v, by: who(), at: Date.now() }]); });
+        });
+      }, "small"));
       row.appendChild(LY.ui.btn(t(c.ok ? "cm.reopen" : "cm.resolve"), function () {
         close();
         edit(pgId, function (list) { var x = list.filter(function (y) { return y.id === id; })[0]; if (!x) return false; if (x.ok) delete x.ok; else x.ok = 1; });
@@ -220,7 +239,7 @@
     var order = M.pagesInOrder(doc), idx = {};
     order.forEach(function (p, i) { idx[p.id] = i; });
     var items = list(doc, M).filter(function (x) { return !x.c.ok; }).map(function (x) {
-      return { page: idx[x.pg], x: x.c.x, y: x.c.y, t: x.c.t, by: x.c.by, at: x.c.at };
+      return { page: idx[x.pg], x: x.c.x, y: x.c.y, t: withReplies(x.c), by: x.c.by, at: x.c.at };
     });
     var L = ED.L || LY.R.computeLayout(doc);
     items = items.concat(changeNotes(doc, L, M, { ins: t("trk.ins"), del: t("trk.del") }));

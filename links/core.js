@@ -320,6 +320,30 @@
       apps: ["timesheet"],
       probe: "/version"
     },
+    // AS-PF (Assistant wave 6, AH-5): Printful, read only, for the
+    // Assistant (products synced to the shop, orders by number and
+    // status, the catalogue). A store-level private token (Bearer).
+    printful: {
+      name: "Printful",
+      site: false,
+      host: "api.printful.com",
+      root: "",
+      keys: [{ k: "key", re: /^[A-Za-z0-9]{30,100}$/ }],
+      apps: ["assistant"],
+      probe: "/stores"
+    },
+    // AS-BF (Assistant wave 6b, AH-4b): Buffer, for the Assistant: the
+    // channels, and posts saved as drafts only (the owner queues,
+    // schedules or shares them in Buffer). A personal API key (Bearer).
+    buffer: {
+      name: "Buffer",
+      site: false,
+      host: "api.buffer.com",
+      root: "",
+      keys: [{ k: "key", re: /^[A-Za-z0-9._-]{20,400}$/ }],
+      apps: ["assistant"],
+      probe: { m: "POST", path: "/", body: { query: "query{account{organizations{id name}}}" } }   // = BF_ACCOUNT below
+    },
     // Newsletter wave E4: products from a Shopify shop through its
     // Storefront API (GraphQL, the public Storefront access token the
     // shop owner makes in a Headless or custom app). Read-only by
@@ -525,6 +549,11 @@
   // Paths are relative to the platform's API root (WooCommerce:
   // <site>/wp-json/wc/v3). Query values each have a pattern; a body may
   // only carry the listed keys.
+  // AS-GH: GitHub repository routes the Assistant reads (= relay/ext.js)
+  var GH_RP = "^\\/repos\\/[A-Za-z0-9-]{1,39}\\/[A-Za-z0-9._-]{1,100}\\/";
+  function GH_REPO(rest) { return new RegExp(GH_RP + rest + "$"); }
+  var GH_CONTENTS = new RegExp(GH_RP + "contents(\\/(?!\\.\\.?(\\/|$))[A-Za-z0-9._-]{1,100}){1,12}$");
+  var GH_REF = /^(?!.*\.\.)[A-Za-z0-9._\/-]{1,100}$/;
   var NUM = /^[0-9]{1,9}$/, PER = /^([1-9]|[1-9][0-9]|100)$/,
       DT = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$/,
       WORDS = /^[a-z][a-z,-]{0,80}$/, ORDERBY = /^(date|id|modified|title)$/, ORD = /^(asc|desc)$/;
@@ -572,6 +601,9 @@
       IN_ACTIVE = /^active$/;
   // Todoist (wave 6A): opaque page cursors (base64; "+", "/", "=" escaped)
   var LIM200 = /^([1-9]|[1-9][0-9]|1[0-9]{2}|200)$/, PER50 = /^([1-9]|[1-4][0-9]|50)$/;
+  // AS-PF (Printful): sync status, order status, a plain search word
+  var PF_SYNC = /^(synced|unsynced|all)$/, PF_SEARCH = /^[A-Za-z0-9._+-]{1,60}$/,
+      PF_ORDER = /^(draft|pending|failed|canceled|inprocess|onhold|partial|fulfilled|archived)$/;
   // Time trackers (Timesheet T5): days, timestamps, ids
   var TT_ISOZ = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/, TT_LDT = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$/,
       TT_HEX24 = "[0-9a-f]{24}", TT_TRUE = /^true$/, TT_PER2000 = /^([1-9][0-9]{0,2}|1[0-9]{3}|2000)$/;
@@ -631,6 +663,19 @@
   // MailerLite batch: only subscriber upserts, never "resubscribe" and
   // never a status other than "unsubscribed" (a new address starts
   // active; one that left can't be brought back from here).
+  // AS-ML: a campaign draft's one email: subject, sender, HTML (≤ 100,000 characters)
+  function mlText(v, max) { return typeof v === "string" && v.length > 0 && v.length <= max && !/[\u0000-\u001f\u007f]/.test(v); }
+  function okMlEmail(x) {
+    if (!x || typeof x !== "object" || Array.isArray(x)) return false;
+    var ks = Object.keys(x);
+    if (!has(x, "subject") || !has(x, "from_name") || !has(x, "from")) return false;
+    return ks.every(function (k) {
+      if (k === "subject" || k === "from_name") return mlText(x[k], 255);
+      if (k === "from") return okEmail(x[k]);
+      if (k === "content") return typeof x[k] === "string" && x[k].length > 0 && x[k].length <= 100000;
+      return false;
+    });
+  }
   function okMlItem(x) {
     if (!onlyKeys(x, ["method", "path", "body"]) || x.method !== "POST" || x.path !== "api/subscribers") return false;
     var b = x.body;
@@ -732,7 +777,30 @@
     return n;
   }
   // Rules across a whole body (after the per-key checks).
+  // AS-BF (Assistant wave 6b, AH-4b): Buffer's GraphQL API, three queries
+  // only, exactly as assistant/core.js bfReq builds them: the account's
+  // organizations, one organization's channels, and one post saved as a
+  // DRAFT on one channel (never queued for sharing, scheduled or shared).
+  // Ids are 24 hex; the text is one JSON string literal (≤ 3,000
+  // characters) that must be written the way JSON.stringify writes it,
+  // so it cannot end early and add anything to the query.
+  var BF_ACCOUNT = "query{account{organizations{id name}}}";
+  var BF_CHANNELS = /^query\{channels\(input:\{organizationId:"[a-f0-9]{24}"\}\)\{id name service\}\}$/;
+  var BF_DRAFT = /^mutation\{createPost\(input:\{channelId:"[a-f0-9]{24}",text:("[\s\S]*"),schedulingType:automatic,mode:addToQueue,saveToDraft:true\}\)\{\.\.\. on PostActionSuccess\{post\{id\}\} \.\.\. on MutationError\{message\}\}\}$/;
+  var BF_TEXT_MAX = 3000;
+  function okBfQuery(q) {
+    if (typeof q !== "string" || q.length > 20000) return false;
+    if (q === BF_ACCOUNT || BF_CHANNELS.test(q)) return true;
+    var m = BF_DRAFT.exec(q), t;
+    if (!m) return false;
+    try { t = JSON.parse(m[1]); } catch (e) { return false; }
+    return typeof t === "string" && t.trim().length > 0 && t.length <= BF_TEXT_MAX && JSON.stringify(t) === m[1];
+  }
   var WHOLE = {
+    // AS-BF: a Buffer call always carries its query
+    bfq: function (b) { return has(b, "query"); },
+    // AS-ML: a campaign draft names itself, its type and its one email
+    mlcamp: function (b) { return has(b, "name") && has(b, "type") && has(b, "emails"); },
     // Production Ledger 1.3+: the fields each write needs
     plrate: function (b) { return has(b, "key") && has(b, "from") && has(b, "net"); },
     plpromo: function (b) { return has(b, "product_id") && has(b, "date"); },
@@ -785,6 +853,8 @@
     ntq: function (b) { return has(b, "filter"); },
     // WooCommerce: a new product only as a draft, always with a name
     wdraft: function (b) { return b.status === "draft" && has(b, "name"); },
+    // AS-SHOP W3: a product's texts, all together under the request cap
+    wtext: function (b) { return utf8Len(JSON.stringify(b)) <= PTEXT_BYTES; },
     // Enable Banking: a consent request always names all its parts
     ebauth: function (b) { return has(b, "access") && has(b, "aspsp") && has(b, "state") && has(b, "redirect_url"); },
     // Shopify: a query is always there; products with a page size,
@@ -805,6 +875,23 @@
     // weight or size on Undo. regular_price never "" (the product would
     // stop being for sale).
     weight: "dec0", dimensions: "dims0", sale_price: "money0", stock_status: "stst" };
+  // AS-SHOP W3 (= relay/ext.js): an existing product's name, texts,
+  // status, categories and tags, on PUT /products/<id> only (never on
+  // variations); the whole body stays under the 16 KB request cap.
+  var PRODUCT_TEXT = {};
+  Object.keys(PRODUCT_PUT).forEach(function (k) { PRODUCT_TEXT[k] = PRODUCT_PUT[k]; });
+  PRODUCT_TEXT.name = "ptitle"; PRODUCT_TEXT.description = "phtml"; PRODUCT_TEXT.short_description = "phtml";
+  PRODUCT_TEXT.status = "pstatus"; PRODUCT_TEXT.categories = "pterms"; PRODUCT_TEXT.tags = "pterms";
+  var PTEXT_BYTES = 15000;
+  var TERM_Q = /^[\p{L}\p{N}._-]{1,40}$/u;
+  function okPHtml(v) {
+    if (typeof v !== "string" || v.length > 8000 || /[\u0000-\u0008\u000b-\u001f\u007f]/.test(v)) return false;
+    if (/<\s*\/?\s*(script|iframe|object|embed|style)\b/i.test(v) || /[\s"'\/]on[a-z]+\s*=/i.test(v)) return false;
+    var d = v.replace(/&#x0*([0-9a-f]{1,6});?/gi, function (m, h) { var c = parseInt(h, 16); return c < 0x110000 ? String.fromCodePoint(c) : ""; })
+      .replace(/&#0*([0-9]{1,7});?/g, function (m, n) { var c = +n; return c < 0x110000 ? String.fromCodePoint(c) : ""; })
+      .replace(/&colon;/gi, ":").replace(/&[A-Za-z][A-Za-z0-9]{1,31};?/g, "").replace(/[\s\u0000-\u001f]+/g, "");
+    return !/(javascript|vbscript|data):/i.test(d);
+  }
   // Publishing wave P2: a title becomes a DRAFT product (the person
   // publishes it in the shop); found again by its SKU (the ISBN).
   var SKU = /^[A-Za-z0-9_-]{1,40}$/;
@@ -852,7 +939,9 @@
       ["GET", /^\/products\/[0-9]{1,12}\/variations$/, q(null), null],
       ["POST", /^\/products$/, null, DRAFT_BODY, "wdraft"],
       ["GET", /^\/settings\/products\/woocommerce_(weight|dimension)_unit$/, null, null],
-      ["PUT", /^\/products\/[0-9]{1,12}$/, null, PRODUCT_PUT],
+      ["PUT", /^\/products\/[0-9]{1,12}$/, null, PRODUCT_TEXT, "wtext"],
+      // AS-SHOP W3: the shop's categories and tags, to name them by id
+      ["GET", /^\/products\/(categories|tags)$/, { page: NUM, per_page: PER, search: TERM_Q }, null],
       ["PUT", /^\/products\/[0-9]{1,12}\/variations\/[0-9]{1,12}$/, null, PRODUCT_PUT],
       ["GET", /^\/orders$/, q({ status: WORDS, after: DT, modified_after: DT }), null],
       ["GET", /^\/orders\/[0-9]{1,12}$/, null, null],
@@ -914,7 +1003,10 @@
     mlite: [
       ["GET", /^\/groups$/, { limit: LIM1000, page: NUM }, null],
       ["GET", /^\/groups\/[0-9]{1,20}\/subscribers$/, { "filter[status]": ML_ST, limit: LIM1000, cursor: CURSOR }, null],
-      ["POST", /^\/batch$/, null, { requests: "mlbatch" }]
+      ["POST", /^\/batch$/, null, { requests: "mlbatch" }],
+      // AS-ML (Assistant wave 6b): a campaign DRAFT, never scheduled or sent
+      // (no /schedule, /cancel or /actions path is allowed)
+      ["POST", /^\/campaigns$/, null, { name: "mlcname", type: "mlctype", emails: "mlcemails", groups: "mlcgroups" }, "mlcamp"]
     ],
     mchimp: [
       ["GET", /^\/ping$/, null, null],
@@ -983,7 +1075,16 @@
       ["GET", /^\/user\/repos$/, { per_page: PER, page: NUM, sort: /^updated$/ }, null],
       ["GET", /^\/repos\/[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}\/issues$/, { state: /^(open|all)$/, per_page: PER, page: NUM }, null],
       // the open issues assigned to the token's owner, across repositories (wave 6G, To-Do)
-      ["GET", /^\/issues$/, { filter: /^assigned$/, state: /^open$/, per_page: PER, page: NUM }, null]
+      ["GET", /^\/issues$/, { filter: /^assigned$/, state: /^open$/, per_page: PER, page: NUM }, null],
+      // AS-GH (Assistant wave 6, AH-5 / AH-PNoxpress-1 / AH-PWaymark-3):
+      // the Assistant reads releases, files on a branch, Actions runs,
+      // pull requests and commits. GET only; nothing here writes.
+      ["GET", GH_REPO("releases"), { per_page: PER, page: NUM }, null],
+      ["GET", GH_REPO("releases\\/latest"), null, null],
+      ["GET", GH_CONTENTS, { ref: GH_REF }, null],
+      ["GET", GH_REPO("actions\\/runs"), { per_page: PER, page: NUM, branch: GH_REF, status: /^(completed|in_progress|queued|success|failure)$/ }, null],
+      ["GET", GH_REPO("pulls"), { state: /^(open|closed|all)$/, per_page: PER, page: NUM }, null],
+      ["GET", GH_REPO("commits"), { per_page: PER, sha: GH_REF }, null]
     ],
     raindrop: [
       ["GET", /^\/collections$/, {}, null],
@@ -1007,6 +1108,20 @@
     kimai: [
       ["GET", /^\/version$/, null, null],
       ["GET", /^\/timesheets$/, { begin: TT_LDT, end: TT_LDT, size: LIM500, page: NUM, full: TT_TRUE }, null]
+    ],
+    // AS-BF: one POST to the GraphQL endpoint, the three queries of okBfQuery
+    buffer: [
+      ["POST", /^\/$/, null, { query: "bfquery" }, "bfq"]
+    ],
+    // AS-PF: GET only; numeric ids only (no @external_id: "@" is never in a path)
+    printful: [
+      ["GET", /^\/stores$/, null, null],
+      ["GET", /^\/sync\/products$/, { offset: NUM, limit: PER, status: PF_SYNC, search: PF_SEARCH }, null],
+      ["GET", /^\/sync\/products\/[0-9]{1,12}$/, null, null],
+      ["GET", /^\/orders$/, { offset: NUM, limit: PER, status: PF_ORDER }, null],
+      ["GET", /^\/orders\/[0-9]{1,12}$/, null, null],
+      ["GET", /^\/products$/, { category_id: NUM }, null],
+      ["GET", /^\/products\/[0-9]{1,9}$/, null, null]
     ],
     shopify: [
       ["POST", /^\/graphql\.json$/, null, { query: "=sf_shop|sf_products|sf_nodes", variables: "sfvars" }, "sfq"]
@@ -1059,6 +1174,11 @@
     if (kind === "dec0" || kind === "money0") return v === "" || okVal(kind.slice(0, -1), v);
     if (kind === "stst") return v === "instock" || v === "outofstock" || v === "onbackorder";
     if (kind === "desc") return typeof v === "string" && v.length <= 8000;
+    if (kind === "ptitle") return typeof v === "string" && v.trim().length > 0 && v.length <= 200 && !/[\u0000-\u001f\u007f<>]/.test(v);
+    if (kind === "phtml") return okPHtml(v);
+    if (kind === "pstatus") return v === "draft" || v === "pending" || v === "private" || v === "publish";
+    if (kind === "pterms") return Array.isArray(v) && v.length >= 1 && v.length <= 10 && v.every(function (t) { return !!t && typeof t === "object" && !Array.isArray(t) &&
+      Object.keys(t).length === 1 && isInt(t.id) && t.id >= 1 && t.id <= 1e12; });
     if (kind === "dims") return !!v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length > 0 &&
       Object.keys(v).every(function (k) { return (k === "length" || k === "width" || k === "height") && okVal("dec", v[k]); });
     if (kind === "dims0") return !!v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length > 0 &&
@@ -1075,6 +1195,11 @@
     if (kind === "rspv") return v === 1 || v === 2;
     if (kind === "rsflows") return listOf(v, 0, RS_FLOWS, okRsFlow);
     if (kind === "mlbatch") return listOf(v, 1, 50, okMlItem);
+    if (kind === "mlcname") return mlText(v, 255);
+    if (kind === "bfquery") return okBfQuery(v);   // AS-BF
+    if (kind === "mlctype") return v === "regular";
+    if (kind === "mlcemails") return listOf(v, 1, 1, okMlEmail);
+    if (kind === "mlcgroups") return listOf(v, 1, 20, function (g) { return typeof g === "string" && /^[0-9]{1,20}$/.test(g); });
     if (kind === "mcmembers") return listOf(v, 1, 250, okMcMember);
     if (kind === "bvrows") return listOf(v, 1, 250, okBvRow);
     if (kind === "bvlist") return listOf(v, 1, 1, function (n) { return isInt(n) && n > 0 && n < 1e12; });
@@ -1176,6 +1301,8 @@
     if (p === "todoist") return ["Authorization", "Bearer " + keys.key];
     if (p === "trello") return ["Authorization", 'OAuth oauth_consumer_key="' + keys.key + '", oauth_token="' + keys.token + '"'];
     if (p === "github") return ["Authorization", "Bearer " + keys.key];
+    if (p === "printful") return ["Authorization", "Bearer " + keys.key];
+    if (p === "buffer") return ["Authorization", "Bearer " + keys.key];
     if (p === "raindrop") return ["Authorization", "Bearer " + keys.key];
     if (p === "notion") return ["Authorization", "Bearer " + keys.key];
     if (p === "shopify") return ["X-Shopify-Storefront-Access-Token", keys.key];
@@ -1208,7 +1335,7 @@
     ORDER_ST: ORDER_ST, NAME_LEN: NAME_LEN, VAT_RE: VAT_RE, DB_RE: DB_RE, TOL_TYPES: TOL_TYPES, ODOO: ODOO,
     validHost: validHost, normSite: normSite, siteParts: siteParts,
     normAcct: normAcct, merge: merge, live: live, find: find, checkKeys: checkKeys,
-    extId: extId, checkReq: checkReq, rsPhoto: rsPhoto, photoType: photoType, RS_PHOTO_MAX: RS_PHOTO_MAX, keysFor: keysFor, rsRoute: rsRoute, rsCall: rsCall, utf8Len: utf8Len, relayTooBig: relayTooBig, RS_MAX: RS_MAX, RS_BYTES: RS_BYTES, RS_RELAY_BYTES: RS_RELAY_BYTES, SHOPIFY_Q: SHOPIFY_Q, query: query, apiUrl: apiUrl, authHeader: authHeader, extraHeaders: extraHeaders, probeReq: probeReq, cleanText: cleanText,
+    extId: extId, checkReq: checkReq, okPHtml: okPHtml, PTEXT_BYTES: PTEXT_BYTES, rsPhoto: rsPhoto, photoType: photoType, RS_PHOTO_MAX: RS_PHOTO_MAX, keysFor: keysFor, rsRoute: rsRoute, rsCall: rsCall, utf8Len: utf8Len, relayTooBig: relayTooBig, RS_MAX: RS_MAX, RS_BYTES: RS_BYTES, RS_RELAY_BYTES: RS_RELAY_BYTES, SHOPIFY_Q: SHOPIFY_Q, query: query, apiUrl: apiUrl, authHeader: authHeader, extraHeaders: extraHeaders, probeReq: probeReq, cleanText: cleanText,
     okEmail: okEmail
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

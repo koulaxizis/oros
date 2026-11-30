@@ -11,6 +11,7 @@ let handle, G;
 test.before(async () => {
   ({ handle } = await import("../relay/core.js"));
   G = await import("../relay/gate.js");
+  G.GATE_LIMITS.liveMs = 0;   // GATE-LIVE has its own tests (gate-live.test.js); here a closed orOS answers at once
 });
 
 const ORIGIN = "https://useoros.online";
@@ -245,7 +246,7 @@ test("mcp: 401 with resource metadata, then initialize and tools/list", async ()
   const list = await (await rpc(w, t.access_token, { jsonrpc: "2.0", id: 2, method: "tools/list" })).json();
   assert.deepEqual(list.result.tools.map((x) => x.name), ["list_apps", "search_data", "app_summary", "budget_lines",
     "invoice_list", "stock_items", "publish_titles", "budget_add", "budget_change", "budget_areas", "budget_categories", "budget_transfer", "budget_balances", "budget_refresh", "budget_delete",
-    "kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board", "invoices_record", "files_link", "files_upload", "local_folders_request", "claude_folders_request", "studio_import", "montage_import", "photolab_import", "oros_update", "gate_tools", "gate_call"]);
+    "kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board", "invoices_record", "invoices_payment", "files_link", "files_upload", "claude_folders_request", "studio_import", "montage_import", "photolab_import", "oros_update", "gate_tools", "gate_call"]);
   const ro = list.result.tools.filter((x) => x.annotations.readOnlyHint).map((x) => x.name);
   assert.equal(ro.length, 11, "only the budget_*, kanban_* and invoices_record writers are not read-only (+ files_link, GATE-FILES F2; gate_tools GL-5; oros_update GL-7; files_upload GL-8)");
   assert.equal(list.result.tools.find((x) => x.name === "budget_delete").annotations.destructiveHint, true);
@@ -714,14 +715,21 @@ test("a device asleep in the background (6.01.02): skipped at once, a change tha
     assert.deepEqual([...held.keys()], ["q:" + calls[2].q]);
     // no ping answered for 150 s: the socket is asleep and gets nothing; the change waits at once
     sock.pongAt = Date.now() - 200000;
+    sock.__g.lt = Date.now() - 200000;          // GATE-LIVE: any message counts as a sign of life; none for 200 s
     const n = sock.sent.length;
     r = await tc("create_items", { app: "todo", items: [{ title: "z" }] });
     assert.match(r.content[0].text, /"queued":true/);
     assert.match(r.content[0].text, /orOS is asleep in the background/);
-    assert.equal(sock.sent.length, n, "nothing sent to the sleeping socket");
+    // GATE-NOW: no call goes to the sleeping socket; the queued change is offered to it (it runs it if it wakes)
+    assert.equal(sock.sent.length, n + 1);
+    assert.deepEqual(JSON.parse(sock.sent[n]).cq.map((x) => x.id), [JSON.parse(r.content[0].text).change_id]);
     const all = await b.st.storage.list({ prefix: "q:" });
     assert.equal(all.size, 2);
-    assert.equal([...all.values()].filter((v) => v.nb).length, 1, "a change queued with orOS asleep (not a timeout) goes to the next device at once");
+    // GATE-NOW (relay review): offered to that one device; the others get it after lateMs, that device at once when it reconnects
+    const offered = [...all.values()].find((v) => v.od);
+    assert.equal(offered.od, hex(TOK));
+    assert.equal(G.queueFor(new Map([["q:x", offered]]), Date.now(), 0, "other").length, 0);
+    assert.equal(G.queueFor(new Map([["q:x", offered]]), Date.now(), 0, hex(TOK)).length, 1);
     // any message wakes it again
     await b.box.webSocketMessage(sock, "v1");
     assert.equal(b.box.awake(Date.now()).length, 1);
@@ -885,7 +893,7 @@ test("GATE-SCREEN: Layout's work with nobody at a screen waits for one, live or 
   assert.equal(rows.length, 1);
   assert.equal(rows[0].hd, 1);
   assert.match((await tc("edit_in_app", { app: "budget", commands: [] })).content[0].text, /may not change budget/);
-  assert.match((await tc("edit_in_app", { app: "layout", dry_run: true, commands: [] })).content[0].text, /dry run with orOS closed needs a copy made by a newer orOS/, "GATE-PL11: a copy without the commands");
+  assert.match((await tc("edit_in_app", { app: "layout", dry_run: true, commands: [] })).content[0].text, /dry run with orOS closed needs the commands to check against in the owner.s copy/, "GATE-PL11: a copy without the commands");
   assert.match((await tc("do_action", { app: "music" })).content[0].text, /needs orOS open/, "do_action is never kept for later");
   assert.equal((await b.st.storage.list({ prefix: "q:" })).size, 1);
   assert.equal((await tc("edit_in_app", { app: "layout", commands: [{ op: "set" }] })).isError, false);
@@ -944,13 +952,13 @@ test("TRAY-1/2: b1 gets the calls kept for a screen; lf is kept sealed and passe
   await newGate(w);
   const b = w.boxes.get(ID);
   const K = crypto.randomBytes(32), KS = b64u(K);
-  // (ver: an orOS that knows local_folders_request, GQ-VER)
+  // (ver: an orOS that knows claude_folders_request, GQ-VER)
   const mk = (th) => ({ sent: [], closed: false, __g: { th, v: 0, at: 1, ver: 85200 }, send(x) {
     this.sent.push(x);
     let q = {};
     try { q = JSON.parse(x); } catch (e) {}
     if (q.q && q.n === "_key") setTimeout(() => b.box.webSocketMessage(this, JSON.stringify({ r: q.q, ok: true, c: KS })), 1);
-    else if (q.q && q.n === "local_folders_request") setTimeout(() => b.box.webSocketMessage(this, JSON.stringify({ r: q.q, ok: false, c: "__held" })), 1);
+    else if (q.q && q.n === "claude_folders_request") setTimeout(() => b.box.webSocketMessage(this, JSON.stringify({ r: q.q, ok: false, c: "__held" })), 1);
   }, close() {} });
   const sock = mk(hex(TOK));
   b.socks.push(sock);
@@ -958,7 +966,7 @@ test("TRAY-1/2: b1 gets the calls kept for a screen; lf is kept sealed and passe
   const tc = async (name, args) => (await (await rpc(w, t.access_token, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args || {} } })).json()).result;
   const cqs = (s) => s.sent.map((x) => { try { return JSON.parse(x); } catch (e) { return {}; } }).filter((o) => Array.isArray(o.cq));
   // live, nobody at a screen: the question is kept for one
-  let r = await tc("local_folders_request", { path: "C:\\Users\\Chris\\Books\\Vythos", reason: "pictures" });
+  let r = await tc("claude_folders_request", { path: "Drive/ckDesktop/Vythos", reason: "pictures" });
   assert.equal(r.isError, false, r.content[0].text);
   let out = JSON.parse(r.content[0].text);
   assert.equal(out.queued, true);
@@ -966,7 +974,7 @@ test("TRAY-1/2: b1 gets the calls kept for a screen; lf is kept sealed and passe
   let rows = [...(await b.st.storage.list({ prefix: "q:" })).values()];
   assert.equal(rows.length, 1);
   assert.equal(rows[0].hd, 1);
-  assert.equal(JSON.parse(await G.openText(K, rows[0].c)).n, "local_folders_request");
+  assert.equal(JSON.parse(await G.openText(K, rows[0].c)).n, "claude_folders_request");
   assert.equal(cqs(sock).length, 0);
   // b1 (tray host / desktop window): it is offered the kept calls
   await b.box.webSocketMessage(sock, "b1");
@@ -989,24 +997,20 @@ test("TRAY-1/2: b1 gets the calls kept for a screen; lf is kept sealed and passe
   // orOS closed: the question waits too, unless Claude's changes are paused
   await b.box.webSocketMessage(sock, JSON.stringify({ snap: await G.sealText(K, JSON.stringify({ at: 1e12, lv: {}, hold: 0, ans: {} })) }));
   sock.closed = true; other.closed = true;
+  // LOCAL-GONE (9.02.00): local_folders_request is no longer a tool
   r = await tc("local_folders_request", { path: "C:\\Users\\Chris\\Books\\Vythos" });
-  assert.equal(r.isError, false, r.content[0].text);
-  rows = [...(await b.st.storage.list({ prefix: "q:" })).values()];
-  assert.equal(rows.length, 1);
-  assert.equal(rows[0].hd, 1);
-  const tool = G.TOOLS.find((x) => x.name === "local_folders_request");
-  assert.deepEqual(tool.inputSchema.required, ["path"]);
-  assert.deepEqual(tool.inputSchema.properties.access.enum, ["read", "write"]);
-  // CF-ASK (Chris 2026-11-22): a folder of the orOS disk for Claude's folders waits for a screen the same way
+  assert.ok(!G.TOOLS.some((x) => x.name === "local_folders_request"));
+  assert.equal([...(await b.st.storage.list({ prefix: "q:" })).values()].length, 0, "nothing is kept for it");
+  // CF-ASK (Chris 2026-11-22): a folder of the orOS disk for Claude's folders waits for a screen
   r = await tc("claude_folders_request", { path: "Studio/Podcasts", access: "write", reason: "studio_import" });
   assert.equal(r.isError, false, r.content[0].text);
   out = JSON.parse(r.content[0].text);
   assert.equal(out.queued, true);
   assert.match(out.note, /Nothing is opened before the owner allows it/);
   rows = [...(await b.st.storage.list({ prefix: "q:" })).values()];
-  assert.equal(rows.length, 2);
+  assert.equal(rows.length, 1);
   const cf = await Promise.all(rows.map(async (x) => JSON.parse(await G.openText(K, x.c))));
-  assert.deepEqual(cf.map((x) => x.n).sort(), ["claude_folders_request", "local_folders_request"]);
+  assert.deepEqual(cf.map((x) => x.n), ["claude_folders_request"]);
   assert.ok(rows.every((x) => x.hd === 1));
   const ct = G.TOOLS.find((x) => x.name === "claude_folders_request");
   assert.deepEqual(ct.inputSchema.required, ["path"]);
@@ -1153,7 +1157,8 @@ test("GQ-VER: a waiting change that needs a newer orOS goes only to a device tha
   const rows = await b.st.storage.list({ prefix: "q:" });
   assert.equal(rows.get("q:" + r1.change_id).mv, 84500, "the folder question needs 8.45.00");
   assert.equal(rows.get("q:" + r2.change_id).mv, undefined);
-  const cqs = () => sock.sent.map((x) => { try { return JSON.parse(x); } catch (e) { return {}; } }).filter((o) => Array.isArray(o.cq));
+  // GATE-NOW: budget_add (no version needed) is offered at once; only the folder question counts here
+  const cqs = () => sock.sent.map((x) => { try { return JSON.parse(x); } catch (e) { return {}; } }).filter((o) => Array.isArray(o.cq) && o.cq.some((x) => x.id === r1.change_id));
   await b.box.webSocketMessage(sock, "ver:8.44.01");
   assert.equal(cqs().length, 0, "an older orOS is not offered it");
   await b.box.sendHeld([sock]);

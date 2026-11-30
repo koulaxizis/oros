@@ -933,8 +933,13 @@
     if (!a._sc) { a._sc = {}; for (var k in a) if (k !== "_sc" && Object.prototype.hasOwnProperty.call(a, k)) a._sc[k] = a[k]; a._sc.size = a.size * 0.78; a._sc.track = (a.track || 0) + 25; delete a._sc.sc; }
     return a._sc;
   }
+  // E4 (Chris 2026-11-29): an accent that goes on the first of two
+  // vowels that would otherwise read as one sound leaves a dialytika on
+  // the second (τσάι → ΤΣΑΪ, κοροΐδο stays ΚΟΡΟΪΔΟ, Ελένη → ΕΛΕΝΗ)
+  function capsText(t) { return caseOf(CAPS, t); }
   function caseOf(a, t) {
     if (!a.caps) return t;
+    t = t.replace(/([ΆΈΌΎάέόύ])([ιΙ])/g, "$1ϊ").replace(/([ΆΈΉάέή])([υΥ])/g, "$1ϋ");
     return t.replace(/[\u1F00-\u1FFF]/g, polyCap).replace(/[ΐΰ]/g, function (c) { return TONOS[c]; }).toUpperCase().replace(/[ΆΈΉΊΌΎΏ]/g, function (c) { return TONOS[c]; });
   }
 
@@ -2044,7 +2049,7 @@
     registerFamily: registerFamily, setFetcher: setFetcher, generation: generation, unicodeRange: unicodeRange,
     parseTTF: parseTTF, register: register, load: load, isLoaded: isLoaded, setBaseUrl: setBaseUrl,
     fontBase64: fontBase64, faceParts: faceParts, metrics: metrics, measure: measure, ascent: ascent, descent: descent,
-    resolvePs: resolvePs, resolveCs: resolveCs, runAttrs: runAttrs, byId: byId,
+    resolvePs: resolvePs, resolveCs: resolveCs, capsText: capsText, runAttrs: runAttrs, byId: byId,
     nestRuns: nestRuns, grepRuns: function (runs, rules) { var g = grepOf(rules); return g ? cutRuns(runs, grepCuts(textOfRuns(runs), g)) : runs; }, layoutChain: layoutChain, freeSegments: freeSegments, missingGlyphs: missingGlyphs, collate: collate, sortKey: sortKey, plainText: plainText, hasText: hasText, hyphenGreek: hyphenGreek,
     LIST_FORMATS: Object.keys(LIST_FMT), listLabel: listLabel, listLabels: listLabels, notesOf: notesOf, greekNum: greekNum
   };

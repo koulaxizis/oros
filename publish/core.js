@@ -7,7 +7,7 @@
 //   { ver: 1,
 //     titles: [{ id, m, t, sub, ser, sn, st, rel "YYYY-MM-DD"|"", lang,
 //                ppl: [{ r, n, crm? }], fmts: [{ id, k, isbn, price,
-//                pages, w, h, sp, wt, bind, paper, dur, note }],
+//                pages, w, h, sp, sht (paper per sheet, mm), wt, bind, paper, dur, note }],
 //                blurb, bio, kw, notes, cov, plan?, roy? }],
 //                roy (wave P6): royalty terms [{ id, n, pct, base
 //                "list"|"net", k "" | format kind, adv }]
@@ -257,7 +257,7 @@
     var out = {
       id: raw.id, k: oneOf(raw.k, FMT_KINDS, "pb"), isbn: pi.ok ? pi.isbn : "",
       price: num(raw.price, 0, 1e6, 2), pages: num(raw.pages, 0, 100000, 0),
-      w: num(raw.w, 0, 2000, 1), h: num(raw.h, 0, 2000, 1), sp: num(raw.sp, 0, 500, 1),
+      w: num(raw.w, 0, 2000, 1), h: num(raw.h, 0, 2000, 1), sp: num(raw.sp, 0, 500, 1), sht: num(raw.sht, 0, 1, 3),
       wt: num(raw.wt, 0, 100000, 0), bind: line(raw.bind, 60), paper: line(raw.paper, 80),
       dur: num(raw.dur, 0, 100000, 0), note: line(raw.note, 200)
     };

@@ -1,5 +1,5 @@
 // ============================================================
-// orOS — widgets.js (desktop widgets, v1.6.0)
+// orOS — widgets.js (desktop widgets, v1.7.0)
 // ------------------------------------------------------------
 // A shell component, like launcher.js and qsettings.js: it runs IN the
 // shell document and keeps its own device-local storage. shell.js calls
@@ -17,7 +17,9 @@
 //     Live), Previous / Play-Pause / Next and a small light (vizkit.js
 //     bars) that moves with the sound; "Hide the light" in the card's
 //     menu (device-local oros-wg-light "0"). The light listens only
-//     while the desktop shows and never restarts a stream.
+//     while the desktop shows and never restarts a stream. Since 1.7.0
+//     (COVERTINT-1) it takes the cover's colours (the shell's mediaTint,
+//     contrast checked there), none under high contrast or Sensitive work.
 //   • First steps (START-1, 1.1.0): a few first things to do, each
 //     ticked by itself from what the person has really done (a note, a
 //     task, a wallpaper, an icon pack, sync, the Assistant, installing);
@@ -46,7 +48,8 @@
 //     record as Time (oros-time-pmrun) and the same engine alarm, so
 //     Time, the smart bar's Focus card and this card always agree.
 //
-// Device-local (oros-widgets, never synced: screens differ per device):
+// oros-widgets (device-local; since LOOK-1 shared between computers by the
+// shell's "look" slice, phones keep their own):
 //   { v:1, list: ["clock","calendar",…] [, clock] }   order = list order
 //   Absent = the default: clock, calendar, today, weather on a wide
 //   screen that is not a phone; none on a phone or a narrow window.
@@ -57,7 +60,7 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.6.0";
+  var VER = "1.7.0";
   var KEY = "oros-widgets";
   var START_KEY = "oros-start";
   // First steps, in order. "install" only where the browser offers it
@@ -363,7 +366,7 @@
     ".wg-grid .wg-wd { font-size: 11px; color: var(--text-dim); padding: 4px 0; text-transform: capitalize; }",
     ".wg-grid .wg-day { min-height: 32px; font-size: 13px; padding: 0; font-variant-numeric: tabular-nums; }",
     ".wg-grid .wg-day.wg-out { color: var(--text-dim); opacity: .6; }",
-    ".wg-grid .wg-day.wg-now { background: var(--accent); color: var(--wg-on, #fff); font-weight: 800; border-radius: 50%; }",
+    ".wg-grid .wg-day.wg-now { background: var(--accent); color: var(--wg-on, var(--accent-ink, #fff)); font-weight: 800; border-radius: 50%; }",
     ".wg-list { display: flex; flex-direction: column; gap: 2px; }",
     ".wg-row { display: flex; align-items: baseline; gap: 8px; width: 100%; text-align: left; padding: 7px 6px; min-height: 40px; box-sizing: border-box; }",
     ".wg-row .wg-when { flex: none; width: 46px; font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }",
@@ -379,6 +382,11 @@
     ".wg-media { display: flex; align-items: center; gap: 8px; }",
     // WG-MEDIA-2: the big row of the player that plays
     ".wg-mbig { display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 6px; }",
+    // COVERTINT-1: the cover's colours, as a rounded panel
+    ".wg-mbig.wg-tinted { background: var(--wg-tint-bg); color: var(--text); border-radius: 14px; padding: 10px; }",
+    ".wg-mbig.wg-tinted button { color: var(--text); }",
+    ".wg-mbig.wg-tinted .wg-play { background: var(--accent); color: var(--wg-on, var(--accent-ink, #fff)); }",
+    ".wg-mbig.wg-tinted .wg-bar { background: rgba(255, 255, 255, 0.18); }",
     ".wg-mtop { display: flex; align-items: center; gap: 10px; min-width: 0; }",
     ".wg-cover { flex: none; width: 56px; height: 56px; border-radius: 10px; background: var(--accent-soft, rgba(127,127,127,.2)) center / cover no-repeat;",
     "  display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; color: var(--accent); }",
@@ -397,7 +405,7 @@
 
     ".wg-media .wg-row { flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; gap: 0; }",
     ".wg-media .wg-what { width: 100%; font-weight: 700; }",
-    ".wg-play { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--accent); color: var(--wg-on, #fff); display: inline-flex;",
+    ".wg-play { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--accent); color: var(--wg-on, var(--accent-ink, #fff)); display: inline-flex;",
     "  align-items: center; justify-content: center; }",
     ".wg-play:hover, .wg-play:focus-visible { background: var(--accent-hover, var(--accent)); }",
     ".wg-play svg { width: 18px; height: 18px; }",
@@ -409,7 +417,7 @@
     ".wg-pm-st { font-size: 12px; color: var(--text-dim); min-height: 15px; }",
     ".wg-pm-ctl { display: flex; align-items: center; gap: 6px; }",
     ".wg-pm-ctl .wg-btn { min-height: 40px; min-width: 40px; padding: 0 10px; border: 1px solid var(--border); font-size: 13px; }",
-    ".wg-pm-ctl .wg-pm-main { flex: 1; background: var(--accent); color: var(--wg-on, #fff); border-color: var(--accent); font-weight: 700; }",
+    ".wg-pm-ctl .wg-pm-main { flex: 1; background: var(--accent); color: var(--wg-on, var(--accent-ink, #fff)); border-color: var(--accent); font-weight: 700; }",
     ".wg-pm-ctl .wg-btn:disabled { opacity: .35; cursor: default; }",
     ".wg-sync { display: flex; align-items: center; gap: 10px; }",
     ".wg-sync .wg-what { flex: 1; font-size: 14px; }",
@@ -428,7 +436,7 @@
     ".wg-step .wg-chk { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); box-sizing: border-box;",
     "  display: inline-flex; align-items: center; justify-content: center; }",
     ".wg-step .wg-chk svg { width: 14px; height: 14px; }",
-    ".wg-step.wg-ok .wg-chk { background: var(--accent); border-color: var(--accent); color: var(--wg-on, #fff); }",
+    ".wg-step.wg-ok .wg-chk { background: var(--accent); border-color: var(--accent); color: var(--wg-on, var(--accent-ink, #fff)); }",
     ".wg-step.wg-ok .wg-what { color: var(--text-dim); }",
     ".wg-start-foot { display: flex; align-items: center; gap: 8px; padding: 6px 6px 0; }",
     ".wg-start-foot span { flex: 1; font-size: 12px; color: var(--text-dim); }",
@@ -453,7 +461,7 @@
     "  background: var(--bg); color: var(--text); font: inherit; margin-bottom: 8px; }",
     ".wg-gal-seg { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; }",
     ".wg-gal-seg .wg-btn { min-height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; font-size: 13px; }",
-    ".wg-gal-seg .wg-btn[aria-pressed=\"true\"] { background: var(--accent); color: var(--wg-on, #fff); border-color: var(--accent); }",
+    ".wg-gal-seg .wg-btn[aria-pressed=\"true\"] { background: var(--accent); color: var(--wg-on, var(--accent-ink, #fff)); border-color: var(--accent); }",
     ".wg-gal { overflow-y: auto; min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 2px; }",
     ".wg-gi { display: flex; gap: 12px; align-items: center; padding: 8px; border: 1px solid var(--border); border-radius: 14px; }",
     ".wg-gi.wg-gon { border-color: var(--accent); }",
@@ -474,7 +482,7 @@
     ".wg-ga .wg-btn:disabled { opacity: .3; cursor: default; }",
     "@media (max-width: 480px) { .wg-gi { flex-direction: column; align-items: stretch; } .wg-prev { flex-basis: auto; max-height: 100px; } }",
     ".wg-dlg-foot { display: flex; justify-content: flex-end; margin-top: 12px; }",
-    ".wg-dlg-foot .wg-btn { padding: 8px 16px; min-height: 40px; background: var(--accent); color: var(--wg-on, #fff); font-weight: 700; }"
+    ".wg-dlg-foot .wg-btn { padding: 8px 16px; min-height: 40px; background: var(--accent); color: var(--wg-on, var(--accent-ink, #fff)); font-weight: 700; }"
   ].join("\n");
 
   var SV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
@@ -1166,7 +1174,7 @@
           rowEl.appendChild(p2);
           b.appendChild(rowEl);
         });
-        c.mp = { cov: cov, art: "", pr: pr, cur: cur, len: len, cv: cv, playing: !!main.playing };
+        c.mp = { cov: cov, art: "", pr: pr, cur: cur, len: len, cv: cv, playing: !!main.playing, big: big, tint: "" };
         if (cv) mediaLightStart(c);
       });
       // In place, every paint: the cover once it is known, the progress.
@@ -1177,6 +1185,16 @@
         mp.art = art;
         mp.cov.style.backgroundImage = art ? 'url("' + art.replace(/["\\\n\r]/g, "") + '")' : "";
         mp.cov.classList.toggle("wg-cover-img", !!art);
+      }
+      // COVERTINT-1: the player takes the cover's colours (contrast checked in the shell)
+      var tn = call(function () { return host.mediaTint ? host.mediaTint(main.title) : null; });
+      tn = tn && typeof tn.bg === "string" ? tn : null;
+      if ((tn ? tn.bg + tn.tint : "") !== mp.tint) {
+        mp.tint = tn ? tn.bg + tn.tint : "";
+        [["--wg-tint-bg", "bg"], ["--text", "ink"], ["--text-dim", "dim"], ["--accent", "tint"], ["--wg-on", "tintInk"], ["--accent-soft", "soft"], ["--border", "border"]].forEach(function (v) {
+          if (tn) mp.big.style.setProperty(v[0], tn[v[1]]); else mp.big.style.removeProperty(v[0]);
+        });
+        mp.big.classList.toggle("wg-tinted", !!tn);
       }
       if (mp.pr) {
         var d = +main.dur || 0, at = Math.max(0, Math.min(d, +main.pos || 0));

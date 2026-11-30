@@ -2,6 +2,7 @@
 // own; the Gate reads the synced document files from the orOS disk.
 "use strict";
 const test = require("node:test");
+test.before(async () => { (await import("../relay/gate.js")).GATE_LIMITS.liveMs = 0; }); // GATE-LIVE: closed answers at once here (tests/gate-live.test.js tests the wait)
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
@@ -119,10 +120,10 @@ test("GL-2: Layout's proofs and PDFs are readable with Layout allowed", () => {
 test("GL-5: gate_tools lists every tool now, gate_call is not in its own list", async () => {
   const R = await import("../relay/gate.js");
   const all = JSON.parse(R.gateToolsText(R.TOOLS));
-  assert.ok(all.tools.some((t) => t.name === "local_folders_request"));
+  assert.ok(all.tools.some((t) => t.name === "claude_folders_request"));
   assert.ok(!all.tools.some((t) => R.META_TOOLS.indexOf(t.name) >= 0));
-  const one = JSON.parse(R.gateToolsText(R.TOOLS, "local_folders_request"));
-  assert.equal(one.name, "local_folders_request");
+  const one = JSON.parse(R.gateToolsText(R.TOOLS, "claude_folders_request"));
+  assert.equal(one.name, "claude_folders_request");
   assert.ok(one.inputSchema && one.inputSchema.properties);
   assert.equal(R.gateToolsText(R.TOOLS, "nope"), "");
   const rel = fs.readFileSync(path.join(__dirname, "..", "relay/gate.js"), "utf8");

@@ -6,6 +6,7 @@
 // reached it.
 // Run: node --test tests/
 const test = require("node:test");
+test.before(async () => { (await import("../relay/gate.js")).GATE_LIMITS.liveMs = 0; }); // GATE-LIVE: closed answers at once here (tests/gate-live.test.js tests the wait)
 const assert = require("node:assert/strict");
 const fs = require("fs"), path = require("path");
 let G;
@@ -28,7 +29,7 @@ test("a waiting folder question is listed, with what it asks", () => {
   assert.match(G.pendNote(old, null), /h4JHDUiImtbuAmij/);
   // with orOS open: change_history gets the questions still waiting
   const w = G.folderWaitNote(pend);
-  assert.match(w, /Questions waiting for the owner's answer on an orOS screen/);
+  assert.match(w, /Questions waiting for the owner's answer \(orOS › Settings › Connected services › orOS Gate › Waiting approvals/);   // GATE-INBOX
   assert.equal(JSON.parse(w.split("\n").pop()).waiting_questions.length, 2);
   assert.equal(G.folderWaitNote(G.pendingOf([{ id: "bbbbbbbbbbbbbbbb", n: "kanban_add_cards", a: {}, t: T }], [])), "");
 });
@@ -59,9 +60,10 @@ test("every answer with orOS closed names the gate and the last device", () => {
 test("the device keeps an unanswered folder question as a notice", () => {
   const dev = fs.readFileSync(path.join(__dirname, "..", "gate", "gate.js"), "utf8");
   assert.match(dev, /askNotice\("disk", CF\.show\(path\), how\)/);
-  assert.match(dev, /askNotice\("pc", typed, how\)/);
-  assert.match(dev, /deepLink: "gate:asks", ttlDays: 30/);
+  // GATE-INBOX: one grouped notice for all waiting questions (gate.wait.*), not one per folder
+  assert.match(dev, /deepLink: "gate:asks", ttlDays: 14/);
   const T1 = fs.readFileSync(path.join(__dirname, "..", "translations.js"), "utf8");
   assert.equal((T1.match(/"gate\.ask\.noteBody":/g) || []).length, 2);
+  assert.equal((T1.match(/"gate\.wait\.note":/g) || []).length, 2);
   assert.match(fs.readFileSync(path.join(__dirname, "..", "i18n", "de", "shell.js"), "utf8"), /"gate\.ask\.noteBody":/);
 });

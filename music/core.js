@@ -573,6 +573,13 @@
   //   user's own server is { k "sv:…", s "sv", sh server id, ii item id
   //   on that server, ai? / ri? album / artist id, ca? cover id }: no
   //   address (it needs the login, which stays on the device).
+  //   Since MU-EMB (2026-11-27): "em" is an album or song of Bandcamp
+  //   or SoundCloud that plays in the service's own player inside Music
+  //   (never through the shell's audio): { k "em:…", s "em", u its page
+  //   (https, canonical form, see embedUrl), vi "sc" | "album" | "track",
+  //   ai Bandcamp's numeric id (Bandcamp only), art? https cover on the
+  //   service's image host }. No licence, never offline, never queued.
+  //   An older device keeps the key, title and artist only.
   //   Since wave 6a (artists.js): fa: [follow] = artists the person
   //   follows, follow = { k MusicBrainz artist id, m, on 1|0, n name,
   //   im? https photo }. Merged like likes (newest m per k, tie: larger
@@ -628,6 +635,7 @@
   }
   function remote(r, o) {
     if (r.s === "sv") return server(r, o);
+    if (r.s === "em") return embedRef(r, o);
     if (!SRC_RE.test(r.s) || r.k.slice(0, 3) !== r.s + ":" || !httpsUrl(r.u)) return o;
     o.s = r.s; o.u = r.u;
     if (httpsUrl(r.pg)) o.pg = r.pg;
@@ -1018,6 +1026,233 @@
   // screen (servers.js coverUrl), never kept in the queue.
   function itemOf(r) { var o = refOf(r); if (r.p) o.p = r.p; if (r.u && r.s !== "sv") o.u = r.u; if (r.art && r.s !== "sv") o.art = r.art; return o; }
   function isRemote(r) { return !!(r && r.s && SRC_RE.test(r.s) && httpsUrl(r.u)); }
+  // ---------- Bandcamp / SoundCloud players (MU-EMB) ----------
+  // Neither service lets other apps stream its audio: Bandcamp has no
+  // public API and SoundCloud gives API keys only with a paid plan. Both
+  // allow their own embedded players, so a link the person pastes plays
+  // in that player, inside Music. Only these address shapes are taken;
+  // everything else is refused (no custom domains, no short links).
+  var SC_RESERVED = /^(tracks|sets|albums|likes|reposts|popular-tracks|following|followers|comments|spotlight|playlists|toptracks)$/;
+  // -> { kind "sc" | "bc", vi "sc" | "album" | "track", u canonical https page } | null
+  function embedUrl(u) {
+    if (typeof u !== "string" || u.length > 1000) return null;
+    var b = u.trim().split(/[?#]/)[0].replace(/\/+$/, ""), m;
+    m = /^https?:\/\/(?:www\.|m\.)?soundcloud\.com\/([A-Za-z0-9_-]{1,100})\/(sets\/)?([A-Za-z0-9_-]{1,200})$/i.exec(b);
+    if (m && !/^(discover|search|you|pages|stream|upload|charts|messages|notifications|settings|people|terms-of-use|imprint)$/i.test(m[1]) && (m[2] || !SC_RESERVED.test(m[3]))) {
+      return { kind: "sc", vi: "sc", u: "https://soundcloud.com/" + m[1] + "/" + (m[2] ? "sets/" : "") + m[3] };
+    }
+    // An artist's own page (MU-EMB2): the widget plays its songs.
+    m = /^https?:\/\/(?:www\.|m\.)?soundcloud\.com\/([A-Za-z0-9_-]{1,100})$/i.exec(b);
+    if (m && !/^(discover|search|you|pages|stream|upload|charts|messages|notifications|settings|people|terms-of-use|imprint|oembed|mobile|login|signin|signup|logout|jobs|press|creators|pro|go|connect|apps|feed|home|tags|tracks|sets|playlists)$/i.test(m[1])) {
+      return { kind: "sc", vi: "sc", u: "https://soundcloud.com/" + m[1] };
+    }
+    m = /^https?:\/\/([a-z0-9][a-z0-9-]{0,62})\.bandcamp\.com\/(album|track)\/([a-z0-9][a-z0-9-]{0,199})$/i.exec(b);
+    if (m && !/^(www|daily|blog|get|f\d*|s\d*)$/i.test(m[1])) {
+      return { kind: "bc", vi: m[2].toLowerCase(), u: "https://" + m[1].toLowerCase() + ".bandcamp.com/" + m[2].toLowerCase() + "/" + m[3].toLowerCase() };
+    }
+    return null;
+  }
+  var EM_ART = /^https:\/\/([a-z0-9]+\.sndcdn\.com|f\d\.bcbits\.com)\/[A-Za-z0-9._\/-]{1,300}$/;
+  function embedRef(r, o) {
+    var e = embedUrl(r.u);
+    if (!e || r.k.slice(0, 3) !== "em:" || r.vi !== e.vi) return o;
+    if (e.kind === "bc" && !(typeof r.ai === "string" && /^\d{1,15}$/.test(r.ai))) return o;
+    o.s = "em"; o.u = e.u; o.vi = e.vi;
+    if (e.kind === "bc") o.ai = r.ai;
+    if (typeof r.art === "string" && EM_ART.test(r.art)) o.art = r.art;
+    return o;
+  }
+  function isEmbed(r) { return !!(r && r.s === "em" && embedRef(r, { k: r.k }).s === "em"); }
+  function embedKind(r) { return r && r.vi === "sc" ? "sc" : "bc"; }
+  function deEnt(s) {
+    return String(s).replace(/&quot;/g, '"').replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ")
+      .replace(/&#(\d{1,7});/g, function (x, n) { n = +n; return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : ""; })
+      .replace(/&amp;/g, "&");
+  }
+  function metaOf(html, prop) {
+    var re = new RegExp('<meta\\s+(?:property|name)="' + prop.replace(/[.:]/g, "\\$&") + '"\\s+content="([^"]{0,2000})"', "i");
+    var m = re.exec(html);
+    if (!m) { re = new RegExp('<meta\\s+content="([^"]{0,2000})"\\s+(?:property|name)="' + prop.replace(/[.:]/g, "\\$&") + '"', "i"); m = re.exec(html); }
+    return m ? deEnt(m[1]) : "";
+  }
+  // A Bandcamp album or song page (HTML, read through the relay) ->
+  // the ref, or null. Reads only the page's own embed id and its
+  // title, artist and cover meta tags.
+  function bcParse(html, pageUrl) {
+    var e = embedUrl(pageUrl);
+    if (!e || e.kind !== "bc" || typeof html !== "string") return null;
+    var id = "", props = metaOf(html, "bc-page-properties");
+    try { var j = JSON.parse(props); if (j && /^[at]$/.test(j.item_type) && /^\d{1,15}$/.test(String(j.item_id)) && (j.item_type === "a") === (e.vi === "album")) id = String(j.item_id); } catch (x) {}
+    if (!id) { var v = /EmbeddedPlayer\/(?:v=2\/)?(album|track)=(\d{1,15})/.exec(metaOf(html, "og:video") || ""); if (v && v[1] === e.vi) id = v[2]; }
+    if (!id) return null;
+    var title = clean(metaOf(html, "og:title")), t0 = title, a = "";
+    var by = /^(.*), by (.+)$/.exec(title);
+    if (by) { t0 = by[1]; a = by[2]; }
+    var r = { k: "em:" + hash(e.u), s: "em", u: e.u, vi: e.vi, ai: id, t: clean(t0) || "?", a: clean(a) };
+    if (e.vi === "album") r.al = r.t;
+    var art = metaOf(html, "og:image");
+    if (EM_ART.test(art)) r.art = art;
+    return normRef(r);
+  }
+  // SoundCloud's oEmbed answer (JSON) -> the ref, or null.
+  function scParse(j, pageUrl) {
+    var e = embedUrl(pageUrl);
+    if (!e || e.kind !== "sc" || !j || typeof j !== "object" || j.provider_name !== "SoundCloud") return null;
+    var a = clean(j.author_name), t0 = clean(j.title);
+    var suf = a ? " by " + a : "";
+    if (suf && t0.length > suf.length && t0.slice(-suf.length) === suf) t0 = t0.slice(0, -suf.length);
+    var r = { k: "em:" + hash(e.u), s: "em", u: e.u, vi: "sc", t: t0 || e.u.split("/").pop(), a: a };
+    if (typeof j.thumbnail_url === "string" && EM_ART.test(j.thumbnail_url)) r.art = j.thumbnail_url;
+    return normRef(r);
+  }
+  // A ref from the address alone (when the details cannot be read):
+  // SoundCloud only, since a Bandcamp player needs the page's id.
+  function scBare(pageUrl) {
+    var e = embedUrl(pageUrl);
+    if (!e || e.kind !== "sc") return null;
+    var p = e.u.split("/");
+    return normRef({ k: "em:" + hash(e.u), s: "em", u: e.u, vi: "sc", t: p.pop().replace(/-/g, " "), a: p[3] });
+  }
+  // MU-EMB3: a name typed in Search -> the addresses a band of that
+  // name would have (name.bandcamp.com, soundcloud.com/name): the name
+  // run together, and with hyphens when it has several words. Neither
+  // service can be searched, so only these exact addresses are tried.
+  function nameSlugs(q) {
+    if (typeof q !== "string") return [];
+    q = q.trim();
+    if (q.length < 2 || q.length > 60 || /[\/:@]/.test(q)) return [];
+    var w = fold(q).replace(/&/g, " and ").split(/[^a-z0-9]+/).filter(Boolean);
+    if (!w.length || w.length > 6) return [];
+    var out = [w.join("")];
+    if (w.length > 1) out.push(w.join("-"));
+    return out.filter(function (x, i) { return x.length >= 2 && x.length <= 63 && out.indexOf(x) === i; });
+  }
+  // More addresses to try when the exact name has no page (MU-EMB3b):
+  // "the" added or dropped, and the usual endings (band, music, official).
+  function nameMore(q) {
+    var ex = nameSlugs(q);
+    if (!ex.length) return [];
+    var w = fold(q).replace(/&/g, " and ").split(/[^a-z0-9]+/).filter(Boolean), out = [];
+    var base = w[0] === "the" && w.length > 1 ? w.slice(1) : ["the"].concat(w);
+    out.push(base.join(""));
+    ["band", "music", "official"].forEach(function (x) { if (w[w.length - 1] !== x) out.push(w.join("") + x); });
+    return out.filter(function (x, i) { return x.length >= 2 && x.length <= 63 && ex.indexOf(x) < 0 && out.indexOf(x) === i; });
+  }
+  // A page found under another address belongs to the artist only when
+  // its name, letters and digits only, is the typed name (or with "the").
+  function sameName(a, q) {
+    var k = function (x) { return fold(String(x || "")).replace(/&/g, "and").replace(/^the\s+/, "").replace(/[^a-z0-9]+/g, ""); };
+    return !!k(q) && k(a) === k(q);
+  }
+  // Wikidata (CC0) keeps an artist's Bandcamp (P3283) and SoundCloud
+  // (P3040) ids, even when they differ from the name.
+  var WD_API = "https://www.wikidata.org/w/api.php?";
+  function wdFindUrl(q, lang) {
+    if (!nameSlugs(q).length) return "";
+    return WD_API + "action=wbsearchentities&type=item&limit=7&format=json&origin=*&language=" + (/^[a-z]{2}$/.test(lang || "") ? lang : "en") + "&uselang=en&search=" + encodeURIComponent(q.trim());
+  }
+  // The search answer -> ids of the items whose label or alias is the name.
+  function wdHits(j, q) {
+    var l = j && Array.isArray(j.search) ? j.search : [], out = [];
+    l.forEach(function (x) {
+      if (!x || !/^Q[1-9]\d{0,11}$/.test(x.id || "") || out.length >= 4) return;
+      var m = x.match && x.match.text || x.label;
+      if (sameName(m, q) || sameName(x.label, q)) out.push(x.id);
+    });
+    return out;
+  }
+  function wdClaimsUrl(ids) {
+    ids = (ids || []).filter(function (x) { return /^Q[1-9]\d{0,11}$/.test(x); }).slice(0, 4);
+    return ids.length ? WD_API + "action=wbgetentities&props=claims&format=json&origin=*&ids=" + ids.join("|") : "";
+  }
+  // wbgetentities answer -> { bc: [subdomains], sc: [profile names] }, in
+  // the order of ids (the best match first).
+  function wdEmbedIds(j, ids) {
+    var out = { bc: [], sc: [] }, es = j && j.entities || {};
+    (ids || []).forEach(function (id) {
+      var c = es[id] && es[id].claims || {};
+      var vals = function (p) {
+        return (Array.isArray(c[p]) ? c[p] : []).map(function (x) {
+          var v = x && x.mainsnak && x.mainsnak.datavalue && x.mainsnak.datavalue.value;
+          return x && x.rank !== "deprecated" && typeof v === "string" ? v.trim() : "";
+        });
+      };
+      vals("P3283").forEach(function (v) { v = v.toLowerCase(); if (/^[a-z0-9][a-z0-9-]{0,62}$/.test(v) && out.bc.indexOf(v) < 0 && out.bc.length < 3) out.bc.push(v); });
+      vals("P3040").forEach(function (v) { if (/^[A-Za-z0-9_-]{1,100}$/.test(v) && embedUrl("https://soundcloud.com/" + v) && out.sc.indexOf(v) < 0 && out.sc.length < 3) out.sc.push(v); });
+    });
+    return out;
+  }
+  // A Bandcamp artist's own page (name.bandcamp.com, read once through
+  // the relay) -> { n name, u, art?, items [refs] }: every album and
+  // song in its grid, each with the player id the grid carries, so no
+  // further page is read. A page that is itself one release (an artist
+  // with one album) gives that release. Anything else -> null.
+  function bcBand(html, slug) {
+    if (typeof html !== "string" || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(slug || "")) return null;
+    var base = "https://" + slug + ".bandcamp.com";
+    var ou = metaOf(html, "og:url").split(/[?#]/)[0].replace(/\/+$/, "").toLowerCase();
+    if (ou.indexOf(base) !== 0) return null;
+    var ty = metaOf(html, "og:type"), name = clean(metaOf(html, "og:title"), 200), art = metaOf(html, "og:image");
+    var band = { n: name || slug, u: base, items: [] };
+    if (EM_ART.test(art)) band.art = art;
+    if (ty === "album" || ty === "song") {
+      var one = bcParse(html, ou);
+      if (!one) return null;
+      band.n = one.a || band.n;
+      band.items.push(one);
+      return band;
+    }
+    if (ty !== "band") return null;
+    var seen = {};
+    var add = function (vi, id, path, title, img, by) {
+      id = String(id);
+      if (!/^\d{1,15}$/.test(id) || seen[vi + id] || band.items.length >= 200) return;
+      var e = embedUrl(base + path);
+      if (!e || e.kind !== "bc" || e.vi !== vi) return;
+      var r = { k: "em:" + hash(e.u), s: "em", u: e.u, vi: vi, ai: id, t: clean(deEnt(title || ""), 200) || "?", a: clean(by || "", 200) || band.n };
+      if (vi === "album") r.al = r.t;
+      if (typeof img === "string" && EM_ART.test(img)) r.art = img;
+      r = normRef(r);
+      if (r) { seen[vi + id] = 1; band.items.push(r); }
+    };
+    var re = /<li\s+data-item-id="(album|track)-(\d{1,15})"[\s\S]{0,600}?<a\s+href="(\/(?:album|track)\/[a-z0-9-]{1,200})"[\s\S]{0,800}?<\/li>/gi, m;
+    while ((m = re.exec(html))) {
+      var blk = m[0];
+      var im = /data-original="([^"]+)"/.exec(blk) || /<img\s+src="([^"]+)"/.exec(blk);
+      var tm = /<p class="title">([\s\S]{0,600}?)<\/p>/.exec(blk);
+      var tt = tm ? tm[1].replace(/<span class="artist-override">[\s\S]*?<\/span>/g, "").replace(/<[^>]*>/g, " ") : "";
+      var bm = tm && /<span class="artist-override">([\s\S]{0,300}?)<\/span>/.exec(tm[1]);
+      add(m[1].toLowerCase(), m[2], m[3].toLowerCase(), tt, im && im[1], bm ? deEnt(bm[1].replace(/<[^>]*>/g, " ")) : "");
+    }
+    var ci = /data-client-items="([^"]{2,400000})"/.exec(html), list = null;
+    if (ci) { try { list = JSON.parse(deEnt(ci[1])); } catch (x) {} }
+    if (Array.isArray(list)) list.forEach(function (x) {
+      if (!x || (x.type !== "album" && x.type !== "track") || typeof x.page_url !== "string") return;
+      var img = /^\d{1,15}$/.test(String(x.art_id)) ? "https://f4.bcbits.com/img/a" + x.art_id + "_2.jpg" : "";
+      add(x.type, x.id, x.page_url.toLowerCase(), String(x.title || ""), img, typeof x.artist === "string" ? x.artist : "");
+    });
+    return band.items.length ? band : null;
+  }
+  function scOembedUrl(pageUrl) { return "https://soundcloud.com/oembed?format=json&url=" + encodeURIComponent(pageUrl); }
+  // The player's address. o = { dark: bool, color: "rrggbb", small: bool
+  // (a phone: a Bandcamp album without its track list, a SoundCloud
+  // playlist at a song's height) }
+  function embedSrc(r, o) {
+    o = o || {};
+    if (!isEmbed(r)) return "";
+    var col = /^[0-9a-f]{6}$/i.test(o.color || "") ? o.color.toLowerCase() : "";
+    if (r.vi === "sc") {
+      return "https://w.soundcloud.com/player/?url=" + encodeURIComponent(r.u) + (col ? "&color=%23" + col : "") +
+        "&auto_play=true&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false";
+    }
+    return "https://bandcamp.com/EmbeddedPlayer/" + r.vi + "=" + r.ai + "/size=large/bgcol=" + (o.dark ? "333333" : "ffffff") +
+      "/linkcol=" + (col || "0687f5") + "/tracklist=" + (r.vi === "album" && !o.small ? "true" : "false") + "/artwork=small/transparent=true/";
+  }
+  // A SoundCloud playlist or an artist's page lists songs, like a Bandcamp album.
+  function scList(r) { return /\/sets\//.test(r.u || "") || /^https:\/\/soundcloud\.com\/[^/]+$/.test(r.u || ""); }
+  function embedHeight(r, small) { return small ? (r.vi === "sc" ? 166 : 120) : r.vi === "sc" ? (scList(r) ? 340 : 166) : r.vi === "album" ? 400 : 120; }
+  // Only these players grow: a Bandcamp album, a SoundCloud playlist or artist page.
+  function embedGrows(r) { return !!r && (r.vi === "album" || (r.vi === "sc" && scList(r))); }
   function isServer(r) { return !!(r && r.s === "sv" && SH_RE.test(r.sh) && svId(r.ii, 1000)); }
   // Listening history on this device: { c: {k: plays}, r: [item] recent, l: {k: last ms} }
   function addPlay(h, item, now) {
@@ -1317,7 +1552,7 @@
   }
 
   var api = {
-    VERSION: "1.9.0", DATA_VER: DATA_VER, LIM: LIM, GENRES: GENRES, REPEAT: REPEAT, AUDIO_EXT: AUDIO_EXT,
+    VERSION: "1.11.0", DATA_VER: DATA_VER, LIM: LIM, GENRES: GENRES, REPEAT: REPEAT, AUDIO_EXT: AUDIO_EXT,
     clean: clean, fold: fold, hash: hash, newId: newId, decodeLegacy: decodeLegacy, looksGreek: looksGreek, utf16: utf16,
     sniffImage: sniffImage, genreName: genreName, fromName: fromName, stem: stem,
     id3Size: id3Size, parseId3v2: parseId3v2, parseId3v1: parseId3v1, mp3Duration: mp3Duration,
@@ -1331,7 +1566,7 @@
     qRepeat: qRepeat, qCycleRepeat: qCycleRepeat, qAddNext: qAddNext, qAddLast: qAddLast, qRemoveUp: qRemoveUp,
     qClearUp: qClearUp, qJump: qJump, qUpcoming: qUpcoming,
     albums: albums, artists: artists, genres: genres, folderView: folderView, sortTracks: sortTracks, search: search,
-    words: words, matches: matches, resolver: resolver, refOf: refOf, itemOf: itemOf, isRemote: isRemote, isServer: isServer, addPlay: addPlay, fmtTime: fmtTime,
+    words: words, matches: matches, resolver: resolver, refOf: refOf, itemOf: itemOf, isRemote: isRemote, isServer: isServer, embedUrl: embedUrl, isEmbed: isEmbed, embedKind: embedKind, bcParse: bcParse, scParse: scParse, scBare: scBare, scOembedUrl: scOembedUrl, nameSlugs: nameSlugs, nameMore: nameMore, sameName: sameName, wdFindUrl: wdFindUrl, wdHits: wdHits, wdClaimsUrl: wdClaimsUrl, wdEmbedIds: wdEmbedIds, bcBand: bcBand, embedSrc: embedSrc, embedHeight: embedHeight, embedGrows: embedGrows, addPlay: addPlay, fmtTime: fmtTime,
     byTrackNo: byTrackNo, collator: collator,
     parseLrc: parseLrc, lrcAt: lrcAt, lrclibPick: lrclibPick,
     EQ_HZ: EQ_HZ, EQ_PRESETS: EQ_PRESETS, SLEEP_MIN: SLEEP_MIN, normSound: normSound, rgFactor: rgFactor, eqPreamp: eqPreamp,

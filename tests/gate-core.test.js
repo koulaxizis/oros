@@ -3,6 +3,7 @@
 // amounts, extra fields) and search hits.
 // Run: node --test tests/
 const test = require("node:test");
+test.before(async () => { (await import("../relay/gate.js")).GATE_LIMITS.liveMs = 0; }); // GATE-LIVE: closed answers at once here (tests/gate-live.test.js tests the wait)
 const assert = require("node:assert/strict");
 const G = require("../gate/gate.js");
 
@@ -25,8 +26,8 @@ test("allowed: only apps set to read, never the closed list", () => {
   const offered = [{ id: "budget", name: "Budget" }, { id: "diary", name: "Diary" }, { id: "notes", name: "Notes" }, { id: "stock", name: "Stock" }];
   const ok = G.allowed(offered.concat([{ id: "passwords", name: "Passwords" }]), { budget: "read", diary: "read", notes: "off", passwords: "read" });
   assert.deepEqual(ok.map((a) => a.id), ["budget", "diary"], "a personal app the owner turned on is read; Passwords never");
-  assert.deepEqual(G.NEVER.slice().sort(), ["assistant", "passwords"]);
-  assert.deepEqual(G.SENSITIVE.slice().sort(), ["baby", "cycle", "diary", "fitness", "health", "mail", "mood"]);
+  assert.deepEqual(G.NEVER.slice().sort(), ["assistant", "mail", "passwords"]);   // GATE-NEVER2
+  assert.deepEqual(G.SENSITIVE.slice().sort(), ["baby", "cycle", "diary", "fitness", "health", "mood"]);
   assert.deepEqual(G.toolsOf("budget"), ["search_data", "read_item", "app_summary", "budget_lines"]);
   assert.deepEqual(G.toolsOf("notes"), ["search_data", "read_item", "app_summary"]);   // GATE-ACT
   assert.deepEqual(G.toolsOf("weather"), ["search_data", "read_item"]);
@@ -217,7 +218,7 @@ test("budget_write: add with names, change, delete, all or none", () => {
   assert.equal(G.budgetWrite("change", base, { id: "t2", amount: "2" }, 9, id).ok, false, "typed in another currency");
   assert.equal(G.budgetWrite("change", base, { id: "t4", note: "x" }, 9, id).ok, false, "a deleted entry");
   assert.equal(G.budgetWrite("change", base, { id: "t3" }, 9, id).ok, false, "nothing to change");
-  assert.equal(G.budgetWrite("change", { tx: [{ id: "l-pl-ab-o1", m: 1, d: "2026-12-01", a: 1, k: "i" }] }, { id: "l-pl-ab-o1", note: "x" }, 9, id).ok, false, "a shop entry");
+  assert.equal(G.budgetWrite("change", { tx: [{ id: "l-pl-ab-o1", m: 1, d: "2026-12-01", a: 1, k: "i" }] }, { id: "l-pl-ab-o1", amount: "2" }, 9, id).ok, false, "a shop entry's amount follows the shop (GATE-PL)");
 
   const del = G.budgetWrite("delete", base, { ids: ["t1", "t3"] }, 50, id);
   assert.equal(del.ok, true);
@@ -265,7 +266,7 @@ test("write rules: only write level, unless the owner paused changes (one rule, 
   assert.equal(G.canWrite({ notes: "write" }, 2000, "notes", 1000), false, "paused");
   assert.equal(G.canWrite({ fitness: "write" }, 0, "fitness", 1000), false, "personal apps are read only");
   G.SENSITIVE.forEach((id) => { assert.equal(G.writable(id), false, id); assert.equal(G.lvFrom({ [id]: "write" })[id], "read", id); });
-  assert.deepEqual(G.lvFrom({ passwords: "read", assistant: "read", mail: "read" }), { mail: "read" });
+  assert.deepEqual(G.lvFrom({ passwords: "read", assistant: "read", mail: "read", diary: "read" }), { diary: "read" }, "GATE-NEVER2: Mail is never offered, also from a stored setting");
   assert.deepEqual(G.allowed([{ id: "budget" }], { budget: "write" }).map((a) => a.id), ["budget"], "write also reads");
 });
 

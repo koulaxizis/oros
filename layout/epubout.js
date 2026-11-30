@@ -19,6 +19,8 @@
   var EP_LAYOUT = { reflowable: 0, fixed: 1, pictures: 2 };
   function epubDocFor(rq) {
     var live = LY.data().docs.filter(function (d) { return !d.del && !M.needsNewer(d); });
+    // E6: edition export names the document by its id
+    if (typeof rq.id === "string" && rq.id) return live.filter(function (d) { return d.id === rq.id; })[0] || null;
     var want = typeof rq.doc === "string" ? rq.doc.replace(/\s+/g, " ").trim().toLowerCase().slice(0, 200) : "";
     if (want) {
       var eq = live.filter(function (d) { return LY.docTitle(d).toLowerCase() === want; });
