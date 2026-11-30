@@ -121,7 +121,7 @@
   function stopRun(by) { if (run && run.stop) run.stop(by); }
   var PRO_ASYNC = { images: 1, bleedfill: 1, thumbs: 1, addfont: 1, placepage: 1, place: 1 };
   // defstyle with a font Layout must look up (the disk, Fontsource)
-  function slowStep(st) { return PRO_ASYNC[st.op] || (st.op === "picture" && !!st.path) || ((st.op === "defstyle" || st.op === "masterfield") && st.font && window.LayoutPro && !window.LayoutPro.fontFor({ setup: {} }, st.font)); }
+  function slowStep(st) { return PRO_ASYNC[st.op] || (st.op === "edition" && st.act === "export") || (st.op === "picture" && !!st.path) || ((st.op === "defstyle" || st.op === "masterfield") && st.font && window.LayoutPro && !window.LayoutPro.fontFor({ setup: {} }, st.font)); }
   function edit(rq) {
     var key = rq && typeof rq.key === "string" ? rq.key : "";
     var chk = C.check(rq && rq.steps);

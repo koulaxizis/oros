@@ -317,7 +317,7 @@
       if (!doc || !Array.isArray(ED.pf) || ED.master) return;
       var pos = {};
       M.pagesInOrder(doc).forEach(function (p, i) { pos[p.id] = i + 1; });
-      var list = ED.pf.slice(0, 200).map(function (x) { var o = { severity: x.sev, problem: x.code }; if (x.id) o.frame = x.id; if (pos[x.pg]) o.page = pos[x.pg]; return o; });
+      var list = ED.pf.slice(0, 200).map(function (x) { var o = { severity: x.sev, problem: x.code }; if (x.id) o.frame = x.id; if (pos[x.pg]) o.page = pos[x.pg]; if (x.chars) o.chars = String(x.chars).slice(0, 60); if (x.n) o.value = x.n; if (x.m) o.limit = x.m; return o; });
       try {
         var all = JSON.parse(localStorage.getItem("oros-layout-pf") || "{}") || {};
         all[doc.id] = { at: Date.now(), m: doc.m, n: ED.pf.length, list: list };

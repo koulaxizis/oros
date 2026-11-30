@@ -417,6 +417,15 @@
     if (opts.fonts) o.fonts_in_use = opts.fonts;
     if (opts.problems) o.preflight = opts.problems;
     if (opts.livePf) o.preflight_now = opts.livePf;
+    // E6: language, the linked Publishing title, editions, print checks
+    var lgx = x.lang || "";
+    o.language = lgx || (Out() && Out().lang(doc, pubTitles(opts.pub).filter(function (t0) { return t0.id === x.pub; })[0] || null)) || "";
+    if (!lgx && o.language) o.language_from = "publishing_title";
+    if (x.pub) { var pt = pubTitles(opts.pub).filter(function (t0) { return t0.id === x.pub; })[0]; o.publishing_title = pt ? pt.t || "" : "(not on this device)"; }
+    o.bleed_sides_mm = { top: mm(b.t), bottom: mm(b.b), inside: mm(b.i), outside: mm(b.o) };
+    o.editions = editionsOut(doc, opts.docs, opts.pub);
+    o.print_checks = printChecksOut(doc, opts.livePf);
+    o.swatches.forEach(function (e, i) { var w = doc.swatches[i]; if (w && w.ext && w.ext.op) e.overprint = true; });
     if (opts.lastExport) o.last_export = opts.lastExport;
     // E2: each barcode with its ISBN, price code, place and size (its group's box)
     var bcs = [];
@@ -1857,7 +1866,236 @@
     return o;
   }
 
-  var api = { addShape: addShape, gradOf: gradOf, lookOf: lookOf, isbnOk: isbnOk, placeBarcode: placeBarcode, pubIsbn: pubIsbn, barcodeW: barcodeW, BC_MIN: BC_MIN, spellWords: spellWords, docDict: docDict, setComment: setComment, commentsOf: commentsOf, settleChanges: settleChanges, restoreInto: restoreInto, versionsList: versionsList, versionPick: versionPick, versionCompare: versionCompare, reviewOut: reviewOut,
+  // ---------- E6 (Chris 2026-11-29): setup, overprint, editions ----------
+  function Out() { return node ? require("./outprof.js") : root.LY_OUT; }
+  function Rp() { return Rd(); }
+  // the live Publishing titles of data (oros-publish-data), tombs out
+  function pubTitles(data) {
+    if (!data || !Array.isArray(data.titles)) return [];
+    var tombs = data.tombs || {};
+    return data.titles.filter(function (x) { return x && x.id && !(tombs[x.id] >= x.m); });
+  }
+  // a title by its name: the same name, else the only one that holds it
+  function titleNamed(data, v) {
+    var k = String(v || "").replace(/\s+/g, " ").trim().toLocaleLowerCase(), live = pubTitles(data);
+    if (!k) return null;
+    var eq = live.filter(function (x) { return String(x.t || "").replace(/\s+/g, " ").trim().toLocaleLowerCase() === k; });
+    if (eq.length) return eq[0];
+    var part = live.filter(function (x) { return String(x.t || "").toLocaleLowerCase().indexOf(k) >= 0; });
+    return part.length === 1 ? part[0] : null;
+  }
+  // setup: language (a BCP 47 code, auto = from the Publishing title),
+  // publishing_title (a title's name, none = no link), the bleed per
+  // side in mm (-1 = as it is; all four the same keeps one bleed). → 0|1
+  function setSetup(doc, st, now, data, notes) {
+    var s = doc.setup, ext = Object.assign({}, s.ext || {});
+    var before = JSON.stringify([ext.lang, ext.pub, ext.bl, s.bleed]);
+    if (st.language === "auto") delete ext.lang;
+    else if (st.language) ext.lang = st.language;
+    if (st.publishing_title === "none") delete ext.pub;
+    else if (st.publishing_title) {
+      var tt = titleNamed(data, st.publishing_title);
+      if (tt) ext.pub = tt.id; else if (notes && notes.indexOf("noTitle") < 0) notes.push("noTitle");
+    }
+    var sides = { bleed_top: "t", bleed_bottom: "b", bleed_inside: "i", bleed_outside: "o" };
+    if (Object.keys(sides).some(function (k) { return st[k] >= 0; })) {
+      var cur = M.bleeds(doc, "R"), bl = { t: cur.t, b: cur.b, i: cur.i, o: cur.o };
+      Object.keys(sides).forEach(function (k) { if (st[k] >= 0) bl[sides[k]] = r3(st[k] * MM); });
+      if (bl.t === bl.b && bl.t === bl.i && bl.t === bl.o) { s.bleed = bl.t; delete ext.bl; }
+      else ext.bl = bl;
+    }
+    if (Object.keys(ext).length) s.ext = ext; else delete s.ext;
+    if (JSON.stringify([ext.lang, ext.pub, ext.bl, s.bleed]) === before) return 0;
+    doc.m = Math.max(now, (doc.m || 0) + 1);
+    return 1;
+  }
+  // overprint: the swatches `swatch` (names, comma-separated) or the
+  // colours of the frames `frame` overprint (on) or knock out (off);
+  // the PDF decides overprint by colour, so a frame's colour overprints
+  // everywhere it is used (note opBySwatch names them). black on|off:
+  // 100 % black overprints (setup.ext.pf.bop, on by default). → number
+  function setOverprint(doc, st, now, notes) {
+    var n = 0, want = st.state === "on", ids = {}, names = [];
+    function add(id) { if (id && !ids[id]) { ids[id] = 1; } }
+    if (st.swatch) String(st.swatch).split(",").forEach(function (v) {
+      var w = styleNamed(doc.swatches || [], v.trim());
+      if (w) add(w.id); else if (notes && notes.indexOf("noSwatch") < 0) notes.push("noSwatch");
+    });
+    if (st.frame) String(st.frame).split(/[\s,]+/).filter(Boolean).forEach(function (fid) {
+      var it = M.find(doc.items, fid);
+      if (!it) { if (notes && notes.indexOf("noFrame") < 0) notes.push("noFrame"); return; }
+      if (it.t !== "line") add(it.fill);
+      if (it.stroke && it.sw > 0) add(it.stroke);
+      if (it.gr && it.gr.st) it.gr.st.forEach(function (g) { add(g[1]); });
+    });
+    Object.keys(ids).forEach(function (id) {
+      var w = M.find(doc.swatches || [], id);
+      if (!w) return;
+      var white = w.mode === "cmyk" ? w.v[0] + w.v[1] + w.v[2] + w.v[3] < 0.5 : w.v[0] === 255 && w.v[1] === 255 && w.v[2] === 255;
+      if (want && white) { if (notes && notes.indexOf("opWhite") < 0) notes.push("opWhite"); return; }
+      names.push(nameOf(w.name) || w.id);
+      var on = !!(w.ext && w.ext.op);
+      if (on === want) return;
+      var x = Object.assign({}, w.ext || {});
+      if (want) x.op = 1; else delete x.op;
+      if (Object.keys(x).length) w.ext = x; else delete w.ext;
+      M.touch(w, now);
+      n++;
+    });
+    if (st.frame && names.length && notes) notes.push("opBySwatch: " + names.join(", "));
+    if (st.black === "on" || st.black === "off") {
+      var ext = Object.assign({}, doc.setup.ext || {}), pf = Object.assign({}, ext.pf || {});
+      var was = pf.bop !== 0;
+      if (was !== (st.black === "on")) {
+        if (st.black === "on") delete pf.bop; else pf.bop = 0;
+        if (Object.keys(pf).length) ext.pf = pf; else delete ext.pf;
+        if (Object.keys(ext).length) doc.setup.ext = ext; else delete doc.setup.ext;
+        doc.m = Math.max(now, (doc.m || 0) + 1);
+        n++;
+      }
+    }
+    return n;
+  }
+  // "1-2,5" → page ids by position
+  function pageIdsAt(doc, spec) {
+    var order = M.pagesInOrder(doc), on = {};
+    String(spec || "").replace(/\s+/g, "").split(",").forEach(function (part) {
+      var m = /^(\d{1,5})(?:-(\d{1,5}))?$/.exec(part);
+      if (!m) return;
+      var a = +m[1], b = m[2] ? +m[2] : a;
+      if (b < a) { var t = a; a = b; b = t; }
+      for (var i = a; i <= b && i <= order.length; i++) on[i] = 1;
+    });
+    return order.filter(function (p, i) { return on[i + 1]; }).map(function (p) { return p.id; });
+  }
+  var ED_KIND = { print: "print", ebook: "ebook", epub: "epub" };
+  // the edition `v`: its id, its name, else the default one of that kind
+  // ("print", "ebook", "epub", or the words the Export panel shows)
+  function editionOf(list, v) {
+    var k = String(v || "").replace(/\s+/g, " ").trim().toLowerCase();
+    if (!k) return null;
+    var byId = list.filter(function (p) { return p.id === k; })[0];
+    if (byId) return byId;
+    var byName = list.filter(function (p) { return p.n && p.n.toLowerCase() === k; })[0];
+    if (byName) return byName;
+    var words = { "print pdf": "print", "pdf": "print", "e-book pdf": "ebook", "ebook pdf": "ebook", "e-book": "ebook" };
+    var kind = ED_KIND[k] || words[k];
+    return kind ? list.filter(function (p) { return p.k === kind && !p.n; })[0] || list.filter(function (p) { return p.k === kind; })[0] || null : null;
+  }
+  // edition act set|remove: one edition's settings (setup.ext.out, via
+  // outprof.js save, so the Export panel shows the same). → 0|1
+  function setEdition(doc, st, now, env, notes) {
+    var O = Out();
+    if (!O) return 0;
+    var list = O.list(doc).map(function (p) { return JSON.parse(JSON.stringify(p)); }), before = JSON.stringify(list);
+    var p = editionOf(list, st.edition);
+    function note(c) { if (notes && notes.indexOf(c) < 0) notes.push(c); }
+    if (st.act === "remove") {
+      if (!p) { note("noEdition"); return 0; }
+      list = list.filter(function (x) { return x !== p; });
+      if (!list.length) { note("lastEdition"); return 0; }
+    } else {
+      if (!p) {
+        if (!st.kind) { note("noEdition"); return 0; }
+        if (list.length >= O.MAX) { note("editionsFull"); return 0; }
+        p = { id: O.newId(list), n: String(st.edition).trim().slice(0, 60), k: st.kind, fmt: "", blank: st.kind === "print" ? 0 : 1, toc: st.kind === "epub" ? 1 : 0, q: st.kind === "print" ? "print" : "screen" };
+        if (st.kind === "print") { p.bleed = 1; p.marks = 0; p.spreads = 0; }
+        list.push(p);
+      } else if (st.kind && st.kind !== p.k) {
+        p.k = st.kind;
+        if (p.k === "print") { p.bleed = 1; p.marks = 0; p.spreads = 0; delete p.cover; } else { delete p.bleed; delete p.marks; delete p.spreads; }
+      }
+      if (st.new_name) p.n = String(st.new_name).trim().slice(0, 60);
+      var oo = function (v, k) { if (v === "on") p[k] = 1; else if (v === "off") p[k] = 0; };
+      oo(st.skip_empty, "blank"); oo(st.skip_contents, "toc");
+      if (p.k === "print") { oo(st.print_bleed, "bleed"); oo(st.print_marks, "marks"); oo(st.print_spreads, "spreads"); }
+      if (st.pictures) p.q = st.pictures;
+      if (st.skip_pages === "none") delete p.drop;
+      else if (st.skip_pages) { var ids = pageIdsAt(doc, st.skip_pages); if (ids.length) p.drop = ids; else note("noPages"); }
+      if (st.cover_doc && p.k !== "print") {
+        if (st.cover_doc === "none") delete p.cover;
+        else {
+          var k2 = norm(st.cover_doc), cd = (env.docs || []).filter(function (d) { return d && d.id !== doc.id && !d.del && Array.isArray(d.pages) && norm(d.name) === k2; })[0];
+          if (cd) p.cover = cd.id; else note("noCoverDoc");
+        }
+      }
+      if (p.k === "epub") {
+        if (st.epub_layout) { var fx = { reflowable: 0, fixed: 1, pictures: 2 }[st.epub_layout]; if (fx) p.fx = fx; else delete p.fx; }
+        if (st.epub_fonts === "on") delete p.nf; else if (st.epub_fonts === "off") p.nf = 1;
+        if (st.epub_page_list === "on") delete p.npl; else if (st.epub_page_list === "off") p.npl = 1;
+      }
+      if (st.isbn_from) {
+        var data = env.pub, t0 = data ? pubTitles(data).filter(function (x) { return x.id === (doc.setup.ext && doc.setup.ext.pub); })[0] : null;
+        if (st.isbn_from === "auto") p.fmt = "";
+        else {
+          var f = t0 && Array.isArray(t0.fmts) ? t0.fmts.filter(function (x) { return x && x.k === st.isbn_from; })[0] : null;
+          if (f) p.fmt = f.id; else note("noFormat");
+        }
+      }
+    }
+    var after = O.norm({ v: 1, list: list });
+    if (!after || JSON.stringify(after.list) === before) return 0;
+    O.save(doc.setup, after.list);
+    doc.m = Math.max(now, (doc.m || 0) + 1);
+    return 1;
+  }
+  function norm(v) { return String(v || "").replace(/\s+/g, " ").trim().toLocaleLowerCase(); }
+  // read_in_app: the editions as the Export panel shows them
+  function editionsOut(doc, docs, data) {
+    var O = Out();
+    if (!O) return [];
+    var pos = {}, kinds = { print: "print_pdf", ebook: "ebook_pdf", epub: "epub" };
+    M.pagesInOrder(doc).forEach(function (p, i) { pos[p.id] = i + 1; });
+    var t0 = pubTitles(data).filter(function (x) { return x.id === (doc.setup.ext && doc.setup.ext.pub); })[0];
+    return O.list(doc).map(function (p) {
+      var e = { id: p.id, name: p.n || "", kind: kinds[p.k], skip_empty: !!p.blank, skip_contents: !!p.toc, pictures: p.q, pages: O.pagesFor(doc, p).length };
+      if (p.drop && p.drop.length) e.skip_pages = p.drop.map(function (id) { return pos[id]; }).filter(Boolean).sort(function (a, b) { return a - b; });
+      if (p.k === "print") { e.bleed = !!p.bleed; e.marks = !!p.marks; e.spreads = !!p.spreads; }
+      if (p.cover) { var cd = (docs || []).filter(function (d) { return d && d.id === p.cover; })[0]; e.cover_doc = cd ? cd.name || cd.id : p.cover; }
+      if (p.k === "epub") { e.epub_layout = p.fx === 2 ? "pictures" : p.fx === 1 ? "fixed" : "reflowable"; e.epub_fonts = !p.nf; e.epub_page_list = !p.npl; }
+      if (p.fmt) { var f = t0 && (t0.fmts || []).filter(function (x) { return x && x.id === p.fmt; })[0]; e.isbn_from = f ? f.k + (f.isbn ? " " + f.isbn : "") : p.fmt; }
+      return e;
+    });
+  }
+  // read_in_app: the print checks that need no text layout (too much
+  // ink in a frame's colours, outlines under 0.25 pt, white that
+  // overprints), always fresh; small rich-black text and missing glyphs
+  // need Layout's own check (preflight_now)
+  function printChecksOut(doc, live) {
+    var R = Rp(), pf = R && R.pfOf ? R.pfOf(doc) : { ink: 300, bop: true }, pos = {}, out = { ink_limit_percent: pf.ink, black_overprints: !!pf.bop, too_much_ink: [], hairlines: [], white_overprints: [] };
+    M.pagesInOrder(doc).forEach(function (p, i) { pos[p.id] = i + 1; });
+    var sw = function (id) { return id ? M.find(doc.swatches || [], id) : null; };
+    doc.items.forEach(function (it) {
+      if (it.hide || !pos[it.pg]) return;
+      var cols = [];
+      if (it.t !== "line" && it.fill) cols.push(it.fill);
+      if (it.stroke && it.sw > 0) cols.push(it.stroke);
+      if (it.gr && it.gr.st) it.gr.st.forEach(function (g) { cols.push(g[1]); });
+      cols.forEach(function (id) {
+        var w = sw(id);
+        if (!w) return;
+        if (w.mode === "cmyk") {
+          var tot = w.v[0] + w.v[1] + w.v[2] + w.v[3];
+          if (tot > pf.ink + 0.5 && !out.too_much_ink.some(function (x) { return x.frame === it.id; })) out.too_much_ink.push({ frame: it.id, page: pos[it.pg], colour: nameOf(w.name) || w.id, total_percent: Math.round(tot) });
+          if (w.ext && w.ext.op && tot < 0.5) out.white_overprints.push({ frame: it.id, page: pos[it.pg] });
+        }
+      });
+      if (it.stroke && it.sw > 0 && it.sw < 0.25 - 1e-9) out.hairlines.push({ frame: it.id, page: pos[it.pg], stroke_pt: it.sw });
+    });
+    out.overprinting_colours = (doc.swatches || []).filter(function (w) { return R && R.overprints ? R.overprints(doc, w) : w.ext && w.ext.op; }).map(function (w) { return nameOf(w.name) || w.id; });
+    var lp = live && Array.isArray(live.problems) ? live.problems : null;
+    if (lp) {
+      var pick = function (code) { return lp.filter(function (x) { return x && x.problem === code; }).slice(0, 40); };
+      out.small_rich_black_text = pick("richBlack");
+      out.missing_glyphs = pick("glyph");
+      out.text_ink = pick("ink").filter(function (x) { return !out.too_much_ink.some(function (y) { return y.frame === x.frame; }); });
+      out.layout_checked = live.checked;
+      if (live.note) out.note = live.note;
+    } else out.note = (live && live.note) || "Small rich-black text and missing glyphs come from Layout's own check: open the document in Layout and read it again.";
+    return out;
+  }
+
+  var api = { setSetup: setSetup, setOverprint: setOverprint, setEdition: setEdition, editionOf: editionOf, editionsOut: editionsOut, printChecksOut: printChecksOut, titleNamed: titleNamed, pageIdsAt: pageIdsAt, addShape: addShape, gradOf: gradOf, lookOf: lookOf, isbnOk: isbnOk, placeBarcode: placeBarcode, pubIsbn: pubIsbn, barcodeW: barcodeW, BC_MIN: BC_MIN, spellWords: spellWords, docDict: docDict, setComment: setComment, commentsOf: commentsOf, settleChanges: settleChanges, restoreInto: restoreInto, versionsList: versionsList, versionPick: versionPick, versionCompare: versionCompare, reviewOut: reviewOut,
               ratioLocked: ratioLocked, sizeTyped: sizeTyped, rotSnap: rotSnap, combinePages: combinePages, combinePart: combinePart, pageCopier: pageCopier, coverSpine: coverSpine, setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, setSwatch: setSwatch, inkOf: inkOf, rotOf: rotOf, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
               fullPage: fullPage, bleedTargets: bleedTargets, needPx: needPx, applyFill: applyFill, noBleed: noBleed, outline: outline, PIC: PIC,
               styleNamed: styleNamed, defStyle: defStyle, fontFor: fontFor, fontKey: fontKey, listFont: listFont, swatchFor: swatchFor, playStyles: playStyles, parseParas: parseParas, addFrame: addFrame, modFrame: modFrame, masterField: masterField, setStory: setStory, addTable: addTable, setEffects: setEffects, clearPage: clearPage, housePages: housePages, PLAY: PLAY };

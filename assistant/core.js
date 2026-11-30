@@ -4174,7 +4174,7 @@
   // made on the device (PDF/X-4 with the print profile as its output
   // intent, or print / screen), saved under /internal/Layout/PDF/; the
   // report has the path, pages, boxes in mm, size and the preflight.
-  var PDF_PRESETS = ["print", "screen", "pdfx4"], PDF_MARKS = ["crop", "bleed", "reg", "bars", "info"];
+  var PDF_PRESETS = ["print", "screen", "pdfx4", "pdfx1a", "package"], PDF_MARKS = ["crop", "bleed", "reg", "bars", "info"];
   // GATE-PL10 (Chris 2026-11-22, dogfooding «Πλανόδιο», item 10): a
   // mockup picture from one of the user's mockups and a picture; Mockups
   // makes it on the device (mockups.js renderFor) and saves it under a
@@ -4253,6 +4253,8 @@
     description: "Make a print PDF of a Layout document on the device: preset pdfx4 (PDF/X-4 for the printer: the print profile Coated FOGRA39 as output intent, " +
       "TrimBox and BleedBox on every page, fonts embedded, pictures as they are), print (300 ppi) or screen (150 ppi, RGB). " +
       "bleed true takes the document's bleed (per side as set in Layout); marks crop, bleed, reg (registration), bars (colour bars), info (name, pages, date) sit outside the bleed; " +
+      "pdfx1a (PDF/X-1a: every colour and picture in the printer's CMYK, the document's own printer profile when it has one, for printers that ask for X-1a) or package (one ZIP for the printer: a PDF/X-4, the .idml and .sla, the Links folder with every picture, the Fonts folder and a report; out puts a copy in a folder of Claude's). " +
+      "edition (instead of a preset) makes one of the document's editions as Export › Editions has it (its name, or print / ebook / epub): its pages, settings and its format's ISBN (an EPUB edition is made as export_epub would). " +
       "spreads puts facing pages side by side; pages picks some (\"\" all, odd, even or positions like 1-4,9). Layout saves it under /internal/Layout/PDF/ and checks it first " +
       "(missing pictures, low resolution under 300 ppi, text that does not fit, full-page pictures that stop at the trim, an empty ISBN); you never get the file itself here. " +
       "The user gets a card and presses Make PDF; the report (path, pages, TrimBox and BleedBox in mm, size, preflight) is added to this tool's result. " +
@@ -4261,7 +4263,8 @@
       type: "object",
       properties: {
         document: { type: "string", description: "The Layout document's name, as the user calls it." },
-        preset: { type: "string", "enum": PDF_PRESETS, description: "pdfx4 for the printer (default), print, or screen." },
+        preset: { type: "string", "enum": PDF_PRESETS, description: "pdfx4 for the printer (default), pdfx1a, print, screen, or package (a ZIP for the printer)." },
+        edition: { type: "string", description: "One of the document's editions (read_in_app lists them under editions): its name, or print, ebook, epub. Its own pages and settings are used." },
         pages: { type: "string", description: "Which pages: \"\" all (default), odd, even, or positions like 1-4,9 (1 = the first page)." },
         bleed: { type: "boolean", description: "Include the bleed (default true for pdfx4 and print)." },
         marks: { type: "array", items: { type: "string", "enum": PDF_MARKS }, description: "Printer's marks, outside the bleed (default for pdfx4: crop)." },
@@ -4279,7 +4282,8 @@
     var doc = hsStr(a.document, EP_NAME);
     if (!doc) return { ok: false, err: "Give the Layout document's name (document)." };
     var preset = a.preset === undefined || a.preset === null || a.preset === "" ? "pdfx4" : a.preset;
-    if (PDF_PRESETS.indexOf(preset) < 0) return { ok: false, err: "preset is pdfx4, print or screen." };
+    if (PDF_PRESETS.indexOf(preset) < 0) return { ok: false, err: "preset is pdfx4, pdfx1a, print, screen or package." };
+    var edition = typeof a.edition === "string" ? squash(a.edition).slice(0, 60) : "";
     var pages = typeof a.pages === "string" ? a.pages.replace(/\s+/g, "").toLowerCase().slice(0, 60) : "";
     if (pages && !/^(all|odd|even|\d{1,4}(-\d{1,4})?(,\d{1,4}(-\d{1,4})?)*)$/.test(pages)) return { ok: false, err: "pages is \"\", odd, even or positions like 1-4,9." };
     var marks = {};
@@ -4296,10 +4300,11 @@
     var out = normOut(a.out);
     if (!out.ok) return out;
     out = out.list;
-    return { ok: true, doc: doc, preset: preset, pages: pages === "all" ? "" : pages, bleed: bleed ? 1 : 0, marks: marks,
+    if (edition && (pages || preset === "package")) return { ok: false, err: "edition brings its own pages and form; leave pages and preset package out." };
+    return { ok: true, doc: doc, edition: edition, preset: preset, pages: pages === "all" ? "" : pages, bleed: bleed ? 1 : 0, marks: marks,
              spreads: a.spreads === true ? 1 : 0, down: a.downsample === false ? 0 : 1, creep: Math.round(creep * 100) / 100, tagged: a.tagged === true ? 1 : 0, out: out };
   }
-  var PDF_PATH = /^\/internal\/Layout\/PDF\/[^\/]{1,200}\.pdf$/, PF_CODE = /^[a-z][a-zA-Z0-9]{0,19}$/;
+  var PDF_PATH = /^\/internal\/Layout\/(PDF\/[^\/]{1,200}\.(pdf|zip)|EPUB\/[^\/]{1,200}\.epub)$/, PF_CODE = /^[a-z][a-zA-Z0-9]{0,19}$/;
   // Layout's report → what the model gets (numbers, codes and pages only).
   function pdfReport(rep) {
     if (!isObj(rep)) return null;
@@ -4311,6 +4316,10 @@
               trim_box: box(rep.trim), bleed_box: box(rep.bleedBox) };
     if (rep.intent) o.output_intent = hsStr(rep.intent, 60);
     if (rep.pdfx) o.pdfx = hsStr(rep.pdfx, 20);
+    // E6: an edition, its ISBN, the package's files
+    if (rep.edition) { o.edition = hsStr(rep.edition, 60); o.kind = ["print", "ebook", "epub"].indexOf(rep.kind) >= 0 ? rep.kind : "print"; }
+    if (typeof rep.isbn === "string" && /^[0-9X -]{10,17}$/.test(rep.isbn)) o.isbn = rep.isbn;
+    if (Array.isArray(rep.files)) o.files = rep.files.slice(0, 200).map(function (f) { return hsStr(f, 200); });
     var pf = (Array.isArray(rep.problems) ? rep.problems : []).filter(isObj).slice(0, 80).map(function (p) {
       var e = { severity: p.sev === "err" ? "error" : "warning", code: typeof p.code === "string" && PF_CODE.test(p.code) ? p.code : "other" };
       if (p.page) e.page = Math.floor(n(p.page));
