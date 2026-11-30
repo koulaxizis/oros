@@ -5036,7 +5036,8 @@
     var app = ui.args && String(ui.args.app || ""), name = installed()[app] || app;
     if (rep.failed || !rep.ok) {
       ui.st = "failed";
-      r.content = "The user pressed Apply, but " + name + " could not apply the commands (" + String(rep.why || "error") + "). Nothing was changed.";
+      var rn = Array.isArray(rep.notes) ? rep.notes.slice(0, 5).map(function (n) { return String(n).slice(0, 300); }) : [];   // Z2
+      r.content = "The user pressed Apply, but " + name + " could not apply the commands (" + String(rep.why || "error") + (rn.length ? ": " + rn.join("; ") : "") + "). Nothing was changed.";
     } else {
       ui.st = "done";
       ui.rep = { n: +rep.n || 0, d: +rep.d || 0, cut: +rep.cut || 0, made: +rep.made || 0, files: +rep.files || 0, notes: Array.isArray(rep.notes) ? rep.notes.slice(0, 10).map(String) : [],
@@ -13343,11 +13344,13 @@
   // The app's report → the gate's answer; with Undo in the change history.
   function gateTake(rep, p, name) {
     if (!rep || rep.failed || !rep.ok) {
-      var why = String(rep && rep.why || "error"), notes = rep && Array.isArray(rep.notes) ? rep.notes.slice(0, 5).map(function (n) { return String(n).slice(0, 300); }) : [];
+      var why = String(rep && rep.why || "error"), notes = rep && Array.isArray(rep.notes) ? rep.notes.slice(0, 5).map(function (n) { return String(n).slice(0, 600); }) : [];
       var said = LOCAL_SAY[why] ? ": " + LOCAL_SAY[why] : "";
       var local = LOCAL_SAY[why] || notes.some(function (n) { return /local:/i.test(n); });
       if (why === "busy") said = ": " + busyText(rep.holder);
       if (why === "busy" || why === "cancelled") local = false;
+      // Z2 (Chris 2026-11-30): "bad" says which command and field and why
+      if (!said && notes.length && /^(bad|gone|error|skipped)$/.test(why)) said = ": " + notes.shift();
       return { ok: false, c: name + " could not apply the commands (" + why + said + ")." + (notes.length ? " " + notes.join("; ") + "." : "") +
         (local && why !== "timeout" && why !== "bridgePaused" && why !== "needsReconnect" ? localHint() : "") + " Nothing was changed." };
     }

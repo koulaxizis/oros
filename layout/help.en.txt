@@ -38,6 +38,7 @@ If the text doesn't fit, the status bar shows `Overset text`. Use `Continue in a
 Double-click an image frame, or use `Place image…`, to choose a picture. Pick `Fit` or `Fill` and adjust `Scale`; the panel warns when the resolution is low for print. `Text wrap` lets text flow around a frame.
 Pictures are kept up to 6000 pixels on the long side, enough for 300 ppi up to about 50 cm; Claude can keep a picture's own size (`keep_full`, up to 16000 pixels) when a page needs more.
 Claude can also put another file into a picture frame (a file in its folders, also in folders with Greek names and spaces): the frame keeps its place, size, crop, colour corrections, effects and description, and Undo brings the old file back.
+When Layout cannot do what Claude asked, Claude hears which command failed, which field and why (a value out of range, a file that is not in its folders or that is not a picture), and the change history keeps the same reason.
 A picture sent from another app with `Send to…` (for example from [Files](app:files)) lands on the current page in a new frame that fits the margins, or in a new document when none is open.
 
 ## Pages, masters, styles and colours
