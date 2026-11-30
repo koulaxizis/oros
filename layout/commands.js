@@ -384,8 +384,14 @@
       var spec = def.args[k];
       if (!spec) { bad.push(k + " is not a field of " + raw.op); return; }
       var v = R.arg(spec, raw[k]);
+      // Z1 (Chris 2026-11-30): a field's own default is always allowed,
+      // also when it lies outside lo..hi ("as it is" sentinels such as
+      // offset_x -9999). The Assistant checks the commands and hands the
+      // checked list to Layout, which checks it again: check(steps) of a
+      // checked list must pass, or every picture command was "bad".
+      var isDef = spec.def !== undefined && raw[k] === spec.def;
       if (v === undefined || (spec.t === "enum" && spec.v.indexOf(raw[k]) < 0) ||
-          ((spec.t === "num" || spec.t === "int") && (raw[k] < spec.lo || raw[k] > spec.hi))) {
+          ((spec.t === "num" || spec.t === "int") && !isDef && (raw[k] < spec.lo || raw[k] > spec.hi))) {
         bad.push(k + " " + JSON.stringify(raw[k]).slice(0, 60) + " is not allowed");
       }
     });
@@ -394,6 +400,9 @@
     // an optional list left out is an empty list (recipes/core.js arg
     // refuses a missing list: images with a folder and no paths)
     var full = Object.assign({}, raw);
+    // Z1: a field at its default is left out, so normStep gives the
+    // default back (R.arg would clamp -9999 into lo..hi)
+    Object.keys(def.args).forEach(function (k) { if (!def.args[k].req && def.args[k].def !== undefined && full[k] === def.args[k].def) delete full[k]; });
     Object.keys(def.args).forEach(function (k) { if (def.args[k].t === "list" && !def.args[k].req && !given(full[k])) full[k] = []; });
     var st = bad.length ? null : R.normStep(full, wrap(raw.op));
     if (!st) return { err: raw.op + ": " + (bad.join("; ") || "not valid") };
