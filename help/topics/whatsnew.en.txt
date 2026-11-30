@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.63.00
+- **Claude reads every Layout frame as the Properties panel shows it:** stacking order, group, symbol, effects (shadow, glow, soft edges, blend), a text frame's vertical alignment, inset and gutter, and each frame's tracked changes and open comments, plus the document's groups and symbols with where they are placed.
+
 ## Version 9.62.00
 - **Claude prepares a book for print and for every edition:** Claude makes PDF/X-1a and the printer's package (a ZIP with the PDF/X-4, the IDML and Scribus files, the pictures, the fonts and a report), sets the document's language, publishing title and bleed per side, chooses which swatches overprint, and manages editions (print, ebook, EPUB) with their own pages, cover and ISBN. Claude reads back the editions and Layout's print checks.
 

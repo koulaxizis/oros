@@ -211,6 +211,7 @@ Text changed on two devices at once? The other version waits in `Recovered text`
 - **Your name**: `✎` › `Your name…` (kept on this device) marks your changes and comments.
 - **Comments on the page**: `More › Comments…` shows the comments as pins. `Add`, then tap the page where it goes. Tap a pin to change it, reply to it, resolve it or delete it; its replies show under it. Resolved comments can be hidden.
 - **With Claude**: Claude reads the comments with their replies and the tracked changes of each story, and can add a comment, reply, resolve or reopen one, and accept or reject tracked changes in a story or in some of its paragraphs. Claude can also check the spelling (the same dictionaries as `Spelling…`; words you added to the document count as right) and lists each word it flags with where it stands and suggestions.
+- **With Claude**: when Claude reads a document it sees every frame as the Properties panel shows it: its place in the stack, group, symbol, effects, colours, outline, opacity, rotation, lock and visibility, a text frame's alignment and inset, and how many tracked changes and open comments it has.
 - **Proof PDF**: in the comments bar, `Proof PDF` saves the pages with every open comment and every tracked change as a note in the PDF, ready for an author or an editor.
 
 ## Index
