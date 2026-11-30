@@ -1167,10 +1167,27 @@ function itemWords(it) {
 // KB-WAITNAME (Chris 2026-11-27, Noxpress gap 10): kbl = the copy's board
 // list (kbListOf), so a change that names its board by id or p- ref shows
 // the board's name.
-export function pendingOf(rows, ix, kbl) {
-  const byRef = {}, bName = {};
+// KB-QRNAME (Chris 2026-11-30, Noxpress items 10-11): board id / p- ref →
+// name, from the copy's board list and the kanban_add_board rows given
+// (rows of { id, n, f } or { id, h: { n, f } }).
+export function kbNameMap(kbl, rows) {
+  const bName = {};
   (kbl && Array.isArray(kbl.boards) ? kbl.boards : []).forEach((b) => { if (b && typeof b.id === "string" && typeof b.name === "string" && b.name) bName[b.id] = b.name; });
-  (Array.isArray(rows) ? rows : []).forEach((q) => { if (q && q.n === "kanban_add_board" && q.f && typeof q.f.kb === "string" && q.f.kb) bName["p-" + q.id + ".0"] = q.f.kb; });
+  (Array.isArray(rows) ? rows : []).forEach((q) => {
+    const x = q && q.h && typeof q.h === "object" ? q.h : q;
+    if (q && x && x.n === "kanban_add_board" && x.f && typeof x.f.kb === "string" && x.f.kb && !bName["p-" + q.id + ".0"]) bName["p-" + q.id + ".0"] = x.f.kb;
+  });
+  return bName;
+}
+// A change's board kb (id, p- ref or name) and summary, with the board's
+// name in both when bName knows it → { board, board_id?, sum }
+export function kbNamed(kb, sum, bName) {
+  const kbn = kb && bName && bName[kb] && bName[kb] !== kb ? bName[kb] : "";
+  const sm = kbn && sum ? sum.split(" on " + kb.slice(0, 60)).join(" on " + kbn.slice(0, 60)) : sum;
+  return { board: (kbn || kb) || undefined, board_id: kbn ? kb : undefined, sum: sm || undefined };
+}
+export function pendingOf(rows, ix, kbl) {
+  const byRef = {}, bName = kbNameMap(kbl, rows);
   (Array.isArray(ix) ? ix : []).forEach((it) => { byRef[it.r] = it.a; });
   const creates = [], changes = [];
   (Array.isArray(rows) ? rows : []).slice().sort((x, y) => x.t - y.t || (x.s || 0) - (y.s || 0)).forEach((q) => {
@@ -1190,9 +1207,8 @@ export function pendingOf(rows, ix, kbl) {
     const o = q.a && typeof q.a === "object" ? q.a : {};
     const sum = typeof o.sum === "string" ? o.sum : pendSum(q.n, o);
     const kb = typeof o.kb === "string" ? o.kb : (/^kanban_/.test(q.n) && typeof o.board === "string" ? o.board.slice(0, 80) : (q.n === "kanban_add_board" && typeof o.name === "string" ? o.name.slice(0, 80) : ""));
-    const kbn = kb && bName[kb] && bName[kb] !== kb ? bName[kb] : "";
-    const sm = kbn && sum ? sum.split(" on " + kb.slice(0, 60)).join(" on " + kbn.slice(0, 60)) : sum;
-    changes.push({ id: q.id, tool: q.n, app: app, apps: apps, refs: refs, t: q.t, board: (kbn || kb) || undefined, board_id: kbn ? kb : undefined, sum: sm || undefined,
+    const nm = kbNamed(kb, sum, bName);
+    changes.push({ id: q.id, tool: q.n, app: app, apps: apps, refs: refs, t: q.t, board: nm.board, board_id: nm.board_id, sum: nm.sum,
                    qk: q.qk === 1 || isQuestion(q.n, q.a) ? 1 : 0, dl: q.dl || 0, sh: q.sh || 0, qt0: q.qt0 || q.t });   // GATE-INBOX
   });
   const busy = (Array.isArray(rows) ? rows : []).filter((q) => q && typeof q.nb === "number" && q.nb > 0).map((q) => ({ id: q.id, nb: q.nb }));
@@ -1263,17 +1279,21 @@ export function folderWaitNote(pend) {
 export const QR_ANSWER = 1500;          // GATE-DUP (Chris 2026-11-29): an answer as change_history shows it
 export const QR_HOW = { applied: "applied", refused: "not applied: refused", late: "not applied: the owner changed the same item after you asked", declined: "not applied: the owner pressed Keep", failed: "not applied: it failed on the device", cancelled: "cancelled with undo_change before orOS opened", expired: "not applied: nobody answered it within 14 days (it expired)" };
 // rows = [{ id, t, qt, h: opened header {n, a}, r: opened outcome | null, ok? }] → the list change_history shows (newest first)
-export function qrList(rows, args) {
+// KB-QRNAME (Chris 2026-11-30): kbl = the copy's board list (kbListOf), so a
+// board given by id or p- ref shows as its name (board_id keeps the id), as
+// in waiting_changes; boards made by queued kanban_add_board rows count too.
+export function qrList(rows, args, kbl) {
   const a = args && typeof args === "object" ? args : {}, YMD = /^\d{4}-\d{2}-\d{2}$/;
   const from = YMD.test(String(a.from || "")) ? String(a.from) : "", to = YMD.test(String(a.to || "")) ? String(a.to) : "";
   const app = typeof a.app === "string" ? a.app.trim().toLowerCase() : "";
   const one = (v, k) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, k);
+  const bName = kbNameMap(kbl, rows);
   return (Array.isArray(rows) ? rows : []).filter((x) => x && x.h && typeof x.h.n === "string").map((x) => {
     const h = x.h, ha = h.a && typeof h.a === "object" ? h.a : {}, r = x.r && typeof x.r === "object" ? x.r : null;
     const how = r && typeof r.how === "string" && QR_HOW[r.how] ? r.how : "";
+    const nm = kbNamed((h.f && typeof h.f.kb === "string" ? h.f.kb : (typeof ha.kb === "string" ? ha.kb : "")), typeof ha.sum === "string" && ha.sum ? ha.sum : "", bName);
     const o = { change_id: x.id, tool: h.n, app: pendApp(h.n, ha, null) || undefined,
-                board: (h.f && typeof h.f.kb === "string" ? h.f.kb : (typeof ha.kb === "string" ? ha.kb : "")) || undefined,
-                summary: typeof ha.sum === "string" && ha.sum ? ha.sum : undefined,
+                board: nm.board, board_id: nm.board_id, summary: nm.sum,
                 asked: new Date(x.qt || x.t).toISOString(), finished: new Date(x.t).toISOString(),
                 result: how ? QR_HOW[how] : x.ex === 1 ? QR_HOW.expired : x.ok === 0 ? "not applied (the device gave no reason)" : x.ok === 1 ? "applied" : "handled by a device (it sent no details: an older orOS there)" };
     if (r && typeof r.c === "string" && r.c) o[how === "applied" ? "answer" : "why"] = one(r.c, QR_ANSWER);   // GATE-DUP: an edit's report and saved_files fit
@@ -3015,8 +3035,8 @@ export class GateBox {
   }
   async dropCopy(wraps) {
     const keys = [];
-    for (const pre of wraps ? ["s:", "q:", "qr:", "kw:", "x:", "lk:", "fs:", "fsn:"] : ["s:", "q:", "qr:", "x:", "lk:", "fs:", "fsn:"]) (await this.st.list({ prefix: pre })).forEach((v, k) => keys.push(k));
-    keys.push("copy", "fidx", "fadd");
+    for (const pre of wraps ? ["s:", "q:", "qr:", "kw:", "x:", "lk:", "fs:", "fsn:", "ep:"] : ["s:", "q:", "qr:", "x:", "lk:", "fs:", "fsn:", "ep:"]) (await this.st.list({ prefix: pre })).forEach((v, k) => keys.push(k));
+    keys.push("copy", "fidx", "fadd", "ep");
     for (let i = 0; i < keys.length; i += 128) await this.st.delete(keys.slice(i, i + 128));
   }
   // A device sends the encrypted copy of what Claude may read (the
@@ -3386,7 +3406,9 @@ export class GateBox {
         rows.push({ id: k.slice(3), t: v.t, qt: v.qt, h, r, ok: v.ok, ex: v.ex });
       } catch (e) {}
     }
-    return qrList(rows, args);
+    // KB-QRNAME: board names from the copy, read only when a Kanban row is there
+    const kbl = rows.some((x) => x.h && typeof x.h.n === "string" && /^kanban_/.test(x.h.n)) ? kbListOf(await this.readCopy(kRaw)) : null;
+    return qrList(rows, args, kbl);
   }
   // 7.48.00 (Chris 2026-11-17 «Η ερώτηση δεν εμφανίστηκε ποτέ»): a
   // deletion that a device could not ask about (nobody at its screen: the
@@ -3520,7 +3542,7 @@ export class GateBox {
         // not hours later on a device; a dry run ends here
         if (name === "edit_in_app") {
           const chk = await this.closedEdit(cp, args, kRaw);
-          if (!chk && dry) return { ok: false, c: "A dry run with orOS closed needs the commands to check against in the owner's copy, and the last copy does not carry them (an older orOS made it, or one that could leave them out of a full copy). Ask the owner to open orOS once (or use oros_update when it is open). Nothing was changed." };
+          if (!chk && dry) return { ok: false, c: "A dry run with orOS closed needs the commands to check against in the owner's copy, and the last copy does not carry them" + (typeof cp.ans.__editerr === "string" ? " (" + cp.ans.__editerr.slice(0, 120) + ")" : " (an older orOS made it)") + ", nor did one before it. Ask the owner to open orOS once on a computer (or use oros_update when it is open). Nothing was changed." };
           if (chk && chk.errs.length) return { ok: false, c: "Checked with orOS closed, against the copy of " + when + ": " + chk.errs.join(". ") + ". Nothing was " + (dry ? "changed." : "kept; fix the commands and send them again.") };
           if (dry) return { ok: true, c: closedDryText(chk, args, when) };
         }
@@ -3565,7 +3587,30 @@ export class GateBox {
   async closedEdit(cp, args, kRaw) {
     let pack = null;
     try { pack = typeof cp.ans.__edit === "string" ? JSON.parse(cp.ans.__edit) : null; } catch (e) { pack = null; }
-    if (!pack || typeof pack !== "object" || Array.isArray(pack)) return null;
+    // Z6 (Chris 2026-11-30): the newest command list is kept, sealed with
+    // K (ep), so a copy from a device that could not add one (a slow
+    // phone) still has the list of the copy before it
+    // (chunked like the copy, ep:<i>, each value under chunkChars; keeping
+    // it never stops the check)
+    if (pack && typeof pack === "object" && !Array.isArray(pack)) {
+      try {
+        const ep = await this.st.get("ep");
+        if (!ep || ep.at !== cp.at) {
+          const sealed = await sealText(kRaw, cp.ans.__edit), n = Math.ceil(sealed.length / GATE_LIMITS.chunkChars);
+          for (let i = 0; i < n; i++) await this.st.put("ep:" + i, sealed.slice(i * GATE_LIMITS.chunkChars, (i + 1) * GATE_LIMITS.chunkChars));
+          if (ep && ep.n > n) { const gone = []; for (let i = n; i < ep.n; i++) gone.push("ep:" + i); await this.st.delete(gone); }
+          await this.st.put("ep", { at: cp.at || 0, n: n });
+        }
+      } catch (e) { /* the list of this copy is used; the kept one stays as it was */ }
+    } else {
+      try {
+        const ep = await this.st.get("ep");
+        let sealed = "";
+        if (ep && ep.n > 0) for (let i = 0; i < ep.n; i++) { const c = await this.st.get("ep:" + i); if (typeof c !== "string") { sealed = ""; break; } sealed += c; }
+        pack = sealed ? JSON.parse(await openText(kRaw, sealed)) : null;
+      } catch (e) { pack = null; }
+      if (!pack || typeof pack !== "object" || Array.isArray(pack)) return null;
+    }
     const st0 = Array.isArray(args && args.steps) ? args.steps[0] : null;
     const idx = await this.readFileIndex(kRaw, st0 && typeof st0.from === "string" ? [st0.from] : []), q = await this.queuedNames(kRaw);
     const app = args && typeof args.app === "string" ? args.app.toLowerCase() : "";

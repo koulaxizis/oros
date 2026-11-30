@@ -195,6 +195,8 @@ test("relay: label-only waiting change by board id, an old row's empty summary, 
   const res = (id) => qr.find((x) => x.change_id === id);
   assert.deepEqual([res(nb).result, res(nb).why, res(nb).board], ["not applied: refused", why, "Babyland"]);
   assert.equal(res(lab).result, "applied");
+  // KB-QRNAME: the board given by id shows by name, from the copy's board list
+  assert.deepEqual([res(lab).board, res(lab).board_id, res(lab).summary], ["Noxpress", "b7", "labels on Noxpress: κρίσιμο (red); μέτριο (yellow)"]);
   assert.equal(res(cards).result, "cancelled with undo_change before orOS opened");
   assert.match(res(OLD).result, /sent no details/);
   // filtered like the history; nothing for another app
@@ -204,4 +206,28 @@ test("relay: label-only waiting change by board id, an old row's empty summary, 
   for (const [k, v] of await b.st.storage.list({ prefix: "qr:" })) { v.t = Date.now() - 31 * 86400000; await b.st.storage.put(k, v); }
   r = await tc("change_history", {});
   assert.doesNotMatch(r.content.map((c) => c.text).join("\n"), /queued_results/);
+});
+
+test("KB-QRNAME: queued_results name the board given by id or p- ref (Noxpress items 10-11, 2026-11-30)", () => {
+  const h = (n, a) => { const x = G.pendHead(n, a, 1); return { n: x.n, a: x.a, f: x.f }; };
+  const D = (s) => Date.parse(s + "T12:00:00Z");
+  const kbl = { boards: BOARDS.boards, archived: [] };
+  const rows = [
+    { id: "LLLLLLLLLLLLLLLL", t: D("2026-11-29"), qt: D("2026-11-29"), h: h("kanban_add_columns", { board: "b7", add_labels: [{ name: "κρίσιμο", color: "red" }, { name: "μέτριο" }] }), r: { how: "applied", c: "{\"done\":\"Added 2 labels.\"}" } },
+    { id: "MMMMMMMMMMMMMMMM", t: D("2026-11-29") + 1, qt: D("2026-11-29"), h: h("kanban_move_cards", { board: "b7", moves: [{ card: "k1", column: "Έγινε" }] }), r: { how: "applied", c: "{}" } },
+    { id: "NNNNNNNNNNNNNNNN", t: D("2026-11-28"), qt: D("2026-11-28"), h: h("kanban_add_board", { name: "Babyland", columns: [{ name: "Νέο" }] }), r: { how: "applied", c: "{}" } },
+    { id: "PPPPPPPPPPPPPPPP", t: D("2026-11-28") + 1, qt: D("2026-11-28"), h: h("kanban_add_cards", { board: "p-NNNNNNNNNNNNNNNN.0", cards: [{ column: "Νέο", text: "x" }] }), r: { how: "applied", c: "{}" } },
+    { id: "QQQQQQQQQQQQQQQQ", t: D("2026-11-27"), qt: D("2026-11-27"), h: h("kanban_add_cards", { board: "zz9", cards: [{ column: "Νέο", text: "y" }] }), r: { how: "refused", c: "no such board" } }
+  ];
+  const by = (l, id) => l.find((x) => x.change_id === id);
+  const all = G.qrList(rows, {}, kbl);
+  assert.deepEqual([by(all, "LLLLLLLLLLLLLLLL").board, by(all, "LLLLLLLLLLLLLLLL").board_id, by(all, "LLLLLLLLLLLLLLLL").summary], ["Noxpress", "b7", "labels on Noxpress: κρίσιμο (red); μέτριο"]);
+  assert.deepEqual([by(all, "MMMMMMMMMMMMMMMM").board, by(all, "MMMMMMMMMMMMMMMM").board_id], ["Noxpress", "b7"]);
+  assert.match(by(all, "MMMMMMMMMMMMMMMM").summary, / on Noxpress /);
+  assert.deepEqual([by(all, "PPPPPPPPPPPPPPPP").board, by(all, "PPPPPPPPPPPPPPPP").board_id, by(all, "PPPPPPPPPPPPPPPP").summary], ["Babyland", "p-NNNNNNNNNNNNNNNN.0", "add 1 card(s) on Babyland: x"]);
+  assert.deepEqual([by(all, "NNNNNNNNNNNNNNNN").board, by(all, "NNNNNNNNNNNNNNNN").board_id], ["Babyland", undefined]);
+  // a board neither the copy nor a queued add_board knows keeps its id, no board_id
+  assert.deepEqual([by(all, "QQQQQQQQQQQQQQQQ").board, by(all, "QQQQQQQQQQQQQQQQ").board_id], ["zz9", undefined]);
+  // without the copy's board list: as before (ids)
+  assert.equal(by(G.qrList(rows, {}), "LLLLLLLLLLLLLLLL").board, "b7");
 });

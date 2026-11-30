@@ -142,6 +142,9 @@
       else LY.toast(t("as.bad"));
       var no = { failed: 1, why: !chk.ok ? "bad" : busy ? "busy" : "gone" };
       if (busy) no.holder = holder();
+      // Z2 (Chris 2026-11-30): the report says which command failed and why
+      else if (!chk.ok) no.notes = [String(chk.err || C.why("bad")).slice(0, 600)];
+      else no.notes = [C.why("gone")];
       back(key, no);
       return;
     }
@@ -271,8 +274,13 @@
     chain.then(function () { return finish(null); }, function (e) {
       if (ended) return;
       why = e && typeof e.why === "string" ? e.why : "";
-      if (why) notes.push(why + (e.path ? ": " + String(e.path).slice(0, 200) : ""));
-      else { try { console.error("[orOS] layout: the Assistant's change failed", e); } catch (x) {} }
+      // Z2: "command 2 picture: file not found …: Claude/a.jpg"
+      if (why && e.step > 0) notes.push(C.failNote(e.step - 1, e.op, why, e.path) + " (" + why + ")");
+      else if (why) notes.push(why + (e.path ? ": " + String(e.path).slice(0, 200) : ""));
+      else {
+        if (e && e.step > 0) notes.push(C.failNote(e.step - 1, e.op, "error") + (e.message ? " (" + String(e.message).slice(0, 160) + ")" : ""));
+        try { console.error("[orOS] layout: the Assistant's change failed", e); } catch (x) {}
+      }
       return finish(e);
     });
     function finish(err) {

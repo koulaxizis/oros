@@ -3169,7 +3169,20 @@
     // 6.05.02: what Claude changed (the last 30 days), as the default answer
     calls.push(["change_history", { _def: 1 }]);
     var ans = {}, size = 0, skipped = 0;
-    calls.reduce(function (chain, c) {
+    // Z6 (Chris 2026-11-30: a dry run with orOS closed was refused because
+    // the last copy, made by an Android phone, had no commands): the
+    // command list goes into the copy before anything else, on every
+    // device; a slow phone gets 60 s to load the hidden Assistant frame,
+    // and a copy without it says why (ans.__editerr, read by the relay)
+    var pack0 = !ok.length ? Promise.resolve() : actFrame(60000).then(function (F) {
+      if (!F || typeof F.editPack !== "function") { ans.__editerr = F ? "this orOS has no command list" : "the Assistant frame did not load on this device in 60 s"; return; }
+      return Promise.resolve().then(function () { return F.editPack(); }).then(function (pk) {
+        var txt = isObj(pk) && Object.keys(pk).length ? JSON.stringify(pk) : "";
+        if (!txt) { ans.__editerr = "no app here lets Claude change it"; return; }
+        ans.__edit = txt; size += utf8Len(txt);
+      }, function () { ans.__editerr = "the command list failed on this device"; });
+    });
+    pack0.then(function () { return calls.reduce(function (chain, c) {
       return chain.then(function () {
         var a = Object.assign({}, c[1]), def = !!a._def;
         delete a._def;
@@ -3181,7 +3194,7 @@
           if (def) ans[c[0] + " {}"] = r.c;
         }, function () {});
       });
-    }, Promise.resolve()).then(function () {
+    }, Promise.resolve()); }).then(function () {
       if (ok.indexOf("budget") >= 0) {
         var bg = bglCopy(readStore("oros-budget-data"), localDay(), root.OrosBudgetLoans || null, BGL_MAX);
         if (bg) { ans.__bgl = bg; size += utf8Len(bg); }
@@ -3195,9 +3208,9 @@
         // GATE-EDITPACK (Chris 2026-11-29: a dry run refused with "copy made by
         // an older orOS"): edit_in_app's commands go into the copy first, so a
         // large index can no longer push them out
-        var packP = typeof F.editPack === "function" ? Promise.resolve().then(function () { return F.editPack(); }).then(function (pk) {
+        var packP = !ans.__edit && typeof F.editPack === "function" ? Promise.resolve().then(function () { return F.editPack(); }).then(function (pk) {
           var txt = isObj(pk) && Object.keys(pk).length ? JSON.stringify(pk) : "", b = utf8Len(txt);
-          if (txt && size + b <= COPY_MAX) { ans.__edit = txt; size += b; }
+          if (txt && size + b <= COPY_MAX) { ans.__edit = txt; size += b; delete ans.__editerr; }
         }, function () {}) : Promise.resolve();
         return packP.then(function () { return F.index(ok); }).then(function (r) {
           if (!r || !r.ok) { ans.__ixerr = r && r.c ? String(r.c) : "no index"; return; }
@@ -3913,11 +3926,11 @@
 
   /* ---------- GATE-ACT: the Assistant's tools in a hidden frame ---------- */
   var actP = null, actReady = null, actEl = null;
-  function actFrame() {
+  function actFrame(ms) {
     if (actEl && actEl.contentWindow && actEl.contentWindow.__asGate) return Promise.resolve(actEl.contentWindow.__asGate);
     if (actP) return actP;
     actP = new Promise(function (resolve) {
-      var t = setTimeout(function () { done(null); }, 20000);
+      var t = setTimeout(function () { done(null); }, ms > 20000 ? ms : 20000);   // Z6: a copy waits longer on a slow phone
       function done(v) { clearTimeout(t); actReady = null; if (!v) { actP = null; if (actEl) { actEl.remove(); actEl = null; } } resolve(v); }
       actReady = function () { done(actEl && actEl.contentWindow ? actEl.contentWindow.__asGate || null : null); };
       try {
@@ -4979,18 +4992,27 @@
       return fcBytes({ p: path, cloud: cloud ? {} : null }).then(function (bytes) {
         if (!bytes || !bytes.length) return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" is empty or not a file." };
         if (bytes.length > LINK_BYTES) return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" is over " + (LINK_BYTES / 1048576) + " MB; a link can't carry it." };
+        // Z3 (Chris 2026-11-30): a file an app has just saved is also being
+        // put by the copy (it starts 3 s later, same piece names), and
+        // Dropbox refuses parallel writes. The link waits for a running
+        // copy (up to 8 s), takes the copy's links when it already holds
+        // this content, and retries each piece (FC.linkFile).
         return FC.sha256(bytes).then(function (h) {
-          var n = FC.count(bytes.length), links = [], chain = Promise.resolve();
-          for (var i = 0; i < n; i++) (function (i) {
-            chain = chain.then(function () { return FC.pieceName(kRaw, h, "c", i); }).then(function (nm) {
-              return FC.seal(kRaw, h, "c", i, bytes.slice(i * FC.PIECE, (i + 1) * FC.PIECE)).then(function (b) { return D.put(gid + "/" + nm, b); })
-                .then(function () { return D.share(gid + "/" + nm); }).then(function (u) { links[i] = u; });
-            });
-          })(i);
-          return chain.then(function () { return { ok: true, quiet: 1, c: JSON.stringify({ p: path, s: bytes.length, h: h, c: links, v: h.slice(0, 16) }) }; });
+          return fcIdle(8000).then(function () {
+            return FC.linkFile(kRaw, h, bytes, D, { gid: gid, known: FC.known(fcState().idx) });
+          }).then(function (r) {
+            return { ok: true, quiet: 1, c: JSON.stringify({ p: path, s: bytes.length, h: h, c: r.links, v: h.slice(0, 16) }) };
+          }, function (e) { return { ok: false, quiet: 1, c: "This orOS could not make the link for \"" + CF.show(path) + "\": " + FC.linkWhy(e) + "." }; });
         });
       }, function () { return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" could not be read on this device." }; });
-    }).then(null, function () { return { ok: false, quiet: 1, c: "This orOS could not make the link (Dropbox did not take the file)." }; });
+    }).then(null, function (e) { return { ok: false, quiet: 1, c: "This orOS could not make the link (" + String(e && e.message || "error").slice(0, 80) + ")." }; });
+  }
+  // Z3: resolves once no copy runs, or after ms
+  function fcIdle(ms) {
+    var until = Date.now() + ms;
+    return new Promise(function (res) {
+      (function look() { if (!fcBusy || Date.now() >= until) res(); else setTimeout(look, 250); })();
+    });
   }
   // The box kept the new index: pieces no index names any more go, once
   // they are a day old (another device may still name them for a while).
