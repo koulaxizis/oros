@@ -121,8 +121,13 @@ const CASES = [
   [{ m: "PUT", path: "/products/12", body: { dimensions: {} } }, "body"],
   [{ m: "PUT", path: "/products/12", body: { stock_status: "outofstock" } }, ""],
   [{ m: "PUT", path: "/products/12", body: { stock_status: "gone" } }, "body"],
-  [{ m: "PUT", path: "/products/12", body: { name: "New name" } }, "body"],
-  [{ m: "PUT", path: "/products/12", body: { status: "publish" } }, "body"],
+  // AS-SHOP W3 (Mail thread OK 2026-11-29): a product's name and texts on the product, never on a variation
+  [{ m: "PUT", path: "/products/12", body: { name: "New name" } }, ""],
+  [{ m: "PUT", path: "/products/12/variations/3", body: { name: "New name" } }, "body"],
+  [{ m: "PUT", path: "/products/12", body: { description: "<p onclick=x>" } }, "body"],
+  [{ m: "PUT", path: "/products/12", body: { images: [{ id: 4 }] } }, "body"],
+  [{ m: "PUT", path: "/products/12", body: { status: "publish" } }, ""],   // AS-SHOP W3
+  [{ m: "PUT", path: "/products/12", body: { status: "trash" } }, "body"],
   [{ m: "PUT", path: "/products/12", body: { stock_quantity: 1.5 } }, "body"],
   [{ m: "PUT", path: "/products/12", body: {} }, "body"],
   [{ m: "PUT", path: "/products/12" }, "body"],
@@ -239,7 +244,8 @@ test("relay validation: host, base, keys, requests", () => {
   assert.equal(X.validExt(ext({ reqs: [] })), "reqs");
   assert.equal(X.validExt(ext({ reqs: Array.from({ length: 11 }, () => ({ m: "GET", path: "/orders" })) })), "reqs");
   assert.equal(X.validExt(ext({ reqs: [{ m: "PUT", path: "/products/1", body: "{\"stock_quantity\":3}" }] })), "");
-  assert.equal(X.validExt(ext({ reqs: [{ m: "PUT", path: "/products/1", body: "{\"name\":\"x\"}" }] })), "body");
+  assert.equal(X.validExt(ext({ reqs: [{ m: "PUT", path: "/products/1", body: "{\"name\":\"x\"}" }] })), "");   // AS-SHOP W3: a name now goes
+  assert.equal(X.validExt(ext({ reqs: [{ m: "PUT", path: "/products/1", body: "{\"name\":\"<x>\"}" }] })), "body");
   assert.equal(X.validExt(ext({ reqs: [{ m: "PUT", path: "/products/1", body: "not json" }] })), "body");
   assert.equal(X.validExt(ext({ p: "evil" })), "p");
 });
