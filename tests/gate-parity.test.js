@@ -38,6 +38,9 @@ const GATE_ONLY = {
   // INV-EXT (Chris 2026-11-18 card «Νέο εργαλείο στο Gate»)
   // invoices_record: the Assistant has it since INV-EXT-AS (Chris 2026-11-28)
   invoices_payment: { twin: ["change_item"] },     // INV-PAY: change_item action complete on an invoice (amount, date, how)
+  // ST-GATE (Chris 2026-12-01 card «Ναι, stock_shop_sync»)
+  stock_count: { why: "ST-GATE: a count from outside orOS (the owner tells Claude what is on the shelf while away); inside orOS the owner counts in Stock itself or imports a CSV there." },
+  stock_shop_sync: { why: "ST-GATE: runs Stock › Shop's «Get products from the shop» for Claude working from outside; inside orOS the owner presses it in Stock › Shop." },
   // GATE-FILES F2: the Assistant runs on the device and reads the live disk (files_read); a download link is for a cloud thread with orOS closed
   // ST-IMP (Chris 2026-11-21): the relay runs them as edit_in_app's create
   studio_import: { twin: ["edit_in_app"] },
