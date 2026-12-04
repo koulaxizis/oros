@@ -15157,3 +15157,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** webpush.js, notifications.js, settings/settings.js, settings/core.js, i18n/de/settings.js, help/topics/notifications EN/EL/DE, tests/notif-os.test.js, whatsnew EN/EL, shell.js, OROS_BIBLE.md (VI, XII). PR #1378.
 - **Tests:** full `node --test tests/*.test.js`; Playwright Chromium at 127.0.0.1:47800 with a faked launcher (old, 0.10.0, USB).
 - **Not tested:** the real Windows tray on Chris's PC, real Linux/USB.
+
+### 2026-12-04 — 9.68.02 — One breach register for all projects, existing ROPA bases upgraded (BREACH-2)
+- **Why:** Chris 2026-11-30 asked for one GDPR Art. 33–34 breach plan for orOS, Noxpress, NULL JSFX, Waymark, glarolykoi.net and koulaxizis.gr and approved it with its six proposals («Ναι σε όλα», 10:27Z); card 12:03Z «Ναι, αυτόματα»: bases already made get the new fields.
+- **What:** Part IX BREACH-2; the ROPA template's Breaches table gains Area, When it happened, Why not reported or why late, Evidence, What changes so it does not happen again, Closed on, and Found on takes a time; `base/core.js` `upgradeTables` + `tplFid`, `base/app.js` `TPL_UPGRADES` (on start and after a pull) add only missing fields to a table made from the older template; SECURITY.md points to BREACH-2.
+- **Files:** base/app.js, base/core.js, i18n/de/base.js, SECURITY.md, tests/base-tpl-upgrade.test.js, whatsnew EN/EL, shell.js, OROS_BIBLE.md.
+- **Tests:** full `node --test tests/*.test.js`; Playwright Chromium: template base in EN (desktop) and EL (360 px) with 16 Breaches fields; an old Breaches table seeded in localStorage gets the 6 fields in its own language and Found on +time after reload, no page errors.
+- **Not tested:** DE labels on screen, a real phone, two devices upgrading at once over real sync (covered by the merge test).
