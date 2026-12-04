@@ -2740,6 +2740,7 @@
   // it, so when that window closed or slept nobody answered. The window
   // with the socket stamps LIVE_KEY on each ping; one in "other" checks
   // every OTHER_MS and takes over once the stamp is older than 2.5 pings.
+  var openTimer = null, OPEN_OK_MS = 30000;
   var LIVE_KEY = "oros-gate-live", OTHER_MS = 60000, otherTimer = null, TAB = Math.random().toString(36).slice(2, 10);
   function liveStamp() { try { localStorage.setItem(LIVE_KEY, JSON.stringify({ t: Date.now(), tab: TAB })); } catch (e) {} }
   function liveStale(now) {
@@ -2814,7 +2815,11 @@
     ws = sock;
     hiOff = null;
     sock.onopen = function () {
-      retry = 0;
+      // GATE-QUIET (relay check 2026-12-04: ~1 request a second all night):
+      // a socket the box closes at once must not reconnect every 2 s; the
+      // backoff starts over only after the socket stayed open a while
+      clearTimeout(openTimer);
+      openTimer = setTimeout(function () { if (ws === sock) retry = 0; }, OPEN_OK_MS);
       setWs("on");
       liveStamp();
       sendVis(sock);
@@ -2843,6 +2848,7 @@
       if (ev.data.indexOf('{"upd"') === 0) { onUpd(); return; }
       if (ev.data.indexOf('{"cq"') === 0) { applyQueue(sock, ev.data); return; }
       if (ev.data.indexOf('{"snapok"') === 0) return;
+      if (ev.data.indexOf('{"big"') === 0) return;   // GATE-QUIET: the box dropped a message over its limit (older orOS); the socket stays
       if (ev.data.indexOf('{"fidxok"') === 0) { fileCopyAck(); return; }
       if (ev.data.indexOf('{"qlist"') === 0) { onQlist(ev.data); return; }   // GATE-INBOX
       if (ev.data.indexOf('{"qchg"') === 0) { waitingAsk(); return; }
@@ -2850,6 +2856,7 @@
     };
     sock.onclose = function (ev) {
       if (ws !== sock) return;                        // an old socket this device renewed
+      clearTimeout(openTimer);
       ws = null;
       pingStop();
       // 4001: a newer connection of this gate took over; 4004: the gate is gone.
@@ -3118,6 +3125,9 @@
   function utf8Len(str) { try { return new TextEncoder().encode(str).length; } catch (e) { return str.length * 2; } }
   // 6.05.02: Budget's lines in the copy (bglCopy): at most this many bytes
   var BGL_MAX = 300000;
+  // GATE-QUIET: the box (relay GATE_LIMITS.replyBytes, 900 KiB) closes a
+  // socket that sends a bigger message; every message stays under this
+  var SEND_MAX = 900000;
   var COPY_MAX = 640000, copyTimer = null, copyBusy = false, copyLast = "", copyAt = 0;
   function adoptWritten() {
     var p = pref(), S = root.orosSync;
@@ -3169,7 +3179,20 @@
     // 6.05.02: what Claude changed (the last 30 days), as the default answer
     calls.push(["change_history", { _def: 1 }]);
     var ans = {}, size = 0, skipped = 0;
-    calls.reduce(function (chain, c) {
+    // Z6 (Chris 2026-11-30: a dry run with orOS closed was refused because
+    // the last copy, made by an Android phone, had no commands): the
+    // command list goes into the copy before anything else, on every
+    // device; a slow phone gets 60 s to load the hidden Assistant frame,
+    // and a copy without it says why (ans.__editerr, read by the relay)
+    var pack0 = !ok.length ? Promise.resolve() : actFrame(60000).then(function (F) {
+      if (!F || typeof F.editPack !== "function") { ans.__editerr = F ? "this orOS has no command list" : "the Assistant frame did not load on this device in 60 s"; return; }
+      return Promise.resolve().then(function () { return F.editPack(); }).then(function (pk) {
+        var txt = isObj(pk) && Object.keys(pk).length ? JSON.stringify(pk) : "";
+        if (!txt) { ans.__editerr = "no app here lets Claude change it"; return; }
+        ans.__edit = txt; size += utf8Len(txt);
+      }, function () { ans.__editerr = "the command list failed on this device"; });
+    });
+    pack0.then(function () { return calls.reduce(function (chain, c) {
       return chain.then(function () {
         var a = Object.assign({}, c[1]), def = !!a._def;
         delete a._def;
@@ -3181,7 +3204,7 @@
           if (def) ans[c[0] + " {}"] = r.c;
         }, function () {});
       });
-    }, Promise.resolve()).then(function () {
+    }, Promise.resolve()); }).then(function () {
       if (ok.indexOf("budget") >= 0) {
         var bg = bglCopy(readStore("oros-budget-data"), localDay(), root.OrosBudgetLoans || null, BGL_MAX);
         if (bg) { ans.__bgl = bg; size += utf8Len(bg); }
@@ -3195,9 +3218,9 @@
         // GATE-EDITPACK (Chris 2026-11-29: a dry run refused with "copy made by
         // an older orOS"): edit_in_app's commands go into the copy first, so a
         // large index can no longer push them out
-        var packP = typeof F.editPack === "function" ? Promise.resolve().then(function () { return F.editPack(); }).then(function (pk) {
+        var packP = !ans.__edit && typeof F.editPack === "function" ? Promise.resolve().then(function () { return F.editPack(); }).then(function (pk) {
           var txt = isObj(pk) && Object.keys(pk).length ? JSON.stringify(pk) : "", b = utf8Len(txt);
-          if (txt && size + b <= COPY_MAX) { ans.__edit = txt; size += b; }
+          if (txt && size + b <= COPY_MAX) { ans.__edit = txt; size += b; delete ans.__editerr; }
         }, function () {}) : Promise.resolve();
         return packP.then(function () { return F.index(ok); }).then(function (r) {
           if (!r || !r.ok) { ans.__ixerr = r && r.c ? String(r.c) : "no index"; return; }
@@ -3237,9 +3260,24 @@
       if (skipped) ans.__skipped = String(skipped);
       var body = JSON.stringify({ lv: p.lv || {}, hold: typeof p.hold === "number" ? p.hold : 0, ans: ans });
       if (body === copyLast && Date.now() - copyAt < 6 * 3600000) return;      // nothing new
-      return seal(k, JSON.stringify({ at: Date.now(), lv: p.lv || {}, hold: typeof p.hold === "number" ? p.hold : 0, ans: ans, dv: devName() })).then(function (sealed) {   // GATE-WHO: the device, in the sealed copy only
-        if (!ws || ws.readyState !== 1) return;
-        ws.send(JSON.stringify({ snap: sealed }));
+      // GATE-QUIET: the sizes above count the texts, not the JSON escapes
+      // the copy adds around them; the sealed message is measured, and
+      // the search index (then the history) is halved until it fits
+      function snapOf() { return seal(k, JSON.stringify({ at: Date.now(), lv: p.lv || {}, hold: typeof p.hold === "number" ? p.hold : 0, ans: ans, dv: devName() })).then(function (sealed) { return JSON.stringify({ snap: sealed }); }); }   // GATE-WHO: the device, in the sealed copy only
+      function fit(tries) {
+        return snapOf().then(function (msg) {
+          if (msg.length <= SEND_MAX || tries <= 0) return msg.length <= SEND_MAX ? msg : "";
+          var ix = [];
+          try { ix = JSON.parse(ans.__index || "[]"); } catch (e) { ix = []; }
+          if (ix.length > 1) { ans.__ixpart = ans.__ixpart || String(ix.length); ans.__index = JSON.stringify(ix.slice(0, Math.floor(ix.length / 2))); }
+          else if (ans.__hist) { delete ans.__hist; ans.__histpart = "1"; }
+          else { var big = Object.keys(ans).filter(function (x) { return x.charAt(0) !== "_"; }).sort(function (a, b) { return ans[b].length - ans[a].length; })[0]; if (!big) return ""; delete ans[big]; ans.__skipped = String((+ans.__skipped || 0) + 1); }
+          return fit(tries - 1);
+        });
+      }
+      return fit(12).then(function (msg) {
+        if (!msg || !ws || ws.readyState !== 1) return;
+        ws.send(msg);
         copyLast = body; copyAt = Date.now();
       });
     }).then(function () { copyBusy = false; }, function () { copyBusy = false; });
@@ -3394,7 +3432,10 @@
         var msg = { cqa: done };
         if (held.length) msg.cqh = held;
         if (Object.keys(cqr).length) msg.cqr = cqr;
-        try { if (sock.readyState === 1) sock.send(JSON.stringify(msg)); } catch (e) {}
+        // GATE-QUIET: over the box's limit, the outcomes stay out (the changes are still marked done)
+        var txt = JSON.stringify(msg);
+        if (txt.length > SEND_MAX) { delete msg.cqr; txt = JSON.stringify(msg); }
+        try { if (sock.readyState === 1) sock.send(txt); } catch (e) {}
         changed();
         copySoon(2000);
         if (files) fileCopySoon(60000);
@@ -3913,11 +3954,11 @@
 
   /* ---------- GATE-ACT: the Assistant's tools in a hidden frame ---------- */
   var actP = null, actReady = null, actEl = null;
-  function actFrame() {
+  function actFrame(ms) {
     if (actEl && actEl.contentWindow && actEl.contentWindow.__asGate) return Promise.resolve(actEl.contentWindow.__asGate);
     if (actP) return actP;
     actP = new Promise(function (resolve) {
-      var t = setTimeout(function () { done(null); }, 20000);
+      var t = setTimeout(function () { done(null); }, ms > 20000 ? ms : 20000);   // Z6: a copy waits longer on a slow phone
       function done(v) { clearTimeout(t); actReady = null; if (!v) { actP = null; if (actEl) { actEl.remove(); actEl = null; } } resolve(v); }
       actReady = function () { done(actEl && actEl.contentWindow ? actEl.contentWindow.__asGate || null : null); };
       try {
@@ -4801,7 +4842,7 @@
     // number and name; the relay turns it back into paths. A mirror of a
     // computer's Documents is tens of thousands of files.
     var text = JSON.stringify(fcPack(idx));
-    function put(o) { if (!ws || ws.readyState !== 1) throw new Error("offline"); ws.send(JSON.stringify(o)); }
+    function put(o) { if (!ws || ws.readyState !== 1) throw new Error("offline"); var m = JSON.stringify(o); if (m.length > SEND_MAX) throw new Error("too big"); ws.send(m); }
     if (utf8Len(text) <= FIDX_MAX) return seal(k, text).then(function (sealed) { put({ fidx: sealed }); });
     // FSH-1: too big for one message: shards, then the head naming them
     var sp = fcShards(idx, fcHot()), gen = randomB64u(12), n = sp.shards.length;
@@ -4979,18 +5020,27 @@
       return fcBytes({ p: path, cloud: cloud ? {} : null }).then(function (bytes) {
         if (!bytes || !bytes.length) return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" is empty or not a file." };
         if (bytes.length > LINK_BYTES) return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" is over " + (LINK_BYTES / 1048576) + " MB; a link can't carry it." };
+        // Z3 (Chris 2026-11-30): a file an app has just saved is also being
+        // put by the copy (it starts 3 s later, same piece names), and
+        // Dropbox refuses parallel writes. The link waits for a running
+        // copy (up to 8 s), takes the copy's links when it already holds
+        // this content, and retries each piece (FC.linkFile).
         return FC.sha256(bytes).then(function (h) {
-          var n = FC.count(bytes.length), links = [], chain = Promise.resolve();
-          for (var i = 0; i < n; i++) (function (i) {
-            chain = chain.then(function () { return FC.pieceName(kRaw, h, "c", i); }).then(function (nm) {
-              return FC.seal(kRaw, h, "c", i, bytes.slice(i * FC.PIECE, (i + 1) * FC.PIECE)).then(function (b) { return D.put(gid + "/" + nm, b); })
-                .then(function () { return D.share(gid + "/" + nm); }).then(function (u) { links[i] = u; });
-            });
-          })(i);
-          return chain.then(function () { return { ok: true, quiet: 1, c: JSON.stringify({ p: path, s: bytes.length, h: h, c: links, v: h.slice(0, 16) }) }; });
+          return fcIdle(8000).then(function () {
+            return FC.linkFile(kRaw, h, bytes, D, { gid: gid, known: FC.known(fcState().idx) });
+          }).then(function (r) {
+            return { ok: true, quiet: 1, c: JSON.stringify({ p: path, s: bytes.length, h: h, c: r.links, v: h.slice(0, 16) }) };
+          }, function (e) { return { ok: false, quiet: 1, c: "This orOS could not make the link for \"" + CF.show(path) + "\": " + FC.linkWhy(e) + "." }; });
         });
       }, function () { return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" could not be read on this device." }; });
-    }).then(null, function () { return { ok: false, quiet: 1, c: "This orOS could not make the link (Dropbox did not take the file)." }; });
+    }).then(null, function (e) { return { ok: false, quiet: 1, c: "This orOS could not make the link (" + String(e && e.message || "error").slice(0, 80) + ")." }; });
+  }
+  // Z3: resolves once no copy runs, or after ms
+  function fcIdle(ms) {
+    var until = Date.now() + ms;
+    return new Promise(function (res) {
+      (function look() { if (!fcBusy || Date.now() >= until) res(); else setTimeout(look, 250); })();
+    });
   }
   // The box kept the new index: pieces no index names any more go, once
   // they are a day old (another device may still name them for a while).
@@ -5046,7 +5096,13 @@
       if (c.length > 880000) { res = { ok: false, c: "The answer is too big; ask for a shorter period or fewer apps." }; c = res.c; }
       var out = { r: q.q, ok: !!res.ok, c: c }, img = res.ok ? gateImgs(q.n, res.img, 880000 - c.length) : null;
       if (img) out.img = img;
-      try { sock.send(JSON.stringify(out)); } catch (e) {}
+      // GATE-QUIET: the message as sent (JSON escapes quotes, newlines and
+      // control characters) must stay under the box's limit, which closes
+      // the socket on a bigger one (and the device reconnects)
+      var msg = JSON.stringify(out);
+      if (msg.length > SEND_MAX && out.img) { delete out.img; msg = JSON.stringify(out); }
+      if (msg.length > SEND_MAX) { res = { ok: false, c: "The answer is too big; ask for a shorter period or fewer apps." }; msg = JSON.stringify({ r: q.q, ok: false, c: res.c }); }
+      try { sock.send(msg); } catch (e) {}
       if (res.quiet) return;
       var entry = { t: Date.now(), n: q.n.slice(0, 20), a: (res.a || []).slice(0, 10), k: res.k || 0, ok: res.ok ? 1 : 0 };
       if (res.u) entry.u = res.u;

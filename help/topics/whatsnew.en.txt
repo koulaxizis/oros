@@ -3,6 +3,33 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.67.03
+- **orOS Gate stays quiet and its closed copy is fresh again.** Since 29/11 the copy of your apps that Claude reads with orOS closed had grown past the relay's size limit; the relay then dropped the connection and orOS reconnected every few seconds, all day. Now orOS makes the copy small enough to go through, keeps the connection, and waits longer before trying again if a connection drops at once.
+
+## Version 9.67.02
+- **Downloads page on the newest versions.** orOS 0.10.1 for Windows, Linux and now Mac (new, for testing), orOS Drive 0.8.1 and orOS USB 0.1.0-beta.11, with their sizes. The page now follows every new release by itself, so it never shows an old version again. The orOS Drive phone app gets the new Drive too: folders reach orOS, empty ones as well.
+
+## Version 9.67.01
+- **orOS Gate: checking document commands with orOS closed.** Claude can check a list of document commands without making it (a dry run) also when your phone made the last closed copy: every device now puts the commands of each app Claude may change into the copy, and the relay keeps the last list it got. If no device ever added one, Claude hears why.
+
+## Version 9.67.00
+- **Layout: sizes and spines for Claude.** When every page gets the same size, that size becomes the document's size. Claude can change a document's trim with an anchor (left, centre or right; top, middle or bottom) and give a cover a new spine, in mm or from the page count and paper: the front of the cover moves with it, and a picture across the whole cover is stretched or cut at the spine, as you choose.
+
+## Version 9.66.00
+- **Layout: grouping for Claude.** Claude can now group frames on a page and take a group apart again (`group`, make or ungroup). When you delete a symbol, its placements on the pages stay as ordinary frames and are no longer grouped.
+
+## Version 9.65.05
+- **orOS Gate: download links for files just saved.** Claude's one-time download link now also works for a file an app has just saved into Claude's folders, such as a page proof from Layout: orOS waits for the copy it is making and tries again while Dropbox is busy. When it still cannot, Claude hears why in plain words.
+
+## Version 9.65.04
+- **Layout: clear reasons when Claude's change fails.** When Layout cannot do what Claude asked, Claude and the change history now hear which command it was, which field and why (a value out of range, a file outside Claude's folders, a file that could not be read), instead of a bare «bad».
+
+## Version 9.65.03
+- **Layout: Claude can replace a picture again.** When Claude puts another file into a picture frame (from a folder of Claude's, also one with Greek letters and spaces in its name), the frame keeps its place, size, crop, corrections, effects and description. Before, every such picture command was refused as «bad».
+
+## Version 9.65.02
+- **Copied passwords now really stay hidden in orOS Passwords on Android.** A copy from orOS Passwords went the plain way because the app's first answer was missed; now it shows as dots in your keyboard and Android, and the message says "Copied as private".
+
 ## Version 9.65.01
 - **orOS Gate: clearer list of finished changes.** When Claude looks back at the changes that waited for orOS to open, each Kanban change now names its board («on Noxpress»), not an internal code, so it is clear which board a change touched and what became of it.
 

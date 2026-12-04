@@ -37,6 +37,10 @@ If the text doesn't fit, the status bar shows `Overset text`. Use `Continue in a
 ### Images
 Double-click an image frame, or use `Place image…`, to choose a picture. Pick `Fit` or `Fill` and adjust `Scale`; the panel warns when the resolution is low for print. `Text wrap` lets text flow around a frame.
 Pictures are kept up to 6000 pixels on the long side, enough for 300 ppi up to about 50 cm; Claude can keep a picture's own size (`keep_full`, up to 16000 pixels) when a page needs more.
+Claude can also put another file into a picture frame (a file in its folders, also in folders with Greek names and spaces): the frame keeps its place, size, crop, colour corrections, effects and description, and Undo brings the old file back.
+When Layout cannot do what Claude asked, Claude hears which command failed, which field and why (a value out of range, a file that is not in its folders or that is not a picture), and the change history keeps the same reason.
+Claude can also group frames and ungroup them, by their ids or by a group's id from what it reads; ungrouping a symbol's placement detaches it first.
+Claude can change the document's size too, keeping the frames on the left, in the centre or on the right; when it gives every page the same new size, that becomes the document's size. On a cover spread Claude can change the spine for a new page count or paper: the front cover moves with everything on it, the spine title stays centred, and a picture that runs across the whole spread is either stretched or cut at the spine, so both covers keep their picture exactly where it was.
 A picture sent from another app with `Send to…` (for example from [Files](app:files)) lands on the current page in a new frame that fits the margins, or in a new document when none is open.
 
 ## Pages, masters, styles and colours
@@ -231,7 +235,7 @@ Text changed on two devices at once? The other version waits in `Recovered text`
 
 More › Symbols… keeps a group of objects you use again and again, such as a logo, a badge or the emblem of a series. Select the objects on a page, give the symbol a name and make it: the selection becomes its first placement. Place puts it on the page in view; drag and resize each placement as you like.
 
-Change one placement, select it and choose Update the symbol from this placement: every other placement changes too, each at its own size, and text keeps its frame. Detach makes a placement plain objects again; deleting a symbol leaves its placements as plain objects. Claude can make, place and update symbols too.
+Change one placement, select it and choose Update the symbol from this placement: every other placement changes too, each at its own size, and text keeps its frame. Detach makes a placement plain objects again; deleting a symbol leaves its placements as plain objects, no longer grouped. Claude can make, place and update symbols too.
 
 ## Package for print, InDesign and Scribus
 
