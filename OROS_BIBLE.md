@@ -15149,3 +15149,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** assistant/core.js, assistant/assistant.js, assistant/edits.js, assistant/help.en.txt, assistant/help.el.txt, i18n/de/assistant.js, i18n/de/help/assistant.txt, tests/assistant-gate-entries.test.js, tests/gate-parity.test.js, tests/assistant-budget-gate.test.js, tests/assistant-actions.test.js, shell.js, help/topics/whatsnew.en.txt, help/topics/whatsnew.el.txt, OROS_BIBLE.md.
 - **Tests:** full suite; `tests/assistant-gate-entries.test.js` (schemas = relay, a real subtask change and undo, GATE-PL refusals, change_item rules, EN/EL/DE strings), `tests/gate-parity.test.js`, `tests/assistant-localctx.test.js`.
 - **Not tested:** the cards on a real device.
+
+### 2026-12-04 — 9.68.01 — Notifications with orOS closed on the computer: the tray's switch, never «(origin)» (PUSH-DESK)
+- **Why:** Chris 2026-11-30 screenshot: installed orOS, Settings › Notifications › Notifications with orOS closed «Not available right now. Try again later. (origin)»; the relay serves Web Push to useoros.online only and the bundled browser has no push service.
+- **What:** Part VI NOTIF-OS "PUSH-DESK": `orosPush.local()`, `enable()` rejects `desk` without the relay; Settings hides the Web Push card on localhost:47800 and shows the tray switch or why it is missing (`bgState().why`: update/usb/none); web relay codes origin/network/rate in words; EN/EL/DE strings and help.
+- **Files:** webpush.js, notifications.js, settings/settings.js, settings/core.js, i18n/de/settings.js, help/topics/notifications EN/EL/DE, tests/notif-os.test.js, whatsnew EN/EL, shell.js, OROS_BIBLE.md (VI, XII). PR #1378.
+- **Tests:** full `node --test tests/*.test.js`; Playwright Chromium at 127.0.0.1:47800 with a faked launcher (old, 0.10.0, USB).
+- **Not tested:** the real Windows tray on Chris's PC, real Linux/USB.
