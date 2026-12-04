@@ -2833,7 +2833,12 @@ export class GateBox {
       return;
     }
     if (typeof msg !== "string" || msg.length > GATE_LIMITS.replyBytes) {
-      try { ws.close(1009, "too big"); } catch (e) {}
+      // GATE-QUIET (relay check 2026-12-04): closing the socket here made
+      // the device reconnect and send the same too-big copy again, every
+      // ~7 s all night (60k Durable Object requests a day). The message is
+      // dropped, the socket stays, and the device is told (it shrinks the
+      // copy; a too-big answer was already cut on the device).
+      try { ws.send(JSON.stringify({ big: typeof msg === "string" ? msg.length : 0, max: GATE_LIMITS.replyBytes })); } catch (e) {}
       return;
     }
     let o;
