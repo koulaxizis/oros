@@ -241,6 +241,13 @@
   }
   function fail(code) { var e = new Error("push"); e.code = code; return e; }
 
+  // orOS on the computer (installed, Portable, USB: the launcher at
+  // localhost:47800) has no Web Push: the relay serves push to
+  // useoros.online only, and the bundled browser has no push service.
+  // There the tray brings reminders with orOS closed (NOTIF-OS, PUSH-DESK).
+  function deskHere() {
+    try { return /^http:\/\/(localhost|127\.0\.0\.1):47800$/.test(String(root.location && root.location.origin || "")); } catch (e) { return false; }
+  }
   function inApp() {
     try { return !!(root.orosPhone && root.orosPhone.available && root.orosPhone.available()); } catch (e) { return false; }
   }
@@ -369,6 +376,7 @@
   }
   function enable() {
     if (strictOn()) return Promise.reject(fail("strict"));
+    if (deskHere()) return Promise.reject(fail("desk"));
     if (!supported() || inApp()) return Promise.reject(fail("unsupported"));
     var key;
     return Promise.resolve(Notification.requestPermission()).then(function (perm) {
@@ -465,6 +473,7 @@
   root.orosPush = {
     calendarRows: calendarRows,   // also used by phone.js (the Android app's own reminders)
     supported: function () { return supported() && !inApp(); },
+    local: deskHere,   // orOS on the computer: the tray's reminders instead (Settings)
     enabled: function () { return !!prefs().on; },
     state: function () {
       var p = prefs(), s = p.sent && p.id && p.sent[p.id] || {};
