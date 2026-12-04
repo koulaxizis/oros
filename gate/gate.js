@@ -2740,6 +2740,7 @@
   // it, so when that window closed or slept nobody answered. The window
   // with the socket stamps LIVE_KEY on each ping; one in "other" checks
   // every OTHER_MS and takes over once the stamp is older than 2.5 pings.
+  var openTimer = null, OPEN_OK_MS = 30000;
   var LIVE_KEY = "oros-gate-live", OTHER_MS = 60000, otherTimer = null, TAB = Math.random().toString(36).slice(2, 10);
   function liveStamp() { try { localStorage.setItem(LIVE_KEY, JSON.stringify({ t: Date.now(), tab: TAB })); } catch (e) {} }
   function liveStale(now) {
@@ -2814,7 +2815,11 @@
     ws = sock;
     hiOff = null;
     sock.onopen = function () {
-      retry = 0;
+      // GATE-QUIET (relay check 2026-12-04: ~1 request a second all night):
+      // a socket the box closes at once must not reconnect every 2 s; the
+      // backoff starts over only after the socket stayed open a while
+      clearTimeout(openTimer);
+      openTimer = setTimeout(function () { if (ws === sock) retry = 0; }, OPEN_OK_MS);
       setWs("on");
       liveStamp();
       sendVis(sock);
@@ -2843,6 +2848,7 @@
       if (ev.data.indexOf('{"upd"') === 0) { onUpd(); return; }
       if (ev.data.indexOf('{"cq"') === 0) { applyQueue(sock, ev.data); return; }
       if (ev.data.indexOf('{"snapok"') === 0) return;
+      if (ev.data.indexOf('{"big"') === 0) return;   // GATE-QUIET: the box dropped a message over its limit (older orOS); the socket stays
       if (ev.data.indexOf('{"fidxok"') === 0) { fileCopyAck(); return; }
       if (ev.data.indexOf('{"qlist"') === 0) { onQlist(ev.data); return; }   // GATE-INBOX
       if (ev.data.indexOf('{"qchg"') === 0) { waitingAsk(); return; }
@@ -2850,6 +2856,7 @@
     };
     sock.onclose = function (ev) {
       if (ws !== sock) return;                        // an old socket this device renewed
+      clearTimeout(openTimer);
       ws = null;
       pingStop();
       // 4001: a newer connection of this gate took over; 4004: the gate is gone.
@@ -3118,6 +3125,9 @@
   function utf8Len(str) { try { return new TextEncoder().encode(str).length; } catch (e) { return str.length * 2; } }
   // 6.05.02: Budget's lines in the copy (bglCopy): at most this many bytes
   var BGL_MAX = 300000;
+  // GATE-QUIET: the box (relay GATE_LIMITS.replyBytes, 900 KiB) closes a
+  // socket that sends a bigger message; every message stays under this
+  var SEND_MAX = 900000;
   var COPY_MAX = 640000, copyTimer = null, copyBusy = false, copyLast = "", copyAt = 0;
   function adoptWritten() {
     var p = pref(), S = root.orosSync;
@@ -3250,9 +3260,24 @@
       if (skipped) ans.__skipped = String(skipped);
       var body = JSON.stringify({ lv: p.lv || {}, hold: typeof p.hold === "number" ? p.hold : 0, ans: ans });
       if (body === copyLast && Date.now() - copyAt < 6 * 3600000) return;      // nothing new
-      return seal(k, JSON.stringify({ at: Date.now(), lv: p.lv || {}, hold: typeof p.hold === "number" ? p.hold : 0, ans: ans, dv: devName() })).then(function (sealed) {   // GATE-WHO: the device, in the sealed copy only
-        if (!ws || ws.readyState !== 1) return;
-        ws.send(JSON.stringify({ snap: sealed }));
+      // GATE-QUIET: the sizes above count the texts, not the JSON escapes
+      // the copy adds around them; the sealed message is measured, and
+      // the search index (then the history) is halved until it fits
+      function snapOf() { return seal(k, JSON.stringify({ at: Date.now(), lv: p.lv || {}, hold: typeof p.hold === "number" ? p.hold : 0, ans: ans, dv: devName() })).then(function (sealed) { return JSON.stringify({ snap: sealed }); }); }   // GATE-WHO: the device, in the sealed copy only
+      function fit(tries) {
+        return snapOf().then(function (msg) {
+          if (msg.length <= SEND_MAX || tries <= 0) return msg.length <= SEND_MAX ? msg : "";
+          var ix = [];
+          try { ix = JSON.parse(ans.__index || "[]"); } catch (e) { ix = []; }
+          if (ix.length > 1) { ans.__ixpart = ans.__ixpart || String(ix.length); ans.__index = JSON.stringify(ix.slice(0, Math.floor(ix.length / 2))); }
+          else if (ans.__hist) { delete ans.__hist; ans.__histpart = "1"; }
+          else { var big = Object.keys(ans).filter(function (x) { return x.charAt(0) !== "_"; }).sort(function (a, b) { return ans[b].length - ans[a].length; })[0]; if (!big) return ""; delete ans[big]; ans.__skipped = String((+ans.__skipped || 0) + 1); }
+          return fit(tries - 1);
+        });
+      }
+      return fit(12).then(function (msg) {
+        if (!msg || !ws || ws.readyState !== 1) return;
+        ws.send(msg);
         copyLast = body; copyAt = Date.now();
       });
     }).then(function () { copyBusy = false; }, function () { copyBusy = false; });
@@ -3407,7 +3432,10 @@
         var msg = { cqa: done };
         if (held.length) msg.cqh = held;
         if (Object.keys(cqr).length) msg.cqr = cqr;
-        try { if (sock.readyState === 1) sock.send(JSON.stringify(msg)); } catch (e) {}
+        // GATE-QUIET: over the box's limit, the outcomes stay out (the changes are still marked done)
+        var txt = JSON.stringify(msg);
+        if (txt.length > SEND_MAX) { delete msg.cqr; txt = JSON.stringify(msg); }
+        try { if (sock.readyState === 1) sock.send(txt); } catch (e) {}
         changed();
         copySoon(2000);
         if (files) fileCopySoon(60000);
@@ -4814,7 +4842,7 @@
     // number and name; the relay turns it back into paths. A mirror of a
     // computer's Documents is tens of thousands of files.
     var text = JSON.stringify(fcPack(idx));
-    function put(o) { if (!ws || ws.readyState !== 1) throw new Error("offline"); ws.send(JSON.stringify(o)); }
+    function put(o) { if (!ws || ws.readyState !== 1) throw new Error("offline"); var m = JSON.stringify(o); if (m.length > SEND_MAX) throw new Error("too big"); ws.send(m); }
     if (utf8Len(text) <= FIDX_MAX) return seal(k, text).then(function (sealed) { put({ fidx: sealed }); });
     // FSH-1: too big for one message: shards, then the head naming them
     var sp = fcShards(idx, fcHot()), gen = randomB64u(12), n = sp.shards.length;
@@ -5068,7 +5096,13 @@
       if (c.length > 880000) { res = { ok: false, c: "The answer is too big; ask for a shorter period or fewer apps." }; c = res.c; }
       var out = { r: q.q, ok: !!res.ok, c: c }, img = res.ok ? gateImgs(q.n, res.img, 880000 - c.length) : null;
       if (img) out.img = img;
-      try { sock.send(JSON.stringify(out)); } catch (e) {}
+      // GATE-QUIET: the message as sent (JSON escapes quotes, newlines and
+      // control characters) must stay under the box's limit, which closes
+      // the socket on a bigger one (and the device reconnects)
+      var msg = JSON.stringify(out);
+      if (msg.length > SEND_MAX && out.img) { delete out.img; msg = JSON.stringify(out); }
+      if (msg.length > SEND_MAX) { res = { ok: false, c: "The answer is too big; ask for a shorter period or fewer apps." }; msg = JSON.stringify({ r: q.q, ok: false, c: res.c }); }
+      try { sock.send(msg); } catch (e) {}
       if (res.quiet) return;
       var entry = { t: Date.now(), n: q.n.slice(0, 20), a: (res.a || []).slice(0, 10), k: res.k || 0, ok: res.ok ? 1 : 0 };
       if (res.u) entry.u = res.u;
