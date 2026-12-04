@@ -263,7 +263,7 @@
       "hh.stopped": "Sharing stopped. Your own copy is in your labels.",
       "hh.deleted": "Shared calendar deleted",
       "hh.fail": "Could not reach the household. Try again.",
-      "lbl.feed.ro": "Read-only — managed by its app",
+      "lbl.feed.ro": "Its events come from its app; here you can change only the colour",
       "lbl.manage": "Manage labels",
       "lbl.acts": "Quick filters",
       "lbl.f.all": "All",
@@ -277,7 +277,8 @@
       "lbl.toggle.n": "{on} of {all} on",
       "lbl.new": "New label",
       "lbl.ph.name": "Name…",
-      "lbl.color": "Color",
+      "lbl.color": "Colour",
+      "lbl.color.def": "Its own colour",
       "lbl.done": "Done",
       "lbl.delete": "Delete",
       "lbl.inuse": "This label is used by events",
@@ -522,7 +523,7 @@
       "hh.stopped": "Η κοινή χρήση σταμάτησε. Το αντίγραφό σου είναι στις ετικέτες σου.",
       "hh.deleted": "Το κοινό ημερολόγιο διαγράφηκε",
       "hh.fail": "Δεν έγινε σύνδεση με το νοικοκυριό. Δοκίμασε ξανά.",
-      "lbl.feed.ro": "Μόνο ανάγνωση — διαχειρίζεται η εφαρμογή της",
+      "lbl.feed.ro": "Τα συμβάντα έρχονται από την εφαρμογή της· εδώ αλλάζει μόνο το χρώμα",
       "lbl.manage": "Διαχείριση ετικετών",
       "lbl.acts": "Γρήγορα φίλτρα",
       "lbl.f.all": "Όλα",
@@ -537,6 +538,7 @@
       "lbl.new": "Νέα ετικέτα",
       "lbl.ph.name": "Όνομα…",
       "lbl.color": "Χρώμα",
+      "lbl.color.def": "Το δικό της χρώμα",
       "lbl.done": "Τέλος",
       "lbl.delete": "Διαγραφή",
       "lbl.inuse": "Η ετικέτα χρησιμοποιείται από συμβάντα",
@@ -1357,6 +1359,38 @@ function transientNote(title, body) {
     { id: "lbl-feed-appts",   color: "#f06292" },   // pink — Health doctor's appointments + vaccines due (opt-in)
     { id: "lbl-feed-sky",     color: "#e9dfb4" }    // moonlight cream — Moon & Sky (opt-in)
   ];
+  // CAL-FCOL: the person may recolour a feed label. `def` keeps the
+  // feed's own colour; `color` is what is drawn (applyFeedColors).
+  // The choice syncs in its own slice "calfcol" (calendar/feedcolors.js;
+  // own slice because older Calendars rebuild the "calendar" blob and
+  // would drop an extra field). Allowed: the label palette and every
+  // feed's own colour (so a later picker with more swatches never
+  // loses a row on an older device).
+  var FC = window.OrosCalFeedColors || null;
+  var FEED_IDS = [], FEED_COLORS = LABEL_PALETTE.slice(0);
+  FEED_LABELS.forEach(function (fl) {
+    fl.def = fl.color;
+    FEED_IDS.push(fl.id);
+    if (FEED_COLORS.indexOf(fl.color) === -1) FEED_COLORS.push(fl.color);
+  });
+  function fcolMerge(a, b) { return FC.mergeData(a, b, FEED_IDS, FEED_COLORS); }
+  var fcolData = { rows: [] };
+  function fcolRead() {
+    if (!FC) return;
+    try { fcolData = fcolMerge(JSON.parse(localStorage.getItem(FC.KEY) || "null"), null); }
+    catch (e) { fcolData = { rows: [] }; }
+  }
+  function fcolWrite() {
+    if (!FC) return;
+    try { localStorage.setItem(FC.KEY, JSON.stringify(fcolMerge(fcolData, null))); } catch (e) {}
+  }
+  function applyFeedColors() {
+    FEED_LABELS.forEach(function (fl) {
+      fl.color = FC ? FC.colorOf(fcolData.rows, fl.id, fl.def) : fl.def;
+    });
+  }
+  fcolRead();
+  applyFeedColors();
   function feedLabelName(l) {
     if (l.id === "lbl-feed-bday") return t("lbl.feed.bday");
     if (l.id === "lbl-feed-anniv") return t("lbl.feed.anniv");
@@ -6568,9 +6602,10 @@ function transientNote(title, body) {
     });
     hhLooseRow(list);
     hhLblRows(list);
-    // Feed labels — visible but IMMUTABLE: born from FEED_LABELS,
-    // never from state.labels, so no rename/delete/color controls.
-    // Pure transparency: the user sees why these chips exist.
+    // Feed labels: born from FEED_LABELS, never from state.labels, so
+    // no rename or delete (their events belong to their app). CAL-FCOL:
+    // the colour can change; the choice syncs in the "calfcol" slice, and the
+    // first swatch puts back the feed's own colour.
     if (FEED_LABELS.length) {
       var fh = document.createElement("div");
       fh.className = "lbl-feeds-head";
@@ -6579,15 +6614,53 @@ function transientNote(title, body) {
       FEED_LABELS.forEach(function (fl) {
         var row = document.createElement("div");
         row.className = "lbl-row feed";
+        var name = feedLabelName(fl);
 
-        var dot = document.createElement("span");
-        dot.className = "lbl-color-dot";
+        var dot = document.createElement(FC ? "button" : "span");
+        dot.className = FC ? "lbl-color-btn" : "lbl-color-dot";
         dot.style.background = fl.color;
         row.appendChild(dot);
+        var pal = null;
+        if (FC) {
+          dot.type = "button";
+          dot.setAttribute("aria-label", t("lbl.color") + ": " + name);
+          dot.title = t("lbl.color");
+          pal = document.createElement("div");
+          pal.className = "lbl-palette";
+          pal.hidden = true;
+          dot.setAttribute("aria-expanded", "false");
+          dot.addEventListener("click", function () {
+            document.querySelectorAll(".lbl-palette").forEach(function (p) {
+              if (p !== pal) p.hidden = true;
+            });
+            pal.hidden = !pal.hidden;
+            dot.setAttribute("aria-expanded", pal.hidden ? "false" : "true");
+          });
+          [fl.def].concat(LABEL_PALETTE.filter(function (c) { return c !== fl.def; })).forEach(function (c, i) {
+            var sw = document.createElement("button");
+            sw.type = "button";
+            sw.className = "lbl-swatch" + (i === 0 ? " lbl-swatch-def" : "") + (c === fl.color ? " active" : "");
+            sw.style.background = c;
+            sw.setAttribute("aria-pressed", c === fl.color ? "true" : "false");
+            sw.setAttribute("aria-label", i === 0 ? t("lbl.color.def") : c);
+            if (i === 0) sw.title = t("lbl.color.def");
+            sw.addEventListener("click", function () {
+              fcolData = { rows: FC.set(fcolData.rows, fl.id, c, fl.def, Date.now()) };
+              fcolWrite();
+              applyFeedColors();
+              try { if (window.__orosSyncApi) window.__orosSyncApi.dirty(); } catch (e) {}
+              renderLblList();
+              renderChips();
+              renderAll();
+              renderDay();
+            });
+            pal.appendChild(sw);
+          });
+        }
 
         var nm = document.createElement("span");
         nm.className = "lbl-feed-name";
-        nm.textContent = feedLabelName(fl);
+        nm.textContent = name;
         nm.title = t("lbl.feed.ro");
         row.appendChild(nm);
 
@@ -6597,6 +6670,7 @@ function transientNote(title, body) {
         lk.title = t("lbl.feed.ro");
         lk.setAttribute("aria-hidden", "true");
         row.appendChild(lk);
+        if (pal) row.appendChild(pal);
         list.appendChild(row);
       });
     }
@@ -9366,6 +9440,28 @@ function transientNote(title, body) {
         ZN.KEY, ZN.merge);
     }
   } catch (e) { console.warn("[Calendar] time zones sync failed:", e); }
+
+  // Feed label colours (CAL-FCOL): own slice "calfcol".
+  try {
+    if (FC && syncApi && typeof syncApi.registerSlice === "function") {
+      syncApi.registerSlice(FC.SLICE,
+        function () {
+          try { return fcolMerge(JSON.parse(localStorage.getItem(FC.KEY) || "null"), null); }
+          catch (e) { return fcolMerge(fcolData, null); }
+        },
+        function (d) {          // pull-fed: never marks dirty
+          if (!d || typeof d !== "object") return;
+          fcolData = fcolMerge(d, null);
+          fcolWrite();
+          applyFeedColors();
+          renderChips();
+          renderAll();
+          renderDay();
+          if ($("lbl-dlg") && $("lbl-dlg").open) renderLblList();
+        },
+        FC.KEY, fcolMerge);
+    }
+  } catch (e) { console.warn("[Calendar] feed colours sync failed:", e); }
 
   // Events with guests (wave E1): own slice "calguests".
   try {
