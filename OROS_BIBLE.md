@@ -15165,3 +15165,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** base/app.js, base/core.js, i18n/de/base.js, SECURITY.md, tests/base-tpl-upgrade.test.js, whatsnew EN/EL, shell.js, OROS_BIBLE.md.
 - **Tests:** full `node --test tests/*.test.js`; Playwright Chromium: template base in EN (desktop) and EL (360 px) with 16 Breaches fields; an old Breaches table seeded in localStorage gets the 6 fields in its own language and Found on +time after reload, no page errors.
 - **Not tested:** DE labels on screen, a real phone, two devices upgrading at once over real sync (covered by the merge test).
+
+### 2026-12-04 — 9.68.03 — Calendar: a colour for every label (CAL-FCOL, #1385)
+- **Why:** Chris 2026-11-30 «Δυνατότητα εναλλαγής χρωμάτων σε όλα τα labels του Calendar». Own labels, household calendars and subscriptions were already recolourable; the 33 app feed labels were fixed.
+- **What:** `＋ Manage labels › App feeds`: a palette per feed (first swatch = its own colour). New synced slice `calfcol` (`oros-calendar-fcol`, newer wins per feed, reset = row with `color ""`, canonical); own slice because older Calendars rebuild the `calendar` blob. Schema in the CALENDAR entry ("Feed label colours (CAL-FCOL …)").
+- **Files:** calendar/feedcolors.js (new), calendar/calendar.js, calendar/calendar.css, calendar/index.html, calendar/help.en.txt, calendar/help.el.txt, i18n/de/calendar.js, sw.js (precache), tests/calendar-fcol.test.js, whatsnew EN/EL, shell.js, OROS_BIBLE.md.
+- **Tests:** full `node --test tests/*.test.js`; Playwright Chromium `calendar/?standalone` at 360 px (EL) and 1200 px (EN): pick, reload, reset, no horizontal scroll, no page errors; shell `/?open=calendar` without errors.
+- **Not tested:** a real phone, Safari, two devices over real Dropbox sync (covered by the merge tests).

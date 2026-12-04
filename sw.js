@@ -2363,6 +2363,7 @@ var PRECACHE_URLS = [
   "calendar/rsvp.css",
   "calendar/quickadd.js",
   "calendar/subs.js",
+  "calendar/feedcolors.js",
   "calendar/house.js",
   "calendar/dav.js",
   "chores/house.js",
