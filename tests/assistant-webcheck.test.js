@@ -41,3 +41,23 @@ test("offered with web search, in routines, only for sites the owner named, thro
   assert.match(fn, /via: "relay"/);
   assert.match(fn, /Accept: "application\/dns-json"/);
 });
+
+// SH-1 (security hardening): a DNS lookup is a way out for data, so it
+// follows read_page's rule: only names the owner wrote or a search returned.
+test("dns looks up only the owner's sites, a search's sites or names written out in full", () => {
+  const msgs = [{ r: "user", text: "Check the MX of noxpress.tech and the A record of mail.glarolykoi.net" }];
+  assert.equal(C.dnsAllowed(msgs, "noxpress.tech"), true);
+  assert.equal(C.dnsAllowed(msgs, "https://noxpress.tech/shop"), true);
+  assert.equal(C.dnsAllowed(msgs, "www.noxpress.tech"), true);
+  assert.equal(C.dnsAllowed(msgs, "mail.glarolykoi.net"), true);
+  assert.equal(C.dnsAllowed(msgs, "glarolykoi.net"), false);
+  ["secret-data.noxpress.tech", "x.mail.glarolykoi.net", "c2VjcmV0.attacker.example", "localhost", ""].forEach((n) =>
+    assert.equal(C.dnsAllowed(msgs, n), false, n));
+  const searched = [{ r: "user", text: "find the shop" },
+    { r: "tool", results: [{ ui: { k: "web", sources: [{ url: "https://shop.example/" }] } }] }];
+  assert.equal(C.dnsAllowed(searched, "shop.example"), true);
+  assert.equal(C.dnsAllowed(searched, "leak.shop.example"), false);
+  const as = fs.readFileSync(path.join(__dirname, "../assistant/assistant.js"), "utf8");
+  const fn = as.slice(as.indexOf("function webCheck(c, a)"), as.indexOf("// A catalog too big"));
+  assert.ok(fn.indexOf("C.dnsAllowed(c.msgs, raw)") > 0 && fn.indexOf("C.dnsAllowed(c.msgs, raw)") < fn.indexOf("webFetch({ url: du"));
+});
