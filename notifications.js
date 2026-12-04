@@ -496,14 +496,26 @@
   // by then (saveSliceNow), and after a short wait it says bye so the
   // tray can end it (unless the Gate, running here too, says it).
   // Settings: the switch of the tray's background orOS for reminders
-  // (oros-portable /__oros/gate-host "notify"). → { can, on } or null.
+  // (oros-portable /__oros/gate-host "notify"). → { can, on } or null
+  // (no answer). Without the switch, `why` says what Settings tells
+  // instead (PUSH-DESK, 2026-11-30): "update" (a launcher older than
+  // 0.10.0), "usb" (orOS USB: its window never closes) or "none"
+  // (Portable that is not installed, or several orOS users).
   function bgState() {
     if (!deskOrigin() || typeof fetch !== 'function') return Promise.resolve(null);
+    var off = function (why) { return { can: false, on: false, why: why }; };
     return fetch('/__oros/gate-host', { cache: 'no-store', credentials: 'same-origin' })
-      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (r) {
+        if (r.status === 404) return { old: true };
+        return r.ok ? r.json() : null;
+      })
       .then(function (o) {
+        if (o && o.old === true) return off('update');
         if (!o || typeof o.can !== 'boolean') return null;
-        return { can: o.can === true && o.bg === true && typeof o.notify === 'boolean', on: o.notify === true };
+        if (o.can !== true) return off('none');
+        if (o.bg !== true) return off('usb');
+        if (typeof o.notify !== 'boolean') return off('update');
+        return { can: true, on: o.notify === true };
       }, function () { return null; });
   }
   function bgSet(on) {

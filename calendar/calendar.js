@@ -143,6 +143,8 @@
       "del.done": "Event deleted",
       "undo": "Undo",
       "toast.quota": "Storage is full: changes are not saved on this device",
+      "load.broken": "Calendar could not read its data, so it changes nothing and your calendar stays as it was. Close Calendar and open it again.",
+      "load.reload": "Open again",
       "exp.done": "Calendar exported (.ics)",
       "cal.import": "Import",
       "imp.title": "Import events",
@@ -261,7 +263,7 @@
       "hh.stopped": "Sharing stopped. Your own copy is in your labels.",
       "hh.deleted": "Shared calendar deleted",
       "hh.fail": "Could not reach the household. Try again.",
-      "lbl.feed.ro": "Read-only — managed by its app",
+      "lbl.feed.ro": "Its events come from its app; here you can change only the colour",
       "lbl.manage": "Manage labels",
       "lbl.acts": "Quick filters",
       "lbl.f.all": "All",
@@ -275,7 +277,8 @@
       "lbl.toggle.n": "{on} of {all} on",
       "lbl.new": "New label",
       "lbl.ph.name": "Name…",
-      "lbl.color": "Color",
+      "lbl.color": "Colour",
+      "lbl.color.def": "Its own colour",
       "lbl.done": "Done",
       "lbl.delete": "Delete",
       "lbl.inuse": "This label is used by events",
@@ -400,6 +403,8 @@
       "del.done": "Το συμβάν διαγράφηκε",
       "undo": "Αναίρεση",
       "toast.quota": "Ο χώρος αποθήκευσης γέμισε: οι αλλαγές δεν αποθηκεύονται σε αυτή τη συσκευή",
+      "load.broken": "Το Ημερολόγιο δεν μπόρεσε να διαβάσει τα δεδομένα του, γι' αυτό δεν αλλάζει τίποτα και το ημερολόγιό σου μένει όπως ήταν. Κλείσε το Ημερολόγιο και άνοιξέ το ξανά.",
+      "load.reload": "Άνοιγμα ξανά",
       "exp.done": "Το ημερολόγιο εξήχθη (.ics)",
       "cal.import": "Εισαγωγή",
       "imp.title": "Εισαγωγή συμβάντων",
@@ -518,7 +523,7 @@
       "hh.stopped": "Η κοινή χρήση σταμάτησε. Το αντίγραφό σου είναι στις ετικέτες σου.",
       "hh.deleted": "Το κοινό ημερολόγιο διαγράφηκε",
       "hh.fail": "Δεν έγινε σύνδεση με το νοικοκυριό. Δοκίμασε ξανά.",
-      "lbl.feed.ro": "Μόνο ανάγνωση — διαχειρίζεται η εφαρμογή της",
+      "lbl.feed.ro": "Τα συμβάντα έρχονται από την εφαρμογή της· εδώ αλλάζει μόνο το χρώμα",
       "lbl.manage": "Διαχείριση ετικετών",
       "lbl.acts": "Γρήγορα φίλτρα",
       "lbl.f.all": "Όλα",
@@ -533,6 +538,7 @@
       "lbl.new": "Νέα ετικέτα",
       "lbl.ph.name": "Όνομα…",
       "lbl.color": "Χρώμα",
+      "lbl.color.def": "Το δικό της χρώμα",
       "lbl.done": "Τέλος",
       "lbl.delete": "Διαγραφή",
       "lbl.inuse": "Η ετικέτα χρησιμοποιείται από συμβάντα",
@@ -1353,6 +1359,38 @@ function transientNote(title, body) {
     { id: "lbl-feed-appts",   color: "#f06292" },   // pink — Health doctor's appointments + vaccines due (opt-in)
     { id: "lbl-feed-sky",     color: "#e9dfb4" }    // moonlight cream — Moon & Sky (opt-in)
   ];
+  // CAL-FCOL: the person may recolour a feed label. `def` keeps the
+  // feed's own colour; `color` is what is drawn (applyFeedColors).
+  // The choice syncs in its own slice "calfcol" (calendar/feedcolors.js;
+  // own slice because older Calendars rebuild the "calendar" blob and
+  // would drop an extra field). Allowed: the label palette and every
+  // feed's own colour (so a later picker with more swatches never
+  // loses a row on an older device).
+  var FC = window.OrosCalFeedColors || null;
+  var FEED_IDS = [], FEED_COLORS = LABEL_PALETTE.slice(0);
+  FEED_LABELS.forEach(function (fl) {
+    fl.def = fl.color;
+    FEED_IDS.push(fl.id);
+    if (FEED_COLORS.indexOf(fl.color) === -1) FEED_COLORS.push(fl.color);
+  });
+  function fcolMerge(a, b) { return FC.mergeData(a, b, FEED_IDS, FEED_COLORS); }
+  var fcolData = { rows: [] };
+  function fcolRead() {
+    if (!FC) return;
+    try { fcolData = fcolMerge(JSON.parse(localStorage.getItem(FC.KEY) || "null"), null); }
+    catch (e) { fcolData = { rows: [] }; }
+  }
+  function fcolWrite() {
+    if (!FC) return;
+    try { localStorage.setItem(FC.KEY, JSON.stringify(fcolMerge(fcolData, null))); } catch (e) {}
+  }
+  function applyFeedColors() {
+    FEED_LABELS.forEach(function (fl) {
+      fl.color = FC ? FC.colorOf(fcolData.rows, fl.id, fl.def) : fl.def;
+    });
+  }
+  fcolRead();
+  applyFeedColors();
   function feedLabelName(l) {
     if (l.id === "lbl-feed-bday") return t("lbl.feed.bday");
     if (l.id === "lbl-feed-anniv") return t("lbl.feed.anniv");
@@ -1541,10 +1579,23 @@ function transientNote(title, body) {
     };
   }
 
+  // CAL-SAFE (2026-12-04): a stored calendar this page cannot read is
+  // never replaced. Before, any throw while reading it (a script of the
+  // page that did not load during an orOS update, such as occur.js, or
+  // a broken blob) reset Calendar to the three seed labels and wrote
+  // that over DATA_KEY; sync then took the empty calendar for the
+  // newest one and every device adopted it (Chris 2026-11-29: all
+  // labels and 262 events gone). Now the page stays read-only: nothing
+  // is written to DATA_KEY, no sync slice is registered (the closed-app
+  // proxy keeps the stored bytes, so the cloud copy stays as it is and
+  // a newer cloud copy still arrives), saves and sync results are
+  // refused, and the person is told to reopen Calendar.
+  var loadBroken = false;
   function loadState() {
     var raw = null, hhEvs = state.events.filter(isHhEv);   // BR-HH: not in DATA_KEY
     try { raw = localStorage.getItem(DATA_KEY); } catch (e0) { raw = null; }
     try {
+      if (raw && !OCC) throw new Error("calendar/occur.js did not load");
       var d = JSON.parse(raw);
       if (d && typeof d === "object" && Array.isArray(d.events)) {
         state.events = d.events.map(sanitizeEvent).filter(Boolean);
@@ -1576,13 +1627,35 @@ function transientNote(title, body) {
         // (CA-7: the write itself is writeStore() at the end.)
       }
     } catch (e) {
-      // CA-12: unreadable blob → keep a copy before anything
-      // overwrites it (the first save would otherwise destroy it).
-      if (raw) { try { localStorage.setItem(RESCUE_KEY, raw); } catch (e3) {} }
+      // CA-12: unreadable blob → keep a copy (RESCUE_KEY). CAL-SAFE:
+      // and write nothing over it (see loadBroken above).
+      if (raw) {
+        loadBroken = true;
+        try { localStorage.setItem(RESCUE_KEY, raw); } catch (e3) {}
+        try { console.error("[Calendar] CAL-SAFE: the stored calendar could not be read; nothing is written:", e); } catch (e4) {}
+      }
       if (!state.labels.length) state.labels = defaultLabels();
     }
     state.events = state.events.filter(function (e) { return !isHhEv(e); }).concat(hhEvs);
-    writeStore();
+    if (!loadBroken) writeStore();
+  }
+  // CAL-SAFE: a banner that stays while the page is read-only.
+  function showLoadBroken() {
+    if (!loadBroken || !document.body || document.getElementById("cal-load-broken")) return;
+    var bar = document.createElement("div");
+    bar.id = "cal-load-broken";
+    bar.setAttribute("role", "alert");
+    bar.style.cssText = "position:sticky;top:0;z-index:50;padding:10px 12px;background:#7a2e2e;color:#fff;font-size:14px;line-height:1.4;display:flex;flex-wrap:wrap;gap:8px;align-items:center";
+    var msg = document.createElement("span");
+    msg.style.flex = "1 1 200px";
+    msg.textContent = t("load.broken");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = t("load.reload");
+    btn.addEventListener("click", function () { location.reload(); });
+    bar.appendChild(msg);
+    bar.appendChild(btn);
+    document.body.insertBefore(bar, document.body.firstChild);
   }
 
   // CA-7: the disk holds exactly what the getter hands to sync —
@@ -1592,6 +1665,7 @@ function transientNote(title, body) {
   // stored bytes changed.
   var quotaWarned = false, lastStore = null;
   function writeStore() {
+    if (loadBroken) return false;          // CAL-SAFE: never over an unread calendar
     var canon = mergeCalendars(personal(state), null), text = JSON.stringify(canon);
     hhOwnIds = {};
     canon.events.forEach(function (e) { hhOwnIds[e.id] = 1; });
@@ -1610,6 +1684,7 @@ function transientNote(title, body) {
   // An edit of a shared calendar only goes to its household: the
   // person's own cloud copy is marked dirty only when it changed.
   function saveState() {
+    if (loadBroken) { showLoadBroken(); transientNote(t("load.broken")); return; }   // CAL-SAFE
     hhTombMoved();
     if (writeStore()) markDirty();
     hhPush();
@@ -6527,9 +6602,10 @@ function transientNote(title, body) {
     });
     hhLooseRow(list);
     hhLblRows(list);
-    // Feed labels — visible but IMMUTABLE: born from FEED_LABELS,
-    // never from state.labels, so no rename/delete/color controls.
-    // Pure transparency: the user sees why these chips exist.
+    // Feed labels: born from FEED_LABELS, never from state.labels, so
+    // no rename or delete (their events belong to their app). CAL-FCOL:
+    // the colour can change; the choice syncs in the "calfcol" slice, and the
+    // first swatch puts back the feed's own colour.
     if (FEED_LABELS.length) {
       var fh = document.createElement("div");
       fh.className = "lbl-feeds-head";
@@ -6538,15 +6614,53 @@ function transientNote(title, body) {
       FEED_LABELS.forEach(function (fl) {
         var row = document.createElement("div");
         row.className = "lbl-row feed";
+        var name = feedLabelName(fl);
 
-        var dot = document.createElement("span");
-        dot.className = "lbl-color-dot";
+        var dot = document.createElement(FC ? "button" : "span");
+        dot.className = FC ? "lbl-color-btn" : "lbl-color-dot";
         dot.style.background = fl.color;
         row.appendChild(dot);
+        var pal = null;
+        if (FC) {
+          dot.type = "button";
+          dot.setAttribute("aria-label", t("lbl.color") + ": " + name);
+          dot.title = t("lbl.color");
+          pal = document.createElement("div");
+          pal.className = "lbl-palette";
+          pal.hidden = true;
+          dot.setAttribute("aria-expanded", "false");
+          dot.addEventListener("click", function () {
+            document.querySelectorAll(".lbl-palette").forEach(function (p) {
+              if (p !== pal) p.hidden = true;
+            });
+            pal.hidden = !pal.hidden;
+            dot.setAttribute("aria-expanded", pal.hidden ? "false" : "true");
+          });
+          [fl.def].concat(LABEL_PALETTE.filter(function (c) { return c !== fl.def; })).forEach(function (c, i) {
+            var sw = document.createElement("button");
+            sw.type = "button";
+            sw.className = "lbl-swatch" + (i === 0 ? " lbl-swatch-def" : "") + (c === fl.color ? " active" : "");
+            sw.style.background = c;
+            sw.setAttribute("aria-pressed", c === fl.color ? "true" : "false");
+            sw.setAttribute("aria-label", i === 0 ? t("lbl.color.def") : c);
+            if (i === 0) sw.title = t("lbl.color.def");
+            sw.addEventListener("click", function () {
+              fcolData = { rows: FC.set(fcolData.rows, fl.id, c, fl.def, Date.now()) };
+              fcolWrite();
+              applyFeedColors();
+              try { if (window.__orosSyncApi) window.__orosSyncApi.dirty(); } catch (e) {}
+              renderLblList();
+              renderChips();
+              renderAll();
+              renderDay();
+            });
+            pal.appendChild(sw);
+          });
+        }
 
         var nm = document.createElement("span");
         nm.className = "lbl-feed-name";
-        nm.textContent = feedLabelName(fl);
+        nm.textContent = name;
         nm.title = t("lbl.feed.ro");
         row.appendChild(nm);
 
@@ -6556,6 +6670,7 @@ function transientNote(title, body) {
         lk.title = t("lbl.feed.ro");
         lk.setAttribute("aria-hidden", "true");
         row.appendChild(lk);
+        if (pal) row.appendChild(pal);
         list.appendChild(row);
       });
     }
@@ -8836,6 +8951,7 @@ function transientNote(title, body) {
   /* ---------- 8. Boot ---------- */
   loadState();
   applyI18n();
+  showLoadBroken();         // CAL-SAFE
   // Re-translate seeded labels if the store was freshly seeded with
   // the other language (seeds depend on LANG at seed time).
   reseedSeedNames();
@@ -9232,6 +9348,7 @@ function transientNote(title, body) {
   }
 
   function setFromSync(data, info) {
+    if (loadBroken) return;   // CAL-SAFE: not registered; a stray call writes nothing
     if (!data || typeof data !== "object" || !Array.isArray(data.events)) return;
     var evs = data.events.map(sanitizeEvent).filter(Boolean);
     var dels = (Array.isArray(data.deleted) ? data.deleted : [])
@@ -9278,7 +9395,9 @@ function transientNote(title, body) {
   };
 
   try {
-    if (syncApi && typeof syncApi.registerSlice === "function") {
+    // CAL-SAFE: an unread calendar registers no live slice, so sync
+    // never takes this page's (empty) state for the person's calendar.
+    if (!loadBroken && syncApi && typeof syncApi.registerSlice === "function") {
       syncApi.registerSlice(
         "calendar",
         function () {     // getter: localStorage is the durable truth,
@@ -9321,6 +9440,28 @@ function transientNote(title, body) {
         ZN.KEY, ZN.merge);
     }
   } catch (e) { console.warn("[Calendar] time zones sync failed:", e); }
+
+  // Feed label colours (CAL-FCOL): own slice "calfcol".
+  try {
+    if (FC && syncApi && typeof syncApi.registerSlice === "function") {
+      syncApi.registerSlice(FC.SLICE,
+        function () {
+          try { return fcolMerge(JSON.parse(localStorage.getItem(FC.KEY) || "null"), null); }
+          catch (e) { return fcolMerge(fcolData, null); }
+        },
+        function (d) {          // pull-fed: never marks dirty
+          if (!d || typeof d !== "object") return;
+          fcolData = fcolMerge(d, null);
+          fcolWrite();
+          applyFeedColors();
+          renderChips();
+          renderAll();
+          renderDay();
+          if ($("lbl-dlg") && $("lbl-dlg").open) renderLblList();
+        },
+        FC.KEY, fcolMerge);
+    }
+  } catch (e) { console.warn("[Calendar] feed colours sync failed:", e); }
 
   // Events with guests (wave E1): own slice "calguests".
   try {

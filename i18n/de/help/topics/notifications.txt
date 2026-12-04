@@ -91,5 +91,7 @@ Solange orOS mit seinem Symbol im Infobereich auf deinem Computer läuft, ersche
 
 `Erinnerungen bei geschlossenem orOS (dieser Computer)` ist aus, bis du es auf einem installierten orOS einschaltest. Dann hält der Infobereich orOS ohne Fenster im Hintergrund am Laufen, solange alle orOS-Fenster geschlossen sind, damit Wecker und Erinnerungen weiter die Mitteilungen des Computers erreichen. Nichts verlässt den Computer, und kein Push-Dienst ist beteiligt. Es braucht etwas Speicher (etwa 200 bis 300 MB) und schaltet `Mit dem Computer starten` im Menü des Infobereichs ein.
 
+Bei orOS für den Computer (installiert, Portable oder USB) wird `Benachrichtigungen bei geschlossenem orOS` nicht angeboten: Das orOS-Relay sendet Push-Benachrichtigungen nur an orOS auf useoros.online. Dort übernimmt dieser Schalter die Aufgabe. Fehlt er, sagen die Einstellungen an seiner Stelle warum: ein älteres orOS-Programm (es aktualisiert sich selbst, der Schalter erscheint nach einem Start), orOS USB (sein Fenster bleibt offen, Erinnerungen kommen also ohnehin an) oder eine Portable-Kopie, die nicht installiert ist.
+
 ## Spielmodus
 Einstellungen › Benachrichtigungen › Spielmodus (anfangs aus, nur auf diesem Gerät). Solange ein Spiel aus der Kategorie Spiele im Vollbild läuft oder sein Fenster den Bildschirm füllt, bleiben Mitteilungen still, und die obere Leiste und das Dock treten zur Seite. Führe den Zeiger an den oberen Rand, um die Leiste drei Sekunden lang zu sehen. Verlässt du das Vollbild, kommt alles zurück.
