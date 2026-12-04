@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.68.00
+- **Assistant: Budget entries with their account and area.** The Assistant can add, change and delete Budget entries with their account and area, as Budget's own form does and as Claude does through orOS Gate. A shop entry keeps the shop's date and amount; an entry from another app is changed in that app. Every change shows on a card first and can be undone.
+- **Assistant: a Kanban card's subtasks.** The Assistant can add, tick, reword and remove a card's subtasks and change its links; the card lists the subtasks it removes before you apply it.
+
 ## Version 9.67.04
 - **Calendar never replaces your calendar when it cannot read it.** If a part of Calendar does not load, for example while orOS is updating, Calendar used to start empty and save that over your labels and events, and sync then took the empty calendar to your other devices. Now Calendar changes nothing in that case and shows a bar asking you to open it again; your calendar stays as it was.
 
