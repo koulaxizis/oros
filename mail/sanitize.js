@@ -128,6 +128,24 @@
     }
   }
 
+  // SH-9 (security hardening, 2026-12-04): a last wall where the browser
+  // has the HTML Sanitizer API. The allowlist's own result goes once more
+  // through the browser's safe sanitizer (Document.parseHTML: no scripts,
+  // event handlers or javascript: URLs, by the browser's own rules), so a
+  // parser quirk the allowlist missed is still caught. The frame parses
+  // the result again anyway, so what it shows does not change (checked in
+  // Chromium against the DOMParser path); without the API (Safari, older
+  // browsers) the allowlist's result is used as it is.
+  function browserPass(html) {
+    try {
+      if (typeof Document !== "undefined" && typeof Document.parseHTML === "function") {
+        var d = Document.parseHTML("<!DOCTYPE html><body>" + html, { sanitizer: {} });
+        if (d && d.body) return d.body.innerHTML;
+      }
+    } catch (e) { /* an older form of the API: the allowlist's result stands */ }
+    return html;
+  }
+
   window.orosMailSanitize = function (html, opts) {
     opts = opts || {};
     var ctx = { remote: !!opts.remote, cids: opts.cids || {}, blocked: 0,
@@ -145,6 +163,6 @@
     var bg = body && body.getAttribute && body.getAttribute("bgcolor");
     copy(body, box, doc, ctx);
     if (bg && /^#?[0-9a-z]{3,20}$/i.test(bg)) box.setAttribute("style", "background-color:" + bg);
-    return { html: box.outerHTML, blocked: ctx.blocked, links: ctx.links };
+    return { html: browserPass(box.outerHTML), blocked: ctx.blocked, links: ctx.links };
   };
 })();
