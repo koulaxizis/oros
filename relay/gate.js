@@ -2833,7 +2833,12 @@ export class GateBox {
       return;
     }
     if (typeof msg !== "string" || msg.length > GATE_LIMITS.replyBytes) {
-      try { ws.close(1009, "too big"); } catch (e) {}
+      // GATE-QUIET (relay check 2026-12-04): closing the socket here made
+      // the device reconnect and send the same too-big copy again, every
+      // ~7 s all night (60k Durable Object requests a day). The message is
+      // dropped, the socket stays, and the device is told (it shrinks the
+      // copy; a too-big answer was already cut on the device).
+      try { ws.send(JSON.stringify({ big: typeof msg === "string" ? msg.length : 0, max: GATE_LIMITS.replyBytes })); } catch (e) {}
       return;
     }
     let o;
@@ -3035,8 +3040,8 @@ export class GateBox {
   }
   async dropCopy(wraps) {
     const keys = [];
-    for (const pre of wraps ? ["s:", "q:", "qr:", "kw:", "x:", "lk:", "fs:", "fsn:"] : ["s:", "q:", "qr:", "x:", "lk:", "fs:", "fsn:"]) (await this.st.list({ prefix: pre })).forEach((v, k) => keys.push(k));
-    keys.push("copy", "fidx", "fadd");
+    for (const pre of wraps ? ["s:", "q:", "qr:", "kw:", "x:", "lk:", "fs:", "fsn:", "ep:"] : ["s:", "q:", "qr:", "x:", "lk:", "fs:", "fsn:", "ep:"]) (await this.st.list({ prefix: pre })).forEach((v, k) => keys.push(k));
+    keys.push("copy", "fidx", "fadd", "ep");
     for (let i = 0; i < keys.length; i += 128) await this.st.delete(keys.slice(i, i + 128));
   }
   // A device sends the encrypted copy of what Claude may read (the
@@ -3542,7 +3547,7 @@ export class GateBox {
         // not hours later on a device; a dry run ends here
         if (name === "edit_in_app") {
           const chk = await this.closedEdit(cp, args, kRaw);
-          if (!chk && dry) return { ok: false, c: "A dry run with orOS closed needs the commands to check against in the owner's copy, and the last copy does not carry them (an older orOS made it, or one that could leave them out of a full copy). Ask the owner to open orOS once (or use oros_update when it is open). Nothing was changed." };
+          if (!chk && dry) return { ok: false, c: "A dry run with orOS closed needs the commands to check against in the owner's copy, and the last copy does not carry them" + (typeof cp.ans.__editerr === "string" ? " (" + cp.ans.__editerr.slice(0, 120) + ")" : " (an older orOS made it)") + ", nor did one before it. Ask the owner to open orOS once on a computer (or use oros_update when it is open). Nothing was changed." };
           if (chk && chk.errs.length) return { ok: false, c: "Checked with orOS closed, against the copy of " + when + ": " + chk.errs.join(". ") + ". Nothing was " + (dry ? "changed." : "kept; fix the commands and send them again.") };
           if (dry) return { ok: true, c: closedDryText(chk, args, when) };
         }
@@ -3587,7 +3592,30 @@ export class GateBox {
   async closedEdit(cp, args, kRaw) {
     let pack = null;
     try { pack = typeof cp.ans.__edit === "string" ? JSON.parse(cp.ans.__edit) : null; } catch (e) { pack = null; }
-    if (!pack || typeof pack !== "object" || Array.isArray(pack)) return null;
+    // Z6 (Chris 2026-11-30): the newest command list is kept, sealed with
+    // K (ep), so a copy from a device that could not add one (a slow
+    // phone) still has the list of the copy before it
+    // (chunked like the copy, ep:<i>, each value under chunkChars; keeping
+    // it never stops the check)
+    if (pack && typeof pack === "object" && !Array.isArray(pack)) {
+      try {
+        const ep = await this.st.get("ep");
+        if (!ep || ep.at !== cp.at) {
+          const sealed = await sealText(kRaw, cp.ans.__edit), n = Math.ceil(sealed.length / GATE_LIMITS.chunkChars);
+          for (let i = 0; i < n; i++) await this.st.put("ep:" + i, sealed.slice(i * GATE_LIMITS.chunkChars, (i + 1) * GATE_LIMITS.chunkChars));
+          if (ep && ep.n > n) { const gone = []; for (let i = n; i < ep.n; i++) gone.push("ep:" + i); await this.st.delete(gone); }
+          await this.st.put("ep", { at: cp.at || 0, n: n });
+        }
+      } catch (e) { /* the list of this copy is used; the kept one stays as it was */ }
+    } else {
+      try {
+        const ep = await this.st.get("ep");
+        let sealed = "";
+        if (ep && ep.n > 0) for (let i = 0; i < ep.n; i++) { const c = await this.st.get("ep:" + i); if (typeof c !== "string") { sealed = ""; break; } sealed += c; }
+        pack = sealed ? JSON.parse(await openText(kRaw, sealed)) : null;
+      } catch (e) { pack = null; }
+      if (!pack || typeof pack !== "object" || Array.isArray(pack)) return null;
+    }
     const st0 = Array.isArray(args && args.steps) ? args.steps[0] : null;
     const idx = await this.readFileIndex(kRaw, st0 && typeof st0.from === "string" ? [st0.from] : []), q = await this.queuedNames(kRaw);
     const app = args && typeof args.app === "string" ? args.app.toLowerCase() : "";
