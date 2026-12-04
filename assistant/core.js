@@ -392,11 +392,24 @@
     });
     return c;
   }
+  // A tool whose arguments keep their names, types and enums but drop
+  // their descriptions (the tool's own description says what they do).
+  function leanBare(t) {
+    function strip(x) {
+      if (Array.isArray(x)) return x.map(strip);
+      if (!x || typeof x !== "object") return x;
+      var o = {};
+      Object.keys(x).forEach(function (k) { if (k !== "description") o[k] = strip(x[k]); });
+      return o;
+    }
+    return { name: t.name, description: t.description, params: strip(t.params) };
+  }
   function leanTools(tools, ids) {
     ids = ids || [];
     return (tools || []).map(function (t) {
       if (t && (t.name === "change_item" || t.name === "create_items")) return leanTool(t, ids);
       if (t && t.name === "app_summary") return leanSummary(t, ids);
+      if (t && /^kanban_(change_card|add_columns|add_board)$/.test(t.name)) return leanBare(t);   // GATE-PAR 2026-12-03: their arguments without their notes
       return t;
     }).filter(function (t) { return !(t && t.name === "list_fonts" && ids.indexOf("layout") < 0); });
   }
@@ -3402,13 +3415,51 @@
           date: { type: "string", description: "The day of that balance, YYYY-MM-DD (the balance at its end)." } }, required: ["account", "balance", "date"] } } },
         required: ["accounts"] }
     },
+    // GATE-PAR (parity run 2026-12-03): the gate's own entry tools, so the
+    // Assistant sets an entry's account and area and keeps the same rules
+    // for entries from the shop (GATE-PL) and other apps as the gate.
+    budget_add: {
+      name: "budget_add",
+      description: "Add Budget entries (at most 50 per call) with their account and area, as Budget's own form does. Use it instead of create_items when an entry needs an account or an area." + BUDGET_SAME,
+      params: { type: "object", properties: {
+        entries: { type: "array", minItems: 1, maxItems: 50, items: { type: "object", properties: {
+          date: { type: "string", description: "YYYY-MM-DD." },
+          kind: { type: "string", "enum": ["expense", "income"] },
+          amount: { type: "string", description: "In the Budget's main currency, e.g. \"12.50\"." },
+          category: { type: "string", description: "A category name or id from budget_lines." },
+          account: { type: "string", description: "A Budget account name or id." },
+          area: { type: "string", description: "An area name from budget_lines (areas)." },
+          note: { type: "string", description: "At most 140 characters." } },
+          required: ["date", "kind", "amount"], additionalProperties: false } } },
+        required: ["entries"], additionalProperties: false }
+    },
+    budget_change: {
+      name: "budget_change",
+      description: "Change one Budget entry by its id from budget_lines: date, amount, category, account, area or note (an empty category, account or area clears it). A shop entry (id l-pl-…) takes account, category, area and note (its date and amount follow the shop); an entry from another app (other l-… ids) takes only an area here." + BUDGET_SAME,
+      params: { type: "object", properties: {
+        id: { type: "string" },
+        date: { type: "string", description: "YYYY-MM-DD." },
+        amount: { type: "string", description: "e.g. \"12.50\"." },
+        category: { type: "string" },
+        account: { type: "string" },
+        area: { type: "string", description: "An area name from budget_lines (areas)." },
+        note: { type: "string", description: "At most 140 characters." } },
+        required: ["id"], additionalProperties: false }
+    },
+    budget_delete: {
+      name: "budget_delete",
+      description: "Delete Budget entries by id from budget_lines (at most 100 per call, all or none); a shop entry (l-pl-…) deleted here is not read again, other apps' entries (l-…) and entries with receipts are refused." + BUDGET_SAME,
+      params: { type: "object", properties: {
+        ids: { type: "array", minItems: 1, maxItems: 100, items: { type: "string" } } },
+        required: ["ids"], additionalProperties: false }
+    },
     budget_refresh: {
       name: "budget_refresh",
       description: "Ask the owner's banks (and PayPal) connected in Budget › More › Banks for their new bookings now, exactly as the owner's Update now: new entries come in with Budget's own rules, areas and duplicate checks. At most once per 10 minutes; banks allow about 4 unattended reads a day, so call it once before a check, not in a loop. The answer says how many entries came in and which bank accounts failed and why. Then read them with budget_lines.",
       params: { type: "object", properties: {} }
     }
   };
-  var BUDGET_OPS = { budget_areas: "areas", budget_categories: "cats", budget_transfer: "xfer", budget_balances: "bal" };
+  var BUDGET_OPS = { budget_add: "add", budget_change: "change", budget_delete: "delete", budget_areas: "areas", budget_categories: "cats", budget_transfer: "xfer", budget_balances: "bal" };
   // INV-EXT-AS (gate parity, Chris 2026-11-28 card «Ναι, με κάρτα
   // Εφαρμογή»): the gate's invoices_record, same name and arguments as
   // relay/gate.js, run with gate/gate.js's invoicesRecord / invoicesUndo
@@ -3490,6 +3541,18 @@
         required: ["column"] } },
       add_labels: { type: "array", minItems: 1, maxItems: 30, items: { type: "object", properties: { name: { type: "string", description: "At most 40 characters." }, color: { type: "string", "enum": ["red", "yellow", "green", "teal", "purple", "pink", "orange", "grey"] } }, required: ["name"] }, description: "New labels for the board (e.g. severity, a routine's name); names it has already are skipped." } },   // KB-LABEL
       required: ["board"] }
+  };
+
+  // GATE-PAR (parity run 2026-12-03): the gate's kanban_change_card, same
+  // arguments as relay/gate.js, run with gate.js kanbanWrite "change_card":
+  // a card's links, key, plan and its subtasks (add, tick, reword, remove),
+  // which change_item does not reach.
+  var TOOL_KB_CARD = {
+    name: "kanban_change_card",
+    description: "Change one Kanban card by id or key: text, notes, due (\"\" clears), plan (start, milestone, depends_on), labels and links (whole new lists), key, " +
+      "and subtasks: add_subtasks, change_subtasks (tick, untick, reword by id or exact text), remove_subtasks. Read the card with read_item first. " +
+      "The user applies it on a card; nothing is saved before that. The card has Undo.",
+    params: {"type":"object","properties":{"board":{"type":"string","description":"The board name or id (app_summary with app kanban)."},"card":{"type":"string","description":"Card id, or the card's key."},"text":{"type":"string"},"links":{"type":"array","maxItems":10,"items":{"type":"object","properties":{"url":{"type":"string","description":"An https address, or a path on the orOS disk starting with / (e.g. a report in Claude's folders)."},"title":{"type":"string","description":"What the button says, at most 80 characters (the address when left out)."}},"required":["url"],"additionalProperties":false},"description":"The whole new list of links ([] clears them), shown as buttons on the card."},"key":{"type":"string","description":"Give the card a key (unique on the board; \"\" removes it)."},"notes":{"type":"string"},"due":{"type":"string","description":"YYYY-MM-DD, or \"\" to clear."},"start":{"type":"string","description":"The planned first day on the Timeline (Gantt), YYYY-MM-DD at most the due date, or \"\" to clear."},"milestone":{"type":"boolean","description":"true makes it a milestone (one day, its due date), false a normal card."},"depends_on":{"type":"array","maxItems":20,"items":{"type":"string"},"description":"The whole new list of cards (ids, or exact text) on this board that must finish before this one starts; [] clears it. Loops are refused."},"labels":{"type":"array","items":{"type":"string"}},"add_subtasks":{"type":"array","minItems":1,"maxItems":30,"items":{"type":"string"},"description":"New subtasks, added unticked at the end (at most 500 characters each; a card holds at most 100)."},"change_subtasks":{"type":"array","minItems":1,"maxItems":100,"items":{"type":"object","properties":{"subtask":{"type":"string","description":"The subtask's id, or its exact text."},"done":{"type":"boolean","description":"true ticks it, false unticks it."},"text":{"type":"string","description":"New text for it."}},"required":["subtask"],"additionalProperties":false}},"remove_subtasks":{"type":"array","minItems":1,"maxItems":100,"items":{"type":"string"},"description":"Subtasks to remove, each by its id or exact text. The owner confirms on the device first and can undo it."}},"required":["board","card"],"additionalProperties":false}
   };
 
   // KB-BOARD (Chris 2026-11-23): a new board with its columns, the gate's kanban_add_board
@@ -4948,7 +5011,8 @@
     if (opts.files) out.push(TOOL_FILES_LIST, TOOL_FILES_READ);
     if (opts.files === "write") out.push(TOOL_FILES_WRITE, TOOL_FILES_MOVE, TOOL_FILES_DELETE);
     if (opts.data && opts.lines) opts.lines.forEach(function (id) { if (TOOL_LINE[id]) out.push(TOOL_LINE[id]); });
-    if (opts.kbCols) out.push(TOOL_KB_COLS, TOOL_KB_BOARD);
+    if (opts.kbCols) out.push(TOOL_KB_COLS, TOOL_KB_BOARD, TOOL_KB_CARD);
+    if (opts.budget) out.push(TOOL_BUDGET.budget_add, TOOL_BUDGET.budget_change, TOOL_BUDGET.budget_delete);   // GATE-PAR 2026-12-03
     if (opts.budget) out.push(TOOL_BUDGET.budget_areas, TOOL_BUDGET.budget_categories, TOOL_BUDGET.budget_transfer, TOOL_BUDGET.budget_balances);   // AH-3
     if (opts.bankNow) out.push(TOOL_BUDGET.budget_refresh);
     if (opts.invRecord) out.push(TOOL_INV_RECORD);   // INV-EXT-AS
@@ -6600,7 +6664,7 @@
     labelHit: labelHit, filterLabel: filterLabel, isNoLabel: isNoLabel, WIDE: WIDE, LABEL_WIDE: LABEL_WIDE,
     parseMd: parseMd, parseInline: parseInline, linkKind: linkKind,
     systemPrompt: systemPrompt, chatTitle: chatTitle, monthKey: monthKey,
-    toolsFor: toolsFor, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
+    toolsFor: toolsFor, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, TOOL_KB_CARD: TOOL_KB_CARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
     DO_KINDS: DO_KINDS, normAction: normAction, HIST_DAYS: HIST_DAYS, HIST_MAX: HIST_MAX, histEntry: histEntry, histPrune: histPrune, histQuery: histQuery, histForModel: histForModel, undoPick: undoPick, UNDO_MAX: UNDO_MAX, canUndo: canUndo,
     CHAT_DIR: CHAT_DIR, chatPath: chatPath, chatFile: chatFile, parseChatFile: parseChatFile,
     normChat: normChat, mergeChat: mergeChat, msgSig: msgSig,
