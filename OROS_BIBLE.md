@@ -15133,3 +15133,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** relay/gate.js, gate/gate.js, tests/gate-quiet.test.js (new), whatsnew EN/EL, shell.js, OROS_BIBLE.md (VI, XII).
 - **Tests:** full `node --test tests/*.test.js`; Cloudflare GraphQL analytics (durableObjectsInvocationsAdaptiveGroups by type and minute, durableObjectsPeriodicGroups) read for the diagnosis.
 - **Not tested:** the real copy's size on Chris's devices (it is sealed); the drop in requests after deploy (to check the next day).
+
+### 2026-12-04 — 9.67.04 — Calendar never writes over a calendar it could not read (CAL-SAFE)
+- **Why:** Chris 2026-12-01: every own label and all 262 events gone on every device; the USB wrote a seed-only calendar on 2026-11-29 12:35:46Z right after an orOS update, because calendar/occur.js did not load and loadState reset and saved.
+- **What:** Part IX CAL-SAFE: an unreadable stored calendar makes the page read-only (no DATA_KEY write, no live sync slice, saves and sync results refused, banner EN/EL/DE).
+- **Files:** calendar/calendar.js, i18n/de/calendar.js, tests/calendar-safe.test.js (new), whatsnew EN/EL, shell.js, OROS_BIBLE.md (IX, XII).
+- **Tests:** full `node --test tests/*.test.js`; Playwright Chromium with Chris's 12:19 calendar, occur.js blocked: before the fix 0 events written, after it 262 kept and the banner at 360 px.
+- **Not tested:** the full shell with live Dropbox sync, the USB update itself, a real phone.
