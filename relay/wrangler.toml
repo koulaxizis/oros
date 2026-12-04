@@ -75,7 +75,6 @@ binding = "SHR_DB"
 database_name = "oros-share"
 database_id = "bb524951-d4d8-44b3-a5f0-bb34f14b8c6b"
 
-# Deletes expired share links and unfinished uploads (share.js purgeShares).
 # SH-2: Cloudflare's rate limiter for the requests that go on to other
 # hosts (core.js edgeLimited): /dav and the Reader's "web" fetch, per
 # client IP. A missing binding lets requests through.
@@ -89,6 +88,7 @@ name = "RL_WEB"
 namespace_id = "1102"
 simple = { limit = 60, period = 60 }
 
+# Deletes expired share links and unfinished uploads (share.js purgeShares).
 [triggers]
 crons = ["17 * * * *"]
 
