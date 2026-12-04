@@ -228,12 +228,16 @@
   function remove(doc, ref, now) {
     var sym = find(doc, ref);
     if (!sym) return 0;
-    var n = 0;
+    var n = 0, gs = {};
     doc.items.forEach(function (it) {
       if (symOf(it) !== sym.id) return;
+      if (it.grp) gs[it.grp] = 1;
       delete it.ext.sym; if (!Object.keys(it.ext).length) delete it.ext;
       M.touch(it, now); n++;
     });
+    // Z4 (Chris 2026-11-30, book point 44): its placements are no longer
+    // grouped either (their group only held a placement together)
+    doc.items.forEach(function (it) { if (it.grp && gs[it.grp]) { it.grp = ""; M.touch(it, now); } });
     save(doc, list(doc).filter(function (s) { return s.id !== sym.id; }), now);
     return n + 1;
   }

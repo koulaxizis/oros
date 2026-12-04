@@ -113,7 +113,52 @@
     return n >= QUOTA_MIN ? n : QUOTA_DEF;
   }
 
-  var api = { PIECE: PIECE, TEXT_MAX: TEXT_MAX, LIMITS: LIMITS, QUOTA_DEF: QUOTA_DEF, QUOTA_MIN: QUOTA_MIN, FILES_MAX: FILES_MAX,
+  // Z3 (Chris 2026-11-30, «Στην καρδιά του βυθού»: files_link on a thumbs
+  // PNG just saved came back "Dropbox did not take the file"). The copy
+  // starts 3 s after an app saves into Claude's folders and uploads the
+  // same pieces (same names) at the same time, and Dropbox answers
+  // parallel writes with 429 / 409. One file's content pieces → their
+  // links: the copy's own links when its index already has this content,
+  // else each piece put and shared with up to `tries` attempts (waits
+  // 0.5, 1, 2 s …), never retrying a missing permission or a full Dropbox.
+  // D = { put(name, bytes), share(name) → url }; opts = { gid, known, tries, wait(ms) }
+  function retry(fn, tries, wait) {
+    var n = 0;
+    function go() {
+      return Promise.resolve().then(fn).then(null, function (e) {
+        n++;
+        if (n >= tries || (e && /dropbox-(scope|full)/.test(e.message || ""))) throw e;
+        return wait(500 * Math.pow(2, n - 1)).then(go);
+      });
+    }
+    return go();
+  }
+  function linkFile(kRaw, h, bytes, D, opts) {
+    opts = opts || {};
+    var cnt = count(bytes.length), old = opts.known && opts.known[h + "|c"];
+    if (Array.isArray(old) && old.length === cnt) return Promise.resolve({ links: old.slice(), reused: true });
+    var tries = opts.tries > 0 ? opts.tries : 4, wait = opts.wait || function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    var links = [], chain = Promise.resolve();
+    for (var i = 0; i < cnt; i++) (function (i) {
+      chain = chain.then(function () { return pieceName(kRaw, h, "c", i); }).then(function (nm) {
+        var at = opts.gid + "/" + nm;
+        return retry(function () { return seal(kRaw, h, "c", i, bytes.slice(i * PIECE, (i + 1) * PIECE)).then(function (b) { return D.put(at, b); }); }, tries, wait)
+          .then(function () { return retry(function () { return D.share(at); }, tries, wait); })
+          .then(function (u) { links[i] = u; });
+      });
+    })(i);
+    return chain.then(function () { return { links: links, reused: false }; });
+  }
+  // a failed link in words (gate.js fileLinkNow)
+  function linkWhy(e) {
+    var m = String(e && e.message || "");
+    if (/dropbox-scope/.test(m)) return "Dropbox needs one more permission to share files: the owner signs in to Dropbox again (Settings › Sync)";
+    if (/dropbox-full/.test(m)) return "Dropbox is full";
+    if (/429|too_many/.test(m)) return "Dropbox was busy (too many writes at once) after 4 tries; try again in a minute";
+    return "Dropbox did not take the file" + (m ? " (" + m.slice(0, 80) + ")" : "");
+  }
+
+  var api = { linkFile: linkFile, linkWhy: linkWhy, retry: retry, PIECE: PIECE, TEXT_MAX: TEXT_MAX, LIMITS: LIMITS, QUOTA_DEF: QUOTA_DEF, QUOTA_MIN: QUOTA_MIN, FILES_MAX: FILES_MAX,
               sha256: sha256, pieceName: pieceName, count: count, seal: seal, open: open, textBytes: textBytes,
               wants: wants, plan: plan, known: known, quotaOf: quotaOf, hex: hex };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
