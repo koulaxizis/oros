@@ -181,3 +181,57 @@ test("NOTIF-OS wave 2: the background orOS for reminders says bye when a window 
     srv.close();
   }
 });
+
+// PUSH-DESK (Chris 2026-11-30): orOS on the computer has no Web Push
+// (the relay answered "origin"); Settings shows the tray's switch, or
+// why it is not there, in words.
+test("PUSH-DESK: no Web Push at localhost:47800, bgState says why the tray switch is missing", { skip: !PW && "no Chromium" }, async () => {
+  const srv = await serve();
+  if (!srv) return test.skip("port 47800 in use");
+  const br = await PW.chromium.launch({ args: ["--no-sandbox"] });
+  try {
+    const ctx = await br.newContext({ serviceWorkers: "block", locale: "en-US" });
+    const page = await ctx.newPage();
+    const errs = []; page.on("pageerror", (e) => errs.push(String(e)));
+    let gh = { status: 404, body: "" };
+    await page.route(/\/__oros\/gate-host/, (r) => r.fulfill({ status: gh.status, contentType: "application/json", body: gh.body }));
+    let relayCalls = 0;
+    await page.route(/workers\.dev/, (r) => { relayCalls++; return r.fulfill({ status: 403, body: "" }); });
+    await page.goto("http://127.0.0.1:47800/?standalone");
+    await ready(page);
+    await page.waitForFunction(() => !!window.orosPush, null, { timeout: 10000 });
+    assert.equal(await page.evaluate(() => window.orosPush.local()), true);
+    const code = await page.evaluate(() => window.orosPush.enable().then(() => "on", (e) => e.code));
+    assert.equal(code, "desk");
+    assert.equal(relayCalls, 0, "the relay is never asked from the computer's orOS");
+    const st = () => page.evaluate(() => window.orosNotifs.bgState());
+    assert.deepEqual(await st(), { can: false, on: false, why: "update" }, "no gate-host route: a launcher before GATE-HOST");
+    gh = { status: 200, body: JSON.stringify({ can: true, on: false, bg: true }) };
+    assert.deepEqual(await st(), { can: false, on: false, why: "update" }, "gate-host without notify: before 0.10.0");
+    gh = { status: 200, body: JSON.stringify({ can: true, on: false, bg: false, notify: false }) };
+    assert.deepEqual(await st(), { can: false, on: false, why: "usb" });
+    gh = { status: 200, body: JSON.stringify({ can: false }) };
+    assert.deepEqual(await st(), { can: false, on: false, why: "none" });
+    gh = { status: 200, body: JSON.stringify({ can: true, on: false, bg: true, notify: false }) };
+    assert.deepEqual(await st(), { can: true, on: false });
+    gh = { status: 500, body: "" };
+    assert.equal(await st(), null, "no answer: nothing shown");
+    assert.deepEqual(errs, []);
+  } finally {
+    await br.close();
+    srv.close();
+  }
+});
+
+test("PUSH-DESK: Settings hides the Web Push switch on the computer and words every reason, EN/EL/DE", () => {
+  const s = fs.readFileSync(path.join(ROOT, "settings/settings.js"), "utf8");
+  const cs = fs.readFileSync(path.join(ROOT, "settings/core.js"), "utf8");
+  const de = fs.readFileSync(path.join(ROOT, "i18n/de/settings.js"), "utf8");
+  assert.match(s, /if \(!W \|\| phone\(\) \|\| \(W\.local && W\.local\(\)\)\) return;/);
+  assert.match(s, /t\("n\.os\.bg\." \+ bgNotif\.why\)/);
+  assert.match(s, /code === "origin" \|\| code === "desk"\) return "n\.push\.origin"/);
+  for (const k of ["n.os.bg.update", "n.os.bg.usb", "n.os.bg.none", "n.push.origin", "n.push.network", "n.push.rate"]) {
+    assert.equal(cs.split('"' + k + '":').length - 1, 2, k + " EN + EL");
+    assert.equal(de.split('"' + k + '":').length - 1, 1, k + " DE");
+  }
+});

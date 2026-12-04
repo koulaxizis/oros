@@ -3,6 +3,16 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.68.01
+- **Notifications with orOS closed on the computer.** On the installed orOS, Portable and USB, Settings › Notifications no longer shows a switch that could only answer «Not available right now (origin)». Reminders with orOS closed come there from the tray icon (`Reminders with orOS closed (this computer)`), and when that switch is missing Settings says why: an older orOS program that updates itself, orOS USB, or a Portable copy that is not installed. In the browser, the reasons a switch cannot turn on are now said in words.
+
+## Version 9.68.00
+- **Assistant: Budget entries with their account and area.** The Assistant can add, change and delete Budget entries with their account and area, as Budget's own form does and as Claude does through orOS Gate. A shop entry keeps the shop's date and amount; an entry from another app is changed in that app. Every change shows on a card first and can be undone.
+- **Assistant: a Kanban card's subtasks.** The Assistant can add, tick, reword and remove a card's subtasks and change its links; the card lists the subtasks it removes before you apply it.
+
+## Version 9.67.04
+- **Calendar never replaces your calendar when it cannot read it.** If a part of Calendar does not load, for example while orOS is updating, Calendar used to start empty and save that over your labels and events, and sync then took the empty calendar to your other devices. Now Calendar changes nothing in that case and shows a bar asking you to open it again; your calendar stays as it was.
+
 ## Version 9.67.03
 - **orOS Gate stays quiet and its closed copy is fresh again.** Since 29/11 the copy of your apps that Claude reads with orOS closed had grown past the relay's size limit; the relay then dropped the connection and orOS reconnected every few seconds, all day. Now orOS makes the copy small enough to go through, keeps the connection, and waits longer before trying again if a connection drops at once.
 
