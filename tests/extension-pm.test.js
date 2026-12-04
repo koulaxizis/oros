@@ -55,6 +55,9 @@ test("extension/pm/ is a byte-for-byte copy of orOS's vault code (run .github/sc
 test("fits: same host or a sub-domain, https never to http, no suffix or look-alike", () => {
   const yes = [
     ["https://example.com", "https://example.com/login"],
+    ["https://github.io", "https://github.io/login"],
+    ["https://alice.github.io", "https://alice.github.io/admin"],
+    ["https://shop.co.uk", "https://www.shop.co.uk/"],
     ["example.com", "https://www.example.com/a"],
     ["https://accounts.example.com/x", "https://accounts.example.com/signin?y"],
     ["http://intranet.local.example", "http://intranet.local.example/"],
@@ -69,6 +72,10 @@ test("fits: same host or a sub-domain, https never to http, no suffix or look-al
     ["https://example.com", "https://evil-example.com/"],
     ["https://login.example.com", "https://example.com/"],
     ["https://a.github.io", "https://b.github.io/"],
+    ["https://github.io", "https://alice.github.io/"],          // SH-6: shared hosts fit only themselves
+    ["https://shop.co.uk", "https://evil.shop.co.uk.attacker.example/"],
+    ["co.uk", "https://bank.co.uk/"],
+    ["https://blogspot.com", "https://someone.blogspot.com/login"],
     ["com", "https://example.com/"],
     ["https://192.168.1.1", "https://192.168.1.10/"],
     ["https://192.168.1.1:8443", "https://192.168.1.1:9443/"],
