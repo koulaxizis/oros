@@ -410,6 +410,8 @@ orosPack("de", "calendar", {
  "sv.copy": "In meinen Kalender kopieren",
  "sv.from": "Von {name}",
  "toast.quota": "Speicher voll: Änderungen werden auf diesem Gerät nicht gespeichert",
+ "load.broken": "Der Kalender konnte seine Daten nicht lesen. Er ändert deshalb nichts, und dein Kalender bleibt, wie er war. Schließe den Kalender und öffne ihn erneut.",
+ "load.reload": "Erneut öffnen",
  "tz.device": "Dieses Gerät ({z})",
  "undo": "Rückgängig",
  "untitled": "(ohne Titel)",

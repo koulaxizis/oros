@@ -143,6 +143,8 @@
       "del.done": "Event deleted",
       "undo": "Undo",
       "toast.quota": "Storage is full: changes are not saved on this device",
+      "load.broken": "Calendar could not read its data, so it changes nothing and your calendar stays as it was. Close Calendar and open it again.",
+      "load.reload": "Open again",
       "exp.done": "Calendar exported (.ics)",
       "cal.import": "Import",
       "imp.title": "Import events",
@@ -401,6 +403,8 @@
       "del.done": "Το συμβάν διαγράφηκε",
       "undo": "Αναίρεση",
       "toast.quota": "Ο χώρος αποθήκευσης γέμισε: οι αλλαγές δεν αποθηκεύονται σε αυτή τη συσκευή",
+      "load.broken": "Το Ημερολόγιο δεν μπόρεσε να διαβάσει τα δεδομένα του, γι' αυτό δεν αλλάζει τίποτα και το ημερολόγιό σου μένει όπως ήταν. Κλείσε το Ημερολόγιο και άνοιξέ το ξανά.",
+      "load.reload": "Άνοιγμα ξανά",
       "exp.done": "Το ημερολόγιο εξήχθη (.ics)",
       "cal.import": "Εισαγωγή",
       "imp.title": "Εισαγωγή συμβάντων",
@@ -1575,10 +1579,23 @@ function transientNote(title, body) {
     };
   }
 
+  // CAL-SAFE (2026-12-04): a stored calendar this page cannot read is
+  // never replaced. Before, any throw while reading it (a script of the
+  // page that did not load during an orOS update, such as occur.js, or
+  // a broken blob) reset Calendar to the three seed labels and wrote
+  // that over DATA_KEY; sync then took the empty calendar for the
+  // newest one and every device adopted it (Chris 2026-11-29: all
+  // labels and 262 events gone). Now the page stays read-only: nothing
+  // is written to DATA_KEY, no sync slice is registered (the closed-app
+  // proxy keeps the stored bytes, so the cloud copy stays as it is and
+  // a newer cloud copy still arrives), saves and sync results are
+  // refused, and the person is told to reopen Calendar.
+  var loadBroken = false;
   function loadState() {
     var raw = null, hhEvs = state.events.filter(isHhEv);   // BR-HH: not in DATA_KEY
     try { raw = localStorage.getItem(DATA_KEY); } catch (e0) { raw = null; }
     try {
+      if (raw && !OCC) throw new Error("calendar/occur.js did not load");
       var d = JSON.parse(raw);
       if (d && typeof d === "object" && Array.isArray(d.events)) {
         state.events = d.events.map(sanitizeEvent).filter(Boolean);
@@ -1610,13 +1627,35 @@ function transientNote(title, body) {
         // (CA-7: the write itself is writeStore() at the end.)
       }
     } catch (e) {
-      // CA-12: unreadable blob → keep a copy before anything
-      // overwrites it (the first save would otherwise destroy it).
-      if (raw) { try { localStorage.setItem(RESCUE_KEY, raw); } catch (e3) {} }
+      // CA-12: unreadable blob → keep a copy (RESCUE_KEY). CAL-SAFE:
+      // and write nothing over it (see loadBroken above).
+      if (raw) {
+        loadBroken = true;
+        try { localStorage.setItem(RESCUE_KEY, raw); } catch (e3) {}
+        try { console.error("[Calendar] CAL-SAFE: the stored calendar could not be read; nothing is written:", e); } catch (e4) {}
+      }
       if (!state.labels.length) state.labels = defaultLabels();
     }
     state.events = state.events.filter(function (e) { return !isHhEv(e); }).concat(hhEvs);
-    writeStore();
+    if (!loadBroken) writeStore();
+  }
+  // CAL-SAFE: a banner that stays while the page is read-only.
+  function showLoadBroken() {
+    if (!loadBroken || !document.body || document.getElementById("cal-load-broken")) return;
+    var bar = document.createElement("div");
+    bar.id = "cal-load-broken";
+    bar.setAttribute("role", "alert");
+    bar.style.cssText = "position:sticky;top:0;z-index:50;padding:10px 12px;background:#7a2e2e;color:#fff;font-size:14px;line-height:1.4;display:flex;flex-wrap:wrap;gap:8px;align-items:center";
+    var msg = document.createElement("span");
+    msg.style.flex = "1 1 200px";
+    msg.textContent = t("load.broken");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = t("load.reload");
+    btn.addEventListener("click", function () { location.reload(); });
+    bar.appendChild(msg);
+    bar.appendChild(btn);
+    document.body.insertBefore(bar, document.body.firstChild);
   }
 
   // CA-7: the disk holds exactly what the getter hands to sync —
@@ -1626,6 +1665,7 @@ function transientNote(title, body) {
   // stored bytes changed.
   var quotaWarned = false, lastStore = null;
   function writeStore() {
+    if (loadBroken) return false;          // CAL-SAFE: never over an unread calendar
     var canon = mergeCalendars(personal(state), null), text = JSON.stringify(canon);
     hhOwnIds = {};
     canon.events.forEach(function (e) { hhOwnIds[e.id] = 1; });
@@ -1644,6 +1684,7 @@ function transientNote(title, body) {
   // An edit of a shared calendar only goes to its household: the
   // person's own cloud copy is marked dirty only when it changed.
   function saveState() {
+    if (loadBroken) { showLoadBroken(); transientNote(t("load.broken")); return; }   // CAL-SAFE
     hhTombMoved();
     if (writeStore()) markDirty();
     hhPush();
@@ -8910,6 +8951,7 @@ function transientNote(title, body) {
   /* ---------- 8. Boot ---------- */
   loadState();
   applyI18n();
+  showLoadBroken();         // CAL-SAFE
   // Re-translate seeded labels if the store was freshly seeded with
   // the other language (seeds depend on LANG at seed time).
   reseedSeedNames();
@@ -9306,6 +9348,7 @@ function transientNote(title, body) {
   }
 
   function setFromSync(data, info) {
+    if (loadBroken) return;   // CAL-SAFE: not registered; a stray call writes nothing
     if (!data || typeof data !== "object" || !Array.isArray(data.events)) return;
     var evs = data.events.map(sanitizeEvent).filter(Boolean);
     var dels = (Array.isArray(data.deleted) ? data.deleted : [])
@@ -9352,7 +9395,9 @@ function transientNote(title, body) {
   };
 
   try {
-    if (syncApi && typeof syncApi.registerSlice === "function") {
+    // CAL-SAFE: an unread calendar registers no live slice, so sync
+    // never takes this page's (empty) state for the person's calendar.
+    if (!loadBroken && syncApi && typeof syncApi.registerSlice === "function") {
       syncApi.registerSlice(
         "calendar",
         function () {     // getter: localStorage is the durable truth,

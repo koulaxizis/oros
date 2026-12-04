@@ -1249,6 +1249,53 @@
     return putRow(out, "fields", { id: id || fid(), tb: tbId, name: name, type: type, ord: nextOrd(out.fields, "tb", tbId), opt: opt || {} }, now);
   }
 
+  // BREACH-2 (Chris 2026-11-30 «Ναι, αυτόματα»): a table made from an
+  // older version of a template gets the fields the template has gained
+  // since. plan = { table: key, sig: [keys], add: [[key, type, opt]],
+  // opt: { key: opt } }; dicts = { lang: { key: text } } (the app's
+  // strings). A table is upgraded when its name and every sig field's
+  // name read as one language's; new fields take that language's names.
+  // The new fields' ids come from the table id and the key (tplFid), so
+  // two devices that upgrade the same table write the same rows. A field
+  // is never added twice: not when its id is there or was deleted (a
+  // tombstone), nor when a field of that name is there. opt changes add
+  // to a field's options only (time: true), never take one away.
+  function tplFid(tbId, key) {
+    var h = 2166136261, s = tbId + "|" + key;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return "f" + ("000000" + h.toString(36)).slice(-7);
+  }
+  function upgradeTables(d, dicts, plan, now) {
+    var out = normalize(d), langs = Object.keys(dicts || {});
+    out.tables.slice().forEach(function (tb) {
+      var mine = out.fields.filter(function (f) { return f.tb === tb.id; });
+      var names = {};
+      mine.forEach(function (f) { names[fold(f.name)] = f; });
+      var L = null;
+      langs.forEach(function (l) {
+        var dict = dicts[l] || {};
+        if (L || !dict[plan.table] || fold(dict[plan.table]) !== fold(tb.name)) return;
+        if (plan.sig.every(function (k) { return dict[k] && names[fold(dict[k])]; })) L = l;
+      });
+      if (!L) return;
+      var dict = dicts[L];
+      plan.add.forEach(function (x) {
+        var id = tplFid(tb.id, x[0]), nm = dict[x[0]];
+        if (!nm || find(out.fields, id) || out.tombs[id] || names[fold(nm)]) return;
+        out = addField(out, tb.id, nm, x[1], x[2] || {}, now, id);
+        names[fold(nm)] = 1;
+      });
+      Object.keys(plan.opt || {}).forEach(function (k) {
+        var f = dict[k] && names[fold(dict[k])];
+        if (!f || !f.id) return;
+        var cur = find(out.fields, f.id), more = plan.opt[k];
+        if (!cur || Object.keys(more).every(function (o) { return cur.opt[o] === more[o]; })) return;
+        out = putRow(out, "fields", Object.assign({}, cur, { opt: Object.assign({}, cur.opt, more) }), now);
+      });
+    });
+    return out;
+  }
+
   // Delete with a tombstone; Undo = restore the rows with a fresh m.
   // A link field goes with its other side, a table with the link fields
   // of other tables that point at it.
@@ -2106,7 +2153,7 @@
     FORM_KEY: FORM_KEY, FORM_BATCH: FORM_BATCH, keyId: keyId, addFromForms: addFromForms, formSpec: formSpec, inputVal: formVal, events: events, fmtStamp: fmtStamp,
     NOTES_KEY: NOTES_KEY, MAX_NOTE: MAX_NOTE, notesEmpty: notesEmpty, mergeNotes: mergeNotes, normNotes: normNotes, notesOf: notesOf, addNote: addNote, delNote: delNote, undelNote: undelNote,
     VIEW_KINDS: VIEW_KINDS, visibleFields: visibleFields, stackField: stackField, stacks: stacks, dateField: dateField, monthGrid: monthGrid, orderedFields: orderedFields, summary: summary, compare: compare,
-    uid: uid, fid: fid, oid: oid, putRow: putRow, addBase: addBase, addTable: addTable, addField: addField,
+    uid: uid, fid: fid, oid: oid, putRow: putRow, addBase: addBase, addTable: addTable, addField: addField, tplFid: tplFid, upgradeTables: upgradeTables,
     remove: remove, restore: restore, rowsUnder: rowsUnder, setValues: setValues, addRecord: addRecord,
     convert: convert, parseNum: parseNum, parseDate: parseDate, parseCsv: parseCsv, guessType: guessType,
     fromText: fromText, importRows: importRows, importTables: importTables, splitNames: splitNames,

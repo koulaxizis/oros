@@ -85,7 +85,8 @@
       "rf.dpaUrl": "Agreement link", "rf.found": "Found on", "rf.what": "What happened",
       "rf.affData": "Data affected", "rf.affPeople": "People affected", "rf.risk": "Risk to people",
       "rf.toDpa": "Reported to the authority (72 h)", "rf.toDpaOn": "Reported on", "rf.told": "People told (Art. 34)",
-      "rf.actions": "What was done", "rf.reqType": "Request", "rf.received": "Received on",
+      "rf.actions": "What was done", "rf.occurred": "When it happened", "rf.why": "Why not reported, or why late",
+      "rf.evidence": "Evidence (where it is kept)", "rf.lessons": "What changes so it does not happen again", "rf.closed": "Closed on", "rf.reqType": "Request", "rf.received": "Received on",
       "rf.answered": "Answered on", "rc.controller": "Controller", "rc.joint": "Joint controller",
       "rc.processor": "Processor", "rc.b6a": "6(1)(a) Consent", "rc.b6b": "6(1)(b) Contract",
       "rc.b6c": "6(1)(c) Legal obligation", "rc.b6d": "6(1)(d) Vital interests", "rc.b6e": "6(1)(e) Public task",
@@ -310,7 +311,8 @@
       "rf.dpaUrl": "Σύνδεσμος σύμβασης", "rf.found": "Εντοπίστηκε στις", "rf.what": "Τι συνέβη",
       "rf.affData": "Δεδομένα που επηρεάστηκαν", "rf.affPeople": "Άτομα που επηρεάστηκαν", "rf.risk": "Κίνδυνος για τα άτομα",
       "rf.toDpa": "Γνωστοποιήθηκε στην Αρχή (72 ώρες)", "rf.toDpaOn": "Γνωστοποίηση στις", "rf.told": "Ενημερώθηκαν τα άτομα (άρθ. 34)",
-      "rf.actions": "Τι έγινε", "rf.reqType": "Αίτημα", "rf.received": "Παραλήφθηκε στις",
+      "rf.actions": "Τι έγινε", "rf.occurred": "Πότε συνέβη", "rf.why": "Γιατί δεν γνωστοποιήθηκε ή γιατί αργά",
+      "rf.evidence": "Τεκμήρια (πού φυλάσσονται)", "rf.lessons": "Τι αλλάζει για να μην ξαναγίνει", "rf.closed": "Έκλεισε στις", "rf.reqType": "Αίτημα", "rf.received": "Παραλήφθηκε στις",
       "rf.answered": "Απαντήθηκε στις", "rc.controller": "Υπεύθυνος", "rc.joint": "Από κοινού υπεύθυνος",
       "rc.processor": "Εκτελών", "rc.b6a": "6(1)(α) Συγκατάθεση", "rc.b6b": "6(1)(β) Σύμβαση",
       "rc.b6c": "6(1)(γ) Νομική υποχρέωση", "rc.b6d": "6(1)(δ) Ζωτικό συμφέρον", "rc.b6e": "6(1)(ε) Δημόσιο συμφέρον",
@@ -624,6 +626,7 @@
     ix = C.index(data);
     persist();                 // R6: no markDirty for a pull
     noteFiles();
+    upgradeOld();              // BREACH-2: an old ROPA base pulled in gets its new fields (a save, so sync hears of it)
     if (editing) return;       // the editor's cell repaints when it closes
     var a = document.activeElement;
     if (a && a.closest && a.closest(".bform")) return;   // do not pull the form away from the typist
@@ -862,9 +865,11 @@
           ["rf.dpa", "check", {}], ["rf.dpaUrl", "url", {}], ["f.notes", "long", {}]
         ] },
         { name: t("t.ropaInc"), fields: [
-          ["f.title", "text"], ["rf.found", "date", {}], ["rf.what", "long", {}], ["rf.affData", "long", {}],
+          ["f.title", "text"], ["rf.area", "select", { ch: [] }], ["rf.occurred", "text"], ["rf.found", "date", { time: true }],
+          ["rf.what", "long", {}], ["rf.affData", "long", {}],
           ["rf.affPeople", "number", { dec: 0 }], ["rf.risk", "select", ch(["rc.rLow", "rc.rRisk", "rc.rHigh"], ["green", "orange", "red"])],
-          ["rf.toDpa", "check", {}], ["rf.toDpaOn", "date", {}], ["rf.told", "check", {}], ["rf.actions", "long", {}]
+          ["rf.toDpa", "check", {}], ["rf.toDpaOn", "date", {}], ["rf.told", "check", {}], ["rf.why", "long", {}],
+          ["rf.actions", "long", {}], ["rf.evidence", "text"], ["rf.lessons", "long", {}], ["rf.closed", "date", {}]
         ] },
         { name: t("t.ropaReq"), fields: [
           ["f.name", "text"], ["rf.reqType", "select", ch(["rc.qAccess", "rc.qFix", "rc.qErase", "rc.qLimit", "rc.qPort", "rc.qObject", "rc.qConsent"],
@@ -875,6 +880,21 @@
       ] };
     }
   };
+  // BREACH-2 (Chris 2026-11-30 «Ναι, αυτόματα»): a ROPA base made before
+  // 9.65.02 gets the six Breaches fields of the shared breach plan, and
+  // Found on takes a time. Only fields that are missing are added (core.js
+  // upgradeTables); records and the person's own fields stay as they are.
+  var TPL_UPGRADES = [{
+    table: "t.ropaInc", sig: ["rf.found", "rf.what", "rf.toDpa", "rf.actions"],
+    add: [["rf.area", "select", { ch: [] }], ["rf.occurred", "text"], ["rf.why", "long"], ["rf.evidence", "text"], ["rf.lessons", "long"], ["rf.closed", "date"]],
+    opt: { "rf.found": { time: true } }
+  }];
+  function upgradeOld() {
+    var next = data, now = Date.now();
+    TPL_UPGRADES.forEach(function (p) { next = C.upgradeTables(next, STRINGS, p, now); });
+    if (C.serialize(next) === C.serialize(data)) return false;
+    return save(next, { quiet: true });
+  }
   function tableNames() { return { field: t("f.name"), grid: t("v.grid"), cards: t("v.cards"), column: t("fld.defName", { n: "" }).trim() }; }
   function buildTemplate(key) {
     var tpl = TEMPLATES[key](), now = Date.now();
@@ -3750,6 +3770,7 @@
 
   function boot() {
     load();
+    upgradeOld();
     applyI18n();
     wire();
     registerSync();
