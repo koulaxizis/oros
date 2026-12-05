@@ -411,6 +411,12 @@ dl.info dd { overflow-wrap: anywhere; }
 .sv-msg { margin: 6px 0; min-height: 1em; }
 .sv-msg.err { color: var(--danger); }
 .sv-msg .link { text-decoration: underline; color: var(--accent); }
+/* MU-DLNA / MU-CD: the bridge's pairing code, the CD's line */
+.sv-code { display: flex; gap: 8px; margin: 6px 0; }
+.sv-code input { flex: 1; min-width: 0; min-height: 44px; letter-spacing: .25em; }
+.cd-head { margin: 4px 0 8px; }
+.cd-head p { margin: 0 0 8px; }
+.cd-head .pill { min-height: 44px; }
 
 /* ---------- Lyrics, sound, sleep timer (wave 5) ---------- */
 .fp-lyrics { display: none; position: relative; flex: 1 1 50%; overflow-y: auto; min-width: 0; scroll-behavior: smooth; padding: 4px 2px; }
