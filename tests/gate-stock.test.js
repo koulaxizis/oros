@@ -1,4 +1,4 @@
-// orOS Gate ST-GATE (9.81.00): stock_count (products added or counted
+// orOS Gate ST-GATE (9.82.00): stock_count (products added or counted
 // through Stock's own CSV import, one count movement) and
 // stock_shop_sync (Stock › Shop's import of the shop's products with the
 // shop's quantities: only counted, only published, one brand), undo
@@ -125,7 +125,7 @@ test("undo keeps a product the owner changed since, and restores a changed one",
   assert.equal(u2.data.items.find((x) => x.id === it.id).price, 0);
 });
 
-test("wiring: Stock's own writes, queued, relay tools with version 9.81.00, notice words, parity", () => {
+test("wiring: Stock's own writes, queued, relay tools with version 9.82.00, notice words, parity", () => {
   assert.deepEqual(G.OWN_WRITES.stock, ["stock_count", "stock_shop_sync"]);
   ["stock_count", "stock_shop_sync"].forEach((name) => {
     assert.ok(G.QUEUED.indexOf(name) >= 0, name + " queued");
@@ -133,7 +133,7 @@ test("wiring: Stock's own writes, queued, relay tools with version 9.81.00, noti
     assert.ok(t, name);
     assert.equal(t.annotations.readOnlyHint, false);
     assert.equal(R.pendApp(name, {}), "stock");
-    assert.equal(R.minVer(name, {}), 98100);
+    assert.equal(R.minVer(name, {}), 98200);
     assert.ok(R.NEW_TOOLS.indexOf(name) >= 0);
   });
   assert.equal(R.pendApp("stock_items", {}), "");
