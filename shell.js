@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "9.72.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "9.74.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -10626,6 +10626,20 @@
     if (!names || !names.length) return;
     syncNoticeDaily("storage", window.t("sync.err.applyfull"), SYNC_NOTICE_FOR["sync.err.storage"]);
   }
+  // SY-HOLD: an app could not read its data here, so its copy waits
+  // for the person instead of going up. Once a day, opens Settings ›
+  // Sync, where each such app has its two choices.
+  function syncHeldNotice(list) {
+    if (!list || !list.length) return;
+    var names = list.map(function (h) { return syncAppLabel(h.name); }).join(", ");
+    syncNoticeDaily("held", window.t("sync.err.held").replace("{apps}", names), "settings/sync");
+  }
+  function syncAppLabel(id) {
+    var k = "app." + id, v = window.t(k);
+    if (v !== k) return v;
+    var a = (state.apps || []).filter(function (x) { return x && x.id === id; })[0];
+    return (a && a.name) || id;
+  }
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -13170,6 +13184,10 @@
     if (window.orosSync && typeof window.orosSync.onApplyFailed === "function") {
       window.orosSync.onApplyFailed(syncApplyFailNotice);
     }
+    if (window.orosSync && typeof window.orosSync.onHeld === "function") {   // SY-HOLD
+      window.orosSync.onHeld(function (list) { syncHeldNotice(list); settingsNotify(); });
+      syncHeldNotice(window.orosSync.heldSlices());
+    }
     if (window.orosSync && typeof window.orosSync.setRescueSink === "function") {
       window.orosSync.setRescueSink(syncRescueSink);
       window.orosSync.onRestored(syncRestoredNotice);
@@ -14479,6 +14497,75 @@
     rxTrayPaintLive();
   }
 
+  // AUDIO-1 K2: Radio's media keys (lock screen, headset, keyboard,
+  // Android notification). They live here because the Radio page that
+  // made the host may be gone (another tab of Music) and its listeners
+  // with it, while the stream plays on in the shell. Whoever played last
+  // owns the keys (window.__orosMediaOwner; Music and Podcasts set
+  // theirs on play); previous/next go round the favourites, else the
+  // recent stations; a live stream has no seeking.
+  function rxStepList() {
+    var fav = [], rec = [];
+    try { var d = JSON.parse(localStorage.getItem("oros-radio-data") || "null"); if (d && Array.isArray(d.favorites)) fav = d.favorites; } catch (e) {}
+    try { var r = JSON.parse(localStorage.getItem("oros-radio-recents") || "null"); if (Array.isArray(r)) rec = r; } catch (e) {}
+    var ok = function (x) { return !!(x && typeof x === "object" && x.stationuuid && typeof x.url_resolved === "string" && x.url_resolved); };
+    fav = fav.filter(ok);
+    return fav.length ? fav : rec.filter(ok);
+  }
+  // The station after (dir 1) or before (dir -1) the one with this id,
+  // round the list; the first or last when it is not there; null when
+  // there is nothing else to play.
+  function rxNeighbour(list, id, dir) {
+    if (!Array.isArray(list) || !list.length) return null;
+    var i = -1;
+    for (var k = 0; k < list.length; k++) if (list[k].stationuuid === id) { i = k; break; }
+    var n = i < 0 ? (dir < 0 ? list.length - 1 : 0) : (i + (dir < 0 ? -1 : 1) + list.length) % list.length;
+    return n === i ? null : list[n];
+  }
+  function rxMediaStep(dir) {
+    var h = window.__orosRadioHost;
+    if (!h || !h.api || typeof h.api.play !== "function") return;
+    var next = rxNeighbour(rxStepList(), h.current && h.current.stationuuid, dir);
+    if (next) { try { h.api.play(next); } catch (e) {} }
+  }
+  function rxMediaState(st) {
+    var ms = navigator.mediaSession;
+    if (!ms || window.__orosMediaOwner !== "radio") return;
+    try { ms.playbackState = st; } catch (e) {}
+    if (st === "none") { try { ms.metadata = null; } catch (e) {} }
+  }
+  function rxMediaKeys() {
+    var ms = navigator.mediaSession, h = window.__orosRadioHost;
+    if (!ms || !h) return;
+    window.__orosMediaOwner = "radio";
+    var set = function (a, fn) { try { ms.setActionHandler(a, fn); } catch (e) {} };
+    set("play", function () { var x = window.__orosRadioHost; if (x && x.current && x.audio && x.audio.paused) rxTrayPlay(); });
+    set("pause", rxTrayStop);
+    set("stop", function () { var x = window.__orosRadioHost; if (x && x.api && typeof x.api.stop === "function") { try { x.api.stop(); } catch (e) {} } });
+    set("previoustrack", function () { rxMediaStep(-1); });
+    set("nexttrack", function () { rxMediaStep(1); });
+    set("seekbackward", null);
+    set("seekforward", null);
+    set("seekto", null);
+    var c = h.current;
+    if (c && typeof window.MediaMetadata === "function") {
+      try {
+        ms.metadata = new window.MediaMetadata({ title: String(c.name || ""), artist: String(c.country || c.countrycode || ""),
+          artwork: c.favicon ? [{ src: String(c.favicon), sizes: "192x192" }] : [] });
+      } catch (e) {}
+    }
+  }
+  function rxMediaWire(h) {
+    var a = h && h.audio;
+    if (!a || a.__orosMs) return;
+    a.__orosMs = true;
+    a.addEventListener("play", rxMediaKeys);
+    a.addEventListener("playing", function () { rxMediaState("playing"); });
+    a.addEventListener("pause", function () { var x = window.__orosRadioHost; rxMediaState(x && x.current ? "paused" : "none"); });
+    a.addEventListener("emptied", function () { var x = window.__orosRadioHost; if (!x || !x.current) rxMediaState("none"); });   // stopped while paused
+    if (!a.paused) { rxMediaKeys(); rxMediaState("playing"); }
+  }
+
   function radioTrayTick() {
     var bar = document.querySelector(".bar-right");
     if (!bar) return;
@@ -14492,6 +14579,7 @@
       return;
     }
 
+    rxMediaWire(host);   // AUDIO-1 K2
     var st = null;
     try { st = host.api.getState(); } catch (e) { st = null; }
 
@@ -15056,6 +15144,10 @@
         restoring: state.syncRestoring,
         // SOS-1: { kind: "sos"|"reset", n, verified } when a signal stopped sync here.
         signal: (S && typeof S.cloudSignal === "function") ? S.cloudSignal() : null,
+        // SY-HOLD: [{ name, label, why, at, was, now, cloud }] apps whose copy here waits for the person.
+        held: (S && typeof S.heldSlices === "function") ? S.heldSlices().map(function (h) {
+          return { name: h.name, label: syncAppLabel(h.name), why: h.why, at: h.at, was: h.was, now: h.now, cloud: !!h.cloud };
+        }) : [],
         oldPassFor: state.syncOldPassFor,
         msg: state.syncMsg ? { kind: state.syncMsg.kind, text: state.syncMsg.text }
            : (state.syncAutoErr ? { kind: "err", text: state.syncAutoErr } : null)
@@ -15394,6 +15486,19 @@
         if (osResetting) return;
         osResetting = true;
         scFactoryReset({ disabled: false, textContent: "" }, "follow");
+        return;
+      // SY-HOLD: arg = the held app's slice name.
+      case "sync.held.cloud":
+      case "sync.held.device":
+        if (!window.orosSync || typeof window.orosSync.releaseHeld !== "function") return;
+        var hr = window.orosSync.releaseHeld(String(arg || ""), name === "sync.held.cloud" ? "cloud" : "device");
+        if (hr && hr.ok) {
+          setSyncMsg("ok", hr.reopen ? "sync.held.reopen" : name === "sync.held.cloud" ? "sync.held.back" : "sync.held.up");
+          window.orosSync.reconcile("held");
+        } else {
+          setSyncMsg("err", "sync.held.fail");
+        }
+        settingsNotify();
         return;
       case "sync.signal.keep":
         if (!window.orosSync || typeof window.orosSync.adoptSignal !== "function") return;

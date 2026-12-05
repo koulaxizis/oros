@@ -287,7 +287,8 @@
     fxLoopStop();
     cur = null; local.cur = "";
     saveLocal(true);
-    try { if (w.navigator.mediaSession) w.navigator.mediaSession.metadata = null; } catch (e) {}
+    try { if (w.navigator.mediaSession && w.__orosMediaOwner === "podcasts") w.navigator.mediaSession.metadata = null; } catch (e) {}
+    msState("none");
     host.notify("stop");
   }
 
@@ -629,21 +630,38 @@
         position: Math.min(audio.currentTime || 0, audio.duration) });
     } catch (e) {}
   }
-  (function () {
+  // AUDIO-1 K2: every action, taken back on each play (Music and Radio
+  // set their own when they start); w.__orosMediaOwner says whose they are.
+  function handlers() {
     var ms = w.navigator.mediaSession;
     if (!ms) return;
+    w.__orosMediaOwner = "podcasts";
     var set = function (a, fn) { try { ms.setActionHandler(a, fn); } catch (e) {} };
     set("play", function () { play(); });
     set("pause", pause);
+    set("stop", stop);
     set("seekbackward", function (d) { seekBy(-((d && d.seekOffset) || C.prefOf(data, "back"))); });
     set("seekforward", function (d) { seekBy((d && d.seekOffset) || C.prefOf(data, "fwd")); });
     set("seekto", function (d) { if (d && typeof d.seekTime === "number") seekTo(d.seekTime); });
+    // previous: back to the start of the episode (an episode has no
+    // "previous song"; a second press there does nothing more)
+    set("previoustrack", function () { if (cur) seekTo(0); });
     set("nexttrack", function () {
       if (!cur) return;
       var next = C.queueNext(data, cur.id);
       if (next && local.meta[next]) load(local.meta[next], undefined, true);
     });
-  })();
+    media();
+    posState();
+  }
+  function msState(st) {
+    var ms = w.navigator.mediaSession;
+    if (!ms || w.__orosMediaOwner !== "podcasts") return;
+    try { ms.playbackState = st; } catch (e) {}
+  }
+  on("play", handlers);
+  on("playing", function () { msState("playing"); });
+  on("pause", function () { if (!loading) msState(cur ? "paused" : "none"); });
 
   // ---------- Tray chip ----------
   var ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ' +

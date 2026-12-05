@@ -2792,6 +2792,8 @@
     c1.appendChild(status);
     var sgc = st !== "off" ? signalCard(y) : null;
     if (sgc) host.appendChild(sgc);
+    var hdc = heldCard(y);                    // SY-HOLD
+    if (hdc) host.appendChild(hdc);
 
     if (st === "off") {
       if (y.available) {
@@ -5870,6 +5872,27 @@
     c.appendChild(actions(keep,
       confirmBtn(t("y.sig.erase"), t("y.sig.erase.confirm"), "y.sig.erase", function () { act("sync.signal.erase"); }, "danger")));
     if (keep) c.appendChild(el("p", "hint", t("y.sig.keep.hint")));
+    return c;
+  }
+  // SY-HOLD: apps that could not read their data on this device. Their
+  // copy here is not uploaded until the person picks one of two:
+  // the cloud's copy back here (recommended), or this device's up.
+  function heldCard(y) {
+    var list = y.held || [];
+    if (!list.length) return null;
+    var c = card(t("y.held.title"));
+    c.classList.add("danger-card");
+    c.appendChild(el("p", "hint", t("y.held.body")));
+    list.forEach(function (h) {
+      var row = el("div", "held-row");
+      row.appendChild(el("h4", null, h.label || h.name));
+      row.appendChild(el("p", "hint", t(h.why === "fell" ? "y.held.fell" : "y.held.rescue", { d: sigDate(h.at || Date.now()) })));
+      var back = h.cloud ? button(t("y.held.cloud"), "y.held.cloud:" + h.name, function () { act("sync.held.cloud", h.name); }, "primary") : null;
+      row.appendChild(actions(back,
+        confirmBtn(t("y.held.device"), t("y.held.device.confirm"), "y.held.device:" + h.name, function () { act("sync.held.device", h.name); }, h.cloud ? "danger" : "primary")));
+      row.appendChild(el("p", "hint", t(h.cloud ? "y.held.hint" : "y.held.nocloud")));
+      c.appendChild(row);
+    });
     return c;
   }
   function sigDate(n) {
