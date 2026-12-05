@@ -3342,11 +3342,21 @@
       }
       if (emOn("sp")) out.sp = x.w.sp.map(function (id) { return "https://open.spotify.com/artist/" + id; });
     }, function () {});
-    // MU-YT3: with artist pages online on, the YouTube channel MusicBrainz keeps for an artist of that name.
-    var mb = !(emOn("yt") && prefs.mb && A) ? Promise.resolve() : A.search(q, LANG).then(function (l) {
+    // MU-YT3/MU-YT4: the YouTube channel and Spotify page MusicBrainz keeps
+    // for an artist of that name (whenever a player is on: Wikidata misses
+    // most artists, MusicBrainz lists far more). A busy MusicBrainz is
+    // remembered, so an empty answer is not kept and Try again asks again.
+    var mbErr = null;
+    var mb = !((emOn("yt") || emOn("sp")) && A) ? Promise.resolve() : A.search(q, LANG).then(function (l) {
       var hit = l.filter(function (a) { return A.sameArtist(a.n, q) || (a.ln && A.sameArtist(a.ln, q)); })[0];
-      return hit ? A.artist(hit.id, LANG).then(function (r) { return r && r.a && r.a.yt; }) : null;
-    }).then(function (u) { if (u && out.yt.indexOf(u) < 0 && out.yt.length < 3) out.yt.push(u); }, function () {});
+      return hit ? A.artist(hit.id, LANG) : null;
+    }).then(function (r) {
+      var a = r && r.a;
+      if (!a) return;
+      if (emOn("yt") && a.yt && out.yt.indexOf(a.yt) < 0 && out.yt.length < 3) out.yt.push(a.yt);
+      var sp = emOn("sp") && A.spOf ? A.spOf(a.links) : "";
+      if (sp && out.sp.indexOf(sp) < 0 && out.sp.length < 3) out.sp.push(sp);
+    }, function (e) { mbErr = e || { code: "net" }; });
     var u = emOn("yt") && ytKey ? C.ytSearchUrl(q, ytKey) : "";
     var yt = !u ? Promise.resolve() : fetch(u, { credentials: "omit" }).then(function (r) {
       if (r.status === 400 || r.status === 403) { out.keyBad = 1; return null; }
@@ -3357,6 +3367,7 @@
       var have = {};
       out.vids.forEach(function (v) { have[v.u] = 1; });
       out.vids = out.vids.concat(out.wdv.filter(function (v) { return !have[v.u]; }));
+      if (mbErr && !out.yt.length && !out.sp.length && !out.vids.length && !out.wdl.length) throw { code: mbErr.code === "busy" ? "busy" : "net" };
       return out;
     });
   }
@@ -3374,7 +3385,7 @@
     var sec = section(box, [emOn("yt") ? "YouTube" : "", emOn("sp") ? "Spotify" : ""].filter(Boolean).join(" · "));
     var k = "ysq|" + prefs.yt + (prefs.sp ? 1 : 0) + (ytKey ? 1 : 0) + "|" + q.trim().toLowerCase();
     var f = feed(k, fOne(function () { return ytSpLookup(q); }));
-    if (oneStatus(sec, k, "YouTube / Spotify")) return;
+    if (oneStatus(sec, k, "MusicBrainz")) return;
     var r = f.extra;
     r.yt.forEach(function (u) { sec.appendChild(el("div", "menu-col")).appendChild(button(t("em.ytPlay", { n: q }), "", function () { embedOpen(u); })); });
     r.sp.forEach(function (u) { sec.appendChild(el("div", "menu-col")).appendChild(button(t("em.spPlay", { n: q }), "", function () { embedOpen(u); })); });
