@@ -206,10 +206,10 @@
       "em.badge": "Plays in the service's own player, inside Music. Not in the queue, not offline.",
       "em.play": "Play in the {s} player",
       "em.player": "{s} player",
-      "em.add": "Bandcamp or SoundCloud link",
-      "em.addLabel": "Paste the address of a Bandcamp album or song, or of a SoundCloud song or playlist",
+      "em.add": "Link from YouTube, Spotify, Bandcamp or SoundCloud",
+      "em.addLabel": "Paste the address of a YouTube or YouTube Music video or playlist, a Spotify song, album or playlist, a Bandcamp album or song, or a SoundCloud song or playlist",
       "em.go": "Play",
-      "em.bad": "This is not a Bandcamp album or song, or a SoundCloud song or playlist.",
+      "em.bad": "This is not a YouTube, Spotify, Bandcamp or SoundCloud address that Music can play.",
       "em.busy": "Opening the player…",
       "em.fail": "The player could not be opened. Check the address and the connection.",
       "em.turnOn": "Turn on and play",
@@ -223,6 +223,31 @@
       "em.qOff": "Turn on the Bandcamp and SoundCloud players to find {q} there too.", "em.qNone": "Nothing on Bandcamp or SoundCloud under the name {q}. If the artist uses another address, paste it here.", "em.qHow": "Found by name. If this is not the artist you mean, paste their address here.",
       "s.emb": "Bandcamp and SoundCloud players",
       "s.embHint": "Type an artist's name in Search (looked up in Wikidata and as name.bandcamp.com and soundcloud.com/name), or paste a Bandcamp or SoundCloud link, and it plays here, in the service's own player. Like it or add it to a playlist like any song. The service sees what you play, as on its own site; a Bandcamp page is read once through the orOS relay to find its player. It is not in the queue, has no equalizer, does not play offline and stops when Music closes.",
+      "em.yt": "YouTube",
+      "em.sp": "Spotify",
+      "em.onYt": "On YouTube",
+      "em.onSp": "On Spotify",
+      "em.ytPlay": "Play: {n} on YouTube",
+      "em.spPlay": "Play: {n} on Spotify",
+      "s.yt": "YouTube and YouTube Music",
+      "s.ytHint": "YouTube is a Google service, so it is off until you turn it on (on this device only). Then a YouTube or YouTube Music link, an artist's channel or a video found in Search plays here in YouTube's own player, which stays in view. Private: through youtube-nocookie.com, without your YouTube account. With my account: through youtube.com, with the account you are signed in to in this browser (YouTube Premium plays without ads). Google sees what you play and your IP address, as on youtube.com. YouTube's rules allow no background play: the video pauses when Music is hidden or minimised. It is not in the queue, has no equalizer and does not play offline. Nothing is sent to Google while this is off.",
+      "s.sp": "Spotify player",
+      "s.spHint": "A Spotify link (song, album, playlist, artist, podcast) or an artist found in Search plays here in Spotify's own player. Sign in at open.spotify.com in this browser to hear whole songs (Free or Premium); otherwise Spotify plays 30-second previews. Spotify sees what you play, as on its own site. It is not in the queue, has no equalizer and does not play offline.",
+      "yt.off": "Off",
+      "yt.priv": "On, private (without my account)",
+      "yt.acct": "On, with my YouTube account in this browser",
+      "yt.onPriv": "Turn on, private",
+      "yt.onAcct": "Turn on with my YouTube account",
+      "yt.of": "{i} of {n}",
+      "yt.next": "Next video",
+      "yt.qNone": "Nothing on YouTube or Spotify under the name {q}. Paste a link here to play it.",
+      "yt.qNoneKey": "No YouTube channel found for {q}. Paste a YouTube link here, or add your own YouTube key in Settings › Sources to search YouTube.",
+      "yt.badKey": "YouTube did not accept the key, or its daily limit is used up. Check it in Settings › Sources.",
+      "yt.key": "Your YouTube Data API key (optional)",
+      "yt.getKey": "How to get a free key (Google Cloud)",
+      "yt.keyHint": "With your own key, Search also finds music videos on YouTube. The key stays on this device, sealed, never synced and never sent anywhere but googleapis.com.",
+      "yt.saved": "YouTube key saved.",
+      "yt.forgot": "YouTube key removed.",
       "src.moby": "mobygratis: Moby's free instrumentals for your own non-commercial videos, films and remixes, under its own licence. Opens the site; it does not play here.",
       "fl.sort.dig": "Deep dig: rarely played, best rated (Internet Archive)",
       "fl.ll": "Lossless only (FLAC)",
@@ -539,10 +564,10 @@
       "em.badge": "Παίζει στον δικό του player της υπηρεσίας, μέσα στο Music. Όχι στην ουρά, όχι εκτός σύνδεσης.",
       "em.play": "Αναπαραγωγή στον player του {s}",
       "em.player": "Player του {s}",
-      "em.add": "Σύνδεσμος Bandcamp ή SoundCloud",
-      "em.addLabel": "Επικόλλησε τη διεύθυνση ενός άλμπουμ ή τραγουδιού του Bandcamp, ή ενός τραγουδιού ή μιας λίστας του SoundCloud",
+      "em.add": "Σύνδεσμος από YouTube, Spotify, Bandcamp ή SoundCloud",
+      "em.addLabel": "Επικόλλησε τη διεύθυνση ενός βίντεο ή μιας λίστας του YouTube ή του YouTube Music, ενός τραγουδιού, άλμπουμ ή λίστας του Spotify, ενός άλμπουμ ή τραγουδιού του Bandcamp, ή ενός τραγουδιού ή μιας λίστας του SoundCloud",
       "em.go": "Αναπαραγωγή",
-      "em.bad": "Αυτό δεν είναι άλμπουμ ή τραγούδι του Bandcamp, ούτε τραγούδι ή λίστα του SoundCloud.",
+      "em.bad": "Αυτή δεν είναι διεύθυνση του YouTube, του Spotify, του Bandcamp ή του SoundCloud που μπορεί να παίξει το Music.",
       "em.busy": "Άνοιγμα του player…",
       "em.fail": "Ο player δεν άνοιξε. Έλεγξε τη διεύθυνση και τη σύνδεση.",
       "em.turnOn": "Ενεργοποίηση και αναπαραγωγή",
@@ -556,6 +581,31 @@
       "em.qOff": "Ενεργοποίησε τους players του Bandcamp και του SoundCloud για να βρεις εκεί και το {q}.", "em.qNone": "Τίποτα στο Bandcamp ή στο SoundCloud με το όνομα {q}. Αν ο καλλιτέχνης έχει άλλη διεύθυνση, επικόλλησέ την εδώ.", "em.qHow": "Βρέθηκε με το όνομα. Αν δεν είναι ο καλλιτέχνης που εννοείς, επικόλλησε εδώ τη διεύθυνσή του.",
       "s.emb": "Players του Bandcamp και του SoundCloud",
       "s.embHint": "Γράψε το όνομα ενός καλλιτέχνη στην Αναζήτηση (αναζητείται στο Wikidata και ως όνομα.bandcamp.com και soundcloud.com/όνομα) ή επικόλλησε έναν σύνδεσμο Bandcamp ή SoundCloud, και παίζει εδώ, στον δικό του player της υπηρεσίας. Βάλ' τον στα αγαπημένα ή σε λίστα όπως κάθε τραγούδι. Η υπηρεσία βλέπει τι ακούς, όπως και στον δικό της ιστότοπο· μια σελίδα του Bandcamp διαβάζεται μία φορά μέσω του relay του orOS για να βρεθεί ο player της. Δεν μπαίνει στην ουρά, δεν έχει ισοσταθμιστή, δεν παίζει εκτός σύνδεσης και σταματά όταν κλείσει το Music.",
+      "em.yt": "YouTube",
+      "em.sp": "Spotify",
+      "em.onYt": "Στο YouTube",
+      "em.onSp": "Στο Spotify",
+      "em.ytPlay": "Αναπαραγωγή: {n} στο YouTube",
+      "em.spPlay": "Αναπαραγωγή: {n} στο Spotify",
+      "s.yt": "YouTube και YouTube Music",
+      "s.ytHint": "Το YouTube είναι υπηρεσία της Google, γι' αυτό είναι κλειστό μέχρι να το ανοίξεις (μόνο σε αυτή τη συσκευή). Τότε ένας σύνδεσμος YouTube ή YouTube Music, το κανάλι ενός καλλιτέχνη ή ένα βίντεο από την Αναζήτηση παίζει εδώ, στον δικό του player του YouTube, που μένει ορατός. Ιδιωτικά: μέσω youtube-nocookie.com, χωρίς τον λογαριασμό σου στο YouTube. Με τον λογαριασμό μου: μέσω youtube.com, με τον λογαριασμό με τον οποίο είσαι συνδεδεμένος σε αυτόν τον browser (με YouTube Premium χωρίς διαφημίσεις). Η Google βλέπει τι ακούς και τη διεύθυνση IP σου, όπως και στο youtube.com. Οι κανόνες του YouTube δεν επιτρέπουν αναπαραγωγή στο παρασκήνιο: το βίντεο σταματά όταν το Music κρύβεται ή ελαχιστοποιείται. Δεν μπαίνει στην ουρά, δεν έχει ισοσταθμιστή και δεν παίζει εκτός σύνδεσης. Όσο είναι κλειστό, τίποτα δεν στέλνεται στη Google.",
+      "s.sp": "Player του Spotify",
+      "s.spHint": "Ένας σύνδεσμος Spotify (τραγούδι, άλμπουμ, λίστα, καλλιτέχνης, podcast) ή ένας καλλιτέχνης από την Αναζήτηση παίζει εδώ, στον δικό του player του Spotify. Συνδέσου στο open.spotify.com σε αυτόν τον browser για να ακούς ολόκληρα τραγούδια (Free ή Premium)· αλλιώς το Spotify παίζει αποσπάσματα 30 δευτερολέπτων. Το Spotify βλέπει τι ακούς, όπως και στον δικό του ιστότοπο. Δεν μπαίνει στην ουρά, δεν έχει ισοσταθμιστή και δεν παίζει εκτός σύνδεσης.",
+      "yt.off": "Κλειστό",
+      "yt.priv": "Ανοιχτό, ιδιωτικά (χωρίς τον λογαριασμό μου)",
+      "yt.acct": "Ανοιχτό, με τον λογαριασμό μου στο YouTube σε αυτόν τον browser",
+      "yt.onPriv": "Ενεργοποίηση, ιδιωτικά",
+      "yt.onAcct": "Ενεργοποίηση με τον λογαριασμό μου στο YouTube",
+      "yt.of": "{i} από {n}",
+      "yt.next": "Επόμενο βίντεο",
+      "yt.qNone": "Τίποτα στο YouTube ή στο Spotify με το όνομα {q}. Επικόλλησε εδώ έναν σύνδεσμο για να παίξει.",
+      "yt.qNoneKey": "Δεν βρέθηκε κανάλι YouTube για: {q}. Επικόλλησε εδώ έναν σύνδεσμο YouTube ή πρόσθεσε το δικό σου κλειδί YouTube στις Ρυθμίσεις › Πηγές για αναζήτηση στο YouTube.",
+      "yt.badKey": "Το YouTube δεν δέχτηκε το κλειδί ή εξαντλήθηκε το ημερήσιο όριό του. Έλεγξέ το στις Ρυθμίσεις › Πηγές.",
+      "yt.key": "Το κλειδί σου YouTube Data API (προαιρετικό)",
+      "yt.getKey": "Πώς παίρνεις δωρεάν κλειδί (Google Cloud)",
+      "yt.keyHint": "Με το δικό σου κλειδί η Αναζήτηση βρίσκει και μουσικά βίντεο στο YouTube. Το κλειδί μένει σε αυτή τη συσκευή, σφραγισμένο, δεν συγχρονίζεται και δεν πηγαίνει πουθενά αλλού εκτός από το googleapis.com.",
+      "yt.saved": "Το κλειδί του YouTube αποθηκεύτηκε.",
+      "yt.forgot": "Το κλειδί του YouTube αφαιρέθηκε.",
       "src.moby": "mobygratis: δωρεάν ορχηστρικά του Moby για τα δικά σου μη εμπορικά βίντεο, ταινίες και remix, με δική του άδεια. Ανοίγει τον ιστότοπο· δεν παίζει εδώ.",
       "fl.sort.dig": "Βαθύ σκάψιμο: σπάνια ακουσμένα, τα καλύτερα πρώτα (Internet Archive)",
       "fl.ll": "Μόνο lossless (FLAC)",
@@ -789,7 +839,7 @@
 
   // Device-local view prefs (R10): never synced.
   var prefs = (function () {
-    var p = { tab: "home", lib: "pl", sort: "title", legacy: "auto", open: true, osrc: "all", ly: "", mb: false, emb: false, viz: { on: false, st: "glow" }, fl: {}, soff: [] };
+    var p = { tab: "home", lib: "pl", sort: "title", legacy: "auto", open: true, osrc: "all", ly: "", mb: false, emb: false, yt: 0, sp: false, viz: { on: false, st: "glow" }, fl: {}, soff: [] };
     try {
       var o = JSON.parse(localStorage.getItem(PREFS_KEY) || "null");
       if (o && typeof o === "object") {
@@ -809,6 +859,10 @@
         if (o.mb === true) p.mb = true;
         // MU-EMB: Bandcamp / SoundCloud players (off until the person turns them on).
         if (o.emb === true) p.emb = true;
+        // MU-YT1 / MU-SP1: YouTube (0 off, 1 private, 2 with the person's
+        // own sign-in in this browser) and Spotify, off by default.
+        if (o.yt === 1 || o.yt === 2) p.yt = o.yt;
+        if (o.sp === true) p.sp = true;
         // MU-FIND1: the search filters (open.js normFilter).
         if (o.fl && typeof o.fl === "object" && window.OrosMusicOpen) p.fl = window.OrosMusicOpen.normFilter(o.fl);
         // MU-VIZ: the light show of the full player (on, style).
@@ -899,7 +953,14 @@
   }
   // What a list shows: a playable song, or a Bandcamp / SoundCloud
   // entry (MU-EMB), which plays in the service's own player instead.
-  function shown(x) { return playable(x) || (C.isEmbed(x) ? x : null); }
+  function shown(x) {
+    var r = playable(x);
+    if (r) return r;
+    if (!C.isEmbed(x)) return null;
+    // YouTube is a Google service: with it off, not even its cover loads (YT-1).
+    if (x.art && C.embedKind(x) === "yt" && !emOn("yt")) { var c = Object.assign({}, x); delete c.art; return c; }
+    return x;
+  }
   // A song of the open catalogues (not a link, not a server).
   function isOpen(r) { return !!(r && r.s && O && O.SOURCES[r.s]); }
   function srcName(s) { return O && O.SOURCES[s] ? O.SOURCES[s].name : ""; }
@@ -967,19 +1028,23 @@
   // MU-SRC: which open sources this device asks (Settings › Sources).
   function srcOn(sk) { return prefs.soff.indexOf(sk) < 0; }
   // The person's own Europeana and DPLA keys, read once from the sealed store.
-  var euKey = null, dpKey = null;
+  var euKey = null, dpKey = null, ytKey = null;
   function loadEuKey() {
     var L = window.OrosMusicLB;
     if (!L || typeof L.secret !== "function") return;
     L.secret("europeana").then(function (k) { euKey = O && O.euKeyOk(k || "") ? k : null; if (euKey) renderKeepScroll(); });
     L.secret("dpla").then(function (k) { dpKey = O && O.dpKeyOk(k || "") ? k : null; if (dpKey) renderKeepScroll(); });
+    L.secret("youtube").then(function (k) { ytKey = C.ytKeyOk(k || "") ? k.trim() : null; });
   }
   // Key sources: their key, check, sealed name, where to get one.
   var KEYS = {
     eu: { get: function () { return euKey; }, set: function (v) { euKey = v; }, ok: function (v) { return O.euKeyOk(v); }, name: "europeana",
       url: "https://pro.europeana.eu/page/get-api", max: 40 },
     dp: { get: function () { return dpKey; }, set: function (v) { dpKey = v; }, ok: function (v) { return O.dpKeyOk(v); }, name: "dpla",
-      url: "https://pro.dp.la/developers/api-codex", max: 32 }
+      url: "https://pro.dp.la/developers/api-codex", max: 32 },
+    // MU-YT2: the person's own YouTube Data API key (Google Cloud), optional.
+    yt: { get: function () { return ytKey; }, set: function (v) { ytKey = v; Object.keys(feeds).forEach(function (k) { if (k.indexOf("ysq|") === 0) delete feeds[k]; }); }, ok: function (v) { return C.ytKeyOk(v); }, name: "youtube",
+      url: "https://developers.google.com/youtube/v3/getting-started", max: 39 }
   };
   function fCc(o) { return function (page) { return O.ccSearch(Object.assign({}, o, { page: page })).then(function (r) { return { list: keepT(o, r.tracks), more: r.more }; }); }; }
   // Jamendo songs asked in more than one way (a mood, MU-MOOD2): page 1
@@ -2306,6 +2371,20 @@
       m.appendChild(row);
     }
   }
+  // MU-YT2 / MU-SP1: the artist's YouTube channel (its uploads) and
+  // Spotify page, from MusicBrainz. Nothing is asked of YouTube or
+  // Spotify before a tap; a tap with the player off offers to turn it on.
+  function ytSpShelves(m, a, name) {
+    var sp = A.spOf ? A.spOf(a.links) : "";
+    if (a.yt) {
+      m.appendChild(el("h2", "sub-h", t("em.onYt")));
+      m.appendChild(el("div", "menu-col")).appendChild(button(t("em.ytPlay", { n: name }), "", function () { embedOpen(a.yt); }));
+    }
+    if (sp) {
+      m.appendChild(el("h2", "sub-h", t("em.onSp")));
+      m.appendChild(el("div", "menu-col")).appendChild(button(t("em.spPlay", { n: name }), "", function () { embedOpen(sp); }));
+    }
+  }
   // A genre (MusicBrainz tag): its artists, each marked once its links
   // are read (one MusicBrainz request a second, the first 12 only).
   var emLinks = {}, emBusy = false;
@@ -2416,6 +2495,7 @@
     if (pool.busy) m.appendChild(el("p", "dim small o-note", t("o.loading")));
     else if (!pool.songs.length && !pool.albums.length) m.appendChild(el("p", "dim small o-note", t(openOn() ? "mb.noneFree" : "mb.noneFreeOff", { n: name })));
     embedShelves(m, a, name);
+    ytSpShelves(m, a, name);
     var full = a.links.filter(function (l) { return l.k !== "info"; });
     if (full.length) { m.appendChild(el("h2", "sub-h", t("mb.listenFull"))); chipLinks(m, full); }
     // Members / member of.
@@ -2680,10 +2760,12 @@
   function playRows(rows, idx, src, shuffle) {
     // A Bandcamp / SoundCloud entry plays in its own player (MU-EMB);
     // Play on a list skips them, unless the list has nothing else.
-    if (idx >= 0 && C.isEmbed(rows[idx])) { embedPlay(rows[idx]); return; }
+    // YouTube videos of a list play one after the other (MU-YT1).
+    if (idx >= 0 && C.isEmbed(rows[idx])) { embedPlay(rows[idx], undefined, ytRunOf(rows, idx)); return; }
     if (idx < 0 && rows.length && !rows.some(function (x) { return !!playable(x); })) {
-      var e0 = rows.filter(function (x) { return C.isEmbed(x); })[0];
-      if (e0) { embedPlay(e0); return; }
+      var i0 = -1;
+      rows.some(function (x, i) { if (C.isEmbed(x)) { i0 = i; return true; } return false; });
+      if (i0 >= 0) { embedPlay(rows[i0], undefined, ytRunOf(rows, i0)); return; }
     }
     if (!H) return;
     var items = [], map = -1;
@@ -2809,6 +2891,16 @@
   function embedResolve(u) {
     var e = C.embedUrl(u);
     if (!e) return Promise.reject(new Error("url"));
+    // YouTube and Spotify: title and cover from their oEmbed; without an
+    // answer the player still plays from the address alone.
+    if (e.kind === "yt" || e.kind === "sp") {
+      var yt = e.kind === "yt";
+      return emFetch(yt ? C.ytOembedUrl(e.u) : C.spOembedUrl(e.u), "application/json").then(function (txt) {
+        var j = null;
+        try { j = JSON.parse(txt); } catch (x) {}
+        return (yt ? C.ytParse(j, e.u) : C.spParse(j, e.u)) || (yt ? C.ytBare(e.u) : C.spBare(e.u));
+      }, function () { return yt ? C.ytBare(e.u) : C.spBare(e.u); });
+    }
     if (e.kind === "sc") {
       return emFetch(C.scOembedUrl(e.u), "application/json").then(function (txt) {
         var j = null;
@@ -2823,13 +2915,29 @@
     });
   }
   // Turned off: one tap explains what changes and turns it on.
-  function embedAsk(then) {
-    if (prefs.emb) { then(); return; }
-    menuDlg([[t("em.turnOn"), function () { prefs.emb = true; savePrefs(); then(); }]], t("s.emb"), t("s.embHint"));
+  // Each kind has its own switch: "bc"/"sc" (prefs.emb), "yt", "sp".
+  function emOn(kind) { return kind === "yt" ? prefs.yt > 0 : kind === "sp" ? !!prefs.sp : !!prefs.emb; }
+  function emSet(kind, v) {
+    if (kind === "yt") prefs.yt = v === 2 ? 2 : v ? 1 : 0;
+    else if (kind === "sp") prefs.sp = !!v;
+    else prefs.emb = !!v;
+    savePrefs();
+  }
+  function emName(kind) { return kind === "yt" ? t("s.yt") : kind === "sp" ? t("s.sp") : t("s.emb"); }
+  function emHint(kind) { return kind === "yt" ? t("s.ytHint") : kind === "sp" ? t("s.spHint") : t("s.embHint"); }
+  // The ways to turn a kind on: YouTube private or with the person's account.
+  function emTurnOns(kind, then) {
+    if (kind === "yt") return [[t("yt.onPriv"), function () { emSet("yt", 1); then(); }], [t("yt.onAcct"), function () { emSet("yt", 2); then(); }]];
+    return [[t("em.turnOn"), function () { emSet(kind, true); then(); }]];
+  }
+  function embedAsk(kind, then) {
+    if (typeof kind === "function") { then = kind; kind = "bc"; }
+    if (emOn(kind)) { then(); return; }
+    menuDlg(emTurnOns(kind, then), emName(kind), emHint(kind));
   }
   function embedOpen(u) {
     if (!C.embedUrl(u)) { showToast(t("em.bad")); return; }
-    embedAsk(function () {
+    embedAsk(C.embedUrl(u).kind, function () {
       showToast(t("em.busy"));
       embedResolve(u).then(function (r) { if (r) embedPlay(r); else showToast(t("em.fail")); }, function () { showToast(t("em.fail")); });
     });
@@ -2842,9 +2950,10 @@
   function embedFound(box, q) {
     var e = C.embedUrl(q);
     box.appendChild(el("h2", "sub-h", t("em." + e.kind)));
-    if (!prefs.emb) {
-      box.appendChild(el("p", "dim small o-note", t("s.embHint")));
-      box.appendChild(el("div", "menu-col")).appendChild(button(t("em.turnOn"), "", function () { prefs.emb = true; savePrefs(); renderKeepScroll(); }));
+    if (!emOn(e.kind)) {
+      box.appendChild(el("p", "dim small o-note", emHint(e.kind)));
+      var col = box.appendChild(el("div", "menu-col"));
+      emTurnOns(e.kind, renderKeepScroll).forEach(function (x) { col.appendChild(button(x[0], "", x[1])); });
       return;
     }
     var hit = emFound[e.u];
@@ -2918,6 +3027,43 @@
       return out;
     });
   }
+  // MU-YT2 / MU-SP1: a name typed in Search -> the artist's YouTube
+  // channel and Spotify page (Wikidata P2397 / P1902), and, with the
+  // person's own YouTube key, YouTube's own search for music videos.
+  // Only kinds that are turned on are asked; nothing goes to Google
+  // while YouTube is off.
+  function ytSpLookup(q) {
+    var out = { yt: [], sp: [], vids: [] };
+    var wd = emFetch(C.wdFindUrl(q, LANG), "application/json").then(function (txt) {
+      var ids = C.wdHits(JSON.parse(txt), q);
+      if (!ids.length) return null;
+      return emFetch(C.wdClaimsUrl(ids), "application/json").then(function (t2) { return C.wdEmbedIds(JSON.parse(t2), ids); });
+    }).then(function (w) {
+      if (!w) return;
+      if (emOn("yt")) out.yt = w.yt.map(function (id) { return "https://www.youtube.com/channel/" + id; });
+      if (emOn("sp")) out.sp = w.sp.map(function (id) { return "https://open.spotify.com/artist/" + id; });
+    }, function () {});
+    var u = emOn("yt") && ytKey ? C.ytSearchUrl(q, ytKey) : "";
+    var yt = !u ? Promise.resolve() : fetch(u, { credentials: "omit" }).then(function (r) {
+      if (r.status === 400 || r.status === 403) { out.keyBad = 1; return null; }
+      return r.ok ? r.json() : null;
+    }).then(function (j) { if (j) out.vids = C.ytSearchParse(j); }, function () {});
+    return Promise.all([wd, yt]).then(function () { return out; });
+  }
+  function ytSpSearch(box, q) {
+    if (!emOn("yt") && !emOn("sp")) return;
+    if (onlineQ !== q) return;
+    var sec = section(box, [emOn("yt") ? "YouTube" : "", emOn("sp") ? "Spotify" : ""].filter(Boolean).join(" · "));
+    var k = "ysq|" + prefs.yt + (prefs.sp ? 1 : 0) + (ytKey ? 1 : 0) + "|" + C.nameSlugs(q).join(",");
+    var f = feed(k, fOne(function () { return ytSpLookup(q); }));
+    if (oneStatus(sec, k, "YouTube / Spotify")) return;
+    var r = f.extra;
+    r.yt.forEach(function (u) { sec.appendChild(el("div", "menu-col")).appendChild(button(t("em.ytPlay", { n: q }), "", function () { embedOpen(u); })); });
+    r.sp.forEach(function (u) { sec.appendChild(el("div", "menu-col")).appendChild(button(t("em.spPlay", { n: q }), "", function () { embedOpen(u); })); });
+    if (r.vids.length) sec.appendChild(rowList(r.vids, { src: { kind: "song", id: r.vids[0].k, n: q } }));
+    if (r.keyBad) sec.appendChild(el("p", "dim small o-note", t("yt.badKey")));
+    if (!r.yt.length && !r.sp.length && !r.vids.length) sec.appendChild(el("p", "dim small o-note", t(emOn("yt") && !ytKey ? "yt.qNoneKey" : "yt.qNone", { q: q })));
+  }
   function emSearch(box, q) {
     var sec = section(box, t("em.tagBtn"));
     if (!prefs.emb) {
@@ -2946,30 +3092,65 @@
     sec.appendChild(el("p", "dim small o-note", r.bc.length || r.sc.length ? t("em.qHow") : t("em.qNone", { q: q })));
   }
   function embedClose() {
+    ytCur = null;
     var d = $("emb");
     if (d) d.remove();
     document.body.classList.remove("has-emb");
   }
-  function embedPlay(x, small) {
+  // ---------- YouTube player control (MU-YT1) ----------
+  // The embedded player is driven with the messages of its own API
+  // (enablejsapi; no YouTube script runs in Music): Music hears when a
+  // video ends (then plays the next one of the list) and pauses it when
+  // Music is hidden or minimised, because YouTube does not allow
+  // background play. ytCur = { fr, origin, run [refs], i, done }.
+  var ytCur = null;
+  function ytRunOf(rows, idx) {
+    var x = rows[idx] && rows[idx]._ref ? rows[idx]._ref : rows[idx];
+    if (!x || x.vi !== "yt") return null;
+    var run = C.ytRun(rows, idx);
+    return run.length > 1 ? { run: run, i: 0 } : null;
+  }
+  function ytSend(func) {
+    if (!ytCur) return;
+    try { ytCur.fr.contentWindow.postMessage(C.ytCommand(func), ytCur.origin); } catch (e) {}
+  }
+  window.addEventListener("message", function (ev) {
+    if (!ytCur || !ytCur.fr || ev.source !== ytCur.fr.contentWindow || ev.origin !== ytCur.origin) return;
+    var k = C.ytEvent(ev.data);
+    if (k === "playing") {
+      if (document.hidden) { ytSend("pauseVideo"); return; }
+      if (H && H.getState().playing) { try { H.pause(); } catch (e) {} }
+    }
+    if (k === "ended" && !ytCur.done && ytCur.run) {
+      ytCur.done = 1;
+      var i = ytCur.i + 1, nx = ytCur.run[i];
+      if (nx) embedPlay(nx, ytCur.small, { run: ytCur.run, i: i });
+    }
+  });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) ytSend("pauseVideo"); });
+  function embedPlay(x, small, seq) {
     var r = C.normRef(x && x._ref ? x._ref : x);
     if (!r || !C.isEmbed(r)) { showToast(t("em.fail")); return; }
-    embedAsk(function () {
+    var kind = C.embedKind(r);
+    embedAsk(kind, function () {
       // A phone starts small (the list stays in view); the expand button
       // shows the album's or playlist's songs.
       var look = emLook();
       look.small = typeof small === "boolean" ? small : window.innerWidth <= 700;
+      look.yt = prefs.yt === 2 ? "acct" : "";
+      look.origin = location.origin;
       var src = C.embedSrc(r, look);
       if (!src) { showToast(t("em.fail")); return; }
       if (H && H.getState().playing) { try { H.pause(); } catch (e) {} }
       embedClose();
       var box = el("section", "emb");
       box.id = "emb";
-      box.setAttribute("aria-label", t("em.player", { s: t("em." + C.embedKind(r)) }));
+      box.setAttribute("aria-label", t("em.player", { s: t("em." + kind) }));
       var head = el("div", "emb-head");
       head.appendChild(cover(r.art, r.al || r.t, "xs"));
       var tx = el("span", "row-text");
       tx.appendChild(el("span", "row-t", r.t || "?"));
-      tx.appendChild(el("span", "row-s dim", [t("em." + C.embedKind(r)), r.a].filter(Boolean).join(" · ")));
+      tx.appendChild(el("span", "row-s dim", [t("em." + kind), r.a, seq ? t("yt.of", { i: seq.i + 1, n: seq.run.length }) : ""].filter(Boolean).join(" · ")));
       head.appendChild(tx);
       var liked = C.isLiked(D(), r.k);
       head.appendChild(button(liked ? t("unlike") : t("like"), "icon-btn like" + (liked ? " on" : ""), function () {
@@ -2985,20 +3166,33 @@
         gb.setAttribute("aria-pressed", look.small ? "false" : "true");
         head.appendChild(gb);
       }
+      if (seq && seq.run[seq.i + 1]) head.appendChild(button(t("yt.next"), "icon-btn", function () { embedPlay(seq.run[seq.i + 1], look.small, { run: seq.run, i: seq.i + 1 }); }, I.next));
       head.appendChild(button(t("close"), "icon-btn", embedClose, I.x));
       box.appendChild(head);
-      var fr = el("iframe", "emb-frame");
-      fr.title = t("em.player", { s: t("em." + C.embedKind(r)) });
-      fr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
-      fr.setAttribute("allow", "autoplay; encrypted-media");
-      fr.setAttribute("referrerpolicy", "no-referrer");
+      var video = kind === "yt";
+      var fr = el("iframe", "emb-frame" + (video ? " emb-video" : ""));
+      fr.title = t("em.player", { s: t("em." + kind) });
+      fr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" + (video ? " allow-presentation" : ""));
+      fr.setAttribute("allow", "autoplay; encrypted-media" + (video ? "; fullscreen" : ""));
+      if (video) fr.setAttribute("allowfullscreen", "");
+      // YouTube (and Spotify) refuse a player whose page sends no referrer
+      // (YouTube error 153): they get the origin only, never the path.
+      fr.setAttribute("referrerpolicy", kind === "yt" || kind === "sp" ? "strict-origin-when-cross-origin" : "no-referrer");
       fr.setAttribute("loading", "eager");
-      fr.style.height = C.embedHeight(r, look.small) + "px";
+      var hh = C.embedHeight(r, look.small);
+      if (hh) fr.style.height = hh + "px";
       fr.src = src;
       box.appendChild(fr);
+      if (video) {
+        var cur = { fr: fr, origin: C.ytOrigin(prefs.yt === 2), run: seq ? seq.run : null, i: seq ? seq.i : 0, small: look.small };
+        fr.addEventListener("load", function () {
+          try { fr.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "oros-music", channel: "widget" }), cur.origin); } catch (e) {}
+        });
+      }
       var pl = $("player");
       pl.parentNode.insertBefore(box, pl);
       document.body.classList.add("has-emb");
+      if (video) ytCur = cur;
     });
   }
 
@@ -3369,6 +3563,7 @@
     }
     if (SV && q.length >= 2 && !fOn) serverResults(box, q);
     if (!fOn && C.nameSlugs(q).length) emSearch(box, q);
+    if (!fOn && C.nameSlugs(q).length) ytSpSearch(box, q);
     if (A && O && q.length >= 2 && !fOn) mbResults(box, q);
     if (openOn() && q.length >= 2) onlineResults(box, q);
   }
@@ -3568,7 +3763,7 @@
     dlg.appendChild(el("p", "dim small", t("src.moby")));
     // Europeana and DPLA: the person's own keys.
     var L = window.OrosMusicLB;
-    if (L && typeof L.saveSecret === "function") ["eu", "dp"].forEach(function (sk) { dlg.appendChild(keyForm(sk, L, dlg)); });
+    if (L && typeof L.saveSecret === "function") ["eu", "dp"].concat(emOn("yt") ? ["yt"] : []).forEach(function (sk) { dlg.appendChild(keyForm(sk, L, dlg)); });
     dlg.appendChild(el("div", "dlg-btns")).appendChild(button(t("close"), "txt-btn", function () { dlg.close(); }));
     openDialog(dlg);
   }
@@ -4265,7 +4460,7 @@
     main.appendChild(tx);
     main.addEventListener("click", function () {
       if (r._missing) { showToast(r.s === "sv" ? t("missing.svToast") : t("missing.toast")); return; }
-      if (C.isEmbed(r)) { embedPlay(r); return; }
+      if (C.isEmbed(r)) { embedPlay(r, undefined, ytRunOf(rows, i)); return; }
       var st = H && H.getState();
       if (st && st.cur && st.cur.k === k && st.src && opts.src && st.src.kind === opts.src.kind && st.src.id === opts.src.id) { H.toggle(); return; }
       playRows(rows, i, opts.src, undefined);
@@ -5142,11 +5337,45 @@
       var el2 = el("label", "check");
       var ec = el("input");
       ec.type = "checkbox"; ec.checked = !!prefs.emb;
-      ec.addEventListener("change", function () { prefs.emb = ec.checked; savePrefs(); if (!ec.checked) embedClose(); renderKeepScroll(); });
+      ec.addEventListener("change", function () {
+        prefs.emb = ec.checked; savePrefs();
+        var d = $("emb");
+        if (!ec.checked && d && /bandcamp|soundcloud/.test((d.querySelector("iframe") || {}).src || "")) embedClose();
+        renderKeepScroll();
+      });
       el2.appendChild(ec);
       el2.appendChild(el("span", "", t("s.emb")));
       dlg.appendChild(el2);
       dlg.appendChild(el("p", "dim small", t("s.embHint")));
+      // MU-YT1: YouTube (a Google service, YT-1): off, private, or with the
+      // person's own sign-in in this browser. MU-SP1: Spotify.
+      var yf = el("label", "field");
+      yf.appendChild(el("span", "", t("s.yt")));
+      var ys = el("select");
+      [[0, "yt.off"], [1, "yt.priv"], [2, "yt.acct"]].forEach(function (o) {
+        var op = el("option", "", t(o[1])); op.value = String(o[0]); if (prefs.yt === o[0]) op.selected = true; ys.appendChild(op);
+      });
+      ys.addEventListener("change", function () {
+        emSet("yt", +ys.value);
+        if (!prefs.yt && ytCur) embedClose();
+        renderKeepScroll();
+      });
+      yf.appendChild(ys);
+      dlg.appendChild(yf);
+      dlg.appendChild(el("p", "dim small", t("s.ytHint")));
+      var sl = el("label", "check");
+      var sc0 = el("input");
+      sc0.type = "checkbox"; sc0.checked = !!prefs.sp;
+      sc0.addEventListener("change", function () {
+        emSet("sp", sc0.checked);
+        var d = $("emb");
+        if (!sc0.checked && d && /spotify/.test((d.querySelector("iframe") || {}).src || "")) embedClose();
+        renderKeepScroll();
+      });
+      sl.appendChild(sc0);
+      sl.appendChild(el("span", "", t("s.sp")));
+      dlg.appendChild(sl);
+      dlg.appendChild(el("p", "dim small", t("s.spHint")));
       var nOff = Object.keys(offKeys).length;
       if (nOff) {
         dlg.appendChild(el("p", "dim small", t("s.offInfo", { n: nSongs(nOff), s: fmtSize(offSize()) })));
