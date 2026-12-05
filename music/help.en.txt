@@ -1,6 +1,8 @@
 # Music
 Music plays the songs on your device, in the way you know from the big streaming apps: Home, Search, Your library, albums, artists, playlists, Liked songs and a queue with shuffle and repeat. The player keeps going after you close the app.
 
+`Music`, `Radio` and `Podcasts` are one app: the switch at the top of the window moves between the three tabs. What plays keeps playing when you switch. The old Radio and Podcasts icons, links and alarms open Music on their tab.
+
 ## Getting started
 Press **+** at the top (`Add music`) and choose `Add songs` or `Add a folder`, or drop music files on the window. The files are copied to `Files › Music` on the orOS disk, so they play without a connection. With Vault Drive on, they reach your other devices too. Music reads MP3, M4A/AAC, FLAC, Ogg/Opus, WAV and WebM files.
 
@@ -14,7 +16,7 @@ The tabs:
 ## Listen
 Tap a song to play it, with the rest of its album or list after it. The big play button plays a whole album, artist, playlist or genre in order, from its first song (it turns shuffle off), and `Shuffle` plays it in random order.
 
-The player bar at the bottom shows the song, a heart and play/pause and next. Tap the song's name for the full player: position, `Previous`, `Next`, `Shuffle`, `Repeat` (all, then one), volume and `Queue`. Your device's media controls (lock screen, headset, media keys) work too. While a song plays, a music note shows on the orOS top bar, also with the Music window closed: tap it for a small control panel with the song, a heart to save it to your Liked songs (or remove it), its position, `Previous`, play/pause, `Next`, `Stop`, `Open Music`, volume and `Mute`. Tap outside it or press Esc to close it. Radio and Podcasts pause when music starts, and the other way round.
+The player bar at the bottom shows the song, a heart and play/pause and next. Tap the song's name for the full player: position, `Previous`, `Next`, `Shuffle`, `Repeat` (all, then one), volume and `Queue`. Your device's media controls (lock screen, headset, media keys) work too. While something plays, one `Now playing` icon shows on the orOS top bar for Music, Radio and Podcasts, also with the Music window closed (the Mixer keeps its own). Tap it for a small control panel with the song, a heart to save it to your Liked songs (or remove it), its position, `Previous`, play/pause, `Next`, `Stop`, `Open Music`, volume and `Mute`. When more than one of them has something loaded (a paused song and a playing station), the panel names them at the top: tap one to control it. Tap outside the panel or press Esc to close it. Radio and Podcasts pause when music starts, and the other way round.
 
 ## Queue
 `Queue` in the full player shows `Now playing`, `Next up` (songs you added by hand) and what follows from the list you started. Tap a song there to jump to it, or press × to take it out of `Next up`. The ⋯ button on any song offers `Play next` and `Add to queue`.
@@ -71,11 +73,37 @@ Turn on `Bandcamp and SoundCloud players` in the settings (⚙). Then paste the 
 - Searching by name: with the players on, typing an artist's name in `Search` also looks the artist up on Bandcamp and SoundCloud: first the Bandcamp and SoundCloud ids Wikidata keeps for that name (they can differ from the name), then `name.bandcamp.com` (the page read once through the orOS relay) and `soundcloud.com/name`, then a few variants (with or without "the", or ending in band, music or official) whose page must carry the same name. Every album and song on their Bandcamp page and their SoundCloud play here with one tap. If the artist uses another address, paste it instead.
 - Finding artists: there is no search inside Bandcamp or SoundCloud, but MusicBrainz knows which artists are there. With `Artist pages online` on, an artist's page shows `On Bandcamp` (their albums there, from MusicBrainz) and `On SoundCloud`; a tap plays it here. A genre on an artist's page, or `{genre}: artists on Bandcamp and SoundCloud` on a genre page, lists the MusicBrainz artists with that genre and marks those on Bandcamp or SoundCloud. Moods are not possible: neither service publishes them.
 
+## YouTube, YouTube Music and Spotify
+Both are off until you turn them on in the settings (⚙). YouTube is a Google service: while it is off, nothing is sent to Google, not even a cover.
+- **YouTube and YouTube Music**: choose `On, private (without my account)` (through youtube-nocookie.com) or `On, with my YouTube account in this browser` (through youtube.com: with YouTube Premium it plays without ads). Then paste the address of a video, a playlist or a YouTube Music album (its `Share` link) into `Search`, or press **+** › `Link from YouTube, Spotify, Deezer, Mixcloud, Bandcamp or SoundCloud`. It plays in YouTube's own player, docked above the player bar.
+- In a playlist or your liked songs, the YouTube videos play one after the other; `Next video` skips one.
+- YouTube's rules allow no background play and no sound without the picture: the video stays in view and pauses when Music is hidden, minimised or in another tab. It is not in the queue, has no equalizer and does not play offline. Ads appear as YouTube decides.
+- **Finding**: without a key, typing a name in `Search` finds the YouTube videos of songs and the YouTube playlists of albums that Wikidata lists under that name, and the artist's channel that Wikidata or MusicBrainz knows (MusicBrainz with `Artist pages online` on). Many songs, Greek ones above all, are not listed there: paste their YouTube link, or use your own key (below). An artist's page shows `On YouTube` when MusicBrainz knows their channel.
+- **Spotify**: turn on `Spotify player`, then paste a Spotify song, album, playlist, artist or podcast link, or tap `On Spotify` on an artist's page. Sign in at open.spotify.com in the same browser to hear whole songs (Free or Premium); otherwise Spotify plays 30-second previews. In installed orOS and on the USB stick, Spotify may play previews only.
+- Google (YouTube) and Spotify see what you play and your IP address, as on their own sites. Likes and playlists with these links travel to your other devices; each device has its own switches.
+
+## Your own YouTube key
+With your own key, `Search` finds any music video on YouTube. The key is free (about 100 searches a day), needs no payment details and stays sealed on this device.
+1. Open console.cloud.google.com and sign in with a Google account.
+2. At the top, open the project list and press `New project`; any name will do.
+3. In `APIs & Services` › `Library`, find `YouTube Data API v3` and press `Enable`.
+4. In `APIs & Services` › `Credentials`, press `Create credentials` › `API key` and copy the key.
+5. Recommended: edit the key, choose `Restrict key` and tick only `YouTube Data API v3`, so the key works for nothing else.
+6. In Music: Settings › Sources › `Your YouTube Data API key`, paste the key and save.
+Google sees your searches and the key. Each device keeps its own key.
+
+## Deezer and Mixcloud
+Each is off until you turn it on in the settings (⚙): `Deezer player` and `Mixcloud player (DJ mixes and radio shows)`. Neither needs an account or a key.
+- **Deezer**: type a name in `Search` and Music shows songs, albums and artists from Deezer; or paste a Deezer link (song, album, playlist, artist, podcast), or tap `On Deezer` on an artist's page. It plays in Deezer's own player. Sign in at deezer.com in the same browser to hear whole songs; otherwise Deezer plays 30-second previews.
+- **Mixcloud**: DJ mixes and radio shows, played whole and free with Mixcloud's own ads. `Search` shows mixes and shows; or paste a Mixcloud show's link.
+- Like them or add them to a playlist like any song. Deezer and Mixcloud see what you search and play, as on their own sites. They are not in the queue, have no equalizer and do not play offline.
+
 ## Your own servers
 If your music lives on a server of your own, Music plays it from there. Press **+** and `Connect a server`, or go to `Your library › Servers`:
 - **Subsonic / Navidrome**: Navidrome, Airsonic, Gonic, Ampache and other servers with the Subsonic (OpenSubsonic) API. Enter the address, your user name and password. Music keeps a salted token, not the password itself.
 - **Jellyfin**: the address, user name and password. Music signs in once and keeps only the access token.
-- **Funkwhale**: the address of a pod. Public pods work without a login; for your own library, create a token in Funkwhale under `Settings › Applications` (read access) and paste it.
+- **Funkwhale**: the address of a pod. Public pods work without a login; for your own library, create a token in Funkwhale under `Settings › Applications` (read access) and paste it. `Public Funkwhale pods` lists open pods (from the FediDB directory, busiest first): one tap fills in the address.
+- **Plex**: press `Sign in with Plex` and sign in to your Plex account in the window that opens. Music lists your Plex servers, uses the first https address of the one you pick that answers, and keeps only that server's own access token (sealed on this device; your Plex password and account token are never kept). The first music library of the server is used. Away from home, Plex may want Plex Pass before it streams music to apps other than its own.
 - **WebDAV / Nextcloud**: the WebDAV address (Nextcloud shows it in `Files › Settings`), your user name and an app password, and an optional start folder. The server has to allow requests from orOS (CORS); on Nextcloud this needs an app or a setting by its admin.
 - **Dropbox**: a folder of your Dropbox, through the connection you made in [Files](app:files) (`Files › Dropbox`).
 
@@ -140,7 +168,7 @@ The device gets the song's own https address, so free music and songs from your 
 ## Artists worldwide
 Turn on `Artist pages online (MusicBrainz, Wikipedia)` in the settings (or `Turn on` under `Artists worldwide` in Search) and Search also finds any artist in the world. An artist's page has a photo, a short bio from Wikipedia in your language when there is one, the genres, the members (or the bands a person played in) and the whole discography from MusicBrainz: albums, singles and EPs, live albums and compilations, with covers from the Cover Art Archive.
 
-**What plays.** orOS plays only music that is free to play: your own files, your servers, and the free catalogues (Internet Archive with its Live Music Archive, Jamendo, Openverse with Wikimedia Commons, ccMixter). `Free to play here` on the page lists the songs of that artist found there; an album's page plays the songs found there and greys out the rest. A greyed song, and the `Listen in full` links on the page, open the artist's official site, Bandcamp or the store where it can be heard in full. There are no 30-second previews and no YouTube links.
+**What plays.** orOS plays only music that is free to play: your own files, your servers, and the free catalogues (Internet Archive with its Live Music Archive, Jamendo, Openverse with Wikimedia Commons, ccMixter). `Free to play here` on the page lists the songs of that artist found there; an album's page plays the songs found there and greys out the rest. A greyed song, and the `Listen in full` links on the page, open the artist's official site, Bandcamp or the store where it can be heard in full. Music's own player has no 30-second previews; YouTube and Spotify play only in their own players, once you turn them on (see above).
 
 `Follow` keeps an artist under `Artists you follow` on Home and in Your library › Artists, on all your devices. `Artist page` on a song's ⋯ menu, or on an artist of your library, opens that artist's worldwide page.
 

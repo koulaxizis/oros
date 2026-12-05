@@ -3247,7 +3247,7 @@
         takePending();
         var tgt = null;
         try {
-          if (window.parent && window.parent !== window && typeof window.parent.__orosTakeTarget === "function") tgt = window.parent.__orosTakeTarget("podcasts");
+          if (window.parent && window.parent !== window && typeof window.parent.__orosTakeTarget === "function") tgt = (window.OrosAudioTabs && window.OrosAudioTabs.take()) || window.parent.__orosTakeTarget("podcasts");   // AUDIO-1: or a tab hands over
         } catch (e) {}
         if (tgt) openTarget(tgt);
         if (!tgt || typeof tgt.show === "string") refresh(false);

@@ -128,7 +128,9 @@
     return readBytes(path).then(function (blob) {
       if (blob.size > MAX_BYTES) throw { why: "tooBig", path: path };
       var name = path.replace(/\\/g, "/").slice(path.replace(/\\/g, "/").lastIndexOf("/") + 1);
-      return A.importFile(new File([blob], name, { type: blob.type || "" }), keep ? { keep_full: 1 } : undefined).then(function (r) { return { a: r.id, iw: r.w, ih: r.h, nm: name, lc: isLocal(path) ? 1 : 0 }; });
+      // Z2: a file that does not decode is named as such (skippable)
+      return A.importFile(new File([blob], name, { type: blob.type || "" }), keep ? { keep_full: 1 } : undefined).then(function (r) { return { a: r.id, iw: r.w, ih: r.h, nm: name, lc: isLocal(path) ? 1 : 0 }; },
+        function (e) { throw e && e.why ? e : { why: "undecodable", path: path }; });
     }, function (e) { throw { why: isLocal(path) ? localWhy(e) : "unreadable", path: path }; });
   }
 
@@ -261,9 +263,13 @@
     // page numbers of later steps would be wrong) the later steps are
     // skipped too, while every step before it still applies.
     function skip(i, st, e) {
-      if (!e || typeof e.why !== "string" || !SKIPPABLE.test(e.why) || !FILE_OPS[st.op] || (ctl && ctl.signal && ctl.signal.aborted)) throw e;
+      if (!e || typeof e.why !== "string" || !SKIPPABLE.test(e.why) || !FILE_OPS[st.op] || (ctl && ctl.signal && ctl.signal.aborted)) {
+        // Z2: the report names the command that stopped the run
+        if (e && typeof e === "object" && !e.step) { e.step = i + 1; e.op = st.op; }
+        throw e;
+      }
       envs[i].skip = 1; skipped++;
-      notes.push("skipped step " + (i + 1) + " (" + st.op + "): " + e.why + (e.path ? ": " + String(e.path).slice(0, 200) : ""));
+      notes.push("skipped step " + (i + 1) + " (" + st.op + "): " + e.why + (e.path ? ": " + String(e.path).slice(0, 200) : "") + (C.why ? " (" + C.why(e.why) + ")" : ""));
       if (st.op === "images" || st.op === "combine") {
         stopped = i;
         for (var j = i + 1; j < steps.length; j++) { envs[j].skip = 1; skipped++; }
@@ -412,7 +418,7 @@
   }
   var FILE_OPS = { images: 1, placepage: 1, addfont: 1, picture: 1, place: 1, combine: 1 };
   var COMBINE_PAGES = 200;
-  var SKIPPABLE = /^(notAllowedRoot|badPath|bridgePaused|needsReconnect|notHere|notThere|notFile|notFolder|unreadable|tooBig|outside|empty|noFolders|noBridge)$/;
+  var SKIPPABLE = /^(undecodable|notAllowedRoot|badPath|bridgePaused|needsReconnect|notHere|notThere|notFile|notFolder|unreadable|tooBig|outside|empty|noFolders|noBridge)$/;
 
   // ---------- fonts (Chris 2026-11-18: "fonts_add") ----------
   // addfont: a Fontsource family (its files kept in the cache for

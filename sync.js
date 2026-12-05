@@ -165,6 +165,10 @@
   // the shell adds it on export and reads it on import.
   var RETIRED_SLICES = { "files-disk": true };
   var BASELINES_KEY   = "oros-sync-baselines"; // v0.8: name -> hash(last synced content)
+  var SIZES_KEY       = "oros-sync-sizes";     // SY-HOLD: name -> characters of the last synced content
+  var HELD_KEY        = "oros-sync-held";      // SY-HOLD: name -> { why, at, was, now } while held
+  var RESCUE_SEEN_KEY = "oros-sync-rescue-seen"; // SY-HOLD: name -> hash of the app's "<key>-broken" copy already seen
+  var HOLD_MIN_CHARS  = 4096;                  // SY-HOLD: smaller synced content is never judged as "fell back"
   var DEBOUNCE_MS     = 5000;                // v0.7.1: quiet period after last edit
 
   var TOKEN_API   = "https://api.dropboxapi.com/oauth2/token";
@@ -2607,6 +2611,7 @@
     bl[name] = hashString(str);
     if (writeJson(BASELINES_KEY, bl)) baselinePending = {};
     else baselinePending[name] = bl[name];
+    noteSyncedSize(name, String(str).length);   // SY-HOLD
   }
 
   function baselineMatches(name, localStr) {
@@ -2635,6 +2640,188 @@
     writeCarry(carry);
   }
 
+  // ---------- SY-HOLD: an app that could not read its data ----------
+  // (2026-12-05) Most apps load their data inside a try/catch: when
+  // the stored copy cannot be read, the catch copies it to
+  // "<key>-broken" (the rescue copy), resets the app to its first-run
+  // data and writes that over the key. When a helper script of such
+  // an app does not load (an update swapped files under a running
+  // orOS), the load throws on data that is fine, the reset is
+  // written, the engine sees local work newer than its baseline and
+  // pushes it, and every device with that app closed adopts it.
+  // The engine now HOLDS such a slice instead of uploading it:
+  //   · a new or changed "<key>-broken" copy (one this device has not
+  //     seen before), or
+  //   · content that fell to under a quarter of what was last synced
+  //     (at least HOLD_MIN_CHARS) when the app comes up (registration)
+  //     or while it is closed (proxy); edits inside an open app are
+  //     the person's own and never count.
+  // A held slice is not applied from the cloud (the cloud copy is
+  // parked in the mailbox), the upload relays that parked cloud copy
+  // instead of local (an omitted slice only when the cloud has none),
+  // no baseline is recorded for it, and its mailbox entry is not
+  // flushed into the app. Nothing is deleted on either side: the
+  // rescue copy stays, local stays, the cloud stays. The person
+  // decides in Settings › Sync (releaseHeld): "cloud" puts the cloud
+  // copy back on this device, "device" uploads what this device holds.
+  var holdListeners = [];
+  var holdApplying = false;     // importData: the person's own file is not held back
+  function readHeld() { return readJson(HELD_KEY) || {}; }
+  function isHeld(name) { return name !== "shell" && !!readHeld()[name]; }
+  function noteSyncedSize(name, n) {
+    var sz = readJson(SIZES_KEY) || {};
+    if (sz[name] === n) return;
+    sz[name] = n;
+    writeJson(SIZES_KEY, sz);
+  }
+  function rescueKeyOf(name) {
+    var s = slices[name];
+    var k = (s && s.storageKey) || (readJson(SLICES_KEY) || {})[name];
+    return k ? String(k) + "-broken" : "";
+  }
+  function rescueHash(name) {
+    var rk = rescueKeyOf(name);
+    if (!rk) return null;
+    var raw = null;
+    try { raw = localStorage.getItem(rk); } catch (e) { raw = null; }
+    return raw === null ? null : (raw.length.toString(36) + "." + hashString(raw));
+  }
+  // First run of this engine on a device: every rescue copy that is
+  // already there is old news (written before this guard existed).
+  function seedRescueSeen() {
+    if (readJson(RESCUE_SEEN_KEY)) return;
+    var seen = {};
+    Object.keys(readJson(SLICES_KEY) || {}).forEach(function (name) {
+      var h = rescueHash(name);
+      if (h) seen[name] = h;
+    });
+    seen[" v"] = 1;               // marks the map as started, even with no copies
+    writeJson(RESCUE_SEEN_KEY, seen);
+  }
+  function markRescueSeen(name) {
+    var seen = readJson(RESCUE_SEEN_KEY) || { " v": 1 };
+    var h = rescueHash(name);
+    if (h) seen[name] = h; else delete seen[name];
+    writeJson(RESCUE_SEEN_KEY, seen);
+  }
+  // → "" (fine) | "rescue" | "fell". localStr: the slice's local JSON
+  // when the caller has it; shrink: judge a fall (registration, proxy).
+  function holdReason(name, localStr, shrink) {
+    if (name === "shell" || !slices[name]) return "";
+    var h = rescueHash(name);
+    if (h) {
+      var seen = readJson(RESCUE_SEEN_KEY) || {};
+      if (seen[name] !== h) return "rescue";
+    }
+    if (shrink && localStr !== undefined && localStr !== null && localStr !== "null" && baselineExists(name)) {
+      var was = (readJson(SIZES_KEY) || {})[name];
+      if (typeof was === "number" && was >= HOLD_MIN_CHARS && localStr.length * 4 < was) return "fell";
+    }
+    return "";
+  }
+  function holdSlice(name, why, localStr) {
+    var held = readHeld();
+    if (held[name]) return false;
+    held[name] = {
+      why: why,
+      at: Date.now(),
+      was: (readJson(SIZES_KEY) || {})[name] || 0,
+      now: localStr ? localStr.length : 0
+    };
+    if (!writeJson(HELD_KEY, held)) storeFailed = true;
+    if (why === "rescue") markRescueSeen(name);
+    try { console.warn("[orOS sync] SY-HOLD: \"" + name + "\" is held (" + why + "): this device's copy is not uploaded until the person decides"); } catch (e) {}
+    var list = heldList();
+    holdListeners.forEach(function (fn) { try { fn(list.slice()); } catch (e) {} });
+    return true;
+  }
+  function unhold(name) {
+    var held = readHeld();
+    if (!held[name]) return;
+    delete held[name];
+    if (Object.keys(held).length) writeJson(HELD_KEY, held);
+    else { try { localStorage.removeItem(HELD_KEY); } catch (e) {} }
+  }
+  // Check one slice; → true when it is held (newly or already).
+  function checkHold(name, localStr, shrink) {
+    if (name === "shell" || !slices[name]) return false;
+    if (isHeld(name)) return true;
+    var why = holdReason(name, localStr, shrink);
+    return why ? holdSlice(name, why, localStr) : false;
+  }
+  // Before an upload: every slice. → names newly held.
+  function checkAllHolds() {
+    var fresh = [];
+    Object.keys(slices).forEach(function (name) {
+      if (name === "shell" || isHeld(name)) return;
+      var s = slices[name], str;
+      if (!s.live && s.storageKey) {
+        // The stored text: its length is all a fall is judged on, and
+        // reading it costs no parse (this runs before every upload).
+        try { str = localStorage.getItem(s.storageKey); } catch (e) { str = undefined; }
+        if (str === null) str = "null";
+      }
+      if (checkHold(name, str, !s.live)) fresh.push(name);
+    });
+    return fresh;
+  }
+  // → [{ name, why, at, was, now, cloud }] (cloud: a cloud copy is parked here)
+  function heldList() {
+    var held = readHeld(), carry = readCarry() || {};
+    return Object.keys(held).sort().map(function (name) {
+      var h = held[name] || {};
+      return { name: name, why: h.why || "", at: h.at || 0, was: h.was || 0, now: h.now || 0,
+               cloud: carry[name] !== undefined && carry[name] !== null };
+    });
+  }
+  // The person's choice for a held slice.
+  //   "cloud":  the parked cloud copy replaces this device's copy (the
+  //             app's setter, or its key when the setter throws: an
+  //             app that cannot load gets it at its next opening).
+  //   "device": this device's copy goes up as it is.
+  // → { ok, reopen? } ; ok false with reason "not-held" | "no-cloud-copy" | "store".
+  function releaseHeld(name, choice) {
+    if (!isHeld(name) || !slices[name]) return { ok: false, reason: "not-held" };
+    var s = slices[name];
+    var carry = readCarry() || {};
+    if (choice === "cloud") {
+      var data = carry[name];
+      if (data === undefined || data === null) return { ok: false, reason: "no-cloud-copy" };
+      var reopen = false;
+      try { setFreeing(name, JSON.parse(JSON.stringify(data)), { merged: false, restored: true }); }
+      catch (e) {
+        var key = s.storageKey || (readJson(SLICES_KEY) || {})[name];
+        if (!key) return { ok: false, reason: "store" };
+        try { writeJsonStrict(key, data); } catch (e2) { return { ok: false, reason: "store" }; }
+        reopen = !!s.live;
+      }
+      var stored;
+      try { var v = reopen ? data : s.get(); stored = (v === null || v === undefined) ? "null" : JSON.stringify(v); }
+      catch (e) { stored = JSON.stringify(data); }
+      recordBaseline(name, stored);
+      delete carry[name];
+      writeCarry(carry);
+      flagSet(DEFER_KEY, name, false);
+      markRescueSeen(name);
+      unhold(name);
+      if (stored !== JSON.stringify(data)) markDirty();
+      return { ok: true, reopen: reopen };
+    }
+    if (choice === "device") {
+      var cur;
+      try { var lv = s.get(); cur = (lv === null || lv === undefined) ? "null" : JSON.stringify(lv); }
+      catch (e) { cur = "null"; }
+      noteSyncedSize(name, cur.length);     // a fall the person accepted is not judged again
+      markRescueSeen(name);
+      if (carry[name] !== undefined) { delete carry[name]; writeCarry(carry); }
+      flagSet(DEFER_KEY, name, false);
+      unhold(name);
+      markDirty();
+      return { ok: true };
+    }
+    return { ok: false, reason: "choice" };
+  }
+
   // Boot-time: for every persisted registration without a live slice,
   // install a lightweight proxy that reads/writes the app's localStorage
   // directly. Result: app slices travel in pushes/pulls EVEN WHEN THE
@@ -2657,6 +2844,7 @@
   function makeProxySlice(storageKey) {
     return {
       live: false,
+      storageKey: storageKey,                // SY-HOLD: its rescue copy is "<key>-broken"
       get: function () { return readJson(storageKey); },
       set: function (data) { writeJsonStrict(storageKey, data); },
       merge: null
@@ -2836,7 +3024,18 @@
     //     — and a diverged local always gets pushed) → dropped.
     // Either way the mailbox entry is CONSUMED (parked data never
     // replays twice).
-    var carry = readCarry();
+    // SY-HOLD: the app came up with a fresh rescue copy, or with far
+    // less than was last synced: held, and the parked cloud copy stays
+    // in the mailbox (merging it into an app that could not load its
+    // data would hand it to the same broken code).
+    var heldNow = false;
+    if (name !== "shell" && storageKey) {
+      var regStr;
+      try { var rv = slices[name].get(); regStr = (rv === null || rv === undefined) ? "null" : JSON.stringify(rv); }
+      catch (eReg) { regStr = undefined; }
+      heldNow = checkHold(name, regStr, true);
+    }
+    var carry = heldNow ? null : readCarry();
     if (carry && carry[name] !== undefined) {
       var data = carry[name];
       // SY6: consume-on-success. The old upfront delete meant a
@@ -2919,9 +3118,11 @@
     var relayCarry = forCloud ? (readCarry() || {}) : null;
     Object.keys(slices).forEach(function (name) {
       var data;
-      if (relayCarry && (mergeBroken[name] || (!slices[name].live && isDeferred(name))) &&
+      if (relayCarry && (mergeBroken[name] || (!slices[name].live && isDeferred(name)) || isHeld(name)) &&
           relayCarry[name] !== undefined && relayCarry[name] !== null) {
         data = JSON.parse(JSON.stringify(relayCarry[name]));
+      } else if (relayCarry && isHeld(name)) {
+        return;                               // SY-HOLD: the cloud has no copy; this one waits for the person
       } else {
         try { data = slices[name].get(); } catch (e) { data = null; }
       }
@@ -3010,6 +3211,14 @@
     var local = null;
     try { local = slice.get(); } catch (e) { local = null; }
     var localStr = local === null ? "null" : JSON.stringify(local);
+
+    // SY-HOLD: a slice held for the person's decision takes nothing
+    // from the cloud; the cloud copy is parked (and relayed by the
+    // next upload) exactly as for a merge that throws (SY-D6).
+    if (!holdApplying && checkHold(name, localStr, !slice.live)) {
+      if (remoteData !== null && remoteData !== undefined) parkRemote(name, remoteData);
+      return { changed: false, cloudStale: false, data: local, baselineCandidate: null };
+    }
 
     // --- v0.8.1 divergence guard (mergeless slices only) ---
     // Unpushed local work: hold our ground, park theirs.
@@ -3387,6 +3596,7 @@
       recordBaseline(name, (v === null || v === undefined) ? "null" : JSON.stringify(v));
       flagSet(DEFER_KEY, name, false);
       if (mergeBroken[name]) delete mergeBroken[name];
+      if (isHeld(name)) { markRescueSeen(name); unhold(name); }   // SY-HOLD: a restore is the person's choice
       applied++;
       return true;
     }
@@ -3780,6 +3990,12 @@
 
     return learn
       .then(function () {
+        // SY-HOLD: a slice that became held since the last download has
+        // no parked cloud copy yet: download again, so the upload can
+        // relay the cloud's copy of it instead of this device's.
+        if (cloudRev !== undefined && checkAllHolds().length) return syncDown();
+      })
+      .then(function () {
         // Still unknown = the provider gave us no revision at all.
         // Refuse: an unconditional overwrite is exactly what this
         // engine no longer does.
@@ -3836,6 +4052,7 @@
           // SY-D3: a deferred slice uploaded the CLOUD's copy, not its
           // local one — that is no proof of "local is synced".
           if (mergeBroken[name] || (!slices[name].live && isDeferred(name))) return;
+          if (isHeld(name)) return;            // SY-HOLD: relayed the cloud copy (or nothing)
           var data = (name === "shell") ? payload.shell : payload.apps[name];
           recordBaseline(name, (data === null || data === undefined) ? "null" : JSON.stringify(data));
         });
@@ -4802,6 +5019,7 @@
   purgeRetired();
   packCarryNow();                           // SY-Z
   hydratePersistedSlices();
+  seedRescueSeen();                         // SY-HOLD: rescue copies from before the guard are old news
 
   // Only Dropbox signs in through a redirect; landing back from it
   // makes Dropbox this device's provider.
@@ -4924,7 +5142,9 @@
           (!payload.shell && !payload.apps)) {
         throw new Error("bad backup file");
       }
-      var applied = applyPayload(payload);
+      holdApplying = true;                  // SY-HOLD: the person's own file still lands
+      var applied;
+      try { applied = applyPayload(payload); } finally { holdApplying = false; }
       markDirty();   // imported result must reach the cloud
       return applied;
     },
@@ -4954,6 +5174,13 @@
     // SY-D3: names of closed apps whose local changes wait for a
     // merge (the shell turns each into one notice that opens the app).
     getDeferred:        deferredNames,
+    // SY-HOLD: apps whose copy here is held back from the cloud after
+    // they could not read their data. heldSlices() → [{ name, why
+    // ("rescue"|"fell"), at, was, now, cloud }]; releaseHeld(name,
+    // "cloud"|"device") → { ok, reopen?, reason? }; onHeld(fn(list)).
+    heldSlices:         heldList,
+    releaseHeld:        releaseHeld,
+    onHeld:             function (fn) { if (typeof fn === "function") holdListeners.push(fn); },
     setIntervalMinutes: setIntervalMinutes,
     isDirty:           isDirty,
 

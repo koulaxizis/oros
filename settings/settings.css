@@ -979,3 +979,7 @@ html[data-oros-motion="reduce"] .my-win.my-play { animation: none; }
 .my-dock-left { left: 2%; }
 .my-dock-right { right: 2%; }
 .ab-val { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+/* SY-HOLD: one row per app whose copy waits for the person (Settings › Sync). */
+.held-row { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+.held-row h4 { margin: 0 0 4px; font-size: 1rem; overflow-wrap: anywhere; }

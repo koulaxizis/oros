@@ -830,6 +830,18 @@
       getJson(APPS_URL).then(function (d) {
         apps = (d && Array.isArray(d.apps) ? d.apps : [])
           .filter(function (a) { return a && a.type !== "external" && ID_RE.test(a.id); });
+        // AUDIO-1: a tab that is still its own page (Radio and Podcasts
+        // in Music, apps.json alias "page") keeps its own guide page,
+        // listed right after its host app.
+        (d && Array.isArray(d.aliases) ? d.aliases : []).forEach(function (al) {
+          if (!al || al.page !== true || !ID_RE.test(al.id) || typeof al.to !== "string") return;
+          for (var i = 0; i < apps.length; i++) {
+            if (apps[i].id === al.to) {
+              apps.splice(i + 1, 0, { id: al.id, name: al.name || al.id, category: apps[i].category, type: "internal", url: al.id + "/" });
+              return;
+            }
+          }
+        });
       }).catch(function () { apps = []; })
     ]).then(fillTopicTitles).then(function () {
       renderNav();

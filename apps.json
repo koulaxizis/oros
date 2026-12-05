@@ -774,24 +774,6 @@
       "type": "internal"
     },
     {
-      "id": "radio",
-      "name": "Radio",
-      "category": "Sound",
-      "icon": "radio",
-      "url": "radio/",
-      "search": "search.js",
-      "type": "internal"
-    },
-    {
-      "id": "podcasts",
-      "name": "Podcasts",
-      "category": "Sound",
-      "icon": "podcasts",
-      "url": "podcasts/",
-      "search": "search.js",
-      "type": "internal"
-    },
-    {
       "id": "music",
       "name": "Music",
       "category": "Sound",
@@ -1373,6 +1355,22 @@
       "to": "invoices",
       "target": { "tab": "quotes" },
       "search": "search.js"
+    },
+    {
+      "id": "radio",
+      "name": "Radio",
+      "to": "music",
+      "target": { "tab": "radio" },
+      "search": "search.js",
+      "page": true
+    },
+    {
+      "id": "podcasts",
+      "name": "Podcasts",
+      "to": "music",
+      "target": { "tab": "podcasts" },
+      "search": "search.js",
+      "page": true
     }
   ]
 }

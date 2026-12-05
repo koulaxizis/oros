@@ -135,9 +135,15 @@ async function newContext(browser, width, lang) {
   return ctx;
 }
 
-// Internal apps of apps.json that have a folder, in file order.
+// Internal apps of apps.json that have a folder, in file order, then
+// the page aliases (AUDIO-1: Radio and Podcasts, tabs of Music with
+// their own page), so every page stays checked.
+function withPages(json) {
+  return json.apps.concat((json.aliases || []).filter((a) => a.page === true)
+    .map((a) => ({ id: a.id, name: a.name, type: "internal", url: a.id + "/", alias: a.to })));
+}
 function listApps() {
-  return JSON.parse(fs.readFileSync(path.join(ROOT, "apps.json"), "utf8")).apps
+  return withPages(JSON.parse(fs.readFileSync(path.join(ROOT, "apps.json"), "utf8")))
     .filter((a) => a.type === "internal" && a.url && fs.existsSync(path.join(ROOT, a.url, "index.html")));
 }
 
@@ -327,4 +333,4 @@ async function main() {
 
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(2); });
 
-module.exports = { norm, readsEnglish, key, serve, loadPlaywright, newContext, listApps, launchOptions, parseArgs, NOISE, ROOT };
+module.exports = { norm, readsEnglish, key, serve, loadPlaywright, newContext, listApps, withPages, launchOptions, parseArgs, NOISE, ROOT };

@@ -871,18 +871,9 @@ function ensureHost(){
     }
   };
 
-  // Media Session action handlers — shell document owns the audio
-  try{
-    var ms = w.navigator.mediaSession;
-    if(ms){
-      ms.setActionHandler("play",  function(){
-        if(!audio.paused || !host.current) return;
-        var p = audio.play();
-        if(p && p.catch) p.catch(function(){});
-      });
-      ms.setActionHandler("pause", function(){ audio.pause(); });
-    }
-  }catch(e){ /* no Media Session support — degrade gracefully */ }
+  // Media Session: the media keys are set by the shell (AUDIO-1 K2,
+  // shell.js rxMediaWire), whose listeners outlive this page: Radio is a
+  // tab of Music, and the stream plays on after another tab replaces it.
 
   // FIX: the host was built and returned, but never ATTACHED to
   // the shell window — w.__orosRadioHost stayed undefined forever,
@@ -3092,7 +3083,7 @@ function start(){
   };
   try {
     if (window.parent && window.parent !== window && typeof window.parent.__orosTakeTarget === "function")
-      window.__orosOpenAt(window.parent.__orosTakeTarget("radio"));
+      window.__orosOpenAt((window.OrosAudioTabs && window.OrosAudioTabs.take()) || window.parent.__orosTakeTarget("radio"));   // AUDIO-1: or a tab hands over
   } catch (e) {}
   console.log("[radio] ready — v0.3 Wave 3 complete");
 }

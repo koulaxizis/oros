@@ -454,6 +454,22 @@
     const s = String(v || '').replace(/[\u0000-\u0020]/g, '').toLowerCase();
     return /^(?:javascript|vbscript):/.test(s) || /^data:text\/html/.test(s);
   }
+  /* SH-9b (security hardening, 2026-12-04): imported HTML lands in a
+     live same-origin page here (no sandboxed frame), so where the browser
+     has the HTML Sanitizer API its safe sanitizer runs once more over the
+     result below (Document.parseHTML: scripts, event handlers and
+     javascript: URLs out by the browser's own rules). It keeps everything
+     else (styles, classes, data-*), so a document looks the same; without
+     the API the result below is used as it is. */
+  function ioBrowserPass(html) {
+    try {
+      if (typeof Document !== 'undefined' && typeof Document.parseHTML === 'function') {
+        const d = Document.parseHTML('<!DOCTYPE html><body>' + html, { sanitizer: {} });
+        if (d && d.body) return d.body.innerHTML;
+      }
+    } catch (e) { /* an older form of the API */ }
+    return html;
+  }
   function ioSanitizeHtml(html) {
     const box = ioInertDiv();
     box.innerHTML = String(html || '');
@@ -479,7 +495,7 @@
       el.setAttribute('data-au', c.au);
       el.setAttribute('data-ts', String(c.ts));
     });
-    return box.innerHTML;
+    return ioBrowserPass(box.innerHTML);
   }
 
   /* ----- Mini Markdown parser ----- */

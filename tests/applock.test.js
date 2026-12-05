@@ -76,7 +76,7 @@ test("shell: a locked app never loads before the PIN, from any way in", () => {
   assert.match(src, /appLockFront\(prev, app\);/);
   assert.match(src, /appLockFront\(prev, null\);/);
   assert.match(src, /window\.orosLock\.onChange\(function \(\) \{\n\s+appLockCover\(\);/, "an app in front that locks again is covered");
-  assert.match(src, /cancel: !\(SOLO && app\.id === SOLO\)/, "a single app has no way past its own box");
+  assert.match(src, /cancel: !\(SOLO && app\.id === soloId\(\)\)/, "a single app has no way past its own box (AUDIO-1: a tab single app is its host)");
 });
 
 test("search, Today, notifications, the Assistant and orOS Gate leave a locked app out", () => {

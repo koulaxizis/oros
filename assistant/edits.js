@@ -931,6 +931,13 @@
     var x = h.x, before = bgView(d, x);
     var title = (x.n || "") || before.amount;
     if (ch.action === "complete" || ch.action === "reopen") return bad("A Budget entry can't be ticked off.");
+    // GATE-PAR (parity run 2026-12-03): the gate's rules for entries that
+    // come from elsewhere (gate.js budgetWrite, AR-INV / GATE-PL): a shop
+    // entry (l-pl-) keeps the shop's date and amount and may be deleted;
+    // another app's entry (other l-) is changed or deleted in that app.
+    var src = typeof x.id === "string" && x.id.indexOf("l-") === 0 ? (x.id.indexOf("l-pl-") === 0 ? "shop" : "app") : "";
+    if (src === "app") return bad("That entry comes from another app; change or delete it there (budget_change can set its area).");
+    if (src === "shop" && ch.action !== "delete" && isObj(ch.set) && (has(ch.set, "amount") || has(ch.set, "date"))) return bad("That entry comes from the shop; its date and amount follow the shop (category and note can change here, account and area with budget_change).");
     if (ch.action === "delete") {
       if (x.rc) return bad("That entry has receipts on the orOS disk; delete it in Budget.");
       var copy = clone(x);

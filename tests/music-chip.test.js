@@ -20,7 +20,8 @@ function body(name) {
 }
 
 test("MU-CHIP: chip needs a song that played in this page", () => {
-  assert.match(body("chip"), /if \(!cur \|\| !live \|\| !bar\)/);
+  // AUDIO-1 K3: Music's part of the one Now playing chip (nowplaying.js)
+  assert.match(body("npState"), /if \(!cur \|\| !live\) return null;/);
 });
 test("MU-CHIP: playing sets live, stop and end of list clear it", () => {
   assert.match(src, /on\("playing", function \(\) \{ live = true;/);
@@ -34,42 +35,53 @@ test("MU-CHIP: restore loads paused and never sets live", () => {
   assert.doesNotMatch(r, /live\s*=/);
 });
 
-// MU-PANEL: the chip opens a control panel instead of toggling playback.
+// MU-PANEL, since AUDIO-1 K3: the one Now playing panel (nowplaying.js)
+// shows Music through its adapter; tests/nowplaying.test.js covers the panel.
+const np = fs.readFileSync(path.join(__dirname, "..", "nowplaying.js"), "utf8");
+function npBody(name) {
+  const i = np.indexOf("function " + name + "(");
+  assert.ok(i >= 0, name + " exists");
+  let d = 0, j = np.indexOf("{", i);
+  for (let k = j; k < np.length; k++) {
+    if (np[k] === "{") d++;
+    else if (np[k] === "}" && --d === 0) return np.slice(j, k + 1);
+  }
+  throw new Error("unbalanced " + name);
+}
 test("MU-PANEL: chip click opens the panel, never plays or pauses", () => {
-  const c = body("chip");
-  assert.match(c, /addEventListener\("click", function \(e\) \{ e\.stopPropagation\(\); popToggle\(\); \}\)/);
-  assert.doesNotMatch(c, /audio\.paused\) play\(\); else pause\(\)/);
-  assert.match(c, /popClose\(\); return; \}/);    // no chip, no panel
+  assert.match(np, /addEventListener\("click", function \(e\) \{ e\.stopPropagation\(\); popToggle\(\); \}\)/);
+  assert.match(npBody("paint"), /if \(!f \|\| !bar\) \{ if \(el\) el\.remove\(\); popClose\(\);/);    // no chip, no panel
 });
 test("MU-PANEL: panel has the song, seek, prev/play/next/stop/open, volume and mute", () => {
-  const p = body("popToggle");
-  for (const cls of ["mu-p-t", "mu-p-a", "mu-p-seek", "prv", "pp", "nxt", "stp", "opn", "mut", "mu-p-vol"]) {
-    assert.ok(p.includes('"' + cls + '"'), cls);
+  const p = npBody("popToggle");
+  for (const cls of ["np-t", "np-a", "np-seek", "prv", "pp", "nxt", "stp", "opn", "mut", "np-vol"]) {
+    assert.ok(p.includes('"' + cls + '"') || p.includes('"' + cls + ' '), cls);
   }
-  assert.match(p, /__orosOpenApp\("music"\)/);
-  assert.match(p, /host\.api\.setVolume\(0\)/);
+  assert.match(p, /w\.__orosOpenAt\(id, null\)/);
+  assert.match(p, /act\("setVol", 0\)/);
+  const a = body("chip");
+  for (const k of ["toggle:", "prev: prev", "next:", "stop: stop", "seek: seekTo", "fav:", "setVol:"]) assert.ok(a.includes(k), k);
+  assert.match(a, /host\.api\.setVolume\(v\)/);
 });
 test("MU-PANEL: song text goes in as text only", () => {
-  const p = body("popPaint");
+  const p = npBody("popPaint");
   assert.match(p, /t\.textContent = tt/);
-  assert.match(p, /a\.textContent = aa/);
-  assert.doesNotMatch(p, /innerHTML/);
+  assert.match(p, /ar\.textContent = aa/);
+  assert.doesNotMatch(p, /innerHTML = (?!IC\[)/);
 });
-test("MU-PANEL: every label in EN, EL and the German pack", () => {
+test("MU-PANEL: Music's labels for the chip and the heart in EN, EL and the German pack", () => {
   const de = fs.readFileSync(path.join(__dirname, "..", "i18n/de/music.js"), "utf8");
-  for (const k of ["host.now", "host.paused", "host.panel", "host.prev", "host.next", "host.playBtn", "host.pauseBtn",
-    "host.stop", "host.open", "host.seek", "host.volume", "host.mute", "host.unmute", "host.like", "host.unlike"]) {
+  for (const k of ["host.like", "host.unlike"]) {
     assert.equal(src.split('"' + k + '"').length - 1, 3, k + " in en + el + use");
     assert.ok(de.includes('"' + k + '"'), k + " in de");
   }
 });
 // MU-FAV: the panel's heart likes the playing song through the synced slice.
 test("MU-FAV: heart in the panel uses the app's like (setLike via mutate)", () => {
-  const p = body("popToggle");
-  assert.ok(p.includes('"fav"'), "fav button");
-  assert.match(p, /mutate\(function \(d, now\) \{ return C\.setLike\(d, ref, on, now\); \}\)/);
-  const q = body("popPaint");
-  assert.match(q, /C\.isLiked\(data, ref\.k\)/);
+  const a = body("chip");
+  assert.match(a, /mutate\(function \(d, now\) \{ return C\.setLike\(d, ref, on, now\); \}\)/);
+  assert.match(body("npState"), /fav: ref \? C\.isLiked\(data, ref\.k\) : undefined/);
+  const q = npBody("popPaint");
   assert.match(q, /aria-pressed/);
-  assert.match(q, /fv\.disabled = !ref/);
+  assert.match(q, /fv\.hidden = typeof s\.fav !== "boolean"/);
 });

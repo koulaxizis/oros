@@ -1430,6 +1430,15 @@
       M.touch(p, now);
       n++;
     });
+    // Z5 (Chris 2026-11-30): when every page now has the same own size,
+    // that size is the document's trim (read_in_app size_mm/trim_mm), and
+    // the pages lose their own size; frames stay where they are
+    var all = M.pagesInOrder(doc), sz0 = all.length && all[0].ext && all[0].ext.sz;
+    if (n && sz0 && all.every(function (p) { var z = p.ext && p.ext.sz; return z && Math.abs(z.w - sz0.w) < 0.01 && Math.abs(z.h - sz0.h) < 0.01; })) {
+      doc.setup.w = sz0.w; doc.setup.h = sz0.h;
+      all.forEach(function (p) { delete p.ext.sz; if (!Object.keys(p.ext).length) delete p.ext; M.touch(p, now); });
+      doc.m = Math.max(now, (doc.m || 0) + 1);
+    }
     return n;
   }
   // movepages: the pages `want` picks (1-based) go, in their order,

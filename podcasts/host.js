@@ -37,12 +37,10 @@
   // fetches this one on first need (orosI18n.ensure); until then English.
   var HS = {
     en: {
-      "host.full": "Storage is full: podcast changes were not saved.",
-      "host.pause": "Pause: {t}", "host.play": "Play: {t}"
+      "host.full": "Storage is full: podcast changes were not saved."
     },
     el: {
-      "host.full": "Ο χώρος αποθήκευσης γέμισε: τα podcasts δεν αποθηκεύτηκαν.",
-      "host.pause": "Παύση: {t}", "host.play": "Αναπαραγωγή: {t}"
+      "host.full": "Ο χώρος αποθήκευσης γέμισε: τα podcasts δεν αποθηκεύτηκαν."
     }
   };
   function hlang() {
@@ -287,7 +285,8 @@
     fxLoopStop();
     cur = null; local.cur = "";
     saveLocal(true);
-    try { if (w.navigator.mediaSession) w.navigator.mediaSession.metadata = null; } catch (e) {}
+    try { if (w.navigator.mediaSession && w.__orosMediaOwner === "podcasts") w.navigator.mediaSession.metadata = null; } catch (e) {}
+    msState("none");
     host.notify("stop");
   }
 
@@ -629,51 +628,78 @@
         position: Math.min(audio.currentTime || 0, audio.duration) });
     } catch (e) {}
   }
-  (function () {
+  // AUDIO-1 K2: every action, taken back on each play (Music and Radio
+  // set their own when they start); w.__orosMediaOwner says whose they are.
+  function handlers() {
     var ms = w.navigator.mediaSession;
     if (!ms) return;
+    w.__orosMediaOwner = "podcasts";
     var set = function (a, fn) { try { ms.setActionHandler(a, fn); } catch (e) {} };
     set("play", function () { play(); });
     set("pause", pause);
+    set("stop", stop);
     set("seekbackward", function (d) { seekBy(-((d && d.seekOffset) || C.prefOf(data, "back"))); });
     set("seekforward", function (d) { seekBy((d && d.seekOffset) || C.prefOf(data, "fwd")); });
     set("seekto", function (d) { if (d && typeof d.seekTime === "number") seekTo(d.seekTime); });
+    // previous: back to the start of the episode (an episode has no
+    // "previous song"; a second press there does nothing more)
+    set("previoustrack", function () { if (cur) seekTo(0); });
     set("nexttrack", function () {
       if (!cur) return;
       var next = C.queueNext(data, cur.id);
       if (next && local.meta[next]) load(local.meta[next], undefined, true);
     });
-  })();
+    media();
+    posState();
+  }
+  function msState(st) {
+    var ms = w.navigator.mediaSession;
+    if (!ms || w.__orosMediaOwner !== "podcasts") return;
+    try { ms.playbackState = st; } catch (e) {}
+  }
+  on("play", handlers);
+  on("playing", function () { msState("playing"); });
+  on("pause", function () { if (!loading) msState(cur ? "paused" : "none"); });
 
-  // ---------- Tray chip ----------
-  var ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ' +
-    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/>' +
-    '<path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  // ---------- Now playing chip (AUDIO-1 K3) ----------
+  // One chip for Music, Radio and Podcasts (nowplaying.js); the episode
+  // shows there while one is loaded. Previous goes back to the start of
+  // the episode, next plays the next one in Up next (as the media keys).
+  var npOn = false;
+  function npNext() {
+    if (!cur) return "";
+    var next = C.queueNext(data, cur.id);
+    return next && local.meta[next] ? next : "";
+  }
+  function npState() {
+    if (!cur) return null;
+    var dur = isFinite(audio.duration) && audio.duration ? audio.duration : (cur.dur || 0);
+    return {
+      title: cur.title || "", sub: cur.show || "",
+      playing: !audio.paused, err: !!flags.error,
+      pos: audio.currentTime || 0, dur: dur,
+      canPrev: true, canNext: !!npNext(),
+      vol: typeof audio.volume === "number" ? audio.volume : null
+    };
+  }
   function chip() {
-    var el = doc.getElementById("pc-tray-chip");
-    var bar = doc.querySelector(".bar-right");
-    if (!cur || !bar) { if (el) el.remove(); return; }
-    if (!doc.getElementById("pc-host-css")) {
-      var st = doc.createElement("style");
-      st.id = "pc-host-css";
-      st.textContent = "#pc-tray-chip{display:inline-flex;align-items:center;min-height:44px;background:transparent;" +
-        "border:none;color:var(--text-dim);padding:0 10px;cursor:pointer}#pc-tray-chip[data-state=on]{color:var(--accent)}" +
-        "#pc-tray-chip[data-state=err]{color:var(--danger)}";
-      doc.head.appendChild(st);
+    var NP = w.orosNowPlaying;
+    if (!NP) return;
+    if (!npOn) {
+      npOn = true;
+      NP.add({
+        id: "podcasts",
+        state: npState,
+        toggle: function () { if (!cur) return; if (audio.paused) play(); else pause(); },
+        prev: function () { if (cur) seekTo(0); },
+        next: function () { var n = npNext(); if (n) load(local.meta[n], undefined, true); },
+        stop: stop,
+        seek: seekTo,
+        setVol: function (v) { try { audio.volume = Math.max(0, Math.min(1, +v || 0)); } catch (e) {} }
+      });
+      return;
     }
-    if (!el) {
-      el = doc.createElement("button");
-      el.id = "pc-tray-chip";
-      el.type = "button";
-      el.innerHTML = ICON;                    // constant markup, no data in it
-      el.addEventListener("click", function (e) { e.stopPropagation(); if (audio.paused) play(); else pause(); });
-      bar.insertBefore(el, doc.getElementById("rx-tray-chip") || doc.getElementById("btn-lang"));
-    }
-    var on = !audio.paused, err = !!flags.error;
-    var title = ht(on ? "host.pause" : "host.play", { t: cur.title + " · " + cur.show });
-    el.setAttribute("data-state", err ? "err" : on ? "on" : "off");
-    el.title = title;                         // property: plain text, safe
-    el.setAttribute("aria-label", title);
+    NP.changed();
   }
 
   // ---------- Notifications ----------

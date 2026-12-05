@@ -15,7 +15,11 @@ const S = require(path.join(ROOT, "solo.js"));
 const CSP = require(path.join(ROOT, ".github", "scripts", "csp.js"));
 const F = require(path.join(ROOT, "fileopen.js"));
 const BASE = JSON.parse(read("manifest.webmanifest"));
-const APPS = JSON.parse(read("apps.json")).apps;
+const APPS_JSON = JSON.parse(read("apps.json"));
+// AUDIO-1: a page alias (Radio, Podcasts: tabs of Music) keeps its single
+// app until the one Music APK replaces it; it counts as its host's page.
+const APPS = APPS_JSON.apps.concat((APPS_JSON.aliases || []).filter((a) => a.page === true)
+  .map((a) => ({ id: a.id, type: (APPS_JSON.apps.find((x) => x.id === a.to) || {}).type })));
 
 test("every single app is a registered internal app with a page, a manifest and icons that match the table", () => {
   assert.ok(S.ids().length >= 4);

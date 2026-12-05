@@ -74,6 +74,7 @@ orosPack("de", "passwords", {
  "busy": "Wird bearbeitet…",
  "c.cleared": "Zwischenablage geleert",
  "c.copied": "Kopiert. Die Zwischenablage wird in 30 Sekunden geleert.",
+ "c.copiedHidden": "Als privat kopiert: Android zeigt Punkte. Wird in 30 Sekunden geleert.",
  "c.copiedPlain": "Kopiert",
  "c.fail": "Kopieren fehlgeschlagen",
  "cc.badExp": "Schreibe das Ablaufdatum als MM/JJ.",

@@ -5,7 +5,8 @@
    click; it is self-contained (no closure), runs only in the page you
    chose to fill, and returns how many fields it filled.
    Rules (Bible PW-AF1): a login fits a page only when the page's host
-   is the saved host or a sub-domain of it, and a login saved for https
+   is the saved host or a sub-domain of it (never under a shared host
+   such as github.io, SH-6), and a login saved for https
    never fills a page on http. Cards, identities and addresses are not
    tied to a site: the person picks one. Nothing is filled without a
    click (or Enter on a focused button).
@@ -26,6 +27,21 @@
   }
   function hostOf(u) { return u ? u.hostname.replace(/\.$/, "").toLowerCase() : ""; }
 
+  /* SH-6 (security hardening, 2026-12-04): hosts where different people
+     own the sub-domains (from the Public Suffix List's private section,
+     the ones people most often save a login for). A login saved for one
+     of these fits only that exact host, never someone else's site under
+     it (alice.github.io must not get the login saved for github.io). */
+  var SHARED = ["github.io", "gitlab.io", "pages.dev", "workers.dev", "netlify.app", "vercel.app",
+    "herokuapp.com", "web.app", "firebaseapp.com", "appspot.com", "blogspot.com", "wordpress.com",
+    "wixsite.com", "squarespace.com", "tumblr.com", "neocities.org", "glitch.me", "onrender.com",
+    "fly.dev", "azurewebsites.net", "cloudfront.net", "amazonaws.com", "s3.amazonaws.com",
+    "ngrok.io", "ngrok-free.app", "duckdns.org", "no-ip.org", "dyndns.org", "myshopify.com",
+    "substack.com", "carrd.co", "webflow.io", "repl.co", "replit.app", "surge.sh",
+    "co.uk", "org.uk", "ac.uk", "gov.uk", "com.au", "net.au", "org.au", "co.nz", "co.jp", "co.za",
+    "com.br", "com.cy", "com.gr", "org.gr", "net.gr", "gov.gr", "edu.gr", "com.tr", "co.in", "co.kr"];
+  function shared(h) { return SHARED.indexOf(h) >= 0; }
+
   /* saved: a URL of the entry; page: the tab's URL. */
   function fits(saved, page) {
     var a = urlOf(saved), b = urlOf(page);
@@ -36,6 +52,7 @@
     if (!sh || !ph) return false;
     if (/^\d+\.\d+\.\d+\.\d+$/.test(sh) || sh.indexOf(":") >= 0) return sh === ph && a.port === b.port;
     if (sh.indexOf(".") < 0 && sh !== "localhost") return false;   // "com", "gr": never a whole suffix
+    if (shared(sh)) return ph === sh;                              // SH-6: other people's sites under it
     return ph === sh || ph.slice(-(sh.length + 1)) === "." + sh;
   }
 
