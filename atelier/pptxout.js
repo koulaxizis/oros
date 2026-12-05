@@ -74,7 +74,7 @@
     if (!ax || it.hide) return "";
     if (ax.k === "text") {
       if (!ax.tx || !ax.tx.trim()) return "";
-      return AX.isCurved(it) || (ax.tfx && NATIVE_FX.indexOf(ax.tfx.type) < 0) ? "raster" : "text";
+      return AX.isCurved(it) || (ax.tfx && (NATIVE_FX.indexOf(ax.tfx.type) < 0 || ax.tfx.ow > 0)) ? "raster" : "text";
     }
     if (ax.k === "shape") return ax.fc || ax.g || (ax.sc && it.sw > 0) ? "shape" : "";
     if (ax.k === "line") return "line";
@@ -154,13 +154,13 @@
   function fillXml(ax, op, it) {
     if (ax.g) {
       var ang = (((ax.g.ang - 90) % 360) + 360) % 360;      // pptx.js reads ang + 90
-      var own = it && AX.gradOf(it), st = own ? own.st : [[0, ax.g.a], [1, ax.g.b]];
+      var own = it && AX.gradOf(it), st = it ? AX.gradStops(it) : [[0, ax.g.a, 1], [1, ax.g.b, 1]];
       var how = own && own.r
         ? "<a:path path=\"circle\"><a:fillToRect l=\"" + int(own.c[0] * 100000) + "\" t=\"" + int(own.c[1] * 100000) +
           "\" r=\"" + int((1 - own.c[0]) * 100000) + "\" b=\"" + int((1 - own.c[1]) * 100000) + "\"/></a:path>"
         : "<a:lin ang=\"" + int(ang * 60000) + "\" scaled=\"0\"/>";
       return "<a:gradFill rotWithShape=\"1\"><a:gsLst>" + st.map(function (x) {
-        return "<a:gs pos=\"" + int(x[0] * 100000) + "\">" + colour(x[1], op) + "</a:gs>";
+        return "<a:gs pos=\"" + int(x[0] * 100000) + "\">" + colour(x[1], (op === undefined ? 100 : op) * x[2]) + "</a:gs>";
       }).join("") + "</a:gsLst>" + how + "</a:gradFill>";
     }
     if (ax.fc) return solid(ax.fc, op);

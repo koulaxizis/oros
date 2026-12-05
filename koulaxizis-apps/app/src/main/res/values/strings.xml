@@ -9,6 +9,9 @@
     <string name="install">Install</string>
     <string name="update">Update</string>
     <string name="open">Open</string>
+    <string name="replaced">Replaced</string>
+    <string name="remove">Remove</string>
+    <string name="replaced_by">Now part of %1$s. Remove this app; your data stays.</string>
     <string name="why">Why?</string>
     <string name="working">Working…</string>
     <string name="version_size">%1$s · %2$s</string>
