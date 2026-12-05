@@ -1,0 +1,128 @@
+// GATE-APPEND (Chris 2026-12-05, inbox entry chat-20261205-3, card
+// «Append και edit»): files_write modes append and edit need no
+// if_version, so a change Claude leaves while orOS is closed is never
+// refused by an old copy. append adds text at the end of the file as it
+// is when the change runs (key: never twice); edit changes old_text found
+// exactly once then. Both run as a replace (Trash + Undo).
+// Run: node --test tests/
+
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
+const F = require("../assistant/claudefiles.js");
+
+const NOW = 1790000000000;
+const INBOX = "/internal/Claude/Κοινό";
+const FOLDERS = F.cleanFolders([INBOX]);
+function disk(init) {
+  const files = new Map(), dirs = new Set(["/internal"]);
+  let t = 1000;
+  function mkdirp(p) { const s = p.split("/"); for (let i = 2; i <= s.length; i++) dirs.add(s.slice(0, i).join("/")); }
+  Object.keys(init).forEach((p) => { mkdirp(p.slice(0, p.lastIndexOf("/"))); files.set(p, { text: init[p], mtime: t++ }); });
+  return {
+    stat: async (p) => files.has(p) ? { dir: false, size: Buffer.byteLength(files.get(p).text), mtime: files.get(p).mtime } : dirs.has(p) ? { dir: true, size: 0, mtime: null } : Promise.reject(new Error("ENOENT")),
+    writeText: async (p, s) => { mkdirp(p.slice(0, p.lastIndexOf("/"))); files.set(p, { text: s, mtime: t++ }); },
+    rm: async (p) => { files.delete(p); },
+    mv: async (a, b) => { mkdirp(b.slice(0, b.lastIndexOf("/"))); files.set(b, { text: files.get(a).text, mtime: t++ }); files.delete(a); },
+    files, dirs
+  };
+}
+const verOf = (fs) => async (p) => crypto.createHash("sha256").update(fs.files.get(p).text).digest("hex").slice(0, 16);
+async function cur(fs, p) {
+  let st = null;
+  try { st = await fs.stat(p); } catch (e) { st = null; }
+  return { st, v: st && !st.dir ? await verOf(fs)(p) : "", text: st && !st.dir ? fs.files.get(p).text : null };
+}
+const P = INBOX + "/inbox/orOS.md";
+
+test("append: adds at the end of the file as it is now, a new line first, no if_version", async () => {
+  const fs = disk({ [P]: "# Inbox\n## one\nStatus: NEW" });
+  const p = F.planWrite({ path: "Claude/Κοινό/inbox/orOS.md", mode: "append", text: "\n## two\nStatus: NEW\n" }, await cur(fs, P), FOLDERS, NOW, () => "aaaa1111");
+  assert.equal(p.ok, true, p.err);
+  const r = await F.run(fs, [p.step], verOf(fs));
+  assert.equal(r.fail, "");
+  assert.equal(fs.files.get(P).text, "# Inbox\n## one\nStatus: NEW\n\n## two\nStatus: NEW\n");
+  // the old content is in Files' Trash and Undo brings it back
+  assert.ok([...fs.files.entries()].some(([k, f]) => k.startsWith("/internal/.trash/") && f.text === "# Inbox\n## one\nStatus: NEW"));
+  const u = await F.undo(fs, r.done, verOf(fs), NOW + 1, () => "bbbb2222");
+  assert.equal(u.ok, true, u.err);
+  assert.equal(fs.files.get(P).text, "# Inbox\n## one\nStatus: NEW");
+});
+
+test("append: no file yet = made; a file ending in a new line gets none more", async () => {
+  const fs = disk({ [INBOX + "/log.txt"]: "a\n" });
+  const made = F.planWrite({ path: INBOX + "/inbox/New.md", mode: "append", text: "first" }, await cur(fs, INBOX + "/inbox/New.md"), FOLDERS, NOW);
+  assert.equal(made.step.k, "make");
+  await F.run(fs, [made.step], verOf(fs));
+  assert.equal(fs.files.get(INBOX + "/inbox/New.md").text, "first");
+  const p = F.planWrite({ path: INBOX + "/log.txt", mode: "append", text: "b\n" }, await cur(fs, INBOX + "/log.txt"), FOLDERS, NOW);
+  assert.equal(p.step.text, "a\nb\n");
+});
+
+test("append: key makes a retry safe (nothing added twice)", async () => {
+  const fs = disk({ [P]: "x\n## 16:25 · id orOS-20261205-2\nStatus: NEW\n" });
+  const a = { path: P, mode: "append", key: "orOS-20261205-2", text: "## 16:25 · id orOS-20261205-2\nStatus: NEW\n" };
+  const p = F.planWrite(a, await cur(fs, P), FOLDERS, NOW);
+  assert.deepEqual(p, { ok: true, step: null, already: true });
+  assert.match(F.planWrite(Object.assign({}, a, { key: "other-id" }), await cur(fs, P), FOLDERS, NOW).err, /key must appear in the text/);
+  assert.match(F.planWrite(Object.assign({}, a, { key: "" }), await cur(fs, P), FOLDERS, NOW).err, /key must be a short text/);
+});
+
+test("append: the text changed between plan and run (another device) wins: nothing is written", async () => {
+  const fs = disk({ [P]: "one" });
+  const p = F.planWrite({ path: P, mode: "append", text: "two" }, await cur(fs, P), FOLDERS, NOW);
+  await fs.writeText(P, "one + owner");
+  const r = await F.run(fs, [p.step], verOf(fs));
+  assert.match(r.fail, /changed/);
+  assert.equal(fs.files.get(P).text, "one + owner");
+});
+
+test("append and edit: structured kinds, non-text, big files and wrong arguments are refused", async () => {
+  const fs = disk({ [INBOX + "/a.json"]: "{}", [INBOX + "/b.md"]: "x" });
+  assert.match(F.planWrite({ path: INBOX + "/a.json", mode: "append", text: "x" }, await cur(fs, INBOX + "/a.json"), FOLDERS, NOW).err, /\.json file/);
+  assert.match(F.planWrite({ path: INBOX + "/p.pdf", mode: "append", text: "x" }, { st: null }, FOLDERS, NOW).err, /not a text file/);
+  assert.match(F.planWrite({ path: INBOX + "/b.md", mode: "append", text: "x".repeat(70000) }, await cur(fs, INBOX + "/b.md"), FOLDERS, NOW).err, /at most 65536/);
+  assert.match(F.planWrite({ path: INBOX + "/b.md", mode: "append", text: "" }, await cur(fs, INBOX + "/b.md"), FOLDERS, NOW).err, /text must be the text to add/);
+  assert.match(F.planWrite({ path: INBOX + "/b.md", mode: "append", text: "x" }, { st: { dir: false, size: 2000000 }, v: "", text: null }, FOLDERS, NOW).err, /up to 1048576/);
+  assert.match(F.planWrite({ path: INBOX + "/b.md", mode: "append", text: "x".repeat(60000) }, { st: { dir: false, size: 1000000 }, v: "a", text: "y".repeat(1000000) }, FOLDERS, NOW).err, /would be/);
+  assert.match(F.planWrite({ path: INBOX + "/b.md", mode: "edit", text: "x" }, await cur(fs, INBOX + "/b.md"), FOLDERS, NOW).err, /not text/);
+  assert.match(F.planWrite({ path: "/internal/Notes/x.md", mode: "append", text: "x" }, { st: null }, FOLDERS, NOW).err, /outside/);
+  assert.match(F.planWrite({ path: INBOX + "/b.md", mode: "sideways", text: "x" }, await cur(fs, INBOX + "/b.md"), FOLDERS, NOW).err, /append or edit/);
+});
+
+test("edit: old_text found exactly once is changed; 0 or 2+ times changes nothing", async () => {
+  const fs = disk({ [P]: "## a · id k-1\nStatus: NEW\n## b · id k-2\nStatus: NEW\n" });
+  const ok = F.planWrite({ path: P, mode: "edit", old_text: "id k-1\nStatus: NEW", new_text: "id k-1\nStatus: DONE 2026-12-05" }, await cur(fs, P), FOLDERS, NOW);
+  assert.equal(ok.ok, true, ok.err);
+  await F.run(fs, [ok.step], verOf(fs));
+  assert.equal(fs.files.get(P).text, "## a · id k-1\nStatus: DONE 2026-12-05\n## b · id k-2\nStatus: NEW\n");
+  assert.match(F.planWrite({ path: P, mode: "edit", old_text: "Status:", new_text: "" }, await cur(fs, P), FOLDERS, NOW).err, /more than once/);
+  assert.match(F.planWrite({ path: P, mode: "edit", old_text: "nope", new_text: "" }, await cur(fs, P), FOLDERS, NOW).err, /not found/);
+  assert.match(F.planWrite({ path: INBOX + "/none.md", mode: "edit", old_text: "a", new_text: "b" }, { st: null }, FOLDERS, NOW).err, /not there to edit/);
+  assert.match(F.planWrite({ path: P, mode: "edit", old_text: "", new_text: "b" }, await cur(fs, P), FOLDERS, NOW).err, /old_text must be/);
+});
+
+test("append and edit never make a conflict copy (applied to the file as it is then)", () => {
+  const st = { dir: false, size: 3 };
+  assert.equal(F.writeConflict({ mode: "append" }, { st, v: "bbbbbbbbbbbbbbbb" }), false);
+  assert.equal(F.writeConflict({ mode: "edit" }, { st: null }), false);
+});
+
+test("relay: closed append/edit are checked without the copy's version, and only for a newer orOS", async () => {
+  const G = await import("../relay/gate.js");
+  const idx = { f: [INBOX], w: 1, files: [{ p: P, v: "0bd977ef1dbbf91c" }] };
+  assert.equal(G.fileChangeCheck(idx, "files_write", { path: "Claude/Κοινό/inbox/orOS.md", mode: "append", text: "## x · id k-3\n", key: "k-3" }), null);
+  assert.equal(G.fileChangeCheck(idx, "files_write", { path: "Claude/Κοινό/inbox/New.md", mode: "append", text: "x" }), null, "a file not in the copy yet");
+  assert.equal(G.fileChangeCheck(idx, "files_write", { path: P, mode: "edit", old_text: "Status: NEW", new_text: "Status: DONE" }), null);
+  assert.match(G.fileChangeCheck(idx, "files_write", { path: P, mode: "append", text: "x", key: "y" }), /key must be/);
+  assert.match(G.fileChangeCheck(idx, "files_write", { path: P, mode: "append" }), /text must be the text to add/);
+  assert.match(G.fileChangeCheck(idx, "files_write", { path: P, mode: "edit", text: "x" }), /not text/);
+  assert.match(G.fileChangeCheck(idx, "files_write", { path: INBOX + "/a.json", mode: "append", text: "x" }), /\.json file/);
+  assert.match(G.fileChangeCheck(idx, "files_write", { path: "/internal/Notes/x.md", mode: "append", text: "x" }), /outside the folders/);
+  assert.match(G.fileChangeCheck(idx, "files_write", { path: P, mode: "replace", text: "x", if_version: "1111111111111111" }), /in the copy, not/, "replace still checks the version");
+  assert.equal(G.minVer("files_write", { mode: "append" }), G.APPEND_MV);
+  assert.equal(G.minVer("files_write", { mode: "edit" }), G.APPEND_MV);
+  assert.equal(G.minVer("files_write", { mode: "replace" }), 0);
+});
