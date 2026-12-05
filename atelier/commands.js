@@ -86,7 +86,7 @@
       align: oneOf(["", "l", "c", "r", "j"]), lh: int(70, 300), track: int(-200, 1000), effect: oneOf([""].concat(EFFECTS)), curve: int(-100, 100),
       outline: { t: "color" }, outline_w: int(0, 100) }) },
     recolor: { kind: "doc", args: sel({ from: { t: "color", req: 1 }, to: { t: "color", req: 1 } }) },
-    colors: { kind: "doc", args: sel({ fill: { t: "color" }, grad: { t: "color" }, ang: int(-360, 360), stroke: { t: "color" }, sw: num(0, 200) }) },
+    colors: { kind: "doc", args: sel({ fill: { t: "color" }, grad: { t: "color" }, ang: int(-360, 360), grad_from_opacity: int(0, 100), grad_to_opacity: int(0, 100), stroke: { t: "color" }, sw: num(0, 200) }) },
     photo: { kind: "doc", args: sel(PHOTO) },
     cutout: { kind: "async", args: sel({}) },
     colorize: { kind: "async", args: sel({ amt: { t: "int", lo: 0, hi: 150, def: 100 }, fast: { t: "bool" } }) },
@@ -128,7 +128,7 @@
     "settext: the whole text of the picked text elements becomes `text` (pick them by ids)",
     "textstyle: font (sans|serif|mono or a Fontsource id like fs_open_sans), size (pt), c (text colour #rrggbb), bold, ital, under, caps (on|off), align l|c|r|j, lh (line height % 70-300), track (letter spacing 1/1000 em), effect " + EFFECTS.join("|") + " (none takes the effect away, the outline stays), outline (outline colour #rrggbb, goes WITH any effect, e.g. a shadow: one text, never stacked copies), outline_w (outline thickness 1-100, 0 = no outline; 30 when only outline is given), curve (-100..100, 0 = straight)",
     "recolor: every fill, outline, gradient end and table colour that is `from` becomes `to`",
-    "colors: fill (a shape's fill, a text's colour, an icon's or line's colour), grad (second colour: a gradient from fill to grad at angle ang), stroke (outline colour), sw (outline width)",
+    "colors: fill (a shape's fill, a text's colour, an icon's or line's colour), grad (second colour: a gradient from fill to grad at angle ang), grad_from_opacity / grad_to_opacity (each end's opacity in percent, 100 solid, 0 see-through: a photo scrim is fill and grad #000000, ang 180, grad_from_opacity 0, grad_to_opacity 75), stroke (outline colour), sw (outline width)",
     "photo: flt filter " + FILTERS.join("|") + " (mono = black and white), sliders " + ADJ.join(", ") + " (integers; fade, sepia, vignette, blur, sharpen 0..100, the rest -100..100), fit fit|fill, shape (the photo's mask " + SHAPES.join("|") + "), round (corners 0-100), flip h|v|none",
     "cutout: remove the background of the picked photos, on the device",
     "colorize: colours for the picked black-and-white or faded photos (DDColor, on the device, nothing is sent; each photo's picture is replaced): amt (strength 0-150 %, 100 by default), fast (true: four times faster, a little less good)",
@@ -338,9 +338,18 @@
           else if (k !== "photo") ax.fc = st.fill;
         }
         if (k === "shape") {
-          if (st.grad) ax.g = { a: st.fill || ax.fc || (ax.g && ax.g.a) || "#000000", b: st.grad, ang: st.ang !== null ? st.ang : ax.g ? ax.g.ang : 90 };
-          else if (st.fill) delete ax.g;
+          var g0 = ax.g;
+          if (st.grad) {
+            ax.g = { a: st.fill || ax.fc || (g0 && g0.a) || "#000000", b: st.grad, ang: st.ang !== null ? st.ang : g0 ? g0.ang : 90 };
+            if (g0 && g0.oa !== undefined) ax.g.oa = g0.oa;
+            if (g0 && g0.ob !== undefined) ax.g.ob = g0.ob;
+          } else if (st.fill) delete ax.g;
           else if (st.ang !== null && ax.g) ax.g.ang = st.ang;
+          // GRAD-OP: each end's opacity in percent (100 = solid)
+          if (ax.g) [["grad_from_opacity", "oa"], ["grad_to_opacity", "ob"]].forEach(function (p) {
+            if (st[p[0]] === null || st[p[0]] === undefined) return;
+            if (st[p[0]] < 100) ax.g[p[1]] = st[p[0]]; else delete ax.g[p[1]];
+          });
         }
         if (st.stroke && (k === "shape" || k === "table")) ax.sc = st.stroke;
         if (st.sw !== null && k !== "photo" && k !== "text") it.sw = st.sw;
@@ -889,7 +898,7 @@
         if (ax.k === "shape") {
           e.shape = ax.shp || "rect";
           if (ax.fc) e.fill = ax.fc;
-          if (ax.g) e.gradient = ax.g.a + " → " + ax.g.b;
+          if (ax.g) e.gradient = ax.g.a + (ax.g.oa !== undefined ? " " + ax.g.oa + "%" : "") + " → " + ax.g.b + (ax.g.ob !== undefined ? " " + ax.g.ob + "%" : "");
         }
         if ((ax.k === "icon" || ax.k === "line") && ax.sc) e.color = ax.sc;
         if (ax.an) e.animation = ax.an;

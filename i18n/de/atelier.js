@@ -257,7 +257,7 @@ orosPack("de", "atelier", {
  "ch.t.scatter": "Punktdiagramm",
  "ch.title": "Titel",
  "ch.type": "Diagrammtyp",
- "col.angle": "Winkel",
+ "col.angle": "Winkel", "col.oa": "Deckkraft am Anfang", "col.ob": "Deckkraft am Ende", "col.scrim": "Foto abdunkeln (dunkel bis durchsichtig)",
  "col.brand": "Markenfarben",
  "col.custom": "Eigene Farbe",
  "col.default": "Standardfarben",

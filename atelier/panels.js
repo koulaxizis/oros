@@ -871,7 +871,18 @@
         });
         s4.appendChild(r2);
         s4.appendChild(slider(t("col.angle"), -180, 180, 5, it.ax.g.ang, function (v) { edit(function (x) { if (x.ax.g) x.ax.g.ang = v; }); }, function (v) { return v + "°"; }));
+        // GRAD-OP: how opaque each end is (100 = solid, 0 = see-through)
+        ["oa", "ob"].forEach(function (k) {
+          s4.appendChild(slider(t(k === "oa" ? "col.oa" : "col.ob"), 0, 100, 5, it.ax.g[k] === undefined ? 100 : it.ax.g[k], function (v) {
+            edit(function (x) { if (!x.ax.g) return; if (v < 100) x.ax.g[k] = v; else delete x.ax.g[k]; });
+          }, function (v) { return v + "%"; }));
+        });
       }
+      // a photo scrim: black from see-through to 75% downwards, so text
+      // over a photo reads (GRAD-OP)
+      s4.appendChild(btn("btn small block", t("col.scrim"), function () {
+        edit(function (x) { x.ax.g = { a: "#000000", b: "#000000", ang: 180, oa: 0, ob: 75 }; if (x.ext) delete x.ext.gs; });
+      }));
       body.appendChild(s4);
     }
   };
