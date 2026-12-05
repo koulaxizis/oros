@@ -260,6 +260,7 @@ var PRECACHE_URLS = [
   "./remote-link.js",
   "./pair.js",
   "./i18n.js",
+  "./audiotabs.js",
   "./pickers.js",
   "./pickers.css",
   "./pickers-ui.js",
