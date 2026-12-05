@@ -271,3 +271,26 @@ test("CalDAV / CardDAV: REPORT passes with its body and Depth / Prefer / Brief; 
   assert.equal(put.res.headers.get("ETag"), '"c1"');
   assert.equal(put.seen[0].init.headers.get("If-None-Match"), "*");
 });
+
+// SH-2 (security hardening): Cloudflare's rate limiter in front of /dav
+// and the Reader's fetch; a missing or failing limiter never blocks.
+test("edge rate limit: refuses when the limiter says so, lets through without one", async () => {
+  const { edgeLimited } = await import("../relay/core.js");
+  const yes = { RL_DAV: { limit: async () => ({ success: false }) } };
+  const no = { RL_DAV: { limit: async () => ({ success: true }) } };
+  const broken = { RL_DAV: { limit: async () => { throw new Error("down"); } } };
+  assert.equal(await edgeLimited(yes, "RL_DAV", "1.2.3.4"), true);
+  assert.equal(await edgeLimited(no, "RL_DAV", "1.2.3.4"), false);
+  assert.equal(await edgeLimited(broken, "RL_DAV", "1.2.3.4"), false);
+  assert.equal(await edgeLimited({}, "RL_DAV", "1.2.3.4"), false);
+  assert.equal(await edgeLimited(yes, "RL_DAV", ""), false);
+  const { handle } = await import("../relay/core.js");
+  const req = new Request("https://relay.example/dav", { method: "PROPFIND",
+    headers: { Origin: "https://useoros.online", "X-Oros-Target": "https://dav.example.com/x/", "CF-Connecting-IP": "9.9.9.9" } });
+  let called = 0;
+  const res = await handle(req, yes, null, Date.now(), async () => { called++; return new Response("", { status: 207 }); });
+  assert.equal(res.status, 429);
+  assert.equal(res.headers.get("X-Oros-Error"), "rate");
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"), "https://useoros.online");
+  assert.equal(called, 0);
+});

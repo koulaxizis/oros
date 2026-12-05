@@ -1496,7 +1496,19 @@ dialog#stat-dlg::backdrop { background: rgba(0, 0, 0, 0.5); }
 }
 .lbl-row.feed {
   cursor: default;
-  opacity: 0.85;
+}
+.lbl-row.feed .lbl-feed-name { opacity: 0.85; }
+/* CAL-FCOL: the first swatch puts the feed's own colour back */
+.lbl-swatch-def { position: relative; }
+.lbl-swatch-def::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--panel-bg);
 }
 .lbl-color-dot {
   width: 22px;
