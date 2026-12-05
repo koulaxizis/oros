@@ -206,10 +206,10 @@
       "em.badge": "Plays in the service's own player, inside Music. Not in the queue, not offline.",
       "em.play": "Play in the {s} player",
       "em.player": "{s} player",
-      "em.add": "Link from YouTube, Spotify, Bandcamp or SoundCloud",
-      "em.addLabel": "Paste the address of a YouTube or YouTube Music video or playlist, a Spotify song, album or playlist, a Bandcamp album or song, or a SoundCloud song or playlist",
+      "em.add": "Link from YouTube, Spotify, Deezer, Mixcloud, Bandcamp or SoundCloud",
+      "em.addLabel": "Paste the address of a YouTube or YouTube Music video or playlist, a Spotify or Deezer song, album or playlist, a Mixcloud show, a Bandcamp album or song, or a SoundCloud song or playlist",
       "em.go": "Play",
-      "em.bad": "This is not a YouTube, Spotify, Bandcamp or SoundCloud address that Music can play.",
+      "em.bad": "This is not a YouTube, Spotify, Deezer, Mixcloud, Bandcamp or SoundCloud address that Music can play.",
       "em.busy": "Opening the player…",
       "em.fail": "The player could not be opened. Check the address and the connection.",
       "em.turnOn": "Turn on and play",
@@ -248,6 +248,20 @@
       "yt.keyHint": "With your own key, Search also finds music videos on YouTube. The key stays on this device, sealed, never synced and never sent anywhere but googleapis.com.",
       "yt.saved": "YouTube key saved.",
       "yt.forgot": "YouTube key removed.",
+      "em.dz": "Deezer",
+      "em.mc": "Mixcloud",
+      "em.onDz": "On Deezer",
+      "em.dzPlay": "Play: {n} on Deezer",
+      "em.dzNone": "{n} was not found on Deezer.",
+      "s.dz": "Deezer player",
+      "s.dzHint": "Deezer is searched without an account: songs, albums and artists found in Search, or a pasted Deezer link, play here in Deezer's own player. Sign in at deezer.com in this browser to hear whole songs; otherwise Deezer plays 30-second previews. Deezer sees what you search and play, as on its own site. It is not in the queue, has no equalizer and does not play offline.",
+      "s.mc": "Mixcloud player (DJ mixes and radio shows)",
+      "s.mcHint": "Mixcloud holds DJ mixes and radio shows, played whole and free (with Mixcloud's own ads). Shows found in Search, or a pasted Mixcloud link, play here in Mixcloud's own player. Mixcloud sees what you search and play, as on its own site. It is not in the queue, has no equalizer and does not play offline.",
+      "dz.songs": "Songs on Deezer",
+      "dz.albums": "Albums and artists on Deezer",
+      "mc.shows": "Mixes and shows on Mixcloud",
+      "dz.qNone": "Nothing on Deezer or Mixcloud for {q}.",
+      "dz.qHow": "Deezer plays 30-second previews unless you are signed in at deezer.com in this browser.",
       "src.moby": "mobygratis: Moby's free instrumentals for your own non-commercial videos, films and remixes, under its own licence. Opens the site; it does not play here.",
       "fl.sort.dig": "Deep dig: rarely played, best rated (Internet Archive)",
       "fl.ll": "Lossless only (FLAC)",
@@ -564,10 +578,10 @@
       "em.badge": "Παίζει στον δικό του player της υπηρεσίας, μέσα στο Music. Όχι στην ουρά, όχι εκτός σύνδεσης.",
       "em.play": "Αναπαραγωγή στον player του {s}",
       "em.player": "Player του {s}",
-      "em.add": "Σύνδεσμος από YouTube, Spotify, Bandcamp ή SoundCloud",
-      "em.addLabel": "Επικόλλησε τη διεύθυνση ενός βίντεο ή μιας λίστας του YouTube ή του YouTube Music, ενός τραγουδιού, άλμπουμ ή λίστας του Spotify, ενός άλμπουμ ή τραγουδιού του Bandcamp, ή ενός τραγουδιού ή μιας λίστας του SoundCloud",
+      "em.add": "Σύνδεσμος από YouTube, Spotify, Deezer, Mixcloud, Bandcamp ή SoundCloud",
+      "em.addLabel": "Επικόλλησε τη διεύθυνση ενός βίντεο ή μιας λίστας του YouTube ή του YouTube Music, ενός τραγουδιού, άλμπουμ ή λίστας του Spotify ή του Deezer, μιας εκπομπής του Mixcloud, ενός άλμπουμ ή τραγουδιού του Bandcamp, ή ενός τραγουδιού ή μιας λίστας του SoundCloud",
       "em.go": "Αναπαραγωγή",
-      "em.bad": "Αυτή δεν είναι διεύθυνση του YouTube, του Spotify, του Bandcamp ή του SoundCloud που μπορεί να παίξει το Music.",
+      "em.bad": "Αυτή δεν είναι διεύθυνση του YouTube, του Spotify, του Deezer, του Mixcloud, του Bandcamp ή του SoundCloud που μπορεί να παίξει το Music.",
       "em.busy": "Άνοιγμα του player…",
       "em.fail": "Ο player δεν άνοιξε. Έλεγξε τη διεύθυνση και τη σύνδεση.",
       "em.turnOn": "Ενεργοποίηση και αναπαραγωγή",
@@ -606,6 +620,20 @@
       "yt.keyHint": "Με το δικό σου κλειδί η Αναζήτηση βρίσκει και μουσικά βίντεο στο YouTube. Το κλειδί μένει σε αυτή τη συσκευή, σφραγισμένο, δεν συγχρονίζεται και δεν πηγαίνει πουθενά αλλού εκτός από το googleapis.com.",
       "yt.saved": "Το κλειδί του YouTube αποθηκεύτηκε.",
       "yt.forgot": "Το κλειδί του YouTube αφαιρέθηκε.",
+      "em.dz": "Deezer",
+      "em.mc": "Mixcloud",
+      "em.onDz": "Στο Deezer",
+      "em.dzPlay": "Αναπαραγωγή: {n} στο Deezer",
+      "em.dzNone": "Δεν βρέθηκε {n} στο Deezer.",
+      "s.dz": "Player του Deezer",
+      "s.dzHint": "Το Deezer ψάχνεται χωρίς λογαριασμό: τραγούδια, άλμπουμ και καλλιτέχνες από την Αναζήτηση ή ένας σύνδεσμος Deezer παίζουν εδώ, στον δικό του player του Deezer. Συνδέσου στο deezer.com σε αυτόν τον browser για να ακούς ολόκληρα τραγούδια· αλλιώς το Deezer παίζει αποσπάσματα 30 δευτερολέπτων. Το Deezer βλέπει τι ψάχνεις και τι ακούς, όπως και στον δικό του ιστότοπο. Δεν μπαίνει στην ουρά, δεν έχει ισοσταθμιστή και δεν παίζει εκτός σύνδεσης.",
+      "s.mc": "Player του Mixcloud (DJ mixes και ραδιοφωνικές εκπομπές)",
+      "s.mcHint": "Το Mixcloud έχει DJ mixes και ραδιοφωνικές εκπομπές, που παίζουν ολόκληρες και δωρεάν (με τις διαφημίσεις του Mixcloud). Εκπομπές από την Αναζήτηση ή ένας σύνδεσμος Mixcloud παίζουν εδώ, στον δικό του player του Mixcloud. Το Mixcloud βλέπει τι ψάχνεις και τι ακούς, όπως και στον δικό του ιστότοπο. Δεν μπαίνει στην ουρά, δεν έχει ισοσταθμιστή και δεν παίζει εκτός σύνδεσης.",
+      "dz.songs": "Τραγούδια στο Deezer",
+      "dz.albums": "Άλμπουμ και καλλιτέχνες στο Deezer",
+      "mc.shows": "Mixes και εκπομπές στο Mixcloud",
+      "dz.qNone": "Τίποτα στο Deezer ή στο Mixcloud για {q}.",
+      "dz.qHow": "Το Deezer παίζει αποσπάσματα 30 δευτερολέπτων, εκτός αν έχεις συνδεθεί στο deezer.com σε αυτόν τον browser.",
       "src.moby": "mobygratis: δωρεάν ορχηστρικά του Moby για τα δικά σου μη εμπορικά βίντεο, ταινίες και remix, με δική του άδεια. Ανοίγει τον ιστότοπο· δεν παίζει εδώ.",
       "fl.sort.dig": "Βαθύ σκάψιμο: σπάνια ακουσμένα, τα καλύτερα πρώτα (Internet Archive)",
       "fl.ll": "Μόνο lossless (FLAC)",
@@ -839,7 +867,7 @@
 
   // Device-local view prefs (R10): never synced.
   var prefs = (function () {
-    var p = { tab: "home", lib: "pl", sort: "title", legacy: "auto", open: true, osrc: "all", ly: "", mb: false, emb: false, yt: 0, sp: false, viz: { on: false, st: "glow" }, fl: {}, soff: [] };
+    var p = { tab: "home", lib: "pl", sort: "title", legacy: "auto", open: true, osrc: "all", ly: "", mb: false, emb: false, yt: 0, sp: false, dz: false, mc: false, viz: { on: false, st: "glow" }, fl: {}, soff: [] };
     try {
       var o = JSON.parse(localStorage.getItem(PREFS_KEY) || "null");
       if (o && typeof o === "object") {
@@ -863,6 +891,9 @@
         // own sign-in in this browser) and Spotify, off by default.
         if (o.yt === 1 || o.yt === 2) p.yt = o.yt;
         if (o.sp === true) p.sp = true;
+        // MU-DZ / MU-MC: Deezer and Mixcloud, off by default.
+        if (o.dz === true) p.dz = true;
+        if (o.mc === true) p.mc = true;
         // MU-FIND1: the search filters (open.js normFilter).
         if (o.fl && typeof o.fl === "object" && window.OrosMusicOpen) p.fl = window.OrosMusicOpen.normFilter(o.fl);
         // MU-VIZ: the light show of the full player (on, style).
@@ -2384,6 +2415,17 @@
       m.appendChild(el("h2", "sub-h", t("em.onSp")));
       m.appendChild(el("div", "menu-col")).appendChild(button(t("em.spPlay", { n: name }), "", function () { embedOpen(sp); }));
     }
+    // MU-DZ: Deezer is asked only on a tap, for an artist of this exact name.
+    if (emOn("dz")) {
+      m.appendChild(el("h2", "sub-h", t("em.onDz")));
+      m.appendChild(el("div", "menu-col")).appendChild(button(t("em.dzPlay", { n: name }), "", function () {
+        showToast(t("em.busy"));
+        emFetch(C.dzSearchUrl(name, "artist"), "application/json").then(function (txt) {
+          var hit = C.dzSearchParse(JSON.parse(txt)).filter(function (x) { return C.sameName(x.t, name); })[0];
+          if (hit) embedPlay(hit); else showToast(t("em.dzNone", { n: name }));
+        }).then(null, function () { showToast(t("em.fail")); });
+      }));
+    }
   }
   // A genre (MusicBrainz tag): its artists, each marked once its links
   // are read (one MusicBrainz request a second, the first 12 only).
@@ -2901,6 +2943,15 @@
         return (yt ? C.ytParse(j, e.u) : C.spParse(j, e.u)) || (yt ? C.ytBare(e.u) : C.spBare(e.u));
       }, function () { return yt ? C.ytBare(e.u) : C.spBare(e.u); });
     }
+    // Deezer and Mixcloud: their own open APIs (no key).
+    if (e.kind === "dz" || e.kind === "mc") {
+      var dz = e.kind === "dz";
+      return emFetch(dz ? C.dzApiUrl(e.u) : C.mcApiUrl(e.u), "application/json").then(function (txt) {
+        var j = null;
+        try { j = JSON.parse(txt); } catch (x) {}
+        return (dz ? C.dzParse(j, e.u) : C.mcParse(j, e.u)) || (dz ? C.dzBare(e.u) : C.mcBare(e.u));
+      }, function () { return dz ? C.dzBare(e.u) : C.mcBare(e.u); });
+    }
     if (e.kind === "sc") {
       return emFetch(C.scOembedUrl(e.u), "application/json").then(function (txt) {
         var j = null;
@@ -2916,15 +2967,17 @@
   }
   // Turned off: one tap explains what changes and turns it on.
   // Each kind has its own switch: "bc"/"sc" (prefs.emb), "yt", "sp".
-  function emOn(kind) { return kind === "yt" ? prefs.yt > 0 : kind === "sp" ? !!prefs.sp : !!prefs.emb; }
+  // "dz" and "mc" (MU-DZ, MU-MC) are switches of their own like "sp".
+  var EM_OWN = { sp: 1, dz: 1, mc: 1 };
+  function emOn(kind) { return kind === "yt" ? prefs.yt > 0 : EM_OWN[kind] ? !!prefs[kind] : !!prefs.emb; }
   function emSet(kind, v) {
     if (kind === "yt") prefs.yt = v === 2 ? 2 : v ? 1 : 0;
-    else if (kind === "sp") prefs.sp = !!v;
+    else if (EM_OWN[kind]) prefs[kind] = !!v;
     else prefs.emb = !!v;
     savePrefs();
   }
-  function emName(kind) { return kind === "yt" ? t("s.yt") : kind === "sp" ? t("s.sp") : t("s.emb"); }
-  function emHint(kind) { return kind === "yt" ? t("s.ytHint") : kind === "sp" ? t("s.spHint") : t("s.embHint"); }
+  function emName(kind) { return kind === "yt" || EM_OWN[kind] ? t("s." + kind) : t("s.emb"); }
+  function emHint(kind) { return kind === "yt" || EM_OWN[kind] ? t("s." + kind + "Hint") : t("s.embHint"); }
   // The ways to turn a kind on: YouTube private or with the person's account.
   function emTurnOns(kind, then) {
     if (kind === "yt") return [[t("yt.onPriv"), function () { emSet("yt", 1); then(); }], [t("yt.onAcct"), function () { emSet("yt", 2); then(); }]];
@@ -3063,6 +3116,52 @@
     if (r.vids.length) sec.appendChild(rowList(r.vids, { src: { kind: "song", id: r.vids[0].k, n: q } }));
     if (r.keyBad) sec.appendChild(el("p", "dim small o-note", t("yt.badKey")));
     if (!r.yt.length && !r.sp.length && !r.vids.length) sec.appendChild(el("p", "dim small o-note", t(emOn("yt") && !ytKey ? "yt.qNoneKey" : "yt.qNone", { q: q })));
+  }
+  // MU-DZ / MU-MC: Deezer songs, albums and artists and Mixcloud shows
+  // for a name typed in Search. Only kinds that are turned on are asked.
+  function dzMcLookup(q) {
+    var out = { songs: [], albums: [], shows: [] }, asks = 0, fails = 0;
+    var get = function (url, parse, into) {
+      if (!url) return Promise.resolve();
+      asks++;
+      return emFetch(url, "application/json").then(function (txt) { out[into] = parse(JSON.parse(txt)); }, function () { fails++; });
+    };
+    var all = [];
+    if (emOn("dz")) {
+      all.push(get(C.dzSearchUrl(q), C.dzSearchParse, "songs"));
+      all.push(Promise.all([get(C.dzSearchUrl(q, "artist"), C.dzSearchParse, "arts"), get(C.dzSearchUrl(q, "album"), C.dzSearchParse, "albums")])
+        .then(function () { out.albums = (out.arts || []).slice(0, 3).concat(out.albums); delete out.arts; }));
+    }
+    if (emOn("mc")) all.push(get(C.mcSearchUrl(q), C.mcSearchParse, "shows"));
+    return Promise.all(all).then(function () {
+      if (asks && fails >= asks) { var e = new Error("net"); e.code = "net"; throw e; }
+      return out;
+    });
+  }
+  function dzMcSearch(box, q) {
+    if (!emOn("dz") && !emOn("mc")) return;
+    if (onlineQ !== q) return;
+    var sec = section(box, [emOn("dz") ? "Deezer" : "", emOn("mc") ? "Mixcloud" : ""].filter(Boolean).join(" · "));
+    var k = "dmq|" + (prefs.dz ? 1 : 0) + (prefs.mc ? 1 : 0) + "|" + q.trim().toLowerCase();
+    var f = feed(k, fOne(function () { return dzMcLookup(q); }));
+    if (oneStatus(sec, k, "Deezer / Mixcloud")) return;
+    var r = f.extra;
+    if (r.songs.length) {
+      sec.appendChild(el("h3", "sub-h", t("dz.songs")));
+      sec.appendChild(rowList(r.songs, { src: { kind: "song", id: r.songs[0].k, n: q } }));
+    }
+    if (r.albums.length) {
+      sec.appendChild(el("h3", "sub-h", t("dz.albums")));
+      var cb = el("div", "cards");
+      r.albums.forEach(function (x) { cb.appendChild(card(cover(x.art, x.t, ""), x.t, [t("em.dz"), x.a].filter(Boolean).join(" · "), function () { embedPlay(x); })); });
+      sec.appendChild(cb);
+    }
+    if (r.shows.length) {
+      sec.appendChild(el("h3", "sub-h", t("mc.shows")));
+      sec.appendChild(rowList(r.shows, { src: { kind: "song", id: r.shows[0].k, n: q } }));
+    }
+    if (!r.songs.length && !r.albums.length && !r.shows.length) sec.appendChild(el("p", "dim small o-note", t("dz.qNone", { q: q })));
+    else if (r.songs.length || r.albums.length) sec.appendChild(el("p", "dim small o-note", t("dz.qHow")));
   }
   function emSearch(box, q) {
     var sec = section(box, t("em.tagBtn"));
@@ -3564,6 +3663,7 @@
     if (SV && q.length >= 2 && !fOn) serverResults(box, q);
     if (!fOn && C.nameSlugs(q).length) emSearch(box, q);
     if (!fOn && C.nameSlugs(q).length) ytSpSearch(box, q);
+    if (!fOn && q.trim().length >= 2) dzMcSearch(box, q);
     if (A && O && q.length >= 2 && !fOn) mbResults(box, q);
     if (openOn() && q.length >= 2) onlineResults(box, q);
   }
@@ -5376,6 +5476,21 @@
       sl.appendChild(el("span", "", t("s.sp")));
       dlg.appendChild(sl);
       dlg.appendChild(el("p", "dim small", t("s.spHint")));
+      // MU-DZ / MU-MC: Deezer and Mixcloud, each its own switch.
+      [["dz", /deezer/], ["mc", /mixcloud/]].forEach(function (o) {
+        var lb = el("label", "check"), cx = el("input");
+        cx.type = "checkbox"; cx.checked = !!prefs[o[0]];
+        cx.addEventListener("change", function () {
+          emSet(o[0], cx.checked);
+          var d = $("emb");
+          if (!cx.checked && d && o[1].test((d.querySelector("iframe") || {}).src || "")) embedClose();
+          renderKeepScroll();
+        });
+        lb.appendChild(cx);
+        lb.appendChild(el("span", "", t("s." + o[0])));
+        dlg.appendChild(lb);
+        dlg.appendChild(el("p", "dim small", t("s." + o[0] + "Hint")));
+      });
       var nOff = Object.keys(offKeys).length;
       if (nOff) {
         dlg.appendChild(el("p", "dim small", t("s.offInfo", { n: nSongs(nOff), s: fmtSize(offSize()) })));
@@ -5689,7 +5804,7 @@
         renderAll();
         var tg = null;
         try {
-          if (window.parent && window.parent !== window && typeof window.parent.__orosTakeTarget === "function") tg = window.parent.__orosTakeTarget("music");
+          if (window.parent && window.parent !== window && typeof window.parent.__orosTakeTarget === "function") tg = (window.OrosAudioTabs && window.OrosAudioTabs.take()) || window.parent.__orosTakeTarget("music");   // AUDIO-1: or a tab hands over
         } catch (e) {}
         if (tg) openTarget(tg);
         // New or changed files in Files › Music since last time.

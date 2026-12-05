@@ -3,6 +3,12 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.72.00
+- **Deezer and Mixcloud in Music.** Music can now play Deezer songs, albums, playlists and podcasts and Mixcloud shows in each service's own player. Both are off until you turn them on in Music's settings. Search finds them without an account, and artist pages show `On Deezer`. Deezer plays whole songs when you are signed in at deezer.com in this browser, otherwise 30-second previews.
+
+## Version 9.71.00
+- **Radio and Podcasts are now tabs of Music.** One app for everything you listen to: the switch at the top of Music moves between `Music`, `Radio` and `Podcasts`, and what plays keeps playing. Your stations, shows and songs stay where they were. The old Radio and Podcasts icons, links and alarms open Music on their tab.
+
 ## Version 9.70.00
 - **YouTube and Spotify in Music.** Music can now play YouTube, YouTube Music and Spotify links in each service's own player. Both are off until you turn them on in Music's settings. YouTube can be private or use your own account in this browser (with Premium, no ads). Spotify plays whole songs when you are signed in at open.spotify.com, otherwise previews. Artist pages show `On YouTube` and `On Spotify`. YouTube is a Google service: while it is off, nothing is sent to Google, and it pauses when Music is hidden, as YouTube requires.
 

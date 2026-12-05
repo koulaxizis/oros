@@ -142,7 +142,11 @@
     }).catch(function () { return TOPICS; });
     var apps = getText("../apps.json").then(function (txt) {
       var d = JSON.parse(txt), seen = {};
-      var ids = (d && Array.isArray(d.apps) ? d.apps : []).filter(function (a) {
+      // AUDIO-1: page aliases (Radio, Podcasts: tabs of Music) keep their guides
+      var pages = (d && Array.isArray(d.aliases) ? d.aliases : []).filter(function (a) {
+        return a && a.page === true;
+      }).map(function (a) { return { id: a.id, type: "internal" }; });
+      var ids = (d && Array.isArray(d.apps) ? d.apps : []).concat(pages).filter(function (a) {
         return a && a.type === "internal";
       }).map(function (a) { return String(a.id || ""); }).filter(function (id) {
         if (!ID_RE.test(id) || seen[id]) return false;

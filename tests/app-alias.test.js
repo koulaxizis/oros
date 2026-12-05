@@ -25,7 +25,13 @@ test("aliases: well formed, never an app themselves, pointing at an internal app
     assert.ok(INTERNAL.has(a.to), a.id + " → " + a.to + " is not an internal app");
     assert.equal(typeof a.name, "string", a.id + " keeps its old English name (menu search)");
     if (a.target !== undefined) assert.ok(a.target && typeof a.target === "object" && !Array.isArray(a.target), a.id + " target");
-    assert.deepEqual(Object.keys(a).filter((k) => !["id", "name", "to", "target", "search", "searchOff"].includes(k)), [], a.id + " has only known keys");
+    assert.deepEqual(Object.keys(a).filter((k) => !["id", "name", "to", "target", "search", "searchOff", "page"].includes(k)), [], a.id + " has only known keys");
+    // AUDIO-1: a page alias is a tab of its host with its own page
+    if (a.page !== undefined) {
+      assert.equal(a.page, true, a.id + " page");
+      assert.equal(a.target && a.target.tab, a.id, a.id + " opens its own tab");
+      assert.ok(fs.existsSync(path.join(ROOT, a.id, "index.html")), a.id + "/index.html is its tab page");
+    }
     // merge 7: an alias may keep its own search provider in its old folder
     if (a.search !== undefined) {
       assert.match(a.search, /^[a-z0-9_-]+\.js$/, a.id + " search file");
@@ -63,6 +69,11 @@ test("aliases: the old folder only forwards (no app page left behind)", () => {
   for (const a of ALIASES) {
     const page = path.join(ROOT, a.id, "index.html");
     if (!fs.existsSync(page)) continue;
+    if (a.page === true) {
+      // AUDIO-1: a tab page stays, loads the tab switcher and has no solo page of its own
+      assert.ok(fs.readFileSync(page, "utf8").includes('src="../audiotabs.js'), a.id + "/index.html is a tab of " + a.to);
+      continue;
+    }
     const html = fs.readFileSync(page, "utf8");
     assert.ok(html.includes('"../?open=' + a.id + '"'), a.id + "/index.html forwards through the alias");
     assert.ok(!/<script src=/.test(html), a.id + "/index.html loads no app code");

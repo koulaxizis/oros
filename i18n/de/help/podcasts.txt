@@ -1,6 +1,8 @@
 # Podcasts
 Mit Podcasts folgst du deinen Lieblingssendungen, siehst neue Folgen, baust eine Warteschlange `Als Nächstes` auf und lädst Folgen herunter, um sie offline zu hören. Der Player läuft weiter, wenn du die App schließt.
 
+Podcasts ist ein Tab von [Musik](app:music): Der Umschalter oben wechselt zu `Musik` oder `Radio`, und die Folge läuft weiter.
+
 ## Erste Schritte
 Öffne `Entdecken`, suche einen Podcast und drück `Abonnieren`. Du kannst auch eine Adresse in `Adresse von Feed, Website, Apple Podcasts oder Spotify` einfügen und `Hinzufügen` drücken. Die Taste **+** oben (`Podcast hinzufügen`) bringt dich direkt dorthin.
 

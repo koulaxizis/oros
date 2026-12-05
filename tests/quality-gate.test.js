@@ -20,6 +20,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
+// apps.json apps plus page aliases (AUDIO-1: Radio, Podcasts keep their pages)
+const PAGE_IDS = () => require("../.github/qa/smoke.js").withPages(JSON.parse(read("apps.json"))).map((a) => a.id);
 const QA = require("../.github/qa/smoke.js");
 
 test("CI tooling is never part of the app", () => {
@@ -35,7 +37,7 @@ test("CI tooling is never part of the app", () => {
 
 test("baseline.json is sorted, unique and names real apps", () => {
   const b = JSON.parse(read(".github/qa/baseline.json"));
-  const ids = new Set(JSON.parse(read("apps.json")).apps.map((a) => a.id).concat(["shell"]));
+  const ids = new Set(PAGE_IDS().concat(["shell"]));
   const kinds = new Set(["error", "overflow", "help", "greek", "csp",
     "sync-throws", "sync-idempotent", "sync-diverge", "sync-loop", "sync-lost", "a11y"]);
   assert.deepEqual(b.entries, [...new Set(b.entries)].sort(), "sorted and unique");
@@ -139,7 +141,7 @@ test("a11y keeps only critical and serious, one entry per rule", () => {
 
 test("budget.json covers the precache and names real apps", () => {
   const b = JSON.parse(read(".github/qa/budget.json"));
-  const ids = new Set(JSON.parse(read("apps.json")).apps.map((a) => a.id));
+  const ids = new Set(PAGE_IDS());
   assert.ok(b.precache.bytes > 0, "precache budget recorded");
   for (const [id, v] of Object.entries(b.apps)) {
     assert.ok(ids.has(id), "unknown app in budget: " + id);

@@ -1,6 +1,8 @@
 # Radio
 Radio plays thousands of internet radio stations from around the world. Browse by country or genre, search by name, and keep your favourites. Music keeps playing even after you close the app.
 
+Radio is a tab of [Music](app:music): the switch above the bar moves to `Music` or `Podcasts`, and the station keeps playing.
+
 ## Getting started
 Radio opens on `Discover` with the top stations worldwide. Tap or click a station to play it. A player bar appears at the bottom with play/pause, the station's name, the sleep timer (☾), the station tools (⋯), stop (■) and a heart for favourites.
 
