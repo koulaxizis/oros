@@ -3092,7 +3092,7 @@ function start(){
   };
   try {
     if (window.parent && window.parent !== window && typeof window.parent.__orosTakeTarget === "function")
-      window.__orosOpenAt(window.parent.__orosTakeTarget("radio"));
+      window.__orosOpenAt((window.OrosAudioTabs && window.OrosAudioTabs.take()) || window.parent.__orosTakeTarget("radio"));   // AUDIO-1: or a tab hands over
   } catch (e) {}
   console.log("[radio] ready — v0.3 Wave 3 complete");
 }
