@@ -698,7 +698,12 @@
       return;
     }
     var house = houseNamed(typeof rq.house === "string" ? rq.house : "");
-    if (!house) { LY.toast(rq.house ? t("hs.noNamed", { n: String(rq.house).slice(0, 120) }) : t("au.noHouse")); fail("noHouse"); return; }
+    if (!house) {
+      LY.toast(rq.house ? t("hs.noNamed", { n: String(rq.house).slice(0, 120) }) : t("au.noHouse"));
+      // LY-G8: the house styles this device has, for the Assistant's (and Gate's) answer
+      done({ failed: 1, why: "noHouse", houses: LY.data().docs.filter(function (d) { return H.houseOf(d) && !M.needsNewer(d); }).slice(0, 20).map(function (d) { return LY.docTitle(d); }) });
+      return;
+    }
     if (rq.op === "rule") {
       var text = String(rq.text || "").trim().slice(0, MAX_OWN);
       if (!text) { fail("rule"); return; }

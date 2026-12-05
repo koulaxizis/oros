@@ -3238,6 +3238,7 @@
   // Publisher P3b: a book cover set up in Layout (layout/cover.js, the
   // deep link { cover }). The card names the pictures; the user opens
   // the Book cover window there, where everything stays editable.
+  var COVER_PIC = /\.(jpe?g|png|webp|gif)$/i;
   var COVER_SIZES = ["105x170", "120x190", "125x190", "130x200", "135x210", "140x210", "148x210", "150x230", "170x240", "210x297", "215x215"];
   var TOOL_COVER = {
     name: "book_cover",
@@ -3247,7 +3248,7 @@
       "and nothing is made before that, so say it is ready to open, never that the cover was made. " +
       "Pictures: front_picture is the attached picture for the front cover, logo the publisher's logo (it goes on the back cover " +
       "and the spine); give each as its number among the pictures of the user's latest message that has pictures (1 = the first " +
-      "one they attached there), or as its file name when you know it. " +
+      "one they attached there), as its file name when you know it, or as its path on the orOS disk (/internal/…, e.g. a picture in an orOS Drive folder or Claude's folders). " +
       "Ask for the title and the author when you don't have them; never invent an ISBN.",
     params: {
       type: "object",
@@ -3261,8 +3262,8 @@
         price: { type: "string", description: "The price as printed, with the currency (e.g. \u20ac14.90)." },
         pages: { type: "integer", description: "Number of pages (for the spine)." },
         trim: { type: "string", "enum": COVER_SIZES, description: "Trim size in mm, width x height (default 140x210)." },
-        front_picture: { type: "string", description: "The front cover picture: its number (1 = first picture of the latest message with pictures) or file name, or local:<root>/<path> in a local folder the owner opened for Claude." },
-        logo: { type: "string", description: "The publisher's logo picture: its number or file name." }
+        front_picture: { type: "string", description: "The front cover picture: its number (1 = first picture of the latest message with pictures) or file name, its path on the orOS disk (/internal/…), or local:<root>/<path> in a local folder the owner opened for Claude." },
+        logo: { type: "string", description: "The publisher's logo picture: its number or file name, or its path on the orOS disk (/internal/…)." }
       },
       required: ["title"]
     }
@@ -3294,8 +3295,17 @@
     if (pg > 0 && pg <= 5000) cv.pages = pg;
     var tr = COVER_SIZES.indexOf(args.trim) >= 0 ? args.trim : "140x210";
     cv.w = +tr.split("x")[0]; cv.h = +tr.split("x")[1];
-    function pic(v) { return typeof v === "number" && v >= 1 && v <= 20 ? String(Math.round(v)) : typeof v === "string" && /^local:/i.test(v.trim()) ? diskPath(v) : line(v, 120); }
+    // LY-G7: a picture on the orOS disk by its path (/internal/…, or as files_list shows it, Drive/<computer>/…)
+    function pic(v) {
+      if (typeof v === "number") return v >= 1 && v <= 20 ? String(Math.round(v)) : "";
+      var s = typeof v === "string" ? v.trim() : "";
+      if (/^local:/i.test(s)) return diskPath(s);
+      if (s.indexOf("/") >= 0 && COVER_PIC.test(s)) return diskPath(s.charAt(0) === "/" ? s : "/internal/" + s.replace(/^internal\//, ""));
+      return line(v, 120);
+    }
     var pics = { front: pic(args.front_picture), logo: pic(args.logo) };
+    if (args.front_picture != null && args.front_picture !== "" && !pics.front) return bad("front_picture must be a picture's number, its file name, its path on the orOS disk (/internal/…) or local:<root>/<path>.");
+    if (args.logo != null && args.logo !== "" && !pics.logo) return bad("logo must be a picture's number, its file name or its path on the orOS disk (/internal/…).");
     var view = [["title", title]];
     if (cv.sub) view.push(["sub", cv.sub]);
     if (cv.author) view.push(["author", cv.author]);

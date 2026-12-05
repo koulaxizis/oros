@@ -1550,6 +1550,19 @@ export function cancelPlan(pend, args, now) {
   }
   return { ids: out, asked: asked, other: other.filter((x) => busy.indexOf(x) < 0), busy: other.filter((x) => busy.indexOf(x) >= 0) };
 }
+// LY-G6 (Chris 2026-12-05 «Στείλε τα σφάλματα στο orOS», gap G6):
+// undo_change with orOS open. A question or change still waiting in the
+// box (a book_cover kept for a screen, delivered to a device's approvals
+// list but not run) is taken back here, as with orOS closed; a row a
+// device claimed (GATE-ONCE: it is running there) or was handed to run
+// is left alone. claimed: the ids of rows with a live claim.
+// → { pl (cancelPlan), rest: the ids that are not waiting (the device's own changes) }
+export function openUndoSplit(pend, args, now, claimed) {
+  const want = Array.isArray(args && args.ids) ? args.ids.map(String).slice(0, 20) : [];
+  const busy = (pend.busy || []).concat((Array.isArray(claimed) ? claimed : []).map((id) => ({ id, nb: (now || 0) + 1 })));
+  const pl = cancelPlan(Object.assign({}, pend, { busy }), { ids: want }, now);
+  return { pl, rest: pl.other };
+}
 // 7.44.00: a queued call that deletes items (an unlink deletes none);
 // the device asks the owner before it runs one (gate.js askQueued).
 export function isDeletion(name, a) {
@@ -3715,6 +3728,30 @@ export class GateBox {
     if (pl.busy.length) out.on_a_device_now = pl.busy.slice(0, 20);
     return { ok: true, c: JSON.stringify(out) };
   }
+  // LY-G6: undo_change with orOS open → { ans } when every id was a
+  // waiting one, else { args } with the ids left for the device and
+  // { pre } to add to its answer.
+  async undoWaiting(args, kRaw, now) {
+    if (!kRaw || !Array.isArray(args.ids) || !args.ids.length) return { args };
+    const q = await this.st.list({ prefix: "q:" }), claimed = [];
+    q.forEach((v, k) => { if (v && typeof v.cl === "string" && v.cl && typeof v.clt === "number" && now - v.clt < GATE_LIMITS.claimMs) claimed.push(k.slice(2)); });
+    const sp = openUndoSplit(await this.pending(kRaw, null), args, now, claimed);
+    let pre = null;
+    if (sp.pl.ids.length) {
+      const r = await sealText(kRaw, JSON.stringify({ how: "cancelled" }));
+      await this.keepResults(sp.pl.ids.map((id) => ({ id, r })));
+      await this.st.delete(sp.pl.ids.map((x) => "q:" + x));
+      this.qChanged();                               // GATE-INBOX: the question goes from every approvals list
+      pre = { cancelled: sp.pl.ids.length, ids: sp.pl.ids, note: "These were still waiting (a question for the owner or a change for a device) and are taken back; they will not run." };
+    }
+    if (sp.pl.busy.length) {
+      pre = pre || {};
+      pre.running_on_a_device = sp.pl.busy.slice(0, 20);
+      pre.running_note = "A device has taken these and may be running them now; they can't be cancelled. Look again in change_history (queued_results) in a few minutes; when one ran, undo_change undoes it like any change.";
+    }
+    if (!sp.rest.length) return pre ? { ans: { ok: sp.pl.ids.length > 0, c: JSON.stringify(pre) } } : { args };
+    return { args: Object.assign({}, args, { ids: sp.rest }), pre };
+  }
   async queueChange(name, args, kRaw, now, qidWant, note, hd) {
     const q = await this.st.list({ prefix: "q:" });
     if (q.size >= GATE_LIMITS.queue) return { ok: false, c: "Too many changes are waiting for orOS to open (" + GATE_LIMITS.queue + "). Ask the owner to open orOS." };
@@ -3985,6 +4022,13 @@ export class GateBox {
       const fl = await this.fileLink(args, await this.unwrapK(tok), String(request.headers.get("X-Gid") || ""), String(request.headers.get("X-Base") || ""), now, true);
       return jsonRes(200, rpcOk(id, toolText(fl.c, !fl.ok)));
     }
+    let undoPre = null;
+    if (p.name === "undo_change") {                 // LY-G6
+      const uw = await this.undoWaiting(args, await this.unwrapK(tok), Date.now());
+      if (uw.ans) return jsonRes(200, rpcOk(id, toolText(uw.ans.c, !uw.ans.ok)));
+      undoPre = uw.pre || null;
+      if (uw.args !== args) { for (const k of Object.keys(args)) delete args[k]; Object.assign(args, uw.args); }
+    }
     let ans = await this.ask(p.name, args);
     // DRV-FB (Chris 2026-11-29): the device that got it holds no orOS Drive folder
     if (ans && ans.ok === false && ans.c === "__nodrive") ans = await this.noDrive(p.name, args, tok, ans);
@@ -4087,6 +4131,8 @@ export class GateBox {
       const kRaw = await this.keyFromDevice();          // a link made before 5.80.00: wrap the key for it now
       if (kRaw) await this.wrapK(tok, kRaw, now);
     }
+    // LY-G6: what was taken back from the box goes with the device's answer
+    if (undoPre && typeof ans.c === "string") ans.c = "[Taken back from the waiting list: " + JSON.stringify(undoPre) + "]\n" + ans.c;
     if (!ans.ok) {
       const why = ans.e === "closed" ? "orOS is not open on the owner's gate device, or the gate is off. Ask the owner to open orOS." + tag :
                   ans.e === "timeout" && typeof ans.c === "string" ? ans.c.slice(0, 2000) :
