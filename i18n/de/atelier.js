@@ -521,6 +521,7 @@ orosPack("de", "atelier", {
  "fx.blur": "Unschärfe",
  "fx.color": "Farbe",
  "fx.curve": "Krümmung",
+ "fx.ol": "Kontur zusätzlich zum Effekt",
  "fx.dir": "Richtung",
  "fx.off": "Versatz",
  "fx.pad": "Ausdehnung",

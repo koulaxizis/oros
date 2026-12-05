@@ -18,7 +18,7 @@
 //   text:  tx, font (sans|serif|mono|fs_<fontsource id>; with ext.fam the
 //          stand-in), size (pt), b, i, u, caps, al l|c|r|j,
 //          lh (line height %), tr (tracking 1/1000 em),
-//          tfx (fx.normTextFx, omitted when "none"), cv (curve)
+//          tfx (fx.normTextFx, omitted when "none" without an outline ow/oc, TFX-OL), cv (curve)
 //   photo: adj (fx.normAdjust, omitted at identity), flt (preset id),
 //          flh / flv (flips); crop = designkit's custom fit
 //          (ix, iy, isc on the item)
@@ -243,7 +243,7 @@
       if (tr) o.tr = tr;
       if (a.tfx && typeof a.tfx === "object") {
         var tfx = FX.normTextFx(a.tfx);
-        if (tfx.type !== "none") o.tfx = tfx;
+        if (tfx.type !== "none" || tfx.ow > 0) o.tfx = tfx;   // TFX-OL: an outline alone keeps it
       }
       var cv = int(a.cv, -100, 100, 0);
       if (cv) o.cv = cv;

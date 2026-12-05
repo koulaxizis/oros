@@ -83,7 +83,8 @@
     replace: { kind: "doc", args: sel({ find: { t: "str", max: 500, req: 1 }, repl: { t: "str", max: 2000 }, cs: { t: "bool" }, word: { t: "bool" } }) },
     settext: { kind: "doc", args: sel({ text: { t: "str", max: 5000, req: 1 } }) },
     textstyle: { kind: "doc", args: sel({ font: { t: "font" }, size: num(2, 2000), c: { t: "color" }, bold: ONOFF, ital: ONOFF, under: ONOFF, caps: ONOFF,
-      align: oneOf(["", "l", "c", "r", "j"]), lh: int(70, 300), track: int(-200, 1000), effect: oneOf([""].concat(EFFECTS)), curve: int(-100, 100) }) },
+      align: oneOf(["", "l", "c", "r", "j"]), lh: int(70, 300), track: int(-200, 1000), effect: oneOf([""].concat(EFFECTS)), curve: int(-100, 100),
+      outline: { t: "color" }, outline_w: int(0, 100) }) },
     recolor: { kind: "doc", args: sel({ from: { t: "color", req: 1 }, to: { t: "color", req: 1 } }) },
     colors: { kind: "doc", args: sel({ fill: { t: "color" }, grad: { t: "color" }, ang: int(-360, 360), stroke: { t: "color" }, sw: num(0, 200) }) },
     photo: { kind: "doc", args: sel(PHOTO) },
@@ -125,7 +126,7 @@
   var GUIDE = "Atelier commands (elements are picked with ids, pages, what, has as described above; null or \"\" leaves a field as it is):\n" + [
     "replace: find → repl in texts and tables (cs = match case, word = whole words; repl \"\" removes)",
     "settext: the whole text of the picked text elements becomes `text` (pick them by ids)",
-    "textstyle: font (sans|serif|mono or a Fontsource id like fs_open_sans), size (pt), c (text colour #rrggbb), bold, ital, under, caps (on|off), align l|c|r|j, lh (line height % 70-300), track (letter spacing 1/1000 em), effect " + EFFECTS.join("|") + ", curve (-100..100, 0 = straight)",
+    "textstyle: font (sans|serif|mono or a Fontsource id like fs_open_sans), size (pt), c (text colour #rrggbb), bold, ital, under, caps (on|off), align l|c|r|j, lh (line height % 70-300), track (letter spacing 1/1000 em), effect " + EFFECTS.join("|") + " (none takes the effect away, the outline stays), outline (outline colour #rrggbb, goes WITH any effect, e.g. a shadow: one text, never stacked copies), outline_w (outline thickness 1-100, 0 = no outline; 30 when only outline is given), curve (-100..100, 0 = straight)",
     "recolor: every fill, outline, gradient end and table colour that is `from` becomes `to`",
     "colors: fill (a shape's fill, a text's colour, an icon's or line's colour), grad (second colour: a gradient from fill to grad at angle ang), stroke (outline colour), sw (outline width)",
     "photo: flt filter " + FILTERS.join("|") + " (mono = black and white), sliders " + ADJ.join(", ") + " (integers; fade, sepia, vignette, blur, sharpen 0..100, the rest -100..100), fit fit|fill, shape (the photo's mask " + SHAPES.join("|") + "), round (corners 0-100), flip h|v|none",
@@ -310,10 +311,16 @@
           if (st.lh !== null) setOpt(ax, "lh", st.lh, TEXT_DEF.lh);
           if (st.track !== null) setOpt(ax, "tr", st.track, 0);
           if (st.curve !== null) setOpt(ax, "cv", st.curve, 0);
-          if (st.effect === "none") delete ax.tfx;
-          else if (st.effect) {
-            var tfx = ax.tfx && typeof ax.tfx === "object" ? JSON.parse(JSON.stringify(ax.tfx)) : {};
-            tfx.type = st.effect;
+          // TFX-OL (Chris 2026-12-05): the outline goes with any effect, so
+          // "none" takes the effect away and keeps the outline
+          var tfx = ax.tfx && typeof ax.tfx === "object" ? JSON.parse(JSON.stringify(ax.tfx)) : { type: "none" };
+          if (st.effect) tfx.type = st.effect;
+          if (st.outline_w !== null && st.outline_w !== undefined) tfx.ow = st.outline_w;
+          else if (st.outline && !(tfx.ow > 0)) tfx.ow = 30;
+          if (st.outline) tfx.oc = st.outline;
+          if (tfx.type === "none" && !(tfx.ow > 0)) delete ax.tfx;
+          else if (st.effect || st.outline || (st.outline_w !== null && st.outline_w !== undefined)) {
+            if (!(tfx.ow > 0)) { delete tfx.ow; delete tfx.oc; }
             ax.tfx = tfx;
           }
         }
@@ -323,6 +330,7 @@
         if (ax.g) ["a", "b"].forEach(function (f) { if (lc(ax.g[f]) === st.from) ax.g[f] = st.to; });
         if (ax.tb) ["ac", "bf", "cf"].forEach(function (f) { if (lc(ax.tb[f]) === st.from) ax.tb[f] = st.to; });
         if (ax.tfx && lc(ax.tfx.color) === st.from) ax.tfx.color = st.to;
+        if (ax.tfx && ax.tfx.ow > 0 && lc(ax.tfx.oc) === st.from) ax.tfx.oc = st.to;
         break;
       case "colors":
         if (st.fill) {
@@ -863,7 +871,8 @@
           if (ax.b) e.bold = true;
           if (ax.i) e.italic = true;
           if (ax.al && ax.al !== "l") e.align = ax.al;
-          if (ax.tfx && ax.tfx.type) e.effect = ax.tfx.type;
+          if (ax.tfx && ax.tfx.type && ax.tfx.type !== "none") e.effect = ax.tfx.type;
+          if (ax.tfx && ax.tfx.ow > 0) e.outline = ax.tfx.oc + " " + ax.tfx.ow;
         }
         if (ax.k === "photo") {
           if (it.nm) e.file = it.nm;
