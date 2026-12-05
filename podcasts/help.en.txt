@@ -1,7 +1,7 @@
 # Podcasts
 Podcasts lets you follow your favourite shows, see new episodes, build an `Up next` queue and download episodes for listening offline. The player keeps going after you close the app.
 
-Podcasts is a tab of [Music](app:music): the switch at the top moves to `Music` or `Radio`, and the episode keeps playing.
+Podcasts is a tab of [Music](app:music): the switch at the top moves to `Music` or `Radio`, and the episode keeps playing. The first row of the settings (the gear), `Settings for`, leads to the settings of Music and Radio. The guide to the whole app starts at [Music](help:a/music).
 
 ## Getting started
 Open `Discover`, search for a podcast and press `Subscribe`. You can also paste an address into `Feed, website, Apple Podcasts or Spotify address` and press `Add`. The **+** button at the top (`Add podcast`) takes you straight there.
