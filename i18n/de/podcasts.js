@@ -179,8 +179,6 @@ orosPack("de", "podcasts", {
  "genre.1533": "Wissenschaft",
  "genre.1545": "Sport",
  "host.full": "Speicher voll: Podcast-Änderungen wurden nicht gespeichert.",
- "host.pause": "Pause: {t}",
- "host.play": "Abspielen: {t}",
  "idx.label": "Zu Buchstabe springen",
  "in.all": "Überall",
  "in.author": "Sprecher & Produzenten",
