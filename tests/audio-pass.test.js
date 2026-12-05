@@ -9,9 +9,9 @@ const fs = require("fs");
 const path = require("path");
 // AUDIO-1 K7b: stations through the launcher (oros-portable stream.go)
 const RADIO = fs.readFileSync(path.join(__dirname, "..", "radio", "radio.js"), "utf8");
-test("Radio plays through the launcher only in the installed orOS, with the station's own address", () => {
+test("Radio plays through the launcher only in the installed orOS, https only", () => {
   assert.match(RADIO, /if\(!\/\^http:\\\/\\\/\(localhost\|127\\\.0\\\.0\\\.1\):47800\$\/\.test\(o\)/);
-  assert.match(RADIO, /if\(st\.insecure && \/\^https:\\\/\\\/\/i\.test\(u\)\) u = "http:\/\/" \+ u\.slice\(8\);/);
+  assert.match(RADIO, /if\(!\/\^https:\\\/\\\/\/i\.test\(u\)\) return "";   \/\/ only https/);
   assert.match(RADIO, /w\.location\.origin \+ "\/__oros\/stream\?u=" \+ encodeURIComponent\(u\)/);
   // A station the launcher cannot pass on plays straight once more, unless the equalizer holds the sound
   assert.match(RADIO, /if\(passRetry\(\)\) return;\n[\s\S]*if\(vizRetry\(\)\) return;/);

@@ -670,8 +670,9 @@ function ensureHost(){
   // localhost:47800) stations play through the launcher's
   // /__oros/stream (oros-portable stream.go): orOS's own origin, so the
   // light show, the wallpaper's beat, the song titles from the stream
-  // and Music's equalizer read every station, and plain http stations
-  // play as they are. Never on the web, never through a cloud relay.
+  // and Music's equalizer read every station. Only https, never a
+  // private address (the launcher checks). Never on the web, never
+  // through a cloud relay.
   // A station the launcher cannot pass on plays straight once more
   // (passRetry), except after the equalizer took the sound into Web
   // Audio: a station that cannot be read would be silent there.
@@ -688,8 +689,7 @@ function ensureHost(){
   function passUrl(st){
     if(!pass.ok || !st || typeof st.url_resolved !== "string") return "";
     var u = st.url_resolved;
-    if(st.insecure && /^https:\/\//i.test(u)) u = "http://" + u.slice(8);   // the station's own address
-    if(!/^https?:\/\//i.test(u)) return "";
+    if(!/^https:\/\//i.test(u)) return "";   // only https (the launcher refuses the rest)
     return w.location.origin + "/__oros/stream?u=" + encodeURIComponent(u);
   }
   function passing(){ return (audio.getAttribute("src") || "").indexOf(w.location.origin + "/__oros/stream?") === 0; }
