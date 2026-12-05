@@ -6827,12 +6827,19 @@
           // GATE-FILES F3: written while orOS was closed, and the file changed
           // since: the text goes next to it as a conflict copy, nothing is replaced.
           if (GATE && a.__q === 1 && CF.writeConflict(a, { st: st, v: v })) return cfConflict(c, a, apps, x, p, 1);
-          var r = CF.planWrite(a, { st: st, v: v }, x.folders, Date.now());
+          // GATE-APPEND: append and edit work on the text the file has now
+          var addEdit = a.mode === "append" || a.mode === "edit";
+          var why2 = addEdit && st && !st.dir ? (CF.appendable(p) || ((st.size || 0) > CF.WRITE_BYTES ? "big" : "")) : "";
+          var txt = addEdit && st && !st.dir && !why2 ? cfBytes(x.fs, p).then(function (b) { return new TextDecoder("utf-8").decode(b); }, function () { return null; }) : Promise.resolve(null);
+          return txt.then(function (t) {
+          var r = CF.planWrite(a, { st: st, v: v, text: t }, x.folders, Date.now());
           if (!r.ok) return cfErr(r.err);
-          var name = p.slice(p.lastIndexOf("/") + 1), len = r.step.blob ? r.step.blob.size + " B" : a.text.length + " chars";   // GL-8: an upload
+          if (r.already) return { content: JSON.stringify({ applied: false, path: CF.show(p), version: v, note: "Already there: the file holds the key \"" + String(a.key).slice(0, 200) + "\", so nothing was added." }) };
+          var name = p.slice(p.lastIndexOf("/") + 1), len = r.step.blob ? r.step.blob.size + " B" : r.step.text.length + " chars";   // GL-8: an upload; GATE-APPEND: the whole new text
           var cards = [{ title: name, rows: [{ f: "folder", b: r.step.k === "make" ? "" : CF.show(p.slice(0, p.lastIndexOf("/"))), a: CF.show(p.slice(0, p.lastIndexOf("/"))) },
                                              { f: r.step.blob ? "size" : "text", b: r.step.k === "make" ? "" : (st.size || 0) + " B", a: len }] }];
           return cfApply(c, x, "write", [r.step], cards, [CF.show(p)]);
+          });
         });
       });
     });
