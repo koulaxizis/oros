@@ -1,7 +1,7 @@
 # Podcasts
 Mit Podcasts folgst du deinen Lieblingssendungen, siehst neue Folgen, baust eine Warteschlange `Als Nächstes` auf und lädst Folgen herunter, um sie offline zu hören. Der Player läuft weiter, wenn du die App schließt.
 
-Podcasts ist ein Tab von [Musik](app:music): Der Umschalter oben wechselt zu `Musik` oder `Radio`, und die Folge läuft weiter.
+Podcasts ist ein Tab von [Musik](app:music): Der Umschalter oben wechselt zu `Musik` oder `Radio`, und die Folge läuft weiter. Die erste Zeile der Einstellungen (das Zahnrad), `Einstellungen für`, führt zu den Einstellungen von Musik und Radio. Die Anleitung zur ganzen App beginnt bei [Musik](help:a/music).
 
 ## Erste Schritte
 Öffne `Entdecken`, suche einen Podcast und drück `Abonnieren`. Du kannst auch eine Adresse in `Adresse von Feed, Website, Apple Podcasts oder Spotify` einfügen und `Hinzufügen` drücken. Die Taste **+** oben (`Podcast hinzufügen`) bringt dich direkt dorthin.
@@ -96,3 +96,6 @@ Solange eine Folge geladen ist:
 - Bis zu 500 Podcasts.
 - Stille überspringen und Stimmverstärkung wirken nur, wenn der Browser den Ton lesen darf (Downloads oder Server, die es erlauben). Sonst bleiben sie aus.
 - Die gpodder-Synchronisierung verbindet sich direkt aus dem Browser, daher muss der Server Verbindungen von Webseiten erlauben (CORS). Wenn nicht, siehst du eine Meldung dazu; nutze dann die Dateien. Sie synchronisiert nur, solange orOS offen ist.
+
+## Equalizer und Aufwachen
+Der Equalizer von Musik (`Klang` in ihrem großen Player) spielt auch bei Folgen, wie die Stimmverstärkung: bei Downloads und bei Podcasts, die es erlauben. `Einstellungen` › `Equalizer` bringt dich dorthin. Auf der Seite eines Podcasts stellt `Mit der neuesten Folge aufwachen` einen Wecker in [Zeit](app:time), der seine neueste Folge spielt, wenn er klingelt, während orOS auf diesem Gerät offen ist.

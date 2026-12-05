@@ -92,6 +92,28 @@
     if (stationName && s.toLowerCase() === clean(stationName, 200).toLowerCase()) return "";
     return s;
   }
+  // AUDIO-1 K5: ListenBrainz for Radio. Opt-in in Radio's settings
+  // ("oros-radio-lb" = "1", this device) and only with Music's own
+  // ListenBrainz account (Music's host sends, music/lb.js): "playing
+  // now" when a station names a new song ("Artist - Title" only), and a
+  // listen for the song before once it played a minute or more (a live
+  // stream gives no length). lb.prev = { s, t } the song named last.
+  var lb = { prev: null };
+  function lbRadioOn(w) { try { return w.localStorage.getItem("oros-radio-lb") === "1"; } catch (e) { return false; } }
+  function lbRadio(w, now) {
+    var prev = lb.prev;
+    lb.prev = now ? { s: now.s, t: now.t } : null;
+    var H = w.__orosMusicHost;
+    if (!lbRadioOn(w) || !H || !H.api || typeof H.api.lbSend !== "function") return;
+    if (prev && Date.now() - prev.t >= 60000) {
+      var p = splitTitle(prev.s);
+      if (p.artist && p.title) H.api.lbSend("single", { t: p.title, a: p.artist }, prev.t);
+    }
+    if (now) {
+      var n = splitTitle(now.s);
+      if (n.artist && n.title) H.api.lbSend("playing_now", { t: n.title, a: n.artist });
+    }
+  }
   // "Artist - Title" → { artist, title } (the usual ICY shape).
   function splitTitle(s) {
     s = clean(s, LIM.title);
@@ -294,9 +316,10 @@
         var s2 = st();
         if (!s2 || !s2.current || s2.current.stationuuid !== uuid) return;
         title = cleanTitle(title || "", cur.name);
-        if (!title) { if (E.now && E.now.u === uuid) { E.now = null; notify(); } return; }
+        if (!title) { if (E.now && E.now.u === uuid) { E.now = null; lbRadio(w, null); notify(); } return; }
         if (!E.now || E.now.u !== uuid || E.now.s !== title) {
           E.now = { u: uuid, s: title, t: Date.now(), via: E.method[uuid] };
+          lbRadio(w, E.now);
           writeHist(historyAdd(readHist(), { t: Date.now(), u: uuid, n: cur.name, s: title }));
           notify();
         }
@@ -395,7 +418,7 @@
       h.api.subscribe(function () {
         var s = h.api.getState();
         var uuid = s.current ? s.current.stationuuid : "";
-        if (uuid !== E.uuid) { E.uuid = uuid; E.now = null; notify(); }
+        if (uuid !== E.uuid) { E.uuid = uuid; E.now = null; lbRadio(w, null); notify(); }
         if (E.rec && E.rec.st.stationuuid !== uuid) recStop("station");
         if (s.playing) startPolling(); else stopPolling();
       });
@@ -535,7 +558,7 @@
 
   var api = {
     LIM: LIM, clean: clean, fadeVolume: fadeVolume, fadeIn: fadeIn, fadeLength: fadeLength,
-    scanIcy: scanIcy, cleanTitle: cleanTitle, splitTitle: splitTitle, icecastStatusUrl: icecastStatusUrl, mountOf: mountOf,
+    scanIcy: scanIcy, lbRadio: lbRadio, cleanTitle: cleanTitle, splitTitle: splitTitle, icecastStatusUrl: icecastStatusUrl, mountOf: mountOf,
     parseIcecast: parseIcecast, historyAdd: historyAdd, recExt: recExt, recPath: recPath, nextAt: nextAt,
     fmtBytes: fmtBytes, fmtClock: fmtClock,
     normWakeStation: normWakeStation, normWake: normWake, mergeWake: mergeWake,

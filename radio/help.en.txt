@@ -1,7 +1,7 @@
 # Radio
 Radio plays thousands of internet radio stations from around the world. Browse by country or genre, search by name, and keep your favourites. Music keeps playing even after you close the app.
 
-Radio is a tab of [Music](app:music): the switch above the bar moves to `Music` or `Podcasts`, and the station keeps playing.
+Radio is a tab of [Music](app:music): the switch above the bar moves to `Music` or `Podcasts`, and the station keeps playing. The gear (`Radio settings`) at the right of the bar shows your favourite and recent stations, `Import stations`, `Clear recent stations` and `Clear saved station lists`; its first row, `Settings for`, leads to the settings of Music and Podcasts. The guide to the whole app starts at [Music](help:a/music).
 
 ## Getting started
 Radio opens on `Discover` with the top stations worldwide. Tap or click a station to play it. A player bar appears at the bottom with play/pause, the station's name, the sleep timer (☾), the station tools (⋯), stop (■) and a heart for favourites.
@@ -81,3 +81,6 @@ Your favourites and wake-up stations sync between your devices through [orOS syn
 - Recording downloads the stream a second time while it runs, so it uses double the data. Playlist-style streams (HLS) can't be recorded.
 - A wake-up station only plays if orOS is open when the alarm rings, and the browser may keep the sound muted until you touch the page.
 - orOS only plays stations over an encrypted (https) connection. A station listed with a plain http address is tried over https; if it doesn't answer there, `Unencrypted (http) stream only, not played` shows. An unencrypted stream would make the page insecure, and the installed app would then show the browser's address bar.
+
+## Find the song, ListenBrainz
+When a station names the song it plays, `Find this song in Music` under ⋯ searches Music for it. In the settings (the gear), `Send the songs stations name to ListenBrainz` sends them with the ListenBrainz account you set in Music: "playing now" at once, and a listen once a song played a minute. It is off until you turn it on.

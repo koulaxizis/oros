@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "9.77.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "9.80.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -13679,13 +13679,29 @@
     if (window.orosSync && typeof window.orosSync.markDirty === "function") {
       window.orosSync.markDirty();
     }
-    if (!rangOnPhone) { alarmNotify(due); alarmRadio(due); }
+    if (!rangOnPhone) { alarmNotify(due); alarmRadio(due); alarmAudio(due); }
   }
   // W42 — "wake up to a station": Radio keeps { alarmId: { m, st } } in
   // its slice (oros-radio-data .wake, st null = removed). Radio's engine
   // (radio/tools.js, in this window once Radio was opened) plays it in
   // place with a fade-in; otherwise the Radio app opens and plays it
   // (sessionStorage "oros-radio-wake" asks for the fade-in).
+  // AUDIO-1 K5: "wake up to a playlist / the newest episode" (set in
+  // Music or Podcasts, audiotabs.js wakeDlg). Kept on this device only in
+  // "oros-audio-wake" { alarmId: { app, target } }: the tab opens and
+  // plays it; a once alarm's entry goes once it rang.
+  function alarmAudio(a) {
+    try {
+      var map = JSON.parse(localStorage.getItem("oros-audio-wake") || "null");
+      var w = map && typeof map === "object" ? map[a.id] : null;
+      if (!w || (w.app !== "music" && w.app !== "podcasts") || !w.target || typeof w.target !== "object") return;
+      if (a.repeat !== "daily") { delete map[a.id]; localStorage.setItem("oros-audio-wake", JSON.stringify(map)); }
+      var t = w.app === "music"
+        ? (typeof w.target.pl === "string" ? { pl: w.target.pl, play: true } : null)
+        : (typeof w.target.show === "string" ? { show: w.target.show, latest: true } : null);
+      if (t && typeof window.__orosOpenAt === "function") window.__orosOpenAt(w.app, t);
+    } catch (e) {}
+  }
   function alarmRadio(a) {
     try {
       var r = JSON.parse(localStorage.getItem("oros-radio-data") || "null");

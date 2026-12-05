@@ -1,7 +1,7 @@
 # Music
 Music plays the songs on your device, in the way you know from the big streaming apps: Home, Search, Your library, albums, artists, playlists, Liked songs and a queue with shuffle and repeat. The player keeps going after you close the app.
 
-`Music`, `Radio` and `Podcasts` are one app: the switch at the top of the window moves between the three tabs. What plays keeps playing when you switch. The old Radio and Podcasts icons, links and alarms open Music on their tab.
+`Music`, `Radio` and `Podcasts` are one app: the switch at the top of the window moves between the three tabs. What plays keeps playing when you switch. The old Radio and Podcasts icons, links and alarms open Music on their tab. The gear opens the settings; its first row, `Settings for`, leads to the settings of Radio and Podcasts as well. `Search` also finds your favourite stations and your podcasts, with two buttons to search the station directory and the podcast catalogues for the same words. Radio and Podcasts have their own pages in this guide: [Radio](help:a/radio) and [Podcasts](help:a/podcasts).
 
 ## Getting started
 Press **+** at the top (`Add music`) and choose `Add songs` or `Add a folder`, or drop music files on the window. The files are copied to `Files › Music` on the orOS disk, so they play without a connection. With Vault Drive on, they reach your other devices too. Music reads MP3, M4A/AAC, FLAC, Ogg/Opus, WAV and WebM files.
@@ -78,7 +78,7 @@ Both are off until you turn them on in the settings (⚙). YouTube is a Google s
 - **YouTube and YouTube Music**: choose `On, private (without my account)` (through youtube-nocookie.com) or `On, with my YouTube account in this browser` (through youtube.com: with YouTube Premium it plays without ads). Then paste the address of a video, a playlist or a YouTube Music album (its `Share` link) into `Search`, or press **+** › `Link from YouTube, Spotify, Deezer, Mixcloud, Bandcamp or SoundCloud`. It plays in YouTube's own player, docked above the player bar.
 - In a playlist or your liked songs, the YouTube videos play one after the other; `Next video` skips one.
 - YouTube's rules allow no background play and no sound without the picture: the video stays in view and pauses when Music is hidden, minimised or in another tab. It is not in the queue, has no equalizer and does not play offline. Ads appear as YouTube decides.
-- **Finding**: without a key, typing a name in `Search` finds the YouTube videos of songs and the YouTube playlists of albums that Wikidata lists under that name, and the artist's channel that Wikidata or MusicBrainz knows (MusicBrainz with `Artist pages online` on). Many songs, Greek ones above all, are not listed there: paste their YouTube link, or use your own key (below). An artist's page shows `On YouTube` when MusicBrainz knows their channel.
+- **Finding**: without a key, typing a name in `Search` finds the YouTube videos of songs and the YouTube playlists of albums that Wikidata lists under that name, and the artist's channel that Wikidata or MusicBrainz knows. Many songs, Greek ones above all, are not listed there: paste their YouTube link, or use your own key (below). An artist's page shows `On YouTube` when MusicBrainz knows their channel.
 - **Spotify**: turn on `Spotify player`, then paste a Spotify song, album, playlist, artist or podcast link, or tap `On Spotify` on an artist's page. Sign in at open.spotify.com in the same browser to hear whole songs (Free or Premium); otherwise Spotify plays 30-second previews. In installed orOS and on the USB stick, Spotify may play previews only.
 - Google (YouTube) and Spotify see what you play and your IP address, as on their own sites. Likes and playlists with these links travel to your other devices; each device has its own switches.
 
@@ -188,3 +188,6 @@ Music can also be installed as its own app, orOS Music, with its own icon and wi
 
 ## Keys
 Space plays or pauses, ← and → move 10 seconds, Shift+← and Shift+→ go to the previous or next song, S turns shuffle on or off, R changes repeat and L likes the song.
+
+## Speed, equalizer and waking up
+`Speed` in the full player plays songs from 0.5× to 2× without changing the pitch; it is kept on this device. The equalizer under `Sound` also plays on podcast episodes, where their audio may be read. On a playlist's ⋯ button, `Wake up to this playlist` sets an alarm in [Time](app:time) that plays the playlist when it rings while orOS is open on this device.

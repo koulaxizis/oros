@@ -1631,6 +1631,9 @@
   // | "custom", g [10 dB] }, xf crossfade seconds (0 = off, up to 12),
   // gap preload the next song (gapless), rg "off"|"auto"|"track"|
   // "album", pre dB added to ReplayGain (-6 … +6).
+  // AUDIO-1 K5: playback speeds of the full player; anything else is 1.
+  var RATES = [0.5, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+  function normRate(r) { r = +r; return RATES.indexOf(r) >= 0 ? r : 1; }
   function normSound(o) {
     o = o && typeof o === "object" ? o : {};
     var e = o.eq && typeof o.eq === "object" ? o.eq : {};
@@ -1849,6 +1852,7 @@
     words: words, matches: matches, resolver: resolver, refOf: refOf, itemOf: itemOf, isRemote: isRemote, isServer: isServer, embedUrl: embedUrl, isEmbed: isEmbed, embedKind: embedKind, bcParse: bcParse, scParse: scParse, scBare: scBare, scOembedUrl: scOembedUrl, nameSlugs: nameSlugs, nameOk: nameOk, nameMore: nameMore, sameName: sameName, wdFindUrl: wdFindUrl, wdHits: wdHits, wdClaimsUrl: wdClaimsUrl, wdEmbedIds: wdEmbedIds, wdYtMedia: wdYtMedia, bcBand: bcBand, embedSrc: embedSrc, ytUrl: ytUrl, spUrl: spUrl, ytOembedUrl: ytOembedUrl, spOembedUrl: spOembedUrl, ytParse: ytParse, spParse: spParse, ytBare: ytBare, spBare: spBare, spList: spList, dzUrl: dzUrl, mcUrl: mcUrl, dzApiUrl: dzApiUrl, mcApiUrl: mcApiUrl, dzParse: dzParse, mcParse: mcParse, dzBare: dzBare, mcBare: mcBare, dzSearchUrl: dzSearchUrl, mcSearchUrl: mcSearchUrl, dzSearchParse: dzSearchParse, mcSearchParse: mcSearchParse, dzList: dzList, ytOrigin: ytOrigin, ytEvent: ytEvent, ytCommand: ytCommand, ytRun: ytRun, ytKeyOk: ytKeyOk, ytSearchUrl: ytSearchUrl, ytSearchParse: ytSearchParse, embedHeight: embedHeight, embedGrows: embedGrows, addPlay: addPlay, fmtTime: fmtTime,
     byTrackNo: byTrackNo, collator: collator,
     parseLrc: parseLrc, lrcAt: lrcAt, lrclibPick: lrclibPick,
+    RATES: RATES, normRate: normRate,
     EQ_HZ: EQ_HZ, EQ_PRESETS: EQ_PRESETS, SLEEP_MIN: SLEEP_MIN, normSound: normSound, rgFactor: rgFactor, eqPreamp: eqPreamp,
     fadeOut: fadeOut, fadeIn: fadeIn, jmTrackId: jmTrackId, jmFreshAudio: jmFreshAudio, failStep: failStep, DL: DL, canKeep: canKeep, dlLine: dlLine, normStats: normStats, addStat: addStat, STAT: STAT
   };

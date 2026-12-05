@@ -108,7 +108,7 @@
       "ep.sxe": "S{s} · E{e}", "ep.e": "E{e}", "ep.downloaded": "Downloaded", "ep.more": "More actions",
       "f.all": "All", "f.unplayed": "Unplayed", "f.progress": "In progress", "f.played": "Played", "f.dl": "Downloaded",
       "sort.new": "Newest first", "sort.old": "Oldest first", "more.eps": "Show more",
-      "show.settings": "Podcast settings", "show.unsub": "Unsubscribe", "show.unsubQ": "Unsubscribe from “{t}”? Its downloads are deleted too.",
+      "show.settings": "Podcast settings", "show.wake": "Wake up to the newest episode", "wake.label": "Podcasts: {s}", "show.unsub": "Unsubscribe", "show.unsubQ": "Unsubscribe from “{t}”? Its downloads are deleted too.",
       "show.allPlayed": "Mark all as played", "show.site": "Website", "show.support": "Support the show",
       "show.n": "{n} episodes", "show.updated": "Updated {d}",
       "set.speed": "Speed", "set.speedDef": "Default ({v}×)", "set.skA": "Skip the first", "set.skB": "Skip the last",
@@ -191,7 +191,7 @@
       "sh.done": "Playing in random order: {n} more in Up next.", "sh.one": "Playing a random episode.", "idx.label": "Jump to a letter",
       "set.notify": "Tell me about new episodes", "toast.ntfOn": "You will get a notice when a new episode comes out.",
       "ep.todo": "Listen later (To-Do)", "ep.noteAt": "Note at {t}", "ep.note": "Write a note", "show.reader": "Follow the site in Reader",
-      "s.sil": "Skip silence", "s.vb": "Voice boost",
+      "s.sil": "Skip silence", "s.vb": "Voice boost", "s.eq": "Equalizer", "s.eqNote": "The equalizer is the one of Music: when it is on, it plays on episodes too (downloads and podcasts that allow it, like the effects above).",
       "fx.note": "Skip silence plays quiet stretches faster; voice boost evens out the volume and makes voices clearer. They work on downloaded episodes and on podcasts whose server lets the browser read the audio; for the others they stay off.",
       "fx.saved": "Silence skipped: {t} saved", "fx.savedS": "Silence skipped: {n} s saved",
       "fx.blocked": "This podcast's server does not let the browser process its audio, so skip silence and voice boost are off for it. Download the episode to use them.",
@@ -238,7 +238,7 @@
       "ep.sxe": "Σ{s} · Ε{e}", "ep.e": "Ε{e}", "ep.downloaded": "Κατεβασμένο", "ep.more": "Περισσότερες ενέργειες",
       "f.all": "Όλα", "f.unplayed": "Μη ακουσμένα", "f.progress": "Σε εξέλιξη", "f.played": "Ακουσμένα", "f.dl": "Κατεβασμένα",
       "sort.new": "Νεότερα πρώτα", "sort.old": "Παλαιότερα πρώτα", "more.eps": "Περισσότερα",
-      "show.settings": "Ρυθμίσεις podcast", "show.unsub": "Διαγραφή συνδρομής", "show.unsubQ": "Διαγραφή της συνδρομής στο «{t}»; Σβήνονται και οι λήψεις του.",
+      "show.settings": "Ρυθμίσεις podcast", "show.wake": "Ξύπνα με το νεότερο επεισόδιο", "wake.label": "Podcasts: {s}", "show.unsub": "Διαγραφή συνδρομής", "show.unsubQ": "Διαγραφή της συνδρομής στο «{t}»; Σβήνονται και οι λήψεις του.",
       "show.allPlayed": "Όλα ως ακουσμένα", "show.site": "Ιστότοπος", "show.support": "Στήριξε την εκπομπή",
       "show.n": "{n} επεισόδια", "show.updated": "Ενημέρωση {d}",
       "set.speed": "Ταχύτητα", "set.speedDef": "Προεπιλογή ({v}×)", "set.skA": "Παράλειψη αρχής", "set.skB": "Παράλειψη τέλους",
@@ -321,7 +321,7 @@
       "sh.done": "Παίζει σε τυχαία σειρά: άλλα {n} στο «Επόμενα».", "sh.one": "Παίζει ένα τυχαίο επεισόδιο.", "idx.label": "Μετάβαση σε γράμμα",
       "set.notify": "Ειδοποίηση για νέα επεισόδια", "toast.ntfOn": "Θα ειδοποιείσαι όταν βγαίνει νέο επεισόδιο.",
       "ep.todo": "Άκου αργότερα (To-Do)", "ep.noteAt": "Σημείωση στο {t}", "ep.note": "Σημείωση", "show.reader": "Ο ιστότοπος στον Αναγνώστη",
-      "s.sil": "Παράλειψη σιωπής", "s.vb": "Ενίσχυση φωνής",
+      "s.sil": "Παράλειψη σιωπής", "s.vb": "Ενίσχυση φωνής", "s.eq": "Ισοσταθμιστής", "s.eqNote": "Ο ισοσταθμιστής είναι αυτός της Μουσικής: όταν είναι ανοιχτός, παίζει και στα επεισόδια (λήψεις και podcasts που το επιτρέπουν, όπως τα εφέ πιο πάνω).",
       "fx.note": "Η παράλειψη σιωπής παίζει πιο γρήγορα τα σημεία χωρίς ήχο· η ενίσχυση φωνής εξισώνει την ένταση και κάνει τις φωνές πιο καθαρές. Λειτουργούν στα κατεβασμένα επεισόδια και στα podcasts που ο διακομιστής τους επιτρέπει στον browser να διαβάσει τον ήχο· στα υπόλοιπα μένουν κλειστές.",
       "fx.saved": "Παράλειψη σιωπής: κέρδισες {t}", "fx.savedS": "Παράλειψη σιωπής: κέρδισες {n} δευτ.",
       "fx.blocked": "Ο διακομιστής αυτού του podcast δεν επιτρέπει στον browser να επεξεργαστεί τον ήχο του, οπότε η παράλειψη σιωπής και η ενίσχυση φωνής είναι κλειστές εδώ. Κατέβασε το επεισόδιο για να τις χρησιμοποιήσεις.",
@@ -1132,6 +1132,10 @@
     if (rec && rec.show.link) btns.appendChild(button(t("show.site"), "txt-btn", function () { openLink(rec.show.link); }));
     if (rec && C.safeUrl(rec.show.link) && openAt()) btns.appendChild(button(t("show.reader"), "txt-btn", function () { openAt()("feeds", { add: { url: C.safeUrl(rec.show.link) } }); }));
     if (rec && rec.show.funding && rec.show.funding[0]) btns.appendChild(button(rec.show.funding[0].label || t("show.support"), "txt-btn", function () { openLink(rec.show.funding[0].url); }));
+    // AUDIO-1 K5: wake up to the newest episode of this podcast
+    if (window.OrosAudioTabs) btns.appendChild(button(t("show.wake"), "txt-btn", function () {
+      window.OrosAudioTabs.wakeDlg({ cls: "form-dlg", title: t("show.wake"), label: t("wake.label", { s: s.title }), spec: { app: "podcasts", target: { show: sid } }, done: showToast });
+    }));
     btns.appendChild(button(t("show.unsub"), "txt-btn danger", function () { unsubscribe(sid); }));
     info.appendChild(btns);
     head.appendChild(info);
@@ -1832,6 +1836,19 @@
   function openTarget(x) {
     // { find: true }: the single app's "Find a podcast" shortcut.
     if (x && typeof x === "object" && x.find === true) { setTab("find"); return; }
+    // AUDIO-1 K4: { settings } from another tab's settings; { q } from
+    // Music's search ("Search podcasts for …").
+    // AUDIO-1 K5: { show, latest } = a wake-up alarm with the newest episode
+    if (x && typeof x === "object" && x.latest === true && typeof x.show === "string") { wakeLatest(x.show); return; }
+    if (x && typeof x === "object" && x.settings === true) { if (H && !document.querySelector("dialog[open]")) settingsDlg(); return; }
+    if (x && typeof x === "object" && typeof x.q === "string") {
+      var qq = x.q.replace(/\s+/g, " ").trim().slice(0, 100);
+      setTab("find");
+      if (!qq) return;
+      if (C.prefOf(D(), "search") !== "none") search(qq);
+      else { var qi = $("q"); if (qi) qi.value = qq; }
+      return;
+    }
     // { openFile: { token } }: a file from the system's "Open with"
     // (shell fileopen.js), taken once: an .orospodcasts bundle goes to
     // the orOS file flow (recFile), anything else to the OPML import.
@@ -2764,6 +2781,7 @@
     var d = D();
     var dlg = makeDialog("pc-set", "form-dlg");
     dlg.appendChild(el("div", "dlg-title", t("s.title")));
+    if (window.OrosAudioTabs) dlg.appendChild(window.OrosAudioTabs.settingsNav());   // AUDIO-1 K4
     var form = el("div", "form");
     var spd = select(t("set.speed"), C.SPEEDS.map(function (v) { return [v, v + "×"]; }), C.prefOf(d, "spd"));
     var secs = [5, 10, 15, 20, 30, 45, 60, 90, 120];
@@ -2784,6 +2802,9 @@
     var sil = chk(t("s.sil"), C.prefOf(d, "sil"));
     var vb = chk(t("s.vb"), C.prefOf(d, "vb"));
     form.appendChild(el("p", "dim small", t("fx.note")));
+    // AUDIO-1 K5: Music's equalizer plays on episodes too.
+    form.appendChild(el("p", "dim small", t("s.eqNote")));
+    if (window.OrosAudioTabs) form.appendChild(button(t("s.eq"), "txt-btn", function () { dlg.close(); window.OrosAudioTabs.go("music", { sound: true }); }));
     form.appendChild(el("p", "dim small", NET.relayAvailable() ? t("s.relay") : t("s.noRelay")));
     if (G) form.appendChild(button(t("g.open"), "txt-btn", function () { dlg.close(); gpodderDlg(); }));
     if (G) form.appendChild(button(t(piCreds ? "pi.openOn" : "pi.open"), "txt-btn", function () { dlg.close(); piDlg(); }));
@@ -3218,6 +3239,16 @@
   // target { show } or { show, ep }. Opens the show's page and, for
   // an episode, its notes. Unknown ids, the app not attached yet, or
   // a dialog open → no-op.
+  function wakeLatest(sid) {
+    if (!H || !C.findShow(D(), sid)) return;
+    var go = function () {
+      var rec = feeds[sid], best = null;
+      ((rec && rec.eps) || []).forEach(function (e) { if (e && (!best || (e.pub || 0) > (best.pub || 0))) best = e; });
+      openShow(sid);
+      if (best && metaOf(best.id)) { var st = H.getState(); if (!(st.cur && st.cur.id === best.id && st.playing)) playEp(best.id); }
+    };
+    refresh(true, sid).then(go, go);
+  }
   function openSearchTarget(t) {
     if (!H || !t || typeof t.show !== "string" || document.querySelector("dialog[open]")) return;
     if (!C.findShow(D(), t.show)) return;

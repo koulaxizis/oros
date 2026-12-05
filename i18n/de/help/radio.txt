@@ -1,7 +1,7 @@
 # Radio
 Radio spielt Tausende Internetradiosender aus aller Welt. Stöbere nach Land oder Genre, suche nach Namen und behalte deine Favoriten. Die Musik läuft weiter, auch wenn du die App schließt.
 
-Radio ist ein Tab von [Musik](app:music): Der Umschalter über der Leiste wechselt zu `Musik` oder `Podcasts`, und der Sender läuft weiter.
+Radio ist ein Tab von [Musik](app:music): Der Umschalter über der Leiste wechselt zu `Musik` oder `Podcasts`, und der Sender läuft weiter. Das Zahnrad (`Radio-Einstellungen`) rechts in der Leiste zeigt deine Lieblings- und zuletzt gehörten Sender, `Sender importieren`, `Zuletzt gehörte Sender löschen` und `Gespeicherte Senderlisten löschen`; seine erste Zeile, `Einstellungen für`, führt zu den Einstellungen von Musik und Podcasts. Die Anleitung zur ganzen App beginnt bei [Musik](help:a/music).
 
 ## Erste Schritte
 Radio öffnet mit `Entdecken` und den Top-Sendern weltweit. Tippe oder klicke auf einen Sender, um ihn abzuspielen. Unten erscheint eine Player-Leiste mit Play/Pause, dem Namen des Senders, dem Sleep-Timer (☾), den Sender-Tools (⋯), Stopp (■) und einem Herz für Favoriten.
@@ -76,3 +76,6 @@ Deine Favoriten und Wecksender werden über die [orOS-Synchronisierung](help:t/s
 - Eine Aufnahme lädt den Stream während sie läuft ein zweites Mal, braucht also doppelt so viele Daten. Playlist-Streams (HLS) lassen sich nicht aufnehmen.
 - Ein Wecksender spielt nur, wenn orOS offen ist, während der Wecker klingelt, und der Browser hält den Ton eventuell stumm, bis du die Seite berührst.
 - orOS spielt Sender nur über eine verschlüsselte (https) Verbindung. Ein Sender mit einfacher http-Adresse wird über https versucht; antwortet er dort nicht, erscheint `Nur unverschlüsselter (http) Stream, wird nicht abgespielt`. Ein unverschlüsselter Stream würde die Seite unsicher machen, und die installierte App würde dann die Adressleiste des Browsers zeigen.
+
+## Den Song finden, ListenBrainz
+Wenn ein Sender den Song nennt, den er spielt, sucht `Diesen Song in Musik finden` unter ⋯ ihn in Musik. In den Einstellungen (das Zahnrad) sendet `Die Songs, die Sender nennen, an ListenBrainz senden` sie mit dem ListenBrainz-Konto, das du in Musik eingerichtet hast: „läuft gerade“ sofort und ein Hören, wenn ein Song eine Minute lief. Es ist aus, bis du es einschaltest.
