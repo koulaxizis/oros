@@ -92,6 +92,9 @@ export const GATE_LIMITS = {
   cqrChars: 12000,               // GATE-DUP: one change's sealed outcome (the device keeps up to 6000 characters of its answer)
   // GATE-LINK: files_link (and thumbs) ask the open device for a file the copy does not have yet
   flinkMs: 20000,
+  // GATE-PIPE (Chris 2026-12-05): a link whose file comes straight from the open device
+  pipeBytes: 20 * 1048576,
+  pipeIdleMs: 20000,              // no frame for this long: the download stops
   thumbLinks: 6,
   // GATE-FILES F2: Claude's folders while orOS is closed
   fshN: 48,                      // FSH-1: shards of one file index (each at most fidxChars, one per message)
@@ -644,7 +647,7 @@ export const TOOLS = [
   ,
   {
     name: "files_link",
-    description: "A one-time download link (15 minutes, one download) for a file in Claude's folders on the orOS disk, made from the owner's sealed copy of those folders (it works with orOS closed; the answer says of when). Use it for PDFs, images, audio, video and other files a tool answer cannot carry: fetch the link with curl or similar. Paths are as files_list shows them. Files not in the copy (too big, media, over the owner's quota) have no link.",
+    description: "A one-time download link (15 minutes, one download) for a file in Claude's folders on the orOS disk, made from the owner's sealed copy of those folders (it works with orOS closed; the answer says of when). Use it for PDFs, images, audio, video and other files a tool answer cannot carry: fetch the link with curl or similar. Paths are as files_list shows them. With orOS open, a file not in the copy gets a link from the open device (through Dropbox, or, when Dropbox can't share it, straight through orOS Gate up to 20 MB: download it while orOS stays open); with orOS closed, files not in the copy (too big, media, over the owner's quota) have no link.",
     inputSchema: {
       type: "object",
       properties: {
@@ -1946,6 +1949,15 @@ export function liveResult(row, r) {
 }
 // GATE-LINK: one index entry the open device made for a link → the entry, or null
 export const FLINK_BYTES = 64 * 1048576;
+// GATE-PIPE: the device's __fpre answer → { p, s, v } for the asked path, or null
+export function pipeEntry(c, path) {
+  let o = null;
+  try { o = JSON.parse(String(c || "")); } catch (e) { return null; }
+  if (!o || typeof o !== "object" || Array.isArray(o) || !Number.isInteger(o.s) || o.s < 1 || o.s > GATE_LIMITS.pipeBytes || !/^[0-9a-f]{16}$/.test(String(o.v || ""))) return null;
+  const p = filePath(o.p);
+  if (!p || p !== filePath(path)) return null;
+  return { p: p, s: o.s, v: o.v };
+}
 export function flinkEntry(raw, want) {
   let o = null;
   try { o = typeof raw === "string" ? JSON.parse(raw) : null; } catch (e) { o = null; }
@@ -2835,6 +2847,9 @@ export class GateBox {
   }
 
   async webSocketMessage(ws, msg) {
+    if (typeof msg !== "string") {                    // GATE-PIPE: a file a download link asked for
+      if (this.pipes && this.pipes.size) { const a = attOf(ws); a.lt = Date.now(); setAtt(ws, a); this.pipeChunk(ws, msg); return; }
+    }
     if (msg === "ping") { const a = attOf(ws); a.lt = Date.now(); setAtt(ws, a); try { ws.send("pong"); } catch (e) {} return; }
     if (msg === "v0" || msg === "v1") {             // the device's screen: shown or hidden
       const a = attOf(ws), was = a.v; a.v = msg === "v1" ? 1 : 0; a.vt = a.lt = Date.now(); setAtt(ws, a);
@@ -2885,6 +2900,7 @@ export class GateBox {
     if (o && Array.isArray(o.cqd) && o.r === undefined) { await this.askSeen(ws, o.cqd, "dl"); return; }
     if (o && Array.isArray(o.cqs) && o.r === undefined) { await this.askSeen(ws, o.cqs, "dl"); await this.askSeen(ws, o.cqs, "sh"); return; }
     if (!o || typeof o.r !== "string") return;
+    if (this.pipes && this.pipes.has(o.r)) { this.pipeEnd(ws, o); return; }   // GATE-PIPE
     const w = this.wait.get(o.r);
     // 6.01.02: a late answer. The box gave up on it and queued the change
     // under the same id; the device decided it after all (done, or refused:
@@ -3238,12 +3254,25 @@ export class GateBox {
     let e = f && f.e && Array.isArray(f.e.c) && f.e.c.length && H64_RE.test(f.e.h || "") ? f.e : null, when = idx ? new Date(+idx.at || 0).toISOString() : "", fresh = false;
     const outside = f && f.err && / is outside the folders /.test(f.err);
     const never = IMG_NEVER_RE.test(String(args && args.path || "").trim().replace(/^(\.\/)+/, ""));   // relay review: never Mail's, Passwords' or the Assistant's
+    let pipe = null;
     if (!e && !outside && !never && live && this.awake().length) {
       const ans = await this.ask("__flink", { path: String(args && args.path || "") }, GATE_LIMITS.flinkMs);
       const le = ans && ans.ok === true ? flinkEntry(ans.c, args && args.path) : null;
       if (le) { e = le; fresh = true; when = new Date(now).toISOString(); }
-      else if (ans && ans.ok === false && typeof ans.c === "string" && !ans.e && ans.c.indexOf("__") !== 0) return { ok: false, c: ans.c.slice(0, 600) };
+      else {
+        // GATE-PIPE (Chris 2026-12-05): Dropbox could not share it (a device's
+        // sign-in without the sharing permission, Dropbox busy, a timeout):
+        // the link takes the file from the open device instead
+        const pre = this.awake().length ? await this.ask("__fpre", { path: String(args && args.path || "") }, GATE_LIMITS.flinkMs) : null;
+        pipe = pre && pre.ok === true ? pipeEntry(pre.c, args && args.path) : null;
+        if (!pipe) {
+          const why = pre && pre.ok === false && typeof pre.c === "string" && !pre.e && pre.c.indexOf("__") !== 0 ? pre.c
+            : ans && ans.ok === false && typeof ans.c === "string" && !ans.e && ans.c.indexOf("__") !== 0 ? ans.c : "";
+          if (why) return { ok: false, c: why.slice(0, 600) };
+        }
+      }
     }
+    if (pipe) return this.pipeLink(pipe, kRaw, gid, base, now);
     if (!e) {
       if (!idx) return { ok: false, c: "There is no copy of Claude's folders yet (an open orOS with Files allowed and folders chosen makes it). Ask the owner to open orOS." };
       if (f.err) return { ok: false, c: f.err };
@@ -3352,6 +3381,72 @@ export class GateBox {
     if (p.some((x) => typeof x !== "string")) return devErr(404, "gone");
     return jsonRes(200, { ok: true, data: { s: row.s, h: row.h, n: row.n, name: row.name || "", p: p } });
   }
+  // GATE-PIPE: a one-time link for a file the open device sends when it is fetched
+  async pipeLink(pp, kRaw, gid, base, now) {
+    const old = await this.st.list({ prefix: "lk:" });
+    const gone = [];
+    old.forEach((v, k) => { if (!v || v.exp <= now) gone.push(k); });
+    if (gone.length) await this.st.delete(gone);
+    if (old.size - gone.length >= GATE_LIMITS.links) return { ok: false, c: "Too many download links are waiting; use them or wait 15 minutes." };
+    const sec = rand43();
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await wrapKey("link|" + sec), kRaw));
+    const exp = now + GATE_LIMITS.linkMs;
+    await this.st.put("lk:" + await sha256hex(sec), { p: pp.p, exp: exp, w: b64u(iv) + "." + b64u(ct), pipe: { s: pp.s, v: pp.v } });
+    return { ok: true, c: JSON.stringify({ url: base + "/gate/f/" + gid + "/" + sec, name: pp.p.slice(pp.p.lastIndexOf("/") + 1), size: pp.s, version: pp.v,
+      expires: new Date(exp).toISOString(), as_of: new Date(now).toISOString(),
+      note: "One download, within 15 minutes, while orOS stays open on the owner's device: the file comes straight from it through orOS Gate (not through Dropbox), e.g. curl -fL -o <name> <url>. If it changes before then, make a new link." }) };
+  }
+  // GATE-PIPE: the download of such a link; the device's binary frames go straight into it
+  pipeDownload(row) {
+    const s = row.pipe.s, name = String(row.p).slice(String(row.p).lastIndexOf("/") + 1);
+    const live = pickOrder(this.awake(Date.now()));
+    if (!live.length) return new Response("orOS is not open on the owner's device now, so the file cannot be sent; make a new link while it is open.", { status: 503 });
+    const ws = live[0], rid = rand43().slice(0, 16);
+    const ts = typeof FixedLengthStream === "function" && s > 0 ? new FixedLengthStream(s) : new TransformStream();
+    const st = { w: ts.writable.getWriter(), ws: ws, got: 0, s: s, chain: Promise.resolve(), timer: null };
+    st.bump = () => { clearTimeout(st.timer); st.timer = setTimeout(() => this.pipeStop(rid, "idle"), GATE_LIMITS.pipeIdleMs); };
+    if (!this.pipes) this.pipes = new Map();
+    this.pipes.set(rid, st);
+    st.bump();
+    try { ws.send(JSON.stringify({ q: rid, n: "__fpipe", a: { path: row.p, v: row.pipe.v }, dl: Date.now() + GATE_LIMITS.pipeIdleMs })); }
+    catch (e) { this.pipeStop(rid, "closed"); }
+    return new Response(ts.readable, { status: 200, headers: {
+      "Content-Type": "application/octet-stream",
+      "Content-Disposition": "attachment; filename*=UTF-8''" + encodeURIComponent(name),
+      "Content-Length": String(s),
+      "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"
+    } });
+  }
+  // one binary frame: 16 characters of the call's id, then the bytes (only the socket that was asked)
+  pipeChunk(ws, msg) {
+    const u8 = msg instanceof ArrayBuffer ? new Uint8Array(msg) : ArrayBuffer.isView(msg) ? new Uint8Array(msg.buffer, msg.byteOffset, msg.byteLength) : null;
+    if (!u8 || u8.length < 17 || !this.pipes) return;
+    const rid = String.fromCharCode.apply(null, u8.subarray(0, 16));
+    const st = this.pipes.get(rid);
+    if (!st || st.ws !== ws) return;
+    const part = u8.slice(16);
+    st.got += part.length;
+    if (st.got > st.s || st.got > GATE_LIMITS.pipeBytes) { this.pipeStop(rid, "too long"); return; }
+    st.bump();
+    st.chain = st.chain.then(() => st.w.write(part));
+  }
+  pipeEnd(ws, o) {
+    const st = this.pipes.get(o.r);
+    if (!st || st.ws !== ws) return;
+    if (o.ok === true && o.end === 1 && st.got === st.s) {
+      clearTimeout(st.timer);
+      this.pipes.delete(o.r);
+      st.chain = st.chain.then(() => st.w.close()).catch(() => {});
+    } else this.pipeStop(o.r, typeof o.c === "string" ? o.c.slice(0, 200) : "refused");
+  }
+  pipeStop(rid, why) {
+    const st = this.pipes && this.pipes.get(rid);
+    if (!st) return;
+    clearTimeout(st.timer);
+    this.pipes.delete(rid);
+    st.chain.then(() => st.w.abort(new Error(why))).catch(() => {});
+  }
   // GET /gate/f/<gate>/<secret>: the file, opened piece by piece as it streams.
   async fileDownload(sec, now) {
     if (!TOK_RE.test(sec || "")) return new Response("Not found", { status: 404 });
@@ -3364,6 +3459,7 @@ export class GateBox {
       const [iv, ct] = String(row.w).split(".");
       kRaw = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64u(iv) }, await wrapKey("link|" + sec), unb64u(ct)));
     } catch (e) { return new Response("This link does not open.", { status: 410 }); }
+    if (row.pipe && typeof row.pipe === "object") return this.pipeDownload(row);   // GATE-PIPE
     // GATE-LINK: a link made live carries its own entry
     let le = null;
     if (typeof row.e === "string") { try { le = flinkEntry(await openText(kRaw, row.e), row.p); } catch (err) { le = null; } }
@@ -4016,6 +4112,9 @@ export class GateBox {
     // GATE-IMG: pictures only from this open device's answer, taken out of it at once
     const pics = ans && ans.ok === true && !ans.e ? gateImages(p.name, args, ans.img) : { imgs: [], dropped: 0 };
     if (ans && ans.img !== undefined) delete ans.img;
+    // GATE-IMG2 (Chris 2026-12-05): pictures the device made but could not send count as dropped
+    if (ans && ans.ok === true && !ans.e && p.name === "files_read") pics.dropped += imgLost(ans.imgx);
+    if (ans && ans.imgx !== undefined) delete ans.imgx;
     // GATE-LINK (Chris 2026-11-29, point 2): thumbs' PNG pages come with one-time links
     if (ans && ans.ok === true && !ans.e && typeof ans.c === "string") {
       const tp = thumbPaths(p.name, args, ans.c);
@@ -4188,6 +4287,8 @@ export function gateImages(name, args, list) {
   }
   return out;
 }
+// GATE-IMG2: the device's count of pictures it left out (0 to IMG_MAX)
+export function imgLost(n) { return Number.isInteger(n) && n > 0 ? Math.min(n, IMG_MAX) : 0; }
 export function imgNote(dropped) {
   return dropped ? [{ type: "text", text: dropped === 1 ? "One picture could not be passed through orOS Gate (type, size or more than " + IMG_MAX + "); read it again with ocr: true for its text." : dropped + " pictures could not be passed through orOS Gate (type, size or more than " + IMG_MAX + "); read them again with ocr: true for their text." }] : [];
 }   // GL-VER: each answer names the live tool list

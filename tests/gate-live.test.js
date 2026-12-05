@@ -274,3 +274,104 @@ test("GATE-LINK: a live link keeps its entry sealed with K in the lk: row", asyn
   assert.ok(rows[0].e.indexOf("dropboxusercontent") < 0, "the piece links are not in plain text");
   assert.equal(G.flinkEntry(await G.openText(K, rows[0].e), ent.p).h, ent.h);
 });
+
+// GATE-PIPE (Chris 2026-12-05, card «Σύνδεσμος από το relay»): when Dropbox
+// can't share a file (a device signed in without the sharing permission),
+// files_link makes a link whose file the open device sends when it is
+// fetched, in binary frames over the gate's socket; the relay keeps nothing.
+test("GATE-PIPE: Dropbox refuses → a relay link; the download streams the device's bytes once", async () => {
+  const w = world();
+  const { b, K } = await opened(w);
+  b.socks[0].closed = true;                              // only the device below answers
+  const data = crypto.randomBytes(700 * 1024), v = hex(data).slice(0, 16), asked = [];
+  const live = { sent: [], closed: false, __g: { th: hex(TOK), v: 1, at: 3 }, send(x) {
+    if (typeof x !== "string") return;
+    const q = JSON.parse(x);
+    if (!q.q) return;
+    asked.push(q.n);
+    const ans = (o) => setTimeout(() => b.box.webSocketMessage(live, JSON.stringify(Object.assign({ r: q.q }, o))), 1);
+    if (q.n === "__flink") ans({ ok: false, c: "This orOS could not make the link for \"Claude/B/p1.png\": Dropbox needs one more permission to share files." });
+    if (q.n === "__fpre") ans({ ok: true, c: JSON.stringify({ p: "/internal/Claude/B/p1.png", s: data.length, v }) });
+    if (q.n === "__fpipe") {
+      assert.deepEqual(q.a, { path: "/internal/Claude/B/p1.png", v });
+      setTimeout(async () => {
+        const head = Buffer.from(q.q);
+        await b.box.webSocketMessage({ closed: false }, Buffer.concat([head, Buffer.from("intruder")]).buffer);   // another socket's frame: ignored
+        for (let o = 0; o < data.length; o += 256 * 1024) {
+          const part = Buffer.concat([head, data.subarray(o, o + 256 * 1024)]);
+          await b.box.webSocketMessage(live, part.buffer.slice(part.byteOffset, part.byteOffset + part.length));
+        }
+        await b.box.webSocketMessage(live, JSON.stringify({ r: q.q, ok: true, end: 1, s: data.length }));
+      }, 1);
+    }
+  }, close() {} };
+  b.socks.push(live);
+  const r = await b.box.fileLink({ path: "Claude/B/p1.png" }, K, ID, "https://relay.example", Date.now(), true, null);
+  assert.equal(r.ok, true, r.c);
+  const o = JSON.parse(r.c);
+  assert.equal(o.size, data.length);
+  assert.match(o.note, /comes straight from it through orOS Gate \(not through Dropbox\)/);
+  const rows = [...(await b.st.storage.list({ prefix: "lk:" })).values()];
+  assert.deepEqual(rows[0].pipe, { s: data.length, v });
+  assert.equal(rows[0].e, undefined, "nothing of the file is kept");
+  const sec = o.url.split("/").pop();
+  const res = await b.box.fileDownload(sec, Date.now());
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Content-Length"), String(data.length));
+  assert.ok(Buffer.from(await res.arrayBuffer()).equals(data), "the exact bytes");
+  assert.deepEqual(asked, ["__flink", "__fpre", "__fpipe"]);
+  assert.equal((await b.box.fileDownload(sec, Date.now())).status, 410, "one use");
+  assert.equal(b.box.pipes.size, 0);
+});
+
+test("GATE-PIPE: a device refusal or too many bytes stops the download; a closed orOS answers 503", async () => {
+  const w = world();
+  const { b, K } = await opened(w);
+  b.socks[0].closed = true;
+  let mode = "refuse";
+  const live = { sent: [], closed: false, __g: { th: hex(TOK), v: 1, at: 3 }, send(x) {
+    const q = JSON.parse(x);
+    if (!q.q) return;
+    const ans = (o) => setTimeout(() => b.box.webSocketMessage(live, JSON.stringify(Object.assign({ r: q.q }, o))), 1);
+    if (q.n === "__flink") ans({ ok: false, c: "Dropbox did not take the file" });
+    if (q.n === "__fpre") ans({ ok: true, c: JSON.stringify({ p: "/internal/Claude/B/p1.png", s: 4, v: "0123456789abcdef" }) });
+    if (q.n === "__fpipe") setTimeout(async () => {
+      if (mode === "refuse") return b.box.webSocketMessage(live, JSON.stringify({ r: q.q, ok: false, c: "The file changed after the link was made; make a new link." }));
+      const part = Buffer.concat([Buffer.from(q.q), Buffer.from("12345")]);
+      await b.box.webSocketMessage(live, part.buffer.slice(part.byteOffset, part.byteOffset + part.length));
+    }, 1);
+  }, close() {} };
+  b.socks.push(live);
+  const link = async () => JSON.parse((await b.box.fileLink({ path: "Claude/B/p1.png" }, K, ID, "https://relay.example", Date.now(), true, null)).c).url.split("/").pop();
+  for (mode of ["refuse", "long"]) {
+    const res = await b.box.fileDownload(await link(), Date.now());
+    await assert.rejects(res.arrayBuffer(), mode);
+    assert.equal(b.box.pipes.size, 0, mode);
+  }
+  const sec = await link();
+  live.closed = true;
+  assert.equal((await b.box.fileDownload(sec, Date.now())).status, 503);
+  // the device's own refusal (outside Claude's folders, too big) is the answer
+  live.closed = false;
+  live.send = function (x) { const q = JSON.parse(x); if (q.q) setTimeout(() => b.box.webSocketMessage(live, JSON.stringify({ r: q.q, ok: false, c: q.n === "__fpre" ? "\"Claude/B/big.mov\" is over 20 MB; a link from orOS Gate can't carry it." : "Dropbox did not take the file" })), 1); };
+  const r = await b.box.fileLink({ path: "Claude/B/big.mov" }, K, ID, "https://relay.example", Date.now(), true, null);
+  assert.equal(r.ok, false);
+  assert.match(r.c, /over 20 MB/);
+  assert.equal(G.pipeEntry(JSON.stringify({ p: "/internal/Claude/B/x.png", s: 21 * 1048576, v: "0123456789abcdef" }), "Claude/B/x.png"), null);
+  assert.equal(G.pipeEntry(JSON.stringify({ p: "/internal/Claude/B/y.png", s: 4, v: "0123456789abcdef" }), "Claude/B/x.png"), null, "only the asked path");
+});
+
+test("GATE-PIPE device: same checks as files_link, the version must match, binary frames with the call's id, not logged", () => {
+  const g = read("gate/gate.js");
+  assert.match(g, /if \(name === "__fpre"\) return pipePre\(args\);/);
+  assert.match(g, /if \(q\.n === "__fpipe"\) \{ pipeSend\(sock, q\); return; \}/);
+  assert.match(g, /var PIPE_BYTES = 20 \* 1048576, PIPE_CHUNK = 256 \* 1024;/);
+  assert.match(g, /!fcFilesOn\(p\) \|\| strictOn\(\) \|\| locked\(\)/);
+  assert.match(g, /CF\.reach\(path, CF\.cleanFolders\(foldersEff\(\)\)\)/);
+  assert.match(g, /if \(typeof a\.v !== "string" \|\| f\.v !== a\.v\) return fail\("The file changed after the link was made; make a new link\."\);/);
+  assert.match(g, /if \(sock\.bufferedAmount > 4 \* PIPE_CHUNK\) \{ setTimeout\(next, 40\); return; \}/);
+  assert.match(g, /q\.n !== "__flink" && q\.n !== "__fpre"\) ranAdd/);
+  const r = read("relay/gate.js");
+  assert.match(r, /if \(typeof msg !== "string"\) \{\s+\/\/ GATE-PIPE/);
+  assert.match(r, /if \(this\.pipes && this\.pipes\.has\(o\.r\)\) \{ this\.pipeEnd\(ws, o\); return; \}/);
+});
