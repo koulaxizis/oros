@@ -151,3 +151,21 @@ test("YT-1: nothing from Google loads with YouTube off (shown() strips the cover
   const css = fs.readFileSync(path.join(__dirname, "..", "music/music.css"), "utf8");
   assert.match(css, /\.emb-frame\.emb-video \{[^}]*min-height: 200px/);
 });
+
+// MU-YT3 (2026-12-05): without a key, Search finds songs and albums
+// through the YouTube ids Wikidata keeps (P1651 video, P4300 playlist).
+test("Wikidata YouTube videos and playlists of the items named like the search", () => {
+  const snak = (v, rank) => ({ rank: rank || "normal", mainsnak: { datavalue: { value: v } } });
+  const search = { search: [{ id: "Q187745", label: "Bohemian Rhapsody", description: "1975 Queen song" }, { id: "Q64433150", label: "Bohemian Rhapsody", description: "1975 music video by Queen" }] };
+  const claims = { entities: {
+    Q187745: { claims: { P1651: [snak("fJ9rUzIMcZQ")], P4300: [snak("PL2xAMg2sJ0h3B5qK6jDWkbJxk6gRbM0Hc"), snak("UUabcdefghijklmnop")] } },
+    Q64433150: { claims: { P1651: [snak("fJ9rUzIMcZQ"), snak("aaaaaaaaaaa", "deprecated"), snak("bad id")] } } } };
+  const m = C.wdYtMedia(search, claims, ["Q187745", "Q64433150"]);
+  assert.equal(m.vids.length, 1);
+  assert.equal(m.vids[0].u, "https://www.youtube.com/watch?v=fJ9rUzIMcZQ");
+  assert.equal(m.vids[0].vi, "yt"); assert.equal(m.vids[0].t, "Bohemian Rhapsody"); assert.equal(m.vids[0].a, "1975 Queen song");
+  assert.equal(m.lists.length, 1);
+  assert.equal(m.lists[0].u, "https://www.youtube.com/playlist?list=PL2xAMg2sJ0h3B5qK6jDWkbJxk6gRbM0Hc");
+  assert.equal(m.lists[0].vi, "ytl");
+  assert.deepEqual(C.wdYtMedia(null, null, ["Q1"]), { vids: [], lists: [] });
+});

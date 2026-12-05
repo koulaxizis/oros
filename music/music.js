@@ -241,7 +241,11 @@
       "yt.of": "{i} of {n}",
       "yt.next": "Next video",
       "yt.qNone": "Nothing on YouTube or Spotify under the name {q}. Paste a link here to play it.",
-      "yt.qNoneKey": "No YouTube channel found for {q}. Paste a YouTube link here, or add your own YouTube key in Settings › Sources to search YouTube.",
+      "yt.qNoneKey": "Nothing found for {q}. Without a YouTube key, Music finds only the songs, albums and channels that Wikidata and MusicBrainz list, and many are missing. Paste a YouTube link here, or add your own free key (Settings › Sources) to search all of YouTube.",
+      "yt.keySec": "Your own YouTube key",
+      "yt.keyHow": "How to get a free YouTube key",
+      "yt.qFew": "Without a YouTube key, Music finds only the songs, albums and channels that Wikidata and MusicBrainz list. Paste a YouTube link here, or add your own free key for full YouTube search.",
+      "yt.lists": "YouTube playlists (albums)",
       "yt.badKey": "YouTube did not accept the key, or its daily limit is used up. Check it in Settings › Sources.",
       "yt.key": "Your YouTube Data API key (optional)",
       "yt.getKey": "How to get a free key (Google Cloud)",
@@ -625,7 +629,11 @@
       "yt.of": "{i} από {n}",
       "yt.next": "Επόμενο βίντεο",
       "yt.qNone": "Τίποτα στο YouTube ή στο Spotify με το όνομα {q}. Επικόλλησε εδώ έναν σύνδεσμο για να παίξει.",
-      "yt.qNoneKey": "Δεν βρέθηκε κανάλι YouTube για: {q}. Επικόλλησε εδώ έναν σύνδεσμο YouTube ή πρόσθεσε το δικό σου κλειδί YouTube στις Ρυθμίσεις › Πηγές για αναζήτηση στο YouTube.",
+      "yt.qNoneKey": "Δεν βρέθηκε τίποτα για: {q}. Χωρίς κλειδί YouTube, η Μουσική βρίσκει μόνο όσα τραγούδια, άλμπουμ και κανάλια καταγράφουν το Wikidata και το MusicBrainz, και λείπουν πολλά. Επικόλλησε εδώ έναν σύνδεσμο YouTube ή πρόσθεσε το δικό σου δωρεάν κλειδί (Ρυθμίσεις › Πηγές) για αναζήτηση σε όλο το YouTube.",
+      "yt.keySec": "Δικό σου κλειδί YouTube",
+      "yt.keyHow": "Πώς παίρνω δωρεάν κλειδί YouTube",
+      "yt.qFew": "Χωρίς κλειδί YouTube, η Μουσική βρίσκει μόνο όσα τραγούδια, άλμπουμ και κανάλια καταγράφουν το Wikidata και το MusicBrainz. Επικόλλησε εδώ έναν σύνδεσμο YouTube ή πρόσθεσε το δικό σου δωρεάν κλειδί για πλήρη αναζήτηση στο YouTube.",
+      "yt.lists": "Playlists του YouTube (άλμπουμ)",
       "yt.badKey": "Το YouTube δεν δέχτηκε το κλειδί ή εξαντλήθηκε το ημερήσιο όριό του. Έλεγξέ το στις Ρυθμίσεις › Πηγές.",
       "yt.key": "Το κλειδί σου YouTube Data API (προαιρετικό)",
       "yt.getKey": "Πώς παίρνεις δωρεάν κλειδί (Google Cloud)",
@@ -3172,36 +3180,71 @@
   // Only kinds that are turned on are asked; nothing goes to Google
   // while YouTube is off.
   function ytSpLookup(q) {
-    var out = { yt: [], sp: [], vids: [] };
+    var out = { yt: [], sp: [], vids: [], wdv: [], wdl: [] };
+    // Wikidata: artists' channels (P2397, P1902) and, MU-YT3, the YouTube
+    // videos (P1651) and playlists (P4300) of songs and albums named so.
     var wd = emFetch(C.wdFindUrl(q, LANG), "application/json").then(function (txt) {
-      var ids = C.wdHits(JSON.parse(txt), q);
+      var found = JSON.parse(txt), ids = C.wdHits(found, q);
       if (!ids.length) return null;
-      return emFetch(C.wdClaimsUrl(ids), "application/json").then(function (t2) { return C.wdEmbedIds(JSON.parse(t2), ids); });
-    }).then(function (w) {
-      if (!w) return;
-      if (emOn("yt")) out.yt = w.yt.map(function (id) { return "https://www.youtube.com/channel/" + id; });
-      if (emOn("sp")) out.sp = w.sp.map(function (id) { return "https://open.spotify.com/artist/" + id; });
+      return emFetch(C.wdClaimsUrl(ids), "application/json").then(function (t2) {
+        var j = JSON.parse(t2);
+        return { w: C.wdEmbedIds(j, ids), m: C.wdYtMedia(found, j, ids) };
+      });
+    }).then(function (x) {
+      if (!x) return;
+      if (emOn("yt")) {
+        out.yt = x.w.yt.map(function (id) { return "https://www.youtube.com/channel/" + id; });
+        out.wdv = x.m.vids; out.wdl = x.m.lists;
+      }
+      if (emOn("sp")) out.sp = x.w.sp.map(function (id) { return "https://open.spotify.com/artist/" + id; });
     }, function () {});
+    // MU-YT3: with artist pages online on, the YouTube channel MusicBrainz keeps for an artist of that name.
+    var mb = !(emOn("yt") && prefs.mb && A) ? Promise.resolve() : A.search(q, LANG).then(function (l) {
+      var hit = l.filter(function (a) { return A.sameArtist(a.n, q) || (a.ln && A.sameArtist(a.ln, q)); })[0];
+      return hit ? A.artist(hit.id, LANG).then(function (r) { return r && r.a && r.a.yt; }) : null;
+    }).then(function (u) { if (u && out.yt.indexOf(u) < 0 && out.yt.length < 3) out.yt.push(u); }, function () {});
     var u = emOn("yt") && ytKey ? C.ytSearchUrl(q, ytKey) : "";
     var yt = !u ? Promise.resolve() : fetch(u, { credentials: "omit" }).then(function (r) {
       if (r.status === 400 || r.status === 403) { out.keyBad = 1; return null; }
       return r.ok ? r.json() : null;
     }).then(function (j) { if (j) out.vids = C.ytSearchParse(j); }, function () {});
-    return Promise.all([wd, yt]).then(function () { return out; });
+    return Promise.all([wd, yt, mb]).then(function () {
+      // the key's results first; Wikidata's videos only when not there already
+      var have = {};
+      out.vids.forEach(function (v) { have[v.u] = 1; });
+      out.vids = out.vids.concat(out.wdv.filter(function (v) { return !have[v.u]; }));
+      return out;
+    });
+  }
+  // Help's page of Music at a section (its heading, made into Help's slug).
+  function helpAt(heading) {
+    var f = String(heading || "");
+    if (f.normalize) f = f.normalize("NFD");
+    f = f.replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ς/g, "σ").replace(/[^a-z0-9α-ω]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);   // i18n-inline-ok: Help's own slug, which folds Greek letters
+    try { if (window.parent && window.parent !== window && window.parent.orosHelp) { window.parent.orosHelp.open("a/music" + (f ? "/" + f : "")); return; } } catch (e) {}
+    try { window.open("../help/#a/music" + (f ? "/" + f : ""), "_blank", "noopener"); } catch (e) {}
   }
   function ytSpSearch(box, q) {
     if (!emOn("yt") && !emOn("sp")) return;
     if (onlineQ !== q) return;
     var sec = section(box, [emOn("yt") ? "YouTube" : "", emOn("sp") ? "Spotify" : ""].filter(Boolean).join(" · "));
-    var k = "ysq|" + prefs.yt + (prefs.sp ? 1 : 0) + (ytKey ? 1 : 0) + "|" + C.nameSlugs(q).join(",");
+    var k = "ysq|" + prefs.yt + (prefs.sp ? 1 : 0) + (ytKey ? 1 : 0) + "|" + q.trim().toLowerCase();
     var f = feed(k, fOne(function () { return ytSpLookup(q); }));
     if (oneStatus(sec, k, "YouTube / Spotify")) return;
     var r = f.extra;
     r.yt.forEach(function (u) { sec.appendChild(el("div", "menu-col")).appendChild(button(t("em.ytPlay", { n: q }), "", function () { embedOpen(u); })); });
     r.sp.forEach(function (u) { sec.appendChild(el("div", "menu-col")).appendChild(button(t("em.spPlay", { n: q }), "", function () { embedOpen(u); })); });
     if (r.vids.length) sec.appendChild(rowList(r.vids, { src: { kind: "song", id: r.vids[0].k, n: q } }));
+    if (r.wdl && r.wdl.length) {
+      sec.appendChild(el("h3", "sub-h", t("yt.lists")));
+      sec.appendChild(rowList(r.wdl, { src: { kind: "song", id: r.wdl[0].k, n: q } }));
+    }
     if (r.keyBad) sec.appendChild(el("p", "dim small o-note", t("yt.badKey")));
-    if (!r.yt.length && !r.sp.length && !r.vids.length) sec.appendChild(el("p", "dim small o-note", t(emOn("yt") && !ytKey ? "yt.qNoneKey" : "yt.qNone", { q: q })));
+    var none = !r.yt.length && !r.sp.length && !r.vids.length && !(r.wdl && r.wdl.length);
+    if (none) sec.appendChild(el("p", "dim small o-note", t(emOn("yt") && !ytKey ? "yt.qNoneKey" : "yt.qNone", { q: q })));
+    // Without a key YouTube is found only through what Wikidata and MusicBrainz know: say so, with the two ways out.
+    else if (emOn("yt") && !ytKey) sec.appendChild(el("p", "dim small o-note", t("yt.qFew")));
+    if (emOn("yt") && !ytKey) sec.appendChild(button(t("yt.keyHow"), "txt-btn small", function () { helpAt(t("yt.keySec")); }));
   }
   // MU-DZ / MU-MC: Deezer songs, albums and artists and Mixcloud shows
   // for a name typed in Search. Only kinds that are turned on are asked.
@@ -3259,7 +3302,7 @@
       return;
     }
     if (onlineQ !== q) { sec.appendChild(el("p", "dim small o-note", t("o.wait"))); return; }
-    var k = "emq|" + C.nameSlugs(q).join(","), f = feed(k, fOne(function () { return emLookup(q); }));
+    var k = "emq|" + q.trim().toLowerCase(), f = feed(k, fOne(function () { return emLookup(q); }));
     if (oneStatus(sec, k, "Bandcamp / SoundCloud")) return;
     var r = f.extra;
     r.bc.forEach(function (b) {
@@ -3747,8 +3790,8 @@
       var cp = el("div", "cards"); pls.forEach(function (p) { cp.appendChild(plCard(p)); }); box.appendChild(cp);
     }
     if (SV && q.length >= 2 && !fOn) serverResults(box, q);
-    if (!fOn && C.nameSlugs(q).length) emSearch(box, q);
-    if (!fOn && C.nameSlugs(q).length) ytSpSearch(box, q);
+    if (!fOn && C.nameOk(q)) emSearch(box, q);
+    if (!fOn && C.nameOk(q)) ytSpSearch(box, q);
     if (!fOn && q.trim().length >= 2) dzMcSearch(box, q);
     if (A && O && q.length >= 2 && !fOn) mbResults(box, q);
     if (openOn() && q.length >= 2) onlineResults(box, q);
