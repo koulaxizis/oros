@@ -104,7 +104,7 @@
 
   var busy = false;
   // why a create failed, for the model (English)
-  var WHY = { nofile: "there is no such file on the owner's orOS disk (upload it with files_upload first)", notbundle: "the file is not a .orosmontage project",
+  var WHY = { nofile: "there is no such file on the owner's orOS disk (upload it with files_upload first)", cloud: "the file is in the cloud only on this device (an orOS Drive folder) and could not be downloaded now; check that the device is online and signed in to sync, then try again", notbundle: "the file is not a .orosmontage project",
               newer: "the file was made by a newer orOS; the owner must update orOS first", nodisk: "this device has no orOS disk" };
   // create: one file → one new project
   function create(key, st) {

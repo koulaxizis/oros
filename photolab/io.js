@@ -131,12 +131,21 @@
   // A picture already on the orOS disk (e.g. Montage's frame grab).
   // back: { app, key } (C.normBack) = the app that asked for the edit;
   // "Done" sends the picture back there (sendBack).
+  // G-S1 (STUDIO-DAW): a picture of an orOS Drive folder that is in the
+  // cloud only on this device, downloaded first (vault cloudBlob).
+  // → Promise<Blob | null>
+  function cloudBlob(path) {
+    var V = null;
+    try { V = window.parent && window.parent !== window ? window.parent.orosVault : null; } catch (e) { V = null; }
+    return V && typeof V.cloudBlob === "function" ? Promise.resolve(V.cloudBlob(path)) : Promise.resolve(null);
+  }
   function openDiskPath(path, back) {
     var fs = PL.fs();
     if (!fs || typeof path !== "string" || path.indexOf("/internal/") !== 0 || path.indexOf("..") >= 0 || !IMG_EXT.test(path)) {
       PL.toast(t("msg.openFail")); return Promise.resolve();
     }
-    return fs.read(path).then(function (b) {
+    return Promise.resolve(fs.read(path)).then(function (b) { return b || cloudBlob(path); }, function () { return cloudBlob(path); }).then(function (b) {
+      if (!b) throw new Error("nofile");
       var name = path.split("/").pop();
       var type = /\.svg$/i.test(name) ? "image/svg+xml" : (b.type || "");
       return openPictureFile(new File([b], name, { type: type }), false);
@@ -834,7 +843,7 @@
 
   PL.io = {
     PICTURES: PICTURES, decode: decode, openPicture: openPicture, openPictureFile: openPictureFile,
-    openDiskPath: openDiskPath, setClipboard: setClipboard, pasteFromMenu: pasteFromMenu,
+    openDiskPath: openDiskPath, cloudBlob: cloudBlob, setClipboard: setClipboard, pasteFromMenu: pasteFromMenu,
     exportImage: exportImage, setWallpaper: setWallpaper, canWallpaper: function () { return !!wallApi(); },
     sendToSomeone: sendToSomeone, canShare: function () { return !!shareApi(); },
     sendTo: sendTo, canSend: function () { return !!sendApi(); },
