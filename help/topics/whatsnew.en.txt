@@ -3,6 +3,16 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.82.00
+- **Claude now really sees the pictures it reads from your files.** Through orOS Gate, a picture that `files_read` opened was left out on your device before it was sent, so Claude got only the text "attached". Now the picture goes with the answer, and if it can't reach Claude the answer says so instead.
+- **The dpi of a picture and the size it prints at.** When Claude reads a picture from your files it also gets the dpi the file names and the size it prints at (and at 300 dpi). In Atelier it sees each photo's pixels and the dpi it prints at as placed; in Photo Lab the size at 300 dpi. So it can check if a picture is sharp enough for print.
+- **Download links without Dropbox sharing.** When Claude asks for a download link and Dropbox can't make one, orOS Gate makes a one-time link instead (up to 20 MB): the file goes from your open orOS straight to the download and is stored nowhere.
+- **Atelier: an outline with any text effect.** Under `Effects` a text gets an outline that goes with the effect above it, for example an outline and a shadow on the same text. No more stacked copies.
+- **Atelier: gradients that fade to see-through.** A shape's gradient has a start and an end opacity, and `Photo scrim` makes a dark shade that fades upwards so text over a photo reads. PNG, PDF, PowerPoint and the web page keep it.
+
+## Version 9.81.00
+- **Claude can add to a shared file, or change one line of it, while orOS is closed.** Through orOS Gate, Claude can now add text at the end of a file in its folders, or change one exact piece of it, without first reading the file again. While orOS is closed the change waits and is applied to the file as it is then, after orOS Drive's first sync; a text with the same key is never added twice. The old content goes to Files' Trash, so you can undo it as before.
+
 ## Version 9.80.00
 - **Wake up to music or a podcast, find the song, ListenBrainz for Radio.** A playlist's menu in Music and a podcast's page now have `Wake up to…`: pick a time and the alarm plays that playlist or the newest episode. Radio has `Find this song in Music` for the song on air, and in Radio's settings you can send the songs you hear to ListenBrainz through Music's account (off unless you turn it on).
 
