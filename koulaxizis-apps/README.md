@@ -27,7 +27,8 @@ when the person turns Shizuku on.
 - **Install** (`Installer.java`): the APK must come from its repository and
   match the index's size, SHA-256 and signer (checked on the downloaded
   file too) before Android's PackageInstaller gets it. Android asks before
-  every first install. Nothing is ever uninstalled.
+  every first install. Nothing is ever uninstalled, except through Android's own
+  question when you tap Remove on a replaced app (below).
 - **Fewer questions** (`Quiet.java`, `Silent.java`, APPS-M6): updates of
   apps this manager installed go through without Android's question from
   Android 12 (`USER_ACTION_NOT_REQUIRED` with the
@@ -41,6 +42,12 @@ when the person turns Shizuku on.
   through the separate Shizuku app, no root; falls back to the normal
   install). *Help* explains the questions that stay and Play Protect,
   which the manager never bypasses or hides.
+- **Replaced apps** (`Replaced.java`, orOS AUDIO-1 K6): orOS Radio and orOS
+  Podcasts became tabs of orOS Music. The manager never installs or updates
+  them again; installed, their card says "Now part of orOS Music" with
+  Remove (Android's uninstall question, `REQUEST_DELETE_PACKAGES`), and
+  Music is offered as usual. Their data is in Chrome's storage of
+  useoros.online, which all three share, so nothing moves.
 - **Download count** (`Net.apk`, APPS-DL): APKs of our Pages repositories are
   fetched through the counter `https://apps.koulaxizis.workers.dev/<repo>/…`
   (same bytes, same checks; only a number per app and channel is kept), and

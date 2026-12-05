@@ -20,6 +20,10 @@
     <!-- JobScheduler needs it for a job that waits for a network. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- AUDIO-1 K6: Remove on an app another app replaced (orOS Radio and
+         Podcasts, now tabs of orOS Music) opens Android's own uninstall
+         question; nothing is ever removed without it. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
     <!-- To see which of our apps are installed (version, signing key). Only
          launchable apps are visible this way; the list never leaves the phone. -->

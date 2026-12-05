@@ -489,11 +489,27 @@ public final class MainActivity extends Activity implements InstallReceiver.List
         return false;
     }
 
+    /** Android's own uninstall question for a replaced app (AUDIO-1 K6). */
+    private void remove(String pkg) {
+        try {
+            startActivity(new Intent(Intent.ACTION_DELETE, android.net.Uri.parse("package:" + pkg)));
+        } catch (android.content.ActivityNotFoundException e) {
+            // no uninstaller on this phone: nothing to do
+        }
+    }
+
+    /** The name of an app our repositories list, else its package. */
+    private String nameOf(String pkg) {
+        for (Rows.Row r : rows) if (r.app != null && r.app.pkg.equals(pkg)) return r.app.name;
+        return pkg;
+    }
+
     private void act(AppInfo app, int state) {
         act(app, state, false);
     }
 
     private void act(AppInfo app, int state, boolean retry) {
+        if (Replaced.is(app.pkg)) return;   // never installed again (AUDIO-1 K6)
         if (state == Installed.CURRENT || state == Installed.NEWER) {
             Intent open = getPackageManager().getLaunchIntentForPackage(app.pkg);
             if (open != null) startActivity(open);
@@ -940,15 +956,31 @@ public final class MainActivity extends Activity implements InstallReceiver.List
             if (!Silent.ready(this) && Installer.quiet(this, app.pkg) == Quiet.ONCE_MORE) line += " · " + getString(R.string.asks_once);
         }
         if (state == Installed.OTHER_KEY) line += " · " + getString(R.string.other_key);
+        String by = Replaced.by(app.pkg);
+        if (by != null) line = getString(R.string.replaced_by, nameOf(by));
         return line;
     }
 
     /** Install, Update, Open, Why?, Confirm or Working, the same on a card and on the app's page. */
     private void action(Button b, AppInfo app) {
         PackageManager pm = getPackageManager();
-        int state = Installed.state(Installed.of(pm, app.pkg), app);
+        Installed have = Installed.of(pm, app.pkg);
+        int state = Installed.state(have, app);
         b.setOnClickListener(x -> act(app, state));
         b.setEnabled(true);
+        // AUDIO-1 K6: taken over by another app: never installed again;
+        // installed, Remove asks Android to uninstall it (its own question).
+        if (Replaced.is(app.pkg)) {
+            if (have == null) {
+                b.setText(R.string.replaced);
+                b.setEnabled(false);
+            } else {
+                b.setText(R.string.remove);
+                b.setOnClickListener(x -> remove(app.pkg));
+            }
+            b.setContentDescription(b.getText() + " " + app.name);
+            return;
+        }
         Job job = busy.get(app.pkg);
         if (job != null && job.confirm != null) {
             // Android waits for a yes: one tap shows its question again.
