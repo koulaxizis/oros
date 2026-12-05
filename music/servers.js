@@ -10,6 +10,8 @@
 //   funkwhale Funkwhale API v1 (federated, open source): public
 //             pods without a login, or an access token from
 //             Settings › Applications.
+//   plex      Plex Media Server (MU-PLEX): sign-in at plex.tv with a
+//             PIN; only the chosen server's own access token is kept.
 //   webdav    WebDAV (Nextcloud, ownCloud, a NAS…): folders; needs
 //             the server to allow requests from orOS (CORS).
 //   dropbox   the Dropbox connection of the Files app (Files ›
@@ -57,6 +59,7 @@
     subsonic: { name: "Subsonic / Navidrome", lib: true },
     jellyfin: { name: "Jellyfin", lib: true },
     funkwhale: { name: "Funkwhale", lib: true },
+    plex: { name: "Plex", lib: true },
     webdav: { name: "WebDAV / Nextcloud", lib: false },
     dropbox: { name: "Dropbox", lib: false }
   };
@@ -170,6 +173,7 @@
     var s = { id: o.id, ty: o.ty, n: str(o.n, 60) || TYPES[o.ty].name, b: b, us: str(o.us, 120), add: +o.add > 0 ? +o.add : 0 };
     if (o.ty === "webdav" || o.ty === "dropbox") s.dir = normDir(o.dir);
     if (o.ty === "jellyfin" && idStr(o.uid, 64)) s.uid = o.uid;
+    if (o.ty === "plex" && PX_SEC.test(o.sec || "")) s.sec = o.sec;
     return s;
   }
   function readList() {
@@ -396,7 +400,113 @@
   function fwArtist(x) {
     return x && x.id != null ? { id: String(x.id), n: str(x.name) || "?", ca: fwCover(x), c: arr(x.albums).length || +x.albums_count || 0 } : null;
   }
+  // MU-FWPOD: public pods to pick from, listed by FediDB (the
+  // fediverse's server directory): seen in the last 30 days, busiest
+  // first. A pod that wants a login answers so when Music connects.
+  var FW_PODS = "https://api.fedidb.org/v1/servers?software=funkwhale&limit=40";
+  function fwPods(j, now) {
+    now = +now || Date.now();
+    var seen = {};
+    return arr(j && j.data).filter(function (x) {
+      var d = x && typeof x.domain === "string" ? x.domain.toLowerCase() : "";
+      if (!/^(?=.{4,100}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(d) || seen[d]) return false;
+      if (x.software && x.software.slug && x.software.slug !== "funkwhale") return false;
+      var t = Date.parse(x.last_seen_at || "");
+      if (!(t > now - 30 * 864e5)) return false;
+      seen[d] = 1;
+      return true;
+    }).map(function (x) {
+      var st = x.stats || {};
+      return { d: x.domain.toLowerCase(), c: str(x.location && x.location.country, 60), u: +st.monthly_active_users || 0, n: +st.user_count || 0 };
+    }).sort(function (a, b) { return b.u - a.u || b.n - a.n || (a.d < b.d ? -1 : 1); }).slice(0, 30);
+  }
   function fwPage(j, map) { return { list: arr(j && j.results).map(map).filter(Boolean), more: !!(j && j.next) }; }
+
+  // ---------- 5b. Plex (MU-PLEX, 2026-12-05) ----------
+  // The person signs in at plex.tv in a Plex window (PIN flow). Music
+  // holds their plex.tv token only for that moment: it reads which Plex
+  // servers the account may use, finds an https address of the chosen one
+  // that answers, and keeps only that server's own access token (sealed,
+  // like every login here). Every call puts the token and the client
+  // name in the address and sends only Accept, so no request needs a
+  // CORS preflight. The music library is the first music section (srv.sec).
+  var PLEX_TV = "https://plex.tv/api/v2/", PX_SEC = /^\d{1,9}$/;
+  function pxId() { return "oros-music-" + deviceId(); }
+  function pxQs(o) { return qs(Object.assign({ "X-Plex-Product": CLIENT, "X-Plex-Client-Identifier": pxId() }, o || {})); }
+  function pxUrl(srv, sec, path, params) {
+    return srv.b + path + (path.indexOf("?") >= 0 ? "&" : "?") + pxQs(Object.assign({}, params || {}, { "X-Plex-Token": sec && sec.tok }));
+  }
+  function pxHead() { return { Accept: "application/json" }; }
+  function pxKey(v) { var x = v == null ? "" : String(v); return /^\d{1,12}$/.test(x) ? x : ""; }
+  function pxThumb(p) { return typeof p === "string" && /^\/library\/[A-Za-z0-9\/_.-]{1,200}$/.test(p) ? p : ""; }
+  function pxMeta(j) { return arr(j && j.MediaContainer && j.MediaContainer.Metadata); }
+  function pxSong(sh, x) {
+    var id = pxKey(x && x.ratingKey);
+    if (!id || (x.type && x.type !== "track")) return null;
+    var r = { k: key(sh, id), s: "sv", sh: sh, ii: id, t: str(x.title) || "?", a: str(x.originalTitle || x.grandparentTitle) };
+    if (str(x.parentTitle)) r.al = str(x.parentTitle);
+    if (+x.duration > 0) r.d = Math.round(+x.duration / 1000);
+    if (pxKey(x.parentRatingKey)) r.ai = pxKey(x.parentRatingKey);
+    if (pxKey(x.grandparentRatingKey)) r.ri = pxKey(x.grandparentRatingKey);
+    var th = pxThumb(x.parentThumb) || pxThumb(x.thumb);
+    if (th) r.ca = th;
+    var o = C.normRef(r);
+    if (o && +x.index > 0) o.n = +x.index;
+    return o;
+  }
+  function pxAlbum(x) {
+    var id = pxKey(x && x.ratingKey);
+    if (!id || (x.type && x.type !== "album")) return null;
+    return { id: id, n: str(x.title) || "?", a: str(x.parentTitle), ri: pxKey(x.parentRatingKey), ca: pxThumb(x.thumb), y: +x.year || 0, c: +x.leafCount || 0 };
+  }
+  function pxArtist(x) {
+    var id = pxKey(x && x.ratingKey);
+    return id && (!x.type || x.type === "artist") ? { id: id, n: str(x.title) || "?", ca: pxThumb(x.thumb), c: +x.childCount || 0 } : null;
+  }
+  function pxPage(j, start, map) {
+    var l = pxMeta(j).map(map).filter(Boolean), tot = +(j && j.MediaContainer && j.MediaContainer.totalSize);
+    return { list: l, more: tot > start + l.length };
+  }
+  // plex.tv: a PIN to sign in with, then the person's servers.
+  function plexPin() {
+    return json(PLEX_TV + "pins?" + pxQs({ strong: "true" }), { method: "POST", headers: pxHead() }).then(function (j) {
+      if (!j || !(+j.id > 0) || typeof j.code !== "string" || !/^[A-Za-z0-9]{4,64}$/.test(j.code)) throw new SvError("format");
+      return { id: String(j.id), code: j.code,
+        url: "https://app.plex.tv/auth#?" + qs({ clientID: pxId(), code: j.code, "context[device][product]": CLIENT }) };
+    });
+  }
+  // "" while the person has not signed in yet.
+  function plexPinToken(pin) {
+    return json(PLEX_TV + "pins/" + enc(pin.id) + "?" + pxQs({ code: pin.code }), { headers: pxHead() }).then(function (j) {
+      return j && typeof j.authToken === "string" && /^[A-Za-z0-9_-]{8,200}$/.test(j.authToken) ? j.authToken : "";
+    });
+  }
+  // The account's Plex servers, each with its https addresses: on the
+  // same network first, then from outside, then Plex's relay.
+  function plexParseResources(list) {
+    return arr(list).filter(function (r) { return r && /(^|,)server(,|$)/.test(String(r.provides || "")) && typeof r.accessToken === "string"; }).map(function (r) {
+      var cs = arr(r.connections).filter(function (c) { return c && https(c.uri); });
+      cs.sort(function (a, b) { return (a.relay ? 2 : a.local ? 0 : 1) - (b.relay ? 2 : b.local ? 0 : 1); });
+      return { n: str(r.name, 60) || "Plex", mid: idStr(r.clientIdentifier, 100), tok: r.accessToken, owned: !!r.owned, uris: cs.map(function (c) { return c.uri.replace(/\/+$/, ""); }).slice(0, 8) };
+    }).filter(function (r) { return r.uris.length && /^[A-Za-z0-9_-]{8,200}$/.test(r.tok); });
+  }
+  function plexServers(userTok) {
+    return json(PLEX_TV + "resources?" + pxQs({ includeHttps: 1, includeRelay: 1, "X-Plex-Token": userTok }), { headers: pxHead() }).then(plexParseResources);
+  }
+  // The first address of a server that answers (5 s each).
+  function plexReach(s) {
+    var i = 0;
+    var next = function () {
+      var u = s.uris[i++];
+      if (!u) return Promise.reject(new SvError("net"));
+      return json(u + "/identity?" + pxQs({ "X-Plex-Token": s.tok }), { headers: pxHead(), timeout: 5000 }).then(function () { return u; }, next);
+    };
+    return next();
+  }
+  function pxSections(j) {
+    return arr(j && j.MediaContainer && j.MediaContainer.Directory).filter(function (d) { return d && d.type === "artist" && PX_SEC.test(String(d.key)); })
+      .map(function (d) { return String(d.key); });
+  }
 
   // ---------- 6. WebDAV ----------
   var PROPFIND = '<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:"><d:prop><d:displayname/><d:resourcetype/>' +
@@ -738,6 +848,77 @@
       source: function (srv, sec, item) { return Promise.resolve(srv.b + "/api/v1/listen/" + enc(item.ii) + "/" + (sec && sec.tok ? "?" + qs({ token: sec.tok }) : "")); },
       cover: function (srv, sec, ca) { return /^https?:\/\//i.test(ca) ? ca : srv.b + ca; }
     },
+    plex: {
+      // f.tok = the chosen server's access token (from plexServers).
+      connect: function (srv, f) {
+        var sec = { tok: String(f.tok || "") };
+        if (!/^[A-Za-z0-9_-]{8,200}$/.test(sec.tok)) return Promise.reject(new SvError("auth"));
+        return json(pxUrl(srv, sec, "/library/sections"), { headers: pxHead() }).then(function (j) {
+          var s = pxSections(j);
+          if (!s.length) throw new SvError("nomusic");
+          srv.sec = s[0];
+          return sec;
+        });
+      },
+      albums: function (srv, sec, page) {
+        var start = (page - 1) * PAGE;
+        return json(pxUrl(srv, sec, "/library/sections/" + srv.sec + "/all", { type: 9, sort: "addedAt:desc", "X-Plex-Container-Start": start, "X-Plex-Container-Size": PAGE }), { headers: pxHead() })
+          .then(function (j) { return pxPage(j, start, pxAlbum); });
+      },
+      album: function (srv, sec, id) {
+        return Promise.all([
+          json(pxUrl(srv, sec, "/library/metadata/" + enc(id)), { headers: pxHead() }),
+          json(pxUrl(srv, sec, "/library/metadata/" + enc(id) + "/children"), { headers: pxHead() })
+        ]).then(function (r) { return { album: pxAlbum(pxMeta(r[0])[0]), tracks: pxMeta(r[1]).map(function (x) { return pxSong(srv.id, x); }).filter(Boolean) }; });
+      },
+      artists: function (srv, sec, page) {
+        var start = (page - 1) * 100;
+        return json(pxUrl(srv, sec, "/library/sections/" + srv.sec + "/all", { type: 8, sort: "titleSort", "X-Plex-Container-Start": start, "X-Plex-Container-Size": 100 }), { headers: pxHead() })
+          .then(function (j) { return pxPage(j, start, pxArtist); });
+      },
+      artist: function (srv, sec, id) {
+        return Promise.all([
+          json(pxUrl(srv, sec, "/library/metadata/" + enc(id)), { headers: pxHead() }),
+          json(pxUrl(srv, sec, "/library/metadata/" + enc(id) + "/children"), { headers: pxHead() })
+        ]).then(function (r) { return { artist: pxArtist(pxMeta(r[0])[0]), albums: pxMeta(r[1]).map(pxAlbum).filter(Boolean), tracks: [] }; });
+      },
+      playlists: function (srv, sec) {
+        return json(pxUrl(srv, sec, "/playlists", { playlistType: "audio" }), { headers: pxHead() }).then(function (j) {
+          return { list: pxMeta(j).map(function (p) { var id = pxKey(p && p.ratingKey); return id ? { id: id, n: str(p.title) || "?", c: +p.leafCount || 0, ca: "" } : null; }).filter(Boolean), more: false };
+        });
+      },
+      playlist: function (srv, sec, id) {
+        return json(pxUrl(srv, sec, "/playlists/" + enc(id) + "/items"), { headers: pxHead() })
+          .then(function (j) { return { pl: { id: id, n: "" }, tracks: pxMeta(j).map(function (x) { return pxSong(srv.id, x); }).filter(Boolean) }; });
+      },
+      search: function (srv, sec, q) {
+        return json(pxUrl(srv, sec, "/hubs/search", { query: q, limit: 20, sectionId: srv.sec }), { headers: pxHead() }).then(function (j) {
+          var out = { songs: [], albums: [], artists: [] };
+          arr(j && j.MediaContainer && j.MediaContainer.Hub).forEach(function (h) {
+            var m = arr(h && h.Metadata);
+            if (h.type === "track") out.songs = m.map(function (x) { return pxSong(srv.id, x); }).filter(Boolean);
+            else if (h.type === "album") out.albums = m.map(pxAlbum).filter(Boolean);
+            else if (h.type === "artist") out.artists = m.map(pxArtist).filter(Boolean);
+          });
+          return out;
+        });
+      },
+      random: function (srv, sec) {
+        return json(pxUrl(srv, sec, "/library/sections/" + srv.sec + "/all", { type: 10, sort: "random", "X-Plex-Container-Size": 50 }), { headers: pxHead() })
+          .then(function (j) { return { list: pxMeta(j).map(function (x) { return pxSong(srv.id, x); }).filter(Boolean), more: false }; });
+      },
+      // The song's file as the server keeps it (the token in the address,
+      // to the person's own server only).
+      source: function (srv, sec, item) {
+        return json(pxUrl(srv, sec, "/library/metadata/" + enc(item.ii)), { headers: pxHead() }).then(function (j) {
+          var part = arr(arr((pxMeta(j)[0] || {}).Media)[0] && arr(pxMeta(j)[0].Media)[0].Part)[0];
+          var k = part && typeof part.key === "string" && /^\/library\/parts\/[A-Za-z0-9\/_.%-]{1,300}$/.test(part.key) ? part.key : "";
+          if (!k) throw new SvError("notfound");
+          return pxUrl(srv, sec, k);
+        });
+      },
+      cover: function (srv, sec, ca) { return pxUrl(srv, sec, "/photo/:/transcode", { width: 300, height: 300, minSize: 1, url: ca }); }
+    },
     webdav: {
       connect: function (srv, f) {
         var sec = { au: b64(f.us + ":" + f.pw) };
@@ -802,7 +983,9 @@
     var us = str(form.us, 120);
     if ((ty === "subsonic" || ty === "jellyfin" || ty === "webdav") && (!us || !form.pw)) return Promise.reject(new SvError("login"));
     var dir = normDir(form.dir);
-    var srv = { id: serverId(ty, ty === "dropbox" ? "dropbox" + dir.toLowerCase() : b, us), ty: ty, n: str(form.n, 60) || TYPES[ty].name, b: b, us: us, add: Date.now() };
+    // A Plex server keeps its id when Music reaches it by another address.
+    var where = ty === "dropbox" ? "dropbox" + dir.toLowerCase() : ty === "plex" && idStr(form.mid, 100) ? "plex:" + form.mid : b;
+    var srv = { id: serverId(ty, where, us), ty: ty, n: str(form.n, 60) || TYPES[ty].name, b: b, us: us, add: Date.now() };
     if (ty === "webdav" || ty === "dropbox") srv.dir = dir;
     return DRV[ty].connect(srv, { us: us, pw: String(form.pw || ""), tok: form.tok }).then(function (sec) {
       var save = function () {
@@ -847,7 +1030,7 @@
   function coverUrl(r) {
     if (!r || r.s !== "sv" || !r.ca) return "";
     var srv = get(r.sh);
-    if (!srv || !DRV[srv.ty].cover || (srv.ty === "subsonic" && !secrets[srv.id])) return "";
+    if (!srv || !DRV[srv.ty].cover || ((srv.ty === "subsonic" || srv.ty === "plex") && !secrets[srv.id])) return "";
     return DRV[srv.ty].cover(srv, secrets[srv.id] || {}, r.ca);
   }
   function albumCover(sid, ca) { return ca ? coverUrl({ s: "sv", sh: sid, ca: ca }) : ""; }
@@ -861,13 +1044,15 @@
   } catch (e) {}
 
   var api = {
-    VERSION: "1.0.0", TYPES: TYPES, PAGE: PAGE, SvError: SvError,
+    VERSION: "1.1.0", TYPES: TYPES, PAGE: PAGE, SvError: SvError,
     md5: md5, b64: b64, normBase: normBase, allowedBase: allowedBase, serverId: serverId, normServer: normServer, normDir: normDir,
     ssToken: ssToken, ssUrl: ssUrl, ssCheck: ssCheck, ssSong: ssSong, ssParseAlbums: ssParseAlbums, ssParseAlbum: ssParseAlbum,
     ssParseArtists: ssParseArtists, ssParseArtist: ssParseArtist, ssParseSearch: ssParseSearch, ssParsePlaylists: ssParsePlaylists,
     ssParsePlaylist: ssParsePlaylist, ssParseSongs: ssParseSongs,
     jfAuthHeader: jfAuthHeader, jfSong: jfSong, jfAlbum: jfAlbum, jfArtist: jfArtist,
     fwSong: fwSong, fwAlbum: fwAlbum, fwArtist: fwArtist, fwArtistOf: fwArtistOf,
+    pxSong: pxSong, pxAlbum: pxAlbum, pxArtist: pxArtist, pxSections: pxSections, pxUrl: pxUrl, plexParseResources: plexParseResources,
+    plexPin: plexPin, plexPinToken: plexPinToken, plexServers: plexServers, plexReach: plexReach, fwPods: fwPods, fwPodsUrl: FW_PODS,
     davParse: davParse, davFolder: davFolder, fileSong: fileSong, dbxParse: dbxParse, encPath: encPath,
     parsePlaylist: parsePlaylist, linkRef: linkRef, feedSongs: feedSongs, absUrl: absUrl, AUDIO_RE: AUDIO_RE, LIST_RE: LIST_RE,
     drivers: DRV,

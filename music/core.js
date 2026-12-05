@@ -1298,28 +1298,35 @@
   // A page found under another address belongs to the artist only when
   // its name, letters and digits only, is the typed name (or with "the").
   function sameName(a, q) {
-    var k = function (x) { return fold(String(x || "")).replace(/&/g, "and").replace(/^the\s+/, "").replace(/[^a-z0-9]+/g, ""); };
+    // Greek letters count too (MU-YT3: «Μάλαμας» was never the same as anything).
+    var k = function (x) { return fold(String(x || "")).replace(/&/g, "and").replace(/^the\s+/, "").replace(/[^a-z0-9\u03b1-\u03c9]+/g, ""); };
     return !!k(q) && k(a) === k(q);
   }
   // Wikidata (CC0) keeps an artist's Bandcamp (P3283) and SoundCloud
   // (P3040) ids, even when they differ from the name.
   var WD_API = "https://www.wikidata.org/w/api.php?";
+  // A name worth looking up by name (any script, unlike nameSlugs).
+  function nameOk(q) {
+    if (typeof q !== "string") return false;
+    q = q.trim();
+    return q.length >= 2 && q.length <= 60 && !/[\/:@]/.test(q) && /[a-z0-9\u03b1-\u03c9]/.test(fold(q));
+  }
   function wdFindUrl(q, lang) {
-    if (!nameSlugs(q).length) return "";
+    if (!nameOk(q)) return "";
     return WD_API + "action=wbsearchentities&type=item&limit=7&format=json&origin=*&language=" + (/^[a-z]{2}$/.test(lang || "") ? lang : "en") + "&uselang=en&search=" + encodeURIComponent(q.trim());
   }
   // The search answer -> ids of the items whose label or alias is the name.
   function wdHits(j, q) {
     var l = j && Array.isArray(j.search) ? j.search : [], out = [];
     l.forEach(function (x) {
-      if (!x || !/^Q[1-9]\d{0,11}$/.test(x.id || "") || out.length >= 4) return;
+      if (!x || !/^Q[1-9]\d{0,11}$/.test(x.id || "") || out.length >= 6) return;
       var m = x.match && x.match.text || x.label;
       if (sameName(m, q) || sameName(x.label, q)) out.push(x.id);
     });
     return out;
   }
   function wdClaimsUrl(ids) {
-    ids = (ids || []).filter(function (x) { return /^Q[1-9]\d{0,11}$/.test(x); }).slice(0, 4);
+    ids = (ids || []).filter(function (x) { return /^Q[1-9]\d{0,11}$/.test(x); }).slice(0, 6);
     return ids.length ? WD_API + "action=wbgetentities&props=claims&format=json&origin=*&ids=" + ids.join("|") : "";
   }
   // wbgetentities answer -> { bc: [subdomains], sc: [profile names] }, in
@@ -1339,6 +1346,39 @@
       // MU-YT2 / MU-SP1: the YouTube channel (P2397) and Spotify artist (P1902) ids.
       vals("P2397").forEach(function (v) { if (/^UC[A-Za-z0-9_-]{22}$/.test(v) && out.yt.indexOf(v) < 0 && out.yt.length < 2) out.yt.push(v); });
       vals("P1902").forEach(function (v) { if (/^[A-Za-z0-9]{22}$/.test(v) && out.sp.indexOf(v) < 0 && out.sp.length < 2) out.sp.push(v); });
+    });
+    return out;
+  }
+  // MU-YT3: songs and albums on YouTube without a key. Wikidata keeps
+  // the YouTube video (P1651) of many songs and music videos and the
+  // YouTube playlist (P4300) of many albums. search = the
+  // wbsearchentities answer (labels, descriptions), claims = the
+  // wbgetentities answer for ids (the items named like the search).
+  // -> { vids: [em refs], lists: [em refs] }, best match first.
+  function wdYtMedia(search, claims, ids) {
+    var out = { vids: [], lists: [] }, seen = {}, es = claims && claims.entities || {}, info = {};
+    (search && Array.isArray(search.search) ? search.search : []).forEach(function (x) { if (x && x.id) info[x.id] = x; });
+    (ids || []).forEach(function (id) {
+      var c = es[id] && es[id].claims || {}, x = info[id] || {};
+      var t = clean(x.label || "").slice(0, 200), d = clean(x.description || "").slice(0, 120);
+      var vals = function (p) {
+        return (Array.isArray(c[p]) ? c[p] : []).filter(function (v) { return v && v.rank !== "deprecated"; }).map(function (v) {
+          var s = v.mainsnak && v.mainsnak.datavalue && v.mainsnak.datavalue.value;
+          return typeof s === "string" ? s.trim() : "";
+        });
+      };
+      vals("P1651").forEach(function (v) {
+        if (!YT_ID.test(v) || seen[v] || out.vids.length >= 8) return;
+        seen[v] = 1;
+        var u = "https://www.youtube.com/watch?v=" + v, r = normRef({ k: "em:" + hash(u), s: "em", u: u, vi: "yt", t: t || "YouTube", a: d });
+        if (r) out.vids.push(r);
+      });
+      vals("P4300").forEach(function (v) {
+        if (!YT_LIST.test(v) || /^UU/.test(v) || seen[v] || out.lists.length >= 3) return;
+        seen[v] = 1;
+        var u = "https://www.youtube.com/playlist?list=" + v, r = normRef({ k: "em:" + hash(u), s: "em", u: u, vi: "ytl", t: t || "YouTube", a: d });
+        if (r) out.lists.push(r);
+      });
     });
     return out;
   }
@@ -1798,7 +1838,7 @@
     qRepeat: qRepeat, qCycleRepeat: qCycleRepeat, qAddNext: qAddNext, qAddLast: qAddLast, qRemoveUp: qRemoveUp,
     qClearUp: qClearUp, qJump: qJump, qUpcoming: qUpcoming,
     albums: albums, artists: artists, genres: genres, folderView: folderView, sortTracks: sortTracks, search: search,
-    words: words, matches: matches, resolver: resolver, refOf: refOf, itemOf: itemOf, isRemote: isRemote, isServer: isServer, embedUrl: embedUrl, isEmbed: isEmbed, embedKind: embedKind, bcParse: bcParse, scParse: scParse, scBare: scBare, scOembedUrl: scOembedUrl, nameSlugs: nameSlugs, nameMore: nameMore, sameName: sameName, wdFindUrl: wdFindUrl, wdHits: wdHits, wdClaimsUrl: wdClaimsUrl, wdEmbedIds: wdEmbedIds, bcBand: bcBand, embedSrc: embedSrc, ytUrl: ytUrl, spUrl: spUrl, ytOembedUrl: ytOembedUrl, spOembedUrl: spOembedUrl, ytParse: ytParse, spParse: spParse, ytBare: ytBare, spBare: spBare, spList: spList, dzUrl: dzUrl, mcUrl: mcUrl, dzApiUrl: dzApiUrl, mcApiUrl: mcApiUrl, dzParse: dzParse, mcParse: mcParse, dzBare: dzBare, mcBare: mcBare, dzSearchUrl: dzSearchUrl, mcSearchUrl: mcSearchUrl, dzSearchParse: dzSearchParse, mcSearchParse: mcSearchParse, dzList: dzList, ytOrigin: ytOrigin, ytEvent: ytEvent, ytCommand: ytCommand, ytRun: ytRun, ytKeyOk: ytKeyOk, ytSearchUrl: ytSearchUrl, ytSearchParse: ytSearchParse, embedHeight: embedHeight, embedGrows: embedGrows, addPlay: addPlay, fmtTime: fmtTime,
+    words: words, matches: matches, resolver: resolver, refOf: refOf, itemOf: itemOf, isRemote: isRemote, isServer: isServer, embedUrl: embedUrl, isEmbed: isEmbed, embedKind: embedKind, bcParse: bcParse, scParse: scParse, scBare: scBare, scOembedUrl: scOembedUrl, nameSlugs: nameSlugs, nameOk: nameOk, nameMore: nameMore, sameName: sameName, wdFindUrl: wdFindUrl, wdHits: wdHits, wdClaimsUrl: wdClaimsUrl, wdEmbedIds: wdEmbedIds, wdYtMedia: wdYtMedia, bcBand: bcBand, embedSrc: embedSrc, ytUrl: ytUrl, spUrl: spUrl, ytOembedUrl: ytOembedUrl, spOembedUrl: spOembedUrl, ytParse: ytParse, spParse: spParse, ytBare: ytBare, spBare: spBare, spList: spList, dzUrl: dzUrl, mcUrl: mcUrl, dzApiUrl: dzApiUrl, mcApiUrl: mcApiUrl, dzParse: dzParse, mcParse: mcParse, dzBare: dzBare, mcBare: mcBare, dzSearchUrl: dzSearchUrl, mcSearchUrl: mcSearchUrl, dzSearchParse: dzSearchParse, mcSearchParse: mcSearchParse, dzList: dzList, ytOrigin: ytOrigin, ytEvent: ytEvent, ytCommand: ytCommand, ytRun: ytRun, ytKeyOk: ytKeyOk, ytSearchUrl: ytSearchUrl, ytSearchParse: ytSearchParse, embedHeight: embedHeight, embedGrows: embedGrows, addPlay: addPlay, fmtTime: fmtTime,
     byTrackNo: byTrackNo, collator: collator,
     parseLrc: parseLrc, lrcAt: lrcAt, lrclibPick: lrclibPick,
     EQ_HZ: EQ_HZ, EQ_PRESETS: EQ_PRESETS, SLEEP_MIN: SLEEP_MIN, normSound: normSound, rgFactor: rgFactor, eqPreamp: eqPreamp,
