@@ -188,3 +188,6 @@ Music can also be installed as its own app, orOS Music, with its own icon and wi
 
 ## Keys
 Space plays or pauses, ← and → move 10 seconds, Shift+← and Shift+→ go to the previous or next song, S turns shuffle on or off, R changes repeat and L likes the song.
+
+## Speed, equalizer and waking up
+`Speed` in the full player plays songs from 0.5× to 2× without changing the pitch; it is kept on this device. The equalizer under `Sound` also plays on podcast episodes, where their audio may be read. On a playlist's ⋯ button, `Wake up to this playlist` sets an alarm in [Time](app:time) that plays the playlist when it rings while orOS is open on this device.

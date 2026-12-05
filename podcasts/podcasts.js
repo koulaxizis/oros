@@ -108,7 +108,7 @@
       "ep.sxe": "S{s} · E{e}", "ep.e": "E{e}", "ep.downloaded": "Downloaded", "ep.more": "More actions",
       "f.all": "All", "f.unplayed": "Unplayed", "f.progress": "In progress", "f.played": "Played", "f.dl": "Downloaded",
       "sort.new": "Newest first", "sort.old": "Oldest first", "more.eps": "Show more",
-      "show.settings": "Podcast settings", "show.unsub": "Unsubscribe", "show.unsubQ": "Unsubscribe from “{t}”? Its downloads are deleted too.",
+      "show.settings": "Podcast settings", "show.wake": "Wake up to the newest episode", "wake.label": "Podcasts: {s}", "show.unsub": "Unsubscribe", "show.unsubQ": "Unsubscribe from “{t}”? Its downloads are deleted too.",
       "show.allPlayed": "Mark all as played", "show.site": "Website", "show.support": "Support the show",
       "show.n": "{n} episodes", "show.updated": "Updated {d}",
       "set.speed": "Speed", "set.speedDef": "Default ({v}×)", "set.skA": "Skip the first", "set.skB": "Skip the last",
@@ -238,7 +238,7 @@
       "ep.sxe": "Σ{s} · Ε{e}", "ep.e": "Ε{e}", "ep.downloaded": "Κατεβασμένο", "ep.more": "Περισσότερες ενέργειες",
       "f.all": "Όλα", "f.unplayed": "Μη ακουσμένα", "f.progress": "Σε εξέλιξη", "f.played": "Ακουσμένα", "f.dl": "Κατεβασμένα",
       "sort.new": "Νεότερα πρώτα", "sort.old": "Παλαιότερα πρώτα", "more.eps": "Περισσότερα",
-      "show.settings": "Ρυθμίσεις podcast", "show.unsub": "Διαγραφή συνδρομής", "show.unsubQ": "Διαγραφή της συνδρομής στο «{t}»; Σβήνονται και οι λήψεις του.",
+      "show.settings": "Ρυθμίσεις podcast", "show.wake": "Ξύπνα με το νεότερο επεισόδιο", "wake.label": "Podcasts: {s}", "show.unsub": "Διαγραφή συνδρομής", "show.unsubQ": "Διαγραφή της συνδρομής στο «{t}»; Σβήνονται και οι λήψεις του.",
       "show.allPlayed": "Όλα ως ακουσμένα", "show.site": "Ιστότοπος", "show.support": "Στήριξε την εκπομπή",
       "show.n": "{n} επεισόδια", "show.updated": "Ενημέρωση {d}",
       "set.speed": "Ταχύτητα", "set.speedDef": "Προεπιλογή ({v}×)", "set.skA": "Παράλειψη αρχής", "set.skB": "Παράλειψη τέλους",
@@ -1132,6 +1132,10 @@
     if (rec && rec.show.link) btns.appendChild(button(t("show.site"), "txt-btn", function () { openLink(rec.show.link); }));
     if (rec && C.safeUrl(rec.show.link) && openAt()) btns.appendChild(button(t("show.reader"), "txt-btn", function () { openAt()("feeds", { add: { url: C.safeUrl(rec.show.link) } }); }));
     if (rec && rec.show.funding && rec.show.funding[0]) btns.appendChild(button(rec.show.funding[0].label || t("show.support"), "txt-btn", function () { openLink(rec.show.funding[0].url); }));
+    // AUDIO-1 K5: wake up to the newest episode of this podcast
+    if (window.OrosAudioTabs) btns.appendChild(button(t("show.wake"), "txt-btn", function () {
+      window.OrosAudioTabs.wakeDlg({ cls: "form-dlg", title: t("show.wake"), label: t("wake.label", { s: s.title }), spec: { app: "podcasts", target: { show: sid } }, done: showToast });
+    }));
     btns.appendChild(button(t("show.unsub"), "txt-btn danger", function () { unsubscribe(sid); }));
     info.appendChild(btns);
     head.appendChild(info);
@@ -1834,6 +1838,8 @@
     if (x && typeof x === "object" && x.find === true) { setTab("find"); return; }
     // AUDIO-1 K4: { settings } from another tab's settings; { q } from
     // Music's search ("Search podcasts for …").
+    // AUDIO-1 K5: { show, latest } = a wake-up alarm with the newest episode
+    if (x && typeof x === "object" && x.latest === true && typeof x.show === "string") { wakeLatest(x.show); return; }
     if (x && typeof x === "object" && x.settings === true) { if (H && !document.querySelector("dialog[open]")) settingsDlg(); return; }
     if (x && typeof x === "object" && typeof x.q === "string") {
       var qq = x.q.replace(/\s+/g, " ").trim().slice(0, 100);
@@ -3233,6 +3239,16 @@
   // target { show } or { show, ep }. Opens the show's page and, for
   // an episode, its notes. Unknown ids, the app not attached yet, or
   // a dialog open → no-op.
+  function wakeLatest(sid) {
+    if (!H || !C.findShow(D(), sid)) return;
+    var go = function () {
+      var rec = feeds[sid], best = null;
+      ((rec && rec.eps) || []).forEach(function (e) { if (e && (!best || (e.pub || 0) > (best.pub || 0))) best = e; });
+      openShow(sid);
+      if (best && metaOf(best.id)) { var st = H.getState(); if (!(st.cur && st.cur.id === best.id && st.playing)) playEp(best.id); }
+    };
+    refresh(true, sid).then(go, go);
+  }
   function openSearchTarget(t) {
     if (!H || !t || typeof t.show !== "string" || document.querySelector("dialog[open]")) return;
     if (!C.findShow(D(), t.show)) return;

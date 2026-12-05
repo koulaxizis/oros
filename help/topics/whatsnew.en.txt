@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.80.00
+- **Wake up to music or a podcast, find the song, ListenBrainz for Radio.** A playlist's menu in Music and a podcast's page now have `Wake up to…`: pick a time and the alarm plays that playlist or the newest episode. Radio has `Find this song in Music` for the song on air, and in Radio's settings you can send the songs you hear to ListenBrainz through Music's account (off unless you turn it on).
+
 ## Version 9.79.00
 - **Playback speed in Music, and Music's equalizer for podcasts.** The full player has a speed button (0.5× to 2×) that stays for the next songs. Podcast episodes now play through the same equalizer you set in Music's `Sound` settings, and Podcasts' settings link there.
 

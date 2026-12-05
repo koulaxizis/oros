@@ -164,6 +164,8 @@ orosPack("de", "music", {
  "m.playNext": "Als Nächstes spielen",
  "m.radio": "Song-Radio",
  "m.removePl": "Aus dieser Playlist entfernen",
+ "m.wake": "Mit dieser Playlist aufwachen",
+ "wake.label": "Musik: {s}",
  "m.rename": "Umbenennen",
  "m.saveAlbum": "Album offline speichern",
  "m.saveOff": "Offline speichern",

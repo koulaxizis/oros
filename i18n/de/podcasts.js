@@ -273,6 +273,8 @@ orosPack("de", "podcasts", {
  "show.settings": "Podcast-Einstellungen",
  "show.site": "Website",
  "show.support": "Sendung unterstützen",
+ "show.wake": "Mit der neuesten Folge aufwachen",
+ "wake.label": "Podcasts: {s}",
  "show.unsub": "Abo beenden",
  "show.unsubQ": "Abo von „{t}“ beenden? Die Downloads werden auch gelöscht.",
  "show.updated": "Aktualisiert {d}",
