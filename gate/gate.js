@@ -3292,6 +3292,27 @@
   // copy then took it as done). The queue waits until that check is over:
   // no worker installing or waiting, and 10 s since the page started.
   var Q_SETTLE_MS = 10000, Q_SETTLE_TRIES = 45;
+  // GATE-APPEND (2026-12-05): a queued append or edit is applied to the
+  // file as it is in the cloud, not to an old copy on this device: it
+  // waits for one orOS Drive pass that ended after this page started
+  // (orosVault.status().lastOkAt), at most VAULT_WAIT_MS; without Drive (or
+  // when it cannot sync) it runs at once. A change that still meets another
+  // device's edit gets the vault's own conflict copy (FILES-V): nothing lost.
+  var PAGE_T0 = Date.now(), VAULT_WAIT_MS = 60000;
+  function vaultFresh(x) {
+    var m = isObj(x) && x.n === "files_write" && isObj(x.a) ? x.a.mode : "";
+    if (m !== "append" && m !== "edit") return Promise.resolve();
+    var until = Date.now() + VAULT_WAIT_MS;
+    return new Promise(function (done) {
+      (function look() {
+        var st = null;
+        try { st = root.orosVault && typeof root.orosVault.status === "function" ? root.orosVault.status() : null; } catch (e) { st = null; }
+        if (!st || !st.usable || (st.lastOkAt || 0) > PAGE_T0 || Date.now() >= until) { done(); return; }
+        if (typeof root.orosVault.sync === "function" && !st.busy) { try { root.orosVault.sync(); } catch (e) {} }
+        setTimeout(look, 2000);
+      })();
+    });
+  }
   function queueSettled(fn, n) {
     n = n || 0;
     var sw = null;
@@ -3395,7 +3416,7 @@
                 preYes = nDel;                            // the owner just said Delete to these: no second question
                 if (preset === "yes" && x.n === "files_delete") preFd = 1;   // GATE-INBOX: and files_delete's own question
                 askLast = "";
-                return run(x.n, x.a, { at: at, q: 1 });
+                return vaultFresh(x).then(function () { return run(x.n, x.a, { at: at, q: 1 }); });
               }).then(function (res) { preYes = 0; preCf = ""; preFd = 0; return res; }, function (e) { preYes = 0; preCf = ""; preFd = 0; throw e; });   // (claim, then run)
             }).then(function (res) {
               if (res === DECL) return res;

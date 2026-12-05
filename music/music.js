@@ -74,7 +74,7 @@
       "more": "More", "queue": "Queue", "close": "Close", "volume": "Volume", "seek": "Position",
       "m.playNext": "Play next", "m.addQueue": "Add to queue", "m.addPl": "Add to playlist", "m.album": "Go to album", "m.artist": "Go to artist",
       "m.removePl": "Remove from this playlist", "m.up": "Move up", "m.down": "Move down", "m.delete": "Delete from this device",
-      "m.rename": "Rename", "m.deletePl": "Delete playlist", "m.info": "Details",
+      "m.rename": "Rename", "m.wake": "Wake up to this playlist", "wake.label": "Music: {s}", "m.deletePl": "Delete playlist", "m.info": "Details",
       "pl.name": "Playlist name", "pl.my": "My playlist #{n}", "pl.create": "Create", "pl.save": "Save", "cancel": "Cancel",
       "pl.pick": "Add to playlist", "pl.deleteQ": "Delete the playlist “{n}”? The songs stay in your library.",
       "pl.emptyRows": "This playlist is empty. Use “Add to playlist” on any song.",
@@ -412,7 +412,7 @@
       "snd.reset": "Reset", "snd.hz": "{n} Hz", "snd.khz": "{n} kHz",
       "eq.flat": "Flat", "eq.bass": "Bass boost", "eq.treble": "Treble boost", "eq.vocal": "Vocal", "eq.rock": "Rock", "eq.pop": "Pop", "eq.jazz": "Jazz",
       "eq.classical": "Classical", "eq.electronic": "Electronic", "eq.loud": "Loudness", "eq.small": "Small speakers", "eq.night": "Late night (soft)",
-      "sl.btn": "Sleep timer", "sl.title": "Sleep timer", "sl.min": "{n} minutes", "sl.end": "End of this song", "sl.off": "Turn off the timer",
+      "snd.pods": "It plays on podcast episodes too, where the audio may be read.", "rate.btn": "Speed", "rate.title": "Playback speed", "rate.note": "The pitch stays the same. This device only.", "sl.btn": "Sleep timer", "sl.title": "Sleep timer", "sl.min": "{n} minutes", "sl.end": "End of this song", "sl.off": "Turn off the timer",
       "sl.left": "Stops in {n}", "sl.leftEnd": "Stops after this song", "sl.set": "The music stops in {n}.", "sl.setEnd": "The music stops after this song.",
       "sl.cleared": "Sleep timer off.", "s.lrclib": "Look up lyrics online (LRCLIB)", "s.lrclibHint": "Sends the title, artist, album and length of the song you open lyrics for.",
       "home.forYou": "Made for you", "kind.mix": "Mix", "mix.daily": "Daily mix", "mix.dailySub": "Songs you love and more, new every day",
@@ -489,7 +489,7 @@
       "more": "Περισσότερα", "queue": "Ουρά", "close": "Κλείσιμο", "volume": "Ένταση", "seek": "Θέση",
       "m.playNext": "Παίξε το επόμενο", "m.addQueue": "Πρόσθεσε στην ουρά", "m.addPl": "Πρόσθεσε σε λίστα", "m.album": "Πήγαινε στο άλμπουμ", "m.artist": "Πήγαινε στον καλλιτέχνη",
       "m.removePl": "Αφαίρεση από αυτή τη λίστα", "m.up": "Μετακίνηση πάνω", "m.down": "Μετακίνηση κάτω", "m.delete": "Διαγραφή από αυτή τη συσκευή",
-      "m.rename": "Μετονομασία", "m.deletePl": "Διαγραφή λίστας", "m.info": "Λεπτομέρειες",
+      "m.rename": "Μετονομασία", "m.wake": "Ξύπνα με αυτή τη λίστα", "wake.label": "Μουσική: {s}", "m.deletePl": "Διαγραφή λίστας", "m.info": "Λεπτομέρειες",
       "pl.name": "Όνομα λίστας", "pl.my": "Η λίστα μου #{n}", "pl.create": "Δημιουργία", "pl.save": "Αποθήκευση", "cancel": "Ακύρωση",
       "pl.pick": "Πρόσθεσε σε λίστα", "pl.deleteQ": "Να διαγραφεί η λίστα «{n}»; Τα τραγούδια μένουν στη βιβλιοθήκη σου.",
       "pl.emptyRows": "Η λίστα είναι άδεια. Χρησιμοποίησε το «Πρόσθεσε σε λίστα» σε οποιοδήποτε τραγούδι.",
@@ -827,7 +827,7 @@
       "snd.reset": "Επαναφορά", "snd.hz": "{n} Hz", "snd.khz": "{n} kHz",
       "eq.flat": "Επίπεδο", "eq.bass": "Περισσότερα μπάσα", "eq.treble": "Περισσότερα πρίμα", "eq.vocal": "Φωνή", "eq.rock": "Ροκ", "eq.pop": "Ποπ", "eq.jazz": "Τζαζ",
       "eq.classical": "Κλασική", "eq.electronic": "Ηλεκτρονική", "eq.loud": "Loudness", "eq.small": "Μικρά ηχεία", "eq.night": "Αργά το βράδυ (απαλό)",
-      "sl.btn": "Χρονοδιακόπτης ύπνου", "sl.title": "Χρονοδιακόπτης ύπνου", "sl.min": "{n} λεπτά", "sl.end": "Στο τέλος αυτού του τραγουδιού", "sl.off": "Κλείσε τον χρονοδιακόπτη",
+      "snd.pods": "Παίζει και στα επεισόδια των podcasts, όπου ο ήχος μπορεί να διαβαστεί.", "rate.btn": "Ταχύτητα", "rate.title": "Ταχύτητα αναπαραγωγής", "rate.note": "Ο τόνος μένει ίδιος. Μόνο σε αυτή τη συσκευή.", "sl.btn": "Χρονοδιακόπτης ύπνου", "sl.title": "Χρονοδιακόπτης ύπνου", "sl.min": "{n} λεπτά", "sl.end": "Στο τέλος αυτού του τραγουδιού", "sl.off": "Κλείσε τον χρονοδιακόπτη",
       "sl.left": "Σταματά σε {n}", "sl.leftEnd": "Σταματά μετά από αυτό το τραγούδι", "sl.set": "Η μουσική σταματά σε {n}.", "sl.setEnd": "Η μουσική σταματά μετά από αυτό το τραγούδι.",
       "sl.cleared": "Ο χρονοδιακόπτης ύπνου έκλεισε.", "s.lrclib": "Αναζήτηση στίχων online (LRCLIB)", "s.lrclibHint": "Στέλνει τον τίτλο, τον καλλιτέχνη, το άλμπουμ και τη διάρκεια του τραγουδιού που ανοίγεις τους στίχους του.",
       "home.forYou": "Φτιαγμένα για σένα", "kind.mix": "Μίξη", "mix.daily": "Μίξη της ημέρας", "mix.dailySub": "Τραγούδια που αγαπάς και άλλα, καινούρια κάθε μέρα",
@@ -947,6 +947,7 @@
     viz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/><circle cx="12" cy="12" r="3.5"/></svg>',
     expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
+    speed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13.5l4-4"/><circle cx="12" cy="13.5" r="1.2"/></svg>',
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
     grip: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>'
   };
@@ -3341,11 +3342,21 @@
       }
       if (emOn("sp")) out.sp = x.w.sp.map(function (id) { return "https://open.spotify.com/artist/" + id; });
     }, function () {});
-    // MU-YT3: with artist pages online on, the YouTube channel MusicBrainz keeps for an artist of that name.
-    var mb = !(emOn("yt") && prefs.mb && A) ? Promise.resolve() : A.search(q, LANG).then(function (l) {
+    // MU-YT3/MU-YT4: the YouTube channel and Spotify page MusicBrainz keeps
+    // for an artist of that name (whenever a player is on: Wikidata misses
+    // most artists, MusicBrainz lists far more). A busy MusicBrainz is
+    // remembered, so an empty answer is not kept and Try again asks again.
+    var mbErr = null;
+    var mb = !((emOn("yt") || emOn("sp")) && A) ? Promise.resolve() : A.search(q, LANG).then(function (l) {
       var hit = l.filter(function (a) { return A.sameArtist(a.n, q) || (a.ln && A.sameArtist(a.ln, q)); })[0];
-      return hit ? A.artist(hit.id, LANG).then(function (r) { return r && r.a && r.a.yt; }) : null;
-    }).then(function (u) { if (u && out.yt.indexOf(u) < 0 && out.yt.length < 3) out.yt.push(u); }, function () {});
+      return hit ? A.artist(hit.id, LANG) : null;
+    }).then(function (r) {
+      var a = r && r.a;
+      if (!a) return;
+      if (emOn("yt") && a.yt && out.yt.indexOf(a.yt) < 0 && out.yt.length < 3) out.yt.push(a.yt);
+      var sp = emOn("sp") && A.spOf ? A.spOf(a.links) : "";
+      if (sp && out.sp.indexOf(sp) < 0 && out.sp.length < 3) out.sp.push(sp);
+    }, function (e) { mbErr = e || { code: "net" }; });
     var u = emOn("yt") && ytKey ? C.ytSearchUrl(q, ytKey) : "";
     var yt = !u ? Promise.resolve() : fetch(u, { credentials: "omit" }).then(function (r) {
       if (r.status === 400 || r.status === 403) { out.keyBad = 1; return null; }
@@ -3356,6 +3367,7 @@
       var have = {};
       out.vids.forEach(function (v) { have[v.u] = 1; });
       out.vids = out.vids.concat(out.wdv.filter(function (v) { return !have[v.u]; }));
+      if (mbErr && !out.yt.length && !out.sp.length && !out.vids.length && !out.wdl.length) throw { code: mbErr.code === "busy" ? "busy" : "net" };
       return out;
     });
   }
@@ -3373,7 +3385,7 @@
     var sec = section(box, [emOn("yt") ? "YouTube" : "", emOn("sp") ? "Spotify" : ""].filter(Boolean).join(" · "));
     var k = "ysq|" + prefs.yt + (prefs.sp ? 1 : 0) + (ytKey ? 1 : 0) + "|" + q.trim().toLowerCase();
     var f = feed(k, fOne(function () { return ytSpLookup(q); }));
-    if (oneStatus(sec, k, "YouTube / Spotify")) return;
+    if (oneStatus(sec, k, "MusicBrainz")) return;
     var r = f.extra;
     r.yt.forEach(function (u) { sec.appendChild(el("div", "menu-col")).appendChild(button(t("em.ytPlay", { n: q }), "", function () { embedOpen(u); })); });
     r.sp.forEach(function (u) { sec.appendChild(el("div", "menu-col")).appendChild(button(t("em.spPlay", { n: q }), "", function () { embedOpen(u); })); });
@@ -4947,6 +4959,8 @@
       [t("m.addQueue"), function () { var it = itemsOf(p.it); if (it.length) { H.addLast(it); showToast(t("toast.queued")); } }],
       [t("m.share"), function () { shareList(p.n, "pl", "", "", p.it.map(function (r) { return playable(r) || r; }), ""); }],
       [t("m.credits"), function () { copyCredits(p.n, p.it); }],
+      // AUDIO-1 K5: wake up to this playlist (an alarm of Time)
+      [t("m.wake"), function () { if (window.OrosAudioTabs) window.OrosAudioTabs.wakeDlg({ cls: "menu-dlg", title: t("m.wake"), label: t("wake.label", { s: p.n }), spec: { app: "music", target: { pl: p.id } }, done: showToast }); }],
       [t("m.deletePl"), function () {
         confirmDlg(t("pl.deleteQ", { n: p.n }), t("m.deletePl"), function () { mutate(function (d, now) { return C.deletePl(d, p.id, now); }); goBack(); });
       }, true]
@@ -5198,7 +5212,8 @@
     };
     var sndBtn = pillBtn(t("snd.btn"), soundDlg, I.eq);
     var slBtn = pillBtn(t("sl.btn"), sleepDlg, I.moon);
-    extra.appendChild(sndBtn); extra.appendChild(slBtn);
+    var spBtn = pillBtn(t("rate.btn"), speedDlg, I.speed);   // AUDIO-1 K5
+    extra.appendChild(sndBtn); extra.appendChild(slBtn); extra.appendChild(spBtn);
     extra.hidden = !hasSound();
     dlg.appendChild(extra);
     // MU-VIZ: the light show. A canvas behind the whole window, a row
@@ -5319,6 +5334,9 @@
       var sl = sleepLeft(st);
       slBtn.classList.toggle("on", !!sl);
       slBtn.lastChild.textContent = sl || t("sl.btn");
+      var rt = typeof st.rate === "number" ? st.rate : 1;
+      spBtn.classList.toggle("on", rt !== 1);
+      spBtn.lastChild.textContent = rt !== 1 ? rateText(rt) : t("rate.btn");
       sndBtn.classList.toggle("on", hasSound() && !!H.sound().eq.on);
       ply.innerHTML = st.playing ? I.pause : I.play;
       ply.setAttribute("aria-label", st.playing ? t("pause") : t("play"));
@@ -5557,6 +5575,7 @@
     var cb = el("input"); cb.type = "checkbox"; cb.checked = !!s.eq.on;
     eqOn.appendChild(cb); eqOn.appendChild(el("span", "", t("snd.eq")));
     dlg.appendChild(eqOn);
+    dlg.appendChild(el("p", "dim small", t("snd.pods")));   // AUDIO-1 K5
     var lab = el("label", "field");
     lab.appendChild(el("span", "dim small", t("snd.preset")));
     var sel = el("select");
@@ -5654,6 +5673,16 @@
     C.SLEEP_MIN.forEach(function (n) { items.push([t("sl.min", { n: n }), function () { H.sleep(n); showToast(t("sl.set", { n: t("sl.min", { n: n }) })); }]); });
     items.push([t("sl.end"), function () { H.sleep("end"); showToast(t("sl.setEnd")); }]);
     menuDlg(items, t("sl.title"), sleepLeft(st));
+  }
+
+  // AUDIO-1 K5: speed in Music (Podcasts had it, Music had not).
+  function rateText(r) { var n = r; try { n = r.toLocaleString(LANG === "el" ? "el" : LANG); } catch (e) {} return n + "×"; }
+  function speedDlg() {
+    if (!H || typeof H.setRate !== "function") return;
+    var cur = H.getState().rate || 1;
+    menuDlg(C.RATES.map(function (r) {
+      return [rateText(r) + (r === cur ? " ✓" : ""), function () { H.setRate(r); }];
+    }), t("rate.title"), t("rate.note"));
   }
 
   // ---------- 8. Dialogs, toasts, keyboard ----------
@@ -6070,6 +6099,7 @@
   function openTarget(tg) {
     if (!H || !tg || typeof tg !== "object" || document.querySelector("dialog[open]")) return;
     if (tg.settings === true) { settingsDlg(); return; }   // AUDIO-1 K4: from another tab's settings
+    if (tg.sound === true) { soundDlg(); return; }         // AUDIO-1 K5: the equalizer, from Podcasts' settings
     if (tg.addUrl && typeof tg.addUrl === "object") { addUrlTarget(tg.addUrl); return; }
     if (tg.addRef && typeof tg.addRef === "object") { addRefTarget(tg.addRef); return; }
     if (tg.addList && typeof tg.addList === "object") { addListTarget(tg.addList); return; }
@@ -6087,7 +6117,11 @@
     view = null; history = [];
     if (typeof tg.album === "string") openView({ kind: "album", id: tg.album });
     else if (typeof tg.artist === "string") openView({ kind: "artist", id: tg.artist });
-    else if (typeof tg.pl === "string" && C.findPl(D(), tg.pl)) openView({ kind: "pl", id: tg.pl });
+    else if (typeof tg.pl === "string" && C.findPl(D(), tg.pl)) {
+      openView({ kind: "pl", id: tg.pl });
+      // AUDIO-1 K5: { pl, play } = a wake-up alarm with this playlist
+      if (tg.play === true) { var wp = C.findPl(D(), tg.pl); playRows(wp.it, -1, { kind: "pl", id: wp.id, n: wp.n }, false); }
+    }
     else if (tg.liked) openView({ kind: "liked" });
     else if (typeof tg.ia === "string" && O) openView({ kind: "ia", id: tg.ia });
     else if (A && O && typeof tg.mbartist === "string" && C.MBID_RE.test(tg.mbartist)) openView({ kind: "mba", id: tg.mbartist, n: typeof tg.n === "string" ? tg.n.slice(0, 200) : "", radio: tg.radio ? 1 : 0 });

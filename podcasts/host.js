@@ -397,7 +397,23 @@
   // which only read sound that is already wired and never reload an
   // episode.
   var vizOn = false, vizWall = false, vizPass = {}, vizF = null, vizW = null;
-  function fxWanted() { return !!(vizOn || C.prefOf(data, "sil") || C.prefOf(data, "vb")); }
+  function fxWanted() { return !!(vizOn || C.prefOf(data, "sil") || C.prefOf(data, "vb") || eqGains()); }
+  // AUDIO-1 K5: the equalizer of Music (its sound settings, this
+  // device) plays on episodes too, where the audio may be read (as for
+  // the effects above). The ten filters sit last, before the speakers,
+  // with Music's preamp so nothing clips. → gains, or null when off.
+  function eqGains() {
+    var M = w.OrosMusicCore, o = null;
+    if (!M || typeof M.normSound !== "function") return null;
+    try { o = M.normSound(JSON.parse(w.localStorage.getItem("oros-music-sound") || "null")); } catch (e) { return null; }
+    return o.eq.on && o.eq.g.some(function (x) { return x !== 0; }) ? o.eq.g : null;
+  }
+  function fxPaintEq() {
+    if (!fx.eq) return;
+    var g = eqGains(), M = w.OrosMusicCore;
+    fx.eq.forEach(function (f, i) { f.gain.value = g ? +g[i] || 0 : 0; });
+    fx.eqPre.gain.value = g && M ? Math.pow(10, M.eqPreamp(g) / 20) : 1;
+  }
   function vizSet(on, who) {
     if (who === "wall" || who === "widget") {
       if (on) vizPass[who] = 1; else delete vizPass[who];
@@ -441,7 +457,20 @@
         var comp = ctx.createDynamicsCompressor();
         comp.threshold.value = -30; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
         var gain = ctx.createGain(); gain.gain.value = 1.7;
-        hp.connect(eq); eq.connect(comp); comp.connect(gain); gain.connect(ctx.destination);
+        // AUDIO-1 K5: preamp → ten bands (Music's EQ_HZ) → speakers.
+        fx.eqPre = ctx.createGain();
+        var M = w.OrosMusicCore, hz = M && M.EQ_HZ ? M.EQ_HZ : [];
+        fx.eq = hz.map(function (f0, i) {
+          var f = ctx.createBiquadFilter();
+          f.type = i === 0 ? "lowshelf" : i === hz.length - 1 ? "highshelf" : "peaking";
+          f.frequency.value = f0; f.Q.value = 1.1;
+          return f;
+        });
+        var last = fx.eqPre;
+        fx.eq.forEach(function (f) { last.connect(f); last = f; });
+        last.connect(ctx.destination);
+        fxPaintEq();
+        hp.connect(eq); eq.connect(comp); comp.connect(gain); gain.connect(fx.eqPre);
         fx.chain = hp;
       }
       fx.el = audio;
@@ -458,7 +487,7 @@
     try { fx.src.disconnect(); } catch (e) {}
     try {
       fx.src.connect(fx.an);
-      fx.src.connect(vb ? fx.chain : fx.ctx.destination);
+      fx.src.connect(vb ? fx.chain : fx.eqPre);
     } catch (e) {}
   }
   // A new, plain element in place of a wired one (same attributes,
@@ -798,6 +827,8 @@
     }
   };
   host.api = {
+    // AUDIO-1 K5: Music's equalizer changed (music/host.js setSound).
+    eqSync: function () { fxPaintEq(); fxSync(); },
     data: function () { return data; },
     mutate: mutate,
     // Episode details for the queue (so it plays on with the window closed).

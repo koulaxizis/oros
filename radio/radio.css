@@ -824,3 +824,7 @@ body {
   background: var(--bg2, #1b1a18);
 }
 .rx-map .leaflet-tooltip { font-family: inherit; font-weight: 700; }
+
+/* AUDIO-1 K5: a switch in Radio's settings */
+.rx-check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.rx-check input { width: 20px; height: 20px; accent-color: var(--accent, #6d4aff); }

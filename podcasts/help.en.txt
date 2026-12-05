@@ -96,3 +96,6 @@ While an episode is loaded:
 - Up to 500 podcasts.
 - Skip silence and voice boost only work when the browser may read the audio (downloads, or servers that allow it). Elsewhere they stay off.
 - gpodder sync connects straight from the browser, so the server must allow web pages to connect (CORS). If it doesn't, you'll see a message saying so; use the files instead. It only syncs while orOS is open.
+
+## Equalizer and waking up
+The equalizer of Music (`Sound` in its full player) also plays on episodes, like voice boost: on downloads and on podcasts that allow it. `Settings` › `Equalizer` takes you there. On a podcast's page, `Wake up to the newest episode` sets an alarm in [Time](app:time) that plays its newest episode when it rings while orOS is open on this device.

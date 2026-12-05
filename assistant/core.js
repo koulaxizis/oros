@@ -2874,15 +2874,21 @@
     name: "files_write",
     description: "Write a text file on the orOS disk (Markdown, CSV, JSON, plain text…; at most 1 MB). mode create (default) makes a new file and never overwrites one that is there; " +
       "mode replace changes a file and needs if_version (from files_read or files_list): the old content goes to Files' Trash, so it can be undone. Missing folders are made. " +
+      "Without if_version, also with orOS closed (a shared log or inbox): mode append adds text at the end of the file as it is when the change runs (a new line first; no file yet = made; " +
+      "with key, nothing is added when the file already holds that key, so a retry never doubles it); mode edit changes old_text, which must be found exactly once then, into new_text. " +
+      "Both work on text files up to 1 MB (not json, xml, html, svg, ics, vcf, eml) and keep the old content in Files' Trash. " +
       "The user may be asked first. The owner is notified of the change and can undo it." + FILES_WHERE,
     params: {
       type: "object",
       properties: {
         path: { type: "string", description: "The file, e.g. \"Drive/ckdesktop/Instagram/Αποφθέγματα/2026-11-14.md\"." },
-        text: { type: "string", description: "The whole content of the file." },
+        text: { type: "string", description: "The whole content of the file (append: the text to add, at most 64 KB)." },
         upload: { type: "string", description: "Through orOS Gate, instead of text: the id files_upload gave, once its file was PUT there (any kind of file, a new one)." },
-        mode: { type: "string", enum: ["create", "replace"], description: "create (default) or replace." },
-        if_version: { type: "string", description: "replace: the version the file had when read." }
+        mode: { type: "string", enum: ["create", "replace", "append", "edit"], description: "create (default), replace, append or edit." },
+        if_version: { type: "string", description: "replace: the version the file had when read." },
+        key: { type: "string", description: "append: a short text the added text holds (e.g. an entry id); when the file already holds it, nothing is added." },
+        old_text: { type: "string", description: "edit: the exact text to change; it must be found exactly once in the file." },
+        new_text: { type: "string", description: "edit: the text that takes its place (\"\" removes it)." }
       },
       required: ["path"]
     }

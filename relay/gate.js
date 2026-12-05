@@ -2020,6 +2020,8 @@ export async function filesReadFrom(idx, args, kRaw, when, fetchFn) {
 // checked against the sealed index before it waits in the queue (the
 // device checks it again when it applies it). → null (fine) | reason
 export const FILE_CHANGE = { files_write: 1, files_move: 1, files_delete: 1 };
+// GATE-APPEND: kinds append/edit refuse (assistant/claudefiles.js NO_APPEND)
+const APPEND_NOT = new Set(["json", "xml", "html", "htm", "svg", "ics", "vcf", "eml"]);
 function fileVer(v) { return typeof v === "string" && /^[0-9a-fA-F]{16}$/.test(v.trim()) ? v.trim().toLowerCase() : ""; }
 function fileTaken(idx, p) { return (Array.isArray(idx.files) ? idx.files : []).some((x) => x && typeof x.p === "string" && (x.p === p || x.p.indexOf(p + "/") === 0)); }
 function fileHas(idx, p, want) {
@@ -2047,9 +2049,26 @@ export function fileChangeCheck(idx, name, args) {
       if (a.mode != null && a.mode !== "" && a.mode !== "create") return "An upload makes a new file (mode create).";
       return fileTaken(idx, t.p) ? "\"" + fileShow(t.p) + "\" already exists in the copy. Pick another name." : null;
     }
+    // GATE-APPEND (2026-12-05): append and edit need no version and no file
+    // in the copy (it may be old or without the content): the device applies
+    // them to the file as it is then, and refuses an edit whose old_text is
+    // not found exactly once. Checked here: the folders and what the call holds.
+    if (a.mode === "append" || a.mode === "edit") {
+      const ext = (t.p.slice(t.p.lastIndexOf("/") + 1).match(/\.([^.]+)$/) || [, ""])[1].toLowerCase();
+      if (APPEND_NOT.has(ext)) return "\"" + fileShow(t.p) + "\" is a ." + ext + " file: adding text at its end or editing it by text could break it. Read it and use mode replace.";
+      if (a.mode === "append") {
+        if (typeof a.text !== "string" || !a.text) return "text must be the text to add at the end of the file.";
+        if (a.key != null && (typeof a.key !== "string" || !a.key.trim() || a.key.length > 200 || a.text.indexOf(a.key) < 0)) return "key must be a short text (at most 200 characters) that the added text holds.";
+        return null;
+      }
+      if (a.text !== undefined) return "edit takes old_text and new_text, not text.";
+      if (typeof a.old_text !== "string" || !a.old_text) return "old_text must be the exact text to change, found once in the file.";
+      if (typeof a.new_text !== "string") return "new_text must be the text that takes its place (\"\" removes it).";
+      return null;   // a file a queued append makes is not in the copy yet: the device checks it
+    }
     if (typeof a.text !== "string") return "text must be the file's whole new content.";
     if (a.mode === "replace") return fileHas(idx, t.p, a.if_version);
-    if (a.mode != null && a.mode !== "" && a.mode !== "create") return "mode must be create or replace.";
+    if (a.mode != null && a.mode !== "" && a.mode !== "create") return "mode must be create, replace, append or edit.";
     return fileTaken(idx, t.p) ? "\"" + fileShow(t.p) + "\" already exists in the copy. Use mode replace with its if_version, or another name." : null;
   }
   if (name === "files_move") {
@@ -2373,6 +2392,7 @@ export function queueFor(q, now, ver, th) {
 // before it updates did not know claude_folders_request and dropped it.
 // The orOS a queued change needs at least (verNum), 0 = any.
 const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00
+export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
 // KB-PREF: every p- ref in a Kanban call's arguments (board, column, after, card)
 export function kbRefsIn(v, out) {
@@ -2394,6 +2414,8 @@ export function minVer(name, args) {
   // TS-GATE (8.55.00): a Timesheet project; an older orOS does not know the kind
   if (name === "create_items" && args && typeof args === "object" && String(args.app || "").toLowerCase() === "timesheet_project") return 85500;
   if (/^kanban_/.test(name) && hasPref(args)) return KB_PREF_MV;
+  // GATE-APPEND: an older orOS would refuse the mode and drop the change
+  if (name === "files_write" && args && (args.mode === "append" || args.mode === "edit")) return APPEND_MV;
   // KB-ADOPT, KB-RECOLOR: an older orOS would add copies or skip the colour without a word
   if (name === "kanban_add_cards" && args && args.adopt_by_text === true) return KB_PREF_MV;
   if (name === "kanban_add_columns" && args && Array.isArray(args.add_labels) && args.add_labels.some((l) => l && typeof l === "object" && l.color)) return KB_PREF_MV;
@@ -3859,7 +3881,10 @@ export class GateBox {
     return await this.queueChange(name, args, kRaw, now, qidWant, name === "files_delete"
       ? "orOS is closed: this deletion waits, encrypted, until orOS opens and the owner taps Delete on the device (it waits as long as nobody answers). A file changed meanwhile is not deleted."
       : "orOS is closed: this change waits, encrypted, and is applied the next time orOS opens on one of the owner's devices; the owner is notified and can undo it there." +
-        (name === "files_write" ? " If the file changed meanwhile, the text is saved next to it as a conflict copy instead." : " If the file changed meanwhile, nothing is moved."));
+        (name !== "files_write" ? " If the file changed meanwhile, nothing is moved."
+          : args && args.mode === "append" ? " The text is added at the end of the file as it is then (after orOS Drive's first sync there), never twice for the same key."
+          : args && args.mode === "edit" ? " old_text is changed in the file as it is then (after orOS Drive's first sync there); if it is not found exactly once, nothing changes and change_history says why."
+          : " If the file changed meanwhile, the text is saved next to it as a conflict copy instead."));
   }
 
   // GATE-NOW (Chris 2026-11-29, second list, point 1: queued work ran 2-3

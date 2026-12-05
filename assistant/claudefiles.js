@@ -25,6 +25,9 @@
 (function (root) {
   "use strict";
   var ROOT = "/internal", TRASH = ROOT + "/.trash";
+  // GATE-APPEND: text kinds where adding at the end or a text edit could
+  // break the file's structure (the list only grows)
+  var NO_APPEND = { json: 1, xml: 1, html: 1, htm: 1, svg: 1, ics: 1, vcf: 1, eml: 1 }, APPEND_BYTES = 65536;
   var FOLDERS_MAX = 50, LIST_MAX = 200, DEPTH_MAX = 3, READ_MAX = 100000, WRITE_BYTES = 1048576, BLOB_BYTES = 25 * 1048576, PATHS_MAX = 50;
   var BAD = /[\\/:*?"<>|\u0000-\u001f]/;
   // Names that look like keys or secrets: never listed, read or written,
@@ -185,13 +188,14 @@
       if (cur && cur.st) return bad("\"" + show(p) + "\" already exists" + (cur.st.dir ? " (a folder)" : " (version " + (cur.v || "?") + ")") + ". Pick another name.");
       return { ok: true, step: { k: "make", path: p, blob: a.blob } };
     }
+    if (a.mode === "append" || a.mode === "edit") return planAddEdit(a, p, cur, folders, now, rnd);
     if (typeof a.text !== "string") return bad("text must be the file's whole new content (text only; at most 1 MB).");
     var bytes = utf8Len(a.text);
     if (bytes > WRITE_BYTES) return bad("The text is " + bytes + " bytes; files_write takes at most " + WRITE_BYTES + " (1 MB).");
     var e = validName(baseName(p));
     if (e) return bad(e);
     var mode = a.mode === "replace" ? "replace" : a.mode === "create" || a.mode == null || a.mode === "" ? "create" : "";
-    if (!mode) return bad("mode must be create or replace.");
+    if (!mode) return bad("mode must be create, replace, append or edit.");
     if (folders.indexOf(p) >= 0) return bad("\"" + show(p) + "\" is one of Claude's folders itself, not a file.");
     var st = cur && cur.st;
     if (mode === "create") {
@@ -204,6 +208,61 @@
     if (!want) return bad("mode replace needs if_version: the version files_read or files_list gave for \"" + show(p) + "\".");
     if (want !== cur.v) return bad("\"" + show(p) + "\" changed since that version (now " + cur.v + "). Read it again; nothing was written.");
     return { ok: true, step: { k: "replace", path: p, text: a.text, was: { size: st.size, mtime: st.mtime || 0 }, v: cur.v, trash: trashOf(p, false, now, rnd, 0) } };
+  }
+  // GATE-APPEND (Chris 2026-12-05, inbox chat-20261205-3, card «Append και
+  // edit»): two modes that need no if_version, so a change Claude leaves
+  // while orOS is closed is never refused by an old copy of the file:
+  //   append  text goes at the end of the file as it is when the change
+  //           runs (a newline first when the file does not end in one);
+  //           no file yet = made. key: when the file already holds it,
+  //           nothing is added (a retry never doubles a text).
+  //   edit    old_text, found exactly once when the change runs, becomes
+  //           new_text; found 0 or 2+ times = nothing changes, with why.
+  // Both run as a replace (old content to Files' Trash, Undo while
+  // nothing changed since). cur.text = the file's text now (the caller
+  // reads it: appendable files are small text files).
+  function appendable(p) {
+    var e = extOf(baseName(p));
+    if (NO_APPEND[e]) return "\"" + show(p) + "\" is a ." + e + " file: adding text at its end or editing it by text could break it. Read it and use mode replace.";
+    if (kindOf(baseName(p)) !== "text") return "\"" + show(p) + "\" is not a text file; append and edit work on text files (" + Object.keys(TEXT).filter(function (k) { return !NO_APPEND[k]; }).join(", ") + ").";
+    return "";
+  }
+  function count(hay, needle) {
+    var n = 0, i = hay.indexOf(needle);
+    while (i >= 0 && n < 3) { n++; i = hay.indexOf(needle, i + needle.length); }
+    return n;
+  }
+  function planAddEdit(a, p, cur, folders, now, rnd) {
+    var e = validName(baseName(p)) || appendable(p);
+    if (e) return bad(e);
+    if (folders.indexOf(p) >= 0) return bad("\"" + show(p) + "\" is one of Claude's folders itself, not a file.");
+    var st = cur && cur.st;
+    if (st && st.dir) return bad("\"" + show(p) + "\" is a folder.");
+    if (st && (st.size || 0) > WRITE_BYTES) return bad("\"" + show(p) + "\" is " + st.size + " bytes; append and edit work on files up to " + WRITE_BYTES + " (1 MB).");
+    if (st && typeof (cur && cur.text) !== "string") return bad("\"" + show(p) + "\" could not be read as text; nothing was written.");
+    var old = st ? cur.text : "", next;
+    if (a.mode === "append") {
+      if (a.old_text !== undefined || a.new_text !== undefined) return bad("append takes text (and key), not old_text or new_text.");
+      if (typeof a.text !== "string" || !a.text) return bad("text must be the text to add at the end of the file.");
+      if (utf8Len(a.text) > APPEND_BYTES) return bad("The text to add is " + utf8Len(a.text) + " bytes; append takes at most " + APPEND_BYTES + " (64 KB) a call.");
+      if (a.key != null && (typeof a.key !== "string" || !a.key.trim() || a.key.length > 200)) return bad("key must be a short text (at most 200 characters) that the added text holds, e.g. the entry's id.");
+      if (a.key != null && a.text.indexOf(a.key) < 0) return bad("key must appear in the text you add, so a retry can find it.");
+      if (a.key != null && old.indexOf(a.key) >= 0) return { ok: true, step: null, already: true };
+      if (!st) return { ok: true, step: { k: "make", path: p, text: a.text } };
+      next = old + (old && old.charAt(old.length - 1) !== "\n" ? "\n" : "") + a.text;
+    } else {
+      if (a.text !== undefined) return bad("edit takes old_text and new_text, not text.");
+      if (typeof a.old_text !== "string" || !a.old_text) return bad("old_text must be the exact text to change, found once in the file.");
+      if (typeof a.new_text !== "string") return bad("new_text must be the text that takes its place (\"\" removes it).");
+      if (utf8Len(a.old_text) > APPEND_BYTES || utf8Len(a.new_text) > APPEND_BYTES) return bad("old_text and new_text take at most " + APPEND_BYTES + " bytes (64 KB) each.");
+      if (!st) return bad("\"" + show(p) + "\" is not there to edit.");
+      var n = count(old, a.old_text);
+      if (n !== 1) return bad("old_text is " + (n ? "found more than once" : "not found") + " in \"" + show(p) + "\" as it is now; nothing was changed. Read it again and give a longer, unique old_text.");
+      var i = old.indexOf(a.old_text);
+      next = old.slice(0, i) + a.new_text + old.slice(i + a.old_text.length);
+    }
+    if (utf8Len(next) > WRITE_BYTES) return bad("\"" + show(p) + "\" would be " + utf8Len(next) + " bytes; files_write keeps files up to " + WRITE_BYTES + " (1 MB). Nothing was written.");
+    return { ok: true, step: { k: "replace", path: p, text: next, was: { size: st.size, mtime: st.mtime || 0 }, v: cur.v, trash: trashOf(p, false, now, rnd, 0) } };
   }
   // a = { from, to, if_version }; cur = { st, v } of from; dest = stat of to or null
   function planMove(a, cur, dest, folders) {
@@ -366,6 +425,7 @@
   function writeConflict(a, cur) {
     var st = cur && cur.st;
     if (!isObj(a) || (st && st.dir)) return false;
+    if (a.mode === "append" || a.mode === "edit") return false;   // GATE-APPEND: applied to the file as it is then
     if (a.mode === "replace") return !st || ver(a.if_version) !== cur.v;
     return !!st;
   }
@@ -445,7 +505,7 @@
 
   var api = { imageDpi: imageDpi, printMm: printMm, ROOT: ROOT, TRASH: TRASH, FOLDERS_MAX: FOLDERS_MAX, LIST_MAX: LIST_MAX, DEPTH_MAX: DEPTH_MAX, READ_MAX: READ_MAX, WRITE_BYTES: WRITE_BYTES, PATHS_MAX: PATHS_MAX,
               normPath: normPath, cleanFolders: cleanFolders, secret: secret, reach: reach, kindOf: kindOf, validName: validName, ver: ver, show: show,
-              under: under, pcPath: pcPath, pcTails: pcTails, pcFind: pcFind, page: page, listOut: listOut, planWrite: planWrite, writeConflict: writeConflict, conflictName: conflictName, planMove: planMove, planDelete: planDelete, run: run, undo: undo };
+              under: under, pcPath: pcPath, pcTails: pcTails, pcFind: pcFind, page: page, listOut: listOut, planWrite: planWrite, appendable: appendable, APPEND_BYTES: APPEND_BYTES, writeConflict: writeConflict, conflictName: conflictName, planMove: planMove, planDelete: planDelete, run: run, undo: undo };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosClaudeFiles = api;
 })(typeof window !== "undefined" ? window : this);
