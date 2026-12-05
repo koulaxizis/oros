@@ -75,18 +75,35 @@ Schalte in den Einstellungen (⚙) `Bandcamp- und SoundCloud-Player` ein. Füge 
 
 ## YouTube, YouTube Music und Spotify
 Beide sind aus, bis du sie in den Einstellungen (⚙) einschaltest. YouTube ist ein Dienst von Google: Solange es aus ist, geht nichts an Google, nicht einmal ein Cover.
-- **YouTube und YouTube Music**: Wähle `An, privat (ohne mein Konto)` (über youtube-nocookie.com) oder `An, mit meinem YouTube-Konto in diesem Browser` (über youtube.com: mit YouTube Premium ohne Werbung). Füge dann die Adresse eines Videos, einer Playlist oder eines YouTube-Music-Albums (sein `Teilen`-Link) in die `Suche` ein oder drücke **+** › `Link von YouTube, Spotify, Bandcamp oder SoundCloud`. Es spielt im eigenen Player von YouTube über der Wiedergabeleiste.
+- **YouTube und YouTube Music**: Wähle `An, privat (ohne mein Konto)` (über youtube-nocookie.com) oder `An, mit meinem YouTube-Konto in diesem Browser` (über youtube.com: mit YouTube Premium ohne Werbung). Füge dann die Adresse eines Videos, einer Playlist oder eines YouTube-Music-Albums (sein `Teilen`-Link) in die `Suche` ein oder drücke **+** › `Link von YouTube, Spotify, Deezer, Mixcloud, Bandcamp oder SoundCloud`. Es spielt im eigenen Player von YouTube über der Wiedergabeleiste.
 - In einer Playlist oder deinen Lieblingssongs spielen die YouTube-Videos nacheinander; `Nächstes Video` überspringt eines.
 - Die Regeln von YouTube erlauben weder Wiedergabe im Hintergrund noch Ton ohne Bild: Das Video bleibt sichtbar und pausiert, wenn Musik verborgen, minimiert oder in einem anderen Tab ist. Nicht in der Warteschlange, kein Equalizer, nicht offline. Werbung erscheint, wie YouTube es entscheidet.
-- **Finden**: Mit YouTube an zeigt die Seite eines Künstlers `Auf YouTube`, wenn MusicBrainz seinen Kanal kennt, und ein Name in der `Suche` findet den Kanal, den Wikidata dafür hat. Mit deinem eigenen kostenlosen YouTube-Schlüssel (Einstellungen › Quellen › `Dein YouTube-Data-API-Schlüssel`, aus Google Cloud) findet die Suche auch Musikvideos auf YouTube; der Schlüssel bleibt versiegelt auf diesem Gerät.
+- **Finden**: Ohne Schlüssel findet ein Name in der `Suche` die YouTube-Videos von Liedern und die YouTube-Playlists von Alben, die Wikidata unter diesem Namen führt, und den Kanal des Künstlers, den Wikidata oder MusicBrainz kennt (MusicBrainz mit `Künstlerseiten online` an). Viele Lieder, vor allem griechische, stehen dort nicht: Füge ihren YouTube-Link ein oder nutze einen eigenen Schlüssel (unten). Mit YouTube an zeigt die Seite eines Künstlers `Auf YouTube`, wenn MusicBrainz seinen Kanal kennt, und ein Name in der `Suche` findet den Kanal, den Wikidata dafür hat.
 - **Spotify**: Schalte `Spotify-Player` ein und füge einen Spotify-Link für einen Song, ein Album, eine Playlist, einen Künstler oder einen Podcast ein, oder tippe auf der Seite eines Künstlers auf `Auf Spotify`. Melde dich im selben Browser bei open.spotify.com an, um ganze Songs zu hören (Free oder Premium); sonst spielt Spotify 30-Sekunden-Vorschauen. Im installierten orOS und auf dem USB-Stick spielt Spotify eventuell nur Vorschauen.
 - Google (YouTube) und Spotify sehen, was du hörst, und deine IP-Adresse, wie auf ihren eigenen Websites. Lieblingssongs und Playlists mit diesen Links gehen auf deine anderen Geräte; jedes Gerät hat eigene Schalter.
+
+## Eigener YouTube-Schlüssel
+Mit einem eigenen Schlüssel findet die `Suche` jedes Musikvideo auf YouTube. Der Schlüssel ist kostenlos (etwa 100 Suchen am Tag), braucht keine Zahlungsdaten und bleibt versiegelt auf diesem Gerät.
+1. Öffne console.cloud.google.com und melde dich mit einem Google-Konto an.
+2. Öffne oben die Projektliste und drücke `New project`; jeder Name geht.
+3. Suche unter `APIs & Services` › `Library` die `YouTube Data API v3` und drücke `Enable`.
+4. Drücke unter `APIs & Services` › `Credentials` auf `Create credentials` › `API key` und kopiere den Schlüssel.
+5. Empfohlen: Bearbeite den Schlüssel, wähle `Restrict key` und hake nur `YouTube Data API v3` an, damit er für nichts anderes gilt.
+6. In Musik: Einstellungen › Quellen › `Dein YouTube-Data-API-Schlüssel`, Schlüssel einfügen und speichern.
+Google sieht deine Suchen und den Schlüssel. Jedes Gerät behält seinen eigenen Schlüssel.
+
+## Deezer und Mixcloud
+Beide sind aus, bis du sie in den Einstellungen (⚙) einschaltest: `Deezer-Player` und `Mixcloud-Player (DJ-Mixe und Radiosendungen)`. Keiner braucht ein Konto oder einen Schlüssel.
+- **Deezer**: Gib einen Namen in die `Suche` ein, und Musik zeigt Songs, Alben und Künstler von Deezer; oder füge einen Deezer-Link ein (Song, Album, Playlist, Künstler, Podcast), oder tippe auf der Seite eines Künstlers auf `Auf Deezer`. Es spielt im eigenen Player von Deezer. Melde dich im selben Browser bei deezer.com an, um ganze Songs zu hören; sonst spielt Deezer 30-Sekunden-Vorschauen.
+- **Mixcloud**: DJ-Mixe und Radiosendungen, ganz und kostenlos mit Mixclouds eigener Werbung. Die `Suche` zeigt Mixe und Sendungen; oder füge den Link einer Mixcloud-Sendung ein.
+- Markiere sie als Lieblingssong oder füge sie einer Playlist hinzu wie jeden Song. Deezer und Mixcloud sehen, was du suchst und hörst, wie auf ihren eigenen Websites. Nicht in der Warteschlange, kein Equalizer, nicht offline.
 
 ## Deine eigenen Server
 Wenn deine Musik auf einem eigenen Server liegt, spielt Musik sie von dort. Drücke **+** und `Server verbinden`, oder geh zu `Deine Bibliothek › Server`:
 - **Subsonic / Navidrome**: Navidrome, Airsonic, Gonic, Ampache und andere Server mit der Subsonic-API (OpenSubsonic). Gib Adresse, Benutzername und Passwort ein. Musik speichert ein gesalzenes Token, nicht das Passwort selbst.
 - **Jellyfin**: Adresse, Benutzername und Passwort. Musik meldet sich einmal an und behält nur das Zugriffstoken.
-- **Funkwhale**: die Adresse eines Pods. Öffentliche Pods gehen ohne Anmeldung; für deine eigene Bibliothek erstelle in Funkwhale unter `Einstellungen › Anwendungen` ein Token (Lesezugriff) und füge es ein.
+- **Funkwhale**: die Adresse eines Pods. Öffentliche Pods gehen ohne Anmeldung; für deine eigene Bibliothek erstelle in Funkwhale unter `Einstellungen › Anwendungen` ein Token (Lesezugriff) und füge es ein. `Öffentliche Funkwhale-Pods` zeigt offene Pods (aus dem Verzeichnis FediDB, die aktivsten zuerst): Ein Tippen trägt die Adresse ein.
+- **Plex**: Drücke `Mit Plex anmelden` und melde dich im Fenster, das sich öffnet, bei deinem Plex-Konto an. Musik zeigt deine Plex-Server, nimmt die erste https-Adresse des gewählten, die antwortet, und behält nur das eigene Zugriffstoken dieses Servers (versiegelt auf diesem Gerät; dein Plex-Passwort und das Konto-Token werden nie gespeichert). Es wird die erste Musikbibliothek des Servers genutzt. Unterwegs verlangt Plex eventuell Plex Pass, bevor es Musik an andere Apps als die eigenen streamt.
 - **WebDAV / Nextcloud**: die WebDAV-Adresse (Nextcloud zeigt sie unter `Dateien › Einstellungen`), dein Benutzername und ein App-Passwort, dazu optional ein Startordner. Der Server muss Anfragen von orOS erlauben (CORS); bei Nextcloud braucht das eine App oder eine Einstellung durch den Admin.
 - **Dropbox**: ein Ordner deiner Dropbox, über die Verbindung, die du in [Dateien](app:files) eingerichtet hast (`Dateien › Dropbox`).
 

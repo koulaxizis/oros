@@ -3,6 +3,18 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.75.00
+- **Plex, Funkwhale pods and a better YouTube search in Music.** In `Connect a server` you can now sign in to your own Plex server with a code (only the server's key stays on this device, sealed), or pick a public Funkwhale server from a list of open ones. YouTube search without a key now also works for names in Greek and finds songs and albums from Wikidata and channels from MusicBrainz; when it finds nothing, it says how to paste a link or add your own free YouTube key, with a step-by-step guide in Help.
+
+## Version 9.74.00
+- **Media keys for Music, Radio and Podcasts.** The lock screen, headset buttons, media keys and the Android notification now control whatever played last: play, pause, stop, previous and next. On Radio, previous and next go through your favourite stations (or your recent ones); on Podcasts, previous goes back to the start of the episode and next plays the next one in `Up next`. Before, a headset button could pause Music while the Radio was playing.
+
+## Version 9.73.00
+- **An app that could not read its data no longer empties the cloud.** If an app on this device cannot read its own data (for example after an update that did not finish), orOS now keeps that app's copy here out of the cloud, keeps the cloud's copy safe, and asks you once. In Settings › Sync and backups, `Bring back the cloud's copy` puts your data back on this device; `Upload this device's copy` is only for an app you emptied on purpose.
+
+## Version 9.72.00
+- **Deezer and Mixcloud in Music.** Music can now play Deezer songs, albums, playlists and podcasts and Mixcloud shows in each service's own player. Both are off until you turn them on in Music's settings. Search finds them without an account, and artist pages show `On Deezer`. Deezer plays whole songs when you are signed in at deezer.com in this browser, otherwise 30-second previews.
+
 ## Version 9.71.00
 - **Radio and Podcasts are now tabs of Music.** One app for everything you listen to: the switch at the top of Music moves between `Music`, `Radio` and `Podcasts`, and what plays keeps playing. Your stations, shows and songs stay where they were. The old Radio and Podcasts icons, links and alarms open Music on their tab.
 

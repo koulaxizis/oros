@@ -1074,11 +1074,30 @@
     var k = m[1].toLowerCase();
     return { kind: "sp", vi: "sp", sk: k, id: m[2], u: "https://open.spotify.com/" + k + "/" + m[2] };
   }
+  // ---------- Deezer and Mixcloud players (MU-DZ, MU-MC, 2026-12-05) ----------
+  // Same pattern again, each with its own switch (off by default).
+  // Deezer: www.deezer.com/[xx/]<kind>/<number>. Its widget plays whole
+  // songs only for a person signed in to Deezer in this browser, 30-second
+  // previews otherwise. Mixcloud: www.mixcloud.com/<user>/<show>/ (DJ mixes
+  // and radio shows, played whole in Mixcloud's widget).
+  var DZ_KINDS = /^(track|album|playlist|artist|episode|show)$/;
+  function dzUrl(s) {
+    var m = /^https?:\/\/(?:www\.)?deezer\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?([a-z]+)\/(\d{1,15})\/?(?:[?#][^\s]*)?$/i.exec(s);
+    if (!m || !DZ_KINDS.test(m[1].toLowerCase())) return null;
+    var k = m[1].toLowerCase();
+    return { kind: "dz", vi: "dz", dk: k, id: m[2], u: "https://www.deezer.com/" + k + "/" + m[2] };
+  }
+  var MC_RESERVED = /^(discover|search|upload|dashboard|settings|live|select|categories|genres|tag|tags|about|developers|pro|help|login|signup|logout|notifications|messages|player|widget|oembed|favorites|following|followers|playlists|uploads|stream|creators|careers|legal|privacy|terms|contact|socialauth)$/i;
+  function mcUrl(s) {
+    var m = /^https?:\/\/(?:www\.|m\.)?mixcloud\.com\/([A-Za-z0-9_-]{1,100})\/([A-Za-z0-9_%-]{1,300})\/?(?:[?#][^\s]*)?$/i.exec(s);
+    if (!m || MC_RESERVED.test(m[1]) || MC_RESERVED.test(m[2]) || /%(?![0-9a-f]{2})/i.test(m[2])) return null;
+    return { kind: "mc", vi: "mc", key: "/" + m[1] + "/" + m[2] + "/", u: "https://www.mixcloud.com/" + m[1] + "/" + m[2] + "/" };
+  }
   var SC_RESERVED = /^(tracks|sets|albums|likes|reposts|popular-tracks|following|followers|comments|spotlight|playlists|toptracks)$/;
   // -> { kind "sc" | "bc", vi "sc" | "album" | "track", u canonical https page } | null
   function embedUrl(u) {
     if (typeof u !== "string" || u.length > 1000) return null;
-    var y = ytUrl(u.trim()) || spUrl(u.trim());
+    var y = ytUrl(u.trim()) || spUrl(u.trim()) || dzUrl(u.trim()) || mcUrl(u.trim());
     if (y) return y;
     var b = u.trim().split(/[?#]/)[0].replace(/\/+$/, ""), m;
     m = /^https?:\/\/(?:www\.|m\.)?soundcloud\.com\/([A-Za-z0-9_-]{1,100})\/(sets\/)?([A-Za-z0-9_-]{1,200})$/i.exec(b);
@@ -1096,7 +1115,7 @@
     }
     return null;
   }
-  var EM_ART = /^https:\/\/([a-z0-9]+\.sndcdn\.com|f\d\.bcbits\.com|i\.ytimg\.com|i\.scdn\.co|mosaic\.scdn\.co|image-cdn-[a-z]{2}\.spotifycdn\.com)\/[A-Za-z0-9._\/-]{1,300}$/;
+  var EM_ART = /^https:\/\/([a-z0-9]+\.sndcdn\.com|f\d\.bcbits\.com|i\.ytimg\.com|i\.scdn\.co|mosaic\.scdn\.co|image-cdn-[a-z]{2}\.spotifycdn\.com|(?:e-)?cdns?-images\.dzcdn\.net|thumbnailer\.mixcloud\.com)\/[A-Za-z0-9._\/-]{1,300}$/;
   function embedRef(r, o) {
     var e = embedUrl(r.u);
     if (!e || r.k.slice(0, 3) !== "em:" || r.vi !== e.vi) return o;
@@ -1107,7 +1126,7 @@
     return o;
   }
   function isEmbed(r) { return !!(r && r.s === "em" && embedRef(r, { k: r.k }).s === "em"); }
-  function embedKind(r) { var v = r && r.vi; return v === "sc" ? "sc" : v === "yt" || v === "ytl" ? "yt" : v === "sp" ? "sp" : "bc"; }
+  function embedKind(r) { var v = r && r.vi; return v === "sc" ? "sc" : v === "yt" || v === "ytl" ? "yt" : v === "sp" ? "sp" : v === "dz" ? "dz" : v === "mc" ? "mc" : "bc"; }
   // YouTube's and Spotify's oEmbed answers (JSON) -> the ref, or null.
   // YouTube gives title, channel and cover; Spotify title and cover.
   function ytOembedUrl(pageUrl) { return "https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(pageUrl); }
@@ -1132,6 +1151,70 @@
     var e = embedUrl(pageUrl);
     if (!e || e.kind !== "yt") return null;
     return normRef({ k: "em:" + hash(e.u), s: "em", u: e.u, vi: e.vi, t: (e.vi === "ytl" ? "YouTube playlist " : "YouTube ") + e.id, a: "" });
+  }
+  // Deezer's and Mixcloud's own open APIs (no key) -> the ref, or null.
+  function dzApiUrl(pageUrl) { var e = embedUrl(pageUrl); return e && e.kind === "dz" ? "https://api.deezer.com/" + (e.dk === "show" ? "podcast" : e.dk) + "/" + e.id : ""; }
+  function mcApiUrl(pageUrl) { var e = embedUrl(pageUrl); return e && e.kind === "mc" ? "https://api.mixcloud.com" + e.key : ""; }
+  function artOf(list) { for (var i = 0; i < list.length; i++) if (typeof list[i] === "string" && EM_ART.test(list[i])) return list[i]; return ""; }
+  function dzParse(j, pageUrl) {
+    var e = embedUrl(pageUrl);
+    if (!e || e.kind !== "dz" || !j || typeof j !== "object" || j.error || String(j.id) !== e.id) return null;
+    var who = (j.artist && j.artist.name) || (j.creator && j.creator.name) || (j.podcast && j.podcast.title) || "";
+    var r = { k: "em:" + hash(e.u), s: "em", u: e.u, vi: "dz", t: clean(j.title || j.name) || "Deezer " + e.dk, a: clean(e.dk === "artist" ? j.name : who) };
+    if (e.dk === "album") r.al = r.t;
+    else if (j.album && j.album.title) r.al = clean(j.album.title);
+    if (e.dk === "track" && +j.duration > 0) r.d = +j.duration;
+    var art = artOf([j.cover_medium, j.picture_medium, j.album && j.album.cover_medium, j.podcast && j.podcast.picture_medium]);
+    if (art) r.art = art;
+    return normRef(r);
+  }
+  function mcParse(j, pageUrl) {
+    var e = embedUrl(pageUrl);
+    if (!e || e.kind !== "mc" || !j || typeof j !== "object" || typeof j.key !== "string" || j.key.toLowerCase() !== e.key.toLowerCase()) return null;
+    var r = { k: "em:" + hash(e.u), s: "em", u: e.u, vi: "mc", t: clean(j.name) || "Mixcloud", a: clean(j.user && (j.user.name || j.user.username)) };
+    if (+j.audio_length > 0) r.d = +j.audio_length;
+    var art = artOf([j.pictures && j.pictures.large, j.pictures && j.pictures.medium]);
+    if (art) r.art = art;
+    return normRef(r);
+  }
+  function dzBare(pageUrl) {
+    var e = embedUrl(pageUrl);
+    if (!e || e.kind !== "dz") return null;
+    return normRef({ k: "em:" + hash(e.u), s: "em", u: e.u, vi: "dz", t: "Deezer " + e.dk + " " + e.id, a: "" });
+  }
+  function mcBare(pageUrl) {
+    var e = embedUrl(pageUrl);
+    if (!e || e.kind !== "mc") return null;
+    var t = "";
+    try { t = decodeURIComponent(e.key.split("/")[2]).replace(/-/g, " "); } catch (x) { t = "Mixcloud"; }
+    return normRef({ k: "em:" + hash(e.u), s: "em", u: e.u, vi: "mc", t: t, a: e.key.split("/")[1] });
+  }
+  // Search without a key: Deezer songs and albums, Mixcloud shows.
+  function dzSearchUrl(q, what) {
+    if (typeof q !== "string" || !q.trim() || q.length > 200) return "";
+    return "https://api.deezer.com/search" + (what === "album" ? "/album" : what === "artist" ? "/artist" : "") + "?limit=" + (what === "track" || !what ? 20 : 10) + "&q=" + encodeURIComponent(q.trim());
+  }
+  function mcSearchUrl(q) {
+    if (typeof q !== "string" || !q.trim() || q.length > 200) return "";
+    return "https://api.mixcloud.com/search/?type=cloudcast&limit=20&q=" + encodeURIComponent(q.trim());
+  }
+  function dzSearchParse(j) {
+    var out = [];
+    (j && Array.isArray(j.data) ? j.data : []).forEach(function (x) {
+      if (!x || out.length >= 20 || !/^(track|album|artist)$/.test(x.type) || !/^\d{1,15}$/.test(String(x.id))) return;
+      var r = dzParse(x, "https://www.deezer.com/" + x.type + "/" + x.id);
+      if (r) out.push(r);
+    });
+    return out;
+  }
+  function mcSearchParse(j) {
+    var out = [];
+    (j && Array.isArray(j.data) ? j.data : []).forEach(function (x) {
+      if (!x || out.length >= 20 || typeof x.key !== "string") return;
+      var r = mcParse(x, "https://www.mixcloud.com" + x.key);
+      if (r) out.push(r);
+    });
+    return out;
   }
   function spBare(pageUrl) {
     var e = embedUrl(pageUrl);
@@ -1215,28 +1298,35 @@
   // A page found under another address belongs to the artist only when
   // its name, letters and digits only, is the typed name (or with "the").
   function sameName(a, q) {
-    var k = function (x) { return fold(String(x || "")).replace(/&/g, "and").replace(/^the\s+/, "").replace(/[^a-z0-9]+/g, ""); };
+    // Greek letters count too (MU-YT3: «Μάλαμας» was never the same as anything).
+    var k = function (x) { return fold(String(x || "")).replace(/&/g, "and").replace(/^the\s+/, "").replace(/[^a-z0-9\u03b1-\u03c9]+/g, ""); };
     return !!k(q) && k(a) === k(q);
   }
   // Wikidata (CC0) keeps an artist's Bandcamp (P3283) and SoundCloud
   // (P3040) ids, even when they differ from the name.
   var WD_API = "https://www.wikidata.org/w/api.php?";
+  // A name worth looking up by name (any script, unlike nameSlugs).
+  function nameOk(q) {
+    if (typeof q !== "string") return false;
+    q = q.trim();
+    return q.length >= 2 && q.length <= 60 && !/[\/:@]/.test(q) && /[a-z0-9\u03b1-\u03c9]/.test(fold(q));
+  }
   function wdFindUrl(q, lang) {
-    if (!nameSlugs(q).length) return "";
+    if (!nameOk(q)) return "";
     return WD_API + "action=wbsearchentities&type=item&limit=7&format=json&origin=*&language=" + (/^[a-z]{2}$/.test(lang || "") ? lang : "en") + "&uselang=en&search=" + encodeURIComponent(q.trim());
   }
   // The search answer -> ids of the items whose label or alias is the name.
   function wdHits(j, q) {
     var l = j && Array.isArray(j.search) ? j.search : [], out = [];
     l.forEach(function (x) {
-      if (!x || !/^Q[1-9]\d{0,11}$/.test(x.id || "") || out.length >= 4) return;
+      if (!x || !/^Q[1-9]\d{0,11}$/.test(x.id || "") || out.length >= 6) return;
       var m = x.match && x.match.text || x.label;
       if (sameName(m, q) || sameName(x.label, q)) out.push(x.id);
     });
     return out;
   }
   function wdClaimsUrl(ids) {
-    ids = (ids || []).filter(function (x) { return /^Q[1-9]\d{0,11}$/.test(x); }).slice(0, 4);
+    ids = (ids || []).filter(function (x) { return /^Q[1-9]\d{0,11}$/.test(x); }).slice(0, 6);
     return ids.length ? WD_API + "action=wbgetentities&props=claims&format=json&origin=*&ids=" + ids.join("|") : "";
   }
   // wbgetentities answer -> { bc: [subdomains], sc: [profile names] }, in
@@ -1256,6 +1346,39 @@
       // MU-YT2 / MU-SP1: the YouTube channel (P2397) and Spotify artist (P1902) ids.
       vals("P2397").forEach(function (v) { if (/^UC[A-Za-z0-9_-]{22}$/.test(v) && out.yt.indexOf(v) < 0 && out.yt.length < 2) out.yt.push(v); });
       vals("P1902").forEach(function (v) { if (/^[A-Za-z0-9]{22}$/.test(v) && out.sp.indexOf(v) < 0 && out.sp.length < 2) out.sp.push(v); });
+    });
+    return out;
+  }
+  // MU-YT3: songs and albums on YouTube without a key. Wikidata keeps
+  // the YouTube video (P1651) of many songs and music videos and the
+  // YouTube playlist (P4300) of many albums. search = the
+  // wbsearchentities answer (labels, descriptions), claims = the
+  // wbgetentities answer for ids (the items named like the search).
+  // -> { vids: [em refs], lists: [em refs] }, best match first.
+  function wdYtMedia(search, claims, ids) {
+    var out = { vids: [], lists: [] }, seen = {}, es = claims && claims.entities || {}, info = {};
+    (search && Array.isArray(search.search) ? search.search : []).forEach(function (x) { if (x && x.id) info[x.id] = x; });
+    (ids || []).forEach(function (id) {
+      var c = es[id] && es[id].claims || {}, x = info[id] || {};
+      var t = clean(x.label || "").slice(0, 200), d = clean(x.description || "").slice(0, 120);
+      var vals = function (p) {
+        return (Array.isArray(c[p]) ? c[p] : []).filter(function (v) { return v && v.rank !== "deprecated"; }).map(function (v) {
+          var s = v.mainsnak && v.mainsnak.datavalue && v.mainsnak.datavalue.value;
+          return typeof s === "string" ? s.trim() : "";
+        });
+      };
+      vals("P1651").forEach(function (v) {
+        if (!YT_ID.test(v) || seen[v] || out.vids.length >= 8) return;
+        seen[v] = 1;
+        var u = "https://www.youtube.com/watch?v=" + v, r = normRef({ k: "em:" + hash(u), s: "em", u: u, vi: "yt", t: t || "YouTube", a: d });
+        if (r) out.vids.push(r);
+      });
+      vals("P4300").forEach(function (v) {
+        if (!YT_LIST.test(v) || /^UU/.test(v) || seen[v] || out.lists.length >= 3) return;
+        seen[v] = 1;
+        var u = "https://www.youtube.com/playlist?list=" + v, r = normRef({ k: "em:" + hash(u), s: "em", u: u, vi: "ytl", t: t || "YouTube", a: d });
+        if (r) out.lists.push(r);
+      });
     });
     return out;
   }
@@ -1328,6 +1451,13 @@
       return base + (e.vi === "ytl" ? "videoseries?list=" + e.id + "&" : e.id + "?") + "autoplay=1&enablejsapi=1&playsinline=1&rel=0" + org;
     }
     if (e && e.kind === "sp") return "https://open.spotify.com/embed/" + e.sk + "/" + e.id + (o.dark ? "?theme=0" : "");
+    if (e && e.kind === "dz") {
+      return "https://widget.deezer.com/widget/" + (o.dark ? "dark" : "light") + "/" + e.dk + "/" + e.id +
+        "?autoplay=true&radius=true&tracklist=" + (dzList(r) && !o.small ? "true" : "false") + (col ? "&color=" + col : "");
+    }
+    if (e && e.kind === "mc") {
+      return "https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&hide_artwork=1&autoplay=1" + (o.dark ? "" : "&light=1") + "&feed=" + encodeURIComponent(e.key);
+    }
     if (r.vi === "sc") {
       return "https://w.soundcloud.com/player/?url=" + encodeURIComponent(r.u) + (col ? "&color=%23" + col : "") +
         "&auto_play=true&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false";
@@ -1339,14 +1469,18 @@
   function scList(r) { return /\/sets\//.test(r.u || "") || /^https:\/\/soundcloud\.com\/[^/]+$/.test(r.u || ""); }
   // A Spotify album, playlist, artist page or show lists its songs.
   function spList(r) { var e = embedUrl(r && r.u); return !!(e && e.kind === "sp" && !/^(track|episode)$/.test(e.sk)); }
+  // A Deezer album, playlist, artist or podcast lists its songs.
+  function dzList(r) { var e = embedUrl(r && r.u); return !!(e && e.kind === "dz" && !/^(track|episode)$/.test(e.dk)); }
   // YouTube: 0 = the frame keeps 16:9 by its width (music.css .emb-video).
   function embedHeight(r, small) {
     if (r.vi === "yt" || r.vi === "ytl") return 0;
     if (r.vi === "sp") return small || !spList(r) ? 152 : 352;
+    if (r.vi === "dz") return small || !dzList(r) ? 150 : 360;
+    if (r.vi === "mc") return 120;
     return small ? (r.vi === "sc" ? 166 : 120) : r.vi === "sc" ? (scList(r) ? 340 : 166) : r.vi === "album" ? 400 : 120;
   }
   // Only these players grow: a Bandcamp album, a SoundCloud playlist or artist page, a Spotify list.
-  function embedGrows(r) { return !!r && (r.vi === "album" || (r.vi === "sc" && scList(r)) || (r.vi === "sp" && spList(r))); }
+  function embedGrows(r) { return !!r && (r.vi === "album" || (r.vi === "sc" && scList(r)) || (r.vi === "sp" && spList(r)) || (r.vi === "dz" && dzList(r))); }
   // The origin a YouTube frame's messages come from.
   function ytOrigin(acct) { return acct ? "https://www.youtube.com" : "https://www.youtube-nocookie.com"; }
   // YouTube player messages (enablejsapi): a JSON string -> "ended" |
@@ -1690,7 +1824,7 @@
   }
 
   var api = {
-    VERSION: "1.12.0", DATA_VER: DATA_VER, LIM: LIM, GENRES: GENRES, REPEAT: REPEAT, AUDIO_EXT: AUDIO_EXT,
+    VERSION: "1.13.0", DATA_VER: DATA_VER, LIM: LIM, GENRES: GENRES, REPEAT: REPEAT, AUDIO_EXT: AUDIO_EXT,
     clean: clean, fold: fold, hash: hash, newId: newId, decodeLegacy: decodeLegacy, looksGreek: looksGreek, utf16: utf16,
     sniffImage: sniffImage, genreName: genreName, fromName: fromName, stem: stem,
     id3Size: id3Size, parseId3v2: parseId3v2, parseId3v1: parseId3v1, mp3Duration: mp3Duration,
@@ -1704,7 +1838,7 @@
     qRepeat: qRepeat, qCycleRepeat: qCycleRepeat, qAddNext: qAddNext, qAddLast: qAddLast, qRemoveUp: qRemoveUp,
     qClearUp: qClearUp, qJump: qJump, qUpcoming: qUpcoming,
     albums: albums, artists: artists, genres: genres, folderView: folderView, sortTracks: sortTracks, search: search,
-    words: words, matches: matches, resolver: resolver, refOf: refOf, itemOf: itemOf, isRemote: isRemote, isServer: isServer, embedUrl: embedUrl, isEmbed: isEmbed, embedKind: embedKind, bcParse: bcParse, scParse: scParse, scBare: scBare, scOembedUrl: scOembedUrl, nameSlugs: nameSlugs, nameMore: nameMore, sameName: sameName, wdFindUrl: wdFindUrl, wdHits: wdHits, wdClaimsUrl: wdClaimsUrl, wdEmbedIds: wdEmbedIds, bcBand: bcBand, embedSrc: embedSrc, ytUrl: ytUrl, spUrl: spUrl, ytOembedUrl: ytOembedUrl, spOembedUrl: spOembedUrl, ytParse: ytParse, spParse: spParse, ytBare: ytBare, spBare: spBare, spList: spList, ytOrigin: ytOrigin, ytEvent: ytEvent, ytCommand: ytCommand, ytRun: ytRun, ytKeyOk: ytKeyOk, ytSearchUrl: ytSearchUrl, ytSearchParse: ytSearchParse, embedHeight: embedHeight, embedGrows: embedGrows, addPlay: addPlay, fmtTime: fmtTime,
+    words: words, matches: matches, resolver: resolver, refOf: refOf, itemOf: itemOf, isRemote: isRemote, isServer: isServer, embedUrl: embedUrl, isEmbed: isEmbed, embedKind: embedKind, bcParse: bcParse, scParse: scParse, scBare: scBare, scOembedUrl: scOembedUrl, nameSlugs: nameSlugs, nameOk: nameOk, nameMore: nameMore, sameName: sameName, wdFindUrl: wdFindUrl, wdHits: wdHits, wdClaimsUrl: wdClaimsUrl, wdEmbedIds: wdEmbedIds, wdYtMedia: wdYtMedia, bcBand: bcBand, embedSrc: embedSrc, ytUrl: ytUrl, spUrl: spUrl, ytOembedUrl: ytOembedUrl, spOembedUrl: spOembedUrl, ytParse: ytParse, spParse: spParse, ytBare: ytBare, spBare: spBare, spList: spList, dzUrl: dzUrl, mcUrl: mcUrl, dzApiUrl: dzApiUrl, mcApiUrl: mcApiUrl, dzParse: dzParse, mcParse: mcParse, dzBare: dzBare, mcBare: mcBare, dzSearchUrl: dzSearchUrl, mcSearchUrl: mcSearchUrl, dzSearchParse: dzSearchParse, mcSearchParse: mcSearchParse, dzList: dzList, ytOrigin: ytOrigin, ytEvent: ytEvent, ytCommand: ytCommand, ytRun: ytRun, ytKeyOk: ytKeyOk, ytSearchUrl: ytSearchUrl, ytSearchParse: ytSearchParse, embedHeight: embedHeight, embedGrows: embedGrows, addPlay: addPlay, fmtTime: fmtTime,
     byTrackNo: byTrackNo, collator: collator,
     parseLrc: parseLrc, lrcAt: lrcAt, lrclibPick: lrclibPick,
     EQ_HZ: EQ_HZ, EQ_PRESETS: EQ_PRESETS, SLEEP_MIN: SLEEP_MIN, normSound: normSound, rgFactor: rgFactor, eqPreamp: eqPreamp,

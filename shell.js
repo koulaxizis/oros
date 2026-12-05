@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "9.71.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "9.75.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -10626,6 +10626,20 @@
     if (!names || !names.length) return;
     syncNoticeDaily("storage", window.t("sync.err.applyfull"), SYNC_NOTICE_FOR["sync.err.storage"]);
   }
+  // SY-HOLD: an app could not read its data here, so its copy waits
+  // for the person instead of going up. Once a day, opens Settings ›
+  // Sync, where each such app has its two choices.
+  function syncHeldNotice(list) {
+    if (!list || !list.length) return;
+    var names = list.map(function (h) { return syncAppLabel(h.name); }).join(", ");
+    syncNoticeDaily("held", window.t("sync.err.held").replace("{apps}", names), "settings/sync");
+  }
+  function syncAppLabel(id) {
+    var k = "app." + id, v = window.t(k);
+    if (v !== k) return v;
+    var a = (state.apps || []).filter(function (x) { return x && x.id === id; })[0];
+    return (a && a.name) || id;
+  }
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -11313,6 +11327,18 @@
         { name: "SoundCloud", url: "https://soundcloud.com/",
           by: "SoundCloud Global Limited; each track by its uploader", lic: { k: "cr.lic.soundcloud" },
           k: "cr.soundcloud" },
+        { name: "YouTube (embedded player)", url: "https://www.youtube.com/",
+          by: "Google LLC; each video by its uploader", lic: { k: "cr.lic.youtube-embed" },
+          k: "cr.youtube-embed" },
+        { name: "Spotify (embedded player)", url: "https://open.spotify.com/",
+          by: "Spotify AB; each release by its artist or label", lic: { k: "cr.lic.spotify-embed" },
+          k: "cr.spotify-embed" },
+        { name: "Deezer (widget)", url: "https://www.deezer.com/",
+          by: "Deezer S.A.; each release by its artist or label", lic: { k: "cr.lic.deezer" },
+          k: "cr.deezer" },
+        { name: "Mixcloud (widget)", url: "https://www.mixcloud.com/",
+          by: "Mixcloud Ltd; each show by its uploader", lic: { k: "cr.lic.mixcloud" },
+          k: "cr.mixcloud" },
         { name: "open.audio (Funkwhale)", url: "https://open.audio/",
           by: "The Funkwhale project's public pod; each song by its uploader", lic: { k: "cr.lic.openaudio" },
           k: "cr.openaudio" },
@@ -11346,6 +11372,12 @@
         { name: "Funkwhale", url: "https://www.funkwhale.audio/",
           by: "The Funkwhale collective", lic: { k: "cr.lic.funkwhale" },
           k: "cr.funkwhale" },
+        { name: "Plex", url: "https://www.plex.tv/",
+          by: "Plex, Inc.", lic: { k: "cr.lic.plex" },
+          k: "cr.plex" },
+        { name: "FediDB", url: "https://fedidb.org/",
+          by: "FediDB", lic: { k: "cr.lic.fedidb" },
+          k: "cr.fedidb" },
         { name: "LRCLIB", url: "https://lrclib.net/",
           by: "The LRCLIB project and its contributors", lic: { k: "cr.lic.lrclib" },
           k: "cr.lrclib" },
@@ -13170,6 +13202,10 @@
     if (window.orosSync && typeof window.orosSync.onApplyFailed === "function") {
       window.orosSync.onApplyFailed(syncApplyFailNotice);
     }
+    if (window.orosSync && typeof window.orosSync.onHeld === "function") {   // SY-HOLD
+      window.orosSync.onHeld(function (list) { syncHeldNotice(list); settingsNotify(); });
+      syncHeldNotice(window.orosSync.heldSlices());
+    }
     if (window.orosSync && typeof window.orosSync.setRescueSink === "function") {
       window.orosSync.setRescueSink(syncRescueSink);
       window.orosSync.onRestored(syncRestoredNotice);
@@ -14950,6 +14986,10 @@
         restoring: state.syncRestoring,
         // SOS-1: { kind: "sos"|"reset", n, verified } when a signal stopped sync here.
         signal: (S && typeof S.cloudSignal === "function") ? S.cloudSignal() : null,
+        // SY-HOLD: [{ name, label, why, at, was, now, cloud }] apps whose copy here waits for the person.
+        held: (S && typeof S.heldSlices === "function") ? S.heldSlices().map(function (h) {
+          return { name: h.name, label: syncAppLabel(h.name), why: h.why, at: h.at, was: h.was, now: h.now, cloud: !!h.cloud };
+        }) : [],
         oldPassFor: state.syncOldPassFor,
         msg: state.syncMsg ? { kind: state.syncMsg.kind, text: state.syncMsg.text }
            : (state.syncAutoErr ? { kind: "err", text: state.syncAutoErr } : null)
@@ -15288,6 +15328,19 @@
         if (osResetting) return;
         osResetting = true;
         scFactoryReset({ disabled: false, textContent: "" }, "follow");
+        return;
+      // SY-HOLD: arg = the held app's slice name.
+      case "sync.held.cloud":
+      case "sync.held.device":
+        if (!window.orosSync || typeof window.orosSync.releaseHeld !== "function") return;
+        var hr = window.orosSync.releaseHeld(String(arg || ""), name === "sync.held.cloud" ? "cloud" : "device");
+        if (hr && hr.ok) {
+          setSyncMsg("ok", hr.reopen ? "sync.held.reopen" : name === "sync.held.cloud" ? "sync.held.back" : "sync.held.up");
+          window.orosSync.reconcile("held");
+        } else {
+          setSyncMsg("err", "sync.held.fail");
+        }
+        settingsNotify();
         return;
       case "sync.signal.keep":
         if (!window.orosSync || typeof window.orosSync.adoptSignal !== "function") return;
