@@ -28,7 +28,7 @@ Während ein Sender läuft, tippe in der Player-Leiste auf das Herz, um ihn zu `
 Bevor sich etwas ändert, zeigt eine Vorschau, wie viele Sender neu sind, welche schon in deinen Favoriten sind und was übersprungen wird und warum: ein doppelt gelisteter Sender, eine Adresse, die kein Stream ist, oder einer, der nur über einfaches http sendet. orOS spielt nur https-Streams; hake `Reine http-Sender (…) über https versuchen` an, um sie trotzdem hinzuzufügen, denn viele Server können beides. `Importieren` fügt alle auf einmal hinzu, mit `Rückgängig` für ein paar Sekunden. Importierst du dieselbe Datei noch einmal, kommt nur hinzu, was fehlt.
 
 ## Wiedergabe im Hintergrund
-Die Wiedergabe läuft in orOS selbst, also geht sie weiter, wenn du die App schließt. Ein Chip in der Taskleiste zeigt den Sender; tippe oder klicke darauf für Play/Pause, Stopp, Favorit, Lautstärke und `Radio öffnen`. Auch die Mediensteuerung deines Geräts (Sperrbildschirm, Headset-Tasten, Medientasten) funktioniert: Abspielen, Pause und Stopp, und Zurück oder Weiter gehen durch deine Lieblingssender (oder deine letzten Sender, wenn du keine Favoriten hast).
+Die Wiedergabe läuft in orOS selbst, also geht sie weiter, wenn du die App schließt. Das Symbol `Läuft gerade` in der oberen Leiste (eines für Musik, Radio und Podcasts) zeigt den Sender; tippe oder klicke darauf für vorherigen und nächsten Sender, Play/Pause, Stopp, Favorit, Lautstärke und `Radio öffnen`. Auch die Mediensteuerung deines Geräts (Sperrbildschirm, Headset-Tasten, Medientasten) funktioniert: Abspielen, Pause und Stopp, und Zurück oder Weiter gehen durch deine Lieblingssender (oder deine letzten Sender, wenn du keine Favoriten hast).
 
 ### Sleep-Timer
 Tippe auf ☾ und wähle 15, 30, 60 oder 90 Minuten. Die Restzeit steht in der Player-Leiste; in der letzten Minute wird der Ton leiser, und die Wiedergabe stoppt, wenn die Zeit abläuft. `Ausschalten` bricht den Timer ab.
@@ -71,7 +71,7 @@ Deine Favoriten und Wecksender werden über die [orOS-Synchronisierung](help:t/s
 
 ## Grenzen
 - Die Sender stammen aus dem freien Community-Verzeichnis radio-browser.info, daher sind Namen, Logos und Genres nur so gut wie dieses Verzeichnis. Radio probiert mehrere seiner Server und wartet auf einen langsamen (ein VPN wie Tailscale oder mobile Daten können die erste Antwort verzögern). Antwortet keiner (keine Verbindung oder ein Content-Blocker), zeigt das Gerät Listen, die du in den letzten 7 Tagen geöffnet hast, und nur eine Liste ohne Inhalt meldet, dass das Verzeichnis nicht antwortet. Favoriten und zuletzt gehörte Sender brauchen das Verzeichnis nie und spielen weiter.
-- Favoriten kannst du nur über die Player-Leiste, den Taskleisten-Chip oder `Sender importieren` hinzufügen, nicht aus der Senderliste.
+- Favoriten kannst du nur über die Player-Leiste, die Steuerung `Läuft gerade` oder `Sender importieren` hinzufügen, nicht aus der Senderliste.
 - Songtitel und Aufnahmen brauchen einen Sender, der Webseiten seinen Stream lesen lässt (CORS). Viele tun das nicht: Dann erscheint `Dieser Sender sagt nicht, was er spielt.`, oder die Aufnahme erklärt, dass sie nicht erlaubt ist. Das Senderverzeichnis selbst hat keine Song-Infos.
 - Eine Aufnahme lädt den Stream während sie läuft ein zweites Mal, braucht also doppelt so viele Daten. Playlist-Streams (HLS) lassen sich nicht aufnehmen.
 - Ein Wecksender spielt nur, wenn orOS offen ist, während der Wecker klingelt, und der Browser hält den Ton eventuell stumm, bis du die Seite berührst.

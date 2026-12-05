@@ -261,6 +261,7 @@ var PRECACHE_URLS = [
   "./pair.js",
   "./i18n.js",
   "./audiotabs.js",
+  "./nowplaying.js",
   "./pickers.js",
   "./pickers.css",
   "./pickers-ui.js",
