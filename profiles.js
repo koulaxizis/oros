@@ -36,7 +36,7 @@
 
   var PROFILES = {
     home: ["budget", "meals", "chores", "water", "habits", "health", "plants", "petcare", "garage",
-           "travel", "split", "radio", "music", "podcasts", "maps", "feeds",
+           "travel", "split", "music", "maps", "feeds",
            // 7.40.00 (APP-LISTS L1): personal and everyday apps that had no profile
            "household", "minimalism", "stickies", "bookmarks", "transfer", "television", "shelf",
            "mood", "diary", "zen", "fitness", "cycle", "baby", "familytree", "together"],
