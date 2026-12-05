@@ -161,6 +161,10 @@
         return;
       }
       if (r["target-type"] === "url") {
+        // MU-YT2: the artist's YouTube channel is kept as data only (no
+        // link chip: YouTube is shown only in its player, once turned on).
+        var yc = /^https?:\/\/(?:www\.)?youtube\.com\/channel\/(UC[A-Za-z0-9_-]{22})\/?$/.exec(r.url && r.url.resource || "");
+        if (yc) { if (!a.yt) a.yt = "https://www.youtube.com/channel/" + yc[1]; return; }
         var l = linkOf(r);
         if (l && !seen[l.u] && links.length < 20) { seen[l.u] = 1; links.push(l); }
         return;
@@ -545,6 +549,12 @@
     var l = (links || []).filter(function (x) { return x && x.n === "SoundCloud"; }).map(function (x) { return C.embedUrl(x.u); }).filter(Boolean)[0];
     return l && l.kind === "sc" ? l.u : "";
   }
+  // The artist's Spotify page (its player plays their top songs), MU-SP1.
+  function spOf(links) {
+    var l = (links || []).filter(function (x) { return x && x.n === "Spotify"; }).map(function (x) { return C.embedUrl(x.u); })
+      .filter(function (e) { return e && e.kind === "sp" && e.sk === "artist"; })[0];
+    return l ? l.u : "";
+  }
   function bcRoot(links) {
     return (links || []).some(function (x) { return x && x.n === "Bandcamp" && /^https:\/\/[a-z0-9-]+\.bandcamp\.com\/?$/i.test(x.u); });
   }
@@ -599,7 +609,7 @@
   }
 
   var api = {
-    VERSION: "1.2.0", MB_GAP: MB_GAP, MB_RETRY: MB_RETRY, TTL: TTL, MBID_RE: MBID_RE, DB: DB,
+    VERSION: "1.3.0", MB_GAP: MB_GAP, MB_RETRY: MB_RETRY, TTL: TTL, MBID_RE: MBID_RE, DB: DB,
     mbId: mbId, nameKey: nameKey, titleKey: titleKey, sameArtist: sameArtist, luceneWords: luceneWords,
     searchUrl: searchUrl, parseSearch: parseSearch, artistUrl: artistUrl, parseArtist: parseArtist, linkOf: linkOf,
     groupsUrl: groupsUrl, parseGroups: parseGroups, shelves: shelves, caa: caa, releasesUrl: releasesUrl, pickRelease: pickRelease, parseRelease: parseRelease,
@@ -607,7 +617,7 @@
     matchTracks: matchTracks, byArtist: byArtist,
     topArtistsUrl: topArtistsUrl, parseTopArtists: parseTopArtists, freshUrl: freshUrl, parseFresh: parseFresh, similarUrl: similarUrl, parseSimilar: parseSimilar,
     topArtists: topArtists, fresh: fresh, similar: similar,
-    bcUrl: bcUrl, parseBc: parseBc, scOf: scOf, bcRoot: bcRoot, tagUrl: tagUrl, linksUrl: linksUrl, parseEmbedLinks: parseEmbedLinks,
+    bcUrl: bcUrl, parseBc: parseBc, scOf: scOf, spOf: spOf, bcRoot: bcRoot, tagUrl: tagUrl, linksUrl: linksUrl, parseEmbedLinks: parseEmbedLinks,
     onBandcamp: onBandcamp, byTag: byTag, embedLinks: embedLinks,
     search: search, artist: artist, groups: groups, album: album, wiki: wiki, pages: pages
   };

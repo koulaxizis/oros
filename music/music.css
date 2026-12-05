@@ -259,6 +259,9 @@ dl.info dd { word-break: break-word; }
 .emb-head .row-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .emb-head .row-t, .emb-head .row-s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .emb-frame { display: block; width: 100%; border: 0; border-radius: 6px; background: transparent; }
+/* MU-YT1: YouTube's player keeps 16:9 and at least 200 px each way (YouTube's
+   minimum player size), up to 640 px wide; it is never hidden while it plays. */
+.emb-frame.emb-video { aspect-ratio: 16 / 9; height: auto; min-height: 200px; min-width: 200px; max-width: 640px; margin: 0 auto; background: #000; }
 #player.err .pl-sub { color: var(--danger); }
 .pl-prog { position: absolute; left: 10px; right: 10px; bottom: 2px; height: 2px; background: var(--border); border-radius: 2px; overflow: hidden; }
 #pl-prog { height: 100%; width: 0; background: var(--accent); }
