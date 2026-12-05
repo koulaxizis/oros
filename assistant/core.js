@@ -4547,6 +4547,28 @@
     s = s.replace(/\.$/, "");
     return /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(s) ? s : "";
   }
+  // SH-1 (security hardening, 2026-12-04): a DNS lookup reaches the
+  // name's own name server, so a name is a way out for data (a page or an
+  // issue the Assistant read could ask for "<data>.attacker.example").
+  // Allowed: a site read_page may open (pageAllowed: the owner named it or
+  // a search returned it), its www. name, and any longer name the owner
+  // wrote out in full (mail.a.gr). dnsName refuses "_" labels already.
+  var DNS_PREFIXES = ["", "www."];
+  function dnsAllowed(msgs, name) {
+    var n = dnsName(name);
+    if (!n) return false;
+    var wrote = (Array.isArray(msgs) ? msgs : []).some(function (m) {
+      if (!isObj(m) || m.r !== "user" || typeof m.text !== "string") return false;
+      var esc = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp("(^|[^a-z0-9._-])" + esc + "(?![a-z0-9-]|\\.[a-z0-9])", "i").test(m.text);
+    });
+    if (wrote) return true;
+    return DNS_PREFIXES.some(function (p) {
+      if (p && n.indexOf(p) !== 0) return false;
+      var base = n.slice(p.length);
+      return base.indexOf(".") > 0 && pageAllowed(msgs, "https://" + base + "/");
+    });
+  }
   function dohUrl(name, type) {
     var n = dnsName(name);
     if (!n) return "";
@@ -6664,7 +6686,7 @@
     labelHit: labelHit, filterLabel: filterLabel, isNoLabel: isNoLabel, WIDE: WIDE, LABEL_WIDE: LABEL_WIDE,
     parseMd: parseMd, parseInline: parseInline, linkKind: linkKind,
     systemPrompt: systemPrompt, chatTitle: chatTitle, monthKey: monthKey,
-    toolsFor: toolsFor, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, TOOL_KB_CARD: TOOL_KB_CARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
+    toolsFor: toolsFor, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dnsAllowed: dnsAllowed, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, TOOL_KB_CARD: TOOL_KB_CARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
     DO_KINDS: DO_KINDS, normAction: normAction, HIST_DAYS: HIST_DAYS, HIST_MAX: HIST_MAX, histEntry: histEntry, histPrune: histPrune, histQuery: histQuery, histForModel: histForModel, undoPick: undoPick, UNDO_MAX: UNDO_MAX, canUndo: canUndo,
     CHAT_DIR: CHAT_DIR, chatPath: chatPath, chatFile: chatFile, parseChatFile: parseChatFile,
     normChat: normChat, mergeChat: mergeChat, msgSig: msgSig,

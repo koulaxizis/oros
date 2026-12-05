@@ -221,6 +221,23 @@ function limited(ip, now) {
   return false;
 }
 
+// ---------- rate limit at Cloudflare's edge (SH-2) ----------
+// The Origin header is a browser's promise, not a key: any tool can send
+// it. /dav and the Reader's "web" fetch carry requests to other hosts, so
+// besides the per-isolate counts above they ask Cloudflare's rate
+// limiter (wrangler.toml [[ratelimits]], counted per IP across the
+// isolates of a location). A missing binding or a failing limiter lets
+// the request through: Mail, Sync and Reader must never stop because of
+// the brake itself.
+export async function edgeLimited(env, name, ip) {
+  const rl = env && env[name];
+  if (!ip || !rl || typeof rl.limit !== "function") return false;
+  try {
+    const r = await rl.limit({ key: ip });
+    return !!(r && r.success === false);
+  } catch (e) { return false; }
+}
+
 // ---------- entry ----------
 export async function handle(request, env, connectFn, now, fetchFn) {
   const origin = request.headers.get("Origin") || "";
@@ -298,6 +315,11 @@ export async function handle(request, env, connectFn, now, fetchFn) {
   // Sync through WebDAV: one WebDAV request to the server named in
   // X-Oros-Target (relay/dav.js), with its own CORS and rate limit.
   if (url.pathname === "/dav") {
+    if (request.method !== "OPTIONS" && await edgeLimited(env, "RL_DAV", request.headers.get("CF-Connecting-IP") || "")) {
+      const h = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Oros-Error": "rate" };
+      if (okOrigin) Object.assign(h, { "Access-Control-Allow-Origin": okOrigin, "Access-Control-Expose-Headers": "X-Oros-Error", "Vary": "Origin" });
+      return new Response("rate", { status: 429, headers: h });
+    }
     return handleDav(request, env, okOrigin, request.headers.get("CF-Connecting-IP") || "", now || Date.now(), fetchFn);
   }
 
@@ -330,6 +352,9 @@ export async function handle(request, env, connectFn, now, fetchFn) {
   if (bad) return fail(400, "bad-request", "invalid " + bad, okOrigin);
 
   if (b.op === "web") {
+    if (await edgeLimited(env, "RL_WEB", request.headers.get("CF-Connecting-IP") || "")) {
+      return fail(429, "rate", "too many requests", okOrigin);
+    }
     try {
       const data = await runWeb(b, fetchFn || ((u, o) => fetch(u, o)));
       return json(200, { ok: true, data }, okOrigin);

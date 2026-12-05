@@ -3642,6 +3642,7 @@
     if (what === "dns") {
       var du = C.dohUrl(raw, a.type), host = C.dnsName(raw);
       if (!du) return Promise.resolve(fail("url must be a host name such as noxpress.tech."));
+      if (!C.dnsAllowed(c.msgs, raw)) return Promise.resolve(fail("web_check dns looks up only a site the owner wrote (in this conversation or the routine's instructions) or one web_search returned, its www. name, or a longer name the owner wrote out in full."));
       var t0 = Date.now();
       return webFetch({ url: du, headers: { Accept: "application/dns-json" } }).then(function (r) {
         if (!r.ok) throw { why: webWhy(null, r) };
