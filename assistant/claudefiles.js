@@ -27,7 +27,7 @@
   var ROOT = "/internal", TRASH = ROOT + "/.trash";
   // GATE-APPEND: text kinds where adding at the end or a text edit could
   // break the file's structure (the list only grows)
-  var NO_APPEND = { json: 1, xml: 1, html: 1, htm: 1, svg: 1, ics: 1, vcf: 1, eml: 1 }, APPEND_BYTES = 65536;
+  var NO_APPEND = { json: 1, xml: 1, html: 1, htm: 1, svg: 1, ics: 1, vcf: 1, eml: 1, rpp: 1 }, APPEND_BYTES = 65536;
   var FOLDERS_MAX = 50, LIST_MAX = 200, DEPTH_MAX = 3, READ_MAX = 100000, WRITE_BYTES = 1048576, BLOB_BYTES = 25 * 1048576, PATHS_MAX = 50;
   var BAD = /[\\/:*?"<>|\u0000-\u001f]/;
   // Names that look like keys or secrets: never listed, read or written,
@@ -35,7 +35,8 @@
   var SECRET_FILE = /(^\.env)|(^id_(rsa|dsa|ecdsa|ed25519)(\.pub)?$)|(\.(kdbx|kdb|pem|key|p12|pfx|jks|keystore|asc|gpg|ovpn|ppk)$)/i;
   var SECRET_DIR = ["keys", "secrets", ".ssh", ".gnupg", "ασφαλεια", "κλειδια", "κωδικοι", "passwords"];   // i18n-inline-ok: folder names matched, never shown
   var TEXT = { txt: 1, md: 1, markdown: 1, csv: 1, tsv: 1, json: 1, xml: 1, html: 1, htm: 1, yaml: 1, yml: 1, ini: 1, log: 1,
-               srt: 1, vtt: 1, lrc: 1, tex: 1, svg: 1, js: 1, css: 1, ics: 1, vcf: 1, eml: 1 };
+               srt: 1, vtt: 1, lrc: 1, tex: 1, svg: 1, js: 1, css: 1, ics: 1, vcf: 1, eml: 1,
+               rpp: 1 };   // STUDIO-DAW D1: a REAPER project is text (read; Studio opens it as a project)
   var DOC = { docx: 1, docm: 1, dotx: 1, doc: 1, odt: 1, ott: 1, rtf: 1, pptx: 1, odp: 1, xlsx: 1, xlsm: 1, xls: 1, ods: 1, epub: 1 };
   var IMAGE = { jpg: 1, jpeg: 1, png: 1, webp: 1, gif: 1, bmp: 1, tif: 1, tiff: 1, heic: 1, avif: 1 };
   var MEDIA = { wav: 1, mp3: 1, flac: 1, ogg: 1, oga: 1, opus: 1, m4a: 1, aac: 1, aif: 1, aiff: 1, mp4: 1, mov: 1, mkv: 1, webm: 1, avi: 1, m4v: 1 };

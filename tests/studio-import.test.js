@@ -113,7 +113,7 @@ test("the apps open the file through their own import, and the files of an undon
   const ms = fs.readFileSync(path.join(__dirname, "../montage/montage.js"), "utf8");
   [sa, ma].forEach((s) => {
     assert.match(s, /if \(chk\.ok && chk\.steps\[0\]\.op === "create"\) \{ create\(key, chk\.steps\[0\]\); return; \}/);
-    assert.match(s, /made: 1, notes: \[\], tok: rec\.tok/);
+    assert.match(s, /made: 1, notes: (\[\]|notes), tok: rec\.tok/);   // Studio: a REAPER import's report (D1)
     assert.doesNotMatch(s, /\bpublish\w*\(|feedXml|ghPublish|\.pub\b/i, "no publishing call");
   });
   assert.match(sa, /H\.rm\(rec\.files\)/);

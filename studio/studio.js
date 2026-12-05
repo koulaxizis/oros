@@ -169,6 +169,18 @@
       "clip.missing": "Audio not on this device yet", "clip.loading": "Loading…", "clip.bad": "Cannot read this audio",
       "busy.import": "Reading {name}…", "busy.saveTake": "Saving the take…",
       "toast.saveFail": "Could not save: storage is full",
+      "rpp.opened": "{name} opened from REAPER: {t} tracks, {c} clips.", "rpp.diff": "Differences: {list}.",
+      "rpp.bad": "{name} is not a REAPER project Studio can read",
+      "rpp.r.sig": "a time signature Studio does not have (4/4 used)", "rpp.r.plugin": "an effect that is not a NULL JSFX effect Studio has",
+      "rpp.r.fxmax": "effects past the limit of a chain", "rpp.r.state": "an effect whose settings could not be read (defaults used)",
+      "rpp.r.param": "an effect setting Studio does not know", "rpp.r.env": "automation of a setting Studio does not know",
+      "rpp.r.abspath": "a media file outside the project folder", "rpp.r.nobase": "media not found: open the project from its orOS Drive folder in Files",
+      "rpp.r.outside": "a media file outside orOS Drive", "rpp.r.muted": "a muted item (left out)", "rpp.r.takes": "an item with several takes (the active one used)",
+      "rpp.r.nosource": "an item without a source", "rpp.r.section": "a section of a source (the whole file used)", "rpp.r.srckind": "a source kind Studio cannot play",
+      "rpp.r.notes": "a MIDI item with more notes than a clip holds", "rpp.r.chanmode": "an item playing one channel (both used)",
+      "rpp.r.mainsend": "a track that does not play to its folder or the master (it does in Studio)", "rpp.r.trackenv": "a track volume, pan or mute envelope (left out)",
+      "rpp.r.prefx": "a pre-effects send (sent after the effects)", "rpp.r.tracks": "more tracks than Studio holds", "rpp.r.clips": "more items than Studio holds",
+      "rpp.r.masterenv": "automation on the master's effects", "rpp.r.tempomap": "tempo changes (MIDI follows the first tempo)",
       "toast.dataBig": "Studio's projects are too big for this device's storage (3 MB). Remove clips or old projects first.", "toast.noAudio": "This browser cannot play sound",
       "toast.noDisk": "The orOS disk is not available, so audio cannot be kept",
       "toast.writeFail": "The audio could not be written to the orOS disk",
@@ -518,6 +530,18 @@
       "clip.missing": "Ο ήχος δεν έχει φτάσει ακόμη σε αυτή τη συσκευή", "clip.loading": "Φόρτωση…", "clip.bad": "Ο ήχος δεν διαβάζεται",
       "busy.import": "Διαβάζεται το {name}…", "busy.saveTake": "Αποθηκεύεται η λήψη…",
       "toast.saveFail": "Δεν αποθηκεύτηκε: ο χώρος είναι γεμάτος",
+      "rpp.opened": "Το {name} άνοιξε από το REAPER: {t} κανάλια, {c} clips.", "rpp.diff": "Διαφορές: {list}.",
+      "rpp.bad": "Το {name} δεν είναι έργο REAPER που μπορεί να διαβάσει το Studio",
+      "rpp.r.sig": "ρυθμός που δεν έχει το Studio (μπήκε 4/4)", "rpp.r.plugin": "εφέ που δεν είναι εφέ NULL JSFX του Studio",
+      "rpp.r.fxmax": "εφέ πέρα από το όριο μιας αλυσίδας", "rpp.r.state": "εφέ με ρυθμίσεις που δεν διαβάστηκαν (μπήκαν οι αρχικές)",
+      "rpp.r.param": "ρύθμιση εφέ που δεν ξέρει το Studio", "rpp.r.env": "αυτοματισμός ρύθμισης που δεν ξέρει το Studio",
+      "rpp.r.abspath": "αρχείο ήχου έξω από τον φάκελο του έργου", "rpp.r.nobase": "δεν βρέθηκαν οι ήχοι: άνοιξε το έργο από τον φάκελό του στο orOS Drive, στα Αρχεία",
+      "rpp.r.outside": "αρχείο ήχου έξω από το orOS Drive", "rpp.r.muted": "item σε σίγαση (έμεινε έξω)", "rpp.r.takes": "item με πολλά takes (μπήκε το ενεργό)",
+      "rpp.r.nosource": "item χωρίς πηγή", "rpp.r.section": "κομμάτι πηγής (μπήκε όλο το αρχείο)", "rpp.r.srckind": "πηγή που δεν παίζει το Studio",
+      "rpp.r.notes": "item MIDI με περισσότερες νότες από όσες χωράει ένα clip", "rpp.r.chanmode": "item που παίζει ένα κανάλι (παίζουν και τα δύο)",
+      "rpp.r.mainsend": "κανάλι που δεν παίζει στον φάκελο ή στο master (στο Studio παίζει)", "rpp.r.trackenv": "αυτοματισμός έντασης, pan ή σίγασης καναλιού (έμεινε έξω)",
+      "rpp.r.prefx": "send πριν από τα εφέ (στέλνει μετά τα εφέ)", "rpp.r.tracks": "περισσότερα κανάλια από όσα χωράει το Studio", "rpp.r.clips": "περισσότερα items από όσα χωράει το Studio",
+      "rpp.r.masterenv": "αυτοματισμός στα εφέ του master", "rpp.r.tempomap": "αλλαγές τέμπο (το MIDI ακολουθεί το πρώτο τέμπο)",
       "toast.dataBig": "Τα έργα του Studio είναι πολύ μεγάλα για τον χώρο της συσκευής (3 MB). Αφαίρεσε πρώτα clips ή παλιά έργα.", "toast.noAudio": "Αυτός ο browser δεν παίζει ήχο",
       "toast.noDisk": "Ο δίσκος του orOS δεν είναι διαθέσιμος, οπότε ο ήχος δεν μπορεί να κρατηθεί",
       "toast.writeFail": "Ο ήχος δεν γράφτηκε στον δίσκο του orOS",
@@ -2269,6 +2293,12 @@
     if (at < now) { x0 += now - at; at = now; }
     if (x1 - x0 <= 0.0005) return;
     var rate = C.clipRate(c), off = C.srcPos(c, x0, buf.duration);
+    // D1: pitch kept (pp) or moved (st) through the stretched copy, once it is made
+    var sb = stretchNeeded(c) ? stretched[stretchKey(c)] : null;
+    if (sb && sb.buf) {
+      if (c.pp === 1) { off = off / rate; rate = 1; }
+      buf = sb.buf;
+    }
     if (c.lp !== 1 && off >= buf.duration) return;
     var src = a.createBufferSource(), g = a.createGain(), cg = C.dbToGain(c.gain), dest = (takes && takes[c.id]) || out, pn = null;
     src.buffer = buf;
@@ -2307,6 +2337,38 @@
         g.gain.linearRampToValueAtTime(cg * C.fadeGainAt(c, x1), at + (x1 - x0));
       } else seg(foStart, x1);
     }
+  }
+  // ---------- Stretch (D1): clip.pp keeps the pitch at a playrate, clip.st moves it ----------
+  // stretched[key] = { buf } when made, { p } while it is made, { err } when it failed
+  // (the clip then plays as before: its pitch moves with the rate).
+  var stretched = {};
+  function stretchNeeded(c) { return !C.isMidi(c) && ((c.pp === 1 && C.clipRate(c) !== 1) || !!c.st); }
+  function stretchKey(c) { return c.s + "|" + (c.rv === 1 ? 1 : 0) + "|" + (c.pp === 1 ? C.clipRate(c) : 1) + "|" + (c.st || 0); }
+  function stretchApi() {
+    if (window.StudioStretch) return Promise.resolve(window.StudioStretch);
+    return new Promise(function (res, rej) {
+      var sc = document.createElement("script");
+      sc.src = "stretch.js";
+      sc.onload = function () { if (window.StudioStretch) res(window.StudioStretch); else rej(new Error("stretch")); };
+      sc.onerror = function () { rej(new Error("stretch")); };
+      document.head.appendChild(sc);
+    });
+  }
+  // makes every stretched copy the project's clips need → Promise<true when any was made>
+  function ensureStretch() {
+    var a = audio(), made = false, jobs = [];
+    projClips().forEach(function (c) {
+      if (!stretchNeeded(c) || !buffers[c.s]) return;
+      var k = stretchKey(c), x = stretched[k];
+      if (x && (x.buf || x.err)) return;
+      if (x && x.p) { jobs.push(x.p); return; }
+      var src = c.rv === 1 && a ? reversed(a, c.s, buffers[c.s]) : buffers[c.s];
+      var p = stretchApi().then(function (SS) { return SS.render(src, c.pp === 1 ? C.clipRate(c) : 1, c.st || 0); })
+        .then(function (b) { stretched[k] = { buf: b }; made = true; }, function () { stretched[k] = { err: true }; });
+      stretched[k] = { p: p };
+      jobs.push(p);
+    });
+    return Promise.all(jobs).then(function () { return made; });
   }
   // A source's samples back to front (made once per file, any context can play it)
   var revCache = {};
@@ -2398,6 +2460,10 @@
       FX.ensure(a, chains).then(function () {
         if (playing && !recording && proj && proj.id === pid) replayIfPlaying();
       }, function () { fxFail = true; showToast(t("toast.noFx")); });
+    }
+    if (projClips().some(function (c) { return stretchNeeded(c) && buffers[c.s] && !(stretched[stretchKey(c)] || {}).buf && !(stretched[stretchKey(c)] || {}).err; })) {
+      var pid3 = proj.id;                         // plays with the pitch moving until the stretched copies are made
+      ensureStretch().then(function (made) { if (made && playing && !recording && proj && proj.id === pid3) replayIfPlaying(); });
     }
     var smps = projSmps();
     if (!SND.isReady(smps)) {
@@ -3700,7 +3766,7 @@
     });
   }
   function pickAudio() {
-    var dlg = dialogHost(), accept = "audio/*,.wav,.mp3,.ogg,.oga,.opus,.flac,.m4a,.aac,.webm,.mid,.midi,.orosstudio";
+    var dlg = dialogHost(), accept = "audio/*,.wav,.mp3,.ogg,.oga,.opus,.flac,.m4a,.aac,.webm,.mid,.midi,.orosstudio,.rpp";
     var p = dlg && typeof dlg.openFiles === "function" ? dlg.openFiles(accept) : localPickFiles(accept);
     Promise.resolve(p).then(function (files) { if (files && files.length) routeFiles(files); });
   }
@@ -4229,7 +4295,7 @@
     var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OAC) return Promise.reject(new Error("noaudio"));
     var clips = projClips(), oc, chains = fxChains(), skip = 0, len = Math.ceil((r.b - r.a) * rate);
-    return FX.preparePage(chains).then(function () {
+    return FX.preparePage(chains).then(ensureStretch).then(function () {
       var trs = tracks(), lat = {};                // the slowest way to the master, folders included
       trs.forEach(function (tr) { lat[tr.id] = FX.chainLatency(tr.fx, rate); });
       skip = C.paths(trs, C.routing(trs), lat).max + FX.chainLatency(proj.fx, rate);
@@ -4614,6 +4680,9 @@
     }, function () { return false; });
   }
   function routeFiles(files) {
+    var rpp = files.filter(isRpp);
+    files = files.filter(function (f) { return !isRpp(f); });
+    if (rpp.length) rpp.reduce(function (p, f) { return p.then(function () { return importRppFile(f); }); }, Promise.resolve());
     return Promise.all(files.map(isOros)).then(function (flags) {
       var ours = files.filter(function (f, i) { return flags[i]; });
       var rest = files.filter(function (f, i) { return !flags[i]; });
@@ -4697,6 +4766,7 @@
   // disk (Claude's folders) as a NEW project, as Import does.
   function importPath(path, title) {
     var B = bundleApi(), fs = fsApi(), name = String(path || "").replace(/^.*\//, "") || OROS_EXT;
+    if (/\.rpp$/i.test(name)) return importRppPath(path, title);
     if (!B) return Promise.resolve({ err: "error" });
     if (!fs) return Promise.resolve({ err: "nodisk" });
     busy(t("oros.opening", { name: name, n: 0 }));
@@ -4717,6 +4787,78 @@
     });
   }
 
+  // ---------- 9c. REAPER projects (.rpp, STUDIO-DAW D1) ----------
+  // studio/rpp.js makes the project an .orosstudio package content, which
+  // opens as a NEW project through addOros (fresh ids, every field
+  // checked, the 3 MB guard). Media stay where they are: the folder of the
+  // .rpp on the orOS disk (an orOS Drive folder) is the base of its
+  // relative FILE paths (Chris 2026-12-05: media stay where they are in Drive).
+  function isRpp(f) { return !!f && /\.rpp$/i.test(f.name || ""); }
+  function rppApi() {
+    if (window.StudioRpp) return Promise.resolve(window.StudioRpp);
+    return new Promise(function (res, rej) {
+      var sc = document.createElement("script");
+      sc.src = "rpp.js";
+      sc.onload = function () { if (window.StudioRpp) res(window.StudioRpp); else rej(new Error("rpp")); };
+      sc.onerror = function () { rej(new Error("rpp")); };
+      document.head.appendChild(sc);
+    });
+  }
+  // the NULL JSFX effects the project names, loaded so their sliders are known
+  function rppEffects(text) {
+    var ids = {}, re = /tech\.nulljsfx\.([a-z0-9_-]+)|NULL[^"\n]*?\/([a-z0-9_]+?)(?:_gfx)?\.jsfx/gi, m;
+    while ((m = re.exec(text))) ids[(m[1] || m[2]).toLowerCase().replace(/-/g, "_")] = 1;
+    return Promise.resolve(FX.loadCatalog()).catch(function () { return null; }).then(function () {
+      return Promise.all(Object.keys(ids).filter(rppKnown).map(function (id) {
+        return Promise.resolve(FX.meta(id)).catch(function () { return null; });
+      }));
+    });
+  }
+  function rppKnown(id) { return (FX.catalog() || []).concat(FX.instruments() || []).some(function (e) { return e.id === id; }); }
+  function rppReportText(report) {
+    return report.map(function (r) { return t("rpp.r." + r.k) + (r.n > 1 ? " (" + r.n + ")" : "") + (r.x ? ": " + r.x : ""); }).join("\n");
+  }
+  // text of a .rpp → { pid, name, files, report, counts } or { err }
+  function importRpp(text, name, base, title) {
+    busy(t("oros.opening", { name: name, n: 0 }));
+    var R;
+    return rppApi().then(function (api) { R = api; return rppEffects(text); }).then(function () {
+      var out;
+      try {
+        out = R.toPackage(text, { base: base, name: title || name.replace(/\.rpp$/i, ""),
+                                  fxMeta: function (id) { return rppKnown(id) ? FX.fxMeta(id) : null; } });
+      } catch (e) { busy(null); showToast(t("rpp.bad", { name: name })); return { err: "notrpp" }; }
+      return addOros({ content: out.content, media: {}, meta: {} }, name, title).then(function (r) {
+        if (r.err) return r;
+        r.report = out.report.map(function (x) { return { k: x.k, n: x.n, x: x.x, what: R.REPORT_EN[x.k] || x.k }; });
+        r.counts = out.counts;
+        showToast(t("rpp.opened", { name: r.name, t: out.counts.tracks, c: out.counts.clips }) + (out.report.length ? " " + t("rpp.diff", { list: out.report.slice(0, 4).map(function (x) { return t("rpp.r." + x.k) + (x.n > 1 ? " (" + x.n + ")" : ""); }).join("; ") + (out.report.length > 4 ? "; …" : "") }) : ""));
+        if (out.report.length) try { console.info("[orOS] studio: REAPER import\n" + rppReportText(out.report)); } catch (e) {}
+        return r;
+      });
+    }, function () { busy(null); showToast(t("rpp.bad", { name: name })); return { err: "error" }; });
+  }
+  function importRppPath(path, title) {
+    var fs = fsApi(), name = String(path || "").replace(/^.*\//, "");
+    if (!fs) return Promise.resolve({ err: "nodisk" });
+    var cloudErr = false;
+    return Promise.resolve().then(function () { return fs.readBlob(path); }).catch(function () { return null; }).then(function (blob) {
+      var V = vaultApi();
+      if (blob || !V || typeof V.cloudBlob !== "function") return blob;
+      return Promise.resolve(V.cloudBlob(path)).catch(function () { cloudErr = true; return null; });
+    }).then(function (blob) {
+      if (!blob) { showToast(t("oros.bad", { name: name })); return { err: cloudErr ? "cloud" : "nofile" }; }
+      if (blob.size > RPP_MAX) { showToast(t("rpp.bad", { name: name })); return { err: "notrpp" }; }
+      return blob.text().then(function (txt) { return importRpp(txt, name, path.replace(/\/[^\/]*$/, ""), title); });
+    });
+  }
+  // a .rpp picked from the computer: its media are found only when it lies in an orOS Drive folder
+  function importRppFile(f) {
+    if (f.size > RPP_MAX) { showToast(t("rpp.bad", { name: f.name })); return Promise.resolve(); }
+    return f.text().then(function (txt) { return importRpp(txt, f.name, "", ""); });
+  }
+  var RPP_MAX = 64 * 1024 * 1024;
+
   // Target { openFile: { token } }: an .orosstudio (or an audio or MIDI
   // file) from the system's "Open with" (shell fileopen.js), taken once
   // from the shell and opened as a picked file is.
@@ -4735,6 +4877,14 @@
     // a search hit (search.js)
     if (typeof tg.project === "string") { var hit = C.find(data, "projects", tg.project); if (hit) openProject(hit); return; }
     if (tg.openFile) openFileTarget(tg.openFile);
+    // a file from orOS Files by its path (fileopen.js INSIDE): a REAPER project, or an .orosstudio
+    if (typeof tg.openPath === "string" && /^\/internal\/./.test(tg.openPath) && tg.openPath.indexOf("..") < 0) {
+      if (/\.(rpp|orosstudio)$/i.test(tg.openPath)) { importPath(tg.openPath, ""); return; }
+      var fs = fsApi(), nm = tg.openPath.replace(/^.*\//, "");       // audio and MIDI: imported as before
+      if (fs) Promise.resolve(fs.readBlob(tg.openPath)).then(function (b) {
+        if (b) routeFiles([b instanceof File && b.name === nm ? b : new File([b], nm, { type: b.type || "" })]);
+      }, function () { showToast(t("oros.bad", { name: nm })); });
+    }
   }
   window.__orosOpenAt = openTarget;
 

@@ -248,7 +248,12 @@
     // solo types itself.
     { app: "scanpdf", exts: [".pdf"],
       solo: { "application/pdf": [".pdf"], "image/jpeg": [".jpg", ".jpeg"], "image/png": [".png"], "image/webp": [".webp"],
-              "image/gif": [".gif"], "image/bmp": [".bmp"], "image/avif": [".avif"] } }
+              "image/gif": [".gif"], "image/bmp": [".bmp"], "image/avif": [".avif"] } },
+    // STUDIO-DAW D1: a REAPER project opens in Studio by its path (its
+    // Media folder is read in place next to it), only inside orOS, so
+    // the system's "Open with" for .rpp stays REAPER's. With a path Studio
+    // also takes its own .orosstudio by path (pathKey is per app).
+    { app: "studio", path: "openPath", exts: [".rpp"] }
   ];
 
   var STRINGS = {

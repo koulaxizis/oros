@@ -3,7 +3,7 @@ A small multitrack studio: put audio clips on tracks, write notes for built-in i
 
 ## Getting started
 - `Import audio` at the top (the down arrow) brings in audio files: WAV, MP3, OGG, FLAC, M4A, whatever this browser can play. You can also drop files from your computer onto the timeline.
-- `+ Track` adds a track: an `Audio track` for recordings and audio files, or an `Instrument track` that plays notes with a built-in sound. A project has up to 8.
+- `+ Track` adds a track: an `Audio track` for recordings and audio files, or an `Instrument track` that plays notes with a built-in sound. A project has up to 64.
 - The first import or track makes a new project. Tap or click the project name at the top to rename it, and the menu button at the top left lists your projects.
 
 ## Playing and the timeline
@@ -27,7 +27,7 @@ A small multitrack studio: put audio clips on tracks, write notes for built-in i
 
 ## Effects
 - `FX` on a track opens its effects; `FX` next to `Master` opens the effects of the whole mix. On a phone, the track's effects are in its settings (the dots button).
-- `+ Effect` lists more than 70 effects (EQ, compressors, delays, reverbs, saturation and more), grouped and searchable. A chain has up to 8, and they play in order, top to bottom.
+- `+ Effect` lists more than 70 effects (EQ, compressors, delays, reverbs, saturation and more), grouped and searchable. A chain has up to 32 (an older Studio on another device shows the first 8 and keeps the rest), and they play in order, top to bottom.
 - Many effects show their own interface: drag its sliders and knobs, or use the mouse wheel over them. `All controls` lists every setting as a plain slider, list or file choice.
 - The power button bypasses an effect, the arrows change the order, and `×` removes it.
 - The play button in the effects window plays the song while you adjust. Changes are heard at once and can be undone.
@@ -223,6 +223,13 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - `Open orOS file…` opens one again as a new project, with its audio copied to the orOS disk; so does `Import audio` or dropping the file on the tracks, and opening the file with orOS from your system (`Open with`). Your existing projects never change. `Unzipped orOS folder…` brings back a .orosstudio that was unzipped, even after you changed a file in it.
 - Audio that is not on this device yet (still on its way with Vault Drive) is left out of the file, and Studio says so.
 
+## REAPER projects (.rpp)
+- Studio opens a REAPER project as a new project. Put the project's folder (with its `Media` folder) in an orOS Drive folder, then open the `.rpp` from it in Files (`Open with…` › Studio). A `.rpp` picked from the computer with `Import audio` opens too, but without its sounds (only the MIDI). The sounds are played where they are, in that folder: nothing is copied, and a change you make there is heard here.
+- What comes in: tempo, markers and regions, the loop, the master's volume and effects; every track with its volume, pan, mute, solo, phase, colour, folder and sends; NULL JSFX effects (as CLAP or JSFX) with all their settings, bypass and automation; every item with its position, length, offset, loop, fades and their shapes, volume, pan, take FX, playrate (with the pitch kept or not) and pitch in semitones; MIDI items as notes. A frozen track comes in as it was before freezing (its instrument, effects and MIDI), and its frozen sound sits on a muted track `(frozen)` below it, to compare.
+- Folder tracks have a coloured bar at the top, and the tracks inside them sit in. A muted or soloed folder mutes or solos what is in it, and a soloed track also lets you hear what it sends to.
+- What Studio cannot carry is named in the message when the project opens: other plugins than NULL JSFX, muted items, track volume and pan envelopes, sounds outside the project folder. Your REAPER project never changes.
+- Claude, through orOS Gate, can open a `.rpp` from an orOS Drive folder the same way, and tells you what came in differently.
+
 ## Keyboard shortcuts
 - [[Space]] play and pause, [[R]] record, [[L]] loop, [[K]] click, [[M]] marker at the playhead, [[Home]] back to the start. [[Space]] also plays while the effects window is open.
 - [[S]] split, [[D]] duplicate, [[Delete]] delete the selected clip, [[E]] or [[Enter]] edit the notes of a MIDI clip, [[Esc]] deselect.
@@ -246,7 +253,7 @@ Ask the Assistant to change your songs in words, such as "turn the vocals down 3
 - The keyboard and the piano roll play it straight away; the song plays it through the track's effects.
 
 ## Limits
-- Up to 50 projects, 8 tracks and 500 clips per project, three hours per project. A mix over an hour (export, loudness, episode file) is made in five-minute parts, so it never sits in memory whole; Opus export stays for mixes up to an hour (choose MP3 or WAV for longer ones).
+- Up to 50 projects, 64 tracks and 2000 clips per project, three hours per project. Studio keeps all its projects together in 3 MB on the device (a few full songs with hundreds of clips fit); when they grow past it, Studio says so, still saves, and does not open more until you remove old projects or clips. A mix over an hour (export, loudness, episode file) is made in five-minute parts, so it never sits in memory whole; Opus export stays for mixes up to an hour (choose MP3 or WAV for longer ones).
 - An imported file can be up to 1 GB, and a take up to 30 minutes. Studio keeps imported and recorded sound in memory while a project is open, so a long talk with several tracks wants a computer rather than a phone.
 - Through orOS Bridge you hear the song through the card but not your own input, unless you pick `Listen through a plugin` (or use the card's direct monitoring), and the click stops two minutes after the end of the song. With ASIO only one Studio tab at a time can use the card.
 - One remote at a time, and pairing needs internet on both devices.

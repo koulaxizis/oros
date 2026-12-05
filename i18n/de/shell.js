@@ -397,6 +397,7 @@ orosPack("de", "shell", {
  "cr.mediabunny": "Videodateien lesen und schreiben (Montage)",
  "cr.meteoalarm": "Amtliche Wetterwarnungen (Wetter)",
  "cr.demucs": "Ein Lied in Gesang, Schlagzeug, Bass und Rest trennen (Studio)",
+ "cr.signalsmith": "Das Tempo eines Clips mit gleicher Tonhöhe, und seine Tonhöhe verschieben (Studio)",
  "cr.deepfilter": "Hintergrundrauschen aus Sprache entfernen (Studio, Montage, Notizen)",
  "cr.basicpitch": "Klang, Summen und Pfeifen in MIDI-Noten verwandeln (Studio)",
  "cr.mi-gan": "Einen Teil eines Bildes füllen: Magischer Radierer und Magischer Griff (Atelier)",
