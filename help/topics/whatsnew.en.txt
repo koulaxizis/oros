@@ -3,6 +3,13 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.87.00
+- **Book work through orOS Gate says what happened.** When Claude asks Layout to typeset a book or apply a house style and it cannot, Claude now gets the reason (no document, no house style of that name, Layout busy with a dialog) instead of "opened", and the work shows in Claude's change history with its result.
+- **Undo a waiting question.** Undo on a change that still waits for your answer in orOS now takes the question back too, also while orOS is open.
+- **Covers with pictures from your files.** `book_cover` takes pictures and logos from your orOS files, also from the Drive folders of your computers.
+- **Manuscripts that are only in the cloud.** Layout and the cover now fetch a Drive file that is not yet downloaded on this device.
+- **House style from a file.** A house style saved as a `.oroslayout` file can be given by its path: Layout opens it once and then it syncs to all your devices.
+
 ## Version 9.86.00
 - **Every radio station readable in the installed orOS.** Most stations don't let a web page read their sound, so the Light show, the beat wallpaper and the song titles stayed off for them. In orOS installed on Windows or Linux, Radio now plays https stations through your own computer, so these work for every station. Nothing goes through a cloud server, and only https addresses on the internet are allowed.
 - **Equalizer for Radio.** In the installed orOS, Music's equalizer now also shapes the radio.
