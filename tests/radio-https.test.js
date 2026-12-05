@@ -48,7 +48,9 @@ test("normalized stations never carry an http stream and say when they were upgr
 test("play() hands the audio element the secure address only", () => {
   const play = SRC.slice(SRC.indexOf("play: function(station){"), SRC.indexOf("toggle: function(){"));
   assert.match(play, /var url = secureStreamUrl\(station\.url_resolved\)/);
-  assert.match(play, /audio\.src = url;/);
+  // AUDIO-1 K7b: or the launcher's own address in the installed orOS (passUrl)
+  assert.match(play, /audio\.src = pu \|\| url;/);
+  assert.match(play, /var pu = passUrl\(station\);/);
   assert.doesNotMatch(play, /audio\.src = station\.url_resolved/);
 });
 
