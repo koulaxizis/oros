@@ -337,8 +337,20 @@
       "sv.all": "Show all", "sv.random": "Shuffle the server", "sv.lists": "Playlist files",
       "sv.rename": "Rename", "sv.remove": "Remove from this device", "sv.removed": "Removed.",
       "sv.removeQ": "Remove “{n}” from this device? Its login is deleted. Its songs stay in your playlists and play again when you connect it again.",
-      "sv.none": "No servers yet. Connect Navidrome, Jellyfin, Funkwhale, Nextcloud (WebDAV) or a Dropbox folder.",
+      "sv.none": "No servers yet. Connect Navidrome, Jellyfin, Plex, Funkwhale, Nextcloud (WebDAV) or a Dropbox folder.",
       "sv.feeds": "Music feeds",
+      "sv.h.plex": "Sign in with your Plex account in the Plex window that opens. Music then keeps only your server's own access token, sealed on this device; your Plex password and your account's token are never kept. Away from home, Plex may want Plex Pass to stream music to apps other than its own.",
+      "px.go": "Sign in with Plex",
+      "px.wait": "Sign in in the Plex window…",
+      "px.open": "Open the Plex sign-in",
+      "px.servers": "Looking for your Plex servers…",
+      "px.pick": "Which Plex server?",
+      "sv.e.nomusic": "This Plex server has no music library.",
+      "sv.e.noserver": "This Plex account has no server that Music can reach over https.",
+      "fw.pods": "Public Funkwhale pods",
+      "fw.podsBusy": "Looking for public pods…",
+      "fw.podsNone": "No public pods found right now.",
+      "fw.podsHint": "Pods listed by FediDB, busiest first. Some want a login; Music then says so.",
       "sv.e.auth": "The server did not accept the login. Check the user name and the password (or token).",
       "sv.e.net": "No answer from {s}. Check the address, and that the server allows requests from orOS (CORS).",
       "sv.e.http": "Browsers block plain http:// addresses here. Use https:// (a server on this computer works with http).",
@@ -709,8 +721,20 @@
       "sv.all": "Δείξε όλα", "sv.random": "Τυχαία από τον server", "sv.lists": "Αρχεία λιστών",
       "sv.rename": "Μετονομασία", "sv.remove": "Αφαίρεση από αυτή τη συσκευή", "sv.removed": "Αφαιρέθηκε.",
       "sv.removeQ": "Να αφαιρεθεί το «{n}» από αυτή τη συσκευή; Τα στοιχεία σύνδεσης διαγράφονται. Τα τραγούδια του μένουν στις λίστες σου και ξαναπαίζουν όταν το συνδέσεις ξανά.",
-      "sv.none": "Δεν υπάρχουν servers ακόμα. Σύνδεσε Navidrome, Jellyfin, Funkwhale, Nextcloud (WebDAV) ή έναν φάκελο του Dropbox.",
+      "sv.none": "Δεν υπάρχουν servers ακόμα. Σύνδεσε Navidrome, Jellyfin, Plex, Funkwhale, Nextcloud (WebDAV) ή έναν φάκελο του Dropbox.",
       "sv.feeds": "Feeds μουσικής",
+      "sv.h.plex": "Συνδέσου με τον λογαριασμό σου στο Plex στο παράθυρο του Plex που ανοίγει. Μετά η Μουσική κρατά μόνο το token πρόσβασης του server σου, κλειδωμένο σε αυτή τη συσκευή· ο κωδικός σου στο Plex και το token του λογαριασμού σου δεν κρατιούνται ποτέ. Εκτός σπιτιού, το Plex μπορεί να ζητήσει Plex Pass για να παίξει μουσική σε εφαρμογές εκτός από τις δικές του.",
+      "px.go": "Σύνδεση με Plex",
+      "px.wait": "Συνδέσου στο παράθυρο του Plex…",
+      "px.open": "Άνοιγμα της σύνδεσης στο Plex",
+      "px.servers": "Αναζήτηση των servers σου στο Plex…",
+      "px.pick": "Ποιος server του Plex;",
+      "sv.e.nomusic": "Αυτός ο server του Plex δεν έχει βιβλιοθήκη μουσικής.",
+      "sv.e.noserver": "Αυτός ο λογαριασμός Plex δεν έχει server που μπορεί να φτάσει η Μουσική μέσω https.",
+      "fw.pods": "Δημόσια pods του Funkwhale",
+      "fw.podsBusy": "Αναζήτηση δημόσιων pods…",
+      "fw.podsNone": "Δεν βρέθηκαν δημόσια pods αυτή τη στιγμή.",
+      "fw.podsHint": "Pods από τον κατάλογο FediDB, τα πιο ενεργά πρώτα. Κάποια ζητούν σύνδεση· τότε η Μουσική το λέει.",
       "sv.e.auth": "Ο server δεν δέχτηκε τη σύνδεση. Έλεγξε το όνομα χρήστη και τον κωδικό (ή το token).",
       "sv.e.net": "Δεν ήρθε απάντηση από {s}. Έλεγξε τη διεύθυνση και ότι ο server δέχεται αιτήματα από το orOS (CORS).",
       "sv.e.http": "Οι browsers μπλοκάρουν εδώ τις διευθύνσεις http://. Χρησιμοποίησε https:// (ένας server σε αυτόν τον υπολογιστή δουλεύει και με http).",
@@ -1369,7 +1393,7 @@
   function svForget(id) { Object.keys(feeds).forEach(function (k) { if (k.indexOf("sv|" + id + "|") === 0 && !feeds[k].busy) delete feeds[k]; }); }
   var SV_ERR = { auth: "sv.e.auth", token: "sv.e.auth", "http-only": "sv.e.http", address: "sv.e.address", login: "sv.e.login",
     dropbox: "sv.e.dropbox", notfound: "sv.e.notfound", format: "sv.e.format", version: "sv.e.version", timeout: "sv.e.timeout",
-    seal: "sv.e.seal", perm: "sv.e.perm", gone: "sv.e.gone", net: "sv.e.net" };
+    seal: "sv.e.seal", perm: "sv.e.perm", gone: "sv.e.gone", net: "sv.e.net", nomusic: "sv.e.nomusic", noserver: "sv.e.noserver" };
   function svErr(code, s) { return SV_ERR[code] ? t(SV_ERR[code], { s: s }) : errText(code, s); }
   // A list from a server, in the shape feed() keeps.
   function fSv(id, what, arg) {
@@ -1591,15 +1615,21 @@
       webdav: "https://cloud.example.com/remote.php/dav/files/me" };
     var paint = function () {
       var ty = sel.value, login = ty === "subsonic" || ty === "jellyfin" || ty === "webdav";
-      fA.hidden = ty === "dropbox"; addr.placeholder = PH[ty] || "";
+      fA.hidden = ty === "dropbox" || ty === "plex"; addr.placeholder = PH[ty] || "";
+      ok.textContent = ty === "plex" ? t("px.go") : t("sv.go");
       fU.hidden = !login; fP.hidden = !login;
       fT.hidden = ty !== "funkwhale";
       fD.hidden = !(ty === "webdav" || ty === "dropbox"); dir.placeholder = ty === "dropbox" ? "/Music" : "/";
       name.placeholder = SV.TYPES[ty].name;
       hint.textContent = t("sv.h." + ty);
       msg.textContent = "";
+      pick.textContent = "";
     };
-    sel.addEventListener("change", paint);
+    var pick = el("div", "menu-col sv-pick");
+    var row = el("div", "dlg-btns");
+    var ok = el("button", "txt-btn accent", t("sv.go"));
+    ok.type = "submit";
+    sel.addEventListener("change", function () { name.value = ""; paint(); });
     form.addEventListener("input", function (e) { if (e.target !== sel) msg.textContent = ""; });
     paint();
     // MU-SRC2: free-music servers that speak Subsonic, filled in with one tap.
@@ -1619,21 +1649,76 @@
       hint.textContent = t("sv.h.openaudio");
       addr.focus();
     }));
+    // MU-FWPOD: public Funkwhale pods (FediDB), one tap fills the address.
+    pre.appendChild(document.createTextNode(" "));
+    pre.appendChild(button(t("fw.pods"), "pill small-pill", function () {
+      sel.value = "funkwhale"; paint();
+      pick.textContent = "";
+      pick.appendChild(el("p", "dim small", t("fw.podsBusy")));
+      emFetch(SV.fwPodsUrl, "application/json").then(function (txt) { return SV.fwPods(JSON.parse(txt)); }).then(null, function () { return []; }).then(function (pods) {
+        pick.textContent = "";
+        pick.appendChild(el("p", "dim small", pods.length ? t("fw.podsHint") : t("fw.podsNone")));
+        pods.forEach(function (x) {
+          pick.appendChild(button(x.d + (x.c ? " · " + x.c : ""), "", function () {
+            addr.value = "https://" + x.d; name.value = x.d;
+            pick.textContent = "";
+            ok.focus();
+          }));
+        });
+      });
+    }));
     form.insertBefore(pre, hint);
-    var row = el("div", "dlg-btns");
+    form.insertBefore(pick, msg);
     row.appendChild(button(t("cancel"), "txt-btn", function () { dlg.close(); }));
-    var ok = el("button", "txt-btn accent", t("sv.go"));
-    ok.type = "submit";
     row.appendChild(ok);
     form.appendChild(row);
     var busy = false;
+    var stopped = false;
+    dlg.addEventListener("close", function () { stopped = true; });
+    // MU-PLEX: a PIN from plex.tv, signed in at app.plex.tv in a window
+    // opened inside the tap; then the person's servers, the first https
+    // address that answers, and only that server's token is kept.
+    var plexSignIn = function () {
+      var w = null;
+      try { w = window.open("about:blank", "oros-plex-auth", "popup,width=560,height=760"); } catch (x) { w = null; }
+      msg.className = "sv-msg small dim"; msg.textContent = t("px.wait");
+      return SV.plexPin().then(function (pin) {
+        if (w) { w.location.href = pin.url; try { w.opener = null; } catch (x) {} }
+        else pick.appendChild(button(t("px.open"), "", function () { window.open(pin.url, "_blank", "noopener,noreferrer"); }));
+        var t0 = Date.now();
+        return new Promise(function (resolve, reject) {
+          var poll = function () {
+            if (stopped) { reject(new SV.SvError("cancel")); return; }
+            if (Date.now() - t0 > 300000) { reject(new SV.SvError("timeout")); return; }
+            SV.plexPinToken(pin).then(function (tk) { if (tk) resolve(tk); else setTimeout(poll, 2000); }, function () { setTimeout(poll, 3000); });
+          };
+          setTimeout(poll, 2000);
+        });
+      }).then(function (utok) {
+        // The Plex window has no opener (it cannot reach Music), so it
+        // cannot be closed from here either: Plex tells the person it is done.
+        pick.textContent = "";
+        msg.textContent = t("px.servers");
+        return SV.plexServers(utok);
+      }).then(function (list) {
+        if (!list.length) throw new SV.SvError("noserver");
+        if (list.length === 1) return list[0];
+        msg.textContent = t("px.pick");
+        return new Promise(function (resolve) {
+          list.forEach(function (x) { pick.appendChild(button(x.n, "", function () { pick.textContent = ""; resolve(x); })); });
+        });
+      }).then(function (x) {
+        msg.textContent = t("sv.busy");
+        return SV.plexReach(x).then(function (u) { return SV.connect({ ty: "plex", n: name.value || x.n, b: u, tok: x.tok, mid: x.mid }); });
+      });
+    };
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (busy) return;
       busy = true; ok.disabled = true;
       msg.className = "sv-msg small dim"; msg.textContent = t("sv.busy");
       var ty = sel.value;
-      SV.connect({ ty: ty, n: name.value, b: addr.value, us: user.value, pw: pass.value, tok: tok.value, dir: dir.value }).then(function (srv) {
+      (ty === "plex" ? plexSignIn() : SV.connect({ ty: ty, n: name.value, b: addr.value, us: user.value, pw: pass.value, tok: tok.value, dir: dir.value })).then(function (srv) {
         busy = false;
         pass.value = ""; tok.value = "";
         svChanged();
@@ -1644,6 +1729,7 @@
       }, function (err) {
         busy = false; ok.disabled = false;
         var c = err && err.code;
+        if (c === "cancel") return;
         msg.className = "sv-msg small err";
         msg.textContent = svErr(c, SV.TYPES[ty].name);
         if (c === "dropbox") {

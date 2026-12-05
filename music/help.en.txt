@@ -92,7 +92,8 @@ Each is off until you turn it on in the settings (⚙): `Deezer player` and `Mix
 If your music lives on a server of your own, Music plays it from there. Press **+** and `Connect a server`, or go to `Your library › Servers`:
 - **Subsonic / Navidrome**: Navidrome, Airsonic, Gonic, Ampache and other servers with the Subsonic (OpenSubsonic) API. Enter the address, your user name and password. Music keeps a salted token, not the password itself.
 - **Jellyfin**: the address, user name and password. Music signs in once and keeps only the access token.
-- **Funkwhale**: the address of a pod. Public pods work without a login; for your own library, create a token in Funkwhale under `Settings › Applications` (read access) and paste it.
+- **Funkwhale**: the address of a pod. Public pods work without a login; for your own library, create a token in Funkwhale under `Settings › Applications` (read access) and paste it. `Public Funkwhale pods` lists open pods (from the FediDB directory, busiest first): one tap fills in the address.
+- **Plex**: press `Sign in with Plex` and sign in to your Plex account in the window that opens. Music lists your Plex servers, uses the first https address of the one you pick that answers, and keeps only that server's own access token (sealed on this device; your Plex password and account token are never kept). The first music library of the server is used. Away from home, Plex may want Plex Pass before it streams music to apps other than its own.
 - **WebDAV / Nextcloud**: the WebDAV address (Nextcloud shows it in `Files › Settings`), your user name and an app password, and an optional start folder. The server has to allow requests from orOS (CORS); on Nextcloud this needs an app or a setting by its admin.
 - **Dropbox**: a folder of your Dropbox, through the connection you made in [Files](app:files) (`Files › Dropbox`).
 
