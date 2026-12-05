@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "9.75.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "9.76.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -14316,37 +14316,6 @@
   var RX_PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
   var RX_HEART = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>';
 
-  var RX_POP_ID = "rx-tray-pop";
-  var rxPopWired = false;
-
-  function rxTrayPop() { return document.getElementById(RX_POP_ID); }
-
-  function rxTrayClosePop() {
-    var p = rxTrayPop();
-    if (p) p.remove();
-  }
-
-  // Outside-click + Escape wiring — lazily, on first dropdown open
-  // (zero cost while the tray is never touched).
-  function rxTrayWireDoc() {
-    if (rxPopWired) return;
-    rxPopWired = true;
-    document.addEventListener("click", function (e) {
-      var pop = rxTrayPop();
-      if (!pop || pop.contains(e.target)) return;
-      var chip = document.getElementById("rx-tray-chip");
-      if (chip && chip.contains(e.target)) return;
-      rxTrayClosePop();
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") rxTrayClosePop();
-    });
-  }
-
-  // Audio-element commands — the host's audio lives on THIS window
-  // (survives iframe close), so the tray controls speak to it
-  // directly. Works with the Radio app closed, standing doctrine.
-  // Live stream: stop ≈ pause (the src stays armed), play resumes.
   function rxTrayStop() {
     var host = window.__orosRadioHost;
     if (host && host.audio) {
@@ -14379,140 +14348,6 @@
       try { host.api.favoriteToggle(); return; } catch (e) {}
     }
     openAppById("radio");
-  }
-
-  // Live repain of the Play/Pause icon while the dropdown is open
-  // (state changes from Media keys etc. must reflect immediately).
-  function rxTrayPaintLive() {
-    if (!rxTrayPop()) return;
-    var pp = document.getElementById("rx-pop-pp");
-    if (!pp) return;
-    var host = window.__orosRadioHost;
-    var paused = true;
-    try {
-      var st = host.api.getState();
-      paused = !(st && st.playing && !st.paused);
-    } catch (e) {}
-    pp.innerHTML = paused ? RX_PLAY : RX_PAUSE;
-    pp.title = window.t(paused ? "rxt.play" : "rxt.pause");
-    pp.setAttribute("aria-label", pp.title);
-  }
-
-  function rxTrayTogglePop() {
-    if (rxTrayPop()) { rxTrayClosePop(); return; }
-
-    var host = window.__orosRadioHost;
-    if (!host || !host.audio || !host.api ||
-        typeof host.api.getState !== "function") return;
-    rxTrayWireDoc();
-
-    var pop = document.createElement("div");
-    pop.id = RX_POP_ID;
-    pop.setAttribute("role", "menu");
-    // Top-right, just under the taskbar — same docking convention
-    // as scToast/alarm overlays. Inline styles, palette vars only.
-    pop.style.cssText =
-      "position:fixed;top:calc(48px + env(safe-area-inset-top,0px));right:12px;" +
-      "z-index:1460;background:var(--panel-bg);color:var(--text);" +
-      "border:1px solid var(--border);border-radius:12px;" +
-      "box-shadow:0 8px 24px var(--shadow);padding:10px;" +
-      "display:flex;flex-direction:column;gap:10px;" +
-      "max-width:calc(100vw - 24px);";
-
-    // One quiet station-name line — the context for what the
-    // buttons control. Remove this block for a pure-icon dropdown.
-    var st = null;
-    try { st = host.api.getState(); } catch (e) {}
-    var name = (st && st.current && st.current.name) ? st.current.name : "";
-    if (name) {
-      var lbl = document.createElement("div");
-      lbl.style.cssText =
-        "font-size:12px;font-weight:600;color:var(--text-dim);" +
-        "max-width:220px;overflow:hidden;text-overflow:ellipsis;" +
-        "white-space:nowrap;";
-      lbl.textContent = name;
-      pop.appendChild(lbl);
-    }
-
-    // Icon-button row: Stop · Play/Pause · Fav · App
-    var row = document.createElement("div");
-    row.style.cssText = "display:flex;gap:6px;";
-
-    function mkIcoBtn(svg, tip, fn, idAttr) {
-      var b = document.createElement("button");
-      b.type = "button";
-      if (idAttr) b.id = idAttr;
-      b.innerHTML = svg;
-      b.title = tip;
-      b.setAttribute("aria-label", tip);
-      b.style.cssText =
-        "width:40px;height:40px;display:inline-flex;align-items:center;" +
-        "justify-content:center;border:1px solid var(--border);" +
-        "border-radius:9px;background:transparent;color:var(--text);" +
-        "cursor:pointer;";   // 40px+ = SH-R6 touch doctrine
-      b.addEventListener("click", fn);
-      return b;
-    }
-
-    row.appendChild(mkIcoBtn(RX_STOP, window.t("rxt.stop"), function () {
-      rxTrayStop();
-      rxTrayPaintLive();
-    }));
-
-    row.appendChild(mkIcoBtn(
-      RX_PLAY, window.t("rxt.playpause"),
-      function () {
-        var h = window.__orosRadioHost;
-        if (h && h.audio) {
-          if (h.audio.paused) rxTrayPlay(); else rxTrayStop();
-        }
-        rxTrayPaintLive();
-      }, "rx-pop-pp"));
-
-    row.appendChild(mkIcoBtn(RX_HEART, window.t("rxt.fav"),
-      rxTrayFav));
-
-    row.appendChild(mkIcoBtn(ICONS.radio,
-      window.t("rxt.open"), function () {
-        rxTrayClosePop();
-        if (state.running && appFrameOf("radio") === frontFrame()) returnToDesktop();   // AUDIO-1: Radio is a tab of Music
-        else openAppById("radio");
-      }));
-
-    pop.appendChild(row);
-
-    // Volume — speaks straight to the host's audio element (0..1)
-    var volRow = document.createElement("div");
-    volRow.style.cssText = "display:flex;align-items:center;gap:8px;";
-    var vol = document.createElement("input");
-    vol.type = "range";
-    vol.min = "0"; vol.max = "1"; vol.step = "0.05";
-    var startVol = 1;
-    try {
-      if (typeof host.audio.volume === "number") startVol = host.audio.volume;
-    } catch (e) {}
-    vol.value = String(startVol);
-    vol.setAttribute("aria-label", window.t("rxt.volume"));
-    vol.style.cssText =
-      "width:150px;accent-color:var(--accent);cursor:pointer;margin:0;";
-    var pct = document.createElement("span");
-    pct.style.cssText =
-      "font-size:11px;color:var(--text-dim);min-width:34px;text-align:right;" +
-      "font-variant-numeric:tabular-nums;";
-    pct.textContent = Math.round(startVol * 100) + "%";
-    vol.addEventListener("input", function () {
-      var h = window.__orosRadioHost;
-      if (h && h.audio) {
-        try { h.audio.volume = parseFloat(vol.value); } catch (e) {}
-      }
-      pct.textContent = Math.round(parseFloat(vol.value) * 100) + "%";
-    });
-    volRow.appendChild(vol);
-    volRow.appendChild(pct);
-    pop.appendChild(volRow);
-
-    document.body.appendChild(pop);
-    rxTrayPaintLive();
   }
 
   // AUDIO-1 K2: Radio's media keys (lock screen, headset, keyboard,
@@ -14584,63 +14419,52 @@
     if (!a.paused) { rxMediaKeys(); rxMediaState("playing"); }
   }
 
-  function radioTrayTick() {
-    var bar = document.querySelector(".bar-right");
-    if (!bar) return;
-
-    var host = window.__orosRadioHost;
-    var chip = document.getElementById("rx-tray-chip");
-
-    if (!host || !host.api || typeof host.api.getState !== "function") {
-      if (chip) chip.remove();
-      rxTrayClosePop();
-      return;
-    }
-
-    rxMediaWire(host);   // AUDIO-1 K2
+  // AUDIO-1 K3: Radio in the one «Now playing» chip (nowplaying.js);
+  // its own chip and dropdown are gone. The adapter lives here, like the
+  // media keys, because the Radio page that made the host may be gone.
+  var rxNpOn = false;
+  function rxFavOn(c) {
+    if (!c || !c.stationuuid) return false;
+    try {
+      var d = JSON.parse(localStorage.getItem("oros-radio-data") || "null");
+      return !!(d && Array.isArray(d.favorites) && d.favorites.some(function (f) { return f && f.stationuuid === c.stationuuid; }));
+    } catch (e) { return false; }
+  }
+  function rxNpState() {
+    var h = window.__orosRadioHost;
+    if (!h || !h.api || typeof h.api.getState !== "function") return null;
     var st = null;
-    try { st = host.api.getState(); } catch (e) { st = null; }
-
-    // No station ever played (or stale host shape) → no chip
-    if (!st || !st.current || !st.current.name) {
-      if (chip) chip.remove();
-      rxTrayClosePop();
-      return;
-    }
-
-    if (!chip) {
-      chip = document.createElement("button");
-      chip.id = "rx-tray-chip";
-      chip.type = "button";
-      chip.style.minHeight = "44px";   // SH-R6: Part VIII doctrine (touch targets)
-      chip.addEventListener("click", function (e) {
-        e.stopPropagation();
-        rxTrayTogglePop();   // click = dropdown (direct open lives in the App button)
-      });
-      bar.insertBefore(chip, document.getElementById("btn-lang"));
-    }
-
-    var playing = !!(st.playing && !st.paused);
-    var name = st.current.name;
-    var errored = !!(st.flags && st.flags.error);
-
-    // Radio icon ONLY — no station name on the bar. State rides on
-    // data-state (CSS color/opacity hook) + the tooltip carries
-    // the full now-playing info (set via .title property — safe).
-    var dstate = errored ? "err" : (playing ? "on" : "off");
-    var title =
-      (playing ? "▶ " : "⏸ ") + name +
-      (errored ? " · " + window.t("rxt.err") : "");
-
-    if (chip.getAttribute("data-state") !== dstate || chip.title !== title) {
-      chip.setAttribute("data-state", dstate);
-      chip.innerHTML = ICONS.radio;
-      chip.title = title;
-      chip.setAttribute("aria-label", title);   // SH-R11: state spoken
-    }
-
-    // Dropdown open → the Play/Pause icon follows live state
-    if (rxTrayPop()) rxTrayPaintLive();
+    try { st = h.api.getState(); } catch (e) { st = null; }
+    if (!st || !st.current || !st.current.name) return null;
+    var c = st.current, step = !!rxNeighbour(rxStepList(), c.stationuuid, 1);
+    return {
+      title: String(c.name), sub: String(c.country || c.countrycode || ""),
+      playing: !!(st.playing && !st.paused), err: !!(st.flags && st.flags.error),
+      pos: 0, dur: 0,
+      canPrev: step, canNext: step,
+      fav: typeof h.api.favoriteToggle === "function" ? rxFavOn(c) : undefined,
+      vol: h.audio && typeof h.audio.volume === "number" ? h.audio.volume : null
+    };
+  }
+  function radioTrayTick() {
+    var host = window.__orosRadioHost;
+    if (host && host.audio) rxMediaWire(host);   // AUDIO-1 K2
+    var NP = window.orosNowPlaying;
+    if (!NP || !host) return;
+    // a station started: the chip comes (it keeps itself up to date
+    // while something is loaded)
+    if (rxNpOn) { if (!document.getElementById("np-chip") && rxNpState()) NP.changed(); return; }
+    rxNpOn = true;
+    NP.add({
+      id: "radio",
+      state: rxNpState,
+      toggle: function () { var h = window.__orosRadioHost; if (h && h.audio) { if (h.audio.paused) rxTrayPlay(); else rxTrayStop(); } },
+      prev: function () { rxMediaStep(-1); },
+      next: function () { rxMediaStep(1); },
+      stop: function () { var h = window.__orosRadioHost; if (h && h.api && typeof h.api.stop === "function") { try { h.api.stop(); } catch (e) {} } },
+      fav: rxTrayFav,
+      setVol: function (v) { var h = window.__orosRadioHost; if (h && h.audio) { try { h.audio.volume = Math.max(0, Math.min(1, +v || 0)); } catch (e) {} } }
+    });
   }
 
   // ---------- Sound Mixer tray chip ----------
@@ -18234,7 +18058,7 @@
       // themselves on Escape. The same keypress must not ALSO close
       // the running app behind them.
       if (document.querySelector("dialog[open]")) return;
-      if (document.getElementById(RX_POP_ID)) return;
+      if (document.getElementById("np-pop")) return;   // AUDIO-1 K3: the Now playing panel
       if (document.getElementById("app-menu").classList.contains("open")) closeMenu();
       else if (state.running) returnToDesktop();
     }

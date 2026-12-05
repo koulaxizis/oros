@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.76.00
+- **One `Now playing` icon for Music, Radio and Podcasts.** The top bar shows one icon for whatever plays, in place of three (the Mixer keeps its own). Its panel has the title, the position (or `Live` for a station), previous, play/pause, next, stop, opening the app on the right tab, the heart and the volume. With a paused song and a playing station, the panel shows both at the top: tap one to control it. Podcasts gets a full panel for the first time.
+
 ## Version 9.75.00
 - **Plex, Funkwhale pods and a better YouTube search in Music.** In `Connect a server` you can now sign in to your own Plex server with a code (only the server's key stays on this device, sealed), or pick a public Funkwhale server from a list of open ones. YouTube search without a key now also works for names in Greek and finds songs and albums from Wikidata and channels from MusicBrainz; when it finds nothing, it says how to paste a link or add your own free YouTube key, with a step-by-step guide in Help.
 
