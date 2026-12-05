@@ -65,6 +65,30 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "Radio: the last station",
+      "short_name": "Radio: the last station",
+      "url": "/music/solo.html?do=radio",
+      "icons": [
+        {
+          "src": "/icons/solo/music-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Podcasts: find a podcast",
+      "short_name": "Podcasts: find a podcast",
+      "url": "/music/solo.html?do=podcasts",
+      "icons": [
+        {
+          "src": "/icons/solo/music-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "file_handlers": [
