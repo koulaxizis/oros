@@ -109,7 +109,9 @@ test("tracks move with after; new tracks at the bottom; deleting a track takes i
   const d = run([{ op: "deltrack", tracks: "drums" }]);
   assert.ok(!d.tr("tdrums01") && !d.c("cdrum001") && d.w.data.tombs.tdrums01 && d.w.data.tombs.cdrum001, "deletions are tombstones, so they sync");
   assert.equal(d.n, 2);
-  const full = run(new Array(6).fill({ op: "addtrack" }));
+  const many = data();                                 // STUDIO-DAW D0: 64 tracks a project
+  for (let i = 0; i < S.MAX_TRACKS - 5; i++) many.tracks.push({ id: "tfill" + String(i).padStart(3, "0"), m: 1, p: PID, name: "T" + i, color: S.COLORS[0], vol: 0, pan: 0, mute: false, solo: false, ord: 100 + i, fx: [] });
+  const full = run(new Array(6).fill({ op: "addtrack" }), many);
   assert.equal(S.tracksOf(full.w.data, PID).length, S.MAX_TRACKS);
   assert.deepEqual(full.notes, ["maxTracks"]);
 });

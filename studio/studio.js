@@ -94,7 +94,7 @@
       "btn.newProject": "New project", "btn.cancel": "Cancel", "btn.ok": "OK", "btn.rename": "Rename",
       "btn.up": "Move up", "btn.down": "Move down", "btn.delTrack": "Delete track", "btn.export": "Export",
       "btn.devices": "Show device names", "btn.open": "Open", "btn.delProject": "Delete project",
-      "track.mute": "Mute", "track.solo": "Solo", "track.arm": "Arm for recording", "track.more": "Track settings",
+      "track.mute": "Mute", "track.solo": "Solo", "track.folder": "folder", "track.arm": "Arm for recording", "track.more": "Track settings",
       "track.default": "Track {n}", "track.vol": "Volume",
       "empty.hint": "Import audio or add a track to start.",
       "f.gain": "Gain", "f.fadeIn": "Fade in", "f.fadeOut": "Fade out", "f.name": "Name",
@@ -168,7 +168,8 @@
       "disk.local": "Audio files are kept on the orOS disk (Studio/audio), on this device. Turn on sync and Vault Drive to have them on your other devices too.",
       "clip.missing": "Audio not on this device yet", "clip.loading": "Loading…", "clip.bad": "Cannot read this audio",
       "busy.import": "Reading {name}…", "busy.saveTake": "Saving the take…",
-      "toast.saveFail": "Could not save: storage is full", "toast.noAudio": "This browser cannot play sound",
+      "toast.saveFail": "Could not save: storage is full",
+      "toast.dataBig": "Studio's projects are too big for this device's storage (3 MB). Remove clips or old projects first.", "toast.noAudio": "This browser cannot play sound",
       "toast.noDisk": "The orOS disk is not available, so audio cannot be kept",
       "toast.writeFail": "The audio could not be written to the orOS disk",
       "toast.tooBig": "{name} is larger than 1 GB", "toast.badFile": "{name} is not audio this browser can read",
@@ -436,7 +437,7 @@
       "btn.newProject": "Νέο έργο", "btn.cancel": "Άκυρο", "btn.ok": "OK", "btn.rename": "Μετονομασία",
       "btn.up": "Πάνω", "btn.down": "Κάτω", "btn.delTrack": "Διαγραφή καναλιού", "btn.export": "Εξαγωγή",
       "btn.devices": "Δείξε τα ονόματα των συσκευών", "btn.open": "Άνοιγμα", "btn.delProject": "Διαγραφή έργου",
-      "track.mute": "Σίγαση", "track.solo": "Σόλο", "track.arm": "Ηχογράφηση σε αυτό το κανάλι", "track.more": "Ρυθμίσεις καναλιού",
+      "track.mute": "Σίγαση", "track.solo": "Σόλο", "track.folder": "φάκελος", "track.arm": "Ηχογράφηση σε αυτό το κανάλι", "track.more": "Ρυθμίσεις καναλιού",
       "track.default": "Κανάλι {n}", "track.vol": "Ένταση",
       "empty.hint": "Κάνε εισαγωγή ήχου ή πρόσθεσε ένα κανάλι για να ξεκινήσεις.",
       "f.gain": "Gain", "f.fadeIn": "Fade in", "f.fadeOut": "Fade out", "f.name": "Όνομα",
@@ -516,7 +517,8 @@
       "disk.local": "Τα αρχεία ήχου μένουν στον δίσκο του orOS (Studio/audio), σε αυτή τη συσκευή. Άνοιξε το sync και το Vault Drive για να τα έχεις και στις άλλες συσκευές σου.",
       "clip.missing": "Ο ήχος δεν έχει φτάσει ακόμη σε αυτή τη συσκευή", "clip.loading": "Φόρτωση…", "clip.bad": "Ο ήχος δεν διαβάζεται",
       "busy.import": "Διαβάζεται το {name}…", "busy.saveTake": "Αποθηκεύεται η λήψη…",
-      "toast.saveFail": "Δεν αποθηκεύτηκε: ο χώρος είναι γεμάτος", "toast.noAudio": "Αυτός ο browser δεν παίζει ήχο",
+      "toast.saveFail": "Δεν αποθηκεύτηκε: ο χώρος είναι γεμάτος",
+      "toast.dataBig": "Τα έργα του Studio είναι πολύ μεγάλα για τον χώρο της συσκευής (3 MB). Αφαίρεσε πρώτα clips ή παλιά έργα.", "toast.noAudio": "Αυτός ο browser δεν παίζει ήχο",
       "toast.noDisk": "Ο δίσκος του orOS δεν είναι διαθέσιμος, οπότε ο ήχος δεν μπορεί να κρατηθεί",
       "toast.writeFail": "Ο ήχος δεν γράφτηκε στον δίσκο του orOS",
       "toast.tooBig": "Το {name} είναι μεγαλύτερο από 1 GB", "toast.badFile": "Το {name} δεν είναι ήχος που διαβάζει αυτός ο browser",
@@ -868,11 +870,14 @@
   }
 
   var saveFailShown = false, saveTimer = null;
+  var bigShown = false;
   function save() {
     clearTimeout(saveTimer); saveTimer = null;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       saveFailShown = false;
+      // D0: past C.MAX_BYTES it still saves (nothing is lost), and says so once
+      if (!C.fitsStore(data)) { if (!bigShown) { bigShown = true; showToast(t("toast.dataBig")); } } else bigShown = false;
     } catch (e) {
       if (!saveFailShown) { saveFailShown = true; showToast(t("toast.saveFail")); }   // R30
     }
@@ -1440,11 +1445,14 @@
   function renderRows() {
     var host = $("rows"), trs = tracks();
     host.innerHTML = "";
-    var solo = C.anySolo(trs);
+    var rt = C.routing(trs), aud = C.audibleIn(trs, rt);
     trs.forEach(function (tr) {
       var row = el("div", "row track" + (tr.id === selTrack ? " sel" : ""));
       row.setAttribute("data-t", tr.id);
-      row.style.setProperty("--tc", tr.color);
+      row.style.setProperty("--tc", tr.rgb || tr.color);
+      // D0 folders: a folder track and the tracks inside it, indented
+      if (rt.depth[tr.id]) row.style.setProperty("--depth", String(Math.min(rt.depth[tr.id], 4)));
+      if (tr.bus === 1) row.classList.add("bus");
       var inst = isInst(tr);
       if (inst) row.classList.add("inst");
       var head = el("div", "head");
@@ -1453,7 +1461,7 @@
       name.type = "button";
       name.appendChild(el("span", "dot"));
       name.appendChild(el("span", "h-label", tr.name || t("track.default", { n: "" })));
-      setLabel(name, inst ? tr.name + " · " + t("mi.track", { inst: instName(tr) }) : tr.name);
+      setLabel(name, (inst ? tr.name + " · " + t("mi.track", { inst: instName(tr) }) : tr.name) + (tr.bus === 1 ? " · " + t("track.folder") : ""));
       name.addEventListener("click", function () { selTrack = tr.id; renderRows(); });
       top.appendChild(name);
       var more = el("button", "icon-btn small h-more");
@@ -1480,7 +1488,7 @@
         setTrack(tr.id, { vol: v }, burst("vol" + tr.id, { live: true }));
       });
       head.appendChild(vol);
-      if (solo && !tr.solo || tr.mute) row.classList.add("silent");
+      if (!aud[tr.id]) row.classList.add("silent");
       row.appendChild(head);
       var lane = el("div", "lane");
       lane.setAttribute("data-t", tr.id);
@@ -1602,11 +1610,13 @@
     cv.width = w; cv.height = h;
     var g = cv.getContext("2d");
     if (!g) return;
-    var n = pk.length / 2, cg = C.dbToGain(c.gain);
+    var n = pk.length / 2, cg = C.dbToGain(c.gain), dur = n / PEAKS_PER_S, rate = C.clipRate(c);
     g.fillStyle = "rgba(255,255,255,0.85)";
     for (var x = 0; x < w; x++) {
-      var t0 = c.off + (x / w) * c.len, t1 = c.off + ((x + 1) / w) * c.len;
-      var b0 = Math.floor(t0 * PEAKS_PER_S), b1 = Math.max(b0 + 1, Math.floor(t1 * PEAKS_PER_S));
+      // D0: playrate, loop and reverse (the reversed file's time back to the file's)
+      var t0 = C.srcPos(c, (x / w) * c.len, dur), t1 = t0 + (c.len / w) * rate;
+      if (c.rv === 1) { var r0 = dur - t1; t1 = dur - t0; t0 = r0; }
+      var b0 = Math.floor(Math.max(0, t0) * PEAKS_PER_S), b1 = Math.max(b0 + 1, Math.floor(t1 * PEAKS_PER_S));
       var lo = 0, hi = 0;
       for (var b = b0; b < b1 && b < n; b++) { if (pk[b * 2] < lo) lo = pk[b * 2]; if (pk[b * 2 + 1] > hi) hi = pk[b * 2 + 1]; }
       var fg = C.fadeGainAt(c, (x + 0.5) / w * c.len) * cg;
@@ -2099,29 +2109,66 @@
   // seconds after it was scheduled. Returns the largest delay (samples).
   // extraFor(tr, shift): an export's MIDI and transport for the track's chain (fx.js insert)
   function buildTracks(a, out, nodes, offline, extraFor) {
-    var trs = tracks(), solo = C.anySolo(trs), sr = a.sampleRate, lat = {}, max = 0;
-    trs.forEach(function (tr) {
-      lat[tr.id] = FX.isReady(a, [tr.fx]) ? FX.chainLatency(tr.fx, sr) : 0;
-      max = Math.max(max, lat[tr.id]);
-    });
+    var trs = tracks(), sr = a.sampleRate, lat = {}, rt = C.routing(trs), aud = C.audibleIn(trs, rt);
+    trs.forEach(function (tr) { lat[tr.id] = FX.isReady(a, [tr.fx]) ? FX.chainLatency(tr.fx, sr) : 0; });
+    var pl = C.paths(trs, rt, lat), max = pl.max;
+    // D0 folders: a track plays into its folder's input (the folder's
+    // effects, fader and pan), a top track into `out`; so the nodes are
+    // made first and wired after
     trs.forEach(function (tr) {
       var g = a.createGain(), pn = a.createStereoPanner ? a.createStereoPanner() : null, tap = a.createGain(), ag = null;
-      g.gain.value = staticGain(tr, solo);
+      g.gain.value = staticGain(tr, aud);
       if (C.activeLane(tr, "vol")) { ag = a.createGain(); tap.connect(ag); ag.connect(g); } else tap.connect(g);
-      if (pn) { pn.pan.value = tr.pan / 100; g.connect(pn); pn.connect(out); } else g.connect(out);
-      var shift = (max - lat[tr.id]) / sr;
+      var wd = widthNode(a, tr, g);
+      if (pn) { pn.pan.value = tr.pan / 100; wd.connect(pn); }
+      var shift = (max - pl.path[tr.id]) / sr, up = rt.par[tr.id] ? pl.path[rt.par[tr.id]] : 0;
       var chain = FX.insert(a, tr.id, tr.fx, tap, offline, tr.auto, extraFor ? extraFor(tr, shift) : null), meter = null;
       if (!offline && a.createAnalyser) {             // the track's level, for Studio Remote
         meter = a.createAnalyser(); meter.fftSize = 512;
-        (pn || g).connect(meter);
+        (pn || wd).connect(meter);
       }
       // not a DelayNode: Chromium drops a DelayNode's tail once its source has ended
       // nx: a NULL instrument in the chain plays the notes (as MIDI), else the built-in sound
-      nodes[tr.id] = { id: tr.id, gain: g, pan: pn, tap: tap, ag: ag, chain: chain, input: chain || tap, meter: meter,
-                       shift: shift, late: max / sr, inst: instOf(tr), nx: !!(chain && nxOf(tr)), smp: smpOf(tr) };
+      // late: when the fader hears what was scheduled (the folders' chains come after it)
+      nodes[tr.id] = { id: tr.id, gain: g, pan: pn, tap: tap, ag: ag, chain: chain, input: chain || tap, meter: meter, wd: wd,
+                       out: pn || wd, shift: shift, late: (max - up) / sr, inst: instOf(tr), nx: !!(chain && nxOf(tr)), smp: smpOf(tr),
+                       sends: [], takes: {} };
+    });
+    trs.forEach(function (tr) {
+      var n = nodes[tr.id], p = rt.par[tr.id];
+      n.out.connect(p && nodes[p] ? nodes[p].input : out);
+      // sends: pre = after the effects, before the fader; else after the pan
+      (rt.snd[tr.id] || []).forEach(function (q) {
+        var to = nodes[q.to];
+        if (!to) return;
+        var sg = a.createGain(), sp = a.createStereoPanner ? a.createStereoPanner() : null;
+        sg.gain.value = aud[tr.id] ? C.dbToGain(q.vol) : 0;
+        (q.pre ? n.tap : n.out).connect(sg);
+        if (sp) { sp.pan.value = q.pan / 100; sg.connect(sp); sp.connect(to.input); } else sg.connect(to.input);
+        n.sends.push({ to: q.to, g: sg, p: sp, q: q });
+      });
+    });
+    // take FX: one chain per clip, into its track's input
+    projClips().forEach(function (c) {
+      var n = nodes[c.t];
+      if (!n || C.isMidi(c) || !c.fx || !c.fx.length) return;
+      var k = FX.insert(a, "k" + c.id, c.fx, n.input, offline, null, extraFor ? extraFor(null, n.shift) : null);
+      if (k) n.takes[c.id] = k;
     });
     wireKeys(trs, nodes);
     return max;
+  }
+  // Width (D0, REAPER's track width): 100 % leaves the sides alone, 0 %
+  // is mono, 200 % doubles the sides. L' = L·(1+w)/2 + R·(1-w)/2.
+  function widthNode(a, tr, from) {
+    if (!isFinite(tr.w) || tr.w === 100 || !a.createChannelSplitter) return from;
+    var w = tr.w / 100, sp = a.createChannelSplitter(2), mg = a.createChannelMerger(2);
+    var ll = a.createGain(), rr = a.createGain(), lr = a.createGain(), rl = a.createGain();
+    ll.gain.value = rr.gain.value = (1 + w) / 2; lr.gain.value = rl.gain.value = (1 - w) / 2;
+    from.connect(sp);
+    sp.connect(ll, 0); sp.connect(rl, 0); sp.connect(rr, 1); sp.connect(lr, 1);
+    ll.connect(mg, 0, 0); lr.connect(mg, 0, 0); rr.connect(mg, 0, 1); rl.connect(mg, 0, 1);
+    return mg;
   }
   // Sidechain: each key input gets its track's tap (no loops, see C.keyPlan)
   function wireKeys(trs, nodes) {
@@ -2135,9 +2182,11 @@
     });
   }
   // With a volume lane the fader's own value gives way to the lane (mute and solo still count).
-  function staticGain(tr, solo) {
-    if (C.activeLane(tr, "vol")) return tr.mute || (solo && !tr.solo) ? 0 : 1;
-    return C.trackGain(tr, solo);
+  // aud: C.audibleIn (mute and solo through the folders); ph: the phase is flipped
+  function staticGain(tr, aud) {
+    var sign = tr.ph === 1 ? -1 : 1;
+    if (!aud[tr.id]) return 0;
+    return sign * (C.activeLane(tr, "vol") ? 1 : C.dbToGain(tr.vol));
   }
   // master → its effects → `to`; returns the effects' delay (samples)
   function routeMaster(a, from, to, offline, nodes, extra) {
@@ -2181,38 +2230,96 @@
       });
     } catch (e) { /* a value the param refuses: the lane is skipped */ }
   }
-  function fxChains() { return tracks().map(function (tr) { return tr.fx; }).concat(proj ? [proj.fx] : []); }
+  // every chain that must be loaded before the song plays: the tracks', the take FX, the master's
+  function fxChains() {
+    return tracks().map(function (tr) { return tr.fx; })
+      .concat(projClips().filter(function (c) { return !C.isMidi(c) && c.fx && c.fx.length; }).map(function (c) { return c.fx; }))
+      .concat(proj ? [proj.fx] : []);
+  }
   function updateMix() {
     if (!actx || !proj) return;
     masterGain.gain.setTargetAtTime(C.dbToGain(proj.vol), actx.currentTime, 0.01);
-    var trs = tracks(), solo = C.anySolo(trs);
+    var trs = tracks(), aud = C.audibleIn(trs, C.routing(trs));
     trs.forEach(function (tr) {
       var n = trackNodes[tr.id];
       if (!n) return;
-      n.gain.gain.setTargetAtTime(staticGain(tr, solo), actx.currentTime, 0.01);
+      n.gain.gain.setTargetAtTime(staticGain(tr, aud), actx.currentTime, 0.01);
       if (n.pan && !C.activeLane(tr, "pan")) n.pan.pan.setTargetAtTime(tr.pan / 100, actx.currentTime, 0.01);
+      n.sends.forEach(function (x) {
+        var q = (tr.snd || []).filter(function (y) { return y.to === x.to; })[0];
+        if (!q) { x.g.gain.setTargetAtTime(0, actx.currentTime, 0.01); return; }
+        x.g.gain.setTargetAtTime(aud[tr.id] ? C.dbToGain(q.vol) : 0, actx.currentTime, 0.01);
+        if (x.p) x.p.pan.setTargetAtTime(q.pan / 100, actx.currentTime, 0.01);
+      });
     });
   }
 
   // One clip, from project time `a` to `b`, starting at context time `when`.
-  function scheduleClip(a, c, from, to, when, out, list) {
+  // D0: playrate (c.r: the pitch moves with it until the D1 stretch), loop
+  // (lp: the source repeats), reverse (rv: the reversed file, off counts
+  // from its end), the clip's pan, shaped fades and its take FX (n.takes,
+  // made in buildTracks), else `out`.
+  function scheduleClip(a, c, from, to, when, out, list, takes) {
     var buf = buffers[c.s];
     if (!buf) return;
+    if (c.rv === 1) buf = reversed(a, c.s, buf);
     var s = Math.max(from, c.at), e = Math.min(to, C.clipEnd(c));
     if (e - s <= 0.0005) return;
-    var src = a.createBufferSource(), g = a.createGain(), cg = C.dbToGain(c.gain);
+    var at = when + (s - from), x0 = s - c.at, x1 = e - c.at, now = a.currentTime;
+    if (at < now) { x0 += now - at; at = now; }
+    if (x1 - x0 <= 0.0005) return;
+    var rate = C.clipRate(c), off = C.srcPos(c, x0, buf.duration);
+    if (c.lp !== 1 && off >= buf.duration) return;
+    var src = a.createBufferSource(), g = a.createGain(), cg = C.dbToGain(c.gain), dest = (takes && takes[c.id]) || out, pn = null;
     src.buffer = buf;
-    var at = when + (s - from), x0 = s - c.at, x1 = e - c.at;
-    g.gain.setValueAtTime(C.fadeGainAt(c, x0) * cg, at);
-    if (c.fi > 0 && x0 < c.fi) g.gain.linearRampToValueAtTime(cg * C.fadeGainAt(c, Math.min(c.fi, x1)), at + (Math.min(c.fi, x1) - x0));
-    if (c.fo > 0 && x1 > c.len - c.fo) {
-      var foStart = Math.max(x0, c.len - c.fo);
-      g.gain.setValueAtTime(cg * C.fadeGainAt(c, foStart), at + (foStart - x0));
-      g.gain.linearRampToValueAtTime(cg * C.fadeGainAt(c, x1), at + (x1 - x0));
-    }
-    src.connect(g); g.connect(out);
-    src.start(Math.max(at, a.currentTime), c.off + x0 + Math.max(0, a.currentTime - at), x1 - x0);
+    if (rate !== 1) src.playbackRate.value = rate;
+    if (c.lp === 1) { src.loop = true; src.loopStart = 0; src.loopEnd = buf.duration; }
+    clipFades(g, c, cg, x0, x1, at);
+    if (c.pan && a.createStereoPanner) { pn = a.createStereoPanner(); pn.pan.value = c.pan / 100; }
+    src.connect(g);
+    if (pn) { g.connect(pn); pn.connect(dest); } else g.connect(dest);
+    src.start(at, off);
+    src.stop(at + (x1 - x0));
+    src.end = at + (x1 - x0);
     if (list) list.push(src);
+  }
+  // The gain of a clip from x0 to x1 (seconds into it), from context time
+  // `at`: linear fades as ramps, shaped ones as curves.
+  function clipFades(g, c, cg, x0, x1, at) {
+    g.gain.setValueAtTime(C.fadeGainAt(c, x0) * cg, at);
+    var seg = function (u0, u1) {                    // the fade from u0 to u1 (clip seconds)
+      if (u1 - u0 <= 1e-4) return;
+      var n = 48, cv = new Float32Array(n);
+      for (var i = 0; i < n; i++) cv[i] = cg * C.fadeGainAt(c, u0 + (u1 - u0) * i / (n - 1));
+      try { g.gain.setValueCurveAtTime(cv, at + (u0 - x0), u1 - u0); }
+      catch (e) { g.gain.linearRampToValueAtTime(cv[n - 1], at + (u1 - x0)); }
+    };
+    var fiEnd = c.fi > 0 && x0 < c.fi ? Math.min(c.fi, x1) : x0;
+    if (fiEnd > x0) {
+      if (!c.fis || c.fis === "lin") g.gain.linearRampToValueAtTime(cg * C.fadeGainAt(c, fiEnd), at + (fiEnd - x0));
+      else seg(x0, fiEnd);
+    }
+    if (c.fo > 0 && x1 > c.len - c.fo) {
+      var foStart = Math.max(fiEnd + 2e-4, x0, c.len - c.fo);
+      if (x1 - foStart <= 1e-4) return;
+      if (!c.fos || c.fos === "lin") {
+        g.gain.setValueAtTime(cg * C.fadeGainAt(c, foStart), at + (foStart - x0));
+        g.gain.linearRampToValueAtTime(cg * C.fadeGainAt(c, x1), at + (x1 - x0));
+      } else seg(foStart, x1);
+    }
+  }
+  // A source's samples back to front (made once per file, any context can play it)
+  var revCache = {};
+  function reversed(a, sid, buf) {
+    var r = revCache[sid];
+    if (r && r.from === buf) return r.buf;
+    var out = a.createBuffer(buf.numberOfChannels, buf.length, buf.sampleRate);
+    for (var ch = 0; ch < buf.numberOfChannels; ch++) {
+      var x = buf.getChannelData(ch), y = out.getChannelData(ch), n = x.length;
+      for (var i = 0; i < n; i++) y[i] = x[n - 1 - i];
+    }
+    revCache[sid] = { from: buf, buf: out };
+    return out;
   }
   function scheduleClick(a, when, accent) {
     var o = a.createOscillator(), g = a.createGain(), v = Math.pow(prefs.mvol / 100, 1.5) * 0.6;
@@ -2300,7 +2407,8 @@
     var lat = buildTracks(a, masterGain, trackNodes, false);
     lat += routeMaster(a, masterGain, analyser, false, trackNodes);
     fxLat = lat / a.sampleRate;
-    FX.prune(tracks().map(function (tr) { return tr.id; }).concat(["master"]));
+    FX.prune(tracks().map(function (tr) { return tr.id; }).concat(["master"])
+      .concat(projClips().filter(function (c) { return c.fx && c.fx.length; }).map(function (c) { return "k" + c.id; })));
     var loop = !opts.noLoop && proj.loop.on && fromSec < proj.loop.b ? proj.loop : null;
     var end = loop ? loop.b : Math.max(songLen(), opts.open ? C.MAX_SEC : 0);
     if (!loop && fromSec >= end) { if (opts.open) end = C.MAX_SEC; else fromSec = 0; }
@@ -2329,7 +2437,7 @@
     p.passes.forEach(function (ps) {
       while (ps.pending.length && ps.start + (Math.max(ps.from, ps.pending[0].at) - ps.from) < horizon) {
         var c = ps.pending.shift(), n = trackNodes[c.t];
-        if (n) scheduleClip(a, c, ps.from, ps.to, ps.start + n.shift, n.input, p.sources);
+        if (n) scheduleClip(a, c, ps.from, ps.to, ps.start + n.shift, n.input, p.sources, n.takes);
       }
       while (ps.notes.length && ps.start + (ps.notes[0].at - ps.from) < horizon) {
         var q = ps.notes.shift(), qn = trackNodes[q.t];
@@ -2398,7 +2506,7 @@
     Object.keys(trackNodes).forEach(function (k) {
       var n = trackNodes[k];
       if (n.nx) FX.midi(k, [[0, 0xB9, 123, 0]]);     // all notes off
-      [n.gain, n.pan, n.tap, n.ag].forEach(function (x) { try { if (x) x.disconnect(); } catch (e) {} });
+      [n.gain, n.pan, n.tap, n.ag, n.wd].concat(n.sends.map(function (x) { return x.g; })).forEach(function (x) { try { if (x) x.disconnect(); } catch (e) {} });
     });
     trackNodes = {};
     if (FX) FX.disconnect();
@@ -4122,8 +4230,9 @@
     if (!OAC) return Promise.reject(new Error("noaudio"));
     var clips = projClips(), oc, chains = fxChains(), skip = 0, len = Math.ceil((r.b - r.a) * rate);
     return FX.preparePage(chains).then(function () {
-      var trLat = tracks().reduce(function (m, tr) { return Math.max(m, FX.chainLatency(tr.fx, rate)); }, 0);
-      skip = trLat + FX.chainLatency(proj.fx, rate);
+      var trs = tracks(), lat = {};                // the slowest way to the master, folders included
+      trs.forEach(function (tr) { lat[tr.id] = FX.chainLatency(tr.fx, rate); });
+      skip = C.paths(trs, C.routing(trs), lat).max + FX.chainLatency(proj.fx, rate);
       oc = new OAC(2, len + skip, rate);
       return FX.ensure(oc, chains);
     }).then(function () {
@@ -4134,12 +4243,12 @@
       // the chains get their transport (and a NULL instrument its notes) up front
       var late = buildTracks(oc, master, nodes, true, function (tr, shift) {
         var ev = [];
-        if (nxOf(tr)) notes.forEach(function (q) { if (q.t === tr.id) ev = ev.concat(noteMidi(q, r.a, shift, 0)); });
+        if (tr && nxOf(tr)) notes.forEach(function (q) { if (q.t === tr.id) ev = ev.concat(noteMidi(q, r.a, shift, 0)); });
         return { times: [Object.assign({ at: shift }, transport(r.a))], midi: ev.length ? ev : null };
       }) / rate;
       routeMaster(oc, master, oc.destination, true, nodes, { times: [Object.assign({ at: late }, transport(r.a))] });
       schedAuto(oc, nodes, r.a, r.b, 0, true);
-      clips.forEach(function (c) { var n = nodes[c.t]; if (n && !C.isMidi(c)) scheduleClip(oc, c, r.a, r.b, n.shift, n.input, null); });
+      clips.forEach(function (c) { var n = nodes[c.t]; if (n && !C.isMidi(c)) scheduleClip(oc, c, r.a, r.b, n.shift, n.input, null, n.takes); });
       notes.forEach(function (q) { var n = nodes[q.t]; if (n && !n.nx) scheduleNote(oc, q, r.a, n.shift, n, null); });
       var p = oc.startRendering();
       if (p && typeof p.then === "function") return p;
@@ -4322,8 +4431,8 @@
   // one RTTTL melody, handed to Ringtone Composer's Import dialog.
   function makeRingtone() {
     if (!proj) return;
-    var r = C.exportRange(proj, projClips()), trs = tracks(), solo = C.anySolo(trs), keep = {};
-    trs.forEach(function (tr) { if (instOf(tr) !== "drums" && !tr.mute && !(solo && !tr.solo)) keep[tr.id] = true; });
+    var r = C.exportRange(proj, projClips()), trs = tracks(), aud = C.audibleIn(trs, C.routing(trs)), keep = {};
+    trs.forEach(function (tr) { if (instOf(tr) !== "drums" && aud[tr.id]) keep[tr.id] = true; });
     var notes = passNotes(r.a, r.b).filter(function (q) { return keep[q.t]; });
     var text = C.toRtttl(notes, proj.bpm, proj.name || t("proj.untitled"));
     if (!text) { showToast(t("toast.ringNoNotes")); return; }
@@ -4366,7 +4475,8 @@
   // disk files the effect chains of a project use
   function fxFilesOf(pid) {
     var p = C.find(data, "projects", pid), out = [];
-    [p ? p.fx : []].concat(C.tracksOf(data, pid).map(function (tr) { return tr.fx; })).forEach(function (items) {
+    [p ? p.fx : []].concat(C.tracksOf(data, pid).map(function (tr) { return tr.fx; }))
+      .concat(C.ofProject(data, "clips", pid).map(function (c) { return c.fx; })).forEach(function (items) {   // + take FX (D0)
       (items || []).forEach(function (x) {
         Object.keys(x.f || {}).forEach(function (k) { if (out.indexOf(x.f[k]) < 0) out.push(x.f[k]); });
       });
@@ -4557,6 +4667,10 @@
     if (files.length && !fs) { busy(null); showToast(t("toast.noDisk")); return Promise.resolve({ err: "nodisk" }); }
     if (title) parsed.project.name = String(title).slice(0, C.MAX_NAME);
     if (!parsed.project.name) parsed.project.name = t("proj.default", { n: data.projects.length + 1 });
+    var part = C.emptyData();
+    part.projects = [parsed.project]; part.tracks = parsed.tracks; part.sources = parsed.sources; part.clips = parsed.clips;
+    // D0: the Studio data stays under C.MAX_BYTES (3 MB, it shares the device's storage with the other apps)
+    if (!C.fitsStore(C.mergeStudio(data, part))) { busy(null); showToast(t("toast.dataBig")); return Promise.resolve({ err: "big" }); }
     return files.reduce(function (p, x, i) {
       return p.then(function () {
         busy(t("oros.copying", { n: i + 1, m: files.length }));
@@ -4565,8 +4679,6 @@
         return Promise.resolve(fs.writeBlob(x.path, blob)).then(function () { written.push(x.path); });
       });
     }, Promise.resolve()).then(function () {
-      var part = C.emptyData();
-      part.projects = [parsed.project]; part.tracks = parsed.tracks; part.sources = parsed.sources; part.clips = parsed.clips;
       data = C.mergeStudio(data, part);
       save();
       busy(null);
