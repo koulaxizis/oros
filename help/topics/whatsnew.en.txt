@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.86.00
+- **Every radio station readable in the installed orOS.** Most stations don't let a web page read their sound, so the Light show, the beat wallpaper and the song titles stayed off for them. In orOS installed on Windows or Linux, Radio now plays https stations through your own computer, so these work for every station. Nothing goes through a cloud server, and only https addresses on the internet are allowed.
+- **Equalizer for Radio.** In the installed orOS, Music's equalizer now also shapes the radio.
+
 ## Version 9.85.00
 - **What plays, in the tray of the installed orOS.** On Windows and Linux, the orOS icon's menu shows what Music, Radio or Podcasts plays (`Now playing: …`), with Play/Pause, Previous, Next, Stop and Open, also with the orOS window in the background. With several windows it follows the one that started playing last. A locked app shows only its name.
 

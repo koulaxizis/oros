@@ -534,6 +534,8 @@
     if (!sound.xf && !sound.gap) dropNext();
     // AUDIO-1 K5: the same equalizer plays on podcast episodes.
     try { var P = w.__orosPodcastsHost; if (P && P.api && typeof P.api.eqSync === "function") P.api.eqSync(); } catch (e) {}
+    // AUDIO-1 K7: and on stations played through the installed orOS.
+    try { var R = w.__orosRadioHost; if (R && R.api && typeof R.api.eqSync === "function") R.api.eqSync(); } catch (e) {}
     host.notify("sound");
   }
 
