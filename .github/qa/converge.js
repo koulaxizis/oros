@@ -207,7 +207,7 @@ async function sweepSlice({ name, fixture }) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const { chromium } = QA.loadPlaywright();
-  const apps = JSON.parse(fs.readFileSync(path.join(ROOT, "apps.json"), "utf8")).apps
+  const apps = QA.withPages(JSON.parse(fs.readFileSync(path.join(ROOT, "apps.json"), "utf8")))
     .filter((a) => a.type === "internal" && fs.existsSync(path.join(ROOT, a.url, "index.html")));
   let mine = apps.filter((a, i) => i % args.shard[1] === args.shard[0] - 1);
   if (args.only) mine = apps.filter((a) => args.only.includes(a.id));

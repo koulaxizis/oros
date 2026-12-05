@@ -170,6 +170,24 @@
     }
   }
 
+  // SH-9 (security hardening, 2026-12-04): a last wall where the browser
+  // has the HTML Sanitizer API. The allowlist's own result goes once more
+  // through the browser's safe sanitizer (Document.parseHTML: no scripts,
+  // event handlers or javascript: URLs, by the browser's own rules), so a
+  // parser quirk the allowlist missed is still caught. The frame parses
+  // the result again anyway, so what it shows does not change (checked in
+  // Chromium against the DOMParser path); without the API (Safari, older
+  // browsers) the allowlist's result is used as it is.
+  function browserPass(html) {
+    try {
+      if (typeof Document !== "undefined" && typeof Document.parseHTML === "function") {
+        var d = Document.parseHTML("<!DOCTYPE html><body>" + html, { sanitizer: {} });
+        if (d && d.body) return d.body.innerHTML;
+      }
+    } catch (e) { /* an older form of the API: the allowlist's result stands */ }
+    return html;
+  }
+
   window.orosFeedsSanitize = function (html, opts) {
     opts = opts || {};
     var ctx = { base: opts.base || "", images: !!opts.images, blocked: 0,
@@ -178,6 +196,6 @@
     var doc = document.implementation.createHTMLDocument("");
     var box = doc.createElement("div");
     copy(src.body || src.documentElement, box, doc, ctx, 0);
-    return { html: box.innerHTML, blocked: ctx.blocked };
+    return { html: browserPass(box.innerHTML), blocked: ctx.blocked };
   };
 })();

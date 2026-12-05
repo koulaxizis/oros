@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "9.68.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "9.81.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -4791,6 +4791,10 @@
       var tg = (x.target && typeof x.target === "object" && !Array.isArray(x.target)) ? x.target : null;
       seen[x.id] = true;
       var al = { id: x.id, name: typeof x.name === "string" ? x.name : x.id, to: x.to, target: tg };
+      // AUDIO-1: a "page" alias is a tab of its host that is still its
+      // own page (<id>/ in the host's frame: Radio and Podcasts in
+      // Music, audiotabs.js). The shell finds it by the page the frame shows.
+      if (x.page === true && tg && tg.tab === x.id) al.page = true;
       // An alias may keep its own search (merge 7: Quote's search.js in
       // its old folder): it stays one searchable "app" for the menu, the
       // Assistant and the Gate, with its own switch, as before.
@@ -4816,6 +4820,26 @@
       for (k in target) if (Object.prototype.hasOwnProperty.call(target, k)) out[k] = target[k];
     }
     return Object.keys(out).length ? out : null;
+  }
+  // AUDIO-1: the tab (page) a frame shows: the folder of its page, or "".
+  function framePage(f) {
+    try {
+      var m = /\/([a-z0-9_-]+)\/(?:index\.html)?$/.exec(f.contentWindow.location.pathname);
+      return m ? m[1] : "";
+    } catch (e) { return ""; }
+  }
+  // AUDIO-1: true when app `id` has tabs that are page aliases (Music).
+  function pageHost(id) {
+    for (var i = 0; i < state.aliases.length; i++) if (state.aliases[i].page && state.aliases[i].to === id) return true;
+    return false;
+  }
+  // AUDIO-1: a host with tab pages may show another tab; a target for
+  // the host itself names its own tab, so that tab gets it.
+  function hostTarget(id, target) {
+    if (!pageHost(id)) return target;
+    if (target === null || target === undefined) return { tab: id };
+    if (typeof target !== "object" || Array.isArray(target) || target.tab) return target;
+    return aliasTarget({ target: { tab: id } }, target);
   }
   // The host app of an alias (for icons and labels), or null.
   function aliasHost(id) {
@@ -5303,6 +5327,7 @@
     appId = String(appId || "");
     var al = appAlias(appId);    // APP-ALIAS: the old id opens its new home
     if (al) { appId = al.to; target = aliasTarget(al, target); }
+    else target = hostTarget(appId, target);   // AUDIO-1: the host's own tab
     if (appId === "assistant" && aiHelper() === "claude") {   // HELPER-1
       claudeInstead(target && typeof target === "object" && typeof target.ask === "string" ? target.ask : "");
       return;
@@ -10601,6 +10626,20 @@
     if (!names || !names.length) return;
     syncNoticeDaily("storage", window.t("sync.err.applyfull"), SYNC_NOTICE_FOR["sync.err.storage"]);
   }
+  // SY-HOLD: an app could not read its data here, so its copy waits
+  // for the person instead of going up. Once a day, opens Settings ›
+  // Sync, where each such app has its two choices.
+  function syncHeldNotice(list) {
+    if (!list || !list.length) return;
+    var names = list.map(function (h) { return syncAppLabel(h.name); }).join(", ");
+    syncNoticeDaily("held", window.t("sync.err.held").replace("{apps}", names), "settings/sync");
+  }
+  function syncAppLabel(id) {
+    var k = "app." + id, v = window.t(k);
+    if (v !== k) return v;
+    var a = (state.apps || []).filter(function (x) { return x && x.id === id; })[0];
+    return (a && a.name) || id;
+  }
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -11288,6 +11327,18 @@
         { name: "SoundCloud", url: "https://soundcloud.com/",
           by: "SoundCloud Global Limited; each track by its uploader", lic: { k: "cr.lic.soundcloud" },
           k: "cr.soundcloud" },
+        { name: "YouTube (embedded player)", url: "https://www.youtube.com/",
+          by: "Google LLC; each video by its uploader", lic: { k: "cr.lic.youtube-embed" },
+          k: "cr.youtube-embed" },
+        { name: "Spotify (embedded player)", url: "https://open.spotify.com/",
+          by: "Spotify AB; each release by its artist or label", lic: { k: "cr.lic.spotify-embed" },
+          k: "cr.spotify-embed" },
+        { name: "Deezer (widget)", url: "https://www.deezer.com/",
+          by: "Deezer S.A.; each release by its artist or label", lic: { k: "cr.lic.deezer" },
+          k: "cr.deezer" },
+        { name: "Mixcloud (widget)", url: "https://www.mixcloud.com/",
+          by: "Mixcloud Ltd; each show by its uploader", lic: { k: "cr.lic.mixcloud" },
+          k: "cr.mixcloud" },
         { name: "open.audio (Funkwhale)", url: "https://open.audio/",
           by: "The Funkwhale project's public pod; each song by its uploader", lic: { k: "cr.lic.openaudio" },
           k: "cr.openaudio" },
@@ -11321,6 +11372,12 @@
         { name: "Funkwhale", url: "https://www.funkwhale.audio/",
           by: "The Funkwhale collective", lic: { k: "cr.lic.funkwhale" },
           k: "cr.funkwhale" },
+        { name: "Plex", url: "https://www.plex.tv/",
+          by: "Plex, Inc.", lic: { k: "cr.lic.plex" },
+          k: "cr.plex" },
+        { name: "FediDB", url: "https://fedidb.org/",
+          by: "FediDB", lic: { k: "cr.lic.fedidb" },
+          k: "cr.fedidb" },
         { name: "LRCLIB", url: "https://lrclib.net/",
           by: "The LRCLIB project and its contributors", lic: { k: "cr.lic.lrclib" },
           k: "cr.lrclib" },
@@ -13145,6 +13202,10 @@
     if (window.orosSync && typeof window.orosSync.onApplyFailed === "function") {
       window.orosSync.onApplyFailed(syncApplyFailNotice);
     }
+    if (window.orosSync && typeof window.orosSync.onHeld === "function") {   // SY-HOLD
+      window.orosSync.onHeld(function (list) { syncHeldNotice(list); settingsNotify(); });
+      syncHeldNotice(window.orosSync.heldSlices());
+    }
     if (window.orosSync && typeof window.orosSync.setRescueSink === "function") {
       window.orosSync.setRescueSink(syncRescueSink);
       window.orosSync.onRestored(syncRestoredNotice);
@@ -13618,13 +13679,29 @@
     if (window.orosSync && typeof window.orosSync.markDirty === "function") {
       window.orosSync.markDirty();
     }
-    if (!rangOnPhone) { alarmNotify(due); alarmRadio(due); }
+    if (!rangOnPhone) { alarmNotify(due); alarmRadio(due); alarmAudio(due); }
   }
   // W42 — "wake up to a station": Radio keeps { alarmId: { m, st } } in
   // its slice (oros-radio-data .wake, st null = removed). Radio's engine
   // (radio/tools.js, in this window once Radio was opened) plays it in
   // place with a fade-in; otherwise the Radio app opens and plays it
   // (sessionStorage "oros-radio-wake" asks for the fade-in).
+  // AUDIO-1 K5: "wake up to a playlist / the newest episode" (set in
+  // Music or Podcasts, audiotabs.js wakeDlg). Kept on this device only in
+  // "oros-audio-wake" { alarmId: { app, target } }: the tab opens and
+  // plays it; a once alarm's entry goes once it rang.
+  function alarmAudio(a) {
+    try {
+      var map = JSON.parse(localStorage.getItem("oros-audio-wake") || "null");
+      var w = map && typeof map === "object" ? map[a.id] : null;
+      if (!w || (w.app !== "music" && w.app !== "podcasts") || !w.target || typeof w.target !== "object") return;
+      if (a.repeat !== "daily") { delete map[a.id]; localStorage.setItem("oros-audio-wake", JSON.stringify(map)); }
+      var t = w.app === "music"
+        ? (typeof w.target.pl === "string" ? { pl: w.target.pl, play: true } : null)
+        : (typeof w.target.show === "string" ? { show: w.target.show, latest: true } : null);
+      if (t && typeof window.__orosOpenAt === "function") window.__orosOpenAt(w.app, t);
+    } catch (e) {}
+  }
   function alarmRadio(a) {
     try {
       var r = JSON.parse(localStorage.getItem("oros-radio-data") || "null");
@@ -14255,37 +14332,6 @@
   var RX_PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
   var RX_HEART = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>';
 
-  var RX_POP_ID = "rx-tray-pop";
-  var rxPopWired = false;
-
-  function rxTrayPop() { return document.getElementById(RX_POP_ID); }
-
-  function rxTrayClosePop() {
-    var p = rxTrayPop();
-    if (p) p.remove();
-  }
-
-  // Outside-click + Escape wiring — lazily, on first dropdown open
-  // (zero cost while the tray is never touched).
-  function rxTrayWireDoc() {
-    if (rxPopWired) return;
-    rxPopWired = true;
-    document.addEventListener("click", function (e) {
-      var pop = rxTrayPop();
-      if (!pop || pop.contains(e.target)) return;
-      var chip = document.getElementById("rx-tray-chip");
-      if (chip && chip.contains(e.target)) return;
-      rxTrayClosePop();
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") rxTrayClosePop();
-    });
-  }
-
-  // Audio-element commands — the host's audio lives on THIS window
-  // (survives iframe close), so the tray controls speak to it
-  // directly. Works with the Radio app closed, standing doctrine.
-  // Live stream: stop ≈ pause (the src stays armed), play resumes.
   function rxTrayStop() {
     var host = window.__orosRadioHost;
     if (host && host.audio) {
@@ -14320,196 +14366,121 @@
     openAppById("radio");
   }
 
-  // Live repain of the Play/Pause icon while the dropdown is open
-  // (state changes from Media keys etc. must reflect immediately).
-  function rxTrayPaintLive() {
-    if (!rxTrayPop()) return;
-    var pp = document.getElementById("rx-pop-pp");
-    if (!pp) return;
-    var host = window.__orosRadioHost;
-    var paused = true;
-    try {
-      var st = host.api.getState();
-      paused = !(st && st.playing && !st.paused);
-    } catch (e) {}
-    pp.innerHTML = paused ? RX_PLAY : RX_PAUSE;
-    pp.title = window.t(paused ? "rxt.play" : "rxt.pause");
-    pp.setAttribute("aria-label", pp.title);
+  // AUDIO-1 K2: Radio's media keys (lock screen, headset, keyboard,
+  // Android notification). They live here because the Radio page that
+  // made the host may be gone (another tab of Music) and its listeners
+  // with it, while the stream plays on in the shell. Whoever played last
+  // owns the keys (window.__orosMediaOwner; Music and Podcasts set
+  // theirs on play); previous/next go round the favourites, else the
+  // recent stations; a live stream has no seeking.
+  function rxStepList() {
+    var fav = [], rec = [];
+    try { var d = JSON.parse(localStorage.getItem("oros-radio-data") || "null"); if (d && Array.isArray(d.favorites)) fav = d.favorites; } catch (e) {}
+    try { var r = JSON.parse(localStorage.getItem("oros-radio-recents") || "null"); if (Array.isArray(r)) rec = r; } catch (e) {}
+    var ok = function (x) { return !!(x && typeof x === "object" && x.stationuuid && typeof x.url_resolved === "string" && x.url_resolved); };
+    fav = fav.filter(ok);
+    return fav.length ? fav : rec.filter(ok);
+  }
+  // The station after (dir 1) or before (dir -1) the one with this id,
+  // round the list; the first or last when it is not there; null when
+  // there is nothing else to play.
+  function rxNeighbour(list, id, dir) {
+    if (!Array.isArray(list) || !list.length) return null;
+    var i = -1;
+    for (var k = 0; k < list.length; k++) if (list[k].stationuuid === id) { i = k; break; }
+    var n = i < 0 ? (dir < 0 ? list.length - 1 : 0) : (i + (dir < 0 ? -1 : 1) + list.length) % list.length;
+    return n === i ? null : list[n];
+  }
+  function rxMediaStep(dir) {
+    var h = window.__orosRadioHost;
+    if (!h || !h.api || typeof h.api.play !== "function") return;
+    var next = rxNeighbour(rxStepList(), h.current && h.current.stationuuid, dir);
+    if (next) { try { h.api.play(next); } catch (e) {} }
+  }
+  function rxMediaState(st) {
+    var ms = navigator.mediaSession;
+    if (!ms || window.__orosMediaOwner !== "radio") return;
+    try { ms.playbackState = st; } catch (e) {}
+    if (st === "none") { try { ms.metadata = null; } catch (e) {} }
+  }
+  function rxMediaKeys() {
+    var ms = navigator.mediaSession, h = window.__orosRadioHost;
+    if (!ms || !h) return;
+    window.__orosMediaOwner = "radio";
+    var set = function (a, fn) { try { ms.setActionHandler(a, fn); } catch (e) {} };
+    set("play", function () { var x = window.__orosRadioHost; if (x && x.current && x.audio && x.audio.paused) rxTrayPlay(); });
+    set("pause", rxTrayStop);
+    set("stop", function () { var x = window.__orosRadioHost; if (x && x.api && typeof x.api.stop === "function") { try { x.api.stop(); } catch (e) {} } });
+    set("previoustrack", function () { rxMediaStep(-1); });
+    set("nexttrack", function () { rxMediaStep(1); });
+    set("seekbackward", null);
+    set("seekforward", null);
+    set("seekto", null);
+    var c = h.current;
+    if (c && typeof window.MediaMetadata === "function") {
+      try {
+        ms.metadata = new window.MediaMetadata({ title: String(c.name || ""), artist: String(c.country || c.countrycode || ""),
+          artwork: c.favicon ? [{ src: String(c.favicon), sizes: "192x192" }] : [] });
+      } catch (e) {}
+    }
+  }
+  function rxMediaWire(h) {
+    var a = h && h.audio;
+    if (!a || a.__orosMs) return;
+    a.__orosMs = true;
+    a.addEventListener("play", rxMediaKeys);
+    a.addEventListener("playing", function () { rxMediaState("playing"); });
+    a.addEventListener("pause", function () { var x = window.__orosRadioHost; rxMediaState(x && x.current ? "paused" : "none"); });
+    a.addEventListener("emptied", function () { var x = window.__orosRadioHost; if (!x || !x.current) rxMediaState("none"); });   // stopped while paused
+    if (!a.paused) { rxMediaKeys(); rxMediaState("playing"); }
   }
 
-  function rxTrayTogglePop() {
-    if (rxTrayPop()) { rxTrayClosePop(); return; }
-
-    var host = window.__orosRadioHost;
-    if (!host || !host.audio || !host.api ||
-        typeof host.api.getState !== "function") return;
-    rxTrayWireDoc();
-
-    var pop = document.createElement("div");
-    pop.id = RX_POP_ID;
-    pop.setAttribute("role", "menu");
-    // Top-right, just under the taskbar — same docking convention
-    // as scToast/alarm overlays. Inline styles, palette vars only.
-    pop.style.cssText =
-      "position:fixed;top:calc(48px + env(safe-area-inset-top,0px));right:12px;" +
-      "z-index:1460;background:var(--panel-bg);color:var(--text);" +
-      "border:1px solid var(--border);border-radius:12px;" +
-      "box-shadow:0 8px 24px var(--shadow);padding:10px;" +
-      "display:flex;flex-direction:column;gap:10px;" +
-      "max-width:calc(100vw - 24px);";
-
-    // One quiet station-name line — the context for what the
-    // buttons control. Remove this block for a pure-icon dropdown.
+  // AUDIO-1 K3: Radio in the one «Now playing» chip (nowplaying.js);
+  // its own chip and dropdown are gone. The adapter lives here, like the
+  // media keys, because the Radio page that made the host may be gone.
+  var rxNpOn = false;
+  function rxFavOn(c) {
+    if (!c || !c.stationuuid) return false;
+    try {
+      var d = JSON.parse(localStorage.getItem("oros-radio-data") || "null");
+      return !!(d && Array.isArray(d.favorites) && d.favorites.some(function (f) { return f && f.stationuuid === c.stationuuid; }));
+    } catch (e) { return false; }
+  }
+  function rxNpState() {
+    var h = window.__orosRadioHost;
+    if (!h || !h.api || typeof h.api.getState !== "function") return null;
     var st = null;
-    try { st = host.api.getState(); } catch (e) {}
-    var name = (st && st.current && st.current.name) ? st.current.name : "";
-    if (name) {
-      var lbl = document.createElement("div");
-      lbl.style.cssText =
-        "font-size:12px;font-weight:600;color:var(--text-dim);" +
-        "max-width:220px;overflow:hidden;text-overflow:ellipsis;" +
-        "white-space:nowrap;";
-      lbl.textContent = name;
-      pop.appendChild(lbl);
-    }
-
-    // Icon-button row: Stop · Play/Pause · Fav · App
-    var row = document.createElement("div");
-    row.style.cssText = "display:flex;gap:6px;";
-
-    function mkIcoBtn(svg, tip, fn, idAttr) {
-      var b = document.createElement("button");
-      b.type = "button";
-      if (idAttr) b.id = idAttr;
-      b.innerHTML = svg;
-      b.title = tip;
-      b.setAttribute("aria-label", tip);
-      b.style.cssText =
-        "width:40px;height:40px;display:inline-flex;align-items:center;" +
-        "justify-content:center;border:1px solid var(--border);" +
-        "border-radius:9px;background:transparent;color:var(--text);" +
-        "cursor:pointer;";   // 40px+ = SH-R6 touch doctrine
-      b.addEventListener("click", fn);
-      return b;
-    }
-
-    row.appendChild(mkIcoBtn(RX_STOP, window.t("rxt.stop"), function () {
-      rxTrayStop();
-      rxTrayPaintLive();
-    }));
-
-    row.appendChild(mkIcoBtn(
-      RX_PLAY, window.t("rxt.playpause"),
-      function () {
-        var h = window.__orosRadioHost;
-        if (h && h.audio) {
-          if (h.audio.paused) rxTrayPlay(); else rxTrayStop();
-        }
-        rxTrayPaintLive();
-      }, "rx-pop-pp"));
-
-    row.appendChild(mkIcoBtn(RX_HEART, window.t("rxt.fav"),
-      rxTrayFav));
-
-    row.appendChild(mkIcoBtn(ICONS.radio,
-      window.t("rxt.open"), function () {
-        rxTrayClosePop();
-        if (state.running && state.running.id === "radio") returnToDesktop();
-        else openAppById("radio");
-      }));
-
-    pop.appendChild(row);
-
-    // Volume — speaks straight to the host's audio element (0..1)
-    var volRow = document.createElement("div");
-    volRow.style.cssText = "display:flex;align-items:center;gap:8px;";
-    var vol = document.createElement("input");
-    vol.type = "range";
-    vol.min = "0"; vol.max = "1"; vol.step = "0.05";
-    var startVol = 1;
-    try {
-      if (typeof host.audio.volume === "number") startVol = host.audio.volume;
-    } catch (e) {}
-    vol.value = String(startVol);
-    vol.setAttribute("aria-label", window.t("rxt.volume"));
-    vol.style.cssText =
-      "width:150px;accent-color:var(--accent);cursor:pointer;margin:0;";
-    var pct = document.createElement("span");
-    pct.style.cssText =
-      "font-size:11px;color:var(--text-dim);min-width:34px;text-align:right;" +
-      "font-variant-numeric:tabular-nums;";
-    pct.textContent = Math.round(startVol * 100) + "%";
-    vol.addEventListener("input", function () {
-      var h = window.__orosRadioHost;
-      if (h && h.audio) {
-        try { h.audio.volume = parseFloat(vol.value); } catch (e) {}
-      }
-      pct.textContent = Math.round(parseFloat(vol.value) * 100) + "%";
-    });
-    volRow.appendChild(vol);
-    volRow.appendChild(pct);
-    pop.appendChild(volRow);
-
-    document.body.appendChild(pop);
-    rxTrayPaintLive();
+    try { st = h.api.getState(); } catch (e) { st = null; }
+    if (!st || !st.current || !st.current.name) return null;
+    var c = st.current, step = !!rxNeighbour(rxStepList(), c.stationuuid, 1);
+    return {
+      title: String(c.name), sub: String(c.country || c.countrycode || ""),
+      playing: !!(st.playing && !st.paused), err: !!(st.flags && st.flags.error),
+      pos: 0, dur: 0,
+      canPrev: step, canNext: step,
+      fav: typeof h.api.favoriteToggle === "function" ? rxFavOn(c) : undefined,
+      vol: h.audio && typeof h.audio.volume === "number" ? h.audio.volume : null
+    };
   }
-
   function radioTrayTick() {
-    var bar = document.querySelector(".bar-right");
-    if (!bar) return;
-
     var host = window.__orosRadioHost;
-    var chip = document.getElementById("rx-tray-chip");
-
-    if (!host || !host.api || typeof host.api.getState !== "function") {
-      if (chip) chip.remove();
-      rxTrayClosePop();
-      return;
-    }
-
-    var st = null;
-    try { st = host.api.getState(); } catch (e) { st = null; }
-
-    // No station ever played (or stale host shape) → no chip
-    if (!st || !st.current || !st.current.name) {
-      if (chip) chip.remove();
-      rxTrayClosePop();
-      return;
-    }
-
-    if (!chip) {
-      chip = document.createElement("button");
-      chip.id = "rx-tray-chip";
-      chip.type = "button";
-      chip.style.minHeight = "44px";   // SH-R6: Part VIII doctrine (touch targets)
-      chip.addEventListener("click", function (e) {
-        e.stopPropagation();
-        rxTrayTogglePop();   // click = dropdown (direct open lives in the App button)
-      });
-      bar.insertBefore(chip, document.getElementById("btn-lang"));
-    }
-
-    var playing = !!(st.playing && !st.paused);
-    var name = st.current.name;
-    var errored = !!(st.flags && st.flags.error);
-
-    // Radio icon ONLY — no station name on the bar. State rides on
-    // data-state (CSS color/opacity hook) + the tooltip carries
-    // the full now-playing info (set via .title property — safe).
-    var dstate = errored ? "err" : (playing ? "on" : "off");
-    var title =
-      (playing ? "▶ " : "⏸ ") + name +
-      (errored ? " · " + window.t("rxt.err") : "");
-
-    if (chip.getAttribute("data-state") !== dstate || chip.title !== title) {
-      chip.setAttribute("data-state", dstate);
-      chip.innerHTML = ICONS.radio;
-      chip.title = title;
-      chip.setAttribute("aria-label", title);   // SH-R11: state spoken
-    }
-
-    // Dropdown open → the Play/Pause icon follows live state
-    if (rxTrayPop()) rxTrayPaintLive();
+    if (host && host.audio) rxMediaWire(host);   // AUDIO-1 K2
+    var NP = window.orosNowPlaying;
+    if (!NP || !host) return;
+    // a station started: the chip comes (it keeps itself up to date
+    // while something is loaded)
+    if (rxNpOn) { if (!document.getElementById("np-chip") && rxNpState()) NP.changed(); return; }
+    rxNpOn = true;
+    NP.add({
+      id: "radio",
+      state: rxNpState,
+      toggle: function () { var h = window.__orosRadioHost; if (h && h.audio) { if (h.audio.paused) rxTrayPlay(); else rxTrayStop(); } },
+      prev: function () { rxMediaStep(-1); },
+      next: function () { rxMediaStep(1); },
+      stop: function () { var h = window.__orosRadioHost; if (h && h.api && typeof h.api.stop === "function") { try { h.api.stop(); } catch (e) {} } },
+      fav: rxTrayFav,
+      setVol: function (v) { var h = window.__orosRadioHost; if (h && h.audio) { try { h.audio.volume = Math.max(0, Math.min(1, +v || 0)); } catch (e) {} } }
+    });
   }
 
   // ---------- Sound Mixer tray chip ----------
@@ -15031,6 +15002,10 @@
         restoring: state.syncRestoring,
         // SOS-1: { kind: "sos"|"reset", n, verified } when a signal stopped sync here.
         signal: (S && typeof S.cloudSignal === "function") ? S.cloudSignal() : null,
+        // SY-HOLD: [{ name, label, why, at, was, now, cloud }] apps whose copy here waits for the person.
+        held: (S && typeof S.heldSlices === "function") ? S.heldSlices().map(function (h) {
+          return { name: h.name, label: syncAppLabel(h.name), why: h.why, at: h.at, was: h.was, now: h.now, cloud: !!h.cloud };
+        }) : [],
         oldPassFor: state.syncOldPassFor,
         msg: state.syncMsg ? { kind: state.syncMsg.kind, text: state.syncMsg.text }
            : (state.syncAutoErr ? { kind: "err", text: state.syncAutoErr } : null)
@@ -15370,6 +15345,19 @@
         osResetting = true;
         scFactoryReset({ disabled: false, textContent: "" }, "follow");
         return;
+      // SY-HOLD: arg = the held app's slice name.
+      case "sync.held.cloud":
+      case "sync.held.device":
+        if (!window.orosSync || typeof window.orosSync.releaseHeld !== "function") return;
+        var hr = window.orosSync.releaseHeld(String(arg || ""), name === "sync.held.cloud" ? "cloud" : "device");
+        if (hr && hr.ok) {
+          setSyncMsg("ok", hr.reopen ? "sync.held.reopen" : name === "sync.held.cloud" ? "sync.held.back" : "sync.held.up");
+          window.orosSync.reconcile("held");
+        } else {
+          setSyncMsg("err", "sync.held.fail");
+        }
+        settingsNotify();
+        return;
       case "sync.signal.keep":
         if (!window.orosSync || typeof window.orosSync.adoptSignal !== "function") return;
         window.orosSync.adoptSignal().then(function (ok) {
@@ -15593,10 +15581,27 @@
   }
 
   function soloAppObj() {
+    var id = soloId();
     for (var i = 0; i < state.apps.length; i++) {
-      if (state.apps[i].id === SOLO && state.apps[i].type === "internal") return state.apps[i];
+      if (state.apps[i].id === id && state.apps[i].type === "internal") return state.apps[i];
     }
     return null;
+  }
+  // AUDIO-1: the app a single app runs: its own id, or the host of the
+  // alias it became (the Radio and Podcasts single apps run Music, on
+  // their tab).
+  function soloId() {
+    var al = SOLO ? appAlias(SOLO) : null;
+    return al ? al.to : SOLO;
+  }
+  // A notice of namespace ns belongs to this single app: its host's own,
+  // or one of the host's tab pages (Music runs Radio and Podcasts).
+  function soloNs(ns) {
+    if (!SOLO || typeof ns !== "string") return false;
+    var host = soloId();
+    if (ns === host) return true;
+    var al = appAlias(ns);
+    return !!(al && al.page && al.to === host);
   }
   // The single app's name in the shell's language; a pack language
   // loads the "solo" pack once (i18n/<code>/solo.js), then repaints.
@@ -15617,7 +15622,7 @@
     var mb = document.getElementById("btn-menu");
     var lbl = document.getElementById("btn-menu-label");
     if (!mb || !lbl || typeof window.t !== "function") return;
-    if (!app || app.id === SOLO) {
+    if (!app || app.id === soloId()) {
       var k = "app." + SOLO, n = window.t(k);
       lbl.textContent = n !== k ? n : SOLO;
       mb.classList.remove("running");
@@ -15641,7 +15646,7 @@
     var app = soloAppObj();
     if (!app) return false;
     soloMenuClose();
-    if (!state.running || state.running.id !== SOLO) openApp(app);
+    if (!state.running || state.running.id !== soloId()) openApp(app);
     return true;
   }
 
@@ -15650,7 +15655,7 @@
     if (m) m.remove();
   }
   function soloMenuButton() {
-    if (state.running && state.running.id !== SOLO) { soloHome(); return; }
+    if (state.running && state.running.id !== soloId()) { soloHome(); return; }
     if (document.getElementById("solo-menu")) { soloMenuClose(); return; }
     var menu = document.createElement("div");
     menu.id = "solo-menu";
@@ -15699,6 +15704,7 @@
     else if (sh && sh.target) { window.__orosOpenAt(sh.app, sh.target); }
     else if (sc && sc.calNew) { window.__orosOpenCalendarNew({ date: sysYmd() }); }
     else if (sc && sc.target) { window.__orosOpenAt(SOLO, sc.target); }
+    else if (soloId() !== SOLO) { window.__orosOpenAt(SOLO, null); }   // AUDIO-1: the Radio / Podcasts single app opens Music on its tab
     if (!state.running) openApp(app);
     soloPaint();
     soloBadgeTick();
@@ -15715,7 +15721,7 @@
     var emit = N.emit;
     N.emit = function (cand) {
       var ns = cand && typeof cand === "object" ? cand.ns : "";
-      if (ns !== SOLO && ns !== "system") return null;
+      if (ns !== SOLO && ns !== "system" && !soloNs(ns)) return null;
       return emit.apply(N, arguments);
     };
     N.__soloWrapped = true;
@@ -15751,6 +15757,8 @@
   //                   live push. No-op for the app in front.
   // window.__orosAppDocs() gives sync.js the documents of the live
   // frames (SY-D5: a hidden frame is live, a closed one is not).
+  // The frame in front (AUDIO-1 callers outside this section).
+  function frontFrame() { return document.getElementById("app-frame"); }
   function appFrames() {
     var f = document.getElementById("app-frame");
     var out = f ? [f] : [];
@@ -15759,6 +15767,8 @@
     return out;
   }
   function appFrameOf(id) {
+    var al = appAlias(id);   // AUDIO-1: a tab page is live while its host's frame shows it
+    if (al && al.page) { var hf = appFrameOf(al.to); return hf && framePage(hf) === al.id ? hf : null; }
     if (state.running && state.running.id === id) return document.getElementById("app-frame");
     if (mt && mt.side && mt.side.app.id === id) return mt.side.el;
     var r = mtFind(id);
@@ -15766,6 +15776,8 @@
   }
   function appLive(id) { return !!appFrameOf(id); }
   function appShow(id) {
+    var al = appAlias(id);
+    if (al && al.page) id = al.to;   // AUDIO-1
     if (mt && mt.side && mt.side.app.id === id) { mtSideFocus(); return; }
     var r = mtFind(id);
     if (r) openApp(r.app);
@@ -16302,7 +16314,7 @@
     if (!A) return;
     var hid = false;
     try { hid = A.state(app.id) === "hide"; } catch (e) { hid = true; }
-    A.ask(app.id, { name: hid ? "" : appLockName(app), cancel: !(SOLO && app.id === SOLO) }).then(function (ok) { if (ok) then(); });   // W2: a hidden app is not named
+    A.ask(app.id, { name: hid ? "" : appLockName(app), cancel: !(SOLO && app.id === soloId()) }).then(function (ok) { if (ok) then(); });   // W2: a hidden app is not named
   }
   function appLockFront(prev, app) {
     var A = appLockApi();
@@ -16952,7 +16964,7 @@
   // reuses it, so entries never pile up. An app's own page changes
   // inside its frame come first, as in any browser.
   function appAway() {
-    return !!state.running && !(SOLO && state.running.id === SOLO);
+    return !!state.running && !(SOLO && state.running.id === soloId());
   }
   function backArm() {
     try {
@@ -18062,7 +18074,7 @@
       // themselves on Escape. The same keypress must not ALSO close
       // the running app behind them.
       if (document.querySelector("dialog[open]")) return;
-      if (document.getElementById(RX_POP_ID)) return;
+      if (document.getElementById("np-pop")) return;   // AUDIO-1 K3: the Now playing panel
       if (document.getElementById("app-menu").classList.contains("open")) closeMenu();
       else if (state.running) returnToDesktop();
     }
@@ -18174,6 +18186,11 @@
     if (!app) return;
     if (route === undefined) {
       route = (state.running && state.running.id !== "help") ? "a/" + state.running.id : "";
+      // AUDIO-1: a tab page of the running app has its own guide page
+      if (state.running && pageHost(state.running.id)) {
+        var pg = framePage(frontFrame()), pal = appAlias(pg);
+        if (pal && pal.page && pal.to === state.running.id) route = "a/" + pg;
+      }
     }
     route = String(route || "");
     if (!/^([at]\/[a-z0-9-]+(\/[a-z0-9\u03b1-\u03c9-]+)?)?$/.test(route)) route = "";

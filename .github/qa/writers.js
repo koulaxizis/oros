@@ -127,7 +127,7 @@ function report(rows) {
 }
 
 if (require.main === module) {
-  const apps = JSON.parse(fs.readFileSync(path.join(ROOT, "apps.json"), "utf8")).apps
+  const apps = require("./smoke.js").withPages(JSON.parse(fs.readFileSync(path.join(ROOT, "apps.json"), "utf8")))
     .filter((a) => a.type === "internal" && a.url);
   const rows = scan(readTree(), apps);
   process.stdout.write(process.argv.includes("--json") ? JSON.stringify(rows, null, 2) + "\n" : report(rows));

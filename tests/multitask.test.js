@@ -100,6 +100,8 @@ function sandbox(opts) {
       getElementById: (id) => (id === "oros-running" ? running : running.children.find((f) => f.id === id) || null),
       createElement: () => new FakeFrame(),
     },
+    appAlias: () => null,
+    framePage: () => "",
     cmdWireFrame: () => {},
     extWireFrame: () => {},
     a11yWireFrame: () => {},

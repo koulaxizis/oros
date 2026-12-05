@@ -23,9 +23,7 @@ function assistantTools() {
 // A tool on one side only: { twin: [tools on the other side that do the
 // same] } or { why: "the reason it cannot be there" }.
 const GATE_ONLY = {
-  budget_add: { twin: ["create_items"] },          // create_items app budget
-  budget_change: { twin: ["change_item"] },
-  budget_delete: { twin: ["change_item"] },        // change_item action delete
+  // budget_add / budget_change / budget_delete: the Assistant has them since the parity run of 2026-12-03 (account, area, GATE-PL)
   // BK-AO (Chris 2026-11-18)
   // TRAY-2 (Chris 2026-11-21)
   gate_tools: { why: "GL-5: the relay's own list of its tools as they are now, for a conversation that started before a tool was added; the Assistant always has the current list." },
@@ -34,7 +32,7 @@ const GATE_ONLY = {
   claude_folders_request: { why: "CF-ASK: asking the owner, on any device on screen, to add a folder of the orOS disk to Claude's folders from outside; inside orOS the owner adds it in Settings › Connected services › orOS Gate › Claude's folders." },
   kanban_add_cards: { twin: ["create_items"] },    // create_items app kanban
   kanban_move_cards: { twin: ["change_item"] },    // change_item action move
-  kanban_change_card: { twin: ["change_item"] },
+  // kanban_change_card: the Assistant has it since the parity run of 2026-12-03 (links, key, subtasks)
   // INV-EXT (Chris 2026-11-18 card «Νέο εργαλείο στο Gate»)
   // invoices_record: the Assistant has it since INV-EXT-AS (Chris 2026-11-28)
   invoices_payment: { twin: ["change_item"] },     // INV-PAY: change_item action complete on an invoice (amount, date, how)

@@ -52,11 +52,6 @@
       "host.full": "Storage is full: Music changes were not saved.",
       "host.sleep": "Sleep timer: the music stopped.",
       "host.broken": "These songs cannot play on this device.",
-      "host.now": "Now playing: {s}", "host.paused": "Paused: {s}",
-      "host.panel": "Music controls", "host.prev": "Previous", "host.next": "Next",
-      "host.playBtn": "Play", "host.pauseBtn": "Pause", "host.stop": "Stop",
-      "host.open": "Open Music", "host.seek": "Position", "host.volume": "Volume",
-      "host.mute": "Mute", "host.unmute": "Unmute",
       "host.like": "Save to Liked songs", "host.unlike": "Remove from Liked songs",
       "host.offDone": "Saved for offline: {ok} of {n}.",
       "host.offBad": "{bad} could not be saved: the source did not allow it or the connection dropped."
@@ -65,11 +60,6 @@
       "host.full": "Ο χώρος αποθήκευσης γέμισε: οι αλλαγές στη Μουσική δεν αποθηκεύτηκαν.",
       "host.sleep": "Χρονοδιακόπτης ύπνου: η μουσική σταμάτησε.",
       "host.broken": "Αυτά τα τραγούδια δεν παίζουν σε αυτή τη συσκευή.",
-      "host.now": "Παίζει τώρα: {s}", "host.paused": "Σε παύση: {s}",
-      "host.panel": "Χειρισμός μουσικής", "host.prev": "Προηγούμενο", "host.next": "Επόμενο",
-      "host.playBtn": "Αναπαραγωγή", "host.pauseBtn": "Παύση", "host.stop": "Διακοπή",
-      "host.open": "Άνοιγμα Μουσικής", "host.seek": "Θέση", "host.volume": "Ένταση",
-      "host.mute": "Σίγαση", "host.unmute": "Κατάργηση σίγασης",
       "host.like": "Αποθήκευση στα αγαπημένα", "host.unlike": "Αφαίρεση από τα αγαπημένα",
       "host.offDone": "Αποθηκεύτηκαν για χωρίς σύνδεση: {ok} από {n}.",
       "host.offBad": "{bad} δεν αποθηκεύτηκαν: η πηγή δεν το επέτρεψε ή κόπηκε η σύνδεση."
@@ -162,6 +152,7 @@
     try { o = JSON.parse(w.localStorage.getItem(LOCAL_KEY) || "null"); } catch (e) { o = null; }
     o = o && typeof o === "object" ? o : {};
     return { q: C.normQueue(o.q), pos: +o.pos > 0 ? +o.pos : 0, vol: typeof o.vol === "number" && o.vol >= 0 && o.vol <= 1 ? o.vol : 1,
+      rate: C.normRate(o.rate),   // AUDIO-1 K5: speed, this device only
       hist: o.hist && typeof o.hist === "object" ? o.hist : { c: {}, r: [], l: {} } };
   }
   var local = readLocal();
@@ -200,6 +191,7 @@
     el.preload = "auto";
     el.style.display = "none";
     el._blob = ""; el._same = false; el._rg = 1; el._fade = 1; el._node = null; el._gain = null; el._cap = null;
+    el.defaultPlaybackRate = local.rate; el.playbackRate = local.rate;   // AUDIO-1 K5 (pitch kept)
     try { doc.body.appendChild(el); } catch (e) {}
     // MU-VIZ-BEAT: a stream loaded readable (crossOrigin) that does not
     // load that way plays plain again at once, before anything else
@@ -540,6 +532,8 @@
     paintEq();
     decks.forEach(function (el) { if (el.getAttribute("src")) gainFor(el, el._rgd); });
     if (!sound.xf && !sound.gap) dropNext();
+    // AUDIO-1 K5: the same equalizer plays on podcast episodes.
+    try { var P = w.__orosPodcastsHost; if (P && P.api && typeof P.api.eqSync === "function") P.api.eqSync(); } catch (e) {}
     host.notify("sound");
   }
 
@@ -865,10 +859,11 @@
     releaseBlob();
     cur = null;
     live = false;
+    msState("none");
     local.q = C.emptyQueue();
     local.pos = 0;
     saveLocal(true);
-    try { if (w.navigator.mediaSession) w.navigator.mediaSession.metadata = null; } catch (e) {}
+    try { if (w.navigator.mediaSession && w.__orosMediaOwner === "music") w.navigator.mediaSession.metadata = null; } catch (e) {}
     chip();
     host.notify("stop");
   }
@@ -974,256 +969,83 @@
     try { ms.setPositionState({ duration: audio.duration, playbackRate: audio.playbackRate || 1, position: Math.min(audio.currentTime || 0, audio.duration) }); } catch (e) {}
   }
   // The handlers belong to whoever played last: Radio and Podcasts
-  // set their own when they start, so music takes them back on play.
+  // set their own when they start, so music takes them back on play,
+  // with its song on the lock screen again (AUDIO-1 K2: every action,
+  // stop included; w.__orosMediaOwner says whose they are).
   function handlers() {
     var ms = w.navigator.mediaSession;
     if (!ms) return;
+    w.__orosMediaOwner = "music";
     var set = function (a, fn) { try { ms.setActionHandler(a, fn); } catch (e) {} };
     set("play", function () { play(); });
     set("pause", pause);
+    set("stop", stop);
     set("previoustrack", prev);
     set("nexttrack", function () { advance(true); });
     set("seekbackward", function (d) { seekTo((audio.currentTime || 0) - ((d && d.seekOffset) || 10)); });
     set("seekforward", function (d) { seekTo((audio.currentTime || 0) + ((d && d.seekOffset) || 10)); });
     set("seekto", function (d) { if (d && typeof d.seekTime === "number") seekTo(d.seekTime); });
+    media();
+    posState();
+  }
+  // The play state on the lock screen, only while the keys are music's.
+  function msState(st) {
+    var ms = w.navigator.mediaSession;
+    if (!ms || w.__orosMediaOwner !== "music") return;
+    try { ms.playbackState = st; } catch (e) {}
   }
   on("play", handlers);
+  on("playing", function () { msState("playing"); });
+  on("pause", function () { msState(cur ? "paused" : "none"); });
 
-  // ---------- Tray chip ----------
-  var ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ' +
-    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/>' +
-    '<circle cx="18" cy="16" r="3"/></svg>';
-  function chip() {
-    var el = doc.getElementById("mu-tray-chip");
-    var bar = doc.querySelector(".bar-right");
-    // Shown while a song plays, or pauses after it played here. The
-    // song last session left comes back paused but shows no chip until
-    // it plays again, so an idle bar carries no music icon.
-    if (!cur || !live || !bar) { if (el) el.remove(); popClose(); return; }
-    if (!doc.getElementById("mu-host-css")) {
-      var st = doc.createElement("style");
-      st.id = "mu-host-css";
-      st.textContent = "#mu-tray-chip{display:inline-flex;align-items:center;min-height:44px;background:transparent;" +
-        "border:none;color:var(--text-dim);padding:0 10px;cursor:pointer}#mu-tray-chip[data-state=on]{color:var(--accent)}" +
-        "#mu-tray-chip[data-state=err]{color:var(--danger)}" +
-        "#mu-tray-pop{position:fixed;top:calc(48px + env(safe-area-inset-top,0px));right:8px;z-index:1460;" +
-        "width:300px;max-width:calc(100vw - 16px);box-sizing:border-box;background:var(--panel-bg);color:var(--text);" +
-        "border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px var(--shadow);padding:12px;" +
-        "display:flex;flex-direction:column;gap:10px}" +
-        "#mu-tray-pop .mu-p-hd{display:flex;align-items:center;gap:8px}#mu-tray-pop .mu-p-hd>div{flex:1;min-width:0}" +
-        "#mu-tray-pop button.fav[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}" +
-        "#mu-tray-pop .mu-p-t{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
-        "#mu-tray-pop .mu-p-a{font-size:12px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}" +
-        "#mu-tray-pop .mu-p-row{display:flex;align-items:center;gap:6px}" +
-        "#mu-tray-pop .mu-p-row.c{justify-content:space-between}" +
-        "#mu-tray-pop .mu-p-tm{font-size:11px;color:var(--text-dim);min-width:36px;font-variant-numeric:tabular-nums}" +
-        "#mu-tray-pop .mu-p-tm.r{text-align:right}" +
-        "#mu-tray-pop input[type=range]{flex:1;min-width:0;accent-color:var(--accent);cursor:pointer;margin:0;height:32px}" +
-        "#mu-tray-pop button{min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;" +
-        "border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--text);cursor:pointer;padding:0}" +
-        "#mu-tray-pop button.pp{background:var(--accent);color:var(--accent-ink,#fff);border-color:var(--accent)}" +
-        "#mu-tray-pop button:disabled{opacity:.4;cursor:default}";
-      doc.head.appendChild(st);
-    }
-    if (!el) {
-      el = doc.createElement("button");
-      el.id = "mu-tray-chip";
-      el.type = "button";
-      el.innerHTML = ICON;                    // constant markup, no data in it
-      el.setAttribute("aria-haspopup", "true");
-      el.setAttribute("aria-expanded", "false");
-      // MU-PANEL: a tap opens the control panel (play/pause is inside).
-      el.addEventListener("click", function (e) { e.stopPropagation(); popToggle(); });
-      bar.insertBefore(el, doc.getElementById("pc-tray-chip") || doc.getElementById("rx-tray-chip") || doc.getElementById("btn-lang"));
-    }
-    var on = !audio.paused, err = !!flags.error;
-    var title = T(on ? "host.now" : "host.paused", { s: (cur.t || "") + (cur.a ? " · " + cur.a : "") });
-    el.setAttribute("data-state", err ? "err" : on ? "on" : "off");
-    el.title = title;                         // property: plain text, safe
-    el.setAttribute("aria-label", title);
-    popPaint();
-  }
-
-  // ---------- Tray panel (MU-PANEL) ----------
-  // The chip opens a small panel under the bar: the song, its position,
-  // previous / play-pause / next, stop, open Music, volume and mute.
-  // Every control calls the same functions as the app and the lock
-  // screen, so nothing new is stored: the volume is local.vol, a mute
-  // keeps the volume it had in memory to come back to. While the panel
-  // is open it repaints twice a second (decks swap on crossfades, so it
-  // reads the state rather than listening to one audio element).
-  var POP_ID = "mu-tray-pop";
-  var popTimer = 0, popWired = false, muteFrom = 0;
-  var SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" ' +
-    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-  var HEART = '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/>';
-  var IC = {
-    prev: SVG + '<polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>',
-    next: SVG + '<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>',
-    play: SVG + '<polygon points="6 4 20 12 6 20 6 4"/></svg>',
-    pause: SVG + '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
-    stop: SVG + '<rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
-    open: SVG + '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/>' +
-      '<line x1="10" y1="14" x2="21" y2="3"/></svg>',
-    vol: SVG + '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>' +
-      '<path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
-    mute: SVG + '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/>' +
-      '<line x1="17" y1="9" x2="23" y2="15"/></svg>',
-    heart: SVG + HEART + '</svg>',
-    heartOn: SVG.replace('fill="none"', 'fill="currentColor"') + HEART + '</svg>'
-  };
-  function popEl() { return doc.getElementById(POP_ID); }
-  function popClose() {
-    var p = popEl();
-    if (p) p.remove();
-    if (popTimer) { w.clearInterval(popTimer); popTimer = 0; }
-    var c = doc.getElementById("mu-tray-chip");
-    if (c) c.setAttribute("aria-expanded", "false");
-  }
-  function popWire() {
-    if (popWired) return;
-    popWired = true;
-    doc.addEventListener("click", function (e) {
-      var p = popEl();
-      if (!p || p.contains(e.target)) return;
-      var c = doc.getElementById("mu-tray-chip");
-      if (c && c.contains(e.target)) return;
-      popClose();
-    });
-    doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && popEl()) popClose(); });
-    // A tap inside an app frame never reaches this document: the shell
-    // window losing focus to it closes the panel instead.
-    w.addEventListener("blur", function () {
-      w.setTimeout(function () { var a = doc.activeElement; if (a && a.tagName === "IFRAME") popClose(); }, 0);
-    });
-  }
-  function popBtn(cls, fn) {
-    var b = doc.createElement("button");
-    b.type = "button";
-    b.className = cls;
-    b.addEventListener("click", fn);
-    return b;
-  }
-  function popToggle() {
-    if (popEl()) { popClose(); return; }
-    if (!cur) return;
-    popWire();
-    var p = doc.createElement("div");
-    p.id = POP_ID;
-    p.setAttribute("role", "dialog");
-    p.setAttribute("aria-label", T("host.panel"));
-    // Clicks inside stay inside (the buttons repaint their own icons).
-    p.addEventListener("click", function (e) { e.stopPropagation(); });
-
-    var head = doc.createElement("div"); head.className = "mu-p-hd";
-    var txt = doc.createElement("div");
-    var t = doc.createElement("div"); t.className = "mu-p-t";
-    var a = doc.createElement("div"); a.className = "mu-p-a";
-    txt.appendChild(t); txt.appendChild(a);
-    head.appendChild(txt);
-    // MU-FAV: the same like as the app's heart (synced slice, one mutation).
-    head.appendChild(popBtn("fav", function () {
-      var ref = curRef();
-      if (!ref) return;
-      var on = !C.isLiked(data, ref.k);
-      mutate(function (d, now) { return C.setLike(d, ref, on, now); });
-      popPaint();
-    }));
-    p.appendChild(head);
-
-    var sr = doc.createElement("div"); sr.className = "mu-p-row";
-    var at = doc.createElement("span"); at.className = "mu-p-tm";
-    var sk = doc.createElement("input");
-    sk.type = "range"; sk.min = "0"; sk.step = "1"; sk.className = "mu-p-seek";
-    sk.setAttribute("aria-label", T("host.seek"));
-    var dt = doc.createElement("span"); dt.className = "mu-p-tm r";
-    sk.addEventListener("input", function () { at.textContent = C.fmtTime(+sk.value); });
-    sk.addEventListener("change", function () { seekTo(+sk.value); popPaint(); });
-    sr.appendChild(at); sr.appendChild(sk); sr.appendChild(dt);
-    p.appendChild(sr);
-
-    var cr = doc.createElement("div"); cr.className = "mu-p-row c";
-    cr.appendChild(popBtn("prv", function () { prev(); popPaint(); }));
-    cr.appendChild(popBtn("pp", function () { if (!cur) return; if (audio.paused) play(); else pause(); popPaint(); }));
-    cr.appendChild(popBtn("nxt", function () { if (cur || C.normQueue(local.q).ctx.length) advance(true); popPaint(); }));
-    cr.appendChild(popBtn("stp", function () { popClose(); stop(); }));
-    cr.appendChild(popBtn("opn", function () {
-      popClose();
-      if (typeof w.__orosOpenApp === "function") { try { w.__orosOpenApp("music"); } catch (e) {} }
-    }));
-    p.appendChild(cr);
-
-    var vr = doc.createElement("div"); vr.className = "mu-p-row";
-    vr.appendChild(popBtn("mut", function () {
-      if (local.vol > 0) { muteFrom = local.vol; host.api.setVolume(0); }
-      else host.api.setVolume(muteFrom > 0 ? muteFrom : 1);
-      popPaint();
-    }));
-    var vo = doc.createElement("input");
-    vo.type = "range"; vo.min = "0"; vo.max = "100"; vo.step = "1"; vo.className = "mu-p-vol";
-    vo.setAttribute("aria-label", T("host.volume"));
-    var pc = doc.createElement("span"); pc.className = "mu-p-tm r";
-    vo.addEventListener("input", function () {
-      var v = Math.max(0, Math.min(100, parseInt(vo.value, 10) || 0));
-      host.api.setVolume(v / 100);
-      pc.textContent = v + "%";
-      popPaint();
-    });
-    vr.appendChild(vo); vr.appendChild(pc);
-    p.appendChild(vr);
-
-    doc.body.appendChild(p);
-    var c = doc.getElementById("mu-tray-chip");
-    if (c) c.setAttribute("aria-expanded", "true");
-    popPaint();
-    popTimer = w.setInterval(popPaint, 500);
-  }
-  // The playing song as a like reference (null: it cannot be liked).
+  // ---------- Now playing chip (AUDIO-1 K3) ----------
+  // One chip for Music, Radio and Podcasts (nowplaying.js). Music shows
+  // there while a song plays, or pauses after it played here: the song
+  // last session left comes back paused but shows nothing until it
+  // plays again, so an idle bar carries no music icon. Every control
+  // calls the same functions as the app and the lock screen, so nothing
+  // new is stored: the volume is local.vol.
+  var npOn = false;
   function curRef() { return cur ? C.normRef(C.refOf(cur)) : null; }
-  // Labels go in through textContent / title / aria-label only.
-  function setTip(b, ic, tip) {
-    if (b.getAttribute("data-ic") !== ic) {
-      b.innerHTML = IC[ic];                   // constant icon markup
-      b.setAttribute("data-ic", ic);
-    }
-    if (b.title !== tip) { b.title = tip; b.setAttribute("aria-label", tip); }
-  }
-  function popPaint() {
-    var p = popEl();
-    if (!p) return;
-    if (!cur) { popClose(); return; }
-    var q = C.normQueue(local.q);
-    var t = p.querySelector(".mu-p-t"), a = p.querySelector(".mu-p-a");
-    var tt = cur.t || "", aa = [cur.a, cur.al].filter(Boolean).join(" · ");
-    if (t.textContent !== tt) t.textContent = tt;
-    if (a.textContent !== aa) a.textContent = aa;
-    var pos = audio.currentTime || 0;
+  function npState() {
+    if (!cur || !live) return null;
+    var q = C.normQueue(local.q), ref = curRef();
     var dur = isFinite(audio.duration) && audio.duration ? audio.duration : (cur.d || 0);
-    var sk = p.querySelector(".mu-p-seek"), tms = p.querySelectorAll(".mu-p-tm");
-    sk.disabled = !dur;
-    sk.max = String(Math.max(1, Math.floor(dur)));
-    if (doc.activeElement !== sk) {
-      sk.value = String(Math.floor(Math.min(pos, dur || pos)));
-      tms[0].textContent = C.fmtTime(pos);
+    return {
+      title: cur.t || "", sub: [cur.a, cur.al].filter(Boolean).join(" · "),
+      playing: !audio.paused, err: !!flags.error,
+      pos: audio.currentTime || 0, dur: dur,
+      canPrev: true, canNext: !!(q.up.length || q.at + 1 < q.ctx.length || q.rep !== "off"),
+      fav: ref ? C.isLiked(data, ref.k) : undefined,
+      vol: typeof local.vol === "number" ? local.vol : 1
+    };
+  }
+  function chip() {
+    var NP = w.orosNowPlaying;
+    if (!NP) return;
+    if (!npOn) {
+      npOn = true;
+      NP.add({
+        id: "music",
+        state: npState,
+        toggle: function () { if (!cur) return; if (audio.paused) play(); else pause(); },
+        prev: prev,
+        next: function () { if (cur || C.normQueue(local.q).ctx.length) advance(true); },
+        stop: stop,
+        seek: seekTo,
+        // MU-FAV: the same like as the app's heart (synced slice, one mutation).
+        fav: function () {
+          var ref = curRef();
+          if (!ref) return;
+          var on = !C.isLiked(data, ref.k);
+          mutate(function (d, now) { return C.setLike(d, ref, on, now); });
+        },
+        favTip: function (on) { return T(on ? "host.unlike" : "host.like"); },
+        setVol: function (v) { host.api.setVolume(v); }
+      });
+      return;
     }
-    tms[1].textContent = dur ? C.fmtTime(dur) : "";
-    var fv = p.querySelector(".fav"), ref = curRef(), liked = !!ref && C.isLiked(data, ref.k);
-    fv.disabled = !ref;
-    setTip(fv, liked ? "heartOn" : "heart", T(liked ? "host.unlike" : "host.like"));
-    if (fv.getAttribute("aria-pressed") !== String(liked)) fv.setAttribute("aria-pressed", String(liked));
-    var paused = audio.paused;
-    setTip(p.querySelector(".prv"), "prev", T("host.prev"));
-    setTip(p.querySelector(".pp"), paused ? "play" : "pause", T(paused ? "host.playBtn" : "host.pauseBtn"));
-    var nx = p.querySelector(".nxt");
-    setTip(nx, "next", T("host.next"));
-    nx.disabled = !(q.up.length || q.at + 1 < q.ctx.length || q.rep !== "off");
-    setTip(p.querySelector(".stp"), "stop", T("host.stop"));
-    setTip(p.querySelector(".opn"), "open", T("host.open"));
-    var muted = !(local.vol > 0);
-    setTip(p.querySelector(".mut"), muted ? "mute" : "vol", T(muted ? "host.unmute" : "host.mute"));
-    var vo = p.querySelector(".mu-p-vol"), v = Math.round((local.vol || 0) * 100);
-    if (doc.activeElement !== vo && +vo.value !== v) vo.value = String(v);
-    tms[2].textContent = v + "%";
+    NP.changed();
   }
 
   // ---------- Notices ----------
@@ -1357,6 +1179,22 @@
     setShuffle: function (on) { setQueue(C.qShuffle(local.q, !!on)); host.notify("queue"); },
     cycleRepeat: function () { setQueue(C.qCycleRepeat(local.q)); host.notify("queue"); },
     setVolume: function (v) { v = +v; if (v >= 0 && v <= 1) { local.vol = v; volAll(); saveLocal(); host.notify("volume"); } },
+    // AUDIO-1 K5: ListenBrainz for Radio (radio/tools.js lbRadio) through
+    // this device's Music account; nothing without one.
+    lbSend: function (type, item, at) {
+      if (!lbSet || (type !== "single" && type !== "playing_now")) return;
+      var it = own(item);
+      if (!it) return;
+      lbLib().then(function (L) { return L.send(type, it, type === "single" ? +at || Date.now() : 0); }).catch(function () {});
+    },
+    // AUDIO-1 K5: playback speed (0.5×–2×), every deck, kept on this device.
+    setRate: function (r) {
+      local.rate = C.normRate(r);
+      decks.forEach(function (el) { try { el.defaultPlaybackRate = local.rate; el.playbackRate = local.rate; } catch (e) {} });
+      saveLocal();
+      posState();
+      host.notify("rate");
+    },
     sound: function () { return own(sound); },
     // MU-VIZ: the light show of the full player (see vizFrame).
     viz: function (on, who) { return vizSet(on, who); },
@@ -1423,7 +1261,7 @@
         cur: cur, playing: !!cur && !audio.paused, paused: audio.paused,
         pos: audio.currentTime || 0, dur: isFinite(audio.duration) && audio.duration ? audio.duration : (cur ? cur.d || 0 : 0),
         buffering: flags.buffering, error: flags.error, shf: q.shf, rep: q.rep, vol: local.vol, src: q.src,
-        sleep: { at: sleep.at, end: sleep.end }, eq: sound.eq.on && !!audio._node,
+        sleep: { at: sleep.at, end: sleep.end }, eq: sound.eq.on && !!audio._node, rate: local.rate,
         hasNext: !!(q.up.length || q.at + 1 < q.ctx.length || q.rep !== "off")
       };
     },

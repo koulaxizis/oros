@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Music — servers.js (the user's own music servers, v1.0.0)
+// orOS Music — servers.js (the user's own music servers, v1.2.0)
 // Music from servers the user runs or rents, each with their own
 // address and login:
 //   subsonic  Subsonic / OpenSubsonic API (Navidrome, Airsonic,
@@ -10,10 +10,15 @@
 //   funkwhale Funkwhale API v1 (federated, open source): public
 //             pods without a login, or an access token from
 //             Settings › Applications.
+//   plex      Plex Media Server (MU-PLEX): sign-in at plex.tv with a
+//             PIN; only the chosen server's own access token is kept.
 //   webdav    WebDAV (Nextcloud, ownCloud, a NAS…): folders; needs
 //             the server to allow requests from orOS (CORS).
 //   dropbox   the Dropbox connection of the Files app (Files ›
 //             Dropbox); folders, played through temporary links.
+//   dlna      a media server of the home network (UPnP/DLNA), and
+//   cd        the audio CDs in this computer's drives: both through
+//             orOS Bridge on this computer (section 8b).
 // Plus two kinds of public links that need no account:
 //   playlist files (M3U / M3U8, PLS, XSPF) and music RSS feeds
 //   (Podcasting 2.0 music feeds such as Wavlake, any RSS with audio
@@ -43,6 +48,7 @@
 //   6. WebDAV
 //   7. Dropbox (the Files connection)
 //   8. Playlist files + music feeds
+//  8b. Home network (DLNA) + audio CDs through orOS Bridge
 //   9. Network + drivers
 //  10. Public API
 // ============================================================
@@ -57,9 +63,14 @@
     subsonic: { name: "Subsonic / Navidrome", lib: true },
     jellyfin: { name: "Jellyfin", lib: true },
     funkwhale: { name: "Funkwhale", lib: true },
+    plex: { name: "Plex", lib: true },
     webdav: { name: "WebDAV / Nextcloud", lib: false },
-    dropbox: { name: "Dropbox", lib: false }
+    dropbox: { name: "Dropbox", lib: false },
+    dlna: { name: "DLNA", lib: false },
+    cd: { name: "Audio CD", lib: false }
   };
+  // Types with no address of their own (the Files connection, orOS Bridge).
+  function noAddr(ty) { return ty === "dropbox" || ty === "dlna" || ty === "cd"; }
   var AUDIO_RE = /\.(mp3|m4a|m4b|aac|mp4|ogg|oga|opus|flac|wav|wave|weba|webm)$/i;
   var LIST_RE = /\.(m3u8?|pls|xspf)$/i;
 
@@ -165,11 +176,14 @@
   }
   function normServer(o) {
     if (!o || typeof o !== "object" || !TYPES[o.ty] || !SH_RE.test(o.id)) return null;
-    var b = o.ty === "dropbox" ? "" : normBase(o.ty, o.b);
-    if (o.ty !== "dropbox" && !b) return null;
+    var b = noAddr(o.ty) ? "" : normBase(o.ty, o.b);
+    if (!noAddr(o.ty) && !b) return null;
+    if (o.ty === "dlna" && !UPNP_RE.test(o.ud || "")) return null;
     var s = { id: o.id, ty: o.ty, n: str(o.n, 60) || TYPES[o.ty].name, b: b, us: str(o.us, 120), add: +o.add > 0 ? +o.add : 0 };
     if (o.ty === "webdav" || o.ty === "dropbox") s.dir = normDir(o.dir);
     if (o.ty === "jellyfin" && idStr(o.uid, 64)) s.uid = o.uid;
+    if (o.ty === "plex" && PX_SEC.test(o.sec || "")) s.sec = o.sec;
+    if (o.ty === "dlna") s.ud = o.ud;
     return s;
   }
   function readList() {
@@ -396,7 +410,113 @@
   function fwArtist(x) {
     return x && x.id != null ? { id: String(x.id), n: str(x.name) || "?", ca: fwCover(x), c: arr(x.albums).length || +x.albums_count || 0 } : null;
   }
+  // MU-FWPOD: public pods to pick from, listed by FediDB (the
+  // fediverse's server directory): seen in the last 30 days, busiest
+  // first. A pod that wants a login answers so when Music connects.
+  var FW_PODS = "https://api.fedidb.org/v1/servers?software=funkwhale&limit=40";
+  function fwPods(j, now) {
+    now = +now || Date.now();
+    var seen = {};
+    return arr(j && j.data).filter(function (x) {
+      var d = x && typeof x.domain === "string" ? x.domain.toLowerCase() : "";
+      if (!/^(?=.{4,100}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(d) || seen[d]) return false;
+      if (x.software && x.software.slug && x.software.slug !== "funkwhale") return false;
+      var t = Date.parse(x.last_seen_at || "");
+      if (!(t > now - 30 * 864e5)) return false;
+      seen[d] = 1;
+      return true;
+    }).map(function (x) {
+      var st = x.stats || {};
+      return { d: x.domain.toLowerCase(), c: str(x.location && x.location.country, 60), u: +st.monthly_active_users || 0, n: +st.user_count || 0 };
+    }).sort(function (a, b) { return b.u - a.u || b.n - a.n || (a.d < b.d ? -1 : 1); }).slice(0, 30);
+  }
   function fwPage(j, map) { return { list: arr(j && j.results).map(map).filter(Boolean), more: !!(j && j.next) }; }
+
+  // ---------- 5b. Plex (MU-PLEX, 2026-12-05) ----------
+  // The person signs in at plex.tv in a Plex window (PIN flow). Music
+  // holds their plex.tv token only for that moment: it reads which Plex
+  // servers the account may use, finds an https address of the chosen one
+  // that answers, and keeps only that server's own access token (sealed,
+  // like every login here). Every call puts the token and the client
+  // name in the address and sends only Accept, so no request needs a
+  // CORS preflight. The music library is the first music section (srv.sec).
+  var PLEX_TV = "https://plex.tv/api/v2/", PX_SEC = /^\d{1,9}$/;
+  function pxId() { return "oros-music-" + deviceId(); }
+  function pxQs(o) { return qs(Object.assign({ "X-Plex-Product": CLIENT, "X-Plex-Client-Identifier": pxId() }, o || {})); }
+  function pxUrl(srv, sec, path, params) {
+    return srv.b + path + (path.indexOf("?") >= 0 ? "&" : "?") + pxQs(Object.assign({}, params || {}, { "X-Plex-Token": sec && sec.tok }));
+  }
+  function pxHead() { return { Accept: "application/json" }; }
+  function pxKey(v) { var x = v == null ? "" : String(v); return /^\d{1,12}$/.test(x) ? x : ""; }
+  function pxThumb(p) { return typeof p === "string" && /^\/library\/[A-Za-z0-9\/_.-]{1,200}$/.test(p) ? p : ""; }
+  function pxMeta(j) { return arr(j && j.MediaContainer && j.MediaContainer.Metadata); }
+  function pxSong(sh, x) {
+    var id = pxKey(x && x.ratingKey);
+    if (!id || (x.type && x.type !== "track")) return null;
+    var r = { k: key(sh, id), s: "sv", sh: sh, ii: id, t: str(x.title) || "?", a: str(x.originalTitle || x.grandparentTitle) };
+    if (str(x.parentTitle)) r.al = str(x.parentTitle);
+    if (+x.duration > 0) r.d = Math.round(+x.duration / 1000);
+    if (pxKey(x.parentRatingKey)) r.ai = pxKey(x.parentRatingKey);
+    if (pxKey(x.grandparentRatingKey)) r.ri = pxKey(x.grandparentRatingKey);
+    var th = pxThumb(x.parentThumb) || pxThumb(x.thumb);
+    if (th) r.ca = th;
+    var o = C.normRef(r);
+    if (o && +x.index > 0) o.n = +x.index;
+    return o;
+  }
+  function pxAlbum(x) {
+    var id = pxKey(x && x.ratingKey);
+    if (!id || (x.type && x.type !== "album")) return null;
+    return { id: id, n: str(x.title) || "?", a: str(x.parentTitle), ri: pxKey(x.parentRatingKey), ca: pxThumb(x.thumb), y: +x.year || 0, c: +x.leafCount || 0 };
+  }
+  function pxArtist(x) {
+    var id = pxKey(x && x.ratingKey);
+    return id && (!x.type || x.type === "artist") ? { id: id, n: str(x.title) || "?", ca: pxThumb(x.thumb), c: +x.childCount || 0 } : null;
+  }
+  function pxPage(j, start, map) {
+    var l = pxMeta(j).map(map).filter(Boolean), tot = +(j && j.MediaContainer && j.MediaContainer.totalSize);
+    return { list: l, more: tot > start + l.length };
+  }
+  // plex.tv: a PIN to sign in with, then the person's servers.
+  function plexPin() {
+    return json(PLEX_TV + "pins?" + pxQs({ strong: "true" }), { method: "POST", headers: pxHead() }).then(function (j) {
+      if (!j || !(+j.id > 0) || typeof j.code !== "string" || !/^[A-Za-z0-9]{4,64}$/.test(j.code)) throw new SvError("format");
+      return { id: String(j.id), code: j.code,
+        url: "https://app.plex.tv/auth#?" + qs({ clientID: pxId(), code: j.code, "context[device][product]": CLIENT }) };
+    });
+  }
+  // "" while the person has not signed in yet.
+  function plexPinToken(pin) {
+    return json(PLEX_TV + "pins/" + enc(pin.id) + "?" + pxQs({ code: pin.code }), { headers: pxHead() }).then(function (j) {
+      return j && typeof j.authToken === "string" && /^[A-Za-z0-9_-]{8,200}$/.test(j.authToken) ? j.authToken : "";
+    });
+  }
+  // The account's Plex servers, each with its https addresses: on the
+  // same network first, then from outside, then Plex's relay.
+  function plexParseResources(list) {
+    return arr(list).filter(function (r) { return r && /(^|,)server(,|$)/.test(String(r.provides || "")) && typeof r.accessToken === "string"; }).map(function (r) {
+      var cs = arr(r.connections).filter(function (c) { return c && https(c.uri); });
+      cs.sort(function (a, b) { return (a.relay ? 2 : a.local ? 0 : 1) - (b.relay ? 2 : b.local ? 0 : 1); });
+      return { n: str(r.name, 60) || "Plex", mid: idStr(r.clientIdentifier, 100), tok: r.accessToken, owned: !!r.owned, uris: cs.map(function (c) { return c.uri.replace(/\/+$/, ""); }).slice(0, 8) };
+    }).filter(function (r) { return r.uris.length && /^[A-Za-z0-9_-]{8,200}$/.test(r.tok); });
+  }
+  function plexServers(userTok) {
+    return json(PLEX_TV + "resources?" + pxQs({ includeHttps: 1, includeRelay: 1, "X-Plex-Token": userTok }), { headers: pxHead() }).then(plexParseResources);
+  }
+  // The first address of a server that answers (5 s each).
+  function plexReach(s) {
+    var i = 0;
+    var next = function () {
+      var u = s.uris[i++];
+      if (!u) return Promise.reject(new SvError("net"));
+      return json(u + "/identity?" + pxQs({ "X-Plex-Token": s.tok }), { headers: pxHead(), timeout: 5000 }).then(function () { return u; }, next);
+    };
+    return next();
+  }
+  function pxSections(j) {
+    return arr(j && j.MediaContainer && j.MediaContainer.Directory).filter(function (d) { return d && d.type === "artist" && PX_SEC.test(String(d.key)); })
+      .map(function (d) { return String(d.key); });
+  }
 
   // ---------- 6. WebDAV ----------
   var PROPFIND = '<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:"><d:prop><d:displayname/><d:resourcetype/>' +
@@ -588,6 +708,325 @@
     }).filter(Boolean);
   }
 
+  // ---------- 8b. Home network (DLNA) and audio CDs through orOS Bridge (MU-DLNA, MU-CD, 2026-12-05) ----------
+  // orOS Bridge (koulaxizis/oros-bridge 0.12.0+, DESIGN decisions 20-21)
+  // finds the media servers of the home network (UPnP/DLNA: a NAS,
+  // a router, Windows Media Player sharing, Kodi, Plex DLNA…) and the
+  // computer's CD drives, and hands the bytes over its own WebSocket
+  // on 127.0.0.1: the page never talks to a home address itself (no
+  // mixed content, nothing reaches the internet). Songs play from
+  // memory. A DLNA song is { ii: "<folder object id>|<16-hex key>" };
+  // after a bridge restart the folder is listed again to find it. A CD
+  // track is { ii: "<drive id>|<track>|<MusicBrainz disc id>" } and
+  // plays only while that disc is in. Same pairing as Studio, Scan PDF
+  // and Cast ("oros-studio-bridge").
+  var BR_PORT = 47621, BR_TOKEN = "oros-studio-bridge", BR_CHUNK = 4194304, BR_MAX = 600 * 1048576;
+  var BR_KEY_RE = /^[0-9a-f]{16}$/, UPNP_RE = /^upnp:[\x21-\x7e]{1,250}$/, CD_RE = /^cd:[\x20-\x7e]{1,250}$/;
+  var BR_PAGE = "https://useoros.online/download/";
+  // "ORF1" | u32 offset | u32 length | bytes → { offset, data } or null
+  function brBlock(buf) {
+    if (!buf || buf.byteLength < 12) return null;
+    var u8 = new Uint8Array(buf);
+    if (u8[0] !== 79 || u8[1] !== 82 || u8[2] !== 70 || u8[3] !== 49) return null;
+    var dv = new DataView(buf), n = dv.getUint32(8, true);
+    if (u8.length !== 12 + n) return null;
+    return { offset: dv.getUint32(4, true), data: u8.subarray(12) };
+  }
+  // One connection per window; commands go one at a time, so a block
+  // always belongs to the answer that follows it.
+  var brState = { ws: null, hello: null, authed: false, next: 1, waits: {}, block: null, chain: null };
+  function brToken() { try { return root.localStorage.getItem(BR_TOKEN) || ""; } catch (e) { return ""; } }
+  function brKeep(t) { try { if (t) root.localStorage.setItem(BR_TOKEN, t); else root.localStorage.removeItem(BR_TOKEN); } catch (e) {} }
+  function brDrop() {
+    var w = brState.waits;
+    brState.ws = null; brState.hello = null; brState.authed = false; brState.waits = {};
+    Object.keys(w).forEach(function (k) { w[k].rej(new SvError("nobridge")); });
+  }
+  function brSend(o, ms) {
+    var s = brState.ws;
+    if (!s || s.readyState !== 1) return Promise.reject(new SvError("nobridge"));
+    var id = brState.next++;
+    return new Promise(function (res, rej) {
+      var tm = setTimeout(function () { if (brState.waits[id]) { delete brState.waits[id]; rej(new SvError("timeout")); } }, ms || 15000);
+      brState.waits[id] = { res: function (j) { clearTimeout(tm); res(j); }, rej: function (e) { clearTimeout(tm); rej(e); } };
+      brState.block = null;
+      s.send(JSON.stringify(Object.assign({ id: id }, o)));
+    });
+  }
+  function brMessage(m) {
+    if (typeof m.data !== "string") { brState.block = m.data; return; }
+    var j;
+    try { j = JSON.parse(m.data); } catch (e) { return; }
+    if (!j || typeof j !== "object") return;
+    if (j.event === "hello") { brState.hello = j; return; }
+    var w = brState.waits[j.id];
+    if (!w) return;
+    delete brState.waits[j.id];
+    if (j.ok) { j.block = brState.block; brState.block = null; w.res(j); }
+    else w.rej(new SvError(typeof j.code === "string" && /^[a-z]{2,20}$/.test(j.code) ? j.code : "bridge"));
+  }
+  // need "media" | "cd" → "ok" | "pair"; rejects "nobridge" / "oldbridge"
+  function brConnect(need) {
+    var go = brState.ws && brState.ws.readyState === 1 ? Promise.resolve() : new Promise(function (res, rej) {
+      var sk, done = false;
+      if (typeof root.WebSocket !== "function") { rej(new SvError("nobridge")); return; }
+      try { sk = new root.WebSocket("ws://127.0.0.1:" + BR_PORT + "/"); } catch (e) { rej(new SvError("nobridge")); return; }
+      sk.binaryType = "arraybuffer";
+      var tm = setTimeout(function () { if (!done) { done = true; try { sk.close(); } catch (e) {} rej(new SvError("nobridge")); } }, 2500);
+      sk.onopen = function () { brState.ws = sk; };
+      sk.onmessage = function (m) { brMessage(m); if (!done && brState.hello) { done = true; clearTimeout(tm); res(); } };
+      sk.onerror = function () { if (!done) { done = true; clearTimeout(tm); rej(new SvError("nobridge")); } };
+      sk.onclose = function () { if (brState.ws === sk) brDrop(); if (!done) { done = true; clearTimeout(tm); rej(new SvError("nobridge")); } };
+    });
+    return go.then(function () {
+      if (!brState.hello || brState.hello[need === "cd" ? "cd" : "media"] !== true) throw new SvError("oldbridge");
+      if (brState.authed) return "ok";
+      var tk = brToken();
+      if (!tk) return "pair";
+      return brSend({ op: "auth", token: tk }, 5000).then(function () { brState.authed = true; return "ok"; }, function () { brKeep(""); return "pair"; });
+    });
+  }
+  // A command once paired, queued behind the one before it.
+  function brCall(need, o, ms) {
+    var run = function () {
+      return brConnect(need).then(function (st) { if (st !== "ok") throw new SvError("pair"); return brSend(o, ms); });
+    };
+    var p = (brState.chain || Promise.resolve()).then(run, run);
+    brState.chain = p.then(null, function () {});
+    return p;
+  }
+  var bridge = {
+    PAGE: BR_PAGE,
+    connect: brConnect,
+    pair: function (need) { return brConnect(need).then(function () { return brSend({ op: "pair" }, 5000); }); },
+    sendCode: function (code) {
+      return brSend({ op: "pair", code: String(code || "").replace(/\D/g, "").slice(0, 6) }, 5000).then(function (j) {
+        if (typeof j.token !== "string" || !j.token) throw new SvError("pair");
+        brKeep(j.token); brState.authed = true;
+      });
+    },
+    // → [{ id, name, sub }]
+    mediaServers: function (full) {
+      return brCall("media", { op: "mediaServers", full: !!full }, 20000).then(function (j) { return dlServers(j.servers); });
+    },
+    cdDrives: function () { return brCall("cd", { op: "cdDrives" }, 15000).then(function (j) { return cdDrives(j.drives); }); }
+  };
+  function dlServers(list) {
+    var out = [], seen = {};
+    arr(list).slice(0, 64).forEach(function (s) {
+      if (!s || typeof s.id !== "string" || !UPNP_RE.test(s.id) || seen[s.id]) return;
+      seen[s.id] = 1;
+      var sub = [str(s.vendor, 60), str(s.model, 60)].filter(Boolean).join(" ");
+      out.push({ id: s.id, name: str(s.name, 60) || sub || "DLNA", sub: sub });
+    });
+    return out;
+  }
+  function cdDrives(list) {
+    return arr(list).slice(0, 16).filter(function (d) { return d && typeof d.id === "string" && CD_RE.test(d.id); })
+      .map(function (d) { return { id: d.id, name: str(d.name, 80) || d.id.slice(3), disc: d.disc === true }; });
+  }
+  // A whole file from the bridge, in blocks. op: "mediaRead" | "cdRead"
+  function brReadAll(need, o) {
+    var parts = [], off = 0, size = -1;
+    function step() {
+      return brCall(need, Object.assign({}, o, { offset: off, length: BR_CHUNK }), 60000).then(function (j) {
+        var b = brBlock(j.block);
+        if (!b || b.offset !== off) throw new SvError("format");
+        size = +j.size;
+        if (!(size >= 0) || size > BR_MAX) throw new SvError("toolarge");
+        parts.push(b.data.slice());
+        off += b.data.length;
+        if (off >= size || !b.data.length) return parts;
+        return step();
+      });
+    }
+    return step();
+  }
+
+  // DLNA folders: a song's ii is "<folder>|<key>".
+  function dlSong(sh, folder, s) {
+    var k = s && typeof s.key === "string" && BR_KEY_RE.test(s.key) ? s.key : "";
+    var f = idStr(folder, 400);
+    if (!k || !f) return null;
+    var ii = f + "|" + k;
+    var r = { k: key(sh, ii), s: "sv", sh: sh, ii: ii, t: str(s.title) || "?", a: str(s.artist) };
+    if (str(s.album)) r.al = str(s.album);
+    if (+s.duration > 0) r.d = Math.round(+s.duration);
+    var o = C.normRef(r);
+    if (o && +s.track > 0 && +s.track < 1000) o.n = Math.round(+s.track);
+    return o;
+  }
+  function dlFolder(sh, folder, pages) {
+    var dirs = [], songs = [], seen = {};
+    pages.forEach(function (j) {
+      arr(j && j.folders).forEach(function (f) {
+        var id = idStr(f && f.id, 400);
+        if (!id || seen["d" + id]) return;
+        seen["d" + id] = 1;
+        dirs.push({ p: id, n: str(f.name, 120) || "?", c: +f.count > 0 ? Math.round(+f.count) : 0 });
+      });
+      arr(j && j.songs).forEach(function (s) { var o = dlSong(sh, folder, s); if (o && !seen["s" + o.ii]) { seen["s" + o.ii] = 1; songs.push(o); } });
+    });
+    return { dirs: dirs, lists: [], songs: songs };
+  }
+  function dlSplit(ii) {
+    var i = String(ii || "").lastIndexOf("|");
+    var k = i > 0 ? ii.slice(i + 1) : "";
+    return BR_KEY_RE.test(k) ? { folder: ii.slice(0, i), key: k } : null;
+  }
+  function dlBrowse(srv, folder) {
+    var pages = [], start = 0;
+    function step() {
+      return brCall("media", { op: "mediaBrowse", server: srv.ud, object: folder, start: start, count: 500 }, 30000).then(function (j) {
+        pages.push(j);
+        var got = arr(j.folders).length + arr(j.songs).length;
+        start += got;
+        if (got && start < +j.total && start < 3000) return step();
+        return pages;
+      });
+    }
+    return step();
+  }
+
+  // Audio CDs. The MusicBrainz disc id (SHA-1 of the table of
+  // contents): https://musicbrainz.org/doc/Disc_ID_Calculation
+  function cdAudio(toc) {
+    var tr = arr(toc && toc.tracks).filter(function (t) { return t && +t.n >= 1 && +t.n <= 99 && t.audio === true && +t.sectors > 0; });
+    tr.sort(function (a, b) { return a.n - b.n; });
+    return tr;
+  }
+  function cdTocString(toc) {
+    var tr = cdAudio(toc);
+    if (!tr.length) return null;
+    var all = arr(toc.tracks), last = tr[tr.length - 1];
+    var after = all.filter(function (t) { return t && +t.n === +last.n + 1; })[0];
+    // An enhanced CD: the audio session ends 11400 sectors before the data track.
+    var lead = after && after.audio !== true ? +after.start - 11400 : +toc.leadout;
+    if (!(lead > +last.start)) lead = +last.start + +last.sectors;
+    return { first: +tr[0].n, last: +last.n, lead: lead + 150, offs: tr.map(function (t) { return { n: +t.n, o: +t.start + 150 }; }) };
+  }
+  function hex2(n, w) { var s = (n >>> 0).toString(16).toUpperCase(); while (s.length < w) s = "0" + s; return s; }
+  function sha1(bytes) {
+    var h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
+    var l = bytes.length, n = ((l + 8) >> 6) + 1, wds = new Array(n * 16).fill(0), i;
+    for (i = 0; i < l; i++) wds[i >> 2] |= bytes[i] << (24 - (i % 4) * 8);
+    wds[i >> 2] |= 0x80 << (24 - (i % 4) * 8);
+    wds[n * 16 - 1] = l * 8;
+    var w = new Array(80);
+    for (var b = 0; b < wds.length; b += 16) {
+      var a = h0, bb = h1, c = h2, d = h3, e = h4;
+      for (i = 0; i < 80; i++) {
+        w[i] = i < 16 ? wds[b + i] | 0 : (function (x) { return (x << 1) | (x >>> 31); })(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]);
+        var f = i < 20 ? (bb & c) | (~bb & d) : i < 40 ? bb ^ c ^ d : i < 60 ? (bb & c) | (bb & d) | (c & d) : bb ^ c ^ d;
+        var k = i < 20 ? 0x5A827999 : i < 40 ? 0x6ED9EBA1 : i < 60 ? 0x8F1BBCDC : 0xCA62C1D6;
+        var t = (((a << 5) | (a >>> 27)) + f + e + k + w[i]) | 0;
+        e = d; d = c; c = (bb << 30) | (bb >>> 2); bb = a; a = t;
+      }
+      h0 = (h0 + a) | 0; h1 = (h1 + bb) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0; h4 = (h4 + e) | 0;
+    }
+    var out = [];
+    [h0, h1, h2, h3, h4].forEach(function (h) { out.push((h >>> 24) & 255, (h >>> 16) & 255, (h >>> 8) & 255, h & 255); });
+    return out;
+  }
+  function discId(toc) {
+    var t = cdTocString(toc);
+    if (!t) return "";
+    var s = hex2(t.first, 2) + hex2(t.last, 2) + hex2(t.lead, 8), offs = {};
+    t.offs.forEach(function (x) { offs[x.n] = x.o; });
+    for (var i = 1; i <= 99; i++) s += hex2(offs[i] || 0, 8);
+    var d = sha1(utf8Bytes(s)), bin = "";
+    for (var j = 0; j < d.length; j++) bin += String.fromCharCode(d[j]);
+    var b = typeof root.btoa === "function" ? root.btoa(bin) : Buffer.from(bin, "binary").toString("base64");
+    return b.replace(/\+/g, ".").replace(/\//g, "_").replace(/=/g, "-");
+  }
+  // The MusicBrainz lookup address (the toc finds near matches too).
+  function cdLookupUrl(toc) {
+    var id = discId(toc), t = cdTocString(toc);
+    if (!id) return "";
+    var tocQ = [t.first, t.last, t.lead].concat(t.offs.map(function (x) { return x.o; })).join("+");
+    return "https://musicbrainz.org/ws/2/discid/" + enc(id) + "?inc=recordings+artist-credits&cdstubs=no&fmt=json&toc=" + tocQ;
+  }
+  function credit(ac) { return arr(ac).map(function (c) { return str(c && c.name, 120) + (c && typeof c.joinphrase === "string" ? c.joinphrase : ""); }).join("").trim(); }
+  // MusicBrainz answer → { album, artist, year, titles: { n: { t, a } } } or null
+  function cdParse(j, id) {
+    var rel = arr(j && j.releases)[0];
+    if (!rel) return null;
+    var media = arr(rel.media), m = media.filter(function (x) { return arr(x && x.discs).some(function (d) { return d && d.id === id; }); })[0] || media[0];
+    var out = { album: str(rel.title, 200), artist: credit(rel["artist-credit"]), year: 0, titles: {} };
+    var y = /^(\d{4})/.exec(String(rel.date || ""));
+    if (y) out.year = +y[1];
+    arr(m && m.tracks).forEach(function (t) {
+      var n = +t.position || +t.number;
+      if (n >= 1 && n <= 99) out.titles[n] = { t: str(t.title || (t.recording && t.recording.title), 200), a: credit(t["artist-credit"]) || out.artist };
+    });
+    return out;
+  }
+  function cdSong(sh, drive, id, n, meta, secs) {
+    var ii = drive + "|" + n + "|" + id, m = meta && meta.titles[n];
+    var r = { k: key(sh, ii), s: "sv", sh: sh, ii: ii, t: (m && m.t) || "CD " + (n < 10 ? "0" : "") + n, a: (m && m.a) || (meta && meta.artist) || "" };
+    if (meta && meta.album) r.al = meta.album;
+    if (secs > 0) r.d = Math.round(secs);
+    var o = C.normRef(r);
+    if (o) o.n = n;
+    return o;
+  }
+  function cdSplit(ii) {
+    var m = /^(cd:[\x20-\x7e]{1,250})\|(\d{1,2})\|([A-Za-z0-9._-]{28})$/.exec(String(ii || ""));
+    return m ? { drive: m[1], n: +m[2], id: m[3] } : null;
+  }
+  var cdMeta = {};
+  function cdDisc(sh, drive) {
+    return brCall("cd", { op: "cdToc", drive: drive }, 30000).then(function (toc) {
+      var id = discId(toc), u = cdLookupUrl(toc);
+      if (!id) throw new SvError("nodisc");
+      var look = cdMeta[id] ? Promise.resolve(cdMeta[id]) : json(u, { headers: { Accept: "application/json" } }).then(function (j) {
+        var r = cdParse(j, id);
+        if (r) cdMeta[id] = r;
+        return r;
+      }, function () { return null; });
+      return look.then(function (meta) {
+        var songs = cdAudio(toc).map(function (t) { return cdSong(sh, drive, id, +t.n, meta, +t.seconds || +t.sectors / 75); }).filter(Boolean);
+        return { dirs: [], lists: [], songs: songs, cd: { drive: drive, id: id, album: (meta && meta.album) || "", artist: (meta && meta.artist) || "", year: (meta && meta.year) || 0 } };
+      });
+    });
+  }
+  // 16-bit stereo 44.1 kHz PCM → a WAV file, with RIFF INFO tags (UTF-8).
+  function wavHead(bytes, tags) {
+    var info = [];
+    [["INAM", tags && tags.t], ["IART", tags && tags.a], ["IPRD", tags && tags.al], ["ITRK", tags && tags.n ? String(tags.n) : ""],
+      ["ICRD", tags && tags.y ? String(tags.y) : ""]].forEach(function (p) {
+      var v = p[1] ? utf8Bytes(String(p[1]).slice(0, 200)) : null;
+      if (v && v.length) info.push({ id: p[0], v: v });
+    });
+    var infoLen = info.length ? 4 + info.reduce(function (s, x) { var l = x.v.length + 1; return s + 8 + l + (l & 1); }, 0) : 0;
+    var head = new Uint8Array(12 + 24 + (infoLen ? 8 + infoLen : 0) + 8), dv = new DataView(head.buffer), o = 0;
+    function tag(s) { for (var i = 0; i < 4; i++) head[o++] = s.charCodeAt(i); }
+    function u32(v) { dv.setUint32(o, v, true); o += 4; }
+    function u16(v) { dv.setUint16(o, v, true); o += 2; }
+    tag("RIFF"); u32(head.length - 8 + bytes); tag("WAVE");
+    tag("fmt "); u32(16); u16(1); u16(2); u32(44100); u32(44100 * 4); u16(4); u16(16);
+    if (infoLen) {
+      tag("LIST"); u32(infoLen); tag("INFO");
+      info.forEach(function (x) {
+        var l = x.v.length + 1;
+        tag(x.id); u32(l); head.set(x.v, o); o += l + (l & 1);
+      });
+    }
+    tag("data"); u32(bytes);
+    return head;
+  }
+  function cdWav(sh, ii, tags) {
+    var c = cdSplit(ii);
+    if (!c) return Promise.reject(new SvError("notfound"));
+    return brCall("cd", { op: "cdToc", drive: c.drive }, 30000).then(function (toc) {
+      if (discId(toc) !== c.id) throw new SvError("otherdisc");
+      return brReadAll("cd", { op: "cdRead", drive: c.drive, track: c.n });
+    }).then(function (parts) {
+      var n = parts.reduce(function (s, p) { return s + p.length; }, 0);
+      return new root.Blob([wavHead(n, tags)].concat(parts), { type: "audio/wav" });
+    });
+  }
+
   // ---------- 9. Network + drivers ----------
   function req(url, o) {
     o = o || {};
@@ -738,6 +1177,116 @@
       source: function (srv, sec, item) { return Promise.resolve(srv.b + "/api/v1/listen/" + enc(item.ii) + "/" + (sec && sec.tok ? "?" + qs({ token: sec.tok }) : "")); },
       cover: function (srv, sec, ca) { return /^https?:\/\//i.test(ca) ? ca : srv.b + ca; }
     },
+    plex: {
+      // f.tok = the chosen server's access token (from plexServers).
+      connect: function (srv, f) {
+        var sec = { tok: String(f.tok || "") };
+        if (!/^[A-Za-z0-9_-]{8,200}$/.test(sec.tok)) return Promise.reject(new SvError("auth"));
+        return json(pxUrl(srv, sec, "/library/sections"), { headers: pxHead() }).then(function (j) {
+          var s = pxSections(j);
+          if (!s.length) throw new SvError("nomusic");
+          srv.sec = s[0];
+          return sec;
+        });
+      },
+      albums: function (srv, sec, page) {
+        var start = (page - 1) * PAGE;
+        return json(pxUrl(srv, sec, "/library/sections/" + srv.sec + "/all", { type: 9, sort: "addedAt:desc", "X-Plex-Container-Start": start, "X-Plex-Container-Size": PAGE }), { headers: pxHead() })
+          .then(function (j) { return pxPage(j, start, pxAlbum); });
+      },
+      album: function (srv, sec, id) {
+        return Promise.all([
+          json(pxUrl(srv, sec, "/library/metadata/" + enc(id)), { headers: pxHead() }),
+          json(pxUrl(srv, sec, "/library/metadata/" + enc(id) + "/children"), { headers: pxHead() })
+        ]).then(function (r) { return { album: pxAlbum(pxMeta(r[0])[0]), tracks: pxMeta(r[1]).map(function (x) { return pxSong(srv.id, x); }).filter(Boolean) }; });
+      },
+      artists: function (srv, sec, page) {
+        var start = (page - 1) * 100;
+        return json(pxUrl(srv, sec, "/library/sections/" + srv.sec + "/all", { type: 8, sort: "titleSort", "X-Plex-Container-Start": start, "X-Plex-Container-Size": 100 }), { headers: pxHead() })
+          .then(function (j) { return pxPage(j, start, pxArtist); });
+      },
+      artist: function (srv, sec, id) {
+        return Promise.all([
+          json(pxUrl(srv, sec, "/library/metadata/" + enc(id)), { headers: pxHead() }),
+          json(pxUrl(srv, sec, "/library/metadata/" + enc(id) + "/children"), { headers: pxHead() })
+        ]).then(function (r) { return { artist: pxArtist(pxMeta(r[0])[0]), albums: pxMeta(r[1]).map(pxAlbum).filter(Boolean), tracks: [] }; });
+      },
+      playlists: function (srv, sec) {
+        return json(pxUrl(srv, sec, "/playlists", { playlistType: "audio" }), { headers: pxHead() }).then(function (j) {
+          return { list: pxMeta(j).map(function (p) { var id = pxKey(p && p.ratingKey); return id ? { id: id, n: str(p.title) || "?", c: +p.leafCount || 0, ca: "" } : null; }).filter(Boolean), more: false };
+        });
+      },
+      playlist: function (srv, sec, id) {
+        return json(pxUrl(srv, sec, "/playlists/" + enc(id) + "/items"), { headers: pxHead() })
+          .then(function (j) { return { pl: { id: id, n: "" }, tracks: pxMeta(j).map(function (x) { return pxSong(srv.id, x); }).filter(Boolean) }; });
+      },
+      search: function (srv, sec, q) {
+        return json(pxUrl(srv, sec, "/hubs/search", { query: q, limit: 20, sectionId: srv.sec }), { headers: pxHead() }).then(function (j) {
+          var out = { songs: [], albums: [], artists: [] };
+          arr(j && j.MediaContainer && j.MediaContainer.Hub).forEach(function (h) {
+            var m = arr(h && h.Metadata);
+            if (h.type === "track") out.songs = m.map(function (x) { return pxSong(srv.id, x); }).filter(Boolean);
+            else if (h.type === "album") out.albums = m.map(pxAlbum).filter(Boolean);
+            else if (h.type === "artist") out.artists = m.map(pxArtist).filter(Boolean);
+          });
+          return out;
+        });
+      },
+      random: function (srv, sec) {
+        return json(pxUrl(srv, sec, "/library/sections/" + srv.sec + "/all", { type: 10, sort: "random", "X-Plex-Container-Size": 50 }), { headers: pxHead() })
+          .then(function (j) { return { list: pxMeta(j).map(function (x) { return pxSong(srv.id, x); }).filter(Boolean), more: false }; });
+      },
+      // The song's file as the server keeps it (the token in the address,
+      // to the person's own server only).
+      source: function (srv, sec, item) {
+        return json(pxUrl(srv, sec, "/library/metadata/" + enc(item.ii)), { headers: pxHead() }).then(function (j) {
+          var part = arr(arr((pxMeta(j)[0] || {}).Media)[0] && arr(pxMeta(j)[0].Media)[0].Part)[0];
+          var k = part && typeof part.key === "string" && /^\/library\/parts\/[A-Za-z0-9\/_.%-]{1,300}$/.test(part.key) ? part.key : "";
+          if (!k) throw new SvError("notfound");
+          return pxUrl(srv, sec, k);
+        });
+      },
+      cover: function (srv, sec, ca) { return pxUrl(srv, sec, "/photo/:/transcode", { width: 300, height: 300, minSize: 1, url: ca }); }
+    },
+    dlna: {
+      // The server must answer the bridge now.
+      connect: function (srv) {
+        return bridge.mediaServers(false).then(function (l) {
+          if (!l.some(function (x) { return x.id === srv.ud; })) throw new SvError("nodlna");
+          return {};
+        });
+      },
+      folder: function (srv, sec, dir) {
+        var f = !dir || dir === "/" ? "0" : dir;
+        return dlBrowse(srv, f).then(function (pages) { return dlFolder(srv.id, f, pages); });
+      },
+      // Read through the bridge, played from memory. After a bridge
+      // restart the key is unknown until its folder is listed again.
+      source: function (srv, sec, item) {
+        var x = dlSplit(item.ii);
+        if (!x) return Promise.reject(new SvError("notfound"));
+        var read = function () { return brReadAll("media", { op: "mediaRead", key: x.key }); };
+        return read().then(null, function (e) {
+          if (!e || e.code !== "notfound") throw e;
+          return dlBrowse(srv, x.folder).then(read);
+        }).then(function (parts) { return new root.Blob(parts); });
+      }
+    },
+    cd: {
+      connect: function () { return bridge.cdDrives().then(function () { return {}; }); },
+      // "/" lists the drives (one drive: its disc at once); a drive id lists its disc.
+      folder: function (srv, sec, dir) {
+        if (dir && dir !== "/") {
+          if (!CD_RE.test(dir)) return Promise.reject(new SvError("notfound"));
+          return cdDisc(srv.id, dir);
+        }
+        return bridge.cdDrives().then(function (l) {
+          if (l.length === 1 && l[0].disc) return cdDisc(srv.id, l[0].id);
+          return { dirs: l.map(function (d) { return { p: d.id, n: d.name, c: 0, empty: !d.disc }; }), lists: [], songs: [] };
+        });
+      },
+      source: function (srv, sec, item) { return cdWav(srv.id, item.ii, { t: item.t, a: item.a, al: item.al, n: item.n }); }
+    },
     webdav: {
       connect: function (srv, f) {
         var sec = { au: b64(f.us + ":" + f.pw) };
@@ -786,7 +1335,7 @@
     var srv = get(id);
     if (!srv) return Promise.reject(new SvError("gone"));
     return secretOf(id).then(function (sec) {
-      if (srv.ty !== "dropbox" && srv.ty !== "funkwhale" && !sec) throw new SvError("auth");
+      if (!noAddr(srv.ty) && srv.ty !== "funkwhale" && !sec) throw new SvError("auth");
       return fn(srv, sec || {}, DRV[srv.ty]);
     });
   }
@@ -796,14 +1345,19 @@
   function connect(form, pageProto) {
     var ty = form && form.ty;
     if (!TYPES[ty]) return Promise.reject(new SvError("type"));
-    var b = ty === "dropbox" ? "" : normBase(ty, form.b);
-    if (ty !== "dropbox" && !b) return Promise.reject(new SvError("address"));
-    if (ty !== "dropbox" && !allowedBase(b, pageProto || (root.location && root.location.protocol))) return Promise.reject(new SvError("http-only"));
+    var b = noAddr(ty) ? "" : normBase(ty, form.b);
+    if (ty === "dlna" && !UPNP_RE.test(form.ud || "")) return Promise.reject(new SvError("noserver"));
+    if (!noAddr(ty) && !b) return Promise.reject(new SvError("address"));
+    if (!noAddr(ty) && !allowedBase(b, pageProto || (root.location && root.location.protocol))) return Promise.reject(new SvError("http-only"));
     var us = str(form.us, 120);
     if ((ty === "subsonic" || ty === "jellyfin" || ty === "webdav") && (!us || !form.pw)) return Promise.reject(new SvError("login"));
     var dir = normDir(form.dir);
-    var srv = { id: serverId(ty, ty === "dropbox" ? "dropbox" + dir.toLowerCase() : b, us), ty: ty, n: str(form.n, 60) || TYPES[ty].name, b: b, us: us, add: Date.now() };
+    // A Plex server keeps its id when Music reaches it by another address.
+    var where = ty === "dropbox" ? "dropbox" + dir.toLowerCase() : ty === "plex" && idStr(form.mid, 100) ? "plex:" + form.mid :
+      ty === "dlna" ? form.ud : ty === "cd" ? "cd" : b;
+    var srv = { id: serverId(ty, where, us), ty: ty, n: str(form.n, 60) || TYPES[ty].name, b: b, us: us, add: Date.now() };
     if (ty === "webdav" || ty === "dropbox") srv.dir = dir;
+    if (ty === "dlna") srv.ud = form.ud;
     return DRV[ty].connect(srv, { us: us, pw: String(form.pw || ""), tok: form.tok }).then(function (sec) {
       var save = function () {
         var l = servers().filter(function (s) { return s.id !== srv.id; });
@@ -847,7 +1401,7 @@
   function coverUrl(r) {
     if (!r || r.s !== "sv" || !r.ca) return "";
     var srv = get(r.sh);
-    if (!srv || !DRV[srv.ty].cover || (srv.ty === "subsonic" && !secrets[srv.id])) return "";
+    if (!srv || !DRV[srv.ty].cover || ((srv.ty === "subsonic" || srv.ty === "plex") && !secrets[srv.id])) return "";
     return DRV[srv.ty].cover(srv, secrets[srv.id] || {}, r.ca);
   }
   function albumCover(sid, ca) { return ca ? coverUrl({ s: "sv", sh: sid, ca: ca }) : ""; }
@@ -861,15 +1415,20 @@
   } catch (e) {}
 
   var api = {
-    VERSION: "1.0.0", TYPES: TYPES, PAGE: PAGE, SvError: SvError,
+    VERSION: "1.2.0", TYPES: TYPES, PAGE: PAGE, SvError: SvError,
     md5: md5, b64: b64, normBase: normBase, allowedBase: allowedBase, serverId: serverId, normServer: normServer, normDir: normDir,
     ssToken: ssToken, ssUrl: ssUrl, ssCheck: ssCheck, ssSong: ssSong, ssParseAlbums: ssParseAlbums, ssParseAlbum: ssParseAlbum,
     ssParseArtists: ssParseArtists, ssParseArtist: ssParseArtist, ssParseSearch: ssParseSearch, ssParsePlaylists: ssParsePlaylists,
     ssParsePlaylist: ssParsePlaylist, ssParseSongs: ssParseSongs,
     jfAuthHeader: jfAuthHeader, jfSong: jfSong, jfAlbum: jfAlbum, jfArtist: jfArtist,
     fwSong: fwSong, fwAlbum: fwAlbum, fwArtist: fwArtist, fwArtistOf: fwArtistOf,
+    pxSong: pxSong, pxAlbum: pxAlbum, pxArtist: pxArtist, pxSections: pxSections, pxUrl: pxUrl, plexParseResources: plexParseResources,
+    plexPin: plexPin, plexPinToken: plexPinToken, plexServers: plexServers, plexReach: plexReach, fwPods: fwPods, fwPodsUrl: FW_PODS,
     davParse: davParse, davFolder: davFolder, fileSong: fileSong, dbxParse: dbxParse, encPath: encPath,
     parsePlaylist: parsePlaylist, linkRef: linkRef, feedSongs: feedSongs, absUrl: absUrl, AUDIO_RE: AUDIO_RE, LIST_RE: LIST_RE,
+    bridge: bridge, brBlock: brBlock, dlServers: dlServers, cdDrives: cdDrives, dlSong: dlSong, dlFolder: dlFolder, dlSplit: dlSplit,
+    discId: discId, cdTocString: cdTocString, cdLookupUrl: cdLookupUrl, cdParse: cdParse, cdSong: cdSong, cdSplit: cdSplit, wavHead: wavHead, sha1: sha1,
+    cdWav: cdWav, noAddr: noAddr,
     drivers: DRV,
     servers: servers, get: get, has: has, reload: reload, ready: ready, connect: connect, remove: remove, rename: rename,
     call: call, source: source, coverUrl: coverUrl, albumCover: albumCover, fileText: fileText

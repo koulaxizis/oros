@@ -37,12 +37,10 @@
   // fetches this one on first need (orosI18n.ensure); until then English.
   var HS = {
     en: {
-      "host.full": "Storage is full: podcast changes were not saved.",
-      "host.pause": "Pause: {t}", "host.play": "Play: {t}"
+      "host.full": "Storage is full: podcast changes were not saved."
     },
     el: {
-      "host.full": "Ο χώρος αποθήκευσης γέμισε: τα podcasts δεν αποθηκεύτηκαν.",
-      "host.pause": "Παύση: {t}", "host.play": "Αναπαραγωγή: {t}"
+      "host.full": "Ο χώρος αποθήκευσης γέμισε: τα podcasts δεν αποθηκεύτηκαν."
     }
   };
   function hlang() {
@@ -287,7 +285,8 @@
     fxLoopStop();
     cur = null; local.cur = "";
     saveLocal(true);
-    try { if (w.navigator.mediaSession) w.navigator.mediaSession.metadata = null; } catch (e) {}
+    try { if (w.navigator.mediaSession && w.__orosMediaOwner === "podcasts") w.navigator.mediaSession.metadata = null; } catch (e) {}
+    msState("none");
     host.notify("stop");
   }
 
@@ -398,7 +397,23 @@
   // which only read sound that is already wired and never reload an
   // episode.
   var vizOn = false, vizWall = false, vizPass = {}, vizF = null, vizW = null;
-  function fxWanted() { return !!(vizOn || C.prefOf(data, "sil") || C.prefOf(data, "vb")); }
+  function fxWanted() { return !!(vizOn || C.prefOf(data, "sil") || C.prefOf(data, "vb") || eqGains()); }
+  // AUDIO-1 K5: the equalizer of Music (its sound settings, this
+  // device) plays on episodes too, where the audio may be read (as for
+  // the effects above). The ten filters sit last, before the speakers,
+  // with Music's preamp so nothing clips. → gains, or null when off.
+  function eqGains() {
+    var M = w.OrosMusicCore, o = null;
+    if (!M || typeof M.normSound !== "function") return null;
+    try { o = M.normSound(JSON.parse(w.localStorage.getItem("oros-music-sound") || "null")); } catch (e) { return null; }
+    return o.eq.on && o.eq.g.some(function (x) { return x !== 0; }) ? o.eq.g : null;
+  }
+  function fxPaintEq() {
+    if (!fx.eq) return;
+    var g = eqGains(), M = w.OrosMusicCore;
+    fx.eq.forEach(function (f, i) { f.gain.value = g ? +g[i] || 0 : 0; });
+    fx.eqPre.gain.value = g && M ? Math.pow(10, M.eqPreamp(g) / 20) : 1;
+  }
   function vizSet(on, who) {
     if (who === "wall" || who === "widget") {
       if (on) vizPass[who] = 1; else delete vizPass[who];
@@ -442,7 +457,20 @@
         var comp = ctx.createDynamicsCompressor();
         comp.threshold.value = -30; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
         var gain = ctx.createGain(); gain.gain.value = 1.7;
-        hp.connect(eq); eq.connect(comp); comp.connect(gain); gain.connect(ctx.destination);
+        // AUDIO-1 K5: preamp → ten bands (Music's EQ_HZ) → speakers.
+        fx.eqPre = ctx.createGain();
+        var M = w.OrosMusicCore, hz = M && M.EQ_HZ ? M.EQ_HZ : [];
+        fx.eq = hz.map(function (f0, i) {
+          var f = ctx.createBiquadFilter();
+          f.type = i === 0 ? "lowshelf" : i === hz.length - 1 ? "highshelf" : "peaking";
+          f.frequency.value = f0; f.Q.value = 1.1;
+          return f;
+        });
+        var last = fx.eqPre;
+        fx.eq.forEach(function (f) { last.connect(f); last = f; });
+        last.connect(ctx.destination);
+        fxPaintEq();
+        hp.connect(eq); eq.connect(comp); comp.connect(gain); gain.connect(fx.eqPre);
         fx.chain = hp;
       }
       fx.el = audio;
@@ -459,7 +487,7 @@
     try { fx.src.disconnect(); } catch (e) {}
     try {
       fx.src.connect(fx.an);
-      fx.src.connect(vb ? fx.chain : fx.ctx.destination);
+      fx.src.connect(vb ? fx.chain : fx.eqPre);
     } catch (e) {}
   }
   // A new, plain element in place of a wired one (same attributes,
@@ -629,51 +657,78 @@
         position: Math.min(audio.currentTime || 0, audio.duration) });
     } catch (e) {}
   }
-  (function () {
+  // AUDIO-1 K2: every action, taken back on each play (Music and Radio
+  // set their own when they start); w.__orosMediaOwner says whose they are.
+  function handlers() {
     var ms = w.navigator.mediaSession;
     if (!ms) return;
+    w.__orosMediaOwner = "podcasts";
     var set = function (a, fn) { try { ms.setActionHandler(a, fn); } catch (e) {} };
     set("play", function () { play(); });
     set("pause", pause);
+    set("stop", stop);
     set("seekbackward", function (d) { seekBy(-((d && d.seekOffset) || C.prefOf(data, "back"))); });
     set("seekforward", function (d) { seekBy((d && d.seekOffset) || C.prefOf(data, "fwd")); });
     set("seekto", function (d) { if (d && typeof d.seekTime === "number") seekTo(d.seekTime); });
+    // previous: back to the start of the episode (an episode has no
+    // "previous song"; a second press there does nothing more)
+    set("previoustrack", function () { if (cur) seekTo(0); });
     set("nexttrack", function () {
       if (!cur) return;
       var next = C.queueNext(data, cur.id);
       if (next && local.meta[next]) load(local.meta[next], undefined, true);
     });
-  })();
+    media();
+    posState();
+  }
+  function msState(st) {
+    var ms = w.navigator.mediaSession;
+    if (!ms || w.__orosMediaOwner !== "podcasts") return;
+    try { ms.playbackState = st; } catch (e) {}
+  }
+  on("play", handlers);
+  on("playing", function () { msState("playing"); });
+  on("pause", function () { if (!loading) msState(cur ? "paused" : "none"); });
 
-  // ---------- Tray chip ----------
-  var ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ' +
-    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/>' +
-    '<path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  // ---------- Now playing chip (AUDIO-1 K3) ----------
+  // One chip for Music, Radio and Podcasts (nowplaying.js); the episode
+  // shows there while one is loaded. Previous goes back to the start of
+  // the episode, next plays the next one in Up next (as the media keys).
+  var npOn = false;
+  function npNext() {
+    if (!cur) return "";
+    var next = C.queueNext(data, cur.id);
+    return next && local.meta[next] ? next : "";
+  }
+  function npState() {
+    if (!cur) return null;
+    var dur = isFinite(audio.duration) && audio.duration ? audio.duration : (cur.dur || 0);
+    return {
+      title: cur.title || "", sub: cur.show || "",
+      playing: !audio.paused, err: !!flags.error,
+      pos: audio.currentTime || 0, dur: dur,
+      canPrev: true, canNext: !!npNext(),
+      vol: typeof audio.volume === "number" ? audio.volume : null
+    };
+  }
   function chip() {
-    var el = doc.getElementById("pc-tray-chip");
-    var bar = doc.querySelector(".bar-right");
-    if (!cur || !bar) { if (el) el.remove(); return; }
-    if (!doc.getElementById("pc-host-css")) {
-      var st = doc.createElement("style");
-      st.id = "pc-host-css";
-      st.textContent = "#pc-tray-chip{display:inline-flex;align-items:center;min-height:44px;background:transparent;" +
-        "border:none;color:var(--text-dim);padding:0 10px;cursor:pointer}#pc-tray-chip[data-state=on]{color:var(--accent)}" +
-        "#pc-tray-chip[data-state=err]{color:var(--danger)}";
-      doc.head.appendChild(st);
+    var NP = w.orosNowPlaying;
+    if (!NP) return;
+    if (!npOn) {
+      npOn = true;
+      NP.add({
+        id: "podcasts",
+        state: npState,
+        toggle: function () { if (!cur) return; if (audio.paused) play(); else pause(); },
+        prev: function () { if (cur) seekTo(0); },
+        next: function () { var n = npNext(); if (n) load(local.meta[n], undefined, true); },
+        stop: stop,
+        seek: seekTo,
+        setVol: function (v) { try { audio.volume = Math.max(0, Math.min(1, +v || 0)); } catch (e) {} }
+      });
+      return;
     }
-    if (!el) {
-      el = doc.createElement("button");
-      el.id = "pc-tray-chip";
-      el.type = "button";
-      el.innerHTML = ICON;                    // constant markup, no data in it
-      el.addEventListener("click", function (e) { e.stopPropagation(); if (audio.paused) play(); else pause(); });
-      bar.insertBefore(el, doc.getElementById("rx-tray-chip") || doc.getElementById("btn-lang"));
-    }
-    var on = !audio.paused, err = !!flags.error;
-    var title = ht(on ? "host.pause" : "host.play", { t: cur.title + " · " + cur.show });
-    el.setAttribute("data-state", err ? "err" : on ? "on" : "off");
-    el.title = title;                         // property: plain text, safe
-    el.setAttribute("aria-label", title);
+    NP.changed();
   }
 
   // ---------- Notifications ----------
@@ -772,6 +827,8 @@
     }
   };
   host.api = {
+    // AUDIO-1 K5: Music's equalizer changed (music/host.js setSound).
+    eqSync: function () { fxPaintEq(); fxSync(); },
     data: function () { return data; },
     mutate: mutate,
     // Episode details for the queue (so it plays on with the window closed).

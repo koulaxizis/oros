@@ -60,6 +60,7 @@ async function main() {
     const found = [];
     const add = (kind, detail) => found.push({ app: app.id, kind: "mt-" + kind, detail: QA.norm(detail || "") });
     const other = app.id === "calculator" ? "notes" : "calculator";
+    const host = app.alias || app.id;   // AUDIO-1: a page alias lives in its host's frame
     const ctx = await QA.newContext(browser, 1280, "en");
     await ctx.addInitScript(CAPTURE);
     const page = await ctx.newPage();
@@ -90,8 +91,8 @@ async function main() {
       await page.evaluate((id) => window.__orosOpenApp(id), other);
       await page.waitForTimeout(1500);
       let fr = await page.evaluate(framesProbe);
-      const mineNow = fr.filter((f) => f.app === app.id);
-      if (leave.has(app.id)) {
+      const mineNow = fr.filter((f) => f.app === host);
+      if (leave.has(host)) {
         if (mineNow.length) add("hidden", "close-on-leave app still alive");
       } else if (mineNow.length !== 1) {
         add("hidden", "no hidden frame (" + fr.length + " frames)");
@@ -108,7 +109,7 @@ async function main() {
           if (!b) return "no beside button";
           b.click();
           return "";
-        }, app.id);
+        }, host);
         if (!split) {
           await page.waitForTimeout(700);   // the app lays itself out at half width
           split = await page.evaluate((id) => {
@@ -119,7 +120,7 @@ async function main() {
             document.querySelector("#mt-divider .mt-unsplit").click();
             const g = document.querySelector('#oros-running iframe[data-oros-app="' + id + '"]');
             return st || (g && g.style.display === "none" ? "" : "not back in the background after side by side");
-          }, app.id);
+          }, host);
         }
         if (split) add("split", split);
         for (const name of names) {
@@ -130,11 +131,11 @@ async function main() {
       }
 
       await page.evaluate((id) => window.__orosOpenApp(id), app.id);
-      await page.waitForTimeout(leave.has(app.id) ? 2200 : 900);
+      await page.waitForTimeout(leave.has(host) ? 2200 : 900);
       fr = await page.evaluate(framesProbe);
       const front = fr.find((f) => f.front);
       if (!front) add("back", "no front frame");
-      else if (!leave.has(app.id)) {
+      else if (!leave.has(host)) {
         if (front.mark !== "m") add("back", "reloaded instead of shown again");
         if (front.display === "none" || front.vis !== "visible") add("back", "display " + front.display + ", visibilityState " + front.vis);
       }

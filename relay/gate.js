@@ -2410,7 +2410,7 @@ export function queueFor(q, now, ver, th) {
 // queued for the phone never showed): the cached older orOS a phone runs
 // before it updates did not know claude_folders_request and dropped it.
 // The orOS a queued change needs at least (verNum), 0 = any.
-const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 96800, stock_shop_sync: 96800 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.68.00
+const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98100, stock_shop_sync: 98100 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.81.00
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
 // KB-PREF: every p- ref in a Kanban call's arguments (board, column, after, card)
 export function kbRefsIn(v, out) {
@@ -2883,7 +2883,12 @@ export class GateBox {
       return;
     }
     if (typeof msg !== "string" || msg.length > GATE_LIMITS.replyBytes) {
-      try { ws.close(1009, "too big"); } catch (e) {}
+      // GATE-QUIET (relay check 2026-12-04): closing the socket here made
+      // the device reconnect and send the same too-big copy again, every
+      // ~7 s all night (60k Durable Object requests a day). The message is
+      // dropped, the socket stays, and the device is told (it shrinks the
+      // copy; a too-big answer was already cut on the device).
+      try { ws.send(JSON.stringify({ big: typeof msg === "string" ? msg.length : 0, max: GATE_LIMITS.replyBytes })); } catch (e) {}
       return;
     }
     let o;

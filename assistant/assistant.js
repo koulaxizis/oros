@@ -868,7 +868,7 @@
       "hist.more": "and {n} more",
       "hist.noMod": "that app's part of the Assistant could not be loaded",
       "hist.kbKept": "the columns were changed since, so they were kept",
-      "bg.areas": "Budget's areas", "bg.cats": "Budget's categories", "bg.xfer": "An entry becomes a transfer", "bg.bal": "Account balances", "tool.bank": "Budget: new bookings from the banks", "hist.bgKept": "the entries were changed since, so they were kept", "iv.have": "Already in Invoices", "iv.paid": "paid", "hist.ivKept": "the documents were changed since, so they were kept",
+      "bg.add": "New Budget entries", "bg.change": "A Budget entry changes", "bg.delete": "Budget entries deleted", "kb.card": "Card", "kb.subGone": "subtask removed", "bg.areas": "Budget's areas", "bg.cats": "Budget's categories", "bg.xfer": "An entry becomes a transfer", "bg.bal": "Account balances", "tool.bank": "Budget: new bookings from the banks", "hist.bgKept": "the entries were changed since, so they were kept", "iv.have": "Already in Invoices", "iv.paid": "paid", "hist.ivKept": "the documents were changed since, so they were kept",
       "hist.noStickies": "Sticky Notes is not running in this orOS window",
       "hist.k.add": "Added in {app}",
       "hist.k.change": "Changed in {app}",
@@ -1720,7 +1720,7 @@
       "hist.more": "και {n} ακόμη",
       "hist.noMod": "δεν φορτώθηκε το κομμάτι του Βοηθού για αυτή την εφαρμογή",
       "hist.kbKept": "οι στήλες άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
-      "bg.areas": "Οι τομείς του Budget", "bg.cats": "Οι κατηγορίες του Budget", "bg.xfer": "Μια εγγραφή γίνεται μεταφορά", "bg.bal": "Υπόλοιπα λογαριασμών", "tool.bank": "Budget: νέες κινήσεις από τις τράπεζες", "hist.bgKept": "οι εγγραφές άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "iv.have": "Υπάρχει ήδη στο Invoices", "iv.paid": "εξοφλημένο", "hist.ivKept": "τα παραστατικά άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
+      "bg.add": "Νέες εγγραφές στο Budget", "bg.change": "Αλλάζει μια εγγραφή του Budget", "bg.delete": "Διαγράφονται εγγραφές του Budget", "kb.card": "Κάρτα", "kb.subGone": "η υποεργασία αφαιρείται", "bg.areas": "Οι τομείς του Budget", "bg.cats": "Οι κατηγορίες του Budget", "bg.xfer": "Μια εγγραφή γίνεται μεταφορά", "bg.bal": "Υπόλοιπα λογαριασμών", "tool.bank": "Budget: νέες κινήσεις από τις τράπεζες", "hist.bgKept": "οι εγγραφές άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "iv.have": "Υπάρχει ήδη στο Invoices", "iv.paid": "εξοφλημένο", "hist.ivKept": "τα παραστατικά άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
       "hist.noStickies": "οι Σημειώσεις δεν τρέχουν σε αυτό το παράθυρο του orOS",
       "hist.k.add": "Προσθήκη: {app}",
       "hist.k.change": "Αλλαγή: {app}",
@@ -3642,6 +3642,7 @@
     if (what === "dns") {
       var du = C.dohUrl(raw, a.type), host = C.dnsName(raw);
       if (!du) return Promise.resolve(fail("url must be a host name such as noxpress.tech."));
+      if (!C.dnsAllowed(c.msgs, raw)) return Promise.resolve(fail("web_check dns looks up only a site the owner wrote (in this conversation or the routine's instructions) or one web_search returned, its www. name, or a longer name the owner wrote out in full."));
       var t0 = Date.now();
       return webFetch({ url: du, headers: { Accept: "application/dns-json" } }).then(function (r) {
         if (!r.ok) throw { why: webWhy(null, r) };
@@ -4048,6 +4049,7 @@
     if (LINE_APPS[call.name]) return lineTool(c, call.name, call.args, apps);
     if (call.name === "kanban_add_columns") return kanbanColumns(c, call.args, apps);
     if (call.name === "kanban_add_board") return kanbanColumns(c, call.args, apps, "add_board");   // KB-BOARD
+    if (call.name === "kanban_change_card") return kanbanCard(c, call.args, apps);   // GATE-PAR 2026-12-03
     if (C.BUDGET_OPS[call.name]) return budgetTool(c, call.name, call.args, apps);   // AH-3
     if (call.name === "invoices_record") return invRecordTool(c, call.args, apps);   // INV-EXT-AS
     if (call.name === "budget_refresh") return bankNow(apps);
@@ -8807,6 +8809,20 @@
         .map(function (x) { return { id: x.id, prefix: String(x.prefix || ""), kind: x.kind }; });
     } catch (e) { return null; }
   }
+  // GATE-PAR 2026-12-03: what budget_add / _change / _delete will do, in
+  // the user's words (budgetWrite's own text names only ids).
+  function bgRowSub(op, args, test) {
+    function one(e) {
+      e = e && typeof e === "object" ? e : {};
+      return [e.date, (e.kind === "income" ? "+" : e.kind === "expense" ? "−" : "") + (e.amount || ""), e.category, e.account, e.area, e.note]
+        .filter(function (v) { return typeof v === "string" && v; }).join(" · ");
+    }
+    if (op === "add" && Array.isArray(args.entries)) return args.entries.slice(0, 5).map(one).join("; ") + (args.entries.length > 5 ? "; …" : "");
+    if (op === "change") return String(args.id || "") + ": " + ["date", "amount", "category", "account", "area", "note"].filter(function (k) { return args[k] !== undefined; })
+      .map(function (k) { return k + " = " + String(args[k]).slice(0, 60); }).join(" · ");
+    if (op === "delete" && Array.isArray(args.ids)) return String(test.text || "") + " " + args.ids.slice(0, 10).join(", ") + (args.ids.length > 10 ? ", …" : "");
+    return String(test.text || "");
+  }
   function budgetTool(c, name, args, apps) {
     var G = gateCore(), app = null, op = C.BUDGET_OPS[name];
     changeApps(apps).forEach(function (x) { if (x.id === "budget") app = x; });
@@ -8816,7 +8832,7 @@
     function run() { return G.budgetWrite(op, readStore(key), args, Date.now(), txId, op === "areas" ? invSeriesHere() : undefined, (sh && sh.OrosBudgetLoans) || null); }
     var test = run();
     if (!test.ok) return Promise.resolve({ content: "Error: " + test.err + " Nothing was changed.", err: 1, ui: { k: "chgErr", app: app.name } });
-    var base = { k: "create", app: app.name, rows: [{ title: t("bg." + op), sub: String(test.text || "").slice(0, 300) }] };
+    var base = { k: "create", app: app.name, rows: [{ title: t("bg." + op), sub: bgRowSub(op, args, test).slice(0, 300) }] };
     return askCreate(app.name, base.rows, false).then(function (ok) {
       if (!ok || ok.skip[0]) { base.st = "declined"; return { content: JSON.stringify({ done: "", note: "The user did not apply it. Nothing was changed." }), ui: base }; }
       var res = run();   // again on what is stored now
@@ -8894,6 +8910,38 @@
       var o = G.bankNowText(r, Date.now());
       return { content: o.ok ? o.c : "Error: " + o.c, err: o.ok ? 0 : 1, ui: { k: "bank" } };
     }, function () { return { content: "Error: the bank update failed on the device. Nothing was read.", err: 1, ui: { k: "bank" } }; });
+  }
+  // GATE-PAR (parity run 2026-12-03): the gate's kanban_change_card with
+  // gate.js kanbanWrite "change_card" after the user's Apply on a card
+  // (the subtasks it removes listed there, as the gate's own question
+  // does); Undo with gate.js kanbanUndo.
+  function kanbanCard(c, args, apps) {
+    var G = gateCore(), app = null;
+    changeApps(apps).forEach(function (x) { if (x.id === "kanban") app = x; });
+    if (!app || !G) return Promise.resolve({ content: "Error: the user does not let the assistant change Kanban.", err: 1 });
+    args = args && typeof args === "object" && !Array.isArray(args) ? args : {};
+    return coreOf("OrosKanbanModel", "../kanban/model.js").then(function (M) {
+      var key = "oros-kanban-data";
+      var test = G.kanbanWrite(M, "change_card", readStore(key), args, Date.now(), kbId);
+      if (!test.ok) return { content: "Error: " + test.err + " Nothing was saved.", err: 1, ui: { k: "chgErr", app: app.name } };
+      var gone = Array.isArray(test.removed) ? test.removed : [];
+      var rows = [{ title: t("kb.card") + " · " + String(args.card || "").slice(0, 60), sub: String(test.text || "").slice(0, 300) }]
+        .concat(gone.slice(0, 10).map(function (x) { return { title: String(x).slice(0, 80), sub: t("kb.subGone") }; }));
+      var base = { k: "create", app: app.name, rows: rows };
+      return askCreate(app.name, rows, false).then(function (ok) {
+        if (!ok || rows.some(function (r, i) { return ok.skip[i]; })) { base.st = "declined"; return { content: JSON.stringify({ done: "", note: "The user did not apply it (all or none). Nothing was saved." }), ui: base }; }
+        var res = G.kanbanWrite(M, "change_card", readStore(key), args, Date.now(), kbId);   // again on what is stored now
+        if (!res.ok) { base.st = "failed"; base.msg = res.err; return { content: "Error: " + res.err + " Nothing was saved.", err: 1, ui: base }; }
+        if (!writeStore(key, res.data)) { base.st = "failed"; base.msg = t("chg.storage"); return { content: "Error: Kanban could not be saved on the device (storage full?). Nothing was saved.", err: 1, ui: base }; }
+        markAppDirty();
+        var uid = newId();
+        remember(uid, { app: "kanban", key: key, kb: res.undo }, { kind: "change", act: "edit", app: "kanban", name: app.name, items: [t("kb.card") + " · " + String(args.card || "")] });
+        base.st = "done";
+        base.u = uid;
+        base.added = rows.map(function (r, i) { return i; });
+        return { content: JSON.stringify({ app: "kanban", done: res.text, ids: res.ids, note: "The user applied it. They can undo it." }), ui: base };
+      });
+    }, function () { return { content: "Error: Kanban could not be loaded; try again in a moment.", err: 1 }; });
   }
   // op "add_board" (KB-BOARD): a new board, its name on the first row (unticked = nothing), then its columns
   function kanbanColumns(c, args, apps, op) {

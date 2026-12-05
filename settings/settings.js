@@ -1635,14 +1635,28 @@
           });
         }, t("n.os.bg")), { hint: t("n.os.bg.hint") }));
         if (bgNotifNote) c.appendChild(el("div", "hint", t(bgNotifNote)));
+      } else if (bgNotif && bgNotif.why) {
+        // PUSH-DESK: no Web Push here (the relay serves useoros.online),
+        // so say where reminders with orOS closed come from instead.
+        c.appendChild(row(t("n.os.bg"), el("span", "hint", t("n.os.bg." + bgNotif.why)), {}));
       }
     }
     host.appendChild(c);
   }
 
+  // The relay's and the browser's codes as words; an unknown one keeps
+  // its code after "Not available right now" (it tells what to fix).
+  function pushNoteFor(code) {
+    if (code === "denied") return "n.push.denied";
+    if (code === "unsupported" || code === "nosubscribe") return "n.push.unsupported";
+    if (code === "origin" || code === "desk") return "n.push.origin";
+    if (code === "network") return "n.push.network";
+    if (code === "rate") return "n.push.rate";
+    return "n.push.unavailable";
+  }
   function secWebPush(host) {
     var W = webPush();
-    if (!W || phone()) return;
+    if (!W || phone() || (W.local && W.local())) return;   // orOS on the computer: secComputer
     if (!pushOff) pushOff = W.onChange(function () { render(); });
     var c = card(null);
     if (!W.supported()) {
@@ -1656,7 +1670,7 @@
       pushNote = ""; pushCode = "";
       (v ? W.enable() : W.disable()).catch(function (e) {
         var code = e && e.code;
-        pushNote = code === "denied" ? "n.push.denied" : (code === "unsupported" || code === "nosubscribe") ? "n.push.unsupported" : "n.push.unavailable";
+        pushNote = pushNoteFor(code);
         pushCode = pushNote === "n.push.unavailable" && typeof code === "string" ? code.replace(/[^a-z-]/g, "").slice(0, 20) : "";
         render();
       }).then(function () { render(); });
@@ -1690,8 +1704,8 @@
         W.test(t("n.push.test.title"), t("n.push.test.body")).then(function () {
           pushNote = "n.push.test.sent"; render();
         }, function (e) {
-          pushNote = "n.push.unavailable";
-          pushCode = e && typeof e.code === "string" ? e.code.replace(/[^a-z-]/g, "").slice(0, 20) : "";
+          pushNote = pushNoteFor(e && e.code);
+          pushCode = pushNote === "n.push.unavailable" && e && typeof e.code === "string" ? e.code.replace(/[^a-z-]/g, "").slice(0, 20) : "";
           render();
         });
       })));
@@ -2778,6 +2792,8 @@
     c1.appendChild(status);
     var sgc = st !== "off" ? signalCard(y) : null;
     if (sgc) host.appendChild(sgc);
+    var hdc = heldCard(y);                    // SY-HOLD
+    if (hdc) host.appendChild(hdc);
 
     if (st === "off") {
       if (y.available) {
@@ -5858,6 +5874,27 @@
     if (keep) c.appendChild(el("p", "hint", t("y.sig.keep.hint")));
     return c;
   }
+  // SY-HOLD: apps that could not read their data on this device. Their
+  // copy here is not uploaded until the person picks one of two:
+  // the cloud's copy back here (recommended), or this device's up.
+  function heldCard(y) {
+    var list = y.held || [];
+    if (!list.length) return null;
+    var c = card(t("y.held.title"));
+    c.classList.add("danger-card");
+    c.appendChild(el("p", "hint", t("y.held.body")));
+    list.forEach(function (h) {
+      var row = el("div", "held-row");
+      row.appendChild(el("h4", null, h.label || h.name));
+      row.appendChild(el("p", "hint", t(h.why === "fell" ? "y.held.fell" : "y.held.rescue", { d: sigDate(h.at || Date.now()) })));
+      var back = h.cloud ? button(t("y.held.cloud"), "y.held.cloud:" + h.name, function () { act("sync.held.cloud", h.name); }, "primary") : null;
+      row.appendChild(actions(back,
+        confirmBtn(t("y.held.device"), t("y.held.device.confirm"), "y.held.device:" + h.name, function () { act("sync.held.device", h.name); }, h.cloud ? "danger" : "primary")));
+      row.appendChild(el("p", "hint", t(h.cloud ? "y.held.hint" : "y.held.nocloud")));
+      c.appendChild(row);
+    });
+    return c;
+  }
   function sigDate(n) {
     try {
       return new Date(n).toLocaleString(LANG === "el" ? "el-GR" : LANG === "de" ? "de-DE" : "en-GB",
@@ -6140,8 +6177,8 @@
     if (need === "textrepl") return !!textRepl();
     if (need === "a11yfx") return !!(s.a11y && s.a11y.fx);
     if (need === "a11yfine") return !!(s.a11y && s.a11y.fx && s.a11y.fine);
-    if (need === "push") return !!webPush() && !phone();
-    if (need === "deskbg") return !!(bgNotif && bgNotif.can);
+    if (need === "push") { var W = webPush(); return !!W && !phone() && !(W.local && W.local()); }
+    if (need === "deskbg") return !!(bgNotif && (bgNotif.can || bgNotif.why));
     if (need === "translate") return !!(window.orosI18n && window.orosI18n.LANGS.some(function (l) { return l.code !== "en" && l.code !== "el"; }));
     return !!s[need];
   }

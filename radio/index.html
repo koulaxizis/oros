@@ -7,8 +7,8 @@
   <script>if (window.top === window.self && (!/[?&]standalone\b/.test(location.search) || localStorage.getItem("oros-lock"))) location.replace("../?open=radio" + (location.search || location.hash ? "&app-at=" + encodeURIComponent(location.search + location.hash) : ""));</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Radio</title>
-<link rel="stylesheet" href="../fonts.css?v=9.67.02">
-<link rel="stylesheet" href="radio.css?v=9.67.02">
+<link rel="stylesheet" href="../fonts.css?v=9.80.00">
+<link rel="stylesheet" href="radio.css?v=9.80.00">
 </head>
 <body>
 <div id="rx-app">
@@ -32,6 +32,8 @@
     </div>
     <!-- FIX-5: Clear recents button -->
     <button type="button" id="rx-clear-recents" class="rx-clear-btn" style="display:none;" title="Clear recents">✕</button>
+    <!-- AUDIO-1 K4: Radio's part of the one settings page -->
+    <button type="button" id="rx-gear" class="rx-clear-btn rx-gear">⚙&#xFE0E;</button>
   </header>
 
   <!-- ===== Offline / error honesty banner ===== -->
@@ -63,12 +65,13 @@
   </footer>
 
 </div>
-<script src="../i18n.js?v=9.67.02" data-app="radio,cast"></script>
-<script src="tools.js?v=9.67.02"></script>
-<script src="../importkit.js?v=9.67.02"></script>
-<script src="import.js?v=9.67.02"></script>
-<script src="../cast.js?v=9.67.02"></script>
-<script src="radio.js?v=9.67.02"></script>
-  <script src="../pickers.js?v=9.67.02" defer></script>
+<script src="../i18n.js?v=9.80.00" data-app="radio,cast"></script>
+  <script src="../audiotabs.js?v=9.80.00"></script>
+<script src="tools.js?v=9.80.00"></script>
+<script src="../importkit.js?v=9.80.00"></script>
+<script src="import.js?v=9.80.00"></script>
+<script src="../cast.js?v=9.80.00"></script>
+<script src="radio.js?v=9.80.00"></script>
+  <script src="../pickers.js?v=9.80.00" defer></script>
 </body>
 </html>
