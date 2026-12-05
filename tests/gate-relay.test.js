@@ -900,6 +900,65 @@ test("GATE-SCREEN: Layout's work with nobody at a screen waits for one, live or 
   assert.equal((await b.st.storage.list({ prefix: "q:" })).size, 2);
 });
 
+test("LY-G6: undo_change with orOS open takes back a question still waiting in the box (book_cover kept for a screen)", async () => {
+  const w = world();
+  await newGate(w);
+  const b = w.boxes.get(ID);
+  const K = crypto.randomBytes(32), KS = b64u(K);
+  const asked = [];
+  const sock = { sent: [], closed: false, __g: { th: hex(TOK), v: 0, at: 1 }, send(x) {
+    this.sent.push(x);
+    const q = JSON.parse(x);
+    if (q.q && q.n === "_key") setTimeout(() => b.box.webSocketMessage(sock, JSON.stringify({ r: q.q, ok: true, c: KS })), 1);
+    else if (q.q && q.n === "book_cover") setTimeout(() => b.box.webSocketMessage(sock, JSON.stringify({ r: q.q, ok: false, c: "__screen" })), 1);
+    else if (q.q && q.n === "undo_change") { asked.push(q.a); setTimeout(() => b.box.webSocketMessage(sock, JSON.stringify({ r: q.q, ok: true, c: '{"undone":1}' })), 1); }
+  }, close() {} };
+  b.socks.push(sock);
+  const t = await tokens(w);
+  const obj = { type: "object", properties: {} };
+  await b.st.storage.put("devtools", ["book_cover", "undo_change"].map((name) => ({ name, description: "c", inputSchema: obj, annotations: { readOnlyHint: false } })));
+  const tc = async (name, args) => (await (await rpc(w, t.access_token, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args || {} } })).json()).result;
+  // kept for a screen and delivered to the device's approvals list
+  let r = await tc("book_cover", { title: "99 μικρές ιστορίες" });
+  assert.equal(r.isError, false, r.content[0].text);
+  const one = JSON.parse(r.content[0].text).change_id;
+  await b.box.webSocketMessage(sock, "v1");
+  assert.equal((await b.st.storage.list({ prefix: "q:" })).size, 1);
+  // orOS open: the box takes it back itself; the device is not asked
+  r = await tc("undo_change", { ids: [one] });
+  assert.equal(r.isError, false, r.content[0].text);
+  assert.deepEqual(JSON.parse(r.content[0].text).ids, [one]);
+  assert.equal((await b.st.storage.list({ prefix: "q:" })).size, 0);
+  assert.equal(asked.length, 0, "nothing for the device to undo");
+  // a waiting one and one of the device's own changes: each goes its own way
+  r = await tc("book_cover", { title: "Β" });
+  const two = JSON.parse(r.content[0].text).change_id;
+  r = await tc("undo_change", { ids: [two, "devchange01"] });
+  assert.equal(r.isError, false, r.content[0].text);
+  assert.match(r.content[0].text, /^\[Taken back from the waiting list: .*"cancelled":1/);
+  assert.match(r.content[0].text, /\{"undone":1\}$/);
+  assert.deepEqual(asked.map((a) => a.ids), [["devchange01"]]);
+  // a row a device claimed (it may be running there) is left alone
+  r = await tc("book_cover", { title: "Γ" });
+  const three = JSON.parse(r.content[0].text).change_id;
+  const row = await b.st.storage.get("q:" + three);
+  row.cl = "x".repeat(16); row.clt = Date.now();
+  await b.st.storage.put("q:" + three, row);
+  r = await tc("undo_change", { ids: [three] });
+  assert.equal(r.isError, true);
+  assert.deepEqual(JSON.parse(r.content[0].text).running_on_a_device, [three]);
+  assert.equal((await b.st.storage.list({ prefix: "q:" })).size, 1);
+});
+
+test("LY-G6: openUndoSplit keeps a device's own ids and the claimed rows apart", () => {
+  const pend = G.pendingOf([{ id: "a".repeat(16), n: "book_cover", a: { title: "x" }, t: 1 }, { id: "b".repeat(16), n: "book_cover", a: { title: "y" }, t: 2 }], []);
+  const sp = G.openUndoSplit(pend, { ids: ["a".repeat(16), "b".repeat(16), "mine1234"] }, 100, ["b".repeat(16)]);
+  assert.deepEqual(sp.pl.ids, ["a".repeat(16)]);
+  assert.deepEqual(sp.pl.busy, ["b".repeat(16)]);
+  assert.deepEqual(sp.rest, ["mine1234"]);
+  assert.deepEqual(G.openUndoSplit(pend, { last: true }, 100, []).rest, [], "last: true stays the device's");
+});
+
 test("GATE-SCREEN: the copy's switches and pause refuse a screen call before it is kept", () => {
   const when = "2026-11-19T08:00:00.000Z";
   assert.equal(G.isScreenTool("layout_book", {}), true);

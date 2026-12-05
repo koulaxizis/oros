@@ -185,7 +185,9 @@
       var src;
       if (P.dev) src = Promise.resolve(P.dev);
       else if (P.disk && diskFs()) {
-        src = Promise.resolve(diskFs().read(P.disk)).then(function (blob) {
+        // LY-G7: a picture of an orOS Drive folder that is in the cloud only here
+        var cloud = function () { return typeof LY.cloudRead === "function" ? LY.cloudRead(P.disk) : null; };
+        src = Promise.resolve(diskFs().read(P.disk)).then(function (b) { return b || cloud(); }, cloud).then(function (blob) {
           return blob && blob.size && blob.size <= IMG_MAX ? new File([blob], P.disk.split("/").pop(), { type: blob.type || "" }) : null;
         });
       } else return Promise.resolve(null);
