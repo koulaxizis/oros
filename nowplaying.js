@@ -154,6 +154,7 @@
     var bar = doc.querySelector(".bar-right");
     var el = doc.getElementById(CHIP);
     var list = live(), f = front(list);
+    deskSync(f);
     if (!f || !bar) { if (el) el.remove(); popClose(); stopTimer(list.length); return; }
     css();
     if (!el) {
@@ -353,6 +354,75 @@
     }
   }
 
+  // ---------- The tray of orOS on the computer (AUDIO-1 K7) ----------
+  // In the installed orOS (oros-portable, orOS USB: the launcher serves
+  // orOS at localhost:47800) the tray icon's menu shows what plays and
+  // sends Play/Pause, Previous, Next and Stop back (launcher media.go):
+  // POST /__oros/media on every change (and every 30 s, so a closed
+  // window leaves the menu), and one long GET waiting for a command
+  // while something is loaded. Never on the web. A locked app's title
+  // stays out of the menu (only the app's name).
+  var desk = { id: "", ok: null, last: "", at: 0, seq: -1, polling: false };
+  function deskOrigin() {
+    try { return /^http:\/\/(localhost|127\.0\.0\.1):47800$/.test(String(w.location.origin || "")); } catch (e) { return false; }
+  }
+  function deskLocked() {
+    try { var L = w.orosLock; return !!(L && L.apps && typeof L.apps.state === "function" && L.apps.state("music")); } catch (e) { return true; }
+  }
+  function deskBody(f) {
+    if (!f) return { id: desk.id, title: "" };
+    var s = f.st, lock = deskLocked();
+    return { id: desk.id, app: f.id, title: lock ? "orOS " + T(f.id) : String(s.title || T(f.id)),
+      sub: lock ? "" : String(s.sub || ""), playing: !!s.playing, prev: !!s.canPrev, next: !!s.canNext };
+  }
+  function deskSync(f) {
+    if (desk.ok === false || typeof w.fetch !== "function" || !deskOrigin()) return;
+    if (desk.ok === null) {
+      desk.ok = false;
+      w.fetch("/__oros/media", { cache: "no-store", credentials: "same-origin" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (o) {
+          if (!(o && o.ok === true)) return;
+          var b = new Uint8Array(8);
+          w.crypto.getRandomValues(b);
+          desk.id = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join("");
+          desk.ok = true;
+          paint();
+        }, function () {});
+      return;
+    }
+    if (!f && !desk.last) return;   // nothing told yet, nothing to clear
+    var body = deskBody(f), txt = JSON.stringify(body), now = Date.now();
+    if (txt === desk.last && (!f || now - desk.at < 30000)) return;
+    desk.last = txt;
+    desk.at = now;
+    w.fetch("/__oros/media", { method: "POST", cache: "no-store", credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-Oros-Media": "1" }, body: txt }).catch(function () {});
+    if (f) deskPoll();
+  }
+  function deskPoll() {
+    if (desk.polling || !desk.ok) return;
+    desk.polling = true;
+    w.fetch("/__oros/media?id=" + desk.id + "&after=" + desk.seq, { cache: "no-store", credentials: "same-origin",
+      headers: { "X-Oros-Media": "1" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (o) {
+        desk.polling = false;
+        if (!o || typeof o.seq !== "number") { w.setTimeout(deskAgain, 5000); return; }
+        desk.seq = o.seq;
+        var a = src[shown];
+        if (o.cmd && a) {
+          if (o.cmd === "toggle") act("toggle");
+          else if (o.cmd === "prev" && a.prev) act("prev");
+          else if (o.cmd === "next" && a.next) act("next");
+          else if (o.cmd === "stop") act("stop");
+        }
+        deskAgain();
+      }, function () { desk.polling = false; w.setTimeout(deskAgain, 5000); });
+  }
+  // Waits again only while something is loaded.
+  function deskAgain() { if (front(live())) deskPoll(); }
+
   function add(a) {
     if (!a || ORDER.indexOf(a.id) < 0) return;
     src[a.id] = a;
@@ -366,5 +436,5 @@
   ready(paint);
 
   w.orosNowPlaying = { add: add, changed: changed, front: function () { var f = front(live()); return f ? f.id : ""; },
-    _fmt: fmt, _front: front };
+    _fmt: fmt, _front: front, _deskBody: deskBody };
 })(window);

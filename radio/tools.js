@@ -303,7 +303,9 @@
       E.busy = true;
       // ICY first (null = the stream carries no metadata), then Icecast's
       // status page; a station that answers neither is left alone.
-      var p = m === "icecast" ? icecast(url) : icy(url).then(function (t) {
+      // AUDIO-1 K7: in the installed orOS the stream is read through the launcher
+      var h = host(), pu = h && typeof h.api.passUrl === "function" ? h.api.passUrl(cur) : "";
+      var p = m === "icecast" ? icecast(url) : icy(pu || url).then(function (t) {
         if (t === null) throw new Error("noicy");
         E.method[uuid] = "icy";
         return t;

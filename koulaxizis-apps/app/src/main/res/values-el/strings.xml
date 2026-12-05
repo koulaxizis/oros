@@ -9,6 +9,9 @@
     <string name="install">Εγκατάσταση</string>
     <string name="update">Ενημέρωση</string>
     <string name="open">Άνοιγμα</string>
+    <string name="replaced">Αντικαταστάθηκε</string>
+    <string name="remove">Αφαίρεση</string>
+    <string name="replaced_by">Είναι πλέον μέρος του %1$s. Αφαίρεσε αυτή την εφαρμογή· τα δεδομένα σου μένουν.</string>
     <string name="why">Γιατί;</string>
     <string name="working">Γίνεται…</string>
     <string name="version_size">%1$s · %2$s</string>

@@ -2856,7 +2856,7 @@
     name: "files_read",
     description: "Read one file on the orOS disk as text: text files as they are; Word, LibreOffice, spreadsheets, slides and e-books by their text; PDFs by their text layer (scanned pages are read with OCR on the device: the first 5, up to 15 with ocr true). " +
       "100,000 characters a call: pass next_offset as offset for the rest. Also returns version: pass it as if_version to files_write, files_move or files_delete. " +
-      "A picture (JPG, PNG, WebP, GIF, BMP, TIFF, AVIF) is shown to you to look at when your model sees pictures, with its pixels; with ocr true (or a model that can't see) its text is also read on the device (Greek and English OCR). " +
+      "A picture (JPG, PNG, WebP, GIF, BMP, TIFF, AVIF) is shown to you to look at when your model sees pictures, with its pixels, the dpi the file names and the size it prints at (also at 300 dpi); with ocr true (or a model that can't see) its text is also read on the device (Greek and English OCR). " +
       "This is how you look at a page: Layout's thumbs command saves page pictures, then read them here; never say you can't see a picture before trying. Audio and video give their size and type only. " +
       "Also reads a file of a local folder the owner opened for Claude: path local:<root>/<path> (files_list shows them), read-only." + FILES_WHERE,
     params: {
@@ -2874,15 +2874,21 @@
     name: "files_write",
     description: "Write a text file on the orOS disk (Markdown, CSV, JSON, plain text…; at most 1 MB). mode create (default) makes a new file and never overwrites one that is there; " +
       "mode replace changes a file and needs if_version (from files_read or files_list): the old content goes to Files' Trash, so it can be undone. Missing folders are made. " +
+      "Without if_version, also with orOS closed (a shared log or inbox): mode append adds text at the end of the file as it is when the change runs (a new line first; no file yet = made; " +
+      "with key, nothing is added when the file already holds that key, so a retry never doubles it); mode edit changes old_text, which must be found exactly once then, into new_text. " +
+      "Both work on text files up to 1 MB (not json, xml, html, svg, ics, vcf, eml) and keep the old content in Files' Trash. " +
       "The user may be asked first. The owner is notified of the change and can undo it." + FILES_WHERE,
     params: {
       type: "object",
       properties: {
         path: { type: "string", description: "The file, e.g. \"Drive/ckdesktop/Instagram/Αποφθέγματα/2026-11-14.md\"." },
-        text: { type: "string", description: "The whole content of the file." },
+        text: { type: "string", description: "The whole content of the file (append: the text to add, at most 64 KB)." },
         upload: { type: "string", description: "Through orOS Gate, instead of text: the id files_upload gave, once its file was PUT there (any kind of file, a new one)." },
-        mode: { type: "string", enum: ["create", "replace"], description: "create (default) or replace." },
-        if_version: { type: "string", description: "replace: the version the file had when read." }
+        mode: { type: "string", enum: ["create", "replace", "append", "edit"], description: "create (default), replace, append or edit." },
+        if_version: { type: "string", description: "replace: the version the file had when read." },
+        key: { type: "string", description: "append: a short text the added text holds (e.g. an entry id); when the file already holds it, nothing is added." },
+        old_text: { type: "string", description: "edit: the exact text to change; it must be found exactly once in the file." },
+        new_text: { type: "string", description: "edit: the text that takes its place (\"\" removes it)." }
       },
       required: ["path"]
     }
@@ -3238,6 +3244,7 @@
   // Publisher P3b: a book cover set up in Layout (layout/cover.js, the
   // deep link { cover }). The card names the pictures; the user opens
   // the Book cover window there, where everything stays editable.
+  var COVER_PIC = /\.(jpe?g|png|webp|gif)$/i;
   var COVER_SIZES = ["105x170", "120x190", "125x190", "130x200", "135x210", "140x210", "148x210", "150x230", "170x240", "210x297", "215x215"];
   var TOOL_COVER = {
     name: "book_cover",
@@ -3247,7 +3254,7 @@
       "and nothing is made before that, so say it is ready to open, never that the cover was made. " +
       "Pictures: front_picture is the attached picture for the front cover, logo the publisher's logo (it goes on the back cover " +
       "and the spine); give each as its number among the pictures of the user's latest message that has pictures (1 = the first " +
-      "one they attached there), or as its file name when you know it. " +
+      "one they attached there), as its file name when you know it, or as its path on the orOS disk (/internal/…, e.g. a picture in an orOS Drive folder or Claude's folders). " +
       "Ask for the title and the author when you don't have them; never invent an ISBN.",
     params: {
       type: "object",
@@ -3261,8 +3268,8 @@
         price: { type: "string", description: "The price as printed, with the currency (e.g. \u20ac14.90)." },
         pages: { type: "integer", description: "Number of pages (for the spine)." },
         trim: { type: "string", "enum": COVER_SIZES, description: "Trim size in mm, width x height (default 140x210)." },
-        front_picture: { type: "string", description: "The front cover picture: its number (1 = first picture of the latest message with pictures) or file name, or local:<root>/<path> in a local folder the owner opened for Claude." },
-        logo: { type: "string", description: "The publisher's logo picture: its number or file name." }
+        front_picture: { type: "string", description: "The front cover picture: its number (1 = first picture of the latest message with pictures) or file name, its path on the orOS disk (/internal/…), or local:<root>/<path> in a local folder the owner opened for Claude." },
+        logo: { type: "string", description: "The publisher's logo picture: its number or file name, or its path on the orOS disk (/internal/…)." }
       },
       required: ["title"]
     }
@@ -3294,8 +3301,17 @@
     if (pg > 0 && pg <= 5000) cv.pages = pg;
     var tr = COVER_SIZES.indexOf(args.trim) >= 0 ? args.trim : "140x210";
     cv.w = +tr.split("x")[0]; cv.h = +tr.split("x")[1];
-    function pic(v) { return typeof v === "number" && v >= 1 && v <= 20 ? String(Math.round(v)) : typeof v === "string" && /^local:/i.test(v.trim()) ? diskPath(v) : line(v, 120); }
+    // LY-G7: a picture on the orOS disk by its path (/internal/…, or as files_list shows it, Drive/<computer>/…)
+    function pic(v) {
+      if (typeof v === "number") return v >= 1 && v <= 20 ? String(Math.round(v)) : "";
+      var s = typeof v === "string" ? v.trim() : "";
+      if (/^local:/i.test(s)) return diskPath(s);
+      if (s.indexOf("/") >= 0 && COVER_PIC.test(s)) return diskPath(s.charAt(0) === "/" ? s : "/internal/" + s.replace(/^internal\//, ""));
+      return line(v, 120);
+    }
     var pics = { front: pic(args.front_picture), logo: pic(args.logo) };
+    if (args.front_picture != null && args.front_picture !== "" && !pics.front) return bad("front_picture must be a picture's number, its file name, its path on the orOS disk (/internal/…) or local:<root>/<path>.");
+    if (args.logo != null && args.logo !== "" && !pics.logo) return bad("logo must be a picture's number, its file name or its path on the orOS disk (/internal/…).");
     var view = [["title", title]];
     if (cv.sub) view.push(["sub", cv.sub]);
     if (cv.author) view.push(["author", cv.author]);
@@ -3984,7 +4000,7 @@
       type: "object",
       properties: {
         manuscript: { type: "string", description: "The attached manuscript's name, or its path on the orOS disk (/internal/…)." },
-        house: { type: "string", description: "The house style's name. Leave out when the user has one house style." },
+        house: { type: "string", description: "The house style's name, or the path of a house style kept as a .oroslayout file on the orOS disk (/internal/… or Drive/<computer>/…; Layout brings it in once, then it is on every device). Leave out when the user has one house style." },
         title: { type: "string" }, subtitle: { type: "string" }, author: { type: "string" },
         isbn: { type: "string" }, year: { type: "string" }, publisher: { type: "string" },
         keep_front: { type: "boolean", description: "true to keep the manuscript's own front matter (title page, dedication) before the first chapter. Leave out to use the house style's front pages instead." },
@@ -4012,7 +4028,7 @@
       properties: {
         rule: { type: "string", description: "The rule in the user's words." },
         does: { type: "string", "enum": HS_DOES.slice(), description: "What Layout applies for it, when it is one of these." },
-        house: { type: "string", description: "The house style's name. Leave out when the user has one house style." }
+        house: { type: "string", description: "The house style's name, or the path of its .oroslayout file on the orOS disk. Leave out when the user has one house style." }
       },
       required: ["rule"]
     }
@@ -4101,9 +4117,18 @@
     var f = findFile(list, v);
     return f && f.kept && /^image\/(jpeg|png|webp|gif)$/.test(f.type || "") ? { id: f.id, name: f.name } : null;
   }
+  // LY-G9: a house style kept as a .oroslayout file, given by its path
+  // on the orOS disk (/internal/… or Drive/<computer>/…) → that path, else ""
+  function houseFile(v) {
+    var s = typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "";
+    if (!/\.oroslayout$/i.test(s) || s.indexOf("/") < 0) return "";
+    return diskPath(s.charAt(0) === "/" || /^local:/i.test(s) ? s : "/internal/" + s.replace(/^internal\//, ""));
+  }
   function normHouse(name, args, files) {
     args = isObj(args) ? args : {};
-    var house = hsStr(args.house, HS_NAME);
+    var hf = name !== "learn_house_style" ? houseFile(args.house) : "";
+    if (!hf && typeof args.house === "string" && /\.oroslayout\s*$/i.test(args.house) && args.house.indexOf("/") >= 0) return { ok: false, err: "house: that path is not on the orOS disk (/internal/… or Drive/<computer>/…)." };
+    var house = hf ? "" : hsStr(args.house, HS_NAME);
     if (name === "learn_house_style") {
       var seen = {}, docs = [];
       (Array.isArray(args.documents) ? args.documents : []).forEach(function (d) {
@@ -4130,6 +4155,7 @@
       var sheet = bookSheet(args, photos.length);
       if (sheet && sheet.err) return { ok: false, err: sheet.err };
       var r = { ok: true, op: "book", doc: got.f, house: house, meta: meta, keepFront: args.keep_front === true };
+      if (hf) r.houseFile = hf;
       if (sheet) r.sheet = sheet;
       if (photos.length) r.photos = photos;
       return r;
@@ -4138,7 +4164,9 @@
       var text = hsStr(args.rule, HS_RULE);
       if (!text) return { ok: false, err: "rule is empty: give the rule in the user's words." };
       if (args.does != null && args.does !== "" && HS_DOES.indexOf(args.does) === -1) return { ok: false, err: "does must be one of " + HS_DOES.join(", ") + ", or left out." };
-      return { ok: true, op: "rule", text: text, does: HS_DOES.indexOf(args.does) >= 0 ? args.does : "", house: house };
+      var ru = { ok: true, op: "rule", text: text, does: HS_DOES.indexOf(args.does) >= 0 ? args.does : "", house: house };
+      if (hf) ru.houseFile = hf;
+      return ru;
     }
     return { ok: false, err: "unknown tool." };
   }
@@ -4461,7 +4489,7 @@
   function readAppTool(apps) {
     return {
       name: "read_in_app",
-      description: "Read one of the user's documents in an app (for Atelier a design: its size, pages and every element with its id, kind, position, size, text, font, colours and filter; for Photo Lab a picture: its size and layers with their ids, kinds, names, positions, texts and styles; for Slides a presentation: its theme, footer and per slide the layout, notes and every object with its id, kind, position, size and text; for Writer a document: its details, page setup, header, footer, footnotes and every paragraph with its number, kind, alignment and text; for Spreadsheet a sheet: its size, frozen panes, column widths, merged cells, charts and every cell in use with its value or formula, what a formula shows, and its format; for Montage a video project: its ratio, frame rate, background, length and every clip with its id, kind, row, start and end in seconds, text and style, look, sound and transition; for Studio a song project: tempo, beats in a bar, master volume, loop, every track with its number, id, name, kind, instrument, volume, pan, mute, solo, colour and effects, and every clip with its id, track, kind, name, start and end in seconds and bars, gain, fades and notes; for Whiteboard a board: its name and every object with its id, kind, place, size, text, colour, shape, the frame it lies in, and for arrows what they join; for Mind map a map: its title, layout and every idea with its id, parent, level, text, colour, emoji, note, link, tick and style, and its cross-links and boundaries). " +
+      description: "Read one of the user's documents in an app (for Atelier a design: its size, pages and every element with its id, kind, position, size, text, font, colours and filter, a picture's pixels and, on a print design, the dpi it prints at as placed; for Photo Lab a picture: its size, the size it prints at 300 dpi and layers with their ids, kinds, names, positions, texts and styles; for Slides a presentation: its theme, footer and per slide the layout, notes and every object with its id, kind, position, size and text; for Writer a document: its details, page setup, header, footer, footnotes and every paragraph with its number, kind, alignment and text; for Spreadsheet a sheet: its size, frozen panes, column widths, merged cells, charts and every cell in use with its value or formula, what a formula shows, and its format; for Montage a video project: its ratio, frame rate, background, length and every clip with its id, kind, row, start and end in seconds, text and style, look, sound and transition; for Studio a song project: tempo, beats in a bar, master volume, loop, every track with its number, id, name, kind, instrument, volume, pan, mute, solo, colour and effects, and every clip with its id, track, kind, name, start and end in seconds and bars, gain, fades and notes; for Whiteboard a board: its name and every object with its id, kind, place, size, text, colour, shape, the frame it lies in, and for arrows what they join; for Mind map a map: its title, layout and every idea with its id, parent, level, text, colour, emoji, note, link, tick and style, and its cross-links and boundaries). " +
         "Call it before edit_in_app to pick elements by id. Positions and sizes are in the document's unit.",
       params: {
         type: "object",

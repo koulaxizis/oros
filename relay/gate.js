@@ -92,6 +92,9 @@ export const GATE_LIMITS = {
   cqrChars: 12000,               // GATE-DUP: one change's sealed outcome (the device keeps up to 6000 characters of its answer)
   // GATE-LINK: files_link (and thumbs) ask the open device for a file the copy does not have yet
   flinkMs: 20000,
+  // GATE-PIPE (Chris 2026-12-05): a link whose file comes straight from the open device
+  pipeBytes: 20 * 1048576,
+  pipeIdleMs: 20000,              // no frame for this long: the download stops
   thumbLinks: 6,
   // GATE-FILES F2: Claude's folders while orOS is closed
   fshN: 48,                      // FSH-1: shards of one file index (each at most fidxChars, one per message)
@@ -643,8 +646,57 @@ export const TOOLS = [
   }
   ,
   {
+    name: "stock_count",
+    description: "Adds products to Stock or counts them, as the app's own CSV import does, at most 200 per call, all or none: each is matched by sku, else by name (a new one needs a name); category and unit are found by name or made; quantity is the number counted, and ONE stock count movement brings every product to it (Stock stores the difference, so a sale elsewhere meanwhile still counts). For products of the owner's online shop use stock_shop_sync instead: the shop is the source of their stock. Works when the owner lets Claude change Stock and has not paused changes; with orOS closed it waits and is applied when orOS opens. The owner is notified and can undo it (the count is voided, new products archived, changed ones restored). Returns each product with its quantity after the count.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        items: { type: "array", minItems: 1, maxItems: 200, items: {
+          type: "object",
+          properties: {
+            name: { type: "string", description: "The product's name (at most 80 characters)." },
+            sku: { type: "string", description: "Its code, if any; matches a product already in Stock first." },
+            barcode: { type: "string", description: "EAN, ISBN or other barcode, if any." },
+            quantity: { type: "number", description: "The number counted on hand (0 or more)." },
+            category: { type: "string", description: "A category name; made when Stock has none by that name." },
+            unit: { type: "string", description: "pcs (default), box, pack, pair, set, kg, g, l, ml, m, m2, or a unit of the owner's." },
+            minimum: { type: "number", description: "The reorder level: Stock warns when the quantity falls to it." },
+            cost: { type: "string", description: "Unit cost, e.g. \"2.50\"." },
+            price: { type: "string", description: "Selling price, e.g. \"12.00\"; leave out for things that are not sold." },
+            vat_rate: { type: "number", description: "VAT %, e.g. 24." },
+            location: { type: "string", description: "Where it is kept (at most 60 characters)." },
+            note: { type: "string", description: "At most 500 characters." }
+          },
+          required: ["quantity"],
+          additionalProperties: false
+        } }
+      },
+      required: ["items"],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  }
+  ,
+  {
+    name: "stock_shop_sync",
+    description: "Brings the owner's online shop (WooCommerce, connected in orOS › Settings › Connected services) into Stock, exactly as Stock › Shop › Get products from the shop with «set the quantities here to the shop's»: products are matched (the shop product imported before, then sku, then name) or added, and ONE stock count movement brings each to the shop's quantity. The shop is only read, never changed. By default only products whose stock the shop counts (only_counted) and only published ones (only_published); brand keeps one brand (its name or id). Runs on an open orOS (the shop's keys stay on the device); with orOS closed it waits and runs when orOS opens. The owner is notified and can undo it. Returns how many were added, updated and counted, and each product with its quantity.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        brand: { type: "string", description: "Only the shop's products of this brand (its name or id)." },
+        only_counted: { type: "boolean", description: "true (default): only products whose stock the shop counts; false: every sellable product." },
+        only_published: { type: "boolean", description: "true (default): drafts and private products stay out." },
+        quantities: { type: "boolean", description: "true (default): Stock's quantities become the shop's; false: only the products." },
+        shop: { type: "string", description: "Which connected shop (its name or address), when the owner has several." }
+      },
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  }
+  ,
+  {
     name: "files_link",
-    description: "A one-time download link (15 minutes, one download) for a file in Claude's folders on the orOS disk, made from the owner's sealed copy of those folders (it works with orOS closed; the answer says of when). Use it for PDFs, images, audio, video and other files a tool answer cannot carry: fetch the link with curl or similar. Paths are as files_list shows them. Files not in the copy (too big, media, over the owner's quota) have no link.",
+    description: "A one-time download link (15 minutes, one download) for a file in Claude's folders on the orOS disk, made from the owner's sealed copy of those folders (it works with orOS closed; the answer says of when). Use it for PDFs, images, audio, video and other files a tool answer cannot carry: fetch the link with curl or similar. Paths are as files_list shows them. With orOS open, a file not in the copy gets a link from the open device (through Dropbox, or, when Dropbox can't share it, straight through orOS Gate up to 20 MB: download it while orOS stays open); with orOS closed, files not in the copy (too big, media, over the owner's quota) have no link.",
     inputSchema: {
       type: "object",
       properties: {
@@ -1143,6 +1195,7 @@ export function pendApp(n, a, byRef) {
   if (/^budget_/.test(n)) return "budget";
   if (/^kanban_/.test(n)) return "kanban";
   if (/^invoices_/.test(n)) return "invoices";
+  if (n === "stock_count" || n === "stock_shop_sync") return "stock";   // ST-GATE
   if (/^files_/.test(n)) return "files";
   if (FOLDER_ASKS.indexOf(n) >= 0) return "files";     // FOLDER-WAIT: a folder question is about the owner's files
   if (SCREEN_TOOLS[n]) return SCREEN_TOOLS[n];         // GATE-SCREEN: Layout's own tools…
@@ -1550,6 +1603,19 @@ export function cancelPlan(pend, args, now) {
   }
   return { ids: out, asked: asked, other: other.filter((x) => busy.indexOf(x) < 0), busy: other.filter((x) => busy.indexOf(x) >= 0) };
 }
+// LY-G6 (Chris 2026-12-05 «Στείλε τα σφάλματα στο orOS», gap G6):
+// undo_change with orOS open. A question or change still waiting in the
+// box (a book_cover kept for a screen, delivered to a device's approvals
+// list but not run) is taken back here, as with orOS closed; a row a
+// device claimed (GATE-ONCE: it is running there) or was handed to run
+// is left alone. claimed: the ids of rows with a live claim.
+// → { pl (cancelPlan), rest: the ids that are not waiting (the device's own changes) }
+export function openUndoSplit(pend, args, now, claimed) {
+  const want = Array.isArray(args && args.ids) ? args.ids.map(String).slice(0, 20) : [];
+  const busy = (pend.busy || []).concat((Array.isArray(claimed) ? claimed : []).map((id) => ({ id, nb: (now || 0) + 1 })));
+  const pl = cancelPlan(Object.assign({}, pend, { busy }), { ids: want }, now);
+  return { pl, rest: pl.other };
+}
 // 7.44.00: a queued call that deletes items (an unlink deletes none);
 // the device asks the owner before it runs one (gate.js askQueued).
 export function isDeletion(name, a) {
@@ -1687,7 +1753,7 @@ export function cleanDevTools(list) {
 // GL-NEW (Chris 2026-11-23): the newest tools, named in the instructions for a
 // conversation whose tool list is older (newest first, at most 8; a test keeps
 // every name a real tool)
-export const NEW_TOOLS = ["files_link", "files_upload", "claude_folders_request", "budget_transfer", "invoices_record", "invoices_payment", "photolab_import", "oros_update"];
+export const NEW_TOOLS = ["claude_folders_request", "budget_transfer", "invoices_record", "invoices_payment", "photolab_import", "oros_update", "stock_count", "stock_shop_sync"];
 export const INSTRUCTIONS = "orOS Gate reads the owner's orOS (a private, encrypted, local-first workspace) through their own open device, " +
   "and changes Budget, Kanban and the other apps where the owner allows it (the owner is notified of each change and can undo it or pause changes). " +
   "Find items with search_data or app_summary first: each item has a ref, which change_item and the other tools take. " +
@@ -1946,6 +2012,15 @@ export function liveResult(row, r) {
 }
 // GATE-LINK: one index entry the open device made for a link → the entry, or null
 export const FLINK_BYTES = 64 * 1048576;
+// GATE-PIPE: the device's __fpre answer → { p, s, v } for the asked path, or null
+export function pipeEntry(c, path) {
+  let o = null;
+  try { o = JSON.parse(String(c || "")); } catch (e) { return null; }
+  if (!o || typeof o !== "object" || Array.isArray(o) || !Number.isInteger(o.s) || o.s < 1 || o.s > GATE_LIMITS.pipeBytes || !/^[0-9a-f]{16}$/.test(String(o.v || ""))) return null;
+  const p = filePath(o.p);
+  if (!p || p !== filePath(path)) return null;
+  return { p: p, s: o.s, v: o.v };
+}
 export function flinkEntry(raw, want) {
   let o = null;
   try { o = typeof raw === "string" ? JSON.parse(raw) : null; } catch (e) { o = null; }
@@ -2008,6 +2083,8 @@ export async function filesReadFrom(idx, args, kRaw, when, fetchFn) {
 // checked against the sealed index before it waits in the queue (the
 // device checks it again when it applies it). → null (fine) | reason
 export const FILE_CHANGE = { files_write: 1, files_move: 1, files_delete: 1 };
+// GATE-APPEND: kinds append/edit refuse (assistant/claudefiles.js NO_APPEND)
+const APPEND_NOT = new Set(["json", "xml", "html", "htm", "svg", "ics", "vcf", "eml"]);
 function fileVer(v) { return typeof v === "string" && /^[0-9a-fA-F]{16}$/.test(v.trim()) ? v.trim().toLowerCase() : ""; }
 function fileTaken(idx, p) { return (Array.isArray(idx.files) ? idx.files : []).some((x) => x && typeof x.p === "string" && (x.p === p || x.p.indexOf(p + "/") === 0)); }
 function fileHas(idx, p, want) {
@@ -2035,9 +2112,26 @@ export function fileChangeCheck(idx, name, args) {
       if (a.mode != null && a.mode !== "" && a.mode !== "create") return "An upload makes a new file (mode create).";
       return fileTaken(idx, t.p) ? "\"" + fileShow(t.p) + "\" already exists in the copy. Pick another name." : null;
     }
+    // GATE-APPEND (2026-12-05): append and edit need no version and no file
+    // in the copy (it may be old or without the content): the device applies
+    // them to the file as it is then, and refuses an edit whose old_text is
+    // not found exactly once. Checked here: the folders and what the call holds.
+    if (a.mode === "append" || a.mode === "edit") {
+      const ext = (t.p.slice(t.p.lastIndexOf("/") + 1).match(/\.([^.]+)$/) || [, ""])[1].toLowerCase();
+      if (APPEND_NOT.has(ext)) return "\"" + fileShow(t.p) + "\" is a ." + ext + " file: adding text at its end or editing it by text could break it. Read it and use mode replace.";
+      if (a.mode === "append") {
+        if (typeof a.text !== "string" || !a.text) return "text must be the text to add at the end of the file.";
+        if (a.key != null && (typeof a.key !== "string" || !a.key.trim() || a.key.length > 200 || a.text.indexOf(a.key) < 0)) return "key must be a short text (at most 200 characters) that the added text holds.";
+        return null;
+      }
+      if (a.text !== undefined) return "edit takes old_text and new_text, not text.";
+      if (typeof a.old_text !== "string" || !a.old_text) return "old_text must be the exact text to change, found once in the file.";
+      if (typeof a.new_text !== "string") return "new_text must be the text that takes its place (\"\" removes it).";
+      return null;   // a file a queued append makes is not in the copy yet: the device checks it
+    }
     if (typeof a.text !== "string") return "text must be the file's whole new content.";
     if (a.mode === "replace") return fileHas(idx, t.p, a.if_version);
-    if (a.mode != null && a.mode !== "" && a.mode !== "create") return "mode must be create or replace.";
+    if (a.mode != null && a.mode !== "" && a.mode !== "create") return "mode must be create, replace, append or edit.";
     return fileTaken(idx, t.p) ? "\"" + fileShow(t.p) + "\" already exists in the copy. Use mode replace with its if_version, or another name." : null;
   }
   if (name === "files_move") {
@@ -2360,7 +2454,8 @@ export function queueFor(q, now, ver, th) {
 // queued for the phone never showed): the cached older orOS a phone runs
 // before it updates did not know claude_folders_request and dropped it.
 // The orOS a queued change needs at least (verNum), 0 = any.
-const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00
+const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
+export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
 // KB-PREF: every p- ref in a Kanban call's arguments (board, column, after, card)
 export function kbRefsIn(v, out) {
@@ -2382,6 +2477,8 @@ export function minVer(name, args) {
   // TS-GATE (8.55.00): a Timesheet project; an older orOS does not know the kind
   if (name === "create_items" && args && typeof args === "object" && String(args.app || "").toLowerCase() === "timesheet_project") return 85500;
   if (/^kanban_/.test(name) && hasPref(args)) return KB_PREF_MV;
+  // GATE-APPEND: an older orOS would refuse the mode and drop the change
+  if (name === "files_write" && args && (args.mode === "append" || args.mode === "edit")) return APPEND_MV;
   // KB-ADOPT, KB-RECOLOR: an older orOS would add copies or skip the colour without a word
   if (name === "kanban_add_cards" && args && args.adopt_by_text === true) return KB_PREF_MV;
   if (name === "kanban_add_columns" && args && Array.isArray(args.add_labels) && args.add_labels.some((l) => l && typeof l === "object" && l.color)) return KB_PREF_MV;
@@ -2813,6 +2910,9 @@ export class GateBox {
   }
 
   async webSocketMessage(ws, msg) {
+    if (typeof msg !== "string") {                    // GATE-PIPE: a file a download link asked for
+      if (this.pipes && this.pipes.size) { const a = attOf(ws); a.lt = Date.now(); setAtt(ws, a); this.pipeChunk(ws, msg); return; }
+    }
     if (msg === "ping") { const a = attOf(ws); a.lt = Date.now(); setAtt(ws, a); try { ws.send("pong"); } catch (e) {} return; }
     if (msg === "v0" || msg === "v1") {             // the device's screen: shown or hidden
       const a = attOf(ws), was = a.v; a.v = msg === "v1" ? 1 : 0; a.vt = a.lt = Date.now(); setAtt(ws, a);
@@ -2863,6 +2963,7 @@ export class GateBox {
     if (o && Array.isArray(o.cqd) && o.r === undefined) { await this.askSeen(ws, o.cqd, "dl"); return; }
     if (o && Array.isArray(o.cqs) && o.r === undefined) { await this.askSeen(ws, o.cqs, "dl"); await this.askSeen(ws, o.cqs, "sh"); return; }
     if (!o || typeof o.r !== "string") return;
+    if (this.pipes && this.pipes.has(o.r)) { this.pipeEnd(ws, o); return; }   // GATE-PIPE
     const w = this.wait.get(o.r);
     // 6.01.02: a late answer. The box gave up on it and queued the change
     // under the same id; the device decided it after all (done, or refused:
@@ -3216,12 +3317,25 @@ export class GateBox {
     let e = f && f.e && Array.isArray(f.e.c) && f.e.c.length && H64_RE.test(f.e.h || "") ? f.e : null, when = idx ? new Date(+idx.at || 0).toISOString() : "", fresh = false;
     const outside = f && f.err && / is outside the folders /.test(f.err);
     const never = IMG_NEVER_RE.test(String(args && args.path || "").trim().replace(/^(\.\/)+/, ""));   // relay review: never Mail's, Passwords' or the Assistant's
+    let pipe = null;
     if (!e && !outside && !never && live && this.awake().length) {
       const ans = await this.ask("__flink", { path: String(args && args.path || "") }, GATE_LIMITS.flinkMs);
       const le = ans && ans.ok === true ? flinkEntry(ans.c, args && args.path) : null;
       if (le) { e = le; fresh = true; when = new Date(now).toISOString(); }
-      else if (ans && ans.ok === false && typeof ans.c === "string" && !ans.e && ans.c.indexOf("__") !== 0) return { ok: false, c: ans.c.slice(0, 600) };
+      else {
+        // GATE-PIPE (Chris 2026-12-05): Dropbox could not share it (a device's
+        // sign-in without the sharing permission, Dropbox busy, a timeout):
+        // the link takes the file from the open device instead
+        const pre = this.awake().length ? await this.ask("__fpre", { path: String(args && args.path || "") }, GATE_LIMITS.flinkMs) : null;
+        pipe = pre && pre.ok === true ? pipeEntry(pre.c, args && args.path) : null;
+        if (!pipe) {
+          const why = pre && pre.ok === false && typeof pre.c === "string" && !pre.e && pre.c.indexOf("__") !== 0 ? pre.c
+            : ans && ans.ok === false && typeof ans.c === "string" && !ans.e && ans.c.indexOf("__") !== 0 ? ans.c : "";
+          if (why) return { ok: false, c: why.slice(0, 600) };
+        }
+      }
     }
+    if (pipe) return this.pipeLink(pipe, kRaw, gid, base, now);
     if (!e) {
       if (!idx) return { ok: false, c: "There is no copy of Claude's folders yet (an open orOS with Files allowed and folders chosen makes it). Ask the owner to open orOS." };
       if (f.err) return { ok: false, c: f.err };
@@ -3330,6 +3444,72 @@ export class GateBox {
     if (p.some((x) => typeof x !== "string")) return devErr(404, "gone");
     return jsonRes(200, { ok: true, data: { s: row.s, h: row.h, n: row.n, name: row.name || "", p: p } });
   }
+  // GATE-PIPE: a one-time link for a file the open device sends when it is fetched
+  async pipeLink(pp, kRaw, gid, base, now) {
+    const old = await this.st.list({ prefix: "lk:" });
+    const gone = [];
+    old.forEach((v, k) => { if (!v || v.exp <= now) gone.push(k); });
+    if (gone.length) await this.st.delete(gone);
+    if (old.size - gone.length >= GATE_LIMITS.links) return { ok: false, c: "Too many download links are waiting; use them or wait 15 minutes." };
+    const sec = rand43();
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await wrapKey("link|" + sec), kRaw));
+    const exp = now + GATE_LIMITS.linkMs;
+    await this.st.put("lk:" + await sha256hex(sec), { p: pp.p, exp: exp, w: b64u(iv) + "." + b64u(ct), pipe: { s: pp.s, v: pp.v } });
+    return { ok: true, c: JSON.stringify({ url: base + "/gate/f/" + gid + "/" + sec, name: pp.p.slice(pp.p.lastIndexOf("/") + 1), size: pp.s, version: pp.v,
+      expires: new Date(exp).toISOString(), as_of: new Date(now).toISOString(),
+      note: "One download, within 15 minutes, while orOS stays open on the owner's device: the file comes straight from it through orOS Gate (not through Dropbox), e.g. curl -fL -o <name> <url>. If it changes before then, make a new link." }) };
+  }
+  // GATE-PIPE: the download of such a link; the device's binary frames go straight into it
+  pipeDownload(row) {
+    const s = row.pipe.s, name = String(row.p).slice(String(row.p).lastIndexOf("/") + 1);
+    const live = pickOrder(this.awake(Date.now()));
+    if (!live.length) return new Response("orOS is not open on the owner's device now, so the file cannot be sent; make a new link while it is open.", { status: 503 });
+    const ws = live[0], rid = rand43().slice(0, 16);
+    const ts = typeof FixedLengthStream === "function" && s > 0 ? new FixedLengthStream(s) : new TransformStream();
+    const st = { w: ts.writable.getWriter(), ws: ws, got: 0, s: s, chain: Promise.resolve(), timer: null };
+    st.bump = () => { clearTimeout(st.timer); st.timer = setTimeout(() => this.pipeStop(rid, "idle"), GATE_LIMITS.pipeIdleMs); };
+    if (!this.pipes) this.pipes = new Map();
+    this.pipes.set(rid, st);
+    st.bump();
+    try { ws.send(JSON.stringify({ q: rid, n: "__fpipe", a: { path: row.p, v: row.pipe.v }, dl: Date.now() + GATE_LIMITS.pipeIdleMs })); }
+    catch (e) { this.pipeStop(rid, "closed"); }
+    return new Response(ts.readable, { status: 200, headers: {
+      "Content-Type": "application/octet-stream",
+      "Content-Disposition": "attachment; filename*=UTF-8''" + encodeURIComponent(name),
+      "Content-Length": String(s),
+      "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"
+    } });
+  }
+  // one binary frame: 16 characters of the call's id, then the bytes (only the socket that was asked)
+  pipeChunk(ws, msg) {
+    const u8 = msg instanceof ArrayBuffer ? new Uint8Array(msg) : ArrayBuffer.isView(msg) ? new Uint8Array(msg.buffer, msg.byteOffset, msg.byteLength) : null;
+    if (!u8 || u8.length < 17 || !this.pipes) return;
+    const rid = String.fromCharCode.apply(null, u8.subarray(0, 16));
+    const st = this.pipes.get(rid);
+    if (!st || st.ws !== ws) return;
+    const part = u8.slice(16);
+    st.got += part.length;
+    if (st.got > st.s || st.got > GATE_LIMITS.pipeBytes) { this.pipeStop(rid, "too long"); return; }
+    st.bump();
+    st.chain = st.chain.then(() => st.w.write(part));
+  }
+  pipeEnd(ws, o) {
+    const st = this.pipes.get(o.r);
+    if (!st || st.ws !== ws) return;
+    if (o.ok === true && o.end === 1 && st.got === st.s) {
+      clearTimeout(st.timer);
+      this.pipes.delete(o.r);
+      st.chain = st.chain.then(() => st.w.close()).catch(() => {});
+    } else this.pipeStop(o.r, typeof o.c === "string" ? o.c.slice(0, 200) : "refused");
+  }
+  pipeStop(rid, why) {
+    const st = this.pipes && this.pipes.get(rid);
+    if (!st) return;
+    clearTimeout(st.timer);
+    this.pipes.delete(rid);
+    st.chain.then(() => st.w.abort(new Error(why))).catch(() => {});
+  }
   // GET /gate/f/<gate>/<secret>: the file, opened piece by piece as it streams.
   async fileDownload(sec, now) {
     if (!TOK_RE.test(sec || "")) return new Response("Not found", { status: 404 });
@@ -3342,6 +3522,7 @@ export class GateBox {
       const [iv, ct] = String(row.w).split(".");
       kRaw = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64u(iv) }, await wrapKey("link|" + sec), unb64u(ct)));
     } catch (e) { return new Response("This link does not open.", { status: 410 }); }
+    if (row.pipe && typeof row.pipe === "object") return this.pipeDownload(row);   // GATE-PIPE
     // GATE-LINK: a link made live carries its own entry
     let le = null;
     if (typeof row.e === "string") { try { le = flinkEntry(await openText(kRaw, row.e), row.p); } catch (err) { le = null; } }
@@ -3715,6 +3896,30 @@ export class GateBox {
     if (pl.busy.length) out.on_a_device_now = pl.busy.slice(0, 20);
     return { ok: true, c: JSON.stringify(out) };
   }
+  // LY-G6: undo_change with orOS open → { ans } when every id was a
+  // waiting one, else { args } with the ids left for the device and
+  // { pre } to add to its answer.
+  async undoWaiting(args, kRaw, now) {
+    if (!kRaw || !Array.isArray(args.ids) || !args.ids.length) return { args };
+    const q = await this.st.list({ prefix: "q:" }), claimed = [];
+    q.forEach((v, k) => { if (v && typeof v.cl === "string" && v.cl && typeof v.clt === "number" && now - v.clt < GATE_LIMITS.claimMs) claimed.push(k.slice(2)); });
+    const sp = openUndoSplit(await this.pending(kRaw, null), args, now, claimed);
+    let pre = null;
+    if (sp.pl.ids.length) {
+      const r = await sealText(kRaw, JSON.stringify({ how: "cancelled" }));
+      await this.keepResults(sp.pl.ids.map((id) => ({ id, r })));
+      await this.st.delete(sp.pl.ids.map((x) => "q:" + x));
+      this.qChanged();                               // GATE-INBOX: the question goes from every approvals list
+      pre = { cancelled: sp.pl.ids.length, ids: sp.pl.ids, note: "These were still waiting (a question for the owner or a change for a device) and are taken back; they will not run." };
+    }
+    if (sp.pl.busy.length) {
+      pre = pre || {};
+      pre.running_on_a_device = sp.pl.busy.slice(0, 20);
+      pre.running_note = "A device has taken these and may be running them now; they can't be cancelled. Look again in change_history (queued_results) in a few minutes; when one ran, undo_change undoes it like any change.";
+    }
+    if (!sp.rest.length) return pre ? { ans: { ok: sp.pl.ids.length > 0, c: JSON.stringify(pre) } } : { args };
+    return { args: Object.assign({}, args, { ids: sp.rest }), pre };
+  }
   async queueChange(name, args, kRaw, now, qidWant, note, hd) {
     const q = await this.st.list({ prefix: "q:" });
     if (q.size >= GATE_LIMITS.queue) return { ok: false, c: "Too many changes are waiting for orOS to open (" + GATE_LIMITS.queue + "). Ask the owner to open orOS." };
@@ -3763,7 +3968,10 @@ export class GateBox {
     return await this.queueChange(name, args, kRaw, now, qidWant, name === "files_delete"
       ? "orOS is closed: this deletion waits, encrypted, until orOS opens and the owner taps Delete on the device (it waits as long as nobody answers). A file changed meanwhile is not deleted."
       : "orOS is closed: this change waits, encrypted, and is applied the next time orOS opens on one of the owner's devices; the owner is notified and can undo it there." +
-        (name === "files_write" ? " If the file changed meanwhile, the text is saved next to it as a conflict copy instead." : " If the file changed meanwhile, nothing is moved."));
+        (name !== "files_write" ? " If the file changed meanwhile, nothing is moved."
+          : args && args.mode === "append" ? " The text is added at the end of the file as it is then (after orOS Drive's first sync there), never twice for the same key."
+          : args && args.mode === "edit" ? " old_text is changed in the file as it is then (after orOS Drive's first sync there); if it is not found exactly once, nothing changes and change_history says why."
+          : " If the file changed meanwhile, the text is saved next to it as a conflict copy instead."));
   }
 
   // GATE-NOW (Chris 2026-11-29, second list, point 1: queued work ran 2-3
@@ -3985,12 +4193,22 @@ export class GateBox {
       const fl = await this.fileLink(args, await this.unwrapK(tok), String(request.headers.get("X-Gid") || ""), String(request.headers.get("X-Base") || ""), now, true);
       return jsonRes(200, rpcOk(id, toolText(fl.c, !fl.ok)));
     }
+    let undoPre = null;
+    if (p.name === "undo_change") {                 // LY-G6
+      const uw = await this.undoWaiting(args, await this.unwrapK(tok), Date.now());
+      if (uw.ans) return jsonRes(200, rpcOk(id, toolText(uw.ans.c, !uw.ans.ok)));
+      undoPre = uw.pre || null;
+      if (uw.args !== args) { for (const k of Object.keys(args)) delete args[k]; Object.assign(args, uw.args); }
+    }
     let ans = await this.ask(p.name, args);
     // DRV-FB (Chris 2026-11-29): the device that got it holds no orOS Drive folder
     if (ans && ans.ok === false && ans.c === "__nodrive") ans = await this.noDrive(p.name, args, tok, ans);
     // GATE-IMG: pictures only from this open device's answer, taken out of it at once
     const pics = ans && ans.ok === true && !ans.e ? gateImages(p.name, args, ans.img) : { imgs: [], dropped: 0 };
     if (ans && ans.img !== undefined) delete ans.img;
+    // GATE-IMG2 (Chris 2026-12-05): pictures the device made but could not send count as dropped
+    if (ans && ans.ok === true && !ans.e && p.name === "files_read") pics.dropped += imgLost(ans.imgx);
+    if (ans && ans.imgx !== undefined) delete ans.imgx;
     // GATE-LINK (Chris 2026-11-29, point 2): thumbs' PNG pages come with one-time links
     if (ans && ans.ok === true && !ans.e && typeof ans.c === "string") {
       const tp = thumbPaths(p.name, args, ans.c);
@@ -4087,6 +4305,8 @@ export class GateBox {
       const kRaw = await this.keyFromDevice();          // a link made before 5.80.00: wrap the key for it now
       if (kRaw) await this.wrapK(tok, kRaw, now);
     }
+    // LY-G6: what was taken back from the box goes with the device's answer
+    if (undoPre && typeof ans.c === "string") ans.c = "[Taken back from the waiting list: " + JSON.stringify(undoPre) + "]\n" + ans.c;
     if (!ans.ok) {
       const why = ans.e === "closed" ? "orOS is not open on the owner's gate device, or the gate is off. Ask the owner to open orOS." + tag :
                   ans.e === "timeout" && typeof ans.c === "string" ? ans.c.slice(0, 2000) :
@@ -4163,6 +4383,8 @@ export function gateImages(name, args, list) {
   }
   return out;
 }
+// GATE-IMG2: the device's count of pictures it left out (0 to IMG_MAX)
+export function imgLost(n) { return Number.isInteger(n) && n > 0 ? Math.min(n, IMG_MAX) : 0; }
 export function imgNote(dropped) {
   return dropped ? [{ type: "text", text: dropped === 1 ? "One picture could not be passed through orOS Gate (type, size or more than " + IMG_MAX + "); read it again with ocr: true for its text." : dropped + " pictures could not be passed through orOS Gate (type, size or more than " + IMG_MAX + "); read them again with ocr: true for their text." }] : [];
 }   // GL-VER: each answer names the live tool list

@@ -25,6 +25,9 @@
 (function (root) {
   "use strict";
   var ROOT = "/internal", TRASH = ROOT + "/.trash";
+  // GATE-APPEND: text kinds where adding at the end or a text edit could
+  // break the file's structure (the list only grows)
+  var NO_APPEND = { json: 1, xml: 1, html: 1, htm: 1, svg: 1, ics: 1, vcf: 1, eml: 1 }, APPEND_BYTES = 65536;
   var FOLDERS_MAX = 50, LIST_MAX = 200, DEPTH_MAX = 3, READ_MAX = 100000, WRITE_BYTES = 1048576, BLOB_BYTES = 25 * 1048576, PATHS_MAX = 50;
   var BAD = /[\\/:*?"<>|\u0000-\u001f]/;
   // Names that look like keys or secrets: never listed, read or written,
@@ -185,13 +188,14 @@
       if (cur && cur.st) return bad("\"" + show(p) + "\" already exists" + (cur.st.dir ? " (a folder)" : " (version " + (cur.v || "?") + ")") + ". Pick another name.");
       return { ok: true, step: { k: "make", path: p, blob: a.blob } };
     }
+    if (a.mode === "append" || a.mode === "edit") return planAddEdit(a, p, cur, folders, now, rnd);
     if (typeof a.text !== "string") return bad("text must be the file's whole new content (text only; at most 1 MB).");
     var bytes = utf8Len(a.text);
     if (bytes > WRITE_BYTES) return bad("The text is " + bytes + " bytes; files_write takes at most " + WRITE_BYTES + " (1 MB).");
     var e = validName(baseName(p));
     if (e) return bad(e);
     var mode = a.mode === "replace" ? "replace" : a.mode === "create" || a.mode == null || a.mode === "" ? "create" : "";
-    if (!mode) return bad("mode must be create or replace.");
+    if (!mode) return bad("mode must be create, replace, append or edit.");
     if (folders.indexOf(p) >= 0) return bad("\"" + show(p) + "\" is one of Claude's folders itself, not a file.");
     var st = cur && cur.st;
     if (mode === "create") {
@@ -204,6 +208,61 @@
     if (!want) return bad("mode replace needs if_version: the version files_read or files_list gave for \"" + show(p) + "\".");
     if (want !== cur.v) return bad("\"" + show(p) + "\" changed since that version (now " + cur.v + "). Read it again; nothing was written.");
     return { ok: true, step: { k: "replace", path: p, text: a.text, was: { size: st.size, mtime: st.mtime || 0 }, v: cur.v, trash: trashOf(p, false, now, rnd, 0) } };
+  }
+  // GATE-APPEND (Chris 2026-12-05, inbox chat-20261205-3, card «Append και
+  // edit»): two modes that need no if_version, so a change Claude leaves
+  // while orOS is closed is never refused by an old copy of the file:
+  //   append  text goes at the end of the file as it is when the change
+  //           runs (a newline first when the file does not end in one);
+  //           no file yet = made. key: when the file already holds it,
+  //           nothing is added (a retry never doubles a text).
+  //   edit    old_text, found exactly once when the change runs, becomes
+  //           new_text; found 0 or 2+ times = nothing changes, with why.
+  // Both run as a replace (old content to Files' Trash, Undo while
+  // nothing changed since). cur.text = the file's text now (the caller
+  // reads it: appendable files are small text files).
+  function appendable(p) {
+    var e = extOf(baseName(p));
+    if (NO_APPEND[e]) return "\"" + show(p) + "\" is a ." + e + " file: adding text at its end or editing it by text could break it. Read it and use mode replace.";
+    if (kindOf(baseName(p)) !== "text") return "\"" + show(p) + "\" is not a text file; append and edit work on text files (" + Object.keys(TEXT).filter(function (k) { return !NO_APPEND[k]; }).join(", ") + ").";
+    return "";
+  }
+  function count(hay, needle) {
+    var n = 0, i = hay.indexOf(needle);
+    while (i >= 0 && n < 3) { n++; i = hay.indexOf(needle, i + needle.length); }
+    return n;
+  }
+  function planAddEdit(a, p, cur, folders, now, rnd) {
+    var e = validName(baseName(p)) || appendable(p);
+    if (e) return bad(e);
+    if (folders.indexOf(p) >= 0) return bad("\"" + show(p) + "\" is one of Claude's folders itself, not a file.");
+    var st = cur && cur.st;
+    if (st && st.dir) return bad("\"" + show(p) + "\" is a folder.");
+    if (st && (st.size || 0) > WRITE_BYTES) return bad("\"" + show(p) + "\" is " + st.size + " bytes; append and edit work on files up to " + WRITE_BYTES + " (1 MB).");
+    if (st && typeof (cur && cur.text) !== "string") return bad("\"" + show(p) + "\" could not be read as text; nothing was written.");
+    var old = st ? cur.text : "", next;
+    if (a.mode === "append") {
+      if (a.old_text !== undefined || a.new_text !== undefined) return bad("append takes text (and key), not old_text or new_text.");
+      if (typeof a.text !== "string" || !a.text) return bad("text must be the text to add at the end of the file.");
+      if (utf8Len(a.text) > APPEND_BYTES) return bad("The text to add is " + utf8Len(a.text) + " bytes; append takes at most " + APPEND_BYTES + " (64 KB) a call.");
+      if (a.key != null && (typeof a.key !== "string" || !a.key.trim() || a.key.length > 200)) return bad("key must be a short text (at most 200 characters) that the added text holds, e.g. the entry's id.");
+      if (a.key != null && a.text.indexOf(a.key) < 0) return bad("key must appear in the text you add, so a retry can find it.");
+      if (a.key != null && old.indexOf(a.key) >= 0) return { ok: true, step: null, already: true };
+      if (!st) return { ok: true, step: { k: "make", path: p, text: a.text } };
+      next = old + (old && old.charAt(old.length - 1) !== "\n" ? "\n" : "") + a.text;
+    } else {
+      if (a.text !== undefined) return bad("edit takes old_text and new_text, not text.");
+      if (typeof a.old_text !== "string" || !a.old_text) return bad("old_text must be the exact text to change, found once in the file.");
+      if (typeof a.new_text !== "string") return bad("new_text must be the text that takes its place (\"\" removes it).");
+      if (utf8Len(a.old_text) > APPEND_BYTES || utf8Len(a.new_text) > APPEND_BYTES) return bad("old_text and new_text take at most " + APPEND_BYTES + " bytes (64 KB) each.");
+      if (!st) return bad("\"" + show(p) + "\" is not there to edit.");
+      var n = count(old, a.old_text);
+      if (n !== 1) return bad("old_text is " + (n ? "found more than once" : "not found") + " in \"" + show(p) + "\" as it is now; nothing was changed. Read it again and give a longer, unique old_text.");
+      var i = old.indexOf(a.old_text);
+      next = old.slice(0, i) + a.new_text + old.slice(i + a.old_text.length);
+    }
+    if (utf8Len(next) > WRITE_BYTES) return bad("\"" + show(p) + "\" would be " + utf8Len(next) + " bytes; files_write keeps files up to " + WRITE_BYTES + " (1 MB). Nothing was written.");
+    return { ok: true, step: { k: "replace", path: p, text: next, was: { size: st.size, mtime: st.mtime || 0 }, v: cur.v, trash: trashOf(p, false, now, rnd, 0) } };
   }
   // a = { from, to, if_version }; cur = { st, v } of from; dest = stat of to or null
   function planMove(a, cur, dest, folders) {
@@ -366,6 +425,7 @@
   function writeConflict(a, cur) {
     var st = cur && cur.st;
     if (!isObj(a) || (st && st.dir)) return false;
+    if (a.mode === "append" || a.mode === "edit") return false;   // GATE-APPEND: applied to the file as it is then
     if (a.mode === "replace") return !st || ver(a.if_version) !== cur.v;
     return !!st;
   }
@@ -377,9 +437,75 @@
     return parentOf(p) + "/" + (i > 0 ? b.slice(0, i) + tag + b.slice(i) : b + tag);
   }
 
-  var api = { ROOT: ROOT, TRASH: TRASH, FOLDERS_MAX: FOLDERS_MAX, LIST_MAX: LIST_MAX, DEPTH_MAX: DEPTH_MAX, READ_MAX: READ_MAX, WRITE_BYTES: WRITE_BYTES, PATHS_MAX: PATHS_MAX,
+  // GATE-DPI (Chris 2026-12-05, gap 3 of the shared inbox): the
+  // resolution a picture file says it has, for print checks. bytes = the
+  // file's first bytes (64 KB is plenty: PNG pHYs comes before the image
+  // data, JPEG JFIF/EXIF in the first segments, a TIFF's first IFD near
+  // its start). → { x, y, from } in dots per inch, or null when the file
+  // names none (a WebP, or a picture saved without it).
+  function imageDpi(bytes) {
+    var b = bytes instanceof Uint8Array ? bytes : null, n = b ? b.length : 0;
+    if (n < 12) return null;
+    var r1 = function (v) { return Math.round(v * 10) / 10; };
+    var u16 = function (i, le) { return i + 1 < n ? (le ? b[i] | b[i + 1] << 8 : b[i] << 8 | b[i + 1]) : -1; };
+    var u32 = function (i, le) { return i + 3 < n ? (le ? (b[i] | b[i + 1] << 8 | b[i + 2] << 16) + b[i + 3] * 16777216 : b[i] * 16777216 + (b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3])) : -1; };
+    var ok = function (x, y, from) { return x > 0 && y > 0 && x < 100000 && y < 100000 ? { x: r1(x), y: r1(y), from: from } : null; };
+    // TIFF (a .tif, or the EXIF block of a JPEG starting at t)
+    var tiff = function (t, from) {
+      var le = b[t] === 0x49 && b[t + 1] === 0x49;
+      if (!le && !(b[t] === 0x4D && b[t + 1] === 0x4D)) return null;
+      var ifd = u32(t + 4, le), cnt = ifd >= 0 ? u16(t + ifd, le) : -1, xr = 0, yr = 0, unit = 2;
+      if (cnt <= 0 || cnt > 500) return null;
+      var rat = function (off) { var nu = u32(t + off, le), de = u32(t + off + 4, le); return nu > 0 && de > 0 ? nu / de : 0; };
+      for (var k = 0; k < cnt; k++) {
+        var e = t + ifd + 2 + k * 12, tag = u16(e, le);
+        if (tag < 0) break;
+        if (tag === 0x011A) xr = rat(u32(e + 8, le));
+        else if (tag === 0x011B) yr = rat(u32(e + 8, le));
+        else if (tag === 0x0128) unit = u16(e + 8, le);
+      }
+      if (!xr || !yr || unit === 1) return null;
+      return unit === 3 ? ok(xr * 2.54, yr * 2.54, from) : ok(xr, yr, from);
+    };
+    if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) {
+      for (var i = 8; i + 12 <= n;) {
+        var len = u32(i), typ = String.fromCharCode(b[i + 4], b[i + 5], b[i + 6], b[i + 7]);
+        if (typ === "pHYs" && len >= 9 && i + 17 <= n) return b[i + 16] === 1 ? ok(u32(i + 8) * 0.0254, u32(i + 12) * 0.0254, "png pHYs") : null;
+        if (typ === "IDAT" || typ === "IEND" || len < 0) return null;
+        i += 12 + len;
+      }
+      return null;
+    }
+    if (b[0] === 0xFF && b[1] === 0xD8) {
+      var jfif = null;
+      for (var j = 2; j + 4 <= n;) {
+        if (b[j] !== 0xFF) return jfif;
+        var mk = b[j + 1], sl = u16(j + 2);
+        if (mk === 0xD8 || (mk >= 0xD0 && mk <= 0xD7) || mk === 0x01 || mk === 0xFF) { j += mk === 0xFF ? 1 : 2; continue; }
+        if (mk === 0xDA || mk === 0xD9 || sl < 2) return jfif;
+        if (mk === 0xE1 && sl >= 16 && b[j + 4] === 0x45 && b[j + 5] === 0x78 && b[j + 6] === 0x69 && b[j + 7] === 0x66) {
+          var ex = tiff(j + 10, "jpeg exif");
+          if (ex) return ex;   // EXIF names what the camera or editor wrote; it wins over JFIF
+        }
+        if (mk === 0xE0 && sl >= 14 && b[j + 4] === 0x4A && b[j + 5] === 0x46 && b[j + 6] === 0x49 && b[j + 7] === 0x46) {
+          var unitJ = b[j + 11], xd = u16(j + 12), yd = u16(j + 14);
+          jfif = unitJ === 1 ? ok(xd, yd, "jpeg jfif") : unitJ === 2 ? ok(xd * 2.54, yd * 2.54, "jpeg jfif") : null;
+        }
+        j += 2 + sl;
+      }
+      return jfif;
+    }
+    return tiff(0, "tiff");
+  }
+  // The size a picture prints at: pixels at dpi → "210 × 297 mm".
+  function printMm(w, h, dpi) {
+    var mm = function (px, d) { return Math.round(px / d * 254) / 10; };
+    return w > 0 && h > 0 && dpi > 0 ? mm(w, dpi) + " × " + mm(h, dpi) + " mm" : "";
+  }
+
+  var api = { imageDpi: imageDpi, printMm: printMm, ROOT: ROOT, TRASH: TRASH, FOLDERS_MAX: FOLDERS_MAX, LIST_MAX: LIST_MAX, DEPTH_MAX: DEPTH_MAX, READ_MAX: READ_MAX, WRITE_BYTES: WRITE_BYTES, PATHS_MAX: PATHS_MAX,
               normPath: normPath, cleanFolders: cleanFolders, secret: secret, reach: reach, kindOf: kindOf, validName: validName, ver: ver, show: show,
-              under: under, pcPath: pcPath, pcTails: pcTails, pcFind: pcFind, page: page, listOut: listOut, planWrite: planWrite, writeConflict: writeConflict, conflictName: conflictName, planMove: planMove, planDelete: planDelete, run: run, undo: undo };
+              under: under, pcPath: pcPath, pcTails: pcTails, pcFind: pcFind, page: page, listOut: listOut, planWrite: planWrite, appendable: appendable, APPEND_BYTES: APPEND_BYTES, writeConflict: writeConflict, conflictName: conflictName, planMove: planMove, planDelete: planDelete, run: run, undo: undo };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosClaudeFiles = api;
 })(typeof window !== "undefined" ? window : this);

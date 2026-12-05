@@ -175,3 +175,17 @@ test("the report adds photos and text that does not fit; the card shows the answ
   const hu = read("layout/houseui.js");
   assert.match(hu, /sheet: overSheet\(I\.defaults\(house\), rq\.sheet\), quiet: rq\.all !== 1/);
 });
+
+test("LY-G9: house can be the path of a .oroslayout house style on the orOS disk", () => {
+  const files = [];
+  let h = C.normHouse("layout_book", { manuscript: "/internal/Claude/x/book.md", house: "Drive/ckDesktop/Documents/Εκδόσεις/Layout House styles/Πεζογραφία 14x21.oroslayout" }, files);
+  assert.equal(h.ok, true, h.err);
+  assert.equal(h.house, "");
+  assert.equal(h.houseFile, "/internal/Drive/ckDesktop/Documents/Εκδόσεις/Layout House styles/Πεζογραφία 14x21.oroslayout");
+  h = C.normHouse("add_house_rule", { rule: "Ποιήματα σε πλάγια", house: "/internal/Drive/a/Σειρά.oroslayout" }, files);
+  assert.equal(h.houseFile, "/internal/Drive/a/Σειρά.oroslayout");
+  assert.equal(C.normHouse("layout_book", { manuscript: "/internal/x.md", house: "/internal/../x.oroslayout" }, files).ok, false, "never outside the disk");
+  h = C.normHouse("layout_book", { manuscript: "/internal/x.md", house: "Πεζογραφία 14x21" }, files);
+  assert.equal(h.house, "Πεζογραφία 14x21");
+  assert.equal(h.houseFile, undefined, "a name stays a name");
+});

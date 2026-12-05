@@ -9,6 +9,9 @@
     <string name="install">Installieren</string>
     <string name="update">Aktualisieren</string>
     <string name="open">Öffnen</string>
+    <string name="replaced">Ersetzt</string>
+    <string name="remove">Entfernen</string>
+    <string name="replaced_by">Jetzt Teil von %1$s. Entferne diese App; deine Daten bleiben.</string>
     <string name="why">Warum?</string>
     <string name="working">Läuft…</string>
     <string name="version_size">%1$s · %2$s</string>
