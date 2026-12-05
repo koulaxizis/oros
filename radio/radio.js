@@ -151,6 +151,14 @@ var STRINGS = {
     "wake.note":      "The station plays, softly at first, when the alarm rings while orOS is open. Alarms live in the Time app.",
     "wake.noalarms":  "Alarms are not available here.",
     "close":          "Close",
+    "set.btn":        "Radio settings",
+    "set.title":      "Radio settings",
+    "set.fav":        "Favourite stations: {n} (they sync to your other devices)",
+    "set.rec":        "Recent stations on this device: {n}",
+    "set.cache":      "Clear saved station lists",
+    "set.cacheNote":  "Radio keeps the directory's lists for a few hours so they open fast and work offline. Your favourites stay.",
+    "set.cacheDone":  "Saved station lists cleared",
+    "set.more":       "Recording, the wake-up alarm and the song history are in ⋯ on the player bar while a station plays.",
     "imp.btn":        "Import stations",
     "imp.tip":        "Add favourites from an M3U, PLS, XSPF or CSV list (RadioDroid exports too)",
     "imp.title":      "Import stations",
@@ -278,6 +286,14 @@ var STRINGS = {
     "wake.note":      "Ο σταθμός παίζει, απαλά στην αρχή, όταν χτυπά το ξυπνητήρι ενώ το orOS είναι ανοιχτό. Τα ξυπνητήρια βρίσκονται στην εφαρμογή Ώρα.",
     "wake.noalarms":  "Τα ξυπνητήρια δεν είναι διαθέσιμα εδώ.",
     "close":          "Κλείσιμο",
+    "set.btn":        "Ρυθμίσεις ραδιοφώνου",
+    "set.title":      "Ρυθμίσεις ραδιοφώνου",
+    "set.fav":        "Αγαπημένοι σταθμοί: {n} (συγχρονίζονται με τις άλλες συσκευές σου)",
+    "set.rec":        "Πρόσφατοι σταθμοί σε αυτή τη συσκευή: {n}",
+    "set.cache":      "Καθαρισμός αποθηκευμένων λιστών σταθμών",
+    "set.cacheNote":  "Το Ραδιόφωνο κρατά τις λίστες του καταλόγου για λίγες ώρες, ώστε να ανοίγουν γρήγορα και χωρίς σύνδεση. Τα αγαπημένα σου μένουν.",
+    "set.cacheDone":  "Οι αποθηκευμένες λίστες σταθμών καθαρίστηκαν",
+    "set.more":       "Η εγγραφή, το ξυπνητήρι και το ιστορικό τραγουδιών είναι στο ⋯ της μπάρας αναπαραγωγής όσο παίζει ένας σταθμός.",
     "imp.btn":        "Εισαγωγή σταθμών",
     "imp.tip":        "Πρόσθεσε αγαπημένα από λίστα M3U, PLS, XSPF ή CSV (και από εξαγωγή του RadioDroid)",
     "imp.title":      "Εισαγωγή σταθμών",
@@ -2627,6 +2643,56 @@ function btn(label, cls, fn){
   return b;
 }
 
+/* ===== SETTINGS (AUDIO-1 K4) ===== */
+// One settings page for Music, Radio and Podcasts: Radio's own part,
+// with the row that leads to the other two (audiotabs.js).
+function openSettings(){
+  var dlg = $("rx-set-dlg");
+  if(!dlg){
+    dlg = document.createElement("dialog");
+    dlg.id = "rx-set-dlg";
+    dlg.className = "rx-dlg";
+    var box0 = el("div", "rx-sleep-content rx-more");
+    box0.id = "rx-set-box";
+    dlg.appendChild(box0);
+    document.body.appendChild(dlg);
+    dlg.addEventListener("click", function(e){ if(e.target === dlg) dlg.close(); });
+  }
+  var box = $("rx-set-box");
+  box.textContent = "";
+  var head = el("div", "rx-more-head");
+  head.appendChild(el("h3", "", t("set.title")));
+  head.appendChild(btn("✕", "rx-x", function(){ dlg.close(); }));
+  head.lastChild.setAttribute("aria-label", t("close"));
+  box.appendChild(head);
+  if(window.OrosAudioTabs) box.appendChild(window.OrosAudioTabs.settingsNav());
+
+  var sec = el("section", "rx-sec");
+  var favs = state.data && Array.isArray(state.data.favorites) ? state.data.favorites.length : 0;
+  sec.appendChild(el("p", "rx-note", fmt("set.fav", favs)));
+  sec.appendChild(btn(t("imp.btn"), "rx-sleep-preset", function(){ dlg.close(); startImport(); }));
+  box.appendChild(sec);
+
+  var rs = el("section", "rx-sec");
+  rs.appendChild(el("p", "rx-note", fmt("set.rec", state.recents.length)));
+  var rb = btn(t("recents.clear"), "rx-sleep-preset", function(){ dlg.close(); clearRecents(); });
+  if(!state.recents.length) rb.disabled = true;
+  rs.appendChild(rb);
+  box.appendChild(rs);
+
+  var cs = el("section", "rx-sec");
+  cs.appendChild(btn(t("set.cache"), "rx-sleep-preset", function(){
+    purgeCache();
+    dlg.close();
+    transientNote(t("set.cacheDone"));
+  }));
+  cs.appendChild(el("p", "rx-note", t("set.cacheNote")));
+  box.appendChild(cs);
+
+  box.appendChild(el("p", "rx-note", t("set.more")));
+  if(!dlg.open) dlg.showModal();
+}
+
 function openMoreDialog(){
   var dlg = $("rx-more-dlg");
   if(!dlg){
@@ -2836,6 +2902,12 @@ function setupPlayerControls(){
     }else{
       castBtn.setAttribute("hidden", "");
     }
+  }
+  var gear = $("rx-gear");   // AUDIO-1 K4
+  if(gear){
+    gear.addEventListener("click", openSettings);
+    gear.setAttribute("aria-label", t("set.btn"));
+    gear.title = t("set.btn");
   }
   var moreBtn = $("rx-pl-more");
   if(moreBtn){
@@ -3071,7 +3143,18 @@ function start(){
   // Single app (solo.js) icon shortcut { play: "last" }: the most
   // recent station again.
   // { tag }: stations of a genre (Music's artist pages, wave 6c).
+  // AUDIO-1 K4: { settings } from another tab's settings; { station }
+  // and { q } from Music's search (a favourite it found, "Search
+  // stations for …").
   window.__orosOpenAt = function (t) {
+    if (t && t.settings === true) { if (!document.querySelector("dialog[open]")) openSettings(); return; }
+    if (t && typeof t.station === "string" && t.station) { window.__orosRadioOpen(t.station); return; }   // a station Music's search found
+    if (t && typeof t.q === "string") {
+      var q = t.q.replace(/\s+/g, " ").trim().slice(0, 100), inp = $("rx-search-input");
+      if (inp) inp.value = q;
+      doSearch(q);
+      return;
+    }
     if (t && t.play === "last" && state.recents && state.recents[0]) playStation(state.recents[0]);
     else if (t && typeof t.tag === "string") {
       var tag = t.tag.toLowerCase().replace(/[^\p{L}\p{N} &'+-]/gu, "").trim().slice(0, 40);

@@ -60,6 +60,8 @@
       "search.hint": "Search your songs, albums, artists and playlists.",
       "search.genres": "Browse by genre",
       "sec.songs": "Songs", "sec.mine": "In your likes, playlists and recent plays", "sec.albums": "Albums", "sec.artists": "Artists", "sec.pls": "Playlists", "sec.genres": "Genres",
+      "sec.audio": "Stations and podcasts", "au.station": "Station", "au.show": "Podcast", "au.ep": "Episode · {s}",
+      "au.inRadio": "Search stations for “{q}”", "au.inPods": "Search podcasts for “{q}”",
       "lib.pl": "Playlists", "lib.songs": "Songs", "lib.albums": "Albums", "lib.artists": "Artists", "lib.genres": "Genres", "lib.folders": "Folders",
       "lib.newPl": "New playlist", "lib.liked": "Liked songs", "lib.empty": "Nothing here yet.",
       "sort.title": "Title", "sort.artist": "Artist", "sort.album": "Album", "sort.added": "Recently added", "sort.by": "Sort",
@@ -473,6 +475,8 @@
       "search.hint": "Ψάξε στα τραγούδια, τα άλμπουμ, τους καλλιτέχνες και τις λίστες σου.",
       "search.genres": "Περιήγηση ανά είδος",
       "sec.songs": "Τραγούδια", "sec.mine": "Στα αγαπημένα, στις λίστες και σε όσα άκουσες πρόσφατα", "sec.albums": "Άλμπουμ", "sec.artists": "Καλλιτέχνες", "sec.pls": "Λίστες", "sec.genres": "Είδη",
+      "sec.audio": "Σταθμοί και podcasts", "au.station": "Σταθμός", "au.show": "Podcast", "au.ep": "Επεισόδιο · {s}",
+      "au.inRadio": "Αναζήτηση σταθμών για «{q}»", "au.inPods": "Αναζήτηση podcasts για «{q}»",
       "lib.pl": "Λίστες", "lib.songs": "Τραγούδια", "lib.albums": "Άλμπουμ", "lib.artists": "Καλλιτέχνες", "lib.genres": "Είδη", "lib.folders": "Φάκελοι",
       "lib.newPl": "Νέα λίστα", "lib.liked": "Αγαπημένα τραγούδια", "lib.empty": "Δεν υπάρχει τίποτα εδώ ακόμα.",
       "sort.title": "Τίτλος", "sort.artist": "Καλλιτέχνης", "sort.album": "Άλμπουμ", "sort.added": "Πρόσφατες προσθήκες", "sort.by": "Ταξινόμηση",
@@ -3939,12 +3943,56 @@
       box.appendChild(el("h2", "sub-h", t("sec.pls")));
       var cp = el("div", "cards"); pls.forEach(function (p) { cp.appendChild(plCard(p)); }); box.appendChild(cp);
     }
+    if (!fOn && q.length >= 2) audioResults(box, q);   // AUDIO-1 K4
     if (SV && q.length >= 2 && !fOn) serverResults(box, q);
     if (!fOn && C.nameOk(q)) emSearch(box, q);
     if (!fOn && C.nameOk(q)) ytSpSearch(box, q);
     if (!fOn && q.trim().length >= 2) dzMcSearch(box, q);
     if (A && O && q.length >= 2 && !fOn) mbResults(box, q);
     if (openOn() && q.length >= 2) onlineResults(box, q);
+  }
+  // AUDIO-1 K4 («Η αναζήτηση βρίσκει μαζί τραγούδια, σταθμούς και
+  // podcasts»): your favourite stations and your podcasts (shows and the
+  // episodes this device keeps) that match, through the shell's search
+  // of the Radio and Podcasts tabs (their search.js, read-only, a locked
+  // app left out), and a search of the station directory and of the
+  // podcast catalogues for the same words in their tab.
+  function audioResults(box, q) {
+    var sec = el("section", "sec au-sec");
+    sec.appendChild(el("h2", "sub-h", t("sec.audio")));
+    var hold = el("div", "cards");
+    sec.appendChild(hold);
+    var row = el("div", "chips wrap au-go");
+    row.appendChild(button(t("au.inRadio", { q: q }), "chip", function () { window.__orosOpenAt({ tab: "radio", q: q }); }));
+    row.appendChild(button(t("au.inPods", { q: q }), "chip", function () { window.__orosOpenAt({ tab: "podcasts", q: q }); }));
+    sec.appendChild(row);
+    box.appendChild(sec);
+    var P = null;
+    try { P = window.parent && window.parent !== window ? window.parent.orosAssistSearch : null; } catch (e) { P = null; }
+    if (typeof P !== "function") return;
+    Promise.resolve(P(q, ["radio", "podcasts"])).then(function (groups) {
+      if (!sec.isConnected || searchQ.trim() !== q || !Array.isArray(groups)) return;
+      var n = 0;
+      groups.forEach(function (g) {
+        if (!g || !Array.isArray(g.hits)) return;
+        g.hits.slice(0, 8).forEach(function (h) {
+          if (!h || typeof h.title !== "string") return;
+          var tg = h.target, go = null, sub = "", ic = I.globe;
+          if (g.id === "radio" && typeof tg === "string" && tg) {
+            sub = t("au.station");
+            go = function () { window.__orosOpenAt({ tab: "radio", station: tg }); };
+          } else if (g.id === "podcasts" && tg && typeof tg === "object" && typeof tg.show === "string") {
+            ic = I.rss;
+            sub = typeof tg.ep === "string" ? t("au.ep", { s: typeof h.text === "string" ? h.text : "" }) : t("au.show");
+            go = function () { window.__orosOpenAt({ tab: "podcasts", show: tg.show, ep: typeof tg.ep === "string" ? tg.ep : undefined }); };
+          }
+          if (!go) return;
+          hold.appendChild(card(cover("", h.title, "", ic), h.title, sub, go));
+          n++;
+        });
+      });
+      if (!n) hold.remove();
+    }, function () { hold.remove(); });
   }
   // MU-FIND2: songs of the free catalogues and your servers that you
   // liked, keep in a playlist or played lately (they are not files on
@@ -5683,6 +5731,7 @@
   function settingsDlg() {
     var dlg = makeDialog("mu-settings", "menu-dlg");
     dlg.appendChild(el("h2", "dlg-title", t("s.title")));
+    if (window.OrosAudioTabs) dlg.appendChild(window.OrosAudioTabs.settingsNav());   // AUDIO-1 K4
     dlg.appendChild(el("p", "dim small", t("s.stats", { n: tracks.length, a: albumsAll().length, r: artistsAll().length })));
     var lab = el("label", "field");
     lab.appendChild(el("span", "dim small", t("s.legacy")));
@@ -6031,6 +6080,7 @@
   }
   function openTarget(tg) {
     if (!H || !tg || typeof tg !== "object" || document.querySelector("dialog[open]")) return;
+    if (tg.settings === true) { settingsDlg(); return; }   // AUDIO-1 K4: from another tab's settings
     if (tg.addUrl && typeof tg.addUrl === "object") { addUrlTarget(tg.addUrl); return; }
     if (tg.addRef && typeof tg.addRef === "object") { addRefTarget(tg.addRef); return; }
     if (tg.addList && typeof tg.addList === "object") { addListTarget(tg.addList); return; }

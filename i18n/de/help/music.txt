@@ -1,7 +1,7 @@
 # Musik
 Musik spielt die Songs auf deinem Gerät ab, so wie du es von den großen Streaming-Apps kennst: Start, Suche, Deine Bibliothek, Alben, Künstler, Playlists, Lieblingssongs und eine Warteschlange mit Zufall und Wiederholen. Die Wiedergabe läuft weiter, wenn du die App schließt.
 
-`Musik`, `Radio` und `Podcasts` sind eine App: Der Umschalter oben im Fenster wechselt zwischen den drei Tabs. Was gerade läuft, läuft beim Wechseln weiter. Die alten Radio- und Podcasts-Symbole, Links und Wecker öffnen Musik in ihrem Tab.
+`Musik`, `Radio` und `Podcasts` sind eine App: Der Umschalter oben im Fenster wechselt zwischen den drei Tabs. Was gerade läuft, läuft beim Wechseln weiter. Die alten Radio- und Podcasts-Symbole, Links und Wecker öffnen Musik in ihrem Tab. Das Zahnrad öffnet die Einstellungen; ihre erste Zeile, `Einstellungen für`, führt auch zu den Einstellungen von Radio und Podcasts. `Suche` findet auch deine Lieblingssender und deine Podcasts, mit zwei Tasten, um dieselben Wörter im Senderverzeichnis und in den Podcast-Katalogen zu suchen. Radio und Podcasts haben eigene Seiten in dieser Anleitung: [Radio](help:a/radio) und [Podcasts](help:a/podcasts).
 
 ## Erste Schritte
 Drücke oben **+** (`Musik hinzufügen`) und wähle `Songs hinzufügen` oder `Ordner hinzufügen`, oder zieh Musikdateien ins Fenster. Die Dateien werden nach `Dateien › Music` auf dem orOS-Speicher kopiert und spielen so ohne Verbindung. Mit Vault Drive kommen sie auch auf deine anderen Geräte. Musik liest MP3-, M4A/AAC-, FLAC-, Ogg/Opus-, WAV- und WebM-Dateien.

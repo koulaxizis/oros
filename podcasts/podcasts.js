@@ -1832,6 +1832,17 @@
   function openTarget(x) {
     // { find: true }: the single app's "Find a podcast" shortcut.
     if (x && typeof x === "object" && x.find === true) { setTab("find"); return; }
+    // AUDIO-1 K4: { settings } from another tab's settings; { q } from
+    // Music's search ("Search podcasts for …").
+    if (x && typeof x === "object" && x.settings === true) { if (H && !document.querySelector("dialog[open]")) settingsDlg(); return; }
+    if (x && typeof x === "object" && typeof x.q === "string") {
+      var qq = x.q.replace(/\s+/g, " ").trim().slice(0, 100);
+      setTab("find");
+      if (!qq) return;
+      if (C.prefOf(D(), "search") !== "none") search(qq);
+      else { var qi = $("q"); if (qi) qi.value = qq; }
+      return;
+    }
     // { openFile: { token } }: a file from the system's "Open with"
     // (shell fileopen.js), taken once: an .orospodcasts bundle goes to
     // the orOS file flow (recFile), anything else to the OPML import.
@@ -2764,6 +2775,7 @@
     var d = D();
     var dlg = makeDialog("pc-set", "form-dlg");
     dlg.appendChild(el("div", "dlg-title", t("s.title")));
+    if (window.OrosAudioTabs) dlg.appendChild(window.OrosAudioTabs.settingsNav());   // AUDIO-1 K4
     var form = el("div", "form");
     var spd = select(t("set.speed"), C.SPEEDS.map(function (v) { return [v, v + "×"]; }), C.prefOf(d, "spd"));
     var secs = [5, 10, 15, 20, 30, 45, 60, 90, 120];

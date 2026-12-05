@@ -1,7 +1,7 @@
 # Radio
 Radio spielt Tausende Internetradiosender aus aller Welt. Stöbere nach Land oder Genre, suche nach Namen und behalte deine Favoriten. Die Musik läuft weiter, auch wenn du die App schließt.
 
-Radio ist ein Tab von [Musik](app:music): Der Umschalter über der Leiste wechselt zu `Musik` oder `Podcasts`, und der Sender läuft weiter.
+Radio ist ein Tab von [Musik](app:music): Der Umschalter über der Leiste wechselt zu `Musik` oder `Podcasts`, und der Sender läuft weiter. Das Zahnrad (`Radio-Einstellungen`) rechts in der Leiste zeigt deine Lieblings- und zuletzt gehörten Sender, `Sender importieren`, `Zuletzt gehörte Sender löschen` und `Gespeicherte Senderlisten löschen`; seine erste Zeile, `Einstellungen für`, führt zu den Einstellungen von Musik und Podcasts. Die Anleitung zur ganzen App beginnt bei [Musik](help:a/music).
 
 ## Erste Schritte
 Radio öffnet mit `Entdecken` und den Top-Sendern weltweit. Tippe oder klicke auf einen Sender, um ihn abzuspielen. Unten erscheint eine Player-Leiste mit Play/Pause, dem Namen des Senders, dem Sleep-Timer (☾), den Sender-Tools (⋯), Stopp (■) und einem Herz für Favoriten.

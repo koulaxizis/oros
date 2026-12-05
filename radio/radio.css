@@ -139,6 +139,9 @@ body {
   padding: 0 12px;
 }
 .rx-clear-btn:hover { color: var(--danger, #e06c75); }
+/* AUDIO-1 K4: Radio's settings */
+.rx-gear { font-size: 20px; }
+.rx-clear-btn.rx-gear:hover { color: var(--accent, #6d4aff); }
 
 /* Autocomplete dropdown */
 .rx-ac {
