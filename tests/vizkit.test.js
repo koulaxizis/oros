@@ -145,7 +145,7 @@ test("Radio host: a copy of the sound, never rerouted; crossOrigin only with the
 
 test("Podcasts host: the light show wires like the effects, its frame needs a wired element", () => {
   const s = read("podcasts/host.js");
-  assert.match(s, /function fxWanted\(\) \{ return !!\(vizOn \|\| C\.prefOf\(data, "sil"\) \|\| C\.prefOf\(data, "vb"\)\); \}/);
+  assert.match(s, /function fxWanted\(\) \{ return !!\(vizOn \|\| C\.prefOf\(data, "sil"\) \|\| C\.prefOf\(data, "vb"\) \|\| eqGains\(\)\); \}/);
   assert.match(s, /fx\.el === audio && fx\.state === "on"/);
   assert.match(s, /viz: function \(on, who\) \{ return vizSet\(on, who\); \},\n    vizFrame: vizFrame,/);
   const a = read("podcasts/podcasts.js");

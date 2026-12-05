@@ -247,6 +247,8 @@ orosPack("de", "podcasts", {
  "s.sil": "Stille überspringen",
  "s.title": "Einstellungen",
  "s.vb": "Stimmverstärkung",
+ "s.eq": "Equalizer",
+ "s.eqNote": "Der Equalizer ist der von Musik: Wenn er an ist, spielt er auch bei Folgen (Downloads und Podcasts, die es erlauben, wie die Effekte oben).",
  "search.noEp": "Folge ohne Titel",
  "search.noShow": "Podcast ohne Namen",
  "set.auto": "Neue Folgen automatisch herunterladen",

@@ -191,7 +191,7 @@
       "sh.done": "Playing in random order: {n} more in Up next.", "sh.one": "Playing a random episode.", "idx.label": "Jump to a letter",
       "set.notify": "Tell me about new episodes", "toast.ntfOn": "You will get a notice when a new episode comes out.",
       "ep.todo": "Listen later (To-Do)", "ep.noteAt": "Note at {t}", "ep.note": "Write a note", "show.reader": "Follow the site in Reader",
-      "s.sil": "Skip silence", "s.vb": "Voice boost",
+      "s.sil": "Skip silence", "s.vb": "Voice boost", "s.eq": "Equalizer", "s.eqNote": "The equalizer is the one of Music: when it is on, it plays on episodes too (downloads and podcasts that allow it, like the effects above).",
       "fx.note": "Skip silence plays quiet stretches faster; voice boost evens out the volume and makes voices clearer. They work on downloaded episodes and on podcasts whose server lets the browser read the audio; for the others they stay off.",
       "fx.saved": "Silence skipped: {t} saved", "fx.savedS": "Silence skipped: {n} s saved",
       "fx.blocked": "This podcast's server does not let the browser process its audio, so skip silence and voice boost are off for it. Download the episode to use them.",
@@ -321,7 +321,7 @@
       "sh.done": "Παίζει σε τυχαία σειρά: άλλα {n} στο «Επόμενα».", "sh.one": "Παίζει ένα τυχαίο επεισόδιο.", "idx.label": "Μετάβαση σε γράμμα",
       "set.notify": "Ειδοποίηση για νέα επεισόδια", "toast.ntfOn": "Θα ειδοποιείσαι όταν βγαίνει νέο επεισόδιο.",
       "ep.todo": "Άκου αργότερα (To-Do)", "ep.noteAt": "Σημείωση στο {t}", "ep.note": "Σημείωση", "show.reader": "Ο ιστότοπος στον Αναγνώστη",
-      "s.sil": "Παράλειψη σιωπής", "s.vb": "Ενίσχυση φωνής",
+      "s.sil": "Παράλειψη σιωπής", "s.vb": "Ενίσχυση φωνής", "s.eq": "Ισοσταθμιστής", "s.eqNote": "Ο ισοσταθμιστής είναι αυτός της Μουσικής: όταν είναι ανοιχτός, παίζει και στα επεισόδια (λήψεις και podcasts που το επιτρέπουν, όπως τα εφέ πιο πάνω).",
       "fx.note": "Η παράλειψη σιωπής παίζει πιο γρήγορα τα σημεία χωρίς ήχο· η ενίσχυση φωνής εξισώνει την ένταση και κάνει τις φωνές πιο καθαρές. Λειτουργούν στα κατεβασμένα επεισόδια και στα podcasts που ο διακομιστής τους επιτρέπει στον browser να διαβάσει τον ήχο· στα υπόλοιπα μένουν κλειστές.",
       "fx.saved": "Παράλειψη σιωπής: κέρδισες {t}", "fx.savedS": "Παράλειψη σιωπής: κέρδισες {n} δευτ.",
       "fx.blocked": "Ο διακομιστής αυτού του podcast δεν επιτρέπει στον browser να επεξεργαστεί τον ήχο του, οπότε η παράλειψη σιωπής και η ενίσχυση φωνής είναι κλειστές εδώ. Κατέβασε το επεισόδιο για να τις χρησιμοποιήσεις.",
@@ -2796,6 +2796,9 @@
     var sil = chk(t("s.sil"), C.prefOf(d, "sil"));
     var vb = chk(t("s.vb"), C.prefOf(d, "vb"));
     form.appendChild(el("p", "dim small", t("fx.note")));
+    // AUDIO-1 K5: Music's equalizer plays on episodes too.
+    form.appendChild(el("p", "dim small", t("s.eqNote")));
+    if (window.OrosAudioTabs) form.appendChild(button(t("s.eq"), "txt-btn", function () { dlg.close(); window.OrosAudioTabs.go("music", { sound: true }); }));
     form.appendChild(el("p", "dim small", NET.relayAvailable() ? t("s.relay") : t("s.noRelay")));
     if (G) form.appendChild(button(t("g.open"), "txt-btn", function () { dlg.close(); gpodderDlg(); }));
     if (G) form.appendChild(button(t(piCreds ? "pi.openOn" : "pi.open"), "txt-btn", function () { dlg.close(); piDlg(); }));
