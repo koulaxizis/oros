@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.84.00
+- **What plays, in the tray of the installed orOS.** On Windows and Linux, the orOS icon's menu shows what Music, Radio or Podcasts plays (`Now playing: …`), with Play/Pause, Previous, Next, Stop and Open, also with the orOS window in the background. With several windows it follows the one that started playing last. A locked app shows only its name.
+
 ## Version 9.83.00
 - **One app for Music, Radio and Podcasts on Android.** In Koulaxizis Apps, Radio and Podcasts now show `Replaced` and "Now part of orOS Music", with `Remove` for the old app. Your stations, podcasts and places stay, because all three share the same orOS data.
 - **A note in the old apps.** The first time you open the old Radio or Podcasts app, a bar says they now live in Music, with a link to get it. It shows once.
