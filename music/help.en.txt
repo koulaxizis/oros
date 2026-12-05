@@ -75,12 +75,18 @@ Turn on `Bandcamp and SoundCloud players` in the settings (⚙). Then paste the 
 
 ## YouTube, YouTube Music and Spotify
 Both are off until you turn them on in the settings (⚙). YouTube is a Google service: while it is off, nothing is sent to Google, not even a cover.
-- **YouTube and YouTube Music**: choose `On, private (without my account)` (through youtube-nocookie.com) or `On, with my YouTube account in this browser` (through youtube.com: with YouTube Premium it plays without ads). Then paste the address of a video, a playlist or a YouTube Music album (its `Share` link) into `Search`, or press **+** › `Link from YouTube, Spotify, Bandcamp or SoundCloud`. It plays in YouTube's own player, docked above the player bar.
+- **YouTube and YouTube Music**: choose `On, private (without my account)` (through youtube-nocookie.com) or `On, with my YouTube account in this browser` (through youtube.com: with YouTube Premium it plays without ads). Then paste the address of a video, a playlist or a YouTube Music album (its `Share` link) into `Search`, or press **+** › `Link from YouTube, Spotify, Deezer, Mixcloud, Bandcamp or SoundCloud`. It plays in YouTube's own player, docked above the player bar.
 - In a playlist or your liked songs, the YouTube videos play one after the other; `Next video` skips one.
 - YouTube's rules allow no background play and no sound without the picture: the video stays in view and pauses when Music is hidden, minimised or in another tab. It is not in the queue, has no equalizer and does not play offline. Ads appear as YouTube decides.
 - **Finding**: with YouTube on, an artist's page shows `On YouTube` when MusicBrainz knows their channel, and typing a name in `Search` finds the channel Wikidata keeps for it. With your own free YouTube key (Settings › Sources › `Your YouTube Data API key`, from Google Cloud) Search also finds music videos on YouTube; the key stays sealed on this device.
 - **Spotify**: turn on `Spotify player`, then paste a Spotify song, album, playlist, artist or podcast link, or tap `On Spotify` on an artist's page. Sign in at open.spotify.com in the same browser to hear whole songs (Free or Premium); otherwise Spotify plays 30-second previews. In installed orOS and on the USB stick, Spotify may play previews only.
 - Google (YouTube) and Spotify see what you play and your IP address, as on their own sites. Likes and playlists with these links travel to your other devices; each device has its own switches.
+
+## Deezer and Mixcloud
+Each is off until you turn it on in the settings (⚙): `Deezer player` and `Mixcloud player (DJ mixes and radio shows)`. Neither needs an account or a key.
+- **Deezer**: type a name in `Search` and Music shows songs, albums and artists from Deezer; or paste a Deezer link (song, album, playlist, artist, podcast), or tap `On Deezer` on an artist's page. It plays in Deezer's own player. Sign in at deezer.com in the same browser to hear whole songs; otherwise Deezer plays 30-second previews.
+- **Mixcloud**: DJ mixes and radio shows, played whole and free with Mixcloud's own ads. `Search` shows mixes and shows; or paste a Mixcloud show's link.
+- Like them or add them to a playlist like any song. Deezer and Mixcloud see what you search and play, as on their own sites. They are not in the queue, have no equalizer and do not play offline.
 
 ## Your own servers
 If your music lives on a server of your own, Music plays it from there. Press **+** and `Connect a server`, or go to `Your library › Servers`:
