@@ -4588,13 +4588,20 @@
     if (!B) return Promise.resolve({ err: "error" });
     if (!fs) return Promise.resolve({ err: "nodisk" });
     busy(t("oros.opening", { name: name, n: 0 }));
+    var cloudErr = false;
     return Promise.resolve().then(function () { return fs.readBlob(path); }).catch(function () { return null; }).then(function (blob) {
-      if (!blob) throw { code: "nofile" };
+      // G-S1 (STUDIO-DAW): a file of an orOS Drive folder that is in the
+      // cloud only on this device is downloaded first (vault cloudBlob)
+      var V = vaultApi();
+      if (blob || !V || typeof V.cloudBlob !== "function") return blob;
+      return Promise.resolve(V.cloudBlob(path)).catch(function () { cloudErr = true; return null; });
+    }).then(function (blob) {
+      if (!blob) throw { code: cloudErr ? "cloud" : "nofile" };
       return B.read(blob, { mime: OROS_MIME, big: true, onProgress: function (d, tot) { busy(t("oros.opening", { name: name, n: pctOf(d, tot) })); } });
     }).then(function (r) { return addOros(r, name, title); }, function (e) {
-      var nofile = e && e.code === "nofile";
+      var nofile = e && (e.code === "nofile" || e.code === "cloud");
       if (nofile) { busy(null); showToast(t("oros.bad", { name: name })); } else orosFail(name)(e);
-      return { err: nofile ? "nofile" : e && e.code === "newer" ? "newer" : "notbundle" };
+      return { err: nofile ? e.code : e && e.code === "newer" ? "newer" : "notbundle" };
     });
   }
 

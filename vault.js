@@ -1190,6 +1190,7 @@
 
   // Download one on-demand file onto the disk; from then on it is an
   // ordinary synced file of this device.
+  var CLOUD_BLOB_MAX = 200 * 1024 * 1024;           // G-S1: read in memory up to this
   function fetchOnDemand(path) {
     return betweenSyncs(function () {
       var od = odGet(), entry = od[path];
@@ -1953,6 +1954,25 @@
       if (!entry) return Promise.reject(new Error("not in the cloud only"));
       return downloadObject(entry);
     },
+    // G-S1 (STUDIO-DAW, Chris 2026-12-05): an app opening a file of an
+    // orOS Drive folder that is in the cloud only on this device (Gate
+    // studio_import, montage_import, photolab_import) reads it as
+    // files_read does: hash-checked (VD-H), in memory, and the file
+    // stays on demand; one over CLOUD_BLOB_MAX is downloaded to the
+    // device first (fetch, as opening it in Files does), so a big
+    // project never sits whole in memory twice.
+    // → Promise<Blob | null> (null: not a cloud-only file here)
+    cloudBlob: function (path) {
+      var entry = odGet()[path];
+      if (!entry) return Promise.resolve(null);
+      if ((entry.s || 0) <= CLOUD_BLOB_MAX) {
+        return downloadObject(entry).then(function (plain) {
+          return new Blob([plain], { type: entry.mime || "application/octet-stream" });
+        });
+      }
+      return fetchOnDemand(path).then(function () { return FS().read(path); });
+    },
+    cloudBlobMax: CLOUD_BLOB_MAX,
     evict: evictOnDemand,
     removeRemote: removeOnDemand,
     offlineFolders: offlineFolders,
