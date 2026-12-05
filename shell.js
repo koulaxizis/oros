@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "9.74.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "9.75.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -11327,6 +11327,18 @@
         { name: "SoundCloud", url: "https://soundcloud.com/",
           by: "SoundCloud Global Limited; each track by its uploader", lic: { k: "cr.lic.soundcloud" },
           k: "cr.soundcloud" },
+        { name: "YouTube (embedded player)", url: "https://www.youtube.com/",
+          by: "Google LLC; each video by its uploader", lic: { k: "cr.lic.youtube-embed" },
+          k: "cr.youtube-embed" },
+        { name: "Spotify (embedded player)", url: "https://open.spotify.com/",
+          by: "Spotify AB; each release by its artist or label", lic: { k: "cr.lic.spotify-embed" },
+          k: "cr.spotify-embed" },
+        { name: "Deezer (widget)", url: "https://www.deezer.com/",
+          by: "Deezer S.A.; each release by its artist or label", lic: { k: "cr.lic.deezer" },
+          k: "cr.deezer" },
+        { name: "Mixcloud (widget)", url: "https://www.mixcloud.com/",
+          by: "Mixcloud Ltd; each show by its uploader", lic: { k: "cr.lic.mixcloud" },
+          k: "cr.mixcloud" },
         { name: "open.audio (Funkwhale)", url: "https://open.audio/",
           by: "The Funkwhale project's public pod; each song by its uploader", lic: { k: "cr.lic.openaudio" },
           k: "cr.openaudio" },
@@ -11360,6 +11372,12 @@
         { name: "Funkwhale", url: "https://www.funkwhale.audio/",
           by: "The Funkwhale collective", lic: { k: "cr.lic.funkwhale" },
           k: "cr.funkwhale" },
+        { name: "Plex", url: "https://www.plex.tv/",
+          by: "Plex, Inc.", lic: { k: "cr.lic.plex" },
+          k: "cr.plex" },
+        { name: "FediDB", url: "https://fedidb.org/",
+          by: "FediDB", lic: { k: "cr.lic.fedidb" },
+          k: "cr.fedidb" },
         { name: "LRCLIB", url: "https://lrclib.net/",
           by: "The LRCLIB project and its contributors", lic: { k: "cr.lic.lrclib" },
           k: "cr.lrclib" },
