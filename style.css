@@ -2188,6 +2188,9 @@ dialog#oros-lock.lk-wall .lk-pow { border-color: rgba(255,255,255,.28); backgrou
   border: 1px solid var(--border); border-radius: 50%; background: var(--panel-bg); color: var(--text); cursor: pointer;
 }
 #oros-lock .lk-mu-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* AUDIO-1 K8: the light show behind the clock (lock-screen info "lt") */
+#oros-lock .lk-light { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+#oros-lock .lk-box { position: relative; z-index: 1; }
 /* Lock screen look (LOCKLOOK-1): the person's own wallpaper, blurred and
    dimmed, behind a big two-line clock and a greeting. The ::backdrop
    stays opaque, so the apps never show; only the wallpaper is painted. */

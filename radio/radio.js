@@ -865,7 +865,7 @@ function ensureHost(){
     // to a stream that is already readable and never restart it.
     // → the app's own light is on
     viz: function(on, who){
-      if(who === "wall" || who === "widget"){
+      if(who === "wall" || who === "widget" || who === "lock"){   // AUDIO-1 K8: "lock", the lock screen
         if(on) viz.pass[who] = 1; else delete viz.pass[who];
         viz.wall = Object.keys(viz.pass).length > 0;
       }else viz.on = !!on;
