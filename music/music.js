@@ -341,7 +341,7 @@
       "sv.all": "Show all", "sv.random": "Shuffle the server", "sv.lists": "Playlist files",
       "sv.rename": "Rename", "sv.remove": "Remove from this device", "sv.removed": "Removed.",
       "sv.removeQ": "Remove “{n}” from this device? Its login is deleted. Its songs stay in your playlists and play again when you connect it again.",
-      "sv.none": "No servers yet. Connect Navidrome, Jellyfin, Plex, Funkwhale, Nextcloud (WebDAV) or a Dropbox folder.",
+      "sv.none": "No servers yet. Connect Navidrome, Jellyfin, Plex, Funkwhale, Nextcloud (WebDAV), a Dropbox folder, a media server of your home network (DLNA) or an audio CD.",
       "sv.feeds": "Music feeds",
       "sv.h.plex": "Sign in with your Plex account in the Plex window that opens. Music then keeps only your server's own access token, sealed on this device; your Plex password and your account's token are never kept. Away from home, Plex may want Plex Pass to stream music to apps other than its own.",
       "px.go": "Sign in with Plex",
@@ -355,6 +355,31 @@
       "fw.podsBusy": "Looking for public pods…",
       "fw.podsNone": "No public pods found right now.",
       "fw.podsHint": "Pods listed by FediDB, busiest first. Some want a login; Music then says so.",
+      "sv.h.dlna": "A media server of your home network (a NAS, a router, Kodi, Windows Media Player sharing, Plex DLNA…), reached through orOS Bridge on this computer: nothing goes over the internet. Songs play from memory, so a very long one takes a moment to start.",
+      "sv.h.cd": "The audio CDs in this computer's drives, read through orOS Bridge. Titles come from MusicBrainz (only the disc's ID is sent). You can play a disc or save its songs into your music.",
+      "cd.name": "Audio CD",
+      "cd.empty": "No disc",
+      "cd.unknown": "MusicBrainz does not know this disc: the songs keep their numbers.",
+      "cd.rip": "Save the CD to my music",
+      "cd.ripping": "Saving {n} of {m}…",
+      "cd.saved": "Saved {n} songs from the CD.",
+      "br.find": "Find on my network",
+      "br.cd": "Use the CD drive",
+      "br.code": "Type the code that orOS Bridge shows on this computer.",
+      "br.pair": "Pair",
+      "br.finding": "Looking for media servers on your network…",
+      "br.pick": "Pick a server:",
+      "br.get": "Get orOS Bridge",
+      "br.e.none": "orOS Bridge is not running on this computer. Install it or open it, then try again.",
+      "br.e.old": "This orOS Bridge is too old for this. Update it (0.12.0 or newer).",
+      "br.e.pair": "orOS Bridge is not paired with this browser. Connect again to pair.",
+      "br.e.code": "That code is wrong. Look at the bridge window and try again.",
+      "br.e.nodlna": "No media server answered on your network. Check that it is on and that DLNA/UPnP sharing is turned on.",
+      "br.e.unreach": "The media server did not answer. Is it on?",
+      "br.e.big": "This file is too big to play from memory.",
+      "cd.e.nodisc": "There is no audio CD in the drive.",
+      "cd.e.other": "Another disc is in the drive. Put the right CD in and try again.",
+      "cd.e.read": "The drive could not read this part of the CD. Clean the disc and try again.",
       "sv.e.auth": "The server did not accept the login. Check the user name and the password (or token).",
       "sv.e.net": "No answer from {s}. Check the address, and that the server allows requests from orOS (CORS).",
       "sv.e.http": "Browsers block plain http:// addresses here. Use https:// (a server on this computer works with http).",
@@ -729,7 +754,7 @@
       "sv.all": "Δείξε όλα", "sv.random": "Τυχαία από τον server", "sv.lists": "Αρχεία λιστών",
       "sv.rename": "Μετονομασία", "sv.remove": "Αφαίρεση από αυτή τη συσκευή", "sv.removed": "Αφαιρέθηκε.",
       "sv.removeQ": "Να αφαιρεθεί το «{n}» από αυτή τη συσκευή; Τα στοιχεία σύνδεσης διαγράφονται. Τα τραγούδια του μένουν στις λίστες σου και ξαναπαίζουν όταν το συνδέσεις ξανά.",
-      "sv.none": "Δεν υπάρχουν servers ακόμα. Σύνδεσε Navidrome, Jellyfin, Plex, Funkwhale, Nextcloud (WebDAV) ή έναν φάκελο του Dropbox.",
+      "sv.none": "Δεν υπάρχουν servers ακόμα. Σύνδεσε Navidrome, Jellyfin, Plex, Funkwhale, Nextcloud (WebDAV), έναν φάκελο του Dropbox, έναν media server του σπιτιού σου (DLNA) ή ένα CD ήχου.",
       "sv.feeds": "Feeds μουσικής",
       "sv.h.plex": "Συνδέσου με τον λογαριασμό σου στο Plex στο παράθυρο του Plex που ανοίγει. Μετά η Μουσική κρατά μόνο το token πρόσβασης του server σου, κλειδωμένο σε αυτή τη συσκευή· ο κωδικός σου στο Plex και το token του λογαριασμού σου δεν κρατιούνται ποτέ. Εκτός σπιτιού, το Plex μπορεί να ζητήσει Plex Pass για να παίξει μουσική σε εφαρμογές εκτός από τις δικές του.",
       "px.go": "Σύνδεση με Plex",
@@ -743,6 +768,31 @@
       "fw.podsBusy": "Αναζήτηση δημόσιων pods…",
       "fw.podsNone": "Δεν βρέθηκαν δημόσια pods αυτή τη στιγμή.",
       "fw.podsHint": "Pods από τον κατάλογο FediDB, τα πιο ενεργά πρώτα. Κάποια ζητούν σύνδεση· τότε η Μουσική το λέει.",
+      "sv.h.dlna": "Ένας media server του σπιτιού σου (NAS, router, Kodi, κοινή χρήση του Windows Media Player, Plex DLNA…), μέσω του orOS Bridge σε αυτόν τον υπολογιστή: τίποτα δεν περνά από το internet. Τα τραγούδια παίζουν από τη μνήμη, οπότε ένα πολύ μεγάλο θέλει λίγο να ξεκινήσει.",
+      "sv.h.cd": "Τα CD ήχου στους οδηγούς αυτού του υπολογιστή, μέσω του orOS Bridge. Οι τίτλοι έρχονται από το MusicBrainz (στέλνεται μόνο το αναγνωριστικό του δίσκου). Μπορείς να παίξεις έναν δίσκο ή να αποθηκεύσεις τα τραγούδια του στη μουσική σου.",
+      "cd.name": "CD ήχου",
+      "cd.empty": "Χωρίς δίσκο",
+      "cd.unknown": "Το MusicBrainz δεν ξέρει αυτόν τον δίσκο: τα τραγούδια κρατούν τους αριθμούς τους.",
+      "cd.rip": "Αποθήκευση του CD στη μουσική μου",
+      "cd.ripping": "Αποθήκευση {n} από {m}…",
+      "cd.saved": "Αποθηκεύτηκαν {n} τραγούδια από το CD.",
+      "br.find": "Εύρεση στο δίκτυό μου",
+      "br.cd": "Χρήση του οδηγού CD",
+      "br.code": "Γράψε τον κωδικό που δείχνει το orOS Bridge σε αυτόν τον υπολογιστή.",
+      "br.pair": "Σύζευξη",
+      "br.finding": "Αναζήτηση για media servers στο δίκτυό σου…",
+      "br.pick": "Διάλεξε server:",
+      "br.get": "Λήψη του orOS Bridge",
+      "br.e.none": "Το orOS Bridge δεν τρέχει σε αυτόν τον υπολογιστή. Εγκατέστησέ το ή άνοιξέ το και δοκίμασε ξανά.",
+      "br.e.old": "Αυτό το orOS Bridge είναι πολύ παλιό γι' αυτό. Ενημέρωσέ το (0.12.0 ή νεότερο).",
+      "br.e.pair": "Το orOS Bridge δεν έχει συζευχθεί με αυτόν τον browser. Σύνδεσε ξανά για σύζευξη.",
+      "br.e.code": "Λάθος κωδικός. Κοίτα το παράθυρο του Bridge και δοκίμασε ξανά.",
+      "br.e.nodlna": "Κανένας media server δεν απάντησε στο δίκτυό σου. Έλεγξε ότι είναι ανοιχτός και ότι η κοινή χρήση DLNA/UPnP είναι ενεργή.",
+      "br.e.unreach": "Ο media server δεν απάντησε. Είναι ανοιχτός;",
+      "br.e.big": "Αυτό το αρχείο είναι πολύ μεγάλο για να παίξει από τη μνήμη.",
+      "cd.e.nodisc": "Δεν υπάρχει CD ήχου στον οδηγό.",
+      "cd.e.other": "Στον οδηγό είναι άλλος δίσκος. Βάλε το σωστό CD και δοκίμασε ξανά.",
+      "cd.e.read": "Ο οδηγός δεν μπόρεσε να διαβάσει αυτό το σημείο του CD. Καθάρισε τον δίσκο και δοκίμασε ξανά.",
       "sv.e.auth": "Ο server δεν δέχτηκε τη σύνδεση. Έλεγξε το όνομα χρήστη και τον κωδικό (ή το token).",
       "sv.e.net": "Δεν ήρθε απάντηση από {s}. Έλεγξε τη διεύθυνση και ότι ο server δέχεται αιτήματα από το orOS (CORS).",
       "sv.e.http": "Οι browsers μπλοκάρουν εδώ τις διευθύνσεις http://. Χρησιμοποίησε https:// (ένας server σε αυτόν τον υπολογιστή δουλεύει και με http).",
@@ -1401,7 +1451,11 @@
   function svForget(id) { Object.keys(feeds).forEach(function (k) { if (k.indexOf("sv|" + id + "|") === 0 && !feeds[k].busy) delete feeds[k]; }); }
   var SV_ERR = { auth: "sv.e.auth", token: "sv.e.auth", "http-only": "sv.e.http", address: "sv.e.address", login: "sv.e.login",
     dropbox: "sv.e.dropbox", notfound: "sv.e.notfound", format: "sv.e.format", version: "sv.e.version", timeout: "sv.e.timeout",
-    seal: "sv.e.seal", perm: "sv.e.perm", gone: "sv.e.gone", net: "sv.e.net", nomusic: "sv.e.nomusic", noserver: "sv.e.noserver" };
+    seal: "sv.e.seal", perm: "sv.e.perm", gone: "sv.e.gone", net: "sv.e.net", nomusic: "sv.e.nomusic", noserver: "sv.e.noserver",
+    nobridge: "br.e.none", oldbridge: "br.e.old", pair: "br.e.pair", nodlna: "br.e.nodlna", unreachable: "br.e.unreach", norange: "br.e.unreach",
+    nodisc: "cd.e.nodisc", otherdisc: "cd.e.other", nodrive: "cd.e.nodisc", unreadable: "cd.e.read", toolarge: "br.e.big" };
+  // A server type's name in the person's language.
+  function tyName(ty) { return ty === "cd" ? t("cd.name") : SV.TYPES[ty] ? SV.TYPES[ty].name : ty; }
   function svErr(code, s) { return SV_ERR[code] ? t(SV_ERR[code], { s: s }) : errText(code, s); }
   // A list from a server, in the shape feed() keeps.
   function fSv(id, what, arg) {
@@ -1411,7 +1465,7 @@
         if (what === "artist") return { list: r.albums, more: false, extra: r.artist };
         if (what === "playlist") return { list: r.tracks, more: false, extra: r.pl };
         if (what === "search") return { list: r.songs, more: false, extra: { albums: r.albums, artists: r.artists } };
-        if (what === "folder") return { list: r.songs, more: false, extra: { dirs: r.dirs, lists: r.lists } };
+        if (what === "folder") return { list: r.songs, more: false, extra: { dirs: r.dirs, lists: r.lists, cd: r.cd || null } };
         return { list: r.list, more: !!r.more };
       });
     };
@@ -1430,7 +1484,7 @@
   function svPlCard(id, p) {
     return card(cover(SV.albumCover(id, p.ca), p.n, "", I.queue), p.n, p.c ? nSongs(p.c) : t("kind.pl"), function () { openView({ kind: "svp", id: id + "|" + p.id, n: p.n }); });
   }
-  function svCard(x) { return card(cover("", x.id, "", I.server), x.n, SV.TYPES[x.ty].name, function () { openView({ kind: "sv", id: x.id }); }); }
+  function svCard(x) { return card(cover("", x.id, "", I.server), x.n, tyName(x.ty), function () { openView({ kind: "sv", id: x.id }); }); }
   function svArtistLink(r, cls) {
     var a = el("button", "link " + (cls || ""), r.a || t("unknown.artist"));
     a.type = "button";
@@ -1470,7 +1524,7 @@
   function renderServers(m) {
     var l = svList();
     var list = el("div", "lib-list");
-    l.forEach(function (x) { list.appendChild(libRow(cover("", x.id, "sm", I.server), x.n, SV.TYPES[x.ty].name, function () { openView({ kind: "sv", id: x.id }); })); });
+    l.forEach(function (x) { list.appendChild(libRow(cover("", x.id, "sm", I.server), x.n, tyName(x.ty), function () { openView({ kind: "sv", id: x.id }); })); });
     list.appendChild(libRow(cover("", "+", "sm", I.plus), t("sv.connect"), "", function () { connectDlg(); }));
     m.appendChild(list);
     if (!l.length) m.appendChild(el("p", "dim small o-note", t("sv.none")));
@@ -1492,12 +1546,12 @@
   function renderServer(m, v) {
     var pr = svPair(v), x = SV.get(pr.sid), src, k, f;
     if (!x) { m.appendChild(el("p", "empty", t("sv.e.gone"))); return; }
-    var kind = SV.TYPES[x.ty].name;
+    var kind = tyName(x.ty);
     if (v.kind === "sv") {
       src = { kind: "sv", id: x.id, n: x.n };
       var more = button(t("more"), "icon-btn", function () { svMenu(x); }, I.more);
       if (!SV.TYPES[x.ty].lib) {
-        pageHead(m, cover("", x.id, "big", I.server), t("sv.kind") + " · " + kind, x.n, el("div", "ph-sub dim", x.dir || "/"), null, src, [more]);
+        pageHead(m, cover("", x.id, "big", I.server), t("sv.kind") + " · " + kind, x.n, el("div", "ph-sub dim", x.ty === "dlna" || x.ty === "cd" ? "" : x.dir || "/"), null, src, [more]);
         svFolder(m, x, x.dir || "/");
         return;
       }
@@ -1560,21 +1614,65 @@
       if (f.list.length) m.appendChild(rowList(f.list, { src: src }));
       feedStatus(m, k, x.n);
     } else if (v.kind === "svf") {
-      m.appendChild(el("div", "crumbs dim small", x.n + (pr.x === "/" ? "" : pr.x)));
-      svFolder(m, x, pr.x || "/");
+      var byId = x.ty === "dlna" || x.ty === "cd";
+      m.appendChild(el("div", "crumbs dim small", x.n + (pr.x === "/" ? "" : byId ? " / " + (v.n || "…") : pr.x)));
+      svFolder(m, x, pr.x || "/", byId ? v.n : "");
     }
   }
-  // A folder of a WebDAV or Dropbox server: sub-folders, playlist files, songs.
-  function svFolder(m, x, dir) {
+  // A folder of a WebDAV, Dropbox or DLNA server (or the CD drives):
+  // sub-folders, playlist files, songs. DLNA folders are ids: nm names them.
+  function svFolder(m, x, dir, nm) {
     var k = "sv|" + x.id + "|f|" + dir, f = feed(k, fSv(x.id, "folder", dir)), ex = f.extra || { dirs: [], lists: [] };
-    var src = { kind: "svf", id: x.id + "|" + dir, n: dir === "/" ? x.n : dir.split("/").pop() };
+    var src = { kind: "svf", id: x.id + "|" + dir, n: nm || (dir === "/" ? x.n : dir.split("/").pop()) };
     var lf = el("div", "lib-list");
-    ex.dirs.forEach(function (d) { lf.appendChild(libRow(cover("", d.n, "sm", I.folder), d.n, "", function () { openView({ kind: "svf", id: x.id + "|" + d.p }); })); });
+    ex.dirs.forEach(function (d) {
+      lf.appendChild(libRow(cover("", d.n, "sm", I.folder), d.n, d.empty ? t("cd.empty") : "",
+        function () { openView({ kind: "svf", id: x.id + "|" + d.p, n: d.n }); }));
+    });
+    if (ex.cd) cdHead(m, x, ex.cd, f.list);
     ex.lists.forEach(function (pf) { lf.appendChild(libRow(cover("", pf.n, "sm", I.queue), pf.n, t("sv.lists"), function () { importServerList(x, dir, pf); })); });
     m.appendChild(lf);
     if (f.list.length) { m.appendChild(playBar(f.list, src)); m.appendChild(rowList(f.list, { src: src })); }
     if (f.busy || f.err) feedStatus(m, k, x.n, true);
     else if (!ex.dirs.length && !ex.lists.length && !f.list.length) m.appendChild(el("p", "empty", t("lib.empty")));
+  }
+  // MU-CD: what MusicBrainz knows of the disc, and its songs saved into
+  // the music folder (Artist/Album/NN Title.wav, with RIFF INFO tags),
+  // one song at a time so only one is in memory.
+  function cdHead(m, x, cd, list) {
+    var box = el("div", "cd-head");
+    box.appendChild(el("p", "dim small", cd.album ? (cd.artist ? cd.artist + " · " : "") + cd.album + (cd.year ? " (" + cd.year + ")" : "") : t("cd.unknown")));
+    if (list.length && LIB) {
+      var b = button(t("cd.rip"), "pill", function () { ripCd(x, cd, list, b); });
+      box.appendChild(b);
+    }
+    m.appendChild(box);
+  }
+  function ripCd(x, cd, list, b) {
+    if (b.disabled) return;
+    if (!LIB.fs()) { showToast(t("toast.noFs")); return; }
+    b.disabled = true;
+    var dir = [cd.artist || t("cd.name"), cd.album || cd.id.slice(0, 8)].join("/"), i = 0, saved = 0;
+    var step = function () {
+      if (i >= list.length) return Promise.resolve();
+      var r = list[i++];
+      b.textContent = t("cd.ripping", { n: i, m: list.length });
+      return SV.cdWav(x.id, r.ii, { t: r.t, a: r.a, al: r.al, n: r.n, y: cd.year }).then(function (blob) {
+        var f = new File([blob], (r.n < 10 ? "0" : "") + r.n + " " + r.t + ".wav", { type: "audio/wav" });
+        f.relPath = dir + "/" + f.name;
+        return LIB.addFiles([f]);
+      }).then(function (res) { saved += res.saved; return step(); });
+    };
+    step().then(function () {
+      return rescan(false);
+    }).then(function () {
+      b.disabled = false; b.textContent = t("cd.rip");
+      showToast(t("cd.saved", { n: saved }));
+    }, function (e) {
+      b.disabled = false; b.textContent = t("cd.rip");
+      showToast(svErr(e && e.code, x.n));
+      if (saved) rescan(false);
+    });
   }
   function svMenu(x) {
     menuDlg([
@@ -1586,7 +1684,7 @@
           SV.remove(x.id).then(function () { svChanged(); svForget(x.id); view = null; history = []; prefs.lib = "servers"; setTab("lib"); showToast(t("sv.removed")); });
         });
       }, true]
-    ], x.n, SV.TYPES[x.ty].name);
+    ], x.n, tyName(x.ty));
   }
   function openApp(id, target) {
     try { var f = window.parent && window.parent.__orosOpenAt; if (typeof f === "function") f(id, target || {}); } catch (e) {}
@@ -1599,7 +1697,7 @@
     form.appendChild(el("h2", "dlg-title", t("sv.connect")));
     var field = function (label, inp) { var lab = el("label", "field"); lab.appendChild(el("span", "dim small", label)); lab.appendChild(inp); form.appendChild(lab); return lab; };
     var sel = el("select");
-    Object.keys(SV.TYPES).forEach(function (k) { var o = el("option", "", SV.TYPES[k].name); o.value = k; sel.appendChild(o); });
+    Object.keys(SV.TYPES).forEach(function (k) { var o = el("option", "", tyName(k)); o.value = k; sel.appendChild(o); });
     sel.value = SV.TYPES[preTy] ? preTy : "subsonic";
     field(t("sv.type"), sel);
     var hint = el("p", "dim small");
@@ -1623,12 +1721,12 @@
       webdav: "https://cloud.example.com/remote.php/dav/files/me" };
     var paint = function () {
       var ty = sel.value, login = ty === "subsonic" || ty === "jellyfin" || ty === "webdav";
-      fA.hidden = ty === "dropbox" || ty === "plex"; addr.placeholder = PH[ty] || "";
-      ok.textContent = ty === "plex" ? t("px.go") : t("sv.go");
+      fA.hidden = ty === "dropbox" || ty === "plex" || ty === "dlna" || ty === "cd"; addr.placeholder = PH[ty] || "";
+      ok.textContent = ty === "plex" ? t("px.go") : ty === "dlna" ? t("br.find") : ty === "cd" ? t("br.cd") : t("sv.go");
       fU.hidden = !login; fP.hidden = !login;
       fT.hidden = ty !== "funkwhale";
       fD.hidden = !(ty === "webdav" || ty === "dropbox"); dir.placeholder = ty === "dropbox" ? "/Music" : "/";
-      name.placeholder = SV.TYPES[ty].name;
+      name.placeholder = tyName(ty);
       hint.textContent = t("sv.h." + ty);
       msg.textContent = "";
       pick.textContent = "";
@@ -1720,13 +1818,52 @@
         return SV.plexReach(x).then(function (u) { return SV.connect({ ty: "plex", n: name.value || x.n, b: u, tok: x.tok, mid: x.mid }); });
       });
     };
+    // MU-DLNA / MU-CD: through orOS Bridge on this computer. Paired once
+    // with the code the bridge shows (the same pairing as Studio and
+    // Cast), then a media server of the home network is picked.
+    var bridgeIn = function (ty) {
+      var need = ty === "cd" ? "cd" : "media";
+      return SV.bridge.connect(need).then(function (st) {
+        if (st === "ok") return;
+        return SV.bridge.pair(need).then(function () {
+          msg.textContent = t("br.code");
+          return new Promise(function (resolve, reject) {
+            var box = el("div", "sv-code"), inp = el("input");
+            inp.type = "text"; inp.inputMode = "numeric"; inp.maxLength = 6; inp.autocomplete = "one-time-code";
+            inp.setAttribute("aria-label", t("br.code"));
+            var send = function () {
+              SV.bridge.sendCode(inp.value).then(function () { pick.textContent = ""; resolve(); },
+                function () { msg.className = "sv-msg small err"; msg.textContent = t("br.e.code"); inp.select(); });
+            };
+            inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); send(); } });
+            box.appendChild(inp);
+            box.appendChild(button(t("br.pair"), "txt-btn accent", send));
+            pick.appendChild(box);
+            inp.focus();
+            dlg.addEventListener("close", function () { reject(new SV.SvError("cancel")); });
+          });
+        });
+      }).then(function () {
+        msg.className = "sv-msg small dim";
+        if (ty === "cd") { msg.textContent = t("sv.busy"); return SV.connect({ ty: "cd", n: name.value || t("cd.name") }); }
+        msg.textContent = t("br.finding");
+        return SV.bridge.mediaServers(true).then(function (list) {
+          if (!list.length) throw new SV.SvError("nodlna");
+          msg.textContent = t("br.pick");
+          return new Promise(function (resolve, reject) {
+            list.forEach(function (x) { pick.appendChild(button(x.name + (x.sub ? " · " + x.sub : ""), "", function () { pick.textContent = ""; resolve(x); })); });
+            dlg.addEventListener("close", function () { reject(new SV.SvError("cancel")); });
+          });
+        }).then(function (x) { msg.textContent = t("sv.busy"); return SV.connect({ ty: "dlna", n: name.value || x.name, ud: x.id }); });
+      });
+    };
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (busy) return;
       busy = true; ok.disabled = true;
       msg.className = "sv-msg small dim"; msg.textContent = t("sv.busy");
       var ty = sel.value;
-      (ty === "plex" ? plexSignIn() : SV.connect({ ty: ty, n: name.value, b: addr.value, us: user.value, pw: pass.value, tok: tok.value, dir: dir.value })).then(function (srv) {
+      (ty === "plex" ? plexSignIn() : ty === "dlna" || ty === "cd" ? bridgeIn(ty) : SV.connect({ ty: ty, n: name.value, b: addr.value, us: user.value, pw: pass.value, tok: tok.value, dir: dir.value })).then(function (srv) {
         busy = false;
         pass.value = ""; tok.value = "";
         svChanged();
@@ -1739,7 +1876,9 @@
         var c = err && err.code;
         if (c === "cancel") return;
         msg.className = "sv-msg small err";
-        msg.textContent = svErr(c, SV.TYPES[ty].name);
+        msg.textContent = svErr(c, tyName(ty));
+        pick.textContent = "";
+        if (c === "nobridge" || c === "oldbridge") { msg.appendChild(document.createTextNode(" ")); var dl = el("a", "", t("br.get")); dl.href = SV.bridge.PAGE; dl.target = "_blank"; dl.rel = "noopener noreferrer"; msg.appendChild(dl); }
         if (c === "dropbox") {
           msg.appendChild(document.createTextNode(" "));
           msg.appendChild(button(t("sv.openFiles"), "link", function () { dlg.close(); openApp("files"); }));
@@ -1756,7 +1895,7 @@
     dlg.appendChild(el("h2", "dlg-title", r.t));
     var dl = el("dl", "info");
     var add = function (k2, node) { if (!node) return; dl.appendChild(el("dt", "dim", t(k2))); var dd = el("dd", ""); if (typeof node === "string") dd.textContent = node; else dd.appendChild(node); dl.appendChild(dd); };
-    if (r.s === "sv") { var x = SV && SV.get(r.sh); add("info.server", x ? x.n + " · " + SV.TYPES[x.ty].name : ""); if (x && !SV.TYPES[x.ty].lib) add("info.file", r.ii); }
+    if (r.s === "sv") { var x = SV && SV.get(r.sh); add("info.server", x ? x.n + " · " + tyName(x.ty) : ""); if (x && !SV.TYPES[x.ty].lib && !(x.ty === "dlna" || x.ty === "cd")) add("info.file", r.ii); }
     else add("info.source", (/^https:\/\/([^/]+)/.exec(r.u || "") || [])[1] || "");
     add("sec.albums", r.al || "");
     add("info.length", r.d ? C.fmtTime(r.d) : "");

@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.77.00
+- **Home network servers and audio CDs in Music.** With orOS Bridge 0.12.0 running on your computer, `Connect a server` now finds the media servers on your home network (DLNA, such as a NAS, a TV box or Windows Media Player) and plays their music, and `Use the CD drive` plays an audio CD. Music names the CD's songs from MusicBrainz and can save the whole disc to your music. Everything stays on your computer; only the disc's id is looked up at MusicBrainz.
+
 ## Version 9.76.00
 - **One `Now playing` icon for Music, Radio and Podcasts.** The top bar shows one icon for whatever plays, in place of three (the Mixer keeps its own). Its panel has the title, the position (or `Live` for a station), previous, play/pause, next, stop, opening the app on the right tab, the heart and the volume. With a paused song and a playing station, the panel shows both at the top: tap one to control it. Podcasts gets a full panel for the first time.
 

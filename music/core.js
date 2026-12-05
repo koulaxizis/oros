@@ -457,6 +457,14 @@
     });
     return out;
   }
+  // RIFF INFO text: UTF-8 when it is valid UTF-8 with letters past
+  // ASCII (orOS writes it so, MU-CD), the old 8-bit code pages else.
+  function infoText(v, legacy) {
+    var hi = false;
+    for (var i = 0; i < v.length; i++) if (v[i] > 127) { hi = true; break; }
+    if (hi && typeof TextDecoder === "function") { try { return new TextDecoder("utf-8", { fatal: true }).decode(v); } catch (e) {} }
+    return decodeLegacy(v, legacy);
+  }
   function parseWav(b, size, legacy) {
     if (ascii(b, 0, 4) !== "RIFF" || ascii(b, 8, 4) !== "WAVE") return null;
     var out = { pics: [] }, rate = 0, o = 12;
@@ -469,7 +477,7 @@
         while (p + 8 <= Math.min(b.length, s + len)) {
           var sid = ascii(b, p, 4), sl = u32le(b, p + 4), v = b.subarray(p + 8, p + 8 + sl), z = v.indexOf(0);
           var key = { INAM: "t", IART: "a", IPRD: "al", IGNR: "g", ICRD: "y", ITRK: "n", IPRT: "n" }[sid];
-          if (key && !out[key]) out[key] = decodeLegacy(z >= 0 ? v.subarray(0, z) : v, legacy);
+          if (key && !out[key]) out[key] = infoText(z >= 0 ? v.subarray(0, z) : v, legacy);
           p += 8 + sl + (sl & 1);
         }
       }
