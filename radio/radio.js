@@ -159,6 +159,10 @@ var STRINGS = {
     "set.cacheNote":  "Radio keeps the directory's lists for a few hours so they open fast and work offline. Your favourites stay.",
     "set.cacheDone":  "Saved station lists cleared",
     "set.more":       "Recording, the wake-up alarm and the song history are in ⋯ on the player bar while a station plays.",
+    "set.lb":         "Send the songs stations name to ListenBrainz",
+    "set.lbNote":     "With the ListenBrainz account of Music (its settings), on this device. A song counts once it played a minute.",
+    "set.lbNone":     "Add your ListenBrainz account in Music's settings first.",
+    "find.btn":       "Find this song in Music",
     "imp.btn":        "Import stations",
     "imp.tip":        "Add favourites from an M3U, PLS, XSPF or CSV list (RadioDroid exports too)",
     "imp.title":      "Import stations",
@@ -294,6 +298,10 @@ var STRINGS = {
     "set.cacheNote":  "Το Ραδιόφωνο κρατά τις λίστες του καταλόγου για λίγες ώρες, ώστε να ανοίγουν γρήγορα και χωρίς σύνδεση. Τα αγαπημένα σου μένουν.",
     "set.cacheDone":  "Οι αποθηκευμένες λίστες σταθμών καθαρίστηκαν",
     "set.more":       "Η εγγραφή, το ξυπνητήρι και το ιστορικό τραγουδιών είναι στο ⋯ της μπάρας αναπαραγωγής όσο παίζει ένας σταθμός.",
+    "set.lb":         "Στείλε στο ListenBrainz τα τραγούδια που λένε οι σταθμοί",
+    "set.lbNote":     "Με τον λογαριασμό ListenBrainz της Μουσικής (στις ρυθμίσεις της), σε αυτή τη συσκευή. Ένα τραγούδι μετράει όταν παίξει ένα λεπτό.",
+    "set.lbNone":     "Πρόσθεσε πρώτα τον λογαριασμό σου ListenBrainz στις ρυθμίσεις της Μουσικής.",
+    "find.btn":       "Βρες αυτό το τραγούδι στη Μουσική",
     "imp.btn":        "Εισαγωγή σταθμών",
     "imp.tip":        "Πρόσθεσε αγαπημένα από λίστα M3U, PLS, XSPF ή CSV (και από εξαγωγή του RadioDroid)",
     "imp.title":      "Εισαγωγή σταθμών",
@@ -2689,6 +2697,20 @@ function openSettings(){
   cs.appendChild(el("p", "rx-note", t("set.cacheNote")));
   box.appendChild(cs);
 
+  // AUDIO-1 K5: ListenBrainz for Radio (radio/tools.js lbRadio)
+  var ls = el("section", "rx-sec");
+  var hasLb = false;
+  try{ hasLb = !!localStorage.getItem("oros-music-lb"); }catch(e){}
+  var lw = el("label", "rx-check");
+  var lc = el("input"); lc.type = "checkbox"; lc.id = "rx-set-lb";
+  try{ lc.checked = localStorage.getItem("oros-radio-lb") === "1"; }catch(e){}
+  lc.disabled = !hasLb && !lc.checked;
+  lc.addEventListener("change", function(){ try{ if(lc.checked) localStorage.setItem("oros-radio-lb", "1"); else localStorage.removeItem("oros-radio-lb"); }catch(e){} });
+  lw.appendChild(lc); lw.appendChild(el("span", "", t("set.lb")));
+  ls.appendChild(lw);
+  ls.appendChild(el("p", "rx-note", t(hasLb ? "set.lbNote" : "set.lbNone")));
+  box.appendChild(ls);
+
   box.appendChild(el("p", "rx-note", t("set.more")));
   if(!dlg.open) dlg.showModal();
 }
@@ -2726,6 +2748,15 @@ function buildMore(){
   sec.appendChild(el("h4", "", t("now.playing")));
   var now = el("p", "rx-now"); now.id = "rx-more-now";
   sec.appendChild(now);
+  // AUDIO-1 K5 ("find the song"): Music's search for what the station names
+  var fb = btn(t("find.btn"), "rx-sleep-preset", function(){
+    var api2 = engineApi(), n = api2 ? api2.now() : null;
+    if(!n || !n.s) return;
+    $("rx-more-dlg").close();
+    window.__orosOpenAt({ tab: "music", findSong: { q: n.s.replace(/\s+[-–—]\s+/, " ") } });
+  });
+  fb.id = "rx-find-btn";
+  sec.appendChild(fb);
   sec.appendChild(btn(t("hist.open"), "rx-sleep-preset", openHistory));
   // MU-VIZ wave 2: the light show over the whole window.
   if(cur && hasViz()){
@@ -2825,6 +2856,8 @@ function paintMore(){
     nowEl.textContent = now ? now.s : (m === "none" || !st.playing) ? t("now.none") : t("now.wait");
     nowEl.classList.toggle("dim", !now);
   }
+  var fbn = $("rx-find-btn");
+  if(fbn) fbn.disabled = !(api && api.now());
   var rb = $("rx-rec-btn"), rs = $("rx-rec-st");
   if(rb && api){
     var rec = api.recState();

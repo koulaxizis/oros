@@ -1179,6 +1179,14 @@
     setShuffle: function (on) { setQueue(C.qShuffle(local.q, !!on)); host.notify("queue"); },
     cycleRepeat: function () { setQueue(C.qCycleRepeat(local.q)); host.notify("queue"); },
     setVolume: function (v) { v = +v; if (v >= 0 && v <= 1) { local.vol = v; volAll(); saveLocal(); host.notify("volume"); } },
+    // AUDIO-1 K5: ListenBrainz for Radio (radio/tools.js lbRadio) through
+    // this device's Music account; nothing without one.
+    lbSend: function (type, item, at) {
+      if (!lbSet || (type !== "single" && type !== "playing_now")) return;
+      var it = own(item);
+      if (!it) return;
+      lbLib().then(function (L) { return L.send(type, it, type === "single" ? +at || Date.now() : 0); }).catch(function () {});
+    },
     // AUDIO-1 K5: playback speed (0.5×–2×), every deck, kept on this device.
     setRate: function (r) {
       local.rate = C.normRate(r);

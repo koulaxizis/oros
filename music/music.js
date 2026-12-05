@@ -74,7 +74,7 @@
       "more": "More", "queue": "Queue", "close": "Close", "volume": "Volume", "seek": "Position",
       "m.playNext": "Play next", "m.addQueue": "Add to queue", "m.addPl": "Add to playlist", "m.album": "Go to album", "m.artist": "Go to artist",
       "m.removePl": "Remove from this playlist", "m.up": "Move up", "m.down": "Move down", "m.delete": "Delete from this device",
-      "m.rename": "Rename", "m.deletePl": "Delete playlist", "m.info": "Details",
+      "m.rename": "Rename", "m.wake": "Wake up to this playlist", "wake.label": "Music: {s}", "m.deletePl": "Delete playlist", "m.info": "Details",
       "pl.name": "Playlist name", "pl.my": "My playlist #{n}", "pl.create": "Create", "pl.save": "Save", "cancel": "Cancel",
       "pl.pick": "Add to playlist", "pl.deleteQ": "Delete the playlist “{n}”? The songs stay in your library.",
       "pl.emptyRows": "This playlist is empty. Use “Add to playlist” on any song.",
@@ -489,7 +489,7 @@
       "more": "Περισσότερα", "queue": "Ουρά", "close": "Κλείσιμο", "volume": "Ένταση", "seek": "Θέση",
       "m.playNext": "Παίξε το επόμενο", "m.addQueue": "Πρόσθεσε στην ουρά", "m.addPl": "Πρόσθεσε σε λίστα", "m.album": "Πήγαινε στο άλμπουμ", "m.artist": "Πήγαινε στον καλλιτέχνη",
       "m.removePl": "Αφαίρεση από αυτή τη λίστα", "m.up": "Μετακίνηση πάνω", "m.down": "Μετακίνηση κάτω", "m.delete": "Διαγραφή από αυτή τη συσκευή",
-      "m.rename": "Μετονομασία", "m.deletePl": "Διαγραφή λίστας", "m.info": "Λεπτομέρειες",
+      "m.rename": "Μετονομασία", "m.wake": "Ξύπνα με αυτή τη λίστα", "wake.label": "Μουσική: {s}", "m.deletePl": "Διαγραφή λίστας", "m.info": "Λεπτομέρειες",
       "pl.name": "Όνομα λίστας", "pl.my": "Η λίστα μου #{n}", "pl.create": "Δημιουργία", "pl.save": "Αποθήκευση", "cancel": "Ακύρωση",
       "pl.pick": "Πρόσθεσε σε λίστα", "pl.deleteQ": "Να διαγραφεί η λίστα «{n}»; Τα τραγούδια μένουν στη βιβλιοθήκη σου.",
       "pl.emptyRows": "Η λίστα είναι άδεια. Χρησιμοποίησε το «Πρόσθεσε σε λίστα» σε οποιοδήποτε τραγούδι.",
@@ -4948,6 +4948,8 @@
       [t("m.addQueue"), function () { var it = itemsOf(p.it); if (it.length) { H.addLast(it); showToast(t("toast.queued")); } }],
       [t("m.share"), function () { shareList(p.n, "pl", "", "", p.it.map(function (r) { return playable(r) || r; }), ""); }],
       [t("m.credits"), function () { copyCredits(p.n, p.it); }],
+      // AUDIO-1 K5: wake up to this playlist (an alarm of Time)
+      [t("m.wake"), function () { if (window.OrosAudioTabs) window.OrosAudioTabs.wakeDlg({ cls: "menu-dlg", title: t("m.wake"), label: t("wake.label", { s: p.n }), spec: { app: "music", target: { pl: p.id } }, done: showToast }); }],
       [t("m.deletePl"), function () {
         confirmDlg(t("pl.deleteQ", { n: p.n }), t("m.deletePl"), function () { mutate(function (d, now) { return C.deletePl(d, p.id, now); }); goBack(); });
       }, true]
@@ -6085,8 +6087,8 @@
   }
   function openTarget(tg) {
     if (!H || !tg || typeof tg !== "object" || document.querySelector("dialog[open]")) return;
-    if (tg.settings === true) { settingsDlg(); return; }
-    if (tg.sound === true) { soundDlg(); return; }       // AUDIO-1 K5: the equalizer, from Podcasts' settings   // AUDIO-1 K4: from another tab's settings
+    if (tg.settings === true) { settingsDlg(); return; }   // AUDIO-1 K4: from another tab's settings
+    if (tg.sound === true) { soundDlg(); return; }         // AUDIO-1 K5: the equalizer, from Podcasts' settings
     if (tg.addUrl && typeof tg.addUrl === "object") { addUrlTarget(tg.addUrl); return; }
     if (tg.addRef && typeof tg.addRef === "object") { addRefTarget(tg.addRef); return; }
     if (tg.addList && typeof tg.addList === "object") { addListTarget(tg.addList); return; }
@@ -6104,7 +6106,11 @@
     view = null; history = [];
     if (typeof tg.album === "string") openView({ kind: "album", id: tg.album });
     else if (typeof tg.artist === "string") openView({ kind: "artist", id: tg.artist });
-    else if (typeof tg.pl === "string" && C.findPl(D(), tg.pl)) openView({ kind: "pl", id: tg.pl });
+    else if (typeof tg.pl === "string" && C.findPl(D(), tg.pl)) {
+      openView({ kind: "pl", id: tg.pl });
+      // AUDIO-1 K5: { pl, play } = a wake-up alarm with this playlist
+      if (tg.play === true) { var wp = C.findPl(D(), tg.pl); playRows(wp.it, -1, { kind: "pl", id: wp.id, n: wp.n }, false); }
+    }
     else if (tg.liked) openView({ kind: "liked" });
     else if (typeof tg.ia === "string" && O) openView({ kind: "ia", id: tg.ia });
     else if (A && O && typeof tg.mbartist === "string" && C.MBID_RE.test(tg.mbartist)) openView({ kind: "mba", id: tg.mbartist, n: typeof tg.n === "string" ? tg.n.slice(0, 200) : "", radio: tg.radio ? 1 : 0 });
