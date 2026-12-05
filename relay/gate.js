@@ -2441,7 +2441,7 @@ export function queueFor(q, now, ver, th) {
 // queued for the phone never showed): the cached older orOS a phone runs
 // before it updates did not know claude_folders_request and dropped it.
 // The orOS a queued change needs at least (verNum), 0 = any.
-const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98300, stock_shop_sync: 98300 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.83.00
+const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
 // KB-PREF: every p- ref in a Kanban call's arguments (board, column, after, card)

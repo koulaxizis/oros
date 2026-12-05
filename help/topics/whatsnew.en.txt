@@ -3,8 +3,13 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
-## Version 9.83.00
+## Version 9.84.00
 - **orOS Gate: Claude keeps Stock in line with your shop.** Claude can now run Stock › Shop › Get products from the shop for you, with the shop's quantities: only the products whose stock the shop counts, only published ones, one brand if you like. The shop is only read. Claude can also add or count other things in Stock, such as packing materials, in one count, the same way the CSV import does. Both are in Claude's changes, where Undo voids the count.
+
+## Version 9.83.00
+- **One app for Music, Radio and Podcasts on Android.** In Koulaxizis Apps, Radio and Podcasts now show `Replaced` and "Now part of orOS Music", with `Remove` for the old app. Your stations, podcasts and places stay, because all three share the same orOS data.
+- **A note in the old apps.** The first time you open the old Radio or Podcasts app, a bar says they now live in Music, with a link to get it. It shows once.
+- **Shortcuts.** A long press on the Music icon offers `Radio` (plays the last station) and `Podcasts`.
 
 ## Version 9.82.00
 - **Claude now really sees the pictures it reads from your files.** Through orOS Gate, a picture that `files_read` opened was left out on your device before it was sent, so Claude got only the text "attached". Now the picture goes with the answer, and if it can't reach Claude the answer says so instead.

@@ -535,7 +535,7 @@
     return { ok: true, data: data };
   }
 
-  // ST-GATE (9.83.00, Chris 2026-12-01: his stock count went to the shop
+  // ST-GATE (9.84.00, Chris 2026-12-01: his stock count went to the shop
   // and had to reach Stock too, and the warehouse materials Stock itself):
   //   stock_count: products added to Stock or counted, matched by SKU,
   //     else by name, through the app's own CSV import (importPlan), so
