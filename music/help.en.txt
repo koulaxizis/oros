@@ -3,6 +3,8 @@ Music plays the songs on your device, in the way you know from the big streaming
 
 `Music`, `Radio` and `Podcasts` are one app: the switch at the top of the window moves between the three tabs. What plays keeps playing when you switch. The old Radio and Podcasts icons, links and alarms open Music on their tab. The gear opens the settings; its first row, `Settings for`, leads to the settings of Radio and Podcasts as well. `Search` also finds your favourite stations and your podcasts, with two buttons to search the station directory and the podcast catalogues for the same words. Radio and Podcasts have their own pages in this guide: [Radio](help:a/radio) and [Podcasts](help:a/podcasts).
 
+The three tabs share one player bar: when the tab you look at has nothing of its own loaded, the bar at the bottom shows what plays in another tab (`Playing in Radio`, the station or episode), with play/pause, `Next` and `Stop`. Tap its name to go to that tab.
+
 ## Getting started
 Press **+** at the top (`Add music`) and choose `Add songs` or `Add a folder`, or drop music files on the window. The files are copied to `Files › Music` on the orOS disk, so they play without a connection. With Vault Drive on, they reach your other devices too. Music reads MP3, M4A/AAC, FLAC, Ogg/Opus, WAV and WebM files.
 
@@ -156,7 +158,7 @@ The device gets the song's own https address, so free music and songs from your 
 - `Show the cover in chats` puts the cover and title in the chat's preview, and `Short link` makes that link short (see [Send to someone](help:t/share)).
 
 ## Sleep timer
-`Sleep timer` in the full player stops the music after 5 to 90 minutes, or at the end of the playing song. The last ten seconds fade out. The button shows how long is left; choose `Turn off the timer` to cancel it.
+`Sleep timer` in the full player stops the music after 5 to 90 minutes, or at the end of the playing song. The last ten seconds fade out. The button shows how long is left; choose `Turn off the timer` to cancel it. When the time is up, Radio and Podcasts pause as well, so one timer stops whatever plays. Radio and Podcasts have the same timer in their own players.
 
 ## Made for you
 `Home › Made for you` has mixes made from what you play on this device: `Daily mix` (songs you love and more, new every day), `On repeat` (what you play most this month) and `Repeat rewind` (old favourites you have not played for a while). `Song radio` on a song's ⋯ menu plays songs like it: more by the same artist, the same genre, and artists you keep in the same playlists. `Save as playlist` keeps a mix.

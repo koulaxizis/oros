@@ -315,7 +315,7 @@
     // Skip the outro: the show's last N seconds count as the end.
     var show = showOf(cur.s);
     if (show && show.skB && d > show.skB + 30 && p >= d - show.skB && !audio.paused) { ended(); return; }
-    if (sleep.until && Date.now() >= sleep.until) { cancelSleep(); pause(); host.notify("sleep"); }
+    if (sleep.until && Date.now() >= sleep.until) { cancelSleep(); pause(); npSlept(); host.notify("sleep"); }
     if (!audio.paused) { commit("tick"); countListen(); }
     posState();
     host.notify("time");
@@ -358,7 +358,7 @@
     var next = C.queueNext(data, done.id);
     mutate(function (dt, now) { return C.queueRemove(dt, done.id, now); });
     host.notify("ended", done);
-    if (sleep.end) { cancelSleep(); stop(); return; }
+    if (sleep.end) { cancelSleep(); stop(); npSlept(); return; }
     if (next && C.prefOf(data, "autoNext") && local.meta[next]) { load(local.meta[next], undefined, true); return; }
     stop();
   }
@@ -371,6 +371,8 @@
     host.notify("sleep");
   }
   function cancelSleep() { sleep.until = 0; sleep.end = false; }
+  // One sleep timer (AUDIO-1 K3b): the other tabs pause too.
+  function npSlept() { try { if (w.orosNowPlaying && w.orosNowPlaying.slept) w.orosNowPlaying.slept("podcasts"); } catch (e) {} }
 
   // ---------- Skip silence + voice boost (Web Audio, wave 42) ----------
   // The element goes through an AudioContext only when the audio may be
