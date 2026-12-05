@@ -19,6 +19,10 @@
 //   OrosAudioTabs.take()     a target handed over by another tab
 //   OrosAudioTabs.route(t)   t.tab names another tab: go there with
 //                            the rest of t; true when it went
+//   OrosAudioTabs.settingsNav()  K4: the row at the top of each tab's
+//                            settings ("Settings for: Music · Radio ·
+//                            Podcasts"); another tab opens with
+//                            { settings: true } and shows its settings
 // window.__orosOpenAt is wrapped: a target for another tab goes there,
 // a target for this tab reaches the page without its "tab" key.
 // ============================================================
@@ -28,9 +32,9 @@
   var PAGES = ["music", "radio", "podcasts"];
   var KEY = "oros-audiotab-go";      // sessionStorage, one hand-over, 30 s
   var L = {
-    en: { music: "Music", radio: "Radio", podcasts: "Podcasts", nav: "Music, radio and podcasts" },
-    el: { music: "Μουσική", radio: "Ραδιόφωνο", podcasts: "Podcasts", nav: "Μουσική, ραδιόφωνο και podcasts" },
-    de: { music: "Musik", radio: "Radio", podcasts: "Podcasts", nav: "Musik, Radio und Podcasts" }
+    en: { music: "Music", radio: "Radio", podcasts: "Podcasts", nav: "Music, radio and podcasts", set: "Settings for" },
+    el: { music: "Μουσική", radio: "Ραδιόφωνο", podcasts: "Podcasts", nav: "Μουσική, ραδιόφωνο και podcasts", set: "Ρυθμίσεις για" },
+    de: { music: "Musik", radio: "Radio", podcasts: "Podcasts", nav: "Musik, Radio und Podcasts", set: "Einstellungen für" }
   };
 
   function lang() {
@@ -95,6 +99,8 @@
       ".oat button[aria-current=page]{background:var(--accent-soft,rgba(212,175,55,.2));color:var(--accent,#d4af37)}" +
       ".oat button:focus-visible{outline:2px solid var(--accent,#d4af37);outline-offset:1px}" +
       ".oat-row{flex:0 0 auto;display:flex;justify-content:center;padding:6px 8px 0}" +
+      ".oat-set{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 12px}" +
+      ".oat-set>span{font-size:12px;opacity:.75}.oat-set .oat{max-width:100%}" +
       "@media (max-width:420px){.oat button{font-size:13px;padding:0 10px}}";
     (document.head || document.documentElement).appendChild(st);
   }
@@ -111,7 +117,7 @@
   // its place), "before" (a row of its own before it) or "into" (first
   // child).
   function mount(where, how) {
-    if (!where || document.querySelector("nav.oat")) return null;
+    if (!where || document.querySelector("nav.oat:not(.oat-in)")) return null;
     css();
     var nav = document.createElement("nav");
     nav.className = "oat";
@@ -135,6 +141,32 @@
       where.parentNode.insertBefore(nav, where.nextSibling);
     }
     return nav;
+  }
+
+  // K4 (AUDIO-1 «μία σελίδα Ρυθμίσεων»): one settings page for the
+  // three tabs. Each tab keeps its own settings (its own storage and
+  // synced slice); this row on top of each settings dialog leads to
+  // the others: the tab swaps and opens its settings ({ settings }).
+  function settingsNav() {
+    css();
+    var box = document.createElement("div");
+    box.className = "oat-set";
+    var lab = document.createElement("span");
+    lab.textContent = word("set");
+    box.appendChild(lab);
+    var nav = document.createElement("nav");
+    nav.className = "oat oat-in";
+    PAGES.forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("data-oat", p);
+      b.addEventListener("click", function () { if (p !== page()) go(p, { settings: true }); });
+      nav.appendChild(b);
+    });
+    paint(nav);
+    nav.setAttribute("aria-label", word("set"));
+    box.appendChild(nav);
+    return box;
   }
 
   // window.__orosOpenAt: the page sets its own; the shell (and the
@@ -182,5 +214,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auto);
   else auto();
 
-  window.OrosAudioTabs = { pages: PAGES, page: page, go: go, route: route, take: take, strip: strip, mount: mount, word: word };
+  window.OrosAudioTabs = { pages: PAGES, page: page, go: go, route: route, take: take, strip: strip, mount: mount, word: word, settingsNav: settingsNav };
 })();

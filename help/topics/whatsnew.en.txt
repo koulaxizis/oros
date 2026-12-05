@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.78.00
+- **One settings page and one search for Music, Radio and Podcasts.** The gear of each tab now starts with `Settings for: Music · Radio · Podcasts`, so the settings of all three are one tap away. Radio gets its own gear with your stations, `Import stations`, `Clear recent stations` and `Clear saved station lists`. Search in Music also finds your favourite stations and your podcasts, with two buttons to search the station directory and the podcast catalogues for the same words. The guide pages of the three tabs link to each other.
+
 ## Version 9.77.00
 - **Home network servers and audio CDs in Music.** With orOS Bridge 0.12.0 running on your computer, `Connect a server` now finds the media servers on your home network (DLNA, such as a NAS, a TV box or Windows Media Player) and plays their music, and `Use the CD drive` plays an audio CD. Music names the CD's songs from MusicBrainz and can save the whole disc to your music. Everything stays on your computer; only the disc's id is looked up at MusicBrainz.
 
