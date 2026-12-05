@@ -819,6 +819,18 @@
     return e && e.sum && typeof e.sum === "object" ? e.sum : null;
   }
 
+  // GATE-DPI: a placed picture's resolution on the page, in pixels per
+  // inch (the design's points are 1/72 inch), the same placement as
+  // designkit/render.js imageRect: custom isc, fit = contain, else cover.
+  function placedPpi(it) {
+    var iw = it.iw || 0, ih = it.ih || 0;
+    if (!(iw > 0 && ih > 0 && it.w > 0 && it.h > 0)) return 0;
+    var sx, sy;
+    if (it.fit === "custom") { sx = it.isc || 0; sy = it.ext && it.ext.iscy > 0 ? it.ext.iscy : sx; }
+    else sx = sy = it.fit === "fit" ? Math.min(it.w / iw, it.h / ih) : Math.max(it.w / iw, it.h / ih);
+    var s = Math.max(sx, sy);
+    return s > 0 ? Math.round(72 / s) : 0;
+  }
   // style: the stored My style profile (optional)
   function outline(doc, style) {
     var pages = pagesOf(doc), n = 0, cut = false;
@@ -855,6 +867,13 @@
         }
         if (ax.k === "photo") {
           if (it.nm) e.file = it.nm;
+          // GATE-DPI (Chris 2026-12-05, gap 3): the picture's pixels and, on a
+          // print design (mm), the dpi it prints at as placed (crop counts)
+          if (it.iw > 0 && it.ih > 0) {
+            e.pixels = it.iw + "x" + it.ih;
+            var ppi = placedPpi(it);
+            if (unitOf(doc) === "mm" && ppi) e.dpi = ppi;
+          }
           if (ax.flt) e.filter = ax.flt;
           if (ax.shp) e.shape = ax.shp;
         }
@@ -876,7 +895,7 @@
   var api = {
     CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS, FILTERS: FILTERS, SHAPES: SHAPES, EFFECTS: EFFECTS, ADJ: ADJ, WHAT: WHAT, POS: POS,
     ANIMS: ANIMS, TRANSITIONS: TRANSITIONS,
-    check: check, pageSet: pageSet, pick: pick, apply: apply, targets: targets, preview: preview, outline: outline, picks: picks,
+    check: check, pageSet: pageSet, pick: pick, apply: apply, targets: targets, preview: preview, outline: outline, picks: picks, placedPpi: placedPpi,
     makeNew: makeNew, ptSize: ptSize, styleKind: styleKind, styleOf: styleOf
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

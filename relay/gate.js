@@ -3991,6 +3991,9 @@ export class GateBox {
     // GATE-IMG: pictures only from this open device's answer, taken out of it at once
     const pics = ans && ans.ok === true && !ans.e ? gateImages(p.name, args, ans.img) : { imgs: [], dropped: 0 };
     if (ans && ans.img !== undefined) delete ans.img;
+    // GATE-IMG2 (Chris 2026-12-05): pictures the device made but could not send count as dropped
+    if (ans && ans.ok === true && !ans.e && p.name === "files_read") pics.dropped += imgLost(ans.imgx);
+    if (ans && ans.imgx !== undefined) delete ans.imgx;
     // GATE-LINK (Chris 2026-11-29, point 2): thumbs' PNG pages come with one-time links
     if (ans && ans.ok === true && !ans.e && typeof ans.c === "string") {
       const tp = thumbPaths(p.name, args, ans.c);
@@ -4163,6 +4166,8 @@ export function gateImages(name, args, list) {
   }
   return out;
 }
+// GATE-IMG2: the device's count of pictures it left out (0 to IMG_MAX)
+export function imgLost(n) { return Number.isInteger(n) && n > 0 ? Math.min(n, IMG_MAX) : 0; }
 export function imgNote(dropped) {
   return dropped ? [{ type: "text", text: dropped === 1 ? "One picture could not be passed through orOS Gate (type, size or more than " + IMG_MAX + "); read it again with ocr: true for its text." : dropped + " pictures could not be passed through orOS Gate (type, size or more than " + IMG_MAX + "); read them again with ocr: true for their text." }] : [];
 }   // GL-VER: each answer names the live tool list

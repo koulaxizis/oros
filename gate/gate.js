@@ -5095,12 +5095,15 @@
       var c = typeof res.c === "string" ? res.c : "";
       if (c.length > 880000) { res = { ok: false, c: "The answer is too big; ask for a shorter period or fewer apps." }; c = res.c; }
       var out = { r: q.q, ok: !!res.ok, c: c }, img = res.ok ? gateImgs(q.n, res.img, 880000 - c.length) : null;
+      var made = res.ok && q.n === "files_read" && Array.isArray(res.img) ? res.img.length : 0;
       if (img) out.img = img;
+      // GATE-IMG2 (Chris 2026-12-05): a picture left out here is counted, so the relay says so
+      if (made > (img ? img.length : 0)) out.imgx = made - (img ? img.length : 0);
       // GATE-QUIET: the message as sent (JSON escapes quotes, newlines and
       // control characters) must stay under the box's limit, which closes
       // the socket on a bigger one (and the device reconnects)
       var msg = JSON.stringify(out);
-      if (msg.length > SEND_MAX && out.img) { delete out.img; msg = JSON.stringify(out); }
+      if (msg.length > SEND_MAX && out.img) { delete out.img; out.imgx = (out.imgx || 0) + img.length; msg = JSON.stringify(out); }
       if (msg.length > SEND_MAX) { res = { ok: false, c: "The answer is too big; ask for a shorter period or fewer apps." }; msg = JSON.stringify({ r: q.q, ok: false, c: res.c }); }
       try { sock.send(msg); } catch (e) {}
       if (res.quiet) return;

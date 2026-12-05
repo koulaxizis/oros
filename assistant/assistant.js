@@ -6611,12 +6611,31 @@
     if (typeof createImageBitmap !== "function") return Promise.resolve(null);
     return createImageBitmap(blob).then(function (b) { var d = b.width + "x" + b.height; if (b.close) b.close(); return d; }, function () { return null; });
   }
+  // GATE-DPI (Chris 2026-12-05): the resolution the file names and the
+  // size it prints at, for print checks (pixels alone don't say it).
+  function picPrint(blob, dims, head) {
+    var wh = String(dims || "").split("x").map(Number);
+    if (!(wh[0] > 0 && wh[1] > 0)) return Promise.resolve();
+    return Promise.all([cfMod(), blob.slice(0, 65536).arrayBuffer()]).then(function (got) {
+      var CF = got[0];
+      if (!CF || typeof CF.imageDpi !== "function") return;
+      var d = CF.imageDpi(new Uint8Array(got[1]));
+      if (d) {
+        head.dpi = d.x === d.y ? d.x : d.x + " × " + d.y;
+        head.dpi_from = d.from;
+        head.print_size = CF.printMm(wh[0], wh[1], d.x);
+      } else head.dpi = "none in the file (most programs then assume 72 or 96)";
+      head.print_at_300dpi = CF.printMm(wh[0], wh[1], 300);
+    }).catch(function () {});
+  }
   function picResult(blob, name, head, a, ui) {
     var ext = String(name).slice(String(name).lastIndexOf(".") + 1).toLowerCase(), type = PIC_KIND[ext] || blob.type || "image/jpeg";
     var pid = curProv(), see = GATE || C.attCaps(pid, provConf(pid)).img, ocr = a.ocr === true || !see;   // GATE-IMG: through the Gate it goes as a picture
     if (blob.size > 60 * 1024 * 1024) { head.note = "Only the details: the picture is over 60 MB."; return Promise.resolve({ content: JSON.stringify(head), ui: ui }); }
     return picDims(blob).then(function (dims) {
       if (dims) head.pixels = dims;
+      return picPrint(blob, dims, head).then(function () { return dims; });
+    }).then(function () {
       var prep = otherPhoto(type) || !C.attKind(type) ? redraw(blob, type).then(function (r) { return shrink(r.blob, r.type); }) : shrink(blob, type);
       if (GATE) prep = prep.then(gateFit);
       return prep.then(function (r) {
@@ -6629,6 +6648,13 @@
             attTrim();
             out.pic = [{ id: id, type: r.type }];
             head.shown = "The picture is attached to this result for you to look at" + (r.blob.size < blob.size ? " (made smaller to send)." : ".");
+            // GATE-IMG2 (Chris 2026-12-05, gap 1): through the Gate the device
+            // can't know the picture arrives (the relay or the client may drop
+            // it), so it says what it sent and what to do if none shows
+            if (GATE) {
+              head.sent = r.type + ", " + Math.max(1, Math.round(r.blob.size / 1024)) + " KB" + (r.blob.size < blob.size ? ", made smaller to send" : "");
+              head.shown = "The picture goes with this answer as an image part (" + head.sent + "). If no picture follows this text, it did not reach you: read it again with ocr: true for its text, or files_link for a download link.";
+            }
           } else head.shown = "This model can't see pictures; its text was read on the device instead.";
           if (got[1] !== null) {
             var txt = String(got[1] || "").replace(/[ \t]+\n/g, "\n").trim();
