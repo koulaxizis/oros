@@ -209,7 +209,7 @@
       "hs.defName": "House style",
       "hs.go": "Learn",
       "hs.none": "No text was found in these documents.",
-      "hs.noNamed": "There is no house style called “{n}”.", "ly.busy": "Close the open window first: the Assistant’s request was not started.",
+      "hs.noNamed": "There is no house style called “{n}”.", "ly.busy": "Close the open window first: the Assistant’s request was not started.", "hs.fileBad": "That file could not be used as a house style.",
       "hs.done": "House style ready",
       "hs.repWorks": "Learned from {n} works.",
       "hs.repPages": "Kept {f} front matter pages and {b} back matter pages, with an empty body page between them.",
@@ -909,7 +909,7 @@
       "hs.defName": "Ύφος έκδοσης",
       "hs.go": "Εκμάθηση",
       "hs.none": "Δεν βρέθηκε κείμενο σε αυτά τα έγγραφα.",
-      "hs.noNamed": "Δεν υπάρχει ύφος έκδοσης με το όνομα «{n}».", "ly.busy": "Κλείσε πρώτα το ανοιχτό παράθυρο: το αίτημα του Βοηθού δεν ξεκίνησε.",
+      "hs.noNamed": "Δεν υπάρχει ύφος έκδοσης με το όνομα «{n}».", "ly.busy": "Κλείσε πρώτα το ανοιχτό παράθυρο: το αίτημα του Βοηθού δεν ξεκίνησε.", "hs.fileBad": "Αυτό το αρχείο δεν μπορεί να χρησιμοποιηθεί ως ύφος έκδοσης.",
       "hs.done": "Το ύφος είναι έτοιμο",
       "hs.repWorks": "Μαθεύτηκε από {n} έργα.",
       "hs.repPages": "Κρατήθηκαν {f} αρχικές και {b} τελικές σελίδες, με μια κενή σελίδα κειμένου ανάμεσα.",
@@ -2689,6 +2689,20 @@
   }
   function houseFor(rq) {
     var back = assistBack(rq);
+    // LY-G9: the house style as a .oroslayout file: brought in once, then by its name
+    if (typeof rq.houseFile === "string" && rq.houseFile) {
+      var hf = rq.houseFile;
+      delete rq.houseFile;
+      diskFile(hf).then(function (f) {
+        if (!f) return { why: "houseFile" };
+        return LY.io.houseFromFile(f, hf);
+      }).then(function (r) {
+        if (!r || !r.doc) { toast(t("hs.fileBad")); back({ failed: 1, why: r && r.why === "notHouse" ? "notHouse" : r && r.why === "full" ? "full" : "houseFile" }); return; }
+        rq.house = LY.docTitle(r.doc);
+        houseFor(rq);
+      }, function () { toast(t("hs.fileBad")); back({ failed: 1, why: "houseFile" }); });
+      return;
+    }
     if (rq.op !== "book") { LY.house.run(rq, null, back); return; }
     // the photos besides the manuscript (LY-IN): one that cannot be
     // taken is left out and the report counts it

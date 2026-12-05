@@ -292,6 +292,7 @@
         res.doc.setup.ext = res.doc.setup.ext || {};
         res.doc.setup.ext.pub = meta.pub;
       }
+      if (res.doc.setup.ext && res.doc.setup.ext.hfile) delete res.doc.setup.ext.hfile;   // LY-G9: only the house style names its file
       LY.addDoc(res.doc);
       autoReport(res.report, chat);
       if (done) done(res.report);

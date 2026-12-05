@@ -3994,7 +3994,7 @@
       type: "object",
       properties: {
         manuscript: { type: "string", description: "The attached manuscript's name, or its path on the orOS disk (/internal/…)." },
-        house: { type: "string", description: "The house style's name. Leave out when the user has one house style." },
+        house: { type: "string", description: "The house style's name, or the path of a house style kept as a .oroslayout file on the orOS disk (/internal/… or Drive/<computer>/…; Layout brings it in once, then it is on every device). Leave out when the user has one house style." },
         title: { type: "string" }, subtitle: { type: "string" }, author: { type: "string" },
         isbn: { type: "string" }, year: { type: "string" }, publisher: { type: "string" },
         keep_front: { type: "boolean", description: "true to keep the manuscript's own front matter (title page, dedication) before the first chapter. Leave out to use the house style's front pages instead." },
@@ -4022,7 +4022,7 @@
       properties: {
         rule: { type: "string", description: "The rule in the user's words." },
         does: { type: "string", "enum": HS_DOES.slice(), description: "What Layout applies for it, when it is one of these." },
-        house: { type: "string", description: "The house style's name. Leave out when the user has one house style." }
+        house: { type: "string", description: "The house style's name, or the path of its .oroslayout file on the orOS disk. Leave out when the user has one house style." }
       },
       required: ["rule"]
     }
@@ -4111,9 +4111,18 @@
     var f = findFile(list, v);
     return f && f.kept && /^image\/(jpeg|png|webp|gif)$/.test(f.type || "") ? { id: f.id, name: f.name } : null;
   }
+  // LY-G9: a house style kept as a .oroslayout file, given by its path
+  // on the orOS disk (/internal/… or Drive/<computer>/…) → that path, else ""
+  function houseFile(v) {
+    var s = typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "";
+    if (!/\.oroslayout$/i.test(s) || s.indexOf("/") < 0) return "";
+    return diskPath(s.charAt(0) === "/" || /^local:/i.test(s) ? s : "/internal/" + s.replace(/^internal\//, ""));
+  }
   function normHouse(name, args, files) {
     args = isObj(args) ? args : {};
-    var house = hsStr(args.house, HS_NAME);
+    var hf = name !== "learn_house_style" ? houseFile(args.house) : "";
+    if (!hf && typeof args.house === "string" && /\.oroslayout\s*$/i.test(args.house) && args.house.indexOf("/") >= 0) return { ok: false, err: "house: that path is not on the orOS disk (/internal/… or Drive/<computer>/…)." };
+    var house = hf ? "" : hsStr(args.house, HS_NAME);
     if (name === "learn_house_style") {
       var seen = {}, docs = [];
       (Array.isArray(args.documents) ? args.documents : []).forEach(function (d) {
@@ -4140,6 +4149,7 @@
       var sheet = bookSheet(args, photos.length);
       if (sheet && sheet.err) return { ok: false, err: sheet.err };
       var r = { ok: true, op: "book", doc: got.f, house: house, meta: meta, keepFront: args.keep_front === true };
+      if (hf) r.houseFile = hf;
       if (sheet) r.sheet = sheet;
       if (photos.length) r.photos = photos;
       return r;
@@ -4148,7 +4158,9 @@
       var text = hsStr(args.rule, HS_RULE);
       if (!text) return { ok: false, err: "rule is empty: give the rule in the user's words." };
       if (args.does != null && args.does !== "" && HS_DOES.indexOf(args.does) === -1) return { ok: false, err: "does must be one of " + HS_DOES.join(", ") + ", or left out." };
-      return { ok: true, op: "rule", text: text, does: HS_DOES.indexOf(args.does) >= 0 ? args.does : "", house: house };
+      var ru = { ok: true, op: "rule", text: text, does: HS_DOES.indexOf(args.does) >= 0 ? args.does : "", house: house };
+      if (hf) ru.houseFile = hf;
+      return ru;
     }
     return { ok: false, err: "unknown tool." };
   }

@@ -4333,10 +4333,11 @@
     if (!installed().layout) return { content: "Error: Layout is not installed.", err: 1, ui: { k: "houseErr" } };
     var h = C.normHouse(name, args, chatFiles(c));
     if (!h.ok) return { content: "Error: " + h.err, err: 1, ui: { k: "houseErr" } };
-    var inH = h.house ? " in the house style \u201c" + h.house + "\u201d" : "";
+    var inH = h.house ? " in the house style \u201c" + h.house + "\u201d" : h.houseFile ? " in the house style of the file " + h.houseFile.replace(/^\/internal\//, "") : "";
     var what = h.op === "learn" ? "learning a house style from " + h.docs.length + " Layout document(s)"
       : h.op === "book" ? "laying out \u201c" + h.doc.name + "\u201d" + inH : "adding the rule" + inH;
     var ui = { k: "house", op: h.op, house: h.house, key: attId(), st: "" };
+    if (h.houseFile) ui.houseFile = h.houseFile;   // LY-G9
     if (h.op === "learn") { ui.docs = h.docs; ui.name = h.name; }
     else if (h.op === "book") {
       ui.doc = h.doc; ui.meta = h.meta; ui.keepFront = h.keepFront ? 1 : 0;
@@ -4351,6 +4352,7 @@
     var p = shell(), FO = p && p.orosFileOpen;
     if (!p || typeof p.__orosOpenAt !== "function") return false;
     var rq = { op: ui.op, house: ui.house || "", key: ui.key, chat: c.id };
+    if (ui.houseFile) rq.houseFile = ui.houseFile;   // LY-G9
     if (ui.op === "learn") { rq.docs = ui.docs || []; rq.name = ui.name || ""; }
     else if (ui.op === "rule") { rq.text = ui.text; rq.does = ui.does || ""; }
     else {
@@ -13541,7 +13543,10 @@
     learn: "Layout could not learn a house style from those documents",
     rule: "The rule is empty",
     cancel: "The owner closed Layout's questions without laying out the book",
-    busy: "Layout had a window open on the owner's screen, so nothing was started; try again once it is closed"
+    busy: "Layout had a window open on the owner's screen, so nothing was started; try again once it is closed",
+    houseFile: "Layout could not read the house style file on this device (not there, or in the cloud only and could not be fetched), or it is not a Layout package",
+    notHouse: "That .oroslayout file is a Layout document but not a house style (learn one with learn_house_style first)",
+    full: "Layout could not store the house style on this device (its storage is full)"
   };
   var JOB_TOOL = { learn: "learn_house_style", book: "layout_book", rule: "add_house_rule" };
   function houseText(ui, rep) {
