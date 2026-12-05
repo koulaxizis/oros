@@ -646,6 +646,55 @@ export const TOOLS = [
   }
   ,
   {
+    name: "stock_count",
+    description: "Adds products to Stock or counts them, as the app's own CSV import does, at most 200 per call, all or none: each is matched by sku, else by name (a new one needs a name); category and unit are found by name or made; quantity is the number counted, and ONE stock count movement brings every product to it (Stock stores the difference, so a sale elsewhere meanwhile still counts). For products of the owner's online shop use stock_shop_sync instead: the shop is the source of their stock. Works when the owner lets Claude change Stock and has not paused changes; with orOS closed it waits and is applied when orOS opens. The owner is notified and can undo it (the count is voided, new products archived, changed ones restored). Returns each product with its quantity after the count.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        items: { type: "array", minItems: 1, maxItems: 200, items: {
+          type: "object",
+          properties: {
+            name: { type: "string", description: "The product's name (at most 80 characters)." },
+            sku: { type: "string", description: "Its code, if any; matches a product already in Stock first." },
+            barcode: { type: "string", description: "EAN, ISBN or other barcode, if any." },
+            quantity: { type: "number", description: "The number counted on hand (0 or more)." },
+            category: { type: "string", description: "A category name; made when Stock has none by that name." },
+            unit: { type: "string", description: "pcs (default), box, pack, pair, set, kg, g, l, ml, m, m2, or a unit of the owner's." },
+            minimum: { type: "number", description: "The reorder level: Stock warns when the quantity falls to it." },
+            cost: { type: "string", description: "Unit cost, e.g. \"2.50\"." },
+            price: { type: "string", description: "Selling price, e.g. \"12.00\"; leave out for things that are not sold." },
+            vat_rate: { type: "number", description: "VAT %, e.g. 24." },
+            location: { type: "string", description: "Where it is kept (at most 60 characters)." },
+            note: { type: "string", description: "At most 500 characters." }
+          },
+          required: ["quantity"],
+          additionalProperties: false
+        } }
+      },
+      required: ["items"],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  }
+  ,
+  {
+    name: "stock_shop_sync",
+    description: "Brings the owner's online shop (WooCommerce, connected in orOS › Settings › Connected services) into Stock, exactly as Stock › Shop › Get products from the shop with «set the quantities here to the shop's»: products are matched (the shop product imported before, then sku, then name) or added, and ONE stock count movement brings each to the shop's quantity. The shop is only read, never changed. By default only products whose stock the shop counts (only_counted) and only published ones (only_published); brand keeps one brand (its name or id). Runs on an open orOS (the shop's keys stay on the device); with orOS closed it waits and runs when orOS opens. The owner is notified and can undo it. Returns how many were added, updated and counted, and each product with its quantity.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        brand: { type: "string", description: "Only the shop's products of this brand (its name or id)." },
+        only_counted: { type: "boolean", description: "true (default): only products whose stock the shop counts; false: every sellable product." },
+        only_published: { type: "boolean", description: "true (default): drafts and private products stay out." },
+        quantities: { type: "boolean", description: "true (default): Stock's quantities become the shop's; false: only the products." },
+        shop: { type: "string", description: "Which connected shop (its name or address), when the owner has several." }
+      },
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  }
+  ,
+  {
     name: "files_link",
     description: "A one-time download link (15 minutes, one download) for a file in Claude's folders on the orOS disk, made from the owner's sealed copy of those folders (it works with orOS closed; the answer says of when). Use it for PDFs, images, audio, video and other files a tool answer cannot carry: fetch the link with curl or similar. Paths are as files_list shows them. With orOS open, a file not in the copy gets a link from the open device (through Dropbox, or, when Dropbox can't share it, straight through orOS Gate up to 20 MB: download it while orOS stays open); with orOS closed, files not in the copy (too big, media, over the owner's quota) have no link.",
     inputSchema: {
@@ -1146,6 +1195,7 @@ export function pendApp(n, a, byRef) {
   if (/^budget_/.test(n)) return "budget";
   if (/^kanban_/.test(n)) return "kanban";
   if (/^invoices_/.test(n)) return "invoices";
+  if (n === "stock_count" || n === "stock_shop_sync") return "stock";   // ST-GATE
   if (/^files_/.test(n)) return "files";
   if (FOLDER_ASKS.indexOf(n) >= 0) return "files";     // FOLDER-WAIT: a folder question is about the owner's files
   if (SCREEN_TOOLS[n]) return SCREEN_TOOLS[n];         // GATE-SCREEN: Layout's own tools…
@@ -1690,7 +1740,7 @@ export function cleanDevTools(list) {
 // GL-NEW (Chris 2026-11-23): the newest tools, named in the instructions for a
 // conversation whose tool list is older (newest first, at most 8; a test keeps
 // every name a real tool)
-export const NEW_TOOLS = ["files_link", "files_upload", "claude_folders_request", "budget_transfer", "invoices_record", "invoices_payment", "photolab_import", "oros_update"];
+export const NEW_TOOLS = ["claude_folders_request", "budget_transfer", "invoices_record", "invoices_payment", "photolab_import", "oros_update", "stock_count", "stock_shop_sync"];
 export const INSTRUCTIONS = "orOS Gate reads the owner's orOS (a private, encrypted, local-first workspace) through their own open device, " +
   "and changes Budget, Kanban and the other apps where the owner allows it (the owner is notified of each change and can undo it or pause changes). " +
   "Find items with search_data or app_summary first: each item has a ref, which change_item and the other tools take. " +
@@ -2391,7 +2441,7 @@ export function queueFor(q, now, ver, th) {
 // queued for the phone never showed): the cached older orOS a phone runs
 // before it updates did not know claude_folders_request and dropped it.
 // The orOS a queued change needs at least (verNum), 0 = any.
-const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00
+const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
 // KB-PREF: every p- ref in a Kanban call's arguments (board, column, after, card)
