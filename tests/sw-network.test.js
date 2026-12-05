@@ -488,7 +488,9 @@ test("this release's scripts and pages come from the precache by exact key, neve
 test("every app page and every script it loads is precached (SW-F1 opens it with no network)", () => {
   const sw = loadSW(() => never());
   const pre = new Set(sw.ctx.PRECACHE_URLS.map((u) => new URL(u, BASE).pathname));
-  const apps = JSON.parse(fs.readFileSync(path.join(ROOT, "apps.json"), "utf8")).apps;
+  const json = JSON.parse(fs.readFileSync(path.join(ROOT, "apps.json"), "utf8"));
+  // AUDIO-1: page aliases (Radio, Podcasts: tabs of Music) keep their pages
+  const apps = json.apps.concat((json.aliases || []).filter((a) => a.page === true).map((a) => ({ type: "internal", url: a.id + "/" })));
   const missing = [];
   for (const a of apps) {
     if (a.type !== "internal") continue;

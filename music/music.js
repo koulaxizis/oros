@@ -5460,7 +5460,7 @@
         renderAll();
         var tg = null;
         try {
-          if (window.parent && window.parent !== window && typeof window.parent.__orosTakeTarget === "function") tg = window.parent.__orosTakeTarget("music");
+          if (window.parent && window.parent !== window && typeof window.parent.__orosTakeTarget === "function") tg = (window.OrosAudioTabs && window.OrosAudioTabs.take()) || window.parent.__orosTakeTarget("music");   // AUDIO-1: or a tab hands over
         } catch (e) {}
         if (tg) openTarget(tg);
         // New or changed files in Files › Music since last time.

@@ -4791,6 +4791,10 @@
       var tg = (x.target && typeof x.target === "object" && !Array.isArray(x.target)) ? x.target : null;
       seen[x.id] = true;
       var al = { id: x.id, name: typeof x.name === "string" ? x.name : x.id, to: x.to, target: tg };
+      // AUDIO-1: a "page" alias is a tab of its host that is still its
+      // own page (<id>/ in the host's frame: Radio and Podcasts in
+      // Music, audiotabs.js). The shell finds it by the page the frame shows.
+      if (x.page === true && tg && tg.tab === x.id) al.page = true;
       // An alias may keep its own search (merge 7: Quote's search.js in
       // its old folder): it stays one searchable "app" for the menu, the
       // Assistant and the Gate, with its own switch, as before.
@@ -4816,6 +4820,26 @@
       for (k in target) if (Object.prototype.hasOwnProperty.call(target, k)) out[k] = target[k];
     }
     return Object.keys(out).length ? out : null;
+  }
+  // AUDIO-1: the tab (page) a frame shows: the folder of its page, or "".
+  function framePage(f) {
+    try {
+      var m = /\/([a-z0-9_-]+)\/(?:index\.html)?$/.exec(f.contentWindow.location.pathname);
+      return m ? m[1] : "";
+    } catch (e) { return ""; }
+  }
+  // AUDIO-1: true when app `id` has tabs that are page aliases (Music).
+  function pageHost(id) {
+    for (var i = 0; i < state.aliases.length; i++) if (state.aliases[i].page && state.aliases[i].to === id) return true;
+    return false;
+  }
+  // AUDIO-1: a host with tab pages may show another tab; a target for
+  // the host itself names its own tab, so that tab gets it.
+  function hostTarget(id, target) {
+    if (!pageHost(id)) return target;
+    if (target === null || target === undefined) return { tab: id };
+    if (typeof target !== "object" || Array.isArray(target) || target.tab) return target;
+    return aliasTarget({ target: { tab: id } }, target);
   }
   // The host app of an alias (for icons and labels), or null.
   function aliasHost(id) {
@@ -5303,6 +5327,7 @@
     appId = String(appId || "");
     var al = appAlias(appId);    // APP-ALIAS: the old id opens its new home
     if (al) { appId = al.to; target = aliasTarget(al, target); }
+    else target = hostTarget(appId, target);   // AUDIO-1: the host's own tab
     if (appId === "assistant" && aiHelper() === "claude") {   // HELPER-1
       claudeInstead(target && typeof target === "object" && typeof target.ask === "string" ? target.ask : "");
       return;
@@ -14414,7 +14439,7 @@
     row.appendChild(mkIcoBtn(ICONS.radio,
       window.t("rxt.open"), function () {
         rxTrayClosePop();
-        if (state.running && state.running.id === "radio") returnToDesktop();
+        if (state.running && appFrameOf("radio") === frontFrame()) returnToDesktop();   // AUDIO-1: Radio is a tab of Music
         else openAppById("radio");
       }));
 
@@ -15593,10 +15618,27 @@
   }
 
   function soloAppObj() {
+    var id = soloId();
     for (var i = 0; i < state.apps.length; i++) {
-      if (state.apps[i].id === SOLO && state.apps[i].type === "internal") return state.apps[i];
+      if (state.apps[i].id === id && state.apps[i].type === "internal") return state.apps[i];
     }
     return null;
+  }
+  // AUDIO-1: the app a single app runs: its own id, or the host of the
+  // alias it became (the Radio and Podcasts single apps run Music, on
+  // their tab).
+  function soloId() {
+    var al = SOLO ? appAlias(SOLO) : null;
+    return al ? al.to : SOLO;
+  }
+  // A notice of namespace ns belongs to this single app: its host's own,
+  // or one of the host's tab pages (Music runs Radio and Podcasts).
+  function soloNs(ns) {
+    if (!SOLO || typeof ns !== "string") return false;
+    var host = soloId();
+    if (ns === host) return true;
+    var al = appAlias(ns);
+    return !!(al && al.page && al.to === host);
   }
   // The single app's name in the shell's language; a pack language
   // loads the "solo" pack once (i18n/<code>/solo.js), then repaints.
@@ -15617,7 +15659,7 @@
     var mb = document.getElementById("btn-menu");
     var lbl = document.getElementById("btn-menu-label");
     if (!mb || !lbl || typeof window.t !== "function") return;
-    if (!app || app.id === SOLO) {
+    if (!app || app.id === soloId()) {
       var k = "app." + SOLO, n = window.t(k);
       lbl.textContent = n !== k ? n : SOLO;
       mb.classList.remove("running");
@@ -15641,7 +15683,7 @@
     var app = soloAppObj();
     if (!app) return false;
     soloMenuClose();
-    if (!state.running || state.running.id !== SOLO) openApp(app);
+    if (!state.running || state.running.id !== soloId()) openApp(app);
     return true;
   }
 
@@ -15650,7 +15692,7 @@
     if (m) m.remove();
   }
   function soloMenuButton() {
-    if (state.running && state.running.id !== SOLO) { soloHome(); return; }
+    if (state.running && state.running.id !== soloId()) { soloHome(); return; }
     if (document.getElementById("solo-menu")) { soloMenuClose(); return; }
     var menu = document.createElement("div");
     menu.id = "solo-menu";
@@ -15699,6 +15741,7 @@
     else if (sh && sh.target) { window.__orosOpenAt(sh.app, sh.target); }
     else if (sc && sc.calNew) { window.__orosOpenCalendarNew({ date: sysYmd() }); }
     else if (sc && sc.target) { window.__orosOpenAt(SOLO, sc.target); }
+    else if (soloId() !== SOLO) { window.__orosOpenAt(SOLO, null); }   // AUDIO-1: the Radio / Podcasts single app opens Music on its tab
     if (!state.running) openApp(app);
     soloPaint();
     soloBadgeTick();
@@ -15715,7 +15758,7 @@
     var emit = N.emit;
     N.emit = function (cand) {
       var ns = cand && typeof cand === "object" ? cand.ns : "";
-      if (ns !== SOLO && ns !== "system") return null;
+      if (ns !== SOLO && ns !== "system" && !soloNs(ns)) return null;
       return emit.apply(N, arguments);
     };
     N.__soloWrapped = true;
@@ -15751,6 +15794,8 @@
   //                   live push. No-op for the app in front.
   // window.__orosAppDocs() gives sync.js the documents of the live
   // frames (SY-D5: a hidden frame is live, a closed one is not).
+  // The frame in front (AUDIO-1 callers outside this section).
+  function frontFrame() { return document.getElementById("app-frame"); }
   function appFrames() {
     var f = document.getElementById("app-frame");
     var out = f ? [f] : [];
@@ -15759,6 +15804,8 @@
     return out;
   }
   function appFrameOf(id) {
+    var al = appAlias(id);   // AUDIO-1: a tab page is live while its host's frame shows it
+    if (al && al.page) { var hf = appFrameOf(al.to); return hf && framePage(hf) === al.id ? hf : null; }
     if (state.running && state.running.id === id) return document.getElementById("app-frame");
     if (mt && mt.side && mt.side.app.id === id) return mt.side.el;
     var r = mtFind(id);
@@ -15766,6 +15813,8 @@
   }
   function appLive(id) { return !!appFrameOf(id); }
   function appShow(id) {
+    var al = appAlias(id);
+    if (al && al.page) id = al.to;   // AUDIO-1
     if (mt && mt.side && mt.side.app.id === id) { mtSideFocus(); return; }
     var r = mtFind(id);
     if (r) openApp(r.app);
@@ -16302,7 +16351,7 @@
     if (!A) return;
     var hid = false;
     try { hid = A.state(app.id) === "hide"; } catch (e) { hid = true; }
-    A.ask(app.id, { name: hid ? "" : appLockName(app), cancel: !(SOLO && app.id === SOLO) }).then(function (ok) { if (ok) then(); });   // W2: a hidden app is not named
+    A.ask(app.id, { name: hid ? "" : appLockName(app), cancel: !(SOLO && app.id === soloId()) }).then(function (ok) { if (ok) then(); });   // W2: a hidden app is not named
   }
   function appLockFront(prev, app) {
     var A = appLockApi();
@@ -16952,7 +17001,7 @@
   // reuses it, so entries never pile up. An app's own page changes
   // inside its frame come first, as in any browser.
   function appAway() {
-    return !!state.running && !(SOLO && state.running.id === SOLO);
+    return !!state.running && !(SOLO && state.running.id === soloId());
   }
   function backArm() {
     try {
@@ -18174,6 +18223,11 @@
     if (!app) return;
     if (route === undefined) {
       route = (state.running && state.running.id !== "help") ? "a/" + state.running.id : "";
+      // AUDIO-1: a tab page of the running app has its own guide page
+      if (state.running && pageHost(state.running.id)) {
+        var pg = framePage(frontFrame()), pal = appAlias(pg);
+        if (pal && pal.page && pal.to === state.running.id) route = "a/" + pg;
+      }
     }
     route = String(route || "");
     if (!/^([at]\/[a-z0-9-]+(\/[a-z0-9\u03b1-\u03c9-]+)?)?$/.test(route)) route = "";
