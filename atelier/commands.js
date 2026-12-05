@@ -83,9 +83,10 @@
     replace: { kind: "doc", args: sel({ find: { t: "str", max: 500, req: 1 }, repl: { t: "str", max: 2000 }, cs: { t: "bool" }, word: { t: "bool" } }) },
     settext: { kind: "doc", args: sel({ text: { t: "str", max: 5000, req: 1 } }) },
     textstyle: { kind: "doc", args: sel({ font: { t: "font" }, size: num(2, 2000), c: { t: "color" }, bold: ONOFF, ital: ONOFF, under: ONOFF, caps: ONOFF,
-      align: oneOf(["", "l", "c", "r", "j"]), lh: int(70, 300), track: int(-200, 1000), effect: oneOf([""].concat(EFFECTS)), curve: int(-100, 100) }) },
+      align: oneOf(["", "l", "c", "r", "j"]), lh: int(70, 300), track: int(-200, 1000), effect: oneOf([""].concat(EFFECTS)), curve: int(-100, 100),
+      outline: { t: "color" }, outline_w: int(0, 100) }) },
     recolor: { kind: "doc", args: sel({ from: { t: "color", req: 1 }, to: { t: "color", req: 1 } }) },
-    colors: { kind: "doc", args: sel({ fill: { t: "color" }, grad: { t: "color" }, ang: int(-360, 360), stroke: { t: "color" }, sw: num(0, 200) }) },
+    colors: { kind: "doc", args: sel({ fill: { t: "color" }, grad: { t: "color" }, ang: int(-360, 360), grad_from_opacity: int(0, 100), grad_to_opacity: int(0, 100), stroke: { t: "color" }, sw: num(0, 200) }) },
     photo: { kind: "doc", args: sel(PHOTO) },
     cutout: { kind: "async", args: sel({}) },
     colorize: { kind: "async", args: sel({ amt: { t: "int", lo: 0, hi: 150, def: 100 }, fast: { t: "bool" } }) },
@@ -125,9 +126,9 @@
   var GUIDE = "Atelier commands (elements are picked with ids, pages, what, has as described above; null or \"\" leaves a field as it is):\n" + [
     "replace: find → repl in texts and tables (cs = match case, word = whole words; repl \"\" removes)",
     "settext: the whole text of the picked text elements becomes `text` (pick them by ids)",
-    "textstyle: font (sans|serif|mono or a Fontsource id like fs_open_sans), size (pt), c (text colour #rrggbb), bold, ital, under, caps (on|off), align l|c|r|j, lh (line height % 70-300), track (letter spacing 1/1000 em), effect " + EFFECTS.join("|") + ", curve (-100..100, 0 = straight)",
+    "textstyle: font (sans|serif|mono or a Fontsource id like fs_open_sans), size (pt), c (text colour #rrggbb), bold, ital, under, caps (on|off), align l|c|r|j, lh (line height % 70-300), track (letter spacing 1/1000 em), effect " + EFFECTS.join("|") + " (none takes the effect away, the outline stays), outline (outline colour #rrggbb, goes WITH any effect, e.g. a shadow: one text, never stacked copies), outline_w (outline thickness 1-100, 0 = no outline; 30 when only outline is given), curve (-100..100, 0 = straight)",
     "recolor: every fill, outline, gradient end and table colour that is `from` becomes `to`",
-    "colors: fill (a shape's fill, a text's colour, an icon's or line's colour), grad (second colour: a gradient from fill to grad at angle ang), stroke (outline colour), sw (outline width)",
+    "colors: fill (a shape's fill, a text's colour, an icon's or line's colour), grad (second colour: a gradient from fill to grad at angle ang), grad_from_opacity / grad_to_opacity (each end's opacity in percent, 100 solid, 0 see-through: a photo scrim is fill and grad #000000, ang 180, grad_from_opacity 0, grad_to_opacity 75), stroke (outline colour), sw (outline width)",
     "photo: flt filter " + FILTERS.join("|") + " (mono = black and white), sliders " + ADJ.join(", ") + " (integers; fade, sepia, vignette, blur, sharpen 0..100, the rest -100..100), fit fit|fill, shape (the photo's mask " + SHAPES.join("|") + "), round (corners 0-100), flip h|v|none",
     "cutout: remove the background of the picked photos, on the device",
     "colorize: colours for the picked black-and-white or faded photos (DDColor, on the device, nothing is sent; each photo's picture is replaced): amt (strength 0-150 %, 100 by default), fast (true: four times faster, a little less good)",
@@ -310,10 +311,16 @@
           if (st.lh !== null) setOpt(ax, "lh", st.lh, TEXT_DEF.lh);
           if (st.track !== null) setOpt(ax, "tr", st.track, 0);
           if (st.curve !== null) setOpt(ax, "cv", st.curve, 0);
-          if (st.effect === "none") delete ax.tfx;
-          else if (st.effect) {
-            var tfx = ax.tfx && typeof ax.tfx === "object" ? JSON.parse(JSON.stringify(ax.tfx)) : {};
-            tfx.type = st.effect;
+          // TFX-OL (Chris 2026-12-05): the outline goes with any effect, so
+          // "none" takes the effect away and keeps the outline
+          var tfx = ax.tfx && typeof ax.tfx === "object" ? JSON.parse(JSON.stringify(ax.tfx)) : { type: "none" };
+          if (st.effect) tfx.type = st.effect;
+          if (st.outline_w !== null && st.outline_w !== undefined) tfx.ow = st.outline_w;
+          else if (st.outline && !(tfx.ow > 0)) tfx.ow = 30;
+          if (st.outline) tfx.oc = st.outline;
+          if (tfx.type === "none" && !(tfx.ow > 0)) delete ax.tfx;
+          else if (st.effect || st.outline || (st.outline_w !== null && st.outline_w !== undefined)) {
+            if (!(tfx.ow > 0)) { delete tfx.ow; delete tfx.oc; }
             ax.tfx = tfx;
           }
         }
@@ -323,6 +330,7 @@
         if (ax.g) ["a", "b"].forEach(function (f) { if (lc(ax.g[f]) === st.from) ax.g[f] = st.to; });
         if (ax.tb) ["ac", "bf", "cf"].forEach(function (f) { if (lc(ax.tb[f]) === st.from) ax.tb[f] = st.to; });
         if (ax.tfx && lc(ax.tfx.color) === st.from) ax.tfx.color = st.to;
+        if (ax.tfx && ax.tfx.ow > 0 && lc(ax.tfx.oc) === st.from) ax.tfx.oc = st.to;
         break;
       case "colors":
         if (st.fill) {
@@ -330,9 +338,18 @@
           else if (k !== "photo") ax.fc = st.fill;
         }
         if (k === "shape") {
-          if (st.grad) ax.g = { a: st.fill || ax.fc || (ax.g && ax.g.a) || "#000000", b: st.grad, ang: st.ang !== null ? st.ang : ax.g ? ax.g.ang : 90 };
-          else if (st.fill) delete ax.g;
+          var g0 = ax.g;
+          if (st.grad) {
+            ax.g = { a: st.fill || ax.fc || (g0 && g0.a) || "#000000", b: st.grad, ang: st.ang !== null ? st.ang : g0 ? g0.ang : 90 };
+            if (g0 && g0.oa !== undefined) ax.g.oa = g0.oa;
+            if (g0 && g0.ob !== undefined) ax.g.ob = g0.ob;
+          } else if (st.fill) delete ax.g;
           else if (st.ang !== null && ax.g) ax.g.ang = st.ang;
+          // GRAD-OP: each end's opacity in percent (100 = solid)
+          if (ax.g) [["grad_from_opacity", "oa"], ["grad_to_opacity", "ob"]].forEach(function (p) {
+            if (st[p[0]] === null || st[p[0]] === undefined) return;
+            if (st[p[0]] < 100) ax.g[p[1]] = st[p[0]]; else delete ax.g[p[1]];
+          });
         }
         if (st.stroke && (k === "shape" || k === "table")) ax.sc = st.stroke;
         if (st.sw !== null && k !== "photo" && k !== "text") it.sw = st.sw;
@@ -819,6 +836,18 @@
     return e && e.sum && typeof e.sum === "object" ? e.sum : null;
   }
 
+  // GATE-DPI: a placed picture's resolution on the page, in pixels per
+  // inch (the design's points are 1/72 inch), the same placement as
+  // designkit/render.js imageRect: custom isc, fit = contain, else cover.
+  function placedPpi(it) {
+    var iw = it.iw || 0, ih = it.ih || 0;
+    if (!(iw > 0 && ih > 0 && it.w > 0 && it.h > 0)) return 0;
+    var sx, sy;
+    if (it.fit === "custom") { sx = it.isc || 0; sy = it.ext && it.ext.iscy > 0 ? it.ext.iscy : sx; }
+    else sx = sy = it.fit === "fit" ? Math.min(it.w / iw, it.h / ih) : Math.max(it.w / iw, it.h / ih);
+    var s = Math.max(sx, sy);
+    return s > 0 ? Math.round(72 / s) : 0;
+  }
   // style: the stored My style profile (optional)
   function outline(doc, style) {
     var pages = pagesOf(doc), n = 0, cut = false;
@@ -851,17 +880,25 @@
           if (ax.b) e.bold = true;
           if (ax.i) e.italic = true;
           if (ax.al && ax.al !== "l") e.align = ax.al;
-          if (ax.tfx && ax.tfx.type) e.effect = ax.tfx.type;
+          if (ax.tfx && ax.tfx.type && ax.tfx.type !== "none") e.effect = ax.tfx.type;
+          if (ax.tfx && ax.tfx.ow > 0) e.outline = ax.tfx.oc + " " + ax.tfx.ow;
         }
         if (ax.k === "photo") {
           if (it.nm) e.file = it.nm;
+          // GATE-DPI (Chris 2026-12-05, gap 3): the picture's pixels and, on a
+          // print design (mm), the dpi it prints at as placed (crop counts)
+          if (it.iw > 0 && it.ih > 0) {
+            e.pixels = it.iw + "x" + it.ih;
+            var ppi = placedPpi(it);
+            if (unitOf(doc) === "mm" && ppi) e.dpi = ppi;
+          }
           if (ax.flt) e.filter = ax.flt;
           if (ax.shp) e.shape = ax.shp;
         }
         if (ax.k === "shape") {
           e.shape = ax.shp || "rect";
           if (ax.fc) e.fill = ax.fc;
-          if (ax.g) e.gradient = ax.g.a + " → " + ax.g.b;
+          if (ax.g) e.gradient = ax.g.a + (ax.g.oa !== undefined ? " " + ax.g.oa + "%" : "") + " → " + ax.g.b + (ax.g.ob !== undefined ? " " + ax.g.ob + "%" : "");
         }
         if ((ax.k === "icon" || ax.k === "line") && ax.sc) e.color = ax.sc;
         if (ax.an) e.animation = ax.an;
@@ -876,7 +913,7 @@
   var api = {
     CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS, FILTERS: FILTERS, SHAPES: SHAPES, EFFECTS: EFFECTS, ADJ: ADJ, WHAT: WHAT, POS: POS,
     ANIMS: ANIMS, TRANSITIONS: TRANSITIONS,
-    check: check, pageSet: pageSet, pick: pick, apply: apply, targets: targets, preview: preview, outline: outline, picks: picks,
+    check: check, pageSet: pageSet, pick: pick, apply: apply, targets: targets, preview: preview, outline: outline, picks: picks, placedPpi: placedPpi,
     makeNew: makeNew, ptSize: ptSize, styleKind: styleKind, styleOf: styleOf
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

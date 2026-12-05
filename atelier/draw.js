@@ -79,8 +79,7 @@
       var dx = Math.cos(a) * len, dy = Math.sin(a) * len;
       gr = ctx.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
     }
-    if (own) own.st.forEach(function (x) { gr.addColorStop(x[0], x[1]); });
-    else { gr.addColorStop(0, g.a); gr.addColorStop(1, g.b); }
+    AX.gradStops(it).forEach(function (x) { gr.addColorStop(x[0], AX.rgbaOf(x[1], x[2])); });
     return gr;
   }
 

@@ -734,6 +734,7 @@
       add(a.fc); add(a.sc);
       if (a.g) { add(a.g.a); add(a.g.b); }
       if (a.tfx) add(a.tfx.color);
+      if (a.tfx && a.tfx.ow > 0) add(a.tfx.oc);
     });
     return out.slice(0, 24);
   }
@@ -777,6 +778,7 @@
   function currentColour(it, kind) {
     var a = it.ax || {};
     if (kind === "fx") return a.tfx ? a.tfx.color : "";
+    if (kind === "ol") return a.tfx && a.tfx.ow > 0 ? a.tfx.oc : "";
     if (kind === "head") return a.tb ? a.tb.ac || AX.OB.HEAD : "";
     if (kind === "band") return a.tb ? a.tb.bf || AX.OB.BAND : "";
     if (kind === "ink") return a.ch ? a.ch.tc || AX.OB.INK : "";
@@ -797,6 +799,7 @@
     edit(function (it) {
       var a = it.ax;
       if (kind === "fx") { if (!a.tfx) return false; a.tfx.color = c || "#000000"; return; }
+      if (kind === "ol") { if (!a.tfx || !(a.tfx.ow > 0)) return false; a.tfx.oc = c || "#000000"; return; }
       if (kind === "head" || kind === "band") { if (!a.tb) return false; a.tb[kind === "head" ? "ac" : "bf"] = c || (kind === "head" ? AX.OB.HEAD : AX.OB.BAND); if (kind === "band" && c) a.tb.bd = 1; return; }
       if (kind === "ink") { if (!a.ch) return false; a.ch.tc = c || AX.OB.INK; return; }
       if (a.k === "table") { if (kind === "stroke") { a.sc = c; if (c && !(it.sw > 0)) it.sw = 1; if (!c) it.sw = 0; } else a.fc = c || AX.OB.INK; return; }
@@ -868,7 +871,18 @@
         });
         s4.appendChild(r2);
         s4.appendChild(slider(t("col.angle"), -180, 180, 5, it.ax.g.ang, function (v) { edit(function (x) { if (x.ax.g) x.ax.g.ang = v; }); }, function (v) { return v + "°"; }));
+        // GRAD-OP: how opaque each end is (100 = solid, 0 = see-through)
+        ["oa", "ob"].forEach(function (k) {
+          s4.appendChild(slider(t(k === "oa" ? "col.oa" : "col.ob"), 0, 100, 5, it.ax.g[k] === undefined ? 100 : it.ax.g[k], function (v) {
+            edit(function (x) { if (!x.ax.g) return; if (v < 100) x.ax.g[k] = v; else delete x.ax.g[k]; });
+          }, function (v) { return v + "%"; }));
+        });
       }
+      // a photo scrim: black from see-through to 75% downwards, so text
+      // over a photo reads (GRAD-OP)
+      s4.appendChild(btn("btn small block", t("col.scrim"), function () {
+        edit(function (x) { x.ax.g = { a: "#000000", b: "#000000", ang: 180, oa: 0, ob: 75 }; if (x.ext) delete x.ext.gs; });
+      }));
       body.appendChild(s4);
     }
   };
@@ -883,13 +897,15 @@
     var it = sel1();
     if (!it || it.ax.k !== "text") { body.appendChild(el("p", "hint", t("ctx.hint"))); return; }
     var cur = it.ax.tfx ? it.ax.tfx.type : "none";
+    var keepOl = function (x, o) { if (x.ax.tfx && x.ax.tfx.ow > 0) { o.ow = x.ax.tfx.ow; o.oc = x.ax.tfx.oc; } return o; };   // TFX-OL
     var g = el("div", "fx-grid");
     FX.TEXT_FX.forEach(function (f) {
       var b = btn("fx-tile" + (cur === f.id ? " on" : ""), "", function () {
         edit(function (x) {
-          if (f.id === "none") delete x.ax.tfx;
-          else x.ax.tfx = FX.normTextFx({ type: f.id, color: f.id === "background" ? "#ffde59" : f.id === "splice" ? "#38b6ff" : "#000000",
+          var o = keepOl(x, f.id === "none" ? { type: "none" } : { type: f.id, color: f.id === "background" ? "#ffde59" : f.id === "splice" ? "#38b6ff" : "#000000",
             alpha: f.id === "background" ? 100 : 50 });
+          if (f.id === "none" && !(o.ow > 0)) delete x.ax.tfx;
+          else x.ax.tfx = FX.normTextFx(o);
         });
       });
       var prev = el("span", "fx-prev fx-" + f.id, "Ag");
@@ -914,6 +930,24 @@
       });
       body.appendChild(s);
     }
+    // TFX-OL (Chris 2026-12-05): an outline around the letters that goes
+    // with any effect above (e.g. outline and shadow on one text)
+    var so = sec(t("fx.ol")), ow = it.ax.tfx && it.ax.tfx.ow > 0 ? it.ax.tfx.ow : 0;
+    so.appendChild(slider(t("fx.thick"), 0, 100, 1, ow, function (v) {
+      edit(function (x) {
+        var o = x.ax.tfx ? JSON.parse(JSON.stringify(x.ax.tfx)) : { type: "none" };
+        o.ow = v; if (!o.oc) o.oc = "#000000";
+        if (o.type === "none" && !(v > 0)) delete x.ax.tfx;
+        else x.ax.tfx = FX.normTextFx(o);
+      });
+    }));
+    if (ow > 0) {
+      var ro = el("div", "pn-row");
+      ro.appendChild(el("span", "fld-lbl", t("fx.color")));
+      ro.appendChild(colourBtn(t("fx.ol"), it.ax.tfx.oc, null, { kind: "ol" }));
+      so.appendChild(ro);
+    }
+    body.appendChild(so);
     if (AX.tpOf(it) && ED.vec && ED.vec.tpSet) { body.appendChild(tpSection(it)); olSection(body, it); return; }
     var s2 = sec(t("fx.curve"));
     s2.appendChild(slider(t("fx.curve"), -100, 100, 1, it.ax.cv || 0, function (v) {

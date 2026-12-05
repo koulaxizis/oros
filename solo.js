@@ -162,8 +162,12 @@
     // becomes a playlist (.m3u/.pls/.xspf) or a music feed; songs open
     // with it (fileopen.js INSIDE "solo" types).
     music: {
+      // AUDIO-1 K6: the one audio app also starts on its Radio and
+      // Podcasts tabs (the shortcuts their own apps had).
       shortcuts: [{ do: "liked", target: { liked: 1 } },
-                  { do: "shuffle", target: { shuffleAll: true } }],
+                  { do: "shuffle", target: { shuffleAll: true } },
+                  { do: "radio", target: { tab: "radio", play: "last" } },
+                  { do: "podcasts", target: { tab: "podcasts", find: true } }],
       share: "audio"
     },
     photolab: {
@@ -319,6 +323,8 @@
           "name.music": "orOS Music",
           "sc.music.liked": "Liked songs",
           "sc.music.shuffle": "Shuffle my music",
+          "sc.music.radio": "Radio: the last station",
+          "sc.music.podcasts": "Podcasts: find a podcast",
           "name.photolab": "orOS Photo Lab",
           "sc.photolab.new": "New picture",
           "name.invoices": "orOS Billing",
@@ -355,6 +361,8 @@
           "apk.note": "A new version of the {n} app is out. Koulaxizis Apps installs it and keeps every orOS app up to date in one place.",
           "apk.get": "Download",
           "apk.close": "Close",
+          "moved.note": "{n} is now a tab of orOS Music. Install orOS Music and you can remove this app; your stations and podcasts stay.",
+          "moved.get": "Get orOS Music",
           "bar.ask": "Install {n} on this device",
           "bar.btn": "Install",
           "bar.how": "To install {n}: open the browser menu (⋮) and choose Install app or Add to Home screen.",
@@ -429,6 +437,8 @@
           "name.music": "orOS Μουσική",
           "sc.music.liked": "Αγαπημένα τραγούδια",
           "sc.music.shuffle": "Τυχαία από τη μουσική μου",
+          "sc.music.radio": "Ραδιόφωνο: ο τελευταίος σταθμός",
+          "sc.music.podcasts": "Podcasts: εύρεση podcast",
           "name.photolab": "orOS Εργαστήριο εικόνας",
           "sc.photolab.new": "Νέα εικόνα",
           "name.invoices": "orOS Τιμολόγηση",
@@ -465,6 +475,8 @@
           "apk.note": "Βγήκε νέα έκδοση της εφαρμογής {n}. Οι Εφαρμογές Koulaxizis την εγκαθιστούν και κρατούν όλες τις εφαρμογές του orOS ενημερωμένες σε ένα σημείο.",
           "apk.get": "Λήψη",
           "apk.close": "Κλείσιμο",
+          "moved.note": "Το {n} είναι πλέον καρτέλα της Μουσικής του orOS. Εγκατάστησε τη Μουσική του orOS και μπορείς να αφαιρέσεις αυτή την εφαρμογή· οι σταθμοί και τα podcasts σου μένουν.",
+          "moved.get": "Λήψη Μουσικής orOS",
           "bar.ask": "Εγκατάσταση του {n} σε αυτή τη συσκευή",
           "bar.btn": "Εγκατάσταση",
           "bar.how": "Για να εγκαταστήσεις το {n}: άνοιξε το μενού του browser (⋮) και πάτησε Εγκατάσταση εφαρμογής ή Προσθήκη στην αρχική οθόνη.",
@@ -980,6 +992,55 @@
     doc.body.appendChild(bar);
   }
 
+  // Apps that became tabs of another app (AUDIO-1 K6, Chris 2026-12-05:
+  // Radio and Podcasts live in Music). Their own installed app (APK or
+  // browser-installed) says so once, with a link to the app they moved
+  // into: the APK through Koulaxizis Apps, which marks them "Replaced",
+  // an installed web app through that app's install page. Data stays:
+  // every app shares one storage.
+  var MOVED = { radio: "music", podcasts: "music" };
+  var MOVED_KEY = "oros-solo-moved";  // { id: 1 } once told
+  function movedTo(id) { return Object.prototype.hasOwnProperty.call(MOVED, id) ? MOVED[id] : ""; }
+  function movedNotice(win, id, code) {
+    var to = movedTo(id), ls = null, st = {};
+    if (!to) return false;
+    try { if (win.matchMedia("(display-mode: browser)").matches) return false; } catch (e) { return false; }
+    try { ls = win.localStorage; st = JSON.parse(ls.getItem(MOVED_KEY) || "{}") || {}; } catch (e) { return false; }
+    if (st[id]) return true;
+    st[id] = 1;
+    try { ls.setItem(MOVED_KEY, JSON.stringify(st)); } catch (e) {}
+    var apk = !!code || !!apkPkgOf(win, id);
+    var doc = win.document, lng = storedLang(win);
+    var bar = doc.createElement("div");
+    bar.id = "solo-moved";
+    bar.setAttribute("role", "status");
+    bar.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483000;display:flex;flex-wrap:wrap;gap:8px;align-items:center;" +
+      "padding:10px 12px;border-radius:12px;background:#2a2721;color:#f2ead8;font:14px/1.35 system-ui,sans-serif;" +
+      "box-shadow:0 4px 18px rgba(0,0,0,.45)";
+    var txt = doc.createElement("span");
+    txt.style.cssText = "flex:1 1 200px";
+    txt.textContent = tt("moved.note", lng).replace("{n}", nameOf(id, lng));
+    bar.appendChild(txt);
+    var a = doc.createElement("a");
+    a.href = apk ? managerHref(win.navigator.userAgent, true, pkgOf(id)) : "/" + to + "/solo.html?install";
+    a.rel = "noopener";
+    if (!apk) a.target = "_blank";
+    a.textContent = tt("moved.get", lng);
+    a.style.cssText = "border-radius:8px;padding:8px 14px;background:#d4af37;color:#1b1a18;font-weight:600;text-decoration:none;white-space:nowrap";
+    bar.appendChild(a);
+    var x = doc.createElement("button");
+    x.type = "button";
+    x.textContent = "\u00d7";
+    x.setAttribute("aria-label", tt("apk.close", lng));
+    x.style.cssText = "border:0;background:none;color:inherit;font-size:22px;line-height:1;padding:2px 6px";
+    function close() { bar.remove(); }
+    x.addEventListener("click", close);
+    a.addEventListener("click", close);
+    bar.appendChild(x);
+    doc.body.appendChild(bar);
+    return true;
+  }
+
   function installUrl(id, ua, origin, inApp, inTab) {
     if (!has(id)) return "";
     if (inApp) return "intent://install/" + id + "#Intent;scheme=oros-permission;package=online.useoros.twa;end";
@@ -1096,7 +1157,8 @@
     frame.src = src;
     doc.body.appendChild(frame);
     installBar(win, id, asked);
-    setTimeout(function () { apkNotice(win, id, code, mgr); }, 3000);
+    // A moved app tells about its new home instead of its own updates.
+    setTimeout(function () { if (!movedNotice(win, id, code)) apkNotice(win, id, code, mgr); }, 3000);
     // Keyboard focus into the app, unless the app already took it
     // (a shortcut that focuses an input): focusing the frame again
     // would blur that input.
@@ -1246,6 +1308,8 @@
     apkCode: apkCode,
     apkManaged: apkManaged,
     apkNotice: apkNotice,
+    movedTo: movedTo,
+    movedNotice: movedNotice,
     id: "",
     share: null,
     word: ""

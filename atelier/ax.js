@@ -18,7 +18,7 @@
 //   text:  tx, font (sans|serif|mono|fs_<fontsource id>; with ext.fam the
 //          stand-in), size (pt), b, i, u, caps, al l|c|r|j,
 //          lh (line height %), tr (tracking 1/1000 em),
-//          tfx (fx.normTextFx, omitted when "none"), cv (curve)
+//          tfx (fx.normTextFx, omitted when "none" without an outline ow/oc, TFX-OL), cv (curve)
 //   photo: adj (fx.normAdjust, omitted at identity), flt (preset id),
 //          flh / flv (flips); crop = designkit's custom fit
 //          (ix, iy, isc on the item)
@@ -213,7 +213,14 @@
     if ((k === "shape" || k === "icon" || k === "line" || k === "table") && sc) o.sc = sc;
     if (k === "shape" && a.g && typeof a.g === "object") {
       var ga = col(a.g.a), gb = col(a.g.b);
-      if (ga && gb) o.g = { a: ga, b: gb, ang: int(a.g.ang, -360, 360, 90) };
+      if (ga && gb) {
+        o.g = { a: ga, b: gb, ang: int(a.g.ang, -360, 360, 90) };
+        // GRAD-OP: how opaque each end is, in percent; stored only below
+        // 100, so a gradient without them is the solid one it always was
+        var oa = int(a.g.oa, 0, 100, 100), ob = int(a.g.ob, 0, 100, 100);
+        if (oa < 100) o.g.oa = oa;
+        if (ob < 100) o.g.ob = ob;
+      }
     }
     if (k === "shape" || k === "photo") {
       var shp = oneOf(a.shp, SHAPE_IDS, "");
@@ -243,7 +250,7 @@
       if (tr) o.tr = tr;
       if (a.tfx && typeof a.tfx === "object") {
         var tfx = FX.normTextFx(a.tfx);
-        if (tfx.type !== "none") o.tfx = tfx;
+        if (tfx.type !== "none" || tfx.ow > 0) o.tfx = tfx;   // TFX-OL: an outline alone keeps it
       }
       var cv = int(a.cv, -100, 100, 0);
       if (cv) o.cv = cv;
@@ -456,6 +463,22 @@
     }
     var c = Array.isArray(g.c) && g.c[0] >= 0 && g.c[0] <= 1 && g.c[1] >= 0 && g.c[1] <= 1 ? g.c : [0.5, 0.5];
     return { st: g.st, r: g.r === 1 ? 1 : 0, c: c };
+  }
+  // The stops a shape's gradient is painted with: [[pos 0..1,
+  // "#rrggbb", opacity 0..1], …], its own stops (gradOf) or its two
+  // ends, each faded between the ends' opacities (GRAD-OP, ax.g.oa/ob)
+  function gradStops(it) {
+    var g = it && it.ax && it.ax.g;
+    if (!g) return [];
+    var own = gradOf(it), st = own ? own.st : [[0, g.a], [1, g.b]];
+    var oa = (g.oa >= 0 && g.oa < 100 ? g.oa : 100) / 100, ob = (g.ob >= 0 && g.ob < 100 ? g.ob : 100) / 100;
+    return st.map(function (x) { return [x[0], x[1], Math.round((oa + (ob - oa) * x[0]) * 1000) / 1000]; });
+  }
+  // "#rrggbb" + opacity → a CSS colour
+  function rgbaOf(hex, a) {
+    if (!(a < 1)) return hex;
+    var n = parseInt(String(hex).slice(1), 16);
+    return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + Math.max(0, a) + ")";
   }
   // Keeps an item's runs in step with an edit of its text: the changed
   // stretch is cut from the runs it covered and what was typed joins
@@ -953,7 +976,7 @@
     normAx: normAx, newDesign: newDesign, addItem: addItem, addBackground: addBackground, background: background,
     nextZ: nextZ, textStyle: textStyle, textLayout: textLayout, curveLayout: curveLayout, textHeight: textHeight,
     textWidth: textWidth, fontKeyOf: fontKeyOf, tableLayout: tableLayout, TABLE_SIZE: TABLE_SIZE, OB: OB, isExtraFont: isExtraFont, ensureFont: ensureFont,
-    fontName: fontName, famOf: famOf, fontOf: fontOf, setFont: setFont, dropRunFonts: dropRunFonts, runsOf: runsOf, runColor: runColor, editRuns: editRuns, gradOf: gradOf, docFonts: docFonts, useDocFonts: useDocFonts, isOwnFont: function (id) { return UF_FONT.test(id || ""); }, fsIdOf: fsIdOf, fsSlug: fsSlug, fromTemplate: fromTemplate, credits: credits, assetIds: assetIds, clipIds: clipIds
+    fontName: fontName, famOf: famOf, fontOf: fontOf, setFont: setFont, dropRunFonts: dropRunFonts, runsOf: runsOf, runColor: runColor, editRuns: editRuns, gradOf: gradOf, gradStops: gradStops, rgbaOf: rgbaOf, docFonts: docFonts, useDocFonts: useDocFonts, isOwnFont: function (id) { return UF_FONT.test(id || ""); }, fsIdOf: fsIdOf, fsSlug: fsSlug, fromTemplate: fromTemplate, credits: credits, assetIds: assetIds, clipIds: clipIds
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.AtelierAX = api;
