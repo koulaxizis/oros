@@ -15181,3 +15181,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** assistant/core.js, assistant/assistant.js, extension/pmfill.js, extension/manifest.json, mail/sanitize.js, feeds/sanitize.js, writer/io.js, relay/core.js, relay/wrangler.toml, tests (assistant-webcheck, dav-relay, extension-pm, sanitizer-api, innerhtml-ratchet + baseline), whatsnew EN/EL, shell.js, OROS_BIBLE.md (IX, XII).
 - **Tests:** full `node --test tests/*.test.js`; Playwright Chromium: Mail and Reader samples render the same with and without the Sanitizer pass (20/20), Writer imports (5/5).
 - **Not tested:** the rate limiter on the live Worker (checked after the Workers Builds deploy), Safari and Firefox (no Sanitizer API there: the old path runs), a real phone.
+
+### 2026-12-05 — 9.69.01 — Studio: NULL JSFX effects from null-jsfx 4.2.2 (#1391, carries the bot sync #1342)
+- **Changes:** `studio/nullfx/` synced from the null-jsfx 4.2.2 release (9570aec) by `sync-nullfx.yml` (`release.txt` 4.2 → 4.2.2): only the version line of every effect header changes, no DSP or UI change. The bot PR #1342 ran no workflows (a GITHUB_TOKEN PR starts none), so it was carried by #1391 from the weekly PR clean-up thread (Chris's yes 2026-12-04), main merged, stamped when first; #1342 closed after the merge.
+- **Files:** `studio/nullfx/**` (generated), `shell.js` APP_VERSION, `help/topics/whatsnew.{en,el}.txt`, this entry.
+- **Verified:** full `node --test tests/*.test.js` after the merge with main 9.69.00; CI on the PR. Not tested: listening in Studio, a real phone, Safari.
