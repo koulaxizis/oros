@@ -24,10 +24,12 @@ const GOOGLE_RE = /\b(?:[\w-]+\.)*(?:google|googleapis|gstatic|googletagmanager|
 // Files that already name a Google host with Chris's approval: one-time
 // imports with the user's own sign-in, the Assistant's Gemini option
 // with the user's own key, and Mail's list of look-alike domains.
+// Music's optional YouTube player (YT-1, Chris 2026-12-05: off by
+// default, per device, its own visible player).
 // A new app gets no entry here: orOS has no Google dependencies.
 const GOOGLE_APPROVED = new Set([
   "assistant/core.js", "calendar/gcal.js", "contacts/accounts.js", "feeds/youtube.js",
-  "files/files.js", "files/gmedia.js", "mail/trust.js", "shelf/gbooks.js", "todo/gtasks.js"
+  "files/files.js", "files/gmedia.js", "mail/trust.js", "music/core.js", "music/music.js", "shelf/gbooks.js", "todo/gtasks.js"
 ]);
 const DANGER = [
   [/\beval\s*\(/, "eval() runs text as code"],

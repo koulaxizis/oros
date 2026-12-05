@@ -227,6 +227,6 @@ test("MU-EMB3b: Wikidata keeps Bandcamp and SoundCloud ids", () => {
     P3283: [snak("KingGizzard"), snak("evil.example/x"), snak("old", "deprecated")],
     P3040: [snak("king-gizzard-the-lizard-wizard"), snak("discover"), snak("a/b")]
   } } } };
-  assert.deepEqual(C.wdEmbedIds(ents, ["Q19366461", "Q2"]), { bc: ["kinggizzard"], sc: ["king-gizzard-the-lizard-wizard"] });
-  assert.deepEqual(C.wdEmbedIds(null, ["Q1"]), { bc: [], sc: [] });
+  assert.deepEqual(C.wdEmbedIds(ents, ["Q19366461", "Q2"]), { bc: ["kinggizzard"], sc: ["king-gizzard-the-lizard-wizard"], yt: [], sp: [] });
+  assert.deepEqual(C.wdEmbedIds(null, ["Q1"]), { bc: [], sc: [], yt: [], sp: [] });
 });
