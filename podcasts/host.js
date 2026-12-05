@@ -415,7 +415,7 @@
     fx.eqPre.gain.value = g && M ? Math.pow(10, M.eqPreamp(g) / 20) : 1;
   }
   function vizSet(on, who) {
-    if (who === "wall" || who === "widget") {
+    if (who === "wall" || who === "widget" || who === "lock") {   // AUDIO-1 K8: "lock", the lock screen
       if (on) vizPass[who] = 1; else delete vizPass[who];
       vizWall = Object.keys(vizPass).length > 0;
       return vizOn;

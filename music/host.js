@@ -421,7 +421,7 @@
     try { ctx.resume().then(function () { if (viz.on && ctx.state === "running" && el._same && el.getAttribute("src")) route(el); }, function () {}); } catch (e) {}
   }
   function vizSet(on, who) {
-    who = who === "wall" || who === "widget" ? who : "app";
+    who = who === "wall" || who === "widget" || who === "lock" ? who : "app";   // AUDIO-1 K8: "lock", the lock screen
     if (on) viz.who[who] = 1; else delete viz.who[who];
     viz.on = Object.keys(viz.who).length > 0;
     if (viz.on && vizNode()) decks.forEach(function (el) { if (el.getAttribute("src")) vizRoute(el); });

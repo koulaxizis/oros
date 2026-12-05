@@ -64,6 +64,8 @@ Auf einem Computer mit orOS Portable, der orOS-App für Windows oder Linux oder 
 
 Vergessen? Wähle auf dem Sperrbildschirm `PIN vergessen?`. Ist Sync auf diesem Gerät verbunden, öffnet deine Sync-Passphrase die Sperre und schaltet sie aus; lege hier eine neue fest. Sonst ist `Dieses Gerät zurücksetzen` der letzte Ausweg: Es löscht orOS nur auf diesem Gerät (noch nicht synchronisierte Änderungen werden zuerst gesendet, wenn Sync das kann) und behält deine Cloud-Daten und den Sicherungsordner, also bringt eine neue Sync-Verbindung alles zurück.
 
+`Lichtshow hinter der Uhr, während Musik läuft` unter `Infos auf dem Sperrbildschirm` (aus, bis du es einschaltest) füllt den Sperrbildschirm mit der Lichtshow dessen, was gerade läuft, wie der Lichtshow-Hintergrund; sie bleibt still bei `Bewegung reduzieren`, beim Energiesparen oder bei schwachem Akku und zeigt nie den Song.
+
 Was sie nicht tut: Sie schützt den Bildschirm, nicht den Datenträger. Wer den Speicher dieses Geräts lesen oder die Entwicklertools des Browsers öffnen kann, kommt an ihr vorbei, und deine Daten auf dem Gerät werden von ihr nicht verschlüsselt. Auf dem Gerät bleibt nur ein langsamer, gesalzener Hash der PIN; er wird nie synchronisiert und landet nie in einer Sicherungsdatei.
 
 ### Benutzer

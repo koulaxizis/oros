@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "9.87.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "9.88.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -19791,7 +19791,29 @@
   // a place, a song or an app's name: the next event's rows go to lock.js
   // only to read the time, players of a locked or hidden app give no
   // buttons, notices give a number.
+  // AUDIO-1 K8: the lock screen's light show (lock.js paintLight) listens
+  // like the wallpaper (passive, never restarts a stream), as "lock";
+  // never to a locked app.
+  var lockTapP = null;
+  function lockTap(on) {
+    var p = on ? wpVizPlaying() : null;
+    if (p && appLockSet(p.id)) p = null;
+    if ((lockTapP ? lockTapP.id : "") !== (p ? p.id : "")) {
+      if (lockTapP) { try { lockTapP.h.viz(false, "lock"); } catch (e) {} }
+      lockTapP = p;
+      if (p) { try { p.h.viz(true, "lock"); } catch (e) {} }
+    }
+    return !!p;
+  }
   window.__orosLockInfo = {
+    light: {
+      kit: wpVizKit,
+      tap: lockTap,
+      frame: function () { return lockTapP ? lockTapP.h.vizFrame() : null; },
+      style: function () { return (state.wpviz && state.wpviz.style) || "glow"; },
+      accent: function () { return wpAccent(); },
+      saver: function () { return document.documentElement.getAttribute("data-oros-saver") === "1"; }
+    },
     next: function () {
       var T = window.orosToday;
       if (!T || typeof T.agenda !== "function" || appLockSet("calendar")) return Promise.resolve([]);
