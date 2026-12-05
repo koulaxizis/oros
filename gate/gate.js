@@ -3866,6 +3866,10 @@
           if (upId && r && r.ok) upDrop(upId);
           var out = { ok: !!r.ok, c: r.c || "", a: Array.isArray(r.a) ? r.a : [], k: r.k || 0 };
           if (r.ok && Array.isArray(r.made) && r.made.length) out.made = r.made;
+          // GATE-IMG2 (2026-12-05, the real cause of «no picture reaches
+          // Claude»): this copy of the frame's answer dropped r.img, so
+          // files_read's pictures never left the device since GATE-IMG
+          if (r.ok && name === "files_read" && Array.isArray(r.img) && r.img.length) out.img = r.img;
           // One record per change (5.78.00 remember): synced, notified, in
           // the daily email; x = the Assistant's change id and its undo
           // data, so Undo works from any device (actUndo).

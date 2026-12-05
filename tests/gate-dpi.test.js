@@ -92,6 +92,9 @@ test("Photo Lab: the size the picture prints at 300 dpi", () => {
 test("GATE-IMG2: a picture the device made but could not send is counted, and the relay says so", async () => {
   const g = read("gate/gate.js");
   assert.match(g, /if \(made > \(img \? img\.length : 0\)\) out\.imgx = made - \(img \? img\.length : 0\);/);
+  // the frame's answer keeps its pictures on the way to onCall (they were dropped here)
+  const runCopy = g.slice(g.indexOf("var out = { ok: !!r.ok, c: r.c || \"\""), g.indexOf("return out;", g.indexOf("var out = { ok: !!r.ok, c: r.c || \"\"")));
+  assert.match(runCopy, /if \(r\.ok && name === "files_read" && Array\.isArray\(r\.img\) && r\.img\.length\) out\.img = r\.img;/);
   assert.match(g, /\{ delete out\.img; out\.imgx = \(out\.imgx \|\| 0\) \+ img\.length;/, "the size cap counts what it took out");
   const G = await import("../relay/gate.js");
   assert.equal(G.imgLost(2), 2);
