@@ -412,7 +412,7 @@
       "snd.reset": "Reset", "snd.hz": "{n} Hz", "snd.khz": "{n} kHz",
       "eq.flat": "Flat", "eq.bass": "Bass boost", "eq.treble": "Treble boost", "eq.vocal": "Vocal", "eq.rock": "Rock", "eq.pop": "Pop", "eq.jazz": "Jazz",
       "eq.classical": "Classical", "eq.electronic": "Electronic", "eq.loud": "Loudness", "eq.small": "Small speakers", "eq.night": "Late night (soft)",
-      "sl.btn": "Sleep timer", "sl.title": "Sleep timer", "sl.min": "{n} minutes", "sl.end": "End of this song", "sl.off": "Turn off the timer",
+      "snd.pods": "It plays on podcast episodes too, where the audio may be read.", "rate.btn": "Speed", "rate.title": "Playback speed", "rate.note": "The pitch stays the same. This device only.", "sl.btn": "Sleep timer", "sl.title": "Sleep timer", "sl.min": "{n} minutes", "sl.end": "End of this song", "sl.off": "Turn off the timer",
       "sl.left": "Stops in {n}", "sl.leftEnd": "Stops after this song", "sl.set": "The music stops in {n}.", "sl.setEnd": "The music stops after this song.",
       "sl.cleared": "Sleep timer off.", "s.lrclib": "Look up lyrics online (LRCLIB)", "s.lrclibHint": "Sends the title, artist, album and length of the song you open lyrics for.",
       "home.forYou": "Made for you", "kind.mix": "Mix", "mix.daily": "Daily mix", "mix.dailySub": "Songs you love and more, new every day",
@@ -827,7 +827,7 @@
       "snd.reset": "Επαναφορά", "snd.hz": "{n} Hz", "snd.khz": "{n} kHz",
       "eq.flat": "Επίπεδο", "eq.bass": "Περισσότερα μπάσα", "eq.treble": "Περισσότερα πρίμα", "eq.vocal": "Φωνή", "eq.rock": "Ροκ", "eq.pop": "Ποπ", "eq.jazz": "Τζαζ",
       "eq.classical": "Κλασική", "eq.electronic": "Ηλεκτρονική", "eq.loud": "Loudness", "eq.small": "Μικρά ηχεία", "eq.night": "Αργά το βράδυ (απαλό)",
-      "sl.btn": "Χρονοδιακόπτης ύπνου", "sl.title": "Χρονοδιακόπτης ύπνου", "sl.min": "{n} λεπτά", "sl.end": "Στο τέλος αυτού του τραγουδιού", "sl.off": "Κλείσε τον χρονοδιακόπτη",
+      "snd.pods": "Παίζει και στα επεισόδια των podcasts, όπου ο ήχος μπορεί να διαβαστεί.", "rate.btn": "Ταχύτητα", "rate.title": "Ταχύτητα αναπαραγωγής", "rate.note": "Ο τόνος μένει ίδιος. Μόνο σε αυτή τη συσκευή.", "sl.btn": "Χρονοδιακόπτης ύπνου", "sl.title": "Χρονοδιακόπτης ύπνου", "sl.min": "{n} λεπτά", "sl.end": "Στο τέλος αυτού του τραγουδιού", "sl.off": "Κλείσε τον χρονοδιακόπτη",
       "sl.left": "Σταματά σε {n}", "sl.leftEnd": "Σταματά μετά από αυτό το τραγούδι", "sl.set": "Η μουσική σταματά σε {n}.", "sl.setEnd": "Η μουσική σταματά μετά από αυτό το τραγούδι.",
       "sl.cleared": "Ο χρονοδιακόπτης ύπνου έκλεισε.", "s.lrclib": "Αναζήτηση στίχων online (LRCLIB)", "s.lrclibHint": "Στέλνει τον τίτλο, τον καλλιτέχνη, το άλμπουμ και τη διάρκεια του τραγουδιού που ανοίγεις τους στίχους του.",
       "home.forYou": "Φτιαγμένα για σένα", "kind.mix": "Μίξη", "mix.daily": "Μίξη της ημέρας", "mix.dailySub": "Τραγούδια που αγαπάς και άλλα, καινούρια κάθε μέρα",
@@ -947,6 +947,7 @@
     viz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/><circle cx="12" cy="12" r="3.5"/></svg>',
     expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
+    speed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13.5l4-4"/><circle cx="12" cy="13.5" r="1.2"/></svg>',
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
     grip: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>'
   };
@@ -5198,7 +5199,8 @@
     };
     var sndBtn = pillBtn(t("snd.btn"), soundDlg, I.eq);
     var slBtn = pillBtn(t("sl.btn"), sleepDlg, I.moon);
-    extra.appendChild(sndBtn); extra.appendChild(slBtn);
+    var spBtn = pillBtn(t("rate.btn"), speedDlg, I.speed);   // AUDIO-1 K5
+    extra.appendChild(sndBtn); extra.appendChild(slBtn); extra.appendChild(spBtn);
     extra.hidden = !hasSound();
     dlg.appendChild(extra);
     // MU-VIZ: the light show. A canvas behind the whole window, a row
@@ -5319,6 +5321,9 @@
       var sl = sleepLeft(st);
       slBtn.classList.toggle("on", !!sl);
       slBtn.lastChild.textContent = sl || t("sl.btn");
+      var rt = typeof st.rate === "number" ? st.rate : 1;
+      spBtn.classList.toggle("on", rt !== 1);
+      spBtn.lastChild.textContent = rt !== 1 ? rateText(rt) : t("rate.btn");
       sndBtn.classList.toggle("on", hasSound() && !!H.sound().eq.on);
       ply.innerHTML = st.playing ? I.pause : I.play;
       ply.setAttribute("aria-label", st.playing ? t("pause") : t("play"));
@@ -5557,6 +5562,7 @@
     var cb = el("input"); cb.type = "checkbox"; cb.checked = !!s.eq.on;
     eqOn.appendChild(cb); eqOn.appendChild(el("span", "", t("snd.eq")));
     dlg.appendChild(eqOn);
+    dlg.appendChild(el("p", "dim small", t("snd.pods")));   // AUDIO-1 K5
     var lab = el("label", "field");
     lab.appendChild(el("span", "dim small", t("snd.preset")));
     var sel = el("select");
@@ -5654,6 +5660,16 @@
     C.SLEEP_MIN.forEach(function (n) { items.push([t("sl.min", { n: n }), function () { H.sleep(n); showToast(t("sl.set", { n: t("sl.min", { n: n }) })); }]); });
     items.push([t("sl.end"), function () { H.sleep("end"); showToast(t("sl.setEnd")); }]);
     menuDlg(items, t("sl.title"), sleepLeft(st));
+  }
+
+  // AUDIO-1 K5: speed in Music (Podcasts had it, Music had not).
+  function rateText(r) { var n = r; try { n = r.toLocaleString(LANG === "el" ? "el" : LANG); } catch (e) {} return n + "×"; }
+  function speedDlg() {
+    if (!H || typeof H.setRate !== "function") return;
+    var cur = H.getState().rate || 1;
+    menuDlg(C.RATES.map(function (r) {
+      return [rateText(r) + (r === cur ? " ✓" : ""), function () { H.setRate(r); }];
+    }), t("rate.title"), t("rate.note"));
   }
 
   // ---------- 8. Dialogs, toasts, keyboard ----------
@@ -6069,7 +6085,8 @@
   }
   function openTarget(tg) {
     if (!H || !tg || typeof tg !== "object" || document.querySelector("dialog[open]")) return;
-    if (tg.settings === true) { settingsDlg(); return; }   // AUDIO-1 K4: from another tab's settings
+    if (tg.settings === true) { settingsDlg(); return; }
+    if (tg.sound === true) { soundDlg(); return; }       // AUDIO-1 K5: the equalizer, from Podcasts' settings   // AUDIO-1 K4: from another tab's settings
     if (tg.addUrl && typeof tg.addUrl === "object") { addUrlTarget(tg.addUrl); return; }
     if (tg.addRef && typeof tg.addRef === "object") { addRefTarget(tg.addRef); return; }
     if (tg.addList && typeof tg.addList === "object") { addListTarget(tg.addList); return; }
