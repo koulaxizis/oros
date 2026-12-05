@@ -535,6 +535,157 @@
     return { ok: true, data: data };
   }
 
+  // ST-GATE (9.84.00, Chris 2026-12-01: his stock count went to the shop
+  // and had to reach Stock too, and the warehouse materials Stock itself):
+  //   stock_count: products added to Stock or counted, matched by SKU,
+  //     else by name, through the app's own CSV import (importPlan), so
+  //     the rules are the app's: categories and units by name or made,
+  //     one count movement brings each to the quantity given (a count
+  //     stores the difference, so a sale elsewhere meanwhile still counts).
+  //   stock_shop_sync: Stock › Shop › «Get products from the shop»
+  //     (links/woo.js productPlan) with «set the quantities here to the
+  //     shop's»: the shop stays the one source of its stock, nothing is
+  //     written to the shop. By default only products whose stock the
+  //     shop counts, only published ones, optionally one brand.
+  // Undo: the count movement is voided; a product the change made is
+  // archived (a product with movements is never deleted, merge R17);
+  // a changed one gets its earlier fields back. Each only while
+  // unchanged since.
+  var SCX = { items: 200, name: 80, sku: 40, cat: 80, unit: 16, loc: 60, note: 500 };
+  var SC_HEAD = ["name", "sku", "barcode", "category", "unit", "quantity", "min", "cost", "price", "vat", "location", "note"];
+  function scCell(v) { var s = v === null || v === undefined ? "" : String(v); return /[",\n\r]/.test(s) ? "\"" + s.replace(/"/g, "\"\"") + "\"" : s; }
+  // a quantity or an amount: a number, or a decimal string ("12.5", "12,5") → "12.5"; null when not one
+  function scNum(v) {
+    if (typeof v === "number") return isFinite(v) && v >= 0 && v <= 1e9 ? String(v) : null;
+    if (typeof v !== "string") return null;
+    var s = v.trim().replace(",", ".");
+    return /^\d{1,10}(\.\d{1,6})?$/.test(s) ? s : null;
+  }
+  // → { ok, plan, rows } | { ok: false, err }; newId() makes Stock ids
+  function stockCount(S, raw, args, now, newId) {
+    if (!isObj(args)) return { ok: false, err: "The arguments must be an object." };
+    var list = args.items;
+    if (!Array.isArray(list) || !list.length || list.length > SCX.items) return { ok: false, err: "items must be a list of 1 to " + SCX.items + " products." };
+    var d = S.merge(isObj(raw) ? raw : null, isObj(raw) ? raw : null, now), seen = {}, lines = [SC_HEAD.join(",")];
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i], w = "items[" + i + "]: ";
+      if (!isObj(e)) return { ok: false, err: w + "must be an object." };
+      var name = xText(e.name, SCX.name), sku = xText(e.sku, SCX.sku);
+      if (!name && !sku) return { ok: false, err: w + "name is required (or the sku of a product already in Stock)." };
+      var key = sku ? "s:" + fold(sku) : "n:" + fold(name);
+      if (seen[key] !== undefined) return { ok: false, err: w + "the same product as items[" + seen[key] + "]." };
+      seen[key] = i;
+      if (!name && !d.items.some(function (it) { return it.sku && fold(it.sku) === fold(sku); })) return { ok: false, err: w + "no product with sku \"" + sku + "\" in Stock; a new product needs a name." };
+      // matched by name alone: the name stays as Stock spells it
+      if (name && !sku) d.items.some(function (it) { if (fold(it.name) === fold(name)) { name = it.name; return true; } return false; });
+      var qty = scNum(e.quantity);
+      if (qty === null) return { ok: false, err: w + "quantity must be the number counted (0 or more)." };
+      var row = { name: name, sku: sku, barcode: xText(e.barcode, SCX.sku).replace(/\s+/g, ""), category: xText(e.category, SCX.cat),
+                  unit: xText(e.unit, SCX.unit), quantity: qty, min: "", cost: "", price: "", vat: "", location: xText(e.location, SCX.loc),
+                  note: typeof e.note === "string" ? e.note.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, SCX.note) : "" };
+      var nums = { minimum: "min", cost: "cost", price: "price" };
+      for (var k in nums) {
+        if (e[k] === undefined || e[k] === null || e[k] === "") continue;
+        var n = scNum(e[k]);
+        if (n === null) return { ok: false, err: w + k + " must be a number such as 12.50 (0 or more)." };
+        row[nums[k]] = n;
+      }
+      if (e.vat_rate !== undefined && e.vat_rate !== null) {
+        if (!(typeof e.vat_rate === "number" && e.vat_rate >= 0 && e.vat_rate <= 100)) return { ok: false, err: w + "vat_rate must be a percentage from 0 to 100." };
+        row.vat = String(Math.round(e.vat_rate));
+      }
+      lines.push(SC_HEAD.map(function (h) { return scCell(row[h]); }).join(","));
+    }
+    var plan = S.importPlan(d, lines.join("\n"), { lang: "en", newId: newId, now: now, today: ymd(now), setQty: true, unitNames: null });
+    if (!plan.ok) return { ok: false, err: "Stock could not read the products; nothing was changed." };
+    if (plan.stats.skipped) return { ok: false, err: plan.stats.skipped + " of the products could not be taken (a name Stock refuses); nothing was changed." };
+    return { ok: true, d: d, plan: plan };
+  }
+  // The shop's products as Stock's own Shop import does it.
+  // o: { acct, now, today, managed (default true), pub (default true), brand (id or 0), setQty (default true) }
+  function stockShopPlan(S, W, raw, products, vars, o) {
+    var d = S.merge(isObj(raw) ? raw : null, isObj(raw) ? raw : null, o.now), vs = isObj(vars) ? vars : {}, v2 = {};
+    var list = W.shopFilter(products, { pub: o.pub !== false, brand: o.brand || 0 }).filter(function (p) {
+      if (!isObj(p)) return false;
+      if (p.type === "variable") {
+        var l = (Array.isArray(vs[p.id]) ? vs[p.id] : []).filter(function (v) { return isObj(v) && (o.managed === false || v.manage_stock === true); });
+        v2[p.id] = l;
+        return l.length > 0;
+      }
+      return o.managed === false || p.manage_stock === true;
+    });
+    var plan = W.productPlan(S, d, list, v2, { acct: o.acct, now: o.now, today: o.today, setQty: o.setQty !== false, vat: isObj(d.settings) ? d.settings.vat : 24 });
+    return { d: d, plan: plan };
+  }
+  // the brand asked for: an id, or a name the shop's products carry → { id, name } | { err }
+  function stockBrand(W, products, want) {
+    if (want === undefined || want === null || want === "") return { id: 0, name: "" };
+    var bs = W.shopBrands(products), f = fold(String(want).trim());
+    var hit = bs.filter(function (b) { return String(b.id) === String(want).trim() || fold(b.name) === f; })[0];
+    if (!hit) return { err: "No product of the shop has the brand \"" + String(want).slice(0, 80) + "\". The brands: " + (bs.length ? bs.slice(0, 20).map(function (b) { return b.name + " (" + b.n + ")"; }).join(", ") : "none") + ". Nothing was changed." };
+    return { id: hit.id, name: hit.name };
+  }
+  // A plan into Stock's data, as the app's applyPlan does → { data, undo, n }
+  function stockApply(S, d0, plan, now, ref) {
+    var d = JSON.parse(JSON.stringify(d0)), s = stampAfter(now, 0), n = 0;
+    var undo = { app: "stock", items: [], move: null };
+    ["cats", "sups", "units"].forEach(function (k) {
+      if (!Array.isArray(d[k])) d[k] = [];
+      (plan[k] || []).forEach(function (row) { d[k].push(Object.assign({}, row, { m: s })); });
+    });
+    if (!Array.isArray(d.items)) d.items = [];
+    (plan.items || []).forEach(function (row) {
+      var at = -1;
+      for (var i = 0; i < d.items.length; i++) if (d.items[i].id === row.id) { at = i; break; }
+      if (at >= 0) {
+        var r = Object.assign({}, row, { m: stampAfter(now, d.items[at].m) });
+        undo.items.push({ id: r.id, m: r.m, prev: d.items[at] });
+        d.items[at] = r;
+      } else {
+        d.items.push(Object.assign({}, row, { m: s }));
+        undo.items.push({ id: row.id, m: s });
+      }
+      n++;
+    });
+    if (plan.move) {
+      if (!Array.isArray(d.moves)) d.moves = [];
+      var mv = Object.assign({}, plan.move, { m: s });
+      if (ref) mv.ref = ref;
+      d.moves.push(mv);
+      undo.move = { id: mv.id };
+    }
+    return { data: S.merge(d, d, now), undo: undo, n: n };
+  }
+  // → { ok, data, n, kept } | { ok: false }
+  function stockUndo(S, raw, u, now) {
+    if (!isObj(u) || u.app !== "stock" || !isObj(raw)) return { ok: false };
+    var d = S.merge(raw, raw, now), n = 0, kept = 0;
+    if (isObj(u.move) && typeof u.move.id === "string") {
+      d.moves = d.moves.map(function (x) { if (x.id !== u.move.id || x.v === 1) return x; n++; return Object.assign({}, x, { v: 1, m: stampAfter(now, x.m) }); });
+    }
+    (Array.isArray(u.items) ? u.items : []).forEach(function (r) {
+      if (!isObj(r)) return;
+      var at = -1;
+      for (var i = 0; i < d.items.length; i++) if (d.items[i].id === r.id) { at = i; break; }
+      if (at < 0) return;
+      var cur = d.items[at];
+      if (cur.m !== r.m) { kept++; return; }
+      d.items[at] = isObj(r.prev) ? Object.assign({}, r.prev, { m: stampAfter(now, cur.m) }) : Object.assign({}, cur, { arch: 1, m: stampAfter(now, cur.m) });
+      n++;
+    });
+    return { ok: true, data: S.merge(d, d, now), n: n, kept: kept };
+  }
+  // the answer's list: each product with its quantity after the change
+  function stockAfter(S, data, ids) {
+    var q = S.qtyMap(data), by = {};
+    (data.items || []).forEach(function (it) { by[it.id] = it; });
+    return ids.filter(function (id) { return by[id]; }).slice(0, 200).map(function (id) {
+      var it = by[id], dec = S.unitDec(data, it.unit), o = { id: id, name: it.name, on_hand: ((q[id] || 0) / 1000).toFixed(dec) };
+      put(o, "sku", it.sku);
+      return o;
+    });
+  }
+
   // publish_titles: raw = oros-publish-data (PUBLISH v1, Part IV).
   var TITLE_ST = { idea: "idea", prod: "in production", out: "published", oop: "out of print" };
   var ROLES = { a: "author", t: "translator", i: "illustrator", e: "editor", c: "cover", n: "narrator", o: "other" };
@@ -2231,7 +2382,7 @@
   // Apps whose items Claude may change, and the tools for them.
   // INV-EXT: gate tools for apps that are also in ACT (their other
   // changes go through the Assistant's tools).
-  var OWN_WRITES = { invoices: ["invoices_record", "invoices_payment"] };
+  var OWN_WRITES = { invoices: ["invoices_record", "invoices_payment"], stock: ["stock_count", "stock_shop_sync"] };   // ST-GATE: stock
   var WRITES = { budget: ["budget_add", "budget_change", "budget_delete", "budget_areas", "budget_categories", "budget_transfer", "budget_balances", "budget_refresh"],
                  kanban: ["kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board"] };
   // GATE-ACT (2026-11-08): the apps Claude may change with the
@@ -2260,6 +2411,7 @@
   var QUEUED = ["budget_add", "budget_change", "budget_areas", "budget_categories", "budget_balances", "budget_delete", "budget_transfer", "kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board", "create_items",
                 "invoices_record",   // INV-EXT
                 "invoices_payment",   // INV-PAY
+                "stock_count", "stock_shop_sync",   // ST-GATE: the shop is read when orOS opens
                 "local_folders_request",   // LOCAL-GONE: kept so a queued one is answered (localAsk says it is gone)
                 "claude_folders_request",   // CF-ASK: the same for a folder of the orOS disk
                 // 5.96.00: by refs from the copy's index (kept on the device); never action delete
@@ -2412,21 +2564,21 @@
           undone: "undone", undo: "To undo one: orOS › Settings › Claude (orOS Gate) › Claude's changes.", items: "{n} items",
           tools: { budget_add: "added Budget entries", budget_change: "changed a Budget entry", budget_delete: "deleted Budget entries", budget_areas: "changed Budget's areas", budget_categories: "changed Budget's categories", budget_transfer: "turned a Budget entry into a transfer", budget_balances: "matched Budget's account balances",
                    kanban_add_cards: "added Kanban cards", kanban_move_cards: "moved Kanban cards", kanban_change_card: "changed a Kanban card",
-                   kanban_add_columns: "added, renamed or set up Kanban columns", kanban_add_board: "made a Kanban board", invoices_record: "recorded invoices issued elsewhere", invoices_payment: "recorded payments on invoices",
+                   kanban_add_columns: "added, renamed or set up Kanban columns", kanban_add_board: "made a Kanban board", invoices_record: "recorded invoices issued elsewhere", invoices_payment: "recorded payments on invoices", stock_count: "added or counted products in Stock", stock_shop_sync: "brought the shop's products and quantities into Stock",
                    create_items: "added items in {app}", change_item: "changed items in {app}", link_contact: "linked contacts in {app}",
                    link_items: "linked items in {app}", undo_change: "undid changes in {app}", edit_in_app: "changed documents in {app}", files_write: "wrote files", files_move: "moved files", files_delete: "deleted files" } },
     el: { subject: "orOS: οι αλλαγές του Claude στις {day}", intro: "Ο Claude έκανε σήμερα αυτές τις αλλαγές στο orOS σου ({n}):",
           undone: "αναιρέθηκε", undo: "Για αναίρεση: orOS › Ρυθμίσεις › Claude (orOS Gate) › Αλλαγές του Claude.", items: "{n} στοιχεία",
           tools: { budget_add: "πρόσθεσε εγγραφές στο Budget", budget_change: "άλλαξε μια εγγραφή του Budget", budget_delete: "έσβησε εγγραφές του Budget", budget_areas: "άλλαξε τους τομείς του Budget", budget_categories: "άλλαξε τις κατηγορίες του Budget", budget_transfer: "έκανε μια εγγραφή του Budget μεταφορά", budget_balances: "συμφώνησε τα υπόλοιπα λογαριασμών του Budget",
                    kanban_add_cards: "πρόσθεσε κάρτες στο Kanban", kanban_move_cards: "μετακίνησε κάρτες στο Kanban", kanban_change_card: "άλλαξε μια κάρτα του Kanban",
-                   kanban_add_columns: "πρόσθεσε, μετονόμασε ή ρύθμισε στήλες στο Kanban", kanban_add_board: "έφτιαξε πίνακα στο Kanban", invoices_record: "κατέγραψε παραστατικά που εκδόθηκαν αλλού", invoices_payment: "κατέγραψε πληρωμές τιμολογίων",
+                   kanban_add_columns: "πρόσθεσε, μετονόμασε ή ρύθμισε στήλες στο Kanban", kanban_add_board: "έφτιαξε πίνακα στο Kanban", invoices_record: "κατέγραψε παραστατικά που εκδόθηκαν αλλού", invoices_payment: "κατέγραψε πληρωμές τιμολογίων", stock_count: "πρόσθεσε ή μέτρησε προϊόντα στο Απόθεμα", stock_shop_sync: "έφερε τα προϊόντα και τις ποσότητες του καταστήματος στο Απόθεμα",
                    create_items: "πρόσθεσε εγγραφές ({app})", change_item: "άλλαξε εγγραφές ({app})", link_contact: "συνέδεσε επαφές ({app})",
                    link_items: "συνέδεσε εγγραφές ({app})", undo_change: "αναίρεσε αλλαγές ({app})", edit_in_app: "άλλαξε έγγραφα ({app})", files_write: "έγραψε αρχεία", files_move: "μετακίνησε αρχεία", files_delete: "έσβησε αρχεία" } },
     de: { subject: "orOS: Claudes Änderungen am {day}", intro: "Claude hat heute Folgendes in deinem orOS geändert ({n}):",
           undone: "rückgängig gemacht", undo: "Rückgängig machen: orOS › Einstellungen › Claude (orOS Gate) › Claudes Änderungen.", items: "{n} Einträge",
           tools: { budget_add: "Budget-Einträge hinzugefügt", budget_change: "einen Budget-Eintrag geändert", budget_delete: "Budget-Einträge gelöscht", budget_areas: "die Bereiche im Budget geändert", budget_categories: "die Kategorien im Budget geändert", budget_transfer: "einen Budget-Eintrag in eine Umbuchung verwandelt", budget_balances: "die Kontostände im Budget abgeglichen",
                    kanban_add_cards: "Kanban-Karten hinzugefügt", kanban_move_cards: "Kanban-Karten verschoben", kanban_change_card: "eine Kanban-Karte geändert",
-                   kanban_add_columns: "Kanban-Spalten hinzugefügt, umbenannt oder eingestellt", kanban_add_board: "ein Kanban-Board angelegt", invoices_record: "anderswo ausgestellte Rechnungen erfasst", invoices_payment: "Zahlungen zu Rechnungen erfasst",
+                   kanban_add_columns: "Kanban-Spalten hinzugefügt, umbenannt oder eingestellt", kanban_add_board: "ein Kanban-Board angelegt", invoices_record: "anderswo ausgestellte Rechnungen erfasst", invoices_payment: "Zahlungen zu Rechnungen erfasst", stock_count: "Produkte im Lager hinzugefügt oder gezählt", stock_shop_sync: "Produkte und Mengen des Shops ins Lager übernommen",
                    create_items: "Einträge hinzugefügt ({app})", change_item: "Einträge geändert ({app})", link_contact: "Kontakte verknüpft ({app})",
                    link_items: "Einträge verknüpft ({app})", undo_change: "Änderungen rückgängig gemacht ({app})", edit_in_app: "Dokumente geändert ({app})", files_write: "Dateien geschrieben", files_move: "Dateien verschoben", files_delete: "Dateien gelöscht" } }
   };
@@ -2637,7 +2789,7 @@
     l.slice(0, 50).forEach(function (id, i) { if (typeof id === "string" && id) out.push({ i: i, rec: { kb: id } }); });
     return out;
   }
-  var core = { screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, publishTitles: publishTitles,
+  var core = { screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, stockCount: stockCount, stockShopPlan: stockShopPlan, stockBrand: stockBrand, stockApply: stockApply, stockUndo: stockUndo, stockAfter: stockAfter, publishTitles: publishTitles,
                relayOf: relayOf, RELAY: RELAY, isLate: isLate, budgetWrite: budgetWrite, budgetUndo: budgetUndo, canWrite: canWrite,
                kanbanWrite: kanbanWrite, kanbanUndo: kanbanUndo, lvFrom: lvFrom, joinHash: joinHash, chgMerge: chgMerge, seatMerge: seatMerge, seatClean: seatClean,
                stableArgs: stableArgs, digMerge: digMerge, digClean: digClean, digDue: digDue, digText: digText, ymd: ymd,
@@ -3972,6 +4124,8 @@
     if (kop) return kanbanChange(kop, args, p, names, opt.at);
     if (name === "invoices_record") return invoicesChange(args, p, names, okIds, opt.at);
     if (name === "invoices_payment") return invoicesPayChange(args, p, names, opt.at);   // INV-PAY
+    if (name === "stock_count") return stockCountChange(args, p, names, opt.at);         // ST-GATE
+    if (name === "stock_shop_sync") return stockShopChange(args, p, names);              // ST-GATE
     if (name === "local_folders_request") return localAsk(args, p);   // TRAY-2
     if (name === "claude_folders_request") return claudeAsk(args, p);   // CF-ASK
     return Promise.resolve({ ok: false, c: "Unknown tool." });
@@ -4100,6 +4254,110 @@
     try { if (root.orosSync && typeof root.orosSync.markDirty === "function") root.orosSync.markDirty(); } catch (e) {}
     var uid = remember("invoices", "invoices_payment", r.undo, now, r.paid.length);
     return Promise.resolve({ ok: true, a: ["invoices"], k: r.paid.length, u: uid, c: JSON.stringify(out) });
+  }
+  // ST-GATE: stock_count on this device (Stock set to «may change»).
+  function stockSave(data, uid0, n, undo, now) {
+    if (!writeJSON("oros-stock-data", data)) return null;
+    try { if (root.orosSync && typeof root.orosSync.adoptKey === "function") root.orosSync.adoptKey("oros-stock-data"); } catch (e0) {}
+    dirty();
+    return remember("stock", uid0, undo, now, n);
+  }
+  function stockCountChange(args, p, names, at) {
+    var now = Date.now(), S = root.OrosStockCore;
+    if (!canWrite(p.lv, p.hold, "stock", now)) return Promise.resolve({ ok: false, c: closedMsg(p, "stock", names.stock || "Stock") });
+    if (!S || typeof S.importPlan !== "function") return Promise.resolve({ ok: false, c: "Stock is not loaded on the device yet; try again in a moment. Nothing was changed." });
+    var raw = readStore("oros-stock-data");
+    var r = stockCount(S, raw, args, now, kbId);
+    if (!r.ok) return Promise.resolve({ ok: false, c: r.err });
+    var st = r.plan.stats;
+    if (!r.plan.items.length && !r.plan.move) return Promise.resolve({ ok: true, a: ["stock"], k: 0, c: JSON.stringify({ added: 0, updated: 0, counted: 0, note: "Nothing new: every product is in Stock already with that quantity." }) });
+    var ap = stockApply(S, r.d, r.plan, now, "orOS Gate");
+    if (at && lateIn(raw, ap.data, at)) return Promise.resolve({ ok: false, late: 1, c: LATE_TXT });
+    var ids = r.plan.items.map(function (x) { return x.id; }).concat(r.plan.move ? r.plan.move.lines.map(function (l) { return l.i; }) : []).filter(function (x, i, l) { return l.indexOf(x) === i; });
+    var uid = stockSave(ap.data, "stock_count", ids.length, ap.undo, now);
+    if (!uid) return Promise.resolve({ ok: false, c: "orOS could not save the change on the device; nothing was changed." });
+    return Promise.resolve({ ok: true, a: ["stock"], k: ids.length, u: uid, c: JSON.stringify({ added: st.added, updated: st.updated, same: st.same, counted: st.qty, products: stockAfter(S, ap.data, ids) }) });
+  }
+  // links/woo.js (the Stock app's shop mapping), loaded on first use
+  var wooP = null;
+  function wooLib() {
+    if (root.OrosLinksWoo) return Promise.resolve(root.OrosLinksWoo);
+    if (!wooP) {
+      wooP = new Promise(function (ok, no) {
+        var s = document.createElement("script");
+        var v = root.orosTodayEnv && root.orosTodayEnv.version ? "?v=" + encodeURIComponent(root.orosTodayEnv.version) : "";
+        s.src = "links/woo.js" + v;
+        s.onload = function () { root.OrosLinksWoo ? ok(root.OrosLinksWoo) : no(new Error("woo")); };
+        s.onerror = function () { wooP = null; no(new Error("woo")); };
+        document.head.appendChild(s);
+      });
+    }
+    return wooP;
+  }
+  // ST-GATE: stock_shop_sync on this device: the shop's products (pages of
+  // 100, then the variations of the variable ones), as Stock › Shop reads
+  // them, through the shell's orosLinks (the shop's keys stay sealed there).
+  var SHOP_ERR = { offline: "the device is offline", auth: "the shop refused the keys (Settings › Connected services)", notfound: "the shop's REST API was not found",
+                   network: "the shop could not be reached", relay: "the shop does not answer this browser and the orOS relay did not either", server: "the shop answered with an error",
+                   busy: "the shop asks to wait a little", keys: "this device does not have the shop's keys", denied: "orOS does not allow that call" };
+  function stockShopChange(args, p, names) {
+    var now = Date.now(), S = root.OrosStockCore, Lk = root.orosLinks, a0 = isObj(args) ? args : {};
+    if (!canWrite(p.lv, p.hold, "stock", now)) return Promise.resolve({ ok: false, c: closedMsg(p, "stock", names.stock || "Stock") });
+    if (!S || !Lk || typeof Lk.list !== "function" || typeof Lk.call !== "function") return Promise.resolve({ ok: false, c: "This device's orOS cannot reach the shop yet (Stock or Connected services is not loaded); try again in a moment. Nothing was changed." });
+    var accts = Lk.list("woo") || [];
+    if (!accts.length) return Promise.resolve({ ok: false, c: "No WooCommerce shop is connected in orOS › Settings › Connected services. Nothing was changed." });
+    var want = fold(xText(a0.shop, 120)), acct = want ? accts.filter(function (x) { return fold(x.name).indexOf(want) >= 0 || fold(x.site || "").indexOf(want) >= 0; })[0] : accts[0];
+    if (!acct) return Promise.resolve({ ok: false, c: "No connected shop is called \"" + xText(a0.shop, 120) + "\". The shops: " + accts.map(function (x) { return x.name; }).join(", ") + ". Nothing was changed." });
+    var pub = a0.only_published !== false, managed = a0.only_counted !== false, setQty = a0.quantities !== false;
+    function call(reqs) {
+      return Lk.call(acct.id, reqs).then(function (res) {
+        res.forEach(function (x) { var c = Lk.statusCode(x); if (c) throw { code: c }; });
+        return res.map(function (x) { return x.data; });
+      });
+    }
+    var small = typeof Lk.mode === "function" && Lk.mode(acct.id) === "relay";
+    var products = [], vars = {};
+    function pages(page) {
+      var reqs = [], n = small ? 2 : 5;
+      for (var i = 0; i < n; i++) reqs.push({ m: "GET", path: "/products?per_page=100&page=" + (page + i) + "&orderby=id&order=asc" + (pub ? "&status=publish" : "") });
+      return call(reqs).then(function (got) {
+        var done = false;
+        got.forEach(function (x) { if (done) return; var l = Array.isArray(x) ? x : []; products = products.concat(l); if (l.length < 100) done = true; });
+        if (!done && products.length < 5000) return pages(page + n);
+      });
+    }
+    var W = null, brand = null;
+    return wooLib().then(function (w) { W = w; return Lk.hasKeys(acct.id); }).then(function (h) {
+      if (!h) throw { code: "keys" };
+      return pages(1);
+    }).then(function () {
+      brand = stockBrand(W, products, a0.brand);
+      if (brand.err) throw { msg: brand.err };
+      var parents = W.shopFilter(products, { pub: pub, brand: brand.id }).filter(function (x) { return x && x.type === "variable" && typeof x.id === "number"; }).map(function (x) { return x.id; });
+      function batch() {
+        if (!parents.length) return Promise.resolve();
+        var ids = parents.splice(0, small ? 4 : 10);
+        return call(ids.map(function (id) { return { m: "GET", path: "/products/" + id + "/variations?per_page=100" }; })).then(function (res) {
+          ids.forEach(function (id, i) { vars[id] = Array.isArray(res[i]) ? res[i] : []; });
+          return batch();
+        });
+      }
+      return batch();
+    }).then(function () {
+      var raw = readStore("oros-stock-data"), t = Date.now();
+      var sp = stockShopPlan(S, W, raw, products, vars, { acct: acct.id, now: t, today: ymd(t), managed: managed, pub: pub, brand: brand.id, setQty: setQty });
+      var pl = sp.plan, st = pl.stats, head = { shop: acct.name, brand: brand.name || "all", products: pl.links.length, added: st.added, updated: st.updated, same: st.same, counted: st.qty };
+      if (!pl.items.length && !pl.move) return { ok: true, a: ["stock"], k: 0, c: JSON.stringify(Object.assign(head, { note: "Nothing new: Stock already has these products with the shop's quantities." })) };
+      var ap = stockApply(S, sp.d, pl, t, "");
+      var ids = pl.links.map(function (l) { return l.item; });
+      var uid = stockSave(ap.data, "stock_shop_sync", ap.n + (pl.move ? pl.move.lines.length : 0), ap.undo, t);
+      if (!uid) return { ok: false, c: "orOS could not save the change on the device; nothing was changed." };
+      return { ok: true, a: ["stock"], k: ids.length, u: uid, c: JSON.stringify(Object.assign(head, { items: stockAfter(S, ap.data, ids) })) };
+    }).catch(function (e) {
+      if (e && e.msg) return { ok: false, c: e.msg };
+      var code = e && e.code ? String(e.code) : "";
+      return { ok: false, c: "The shop could not be read" + (SHOP_ERR[code] ? ": " + SHOP_ERR[code] : "") + ". Nothing was changed." };
+    });
   }
   // Kanban's sync model (kanban/model.js), loaded on first use.
   var modelP = null;
@@ -5461,6 +5719,14 @@
         if (writeJSON(CHG_KEY, chgMerge(l, [Object.assign({}, e, { done: Date.now() })]))) dirty();
         changed();
         return { ok: true, n: ir.n, kept: ir.kept };
+      }
+      if (e.app === "stock") {                        // ST-GATE: stock_count, stock_shop_sync
+        var SC0 = root.OrosStockCore, sr = SC0 ? stockUndo(SC0, readStore("oros-stock-data"), e.x, Date.now()) : { ok: false };
+        if (!sr.ok || !writeJSON("oros-stock-data", sr.data)) return { ok: false };
+        dirty();
+        if (writeJSON(CHG_KEY, chgMerge(l, [Object.assign({}, e, { done: Date.now() })]))) dirty();
+        changed();
+        return { ok: true, n: sr.n, kept: sr.kept };
       }
       var kb = e.app === "kanban", M = root.OrosKanbanModel;
       if (kb && !M) { kanbanModel().then(changed, function () {}); return { ok: false, later: true }; }

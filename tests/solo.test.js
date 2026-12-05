@@ -276,7 +276,8 @@ test("wave 5: business — invoice and customer shares; shortcuts reach their re
 test("orOS Music: liked and shuffle shortcuts, audio links shared in, songs open with it (never with the whole orOS)", () => {
   const now = new Date(2026, 10, 5, 22, 0);
   assert.equal(S.nameOf("music", "el"), "orOS Μουσική");
-  assert.deepEqual(S.APPS.music.shortcuts.map((x) => x.do), ["liked", "shuffle"]);
+  // AUDIO-1 K6: plus its Radio and Podcasts tabs
+  assert.deepEqual(S.APPS.music.shortcuts.map((x) => x.do), ["liked", "shuffle", "radio", "podcasts"]);
   assert.deepEqual(S.shareTarget("music", { url: "https://cdn.example.org/a.mp3", title: "", text: "" }, now),
     { app: "music", target: { addUrl: { url: "https://cdn.example.org/a.mp3" } } });
   assert.deepEqual(S.shareTarget("music", S.shareFromSearch("?share-text=" + encodeURIComponent("listen https://radio.example.org/list.m3u")), now),
