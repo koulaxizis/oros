@@ -2856,7 +2856,7 @@
     name: "files_read",
     description: "Read one file on the orOS disk as text: text files as they are; Word, LibreOffice, spreadsheets, slides and e-books by their text; PDFs by their text layer (scanned pages are read with OCR on the device: the first 5, up to 15 with ocr true). " +
       "100,000 characters a call: pass next_offset as offset for the rest. Also returns version: pass it as if_version to files_write, files_move or files_delete. " +
-      "A picture (JPG, PNG, WebP, GIF, BMP, TIFF, AVIF) is shown to you to look at when your model sees pictures, with its pixels; with ocr true (or a model that can't see) its text is also read on the device (Greek and English OCR). " +
+      "A picture (JPG, PNG, WebP, GIF, BMP, TIFF, AVIF) is shown to you to look at when your model sees pictures, with its pixels, the dpi the file names and the size it prints at (also at 300 dpi); with ocr true (or a model that can't see) its text is also read on the device (Greek and English OCR). " +
       "This is how you look at a page: Layout's thumbs command saves page pictures, then read them here; never say you can't see a picture before trying. Audio and video give their size and type only. " +
       "Also reads a file of a local folder the owner opened for Claude: path local:<root>/<path> (files_list shows them), read-only." + FILES_WHERE,
     params: {
@@ -2874,15 +2874,21 @@
     name: "files_write",
     description: "Write a text file on the orOS disk (Markdown, CSV, JSON, plain text…; at most 1 MB). mode create (default) makes a new file and never overwrites one that is there; " +
       "mode replace changes a file and needs if_version (from files_read or files_list): the old content goes to Files' Trash, so it can be undone. Missing folders are made. " +
+      "Without if_version, also with orOS closed (a shared log or inbox): mode append adds text at the end of the file as it is when the change runs (a new line first; no file yet = made; " +
+      "with key, nothing is added when the file already holds that key, so a retry never doubles it); mode edit changes old_text, which must be found exactly once then, into new_text. " +
+      "Both work on text files up to 1 MB (not json, xml, html, svg, ics, vcf, eml) and keep the old content in Files' Trash. " +
       "The user may be asked first. The owner is notified of the change and can undo it." + FILES_WHERE,
     params: {
       type: "object",
       properties: {
         path: { type: "string", description: "The file, e.g. \"Drive/ckdesktop/Instagram/Αποφθέγματα/2026-11-14.md\"." },
-        text: { type: "string", description: "The whole content of the file." },
+        text: { type: "string", description: "The whole content of the file (append: the text to add, at most 64 KB)." },
         upload: { type: "string", description: "Through orOS Gate, instead of text: the id files_upload gave, once its file was PUT there (any kind of file, a new one)." },
-        mode: { type: "string", enum: ["create", "replace"], description: "create (default) or replace." },
-        if_version: { type: "string", description: "replace: the version the file had when read." }
+        mode: { type: "string", enum: ["create", "replace", "append", "edit"], description: "create (default), replace, append or edit." },
+        if_version: { type: "string", description: "replace: the version the file had when read." },
+        key: { type: "string", description: "append: a short text the added text holds (e.g. an entry id); when the file already holds it, nothing is added." },
+        old_text: { type: "string", description: "edit: the exact text to change; it must be found exactly once in the file." },
+        new_text: { type: "string", description: "edit: the text that takes its place (\"\" removes it)." }
       },
       required: ["path"]
     }
@@ -4461,7 +4467,7 @@
   function readAppTool(apps) {
     return {
       name: "read_in_app",
-      description: "Read one of the user's documents in an app (for Atelier a design: its size, pages and every element with its id, kind, position, size, text, font, colours and filter; for Photo Lab a picture: its size and layers with their ids, kinds, names, positions, texts and styles; for Slides a presentation: its theme, footer and per slide the layout, notes and every object with its id, kind, position, size and text; for Writer a document: its details, page setup, header, footer, footnotes and every paragraph with its number, kind, alignment and text; for Spreadsheet a sheet: its size, frozen panes, column widths, merged cells, charts and every cell in use with its value or formula, what a formula shows, and its format; for Montage a video project: its ratio, frame rate, background, length and every clip with its id, kind, row, start and end in seconds, text and style, look, sound and transition; for Studio a song project: tempo, beats in a bar, master volume, loop, every track with its number, id, name, kind, instrument, volume, pan, mute, solo, colour and effects, and every clip with its id, track, kind, name, start and end in seconds and bars, gain, fades and notes; for Whiteboard a board: its name and every object with its id, kind, place, size, text, colour, shape, the frame it lies in, and for arrows what they join; for Mind map a map: its title, layout and every idea with its id, parent, level, text, colour, emoji, note, link, tick and style, and its cross-links and boundaries). " +
+      description: "Read one of the user's documents in an app (for Atelier a design: its size, pages and every element with its id, kind, position, size, text, font, colours and filter, a picture's pixels and, on a print design, the dpi it prints at as placed; for Photo Lab a picture: its size, the size it prints at 300 dpi and layers with their ids, kinds, names, positions, texts and styles; for Slides a presentation: its theme, footer and per slide the layout, notes and every object with its id, kind, position, size and text; for Writer a document: its details, page setup, header, footer, footnotes and every paragraph with its number, kind, alignment and text; for Spreadsheet a sheet: its size, frozen panes, column widths, merged cells, charts and every cell in use with its value or formula, what a formula shows, and its format; for Montage a video project: its ratio, frame rate, background, length and every clip with its id, kind, row, start and end in seconds, text and style, look, sound and transition; for Studio a song project: tempo, beats in a bar, master volume, loop, every track with its number, id, name, kind, instrument, volume, pan, mute, solo, colour and effects, and every clip with its id, track, kind, name, start and end in seconds and bars, gain, fades and notes; for Whiteboard a board: its name and every object with its id, kind, place, size, text, colour, shape, the frame it lies in, and for arrows what they join; for Mind map a map: its title, layout and every idea with its id, parent, level, text, colour, emoji, note, link, tick and style, and its cross-links and boundaries). " +
         "Call it before edit_in_app to pick elements by id. Positions and sizes are in the document's unit.",
       params: {
         type: "object",

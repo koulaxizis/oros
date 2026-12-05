@@ -468,7 +468,7 @@
   function normTextFx(fx) {
     fx = fx && typeof fx === "object" ? fx : {};
     var type = FX_IDS.indexOf(fx.type) >= 0 ? fx.type : "none";
-    return {
+    var out = {
       type: type,
       off: int(fx.off, 0, 100, FX_DEF.off),
       dir: int(fx.dir, -180, 180, FX_DEF.dir),
@@ -479,6 +479,12 @@
       pad: int(fx.pad, 0, 100, FX_DEF.pad),
       round: int(fx.round, 0, 100, FX_DEF.round)
     };
+    // TFX-OL (Chris 2026-12-05): an outline that goes with any effect, ow
+    // 1..100 (thickness, as the outline effect's thick) and oc its colour;
+    // kept only when on, so designs without it are stored as before
+    var ow = int(fx.ow, 0, 100, 0);
+    if (ow > 0) { out.ow = ow; out.oc = normColor(fx.oc) || "#000000"; }
+    return out;
   }
 
   function r2(v) { return Math.round(v * 100) / 100; }
@@ -490,7 +496,17 @@
   //   pad, radius (box px)
   // `fill` is the text's own colour; size its font size in px.
   function textPasses(fx, size, fill) {
-    var f = normTextFx(fx);
+    var f = normTextFx(fx), list = effectPasses(f, size, fill);
+    // TFX-OL: the outline goes right under the effect's last pass (the
+    // letters themselves), so a shadow stays behind it
+    if (f.ow > 0) {
+      var s0 = Number(size) > 0 ? Number(size) : 16;
+      var ol = { mode: "stroke", dx: 0, dy: 0, blur: 0, color: f.oc, alpha: 1, width: r2(Math.max(1, f.ow / 100 * s0 * 0.12) * 2) };
+      list.splice(Math.max(0, list.length - 1), 0, ol);
+    }
+    return list;
+  }
+  function effectPasses(f, size, fill) {
     var s = Number(size) > 0 ? Number(size) : 16;
     var col = normColor(fill) || "#000000";
     var main = { mode: "fill", dx: 0, dy: 0, blur: 0, color: col, alpha: 1 };

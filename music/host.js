@@ -152,6 +152,7 @@
     try { o = JSON.parse(w.localStorage.getItem(LOCAL_KEY) || "null"); } catch (e) { o = null; }
     o = o && typeof o === "object" ? o : {};
     return { q: C.normQueue(o.q), pos: +o.pos > 0 ? +o.pos : 0, vol: typeof o.vol === "number" && o.vol >= 0 && o.vol <= 1 ? o.vol : 1,
+      rate: C.normRate(o.rate),   // AUDIO-1 K5: speed, this device only
       hist: o.hist && typeof o.hist === "object" ? o.hist : { c: {}, r: [], l: {} } };
   }
   var local = readLocal();
@@ -190,6 +191,7 @@
     el.preload = "auto";
     el.style.display = "none";
     el._blob = ""; el._same = false; el._rg = 1; el._fade = 1; el._node = null; el._gain = null; el._cap = null;
+    el.defaultPlaybackRate = local.rate; el.playbackRate = local.rate;   // AUDIO-1 K5 (pitch kept)
     try { doc.body.appendChild(el); } catch (e) {}
     // MU-VIZ-BEAT: a stream loaded readable (crossOrigin) that does not
     // load that way plays plain again at once, before anything else
@@ -530,6 +532,8 @@
     paintEq();
     decks.forEach(function (el) { if (el.getAttribute("src")) gainFor(el, el._rgd); });
     if (!sound.xf && !sound.gap) dropNext();
+    // AUDIO-1 K5: the same equalizer plays on podcast episodes.
+    try { var P = w.__orosPodcastsHost; if (P && P.api && typeof P.api.eqSync === "function") P.api.eqSync(); } catch (e) {}
     host.notify("sound");
   }
 
@@ -1175,6 +1179,22 @@
     setShuffle: function (on) { setQueue(C.qShuffle(local.q, !!on)); host.notify("queue"); },
     cycleRepeat: function () { setQueue(C.qCycleRepeat(local.q)); host.notify("queue"); },
     setVolume: function (v) { v = +v; if (v >= 0 && v <= 1) { local.vol = v; volAll(); saveLocal(); host.notify("volume"); } },
+    // AUDIO-1 K5: ListenBrainz for Radio (radio/tools.js lbRadio) through
+    // this device's Music account; nothing without one.
+    lbSend: function (type, item, at) {
+      if (!lbSet || (type !== "single" && type !== "playing_now")) return;
+      var it = own(item);
+      if (!it) return;
+      lbLib().then(function (L) { return L.send(type, it, type === "single" ? +at || Date.now() : 0); }).catch(function () {});
+    },
+    // AUDIO-1 K5: playback speed (0.5×–2×), every deck, kept on this device.
+    setRate: function (r) {
+      local.rate = C.normRate(r);
+      decks.forEach(function (el) { try { el.defaultPlaybackRate = local.rate; el.playbackRate = local.rate; } catch (e) {} });
+      saveLocal();
+      posState();
+      host.notify("rate");
+    },
     sound: function () { return own(sound); },
     // MU-VIZ: the light show of the full player (see vizFrame).
     viz: function (on, who) { return vizSet(on, who); },
@@ -1241,7 +1261,7 @@
         cur: cur, playing: !!cur && !audio.paused, paused: audio.paused,
         pos: audio.currentTime || 0, dur: isFinite(audio.duration) && audio.duration ? audio.duration : (cur ? cur.d || 0 : 0),
         buffering: flags.buffering, error: flags.error, shf: q.shf, rep: q.rep, vol: local.vol, src: q.src,
-        sleep: { at: sleep.at, end: sleep.end }, eq: sound.eq.on && !!audio._node,
+        sleep: { at: sleep.at, end: sleep.end }, eq: sound.eq.on && !!audio._node, rate: local.rate,
         hasNext: !!(q.up.length || q.at + 1 < q.ctx.length || q.rep !== "off")
       };
     },

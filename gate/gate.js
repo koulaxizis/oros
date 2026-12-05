@@ -3292,6 +3292,27 @@
   // copy then took it as done). The queue waits until that check is over:
   // no worker installing or waiting, and 10 s since the page started.
   var Q_SETTLE_MS = 10000, Q_SETTLE_TRIES = 45;
+  // GATE-APPEND (2026-12-05): a queued append or edit is applied to the
+  // file as it is in the cloud, not to an old copy on this device: it
+  // waits for one orOS Drive pass that ended after this page started
+  // (orosVault.status().lastOkAt), at most VAULT_WAIT_MS; without Drive (or
+  // when it cannot sync) it runs at once. A change that still meets another
+  // device's edit gets the vault's own conflict copy (FILES-V): nothing lost.
+  var PAGE_T0 = Date.now(), VAULT_WAIT_MS = 60000;
+  function vaultFresh(x) {
+    var m = isObj(x) && x.n === "files_write" && isObj(x.a) ? x.a.mode : "";
+    if (m !== "append" && m !== "edit") return Promise.resolve();
+    var until = Date.now() + VAULT_WAIT_MS;
+    return new Promise(function (done) {
+      (function look() {
+        var st = null;
+        try { st = root.orosVault && typeof root.orosVault.status === "function" ? root.orosVault.status() : null; } catch (e) { st = null; }
+        if (!st || !st.usable || (st.lastOkAt || 0) > PAGE_T0 || Date.now() >= until) { done(); return; }
+        if (typeof root.orosVault.sync === "function" && !st.busy) { try { root.orosVault.sync(); } catch (e) {} }
+        setTimeout(look, 2000);
+      })();
+    });
+  }
   function queueSettled(fn, n) {
     n = n || 0;
     var sw = null;
@@ -3395,7 +3416,7 @@
                 preYes = nDel;                            // the owner just said Delete to these: no second question
                 if (preset === "yes" && x.n === "files_delete") preFd = 1;   // GATE-INBOX: and files_delete's own question
                 askLast = "";
-                return run(x.n, x.a, { at: at, q: 1 });
+                return vaultFresh(x).then(function () { return run(x.n, x.a, { at: at, q: 1 }); });
               }).then(function (res) { preYes = 0; preCf = ""; preFd = 0; return res; }, function (e) { preYes = 0; preCf = ""; preFd = 0; throw e; });   // (claim, then run)
             }).then(function (res) {
               if (res === DECL) return res;
@@ -3818,6 +3839,7 @@
       }) });
     }
     if (name === "__flink") return fileLinkNow(args);   // GATE-LINK: one file sealed for files_link now
+    if (name === "__fpre") return pipePre(args);        // GATE-PIPE: may this file go through the relay link?
     if (name === "__tools") {
       return actFrame().then(function (F) {
         // GL-9: a frame that did not start answers not-ok, so the relay
@@ -3866,6 +3888,10 @@
           if (upId && r && r.ok) upDrop(upId);
           var out = { ok: !!r.ok, c: r.c || "", a: Array.isArray(r.a) ? r.a : [], k: r.k || 0 };
           if (r.ok && Array.isArray(r.made) && r.made.length) out.made = r.made;
+          // GATE-IMG2 (2026-12-05, the real cause of «no picture reaches
+          // Claude»): this copy of the frame's answer dropped r.img, so
+          // files_read's pictures never left the device since GATE-IMG
+          if (r.ok && name === "files_read" && Array.isArray(r.img) && r.img.length) out.img = r.img;
           // One record per change (5.78.00 remember): synced, notified, in
           // the daily email; x = the Assistant's change id and its undo
           // data, so Undo works from any device (actUndo).
@@ -5035,6 +5061,58 @@
       }, function () { return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" could not be read on this device." }; });
     }).then(null, function (e) { return { ok: false, quiet: 1, c: "This orOS could not make the link (" + String(e && e.message || "error").slice(0, 80) + ")." }; });
   }
+  // GATE-PIPE (Chris 2026-12-05, card «Σύνδεσμος από το relay»): a
+  // files_link that does not need Dropbox sharing. The relay asks first
+  // (__fpre: size and version), makes a one-time link, and when Claude
+  // fetches it asks this open orOS for the file (__fpipe), which goes over
+  // the gate's socket in binary frames (16 characters of the call's id,
+  // then up to PIPE_CHUNK bytes) and ends with { r, ok, end, s }. The
+  // relay passes it straight to the download and keeps nothing. Same
+  // checks as files_link (Files allowed, not under Sensitive work or the
+  // lock, inside Claude's folders, never a secret), at most PIPE_BYTES, and
+  // only the content the link was made for (its version). Not logged.
+  var PIPE_BYTES = 20 * 1048576, PIPE_CHUNK = 256 * 1024;
+  function pipeFile(a) {
+    var p = pref();
+    if (!p.on || !p.id || !gateKey() || !fcFilesOn(p) || strictOn() || locked() || !root.orosFS) {
+      return Promise.resolve({ err: "This orOS cannot send the file now (Files is not allowed, or Sensitive work or the lock is on)." });
+    }
+    return Promise.all([fcMod(), claudeFiles()]).then(function (m) {
+      var FC = m[0], CF = m[1], path = CF.normPath(isObj(a) ? a.path : ""), why = CF.reach(path, CF.cleanFolders(foldersEff()));
+      if (why) return { err: why };
+      var V = root.orosVault, cloud = false;
+      try { cloud = !!(V && typeof V.isRemoteOnly === "function" && V.isRemoteOnly(path)); } catch (e) { cloud = false; }
+      return fcBytes({ p: path, cloud: cloud ? {} : null }).then(function (bytes) {
+        if (!bytes || !bytes.length) return { err: "\"" + CF.show(path) + "\" is empty or not a file." };
+        if (bytes.length > PIPE_BYTES) return { err: "\"" + CF.show(path) + "\" is over " + (PIPE_BYTES / 1048576) + " MB; a link from orOS Gate can't carry it." };
+        return FC.sha256(bytes).then(function (h) { return { path: path, bytes: bytes, v: h.slice(0, 16) }; });
+      }, function () { return { err: "\"" + CF.show(path) + "\" could not be read on this device." }; });
+    });
+  }
+  function pipePre(a) {
+    return pipeFile(a).then(function (f) {
+      return f.err ? { ok: false, quiet: 1, c: f.err } : { ok: true, quiet: 1, c: JSON.stringify({ p: f.path, s: f.bytes.length, v: f.v }) };
+    }, function () { return { ok: false, quiet: 1, c: "This orOS could not check the file." }; });
+  }
+  function pipeSend(sock, q) {
+    var a = isObj(q.a) ? q.a : {}, rid = String(q.q);
+    if (!/^[A-Za-z0-9_-]{16}$/.test(rid)) return;
+    var fail = function (c) { try { sock.send(JSON.stringify({ r: rid, ok: false, c: c })); } catch (e) {} };
+    pipeFile(a).then(function (f) {
+      if (f.err) return fail(f.err);
+      if (typeof a.v !== "string" || f.v !== a.v) return fail("The file changed after the link was made; make a new link.");
+      var head = new TextEncoder().encode(rid), off = 0, n = f.bytes.length;
+      (function next() {
+        if (sock.readyState !== 1) return;
+        if (off >= n) { try { sock.send(JSON.stringify({ r: rid, ok: true, end: 1, s: n })); } catch (e) {} return; }
+        if (sock.bufferedAmount > 4 * PIPE_CHUNK) { setTimeout(next, 40); return; }
+        var part = f.bytes.subarray(off, Math.min(n, off + PIPE_CHUNK)), buf = new Uint8Array(16 + part.length);
+        buf.set(head, 0); buf.set(part, 16); off += part.length;
+        try { sock.send(buf); } catch (e) { return; }
+        setTimeout(next, 0);
+      })();
+    }, function () { fail("The file could not be read on this device."); });
+  }
   // Z3: resolves once no copy runs, or after ms
   function fcIdle(ms) {
     var until = Date.now() + ms;
@@ -5095,12 +5173,15 @@
       var c = typeof res.c === "string" ? res.c : "";
       if (c.length > 880000) { res = { ok: false, c: "The answer is too big; ask for a shorter period or fewer apps." }; c = res.c; }
       var out = { r: q.q, ok: !!res.ok, c: c }, img = res.ok ? gateImgs(q.n, res.img, 880000 - c.length) : null;
+      var made = res.ok && q.n === "files_read" && Array.isArray(res.img) ? res.img.length : 0;
       if (img) out.img = img;
+      // GATE-IMG2 (Chris 2026-12-05): a picture left out here is counted, so the relay says so
+      if (made > (img ? img.length : 0)) out.imgx = made - (img ? img.length : 0);
       // GATE-QUIET: the message as sent (JSON escapes quotes, newlines and
       // control characters) must stay under the box's limit, which closes
       // the socket on a bigger one (and the device reconnects)
       var msg = JSON.stringify(out);
-      if (msg.length > SEND_MAX && out.img) { delete out.img; msg = JSON.stringify(out); }
+      if (msg.length > SEND_MAX && out.img) { delete out.img; out.imgx = (out.imgx || 0) + img.length; msg = JSON.stringify(out); }
       if (msg.length > SEND_MAX) { res = { ok: false, c: "The answer is too big; ask for a shorter period or fewer apps." }; msg = JSON.stringify({ r: q.q, ok: false, c: res.c }); }
       try { sock.send(msg); } catch (e) {}
       if (res.quiet) return;
@@ -5122,6 +5203,7 @@
       try { sock.send(JSON.stringify({ r: q.q, ok: false, c: "late" })); } catch (e) {}
       return;
     }
+    if (q.n === "__fpipe") { pipeSend(sock, q); return; }   // GATE-PIPE: the file itself, in binary frames
     // DRV-FB (Chris 2026-11-29): an orOS that holds no orOS Drive folder at
     // all (its cloud-only list not there yet, a fresh device) does not say
     // "is not there" for a Drive path: the box asks another open orOS, or
@@ -5142,7 +5224,7 @@
   function callRun(sock, q, done) {
     askLast = "";
     run(q.n, q.a).then(function (res) {
-      if (res && res.ok && q.n !== "__tools" && q.n !== "__flink") ranAdd(q.q);
+      if (res && res.ok && q.n !== "__tools" && q.n !== "__flink" && q.n !== "__fpre") ranAdd(q.q);
       // GX-4: what Claude just wrote or exported is in the files copy within
       // seconds, so files_link finds it (it was 60 s and more)
       if (res && res.ok && FRESH_COPY.indexOf(q.n) >= 0) fileCopySoon(3000);

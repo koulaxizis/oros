@@ -32,9 +32,15 @@
   var PAGES = ["music", "radio", "podcasts"];
   var KEY = "oros-audiotab-go";      // sessionStorage, one hand-over, 30 s
   var L = {
-    en: { music: "Music", radio: "Radio", podcasts: "Podcasts", nav: "Music, radio and podcasts", set: "Settings for" },
-    el: { music: "Μουσική", radio: "Ραδιόφωνο", podcasts: "Podcasts", nav: "Μουσική, ραδιόφωνο και podcasts", set: "Ρυθμίσεις για" },
-    de: { music: "Musik", radio: "Radio", podcasts: "Podcasts", nav: "Musik, Radio und Podcasts", set: "Einstellungen für" }
+    en: { music: "Music", radio: "Radio", podcasts: "Podcasts", nav: "Music, radio and podcasts", set: "Settings for",
+          wake: "Wake-up alarm", wTime: "Time", wRep: "Repeat", wOnce: "Once", wDaily: "Every day", wSet: "Set alarm", wCancel: "Cancel",
+          wDone: "Alarm set for {t}", wNote: "It plays when the alarm rings while orOS is open on this device. Alarms live in the Time app.", wNone: "Alarms are not available here." },
+    el: { music: "Μουσική", radio: "Ραδιόφωνο", podcasts: "Podcasts", nav: "Μουσική, ραδιόφωνο και podcasts", set: "Ρυθμίσεις για",
+          wake: "Ξυπνητήρι", wTime: "Ώρα", wRep: "Επανάληψη", wOnce: "Μία φορά", wDaily: "Κάθε μέρα", wSet: "Όρισε ξυπνητήρι", wCancel: "Άκυρο",
+          wDone: "Ξυπνητήρι στις {t}", wNote: "Παίζει όταν χτυπά το ξυπνητήρι ενώ το orOS είναι ανοιχτό σε αυτή τη συσκευή. Τα ξυπνητήρια βρίσκονται στην εφαρμογή Ώρα.", wNone: "Τα ξυπνητήρια δεν είναι διαθέσιμα εδώ." },
+    de: { music: "Musik", radio: "Radio", podcasts: "Podcasts", nav: "Musik, Radio und Podcasts", set: "Einstellungen für",
+          wake: "Wecker", wTime: "Uhrzeit", wRep: "Wiederholen", wOnce: "Einmal", wDaily: "Jeden Tag", wSet: "Wecker stellen", wCancel: "Abbrechen",
+          wDone: "Wecker gestellt für {t}", wNote: "Er spielt, wenn der Wecker klingelt, während orOS auf diesem Gerät offen ist. Wecker findest du in der App Zeit.", wNone: "Wecker sind hier nicht verfügbar." }
   };
 
   function lang() {
@@ -169,6 +175,86 @@
     return box;
   }
 
+  // AUDIO-1 K5 («ξυπνητήρι με playlist ή το νεότερο επεισόδιο»): an
+  // alarm of the Time app (shell orosAlarms) that plays a playlist of
+  // Music or the newest episode of a podcast. Which one it plays is kept
+  // on this device in "oros-audio-wake" { alarmId: spec } (never synced,
+  // like Radio's recents): another device rings the alarm with its
+  // usual sound. The shell plays it (alarmAudio) by opening the tab
+  // with spec.target. spec = { app: "music" | "podcasts", target }.
+  var WAKE_KEY = "oros-audio-wake";
+  function alarms() {
+    try {
+      var a = window.parent && window.parent !== window ? window.parent.orosAlarms : window.orosAlarms;
+      return a && typeof a.add === "function" ? a : null;
+    } catch (e) { return null; }
+  }
+  // The next hh:mm from now (today if still ahead, else tomorrow).
+  function nextAt(h, m, now) {
+    var d = new Date(now);
+    d.setHours(h, m, 0, 0);
+    if (d.getTime() <= now) d.setDate(d.getDate() + 1);
+    return d.getTime();
+  }
+  function wakeSave(id, spec) {
+    var map = {};
+    try { map = JSON.parse(localStorage.getItem(WAKE_KEY) || "{}") || {}; } catch (e) { map = {}; }
+    if (typeof map !== "object" || Array.isArray(map)) map = {};
+    map[id] = spec;
+    // Entries of alarms no longer in the list go (deleted in Time, or fired once).
+    var A = alarms(), ids = {};
+    try { (A && typeof A.list === "function" ? A.list() : []).forEach(function (a) { if (a && a.id) ids[a.id] = 1; }); ids[id] = 1; } catch (e) { ids = null; }
+    if (ids) Object.keys(map).forEach(function (k) { if (!ids[k]) delete map[k]; });
+    try { localStorage.setItem(WAKE_KEY, JSON.stringify(map)); } catch (e) {}
+  }
+  // o = { cls, title, label, spec, done(text) }
+  function wakeDlg(o) {
+    var A = alarms();
+    var dlg = document.createElement("dialog");
+    dlg.className = (o.cls || "") + " oat-wake";
+    var h = document.createElement("h2");
+    h.className = "dlg-title";
+    h.textContent = o.title || word("wake");
+    dlg.appendChild(h);
+    var p = function (txt) { var x = document.createElement("p"); x.className = "dim small"; x.textContent = txt; dlg.appendChild(x); };
+    if (o.label) p(o.label);
+    var close = function () { try { dlg.close(); } catch (e) {} dlg.remove(); };
+    var row = document.createElement("div");
+    row.className = "dlg-btns";
+    var bt = function (txt, cls, fn) { var b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = txt; b.addEventListener("click", fn); row.appendChild(b); return b; };
+    if (!A) {
+      p(word("wNone"));
+      bt(word("wCancel"), "txt-btn", close);
+    } else {
+      var lab = function (txt, input) { var l = document.createElement("label"); l.className = "field"; var s = document.createElement("span"); s.className = "dim small"; s.textContent = txt; l.appendChild(s); l.appendChild(input); dlg.appendChild(l); };
+      var ti = document.createElement("input"); ti.type = "time"; ti.value = "07:00"; ti.required = true;
+      lab(word("wTime"), ti);
+      var sel = document.createElement("select");
+      [["once", "wOnce"], ["daily", "wDaily"]].forEach(function (x) { var op = document.createElement("option"); op.value = x[0]; op.textContent = word(x[1]); sel.appendChild(op); });
+      lab(word("wRep"), sel);
+      p(word("wNote"));
+      bt(word("wCancel"), "txt-btn", close);
+      bt(word("wSet"), "txt-btn primary", function () {
+        var m = /^(\d{1,2}):(\d{2})/.exec(ti.value || "");
+        if (!m) return;
+        var at = nextAt(+m[1], +m[2], Date.now());
+        var id = A.add({ at: at, label: String(o.label || "").slice(0, 60), repeat: sel.value === "daily" ? "daily" : "once" });
+        if (!id) return;
+        wakeSave(id, o.spec);
+        close();
+        var when = "";
+        try { when = new Date(at).toLocaleString(lang() === "el" ? "el-GR" : lang(), { weekday: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { when = ti.value; }
+        if (typeof o.done === "function") o.done(word("wDone").replace("{t}", when));
+      });
+    }
+    dlg.appendChild(row);
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
+    dlg.addEventListener("cancel", function () { setTimeout(function () { dlg.remove(); }, 0); });
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    return dlg;
+  }
+
   // window.__orosOpenAt: the page sets its own; the shell (and the
   // page itself) call the wrapper.
   var inner = null;
@@ -214,5 +300,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auto);
   else auto();
 
-  window.OrosAudioTabs = { pages: PAGES, page: page, go: go, route: route, take: take, strip: strip, mount: mount, word: word, settingsNav: settingsNav };
+  window.OrosAudioTabs = { pages: PAGES, page: page, go: go, route: route, take: take, strip: strip, mount: mount, word: word, settingsNav: settingsNav, wakeDlg: wakeDlg, nextAt: nextAt };
 })();

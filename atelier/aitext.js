@@ -189,6 +189,7 @@
       add(a.fc); add(a.sc);
       if (a.g) { add(a.g.a); add(a.g.b); }
       if (a.tfx) add(a.tfx.color);
+      if (a.tfx && a.tfx.ow > 0) add(a.tfx.oc);
     });
     return out;
   }
@@ -215,6 +216,7 @@
       if (a.sc) a.sc = sw(a.sc);
       if (a.g) { a.g.a = sw(a.g.a); a.g.b = sw(a.g.b); }
       if (a.tfx && a.tfx.color) a.tfx.color = sw(a.tfx.color);
+      if (a.tfx && a.tfx.ow > 0 && a.tfx.oc) a.tfx.oc = sw(a.tfx.oc);
       if (JSON.stringify(a) !== before) n++;
     });
     return n;
