@@ -865,10 +865,11 @@
     releaseBlob();
     cur = null;
     live = false;
+    msState("none");
     local.q = C.emptyQueue();
     local.pos = 0;
     saveLocal(true);
-    try { if (w.navigator.mediaSession) w.navigator.mediaSession.metadata = null; } catch (e) {}
+    try { if (w.navigator.mediaSession && w.__orosMediaOwner === "music") w.navigator.mediaSession.metadata = null; } catch (e) {}
     chip();
     host.notify("stop");
   }
@@ -974,20 +975,34 @@
     try { ms.setPositionState({ duration: audio.duration, playbackRate: audio.playbackRate || 1, position: Math.min(audio.currentTime || 0, audio.duration) }); } catch (e) {}
   }
   // The handlers belong to whoever played last: Radio and Podcasts
-  // set their own when they start, so music takes them back on play.
+  // set their own when they start, so music takes them back on play,
+  // with its song on the lock screen again (AUDIO-1 K2: every action,
+  // stop included; w.__orosMediaOwner says whose they are).
   function handlers() {
     var ms = w.navigator.mediaSession;
     if (!ms) return;
+    w.__orosMediaOwner = "music";
     var set = function (a, fn) { try { ms.setActionHandler(a, fn); } catch (e) {} };
     set("play", function () { play(); });
     set("pause", pause);
+    set("stop", stop);
     set("previoustrack", prev);
     set("nexttrack", function () { advance(true); });
     set("seekbackward", function (d) { seekTo((audio.currentTime || 0) - ((d && d.seekOffset) || 10)); });
     set("seekforward", function (d) { seekTo((audio.currentTime || 0) + ((d && d.seekOffset) || 10)); });
     set("seekto", function (d) { if (d && typeof d.seekTime === "number") seekTo(d.seekTime); });
+    media();
+    posState();
+  }
+  // The play state on the lock screen, only while the keys are music's.
+  function msState(st) {
+    var ms = w.navigator.mediaSession;
+    if (!ms || w.__orosMediaOwner !== "music") return;
+    try { ms.playbackState = st; } catch (e) {}
   }
   on("play", handlers);
+  on("playing", function () { msState("playing"); });
+  on("pause", function () { msState(cur ? "paused" : "none"); });
 
   // ---------- Tray chip ----------
   var ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ' +

@@ -33,7 +33,7 @@ While a station plays, tap the heart in the player bar to add it to `Favorites`;
 Before anything changes, a preview shows how many stations are new, which are already in your favourites and what is skipped and why: a station listed twice, an address that isn't a stream, or one that only streams over plain http. orOS plays https streams only; tick `Try the http-only stations (…) over https` to add those anyway, since many servers answer both. `Import` adds them all at once, with `Undo` for a few seconds. Importing the same file again adds only what's missing.
 
 ## Playing in the background
-Playback runs in orOS itself, so it keeps going when you close the app. A chip in the taskbar shows the station; tap or click it for play/pause, stop, favourite, volume and `Open Radio`. Your device's media controls (lock screen, headset buttons) can also play and pause.
+Playback runs in orOS itself, so it keeps going when you close the app. A chip in the taskbar shows the station; tap or click it for play/pause, stop, favourite, volume and `Open Radio`. Your device's media controls (lock screen, headset buttons, media keys) work too: play, pause and stop, and previous or next to move through your favourite stations (or your recent stations when you have no favourites).
 
 ### Sleep timer
 Tap ☾ and choose 15, 30, 60 or 90 minutes. The time left shows in the player bar; the sound fades out during the last minute and playback stops when it runs out. `Turn off` cancels the timer.

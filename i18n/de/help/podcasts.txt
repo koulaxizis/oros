@@ -29,7 +29,7 @@ Tippe auf den Titel einer Folge, um ihre Shownotes zu lesen; Zeitangaben darin s
 
 `Alle zufällig` in `Bibliothek` spielt je eine zufällige ungehörte Folge jedes Podcasts, dem du folgst, und `Zufällig` auf der Seite eines Podcasts spielt seine ungehörten Folgen in zufälliger Reihenfolge. Die erste läuft, der Rest kommt oben in `Als Nächstes`. Wenn du vielen Podcasts folgst, springt die Buchstabenleiste (A–Z, Α–Ω) in `Bibliothek` zu einem Buchstaben, und `Länder` in `Entdecken` hat auch eine.
 
-In `Als Nächstes` verschieben die Pfeile Folgen nach oben oder unten. Die Mediensteuerung deines Geräts (Sperrbildschirm, Headset) funktioniert auch.
+In `Als Nächstes` verschieben die Pfeile Folgen nach oben oder unten. Die Mediensteuerung deines Geräts (Sperrbildschirm, Headset, Medientasten) funktioniert auch: Abspielen, Pause, Stopp, zurück- und vorspulen, Zurück (an den Anfang der Folge) und Weiter (die nächste Folge in `Als Nächstes`).
 
 ## Kapitel, Transkripte und Video
 - Hat eine Folge Kapitel, listet der große Player sie unter `Kapitel` auf, mit `Vorheriges Kapitel` und `Nächstes Kapitel`.

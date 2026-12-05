@@ -28,7 +28,7 @@ Während ein Sender läuft, tippe in der Player-Leiste auf das Herz, um ihn zu `
 Bevor sich etwas ändert, zeigt eine Vorschau, wie viele Sender neu sind, welche schon in deinen Favoriten sind und was übersprungen wird und warum: ein doppelt gelisteter Sender, eine Adresse, die kein Stream ist, oder einer, der nur über einfaches http sendet. orOS spielt nur https-Streams; hake `Reine http-Sender (…) über https versuchen` an, um sie trotzdem hinzuzufügen, denn viele Server können beides. `Importieren` fügt alle auf einmal hinzu, mit `Rückgängig` für ein paar Sekunden. Importierst du dieselbe Datei noch einmal, kommt nur hinzu, was fehlt.
 
 ## Wiedergabe im Hintergrund
-Die Wiedergabe läuft in orOS selbst, also geht sie weiter, wenn du die App schließt. Ein Chip in der Taskleiste zeigt den Sender; tippe oder klicke darauf für Play/Pause, Stopp, Favorit, Lautstärke und `Radio öffnen`. Auch die Mediensteuerung deines Geräts (Sperrbildschirm, Headset-Tasten) kann abspielen und pausieren.
+Die Wiedergabe läuft in orOS selbst, also geht sie weiter, wenn du die App schließt. Ein Chip in der Taskleiste zeigt den Sender; tippe oder klicke darauf für Play/Pause, Stopp, Favorit, Lautstärke und `Radio öffnen`. Auch die Mediensteuerung deines Geräts (Sperrbildschirm, Headset-Tasten, Medientasten) funktioniert: Abspielen, Pause und Stopp, und Zurück oder Weiter gehen durch deine Lieblingssender (oder deine letzten Sender, wenn du keine Favoriten hast).
 
 ### Sleep-Timer
 Tippe auf ☾ und wähle 15, 30, 60 oder 90 Minuten. Die Restzeit steht in der Player-Leiste; in der letzten Minute wird der Ton leiser, und die Wiedergabe stoppt, wenn die Zeit abläuft. `Ausschalten` bricht den Timer ab.
