@@ -15307,3 +15307,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** gate/gate.js, relay/gate.js, shell.js, help/topics/whatsnew.en.txt, help/topics/whatsnew.el.txt, tests/gate-stock.test.js, tests/gate-relay.test.js, tests/gate-parity.test.js, OROS_BIBLE.md.
 - **Tests:** full suite; `tests/gate-stock.test.js` (add and recount, refusals, shop filters and undo, undo keeping a changed product, wiring).
 - **Not tested:** a live shop read through the device's orOS Links account; the live relay before Workers Builds deploys it.
+
+### 2026-12-05 — 9.85.00 — Now playing in the tray of the installed orOS (AUDIO-1 K7a, #1409 + oros-portable #66)
+- **Why:** Chris approved proposal 5 of the Radio/Music/Podcasts merge (2026-12-05 09:11Z): playback controls in the desktop tray.
+- **Changes:** nowplaying.js `deskSync` POSTs what plays to the launcher's `/__oros/media` (header `X-Oros-Media: 1`, only on `http://localhost:47800` or `127.0.0.1:47800`) on every change and every 30 s, one clear when nothing is loaded; `deskPoll` long-polls `GET /__oros/media?id=&after=` for toggle/prev/next/stop; a locked app sends only its name. The launcher (oros-portable #66, merged) keeps the state in memory, follows the window that started playing last, drops a silent window after 90 s and shows the tray submenu.
+- **Files:** nowplaying.js, music help EN/EL/DE, tests/audio-tray.test.js, help/topics/whatsnew.{en,el}.txt, shell.js, OROS_BIBLE.md.
+- **Verified:** full `node --test tests/*.test.js`; launcher Go tests (media_test.go); end to end with a temporary Go test serving this checkout on 47800 driven by Playwright Chromium (tray toggle, next, stop reached the playing window). Not tested: a real Windows/Linux tray click, a phone (not applicable).
