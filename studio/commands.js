@@ -37,6 +37,7 @@
   var node = typeof module !== "undefined" && module.exports;
   var R = node ? require("../recipes/core.js") : root.orosRecipes;
   var S = node ? require("./core.js") : root.StudioCore;
+  var CP = node ? require("./compose.js") : root.StudioCompose;     // D12: compose a part (optional)
   if (!R || !S) return;
 
   var INSTS = ["piano", "epiano", "organ", "strings", "lead", "bass", "drums"];   // midi.js ORDER
@@ -89,6 +90,12 @@
       before: { t: "str", max: 80 } } },
     // E6: a macro of the user's (Studio › Macros): its commands, one after another
     macro: { kind: "doc", args: { name: { t: "str", max: 80, req: 1 } } },
+    // D12: a MIDI part that follows the song (compose), or one the model writes itself (part)
+    compose: { kind: "doc", args: { role: { t: "enum", v: ["bass", "chords", "arp", "melody", "drums"], req: 1 }, style: { t: "str", max: 20 },
+      bars: { t: "str", max: 20 }, density: i(1, 5), register: oneOf(["", "low", "mid", "high"]), seed: i(1, 999999),
+      title: { t: "str", max: S.MAX_NAME }, tracks: TSEL.tracks } },
+    part: { kind: "doc", args: { bar: i(1, 2000), notes: { t: "str", max: 8000, req: 1 }, inst: oneOf([""].concat(INSTS)),
+      title: { t: "str", max: S.MAX_NAME }, tracks: TSEL.tracks } },
     create: { kind: "new", args: { from: { t: "str", max: 500, req: 1 }, title: { t: "str", max: S.MAX_NAME } } },
     // GX-3: the project's mix as a file into out (nothing changes)
     // D10: stems (every track or folder its own file), tracks (only those, each its own file), dry (no effects), region
@@ -127,6 +134,8 @@
     "section: (E4) the arranger: region (a region's name or number from the outline's regions) is a section of the song; act duplicate (a copy right after it), delete (taken out with its music, the song closes up), move or copy with before (another region's name or number, or end): every track's clips, take lanes and automation, the tempo changes and the regions move together",
     "addtrack (E6): template (a track template's name, as the outline's trackTemplates lists it): its tracks (a folder with its tracks, their effects, sends among them, instruments) go in at the bottom; title, what, inst and c are then not used",
     "macro: (E6) name (one of the outline's macros): runs that macro's commands on the project, in order (\"@sel\" in them picks nothing here: there is no selection)",
+    "compose: (D12) a new MIDI part that follows the song: role bass|chords|arp|melody|drums; style (bass groove|root|walk, chords pad|stabs|rhythm, arp up|updown|down, melody steps|leaps, drums rock|four|half; the first is the default); bars (\"5-12\"; default the loop when it is on, else 1-8); density 1-5 (default 3); register low|mid|high; seed (another number = another version of the same part); title. It follows the project's key, the chords the other MIDI tracks play (or a progression in the key when there are none) and, for a bass, the kick drum's hits. It goes on a new instrument track at the bottom, or on tracks (one existing MIDI track). The answer's notes say what it followed",
+    "part: (D12) a MIDI part you write note by note: bar (where it starts, default 1), notes \"pitch:beat:length[:velocity], …\" (pitch a MIDI number or a name like C4 = 60, F#2, Bb3; beat and length in beats from the start of `bar`, e.g. \"C3:0:1, E3:1:1, G3:2:2:90\"; at most 2000 notes); on a new instrument track (inst, title) or on tracks (one existing MIDI track)",
     "auto: an automation lane of the picked tracks: lane vol | pan | fx:<slot>:<slider> (that effect's slider); points \"seconds=value, …\" (or \"b<bar>=value\" for the start of a bar; vol in dB, pan -100..100, a slider in its units) replace the lane's points; clear on removes the lane; on on|off switches it; at most " + S.MAX_LANES + " lanes and " + S.MAX_PTS + " points"
   ].join("\n") + "\nA project that is a part of an audiobook (opening, chapter or closing credits) is named \"<book> · <part>\" and its outline carries `book` (the book, the part's place, the other parts, the requirements ACX or Storytel, whether it is normalised); the same commands work on it. Checking, normalising and exporting a book are done in Studio's Books window, not by commands.";
 
@@ -145,6 +154,20 @@
     return { k: (KEY_PC[m[2].toUpperCase()] + (m[3] === "#" ? 1 : m[3] === "b" ? 11 : 0)) % 12, s: m[4].toLowerCase() };
   }
   var IDS_RX = /^[\s,a-z0-9]*$/, BARS_RX = /^\s*(\d{1,4})\s*(?:-\s*(\d{1,4}))?\s*$/;
+  // D12: "C3:0:1, E3:1:1:90" → [[pitch, beat, len, vel]] or null
+  function partNotes(txt) {
+    var items = String(txt || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean), out = [];
+    if (!items.length || items.length > S.MAX_NOTES) return null;
+    for (var k = 0; k < items.length; k++) {
+      var f = items[k].split(":").map(function (x) { return x.trim(); });
+      if (f.length < 3 || f.length > 4) return null;
+      var pt = CP ? CP.pitchOf(f[0]) : (/^\d{1,3}$/.test(f[0]) ? +f[0] : -1), b = +f[1], l = +f[2], v = f.length > 3 ? +f[3] : 100;
+      if (pt < 0 || pt > 127 || !/^\d+(\.\d+)?$/.test(f[1]) || !/^\d+(\.\d+)?$/.test(f[2]) || !(l > 0) || b > 4096) return null;
+      if (f.length > 3 && !(/^\d{1,3}$/.test(f[3]) && v >= 1 && v <= 127)) return null;
+      out.push([pt, b, l, v]);
+    }
+    return out;
+  }
   function given(v) { return v !== null && v !== undefined && v !== ""; }
   function picks(st) { return given(st.ids) || given(st.tracks) || given(st.what) || given(st.has); }
   function wrap(op) { var c = {}; c[op] = CATALOG[op]; return c; }
@@ -191,6 +214,10 @@
     if (st.op === "comp" && !given(st.take)) return { err: "comp: give take (a take lane's number from the outline)" };
     if (st.op === "comp" && given(st.bars) && !BARS_RX.test(st.bars)) return { err: "comp: bars must be like \"5-8\"" };
     if (st.op === "comp" && given(st.bars) && (given(st.time) || given(st.end))) return { err: "comp: give bars or time and end, not both" };
+    if (st.op === "compose" && given(st.style) && CP && CP.STYLES[st.role].indexOf(st.style) < 0) return { err: "compose: style for " + st.role + " is " + CP.STYLES[st.role].join("|") };
+    if (st.op === "part" && !partNotes(st.notes)) return { err: "part: notes must be like \"C3:0:1, E3:1:1, G3:2:2:90\" (pitch:beat:length[:velocity], at most 2000)" };
+    if ((st.op === "compose" || st.op === "part") && given(st.tracks) && String(st.tracks).indexOf(",") >= 0) return { err: st.op + ": tracks names one track" };
+    if (st.op === "part" && st.inst && given(st.tracks)) return { err: "part: inst is for a new track" };
     if (st.op === "project" && !given(st.bpm) && !given(st.sig) && !given(st.vol) && !st.loop && !given(st.bars) && !given(st.key)) return { err: "project: give bpm, sig, vol, loop, bars or key" };
     return { step: st };
   }
@@ -476,6 +503,49 @@
         }
         if (nt && JSON.stringify(nt) !== JSON.stringify(cur)) put(w, "tracks", nt, now);
       });
+      return done();
+    }
+    if (st.op === "compose" || st.op === "part") {                 // D12
+      var trs3 = tracksOf(w), map = S.tempoMap(p), dest3 = null;
+      if (given(st.tracks)) {
+        dest3 = trackBy(w, st.tracks);
+        if (!dest3) { note(env, "noTrack"); return 0; }
+        if (dest3.bus === 1 || (!dest3.inst && S.clipsOfTrack(w.data, dest3.id).some(function (c) { return !S.isMidi(c); }))) { note(env, "notMidi"); return 0; }
+      } else if (trs3.length >= S.MAX_TRACKS) { note(env, "maxTracks"); return 0; }
+      if (w.data.clips.length >= S.MAX_CLIPS) { note(env, "maxClips"); return 0; }
+      var from3, to3, notes3, inst3;
+      if (st.op === "compose") {
+        if (!CP) { note(env, "noComposer"); return 0; }
+        var bm3 = given(st.bars) ? BARS_RX.exec(st.bars) : null, ab = bm3 ? [+bm3[1], bm3[2] ? +bm3[2] : +bm3[1]] : CP.defaultBars(S, p, map);
+        var bars3 = CP.barsOf(map, Math.min(ab[0], ab[1]), Math.min(Math.max(ab[0], ab[1]), Math.min(ab[0], ab[1]) + 255));
+        if (!bars3.length || S.secAtBeat(map, bars3[0].beat) >= S.MAX_SEC) { note(env, "noBars"); return 0; }
+        var inp = CP.songInput(S, w.data, w.pid, dest3 ? dest3.id : null);
+        var made = CP.compose({ role: st.role, style: st.style, bars: bars3, key: inp.key, context: inp.context, kicks: inp.kicks,
+          density: given(st.density) ? st.density : 3, register: st.register || "", seed: given(st.seed) ? st.seed : 1 });
+        if (!made.notes.length) { note(env, "noNotes"); return 0; }
+        note(env, made.from === "song" ? "composedSong" : inp.key ? "composedKey" : "composedC");
+        from3 = bars3[0].beat; to3 = bars3[bars3.length - 1].beat + bars3[bars3.length - 1].sig;
+        notes3 = made.notes; inst3 = CP.INST[st.role];
+      } else {
+        var pn = partNotes(st.notes), b0b = CP ? CP.barsOf(map, given(st.bar) ? st.bar : 1, given(st.bar) ? st.bar : 1)[0] : { beat: ((given(st.bar) ? st.bar : 1) - 1) * p.sig };
+        from3 = b0b.beat;
+        notes3 = pn.map(function (q) { return [q[0], from3 + q[1], q[2], q[3]]; });
+        to3 = notes3.reduce(function (m, q) { return Math.max(m, q[1] + q[2]); }, from3 + 1);
+        inst3 = st.inst || "piano";
+      }
+      if (S.secAtBeat(map, to3) > S.MAX_SEC) { note(env, "noBars"); return 0; }
+      var tid3 = dest3 ? dest3.id : fresh("t");
+      if (!dest3) {
+        var nt3 = S.normTrack({ id: tid3, m: 0, p: w.pid, name: st.title || "", color: S.nextColor(trs3),
+          ord: trs3.length ? trs3[trs3.length - 1].ord + 1 : 0, inst: inst3 });
+        if (!nt3.name) nt3.name = env.partName ? env.partName(st.op === "compose" ? st.role : "", inst3) : env.trackName ? env.trackName(trs3.length + 1, inst3) : inst3;
+        put(w, "tracks", nt3, now);
+      }
+      var cf = CP ? CP.toClip(S, map, notes3, from3, to3) : null;
+      if (!cf) { var bs = 60 / p.bpm; cf = { at: from3 * bs, len: (to3 - from3) * bs, n: notes3.map(function (q) { return [q[0], (q[1] - from3) * bs, q[2] * bs, q[3]]; }) }; }
+      var clip3 = S.normClip({ id: fresh("c"), m: 0, p: w.pid, t: tid3, at: cf.at, off: 0, len: cf.len, gain: 0, fi: 0, fo: 0, n: cf.n, name: st.title || undefined });
+      if (!clip3) { note(env, "noNotes"); return done(); }
+      put(w, "clips", clip3, now);
       return done();
     }
     if (st.op === "macro") {                                       // E6

@@ -660,6 +660,35 @@
     </div>
   </dialog>
 
+  <!-- STUDIO-DAW D12: compose a part that follows the song (compose.js) -->
+  <dialog id="cp-dlg" aria-labelledby="cp-title">
+    <div class="dlg-head">
+      <h2 id="cp-title" data-i18n="cp.title">Compose a part</h2>
+      <span class="spacer"></span>
+      <button type="button" id="cp-close" class="icon-btn"></button>
+    </div>
+    <p class="hint small" data-i18n="cp.hint"></p>
+    <div class="cp-grid">
+      <label class="field" for="cp-role" data-i18n="cp.role">Part</label>
+      <select id="cp-role"></select>
+      <label class="field" for="cp-style" data-i18n="cp.style">Style</label>
+      <select id="cp-style"></select>
+      <label class="field" for="cp-from" data-i18n="cp.from">From bar</label>
+      <input type="number" id="cp-from" min="1" max="2000" step="1" value="1" inputmode="numeric">
+      <label class="field" for="cp-to" data-i18n="cp.to">to bar</label>
+      <input type="number" id="cp-to" min="1" max="2000" step="1" value="8" inputmode="numeric">
+      <label class="field" for="cp-reg" data-i18n="cp.reg">Register</label>
+      <select id="cp-reg"></select>
+      <label class="field" for="cp-dens"><span data-i18n="cp.dens">Density</span> <output id="cp-dens-out"></output></label>
+      <input type="range" id="cp-dens" min="1" max="5" step="1" value="3">
+    </div>
+    <p id="cp-said" class="hint small" role="status" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button type="button" id="cp-again" class="chip" data-i18n="cp.again" disabled>Another version</button>
+      <button type="button" id="cp-go" class="chip primary" data-i18n="cp.go">Compose</button>
+    </div>
+  </dialog>
+
   <!-- Add a track -->
   <dialog id="add-dlg" aria-labelledby="add-title">
     <div class="dlg-head">
@@ -673,6 +702,9 @@
     <h3 data-i18n="tk.inst">Instrument track</h3>
     <p class="hint small" data-i18n="tk.instHint"></p>
     <div id="add-insts" class="chips"></div>
+    <h3 data-i18n="cp.title">Compose a part</h3>
+    <p class="hint small" data-i18n="cp.hint"></p>
+    <div class="chips"><button type="button" id="add-compose" class="chip" data-i18n="cp.btn">Compose a part…</button></div>
     <div id="add-tpl-sec" hidden>
       <h3 data-i18n="tp.fromTrack">From a template</h3>
       <div id="add-tpls" class="chips"></div>

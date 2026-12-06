@@ -111,6 +111,11 @@
       "tx.d.kick": "Kick", "tx.d.snare": "Snare", "tx.d.rim": "Rim", "tx.d.clap": "Clap", "tx.d.hat": "Closed hi-hat", "tx.d.ohat": "Open hi-hat",
       "tx.d.tom1": "Low tom", "tx.d.tom2": "Mid tom", "tx.d.tom3": "High tom", "tx.d.crash": "Crash", "tx.d.ride": "Ride",
       "rf.ab": "A/B ref", "rf.abHint": "Hear the reference in place of the mix, in time and at the same loudness", "rf.hint": "Kept with this song. While it plays, A/B on the transport bar switches between your mix and the reference, in time, at the song's loudness; it never goes into an export.", "rf.offset": "The reference's second at the song's start", "rf.saved": "The reference is kept with this song: A/B is on the transport bar.", "rf.loadFail": "The reference could not load.", "rf.mix": "Now your mix.", "rf.heard": "Now the reference «{name}», {n} dB to match your song.", "rf.noMatch": "Now the reference at its own level: play or measure the song so it can match its loudness.", "rf.tb": "Tonal balance against the reference", "rf.tbLine": "Your mix against the reference: lows {lo} dB, mids {mid} dB, highs {hi} dB.",
+      "cp.btn": "Compose a part…", "cp.title": "Compose a part", "cp.hint": "A new instrument track with a part that follows the song: its key, the chords the other instrument tracks play and, for a bass, the kick drum. Change it like any other notes.", "cp.role": "Part", "cp.role.bass": "Bass", "cp.role.chords": "Chords", "cp.role.arp": "Arpeggio", "cp.role.melody": "Melody", "cp.role.drums": "Drums",
+      "cp.style": "Style", "cp.st.groove": "With the kick", "cp.st.root": "Roots", "cp.st.walk": "Walking", "cp.st.pad": "Held", "cp.st.stabs": "Stabs", "cp.st.rhythm": "Rhythm", "cp.st.up": "Up", "cp.st.updown": "Up and down", "cp.st.down": "Down", "cp.st.steps": "Steps", "cp.st.leaps": "Leaps", "cp.st.rock": "Rock", "cp.st.four": "Four on the floor", "cp.st.half": "Half time",
+      "cp.from": "From bar", "cp.to": "to bar", "cp.dens": "Density", "cp.reg": "Register", "cp.reg.auto": "Usual", "cp.reg.low": "Low", "cp.reg.mid": "Middle", "cp.reg.high": "High", "cp.go": "Compose", "cp.again": "Another version",
+      "cp.done": "Composed on {name}, bars {a}-{b}.", "cp.song": "It follows the chords the other tracks play.", "cp.key": "No other track plays chords there: it follows the key, {key}.", "cp.c": "No key and no chords there: it is in C major (set the song's key with the Key button).", "cp.noBars": "Those bars are not in the song.", "cp.none": "There was nothing to write in those bars.", "cp.load": "The composer did not load. Try again.",
+      "mc.op.compose": "Compose a part", "mc.op.part": "Write a part", "mc.a.role": "part", "mc.a.style": "style", "mc.a.density": "density 1-5", "mc.a.register": "register", "mc.a.seed": "version", "mc.a.notes": "notes (pitch:beat:length)", "mc.v.bass": "bass", "mc.v.chords": "chords", "mc.v.arp": "arpeggio", "mc.v.melody": "melody", "mc.v.drums": "drums", "mc.v.low": "low", "mc.v.mid": "middle", "mc.v.high": "high",
       "tp.saveTrack": "Save as track template…", "tp.saveProject": "Save as project template…", "tp.name": "Template name", "tp.fromTrack": "From a template",
       "tp.fromProject": "New from a template:", "tp.saved": "Template «{n}» saved.", "tp.added": "Tracks from «{n}» added.", "tp.made": "New project from «{n}».",
       "tp.tooBig": "This is too big for a template.", "tp.max": "At most {n} templates and macros.", "tp.deleted": "«{n}» deleted.", "tp.tracks": "Track templates",
@@ -555,6 +560,11 @@
       "tx.d.kick": "Kick", "tx.d.snare": "Ταμπούρο", "tx.d.rim": "Rim", "tx.d.clap": "Παλαμάκι", "tx.d.hat": "Κλειστό hi-hat", "tx.d.ohat": "Ανοιχτό hi-hat",
       "tx.d.tom1": "Χαμηλό tom", "tx.d.tom2": "Μεσαίο tom", "tx.d.tom3": "Ψηλό tom", "tx.d.crash": "Crash", "tx.d.ride": "Ride",
       "rf.ab": "A/B αναφορά", "rf.abHint": "Άκου την αναφορά στη θέση της μίξης, στον ίδιο χρόνο και στην ίδια ένταση", "rf.hint": "Μένει με αυτό το τραγούδι. Όσο παίζει, το A/B στη γραμμή αναπαραγωγής αλλάζει ανάμεσα στη μίξη σου και στην αναφορά, στον ίδιο χρόνο και στην ένταση του τραγουδιού· δεν μπαίνει ποτέ σε εξαγωγή.", "rf.offset": "Το δευτερόλεπτο της αναφοράς στην αρχή του τραγουδιού", "rf.saved": "Η αναφορά μένει με αυτό το τραγούδι: το A/B είναι στη γραμμή αναπαραγωγής.", "rf.loadFail": "Η αναφορά δεν φόρτωσε.", "rf.mix": "Τώρα η μίξη σου.", "rf.heard": "Τώρα η αναφορά «{name}», {n} dB για να ταιριάξει με το τραγούδι σου.", "rf.noMatch": "Τώρα η αναφορά στη δική της στάθμη: παίξε ή μέτρησε το τραγούδι για να ταιριάξει η ένταση.", "rf.tb": "Τονική ισορροπία σε σχέση με την αναφορά", "rf.tbLine": "Η μίξη σου σε σχέση με την αναφορά: μπάσα {lo} dB, μεσαία {mid} dB, πρίμα {hi} dB.",
+      "cp.btn": "Σύνθεση μέρους…", "cp.title": "Σύνθεση μέρους", "cp.hint": "Νέο κανάλι οργάνου με ένα μέρος που ακολουθεί το τραγούδι: την τονικότητά του, τις συγχορδίες που παίζουν τα άλλα κανάλια οργάνων και, για μπάσο, το μπάσο τύμπανο. Αλλάζει όπως όλες οι νότες.", "cp.role": "Μέρος", "cp.role.bass": "Μπάσο", "cp.role.chords": "Συγχορδίες", "cp.role.arp": "Αρπέζ", "cp.role.melody": "Μελωδία", "cp.role.drums": "Ντραμς",
+      "cp.style": "Ύφος", "cp.st.groove": "Με το μπάσο τύμπανο", "cp.st.root": "Θεμέλια", "cp.st.walk": "Walking", "cp.st.pad": "Κρατημένες", "cp.st.stabs": "Κοφτές", "cp.st.rhythm": "Ρυθμικές", "cp.st.up": "Ανεβαίνει", "cp.st.updown": "Πάνω-κάτω", "cp.st.down": "Κατεβαίνει", "cp.st.steps": "Βηματικά", "cp.st.leaps": "Με άλματα", "cp.st.rock": "Ροκ", "cp.st.four": "Τέσσερα στο πάτωμα", "cp.st.half": "Μισός χρόνος",
+      "cp.from": "Από το μέτρο", "cp.to": "έως το μέτρο", "cp.dens": "Πυκνότητα", "cp.reg": "Περιοχή", "cp.reg.auto": "Η συνηθισμένη", "cp.reg.low": "Χαμηλά", "cp.reg.mid": "Στη μέση", "cp.reg.high": "Ψηλά", "cp.go": "Σύνθεση", "cp.again": "Άλλη εκδοχή",
+      "cp.done": "Γράφτηκε στο {name}, μέτρα {a}-{b}.", "cp.song": "Ακολουθεί τις συγχορδίες που παίζουν τα άλλα κανάλια.", "cp.key": "Κανένα άλλο κανάλι δεν παίζει συγχορδίες εκεί: ακολουθεί την τονικότητα, {key}.", "cp.c": "Δεν υπάρχει τονικότητα ούτε συγχορδίες εκεί: είναι σε Ντο μείζονα (όρισε την τονικότητα του τραγουδιού με το κουμπί Τονικότητα).", "cp.noBars": "Αυτά τα μέτρα δεν υπάρχουν στο τραγούδι.", "cp.none": "Δεν υπήρχε τίποτα να γραφτεί σε αυτά τα μέτρα.", "cp.load": "Ο συνθέτης δεν φορτώθηκε. Δοκίμασε ξανά.",
+      "mc.op.compose": "Σύνθεση μέρους", "mc.op.part": "Γράψιμο μέρους", "mc.a.role": "μέρος", "mc.a.style": "ύφος", "mc.a.density": "πυκνότητα 1-5", "mc.a.register": "περιοχή", "mc.a.seed": "εκδοχή", "mc.a.notes": "νότες (τονικό ύψος:χτύπος:διάρκεια)", "mc.v.bass": "μπάσο", "mc.v.chords": "συγχορδίες", "mc.v.arp": "αρπέζ", "mc.v.melody": "μελωδία", "mc.v.drums": "ντραμς", "mc.v.low": "χαμηλά", "mc.v.mid": "στη μέση", "mc.v.high": "ψηλά",
       "tp.saveTrack": "Αποθήκευση ως πρότυπο καναλιού…", "tp.saveProject": "Αποθήκευση ως πρότυπο project…", "tp.name": "Όνομα προτύπου", "tp.fromTrack": "Από πρότυπο",
       "tp.fromProject": "Νέο από πρότυπο:", "tp.saved": "Το πρότυπο «{n}» αποθηκεύτηκε.", "tp.added": "Προστέθηκαν τα κανάλια του «{n}».", "tp.made": "Νέο project από το «{n}».",
       "tp.tooBig": "Είναι πολύ μεγάλο για πρότυπο.", "tp.max": "Το πολύ {n} πρότυπα και μακροεντολές.", "tp.deleted": "Το «{n}» διαγράφηκε.", "tp.tracks": "Πρότυπα καναλιών",
@@ -5565,7 +5575,7 @@
       var chk = K.check(C.macroSteps(b.steps, selTrackIds(), selIds()));
       if (!chk.ok) { showToast(t("mc.bad", { e: chk.err })); return; }
       var pid = proj.id, w = K.work(data, pid), was = JSON.stringify(K.snapshot(data, pid)), k = 0, H = window.StudioAssistHost;
-      var env = { notes: [], now: Date.now(), newId: rid, fxKnown: H.fxKnown,
+      var env = { notes: [], now: Date.now(), newId: rid, fxKnown: H.fxKnown, partName: partName,
         trackName: function (n, inst) { return inst ? t("snd." + inst) : t("track.default", { n: n }); } };
       chk.steps.forEach(function (s) { if (K.CATALOG[s.op].kind === "doc") k += K.apply(w, s, env); });
       if (!k || JSON.stringify(K.snapshot(w.data, pid)) === was) { showToast(t("mc.nothing", { n: row.n })); return; }
@@ -5573,6 +5583,65 @@
       H.set(C.mergeStudio(data, w.data), true);
       undoToast(t("mc.done", { n: row.n, k: k }), undo);
     }, function () { showToast(t("mc.load")); });
+  }
+  // ---------- STUDIO-DAW D12: compose a part that follows the song ----------
+  // compose.js writes the notes; the Studio command `compose` (commands.js)
+  // puts them on a new instrument track, so Studio and Gate make the same
+  // part. «Another version» takes the last part back and writes it again
+  // with the next seed, on the same track; each is one step of Undo.
+  var cp = { last: null, seed: 1 };
+  function cpOpts(sel, list, say) {
+    var keep = sel.value;
+    sel.innerHTML = "";
+    list.forEach(function (v) { var o = document.createElement("option"); o.value = v; o.textContent = say(v); sel.appendChild(o); });
+    if (list.indexOf(keep) >= 0) sel.value = keep;
+  }
+  function cpStyles() { cpOpts($("cp-style"), window.StudioCompose.STYLES[$("cp-role").value] || [], function (v) { return t("cp.st." + v); }); }
+  function partName(role, inst) { return role ? t("cp.role." + role) : t("snd." + inst); }
+  function openCompose() {
+    if (!ensureProject()) return;
+    cmdLoad().then(function () {
+      var CP = window.StudioCompose;
+      if (!CP || !proj) throw new Error("compose");
+      cpOpts($("cp-role"), CP.ROLES, function (v) { return t("cp.role." + v); });
+      cpOpts($("cp-reg"), ["", "low", "mid", "high"], function (v) { return t("cp.reg." + (v || "auto")); });
+      cpStyles();
+      var ab = CP.defaultBars(C, proj, tmap());
+      $("cp-from").value = ab[0]; $("cp-to").value = ab[1];
+      $("cp-dens-out").textContent = $("cp-dens").value;
+      $("cp-said").textContent = "";
+      cp.last = null; $("cp-again").disabled = true;
+      showDlg("cp-dlg");
+    }).catch(function () { showToast(t("cp.load")); });
+  }
+  function cpRun(again) {
+    var K = window.StudioCommands, H = window.StudioAssistHost;
+    if (!K || !H || !proj) return;
+    var a = clamp(Math.round(+$("cp-from").value || 1), 1, 2000), b = clamp(Math.round(+$("cp-to").value || a), a, a + 255);
+    $("cp-from").value = a; $("cp-to").value = b;
+    var last = again && cp.last && C.find(data, "clips", cp.last.cid) && C.find(data, "tracks", cp.last.tid) ? cp.last : null;
+    cp.seed = last ? cp.seed + 1 : 1;
+    var st = { op: "compose", role: $("cp-role").value, style: $("cp-style").value, bars: a + "-" + b, density: +$("cp-dens").value,
+               register: $("cp-reg").value, seed: cp.seed };
+    if (last) st.tracks = last.tid;
+    var chk = K.check(last ? [{ op: "remove", ids: last.cid }, st] : [st]);
+    if (!chk.ok) { $("cp-said").textContent = chk.err; return; }
+    var pid = proj.id, w = K.work(data, pid), k = 0, had = {};
+    var env = { notes: [], now: Date.now(), newId: rid, partName: partName,
+      trackName: function (n, inst) { return inst ? t("snd." + inst) : t("track.default", { n: n }); } };
+    data.clips.forEach(function (c) { had[c.id] = 1; });
+    chk.steps.forEach(function (x) { k += K.apply(w, x, env); });
+    var nc = w.data.clips.filter(function (c) { return c.p === pid && !had[c.id]; })[0];
+    if (!k || !nc) {
+      $("cp-said").textContent = env.notes.indexOf("maxTracks") >= 0 ? t("toast.maxTracks", { n: C.MAX_TRACKS }) : t(env.notes.indexOf("noBars") >= 0 ? "cp.noBars" : "cp.none");
+      return;
+    }
+    H.set(C.mergeStudio(data, w.data), true);
+    cp.last = { cid: nc.id, tid: nc.t };
+    $("cp-again").disabled = false;
+    var tr = C.find(data, "tracks", nc.t);
+    var from = env.notes.indexOf("composedSong") >= 0 ? t("cp.song") : env.notes.indexOf("composedKey") >= 0 && proj.key ? t("cp.key", { key: keyName(proj.key) }) : t("cp.c");
+    $("cp-said").textContent = t("cp.done", { name: tr ? tr.name : "", a: a, b: b }) + " " + from;
   }
   function tplItem(row, desc, acts) {
     var li = el("li", "row-item tpl-item");
@@ -5617,6 +5686,7 @@
   function mcVal(arg, v) {
     if (v === "") return arg === "what" ? t("mc.v.all") : t("mc.keep");
     if (arg === "inst") return t("snd." + v);
+    if (arg === "role") return t("cp.role." + v);
     if (arg === "fis" || arg === "fos") return t("fade." + v);
     if (/^#/.test(v)) return v;
     return t("mc.v." + v);
@@ -6984,6 +7054,7 @@
         });
       };
       assistP = (window.orosRecipes ? Promise.resolve() : load("../recipes/core.js"))
+        .then(function () { return window.StudioCompose ? null : load("compose.js"); })     // D12: the commands' composer
         .then(function () { return load("commands.js"); }).then(function () { return load("assist.js"); }).then(function () {
           if (!window.StudioAssist) throw new Error("assist");
           return window.StudioAssist;
@@ -9347,7 +9418,7 @@
                  ["loop-btn", "loop", "btn.loop"], ["zoom-in", "zin", "btn.zoomIn"], ["zoom-out", "zout", "btn.zoomOut"],
                  ["clip-close", "close", "btn.close"], ["proj-close", "close", "btn.close"], ["track-close", "close", "btn.close"],
                  ["export-close", "close", "btn.close"], ["more-close", "close", "btn.close"], ["fx-close", "close", "btn.close"], ["loud-close", "close", "btn.close"], ["book-close", "close", "btn.close"],
-                 ["add-close", "close", "btn.close"], ["mc-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
+                 ["add-close", "close", "btn.close"], ["mc-close", "close", "btn.close"], ["cp-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
                  ["tune-close", "close", "btn.close"]];
     icons.forEach(function (x) { $(x[0]).innerHTML = ICON[x[1]]; setLabel($(x[0]), t(x[2])); });
     var sig = $("sig-in");
@@ -9575,6 +9646,13 @@
     $("add-audio").addEventListener("click", function () { hideDlg("add-dlg"); edit(function () { addTrack(); }); });
     $("add-loops").addEventListener("click", function () { hideDlg("add-dlg"); Roll.toggleLoops(true); });
     $("add-close").addEventListener("click", function () { hideDlg("add-dlg"); });
+    // D12: compose a part
+    $("add-compose").addEventListener("click", function () { hideDlg("add-dlg"); openCompose(); });
+    $("cp-close").addEventListener("click", function () { hideDlg("cp-dlg"); });
+    $("cp-role").addEventListener("change", cpStyles);
+    $("cp-dens").addEventListener("input", function () { $("cp-dens-out").textContent = $("cp-dens").value; });
+    $("cp-go").addEventListener("click", function () { cpRun(false); });
+    $("cp-again").addEventListener("click", function () { cpRun(true); });
     Roll.wire();
     $("track-auto").addEventListener("click", function () { var id = dlgTrack; hideDlg("track-dlg"); prefs.auto[id] = true; savePrefs(); renderRows(); });
     $("export-close").addEventListener("click", function () { hideDlg("export-dlg"); });

@@ -307,6 +307,11 @@ Ein Buch ist eine Reihe von Kapiteln, und jedes Kapitel ist ein gewöhnliches St
 - `Makros` in der Transportleiste behält Reihen von Befehlen, die als ein Schritt laufen (ein Rückgängig nimmt alles zurück): REAPERs Custom Actions, Cubases Makros. `Neues Makro` entsteht Schritt für Schritt: wähle einen `Befehl` (Clips, Spuren, Effekte, Sends, Automation, eine neue Spur oder eine aus einer Vorlage, Projekt, Abschnitt, ein anderes Makro) und fülle nur aus, was sich ändern soll. `@sel` bei Spuren oder Clips meint, was beim Ausführen ausgewählt ist.
 - Der Assistent kann ein Makro ausführen und eine Spurvorlage per Name hinzufügen: sie stehen in der Übersicht des Songs.
 
+## Part komponieren
+- `Part komponieren…` in `Spur hinzufügen` schreibt eine neue Instrumentenspur, deren Noten dem Song folgen: seiner Tonart (die Schaltfläche `Tonart`), den Akkorden, die die anderen Instrumentenspuren dort spielen (spielt keine, eine Folge in der Tonart) und, beim Bass, den Schlägen der Bassdrum. Kein Modell und kein Netz: dieselben Einstellungen ergeben denselben Part.
+- Wähle den `Part` (Bass, Akkorde, Arpeggio, Melodie oder Schlagzeug), seinen `Stil`, die Takte (der Loop, wenn er an ist), `Lage` und `Dichte`. `Andere Version` schreibt ihn auf derselben Spur neu; jedes Mal ist ein Schritt Rückgängig. Das Ergebnis sind gewöhnliche Noten: ändere sie in der Pianorolle.
+- Der Assistent und Claude über Gate können dasselbe (`compose`) oder einen Part Note für Note schreiben (`part`).
+
 ## Tastenkürzel
 - [[Space]] Abspielen und Pause, [[R]] Aufnahme, [[L]] Loop, [[K]] Klick, [[M]] Marker an der Abspielposition, [[Home]] zurück zum Anfang. [[Space]] spielt auch bei offenem Effektfenster.
 - [[S]] Teilen, [[D]] Duplizieren, [[Delete]] ausgewählten Clip löschen, [[E]] oder [[Enter]] Noten eines MIDI-Clips bearbeiten, [[Esc]] Auswahl aufheben.

@@ -258,7 +258,7 @@ test("wiring: Studio loads the catalog on the first request and writes through i
 test("wiring: the Assistant reads Studio, and the card speaks of tracks and clips in EN, EL and DE", () => {
   assert.ok(!read("assistant/index.html").includes("../studio/"), "loaded on first use");
   const as = read("assistant/assistant.js");
-  assert.match(as, /studio: \["\.\.\/studio\/core\.js", "\.\.\/studio\/commands\.js"\]/);
+  assert.match(as, /studio: \["\.\.\/studio\/core\.js", "\.\.\/studio\/compose\.js", "\.\.\/studio\/commands\.js"\]/);   // D12: the composer before the commands
   assert.match(as, /studio: \{ mod: "StudioCommands", data: "oros-studio-data", prefs: "oros-studio-prefs", open: "cur", view: 1 \}/);
   assert.match(as, /s\.op === "remove" \|\| s\.op === "delpages" \|\| s\.op === "deltrack"/, "deleting tracks asks once more");
   assert.equal(C.EDIT_APP.studio.noun, "project");

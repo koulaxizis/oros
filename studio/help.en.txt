@@ -307,6 +307,11 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - `Macros` on the transport bar keeps rows of commands that run as one step (one Undo takes it all back): REAPER's custom actions, Cubase's macros. `New macro` builds one step by step: pick a `Command` (clips, tracks, effects, sends, automation, a new track or one from a template, project, section, another macro) and fill only what should change. `@sel` in tracks or clips means what is selected when it runs.
 - The Assistant can run a macro and add a track template by name: they are listed in the song's outline.
 
+## Compose a part
+- `Compose a part…` in `Add a track` writes a new instrument track whose notes follow the song: its key (the `Key` button), the chords the other instrument tracks play there (when none do, a progression in the key) and, for a bass, the kick drum's hits. No model and no network: the same settings give the same part.
+- Pick the `Part` (bass, chords, arpeggio, melody or drums), its `Style`, the bars (the loop when it is on), `Register` and `Density`. `Another version` writes it again on the same track; each is one step of Undo. The result is ordinary notes: change them in the piano roll.
+- The Assistant and Claude through Gate can do the same (`compose`), or write a part note by note (`part`).
+
 ## Keyboard shortcuts
 - [[Space]] play and pause, [[R]] record, [[L]] loop, [[K]] click, [[M]] marker at the playhead, [[Home]] back to the start. [[Space]] also plays while the effects window is open.
 - [[S]] split, [[D]] duplicate, [[Delete]] delete the selected clip, [[E]] or [[Enter]] edit the notes of a MIDI clip, [[Esc]] deselect.
