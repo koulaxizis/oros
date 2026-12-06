@@ -116,7 +116,7 @@
       "cp.from": "From bar", "cp.to": "to bar", "cp.dens": "Density", "cp.reg": "Register", "cp.reg.auto": "Usual", "cp.reg.low": "Low", "cp.reg.mid": "Middle", "cp.reg.high": "High", "cp.go": "Compose", "cp.again": "Another version",
       "cp.done": "Composed on {name}, bars {a}-{b}.", "cp.song": "It follows the chords the other tracks play.", "cp.key": "No other track plays chords there: it follows the key, {key}.", "cp.c": "No key and no chords there: it is in C major (set the song's key with the Key button).", "cp.noBars": "Those bars are not in the song.", "cp.none": "There was nothing to write in those bars.", "cp.load": "The composer did not load. Try again.",
       "mc.op.compose": "Compose a part", "mc.op.part": "Write a part", "mc.a.role": "part", "mc.a.style": "style", "mc.a.density": "density 1-5", "mc.a.register": "register", "mc.a.seed": "version", "mc.a.notes": "notes (pitch:beat:length)", "mc.v.bass": "bass", "mc.v.chords": "chords", "mc.v.arp": "arpeggio", "mc.v.melody": "melody", "mc.v.drums": "drums", "mc.v.low": "low", "mc.v.mid": "middle", "mc.v.high": "high",
-      "sa.btn": "Make a native instrument…", "sa.title": "Make a native instrument", "sa.hint": "orOS Bridge plays {name} note by note, with the sound you set in its window, and Studio keeps each note as a sample of a new instrument on your orOS disk. It then plays here with no bridge and no delay. The samples are yours, for your own use under the plugin's licence: orOS never shares them.", "sa.name": "Name", "sa.lo": "Lowest note", "sa.hi": "Highest note", "sa.step": "A note every", "sa.step1": "semitone", "sa.stepN": "{n} semitones", "sa.vel": "Velocity layers", "sa.hold": "Hold each note (s)", "sa.tail": "Release time (s)", "sa.est": "{n} notes, about {min} min, about {mb} MB on your disk.", "sa.stop": "Stop", "sa.go": "Sample", "sa.progress": "Sampling note {k} of {n}…", "sa.saving": "Saving the instrument…", "sa.done": "{name} is ready ({n} samples) and plays on this track; the plugin's slot is off. Undo puts the plugin back.", "sa.stopped": "Stopped. Nothing was saved.", "sa.silent": "The plugin made no sound. Choose a sound in its window (Effects › Window), then try again.", "sa.fail": "The sampling did not work. Try again.",
+      "sa.btn": "Make a native instrument…", "sa.what": "What to sample", "sa.what.cur": "The sound set in its window", "sa.what.all": "Every preset of the plugin", "sa.group": "Presets", "sa.allN": "All ({n})", "sa.noGroup": "Without a group", "sa.finding": "Asking the plugin for its presets…", "sa.none": "{name} shows no presets to other programs. Choose each sound in its window and sample it on its own.", "sa.oldBridge": "Every preset needs orOS Bridge 0.13.0 or newer. Update the bridge on this computer and try again.", "sa.estAll": "{p} presets, {n} notes each: at most {time}, about {size} on your disk. Each preset becomes its own instrument.", "sa.hours": "about {n} h", "sa.mins": "about {n} min", "sa.gb": "{n} GB", "sa.mb": "{n} MB", "sa.cont": "Continue ({k} of {n} done)", "sa.presetAt": "Preset {k} of {n}: {name}", "sa.noteAt": "(note {k} of {n})", "sa.allDone": "{n} instruments made from {name}; they are in your instruments.", "sa.left": "{n} presets made no sound or were refused and were left out.", "sa.paused": "Stopped: {k} of {n} presets are done. Continue picks up with the next one, also after closing Studio.", "sa.title": "Make a native instrument", "sa.hint": "orOS Bridge plays {name} note by note, with the sound you set in its window, and Studio keeps each note as a sample of a new instrument on your orOS disk. It then plays here with no bridge and no delay. The samples are yours, for your own use under the plugin's licence: orOS never shares them.", "sa.name": "Name", "sa.lo": "Lowest note", "sa.hi": "Highest note", "sa.step": "A note every", "sa.step1": "semitone", "sa.stepN": "{n} semitones", "sa.vel": "Velocity layers", "sa.hold": "Hold each note (s)", "sa.tail": "Release time (s)", "sa.est": "{n} notes, about {min} min, about {mb} MB on your disk.", "sa.stop": "Stop", "sa.go": "Sample", "sa.progress": "Sampling note {k} of {n}…", "sa.saving": "Saving the instrument…", "sa.done": "{name} is ready ({n} samples) and plays on this track; the plugin's slot is off. Undo puts the plugin back.", "sa.stopped": "Stopped. Nothing was saved.", "sa.silent": "The plugin made no sound. Choose a sound in its window (Effects › Window), then try again.", "sa.fail": "The sampling did not work. Try again.",
       "tp.saveTrack": "Save as track template…", "tp.saveProject": "Save as project template…", "tp.name": "Template name", "tp.fromTrack": "From a template",
       "tp.fromProject": "New from a template:", "tp.saved": "Template «{n}» saved.", "tp.added": "Tracks from «{n}» added.", "tp.made": "New project from «{n}».",
       "tp.tooBig": "This is too big for a template.", "tp.max": "At most {n} templates and macros.", "tp.deleted": "«{n}» deleted.", "tp.tracks": "Track templates",
@@ -566,7 +566,7 @@
       "cp.from": "Από το μέτρο", "cp.to": "έως το μέτρο", "cp.dens": "Πυκνότητα", "cp.reg": "Περιοχή", "cp.reg.auto": "Η συνηθισμένη", "cp.reg.low": "Χαμηλά", "cp.reg.mid": "Στη μέση", "cp.reg.high": "Ψηλά", "cp.go": "Σύνθεση", "cp.again": "Άλλη εκδοχή",
       "cp.done": "Γράφτηκε στο {name}, μέτρα {a}-{b}.", "cp.song": "Ακολουθεί τις συγχορδίες που παίζουν τα άλλα κανάλια.", "cp.key": "Κανένα άλλο κανάλι δεν παίζει συγχορδίες εκεί: ακολουθεί την τονικότητα, {key}.", "cp.c": "Δεν υπάρχει τονικότητα ούτε συγχορδίες εκεί: είναι σε Ντο μείζονα (όρισε την τονικότητα του τραγουδιού με το κουμπί Τονικότητα).", "cp.noBars": "Αυτά τα μέτρα δεν υπάρχουν στο τραγούδι.", "cp.none": "Δεν υπήρχε τίποτα να γραφτεί σε αυτά τα μέτρα.", "cp.load": "Ο συνθέτης δεν φορτώθηκε. Δοκίμασε ξανά.",
       "mc.op.compose": "Σύνθεση μέρους", "mc.op.part": "Γράψιμο μέρους", "mc.a.role": "μέρος", "mc.a.style": "ύφος", "mc.a.density": "πυκνότητα 1-5", "mc.a.register": "περιοχή", "mc.a.seed": "εκδοχή", "mc.a.notes": "νότες (τονικό ύψος:χτύπος:διάρκεια)", "mc.v.bass": "μπάσο", "mc.v.chords": "συγχορδίες", "mc.v.arp": "αρπέζ", "mc.v.melody": "μελωδία", "mc.v.drums": "ντραμς", "mc.v.low": "χαμηλά", "mc.v.mid": "στη μέση", "mc.v.high": "ψηλά",
-      "sa.btn": "Φτιάξε εγγενές όργανο…", "sa.title": "Φτιάξε εγγενές όργανο", "sa.hint": "Το orOS Bridge παίζει το {name} νότα νότα, με τον ήχο που ρύθμισες στο παράθυρό του, και το Studio κρατά κάθε νότα ως sample ενός νέου οργάνου στον δίσκο του orOS σου. Μετά παίζει εδώ χωρίς bridge και χωρίς καθυστέρηση. Τα samples είναι δικά σου, για δική σου χρήση σύμφωνα με την άδεια του plugin: το orOS δεν τα μοιράζεται ποτέ.", "sa.name": "Όνομα", "sa.lo": "Χαμηλότερη νότα", "sa.hi": "Ψηλότερη νότα", "sa.step": "Μία νότα κάθε", "sa.step1": "ημιτόνιο", "sa.stepN": "{n} ημιτόνια", "sa.vel": "Επίπεδα έντασης", "sa.hold": "Διάρκεια νότας (δ)", "sa.tail": "Χρόνος σβησίματος (δ)", "sa.est": "{n} νότες, περίπου {min} λεπτά, περίπου {mb} MB στον δίσκο σου.", "sa.stop": "Διακοπή", "sa.go": "Δειγματοληψία", "sa.progress": "Δειγματοληψία νότας {k} από {n}…", "sa.saving": "Αποθήκευση του οργάνου…", "sa.done": "Το {name} είναι έτοιμο ({n} samples) και παίζει σε αυτό το κανάλι· η θέση του plugin είναι κλειστή. Η Αναίρεση φέρνει πίσω το plugin.", "sa.stopped": "Σταμάτησε. Δεν αποθηκεύτηκε τίποτα.", "sa.silent": "Το plugin δεν έβγαλε ήχο. Διάλεξε έναν ήχο στο παράθυρό του (Εφέ › Παράθυρο) και δοκίμασε ξανά.", "sa.fail": "Η δειγματοληψία δεν πέτυχε. Δοκίμασε ξανά.",
+      "sa.btn": "Φτιάξε εγγενές όργανο…", "sa.what": "Τι θα δειγματοληφθεί", "sa.what.cur": "Ο ήχος που ρυθμίστηκε στο παράθυρό του", "sa.what.all": "Όλα τα presets του plugin", "sa.group": "Presets", "sa.allN": "Όλα ({n})", "sa.noGroup": "Χωρίς ομάδα", "sa.finding": "Ζητώ από το plugin τα presets του…", "sa.none": "Το {name} δεν δείχνει presets σε άλλα προγράμματα. Διάλεξε κάθε ήχο στο παράθυρό του και δειγματολήψέ τον χωριστά.", "sa.oldBridge": "Για όλα τα presets χρειάζεται orOS Bridge 0.13.0 ή νεότερο. Ενημέρωσε το bridge σε αυτόν τον υπολογιστή και δοκίμασε ξανά.", "sa.estAll": "{p} presets, {n} νότες το καθένα: το πολύ {time}, περίπου {size} στον δίσκο σου. Κάθε preset γίνεται δικό του όργανο.", "sa.hours": "περίπου {n} ώρες", "sa.mins": "περίπου {n} λεπτά", "sa.gb": "{n} GB", "sa.mb": "{n} MB", "sa.cont": "Συνέχεια ({k} από {n} έτοιμα)", "sa.presetAt": "Preset {k} από {n}: {name}", "sa.noteAt": "(νότα {k} από {n})", "sa.allDone": "Έγιναν {n} όργανα από το {name}· είναι στα όργανά σου.", "sa.left": "{n} presets δεν έβγαλαν ήχο ή δεν φορτώθηκαν και παραλείφθηκαν.", "sa.paused": "Σταμάτησε: {k} από {n} presets είναι έτοιμα. Η Συνέχεια ξεκινά από το επόμενο, και αφού κλείσεις το Studio.", "sa.title": "Φτιάξε εγγενές όργανο", "sa.hint": "Το orOS Bridge παίζει το {name} νότα νότα, με τον ήχο που ρύθμισες στο παράθυρό του, και το Studio κρατά κάθε νότα ως sample ενός νέου οργάνου στον δίσκο του orOS σου. Μετά παίζει εδώ χωρίς bridge και χωρίς καθυστέρηση. Τα samples είναι δικά σου, για δική σου χρήση σύμφωνα με την άδεια του plugin: το orOS δεν τα μοιράζεται ποτέ.", "sa.name": "Όνομα", "sa.lo": "Χαμηλότερη νότα", "sa.hi": "Ψηλότερη νότα", "sa.step": "Μία νότα κάθε", "sa.step1": "ημιτόνιο", "sa.stepN": "{n} ημιτόνια", "sa.vel": "Επίπεδα έντασης", "sa.hold": "Διάρκεια νότας (δ)", "sa.tail": "Χρόνος σβησίματος (δ)", "sa.est": "{n} νότες, περίπου {min} λεπτά, περίπου {mb} MB στον δίσκο σου.", "sa.stop": "Διακοπή", "sa.go": "Δειγματοληψία", "sa.progress": "Δειγματοληψία νότας {k} από {n}…", "sa.saving": "Αποθήκευση του οργάνου…", "sa.done": "Το {name} είναι έτοιμο ({n} samples) και παίζει σε αυτό το κανάλι· η θέση του plugin είναι κλειστή. Η Αναίρεση φέρνει πίσω το plugin.", "sa.stopped": "Σταμάτησε. Δεν αποθηκεύτηκε τίποτα.", "sa.silent": "Το plugin δεν έβγαλε ήχο. Διάλεξε έναν ήχο στο παράθυρό του (Εφέ › Παράθυρο) και δοκίμασε ξανά.", "sa.fail": "Η δειγματοληψία δεν πέτυχε. Δοκίμασε ξανά.",
       "tp.saveTrack": "Αποθήκευση ως πρότυπο καναλιού…", "tp.saveProject": "Αποθήκευση ως πρότυπο project…", "tp.name": "Όνομα προτύπου", "tp.fromTrack": "Από πρότυπο",
       "tp.fromProject": "Νέο από πρότυπο:", "tp.saved": "Το πρότυπο «{n}» αποθηκεύτηκε.", "tp.added": "Προστέθηκαν τα κανάλια του «{n}».", "tp.made": "Νέο project από το «{n}».",
       "tp.tooBig": "Είναι πολύ μεγάλο για πρότυπο.", "tp.max": "Το πολύ {n} πρότυπα και μακροεντολές.", "tp.deleted": "Το «{n}» διαγράφηκε.", "tp.tracks": "Πρότυπα καναλιών",
@@ -5861,10 +5861,132 @@
     var A = window.StudioAutosample;
     if (!A) return;
     var e = A.estimate(asItems(), asNum("as-hold", 0.2, 10, 2), asNum("as-tail", 0.2, 10, 3), BR_RATE);
+    if (asAll()) {
+      var k = asChosen().length, sec = e.seconds * k, mb = e.mb * k;
+      $("as-est").textContent = !asPresets ? "" : t("sa.estAll", { p: k, n: e.notes,
+        time: sec >= 3600 ? t("sa.hours", { n: numTxt(Math.round(sec / 360) / 10, 1) }) : t("sa.mins", { n: Math.max(1, Math.round(sec / 60)) }),
+        size: mb >= 1000 ? t("sa.gb", { n: numTxt(Math.round(mb / 100) / 10, 1) }) : t("sa.mb", { n: numTxt(mb, 0) }) });
+      return;
+    }
     $("as-est").textContent = t("sa.est", { n: e.notes, min: Math.max(1, Math.round(e.seconds / 60)), mb: numTxt(e.mb, 0) });
+  }
+  // ---- E9: every preset, unattended (orOS Bridge 0.13.0 lists and loads them) ----
+  // The job is kept on this device (localStorage, never synced) after every
+  // preset, so a stop, a closed bridge or a closed page continues where it was.
+  var AS_KEY = "oros-studio-asjob", asPresets = null, asPresetsOf = "", asWake = null;
+  function asAll() { return $("as-what").value === "all"; }
+  function asChosen() {
+    var g = $("as-group").value;
+    return (asPresets || []).filter(function (p) { return g === "*" || p.group === g; });
+  }
+  function asSaved() { try { var j = JSON.parse(localStorage.getItem(AS_KEY) || "null"); return j && j.p && Array.isArray(j.list) && Array.isArray(j.done) ? j : null; } catch (e) { return null; } }
+  function asKeep(j) { try { if (j) localStorage.setItem(AS_KEY, JSON.stringify(j)); else localStorage.removeItem(AS_KEY); } catch (e) {} }
+  function asWhat() {
+    var all = asAll();
+    $("as-name").hidden = $("as-name-l").hidden = all;
+    $("as-group").hidden = $("as-group-l").hidden = !all || !asPresets;
+    if (all) asFind(); else asEstimate();
+  }
+  function asFind() {
+    var A = window.StudioAutosample, tr = C.find(data, "tracks", asTid), b = asSlot(tr);
+    if (!A || !b) return;
+    if (asPresets && asPresetsOf === b.x.br.p) { asFill(); return; }
+    $("as-said").textContent = t("sa.finding");
+    $("as-go").disabled = true;
+    blBridge().then(function (BR) { return A.listPresets(BR, b.x.br.p, BR_RATE); }).then(function (list) {
+      $("as-go").disabled = false;
+      if (!list.length) { $("as-what").value = "cur"; asWhat(); $("as-said").textContent = t("sa.none", { name: b.x.br.n }); return; }
+      asPresets = list; asPresetsOf = b.x.br.p;
+      $("as-said").textContent = "";
+      asFill();
+    }, function (err) {
+      $("as-go").disabled = false;
+      $("as-what").value = "cur"; asWhat();
+      $("as-said").textContent = asErr(err, b);
+    });
+  }
+  function asFill() {
+    var A = window.StudioAutosample, sel = $("as-group"), v = sel.value || "*";
+    sel.innerHTML = "";
+    var add = function (val, txt) { var o = document.createElement("option"); o.value = val; o.textContent = txt; sel.appendChild(o); };
+    add("*", t("sa.allN", { n: asPresets.length }));
+    A.groups(asPresets).forEach(function (g) { add(g.group, (g.group || t("sa.noGroup")) + " (" + g.n + ")"); });
+    sel.value = sel.querySelector('option[value="' + (window.CSS && CSS.escape ? CSS.escape(v) : v) + '"]') ? v : "*";
+    $("as-group").hidden = $("as-group-l").hidden = false;
+    asEstimate();
+  }
+  function asErr(err, b) {
+    var m = err && err.message;
+    return m === "pair" ? t("bl.pair", { name: b.x.br.n }) : m === "unknown op" ? t("sa.oldBridge") : err && err.bridge ? t("bl.off", { name: b.x.br.n }) : t("sa.fail");
+  }
+  function asWakeOn() {
+    try { if (navigator.wakeLock && !asWake) navigator.wakeLock.request("screen").then(function (w) { asWake = w; w.addEventListener("release", function () { asWake = null; }); }, function () {}); } catch (e) {}
+  }
+  function asWakeOff() { try { if (asWake) asWake.release(); } catch (e) {} asWake = null; }
+  function asContinueBtn(b) {
+    var j = asSaved(), btn = $("as-cont");
+    btn.hidden = !(j && b && j.p === b.x.br.p);
+    if (!btn.hidden) btn.textContent = t("sa.cont", { k: j.done.length, n: j.list.length });
+  }
+  // job { p, n (plugin's name), kind, s: settings, list: [{ i, name, group }], done: [i], made, left: [{ i, name, why }] }
+  function runAllPresets(j) {
+    var A = window.StudioAutosample, tr = C.find(data, "tracks", asTid), b = asSlot(tr);
+    if (!A || !b || asJob || !j) return;
+    var job = { stop: false, all: true }, todo = j.list.filter(function (p) { return j.done.indexOf(p.i) < 0; }), kind = j.kind || instOf(tr);
+    var items = A.plan(j.s);
+    asJob = job;
+    asBusy(true);
+    asWakeOn();
+    $("as-cont").hidden = true;
+    $("as-said").textContent = t("bl.preparing");
+    var said = function () { $("as-said").textContent = t("sa.presetAt", { k: j.done.length + 1, n: j.list.length, name: j.cur || "" }); };
+    var mark = function (pr) { j.done.push(pr.i); j.cur = ""; asKeep(j); };
+    blBridge().then(function (BR) {
+      return A.runPresets(BR, { plugin: j.p, sr: BR_RATE, hold: j.s.hold, tail: j.s.tail, items: items, presets: todo, cancelled: function () { return job.stop; } }, {
+        preset: function (k, n, pr) { j.cur = pr.name; said(); },
+        note: function (k, n) { $("as-said").textContent = t("sa.presetAt", { k: j.done.length + 1, n: j.list.length, name: j.cur }) + " " + t("sa.noteAt", { k: k, n: n }); },
+        save: function (pr, r) {
+          var files = r.notes.map(function (q) {
+            var it = q.item;
+            return { name: "n" + it.key + "-v" + it.vel + ".wav", blob: new Blob([C.wavBytes(q.chans, BR_RATE, 24)], { type: "audio/wav" }), it: it };
+          });
+          var nm = A.presetName(j.n, pr);
+          var text = A.sfz(nm, files.map(function (f) { return Object.assign({ file: f.name }, f.it); }));
+          return SND.save(nm, kind, text, files.map(function (f) { return { name: f.name, blob: f.blob }; })).then(function (e) {
+            if (!e) throw new Error("save");
+            j.made = (j.made | 0) + 1;
+            mark(pr);
+          });
+        },
+        skip: function (pr, why) { j.left = (j.left || []).concat([{ i: pr.i, name: pr.name, why: why }]).slice(-200); mark(pr); }
+      });
+    }).then(function () {
+      asJob = null; asBusy(false); asWakeOff();
+      asKeep(null);
+      var left = (j.left || []).length, msg = t("sa.allDone", { n: j.made | 0, name: j.n }) + (left ? " " + t("sa.left", { n: left }) : "");
+      $("as-said").textContent = msg;
+      showToast(msg);
+      renderTrackDlgIfOpen();
+    }, function (err) {
+      var was = job.stop;
+      asJob = null; asBusy(false); asWakeOff();
+      asKeep(j);
+      asContinueBtn(b);
+      $("as-said").textContent = (was ? "" : asErr(err, b) + " ") + t("sa.paused", { k: j.done.length, n: j.list.length });
+    });
+  }
+  function startAllPresets() {
+    var tr = C.find(data, "tracks", asTid), b = asSlot(tr), list = asChosen();
+    if (!b || !list.length) return;
+    var j = { p: b.x.br.p, n: b.x.br.n || tr.name, kind: instOf(tr), list: list, done: [], made: 0, left: [],
+              s: { lo: +$("as-lo").value, hi: +$("as-hi").value, step: +$("as-step").value, layers: +$("as-vel").value,
+                   hold: asNum("as-hold", 0.2, 10, 2), tail: asNum("as-tail", 0.2, 10, 3) } };
+    asKeep(j);
+    runAllPresets(j);
   }
   function openAutosample() {
     var tr = C.find(data, "tracks", dlgTrack), b = asSlot(tr);
+    if (asJob && asJob.all) { hideDlg("track-dlg"); showDlg("as-dlg"); return; }   // the presets being sampled
     if (!b) return;
     if (!fsApi()) { showToast(t("smp.noDisk")); return; }
     lazyScript("autosample.js", "StudioAutosample").then(function () {
@@ -5882,15 +6004,19 @@
       $("as-name").value = C.clipLine(b.x.br.n || tr.name, 60);
       $("as-hint").textContent = t("sa.hint", { name: b.x.br.n || "" });
       $("as-said").textContent = "";
+      $("as-what").value = "cur";
+      $("as-group").innerHTML = "";
       asBusy(false);
-      asEstimate();
+      asWhat();
+      asContinueBtn(b);
       hideDlg("track-dlg");
       showDlg("as-dlg");
     }, function () { showToast(t("sa.fail")); });
   }
   function asBusy(on) {
     $("as-go").hidden = on; $("as-stop").hidden = !on;
-    ["as-name", "as-lo", "as-hi", "as-step", "as-vel", "as-hold", "as-tail"].forEach(function (id) { $(id).disabled = on; });
+    ["as-what", "as-group", "as-name", "as-lo", "as-hi", "as-step", "as-vel", "as-hold", "as-tail"].forEach(function (id) { $(id).disabled = on; });
+    if (on) $("as-cont").hidden = true;
   }
   function runAutosample() {
     var A = window.StudioAutosample, tr = C.find(data, "tracks", asTid), b = asSlot(tr);
@@ -9695,9 +9821,13 @@
     $("track-sf2").addEventListener("click", function () { var f = $("sf2-file"); f.value = ""; f.click(); });
     // E8: sample a plugin of this computer
     $("track-as").addEventListener("click", openAutosample);
-    $("as-go").addEventListener("click", runAutosample);
+    $("as-go").addEventListener("click", function () { if (asAll()) startAllPresets(); else runAutosample(); });
+    $("as-cont").addEventListener("click", function () { var j = asSaved(); if (j) runAllPresets(j); });
+    $("as-what").addEventListener("change", asWhat);
+    $("as-group").addEventListener("change", asEstimate);
+    document.addEventListener("visibilitychange", function () { if (asJob && !asWake && document.visibilityState === "visible") asWakeOn(); });
     $("as-stop").addEventListener("click", function () { if (asJob) asJob.stop = true; });
-    $("as-close").addEventListener("click", function () { if (asJob) asJob.stop = true; hideDlg("as-dlg"); });
+    $("as-close").addEventListener("click", function () { if (asJob && !asJob.all) asJob.stop = true; hideDlg("as-dlg"); });   // every preset goes on with the window closed
     ["as-lo", "as-hi", "as-step", "as-vel", "as-hold", "as-tail"].forEach(function (id) { $(id).addEventListener("change", asEstimate); });
     $("sf2-file").addEventListener("change", function () { importSf2($("sf2-file").files[0], dlgTrack); });
     $("sf2-go").addEventListener("click", goSf2);
