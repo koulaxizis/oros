@@ -60,7 +60,8 @@
 //   the source from off at r), pp 1 (preserve pitch when r is not 1),
 //   st (semitones -24..24), lp 1 (the source loops), rv 1 (reversed),
 //   pan, fis/fos (fade shapes: lin | exp | log | s), fx (take FX: a
-//   chain of at most 8, after the clip's gain), grp (a group id).
+//   chain of at most 8, after the clip's gain), grp (a group id),
+//   ln (1..16: the clip lies in that take lane and does not play; E1).
 //   projects: tm (tempo map [{ t, bpm, sig? }], the first at 0; bpm
 //   stays its first tempo), rg (regions [{ a, b, n }]), fn. Markers are
 //   project.mk as podcast.js keeps them ([{ id, t, n }]).
@@ -223,7 +224,7 @@
                     "bus", "par", "snd", "ph", "w", "rgb", "fn"]),
     sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn"]),
     clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
-                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft"])
+                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln"])
   };
   var TOP_KEYS = keySet(["ver", "projects", "tracks", "sources", "clips", "tombs", "books"]);
   // A row of a list this version does not know, or null.
@@ -1002,6 +1003,7 @@
     var tfx = normFx(x.fx, MAX_TAKE_FX);
     if (tfx.length) o.fx = tfx;
     if (typeof x.grp === "string" && GRP_RE.test(x.grp)) o.grp = x.grp;
+    if (isNum(x.ln) && x.ln === Math.round(x.ln) && x.ln >= 1 && x.ln <= MAX_TAKES) o.ln = x.ln;   // E1: a take lane
     return keepExtras(o, x, KNOWN.clips);
   }
   // A MIDI clip at another tempo: everything scaled by r (old bpm / new bpm),
@@ -1146,9 +1148,16 @@
   function tracksOf(dat, pid) {
     return ofProject(dat, "tracks", pid).sort(function (x, y) { return x.ord - y.ord || cmpStr(x.id, y.id); });
   }
+  // The clips that play on a track (take lanes left out, STUDIO-DAW E1).
+  function byAt(x, y) { return x.at - y.at || cmpStr(x.id, y.id); }
   function clipsOfTrack(dat, tid) {
-    return dat.clips.filter(function (c) { return c.t === tid; }).sort(function (x, y) { return x.at - y.at || cmpStr(x.id, y.id); });
+    return dat.clips.filter(function (c) { return c.t === tid && !isTake(c); }).sort(byAt);
   }
+  // E1: the clips of a track's take lanes, and every clip of it.
+  function takesOfTrack(dat, tid) {
+    return dat.clips.filter(function (c) { return c.t === tid && isTake(c); }).sort(function (x, y) { return x.ln - y.ln || byAt(x, y); });
+  }
+  function allClipsOfTrack(dat, tid) { return dat.clips.filter(function (c) { return c.t === tid; }).sort(byAt); }
   function newestFirst(list) {
     return list.slice().sort(function (x, y) { return y.m - x.m || cmpStr(x.id, y.id); });
   }
@@ -1339,6 +1348,83 @@
     }
     return [left, right];
   }
+  // ---------- Takes and comping (STUDIO-DAW E1) ----------
+  // A clip with ln (1..MAX_TAKES) lies in a take lane under its track and
+  // does not play; the clips without ln are the track's comp, which plays.
+  // Comping copies a stretch of a take into the comp: the comp's clips are
+  // cut there and the take's piece goes in, crossfaded over COMP_XF on
+  // each side where both have sound.
+  var MAX_TAKES = 16, COMP_XF = 0.005, MIN_ROUND = 1;
+  function isTake(c) { return !!c && c.ln >= 1; }
+  function laneNums(list) {
+    var seen = {}, out = [];
+    list.forEach(function (c) { if (isTake(c) && !seen[c.ln]) { seen[c.ln] = 1; out.push(c.ln); } });
+    return out.sort(function (a, b) { return a - b; });
+  }
+  // The comp's clips after a..b is cut out: { put: [copies], del: [ids] }.
+  function cutRange(main, a, b, newId) {
+    var put = [], del = [];
+    main.forEach(function (c) {
+      var e = clipEnd(c);
+      if (c.at >= b - 1e-9 || e <= a + 1e-9) return;
+      var keepL = c.at < a - MIN_LEN, keepR = e > b + MIN_LEN;
+      if (!keepL && !keepR) { del.push(c.id); return; }
+      if (keepL && keepR) {
+        put.push(trimEnd(c, a, 0));
+        var r = trimStart(c, b, 0); r.id = newId(); delete r.grp;
+        put.push(r);
+        return;
+      }
+      put.push(keepL ? trimEnd(c, a, 0) : trimStart(c, b, 0));
+    });
+    return { put: put, del: del };
+  }
+  // Comp a..b of the take clip `tk` into `main` (the track's comp clips).
+  // null when the take has nothing there.
+  function compTake(main, tk, a, b, newId) {
+    a = Math.max(a, tk.at); b = Math.min(b, clipEnd(tk));
+    if (!(b - a >= MIN_LEN)) return null;
+    var x = b - a > 4 * COMP_XF ? COMP_XF : 0;
+    var pa = Math.max(tk.at, a - x), pb = Math.min(clipEnd(tk), b + x);
+    var cut = cutRange(main.filter(function (c) { return !isTake(c); }), a + x, b - x, newId);
+    var piece = Object.assign({}, tk);
+    if (pa > tk.at + 1e-9) piece = trimStart(piece, pa, 0);
+    if (pb < clipEnd(tk) - 1e-9) piece = trimEnd(piece, pb, 0);
+    piece.id = newId(); delete piece.ln; delete piece.grp;
+    if (pa > tk.at + 1e-9) piece.fi = 0;
+    if (pb < clipEnd(tk) - 1e-9) piece.fo = 0;
+    var ps = piece.at, pe = clipEnd(piece);
+    cut.put = cut.put.map(function (c) {
+      var n = Object.assign({}, c);
+      if (c.at < ps && clipEnd(c) > ps) { var ov = round(clipEnd(c) - ps, 4); n.fo = ov; piece.fi = Math.max(piece.fi, ov); }
+      if (c.at > ps && c.at < pe) { var ov2 = round(pe - c.at, 4); n.fi = ov2; piece.fo = Math.max(piece.fo, ov2); }
+      return fitFades(n);
+    });
+    cut.put.push(fitFades(piece));
+    return cut;
+  }
+  // A take recorded while the loop played, cut into one clip per round:
+  // the first from where it started to the loop's end, then a..b each
+  // time round (a last part shorter than MIN_ROUND seconds is dropped
+  // unless it is all there is). Copies without ids.
+  function loopRounds(c, a, b) {
+    var L = b - a, e = clipEnd(c);
+    if (!(L >= MIN_LEN) || c.at >= b - MIN_LEN || e <= b + MIN_ROUND) return [c];
+    var out = [Object.assign({}, c, { len: round(b - c.at, 6), fo: 0 })], o = b - c.at;
+    while (o < c.len - MIN_LEN) {
+      var len = Math.min(L, c.len - o);
+      if (len < MIN_ROUND && out.length) break;
+      out.push(Object.assign({}, c, { at: round(a, 6), off: round(c.off + o * clipRate(c), 6), len: round(len, 6), fi: 0, fo: 0 }));
+      o += L;
+    }
+    return out;
+  }
+  // Which round goes into the comp: the last whole one.
+  function compRound(rounds, a, b) {
+    for (var i = rounds.length - 1; i >= 0; i--) if (Math.abs(rounds[i].len - (b - a)) < 1e-3 || rounds.length === 1) return i;
+    return rounds.length - 1;
+  }
+
   // ---------- Editing (STUDIO-DAW D6) ----------
   // Auto-crossfade: where a clip of `moved` overlaps another clip of the
   // same track, the earlier one fades out and the later one fades in over
@@ -1728,6 +1814,9 @@
     // STUDIO-DAW D7
     BACKUP_ROOT: BACKUP_ROOT, BACKUP_KEEP: BACKUP_KEEP, BACKUP_RE: BACKUP_RE, backupDir: backupDir, backupName: backupName,
     backupBody: backupBody, parseBackup: parseBackup, backupsToDrop: backupsToDrop,
+    // STUDIO-DAW E1
+    MAX_TAKES: MAX_TAKES, COMP_XF: COMP_XF, MIN_ROUND: MIN_ROUND, isTake: isTake, laneNums: laneNums, takesOfTrack: takesOfTrack,
+    allClipsOfTrack: allClipsOfTrack, cutRange: cutRange, compTake: compTake, loopRounds: loopRounds, compRound: compRound,
     MAX_TN: MAX_TN, normTn: normTn, KEY_SCALES: KEY_SCALES, normKey: normKey, KEYED_FX: KEYED_FX, keyParams: keyParams, followKey: followKey
   };
   if (typeof module === "object" && module.exports) module.exports = api;

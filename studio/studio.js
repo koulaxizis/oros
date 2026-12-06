@@ -100,6 +100,7 @@
       "sb.title": "Backups", "sb.hint": "While you work, Studio keeps a copy of the song every 5 minutes on the orOS disk (Studio/backups), the newest 20. The sound files stay where they are. Restore puts the song back as it was then; Undo takes it back.", "sb.open": "Backups of this song…", "sb.none": "No backups of this song yet.", "sb.now": "Back up now", "sb.restore": "Restore", "sb.restored": "The song is back as it was then.", "sb.saved": "Backed up.", "sb.bad": "That backup could not be read.",
       "tc.btn": "Changes", "tc.title": "Tempo changes and regions", "tc.sec": "Tempo changes", "tc.start": "Start", "tc.row": "Bar {n} · {t}", "tc.add": "Add a change at the playhead", "tc.rm": "Remove this tempo change", "tc.at": "{t}: {bpm} BPM, {sig}/4", "tc.hint": "A change starts at the bar the playhead is in. The ruler, the grid, Snap, the click and the bar count follow every change; MIDI and clips that follow the tempo keep the song's first tempo.", "tc.dup": "There is a change at this bar already. Move the playhead to another bar.", "tc.max": "At most {n}.",
       "bl.live": "Plays live through orOS Bridge: what you change in its window is heard about a third of a second later. Export renders it the same way.", "bl.hint": "Plays live through orOS Bridge on this computer while the song plays and on Export. Without the bridge it is skipped and the rest of the chain plays.", "bl.second": "Only the first plugin of this computer in a chain plays live; this one is skipped.", "bl.added": "{name} is in the track's effects and plays live through orOS Bridge.", "bl.frozen": "This is a frozen track: add the plugin to the track it was frozen from.", "bl.instAudio": "An instrument plugin plays the notes of an instrument track.", "bl.failed": "{name} stopped answering. The song goes on without it; press Play again to try once more.", "bl.pair": "Pair orOS Bridge first (a track's ⋮ › Plugin on this computer): {name} is skipped until then.", "bl.off": "orOS Bridge is not running on this computer: {name} is skipped.", "bl.offExport": "orOS Bridge is not running: the export skips the plugins of this computer.", "bl.preparing": "Preparing the plugins of this computer…", "br.live": "Add to the effects (live)", "fx.brCat": "orOS Bridge", "fx.brWin": "Window",
+      "tl.show": "Take lanes ({n})", "tl.n": "Take {n}", "tl.useAll": "Use all of take {n}", "tl.del": "Delete take {n}", "tl.lane": "Take {n} of {name}: drag across it to use that stretch, click a clip to use all of it", "tl.clip": "Take {a} – {b}: Enter uses it", "tl.comped": "Take {n} plays from {a} to {b}", "tl.deleted": "Take deleted", "tl.rounds": "{n} takes on {name}: the last plays, the others wait in the take lanes", "tl.full": "A track holds {n} take lanes: the first rounds were left out",
       "rg.sec": "Regions", "rg.add": "Add the loop range as a region", "rg.none": "No regions yet. Drag a loop range on the ruler and add it here (without one, the four bars from the playhead).", "rg.name": "Region name", "rg.def": "Region {n}", "rg.loop": "Loop", "rg.export": "Export…", "rg.rm": "Remove this region", "rg.dup": "That region is there already.", "export.region": "The region «{n}»: {a} to {b}.",
       "st.btn": "Stems…", "st.title": "Stems", "st.hint": "Each picked track or folder as its own file, all the same length, so they line up from the same start. With effects each plays through its folders and the master, as in the mix; sends go to their own stems.", "st.fxLbl": "Effects", "st.fx": "With effects", "st.dry": "Without effects", "st.go": "Export the stems", "st.fmt": "WAV, {bits}-bit, {rate} kHz (as in Export).", "st.busy": "Stem {i} of {n}…", "st.done": "{n} stems saved in Files: {path}", "st.none": "Pick at least one track.", "st.long": "Stems are made for songs up to an hour long.",
       "mx.title": "Mixer", "mx.dock": "Under the tracks", "mx.full": "Full window", "mx.out": "Plays to", "mx.folder": "Folder", "mx.folderL": "Folder (other tracks can play into it)",
@@ -209,7 +210,7 @@
       "rpp.r.fxmax": "effects past the limit of a chain", "rpp.r.state": "an effect whose settings could not be read (defaults used)",
       "rpp.r.param": "an effect setting Studio does not know", "rpp.r.env": "automation of a setting Studio does not know",
       "rpp.r.abspath": "a media file outside the project folder", "rpp.r.nobase": "media not found: open the project from its orOS Drive folder in Files",
-      "rpp.r.outside": "a media file outside orOS Drive", "rpp.r.muted": "a muted item (left out)", "rpp.r.takes": "an item with several takes (the active one used)",
+      "rpp.r.outside": "a media file outside orOS Drive", "rpp.r.muted": "a muted item (left out)", "rpp.r.takes": "an item with MIDI takes or more than 16 (the active one used)",
       "rpp.r.nosource": "an item without a source", "rpp.r.section": "a section of a source (the whole file used)", "rpp.r.srckind": "a source kind Studio cannot play",
       "rpp.r.notes": "a MIDI item with more notes than a clip holds", "rpp.r.chanmode": "an item playing one channel (both used)",
       "rpp.r.mainsend": "a track that does not play to its folder or the master (it does in Studio)", "rpp.r.trackenv": "a track volume, pan or mute envelope (left out)",
@@ -504,6 +505,7 @@
       "sb.title": "Αντίγραφα ασφαλείας", "sb.hint": "Όσο δουλεύεις, το Studio κρατά ένα αντίγραφο του τραγουδιού κάθε 5 λεπτά στον δίσκο του orOS (Studio/backups), τα 20 πιο πρόσφατα. Τα αρχεία ήχου μένουν εκεί που είναι. Η Επαναφορά φέρνει το τραγούδι όπως ήταν τότε· η Αναίρεση το γυρνά πίσω.", "sb.open": "Αντίγραφα αυτού του τραγουδιού…", "sb.none": "Δεν υπάρχουν ακόμη αντίγραφα αυτού του τραγουδιού.", "sb.now": "Αντίγραφο τώρα", "sb.restore": "Επαναφορά", "sb.restored": "Το τραγούδι είναι όπως ήταν τότε.", "sb.saved": "Το αντίγραφο έγινε.", "sb.bad": "Αυτό το αντίγραφο δεν διαβάστηκε.",
       "tc.btn": "Αλλαγές", "tc.title": "Αλλαγές τέμπο και περιοχές", "tc.sec": "Αλλαγές τέμπο", "tc.start": "Αρχή", "tc.row": "Μέτρο {n} · {t}", "tc.add": "Πρόσθεσε αλλαγή στη θέση αναπαραγωγής", "tc.rm": "Αφαίρεσε αυτή την αλλαγή τέμπο", "tc.at": "{t}: {bpm} BPM, {sig}/4", "tc.hint": "Μια αλλαγή ξεκινά στο μέτρο όπου βρίσκεται η θέση αναπαραγωγής. Ο χάρακας, το πλέγμα, το Snap, ο μετρονόμος και η μέτρηση των μέτρων ακολουθούν κάθε αλλαγή· το MIDI και τα clips που ακολουθούν το τέμπο κρατούν το πρώτο τέμπο του τραγουδιού.", "tc.dup": "Υπάρχει ήδη αλλαγή σε αυτό το μέτρο. Πήγαινε τη θέση αναπαραγωγής σε άλλο μέτρο.", "tc.max": "Το πολύ {n}.",
       "bl.live": "Παίζει ζωντανά μέσω του orOS Bridge: ό,τι αλλάζεις στο παράθυρό του ακούγεται περίπου ένα τρίτο του δευτερολέπτου αργότερα. Η Εξαγωγή το περνά με τον ίδιο τρόπο.", "bl.hint": "Παίζει ζωντανά μέσω του orOS Bridge σε αυτόν τον υπολογιστή όσο παίζει το τραγούδι και στην Εξαγωγή. Χωρίς το bridge παραλείπεται και παίζει η υπόλοιπη αλυσίδα.", "bl.second": "Μόνο το πρώτο plugin αυτού του υπολογιστή σε μια αλυσίδα παίζει ζωντανά· αυτό παραλείπεται.", "bl.added": "Το {name} μπήκε στα εφέ του καναλιού και παίζει ζωντανά μέσω του orOS Bridge.", "bl.frozen": "Αυτό είναι παγωμένο κανάλι: πρόσθεσε το plugin στο κανάλι από το οποίο πάγωσε.", "bl.instAudio": "Ένα plugin οργάνου παίζει τις νότες ενός καναλιού οργάνου.", "bl.failed": "Το {name} σταμάτησε να απαντά. Το τραγούδι συνεχίζει χωρίς αυτό· πάτα ξανά Αναπαραγωγή για να ξαναδοκιμάσεις.", "bl.pair": "Σύνδεσε πρώτα το orOS Bridge (⋮ ενός καναλιού › Plugin σε αυτόν τον υπολογιστή): ως τότε το {name} παραλείπεται.", "bl.off": "Το orOS Bridge δεν τρέχει σε αυτόν τον υπολογιστή: το {name} παραλείπεται.", "bl.offExport": "Το orOS Bridge δεν τρέχει: η εξαγωγή παραλείπει τα plugins αυτού του υπολογιστή.", "bl.preparing": "Ετοιμάζονται τα plugins αυτού του υπολογιστή…", "br.live": "Πρόσθεσε στα εφέ (ζωντανά)", "fx.brCat": "orOS Bridge", "fx.brWin": "Παράθυρο",
+      "tl.show": "Λωρίδες λήψεων ({n})", "tl.n": "Λήψη {n}", "tl.useAll": "Όλη η λήψη {n}", "tl.del": "Διαγραφή λήψης {n}", "tl.lane": "Λήψη {n} του {name}: σύρε πάνω της για να μπει εκείνο το κομμάτι, πάτησε ένα clip για να μπει όλο", "tl.clip": "Λήψη {a} – {b}: το Enter τη βάζει", "tl.comped": "Η λήψη {n} παίζει από {a} έως {b}", "tl.deleted": "Η λήψη διαγράφηκε", "tl.rounds": "{n} λήψεις στο {name}: παίζει η τελευταία, οι άλλες περιμένουν στις λωρίδες λήψεων", "tl.full": "Ένα κανάλι χωρά {n} λωρίδες λήψεων: οι πρώτοι γύροι έμειναν έξω",
       "rg.sec": "Περιοχές", "rg.add": "Πρόσθεσε το εύρος του loop ως περιοχή", "rg.none": "Δεν υπάρχουν ακόμη περιοχές. Σύρε ένα εύρος loop στον χάρακα και πρόσθεσέ το εδώ (χωρίς αυτό, τα τέσσερα μέτρα από τη θέση αναπαραγωγής).", "rg.name": "Όνομα περιοχής", "rg.def": "Περιοχή {n}", "rg.loop": "Loop", "rg.export": "Εξαγωγή…", "rg.rm": "Αφαίρεσε αυτή την περιοχή", "rg.dup": "Αυτή η περιοχή υπάρχει ήδη.", "export.region": "Η περιοχή «{n}»: από {a} έως {b}.",
       "st.btn": "Stems…", "st.title": "Stems", "st.hint": "Κάθε επιλεγμένο κανάλι ή φάκελος σε δικό του αρχείο, όλα στο ίδιο μήκος, ώστε να ταιριάζουν από την ίδια αρχή. Με εφέ το καθένα παίζει μέσα από τους φακέλους του και το master, όπως στη μίξη· τα sends πάνε στα δικά τους stems.", "st.fxLbl": "Εφέ", "st.fx": "Με εφέ", "st.dry": "Χωρίς εφέ", "st.go": "Εξαγωγή των stems", "st.fmt": "WAV, {bits}-bit, {rate} kHz (όπως στην Εξαγωγή).", "st.busy": "Stem {i} από {n}…", "st.done": "{n} stems αποθηκεύτηκαν στα Αρχεία: {path}", "st.none": "Διάλεξε τουλάχιστον ένα κανάλι.", "st.long": "Τα stems γίνονται για τραγούδια έως μία ώρα.",
       "mx.title": "Κονσόλα μίξης", "mx.dock": "Κάτω από τα κανάλια", "mx.full": "Όλο το παράθυρο", "mx.out": "Παίζει προς", "mx.folder": "Φάκελος", "mx.folderL": "Φάκελος (άλλα κανάλια παίζουν μέσα του)",
@@ -619,7 +621,7 @@
       "rpp.r.fxmax": "εφέ πέρα από το όριο μιας αλυσίδας", "rpp.r.state": "εφέ με ρυθμίσεις που δεν διαβάστηκαν (μπήκαν οι αρχικές)",
       "rpp.r.param": "ρύθμιση εφέ που δεν ξέρει το Studio", "rpp.r.env": "αυτοματισμός ρύθμισης που δεν ξέρει το Studio",
       "rpp.r.abspath": "αρχείο ήχου έξω από τον φάκελο του έργου", "rpp.r.nobase": "δεν βρέθηκαν οι ήχοι: άνοιξε το έργο από τον φάκελό του στο orOS Drive, στα Αρχεία",
-      "rpp.r.outside": "αρχείο ήχου έξω από το orOS Drive", "rpp.r.muted": "item σε σίγαση (έμεινε έξω)", "rpp.r.takes": "item με πολλά takes (μπήκε το ενεργό)",
+      "rpp.r.outside": "αρχείο ήχου έξω από το orOS Drive", "rpp.r.muted": "item σε σίγαση (έμεινε έξω)", "rpp.r.takes": "item με takes MIDI ή πάνω από 16 (μπήκε το ενεργό)",
       "rpp.r.nosource": "item χωρίς πηγή", "rpp.r.section": "κομμάτι πηγής (μπήκε όλο το αρχείο)", "rpp.r.srckind": "πηγή που δεν παίζει το Studio",
       "rpp.r.notes": "item MIDI με περισσότερες νότες από όσες χωράει ένα clip", "rpp.r.chanmode": "item που παίζει ένα κανάλι (παίζουν και τα δύο)",
       "rpp.r.mainsend": "κανάλι που δεν παίζει στον φάκελο ή στο master (στο Studio παίζει)", "rpp.r.trackenv": "αυτοματισμός έντασης, pan ή σίγασης καναλιού (έμεινε έξω)",
@@ -1058,6 +1060,7 @@
       kbps: [64, 96, 112, 128, 192, 320].indexOf(p.kbps) >= 0 ? p.kbps : 192,
       okbps: [96, 128, 160, 256].indexOf(p.okbps) >= 0 ? p.okbps : 160,
       auto: idMap(p.auto, function (v) { return v === true; }),
+      takes: idMap(p.takes, function (v) { return v === true; }),        // E1: take lanes shown under the track
       autoSel: idMap(p.autoSel, function (v) { return typeof v === "string" && v.length <= 40; }),
       midi: p.midi === true,
       snd: window.StudioMidi && window.StudioMidi.PRESETS[p.snd] ? p.snd : "piano",
@@ -1109,6 +1112,13 @@
   function tracks() { return proj ? C.tracksOf(data, proj.id) : []; }
   function clipsOf(tid) { return C.clipsOfTrack(data, tid); }
   function projClips() {
+    if (!proj) return [];
+    var ids = {};
+    tracks().forEach(function (tr) { ids[tr.id] = true; });
+    return data.clips.filter(function (c) { return c.p === proj.id && ids[c.t] && !C.isTake(c); });
+  }
+  // E1: with the clips of the take lanes (counts, sources in use, renames)
+  function allClips() {
     if (!proj) return [];
     var ids = {};
     tracks().forEach(function (tr) { ids[tr.id] = true; });
@@ -1397,7 +1407,7 @@
     var tr = C.find(data, "tracks", tid);
     if (!tr) return;
     edit(function () {
-      clipsOf(tid).forEach(function (c) { remove("clips", c.id); });
+      C.allClipsOfTrack(data, tid).forEach(function (c) { remove("clips", c.id); });
       remove("tracks", tid);
       fixSelection();
     });
@@ -1440,10 +1450,10 @@
     var f = function (items) { return C.followKey(items, oldKey, key); }, mf = f(proj.fx);
     if (mf !== proj.fx) put("projects", Object.assign({}, proj, { fx: mf }));
     tracks().forEach(function (tr) { var n = f(tr.fx); if (n !== tr.fx) put("tracks", Object.assign({}, tr, { fx: n })); });
-    projClips().forEach(function (c) { if (!c.fx) return; var n = f(c.fx); if (n !== c.fx) put("clips", Object.assign({}, c, { fx: n })); });
+    allClips().forEach(function (c) { if (!c.fx) return; var n = f(c.fx); if (n !== c.fx) put("clips", Object.assign({}, c, { fx: n })); });
   }
   function retimeMidi(r) {
-    projClips().forEach(function (c) {
+    allClips().forEach(function (c) {
       if (!C.followsTempo(c)) return;
       var n = C.retimeClip(c, r), src = C.isMidi(n) ? null : sourceOf(n.s);
       put("clips", src && n.lp !== 1 ? C.trimEnd(n, C.clipEnd(n), src.dur) : n);
@@ -1755,6 +1765,8 @@
       btns.appendChild(fxBtn("ms fx", tr.fx, t("fx.open") + ": " + tr.name, function () { FX.open(tr.id); }));
       var au = toggleBtn("ms au" + ((tr.auto || []).length ? " has" : ""), t("au.btn"), !!prefs.auto[tr.id], t("au.show") + ": " + tr.name, function () { toggleAuto(tr.id); });
       btns.appendChild(au);
+      var nTk = C.laneNums(C.takesOfTrack(data, tr.id)).length;        // E1: the take lanes, when it has any
+      if (nTk) btns.appendChild(toggleBtn("ms tk", String(nTk), !!prefs.takes[tr.id], t("tl.show", { n: nTk }) + ": " + tr.name, function () { toggleTakes(tr.id); }));
       head.appendChild(btns);
       var vol = el("input", "h-vol"), volAuto = !!C.activeLane(tr, "vol");
       vol.type = "range"; vol.min = String(C.VOL_MIN); vol.max = String(C.VOL_MAX); vol.step = "0.5"; vol.value = String(tr.vol);
@@ -1772,6 +1784,7 @@
       lane.setAttribute("data-t", tr.id);
       row.appendChild(lane);
       host.appendChild(row);
+      if (prefs.takes[tr.id]) takeRows(tr).forEach(function (r) { host.appendChild(r); });
       if (prefs.auto[tr.id]) host.appendChild(autoRow(tr));
     });
     $("empty").hidden = trs.length > 0;
@@ -1832,6 +1845,7 @@
       if (!list.length && isInst(C.find(data, "tracks", tid))) lane.appendChild(el("span", "lane-hint", t("mi.dbl")));
     });
     [].forEach.call(document.querySelectorAll("#rows .a-lane"), drawAuto);
+    [].forEach.call(document.querySelectorAll("#rows .tk-lane"), drawTakeLane);
     renderRuler();
     renderPlayhead();
     renderClipbar();
@@ -2501,6 +2515,8 @@
   }
   function onRowsDown(e) {
     if (e.button !== 0 || recording) return;
+    var tkEl = e.target.closest && e.target.closest(".tk-lane");
+    if (tkEl) { takeDown(e, tkEl); return; }
     var aEl = e.target.closest && e.target.closest(".a-lane");
     if (aEl) { autoDown(e, aEl); return; }
     var cEl = e.target.closest && e.target.closest(".clip");
@@ -2536,7 +2552,7 @@
   // Ctrl+drag (D6): the selection stays and copies of it move
   function dragCopies(d) {
     var ids = Object.keys(d.all);
-    if (projClips().length + ids.length > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); d.copy = false; return; }
+    if (allClips().length + ids.length > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); d.copy = false; return; }
     var all = {}, map = {}, grp = {};
     ids.forEach(function (id) {
       var x = d.all[id], n = Object.assign({}, x, { id: C.newId("c", Math.random) });
@@ -3281,7 +3297,9 @@
       var node = new AudioWorkletNode(a, "studio-recorder", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
       var mute = a.createGain(); mute.gain.value = 0;
       srcNode.connect(node); node.connect(mute); mute.connect(a.destination);
-      recMeta = { stream: stream, node: node, srcNode: srcNode, mute: mute, chunks: [], ch: 1, ctx0: 0, tid: tr.id, from: playhead, frames: 0, done: null, synth: fromSynth };
+      // E1: with the loop on (and the playhead before its end) the take goes on round after round
+      var lp = proj.loop.on && playhead < proj.loop.b ? { a: proj.loop.a, b: proj.loop.b } : null;
+      recMeta = { stream: stream, node: node, srcNode: srcNode, mute: mute, chunks: [], ch: 1, ctx0: 0, tid: tr.id, from: playhead, frames: 0, done: null, synth: fromSynth, loop: lp };
       if (fromSynth) live(t("toast.recSynth", { name: tr.name }));
       node.port.onmessage = function (e) {
         var m = e.data || {};
@@ -3290,7 +3308,7 @@
         if (m.done && recMeta.done) recMeta.done();
       };
       recording = true;
-      play(playhead, { noLoop: true, open: true });
+      play(playhead, { noLoop: !lp, open: true });
       renderAll();
       live(t("live.recording"));
     }).catch(function () {
@@ -3339,22 +3357,201 @@
     chans.forEach(function (d, k) { buf.copyToChannel(d, k); });
     var tr = C.find(data, "tracks", r.tid);
     if (!tr || !proj || tr.p !== proj.id) { showToast(t("toast.recFail")); return; }
-    if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
+    if (allClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
     busy(t("busy.saveTake"));
     var name = (tr.name || "take") + " " + new Date().toTimeString().slice(0, 5).replace(":", ".");
     var before = snapshot();
     takeBlob(chans, rate).then(function (tk) { return addSource(name, tk.ext, tk.blob, buf); }).then(function (src) {
-      put("clips", C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, s: src.id, at: at, off: 0, len: buf.duration }));
+      var n = landTake(tr, C.normClip({ id: newCid(), m: 0, p: proj.id, t: tr.id, s: src.id, at: at, off: 0, len: buf.duration }), r.loop);
       undoStack.push(before); redoStack = [];
       playhead = from;
       busy(null);
       changed();
-      showToast(t("toast.recSaved", { name: tr.name }));
+      showToast(n > 1 ? t("tl.rounds", { n: n, name: tr.name }) : t("toast.recSaved", { name: tr.name }));
     }, function (e) {
       busy(null);
       showToast(e && e.message === "nodisk" ? t("toast.noDisk") : t("toast.recFail"));
       renderAll();
     });
+  }
+
+  // ---------- 8b'. Takes and comping (STUDIO-DAW E1) ----------
+  // A take on a track with no take lanes and nothing under it simply goes
+  // on the track, as before. Otherwise each take (each round of a loop
+  // recording) gets a lane of its own under the track, what the track had
+  // there gets one too (only the first time, when it has no lanes yet),
+  // and the last whole round is comped in. Part of the caller's undo
+  // step. Returns how many takes were kept (0: none made).
+  function newCid() { return C.newId("c", Math.random); }
+  function landTake(tr, clip, loop) {
+    if (!clip) return 0;
+    var rounds = loop ? C.loopRounds(clip, loop.a, loop.b) : [clip];
+    var main = clipsOf(tr.id), lanes = C.takesOfTrack(data, tr.id);
+    var a = Infinity, b = 0;
+    rounds.forEach(function (c) { a = Math.min(a, c.at); b = Math.max(b, C.clipEnd(c)); });
+    var under = main.filter(function (c) { return c.at < b - 1e-6 && C.clipEnd(c) > a + 1e-6; });
+    var keepOld = !lanes.length && under.length > 0;
+    var room = C.MAX_CLIPS - allClips().length;
+    if ((rounds.length === 1 && !lanes.length && !under.length) || room < rounds.length + under.length + 4) { put("clips", clip); return 0; }
+    var nums = C.laneNums(lanes), need = rounds.length + (keepOld ? 1 : 0);
+    if (nums.length && nums[nums.length - 1] + need > C.MAX_TAKES) {          // close the gaps first
+      nums.forEach(function (n, i) { lanes.forEach(function (c) { if (c.ln === n && n !== i + 1) put("clips", Object.assign({}, c, { ln: i + 1 })); }); });
+      nums = nums.map(function (n, i) { return i + 1; });
+    }
+    var next = (nums.length ? nums[nums.length - 1] : 0) + 1;
+    if (keepOld && next <= C.MAX_TAKES) {
+      under.forEach(function (c) {
+        var x = c;
+        if (x.at < a) x = C.trimStart(x, a, 0);
+        if (C.clipEnd(x) > b) x = C.trimEnd(x, b, 0);
+        x = Object.assign({}, x, { id: newCid(), ln: next });
+        delete x.grp;
+        put("clips", C.normClip(x));
+      });
+      next++;
+    }
+    var pick = C.compRound(rounds, loop ? loop.a : 0, loop ? loop.b : 0);
+    var skip = Math.max(0, rounds.length - (C.MAX_TAKES - next + 1)), kept = 0;   // no room: the first rounds go
+    rounds.forEach(function (c, i) {
+      if (i < skip && i !== pick) return;
+      put("clips", C.normClip(Object.assign({}, c, { id: newCid(), ln: Math.min(C.MAX_TAKES, next++) })));
+      kept++;
+    });
+    var ops = C.compTake(main, Object.assign({}, rounds[pick], { ln: 1 }), rounds[pick].at, C.clipEnd(rounds[pick]), newCid);
+    if (ops) {
+      ops.del.forEach(function (id) { remove("clips", id); });
+      ops.put.forEach(function (c) { var n = C.normClip(c); if (n) put("clips", n); });
+    }
+    prefs.takes[tr.id] = true; savePrefs();
+    if (skip) showToast(t("tl.full", { n: C.MAX_TAKES }));
+    return kept;
+  }
+  function toggleTakes(tid) {
+    if (prefs.takes[tid]) delete prefs.takes[tid]; else prefs.takes[tid] = true;
+    savePrefs();
+    renderRows();
+  }
+  // The rows of a track's take lanes: a head (its number, Use all, delete) and the lane.
+  function takeRows(tr) {
+    var list = C.takesOfTrack(data, tr.id), nums = C.laneNums(list);
+    return nums.map(function (n, i) {
+      var row = el("div", "row takes"), head = el("div", "head tk-head");
+      row.setAttribute("data-t", tr.id);
+      row.style.setProperty("--tc", tr.rgb || tr.color);
+      var name = el("button", "tk-name", t("tl.n", { n: i + 1 }));
+      name.type = "button";
+      setLabel(name, t("tl.useAll", { n: i + 1 }) + ": " + tr.name);
+      name.addEventListener("click", function () { compLane(tr.id, n, 0, C.MAX_SEC); });
+      head.appendChild(name);
+      var del = iconBtn("trash", t("tl.del", { n: i + 1 }) + ": " + tr.name, function () { delLane(tr.id, n); });
+      del.classList.add("tk-del");
+      head.appendChild(del);
+      row.appendChild(head);
+      var area = el("div", "tk-lane");
+      area.setAttribute("data-t", tr.id);
+      area.setAttribute("data-n", String(n));
+      area.setAttribute("role", "group");
+      setLabel(area, t("tl.lane", { n: i + 1, name: tr.name }));
+      row.appendChild(area);
+      return row;
+    });
+  }
+  // whether the comp clip c plays the same stretch of the same file as the take tk
+  function sameTake(c, tk) {
+    return c.s === tk.s && C.clipRate(c) === C.clipRate(tk) && (c.st || 0) === (tk.st || 0) && (c.rv || 0) === (tk.rv || 0) &&
+      Math.abs((c.at - c.off / C.clipRate(c)) - (tk.at - tk.off / C.clipRate(tk))) < 1e-3;
+  }
+  function drawTakeLane(area) {
+    var tid = area.getAttribute("data-t"), n = +area.getAttribute("data-n"), z = zoom();
+    var main = clipsOf(tid);
+    area.innerHTML = "";
+    C.takesOfTrack(data, tid).filter(function (c) { return c.ln === n; }).forEach(function (c) {
+      var d = clipEl(c);
+      d.className = d.className.replace(/\bclip\b/, "clip tk") + " tclip";
+      d.removeAttribute("data-c");
+      d.setAttribute("data-k", c.id);
+      d.setAttribute("aria-label", t("tl.clip", { a: C.fmtTime(c.at), b: C.fmtTime(C.clipEnd(c)) }));
+      [].forEach.call(d.querySelectorAll(".c-fh, .c-edge"), function (x) { x.remove(); });
+      // the stretches of this take that play now
+      main.forEach(function (m) {
+        if (C.isMidi(m) || !sameTake(m, c)) return;
+        var a = Math.max(m.at, c.at), b = Math.min(C.clipEnd(m), C.clipEnd(c));
+        if (b - a < 1e-3) return;
+        var on = el("span", "tk-on");
+        on.style.left = ((a - c.at) * z) + "px"; on.style.width = Math.max(2, (b - a) * z) + "px";
+        d.appendChild(on);
+        d.classList.add("used");
+      });
+      d.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault(); e.stopPropagation();
+        compLane(tid, n, c.at, C.clipEnd(c));
+      });
+      area.appendChild(d);
+    });
+  }
+  // Comp a..b of lane n into the track (every take clip of the lane there): one undo step.
+  function compLane(tid, n, a, b) {
+    var tr = C.find(data, "tracks", tid);
+    if (!tr || !proj) return;
+    var list = C.takesOfTrack(data, tid).filter(function (c) { return c.ln === n && c.at < b && C.clipEnd(c) > a; });
+    if (!list.length) return;
+    if (allClips().length + list.length * 2 > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
+    var done = 0;
+    edit(function () {
+      list.forEach(function (tk) {
+        var ops = C.compTake(clipsOf(tid), tk, a, b, newCid);
+        if (!ops) return;
+        ops.del.forEach(function (id) { remove("clips", id); });
+        ops.put.forEach(function (c) { var x = C.normClip(c); if (x) put("clips", x); });
+        done++;
+      });
+    });
+    var nums = C.laneNums(C.takesOfTrack(data, tid));
+    if (done) live(t("tl.comped", { n: nums.indexOf(n) + 1, a: C.fmtTime(Math.max(a, list[0].at)), b: C.fmtTime(Math.min(b, C.clipEnd(list[list.length - 1]))) }));
+  }
+  function delLane(tid, n) {
+    var list = C.takesOfTrack(data, tid).filter(function (c) { return c.ln === n; });
+    if (!list.length) return;
+    edit(function () { list.forEach(function (c) { remove("clips", c.id); }); });
+    if (!C.takesOfTrack(data, tid).length) { delete prefs.takes[tid]; savePrefs(); renderRows(); }
+    undoToast(t("tl.deleted"), undo);
+  }
+  // A drag on a take lane comps the stretch swept (snapped to the grid); a
+  // click on a take clip comps all of it.
+  function takeDown(e, area) {
+    if (!proj) return;
+    e.preventDefault();
+    var tid = area.getAttribute("data-t"), n = +area.getAttribute("data-n"), x0 = e.clientX, s0 = secAt(e.clientX), band = null;
+    var hit = e.target.closest && e.target.closest(".tclip");
+    try { area.setPointerCapture(e.pointerId); } catch (err) {}
+    var range = function (cx) {
+      var s1 = secAt(cx), lo = Math.min(s0, s1), hi = Math.max(s0, s1);
+      if (prefs.snap !== "off") { lo = snapP(lo, prefs.snap); hi = snapP(hi, prefs.snap); }
+      return [lo, hi];
+    };
+    var move = function (ev) {
+      if (Math.abs(ev.clientX - x0) < 4 && !band) return;
+      var r = range(ev.clientX);
+      if (!band) { band = el("span", "tk-band"); area.appendChild(band); }
+      band.style.left = (r[0] * zoom()) + "px"; band.style.width = Math.max(1, (r[1] - r[0]) * zoom()) + "px";
+    };
+    var up = function (ev) {
+      area.removeEventListener("pointermove", move);
+      area.removeEventListener("pointerup", up);
+      area.removeEventListener("pointercancel", up);
+      if (ev.type === "pointercancel") { if (band) band.remove(); return; }
+      if (band) {
+        var r = range(ev.clientX);
+        band.remove();
+        if (r[1] - r[0] >= C.MIN_LEN) compLane(tid, n, r[0], r[1]);
+        return;
+      }
+      if (hit) { var c = C.find(data, "clips", hit.getAttribute("data-k")); if (c) compLane(tid, n, c.at, C.clipEnd(c)); }
+    };
+    area.addEventListener("pointermove", move);
+    area.addEventListener("pointerup", up);
+    area.addEventListener("pointercancel", up);
   }
 
   // ---------- 8c. Recording through the sound card (orOS Bridge) ----------
@@ -3749,7 +3946,7 @@
         return x;
       });
     var groups = prefs.io.ch === "all" && chans.length > 1 ? chans.map(function (c) { return [c]; }) : [chans];
-    if (projClips().length + groups.length > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); renderAll(); return; }
+    if (allClips().length + groups.length > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); renderAll(); return; }
     var before = snapshot(), stamp = new Date().toTimeString().slice(0, 5).replace(":", "."), saved = 0;
     busy(t("busy.saveTake"));
     var step = function (i) {
@@ -3760,7 +3957,7 @@
       g.forEach(function (d, k) { buf.copyToChannel(d, k); });
       var name = (dest.name || "take") + " " + stamp;
       return takeBlob(g, r.sr).then(function (tk) { return addSource(name, tk.ext, tk.blob, buf); }).then(function (src) {
-        put("clips", C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: dest.id, s: src.id, at: at, off: 0, len: buf.duration }));
+        landTake(dest, C.normClip({ id: newCid(), m: 0, p: proj.id, t: dest.id, s: src.id, at: at, off: 0, len: buf.duration }), null);
         saved++;
         // recorded dry through a live plugin: the track keeps that plugin and its sound, ready to freeze
         if (i === 0 && r.live && !r.live.wet && !dest.br) return ioKeepLive(dest, r.live).then(function () { return step(i + 1); });
@@ -3806,7 +4003,7 @@
     var notes = ioNotes(r.midi || [], r.sr, r.midiLat || 0, endSec);
     if (!notes.length) { showToast(t("toast.recEmpty")); renderAll(); return; }
     if (!tr || !proj || tr.p !== proj.id) { showToast(t("toast.recFail")); renderAll(); return; }
-    if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); renderAll(); return; }
+    if (allClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); renderAll(); return; }
     var before = snapshot(), len = Math.max(endSec, N.notesEnd(notes), C.MIN_LEN);
     put("clips", C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, at: r.from, off: 0, len: len, n: notes }));
     return (tr.br ? Promise.resolve() : ioKeepLive(tr, r.live)).then(function () {
@@ -3926,7 +4123,7 @@
     var tr = C.find(data, "tracks", r.tid);
     if (!r.notes.length) { showToast(t("toast.recEmpty")); renderAll(); return; }
     if (!tr || !proj || tr.p !== proj.id) { showToast(t("toast.recFail")); renderAll(); return; }
-    if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); renderAll(); return; }
+    if (allClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); renderAll(); return; }
     var len = Math.max(end, N.notesEnd(r.notes), C.MIN_LEN);
     edit(function () {
       put("clips", C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, at: r.from, off: 0, len: len, n: r.notes, cc: r.cc }));
@@ -4112,7 +4309,7 @@
   function newMidiClip(tid, at) {
     var tr = C.find(data, "tracks", tid);
     if (!tr || !proj) return;
-    if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
+    if (allClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
     var c = C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: tid, at: barFloor(at), off: 0, len: barAt(at) * 2, n: [] });
     edit(function () { put("clips", c); selClip = c.id; selTrack = tid; });
     openRoll(c.id);
@@ -4196,12 +4393,12 @@
       try { song = N.readSmf(bytes); } catch (e) { showToast(t("mi.badMidi", { name: f.name })); return false; }
       var parts = song.tracks.filter(function (p) { return p.notes.length; });
       if (!parts.length) { showToast(t("mi.noNotes", { name: f.name })); return false; }
-      if (!projClips().length && Math.abs(song.bpm - proj.bpm) > 0.01) {             // an empty project takes the file's tempo
+      if (!allClips().length && Math.abs(song.bpm - proj.bpm) > 0.01) {             // an empty project takes the file's tempo
         put("projects", Object.assign({}, proj, { bpm: Math.round(song.bpm), sig: song.sig && C.SIGS.indexOf(song.sig[0]) >= 0 && song.sig[1] === 4 ? song.sig[0] : proj.sig }));
       }
       var base = C.clipLine(f.name.replace(/\.[^.]+$/, ""), C.MAX_NAME), count = 0, sel = C.find(data, "tracks", selTrack);
       parts.forEach(function (p, i) {
-        if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
+        if (allClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
         var inst = N.instFor(p.prog, p.ch), tr = parts.length === 1 && sel && sel.p === proj.id && isInst(sel) ? sel : null;
         if (!tr) tr = addTrack(C.clipLine(p.name || (parts.length > 1 ? base + " " + (i + 1) : base), C.MAX_NAME) || null, inst);
         if (!tr) return;
@@ -4263,7 +4460,7 @@
   function sameKind(a, b) { return (a === "drums") === (b === "drums"); }
   function addLoop(loop, tid, at) {
     if (!ensureProject()) return;
-    if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
+    if (allClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
     var name = Roll.loopName(loop), placed = null;
     edit(function () {
       var tr = tid ? C.find(data, "tracks", tid) : null;
@@ -4761,7 +4958,7 @@
     return files.reduce(function (p, f, fi) {
       return p.then(function () {
         if (f.size > MAX_FILE) { showToast(t("toast.tooBig", { name: f.name })); return; }
-        if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
+        if (allClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
         if (isMidiFile(f)) return importMidi(f).then(function (ok) { if (ok) any = true; });
         busy(t("busy.import", { name: f.name }));
         return f.arrayBuffer().then(decode).then(function (buf) {
@@ -4796,7 +4993,7 @@
     exportRg = rg && isFinite(rg.a) && isFinite(rg.b) ? rg : null;
     // a NULL instrument's own pattern plays without clips: the loop is the song then
     var seq = proj && proj.loop.on && tracks().some(function (tr) { return !!nxOf(tr); });
-    if (!proj || !(projClips().length || seq)) { showToast(t("export.empty")); return; }
+    if (!proj || !(allClips().length || seq)) { showToast(t("export.empty")); return; }
     var r = exportRg || C.exportRange(proj, projClips());
     $("export-range").textContent = exportRg ? t("export.region", { n: exportRg.n, a: C.fmtTime(r.a), b: C.fmtTime(r.b) })
       : t(proj.loop.on ? "export.loop" : "export.all", { a: C.fmtTime(r.a), b: C.fmtTime(r.b) });
@@ -5376,7 +5573,7 @@
       return Promise.resolve(fs.mkdir ? fs.mkdir(BR_DIR) : null).then(function () {
         return st ? fs.writeBlob(path, new Blob([st], { type: "text/plain" })) : null;
       }).then(function () {
-        clipsOf(dest.id).forEach(function (c) { remove("clips", c.id); });
+        C.allClipsOfTrack(data, dest.id).forEach(function (c) { remove("clips", c.id); });
         put("tracks", C.normTrack(Object.assign({}, C.find(data, "tracks", dest.id), mix,
           { br: { id: plugin.id, name: plugin.name, st: st ? path : "", from: src.id } })));
         put("clips", C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: dest.id, s: s.id, at: 0, off: 0, len: buf.duration }));
@@ -5758,7 +5955,7 @@
     hideDlg("proj-dlg");
     var pid = proj.id, p0 = proj, fs = fsApi();
     var used = {};
-    projClips().forEach(function (c) { if (c.s) used[c.s] = true; });
+    allClips().forEach(function (c) { if (c.s) used[c.s] = true; });
     var items = C.ofProject(data, "sources", pid).filter(function (s) { return used[s.id]; })
       .map(function (s) { return { src: s.id, path: s.path }; })
       .concat(fxFilesOf(pid).map(function (path) { return { fx: path, path: path }; }));
@@ -6180,7 +6377,7 @@
     return c;
   }
   function roomFor(n) {
-    if (projClips().length + n > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return false; }
+    if (allClips().length + n > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return false; }
     return true;
   }
   // S: the selected clips under the cursor, or with none selected every clip under it
@@ -6592,7 +6789,7 @@
   }
   function ldMeasureSong() {
     var seq = proj && proj.loop.on && tracks().some(function (tr) { return !!nxOf(tr); });
-    if (!proj || !(projClips().length || seq)) { $("ld-status").textContent = t("ld.empty"); return; }
+    if (!proj || !(allClips().length || seq)) { $("ld-status").textContent = t("ld.empty"); return; }
     var clips = projClips(), r = C.exportRange(proj, clips);
     if (r.b - r.a < C.MIN_LEN) { $("ld-status").textContent = t("ld.empty"); return; }
     if (clips.some(function (c) { return !C.isMidi(c) && C.clipEnd(c) > r.a && c.at < r.b && !buffers[c.s]; })) { showToast(t("toast.missing")); return; }
@@ -7021,7 +7218,7 @@
             put("sources", C.normSource({ id: id, m: 0, p: pid, name: name, path: path, dur: m.buf.duration, ch: m.buf.numberOfChannels,
                                            lic: m.src.lic, st: { of: m.src.id, k: "voice" } }));
             keepBuffer(id, m.buf);
-            projClips().forEach(function (c) { if (c.s === m.src.id) put("clips", Object.assign({}, c, { s: id })); });
+            allClips().forEach(function (c) { if (c.s === m.src.id) put("clips", Object.assign({}, c, { s: id })); });
           });
         });
       }, Promise.resolve()).then(function () {

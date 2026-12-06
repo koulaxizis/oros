@@ -79,6 +79,8 @@
     project: { kind: "doc", args: { bpm: n(S.MIN_BPM, S.MAX_BPM), sig: i(2, 7), vol: n(S.VOL_MIN, S.VOL_MAX), loop: ONOFF, bars: { t: "str", max: 20 },
       key: { t: "str", max: 20 } } },                 // D7: "A minor", "Eb major", "none"
     rename: { kind: "doc", args: { title: { t: "str", max: S.MAX_NAME, req: 1 } } },
+    // E1: a take lane's stretch into what the track plays
+    comp: { kind: "doc", args: sel(TSEL, { take: i(1, S.MAX_TAKES), time: n(0, S.MAX_SEC), end: n(0, S.MAX_SEC), bars: { t: "str", max: 20 } }) },
     create: { kind: "new", args: { from: { t: "str", max: 500, req: 1 }, title: { t: "str", max: S.MAX_NAME } } },
     // GX-3: the project's mix as a file into out (nothing changes)
     // D10: stems (every track or folder its own file), tracks (only those, each its own file), dry (no effects), region
@@ -113,6 +115,7 @@
     "track (more): into (a folder track's number, name or id, or master: where the track plays), folder on|off (the track becomes a folder others can play into), phase on|off (invert polarity), width (stereo width 0-200 %, 100 = as is)",
     "send: for the picked tracks a send to `to` (a track number, name or id): vol (dB), pan, pre on|off (before the fader), remove on (take it away); a send that would make a loop is refused",
     "fx: the picked tracks' effect chain (master on: the master's; ids: those audio clips' take effects, at most " + S.MAX_TAKE_FX + "): add (an effect id as read_in_app shows, e.g. channel_utility, at most " + S.MAX_FX + " a chain) at to_slot (1 = the top, default the end), or change slot (its number in the chain): remove on, on on|off (bypass), wet (0-100 %), params (slider numbers = values in the effect's own units, e.g. \"1=-6, 3=0.5\"); with add, on, wet and params apply to the new effect",
+    "comp: (E1) from the picked tracks' take lane `take` (its number in the outline's takes, from the top) the stretch time..end (seconds) or bars (\"5-8\"), or the whole take without them, goes into what the track plays (the track's clips there are cut and the take's piece put in, with short crossfades); the take lanes stay as they are",
     "auto: an automation lane of the picked tracks: lane vol | pan | fx:<slot>:<slider> (that effect's slider); points \"seconds=value, …\" (or \"b<bar>=value\" for the start of a bar; vol in dB, pan -100..100, a slider in its units) replace the lane's points; clear on removes the lane; on on|off switches it; at most " + S.MAX_LANES + " lanes and " + S.MAX_PTS + " points"
   ].join("\n") + "\nA project that is a part of an audiobook (opening, chapter or closing credits) is named \"<book> · <part>\" and its outline carries `book` (the book, the part's place, the other parts, the requirements ACX or Storytel, whether it is normalised); the same commands work on it. Checking, normalising and exporting a book are done in Studio's Books window, not by commands.";
 
@@ -170,6 +173,9 @@
     if (st.op === "auto" && !LANE_RX.test(st.lane)) return { err: "auto: lane must be vol, pan or fx:<slot>:<slider>" };
     if (st.op === "auto" && !given(st.points) && !st.clear && !st.on) return { err: "auto: give points, clear or on" };
     if (st.op === "auto" && typeof st.points === "string" && st.points !== "" && !POINTS_RX.test(st.points)) return { err: "auto: points must be like \"0=-6, 12.5=0\" or \"b5=-3\"" };
+    if (st.op === "comp" && !given(st.take)) return { err: "comp: give take (a take lane's number from the outline)" };
+    if (st.op === "comp" && given(st.bars) && !BARS_RX.test(st.bars)) return { err: "comp: bars must be like \"5-8\"" };
+    if (st.op === "comp" && given(st.bars) && (given(st.time) || given(st.end))) return { err: "comp: give bars or time and end, not both" };
     if (st.op === "project" && !given(st.bpm) && !given(st.sig) && !given(st.vol) && !st.loop && !given(st.bars) && !given(st.key)) return { err: "project: give bpm, sig, vol, loop, bars or key" };
     return { step: st };
   }
@@ -436,12 +442,38 @@
       });
       return done();
     }
+    if (st.op === "comp") {                                        // E1
+      var ct = pickTracks(w, st, env), cn = 0;
+      if (!ct.length) { note(env, "noTracks"); return 0; }
+      var a0 = 0, b0 = S.MAX_SEC;
+      if (given(st.bars)) {
+        var bm = BARS_RX.exec(st.bars), b1 = +bm[1], b2 = bm[2] ? +bm[2] : b1;
+        a0 = barAt(p, Math.min(b1, b2)); b0 = barAt(p, Math.max(b1, b2) + 1);
+      } else {
+        if (given(st.time)) a0 = st.time;
+        if (given(st.end)) b0 = st.end;
+      }
+      ct.forEach(function (tr) {
+        var tks = S.takesOfTrack(w.data, tr.id), nums = S.laneNums(tks), ln = nums[st.take - 1];
+        if (!ln) { note(env, "noTake"); return; }
+        tks.filter(function (c) { return c.ln === ln && c.at < b0 && S.clipEnd(c) > a0; }).forEach(function (tk) {
+          if (w.data.clips.length + 2 > S.MAX_CLIPS) { note(env, "maxClips"); return; }
+          var ops = S.compTake(S.clipsOfTrack(w.data, tr.id), tk, a0, b0, function () { return fresh("c"); });
+          if (!ops) return;
+          ops.del.forEach(function (id) { del(w, "clips", id, now); });
+          ops.put.forEach(function (c) { var x = S.normClip(c); if (x) put(w, "clips", x, now); });
+          cn++;
+        });
+      });
+      if (!cn) note(env, "noClips");
+      return done();
+    }
     if (st.op === "track" || st.op === "deltrack") {
       var tl = pickTracks(w, st, env);
       if (!tl.length) { note(env, "noTracks"); return 0; }
       if (st.op === "deltrack") {
         tl.forEach(function (x) {
-          S.clipsOfTrack(w.data, x.id).forEach(function (c) { del(w, "clips", c.id, now); });
+          S.allClipsOfTrack(w.data, x.id).forEach(function (c) { del(w, "clips", c.id, now); });
           del(w, "tracks", x.id, now);
         });
         return done();
@@ -712,6 +744,11 @@
       if (tr.snd) e.sends = tr.snd.map(function (q) { var x = { to: trs.map(function (y) { return y.id; }).indexOf(q.to) + 1, vol: q.vol }; if (q.pan) x.pan = q.pan; if (q.pre) x.pre = true; return x; });
       if (tr.ph) e.phase = true;
       if (tr.w != null) e.width = tr.w;
+      // E1: the take lanes, from the top: where each take has sound and whether it plays there
+      var tks = S.takesOfTrack(dat, tr.id);
+      if (tks.length) e.takes = S.laneNums(tks).map(function (ln, j) {
+        return { take: j + 1, clips: tks.filter(function (c) { return c.ln === ln; }).map(function (c) { return [r3(c.at), r3(S.clipEnd(c))]; }) };
+      });
       o.tracks.push(e);
       S.clipsOfTrack(dat, tr.id).forEach(function (c) { all.push([k + 1, c]); });
     });

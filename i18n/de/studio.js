@@ -1266,7 +1266,7 @@ orosPack("de", "studio", {
  "rpp.r.nobase": "Medien nicht gefunden: Öffne das Projekt aus seinem orOS-Drive-Ordner in Dateien",
  "rpp.r.outside": "eine Mediendatei außerhalb von orOS Drive",
  "rpp.r.muted": "ein stummgeschaltetes Item (weggelassen)",
- "rpp.r.takes": "ein Item mit mehreren Takes (der aktive verwendet)",
+ "rpp.r.takes": "ein Item mit MIDI-Takes oder mehr als 16 (der aktive verwendet)",
  "rpp.r.nosource": "ein Item ohne Quelle",
  "rpp.r.section": "ein Abschnitt einer Quelle (die ganze Datei verwendet)",
  "rpp.r.srckind": "eine Quellart, die Studio nicht abspielen kann",
@@ -1332,5 +1332,15 @@ orosPack("de", "studio", {
  "pr.transposed": "Um {n} transponiert",
  "pr.fitted": "Noten an die Skala angepasst",
  "pr.split": "Note geteilt",
- "pr.stepOn": "Schritteingabe: Spiele Noten auf einem MIDI-Keyboard oder den Bildschirmtasten; Pfeile bewegen den Schritt"
+ "pr.stepOn": "Schritteingabe: Spiele Noten auf einem MIDI-Keyboard oder den Bildschirmtasten; Pfeile bewegen den Schritt",
+ "tl.show": "Take-Spuren ({n})",
+ "tl.n": "Take {n}",
+ "tl.useAll": "Ganzen Take {n} verwenden",
+ "tl.del": "Take {n} löschen",
+ "tl.lane": "Take {n} von {name}: Ziehe darüber, um diesen Abschnitt zu verwenden, klicke einen Clip, um ihn ganz zu verwenden",
+ "tl.clip": "Take {a} – {b}: Enter verwendet ihn",
+ "tl.comped": "Take {n} spielt von {a} bis {b}",
+ "tl.deleted": "Take gelöscht",
+ "tl.rounds": "{n} Takes auf {name}: Der letzte spielt, die anderen warten in den Take-Spuren",
+ "tl.full": "Eine Spur fasst {n} Take-Spuren: Die ersten Durchgänge wurden weggelassen"
 });

@@ -164,8 +164,13 @@ test("a REAPER project becomes a package with everything Studio has", () => {
   const midi = cl(by.Bass.id)[0];
   assert.equal(midi.n.length, 4, "a two-beat MIDI source (1.304 s at 92 BPM) looped over the 4 s item: 4 notes");
   // items
-  const kick = cl(by.Kick.id);
+  const kick = cl(by.Kick.id).filter((x) => !x.ln);
   assert.equal(kick.length, 2, "the muted item stays out");
+  // E1: both takes of the two-take item wait in take lanes 1 and 2, the selected one also plays
+  const lanes = cl(by.Kick.id).filter((x) => x.ln).sort((x, y) => x.ln - y.ln);
+  assert.deepEqual(lanes.map((x) => [x.ln, x.at, c.sources.find((s) => s.id === x.s).name]), [[1, 3, lanes[0] && c.sources.find((s) => s.id === lanes[0].s).name], [2, 3, "rev.wav"]]);
+  assert.notEqual(lanes[0].s, lanes[1].s);
+  assert.equal(lanes[1].gain, -6);
   assert.equal(kick[0].fo, 0.2); assert.equal(kick[0].fos, "log"); assert.equal(kick[0].pan, 25);
   assert.equal(c.sources.find((s) => s.id === kick[1].s).name, "rev.wav", "the selected take");
   assert.equal(kick[1].gain, -6);
@@ -175,7 +180,7 @@ test("a REAPER project becomes a package with everything Studio has", () => {
   assert.equal(cg[0].fx[0].id, "glitch_fx"); assert.equal(cg[0].fx[0].on, false);
   assert.ok(c.sources.every((s) => s.drive.startsWith(BASE + "/Media/") && s.media === ""));
   const codes = out.report.map((r) => r.k).sort();
-  assert.deepEqual(codes, ["abspath", "muted", "plugin", "takes"]);
+  assert.deepEqual(codes, ["abspath", "muted", "plugin"], "audio takes go to take lanes (E1)");
 });
 
 test("the package opens as a new project with the media read in place", () => {

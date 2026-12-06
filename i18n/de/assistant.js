@@ -2652,5 +2652,9 @@ orosPack("de", "assistant", {
  "v.ss.onbackorder": "nachbestellbar",
  "shop.moved": "Das Produkt wurde im Shop geändert, während die Karte offen war; deshalb wurde nichts geändert.",
  "shop.undoMoved": "Es wurde seitdem im Shop erneut geändert und bleibt daher, wie es ist.",
- "shop.undoGone": "Das Produkt ist nicht mehr im Shop."
+ "shop.undoGone": "Das Produkt ist nicht mehr im Shop.",
+ "ed.op.comp": "Take verwenden",
+ "ed.f.take": "Take",
+ "ed.f.end": "bis",
+ "ed.note.noTake": "Manche Spuren haben keine Take-Spur mit dieser Nummer."
 });

@@ -232,16 +232,30 @@
 
     // ---- items ----
     var FADE_IN = ["lin", "log", "exp", "log", "exp", "s", "s"], FADE_OUT = ["lin", "exp", "log", "exp", "log", "s", "s"];
-    function itemClip(item, tid) {
+    // An item: its active take as the clip that plays and, when it has
+    // more takes, every audio take in a take lane of its own (E1: lane k
+    // for the item's take k, so comping can go back to any of them).
+    function itemClips(item, tid) {
       var mu = line(item, "MUTE");
-      if (mu && mu[1] === "1") { note("muted", (line(item, "NAME") || [])[1]); return null; }
+      if (mu && mu[1] === "1") { note("muted", (line(item, "NAME") || [])[1]); return []; }
       // the active take: the part after "TAKE SEL", else the first
       var parts = [[]], sel = 0;
       item.items.forEach(function (it) {
         if (Array.isArray(it) && it[0] === "TAKE") { parts.push([]); if (it[1] === "SEL") sel = parts.length - 1; return; }
         parts[parts.length - 1].push(it);
       });
-      if (parts.length > 1) note("takes", (line(item, "NAME") || [])[1]);
+      var main = itemClip(item, tid, parts, sel), out = main ? [main] : [];
+      if (parts.length > 1) {
+        var lost = false;
+        parts.forEach(function (p, i) {
+          var c = i < C.MAX_TAKES ? itemClip(item, tid, parts, i) : null;
+          if (c && c.s) { c.ln = i + 1; out.push(c); } else lost = true;
+        });
+        if (lost) note("takes", (line(item, "NAME") || [])[1]);
+      }
+      return out;
+    }
+    function itemClip(item, tid, parts, sel) {
       var tk = parts[sel], tl = function (key) { for (var i = 0; i < tk.length; i++) if (Array.isArray(tk[i]) && tk[i][0] === key) return tk[i]; return null; };
       var tkid = function (tag) { for (var i = 0; i < tk.length; i++) if (!Array.isArray(tk[i]) && tk[i].tag === tag) return tk[i]; return null; };
       var src = tkid("SOURCE");
@@ -310,8 +324,7 @@
       ["VOLENV2", "PANENV2", "VOLENV", "PANENV", "MUTEENV", "WIDTHENV2"].forEach(function (tag) { if (kid(T, tag) && line(kid(T, tag), "PT")) note("trackenv", name + " " + tag); });
       tracks.push(t);
       (fz ? kids(fz, "ITEM") : []).concat(kids(T, "ITEM").filter(function (it) { return !fz || !line(it, "FREEZE"); })).forEach(function (it) {
-        var c = itemClip(it, id);
-        if (c) clips.push(c);
+        itemClips(it, id).forEach(function (c) { clips.push(c); });
       });
       if (fz) {                                   // the frozen audio, for reference
         var frozen = kids(T, "ITEM").filter(function (it) { return line(it, "FREEZE"); });
@@ -320,7 +333,7 @@
           if (t.par) ref.par = t.par;
           if (t.rgb) ref.rgb = t.rgb;
           tracks.push(ref);
-          frozen.forEach(function (it) { var c = itemClip(it, ref.id); if (c) clips.push(c); });
+          frozen.forEach(function (it) { itemClips(it, ref.id).forEach(function (c) { clips.push(c); }); });
         }
       }
       T.lines.filter(function (l) { return l[0] === "AUXRECV"; }).forEach(function (l) {
@@ -383,7 +396,7 @@
     fxmax: "effects past the limit of a chain", state: "an effect whose settings could not be read (defaults used)",
     param: "an effect setting Studio does not know", env: "an automation lane of a setting Studio does not know",
     abspath: "a media file outside the project folder", nobase: "media while the project is not in an orOS Drive folder",
-    outside: "a media file outside orOS Drive", muted: "a muted item (left out)", takes: "an item with several takes (the active one used)",
+    outside: "a media file outside orOS Drive", muted: "a muted item (left out)", takes: "an item with MIDI takes or more than 16 (the active one used)",
     nosource: "an item without a source", section: "a section or reversed source (the whole file used)", srckind: "a source kind Studio cannot play",
     notes: "a MIDI item with more notes than a clip holds", chanmode: "an item playing one channel (both used)",
     mainsend: "a track that does not play to its folder or the master (it does in Studio)", trackenv: "a track volume, pan or mute envelope",
