@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.92.00
+- **Make a native instrument from a plugin.** A VST3 or CLAP instrument on your computer is played note by note through orOS Bridge, with the sound you chose in its window, and Studio keeps the notes as a sample instrument on your orOS disk. It then plays in Studio with no bridge and no delay. The samples are yours, for your own use under the plugin's licence: orOS never shares them.
+
 ## Version 9.91.00
 - **Takes and comping in Studio.** Loop recording keeps every pass in a take lane; pick the best parts and they go into what the track plays, with short crossfades.
 - **Instruments from your own sounds.** Import a SoundFont (.sf2), or turn a clip into an instrument (one note, or a drum kit from several hits).
