@@ -8,7 +8,7 @@
 //   - connect(): opens and authenticates → "ok" | "pair" | throws
 //   - pair() / sendCode(code), list(), scan(), open(id, sr, block),
 //     render(h, chans, frames, events), state(h), setState(h, b64),
-//     editor(h), close(h)
+//     editor(h), close(h), presets(h) and presetLoad(h, i) (bridge 0.13.0)
 //   - renderAll(h, input, events, len, latency, block): a whole buffer through the plugin,
 //     several blocks in flight, the plugin's delay cut and its tail kept.
 //   - the sound card (bridge 0.3.0): devices(), audioOpen(o), play(chans, out)
@@ -115,6 +115,9 @@
   function setState(h, b64) { return cmd({ op: "setState", h: h, data: b64 }, 30000); }
   function info(h) { return cmd({ op: "info", h: h }, 10000); }
   function reset(h) { return cmd({ op: "reset", h: h }, 10000); }
+  // the plugin's own presets (bridge 0.13.0): [{ name, group }]; an older bridge answers "unknown op"
+  function presets(h) { return cmd({ op: "presets", h: h }, 120000).then(function (j) { return Array.isArray(j.presets) ? j.presets : []; }); }
+  function presetLoad(h, i) { return cmd({ op: "presetLoad", h: h, i: i }, 60000); }
 
   var seq = 1;
   // chans: Float32Array per channel (may be []), events: [[frame, status, d1, d2]]
@@ -241,7 +244,7 @@
 
   root.StudioBridge = {
     PORT: PORT, ID_RE: ID_RE, connect: connect, pair: pair, sendCode: sendCode, list: list, scan: scan,
-    open: open, close: close, editor: editor, state: state, setState: setState, info: info, reset: reset,
+    open: open, close: close, editor: editor, state: state, setState: setState, info: info, reset: reset, presets: presets, presetLoad: presetLoad,
     render: render, renderAll: renderAll, on: on,
     devices: devices, audioOpen: audioOpen, audioClose: audioClose, play: play, start: start, stop: stop, take: take,
     liveOpen: liveOpen, liveSet: liveSet, liveClose: liveClose, midiDevices: midiDevices, midiTake: midiTake, connected: function () { return !!ws && ws.readyState === 1 && authed; },

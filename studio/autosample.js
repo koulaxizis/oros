@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Studio — autosample.js (v1.0.0, STUDIO-DAW E8)
+// orOS Studio — autosample.js (v1.1.0, STUDIO-DAW E8, E9)
 // Makes a sample instrument from an instrument plugin of this computer:
 // orOS Bridge plays the plugin (with the sound the person set in its
 // window) note by note at a few velocities, and each note becomes a WAV
@@ -17,6 +17,17 @@
 //     o { plugin, state (base64 or ""), sr, hold (s), tail (s), items
 //     (from plan), cancelled() }; onStep(done, total)
 //   estimate(items, hold, tail, sr) → { notes, seconds, mb } (24-bit stereo)
+//   E9, every preset (orOS Bridge 0.13.0 lists and loads them):
+//   presetName(plugin, p) → the instrument's name for preset p { name, group }
+//   cleanPresets(list) → [{ i, name, group }] (strings cut, at most 4000)
+//   groups(list) → [{ group, n }]
+//   listPresets(BR, plugin, sr) → Promise<presets> (opens the plugin, asks, closes)
+//   runPresets(BR, o, hooks) → Promise<{ made, silent, failed }>: o as run() plus
+//     `presets` [{ i, name, group }]; the plugin stays open, each preset is loaded,
+//     sampled and handed to hooks.save(preset, { notes, silent }) (a Promise) one by
+//     one, so only one preset's notes are in memory; hooks.preset(k, n, p) and
+//     hooks.note(done, total) say where it is; a preset the plugin refuses
+//     or that stays silent is skipped
 // Pure apart from run(); runs in Node for the tests.
 // ============================================================
 (function (root) {
@@ -85,36 +96,85 @@
     return { notes: items.length, seconds: sec, mb: Math.round(sec * (sr || 48000) * 2 * 3 / 1e5) / 10 };
   }
 
-  // the plugin, note by note: one open handle, reset before each note
-  function run(BR, o, onStep) {
-    var sr = o.sr || 48000, hold = Math.round(o.hold * sr), len = hold + Math.round(o.tail * sr), BLOCK = 4096;
-    var items = o.items || [], notes = [], h = 0, lat = 0, loudest = -Infinity;
+  var BLOCK = 4096;
+  // the notes of one sound through an open plugin, reset before each note
+  function sampleNotes(BR, h, lat, o, onStep) {
+    var sr = o.sr || 48000, hold = Math.round(o.hold * sr), len = hold + Math.round(o.tail * sr);
+    var items = o.items || [], notes = [], loudest = -Infinity;
     var cancelled = o.cancelled || function () { return false; };
-    return Promise.resolve(BR.open(o.plugin, sr, BLOCK)).then(function (j) {
+    return items.reduce(function (p, it, i) {
+      return p.then(function () {
+        if (cancelled()) throw new Error("cancelled");
+        return Promise.resolve(BR.reset(h)).then(function () {
+          return BR.renderAll(h, [], [[0, 0x90, it.key, it.vel], [hold, 0x80, it.key, 0]], len, lat, BLOCK);
+        }).then(function (outs) {
+          var chans = outs.length ? [outs[0], outs[1] || outs[0]] : [new Float32Array(len), new Float32Array(len)];
+          var pk = peakDb(chans);
+          if (pk > loudest) loudest = pk;
+          notes.push({ item: it, chans: cut(chans, tailEnd(chans, sr, -60), sr) });
+          if (onStep) onStep(i + 1, items.length);
+        });
+      });
+    }, Promise.resolve()).then(function () { return { notes: notes, silent: !(loudest > -80) }; });
+  }
+  // the plugin, note by note: one open handle
+  function run(BR, o, onStep) {
+    var h = 0;
+    return Promise.resolve(BR.open(o.plugin, o.sr || 48000, BLOCK)).then(function (j) {
+      h = j.h;
+      return Promise.resolve(o.state ? BR.setState(h, o.state) : null).then(function () { return sampleNotes(BR, h, j.latency | 0, o, onStep); });
+    }).then(function (r) { BR.close(h); return r; }, function (e) { if (h) BR.close(h); throw e; });
+  }
+
+  function cleanPresets(list) {
+    return (Array.isArray(list) ? list : []).slice(0, 4000).map(function (p, i) {
+      return { i: i, name: String(p && p.name || "").replace(/[\r\n\t]+/g, " ").trim().slice(0, 80) || "Preset " + (i + 1),
+               group: String(p && p.group || "").replace(/[\r\n\t]+/g, " ").trim().slice(0, 80) };
+    });
+  }
+  function groups(list) {
+    var by = {}, out = [];
+    list.forEach(function (p) { if (!(p.group in by)) { by[p.group] = { group: p.group, n: 0 }; out.push(by[p.group]); } by[p.group].n++; });
+    return out;
+  }
+  function presetName(plugin, p) {
+    var tail = p.group ? p.group.split("/").pop() + " - " + p.name : p.name;
+    return (String(plugin || "").slice(0, 24) + " · " + tail).slice(0, 60);
+  }
+  function listPresets(BR, plugin, sr) {
+    var h = 0;
+    return Promise.resolve(BR.open(plugin, sr || 48000, BLOCK)).then(function (j) {
+      h = j.h;
+      return BR.presets(h);
+    }).then(function (l) { BR.close(h); return cleanPresets(l); }, function (e) { if (h) BR.close(h); throw e; });
+  }
+  function runPresets(BR, o, hooks) {
+    hooks = hooks || {};
+    var h = 0, lat = 0, list = o.presets || [], res = { made: 0, silent: [], failed: [] };
+    var cancelled = o.cancelled || function () { return false; };
+    return Promise.resolve(BR.open(o.plugin, o.sr || 48000, BLOCK)).then(function (j) {
       h = j.h; lat = j.latency | 0;
-      return o.state ? BR.setState(h, o.state) : null;
-    }).then(function () {
-      return items.reduce(function (p, it, i) {
+      return list.reduce(function (p, pr, k) {
         return p.then(function () {
           if (cancelled()) throw new Error("cancelled");
-          return Promise.resolve(BR.reset(h)).then(function () {
-            return BR.renderAll(h, [], [[0, 0x90, it.key, it.vel], [hold, 0x80, it.key, 0]], len, lat, BLOCK);
-          }).then(function (outs) {
-            var chans = outs.length ? [outs[0], outs[1] || outs[0]] : [new Float32Array(len), new Float32Array(len)];
-            var pk = peakDb(chans);
-            if (pk > loudest) loudest = pk;
-            notes.push({ item: it, chans: cut(chans, tailEnd(chans, sr, -60), sr) });
-            if (onStep) onStep(i + 1, items.length);
+          if (hooks.preset) hooks.preset(k + 1, list.length, pr);
+          return Promise.resolve(BR.presetLoad(h, pr.i)).then(function () {
+            return sampleNotes(BR, h, lat, o, hooks.note).then(function (r) {
+              if (r.silent) { res.silent.push(pr); return hooks.skip ? hooks.skip(pr, "silent") : null; }
+              return Promise.resolve(hooks.save ? hooks.save(pr, r) : null).then(function () { res.made++; });
+            });
+          }, function (e) {
+            if (e && /^(closed|timeout|nobridge|unknown op)$/.test(e.message)) throw e;   // the bridge is gone or too old: stop here
+            res.failed.push(pr);
+            return hooks.skip ? hooks.skip(pr, "refused") : null;
           });
         });
       }, Promise.resolve());
-    }).then(function () {
-      BR.close(h);
-      return { notes: notes, silent: !(loudest > -80) };
-    }, function (e) { if (h) BR.close(h); throw e; });
+    }).then(function () { BR.close(h); return res; }, function (e) { if (h) BR.close(h); throw e; });
   }
 
-  var api = { VERSION: "1.0.0", plan: plan, layers: layers, peakDb: peakDb, tailEnd: tailEnd, sfz: sfz, estimate: estimate, run: run, MAX_NOTES: MAX_NOTES };
+  var api = { VERSION: "1.1.0", plan: plan, layers: layers, peakDb: peakDb, tailEnd: tailEnd, sfz: sfz, estimate: estimate, run: run, MAX_NOTES: MAX_NOTES,
+              cleanPresets: cleanPresets, groups: groups, presetName: presetName, listPresets: listPresets, runPresets: runPresets };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioAutosample = api;
 })(typeof window !== "undefined" ? window : this);

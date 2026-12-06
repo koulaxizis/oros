@@ -699,7 +699,14 @@
     </div>
     <p class="hint small" id="as-hint"></p>
     <div class="cp-grid">
-      <label class="field" for="as-name" data-i18n="sa.name">Name</label>
+      <label class="field" for="as-what" data-i18n="sa.what">What to sample</label>
+      <select id="as-what">
+        <option value="cur" data-i18n="sa.what.cur">The sound set in its window</option>
+        <option value="all" data-i18n="sa.what.all">Every preset of the plugin</option>
+      </select>
+      <label class="field" for="as-group" id="as-group-l" data-i18n="sa.group" hidden>Presets</label>
+      <select id="as-group" hidden></select>
+      <label class="field" for="as-name" id="as-name-l" data-i18n="sa.name">Name</label>
       <input type="text" id="as-name" maxlength="60" autocomplete="off">
       <label class="field" for="as-lo" data-i18n="sa.lo">Lowest note</label>
       <select id="as-lo"></select>
@@ -717,6 +724,7 @@
     <p id="as-est" class="hint small"></p>
     <p id="as-said" class="hint small" role="status" aria-live="polite"></p>
     <div class="dlg-actions">
+      <button type="button" id="as-cont" class="chip" hidden></button>
       <button type="button" id="as-stop" class="chip" data-i18n="sa.stop" hidden>Stop</button>
       <button type="button" id="as-go" class="chip primary" data-i18n="sa.go">Sample</button>
     </div>
