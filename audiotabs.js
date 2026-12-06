@@ -33,12 +33,15 @@
   var KEY = "oros-audiotab-go";      // sessionStorage, one hand-over, 30 s
   var L = {
     en: { music: "Music", radio: "Radio", podcasts: "Podcasts", nav: "Music, radio and podcasts", set: "Settings for",
+          npIn: "Playing in {a}", npOpen: "Open {a}", npPlay: "Play", npPause: "Pause", npNext: "Next", npStop: "Stop",
           wake: "Wake-up alarm", wTime: "Time", wRep: "Repeat", wOnce: "Once", wDaily: "Every day", wSet: "Set alarm", wCancel: "Cancel",
           wDone: "Alarm set for {t}", wNote: "It plays when the alarm rings while orOS is open on this device. Alarms live in the Time app.", wNone: "Alarms are not available here." },
     el: { music: "Μουσική", radio: "Ραδιόφωνο", podcasts: "Podcasts", nav: "Μουσική, ραδιόφωνο και podcasts", set: "Ρυθμίσεις για",
+          npIn: "Παίζει: {a}", npOpen: "Άνοιγμα: {a}", npPlay: "Αναπαραγωγή", npPause: "Παύση", npNext: "Επόμενο", npStop: "Διακοπή",
           wake: "Ξυπνητήρι", wTime: "Ώρα", wRep: "Επανάληψη", wOnce: "Μία φορά", wDaily: "Κάθε μέρα", wSet: "Όρισε ξυπνητήρι", wCancel: "Άκυρο",
           wDone: "Ξυπνητήρι στις {t}", wNote: "Παίζει όταν χτυπά το ξυπνητήρι ενώ το orOS είναι ανοιχτό σε αυτή τη συσκευή. Τα ξυπνητήρια βρίσκονται στην εφαρμογή Ώρα.", wNone: "Τα ξυπνητήρια δεν είναι διαθέσιμα εδώ." },
     de: { music: "Musik", radio: "Radio", podcasts: "Podcasts", nav: "Musik, Radio und Podcasts", set: "Einstellungen für",
+          npIn: "Läuft in {a}", npOpen: "{a} öffnen", npPlay: "Abspielen", npPause: "Pause", npNext: "Weiter", npStop: "Stopp",
           wake: "Wecker", wTime: "Uhrzeit", wRep: "Wiederholen", wOnce: "Einmal", wDaily: "Jeden Tag", wSet: "Wecker stellen", wCancel: "Abbrechen",
           wDone: "Wecker gestellt für {t}", wNote: "Er spielt, wenn der Wecker klingelt, während orOS auf diesem Gerät offen ist. Wecker findest du in der App Zeit.", wNone: "Wecker sind hier nicht verfügbar." }
   };
@@ -286,6 +289,129 @@
     } catch (e) {}
   })();
 
+  // ---------- One player bar for the three tabs (AUDIO-1 K3b) ----------
+  // A tab whose own player is empty shows what plays in another tab, at
+  // the bottom: its tab and title (a tap goes there), play/pause, next
+  // and stop, through the shell's «Now playing» (nowplaying.js list/act).
+  // So Music, Radio and Podcasts have one bar: their own when it plays
+  // here, this one when it plays next door. Data only through
+  // textContent and aria-label; the icons are constant shapes.
+  // Constant icons, built as nodes.
+  var NP_IC = {
+    play: ["path", { d: "M7 5v14l12-7z" }],
+    pause: ["path", { d: "M6 5h4v14H6zM14 5h4v14h-4z" }],
+    next: ["path", { d: "M16 5h2v14h-2zM4 5v14l11-7z" }],
+    stop: ["rect", { x: "6", y: "6", width: "12", height: "12", rx: "2" }]
+  };
+  function npIcon(b, name) {
+    var NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg");
+    [["viewBox", "0 0 24 24"], ["width", "20"], ["height", "20"], ["fill", "currentColor"], ["aria-hidden", "true"]]
+      .forEach(function (a) { sv.setAttribute(a[0], a[1]); });
+    var sh = document.createElementNS(NS, NP_IC[name][0]), at = NP_IC[name][1];
+    for (var k in at) if (Object.prototype.hasOwnProperty.call(at, k)) sh.setAttribute(k, at[k]);
+    sv.appendChild(sh);
+    while (b.firstChild) b.removeChild(b.firstChild);
+    b.appendChild(sv);
+  }
+  function npApi() {
+    try {
+      var P = window.parent && window.parent !== window ? window.parent.orosNowPlaying : null;
+      return P && typeof P.list === "function" && typeof P.act === "function" ? P : null;
+    } catch (e) { return null; }
+  }
+  // This tab's own player bar shows (something of its own is loaded).
+  function ownBar() {
+    var el = document.getElementById(page() === "radio" ? "rx-player" : "player");
+    return !!(el && !el.hidden);
+  }
+  // → the other tab's entry to show, or null.
+  function npPick(list, here) {
+    var o = (Array.isArray(list) ? list : []).filter(function (x) { return x && PAGES.indexOf(x.id) >= 0 && x.id !== here; });
+    return o.filter(function (x) { return x.playing; })[0] || o[0] || null;
+  }
+  var np = { el: null, id: "", t: 0 };
+  function npCss() {
+    if (document.getElementById("oat-np-css")) return;
+    var st = document.createElement("style");
+    st.id = "oat-np-css";
+    st.textContent =
+      ".oat-np{position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;align-items:center;gap:6px;min-height:56px;" +
+      "padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));background:var(--bar-bg,var(--panel,#1b1a18));" +
+      "border-top:1px solid var(--border,var(--line,#2e2c28));color:var(--text,var(--fg,#e8e6e3));box-sizing:border-box}" +
+      ".oat-np[hidden]{display:none}" +
+      ".oat-np .oat-np-go{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;" +
+      "color:inherit;font:inherit;text-align:left;cursor:pointer;padding:4px 2px}" +
+      ".oat-np .oat-np-k{font-size:11px;font-weight:800;color:var(--accent,#d4af37);text-transform:uppercase;letter-spacing:.04em}" +
+      ".oat-np .oat-np-t{font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+      ".oat-np .oat-np-b{flex:0 0 auto;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;" +
+      "border:1px solid var(--border,var(--line,#2e2c28));border-radius:50%;background:transparent;color:inherit;cursor:pointer}" +
+      ".oat-np .oat-np-b.pp{background:var(--accent,#d4af37);border-color:var(--accent,#d4af37);color:var(--accent-ink,#1b1a18)}" +
+      ".oat-np button:focus-visible{outline:2px solid var(--accent,#d4af37);outline-offset:1px}" +
+      ".oat-np .oat-np-b[hidden]{display:none}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function npBuild() {
+    npCss();
+    var bar = document.createElement("div");
+    bar.className = "oat-np";
+    bar.setAttribute("role", "region");
+    var goB = document.createElement("button");
+    goB.type = "button";
+    goB.className = "oat-np-go";
+    var k = document.createElement("span"); k.className = "oat-np-k";
+    var tl = document.createElement("span"); tl.className = "oat-np-t";
+    goB.appendChild(k); goB.appendChild(tl);
+    goB.addEventListener("click", function () { if (np.id) go(np.id, null); });
+    bar.appendChild(goB);
+    ["toggle", "next", "stop"].forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "oat-np-b" + (c === "toggle" ? " pp" : "");
+      b.setAttribute("data-np", c);
+      b.addEventListener("click", function () { var P = npApi(); if (P && np.id) { P.act(np.id, c); setTimeout(npTick, 150); } });
+      bar.appendChild(b);
+    });
+    document.body.appendChild(bar);
+    return bar;
+  }
+  function npTick() {
+    var P = npApi(), here = page();
+    var x = P && !ownBar() ? npPick(P.list(), here) : null;
+    if (!x) {
+      if (np.el && !np.el.hidden) { np.el.hidden = true; document.body.style.paddingBottom = ""; }
+      np.id = "";
+      return;
+    }
+    var bar = np.el || (np.el = npBuild());
+    np.id = x.id;
+    var name = word(x.id);
+    bar.setAttribute("aria-label", word("npIn").replace("{a}", name));
+    bar.querySelector(".oat-np-k").textContent = word("npIn").replace("{a}", name);
+    var t = (x.title || name) + (x.sub ? " · " + x.sub : "");
+    var tl = bar.querySelector(".oat-np-t");
+    if (tl.textContent !== t) tl.textContent = t;
+    var goB = bar.querySelector(".oat-np-go");
+    goB.setAttribute("aria-label", word("npOpen").replace("{a}", name) + ": " + t);
+    var pp = bar.querySelector('[data-np="toggle"]'), st = x.playing ? "pause" : "play";
+    if (pp.getAttribute("data-st") !== st) {
+      pp.setAttribute("data-st", st);
+      npIcon(pp, st);
+      pp.setAttribute("aria-label", word(st === "pause" ? "npPause" : "npPlay"));
+      pp.title = pp.getAttribute("aria-label");
+    }
+    var nx = bar.querySelector('[data-np="next"]'), sp = bar.querySelector('[data-np="stop"]');
+    if (!nx.firstChild) { npIcon(nx, "next"); nx.setAttribute("aria-label", word("npNext")); nx.title = word("npNext"); }
+    if (!sp.firstChild) { npIcon(sp, "stop"); sp.setAttribute("aria-label", word("npStop")); sp.title = word("npStop"); }
+    nx.hidden = !x.canNext;
+    if (bar.hidden) bar.hidden = false;
+    document.body.style.paddingBottom = bar.offsetHeight + "px";
+  }
+  function npStart() {
+    if (!page() || np.t || !npApi()) return;
+    npTick();
+    np.t = setInterval(npTick, 1000);
+  }
+
   // The switcher goes in by itself: in place of the app's name in
   // Music's toolbar; as a row of its own above Radio's bar and above
   // Podcasts' toolbar (its three buttons leave no room at 360 px).
@@ -296,9 +422,10 @@
       var n = document.getElementById("app-name");
       if (mount(document.getElementById("toolbar"), "before") && n) n.hidden = true;
     } else if (p) mount(document.getElementById("app-name"), "replace");
+    npStart();   // AUDIO-1 K3b
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auto);
   else auto();
 
-  window.OrosAudioTabs = { pages: PAGES, page: page, go: go, route: route, take: take, strip: strip, mount: mount, word: word, settingsNav: settingsNav, wakeDlg: wakeDlg, nextAt: nextAt };
+  window.OrosAudioTabs = { pages: PAGES, page: page, go: go, route: route, take: take, strip: strip, mount: mount, word: word, settingsNav: settingsNav, wakeDlg: wakeDlg, nextAt: nextAt, npPick: npPick };
 })();

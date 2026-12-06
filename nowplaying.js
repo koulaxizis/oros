@@ -429,6 +429,33 @@
     paint();
   }
   function changed() { paint(); }
+  // AUDIO-1 K3b: what each source has loaded, for the tabs of Music
+  // (audiotabs.js: the bar of what plays in another tab). Copies only.
+  function list() {
+    return live().map(function (x) {
+      var s = x.st;
+      return { id: x.id, title: String(s.title || ""), sub: String(s.sub || ""), playing: !!s.playing,
+        canPrev: !!s.canPrev, canNext: !!s.canNext };
+    });
+  }
+  function actOn(id, name) {
+    var a = src[id];
+    if (!a || ["toggle", "prev", "next", "stop"].indexOf(name) < 0 || typeof a[name] !== "function") return;
+    try { a[name](); } catch (e) {}
+    w.setTimeout(paint, 0);
+  }
+  // One sleep timer (AUDIO-1 K3b): when the timer of one tab runs out,
+  // whatever plays in the other tabs pauses too, so the timer set in any
+  // tab stops the sound, wherever it moved to since. Pause only (toggle on
+  // a playing source): queues, places and stations stay.
+  function slept(id) {
+    live().forEach(function (x) {
+      var a = src[x.id];
+      if (x.id === id || !x.st.playing || !a || typeof a.toggle !== "function") return;
+      try { a.toggle(); } catch (e) {}
+    });
+    w.setTimeout(paint, 0);
+  }
   function ready(fn) {
     if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", fn);
     else fn();
@@ -436,5 +463,6 @@
   ready(paint);
 
   w.orosNowPlaying = { add: add, changed: changed, front: function () { var f = front(live()); return f ? f.id : ""; },
+    list: list, act: actOn, slept: slept,
     _fmt: fmt, _front: front, _deskBody: deskBody };
 })(window);

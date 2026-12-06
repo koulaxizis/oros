@@ -919,6 +919,7 @@ function ensureHost(){
           audio.pause();
           if(vol !== null) audio.volume = vol;
           host.lastEvent = "sleep-expired";
+          try{ if(w.orosNowPlaying && w.orosNowPlaying.slept) w.orosNowPlaying.slept("radio"); }catch(e){}
           host.notify();
           return;
         }

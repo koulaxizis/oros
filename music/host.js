@@ -653,6 +653,7 @@
   function sleepDone() {
     sleepSet(0);
     pause();
+    try { if (w.orosNowPlaying && w.orosNowPlaying.slept) w.orosNowPlaying.slept("music"); } catch (e) {}
     note(T("host.sleep"));
   }
   // v: minutes, "end" (end of this song) or 0 (off).
@@ -844,6 +845,7 @@
   // Sleep timer "end of this song": the next song waits, paused.
   function sleepAtEnd() {
     sleepSet(0);
+    try { if (w.orosNowPlaying && w.orosNowPlaying.slept) w.orosNowPlaying.slept("music"); } catch (e) {}
     var r = C.qNext(local.q, false);
     setQueue(r.q);
     wantPlay = false;
