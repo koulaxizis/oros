@@ -3,6 +3,12 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.90.00
+- **Studio becomes a full DAW.** Folder tracks and sends, a mixer (Ctrl+M), an effects browser with wet/dry and A/B per effect, faster editing (grids, crossfades, ripple, slip, glue), automation with curves and touch/latch modes, and a piano roll at hand with scales, chords and step input.
+- **REAPER projects open in Studio.** `Open` takes a .rpp with its media where they are on orOS Drive; clips keep their pitch when the playrate changes.
+- **Tune, the song's key, tempo changes and stems.** A Tune view and a tuner for voices and instruments, tempo and meter changes, regions, stems and export per track or region.
+- **Safer work.** A backup of the song every 5 minutes and Undo that survives a reload. VST3 and CLAP plugins can play live through orOS Bridge.
+
 ## Version 9.89.02
 - **Music help: what your own YouTube key changes.** `Your own YouTube key` in Music's help now answers four questions: whether everything plays, whether you need to sign in, what is recorded about you, and whether ads play.
 
