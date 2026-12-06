@@ -101,7 +101,7 @@ test("the mixer is loaded on first use and its strips change the song through th
   assert.ok(!/src="mixer\.js/.test(html), "no script tag: it loads when opened");
   assert.match(html, /<section id="mixer" hidden/);
   assert.match(html, /id="mix-btn"/);
-  assert.match(st, /lk === "m" && !e\.shiftKey\) \{ e\.preventDefault\(\); toggleMixer\(\)/);
+  assert.match(st, /\{ id: "mixer", g: "vw", k: \["Ctrl\+M"\], run: function \(\) \{ toggleMixer\(\); \} \}/);   // R2: Ctrl+M is an action
   ["setTrack", "setProject", "setChain"].forEach(k => assert.match(mx, new RegExp("host\\." + k + "\\(")));
   assert.ok(!/innerHTML\s*=\s*[^"\s]/.test(mx), "the mixer builds DOM nodes, no HTML strings");
   // it runs in node without a window (module shape)

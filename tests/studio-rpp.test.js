@@ -37,6 +37,7 @@ LOOP ${o.loop || 0}
 FADEIN ${o.fis || 1} ${o.fi || 0} 0 1 0 0 0
 FADEOUT ${o.fos || 1} ${o.fo || 0} 0 1 0 0 0
 MUTE ${o.mute ? 1 : 0} 0
+${o.lock ? "LOCK 1" : ""}
 ${o.freeze ? "FREEZE 0 10 0" : ""}
 NAME "${o.name || "x.wav"}"
 VOLPAN ${o.vol || 1} ${o.pan || 0} 1 -1
@@ -75,7 +76,7 @@ const RPP = `<REAPER_PROJECT 0.1 "7.86/win64" 1796376583 0
     IPHASE 1
     ISBUS 0 0
     ${item({ at: 1, len: 0.5, fi: 0.01, fo: 0.2, fos: 2, pan: 0.25 })}
-    ${item({ at: 2, len: 0.5, mute: true })}
+    ${item({ at: 2, len: 0.5, mute: true, lock: true })}
     ${item({ at: 3, len: 0.5, extra: `TAKE SEL\nNAME "rev.wav"\nTAKEVOLPAN 0.5 0.5 -1\nSOFFS 0\nPLAYRATE 1 1 0 -1 0 0.0025\n<SOURCE WAVE\nFILE "Media\\rev.wav"\n>` })}
   >
   <TRACK {3}
@@ -165,7 +166,10 @@ test("a REAPER project becomes a package with everything Studio has", () => {
   assert.equal(midi.n.length, 4, "a two-beat MIDI source (1.304 s at 92 BPM) looped over the 4 s item: 4 notes");
   // items
   const kick = cl(by.Kick.id).filter((x) => !x.ln);
-  assert.equal(kick.length, 2, "the muted item stays out");
+  assert.equal(kick.length, 3, "R1: the muted item comes in muted (and locked)");
+  const mk = kick.find((x) => x.mu === 1);
+  assert.ok(mk && mk.at === 2 && mk.lk === 1);
+  kick.splice(kick.indexOf(mk), 1);
   // E1: both takes of the two-take item wait in take lanes 1 and 2, the selected one also plays
   const lanes = cl(by.Kick.id).filter((x) => x.ln).sort((x, y) => x.ln - y.ln);
   assert.deepEqual(lanes.map((x) => [x.ln, x.at, c.sources.find((s) => s.id === x.s).name]), [[1, 3, lanes[0] && c.sources.find((s) => s.id === lanes[0].s).name], [2, 3, "rev.wav"]]);
@@ -180,7 +184,7 @@ test("a REAPER project becomes a package with everything Studio has", () => {
   assert.equal(cg[0].fx[0].id, "glitch_fx"); assert.equal(cg[0].fx[0].on, false);
   assert.ok(c.sources.every((s) => s.drive.startsWith(BASE + "/Media/") && s.media === ""));
   const codes = out.report.map((r) => r.k).sort();
-  assert.deepEqual(codes, ["abspath", "muted", "plugin"], "audio takes go to take lanes (E1)");
+  assert.deepEqual(codes, ["abspath", "plugin"], "audio takes go to take lanes (E1)");
 });
 
 test("the package opens as a new project with the media read in place", () => {

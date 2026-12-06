@@ -224,7 +224,7 @@
                     "bus", "par", "snd", "ph", "w", "rgb", "fn"]),
     sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn"]),
     clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
-                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln"])
+                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk"])
   };
   var TOP_KEYS = keySet(["ver", "projects", "tracks", "sources", "clips", "tombs", "books", "tpl"]);
   // A row of a list this version does not know, or null.
@@ -1168,6 +1168,8 @@
     if (tfx.length) o.fx = tfx;
     if (typeof x.grp === "string" && GRP_RE.test(x.grp)) o.grp = x.grp;
     if (isNum(x.ln) && x.ln === Math.round(x.ln) && x.ln >= 1 && x.ln <= MAX_TAKES) o.ln = x.ln;   // E1: a take lane
+    if (x.mu === 1) o.mu = 1;                     // R1: muted (stays in place, is not heard)
+    if (x.lk === 1) o.lk = 1;                     // R1: locked (cannot be moved, trimmed or deleted by hand)
     return keepExtras(o, x, KNOWN.clips);
   }
   // A MIDI clip at another tempo: everything scaled by r (old bpm / new bpm),
@@ -2154,6 +2156,99 @@
     return "audio";
   }
 
+  // ---------- STUDIO-DAW R1/R2: actions and their keys ----------
+  // A key combination as text: "Ctrl+Shift+S", "F2", "Space", "[",
+  // "Shift+ArrowUp". Letters and digits come from the physical key
+  // (e.code), so a Greek keyboard layout gives the same combinations as
+  // an English one; a symbol carries its Shift ("?", "{").
+  var KEY_RE = /^(Ctrl\+)?(Shift\+)?([A-Z0-9]|F([1-9]|1[0-2])|Space|Enter|Escape|Delete|Backspace|Home|End|PageUp|PageDown|Insert|Tab|ContextMenu|Arrow(Up|Down|Left|Right)|[\[\]{}\\;',.\/`~!@#$%^&*()_+=\-?<>:"|])$/;
+  var MAX_KEYMAP = 400;
+  function keyCombo(e) {
+    if (!e || e.altKey) return "";
+    var k = typeof e.key === "string" ? e.key : "", code = typeof e.code === "string" ? e.code : "", m, name;
+    if (/^(Control|Shift|Meta|Alt|AltGraph|OS|CapsLock|Dead|Unidentified)$/.test(k)) return "";
+    if ((m = /^Key([A-Z])$/.exec(code))) name = m[1];
+    else if ((m = /^Digit([0-9])$/.exec(code))) name = m[1];
+    else if (k === " " || code === "Space") name = "Space";
+    else if (k.length === 1) name = k.toUpperCase();
+    else name = k;
+    var sym = name.length === 1 && !/[A-Z0-9]/.test(name);
+    var out = (e.ctrlKey || e.metaKey ? "Ctrl+" : "") + (e.shiftKey && !sym ? "Shift+" : "") + name;
+    return KEY_RE.test(out) ? out : "";
+  }
+  // The person's own keys: { actionId: combo, or "" for none }; only known
+  // actions and valid combinations stay.
+  function normKeymap(map, ids) {
+    var out = {}, n = 0, known = keySet(ids || []);
+    if (!isPlain(map)) return out;
+    Object.keys(map).forEach(function (id) {
+      var v = map[id];
+      if (n >= MAX_KEYMAP || !known[id] || typeof v !== "string" || (v && !KEY_RE.test(v))) return;
+      out[id] = v; n++;
+    });
+    return out;
+  }
+  // combo → action id. acts: [{ id, k: [default combos] }]. A key the
+  // person gave an action wins over another action's default.
+  function keyTable(acts, map) {
+    var by = {}, own = {};
+    map = map || {};
+    acts.forEach(function (a) {
+      if (Object.prototype.hasOwnProperty.call(map, a.id)) { if (map[a.id]) own[map[a.id]] = a.id; return; }
+      (a.k || []).forEach(function (k) { if (k && !by[k]) by[k] = a.id; });
+    });
+    Object.keys(own).forEach(function (k) { by[k] = own[k]; });
+    return by;
+  }
+  // The keys an action answers to now (for the list and tooltips)
+  function keysOfAction(table, id) { return Object.keys(table).filter(function (k) { return table[k] === id; }); }
+  // Where ] and [ go: markers, region edges, the start and the song's end,
+  // the next one after (or before) t.
+  function navPoint(points, t, dir) {
+    var list = points.filter(function (x) { return isNum(x) && x >= 0; }).sort(function (a, b) { return a - b; }), i;
+    if (dir > 0) { for (i = 0; i < list.length; i++) if (list[i] > t + 1e-3) return list[i]; return null; }
+    for (i = list.length - 1; i >= 0; i--) if (list[i] < t - 1e-3) return list[i];
+    return null;
+  }
+  // The largest zoom (pixels per second) at which a..b fits in w pixels
+  function fitZoom(zooms, a, b, w) {
+    var d = b - a, best = zooms[0];
+    if (!(d > 0) || !(w > 0)) return best;
+    zooms.forEach(function (z) { if (z * d <= w) best = z; });
+    return best;
+  }
+  // Copies of clips for the clipboard: times from the earliest start,
+  // tracks by their place counted from the first clip's track.
+  function clipboardOf(list, order) {
+    var a = Infinity, t0 = Infinity;
+    list.forEach(function (c) { a = Math.min(a, c.at); t0 = Math.min(t0, order.indexOf(c.t)); });
+    return list.map(function (c) {
+      var x = JSON.parse(JSON.stringify(c));
+      x.at = round(c.at - a, 6); x.dt = order.indexOf(c.t) - t0;
+      delete x.lk; delete x.ln;
+      return x;
+    });
+  }
+  // The clipboard's clips at time `at`, from the track `tid` down; a clip
+  // whose track would be past the last one, or of the other kind (MIDI on
+  // an audio track), goes onto the nearest fitting track or is left out.
+  // newId() gives each copy its id; groups get new ids too.
+  function pasteClips(board, at, tid, trs, pid, newId, isInst) {
+    var order = trs.map(function (x) { return x.id; }), i0 = Math.max(0, order.indexOf(tid)), grp = {}, out = [];
+    board.forEach(function (x) {
+      var idx = Math.min(order.length - 1, i0 + (x.dt || 0)), midi = isMidi(x);
+      var fits = function (j) { return j >= 0 && j < trs.length && !!isInst(trs[j]) === midi; };
+      if (!fits(idx)) { var j = idx; while (j < trs.length && !fits(j)) j++; if (j >= trs.length) { j = idx; while (j >= 0 && !fits(j)) j--; } idx = j; }
+      if (idx < 0 || idx >= trs.length) return;
+      var c = Object.assign({}, x, { id: newId(), p: pid, t: order[idx], at: round(at + x.at, 6) });
+      delete c.dt;
+      if (x.grp) { grp[x.grp] = grp[x.grp] || (Math.random().toString(36).slice(2, 10) || "g1"); c.grp = grp[x.grp]; }
+      var n = normClip(c);
+      if (n) out.push(n);
+    });
+    return out;
+  }
+
   var api = {
     DATA_VER: DATA_VER, MAX_PROJECTS: MAX_PROJECTS, MAX_CHAPTERS: MAX_CHAPTERS, MAX_BOOKS: MAX_BOOKS,
     normBook: normBook, bookParts: bookParts, books: books, songCount: songCount, chapterCount: chapterCount,
@@ -2205,7 +2300,10 @@
     // STUDIO-DAW E1
     MAX_TAKES: MAX_TAKES, COMP_XF: COMP_XF, MIN_ROUND: MIN_ROUND, isTake: isTake, laneNums: laneNums, takesOfTrack: takesOfTrack,
     allClipsOfTrack: allClipsOfTrack, cutRange: cutRange, compTake: compTake, loopRounds: loopRounds, compRound: compRound,
-    MAX_TN: MAX_TN, normTn: normTn, KEY_SCALES: KEY_SCALES, normKey: normKey, KEYED_FX: KEYED_FX, keyParams: keyParams, followKey: followKey
+    MAX_TN: MAX_TN, normTn: normTn, KEY_SCALES: KEY_SCALES, normKey: normKey, KEYED_FX: KEYED_FX, keyParams: keyParams, followKey: followKey,
+    // STUDIO-DAW R1/R2
+    KEY_RE: KEY_RE, keyCombo: keyCombo, normKeymap: normKeymap, keyTable: keyTable, keysOfAction: keysOfAction,
+    navPoint: navPoint, fitZoom: fitZoom, clipboardOf: clipboardOf, pasteClips: pasteClips
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioCore = api;

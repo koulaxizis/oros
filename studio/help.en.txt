@@ -324,6 +324,11 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - In the piano roll: [[B]] draw, [[V]] select, [[Q]] quantize, [[Ctrl+A]] [[Ctrl+C]] [[Ctrl+X]] [[Ctrl+V]] [[Ctrl+D]] select all, copy, cut, paste, duplicate, [[Delete]] delete, the arrow keys move the selected notes (by a bar or an octave with [[Shift]]), [[Space]] play, [[Esc]] close.
 - [[+]] and [[-]] zoom, [[Ctrl+Z]] undo, [[Ctrl+Y]] redo.
 - On the ruler, the arrow keys move the playhead by a beat, and by a bar with [[Shift]].
+- Clips: [[Ctrl+A]] selects every clip, [[Ctrl+C]] [[Ctrl+X]] [[Ctrl+V]] copy, cut and paste them at the playhead (from the selected track down, also into another song), [[F2]] opens `Properties…`, [[Shift+M]] mutes a clip (it stays, greyed, and is not heard), [[Shift+L]] locks it (it cannot be moved, trimmed, split or deleted until you unlock it), [[Shift+R]] reverses, [[Shift+N]] normalizes, [[Shift+G]] glues, [[Shift+Up]] and [[Shift+Down]] move the pitch a semitone, [[{]] and [[}]] the playrate a semitone.
+- A right click (or a long press) on a clip, or [[Shift+F10]], opens its menu with these quick actions and their keys.
+- Tracks: [[Up]] and [[Down]] pick the track above or below, [[Ctrl+Shift+S]] solo, [[Ctrl+Shift+M]] mute, [[Ctrl+Shift+R]] arm for recording, [[Ctrl+Shift+D]] duplicates the track with its clips.
+- `]` and `[` jump to the next or previous marker or region edge, [[End]] to the end of the song; [[Z]] zooms to the time selection (or the selected clips), [[Shift+Z]] shows the whole song.
+- `Actions` (or [[?]]) lists every action by name: click one to run it, or click its keys and press another key to change them (your keys stay on this device; `All keys as they came` undoes them). Your macros are in the list too, so they can have keys.
 
 ## The Assistant
 Ask the Assistant to change your songs in words, such as "turn the vocals down 3 dB and pan them a little left", "mute the drums", "move the chorus clip to bar 9", "fade the last clip out over 4 seconds", "transpose the keys up 2 semitones", "add a bass track", "set the tempo to 96" or "loop bars 5 to 8". It shows the changes on a card first; `Apply` makes them here and opens the project. `Undo` on the message here, or on the Assistant's card, puts the project back as long as it wasn't changed since. See the Assistant's help for everything it can do.

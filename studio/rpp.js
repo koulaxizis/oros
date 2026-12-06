@@ -236,8 +236,8 @@
     // more takes, every audio take in a take lane of its own (E1: lane k
     // for the item's take k, so comping can go back to any of them).
     function itemClips(item, tid) {
-      var mu = line(item, "MUTE");
-      if (mu && mu[1] === "1") { note("muted", (line(item, "NAME") || [])[1]); return []; }
+      // R1: a muted item comes in muted, a locked one locked (REAPER's MUTE 1, LOCK with bit 1)
+      var mu = line(item, "MUTE"), lk = line(item, "LOCK"), muted = !!(mu && mu[1] === "1"), locked = !!(lk && (parseInt(lk[1], 10) & 1));
       // the active take: the part after "TAKE SEL", else the first
       var parts = [[]], sel = 0;
       item.items.forEach(function (it) {
@@ -245,6 +245,8 @@
         parts[parts.length - 1].push(it);
       });
       var main = itemClip(item, tid, parts, sel), out = main ? [main] : [];
+      if (main && muted) main.mu = 1;
+      if (main && locked) main.lk = 1;
       if (parts.length > 1) {
         var lost = false;
         parts.forEach(function (p, i) {
