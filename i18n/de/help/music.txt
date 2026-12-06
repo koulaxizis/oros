@@ -3,6 +3,8 @@ Musik spielt die Songs auf deinem Gerät ab, so wie du es von den großen Stream
 
 `Musik`, `Radio` und `Podcasts` sind eine App: Der Umschalter oben im Fenster wechselt zwischen den drei Tabs. Was gerade läuft, läuft beim Wechseln weiter. Die alten Radio- und Podcasts-Symbole, Links und Wecker öffnen Musik in ihrem Tab. Das Zahnrad öffnet die Einstellungen; ihre erste Zeile, `Einstellungen für`, führt auch zu den Einstellungen von Radio und Podcasts. `Suche` findet auch deine Lieblingssender und deine Podcasts, mit zwei Tasten, um dieselben Wörter im Senderverzeichnis und in den Podcast-Katalogen zu suchen. Radio und Podcasts haben eigene Seiten in dieser Anleitung: [Radio](help:a/radio) und [Podcasts](help:a/podcasts).
 
+Die drei Tabs teilen sich eine Wiedergabeleiste: Hat der Tab, den du siehst, nichts Eigenes geladen, zeigt die Leiste unten, was in einem anderen Tab läuft (`Läuft in Radio`, den Sender oder die Folge), mit Abspielen/Pause, `Weiter` und `Stopp`. Tippe auf den Namen, um zu diesem Tab zu wechseln.
+
 ## Erste Schritte
 Drücke oben **+** (`Musik hinzufügen`) und wähle `Songs hinzufügen` oder `Ordner hinzufügen`, oder zieh Musikdateien ins Fenster. Die Dateien werden nach `Dateien › Music` auf dem orOS-Speicher kopiert und spielen so ohne Verbindung. Mit Vault Drive kommen sie auch auf deine anderen Geräte. Musik liest MP3-, M4A/AAC-, FLAC-, Ogg/Opus-, WAV- und WebM-Dateien.
 
@@ -160,7 +162,7 @@ Das Gerät bekommt die eigene https-Adresse des Songs, also gehen freie Musik un
 - `Cover in Chats zeigen` bringt Cover und Titel in die Vorschau des Chats (siehe [An jemanden senden](help:t/share)).
 
 ## Sleep-Timer
-`Sleep-Timer` im großen Player stoppt die Musik nach 5 bis 90 Minuten oder am Ende des laufenden Songs. Die letzten zehn Sekunden werden ausgeblendet. Die Schaltfläche zeigt, wie viel Zeit übrig ist; wähle `Timer ausschalten`, um ihn abzubrechen.
+`Sleep-Timer` im großen Player stoppt die Musik nach 5 bis 90 Minuten oder am Ende des laufenden Songs. Die letzten zehn Sekunden werden ausgeblendet. Die Schaltfläche zeigt, wie viel Zeit übrig ist; wähle `Timer ausschalten`, um ihn abzubrechen. Ist die Zeit um, pausieren auch Radio und Podcasts, sodass ein Timer alles stoppt, was läuft. Radio und Podcasts haben denselben Timer in ihren eigenen Playern.
 
 ## Für dich gemacht
 `Start › Für dich gemacht` hat Mixe aus dem, was du auf diesem Gerät hörst: `Tagesmix` (Songs, die du liebst, und mehr, jeden Tag neu), `Dauerschleife` (was du diesen Monat am meisten hörst) und `Rückblick` (alte Lieblinge, die du länger nicht gehört hast). `Song-Radio` im ⋯-Menü eines Songs spielt ähnliche Songs: mehr vom selben Künstler, aus demselben Genre und von Künstlern, die du in denselben Playlists hast. `Als Playlist speichern` behält einen Mix.

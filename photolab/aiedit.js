@@ -270,11 +270,13 @@
     if (!inFolders(path)) return Promise.reject({ note: "aiOutside" });
     var fs = PL.fs();
     if (!fs) return Promise.reject({ note: "aiNoFile" });
-    return Promise.resolve(fs.read(path)).then(function (b) {
+    // G-S1: a picture in the cloud only on this device is downloaded first
+    var cloud = function () { return PL.io.cloudBlob(path).then(function (b) { if (!b) throw new Error("nofile"); return b; }); };
+    return Promise.resolve(fs.read(path)).then(function (b) { return b || cloud(); }, cloud).then(function (b) {
       var blob = b instanceof Blob ? b : new Blob([b]);
       if (/\.svg$/i.test(path)) blob = new Blob([blob], { type: "image/svg+xml" });
-      return PL.io.source(blob);
-    }, function () { throw { note: "aiNoFile" }; });
+      return blob;
+    }, function () { throw { note: "aiNoFile" }; }).then(PL.io.source);
   }
   function image(s) {
     var d = st.doc;

@@ -104,7 +104,7 @@
   var busy = false;
   var NO_STATE = { project: null, tracks: [], sources: [], clips: [] };
   // why a create failed, for the model (English)
-  var WHY = { nofile: "there is no such file on the owner's orOS disk (upload it with files_upload first)", notbundle: "the file is not a .orosstudio project",
+  var WHY = { nofile: "there is no such file on the owner's orOS disk (upload it with files_upload first)", cloud: "the file is in the cloud only on this device (an orOS Drive folder) and could not be downloaded now; check that the device is online and signed in to sync, then try again", notbundle: "the file is not a .orosstudio project",
               newer: "the file was made by a newer orOS; the owner must update orOS first", nodisk: "this device has no orOS disk", full: "Studio already has as many projects as it can keep", write: "the project's audio could not be written to the disk" };
   // create: one file → one new project
   function create(key, st) {
