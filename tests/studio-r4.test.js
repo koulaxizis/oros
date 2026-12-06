@@ -46,9 +46,9 @@ test("addSm, moveSm and smQuantize", () => {
 test("Studio: handles, the drag, W, the clip menu, warp to grid, reverse drops markers, strings, help", () => {
   const js = read("studio/studio.js"), html = read("studio/index.html"), de = read("i18n/de/studio.js"), sx = read("studio/stretch.js");
   assert.match(sx, /function renderWarp\(buf, segs, wdur, rate, semis, o\)/);
-  assert.match(js, /SS\.renderWarp\(src, C\.warpSegs\(c\.sm, src\.duration\), C\.warpDur\(c, src\.duration\)/);
+  assert.match(js, /SS\.renderWarp\(src, C\.pitchSegs\(C\.warpSegs\(c\.sm, src\.duration\), c\.ep, C\.warpDur\(c, src\.duration\), c\.st \|\| 0\), C\.warpDur\(c, src\.duration\)/);
   assert.match(js, /\{ id: "smAdd", g: "cl", k: \["W"\]/);
-  assert.match(js, /if \(field === "rv" && n\.sm\) \{ delete n\.sm;/);
+  assert.match(js, /if \(field === "rv" && \(n\.sm \|\| n\.ev \|\| n\.ep\)\) \{ delete n\.sm;/);
   assert.match(js, /var sm = C\.smQuantize\(c, trState\.hits\[c\.id\]/);
   assert.ok(html.includes('id="tx-warp"'));
   for (const k of ["sm.handle", "sm.dropped", "sm.none", "sm.added", "sm.cleared", "sm.removed", "sm.quant", "sm.quantDone", "ac.smAdd", "ac.smClear"]) {

@@ -104,6 +104,7 @@
     <button type="button" id="norm-btn" class="chip" data-i18n="ed.normalize">Normalize</button>
     <button type="button" id="cmu-btn" class="chip" aria-pressed="false" data-i18n="ac.cmute">Mute clip</button>
     <button type="button" id="clk-btn" class="chip" aria-pressed="false" data-i18n="ac.clock">Lock clip</button>
+    <button type="button" id="env-btn" class="chip" aria-pressed="false" data-i18n="en.btn">Envelope</button>
     <button type="button" id="notes-btn" class="chip primary" aria-haspopup="dialog" data-i18n="mi.editNotes" hidden>Edit notes</button>
     <button type="button" id="lic-btn" class="chip" aria-haspopup="dialog" data-i18n="lic.btn" hidden>Sound info</button>
     <button type="button" id="stems-btn" class="chip" aria-haspopup="dialog" data-i18n="stm.btn" hidden>Separate…</button>
@@ -1241,6 +1242,7 @@
       <option value="all" data-i18n="ed.ripAll">All tracks</option>
     </select>
     <p class="hint small" data-i18n="ed.keys"></p>
+    <label class="cb-line"><input type="checkbox" id="scrub-in"> <span data-i18n="en.scrub">Scrub: a drag on the ruler plays the sound under it</span></label>
     <h3 data-i18n="rc.sec">Recording</h3>
     <label class="field" for="cin-in"><span data-i18n="rc.cin">Count-in before recording</span></label>
     <select id="cin-in">

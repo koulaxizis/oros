@@ -304,6 +304,12 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - `Transients…` › `Warp to grid` puts a marker on every hit and pulls it toward the `Grid` by the `Strength` you set: audio quantize without cuts or crossfades.
 - While you edit, Studio plays a quick stretched copy; Export, stems and measuring use the full quality. Reversing a clip removes its markers.
 
+## Take envelopes and scrub
+- `Envelope` on the clip bar (or the actions `Show the volume envelopes of the clips` and `…pitch envelopes…`) draws a line over every audio clip: green for volume (+12 dB at the top, 0 dB near the middle, silence at the bottom), blue for pitch (+12 to -12 semitones). Click it again to switch from volume to pitch and then to hide them.
+- [[Shift]]+click a clip to add a point; drag a point to move it; double-click it to remove it. `Clear the shown envelope` removes all the points of the picked clips. The line runs straight between points and stays flat before the first and after the last.
+- The points stay on the sound: trimming or slipping the clip does not move them. A pitch envelope is played through a stretched copy (time kept). Reversing a clip removes its envelopes. REAPER's take volume and pitch envelopes come in with a .rpp file.
+- Scrub: drag on the ruler with [[Alt]] held to hear the sound under the pointer. With `Scrub` on in the settings, a plain drag scrubs and [[Shift]]+drag sets the loop range. Scrub plays the clips at the track faders without their effects.
+
 ## Reference track
 - In `Loudness`, `Choose a reference…` keeps a finished song you like with this song (on the orOS disk). It is not a track: it never goes into an export, stems or a measurement.
 - While the song plays, `A/B ref` on the transport bar switches between your mix and the reference, in time with the song and at your song's loudness (from `Measure the song`, or the live integrated loudness while it plays), so you hear only the difference in sound. Set `The reference's second at the song's start` to line up a chorus with yours.

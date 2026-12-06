@@ -224,7 +224,7 @@
                     "bus", "par", "snd", "ph", "w", "rgb", "fn"]),
     sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn"]),
     clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
-                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk", "sm"])
+                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk", "sm", "ev", "ep"])
   };
   var TOP_KEYS = keySet(["ver", "projects", "tracks", "sources", "clips", "tombs", "books", "tpl"]);
   // A row of a list this version does not know, or null.
@@ -1158,10 +1158,13 @@
       if (isNum(x.st) && round(clamp(x.st, -24, 24), 3) !== 0) o.st = round(clamp(x.st, -24, 24), 3);
       if (x.lp === 1) o.lp = 1;
       if (x.rv === 1) o.rv = 1;
-      if (x.fm === 1 && o.st) o.fm = 1;            // D9: formants kept while the pitch moves
       if (x.ft === 1) o.ft = 1;                     // D9: follows the project's tempo
       var sm = normSm(x.sm);                        // R4: stretch markers
       if (sm.length) o.sm = sm;
+      var ev = normEnv(x.ev, ENV_V[0], ENV_V[1]), ep = normEnv(x.ep, ENV_P[0], ENV_P[1]);   // R5: take envelopes
+      if (ev.length) o.ev = ev;
+      if (ep.length) o.ep = ep;
+      if (x.fm === 1 && (o.st || o.ep)) o.fm = 1;  // D9: formants kept while the pitch moves
     }
     if (isNum(x.pan) && Math.round(clamp(x.pan, -100, 100)) !== 0) o.pan = Math.round(clamp(x.pan, -100, 100));
     if (FADE_SHAPES.indexOf(x.fis) > 0) o.fis = x.fis;
@@ -1698,6 +1701,81 @@
     var n = normSm(sm), ok = [];
     n.forEach(function (m) { var l = ok[ok.length - 1]; if (!l || m[0] > l[0] + SM_GAP) ok.push(m); });   // p must grow too
     return ok;
+  }
+  // ---------- STUDIO-DAW R5: take envelopes ----------
+  // clip.ev (volume, dB) and clip.ep (pitch, semitones) are points [q, v]
+  // on the clip's warped source time q (as stretch markers), so a point
+  // stays on its sound when the clip is trimmed or slipped.
+  var MAX_ENV = 256, ENV_V = [-60, 12], ENV_P = [-24, 24];
+  function normEnv(list, lo, hi) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (m) {
+      if (!Array.isArray(m) || !isNum(m[0]) || !isNum(m[1])) return;
+      out.push([round(clamp(m[0], 0, MAX_SEC), 6), round(clamp(m[1], lo, hi), 3)]);
+    });
+    out.sort(function (a, b) { return a[0] - b[0]; });
+    var keep = [];
+    out.forEach(function (m) {
+      var l = keep[keep.length - 1];
+      if (l && m[0] - l[0] < 0.001) { keep[keep.length - 1] = m; return; }   // the same moment: the later one
+      if (keep.length < MAX_ENV) keep.push(m);
+    });
+    return keep;
+  }
+  // the envelope's value at q (0 with no points; flat before the first and after the last)
+  function envAt(env, q) {
+    if (!env || !env.length) return 0;
+    if (q <= env[0][0]) return env[0][1];
+    for (var i = 1; i < env.length; i++) {
+      if (q <= env[i][0]) { var a = env[i - 1], b = env[i]; return a[1] + (q - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); }
+    }
+    return env[env.length - 1][1];
+  }
+  // x seconds into a clip → its warped source time q
+  function clipQ(c, x) { return c.off + x * clipRate(c); }
+  // the gain of a clip at n points from x0 to x1 (clip seconds): its gain,
+  // its fades and its volume envelope
+  function gainCurve(c, x0, x1, n) {
+    var out = new Float32Array(n);
+    for (var i = 0; i < n; i++) {
+      var x = x0 + (x1 - x0) * i / Math.max(1, n - 1);
+      out[i] = dbToGain((c.gain || 0) + envAt(c.ev, clipQ(c, x))) * fadeGainAt(c, x);
+    }
+    return out;
+  }
+  // where a value sits on a clip, 0 (top) to 1 (bottom): volume +12 dB at the
+  // top, 0 dB near 40 %, -60 dB at the bottom; pitch +12 to -12 semitones
+  function envY(k, v) { return k === "p" ? clamp((12 - v) / 24, 0, 1) : clamp(Math.sqrt(Math.max(0, 12 - v) / 72), 0, 1); }
+  function envV(k, y) {
+    y = clamp(y, 0, 1);
+    return k === "p" ? round(Math.round((12 - 24 * y) * 20) / 20, 2) : round(Math.round((12 - 72 * y * y) * 10) / 10, 1);
+  }
+  // The pieces a clip's stretched copy is made of (warpSegs), each with its
+  // own pitch st: where the pitch envelope slopes, pieces of `step` seconds.
+  function pitchSegs(segs, ep, wdur, st, step) {
+    st = st || 0; step = step || 0.05;
+    var out = [];
+    segs.forEach(function (g, k) {
+      var q1 = k + 1 < segs.length ? segs[k + 1].q : wdur, cuts = [g.q];
+      if (ep && ep.length > 1) {
+        for (var i = 0; i + 1 < ep.length; i++) {
+          var a = ep[i], b = ep[i + 1];
+          if (b[0] <= g.q || a[0] >= q1) continue;
+          var u0 = Math.max(a[0], g.q), u1 = Math.min(b[0], q1);
+          if (u0 > g.q) cuts.push(u0);
+          if (a[1] !== b[1]) for (var u = u0 + step; u < u1 - 1e-6; u += step) cuts.push(u);
+          if (u1 < q1) cuts.push(u1);
+        }
+      }
+      cuts = cuts.sort(function (x, y) { return x - y; }).filter(function (u, j, all) { return j === 0 || u - all[j - 1] > 1e-6; });
+      cuts.forEach(function (u, j) {
+        var e = j + 1 < cuts.length ? cuts[j + 1] : q1, v = round(st + envAt(ep, (u + e) / 2), 3), l = out[out.length - 1];
+        if (l && l.st === v && Math.abs(l.rate - g.rate) < 1e-6 && Math.abs(l.p + (u - l.q) * l.rate - (g.p + (u - g.q) * g.rate)) < 1e-6) return;
+        out.push({ q: round(u, 6), p: round(g.p + (u - g.q) * g.rate, 6), rate: g.rate, st: v });
+      });
+    });
+    return out;
   }
   // R3: a MIDI take's rounds carry their own notes (each from 0)
   function midiRounds(c, a, b) {
@@ -2450,7 +2528,9 @@
     // STUDIO-DAW R3
     notesWindow: notesWindow, countIn: countIn, punchWindow: punchWindow,
     // STUDIO-DAW R4
-    MAX_SM: MAX_SM, normSm: normSm, warpMap: warpMap, warpInv: warpInv, warpDur: warpDur, warpSegs: warpSegs, addSm: addSm, moveSm: moveSm, smQuantize: smQuantize
+    MAX_SM: MAX_SM, normSm: normSm, warpMap: warpMap, warpInv: warpInv, warpDur: warpDur, warpSegs: warpSegs, addSm: addSm, moveSm: moveSm, smQuantize: smQuantize,
+    // STUDIO-DAW R5
+    MAX_ENV: MAX_ENV, ENV_V: ENV_V, ENV_P: ENV_P, normEnv: normEnv, envAt: envAt, clipQ: clipQ, gainCurve: gainCurve, pitchSegs: pitchSegs, envY: envY, envV: envV
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioCore = api;

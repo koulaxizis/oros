@@ -1,4 +1,4 @@
-// studio/stretch.js — StudioStretch 1.2.0 (STUDIO-DAW D1, Chris 2026-12-05
+// studio/stretch.js — StudioStretch 1.3.0 (STUDIO-DAW D1, Chris 2026-12-05
 // «Ναι, μαζί με το D1»): a clip's playrate with its pitch kept (clip.pp)
 // and its pitch moved in semitones (clip.st), as REAPER plays them.
 // D9: a fast copy (the library's "cheaper" preset) for playing while one
@@ -6,6 +6,7 @@
 // when the pitch moves, so a voice does not turn into a cartoon.
 // R4: renderWarp plays the file through a clip's stretch markers (each
 // piece at its own rate, pitch kept, crossfaded into the next).
+// R5: a piece may carry its own pitch st (a take's pitch envelope).
 // Signalsmith Stretch (MIT, © Geraint Luff / Signalsmith Audio Ltd.,
 // vendor/signalsmith-stretch, loaded on first use) renders the whole
 // source once per (file, rate, semitones) into a new buffer that then
@@ -109,7 +110,7 @@
       job = job.then(function () {
         var piece = chans.map(function (ch) { return ch.subarray(a, b); }), wantP = Math.max(1, Math.round((b - a) / r));
         return lag(sr, !!o.fast).then(function (d) {
-          return raw(piece, sr, r, semis || 0, wantP + d, o).then(function (res) {
+          return raw(piece, sr, r, g.st != null ? g.st : (semis || 0), wantP + d, o).then(function (res) {
             var from = d + Math.round((g.p * sr - a) / r), to = Math.round(g.q * sr / rate), m = Math.round(len * sr / rate);
             for (var ch = 0; ch < 2; ch++) {
               var src = res.getChannelData(ch), dst = out[ch];
@@ -132,5 +133,5 @@
       return res;
     });
   }
-  root.StudioStretch = { VERSION: "1.2.0", load: load, render: render, renderWarp: renderWarp, lag: lag };
+  root.StudioStretch = { VERSION: "1.3.0", load: load, render: render, renderWarp: renderWarp, lag: lag };
 })(typeof window !== "undefined" ? window : this);

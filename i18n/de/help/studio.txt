@@ -304,6 +304,12 @@ Ein Buch ist eine Reihe von Kapiteln, und jedes Kapitel ist ein gewöhnliches St
 - `Transienten…` › `Ans Raster warpen` setzt auf jeden Schlag einen Marker und zieht ihn um die eingestellte `Stärke` zum `Raster`: Audio-Quantisierung ohne Schnitte und Überblendungen.
 - Beim Bearbeiten spielt Studio eine schnelle gedehnte Kopie; Export, Stems und Messen nutzen die volle Qualität. Umkehren eines Clips entfernt seine Marker.
 
+## Take-Hüllkurven und Scrub
+- `Hüllkurve` in der Clip-Leiste (oder die Aktionen `Lautstärkehüllkurven der Clips zeigen` und `Tonhöhenhüllkurven…`) zeichnet eine Linie über jeden Audioclip: grün für Lautstärke (+12 dB oben, 0 dB nahe der Mitte, Stille unten), blau für Tonhöhe (+12 bis -12 Halbtöne). Nochmals klicken wechselt von Lautstärke zu Tonhöhe und blendet sie dann aus.
+- [[Shift]]+Klick auf einen Clip setzt einen Punkt; ziehe einen Punkt, um ihn zu verschieben; Doppelklick entfernt ihn. `Die gezeigte Hüllkurve löschen` entfernt alle Punkte der gewählten Clips. Die Linie läuft gerade von Punkt zu Punkt und bleibt vor dem ersten und nach dem letzten flach.
+- Die Punkte bleiben auf dem Klang: Trimmen oder Slip des Clips verschiebt sie nicht. Eine Tonhöhenhüllkurve spielt über eine gedehnte Kopie (die Zeit bleibt). Umkehren eines Clips entfernt seine Hüllkurven. REAPERs Take-Lautstärke- und Tonhöhenhüllkurven kommen mit einer .rpp-Datei mit.
+- Scrub: ziehe mit gedrückter [[Alt]] im Lineal, um den Klang unter dem Zeiger zu hören. Mit `Scrub` in den Einstellungen scrubbt ein einfaches Ziehen und [[Shift]]+Ziehen setzt den Loop-Bereich. Scrub spielt die Clips mit den Spur-Fadern ohne ihre Effekte.
+
 ## Referenzspur
 - In `Lautheit` behält `Referenz wählen…` einen fertigen Song, den du magst, bei diesem Song (auf der orOS-Disk). Sie ist keine Spur: sie kommt nie in einen Export, Stems oder eine Messung.
 - Während der Song spielt, wechselt `A/B Referenz` in der Transportleiste zwischen deinem Mix und der Referenz, im Takt des Songs und in der Lautheit deines Songs (aus `Song messen` oder der laufenden integrierten Lautheit), damit du nur den Unterschied im Klang hörst. `Die Sekunde der Referenz am Anfang des Songs` richtet einen Refrain an deinem aus.

@@ -300,6 +300,22 @@
       if (tfx) { var fx = clean(fxChain(tfx, null, C.MAX_TAKE_FX, name)); if (fx.length) c.fx = fx; }
       var cm = tl("CHANMODE");
       if (cm && cm[1] !== "0") note("chanmode", name);
+      // R5: the take's volume (amplitude) and pitch (semitones) envelopes; time from the item's start
+      var tenv = function (tag, f) {
+        var E = tkid(tag);
+        if (!E) return null;
+        var pts = E.lines.filter(function (l) { return l[0] === "PT"; }).map(function (l) { return [r6(c.off + num(l[1], 0) * C.clipRate(c)), f(num(l[2], 0))]; });
+        return pts.length ? pts : null;
+      };
+      var vt = tkid("VOLENV") && line(tkid("VOLENV"), "VOLTYPE");
+      if (vt && vt[1] === "1") note("takeenv", name);
+      else {
+        var ev = tenv("VOLENV", function (v) { return v > 0 ? Math.max(-60, 20 * Math.log10(v)) : -60; });
+        if (ev) c.ev = ev;
+      }
+      var ep = tenv("PITCHENV", function (v) { return v; });
+      if (ep) c.ep = ep;
+      ["PANENV", "MUTEENV"].forEach(function (tag) { var E = tkid(tag); if (E && line(E, "PT")) note("takeenv", name); });
       return c;
     }
 
@@ -401,7 +417,7 @@
     outside: "a media file outside orOS Drive", muted: "a muted item (left out)", takes: "an item with MIDI takes or more than 16 (the active one used)",
     nosource: "an item without a source", section: "a section or reversed source (the whole file used)", srckind: "a source kind Studio cannot play",
     notes: "a MIDI item with more notes than a clip holds", chanmode: "an item playing one channel (both used)",
-    mainsend: "a track that does not play to its folder or the master (it does in Studio)", trackenv: "a track volume, pan or mute envelope",
+    mainsend: "a track that does not play to its folder or the master (it does in Studio)", trackenv: "a track volume, pan or mute envelope", takeenv: "a take pan or mute envelope, or a fader-scaled take volume envelope",
     prefx: "a pre-effects send (sent after the effects)", tracks: "more tracks than Studio holds", clips: "more items than Studio holds",
     masterenv: "automation on the master's effects", tempomap: "tempo changes (MIDI follows the first tempo)"
   };
