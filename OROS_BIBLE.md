@@ -15360,3 +15360,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** `orosVault.cloudBlob(path)` (up to 200 MB read in memory as `files_read` does, hash-checked; bigger files downloaded first); Studio, Montage and Photo Lab imports and Gate `files_move` use it. Relay untouched.
 - **Files:** vault.js, assistant/assistant.js, studio/studio.js, studio/assist.js, montage/montage.js, montage/assist.js, photolab/io.js, photolab/aiedit.js, tests/vault-cloudblob.test.js, help/topics/whatsnew.{en,el}.txt, shell.js, OROS_BIBLE.md.
 - **Verified:** full `node --test tests/*.test.js`. Not tested: a real cloud-only file on Chris's PC (stubbed vault in tests), a phone.
+
+### 2026-12-06 — 9.89.02 — Music help: what your own YouTube key changes (#1416)
+- **Why:** Chris 2026-12-06 09:47Z asked (will everything play, sign-in, are preferences recorded, ads) and 09:54Z «Ας προστεθούν αυτές οι πληροφορίες στα help files». Same day he kept full YouTube search on the person's own key (keyless InnerTube search rejected, 09:27Z).
+- **Changes:** Music help `Your own YouTube key` EN/EL/DE: four answers (key only for search of embeddable music videos, age/region-blocked ones send you to YouTube; no sign-in needed, key not tied to the listener; likes stay in orOS, Google sees searches and plays, history only in own-account mode; ads as YouTube decides, not blocked, none with Premium in own-account mode). Mode names quoted as in the settings strings.
+- **Files:** music/help.{en,el}.txt, i18n/de/help/music.txt, shell.js, help/topics/whatsnew.{en,el}.txt, this file.
+- **Verified:** help, i18n, audio-settings tests; Playwright Chromium Help at 360 px EL/EN/DE opened at the section, no horizontal scroll. **Not tested:** a real phone, Safari.

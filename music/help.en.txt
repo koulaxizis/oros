@@ -92,7 +92,11 @@ With your own key, `Search` finds any music video on YouTube. The key is free (a
 4. In `APIs & Services` › `Credentials`, press `Create credentials` › `API key` and copy the key.
 5. Recommended: edit the key, choose `Restrict key` and tick only `YouTube Data API v3`, so the key works for nothing else.
 6. In Music: Settings › Sources › `Your YouTube Data API key`, paste the key and save.
-Google sees your searches and the key. Each device keeps its own key.
+Each device keeps its own key.
+- **Does everything play?** Almost. The key is only for searching; every video still plays in YouTube's own player. Search asks only for music videos whose owners let them play outside youtube.com, so what it finds plays. Age-restricted videos and some a record label blocks in your country show a note in the player to watch them on YouTube itself.
+- **Do I need to sign in?** No. With `On, private (without my account)` nothing is signed in; `On, with my YouTube account in this browser` is your choice. The key belongs to a Google Cloud project and is not linked to who is listening.
+- **Is what I like recorded?** Music sends Google nothing about your likes or playlists: they stay in orOS. Google sees your searches (through the key) and the videos you play (with your IP address). In private mode they go into no account's history; with your account they go into its YouTube history and recommendations.
+- **Are there ads?** Yes, where YouTube puts them, as in any YouTube player on a website. orOS does not block them, because YouTube's rules forbid it. With YouTube Premium and `On, with my YouTube account in this browser`, videos play without ads.
 
 ## Deezer and Mixcloud
 Each is off until you turn it on in the settings (⚙): `Deezer player` and `Mixcloud player (DJ mixes and radio shows)`. Neither needs an account or a key.
