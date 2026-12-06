@@ -15,6 +15,9 @@
 //     builds its own in the offline context.
 //   - Sidechain: an effect with key pins (Sidechain Ducker) can listen to
 //     another track (item.sc); studio.js connects that track's sound.
+//     Since STUDIO-DAW E3 any effect can: the key's level moves one of
+//     its sliders (item.km, the key follower), and an effect can run
+//     beside the one before it (item.pl, parallel: same input, added).
 //   - Latency: effects that look ahead (limiters, convolution) delay
 //     their track; the other tracks are delayed by the difference, and
 //     the playhead, takes and export allow for the total.
@@ -233,8 +236,17 @@
       latCache[key] = d;
       return d;
     }
+    // STUDIO-DAW E3: parallel groups add their slowest branch
     function chainLatency(items, sr) {
-      return active(items).reduce(function (n, x) { return n + latencyOf(x, sr); }, 0);
+      return C.groupLatency(items || [], canPar, function (x) { return known(x) ? latencyOf(x, sr) : 0; });
+    }
+    // can this slot run beside another (pl)? Audio effects only
+    function canPar(x) { return x.id !== C.BRIDGE_FX && !isInstrument(x.id) && !isMidiFx(x.id); }
+    // the group of each slot (index in the chain -> group number)
+    function groupOf(items) {
+      var g = {};
+      C.fxGroups(items || [], canPar).forEach(function (list, n) { list.forEach(function (k) { g[items[k].u] = n; }); });
+      return g;
     }
 
     // slider values for an instance; file sliders start at 0 (no file)
@@ -248,12 +260,18 @@
       return out;
     }
     // key: the input (1..8) a sidechain effect listens on, 0 for none
+    // (an effect with key pins, or any effect whose slider follows the key: km)
+    // par: runs beside the slot before it (both in the same group, E3)
     function chainList(items) {
-      var n = 0;
+      var n = 0, g = groupOf(items), prev = null;
       return active(items).map(function (x) {
-        var it = { uid: x.u, id: x.id, sliders: sliders(fxMeta(x.id) || { sliders: [] }, x, false), bypass: false,
-                   key: x.sc && hasKey(x.id) ? ++n : 0, mix: x.wd != null ? x.wd / 100 : 1 };
+        var FX = fxMeta(x.id), sl = FX && x.km ? FX.sliders.filter(function (q) { return q.i === x.km.i && !q.path; })[0] : null;
+        var it = { uid: x.u, id: x.id, sliders: sliders(FX || { sliders: [] }, x, false), bypass: false,
+                   key: x.sc && (hasKey(x.id) || sl) ? ++n : 0, mix: x.wd != null ? x.wd / 100 : 1 };
         if (x.st) it.state = x.st;
+        if (prev && g[prev.u] === g[x.u]) it.par = true;
+        if (sl && it.key) it.km = { i: sl.i, d: x.km.d, a: x.km.a, r: x.km.r, min: sl.min, max: sl.max, inc: sl.inc || 0 };
+        prev = x;
         return it;
       });
     }
@@ -460,6 +478,8 @@
         if (x.wd != null) n.wd = x.wd;
         if (x.b) { n.b = Object.assign({}, x.b); if (x.ab) n.ab = x.ab; }
         if (x.br) n.br = Object.assign({}, x.br);     // D8
+        if (x.pl) n.pl = x.pl;                        // E3
+        if (x.km) n.km = Object.assign({}, x.km);
         fn(n);
         return n;
       }), opts);
@@ -638,7 +658,8 @@
     function slotEl(key, x, k, n, canvas) {
       if (x.id === C.BRIDGE_FX && x.br) return brSlotEl(key, x, k);
       var e = info(x.id), FX = fxMeta(x.id), isOpen = !!expanded[x.u];
-      var li = el("li", "fx-slot" + (x.on ? "" : " off") + (e ? "" : " unknown"));
+      var all = chainOf(key), parOk = k > 0 && canPar(x) && canPar(all[k - 1]);
+      var li = el("li", "fx-slot" + (x.on ? "" : " off") + (e ? "" : " unknown") + (parOk && x.pl ? " par" : ""));
       li.setAttribute("data-u", x.u);
       var head = el("div", "fx-head");
       var pw = el("button", "fx-pw" + (x.on ? " on" : ""));
@@ -660,7 +681,7 @@
         if (f) f.focus();
       });
       head.appendChild(nm);
-      var all = chainOf(key);
+      if (parOk) head.appendChild(parBtn(key, x));
       head.appendChild(iconBtn("fx-up", "M6 15l6-6 6 6", t("btn.up") + ": " + nameOf(x.id), !movable(all, k, -1), function () { moveFx(x.u, -1); }));
       head.appendChild(iconBtn("fx-down", "M6 9l6 6 6-6", t("btn.down") + ": " + nameOf(x.id), !movable(all, k, 1), function () { moveFx(x.u, 1); }));
       head.appendChild(iconBtn("fx-del", "M6 6l12 12M18 6L6 18", t("fx.remove") + ": " + nameOf(x.id), false, function () { removeFx(x.u); }));
@@ -674,7 +695,7 @@
         li.appendChild(body);
         return li;
       }
-      if (e.ins > 2) body.appendChild(keyEl(key, x));
+      if (e.ins > 2 || canPar(x)) body.appendChild(keyEl(key, x, FX, e.ins > 2));
       if (!isInstrument(x.id) && !isMidiFx(x.id)) body.appendChild(mixEl(key, x, FX));
       if (FX.gfx) {
         var cv = canvas || el("canvas", "fx-gfx");
@@ -737,9 +758,25 @@
       if (x && views[u]) { var FX = fxMeta(x.id); if (FX) FX.sliders.forEach(function (sl) { if (!sl.path) views[u].view.setSlider(sl.i, C.fxValue(x, sl)); }); }
       render();
     }
+    // STUDIO-DAW E3: parallel with the effect before it
+    function parBtn(key, x) {
+      var b = el("button", "chip small fx-par" + (x.pl ? " on" : ""), "∥");
+      b.type = "button";
+      b.setAttribute("aria-pressed", x.pl ? "true" : "false");
+      setLabel(b, t("fx.par") + ": " + nameOf(x.id));
+      b.title = t("fx.parHint");
+      b.addEventListener("click", function () {
+        update(key, x.u, function (n) { if (n.pl) delete n.pl; else n.pl = 1; });
+        render();
+        var f = document.querySelector('#fx-list [data-u="' + x.u + '"] .fx-par'); if (f) f.focus();
+      });
+      return b;
+    }
     // Sidechain: which track this effect listens to. Tracks that already
     // listen to this one (directly or through others) are left out: a loop.
-    function keyEl(key, x) {
+    // pins: the effect has key pins of its own; any effect can also have
+    // one slider follow the key's level (E3)
+    function keyEl(key, x, FX, pins) {
       var id = "fx-" + x.u + "-key", row = el("div", "fx-row fx-key"), lab = el("label", "field");
       lab.htmlFor = id;
       lab.appendChild(el("span", "", t("fx.key")));
@@ -763,7 +800,59 @@
       });
       row.appendChild(sel);
       row.appendChild(el("p", "hint small", t("fx.keyHint")));
+      if (x.sc && sel.value) row.appendChild(followEl(key, x, FX, pins));
       return row;
+    }
+    // the key follower: which slider, how far (depth), how fast (attack, release)
+    function followEl(key, x, FX, pins) {
+      var box = el("div", "fx-follow"), id = "fx-" + x.u + "-km", lab = el("label", "field");
+      lab.htmlFor = id;
+      lab.appendChild(el("span", "", t(pins ? "fx.kmAlso" : "fx.km")));
+      box.appendChild(lab);
+      var sel = el("select", ""), none = el("option", "", t("fx.kmNone"));
+      sel.id = id; none.value = ""; sel.appendChild(none);
+      FX.sliders.forEach(function (sl) {
+        if (sl.path) return;
+        var o = el("option", "", sl.name || String(sl.i));
+        o.value = String(sl.i);
+        sel.appendChild(o);
+      });
+      var km = x.km || null;
+      sel.value = km ? String(km.i) : "";
+      if (sel.value !== (km ? String(km.i) : "")) sel.value = "";
+      sel.addEventListener("change", function () {
+        var v = parseInt(sel.value, 10);
+        update(key, x.u, function (n) {
+          if (v > 0) n.km = Object.assign({ d: -50, a: C.KM_ATTACK, r: C.KM_RELEASE }, n.km || {}, { i: v });
+          else delete n.km;
+        });
+        render();
+        var f = $(id); if (f) f.focus();
+      });
+      box.appendChild(sel);
+      if (!pins && !km) box.appendChild(el("p", "hint small", t("fx.kmHint")));
+      if (!km || !sel.value) return box;
+      [["d", -100, 100, 1, "fx.kmDepth", " %"], ["a", 0, 500, 1, "fx.kmAttack", " ms"], ["r", 1, 5000, 1, "fx.kmRelease", " ms"]].forEach(function (q) {
+        var rid = id + "-" + q[0], line = el("div", "fx-km-row"), rl = el("label", "field");
+        rl.htmlFor = rid;
+        var out = el("output", "", km[q[0]] + q[5]);
+        rl.appendChild(el("span", "", t(q[4]) + " "));
+        rl.appendChild(out);
+        var r = el("input", "");
+        r.type = "range"; r.min = String(q[1]); r.max = String(q[2]); r.step = String(q[3]); r.value = String(km[q[0]]); r.id = rid;
+        r.addEventListener("input", function () {
+          var v = parseInt(r.value, 10);
+          if (q[0] === "d" && v === 0) v = r.valueAsNumber >= 0 ? 1 : -1;       // 0 would turn it off
+          out.textContent = v + q[5];
+          update(key, x.u, function (n) { if (n.km) n.km[q[0]] = v; }, host.burst("fxkm" + x.u + q[0], { live: true }));
+          var rec = live[key];
+          if (rec) rec.chain.setChain(chainList(chainOf(key)));        // heard at once, while it plays
+        });
+        line.appendChild(rl);
+        line.appendChild(r);
+        box.appendChild(line);
+      });
+      return box;
     }
     function iconBtn(cls, path, label, disabled, fn) {
       var b = el("button", "icon-btn small " + cls);

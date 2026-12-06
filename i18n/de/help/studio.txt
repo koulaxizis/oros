@@ -40,6 +40,9 @@ Ein kleines Mehrspur-Studio: Leg Audioclips auf Spuren, schreib Noten für einge
 ## Sidechain
 - `Sidechain Ducker` senkt eine Spur ab, während eine andere spielt: das klassische pumpende Pad unter einer Kick oder Musik, die Platz für eine Stimme macht.
 - Füge ihn der Spur hinzu, die leiser werden soll, und wähle dann die andere Spur unter dem Effekt in `Key-Eingang (Sidechain)`. Seine Regler legen fest, wie laut der Key sein muss, wie weit die Spur absinkt und wie schnell sie zurückkommt.
+- Gate, Dynamics, Volume Shaper, Spectral Ducker und einige andere haben ebenfalls einen eigenen Key-Eingang.
+- Jeder andere Effekt kann einem Key auch folgen: Wähle die Key-Spur und dann unter `Der Pegel des Keys bewegt` einen seiner Regler. Je lauter der Key, desto weiter bewegt sich dieser Regler von deiner Einstellung weg: `Tiefe` sagt, wie weit (ein Anteil seines Bereichs, Minus nach unten), `Attack` und `Release`, wie schnell er folgt. Unter -60 dBFS bewegt der Key nichts. Ein Filter, das sich mit den Hi-Hats öffnet, oder eine Lautstärke, die mit der Kick absinkt, sind zwei Beispiele.
+- `∥` an einem Effekt lässt ihn neben dem Effekt darüber laufen statt danach: Beide hören denselben Klang, ihre Ausgänge werden addiert, wie bei REAPERs parallelen Effekten. Gut für Parallelkompression oder einen Hall, der die Verzerrung nie hört. Ein Zweig mit weniger Verzögerung wartet auf den langsamsten, damit sie im Takt bleiben. Ein ausgeschalteter Effekt verlässt seine Gruppe; Instrumente, MIDI-Effekte und Plugins über orOS Bridge laufen immer der Reihe nach.
 - Der Effekt hört die Key-Spur nach ihren Effekten und vor ihrem Fader. Du kannst die Key-Spur also stummschalten und trotzdem nutzen.
 - Eine Spur kann nicht Key einer Spur sein, die schon auf sie hört; solche Spuren fehlen in der Liste. Der Export duckt genau wie die Wiedergabe.
 
@@ -312,7 +315,7 @@ Bitte den Assistenten, deine Songs mit Worten zu ändern, etwa „den Gesang 3 d
 - Über orOS Bridge hörst du den Song über die Karte, aber nicht deinen eigenen Eingang, außer du wählst `Über ein Plugin hören` (oder nutze das Direct Monitoring der Karte), und der Klick endet zwei Minuten nach dem Ende des Songs. Mit ASIO kann jeweils nur ein Studio-Tab die Karte nutzen.
 - Eine Fernsteuerung gleichzeitig, und das Koppeln braucht Internet auf beiden Geräten.
 - Ein MIDI-Clip hat bis zu 2000 Noten. Die Instrumente sind einfache eingebaute Synths und ein synthetisches Schlagzeug; es gibt keine gesampelten Instrumente oder Soundfonts.
-- Während du live auf der Tastatur spielst, hörst du den Klang ohne die Effekte der Spur; der aufgenommene Clip spielt mit ihnen. Auch der als Audio aufgenommene Synth ist trocken, bis der Take spielt. Nur Sidechain Ducker nimmt einen Key-Eingang an.
+- Während du live auf der Tastatur spielst, hörst du den Klang ohne die Effekte der Spur; der aufgenommene Clip spielt mit ihnen. Auch der als Audio aufgenommene Synth ist trocken, bis der Take spielt. Jeder Effekt kann einem Key folgen (siehe Sidechain).
 - Tempowechsel einer MIDI-Datei bleiben nicht erhalten: Studio nimmt ihr erstes Tempo. Die eingebauten Klänge spielen nur Noten und das Haltepedal; andere Controller erreichen NULL-Instrumente.
 - Loops sind im 4/4-Takt. Audioclips bleiben zeitlich an ihrem Platz, wenn sich das Tempo ändert, außer `Dem Tempo folgen` ist in ihren Eigenschaften an.
 - Ein älteres Studio auf einem anderen Gerät zeigt keine MIDI-Clips, und wenn es eine Instrumentenspur speichert, spielt die Spur als Klavier, bis ihr Klang neu gewählt wird. Eine Spur mit NULL Drum Machine spielt es mit dem eingebauten Schlagzeug, und wenn es die Spur speichert, geht das gezeichnete Pattern `User` verloren.

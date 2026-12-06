@@ -264,6 +264,15 @@
         o.st = x.st.map(function (v) { return round(clamp(v, -1e9, 1e9), 6); });
       }
       if (typeof x.sc === "string" && TRACK_RE.test(x.sc)) o.sc = x.sc;
+      // STUDIO-DAW E3: pl = 1 runs beside the slot before it (same input, outputs
+      // added); km = the key's level moves slider i: { i, d depth % of its range
+      // -100..100, a attack ms 0..500, r release ms 1..5000 }
+      if (x.pl === 1) o.pl = 1;
+      if (x.km && typeof x.km === "object" && isNum(x.km.i) && x.km.i === Math.round(x.km.i) && x.km.i >= 1 && x.km.i <= 64 &&
+          isNum(x.km.d) && Math.round(clamp(x.km.d, -100, 100)) !== 0) {
+        o.km = { i: x.km.i, d: Math.round(clamp(x.km.d, -100, 100)), a: isNum(x.km.a) ? Math.round(clamp(x.km.a, 0, 500)) : KM_ATTACK,
+                 r: isNum(x.km.r) ? Math.round(clamp(x.km.r, 1, 5000)) : KM_RELEASE };
+      }
       // STUDIO-DAW D8: a plugin of this computer, live through orOS Bridge:
       // br = { p: the bridge's plugin id, n: its name, i: 1 for an instrument }
       if (x.id === BRIDGE_FX) {
@@ -432,6 +441,27 @@
   }
 
   // ---------- Sidechain keys ----------
+  // STUDIO-DAW E3: a key follower's defaults (ms)
+  var KM_ATTACK = 5, KM_RELEASE = 150;
+  // The groups of a chain run in parallel (pl): [[index, ...], ...] over the
+  // whole list. A slot joins the group of the one before it only when both
+  // are audio effects (canPar says which: no instrument, MIDI effect or
+  // plugin through orOS Bridge); a slot that is off stays in its group.
+  function fxGroups(list, canPar) {
+    var out = [];
+    (list || []).forEach(function (x, k) {
+      var prev = k > 0 ? list[k - 1] : null;
+      if (x.pl === 1 && prev && canPar(x) && canPar(prev)) out[out.length - 1].push(k);
+      else out.push([k]);
+    });
+    return out;
+  }
+  // The delay of a chain: groups add up, a group takes its slowest branch
+  function groupLatency(list, canPar, lat) {
+    return fxGroups(list, canPar).reduce(function (n, g) {
+      return n + g.reduce(function (m, k) { return Math.max(m, list[k].on ? lat(list[k]) : 0); }, 0);
+    }, 0);
+  }
   // The tracks a track's effects listen to (their key inputs).
   function keysOf(track) {
     var out = [];
@@ -1793,7 +1823,7 @@
     sliderFromPos: sliderFromPos, sliderToPos: sliderToPos, sliderStep: sliderStep, fxValue: fxValue, fxFilePath: fxFilePath,
     MAX_LANES: MAX_LANES, MAX_PTS: MAX_PTS, laneRange: laneRange, fxLaneKey: fxLaneKey, laneFx: laneFx,
     normAuto: normAuto, autoValueAt: autoValueAt, autoEvents: autoEvents, activeLane: activeLane, setLane: setLane,
-    keysOf: keysOf, keyLoops: keyLoops, keyPlan: keyPlan,
+    keysOf: keysOf, keyLoops: keyLoops, keyPlan: keyPlan, fxGroups: fxGroups, groupLatency: groupLatency, KM_ATTACK: KM_ATTACK, KM_RELEASE: KM_RELEASE,
     MAX_NOTES: MAX_NOTES, MIN_NOTE: MIN_NOTE, INST_RE: INST_RE, SMP_RE: SMP_RE, cmpNote: cmpNote, normNotes: normNotes,
     isMidi: isMidi, retimeClip: retimeClip, followsTempo: followsTempo, clipNotes: clipNotes, toRtttl: toRtttl,
     LICENCES: LICENCES, normLic: normLic, credits: credits, STEMS: STEMS, normSt: normSt,

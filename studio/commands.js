@@ -72,7 +72,9 @@
     // G-S3: sends, effects and automation
     send: { kind: "doc", args: sel(TSEL, { to: { t: "str", max: 60, req: 1 }, vol: n(S.VOL_MIN, S.VOL_MAX), pan: i(-100, 100), pre: ONOFF, remove: ONOFF }) },
     fx: { kind: "doc", args: sel(TSEL, { master: ONOFF, ids: { t: "str", max: 2000 }, add: { t: "str", max: 40 }, to_slot: i(1, S.MAX_FX), slot: i(1, S.MAX_FX),
-      remove: ONOFF, on: ONOFF, wet: i(0, 100), params: { t: "str", max: 600 } }) },
+      remove: ONOFF, on: ONOFF, wet: i(0, 100), params: { t: "str", max: 600 },
+      // E3: the key track, a slider that follows its level, parallel with the slot before
+      sidechain: { t: "str", max: 60 }, keyfollow: { t: "str", max: 40 }, parallel: ONOFF }) },
     auto: { kind: "doc", args: sel(TSEL, { lane: { t: "str", max: 40, req: 1 }, points: { t: "str", max: 4000 }, clear: ONOFF, on: ONOFF }) },
     addtrack: { kind: "doc", args: { what: { t: "enum", v: ["audio", "midi"], def: "audio" }, title: { t: "str", max: S.MAX_NAME }, inst: oneOf([""].concat(INSTS)), c: { t: "color" } } },
     deltrack: { kind: "doc", args: sel(TSEL, {}) },
@@ -114,7 +116,7 @@
     "clip (D9): formants on|off (with semis, keeps a voice natural), follow on|off (an audio clip keeps its bars and beats when the tempo changes; it turns keeppitch on)",
     "track (more): into (a folder track's number, name or id, or master: where the track plays), folder on|off (the track becomes a folder others can play into), phase on|off (invert polarity), width (stereo width 0-200 %, 100 = as is)",
     "send: for the picked tracks a send to `to` (a track number, name or id): vol (dB), pan, pre on|off (before the fader), remove on (take it away); a send that would make a loop is refused",
-    "fx: the picked tracks' effect chain (master on: the master's; ids: those audio clips' take effects, at most " + S.MAX_TAKE_FX + "): add (an effect id as read_in_app shows, e.g. channel_utility, at most " + S.MAX_FX + " a chain) at to_slot (1 = the top, default the end), or change slot (its number in the chain): remove on, on on|off (bypass), wet (0-100 %), params (slider numbers = values in the effect's own units, e.g. \"1=-6, 3=0.5\"); with add, on, wet and params apply to the new effect",
+    "fx: the picked tracks' effect chain (master on: the master's; ids: those audio clips' take effects, at most " + S.MAX_TAKE_FX + "): add (an effect id as read_in_app shows, e.g. channel_utility, at most " + S.MAX_FX + " a chain) at to_slot (1 = the top, default the end), or change slot (its number in the chain): remove on, on on|off (bypass), wet (0-100 %), params (slider numbers = values in the effect's own units, e.g. \"1=-6, 3=0.5\"); (E3) sidechain (a track that is the key, \"none\" to clear), keyfollow (\"<slider>:<depth %>[:<attack ms>:<release ms>]\": the key's level moves that slider, depth -100..100 of its range, e.g. \"1:-40\" ducks slider 1; \"off\"), parallel on|off (runs beside the effect before it: same input, outputs added; audio effects only); with add, on, wet and params apply to the new effect",
     "comp: (E1) from the picked tracks' take lane `take` (its number in the outline's takes, from the top) the stretch time..end (seconds) or bars (\"5-8\"), or the whole take without them, goes into what the track plays (the track's clips there are cut and the take's piece put in, with short crossfades); the take lanes stay as they are",
     "auto: an automation lane of the picked tracks: lane vol | pan | fx:<slot>:<slider> (that effect's slider); points \"seconds=value, …\" (or \"b<bar>=value\" for the start of a bar; vol in dB, pan -100..100, a slider in its units) replace the lane's points; clear on removes the lane; on on|off switches it; at most " + S.MAX_LANES + " lanes and " + S.MAX_PTS + " points"
   ].join("\n") + "\nA project that is a part of an audiobook (opening, chapter or closing credits) is named \"<book> · <part>\" and its outline carries `book` (the book, the part's place, the other parts, the requirements ACX or Storytel, whether it is normalised); the same commands work on it. Checking, normalising and exporting a book are done in Studio's Books window, not by commands.";
@@ -122,6 +124,7 @@
   // ---------- 1. Checking ----------
   // a file in the user's orOS disk; no step up or back slash
   var FROM_RX = /^\/internal\/(?!(?:.*\/)?\.\.?(?:\/|$))[^\\\u0000-\u001f]+\.(?:orosstudio|rpp)$/i;   // D1: a REAPER project too
+  var FOLLOW_RX = /^\s*\d{1,2}\s*:\s*-?\d{1,3}(\s*:\s*\d{1,3}\s*:\s*\d{1,4})?\s*$/;    // E3 keyfollow
   var PARAMS_RX = /^\s*\d{1,2}\s*=\s*-?\d+(\.\d+)?(\s*,\s*\d{1,2}\s*=\s*-?\d+(\.\d+)?)*\s*$/;
   var LANE_RX = /^(vol|pan|fx:\d{1,2}:\d{1,2})$/;
   var POINTS_RX = /^\s*b?\d+(\.\d+)?\s*=\s*-?\d+(\.\d+)?(\s*,\s*b?\d+(\.\d+)?\s*=\s*-?\d+(\.\d+)?)*\s*$/;
@@ -170,6 +173,8 @@
     if (st.op === "fx" && !given(st.add) && !given(st.slot)) return { err: "fx: give add or slot" };
     if (st.op === "fx" && given(st.add) && st.remove === "on") return { err: "fx: add and remove are two commands" };
     if (st.op === "fx" && typeof st.params === "string" && st.params !== "" && !PARAMS_RX.test(st.params)) return { err: "fx: params must be like \"1=-6, 3=0.5\"" };
+    if (st.op === "fx" && given(st.keyfollow) && st.keyfollow !== "off" && !FOLLOW_RX.test(st.keyfollow)) return { err: "fx: keyfollow must be like \"1:-40\" or \"1:-40:5:150\" (slider:depth[:attack:release]) or off" };
+    if (st.op === "fx" && given(st.sidechain) && st.master === "on") return { err: "fx: the master has no sidechain" };
     if (st.op === "auto" && !LANE_RX.test(st.lane)) return { err: "auto: lane must be vol, pan or fx:<slot>:<slider>" };
     if (st.op === "auto" && !given(st.points) && !st.clear && !st.on) return { err: "auto: give points, clear or on" };
     if (st.op === "auto" && typeof st.points === "string" && st.points !== "" && !POINTS_RX.test(st.points)) return { err: "auto: points must be like \"0=-6, 12.5=0\" or \"b5=-3\"" };
@@ -372,7 +377,7 @@
         });
       } else {
         pickTracks(w, st, env).forEach(function (tr) {
-          chains.push({ get: function () { return S.find(w.data, "tracks", tr.id).fx; }, set: function (fx) { put(w, "tracks", S.normTrack(Object.assign({}, S.find(w.data, "tracks", tr.id), { fx: fx })), now); }, max: S.MAX_FX });
+          chains.push({ get: function () { return S.find(w.data, "tracks", tr.id).fx; }, set: function (fx) { put(w, "tracks", S.normTrack(Object.assign({}, S.find(w.data, "tracks", tr.id), { fx: fx })), now); }, max: S.MAX_FX, tid: tr.id });
         });
       }
       if (!chains.length) { note(env, "noTracks"); return 0; }
@@ -392,6 +397,19 @@
         if (st.on) x.on = st.on === "on";
         if (given(st.wet)) x.wd = st.wet;
         if (given(st.params)) String(st.params).split(",").forEach(function (kv) { var m = kv.split("="); x.s[String(+m[0])] = +m[1]; });
+        // E3: sidechain key, key follower, parallel
+        if (given(st.sidechain)) {
+          var kt = norm(st.sidechain) === "none" ? null : trackBy(w, st.sidechain);
+          if (!kt && norm(st.sidechain) !== "none") note(env, "noTrack");
+          else if (!kt) delete x.sc;
+          else if (ch.tid && (kt.id === ch.tid || S.keyLoops(tracksOf(w), ch.tid, kt.id))) note(env, "keyLoop");
+          else if (ch.tid) x.sc = kt.id;
+        }
+        if (given(st.keyfollow)) {
+          if (st.keyfollow === "off") delete x.km;
+          else { var kf = String(st.keyfollow).split(":").map(function (v) { return +v; }); x.km = { i: kf[0], d: kf[1] }; if (kf.length > 2) { x.km.a = kf[2]; x.km.r = kf[3]; } }
+        }
+        if (st.parallel === "on") x.pl = 1; else if (st.parallel === "off") delete x.pl;
         ch.set(S.normFx(fx, ch.max));
       });
       return done();
@@ -695,6 +713,8 @@
     if (f.wd != null) o.wet = f.wd;
     if (Object.keys(f.s).length) o.params = f.s;
     if (f.sc) o.sidechain = f.sc;
+    if (f.pl) o.parallel = true;                                   // E3
+    if (f.km) o.keyfollow = f.km.i + ":" + f.km.d + ":" + f.km.a + ":" + f.km.r;
     return o;
   }
   function laneOut(tr, l) {

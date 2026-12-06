@@ -1152,3 +1152,14 @@ dialog .tm-item input.rg-name { flex: 1 1 120px; min-width: 0; width: auto; }
 .tk-on { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--tc) 45%, transparent); border-left: 2px solid var(--tc); border-right: 2px solid var(--tc); pointer-events: none; }
 .tk-band { position: absolute; top: 0; bottom: 0; background: var(--accent-soft); border: 1px solid var(--accent); pointer-events: none; z-index: 2; }
 @media (max-width: 600px) { .tk-head { padding: 3px 5px; } }
+
+/* STUDIO-DAW E3: parallel effects and the key follower */
+.fx-slot.par { margin-left: 18px; border-left: 3px solid var(--accent); }
+.fx-par { min-width: 32px; font-weight: 700; }
+.fx-par.on { background: var(--accent); color: var(--accent-fg, #fff); }
+.fx-follow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; flex: 1 1 100%; }
+.fx-follow select { flex: 1 1 140px; min-width: 0; }
+.fx-km-row { display: flex; align-items: center; gap: 6px 10px; flex: 1 1 100%; }
+.fx-km-row label { flex: 0 0 9em; }
+.fx-km-row input[type=range] { flex: 1 1 120px; min-width: 100px; }
+.fx-follow .hint { flex: 1 1 100%; margin: 0; }
