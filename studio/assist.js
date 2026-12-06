@@ -143,7 +143,7 @@
     var notes = [], per = [], perIds = [], total = 0, err = null;
     var rec = { tok: newTok(), at: Date.now(), projects: [] }, next = H.data();
     try {
-      var env = { notes: notes, now: Date.now(), newId: function (kind) { return C.newId(kind, Math.random); },
+      var env = { notes: notes, now: Date.now(), newId: function (kind) { return C.newId(kind, Math.random); }, fxKnown: H.fxKnown,
         trackName: function (n, inst) { return inst ? t("snd." + inst) : t("track.default", { n: n }); } };
       ids.forEach(function (id) {
         var w = K.work(next, id), k = 0, was = JSON.stringify(K.snapshot(next, id));
@@ -168,7 +168,10 @@
       // GX-3: the export steps: each project opens and is mixed as by Export
       return window.orosRecipes.runOuts(ids, chk.steps, function (id, st) {
         if (H.pid() !== id) H.open(id);
-        return new Promise(function (ok) { setTimeout(ok, 300); }).then(function () { return H.exportAs(st.fmt); }).then(function (x) { return x ? [x] : []; });
+        return new Promise(function (ok) { setTimeout(ok, 300); }).then(function () {
+          if (st.op === "measure") return H.measure(st.each === "on").then(function (x) { if (x && x.line) notes.push(x.line); return x ? [{ name: x.name, blob: x.blob }] : []; });   // G-S2
+          return H.exportAs(st.fmt).then(function (x) { return x ? [x] : []; });
+        });
       }).then(function (r) { ex = r; });
     }).then(null, function () {}).then(function () {
       busy = false;

@@ -2506,8 +2506,10 @@
   // all tracks stay in time; the faders all hear their audio `late`
   // seconds after it was scheduled. Returns the largest delay (samples).
   // extraFor(tr, shift): an export's MIDI and transport for the track's chain (fx.js insert)
-  function buildTracks(a, out, nodes, offline, extraFor) {
-    var trs = tracks(), sr = a.sampleRate, lat = {}, rt = C.routing(trs), aud = C.audibleIn(trs, rt);
+  // only (G-S2, offline): the one track heard, as if soloed
+  function buildTracks(a, out, nodes, offline, extraFor, only) {
+    var trs = tracks(), sr = a.sampleRate, lat = {}, rt = C.routing(trs);
+    var aud = C.audibleIn(only ? trs.map(function (x) { return Object.assign({}, x, { solo: x.id === only, mute: x.id === only ? false : x.mute }); }) : trs, rt);
     trs.forEach(function (tr) { lat[tr.id] = FX.isReady(a, [tr.fx]) ? FX.chainLatency(tr.fx, sr) : 0; });
     var pl = C.paths(trs, rt, lat), max = pl.max;
     // D0 folders: a track plays into its folder's input (the folder's
@@ -4783,7 +4785,7 @@
   // → [L, R] Float32Arrays. The effects' delay is rendered too and cut
   // from the start. Every instrument is downloaded first: a render never
   // falls back to the built-in sound.
-  function renderMix(r, rate) {
+  function renderMix(r, rate, only) {
     var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OAC) return Promise.reject(new Error("noaudio"));
     var clips = projClips(), oc, chains = fxChains(), skip = 0, len = Math.ceil((r.b - r.a) * rate);
@@ -4803,7 +4805,7 @@
         var ev = [];
         if (tr && nxOf(tr)) notes.forEach(function (q) { if (q.t === tr.id) ev = ev.concat(noteMidi(q, r.a, shift, 0)); });
         return { times: [Object.assign({ at: shift }, transport(r.a))], midi: ev.length ? ev : null };
-      }) / rate;
+      }, only) / rate;
       routeMaster(oc, master, oc.destination, true, nodes, { times: [Object.assign({ at: late }, transport(r.a))] });
       schedAuto(oc, nodes, r.a, r.b, 0, true);
       clips.forEach(function (c) { var n = nodes[c.t]; if (n && !C.isMidi(c)) scheduleClip(oc, c, r.a, r.b, n.shift, n.input, null, n.takes); });
@@ -5396,6 +5398,24 @@
     },
     // GX-3: the open project's mix as Export makes it, once its sounds are
     // loaded (up to 30 s) → { name, blob } | null
+    // G-S2: the open project measured, once its sounds are loaded (up to 30 s)
+    measure: function (each) {
+      return new Promise(function (ok) {
+        var tries = 0;
+        (function go() {
+          if (!proj) { ok(null); return; }
+          if (projClips().some(function (c) { return !C.isMidi(c) && !buffers[c.s]; }) && tries++ < 60) { setTimeout(go, 500); return; }
+          measureNow(each).then(ok, function () { ok(null); });
+        })();
+      });
+    },
+    // G-S3: an effect Studio can add there (true while the catalog loads)
+    fxKnown: function (id, ch) {
+      var cat = FX.catalog();
+      if (!cat) return true;
+      var e = cat.filter(function (x) { return x.id === id; })[0];
+      return !!e && !(e.category === "MIDI" && (ch.master || ch.clip));
+    },
     exportAs: function (fmt) {
       return new Promise(function (ok) {
         var tries = 0;
@@ -5836,6 +5856,65 @@
       setTimeout(step, 0);
     };
     step();
+  }
+  // ---------- G-S2: the mix measured for Claude (edit_in_app measure) ----------
+  // The open project's mix (as Export: the loop range or the whole song),
+  // and with `each` every track alone through the master, measured with
+  // meter.js (loudness, peaks, levels, 1/3-octave bands, stereo)
+  // → { name, blob, line } | null (a JSON file and one line for the answer)
+  function r2(v) { return isFinite(v) ? Math.round(v * 100) / 100 : null; }
+  function measureChans(feed) {
+    var A = null, S = null;
+    return feed(function (chans, rate) {
+      if (!A) { A = SM.Analysis.parts(rate, Math.min(2, chans.length)); S = new SM.Spectrum(rate); }
+      var n = chans[0].length, o = 0;
+      return new Promise(function (ok) {
+        (function step() {                                  // a slice at a time: the page stays responsive
+          var k = Math.min(rate * 4, n - o);
+          if (k > 0) {
+            var part = chans.map(function (c) { return c.subarray(o, o + k); });
+            A.feed(part); S.push(part, k, 0); o += k;
+          }
+          if (o >= n) ok(); else setTimeout(step, 0);
+        })();
+      });
+    }).then(function () {
+      if (!A) return null;
+      var rp = A.result(), sp = S.read();
+      return { lufsI: r2(rp.i), lufsShortMax: r2(rp.smax), lufsMomentaryMax: r2(rp.mmax), lra: r2(rp.lra), truePeak: r2(rp.tp), samplePeak: r2(rp.sp),
+               rms: r2(rp.rms), crest: r2(rp.sp - rp.rms), floor: r2(rp.floor), dc: r2(rp.dc), clipped: rp.clip, headSilence: r2(rp.head), tailSilence: r2(rp.tail),
+               correlation: sp.corr, sideDb: sp.side, bands: sp.bands, dur: r2(rp.dur) };
+    });
+  }
+  function measureNow(each) {
+    if (!proj || !SM || !SM.Spectrum) return Promise.resolve(null);
+    var clips = projClips(), r = C.exportRange(proj, clips), rate = 48000, pr = proj;
+    if (r.b - r.a < C.MIN_LEN) return Promise.resolve(null);
+    var isLong = mixLong(r, rate);
+    var out = { format: "orosmeasure", v: 1, project: pr.name || "", from: r2(r.a), to: r2(r.b), rate: rate,
+                units: "LUFS, LU, dBTP, dBFS, seconds; bands: [Hz, dBFS RMS]; sideDb: side level against mid", mix: null, tracks: [] };
+    function one(only) {
+      return measureChans(function (take) {
+        if (isLong && !only) return mixParts(r, rate, function (chans) { return take(chans, rate); });
+        return renderMix(r, rate, only).then(function (chans) { return take(chans, rate); });
+      });
+    }
+    return one(null).then(function (m) {
+      out.mix = m;
+      if (!each) return;
+      if (isLong) { out.note = "Over an hour: the tracks were not measured one by one."; return; }
+      return tracks().reduce(function (p, tr, k) {
+        return p.then(function () {
+          if (!proj || proj.id !== pr.id) return;
+          return one(tr.id).then(function (x) { out.tracks.push(Object.assign({ n: k + 1, name: tr.name, folder: tr.bus === 1 || undefined }, x)); });
+        });
+      }, Promise.resolve());
+    }).then(function () {
+      if (!out.mix) return null;
+      var m = out.mix;
+      return { name: C.fileName((pr.name || "Studio") + " measure", "json"), blob: new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }),
+               line: "measured " + (pr.name || "") + ": " + m.lufsI + " LUFS, true peak " + m.truePeak + " dBTP, LRA " + m.lra + " LU, crest " + m.crest + " dB, correlation " + m.correlation };
+    });
   }
   function ldFinish(rep, set) {
     ldBusy(false);

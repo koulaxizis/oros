@@ -187,7 +187,7 @@ test("view, targets, preview and the outline for the AI", () => {
   const o = CMD.outline(vw.docs[1]);
   assert.deepEqual([o.name, o.bpm, o.sig, o.length, o.barSecs], ["Song", 120, 4, 10, 2]);
   assert.deepEqual(o.tracks.map((t) => t.n + ":" + t.name + ":" + t.kind), ["1:Drums:midi", "2:Vocals:audio", "3:Keys:midi"]);
-  assert.deepEqual(o.tracks[2].effects, ["reverb"]);
+  assert.deepEqual(o.tracks[2].effects, [{ slot: 1, id: "reverb", params: { 1: 0.3 } }], "G-S3: each slot with its settings");
   assert.deepEqual(o.clips[1], { id: "cvox0001", track: 2, kind: "audio", name: "Take 1", start: 2, end: 10, bar: 2 });
   assert.deepEqual([o.clips[2].notes, o.clips[2].range], [2, "C4-E4"]);
 });

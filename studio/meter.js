@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Studio — loudness and level meter (studio/meter.js, v1.2.0)
+// orOS Studio — loudness and level meter (studio/meter.js, v1.3.0)
 // Pure code, no DOM, no Web Audio: the same numbers in the live master
 // meter (meter.worklet.js), in "Measure the song / a file", in the
 // reference comparison and in the audiobook checks (ACX, Storytel).
@@ -29,6 +29,11 @@
 //   check(report, specId)        a report against ACX / Storytel →
 //     [{ k, ok, v, lo?, hi? }] (dB, seconds).
 //   platform(report, id)         what a streaming service does to it.
+//   new Spectrum(srate)          (v1.3.0, STUDIO-DAW G-S2) 1/3-octave band
+//     levels of the mid signal (4096-point Hann FFT, every 4096 samples,
+//     averaged; dBFS RMS in each ISO band 20 Hz-20 kHz) and the stereo
+//     picture (correlation -1..1, width = side / mid level in dB).
+//     .push(chans, n, off), .read() → { bands: [[hz, db]], corr, side }
 // Loaded by studio.js (window.StudioMeter), by meter.worklet.js after
 // it in the AudioWorklet scope, and by the tests.
 // ============================================================
@@ -323,6 +328,69 @@
     return A.result();
   }
 
+  // ---------- Spectrum and stereo (G-S2) ----------
+  var FFT_N = 4096;
+  var BANDS = [20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000,
+               2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000];
+  function fft(re, im) {                       // in place, radix 2
+    var n = re.length, i, j = 0, k, len, ang, wr, wi, ur, ui, vr, vi, tr, ti, cr, ci, a;
+    for (i = 1; i < n; i++) {
+      var bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { tr = re[i]; re[i] = re[j]; re[j] = tr; ti = im[i]; im[i] = im[j]; im[j] = ti; }
+    }
+    for (len = 2; len <= n; len <<= 1) {
+      ang = -2 * Math.PI / len; wr = Math.cos(ang); wi = Math.sin(ang);
+      for (i = 0; i < n; i += len) {
+        cr = 1; ci = 0;
+        for (k = 0; k < len / 2; k++) {
+          a = i + k;
+          ur = re[a]; ui = im[a];
+          vr = re[a + len / 2] * cr - im[a + len / 2] * ci; vi = re[a + len / 2] * ci + im[a + len / 2] * cr;
+          re[a] = ur + vr; im[a] = ui + vi; re[a + len / 2] = ur - vr; im[a + len / 2] = ui - vi;
+          tr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = tr;
+        }
+      }
+    }
+  }
+  function Spectrum(srate) {
+    this.sr = srate; this.buf = new Float64Array(FFT_N); this.fill = 0; this.frames = 0;
+    this.pow = new Float64Array(FFT_N / 2 + 1);
+    this.win = new Float64Array(FFT_N);
+    for (var i = 0; i < FFT_N; i++) this.win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / FFT_N);
+    this.ll = 0; this.rr = 0; this.lr = 0; this.mm = 0; this.ss = 0;
+  }
+  Spectrum.prototype.push = function (chans, n, off) {
+    var L = chans[0], R = chans[1] || chans[0], o = off || 0;
+    for (var i = 0; i < n; i++) {
+      var l = L[o + i], r = R[o + i], m = (l + r) * 0.5, sd = (l - r) * 0.5;
+      this.ll += l * l; this.rr += r * r; this.lr += l * r; this.mm += m * m; this.ss += sd * sd;
+      this.buf[this.fill++] = m;
+      if (this.fill === FFT_N) this.block();
+    }
+  };
+  Spectrum.prototype.block = function () {
+    var re = new Float64Array(FFT_N), im = new Float64Array(FFT_N);
+    for (var i = 0; i < FFT_N; i++) re[i] = this.buf[i] * this.win[i];
+    fft(re, im);
+    for (var k = 0; k <= FFT_N / 2; k++) this.pow[k] += re[k] * re[k] + im[k] * im[k];
+    this.frames++; this.fill = 0;
+  };
+  Spectrum.prototype.read = function () {
+    var out = [], hz = this.sr / FFT_N, f = this.frames, wsum = 0.375 * FFT_N * FFT_N;   // Hann: mean of w² = 3/8
+    for (var b = 0; b < BANDS.length; b++) {
+      var lo = BANDS[b] * Math.pow(2, -1 / 6), hi = BANDS[b] * Math.pow(2, 1 / 6), e = 0;
+      if (lo >= this.sr / 2) break;
+      for (var k = Math.max(1, Math.ceil(lo / hz)); k <= FFT_N / 2 && k * hz < hi; k++) e += this.pow[k];
+      var ms = f ? 2 * e / f / wsum : 0;                       // the mean square of the signal in the band
+      out.push([BANDS[b], ms > 0 ? Math.round(10 * Math.log10(ms) * 10) / 10 : -200]);
+    }
+    var den = Math.sqrt(this.ll * this.rr);
+    return { bands: out, corr: den > 0 ? Math.round(this.lr / den * 1000) / 1000 : 1,
+             side: this.mm > 0 && this.ss > 0 ? Math.round(10 * Math.log10(this.ss / this.mm) * 10) / 10 : this.ss > 0 ? 200 : -200 };
+  };
+
   // ---------- Targets ----------
   // Streaming services play every track at about their own loudness:
   // up = whether they raise a quiet track (limited: only while the true
@@ -379,7 +447,7 @@
   }
 
   var api = {
-    VERSION: "1.2.0", Meter: Meter, Levels: Levels, Analysis: Analysis, analyse: analyse, check: check, gainFor: gainFor,
+    VERSION: "1.3.0", Spectrum: Spectrum, BANDS: BANDS, Meter: Meter, Levels: Levels, Analysis: Analysis, analyse: analyse, check: check, gainFor: gainFor,
     platform: platform, PLATFORMS: PLATFORMS, SPECS: SPECS, lufs: lufs, db: db, kweights: kweights, NB: NB
   };
   root.StudioMeter = api;
