@@ -254,6 +254,16 @@
         o.st = x.st.map(function (v) { return round(clamp(v, -1e9, 1e9), 6); });
       }
       if (typeof x.sc === "string" && TRACK_RE.test(x.sc)) o.sc = x.sc;
+      // STUDIO-DAW D3: wd = wet % (mix with the dry signal, absent = 100);
+      // b = the other settings of an A/B compare, ab = 1 while B plays
+      if (isNum(x.wd) && Math.round(clamp(x.wd, 0, 100)) < 100) o.wd = Math.round(clamp(x.wd, 0, 100));
+      if (x.b && typeof x.b === "object") {
+        var b = {}, hasB = false;
+        Object.keys(x.b).filter(function (k) { return SLIDER_RE.test(k) && +k <= 64 && isNum(x.b[k]); })
+          .sort(function (p1, p2) { return p1 - p2; })
+          .forEach(function (k) { b[k] = round(clamp(x.b[k], -1e9, 1e9), 6); hasB = true; });
+        if (hasB) { o.b = b; if (x.ab === 1) o.ab = 1; }
+      }
       out.push(o);
     });
     return out;
@@ -276,13 +286,13 @@
     if (!Array.isArray(list)) return pts;
     list.forEach(function (p, n) {
       if (!Array.isArray(p) || !isNum(p[0]) || !isNum(p[1])) return;
-      pts.push({ t: round(clamp(p[0], 0, MAX_SEC), 4), v: round(clamp(p[1], r.min, r.max), r.d), n: n });
+      pts.push({ t: round(clamp(p[0], 0, MAX_SEC), 4), v: round(clamp(p[1], r.min, r.max), r.d), n: n, sh: PT_SHAPES.indexOf(p[2]) > 0 ? p[2] : 0 });
     });
     pts.sort(function (a, b) { return a.t - b.t || a.n - b.n; });
     var out = [];
     pts.forEach(function (p, i) {
       if (i > 0 && i < pts.length - 1 && pts[i - 1].t === p.t && pts[i + 1].t === p.t) return;
-      out.push([p.t, p.v]);
+      out.push(p.sh ? [p.t, p.v, p.sh] : [p.t, p.v]);
     });
     return out.slice(0, MAX_PTS);
   }
@@ -306,6 +316,16 @@
     });
     return out;
   }
+  // STUDIO-DAW D4: a point's third field is the shape of the line after
+  // it: absent/0 straight, 1 square (holds, then jumps), 2 slow start,
+  // 3 slow end. Older Studios read every line as straight.
+  var PT_SHAPES = [0, 1, 2, 3], SHAPE_STEPS = 8;
+  function shapeAt(sh, x) {
+    if (sh === 1) return x >= 1 ? 1 : 0;
+    if (sh === 2) return x * x;
+    if (sh === 3) return 1 - (1 - x) * (1 - x);
+    return x;
+  }
   // The value of a lane at time t (seconds).
   function autoValueAt(p, t) {
     if (!p || !p.length) return NaN;
@@ -317,7 +337,8 @@
     }
     if (lo === p.length - 1) return p[lo][1];
     var a = p[lo], b = p[lo + 1];
-    return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]);
+    if (b[0] === a[0]) return b[1];
+    return a[1] + (b[1] - a[1]) * shapeAt(a[2] || 0, (t - a[0]) / (b[0] - a[0]));
   }
   // What to schedule on an AudioParam for project time `from`..`to`:
   // [{ at (seconds after `from`), v, ramp }]: a set at 0, a ramp to each
@@ -326,13 +347,60 @@
   function autoEvents(p, from, to) {
     if (!p || !p.length || !(to >= from)) return [];
     var ev = [{ at: 0, v: autoValueAt(p, from), ramp: false }], last = from;
-    p.forEach(function (q) {
+    p.forEach(function (q, i) {
+      var pr = p[i - 1], sh = pr ? pr[2] || 0 : 0;
+      // a curved line: straight pieces along the curve (D4)
+      if (pr && (sh === 2 || sh === 3) && q[0] > pr[0]) {
+        for (var j = 1; j < SHAPE_STEPS; j++) {
+          var tt = pr[0] + (q[0] - pr[0]) * j / SHAPE_STEPS;
+          if (tt <= from || tt >= to) continue;
+          ev.push({ at: round(tt - from, 6), v: pr[1] + (q[1] - pr[1]) * shapeAt(sh, j / SHAPE_STEPS), ramp: true });
+          last = tt;
+        }
+      }
       if (q[0] <= from || q[0] >= to) return;
-      ev.push({ at: round(q[0] - from, 6), v: q[1], ramp: q[0] !== last });
+      ev.push({ at: round(q[0] - from, 6), v: q[1], ramp: q[0] !== last && sh !== 1 });
       last = q[0];
     });
     if (to > from && last < to) ev.push({ at: round(to - from, 6), v: autoValueAt(p, to), ramp: true });
     return ev;
+  }
+  // Fewer points for the same line (recorded moves): a point stays when
+  // leaving it out would move the line more than `tol` (a share of the
+  // lane's range). Shaped points always stay.
+  function thinPoints(p, tol, k) {
+    if (!p || p.length < 3) return (p || []).slice();
+    var r = laneRange(k), span = isNum(tol) && tol > 0 ? tol : 0.01;
+    var lo = Infinity, hi = -Infinity;
+    p.forEach(function (q) { lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); });
+    var range = k === "vol" || k === "pan" ? r.max - r.min : Math.max(1e-9, hi - lo);
+    var keep = p.map(function () { return false; });
+    keep[0] = keep[p.length - 1] = true;
+    (function rdp(a, b) {
+      var worst = -1, at = -1;
+      for (var i = a + 1; i < b; i++) {
+        if (p[i][2] || p[i][0] === p[i - 1][0] || p[i][0] === p[i + 1][0]) { keep[i] = true; continue; }
+        var x = p[b][0] === p[a][0] ? 0 : (p[i][0] - p[a][0]) / (p[b][0] - p[a][0]);
+        var dv = Math.abs(p[i][1] - (p[a][1] + (p[b][1] - p[a][1]) * x)) / range;
+        if (dv > worst) { worst = dv; at = i; }
+      }
+      if (at >= 0 && worst > span) { keep[at] = true; rdp(a, at); rdp(at, b); }
+    })(0, p.length - 1);
+    var out = p.filter(function (q, i) { return keep[i]; });
+    return out.length > MAX_PTS ? thinPoints(out, span * 2, k) : out;
+  }
+  // Moves recorded between `from` and `to` replace the lane's points
+  // there; `back` (touch, latch) adds the lane's old value just after, so
+  // the line goes back to what it was.
+  function recordInto(p, rec, from, to, back, k) {
+    p = p || [];
+    var old = p.length ? autoValueAt(p, to) : NaN;
+    var out = p.filter(function (q) { return q[0] < from - 1e-6 || q[0] > to + 1e-6; });
+    rec.forEach(function (q) { if (q[0] >= from - 1e-6 && q[0] <= to + 1e-6) out.push([q[0], q[1]]); });
+    if (back && isNum(old) && !out.some(function (q) { return q[0] > to + 1e-6 && q[0] <= to + 0.05; })) out.push([round(to + 0.05, 4), old]);
+    out.sort(function (a, b) { return a[0] - b[0]; });
+    out = normPoints(out, k);
+    return out.length > MAX_PTS ? thinPoints(out, 0.01, k) : out;
   }
   // The lane of a track for key k when it plays (on, with points).
   function activeLane(track, k) {
@@ -1376,7 +1444,9 @@
     dataBytes: dataBytes, fitsStore: fitsStore,
     // STUDIO-DAW D6
     GRIDS: GRIDS, gridStep: gridStep, crossfades: crossfades, ripple: ripple, slip: slip, setFade: setFade,
-    glue: glue, normalizeGain: normalizeGain
+    glue: glue, normalizeGain: normalizeGain,
+    // STUDIO-DAW D4
+    PT_SHAPES: PT_SHAPES, shapeAt: shapeAt, thinPoints: thinPoints, recordInto: recordInto
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioCore = api;

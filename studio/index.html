@@ -40,6 +40,7 @@
       <button type="button" id="loop-btn" class="tbtn" aria-pressed="false"></button>
       <button type="button" id="keys-btn" class="tbtn" aria-pressed="false" aria-controls="keys"></button>
       <button type="button" id="loops-btn" class="tbtn" aria-pressed="false" aria-controls="loops"></button>
+      <button type="button" id="fxb-btn" class="tbtn" aria-pressed="false" aria-controls="fxb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v6M15 3v6M6 9h12v3a6 6 0 0 1-12 0z"/><path d="M12 18v3"/></svg></button>
       <button type="button" id="mix-btn" class="tbtn" aria-pressed="false" data-i18n-aria="mx.title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3v18M12 3v18M18 3v18"/><rect x="4" y="13" width="4" height="3" rx="1" fill="currentColor"/><rect x="10" y="7" width="4" height="3" rx="1" fill="currentColor"/><rect x="16" y="15" width="4" height="3" rx="1" fill="currentColor"/></svg></button>
     </div>
     <div id="clock" class="clock" aria-live="off">
@@ -79,6 +80,9 @@
       <div id="playhead" aria-hidden="true"></div>
     </div>
   </main>
+
+  <!-- The effects browser (fxbrowser.js, STUDIO-DAW D3) -->
+  <section id="fxb" hidden data-i18n-aria="fxb.title"></section>
 
   <!-- The Mixer (mixer.js, STUDIO-DAW D2) -->
   <section id="mixer" hidden data-i18n-aria="mx.title"></section>
@@ -952,6 +956,14 @@
     <div class="dlg-actions spread">
       <button type="button" id="fx-add" class="chip primary" aria-controls="fx-pick" data-i18n="fx.addBtn">+ Effect</button>
       <span id="fx-status" class="hint small" aria-live="polite"></span>
+    </div>
+    <div class="dlg-actions fx-chainbar">
+      <button type="button" id="fx-allbp" class="chip small" data-i18n="fx.allOff">Bypass all</button>
+      <button type="button" id="fx-copy" class="chip small" data-i18n="fx.copy">Copy chain</button>
+      <button type="button" id="fx-paste" class="chip small" data-i18n="fx.paste">Paste chain</button>
+      <button type="button" id="fx-save" class="chip small" data-i18n="fx.save">Save chain…</button>
+      <button type="button" id="fx-load" class="chip small" data-i18n="fx.load">Load chain…</button>
+      <button type="button" id="fx-lane" class="chip small" hidden></button>
     </div>
     <div id="fx-pick" hidden>
       <label for="fx-search" class="sr-only" data-i18n="fx.search">Search effects</label>

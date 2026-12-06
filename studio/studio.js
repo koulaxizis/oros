@@ -101,6 +101,18 @@
       "mx.send": "Send", "mx.pre": "Pre", "mx.post": "Post", "mx.preL": "Send before the fader", "mx.sendDel": "Remove the send", "mx.sendAdd": "Add a send",
       "mx.width": "Width", "mx.phase": "Flip the phase", "mx.clipReset": "Clipped: click to reset", "mx.on": "on", "mx.off": "off",
       "mx.noLoad": "The mixer could not load. Check the connection and try again.",
+      // STUDIO-DAW D3 + D4
+      "fxb.title": "Effects browser", "fxb.cats": "Kinds of effects", "fxb.all": "All", "fxb.fav": "Favourites", "fxb.rec": "Used last",
+      "fxb.favL": "Favourite", "fxb.addSel": "Add to the selected track", "fxb.noTrack": "Select a track first", "fxb.noFav": "No favourites yet: tap ☆ next to an effect.",
+      "fxb.hint": "Drag an effect onto a track, a clip, a mixer strip or the master. Double-click, Enter or + adds it to the selected track.",
+      "fxb.added": "{fx} added to {to}", "fxb.noMidiClip": "MIDI clips have no clip effects; add it to the track", "fxb.midiOnly": "MIDI effects go on instrument tracks",
+      "fx.mix": "Mix (wet)", "fx.ab": "Compare two settings: A and B", "fx.abA": "A ⇄ B", "fx.abB": "B ⇄ A", "fx.latency": "Delay {n} ms",
+      "fx.allOff": "Bypass all", "fx.allOn": "All on", "fx.copy": "Copy chain", "fx.paste": "Paste chain", "fx.save": "Save chain…", "fx.load": "Load chain…",
+      "fx.emptyChain": "This chain has no effects", "fx.copied": "{n} effects copied", "fx.pasted": "Chain {name} in place", "fx.chainFile": "orOS effect chain",
+      "fx.badChain": "This is not an orOS effect chain", "fx.lane": "Automate: {name}",
+      "au.mode": "Automation mode", "au.m.read": "Read", "au.m.touch": "Touch", "au.m.latch": "Latch", "au.m.write": "Write",
+      "au.thin": "Fewer points", "au.thinned": "{a} points made {b}", "au.selN": "{n} points selected", "au.shape": "Line after the point",
+      "au.sh0": "straight", "au.sh1": "square", "au.sh2": "slow start", "au.sh3": "slow end", "au.armed": "A lane for {name} is under its track",
       "btn.metro": "Click", "btn.home": "Back to start", "btn.play": "Play", "btn.pause": "Pause", "btn.stop": "Stop",
       "btn.rec": "Record", "btn.recStop": "Stop recording", "btn.loop": "Loop",
       "btn.zoomIn": "Zoom in", "btn.zoomOut": "Zoom out",
@@ -472,6 +484,18 @@
       "mx.send": "Αποστολή", "mx.pre": "Πριν", "mx.post": "Μετά", "mx.preL": "Αποστολή πριν από το fader", "mx.sendDel": "Αφαίρεση της αποστολής", "mx.sendAdd": "Νέα αποστολή",
       "mx.width": "Εύρος", "mx.phase": "Αντιστροφή φάσης", "mx.clipReset": "Ψαλίδισμα: κλικ για μηδενισμό", "mx.on": "ναι", "mx.off": "όχι",
       "mx.noLoad": "Η κονσόλα μίξης δεν φόρτωσε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",
+      // STUDIO-DAW D3 + D4
+      "fxb.title": "Εφέ", "fxb.cats": "Είδη εφέ", "fxb.all": "Όλα", "fxb.fav": "Αγαπημένα", "fxb.rec": "Τελευταία",
+      "fxb.favL": "Αγαπημένο", "fxb.addSel": "Στο επιλεγμένο κανάλι", "fxb.noTrack": "Διάλεξε πρώτα ένα κανάλι", "fxb.noFav": "Δεν έχεις ακόμα αγαπημένα: πάτησε το ☆ δίπλα σε ένα εφέ.",
+      "fxb.hint": "Σύρε ένα εφέ σε κανάλι, σε clip, σε λωρίδα της κονσόλας ή στο master. Διπλό κλικ, Enter ή + το βάζουν στο επιλεγμένο κανάλι.",
+      "fxb.added": "Το {fx} μπήκε στο {to}", "fxb.noMidiClip": "Τα clip MIDI δεν έχουν δικά τους εφέ· βάλ' το στο κανάλι", "fxb.midiOnly": "Τα εφέ MIDI μπαίνουν σε κανάλια οργάνων",
+      "fx.mix": "Μίξη (εφέ)", "fx.ab": "Σύγκριση δύο ρυθμίσεων: A και B", "fx.abA": "A ⇄ B", "fx.abB": "B ⇄ A", "fx.latency": "Καθυστέρηση {n} ms",
+      "fx.allOff": "Όλα εκτός", "fx.allOn": "Όλα εντός", "fx.copy": "Αντιγραφή αλυσίδας", "fx.paste": "Επικόλληση αλυσίδας", "fx.save": "Αποθήκευση αλυσίδας…", "fx.load": "Άνοιγμα αλυσίδας…",
+      "fx.emptyChain": "Αυτή η αλυσίδα δεν έχει εφέ", "fx.copied": "Αντιγράφηκαν {n} εφέ", "fx.pasted": "Η αλυσίδα {name} μπήκε", "fx.chainFile": "Αλυσίδα εφέ orOS",
+      "fx.badChain": "Αυτό δεν είναι αλυσίδα εφέ του orOS", "fx.lane": "Αυτοματισμός: {name}",
+      "au.mode": "Τρόπος αυτοματισμού", "au.m.read": "Ανάγνωση", "au.m.touch": "Αφή", "au.m.latch": "Κράτημα", "au.m.write": "Εγγραφή",
+      "au.thin": "Λιγότερα σημεία", "au.thinned": "Τα {a} σημεία έγιναν {b}", "au.selN": "Επιλεγμένα σημεία: {n}", "au.shape": "Γραμμή μετά το σημείο",
+      "au.sh0": "ευθεία", "au.sh1": "σκαλοπάτι", "au.sh2": "αργή αρχή", "au.sh3": "αργό τέλος", "au.armed": "Μια λωρίδα για το {name} είναι κάτω από το κανάλι του",
       "btn.metro": "Κλικ", "btn.home": "Στην αρχή", "btn.play": "Αναπαραγωγή", "btn.pause": "Παύση", "btn.stop": "Σταμάτημα",
       "btn.rec": "Ηχογράφηση", "btn.recStop": "Τέλος ηχογράφησης", "btn.loop": "Loop",
       "btn.zoomIn": "Μεγέθυνση", "btn.zoomOut": "Σμίκρυνση",
@@ -971,6 +995,10 @@
       xf: p.xf !== false,
       rip: p.rip === "track" || p.rip === "all" ? p.rip : "",
       mix: p.mix === "dock" || p.mix === "full" ? p.mix : "",
+      // STUDIO-DAW D3: favourite and recent effects of the browser
+      fxFav: fxIds(p.fxFav, 64), fxRec: fxIds(p.fxRec, 12),
+      // STUDIO-DAW D4: automation mode per track (absent = read)
+      amode: idMap(p.amode, function (v) { return AMODES.indexOf(v) > 0; }),
       metro: p.metro === true,
       mvol: int(p.mvol, 0, 100, 60),
       inDev: typeof p.inDev === "string" ? p.inDev : "",
@@ -1002,6 +1030,7 @@
       stemParts: p.stemParts === 2 ? 2 : 4
     };
   }
+  function fxIds(v, n) { return Array.isArray(v) ? v.filter(function (x) { return typeof x === "string" && C.FX_ID_RE.test(x); }).slice(0, n) : []; }
   // { trackId: value } kept for at most 64 tracks
   function idMap(o, ok) {
     var out = {};
@@ -1222,6 +1251,10 @@
   function setTrack(tid, fields, opts) {
     var tr = C.find(data, "tracks", tid);
     if (!tr) return;
+    if (playing && prefs.amode[tid]) {               // D4: a move while playing is written
+      if (typeof fields.vol === "number") capture(tid, "vol", fields.vol);
+      if (typeof fields.pan === "number") capture(tid, "pan", fields.pan);
+    }
     edit(function () { put("tracks", Object.assign({}, tr, fields)); }, opts);
   }
   // A new tempo moves the MIDI clips with it (same bars and beats);
@@ -1781,6 +1814,7 @@
   // empty spot to add a point, drag a point to move it, double-click it
   // or press Delete to remove it. The line between points is what plays.
   var SVGNS = "http://www.w3.org/2000/svg";
+  var AMODES = ["read", "touch", "latch", "write"];
   var A_PAD = 6;                   // px above the top and below the bottom value
   var aSel = null;                 // { tid, k, i }: the selected point
   var adrag = null;
@@ -1836,6 +1870,17 @@
     sel.value = k;
     sel.addEventListener("change", function () { prefs.autoSel[tr.id] = sel.value; savePrefs(); aSel = null; renderRows(); });
     head.appendChild(sel);
+    // D4: how moves during playback are written
+    var md = el("select", "a-mode");
+    setLabel(md, t("au.mode") + ": " + tr.name);
+    AMODES.forEach(function (m) { var op = el("option", "", t("au.m." + m)); op.value = m; md.appendChild(op); });
+    md.value = prefs.amode[tr.id] || "read";
+    md.addEventListener("change", function () {
+      if (md.value === "read") delete prefs.amode[tr.id]; else prefs.amode[tr.id] = md.value;
+      savePrefs(); renderRows();
+    });
+    if (prefs.amode[tr.id]) md.classList.add("on");
+    head.appendChild(md);
     var btns = el("div", "a-btns");
     var on = el("button", "ms a-on" + (lane && lane.on !== false ? " on" : ""));
     on.type = "button"; on.innerHTML = ICON.power;
@@ -1860,6 +1905,17 @@
       undoToast(t("au.cleared"), undo);
     });
     btns.appendChild(clr);
+    var thin = el("button", "ms a-thin", "∿");
+    thin.type = "button";
+    thin.disabled = !(lane && lane.p.length > 2);
+    setLabel(thin, t("au.thin") + ": " + o.name);
+    thin.addEventListener("click", function () {
+      var n = C.thinPoints(lane.p, 0.01, k);
+      aSel = null; aMulti = null;
+      setLaneOf(tr.id, k, { p: n });
+      live(t("au.thinned", { a: lane.p.length, b: n.length }));
+    });
+    btns.appendChild(thin);
     head.appendChild(btns);
     row.appendChild(head);
     var area = el("div", "a-lane" + (lane && lane.on === false ? " off" : ""));
@@ -1886,7 +1942,14 @@
     if (!pts.length) d = "M0," + y(staticVal(tr, o)) + "H" + w;
     else {
       d = "M0," + y(pts[0][1]);
-      pts.forEach(function (q) { d += "L" + Math.round(q[0] * z * 10) / 10 + "," + y(q[1]); });
+      pts.forEach(function (q, i) {
+        var pr = pts[i - 1], sh = pr ? pr[2] || 0 : 0, X = function (tt) { return Math.round(tt * z * 10) / 10; };
+        if (sh === 1) d += "H" + X(q[0]);                                   // square: holds, then jumps
+        else if ((sh === 2 || sh === 3) && q[0] > pr[0]) {
+          for (var j = 1; j < 12; j++) d += "L" + X(pr[0] + (q[0] - pr[0]) * j / 12) + "," + y(pr[1] + (q[1] - pr[1]) * C.shapeAt(sh, j / 12));
+        }
+        d += "L" + X(q[0]) + "," + y(q[1]);
+      });
       d += "H" + w;
       var fill = svgEl("path", "a-fill");
       fill.setAttribute("d", d + "V" + h + "H0Z");
@@ -1897,7 +1960,8 @@
     svg.appendChild(line);
     area.appendChild(svg);
     pts.forEach(function (q, i) {
-      var b = el("span", "a-pt" + (aSel && aSel.tid === tr.id && aSel.k === k && aSel.i === i ? " sel" : ""));
+      var b = el("span", "a-pt" + (aSel && aSel.tid === tr.id && aSel.k === k && aSel.i === i ? " sel" : "") +
+        (multiHas(tr.id, k, i) ? " multi" : "") + (q[2] ? " sh" + q[2] : ""));
       b.style.left = (q[0] * z) + "px";
       b.style.top = y(q[1]) + "px";
       b.tabIndex = 0;
@@ -1952,11 +2016,28 @@
     var pt = e.target.closest && e.target.closest(".a-pt");
     if (pt) {
       e.preventDefault();
-      aSel = { tid: tid, k: k, i: +pt.getAttribute("data-i") };
-      adrag = { mode: "pt", tid: tid, k: k, i: aSel.i, x0: e.clientX, y0: e.clientY, moved: false, pid: e.pointerId, before: snapshot(), area: area };
+      var pi = +pt.getAttribute("data-i");
+      // D4: Shift+click adds a point to the selection; dragging one of them moves them all
+      if (e.shiftKey) {
+        if (!aMulti || aMulti.tid !== tid || aMulti.k !== k) aMulti = { tid: tid, k: k, set: {} };
+        if (aSel && aSel.tid === tid && aSel.k === k) aMulti.set[aSel.i] = 1;
+        if (aMulti.set[pi]) delete aMulti.set[pi]; else aMulti.set[pi] = 1;
+      } else if (!multiHas(tid, k, pi)) aMulti = null;
+      aSel = { tid: tid, k: k, i: pi };
+      var lane0 = laneOf(tr, k);
+      adrag = { mode: "pt", tid: tid, k: k, i: aSel.i, x0: e.clientX, y0: e.clientY, moved: false, pid: e.pointerId, before: snapshot(), area: area,
+                orig: lane0 ? lane0.p.map(function (q) { return q.slice(); }) : [] };
       try { $("rows").setPointerCapture(e.pointerId); } catch (err) {}
       renderRows();
       focusPoint();
+      return;
+    }
+    // D4: Alt+drag draws, Shift+drag selects the points under it
+    if (e.altKey || e.shiftKey) {
+      e.preventDefault();
+      adrag = { mode: e.altKey ? "draw" : "band", tid: tid, k: k, x0: e.clientX, y0: e.clientY, moved: false, pid: e.pointerId, area: area,
+                before: snapshot(), drawn: [], a: secAt(e.clientX) };
+      try { $("rows").setPointerCapture(e.pointerId); } catch (err) {}
       return;
     }
     // an empty spot: a point is added on release, unless the finger scrolled
@@ -1967,13 +2048,27 @@
     if (!d || e.pointerId !== d.pid) return;
     if (!d.moved && Math.abs(e.clientX - d.x0) < 4 && Math.abs(e.clientY - d.y0) < 4) return;
     d.moved = true;
+    if (d.mode === "draw" || d.mode === "band") { autoSweep(d, e); return; }
     if (d.mode !== "pt") return;
     var tr = C.find(data, "tracks", d.tid), lane = tr && laneOf(tr, d.k);
     if (!lane || !lane.p[d.i]) return;
     var area = document.querySelector('#rows .a-lane[data-t="' + d.tid + '"]') || d.area;
     var o = laneOpt(tr, d.k), q = lanePoint(area, o, e.clientX, e.clientY), p = lane.p.slice();
+    var many = aMulti && aMulti.tid === d.tid && aMulti.k === d.k ? Object.keys(aMulti.set).map(Number).filter(function (i) { return d.orig[i]; }) : [];
+    if (many.length > 1 && many.indexOf(d.i) >= 0) {             // the selected points move together
+      var o0 = d.orig[d.i], dt = q[0] - o0[0], dp = lanePos(o, q[1]) - lanePos(o, o0[1]);
+      many.sort(function (a, b) { return a - b; });
+      var first = many[0], last = many[many.length - 1];
+      var lo0 = first > 0 ? d.orig[first - 1][0] : 0, hi0 = last < d.orig.length - 1 ? d.orig[last + 1][0] : C.MAX_SEC;
+      dt = clamp(dt, lo0 - d.orig[first][0], hi0 - d.orig[last][0]);
+      p = d.orig.map(function (x) { return x.slice(); });
+      many.forEach(function (i) { var x = d.orig[i]; p[i] = [Math.round((x[0] + dt) * 1e4) / 1e4, laneVal(o, lanePos(o, x[1]) + dp)].concat(x[2] ? [x[2]] : []); });
+      put("tracks", Object.assign({}, tr, { auto: C.setLane(tr, d.k, { p: p }) }));
+      renderLanesFast();
+      return;
+    }
     var lo = d.i > 0 ? p[d.i - 1][0] : 0, hi = d.i < p.length - 1 ? p[d.i + 1][0] : C.MAX_SEC;
-    p[d.i] = [clamp(q[0], lo, hi), q[1]];
+    p[d.i] = [clamp(q[0], lo, hi), q[1]].concat(p[d.i][2] ? [p[d.i][2]] : []);
     put("tracks", Object.assign({}, tr, { auto: C.setLane(tr, d.k, { p: p }) }));
     renderLanesFast();
   }
@@ -1981,6 +2076,7 @@
     var d = adrag;
     if (!d || e.pointerId !== d.pid) return;
     adrag = null;
+    if (d.mode === "draw" || d.mode === "band") { autoSweepEnd(d); return; }
     if (d.mode === "add") {
       if (d.moved || e.type === "pointercancel") return;
       var tr = C.find(data, "tracks", d.tid), lane = tr && laneOf(tr, d.k), o = tr && laneOpt(tr, d.k);
@@ -2024,6 +2120,145 @@
     setLaneOf(tid, k, { p: p }, burst("au" + tid + k + i));
     focusPoint();
   }
+
+  // ---------- 5c. Automation, fast (STUDIO-DAW D4) ----------
+  var aMulti = null;               // { tid, k, set: { index: 1 } }: more selected points
+  function multiHas(tid, k, i) { return !!(aMulti && aMulti.tid === tid && aMulti.k === k && aMulti.set[i]); }
+  // Alt+drag draws the line where the pointer goes; Shift+drag selects the points in the time it covers
+  function autoSweep(d, e) {
+    var tr = C.find(data, "tracks", d.tid);
+    if (!tr) return;
+    var area = document.querySelector('#rows .a-lane[data-t="' + d.tid + '"]') || d.area, o = laneOpt(tr, d.k);
+    if (d.mode === "band") {
+      var b = secAt(e.clientX), a = Math.min(d.a, b), z = Math.max(d.a, b), lane = laneOf(tr, d.k);
+      aMulti = { tid: d.tid, k: d.k, set: {} };
+      (lane ? lane.p : []).forEach(function (q, i) { if (q[0] >= a && q[0] <= z) aMulti.set[i] = 1; });
+      renderLanesFast();
+      return;
+    }
+    var r = area.getBoundingClientRect(), h = area.clientHeight || 60;
+    var sec = Math.max(0, (e.clientX - r.left) / zoom()), pos = 1 - (e.clientY - r.top - A_PAD) / Math.max(1, h - 2 * A_PAD);
+    var last = d.drawn[d.drawn.length - 1];
+    if (last && Math.abs(sec - last[0]) * zoom() < 6) return;          // one point every few pixels
+    d.drawn.push([Math.round(sec * 1e4) / 1e4, laneVal(o, pos)]);
+    var lane2 = laneOf(tr, d.k), xs = d.drawn.map(function (q) { return q[0]; });
+    var a2 = Math.min.apply(null, xs), z2 = Math.max.apply(null, xs);
+    var pts = (d.orig || (d.orig = lane2 ? lane2.p.map(function (q) { return q.slice(); }) : []))
+      .filter(function (q) { return q[0] < a2 || q[0] > z2; }).concat(d.drawn).sort(function (x, y) { return x[0] - y[0]; });
+    if (pts.length > C.MAX_PTS) pts = C.thinPoints(pts, 0.005, d.k);
+    if (!lane2 && (tr.auto || []).length >= C.MAX_LANES) return;
+    put("tracks", Object.assign({}, tr, { auto: C.setLane(tr, d.k, { p: pts }) }));
+    renderLanesFast();
+  }
+  function autoSweepEnd(d) {
+    if (d.mode === "draw" && snapshot() !== d.before) {
+      var tr = C.find(data, "tracks", d.tid), lane = tr && laneOf(tr, d.k);
+      if (lane && lane.p.length > 2) put("tracks", Object.assign({}, tr, { auto: C.setLane(tr, d.k, { p: C.thinPoints(lane.p, 0.004, d.k) }) }));
+      undoStack.push(d.before);
+      if (undoStack.length > MAX_UNDO) undoStack.shift();
+      redoStack = [];
+      changed();
+      return;
+    }
+    renderRows();
+    if (d.mode === "band" && aMulti) live(t("au.selN", { n: Object.keys(aMulti.set).length }));
+  }
+  // right-click on a point: the shape of the line after it
+  function cyclePointShape(pt) {
+    var area = pt.closest(".a-lane"), tid = area.getAttribute("data-t"), k = area.getAttribute("data-k");
+    var tr = C.find(data, "tracks", tid), lane = tr && laneOf(tr, k), i = +pt.getAttribute("data-i");
+    if (!lane || !lane.p[i]) return;
+    var p = lane.p.map(function (q) { return q.slice(); }), sh = ((p[i][2] || 0) + 1) % C.PT_SHAPES.length;
+    p[i] = sh ? [p[i][0], p[i][1], sh] : [p[i][0], p[i][1]];
+    aSel = { tid: tid, k: k, i: i };
+    setLaneOf(tid, k, { p: p });
+    live(t("au.shape") + ": " + t(["au.sh0", "au.sh1", "au.sh2", "au.sh3"][sh]));
+    focusPoint();
+  }
+  // the last touched effect slider gets a lane, shown under its track
+  function armLane(key, u, i) {
+    var tr = C.find(data, "tracks", key), x = tr && (tr.fx || []).filter(function (y) { return y.u === u; })[0];
+    if (!x) return;
+    var k = C.fxLaneKey(u, i);
+    if (!laneOf(tr, k)) {
+      if ((tr.auto || []).length >= C.MAX_LANES) { showToast(t("au.max", { n: C.MAX_LANES })); return; }
+      var v = x.s[String(i)];
+      if (v === undefined) { var o = laneOptions(tr).filter(function (y) { return y.k === k; })[0]; v = o ? staticVal(tr, o) : 0; }
+      setLaneOf(key, k, { p: [[0, v]] });
+    }
+    prefs.auto[key] = true; prefs.autoSel[key] = k; savePrefs();
+    renderRows();
+    showToast(t("au.armed", { name: FX.nameOf(x.id) }));
+  }
+  // Writing moves while the song plays: touch (while moving, then back to
+  // the lane), latch (from the first move to the stop), write (from the
+  // start, the shown lane). arec: { "tid|k": { tid, k, from, pts, v, at, mode } }
+  var arec = {};
+  function amodeOf(tid) { return prefs.amode[tid] || "read"; }
+  function capture(tid, k, v) {
+    var m = amodeOf(tid);
+    if (m === "read" || !playing || recording) return;
+    var pos = position(), id = tid + "|" + k, r = arec[id];
+    if (!r) r = arec[id] = { tid: tid, k: k, from: pos, pts: [], mode: m };
+    r.pts.push([Math.round(pos * 1e4) / 1e4, v]);
+    r.v = v; r.at = Date.now();
+    hearNow(tid, k, v);
+  }
+  // what is moved is heard at once, over the lane that is playing
+  function hearNow(tid, k, v) {
+    var n = trackNodes[tid], tr = C.find(data, "tracks", tid);
+    if (!n || !actx || !tr) return;
+    var now = actx.currentTime;
+    try {
+      if (k === "vol" && n.ag) { n.ag.gain.cancelScheduledValues(0); n.ag.gain.setValueAtTime(C.dbToGain(v), now); }
+      else if (k === "pan" && n.pan) { n.pan.pan.cancelScheduledValues(0); n.pan.pan.setValueAtTime(v / 100, now); }
+      else if (n.chain && n.chain.parameters) {
+        FX.autoParams(tr.fx, tr.auto).forEach(function (x) {
+          if (x.lane.k !== k) return;
+          var prm = n.chain.parameters.get("a" + x.k);
+          if (prm) { prm.cancelScheduledValues(0); prm.setValueAtTime(v, now); }
+        });
+      }
+    } catch (e) { /* a value the param refuses */ }
+  }
+  // each frame: latch and write keep writing the held value; touch lets go after a pause
+  function autoTick() {
+    if (!playing) return;
+    var pos = position(), now = Date.now();
+    Object.keys(arec).forEach(function (id) {
+      var r = arec[id];
+      if (r.mode === "touch") { if (now - r.at > 600) commitRec(id, r.pts.length ? r.pts[r.pts.length - 1][0] : pos); return; }
+      var last = r.pts[r.pts.length - 1];
+      if (!last || pos - last[0] >= 0.05) r.pts.push([Math.round(pos * 1e4) / 1e4, r.v]);
+    });
+  }
+  // write mode: the shown lane of each such track records from the start
+  function startWrite() {
+    arec = {};
+    tracks().forEach(function (tr) {
+      if (amodeOf(tr.id) !== "write") return;
+      var k = laneKey(tr), o = laneOpt(tr, k), lane = laneOf(tr, k), pos = position();
+      var v = lane && lane.p.length ? C.autoValueAt(lane.p, pos) : staticVal(tr, o);
+      arec[tr.id + "|" + k] = { tid: tr.id, k: k, from: pos, pts: [[Math.round(pos * 1e4) / 1e4, v]], v: v, at: Date.now(), mode: "write" };
+    });
+  }
+  function commitRec(id, end) {
+    var r = arec[id];
+    delete arec[id];
+    if (!r || !r.pts.length) return;
+    var tr = C.find(data, "tracks", r.tid);
+    if (!tr) return;
+    var lane = laneOf(tr, r.k), to = Math.max(end, r.pts[r.pts.length - 1][0]);
+    if (!lane && (tr.auto || []).length >= C.MAX_LANES) { showToast(t("au.max", { n: C.MAX_LANES })); return; }
+    var p = C.recordInto(lane ? lane.p : [], C.thinPoints(r.pts, 0.003, r.k), r.from, to, r.mode !== "write", r.k);
+    edit(function () { put("tracks", Object.assign({}, tr, { auto: C.setLane(tr, r.k, { p: p }) })); }, { live: !!playing });
+    if (!prefs.auto[r.tid]) { prefs.auto[r.tid] = true; prefs.autoSel[r.tid] = r.k; savePrefs(); renderRows(); }
+  }
+  function commitAll() {
+    var pos = playing ? position() : playhead;
+    Object.keys(arec).forEach(function (id) { commitRec(id, pos); });
+  }
+  function touchedParam(key, u, i, v) { if (/^t/.test(key)) capture(key, C.fxLaneKey(u, i), v); }
 
   // ---------- 6. Pointer: clips, ruler, lanes ----------
   function secAt(clientX) {
@@ -2636,6 +2871,7 @@
     renderPlayhead();
     followPlayhead(pos);
     drawMeter();
+    autoTick();
     if (Roll) Roll.tick(pos);
     rafId = requestAnimationFrame(frame);
   }
@@ -2677,6 +2913,7 @@
   function pause() {
     if (!playing) return;
     if (recording) { stopRecording(); return; }
+    commitAll();
     playhead = position();
     stopNodes();
     renderPlayState(); renderPlayhead(); drawMeter();
@@ -2684,6 +2921,7 @@
   }
   function stopAll() {
     if (recording) { stopRecording(); return; }
+    commitAll();
     var was = !!playing;
     stopNodes();
     renderPlayState(); drawMeter();
@@ -2699,7 +2937,7 @@
     if (recording) { stopRecording(); return; }
     if (playing) { pause(); return; }
     if (!proj) return;
-    play(playhead, { open: prefs.metro });
+    if (play(playhead, { open: prefs.metro }) !== false) startWrite();
   }
   function seek(sec) {
     playhead = Math.max(0, Math.min(C.MAX_SEC, sec));
@@ -3841,6 +4079,45 @@
         layout: function () { if (proj) renderLanes(); }
       });
       Mixer.open();
+    }, function () { showToast(t("mx.noLoad")); });
+  }
+
+  // ---------- The effects browser (fxbrowser.js, STUDIO-DAW D3) ----------
+  var FxB = null;
+  function keyName(key) {
+    if (key === "master") return t("f.master");
+    if (/^kc/.test(key)) { var c = C.find(data, "clips", key.slice(1)); return c ? clipName(c) : ""; }
+    var tr = C.find(data, "tracks", key);
+    return tr ? tr.name : "";
+  }
+  // an effect dropped or picked: onto a track, a clip (take FX) or the master
+  function addFxTo(key, id) {
+    if (!proj || !id) return false;
+    var tr = /^t/.test(key) ? C.find(data, "tracks", key) : null, c = /^kc/.test(key) ? C.find(data, "clips", key.slice(1)) : null;
+    if (key !== "master" && !tr && !c) return false;
+    if (c && C.isMidi(c)) { showToast(t("fxb.noMidiClip")); return false; }
+    if (FX.isMidiFx(id) && !(tr && isInst(tr))) { showToast(t("fxb.midiOnly")); return false; }
+    if (FX.chainOf(key).length >= FX.maxOf(key)) { showToast(t("fx.max", { n: FX.maxOf(key) })); return false; }
+    var u = FX.addTo(key, id);
+    if (!u) return false;
+    showToast(t("fxb.added", { fx: FX.nameOf(id), to: keyName(key) }));
+    return true;
+  }
+  function toggleFxBrowser() {
+    if (!ensureProject()) return;
+    if (FxB) { FxB.toggle(); return; }
+    lazyScript("fxbrowser.js", "StudioFxBrowser").then(function (make) {
+      if (FxB) return;
+      FxB = make({
+        t: t, el: el, setLabel: setLabel, showToast: showToast,
+        catalog: function () { return FX.catalog(); }, loadCatalog: function () { return FX.loadCatalog(); },
+        cats: function () { return FX.cats(true); }, catName: function (c) { return FX.catName(c); },
+        add: addFxTo, selTrack: function () { return selTrack; },
+        pref: function (k, v) { if (v === undefined) return prefs[k]; prefs[k] = v; savePrefs(); return v; },
+        pressed: function (on) { $("fxb-btn").classList.toggle("on", on); $("fxb-btn").setAttribute("aria-pressed", on ? "true" : "false"); },
+        layout: function () { if (proj) renderLanes(); }
+      });
+      FxB.toggle();
     }, function () { showToast(t("mx.noLoad")); });
   }
 
@@ -7283,9 +7560,13 @@
     $("xf-in").addEventListener("change", function () { prefs.xf = $("xf-in").checked; savePrefs(); });
     $("rip-in").addEventListener("change", function () { prefs.rip = $("rip-in").value; savePrefs(); });
     $("mix-btn").addEventListener("click", toggleMixer);
+    $("fxb-btn").addEventListener("click", toggleFxBrowser);
+    setLabel($("fxb-btn"), t("fxb.title"));
     setLabel($("mix-btn"), t("mx.title") + " (Ctrl+M)");
-    // right-click on a fade handle or a fade: its next shape
+    // right-click on a fade handle or a fade: its next shape; on an automation point: its line's shape (D4)
     $("rows").addEventListener("contextmenu", function (e) {
+      var apt = e.target.closest && e.target.closest(".a-pt");
+      if (apt) { e.preventDefault(); cyclePointShape(apt); return; }
       var h = e.target.closest && e.target.closest(".c-fh, .c-fade"), cEl = h && h.closest(".clip");
       if (!cEl) return;
       var c = C.find(data, "clips", cEl.getAttribute("data-c"));
@@ -7522,6 +7803,8 @@
         return Promise.resolve(dlg && typeof dlg.openFiles === "function" ? dlg.openFiles(accept) : localPickFiles(accept));
       },
       clipName: clipName,
+      saveFile: function (blob, name, mime, desc, ext) { return saveFileP(blob, name, mime, desc, ext); },
+      armLane: armLane, touched: touchedParam,
       setFx: function (key, items, opts) {
         if (key === "master") setProject({ fx: items }, opts);
         else if (/^kc/.test(key)) {                       // a clip's take FX (D6)

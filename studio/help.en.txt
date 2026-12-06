@@ -244,6 +244,16 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - `Properties…` sets playrate, pitch, preserve pitch, loop, reverse, fades and their shapes, pan, gain and the clip's own effects (take FX, up to 8). `Reverse` and `Normalize` (the loudest sample to 0 dB) work on all selected clips; `Glue` joins selected MIDI clips, or pieces of one sound file in a row, into one clip.
 - `REAPER keys` (Studio settings › Editing): [[R]] loops, [[Ctrl+R]] records, [[Ctrl+D]] duplicates.
 
+## Effects, faster
+- The Effects button (a plug) opens the effects browser under the tracks: search by name or kind, pick a category, ★ your favourites, and see the ones you used last. Drag an effect onto a track, a clip (its own clip effects), a mixer strip or the master; a double click, [[Enter]] or + adds it to the selected track.
+- In an effect's window: `Mix` blends the effect with the dry sound; `A ⇄ B` keeps two settings and swaps them, to compare; the delay an effect adds is shown next to it.
+- Under the chain: `Bypass all` / `All on`, `Copy chain` and `Paste chain` (also into another project), `Save chain…` and `Load chain…` (an `.orosfxchain` file). Files an effect uses (an impulse response) stay with their project and are not in a saved chain.
+
+## Automation, faster
+- Move a control in an effect's window, then `Automate: …` makes its lane under the track at once.
+- Each lane has a mode: `Read` plays it; `Touch` writes what you move while the song plays and goes back to the lane when you let go; `Latch` keeps writing the last value until you stop; `Write` writes the shown lane from the start. Volume and pan from the track, the mixer and Studio Remote, and effect controls, are written; you hear the move at once.
+- On a lane: a right click on a point picks the line after it (straight, square, slow start, slow end); [[Shift]]+click selects more points and dragging one moves them all; [[Shift]]+drag selects the points in a stretch of time; [[Alt]]+drag draws the line; `∿` keeps fewer points for the same line.
+
 ## Keyboard shortcuts
 - [[Space]] play and pause, [[R]] record, [[L]] loop, [[K]] click, [[M]] marker at the playhead, [[Home]] back to the start. [[Space]] also plays while the effects window is open.
 - [[S]] split, [[D]] duplicate, [[Delete]] delete the selected clip, [[E]] or [[Enter]] edit the notes of a MIDI clip, [[Esc]] deselect.
