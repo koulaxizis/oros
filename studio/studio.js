@@ -93,8 +93,9 @@
       "ed.normalized": "Normalized to 0 dB", "ed.noGlue": "Only MIDI clips, or pieces of one sound file in a row, can be glued",
       "ed.takeFx": "Clip effects", "ed.selN": "{n} clips selected", "ed.props": "Properties…", "ed.glue": "Glue", "ed.reverse": "Reverse", "ed.normalize": "Normalize",
       "ed.sec": "Editing", "ed.rk": "REAPER keys (R loop, Ctrl+R record, Ctrl+D duplicate)", "ed.xf": "Crossfade clips that overlap",
+      "ac.btn": "Actions", "ac.title": "Actions and keys", "ac.hint": "Every command of Studio by name. Click one to run it; click its keys to give it other keys (press the new key, Delete for none, Escape to stop). Your keys stay on this device. Press ? on the song to open this list.", "ac.find": "Find an action", "ac.none": "No action has that name.", "ac.reset": "All keys as they came", "ac.resetDone": "Every key is back as it came.", "ac.press": "Press a key…", "ac.noKey": "no key", "ac.setKey": "Keys of {name}", "ac.defKey": "Key as it came", "ac.keySet": "{key} now runs {name}.", "ac.keyMoved": "{key} now runs {name} (it ran {was} before).", "ac.keyNone": "{name} has no key now.", "ac.space": "Space", "ac.g.tr": "Transport", "ac.g.ed": "Editing", "ac.g.cl": "Clip", "ac.g.tk": "Track", "ac.g.vw": "View", "ac.g.mc": "Macro", "ac.play": "Play or stop", "ac.start": "Go to the start", "ac.end": "Go to the end of the song", "ac.record": "Record", "ac.loop": "Loop on or off", "ac.metro": "Click on or off", "ac.marker": "Add a marker here", "ac.markNext": "Next marker or region", "ac.markPrev": "Previous marker or region", "ac.undo": "Undo", "ac.redo": "Redo", "ac.selAll": "Select every clip", "ac.copy": "Copy clips", "ac.cut": "Cut clips", "ac.paste": "Paste clips at the cursor", "ac.split": "Split at the cursor", "ac.splitRange": "Split at the time selection", "ac.dup": "Duplicate clips", "ac.del": "Delete", "ac.delAll": "Delete the time selection on every track", "ac.group": "Group clips", "ac.ungroup": "Ungroup clips", "ac.glue": "Glue clips", "ac.fadeIn": "Fade in to the cursor", "ac.fadeOut": "Fade out from the cursor", "ac.nudgeL": "Nudge clips left", "ac.nudgeR": "Nudge clips right", "ac.props": "Clip properties", "ac.menu": "Clip menu", "ac.cmute": "Mute clip", "ac.clock": "Lock clip", "ac.reverse": "Reverse", "ac.normalize": "Normalize", "ac.pitchUp": "Pitch up a semitone", "ac.pitchDown": "Pitch down a semitone", "ac.rateUp": "Playrate up a semitone", "ac.rateDown": "Playrate down a semitone", "ac.rateReset": "Playrate back to 1", "ac.roll": "Edit notes", "ac.desel": "Deselect", "ac.tSolo": "Solo the track", "ac.tMute": "Mute the track", "ac.tArm": "Arm the track for recording", "ac.tDup": "Duplicate the track", "ac.tNext": "Next track", "ac.tPrev": "Previous track", "ac.tNew": "New track", "ac.zoomIn": "Zoom in", "ac.zoomOut": "Zoom out", "ac.zoomSel": "Zoom to the selection", "ac.zoomFit": "Zoom to the whole song", "ac.snap": "Snap on or off", "ac.mixer": "Mixer", "ac.actions": "Actions and keys", "ac.copied": "{n} clips copied.", "ac.pasted": "{n} clips pasted.", "ac.empty": "Copy clips first (Ctrl+C).", "ac.noTrack": "Add a track first.", "ac.noFit": "No track here fits these clips.", "ac.muted": "Clip muted.", "ac.unmuted": "Clip heard again.", "ac.locked": "Clip locked.", "ac.unlocked": "Clip unlocked.", "ac.isLocked": "A locked clip stays as it is (Shift+L unlocks it).", "ac.isMuted": "muted", "ac.isLockedS": "locked", "ac.pitchNow": "Pitch {n}", "ac.rateNow": "Playrate {n}", "ac.audioOnly": "Only for audio clips.", "ac.on": "on", "ac.off": "off", "ac.copyOf": "{name} copy", "ac.tDupDone": "{name} duplicated.",
       "ed.rip": "Ripple editing", "ed.ripOff": "Off", "ed.ripTrack": "This track", "ed.ripAll": "All tracks",
-      "ed.keys": "Keys: S split (Shift+S at the time selection), G group, U ungroup, F fade in to the cursor, Shift+F fade out from it, N snap on or off, arrows nudge, Ctrl+click adds a clip, Ctrl+drag copies, Alt+drag slips the sound inside a clip, Delete with no clip removes the time selection, Ctrl+M the mixer.",
+      "ed.keys": "Keys: S split (Shift+S at the time selection), G group, U ungroup, F fade in to the cursor, Shift+F fade out from it, N snap on or off, arrows nudge, Ctrl+click adds a clip, Ctrl+drag copies, Alt+drag slips the sound inside a clip, Delete with no clip removes the time selection, Ctrl+M the mixer, ? every action and its keys (you can change them).",
       "it.rate": "Playrate", "it.pp": "Preserve pitch", "it.st": "Pitch (semitones)", "it.lp": "Loop the source", "it.rv": "Reverse", "it.fm": "Keep formants (voices)", "it.ft": "Follow the tempo",
       "tu.btn": "Tune…", "tu.title": "Tune: {name}", "tu.play": "Play", "tu.stop": "Stop", "tu.snap": "Snap to the key", "tu.reset": "Reset", "tu.drift": "Drift", "tu.vib": "Vibrato", "tu.apply": "Apply", "tu.grid": "The clip's notes: arrow keys pick and move them", "tu.how": "Drag a note up or down (it snaps to semitones; hold Alt for cents). Left and right arrows pick a note, up and down move it a semitone (Shift: 10 cents), S snaps it to the key, 0 puts it back. Drift pulls the note's wandering toward its pitch; Vibrato makes its wobble smaller or larger. Apply makes a new file: the original stays, and Tune opens it again later.", "tu.reading": "Listening to the notes…", "tu.none": "No notes were found in this clip. Tune works on one voice or one instrument playing one note at a time.", "tu.fail": "That did not work. Try again.", "tu.making": "Making the tuned sound…", "tu.done": "The clip plays the tuned sound. Undo puts the original back.", "tu.noSound": "The clip's sound is not here yet.", "tu.count": "{n} notes. Click one, or use the arrow keys.", "tu.selN": "{n} notes picked", "tu.sel1": "Note {i} of {n}: {from} → {to}", "tu.keyIs": "Key: {key}", "tu.noKey": "No key set (Snap goes to the nearest semitone)", "tu.suffix": "(tuned)", "tu.keyBtn": "Key", "tu.keyTitle": "Key", "tu.keyNote": "Key note", "tu.keyScale": "Scale", "tu.noKeyShort": "None", "tu.keyHint": "The song's key: Pitch Correction and the Harmonizer follow it, and Tune snaps to it.", "tu.detect": "Find the key", "tu.finding": "Listening to the song…", "tu.found": "The song is in {key}.", "tu.foundWeak": "Most likely {key}, but not clearly. Check it by ear.", "tu.noFound": "No key could be heard.", "tu.short": "The song is too short to find its key.", "tu.tuner": "Tuner", "tu.listen": "Listen to", "tu.input": "The input (microphone or sound card)", "tu.a4": "Reference A4 (Hz)", "tu.inputHint": "Play or sing one note.", "tu.trackHint": "The track is heard while the song plays.", "tu.pc": "Pitch correction", "tu.pcAudio": "Pitch correction is for voices and audio tracks.", "tu.pcNoKey": "Set the song's key (the Key button) and Pitch Correction follows it.",
       "sb.title": "Backups", "sb.hint": "While you work, Studio keeps a copy of the song every 5 minutes on the orOS disk (Studio/backups), the newest 20. The sound files stay where they are. Restore puts the song back as it was then; Undo takes it back.", "sb.open": "Backups of this song…", "sb.none": "No backups of this song yet.", "sb.now": "Back up now", "sb.restore": "Restore", "sb.restored": "The song is back as it was then.", "sb.saved": "Backed up.", "sb.bad": "That backup could not be read.",
@@ -132,7 +133,7 @@
       "mc.op.section": "Section (arranger)", "mc.a.ids": "clips (ids)", "mc.a.tracks": "tracks", "mc.a.what": "which", "mc.a.has": "name has", "mc.a.gain": "gain dB", "mc.a.fi": "fade in s",
       "mc.a.fo": "fade out s", "mc.a.time": "at second", "mc.a.bar": "at bar", "mc.a.secs": "length s", "mc.a.rate": "playrate", "mc.a.keeppitch": "keep pitch", "mc.a.semis": "semitones",
       "mc.a.loop": "loop", "mc.a.reverse": "reverse", "mc.a.pan": "pan", "mc.a.formants": "keep formants", "mc.a.follow": "follow tempo", "mc.a.fis": "fade-in shape",
-      "mc.a.fos": "fade-out shape", "mc.a.vel": "velocity", "mc.a.vol": "volume dB", "mc.a.mute": "mute", "mc.a.solo": "solo", "mc.a.c": "colour", "mc.a.title": "name",
+      "mc.a.fos": "fade-out shape", "mc.a.vel": "velocity", "mc.a.vol": "volume dB", "mc.a.mute": "mute", "mc.a.lock": "lock", "mc.a.solo": "solo", "mc.a.c": "colour", "mc.a.title": "name",
       "mc.a.after": "below track", "mc.a.into": "into folder", "mc.a.folder": "folder", "mc.a.phase": "invert polarity", "mc.a.width": "width %", "mc.a.to": "to track",
       "mc.a.pre": "pre-fader", "mc.a.remove": "remove", "mc.a.master": "master", "mc.a.add": "add effect (id)", "mc.a.to_slot": "at slot", "mc.a.slot": "slot", "mc.a.on": "on",
       "mc.a.wet": "wet %", "mc.a.params": "sliders (1=-6, 2=0.5)", "mc.a.sidechain": "sidechain key", "mc.a.keyfollow": "key follow (slider:depth)", "mc.a.parallel": "parallel",
@@ -543,8 +544,9 @@
       "ed.normalized": "Κανονικοποίηση στα 0 dB", "ed.noGlue": "Κολλάνε μόνο clip MIDI ή διαδοχικά κομμάτια του ίδιου αρχείου ήχου",
       "ed.takeFx": "Εφέ του clip", "ed.selN": "Επιλεγμένα clip: {n}", "ed.props": "Ιδιότητες…", "ed.glue": "Κόλλημα", "ed.reverse": "Ανάποδα", "ed.normalize": "Κανονικοποίηση",
       "ed.sec": "Επεξεργασία", "ed.rk": "Πλήκτρα του REAPER (R επανάληψη, Ctrl+R εγγραφή, Ctrl+D αντίγραφο)", "ed.xf": "Διασταυρούμενο σβήσιμο όταν τα clip επικαλύπτονται",
+      "ac.btn": "Ενέργειες", "ac.title": "Ενέργειες και πλήκτρα", "ac.hint": "Όλες οι εντολές του Studio με το όνομά τους. Πάτα μία για να γίνει· πάτα τα πλήκτρα της για να της δώσεις άλλα (πάτα το νέο πλήκτρο, Delete για κανένα, Escape για ακύρωση). Τα πλήκτρα σου μένουν σε αυτή τη συσκευή. Πάτα ? πάνω στο τραγούδι για να ανοίξει η λίστα.", "ac.find": "Βρες μια ενέργεια", "ac.none": "Καμία ενέργεια δεν έχει αυτό το όνομα.", "ac.reset": "Όλα τα πλήκτρα όπως ήταν", "ac.resetDone": "Όλα τα πλήκτρα ξανά όπως ήταν.", "ac.press": "Πάτα ένα πλήκτρο…", "ac.noKey": "χωρίς πλήκτρο", "ac.setKey": "Πλήκτρα για: {name}", "ac.defKey": "Πλήκτρο όπως ήταν", "ac.keySet": "Το {key} κάνει τώρα: {name}.", "ac.keyMoved": "Το {key} κάνει τώρα: {name} (πριν έκανε: {was}).", "ac.keyNone": "Το «{name}» δεν έχει πια πλήκτρο.", "ac.space": "Κενό", "ac.g.tr": "Αναπαραγωγή", "ac.g.ed": "Επεξεργασία", "ac.g.cl": "Clip", "ac.g.tk": "Κανάλι", "ac.g.vw": "Προβολή", "ac.g.mc": "Μακροεντολή", "ac.play": "Αναπαραγωγή ή στοπ", "ac.start": "Στην αρχή", "ac.end": "Στο τέλος του τραγουδιού", "ac.record": "Ηχογράφηση", "ac.loop": "Επανάληψη ναι ή όχι", "ac.metro": "Μετρονόμος ναι ή όχι", "ac.marker": "Σημάδι εδώ", "ac.markNext": "Επόμενο σημάδι ή περιοχή", "ac.markPrev": "Προηγούμενο σημάδι ή περιοχή", "ac.undo": "Αναίρεση", "ac.redo": "Επανάληψη αλλαγής", "ac.selAll": "Επιλογή όλων των clip", "ac.copy": "Αντιγραφή clip", "ac.cut": "Αποκοπή clip", "ac.paste": "Επικόλληση clip στον κέρσορα", "ac.split": "Κόψιμο στον κέρσορα", "ac.splitRange": "Κόψιμο στην επιλογή χρόνου", "ac.dup": "Αντίγραφο των clip", "ac.del": "Διαγραφή", "ac.delAll": "Διαγραφή της επιλογής χρόνου σε όλα τα κανάλια", "ac.group": "Ομαδοποίηση clip", "ac.ungroup": "Κατάργηση ομάδας", "ac.glue": "Ένωση clip", "ac.fadeIn": "Fade in ως τον κέρσορα", "ac.fadeOut": "Fade out από τον κέρσορα", "ac.nudgeL": "Μετακίνηση αριστερά", "ac.nudgeR": "Μετακίνηση δεξιά", "ac.props": "Ιδιότητες του clip", "ac.menu": "Μενού του clip", "ac.cmute": "Σίγαση clip", "ac.clock": "Κλείδωμα clip", "ac.reverse": "Ανάποδα", "ac.normalize": "Κανονικοποίηση", "ac.pitchUp": "Τονικό ύψος +1 ημιτόνιο", "ac.pitchDown": "Τονικό ύψος −1 ημιτόνιο", "ac.rateUp": "Ταχύτητα +1 ημιτόνιο", "ac.rateDown": "Ταχύτητα −1 ημιτόνιο", "ac.rateReset": "Ταχύτητα ξανά 1", "ac.roll": "Επεξεργασία νοτών", "ac.desel": "Καμία επιλογή", "ac.tSolo": "Σόλο στο κανάλι", "ac.tMute": "Σίγαση καναλιού", "ac.tArm": "Κανάλι έτοιμο για ηχογράφηση", "ac.tDup": "Αντίγραφο του καναλιού", "ac.tNext": "Επόμενο κανάλι", "ac.tPrev": "Προηγούμενο κανάλι", "ac.tNew": "Νέο κανάλι", "ac.zoomIn": "Μεγέθυνση", "ac.zoomOut": "Σμίκρυνση", "ac.zoomSel": "Ζουμ στην επιλογή", "ac.zoomFit": "Ζουμ σε όλο το τραγούδι", "ac.snap": "Μαγνήτης ναι ή όχι", "ac.mixer": "Μίκτης", "ac.actions": "Ενέργειες και πλήκτρα", "ac.copied": "Αντιγράφηκαν {n} clip.", "ac.pasted": "Επικολλήθηκαν {n} clip.", "ac.empty": "Αντίγραψε πρώτα clip (Ctrl+C).", "ac.noTrack": "Πρόσθεσε πρώτα ένα κανάλι.", "ac.noFit": "Κανένα κανάλι εδώ δεν ταιριάζει σε αυτά τα clip.", "ac.muted": "Το clip σε σίγαση.", "ac.unmuted": "Το clip ακούγεται ξανά.", "ac.locked": "Το clip κλείδωσε.", "ac.unlocked": "Το clip ξεκλείδωσε.", "ac.isLocked": "Ένα κλειδωμένο clip μένει όπως είναι (Shift+L για ξεκλείδωμα).", "ac.isMuted": "σε σίγαση", "ac.isLockedS": "κλειδωμένο", "ac.pitchNow": "Τονικό ύψος {n}", "ac.rateNow": "Ταχύτητα {n}", "ac.audioOnly": "Μόνο για clip ήχου.", "ac.on": "ναι", "ac.off": "όχι", "ac.copyOf": "{name} αντίγραφο", "ac.tDupDone": "Έγινε αντίγραφο: {name}.",
       "ed.rip": "Μετακίνηση των επόμενων (ripple)", "ed.ripOff": "Όχι", "ed.ripTrack": "Σε αυτό το κανάλι", "ed.ripAll": "Σε όλα τα κανάλια",
-      "ed.keys": "Πλήκτρα: S κόψιμο (Shift+S στα άκρα του χρονικού διαστήματος), G ομάδα, U διάλυση ομάδας, F σβήσιμο αρχής ως τον δείκτη, Shift+F σβήσιμο τέλους από τον δείκτη, N κούμπωμα ναι ή όχι, βέλη μικρή μετακίνηση, Ctrl+κλικ προσθέτει clip, Ctrl+σύρσιμο αντιγράφει, Alt+σύρσιμο μετακινεί τον ήχο μέσα στο clip, Delete χωρίς clip σβήνει το χρονικό διάστημα, Ctrl+M η κονσόλα μίξης.",
+      "ed.keys": "Πλήκτρα: S κόψιμο (Shift+S στα άκρα του χρονικού διαστήματος), G ομάδα, U διάλυση ομάδας, F σβήσιμο αρχής ως τον δείκτη, Shift+F σβήσιμο τέλους από τον δείκτη, N κούμπωμα ναι ή όχι, βέλη μικρή μετακίνηση, Ctrl+κλικ προσθέτει clip, Ctrl+σύρσιμο αντιγράφει, Alt+σύρσιμο μετακινεί τον ήχο μέσα στο clip, Delete χωρίς clip σβήνει το χρονικό διάστημα, Ctrl+M η κονσόλα μίξης, ? όλες οι ενέργειες και τα πλήκτρα τους (μπορείς να τα αλλάξεις).",
       "it.rate": "Ταχύτητα", "it.pp": "Να μένει ο τόνος", "it.st": "Τόνος (ημιτόνια)", "it.lp": "Επανάληψη του αρχείου", "it.rv": "Ανάποδα", "it.fm": "Να μένει η χροιά (φωνές)", "it.ft": "Ακολουθεί το tempo",
       "tu.btn": "Κούρδισμα…", "tu.title": "Κούρδισμα: {name}", "tu.play": "Αναπαραγωγή", "tu.stop": "Στοπ", "tu.snap": "Στην κλίμακα", "tu.reset": "Επαναφορά", "tu.drift": "Ολίσθηση", "tu.vib": "Βιμπράτο", "tu.apply": "Εφαρμογή", "tu.grid": "Οι νότες του clip: τα βελάκια τις διαλέγουν και τις μετακινούν", "tu.how": "Σύρε μια νότα πάνω ή κάτω (πάει ανά ημιτόνιο· με το Alt ανά cent). Τα βελάκια αριστερά και δεξιά διαλέγουν νότα, πάνω και κάτω τη μετακινούν ένα ημιτόνιο (Shift: 10 cents), το S τη φέρνει στην κλίμακα, το 0 την επαναφέρει. Η Ολίσθηση τραβά το πλανάρισμα της νότας προς τον τόνο της· το Βιμπράτο κάνει το κυμάτισμά της μικρότερο ή μεγαλύτερο. Η Εφαρμογή φτιάχνει νέο αρχείο: το αρχικό μένει, και το Κούρδισμα το ξανανοίγει αργότερα.", "tu.reading": "Ακούω τις νότες…", "tu.none": "Δεν βρέθηκαν νότες σε αυτό το clip. Το Κούρδισμα δουλεύει σε μία φωνή ή ένα όργανο που παίζει μία νότα τη φορά.", "tu.fail": "Δεν έγινε. Δοκίμασε ξανά.", "tu.making": "Φτιάχνω τον κουρδισμένο ήχο…", "tu.done": "Το clip παίζει τον κουρδισμένο ήχο. Η Αναίρεση φέρνει πίσω τον αρχικό.", "tu.noSound": "Ο ήχος του clip δεν είναι ακόμη εδώ.", "tu.count": "{n} νότες. Πάτησε μία ή χρησιμοποίησε τα βελάκια.", "tu.selN": "{n} νότες επιλεγμένες", "tu.sel1": "Νότα {i} από {n}: {from} → {to}", "tu.keyIs": "Κλίμακα: {key}", "tu.noKey": "Δεν έχει οριστεί τονικότητα (το «Στην κλίμακα» πάει στο πλησιέστερο ημιτόνιο)", "tu.suffix": "(κουρδισμένο)", "tu.keyBtn": "Τονικότητα", "tu.keyTitle": "Τονικότητα", "tu.keyNote": "Τονική", "tu.keyScale": "Κλίμακα", "tu.noKeyShort": "Καμία", "tu.keyHint": "Η τονικότητα του τραγουδιού: το Pitch Correction και ο Harmonizer την ακολουθούν, και το Κούρδισμα πάει σε αυτή.", "tu.detect": "Βρες την τονικότητα", "tu.finding": "Ακούω το τραγούδι…", "tu.found": "Το τραγούδι είναι σε {key}.", "tu.foundWeak": "Μάλλον {key}, αλλά όχι καθαρά. Έλεγξέ το με το αυτί.", "tu.noFound": "Δεν ακούστηκε τονικότητα.", "tu.short": "Το τραγούδι είναι πολύ μικρό για να βρεθεί η τονικότητά του.", "tu.tuner": "Κουρδιστήρι", "tu.listen": "Άκου", "tu.input": "Την είσοδο (μικρόφωνο ή κάρτα ήχου)", "tu.a4": "Αναφορά Λα4 (Hz)", "tu.inputHint": "Παίξε ή τραγούδησε μία νότα.", "tu.trackHint": "Το κανάλι ακούγεται όσο παίζει το τραγούδι.", "tu.pc": "Διόρθωση τόνου", "tu.pcAudio": "Η διόρθωση τόνου είναι για φωνές και κανάλια ήχου.", "tu.pcNoKey": "Όρισε την τονικότητα του τραγουδιού (το κουμπί Τονικότητα) και το Pitch Correction την ακολουθεί.",
       "sb.title": "Αντίγραφα ασφαλείας", "sb.hint": "Όσο δουλεύεις, το Studio κρατά ένα αντίγραφο του τραγουδιού κάθε 5 λεπτά στον δίσκο του orOS (Studio/backups), τα 20 πιο πρόσφατα. Τα αρχεία ήχου μένουν εκεί που είναι. Η Επαναφορά φέρνει το τραγούδι όπως ήταν τότε· η Αναίρεση το γυρνά πίσω.", "sb.open": "Αντίγραφα αυτού του τραγουδιού…", "sb.none": "Δεν υπάρχουν ακόμη αντίγραφα αυτού του τραγουδιού.", "sb.now": "Αντίγραφο τώρα", "sb.restore": "Επαναφορά", "sb.restored": "Το τραγούδι είναι όπως ήταν τότε.", "sb.saved": "Το αντίγραφο έγινε.", "sb.bad": "Αυτό το αντίγραφο δεν διαβάστηκε.",
@@ -583,7 +585,7 @@
       "mc.a.has": "το όνομα έχει", "mc.a.gain": "ενίσχυση dB", "mc.a.fi": "fade in δλ", "mc.a.fo": "fade out δλ", "mc.a.time": "στο δευτερόλεπτο", "mc.a.bar": "στο μέτρο",
       "mc.a.secs": "μήκος δλ", "mc.a.rate": "ταχύτητα", "mc.a.keeppitch": "ίδιο τονικό ύψος", "mc.a.semis": "ημιτόνια", "mc.a.loop": "επανάληψη", "mc.a.reverse": "ανάποδα", "mc.a.pan": "pan",
       "mc.a.formants": "ίδιοι formants", "mc.a.follow": "ακολουθεί το tempo", "mc.a.fis": "σχήμα fade in", "mc.a.fos": "σχήμα fade out", "mc.a.vel": "δύναμη (velocity)",
-      "mc.a.vol": "ένταση dB", "mc.a.mute": "σίγαση", "mc.a.solo": "solo", "mc.a.c": "χρώμα", "mc.a.title": "όνομα", "mc.a.after": "κάτω από το κανάλι", "mc.a.into": "μέσα στον φάκελο",
+      "mc.a.vol": "ένταση dB", "mc.a.mute": "σίγαση", "mc.a.lock": "κλείδωμα", "mc.a.solo": "solo", "mc.a.c": "χρώμα", "mc.a.title": "όνομα", "mc.a.after": "κάτω από το κανάλι", "mc.a.into": "μέσα στον φάκελο",
       "mc.a.folder": "φάκελος", "mc.a.phase": "αντιστροφή πολικότητας", "mc.a.width": "εύρος %", "mc.a.to": "προς το κανάλι", "mc.a.pre": "πριν τον fader", "mc.a.remove": "αφαίρεση",
       "mc.a.master": "master", "mc.a.add": "προσθήκη εφέ (id)", "mc.a.to_slot": "στη θέση", "mc.a.slot": "θέση", "mc.a.on": "ενεργό", "mc.a.wet": "wet %",
       "mc.a.params": "sliders (1=-6, 2=0.5)", "mc.a.sidechain": "κλειδί sidechain", "mc.a.keyfollow": "ακολουθεί το κλειδί (slider:βάθος)", "mc.a.parallel": "παράλληλα",
@@ -1131,6 +1133,7 @@
       // STUDIO-DAW D6: the grid N turns back on; REAPER keys; auto-crossfade; ripple
       snapOn: C.GRIDS.indexOf(p.snapOn) >= 0 ? p.snapOn : "beat",
       rk: p.rk === true,
+      keys: p.keys && typeof p.keys === "object" && !Array.isArray(p.keys) ? p.keys : {},   // R2: the person's own keys (C.normKeymap on use)
       xf: p.xf !== false,
       rip: p.rip === "track" || p.rip === "all" ? p.rip : "",
       mix: p.mix === "dock" || p.mix === "full" ? p.mix : "",
@@ -1946,14 +1949,14 @@
   function clipEl(c) {
     if (C.isMidi(c)) return midiClipEl(c);
     var src = sourceOf(c.s), st = state[c.s] || "loading";
-    var d = el("div", "clip" + (isSel(c.id) ? " sel" : "") + (c.grp ? " grp" : "") + (st !== "ok" ? " " + st : ""));
+    var d = el("div", "clip" + (isSel(c.id) ? " sel" : "") + (c.grp ? " grp" : "") + (st !== "ok" ? " " + st : "") + clipFlags(c));
     d.setAttribute("data-c", c.id);
     d.style.left = (c.at * zoom()) + "px";
     d.style.width = Math.max(4, c.len * zoom()) + "px";
     d.tabIndex = 0;
     d.setAttribute("role", "button");
     var name = src ? src.name : "";
-    d.setAttribute("aria-label", name + ", " + C.fmtTime(c.at) + " – " + C.fmtTime(C.clipEnd(c)));
+    d.setAttribute("aria-label", name + ", " + C.fmtTime(c.at) + " – " + C.fmtTime(C.clipEnd(c)) + flagsTxt(c));
     d.appendChild(el("span", "c-name", name));
     if (st === "ok") {
       var cv = el("canvas", "c-wave");
@@ -1973,6 +1976,9 @@
     d.appendChild(el("span", "c-edge r"));
     return d;
   }
+  // R1: muted and locked clips
+  function clipFlags(c) { return (c.mu === 1 ? " mu" : "") + (c.lk === 1 ? " lk" : ""); }
+  function flagsTxt(c) { return (c.mu === 1 ? ", " + t("ac.isMuted") : "") + (c.lk === 1 ? ", " + t("ac.isLockedS") : ""); }
   function clipName(c) {
     if (!C.isMidi(c)) { var src = sourceOf(c.s); return src ? src.name : ""; }
     var tr = C.find(data, "tracks", c.t);
@@ -1980,14 +1986,14 @@
   }
   // a MIDI clip: its notes as small bars
   function midiClipEl(c) {
-    var d = el("div", "clip midi" + (isSel(c.id) ? " sel" : "") + (c.grp ? " grp" : ""));
+    var d = el("div", "clip midi" + (isSel(c.id) ? " sel" : "") + (c.grp ? " grp" : "") + clipFlags(c));
     d.setAttribute("data-c", c.id);
     d.style.left = (c.at * zoom()) + "px";
     d.style.width = Math.max(4, c.len * zoom()) + "px";
     d.tabIndex = 0;
     d.setAttribute("role", "button");
     var name = clipName(c);
-    d.setAttribute("aria-label", t("mi.clip") + ": " + name + ", " + C.fmtTime(c.at) + " – " + C.fmtTime(C.clipEnd(c)) + ", " + t("mi.notesN", { n: c.n.length }));
+    d.setAttribute("aria-label", t("mi.clip") + ": " + name + ", " + C.fmtTime(c.at) + " – " + C.fmtTime(C.clipEnd(c)) + ", " + t("mi.notesN", { n: c.n.length }) + flagsTxt(c));
     d.appendChild(el("span", "c-name", name));
     var cv = el("canvas", "c-wave");
     d.appendChild(cv);
@@ -2111,6 +2117,9 @@
     $("clip-name").textContent = nSel > 1 ? t("ed.selN", { n: nSel }) : clipName(c);
     $("glue-btn").hidden = nSel < 2;
     $("rev-btn").hidden = midi; $("norm-btn").hidden = midi;
+    var all = selClips().filter(Boolean);
+    $("cmu-btn").setAttribute("aria-pressed", all.length && all.every(function (x) { return x.mu === 1; }) ? "true" : "false");
+    $("clk-btn").setAttribute("aria-pressed", all.length && all.every(function (x) { return x.lk === 1; }) ? "true" : "false");
     if ($("item-dlg").open) renderItem();
     $("notes-btn").hidden = !midi;
     $("lic-btn").hidden = midi;
@@ -2646,7 +2655,8 @@
     var orig = {};
     ids.forEach(function (id) { var x = C.find(data, "clips", id); if (x) orig[id] = x; });
     drag = { id: c.id, mode: mode, x0: e.clientX, y0: e.clientY, orig: c, all: orig, before: snapshot(), moved: false, pid: e.pointerId,
-             copy: add && mode === "move", toggle: add && was, fresh: !was || add };
+             copy: add && mode === "move", toggle: add && was, fresh: !was || add,
+             lk: Object.keys(orig).some(function (id) { return orig[id].lk === 1; }) };   // R1: a locked clip stays (a Ctrl+drag copy may go)
     try { $("rows").setPointerCapture(e.pointerId); } catch (err) {}
     renderRows();
   }
@@ -2669,6 +2679,7 @@
     if (!drag || e.pointerId !== drag.pid) return;
     var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
     if (!drag.moved && Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+    if (drag.lk && !drag.copy) { if (!drag.told) { drag.told = true; showToast(t("ac.isLocked")); } return; }
     if (!drag.moved && drag.copy) dragCopies(drag);
     drag.moved = true;
     var o = drag.orig, src = C.isMidi(o) ? null : sourceOf(o.s), dur = src ? src.dur : 0, n, ds = dx / zoom();
@@ -2984,7 +2995,7 @@
   // made in buildTracks), else `out`.
   function scheduleClip(a, c, from, to, when, out, list, takes) {
     var buf = buffers[c.s];
-    if (!buf) return;
+    if (!buf || c.mu === 1) return;                 // R1: a muted clip is not heard
     if (c.rv === 1) buf = reversed(a, c.s, buf);
     var s = Math.max(from, c.at), e = Math.min(to, C.clipEnd(c));
     if (e - s <= 0.0005) return;
@@ -3116,7 +3127,7 @@
   function passNotes(from, to) {
     var out = [];
     projClips().forEach(function (c) {
-      if (!C.isMidi(c) || C.clipEnd(c) <= from || c.at >= to) return;
+      if (!C.isMidi(c) || c.mu === 1 || C.clipEnd(c) <= from || c.at >= to) return;
       C.clipNotes(c, from, to).forEach(function (q) { q.t = c.t; out.push(q); });
     });
     return out.sort(function (x, y) { return x.at - y.at || x.p - y.p; });
@@ -3127,7 +3138,7 @@
   function passCc(from, to) {
     var out = [];
     projClips().forEach(function (c) {
-      if (!C.isMidi(c) || !c.cc || C.clipEnd(c) <= from || c.at >= to) return;
+      if (!C.isMidi(c) || c.mu === 1 || !c.cc || C.clipEnd(c) <= from || c.at >= to) return;
       C.clipCc(c, from, to).forEach(function (q) { q.t = c.t; out.push(q); });
     });
     return out;
@@ -4567,7 +4578,7 @@
     var tr = C.find(data, "tracks", tid);
     if (!tr) return;
     var notes = [];
-    clipsOf(tid).forEach(function (c) { C.clipNotes(c, 0, C.MAX_SEC).forEach(function (q) { notes.push([q.p, q.at, q.end - q.at, q.v]); }); });
+    clipsOf(tid).forEach(function (c) { if (c.mu !== 1) C.clipNotes(c, 0, C.MAX_SEC).forEach(function (q) { notes.push([q.p, q.at, q.end - q.at, q.v]); }); });
     if (!notes.length) { showToast(t("mi.noNotes", { name: tr.name })); return; }
     saveMidi(N.writeSmf({ bpm: proj.bpm, sig: proj.sig, name: proj.name || tr.name, tracks: [midiPart(tr, notes)] }, 1), tr.name);
   }
@@ -6847,7 +6858,7 @@
     var parts = [];
     C.tracksOf(data, pid).forEach(function (tr) {
       var notes = [];
-      clipsOf(tr.id).forEach(function (c) { C.clipNotes(c, 0, C.MAX_SEC).forEach(function (q) { notes.push([q.p, q.at, q.end - q.at, q.v]); }); });
+      clipsOf(tr.id).forEach(function (c) { if (c.mu !== 1) C.clipNotes(c, 0, C.MAX_SEC).forEach(function (q) { notes.push([q.p, q.at, q.end - q.at, q.v]); }); });
       if (notes.length && parts.length < 15) parts.push(midiPart(tr, notes));
     });
     if (!parts.length) return null;
@@ -7340,6 +7351,7 @@
     splitList(selIds().length ? selClips() : projClips(), [lp.a, lp.b]);
   }
   function splitList(list, cuts) {
+    list = list.filter(function (c) { return c.lk !== 1; });   // R1: locked clips stay whole
     var hit = list.filter(function (c) { return cuts.some(function (x) { return x > c.at + C.MIN_LEN && x < C.clipEnd(c) - C.MIN_LEN; }); });
     if (!hit.length) { showToast(t("toast.noSplit")); return; }
     if (!roomFor(hit.length * cuts.length)) return;
@@ -7378,8 +7390,10 @@
   }
   // Delete the selection; with ripple editing the clips after it move up
   function delSel() {
-    var list = selClips();
-    if (!list.length) { if (!razorDel(false)) showToast(t("toast.noClip")); return; }
+    var all = selClips();
+    if (!all.length) { if (!razorDel(false)) showToast(t("toast.noClip")); return; }
+    var list = unlocked(all);
+    if (!list.length) return;
     edit(function () {
       list.sort(function (x, y) { return y.at - x.at; }).forEach(function (c) {
         remove("clips", c.id);
@@ -7400,7 +7414,7 @@
     var lp = proj && proj.loop;
     if (!lp || !(lp.b - lp.a >= C.MIN_LEN) || (!all && !selTrack)) return false;
     var tids = all ? tracks().map(function (x) { return x.id; }) : [selTrack];
-    var hit = projClips().filter(function (c) { return tids.indexOf(c.t) >= 0 && c.at < lp.b && C.clipEnd(c) > lp.a; });
+    var hit = projClips().filter(function (c) { return tids.indexOf(c.t) >= 0 && c.lk !== 1 && c.at < lp.b && C.clipEnd(c) > lp.a; });
     if (!hit.length) return false;
     if (!roomFor(hit.length)) return true;
     edit(function () {
@@ -7439,8 +7453,10 @@
     live(t("snap.lbl") + ": " + t("snap." + prefs.snap));
   }
   function nudgeSel(dir) {
-    var list = selClips();
-    if (!list.length) return false;
+    var all = selClips();
+    if (!all.length) return false;
+    var list = unlocked(all);
+    if (!list.length) return true;
     var step = C.gridStepAt(tmap(), list[0].at, prefs.snap) || 0.01, d = dir * step;
     list.forEach(function (c) { d = Math.max(d, -c.at); });
     if (!d) return true;
@@ -9462,6 +9478,409 @@
     setTimeout(function () { n.textContent = msg; }, 30);
   }
 
+  // ---------- 11c. Actions and keys (STUDIO-DAW R1/R2) ----------
+  // Every command a key can run is an action: { id, g group, k default
+  // keys, run(e) → false when it did nothing (the key then does what it
+  // would do anyway) }. The person can give any action other keys
+  // (prefs.keys, this device only) in the action list (?), where every
+  // action can also be run by name; their macros (E6) are actions too.
+  var clipBoard = null;          // { pid, clips: C.clipboardOf(...), src: { sid: source row } }
+  function ACTS() {
+    var rk = prefs.rk, sel = function () { return !!selClip; }, pj = function () { return !!proj; };
+    var list = [
+      { id: "play", g: "tr", k: ["Space"], run: function (e) { if (e && e.target && e.target.tagName === "BUTTON") return false; togglePlay(); } },
+      { id: "start", g: "tr", k: ["Home"], run: function () { seek(0); } },
+      { id: "end", g: "tr", k: ["End"], when: pj, run: function () { seek(songLen()); } },
+      { id: "record", g: "tr", k: [rk ? "Ctrl+R" : "R"], run: function () { startRecording(); } },
+      { id: "loop", g: "tr", k: [rk ? "R" : "L"], run: function () { toggleLoop(); } },
+      { id: "metro", g: "tr", k: ["K"], run: function () { toggleMetro(); } },
+      { id: "marker", g: "tr", k: ["M"], when: function () { return !!Pod; }, run: function () { Pod.addMarkerHere(); } },
+      { id: "markNext", g: "tr", k: ["]"], when: pj, run: function () { return navMark(1); } },
+      { id: "markPrev", g: "tr", k: ["["], when: pj, run: function () { return navMark(-1); } },
+      { id: "undo", g: "ed", k: ["Ctrl+Z"], run: function () { undo(); } },
+      { id: "redo", g: "ed", k: ["Ctrl+Shift+Z", "Ctrl+Y"], run: function () { redo(); } },
+      { id: "selAll", g: "ed", k: ["Ctrl+A"], when: pj, run: selectAll },
+      { id: "copy", g: "ed", k: ["Ctrl+C"], when: sel, run: function () { return copySel(); } },
+      { id: "cut", g: "ed", k: ["Ctrl+X"], when: sel, run: function () { if (copySel() === false) return false; delSel(); } },
+      { id: "paste", g: "ed", k: ["Ctrl+V"], when: pj, run: function () { return pasteHere(); } },
+      { id: "split", g: "ed", k: ["S"], when: pj, run: function () { splitSel(); } },
+      { id: "splitRange", g: "ed", k: ["Shift+S"], when: pj, run: function () { splitRange(); } },
+      { id: "dup", g: "ed", k: rk ? ["Ctrl+D", "D"] : ["D"], when: sel, run: function () { dupSel(); } },
+      { id: "del", g: "ed", k: ["Delete", "Backspace"], when: pj, run: function () { if (selClip) delSel(); else if (!razorDel(false)) return false; } },
+      { id: "delAll", g: "ed", k: ["Shift+Delete", "Shift+Backspace"], when: pj, run: function () { if (!razorDel(true)) return false; } },
+      { id: "group", g: "ed", k: ["G"], when: sel, run: function () { groupSel(true); } },
+      { id: "ungroup", g: "ed", k: ["U"], when: sel, run: function () { groupSel(false); } },
+      { id: "glue", g: "ed", k: ["Shift+G"], when: sel, run: function () { glueSel(); } },
+      { id: "fadeIn", g: "ed", k: ["F"], when: sel, run: function () { fadeToCursor("fi"); } },
+      { id: "fadeOut", g: "ed", k: ["Shift+F"], when: sel, run: function () { fadeToCursor("fo"); } },
+      { id: "nudgeL", g: "ed", k: ["ArrowLeft"], when: sel, run: function (e) { return !offArrows(e) && nudgeSel(-1); } },
+      { id: "nudgeR", g: "ed", k: ["ArrowRight"], when: sel, run: function (e) { return !offArrows(e) && nudgeSel(1); } },
+      { id: "props", g: "cl", k: ["F2"], when: sel, run: function () { openItem(); } },
+      { id: "menu", g: "cl", k: ["Shift+F10", "ContextMenu"], when: sel, run: function () { return clipMenuAtSel(); } },
+      { id: "cmute", g: "cl", k: ["Shift+M"], when: sel, run: function () { flagSel("mu"); } },
+      { id: "clock", g: "cl", k: ["Shift+L"], when: sel, run: function () { flagSel("lk"); } },
+      { id: "reverse", g: "cl", k: ["Shift+R"], when: sel, run: function () { reverseSel(); } },
+      { id: "normalize", g: "cl", k: ["Shift+N"], when: sel, run: function () { normalizeSel(); } },
+      { id: "pitchUp", g: "cl", k: ["Shift+ArrowUp"], when: sel, run: function () { pitchSel(1); } },
+      { id: "pitchDown", g: "cl", k: ["Shift+ArrowDown"], when: sel, run: function () { pitchSel(-1); } },
+      { id: "rateUp", g: "cl", k: ["}"], when: sel, run: function () { rateSel(1); } },
+      { id: "rateDown", g: "cl", k: ["{"], when: sel, run: function () { rateSel(-1); } },
+      { id: "rateReset", g: "cl", k: [], when: sel, run: function () { rateSel(0); } },
+      { id: "roll", g: "cl", k: ["E"], when: sel, run: function () { openRoll(selClip); } },
+      { id: "desel", g: "cl", k: ["Escape"], when: sel, run: function () { setSel([]); renderRows(); return false; } },
+      { id: "tSolo", g: "tk", k: ["Ctrl+Shift+S"], when: hasTrack, run: function () { trackFlag("solo"); } },
+      { id: "tMute", g: "tk", k: ["Ctrl+Shift+M"], when: hasTrack, run: function () { trackFlag("mute"); } },
+      { id: "tArm", g: "tk", k: ["Ctrl+Shift+R"], when: hasTrack, run: function () { armTrack(selTrack); } },
+      { id: "tDup", g: "tk", k: ["Ctrl+Shift+D"], when: hasTrack, run: function () { dupTrack(selTrack); } },
+      { id: "tNext", g: "tk", k: ["ArrowDown"], when: pj, run: function (e) { return !offArrows(e) && trackStep(1); } },
+      { id: "tPrev", g: "tk", k: ["ArrowUp"], when: pj, run: function (e) { return !offArrows(e) && trackStep(-1); } },
+      { id: "tNew", g: "tk", k: [], run: function () { if (addTrack()) { renderAll(); } } },
+      { id: "zoomIn", g: "vw", k: ["+", "="], run: function () { setZoom(1); } },
+      { id: "zoomOut", g: "vw", k: ["-"], run: function () { setZoom(-1); } },
+      { id: "zoomSel", g: "vw", k: ["Z"], when: pj, run: function () { return zoomTo(false); } },
+      { id: "zoomFit", g: "vw", k: ["Shift+Z"], when: pj, run: function () { return zoomTo(true); } },
+      { id: "snap", g: "vw", k: ["N"], when: pj, run: function () { toggleSnap(); } },
+      { id: "mixer", g: "vw", k: ["Ctrl+M"], run: function () { toggleMixer(); } },
+      { id: "actions", g: "vw", k: ["?"], run: function () { openActions(); } }
+    ];
+    C.tplList(data, "macro").forEach(function (row) {           // E6 macros, by name
+      list.push({ id: "mc:" + row.id, g: "mc", k: [], name: row.n, run: function () { runMacro(row); } });
+    });
+    return list;
+  }
+  function hasTrack() { return !!(selTrack && C.find(data, "tracks", selTrack)); }
+  // Arrow keys stay with the ruler, the automation points and the lists
+  function offArrows(e) { return !!(e && e.target && e.target.closest && e.target.closest("#ruler, input, select, .a-pt, [role=listbox], [role=menu]")); }
+  function actName(a) { return a.name || t("ac." + a.id); }
+  function keyTab(acts) {
+    acts = acts || ACTS();
+    return C.keyTable(acts, C.normKeymap(prefs.keys, acts.map(function (a) { return a.id; })));
+  }
+  function runAction(id, e) {
+    var a = ACTS().filter(function (x) { return x.id === id; })[0];
+    if (!a || (a.when && !a.when())) return false;
+    return a.run(e) !== false;
+  }
+  // A key on the song: the action it is bound to, if any
+  function onActionKey(e) {
+    var combo = C.keyCombo(e);
+    if (!combo) return;
+    var acts = ACTS(), id = keyTab(acts)[combo];
+    if (!id) return;
+    var a = acts.filter(function (x) { return x.id === id; })[0];
+    if (!a || (a.when && !a.when())) return;
+    if (a.run(e) !== false) e.preventDefault();
+  }
+
+  // -- the actions themselves --
+  function selectAll() {
+    var ids = projClips().map(function (c) { return c.id; });
+    if (!ids.length) return false;
+    setSel(ids);
+    renderRows();
+    live(t("ed.selN", { n: ids.length }));
+  }
+  function copySel() {
+    var list = selClips().filter(Boolean);
+    if (!list.length || !proj) return false;
+    var src = {};
+    list.forEach(function (c) { var s = c.s && sourceOf(c.s); if (s) src[s.id] = s; });
+    clipBoard = { pid: proj.id, clips: C.clipboardOf(list, tracks().map(function (x) { return x.id; })), src: src };
+    live(t("ac.copied", { n: list.length }));
+  }
+  function pasteHere() {
+    if (!clipBoard || !clipBoard.clips.length) { showToast(t("ac.empty")); return; }
+    if (!ensureProject() || !roomFor(clipBoard.clips.length)) return;
+    var trs = tracks();
+    if (!trs.length) { showToast(t("ac.noTrack")); return; }
+    var tid = hasTrack() ? selTrack : trs[0].id, pid = proj.id, at = cursor(), board = clipBoard;
+    edit(function () {
+      var map = {};
+      // another song: the sound files come along as this song's sources (same files on the disk)
+      var clips = board.clips.map(function (x) {
+        if (!x.s || board.pid === pid) return x;
+        if (!map[x.s]) {
+          var s0 = board.src[x.s], same = s0 && data.sources.filter(function (s) { return s.p === pid && s.path === s0.path; })[0];
+          if (same) map[x.s] = same.id;
+          else if (s0) {
+            var ns = C.normSource(Object.assign({}, s0, { id: rid("s"), m: 0, p: pid }));
+            if (ns) {
+              put("sources", ns); map[x.s] = ns.id;
+              if (buffers[s0.id]) { buffers[ns.id] = buffers[s0.id]; peakCache[ns.id] = peakCache[s0.id]; state[ns.id] = "ok"; } else loadSource(ns).then(function () { renderLanes(); });
+            }
+          }
+        }
+        return map[x.s] ? Object.assign({}, x, { s: map[x.s] }) : null;
+      }).filter(Boolean);
+      var out = C.pasteClips(clips, at, tid, trs, pid, function () { return rid("c"); }, isInst);
+      out.forEach(function (c) { put("clips", c); });
+      setSel(out.map(function (c) { return c.id; }));
+      if (!out.length) showToast(t("ac.noFit"));
+      else live(t("ac.pasted", { n: out.length }));
+    });
+  }
+  function flagSel(f) {
+    var list = selClips().filter(Boolean);
+    if (!list.length) return;
+    var on = !list.every(function (c) { return c[f] === 1; });
+    edit(function () { list.forEach(function (c) { var n = Object.assign({}, c); if (on) n[f] = 1; else delete n[f]; put("clips", C.normClip(n)); }); });
+    live(t(f === "mu" ? (on ? "ac.muted" : "ac.unmuted") : (on ? "ac.locked" : "ac.unlocked")));
+    if (playing && f === "mu") replayIfPlaying();
+  }
+  function pitchSel(d) {
+    var list = unlocked(selClips().filter(Boolean));
+    if (!list.length) return;
+    edit(function () {
+      list.forEach(function (c) {
+        var n = Object.assign({}, c);
+        if (C.isMidi(c)) n.n = c.n.map(function (q) { return [clamp(q[0] + d, 0, 127), q[1], q[2], q[3]]; });
+        else n.st = clamp(Math.round(((c.st || 0) + d) * 1000) / 1000, -24, 24);
+        put("clips", C.normClip(n));
+      });
+    }, burst("ptc"));
+    var c0 = C.find(data, "clips", list[0].id);
+    live(t("ac.pitchNow", { n: C.isMidi(c0) ? (d > 0 ? "+" + d : String(d)) : String(c0.st || 0) }));
+  }
+  // a semitone of playrate up or down (the pitch moves with it unless kept), 0: back to 1
+  function rateSel(d) {
+    var list = unlocked(selClips().filter(function (c) { return c && !C.isMidi(c); }));
+    if (!list.length) { showToast(t("ac.audioOnly")); return; }
+    edit(function () {
+      list.forEach(function (c) {
+        var r = d ? clamp(Math.round(C.clipRate(c) * Math.pow(2, d / 12) * 1e6) / 1e6, C.MIN_RATE, C.MAX_RATE) : 1;
+        var n = C.normClip(Object.assign({}, c, { r: r })), src = sourceOf(c.s);
+        if (n && src) n = C.trimEnd(n, C.clipEnd(n), src.dur);
+        if (n) put("clips", n);
+      });
+    }, burst("rate"));
+    live(t("ac.rateNow", { n: numTxt(C.clipRate(C.find(data, "clips", list[0].id)), 3) }));
+  }
+  function unlocked(list) {
+    var out = list.filter(function (c) { return c.lk !== 1; });
+    if (out.length < list.length) showToast(t("ac.isLocked"));
+    return out;
+  }
+  function trackFlag(f) {
+    var tr = C.find(data, "tracks", selTrack);
+    if (!tr) return;
+    var v = {}; v[f] = !tr[f];
+    setTrack(tr.id, v, { live: true });
+    live(tr.name + ": " + t(f === "solo" ? "track.solo" : "track.mute") + " " + (v[f] ? t("ac.on") : t("ac.off")));
+  }
+  function trackStep(d) {
+    var trs = tracks(), i = -1;
+    trs.forEach(function (x, k) { if (x.id === selTrack) i = k; });
+    var j = clamp(i < 0 ? 0 : i + d, 0, trs.length - 1);
+    if (!trs.length || j === i) return i >= 0;
+    if (selClip) setSel([]);
+    selTrack = trs[j].id;
+    renderRows();
+    var row = document.querySelector('#rows [data-t="' + selTrack + '"]');
+    if (row && row.scrollIntoView) row.scrollIntoView({ block: "nearest" });
+    live(trs[j].name);
+  }
+  // A copy of the track right under it: settings, effects and its clips (takes too)
+  function dupTrack(tid) {
+    var tr = C.find(data, "tracks", tid), trs = tracks();
+    if (!tr) return;
+    if (trs.length >= C.MAX_TRACKS) { showToast(t("toast.maxTracks", { n: C.MAX_TRACKS })); return; }
+    var clips = C.allClipsOfTrack(data, tid);
+    if (!roomFor(clips.length)) return;
+    var nid = rid("t"), grp = {}, i = trs.indexOf(tr);
+    edit(function () {
+      trs.slice(i + 1).forEach(function (x) { put("tracks", Object.assign({}, x, { ord: x.ord + 1 })); });
+      var copy = C.normTrack(Object.assign(JSON.parse(JSON.stringify(tr)), { id: nid, m: 0, name: t("ac.copyOf", { name: tr.name }).slice(0, C.MAX_NAME), ord: tr.ord + 1, solo: false }));
+      if (!copy) return;
+      put("tracks", copy);
+      clips.forEach(function (c) {
+        var n = Object.assign(JSON.parse(JSON.stringify(c)), { id: rid("c"), m: 0, t: nid });
+        if (c.grp) { grp[c.grp] = grp[c.grp] || newGroup(); n.grp = grp[c.grp]; }
+        n = C.normClip(n);
+        if (n) put("clips", n);
+      });
+      selTrack = nid;
+    });
+    live(t("ac.tDupDone", { name: tr.name }));
+  }
+  // ] and [: the next or previous marker, region edge, the start or the song's end
+  function navMark(dir) {
+    var pts = [0, songLen()];
+    (proj.mk || []).forEach(function (m) { if (m && typeof m.at === "number") pts.push(m.at); });
+    (proj.rg || []).forEach(function (q) { pts.push(q.a, q.b); });
+    var to = C.navPoint(pts, cursor(), dir);
+    if (to === null) return false;
+    seek(to);
+    live(C.fmtTime(to));
+  }
+  // Z: the time selection (else the selected clips) fills the view; Shift+Z: the whole song
+  function zoomTo(all) {
+    var a, b, lp = proj.loop;
+    if (all) { a = 0; b = Math.max(songLen(), 1); }
+    else if (lp && lp.b - lp.a >= C.MIN_LEN) { a = lp.a; b = lp.b; }
+    else if (selClip) { a = Infinity; b = 0; selClips().forEach(function (c) { if (c) { a = Math.min(a, c.at); b = Math.max(b, C.clipEnd(c)); } }); }
+    else return false;
+    var view = $("view"), w = Math.max(100, view.clientWidth - headW() - 24);
+    prefs.zoom = C.fitZoom(ZOOMS, a, b, w); savePrefs();
+    renderAll();
+    view.scrollLeft = Math.max(0, a * zoom() - 12);
+  }
+
+  // -- the clip menu (right-click, long press, Shift+F10) --
+  var CX_ITEMS = ["props", "cmute", "clock", "reverse", "normalize", "pitchUp", "pitchDown", "rateUp", "rateDown", "rateReset",
+                  "split", "dup", "copy", "cut", "paste", "glue", "group", "ungroup", "roll", "del"];
+  function clipMenu(x, y) {
+    var c = selClip && C.find(data, "clips", selClip);
+    if (!c) return false;
+    closeClipMenu();
+    var acts = ACTS(), tab = keyTab(acts), midi = C.isMidi(c), n = selIds().length, m = el("div", "cx-menu");
+    m.id = "cx-menu"; m.setAttribute("role", "menu"); m.setAttribute("aria-label", clipName(c));
+    CX_ITEMS.forEach(function (id) {
+      if (midi && (id === "reverse" || id === "normalize" || /^rate/.test(id))) return;
+      if (!midi && id === "roll") return;
+      if (id === "glue" && n < 2) return;
+      if (id === "paste" && !(clipBoard && clipBoard.clips.length)) return;
+      var a = acts.filter(function (q) { return q.id === id; })[0];
+      if (!a) return;
+      var on = (id === "cmute" && c.mu === 1) || (id === "clock" && c.lk === 1);
+      var b = el("button", "cx-item" + (id === "del" ? " danger" : ""));
+      b.type = "button";
+      b.setAttribute("role", on || id === "cmute" || id === "clock" ? "menuitemcheckbox" : "menuitem");
+      if (id === "cmute" || id === "clock") b.setAttribute("aria-checked", on ? "true" : "false");
+      b.appendChild(el("span", "cx-lbl", (on ? "✓ " : "") + actName(a)));
+      var keys = C.keysOfAction(tab, id);
+      if (keys.length) b.appendChild(el("span", "cx-key", keyTxt(keys[0])));
+      b.addEventListener("click", function () { closeClipMenu(); runAction(id, null); });
+      m.appendChild(b);
+    });
+    document.body.appendChild(m);
+    var W = window.innerWidth, H = window.innerHeight, r = m.getBoundingClientRect();
+    m.style.left = Math.max(4, Math.min(x, W - r.width - 4)) + "px";
+    m.style.top = Math.max(4, Math.min(y, H - r.height - 4)) + "px";
+    var first = m.querySelector("button");
+    if (first) first.focus();
+    m.addEventListener("keydown", function (e) {
+      var items = [].slice.call(m.querySelectorAll("button")), i = items.indexOf(document.activeElement);
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeClipMenu(true); }
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus(); }
+      else if (e.key === "Home" || e.key === "End") { e.preventDefault(); e.stopPropagation(); items[e.key === "Home" ? 0 : items.length - 1].focus(); }
+      else if (e.key === "Tab") { closeClipMenu(); }
+    });
+    return true;
+  }
+  function clipMenuAtSel() {
+    var cEl = document.querySelector('#rows .clip[data-c="' + selClip + '"]');
+    if (!cEl) return false;
+    var r = cEl.getBoundingClientRect();
+    return clipMenu(Math.max(r.left, 0) + 8, r.top + Math.min(r.height, 24));
+  }
+  function closeClipMenu(back) {
+    var m = $("cx-menu");
+    if (!m) return;
+    m.remove();
+    if (back) { var cEl = document.querySelector('#rows .clip[data-c="' + selClip + '"]'); if (cEl) cEl.focus(); }
+  }
+  // "Ctrl+Shift+S" as the person reads it (⌘ on a Mac)
+  function keyTxt(k) {
+    var mac = /Mac|iP(hone|ad|od)/.test(navigator.platform || "");
+    return k.replace(/^Ctrl\+/, mac ? "⌘" : "Ctrl+").replace("Arrow", "").replace("Space", t("ac.space"));
+  }
+
+  // -- the action list: every action by name, run or given other keys --
+  var actCap = "";               // the action whose new key is being pressed
+  function openActions() {
+    actCap = "";
+    $("act-q").value = "";
+    renderActions();
+    showDlg("act-dlg");
+    $("act-q").focus();
+  }
+  function renderActions() {
+    var acts = ACTS(), tab = keyTab(acts), own = C.normKeymap(prefs.keys, acts.map(function (a) { return a.id; }));
+    var q = $("act-q").value.trim().toLowerCase(), ul = $("act-list");
+    ul.innerHTML = "";
+    var shown = acts.filter(function (a) {
+      if (!q) return true;
+      return (actName(a) + " " + t("ac.g." + a.g) + " " + C.keysOfAction(tab, a.id).join(" ")).toLowerCase().indexOf(q) >= 0;
+    });
+    shown.forEach(function (a) {
+      var li = el("li", "act-row" + (actCap === a.id ? " cap" : "")), keys = C.keysOfAction(tab, a.id), ok = !a.when || a.when();
+      var run = el("button", "act-run");
+      run.type = "button";
+      run.appendChild(el("span", "act-name", actName(a)));
+      run.appendChild(el("span", "act-grp", t("ac.g." + a.g)));
+      run.disabled = !ok;
+      run.addEventListener("click", function () { hideDlg("act-dlg"); runAction(a.id, null); });
+      li.appendChild(run);
+      var kb = el("button", "chip act-key" + (Object.prototype.hasOwnProperty.call(own, a.id) ? " own" : ""),
+                  actCap === a.id ? t("ac.press") : (keys.length ? keys.map(keyTxt).join(" · ") : t("ac.noKey")));
+      kb.type = "button";
+      kb.setAttribute("aria-label", t("ac.setKey", { name: actName(a) }));
+      kb.addEventListener("click", function () { actCap = actCap === a.id ? "" : a.id; renderActions(); var b = ul.querySelector(".act-row.cap .act-key"); if (b) b.focus(); });
+      li.appendChild(kb);
+      if (Object.prototype.hasOwnProperty.call(own, a.id)) {
+        var rs = el("button", "icon-btn small act-undo", "↺");
+        rs.type = "button"; rs.title = t("ac.defKey"); rs.setAttribute("aria-label", t("ac.defKey") + ": " + actName(a));
+        rs.addEventListener("click", function () { var m = Object.assign({}, prefs.keys); delete m[a.id]; prefs.keys = m; savePrefs(); renderActions(); });
+        li.appendChild(rs);
+      }
+      ul.appendChild(li);
+    });
+    $("act-none").hidden = shown.length > 0;
+  }
+  function setActionKey(id, combo) {
+    var acts = ACTS(), m = Object.assign({}, prefs.keys), tab = keyTab(acts), was = tab[combo];
+    if (combo && was && was !== id) m[was] = "";            // the key leaves the action it ran before
+    m[id] = combo;
+    prefs.keys = C.normKeymap(m, acts.map(function (a) { return a.id; }));
+    savePrefs();
+    actCap = "";
+    renderActions();
+    var a = acts.filter(function (x) { return x.id === id; })[0], w = acts.filter(function (x) { return x.id === was; })[0];
+    live(combo ? (w && was !== id ? t("ac.keyMoved", { key: keyTxt(combo), name: actName(a), was: actName(w) }) : t("ac.keySet", { key: keyTxt(combo), name: actName(a) })) : t("ac.keyNone", { name: actName(a) }));
+  }
+  function wireActions() {
+    $("act-q").addEventListener("input", renderActions);
+    $("act-q").addEventListener("keydown", function (e) {
+      if (e.key !== "Enter") return;
+      var b = $("act-list").querySelector(".act-run:not([disabled])");
+      if (b) { e.preventDefault(); b.click(); }
+    });
+    $("act-close").addEventListener("click", function () { actCap = ""; hideDlg("act-dlg"); });
+    $("act-reset").addEventListener("click", function () {
+      var was = prefs.keys;
+      prefs.keys = {}; savePrefs(); renderActions();
+      undoToast(t("ac.resetDone"), function () { prefs.keys = was; savePrefs(); if ($("act-dlg").open) renderActions(); });
+    });
+    $("act-btn").addEventListener("click", openActions);
+    // while a key is being set, the next key press is the key (Escape stops, Delete/Backspace clears)
+    $("act-dlg").addEventListener("keydown", function (e) {
+      if (!actCap) return;
+      if (e.key === "Tab") return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.key === "Escape") { actCap = ""; renderActions(); return; }
+      if (!e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === "Delete" || e.key === "Backspace")) { setActionKey(actCap, ""); return; }
+      var combo = C.keyCombo(e);
+      if (combo) setActionKey(actCap, combo);
+    }, true);
+    $("act-dlg").addEventListener("close", function () { actCap = ""; });
+    // the clip menu: right-click (or a long press) on a clip, away from the fade handles
+    $("rows").addEventListener("contextmenu", function (e) {
+      if (e.defaultPrevented) return;
+      var cEl = e.target.closest && e.target.closest(".clip:not(.tk)");
+      if (!cEl || e.target.closest(".c-fh, .c-fade")) return;
+      var c = C.find(data, "clips", cEl.getAttribute("data-c"));
+      if (!c) return;
+      e.preventDefault();
+      if (!isSel(c.id)) { selectClip(c, false); renderRows(); }
+      clipMenu(e.clientX, e.clientY);
+    });
+    document.addEventListener("pointerdown", function (e) { var m = $("cx-menu"); if (m && !m.contains(e.target)) closeClipMenu(); }, true);
+    window.addEventListener("blur", function () { closeClipMenu(); });
+    $("view").addEventListener("scroll", function () { closeClipMenu(); }, { passive: true });
+    $("cmu-btn").addEventListener("click", function () { flagSel("mu"); });
+    $("clk-btn").addEventListener("click", function () { flagSel("lk"); });
+  }
+
   // ---------- 12. Keyboard ----------
   function typing(e) {
     var tg = e.target, tag = tg && tg.tagName;
@@ -9500,40 +9919,12 @@
       if (p.orosShortcuts.handle(e)) e.stopPropagation();
     }, true);
     document.addEventListener("keydown", function (e) {
-      if (e.target && e.target.closest && e.target.closest("#pr-dlg.dock")) return;   // the docked piano roll has its own keys
+      if (e.target && e.target.closest && e.target.closest("#pr-dlg.dock, #cx-menu")) return;   // the docked piano roll and the clip menu have their own keys
       var dlg = document.querySelector("dialog[open]:not(.dock):not(.float)");      // D7: the tuner floats over the song
       if (dlg && dlg.id === "fx-dlg" && e.key === " " && !e.defaultPrevented && !typing(e) &&
           !(e.target && /^(BUTTON|SELECT|SUMMARY|INPUT)$/.test(e.target.tagName))) { e.preventDefault(); togglePlay(); return; }
       if (e.defaultPrevented || typing(e) || e.altKey || dlg) return;
-      var k = e.key, lk = k.length === 1 ? k.toLowerCase() : k;
-      if ((e.ctrlKey || e.metaKey) && (lk === "z")) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
-      if ((e.ctrlKey || e.metaKey) && (lk === "y")) { e.preventDefault(); redo(); return; }
-      // STUDIO-DAW D2/D6: Ctrl+M the mixer (REAPER's); with REAPER keys Ctrl+R records, Ctrl+D duplicates
-      if ((e.ctrlKey || e.metaKey) && lk === "m" && !e.shiftKey) { e.preventDefault(); toggleMixer(); return; }
-      if ((e.ctrlKey || e.metaKey) && prefs.rk && lk === "r" && !e.shiftKey) { e.preventDefault(); startRecording(); return; }
-      if ((e.ctrlKey || e.metaKey) && prefs.rk && lk === "d" && !e.shiftKey) { e.preventDefault(); dupSel(); return; }
-      if (e.ctrlKey || e.metaKey) return;
-      if (k === " " && !(e.target && e.target.tagName === "BUTTON")) { e.preventDefault(); togglePlay(); }
-      else if (k === "Home") { e.preventDefault(); seek(0); }
-      else if (lk === "r" && !prefs.rk) { e.preventDefault(); startRecording(); }
-      else if ((lk === "l" && !prefs.rk) || (lk === "r" && prefs.rk)) { e.preventDefault(); toggleLoop(); }
-      else if (lk === "k") { e.preventDefault(); toggleMetro(); }
-      else if (lk === "m" && Pod) { e.preventDefault(); Pod.addMarkerHere(); }
-      else if (lk === "s" && proj) { e.preventDefault(); if (e.shiftKey) splitRange(); else splitSel(); }
-      else if (lk === "d" && selClip) { e.preventDefault(); dupSel(); }
-      else if (lk === "g" && selClip) { e.preventDefault(); groupSel(true); }
-      else if (lk === "u" && selClip) { e.preventDefault(); groupSel(false); }
-      else if (lk === "f" && selClip) { e.preventDefault(); fadeToCursor(e.shiftKey ? "fo" : "fi"); }
-      else if (lk === "n" && proj) { e.preventDefault(); toggleSnap(); }
-      else if ((k === "ArrowLeft" || k === "ArrowRight") && selClip && !(e.target && e.target.closest && e.target.closest("#ruler, input, select, .a-pt"))) {
-        if (nudgeSel(k === "ArrowLeft" ? -1 : 1)) e.preventDefault();
-      }
-      else if ((k === "Delete" || k === "Backspace") && selClip) { e.preventDefault(); delSel(); }
-      else if ((k === "Delete" || k === "Backspace") && proj) { if (razorDel(e.shiftKey)) e.preventDefault(); }
-      else if (lk === "e" && selClip) { e.preventDefault(); openRoll(selClip); }
-      else if (k === "+" || k === "=") { e.preventDefault(); setZoom(1); }
-      else if (k === "-") { e.preventDefault(); setZoom(-1); }
-      else if (k === "Escape" && selClip) { setSel([]); renderRows(); }
+      onActionKey(e);                               // R1/R2: every key goes through the actions (prefs.keys)
     });
   }
 
@@ -9635,7 +10026,7 @@
                  ["loop-btn", "loop", "btn.loop"], ["zoom-in", "zin", "btn.zoomIn"], ["zoom-out", "zout", "btn.zoomOut"],
                  ["clip-close", "close", "btn.close"], ["proj-close", "close", "btn.close"], ["track-close", "close", "btn.close"],
                  ["export-close", "close", "btn.close"], ["more-close", "close", "btn.close"], ["fx-close", "close", "btn.close"], ["loud-close", "close", "btn.close"], ["book-close", "close", "btn.close"],
-                 ["add-close", "close", "btn.close"], ["mc-close", "close", "btn.close"], ["cp-close", "close", "btn.close"], ["as-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
+                 ["add-close", "close", "btn.close"], ["mc-close", "close", "btn.close"], ["act-close", "close", "btn.close"], ["cp-close", "close", "btn.close"], ["as-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
                  ["tune-close", "close", "btn.close"]];
     icons.forEach(function (x) { $(x[0]).innerHTML = ICON[x[1]]; setLabel($(x[0]), t(x[2])); });
     var sig = $("sig-in");
@@ -10041,6 +10432,7 @@
     });
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") flush(); });
     wireKeyboard();
+    wireActions();                                   // R1/R2
   }
 
   // what fx.js needs from here

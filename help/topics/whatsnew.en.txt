@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.94.00
+- **Studio keys like REAPER.** Right-click a clip (or press and hold) for its quick actions: mute, lock, reverse, normalize, pitch and playrate a semitone, split, copy, paste and more, each with its key. New keys include Ctrl+A, Ctrl+C, Ctrl+V, F2, Shift+M, Shift+L, `]` and `[` for markers and Z to zoom. `Actions` (or ?) lists every command by name, and you can give any of them your own keys, your macros too.
+
 ## Version 9.93.00
 - **Every preset of a plugin, while you are away.** In `Make a native instrument…`, choose `Every preset of the plugin` (orOS Bridge 0.13.0 or newer): each preset the plugin shows becomes its own instrument on your orOS disk. Leave the computer on; Stop or a closed Studio keep what is done, and Continue picks up with the next preset.
 

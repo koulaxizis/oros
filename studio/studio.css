@@ -53,7 +53,7 @@ body {
 
 button { font-family: inherit; color: inherit; cursor: pointer; }
 ul { list-style: none; }
-select, input[type="number"], input[type="text"], input[type="url"], textarea {
+select, input[type="number"], input[type="text"], input[type="url"], input[type="search"], textarea {
   font: inherit;
   font-size: 13px;
   color: var(--text);
@@ -526,7 +526,7 @@ dialog.wide { width: min(760px, calc(100vw - 32px)); }
 .fx-row .chip { margin-top: 6px; }
 .fx-row .field output { max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #fx-pick, #ruf-pick { margin-top: 12px; }
-#fx-search, #ruf-search { width: 100%; }
+#fx-search, #ruf-search, #act-q { width: 100%; }
 .fx-picks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .fx-picks .chip.has-gfx::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
 .fx-credit { margin-top: 14px; }
@@ -1195,3 +1195,30 @@ dialog .tm-item .ar-row select.ar-move { width: auto; flex: 1 1 140px; min-width
 /* STUDIO-DAW D12: compose a part */
 .cp-grid { display: grid; grid-template-columns: minmax(90px, auto) minmax(0, 1fr); gap: 6px 10px; align-items: center; margin: 8px 0; }
 .cp-grid select, .cp-grid input { width: 100%; min-width: 0; }
+
+/* STUDIO-DAW R1: muted and locked clips, the clip menu */
+.clip.mu { opacity: 0.45; background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(0, 0, 0, 0.18) 6px 8px); }
+.clip.lk::before { content: "\1F512"; position: absolute; left: 4px; bottom: 2px; font-size: 10px; line-height: 1; pointer-events: none; z-index: 2; }
+.clip.lk .c-edge, .clip.lk .c-fh { display: none; }
+.cx-menu { position: fixed; z-index: 60; min-width: 200px; max-width: calc(100vw - 8px); max-height: calc(100vh - 8px); overflow-y: auto;
+  display: flex; flex-direction: column; padding: 4px; border-radius: 10px; background: var(--panel-bg); border: 1px solid var(--border);
+  box-shadow: 0 8px 28px var(--shadow, rgba(0, 0, 0, 0.35)); }
+.cx-item { display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.cx-item:hover, .cx-item:focus-visible { background: var(--accent-soft); outline: none; }
+.cx-item.danger { color: var(--danger); }
+.cx-lbl { flex: 1; }
+.cx-key { color: var(--text-dim); font-size: 12px; white-space: nowrap; }
+/* STUDIO-DAW R2: the action list */
+.act-list { max-height: min(60vh, 520px); overflow-y: auto; }
+.act-row { display: flex; align-items: center; gap: 6px; }
+.act-run { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; min-height: 36px; padding: 6px 8px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.act-run:hover, .act-run:focus-visible { background: var(--accent-soft); }
+.act-run[disabled] { opacity: 0.5; cursor: default; }
+.act-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.act-grp { color: var(--text-dim); font-size: 12px; white-space: nowrap; }
+.act-key { white-space: nowrap; max-width: 46%; overflow: hidden; text-overflow: ellipsis; }
+.act-key.own { border-color: var(--accent); }
+.act-row.cap .act-key { background: var(--accent); color: var(--accent-ink); }
+@media (max-width: 420px) { .act-grp { display: none; } }

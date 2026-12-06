@@ -56,6 +56,7 @@
       <button type="button" id="metro-btn" class="chip" aria-pressed="false" data-i18n="btn.metro">Click</button>
       <button type="button" id="key-btn" class="chip" aria-haspopup="dialog"></button>
       <button type="button" id="mc-btn" class="chip" aria-haspopup="dialog" data-i18n="mc.btn">Macros</button>
+      <button type="button" id="act-btn" class="chip" aria-haspopup="dialog" data-i18n="ac.btn">Actions</button>
       <button type="button" id="ab-btn" class="chip" aria-pressed="false" data-i18n="rf.ab" hidden>A/B ref</button>
       <label class="tp-field"><span class="tp-lbl" data-i18n="snap.lbl">Snap</span>
         <select id="snap-in"></select></label>
@@ -101,6 +102,8 @@
     <button type="button" id="glue-btn" class="chip" data-i18n="ed.glue" hidden>Glue</button>
     <button type="button" id="rev-btn" class="chip" data-i18n="ed.reverse">Reverse</button>
     <button type="button" id="norm-btn" class="chip" data-i18n="ed.normalize">Normalize</button>
+    <button type="button" id="cmu-btn" class="chip" aria-pressed="false" data-i18n="ac.cmute">Mute clip</button>
+    <button type="button" id="clk-btn" class="chip" aria-pressed="false" data-i18n="ac.clock">Lock clip</button>
     <button type="button" id="notes-btn" class="chip primary" aria-haspopup="dialog" data-i18n="mi.editNotes" hidden>Edit notes</button>
     <button type="button" id="lic-btn" class="chip" aria-haspopup="dialog" data-i18n="lic.btn" hidden>Sound info</button>
     <button type="button" id="stems-btn" class="chip" aria-haspopup="dialog" data-i18n="stm.btn" hidden>Separate…</button>
@@ -365,6 +368,21 @@
   </dialog>
 
   <!-- STUDIO-DAW E6: macros (rows of Studio commands) and templates -->
+  <!-- STUDIO-DAW R2: every action by name, run or given other keys -->
+  <dialog id="act-dlg" aria-labelledby="act-title">
+    <div class="dlg-head">
+      <h2 id="act-title" data-i18n="ac.title">Actions and keys</h2>
+      <span class="spacer"></span>
+      <button type="button" id="act-close" class="icon-btn"></button>
+    </div>
+    <p class="hint small" data-i18n="ac.hint"></p>
+    <label for="act-q" class="sr-only" data-i18n="ac.find">Find an action</label>
+    <input type="search" id="act-q" autocomplete="off" data-i18n-ph="ac.find">
+    <ul id="act-list" class="list act-list"></ul>
+    <p id="act-none" class="hint small" data-i18n="ac.none" hidden>No action has that name.</p>
+    <button type="button" id="act-reset" class="chip" data-i18n="ac.reset">All keys as they came</button>
+  </dialog>
+
   <dialog id="mc-dlg" aria-labelledby="mc-title">
     <div class="dlg-head">
       <h2 id="mc-title" data-i18n="mc.title">Macros and templates</h2>

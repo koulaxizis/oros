@@ -62,6 +62,7 @@
       // G-S3: audio clips' playrate, pitch, loop, reverse; pan and fade shapes for every clip
       rate: n(S.MIN_RATE, S.MAX_RATE), keeppitch: ONOFF, semis: n(-24, 24), loop: ONOFF, reverse: ONOFF, pan: i(-100, 100),
       formants: ONOFF, follow: ONOFF,                 // D9
+      mute: ONOFF, lock: ONOFF,                       // R1: a muted clip is not heard; a locked one keeps its place and edits
       fis: oneOf([""].concat(S.FADE_SHAPES)), fos: oneOf([""].concat(S.FADE_SHAPES)) }) },
     split: { kind: "doc", args: sel(CSEL, { time: n(0, S.MAX_SEC), bar: i(1, 2000) }) },
     notes: { kind: "doc", args: sel(CSEL, { semis: i(-24, 24), vel: i(1, 127) }) },
@@ -127,6 +128,7 @@
     "measure: measure the project's mix on the device (the same range as export) and save the numbers as \"<project> measure.json\" into `out` (read it with files_read): integrated, short-term and momentary loudness (LUFS), loudness range (LU), true and sample peak, RMS, crest, noise floor, DC, head and tail silence, 1/3-octave band levels (dBFS, 20 Hz-20 kHz), stereo correlation and width; each on also measures every track alone through the master; the answer's notes carry the mix's main numbers; changes nothing",
     "clip (more): rate (playrate " + S.MIN_RATE + "-" + S.MAX_RATE + ", audio), keeppitch on|off (with rate), semis (pitch shift -24 to 24, audio), loop on|off (the file repeats to fill the clip), reverse on|off (audio), pan (-100 to 100), fis / fos (fade shapes " + S.FADE_SHAPES.join("|") + ")",
     "clip (D9): formants on|off (with semis, keeps a voice natural), follow on|off (an audio clip keeps its bars and beats when the tempo changes; it turns keeppitch on)",
+    "clip (R1): mute on|off (the clip stays in place and is not heard), lock on|off (a locked clip keeps its place and every other field until lock off; the outline shows muted / locked)",
     "track (more): into (a folder track's number, name or id, or master: where the track plays), folder on|off (the track becomes a folder others can play into), phase on|off (invert polarity), width (stereo width 0-200 %, 100 = as is)",
     "send: for the picked tracks a send to `to` (a track number, name or id): vol (dB), pan, pre on|off (before the fader), remove on (take it away); a send that would make a loop is refused",
     "fx: the picked tracks' effect chain (master on: the master's; ids: those audio clips' take effects, at most " + S.MAX_TAKE_FX + "): add (an effect id as read_in_app shows, e.g. channel_utility, at most " + S.MAX_FX + " a chain) at to_slot (1 = the top, default the end), or change slot (its number in the chain): remove on, on on|off (bypass), wet (0-100 %), params (slider numbers = values in the effect's own units, e.g. \"1=-6, 3=0.5\"); (E3) sidechain (a track that is the key, \"none\" to clear), keyfollow (\"<slider>:<depth %>[:<attack ms>:<release ms>]\": the key's level moves that slider, depth -100..100 of its range, e.g. \"1:-40\" ducks slider 1; \"off\"), parallel on|off (runs beside the effect before it: same input, outputs added; audio effects only); with add, on, wet and params apply to the new effect",
@@ -691,6 +693,16 @@
       case "clip":
         list.forEach(function (c) {
           var x = Object.assign({}, c), src = c.s ? S.find(w.data, "sources", c.s) : null, dur = src ? src.dur : 0;
+          // R1: mute and lock always apply; a clip locked after them keeps every other field
+          if (st.mute) { if (st.mute === "on") x.mu = 1; else delete x.mu; }
+          if (st.lock) { if (st.lock === "on") x.lk = 1; else delete x.lk; }
+          if (x.lk === 1) {
+            var other = Object.keys(st).some(function (k) { return ["mute", "lock", "op", "ids", "tracks", "what", "has"].indexOf(k) < 0 && given(st[k]); });
+            if (other) note(env, "locked");
+            var lc = S.normClip(x);
+            if (lc && JSON.stringify(lc) !== JSON.stringify(c)) put(w, "clips", lc, now);
+            return;
+          }
           if (given(st.time)) x = S.moveClip(x, st.time);
           if (given(st.bar)) x = S.moveClip(x, barAt(p, st.bar));
           if (given(st.secs)) {
@@ -911,6 +923,8 @@
       if (c.ft) e.follow = true;
       if (c.lp) e.loop = true;
       if (c.rv) e.reverse = true;
+      if (c.mu) e.muted = true;                       // R1
+      if (c.lk) e.locked = true;
       if (c.pan) e.pan = c.pan;
       if (c.fis) e.fis = c.fis;
       if (c.fos) e.fos = c.fos;
