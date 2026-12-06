@@ -31,3 +31,14 @@ test("book_cover arguments: cleaned, ISBN checked, trim from the list", () => {
   assert.equal(C.normCover({ title: "" }).ok, false);
   assert.equal(C.normCover(null).ok, false);
 });
+
+test("LY-G7: book_cover takes pictures as paths on the orOS disk, never outside it", () => {
+  let n = C.normCover({ title: "T", front_picture: "/internal/Drive/ckDesktop/Εξώφυλλα/99 μικρές.jpg", logo: "Drive/ckDesktop/Λογότυπα/gl.png" });
+  assert.equal(n.ok, true, n.err);
+  assert.deepEqual(n.pics, { front: "/internal/Drive/ckDesktop/Εξώφυλλα/99 μικρές.jpg", logo: "/internal/Drive/ckDesktop/Λογότυπα/gl.png" });
+  assert.equal(C.normCover({ title: "T", front_picture: "/internal/Drive/../x.jpg" }).ok, false, "no way out of the disk");
+  assert.equal(C.normCover({ title: "T", front_picture: "local:Βιβλία/x.jpg" }).pics.front, "local:Βιβλία/x.jpg");
+  assert.equal(C.normCover({ title: "T", front_picture: "cover.jpg" }).pics.front, "cover.jpg", "a file name stays a name");
+  const tool = C.toolsFor({ cover: true }).find((t) => t.name === "book_cover");
+  assert.match(tool.params.properties.front_picture.description, /\/internal\//);
+});

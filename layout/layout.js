@@ -209,7 +209,7 @@
       "hs.defName": "House style",
       "hs.go": "Learn",
       "hs.none": "No text was found in these documents.",
-      "hs.noNamed": "There is no house style called “{n}”.",
+      "hs.noNamed": "There is no house style called “{n}”.", "ly.busy": "Close the open window first: the Assistant’s request was not started.", "hs.fileBad": "That file could not be used as a house style.",
       "hs.done": "House style ready",
       "hs.repWorks": "Learned from {n} works.",
       "hs.repPages": "Kept {f} front matter pages and {b} back matter pages, with an empty body page between them.",
@@ -909,7 +909,7 @@
       "hs.defName": "Ύφος έκδοσης",
       "hs.go": "Εκμάθηση",
       "hs.none": "Δεν βρέθηκε κείμενο σε αυτά τα έγγραφα.",
-      "hs.noNamed": "Δεν υπάρχει ύφος έκδοσης με το όνομα «{n}».",
+      "hs.noNamed": "Δεν υπάρχει ύφος έκδοσης με το όνομα «{n}».", "ly.busy": "Κλείσε πρώτα το ανοιχτό παράθυρο: το αίτημα του Βοηθού δεν ξεκίνησε.", "hs.fileBad": "Αυτό το αρχείο δεν μπορεί να χρησιμοποιηθεί ως ύφος έκδοσης.",
       "hs.done": "Το ύφος είναι έτοιμο",
       "hs.repWorks": "Μαθεύτηκε από {n} έργα.",
       "hs.repPages": "Κρατήθηκαν {f} αρχικές και {b} τελικές σελίδες, με μια κενή σελίδα κειμένου ανάμεσα.",
@@ -2475,7 +2475,8 @@
     // the same way) that file opens instead, with its pictures and,
     // when pdf is there, its print PDF's line breaks.
     if (tg && tg.rebuild && typeof tg.rebuild === "object") {
-      if (document.querySelector("dialog[open]")) return;
+      // LY-G8: a window open here: the Assistant (and Gate) hear why nothing started
+      if (document.querySelector("dialog[open]")) { toast(t("ly.busy")); assistBack(tg.rebuild)({ failed: 1, why: "busy" }); return; }
       if (LY.doc) goHome();
       rebuildFor(tg.rebuild);
       return;
@@ -2485,7 +2486,7 @@
     // manuscript (a one-shot token or a path under /internal/) in one,
     // or add an own rule to one; the report goes back under `key`.
     if (tg && tg.house && typeof tg.house === "object" && /^(learn|book|rule)$/.test(tg.house.op)) {
-      if (document.querySelector("dialog[open]")) return;
+      if (document.querySelector("dialog[open]")) { toast(t("ly.busy")); assistBack(tg.house)({ failed: 1, why: "busy" }); return; }   // LY-G8
       if (LY.doc) goHome();
       houseFor(tg.house);
       return;
@@ -2594,10 +2595,29 @@
     }
     var fs = diskFs();
     if (!fs || !diskPath(path)) return Promise.resolve(null);
-    return Promise.resolve(fs.read(path)).then(function (b) {
-      return b ? new File([b], path.split("/").pop(), { type: b.type || "" }) : null;
+    var asFile = function (b) { return b ? new File([b], path.split("/").pop(), { type: b.type || "" }) : null; };
+    return Promise.resolve(fs.read(path)).then(function (b) { return b || cloudRead(path); }, function () { return cloudRead(path); }).then(asFile, function () { return null; });
+  }
+  // LY-G10 (Chris 2026-12-05, gap G10): a file of an orOS Drive folder
+  // that is in the cloud only on this device (on demand, VD-OD) is
+  // fetched as files_read does: hash-checked by the vault, in memory
+  // only, the file stays on demand. → Promise<Blob | null>
+  var CLOUD_READ_MAX = 200 * 1024 * 1024;
+  function cloudRead(path) {
+    var V = null;
+    try { V = window.parent && window.parent !== window ? window.parent.orosVault : null; } catch (e) { V = null; }
+    if (!V || typeof V.isRemoteOnly !== "function" || typeof V.peek !== "function" || typeof path !== "string") return Promise.resolve(null);
+    var hit = null;
+    try {
+      if (!V.isRemoteOnly(path)) return Promise.resolve(null);
+      (typeof V.remoteOnly === "function" ? V.remoteOnly(path) : []).forEach(function (e) { if (e && e.path === path) hit = e; });
+    } catch (e) { return Promise.resolve(null); }
+    if (hit && hit.s > CLOUD_READ_MAX) return Promise.resolve(null);
+    return Promise.resolve(V.peek(path)).then(function (bytes) {
+      return bytes ? new Blob([bytes], { type: hit && typeof hit.mime === "string" ? hit.mime : "" }) : null;
     }, function () { return null; });
   }
+  LY.cloudRead = cloudRead;
   // the originals in a disk folder and its subfolders, in name order
   function folderFiles(path) {
     var fs = diskFs(), out = [];
@@ -2669,6 +2689,20 @@
   }
   function houseFor(rq) {
     var back = assistBack(rq);
+    // LY-G9: the house style as a .oroslayout file: brought in once, then by its name
+    if (typeof rq.houseFile === "string" && rq.houseFile) {
+      var hf = rq.houseFile;
+      delete rq.houseFile;
+      diskFile(hf).then(function (f) {
+        if (!f) return { why: "houseFile" };
+        return LY.io.houseFromFile(f, hf);
+      }).then(function (r) {
+        if (!r || !r.doc) { toast(t("hs.fileBad")); back({ failed: 1, why: r && r.why === "notHouse" ? "notHouse" : r && r.why === "full" ? "full" : "houseFile" }); return; }
+        rq.house = LY.docTitle(r.doc);
+        houseFor(rq);
+      }, function () { toast(t("hs.fileBad")); back({ failed: 1, why: "houseFile" }); });
+      return;
+    }
     if (rq.op !== "book") { LY.house.run(rq, null, back); return; }
     // the photos besides the manuscript (LY-IN): one that cannot be
     // taken is left out and the report counts it

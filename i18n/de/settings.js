@@ -878,6 +878,7 @@ orosPack("de", "settings", {
  "l.info": "Infos auf dem Sperrbildschirm",
  "l.info.hint": "Aus, solange du es nicht einschaltest. Nie ein Titel, ein Ort, ein Lied oder eine Nachricht: nur, was hier steht. Gesperrte Apps geben nichts. Verborgen bei Sensibler Arbeit und an einer Kasse.",
  "l.info.ev": "Nächster Termin (nur die Uhrzeit)",
+ "l.info.lt": "Lichtshow hinter der Uhr, während Musik läuft",
  "l.info.mu": "Musiktasten (abspielen, pausieren, weiter)",
  "l.info.nc": "Anzahl der Mitteilungen",
  "l.info.strict": "Sensible Arbeit ist an: Der Sperrbildschirm zeigt nichts.",

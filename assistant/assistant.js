@@ -4333,10 +4333,11 @@
     if (!installed().layout) return { content: "Error: Layout is not installed.", err: 1, ui: { k: "houseErr" } };
     var h = C.normHouse(name, args, chatFiles(c));
     if (!h.ok) return { content: "Error: " + h.err, err: 1, ui: { k: "houseErr" } };
-    var inH = h.house ? " in the house style \u201c" + h.house + "\u201d" : "";
+    var inH = h.house ? " in the house style \u201c" + h.house + "\u201d" : h.houseFile ? " in the house style of the file " + h.houseFile.replace(/^\/internal\//, "") : "";
     var what = h.op === "learn" ? "learning a house style from " + h.docs.length + " Layout document(s)"
       : h.op === "book" ? "laying out \u201c" + h.doc.name + "\u201d" + inH : "adding the rule" + inH;
     var ui = { k: "house", op: h.op, house: h.house, key: attId(), st: "" };
+    if (h.houseFile) ui.houseFile = h.houseFile;   // LY-G9
     if (h.op === "learn") { ui.docs = h.docs; ui.name = h.name; }
     else if (h.op === "book") {
       ui.doc = h.doc; ui.meta = h.meta; ui.keepFront = h.keepFront ? 1 : 0;
@@ -4351,6 +4352,7 @@
     var p = shell(), FO = p && p.orosFileOpen;
     if (!p || typeof p.__orosOpenAt !== "function") return false;
     var rq = { op: ui.op, house: ui.house || "", key: ui.key, chat: c.id };
+    if (ui.houseFile) rq.houseFile = ui.houseFile;   // LY-G9
     if (ui.op === "learn") { rq.docs = ui.docs || []; rq.name = ui.name || ""; }
     else if (ui.op === "rule") { rq.text = ui.text; rq.does = ui.does || ""; }
     else {
@@ -4381,7 +4383,7 @@
     ui.rep = C.houseReport(ui.op, rep);
     ui.st = ui.rep && !ui.rep.failed ? "done" : "failed";
     r.content = ui.st === "failed" && ui.rep && ui.rep.why === "cancel" ? "The user closed Layout's questions without laying out the book. Nothing was made."
-      : ui.st === "failed" ? "The user pressed the button, but Layout could not do it. Nothing was made. Report: " + JSON.stringify(ui.rep)
+      : ui.st === "failed" ? "The user pressed the button, but: " + houseText(ui, rep).c   // LY-G8: the reason in words
       : ui.op === "rule" ? "Layout added the rule to the house style's sheet. Report: " + JSON.stringify(ui.rep)
       : "Layout made it on the device as a new document, now open in Layout. Report: " + JSON.stringify(ui.rep);
     saveChat(c).then(function () { delete attRb[key]; }, function () {});
@@ -5246,6 +5248,8 @@
     if (!ref) return null;
     // LOCAL-1: a picture in a local folder the owner opened for Claude
     if (/^local:/i.test(ref)) return /\.(jpe?g|png|webp|gif)$/i.test(ref) ? { local: ref, name: ref.replace(/\\/g, "/").split("/").pop() } : null;
+    // LY-G7: a picture on the orOS disk (normCover made it /internal/…)
+    if (/^\/internal\//.test(ref)) return /\.(jpe?g|png|webp|gif)$/i.test(ref) ? { path: ref, name: ref.split("/").pop() } : null;
     var msgs = (c && c.msgs || []).filter(function (m) { return m && m.r === "user" && Array.isArray(m.att); });
     var imgs = function (m) { return m.att.filter(function (a) { return a && C.attKind(a.type) === "img"; }); };
     for (var i = msgs.length - 1; i >= 0; i--) {
@@ -5278,6 +5282,7 @@
   function savePic(p) {
     var F = null;
     try { F = window.parent && window.parent !== window ? window.parent.orosFS : null; } catch (e) { F = null; }
+    if (p && p.path) return Promise.resolve(p.path);   // LY-G7: Layout reads it there (a cloud-only one too, LY.cloudRead)
     if (!p || !F || typeof F.writeBlob !== "function") return Promise.resolve("");
     if (p.local) {
       var L = localBridge();
@@ -5317,7 +5322,7 @@
       if (x[0] === "logo" && !x[1]) return;
       var li = el("li");
       li.appendChild(el("b", "", t("cv." + x[0])));
-      var kept = x[1] && (attOrig[x[1].id] || attMem[x[1].id]);
+      var kept = x[1] && (x[1].path || x[1].local || attOrig[x[1].id] || attMem[x[1].id]);
       li.appendChild(document.createTextNode(" " + (!x[1] ? t("cv.none", { app: name }) : kept ? x[1].name : t("cv.gone", { name: x[1].name, app: name }))));
       ul.appendChild(li);
     });
@@ -13371,8 +13376,9 @@
   // Every edit_in_app call is a job that ends done or error (Chris
   // 2026-11-18); change_history lists the last ones of this session.
   var gateJobs = [];
-  function jobNew(key, app, name) {
+  function jobNew(key, app, name, tool) {
     var j = { job: key, app: app, name: name, state: "running", started: Date.now() };
+    if (tool) j.tool = tool;   // LY-G8: Layout's book jobs name their tool
     gateJobs.unshift(j);
     if (gateJobs.length > 12) gateJobs.length = 12;
     return j;
@@ -13388,6 +13394,7 @@
     var now = Date.now();
     return gateJobs.filter(function (j) { return now - j.started < 3600000; }).map(function (j) {
       var o = { job: j.job, app: j.app, state: j.state, started: new Date(j.started).toISOString() };
+      if (j.tool) o.tool = j.tool;
       if (j.ended) o.ended = new Date(j.ended).toISOString();
       if (j.result) o.result = j.result;
       return o;
@@ -13549,18 +13556,13 @@
       app = "newsletter"; call = ["newsletter", { check: { issue: typeof ui.issue === "string" ? ui.issue : "" } }];
       note = "Newsletter's pre-send check is open on the owner's screen; the owner sends it there.";
     } else if (ui.k === "cover") {
-      var cv = C.normCover(ui.args);
-      if (!cv.ok) return { ok: false, c: cv.err };
-      app = "layout"; call = ["layout", { cover: JSON.parse(JSON.stringify(cv.cover)) }];
-      note = "Layout's Book cover window is open on the owner's screen with these details, for the owner to create it there.";
+      return gateCover(ui, apps, own);
     } else if (ui.k === "epub") {
       return gateEpub(ui, apps, Date.now() + 21000, own);
     } else if (ui.k === "pdf") {
       return gatePdf(ui, apps, Date.now() + 21000, own);
     } else if (ui.k === "rebuild" || ui.k === "house") {
-      app = "layout";
-      run = function () { return ui.k === "rebuild" ? runRebuild(ui, own || gateConv) : runHouse(ui, own || gateConv, false); };
-      note = "Layout is doing it on the owner's screen now; its report shows there (read_in_app with app layout reads the result afterwards).";
+      return gateLayoutJob(ui, apps, Date.now() + (own ? LY_WAIT : 21000), own);
     } else return { ok: false, c: "The call failed on the device." };
     var rd = {};
     apps.forEach(function (x) { rd[x.id] = 1; });
@@ -13570,6 +13572,98 @@
     var done = run ? run() : runEntry({ call: { fn: "openAt", args: call } });
     if (!done) return { ok: false, c: "The app could not do it on the device." };
     return { ok: true, a: [app], k: 1, c: JSON.stringify({ done: "opened", app: app, note: note }) };
+  }
+  // book_cover through the gate: Layout's Book cover window opens on the
+  // owner's screen with the details and (LY-G7) the pictures given as
+  // paths on the orOS disk; a picture of a local folder is copied into
+  // Pictures › Covers first, as the card does.
+  function gateCover(ui, apps, own) {
+    var have = installed(), rd = {};
+    var cv = C.normCover(ui.args);
+    if (!cv.ok) return Promise.resolve({ ok: false, c: cv.err });
+    apps.forEach(function (x) { rd[x.id] = 1; });
+    if (!rd.layout) return Promise.resolve({ ok: false, c: "The owner does not let Claude use " + (have.layout || "Layout") + "." });
+    var g = gateShell(), why = own ? "" : g && typeof g.actionOk === "function" ? g.actionOk("layout") : "orOS Gate is not running.";
+    if (why) return Promise.resolve({ ok: false, c: why });
+    return Promise.all([savePic(ui.front), savePic(ui.logo)]).then(function (paths) {
+      if (ui.front && !paths[0]) return { ok: false, c: "The front picture \u201c" + ui.front.name + "\u201d could not be read on the device. Nothing was opened." };
+      if (ui.logo && !paths[1]) return { ok: false, c: "The logo \u201c" + ui.logo.name + "\u201d could not be read on the device. Nothing was opened." };
+      var cover = JSON.parse(JSON.stringify(cv.cover));
+      if (paths[0]) cover.img = paths[0];
+      if (paths[1]) cover.logo = paths[1];
+      if (!runEntry({ call: { fn: "openAt", args: ["layout", { cover: cover }] } })) return { ok: false, c: "The app could not do it on the device." };
+      var out = { done: "opened", app: "layout", note: "Layout's Book cover window is open on the owner's screen with these details" + (paths[0] || paths[1] ? " and pictures" : "") + ", for the owner to create it there." };
+      if (paths[0]) out.front_picture = paths[0].replace(/^\/internal\//, "");
+      if (paths[1]) out.logo = paths[1].replace(/^\/internal\//, "");
+      return { ok: true, a: ["layout"], k: 1, c: JSON.stringify(out) };
+    });
+  }
+  // LY-G8 (Chris 2026-12-05, gap G8): rebuild_in_layout, layout_book,
+  // learn_house_style and add_house_rule through the gate (and LY-AUTO)
+  // wait for Layout's report, as export_epub does, so a refusal comes
+  // back with its reason instead of "opened"; each is a job that
+  // change_history lists (running, done or error) until its report is in.
+  var HOUSE_WHY = {
+    read: "Layout could not read the manuscript on this device: it is not there, it is in the cloud only and could not be fetched, or it is not a .docx, .odt, .rtf, .html, .md or .txt file",
+    noDocs: "None of the documents to learn from is a Layout document on this device",
+    learn: "Layout could not learn a house style from those documents",
+    rule: "The rule is empty",
+    cancel: "The owner closed Layout's questions without laying out the book",
+    busy: "Layout had a window open on the owner's screen, so nothing was started; try again once it is closed",
+    houseFile: "Layout could not read the house style file on this device (not there, or in the cloud only and could not be fetched), or it is not a Layout package",
+    notHouse: "That .oroslayout file is a Layout document but not a house style (learn one with learn_house_style first)",
+    full: "Layout could not store the house style on this device (its storage is full)"
+  };
+  var JOB_TOOL = { learn: "learn_house_style", book: "layout_book", rule: "add_house_rule" };
+  function houseText(ui, rep) {
+    var r = C.houseReport(ui.op, rep) || { failed: true, why: "failed" };
+    if (r.failed) {
+      var why = r.why === "noHouse" ? (ui.house ? "There is no house style called \u201c" + ui.house + "\u201d among the Layout documents on this device" : "There is no house style among the Layout documents on this device")
+        : HOUSE_WHY[r.why] || "Layout could not do it (" + r.why + ")";
+      var more = "";
+      if (r.why === "noHouse") {
+        var hs = rep && Array.isArray(rep.houses) ? rep.houses.slice(0, 20).map(function (x) { return String(x).slice(0, 120); }) : [];
+        more = hs.length ? ". House styles on this device: " + hs.join(", ") + "." : ". This device has no house style yet: learn one with learn_house_style from earlier books that are Layout documents here.";
+      } else if (r.missing && r.missing.length) more = ". Not found: " + r.missing.join(", ") + ".";
+      else more = ".";
+      return { ok: false, c: why + more + " Nothing was made." };
+    }
+    return { ok: true, a: ["layout"], k: 1, c: ui.op === "rule" ? "Layout added the rule to the house style's sheet. Report: " + JSON.stringify(r)
+      : ui.op === "learn" ? "Layout learned the house style on the device, as a new Layout document. Report: " + JSON.stringify(r)
+      : "Layout laid out the book on the device as a new document. Report: " + JSON.stringify(r) };
+  }
+  function rebuildText(ui, rep) {
+    if (!rep || rep.failed) {
+      var why = rep && rep.why === "busy" ? HOUSE_WHY.busy + "." : ui.sla ? "Layout could not open the Scribus file (it may be damaged, too big, or not readable on this device)." : "Layout could not rebuild the PDF (it may be damaged, too big, not a print PDF, or not readable on this device).";
+      return { ok: false, c: why + " Nothing was made." };
+    }
+    return { ok: true, a: ["layout"], k: 1, c: (ui.sla ? "Layout opened the Scribus file on the device as a new document." : "Layout rebuilt the PDF on the device as a new document.") + " Report: " + JSON.stringify(C.rebuildReport(rep)) };
+  }
+  function gateLayoutJob(ui, apps, deadline, own) {
+    var have = installed(), rd = {}, name = have.layout || "Layout";
+    apps.forEach(function (x) { rd[x.id] = 1; });
+    if (!rd.layout) return Promise.resolve({ ok: false, c: "The owner does not let Claude use " + name + "." });
+    var g = gateShell(), why = own ? "" : g && typeof g.actionOk === "function" ? g.actionOk("layout") : "orOS Gate is not running.";
+    if (why) return Promise.resolve({ ok: false, c: why });
+    var tool = ui.k === "rebuild" ? "rebuild_in_layout" : JOB_TOOL[ui.op] || "layout_book";
+    var take = function (rep) { return ui.k === "rebuild" ? rebuildText(ui, rep) : houseText(ui, rep); };
+    var job = jobNew(ui.key, "layout", name, tool);
+    var ran = ui.k === "rebuild" ? runRebuild(ui, own || gateConv) : runHouse(ui, own || gateConv, false);
+    if (!ran) return Promise.resolve(jobEnd(job, { ok: false, c: "The request could not be handed to " + name + " (a file could not be taken over). Nothing was made." }));
+    return new Promise(function (resolve) {
+      var key = ui.key;
+      var timer = setTimeout(function () {
+        gateWait[key] = function (rep) { delete gateWait[key]; jobEnd(job, take(rep)); };
+        setTimeout(function () {
+          if (!gateWait[key]) return;
+          delete gateWait[key];
+          jobEnd(job, { ok: false, c: name + " gave no answer in 15 minutes (it may have been closed); look with read_in_app (app layout)." });
+        }, 900000);
+        resolve({ ok: true, a: ["layout"], k: 0, c: name + " is working on it on the owner's device (job " + key + ", " + tool + "). change_history lists this job under edit_jobs as running, done or error with its report or the reason it was refused; check it in a moment before saying it is done." });
+      }, Math.max(2000, deadline - Date.now()));
+      gateWait[key] = function (rep) { clearTimeout(timer); delete gateWait[key]; resolve(jobEnd(job, take(rep))); };
+      gateWatch();
+    });
   }
   // export_epub through the gate: Layout opens on the owner's screen,
   // makes the EPUB and its report is the answer (or, past the deadline,

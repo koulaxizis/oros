@@ -3553,7 +3553,7 @@
   function secLockInfo(host, L, k, strict) {
     var c = card(t("l.info"), "lock-info");
     c.appendChild(el("p", "hint", t("l.info.hint")));
-    [["ev", "l.info.ev"], ["mu", "l.info.mu"], ["nc", "l.info.nc"]].forEach(function (x) {
+    [["ev", "l.info.ev"], ["mu", "l.info.mu"], ["nc", "l.info.nc"], ["lt", "l.info.lt"]].forEach(function (x) {
       var sw = switchBtn(!!k.info[x[0]], "lk-info-" + x[0], function (v) {
         var o = {}; o[x[0]] = !!v; L.option("info", o); render();
       }, t(x[1]));

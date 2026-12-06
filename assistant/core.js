@@ -3244,6 +3244,7 @@
   // Publisher P3b: a book cover set up in Layout (layout/cover.js, the
   // deep link { cover }). The card names the pictures; the user opens
   // the Book cover window there, where everything stays editable.
+  var COVER_PIC = /\.(jpe?g|png|webp|gif)$/i;
   var COVER_SIZES = ["105x170", "120x190", "125x190", "130x200", "135x210", "140x210", "148x210", "150x230", "170x240", "210x297", "215x215"];
   var TOOL_COVER = {
     name: "book_cover",
@@ -3253,7 +3254,7 @@
       "and nothing is made before that, so say it is ready to open, never that the cover was made. " +
       "Pictures: front_picture is the attached picture for the front cover, logo the publisher's logo (it goes on the back cover " +
       "and the spine); give each as its number among the pictures of the user's latest message that has pictures (1 = the first " +
-      "one they attached there), or as its file name when you know it. " +
+      "one they attached there), as its file name when you know it, or as its path on the orOS disk (/internal/…, e.g. a picture in an orOS Drive folder or Claude's folders). " +
       "Ask for the title and the author when you don't have them; never invent an ISBN.",
     params: {
       type: "object",
@@ -3267,8 +3268,8 @@
         price: { type: "string", description: "The price as printed, with the currency (e.g. \u20ac14.90)." },
         pages: { type: "integer", description: "Number of pages (for the spine)." },
         trim: { type: "string", "enum": COVER_SIZES, description: "Trim size in mm, width x height (default 140x210)." },
-        front_picture: { type: "string", description: "The front cover picture: its number (1 = first picture of the latest message with pictures) or file name, or local:<root>/<path> in a local folder the owner opened for Claude." },
-        logo: { type: "string", description: "The publisher's logo picture: its number or file name." }
+        front_picture: { type: "string", description: "The front cover picture: its number (1 = first picture of the latest message with pictures) or file name, its path on the orOS disk (/internal/…), or local:<root>/<path> in a local folder the owner opened for Claude." },
+        logo: { type: "string", description: "The publisher's logo picture: its number or file name, or its path on the orOS disk (/internal/…)." }
       },
       required: ["title"]
     }
@@ -3300,8 +3301,17 @@
     if (pg > 0 && pg <= 5000) cv.pages = pg;
     var tr = COVER_SIZES.indexOf(args.trim) >= 0 ? args.trim : "140x210";
     cv.w = +tr.split("x")[0]; cv.h = +tr.split("x")[1];
-    function pic(v) { return typeof v === "number" && v >= 1 && v <= 20 ? String(Math.round(v)) : typeof v === "string" && /^local:/i.test(v.trim()) ? diskPath(v) : line(v, 120); }
+    // LY-G7: a picture on the orOS disk by its path (/internal/…, or as files_list shows it, Drive/<computer>/…)
+    function pic(v) {
+      if (typeof v === "number") return v >= 1 && v <= 20 ? String(Math.round(v)) : "";
+      var s = typeof v === "string" ? v.trim() : "";
+      if (/^local:/i.test(s)) return diskPath(s);
+      if (s.indexOf("/") >= 0 && COVER_PIC.test(s)) return diskPath(s.charAt(0) === "/" ? s : "/internal/" + s.replace(/^internal\//, ""));
+      return line(v, 120);
+    }
     var pics = { front: pic(args.front_picture), logo: pic(args.logo) };
+    if (args.front_picture != null && args.front_picture !== "" && !pics.front) return bad("front_picture must be a picture's number, its file name, its path on the orOS disk (/internal/…) or local:<root>/<path>.");
+    if (args.logo != null && args.logo !== "" && !pics.logo) return bad("logo must be a picture's number, its file name or its path on the orOS disk (/internal/…).");
     var view = [["title", title]];
     if (cv.sub) view.push(["sub", cv.sub]);
     if (cv.author) view.push(["author", cv.author]);
@@ -3990,7 +4000,7 @@
       type: "object",
       properties: {
         manuscript: { type: "string", description: "The attached manuscript's name, or its path on the orOS disk (/internal/…)." },
-        house: { type: "string", description: "The house style's name. Leave out when the user has one house style." },
+        house: { type: "string", description: "The house style's name, or the path of a house style kept as a .oroslayout file on the orOS disk (/internal/… or Drive/<computer>/…; Layout brings it in once, then it is on every device). Leave out when the user has one house style." },
         title: { type: "string" }, subtitle: { type: "string" }, author: { type: "string" },
         isbn: { type: "string" }, year: { type: "string" }, publisher: { type: "string" },
         keep_front: { type: "boolean", description: "true to keep the manuscript's own front matter (title page, dedication) before the first chapter. Leave out to use the house style's front pages instead." },
@@ -4018,7 +4028,7 @@
       properties: {
         rule: { type: "string", description: "The rule in the user's words." },
         does: { type: "string", "enum": HS_DOES.slice(), description: "What Layout applies for it, when it is one of these." },
-        house: { type: "string", description: "The house style's name. Leave out when the user has one house style." }
+        house: { type: "string", description: "The house style's name, or the path of its .oroslayout file on the orOS disk. Leave out when the user has one house style." }
       },
       required: ["rule"]
     }
@@ -4107,9 +4117,18 @@
     var f = findFile(list, v);
     return f && f.kept && /^image\/(jpeg|png|webp|gif)$/.test(f.type || "") ? { id: f.id, name: f.name } : null;
   }
+  // LY-G9: a house style kept as a .oroslayout file, given by its path
+  // on the orOS disk (/internal/… or Drive/<computer>/…) → that path, else ""
+  function houseFile(v) {
+    var s = typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "";
+    if (!/\.oroslayout$/i.test(s) || s.indexOf("/") < 0) return "";
+    return diskPath(s.charAt(0) === "/" || /^local:/i.test(s) ? s : "/internal/" + s.replace(/^internal\//, ""));
+  }
   function normHouse(name, args, files) {
     args = isObj(args) ? args : {};
-    var house = hsStr(args.house, HS_NAME);
+    var hf = name !== "learn_house_style" ? houseFile(args.house) : "";
+    if (!hf && typeof args.house === "string" && /\.oroslayout\s*$/i.test(args.house) && args.house.indexOf("/") >= 0) return { ok: false, err: "house: that path is not on the orOS disk (/internal/… or Drive/<computer>/…)." };
+    var house = hf ? "" : hsStr(args.house, HS_NAME);
     if (name === "learn_house_style") {
       var seen = {}, docs = [];
       (Array.isArray(args.documents) ? args.documents : []).forEach(function (d) {
@@ -4136,6 +4155,7 @@
       var sheet = bookSheet(args, photos.length);
       if (sheet && sheet.err) return { ok: false, err: sheet.err };
       var r = { ok: true, op: "book", doc: got.f, house: house, meta: meta, keepFront: args.keep_front === true };
+      if (hf) r.houseFile = hf;
       if (sheet) r.sheet = sheet;
       if (photos.length) r.photos = photos;
       return r;
@@ -4144,7 +4164,9 @@
       var text = hsStr(args.rule, HS_RULE);
       if (!text) return { ok: false, err: "rule is empty: give the rule in the user's words." };
       if (args.does != null && args.does !== "" && HS_DOES.indexOf(args.does) === -1) return { ok: false, err: "does must be one of " + HS_DOES.join(", ") + ", or left out." };
-      return { ok: true, op: "rule", text: text, does: HS_DOES.indexOf(args.does) >= 0 ? args.does : "", house: house };
+      var ru = { ok: true, op: "rule", text: text, does: HS_DOES.indexOf(args.does) >= 0 ? args.does : "", house: house };
+      if (hf) ru.houseFile = hf;
+      return ru;
     }
     return { ok: false, err: "unknown tool." };
   }

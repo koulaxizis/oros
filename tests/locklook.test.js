@@ -36,8 +36,8 @@ test("look: no name and no count under Sensitive work or on a till; Plain adds n
 });
 
 test("look: the count joins W4's switches; the clamp keeps the look", () => {
-  assert.deepEqual(L.withLook(null, { nc: true }), { ev: false, mu: false, nc: true });
-  assert.deepEqual(L.withLook({ ev: true, mu: false, nc: false }, { nc: true }), { ev: true, mu: false, nc: true });
+  assert.deepEqual(L.withLook(null, { nc: true }), { ev: false, mu: false, nc: true, lt: false });
+  assert.deepEqual(L.withLook({ ev: true, mu: false, nc: false, lt: true }, { nc: true }), { ev: true, mu: false, nc: true, lt: true });
   assert.equal(L.withLook(null, { nc: false }), null);
   const on = { ev: true, mu: true, nc: false };
   assert.equal(L.withLook(on, null), on);

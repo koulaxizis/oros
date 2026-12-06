@@ -646,6 +646,55 @@ export const TOOLS = [
   }
   ,
   {
+    name: "stock_count",
+    description: "Adds products to Stock or counts them, as the app's own CSV import does, at most 200 per call, all or none: each is matched by sku, else by name (a new one needs a name); category and unit are found by name or made; quantity is the number counted, and ONE stock count movement brings every product to it (Stock stores the difference, so a sale elsewhere meanwhile still counts). For products of the owner's online shop use stock_shop_sync instead: the shop is the source of their stock. Works when the owner lets Claude change Stock and has not paused changes; with orOS closed it waits and is applied when orOS opens. The owner is notified and can undo it (the count is voided, new products archived, changed ones restored). Returns each product with its quantity after the count.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        items: { type: "array", minItems: 1, maxItems: 200, items: {
+          type: "object",
+          properties: {
+            name: { type: "string", description: "The product's name (at most 80 characters)." },
+            sku: { type: "string", description: "Its code, if any; matches a product already in Stock first." },
+            barcode: { type: "string", description: "EAN, ISBN or other barcode, if any." },
+            quantity: { type: "number", description: "The number counted on hand (0 or more)." },
+            category: { type: "string", description: "A category name; made when Stock has none by that name." },
+            unit: { type: "string", description: "pcs (default), box, pack, pair, set, kg, g, l, ml, m, m2, or a unit of the owner's." },
+            minimum: { type: "number", description: "The reorder level: Stock warns when the quantity falls to it." },
+            cost: { type: "string", description: "Unit cost, e.g. \"2.50\"." },
+            price: { type: "string", description: "Selling price, e.g. \"12.00\"; leave out for things that are not sold." },
+            vat_rate: { type: "number", description: "VAT %, e.g. 24." },
+            location: { type: "string", description: "Where it is kept (at most 60 characters)." },
+            note: { type: "string", description: "At most 500 characters." }
+          },
+          required: ["quantity"],
+          additionalProperties: false
+        } }
+      },
+      required: ["items"],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  }
+  ,
+  {
+    name: "stock_shop_sync",
+    description: "Brings the owner's online shop (WooCommerce, connected in orOS › Settings › Connected services) into Stock, exactly as Stock › Shop › Get products from the shop with «set the quantities here to the shop's»: products are matched (the shop product imported before, then sku, then name) or added, and ONE stock count movement brings each to the shop's quantity. The shop is only read, never changed. By default only products whose stock the shop counts (only_counted) and only published ones (only_published); brand keeps one brand (its name or id). Runs on an open orOS (the shop's keys stay on the device); with orOS closed it waits and runs when orOS opens. The owner is notified and can undo it. Returns how many were added, updated and counted, and each product with its quantity.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        brand: { type: "string", description: "Only the shop's products of this brand (its name or id)." },
+        only_counted: { type: "boolean", description: "true (default): only products whose stock the shop counts; false: every sellable product." },
+        only_published: { type: "boolean", description: "true (default): drafts and private products stay out." },
+        quantities: { type: "boolean", description: "true (default): Stock's quantities become the shop's; false: only the products." },
+        shop: { type: "string", description: "Which connected shop (its name or address), when the owner has several." }
+      },
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  }
+  ,
+  {
     name: "files_link",
     description: "A one-time download link (15 minutes, one download) for a file in Claude's folders on the orOS disk, made from the owner's sealed copy of those folders (it works with orOS closed; the answer says of when). Use it for PDFs, images, audio, video and other files a tool answer cannot carry: fetch the link with curl or similar. Paths are as files_list shows them. With orOS open, a file not in the copy gets a link from the open device (through Dropbox, or, when Dropbox can't share it, straight through orOS Gate up to 20 MB: download it while orOS stays open); with orOS closed, files not in the copy (too big, media, over the owner's quota) have no link.",
     inputSchema: {
@@ -1146,6 +1195,7 @@ export function pendApp(n, a, byRef) {
   if (/^budget_/.test(n)) return "budget";
   if (/^kanban_/.test(n)) return "kanban";
   if (/^invoices_/.test(n)) return "invoices";
+  if (n === "stock_count" || n === "stock_shop_sync") return "stock";   // ST-GATE
   if (/^files_/.test(n)) return "files";
   if (FOLDER_ASKS.indexOf(n) >= 0) return "files";     // FOLDER-WAIT: a folder question is about the owner's files
   if (SCREEN_TOOLS[n]) return SCREEN_TOOLS[n];         // GATE-SCREEN: Layout's own tools…
@@ -1553,6 +1603,19 @@ export function cancelPlan(pend, args, now) {
   }
   return { ids: out, asked: asked, other: other.filter((x) => busy.indexOf(x) < 0), busy: other.filter((x) => busy.indexOf(x) >= 0) };
 }
+// LY-G6 (Chris 2026-12-05 «Στείλε τα σφάλματα στο orOS», gap G6):
+// undo_change with orOS open. A question or change still waiting in the
+// box (a book_cover kept for a screen, delivered to a device's approvals
+// list but not run) is taken back here, as with orOS closed; a row a
+// device claimed (GATE-ONCE: it is running there) or was handed to run
+// is left alone. claimed: the ids of rows with a live claim.
+// → { pl (cancelPlan), rest: the ids that are not waiting (the device's own changes) }
+export function openUndoSplit(pend, args, now, claimed) {
+  const want = Array.isArray(args && args.ids) ? args.ids.map(String).slice(0, 20) : [];
+  const busy = (pend.busy || []).concat((Array.isArray(claimed) ? claimed : []).map((id) => ({ id, nb: (now || 0) + 1 })));
+  const pl = cancelPlan(Object.assign({}, pend, { busy }), { ids: want }, now);
+  return { pl, rest: pl.other };
+}
 // 7.44.00: a queued call that deletes items (an unlink deletes none);
 // the device asks the owner before it runs one (gate.js askQueued).
 export function isDeletion(name, a) {
@@ -1690,7 +1753,7 @@ export function cleanDevTools(list) {
 // GL-NEW (Chris 2026-11-23): the newest tools, named in the instructions for a
 // conversation whose tool list is older (newest first, at most 8; a test keeps
 // every name a real tool)
-export const NEW_TOOLS = ["files_link", "files_upload", "claude_folders_request", "budget_transfer", "invoices_record", "invoices_payment", "photolab_import", "oros_update"];
+export const NEW_TOOLS = ["claude_folders_request", "budget_transfer", "invoices_record", "invoices_payment", "photolab_import", "oros_update", "stock_count", "stock_shop_sync"];
 export const INSTRUCTIONS = "orOS Gate reads the owner's orOS (a private, encrypted, local-first workspace) through their own open device, " +
   "and changes Budget, Kanban and the other apps where the owner allows it (the owner is notified of each change and can undo it or pause changes). " +
   "Find items with search_data or app_summary first: each item has a ref, which change_item and the other tools take. " +
@@ -2391,7 +2454,7 @@ export function queueFor(q, now, ver, th) {
 // queued for the phone never showed): the cached older orOS a phone runs
 // before it updates did not know claude_folders_request and dropped it.
 // The orOS a queued change needs at least (verNum), 0 = any.
-const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00
+const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
 // KB-PREF: every p- ref in a Kanban call's arguments (board, column, after, card)
@@ -3833,6 +3896,30 @@ export class GateBox {
     if (pl.busy.length) out.on_a_device_now = pl.busy.slice(0, 20);
     return { ok: true, c: JSON.stringify(out) };
   }
+  // LY-G6: undo_change with orOS open → { ans } when every id was a
+  // waiting one, else { args } with the ids left for the device and
+  // { pre } to add to its answer.
+  async undoWaiting(args, kRaw, now) {
+    if (!kRaw || !Array.isArray(args.ids) || !args.ids.length) return { args };
+    const q = await this.st.list({ prefix: "q:" }), claimed = [];
+    q.forEach((v, k) => { if (v && typeof v.cl === "string" && v.cl && typeof v.clt === "number" && now - v.clt < GATE_LIMITS.claimMs) claimed.push(k.slice(2)); });
+    const sp = openUndoSplit(await this.pending(kRaw, null), args, now, claimed);
+    let pre = null;
+    if (sp.pl.ids.length) {
+      const r = await sealText(kRaw, JSON.stringify({ how: "cancelled" }));
+      await this.keepResults(sp.pl.ids.map((id) => ({ id, r })));
+      await this.st.delete(sp.pl.ids.map((x) => "q:" + x));
+      this.qChanged();                               // GATE-INBOX: the question goes from every approvals list
+      pre = { cancelled: sp.pl.ids.length, ids: sp.pl.ids, note: "These were still waiting (a question for the owner or a change for a device) and are taken back; they will not run." };
+    }
+    if (sp.pl.busy.length) {
+      pre = pre || {};
+      pre.running_on_a_device = sp.pl.busy.slice(0, 20);
+      pre.running_note = "A device has taken these and may be running them now; they can't be cancelled. Look again in change_history (queued_results) in a few minutes; when one ran, undo_change undoes it like any change.";
+    }
+    if (!sp.rest.length) return pre ? { ans: { ok: sp.pl.ids.length > 0, c: JSON.stringify(pre) } } : { args };
+    return { args: Object.assign({}, args, { ids: sp.rest }), pre };
+  }
   async queueChange(name, args, kRaw, now, qidWant, note, hd) {
     const q = await this.st.list({ prefix: "q:" });
     if (q.size >= GATE_LIMITS.queue) return { ok: false, c: "Too many changes are waiting for orOS to open (" + GATE_LIMITS.queue + "). Ask the owner to open orOS." };
@@ -4106,6 +4193,13 @@ export class GateBox {
       const fl = await this.fileLink(args, await this.unwrapK(tok), String(request.headers.get("X-Gid") || ""), String(request.headers.get("X-Base") || ""), now, true);
       return jsonRes(200, rpcOk(id, toolText(fl.c, !fl.ok)));
     }
+    let undoPre = null;
+    if (p.name === "undo_change") {                 // LY-G6
+      const uw = await this.undoWaiting(args, await this.unwrapK(tok), Date.now());
+      if (uw.ans) return jsonRes(200, rpcOk(id, toolText(uw.ans.c, !uw.ans.ok)));
+      undoPre = uw.pre || null;
+      if (uw.args !== args) { for (const k of Object.keys(args)) delete args[k]; Object.assign(args, uw.args); }
+    }
     let ans = await this.ask(p.name, args);
     // DRV-FB (Chris 2026-11-29): the device that got it holds no orOS Drive folder
     if (ans && ans.ok === false && ans.c === "__nodrive") ans = await this.noDrive(p.name, args, tok, ans);
@@ -4211,6 +4305,8 @@ export class GateBox {
       const kRaw = await this.keyFromDevice();          // a link made before 5.80.00: wrap the key for it now
       if (kRaw) await this.wrapK(tok, kRaw, now);
     }
+    // LY-G6: what was taken back from the box goes with the device's answer
+    if (undoPre && typeof ans.c === "string") ans.c = "[Taken back from the waiting list: " + JSON.stringify(undoPre) + "]\n" + ans.c;
     if (!ans.ok) {
       const why = ans.e === "closed" ? "orOS is not open on the owner's gate device, or the gate is off. Ask the owner to open orOS." + tag :
                   ans.e === "timeout" && typeof ans.c === "string" ? ans.c.slice(0, 2000) :

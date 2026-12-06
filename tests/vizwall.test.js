@@ -53,10 +53,10 @@ test("hosts: the wallpaper listens as 'wall' and never restarts a stream", () =>
   assert.match(mu, /if \(on\) viz\.who\[who\] = 1; else delete viz\.who\[who\];\n    viz\.on = Object\.keys\(viz\.who\)\.length > 0;/);
   const pc = read("podcasts/host.js");
   // "wall" never touches the effects wiring (no reload of the episode)
-  assert.match(pc, /if \(who === "wall" \|\| who === "widget"\) \{\n      if \(on\) vizPass\[who\] = 1; else delete vizPass\[who\];/);
+  assert.match(pc, /if \(who === "wall" \|\| who === "widget" \|\| who === "lock"\) \{   \/\/ AUDIO-1 K8: "lock", the lock screen\n      if \(on\) vizPass\[who\] = 1; else delete vizPass\[who\];/);
   assert.match(pc, /if \(!vizOn && !vizWall\) return null;/);
   const rx = read("radio/radio.js");
-  assert.match(rx, /if\(who === "wall" \|\| who === "widget"\)\{\n        if\(on\) viz\.pass\[who\] = 1; else delete viz\.pass\[who\];/);
+  assert.match(rx, /if\(who === "wall" \|\| who === "widget" \|\| who === "lock"\)\{   \/\/ AUDIO-1 K8: "lock", the lock screen\n        if\(on\) viz\.pass\[who\] = 1; else delete viz\.pass\[who\];/);
   // only the app's own light upgrades (restarts) a stream
   assert.match(rx, /if\(audio\.crossOrigin\) vizCapture\(\); else if\(viz\.on\) vizUpgrade\(\);/);
   assert.match(rx, /var ok = viz\.on && viz\.ok\[vizOrigin\(u\)\] === true;/);

@@ -421,7 +421,7 @@
     try { ctx.resume().then(function () { if (viz.on && ctx.state === "running" && el._same && el.getAttribute("src")) route(el); }, function () {}); } catch (e) {}
   }
   function vizSet(on, who) {
-    who = who === "wall" || who === "widget" ? who : "app";
+    who = who === "wall" || who === "widget" || who === "lock" ? who : "app";   // AUDIO-1 K8: "lock", the lock screen
     if (on) viz.who[who] = 1; else delete viz.who[who];
     viz.on = Object.keys(viz.who).length > 0;
     if (viz.on && vizNode()) decks.forEach(function (el) { if (el.getAttribute("src")) vizRoute(el); });
@@ -534,6 +534,8 @@
     if (!sound.xf && !sound.gap) dropNext();
     // AUDIO-1 K5: the same equalizer plays on podcast episodes.
     try { var P = w.__orosPodcastsHost; if (P && P.api && typeof P.api.eqSync === "function") P.api.eqSync(); } catch (e) {}
+    // AUDIO-1 K7: and on stations played through the installed orOS.
+    try { var R = w.__orosRadioHost; if (R && R.api && typeof R.api.eqSync === "function") R.api.eqSync(); } catch (e) {}
     host.notify("sound");
   }
 
@@ -651,6 +653,7 @@
   function sleepDone() {
     sleepSet(0);
     pause();
+    try { if (w.orosNowPlaying && w.orosNowPlaying.slept) w.orosNowPlaying.slept("music"); } catch (e) {}
     note(T("host.sleep"));
   }
   // v: minutes, "end" (end of this song) or 0 (off).
@@ -842,6 +845,7 @@
   // Sleep timer "end of this song": the next song waits, paused.
   function sleepAtEnd() {
     sleepSet(0);
+    try { if (w.orosNowPlaying && w.orosNowPlaying.slept) w.orosNowPlaying.slept("music"); } catch (e) {}
     var r = C.qNext(local.q, false);
     setQueue(r.q);
     wantPlay = false;

@@ -987,6 +987,57 @@
     }).then(null, function () { say(t("imp.bad")); });
   }
 
+  // LY-G9 (Chris 2026-12-05 «Ναι, με διαδρομή»): a house style kept as a
+  // .oroslayout file (e.g. in an orOS Drive folder) → its Layout
+  // document. The first time it comes in quietly as a new document,
+  // marked with the file's path (setup.ext.hfile), and syncs like every
+  // document; afterwards the same file, or a house style of the same
+  // name already here, is used as it is. → Promise<{ doc } | { why }>
+  // (why: bad = not a Layout package, notHouse = no house style in it,
+  // newer = made by a newer Layout, full = it could not be stored)
+  function isHouseDoc(d) { var h = d && d.setup && d.setup.ext && d.setup.ext.house; return !!(h && typeof h === "object" && Array.isArray(h.rules)); }
+  function houseFromFile(file, path) {
+    path = typeof path === "string" ? path.slice(0, 1030) : "";
+    if (!file || file.size > PKG_MAX) return Promise.resolve({ why: "bad" });
+    return file.slice(0, 4).arrayBuffer().then(function (head) {
+      if (window.OrosBundle.sniff(new Uint8Array(head)) !== null) {
+        return file.arrayBuffer().then(function (ab) { return window.OrosBundle.read(new Uint8Array(ab), { mime: BUNDLE_MIME }); }).then(function (r) {
+          var pkg = r && r.content && typeof r.content === "object" ? r.content : null;
+          if (pkg) { pkg.assets = {}; Object.keys(r.media || {}).forEach(function (k) { pkg.assets[k] = r.media[k].bytes; }); }
+          return pkg;
+        });
+      }
+      return file.text().then(function (txt) { try { return JSON.parse(txt); } catch (e) { return null; } });
+    }).then(function (pkg) {
+      var doc = pkg && pkg.kind === PKG_KIND && pkg.ver === PKG_VER ? M.normDoc(pkg.doc) : null;
+      if (!doc) return { why: "bad" };
+      if (!isHouseDoc(doc)) return { why: "notHouse" };
+      var here = LY.data().docs.filter(function (d) { return isHouseDoc(d) && !M.needsNewer(d); });
+      var same = here.filter(function (d) { return path && d.setup.ext.hfile === path; })[0] ||
+                 here.filter(function (d) { return LY.docTitle(d).toLocaleLowerCase() === LY.docTitle(doc).toLocaleLowerCase(); })[0];
+      if (same) return { doc: same };
+      doc.id = M.newId("doc");
+      doc.m = LY.now();
+      doc.setup.ext.hfile = path;
+      var assets = pkg.assets && typeof pkg.assets === "object" ? pkg.assets : {}, chain = Promise.resolve();
+      assetIds(doc).forEach(function (id) {
+        var b = assets[id];
+        if (!(typeof b === "string" || b instanceof Uint8Array) || !A.ID_RE.test(id)) return;
+        chain = chain.then(function () {
+          var type = /\.png$/.test(id) ? "image/png" : "image/jpeg";
+          return A.put(id, typeof b === "string" ? b64ToBlob(b, type) : new Blob([b], { type: type }));
+        }).then(null, function () {});
+      });
+      fontFiles(doc).forEach(function (name) {
+        var b = assets[name];
+        if (b instanceof Uint8Array || typeof b === "string") chain = chain.then(function () { return F.put(name, typeof b === "string" ? b64ToBlob(b, "font/ttf") : new Blob([b], { type: "font/ttf" })); }).then(null, function () {});
+      });
+      return chain.then(function () { return LY.addDocQuiet(doc); }).then(function (ok) {
+        return ok ? { doc: LY.findDoc(doc.id) || doc } : { why: "full" };
+      });
+    }).then(null, function (e) { return { why: e && e.code === "newer" ? "newer" : "bad" }; });
+  }
+
   // ---------- Many packages at once ----------
   // Home › Open › A file takes several .oroslayout files and .zip files
   // of them (e.g. a folder zipped on the computer); Home › Open › A
@@ -2111,7 +2162,7 @@
   }
 
   LY.io = {
-    mirror: mirror, relinkPick: relinkPick, ocrPicture: ocrPicture, exportPdf: exportPdf, canSendPdf: canSendPdf, exportProfile: exportProfile, exportEpub: exportEpub, epubOf: epubOf, script: script, saveEpub: saveEpub, previewEpub: previewEpub, checkEpubFile: checkEpubFile, pdfBlob: pdfBlob, pdfDoc: pdfDoc, tagBytes: tagBytes, freePdfPath: freePdfPath, diskFs: diskFs, saveOut: saveOut, PDF_DIR: PDF_DIR, saveBlob: saveBlob, fileName: fileName, exportImage: exportImage, svgOf: svgOf, svgSelection: svgSelection, exportPackage: exportPackage, bundleBytes: bundleBytes, assetIds: assetIds, fontFiles: fontFiles, importPackage: importPackage, importFolder: importFolder, portFolder: portFolder, compareDoc: compareDoc, openFile: openFile, importMany: importMany, importDisk: importDisk, packagesIn: packagesIn,
+    mirror: mirror, relinkPick: relinkPick, ocrPicture: ocrPicture, exportPdf: exportPdf, canSendPdf: canSendPdf, exportProfile: exportProfile, exportEpub: exportEpub, epubOf: epubOf, script: script, saveEpub: saveEpub, previewEpub: previewEpub, checkEpubFile: checkEpubFile, pdfBlob: pdfBlob, pdfDoc: pdfDoc, tagBytes: tagBytes, freePdfPath: freePdfPath, diskFs: diskFs, saveOut: saveOut, PDF_DIR: PDF_DIR, saveBlob: saveBlob, fileName: fileName, exportImage: exportImage, svgOf: svgOf, svgSelection: svgSelection, exportPackage: exportPackage, bundleBytes: bundleBytes, assetIds: assetIds, fontFiles: fontFiles, importPackage: importPackage, houseFromFile: houseFromFile, importFolder: importFolder, portFolder: portFolder, compareDoc: compareDoc, openFile: openFile, importMany: importMany, importDisk: importDisk, packagesIn: packagesIn,
     placeImage: placeImage, importText: importText, readDoc: readDoc, TEXT_ACCEPT: TEXT_ACCEPT, openSla: importSla, isPicture: isPicture, placeFromBlob: placeFromBlob, rebuildPdf: rebuildPdf, rebuild: rebuild,
     // for the data merge (mergeui.js)
     adjust: adjust, placePage: placePage, pageImage: pageImage, pageKind: pageKind, wrapProfile: wrapProfile, fillWrapProfiles: fillWrapProfiles, saveBlob: saveBlob, pickFile: pickFile, pickFiles: pickFiles, greyBlob: greyBlob, loadJsPDF: loadJsPDF, fileName: fileName

@@ -105,12 +105,13 @@
   }
 
   // ----- Lock-screen info (APPLOCK-1 wave 4, idea 13) -----
-  // `oros-lock` field `info` = { ev, mu, nc }: the next event's time,
-  // music buttons, the number of notices. Off unless set to true; never
-  // a title, a place, a song or an app's name.
-  var INFO_KEYS = ["ev", "mu", "nc"];
+  // `oros-lock` field `info` = { ev, mu, nc, lt }: the next event's
+  // time, music buttons, the number of notices, the light show behind
+  // the clock while something plays (lt, AUDIO-1 K8). Off unless set to
+  // true; never a title, a place, a song or an app's name.
+  var INFO_KEYS = ["ev", "mu", "nc", "lt"];
   function parseInfo(o) {
-    var out = { ev: false, mu: false, nc: false };
+    var out = { ev: false, mu: false, nc: false, lt: false };
     if (o && typeof o === "object" && !Array.isArray(o)) INFO_KEYS.forEach(function (k) { out[k] = o[k] === true; });
     return out;
   }
@@ -134,7 +135,7 @@
   // W4's switches plus what the look adds (the count).
   function withLook(on, lk) {
     if (!lk || !lk.nc) return on;
-    var out = on ? { ev: on.ev, mu: on.mu, nc: true } : { ev: false, mu: false, nc: true };
+    var out = on ? { ev: on.ev, mu: on.mu, nc: true, lt: on.lt } : { ev: false, mu: false, nc: true, lt: false };
     return out;
   }
   // "morning" | "afternoon" | "evening" (the Start page's and GREET-1's hours).
@@ -145,7 +146,7 @@
   function infoShown(c, level, till) {
     if (!c || till || (level && level !== "off")) return null;
     var i = parseInfo(c.info);
-    return (i.ev || i.mu || i.nc) ? i : null;
+    return (i.ev || i.mu || i.nc || i.lt) ? i : null;
   }
   // The next event row → { day: 0 today | 1 tomorrow, time: "HH:MM" } or
   // null. Rows are Today rows ({ id, due, time }); only real events
@@ -1186,6 +1187,7 @@
     if (!ui || !ui.info) return;
     var I = ui.info, on = infoShown(cfg, strictLevel(), tillOn()), P = infoApi();
     on = withLook(on, lookShown(cfg, strictLevel(), tillOn()));           // LOCKLOOK-1: the count
+    paintLight(!!(on && on.lt && P), P);                                  // AUDIO-1 K8
     if (!on || !P) {
       I.box.hidden = true;
       I.ev.hidden = I.nc.hidden = I.mu.hidden = true;
@@ -1227,6 +1229,61 @@
     }, function () {
       if (seq === infoSeq && ui && ui.info === I) { I.ev.hidden = true; I.ev.textContent = ""; }
     });
+  }
+
+  // ---------- The light show behind the clock (AUDIO-1 K8) ----------
+  // Lock-screen info `lt` (off unless switched on): the Light show of
+  // Music, Radio and Podcasts (vizkit.js) fills the screen behind the
+  // clock while something plays, as the desktop wallpaper does. The
+  // shell's __orosLockInfo.light gives the kit, a passive listener
+  // ("lock": it never restarts a stream) and the accent; never a title
+  // or an app's name, and a locked app gives nothing. vizkit keeps its
+  // rules: still with reduced motion, Energy saver, a low battery or a
+  // slow device, at most 30 frames a second, nothing while hidden;
+  // nothing playing = a still, soft picture.
+  function paintLight(show, P) {
+    var L = show && P && P.light && typeof P.light.tap === "function" ? P.light : null;
+    if (!ui) return;
+    if (!L) { lightOff(); return; }
+    var playing = false;
+    try { playing = !!L.tap(true); } catch (e) { playing = false; }
+    if (ui.light) {
+      var was = ui.light.playing;
+      ui.light.playing = playing;
+      if (ui.light.v && (playing || was !== playing)) { try { ui.light.v.wake(); } catch (e) {} }
+      return;
+    }
+    var st = ui.light = { playing: playing, v: null, cv: null, iv: 0 };
+    var cv = node("canvas", "lk-light");
+    cv.setAttribute("aria-hidden", "true");
+    st.cv = cv;
+    ui.dlg.insertBefore(cv, ui.dlg.querySelector(".lk-box"));
+    var kit;
+    try { kit = Promise.resolve(L.kit()); } catch (e) { kit = Promise.reject(e); }
+    kit.then(function (V) {
+      if (!ui || ui.light !== st || !V || typeof V.create !== "function") return;
+      st.v = V.create(cv, {
+        style: typeof L.style === "function" ? L.style() : "glow",
+        source: function () { try { return L.frame(); } catch (e) { return null; } },
+        playing: function () { return !!st.playing; },
+        colors: function () { var a = "#a78bfa"; try { a = L.accent() || a; } catch (e) {} return { a: a, bg: "transparent" }; },
+        saver: function () { try { return !!(L.saver && L.saver()); } catch (e) { return false; } },
+        soft: 0.6,
+        rest: true
+      });
+      // Who plays changes faster than the info's 15 s repaint
+      st.iv = setInterval(function () { if (ui && ui.light === st) paintLight(true, infoApi()); }, 1500);
+    }, function () {});
+  }
+  function lightOff() {
+    var st = ui && ui.light;
+    if (!st) return;
+    ui.light = null;
+    clearInterval(st.iv);
+    if (st.v) { try { st.v.destroy(); } catch (e) {} }
+    if (st.cv && st.cv.parentNode) st.cv.parentNode.removeChild(st.cv);
+    var P = infoApi();
+    try { if (P && P.light && typeof P.light.tap === "function") P.light.tap(false); } catch (e) {}
   }
 
   // The sync passphrase (when this device is connected), else only
@@ -1368,6 +1425,7 @@
     if (ui) {
       var d = ui.dlg;
       if (ui.batOff) { try { ui.batOff(); } catch (e) {} }
+      lightOff();                                          // AUDIO-1 K8
       ui = null;               // the close handler sees no ui and lets it go
       try { if (d.open && typeof d.close === "function") d.close(); } catch (e) {}
       if (d.parentNode) d.parentNode.removeChild(d);
