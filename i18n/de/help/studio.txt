@@ -312,6 +312,11 @@ Ein Buch ist eine Reihe von Kapiteln, und jedes Kapitel ist ein gewöhnliches St
 - Wähle den `Part` (Bass, Akkorde, Arpeggio, Melodie oder Schlagzeug), seinen `Stil`, die Takte (der Loop, wenn er an ist), `Lage` und `Dichte`. `Andere Version` schreibt ihn auf derselben Spur neu; jedes Mal ist ein Schritt Rückgängig. Das Ergebnis sind gewöhnliche Noten: ändere sie in der Pianorolle.
 - Der Assistent und Claude über Gate können dasselbe (`compose`) oder einen Part Note für Note schreiben (`part`).
 
+## Natives Instrument aus einem Plugin
+- Ein Instrument-Plugin dieses Computers, das über orOS Bridge spielt (ein VST3- oder CLAP-Synth oder -Sampler), kann ein Instrument von Studio werden: In den Einstellungen der Spur lässt `Natives Instrument machen…` orOS Bridge es Note für Note spielen, mit dem Klang, den du in seinem Fenster eingestellt hast, und behält jede Note als Sample. Das neue Instrument spielt im Browser ohne Bridge und ohne Verzögerung, auf jedem Gerät, auf dem deine orOS-Disk ist.
+- Wähle `Tiefste Note` und `Höchste Note`, `Eine Note alle` (weniger Halbtöne klingen treuer, mehr sparen Platz), die `Velocity-Stufen`, wie lange jede Note gehalten wird und wie lange sie ausklingt. Der Dialog sagt, wie viele Noten, Minuten und MB es braucht. Danach spielt die Spur das neue Instrument und der Platz des Plugins ist aus; Rückgängig holt das Plugin zurück.
+- Die Samples bleiben auf deiner eigenen orOS-Disk, für deinen eigenen Gebrauch nach der Lizenz des Plugins: orOS teilt sie nie. Plugins, deren Klang sich mit jeder Note ändert (Arpeggiatoren, Sequenzen, lange sich entwickelnde Pads), werden weniger treu gesampelt.
+
 ## Tastenkürzel
 - [[Space]] Abspielen und Pause, [[R]] Aufnahme, [[L]] Loop, [[K]] Klick, [[M]] Marker an der Abspielposition, [[Home]] zurück zum Anfang. [[Space]] spielt auch bei offenem Effektfenster.
 - [[S]] Teilen, [[D]] Duplizieren, [[Delete]] ausgewählten Clip löschen, [[E]] oder [[Enter]] Noten eines MIDI-Clips bearbeiten, [[Esc]] Auswahl aufheben.

@@ -580,6 +580,7 @@
       <div class="dlg-actions spread">
         <button type="button" id="track-sfz" class="chip" data-i18n="smp.import">Import SFZ instrument</button>
         <button type="button" id="track-sf2" class="chip" data-i18n="sf.import">Import SoundFont (.sf2)</button>
+        <button type="button" id="track-as" class="chip" data-i18n="sa.btn" hidden>Make a native instrument…</button>
         <button type="button" id="track-smps" class="chip" data-i18n="smp.list">Instruments on this device</button>
       </div>
       <input type="file" id="sfz-file" multiple webkitdirectory hidden>
@@ -686,6 +687,38 @@
     <div class="dlg-actions">
       <button type="button" id="cp-again" class="chip" data-i18n="cp.again" disabled>Another version</button>
       <button type="button" id="cp-go" class="chip primary" data-i18n="cp.go">Compose</button>
+    </div>
+  </dialog>
+
+  <!-- STUDIO-DAW E8: an instrument plugin of this computer sampled into an instrument of Studio (autosample.js) -->
+  <dialog id="as-dlg" aria-labelledby="as-title">
+    <div class="dlg-head">
+      <h2 id="as-title" data-i18n="sa.title">Make a native instrument</h2>
+      <span class="spacer"></span>
+      <button type="button" id="as-close" class="icon-btn"></button>
+    </div>
+    <p class="hint small" id="as-hint"></p>
+    <div class="cp-grid">
+      <label class="field" for="as-name" data-i18n="sa.name">Name</label>
+      <input type="text" id="as-name" maxlength="60" autocomplete="off">
+      <label class="field" for="as-lo" data-i18n="sa.lo">Lowest note</label>
+      <select id="as-lo"></select>
+      <label class="field" for="as-hi" data-i18n="sa.hi">Highest note</label>
+      <select id="as-hi"></select>
+      <label class="field" for="as-step" data-i18n="sa.step">A note every</label>
+      <select id="as-step"></select>
+      <label class="field" for="as-vel" data-i18n="sa.vel">Velocity layers</label>
+      <select id="as-vel"></select>
+      <label class="field" for="as-hold" data-i18n="sa.hold">Hold each note (s)</label>
+      <input type="number" id="as-hold" min="0.2" max="10" step="0.1" value="2" inputmode="decimal">
+      <label class="field" for="as-tail" data-i18n="sa.tail">Release time (s)</label>
+      <input type="number" id="as-tail" min="0.2" max="10" step="0.1" value="3" inputmode="decimal">
+    </div>
+    <p id="as-est" class="hint small"></p>
+    <p id="as-said" class="hint small" role="status" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button type="button" id="as-stop" class="chip" data-i18n="sa.stop" hidden>Stop</button>
+      <button type="button" id="as-go" class="chip primary" data-i18n="sa.go">Sample</button>
     </div>
   </dialog>
 
