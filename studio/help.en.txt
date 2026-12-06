@@ -242,6 +242,7 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - Ripple editing (Studio settings › Editing): after a delete, the clips after it move up, on that track or on all tracks.
 - Snap goes to bars, beats, eighths or sixteenths; [[N]] turns it off and on again. The arrow keys nudge the selected clips by one grid step (10 ms with snap off).
 - `Properties…` sets playrate, pitch, preserve pitch, loop, reverse, fades and their shapes, pan, gain and the clip's own effects (take FX, up to 8). `Reverse` and `Normalize` (the loudest sample to 0 dB) work on all selected clips; `Glue` joins selected MIDI clips, or pieces of one sound file in a row, into one clip.
+- Playrate and pitch: while you edit, Studio plays a quick stretched copy; Export, stems and measuring use the full quality. `Keep formants (voices)` keeps a voice natural when its pitch moves. `Follow the tempo` makes an audio clip keep its bars and beats when you change the tempo: it is stretched (pitch kept) instead of staying where it was in time.
 - `REAPER keys` (Studio settings › Editing): [[R]] loops, [[Ctrl+R]] records, [[Ctrl+D]] duplicates.
 
 ## Effects, faster

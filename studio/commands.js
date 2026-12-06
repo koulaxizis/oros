@@ -60,6 +60,7 @@
     clip: { kind: "doc", args: sel(CSEL, { gain: n(S.GAIN_MIN, S.GAIN_MAX), fi: n(0, 60), fo: n(0, 60), time: n(0, S.MAX_SEC), bar: i(1, 2000), secs: n(S.MIN_LEN, S.MAX_SEC),
       // G-S3: audio clips' playrate, pitch, loop, reverse; pan and fade shapes for every clip
       rate: n(S.MIN_RATE, S.MAX_RATE), keeppitch: ONOFF, semis: n(-24, 24), loop: ONOFF, reverse: ONOFF, pan: i(-100, 100),
+      formants: ONOFF, follow: ONOFF,                 // D9
       fis: oneOf([""].concat(S.FADE_SHAPES)), fos: oneOf([""].concat(S.FADE_SHAPES)) }) },
     split: { kind: "doc", args: sel(CSEL, { time: n(0, S.MAX_SEC), bar: i(1, 2000) }) },
     notes: { kind: "doc", args: sel(CSEL, { semis: i(-24, 24), vel: i(1, 127) }) },
@@ -97,12 +98,13 @@
     "track: for the picked tracks vol (" + S.VOL_MIN + " to " + S.VOL_MAX + " dB, " + S.VOL_MIN + " = silent), pan (-100 left to 100 right), mute on|off, solo on|off, c (colour, the nearest of Studio's eight), title (new name), after (a track number, name or id, or start: the track moves below it)",
     "addtrack: a new track at the bottom, what audio|midi (an instrument track), title, inst " + INSTS.join("|") + " (the instrument of a midi track), c",
     "deltrack: delete the picked tracks and their clips (needs tracks or what)",
-    "project: bpm (" + S.MIN_BPM + "-" + S.MAX_BPM + ", MIDI clips keep their bars and beats, audio stays in time), sig (beats in a bar, 2-7), vol (the master, dB), loop on|off, bars (the loop, e.g. \"5-8\" = bars 5 to 8)",
+    "project: bpm (" + S.MIN_BPM + "-" + S.MAX_BPM + ", MIDI clips and audio clips with follow on keep their bars and beats, other audio stays in time), sig (beats in a bar, 2-7), vol (the master, dB), loop on|off, bars (the loop, e.g. \"5-8\" = bars 5 to 8)",
     "rename: the project's name becomes `title`",
     "create: open a .orosstudio file from Claude's folders, or a REAPER project (.rpp) where it lies in an orOS Drive folder (its media are read in place from that folder; the answer's report lists what came in differently), as a NEW project (only as the one command, with designs new): from (its /internal/ path, as files_upload, files_write or files_list gave it), title (the new project's name; the file's own name when empty). Nothing that exists changes, the user can undo it, and nothing is published",
     "export: the project's mix (as Export makes it: the loop range or the whole song) as a file, saved into `out` (a folder of Claude's on the orOS disk such as Drive/Mixes with Files at «may change»; never over a file): fmt wav | mp3 | opus; changes nothing",
     "measure: measure the project's mix on the device (the same range as export) and save the numbers as \"<project> measure.json\" into `out` (read it with files_read): integrated, short-term and momentary loudness (LUFS), loudness range (LU), true and sample peak, RMS, crest, noise floor, DC, head and tail silence, 1/3-octave band levels (dBFS, 20 Hz-20 kHz), stereo correlation and width; each on also measures every track alone through the master; the answer's notes carry the mix's main numbers; changes nothing",
     "clip (more): rate (playrate " + S.MIN_RATE + "-" + S.MAX_RATE + ", audio), keeppitch on|off (with rate), semis (pitch shift -24 to 24, audio), loop on|off (the file repeats to fill the clip), reverse on|off (audio), pan (-100 to 100), fis / fos (fade shapes " + S.FADE_SHAPES.join("|") + ")",
+    "clip (D9): formants on|off (with semis, keeps a voice natural), follow on|off (an audio clip keeps its bars and beats when the tempo changes; it turns keeppitch on)",
     "track (more): into (a folder track's number, name or id, or master: where the track plays), folder on|off (the track becomes a folder others can play into), phase on|off (invert polarity), width (stereo width 0-200 %, 100 = as is)",
     "send: for the picked tracks a send to `to` (a track number, name or id): vol (dB), pan, pre on|off (before the fader), remove on (take it away); a send that would make a loop is refused",
     "fx: the picked tracks' effect chain (master on: the master's; ids: those audio clips' take effects, at most " + S.MAX_TAKE_FX + "): add (an effect id as read_in_app shows, e.g. channel_utility, at most " + S.MAX_FX + " a chain) at `at` (1 = the top, default the end), or change slot (its number in the chain): remove on, on on|off (bypass), wet (0-100 %), params (slider numbers = values in the effect's own units, e.g. \"1=-6, 3=0.5\"); with add, on, wet and params apply to the new effect",
@@ -312,7 +314,10 @@
         // a new tempo moves the MIDI clips with it (same bars and beats), as Studio does
         if (np.bpm !== p.bpm) {
           var r = p.bpm / np.bpm;
-          w.data.clips.filter(function (c) { return c.p === w.pid && S.isMidi(c); }).forEach(function (c) { put(w, "clips", S.retimeClip(c, r), now); });
+          w.data.clips.filter(function (c) { return c.p === w.pid && S.followsTempo(c); }).forEach(function (c) {
+            var nc = S.retimeClip(c, r), src = S.isMidi(nc) ? null : S.find(w.data, "sources", nc.s);
+            put(w, "clips", src && src.dur && nc.lp !== 1 ? S.trimEnd(nc, S.clipEnd(nc), src.dur) : nc, now);
+          });
         }
         return done();
       }
@@ -507,12 +512,14 @@
           if (given(st.pan)) x.pan = st.pan;
           if (st.fis) x.fis = st.fis;
           if (st.fos) x.fos = st.fos;
-          var aud = given(st.rate) || st.keeppitch || given(st.semis) || st.loop || st.reverse;
+          var aud = given(st.rate) || st.keeppitch || given(st.semis) || st.loop || st.reverse || st.formants || st.follow;
           if (aud && S.isMidi(c)) note(env, "audioOnly");
           else if (aud) {
             if (given(st.rate)) x.r = st.rate;
             if (st.keeppitch) x.pp = st.keeppitch === "on" ? 1 : 0;
             if (given(st.semis)) x.st = st.semis;
+            if (st.formants) x.fm = st.formants === "on" ? 1 : 0;
+            if (st.follow) { x.ft = st.follow === "on" ? 1 : 0; if (x.ft && !st.keeppitch) x.pp = 1; }
             if (st.loop) x.lp = st.loop === "on" ? 1 : 0;
             if (st.reverse && (st.reverse === "on") !== (c.rv === 1)) {
               x.rv = st.reverse === "on" ? 1 : 0;
@@ -693,6 +700,8 @@
       if (c.r) e.rate = c.r;
       if (c.pp) e.keeppitch = true;
       if (c.st) e.semis = c.st;
+      if (c.fm) e.formants = true;
+      if (c.ft) e.follow = true;
       if (c.lp) e.loop = true;
       if (c.rv) e.reverse = true;
       if (c.pan) e.pan = c.pan;

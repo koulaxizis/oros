@@ -95,7 +95,7 @@
       "ed.sec": "Editing", "ed.rk": "REAPER keys (R loop, Ctrl+R record, Ctrl+D duplicate)", "ed.xf": "Crossfade clips that overlap",
       "ed.rip": "Ripple editing", "ed.ripOff": "Off", "ed.ripTrack": "This track", "ed.ripAll": "All tracks",
       "ed.keys": "Keys: S split (Shift+S at the time selection), G group, U ungroup, F fade in to the cursor, Shift+F fade out from it, N snap on or off, arrows nudge, Ctrl+click adds a clip, Ctrl+drag copies, Alt+drag slips the sound inside a clip, Delete with no clip removes the time selection, Ctrl+M the mixer.",
-      "it.rate": "Playrate", "it.pp": "Preserve pitch", "it.st": "Pitch (semitones)", "it.lp": "Loop the source", "it.rv": "Reverse",
+      "it.rate": "Playrate", "it.pp": "Preserve pitch", "it.st": "Pitch (semitones)", "it.lp": "Loop the source", "it.rv": "Reverse", "it.fm": "Keep formants (voices)", "it.ft": "Follow the tempo",
       "mx.title": "Mixer", "mx.dock": "Under the tracks", "mx.full": "Full window", "mx.out": "Plays to", "mx.folder": "Folder", "mx.folderL": "Folder (other tracks can play into it)",
       "mx.noMove": "That effect cannot move there (MIDI effects, the instrument and audio effects keep their order)",
       "mx.send": "Send", "mx.pre": "Pre", "mx.post": "Post", "mx.preL": "Send before the fader", "mx.sendDel": "Remove the send", "mx.sendAdd": "Add a send",
@@ -493,7 +493,7 @@
       "ed.sec": "Επεξεργασία", "ed.rk": "Πλήκτρα του REAPER (R επανάληψη, Ctrl+R εγγραφή, Ctrl+D αντίγραφο)", "ed.xf": "Διασταυρούμενο σβήσιμο όταν τα clip επικαλύπτονται",
       "ed.rip": "Μετακίνηση των επόμενων (ripple)", "ed.ripOff": "Όχι", "ed.ripTrack": "Σε αυτό το κανάλι", "ed.ripAll": "Σε όλα τα κανάλια",
       "ed.keys": "Πλήκτρα: S κόψιμο (Shift+S στα άκρα του χρονικού διαστήματος), G ομάδα, U διάλυση ομάδας, F σβήσιμο αρχής ως τον δείκτη, Shift+F σβήσιμο τέλους από τον δείκτη, N κούμπωμα ναι ή όχι, βέλη μικρή μετακίνηση, Ctrl+κλικ προσθέτει clip, Ctrl+σύρσιμο αντιγράφει, Alt+σύρσιμο μετακινεί τον ήχο μέσα στο clip, Delete χωρίς clip σβήνει το χρονικό διάστημα, Ctrl+M η κονσόλα μίξης.",
-      "it.rate": "Ταχύτητα", "it.pp": "Να μένει ο τόνος", "it.st": "Τόνος (ημιτόνια)", "it.lp": "Επανάληψη του αρχείου", "it.rv": "Ανάποδα",
+      "it.rate": "Ταχύτητα", "it.pp": "Να μένει ο τόνος", "it.st": "Τόνος (ημιτόνια)", "it.lp": "Επανάληψη του αρχείου", "it.rv": "Ανάποδα", "it.fm": "Να μένει η χροιά (φωνές)", "it.ft": "Ακολουθεί το tempo",
       "mx.title": "Κονσόλα μίξης", "mx.dock": "Κάτω από τα κανάλια", "mx.full": "Όλο το παράθυρο", "mx.out": "Παίζει προς", "mx.folder": "Φάκελος", "mx.folderL": "Φάκελος (άλλα κανάλια παίζουν μέσα του)",
       "mx.noMove": "Αυτό το εφέ δεν μπορεί να πάει εκεί (τα εφέ MIDI, το όργανο και τα εφέ ήχου κρατούν τη σειρά τους)",
       "mx.send": "Αποστολή", "mx.pre": "Πριν", "mx.post": "Μετά", "mx.preL": "Αποστολή πριν από το fader", "mx.sendDel": "Αφαίρεση της αποστολής", "mx.sendAdd": "Νέα αποστολή",
@@ -1302,7 +1302,7 @@
     edit(function () { put("tracks", Object.assign({}, tr, fields)); }, opts);
   }
   // A new tempo moves the MIDI clips with it (same bars and beats);
-  // audio clips stay where they are in time.
+  // audio clips stay where they are in time, unless they follow the tempo (D9 ft).
   function setProject(fields, opts) {
     if (!ensureProject()) return;
     edit(function () {
@@ -1312,7 +1312,11 @@
     }, opts);
   }
   function retimeMidi(r) {
-    projClips().forEach(function (c) { if (C.isMidi(c)) put("clips", C.retimeClip(c, r)); });
+    projClips().forEach(function (c) {
+      if (!C.followsTempo(c)) return;
+      var n = C.retimeClip(c, r), src = C.isMidi(n) ? null : sourceOf(n.s);
+      put("clips", src && n.lp !== 1 ? C.trimEnd(n, C.clipEnd(n), src.dur) : n);
+    });
   }
   // an instrument track, or one that holds MIDI clips (an older Studio may have dropped its instrument)
   function isInst(tr) { return !!tr && (!!tr.inst || clipsOf(tr.id).some(C.isMidi)); }
@@ -2670,10 +2674,10 @@
     if (x1 - x0 <= 0.0005) return;
     var rate = C.clipRate(c), off = C.srcPos(c, x0, buf.duration);
     // D1: pitch kept (pp) or moved (st) through the stretched copy, once it is made
-    var sb = stretchNeeded(c) ? stretched[stretchKey(c)] : null;
-    if (sb && sb.buf) {
+    var sb = stretchNeeded(c) ? stretchedBuf(c) : null;
+    if (sb) {
       if (c.pp === 1) { off = off / rate; rate = 1; }
-      buf = sb.buf;
+      buf = sb;
     }
     if (c.lp !== 1 && off >= buf.duration) return;
     var src = a.createBufferSource(), g = a.createGain(), cg = C.dbToGain(c.gain), dest = (takes && takes[c.id]) || out, pn = null;
@@ -2717,9 +2721,16 @@
   // ---------- Stretch (D1): clip.pp keeps the pitch at a playrate, clip.st moves it ----------
   // stretched[key] = { buf } when made, { p } while it is made, { err } when it failed
   // (the clip then plays as before: its pitch moves with the rate).
+  // D9: two copies per key, the fast one ("f", made for playing while one
+  // edits) and the full one (made for Export and measuring); playing takes
+  // the full one when it is there.
   var stretched = {};
   function stretchNeeded(c) { return !C.isMidi(c) && ((c.pp === 1 && C.clipRate(c) !== 1) || !!c.st); }
-  function stretchKey(c) { return c.s + "|" + (c.rv === 1 ? 1 : 0) + "|" + (c.pp === 1 ? C.clipRate(c) : 1) + "|" + (c.st || 0); }
+  function stretchKey(c, fast) { return c.s + "|" + (c.rv === 1 ? 1 : 0) + "|" + (c.pp === 1 ? C.clipRate(c) : 1) + "|" + (c.st || 0) + "|" + (c.fm === 1 && c.st ? 1 : 0) + (fast ? "|f" : ""); }
+  function stretchedBuf(c) {
+    var x = stretched[stretchKey(c)], y = stretched[stretchKey(c, true)];
+    return (x && x.buf) || (y && y.buf) || null;
+  }
   function stretchApi() {
     if (window.StudioStretch) return Promise.resolve(window.StudioStretch);
     return new Promise(function (res, rej) {
@@ -2731,15 +2742,18 @@
     });
   }
   // makes every stretched copy the project's clips need → Promise<true when any was made>
-  function ensureStretch() {
-    var a = audio(), made = false, jobs = [];
+  // (full: the full quality, for Export and measuring; else the fast copy,
+  // unless the full one is there already)
+  function ensureStretch(full) {
+    var a = audio(), made = false, jobs = [], fast = full !== true;
     projClips().forEach(function (c) {
       if (!stretchNeeded(c) || !buffers[c.s]) return;
-      var k = stretchKey(c), x = stretched[k];
+      if (fast && (stretched[stretchKey(c)] || {}).buf) return;
+      var k = stretchKey(c, fast), x = stretched[k];
       if (x && (x.buf || x.err)) return;
       if (x && x.p) { jobs.push(x.p); return; }
       var src = c.rv === 1 && a ? reversed(a, c.s, buffers[c.s]) : buffers[c.s];
-      var p = stretchApi().then(function (SS) { return SS.render(src, c.pp === 1 ? C.clipRate(c) : 1, c.st || 0); })
+      var p = stretchApi().then(function (SS) { return SS.render(src, c.pp === 1 ? C.clipRate(c) : 1, c.st || 0, { fast: fast, formants: c.fm === 1 }); })
         .then(function (b) { stretched[k] = { buf: b }; made = true; }, function () { stretched[k] = { err: true }; });
       stretched[k] = { p: p };
       jobs.push(p);
@@ -2854,7 +2868,7 @@
         if (playing && !recording && proj && proj.id === pid) replayIfPlaying();
       }, function () { fxFail = true; showToast(t("toast.noFx")); });
     }
-    if (projClips().some(function (c) { return stretchNeeded(c) && buffers[c.s] && !(stretched[stretchKey(c)] || {}).buf && !(stretched[stretchKey(c)] || {}).err; })) {
+    if (projClips().some(function (c) { return stretchNeeded(c) && buffers[c.s] && !stretchedBuf(c) && !(stretched[stretchKey(c, true)] || {}).err; })) {
       var pid3 = proj.id;                         // plays with the pitch moving until the stretched copies are made
       ensureStretch().then(function (made) { if (made && playing && !recording && proj && proj.id === pid3) replayIfPlaying(); });
     }
@@ -4789,7 +4803,7 @@
     var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OAC) return Promise.reject(new Error("noaudio"));
     var clips = projClips(), oc, chains = fxChains(), skip = 0, len = Math.ceil((r.b - r.a) * rate);
-    return FX.preparePage(chains).then(ensureStretch).then(function () {
+    return FX.preparePage(chains).then(function () { return ensureStretch(true); }).then(function () {
       var trs = tracks(), lat = {};                // the slowest way to the master, folders included
       trs.forEach(function (tr) { lat[tr.id] = FX.chainLatency(tr.fx, rate); });
       skip = C.paths(trs, C.routing(trs), lat).max + FX.chainLatency(proj.fx, rate);
@@ -5699,6 +5713,7 @@
     v("it-rate", C.clipRate(c)); v("it-st", c.st || 0); v("it-pan", c.pan || 0); v("it-gain", c.gain);
     v("it-fi", c.fi); v("it-fo", c.fo); v("it-fis", c.fis || "lin"); v("it-fos", c.fos || "lin");
     $("it-pp").checked = c.pp === 1; $("it-lp").checked = c.lp === 1; $("it-rv").checked = c.rv === 1;
+    $("it-fm").checked = c.fm === 1; $("it-fm").disabled = !c.st; $("it-ft").checked = c.ft === 1;
     $("it-pan-out").textContent = panTxt(c.pan || 0);
     $("it-gain-out").textContent = dbTxt(c.gain);
     var n = (c.fx || []).length;
@@ -5710,7 +5725,8 @@
     var f = {};
     if (field === "rate") { var r = parseFloat(raw); if (!isFinite(r)) return renderItem(); f.r = clamp(r, C.MIN_RATE, C.MAX_RATE); }
     else if (field === "st") { var st = parseFloat(raw); if (!isFinite(st)) return renderItem(); f.st = clamp(st, -24, 24); }
-    else if (field === "pp" || field === "lp" || field === "rv") f[field] = raw ? 1 : 0;
+    else if (field === "pp" || field === "lp" || field === "rv" || field === "fm" || field === "ft") f[field] = raw ? 1 : 0;
+    if (field === "ft" && raw) f.pp = 1;               // D9: following the tempo keeps the pitch
     else if (field === "pan" || field === "gain" || field === "fi" || field === "fo") f[field] = parseFloat(raw) || 0;
     else if (field === "fis" || field === "fos") f[field] = raw;
     var n = Object.assign({}, c, f), src = C.isMidi(c) ? null : sourceOf(c.s);
@@ -7719,7 +7735,7 @@
     [["it-pan", "pan"], ["it-gain", "gain"]].forEach(function (x) {
       $(x[0]).addEventListener("input", function () { itemField(x[1], $(x[0]).value); });
     });
-    [["it-pp", "pp"], ["it-lp", "lp"], ["it-rv", "rv"]].forEach(function (x) {
+    [["it-pp", "pp"], ["it-lp", "lp"], ["it-rv", "rv"], ["it-fm", "fm"], ["it-ft", "ft"]].forEach(function (x) {
       $(x[0]).addEventListener("change", function () { itemField(x[1], $(x[0]).checked); });
     });
     $("it-fx").addEventListener("click", function () { if (selClip) { hideDlg("item-dlg"); FX.open("k" + selClip); } });

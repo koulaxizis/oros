@@ -221,7 +221,7 @@
                     "bus", "par", "snd", "ph", "w", "rgb", "fn"]),
     sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st"]),
     clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
-                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc"])
+                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft"])
   };
   var TOP_KEYS = keySet(["ver", "projects", "tracks", "sources", "clips", "tombs", "books"]);
   // A row of a list this version does not know, or null.
@@ -920,6 +920,8 @@
       if (isNum(x.st) && round(clamp(x.st, -24, 24), 3) !== 0) o.st = round(clamp(x.st, -24, 24), 3);
       if (x.lp === 1) o.lp = 1;
       if (x.rv === 1) o.rv = 1;
+      if (x.fm === 1 && o.st) o.fm = 1;            // D9: formants kept while the pitch moves
+      if (x.ft === 1) o.ft = 1;                     // D9: follows the project's tempo
     }
     if (isNum(x.pan) && Math.round(clamp(x.pan, -100, 100)) !== 0) o.pan = Math.round(clamp(x.pan, -100, 100));
     if (FADE_SHAPES.indexOf(x.fis) > 0) o.fis = x.fis;
@@ -931,8 +933,18 @@
   }
   // A MIDI clip at another tempo: everything scaled by r (old bpm / new bpm),
   // so the notes stay on the same bars and beats.
+  // D9: an audio clip that follows the tempo (ft) keeps its bars and beats
+  // the same way: it starts and lasts r times as long and plays the same
+  // stretch of its file at rate / r (pitch kept when pp is on). When the
+  // rate reaches its limit, the clip ends where that rate's file runs out.
+  function followsTempo(c) { return isMidi(c) || (!!c && c.ft === 1); }
   function retimeClip(c, r) {
-    if (!isMidi(c) || !(r > 0) || r === 1) return c;
+    if (!(r > 0) || r === 1) return c;
+    if (!isMidi(c)) {
+      if (!c || c.ft !== 1) return c;
+      var r0 = clipRate(c), r1 = clamp(r0 / r, MIN_RATE, MAX_RATE), k = r0 / r1;
+      return normClip(Object.assign({}, c, { at: c.at * r, len: c.len * k, fi: c.fi * k, fo: c.fo * k, r: r1 })) || c;
+    }
     var n = Object.assign({}, c, {
       at: c.at * r, off: c.off * r, len: c.len * r, fi: c.fi * r, fo: c.fo * r,
       n: c.n.map(function (q) { return [q[0], q[1] * r, q[2] * r, q[3]]; })
@@ -1235,7 +1247,7 @@
   // Glue clips of one track into one: MIDI clips always (the notes that
   // play), audio clips when they are pieces of one file in a row with the
   // same settings. null when they cannot be glued.
-  var GLUE_SAME = ["s", "r", "pp", "st", "lp", "rv", "pan", "gain", "grp"];
+  var GLUE_SAME = ["s", "r", "pp", "st", "fm", "lp", "rv", "pan", "gain", "grp"];
   function glue(list, newId) {
     if (!list || list.length < 2) return null;
     var l = list.slice().sort(function (a, b) { return a.at - b.at; }), first = l[0];
@@ -1520,7 +1532,7 @@
     normAuto: normAuto, autoValueAt: autoValueAt, autoEvents: autoEvents, activeLane: activeLane, setLane: setLane,
     keysOf: keysOf, keyLoops: keyLoops, keyPlan: keyPlan,
     MAX_NOTES: MAX_NOTES, MIN_NOTE: MIN_NOTE, INST_RE: INST_RE, SMP_RE: SMP_RE, cmpNote: cmpNote, normNotes: normNotes,
-    isMidi: isMidi, retimeClip: retimeClip, clipNotes: clipNotes, toRtttl: toRtttl,
+    isMidi: isMidi, retimeClip: retimeClip, followsTempo: followsTempo, clipNotes: clipNotes, toRtttl: toRtttl,
     LICENCES: LICENCES, normLic: normLic, credits: credits, STEMS: STEMS, normSt: normSt,
     // STUDIO-DAW D0
     MAX_BYTES: MAX_BYTES, OLD_FX: OLD_FX, MAX_TAKE_FX: MAX_TAKE_FX, MAX_SENDS: MAX_SENDS, FADE_SHAPES: FADE_SHAPES,
