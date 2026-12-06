@@ -296,6 +296,11 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - `Split at the hits` cuts each clip a millisecond before every hit, so no attack is clipped. `Split and quantize` also moves each hit toward the `Grid` (bar, beat, 1/8, 1/16) by the `Strength` you set, then runs each piece to the next one with a short crossfade, lengthened from the file where there is a gap: REAPER's dynamic split and audio quantize in one step.
 - `Hits to MIDI drums` writes the hits as notes for the `Drum` you pick on a new drums track, with each note's velocity from its hit (or all at 100): play the built-in kit, a SoundFont kit or an instrument made from your own sounds, under or instead of the recording.
 
+## Reference track
+- In `Loudness`, `Choose a reference…` keeps a finished song you like with this song (on the orOS disk). It is not a track: it never goes into an export, stems or a measurement.
+- While the song plays, `A/B ref` on the transport bar switches between your mix and the reference, in time with the song and at your song's loudness (from `Measure the song`, or the live integrated loudness while it plays), so you hear only the difference in sound. Set `The reference's second at the song's start` to line up a chorus with yours.
+- After `Measure the song`, `Tonal balance against the reference` draws both songs' 1/3-octave balance and says how your lows, mids and highs differ.
+
 ## Templates and macros
 - `Save as track template…` in a track's settings keeps the track (a folder with all its tracks) with its effects, sends among them, sidechain keys, instrument, colour and routing, without clips or automation. In `Add a track` the template's tracks go in at the bottom under `From a template`.
 - `Save as project template…` in `Projects` keeps the open song's tracks, master effects, tempo, beats in a bar, key and regions; `New from a template:` starts a new song from it. Templates sync to your other devices like the songs.

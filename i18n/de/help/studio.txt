@@ -296,6 +296,11 @@ Ein Buch ist eine Reihe von Kapiteln, und jedes Kapitel ist ein gewöhnliches St
 - `An den Schlägen teilen` schneidet jeden Clip eine Millisekunde vor jedem Schlag, damit kein Attack abgeschnitten wird. `Teilen und quantisieren` verschiebt außerdem jeden Schlag um die eingestellte `Stärke` zum `Raster` (Takt, Schlag, 1/8, 1/16) und führt dann jedes Stück mit kurzer Überblendung bis zum nächsten, aus der Datei verlängert, wo eine Lücke bleibt: REAPERs Dynamic Split und Audio-Quantisierung in einem Schritt.
 - `Schläge zu MIDI-Drums` schreibt die Schläge als Noten für die gewählte `Trommel` auf eine neue Drum-Spur, die Anschlagstärke jeder Note aus ihrem Schlag (oder alle 100): Spiele das eingebaute Set, ein SoundFont-Set oder ein Instrument aus deinen eigenen Klängen, unter oder statt der Aufnahme.
 
+## Referenzspur
+- In `Lautheit` behält `Referenz wählen…` einen fertigen Song, den du magst, bei diesem Song (auf der orOS-Disk). Sie ist keine Spur: sie kommt nie in einen Export, Stems oder eine Messung.
+- Während der Song spielt, wechselt `A/B Referenz` in der Transportleiste zwischen deinem Mix und der Referenz, im Takt des Songs und in der Lautheit deines Songs (aus `Song messen` oder der laufenden integrierten Lautheit), damit du nur den Unterschied im Klang hörst. `Die Sekunde der Referenz am Anfang des Songs` richtet einen Refrain an deinem aus.
+- Nach dem Messen des Songs zeigt `Klangbalance gegenüber der Referenz` die Terzband-Balance beider Songs und sagt, wie deine Tiefen, Mitten und Höhen abweichen.
+
 ## Vorlagen und Makros
 - `Als Spurvorlage speichern…` in den Einstellungen einer Spur behält die Spur (oder einen Ordner mit all seinen Spuren) mit Effekten, Sends untereinander, Sidechain-Schlüsseln, Instrument, Farbe und Routing, ohne Clips und Automation. In `Spur hinzufügen` kommen die Spuren der Vorlage unter `Aus einer Vorlage` unten dazu.
 - `Als Projektvorlage speichern…` in `Projekte` behält die Spuren des offenen Songs, die Master-Effekte, das Tempo, die Schläge im Takt, die Tonart und die Regionen; `Neu aus einer Vorlage:` beginnt einen neuen Song daraus. Vorlagen synchronisieren wie die Songs auf deine anderen Geräte.

@@ -218,7 +218,7 @@
   }
   function keySet(list) { var o = {}; list.forEach(function (k) { o[k] = 1; }); return o; }
   var KNOWN = {
-    projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind", "tm", "rg", "fn", "key"]),
+    projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind", "tm", "rg", "fn", "key", "ref"]),
     books: keySet(["id", "m", "name", "ch", "open", "close", "spec", "pub", "meta", "rt", "sample"]),
     tracks: keySet(["id", "m", "p", "name", "color", "vol", "pan", "mute", "solo", "ord", "fx", "inst", "smp", "auto", "br", "lv",
                     "bus", "par", "snd", "ph", "w", "rgb", "fn"]),
@@ -712,8 +712,39 @@
     fnOf(o, x);
     var key = normKey(x.key);                       // D7
     if (key) o.key = key;
+    var rf = normRef(x.ref);                        // E7
+    if (rf) o.ref = rf;
     return keepExtras(o, x, KNOWN.projects);
   }
+  // ---------- STUDIO-DAW E7: the reference track ----------
+  // ref (optional, on projects): a finished song to compare with. It is
+  // not a track: it never plays into the mix, an export, stems or a
+  // measurement. { path: the file on the orOS disk, name, dur (s),
+  // i: its integrated loudness (LUFS), off: the file's second at the
+  // song's start (it plays in time with the song for A/B) }
+  function normRef(x) {
+    if (!x || typeof x !== "object" || typeof x.path !== "string" || !PATH_RE.test(x.path) || x.path.indexOf("/..") >= 0) return null;
+    var o = { path: x.path, name: clipLine(x.name, 80), dur: num(x.dur, 0, MAX_SEC, 0, 3), off: num(x.off, -MAX_SEC, MAX_SEC, 0, 3) };
+    if (isNum(x.i) && x.i >= -70 && x.i <= 10) o.i = round(x.i, 2);
+    return o;
+  }
+  // the gain (dB) that puts the reference at the song's loudness; 0 when either is unknown
+  function refGainDb(songI, refI) {
+    if (!isNum(songI) || !isNum(refI) || songI <= -70 || refI <= -70) return 0;
+    return round(clamp(songI - refI, -40, 24), 2);
+  }
+  // 1/3-octave bands ([[hz, db]], meter.js Spectrum) as a tonal balance:
+  // each band against the mean of the bands from 40 Hz to 16 kHz, so two
+  // songs at any loudness compare by their sound alone → [[hz, db]]
+  function tonalBalance(bands) {
+    if (!Array.isArray(bands)) return [];
+    var use = bands.filter(function (b) { return Array.isArray(b) && isNum(b[0]) && isNum(b[1]) && b[0] >= 40 && b[0] <= 16000 && b[1] > -120; });
+    if (!use.length) return [];
+    var mean = use.reduce(function (s, b) { return s + b[1]; }, 0) / use.length;
+    return use.map(function (b) { return [b[0], round(b[1] - mean, 1)]; });
+  }
+  // the reference's second for the song's second (A/B in time)
+  function refAt(ref, sec) { return sec + (ref && isNum(ref.off) ? ref.off : 0); }
   // ---------- Books (Studio wave A2) ----------
   // { id, m, name, ch: [chapter project ids in order], open?, close?: the
   //   opening and closing credits projects, spec: "acx" | "storytel",
@@ -2126,6 +2157,7 @@
   var api = {
     DATA_VER: DATA_VER, MAX_PROJECTS: MAX_PROJECTS, MAX_CHAPTERS: MAX_CHAPTERS, MAX_BOOKS: MAX_BOOKS,
     normBook: normBook, bookParts: bookParts, books: books, songCount: songCount, chapterCount: chapterCount,
+    normRef: normRef, refGainDb: refGainDb, tonalBalance: tonalBalance, refAt: refAt,
     TPL_KINDS: TPL_KINDS, MAX_TPL: MAX_TPL, MAX_TPL_D: MAX_TPL_D, normTpl: normTpl, tplList: tplList, tplBody: tplBody, tplRow: tplRow,
     trackTpl: trackTpl, projectTpl: projectTpl, tplInsert: tplInsert, tplProject: tplProject, macroSteps: macroSteps,
     okBookId: okBookId, BOOK_SPECS: BOOK_SPECS, BOOK_KINDS: BOOK_KINDS, MAX_TRACKS: MAX_TRACKS, MAX_CLIPS: MAX_CLIPS,

@@ -788,6 +788,7 @@
     var o = { name: p.name, bpm: p.bpm, sig: p.sig, vol: p.vol, length: r3(S.projectEnd(dat.clips.filter(function (c) { return c.p === p.id; }))), barSecs: r3(bar), tracks: [], clips: [] };
     if (p.loop.on) o.loop = { from: r3(p.loop.a), to: r3(p.loop.b) };
     if (p.key) o.key = KEY_NAMES[p.key.k] + " " + p.key.s;
+    if (p.ref) o.reference = { name: p.ref.name, lufsI: p.ref.i != null ? p.ref.i : null };   // E7: for listening only, never in the mix
     if (p.tm) o.tempoChanges = p.tm.slice(1, 65).map(function (q) { var e = { at: r3(q.t), bpm: q.bpm }; if (q.sig) e.sig = q.sig; return e; });   // D10
     if (p.rg && p.rg.length) o.regions = p.rg.slice(0, 64).map(function (q, k) { return { n: k + 1, name: q.n, from: r3(q.a), to: r3(q.b) }; });
     // a part of an audiobook: its book, its place there and the book's other parts

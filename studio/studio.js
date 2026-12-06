@@ -110,6 +110,7 @@
       "tx.midiDone": "{n} drum notes on «{name}».", "tx.midiTrack": "drums", "tx.loadFail": "Transients could not load. Check the connection and try again.",
       "tx.d.kick": "Kick", "tx.d.snare": "Snare", "tx.d.rim": "Rim", "tx.d.clap": "Clap", "tx.d.hat": "Closed hi-hat", "tx.d.ohat": "Open hi-hat",
       "tx.d.tom1": "Low tom", "tx.d.tom2": "Mid tom", "tx.d.tom3": "High tom", "tx.d.crash": "Crash", "tx.d.ride": "Ride",
+      "rf.ab": "A/B ref", "rf.abHint": "Hear the reference in place of the mix, in time and at the same loudness", "rf.hint": "Kept with this song. While it plays, A/B on the transport bar switches between your mix and the reference, in time, at the song's loudness; it never goes into an export.", "rf.offset": "The reference's second at the song's start", "rf.saved": "The reference is kept with this song: A/B is on the transport bar.", "rf.loadFail": "The reference could not load.", "rf.mix": "Now your mix.", "rf.heard": "Now the reference «{name}», {n} dB to match your song.", "rf.noMatch": "Now the reference at its own level: play or measure the song so it can match its loudness.", "rf.tb": "Tonal balance against the reference", "rf.tbLine": "Your mix against the reference: lows {lo} dB, mids {mid} dB, highs {hi} dB.",
       "tp.saveTrack": "Save as track template…", "tp.saveProject": "Save as project template…", "tp.name": "Template name", "tp.fromTrack": "From a template",
       "tp.fromProject": "New from a template:", "tp.saved": "Template «{n}» saved.", "tp.added": "Tracks from «{n}» added.", "tp.made": "New project from «{n}».",
       "tp.tooBig": "This is too big for a template.", "tp.max": "At most {n} templates and macros.", "tp.deleted": "«{n}» deleted.", "tp.tracks": "Track templates",
@@ -553,6 +554,7 @@
       "tx.midiDone": "{n} νότες τυμπάνων στο «{name}».", "tx.midiTrack": "τύμπανα", "tx.loadFail": "Τα transients δεν φόρτωσαν. Έλεγξε τη σύνδεση και ξαναδοκίμασε.",
       "tx.d.kick": "Kick", "tx.d.snare": "Ταμπούρο", "tx.d.rim": "Rim", "tx.d.clap": "Παλαμάκι", "tx.d.hat": "Κλειστό hi-hat", "tx.d.ohat": "Ανοιχτό hi-hat",
       "tx.d.tom1": "Χαμηλό tom", "tx.d.tom2": "Μεσαίο tom", "tx.d.tom3": "Ψηλό tom", "tx.d.crash": "Crash", "tx.d.ride": "Ride",
+      "rf.ab": "A/B αναφορά", "rf.abHint": "Άκου την αναφορά στη θέση της μίξης, στον ίδιο χρόνο και στην ίδια ένταση", "rf.hint": "Μένει με αυτό το τραγούδι. Όσο παίζει, το A/B στη γραμμή αναπαραγωγής αλλάζει ανάμεσα στη μίξη σου και στην αναφορά, στον ίδιο χρόνο και στην ένταση του τραγουδιού· δεν μπαίνει ποτέ σε εξαγωγή.", "rf.offset": "Το δευτερόλεπτο της αναφοράς στην αρχή του τραγουδιού", "rf.saved": "Η αναφορά μένει με αυτό το τραγούδι: το A/B είναι στη γραμμή αναπαραγωγής.", "rf.loadFail": "Η αναφορά δεν φόρτωσε.", "rf.mix": "Τώρα η μίξη σου.", "rf.heard": "Τώρα η αναφορά «{name}», {n} dB για να ταιριάξει με το τραγούδι σου.", "rf.noMatch": "Τώρα η αναφορά στη δική της στάθμη: παίξε ή μέτρησε το τραγούδι για να ταιριάξει η ένταση.", "rf.tb": "Τονική ισορροπία σε σχέση με την αναφορά", "rf.tbLine": "Η μίξη σου σε σχέση με την αναφορά: μπάσα {lo} dB, μεσαία {mid} dB, πρίμα {hi} dB.",
       "tp.saveTrack": "Αποθήκευση ως πρότυπο καναλιού…", "tp.saveProject": "Αποθήκευση ως πρότυπο project…", "tp.name": "Όνομα προτύπου", "tp.fromTrack": "Από πρότυπο",
       "tp.fromProject": "Νέο από πρότυπο:", "tp.saved": "Το πρότυπο «{n}» αποθηκεύτηκε.", "tp.added": "Προστέθηκαν τα κανάλια του «{n}».", "tp.made": "Νέο project από το «{n}».",
       "tp.tooBig": "Είναι πολύ μεγάλο για πρότυπο.", "tp.max": "Το πολύ {n} πρότυπα και μακροεντολές.", "tp.deleted": "Το «{n}» διαγράφηκε.", "tp.tracks": "Πρότυπα καναλιών",
@@ -1424,6 +1426,7 @@
     stopAll();
     flush();
     proj = p || null;
+    rf.on = false; if (abOut) abOut.gain.value = 1;                              // E7: each song starts with its own mix
     prefs.cur = proj ? proj.id : ""; savePrefs();
     undoStack = []; redoStack = [];
     selClip = ""; selTrack = "";
@@ -2120,6 +2123,7 @@
   }
   function renderAll() {
     renderTransport();
+    renderAb();
     renderRows();
     if (Mixer) Mixer.changed();
     if (Roll && Roll.isOpen()) Roll.render();
@@ -2763,7 +2767,7 @@
   }
 
   // ---------- 7. Engine ----------
-  var actx = null, masterGain = null, analyser = null, trackNodes = {};
+  var actx = null, masterGain = null, analyser = null, abOut = null, trackNodes = {};
   var FX = null;                 // effects (fx.js)
   var Remote = null;             // Studio Remote (remote.js)
   var fxLat = 0;                 // seconds the effects delay what is heard
@@ -2781,8 +2785,9 @@
         masterGain = actx.createGain();
         analyser = actx.createAnalyser();
         analyser.fftSize = 1024;
+        abOut = actx.createGain();       // E7: the mix, silent while the reference is heard (A/B)
         masterGain.connect(analyser);
-        analyser.connect(actx.destination);
+        analyser.connect(abOut); abOut.connect(actx.destination);
         applyOutput();
       }
       return actx;
@@ -3205,6 +3210,7 @@
     ldRun(true);
     timeAt(trackNodes, t0, fromSec);
     schedAuto(a, trackNodes, fromSec, end, t0, true);
+    refStart(t0, fromSec);                                                       // E7
     if (projClips().some(function (c) { return !C.isMidi(c) && state[c.s] !== "ok"; })) showToast(t("toast.missing"));
     tick();
     tickTimer = setInterval(tick, TICK_MS);
@@ -3220,6 +3226,7 @@
     if (p.loop && last.end < horizon) {
       p.passes.push(newPass(p.loop.a, p.loop.b, last.end));
       timeAt(trackNodes, last.end, p.loop.a);
+      refStart(last.end, p.loop.a);                                              // E7
       schedAuto(a, trackNodes, p.loop.a, p.loop.b, last.end, false);
     }
     p.passes.forEach(function (ps) {
@@ -3287,6 +3294,7 @@
   }
   function stopNodes() {
     clearInterval(tickTimer); tickTimer = null;
+    refStopSrc(0);
     if (BL && playing && playing.bl) BL.stop();
     cancelAnimationFrame(rafId); rafId = 0;
     if (playing) {
@@ -7258,7 +7266,7 @@
                                                              channelCount: 2, channelCountMode: "explicit", channelInterpretation: "speakers" });
         var mute = a.createGain(); mute.gain.value = 0;   // a worklet runs only while it reaches the output
         analyser.connect(n); n.connect(mute); mute.connect(a.destination);
-        n.port.onmessage = function (e) { if (e.data && typeof e.data === "object") { ld.live = e.data; ldShowLive(); } };
+        n.port.onmessage = function (e) { if (e.data && typeof e.data === "object") { ld.live = e.data; ldShowLive(); refMatch(); } };
         n.port.postMessage(playing ? "run" : "pause");
         ld.node = n;
         return n;
@@ -7360,6 +7368,7 @@
     });
     $("ld-refplay").hidden = !b;
     $("ld-refdrop").hidden = !b;
+    refPanel();                                                                  // E7
     ldVerdict();
   }
   function ldBusy(on) { ["ld-song", "ld-file", "ld-ref"].forEach(function (id) { $(id).disabled = on; }); }
@@ -7459,7 +7468,8 @@
       return;
     }
     renderMix(r, 48000).then(function (chans) {
-      ldAnalyse(chans, 48000, function (rep) { ldFinish(rep, function (x) { if (proj && proj.id === pid) { ld.cur = x; ld.curName = name; ld.curPid = pid; ld.curFrom = r.a; } }); });
+      var bands = bandsOfChans(chans, 48000);                                    // E7: the tonal balance
+      ldAnalyse(chans, 48000, function (rep) { ldFinish(rep, function (x) { if (proj && proj.id === pid) { x.bands = bands; ld.cur = x; ld.curName = name; ld.curPid = pid; ld.curFrom = r.a; } }); });
     }, function () { ldFinish(null); });
   }
   function ldDecodeFile(f, done) {
@@ -7485,7 +7495,13 @@
     pickFilesP(LD_ACCEPT).then(function (files) {
       var f = files && files[0];
       if (!f) return;
-      ldDecodeFile(f, function (rep, buf) { ldRefStop(); ldFinish(rep, function (x) { ld.ref = { rep: x, buf: buf, name: String(f.name).slice(0, 60) }; }); });
+      ldDecodeFile(f, function (rep, buf) {
+        ldRefStop();
+        ldFinish(rep, function (x) {
+          ld.ref = { rep: x, buf: buf, name: String(f.name).slice(0, 60), bands: bandsOf(buf) };
+          refKeep(f, buf, x);                                                    // E7: kept with the song
+        });
+      });
     });
   }
   // the reference plays at the song's loudness, past the master (it is not part of the mix)
@@ -7530,8 +7546,197 @@
     ldShowLive();
     ldReport();
     ldNode();
+    refToDialog();                                                               // E7
   }
   function closeLoudness() { ldRefStop(); hideDlg("loud-dlg"); }
+
+  // ---------- STUDIO-DAW E7: the reference track, in time with the song ----------
+  // The project's ref (core.js normRef) is a file on the orOS disk, never a
+  // track: it plays past the master and its meter, so no export, stem or
+  // measurement ever has it. While the song plays it runs alongside, silent;
+  // A/B (#ab-btn) silences the mix (abOut) and lets the reference be heard
+  // at the song's loudness: the song's measurement, or the live meter's
+  // integrated loudness while it plays, against the reference's own.
+  var rf = { buf: null, path: "", loading: null, loadPath: "", on: false, src: null, g: null };
+  function refOf() { return proj && proj.ref ? proj.ref : null; }
+  function bandsOfChans(chans, rate) {
+    if (!SM || !SM.Spectrum) return null;
+    try { var sp = new SM.Spectrum(rate); sp.push(chans, chans[0].length, 0); return sp.read().bands; } catch (e) { return null; }
+  }
+  function bandsOf(buf) {
+    var chans = [];
+    for (var c = 0; c < Math.min(2, buf.numberOfChannels); c++) chans.push(buf.getChannelData(c));
+    return bandsOfChans(chans, buf.sampleRate);
+  }
+  function refLoad() {
+    var r = refOf();
+    if (!r) return Promise.resolve(null);
+    if (rf.buf && rf.path === r.path) return Promise.resolve(rf.buf);
+    if (rf.loading && rf.loadPath === r.path) return rf.loading;
+    var fs = fsApi();
+    if (!fs) return Promise.resolve(null);
+    rf.loadPath = r.path;
+    rf.loading = Promise.resolve(fs.readBlob(r.path)).then(function (b) {
+      if (!b) throw new Error("nofile");
+      return b.arrayBuffer();
+    }).then(decode).then(function (buf) {
+      rf.loading = null;
+      if (!refOf() || refOf().path !== r.path) return null;
+      rf.buf = buf; rf.path = r.path;
+      return buf;
+    }, function () { rf.loading = null; showToast(t("rf.loadFail")); return null; });
+    return rf.loading;
+  }
+  function refSongI() {
+    if (ld.cur && proj && ld.curPid === proj.id && ldOk(ld.cur.i)) return ld.cur.i;
+    return ld.live && ldOk(ld.live.i) ? ld.live.i : null;
+  }
+  function refGainNow() { var r = refOf(); return r ? C.refGainDb(refSongI(), r.i) : 0; }
+  // the song's second that is scheduled at context time `when`
+  function schedSec(when) {
+    var p = playing;
+    if (!p) return playhead;
+    for (var i = p.passes.length - 1; i >= 0; i--) {
+      var ps = p.passes[i];
+      if (when >= ps.start) return ps.from + Math.min(when - ps.start, ps.to - ps.from);
+    }
+    return p.passes[0].from;
+  }
+  // the reference from the song's second `sec`, scheduled at `when` (heard,
+  // like the mix, after the effects' delay); the one before stops there
+  function refStart(when, sec) {
+    var a = actx, r = refOf();
+    refStopSrc(when);
+    if (!a || !r) return;
+    if (!rf.buf || rf.path !== r.path) {
+      if (rf.on) refLoad().then(function (buf) { if (buf && playing && rf.on && !rf.src) refRestart(); });
+      return;
+    }
+    var at = C.refAt(r, sec), wait = 0;
+    if (at < 0) { wait = -at; at = 0; }
+    if (at >= rf.buf.duration) return;
+    if (!rf.g) { rf.g = a.createGain(); rf.g.connect(a.destination); }
+    rf.g.gain.value = rf.on ? C.dbToGain(refGainNow()) : 0;
+    var s = a.createBufferSource();
+    s.buffer = rf.buf;
+    s.connect(rf.g);
+    s.start(Math.max(a.currentTime, when + fxLat + wait), at);
+    rf.src = s;
+  }
+  function refRestart() { if (playing && actx) { var w = actx.currentTime + 0.03; refStart(w, schedSec(w)); } }
+  function refStopSrc(when) {
+    var s = rf.src;
+    rf.src = null;
+    if (!s) return;
+    try { s.stop(when && actx ? Math.max(actx.currentTime, when + fxLat) : 0); } catch (e) {}
+    if (!when) { try { s.disconnect(); } catch (e) {} }
+  }
+  function refMatch() {
+    if (rf.on && rf.g && actx) rf.g.gain.setTargetAtTime(C.dbToGain(refGainNow()), actx.currentTime, 0.05);
+  }
+  function refSwitch(on) {
+    var r = refOf(), a = audio();
+    if (on && !r) return;
+    rf.on = !!on;
+    if (a && abOut) abOut.gain.setTargetAtTime(rf.on ? 0 : 1, a.currentTime, 0.01);
+    if (a && rf.g) rf.g.gain.setTargetAtTime(rf.on ? C.dbToGain(refGainNow()) : 0, a.currentTime, 0.01);
+    renderAb();
+    if (!rf.on) { live(t("rf.mix")); return; }
+    ldNode();
+    refLoad().then(function (buf) { if (buf && playing && !rf.src) refRestart(); });
+    var si = refSongI();
+    live(si == null || r.i == null ? t("rf.noMatch") : t("rf.heard", { name: r.name, n: numTxt(refGainNow(), 1) }));
+  }
+  function renderAb() {
+    var b = $("ab-btn");
+    if (!b) return;
+    var r = refOf();
+    if (!r && rf.on) { rf.on = false; if (actx && abOut) abOut.gain.value = 1; }
+    b.hidden = !r;
+    b.setAttribute("aria-pressed", rf.on ? "true" : "false");
+    b.classList.toggle("on", rf.on);
+    setLabel(b, t("rf.abHint") + (r ? ": " + r.name : ""));
+  }
+  // the picked reference: its file onto the orOS disk, kept with the song
+  function refKeep(f, buf, rep) {
+    var fs = fsApi();
+    if (!fs || !proj) { showToast(t("toast.noDisk")); return; }
+    var name = String(f.name).replace(/\.[^.]+$/, "").slice(0, 80), path = C.sourcePath(C.newId("r", Math.random), name, C.extOf(f.name, f.type));
+    var pid = proj.id, old = proj.ref ? proj.ref.path : "";
+    Promise.resolve(fs.writeBlob(path, f)).then(function () {
+      if (!proj || proj.id !== pid) return;
+      rf.buf = buf; rf.path = path;
+      if (ld.ref) ld.ref.path = path;
+      setProject({ ref: { path: path, name: name, dur: buf.duration, i: ldOk(rep.i) ? rep.i : undefined, off: proj.ref ? proj.ref.off : 0 } });
+      if (old && old !== path) refFileLater(old);
+      renderAb();
+      refPanel();
+      live(t("rf.saved"));
+    }, function () { showToast(t("toast.noDisk")); });
+  }
+  function refDrop() {
+    var r = refOf();
+    if (!r) return;
+    refSwitch(false);
+    refStopSrc(0);
+    setProject({ ref: undefined });
+    refFileLater(r.path);
+    renderAb();
+  }
+  // a reference's file leaves the disk once no song keeps it (after the undo window)
+  function refFileLater(path) {
+    setTimeout(function () {
+      if (data.projects.some(function (p) { return p.ref && p.ref.path === path; })) return;
+      var fs = fsApi();
+      if (fs && typeof fs.rm === "function") { try { Promise.resolve(fs.rm(path)).catch(function () {}); } catch (e) {} }
+    }, 60000);
+  }
+  // the loudness dialog shows the song's kept reference
+  function refToDialog() {
+    var r = refOf();
+    if (!r) { if (ld.ref && ld.ref.path) { ld.ref = null; ldReport(); } return; }
+    if (ld.ref && ld.ref.path === r.path) { refPanel(); return; }
+    refLoad().then(function (buf) {
+      if (!buf || !refOf() || refOf().path !== r.path || !$("loud-dlg").open) return;
+      ldBusy(true);
+      ldAnalyse([buf.getChannelData(0)].concat(buf.numberOfChannels > 1 ? [buf.getChannelData(1)] : []), buf.sampleRate, function (rep) {
+        ldFinish(rep, function (x) { ld.ref = { rep: x, buf: buf, name: r.name, path: r.path, bands: bandsOf(buf) }; });
+      });
+    });
+  }
+  // the offset field and the tonal balance of the song against the reference
+  function refPanel() {
+    var r = refOf(), box = $("ld-refbox");
+    box.hidden = !r;
+    if (r && document.activeElement !== $("ld-refoff")) $("ld-refoff").value = String(r.off || 0);
+    var a = ld.cur && ld.cur.bands ? C.tonalBalance(ld.cur.bands) : [], b = ld.ref && ld.ref.bands ? C.tonalBalance(ld.ref.bands) : [];
+    var cv = $("ld-tb"), show = a.length > 2 && b.length > 2;
+    $("ld-tbsec").hidden = !show;
+    if (!show) return;
+    var g = cv.getContext && cv.getContext("2d");
+    var w = cv.width = Math.max(240, Math.round(cv.clientWidth || 320)), h = cv.height = 120, css = getComputedStyle(document.documentElement);
+    var x = function (hz) { return (Math.log(hz / 40) / Math.log(16000 / 40)) * (w - 8) + 4; }, y = function (db) { return h / 2 - clamp(db, -15, 15) / 15 * (h / 2 - 6); };
+    if (g) {
+      g.clearRect(0, 0, w, h);
+      g.strokeStyle = css.getPropertyValue("--border").trim() || "#444"; g.lineWidth = 1;
+      [100, 1000, 10000].forEach(function (hz) { g.beginPath(); g.moveTo(x(hz), 0); g.lineTo(x(hz), h); g.stroke(); });
+      g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+      [[b, css.getPropertyValue("--text-dim").trim() || "#999", 2], [a, css.getPropertyValue("--accent").trim() || "#6d4aff", 2.5]].forEach(function (L) {
+        g.strokeStyle = L[1]; g.lineWidth = L[2]; g.beginPath();
+        L[0].forEach(function (q, k) { if (k) g.lineTo(x(q[0]), y(q[1])); else g.moveTo(x(q[0]), y(q[1])); });
+        g.stroke();
+      });
+    }
+    var part = function (lo, hi) {
+      var bb = {}, s = 0, n = 0;
+      b.forEach(function (q) { bb[q[0]] = q[1]; });
+      a.forEach(function (q) { if (q[0] >= lo && q[0] < hi && q[0] in bb) { s += q[1] - bb[q[0]]; n++; } });
+      return n ? numTxt(s / n, 1) : "–";
+    };
+    var line = t("rf.tbLine", { lo: part(40, 250), mid: part(250, 4000), hi: part(4000, 16001) });
+    $("ld-tbline").textContent = line;
+    cv.setAttribute("aria-label", line);
+  }
 
   // ---------- 9b. Separate vocals and instruments (stems.js, wave S2) ----------
   // Demucs on this device splits the source of the selected clip into
@@ -8802,6 +9007,7 @@
     var keep = {};
     C.LISTS.forEach(function (key) { keep[key] = key === "projects" ? [p] : C.ofProject(data, key, pid).map(function (x) { return Object.assign({}, x); }); });
     var paths = keep.sources.map(function (s) { return s.path; });
+    if (p.ref) paths.push(p.ref.path);                                           // E7
     var pep = window.StudioPodcast ? window.StudioPodcast.normEp(p.ep) : null;
     if (pep && pep.file) paths.push(pep.file, pep.file.replace(/\.mp3$/, ".vtt"));
     if (proj && proj.id === pid) openProject(null);
@@ -9425,7 +9631,15 @@
     $("ld-file").addEventListener("click", ldMeasureFile);
     $("ld-ref").addEventListener("click", ldPickRef);
     $("ld-refplay").addEventListener("click", ldRefPlay);
-    $("ld-refdrop").addEventListener("click", function () { ldRefStop(); ld.ref = null; $("ld-status").textContent = ""; ldReport(); });
+    $("ld-refdrop").addEventListener("click", function () { ldRefStop(); ld.ref = null; $("ld-status").textContent = ""; refDrop(); ldReport(); });
+    // E7: the reference in time with the song
+    $("ab-btn").addEventListener("click", function () { refSwitch(!rf.on); });
+    $("ld-refoff").addEventListener("change", function () {
+      var r = proj && proj.ref, v = parseFloat($("ld-refoff").value);
+      if (!r || !isFinite(v)) return;
+      setProject({ ref: Object.assign({}, r, { off: v }) });
+      refRestart();
+    });
     $("export-go").addEventListener("click", function () { doExport("file"); });
     $("export-stems").addEventListener("click", openSx);
     $("sx-go").addEventListener("click", goStems);

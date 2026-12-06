@@ -56,6 +56,7 @@
       <button type="button" id="metro-btn" class="chip" aria-pressed="false" data-i18n="btn.metro">Click</button>
       <button type="button" id="key-btn" class="chip" aria-haspopup="dialog"></button>
       <button type="button" id="mc-btn" class="chip" aria-haspopup="dialog" data-i18n="mc.btn">Macros</button>
+      <button type="button" id="ab-btn" class="chip" aria-pressed="false" data-i18n="rf.ab" hidden>A/B ref</button>
       <label class="tp-field"><span class="tp-lbl" data-i18n="snap.lbl">Snap</span>
         <select id="snap-in"></select></label>
       <button type="button" id="zoom-out" class="icon-btn small"></button>
@@ -836,6 +837,17 @@
       <button type="button" id="ld-ref" class="chip" data-i18n="ld.refPick">Choose a reference…</button>
       <button type="button" id="ld-refplay" class="chip" aria-pressed="false" data-i18n="ld.refPlay" hidden>Play it at the song's loudness</button>
       <button type="button" id="ld-refdrop" class="link-btn" data-i18n="ld.refDrop" hidden>Remove</button>
+    </div>
+    <!-- STUDIO-DAW E7: the song's kept reference: in time for A/B, and its tonal balance -->
+    <div id="ld-refbox" hidden>
+      <p class="hint small" data-i18n="rf.hint"></p>
+      <label class="field" for="ld-refoff" data-i18n="rf.offset">The reference's second at the song's start</label>
+      <input type="number" id="ld-refoff" step="0.01" inputmode="decimal">
+    </div>
+    <div id="ld-tbsec" hidden>
+      <h3 data-i18n="rf.tb">Tonal balance against the reference</h3>
+      <canvas id="ld-tb" class="ld-tb" role="img"></canvas>
+      <p id="ld-tbline" class="hint small"></p>
     </div>
   </dialog>
 
