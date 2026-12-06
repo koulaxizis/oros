@@ -262,6 +262,11 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - `Step input` (I): each note or chord you play on a MIDI keyboard or the on-screen keys goes in at the red line, which then moves one grid step; the arrows move it.
 - The lane under the notes shows velocity or a controller: mod wheel, volume, pan, expression, sustain, pitch bend, program change or any CC. Drag to draw it (one point per grid step); with `Erase`, [[Alt]] or the right button you clear what you pass over. A MIDI keyboard's controllers are recorded into the clip, and REAPER projects bring theirs. Controllers reach NULL instruments; the sustain pedal holds the notes of every sound.
 
+## Tuning
+- `Key` (next to the click) holds the song's key and scale; `Find the key` listens to the song and sets it. Pitch Correction and the Harmonizer take the key when you add them and follow it when it changes (unless you set theirs by hand).
+- A track's ⋮ menu: `Pitch correction` puts NULL Pitch Correction on the track, on the song's key; `Tuner` shows the note, cents and Hz of the track while the song plays, or of your input. The mixer has a ♪ tuner button on every strip.
+- Select an audio clip and press `Tune…`: its notes appear as blocks on a piano grid, with the pitch line through them. Drag a note up or down (Alt for cents), or use the arrow keys; `Snap to the key` puts notes on the key's nearest note; `Drift` pulls a note's wandering toward its pitch and `Vibrato` makes its wobble smaller or larger. `Play` hears it first, `Apply` makes a new file: the original stays, Undo goes back to it, and `Tune…` opens the notes again later. It works on one voice or one instrument playing one note at a time, and the voice keeps its colour.
+
 ## Keyboard shortcuts
 - [[Space]] play and pause, [[R]] record, [[L]] loop, [[K]] click, [[M]] marker at the playhead, [[Home]] back to the start. [[Space]] also plays while the effects window is open.
 - [[S]] split, [[D]] duplicate, [[Delete]] delete the selected clip, [[E]] or [[Enter]] edit the notes of a MIDI clip, [[Esc]] deselect.
@@ -293,7 +298,7 @@ Ask the Assistant to change your songs in words, such as "turn the vocals down 3
 - A MIDI clip has up to 2000 notes. The instruments are simple built-in synths and a synthesized drum kit; there are no sampled instruments or soundfonts.
 - While you play the keyboard live, you hear the sound without the track's effects; the recorded clip plays with them. The synth recorded as audio is also dry until the take plays. Only Sidechain Ducker takes a key input.
 - A MIDI file's tempo changes are not kept: Studio uses its first tempo. The built-in sounds play notes and the sustain pedal only; other controllers reach NULL instruments.
-- Loops are in 4/4. Audio clips do not stretch with the tempo; only MIDI clips follow it.
+- Loops are in 4/4. Audio clips stay where they are in time when the tempo changes, unless `Follow the tempo` is on in their Properties.
 - An older Studio on another device does not show MIDI clips, and when it saves an instrument track, the track plays as piano until its sound is chosen again. It plays a NULL Drum Machine track with the built-in drum kit, and when it saves the track the drawn `User` pattern is lost.
 - Automation has straight lines only, and the master has no lanes. An older Studio on another device drops lanes and sidechain choices when it saves that track.
 - The MP3 encoder is simple and has constant bitrate: at 128 kbit/s it sounds less clean than other encoders, so choose 192 or more for music (64–96 kbit/s is fine for speech).

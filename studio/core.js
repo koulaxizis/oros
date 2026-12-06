@@ -215,11 +215,11 @@
   }
   function keySet(list) { var o = {}; list.forEach(function (k) { o[k] = 1; }); return o; }
   var KNOWN = {
-    projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind", "tm", "rg", "fn"]),
+    projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind", "tm", "rg", "fn", "key"]),
     books: keySet(["id", "m", "name", "ch", "open", "close", "spec", "pub", "meta", "rt", "sample"]),
     tracks: keySet(["id", "m", "p", "name", "color", "vol", "pan", "mute", "solo", "ord", "fx", "inst", "smp", "auto", "br", "lv",
                     "bus", "par", "snd", "ph", "w", "rgb", "fn"]),
-    sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st"]),
+    sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn"]),
     clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
                    "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft"])
   };
@@ -663,6 +663,8 @@
     var rg = normRegions(x.rg);                    // markers stay project.mk (podcast.js normMarkers, an extra here)
     if (rg.length) o.rg = rg;
     fnOf(o, x);
+    var key = normKey(x.key);                       // D7
+    if (key) o.key = key;
     return keepExtras(o, x, KNOWN.projects);
   }
   // ---------- Books (Studio wave A2) ----------
@@ -782,10 +784,64 @@
   // separated from another source of the project (stems.js):
   // { of: source id, k: one of STEMS }. Kept so the Studio can tell
   // where a stem came from; written only when set.
-  var STEMS = ["vocals", "drums", "bass", "other", "inst", "voice"];
+  var STEMS = ["vocals", "drums", "bass", "other", "inst", "voice", "tuned"];   // D7: tuned (tunedsp.js)
   function normSt(x) {
     if (!x || typeof x !== "object" || !okId(x.of, "s") || STEMS.indexOf(x.k) < 0) return null;
     return { of: x.of, k: x.k };
+  }
+  // ---------- STUDIO-DAW D7: tuning ----------
+  // A tuned source's edits, so its notes can be changed again:
+  // [[a, b (seconds of the original), cents -2400..2400, drift 0..100, vibrato 0..200]]
+  var MAX_TN = 4000;
+  function normTn(x) {
+    if (!Array.isArray(x)) return [];
+    var out = [];
+    x.slice(0, MAX_TN).forEach(function (e) {
+      if (!Array.isArray(e) || !isNum(e[0]) || !isNum(e[1]) || !(e[1] > e[0])) return;
+      out.push([round(clamp(e[0], 0, MAX_SEC), 3), round(clamp(e[1], 0, MAX_SEC), 3), Math.round(clamp(isNum(e[2]) ? e[2] : 0, -2400, 2400)),
+                Math.round(clamp(isNum(e[3]) ? e[3] : 0, 0, 100)), Math.round(clamp(isNum(e[4]) ? e[4] : 100, 0, 200))]);
+    });
+    return out.sort(function (a, b) { return a[0] - b[0]; });
+  }
+  // The project's key: { k: 0 (C)..11, s: a scale of notes.js }
+  var KEY_SCALES = ["major", "minor", "harm", "dorian", "mixo", "penta", "mpenta", "blues"];
+  function normKey(x) {
+    if (!x || typeof x !== "object" || !isNum(x.k) || x.k !== Math.round(x.k) || x.k < 0 || x.k > 11 || KEY_SCALES.indexOf(x.s) < 0) return null;
+    return { k: x.k, s: x.s };
+  }
+  // NULL effects that tune to a key: the key's slider, the scale's slider
+  // and the scale's value there (no value: the effect has no such scale)
+  var KEYED_FX = {
+    pitch_correction: { k: 1, s: 2, v: { major: 1, minor: 2, harm: 3, penta: 4, mpenta: 5, blues: 6, dorian: 7, mixo: 8 }, none: 0 },
+    harmonizer: { k: 10, s: 11, v: { major: 0, minor: 1, dorian: 2, mixo: 3, harm: 4, penta: 5, mpenta: 6 } }
+  };
+  // a new effect's settings for the key: {} when it does not tune or there is no key
+  function keyParams(id, key) {
+    var f = KEYED_FX[id], o = {};
+    key = normKey(key);
+    if (!f || !key) return o;
+    o[f.k] = key.k;
+    if (f.v[key.s] != null) o[f.s] = f.v[key.s];
+    return o;
+  }
+  // The project's key moved from old to key: every tuning effect still on
+  // the old key (or, with no old key, on its defaults) follows. → the new
+  // chain, or the same array when nothing changed.
+  function followKey(items, old, key) {
+    key = normKey(key); old = normKey(old);
+    if (!key || !Array.isArray(items)) return items;
+    var changed = false, out = items.map(function (x) {
+      var f = KEYED_FX[x.id];
+      if (!f) return x;
+      var s = x.s || {}, k0 = isNum(s[f.k]) ? s[f.k] : 0, s0 = isNum(s[f.s]) ? s[f.s] : 0;
+      var was = old ? (k0 === old.k && (f.v[old.s] == null || s0 === f.v[old.s])) : (k0 === 0 && s0 === (f.none != null ? f.none : s0));
+      if (!was) return x;
+      var ns = Object.assign({}, s, keyParams(x.id, key));
+      if (JSON.stringify(ns) === JSON.stringify(s)) return x;
+      changed = true;
+      return Object.assign({}, x, { s: ns });
+    });
+    return changed ? out : items;
   }
   function normSource(x) {
     if (!x || typeof x !== "object" || !okId(x.id, "s") || !okM(x.m) || !okId(x.p, "p")) return null;
@@ -801,6 +857,7 @@
     if (lic) o.lic = lic;
     var st = normSt(x.st);
     if (st) o.st = st;
+    if (st && st.k === "tuned") { var tn = normTn(x.tn); if (tn.length) o.tn = tn; }
     return keepExtras(o, x, KNOWN.sources);
   }
   // The sounds a project's clips play that carry a licence card, in the
@@ -1547,7 +1604,9 @@
     PT_SHAPES: PT_SHAPES, shapeAt: shapeAt, thinPoints: thinPoints, recordInto: recordInto,
     // STUDIO-DAW D5
     MAX_CC: MAX_CC, CC_BEND: CC_BEND, CC_PROG: CC_PROG, ccRange: ccRange, normCc: normCc, ccAt: ccAt, ccBytes: ccBytes,
-    pedalSpans: pedalSpans, clipCc: clipCc
+    pedalSpans: pedalSpans, clipCc: clipCc,
+    // STUDIO-DAW D7
+    MAX_TN: MAX_TN, normTn: normTn, KEY_SCALES: KEY_SCALES, normKey: normKey, KEYED_FX: KEYED_FX, keyParams: keyParams, followKey: followKey
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioCore = api;

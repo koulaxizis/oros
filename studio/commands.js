@@ -76,7 +76,8 @@
     auto: { kind: "doc", args: sel(TSEL, { lane: { t: "str", max: 40, req: 1 }, points: { t: "str", max: 4000 }, clear: ONOFF, on: ONOFF }) },
     addtrack: { kind: "doc", args: { what: { t: "enum", v: ["audio", "midi"], def: "audio" }, title: { t: "str", max: S.MAX_NAME }, inst: oneOf([""].concat(INSTS)), c: { t: "color" } } },
     deltrack: { kind: "doc", args: sel(TSEL, {}) },
-    project: { kind: "doc", args: { bpm: n(S.MIN_BPM, S.MAX_BPM), sig: i(2, 7), vol: n(S.VOL_MIN, S.VOL_MAX), loop: ONOFF, bars: { t: "str", max: 20 } } },
+    project: { kind: "doc", args: { bpm: n(S.MIN_BPM, S.MAX_BPM), sig: i(2, 7), vol: n(S.VOL_MIN, S.VOL_MAX), loop: ONOFF, bars: { t: "str", max: 20 },
+      key: { t: "str", max: 20 } } },                 // D7: "A minor", "Eb major", "none"
     rename: { kind: "doc", args: { title: { t: "str", max: S.MAX_NAME, req: 1 } } },
     create: { kind: "new", args: { from: { t: "str", max: 500, req: 1 }, title: { t: "str", max: S.MAX_NAME } } },
     // GX-3: the project's mix as a file into out (nothing changes)
@@ -98,6 +99,7 @@
     "track: for the picked tracks vol (" + S.VOL_MIN + " to " + S.VOL_MAX + " dB, " + S.VOL_MIN + " = silent), pan (-100 left to 100 right), mute on|off, solo on|off, c (colour, the nearest of Studio's eight), title (new name), after (a track number, name or id, or start: the track moves below it)",
     "addtrack: a new track at the bottom, what audio|midi (an instrument track), title, inst " + INSTS.join("|") + " (the instrument of a midi track), c",
     "deltrack: delete the picked tracks and their clips (needs tracks or what)",
+    "project (D7): key \"<note> <scale>\" (e.g. \"A minor\", \"Eb major\"; scales major, minor, harm, dorian, mixo, penta, mpenta, blues) or \"none\": Pitch Correction and Harmonizer effects still on the old key follow it",
     "project: bpm (" + S.MIN_BPM + "-" + S.MAX_BPM + ", MIDI clips and audio clips with follow on keep their bars and beats, other audio stays in time), sig (beats in a bar, 2-7), vol (the master, dB), loop on|off, bars (the loop, e.g. \"5-8\" = bars 5 to 8)",
     "rename: the project's name becomes `title`",
     "create: open a .orosstudio file from Claude's folders, or a REAPER project (.rpp) where it lies in an orOS Drive folder (its media are read in place from that folder; the answer's report lists what came in differently), as a NEW project (only as the one command, with designs new): from (its /internal/ path, as files_upload, files_write or files_list gave it), title (the new project's name; the file's own name when empty). Nothing that exists changes, the user can undo it, and nothing is published",
@@ -117,6 +119,13 @@
   var PARAMS_RX = /^\s*\d{1,2}\s*=\s*-?\d+(\.\d+)?(\s*,\s*\d{1,2}\s*=\s*-?\d+(\.\d+)?)*\s*$/;
   var LANE_RX = /^(vol|pan|fx:\d{1,2}:\d{1,2})$/;
   var POINTS_RX = /^\s*b?\d+(\.\d+)?\s*=\s*-?\d+(\.\d+)?(\s*,\s*b?\d+(\.\d+)?\s*=\s*-?\d+(\.\d+)?)*\s*$/;
+  var KEY_RX = /^\s*(?:(none)|([A-G])\s*(#|b)?\s+(major|minor|harm|dorian|mixo|penta|mpenta|blues))\s*$/i;   // D7
+  var KEY_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, KEY_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+  function keyOf(txt) {
+    var m = KEY_RX.exec(txt);
+    if (!m || m[1]) return null;
+    return { k: (KEY_PC[m[2].toUpperCase()] + (m[3] === "#" ? 1 : m[3] === "b" ? 11 : 0)) % 12, s: m[4].toLowerCase() };
+  }
   var IDS_RX = /^[\s,a-z0-9]*$/, BARS_RX = /^\s*(\d{1,4})\s*(?:-\s*(\d{1,4}))?\s*$/;
   function given(v) { return v !== null && v !== undefined && v !== ""; }
   function picks(st) { return given(st.ids) || given(st.tracks) || given(st.what) || given(st.has); }
@@ -141,6 +150,7 @@
     Object.keys(def.args).forEach(function (k) { if (def.args[k].req && !given(raw[k])) bad.push(k + " is missing"); });
     if (typeof raw.ids === "string" && !IDS_RX.test(raw.ids)) bad.push("ids must be clip ids from read_in_app, comma separated");
     if (typeof raw.bars === "string" && raw.bars !== "" && !BARS_RX.test(raw.bars)) bad.push("bars must be like \"5-8\"");
+    if (typeof raw.key === "string" && raw.key !== "" && !KEY_RX.test(raw.key)) bad.push("key must be like \"A minor\", \"Eb major\" or \"none\" (scales major, minor, harm, dorian, mixo, penta, mpenta, blues)");
     var st = bad.length ? null : R.normStep(raw, wrap(raw.op));
     if (!st) return { err: raw.op + ": " + (bad.join("; ") || "not valid") };
     if (st.op === "remove" && !picks(st)) return { err: "remove: pick the clips with ids, tracks, what or has" };
@@ -157,7 +167,7 @@
     if (st.op === "auto" && !LANE_RX.test(st.lane)) return { err: "auto: lane must be vol, pan or fx:<slot>:<slider>" };
     if (st.op === "auto" && !given(st.points) && !st.clear && !st.on) return { err: "auto: give points, clear or on" };
     if (st.op === "auto" && typeof st.points === "string" && st.points !== "" && !POINTS_RX.test(st.points)) return { err: "auto: points must be like \"0=-6, 12.5=0\" or \"b5=-3\"" };
-    if (st.op === "project" && !given(st.bpm) && !given(st.sig) && !given(st.vol) && !st.loop && !given(st.bars)) return { err: "project: give bpm, sig, vol, loop or bars" };
+    if (st.op === "project" && !given(st.bpm) && !given(st.sig) && !given(st.vol) && !st.loop && !given(st.bars) && !given(st.key)) return { err: "project: give bpm, sig, vol, loop, bars or key" };
     return { step: st };
   }
   // A command list → { ok, steps } | { ok: false, err }
@@ -307,9 +317,17 @@
           if (!st.loop) pp.loop.on = true;
         }
         if (st.loop) pp.loop.on = st.loop === "on";
+        if (given(st.key)) { var nk = keyOf(st.key); if (nk) pp.key = nk; else delete pp.key; }
         if (pp.loop.on && !(pp.loop.b - pp.loop.a >= S.MIN_LEN)) { note(env, "noLoop"); pp.loop.on = false; }
         var np = S.normProject(Object.assign({}, pp, { m: p.m }));
         if (!np || JSON.stringify(np) === JSON.stringify(p)) return 0;
+        // D7: tuning effects still on the old key follow the new one (as Studio does)
+        if (JSON.stringify(np.key) !== JSON.stringify(p.key)) {
+          var fk = function (items) { return S.followKey(items, p.key, np.key); };
+          np.fx = fk(np.fx);
+          tracksOf(w).forEach(function (tr) { var nf = fk(tr.fx); if (nf !== tr.fx) put(w, "tracks", Object.assign({}, tr, { fx: nf }), now); });
+          w.data.clips.filter(function (c) { return c.p === w.pid && c.fx; }).forEach(function (c) { var nf = fk(c.fx); if (nf !== c.fx) put(w, "clips", Object.assign({}, c, { fx: nf }), now); });
+        }
         put(w, "projects", np, now);
         // a new tempo moves the MIDI clips with it (same bars and beats), as Studio does
         if (np.bpm !== p.bpm) {
@@ -663,6 +681,7 @@
     var w = { pid: p.id, data: dat }, trs = tracksOf(w), bar = S.barSec(p.bpm, p.sig), all = [];
     var o = { name: p.name, bpm: p.bpm, sig: p.sig, vol: p.vol, length: r3(S.projectEnd(dat.clips.filter(function (c) { return c.p === p.id; }))), barSecs: r3(bar), tracks: [], clips: [] };
     if (p.loop.on) o.loop = { from: r3(p.loop.a), to: r3(p.loop.b) };
+    if (p.key) o.key = KEY_NAMES[p.key.k] + " " + p.key.s;
     // a part of an audiobook: its book, its place there and the book's other parts
     var bk = p.bk && S.find(dat, "books", p.bk);
     if (bk) {

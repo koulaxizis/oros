@@ -467,7 +467,7 @@
     function addTo(key, id) {
       var items = chainOf(key);
       if (items.length >= maxOf(key)) { host.showToast(t("fx.max", { n: maxOf(key) })); return ""; }
-      var u = C.newId("f", Math.random), it = { u: u, id: id, on: true, s: {} };
+      var u = C.newId("f", Math.random), it = { u: u, id: id, on: true, s: host.keyParams ? host.keyParams(id) : {} };   // D7: on the project's key
       if (isMidiFx(id)) {                     // after the other MIDI effects, above the instrument
         var at = midiOf(items).length;
         setChain(key, items.slice(0, at).concat([it], items.slice(at)));

@@ -53,6 +53,7 @@
       <label class="tp-field"><span class="sr-only" data-i18n="f.sig">Beats in a bar</span>
         <select id="sig-in"></select></label>
       <button type="button" id="metro-btn" class="chip" aria-pressed="false" data-i18n="btn.metro">Click</button>
+      <button type="button" id="key-btn" class="chip" aria-haspopup="dialog"></button>
       <label class="tp-field"><span class="tp-lbl" data-i18n="snap.lbl">Snap</span>
         <select id="snap-in"></select></label>
       <button type="button" id="zoom-out" class="icon-btn small"></button>
@@ -102,6 +103,7 @@
     <button type="button" id="stems-btn" class="chip" aria-haspopup="dialog" data-i18n="stm.btn" hidden>Separate…</button>
     <button type="button" id="vc-btn" class="chip" aria-haspopup="dialog" data-i18n="vc.btn" hidden>Clean voice…</button>
     <button type="button" id="tm-btn" class="chip" aria-haspopup="dialog" data-i18n="tm.btn" hidden>To MIDI…</button>
+    <button type="button" id="tune-btn" class="chip" aria-haspopup="dialog" data-i18n="tu.btn" hidden>Tune…</button>
     <label class="cb-field"><span data-i18n="f.gain">Gain</span>
       <input type="range" id="gain-in" min="-24" max="12" step="0.5"><output id="gain-out"></output></label>
     <label class="cb-field" id="fi-field"><span data-i18n="f.fadeIn">Fade in</span>
@@ -420,6 +422,8 @@
       <button type="button" id="track-fx" class="chip" aria-haspopup="dialog" data-i18n="fx.open">Effects</button>
       <button type="button" id="track-auto" class="chip" data-i18n="au.show">Automation</button>
       <button type="button" id="track-br" class="chip" aria-haspopup="dialog" data-i18n="br.btn">Plugin on this computer</button>
+      <button type="button" id="track-pc" class="chip" data-i18n="tu.pc">Pitch correction</button>
+      <button type="button" id="track-tuner" class="chip" aria-haspopup="dialog" data-i18n="tu.tuner">Tuner</button>
     </div>
     <div id="track-inst-sec" hidden>
       <label class="field" for="track-inst" data-i18n="mi.inst">Instrument</label>
@@ -444,6 +448,64 @@
       <button type="button" id="track-up" class="chip" data-i18n="btn.up">Move up</button>
       <button type="button" id="track-down" class="chip" data-i18n="btn.down">Move down</button>
       <button type="button" id="track-del" class="chip danger" data-i18n="btn.delTrack">Delete track</button>
+    </div>
+  </dialog>
+
+  <!-- The project's key and the tuner (STUDIO-DAW D7, tune.js) -->
+  <dialog id="key-dlg" aria-labelledby="key-title">
+    <h2 id="key-title" data-i18n="tu.keyTitle">Key</h2>
+    <div class="it-row">
+      <select id="key-k" data-i18n-aria="tu.keyNote"></select>
+      <select id="key-s" data-i18n-aria="tu.keyScale"></select>
+    </div>
+    <p class="hint small" data-i18n="tu.keyHint"></p>
+    <div class="dlg-actions spread">
+      <button type="button" id="key-detect" class="chip" data-i18n="tu.detect">Find the key</button>
+      <button type="button" id="key-tuner" class="chip" aria-haspopup="dialog" data-i18n="tu.tuner">Tuner</button>
+    </div>
+    <p id="key-status" class="hint small" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button type="button" id="key-close" class="chip primary" data-i18n="btn.close">Close</button>
+    </div>
+  </dialog>
+  <dialog id="tuner-dlg" class="float" aria-labelledby="tuner-title">
+    <h2 id="tuner-title" data-i18n="tu.tuner">Tuner</h2>
+    <label class="field" for="tuner-src" data-i18n="tu.listen">Listen to</label>
+    <select id="tuner-src"></select>
+    <div class="tuner-face" aria-live="polite">
+      <span id="tuner-note" class="tuner-note">–</span>
+      <span id="tuner-cents" class="tuner-cents"></span>
+    </div>
+    <canvas id="tuner-cv" width="300" height="40" aria-hidden="true"></canvas>
+    <p id="tuner-hz" class="hint small"></p>
+    <label class="field" for="tuner-a4" data-i18n="tu.a4">Reference A4 (Hz)</label>
+    <input type="number" id="tuner-a4" min="415" max="466" step="1" inputmode="numeric">
+    <p id="tuner-hint" class="hint small"></p>
+    <div class="dlg-actions">
+      <button type="button" id="tuner-close" class="chip primary" data-i18n="btn.close">Close</button>
+    </div>
+  </dialog>
+  <dialog id="tune-dlg" class="full" aria-labelledby="tune-title">
+    <div class="dlg-head">
+      <h2 id="tune-title"></h2>
+      <span class="spacer"></span>
+      <button type="button" id="tune-close" class="icon-btn"></button>
+    </div>
+    <div class="tune-bar">
+      <button type="button" id="tune-play" class="chip" data-i18n="tu.play">Play</button>
+      <button type="button" id="tune-snap" class="chip" data-i18n="tu.snap">Snap to the key</button>
+      <button type="button" id="tune-reset" class="chip" data-i18n="tu.reset">Reset</button>
+      <label class="tune-sl"><span data-i18n="tu.drift">Drift</span> <input type="range" id="tune-drift" min="0" max="100" step="1"></label>
+      <label class="tune-sl"><span data-i18n="tu.vib">Vibrato</span> <input type="range" id="tune-vib" min="0" max="200" step="1"></label>
+      <span id="tune-key" class="hint small"></span>
+    </div>
+    <p id="tune-status" class="hint small" aria-live="polite" hidden></p>
+    <div id="tune-scroll"><canvas id="tune-cv" tabindex="0" data-i18n-aria="tu.grid"></canvas></div>
+    <p id="tune-sel" class="hint small" aria-live="polite"></p>
+    <p class="hint small" data-i18n="tu.how"></p>
+    <div class="dlg-actions">
+      <button type="button" id="tune-cancel" class="chip" data-i18n="btn.cancel">Cancel</button>
+      <button type="button" id="tune-apply" class="chip primary" data-i18n="tu.apply">Apply</button>
     </div>
   </dialog>
 

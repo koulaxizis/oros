@@ -96,6 +96,7 @@
       "ed.rip": "Ripple editing", "ed.ripOff": "Off", "ed.ripTrack": "This track", "ed.ripAll": "All tracks",
       "ed.keys": "Keys: S split (Shift+S at the time selection), G group, U ungroup, F fade in to the cursor, Shift+F fade out from it, N snap on or off, arrows nudge, Ctrl+click adds a clip, Ctrl+drag copies, Alt+drag slips the sound inside a clip, Delete with no clip removes the time selection, Ctrl+M the mixer.",
       "it.rate": "Playrate", "it.pp": "Preserve pitch", "it.st": "Pitch (semitones)", "it.lp": "Loop the source", "it.rv": "Reverse", "it.fm": "Keep formants (voices)", "it.ft": "Follow the tempo",
+      "tu.btn": "Tune…", "tu.title": "Tune: {name}", "tu.play": "Play", "tu.stop": "Stop", "tu.snap": "Snap to the key", "tu.reset": "Reset", "tu.drift": "Drift", "tu.vib": "Vibrato", "tu.apply": "Apply", "tu.grid": "The clip's notes: arrow keys pick and move them", "tu.how": "Drag a note up or down (it snaps to semitones; hold Alt for cents). Left and right arrows pick a note, up and down move it a semitone (Shift: 10 cents), S snaps it to the key, 0 puts it back. Drift pulls the note's wandering toward its pitch; Vibrato makes its wobble smaller or larger. Apply makes a new file: the original stays, and Tune opens it again later.", "tu.reading": "Listening to the notes…", "tu.none": "No notes were found in this clip. Tune works on one voice or one instrument playing one note at a time.", "tu.fail": "That did not work. Try again.", "tu.making": "Making the tuned sound…", "tu.done": "The clip plays the tuned sound. Undo puts the original back.", "tu.noSound": "The clip's sound is not here yet.", "tu.count": "{n} notes. Click one, or use the arrow keys.", "tu.selN": "{n} notes picked", "tu.sel1": "Note {i} of {n}: {from} → {to}", "tu.keyIs": "Key: {key}", "tu.noKey": "No key set (Snap goes to the nearest semitone)", "tu.suffix": "(tuned)", "tu.keyBtn": "Key", "tu.keyTitle": "Key", "tu.keyNote": "Key note", "tu.keyScale": "Scale", "tu.noKeyShort": "None", "tu.keyHint": "The song's key: Pitch Correction and the Harmonizer follow it, and Tune snaps to it.", "tu.detect": "Find the key", "tu.finding": "Listening to the song…", "tu.found": "The song is in {key}.", "tu.foundWeak": "Most likely {key}, but not clearly. Check it by ear.", "tu.noFound": "No key could be heard.", "tu.short": "The song is too short to find its key.", "tu.tuner": "Tuner", "tu.listen": "Listen to", "tu.input": "The input (microphone or sound card)", "tu.a4": "Reference A4 (Hz)", "tu.inputHint": "Play or sing one note.", "tu.trackHint": "The track is heard while the song plays.", "tu.pc": "Pitch correction", "tu.pcAudio": "Pitch correction is for voices and audio tracks.", "tu.pcNoKey": "Set the song's key (the Key button) and Pitch Correction follows it.",
       "mx.title": "Mixer", "mx.dock": "Under the tracks", "mx.full": "Full window", "mx.out": "Plays to", "mx.folder": "Folder", "mx.folderL": "Folder (other tracks can play into it)",
       "mx.noMove": "That effect cannot move there (MIDI effects, the instrument and audio effects keep their order)",
       "mx.send": "Send", "mx.pre": "Pre", "mx.post": "Post", "mx.preL": "Send before the fader", "mx.sendDel": "Remove the send", "mx.sendAdd": "Add a send",
@@ -494,6 +495,7 @@
       "ed.rip": "Μετακίνηση των επόμενων (ripple)", "ed.ripOff": "Όχι", "ed.ripTrack": "Σε αυτό το κανάλι", "ed.ripAll": "Σε όλα τα κανάλια",
       "ed.keys": "Πλήκτρα: S κόψιμο (Shift+S στα άκρα του χρονικού διαστήματος), G ομάδα, U διάλυση ομάδας, F σβήσιμο αρχής ως τον δείκτη, Shift+F σβήσιμο τέλους από τον δείκτη, N κούμπωμα ναι ή όχι, βέλη μικρή μετακίνηση, Ctrl+κλικ προσθέτει clip, Ctrl+σύρσιμο αντιγράφει, Alt+σύρσιμο μετακινεί τον ήχο μέσα στο clip, Delete χωρίς clip σβήνει το χρονικό διάστημα, Ctrl+M η κονσόλα μίξης.",
       "it.rate": "Ταχύτητα", "it.pp": "Να μένει ο τόνος", "it.st": "Τόνος (ημιτόνια)", "it.lp": "Επανάληψη του αρχείου", "it.rv": "Ανάποδα", "it.fm": "Να μένει η χροιά (φωνές)", "it.ft": "Ακολουθεί το tempo",
+      "tu.btn": "Κούρδισμα…", "tu.title": "Κούρδισμα: {name}", "tu.play": "Αναπαραγωγή", "tu.stop": "Στοπ", "tu.snap": "Στην κλίμακα", "tu.reset": "Επαναφορά", "tu.drift": "Ολίσθηση", "tu.vib": "Βιμπράτο", "tu.apply": "Εφαρμογή", "tu.grid": "Οι νότες του clip: τα βελάκια τις διαλέγουν και τις μετακινούν", "tu.how": "Σύρε μια νότα πάνω ή κάτω (πάει ανά ημιτόνιο· με το Alt ανά cent). Τα βελάκια αριστερά και δεξιά διαλέγουν νότα, πάνω και κάτω τη μετακινούν ένα ημιτόνιο (Shift: 10 cents), το S τη φέρνει στην κλίμακα, το 0 την επαναφέρει. Η Ολίσθηση τραβά το πλανάρισμα της νότας προς τον τόνο της· το Βιμπράτο κάνει το κυμάτισμά της μικρότερο ή μεγαλύτερο. Η Εφαρμογή φτιάχνει νέο αρχείο: το αρχικό μένει, και το Κούρδισμα το ξανανοίγει αργότερα.", "tu.reading": "Ακούω τις νότες…", "tu.none": "Δεν βρέθηκαν νότες σε αυτό το clip. Το Κούρδισμα δουλεύει σε μία φωνή ή ένα όργανο που παίζει μία νότα τη φορά.", "tu.fail": "Δεν έγινε. Δοκίμασε ξανά.", "tu.making": "Φτιάχνω τον κουρδισμένο ήχο…", "tu.done": "Το clip παίζει τον κουρδισμένο ήχο. Η Αναίρεση φέρνει πίσω τον αρχικό.", "tu.noSound": "Ο ήχος του clip δεν είναι ακόμη εδώ.", "tu.count": "{n} νότες. Πάτησε μία ή χρησιμοποίησε τα βελάκια.", "tu.selN": "{n} νότες επιλεγμένες", "tu.sel1": "Νότα {i} από {n}: {from} → {to}", "tu.keyIs": "Κλίμακα: {key}", "tu.noKey": "Δεν έχει οριστεί τονικότητα (το «Στην κλίμακα» πάει στο πλησιέστερο ημιτόνιο)", "tu.suffix": "(κουρδισμένο)", "tu.keyBtn": "Τονικότητα", "tu.keyTitle": "Τονικότητα", "tu.keyNote": "Τονική", "tu.keyScale": "Κλίμακα", "tu.noKeyShort": "Καμία", "tu.keyHint": "Η τονικότητα του τραγουδιού: το Pitch Correction και ο Harmonizer την ακολουθούν, και το Κούρδισμα πάει σε αυτή.", "tu.detect": "Βρες την τονικότητα", "tu.finding": "Ακούω το τραγούδι…", "tu.found": "Το τραγούδι είναι σε {key}.", "tu.foundWeak": "Μάλλον {key}, αλλά όχι καθαρά. Έλεγξέ το με το αυτί.", "tu.noFound": "Δεν ακούστηκε τονικότητα.", "tu.short": "Το τραγούδι είναι πολύ μικρό για να βρεθεί η τονικότητά του.", "tu.tuner": "Κουρδιστήρι", "tu.listen": "Άκου", "tu.input": "Την είσοδο (μικρόφωνο ή κάρτα ήχου)", "tu.a4": "Αναφορά Λα4 (Hz)", "tu.inputHint": "Παίξε ή τραγούδησε μία νότα.", "tu.trackHint": "Το κανάλι ακούγεται όσο παίζει το τραγούδι.", "tu.pc": "Διόρθωση τόνου", "tu.pcAudio": "Η διόρθωση τόνου είναι για φωνές και κανάλια ήχου.", "tu.pcNoKey": "Όρισε την τονικότητα του τραγουδιού (το κουμπί Τονικότητα) και το Pitch Correction την ακολουθεί.",
       "mx.title": "Κονσόλα μίξης", "mx.dock": "Κάτω από τα κανάλια", "mx.full": "Όλο το παράθυρο", "mx.out": "Παίζει προς", "mx.folder": "Φάκελος", "mx.folderL": "Φάκελος (άλλα κανάλια παίζουν μέσα του)",
       "mx.noMove": "Αυτό το εφέ δεν μπορεί να πάει εκεί (τα εφέ MIDI, το όργανο και τα εφέ ήχου κρατούν τη σειρά τους)",
       "mx.send": "Αποστολή", "mx.pre": "Πριν", "mx.post": "Μετά", "mx.preL": "Αποστολή πριν από το fader", "mx.sendDel": "Αφαίρεση της αποστολής", "mx.sendAdd": "Νέα αποστολή",
@@ -1071,7 +1073,8 @@
       ldT: typeof p.ldT === "string" && /^[a-z]{1,12}$/.test(p.ldT) ? p.ldT : "",
       bkKbps: [192, 256, 320].indexOf(p.bkKbps) >= 0 ? p.bkKbps : 192,
       bkAac: [64, 96, 128].indexOf(p.bkAac) >= 0 ? p.bkAac : 64,
-      stemParts: p.stemParts === 2 ? 2 : 4
+      stemParts: p.stemParts === 2 ? 2 : 4,
+      a4: int(p.a4, 415, 466, 440)                  // STUDIO-DAW D7: the tuner's A4
     };
   }
   function fxIds(v, n) { return Array.isArray(v) ? v.filter(function (x) { return typeof x === "string" && C.FX_ID_RE.test(x); }).slice(0, n) : []; }
@@ -1306,10 +1309,18 @@
   function setProject(fields, opts) {
     if (!ensureProject()) return;
     edit(function () {
-      var old = proj.bpm;
+      var old = proj.bpm, oldKey = proj.key;
       put("projects", Object.assign({}, proj, fields));
       if (fields.bpm && proj.bpm !== old) retimeMidi(old / proj.bpm);
+      if ("key" in fields && JSON.stringify(proj.key) !== JSON.stringify(oldKey)) followKey(oldKey, proj.key);
     }, opts);
+  }
+  // D7: tuning effects still on the old key follow the project's new one
+  function followKey(oldKey, key) {
+    var f = function (items) { return C.followKey(items, oldKey, key); }, mf = f(proj.fx);
+    if (mf !== proj.fx) put("projects", Object.assign({}, proj, { fx: mf }));
+    tracks().forEach(function (tr) { var n = f(tr.fx); if (n !== tr.fx) put("tracks", Object.assign({}, tr, { fx: n })); });
+    projClips().forEach(function (c) { if (!c.fx) return; var n = f(c.fx); if (n !== c.fx) put("clips", Object.assign({}, c, { fx: n })); });
   }
   function retimeMidi(r) {
     projClips().forEach(function (c) {
@@ -1558,6 +1569,10 @@
     var lb = $("loop-btn"), lon = !!(proj && proj.loop.on);
     lb.setAttribute("aria-pressed", lon ? "true" : "false");
     lb.classList.toggle("on", lon);
+    var kb = $("key-btn"), pk = proj && proj.key;
+    kb.textContent = pk ? keyName(pk) : t("tu.keyBtn");
+    kb.classList.toggle("on", !!pk);
+    setLabel(kb, t("tu.keyTitle") + ": " + (pk ? keyName(pk) : t("tu.noKeyShort")));
     var mb = $("metro-btn");
     mb.setAttribute("aria-pressed", prefs.metro ? "true" : "false");
     mb.classList.toggle("on", prefs.metro);
@@ -1834,6 +1849,7 @@
     $("stems-btn").hidden = midi || !fsApi();
     $("vc-btn").hidden = midi || !fsApi();
     $("tm-btn").hidden = midi;
+    $("tune-btn").hidden = midi || !fsApi();
     $("fi-field").hidden = midi;
     $("fo-field").hidden = midi;
     var gi = $("gain-in"), fi = $("fi-in"), fo = $("fo-in");
@@ -2528,7 +2544,7 @@
       var shift = (max - pl.path[tr.id]) / sr, up = rt.par[tr.id] ? pl.path[rt.par[tr.id]] : 0;
       var chain = FX.insert(a, tr.id, tr.fx, tap, offline, tr.auto, extraFor ? extraFor(tr, shift) : null), meter = null;
       if (!offline && a.createAnalyser) {             // the track's level, for Studio Remote
-        meter = a.createAnalyser(); meter.fftSize = 512;
+        meter = a.createAnalyser(); meter.fftSize = 2048;   // D7: long enough for the tuner's low notes
         (pn || wd).connect(meter);
       }
       // not a DelayNode: Chromium drops a DelayNode's tail once its source has ended
@@ -4176,7 +4192,7 @@
         armed: function () { return prefs.arm; }, arm: armTrack,
         selTrack: function () { return selTrack; }, selectTrack: function (id) { selTrack = id; renderRows(); },
         meter: function (id) { var n = trackNodes[id]; return n ? n.meter : null; }, masterMeter: function () { return analyser; },
-        isPlaying: function () { return !!playing; },
+        isPlaying: function () { return !!playing; }, tuner: openTuner,
         pref: function (k, v) { if (v === undefined) return prefs[k]; prefs[k] = v; savePrefs(); return v; },
         pressed: function (on) { $("mix-btn").classList.toggle("on", on); $("mix-btn").setAttribute("aria-pressed", on ? "true" : "false"); },
         layout: function () { if (proj) renderLanes(); }
@@ -4185,9 +4201,123 @@
     }, function () { showToast(t("mx.noLoad")); });
   }
 
+  // ---------- Tuning (tune.js, tunedsp.js, STUDIO-DAW D7) ----------
+  var SCALE_KEY = { major: "pr.sc.major", minor: "pr.sc.minor", harm: "pr.sc.harm", dorian: "pr.sc.dorian", mixo: "pr.sc.mixo",
+                    penta: "pr.sc.penta", mpenta: "pr.sc.mpenta", blues: "pr.sc.blues" };
+  var KEY_NOTES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+  function keyName(k) { return KEY_NOTES[k.k] + " " + t(SCALE_KEY[k.s]); }
+  var Tune = null;
+  function tuneApi() {
+    if (Tune) return Promise.resolve(Tune);
+    return lazyScript("tunedsp.js", "StudioTuneDsp").then(function () { return lazyScript("tune.js", "StudioTune"); }).then(function (make) {
+      if (Tune) return Tune;
+      Tune = make({
+        t: t, el: el, showToast: showToast, showDlg: showDlg, hideDlg: hideDlg,
+        key: function () { return proj ? proj.key || null : null; },
+        scale: function (s) { return window.StudioNotes ? window.StudioNotes.SCALES[s] || null : null; },
+        scaleName: function (s) { return t(SCALE_KEY[s]); },
+        clip: function (id) { return C.find(data, "clips", id); }, source: function (id) { return C.find(data, "sources", id); },
+        clipName: clipName, buffer: tuneBuffer, audio: audio,
+        tracks: function () { return tracks().map(function (tr) { return { id: tr.id, name: tr.name }; }); },
+        meter: function (id) { var n = trackNodes[id]; return n ? n.meter : null; },
+        pref: function (k, v) { if (v === undefined) return prefs[k]; prefs[k] = v; savePrefs(); return v; },
+        applyTune: applyTune
+      });
+      return Tune;
+    });
+  }
+  // the decoded sound of a source (loaded now when it is not yet)
+  function tuneBuffer(sid) {
+    if (buffers[sid]) return Promise.resolve(buffers[sid]);
+    return Promise.resolve(loadProjectAudio()).then(function () { return buffers[sid] || null; });
+  }
+  function openTune() {
+    var c = selectedClip();
+    if (!c || C.isMidi(c)) return;
+    tuneApi().then(function (T) { T.open(c.id); }, function () { showToast(t("mx.noLoad")); });
+  }
+  function openTuner(tid) { tuneApi().then(function (T) { T.tuner(tid || ""); }, function () { showToast(t("mx.noLoad")); }); }
+  // Apply in the Tune view: the rendered sound becomes a new file next to
+  // the original (st: { of, k: "tuned" }, tn: the edits) and the clip plays
+  // it; no edits put the original back. One undo step.
+  function applyTune(cid, orig, chans, sr, eds) {
+    var c = C.find(data, "clips", cid);
+    if (!c) return Promise.resolve();
+    if (!chans) {
+      if (c.s !== orig.id) edit(function () { put("clips", Object.assign({}, c, { s: orig.id })); });
+      return Promise.resolve();
+    }
+    var a = audio();
+    if (!a) return Promise.reject(new Error("noaudio"));
+    var buf = a.createBuffer(chans.length, chans[0].length, sr);
+    chans.forEach(function (x, i) { buf.copyToChannel(x, i); });
+    var name = String(orig.name || "").slice(0, 60) + " " + t("tu.suffix"), before = snapshot();
+    busy(t("tu.making"));
+    return takeBlob(chans, sr).then(function (tk) { return addSource(name, tk.ext, tk.blob, buf); }).then(function (src) {
+      busy(null);
+      put("sources", C.normSource(Object.assign({}, src, { st: { of: orig.id, k: "tuned" }, tn: eds })));
+      var cc = C.find(data, "clips", cid);
+      if (cc) put("clips", Object.assign({}, cc, { s: src.id }));
+      undoStack.push(before); redoStack = [];
+      changed();
+      showToast(t("tu.done"));
+    }, function (e) { busy(null); showToast(e && e.message === "nodisk" ? t("toast.noDisk") : t("tu.fail")); throw e; });
+  }
+  // The key dialog: the key and scale, found from the song, the tuner
+  function openKey() {
+    if (!ensureProject()) return;
+    var ks = $("key-k"), ss = $("key-s");
+    if (!ks.options.length) {
+      KEY_NOTES.forEach(function (n, i) { var o = el("option", "", n); o.value = String(i); ks.appendChild(o); });
+      var none = el("option", "", t("tu.noKeyShort")); none.value = ""; ss.appendChild(none);
+      C.KEY_SCALES.forEach(function (x) { var o = el("option", "", t(SCALE_KEY[x])); o.value = x; ss.appendChild(o); });
+    }
+    renderKey();
+    $("key-status").textContent = "";
+    showDlg("key-dlg");
+  }
+  function renderKey() {
+    var k = proj && proj.key;
+    $("key-k").value = String(k ? k.k : 0);
+    $("key-s").value = k ? k.s : "";
+    $("key-k").disabled = !k;
+  }
+  function setKeyFromDlg() {
+    var s = $("key-s").value, k = parseInt($("key-k").value, 10) || 0;
+    setProject({ key: s ? { k: k, s: s } : undefined });
+    renderKey(); renderTransport();
+  }
+  // the key of the whole song (its first 10 minutes): the mix at 22.05 kHz, its chroma, the best profile
+  function detectKey() {
+    var end = Math.min(songLen(), 600);
+    if (end < 2) { $("key-status").textContent = t("tu.short"); return; }
+    $("key-detect").disabled = true;
+    $("key-status").textContent = t("tu.finding");
+    var pid = proj.id;
+    renderMix({ a: 0, b: end }, 22050).then(function (ch) {
+      var mono = new Float32Array(ch[0].length);
+      for (var i = 0; i < mono.length; i++) mono[i] = 0.5 * (ch[0][i] + ch[1][i]);
+      return tuneApi().then(function (T) { return T.key(mono, 22050); });
+    }).then(function (k) {
+      $("key-detect").disabled = false;
+      if (!proj || proj.id !== pid) return;
+      if (!k) { $("key-status").textContent = t("tu.noFound"); return; }
+      setProject({ key: { k: k.k, s: k.s } });
+      renderKey(); renderTransport();
+      $("key-status").textContent = t(k.r >= 0.6 ? "tu.found" : "tu.foundWeak", { key: keyName(k) });
+    }, function () { $("key-detect").disabled = false; $("key-status").textContent = t("tu.fail"); });
+  }
+  // a Pitch Correction at the top of the track's audio effects, on the project's key
+  function addPitchCorrection(tid) {
+    var tr = C.find(data, "tracks", tid);
+    if (!tr) return;
+    if (isInst(tr)) { showToast(t("tu.pcAudio")); return; }
+    if (addFxTo(tid, "pitch_correction")) { if (!proj.key) showToast(t("tu.pcNoKey")); FX.open(tid); }
+  }
+
   // ---------- The effects browser (fxbrowser.js, STUDIO-DAW D3) ----------
   var FxB = null;
-  function keyName(key) {
+  function chainName(key) {
     if (key === "master") return t("f.master");
     if (/^kc/.test(key)) { var c = C.find(data, "clips", key.slice(1)); return c ? clipName(c) : ""; }
     var tr = C.find(data, "tracks", key);
@@ -4203,7 +4333,7 @@
     if (FX.chainOf(key).length >= FX.maxOf(key)) { showToast(t("fx.max", { n: FX.maxOf(key) })); return false; }
     var u = FX.addTo(key, id);
     if (!u) return false;
-    showToast(t("fxb.added", { fx: FX.nameOf(id), to: keyName(key) }));
+    showToast(t("fxb.added", { fx: FX.nameOf(id), to: chainName(key) }));
     return true;
   }
   function toggleFxBrowser() {
@@ -7504,7 +7634,7 @@
     }, true);
     document.addEventListener("keydown", function (e) {
       if (e.target && e.target.closest && e.target.closest("#pr-dlg.dock")) return;   // the docked piano roll has its own keys
-      var dlg = document.querySelector("dialog[open]:not(.dock)");
+      var dlg = document.querySelector("dialog[open]:not(.dock):not(.float)");      // D7: the tuner floats over the song
       if (dlg && dlg.id === "fx-dlg" && e.key === " " && !e.defaultPrevented && !typing(e) &&
           !(e.target && /^(BUTTON|SELECT|SUMMARY|INPUT)$/.test(e.target.tagName))) { e.preventDefault(); togglePlay(); return; }
       if (e.defaultPrevented || typing(e) || e.altKey || dlg) return;
@@ -7638,7 +7768,8 @@
                  ["loop-btn", "loop", "btn.loop"], ["zoom-in", "zin", "btn.zoomIn"], ["zoom-out", "zout", "btn.zoomOut"],
                  ["clip-close", "close", "btn.close"], ["proj-close", "close", "btn.close"], ["track-close", "close", "btn.close"],
                  ["export-close", "close", "btn.close"], ["more-close", "close", "btn.close"], ["fx-close", "close", "btn.close"], ["loud-close", "close", "btn.close"], ["book-close", "close", "btn.close"],
-                 ["add-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"]];
+                 ["add-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
+                 ["tune-close", "close", "btn.close"]];
     icons.forEach(function (x) { $(x[0]).innerHTML = ICON[x[1]]; setLabel($(x[0]), t(x[2])); });
     var sig = $("sig-in");
     C.SIGS.forEach(function (n) { var o = el("option", "", t("sig.n", { n: n })); o.value = String(n); sig.appendChild(o); });
@@ -7909,6 +8040,16 @@
     $("vc-dlg").addEventListener("cancel", function (e) { if (vc.ctrl) e.preventDefault(); });
     $("vc-dlg").addEventListener("close", function () { if (vc.audio) vc.audio.pause(); });
     $("tm-btn").addEventListener("click", function () { openToMidi("clip"); });
+    // STUDIO-DAW D7
+    $("tune-btn").addEventListener("click", openTune);
+    $("key-btn").addEventListener("click", openKey);
+    $("key-k").addEventListener("change", setKeyFromDlg);
+    $("key-s").addEventListener("change", setKeyFromDlg);
+    $("key-detect").addEventListener("click", detectKey);
+    $("key-tuner").addEventListener("click", function () { hideDlg("key-dlg"); openTuner(prefs.arm || ""); });
+    $("key-close").addEventListener("click", function () { hideDlg("key-dlg"); });
+    $("track-pc").addEventListener("click", function () { var id = dlgTrack; hideDlg("track-dlg"); addPitchCorrection(id); });
+    $("track-tuner").addEventListener("click", function () { var id = dlgTrack; hideDlg("track-dlg"); openTuner(id); });
     $("kb-hum").addEventListener("click", function () { openToMidi("hum"); });
     $("tm-rec").addEventListener("click", tmRecord);
     $("tm-cancel").addEventListener("click", function () { if (tm.rec) tm.rec.stop(); if (tm.ctrl) tm.ctrl.abort(); else hideDlg("tm-dlg"); });
@@ -7980,6 +8121,7 @@
       audio: function () { return actx; }, isPlaying: function () { return !!playing; },
       previewOut: function (a) { return synthBus(a); },
       fsApi: fsApi, decode: decode, showToast: showToast, burst: burst,
+      keyParams: function (id) { return C.keyParams(id, proj && proj.key); },
       undoToast: function (text) { undoToast(text, function () { undo(); }); },
       showDlg: showDlg, hideDlg: hideDlg,
       pickFiles: function (accept) {

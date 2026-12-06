@@ -1080,3 +1080,25 @@ dialog .pr-tools2 select { width: auto; }
   dialog#pr-dlg.dock[open] { height: 40vh; height: 40dvh; }
   #pr-dock { display: none; }
 }
+
+/* ---------- STUDIO-DAW D7: tuning ---------- */
+.tune-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 6px; flex-shrink: 0; }
+.tune-sl { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--text-dim); }
+.tune-sl input { width: 110px; }
+#tune-scroll { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+#tune-cv { display: block; touch-action: none; }
+#tune-cv:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#tune-dlg .hint { margin: 4px 0; flex-shrink: 0; }
+.tuner-face { display: flex; align-items: baseline; justify-content: center; gap: 12px; margin: 10px 0 4px; }
+.tuner-note { font-size: 2.6rem; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3.5ch; text-align: center; }
+.tuner-note.ok { color: var(--accent); }
+.tuner-cents { font-size: 1.1rem; color: var(--text-dim); min-width: 5ch; }
+#tuner-cv { display: block; width: 100%; height: 40px; }
+#tuner-hz { text-align: center; }
+#key-dlg .it-row { display: flex; gap: 8px; }
+#key-dlg .it-row select { flex: 1; }
+.mx-btns .ms.tu { font-size: 0.85rem; }
+@media (max-width: 600px) {
+  .tune-sl input { width: 80px; }
+}
+dialog#tuner-dlg.float { position: fixed; inset: auto 12px 12px auto; margin: 0; width: min(340px, calc(100vw - 24px)); z-index: 30; box-shadow: var(--shadow); }

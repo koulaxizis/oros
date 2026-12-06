@@ -75,7 +75,7 @@ test("check: unknown commands, fields and values go back to the model; removals 
   assert.match(CMD.check([{ op: "track", track: 2 }]).err, /track is not a field of track/);
   assert.match(CMD.check([{ op: "project", bpm: 500 }]).err, /bpm 500 is not allowed/);
   assert.match(CMD.check([{ op: "project", bars: "five" }]).err, /bars must be like "5-8"/);
-  assert.match(CMD.check([{ op: "project" }]).err, /give bpm, sig, vol, loop or bars/);
+  assert.match(CMD.check([{ op: "project" }]).err, /give bpm, sig, vol, loop, bars or key/);
   assert.match(CMD.check([{ op: "remove" }]).err, /pick the clips/);
   assert.match(CMD.check([{ op: "deltrack" }]).err, /pick the tracks/);
   assert.match(CMD.check([{ op: "split", tracks: "1" }]).err, /give time or bar/);

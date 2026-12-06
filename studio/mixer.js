@@ -133,6 +133,13 @@
       btns.appendChild(tog("ms m", "M", tr.mute, t("track.mute") + ": " + trName(tr), "m", function () { host.setTrack(tr.id, { mute: !tr.mute }, { live: true }); }));
       btns.appendChild(tog("ms s", "S", tr.solo, t("track.solo") + ": " + trName(tr), "s", function () { host.setTrack(tr.id, { solo: !tr.solo }, { live: true }); }));
       btns.appendChild(tog("ms r", "R", host.armed() === tr.id, t("track.arm") + ": " + trName(tr), "r", function () { host.arm(tr.id); }));
+      if (host.tuner) {                              // D7: the tuner on this strip's sound
+        var tu = el("button", "ms tu", "♪");
+        tu.type = "button";
+        setLabel(tu, t("tu.tuner") + ": " + trName(tr));
+        tu.addEventListener("click", function () { host.tuner(tr.id); });
+        btns.appendChild(tu);
+      }
       s.appendChild(btns);
       return s;
     }

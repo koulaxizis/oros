@@ -1514,6 +1514,7 @@ orosPack("de", "assistant", {
  "ed.f.rate": "Tempo",
  "ed.f.keeppitch": "Tonhöhe halten",
  "ed.f.formants": "Formanten halten",
+ "ed.f.key": "Tonart",
  "ed.f.follow": "folgt dem Tempo",
  "ed.f.reverse": "rückwärts",
  "ed.f.fis": "Form des Einblendens",
