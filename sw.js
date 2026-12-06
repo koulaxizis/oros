@@ -2526,6 +2526,7 @@ var PRECACHE_URLS = [
   "studio/roll.js",
   "studio/rpp.js",
   "studio/stretch.js",
+  "studio/spectral.js",
   "vendor/signalsmith-stretch/SignalsmithStretch.js",
   "studio/mixer.js",
   "studio/fxbrowser.js",

@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.96.00
+- **Studio gets a render queue, views and spectral editing.** Add exports and stems from any song to `Render queue` and render them all in one go while you do something else (Export › Render queue). `Views` keeps up to five layouts (zoom, scroll, open panels) like REAPER's screensets. Right-click a track name for its menu: exact colours, and shades of a folder's colour for the tracks inside. `Spectral edit…` on an audio clip shows its sound as a picture: drag around a cough, a squeak or a hum and turn just that part down.
+
 ## Version 9.95.00
 - **Studio records and edits more like REAPER.** A count-in of one or two bars before recording, punch in and out on the time selection, and MIDI loop recording into take lanes (settings › Recording). Stretch markers bend the time inside an audio clip without cutting it ([[W]], or Transients › Warp to grid). Each audio clip can have its own volume and pitch envelope (`Envelope` on the clip bar, [[Shift]]+click to add a point), and [[Alt]]+drag on the ruler scrubs.
 
