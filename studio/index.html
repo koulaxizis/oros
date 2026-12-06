@@ -179,6 +179,23 @@
         <button type="button" id="oros-folder" class="chip" data-i18n="oros.folder">Unzipped orOS folder…</button>
       </div>
     </section>
+    <section id="bk-sec" hidden>
+      <h3 data-i18n="sb.title">Backups</h3>
+      <p class="hint small" data-i18n="sb.hint"></p>
+      <button type="button" id="bk-btn" class="chip" aria-haspopup="dialog" data-i18n="sb.open">Backups of this song…</button>
+    </section>
+  </dialog>
+  <!-- STUDIO-DAW D11: the open song's backups -->
+  <dialog id="bk-dlg" aria-labelledby="bk-h">
+    <h2 id="bk-h" data-i18n="sb.title">Backups</h2>
+    <p class="hint small" data-i18n="sb.hint"></p>
+    <ul id="bk-list" class="list"></ul>
+    <p id="bk-empty" class="hint" data-i18n="sb.none" hidden>No backups of this song yet.</p>
+    <p id="bk-status" class="hint small" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button type="button" id="bk-now" class="chip" data-i18n="sb.now">Back up now</button>
+      <button type="button" id="bk-close" class="chip primary" data-i18n="btn.close">Close</button>
+    </div>
   </dialog>
 
   <!-- A book: its details, chapters and room tone (wave A2) -->

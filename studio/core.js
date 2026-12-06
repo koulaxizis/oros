@@ -1546,6 +1546,38 @@
     var base = clipLine(name, MAX_NAME).replace(/[\\/:*?"<>|.]+/g, "").replace(/\s+/g, "-").replace(/^-+|-+$/g, "");
     return (base || "studio") + "." + ext;
   }
+  // ---------- STUDIO-DAW D11: backups ----------
+  // A song's backups: /internal/Studio/backups/<name>-<id>/<date>.json, each
+  // the project as Undo keeps it (its tracks, sources, clips); the sound
+  // files stay where they are on the disk, so a backup is small.
+  var BACKUP_ROOT = "/internal/Studio/backups", BACKUP_KEEP = 20, BACKUP_RE = /^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.json$/;
+  function backupDir(p) { return BACKUP_ROOT + "/" + fileName(p.name || "", "x").slice(0, -2).slice(0, 40) + "-" + p.id; }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function backupName(d) {
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "_" + pad2(d.getHours()) + "-" + pad2(d.getMinutes()) + "-" + pad2(d.getSeconds()) + ".json";
+  }
+  function backupBody(snap, saved) { return JSON.stringify({ format: "orosstudiobackup", v: 1, saved: saved, song: JSON.parse(snap) }); }
+  // a backup file's text → the snapshot (a string, as Undo keeps them) of project pid, or null
+  function parseBackup(text, pid) {
+    var j;
+    try { j = JSON.parse(text); } catch (e) { return null; }
+    if (!j || j.format !== "orosstudiobackup" || j.v !== 1 || !j.song || typeof j.song !== "object") return null;
+    var s = j.song, p = s.project;
+    if (!p || p.id !== pid || !normProject(Object.assign({}, p, { m: 0 }))) return null;
+    var out = { project: p };
+    var ok = ["tracks", "sources", "clips"].every(function (k) {
+      if (!Array.isArray(s[k])) return false;
+      var norm = { tracks: normTrack, sources: normSource, clips: normClip }[k];
+      out[k] = s[k].filter(function (x) { return x && x.p === pid && norm(Object.assign({}, x, { m: 0 })); });
+      return out[k].length === s[k].length;
+    });
+    return ok ? JSON.stringify(out) : null;
+  }
+  // the backup files to remove: all but the newest `keep` (names sort by time)
+  function backupsToDrop(names, keep) {
+    var l = names.filter(function (n) { return BACKUP_RE.test(n); }).sort();
+    return l.slice(0, Math.max(0, l.length - (keep == null ? BACKUP_KEEP : keep)));
+  }
   // Where a new audio file goes on the orOS disk.
   function sourcePath(id, name, ext) {
     var base = clipLine(name, 40).replace(/\.[a-z0-9]{1,5}$/i, "").replace(/[^A-Za-z0-9 _-]+/g, "").replace(/\s+/g, "-").replace(/^[-.]+|[-.]+$/g, "");
@@ -1606,6 +1638,8 @@
     MAX_CC: MAX_CC, CC_BEND: CC_BEND, CC_PROG: CC_PROG, ccRange: ccRange, normCc: normCc, ccAt: ccAt, ccBytes: ccBytes,
     pedalSpans: pedalSpans, clipCc: clipCc,
     // STUDIO-DAW D7
+    BACKUP_ROOT: BACKUP_ROOT, BACKUP_KEEP: BACKUP_KEEP, BACKUP_RE: BACKUP_RE, backupDir: backupDir, backupName: backupName,
+    backupBody: backupBody, parseBackup: parseBackup, backupsToDrop: backupsToDrop,
     MAX_TN: MAX_TN, normTn: normTn, KEY_SCALES: KEY_SCALES, normKey: normKey, KEYED_FX: KEYED_FX, keyParams: keyParams, followKey: followKey
   };
   if (typeof module === "object" && module.exports) module.exports = api;

@@ -217,6 +217,8 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - Projects, tracks and clips, the notes of MIDI clips too, follow you to your other devices through orOS sync.
 - The audio itself is kept as files on the orOS disk, in the `Studio` folder of the [Files](app:files) app. With sync on and [Vault Drive](help:t/sync) turned on, the files travel to your other devices too. Until a file arrives, its clips show that the audio is not on this device yet.
 - The zoom, the snap, the click, the sound card choices and the armed track stay on this device.
+- Backups: while you work, Studio keeps a copy of the song every 5 minutes in `Studio/backups` on the orOS disk (the newest 20; the sound files are not copied again). Projects › `Backups of this song…` lists them; `Restore` puts the song back as it was then, and Undo takes it back.
+- Undo and Redo stay after you close Studio or reload, on this device, as long as the song was not changed elsewhere in between.
 
 ## orOS file (.orosstudio)
 - `Save as orOS file (.orosstudio)` in `Projects` saves the open project as one open file named after it: tracks, clips, the notes of MIDI clips, effects with their settings, automation, tempo, the loop, the markers (an episode's chapters) and the audio itself. It is a ZIP: unzip it and you find `content.json` (the project), `media` (the audio and the effects' files) and `preview/tracks.txt` (what is on each track), `preview/song.mid` (the instrument tracks) and `preview/thumbnail.png`. Big projects are fine: the audio is never loaded into memory whole, and a bar shows how far it is.

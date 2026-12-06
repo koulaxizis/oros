@@ -97,6 +97,7 @@
       "ed.keys": "Keys: S split (Shift+S at the time selection), G group, U ungroup, F fade in to the cursor, Shift+F fade out from it, N snap on or off, arrows nudge, Ctrl+click adds a clip, Ctrl+drag copies, Alt+drag slips the sound inside a clip, Delete with no clip removes the time selection, Ctrl+M the mixer.",
       "it.rate": "Playrate", "it.pp": "Preserve pitch", "it.st": "Pitch (semitones)", "it.lp": "Loop the source", "it.rv": "Reverse", "it.fm": "Keep formants (voices)", "it.ft": "Follow the tempo",
       "tu.btn": "Tune…", "tu.title": "Tune: {name}", "tu.play": "Play", "tu.stop": "Stop", "tu.snap": "Snap to the key", "tu.reset": "Reset", "tu.drift": "Drift", "tu.vib": "Vibrato", "tu.apply": "Apply", "tu.grid": "The clip's notes: arrow keys pick and move them", "tu.how": "Drag a note up or down (it snaps to semitones; hold Alt for cents). Left and right arrows pick a note, up and down move it a semitone (Shift: 10 cents), S snaps it to the key, 0 puts it back. Drift pulls the note's wandering toward its pitch; Vibrato makes its wobble smaller or larger. Apply makes a new file: the original stays, and Tune opens it again later.", "tu.reading": "Listening to the notes…", "tu.none": "No notes were found in this clip. Tune works on one voice or one instrument playing one note at a time.", "tu.fail": "That did not work. Try again.", "tu.making": "Making the tuned sound…", "tu.done": "The clip plays the tuned sound. Undo puts the original back.", "tu.noSound": "The clip's sound is not here yet.", "tu.count": "{n} notes. Click one, or use the arrow keys.", "tu.selN": "{n} notes picked", "tu.sel1": "Note {i} of {n}: {from} → {to}", "tu.keyIs": "Key: {key}", "tu.noKey": "No key set (Snap goes to the nearest semitone)", "tu.suffix": "(tuned)", "tu.keyBtn": "Key", "tu.keyTitle": "Key", "tu.keyNote": "Key note", "tu.keyScale": "Scale", "tu.noKeyShort": "None", "tu.keyHint": "The song's key: Pitch Correction and the Harmonizer follow it, and Tune snaps to it.", "tu.detect": "Find the key", "tu.finding": "Listening to the song…", "tu.found": "The song is in {key}.", "tu.foundWeak": "Most likely {key}, but not clearly. Check it by ear.", "tu.noFound": "No key could be heard.", "tu.short": "The song is too short to find its key.", "tu.tuner": "Tuner", "tu.listen": "Listen to", "tu.input": "The input (microphone or sound card)", "tu.a4": "Reference A4 (Hz)", "tu.inputHint": "Play or sing one note.", "tu.trackHint": "The track is heard while the song plays.", "tu.pc": "Pitch correction", "tu.pcAudio": "Pitch correction is for voices and audio tracks.", "tu.pcNoKey": "Set the song's key (the Key button) and Pitch Correction follows it.",
+      "sb.title": "Backups", "sb.hint": "While you work, Studio keeps a copy of the song every 5 minutes on the orOS disk (Studio/backups), the newest 20. The sound files stay where they are. Restore puts the song back as it was then; Undo takes it back.", "sb.open": "Backups of this song…", "sb.none": "No backups of this song yet.", "sb.now": "Back up now", "sb.restore": "Restore", "sb.restored": "The song is back as it was then.", "sb.saved": "Backed up.", "sb.bad": "That backup could not be read.",
       "mx.title": "Mixer", "mx.dock": "Under the tracks", "mx.full": "Full window", "mx.out": "Plays to", "mx.folder": "Folder", "mx.folderL": "Folder (other tracks can play into it)",
       "mx.noMove": "That effect cannot move there (MIDI effects, the instrument and audio effects keep their order)",
       "mx.send": "Send", "mx.pre": "Pre", "mx.post": "Post", "mx.preL": "Send before the fader", "mx.sendDel": "Remove the send", "mx.sendAdd": "Add a send",
@@ -496,6 +497,7 @@
       "ed.keys": "Πλήκτρα: S κόψιμο (Shift+S στα άκρα του χρονικού διαστήματος), G ομάδα, U διάλυση ομάδας, F σβήσιμο αρχής ως τον δείκτη, Shift+F σβήσιμο τέλους από τον δείκτη, N κούμπωμα ναι ή όχι, βέλη μικρή μετακίνηση, Ctrl+κλικ προσθέτει clip, Ctrl+σύρσιμο αντιγράφει, Alt+σύρσιμο μετακινεί τον ήχο μέσα στο clip, Delete χωρίς clip σβήνει το χρονικό διάστημα, Ctrl+M η κονσόλα μίξης.",
       "it.rate": "Ταχύτητα", "it.pp": "Να μένει ο τόνος", "it.st": "Τόνος (ημιτόνια)", "it.lp": "Επανάληψη του αρχείου", "it.rv": "Ανάποδα", "it.fm": "Να μένει η χροιά (φωνές)", "it.ft": "Ακολουθεί το tempo",
       "tu.btn": "Κούρδισμα…", "tu.title": "Κούρδισμα: {name}", "tu.play": "Αναπαραγωγή", "tu.stop": "Στοπ", "tu.snap": "Στην κλίμακα", "tu.reset": "Επαναφορά", "tu.drift": "Ολίσθηση", "tu.vib": "Βιμπράτο", "tu.apply": "Εφαρμογή", "tu.grid": "Οι νότες του clip: τα βελάκια τις διαλέγουν και τις μετακινούν", "tu.how": "Σύρε μια νότα πάνω ή κάτω (πάει ανά ημιτόνιο· με το Alt ανά cent). Τα βελάκια αριστερά και δεξιά διαλέγουν νότα, πάνω και κάτω τη μετακινούν ένα ημιτόνιο (Shift: 10 cents), το S τη φέρνει στην κλίμακα, το 0 την επαναφέρει. Η Ολίσθηση τραβά το πλανάρισμα της νότας προς τον τόνο της· το Βιμπράτο κάνει το κυμάτισμά της μικρότερο ή μεγαλύτερο. Η Εφαρμογή φτιάχνει νέο αρχείο: το αρχικό μένει, και το Κούρδισμα το ξανανοίγει αργότερα.", "tu.reading": "Ακούω τις νότες…", "tu.none": "Δεν βρέθηκαν νότες σε αυτό το clip. Το Κούρδισμα δουλεύει σε μία φωνή ή ένα όργανο που παίζει μία νότα τη φορά.", "tu.fail": "Δεν έγινε. Δοκίμασε ξανά.", "tu.making": "Φτιάχνω τον κουρδισμένο ήχο…", "tu.done": "Το clip παίζει τον κουρδισμένο ήχο. Η Αναίρεση φέρνει πίσω τον αρχικό.", "tu.noSound": "Ο ήχος του clip δεν είναι ακόμη εδώ.", "tu.count": "{n} νότες. Πάτησε μία ή χρησιμοποίησε τα βελάκια.", "tu.selN": "{n} νότες επιλεγμένες", "tu.sel1": "Νότα {i} από {n}: {from} → {to}", "tu.keyIs": "Κλίμακα: {key}", "tu.noKey": "Δεν έχει οριστεί τονικότητα (το «Στην κλίμακα» πάει στο πλησιέστερο ημιτόνιο)", "tu.suffix": "(κουρδισμένο)", "tu.keyBtn": "Τονικότητα", "tu.keyTitle": "Τονικότητα", "tu.keyNote": "Τονική", "tu.keyScale": "Κλίμακα", "tu.noKeyShort": "Καμία", "tu.keyHint": "Η τονικότητα του τραγουδιού: το Pitch Correction και ο Harmonizer την ακολουθούν, και το Κούρδισμα πάει σε αυτή.", "tu.detect": "Βρες την τονικότητα", "tu.finding": "Ακούω το τραγούδι…", "tu.found": "Το τραγούδι είναι σε {key}.", "tu.foundWeak": "Μάλλον {key}, αλλά όχι καθαρά. Έλεγξέ το με το αυτί.", "tu.noFound": "Δεν ακούστηκε τονικότητα.", "tu.short": "Το τραγούδι είναι πολύ μικρό για να βρεθεί η τονικότητά του.", "tu.tuner": "Κουρδιστήρι", "tu.listen": "Άκου", "tu.input": "Την είσοδο (μικρόφωνο ή κάρτα ήχου)", "tu.a4": "Αναφορά Λα4 (Hz)", "tu.inputHint": "Παίξε ή τραγούδησε μία νότα.", "tu.trackHint": "Το κανάλι ακούγεται όσο παίζει το τραγούδι.", "tu.pc": "Διόρθωση τόνου", "tu.pcAudio": "Η διόρθωση τόνου είναι για φωνές και κανάλια ήχου.", "tu.pcNoKey": "Όρισε την τονικότητα του τραγουδιού (το κουμπί Τονικότητα) και το Pitch Correction την ακολουθεί.",
+      "sb.title": "Αντίγραφα ασφαλείας", "sb.hint": "Όσο δουλεύεις, το Studio κρατά ένα αντίγραφο του τραγουδιού κάθε 5 λεπτά στον δίσκο του orOS (Studio/backups), τα 20 πιο πρόσφατα. Τα αρχεία ήχου μένουν εκεί που είναι. Η Επαναφορά φέρνει το τραγούδι όπως ήταν τότε· η Αναίρεση το γυρνά πίσω.", "sb.open": "Αντίγραφα αυτού του τραγουδιού…", "sb.none": "Δεν υπάρχουν ακόμη αντίγραφα αυτού του τραγουδιού.", "sb.now": "Αντίγραφο τώρα", "sb.restore": "Επαναφορά", "sb.restored": "Το τραγούδι είναι όπως ήταν τότε.", "sb.saved": "Το αντίγραφο έγινε.", "sb.bad": "Αυτό το αντίγραφο δεν διαβάστηκε.",
       "mx.title": "Κονσόλα μίξης", "mx.dock": "Κάτω από τα κανάλια", "mx.full": "Όλο το παράθυρο", "mx.out": "Παίζει προς", "mx.folder": "Φάκελος", "mx.folderL": "Φάκελος (άλλα κανάλια παίζουν μέσα του)",
       "mx.noMove": "Αυτό το εφέ δεν μπορεί να πάει εκεί (τα εφέ MIDI, το όργανο και τα εφέ ήχου κρατούν τη σειρά τους)",
       "mx.send": "Αποστολή", "mx.pre": "Πριν", "mx.post": "Μετά", "mx.preL": "Αποστολή πριν από το fader", "mx.sendDel": "Αφαίρεση της αποστολής", "mx.sendAdd": "Νέα αποστολή",
@@ -1175,6 +1177,7 @@
   }
   function changed(opts) {
     saveSoon();
+    keepSoon();                                      // D11: the undo history and the backups
     renderAll();
     if (!(opts && opts.live)) replayIfPlaying();
     else updateMix();
@@ -1203,6 +1206,114 @@
     return Object.assign({ merge: merge }, extra || {});
   }
 
+  // ---------- STUDIO-DAW D11: project safety ----------
+  // Undo and Redo survive a reload: this device keeps each song's history
+  // (IndexedDB, never synced) with the state it ends in; it comes back
+  // only while the song is still in that state (no edit from another
+  // device in between). The 12 songs opened last keep theirs.
+  var UH_DB = "oros-studio-undo", UH_KEEP = 50, UH_MAX = 16e6, UH_SONGS = 12, uhTimer = null, uhP = null;
+  function uhDb() {
+    if (uhP) return uhP;
+    uhP = new Promise(function (ok, no) {
+      if (!window.indexedDB) { no(new Error("noidb")); return; }
+      var rq = indexedDB.open(UH_DB, 1);
+      rq.onupgradeneeded = function () { rq.result.createObjectStore("h", { keyPath: "id" }); };
+      rq.onsuccess = function () { ok(rq.result); };
+      rq.onerror = function () { no(rq.error); };
+    });
+    uhP.catch(function () { uhP = null; });
+    return uhP;
+  }
+  function uhTx(mode, fn) { return uhDb().then(function (db) { return new Promise(function (ok, no) { var tx = db.transaction("h", mode), st = tx.objectStore("h"), r = fn(st); tx.oncomplete = function () { ok(r && r.result); }; tx.onerror = function () { no(tx.error); }; }); }); }
+  function uhTrim(list) {                            // the newest steps that fit
+    var out = [], n = 0;
+    for (var i = list.length - 1; i >= 0 && out.length < UH_KEEP; i--) { n += list[i].length; if (n > UH_MAX / 2) break; out.unshift(list[i]); }
+    return out;
+  }
+  function uhSave() {
+    if (!proj) return;
+    var rec = { id: proj.id, at: snapshot(), u: uhTrim(undoStack), r: uhTrim(redoStack), t: Date.now() };
+    uhTx("readwrite", function (st) {
+      st.put(rec);
+      var all = st.getAll();
+      all.onsuccess = function () {
+        all.result.sort(function (a, b) { return b.t - a.t; }).slice(UH_SONGS).forEach(function (x) { st.delete(x.id); });
+      };
+    }).then(null, function () {});
+  }
+  function uhLoad(pid) {
+    uhTx("readonly", function (st) { return st.get(pid); }).then(function (rec) {
+      if (!rec || !proj || proj.id !== pid || undoStack.length || redoStack.length || rec.at !== snapshot()) return;
+      undoStack = rec.u || []; redoStack = rec.r || [];
+      renderAll();
+    }, function () {});
+  }
+  // Backups (REAPER's .rpp-bak, in orOS): at most one every 5 minutes while
+  // the song changes, the newest 20 kept, in Studio/backups/<song>/ on the
+  // orOS disk. Projects › Backups lists them; Restore is one Undo step.
+  var BK_MS = 5 * 60 * 1000, bkLast = {}, bkTimer = null, bkSnap = {};
+  function keepSoon() {
+    clearTimeout(uhTimer); uhTimer = setTimeout(uhSave, 1500);
+    if (!proj || !fsApi()) return;
+    clearTimeout(bkTimer);
+    bkTimer = setTimeout(function () { backupNow(false); }, 10000);
+  }
+  function backupNow(force) {
+    var fs = fsApi(), p = proj;
+    if (!fs || !p) return Promise.resolve(null);
+    var snap = snapshot();
+    if (!force && (Date.now() - (bkLast[p.id] || 0) < BK_MS || bkSnap[p.id] === snap)) return Promise.resolve(null);
+    var dir = C.backupDir(p), name = C.backupName(new Date());
+    bkLast[p.id] = Date.now(); bkSnap[p.id] = snap;
+    return Promise.resolve(fs.writeBlob(dir + "/" + name, new Blob([C.backupBody(snap, new Date().toISOString())], { type: "application/json" }))).then(function () {
+      return typeof fs.ls === "function" ? Promise.resolve(fs.ls(dir)) : [];
+    }).then(function (list) {
+      var names = (list || []).map(function (x) { return typeof x === "string" ? x : x && x.name; }).filter(Boolean);
+      C.backupsToDrop(names).forEach(function (n) { try { Promise.resolve(fs.rm(dir + "/" + n)).catch(function () {}); } catch (e) {} });
+      return name;
+    }).then(null, function () { bkLast[p.id] = 0; bkSnap[p.id] = ""; return null; });
+  }
+  function openBackups() {
+    var fs = fsApi();
+    if (!proj || !fs) return;
+    var ul = $("bk-list"), pid = proj.id, dir = C.backupDir(proj);
+    while (ul.firstChild) ul.removeChild(ul.firstChild);
+    $("bk-empty").hidden = true;
+    $("bk-status").textContent = "";
+    showDlg("bk-dlg");
+    Promise.resolve(typeof fs.ls === "function" ? fs.ls(dir) : []).then(null, function () { return []; }).then(function (list) {
+      if (!proj || proj.id !== pid) return;
+      var names = (list || []).map(function (x) { return typeof x === "string" ? x : x && x.name; }).filter(function (n) { return C.BACKUP_RE.test(n || ""); }).sort().reverse();
+      $("bk-empty").hidden = !!names.length;
+      names.forEach(function (n) {
+        var li = el("li", "bk-item"), m = /^(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})/.exec(n);
+        var d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+        li.appendChild(el("span", "bk-when", d.toLocaleString(LANG, { dateStyle: "medium", timeStyle: "short" })));
+        var b = el("button", "chip small", t("sb.restore"));
+        b.type = "button";
+        setLabel(b, t("sb.restore") + ": " + li.textContent);
+        b.addEventListener("click", function () { restoreBackup(dir + "/" + n); });
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+    });
+  }
+  function restoreBackup(path) {
+    var fs = fsApi(), pid = proj && proj.id;
+    if (!fs || !pid) return;
+    Promise.resolve(fs.readBlob(path)).then(function (b) { return b.text(); }).then(function (txt) {
+      var snap = C.parseBackup(txt, pid);
+      if (!snap || !proj || proj.id !== pid) { $("bk-status").textContent = t("sb.bad"); return; }
+      stopAll();
+      edit(function () { restore(snap); });
+      fixSelection();
+      FX.render();
+      loadProjectAudio();
+      hideDlg("bk-dlg");
+      undoToast(t("sb.restored"), function () { undo(); });
+    }, function () { $("bk-status").textContent = t("sb.bad"); });
+  }
+
   // A project is made on the first real action (R16, R28).
   function ensureProject() {
     if (proj) return true;
@@ -1223,7 +1334,7 @@
     playhead = 0;
     fixSelection();
     renderAll();
-    if (proj) loadProjectAudio();
+    if (proj) { loadProjectAudio(); uhLoad(proj.id); }
     contNote();
   }
   // CONT-1 W4: tell the shell which project is open (continue.js keeps the
@@ -7905,6 +8016,13 @@
       $("oros-open").addEventListener("click", pickOros);
       $("oros-folder").addEventListener("click", openOrosFolder);
     }
+    // STUDIO-DAW D11: backups on the orOS disk
+    $("bk-sec").hidden = !fsApi();
+    $("bk-btn").addEventListener("click", function () { if (!ensureProject()) return; hideDlg("proj-dlg"); openBackups(); });
+    $("bk-now").addEventListener("click", function () {
+      backupNow(true).then(function (n) { $("bk-status").textContent = n ? t("sb.saved") : t("sb.bad"); if (n) openBackups(); });
+    });
+    $("bk-close").addEventListener("click", function () { hideDlg("bk-dlg"); });
     $("name-cancel").addEventListener("click", function () { nameDone = null; hideDlg("name-dlg"); });
     $("name-form").addEventListener("submit", function (e) {
       e.preventDefault();
