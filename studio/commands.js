@@ -71,7 +71,7 @@
       into: { t: "str", max: 60 }, folder: ONOFF, phase: ONOFF, width: i(0, 200) }) },
     // G-S3: sends, effects and automation
     send: { kind: "doc", args: sel(TSEL, { to: { t: "str", max: 60, req: 1 }, vol: n(S.VOL_MIN, S.VOL_MAX), pan: i(-100, 100), pre: ONOFF, remove: ONOFF }) },
-    fx: { kind: "doc", args: sel(TSEL, { master: ONOFF, ids: { t: "str", max: 2000 }, add: { t: "str", max: 40 }, at: i(1, S.MAX_FX), slot: i(1, S.MAX_FX),
+    fx: { kind: "doc", args: sel(TSEL, { master: ONOFF, ids: { t: "str", max: 2000 }, add: { t: "str", max: 40 }, to_slot: i(1, S.MAX_FX), slot: i(1, S.MAX_FX),
       remove: ONOFF, on: ONOFF, wet: i(0, 100), params: { t: "str", max: 600 } }) },
     auto: { kind: "doc", args: sel(TSEL, { lane: { t: "str", max: 40, req: 1 }, points: { t: "str", max: 4000 }, clear: ONOFF, on: ONOFF }) },
     addtrack: { kind: "doc", args: { what: { t: "enum", v: ["audio", "midi"], def: "audio" }, title: { t: "str", max: S.MAX_NAME }, inst: oneOf([""].concat(INSTS)), c: { t: "color" } } },
@@ -81,7 +81,9 @@
     rename: { kind: "doc", args: { title: { t: "str", max: S.MAX_NAME, req: 1 } } },
     create: { kind: "new", args: { from: { t: "str", max: 500, req: 1 }, title: { t: "str", max: S.MAX_NAME } } },
     // GX-3: the project's mix as a file into out (nothing changes)
-    export: { kind: "out", args: { fmt: { t: "enum", v: ["wav", "mp3", "opus"], def: "wav" }, out: { t: "str", max: 1030, req: 1 } } },
+    // D10: stems (every track or folder its own file), tracks (only those, each its own file), dry (no effects), region
+    export: { kind: "out", args: { fmt: { t: "enum", v: ["wav", "mp3", "opus"], def: "wav" }, out: { t: "str", max: 1030, req: 1 },
+      stems: ONOFF, tracks: TSEL.tracks, dry: ONOFF, region: { t: "str", max: 80 } } },
     // G-S2: the mix measured on the device, as a JSON file into out (nothing changes)
     measure: { kind: "out", args: { each: ONOFF, out: { t: "str", max: 1030, req: 1 } } }
   };
@@ -104,12 +106,13 @@
     "rename: the project's name becomes `title`",
     "create: open a .orosstudio file from Claude's folders, or a REAPER project (.rpp) where it lies in an orOS Drive folder (its media are read in place from that folder; the answer's report lists what came in differently), as a NEW project (only as the one command, with designs new): from (its /internal/ path, as files_upload, files_write or files_list gave it), title (the new project's name; the file's own name when empty). Nothing that exists changes, the user can undo it, and nothing is published",
     "export: the project's mix (as Export makes it: the loop range or the whole song) as a file, saved into `out` (a folder of Claude's on the orOS disk such as Drive/Mixes with Files at «may change»; never over a file): fmt wav | mp3 | opus; changes nothing",
+    "export (D10): stems on (every track and folder as its own file, all the same length, through its folders and the master, so they add up to the mix; sends go to their own stems) or tracks (only those tracks, each its own file), dry on (without effects: only the instruments play the MIDI), region (a region's name or number from the outline: only that stretch); without stems and tracks one file of the mix",
     "measure: measure the project's mix on the device (the same range as export) and save the numbers as \"<project> measure.json\" into `out` (read it with files_read): integrated, short-term and momentary loudness (LUFS), loudness range (LU), true and sample peak, RMS, crest, noise floor, DC, head and tail silence, 1/3-octave band levels (dBFS, 20 Hz-20 kHz), stereo correlation and width; each on also measures every track alone through the master; the answer's notes carry the mix's main numbers; changes nothing",
     "clip (more): rate (playrate " + S.MIN_RATE + "-" + S.MAX_RATE + ", audio), keeppitch on|off (with rate), semis (pitch shift -24 to 24, audio), loop on|off (the file repeats to fill the clip), reverse on|off (audio), pan (-100 to 100), fis / fos (fade shapes " + S.FADE_SHAPES.join("|") + ")",
     "clip (D9): formants on|off (with semis, keeps a voice natural), follow on|off (an audio clip keeps its bars and beats when the tempo changes; it turns keeppitch on)",
     "track (more): into (a folder track's number, name or id, or master: where the track plays), folder on|off (the track becomes a folder others can play into), phase on|off (invert polarity), width (stereo width 0-200 %, 100 = as is)",
     "send: for the picked tracks a send to `to` (a track number, name or id): vol (dB), pan, pre on|off (before the fader), remove on (take it away); a send that would make a loop is refused",
-    "fx: the picked tracks' effect chain (master on: the master's; ids: those audio clips' take effects, at most " + S.MAX_TAKE_FX + "): add (an effect id as read_in_app shows, e.g. channel_utility, at most " + S.MAX_FX + " a chain) at `at` (1 = the top, default the end), or change slot (its number in the chain): remove on, on on|off (bypass), wet (0-100 %), params (slider numbers = values in the effect's own units, e.g. \"1=-6, 3=0.5\"); with add, on, wet and params apply to the new effect",
+    "fx: the picked tracks' effect chain (master on: the master's; ids: those audio clips' take effects, at most " + S.MAX_TAKE_FX + "): add (an effect id as read_in_app shows, e.g. channel_utility, at most " + S.MAX_FX + " a chain) at to_slot (1 = the top, default the end), or change slot (its number in the chain): remove on, on on|off (bypass), wet (0-100 %), params (slider numbers = values in the effect's own units, e.g. \"1=-6, 3=0.5\"); with add, on, wet and params apply to the new effect",
     "auto: an automation lane of the picked tracks: lane vol | pan | fx:<slot>:<slider> (that effect's slider); points \"seconds=value, …\" (or \"b<bar>=value\" for the start of a bar; vol in dB, pan -100..100, a slider in its units) replace the lane's points; clear on removes the lane; on on|off switches it; at most " + S.MAX_LANES + " lanes and " + S.MAX_PTS + " points"
   ].join("\n") + "\nA project that is a part of an audiobook (opening, chapter or closing credits) is named \"<book> · <part>\" and its outline carries `book` (the book, the part's place, the other parts, the requirements ACX or Storytel, whether it is normalised); the same commands work on it. Checking, normalising and exporting a book are done in Studio's Books window, not by commands.";
 
@@ -372,7 +375,7 @@
         if (given(st.add)) {
           if (env.fxKnown && !env.fxKnown(st.add, ch)) { note(env, "unknownFx"); return; }
           if (fx.length >= ch.max) { note(env, "maxFx"); return; }
-          k = given(st.at) ? Math.min(st.at - 1, fx.length) : fx.length;
+          k = given(st.to_slot) ? Math.min(st.to_slot - 1, fx.length) : fx.length;
           fx.splice(k, 0, { u: fresh("f"), id: st.add, on: true, s: {} });
         } else {
           k = st.slot - 1;
@@ -682,6 +685,8 @@
     var o = { name: p.name, bpm: p.bpm, sig: p.sig, vol: p.vol, length: r3(S.projectEnd(dat.clips.filter(function (c) { return c.p === p.id; }))), barSecs: r3(bar), tracks: [], clips: [] };
     if (p.loop.on) o.loop = { from: r3(p.loop.a), to: r3(p.loop.b) };
     if (p.key) o.key = KEY_NAMES[p.key.k] + " " + p.key.s;
+    if (p.tm) o.tempoChanges = p.tm.slice(1, 65).map(function (q) { var e = { at: r3(q.t), bpm: q.bpm }; if (q.sig) e.sig = q.sig; return e; });   // D10
+    if (p.rg && p.rg.length) o.regions = p.rg.slice(0, 64).map(function (q, k) { return { n: k + 1, name: q.n, from: r3(q.a), to: r3(q.b) }; });
     // a part of an audiobook: its book, its place there and the book's other parts
     var bk = p.bk && S.find(dat, "books", p.bk);
     if (bk) {
@@ -739,10 +744,29 @@
     return o;
   }
 
+  // D10: what an export step makes: tracks (ids, each its own file) or null
+  // for the mix, the region ({ a, b, n }) or null, dry; err when the region
+  // or the tracks are not there.
+  function exportPlan(dat, pid, st) {
+    var p = S.find(dat, "projects", pid);
+    if (!p) return { err: "noProject" };
+    var w = { pid: pid, data: dat }, env = { notes: [] }, out = { tracks: null, region: null, dry: st.dry === "on" };
+    if (st.stems === "on" || given(st.tracks)) {
+      out.tracks = pickTracks(w, { tracks: st.stems === "on" ? "" : st.tracks, what: "" }, env).map(function (tr) { return tr.id; });
+      if (!out.tracks.length) return { err: "noTrack" };
+    }
+    if (given(st.region)) {
+      var rs = p.rg || [], q = String(st.region).trim(), k = /^\d+$/.test(q) ? rs[parseInt(q, 10) - 1] : null;
+      if (!k) rs.forEach(function (x) { if (!k && norm(x.n) === norm(q)) k = x; });
+      if (!k) return { err: "noRegion" };
+      out.region = k;
+    }
+    return out;
+  }
   var api = {
     CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS, INSTS: INSTS,
     FROM_RX: FROM_RX, check: check, work: work, apply: apply, snapshot: snapshot, restore: restore,
-    view: view, targets: targets, preview: preview, outline: outline
+    view: view, targets: targets, preview: preview, outline: outline, exportPlan: exportPlan
   };
   if (node) module.exports = api;
   else root.StudioCommands = api;

@@ -41,7 +41,7 @@ function run(steps, d) {
 test("fx: add with settings, change a slot, bypass, remove; master and take effects", () => {
   let r = run([{ op: "fx", tracks: "Vocals", add: "channel_utility", params: "1=-6, 3=0.5", wet: 50 }]);
   assert.deepEqual(r.tr("tvocal01").fx, [{ u: "fnew0001", id: "channel_utility", on: true, s: { 1: -6, 3: 0.5 }, wd: 50 }]);
-  r = run([{ op: "fx", tracks: "Keys", add: "eq", at: 1 }, { op: "fx", tracks: "Keys", slot: 2, on: "off", params: "1=0.5" }]);
+  r = run([{ op: "fx", tracks: "Keys", add: "eq", to_slot: 1 }, { op: "fx", tracks: "Keys", slot: 2, on: "off", params: "1=0.5" }]);
   assert.deepEqual(r.tr("tkeys001").fx.map((x) => [x.id, x.on, x.s]), [["eq", true, {}], ["reverb", false, { 1: 0.5 }]]);
   r = run([{ op: "fx", tracks: "Keys", slot: 1, remove: "on" }]);
   assert.deepEqual(r.tr("tkeys001").fx, []);
@@ -139,8 +139,8 @@ test("wiring: Studio measures and checks effects; the card shows the app's own w
   const st = read("studio/studio.js"), as = read("studio/assist.js"), ast = read("assistant/assistant.js");
   assert.match(as, /if \(st\.op === "measure"\) return H\.measure\(st\.each === "on"\)/);
   assert.match(as, /fxKnown: H\.fxKnown/);
-  assert.match(st, /function renderMix\(r, rate, only\)/);
-  assert.match(st, /\}, only\) \/ rate;/);
+  assert.match(st, /function renderMix\(r, rate, only, dry\)/);
+  assert.match(st, /\}, only, dry\) \/ rate;/);
   assert.match(st, /format: "orosmeasure", v: 1/);
   assert.match(ast, /function edNote\(k\)/);
   assert.match(read("recipes/core.js"), /st\.op === "measure" && typeof st\.out === "string"/);

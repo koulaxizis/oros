@@ -52,6 +52,7 @@
         <input type="number" id="bpm-in" min="30" max="300" step="1" inputmode="numeric"><span class="unit">BPM</span></label>
       <label class="tp-field"><span class="sr-only" data-i18n="f.sig">Beats in a bar</span>
         <select id="sig-in"></select></label>
+      <button type="button" id="tc-btn" class="chip" aria-haspopup="dialog" data-i18n="tc.btn">Changes</button>
       <button type="button" id="metro-btn" class="chip" aria-pressed="false" data-i18n="btn.metro">Click</button>
       <button type="button" id="key-btn" class="chip" aria-haspopup="dialog"></button>
       <label class="tp-field"><span class="tp-lbl" data-i18n="snap.lbl">Snap</span>
@@ -195,6 +196,42 @@
     <div class="dlg-actions">
       <button type="button" id="bk-now" class="chip" data-i18n="sb.now">Back up now</button>
       <button type="button" id="bk-close" class="chip primary" data-i18n="btn.close">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Tempo changes and regions (STUDIO-DAW D10) -->
+  <dialog id="tc-dlg" aria-labelledby="tc-h">
+    <h2 id="tc-h" data-i18n="tc.title">Tempo changes and regions</h2>
+    <h3 data-i18n="tc.sec">Tempo changes</h3>
+    <ul id="tc-list" class="list tm-list"></ul>
+    <p class="hint small" data-i18n="tc.hint"></p>
+    <div class="dlg-actions spread">
+      <button type="button" id="tc-add" class="chip" data-i18n="tc.add">Add a change at the playhead</button>
+    </div>
+    <h3 data-i18n="rg.sec">Regions</h3>
+    <ul id="rg-list" class="list tm-list"></ul>
+    <p id="rg-empty" class="hint small" data-i18n="rg.none" hidden></p>
+    <div class="dlg-actions spread">
+      <button type="button" id="rg-add" class="chip" data-i18n="rg.add">Add the loop range as a region</button>
+    </div>
+    <p id="tc-status" class="hint small" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button type="button" id="tc-close" class="chip primary" data-i18n="btn.close">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Stems: every track or folder as its own file (STUDIO-DAW D10) -->
+  <dialog id="sx-dlg" aria-labelledby="sx-h">
+    <h2 id="sx-h" data-i18n="st.title">Stems</h2>
+    <p id="sx-range" class="hint"></p>
+    <p class="hint small" data-i18n="st.hint"></p>
+    <ul id="sx-list" class="list sx-list"></ul>
+    <div id="sx-fx" class="chips" role="radiogroup" data-i18n-aria="st.fxLbl"></div>
+    <p id="sx-fmt" class="hint small"></p>
+    <p id="sx-status" class="hint" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button type="button" id="sx-close" class="chip" data-i18n="btn.close">Close</button>
+      <button type="button" id="sx-go" class="chip primary" data-i18n="st.go">Export the stems</button>
     </div>
   </dialog>
 
@@ -650,6 +687,7 @@
     </div>
     <p id="export-status" class="hint" aria-live="polite"></p>
     <div class="dlg-actions">
+      <button type="button" id="export-stems" class="chip" aria-haspopup="dialog" data-i18n="st.btn">Stems…</button>
       <button type="button" id="export-loud" class="chip" data-i18n="ld.open">Loudness…</button>
       <button type="button" id="export-mk" class="chip" aria-haspopup="dialog" data-i18n="mk.btn">Markers</button>
       <button type="button" id="export-pod" class="chip" aria-haspopup="dialog" data-i18n="pod.btn">Publish as podcast</button>

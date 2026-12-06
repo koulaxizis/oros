@@ -1172,6 +1172,76 @@
     if (!step) return Math.max(0, sec);
     return Math.max(0, Math.round(sec / step) * step);
   }
+  // STUDIO-DAW D10: the tempo map as segments { t, bpm, sig, beat, b0 }:
+  // beat = beats from the start at t, b0 = bars from the start at t (a
+  // change of time signature starts a new bar). One segment without tm, and
+  // then every function below gives what the plain bpm/sig ones give.
+  function tempoMap(proj) {
+    var bpm = proj && isNum(proj.bpm) ? proj.bpm : 120, sig = proj && SIGS.indexOf(proj.sig) >= 0 ? proj.sig : 4;
+    var out = [{ t: 0, bpm: bpm, sig: sig, beat: 0, b0: 0 }];
+    ((proj && Array.isArray(proj.tm)) ? proj.tm : []).forEach(function (q) {
+      var p = out[out.length - 1];
+      if (!q || !isNum(q.t) || !isNum(q.bpm) || q.t <= p.t) return;
+      var beats = (q.t - p.t) / beatSec(p.bpm), s2 = SIGS.indexOf(q.sig) >= 0 ? q.sig : p.sig, b0 = p.b0 + beats / p.sig;
+      if (s2 !== p.sig) b0 = Math.ceil(b0 - 1e-6);
+      out.push({ t: q.t, bpm: clamp(q.bpm, MIN_BPM, MAX_BPM), sig: s2, beat: p.beat + beats, b0: b0 });
+    });
+    return out;
+  }
+  function segIndex(map, sec) {
+    var lo = 0, hi = map.length - 1;
+    while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (map[mid].t <= sec + 1e-9) lo = mid; else hi = mid - 1; }
+    return lo;
+  }
+  function segAt(map, sec) { return map[segIndex(map, sec)]; }
+  function beatAtSec(map, sec) { var g = segAt(map, sec); return g.beat + (Math.max(0, sec) - g.t) / beatSec(g.bpm); }
+  function secAtBeat(map, k) {
+    var g = map[0];
+    for (var i = 1; i < map.length && map[i].beat <= k + 1e-9; i++) g = map[i];
+    return g.t + (k - g.beat) * beatSec(g.bpm);
+  }
+  function barFrac(g, sec) { return g.b0 + (sec - g.t) / beatSec(g.bpm) / g.sig; }
+  // 1-based bar and beat at a time, as barBeat does with one tempo
+  function barBeatAt(map, sec) {
+    sec = Math.max(0, sec);
+    var g = segAt(map, sec), bf = barFrac(g, sec) + 1e-9, bar = Math.floor(bf), inb = (bf - bar) * g.sig, whole = Math.floor(inb);
+    return { bar: bar + 1, beat: whole + 1, frac: inb - whole };
+  }
+  // Whether beat k (counted from the start) is the first of a bar.
+  function beatIsBar(map, k) {
+    var g = segAt(map, secAtBeat(map, k)), bf = g.b0 + (k - g.beat) / g.sig;
+    return Math.abs(bf - Math.round(bf)) < 1e-6;
+  }
+  // The grid line nearest to sec under the map; segment starts are lines too.
+  function snapAt(map, sec, grid) {
+    sec = Math.max(0, sec);
+    var step = { bar: 0, beat: 1, "8": 0.5, "16": 0.25 }[grid];
+    if (step === undefined) return sec;
+    var i = segIndex(map, sec), g = map[i], next = map[i + 1], bs = beatSec(g.bpm), cand = [g.t];
+    if (grid === "bar") cand.push(g.t + (Math.round(barFrac(g, sec)) - g.b0) * g.sig * bs);
+    else { var b = g.beat + (sec - g.t) / bs; cand.push(g.t + (Math.round(b / step) * step - g.beat) * bs); }
+    if (next) cand.push(next.t);
+    var best = g.t;
+    cand.forEach(function (c) { if (c >= g.t - 1e-9 && (!next || c <= next.t + 1e-9) && Math.abs(c - sec) < Math.abs(best - sec)) best = c; });
+    return Math.max(0, best);
+  }
+  // Bar lines from a to b: [{ t, n }] (n 1-based), at most `max`.
+  function barLines(map, a, b, every, max) {
+    var out = [];
+    every = every || 1; max = max || 20000;
+    for (var i = 0; i < map.length && out.length < max; i++) {
+      var g = map[i], end = i + 1 < map.length ? map[i + 1].t : Infinity, bar = g.sig * beatSec(g.bpm);
+      for (var n = Math.ceil(g.b0 - 1e-6); out.length < max; n++) {
+        var tt = g.t + (n - g.b0) * bar;
+        if (tt >= end - 1e-9 || tt > b + 1e-9) break;
+        if (tt >= a - 1e-9 && n % every === 0) out.push({ t: tt, n: n + 1 });
+      }
+    }
+    return out;
+  }
+  // Seconds per grid step at a time (the nudge step of the arrow keys).
+  function gridStepAt(map, sec, grid) { var g = segAt(map, sec); return gridStep(g.bpm, g.sig, grid); }
+
   // "m:ss.mmm"
   // m:ss.mmm, and h:mm:ss.mmm from an hour on
   function fmtTime(sec) {
@@ -1601,7 +1671,7 @@
     DATA_VER: DATA_VER, MAX_PROJECTS: MAX_PROJECTS, MAX_CHAPTERS: MAX_CHAPTERS, MAX_BOOKS: MAX_BOOKS,
     normBook: normBook, bookParts: bookParts, books: books, songCount: songCount, chapterCount: chapterCount,
     okBookId: okBookId, BOOK_SPECS: BOOK_SPECS, BOOK_KINDS: BOOK_KINDS, MAX_TRACKS: MAX_TRACKS, MAX_CLIPS: MAX_CLIPS,
-    MAX_NAME: MAX_NAME, MIN_BPM: MIN_BPM, MAX_BPM: MAX_BPM, SIGS: SIGS, MAX_SEC: MAX_SEC, MIN_LEN: MIN_LEN,
+    MAX_NAME: MAX_NAME, MIN_BPM: MIN_BPM, MAX_BPM: MAX_BPM, SIGS: SIGS, MAX_TEMPOS: MAX_TEMPOS, MAX_MARKS: MAX_MARKS, MAX_SEC: MAX_SEC, MIN_LEN: MIN_LEN,
     VOL_MIN: VOL_MIN, VOL_MAX: VOL_MAX, GAIN_MIN: GAIN_MIN, GAIN_MAX: GAIN_MAX, COLORS: COLORS,
     ID_RE: ID_RE, ANY_ID_RE: ANY_ID_RE, DEFAULT: DEFAULT, LISTS: LISTS,
     normProject: normProject, normTrack: normTrack, normSource: normSource, normClip: normClip,
@@ -1609,6 +1679,8 @@
     find: find, ofProject: ofProject, tracksOf: tracksOf, clipsOfTrack: clipsOfTrack,
     newestFirst: newestFirst, newId: newId, nextColor: nextColor,
     beatSec: beatSec, barSec: barSec, barBeat: barBeat, snap: snap, fmtTime: fmtTime,
+    tempoMap: tempoMap, segAt: segAt, beatAtSec: beatAtSec, secAtBeat: secAtBeat, barBeatAt: barBeatAt, beatIsBar: beatIsBar,
+    snapAt: snapAt, barLines: barLines, gridStepAt: gridStepAt,
     dbToGain: dbToGain, gainToDb: gainToDb, trackGain: trackGain, anySolo: anySolo,
     clipEnd: clipEnd, projectEnd: projectEnd, moveClip: moveClip, trimStart: trimStart, trimEnd: trimEnd,
     splitClip: splitClip, fadeGainAt: fadeGainAt, exportRange: exportRange,

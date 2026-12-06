@@ -269,6 +269,11 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - A track's ⋮ menu: `Pitch correction` puts NULL Pitch Correction on the track, on the song's key; `Tuner` shows the note, cents and Hz of the track while the song plays, or of your input. The mixer has a ♪ tuner button on every strip.
 - Select an audio clip and press `Tune…`: its notes appear as blocks on a piano grid, with the pitch line through them. Drag a note up or down (Alt for cents), or use the arrow keys; `Snap to the key` puts notes on the key's nearest note; `Drift` pulls a note's wandering toward its pitch and `Vibrato` makes its wobble smaller or larger. `Play` hears it first, `Apply` makes a new file: the original stays, Undo goes back to it, and `Tune…` opens the notes again later. It works on one voice or one instrument playing one note at a time, and the voice keeps its colour.
 
+## Tempo changes, regions and stems
+- `Changes` (next to the time signature) lists the song's tempo changes: `Add a change at the playhead` starts one at the bar the playhead is in, then set its BPM and beats in a bar. The ruler, the grid, Snap, the click and the bar count follow every change; MIDI notes and clips that follow the tempo keep the song's first tempo. A REAPER project's tempo envelope comes in as these changes.
+- Regions are named stretches of the song, drawn under the ruler's bar numbers: `Add the loop range as a region` keeps the loop range (or four bars from the playhead). `Loop` plays a region round, and `Export…` exports only that stretch.
+- `Stems…` in Export makes each picked track or folder its own WAV file, all the same length, into Files (Studio/Stems, a folder named after the song and the date). `With effects` plays each one through its folders and the master, as in the mix (sends go to their own stems); `Without effects` keeps only the instruments. The Assistant can export stems, single tracks and regions too.
+
 ## Keyboard shortcuts
 - [[Space]] play and pause, [[R]] record, [[L]] loop, [[K]] click, [[M]] marker at the playhead, [[Home]] back to the start. [[Space]] also plays while the effects window is open.
 - [[S]] split, [[D]] duplicate, [[Delete]] delete the selected clip, [[E]] or [[Enter]] edit the notes of a MIDI clip, [[Esc]] deselect.
