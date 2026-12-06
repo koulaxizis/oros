@@ -1342,5 +1342,20 @@ orosPack("de", "studio", {
  "tl.comped": "Take {n} spielt von {a} bis {b}",
  "tl.deleted": "Take gelöscht",
  "tl.rounds": "{n} Takes auf {name}: Der letzte spielt, die anderen warten in den Take-Spuren",
- "tl.full": "Eine Spur fasst {n} Take-Spuren: Die ersten Durchgänge wurden weggelassen"
+ "tl.full": "Eine Spur fasst {n} Take-Spuren: Die ersten Durchgänge wurden weggelassen",
+ "sf.import": "SoundFont importieren (.sf2)",
+ "sf.title": "Ein SoundFont importieren",
+ "sf.preset": "Instrument",
+ "sf.go": "Importieren",
+ "sf.kit": "Kit",
+ "sf.bank": "Bank {n}",
+ "sf.count": "{n} Instrumente",
+ "sf.notSf2": "Das ist keine SoundFont-Datei (.sf2)",
+ "smk.btn": "Instrument machen",
+ "smk.none": "Wähle einen oder mehrere Audioclips, deren Ton hier ist",
+ "smk.one": "Sampler",
+ "smk.kit": "Kit",
+ "smk.busy": "Das Instrument wird erstellt…",
+ "smk.doneOne": "{name} spielt auf einer neuen Spur, über die Tasten ab {note}",
+ "smk.doneKit": "{name} spielt auf einer neuen Spur: {n} Klänge auf den Tasten ab C2 aufwärts"
 });

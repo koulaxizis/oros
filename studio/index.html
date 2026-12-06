@@ -105,6 +105,7 @@
     <button type="button" id="vc-btn" class="chip" aria-haspopup="dialog" data-i18n="vc.btn" hidden>Clean voice…</button>
     <button type="button" id="tm-btn" class="chip" aria-haspopup="dialog" data-i18n="tm.btn" hidden>To MIDI…</button>
     <button type="button" id="tune-btn" class="chip" aria-haspopup="dialog" data-i18n="tu.btn" hidden>Tune…</button>
+    <button type="button" id="smk-btn" class="chip" data-i18n="smk.btn" hidden>Make an instrument</button>
     <label class="cb-field"><span data-i18n="f.gain">Gain</span>
       <input type="range" id="gain-in" min="-24" max="12" step="0.5"><output id="gain-out"></output></label>
     <label class="cb-field" id="fi-field"><span data-i18n="f.fadeIn">Fade in</span>
@@ -311,6 +312,19 @@
   </dialog>
 
   <!-- Where a sound comes from (source.lic) -->
+  <!-- STUDIO-DAW E2: which instrument of a SoundFont -->
+  <dialog id="sf2-dlg" aria-labelledby="sf2-title">
+    <h2 id="sf2-title" data-i18n="sf.title">Import a SoundFont</h2>
+    <p id="sf2-file-name" class="hint small"></p>
+    <label class="field" for="sf2-preset" data-i18n="sf.preset">Instrument</label>
+    <select id="sf2-preset"></select>
+    <p id="sf2-status" class="hint small" role="status" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button type="button" id="sf2-cancel" class="chip" data-i18n="btn.cancel">Cancel</button>
+      <button type="button" id="sf2-go" class="chip primary" data-i18n="sf.go">Import</button>
+    </div>
+  </dialog>
+
   <dialog id="lic-dlg" aria-labelledby="lic-title">
     <form id="lic-form" method="dialog" novalidate>
       <h2 id="lic-title" data-i18n="lic.title">Where this sound comes from</h2>
@@ -485,9 +499,11 @@
       <select id="track-inst"></select>
       <div class="dlg-actions spread">
         <button type="button" id="track-sfz" class="chip" data-i18n="smp.import">Import SFZ instrument</button>
+        <button type="button" id="track-sf2" class="chip" data-i18n="sf.import">Import SoundFont (.sf2)</button>
         <button type="button" id="track-smps" class="chip" data-i18n="smp.list">Instruments on this device</button>
       </div>
       <input type="file" id="sfz-file" multiple webkitdirectory hidden>
+      <input type="file" id="sf2-file" accept=".sf2,audio/x-soundfont" hidden>
     </div>
     <div id="track-midi-row" class="dlg-actions spread" hidden>
       <button type="button" id="track-newclip" class="chip" data-i18n="mi.newClip">New clip</button>

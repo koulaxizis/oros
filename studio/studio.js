@@ -101,6 +101,7 @@
       "tc.btn": "Changes", "tc.title": "Tempo changes and regions", "tc.sec": "Tempo changes", "tc.start": "Start", "tc.row": "Bar {n} · {t}", "tc.add": "Add a change at the playhead", "tc.rm": "Remove this tempo change", "tc.at": "{t}: {bpm} BPM, {sig}/4", "tc.hint": "A change starts at the bar the playhead is in. The ruler, the grid, Snap, the click and the bar count follow every change; MIDI and clips that follow the tempo keep the song's first tempo.", "tc.dup": "There is a change at this bar already. Move the playhead to another bar.", "tc.max": "At most {n}.",
       "bl.live": "Plays live through orOS Bridge: what you change in its window is heard about a third of a second later. Export renders it the same way.", "bl.hint": "Plays live through orOS Bridge on this computer while the song plays and on Export. Without the bridge it is skipped and the rest of the chain plays.", "bl.second": "Only the first plugin of this computer in a chain plays live; this one is skipped.", "bl.added": "{name} is in the track's effects and plays live through orOS Bridge.", "bl.frozen": "This is a frozen track: add the plugin to the track it was frozen from.", "bl.instAudio": "An instrument plugin plays the notes of an instrument track.", "bl.failed": "{name} stopped answering. The song goes on without it; press Play again to try once more.", "bl.pair": "Pair orOS Bridge first (a track's ⋮ › Plugin on this computer): {name} is skipped until then.", "bl.off": "orOS Bridge is not running on this computer: {name} is skipped.", "bl.offExport": "orOS Bridge is not running: the export skips the plugins of this computer.", "bl.preparing": "Preparing the plugins of this computer…", "br.live": "Add to the effects (live)", "fx.brCat": "orOS Bridge", "fx.brWin": "Window",
       "tl.show": "Take lanes ({n})", "tl.n": "Take {n}", "tl.useAll": "Use all of take {n}", "tl.del": "Delete take {n}", "tl.lane": "Take {n} of {name}: drag across it to use that stretch, click a clip to use all of it", "tl.clip": "Take {a} – {b}: Enter uses it", "tl.comped": "Take {n} plays from {a} to {b}", "tl.deleted": "Take deleted", "tl.rounds": "{n} takes on {name}: the last plays, the others wait in the take lanes", "tl.full": "A track holds {n} take lanes: the first rounds were left out",
+      "sf.import": "Import SoundFont (.sf2)", "sf.title": "Import a SoundFont", "sf.preset": "Instrument", "sf.go": "Import", "sf.kit": "Kit", "sf.bank": "bank {n}", "sf.count": "{n} instruments", "sf.notSf2": "This is not a SoundFont (.sf2) file", "smk.btn": "Make an instrument", "smk.none": "Select one or more audio clips whose sound is here", "smk.one": "sampler", "smk.kit": "kit", "smk.busy": "Making the instrument…", "smk.doneOne": "{name} plays on a new track, across the keys from {note}", "smk.doneKit": "{name} plays on a new track: {n} sounds on the keys from C2 up",
       "rg.sec": "Regions", "rg.add": "Add the loop range as a region", "rg.none": "No regions yet. Drag a loop range on the ruler and add it here (without one, the four bars from the playhead).", "rg.name": "Region name", "rg.def": "Region {n}", "rg.loop": "Loop", "rg.export": "Export…", "rg.rm": "Remove this region", "rg.dup": "That region is there already.", "export.region": "The region «{n}»: {a} to {b}.",
       "st.btn": "Stems…", "st.title": "Stems", "st.hint": "Each picked track or folder as its own file, all the same length, so they line up from the same start. With effects each plays through its folders and the master, as in the mix; sends go to their own stems.", "st.fxLbl": "Effects", "st.fx": "With effects", "st.dry": "Without effects", "st.go": "Export the stems", "st.fmt": "WAV, {bits}-bit, {rate} kHz (as in Export).", "st.busy": "Stem {i} of {n}…", "st.done": "{n} stems saved in Files: {path}", "st.none": "Pick at least one track.", "st.long": "Stems are made for songs up to an hour long.",
       "mx.title": "Mixer", "mx.dock": "Under the tracks", "mx.full": "Full window", "mx.out": "Plays to", "mx.folder": "Folder", "mx.folderL": "Folder (other tracks can play into it)",
@@ -506,6 +507,7 @@
       "tc.btn": "Αλλαγές", "tc.title": "Αλλαγές τέμπο και περιοχές", "tc.sec": "Αλλαγές τέμπο", "tc.start": "Αρχή", "tc.row": "Μέτρο {n} · {t}", "tc.add": "Πρόσθεσε αλλαγή στη θέση αναπαραγωγής", "tc.rm": "Αφαίρεσε αυτή την αλλαγή τέμπο", "tc.at": "{t}: {bpm} BPM, {sig}/4", "tc.hint": "Μια αλλαγή ξεκινά στο μέτρο όπου βρίσκεται η θέση αναπαραγωγής. Ο χάρακας, το πλέγμα, το Snap, ο μετρονόμος και η μέτρηση των μέτρων ακολουθούν κάθε αλλαγή· το MIDI και τα clips που ακολουθούν το τέμπο κρατούν το πρώτο τέμπο του τραγουδιού.", "tc.dup": "Υπάρχει ήδη αλλαγή σε αυτό το μέτρο. Πήγαινε τη θέση αναπαραγωγής σε άλλο μέτρο.", "tc.max": "Το πολύ {n}.",
       "bl.live": "Παίζει ζωντανά μέσω του orOS Bridge: ό,τι αλλάζεις στο παράθυρό του ακούγεται περίπου ένα τρίτο του δευτερολέπτου αργότερα. Η Εξαγωγή το περνά με τον ίδιο τρόπο.", "bl.hint": "Παίζει ζωντανά μέσω του orOS Bridge σε αυτόν τον υπολογιστή όσο παίζει το τραγούδι και στην Εξαγωγή. Χωρίς το bridge παραλείπεται και παίζει η υπόλοιπη αλυσίδα.", "bl.second": "Μόνο το πρώτο plugin αυτού του υπολογιστή σε μια αλυσίδα παίζει ζωντανά· αυτό παραλείπεται.", "bl.added": "Το {name} μπήκε στα εφέ του καναλιού και παίζει ζωντανά μέσω του orOS Bridge.", "bl.frozen": "Αυτό είναι παγωμένο κανάλι: πρόσθεσε το plugin στο κανάλι από το οποίο πάγωσε.", "bl.instAudio": "Ένα plugin οργάνου παίζει τις νότες ενός καναλιού οργάνου.", "bl.failed": "Το {name} σταμάτησε να απαντά. Το τραγούδι συνεχίζει χωρίς αυτό· πάτα ξανά Αναπαραγωγή για να ξαναδοκιμάσεις.", "bl.pair": "Σύνδεσε πρώτα το orOS Bridge (⋮ ενός καναλιού › Plugin σε αυτόν τον υπολογιστή): ως τότε το {name} παραλείπεται.", "bl.off": "Το orOS Bridge δεν τρέχει σε αυτόν τον υπολογιστή: το {name} παραλείπεται.", "bl.offExport": "Το orOS Bridge δεν τρέχει: η εξαγωγή παραλείπει τα plugins αυτού του υπολογιστή.", "bl.preparing": "Ετοιμάζονται τα plugins αυτού του υπολογιστή…", "br.live": "Πρόσθεσε στα εφέ (ζωντανά)", "fx.brCat": "orOS Bridge", "fx.brWin": "Παράθυρο",
       "tl.show": "Λωρίδες λήψεων ({n})", "tl.n": "Λήψη {n}", "tl.useAll": "Όλη η λήψη {n}", "tl.del": "Διαγραφή λήψης {n}", "tl.lane": "Λήψη {n} του {name}: σύρε πάνω της για να μπει εκείνο το κομμάτι, πάτησε ένα clip για να μπει όλο", "tl.clip": "Λήψη {a} – {b}: το Enter τη βάζει", "tl.comped": "Η λήψη {n} παίζει από {a} έως {b}", "tl.deleted": "Η λήψη διαγράφηκε", "tl.rounds": "{n} λήψεις στο {name}: παίζει η τελευταία, οι άλλες περιμένουν στις λωρίδες λήψεων", "tl.full": "Ένα κανάλι χωρά {n} λωρίδες λήψεων: οι πρώτοι γύροι έμειναν έξω",
+      "sf.import": "Εισαγωγή SoundFont (.sf2)", "sf.title": "Εισαγωγή SoundFont", "sf.preset": "Όργανο", "sf.go": "Εισαγωγή", "sf.kit": "Κιτ", "sf.bank": "τράπεζα {n}", "sf.count": "{n} όργανα", "sf.notSf2": "Αυτό δεν είναι αρχείο SoundFont (.sf2)", "smk.btn": "Φτιάξε όργανο", "smk.none": "Διάλεξε ένα ή περισσότερα clips ήχου που ο ήχος τους είναι εδώ", "smk.one": "sampler", "smk.kit": "κιτ", "smk.busy": "Φτιάχνεται το όργανο…", "smk.doneOne": "Το {name} παίζει σε νέο κανάλι, σε όλα τα πλήκτρα από το {note}", "smk.doneKit": "Το {name} παίζει σε νέο κανάλι: {n} ήχοι στα πλήκτρα από το C2 και πάνω",
       "rg.sec": "Περιοχές", "rg.add": "Πρόσθεσε το εύρος του loop ως περιοχή", "rg.none": "Δεν υπάρχουν ακόμη περιοχές. Σύρε ένα εύρος loop στον χάρακα και πρόσθεσέ το εδώ (χωρίς αυτό, τα τέσσερα μέτρα από τη θέση αναπαραγωγής).", "rg.name": "Όνομα περιοχής", "rg.def": "Περιοχή {n}", "rg.loop": "Loop", "rg.export": "Εξαγωγή…", "rg.rm": "Αφαίρεσε αυτή την περιοχή", "rg.dup": "Αυτή η περιοχή υπάρχει ήδη.", "export.region": "Η περιοχή «{n}»: από {a} έως {b}.",
       "st.btn": "Stems…", "st.title": "Stems", "st.hint": "Κάθε επιλεγμένο κανάλι ή φάκελος σε δικό του αρχείο, όλα στο ίδιο μήκος, ώστε να ταιριάζουν από την ίδια αρχή. Με εφέ το καθένα παίζει μέσα από τους φακέλους του και το master, όπως στη μίξη· τα sends πάνε στα δικά τους stems.", "st.fxLbl": "Εφέ", "st.fx": "Με εφέ", "st.dry": "Χωρίς εφέ", "st.go": "Εξαγωγή των stems", "st.fmt": "WAV, {bits}-bit, {rate} kHz (όπως στην Εξαγωγή).", "st.busy": "Stem {i} από {n}…", "st.done": "{n} stems αποθηκεύτηκαν στα Αρχεία: {path}", "st.none": "Διάλεξε τουλάχιστον ένα κανάλι.", "st.long": "Τα stems γίνονται για τραγούδια έως μία ώρα.",
       "mx.title": "Κονσόλα μίξης", "mx.dock": "Κάτω από τα κανάλια", "mx.full": "Όλο το παράθυρο", "mx.out": "Παίζει προς", "mx.folder": "Φάκελος", "mx.folderL": "Φάκελος (άλλα κανάλια παίζουν μέσα του)",
@@ -2020,6 +2022,7 @@
     $("vc-btn").hidden = midi || !fsApi();
     $("tm-btn").hidden = midi;
     $("tune-btn").hidden = midi || !fsApi();
+    $("smk-btn").hidden = midi || !fsApi();
     $("fi-field").hidden = midi;
     $("fo-field").hidden = midi;
     var gi = $("gain-in"), fi = $("fi-in"), fo = $("fo-in");
@@ -5102,17 +5105,126 @@
       if (bytes > SFZ_MAX_MB * 1e6) { showToast(t("smp.tooBig", { mb: SFZ_MAX_MB })); return null; }
       var tr = C.find(data, "tracks", tid), kind = tr ? instOf(tr) : "piano";
       var sfz = SFZ.write(regions, rename, [name + " (imported into orOS Studio from " + main.name + ")"]);
-      return SND.save(name, kind, sfz, out).then(function (e) {
-        var msg = t("smp.imported", { name: e.name, n: out.length }) + (skipped ? ". " + t("smp.skipped", { n: skipped }) : "");
-        var tr2 = C.find(data, "tracks", tid), f = tr2 ? soundFields(tr2, "sm:" + e.id) : null, a = audio();
-        if (f) setTrack(tr2.id, f);
-        renderTrackDlgIfOpen();
-        // the import's own message last (after "ready"), with what was left out
-        if (f && a) loadSmps(a, [e.id], function () { showToast(msg); replayIfPlaying(); syncKb(); }, true);
-        else showToast(msg);
-      });
+      return SND.save(name, kind, sfz, out).then(function (e) { smpUse(e, tid, out.length, skipped); });
     }).then(null, function () { showToast(t("smp.importFail")); });
   }
+  // a new sample instrument plays on track `tid`: the import's own message last
+  // (after "ready"), with what was left out
+  function smpUse(e, tid, n, skipped) {
+    var msg = t("smp.imported", { name: e.name, n: n }) + (skipped ? ". " + t("smp.skipped", { n: skipped }) : "");
+    var tr2 = C.find(data, "tracks", tid), f = tr2 ? soundFields(tr2, "sm:" + e.id) : null, a = audio();
+    if (f) setTrack(tr2.id, f);
+    renderTrackDlgIfOpen();
+    if (f && a) loadSmps(a, [e.id], function () { showToast(msg); replayIfPlaying(); syncKb(); }, true);
+    else showToast(msg);
+  }
+
+  // ---------- 9b'. SoundFonts and instruments from your own sounds (STUDIO-DAW E2) ----------
+  // A .sf2 file: pick one of its instruments (presets); it becomes an
+  // imported instrument like an SFZ folder (studio/sf2.js writes the
+  // .sfz and one WAV per sample). Read whole into memory: up to 512 MB.
+  var SF2_MAX_MB = 512, sf2Job = null;
+  function importSf2(file, tid) {
+    if (!file) return;
+    if (!fsApi()) { showToast(t("smp.noDisk")); return; }
+    if (file.size > SF2_MAX_MB * 1e6) { showToast(t("smp.tooBig", { mb: SF2_MAX_MB })); return; }
+    live(t("smp.importing", { name: file.name }));
+    Promise.all([lazyScript("sf2.js", "StudioSf2"), file.arrayBuffer()]).then(function (r) {
+      var sf = r[0].parse(r[1]);
+      sf2Job = { sf: sf, lib: r[0], tid: tid, file: file.name };
+      var sel = $("sf2-preset");
+      sel.innerHTML = "";
+      sf.presets.forEach(function (p) {
+        var o = el("option", "", (p.bank === 128 ? t("sf.kit") + " " : "") + p.prog + " · " + p.name + (p.bank && p.bank !== 128 ? " (" + t("sf.bank", { n: p.bank }) + ")" : ""));
+        o.value = String(p.i);
+        sel.appendChild(o);
+      });
+      $("sf2-file-name").textContent = file.name + " · " + t("sf.count", { n: sf.presets.length });
+      $("sf2-status").textContent = "";
+      $("sf2-go").disabled = false;
+      if (sf.presets.length === 1) { goSf2(); return; }
+      showDlg("sf2-dlg");
+    }).then(null, function (e) { showToast(e && e.message === "notsf2" ? t("sf.notSf2") : t("smp.importFail")); });
+  }
+  function goSf2() {
+    var j = sf2Job;
+    if (!j) return;
+    var i = +$("sf2-preset").value, p = j.sf.presets.filter(function (x) { return x.i === i; })[0] || j.sf.presets[0];
+    var b;
+    try { b = j.lib.build(j.sf, p.i); } catch (e) { $("sf2-status").textContent = t("smp.bad"); return; }
+    if (!b.files.length) { $("sf2-status").textContent = t("smp.bad"); return; }
+    var bytes = b.files.reduce(function (n, f) { return n + f.data.length * 2 + 44; }, 0);
+    if (bytes > SFZ_MAX_MB * 1e6) { $("sf2-status").textContent = t("smp.tooBig", { mb: SFZ_MAX_MB }); return; }
+    $("sf2-go").disabled = true;
+    $("sf2-status").textContent = t("smp.importing", { name: b.name });
+    var out = b.files.map(function (f) { return { name: f.name, blob: new Blob([j.lib.wav(f.data, f.rate)], { type: "audio/wav" }) }; });
+    var tr = C.find(data, "tracks", j.tid), kind = p.bank === 128 ? "drums" : tr ? instOf(tr) : "piano";
+    var name = C.clipLine(b.name + " · " + j.file.replace(/\.sf2$/i, ""), 60);
+    SND.save(name, kind, b.sfz.replace(/^\/\/[^\n]*/, "// " + name.replace(/[\r\n]+/g, " ") + " (imported into orOS Studio from " + j.file.replace(/[\r\n]+/g, " ") + ")"), out).then(function (e) {
+      hideDlg("sf2-dlg");
+      sf2Job = null;
+      smpUse(e, j.tid, out.length, b.skipped);
+    }, function () { $("sf2-go").disabled = false; $("sf2-status").textContent = t("smp.importFail"); });
+  }
+
+  // An instrument from your own sounds: one audio clip plays across the
+  // keys from its own pitch (heard with tunedsp's YIN), or two or more
+  // clips each on a key of their own from C1 (36) up, as heard in the
+  // song (gain and fades baked in). The new instrument goes on a new
+  // instrument track; one undo step for the track, the files stay.
+  var SMK_MAX_SEC = 60, SMK_MAX = 64, SMK_KEY = 36;
+  function smkClips() {
+    return (selIds().length ? selClips() : [C.find(data, "clips", selClip)]).filter(function (c) { return c && !C.isMidi(c) && buffers[c.s]; })
+      .sort(function (a, b) { return a.at - b.at || (a.t < b.t ? -1 : 1); }).slice(0, SMK_MAX);
+  }
+  // the clip's sound as Float32 channels at the source's rate
+  function smkSound(c) {
+    var buf = buffers[c.s], sr = buf.sampleRate, r = C.clipRate(c), len = Math.min(c.len, SMK_MAX_SEC);
+    var n = Math.max(1, Math.floor(len * sr * r)), a0 = Math.floor(c.off * sr), g = C.dbToGain(c.gain), out = [];
+    for (var ch = 0; ch < buf.numberOfChannels; ch++) {
+      var src = buf.getChannelData(ch), d = new Float32Array(Math.min(n, Math.max(1, src.length - (c.rv === 1 ? 0 : a0))));
+      for (var i = 0; i < d.length; i++) {
+        var k = c.rv === 1 ? src.length - 1 - a0 - i : a0 + i;
+        d[i] = (k >= 0 && k < src.length ? src[k] : 0) * g * C.fadeGainAt(c, i / sr / r);
+      }
+      out.push(d);
+    }
+    return { chans: out, sr: sr };
+  }
+  function makeInstrument() {
+    var list = smkClips();
+    if (!list.length) { showToast(t("smk.none")); return; }
+    if (!fsApi()) { showToast(t("smp.noDisk")); return; }
+    if (tracks().length >= C.MAX_TRACKS) { showToast(t("toast.maxTracks", { n: C.MAX_TRACKS })); return; }
+    var one = list.length === 1, snd = list.map(smkSound), name = C.clipLine(clipName(list[0]) + " · " + t(one ? "smk.one" : "smk.kit"), 60);
+    busy(t("smk.busy"));
+    (one ? lazyScript("tunedsp.js", "StudioTuneDsp") : Promise.resolve(null)).then(function (T) {
+      var root = 60;
+      if (T) {
+        var mono = snd[0].chans[0], tr = T.yin(mono, snd[0].sr), f = [];
+        for (var i = 0; i < tr.f0.length; i++) if (tr.f0[i] > 0) f.push(tr.f0[i]);
+        f.sort(function (a, b) { return a - b; });
+        if (f.length >= 3) root = Math.max(0, Math.min(127, Math.round(69 + 12 * Math.log(f[f.length >> 1] / 440) / Math.LN2)));
+      }
+      var files = snd.map(function (s, k) { return { name: "s" + String(k + 1).padStart(4, "0") + ".wav", blob: new Blob([C.wavBytes(s.chans, s.sr, 16)], { type: "audio/wav" }) }; });
+      var lines = ["// " + name.replace(/[\r\n]+/g, " ") + " (made in orOS Studio from your own sound)"];
+      if (one) lines.push("<region> sample=s0001.wav lokey=0 hikey=127 pitch_keycenter=" + root + " ampeg_release=0.25");
+      else files.forEach(function (f, k) { lines.push("<region> sample=" + f.name + " key=" + (SMK_KEY + k) + " pitch_keycenter=" + (SMK_KEY + k) + " loop_mode=one_shot ampeg_release=0.05"); });
+      return SND.save(name, one ? "piano" : "drums", lines.join("\n") + "\n", files).then(function (e) {
+        busy(null);
+        var nt = null;
+        edit(function () {
+          nt = addTrack(e.name, e.kind);
+          if (nt) { var f2 = soundFields(nt, "sm:" + e.id); if (f2) put("tracks", C.normTrack(Object.assign({}, nt, f2))); }
+        });
+        if (!nt) return;
+        var a = audio();
+        if (a) loadSmps(a, [e.id], function () { syncKb(); }, true);
+        showToast(one ? t("smk.doneOne", { name: e.name, note: noteName(root) }) : t("smk.doneKit", { name: e.name, n: files.length }));
+      });
+    }).then(null, function () { busy(null); showToast(t("smp.importFail")); });
+  }
+  function noteName(m) { return ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][m % 12] + (Math.floor(m / 12) - 1); }
   function renderSmpList() {
     var ul = $("smp-items");
     ul.innerHTML = "";
@@ -8670,6 +8782,11 @@
     });
     $("track-sfz").addEventListener("click", function () { var f = $("sfz-file"); f.value = ""; f.click(); });
     $("sfz-file").addEventListener("change", function () { importSfz($("sfz-file").files, dlgTrack); });
+    $("track-sf2").addEventListener("click", function () { var f = $("sf2-file"); f.value = ""; f.click(); });
+    $("sf2-file").addEventListener("change", function () { importSf2($("sf2-file").files[0], dlgTrack); });
+    $("sf2-go").addEventListener("click", goSf2);
+    $("sf2-cancel").addEventListener("click", function () { sf2Job = null; hideDlg("sf2-dlg"); });
+    $("smk-btn").addEventListener("click", makeInstrument);
     $("track-smps").addEventListener("click", openSmpList);
     $("smp-close").addEventListener("click", function () { hideDlg("smp-dlg"); });
     $("fs-close").addEventListener("click", function () { fsStop(); hideDlg("fs-dlg"); });
