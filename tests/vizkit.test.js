@@ -134,10 +134,14 @@ test("Radio host: a copy of the sound, never rerouted; crossOrigin only with the
   const s = read("radio/radio.js");
   assert.match(s, /typeof audio\.captureStream !== "function"/);
   assert.doesNotMatch(s, /mozCaptureStream\(/);
-  assert.doesNotMatch(s, /createMediaElementSource/);
+  // AUDIO-1 K7b: rerouted only for a station played through the installed
+  // orOS's launcher (readable) and only once Music's equalizer is on
+  assert.equal((s.match(/createMediaElementSource/g) || []).length, 1);
+  assert.match(s, /if\(!g \|\| !passing\(\) \|\| !M \|\| !M\.EQ_HZ\) return;[\s\S]{0,200}pass\.src = pass\.ctx\.createMediaElementSource\(audio\);/);
   assert.doesNotMatch(s, /viz\.an\.connect\(/);
   assert.match(s, /var ok = viz\.on && viz\.ok\[vizOrigin\(u\)\] === true;\n    if\(ok\) audio\.crossOrigin = "anonymous";\n    else audio\.removeAttribute\("crossorigin"\);/);
-  assert.match(s, /vizBefore\(url\);\n      audio\.src = url;/);
+  assert.match(s, /if\(pu\) audio\.crossOrigin = "anonymous";\n      else vizBefore\(url\);/);
+  assert.match(s, /audio\.src = pu \|\| url;/);
   assert.match(s, /if\(vizRetry\(\)\) return;/);
   assert.match(s, /mode: "cors", credentials: "omit"/);
   assert.match(s, /onClose: function\(\)\{ vizStage = null; try\{ unsub\(\); \}catch\(e\)\{\} try\{ host\.api\.viz\(false\); \}catch\(e\)\{\} \}/);

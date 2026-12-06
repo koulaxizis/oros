@@ -193,3 +193,6 @@ Die Leertaste spielt oder pausiert, ← und → springen 10 Sekunden, Shift+← 
 
 ## Tempo, Equalizer und Aufwachen
 `Tempo` im großen Player spielt Songs von 0,5× bis 2×, ohne die Tonhöhe zu ändern; es bleibt auf diesem Gerät. Der Equalizer unter `Klang` spielt auch bei Podcast-Folgen, wo ihr Ton gelesen werden darf. Auf der Taste ⋯ einer Playlist stellt `Mit dieser Playlist aufwachen` einen Wecker in [Zeit](app:time), der die Playlist spielt, wenn er klingelt, während orOS auf diesem Gerät offen ist.
+
+## In der Taskleiste des installierten orOS
+Im auf einem Computer installierten orOS (oder auf orOS USB) zeigt das Menü des orOS-Symbols neben der Uhr, was in Musik, Radio oder Podcasts läuft, mit Abspielen/Pause, Zurück, Weiter, Stopp und einer Zeile, die es öffnet. Eine gesperrte App zeigt dort nur ihren Namen.

@@ -654,13 +654,91 @@ function ensureHost(){
     host.flags.buffering = false; host.notify();
   });
   audio.addEventListener("error", function(){
+    // AUDIO-1 K7: a station the launcher could not pass on plays
+    // straight from the station again, once.
+    if(passRetry()) return;
     // MU-VIZ: a stream loaded for the light show (crossOrigin) that
     // does not load that way plays plain again, once, and its host is
     // remembered for the session.
     if(vizRetry()) return;
     host.flags.error = true; host.flags.buffering = false; host.notify();
   });
-  audio.addEventListener("playing", function(){ vizCapture(); });
+  audio.addEventListener("playing", function(){ vizCapture(); eqSync(); });
+
+  // ---------- Through the installed orOS (AUDIO-1 K7) ----------
+  // In orOS installed on a computer (the launcher serves orOS at
+  // localhost:47800) stations play through the launcher's
+  // /__oros/stream (oros-portable stream.go): orOS's own origin, so the
+  // light show, the wallpaper's beat, the song titles from the stream
+  // and Music's equalizer read every station. Only https, never a
+  // private address (the launcher checks). Never on the web, never
+  // through a cloud relay.
+  // A station the launcher cannot pass on plays straight once more
+  // (passRetry), except after the equalizer took the sound into Web
+  // Audio: a station that cannot be read would be silent there.
+  var pass = { ok: false, retried: "", ctx: null, src: null, pre: null, eq: null };
+  (function(){
+    var o = "";
+    try{ o = String(w.location.origin || ""); }catch(e){}
+    if(!/^http:\/\/(localhost|127\.0\.0\.1):47800$/.test(o) || typeof w.fetch !== "function") return;
+    w.fetch("/__oros/stream", { cache: "no-store", credentials: "same-origin" })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ pass.ok = !!(j && j.ok === true); }, function(){});
+  })();
+  // The address that plays a station through the launcher, or "".
+  function passUrl(st){
+    if(!pass.ok || !st || typeof st.url_resolved !== "string") return "";
+    var u = st.url_resolved;
+    if(!/^https:\/\//i.test(u)) return "";   // only https (the launcher refuses the rest)
+    return w.location.origin + "/__oros/stream?u=" + encodeURIComponent(u);
+  }
+  function passing(){ return (audio.getAttribute("src") || "").indexOf(w.location.origin + "/__oros/stream?") === 0; }
+  function passRetry(){
+    var u = audio.getAttribute("src") || "", cur = host.current;
+    if(!passing() || !cur || pass.retried === u) return false;
+    pass.retried = u;
+    if(pass.src) return false;   // the equalizer holds the sound: say so instead of a silent station
+    vizBefore(cur.url_resolved);
+    audio.src = cur.url_resolved;
+    var p = audio.play(); if(p && p.catch) p.catch(function(){});
+    return true;
+  }
+  // Music's equalizer (its Sound settings on this device) → gains, or
+  // null when it is off or flat.
+  function eqGains(){
+    var M = w.OrosMusicCore, o = null;
+    if(!M || typeof M.normSound !== "function") return null;
+    try{ o = M.normSound(JSON.parse(w.localStorage.getItem("oros-music-sound") || "null")); }catch(e){ return null; }
+    return o.eq.on && o.eq.g.some(function(x){ return x !== 0; }) ? o.eq.g : null;
+  }
+  // Takes the sound into Web Audio only for a station passed through
+  // and only once the equalizer is on; from then on it stays there.
+  function eqSync(){
+    var g = eqGains(), M = w.OrosMusicCore;
+    if(!pass.src){
+      if(!g || !passing() || !M || !M.EQ_HZ) return;
+      var AC = w.AudioContext || w.webkitAudioContext;
+      if(!AC) return;
+      try{
+        pass.ctx = new AC();
+        pass.src = pass.ctx.createMediaElementSource(audio);
+        pass.pre = pass.ctx.createGain();
+        pass.eq = M.EQ_HZ.map(function(f0, i){
+          var f = pass.ctx.createBiquadFilter();
+          f.type = i === 0 ? "lowshelf" : i === M.EQ_HZ.length - 1 ? "highshelf" : "peaking";
+          f.frequency.value = f0; f.Q.value = 1.1;
+          return f;
+        });
+        var last = pass.pre;
+        pass.src.connect(pass.pre);
+        pass.eq.forEach(function(f){ last.connect(f); last = f; });
+        last.connect(pass.ctx.destination);
+      }catch(e){ pass.src = null; return; }
+    }
+    pass.eq.forEach(function(f, i){ f.gain.value = g ? +g[i] || 0 : 0; });
+    pass.pre.gain.value = g ? Math.pow(10, M.eqPreamp(g) / 20) : 1;
+    if(pass.ctx.state === "suspended"){ try{ pass.ctx.resume().catch(function(){}); }catch(e){} }
+  }
 
   // ---------- Light show (MU-VIZ wave 2) ----------
   // The light reads a copy of the sound (audio.captureStream(), Chrome
@@ -774,8 +852,17 @@ function ensureHost(){
       host.flags.buffering = true;
       host.flags.error = false;
       host.lastEvent = null;
-      vizBefore(url);
-      audio.src = url;
+      pass.retried = "";
+      // AUDIO-1 K7: through the installed orOS when it can; else as before
+      var pu = passUrl(station);
+      if(pu) audio.crossOrigin = "anonymous";
+      else vizBefore(url);
+      if(pass.src && !pu){
+        // the equalizer holds the sound and this station cannot be read
+        host.flags.error = true; host.flags.buffering = false; host.notify();
+        return false;
+      }
+      audio.src = pu || url;
       applyMediaSession(w, station);
       var p = audio.play();
       if(p && p.catch) p.catch(function(err){
@@ -803,6 +890,10 @@ function ensureHost(){
       host.api.cancelSleep(true);
       host.notify();
     },
+    // AUDIO-1 K7: Music's Sound settings changed; the address a
+    // station's song titles are read from (through the launcher).
+    eqSync: function(){ eqSync(); },
+    passUrl: function(st){ return passUrl(st); },
     getState: function(){
       return {
         current: host.current,
@@ -866,7 +957,7 @@ function ensureHost(){
     // to a stream that is already readable and never restart it.
     // → the app's own light is on
     viz: function(on, who){
-      if(who === "wall" || who === "widget"){
+      if(who === "wall" || who === "widget" || who === "lock"){   // AUDIO-1 K8: "lock", the lock screen
         if(on) viz.pass[who] = 1; else delete viz.pass[who];
         viz.wall = Object.keys(viz.pass).length > 0;
       }else viz.on = !!on;

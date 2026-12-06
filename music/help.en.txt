@@ -193,3 +193,6 @@ Space plays or pauses, ← and → move 10 seconds, Shift+← and Shift+→ go t
 
 ## Speed, equalizer and waking up
 `Speed` in the full player plays songs from 0.5× to 2× without changing the pitch; it is kept on this device. The equalizer under `Sound` also plays on podcast episodes, where their audio may be read. On a playlist's ⋯ button, `Wake up to this playlist` sets an alarm in [Time](app:time) that plays the playlist when it rings while orOS is open on this device.
+
+## In the tray of the installed orOS
+In orOS installed on a computer (or on orOS USB), the orOS icon's menu by the clock shows what plays in Music, Radio or Podcasts, with Play/Pause, Previous, Next, Stop and a line that opens it. A locked app shows only its name there.

@@ -564,6 +564,8 @@
     if (!doc) return null;
     return {
       name: doc.name || "", w: doc.w, h: doc.h, unit: "px", order: "bottom to top",
+      // GATE-DPI (Chris 2026-12-05): the size the picture prints at 300 dpi
+      print_at_300dpi: doc.w > 0 && doc.h > 0 ? Math.round(doc.w / 300 * 254) / 10 + " × " + Math.round(doc.h / 300 * 254) / 10 + " mm" : undefined,
       layers: (doc.layers || []).map(function (L) {
         var o = { id: L.id, kind: L.k === "raster" ? "photo" : L.k, name: L.name || "" };
         if (!L.vis) o.hidden = true;

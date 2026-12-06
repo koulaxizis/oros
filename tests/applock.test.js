@@ -177,13 +177,13 @@ test("W3: Calendar, Mood, the switcher and reminders that leave the screen leave
 });
 
 test("W4 lock-screen info: off by default, hidden under Sensitive work and on a till, time only", () => {
-  assert.deepEqual(L.parseInfo(undefined), { ev: false, mu: false, nc: false });
-  assert.deepEqual(L.parseInfo({ ev: true, mu: 1, nc: "yes", x: true }), { ev: true, mu: false, nc: false }, "only true counts");
-  assert.deepEqual(L.parseInfo([true]), { ev: false, mu: false, nc: false });
+  assert.deepEqual(L.parseInfo(undefined), { ev: false, mu: false, nc: false, lt: false });
+  assert.deepEqual(L.parseInfo({ ev: true, mu: 1, nc: "yes", x: true }), { ev: true, mu: false, nc: false, lt: false }, "only true counts");
+  assert.deepEqual(L.parseInfo([true]), { ev: false, mu: false, nc: false, lt: false });
   const good = { v: 1, kind: "pin", salt: "c2FsdA==", hash: "aGFzaA==", i: 600000, idle: 10 };
-  assert.deepEqual(L.parseCfg(JSON.stringify(good)).info, { ev: false, mu: false, nc: false }, "a lock from before shows nothing");
+  assert.deepEqual(L.parseCfg(JSON.stringify(good)).info, { ev: false, mu: false, nc: false, lt: false }, "a lock from before shows nothing");
   const on = L.parseCfg(JSON.stringify(Object.assign({ info: { ev: true, nc: true } }, good)));
-  assert.deepEqual(L.infoShown(on, "off", false), { ev: true, mu: false, nc: true });
+  assert.deepEqual(L.infoShown(on, "off", false), { ev: true, mu: false, nc: true, lt: false });
   assert.equal(L.infoShown(on, "on", false), null, "Sensitive work");
   assert.equal(L.infoShown(on, "hard", false), null, "Hardcore");
   assert.equal(L.infoShown(on, "off", true), null, "a till");
@@ -218,7 +218,7 @@ test("W4 wiring: the shell gives lock.js times and counts, never titles; Setting
   assert.match(read("notifications.js"), /unread: \(\) => \(state\.slice && Array\.isArray\(state\.slice\.items\)/);
   const st = read("settings/settings.js");
   assert.match(st, /if \(k\.info\) secLockInfo\(host, L, k, strict\);/);
-  assert.match(st, /\[\["ev", "l\.info\.ev"\], \["mu", "l\.info\.mu"\], \["nc", "l\.info\.nc"\]\]/);
+  assert.match(st, /\[\["ev", "l\.info\.ev"\], \["mu", "l\.info\.mu"\], \["nc", "l\.info\.nc"\], \["lt", "l\.info\.lt"\]\]/);
   const tr = read("translations.js"), de = read("i18n/de/shell.js");
   for (const k of ["today", "tomorrow", "one", "many", "music", "play", "pause", "next", "prev"]) {
     assert.equal(tr.split('"lock.info.' + k + '":').length - 1, 2, k);

@@ -84,3 +84,6 @@ Your favourites and wake-up stations sync between your devices through [orOS syn
 
 ## Find the song, ListenBrainz
 When a station names the song it plays, `Find this song in Music` under ⋯ searches Music for it. In the settings (the gear), `Send the songs stations name to ListenBrainz` sends them with the ListenBrainz account you set in Music: "playing now" at once, and a listen once a song played a minute. It is off until you turn it on.
+
+## In the installed orOS
+In orOS installed on a computer (or on orOS USB), stations play through orOS itself on this computer, never through a server elsewhere. Every https station then works with the Light show, the light show wallpaper and the song titles, and the equalizer you set in Music's `Sound` plays on stations too.

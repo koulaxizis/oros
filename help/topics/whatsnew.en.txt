@@ -3,6 +3,45 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.89.00
+- **One player bar for Music, Radio and Podcasts.** When the tab you look at has nothing of its own loaded, the bar at the bottom shows what plays in another tab (`Playing in Radio`, the station or episode), with play/pause, `Next` and `Stop`. Tap its name to go to that tab.
+- **One sleep timer.** When the sleep timer of Music, Radio or Podcasts runs out, the other two pause as well, so one timer stops whatever plays.
+
+## Version 9.88.00
+- **The light show on the lock screen.** Settings › `Lock screen info` › `Light show behind the clock while music plays` (off until you turn it on) shows the soft light of the music behind the clock while Music, Radio or Podcasts plays and orOS is locked. It follows the same rules as everywhere: it stays still with reduced motion, on low battery and on slow devices, and a locked app shares nothing.
+
+## Version 9.87.00
+- **Book work through orOS Gate says what happened.** When Claude asks Layout to typeset a book or apply a house style and it cannot, Claude now gets the reason (no document, no house style of that name, Layout busy with a dialog) instead of "opened", and the work shows in Claude's change history with its result.
+- **Undo a waiting question.** Undo on a change that still waits for your answer in orOS now takes the question back too, also while orOS is open.
+- **Covers with pictures from your files.** `book_cover` takes pictures and logos from your orOS files, also from the Drive folders of your computers.
+- **Manuscripts that are only in the cloud.** Layout and the cover now fetch a Drive file that is not yet downloaded on this device.
+- **House style from a file.** A house style saved as a `.oroslayout` file can be given by its path: Layout opens it once and then it syncs to all your devices.
+
+## Version 9.86.00
+- **Every radio station readable in the installed orOS.** Most stations don't let a web page read their sound, so the Light show, the beat wallpaper and the song titles stayed off for them. In orOS installed on Windows or Linux, Radio now plays https stations through your own computer, so these work for every station. Nothing goes through a cloud server, and only https addresses on the internet are allowed.
+- **Equalizer for Radio.** In the installed orOS, Music's equalizer now also shapes the radio.
+
+## Version 9.85.00
+- **What plays, in the tray of the installed orOS.** On Windows and Linux, the orOS icon's menu shows what Music, Radio or Podcasts plays (`Now playing: …`), with Play/Pause, Previous, Next, Stop and Open, also with the orOS window in the background. With several windows it follows the one that started playing last. A locked app shows only its name.
+
+## Version 9.84.00
+- **orOS Gate: Claude keeps Stock in line with your shop.** Claude can now run Stock › Shop › Get products from the shop for you, with the shop's quantities: only the products whose stock the shop counts, only published ones, one brand if you like. The shop is only read. Claude can also add or count other things in Stock, such as packing materials, in one count, the same way the CSV import does. Both are in Claude's changes, where Undo voids the count.
+
+## Version 9.83.00
+- **One app for Music, Radio and Podcasts on Android.** In Koulaxizis Apps, Radio and Podcasts now show `Replaced` and "Now part of orOS Music", with `Remove` for the old app. Your stations, podcasts and places stay, because all three share the same orOS data.
+- **A note in the old apps.** The first time you open the old Radio or Podcasts app, a bar says they now live in Music, with a link to get it. It shows once.
+- **Shortcuts.** A long press on the Music icon offers `Radio` (plays the last station) and `Podcasts`.
+
+## Version 9.82.00
+- **Claude now really sees the pictures it reads from your files.** Through orOS Gate, a picture that `files_read` opened was left out on your device before it was sent, so Claude got only the text "attached". Now the picture goes with the answer, and if it can't reach Claude the answer says so instead.
+- **The dpi of a picture and the size it prints at.** When Claude reads a picture from your files it also gets the dpi the file names and the size it prints at (and at 300 dpi). In Atelier it sees each photo's pixels and the dpi it prints at as placed; in Photo Lab the size at 300 dpi. So it can check if a picture is sharp enough for print.
+- **Download links without Dropbox sharing.** When Claude asks for a download link and Dropbox can't make one, orOS Gate makes a one-time link instead (up to 20 MB): the file goes from your open orOS straight to the download and is stored nowhere.
+- **Atelier: an outline with any text effect.** Under `Effects` a text gets an outline that goes with the effect above it, for example an outline and a shadow on the same text. No more stacked copies.
+- **Atelier: gradients that fade to see-through.** A shape's gradient has a start and an end opacity, and `Photo scrim` makes a dark shade that fades upwards so text over a photo reads. PNG, PDF, PowerPoint and the web page keep it.
+
+## Version 9.81.00
+- **Claude can add to a shared file, or change one line of it, while orOS is closed.** Through orOS Gate, Claude can now add text at the end of a file in its folders, or change one exact piece of it, without first reading the file again. While orOS is closed the change waits and is applied to the file as it is then, after orOS Drive's first sync; a text with the same key is never added twice. The old content goes to Files' Trash, so you can undo it as before.
+
 ## Version 9.80.00
 - **Wake up to music or a podcast, find the song, ListenBrainz for Radio.** A playlist's menu in Music and a podcast's page now have `Wake up to…`: pick a time and the alarm plays that playlist or the newest episode. Radio has `Find this song in Music` for the song on air, and in Radio's settings you can send the songs you hear to ListenBrainz through Music's account (off unless you turn it on).
 

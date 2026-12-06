@@ -157,8 +157,8 @@
 
   function gradientOf(P, it, g) {
     var own = AX.gradOf(it), gid = P.id("g");
-    var stops = (own ? own.st : [[0, g.a], [1, g.b]]).map(function (x) {
-      return '<stop offset="' + n2(x[0]) + '"' + at("stop-color", colour(x[1], "#000000")) + "/>";
+    var stops = AX.gradStops(it).map(function (x) {
+      return '<stop offset="' + n2(x[0]) + '"' + at("stop-color", colour(x[1], "#000000")) + (x[2] < 1 ? at("stop-opacity", n2(x[2])) : "") + "/>";
     }).join("");
     if (own && own.r) {
       var ox = own.c[0] * it.w, oy = own.c[1] * it.h;

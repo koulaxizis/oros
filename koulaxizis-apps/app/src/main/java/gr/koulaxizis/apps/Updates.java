@@ -36,6 +36,7 @@ final class Updates {
         Set<String> seen = new HashSet<>();
         for (AppInfo a : offers) {
             if (!seen.add(a.pkg)) continue;
+            if (Replaced.is(a.pkg)) continue;   // taken over by another app (AUDIO-1 K6)
             if (Installed.state(phone.of(a.pkg), a) == Installed.UPDATE) out.add(a);
         }
         return out;
