@@ -118,6 +118,8 @@
   var BR_ID_RE     = /^(vst3|clap):[\x21-\x7e]{1,200}$/;   // a plugin on orOS Bridge (bridge.js)
   var MAX_FX_STATE = 4096;         // numbers a plugin's own state may hold (fx item .st)
   var FXU_RE       = /^f[a-z0-9]{6,20}$/;
+  var BRIDGE_FX    = "bridge";         // D8: the chain slot of an orOS Bridge plugin (fx item .br)
+  var BR_PLUGIN_RE = /^(vst3|clap):[\x21-\x7e]{1,200}$/;
   var SLIDER_RE    = /^[1-9][0-9]?$/;  // slider1 .. slider64
   var TRACK_RE     = /^t[a-z0-9]{6,20}$/;
   var MAX_LANES    = 16;           // automation lanes on a track
@@ -261,6 +263,13 @@
         o.st = x.st.map(function (v) { return round(clamp(v, -1e9, 1e9), 6); });
       }
       if (typeof x.sc === "string" && TRACK_RE.test(x.sc)) o.sc = x.sc;
+      // STUDIO-DAW D8: a plugin of this computer, live through orOS Bridge:
+      // br = { p: the bridge's plugin id, n: its name, i: 1 for an instrument }
+      if (x.id === BRIDGE_FX) {
+        if (!x.br || typeof x.br !== "object" || typeof x.br.p !== "string" || !BR_PLUGIN_RE.test(x.br.p)) return;
+        o.br = { p: x.br.p, n: clipLine(x.br.n, 80) || x.br.p.replace(/^[a-z0-9]+:/, "").slice(0, 80) };
+        if (x.br.i === 1) o.br.i = 1;
+      }
       // STUDIO-DAW D3: wd = wet % (mix with the dry signal, absent = 100);
       // b = the other settings of an A/B compare, ab = 1 while B plays
       if (isNum(x.wd) && Math.round(clamp(x.wd, 0, 100)) < 100) o.wd = Math.round(clamp(x.wd, 0, 100));
@@ -463,6 +472,13 @@
   function fnOf(o, x) {
     if (o.fx.length > OLD_FX) o.fn = o.fx.length;
     else if (isInt(x.fn) && x.fn > o.fx.length && x.fn <= MAX_FX && o.fx.length === OLD_FX) o.fn = x.fn;
+  }
+  // D8: the live orOS Bridge slot of a chain: { k: its place, x: the item } or
+  // null. Only the first one that is on plays live; later ones are skipped.
+  function bridgeSlot(items) {
+    var list = items || [];
+    for (var k = 0; k < list.length; k++) if (list[k].id === BRIDGE_FX && list[k].on && list[k].br) return { k: k, x: list[k] };
+    return null;
   }
   // Tempo map: [{ t, bpm, sig? }] in time order, the first at 0 (it is the
   // project's bpm); null when there is only one tempo.
@@ -1687,7 +1703,7 @@
     LONG_SEC: LONG_SEC, PART_SEC: PART_SEC, PART_PRE: PART_PRE, PART_XF: PART_XF, partPlan: partPlan, joinPart: joinPart,
     peaks: peaks, wavBytes: wavBytes, wavHeader: wavHeader, fileName: fileName, sourcePath: sourcePath, extOf: extOf,
     clipLine: clipLine,
-    MAX_FX: MAX_FX, FX_ID_RE: FX_ID_RE, normFx: normFx, POS_STEPS: POS_STEPS,
+    MAX_FX: MAX_FX, FX_ID_RE: FX_ID_RE, normFx: normFx, BRIDGE_FX: BRIDGE_FX, bridgeSlot: bridgeSlot, POS_STEPS: POS_STEPS,
     sliderFromPos: sliderFromPos, sliderToPos: sliderToPos, sliderStep: sliderStep, fxValue: fxValue, fxFilePath: fxFilePath,
     MAX_LANES: MAX_LANES, MAX_PTS: MAX_PTS, laneRange: laneRange, fxLaneKey: fxLaneKey, laneFx: laneFx,
     normAuto: normAuto, autoValueAt: autoValueAt, autoEvents: autoEvents, activeLane: activeLane, setLane: setLane,

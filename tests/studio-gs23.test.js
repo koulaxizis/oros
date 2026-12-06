@@ -140,7 +140,7 @@ test("wiring: Studio measures and checks effects; the card shows the app's own w
   assert.match(as, /if \(st\.op === "measure"\) return H\.measure\(st\.each === "on"\)/);
   assert.match(as, /fxKnown: H\.fxKnown/);
   assert.match(st, /function renderMix\(r, rate, only, dry\)/);
-  assert.match(st, /\}, only, dry\) \/ rate;/);
+  assert.match(st, /\}, only, dry, brOut\) \/ rate;/);
   assert.match(st, /format: "orosmeasure", v: 1/);
   assert.match(ast, /function edNote\(k\)/);
   assert.match(read("recipes/core.js"), /st\.op === "measure" && typeof st\.out === "string"/);

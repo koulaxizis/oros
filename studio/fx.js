@@ -79,7 +79,7 @@
     // the chain's instrument (its first item), else null
     function isMidiFx(id) { var e = info(id); return !!e && e.category === "MIDI"; }
     // a chain is MIDI effects, then the instrument, then audio effects: 0, 1, 2
-    function rank(x) { return isMidiFx(x.id) ? 0 : isInstrument(x.id) ? 1 : 2; }
+    function rank(x) { return isMidiFx(x.id) ? 0 : isInstrument(x.id) || (x.br && x.br.i === 1) ? 1 : 2; }
     // the chain's instrument (its first item after the MIDI effects), else null
     function instrumentOf(items) {
       var list = items || [];
@@ -459,6 +459,7 @@
         if (x.st) n.st = x.st.slice();
         if (x.wd != null) n.wd = x.wd;
         if (x.b) { n.b = Object.assign({}, x.b); if (x.ab) n.ab = x.ab; }
+        if (x.br) n.br = Object.assign({}, x.br);     // D8
         fn(n);
         return n;
       }), opts);
@@ -605,7 +606,37 @@
       chainBar();
     }
 
+    // D8: a plugin of this computer through orOS Bridge: its name, its window
+    function brSlotEl(key, x, k) {
+      var li = el("li", "fx-slot fx-br" + (x.on ? "" : " off"));
+      li.setAttribute("data-u", x.u);
+      var head = el("div", "fx-head"), all = chainOf(key);
+      var pw = el("button", "fx-pw" + (x.on ? " on" : ""));
+      pw.type = "button";
+      pw.setAttribute("aria-pressed", x.on ? "true" : "false");
+      setLabel(pw, t("fx.on") + ": " + x.br.n);
+      pw.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 7.5a8 8 0 1 0 11.4 0"/></svg>';
+      pw.addEventListener("click", function () { toggleFx(x.u); });
+      head.appendChild(pw);
+      var nm = el("span", "fx-name");
+      nm.appendChild(el("span", "fx-label", x.br.n));
+      nm.appendChild(el("span", "fx-cat", t("fx.brCat")));
+      head.appendChild(nm);
+      var win = el("button", "chip small fx-brwin", t("fx.brWin"));
+      win.type = "button";
+      setLabel(win, t("fx.brWin") + ": " + x.br.n);
+      win.addEventListener("click", function () { if (host.brWindow) host.brWindow(key, x.u); });
+      head.appendChild(win);
+      head.appendChild(iconBtn("fx-up", "M6 15l6-6 6 6", t("btn.up") + ": " + x.br.n, !movable(all, k, -1), function () { moveFx(x.u, -1); }));
+      head.appendChild(iconBtn("fx-down", "M6 9l6 6 6-6", t("btn.down") + ": " + x.br.n, !movable(all, k, 1), function () { moveFx(x.u, 1); }));
+      head.appendChild(iconBtn("fx-del", "M6 6l12 12M18 6L6 18", t("fx.remove") + ": " + x.br.n, false, function () { removeFx(x.u); }));
+      li.appendChild(head);
+      var st = host.brState ? host.brState(key, x.u) : "";
+      if (st) li.appendChild(el("p", "hint small fx-brst", st));
+      return li;
+    }
     function slotEl(key, x, k, n, canvas) {
+      if (x.id === C.BRIDGE_FX && x.br) return brSlotEl(key, x, k);
       var e = info(x.id), FX = fxMeta(x.id), isOpen = !!expanded[x.u];
       var li = el("li", "fx-slot" + (x.on ? "" : " off") + (e ? "" : " unknown"));
       li.setAttribute("data-u", x.u);
