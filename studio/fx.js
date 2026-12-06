@@ -79,7 +79,7 @@
     // the chain's instrument (its first item), else null
     function isMidiFx(id) { var e = info(id); return !!e && e.category === "MIDI"; }
     // a chain is MIDI effects, then the instrument, then audio effects: 0, 1, 2
-    function rank(x) { return isMidiFx(x.id) ? 0 : isInstrument(x.id) ? 1 : 2; }
+    function rank(x) { return isMidiFx(x.id) ? 0 : isInstrument(x.id) || (x.br && x.br.i === 1) ? 1 : 2; }
     // the chain's instrument (its first item after the MIDI effects), else null
     function instrumentOf(items) {
       var list = items || [];
@@ -252,7 +252,7 @@
       var n = 0;
       return active(items).map(function (x) {
         var it = { uid: x.u, id: x.id, sliders: sliders(fxMeta(x.id) || { sliders: [] }, x, false), bypass: false,
-                   key: x.sc && hasKey(x.id) ? ++n : 0 };
+                   key: x.sc && hasKey(x.id) ? ++n : 0, mix: x.wd != null ? x.wd / 100 : 1 };
         if (x.st) it.state = x.st;
         return it;
       });
@@ -433,14 +433,19 @@
     }
 
     // ---------- Edits ----------
+    // key: "master", a track id or "k" + a clip id (its take FX, STUDIO-DAW D6)
+    function clipOf(key) { return /^kc/.test(key) ? C.find(host.data(), "clips", key.slice(1)) : null; }
+    function maxOf(key) { return /^kc/.test(key) ? C.MAX_TAKE_FX : C.MAX_FX; }
     function chainOf(key) {
       if (key === "master") { var p = host.proj(); return p ? p.fx : []; }
+      if (/^kc/.test(key)) { var c = clipOf(key); return c && c.fx ? c.fx : []; }
       var tr = C.find(host.data(), "tracks", key);
       return tr ? tr.fx : [];
     }
     function nameOf(id) { var e = info(id); return e ? e.name : id; }
     function keyName(key) {
       if (key === "master") return t("f.master");
+      if (/^kc/.test(key)) { var c = clipOf(key); return c && host.clipName ? host.clipName(c) : ""; }
       var tr = C.find(host.data(), "tracks", key);
       return tr ? tr.name : "";
     }
@@ -452,6 +457,9 @@
         if (x.f) n.f = Object.assign({}, x.f);
         if (x.sc) n.sc = x.sc;
         if (x.st) n.st = x.st.slice();
+        if (x.wd != null) n.wd = x.wd;
+        if (x.b) { n.b = Object.assign({}, x.b); if (x.ab) n.ab = x.ab; }
+        if (x.br) n.br = Object.assign({}, x.br);     // D8
         fn(n);
         return n;
       }), opts);
@@ -459,8 +467,8 @@
     // key: a track id or "master"; also used by the remote (remote.js)
     function addTo(key, id) {
       var items = chainOf(key);
-      if (items.length >= C.MAX_FX) { host.showToast(t("fx.max", { n: C.MAX_FX })); return ""; }
-      var u = C.newId("f", Math.random), it = { u: u, id: id, on: true, s: {} };
+      if (items.length >= maxOf(key)) { host.showToast(t("fx.max", { n: maxOf(key) })); return ""; }
+      var u = C.newId("f", Math.random), it = { u: u, id: id, on: true, s: host.keyParams ? host.keyParams(id) : {} };   // D7: on the project's key
       if (isMidiFx(id)) {                     // after the other MIDI effects, above the instrument
         var at = midiOf(items).length;
         setChain(key, items.slice(0, at).concat([it], items.slice(at)));
@@ -506,6 +514,9 @@
       if (!chainOf(key).some(function (x) { return x.u === u; })) return;
       update(key, u, function (n) { n.s[String(i)] = v; }, host.burst("fx" + u + "." + i, { live: true }));
       liveSlider(key, u, i, v);
+      touched = { key: key, u: u, i: i };
+      if (host.touched) host.touched(key, u, i, v);
+      showLane();
       var vw = views[u];
       if (vw && !fromView) vw.view.setSlider(i, v);
       if (!fromView) refreshValue(u, i);
@@ -573,7 +584,7 @@
     function render() {
       if (!openKey) return;
       var key = openKey, items = chainOf(key);
-      if (key !== "master" && !C.find(host.data(), "tracks", key)) { host.hideDlg("fx-dlg"); return; }
+      if (key !== "master" && !(/^kc/.test(key) ? clipOf(key) : C.find(host.data(), "tracks", key))) { host.hideDlg("fx-dlg"); return; }
       $("fx-title").textContent = t("fx.title", { name: keyName(key) });
       var list = $("fx-list");
       // keep canvases that stay (their views keep state)
@@ -588,13 +599,44 @@
       Object.keys(views).forEach(function (u) { if (!seen[u] || !expanded[u]) dropView(u); });
       $("fx-empty").hidden = items.length > 0;
       var add = $("fx-add");
-      add.disabled = items.length >= C.MAX_FX || !catalog;
+      add.disabled = items.length >= maxOf(key) || !catalog;
       add.setAttribute("aria-expanded", picking ? "true" : "false");
-      $("fx-status").textContent = items.length >= C.MAX_FX ? t("fx.max", { n: C.MAX_FX }) : "";
+      $("fx-status").textContent = items.length >= maxOf(key) ? t("fx.max", { n: maxOf(key) }) : "";
       renderPicker();
+      chainBar();
     }
 
+    // D8: a plugin of this computer through orOS Bridge: its name, its window
+    function brSlotEl(key, x, k) {
+      var li = el("li", "fx-slot fx-br" + (x.on ? "" : " off"));
+      li.setAttribute("data-u", x.u);
+      var head = el("div", "fx-head"), all = chainOf(key);
+      var pw = el("button", "fx-pw" + (x.on ? " on" : ""));
+      pw.type = "button";
+      pw.setAttribute("aria-pressed", x.on ? "true" : "false");
+      setLabel(pw, t("fx.on") + ": " + x.br.n);
+      pw.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 7.5a8 8 0 1 0 11.4 0"/></svg>';
+      pw.addEventListener("click", function () { toggleFx(x.u); });
+      head.appendChild(pw);
+      var nm = el("span", "fx-name");
+      nm.appendChild(el("span", "fx-label", x.br.n));
+      nm.appendChild(el("span", "fx-cat", t("fx.brCat")));
+      head.appendChild(nm);
+      var win = el("button", "chip small fx-brwin", t("fx.brWin"));
+      win.type = "button";
+      setLabel(win, t("fx.brWin") + ": " + x.br.n);
+      win.addEventListener("click", function () { if (host.brWindow) host.brWindow(key, x.u); });
+      head.appendChild(win);
+      head.appendChild(iconBtn("fx-up", "M6 15l6-6 6 6", t("btn.up") + ": " + x.br.n, !movable(all, k, -1), function () { moveFx(x.u, -1); }));
+      head.appendChild(iconBtn("fx-down", "M6 9l6 6 6-6", t("btn.down") + ": " + x.br.n, !movable(all, k, 1), function () { moveFx(x.u, 1); }));
+      head.appendChild(iconBtn("fx-del", "M6 6l12 12M18 6L6 18", t("fx.remove") + ": " + x.br.n, false, function () { removeFx(x.u); }));
+      li.appendChild(head);
+      var st = host.brState ? host.brState(key, x.u) : "";
+      if (st) li.appendChild(el("p", "hint small fx-brst", st));
+      return li;
+    }
     function slotEl(key, x, k, n, canvas) {
+      if (x.id === C.BRIDGE_FX && x.br) return brSlotEl(key, x, k);
       var e = info(x.id), FX = fxMeta(x.id), isOpen = !!expanded[x.u];
       var li = el("li", "fx-slot" + (x.on ? "" : " off") + (e ? "" : " unknown"));
       li.setAttribute("data-u", x.u);
@@ -633,6 +675,7 @@
         return li;
       }
       if (e.ins > 2) body.appendChild(keyEl(key, x));
+      if (!isInstrument(x.id) && !isMidiFx(x.id)) body.appendChild(mixEl(key, x, FX));
       if (FX.gfx) {
         var cv = canvas || el("canvas", "fx-gfx");
         cv.style.aspectRatio = FX.gfx.w + " / " + FX.gfx.h;
@@ -648,6 +691,51 @@
       body.appendChild(ctl);
       li.appendChild(body);
       return li;
+    }
+    // STUDIO-DAW D3: wet/dry mix, A/B compare, the delay it adds
+    function mixEl(key, x, FX) {
+      var row = el("div", "fx-row fx-mix"), id = "fx-" + x.u + "-wd", lab = el("label", "field");
+      lab.htmlFor = id;
+      var wd = x.wd != null ? x.wd : 100, out = el("output", "", wd + " %");
+      lab.appendChild(el("span", "", t("fx.mix") + " "));
+      lab.appendChild(out);
+      row.appendChild(lab);
+      var r = el("input", "");
+      r.type = "range"; r.min = "0"; r.max = "100"; r.step = "1"; r.value = String(wd); r.id = id;
+      r.addEventListener("input", function () {
+        var v = parseInt(r.value, 10);
+        out.textContent = v + " %";
+        update(key, x.u, function (n) { if (v >= 100) delete n.wd; else n.wd = v; }, host.burst("fxwd" + x.u, { live: true }));
+        var rec = live[key];
+        if (rec) rec.chain.send({ type: "mix", uid: x.u, v: v / 100 });
+      });
+      row.appendChild(r);
+      var ab = el("button", "chip small fx-ab" + (x.ab ? " on" : ""), x.ab ? t("fx.abB") : t("fx.abA"));
+      ab.type = "button";
+      ab.setAttribute("aria-pressed", x.ab ? "true" : "false");
+      setLabel(ab, t("fx.ab"));
+      ab.addEventListener("click", function () { swapAB(key, x.u); });
+      row.appendChild(ab);
+      var sr = (host.audio() && host.audio().sampleRate) || 48000, lat = latencyOf(x, sr);
+      if (lat > 0) row.appendChild(el("span", "hint small fx-lat", t("fx.latency", { n: host.numTxt(lat * 1000 / sr, 1) })));
+      return row;
+    }
+    // A/B: the settings that play and the other ones trade places
+    // (the first press keeps a copy of the current ones as the other)
+    function swapAB(key, u) {
+      var it = chainOf(key).filter(function (y) { return y.u === u; })[0], meta = it && fxMeta(it.id);
+      update(key, u, function (n) {
+        // every slider written out, so A and B are whole settings (defaults included)
+        if (meta) meta.sliders.forEach(function (sl) { if (!sl.path && n.s[String(sl.i)] === undefined) n.s[String(sl.i)] = C.fxValue(it, sl); });
+        var other = n.b ? Object.assign({}, n.b) : Object.assign({}, n.s);
+        n.b = Object.assign({}, n.s);
+        n.s = other;
+        if (n.ab) delete n.ab; else n.ab = 1;
+      });
+      var x = chainOf(key).filter(function (y) { return y.u === u; })[0], rec = live[key];
+      if (x && rec) sendSliders(rec.chain, [x]);
+      if (x && views[u]) { var FX = fxMeta(x.id); if (FX) FX.sliders.forEach(function (sl) { if (!sl.path) views[u].view.setSlider(sl.i, C.fxValue(x, sl)); }); }
+      render();
     }
     // Sidechain: which track this effect listens to. Tracks that already
     // listen to this one (directly or through others) are left out: a loop.
@@ -868,7 +956,86 @@
       raf = requestAnimationFrame(frame);
     }
 
+    // ---------- Chains (STUDIO-DAW D3/D4) ----------
+    var touched = null, CLIP_KEY = "oros-studio-fxclip";
+    // the last slider moved in this window: one click makes its lane (tracks only)
+    function showLane() {
+      var b = $("fx-lane");
+      if (!b) return;
+      var x = touched && touched.key === openKey && /^t/.test(openKey) ? chainOf(openKey).filter(function (y) { return y.u === touched.u; })[0] : null;
+      var FX = x && fxMeta(x.id), sl = FX && FX.sliders.filter(function (q) { return q.i === touched.i; })[0];
+      b.hidden = !sl;
+      if (sl) b.textContent = t("fx.lane", { name: nameOf(x.id) + ": " + (sl.name || "Slider " + sl.i) });
+    }
+    // items of another chain made fit for `key`: fresh slots, no instrument where none can play
+    function fitChain(key, items) {
+      var list = C.normFx(items.map(function (x) { return Object.assign({}, x, { u: C.newId("f", Math.random) }); }), maxOf(key));
+      if (key === "master" || /^kc/.test(key)) list = list.filter(function (x) { return !isInstrument(x.id) && !isMidiFx(x.id); });
+      list.forEach(function (x) { delete x.sc; });
+      return list;
+    }
+    function bypassAll() {
+      var items = chainOf(openKey), any = items.some(function (x) { return x.on; });
+      setChain(openKey, items.map(function (x) { return Object.assign({}, x, { on: !any }); }));
+      render();
+    }
+    function copyChain() {
+      var items = chainOf(openKey);
+      if (!items.length) { host.showToast(t("fx.emptyChain")); return; }
+      try { localStorage.setItem(CLIP_KEY, JSON.stringify(items)); } catch (e) {}
+      host.showToast(t("fx.copied", { n: items.length }));
+      render();
+    }
+    function clipChain() { try { var v = JSON.parse(localStorage.getItem(CLIP_KEY) || "null"); return Array.isArray(v) ? v : null; } catch (e) { return null; } }
+    function useChain(items, name) {
+      var list = fitChain(openKey, items);
+      if (!list.length) { host.showToast(t("fx.emptyChain")); return; }
+      setChain(openKey, list);
+      host.undoToast(t("fx.pasted", { name: name || keyName(openKey) }));
+      render();
+    }
+    function saveChain() {
+      var items = chainOf(openKey);
+      if (!items.length) { host.showToast(t("fx.emptyChain")); return; }
+      var name = keyName(openKey) || "chain";
+      var body = JSON.stringify({ format: "orosfxchain", v: 1, name: name, fx: items.map(function (x) { var y = Object.assign({}, x); delete y.u; delete y.sc; delete y.f; return y; }) }, null, 1);
+      host.saveFile(new Blob([body], { type: "application/json" }), name + ".orosfxchain", "application/json", t("fx.chainFile"), ".orosfxchain");
+    }
+    function loadChain() {
+      var key = openKey;
+      host.pickFiles(".orosfxchain,application/json", false).then(function (files) {
+        var f = files && files[0];
+        if (!f) return;
+        if (f.size > 1024 * 1024) { host.showToast(t("fx.badChain")); return; }
+        return f.text().then(function (txt) {
+          var j = null;
+          try { j = JSON.parse(txt); } catch (e) {}
+          if (!j || j.format !== "orosfxchain" || !Array.isArray(j.fx)) { host.showToast(t("fx.badChain")); return; }
+          if (openKey !== key) return;
+          useChain(j.fx.map(function (x) { return Object.assign({}, x, { u: "fload000" }); }), typeof j.name === "string" ? j.name.slice(0, 80) : "");
+        });
+      }, function () {});
+    }
+    function chainBar() {
+      var items = chainOf(openKey), cp = clipChain();
+      $("fx-allbp").textContent = items.some(function (x) { return x.on; }) ? t("fx.allOff") : t("fx.allOn");
+      $("fx-allbp").disabled = !items.length;
+      $("fx-copy").disabled = !items.length;
+      $("fx-save").disabled = !items.length;
+      $("fx-paste").disabled = !(cp && cp.length);
+      showLane();
+    }
+
     function wire() {
+      $("fx-allbp").addEventListener("click", bypassAll);
+      $("fx-copy").addEventListener("click", copyChain);
+      $("fx-paste").addEventListener("click", function () { var cp = clipChain(); if (cp) useChain(cp, ""); });
+      $("fx-save").addEventListener("click", saveChain);
+      $("fx-load").addEventListener("click", loadChain);
+      $("fx-lane").addEventListener("click", function () {
+        if (!touched || touched.key !== openKey) return;
+        host.armLane(touched.key, touched.u, touched.i);
+      });
       $("fx-close").addEventListener("click", function () { host.hideDlg("fx-dlg"); });
       $("fx-dlg").addEventListener("close", close);
       $("fx-add").addEventListener("click", togglePicker);
@@ -882,7 +1049,7 @@
       chainLatency: chainLatency, active: active, nameOf: nameOf, isOpen: function () { return !!openKey; },
       setTimeAt: setTimeAt, midi: midi, preview: preview, previewMidi: previewMidi, dropPreview: dropPreview,
       instruments: function () { return instCat; }, isInstrument: isInstrument, instrumentOf: instrumentOf, withInstrument: withInstrument,
-      isMidiFx: isMidiFx, movable: movable, cats: cats,
+      isMidiFx: isMidiFx, movable: movable, cats: cats, addTo: addTo, maxOf: maxOf,
       keyInputs: keyInputs, autoParams: autoParams, hasKey: hasKey,
       // automatable sliders of a chain: [{ k: lane key, u, sl, name }] (loads what it needs, then onReady)
       params: function (items, onReady) {

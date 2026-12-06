@@ -75,7 +75,7 @@ test("check: unknown commands, fields and values go back to the model; removals 
   assert.match(CMD.check([{ op: "track", track: 2 }]).err, /track is not a field of track/);
   assert.match(CMD.check([{ op: "project", bpm: 500 }]).err, /bpm 500 is not allowed/);
   assert.match(CMD.check([{ op: "project", bars: "five" }]).err, /bars must be like "5-8"/);
-  assert.match(CMD.check([{ op: "project" }]).err, /give bpm, sig, vol, loop or bars/);
+  assert.match(CMD.check([{ op: "project" }]).err, /give bpm, sig, vol, loop, bars or key/);
   assert.match(CMD.check([{ op: "remove" }]).err, /pick the clips/);
   assert.match(CMD.check([{ op: "deltrack" }]).err, /pick the tracks/);
   assert.match(CMD.check([{ op: "split", tracks: "1" }]).err, /give time or bar/);
@@ -109,7 +109,9 @@ test("tracks move with after; new tracks at the bottom; deleting a track takes i
   const d = run([{ op: "deltrack", tracks: "drums" }]);
   assert.ok(!d.tr("tdrums01") && !d.c("cdrum001") && d.w.data.tombs.tdrums01 && d.w.data.tombs.cdrum001, "deletions are tombstones, so they sync");
   assert.equal(d.n, 2);
-  const full = run(new Array(6).fill({ op: "addtrack" }));
+  const many = data();                                 // STUDIO-DAW D0: 64 tracks a project
+  for (let i = 0; i < S.MAX_TRACKS - 5; i++) many.tracks.push({ id: "tfill" + String(i).padStart(3, "0"), m: 1, p: PID, name: "T" + i, color: S.COLORS[0], vol: 0, pan: 0, mute: false, solo: false, ord: 100 + i, fx: [] });
+  const full = run(new Array(6).fill({ op: "addtrack" }), many);
   assert.equal(S.tracksOf(full.w.data, PID).length, S.MAX_TRACKS);
   assert.deepEqual(full.notes, ["maxTracks"]);
 });
@@ -185,7 +187,7 @@ test("view, targets, preview and the outline for the AI", () => {
   const o = CMD.outline(vw.docs[1]);
   assert.deepEqual([o.name, o.bpm, o.sig, o.length, o.barSecs], ["Song", 120, 4, 10, 2]);
   assert.deepEqual(o.tracks.map((t) => t.n + ":" + t.name + ":" + t.kind), ["1:Drums:midi", "2:Vocals:audio", "3:Keys:midi"]);
-  assert.deepEqual(o.tracks[2].effects, ["reverb"]);
+  assert.deepEqual(o.tracks[2].effects, [{ slot: 1, id: "reverb", params: { 1: 0.3 } }], "G-S3: each slot with its settings");
   assert.deepEqual(o.clips[1], { id: "cvox0001", track: 2, kind: "audio", name: "Take 1", start: 2, end: 10, bar: 2 });
   assert.deepEqual([o.clips[2].notes, o.clips[2].range], [2, "C4-E4"]);
 });

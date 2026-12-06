@@ -218,8 +218,10 @@
   function gateOf() {
     try { var p = root.parent && root.parent !== root ? root.parent : null; return p && p.orosGate && typeof p.orosGate.exportAll === "function" ? p.orosGate : null; } catch (e) { return null; }
   }
+  // a step that makes a file into out: export, or Studio's measure (G-S2)
+  function isOut(st) { return !!st && (st.op === "export" || (st.op === "measure" && typeof st.out === "string")); }
   function runOuts(ids, steps, make) {
-    var outs = (steps || []).filter(function (st) { return st && st.op === "export"; }), ex = { saved: [], outFail: [] };
+    var outs = (steps || []).filter(isOut), ex = { saved: [], outFail: [] };
     if (!outs.length) return Promise.resolve(ex);
     var G = gateOf();
     return (ids || []).reduce(function (pr, id) {
@@ -273,7 +275,7 @@
   }
   // a command module's preview: the files its export steps make
   function outFiles(steps, docs) {
-    return (steps || []).filter(function (st) { return st && st.op === "export"; }).length * (docs || 0);
+    return (steps || []).filter(isOut).length * (docs || 0);
   }
 
   var api = {

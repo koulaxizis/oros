@@ -72,6 +72,10 @@
       return o;
     });
   }
+  // STUDIO-DAW D0 fields that travel as they are (core.js checks them on the way in)
+  var TRACK_D0 = ["bus", "par", "snd", "ph", "w", "rgb"];
+  var CLIP_D0 = ["r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "grp"];
+  var DRIVE_RE = /^\/internal\/Drive\//;
   function build(data, pid, keys, o) {
     keys = keys || {};
     o = o || {};
@@ -96,11 +100,13 @@
         if (t.inst) x.inst = t.inst;
         if (t.smp) x.smp = t.smp;
         if (t.auto && t.auto.length) x.auto = JSON.parse(JSON.stringify(t.auto));
+        TRACK_D0.forEach(function (k) { if (t[k] !== undefined) x[k] = JSON.parse(JSON.stringify(t[k])); });   // STUDIO-DAW D0
         return x;
       }),
       sources: sources.map(function (s) {
         var o = { id: s.id, name: s.name, dur: s.dur, ch: s.ch, media: srcKeys[s.id] || "" };
         if (s.lic) o.lic = s.lic;
+        if (!o.media && DRIVE_RE.test(s.path)) o.drive = s.path;      // D0: read in place from orOS Drive, not carried
         return o;
       }),
       clips: clips.map(function (c) {
@@ -111,10 +117,14 @@
           if (c.name) x.name = c.name;
           x.n = c.n.map(function (q) { return q.slice(); });
         }
+        CLIP_D0.forEach(function (k) { if (c[k] !== undefined) x[k] = c[k]; });
+        if (c.fx && c.fx.length) x.fx = packFx(c.fx, fxKeys);          // take FX
         return x;
       })
     };
     if (p.bk) { content.project.bk = p.bk; content.project.kind = p.kind; }   // a chapter of a book (wave A2)
+    if (p.tm) content.project.tm = JSON.parse(JSON.stringify(p.tm));          // D0: tempo map, regions
+    if (p.rg) content.project.rg = JSON.parse(JSON.stringify(p.rg));
     var mk = POD ? POD.normMarkers(p.mk) : [];
     if (mk.length) content.project.mk = mk;                                     // the markers (chapters)
     return { content: content, tracksTxt: tracksTxt(content, o) };
@@ -207,7 +217,7 @@
     // a chapter (Studio wave A2) stays one only where its book is; elsewhere it opens as a song
     var inBook = typeof o.hasBook === "function" && C.okBookId(P.bk) && o.hasBook(P.bk);
     var project = C.normProject({ id: pid, m: now, name: str(P.name, 200) || str(o.title, 200), bpm: P.bpm, sig: P.sig, vol: P.vol, loop: P.loop, fx: pfx,
-                                  bk: inBook ? P.bk : undefined, kind: inBook ? P.kind : undefined });
+                                  bk: inBook ? P.bk : undefined, kind: inBook ? P.kind : undefined, tm: P.tm, rg: P.rg });
     if (!project) throw new Error("notpackage");
     // the markers, with fresh ids (the cap and the order are normMarkers')
     var mk = POD ? POD.normMarkers(POD.normMarkers(P.mk).map(function (x) { return { id: newId("k"), t: x.t, n: x.n }; })) : [];
@@ -225,8 +235,11 @@
         if (f) { if (!umap[f.u]) return null; return Object.assign({}, l, { k: C.fxLaneKey(umap[f.u], f.i) }); }
         return l;
       }).filter(Boolean) : undefined;
+      // D0: folder and sends onto the new track ids (a send to a track not in the package is dropped)
+      var snd = Array.isArray(t.snd) ? t.snd.filter(function (q) { return q && tmap[q.to]; }).map(function (q) { return Object.assign({}, q, { to: tmap[q.to] }); }) : undefined;
       var x = C.normTrack({ id: id, m: now, p: pid, name: t.name, color: t.color, vol: t.vol, pan: t.pan, mute: t.mute, solo: t.solo,
-                            ord: t.ord, fx: fx, inst: t.inst, smp: t.smp, auto: auto });
+                            ord: t.ord, fx: fx, inst: t.inst, smp: t.smp, auto: auto,
+                            bus: t.bus, par: typeof t.par === "string" ? tmap[t.par] : undefined, snd: snd, ph: t.ph, w: t.w, rgb: t.rgb });
       if (x) tracks.push(x);
     });
 
@@ -235,7 +248,9 @@
       if (!s || typeof s !== "object" || typeof s.id !== "string" || smap[s.id] || sources.length >= MAX_SOURCES) return;
       var id = newId("s"), key = okKey(s.media) ? s.media : "";
       var name = str(s.name, 80) || "audio";
-      var path = C.sourcePath(id, name, extOfKey(key || name));
+      // D0: a source in orOS Drive stays where it is (no media in the package)
+      var drive = !key && typeof s.drive === "string" && DRIVE_RE.test(s.drive) && s.drive.indexOf("/..") < 0 ? s.drive : "";
+      var path = drive || C.sourcePath(id, name, extOfKey(key || name));
       var x = C.normSource({ id: id, m: now, p: pid, name: name, path: path, dur: s.dur, ch: s.ch, lic: s.lic });
       if (!x) return;
       smap[s.id] = id;
@@ -250,6 +265,8 @@
       if (!t || !tracks.some(function (x) { return x.id === t; })) return;
       var midi = c.s === undefined && Array.isArray(c.n);
       var x = { id: newId("c"), m: now, p: pid, t: t, at: c.at, off: c.off, len: c.len, gain: c.gain, fi: c.fi, fo: c.fo };
+      CLIP_D0.forEach(function (k) { if (c[k] !== undefined) x[k] = c[k]; });
+      if (Array.isArray(c.fx)) x.fx = unpackFx(c.fx, {});
       if (midi) { x.n = c.n; x.name = c.name; }
       else { if (!smap[c.s]) return; x.s = smap[c.s]; }
       var y = C.normClip(x);

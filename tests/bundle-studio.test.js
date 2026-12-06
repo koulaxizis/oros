@@ -121,7 +121,7 @@ test("parse: hostile or broken content is cut down, never throws past notpackage
     kind: "oros-studio-package", ver: 1,
     project: { name: "x".repeat(500), bpm: 99999, sig: 13, vol: 1e9, loop: { on: true, a: -5, b: 1e9 },
                fx: [{ u: "fbad0001", id: "../../evil", s: {} }, "junk"] },
-    tracks: Array.from({ length: 20 }, (_, i) => ({ id: "t" + i, name: "<b>" + i, color: "red", vol: 99, pan: 900,
+    tracks: Array.from({ length: 70 }, (_, i) => ({ id: "t" + i, name: "<b>" + i, color: "red", vol: 99, pan: 900,
       fx: [{ u: "fok00001", id: "eq", s: { 1: 1, 999: 5, x: 3 }, f: { 2: { media: "../../etc/passwd", name: "a" }, 3: { media: SHA_A + ".wav", name: "../../x" } } }],
       auto: [{ k: "fx.fnotthere.1", p: [[0, 1]] }, { k: "eval", p: [[0, 1]] }] })),
     sources: [{ id: "s1", name: "a.wav", media: "../evil", dur: -4 }, { id: "s2", name: "b", media: SHA_B + ".mp3", dur: 2 }],

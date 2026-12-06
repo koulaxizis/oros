@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Studio — effect chain processor "studio-fx-chain" (v1.1.0)
+// orOS Studio — effect chain processor "studio-fx-chain" (v1.2.0)
 // Studio's own AudioWorklet processor for a chain of NULL JSFX effects.
 // It speaks the same messages as NULL JSFX's "null-fx-chain"
 // (nullfx/runtime/null-worklet.js, MIT License, driven through
@@ -19,6 +19,8 @@
 //     messages "midi" and "time" with at), the plugin's own state
 //     ("state", item.state) and its interface's pokes ("vars"); an
 //     export hands its MIDI and transport over in processorOptions.
+//   - wet/dry (v1.2.0): a slot's { mix } (0..1, message "mix") blends
+//     what it makes with what came in.
 //   - MIDI effects (Arpeggiator, Chords...) sit before the instrument:
 //     the block's MIDI goes through the slots in order, and what a slot
 //     that uses MIDI sends (midisend) is what the next slots receive.
@@ -50,6 +52,7 @@
       this.timeDirty = true;
       this.a = [new Float32Array(BLOCK), new Float32Array(BLOCK)];
       this.zero = new Float32Array(BLOCK);
+      this.dry = [new Float32Array(BLOCK), new Float32Array(BLOCK)];
       this.keyBufs = [];
       for (var k = 0; k <= KEYS; k++) this.keyBufs.push([new Float32Array(BLOCK), new Float32Array(BLOCK)]);
       this.map = [];
@@ -66,6 +69,8 @@
     }
   }
   var P = StudioFxChain.prototype;
+  // wet share of a slot (STUDIO-DAW D3): 1 = the effect alone, 0 = dry
+  function mixOf(v) { v = +v; return v >= 0 && v < 1 ? v : 1; }
   // a block's MIDI [[offset, status, d1, d2]] in time order (stable: same offset keeps the order sent)
   function sortMidi(list) {
     for (var i = 1; i < list.length; i++) {
@@ -84,6 +89,7 @@
       case "chain": this.setChain(m.chain || []); break;
       case "slider": if (s) this.setSl(s, m.i, +m.v); break;
       case "bypass": if (s) s.bypass = !!m.on; break;
+      case "mix": if (s) s.mix = mixOf(m.v); break;
       case "time": if (m.at >= 0) this.sched.addTime(m); else { if (m.playing === false) this.sched.clear(); this.setTime(m); } break;
       case "auto": this.setAuto(m.map || []); break;
       case "midi": if (Array.isArray(m.ev)) this.sched.addMidi(m.ev); break;
@@ -116,6 +122,7 @@
       if (!s) return;
       s.bypass = !!it.bypass;
       s.key = it.key > 0 && it.key <= KEYS ? it.key | 0 : 0;
+      s.mix = mixOf(it.mix);
       next.push(s);
     });
     this.slots = next;
@@ -265,9 +272,15 @@
         for (var q = 4; q < s.pins; q++) ins.push(this.zero);
         nin = s.pins;
       }
+      var wet = s.mix == null ? 1 : s.mix;
+      if (wet < 1) { this.dry[0].set(a0); this.dry[1].set(a1); }
       try {
         s.fx.process(ins, s.outs, n, nin, s.FX.usesMidi ? mid : null);
         if (s.outs !== this.a) this.mixDown(s.outs, n);
+        if (wet < 1) {
+          var d0 = this.dry[0], d1 = this.dry[1], dw = 1 - wet;
+          for (i = 0; i < n; i++) { a0[i] = a0[i] * wet + d0[i] * dw; a1[i] = a1[i] * wet + d1[i] * dw; }
+        }
         // what a MIDI effect sends goes on to the next slots (the instrument); the others pass it on
         if (s.FX.usesMidi) mid = sortMidi(s.fx.midiOut);
       } catch (e) {

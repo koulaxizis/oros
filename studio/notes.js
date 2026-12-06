@@ -96,14 +96,18 @@
   // Quantize the starts of the selected notes (all when none are) to the
   // grid; `strength` 0..1 moves them part of the way. A note that would
   // end up shorter than a tenth of a step keeps its end.
-  function quantize(notes, sel, origin, step, strength) {
+  // `swing` 0..1 (STUDIO-DAW D5) moves every second grid step later, by up
+  // to half a step.
+  function quantize(notes, sel, origin, step, strength, swing) {
     if (!(step > 0)) return { notes: notes.slice(), sel: sel.slice() };
     strength = strength == null ? 1 : clamp(strength, 0, 1);
+    swing = isNum(swing) ? clamp(swing, 0, 1) : 0;
     var all = !sel.length;
     var r = apply(notes, all ? notes.map(function (q, i) { return i; }) : sel, function (items) {
       items.forEach(function (x) {
         if (!x.s) return;
-        var s = x.q[1], t = Math.max(0, snapT(s, origin, step));
+        var s = x.q[1], k = Math.round((origin + s) / step), t = Math.max(0, k * step - origin);
+        if (swing && k % 2) t += swing * step / 2;
         x.q[1] = s + (t - s) * strength;
       });
     });
@@ -328,13 +332,145 @@
     return out;
   }
 
+  // ---------- STUDIO-DAW D5: more editing ----------
+  var all_ = function (notes, sel) { return sel && sel.length ? sel : notes.map(function (q, i) { return i; }); };
+  // Humanize: starts move up to ±`dt` seconds, velocities up to ±`dv`;
+  // rnd() gives 0..1 (a seeded one makes it repeatable). Starts stay at
+  // or after `min` (the clip's window start).
+  function humanize(notes, sel, dt, dv, rnd, min) {
+    rnd = rnd || Math.random; min = min || 0;
+    var r = apply(notes, all_(notes, sel), function (items) {
+      items.forEach(function (x) {
+        if (!x.s) return;
+        x.q[1] = round(Math.max(min, x.q[1] + (rnd() * 2 - 1) * dt), 4);
+        x.q[3] = clamp(Math.round(x.q[3] + (rnd() * 2 - 1) * dv), 1, 127);
+      });
+    });
+    if (!sel || !sel.length) r.sel = [];
+    return r;
+  }
+  // Legato: each note lasts until the next start after its own (of the
+  // notes it works on); the last one keeps its length.
+  function legato(notes, sel) {
+    var idx = all_(notes, sel), starts = idx.map(function (i) { return notes[i][1]; }).sort(function (a, b) { return a - b; });
+    var r = apply(notes, idx, function (items) {
+      items.forEach(function (x) {
+        if (!x.s) return;
+        for (var j = 0; j < starts.length; j++) if (starts[j] > x.q[1] + 1e-6) { x.q[2] = round(Math.max(MIN_NOTE, starts[j] - x.q[1]), 4); return; }
+      });
+    });
+    if (!sel || !sel.length) r.sel = [];
+    return r;
+  }
+  // Split note i at clip time t: two notes; both are selected.
+  function splitNote(notes, i, t) {
+    var q = notes[i];
+    if (!q || !(t > q[1] + MIN_NOTE && t < q[1] + q[2] - MIN_NOTE) || notes.length >= MAX_NOTES) return null;
+    var a = [q[0], q[1], round(t - q[1], 4), q[3]], b = [q[0], round(t, 4), round(q[1] + q[2] - t, 4), q[3]];
+    var rest = notes.filter(function (x, j) { return j !== i; });
+    return apply(rest.concat([a, b]), [rest.length, rest.length + 1], null);
+  }
+  // Glue: the selected notes of one pitch become one note from the first
+  // start to the last end (the first one's velocity). null: nothing to glue.
+  function glueNotes(notes, sel) {
+    var by = {}, any = false;
+    (sel || []).forEach(function (i) { var q = notes[i]; if (q) (by[q[0]] = by[q[0]] || []).push(i); });
+    var drop = {}, add = [];
+    Object.keys(by).forEach(function (p) {
+      var l = by[p];
+      if (l.length < 2) return;
+      any = true;
+      var lo = Infinity, hi = 0, first = null;
+      l.forEach(function (i) { var q = notes[i]; drop[i] = 1; if (q[1] < lo) { lo = q[1]; first = q; } hi = Math.max(hi, q[1] + q[2]); });
+      add.push([first[0], lo, round(hi - lo, 4), first[3]]);
+    });
+    if (!any) return null;
+    var rest = notes.filter(function (q, i) { return !drop[i]; });
+    return apply(rest.concat(add), add.map(function (q, k) { return rest.length + k; }), null);
+  }
+  // Scales: pitch classes from the key's root.
+  var SCALES = {
+    major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], harm: [0, 2, 3, 5, 7, 8, 11],
+    dorian: [0, 2, 3, 5, 7, 9, 10], mixo: [0, 2, 4, 5, 7, 9, 10], penta: [0, 2, 4, 7, 9], mpenta: [0, 3, 5, 7, 10],
+    blues: [0, 3, 5, 6, 7, 10]
+  };
+  var SCALE_ORDER = ["major", "minor", "harm", "dorian", "mixo", "penta", "mpenta", "blues"];
+  function inScale(p, key, scale) {
+    var s = SCALES[scale];
+    return !s || s.indexOf(((p - key) % 12 + 12) % 12) >= 0;
+  }
+  // the nearest pitch of the scale (down first on a tie)
+  function toScale(p, key, scale) {
+    if (!SCALES[scale]) return p;
+    for (var d = 0; d < 12; d++) {
+      if (p - d >= 0 && inScale(p - d, key, scale)) return p - d;
+      if (p + d <= 127 && inScale(p + d, key, scale)) return p + d;
+    }
+    return p;
+  }
+  function fitScale(notes, sel, key, scale) {
+    var r = apply(notes, all_(notes, sel), function (items) { items.forEach(function (x) { if (x.s) x.q[0] = toScale(x.q[0], key, scale); }); });
+    if (!sel || !sel.length) r.sel = [];
+    return r;
+  }
+  // Chords: a name for a set of pitches ("C", "Am", "G7", "Fmaj7/A"…), "" when none fits.
+  var NOTE_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+  var CHORDS = [
+    ["", [0, 4, 7]], ["m", [0, 3, 7]], ["7", [0, 4, 7, 10]], ["maj7", [0, 4, 7, 11]], ["m7", [0, 3, 7, 10]],
+    ["dim", [0, 3, 6]], ["m7b5", [0, 3, 6, 10]], ["dim7", [0, 3, 6, 9]], ["aug", [0, 4, 8]], ["sus4", [0, 5, 7]],
+    ["sus2", [0, 2, 7]], ["6", [0, 4, 7, 9]], ["m6", [0, 3, 7, 9]], ["add9", [0, 2, 4, 7]], ["5", [0, 7]]
+  ];
+  function chordName(pitches) {
+    if (!pitches || pitches.length < 2) return "";
+    var pcs = {}, bass = Math.min.apply(null, pitches) % 12;
+    pitches.forEach(function (p) { pcs[p % 12] = 1; });
+    var set = Object.keys(pcs).map(Number);
+    if (set.length < 2) return "";
+    var best = "", bestScore = 0;
+    for (var root = 0; root < 12; root++) {
+      if (!pcs[root]) continue;
+      CHORDS.forEach(function (c) {
+        if (c[1].length !== set.length) return;
+        if (!c[1].every(function (iv) { return pcs[(root + iv) % 12]; })) return;
+        var score = 10 - CHORDS.indexOf(c) * 0.1 + (root === bass ? 1 : 0);
+        if (score > bestScore) { bestScore = score; best = NOTE_NAMES[root] + c[0] + (root === bass ? "" : "/" + NOTE_NAMES[bass]); }
+      });
+    }
+    return best;
+  }
+  // The chords of the notes: one name per `step` (seconds) where it changes,
+  // [{ t, name }] in clip time from `from` to `to`.
+  function chordsIn(notes, from, to, step) {
+    var out = [], last = null;
+    if (!(step > 0)) return out;
+    for (var t = from, k = 0; t < to - 1e-9 && k < 4000; t = from + (++k) * step) {
+      var ps = [];
+      notes.forEach(function (q) { if (q[1] < t + step * 0.5 && q[1] + q[2] > t + 1e-4) ps.push(q[0]); });
+      var name = chordName(ps);
+      if (name !== last) { if (name) out.push({ t: round(t, 4), name: name }); last = name; }
+    }
+    return out;
+  }
+  // Controller points of one ctl: sweep (replace the points of `ctl`
+  // between t0 and t1 with `pts`, each [t, v]) and erase (pts empty).
+  function ccSweep(cc, ctl, t0, t1, pts) {
+    var a = Math.min(t0, t1) - 1e-9, b = Math.max(t0, t1) + 1e-9;
+    var out = (cc || []).filter(function (q) { return q[1] !== ctl || q[0] < a || q[0] > b; });
+    (pts || []).forEach(function (p) { out.push([round(Math.max(0, p[0]), 4), ctl, p[1]]); });
+    return out.sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; });
+  }
+
   var api = {
     GRIDS: GRIDS, GRID_ORDER: GRID_ORDER, MAX_NOTES: MAX_NOTES, MIN_NOTE: MIN_NOTE, PPQ: PPQ,
     gridSec: gridSec, snapT: snapT, floorT: floorT, cmpNote: cmpNote,
     apply: apply, moveNotes: moveNotes, resizeNotes: resizeNotes, setVel: setVel, deleteNotes: deleteNotes,
     addNote: addNote, quantize: quantize, inRect: inRect, copyNotes: copyNotes, pasteNotes: pasteNotes, notesEnd: notesEnd,
     toSec: toSec, toBeats: toBeats, instFor: instFor, programFor: programFor,
-    readSmf: readSmf, writeSmf: writeSmf
+    readSmf: readSmf, writeSmf: writeSmf,
+    // STUDIO-DAW D5
+    humanize: humanize, legato: legato, splitNote: splitNote, glueNotes: glueNotes,
+    SCALES: SCALES, SCALE_ORDER: SCALE_ORDER, NOTE_NAMES: NOTE_NAMES, inScale: inScale, toScale: toScale, fitScale: fitScale,
+    chordName: chordName, chordsIn: chordsIn, ccSweep: ccSweep
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioNotes = api;

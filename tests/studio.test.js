@@ -193,7 +193,7 @@ test("effects: chains normalise, survive merge, keep unknown effects", () => {
     { u: "fabc1234", id: "tilt", on: true, s: { 1: 40 } },
     { u: "fghi9012", id: "future_fx", on: false, s: {}, f: { 2: "/internal/Studio/fx/ir-a.wav" } }
   ]);
-  const many = Array.from({ length: 12 }, (_, i) => ({ u: "fslot" + String(i).padStart(3, "0"), id: "tilt" }));
+  const many = Array.from({ length: 40 }, (_, i) => ({ u: "fslot" + String(i).padStart(3, "0"), id: "tilt" }));
   assert.equal(C.normFx(many).length, C.MAX_FX);
   assert.deepEqual(C.normFx("nope"), []);
   // on tracks and on the project (master), through a merge

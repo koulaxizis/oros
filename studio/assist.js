@@ -104,7 +104,7 @@
   var busy = false;
   var NO_STATE = { project: null, tracks: [], sources: [], clips: [] };
   // why a create failed, for the model (English)
-  var WHY = { nofile: "there is no such file on the owner's orOS disk (upload it with files_upload first)", cloud: "the file is in the cloud only on this device (an orOS Drive folder) and could not be downloaded now; check that the device is online and signed in to sync, then try again", notbundle: "the file is not a .orosstudio project",
+  var WHY = { nofile: "there is no such file on the owner's orOS disk (upload it with files_upload first)", cloud: "the file is in the cloud only on this device (an orOS Drive folder) and could not be downloaded now; check that the device is online and signed in to sync, then try again", notbundle: "the file is not a .orosstudio project", notrpp: "the file is not a REAPER project Studio can read", big: "the project is too big: Studio keeps its projects in 3 MB on the device; the owner can remove old projects or clips first",
               newer: "the file was made by a newer orOS; the owner must update orOS first", nodisk: "this device has no orOS disk", full: "Studio already has as many projects as it can keep", write: "the project's audio could not be written to the disk" };
   // create: one file → one new project
   function create(key, st) {
@@ -116,7 +116,10 @@
       var rec = { tok: newTok(), at: Date.now(), projects: [{ id: r.pid, before: NO_STATE, made: 1 }], files: (r.files || []).slice(0, 2000) };
       rec.fp = fp(stateOf(rec));
       return put(rec).then(function () {
-        back(key, { ok: 1, n: 0, d: 0, per: [{ name: r.name, n: 1 }], cut: 0, made: 1, notes: [], tok: rec.tok });
+        // D1: a REAPER project says what it brought and what came in differently
+        var notes = r.counts ? ["from REAPER: " + r.counts.tracks + " tracks, " + r.counts.clips + " clips, " + r.counts.sources + " media files read in place, " + r.counts.fx + " effects"] : [];
+        (r.report || []).slice(0, 30).forEach(function (x) { notes.push("came in differently: " + x.what + (x.n > 1 ? " (" + x.n + ")" : "") + (x.x ? ", e.g. " + x.x : "")); });
+        back(key, { ok: 1, n: 0, d: 0, per: [{ name: r.name, n: 1 }], cut: 0, made: 1, notes: notes, tok: rec.tok });
         H.undoToast(t("as.made1", { name: r.name }), function () { undo({ tok: rec.tok }); });
       });
     }, function (e) {
@@ -140,7 +143,7 @@
     var notes = [], per = [], perIds = [], total = 0, err = null;
     var rec = { tok: newTok(), at: Date.now(), projects: [] }, next = H.data();
     try {
-      var env = { notes: notes, now: Date.now(), newId: function (kind) { return C.newId(kind, Math.random); },
+      var env = { notes: notes, now: Date.now(), newId: function (kind) { return C.newId(kind, Math.random); }, fxKnown: H.fxKnown,
         trackName: function (n, inst) { return inst ? t("snd." + inst) : t("track.default", { n: n }); } };
       ids.forEach(function (id) {
         var w = K.work(next, id), k = 0, was = JSON.stringify(K.snapshot(next, id));
@@ -165,7 +168,10 @@
       // GX-3: the export steps: each project opens and is mixed as by Export
       return window.orosRecipes.runOuts(ids, chk.steps, function (id, st) {
         if (H.pid() !== id) H.open(id);
-        return new Promise(function (ok) { setTimeout(ok, 300); }).then(function () { return H.exportAs(st.fmt); }).then(function (x) { return x ? [x] : []; });
+        return new Promise(function (ok) { setTimeout(ok, 300); }).then(function () {
+          if (st.op === "measure") return H.measure(st.each === "on").then(function (x) { if (x && x.line) notes.push(x.line); return x ? [{ name: x.name, blob: x.blob }] : []; });   // G-S2
+          return H.exportAs(st.fmt, st).then(function (x) { return Array.isArray(x) ? x : x ? [x] : []; });   // D10: stems are many files
+        });
       }).then(function (r) { ex = r; });
     }).then(null, function () {}).then(function () {
       busy = false;

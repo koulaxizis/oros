@@ -37,6 +37,11 @@
 // (`off` is where the clip's window begins, as for audio), vel 1..127;
 // at most 2000 notes, in time order. A note plays when its start is
 // inside the window; it is cut at the clip's end.
+// cc (optional, MIDI clips, STUDIO-DAW D5): controller moves,
+// [[start, ctl, value]] in the notes' time: ctl 0..127 a MIDI CC
+// (value 0..127), 128 pitch bend (-8192..8191), 129 program change
+// (0..127). A value holds until the next point of its ctl. At most 4000.
+// Sustain (CC 64 at 64 or more) holds the notes it catches, for every sound.
 // lic (optional, on sources, Studio v1.7.0): where a sound comes from and
 // how it may be used: { k, by?, title?, url? }, k = one of LICENCES
 // (cc0, by, by-sa, pd, own, other), by = author, url = its page (http or
@@ -45,6 +50,28 @@
 // of the project (stems.js): { of: source id, k: vocals|drums|bass|other|inst },
 // or the same sound with the noise cleaned out of the voice (wave K2,
 // ../voiceclean.js): k = voice.
+// STUDIO-DAW D0 (2026-12-05, Studio v2.0.0), all written only when set:
+//   tracks: bus 1 (a folder: its child tracks play through it, its own
+//   clips too), par (the folder track it sits in), snd [{ to, vol, pan,
+//   pre }] (sends to other tracks), ph 1 (phase inverted), w (stereo
+//   width 0..200 %), rgb (an exact colour, #rrggbb; color stays one of
+//   COLORS for older Studios), fn (the chain's length, see below).
+//   clips: r (playrate 0.25..4; off is in source seconds, the clip plays
+//   the source from off at r), pp 1 (preserve pitch when r is not 1),
+//   st (semitones -24..24), lp 1 (the source loops), rv 1 (reversed),
+//   pan, fis/fos (fade shapes: lin | exp | log | s), fx (take FX: a
+//   chain of at most 8, after the clip's gain), grp (a group id).
+//   projects: tm (tempo map [{ t, bpm, sig? }], the first at 0; bpm
+//   stays its first tempo), rg (regions [{ a, b, n }]), fn. Markers are
+//   project.mk as podcast.js keeps them ([{ id, t, n }]).
+//   Sources may also be files of an orOS Drive folder (/internal/Drive/…),
+//   read where they are (a REAPER project's Media), never changed.
+// Chains of more than 8 (MAX_FX is 32): an older Studio cuts a chain at 8
+// when it normalises a row, and its change of that row would win the
+// merge. A row with a longer chain carries fn = its length; an older
+// Studio keeps fn as it is, so a winner whose chain is shorter than its
+// fn lost its tail to an older Studio, and the merge puts the missing
+// slots back from the other copy (rescueChain).
 // New fields (sc, auto, inst, MIDI clips, lic, st) are written only when set, so
 // projects made before them keep the very same bytes.
 // Forward safe (wave A0): fields, lists and top-level records this version
@@ -59,8 +86,9 @@
   var MAX_PROJECTS = 50;             // songs: projects outside a book
   var MAX_CHAPTERS = 200;            // projects inside books (wave A2)
   var MAX_BOOKS    = 40;
-  var MAX_TRACKS   = 8;
-  var MAX_CLIPS    = 500;          // per project
+  var MAX_TRACKS   = 64;           // D0 (was 8)
+  var MAX_CLIPS    = 2000;         // per project (D0, was 500)
+  var MAX_BYTES    = 3 * 1024 * 1024;   // D0: the Studio slice's JSON at most (a guard, localStorage is shared)
   var MAX_NAME     = 40;
   var MIN_BPM      = 30;
   var MAX_BPM      = 300;
@@ -74,12 +102,24 @@
   var COLORS       = ["#e06c75", "#ecc75f", "#87cf3e", "#4fc4cf", "#6d4aff", "#e09ecf", "#f28c5a", "#9aa4b0"];
   var ID_RE        = /^[ptsc][a-z0-9]{6,20}$/;
   var PATH_RE      = /^\/internal\/Studio\/[^\u0000-\u001f\\]{1,200}$/;
+  var SRC_PATH_RE  = /^\/internal\/(Studio|Drive)\/[^\u0000-\u001f\\]{1,300}$/;   // D0: a REAPER project's Media, read in place
   var DEFAULT      = { bpm: 120, sig: 4 };
-  var MAX_FX       = 8;            // effects in one chain
+  var MAX_FX       = 32;           // effects in one chain (D0, was 8)
+  var OLD_FX       = 8;            // what Studios before D0 keep of a chain
+  var MAX_TAKE_FX  = 8;            // a clip's take FX
+  var MAX_SENDS    = 8;
+  var FADE_SHAPES  = ["lin", "exp", "log", "s"];
+  var RGB_RE       = /^#[0-9a-f]{6}$/;
+  var GRP_RE       = /^[a-z0-9]{1,12}$/;
+  var MAX_TEMPOS   = 512;
+  var MAX_MARKS    = 256;
+  var MIN_RATE     = 0.25, MAX_RATE = 4;
   var FX_ID_RE     = /^[a-z0-9_]{1,40}$/;
   var BR_ID_RE     = /^(vst3|clap):[\x21-\x7e]{1,200}$/;   // a plugin on orOS Bridge (bridge.js)
   var MAX_FX_STATE = 4096;         // numbers a plugin's own state may hold (fx item .st)
   var FXU_RE       = /^f[a-z0-9]{6,20}$/;
+  var BRIDGE_FX    = "bridge";         // D8: the chain slot of an orOS Bridge plugin (fx item .br)
+  var BR_PLUGIN_RE = /^(vst3|clap):[\x21-\x7e]{1,200}$/;
   var SLIDER_RE    = /^[1-9][0-9]?$/;  // slider1 .. slider64
   var TRACK_RE     = /^t[a-z0-9]{6,20}$/;
   var MAX_LANES    = 16;           // automation lanes on a track
@@ -89,6 +129,8 @@
   var SMP_RE       = /^[a-z0-9][a-z0-9-]{0,39}$/;    // a sample instrument (studio/sounds.js pack id)
   var MAX_NOTES    = 2000;         // notes in one MIDI clip
   var MIN_NOTE     = 0.005;        // shortest note (seconds)
+  var MAX_CC       = 4000;         // controller points in one MIDI clip (STUDIO-DAW D5)
+  var CC_BEND = 128, CC_PROG = 129;
   var LICENCES     = ["cc0", "by", "by-sa", "pd", "own", "other"];
   var CREDIT_LICS  = { by: true, "by-sa": true, other: true };   // must be credited
   var URL_RE       = /^https?:\/\/[^\s<>"]{1,300}$/i;
@@ -175,11 +217,13 @@
   }
   function keySet(list) { var o = {}; list.forEach(function (k) { o[k] = 1; }); return o; }
   var KNOWN = {
-    projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind"]),
+    projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind", "tm", "rg", "fn", "key"]),
     books: keySet(["id", "m", "name", "ch", "open", "close", "spec", "pub", "meta", "rt", "sample"]),
-    tracks: keySet(["id", "m", "p", "name", "color", "vol", "pan", "mute", "solo", "ord", "fx", "inst", "smp", "auto", "br", "lv"]),
-    sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st"]),
-    clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n"])
+    tracks: keySet(["id", "m", "p", "name", "color", "vol", "pan", "mute", "solo", "ord", "fx", "inst", "smp", "auto", "br", "lv",
+                    "bus", "par", "snd", "ph", "w", "rgb", "fn"]),
+    sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn"]),
+    clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
+                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft"])
   };
   var TOP_KEYS = keySet(["ver", "projects", "tracks", "sources", "clips", "tombs", "books"]);
   // A row of a list this version does not know, or null.
@@ -192,11 +236,12 @@
   // ---------- Normalise (every field bounded; unknown fields ride along, see above) ----------
   // An effect chain; effects this version does not know are kept, so a
   // newer device's chain survives a round trip through an older one.
-  function normFx(list) {
+  function normFx(list, max) {
     var out = [], seen = {};
+    max = isInt(max) && max > 0 ? Math.min(max, MAX_FX) : MAX_FX;
     if (!Array.isArray(list)) return out;
     list.forEach(function (x) {
-      if (out.length >= MAX_FX || !x || typeof x !== "object") return;
+      if (out.length >= max || !x || typeof x !== "object") return;
       if (typeof x.u !== "string" || !FXU_RE.test(x.u) || seen[x.u]) return;
       if (typeof x.id !== "string" || !FX_ID_RE.test(x.id)) return;
       seen[x.u] = true;
@@ -218,6 +263,23 @@
         o.st = x.st.map(function (v) { return round(clamp(v, -1e9, 1e9), 6); });
       }
       if (typeof x.sc === "string" && TRACK_RE.test(x.sc)) o.sc = x.sc;
+      // STUDIO-DAW D8: a plugin of this computer, live through orOS Bridge:
+      // br = { p: the bridge's plugin id, n: its name, i: 1 for an instrument }
+      if (x.id === BRIDGE_FX) {
+        if (!x.br || typeof x.br !== "object" || typeof x.br.p !== "string" || !BR_PLUGIN_RE.test(x.br.p)) return;
+        o.br = { p: x.br.p, n: clipLine(x.br.n, 80) || x.br.p.replace(/^[a-z0-9]+:/, "").slice(0, 80) };
+        if (x.br.i === 1) o.br.i = 1;
+      }
+      // STUDIO-DAW D3: wd = wet % (mix with the dry signal, absent = 100);
+      // b = the other settings of an A/B compare, ab = 1 while B plays
+      if (isNum(x.wd) && Math.round(clamp(x.wd, 0, 100)) < 100) o.wd = Math.round(clamp(x.wd, 0, 100));
+      if (x.b && typeof x.b === "object") {
+        var b = {}, hasB = false;
+        Object.keys(x.b).filter(function (k) { return SLIDER_RE.test(k) && +k <= 64 && isNum(x.b[k]); })
+          .sort(function (p1, p2) { return p1 - p2; })
+          .forEach(function (k) { b[k] = round(clamp(x.b[k], -1e9, 1e9), 6); hasB = true; });
+        if (hasB) { o.b = b; if (x.ab === 1) o.ab = 1; }
+      }
       out.push(o);
     });
     return out;
@@ -240,13 +302,13 @@
     if (!Array.isArray(list)) return pts;
     list.forEach(function (p, n) {
       if (!Array.isArray(p) || !isNum(p[0]) || !isNum(p[1])) return;
-      pts.push({ t: round(clamp(p[0], 0, MAX_SEC), 4), v: round(clamp(p[1], r.min, r.max), r.d), n: n });
+      pts.push({ t: round(clamp(p[0], 0, MAX_SEC), 4), v: round(clamp(p[1], r.min, r.max), r.d), n: n, sh: PT_SHAPES.indexOf(p[2]) > 0 ? p[2] : 0 });
     });
     pts.sort(function (a, b) { return a.t - b.t || a.n - b.n; });
     var out = [];
     pts.forEach(function (p, i) {
       if (i > 0 && i < pts.length - 1 && pts[i - 1].t === p.t && pts[i + 1].t === p.t) return;
-      out.push([p.t, p.v]);
+      out.push(p.sh ? [p.t, p.v, p.sh] : [p.t, p.v]);
     });
     return out.slice(0, MAX_PTS);
   }
@@ -270,6 +332,16 @@
     });
     return out;
   }
+  // STUDIO-DAW D4: a point's third field is the shape of the line after
+  // it: absent/0 straight, 1 square (holds, then jumps), 2 slow start,
+  // 3 slow end. Older Studios read every line as straight.
+  var PT_SHAPES = [0, 1, 2, 3], SHAPE_STEPS = 8;
+  function shapeAt(sh, x) {
+    if (sh === 1) return x >= 1 ? 1 : 0;
+    if (sh === 2) return x * x;
+    if (sh === 3) return 1 - (1 - x) * (1 - x);
+    return x;
+  }
   // The value of a lane at time t (seconds).
   function autoValueAt(p, t) {
     if (!p || !p.length) return NaN;
@@ -281,7 +353,8 @@
     }
     if (lo === p.length - 1) return p[lo][1];
     var a = p[lo], b = p[lo + 1];
-    return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]);
+    if (b[0] === a[0]) return b[1];
+    return a[1] + (b[1] - a[1]) * shapeAt(a[2] || 0, (t - a[0]) / (b[0] - a[0]));
   }
   // What to schedule on an AudioParam for project time `from`..`to`:
   // [{ at (seconds after `from`), v, ramp }]: a set at 0, a ramp to each
@@ -290,13 +363,60 @@
   function autoEvents(p, from, to) {
     if (!p || !p.length || !(to >= from)) return [];
     var ev = [{ at: 0, v: autoValueAt(p, from), ramp: false }], last = from;
-    p.forEach(function (q) {
+    p.forEach(function (q, i) {
+      var pr = p[i - 1], sh = pr ? pr[2] || 0 : 0;
+      // a curved line: straight pieces along the curve (D4)
+      if (pr && (sh === 2 || sh === 3) && q[0] > pr[0]) {
+        for (var j = 1; j < SHAPE_STEPS; j++) {
+          var tt = pr[0] + (q[0] - pr[0]) * j / SHAPE_STEPS;
+          if (tt <= from || tt >= to) continue;
+          ev.push({ at: round(tt - from, 6), v: pr[1] + (q[1] - pr[1]) * shapeAt(sh, j / SHAPE_STEPS), ramp: true });
+          last = tt;
+        }
+      }
       if (q[0] <= from || q[0] >= to) return;
-      ev.push({ at: round(q[0] - from, 6), v: q[1], ramp: q[0] !== last });
+      ev.push({ at: round(q[0] - from, 6), v: q[1], ramp: q[0] !== last && sh !== 1 });
       last = q[0];
     });
     if (to > from && last < to) ev.push({ at: round(to - from, 6), v: autoValueAt(p, to), ramp: true });
     return ev;
+  }
+  // Fewer points for the same line (recorded moves): a point stays when
+  // leaving it out would move the line more than `tol` (a share of the
+  // lane's range). Shaped points always stay.
+  function thinPoints(p, tol, k) {
+    if (!p || p.length < 3) return (p || []).slice();
+    var r = laneRange(k), span = isNum(tol) && tol > 0 ? tol : 0.01;
+    var lo = Infinity, hi = -Infinity;
+    p.forEach(function (q) { lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); });
+    var range = k === "vol" || k === "pan" ? r.max - r.min : Math.max(1e-9, hi - lo);
+    var keep = p.map(function () { return false; });
+    keep[0] = keep[p.length - 1] = true;
+    (function rdp(a, b) {
+      var worst = -1, at = -1;
+      for (var i = a + 1; i < b; i++) {
+        if (p[i][2] || p[i][0] === p[i - 1][0] || p[i][0] === p[i + 1][0]) { keep[i] = true; continue; }
+        var x = p[b][0] === p[a][0] ? 0 : (p[i][0] - p[a][0]) / (p[b][0] - p[a][0]);
+        var dv = Math.abs(p[i][1] - (p[a][1] + (p[b][1] - p[a][1]) * x)) / range;
+        if (dv > worst) { worst = dv; at = i; }
+      }
+      if (at >= 0 && worst > span) { keep[at] = true; rdp(a, at); rdp(at, b); }
+    })(0, p.length - 1);
+    var out = p.filter(function (q, i) { return keep[i]; });
+    return out.length > MAX_PTS ? thinPoints(out, span * 2, k) : out;
+  }
+  // Moves recorded between `from` and `to` replace the lane's points
+  // there; `back` (touch, latch) adds the lane's old value just after, so
+  // the line goes back to what it was.
+  function recordInto(p, rec, from, to, back, k) {
+    p = p || [];
+    var old = p.length ? autoValueAt(p, to) : NaN;
+    var out = p.filter(function (q) { return q[0] < from - 1e-6 || q[0] > to + 1e-6; });
+    rec.forEach(function (q) { if (q[0] >= from - 1e-6 && q[0] <= to + 1e-6) out.push([q[0], q[1]]); });
+    if (back && isNum(old) && !out.some(function (q) { return q[0] > to + 1e-6 && q[0] <= to + 0.05; })) out.push([round(to + 0.05, 4), old]);
+    out.sort(function (a, b) { return a[0] - b[0]; });
+    out = normPoints(out, k);
+    return out.length > MAX_PTS ? thinPoints(out, 0.01, k) : out;
   }
   // The lane of a track for key k when it plays (on, with points).
   function activeLane(track, k) {
@@ -346,6 +466,198 @@
     return ok;
   }
 
+  // ---------- STUDIO-DAW D0 helpers ----------
+  // fn: written when a chain is longer than an older Studio keeps (8).
+  // `x` is the raw row: a chain an older Studio cut keeps the fn it had.
+  function fnOf(o, x) {
+    if (o.fx.length > OLD_FX) o.fn = o.fx.length;
+    else if (isInt(x.fn) && x.fn > o.fx.length && x.fn <= MAX_FX && o.fx.length === OLD_FX) o.fn = x.fn;
+  }
+  // D8: the live orOS Bridge slot of a chain: { k: its place, x: the item } or
+  // null. Only the first one that is on plays live; later ones are skipped.
+  function bridgeSlot(items) {
+    var list = items || [];
+    for (var k = 0; k < list.length; k++) if (list[k].id === BRIDGE_FX && list[k].on && list[k].br) return { k: k, x: list[k] };
+    return null;
+  }
+  // Tempo map: [{ t, bpm, sig? }] in time order, the first at 0 (it is the
+  // project's bpm); null when there is only one tempo.
+  function normTempos(list, proj) {
+    if (!Array.isArray(list)) return null;
+    var out = [], last = -1;
+    list.slice(0, MAX_TEMPOS).forEach(function (q) {
+      if (!q || typeof q !== "object" || !isNum(q.t) || !isNum(q.bpm)) return;
+      var t = round(clamp(q.t, 0, MAX_SEC), 6);
+      if (t <= last) return;
+      var o = { t: t, bpm: round(clamp(q.bpm, MIN_BPM, MAX_BPM), 4) };
+      if (SIGS.indexOf(q.sig) >= 0) o.sig = q.sig;
+      out.push(o); last = t;
+    });
+    if (!out.length || out[0].t !== 0) return null;
+    out[0].bpm = proj.bpm;
+    return out.length > 1 ? out : null;
+  }
+  function normRegions(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).slice(0, MAX_MARKS).forEach(function (q) {
+      if (!q || typeof q !== "object" || !isNum(q.a) || !isNum(q.b)) return;
+      var a = round(clamp(q.a, 0, MAX_SEC), 6), b = round(clamp(q.b, 0, MAX_SEC), 6);
+      if (b - a >= MIN_LEN) out.push({ a: a, b: b, n: clipLine(q.n, 80) });
+    });
+    return out.sort(function (x, y) { return x.a - y.a || x.b - y.b; });
+  }
+  function normSends(list, self) {
+    var out = [], seen = {};
+    (Array.isArray(list) ? list : []).forEach(function (q) {
+      if (out.length >= MAX_SENDS || !q || typeof q !== "object" || !okId(q.to, "t") || q.to === self || seen[q.to]) return;
+      seen[q.to] = 1;
+      var o = { to: q.to, vol: num(q.vol, VOL_MIN, VOL_MAX, 0, 1), pan: isNum(q.pan) ? Math.round(clamp(q.pan, -100, 100)) : 0 };
+      if (q.pre === true) o.pre = true;
+      out.push(o);
+    });
+    return out;
+  }
+  // The merge winner `w` lost the tail of its chain to an older Studio
+  // (fn says it was longer): the slots the other copy `o` still has go
+  // back after it, in that copy's order.
+  function rescueChain(w, o) {
+    if (!w || !o || !isInt(w.fn) || w.fx.length >= w.fn || !Array.isArray(o.fx) || o.fx.length <= w.fx.length) return w;
+    var have = {}, fx = w.fx.slice();
+    fx.forEach(function (x) { have[x.u] = 1; });
+    o.fx.forEach(function (x) { if (fx.length < w.fn && !have[x.u]) { fx.push(x); have[x.u] = 1; } });
+    var n = Object.assign({}, w, { fx: fx });
+    if (fx.length <= OLD_FX) delete n.fn; else n.fn = fx.length;
+    return n;
+  }
+  // Folders and sends of a project's tracks, as they can play:
+  // { par: { id: folder id }, kids: { folder id: [ids] }, depth: { id: n },
+  //   snd: { id: [sends] }, order: [ids, children before their folder] }.
+  // A parent that is gone, is not a folder, is in another project or would
+  // close a loop is left out (the track plays to the master); a send that
+  // would close a loop through folders and sends is left out.
+  function routing(trs) {
+    var by = {}, par = {}, kids = {}, depth = {}, snd = {};
+    trs.forEach(function (t) { by[t.id] = t; });
+    function up(id) {                                  // the folder chain of id
+      var seen = {}, out = [], x = by[id];
+      while (x && x.par && by[x.par] && by[x.par].bus === 1 && by[x.par].p === x.p && !seen[x.par] && out.length < 16) {
+        seen[x.par] = 1; out.push(x.par); x = by[x.par];
+      }
+      return { list: out, loop: !!(x && x.par && seen[x.par]) };
+    }
+    trs.forEach(function (t) {
+      var u = up(t.id);
+      if (u.list.length && !(u.loop && u.list.indexOf(t.id) >= 0)) {
+        par[t.id] = u.list[0];
+        (kids[u.list[0]] = kids[u.list[0]] || []).push(t.id);
+      }
+    });
+    // a loop of folders (two devices made each the other's parent): the
+    // track with the smaller id plays to the master
+    Object.keys(par).sort(cmpStr).forEach(function (id) {
+      var seen = {}, x = id;
+      while (par[x] && !seen[x]) { seen[x] = 1; x = par[x]; }
+      if (par[x] && seen[x]) {
+        var ring = [], y = x;
+        do { ring.push(y); y = par[y]; } while (y !== x);
+        var cut = ring.sort(cmpStr)[0];
+        kids[par[cut]] = (kids[par[cut]] || []).filter(function (k) { return k !== cut; });
+        delete par[cut];
+      }
+    });
+    trs.forEach(function (t) { var d = 0, x = t.id; while (par[x] && d < 16) { d++; x = par[x]; } depth[t.id] = d; });
+    // edges: a track feeds its folder and the targets of its sends
+    function reaches(from, to) {
+      var seen = {}, stack = [from];
+      while (stack.length) {
+        var x = stack.pop();
+        if (x === to) return true;
+        if (seen[x]) continue;
+        seen[x] = 1;
+        if (par[x]) stack.push(par[x]);
+        (snd[x] || []).forEach(function (q) { stack.push(q.to); });
+      }
+      return false;
+    }
+    trs.slice().sort(function (a, b) { return cmpStr(a.id, b.id); }).forEach(function (t) {
+      (t.snd || []).forEach(function (q) {
+        if (!by[q.to] || by[q.to].p !== t.p || reaches(q.to, t.id)) return;
+        (snd[t.id] = snd[t.id] || []).push(q);
+      });
+    });
+    // play order: a track before everything it feeds
+    var order = [], done = {}, busy = {};
+    function visit(id) {
+      if (done[id] || busy[id]) return;
+      busy[id] = 1;
+      trs.forEach(function (t) {
+        if (par[t.id] === id || (snd[t.id] || []).some(function (q) { return q.to === id; })) visit(t.id);
+      });
+      done[id] = 1; order.push(id);
+    }
+    trs.forEach(function (t) { visit(t.id); });
+    return { par: par, kids: kids, depth: depth, snd: snd, order: order };
+  }
+  // A track is heard when it, and every folder above it, is not muted,
+  // and (with any solo) it, a folder above it or a track inside it is soloed.
+  function audibleIn(trs, rt) {
+    var by = {}, solo = anySolo(trs), out = {};
+    trs.forEach(function (t) { by[t.id] = t; });
+    function chain(id) { var l = [id]; while (rt.par[l[l.length - 1]]) l.push(rt.par[l[l.length - 1]]); return l; }
+    var soloed = {};
+    trs.forEach(function (t) { if (t.solo && !t.mute) chain(t.id).forEach(function (x) { soloed[x] = soloed[x] || (x === t.id ? 2 : 1); }); });
+    trs.forEach(function (t) {
+      var up = chain(t.id);
+      var muted = up.some(function (x) { return by[x].mute; });
+      var heard = !solo || up.some(function (x) { return soloed[x] === 2; }) || soloed[t.id] === 1;
+      out[t.id] = !muted && heard;
+    });
+    // solo in place: what a heard track sends to is heard too (with its
+    // folders), unless it or a folder above it is muted
+    if (solo) rt.order.forEach(function (id) {
+      if (!out[id]) return;
+      (rt.snd[id] || []).forEach(function (q) {
+        var up = chain(q.to);
+        if (up.some(function (x) { return by[x].mute; })) return;
+        up.forEach(function (x) { out[x] = true; });
+      });
+    });
+    return out;
+  }
+  // Delay of each track's audio on its way to the master (samples): its
+  // own chain and the chains of the folders above it. lat: { id: samples }.
+  // → { path: { id: samples }, max }; a track's clips start max - path
+  // later, so every track reaches the master in time (sends are not
+  // compensated).
+  function paths(trs, rt, lat) {
+    var path = {}, max = 0;
+    trs.forEach(function (t) {
+      var d = 0, x = t.id, n = 0;
+      while (x && n++ < 17) { d += lat[x] || 0; x = rt.par[x]; }
+      path[t.id] = d; max = Math.max(max, d);
+    });
+    return { path: path, max: max };
+  }
+  // Fades with a shape: the gain at x (0..1) of the fade's length.
+  function fadeCurve(shape, x) {
+    x = clamp(x, 0, 1);
+    if (shape === "exp") return x * x;
+    if (shape === "log") return Math.sqrt(x);
+    if (shape === "s") return 0.5 - 0.5 * Math.cos(Math.PI * x);
+    return x;
+  }
+  // Where the source is at x seconds into the clip (playrate, loop,
+  // reverse): source seconds from the file's start (reversed: from its end).
+  function clipRate(c) { return c && isNum(c.r) && c.r > 0 ? c.r : 1; }
+  function srcPos(c, x, srcDur) {
+    var p = c.off + x * clipRate(c);
+    if (c.lp === 1 && srcDur > 0) p = ((p % srcDur) + srcDur) % srcDur;
+    return p;
+  }
+  // The Studio slice's size (JSON characters), for the guard.
+  function dataBytes(dat) { try { return JSON.stringify(dat).length; } catch (e) { return Infinity; } }
+  function fitsStore(dat) { return dataBytes(dat) <= MAX_BYTES; }
+
   function normProject(x) {
     if (!x || typeof x !== "object" || !okId(x.id, "p") || !okM(x.m)) return null;
     var lp = x.loop && typeof x.loop === "object" ? x.loop : {};
@@ -362,6 +674,13 @@
     };
     // bk + kind (wave A2): the project is a part of a book; songs have neither
     if (okBookId(x.bk) && BOOK_KINDS.indexOf(x.kind) >= 0) { o.bk = x.bk; o.kind = x.kind; }
+    var tm = normTempos(x.tm, o);
+    if (tm) o.tm = tm;
+    var rg = normRegions(x.rg);                    // markers stay project.mk (podcast.js normMarkers, an extra here)
+    if (rg.length) o.rg = rg;
+    fnOf(o, x);
+    var key = normKey(x.key);                       // D7
+    if (key) o.key = key;
     return keepExtras(o, x, KNOWN.projects);
   }
   // ---------- Books (Studio wave A2) ----------
@@ -438,6 +757,14 @@
       ord: isNum(x.ord) ? round(clamp(x.ord, -1e6, 1e6), 4) : 0,
       fx: normFx(x.fx)
     };
+    if (x.bus === 1) t.bus = 1;
+    if (okId(x.par, "t") && x.par !== x.id) t.par = x.par;
+    var snd = normSends(x.snd, x.id);
+    if (snd.length) t.snd = snd;
+    if (x.ph === 1) t.ph = 1;
+    if (isNum(x.w) && Math.round(clamp(x.w, 0, 200)) !== 100) t.w = Math.round(clamp(x.w, 0, 200));
+    if (typeof x.rgb === "string" && RGB_RE.test(x.rgb.toLowerCase())) t.rgb = x.rgb.toLowerCase();
+    fnOf(t, x);
     if (typeof x.inst === "string" && INST_RE.test(x.inst)) t.inst = x.inst;
     // smp: the pack that plays the notes; inst stays the built-in sound of
     // the same kind, which an older Studio (and a pack that cannot load) plays
@@ -473,14 +800,68 @@
   // separated from another source of the project (stems.js):
   // { of: source id, k: one of STEMS }. Kept so the Studio can tell
   // where a stem came from; written only when set.
-  var STEMS = ["vocals", "drums", "bass", "other", "inst", "voice"];
+  var STEMS = ["vocals", "drums", "bass", "other", "inst", "voice", "tuned"];   // D7: tuned (tunedsp.js)
   function normSt(x) {
     if (!x || typeof x !== "object" || !okId(x.of, "s") || STEMS.indexOf(x.k) < 0) return null;
     return { of: x.of, k: x.k };
   }
+  // ---------- STUDIO-DAW D7: tuning ----------
+  // A tuned source's edits, so its notes can be changed again:
+  // [[a, b (seconds of the original), cents -2400..2400, drift 0..100, vibrato 0..200]]
+  var MAX_TN = 4000;
+  function normTn(x) {
+    if (!Array.isArray(x)) return [];
+    var out = [];
+    x.slice(0, MAX_TN).forEach(function (e) {
+      if (!Array.isArray(e) || !isNum(e[0]) || !isNum(e[1]) || !(e[1] > e[0])) return;
+      out.push([round(clamp(e[0], 0, MAX_SEC), 3), round(clamp(e[1], 0, MAX_SEC), 3), Math.round(clamp(isNum(e[2]) ? e[2] : 0, -2400, 2400)),
+                Math.round(clamp(isNum(e[3]) ? e[3] : 0, 0, 100)), Math.round(clamp(isNum(e[4]) ? e[4] : 100, 0, 200))]);
+    });
+    return out.sort(function (a, b) { return a[0] - b[0]; });
+  }
+  // The project's key: { k: 0 (C)..11, s: a scale of notes.js }
+  var KEY_SCALES = ["major", "minor", "harm", "dorian", "mixo", "penta", "mpenta", "blues"];
+  function normKey(x) {
+    if (!x || typeof x !== "object" || !isNum(x.k) || x.k !== Math.round(x.k) || x.k < 0 || x.k > 11 || KEY_SCALES.indexOf(x.s) < 0) return null;
+    return { k: x.k, s: x.s };
+  }
+  // NULL effects that tune to a key: the key's slider, the scale's slider
+  // and the scale's value there (no value: the effect has no such scale)
+  var KEYED_FX = {
+    pitch_correction: { k: 1, s: 2, v: { major: 1, minor: 2, harm: 3, penta: 4, mpenta: 5, blues: 6, dorian: 7, mixo: 8 }, none: 0 },
+    harmonizer: { k: 10, s: 11, v: { major: 0, minor: 1, dorian: 2, mixo: 3, harm: 4, penta: 5, mpenta: 6 } }
+  };
+  // a new effect's settings for the key: {} when it does not tune or there is no key
+  function keyParams(id, key) {
+    var f = KEYED_FX[id], o = {};
+    key = normKey(key);
+    if (!f || !key) return o;
+    o[f.k] = key.k;
+    if (f.v[key.s] != null) o[f.s] = f.v[key.s];
+    return o;
+  }
+  // The project's key moved from old to key: every tuning effect still on
+  // the old key (or, with no old key, on its defaults) follows. → the new
+  // chain, or the same array when nothing changed.
+  function followKey(items, old, key) {
+    key = normKey(key); old = normKey(old);
+    if (!key || !Array.isArray(items)) return items;
+    var changed = false, out = items.map(function (x) {
+      var f = KEYED_FX[x.id];
+      if (!f) return x;
+      var s = x.s || {}, k0 = isNum(s[f.k]) ? s[f.k] : 0, s0 = isNum(s[f.s]) ? s[f.s] : 0;
+      var was = old ? (k0 === old.k && (f.v[old.s] == null || s0 === f.v[old.s])) : (k0 === 0 && s0 === (f.none != null ? f.none : s0));
+      if (!was) return x;
+      var ns = Object.assign({}, s, keyParams(x.id, key));
+      if (JSON.stringify(ns) === JSON.stringify(s)) return x;
+      changed = true;
+      return Object.assign({}, x, { s: ns });
+    });
+    return changed ? out : items;
+  }
   function normSource(x) {
     if (!x || typeof x !== "object" || !okId(x.id, "s") || !okM(x.m) || !okId(x.p, "p")) return null;
-    if (typeof x.path !== "string" || !PATH_RE.test(x.path) || x.path.indexOf("/..") >= 0) return null;
+    if (typeof x.path !== "string" || !SRC_PATH_RE.test(x.path) || x.path.indexOf("/..") >= 0) return null;
     var o = {
       id: x.id, m: x.m, p: x.p,
       name: clipLine(x.name, 80),
@@ -492,6 +873,7 @@
     if (lic) o.lic = lic;
     var st = normSt(x.st);
     if (st) o.st = st;
+    if (st && st.k === "tuned") { var tn = normTn(x.tn); if (tn.length) o.tn = tn; }
     return keepExtras(o, x, KNOWN.sources);
   }
   // The sounds a project's clips play that carry a licence card, in the
@@ -523,6 +905,64 @@
     return out.sort(cmpNote).slice(0, MAX_NOTES);
   }
   function isMidi(c) { return !!c && Array.isArray(c.n); }
+  // ---------- Controllers (STUDIO-DAW D5) ----------
+  function ccRange(ctl) { return ctl === CC_BEND ? [-8192, 8191] : [0, 127]; }
+  function cmpCc(a, b) { return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; }
+  function normCc(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    for (var i = 0; i < list.length && out.length < MAX_CC * 2; i++) {
+      var x = list[i];
+      if (!Array.isArray(x) || !isNum(x[0]) || !isInt(x[1]) || x[1] < 0 || x[1] > CC_PROG || !isNum(x[2])) continue;
+      var r = ccRange(x[1]);
+      out.push([round(clamp(x[0], 0, MAX_SEC), 4), x[1], Math.round(clamp(x[2], r[0], r[1]))]);
+    }
+    out.sort(cmpCc);
+    // one value per ctl at one time: the last one written wins
+    var keep = [];
+    out.forEach(function (q) { var l = keep[keep.length - 1]; if (l && l[0] === q[0] && l[1] === q[1]) keep[keep.length - 1] = q; else keep.push(q); });
+    return keep.slice(0, MAX_CC);
+  }
+  // the value of `ctl` at content time t (null before its first point)
+  function ccAt(cc, ctl, t) {
+    var v = null;
+    (cc || []).forEach(function (q) { if (q[1] === ctl && q[0] <= t + 1e-9) v = q[2]; });
+    return v;
+  }
+  // a controller event as MIDI bytes on channel 10 (a NULL instrument's channel)
+  function ccBytes(ctl, v) {
+    if (ctl === CC_BEND) { var b = clamp(Math.round(v), -8192, 8191) + 8192; return [0xE9, b & 127, b >> 7]; }
+    if (ctl === CC_PROG) return [0xC9, clamp(Math.round(v), 0, 127)];
+    return [0xB9, ctl, clamp(Math.round(v), 0, 127)];
+  }
+  // The sustain pedal's down spans in content time: [[from, to]]
+  function pedalSpans(c) {
+    var out = [], down = null;
+    (c.cc || []).forEach(function (q) {
+      if (q[1] !== 64) return;
+      if (q[2] >= 64 && down == null) down = q[0];
+      else if (q[2] < 64 && down != null) { out.push([down, q[0]]); down = null; }
+    });
+    if (down != null) out.push([down, Infinity]);
+    return out;
+  }
+  // The controller moves of a MIDI clip in project time within from..to:
+  // [{ at, s, ctl, v, cc: bytes }]. Each ctl's last value before the start
+  // is sent at the start (chased), so a pass started anywhere sounds right.
+  function clipCc(c, from, to) {
+    var out = [];
+    if (!isMidi(c) || !c.cc || !c.cc.length) return out;
+    var o = c.at - c.off, start = Math.max(from, c.at), end = Math.min(clipEnd(c), to), chase = {};
+    if (start >= end) return out;
+    c.cc.forEach(function (q) {
+      var s = o + q[0];
+      if (s < start - 1e-9) { chase[q[1]] = q; return; }
+      if (s >= end) return;
+      out.push({ at: s, s: s, ctl: q[1], v: q[2], cc: ccBytes(q[1], q[2]) });
+    });
+    var head = Object.keys(chase).map(function (k) { var q = chase[k]; return { at: start, s: start, ctl: q[1], v: q[2], cc: ccBytes(q[1], q[2]) }; });
+    return head.concat(out);
+  }
   function normClip(x) {
     if (!x || typeof x !== "object" || !okId(x.id, "c") || !okM(x.m) ||
         !okId(x.p, "p") || !okId(x.t, "t")) return null;
@@ -543,17 +983,46 @@
       var nm = clipLine(x.name, MAX_NAME);
       if (nm) o.name = nm;
       o.n = normNotes(x.n);
+      var cc = normCc(x.cc);
+      if (cc.length) o.cc = cc;
     }
+    // STUDIO-DAW D0
+    if (!midi) {
+      if (isNum(x.r) && round(clamp(x.r, MIN_RATE, MAX_RATE), 6) !== 1) o.r = round(clamp(x.r, MIN_RATE, MAX_RATE), 6);
+      if (x.pp === 1) o.pp = 1;
+      if (isNum(x.st) && round(clamp(x.st, -24, 24), 3) !== 0) o.st = round(clamp(x.st, -24, 24), 3);
+      if (x.lp === 1) o.lp = 1;
+      if (x.rv === 1) o.rv = 1;
+      if (x.fm === 1 && o.st) o.fm = 1;            // D9: formants kept while the pitch moves
+      if (x.ft === 1) o.ft = 1;                     // D9: follows the project's tempo
+    }
+    if (isNum(x.pan) && Math.round(clamp(x.pan, -100, 100)) !== 0) o.pan = Math.round(clamp(x.pan, -100, 100));
+    if (FADE_SHAPES.indexOf(x.fis) > 0) o.fis = x.fis;
+    if (FADE_SHAPES.indexOf(x.fos) > 0) o.fos = x.fos;
+    var tfx = normFx(x.fx, MAX_TAKE_FX);
+    if (tfx.length) o.fx = tfx;
+    if (typeof x.grp === "string" && GRP_RE.test(x.grp)) o.grp = x.grp;
     return keepExtras(o, x, KNOWN.clips);
   }
   // A MIDI clip at another tempo: everything scaled by r (old bpm / new bpm),
   // so the notes stay on the same bars and beats.
+  // D9: an audio clip that follows the tempo (ft) keeps its bars and beats
+  // the same way: it starts and lasts r times as long and plays the same
+  // stretch of its file at rate / r (pitch kept when pp is on). When the
+  // rate reaches its limit, the clip ends where that rate's file runs out.
+  function followsTempo(c) { return isMidi(c) || (!!c && c.ft === 1); }
   function retimeClip(c, r) {
-    if (!isMidi(c) || !(r > 0) || r === 1) return c;
+    if (!(r > 0) || r === 1) return c;
+    if (!isMidi(c)) {
+      if (!c || c.ft !== 1) return c;
+      var r0 = clipRate(c), r1 = clamp(r0 / r, MIN_RATE, MAX_RATE), k = r0 / r1;
+      return normClip(Object.assign({}, c, { at: c.at * r, len: c.len * k, fi: c.fi * k, fo: c.fo * k, r: r1 })) || c;
+    }
     var n = Object.assign({}, c, {
       at: c.at * r, off: c.off * r, len: c.len * r, fi: c.fi * r, fo: c.fo * r,
       n: c.n.map(function (q) { return [q[0], q[1] * r, q[2] * r, q[3]]; })
     });
+    if (c.cc) n.cc = c.cc.map(function (q) { return [q[0] * r, q[1], q[2]]; });
     return normClip(n) || c;
   }
   // The notes of a MIDI clip that play, in project time, within from..to:
@@ -561,12 +1030,14 @@
   function clipNotes(c, from, to) {
     var out = [];
     if (!isMidi(c)) return out;
-    var o = c.at - c.off, end = Math.min(clipEnd(c), to), cg = dbToGain(c.gain);
+    var o = c.at - c.off, end = Math.min(clipEnd(c), to), cg = dbToGain(c.gain), ped = c.cc ? pedalSpans(c) : [];
     c.n.forEach(function (q) {
       if (q[1] < c.off - 1e-9) return;
       var s = o + q[1];
       if (s >= end) return;
-      var e = Math.min(end, s + q[2]), a = Math.max(s, from);
+      var ne = q[1] + q[2];
+      ped.forEach(function (sp) { if (ne > sp[0] && ne < sp[1]) ne = sp[1]; });   // the pedal holds it
+      var e = Math.min(end, o + ne), a = Math.max(s, from);
       if (e - a <= 1e-4) return;
       out.push({ at: a, end: e, s: s, p: q[0], v: q[3], g: cg * fadeGainAt(c, a - c.at) });
     });
@@ -605,7 +1076,8 @@
           var x = NORM[key](raw);
           if (!x) return;
           var cur = best[x.id];
-          if (!cur || x.m > cur.m || (x.m === cur.m && tieWins(x, cur))) best[x.id] = x;
+          if (!cur || x.m > cur.m || (x.m === cur.m && tieWins(x, cur))) best[x.id] = (key === "tracks" || key === "projects") ? rescueChain(x, cur) : x;
+          else if (key === "tracks" || key === "projects") best[x.id] = rescueChain(cur, x);
         });
       });
       Object.keys(best).sort(cmpStr).forEach(function (id) {
@@ -702,11 +1174,90 @@
     return { bar: Math.floor(whole / sig) + 1, beat: (whole % sig) + 1, frac: b - whole };
   }
   // Snap to the nearest grid line; grid is "bar", "beat" or "off".
+  // D6: also "8" and "16" (an eighth and a sixteenth note; the beat is a quarter).
+  var GRIDS = ["bar", "beat", "8", "16"];
+  function gridStep(bpm, sig, grid) {
+    if (grid === "bar") return barSec(bpm, sig);
+    if (grid === "beat") return beatSec(bpm);
+    if (grid === "8") return beatSec(bpm) / 2;
+    if (grid === "16") return beatSec(bpm) / 4;
+    return 0;
+  }
   function snap(sec, bpm, sig, grid) {
-    if (grid !== "bar" && grid !== "beat") return Math.max(0, sec);
-    var step = grid === "bar" ? barSec(bpm, sig) : beatSec(bpm);
+    var step = gridStep(bpm, sig, grid);
+    if (!step) return Math.max(0, sec);
     return Math.max(0, Math.round(sec / step) * step);
   }
+  // STUDIO-DAW D10: the tempo map as segments { t, bpm, sig, beat, b0 }:
+  // beat = beats from the start at t, b0 = bars from the start at t (a
+  // change of time signature starts a new bar). One segment without tm, and
+  // then every function below gives what the plain bpm/sig ones give.
+  function tempoMap(proj) {
+    var bpm = proj && isNum(proj.bpm) ? proj.bpm : 120, sig = proj && SIGS.indexOf(proj.sig) >= 0 ? proj.sig : 4;
+    var out = [{ t: 0, bpm: bpm, sig: sig, beat: 0, b0: 0 }];
+    ((proj && Array.isArray(proj.tm)) ? proj.tm : []).forEach(function (q) {
+      var p = out[out.length - 1];
+      if (!q || !isNum(q.t) || !isNum(q.bpm) || q.t <= p.t) return;
+      var beats = (q.t - p.t) / beatSec(p.bpm), s2 = SIGS.indexOf(q.sig) >= 0 ? q.sig : p.sig, b0 = p.b0 + beats / p.sig;
+      if (s2 !== p.sig) b0 = Math.ceil(b0 - 1e-6);
+      out.push({ t: q.t, bpm: clamp(q.bpm, MIN_BPM, MAX_BPM), sig: s2, beat: p.beat + beats, b0: b0 });
+    });
+    return out;
+  }
+  function segIndex(map, sec) {
+    var lo = 0, hi = map.length - 1;
+    while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (map[mid].t <= sec + 1e-9) lo = mid; else hi = mid - 1; }
+    return lo;
+  }
+  function segAt(map, sec) { return map[segIndex(map, sec)]; }
+  function beatAtSec(map, sec) { var g = segAt(map, sec); return g.beat + (Math.max(0, sec) - g.t) / beatSec(g.bpm); }
+  function secAtBeat(map, k) {
+    var g = map[0];
+    for (var i = 1; i < map.length && map[i].beat <= k + 1e-9; i++) g = map[i];
+    return g.t + (k - g.beat) * beatSec(g.bpm);
+  }
+  function barFrac(g, sec) { return g.b0 + (sec - g.t) / beatSec(g.bpm) / g.sig; }
+  // 1-based bar and beat at a time, as barBeat does with one tempo
+  function barBeatAt(map, sec) {
+    sec = Math.max(0, sec);
+    var g = segAt(map, sec), bf = barFrac(g, sec) + 1e-9, bar = Math.floor(bf), inb = (bf - bar) * g.sig, whole = Math.floor(inb);
+    return { bar: bar + 1, beat: whole + 1, frac: inb - whole };
+  }
+  // Whether beat k (counted from the start) is the first of a bar.
+  function beatIsBar(map, k) {
+    var g = segAt(map, secAtBeat(map, k)), bf = g.b0 + (k - g.beat) / g.sig;
+    return Math.abs(bf - Math.round(bf)) < 1e-6;
+  }
+  // The grid line nearest to sec under the map; segment starts are lines too.
+  function snapAt(map, sec, grid) {
+    sec = Math.max(0, sec);
+    var step = { bar: 0, beat: 1, "8": 0.5, "16": 0.25 }[grid];
+    if (step === undefined) return sec;
+    var i = segIndex(map, sec), g = map[i], next = map[i + 1], bs = beatSec(g.bpm), cand = [g.t];
+    if (grid === "bar") cand.push(g.t + (Math.round(barFrac(g, sec)) - g.b0) * g.sig * bs);
+    else { var b = g.beat + (sec - g.t) / bs; cand.push(g.t + (Math.round(b / step) * step - g.beat) * bs); }
+    if (next) cand.push(next.t);
+    var best = g.t;
+    cand.forEach(function (c) { if (c >= g.t - 1e-9 && (!next || c <= next.t + 1e-9) && Math.abs(c - sec) < Math.abs(best - sec)) best = c; });
+    return Math.max(0, best);
+  }
+  // Bar lines from a to b: [{ t, n }] (n 1-based), at most `max`.
+  function barLines(map, a, b, every, max) {
+    var out = [];
+    every = every || 1; max = max || 20000;
+    for (var i = 0; i < map.length && out.length < max; i++) {
+      var g = map[i], end = i + 1 < map.length ? map[i + 1].t : Infinity, bar = g.sig * beatSec(g.bpm);
+      for (var n = Math.ceil(g.b0 - 1e-6); out.length < max; n++) {
+        var tt = g.t + (n - g.b0) * bar;
+        if (tt >= end - 1e-9 || tt > b + 1e-9) break;
+        if (tt >= a - 1e-9 && n % every === 0) out.push({ t: tt, n: n + 1 });
+      }
+    }
+    return out;
+  }
+  // Seconds per grid step at a time (the nudge step of the arrow keys).
+  function gridStepAt(map, sec, grid) { var g = segAt(map, sec); return gridStep(g.bpm, g.sig, grid); }
+
   // "m:ss.mmm"
   // m:ss.mmm, and h:mm:ss.mmm from an hour on
   function fmtTime(sec) {
@@ -738,17 +1289,19 @@
   function moveClip(c, at) { return Object.assign({}, c, { at: round(clamp(at, 0, MAX_SEC), 6) }); }
   // Trim the left edge to `at` (same audio stays where it was in time).
   function trimStart(c, at, srcDur) {
-    var end = clipEnd(c);
-    var minAt = Math.max(0, c.at - c.off);                       // cannot reach before the file's start
+    var end = clipEnd(c), r = isMidi(c) ? 1 : clipRate(c), loop = c.lp === 1 && srcDur > 0;
+    var minAt = loop ? 0 : Math.max(0, c.at - c.off / r);         // cannot reach before the file's start
     at = clamp(at, minAt, end - MIN_LEN);
     var d = at - c.at, n = Object.assign({}, c);
-    n.at = round(at, 6); n.off = round(Math.max(0, c.off + d), 6); n.len = round(end - at, 6);
-    if (srcDur > 0 && n.off + n.len > srcDur) n.len = round(Math.max(MIN_LEN, srcDur - n.off), 6);
+    n.at = round(at, 6); n.len = round(end - at, 6);
+    n.off = loop ? round((((c.off + d * r) % srcDur) + srcDur) % srcDur, 6) : round(Math.max(0, c.off + d * r), 6);
+    if (!loop && srcDur > 0 && n.off + n.len * r > srcDur) n.len = round(Math.max(MIN_LEN, (srcDur - n.off) / r), 6);
     return fitFades(n);
   }
   // Trim the right edge to `end`.
   function trimEnd(c, end, srcDur) {
-    var maxEnd = srcDur > 0 ? c.at + (srcDur - c.off) : c.at + MAX_SEC;
+    var r = isMidi(c) ? 1 : clipRate(c);
+    var maxEnd = srcDur > 0 && c.lp !== 1 ? c.at + (srcDur - c.off) / r : c.at + MAX_SEC;
     end = clamp(end, c.at + MIN_LEN, maxEnd);
     var n = Object.assign({}, c);
     n.len = round(end - c.at, 6);
@@ -767,21 +1320,122 @@
     if (!(at > c.at + MIN_LEN && at < clipEnd(c) - MIN_LEN)) return null;
     var d = at - c.at;
     var left = Object.assign({}, c, { len: round(d, 6), fo: 0 });
-    var right = Object.assign({}, c, { id: newId, at: round(at, 6), off: round(c.off + d, 6), len: round(c.len - d, 6), fi: 0 });
+    var right = Object.assign({}, c, { id: newId, at: round(at, 6), off: round(c.off + d * (isMidi(c) ? 1 : clipRate(c)), 6), len: round(c.len - d, 6), fi: 0 });
     left.fi = Math.min(left.fi, left.len);
     right.fo = Math.min(right.fo, right.len);
     if (isMidi(c)) {                                             // each half keeps the notes that start in it
       var cut = c.off + d;
       left.n = c.n.filter(function (q) { return q[1] < cut; });
       right.n = c.n.filter(function (q) { return q[1] >= cut; });
+      if (c.cc) {                                                // the right half starts with each controller's value
+        left.cc = c.cc.filter(function (q) { return q[0] < cut; });
+        var chase = {}, rc = [];
+        c.cc.forEach(function (q) { if (q[0] < cut) chase[q[1]] = q; else rc.push(q); });
+        Object.keys(chase).forEach(function (k) { if (!rc.some(function (q) { return q[1] === +k && Math.abs(q[0] - cut) < 1e-9; })) rc.push([round(cut, 4), +k, chase[k][2]]); });
+        right.cc = rc.sort(cmpCc);
+        if (!left.cc.length) delete left.cc;
+        if (!right.cc.length) delete right.cc;
+      }
     }
     return [left, right];
   }
+  // ---------- Editing (STUDIO-DAW D6) ----------
+  // Auto-crossfade: where a clip of `moved` overlaps another clip of the
+  // same track, the earlier one fades out and the later one fades in over
+  // the overlap. Returns the clips that changed (copies).
+  function crossfades(list, moved) {
+    var by = {}, out = {}, mv = {};
+    (moved || []).forEach(function (id) { mv[id] = 1; });
+    list.filter(function (c) { return !isMidi(c); }).forEach(function (c) { (by[c.t] = by[c.t] || []).push(c); });
+    Object.keys(by).forEach(function (tid) {
+      var l = by[tid].slice().sort(function (a, b) { return a.at - b.at || cmpStr(a.id, b.id); });
+      for (var i = 0; i < l.length; i++) for (var j = i + 1; j < l.length; j++) {
+        var a = out[l[i].id] || l[i], b = out[l[j].id] || l[j];
+        if (b.at >= clipEnd(a) - 1e-6) continue;
+        if (!mv[a.id] && !mv[b.id]) continue;
+        if (b.at <= a.at + 1e-6 || clipEnd(b) <= clipEnd(a)) continue;   // one inside the other: no crossfade
+        var ov = round(Math.min(clipEnd(a) - b.at, a.len, b.len), 4);
+        if (!(ov > 0)) continue;
+        if (a.fo !== ov) { a = fitFades(Object.assign({}, a, { fo: ov })); out[a.id] = a; }
+        if (b.fi !== ov) { b = fitFades(Object.assign({}, b, { fi: ov })); out[b.id] = b; }
+      }
+    });
+    return Object.keys(out).map(function (k) { return out[k]; });
+  }
+  // Ripple: the clips that start at or after `from` move `d` seconds
+  // earlier (never before `from`). Returns the moved copies.
+  function ripple(list, from, d) {
+    if (!(d > 0)) return [];
+    return list.filter(function (c) { return c.at >= from - 1e-6; }).map(function (c) {
+      return Object.assign({}, c, { at: round(Math.max(from, c.at - d), 6) });
+    });
+  }
+  // Slip: the content moves by `ds` seconds inside a clip that stays put.
+  function slip(c, ds, srcDur) {
+    var r = isMidi(c) ? 1 : clipRate(c), off = c.off - ds * r;
+    if (isMidi(c)) off = Math.max(0, off);
+    else if (c.lp === 1 && srcDur > 0) off = ((off % srcDur) + srcDur) % srcDur;
+    else off = clamp(off, 0, srcDur > 0 ? Math.max(0, srcDur - c.len * r) : MAX_SEC);
+    return Object.assign({}, c, { off: round(off, 6) });
+  }
+  // A fade dragged or set from the cursor: kind "fi" or "fo", length in seconds.
+  function setFade(c, kind, len) {
+    var n = Object.assign({}, c);
+    len = round(clamp(len, 0, c.len), 4);
+    n[kind] = len;
+    var other = kind === "fi" ? "fo" : "fi";
+    if (n.fi + n.fo > n.len) n[other] = round(Math.max(0, n.len - len), 4);
+    return n;
+  }
+  // Glue clips of one track into one: MIDI clips always (the notes that
+  // play), audio clips when they are pieces of one file in a row with the
+  // same settings. null when they cannot be glued.
+  var GLUE_SAME = ["s", "r", "pp", "st", "fm", "lp", "rv", "pan", "gain", "grp"];
+  function glue(list, newId) {
+    if (!list || list.length < 2) return null;
+    var l = list.slice().sort(function (a, b) { return a.at - b.at; }), first = l[0];
+    if (l.some(function (c) { return c.t !== first.t || isMidi(c) !== isMidi(first); })) return null;
+    var at = first.at, end = 0;
+    l.forEach(function (c) { end = Math.max(end, clipEnd(c)); });
+    if (isMidi(first)) {
+      var notes = [];
+      l.forEach(function (c) {
+        c.n.forEach(function (q) {
+          if (q[1] < c.off - 1e-9 || q[1] >= c.off + c.len) return;
+          var len = Math.min(q[2], c.off + c.len - q[1]);
+          notes.push([q[0], round(q[1] - c.off + c.at - at, 6), round(Math.max(MIN_NOTE, len), 6), q[3]]);
+        });
+      });
+      if (notes.length > MAX_NOTES) return null;
+      var ccs = [];
+      l.forEach(function (c) {
+        clipCc(c, c.at, clipEnd(c)).forEach(function (e) { ccs.push([round(e.at - at, 6), e.ctl, e.v]); });
+      });
+      var gl = Object.assign({}, first, { id: newId, at: at, off: 0, len: round(end - at, 6), fi: first.fi, fo: l[l.length - 1].fo, n: normNotes(notes) });
+      delete gl.cc;
+      if (ccs.length) gl.cc = normCc(ccs);
+      return gl;
+    }
+    for (var i = 1; i < l.length; i++) {
+      var a = l[i - 1], b = l[i];
+      if (GLUE_SAME.some(function (k) { return a[k] !== b[k]; }) || (a.fx || b.fx)) return null;
+      if (Math.abs(b.at - clipEnd(a)) > 1e-4 || a.lp === 1) return null;
+      if (Math.abs(b.off - (a.off + a.len * clipRate(a))) > 1e-4) return null;
+    }
+    return Object.assign({}, first, { id: newId, len: round(end - at, 6), fo: l[l.length - 1].fo, fos: l[l.length - 1].fos });
+  }
+  // Normalize: the clip's gain (dB) that brings its loudest sample
+  // (`peak`, without the clip gain) to `target` dBFS.
+  function normalizeGain(peak, target) {
+    if (!(peak > 0)) return null;
+    return num(-20 * Math.log10(peak) + (isNum(target) ? target : 0), GAIN_MIN, GAIN_MAX, 0, 1);
+  }
+
   // Gain of a clip at time `x` seconds into it (fades are linear in gain).
   function fadeGainAt(c, x) {
     var g = 1;
-    if (c.fi > 0 && x < c.fi) g = Math.max(0, x / c.fi);
-    if (c.fo > 0 && x > c.len - c.fo) g = Math.min(g, Math.max(0, (c.len - x) / c.fo));
+    if (c.fi > 0 && x < c.fi) g = fadeCurve(c.fis, Math.max(0, x / c.fi));
+    if (c.fo > 0 && x > c.len - c.fo) g = Math.min(g, fadeCurve(c.fos, Math.max(0, (c.len - x) / c.fo)));
     return g;
   }
   // The range to export: the loop when it is on, else from 0 to the end
@@ -978,6 +1632,38 @@
     var base = clipLine(name, MAX_NAME).replace(/[\\/:*?"<>|.]+/g, "").replace(/\s+/g, "-").replace(/^-+|-+$/g, "");
     return (base || "studio") + "." + ext;
   }
+  // ---------- STUDIO-DAW D11: backups ----------
+  // A song's backups: /internal/Studio/backups/<name>-<id>/<date>.json, each
+  // the project as Undo keeps it (its tracks, sources, clips); the sound
+  // files stay where they are on the disk, so a backup is small.
+  var BACKUP_ROOT = "/internal/Studio/backups", BACKUP_KEEP = 20, BACKUP_RE = /^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.json$/;
+  function backupDir(p) { return BACKUP_ROOT + "/" + fileName(p.name || "", "x").slice(0, -2).slice(0, 40) + "-" + p.id; }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function backupName(d) {
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "_" + pad2(d.getHours()) + "-" + pad2(d.getMinutes()) + "-" + pad2(d.getSeconds()) + ".json";
+  }
+  function backupBody(snap, saved) { return JSON.stringify({ format: "orosstudiobackup", v: 1, saved: saved, song: JSON.parse(snap) }); }
+  // a backup file's text → the snapshot (a string, as Undo keeps them) of project pid, or null
+  function parseBackup(text, pid) {
+    var j;
+    try { j = JSON.parse(text); } catch (e) { return null; }
+    if (!j || j.format !== "orosstudiobackup" || j.v !== 1 || !j.song || typeof j.song !== "object") return null;
+    var s = j.song, p = s.project;
+    if (!p || p.id !== pid || !normProject(Object.assign({}, p, { m: 0 }))) return null;
+    var out = { project: p };
+    var ok = ["tracks", "sources", "clips"].every(function (k) {
+      if (!Array.isArray(s[k])) return false;
+      var norm = { tracks: normTrack, sources: normSource, clips: normClip }[k];
+      out[k] = s[k].filter(function (x) { return x && x.p === pid && norm(Object.assign({}, x, { m: 0 })); });
+      return out[k].length === s[k].length;
+    });
+    return ok ? JSON.stringify(out) : null;
+  }
+  // the backup files to remove: all but the newest `keep` (names sort by time)
+  function backupsToDrop(names, keep) {
+    var l = names.filter(function (n) { return BACKUP_RE.test(n); }).sort();
+    return l.slice(0, Math.max(0, l.length - (keep == null ? BACKUP_KEEP : keep)));
+  }
   // Where a new audio file goes on the orOS disk.
   function sourcePath(id, name, ext) {
     var base = clipLine(name, 40).replace(/\.[a-z0-9]{1,5}$/i, "").replace(/[^A-Za-z0-9 _-]+/g, "").replace(/\s+/g, "-").replace(/^[-.]+|[-.]+$/g, "");
@@ -1001,7 +1687,7 @@
     DATA_VER: DATA_VER, MAX_PROJECTS: MAX_PROJECTS, MAX_CHAPTERS: MAX_CHAPTERS, MAX_BOOKS: MAX_BOOKS,
     normBook: normBook, bookParts: bookParts, books: books, songCount: songCount, chapterCount: chapterCount,
     okBookId: okBookId, BOOK_SPECS: BOOK_SPECS, BOOK_KINDS: BOOK_KINDS, MAX_TRACKS: MAX_TRACKS, MAX_CLIPS: MAX_CLIPS,
-    MAX_NAME: MAX_NAME, MIN_BPM: MIN_BPM, MAX_BPM: MAX_BPM, SIGS: SIGS, MAX_SEC: MAX_SEC, MIN_LEN: MIN_LEN,
+    MAX_NAME: MAX_NAME, MIN_BPM: MIN_BPM, MAX_BPM: MAX_BPM, SIGS: SIGS, MAX_TEMPOS: MAX_TEMPOS, MAX_MARKS: MAX_MARKS, MAX_SEC: MAX_SEC, MIN_LEN: MIN_LEN,
     VOL_MIN: VOL_MIN, VOL_MAX: VOL_MAX, GAIN_MIN: GAIN_MIN, GAIN_MAX: GAIN_MAX, COLORS: COLORS,
     ID_RE: ID_RE, ANY_ID_RE: ANY_ID_RE, DEFAULT: DEFAULT, LISTS: LISTS,
     normProject: normProject, normTrack: normTrack, normSource: normSource, normClip: normClip,
@@ -1009,20 +1695,40 @@
     find: find, ofProject: ofProject, tracksOf: tracksOf, clipsOfTrack: clipsOfTrack,
     newestFirst: newestFirst, newId: newId, nextColor: nextColor,
     beatSec: beatSec, barSec: barSec, barBeat: barBeat, snap: snap, fmtTime: fmtTime,
+    tempoMap: tempoMap, segAt: segAt, beatAtSec: beatAtSec, secAtBeat: secAtBeat, barBeatAt: barBeatAt, beatIsBar: beatIsBar,
+    snapAt: snapAt, barLines: barLines, gridStepAt: gridStepAt,
     dbToGain: dbToGain, gainToDb: gainToDb, trackGain: trackGain, anySolo: anySolo,
     clipEnd: clipEnd, projectEnd: projectEnd, moveClip: moveClip, trimStart: trimStart, trimEnd: trimEnd,
     splitClip: splitClip, fadeGainAt: fadeGainAt, exportRange: exportRange,
     LONG_SEC: LONG_SEC, PART_SEC: PART_SEC, PART_PRE: PART_PRE, PART_XF: PART_XF, partPlan: partPlan, joinPart: joinPart,
     peaks: peaks, wavBytes: wavBytes, wavHeader: wavHeader, fileName: fileName, sourcePath: sourcePath, extOf: extOf,
     clipLine: clipLine,
-    MAX_FX: MAX_FX, FX_ID_RE: FX_ID_RE, normFx: normFx, POS_STEPS: POS_STEPS,
+    MAX_FX: MAX_FX, FX_ID_RE: FX_ID_RE, normFx: normFx, BRIDGE_FX: BRIDGE_FX, bridgeSlot: bridgeSlot, POS_STEPS: POS_STEPS,
     sliderFromPos: sliderFromPos, sliderToPos: sliderToPos, sliderStep: sliderStep, fxValue: fxValue, fxFilePath: fxFilePath,
     MAX_LANES: MAX_LANES, MAX_PTS: MAX_PTS, laneRange: laneRange, fxLaneKey: fxLaneKey, laneFx: laneFx,
     normAuto: normAuto, autoValueAt: autoValueAt, autoEvents: autoEvents, activeLane: activeLane, setLane: setLane,
     keysOf: keysOf, keyLoops: keyLoops, keyPlan: keyPlan,
     MAX_NOTES: MAX_NOTES, MIN_NOTE: MIN_NOTE, INST_RE: INST_RE, SMP_RE: SMP_RE, cmpNote: cmpNote, normNotes: normNotes,
-    isMidi: isMidi, retimeClip: retimeClip, clipNotes: clipNotes, toRtttl: toRtttl,
-    LICENCES: LICENCES, normLic: normLic, credits: credits, STEMS: STEMS, normSt: normSt
+    isMidi: isMidi, retimeClip: retimeClip, followsTempo: followsTempo, clipNotes: clipNotes, toRtttl: toRtttl,
+    LICENCES: LICENCES, normLic: normLic, credits: credits, STEMS: STEMS, normSt: normSt,
+    // STUDIO-DAW D0
+    MAX_BYTES: MAX_BYTES, OLD_FX: OLD_FX, MAX_TAKE_FX: MAX_TAKE_FX, MAX_SENDS: MAX_SENDS, FADE_SHAPES: FADE_SHAPES,
+    MIN_RATE: MIN_RATE, MAX_RATE: MAX_RATE, SRC_PATH_RE: SRC_PATH_RE,
+    routing: routing, audibleIn: audibleIn, paths: paths, fadeCurve: fadeCurve, clipRate: clipRate, srcPos: srcPos,
+    rescueChain: rescueChain, normSends: normSends, normTempos: normTempos, normRegions: normRegions,
+    dataBytes: dataBytes, fitsStore: fitsStore,
+    // STUDIO-DAW D6
+    GRIDS: GRIDS, gridStep: gridStep, crossfades: crossfades, ripple: ripple, slip: slip, setFade: setFade,
+    glue: glue, normalizeGain: normalizeGain,
+    // STUDIO-DAW D4
+    PT_SHAPES: PT_SHAPES, shapeAt: shapeAt, thinPoints: thinPoints, recordInto: recordInto,
+    // STUDIO-DAW D5
+    MAX_CC: MAX_CC, CC_BEND: CC_BEND, CC_PROG: CC_PROG, ccRange: ccRange, normCc: normCc, ccAt: ccAt, ccBytes: ccBytes,
+    pedalSpans: pedalSpans, clipCc: clipCc,
+    // STUDIO-DAW D7
+    BACKUP_ROOT: BACKUP_ROOT, BACKUP_KEEP: BACKUP_KEEP, BACKUP_RE: BACKUP_RE, backupDir: backupDir, backupName: backupName,
+    backupBody: backupBody, parseBackup: parseBackup, backupsToDrop: backupsToDrop,
+    MAX_TN: MAX_TN, normTn: normTn, KEY_SCALES: KEY_SCALES, normKey: normKey, KEYED_FX: KEYED_FX, keyParams: keyParams, followKey: followKey
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioCore = api;
