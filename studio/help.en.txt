@@ -312,6 +312,11 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - Pick the `Part` (bass, chords, arpeggio, melody or drums), its `Style`, the bars (the loop when it is on), `Register` and `Density`. `Another version` writes it again on the same track; each is one step of Undo. The result is ordinary notes: change them in the piano roll.
 - The Assistant and Claude through Gate can do the same (`compose`), or write a part note by note (`part`).
 
+## Make a native instrument from a plugin
+- An instrument plugin of this computer that plays through orOS Bridge (a VST3 or CLAP synth or sampler) can become an instrument of Studio: in the track's settings, `Make a native instrument…` has orOS Bridge play it note by note, with the sound you set in its window, and keeps each note as a sample. The new instrument plays in the browser with no bridge and no delay, on every device where your orOS disk is.
+- Pick the `Lowest note` and `Highest note`, `A note every` (fewer semitones sound truer, more save space), the `Velocity layers`, how long each note is held and how long its release rings. The dialog says how many notes, minutes and MB it takes. When it is done the track plays the new instrument and the plugin's slot is switched off; Undo puts the plugin back.
+- The samples stay on your own orOS disk, for your own use under the plugin's licence: orOS never shares them. Plugins whose sound changes on every note (arpeggiators, sequences, long evolving pads) sample less faithfully.
+
 ## Keyboard shortcuts
 - [[Space]] play and pause, [[R]] record, [[L]] loop, [[K]] click, [[M]] marker at the playhead, [[Home]] back to the start. [[Space]] also plays while the effects window is open.
 - [[S]] split, [[D]] duplicate, [[Delete]] delete the selected clip, [[E]] or [[Enter]] edit the notes of a MIDI clip, [[Esc]] deselect.
