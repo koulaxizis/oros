@@ -3,6 +3,13 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.91.00
+- **Takes and comping in Studio.** Loop recording keeps every pass in a take lane; pick the best parts and they go into what the track plays, with short crossfades.
+- **Instruments from your own sounds.** Import a SoundFont (.sf2), or turn a clip into an instrument (one note, or a drum kit from several hits).
+- **Sidechain and parallel effects.** Any effect can follow another track's level (ducking), and an effect can run beside the one before it.
+- **Arranger, transients, templates and macros.** Duplicate, move or delete a whole section on every track; split audio at its hits, quantize it or turn the hits into MIDI drums; save track and project templates; run rows of commands as one step.
+- **Reference track and Compose a part.** Keep a finished song to compare with, A/B in time at the same loudness with the tonal balance of both; and write a bass, chords, arpeggio, melody or drums part that follows your song's key, chords and kick.
+
 ## Version 9.90.00
 - **Studio becomes a full DAW.** Folder tracks and sends, a mixer (Ctrl+M), an effects browser with wet/dry and A/B per effect, faster editing (grids, crossfades, ripple, slip, glue), automation with curves and touch/latch modes, and a piano roll at hand with scales, chords and step input.
 - **REAPER projects open in Studio.** `Open` takes a .rpp with its media where they are on orOS Drive; clips keep their pitch when the playrate changes.

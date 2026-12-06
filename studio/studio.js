@@ -100,7 +100,48 @@
       "sb.title": "Backups", "sb.hint": "While you work, Studio keeps a copy of the song every 5 minutes on the orOS disk (Studio/backups), the newest 20. The sound files stay where they are. Restore puts the song back as it was then; Undo takes it back.", "sb.open": "Backups of this song…", "sb.none": "No backups of this song yet.", "sb.now": "Back up now", "sb.restore": "Restore", "sb.restored": "The song is back as it was then.", "sb.saved": "Backed up.", "sb.bad": "That backup could not be read.",
       "tc.btn": "Changes", "tc.title": "Tempo changes and regions", "tc.sec": "Tempo changes", "tc.start": "Start", "tc.row": "Bar {n} · {t}", "tc.add": "Add a change at the playhead", "tc.rm": "Remove this tempo change", "tc.at": "{t}: {bpm} BPM, {sig}/4", "tc.hint": "A change starts at the bar the playhead is in. The ruler, the grid, Snap, the click and the bar count follow every change; MIDI and clips that follow the tempo keep the song's first tempo.", "tc.dup": "There is a change at this bar already. Move the playhead to another bar.", "tc.max": "At most {n}.",
       "bl.live": "Plays live through orOS Bridge: what you change in its window is heard about a third of a second later. Export renders it the same way.", "bl.hint": "Plays live through orOS Bridge on this computer while the song plays and on Export. Without the bridge it is skipped and the rest of the chain plays.", "bl.second": "Only the first plugin of this computer in a chain plays live; this one is skipped.", "bl.added": "{name} is in the track's effects and plays live through orOS Bridge.", "bl.frozen": "This is a frozen track: add the plugin to the track it was frozen from.", "bl.instAudio": "An instrument plugin plays the notes of an instrument track.", "bl.failed": "{name} stopped answering. The song goes on without it; press Play again to try once more.", "bl.pair": "Pair orOS Bridge first (a track's ⋮ › Plugin on this computer): {name} is skipped until then.", "bl.off": "orOS Bridge is not running on this computer: {name} is skipped.", "bl.offExport": "orOS Bridge is not running: the export skips the plugins of this computer.", "bl.preparing": "Preparing the plugins of this computer…", "br.live": "Add to the effects (live)", "fx.brCat": "orOS Bridge", "fx.brWin": "Window",
-      "rg.sec": "Regions", "rg.add": "Add the loop range as a region", "rg.none": "No regions yet. Drag a loop range on the ruler and add it here (without one, the four bars from the playhead).", "rg.name": "Region name", "rg.def": "Region {n}", "rg.loop": "Loop", "rg.export": "Export…", "rg.rm": "Remove this region", "rg.dup": "That region is there already.", "export.region": "The region «{n}»: {a} to {b}.",
+      "tl.show": "Take lanes ({n})", "tl.n": "Take {n}", "tl.useAll": "Use all of take {n}", "tl.del": "Delete take {n}", "tl.lane": "Take {n} of {name}: drag across it to use that stretch, click a clip to use all of it", "tl.clip": "Take {a} – {b}: Enter uses it", "tl.comped": "Take {n} plays from {a} to {b}", "tl.deleted": "Take deleted", "tl.rounds": "{n} takes on {name}: the last plays, the others wait in the take lanes", "tl.full": "A track holds {n} take lanes: the first rounds were left out",
+      "sf.import": "Import SoundFont (.sf2)", "sf.title": "Import a SoundFont", "sf.preset": "Instrument", "sf.go": "Import", "sf.kit": "Kit", "sf.bank": "bank {n}", "sf.count": "{n} instruments", "sf.notSf2": "This is not a SoundFont (.sf2) file", "smk.btn": "Make an instrument", "smk.none": "Select one or more audio clips whose sound is here", "smk.one": "sampler", "smk.kit": "kit", "smk.busy": "Making the instrument…", "smk.doneOne": "{name} plays on a new track, across the keys from {note}", "smk.doneKit": "{name} plays on a new track: {n} sounds on the keys from C2 up",
+      "rg.sec": "Regions", "rg.add": "Add the loop range as a region", "rg.none": "No regions yet. Drag a loop range on the ruler and add it here (without one, the four bars from the playhead).", "rg.name": "Region name", "rg.def": "Region {n}", "rg.loop": "Loop", "rg.export": "Export…", "rg.rm": "Remove this region", "rg.dup": "That region is there already.",
+      "tx.btn": "Transients…", "tx.title": "Transients", "tx.sens": "Sensitivity", "tx.qSec": "Quantize the hits", "tx.grid": "Grid", "tx.strength": "Strength",
+      "tx.dSec": "Hits to MIDI drums", "tx.note": "Drum", "tx.vel": "Velocity follows each hit", "tx.split": "Split at the hits", "tx.quant": "Split and quantize",
+      "tx.midi": "Hits to MIDI drums", "tx.none": "Pick an audio clip whose sound has loaded.", "tx.found": "{n} hits in {c} clip(s). They show as lines on the clips.",
+      "tx.noHits": "No hits found: try a higher sensitivity.", "tx.splitDone": "Split at {n} hits.", "tx.quantDone": "Split at {n} hits and moved them onto the grid.",
+      "tx.midiDone": "{n} drum notes on «{name}».", "tx.midiTrack": "drums", "tx.loadFail": "Transients could not load. Check the connection and try again.",
+      "tx.d.kick": "Kick", "tx.d.snare": "Snare", "tx.d.rim": "Rim", "tx.d.clap": "Clap", "tx.d.hat": "Closed hi-hat", "tx.d.ohat": "Open hi-hat",
+      "tx.d.tom1": "Low tom", "tx.d.tom2": "Mid tom", "tx.d.tom3": "High tom", "tx.d.crash": "Crash", "tx.d.ride": "Ride",
+      "rf.ab": "A/B ref", "rf.abHint": "Hear the reference in place of the mix, in time and at the same loudness", "rf.hint": "Kept with this song. While it plays, A/B on the transport bar switches between your mix and the reference, in time, at the song's loudness; it never goes into an export.", "rf.offset": "The reference's second at the song's start", "rf.saved": "The reference is kept with this song: A/B is on the transport bar.", "rf.loadFail": "The reference could not load.", "rf.mix": "Now your mix.", "rf.heard": "Now the reference «{name}», {n} dB to match your song.", "rf.noMatch": "Now the reference at its own level: play or measure the song so it can match its loudness.", "rf.tb": "Tonal balance against the reference", "rf.tbLine": "Your mix against the reference: lows {lo} dB, mids {mid} dB, highs {hi} dB.",
+      "cp.btn": "Compose a part…", "cp.title": "Compose a part", "cp.hint": "A new instrument track with a part that follows the song: its key, the chords the other instrument tracks play and, for a bass, the kick drum. Change it like any other notes.", "cp.role": "Part", "cp.role.bass": "Bass", "cp.role.chords": "Chords", "cp.role.arp": "Arpeggio", "cp.role.melody": "Melody", "cp.role.drums": "Drums",
+      "cp.style": "Style", "cp.st.groove": "With the kick", "cp.st.root": "Roots", "cp.st.walk": "Walking", "cp.st.pad": "Held", "cp.st.stabs": "Stabs", "cp.st.rhythm": "Rhythm", "cp.st.up": "Up", "cp.st.updown": "Up and down", "cp.st.down": "Down", "cp.st.steps": "Steps", "cp.st.leaps": "Leaps", "cp.st.rock": "Rock", "cp.st.four": "Four on the floor", "cp.st.half": "Half time",
+      "cp.from": "From bar", "cp.to": "to bar", "cp.dens": "Density", "cp.reg": "Register", "cp.reg.auto": "Usual", "cp.reg.low": "Low", "cp.reg.mid": "Middle", "cp.reg.high": "High", "cp.go": "Compose", "cp.again": "Another version",
+      "cp.done": "Composed on {name}, bars {a}-{b}.", "cp.song": "It follows the chords the other tracks play.", "cp.key": "No other track plays chords there: it follows the key, {key}.", "cp.c": "No key and no chords there: it is in C major (set the song's key with the Key button).", "cp.noBars": "Those bars are not in the song.", "cp.none": "There was nothing to write in those bars.", "cp.load": "The composer did not load. Try again.",
+      "mc.op.compose": "Compose a part", "mc.op.part": "Write a part", "mc.a.role": "part", "mc.a.style": "style", "mc.a.density": "density 1-5", "mc.a.register": "register", "mc.a.seed": "version", "mc.a.notes": "notes (pitch:beat:length)", "mc.v.bass": "bass", "mc.v.chords": "chords", "mc.v.arp": "arpeggio", "mc.v.melody": "melody", "mc.v.drums": "drums", "mc.v.low": "low", "mc.v.mid": "middle", "mc.v.high": "high",
+      "tp.saveTrack": "Save as track template…", "tp.saveProject": "Save as project template…", "tp.name": "Template name", "tp.fromTrack": "From a template",
+      "tp.fromProject": "New from a template:", "tp.saved": "Template «{n}» saved.", "tp.added": "Tracks from «{n}» added.", "tp.made": "New project from «{n}».",
+      "tp.tooBig": "This is too big for a template.", "tp.max": "At most {n} templates and macros.", "tp.deleted": "«{n}» deleted.", "tp.tracks": "Track templates",
+      "tp.projects": "Project templates", "tp.none": "None yet.", "tp.sec": "Templates",
+      "tp.hint": "A template keeps tracks with their effects, sends, folders and instruments, without the music.", "mc.btn": "Macros", "mc.title": "Macros and templates",
+      "mc.hint": "A macro is a row of commands that runs as one step: one Undo takes it all back.", "mc.new": "New macro", "mc.run": "Run", "mc.edit": "Edit", "mc.del": "Delete",
+      "mc.rename": "Rename", "mc.none": "No macros yet.", "mc.done": "«{n}» ran: {k} changes.", "mc.nothing": "«{n}» changed nothing.", "mc.name": "Name", "mc.steps": "Steps",
+      "mc.add": "Add the step", "mc.op": "Command", "mc.save": "Save", "mc.cancel": "Cancel", "mc.empty": "Add at least one step.",
+      "mc.selHint": "@sel in Tracks or Clips: what is selected when the macro runs.", "mc.keep": "—", "mc.up": "Up", "mc.down": "Down", "mc.remove": "Remove",
+      "mc.bad": "This step is not right: {e}", "mc.load": "The macro could not load.", "mc.defName": "Macro {n}", "mc.notes": "Note: {n}", "mc.op.clip": "Clips", "mc.op.split": "Split clips",
+      "mc.op.notes": "MIDI notes", "mc.op.remove": "Delete clips", "mc.op.track": "Tracks", "mc.op.send": "Send", "mc.op.fx": "Effects", "mc.op.auto": "Automation",
+      "mc.op.addtrack": "Add a track", "mc.op.deltrack": "Delete tracks", "mc.op.project": "Project", "mc.op.rename": "Rename the project", "mc.op.comp": "Comp a take",
+      "mc.op.section": "Section (arranger)", "mc.a.ids": "clips (ids)", "mc.a.tracks": "tracks", "mc.a.what": "which", "mc.a.has": "name has", "mc.a.gain": "gain dB", "mc.a.fi": "fade in s",
+      "mc.a.fo": "fade out s", "mc.a.time": "at second", "mc.a.bar": "at bar", "mc.a.secs": "length s", "mc.a.rate": "playrate", "mc.a.keeppitch": "keep pitch", "mc.a.semis": "semitones",
+      "mc.a.loop": "loop", "mc.a.reverse": "reverse", "mc.a.pan": "pan", "mc.a.formants": "keep formants", "mc.a.follow": "follow tempo", "mc.a.fis": "fade-in shape",
+      "mc.a.fos": "fade-out shape", "mc.a.vel": "velocity", "mc.a.vol": "volume dB", "mc.a.mute": "mute", "mc.a.solo": "solo", "mc.a.c": "colour", "mc.a.title": "name",
+      "mc.a.after": "below track", "mc.a.into": "into folder", "mc.a.folder": "folder", "mc.a.phase": "invert polarity", "mc.a.width": "width %", "mc.a.to": "to track",
+      "mc.a.pre": "pre-fader", "mc.a.remove": "remove", "mc.a.master": "master", "mc.a.add": "add effect (id)", "mc.a.to_slot": "at slot", "mc.a.slot": "slot", "mc.a.on": "on",
+      "mc.a.wet": "wet %", "mc.a.params": "sliders (1=-6, 2=0.5)", "mc.a.sidechain": "sidechain key", "mc.a.keyfollow": "key follow (slider:depth)", "mc.a.parallel": "parallel",
+      "mc.a.lane": "lane (vol, pan, fx:1:2)", "mc.a.points": "points (s=value, …)", "mc.a.clear": "clear", "mc.a.inst": "instrument", "mc.a.template": "track template", "mc.a.bpm": "BPM",
+      "mc.a.sig": "beats in a bar", "mc.a.bars": "loop bars (5-8)", "mc.a.key": "key (A minor)", "mc.a.take": "take", "mc.a.end": "to second", "mc.a.region": "region", "mc.a.act": "do",
+      "mc.a.before": "before region (or end)", "mc.v.on": "on", "mc.v.off": "off", "mc.v.audio": "audio", "mc.v.midi": "MIDI", "mc.v.duplicate": "duplicate", "mc.v.delete": "delete",
+      "mc.v.move": "move", "mc.v.copy": "copy", "mc.op.macro": "Another macro", "mc.a.name": "macro name", "mc.v.all": "all", "mc.nSteps": "{n} steps",
+      "ar.dup": "Duplicate", "ar.del": "Delete with its music", "ar.moveTo": "Move to…", "ar.before": "Before «{n}»", "ar.end": "At the end",
+      "ar.dupDone": "«{n}» was duplicated on every track.", "ar.delDone": "«{n}» was deleted and the song closed up.", "ar.moveDone": "«{n}» moved, with every track.",
+      "ar.copyDone": "«{n}» was copied, with every track.", "ar.dragHint": "drag to move the section with every track, Ctrl+drag to copy it", "export.region": "The region «{n}»: {a} to {b}.",
       "st.btn": "Stems…", "st.title": "Stems", "st.hint": "Each picked track or folder as its own file, all the same length, so they line up from the same start. With effects each plays through its folders and the master, as in the mix; sends go to their own stems.", "st.fxLbl": "Effects", "st.fx": "With effects", "st.dry": "Without effects", "st.go": "Export the stems", "st.fmt": "WAV, {bits}-bit, {rate} kHz (as in Export).", "st.busy": "Stem {i} of {n}…", "st.done": "{n} stems saved in Files: {path}", "st.none": "Pick at least one track.", "st.long": "Stems are made for songs up to an hour long.",
       "mx.title": "Mixer", "mx.dock": "Under the tracks", "mx.full": "Full window", "mx.out": "Plays to", "mx.folder": "Folder", "mx.folderL": "Folder (other tracks can play into it)",
       "mx.noMove": "That effect cannot move there (MIDI effects, the instrument and audio effects keep their order)",
@@ -209,7 +250,7 @@
       "rpp.r.fxmax": "effects past the limit of a chain", "rpp.r.state": "an effect whose settings could not be read (defaults used)",
       "rpp.r.param": "an effect setting Studio does not know", "rpp.r.env": "automation of a setting Studio does not know",
       "rpp.r.abspath": "a media file outside the project folder", "rpp.r.nobase": "media not found: open the project from its orOS Drive folder in Files",
-      "rpp.r.outside": "a media file outside orOS Drive", "rpp.r.muted": "a muted item (left out)", "rpp.r.takes": "an item with several takes (the active one used)",
+      "rpp.r.outside": "a media file outside orOS Drive", "rpp.r.muted": "a muted item (left out)", "rpp.r.takes": "an item with MIDI takes or more than 16 (the active one used)",
       "rpp.r.nosource": "an item without a source", "rpp.r.section": "a section of a source (the whole file used)", "rpp.r.srckind": "a source kind Studio cannot play",
       "rpp.r.notes": "a MIDI item with more notes than a clip holds", "rpp.r.chanmode": "an item playing one channel (both used)",
       "rpp.r.mainsend": "a track that does not play to its folder or the master (it does in Studio)", "rpp.r.trackenv": "a track volume, pan or mute envelope (left out)",
@@ -380,6 +421,10 @@
       "fx.n": "{n} effects", "fx.n1": "1 effect",
       "toast.tooBig20": "{name} is larger than 20 MB", "toast.noFx": "This browser cannot run the effects",
       "fx.key": "Key input (sidechain)", "fx.keyNone": "None",
+      "fx.par": "Parallel with the effect before", "fx.parHint": "Runs beside the effect above: both hear the same sound and their outputs are added.",
+      "fx.km": "The key's level moves", "fx.kmAlso": "The key's level also moves", "fx.kmNone": "Nothing",
+      "fx.kmHint": "This effect has no key input of its own: pick a control and the key track's level moves it, e.g. a gain that dips when the kick plays.",
+      "fx.kmDepth": "Depth", "fx.kmAttack": "Attack", "fx.kmRelease": "Release",
       "fx.keyHint": "The effect listens to that track, after its effects and before its fader, so a muted track still works as the key.",
       "sec.format": "Format", "fmt.wav": "WAV", "fmt.mp3": "MP3", "fmt.opus": "Opus (OGG)", "sec.kbps": "Bitrate", "kbps": "{n} kbit/s",
       "export.encoding": "Encoding… {n}%", "export.part": "Mixing part {i} of {n}…", "export.opusLong": "Opus is made for mixes of up to an hour. Choose MP3 or WAV for a longer one.", "export.noOpus": "This browser cannot make Opus files. Chrome, Edge and Firefox can.",
@@ -504,7 +549,49 @@
       "sb.title": "Αντίγραφα ασφαλείας", "sb.hint": "Όσο δουλεύεις, το Studio κρατά ένα αντίγραφο του τραγουδιού κάθε 5 λεπτά στον δίσκο του orOS (Studio/backups), τα 20 πιο πρόσφατα. Τα αρχεία ήχου μένουν εκεί που είναι. Η Επαναφορά φέρνει το τραγούδι όπως ήταν τότε· η Αναίρεση το γυρνά πίσω.", "sb.open": "Αντίγραφα αυτού του τραγουδιού…", "sb.none": "Δεν υπάρχουν ακόμη αντίγραφα αυτού του τραγουδιού.", "sb.now": "Αντίγραφο τώρα", "sb.restore": "Επαναφορά", "sb.restored": "Το τραγούδι είναι όπως ήταν τότε.", "sb.saved": "Το αντίγραφο έγινε.", "sb.bad": "Αυτό το αντίγραφο δεν διαβάστηκε.",
       "tc.btn": "Αλλαγές", "tc.title": "Αλλαγές τέμπο και περιοχές", "tc.sec": "Αλλαγές τέμπο", "tc.start": "Αρχή", "tc.row": "Μέτρο {n} · {t}", "tc.add": "Πρόσθεσε αλλαγή στη θέση αναπαραγωγής", "tc.rm": "Αφαίρεσε αυτή την αλλαγή τέμπο", "tc.at": "{t}: {bpm} BPM, {sig}/4", "tc.hint": "Μια αλλαγή ξεκινά στο μέτρο όπου βρίσκεται η θέση αναπαραγωγής. Ο χάρακας, το πλέγμα, το Snap, ο μετρονόμος και η μέτρηση των μέτρων ακολουθούν κάθε αλλαγή· το MIDI και τα clips που ακολουθούν το τέμπο κρατούν το πρώτο τέμπο του τραγουδιού.", "tc.dup": "Υπάρχει ήδη αλλαγή σε αυτό το μέτρο. Πήγαινε τη θέση αναπαραγωγής σε άλλο μέτρο.", "tc.max": "Το πολύ {n}.",
       "bl.live": "Παίζει ζωντανά μέσω του orOS Bridge: ό,τι αλλάζεις στο παράθυρό του ακούγεται περίπου ένα τρίτο του δευτερολέπτου αργότερα. Η Εξαγωγή το περνά με τον ίδιο τρόπο.", "bl.hint": "Παίζει ζωντανά μέσω του orOS Bridge σε αυτόν τον υπολογιστή όσο παίζει το τραγούδι και στην Εξαγωγή. Χωρίς το bridge παραλείπεται και παίζει η υπόλοιπη αλυσίδα.", "bl.second": "Μόνο το πρώτο plugin αυτού του υπολογιστή σε μια αλυσίδα παίζει ζωντανά· αυτό παραλείπεται.", "bl.added": "Το {name} μπήκε στα εφέ του καναλιού και παίζει ζωντανά μέσω του orOS Bridge.", "bl.frozen": "Αυτό είναι παγωμένο κανάλι: πρόσθεσε το plugin στο κανάλι από το οποίο πάγωσε.", "bl.instAudio": "Ένα plugin οργάνου παίζει τις νότες ενός καναλιού οργάνου.", "bl.failed": "Το {name} σταμάτησε να απαντά. Το τραγούδι συνεχίζει χωρίς αυτό· πάτα ξανά Αναπαραγωγή για να ξαναδοκιμάσεις.", "bl.pair": "Σύνδεσε πρώτα το orOS Bridge (⋮ ενός καναλιού › Plugin σε αυτόν τον υπολογιστή): ως τότε το {name} παραλείπεται.", "bl.off": "Το orOS Bridge δεν τρέχει σε αυτόν τον υπολογιστή: το {name} παραλείπεται.", "bl.offExport": "Το orOS Bridge δεν τρέχει: η εξαγωγή παραλείπει τα plugins αυτού του υπολογιστή.", "bl.preparing": "Ετοιμάζονται τα plugins αυτού του υπολογιστή…", "br.live": "Πρόσθεσε στα εφέ (ζωντανά)", "fx.brCat": "orOS Bridge", "fx.brWin": "Παράθυρο",
-      "rg.sec": "Περιοχές", "rg.add": "Πρόσθεσε το εύρος του loop ως περιοχή", "rg.none": "Δεν υπάρχουν ακόμη περιοχές. Σύρε ένα εύρος loop στον χάρακα και πρόσθεσέ το εδώ (χωρίς αυτό, τα τέσσερα μέτρα από τη θέση αναπαραγωγής).", "rg.name": "Όνομα περιοχής", "rg.def": "Περιοχή {n}", "rg.loop": "Loop", "rg.export": "Εξαγωγή…", "rg.rm": "Αφαίρεσε αυτή την περιοχή", "rg.dup": "Αυτή η περιοχή υπάρχει ήδη.", "export.region": "Η περιοχή «{n}»: από {a} έως {b}.",
+      "tl.show": "Λωρίδες λήψεων ({n})", "tl.n": "Λήψη {n}", "tl.useAll": "Όλη η λήψη {n}", "tl.del": "Διαγραφή λήψης {n}", "tl.lane": "Λήψη {n} του {name}: σύρε πάνω της για να μπει εκείνο το κομμάτι, πάτησε ένα clip για να μπει όλο", "tl.clip": "Λήψη {a} – {b}: το Enter τη βάζει", "tl.comped": "Η λήψη {n} παίζει από {a} έως {b}", "tl.deleted": "Η λήψη διαγράφηκε", "tl.rounds": "{n} λήψεις στο {name}: παίζει η τελευταία, οι άλλες περιμένουν στις λωρίδες λήψεων", "tl.full": "Ένα κανάλι χωρά {n} λωρίδες λήψεων: οι πρώτοι γύροι έμειναν έξω",
+      "sf.import": "Εισαγωγή SoundFont (.sf2)", "sf.title": "Εισαγωγή SoundFont", "sf.preset": "Όργανο", "sf.go": "Εισαγωγή", "sf.kit": "Κιτ", "sf.bank": "τράπεζα {n}", "sf.count": "{n} όργανα", "sf.notSf2": "Αυτό δεν είναι αρχείο SoundFont (.sf2)", "smk.btn": "Φτιάξε όργανο", "smk.none": "Διάλεξε ένα ή περισσότερα clips ήχου που ο ήχος τους είναι εδώ", "smk.one": "sampler", "smk.kit": "κιτ", "smk.busy": "Φτιάχνεται το όργανο…", "smk.doneOne": "Το {name} παίζει σε νέο κανάλι, σε όλα τα πλήκτρα από το {note}", "smk.doneKit": "Το {name} παίζει σε νέο κανάλι: {n} ήχοι στα πλήκτρα από το C2 και πάνω",
+      "rg.sec": "Περιοχές", "rg.add": "Πρόσθεσε το εύρος του loop ως περιοχή", "rg.none": "Δεν υπάρχουν ακόμη περιοχές. Σύρε ένα εύρος loop στον χάρακα και πρόσθεσέ το εδώ (χωρίς αυτό, τα τέσσερα μέτρα από τη θέση αναπαραγωγής).", "rg.name": "Όνομα περιοχής", "rg.def": "Περιοχή {n}", "rg.loop": "Loop", "rg.export": "Εξαγωγή…", "rg.rm": "Αφαίρεσε αυτή την περιοχή", "rg.dup": "Αυτή η περιοχή υπάρχει ήδη.",
+      "tx.btn": "Transients…", "tx.title": "Transients (χτυπήματα)", "tx.sens": "Ευαισθησία", "tx.qSec": "Quantize των χτυπημάτων", "tx.grid": "Πλέγμα", "tx.strength": "Δύναμη",
+      "tx.dSec": "Χτυπήματα σε MIDI τύμπανα", "tx.note": "Τύμπανο", "tx.vel": "Η δύναμη ακολουθεί κάθε χτύπημα", "tx.split": "Κόψιμο στα χτυπήματα", "tx.quant": "Κόψιμο και quantize",
+      "tx.midi": "Χτυπήματα σε MIDI τύμπανα", "tx.none": "Διάλεξε ένα clip ήχου που έχει φορτώσει.", "tx.found": "{n} χτυπήματα σε {c} clip. Φαίνονται ως γραμμές πάνω στα clips.",
+      "tx.noHits": "Δεν βρέθηκαν χτυπήματα: δοκίμασε μεγαλύτερη ευαισθησία.", "tx.splitDone": "Κόπηκε σε {n} χτυπήματα.", "tx.quantDone": "Κόπηκε σε {n} χτυπήματα και μπήκαν στο πλέγμα.",
+      "tx.midiDone": "{n} νότες τυμπάνων στο «{name}».", "tx.midiTrack": "τύμπανα", "tx.loadFail": "Τα transients δεν φόρτωσαν. Έλεγξε τη σύνδεση και ξαναδοκίμασε.",
+      "tx.d.kick": "Kick", "tx.d.snare": "Ταμπούρο", "tx.d.rim": "Rim", "tx.d.clap": "Παλαμάκι", "tx.d.hat": "Κλειστό hi-hat", "tx.d.ohat": "Ανοιχτό hi-hat",
+      "tx.d.tom1": "Χαμηλό tom", "tx.d.tom2": "Μεσαίο tom", "tx.d.tom3": "Ψηλό tom", "tx.d.crash": "Crash", "tx.d.ride": "Ride",
+      "rf.ab": "A/B αναφορά", "rf.abHint": "Άκου την αναφορά στη θέση της μίξης, στον ίδιο χρόνο και στην ίδια ένταση", "rf.hint": "Μένει με αυτό το τραγούδι. Όσο παίζει, το A/B στη γραμμή αναπαραγωγής αλλάζει ανάμεσα στη μίξη σου και στην αναφορά, στον ίδιο χρόνο και στην ένταση του τραγουδιού· δεν μπαίνει ποτέ σε εξαγωγή.", "rf.offset": "Το δευτερόλεπτο της αναφοράς στην αρχή του τραγουδιού", "rf.saved": "Η αναφορά μένει με αυτό το τραγούδι: το A/B είναι στη γραμμή αναπαραγωγής.", "rf.loadFail": "Η αναφορά δεν φόρτωσε.", "rf.mix": "Τώρα η μίξη σου.", "rf.heard": "Τώρα η αναφορά «{name}», {n} dB για να ταιριάξει με το τραγούδι σου.", "rf.noMatch": "Τώρα η αναφορά στη δική της στάθμη: παίξε ή μέτρησε το τραγούδι για να ταιριάξει η ένταση.", "rf.tb": "Τονική ισορροπία σε σχέση με την αναφορά", "rf.tbLine": "Η μίξη σου σε σχέση με την αναφορά: μπάσα {lo} dB, μεσαία {mid} dB, πρίμα {hi} dB.",
+      "cp.btn": "Σύνθεση μέρους…", "cp.title": "Σύνθεση μέρους", "cp.hint": "Νέο κανάλι οργάνου με ένα μέρος που ακολουθεί το τραγούδι: την τονικότητά του, τις συγχορδίες που παίζουν τα άλλα κανάλια οργάνων και, για μπάσο, το μπάσο τύμπανο. Αλλάζει όπως όλες οι νότες.", "cp.role": "Μέρος", "cp.role.bass": "Μπάσο", "cp.role.chords": "Συγχορδίες", "cp.role.arp": "Αρπέζ", "cp.role.melody": "Μελωδία", "cp.role.drums": "Ντραμς",
+      "cp.style": "Ύφος", "cp.st.groove": "Με το μπάσο τύμπανο", "cp.st.root": "Θεμέλια", "cp.st.walk": "Walking", "cp.st.pad": "Κρατημένες", "cp.st.stabs": "Κοφτές", "cp.st.rhythm": "Ρυθμικές", "cp.st.up": "Ανεβαίνει", "cp.st.updown": "Πάνω-κάτω", "cp.st.down": "Κατεβαίνει", "cp.st.steps": "Βηματικά", "cp.st.leaps": "Με άλματα", "cp.st.rock": "Ροκ", "cp.st.four": "Τέσσερα στο πάτωμα", "cp.st.half": "Μισός χρόνος",
+      "cp.from": "Από το μέτρο", "cp.to": "έως το μέτρο", "cp.dens": "Πυκνότητα", "cp.reg": "Περιοχή", "cp.reg.auto": "Η συνηθισμένη", "cp.reg.low": "Χαμηλά", "cp.reg.mid": "Στη μέση", "cp.reg.high": "Ψηλά", "cp.go": "Σύνθεση", "cp.again": "Άλλη εκδοχή",
+      "cp.done": "Γράφτηκε στο {name}, μέτρα {a}-{b}.", "cp.song": "Ακολουθεί τις συγχορδίες που παίζουν τα άλλα κανάλια.", "cp.key": "Κανένα άλλο κανάλι δεν παίζει συγχορδίες εκεί: ακολουθεί την τονικότητα, {key}.", "cp.c": "Δεν υπάρχει τονικότητα ούτε συγχορδίες εκεί: είναι σε Ντο μείζονα (όρισε την τονικότητα του τραγουδιού με το κουμπί Τονικότητα).", "cp.noBars": "Αυτά τα μέτρα δεν υπάρχουν στο τραγούδι.", "cp.none": "Δεν υπήρχε τίποτα να γραφτεί σε αυτά τα μέτρα.", "cp.load": "Ο συνθέτης δεν φορτώθηκε. Δοκίμασε ξανά.",
+      "mc.op.compose": "Σύνθεση μέρους", "mc.op.part": "Γράψιμο μέρους", "mc.a.role": "μέρος", "mc.a.style": "ύφος", "mc.a.density": "πυκνότητα 1-5", "mc.a.register": "περιοχή", "mc.a.seed": "εκδοχή", "mc.a.notes": "νότες (τονικό ύψος:χτύπος:διάρκεια)", "mc.v.bass": "μπάσο", "mc.v.chords": "συγχορδίες", "mc.v.arp": "αρπέζ", "mc.v.melody": "μελωδία", "mc.v.drums": "ντραμς", "mc.v.low": "χαμηλά", "mc.v.mid": "στη μέση", "mc.v.high": "ψηλά",
+      "tp.saveTrack": "Αποθήκευση ως πρότυπο καναλιού…", "tp.saveProject": "Αποθήκευση ως πρότυπο project…", "tp.name": "Όνομα προτύπου", "tp.fromTrack": "Από πρότυπο",
+      "tp.fromProject": "Νέο από πρότυπο:", "tp.saved": "Το πρότυπο «{n}» αποθηκεύτηκε.", "tp.added": "Προστέθηκαν τα κανάλια του «{n}».", "tp.made": "Νέο project από το «{n}».",
+      "tp.tooBig": "Είναι πολύ μεγάλο για πρότυπο.", "tp.max": "Το πολύ {n} πρότυπα και μακροεντολές.", "tp.deleted": "Το «{n}» διαγράφηκε.", "tp.tracks": "Πρότυπα καναλιών",
+      "tp.projects": "Πρότυπα project", "tp.none": "Κανένα ακόμη.", "tp.sec": "Πρότυπα",
+      "tp.hint": "Ένα πρότυπο κρατά κανάλια με τα εφέ, τις αποστολές, τους φακέλους και τα όργανά τους, χωρίς τη μουσική.", "mc.btn": "Μακροεντολές", "mc.title": "Μακροεντολές και πρότυπα",
+      "mc.hint": "Μια μακροεντολή είναι μια σειρά εντολών που εκτελείται ως ένα βήμα: μία Αναίρεση τα παίρνει όλα πίσω.", "mc.new": "Νέα μακροεντολή", "mc.run": "Εκτέλεση",
+      "mc.edit": "Επεξεργασία", "mc.del": "Διαγραφή", "mc.rename": "Μετονομασία", "mc.none": "Καμία μακροεντολή ακόμη.", "mc.done": "Το «{n}» εκτελέστηκε: {k} αλλαγές.",
+      "mc.nothing": "Το «{n}» δεν άλλαξε τίποτα.", "mc.name": "Όνομα", "mc.steps": "Βήματα", "mc.add": "Προσθήκη βήματος", "mc.op": "Εντολή", "mc.save": "Αποθήκευση", "mc.cancel": "Άκυρο",
+      "mc.empty": "Πρόσθεσε τουλάχιστον ένα βήμα.", "mc.selHint": "@sel στα Κανάλια ή στα Clips: ό,τι είναι επιλεγμένο όταν εκτελείται η μακροεντολή.", "mc.keep": "—", "mc.up": "Πάνω",
+      "mc.down": "Κάτω", "mc.remove": "Αφαίρεση", "mc.bad": "Αυτό το βήμα δεν είναι σωστό: {e}", "mc.load": "Η μακροεντολή δεν φόρτωσε.", "mc.defName": "Μακροεντολή {n}",
+      "mc.notes": "Σημείωση: {n}", "mc.op.clip": "Clips", "mc.op.split": "Κόψιμο clips", "mc.op.notes": "Νότες MIDI", "mc.op.remove": "Διαγραφή clips", "mc.op.track": "Κανάλια",
+      "mc.op.send": "Αποστολή", "mc.op.fx": "Εφέ", "mc.op.auto": "Αυτοματισμός", "mc.op.addtrack": "Προσθήκη καναλιού", "mc.op.deltrack": "Διαγραφή καναλιών", "mc.op.project": "Project",
+      "mc.op.rename": "Μετονομασία του project", "mc.op.comp": "Comp από take", "mc.op.section": "Τμήμα (arranger)", "mc.a.ids": "clips (ids)", "mc.a.tracks": "κανάλια", "mc.a.what": "ποια",
+      "mc.a.has": "το όνομα έχει", "mc.a.gain": "ενίσχυση dB", "mc.a.fi": "fade in δλ", "mc.a.fo": "fade out δλ", "mc.a.time": "στο δευτερόλεπτο", "mc.a.bar": "στο μέτρο",
+      "mc.a.secs": "μήκος δλ", "mc.a.rate": "ταχύτητα", "mc.a.keeppitch": "ίδιο τονικό ύψος", "mc.a.semis": "ημιτόνια", "mc.a.loop": "επανάληψη", "mc.a.reverse": "ανάποδα", "mc.a.pan": "pan",
+      "mc.a.formants": "ίδιοι formants", "mc.a.follow": "ακολουθεί το tempo", "mc.a.fis": "σχήμα fade in", "mc.a.fos": "σχήμα fade out", "mc.a.vel": "δύναμη (velocity)",
+      "mc.a.vol": "ένταση dB", "mc.a.mute": "σίγαση", "mc.a.solo": "solo", "mc.a.c": "χρώμα", "mc.a.title": "όνομα", "mc.a.after": "κάτω από το κανάλι", "mc.a.into": "μέσα στον φάκελο",
+      "mc.a.folder": "φάκελος", "mc.a.phase": "αντιστροφή πολικότητας", "mc.a.width": "εύρος %", "mc.a.to": "προς το κανάλι", "mc.a.pre": "πριν τον fader", "mc.a.remove": "αφαίρεση",
+      "mc.a.master": "master", "mc.a.add": "προσθήκη εφέ (id)", "mc.a.to_slot": "στη θέση", "mc.a.slot": "θέση", "mc.a.on": "ενεργό", "mc.a.wet": "wet %",
+      "mc.a.params": "sliders (1=-6, 2=0.5)", "mc.a.sidechain": "κλειδί sidechain", "mc.a.keyfollow": "ακολουθεί το κλειδί (slider:βάθος)", "mc.a.parallel": "παράλληλα",
+      "mc.a.lane": "γραμμή (vol, pan, fx:1:2)", "mc.a.points": "σημεία (δλ=τιμή, …)", "mc.a.clear": "καθάρισμα", "mc.a.inst": "όργανο", "mc.a.template": "πρότυπο καναλιού", "mc.a.bpm": "BPM",
+      "mc.a.sig": "χτύποι στο μέτρο", "mc.a.bars": "μέτρα επανάληψης (5-8)", "mc.a.key": "κλίμακα (A minor)", "mc.a.take": "take", "mc.a.end": "έως το δευτερόλεπτο", "mc.a.region": "περιοχή",
+      "mc.a.act": "ενέργεια", "mc.a.before": "πριν από την περιοχή (ή end)", "mc.v.on": "ναι", "mc.v.off": "όχι", "mc.v.audio": "ήχου", "mc.v.midi": "MIDI", "mc.v.duplicate": "διπλασιασμός",
+      "mc.v.delete": "διαγραφή", "mc.v.move": "μετακίνηση", "mc.v.copy": "αντιγραφή", "mc.op.macro": "Άλλη μακροεντολή", "mc.a.name": "όνομα μακροεντολής", "mc.v.all": "όλα", "mc.nSteps": "{n} βήματα",
+      "ar.dup": "Διπλασιασμός", "ar.del": "Διαγραφή μαζί με τη μουσική", "ar.moveTo": "Μετακίνηση σε…", "ar.before": "Πριν από «{n}»", "ar.end": "Στο τέλος",
+      "ar.dupDone": "Το «{n}» διπλασιάστηκε σε όλα τα κανάλια.", "ar.delDone": "Το «{n}» διαγράφηκε και το τραγούδι έκλεισε το κενό.", "ar.moveDone": "Το «{n}» μετακινήθηκε μαζί με όλα τα κανάλια.",
+      "ar.copyDone": "Το «{n}» αντιγράφηκε μαζί με όλα τα κανάλια.", "ar.dragHint": "σύρε για να μετακινήσεις το τμήμα με όλα τα κανάλια, Ctrl+σύρσιμο για αντιγραφή", "export.region": "Η περιοχή «{n}»: από {a} έως {b}.",
       "st.btn": "Stems…", "st.title": "Stems", "st.hint": "Κάθε επιλεγμένο κανάλι ή φάκελος σε δικό του αρχείο, όλα στο ίδιο μήκος, ώστε να ταιριάζουν από την ίδια αρχή. Με εφέ το καθένα παίζει μέσα από τους φακέλους του και το master, όπως στη μίξη· τα sends πάνε στα δικά τους stems.", "st.fxLbl": "Εφέ", "st.fx": "Με εφέ", "st.dry": "Χωρίς εφέ", "st.go": "Εξαγωγή των stems", "st.fmt": "WAV, {bits}-bit, {rate} kHz (όπως στην Εξαγωγή).", "st.busy": "Stem {i} από {n}…", "st.done": "{n} stems αποθηκεύτηκαν στα Αρχεία: {path}", "st.none": "Διάλεξε τουλάχιστον ένα κανάλι.", "st.long": "Τα stems γίνονται για τραγούδια έως μία ώρα.",
       "mx.title": "Κονσόλα μίξης", "mx.dock": "Κάτω από τα κανάλια", "mx.full": "Όλο το παράθυρο", "mx.out": "Παίζει προς", "mx.folder": "Φάκελος", "mx.folderL": "Φάκελος (άλλα κανάλια παίζουν μέσα του)",
       "mx.noMove": "Αυτό το εφέ δεν μπορεί να πάει εκεί (τα εφέ MIDI, το όργανο και τα εφέ ήχου κρατούν τη σειρά τους)",
@@ -619,7 +706,7 @@
       "rpp.r.fxmax": "εφέ πέρα από το όριο μιας αλυσίδας", "rpp.r.state": "εφέ με ρυθμίσεις που δεν διαβάστηκαν (μπήκαν οι αρχικές)",
       "rpp.r.param": "ρύθμιση εφέ που δεν ξέρει το Studio", "rpp.r.env": "αυτοματισμός ρύθμισης που δεν ξέρει το Studio",
       "rpp.r.abspath": "αρχείο ήχου έξω από τον φάκελο του έργου", "rpp.r.nobase": "δεν βρέθηκαν οι ήχοι: άνοιξε το έργο από τον φάκελό του στο orOS Drive, στα Αρχεία",
-      "rpp.r.outside": "αρχείο ήχου έξω από το orOS Drive", "rpp.r.muted": "item σε σίγαση (έμεινε έξω)", "rpp.r.takes": "item με πολλά takes (μπήκε το ενεργό)",
+      "rpp.r.outside": "αρχείο ήχου έξω από το orOS Drive", "rpp.r.muted": "item σε σίγαση (έμεινε έξω)", "rpp.r.takes": "item με takes MIDI ή πάνω από 16 (μπήκε το ενεργό)",
       "rpp.r.nosource": "item χωρίς πηγή", "rpp.r.section": "κομμάτι πηγής (μπήκε όλο το αρχείο)", "rpp.r.srckind": "πηγή που δεν παίζει το Studio",
       "rpp.r.notes": "item MIDI με περισσότερες νότες από όσες χωράει ένα clip", "rpp.r.chanmode": "item που παίζει ένα κανάλι (παίζουν και τα δύο)",
       "rpp.r.mainsend": "κανάλι που δεν παίζει στον φάκελο ή στο master (στο Studio παίζει)", "rpp.r.trackenv": "αυτοματισμός έντασης, pan ή σίγασης καναλιού (έμεινε έξω)",
@@ -790,6 +877,10 @@
       "fx.n": "{n} εφέ", "fx.n1": "1 εφέ",
       "toast.tooBig20": "Το {name} είναι μεγαλύτερο από 20 MB", "toast.noFx": "Αυτός ο browser δεν μπορεί να παίξει τα εφέ",
       "fx.key": "Είσοδος κλειδιού (sidechain)", "fx.keyNone": "Καμία",
+      "fx.par": "Παράλληλα με το προηγούμενο εφέ", "fx.parHint": "Τρέχει δίπλα στο εφέ από πάνω: ακούνε τον ίδιο ήχο και οι έξοδοί τους προστίθενται.",
+      "fx.km": "Η στάθμη του κλειδιού κινεί", "fx.kmAlso": "Η στάθμη του κλειδιού κινεί επίσης", "fx.kmNone": "Τίποτα",
+      "fx.kmHint": "Αυτό το εφέ δεν έχει δική του είσοδο κλειδιού: διάλεξε ένα χειριστήριο και η στάθμη του καναλιού-κλειδιού το κινεί, π.χ. μια ένταση που χαμηλώνει όταν παίζει το kick.",
+      "fx.kmDepth": "Βάθος", "fx.kmAttack": "Attack", "fx.kmRelease": "Release",
       "fx.keyHint": "Το εφέ ακούει εκείνο το κανάλι, μετά τα εφέ του και πριν από τον fader του, οπότε και ένα κανάλι σε σίγαση κάνει για κλειδί.",
       "sec.format": "Μορφή", "fmt.wav": "WAV", "fmt.mp3": "MP3", "fmt.opus": "Opus (OGG)", "sec.kbps": "Ρυθμός bit", "kbps": "{n} kbit/s",
       "export.encoding": "Κωδικοποίηση… {n}%", "export.part": "Μίξη κομματιού {i} από {n}…", "export.opusLong": "Το Opus φτιάχνεται για μίξεις έως μία ώρα. Για μεγαλύτερη διάλεξε MP3 ή WAV.", "export.noOpus": "Αυτός ο browser δεν φτιάχνει αρχεία Opus. Το Chrome, το Edge και το Firefox φτιάχνουν.",
@@ -1058,6 +1149,7 @@
       kbps: [64, 96, 112, 128, 192, 320].indexOf(p.kbps) >= 0 ? p.kbps : 192,
       okbps: [96, 128, 160, 256].indexOf(p.okbps) >= 0 ? p.okbps : 160,
       auto: idMap(p.auto, function (v) { return v === true; }),
+      takes: idMap(p.takes, function (v) { return v === true; }),        // E1: take lanes shown under the track
       autoSel: idMap(p.autoSel, function (v) { return typeof v === "string" && v.length <= 40; }),
       midi: p.midi === true,
       snd: window.StudioMidi && window.StudioMidi.PRESETS[p.snd] ? p.snd : "piano",
@@ -1109,6 +1201,13 @@
   function tracks() { return proj ? C.tracksOf(data, proj.id) : []; }
   function clipsOf(tid) { return C.clipsOfTrack(data, tid); }
   function projClips() {
+    if (!proj) return [];
+    var ids = {};
+    tracks().forEach(function (tr) { ids[tr.id] = true; });
+    return data.clips.filter(function (c) { return c.p === proj.id && ids[c.t] && !C.isTake(c); });
+  }
+  // E1: with the clips of the take lanes (counts, sources in use, renames)
+  function allClips() {
     if (!proj) return [];
     var ids = {};
     tracks().forEach(function (tr) { ids[tr.id] = true; });
@@ -1337,6 +1436,7 @@
     stopAll();
     flush();
     proj = p || null;
+    rf.on = false; if (abOut) abOut.gain.value = 1;                              // E7: each song starts with its own mix
     prefs.cur = proj ? proj.id : ""; savePrefs();
     undoStack = []; redoStack = [];
     selClip = ""; selTrack = "";
@@ -1397,7 +1497,7 @@
     var tr = C.find(data, "tracks", tid);
     if (!tr) return;
     edit(function () {
-      clipsOf(tid).forEach(function (c) { remove("clips", c.id); });
+      C.allClipsOfTrack(data, tid).forEach(function (c) { remove("clips", c.id); });
       remove("tracks", tid);
       fixSelection();
     });
@@ -1440,10 +1540,10 @@
     var f = function (items) { return C.followKey(items, oldKey, key); }, mf = f(proj.fx);
     if (mf !== proj.fx) put("projects", Object.assign({}, proj, { fx: mf }));
     tracks().forEach(function (tr) { var n = f(tr.fx); if (n !== tr.fx) put("tracks", Object.assign({}, tr, { fx: n })); });
-    projClips().forEach(function (c) { if (!c.fx) return; var n = f(c.fx); if (n !== c.fx) put("clips", Object.assign({}, c, { fx: n })); });
+    allClips().forEach(function (c) { if (!c.fx) return; var n = f(c.fx); if (n !== c.fx) put("clips", Object.assign({}, c, { fx: n })); });
   }
   function retimeMidi(r) {
-    projClips().forEach(function (c) {
+    allClips().forEach(function (c) {
       if (!C.followsTempo(c)) return;
       var n = C.retimeClip(c, r), src = C.isMidi(n) ? null : sourceOf(n.s);
       put("clips", src && n.lp !== 1 ? C.trimEnd(n, C.clipEnd(n), src.dur) : n);
@@ -1755,6 +1855,8 @@
       btns.appendChild(fxBtn("ms fx", tr.fx, t("fx.open") + ": " + tr.name, function () { FX.open(tr.id); }));
       var au = toggleBtn("ms au" + ((tr.auto || []).length ? " has" : ""), t("au.btn"), !!prefs.auto[tr.id], t("au.show") + ": " + tr.name, function () { toggleAuto(tr.id); });
       btns.appendChild(au);
+      var nTk = C.laneNums(C.takesOfTrack(data, tr.id)).length;        // E1: the take lanes, when it has any
+      if (nTk) btns.appendChild(toggleBtn("ms tk", String(nTk), !!prefs.takes[tr.id], t("tl.show", { n: nTk }) + ": " + tr.name, function () { toggleTakes(tr.id); }));
       head.appendChild(btns);
       var vol = el("input", "h-vol"), volAuto = !!C.activeLane(tr, "vol");
       vol.type = "range"; vol.min = String(C.VOL_MIN); vol.max = String(C.VOL_MAX); vol.step = "0.5"; vol.value = String(tr.vol);
@@ -1772,6 +1874,7 @@
       lane.setAttribute("data-t", tr.id);
       row.appendChild(lane);
       host.appendChild(row);
+      if (prefs.takes[tr.id]) takeRows(tr).forEach(function (r) { host.appendChild(r); });
       if (prefs.auto[tr.id]) host.appendChild(autoRow(tr));
     });
     $("empty").hidden = trs.length > 0;
@@ -1832,6 +1935,7 @@
       if (!list.length && isInst(C.find(data, "tracks", tid))) lane.appendChild(el("span", "lane-hint", t("mi.dbl")));
     });
     [].forEach.call(document.querySelectorAll("#rows .a-lane"), drawAuto);
+    [].forEach.call(document.querySelectorAll("#rows .tk-lane"), drawTakeLane);
     renderRuler();
     renderPlayhead();
     renderClipbar();
@@ -1951,11 +2055,17 @@
       r.appendChild(f);
     });
     (proj && proj.rg ? proj.rg : []).forEach(function (q, i) {      // D10: regions
-      var g = el("span", "rgn", regionName(q, i));
+      var g = el("span", "rgn" + (rdrag && rdrag.sec === i ? " drag" : ""), regionName(q, i));
       g.style.left = (q.a * z) + "px";
       g.style.width = Math.max(2, (q.b - q.a) * z) + "px";
-      g.title = regionName(q, i) + ": " + C.fmtTime(q.a) + " – " + C.fmtTime(q.b);
+      g.title = regionName(q, i) + ": " + C.fmtTime(q.a) + " – " + C.fmtTime(q.b) + " · " + t("ar.dragHint");
+      g.setAttribute("data-i", String(i));
       r.appendChild(g);
+      if (rdrag && rdrag.sec === i && rdrag.to != null) {       // E4: where the dragged section goes
+        var gh = el("span", "rgn-to");
+        gh.style.left = (rdrag.to * z) + "px";
+        r.appendChild(gh);
+      }
     });
     // markers (chapters of a podcast episode), wave P1
     var PD = window.StudioPodcast;
@@ -2006,6 +2116,8 @@
     $("vc-btn").hidden = midi || !fsApi();
     $("tm-btn").hidden = midi;
     $("tune-btn").hidden = midi || !fsApi();
+    $("smk-btn").hidden = midi || !fsApi();
+    $("tx-btn").hidden = midi;
     $("fi-field").hidden = midi;
     $("fo-field").hidden = midi;
     var gi = $("gain-in"), fi = $("fi-in"), fo = $("fo-in");
@@ -2021,6 +2133,7 @@
   }
   function renderAll() {
     renderTransport();
+    renderAb();
     renderRows();
     if (Mixer) Mixer.changed();
     if (Roll && Roll.isOpen()) Roll.render();
@@ -2501,6 +2614,8 @@
   }
   function onRowsDown(e) {
     if (e.button !== 0 || recording) return;
+    var tkEl = e.target.closest && e.target.closest(".tk-lane");
+    if (tkEl) { takeDown(e, tkEl); return; }
     var aEl = e.target.closest && e.target.closest(".a-lane");
     if (aEl) { autoDown(e, aEl); return; }
     var cEl = e.target.closest && e.target.closest(".clip");
@@ -2536,7 +2651,7 @@
   // Ctrl+drag (D6): the selection stays and copies of it move
   function dragCopies(d) {
     var ids = Object.keys(d.all);
-    if (projClips().length + ids.length > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); d.copy = false; return; }
+    if (allClips().length + ids.length > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); d.copy = false; return; }
     var all = {}, map = {}, grp = {};
     ids.forEach(function (id) {
       var x = d.all[id], n = Object.assign({}, x, { id: C.newId("c", Math.random) });
@@ -2619,6 +2734,14 @@
   function onRulerDown(e) {
     if (e.button !== 0) return;
     e.preventDefault();
+    var rg = e.target.closest && e.target.closest(".rgn");
+    if (rg && proj && proj.rg && proj.rg[+rg.getAttribute("data-i")]) {       // E4: drag a section
+      var q = proj.rg[+rg.getAttribute("data-i")];
+      rdrag = { x0: e.clientX, sec: +rg.getAttribute("data-i"), grab: secAt(e.clientX) - q.a, q: q, moved: false, pid: e.pointerId, to: null,
+                copy: e.ctrlKey || e.metaKey || e.altKey };
+      try { $("ruler").setPointerCapture(e.pointerId); } catch (err) {}
+      return;
+    }
     rdrag = { x0: e.clientX, a: secAt(e.clientX), moved: false, pid: e.pointerId };
     try { $("ruler").setPointerCapture(e.pointerId); } catch (err) {}
   }
@@ -2626,6 +2749,7 @@
     if (!rdrag || e.pointerId !== rdrag.pid || !proj && !ensureProject()) return;
     if (!rdrag.moved && Math.abs(e.clientX - rdrag.x0) < 5) return;
     rdrag.moved = true;
+    if (rdrag.sec != null) { rdrag.to = sectionDrop(rdrag, secAt(e.clientX)); renderRuler(); return; }
     var a = snapP(rdrag.a, prefs.snap), b = snapP(secAt(e.clientX), prefs.snap);
     if (b < a) { var x = a; a = b; b = x; }
     rdrag.loop = { on: b - a >= C.MIN_LEN, a: a, b: b };
@@ -2635,6 +2759,12 @@
   function onRulerUp(e) {
     if (!rdrag || e.pointerId !== rdrag.pid) return;
     var d = rdrag; rdrag = null;
+    if (d.sec != null) {
+      if (!d.moved) { seek(d.q.a); return; }
+      renderRuler();
+      if (d.to != null) arrangeSection({ k: d.copy || e.ctrlKey || e.metaKey || e.altKey ? "copy" : "move", a: d.q.a, b: d.q.b, to: d.to }, regionName(d.q, d.sec));
+      return;
+    }
     if (!d.moved) { seek(snapP(d.a, prefs.snap)); return; }
     proj = C.find(data, "projects", proj.id);
     if (d.loop) setProject({ loop: d.loop });
@@ -2647,7 +2777,7 @@
   }
 
   // ---------- 7. Engine ----------
-  var actx = null, masterGain = null, analyser = null, trackNodes = {};
+  var actx = null, masterGain = null, analyser = null, abOut = null, trackNodes = {};
   var FX = null;                 // effects (fx.js)
   var Remote = null;             // Studio Remote (remote.js)
   var fxLat = 0;                 // seconds the effects delay what is heard
@@ -2665,8 +2795,9 @@
         masterGain = actx.createGain();
         analyser = actx.createAnalyser();
         analyser.fftSize = 1024;
+        abOut = actx.createGain();       // E7: the mix, silent while the reference is heard (A/B)
         masterGain.connect(analyser);
-        analyser.connect(actx.destination);
+        analyser.connect(abOut); abOut.connect(actx.destination);
         applyOutput();
       }
       return actx;
@@ -3089,6 +3220,7 @@
     ldRun(true);
     timeAt(trackNodes, t0, fromSec);
     schedAuto(a, trackNodes, fromSec, end, t0, true);
+    refStart(t0, fromSec);                                                       // E7
     if (projClips().some(function (c) { return !C.isMidi(c) && state[c.s] !== "ok"; })) showToast(t("toast.missing"));
     tick();
     tickTimer = setInterval(tick, TICK_MS);
@@ -3104,6 +3236,7 @@
     if (p.loop && last.end < horizon) {
       p.passes.push(newPass(p.loop.a, p.loop.b, last.end));
       timeAt(trackNodes, last.end, p.loop.a);
+      refStart(last.end, p.loop.a);                                              // E7
       schedAuto(a, trackNodes, p.loop.a, p.loop.b, last.end, false);
     }
     p.passes.forEach(function (ps) {
@@ -3171,6 +3304,7 @@
   }
   function stopNodes() {
     clearInterval(tickTimer); tickTimer = null;
+    refStopSrc(0);
     if (BL && playing && playing.bl) BL.stop();
     cancelAnimationFrame(rafId); rafId = 0;
     if (playing) {
@@ -3281,7 +3415,9 @@
       var node = new AudioWorkletNode(a, "studio-recorder", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
       var mute = a.createGain(); mute.gain.value = 0;
       srcNode.connect(node); node.connect(mute); mute.connect(a.destination);
-      recMeta = { stream: stream, node: node, srcNode: srcNode, mute: mute, chunks: [], ch: 1, ctx0: 0, tid: tr.id, from: playhead, frames: 0, done: null, synth: fromSynth };
+      // E1: with the loop on (and the playhead before its end) the take goes on round after round
+      var lp = proj.loop.on && playhead < proj.loop.b ? { a: proj.loop.a, b: proj.loop.b } : null;
+      recMeta = { stream: stream, node: node, srcNode: srcNode, mute: mute, chunks: [], ch: 1, ctx0: 0, tid: tr.id, from: playhead, frames: 0, done: null, synth: fromSynth, loop: lp };
       if (fromSynth) live(t("toast.recSynth", { name: tr.name }));
       node.port.onmessage = function (e) {
         var m = e.data || {};
@@ -3290,7 +3426,7 @@
         if (m.done && recMeta.done) recMeta.done();
       };
       recording = true;
-      play(playhead, { noLoop: true, open: true });
+      play(playhead, { noLoop: !lp, open: true });
       renderAll();
       live(t("live.recording"));
     }).catch(function () {
@@ -3339,22 +3475,201 @@
     chans.forEach(function (d, k) { buf.copyToChannel(d, k); });
     var tr = C.find(data, "tracks", r.tid);
     if (!tr || !proj || tr.p !== proj.id) { showToast(t("toast.recFail")); return; }
-    if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
+    if (allClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
     busy(t("busy.saveTake"));
     var name = (tr.name || "take") + " " + new Date().toTimeString().slice(0, 5).replace(":", ".");
     var before = snapshot();
     takeBlob(chans, rate).then(function (tk) { return addSource(name, tk.ext, tk.blob, buf); }).then(function (src) {
-      put("clips", C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, s: src.id, at: at, off: 0, len: buf.duration }));
+      var n = landTake(tr, C.normClip({ id: newCid(), m: 0, p: proj.id, t: tr.id, s: src.id, at: at, off: 0, len: buf.duration }), r.loop);
       undoStack.push(before); redoStack = [];
       playhead = from;
       busy(null);
       changed();
-      showToast(t("toast.recSaved", { name: tr.name }));
+      showToast(n > 1 ? t("tl.rounds", { n: n, name: tr.name }) : t("toast.recSaved", { name: tr.name }));
     }, function (e) {
       busy(null);
       showToast(e && e.message === "nodisk" ? t("toast.noDisk") : t("toast.recFail"));
       renderAll();
     });
+  }
+
+  // ---------- 8b'. Takes and comping (STUDIO-DAW E1) ----------
+  // A take on a track with no take lanes and nothing under it simply goes
+  // on the track, as before. Otherwise each take (each round of a loop
+  // recording) gets a lane of its own under the track, what the track had
+  // there gets one too (only the first time, when it has no lanes yet),
+  // and the last whole round is comped in. Part of the caller's undo
+  // step. Returns how many takes were kept (0: none made).
+  function newCid() { return C.newId("c", Math.random); }
+  function landTake(tr, clip, loop) {
+    if (!clip) return 0;
+    var rounds = loop ? C.loopRounds(clip, loop.a, loop.b) : [clip];
+    var main = clipsOf(tr.id), lanes = C.takesOfTrack(data, tr.id);
+    var a = Infinity, b = 0;
+    rounds.forEach(function (c) { a = Math.min(a, c.at); b = Math.max(b, C.clipEnd(c)); });
+    var under = main.filter(function (c) { return c.at < b - 1e-6 && C.clipEnd(c) > a + 1e-6; });
+    var keepOld = !lanes.length && under.length > 0;
+    var room = C.MAX_CLIPS - allClips().length;
+    if ((rounds.length === 1 && !lanes.length && !under.length) || room < rounds.length + under.length + 4) { put("clips", clip); return 0; }
+    var nums = C.laneNums(lanes), need = rounds.length + (keepOld ? 1 : 0);
+    if (nums.length && nums[nums.length - 1] + need > C.MAX_TAKES) {          // close the gaps first
+      nums.forEach(function (n, i) { lanes.forEach(function (c) { if (c.ln === n && n !== i + 1) put("clips", Object.assign({}, c, { ln: i + 1 })); }); });
+      nums = nums.map(function (n, i) { return i + 1; });
+    }
+    var next = (nums.length ? nums[nums.length - 1] : 0) + 1;
+    if (keepOld && next <= C.MAX_TAKES) {
+      under.forEach(function (c) {
+        var x = c;
+        if (x.at < a) x = C.trimStart(x, a, 0);
+        if (C.clipEnd(x) > b) x = C.trimEnd(x, b, 0);
+        x = Object.assign({}, x, { id: newCid(), ln: next });
+        delete x.grp;
+        put("clips", C.normClip(x));
+      });
+      next++;
+    }
+    var pick = C.compRound(rounds, loop ? loop.a : 0, loop ? loop.b : 0);
+    var skip = Math.max(0, rounds.length - (C.MAX_TAKES - next + 1)), kept = 0;   // no room: the first rounds go
+    rounds.forEach(function (c, i) {
+      if (i < skip && i !== pick) return;
+      put("clips", C.normClip(Object.assign({}, c, { id: newCid(), ln: Math.min(C.MAX_TAKES, next++) })));
+      kept++;
+    });
+    var ops = C.compTake(main, Object.assign({}, rounds[pick], { ln: 1 }), rounds[pick].at, C.clipEnd(rounds[pick]), newCid);
+    if (ops) {
+      ops.del.forEach(function (id) { remove("clips", id); });
+      ops.put.forEach(function (c) { var n = C.normClip(c); if (n) put("clips", n); });
+    }
+    prefs.takes[tr.id] = true; savePrefs();
+    if (skip) showToast(t("tl.full", { n: C.MAX_TAKES }));
+    return kept;
+  }
+  function toggleTakes(tid) {
+    if (prefs.takes[tid]) delete prefs.takes[tid]; else prefs.takes[tid] = true;
+    savePrefs();
+    renderRows();
+  }
+  // The rows of a track's take lanes: a head (its number, Use all, delete) and the lane.
+  function takeRows(tr) {
+    var list = C.takesOfTrack(data, tr.id), nums = C.laneNums(list);
+    return nums.map(function (n, i) {
+      var row = el("div", "row takes"), head = el("div", "head tk-head");
+      row.setAttribute("data-t", tr.id);
+      row.style.setProperty("--tc", tr.rgb || tr.color);
+      var name = el("button", "tk-name", t("tl.n", { n: i + 1 }));
+      name.type = "button";
+      setLabel(name, t("tl.useAll", { n: i + 1 }) + ": " + tr.name);
+      name.addEventListener("click", function () { compLane(tr.id, n, 0, C.MAX_SEC); });
+      head.appendChild(name);
+      var del = iconBtn("trash", t("tl.del", { n: i + 1 }) + ": " + tr.name, function () { delLane(tr.id, n); });
+      del.classList.add("tk-del");
+      head.appendChild(del);
+      row.appendChild(head);
+      var area = el("div", "tk-lane");
+      area.setAttribute("data-t", tr.id);
+      area.setAttribute("data-n", String(n));
+      area.setAttribute("role", "group");
+      setLabel(area, t("tl.lane", { n: i + 1, name: tr.name }));
+      row.appendChild(area);
+      return row;
+    });
+  }
+  // whether the comp clip c plays the same stretch of the same file as the take tk
+  function sameTake(c, tk) {
+    return c.s === tk.s && C.clipRate(c) === C.clipRate(tk) && (c.st || 0) === (tk.st || 0) && (c.rv || 0) === (tk.rv || 0) &&
+      Math.abs((c.at - c.off / C.clipRate(c)) - (tk.at - tk.off / C.clipRate(tk))) < 1e-3;
+  }
+  function drawTakeLane(area) {
+    var tid = area.getAttribute("data-t"), n = +area.getAttribute("data-n"), z = zoom();
+    var main = clipsOf(tid);
+    area.innerHTML = "";
+    C.takesOfTrack(data, tid).filter(function (c) { return c.ln === n; }).forEach(function (c) {
+      var d = clipEl(c);
+      d.className = d.className.replace(/\bclip\b/, "clip tk") + " tclip";
+      d.removeAttribute("data-c");
+      d.setAttribute("data-k", c.id);
+      d.setAttribute("aria-label", t("tl.clip", { a: C.fmtTime(c.at), b: C.fmtTime(C.clipEnd(c)) }));
+      [].forEach.call(d.querySelectorAll(".c-fh, .c-edge"), function (x) { x.remove(); });
+      // the stretches of this take that play now
+      main.forEach(function (m) {
+        if (C.isMidi(m) || !sameTake(m, c)) return;
+        var a = Math.max(m.at, c.at), b = Math.min(C.clipEnd(m), C.clipEnd(c));
+        if (b - a < 1e-3) return;
+        var on = el("span", "tk-on");
+        on.style.left = ((a - c.at) * z) + "px"; on.style.width = Math.max(2, (b - a) * z) + "px";
+        d.appendChild(on);
+        d.classList.add("used");
+      });
+      d.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault(); e.stopPropagation();
+        compLane(tid, n, c.at, C.clipEnd(c));
+      });
+      area.appendChild(d);
+    });
+  }
+  // Comp a..b of lane n into the track (every take clip of the lane there): one undo step.
+  function compLane(tid, n, a, b) {
+    var tr = C.find(data, "tracks", tid);
+    if (!tr || !proj) return;
+    var list = C.takesOfTrack(data, tid).filter(function (c) { return c.ln === n && c.at < b && C.clipEnd(c) > a; });
+    if (!list.length) return;
+    if (allClips().length + list.length * 2 > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
+    var done = 0;
+    edit(function () {
+      list.forEach(function (tk) {
+        var ops = C.compTake(clipsOf(tid), tk, a, b, newCid);
+        if (!ops) return;
+        ops.del.forEach(function (id) { remove("clips", id); });
+        ops.put.forEach(function (c) { var x = C.normClip(c); if (x) put("clips", x); });
+        done++;
+      });
+    });
+    var nums = C.laneNums(C.takesOfTrack(data, tid));
+    if (done) live(t("tl.comped", { n: nums.indexOf(n) + 1, a: C.fmtTime(Math.max(a, list[0].at)), b: C.fmtTime(Math.min(b, C.clipEnd(list[list.length - 1]))) }));
+  }
+  function delLane(tid, n) {
+    var list = C.takesOfTrack(data, tid).filter(function (c) { return c.ln === n; });
+    if (!list.length) return;
+    edit(function () { list.forEach(function (c) { remove("clips", c.id); }); });
+    if (!C.takesOfTrack(data, tid).length) { delete prefs.takes[tid]; savePrefs(); renderRows(); }
+    undoToast(t("tl.deleted"), undo);
+  }
+  // A drag on a take lane comps the stretch swept (snapped to the grid); a
+  // click on a take clip comps all of it.
+  function takeDown(e, area) {
+    if (!proj) return;
+    e.preventDefault();
+    var tid = area.getAttribute("data-t"), n = +area.getAttribute("data-n"), x0 = e.clientX, s0 = secAt(e.clientX), band = null;
+    var hit = e.target.closest && e.target.closest(".tclip");
+    try { area.setPointerCapture(e.pointerId); } catch (err) {}
+    var range = function (cx) {
+      var s1 = secAt(cx), lo = Math.min(s0, s1), hi = Math.max(s0, s1);
+      if (prefs.snap !== "off") { lo = snapP(lo, prefs.snap); hi = snapP(hi, prefs.snap); }
+      return [lo, hi];
+    };
+    var move = function (ev) {
+      if (Math.abs(ev.clientX - x0) < 4 && !band) return;
+      var r = range(ev.clientX);
+      if (!band) { band = el("span", "tk-band"); area.appendChild(band); }
+      band.style.left = (r[0] * zoom()) + "px"; band.style.width = Math.max(1, (r[1] - r[0]) * zoom()) + "px";
+    };
+    var up = function (ev) {
+      area.removeEventListener("pointermove", move);
+      area.removeEventListener("pointerup", up);
+      area.removeEventListener("pointercancel", up);
+      if (ev.type === "pointercancel") { if (band) band.remove(); return; }
+      if (band) {
+        var r = range(ev.clientX);
+        band.remove();
+        if (r[1] - r[0] >= C.MIN_LEN) compLane(tid, n, r[0], r[1]);
+        return;
+      }
+      if (hit) { var c = C.find(data, "clips", hit.getAttribute("data-k")); if (c) compLane(tid, n, c.at, C.clipEnd(c)); }
+    };
+    area.addEventListener("pointermove", move);
+    area.addEventListener("pointerup", up);
+    area.addEventListener("pointercancel", up);
   }
 
   // ---------- 8c. Recording through the sound card (orOS Bridge) ----------
@@ -3749,7 +4064,7 @@
         return x;
       });
     var groups = prefs.io.ch === "all" && chans.length > 1 ? chans.map(function (c) { return [c]; }) : [chans];
-    if (projClips().length + groups.length > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); renderAll(); return; }
+    if (allClips().length + groups.length > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); renderAll(); return; }
     var before = snapshot(), stamp = new Date().toTimeString().slice(0, 5).replace(":", "."), saved = 0;
     busy(t("busy.saveTake"));
     var step = function (i) {
@@ -3760,7 +4075,7 @@
       g.forEach(function (d, k) { buf.copyToChannel(d, k); });
       var name = (dest.name || "take") + " " + stamp;
       return takeBlob(g, r.sr).then(function (tk) { return addSource(name, tk.ext, tk.blob, buf); }).then(function (src) {
-        put("clips", C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: dest.id, s: src.id, at: at, off: 0, len: buf.duration }));
+        landTake(dest, C.normClip({ id: newCid(), m: 0, p: proj.id, t: dest.id, s: src.id, at: at, off: 0, len: buf.duration }), null);
         saved++;
         // recorded dry through a live plugin: the track keeps that plugin and its sound, ready to freeze
         if (i === 0 && r.live && !r.live.wet && !dest.br) return ioKeepLive(dest, r.live).then(function () { return step(i + 1); });
@@ -3806,7 +4121,7 @@
     var notes = ioNotes(r.midi || [], r.sr, r.midiLat || 0, endSec);
     if (!notes.length) { showToast(t("toast.recEmpty")); renderAll(); return; }
     if (!tr || !proj || tr.p !== proj.id) { showToast(t("toast.recFail")); renderAll(); return; }
-    if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); renderAll(); return; }
+    if (allClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); renderAll(); return; }
     var before = snapshot(), len = Math.max(endSec, N.notesEnd(notes), C.MIN_LEN);
     put("clips", C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, at: r.from, off: 0, len: len, n: notes }));
     return (tr.br ? Promise.resolve() : ioKeepLive(tr, r.live)).then(function () {
@@ -3926,7 +4241,7 @@
     var tr = C.find(data, "tracks", r.tid);
     if (!r.notes.length) { showToast(t("toast.recEmpty")); renderAll(); return; }
     if (!tr || !proj || tr.p !== proj.id) { showToast(t("toast.recFail")); renderAll(); return; }
-    if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); renderAll(); return; }
+    if (allClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); renderAll(); return; }
     var len = Math.max(end, N.notesEnd(r.notes), C.MIN_LEN);
     edit(function () {
       put("clips", C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, at: r.from, off: 0, len: len, n: r.notes, cc: r.cc }));
@@ -4112,7 +4427,7 @@
   function newMidiClip(tid, at) {
     var tr = C.find(data, "tracks", tid);
     if (!tr || !proj) return;
-    if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
+    if (allClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
     var c = C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: tid, at: barFloor(at), off: 0, len: barAt(at) * 2, n: [] });
     edit(function () { put("clips", c); selClip = c.id; selTrack = tid; });
     openRoll(c.id);
@@ -4196,12 +4511,12 @@
       try { song = N.readSmf(bytes); } catch (e) { showToast(t("mi.badMidi", { name: f.name })); return false; }
       var parts = song.tracks.filter(function (p) { return p.notes.length; });
       if (!parts.length) { showToast(t("mi.noNotes", { name: f.name })); return false; }
-      if (!projClips().length && Math.abs(song.bpm - proj.bpm) > 0.01) {             // an empty project takes the file's tempo
+      if (!allClips().length && Math.abs(song.bpm - proj.bpm) > 0.01) {             // an empty project takes the file's tempo
         put("projects", Object.assign({}, proj, { bpm: Math.round(song.bpm), sig: song.sig && C.SIGS.indexOf(song.sig[0]) >= 0 && song.sig[1] === 4 ? song.sig[0] : proj.sig }));
       }
       var base = C.clipLine(f.name.replace(/\.[^.]+$/, ""), C.MAX_NAME), count = 0, sel = C.find(data, "tracks", selTrack);
       parts.forEach(function (p, i) {
-        if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
+        if (allClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
         var inst = N.instFor(p.prog, p.ch), tr = parts.length === 1 && sel && sel.p === proj.id && isInst(sel) ? sel : null;
         if (!tr) tr = addTrack(C.clipLine(p.name || (parts.length > 1 ? base + " " + (i + 1) : base), C.MAX_NAME) || null, inst);
         if (!tr) return;
@@ -4263,7 +4578,7 @@
   function sameKind(a, b) { return (a === "drums") === (b === "drums"); }
   function addLoop(loop, tid, at) {
     if (!ensureProject()) return;
-    if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
+    if (allClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
     var name = Roll.loopName(loop), placed = null;
     edit(function () {
       var tr = tid ? C.find(data, "tracks", tid) : null;
@@ -4526,8 +4841,84 @@
       ex.addEventListener("click", function () { hideDlg("tc-dlg"); openExport({ a: q.a, b: q.b, n: regionName(q, i) }); });
       li.appendChild(ex);
       li.appendChild(iconBtn("close", t("rg.rm"), function () { var l = proj.rg.slice(); l.splice(i, 1); setRegions(l); }));
+      // E4: the arranger, on the whole song
+      var ar = el("div", "ar-row");
+      var du = el("button", "chip small", t("ar.dup"));
+      du.type = "button"; setLabel(du, t("ar.dup") + ": " + regionName(q, i));
+      du.addEventListener("click", function () { arrangeSection({ k: "dup", a: q.a, b: q.b }, regionName(q, i)); });
+      ar.appendChild(du);
+      var mv = el("select", "ar-move"), m0 = el("option", "", t("ar.moveTo"));
+      m0.value = ""; mv.appendChild(m0); setLabel(mv, t("ar.moveTo") + ": " + regionName(q, i));
+      C.sectionSlots(list, C.projectEnd(allClips())).forEach(function (sl) {
+        if (sl.i === i || (sl.t > q.a + 1e-6 && sl.t < q.b - 1e-6) || Math.abs(sl.t - q.b) < 1e-6) return;
+        var o = el("option", "", sl.i < 0 ? t("ar.end") : t("ar.before", { n: regionName(list[sl.i], sl.i) }));
+        o.value = String(sl.t); mv.appendChild(o);
+      });
+      mv.addEventListener("change", function () {
+        var to = parseFloat(mv.value);
+        if (isFinite(to)) arrangeSection({ k: "move", a: q.a, b: q.b, to: to }, regionName(q, i));
+      });
+      ar.appendChild(mv);
+      var dl = el("button", "chip small danger", t("ar.del"));
+      dl.type = "button"; setLabel(dl, t("ar.del") + ": " + regionName(q, i));
+      dl.addEventListener("click", function () { arrangeSection({ k: "del", a: q.a, b: q.b }, regionName(q, i)); });
+      ar.appendChild(dl);
+      li.appendChild(ar);
       ul.appendChild(li);
     });
+  }
+  // ---------- Arranger (STUDIO-DAW E4) ----------
+  // The song as C.arrange sees it: every clip (take lanes too), each
+  // track's lanes, tempo changes, regions, markers and the loop.
+  // where a dragged section would go: the start of another section or the
+  // song's end when near one (12 px), else the grid; never inside itself
+  function sectionDrop(d, sec) {
+    var at = Math.max(0, sec - d.grab), z = zoom(), best = null;
+    C.sectionSlots(proj.rg, C.projectEnd(allClips())).forEach(function (sl) {
+      if (Math.abs(sl.t - at) * z <= 12 && (!best || Math.abs(sl.t - at) < Math.abs(best - at))) best = sl.t;
+    });
+    var to = best != null ? best : snapP(at, prefs.snap);
+    if (to > d.q.a + 1e-6 && to < d.q.b - 1e-6) return null;
+    if (Math.abs(to - d.q.a) < 1e-6) return null;
+    return to;
+  }
+  function songNow() {
+    var lanes = {};
+    tracks().forEach(function (tr) { if (tr.auto && tr.auto.length) lanes[tr.id] = tr.auto; });
+    return { clips: allClips(), lanes: lanes, tm: proj.tm && proj.tm.length > 1 ? proj.tm : null, rg: proj.rg || [],
+             mk: Array.isArray(proj.mk) ? proj.mk.filter(function (m) { return m && isFinite(m.t); }) : [], loop: proj.loop };
+  }
+  // Duplicate, delete, move or copy a section on every track at once (one undo step)
+  function arrangeSection(op, name) {
+    if (!proj || playing && recording) return;
+    var song = songNow(), next = C.arrange(song, op, newCid);
+    if (!next) return;
+    if (next.clips.length > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
+    var was = {}, keep = {};
+    song.clips.forEach(function (c) { was[c.id] = JSON.stringify(c); });
+    edit(function () {
+      next.clips.forEach(function (c) {
+        keep[c.id] = true;
+        if (was[c.id] === JSON.stringify(c)) return;
+        var x = C.normClip(c); if (x) put("clips", x);
+      });
+      song.clips.forEach(function (c) { if (!keep[c.id]) remove("clips", c.id); });
+      Object.keys(next.lanes).forEach(function (tid) {
+        var tr = C.find(data, "tracks", tid);
+        if (tr) put("tracks", Object.assign({}, tr, { auto: next.lanes[tid] }));
+      });
+      var fields = { rg: next.rg, loop: next.loop };
+      if (song.mk.length) fields.mk = next.mk;
+      if (song.tm) {
+        fields.tm = next.tm && next.tm.length > 1 ? next.tm : undefined;
+        if (next.tm && next.tm.length) { fields.bpm = next.tm[0].bpm; if (next.tm[0].sig) fields.sig = next.tm[0].sig; }
+      }
+      var np = Object.assign({}, proj, fields);
+      if (!fields.tm && song.tm) delete np.tm;
+      put("projects", np);
+    });
+    renderRegions();
+    live(t("ar." + op.k + "Done", { n: name }));
   }
   function regionName(q, i) { return q.n || t("rg.def", { n: i + 1 }); }
   // the loop range (or, without one, the four bars from the playhead) becomes a region
@@ -4728,6 +5119,7 @@
     };
     nx();
     FX.loadCatalog().then(nx, function () {});
+    renderAddTpls();                                                             // E6
     showDlg("add-dlg");
   }
   function renderTrackDlgIfOpen() { if ($("track-dlg").open) renderTrackDlg(); }
@@ -4761,7 +5153,7 @@
     return files.reduce(function (p, f, fi) {
       return p.then(function () {
         if (f.size > MAX_FILE) { showToast(t("toast.tooBig", { name: f.name })); return; }
-        if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
+        if (allClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
         if (isMidiFile(f)) return importMidi(f).then(function (ok) { if (ok) any = true; });
         busy(t("busy.import", { name: f.name }));
         return f.arrayBuffer().then(decode).then(function (buf) {
@@ -4796,7 +5188,7 @@
     exportRg = rg && isFinite(rg.a) && isFinite(rg.b) ? rg : null;
     // a NULL instrument's own pattern plays without clips: the loop is the song then
     var seq = proj && proj.loop.on && tracks().some(function (tr) { return !!nxOf(tr); });
-    if (!proj || !(projClips().length || seq)) { showToast(t("export.empty")); return; }
+    if (!proj || !(allClips().length || seq)) { showToast(t("export.empty")); return; }
     var r = exportRg || C.exportRange(proj, projClips());
     $("export-range").textContent = exportRg ? t("export.region", { n: exportRg.n, a: C.fmtTime(r.a), b: C.fmtTime(r.b) })
       : t(proj.loop.on ? "export.loop" : "export.all", { a: C.fmtTime(r.a), b: C.fmtTime(r.b) });
@@ -4905,17 +5297,553 @@
       if (bytes > SFZ_MAX_MB * 1e6) { showToast(t("smp.tooBig", { mb: SFZ_MAX_MB })); return null; }
       var tr = C.find(data, "tracks", tid), kind = tr ? instOf(tr) : "piano";
       var sfz = SFZ.write(regions, rename, [name + " (imported into orOS Studio from " + main.name + ")"]);
-      return SND.save(name, kind, sfz, out).then(function (e) {
-        var msg = t("smp.imported", { name: e.name, n: out.length }) + (skipped ? ". " + t("smp.skipped", { n: skipped }) : "");
-        var tr2 = C.find(data, "tracks", tid), f = tr2 ? soundFields(tr2, "sm:" + e.id) : null, a = audio();
-        if (f) setTrack(tr2.id, f);
-        renderTrackDlgIfOpen();
-        // the import's own message last (after "ready"), with what was left out
-        if (f && a) loadSmps(a, [e.id], function () { showToast(msg); replayIfPlaying(); syncKb(); }, true);
-        else showToast(msg);
-      });
+      return SND.save(name, kind, sfz, out).then(function (e) { smpUse(e, tid, out.length, skipped); });
     }).then(null, function () { showToast(t("smp.importFail")); });
   }
+  // a new sample instrument plays on track `tid`: the import's own message last
+  // (after "ready"), with what was left out
+  function smpUse(e, tid, n, skipped) {
+    var msg = t("smp.imported", { name: e.name, n: n }) + (skipped ? ". " + t("smp.skipped", { n: skipped }) : "");
+    var tr2 = C.find(data, "tracks", tid), f = tr2 ? soundFields(tr2, "sm:" + e.id) : null, a = audio();
+    if (f) setTrack(tr2.id, f);
+    renderTrackDlgIfOpen();
+    if (f && a) loadSmps(a, [e.id], function () { showToast(msg); replayIfPlaying(); syncKb(); }, true);
+    else showToast(msg);
+  }
+
+  // ---------- 9b'. SoundFonts and instruments from your own sounds (STUDIO-DAW E2) ----------
+  // A .sf2 file: pick one of its instruments (presets); it becomes an
+  // imported instrument like an SFZ folder (studio/sf2.js writes the
+  // .sfz and one WAV per sample). Read whole into memory: up to 512 MB.
+  var SF2_MAX_MB = 512, sf2Job = null;
+  function importSf2(file, tid) {
+    if (!file) return;
+    if (!fsApi()) { showToast(t("smp.noDisk")); return; }
+    if (file.size > SF2_MAX_MB * 1e6) { showToast(t("smp.tooBig", { mb: SF2_MAX_MB })); return; }
+    live(t("smp.importing", { name: file.name }));
+    Promise.all([lazyScript("sf2.js", "StudioSf2"), file.arrayBuffer()]).then(function (r) {
+      var sf = r[0].parse(r[1]);
+      sf2Job = { sf: sf, lib: r[0], tid: tid, file: file.name };
+      var sel = $("sf2-preset");
+      sel.innerHTML = "";
+      sf.presets.forEach(function (p) {
+        var o = el("option", "", (p.bank === 128 ? t("sf.kit") + " " : "") + p.prog + " · " + p.name + (p.bank && p.bank !== 128 ? " (" + t("sf.bank", { n: p.bank }) + ")" : ""));
+        o.value = String(p.i);
+        sel.appendChild(o);
+      });
+      $("sf2-file-name").textContent = file.name + " · " + t("sf.count", { n: sf.presets.length });
+      $("sf2-status").textContent = "";
+      $("sf2-go").disabled = false;
+      if (sf.presets.length === 1) { goSf2(); return; }
+      showDlg("sf2-dlg");
+    }).then(null, function (e) { showToast(e && e.message === "notsf2" ? t("sf.notSf2") : t("smp.importFail")); });
+  }
+  function goSf2() {
+    var j = sf2Job;
+    if (!j) return;
+    var i = +$("sf2-preset").value, p = j.sf.presets.filter(function (x) { return x.i === i; })[0] || j.sf.presets[0];
+    var b;
+    try { b = j.lib.build(j.sf, p.i); } catch (e) { $("sf2-status").textContent = t("smp.bad"); return; }
+    if (!b.files.length) { $("sf2-status").textContent = t("smp.bad"); return; }
+    var bytes = b.files.reduce(function (n, f) { return n + f.data.length * 2 + 44; }, 0);
+    if (bytes > SFZ_MAX_MB * 1e6) { $("sf2-status").textContent = t("smp.tooBig", { mb: SFZ_MAX_MB }); return; }
+    $("sf2-go").disabled = true;
+    $("sf2-status").textContent = t("smp.importing", { name: b.name });
+    var out = b.files.map(function (f) { return { name: f.name, blob: new Blob([j.lib.wav(f.data, f.rate)], { type: "audio/wav" }) }; });
+    var tr = C.find(data, "tracks", j.tid), kind = p.bank === 128 ? "drums" : tr ? instOf(tr) : "piano";
+    var name = C.clipLine(b.name + " · " + j.file.replace(/\.sf2$/i, ""), 60);
+    SND.save(name, kind, b.sfz.replace(/^\/\/[^\n]*/, "// " + name.replace(/[\r\n]+/g, " ") + " (imported into orOS Studio from " + j.file.replace(/[\r\n]+/g, " ") + ")"), out).then(function (e) {
+      hideDlg("sf2-dlg");
+      sf2Job = null;
+      smpUse(e, j.tid, out.length, b.skipped);
+    }, function () { $("sf2-go").disabled = false; $("sf2-status").textContent = t("smp.importFail"); });
+  }
+
+  // An instrument from your own sounds: one audio clip plays across the
+  // keys from its own pitch (heard with tunedsp's YIN), or two or more
+  // clips each on a key of their own from C1 (36) up, as heard in the
+  // song (gain and fades baked in). The new instrument goes on a new
+  // instrument track; one undo step for the track, the files stay.
+  var SMK_MAX_SEC = 60, SMK_MAX = 64, SMK_KEY = 36;
+  // ---------- Transients (STUDIO-DAW E5) ----------
+  // Transients… on the clip bar: the hits of the picked audio clips
+  // (transient.js), shown as lines on the clips; split there, split and
+  // move the hits onto the grid, or write them as MIDI drum notes.
+  var TR_DRUMS = [[36, "kick"], [38, "snare"], [37, "rim"], [39, "clap"], [42, "hat"], [46, "ohat"], [41, "tom1"], [45, "tom2"], [48, "tom3"], [49, "crash"], [51, "ride"]];
+  var trState = null;                 // { ids, hits: { clip id: [{ t, v }] } }
+  function trClips() {
+    return (selIds().length ? selClips() : [C.find(data, "clips", selClip)]).filter(function (c) { return c && !C.isMidi(c) && buffers[c.s]; })
+      .sort(function (a, b) { return a.at - b.at || (a.t < b.t ? -1 : 1); });
+  }
+  // a clip's hits as project times, inside the clip
+  function trHits(TR, c, sens) {
+    var buf = buffers[c.s], sr = buf.sampleRate, r = C.clipRate(c), a0 = Math.floor(c.off * sr);
+    var n = Math.max(0, Math.min(Math.ceil(c.len * sr * r), buf.length - a0)), chans = [];
+    for (var ch = 0; ch < buf.numberOfChannels; ch++) {
+      var src = buf.getChannelData(ch), d = new Float32Array(n);
+      for (var i = 0; i < n; i++) { var k = c.rv === 1 ? buf.length - 1 - a0 - i : a0 + i; d[i] = k >= 0 && k < src.length ? src[k] : 0; }
+      chans.push(d);
+    }
+    return TR.onsets(TR.mono(chans), sr, { sens: sens }).map(function (h) { return { t: Math.round((c.at + h.i / (sr * r)) * 1e6) / 1e6, v: h.v }; })
+      .filter(function (h) { return h.t >= c.at && h.t < C.clipEnd(c) - C.MIN_LEN; });
+  }
+  function openTransients() {
+    var list = trClips();
+    if (!list.length) { showToast(t("tx.none")); return; }
+    lazyScript("transient.js", "StudioTransient").then(function () {
+      var g = $("tx-grid");
+      if (!g.options.length) {
+        C.GRIDS.forEach(function (k) { var o = el("option", "", t("snap." + k)); o.value = k; g.appendChild(o); });
+        TR_DRUMS.forEach(function (d) { var o = el("option", "", t("tx.d." + d[1]) + " (" + d[0] + ")"); o.value = String(d[0]); $("tx-note").appendChild(o); });
+      }
+      g.value = C.GRIDS.indexOf(prefs.snap) >= 0 ? prefs.snap : "16";
+      trState = { ids: list.map(function (c) { return c.id; }), hits: {} };
+      showDlg("tx-dlg");
+      trDetect();
+    }, function () { showToast(t("tx.loadFail")); });
+  }
+  function trDetect() {
+    if (!trState || !window.StudioTransient) return;
+    var sens = parseInt($("tx-sens").value, 10) || 3, n = 0;
+    $("tx-sens-out").textContent = String(sens);
+    $("tx-str-out").textContent = $("tx-str").value + " %";
+    trState.hits = {};
+    trState.ids.forEach(function (id) {
+      var c = C.find(data, "clips", id);
+      if (!c || !buffers[c.s]) return;
+      trState.hits[id] = trHits(window.StudioTransient, c, sens);
+      n += trState.hits[id].length;
+    });
+    $("tx-found").textContent = t("tx.found", { n: n, c: trState.ids.length });
+    trMarks();
+  }
+  // the hits as thin lines on the clips while the dialog is open
+  function trMarks() {
+    Array.prototype.forEach.call(document.querySelectorAll(".tx-mark"), function (m) { m.remove(); });
+    if (!trState || !$("tx-dlg").open) return;
+    var z = zoom();
+    Object.keys(trState.hits).forEach(function (id) {
+      var cel = document.querySelector('.clip[data-c="' + id + '"]'), c = C.find(data, "clips", id);
+      if (!cel || !c) return;
+      trState.hits[id].forEach(function (h) { var m = el("span", "tx-mark"); m.style.left = ((h.t - c.at) * z) + "px"; cel.appendChild(m); });
+    });
+  }
+  function trApply(kind) {
+    if (!trState) return;
+    var list = trState.ids.map(function (id) { return C.find(data, "clips", id); }).filter(function (c) { return c && trState.hits[c.id] && trState.hits[c.id].length; });
+    if (!list.length) { $("tx-found").textContent = t("tx.noHits"); return; }
+    if (kind === "midi") return trToMidi(list);
+    var more = list.reduce(function (s, c) { return s + trState.hits[c.id].length; }, 0);
+    if (allClips().length + more > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
+    var grid = $("tx-grid").value, str = parseInt($("tx-str").value, 10), map = tmap(), made = 0, keep = [];
+    edit(function () {
+      list.forEach(function (c) {
+        var hits = trState.hits[c.id], cuts = hits.map(function (h) { return h.t; }).filter(function (x) { return x > c.at + C.MIN_LEN; });
+        var parts = C.splitAtTimes(c, cuts, newCid);
+        if (kind === "quant") {
+          var first = hits.length && hits[0].t - c.at < 0.02, src = C.find(data, "sources", c.s);
+          // a sliver before a first hit right at the start goes, so that hit can move too
+          if (first && parts.length > 1 && parts[0].len < 0.02) { parts.shift(); remove("clips", c.id); }
+          parts = C.quantizeSlices(parts.map(function (x, i) { return { c: x, hit: i > 0 || first }; }),
+            function (x) { return C.snapAt(map, x, grid); }, str, c.rv === 1 || c.lp === 1 ? 0 : (src && src.dur) || 0);
+        }
+        parts.forEach(function (x) { var nc = C.normClip(x); if (nc) { put("clips", nc); keep.push(nc.id); } });
+        made += parts.length - 1;
+      });
+    });
+    hideDlg("tx-dlg");
+    if (keep.length) setSel(keep, keep[0]);
+    renderRows(); renderClipbar();
+    live(t(kind === "quant" ? "tx.quantDone" : "tx.splitDone", { n: made }));
+  }
+  // one MIDI clip per audio clip on a new drums track under the first one's track
+  function trToMidi(list) {
+    if (tracks().length >= C.MAX_TRACKS) { showToast(t("toast.maxTracks", { n: C.MAX_TRACKS })); return; }
+    var pitch = parseInt($("tx-note").value, 10) || 36, byLevel = $("tx-vel").checked, from = C.find(data, "tracks", list[0].t), nt = null, n = 0;
+    edit(function () {
+      nt = addTrack(C.clipLine((from ? from.name : "") + " · " + t("tx.midiTrack"), 60), "drums");
+      if (!nt) return;
+      list.forEach(function (c) {
+        var dc = C.drumClip(trState.hits[c.id], pitch, byLevel);
+        if (!dc) return;
+        var x = C.normClip(Object.assign({ id: newCid(), m: 0, p: proj.id, t: nt.id, off: 0, fi: 0, fo: 0 }, dc));
+        if (x) { put("clips", x); n += dc.n.length; }
+      });
+    });
+    if (!nt) return;
+    hideDlg("tx-dlg");
+    renderRows();
+    live(t("tx.midiDone", { n: n, name: nt.name }));
+  }
+
+  // ---------- STUDIO-DAW E6: track and project templates, macros ----------
+  // Templates and macros are rows of data.tpl (core.js E6): they sync like
+  // the songs but are not a part of any song, so they are not a step of
+  // its Undo (a delete has its own undo toast).
+  function rid(k) { return C.newId(k, Math.random); }
+  function tplPut(row) {
+    if (!row) { showToast(t("tp.tooBig")); return false; }
+    if (!C.find(data, "tpl", row.id) && C.tplList(data).length >= C.MAX_TPL) { showToast(t("tp.max", { n: C.MAX_TPL })); return false; }
+    put("tpl", row);
+    save();
+    renderTplLists();
+    return true;
+  }
+  function tplDel(row) {
+    remove("tpl", row.id);
+    save();
+    renderTplLists();
+    undoToast(t("tp.deleted", { n: row.n }), function () { put("tpl", Object.assign({}, row)); save(); renderTplLists(); });
+  }
+  function tplRename(row) {
+    askName(t("mc.rename"), row.n, function (v) { tplPut(Object.assign({}, row, { n: v })); });
+  }
+  function saveTrackTpl(tid) {
+    var tr = C.find(data, "tracks", tid);
+    if (!tr) return;
+    askName(t("tp.name"), tr.name, function (v) { if (tplPut(C.trackTpl(data, [tid], v, rid("y")))) live(t("tp.saved", { n: v })); });
+  }
+  function saveProjectTpl() {
+    if (!proj) return;
+    askName(t("tp.name"), proj.name, function (v) { if (tplPut(C.projectTpl(data, proj.id, v, rid("y")))) live(t("tp.saved", { n: v })); });
+  }
+  // a track template's tracks at the bottom of the open song, as one step
+  function addFromTpl(row) {
+    var b = C.tplBody(row);
+    if (!b || !ensureProject()) return;
+    var trs = tracks();
+    if (trs.length + b.tracks.length > C.MAX_TRACKS) { showToast(t("toast.maxTracks", { n: C.MAX_TRACKS })); return; }
+    hideDlg("add-dlg");
+    edit(function () {
+      var made = C.tplInsert(b.tracks, proj.id, trs.length ? trs[trs.length - 1].ord + 1 : 0, rid);
+      made.forEach(function (x) { put("tracks", x); });
+      if (made.length) selTrack = made[0].id;
+    });
+    FX.render();
+    live(t("tp.added", { n: row.n }));
+  }
+  function newFromTpl(row) {
+    var b = C.tplBody(row);
+    if (!b) return;
+    if (C.songCount(data) >= C.MAX_PROJECTS) { showToast(t("toast.maxProjects", { n: C.MAX_PROJECTS })); return; }
+    var r = C.tplProject(b, row.n, rid);
+    if (!r.project) return;
+    hideDlg("proj-dlg");
+    put("projects", r.project);
+    r.tracks.forEach(function (x) { put("tracks", x); });
+    save();
+    openProject(C.find(data, "projects", r.project.id));
+    live(t("tp.made", { n: row.n }));
+  }
+  function tplChips(host, list, fn) {
+    Array.prototype.slice.call(host.querySelectorAll("button")).forEach(function (b) { b.remove(); });
+    list.forEach(function (row) {
+      var b = el("button", "chip", row.n);
+      b.type = "button";
+      b.addEventListener("click", function () { fn(row); });
+      host.appendChild(b);
+    });
+  }
+  function renderProjTpls() {
+    var list = C.tplList(data, "project");
+    $("proj-tpls").hidden = !list.length;
+    tplChips($("proj-tpls"), list, newFromTpl);
+    $("tp-sec").hidden = !proj;
+  }
+  function renderAddTpls() {
+    var list = C.tplList(data, "track");
+    $("add-tpl-sec").hidden = !list.length;
+    tplChips($("add-tpls"), list, addFromTpl);
+  }
+  // Macros: rows of commands.js commands, run on the open song as one step
+  function cmdLoad() {
+    return assistLoad().then(function () {
+      if (!window.StudioCommands) throw new Error("commands");
+      return window.StudioCommands;
+    });
+  }
+  function selTrackIds() {
+    if (selTrack && C.find(data, "tracks", selTrack)) return [selTrack];
+    var out = [];
+    selClips().forEach(function (c) { if (c && out.indexOf(c.t) < 0) out.push(c.t); });
+    return out;
+  }
+  function runMacro(row) {
+    var b = C.tplBody(row);
+    if (!b || !b.steps.length || !ensureProject()) return;
+    cmdLoad().then(function (K) {
+      var chk = K.check(C.macroSteps(b.steps, selTrackIds(), selIds()));
+      if (!chk.ok) { showToast(t("mc.bad", { e: chk.err })); return; }
+      var pid = proj.id, w = K.work(data, pid), was = JSON.stringify(K.snapshot(data, pid)), k = 0, H = window.StudioAssistHost;
+      var env = { notes: [], now: Date.now(), newId: rid, fxKnown: H.fxKnown, partName: partName,
+        trackName: function (n, inst) { return inst ? t("snd." + inst) : t("track.default", { n: n }); } };
+      chk.steps.forEach(function (s) { if (K.CATALOG[s.op].kind === "doc") k += K.apply(w, s, env); });
+      if (!k || JSON.stringify(K.snapshot(w.data, pid)) === was) { showToast(t("mc.nothing", { n: row.n })); return; }
+      hideDlg("mc-dlg");
+      H.set(C.mergeStudio(data, w.data), true);
+      undoToast(t("mc.done", { n: row.n, k: k }), undo);
+    }, function () { showToast(t("mc.load")); });
+  }
+  // ---------- STUDIO-DAW D12: compose a part that follows the song ----------
+  // compose.js writes the notes; the Studio command `compose` (commands.js)
+  // puts them on a new instrument track, so Studio and Gate make the same
+  // part. «Another version» takes the last part back and writes it again
+  // with the next seed, on the same track; each is one step of Undo.
+  var cp = { last: null, seed: 1 };
+  function cpOpts(sel, list, say) {
+    var keep = sel.value;
+    sel.innerHTML = "";
+    list.forEach(function (v) { var o = document.createElement("option"); o.value = v; o.textContent = say(v); sel.appendChild(o); });
+    if (list.indexOf(keep) >= 0) sel.value = keep;
+  }
+  function cpStyles() { cpOpts($("cp-style"), window.StudioCompose.STYLES[$("cp-role").value] || [], function (v) { return t("cp.st." + v); }); }
+  function partName(role, inst) { return role ? t("cp.role." + role) : t("snd." + inst); }
+  function openCompose() {
+    if (!ensureProject()) return;
+    cmdLoad().then(function () {
+      var CP = window.StudioCompose;
+      if (!CP || !proj) throw new Error("compose");
+      cpOpts($("cp-role"), CP.ROLES, function (v) { return t("cp.role." + v); });
+      cpOpts($("cp-reg"), ["", "low", "mid", "high"], function (v) { return t("cp.reg." + (v || "auto")); });
+      cpStyles();
+      var ab = CP.defaultBars(C, proj, tmap());
+      $("cp-from").value = ab[0]; $("cp-to").value = ab[1];
+      $("cp-dens-out").textContent = $("cp-dens").value;
+      $("cp-said").textContent = "";
+      cp.last = null; $("cp-again").disabled = true;
+      showDlg("cp-dlg");
+    }).catch(function () { showToast(t("cp.load")); });
+  }
+  function cpRun(again) {
+    var K = window.StudioCommands, H = window.StudioAssistHost;
+    if (!K || !H || !proj) return;
+    var a = clamp(Math.round(+$("cp-from").value || 1), 1, 2000), b = clamp(Math.round(+$("cp-to").value || a), a, a + 255);
+    $("cp-from").value = a; $("cp-to").value = b;
+    var last = again && cp.last && C.find(data, "clips", cp.last.cid) && C.find(data, "tracks", cp.last.tid) ? cp.last : null;
+    cp.seed = last ? cp.seed + 1 : 1;
+    var st = { op: "compose", role: $("cp-role").value, style: $("cp-style").value, bars: a + "-" + b, density: +$("cp-dens").value,
+               register: $("cp-reg").value, seed: cp.seed };
+    if (last) st.tracks = last.tid;
+    var chk = K.check(last ? [{ op: "remove", ids: last.cid }, st] : [st]);
+    if (!chk.ok) { $("cp-said").textContent = chk.err; return; }
+    var pid = proj.id, w = K.work(data, pid), k = 0, had = {};
+    var env = { notes: [], now: Date.now(), newId: rid, partName: partName,
+      trackName: function (n, inst) { return inst ? t("snd." + inst) : t("track.default", { n: n }); } };
+    data.clips.forEach(function (c) { had[c.id] = 1; });
+    chk.steps.forEach(function (x) { k += K.apply(w, x, env); });
+    var nc = w.data.clips.filter(function (c) { return c.p === pid && !had[c.id]; })[0];
+    if (!k || !nc) {
+      $("cp-said").textContent = env.notes.indexOf("maxTracks") >= 0 ? t("toast.maxTracks", { n: C.MAX_TRACKS }) : t(env.notes.indexOf("noBars") >= 0 ? "cp.noBars" : "cp.none");
+      return;
+    }
+    H.set(C.mergeStudio(data, w.data), true);
+    cp.last = { cid: nc.id, tid: nc.t };
+    $("cp-again").disabled = false;
+    var tr = C.find(data, "tracks", nc.t);
+    var from = env.notes.indexOf("composedSong") >= 0 ? t("cp.song") : env.notes.indexOf("composedKey") >= 0 && proj.key ? t("cp.key", { key: keyName(proj.key) }) : t("cp.c");
+    $("cp-said").textContent = t("cp.done", { name: tr ? tr.name : "", a: a, b: b }) + " " + from;
+  }
+  function tplItem(row, desc, acts) {
+    var li = el("li", "row-item tpl-item");
+    var box = el("span", "row-open");
+    box.appendChild(el("span", "row-title", row.n));
+    if (desc) box.appendChild(el("span", "row-desc", desc));
+    li.appendChild(box);
+    var bar = el("span", "tpl-acts");
+    acts.forEach(function (a) {
+      var b = el("button", "chip small", t(a[0]));
+      b.type = "button";
+      setLabel(b, t(a[0]) + ": " + row.n);
+      b.addEventListener("click", function () { a[1](row); });
+      bar.appendChild(b);
+    });
+    li.appendChild(bar);
+    return li;
+  }
+  function renderTplLists() {
+    if ($("proj-dlg").open) renderProjTpls();
+    if ($("add-dlg").open) renderAddTpls();
+    if (!$("mc-dlg").open) return;
+    var ms = C.tplList(data, "macro"), tt = C.tplList(data, "track"), pt = C.tplList(data, "project");
+    $("mc-list").innerHTML = ""; $("tp-tlist").innerHTML = ""; $("tp-plist").innerHTML = "";
+    $("mc-none").hidden = ms.length > 0; $("tp-tnone").hidden = tt.length > 0; $("tp-pnone").hidden = pt.length > 0;
+    ms.forEach(function (row) {
+      var b = C.tplBody(row), n = b ? b.steps.length : 0;
+      $("mc-list").appendChild(tplItem(row, t("mc.nSteps", { n: n }), [["mc.run", runMacro], ["mc.edit", openMacroEditor], ["mc.del", tplDel]]));
+    });
+    tt.forEach(function (row) {
+      var b = C.tplBody(row);
+      $("tp-tlist").appendChild(tplItem(row, b ? b.tracks.map(function (x) { return x.name; }).join(", ") : "", [["mc.rename", tplRename], ["mc.del", tplDel]]));
+    });
+    pt.forEach(function (row) {
+      var b = C.tplBody(row);
+      $("tp-plist").appendChild(tplItem(row, b ? t("proj.desc", { n: b.tracks.length, t: (b.proj.bpm || C.DEFAULT.bpm) + " BPM" }) : "", [["mc.rename", tplRename], ["mc.del", tplDel]]));
+    });
+  }
+  function openMacros() { showDlg("mc-dlg"); renderTplLists(); }
+  // the macro editor: a form for one command of commands.js, made from its catalog
+  var mcEdit = null;
+  function mcVal(arg, v) {
+    if (v === "") return arg === "what" ? t("mc.v.all") : t("mc.keep");
+    if (arg === "inst") return t("snd." + v);
+    if (arg === "role") return t("cp.role." + v);
+    if (arg === "fis" || arg === "fos") return t("fade." + v);
+    if (/^#/.test(v)) return v;
+    return t("mc.v." + v);
+  }
+  function mcSay(st) {
+    return t("mc.op." + st.op) + Object.keys(st).filter(function (k) { return k !== "op"; }).map(function (k, j) {
+      var v = st[k];
+      return (j ? ", " : ": ") + t("mc.a." + k) + " " + (typeof v === "string" && mcEdit && mcEdit.K.CATALOG[st.op].args[k] && mcEdit.K.CATALOG[st.op].args[k].t === "enum" ? mcVal(k, v) : v);
+    }).join("");
+  }
+  function mceFields() {
+    var K = mcEdit.K, op = $("mce-op").value, args = K.CATALOG[op].args, host = $("mce-fields");
+    host.innerHTML = "";
+    Object.keys(args).forEach(function (k) {
+      var spec = args[k], id = "mce-a-" + k, lab = el("label", "field", t("mc.a." + k)), x;
+      lab.setAttribute("for", id);
+      if (spec.t === "enum" || spec.t === "color") {
+        x = el("select");
+        var vals = spec.t === "color" ? [""].concat(C.COLORS) : spec.v;
+        vals.forEach(function (v) {
+          var o = el("option", "", spec.t === "color" && v ? "● " + v : mcVal(k, v));
+          o.value = v;
+          if (spec.t === "color" && v) o.style.color = v;
+          x.appendChild(o);
+        });
+      } else {
+        x = el("input");
+        if (spec.t === "num" || spec.t === "int") {
+          x.type = "number"; x.min = spec.lo; x.max = spec.hi; x.step = spec.t === "int" ? "1" : "any"; x.inputMode = "decimal";
+        } else {
+          x.type = "text"; x.maxLength = spec.max || 80; x.autocomplete = "off";
+          if (k === "tracks" || k === "ids") x.placeholder = "@sel";
+        }
+      }
+      x.id = id;
+      x.setAttribute("data-a", k);
+      var row = el("div", "mce-field");
+      row.appendChild(lab); row.appendChild(x);
+      host.appendChild(row);
+    });
+    $("mce-err").textContent = "";
+  }
+  function mceSteps() {
+    var host = $("mce-steps");
+    host.innerHTML = "";
+    $("mce-empty").hidden = mcEdit.steps.length > 0;
+    mcEdit.steps.forEach(function (st, k) {
+      var li = el("li", "mce-step");
+      li.appendChild(el("span", "mce-say", mcSay(st)));
+      [["mc.up", "↑", -1], ["mc.down", "↓", 1], ["mc.remove", "✕", 0]].forEach(function (a) {
+        var b = el("button", "icon-btn small", a[1]);
+        b.type = "button";
+        setLabel(b, t(a[0]));
+        if ((a[2] < 0 && !k) || (a[2] > 0 && k === mcEdit.steps.length - 1)) b.disabled = true;
+        b.addEventListener("click", function () {
+          var s = mcEdit.steps;
+          if (!a[2]) s.splice(k, 1);
+          else { var y = s[k + a[2]]; s[k + a[2]] = s[k]; s[k] = y; }
+          mceSteps();
+        });
+        li.appendChild(b);
+      });
+      host.appendChild(li);
+    });
+  }
+  function mceAdd() {
+    var K = mcEdit.K, op = $("mce-op").value, st = { op: op };
+    if (mcEdit.steps.length >= K.MAX_STEPS) return;
+    Array.prototype.forEach.call($("mce-fields").querySelectorAll("[data-a]"), function (x) {
+      var k = x.getAttribute("data-a"), v = x.value.trim(), spec = K.CATALOG[op].args[k];
+      if (v === "" || (spec.t === "enum" && v === spec.def && spec.def === "")) return;
+      st[k] = spec.t === "num" || spec.t === "int" ? Number(v) : v;
+    });
+    var chk = K.check([st]);
+    if (!chk.ok) { $("mce-err").textContent = t("mc.bad", { e: chk.err.replace(/^command 1 /, "") }); return; }
+    mcEdit.steps.push(st);
+    mceSteps();
+    mceFields();
+  }
+  function mceSave() {
+    var name = C.clipLine($("mce-name").value, 80);
+    if (!mcEdit.steps.length) { $("mce-empty").hidden = false; return; }
+    if (!name) { $("mce-name").focus(); return; }
+    if (!tplPut(C.tplRow("macro", name, { steps: mcEdit.steps }, mcEdit.id || rid("y")))) return;
+    hideDlg("mce-dlg");
+    live(t("tp.saved", { n: name }));
+  }
+  function openMacroEditor(row) {
+    cmdLoad().then(function (K) {
+      var b = row && row.id ? C.tplBody(row) : null;
+      mcEdit = { id: row && row.id ? row.id : "", steps: b ? JSON.parse(JSON.stringify(b.steps)) : [], K: K };
+      $("mce-name").value = row && row.id ? row.n : t("mc.defName", { n: C.tplList(data, "macro").length + 1 });
+      var sel = $("mce-op");
+      sel.innerHTML = "";
+      K.ORDER.filter(function (op) { return K.CATALOG[op].kind === "doc"; }).forEach(function (op) {
+        var o = el("option", "", t("mc.op." + op));
+        o.value = op;
+        sel.appendChild(o);
+      });
+      mceFields();
+      mceSteps();
+      showDlg("mce-dlg");
+    }, function () { showToast(t("mc.load")); });
+  }
+
+  function smkClips() {
+    return (selIds().length ? selClips() : [C.find(data, "clips", selClip)]).filter(function (c) { return c && !C.isMidi(c) && buffers[c.s]; })
+      .sort(function (a, b) { return a.at - b.at || (a.t < b.t ? -1 : 1); }).slice(0, SMK_MAX);
+  }
+  // the clip's sound as Float32 channels at the source's rate
+  function smkSound(c) {
+    var buf = buffers[c.s], sr = buf.sampleRate, r = C.clipRate(c), len = Math.min(c.len, SMK_MAX_SEC);
+    var n = Math.max(1, Math.floor(len * sr * r)), a0 = Math.floor(c.off * sr), g = C.dbToGain(c.gain), out = [];
+    for (var ch = 0; ch < buf.numberOfChannels; ch++) {
+      var src = buf.getChannelData(ch), d = new Float32Array(Math.min(n, Math.max(1, src.length - (c.rv === 1 ? 0 : a0))));
+      for (var i = 0; i < d.length; i++) {
+        var k = c.rv === 1 ? src.length - 1 - a0 - i : a0 + i;
+        d[i] = (k >= 0 && k < src.length ? src[k] : 0) * g * C.fadeGainAt(c, i / sr / r);
+      }
+      out.push(d);
+    }
+    return { chans: out, sr: sr };
+  }
+  function makeInstrument() {
+    var list = smkClips();
+    if (!list.length) { showToast(t("smk.none")); return; }
+    if (!fsApi()) { showToast(t("smp.noDisk")); return; }
+    if (tracks().length >= C.MAX_TRACKS) { showToast(t("toast.maxTracks", { n: C.MAX_TRACKS })); return; }
+    var one = list.length === 1, snd = list.map(smkSound), name = C.clipLine(clipName(list[0]) + " · " + t(one ? "smk.one" : "smk.kit"), 60);
+    busy(t("smk.busy"));
+    (one ? lazyScript("tunedsp.js", "StudioTuneDsp") : Promise.resolve(null)).then(function (T) {
+      var root = 60;
+      if (T) {
+        var mono = snd[0].chans[0], tr = T.yin(mono, snd[0].sr), f = [];
+        for (var i = 0; i < tr.f0.length; i++) if (tr.f0[i] > 0) f.push(tr.f0[i]);
+        f.sort(function (a, b) { return a - b; });
+        if (f.length >= 3) root = Math.max(0, Math.min(127, Math.round(69 + 12 * Math.log(f[f.length >> 1] / 440) / Math.LN2)));
+      }
+      var files = snd.map(function (s, k) { return { name: "s" + String(k + 1).padStart(4, "0") + ".wav", blob: new Blob([C.wavBytes(s.chans, s.sr, 16)], { type: "audio/wav" }) }; });
+      var lines = ["// " + name.replace(/[\r\n]+/g, " ") + " (made in orOS Studio from your own sound)"];
+      if (one) lines.push("<region> sample=s0001.wav lokey=0 hikey=127 pitch_keycenter=" + root + " ampeg_release=0.25");
+      else files.forEach(function (f, k) { lines.push("<region> sample=" + f.name + " key=" + (SMK_KEY + k) + " pitch_keycenter=" + (SMK_KEY + k) + " loop_mode=one_shot ampeg_release=0.05"); });
+      return SND.save(name, one ? "piano" : "drums", lines.join("\n") + "\n", files).then(function (e) {
+        busy(null);
+        var nt = null;
+        edit(function () {
+          nt = addTrack(e.name, e.kind);
+          if (nt) { var f2 = soundFields(nt, "sm:" + e.id); if (f2) put("tracks", C.normTrack(Object.assign({}, nt, f2))); }
+        });
+        if (!nt) return;
+        var a = audio();
+        if (a) loadSmps(a, [e.id], function () { syncKb(); }, true);
+        showToast(one ? t("smk.doneOne", { name: e.name, note: noteName(root) }) : t("smk.doneKit", { name: e.name, n: files.length }));
+      });
+    }).then(null, function () { busy(null); showToast(t("smp.importFail")); });
+  }
+  function noteName(m) { return ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][m % 12] + (Math.floor(m / 12) - 1); }
   function renderSmpList() {
     var ul = $("smp-items");
     ul.innerHTML = "";
@@ -5376,7 +6304,7 @@
       return Promise.resolve(fs.mkdir ? fs.mkdir(BR_DIR) : null).then(function () {
         return st ? fs.writeBlob(path, new Blob([st], { type: "text/plain" })) : null;
       }).then(function () {
-        clipsOf(dest.id).forEach(function (c) { remove("clips", c.id); });
+        C.allClipsOfTrack(data, dest.id).forEach(function (c) { remove("clips", c.id); });
         put("tracks", C.normTrack(Object.assign({}, C.find(data, "tracks", dest.id), mix,
           { br: { id: plugin.id, name: plugin.name, st: st ? path : "", from: src.id } })));
         put("clips", C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: dest.id, s: s.id, at: 0, off: 0, len: buf.duration }));
@@ -5758,7 +6686,7 @@
     hideDlg("proj-dlg");
     var pid = proj.id, p0 = proj, fs = fsApi();
     var used = {};
-    projClips().forEach(function (c) { if (c.s) used[c.s] = true; });
+    allClips().forEach(function (c) { if (c.s) used[c.s] = true; });
     var items = C.ofProject(data, "sources", pid).filter(function (s) { return used[s.id]; })
       .map(function (s) { return { src: s.id, path: s.path }; })
       .concat(fxFilesOf(pid).map(function (path) { return { fx: path, path: path }; }));
@@ -6126,6 +7054,7 @@
         });
       };
       assistP = (window.orosRecipes ? Promise.resolve() : load("../recipes/core.js"))
+        .then(function () { return window.StudioCompose ? null : load("compose.js"); })     // D12: the commands' composer
         .then(function () { return load("commands.js"); }).then(function () { return load("assist.js"); }).then(function () {
           if (!window.StudioAssist) throw new Error("assist");
           return window.StudioAssist;
@@ -6180,7 +7109,7 @@
     return c;
   }
   function roomFor(n) {
-    if (projClips().length + n > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return false; }
+    if (allClips().length + n > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return false; }
     return true;
   }
   // S: the selected clips under the cursor, or with none selected every clip under it
@@ -6408,7 +7337,7 @@
                                                              channelCount: 2, channelCountMode: "explicit", channelInterpretation: "speakers" });
         var mute = a.createGain(); mute.gain.value = 0;   // a worklet runs only while it reaches the output
         analyser.connect(n); n.connect(mute); mute.connect(a.destination);
-        n.port.onmessage = function (e) { if (e.data && typeof e.data === "object") { ld.live = e.data; ldShowLive(); } };
+        n.port.onmessage = function (e) { if (e.data && typeof e.data === "object") { ld.live = e.data; ldShowLive(); refMatch(); } };
         n.port.postMessage(playing ? "run" : "pause");
         ld.node = n;
         return n;
@@ -6510,6 +7439,7 @@
     });
     $("ld-refplay").hidden = !b;
     $("ld-refdrop").hidden = !b;
+    refPanel();                                                                  // E7
     ldVerdict();
   }
   function ldBusy(on) { ["ld-song", "ld-file", "ld-ref"].forEach(function (id) { $(id).disabled = on; }); }
@@ -6592,7 +7522,7 @@
   }
   function ldMeasureSong() {
     var seq = proj && proj.loop.on && tracks().some(function (tr) { return !!nxOf(tr); });
-    if (!proj || !(projClips().length || seq)) { $("ld-status").textContent = t("ld.empty"); return; }
+    if (!proj || !(allClips().length || seq)) { $("ld-status").textContent = t("ld.empty"); return; }
     var clips = projClips(), r = C.exportRange(proj, clips);
     if (r.b - r.a < C.MIN_LEN) { $("ld-status").textContent = t("ld.empty"); return; }
     if (clips.some(function (c) { return !C.isMidi(c) && C.clipEnd(c) > r.a && c.at < r.b && !buffers[c.s]; })) { showToast(t("toast.missing")); return; }
@@ -6609,7 +7539,8 @@
       return;
     }
     renderMix(r, 48000).then(function (chans) {
-      ldAnalyse(chans, 48000, function (rep) { ldFinish(rep, function (x) { if (proj && proj.id === pid) { ld.cur = x; ld.curName = name; ld.curPid = pid; ld.curFrom = r.a; } }); });
+      var bands = bandsOfChans(chans, 48000);                                    // E7: the tonal balance
+      ldAnalyse(chans, 48000, function (rep) { ldFinish(rep, function (x) { if (proj && proj.id === pid) { x.bands = bands; ld.cur = x; ld.curName = name; ld.curPid = pid; ld.curFrom = r.a; } }); });
     }, function () { ldFinish(null); });
   }
   function ldDecodeFile(f, done) {
@@ -6635,7 +7566,13 @@
     pickFilesP(LD_ACCEPT).then(function (files) {
       var f = files && files[0];
       if (!f) return;
-      ldDecodeFile(f, function (rep, buf) { ldRefStop(); ldFinish(rep, function (x) { ld.ref = { rep: x, buf: buf, name: String(f.name).slice(0, 60) }; }); });
+      ldDecodeFile(f, function (rep, buf) {
+        ldRefStop();
+        ldFinish(rep, function (x) {
+          ld.ref = { rep: x, buf: buf, name: String(f.name).slice(0, 60), bands: bandsOf(buf) };
+          refKeep(f, buf, x);                                                    // E7: kept with the song
+        });
+      });
     });
   }
   // the reference plays at the song's loudness, past the master (it is not part of the mix)
@@ -6680,8 +7617,197 @@
     ldShowLive();
     ldReport();
     ldNode();
+    refToDialog();                                                               // E7
   }
   function closeLoudness() { ldRefStop(); hideDlg("loud-dlg"); }
+
+  // ---------- STUDIO-DAW E7: the reference track, in time with the song ----------
+  // The project's ref (core.js normRef) is a file on the orOS disk, never a
+  // track: it plays past the master and its meter, so no export, stem or
+  // measurement ever has it. While the song plays it runs alongside, silent;
+  // A/B (#ab-btn) silences the mix (abOut) and lets the reference be heard
+  // at the song's loudness: the song's measurement, or the live meter's
+  // integrated loudness while it plays, against the reference's own.
+  var rf = { buf: null, path: "", loading: null, loadPath: "", on: false, src: null, g: null };
+  function refOf() { return proj && proj.ref ? proj.ref : null; }
+  function bandsOfChans(chans, rate) {
+    if (!SM || !SM.Spectrum) return null;
+    try { var sp = new SM.Spectrum(rate); sp.push(chans, chans[0].length, 0); return sp.read().bands; } catch (e) { return null; }
+  }
+  function bandsOf(buf) {
+    var chans = [];
+    for (var c = 0; c < Math.min(2, buf.numberOfChannels); c++) chans.push(buf.getChannelData(c));
+    return bandsOfChans(chans, buf.sampleRate);
+  }
+  function refLoad() {
+    var r = refOf();
+    if (!r) return Promise.resolve(null);
+    if (rf.buf && rf.path === r.path) return Promise.resolve(rf.buf);
+    if (rf.loading && rf.loadPath === r.path) return rf.loading;
+    var fs = fsApi();
+    if (!fs) return Promise.resolve(null);
+    rf.loadPath = r.path;
+    rf.loading = Promise.resolve(fs.readBlob(r.path)).then(function (b) {
+      if (!b) throw new Error("nofile");
+      return b.arrayBuffer();
+    }).then(decode).then(function (buf) {
+      rf.loading = null;
+      if (!refOf() || refOf().path !== r.path) return null;
+      rf.buf = buf; rf.path = r.path;
+      return buf;
+    }, function () { rf.loading = null; showToast(t("rf.loadFail")); return null; });
+    return rf.loading;
+  }
+  function refSongI() {
+    if (ld.cur && proj && ld.curPid === proj.id && ldOk(ld.cur.i)) return ld.cur.i;
+    return ld.live && ldOk(ld.live.i) ? ld.live.i : null;
+  }
+  function refGainNow() { var r = refOf(); return r ? C.refGainDb(refSongI(), r.i) : 0; }
+  // the song's second that is scheduled at context time `when`
+  function schedSec(when) {
+    var p = playing;
+    if (!p) return playhead;
+    for (var i = p.passes.length - 1; i >= 0; i--) {
+      var ps = p.passes[i];
+      if (when >= ps.start) return ps.from + Math.min(when - ps.start, ps.to - ps.from);
+    }
+    return p.passes[0].from;
+  }
+  // the reference from the song's second `sec`, scheduled at `when` (heard,
+  // like the mix, after the effects' delay); the one before stops there
+  function refStart(when, sec) {
+    var a = actx, r = refOf();
+    refStopSrc(when);
+    if (!a || !r) return;
+    if (!rf.buf || rf.path !== r.path) {
+      if (rf.on) refLoad().then(function (buf) { if (buf && playing && rf.on && !rf.src) refRestart(); });
+      return;
+    }
+    var at = C.refAt(r, sec), wait = 0;
+    if (at < 0) { wait = -at; at = 0; }
+    if (at >= rf.buf.duration) return;
+    if (!rf.g) { rf.g = a.createGain(); rf.g.connect(a.destination); }
+    rf.g.gain.value = rf.on ? C.dbToGain(refGainNow()) : 0;
+    var s = a.createBufferSource();
+    s.buffer = rf.buf;
+    s.connect(rf.g);
+    s.start(Math.max(a.currentTime, when + fxLat + wait), at);
+    rf.src = s;
+  }
+  function refRestart() { if (playing && actx) { var w = actx.currentTime + 0.03; refStart(w, schedSec(w)); } }
+  function refStopSrc(when) {
+    var s = rf.src;
+    rf.src = null;
+    if (!s) return;
+    try { s.stop(when && actx ? Math.max(actx.currentTime, when + fxLat) : 0); } catch (e) {}
+    if (!when) { try { s.disconnect(); } catch (e) {} }
+  }
+  function refMatch() {
+    if (rf.on && rf.g && actx) rf.g.gain.setTargetAtTime(C.dbToGain(refGainNow()), actx.currentTime, 0.05);
+  }
+  function refSwitch(on) {
+    var r = refOf(), a = audio();
+    if (on && !r) return;
+    rf.on = !!on;
+    if (a && abOut) abOut.gain.setTargetAtTime(rf.on ? 0 : 1, a.currentTime, 0.01);
+    if (a && rf.g) rf.g.gain.setTargetAtTime(rf.on ? C.dbToGain(refGainNow()) : 0, a.currentTime, 0.01);
+    renderAb();
+    if (!rf.on) { live(t("rf.mix")); return; }
+    ldNode();
+    refLoad().then(function (buf) { if (buf && playing && !rf.src) refRestart(); });
+    var si = refSongI();
+    live(si == null || r.i == null ? t("rf.noMatch") : t("rf.heard", { name: r.name, n: numTxt(refGainNow(), 1) }));
+  }
+  function renderAb() {
+    var b = $("ab-btn");
+    if (!b) return;
+    var r = refOf();
+    if (!r && rf.on) { rf.on = false; if (actx && abOut) abOut.gain.value = 1; }
+    b.hidden = !r;
+    b.setAttribute("aria-pressed", rf.on ? "true" : "false");
+    b.classList.toggle("on", rf.on);
+    setLabel(b, t("rf.abHint") + (r ? ": " + r.name : ""));
+  }
+  // the picked reference: its file onto the orOS disk, kept with the song
+  function refKeep(f, buf, rep) {
+    var fs = fsApi();
+    if (!fs || !proj) { showToast(t("toast.noDisk")); return; }
+    var name = String(f.name).replace(/\.[^.]+$/, "").slice(0, 80), path = C.sourcePath(C.newId("r", Math.random), name, C.extOf(f.name, f.type));
+    var pid = proj.id, old = proj.ref ? proj.ref.path : "";
+    Promise.resolve(fs.writeBlob(path, f)).then(function () {
+      if (!proj || proj.id !== pid) return;
+      rf.buf = buf; rf.path = path;
+      if (ld.ref) ld.ref.path = path;
+      setProject({ ref: { path: path, name: name, dur: buf.duration, i: ldOk(rep.i) ? rep.i : undefined, off: proj.ref ? proj.ref.off : 0 } });
+      if (old && old !== path) refFileLater(old);
+      renderAb();
+      refPanel();
+      live(t("rf.saved"));
+    }, function () { showToast(t("toast.noDisk")); });
+  }
+  function refDrop() {
+    var r = refOf();
+    if (!r) return;
+    refSwitch(false);
+    refStopSrc(0);
+    setProject({ ref: undefined });
+    refFileLater(r.path);
+    renderAb();
+  }
+  // a reference's file leaves the disk once no song keeps it (after the undo window)
+  function refFileLater(path) {
+    setTimeout(function () {
+      if (data.projects.some(function (p) { return p.ref && p.ref.path === path; })) return;
+      var fs = fsApi();
+      if (fs && typeof fs.rm === "function") { try { Promise.resolve(fs.rm(path)).catch(function () {}); } catch (e) {} }
+    }, 60000);
+  }
+  // the loudness dialog shows the song's kept reference
+  function refToDialog() {
+    var r = refOf();
+    if (!r) { if (ld.ref && ld.ref.path) { ld.ref = null; ldReport(); } return; }
+    if (ld.ref && ld.ref.path === r.path) { refPanel(); return; }
+    refLoad().then(function (buf) {
+      if (!buf || !refOf() || refOf().path !== r.path || !$("loud-dlg").open) return;
+      ldBusy(true);
+      ldAnalyse([buf.getChannelData(0)].concat(buf.numberOfChannels > 1 ? [buf.getChannelData(1)] : []), buf.sampleRate, function (rep) {
+        ldFinish(rep, function (x) { ld.ref = { rep: x, buf: buf, name: r.name, path: r.path, bands: bandsOf(buf) }; });
+      });
+    });
+  }
+  // the offset field and the tonal balance of the song against the reference
+  function refPanel() {
+    var r = refOf(), box = $("ld-refbox");
+    box.hidden = !r;
+    if (r && document.activeElement !== $("ld-refoff")) $("ld-refoff").value = String(r.off || 0);
+    var a = ld.cur && ld.cur.bands ? C.tonalBalance(ld.cur.bands) : [], b = ld.ref && ld.ref.bands ? C.tonalBalance(ld.ref.bands) : [];
+    var cv = $("ld-tb"), show = a.length > 2 && b.length > 2;
+    $("ld-tbsec").hidden = !show;
+    if (!show) return;
+    var g = cv.getContext && cv.getContext("2d");
+    var w = cv.width = Math.max(240, Math.round(cv.clientWidth || 320)), h = cv.height = 120, css = getComputedStyle(document.documentElement);
+    var x = function (hz) { return (Math.log(hz / 40) / Math.log(16000 / 40)) * (w - 8) + 4; }, y = function (db) { return h / 2 - clamp(db, -15, 15) / 15 * (h / 2 - 6); };
+    if (g) {
+      g.clearRect(0, 0, w, h);
+      g.strokeStyle = css.getPropertyValue("--border").trim() || "#444"; g.lineWidth = 1;
+      [100, 1000, 10000].forEach(function (hz) { g.beginPath(); g.moveTo(x(hz), 0); g.lineTo(x(hz), h); g.stroke(); });
+      g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+      [[b, css.getPropertyValue("--text-dim").trim() || "#999", 2], [a, css.getPropertyValue("--accent").trim() || "#6d4aff", 2.5]].forEach(function (L) {
+        g.strokeStyle = L[1]; g.lineWidth = L[2]; g.beginPath();
+        L[0].forEach(function (q, k) { if (k) g.lineTo(x(q[0]), y(q[1])); else g.moveTo(x(q[0]), y(q[1])); });
+        g.stroke();
+      });
+    }
+    var part = function (lo, hi) {
+      var bb = {}, s = 0, n = 0;
+      b.forEach(function (q) { bb[q[0]] = q[1]; });
+      a.forEach(function (q) { if (q[0] >= lo && q[0] < hi && q[0] in bb) { s += q[1] - bb[q[0]]; n++; } });
+      return n ? numTxt(s / n, 1) : "–";
+    };
+    var line = t("rf.tbLine", { lo: part(40, 250), mid: part(250, 4000), hi: part(4000, 16001) });
+    $("ld-tbline").textContent = line;
+    cv.setAttribute("aria-label", line);
+  }
 
   // ---------- 9b. Separate vocals and instruments (stems.js, wave S2) ----------
   // Demucs on this device splits the source of the selected clip into
@@ -7021,7 +8147,7 @@
             put("sources", C.normSource({ id: id, m: 0, p: pid, name: name, path: path, dur: m.buf.duration, ch: m.buf.numberOfChannels,
                                            lic: m.src.lic, st: { of: m.src.id, k: "voice" } }));
             keepBuffer(id, m.buf);
-            projClips().forEach(function (c) { if (c.s === m.src.id) put("clips", Object.assign({}, c, { s: id })); });
+            allClips().forEach(function (c) { if (c.s === m.src.id) put("clips", Object.assign({}, c, { s: id })); });
           });
         });
       }, Promise.resolve()).then(function () {
@@ -7916,6 +9042,7 @@
   function renderProjects() {
     var host = $("proj-list"), list = C.newestFirst(data.projects.filter(function (p) { return !p.bk; }));
     renderBooks();
+    renderProjTpls();                                                            // E6
     if ($("oros-save")) $("oros-save").disabled = !proj;
     host.innerHTML = "";
     $("proj-empty").hidden = list.length > 0;
@@ -7951,6 +9078,7 @@
     var keep = {};
     C.LISTS.forEach(function (key) { keep[key] = key === "projects" ? [p] : C.ofProject(data, key, pid).map(function (x) { return Object.assign({}, x); }); });
     var paths = keep.sources.map(function (s) { return s.path; });
+    if (p.ref) paths.push(p.ref.path);                                           // E7
     var pep = window.StudioPodcast ? window.StudioPodcast.normEp(p.ep) : null;
     if (pep && pep.file) paths.push(pep.file, pep.file.replace(/\.mp3$/, ".vtt"));
     if (proj && proj.id === pid) openProject(null);
@@ -8290,7 +9418,7 @@
                  ["loop-btn", "loop", "btn.loop"], ["zoom-in", "zin", "btn.zoomIn"], ["zoom-out", "zout", "btn.zoomOut"],
                  ["clip-close", "close", "btn.close"], ["proj-close", "close", "btn.close"], ["track-close", "close", "btn.close"],
                  ["export-close", "close", "btn.close"], ["more-close", "close", "btn.close"], ["fx-close", "close", "btn.close"], ["loud-close", "close", "btn.close"], ["book-close", "close", "btn.close"],
-                 ["add-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
+                 ["add-close", "close", "btn.close"], ["mc-close", "close", "btn.close"], ["cp-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
                  ["tune-close", "close", "btn.close"]];
     icons.forEach(function (x) { $(x[0]).innerHTML = ICON[x[1]]; setLabel($(x[0]), t(x[2])); });
     var sig = $("sig-in");
@@ -8473,6 +9601,29 @@
     });
     $("track-sfz").addEventListener("click", function () { var f = $("sfz-file"); f.value = ""; f.click(); });
     $("sfz-file").addEventListener("change", function () { importSfz($("sfz-file").files, dlgTrack); });
+    $("track-sf2").addEventListener("click", function () { var f = $("sf2-file"); f.value = ""; f.click(); });
+    $("sf2-file").addEventListener("change", function () { importSf2($("sf2-file").files[0], dlgTrack); });
+    $("sf2-go").addEventListener("click", goSf2);
+    $("sf2-cancel").addEventListener("click", function () { sf2Job = null; hideDlg("sf2-dlg"); });
+    $("smk-btn").addEventListener("click", makeInstrument);
+    $("tx-btn").addEventListener("click", openTransients);                       // E5
+    $("tx-sens").addEventListener("input", trDetect);
+    $("tx-str").addEventListener("input", function () { $("tx-str-out").textContent = $("tx-str").value + " %"; });
+    $("tx-split").addEventListener("click", function () { trApply("split"); });
+    $("tx-quant").addEventListener("click", function () { trApply("quant"); });
+    $("tx-midi").addEventListener("click", function () { trApply("midi"); });
+    $("tx-close").addEventListener("click", function () { hideDlg("tx-dlg"); });
+    // E6: templates and macros
+    $("mc-btn").addEventListener("click", openMacros);
+    $("mc-close").addEventListener("click", function () { hideDlg("mc-dlg"); });
+    $("mc-new").addEventListener("click", function () { openMacroEditor(null); });
+    $("mce-op").addEventListener("change", mceFields);
+    $("mce-add").addEventListener("click", mceAdd);
+    $("mce-save").addEventListener("click", mceSave);
+    $("mce-cancel").addEventListener("click", function () { mcEdit = null; hideDlg("mce-dlg"); });
+    $("track-tpl").addEventListener("click", function () { saveTrackTpl(dlgTrack); });
+    $("proj-tpl-save").addEventListener("click", saveProjectTpl);
+    $("tx-dlg").addEventListener("close", function () { trState = null; trMarks(); });
     $("track-smps").addEventListener("click", openSmpList);
     $("smp-close").addEventListener("click", function () { hideDlg("smp-dlg"); });
     $("fs-close").addEventListener("click", function () { fsStop(); hideDlg("fs-dlg"); });
@@ -8495,6 +9646,13 @@
     $("add-audio").addEventListener("click", function () { hideDlg("add-dlg"); edit(function () { addTrack(); }); });
     $("add-loops").addEventListener("click", function () { hideDlg("add-dlg"); Roll.toggleLoops(true); });
     $("add-close").addEventListener("click", function () { hideDlg("add-dlg"); });
+    // D12: compose a part
+    $("add-compose").addEventListener("click", function () { hideDlg("add-dlg"); openCompose(); });
+    $("cp-close").addEventListener("click", function () { hideDlg("cp-dlg"); });
+    $("cp-role").addEventListener("change", cpStyles);
+    $("cp-dens").addEventListener("input", function () { $("cp-dens-out").textContent = $("cp-dens").value; });
+    $("cp-go").addEventListener("click", function () { cpRun(false); });
+    $("cp-again").addEventListener("click", function () { cpRun(true); });
     Roll.wire();
     $("track-auto").addEventListener("click", function () { var id = dlgTrack; hideDlg("track-dlg"); prefs.auto[id] = true; savePrefs(); renderRows(); });
     $("export-close").addEventListener("click", function () { hideDlg("export-dlg"); });
@@ -8551,7 +9709,15 @@
     $("ld-file").addEventListener("click", ldMeasureFile);
     $("ld-ref").addEventListener("click", ldPickRef);
     $("ld-refplay").addEventListener("click", ldRefPlay);
-    $("ld-refdrop").addEventListener("click", function () { ldRefStop(); ld.ref = null; $("ld-status").textContent = ""; ldReport(); });
+    $("ld-refdrop").addEventListener("click", function () { ldRefStop(); ld.ref = null; $("ld-status").textContent = ""; refDrop(); ldReport(); });
+    // E7: the reference in time with the song
+    $("ab-btn").addEventListener("click", function () { refSwitch(!rf.on); });
+    $("ld-refoff").addEventListener("change", function () {
+      var r = proj && proj.ref, v = parseFloat($("ld-refoff").value);
+      if (!r || !isFinite(v)) return;
+      setProject({ ref: Object.assign({}, r, { off: v }) });
+      refRestart();
+    });
     $("export-go").addEventListener("click", function () { doExport("file"); });
     $("export-stems").addEventListener("click", openSx);
     $("sx-go").addEventListener("click", goStems);

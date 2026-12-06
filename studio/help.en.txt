@@ -40,6 +40,9 @@ A small multitrack studio: put audio clips on tracks, write notes for built-in i
 ## Sidechain
 - `Sidechain Ducker` turns a track down while another track plays: the classic pumping pad under a kick, or music that makes room for a voice.
 - Add it to the track that should duck, then choose the other track in `Key input (sidechain)` under the effect. Its sliders set how loud the key must be, how far down the track goes and how fast it comes back.
+- Gate, Dynamics, Volume Shaper, Spectral Ducker and a few others also have a key input of their own.
+- Any other effect can follow a key too: choose the key track, then in `The key's level moves` pick one of its controls. The louder the key, the further that control moves from where you set it: `Depth` is how far (a share of the control's range, minus to go down), `Attack` and `Release` how fast it follows. Below -60 dBFS the key moves nothing. A filter that opens with the hi-hats or a gain that dips with the kick are two examples.
+- `∥` on an effect runs it beside the effect above it instead of after it: both hear the same sound and their outputs are added, as REAPER's parallel effects do. Use it for parallel compression or a reverb that never hears the distortion. A branch with less delay waits for the slowest, so they stay in time. An effect that is off leaves its group; instruments, MIDI effects and plugins through orOS Bridge always run in order.
 - The effect hears the key track after its effects and before its fader, so you can mute the key track and still use it.
 - A track cannot be the key of a track that already listens to it; such tracks are left out of the list. The export ducks exactly as the playback does.
 
@@ -91,6 +94,8 @@ A small multitrack studio: put audio clips on tracks, write notes for built-in i
 - `Grand Piano` is the Salamander Grand Piano by Alexander Holm (a Yamaha C5, 10 MB), under CC BY 3.0: when you publish a song with it, name the author. `Export` lists the instruments the song uses under `Credits`, with that line ready to copy.
 - `Instruments on this device` (under `Instrument`) lists what was downloaded, with its size; `Remove` frees the space, and the instrument downloads again when a track needs it.
 - `Import SFZ instrument` takes a folder with an .sfz file and its samples (WAV, FLAC, MP3, OGG; up to 200 MB). Studio copies them onto the orOS disk (Studio/instruments), where they sync to your other devices like audio files, and the track plays it. Studio plays the common SFZ settings (key and velocity ranges, tuning, volume, envelope, loops, round robin, release samples); others are left out. Check the instrument's licence before you publish with it.
+- `Import SoundFont (.sf2)` takes a SoundFont file (up to 512 MB): pick one of its instruments (a kit is bank 128) and Studio turns it into an instrument like an imported SFZ, with its key and velocity ranges, tuning, volume, pan, envelope, loops and stereo samples. Import it again for another of its instruments.
+- `Make an instrument` (in the bar of a selected audio clip) makes your own sound an instrument on a new instrument track. One clip plays across the keys from the note Studio hears in it (C4 when it hears none); two or more selected clips become a kit, one sound per key from C2 (36) up, in the order they lie in the song. Each sound is taken as you hear it in the song (its gain and fades, reversed when the clip is), up to a minute each.
 - `Free sounds` (in `Add a track`) lists 34 single sounds from the same orchestra, in three groups: drums, cymbals and gong, small percussion. `Listen` plays one; `Add` puts it on an audio track at the playhead as a clip, with its licence card (CC0) already filled in.
 - A recorded note lasts as long as its recording: a very long held note on strings or winds fades out after about eight seconds.
 
@@ -270,10 +275,42 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - A track's ⋮ menu: `Pitch correction` puts NULL Pitch Correction on the track, on the song's key; `Tuner` shows the note, cents and Hz of the track while the song plays, or of your input. The mixer has a ♪ tuner button on every strip.
 - Select an audio clip and press `Tune…`: its notes appear as blocks on a piano grid, with the pitch line through them. Drag a note up or down (Alt for cents), or use the arrow keys; `Snap to the key` puts notes on the key's nearest note; `Drift` pulls a note's wandering toward its pitch and `Vibrato` makes its wobble smaller or larger. `Play` hears it first, `Apply` makes a new file: the original stays, Undo goes back to it, and `Tune…` opens the notes again later. It works on one voice or one instrument playing one note at a time, and the voice keeps its colour.
 
+## Takes and comping
+- Record with the loop on and Studio goes on recording round after round: each round becomes a take in a lane of its own under the track, and the last whole round plays. Recording again over something the track already has keeps both: what was there gets a lane, the new take another, and the new one plays.
+- The number button next to `A` (automation) on a track shows or hides its take lanes. Drag across a take lane to put that stretch of it into what the track plays (snapped to the grid; [[N]] turns the grid off), or click a take clip (or press [[Enter]] on it) to use all of it. The stretches of each take that play are lit. The clips that play are ordinary clips, crossfaded over 5 ms where takes meet, so you can still move, trim and fade them.
+- `Take n` uses all of that take, the bin deletes the lane. A track holds up to 16 take lanes. A REAPER item with several takes comes in the same way: its active take plays and every audio take waits in a lane.
+- The Assistant and Claude see the take lanes in the outline and can comp a stretch of a take (`Use a take`).
+
 ## Tempo changes, regions and stems
 - `Changes` (next to the time signature) lists the song's tempo changes: `Add a change at the playhead` starts one at the bar the playhead is in, then set its BPM and beats in a bar. The ruler, the grid, Snap, the click and the bar count follow every change; MIDI notes and clips that follow the tempo keep the song's first tempo. A REAPER project's tempo envelope comes in as these changes.
 - Regions are named stretches of the song, drawn under the ruler's bar numbers: `Add the loop range as a region` keeps the loop range (or four bars from the playhead). `Loop` plays a region round, and `Export…` exports only that stretch.
 - `Stems…` in Export makes each picked track or folder its own WAV file, all the same length, into Files (Studio/Stems, a folder named after the song and the date). `With effects` plays each one through its folders and the master, as in the mix (sends go to their own stems); `Without effects` keeps only the instruments. The Assistant can export stems, single tracks and regions too.
+
+## Arranger
+- Every region is also a section of the song (intro, verse, chorus…). Drag a region on the ruler to move the whole section with every track: clips, take lanes, automation and tempo changes go together, and the song opens up where it goes and closes up where it was. Hold Ctrl while you drag to copy it instead. It snaps to the start of another section or the song's end when near one, else to the grid.
+- In `Tempo changes and regions` each region also has `Duplicate` (a copy right after it), `Move to…` (before another region or at the end) and `Delete with its music` (the song closes up). One Undo takes each of them back.
+- A clip across a section's edge is cut there; the copies start and end without fades at the cut. The Assistant can do the same with a region's name or number.
+
+## Transients
+- `Transients…` on the clip bar finds the hits in the picked audio clips (drums, plucks, anything with an attack) and draws them as yellow lines on the clips. `Sensitivity` finds fewer (1) or more (5).
+- `Split at the hits` cuts each clip a millisecond before every hit, so no attack is clipped. `Split and quantize` also moves each hit toward the `Grid` (bar, beat, 1/8, 1/16) by the `Strength` you set, then runs each piece to the next one with a short crossfade, lengthened from the file where there is a gap: REAPER's dynamic split and audio quantize in one step.
+- `Hits to MIDI drums` writes the hits as notes for the `Drum` you pick on a new drums track, with each note's velocity from its hit (or all at 100): play the built-in kit, a SoundFont kit or an instrument made from your own sounds, under or instead of the recording.
+
+## Reference track
+- In `Loudness`, `Choose a reference…` keeps a finished song you like with this song (on the orOS disk). It is not a track: it never goes into an export, stems or a measurement.
+- While the song plays, `A/B ref` on the transport bar switches between your mix and the reference, in time with the song and at your song's loudness (from `Measure the song`, or the live integrated loudness while it plays), so you hear only the difference in sound. Set `The reference's second at the song's start` to line up a chorus with yours.
+- After `Measure the song`, `Tonal balance against the reference` draws both songs' 1/3-octave balance and says how your lows, mids and highs differ.
+
+## Templates and macros
+- `Save as track template…` in a track's settings keeps the track (a folder with all its tracks) with its effects, sends among them, sidechain keys, instrument, colour and routing, without clips or automation. In `Add a track` the template's tracks go in at the bottom under `From a template`.
+- `Save as project template…` in `Projects` keeps the open song's tracks, master effects, tempo, beats in a bar, key and regions; `New from a template:` starts a new song from it. Templates sync to your other devices like the songs.
+- `Macros` on the transport bar keeps rows of commands that run as one step (one Undo takes it all back): REAPER's custom actions, Cubase's macros. `New macro` builds one step by step: pick a `Command` (clips, tracks, effects, sends, automation, a new track or one from a template, project, section, another macro) and fill only what should change. `@sel` in tracks or clips means what is selected when it runs.
+- The Assistant can run a macro and add a track template by name: they are listed in the song's outline.
+
+## Compose a part
+- `Compose a part…` in `Add a track` writes a new instrument track whose notes follow the song: its key (the `Key` button), the chords the other instrument tracks play there (when none do, a progression in the key) and, for a bass, the kick drum's hits. No model and no network: the same settings give the same part.
+- Pick the `Part` (bass, chords, arpeggio, melody or drums), its `Style`, the bars (the loop when it is on), `Register` and `Density`. `Another version` writes it again on the same track; each is one step of Undo. The result is ordinary notes: change them in the piano roll.
+- The Assistant and Claude through Gate can do the same (`compose`), or write a part note by note (`part`).
 
 ## Keyboard shortcuts
 - [[Space]] play and pause, [[R]] record, [[L]] loop, [[K]] click, [[M]] marker at the playhead, [[Home]] back to the start. [[Space]] also plays while the effects window is open.
@@ -304,7 +341,7 @@ Ask the Assistant to change your songs in words, such as "turn the vocals down 3
 - Through orOS Bridge you hear the song through the card but not your own input, unless you pick `Listen through a plugin` (or use the card's direct monitoring), and the click stops two minutes after the end of the song. With ASIO only one Studio tab at a time can use the card.
 - One remote at a time, and pairing needs internet on both devices.
 - A MIDI clip has up to 2000 notes. The instruments are simple built-in synths and a synthesized drum kit; there are no sampled instruments or soundfonts.
-- While you play the keyboard live, you hear the sound without the track's effects; the recorded clip plays with them. The synth recorded as audio is also dry until the take plays. Only Sidechain Ducker takes a key input.
+- While you play the keyboard live, you hear the sound without the track's effects; the recorded clip plays with them. The synth recorded as audio is also dry until the take plays. Every effect can follow a key (see Sidechain).
 - A MIDI file's tempo changes are not kept: Studio uses its first tempo. The built-in sounds play notes and the sustain pedal only; other controllers reach NULL instruments.
 - Loops are in 4/4. Audio clips stay where they are in time when the tempo changes, unless `Follow the tempo` is on in their Properties.
 - An older Studio on another device does not show MIDI clips, and when it saves an instrument track, the track plays as piano until its sound is chosen again. It plays a NULL Drum Machine track with the built-in drum kit, and when it saves the track the drawn `User` pattern is lost.

@@ -55,6 +55,8 @@
       <button type="button" id="tc-btn" class="chip" aria-haspopup="dialog" data-i18n="tc.btn">Changes</button>
       <button type="button" id="metro-btn" class="chip" aria-pressed="false" data-i18n="btn.metro">Click</button>
       <button type="button" id="key-btn" class="chip" aria-haspopup="dialog"></button>
+      <button type="button" id="mc-btn" class="chip" aria-haspopup="dialog" data-i18n="mc.btn">Macros</button>
+      <button type="button" id="ab-btn" class="chip" aria-pressed="false" data-i18n="rf.ab" hidden>A/B ref</button>
       <label class="tp-field"><span class="tp-lbl" data-i18n="snap.lbl">Snap</span>
         <select id="snap-in"></select></label>
       <button type="button" id="zoom-out" class="icon-btn small"></button>
@@ -105,6 +107,8 @@
     <button type="button" id="vc-btn" class="chip" aria-haspopup="dialog" data-i18n="vc.btn" hidden>Clean voice…</button>
     <button type="button" id="tm-btn" class="chip" aria-haspopup="dialog" data-i18n="tm.btn" hidden>To MIDI…</button>
     <button type="button" id="tune-btn" class="chip" aria-haspopup="dialog" data-i18n="tu.btn" hidden>Tune…</button>
+    <button type="button" id="smk-btn" class="chip" data-i18n="smk.btn" hidden>Make an instrument</button>
+    <button type="button" id="tx-btn" class="chip" data-i18n="tx.btn" hidden>Transients…</button>
     <label class="cb-field"><span data-i18n="f.gain">Gain</span>
       <input type="range" id="gain-in" min="-24" max="12" step="0.5"><output id="gain-out"></output></label>
     <label class="cb-field" id="fi-field"><span data-i18n="f.fadeIn">Fade in</span>
@@ -161,6 +165,7 @@
     </div>
     <div id="songs-pane">
       <button type="button" id="proj-new" class="chip primary" data-i18n="btn.newProject">New project</button>
+      <div id="proj-tpls" class="chips proj-tpls" hidden><span class="hint small" data-i18n="tp.fromProject">New from a template:</span></div>
       <ul id="proj-list" class="list"></ul>
       <p id="proj-empty" class="hint" data-i18n="proj.empty">No projects yet.</p>
     </div>
@@ -179,6 +184,12 @@
         <button type="button" id="oros-open" class="chip" data-i18n="oros.open">Open orOS file…</button>
         <button type="button" id="oros-folder" class="chip" data-i18n="oros.folder">Unzipped orOS folder…</button>
       </div>
+    </section>
+    <!-- STUDIO-DAW E6: the open song's tracks as a project template -->
+    <section id="tp-sec" hidden>
+      <h3 data-i18n="tp.sec">Templates</h3>
+      <p class="hint small" data-i18n="tp.hint"></p>
+      <button type="button" id="proj-tpl-save" class="chip" data-i18n="tp.saveProject">Save as project template…</button>
     </section>
     <section id="bk-sec" hidden>
       <h3 data-i18n="sb.title">Backups</h3>
@@ -311,6 +322,88 @@
   </dialog>
 
   <!-- Where a sound comes from (source.lic) -->
+  <!-- STUDIO-DAW E2: which instrument of a SoundFont -->
+  <dialog id="sf2-dlg" aria-labelledby="sf2-title">
+    <h2 id="sf2-title" data-i18n="sf.title">Import a SoundFont</h2>
+    <p id="sf2-file-name" class="hint small"></p>
+    <label class="field" for="sf2-preset" data-i18n="sf.preset">Instrument</label>
+    <select id="sf2-preset"></select>
+    <p id="sf2-status" class="hint small" role="status" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button type="button" id="sf2-cancel" class="chip" data-i18n="btn.cancel">Cancel</button>
+      <button type="button" id="sf2-go" class="chip primary" data-i18n="sf.go">Import</button>
+    </div>
+  </dialog>
+
+  <!-- Transients: split, quantize, hits to MIDI drums (STUDIO-DAW E5) -->
+  <dialog id="tx-dlg" aria-labelledby="tx-title">
+    <h2 id="tx-title" data-i18n="tx.title">Transients</h2>
+    <p id="tx-found" class="hint small" role="status" aria-live="polite"></p>
+    <label class="field" for="tx-sens"><span data-i18n="tx.sens">Sensitivity</span> <output id="tx-sens-out"></output></label>
+    <input type="range" id="tx-sens" min="1" max="5" step="1" value="3">
+    <h3 data-i18n="tx.qSec">Quantize the hits</h3>
+    <div class="tx-row">
+      <label class="field" for="tx-grid" data-i18n="tx.grid">Grid</label>
+      <select id="tx-grid"></select>
+      <label class="field" for="tx-str"><span data-i18n="tx.strength">Strength</span> <output id="tx-str-out"></output></label>
+      <input type="range" id="tx-str" min="0" max="100" step="5" value="100">
+    </div>
+    <h3 data-i18n="tx.dSec">Hits to MIDI drums</h3>
+    <div class="tx-row">
+      <label class="field" for="tx-note" data-i18n="tx.note">Drum</label>
+      <select id="tx-note"></select>
+      <label class="cb-line"><input type="checkbox" id="tx-vel" checked> <span data-i18n="tx.vel">Velocity follows each hit</span></label>
+    </div>
+    <div class="dlg-actions spread">
+      <button type="button" id="tx-split" class="chip" data-i18n="tx.split">Split at the hits</button>
+      <button type="button" id="tx-quant" class="chip" data-i18n="tx.quant">Split and quantize</button>
+      <button type="button" id="tx-midi" class="chip" data-i18n="tx.midi">Hits to MIDI drums</button>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" id="tx-close" class="chip primary" data-i18n="btn.close">Close</button>
+    </div>
+  </dialog>
+
+  <!-- STUDIO-DAW E6: macros (rows of Studio commands) and templates -->
+  <dialog id="mc-dlg" aria-labelledby="mc-title">
+    <div class="dlg-head">
+      <h2 id="mc-title" data-i18n="mc.title">Macros and templates</h2>
+      <span class="spacer"></span>
+      <button type="button" id="mc-close" class="icon-btn"></button>
+    </div>
+    <p class="hint small" data-i18n="mc.hint"></p>
+    <h3 data-i18n="mc.btn">Macros</h3>
+    <ul id="mc-list" class="list"></ul>
+    <p id="mc-none" class="hint small" data-i18n="mc.none" hidden>No macros yet.</p>
+    <button type="button" id="mc-new" class="chip primary" data-i18n="mc.new">New macro</button>
+    <h3 data-i18n="tp.tracks">Track templates</h3>
+    <ul id="tp-tlist" class="list"></ul>
+    <p id="tp-tnone" class="hint small" data-i18n="tp.none" hidden>None yet.</p>
+    <h3 data-i18n="tp.projects">Project templates</h3>
+    <ul id="tp-plist" class="list"></ul>
+    <p id="tp-pnone" class="hint small" data-i18n="tp.none" hidden>None yet.</p>
+  </dialog>
+  <dialog id="mce-dlg" aria-labelledby="mce-title">
+    <h2 id="mce-title" data-i18n="mc.edit">Edit</h2>
+    <label class="field" for="mce-name" data-i18n="mc.name">Name</label>
+    <input type="text" id="mce-name" maxlength="80" autocomplete="off">
+    <h3 data-i18n="mc.steps">Steps</h3>
+    <ol id="mce-steps" class="list mce-steps"></ol>
+    <p id="mce-empty" class="hint small" data-i18n="mc.empty" hidden>Add at least one step.</p>
+    <div class="mce-add">
+      <label class="field" for="mce-op" data-i18n="mc.op">Command</label>
+      <select id="mce-op"></select>
+      <div id="mce-fields" class="mce-fields"></div>
+      <p class="hint small" data-i18n="mc.selHint"></p>
+      <p id="mce-err" class="hint small mce-err" role="status" aria-live="polite"></p>
+      <button type="button" id="mce-add" class="chip" data-i18n="mc.add">Add the step</button>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" id="mce-cancel" class="chip" data-i18n="mc.cancel">Cancel</button>
+      <button type="button" id="mce-save" class="chip primary" data-i18n="mc.save">Save</button>
+    </div>
+  </dialog>
+
   <dialog id="lic-dlg" aria-labelledby="lic-title">
     <form id="lic-form" method="dialog" novalidate>
       <h2 id="lic-title" data-i18n="lic.title">Where this sound comes from</h2>
@@ -479,15 +572,18 @@
       <button type="button" id="track-br" class="chip" aria-haspopup="dialog" data-i18n="br.btn">Plugin on this computer</button>
       <button type="button" id="track-pc" class="chip" data-i18n="tu.pc">Pitch correction</button>
       <button type="button" id="track-tuner" class="chip" aria-haspopup="dialog" data-i18n="tu.tuner">Tuner</button>
+      <button type="button" id="track-tpl" class="chip" data-i18n="tp.saveTrack">Save as track template…</button>
     </div>
     <div id="track-inst-sec" hidden>
       <label class="field" for="track-inst" data-i18n="mi.inst">Instrument</label>
       <select id="track-inst"></select>
       <div class="dlg-actions spread">
         <button type="button" id="track-sfz" class="chip" data-i18n="smp.import">Import SFZ instrument</button>
+        <button type="button" id="track-sf2" class="chip" data-i18n="sf.import">Import SoundFont (.sf2)</button>
         <button type="button" id="track-smps" class="chip" data-i18n="smp.list">Instruments on this device</button>
       </div>
       <input type="file" id="sfz-file" multiple webkitdirectory hidden>
+      <input type="file" id="sf2-file" accept=".sf2,audio/x-soundfont" hidden>
     </div>
     <div id="track-midi-row" class="dlg-actions spread" hidden>
       <button type="button" id="track-newclip" class="chip" data-i18n="mi.newClip">New clip</button>
@@ -564,6 +660,35 @@
     </div>
   </dialog>
 
+  <!-- STUDIO-DAW D12: compose a part that follows the song (compose.js) -->
+  <dialog id="cp-dlg" aria-labelledby="cp-title">
+    <div class="dlg-head">
+      <h2 id="cp-title" data-i18n="cp.title">Compose a part</h2>
+      <span class="spacer"></span>
+      <button type="button" id="cp-close" class="icon-btn"></button>
+    </div>
+    <p class="hint small" data-i18n="cp.hint"></p>
+    <div class="cp-grid">
+      <label class="field" for="cp-role" data-i18n="cp.role">Part</label>
+      <select id="cp-role"></select>
+      <label class="field" for="cp-style" data-i18n="cp.style">Style</label>
+      <select id="cp-style"></select>
+      <label class="field" for="cp-from" data-i18n="cp.from">From bar</label>
+      <input type="number" id="cp-from" min="1" max="2000" step="1" value="1" inputmode="numeric">
+      <label class="field" for="cp-to" data-i18n="cp.to">to bar</label>
+      <input type="number" id="cp-to" min="1" max="2000" step="1" value="8" inputmode="numeric">
+      <label class="field" for="cp-reg" data-i18n="cp.reg">Register</label>
+      <select id="cp-reg"></select>
+      <label class="field" for="cp-dens"><span data-i18n="cp.dens">Density</span> <output id="cp-dens-out"></output></label>
+      <input type="range" id="cp-dens" min="1" max="5" step="1" value="3">
+    </div>
+    <p id="cp-said" class="hint small" role="status" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button type="button" id="cp-again" class="chip" data-i18n="cp.again" disabled>Another version</button>
+      <button type="button" id="cp-go" class="chip primary" data-i18n="cp.go">Compose</button>
+    </div>
+  </dialog>
+
   <!-- Add a track -->
   <dialog id="add-dlg" aria-labelledby="add-title">
     <div class="dlg-head">
@@ -577,6 +702,13 @@
     <h3 data-i18n="tk.inst">Instrument track</h3>
     <p class="hint small" data-i18n="tk.instHint"></p>
     <div id="add-insts" class="chips"></div>
+    <h3 data-i18n="cp.title">Compose a part</h3>
+    <p class="hint small" data-i18n="cp.hint"></p>
+    <div class="chips"><button type="button" id="add-compose" class="chip" data-i18n="cp.btn">Compose a part…</button></div>
+    <div id="add-tpl-sec" hidden>
+      <h3 data-i18n="tp.fromTrack">From a template</h3>
+      <div id="add-tpls" class="chips"></div>
+    </div>
     <div class="dlg-actions spread">
       <button type="button" id="add-loops" class="link-btn" data-i18n="tk.loops">Browse loops</button>
       <button type="button" id="add-free" class="link-btn" data-i18n="fs.title">Free sounds</button>
@@ -738,6 +870,17 @@
       <button type="button" id="ld-refplay" class="chip" aria-pressed="false" data-i18n="ld.refPlay" hidden>Play it at the song's loudness</button>
       <button type="button" id="ld-refdrop" class="link-btn" data-i18n="ld.refDrop" hidden>Remove</button>
     </div>
+    <!-- STUDIO-DAW E7: the song's kept reference: in time for A/B, and its tonal balance -->
+    <div id="ld-refbox" hidden>
+      <p class="hint small" data-i18n="rf.hint"></p>
+      <label class="field" for="ld-refoff" data-i18n="rf.offset">The reference's second at the song's start</label>
+      <input type="number" id="ld-refoff" step="0.01" inputmode="decimal">
+    </div>
+    <div id="ld-tbsec" hidden>
+      <h3 data-i18n="rf.tb">Tonal balance against the reference</h3>
+      <canvas id="ld-tb" class="ld-tb" role="img"></canvas>
+      <p id="ld-tbline" class="hint small"></p>
+    </div>
   </dialog>
 
   <!-- Settings -->
@@ -820,7 +963,7 @@
         </div>
         <div class="pod-ch">
           <span id="pod-ep-tr-state" class="hint small"></span>
-          <button type="button" id="pod-ep-tr" class="chip" aria-haspopup="dialog" data-i18n="tr.btn">Transcript</button>
+          <button type="button" id="pod-ep-tr" class="chip" aria-haspopup="dialog" data-i18n="tx.btn">Transcript</button>
         </div>
         <div class="pod-ch">
           <span class="hint small" data-i18n="host.line">The show is on another host?</span>
@@ -903,7 +1046,7 @@
 
   <!-- An episode's transcript (P3): Whisper on this device, then edited -->
   <dialog id="tr-dlg" class="wide" aria-labelledby="tr-h">
-    <h2 id="tr-h" data-i18n="tr.btn">Transcript</h2>
+    <h2 id="tr-h" data-i18n="tx.btn">Transcript</h2>
     <p class="hint small" data-i18n="tr.hint"></p>
     <p id="tr-status" class="hint small" aria-live="polite"></p>
     <label class="field" for="tr-text" data-i18n="tr.text">Text (one line per cue: [minutes:seconds] words)</label>

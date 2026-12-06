@@ -37,6 +37,7 @@
   var node = typeof module !== "undefined" && module.exports;
   var R = node ? require("../recipes/core.js") : root.orosRecipes;
   var S = node ? require("./core.js") : root.StudioCore;
+  var CP = node ? require("./compose.js") : root.StudioCompose;     // D12: compose a part (optional)
   if (!R || !S) return;
 
   var INSTS = ["piano", "epiano", "organ", "strings", "lead", "bass", "drums"];   // midi.js ORDER
@@ -72,13 +73,29 @@
     // G-S3: sends, effects and automation
     send: { kind: "doc", args: sel(TSEL, { to: { t: "str", max: 60, req: 1 }, vol: n(S.VOL_MIN, S.VOL_MAX), pan: i(-100, 100), pre: ONOFF, remove: ONOFF }) },
     fx: { kind: "doc", args: sel(TSEL, { master: ONOFF, ids: { t: "str", max: 2000 }, add: { t: "str", max: 40 }, to_slot: i(1, S.MAX_FX), slot: i(1, S.MAX_FX),
-      remove: ONOFF, on: ONOFF, wet: i(0, 100), params: { t: "str", max: 600 } }) },
+      remove: ONOFF, on: ONOFF, wet: i(0, 100), params: { t: "str", max: 600 },
+      // E3: the key track, a slider that follows its level, parallel with the slot before
+      sidechain: { t: "str", max: 60 }, keyfollow: { t: "str", max: 40 }, parallel: ONOFF }) },
     auto: { kind: "doc", args: sel(TSEL, { lane: { t: "str", max: 40, req: 1 }, points: { t: "str", max: 4000 }, clear: ONOFF, on: ONOFF }) },
-    addtrack: { kind: "doc", args: { what: { t: "enum", v: ["audio", "midi"], def: "audio" }, title: { t: "str", max: S.MAX_NAME }, inst: oneOf([""].concat(INSTS)), c: { t: "color" } } },
+    addtrack: { kind: "doc", args: { what: { t: "enum", v: ["audio", "midi"], def: "audio" }, title: { t: "str", max: S.MAX_NAME }, inst: oneOf([""].concat(INSTS)), c: { t: "color" },
+      template: { t: "str", max: 80 } } },             // E6: a track template's tracks
     deltrack: { kind: "doc", args: sel(TSEL, {}) },
     project: { kind: "doc", args: { bpm: n(S.MIN_BPM, S.MAX_BPM), sig: i(2, 7), vol: n(S.VOL_MIN, S.VOL_MAX), loop: ONOFF, bars: { t: "str", max: 20 },
       key: { t: "str", max: 20 } } },                 // D7: "A minor", "Eb major", "none"
     rename: { kind: "doc", args: { title: { t: "str", max: S.MAX_NAME, req: 1 } } },
+    // E1: a take lane's stretch into what the track plays
+    comp: { kind: "doc", args: sel(TSEL, { take: i(1, S.MAX_TAKES), time: n(0, S.MAX_SEC), end: n(0, S.MAX_SEC), bars: { t: "str", max: 20 } }) },
+    // E4: the arranger: a section (a region) on every track at once
+    section: { kind: "doc", args: { region: { t: "str", max: 80, req: 1 }, act: { t: "enum", v: ["duplicate", "delete", "move", "copy"], req: 1 },
+      before: { t: "str", max: 80 } } },
+    // E6: a macro of the user's (Studio › Macros): its commands, one after another
+    macro: { kind: "doc", args: { name: { t: "str", max: 80, req: 1 } } },
+    // D12: a MIDI part that follows the song (compose), or one the model writes itself (part)
+    compose: { kind: "doc", args: { role: { t: "enum", v: ["bass", "chords", "arp", "melody", "drums"], req: 1 }, style: { t: "str", max: 20 },
+      bars: { t: "str", max: 20 }, density: i(1, 5), register: oneOf(["", "low", "mid", "high"]), seed: i(1, 999999),
+      title: { t: "str", max: S.MAX_NAME }, tracks: TSEL.tracks } },
+    part: { kind: "doc", args: { bar: i(1, 2000), notes: { t: "str", max: 8000, req: 1 }, inst: oneOf([""].concat(INSTS)),
+      title: { t: "str", max: S.MAX_NAME }, tracks: TSEL.tracks } },
     create: { kind: "new", args: { from: { t: "str", max: 500, req: 1 }, title: { t: "str", max: S.MAX_NAME } } },
     // GX-3: the project's mix as a file into out (nothing changes)
     // D10: stems (every track or folder its own file), tracks (only those, each its own file), dry (no effects), region
@@ -112,13 +129,20 @@
     "clip (D9): formants on|off (with semis, keeps a voice natural), follow on|off (an audio clip keeps its bars and beats when the tempo changes; it turns keeppitch on)",
     "track (more): into (a folder track's number, name or id, or master: where the track plays), folder on|off (the track becomes a folder others can play into), phase on|off (invert polarity), width (stereo width 0-200 %, 100 = as is)",
     "send: for the picked tracks a send to `to` (a track number, name or id): vol (dB), pan, pre on|off (before the fader), remove on (take it away); a send that would make a loop is refused",
-    "fx: the picked tracks' effect chain (master on: the master's; ids: those audio clips' take effects, at most " + S.MAX_TAKE_FX + "): add (an effect id as read_in_app shows, e.g. channel_utility, at most " + S.MAX_FX + " a chain) at to_slot (1 = the top, default the end), or change slot (its number in the chain): remove on, on on|off (bypass), wet (0-100 %), params (slider numbers = values in the effect's own units, e.g. \"1=-6, 3=0.5\"); with add, on, wet and params apply to the new effect",
+    "fx: the picked tracks' effect chain (master on: the master's; ids: those audio clips' take effects, at most " + S.MAX_TAKE_FX + "): add (an effect id as read_in_app shows, e.g. channel_utility, at most " + S.MAX_FX + " a chain) at to_slot (1 = the top, default the end), or change slot (its number in the chain): remove on, on on|off (bypass), wet (0-100 %), params (slider numbers = values in the effect's own units, e.g. \"1=-6, 3=0.5\"); (E3) sidechain (a track that is the key, \"none\" to clear), keyfollow (\"<slider>:<depth %>[:<attack ms>:<release ms>]\": the key's level moves that slider, depth -100..100 of its range, e.g. \"1:-40\" ducks slider 1; \"off\"), parallel on|off (runs beside the effect before it: same input, outputs added; audio effects only); with add, on, wet and params apply to the new effect",
+    "comp: (E1) from the picked tracks' take lane `take` (its number in the outline's takes, from the top) the stretch time..end (seconds) or bars (\"5-8\"), or the whole take without them, goes into what the track plays (the track's clips there are cut and the take's piece put in, with short crossfades); the take lanes stay as they are",
+    "section: (E4) the arranger: region (a region's name or number from the outline's regions) is a section of the song; act duplicate (a copy right after it), delete (taken out with its music, the song closes up), move or copy with before (another region's name or number, or end): every track's clips, take lanes and automation, the tempo changes and the regions move together",
+    "addtrack (E6): template (a track template's name, as the outline's trackTemplates lists it): its tracks (a folder with its tracks, their effects, sends among them, instruments) go in at the bottom; title, what, inst and c are then not used",
+    "macro: (E6) name (one of the outline's macros): runs that macro's commands on the project, in order (\"@sel\" in them picks nothing here: there is no selection)",
+    "compose: (D12) a new MIDI part that follows the song: role bass|chords|arp|melody|drums; style (bass groove|root|walk, chords pad|stabs|rhythm, arp up|updown|down, melody steps|leaps, drums rock|four|half; the first is the default); bars (\"5-12\"; default the loop when it is on, else 1-8); density 1-5 (default 3); register low|mid|high; seed (another number = another version of the same part); title. It follows the project's key, the chords the other MIDI tracks play (or a progression in the key when there are none) and, for a bass, the kick drum's hits. It goes on a new instrument track at the bottom, or on tracks (one existing MIDI track). The answer's notes say what it followed",
+    "part: (D12) a MIDI part you write note by note: bar (where it starts, default 1), notes \"pitch:beat:length[:velocity], …\" (pitch a MIDI number or a name like C4 = 60, F#2, Bb3; beat and length in beats from the start of `bar`, e.g. \"C3:0:1, E3:1:1, G3:2:2:90\"; at most 2000 notes); on a new instrument track (inst, title) or on tracks (one existing MIDI track)",
     "auto: an automation lane of the picked tracks: lane vol | pan | fx:<slot>:<slider> (that effect's slider); points \"seconds=value, …\" (or \"b<bar>=value\" for the start of a bar; vol in dB, pan -100..100, a slider in its units) replace the lane's points; clear on removes the lane; on on|off switches it; at most " + S.MAX_LANES + " lanes and " + S.MAX_PTS + " points"
   ].join("\n") + "\nA project that is a part of an audiobook (opening, chapter or closing credits) is named \"<book> · <part>\" and its outline carries `book` (the book, the part's place, the other parts, the requirements ACX or Storytel, whether it is normalised); the same commands work on it. Checking, normalising and exporting a book are done in Studio's Books window, not by commands.";
 
   // ---------- 1. Checking ----------
   // a file in the user's orOS disk; no step up or back slash
   var FROM_RX = /^\/internal\/(?!(?:.*\/)?\.\.?(?:\/|$))[^\\\u0000-\u001f]+\.(?:orosstudio|rpp)$/i;   // D1: a REAPER project too
+  var FOLLOW_RX = /^\s*\d{1,2}\s*:\s*-?\d{1,3}(\s*:\s*\d{1,3}\s*:\s*\d{1,4})?\s*$/;    // E3 keyfollow
   var PARAMS_RX = /^\s*\d{1,2}\s*=\s*-?\d+(\.\d+)?(\s*,\s*\d{1,2}\s*=\s*-?\d+(\.\d+)?)*\s*$/;
   var LANE_RX = /^(vol|pan|fx:\d{1,2}:\d{1,2})$/;
   var POINTS_RX = /^\s*b?\d+(\.\d+)?\s*=\s*-?\d+(\.\d+)?(\s*,\s*b?\d+(\.\d+)?\s*=\s*-?\d+(\.\d+)?)*\s*$/;
@@ -130,6 +154,20 @@
     return { k: (KEY_PC[m[2].toUpperCase()] + (m[3] === "#" ? 1 : m[3] === "b" ? 11 : 0)) % 12, s: m[4].toLowerCase() };
   }
   var IDS_RX = /^[\s,a-z0-9]*$/, BARS_RX = /^\s*(\d{1,4})\s*(?:-\s*(\d{1,4}))?\s*$/;
+  // D12: "C3:0:1, E3:1:1:90" → [[pitch, beat, len, vel]] or null
+  function partNotes(txt) {
+    var items = String(txt || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean), out = [];
+    if (!items.length || items.length > S.MAX_NOTES) return null;
+    for (var k = 0; k < items.length; k++) {
+      var f = items[k].split(":").map(function (x) { return x.trim(); });
+      if (f.length < 3 || f.length > 4) return null;
+      var pt = CP ? CP.pitchOf(f[0]) : (/^\d{1,3}$/.test(f[0]) ? +f[0] : -1), b = +f[1], l = +f[2], v = f.length > 3 ? +f[3] : 100;
+      if (pt < 0 || pt > 127 || !/^\d+(\.\d+)?$/.test(f[1]) || !/^\d+(\.\d+)?$/.test(f[2]) || !(l > 0) || b > 4096) return null;
+      if (f.length > 3 && !(/^\d{1,3}$/.test(f[3]) && v >= 1 && v <= 127)) return null;
+      out.push([pt, b, l, v]);
+    }
+    return out;
+  }
   function given(v) { return v !== null && v !== undefined && v !== ""; }
   function picks(st) { return given(st.ids) || given(st.tracks) || given(st.what) || given(st.has); }
   function wrap(op) { var c = {}; c[op] = CATALOG[op]; return c; }
@@ -167,9 +205,19 @@
     if (st.op === "fx" && !given(st.add) && !given(st.slot)) return { err: "fx: give add or slot" };
     if (st.op === "fx" && given(st.add) && st.remove === "on") return { err: "fx: add and remove are two commands" };
     if (st.op === "fx" && typeof st.params === "string" && st.params !== "" && !PARAMS_RX.test(st.params)) return { err: "fx: params must be like \"1=-6, 3=0.5\"" };
+    if (st.op === "fx" && given(st.keyfollow) && st.keyfollow !== "off" && !FOLLOW_RX.test(st.keyfollow)) return { err: "fx: keyfollow must be like \"1:-40\" or \"1:-40:5:150\" (slider:depth[:attack:release]) or off" };
+    if (st.op === "section" && (st.act === "move" || st.act === "copy") && !given(st.before)) return { err: "section: move and copy need before (a region or end)" };
+    if (st.op === "fx" && given(st.sidechain) && st.master === "on") return { err: "fx: the master has no sidechain" };
     if (st.op === "auto" && !LANE_RX.test(st.lane)) return { err: "auto: lane must be vol, pan or fx:<slot>:<slider>" };
     if (st.op === "auto" && !given(st.points) && !st.clear && !st.on) return { err: "auto: give points, clear or on" };
     if (st.op === "auto" && typeof st.points === "string" && st.points !== "" && !POINTS_RX.test(st.points)) return { err: "auto: points must be like \"0=-6, 12.5=0\" or \"b5=-3\"" };
+    if (st.op === "comp" && !given(st.take)) return { err: "comp: give take (a take lane's number from the outline)" };
+    if (st.op === "comp" && given(st.bars) && !BARS_RX.test(st.bars)) return { err: "comp: bars must be like \"5-8\"" };
+    if (st.op === "comp" && given(st.bars) && (given(st.time) || given(st.end))) return { err: "comp: give bars or time and end, not both" };
+    if (st.op === "compose" && given(st.style) && CP && CP.STYLES[st.role].indexOf(st.style) < 0) return { err: "compose: style for " + st.role + " is " + CP.STYLES[st.role].join("|") };
+    if (st.op === "part" && !partNotes(st.notes)) return { err: "part: notes must be like \"C3:0:1, E3:1:1, G3:2:2:90\" (pitch:beat:length[:velocity], at most 2000)" };
+    if ((st.op === "compose" || st.op === "part") && given(st.tracks) && String(st.tracks).indexOf(",") >= 0) return { err: st.op + ": tracks names one track" };
+    if (st.op === "part" && st.inst && given(st.tracks)) return { err: "part: inst is for a new track" };
     if (st.op === "project" && !given(st.bpm) && !given(st.sig) && !given(st.vol) && !st.loop && !given(st.bars) && !given(st.key)) return { err: "project: give bpm, sig, vol, loop, bars or key" };
     return { step: st };
   }
@@ -200,6 +248,7 @@
     var p = S.find(dat, "projects", pid);
     if (p) d.projects.push(clone(p));
     ["tracks", "sources", "clips"].forEach(function (key) { d[key] = clone(S.ofProject(dat, key, pid)); });
+    if (Array.isArray(dat.tpl) && dat.tpl.length) d.tpl = clone(dat.tpl);     // E6: templates and macros, read only
     return { pid: pid, data: d };
   }
   function proj(w) { return S.find(w.data, "projects", w.pid); }
@@ -345,6 +394,13 @@
       case "addtrack": {
         var trs = tracksOf(w);
         if (trs.length >= S.MAX_TRACKS) { note(env, "maxTracks"); return 0; }
+        if (given(st.template)) {                                  // E6
+          var tb = S.tplBody(tplBy(w, "track", st.template));
+          if (!tb) { note(env, "noTemplate"); return 0; }
+          if (trs.length + tb.tracks.length > S.MAX_TRACKS) { note(env, "maxTracks"); return 0; }
+          S.tplInsert(tb.tracks, w.pid, trs.length ? trs[trs.length - 1].ord + 1 : 0, fresh).forEach(function (x) { put(w, "tracks", x, now); });
+          return done();
+        }
         var midi = st.what === "midi";
         var tr = S.normTrack({
           id: fresh("t"), m: 0, p: w.pid, name: st.title || "",
@@ -366,7 +422,7 @@
         });
       } else {
         pickTracks(w, st, env).forEach(function (tr) {
-          chains.push({ get: function () { return S.find(w.data, "tracks", tr.id).fx; }, set: function (fx) { put(w, "tracks", S.normTrack(Object.assign({}, S.find(w.data, "tracks", tr.id), { fx: fx })), now); }, max: S.MAX_FX });
+          chains.push({ get: function () { return S.find(w.data, "tracks", tr.id).fx; }, set: function (fx) { put(w, "tracks", S.normTrack(Object.assign({}, S.find(w.data, "tracks", tr.id), { fx: fx })), now); }, max: S.MAX_FX, tid: tr.id });
         });
       }
       if (!chains.length) { note(env, "noTracks"); return 0; }
@@ -386,6 +442,19 @@
         if (st.on) x.on = st.on === "on";
         if (given(st.wet)) x.wd = st.wet;
         if (given(st.params)) String(st.params).split(",").forEach(function (kv) { var m = kv.split("="); x.s[String(+m[0])] = +m[1]; });
+        // E3: sidechain key, key follower, parallel
+        if (given(st.sidechain)) {
+          var kt = norm(st.sidechain) === "none" ? null : trackBy(w, st.sidechain);
+          if (!kt && norm(st.sidechain) !== "none") note(env, "noTrack");
+          else if (!kt) delete x.sc;
+          else if (ch.tid && (kt.id === ch.tid || S.keyLoops(tracksOf(w), ch.tid, kt.id))) note(env, "keyLoop");
+          else if (ch.tid) x.sc = kt.id;
+        }
+        if (given(st.keyfollow)) {
+          if (st.keyfollow === "off") delete x.km;
+          else { var kf = String(st.keyfollow).split(":").map(function (v) { return +v; }); x.km = { i: kf[0], d: kf[1] }; if (kf.length > 2) { x.km.a = kf[2]; x.km.r = kf[3]; } }
+        }
+        if (st.parallel === "on") x.pl = 1; else if (st.parallel === "off") delete x.pl;
         ch.set(S.normFx(fx, ch.max));
       });
       return done();
@@ -436,12 +505,114 @@
       });
       return done();
     }
+    if (st.op === "compose" || st.op === "part") {                 // D12
+      var trs3 = tracksOf(w), map = S.tempoMap(p), dest3 = null;
+      if (given(st.tracks)) {
+        dest3 = trackBy(w, st.tracks);
+        if (!dest3) { note(env, "noTrack"); return 0; }
+        if (dest3.bus === 1 || (!dest3.inst && S.clipsOfTrack(w.data, dest3.id).some(function (c) { return !S.isMidi(c); }))) { note(env, "notMidi"); return 0; }
+      } else if (trs3.length >= S.MAX_TRACKS) { note(env, "maxTracks"); return 0; }
+      if (w.data.clips.length >= S.MAX_CLIPS) { note(env, "maxClips"); return 0; }
+      var from3, to3, notes3, inst3;
+      if (st.op === "compose") {
+        if (!CP) { note(env, "noComposer"); return 0; }
+        var bm3 = given(st.bars) ? BARS_RX.exec(st.bars) : null, ab = bm3 ? [+bm3[1], bm3[2] ? +bm3[2] : +bm3[1]] : CP.defaultBars(S, p, map);
+        var bars3 = CP.barsOf(map, Math.min(ab[0], ab[1]), Math.min(Math.max(ab[0], ab[1]), Math.min(ab[0], ab[1]) + 255));
+        if (!bars3.length || S.secAtBeat(map, bars3[0].beat) >= S.MAX_SEC) { note(env, "noBars"); return 0; }
+        var inp = CP.songInput(S, w.data, w.pid, dest3 ? dest3.id : null);
+        var made = CP.compose({ role: st.role, style: st.style, bars: bars3, key: inp.key, context: inp.context, kicks: inp.kicks,
+          density: given(st.density) ? st.density : 3, register: st.register || "", seed: given(st.seed) ? st.seed : 1 });
+        if (!made.notes.length) { note(env, "noNotes"); return 0; }
+        note(env, made.from === "song" ? "composedSong" : inp.key ? "composedKey" : "composedC");
+        from3 = bars3[0].beat; to3 = bars3[bars3.length - 1].beat + bars3[bars3.length - 1].sig;
+        notes3 = made.notes; inst3 = CP.INST[st.role];
+      } else {
+        var pn = partNotes(st.notes), b0b = CP ? CP.barsOf(map, given(st.bar) ? st.bar : 1, given(st.bar) ? st.bar : 1)[0] : { beat: ((given(st.bar) ? st.bar : 1) - 1) * p.sig };
+        from3 = b0b.beat;
+        notes3 = pn.map(function (q) { return [q[0], from3 + q[1], q[2], q[3]]; });
+        to3 = notes3.reduce(function (m, q) { return Math.max(m, q[1] + q[2]); }, from3 + 1);
+        inst3 = st.inst || "piano";
+      }
+      if (S.secAtBeat(map, to3) > S.MAX_SEC) { note(env, "noBars"); return 0; }
+      var tid3 = dest3 ? dest3.id : fresh("t");
+      if (!dest3) {
+        var nt3 = S.normTrack({ id: tid3, m: 0, p: w.pid, name: st.title || "", color: S.nextColor(trs3),
+          ord: trs3.length ? trs3[trs3.length - 1].ord + 1 : 0, inst: inst3 });
+        if (!nt3.name) nt3.name = env.partName ? env.partName(st.op === "compose" ? st.role : "", inst3) : env.trackName ? env.trackName(trs3.length + 1, inst3) : inst3;
+        put(w, "tracks", nt3, now);
+      }
+      var cf = CP ? CP.toClip(S, map, notes3, from3, to3) : null;
+      if (!cf) { var bs = 60 / p.bpm; cf = { at: from3 * bs, len: (to3 - from3) * bs, n: notes3.map(function (q) { return [q[0], (q[1] - from3) * bs, q[2] * bs, q[3]]; }) }; }
+      var clip3 = S.normClip({ id: fresh("c"), m: 0, p: w.pid, t: tid3, at: cf.at, off: 0, len: cf.len, gain: 0, fi: 0, fo: 0, n: cf.n, name: st.title || undefined });
+      if (!clip3) { note(env, "noNotes"); return done(); }
+      put(w, "clips", clip3, now);
+      return done();
+    }
+    if (st.op === "macro") {                                       // E6
+      var mb = S.tplBody(tplBy(w, "macro", st.name));
+      if (!mb) { note(env, "noMacro"); return 0; }
+      var mc = check(mb.steps.filter(function (x) { return x.op !== "macro" && CATALOG[x.op] && CATALOG[x.op].kind === "doc"; }));
+      if (!mc.ok) { note(env, "badMacro"); return 0; }
+      mc.steps.forEach(function (x) { apply(w, x, env); });
+      return done();
+    }
+    if (st.op === "section") {                                     // E4
+      var rs = p.rg || [], rq = regionOf(rs, st.region);
+      if (!rq) { note(env, "noRegion"); return 0; }
+      var op = { k: { duplicate: "dup", delete: "del", move: "move", copy: "copy" }[st.act], a: rq.a, b: rq.b };
+      if (op.k === "move" || op.k === "copy") {
+        if (norm(st.before) === "end") op.to = Math.max(S.projectEnd(S.ofProject(w.data, "clips", w.pid)), rs.reduce(function (m, q) { return Math.max(m, q.b); }, 0));
+        else { var bq = regionOf(rs, st.before); if (!bq) { note(env, "noRegion"); return 0; } op.to = bq.a; }
+      }
+      var song = { clips: S.ofProject(w.data, "clips", w.pid), lanes: {}, tm: p.tm && p.tm.length > 1 ? p.tm : null, rg: rs,
+                   mk: Array.isArray(p.mk) ? p.mk.filter(function (m) { return m && isFinite(m.t); }) : [], loop: p.loop };
+      tracksOf(w).forEach(function (tr) { if (tr.auto && tr.auto.length) song.lanes[tr.id] = tr.auto; });
+      var nx = S.arrange(song, op, function () { return fresh("c"); });
+      if (!nx) { note(env, "noMove"); return 0; }
+      if (nx.clips.length > S.MAX_CLIPS) { note(env, "maxClips"); return 0; }
+      var was = {}, keep = {};
+      song.clips.forEach(function (c) { was[c.id] = JSON.stringify(c); });
+      nx.clips.forEach(function (c) { keep[c.id] = 1; if (was[c.id] !== JSON.stringify(c)) { var x = S.normClip(c); if (x) put(w, "clips", x, now); } });
+      song.clips.forEach(function (c) { if (!keep[c.id]) del(w, "clips", c.id, now); });
+      Object.keys(nx.lanes).forEach(function (tid) { put(w, "tracks", S.normTrack(Object.assign({}, S.find(w.data, "tracks", tid), { auto: nx.lanes[tid] })), now); });
+      var np = Object.assign({}, p, { rg: nx.rg, loop: nx.loop });
+      if (song.mk.length) np.mk = nx.mk;
+      if (song.tm) { if (nx.tm && nx.tm.length > 1) np.tm = nx.tm; else delete np.tm; if (nx.tm && nx.tm.length) { np.bpm = nx.tm[0].bpm; if (nx.tm[0].sig) np.sig = nx.tm[0].sig; } }
+      put(w, "projects", S.normProject(np), now);
+      return done();
+    }
+    if (st.op === "comp") {                                        // E1
+      var ct = pickTracks(w, st, env), cn = 0;
+      if (!ct.length) { note(env, "noTracks"); return 0; }
+      var a0 = 0, b0 = S.MAX_SEC;
+      if (given(st.bars)) {
+        var bm = BARS_RX.exec(st.bars), b1 = +bm[1], b2 = bm[2] ? +bm[2] : b1;
+        a0 = barAt(p, Math.min(b1, b2)); b0 = barAt(p, Math.max(b1, b2) + 1);
+      } else {
+        if (given(st.time)) a0 = st.time;
+        if (given(st.end)) b0 = st.end;
+      }
+      ct.forEach(function (tr) {
+        var tks = S.takesOfTrack(w.data, tr.id), nums = S.laneNums(tks), ln = nums[st.take - 1];
+        if (!ln) { note(env, "noTake"); return; }
+        tks.filter(function (c) { return c.ln === ln && c.at < b0 && S.clipEnd(c) > a0; }).forEach(function (tk) {
+          if (w.data.clips.length + 2 > S.MAX_CLIPS) { note(env, "maxClips"); return; }
+          var ops = S.compTake(S.clipsOfTrack(w.data, tr.id), tk, a0, b0, function () { return fresh("c"); });
+          if (!ops) return;
+          ops.del.forEach(function (id) { del(w, "clips", id, now); });
+          ops.put.forEach(function (c) { var x = S.normClip(c); if (x) put(w, "clips", x, now); });
+          cn++;
+        });
+      });
+      if (!cn) note(env, "noClips");
+      return done();
+    }
     if (st.op === "track" || st.op === "deltrack") {
       var tl = pickTracks(w, st, env);
       if (!tl.length) { note(env, "noTracks"); return 0; }
       if (st.op === "deltrack") {
         tl.forEach(function (x) {
-          S.clipsOfTrack(w.data, x.id).forEach(function (c) { del(w, "clips", c.id, now); });
+          S.allClipsOfTrack(w.data, x.id).forEach(function (c) { del(w, "clips", c.id, now); });
           del(w, "tracks", x.id, now);
         });
         return done();
@@ -663,6 +834,8 @@
     if (f.wd != null) o.wet = f.wd;
     if (Object.keys(f.s).length) o.params = f.s;
     if (f.sc) o.sidechain = f.sc;
+    if (f.pl) o.parallel = true;                                   // E3
+    if (f.km) o.keyfollow = f.km.i + ":" + f.km.d + ":" + f.km.a + ":" + f.km.r;
     return o;
   }
   function laneOut(tr, l) {
@@ -685,6 +858,7 @@
     var o = { name: p.name, bpm: p.bpm, sig: p.sig, vol: p.vol, length: r3(S.projectEnd(dat.clips.filter(function (c) { return c.p === p.id; }))), barSecs: r3(bar), tracks: [], clips: [] };
     if (p.loop.on) o.loop = { from: r3(p.loop.a), to: r3(p.loop.b) };
     if (p.key) o.key = KEY_NAMES[p.key.k] + " " + p.key.s;
+    if (p.ref) o.reference = { name: p.ref.name, lufsI: p.ref.i != null ? p.ref.i : null };   // E7: for listening only, never in the mix
     if (p.tm) o.tempoChanges = p.tm.slice(1, 65).map(function (q) { var e = { at: r3(q.t), bpm: q.bpm }; if (q.sig) e.sig = q.sig; return e; });   // D10
     if (p.rg && p.rg.length) o.regions = p.rg.slice(0, 64).map(function (q, k) { return { n: k + 1, name: q.n, from: r3(q.a), to: r3(q.b) }; });
     // a part of an audiobook: its book, its place there and the book's other parts
@@ -698,6 +872,10 @@
       if (p.fx.some(function (f) { return /^fnorm/.test(f.u); })) o.book.normalised = true;
     }
     if (p.fx.length) o.masterEffects = p.fx.map(fxOut);
+    // E6: the user's track templates and macros (addtrack template, macro)
+    var tt = S.tplList(dat, "track").map(function (x) { return x.n; }), ms = S.tplList(dat, "macro");
+    if (tt.length) o.trackTemplates = tt;
+    if (ms.length) o.macros = ms.map(function (x) { var b = S.tplBody(x); return { name: x.n, steps: b ? b.steps.length : 0 }; });
     trs.forEach(function (tr, k) {
       var e = { n: k + 1, id: tr.id, name: tr.name, kind: isMidiTrack(w, tr) ? "midi" : "audio", vol: tr.vol, pan: tr.pan, c: tr.color };
       if (tr.inst) e.inst = tr.inst;
@@ -712,6 +890,11 @@
       if (tr.snd) e.sends = tr.snd.map(function (q) { var x = { to: trs.map(function (y) { return y.id; }).indexOf(q.to) + 1, vol: q.vol }; if (q.pan) x.pan = q.pan; if (q.pre) x.pre = true; return x; });
       if (tr.ph) e.phase = true;
       if (tr.w != null) e.width = tr.w;
+      // E1: the take lanes, from the top: where each take has sound and whether it plays there
+      var tks = S.takesOfTrack(dat, tr.id);
+      if (tks.length) e.takes = S.laneNums(tks).map(function (ln, j) {
+        return { take: j + 1, clips: tks.filter(function (c) { return c.ln === ln; }).map(function (c) { return [r3(c.at), r3(S.clipEnd(c))]; }) };
+      });
       o.tracks.push(e);
       S.clipsOfTrack(dat, tr.id).forEach(function (c) { all.push([k + 1, c]); });
     });
@@ -747,6 +930,18 @@
   // D10: what an export step makes: tracks (ids, each its own file) or null
   // for the mix, the region ({ a, b, n }) or null, dry; err when the region
   // or the tracks are not there.
+  // a region by number (1 = the first) or name
+  // E6: a template or macro by its name (case and spaces ignored)
+  function tplBy(w, k, q) {
+    var n = norm(q);
+    return S.tplList(w.data, k).filter(function (x) { return norm(x.n) === n; })[0] || null;
+  }
+  function regionOf(rs, q) {
+    q = String(q || "").trim();
+    var k = /^\d+$/.test(q) ? rs[parseInt(q, 10) - 1] : null;
+    if (!k) rs.forEach(function (x) { if (!k && norm(x.n) === norm(q)) k = x; });
+    return k || null;
+  }
   function exportPlan(dat, pid, st) {
     var p = S.find(dat, "projects", pid);
     if (!p) return { err: "noProject" };
@@ -756,8 +951,7 @@
       if (!out.tracks.length) return { err: "noTrack" };
     }
     if (given(st.region)) {
-      var rs = p.rg || [], q = String(st.region).trim(), k = /^\d+$/.test(q) ? rs[parseInt(q, 10) - 1] : null;
-      if (!k) rs.forEach(function (x) { if (!k && norm(x.n) === norm(q)) k = x; });
+      var k = regionOf(p.rg || [], st.region);
       if (!k) return { err: "noRegion" };
       out.region = k;
     }
