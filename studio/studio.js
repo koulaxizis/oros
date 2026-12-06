@@ -103,6 +103,13 @@
       "tl.show": "Take lanes ({n})", "tl.n": "Take {n}", "tl.useAll": "Use all of take {n}", "tl.del": "Delete take {n}", "tl.lane": "Take {n} of {name}: drag across it to use that stretch, click a clip to use all of it", "tl.clip": "Take {a} – {b}: Enter uses it", "tl.comped": "Take {n} plays from {a} to {b}", "tl.deleted": "Take deleted", "tl.rounds": "{n} takes on {name}: the last plays, the others wait in the take lanes", "tl.full": "A track holds {n} take lanes: the first rounds were left out",
       "sf.import": "Import SoundFont (.sf2)", "sf.title": "Import a SoundFont", "sf.preset": "Instrument", "sf.go": "Import", "sf.kit": "Kit", "sf.bank": "bank {n}", "sf.count": "{n} instruments", "sf.notSf2": "This is not a SoundFont (.sf2) file", "smk.btn": "Make an instrument", "smk.none": "Select one or more audio clips whose sound is here", "smk.one": "sampler", "smk.kit": "kit", "smk.busy": "Making the instrument…", "smk.doneOne": "{name} plays on a new track, across the keys from {note}", "smk.doneKit": "{name} plays on a new track: {n} sounds on the keys from C2 up",
       "rg.sec": "Regions", "rg.add": "Add the loop range as a region", "rg.none": "No regions yet. Drag a loop range on the ruler and add it here (without one, the four bars from the playhead).", "rg.name": "Region name", "rg.def": "Region {n}", "rg.loop": "Loop", "rg.export": "Export…", "rg.rm": "Remove this region", "rg.dup": "That region is there already.",
+      "tx.btn": "Transients…", "tx.title": "Transients", "tx.sens": "Sensitivity", "tx.qSec": "Quantize the hits", "tx.grid": "Grid", "tx.strength": "Strength",
+      "tx.dSec": "Hits to MIDI drums", "tx.note": "Drum", "tx.vel": "Velocity follows each hit", "tx.split": "Split at the hits", "tx.quant": "Split and quantize",
+      "tx.midi": "Hits to MIDI drums", "tx.none": "Pick an audio clip whose sound has loaded.", "tx.found": "{n} hits in {c} clip(s). They show as lines on the clips.",
+      "tx.noHits": "No hits found: try a higher sensitivity.", "tx.splitDone": "Split at {n} hits.", "tx.quantDone": "Split at {n} hits and moved them onto the grid.",
+      "tx.midiDone": "{n} drum notes on «{name}».", "tx.midiTrack": "drums", "tx.loadFail": "Transients could not load. Check the connection and try again.",
+      "tx.d.kick": "Kick", "tx.d.snare": "Snare", "tx.d.rim": "Rim", "tx.d.clap": "Clap", "tx.d.hat": "Closed hi-hat", "tx.d.ohat": "Open hi-hat",
+      "tx.d.tom1": "Low tom", "tx.d.tom2": "Mid tom", "tx.d.tom3": "High tom", "tx.d.crash": "Crash", "tx.d.ride": "Ride",
       "ar.dup": "Duplicate", "ar.del": "Delete with its music", "ar.moveTo": "Move to…", "ar.before": "Before «{n}»", "ar.end": "At the end",
       "ar.dupDone": "«{n}» was duplicated on every track.", "ar.delDone": "«{n}» was deleted and the song closed up.", "ar.moveDone": "«{n}» moved, with every track.",
       "ar.copyDone": "«{n}» was copied, with every track.", "ar.dragHint": "drag to move the section with every track, Ctrl+drag to copy it", "export.region": "The region «{n}»: {a} to {b}.",
@@ -516,6 +523,13 @@
       "tl.show": "Λωρίδες λήψεων ({n})", "tl.n": "Λήψη {n}", "tl.useAll": "Όλη η λήψη {n}", "tl.del": "Διαγραφή λήψης {n}", "tl.lane": "Λήψη {n} του {name}: σύρε πάνω της για να μπει εκείνο το κομμάτι, πάτησε ένα clip για να μπει όλο", "tl.clip": "Λήψη {a} – {b}: το Enter τη βάζει", "tl.comped": "Η λήψη {n} παίζει από {a} έως {b}", "tl.deleted": "Η λήψη διαγράφηκε", "tl.rounds": "{n} λήψεις στο {name}: παίζει η τελευταία, οι άλλες περιμένουν στις λωρίδες λήψεων", "tl.full": "Ένα κανάλι χωρά {n} λωρίδες λήψεων: οι πρώτοι γύροι έμειναν έξω",
       "sf.import": "Εισαγωγή SoundFont (.sf2)", "sf.title": "Εισαγωγή SoundFont", "sf.preset": "Όργανο", "sf.go": "Εισαγωγή", "sf.kit": "Κιτ", "sf.bank": "τράπεζα {n}", "sf.count": "{n} όργανα", "sf.notSf2": "Αυτό δεν είναι αρχείο SoundFont (.sf2)", "smk.btn": "Φτιάξε όργανο", "smk.none": "Διάλεξε ένα ή περισσότερα clips ήχου που ο ήχος τους είναι εδώ", "smk.one": "sampler", "smk.kit": "κιτ", "smk.busy": "Φτιάχνεται το όργανο…", "smk.doneOne": "Το {name} παίζει σε νέο κανάλι, σε όλα τα πλήκτρα από το {note}", "smk.doneKit": "Το {name} παίζει σε νέο κανάλι: {n} ήχοι στα πλήκτρα από το C2 και πάνω",
       "rg.sec": "Περιοχές", "rg.add": "Πρόσθεσε το εύρος του loop ως περιοχή", "rg.none": "Δεν υπάρχουν ακόμη περιοχές. Σύρε ένα εύρος loop στον χάρακα και πρόσθεσέ το εδώ (χωρίς αυτό, τα τέσσερα μέτρα από τη θέση αναπαραγωγής).", "rg.name": "Όνομα περιοχής", "rg.def": "Περιοχή {n}", "rg.loop": "Loop", "rg.export": "Εξαγωγή…", "rg.rm": "Αφαίρεσε αυτή την περιοχή", "rg.dup": "Αυτή η περιοχή υπάρχει ήδη.",
+      "tx.btn": "Transients…", "tx.title": "Transients (χτυπήματα)", "tx.sens": "Ευαισθησία", "tx.qSec": "Quantize των χτυπημάτων", "tx.grid": "Πλέγμα", "tx.strength": "Δύναμη",
+      "tx.dSec": "Χτυπήματα σε MIDI τύμπανα", "tx.note": "Τύμπανο", "tx.vel": "Η δύναμη ακολουθεί κάθε χτύπημα", "tx.split": "Κόψιμο στα χτυπήματα", "tx.quant": "Κόψιμο και quantize",
+      "tx.midi": "Χτυπήματα σε MIDI τύμπανα", "tx.none": "Διάλεξε ένα clip ήχου που έχει φορτώσει.", "tx.found": "{n} χτυπήματα σε {c} clip. Φαίνονται ως γραμμές πάνω στα clips.",
+      "tx.noHits": "Δεν βρέθηκαν χτυπήματα: δοκίμασε μεγαλύτερη ευαισθησία.", "tx.splitDone": "Κόπηκε σε {n} χτυπήματα.", "tx.quantDone": "Κόπηκε σε {n} χτυπήματα και μπήκαν στο πλέγμα.",
+      "tx.midiDone": "{n} νότες τυμπάνων στο «{name}».", "tx.midiTrack": "τύμπανα", "tx.loadFail": "Τα transients δεν φόρτωσαν. Έλεγξε τη σύνδεση και ξαναδοκίμασε.",
+      "tx.d.kick": "Kick", "tx.d.snare": "Ταμπούρο", "tx.d.rim": "Rim", "tx.d.clap": "Παλαμάκι", "tx.d.hat": "Κλειστό hi-hat", "tx.d.ohat": "Ανοιχτό hi-hat",
+      "tx.d.tom1": "Χαμηλό tom", "tx.d.tom2": "Μεσαίο tom", "tx.d.tom3": "Ψηλό tom", "tx.d.crash": "Crash", "tx.d.ride": "Ride",
       "ar.dup": "Διπλασιασμός", "ar.del": "Διαγραφή μαζί με τη μουσική", "ar.moveTo": "Μετακίνηση σε…", "ar.before": "Πριν από «{n}»", "ar.end": "Στο τέλος",
       "ar.dupDone": "Το «{n}» διπλασιάστηκε σε όλα τα κανάλια.", "ar.delDone": "Το «{n}» διαγράφηκε και το τραγούδι έκλεισε το κενό.", "ar.moveDone": "Το «{n}» μετακινήθηκε μαζί με όλα τα κανάλια.",
       "ar.copyDone": "Το «{n}» αντιγράφηκε μαζί με όλα τα κανάλια.", "ar.dragHint": "σύρε για να μετακινήσεις το τμήμα με όλα τα κανάλια, Ctrl+σύρσιμο για αντιγραφή", "export.region": "Η περιοχή «{n}»: από {a} έως {b}.",
@@ -2043,6 +2057,7 @@
     $("tm-btn").hidden = midi;
     $("tune-btn").hidden = midi || !fsApi();
     $("smk-btn").hidden = midi || !fsApi();
+    $("tx-btn").hidden = midi;
     $("fi-field").hidden = midi;
     $("fo-field").hidden = midi;
     var gi = $("gain-in"), fi = $("fi-in"), fo = $("fo-in");
@@ -5284,6 +5299,117 @@
   // song (gain and fades baked in). The new instrument goes on a new
   // instrument track; one undo step for the track, the files stay.
   var SMK_MAX_SEC = 60, SMK_MAX = 64, SMK_KEY = 36;
+  // ---------- Transients (STUDIO-DAW E5) ----------
+  // Transients… on the clip bar: the hits of the picked audio clips
+  // (transient.js), shown as lines on the clips; split there, split and
+  // move the hits onto the grid, or write them as MIDI drum notes.
+  var TR_DRUMS = [[36, "kick"], [38, "snare"], [37, "rim"], [39, "clap"], [42, "hat"], [46, "ohat"], [41, "tom1"], [45, "tom2"], [48, "tom3"], [49, "crash"], [51, "ride"]];
+  var trState = null;                 // { ids, hits: { clip id: [{ t, v }] } }
+  function trClips() {
+    return (selIds().length ? selClips() : [C.find(data, "clips", selClip)]).filter(function (c) { return c && !C.isMidi(c) && buffers[c.s]; })
+      .sort(function (a, b) { return a.at - b.at || (a.t < b.t ? -1 : 1); });
+  }
+  // a clip's hits as project times, inside the clip
+  function trHits(TR, c, sens) {
+    var buf = buffers[c.s], sr = buf.sampleRate, r = C.clipRate(c), a0 = Math.floor(c.off * sr);
+    var n = Math.max(0, Math.min(Math.ceil(c.len * sr * r), buf.length - a0)), chans = [];
+    for (var ch = 0; ch < buf.numberOfChannels; ch++) {
+      var src = buf.getChannelData(ch), d = new Float32Array(n);
+      for (var i = 0; i < n; i++) { var k = c.rv === 1 ? buf.length - 1 - a0 - i : a0 + i; d[i] = k >= 0 && k < src.length ? src[k] : 0; }
+      chans.push(d);
+    }
+    return TR.onsets(TR.mono(chans), sr, { sens: sens }).map(function (h) { return { t: Math.round((c.at + h.i / (sr * r)) * 1e6) / 1e6, v: h.v }; })
+      .filter(function (h) { return h.t >= c.at && h.t < C.clipEnd(c) - C.MIN_LEN; });
+  }
+  function openTransients() {
+    var list = trClips();
+    if (!list.length) { showToast(t("tx.none")); return; }
+    lazyScript("transient.js", "StudioTransient").then(function () {
+      var g = $("tx-grid");
+      if (!g.options.length) {
+        C.GRIDS.forEach(function (k) { var o = el("option", "", t("snap." + k)); o.value = k; g.appendChild(o); });
+        TR_DRUMS.forEach(function (d) { var o = el("option", "", t("tx.d." + d[1]) + " (" + d[0] + ")"); o.value = String(d[0]); $("tx-note").appendChild(o); });
+      }
+      g.value = C.GRIDS.indexOf(prefs.snap) >= 0 ? prefs.snap : "16";
+      trState = { ids: list.map(function (c) { return c.id; }), hits: {} };
+      showDlg("tx-dlg");
+      trDetect();
+    }, function () { showToast(t("tx.loadFail")); });
+  }
+  function trDetect() {
+    if (!trState || !window.StudioTransient) return;
+    var sens = parseInt($("tx-sens").value, 10) || 3, n = 0;
+    $("tx-sens-out").textContent = String(sens);
+    $("tx-str-out").textContent = $("tx-str").value + " %";
+    trState.hits = {};
+    trState.ids.forEach(function (id) {
+      var c = C.find(data, "clips", id);
+      if (!c || !buffers[c.s]) return;
+      trState.hits[id] = trHits(window.StudioTransient, c, sens);
+      n += trState.hits[id].length;
+    });
+    $("tx-found").textContent = t("tx.found", { n: n, c: trState.ids.length });
+    trMarks();
+  }
+  // the hits as thin lines on the clips while the dialog is open
+  function trMarks() {
+    Array.prototype.forEach.call(document.querySelectorAll(".tx-mark"), function (m) { m.remove(); });
+    if (!trState || !$("tx-dlg").open) return;
+    var z = zoom();
+    Object.keys(trState.hits).forEach(function (id) {
+      var cel = document.querySelector('.clip[data-c="' + id + '"]'), c = C.find(data, "clips", id);
+      if (!cel || !c) return;
+      trState.hits[id].forEach(function (h) { var m = el("span", "tx-mark"); m.style.left = ((h.t - c.at) * z) + "px"; cel.appendChild(m); });
+    });
+  }
+  function trApply(kind) {
+    if (!trState) return;
+    var list = trState.ids.map(function (id) { return C.find(data, "clips", id); }).filter(function (c) { return c && trState.hits[c.id] && trState.hits[c.id].length; });
+    if (!list.length) { $("tx-found").textContent = t("tx.noHits"); return; }
+    if (kind === "midi") return trToMidi(list);
+    var more = list.reduce(function (s, c) { return s + trState.hits[c.id].length; }, 0);
+    if (allClips().length + more > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
+    var grid = $("tx-grid").value, str = parseInt($("tx-str").value, 10), map = tmap(), made = 0, keep = [];
+    edit(function () {
+      list.forEach(function (c) {
+        var hits = trState.hits[c.id], cuts = hits.map(function (h) { return h.t; }).filter(function (x) { return x > c.at + C.MIN_LEN; });
+        var parts = C.splitAtTimes(c, cuts, newCid);
+        if (kind === "quant") {
+          var first = hits.length && hits[0].t - c.at < 0.02, src = C.find(data, "sources", c.s);
+          // a sliver before a first hit right at the start goes, so that hit can move too
+          if (first && parts.length > 1 && parts[0].len < 0.02) { parts.shift(); remove("clips", c.id); }
+          parts = C.quantizeSlices(parts.map(function (x, i) { return { c: x, hit: i > 0 || first }; }),
+            function (x) { return C.snapAt(map, x, grid); }, str, c.rv === 1 || c.lp === 1 ? 0 : (src && src.dur) || 0);
+        }
+        parts.forEach(function (x) { var nc = C.normClip(x); if (nc) { put("clips", nc); keep.push(nc.id); } });
+        made += parts.length - 1;
+      });
+    });
+    hideDlg("tx-dlg");
+    if (keep.length) setSel(keep, keep[0]);
+    renderRows(); renderClipbar();
+    live(t(kind === "quant" ? "tx.quantDone" : "tx.splitDone", { n: made }));
+  }
+  // one MIDI clip per audio clip on a new drums track under the first one's track
+  function trToMidi(list) {
+    if (tracks().length >= C.MAX_TRACKS) { showToast(t("toast.maxTracks", { n: C.MAX_TRACKS })); return; }
+    var pitch = parseInt($("tx-note").value, 10) || 36, byLevel = $("tx-vel").checked, from = C.find(data, "tracks", list[0].t), nt = null, n = 0;
+    edit(function () {
+      nt = addTrack(C.clipLine((from ? from.name : "") + " · " + t("tx.midiTrack"), 60), "drums");
+      if (!nt) return;
+      list.forEach(function (c) {
+        var dc = C.drumClip(trState.hits[c.id], pitch, byLevel);
+        if (!dc) return;
+        var x = C.normClip(Object.assign({ id: newCid(), m: 0, p: proj.id, t: nt.id, off: 0, fi: 0, fo: 0 }, dc));
+        if (x) { put("clips", x); n += dc.n.length; }
+      });
+    });
+    if (!nt) return;
+    hideDlg("tx-dlg");
+    renderRows();
+    live(t("tx.midiDone", { n: n, name: nt.name }));
+  }
+
   function smkClips() {
     return (selIds().length ? selClips() : [C.find(data, "clips", selClip)]).filter(function (c) { return c && !C.isMidi(c) && buffers[c.s]; })
       .sort(function (a, b) { return a.at - b.at || (a.t < b.t ? -1 : 1); }).slice(0, SMK_MAX);
@@ -8898,6 +9024,14 @@
     $("sf2-go").addEventListener("click", goSf2);
     $("sf2-cancel").addEventListener("click", function () { sf2Job = null; hideDlg("sf2-dlg"); });
     $("smk-btn").addEventListener("click", makeInstrument);
+    $("tx-btn").addEventListener("click", openTransients);                       // E5
+    $("tx-sens").addEventListener("input", trDetect);
+    $("tx-str").addEventListener("input", function () { $("tx-str-out").textContent = $("tx-str").value + " %"; });
+    $("tx-split").addEventListener("click", function () { trApply("split"); });
+    $("tx-quant").addEventListener("click", function () { trApply("quant"); });
+    $("tx-midi").addEventListener("click", function () { trApply("midi"); });
+    $("tx-close").addEventListener("click", function () { hideDlg("tx-dlg"); });
+    $("tx-dlg").addEventListener("close", function () { trState = null; trMarks(); });
     $("track-smps").addEventListener("click", openSmpList);
     $("smp-close").addEventListener("click", function () { hideDlg("smp-dlg"); });
     $("fs-close").addEventListener("click", function () { fsStop(); hideDlg("fs-dlg"); });

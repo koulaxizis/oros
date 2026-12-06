@@ -291,6 +291,11 @@ Ein Buch ist eine Reihe von Kapiteln, und jedes Kapitel ist ein gewöhnliches St
 - In `Tempowechsel und Bereiche` hat jeder Bereich außerdem `Duplizieren` (eine Kopie direkt danach), `Verschieben nach…` (vor einen anderen Bereich oder ans Ende) und `Mit seiner Musik löschen` (der Song schließt die Lücke). Ein Rückgängig nimmt jeden Schritt zurück.
 - Ein Clip über der Grenze eines Abschnitts wird dort geschnitten; die Kopien beginnen und enden am Schnitt ohne Blende. Der Assistent kann dasselbe mit dem Namen oder der Nummer eines Bereichs.
 
+## Transienten
+- `Transienten…` in der Clip-Leiste findet die Schläge in den gewählten Audioclips (Drums, Anschläge, alles mit Attack) und zeigt sie als gelbe Linien auf den Clips. `Empfindlichkeit` findet weniger (1) oder mehr (5).
+- `An den Schlägen teilen` schneidet jeden Clip eine Millisekunde vor jedem Schlag, damit kein Attack abgeschnitten wird. `Teilen und quantisieren` verschiebt außerdem jeden Schlag um die eingestellte `Stärke` zum `Raster` (Takt, Schlag, 1/8, 1/16) und führt dann jedes Stück mit kurzer Überblendung bis zum nächsten, aus der Datei verlängert, wo eine Lücke bleibt: REAPERs Dynamic Split und Audio-Quantisierung in einem Schritt.
+- `Schläge zu MIDI-Drums` schreibt die Schläge als Noten für die gewählte `Trommel` auf eine neue Drum-Spur, die Anschlagstärke jeder Note aus ihrem Schlag (oder alle 100): Spiele das eingebaute Set, ein SoundFont-Set oder ein Instrument aus deinen eigenen Klängen, unter oder statt der Aufnahme.
+
 ## Tastenkürzel
 - [[Space]] Abspielen und Pause, [[R]] Aufnahme, [[L]] Loop, [[K]] Klick, [[M]] Marker an der Abspielposition, [[Home]] zurück zum Anfang. [[Space]] spielt auch bei offenem Effektfenster.
 - [[S]] Teilen, [[D]] Duplizieren, [[Delete]] ausgewählten Clip löschen, [[E]] oder [[Enter]] Noten eines MIDI-Clips bearbeiten, [[Esc]] Auswahl aufheben.

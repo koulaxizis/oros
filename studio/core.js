@@ -1636,6 +1636,56 @@
     return out;
   }
 
+  // ---------- Transients (STUDIO-DAW E5) ----------
+  // A clip cut at its hits (project times), the hits moved onto the grid,
+  // and hits as MIDI drum notes. transient.js finds the hits; a hit's
+  // slice starts TR_PRE before its attack, so cuts never clip it.
+  var TR_PRE = 0.001, DRUM_LEN = 0.1;
+  function splitAtTimes(c, times, newId) {
+    var out = [c];
+    times.slice().sort(function (a, b) { return a - b; }).forEach(function (t) {
+      var last = out[out.length - 1], two = splitClip(last, t, newId());
+      if (two) { out[out.length - 1] = two[0]; out.push(two[1]); }
+    });
+    return out;
+  }
+  // slices: [{ c, hit }] of one clip in time order (hit: the slice starts
+  // at a hit); snap(t) -> the grid line for t; strength 0..100. Hits move
+  // toward the grid; each slice then runs to the next one's start plus
+  // TR_PRE (its tail under the pre-roll, faded), lengthened as far as the
+  // file allows (srcDur) or cut short. Returns the clips.
+  function quantizeSlices(slices, snap, strength, srcDur) {
+    var k = clamp(strength, 0, 100) / 100;
+    var moved = slices.map(function (s) {
+      if (!s.hit) return s.c;
+      var on = s.c.at + TR_PRE, d = (snap(on) - on) * k;
+      return Object.assign({}, s.c, { at: round(Math.max(0, s.c.at + d), 6) });
+    });
+    return moved.map(function (c, i) {
+      var next = moved[i + 1], n = Object.assign({}, c);
+      if (!next) return n;
+      var want = Math.max(n.at + MIN_LEN, next.at + TR_PRE);
+      n = trimEnd(n, want, srcDur || 0);
+      if (clipEnd(n) > next.at) n.fo = round(Math.min(n.len, clipEnd(n) - next.at), 4);
+      return fitFades(n);
+    }).map(function (c, i, all) {
+      var prev = all[i - 1];
+      if (prev && clipEnd(prev) > c.at) c.fi = round(Math.min(c.len, clipEnd(prev) - c.at), 4);
+      return fitFades(c);
+    });
+  }
+  // hits [{ t: project time, v: 0..1 }] -> one MIDI clip's fields:
+  // { at, len, n: [[pitch, t, len, vel]] } (vel follows the hit's peak, or 100)
+  function drumClip(hits, pitch, byLevel) {
+    if (!hits.length) return null;
+    var at = hits[0].t, end = hits[hits.length - 1].t + DRUM_LEN, top = 0;
+    hits.forEach(function (h) { top = Math.max(top, h.v); });
+    return { at: round(at, 6), len: round(Math.max(MIN_LEN, end - at), 6), n: normNotes(hits.map(function (h) {
+      var vel = byLevel && top > 0 ? Math.round(clamp(20 + 107 * Math.sqrt(h.v / top), 1, 127)) : 100;
+      return [pitch, round(h.t - at, 4), DRUM_LEN, vel];
+    })) };
+  }
+
   // Ripple: the clips that start at or after `from` move `d` seconds
   // earlier (never before `from`). Returns the moved copies.
   function ripple(list, from, d) {
@@ -1981,7 +2031,7 @@
     sliderFromPos: sliderFromPos, sliderToPos: sliderToPos, sliderStep: sliderStep, fxValue: fxValue, fxFilePath: fxFilePath,
     MAX_LANES: MAX_LANES, MAX_PTS: MAX_PTS, laneRange: laneRange, fxLaneKey: fxLaneKey, laneFx: laneFx,
     normAuto: normAuto, autoValueAt: autoValueAt, autoEvents: autoEvents, activeLane: activeLane, setLane: setLane,
-    keysOf: keysOf, keyLoops: keyLoops, keyPlan: keyPlan, fxGroups: fxGroups, groupLatency: groupLatency, arrange: arrange, sectionSlots: sectionSlots, KM_ATTACK: KM_ATTACK, KM_RELEASE: KM_RELEASE,
+    keysOf: keysOf, keyLoops: keyLoops, keyPlan: keyPlan, fxGroups: fxGroups, groupLatency: groupLatency, arrange: arrange, sectionSlots: sectionSlots, TR_PRE: TR_PRE, splitAtTimes: splitAtTimes, quantizeSlices: quantizeSlices, drumClip: drumClip, KM_ATTACK: KM_ATTACK, KM_RELEASE: KM_RELEASE,
     MAX_NOTES: MAX_NOTES, MIN_NOTE: MIN_NOTE, INST_RE: INST_RE, SMP_RE: SMP_RE, cmpNote: cmpNote, normNotes: normNotes,
     isMidi: isMidi, retimeClip: retimeClip, followsTempo: followsTempo, clipNotes: clipNotes, toRtttl: toRtttl,
     LICENCES: LICENCES, normLic: normLic, credits: credits, STEMS: STEMS, normSt: normSt,

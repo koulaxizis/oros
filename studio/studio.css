@@ -1170,3 +1170,9 @@ dialog .tm-item input.rg-name { flex: 1 1 120px; min-width: 0; width: auto; }
 .ruler .rgn-to { position: absolute; bottom: 0; height: 100%; width: 0; border-left: 3px solid var(--accent); pointer-events: none; z-index: 2; }
 .tm-item .ar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1 1 100%; }
 dialog .tm-item .ar-row select.ar-move { width: auto; flex: 1 1 140px; min-width: 0; }
+
+/* STUDIO-DAW E5: transients */
+.clip .tx-mark { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid #f6d32d; pointer-events: none; z-index: 2; }
+#tx-dlg .tx-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+#tx-dlg .tx-row select { width: auto; flex: 1 1 140px; min-width: 0; }
+#tx-dlg .tx-row input[type=range] { flex: 1 1 140px; min-width: 100px; }

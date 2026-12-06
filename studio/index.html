@@ -106,6 +106,7 @@
     <button type="button" id="tm-btn" class="chip" aria-haspopup="dialog" data-i18n="tm.btn" hidden>To MIDI…</button>
     <button type="button" id="tune-btn" class="chip" aria-haspopup="dialog" data-i18n="tu.btn" hidden>Tune…</button>
     <button type="button" id="smk-btn" class="chip" data-i18n="smk.btn" hidden>Make an instrument</button>
+    <button type="button" id="tx-btn" class="chip" data-i18n="tx.btn" hidden>Transients…</button>
     <label class="cb-field"><span data-i18n="f.gain">Gain</span>
       <input type="range" id="gain-in" min="-24" max="12" step="0.5"><output id="gain-out"></output></label>
     <label class="cb-field" id="fi-field"><span data-i18n="f.fadeIn">Fade in</span>
@@ -322,6 +323,35 @@
     <div class="dlg-actions">
       <button type="button" id="sf2-cancel" class="chip" data-i18n="btn.cancel">Cancel</button>
       <button type="button" id="sf2-go" class="chip primary" data-i18n="sf.go">Import</button>
+    </div>
+  </dialog>
+
+  <!-- Transients: split, quantize, hits to MIDI drums (STUDIO-DAW E5) -->
+  <dialog id="tx-dlg" aria-labelledby="tx-title">
+    <h2 id="tx-title" data-i18n="tx.title">Transients</h2>
+    <p id="tx-found" class="hint small" role="status" aria-live="polite"></p>
+    <label class="field" for="tx-sens"><span data-i18n="tx.sens">Sensitivity</span> <output id="tx-sens-out"></output></label>
+    <input type="range" id="tx-sens" min="1" max="5" step="1" value="3">
+    <h3 data-i18n="tx.qSec">Quantize the hits</h3>
+    <div class="tr-row">
+      <label class="field" for="tx-grid" data-i18n="tx.grid">Grid</label>
+      <select id="tx-grid"></select>
+      <label class="field" for="tx-str"><span data-i18n="tx.strength">Strength</span> <output id="tx-str-out"></output></label>
+      <input type="range" id="tx-str" min="0" max="100" step="5" value="100">
+    </div>
+    <h3 data-i18n="tx.dSec">Hits to MIDI drums</h3>
+    <div class="tr-row">
+      <label class="field" for="tx-note" data-i18n="tx.note">Drum</label>
+      <select id="tx-note"></select>
+      <label class="cb-line"><input type="checkbox" id="tx-vel" checked> <span data-i18n="tx.vel">Velocity follows each hit</span></label>
+    </div>
+    <div class="dlg-actions spread">
+      <button type="button" id="tx-split" class="chip" data-i18n="tx.split">Split at the hits</button>
+      <button type="button" id="tx-quant" class="chip" data-i18n="tx.quant">Split and quantize</button>
+      <button type="button" id="tx-midi" class="chip" data-i18n="tx.midi">Hits to MIDI drums</button>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" id="tx-close" class="chip primary" data-i18n="btn.close">Close</button>
     </div>
   </dialog>
 
@@ -836,7 +866,7 @@
         </div>
         <div class="pod-ch">
           <span id="pod-ep-tr-state" class="hint small"></span>
-          <button type="button" id="pod-ep-tr" class="chip" aria-haspopup="dialog" data-i18n="tr.btn">Transcript</button>
+          <button type="button" id="pod-ep-tr" class="chip" aria-haspopup="dialog" data-i18n="tx.btn">Transcript</button>
         </div>
         <div class="pod-ch">
           <span class="hint small" data-i18n="host.line">The show is on another host?</span>
@@ -919,7 +949,7 @@
 
   <!-- An episode's transcript (P3): Whisper on this device, then edited -->
   <dialog id="tr-dlg" class="wide" aria-labelledby="tr-h">
-    <h2 id="tr-h" data-i18n="tr.btn">Transcript</h2>
+    <h2 id="tr-h" data-i18n="tx.btn">Transcript</h2>
     <p class="hint small" data-i18n="tr.hint"></p>
     <p id="tr-status" class="hint small" aria-live="polite"></p>
     <label class="field" for="tr-text" data-i18n="tr.text">Text (one line per cue: [minutes:seconds] words)</label>

@@ -291,6 +291,11 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - In `Tempo changes and regions` each region also has `Duplicate` (a copy right after it), `Move to…` (before another region or at the end) and `Delete with its music` (the song closes up). One Undo takes each of them back.
 - A clip across a section's edge is cut there; the copies start and end without fades at the cut. The Assistant can do the same with a region's name or number.
 
+## Transients
+- `Transients…` on the clip bar finds the hits in the picked audio clips (drums, plucks, anything with an attack) and draws them as yellow lines on the clips. `Sensitivity` finds fewer (1) or more (5).
+- `Split at the hits` cuts each clip a millisecond before every hit, so no attack is clipped. `Split and quantize` also moves each hit toward the `Grid` (bar, beat, 1/8, 1/16) by the `Strength` you set, then runs each piece to the next one with a short crossfade, lengthened from the file where there is a gap: REAPER's dynamic split and audio quantize in one step.
+- `Hits to MIDI drums` writes the hits as notes for the `Drum` you pick on a new drums track, with each note's velocity from its hit (or all at 100): play the built-in kit, a SoundFont kit or an instrument made from your own sounds, under or instead of the recording.
+
 ## Keyboard shortcuts
 - [[Space]] play and pause, [[R]] record, [[L]] loop, [[K]] click, [[M]] marker at the playhead, [[Home]] back to the start. [[Space]] also plays while the effects window is open.
 - [[S]] split, [[D]] duplicate, [[Delete]] delete the selected clip, [[E]] or [[Enter]] edit the notes of a MIDI clip, [[Esc]] deselect.
