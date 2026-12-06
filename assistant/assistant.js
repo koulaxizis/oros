@@ -6882,16 +6882,49 @@
       return filesWrite(c, a.blob ? { path: q, blob: a.blob, mode: "create" } : { path: q, text: a.text, mode: "create" }, apps);
     });
   }
+  // G-S1 (STUDIO-DAW, Chris 2026-12-05): files_move of a file of an orOS
+  // Drive folder that is in the cloud only on this device, or of a
+  // folder holding such files, downloads them first (vault fetch, as
+  // opening them in Files does; hash-checked, nothing is uploaded
+  // again), so the move carries real files and no cloud entry is left
+  // behind at the old place. → Promise<"" | why it can't>
+  var CF_FETCH_N = 500, CF_FETCH_BYTES = 2 * 1024 * 1024 * 1024;
+  function cfFetchFor(CF, path, st) {
+    var V = cfVault();
+    if (!V || typeof V.fetch !== "function" || !st) return Promise.resolve("");
+    var list = [];
+    try {
+      list = st.cloud ? [cfCloud(path)] : st.dir ? V.remoteOnly(path).filter(function (e) { return e && typeof e.path === "string" && e.path.indexOf(path + "/") === 0; }) : [];
+    } catch (e) { list = []; }
+    list = list.filter(Boolean);
+    if (!list.length) return Promise.resolve("");
+    var bytes = list.reduce(function (n, e) { return n + (e.s || 0); }, 0);
+    if (list.length > CF_FETCH_N || bytes > CF_FETCH_BYTES) {
+      return Promise.resolve("\"" + CF.show(path) + "\" holds " + list.length + " files (" + Math.round(bytes / 1048576) + " MB) that are in the cloud only on this device; a move downloads them first, and at most " +
+        CF_FETCH_N + " files or " + Math.round(CF_FETCH_BYTES / 1073741824) + " GB go at once. Move smaller folders, or keep this one offline in Files first. Nothing was moved.");
+    }
+    return list.reduce(function (pr, e) {
+      return pr.then(function (why) { return why || Promise.resolve(V.fetch(e.path)).then(function () { return ""; }); });
+    }, Promise.resolve("")).catch(function () {
+      return "\"" + CF.show(path) + "\" is in the cloud only on this device and could not be downloaded now (is the device online and signed in to sync?). Nothing was moved.";
+    });
+  }
   function filesMove(c, a, apps) {
     a = a && typeof a === "object" ? a : {};
     return cfPrep(apps, true).then(function (x) {
       if (x.err) return cfErr(x.err);
       var CF = x.CF, f = CF.normPath(a.from), to = CF.normPath(a.to), why = CF.reach(f, x.folders) || CF.reach(to, x.folders);
       if (why) return cfErr(why);
-      return Promise.all([cfStat(x.fs, f), cfStat(x.fs, to)]).then(function (s) {
+      var v0 = "";                                   // G-S1: the version Claude saw (a big file's changes once it is local)
+      return cfStat(x.fs, f).then(function (st0) {
+        return (st0 && st0.cloud ? cfVer(x.fs, f).then(function (v) { v0 = v; }) : Promise.resolve()).then(function () { return cfFetchFor(CF, f, st0); });
+      }).then(function (why) {
+        return why ? [null, null, why] : Promise.all([cfStat(x.fs, f), cfStat(x.fs, to)]);
+      }).then(function (s) {
+        if (s[2]) return cfErr(s[2]);
         var nc = cfNoCloud(CF, s[0], f);
         if (nc) return cfErr(nc);
-        return (s[0] && !s[0].dir ? cfVer(x.fs, f) : Promise.resolve("")).then(function (v) {
+        return (v0 ? Promise.resolve(v0) : s[0] && !s[0].dir ? cfVer(x.fs, f) : Promise.resolve("")).then(function (v) {
           var r = CF.planMove(a, { st: s[0], v: v }, s[1], x.folders);
           if (!r.ok) return cfErr(r.err);
           var cards = [{ title: f.slice(f.lastIndexOf("/") + 1), rows: [{ f: "folder", b: CF.show(f), a: CF.show(to) }] }];

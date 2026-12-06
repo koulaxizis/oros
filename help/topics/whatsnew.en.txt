@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.89.01
+- **Claude opens files that are only in the cloud.** When Claude, through Gate, opens a Studio or Montage project or a picture for Photo Lab from an orOS Drive folder whose file is only in the cloud on this device, orOS now fetches it first instead of answering that the file is missing. Moving such a file in Claude's folders works too.
+
 ## Version 9.89.00
 - **One player bar for Music, Radio and Podcasts.** When the tab you look at has nothing of its own loaded, the bar at the bottom shows what plays in another tab (`Playing in Radio`, the station or episode), with play/pause, `Next` and `Stop`. Tap its name to go to that tab.
 - **One sleep timer.** When the sleep timer of Music, Radio or Podcasts runs out, the other two pause as well, so one timer stops whatever plays.

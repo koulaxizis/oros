@@ -2305,6 +2305,14 @@
   // neither ever holds a whole video in memory.
   var OROS_MIME = "application/x-oros-montage";
   var OROS_ACCEPT = ".orosmontage," + OROS_MIME;
+  // G-S1 (STUDIO-DAW): a file of an orOS Drive folder that is in the
+  // cloud only on this device, downloaded first (vault cloudBlob).
+  // → Promise<Blob | null>
+  function cloudBlob(path) {
+    var V = null;
+    try { V = window.parent && window.parent !== window ? window.parent.orosVault : null; } catch (e) { V = null; }
+    return V && typeof V.cloudBlob === "function" ? Promise.resolve(V.cloudBlob(path)) : Promise.resolve(null);
+  }
   function orosReady() { return !!(window.OrosBundle && window.MontagePackage); }
   function orosErrText(e) {
     var c = e && (e.code || e.message);
@@ -2672,8 +2680,11 @@
       var F = fsApi();
       if (!orosReady()) return Promise.resolve({ err: "error" });
       if (!F) return Promise.resolve({ err: "nodisk" });
+      var cloudErr = false;
       return Promise.resolve().then(function () { return F.read(path); }).then(function (b) { return b || null; }, function () { return null; }).then(function (b) {
-        if (!b) { showToast(t("err.fail")); return { err: "nofile" }; }
+        return b || cloudBlob(path).catch(function () { cloudErr = true; return null; });
+      }).then(function (b) {
+        if (!b) { showToast(t("err.fail")); return { err: cloudErr ? "cloud" : "nofile" }; }
         var bad = null;
         return openOros(readOrosFile(b).then(null, function (e) { bad = e && e.code === "newer" ? "newer" : "notbundle"; throw e; }), title).then(function (id) {
           return id && data.projects[id] ? { pid: id, name: data.projects[id].name } : { err: bad || "notbundle" };
