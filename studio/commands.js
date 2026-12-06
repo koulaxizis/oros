@@ -83,6 +83,9 @@
     rename: { kind: "doc", args: { title: { t: "str", max: S.MAX_NAME, req: 1 } } },
     // E1: a take lane's stretch into what the track plays
     comp: { kind: "doc", args: sel(TSEL, { take: i(1, S.MAX_TAKES), time: n(0, S.MAX_SEC), end: n(0, S.MAX_SEC), bars: { t: "str", max: 20 } }) },
+    // E4: the arranger: a section (a region) on every track at once
+    section: { kind: "doc", args: { region: { t: "str", max: 80, req: 1 }, act: { t: "enum", v: ["duplicate", "delete", "move", "copy"], req: 1 },
+      before: { t: "str", max: 80 } } },
     create: { kind: "new", args: { from: { t: "str", max: 500, req: 1 }, title: { t: "str", max: S.MAX_NAME } } },
     // GX-3: the project's mix as a file into out (nothing changes)
     // D10: stems (every track or folder its own file), tracks (only those, each its own file), dry (no effects), region
@@ -118,6 +121,7 @@
     "send: for the picked tracks a send to `to` (a track number, name or id): vol (dB), pan, pre on|off (before the fader), remove on (take it away); a send that would make a loop is refused",
     "fx: the picked tracks' effect chain (master on: the master's; ids: those audio clips' take effects, at most " + S.MAX_TAKE_FX + "): add (an effect id as read_in_app shows, e.g. channel_utility, at most " + S.MAX_FX + " a chain) at to_slot (1 = the top, default the end), or change slot (its number in the chain): remove on, on on|off (bypass), wet (0-100 %), params (slider numbers = values in the effect's own units, e.g. \"1=-6, 3=0.5\"); (E3) sidechain (a track that is the key, \"none\" to clear), keyfollow (\"<slider>:<depth %>[:<attack ms>:<release ms>]\": the key's level moves that slider, depth -100..100 of its range, e.g. \"1:-40\" ducks slider 1; \"off\"), parallel on|off (runs beside the effect before it: same input, outputs added; audio effects only); with add, on, wet and params apply to the new effect",
     "comp: (E1) from the picked tracks' take lane `take` (its number in the outline's takes, from the top) the stretch time..end (seconds) or bars (\"5-8\"), or the whole take without them, goes into what the track plays (the track's clips there are cut and the take's piece put in, with short crossfades); the take lanes stay as they are",
+    "section: (E4) the arranger: region (a region's name or number from the outline's regions) is a section of the song; act duplicate (a copy right after it), delete (taken out with its music, the song closes up), move or copy with before (another region's name or number, or end): every track's clips, take lanes and automation, the tempo changes and the regions move together",
     "auto: an automation lane of the picked tracks: lane vol | pan | fx:<slot>:<slider> (that effect's slider); points \"seconds=value, …\" (or \"b<bar>=value\" for the start of a bar; vol in dB, pan -100..100, a slider in its units) replace the lane's points; clear on removes the lane; on on|off switches it; at most " + S.MAX_LANES + " lanes and " + S.MAX_PTS + " points"
   ].join("\n") + "\nA project that is a part of an audiobook (opening, chapter or closing credits) is named \"<book> · <part>\" and its outline carries `book` (the book, the part's place, the other parts, the requirements ACX or Storytel, whether it is normalised); the same commands work on it. Checking, normalising and exporting a book are done in Studio's Books window, not by commands.";
 
@@ -174,6 +178,7 @@
     if (st.op === "fx" && given(st.add) && st.remove === "on") return { err: "fx: add and remove are two commands" };
     if (st.op === "fx" && typeof st.params === "string" && st.params !== "" && !PARAMS_RX.test(st.params)) return { err: "fx: params must be like \"1=-6, 3=0.5\"" };
     if (st.op === "fx" && given(st.keyfollow) && st.keyfollow !== "off" && !FOLLOW_RX.test(st.keyfollow)) return { err: "fx: keyfollow must be like \"1:-40\" or \"1:-40:5:150\" (slider:depth[:attack:release]) or off" };
+    if (st.op === "section" && (st.act === "move" || st.act === "copy") && !given(st.before)) return { err: "section: move and copy need before (a region or end)" };
     if (st.op === "fx" && given(st.sidechain) && st.master === "on") return { err: "fx: the master has no sidechain" };
     if (st.op === "auto" && !LANE_RX.test(st.lane)) return { err: "auto: lane must be vol, pan or fx:<slot>:<slider>" };
     if (st.op === "auto" && !given(st.points) && !st.clear && !st.on) return { err: "auto: give points, clear or on" };
@@ -458,6 +463,31 @@
         }
         if (nt && JSON.stringify(nt) !== JSON.stringify(cur)) put(w, "tracks", nt, now);
       });
+      return done();
+    }
+    if (st.op === "section") {                                     // E4
+      var rs = p.rg || [], rq = regionOf(rs, st.region);
+      if (!rq) { note(env, "noRegion"); return 0; }
+      var op = { k: { duplicate: "dup", delete: "del", move: "move", copy: "copy" }[st.act], a: rq.a, b: rq.b };
+      if (op.k === "move" || op.k === "copy") {
+        if (norm(st.before) === "end") op.to = Math.max(S.projectEnd(S.ofProject(w.data, "clips", w.pid)), rs.reduce(function (m, q) { return Math.max(m, q.b); }, 0));
+        else { var bq = regionOf(rs, st.before); if (!bq) { note(env, "noRegion"); return 0; } op.to = bq.a; }
+      }
+      var song = { clips: S.ofProject(w.data, "clips", w.pid), lanes: {}, tm: p.tm && p.tm.length > 1 ? p.tm : null, rg: rs,
+                   mk: Array.isArray(p.mk) ? p.mk.filter(function (m) { return m && isFinite(m.t); }) : [], loop: p.loop };
+      tracksOf(w).forEach(function (tr) { if (tr.auto && tr.auto.length) song.lanes[tr.id] = tr.auto; });
+      var nx = S.arrange(song, op, function () { return fresh("c"); });
+      if (!nx) { note(env, "noMove"); return 0; }
+      if (nx.clips.length > S.MAX_CLIPS) { note(env, "maxClips"); return 0; }
+      var was = {}, keep = {};
+      song.clips.forEach(function (c) { was[c.id] = JSON.stringify(c); });
+      nx.clips.forEach(function (c) { keep[c.id] = 1; if (was[c.id] !== JSON.stringify(c)) { var x = S.normClip(c); if (x) put(w, "clips", x, now); } });
+      song.clips.forEach(function (c) { if (!keep[c.id]) del(w, "clips", c.id, now); });
+      Object.keys(nx.lanes).forEach(function (tid) { put(w, "tracks", S.normTrack(Object.assign({}, S.find(w.data, "tracks", tid), { auto: nx.lanes[tid] })), now); });
+      var np = Object.assign({}, p, { rg: nx.rg, loop: nx.loop });
+      if (song.mk.length) np.mk = nx.mk;
+      if (song.tm) { if (nx.tm && nx.tm.length > 1) np.tm = nx.tm; else delete np.tm; if (nx.tm && nx.tm.length) { np.bpm = nx.tm[0].bpm; if (nx.tm[0].sig) np.sig = nx.tm[0].sig; } }
+      put(w, "projects", S.normProject(np), now);
       return done();
     }
     if (st.op === "comp") {                                        // E1
@@ -804,6 +834,13 @@
   // D10: what an export step makes: tracks (ids, each its own file) or null
   // for the mix, the region ({ a, b, n }) or null, dry; err when the region
   // or the tracks are not there.
+  // a region by number (1 = the first) or name
+  function regionOf(rs, q) {
+    q = String(q || "").trim();
+    var k = /^\d+$/.test(q) ? rs[parseInt(q, 10) - 1] : null;
+    if (!k) rs.forEach(function (x) { if (!k && norm(x.n) === norm(q)) k = x; });
+    return k || null;
+  }
   function exportPlan(dat, pid, st) {
     var p = S.find(dat, "projects", pid);
     if (!p) return { err: "noProject" };
@@ -813,8 +850,7 @@
       if (!out.tracks.length) return { err: "noTrack" };
     }
     if (given(st.region)) {
-      var rs = p.rg || [], q = String(st.region).trim(), k = /^\d+$/.test(q) ? rs[parseInt(q, 10) - 1] : null;
-      if (!k) rs.forEach(function (x) { if (!k && norm(x.n) === norm(q)) k = x; });
+      var k = regionOf(p.rg || [], st.region);
       if (!k) return { err: "noRegion" };
       out.region = k;
     }

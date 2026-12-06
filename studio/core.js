@@ -1478,6 +1478,164 @@
     });
     return Object.keys(out).map(function (k) { return out[k]; });
   }
+  // ---------- Arranger (STUDIO-DAW E4) ----------
+  // A section is a region (proj.rg). Moving, copying, duplicating or
+  // deleting a section works on the whole song at once: every track's
+  // clips (take lanes too), automation, tempo changes, regions, markers
+  // and the loop. Times are seconds; what lies after the place where a
+  // section goes in moves later by its length, what lies after a section
+  // that goes moves earlier (the gap closes).
+  // song: { clips, lanes: { <track id>: [lane] }, tm (proj.tm or null),
+  //         rg, mk (podcast markers), loop }
+  function mapCut(t, a, b) { return t <= a ? t : t >= b ? round(t - (b - a), 6) : a; }
+  function mapGap(t, at, len) { return t < at - 1e-9 ? t : round(t + len, 6); }
+  function stepAt(list, t) { var v = list[0]; list.forEach(function (q) { if (q.t <= t + 1e-9) v = q; }); return v; }
+  // tempo changes without a repeat of the one before them (the first, at 0, stays)
+  function tidyTempos(list) {
+    var out = [];
+    list.slice().sort(function (x, y) { return x.t - y.t; }).forEach(function (q) {
+      var p = out[out.length - 1];
+      if (p && Math.abs(p.t - q.t) < 1e-6) { out[out.length - 1] = q; return; }
+      if (p && p.bpm === q.bpm && (p.sig || 0) === (q.sig || 0)) return;
+      out.push(q);
+    });
+    return out;
+  }
+  function tmStart(tm) { return tm && tm.length ? tm : null; }
+  // the whole song with a..b taken out
+  function cutSong(song, a, b, newId) {
+    var len = b - a, cut = cutRange(song.clips, a, b, newId), byId = {}, gone = {};
+    cut.put.forEach(function (c) { byId[c.id] = c; });
+    cut.del.forEach(function (id) { gone[id] = true; });
+    var clips = [];
+    song.clips.forEach(function (c) { if (!gone[c.id] && !byId[c.id]) clips.push(c); });
+    Object.keys(byId).forEach(function (k) { clips.push(byId[k]); });
+    clips = clips.map(function (c) { return c.at >= b - 1e-6 ? Object.assign({}, c, { at: round(Math.max(a, c.at - len), 6) }) : c; });
+    var lanes = {};
+    Object.keys(song.lanes).forEach(function (tid) {
+      lanes[tid] = song.lanes[tid].map(function (l) {
+        var p = l.p, va = autoValueAt(p, a), vb = autoValueAt(p, b), atB = p.filter(function (q) { return Math.abs(q[0] - b) < 1e-9; });
+        var out = p.filter(function (q) { return q[0] < a - 1e-9; }).concat([[a, va]]);
+        if (!atB.length) out.push([a, vb]);
+        p.filter(function (q) { return q[0] >= b - 1e-9; }).forEach(function (q) { var n = q.slice(); n[0] = round(Math.max(a, q[0] - len), 4); out.push(n); });
+        return Object.assign({}, l, { p: out });
+      });
+    });
+    var tm = null, T = tmStart(song.tm);
+    if (T) {
+      var sb = stepAt(T, b), t2 = T.filter(function (q) { return q.t < a - 1e-9 || q.t === 0; });
+      if (a > 0) t2.push(Object.assign({}, sb, { t: a }));
+      else t2 = [Object.assign({}, sb, { t: 0 })];
+      T.forEach(function (q) { if (q.t > b + 1e-9) t2.push(Object.assign({}, q, { t: round(q.t - len, 6) })); });
+      tm = tidyTempos(t2);
+    }
+    var rg = [];
+    song.rg.forEach(function (q) { var x = mapCut(q.a, a, b), y = mapCut(q.b, a, b); if (y - x >= MIN_LEN) rg.push(Object.assign({}, q, { a: x, b: y })); });
+    var mk = song.mk.filter(function (m) { return !(m.t > a + 1e-9 && m.t < b - 1e-9); }).map(function (m) { return Object.assign({}, m, { t: mapCut(m.t, a, b) }); });
+    var lp = song.loop, la = mapCut(lp.a, a, b), lb = mapCut(lp.b, a, b);
+    return { clips: clips, lanes: lanes, tm: tm, rg: rg, mk: mk, loop: { on: lp.on && lb - la >= MIN_LEN, a: la, b: lb } };
+  }
+  // what a..b holds, ready to go in at `to`: clips (new ids, cut to the
+  // range), each lane's points (with its values at both ends), tempo changes
+  // (the one in force at a first), regions that lie inside
+  function songPiece(song, a, b, to, newId) {
+    var d = to - a, clips = [];
+    song.clips.forEach(function (c) {
+      var e = clipEnd(c);
+      if (c.at >= b - MIN_LEN || e <= a + MIN_LEN) return;
+      var n = Object.assign({}, c);
+      if (n.at < a) n = trimStart(n, a, 0);
+      if (clipEnd(n) > b) n = trimEnd(n, b, 0);
+      if (c.at < a - 1e-9) n.fi = 0;
+      if (e > b + 1e-9) n.fo = 0;
+      n.id = newId(); delete n.grp;
+      n.at = round(n.at + d, 6);
+      clips.push(n);
+    });
+    var lanes = {};
+    Object.keys(song.lanes).forEach(function (tid) {
+      lanes[tid] = {};
+      song.lanes[tid].forEach(function (l) {
+        var p = l.p, out = [], atA = p.filter(function (q) { return Math.abs(q[0] - a) < 1e-9; });
+        if (!atA.length) out.push([a, autoValueAt(p, a)]);
+        p.forEach(function (q) { if (q[0] >= a - 1e-9 && q[0] < b - 1e-9) out.push(q.slice()); });
+        out.push([b, autoValueAt(p, b - 1e-6)]);
+        lanes[tid][l.k] = out.map(function (q) { var n = q.slice(); n[0] = round(n[0] + d, 4); return n; });
+      });
+    });
+    var T = tmStart(song.tm), tm = null;
+    if (T) {
+      tm = [Object.assign({}, stepAt(T, a), { t: round(to, 6) })];
+      T.forEach(function (q) { if (q.t > a + 1e-9 && q.t < b - 1e-9) tm.push(Object.assign({}, q, { t: round(q.t + d, 6) })); });
+    }
+    var rg = song.rg.filter(function (q) { return q.a >= a - 1e-6 && q.b <= b + 1e-6; }).map(function (q) { return Object.assign({}, q, { a: round(q.a + d, 6), b: round(q.b + d, 6) }); });
+    return { len: b - a, clips: clips, lanes: lanes, tm: tm, rg: rg };
+  }
+  // the song opened at `at` by the piece's length, the piece in the gap
+  function insertPiece(song, at, pc, newId) {
+    var len = pc.len, clips = [];
+    song.clips.forEach(function (c) {
+      var e = clipEnd(c);
+      if (c.at < at - 1e-9 && e > at + 1e-9) {                     // across the place: split, the right part moves
+        var two = splitClip(c, at, newId());
+        if (two) { clips.push(two[0]); clips.push(Object.assign({}, two[1], { at: round(two[1].at + len, 6) })); return; }
+        if (at - c.at < e - at) { clips.push(Object.assign({}, c, { at: round(c.at + len, 6) })); return; }
+        clips.push(c); return;
+      }
+      clips.push(c.at >= at - 1e-9 ? Object.assign({}, c, { at: round(c.at + len, 6) }) : c);
+    });
+    clips = clips.concat(pc.clips);
+    var lanes = {};
+    Object.keys(song.lanes).forEach(function (tid) {
+      lanes[tid] = song.lanes[tid].map(function (l) {
+        var p = l.p, v = autoValueAt(p, at), mid = (pc.lanes[tid] || {})[l.k] || [[at, v], [at + len, v]];
+        var out = p.filter(function (q) { return q[0] < at - 1e-9; }).concat([[at, v]], mid, [[round(at + len, 4), v]]);
+        p.filter(function (q) { return q[0] >= at - 1e-9; }).forEach(function (q) { var n = q.slice(); n[0] = round(q[0] + len, 4); out.push(n); });
+        return Object.assign({}, l, { p: out });
+      });
+    });
+    var T = tmStart(song.tm), tm = T;
+    if (T || pc.tm) {
+      var base = T || [pc.tm[0]], s0 = stepAt(base, at);
+      var t2 = base.filter(function (q) { return q.t < at - 1e-9; });
+      t2 = t2.concat(pc.tm || [Object.assign({}, s0, { t: at })]);
+      var after = base.filter(function (q) { return q.t >= at - 1e-9; }).map(function (q) { return Object.assign({}, q, { t: round(q.t + len, 6) }); });
+      if (!after.length || Math.abs(after[0].t - (at + len)) > 1e-6) after.unshift(Object.assign({}, s0, { t: round(at + len, 6) }));
+      tm = tidyTempos(t2.concat(after));
+    }
+    var rg = song.rg.map(function (q) {
+      return Object.assign({}, q, { a: mapGap(q.a, at, len), b: q.b <= at + 1e-9 ? q.b : round(q.b + len, 6) });
+    }).concat(pc.rg);
+    var mk = song.mk.map(function (m) { return Object.assign({}, m, { t: mapGap(m.t, at, len) }); });
+    var lp = song.loop;
+    return { clips: clips, lanes: lanes, tm: tm, rg: rg, mk: mk, loop: { on: lp.on, a: mapGap(lp.a, at, len), b: lp.b <= at + 1e-9 ? lp.b : round(lp.b + len, 6) } };
+  }
+  // op: { k: "dup" | "del" | "move" | "copy", a, b, to } (to for move and
+  // copy: a time not inside a..b). Returns the new song, or null.
+  function arrange(song, op, newId) {
+    var a = op.a, b = op.b;
+    if (!(b - a >= MIN_LEN) || a < 0) return null;
+    if (op.k === "del") return cutSong(song, a, b, newId);
+    if (op.k === "dup") return insertPiece(song, b, songPiece(song, a, b, b, newId), newId);
+    var to = op.to;
+    if (!(to >= 0) || (to > a + 1e-6 && to < b - 1e-6)) return null;
+    if (op.k === "copy") return insertPiece(song, to, songPiece(song, a, b, to, newId), newId);
+    if (op.k === "move") {
+      if (Math.abs(to - a) < 1e-6 || Math.abs(to - b) < 1e-6) return null;      // already there
+      var at = to >= b ? round(to - (b - a), 6) : to;
+      var pc = songPiece(song, a, b, at, newId);
+      return insertPiece(cutSong(song, a, b, newId), at, pc, newId);
+    }
+    return null;
+  }
+  // where a section can go: the starts of the others and the song's end
+  function sectionSlots(rg, end) {
+    var out = [];
+    rg.forEach(function (q, i) { out.push({ t: q.a, i: i }); });
+    out.push({ t: Math.max(end, rg.reduce(function (m, q) { return Math.max(m, q.b); }, 0)), i: -1 });
+    return out;
+  }
+
   // Ripple: the clips that start at or after `from` move `d` seconds
   // earlier (never before `from`). Returns the moved copies.
   function ripple(list, from, d) {
@@ -1823,7 +1981,7 @@
     sliderFromPos: sliderFromPos, sliderToPos: sliderToPos, sliderStep: sliderStep, fxValue: fxValue, fxFilePath: fxFilePath,
     MAX_LANES: MAX_LANES, MAX_PTS: MAX_PTS, laneRange: laneRange, fxLaneKey: fxLaneKey, laneFx: laneFx,
     normAuto: normAuto, autoValueAt: autoValueAt, autoEvents: autoEvents, activeLane: activeLane, setLane: setLane,
-    keysOf: keysOf, keyLoops: keyLoops, keyPlan: keyPlan, fxGroups: fxGroups, groupLatency: groupLatency, KM_ATTACK: KM_ATTACK, KM_RELEASE: KM_RELEASE,
+    keysOf: keysOf, keyLoops: keyLoops, keyPlan: keyPlan, fxGroups: fxGroups, groupLatency: groupLatency, arrange: arrange, sectionSlots: sectionSlots, KM_ATTACK: KM_ATTACK, KM_RELEASE: KM_RELEASE,
     MAX_NOTES: MAX_NOTES, MIN_NOTE: MIN_NOTE, INST_RE: INST_RE, SMP_RE: SMP_RE, cmpNote: cmpNote, normNotes: normNotes,
     isMidi: isMidi, retimeClip: retimeClip, followsTempo: followsTempo, clipNotes: clipNotes, toRtttl: toRtttl,
     LICENCES: LICENCES, normLic: normLic, credits: credits, STEMS: STEMS, normSt: normSt,

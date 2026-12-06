@@ -286,6 +286,11 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - Regions are named stretches of the song, drawn under the ruler's bar numbers: `Add the loop range as a region` keeps the loop range (or four bars from the playhead). `Loop` plays a region round, and `Export…` exports only that stretch.
 - `Stems…` in Export makes each picked track or folder its own WAV file, all the same length, into Files (Studio/Stems, a folder named after the song and the date). `With effects` plays each one through its folders and the master, as in the mix (sends go to their own stems); `Without effects` keeps only the instruments. The Assistant can export stems, single tracks and regions too.
 
+## Arranger
+- Every region is also a section of the song (intro, verse, chorus…). Drag a region on the ruler to move the whole section with every track: clips, take lanes, automation and tempo changes go together, and the song opens up where it goes and closes up where it was. Hold Ctrl while you drag to copy it instead. It snaps to the start of another section or the song's end when near one, else to the grid.
+- In `Tempo changes and regions` each region also has `Duplicate` (a copy right after it), `Move to…` (before another region or at the end) and `Delete with its music` (the song closes up). One Undo takes each of them back.
+- A clip across a section's edge is cut there; the copies start and end without fades at the cut. The Assistant can do the same with a region's name or number.
+
 ## Keyboard shortcuts
 - [[Space]] play and pause, [[R]] record, [[L]] loop, [[K]] click, [[M]] marker at the playhead, [[Home]] back to the start. [[Space]] also plays while the effects window is open.
 - [[S]] split, [[D]] duplicate, [[Delete]] delete the selected clip, [[E]] or [[Enter]] edit the notes of a MIDI clip, [[Esc]] deselect.

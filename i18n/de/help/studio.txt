@@ -286,6 +286,11 @@ Ein Buch ist eine Reihe von Kapiteln, und jedes Kapitel ist ein gewöhnliches St
 - Bereiche sind benannte Abschnitte des Songs, unter den Taktzahlen des Lineals gezeichnet: `Schleifenbereich als Bereich hinzufügen` behält den Schleifenbereich (oder vier Takte ab der Abspielposition). `Schleife` spielt einen Bereich im Kreis, und `Exportieren…` exportiert nur diesen Abschnitt.
 - `Stems…` im Export macht aus jeder gewählten Spur oder jedem Ordner eine eigene WAV-Datei, alle gleich lang, in Dateien (Studio/Stems, ein Ordner mit dem Namen des Songs und dem Datum). `Mit Effekten` spielt jede durch ihre Ordner und den Master, wie im Mix (Sends gehen in ihre eigenen Stems); `Ohne Effekte` behält nur die Instrumente. Auch der Assistent kann Stems, einzelne Spuren und Bereiche exportieren.
 
+## Arranger
+- Jeder Bereich ist auch ein Abschnitt des Songs (Intro, Strophe, Refrain…). Ziehe einen Bereich auf dem Lineal, um den ganzen Abschnitt mit allen Spuren zu verschieben: Clips, Take-Spuren, Automation und Tempowechsel gehen mit, und der Song öffnet sich dort, wo er hinkommt, und schließt die Lücke, wo er war. Halte beim Ziehen Strg gedrückt, um ihn stattdessen zu kopieren. Er rastet am Anfang eines anderen Abschnitts oder am Songende ein, wenn er nahe ist, sonst am Raster.
+- In `Tempowechsel und Bereiche` hat jeder Bereich außerdem `Duplizieren` (eine Kopie direkt danach), `Verschieben nach…` (vor einen anderen Bereich oder ans Ende) und `Mit seiner Musik löschen` (der Song schließt die Lücke). Ein Rückgängig nimmt jeden Schritt zurück.
+- Ein Clip über der Grenze eines Abschnitts wird dort geschnitten; die Kopien beginnen und enden am Schnitt ohne Blende. Der Assistent kann dasselbe mit dem Namen oder der Nummer eines Bereichs.
+
 ## Tastenkürzel
 - [[Space]] Abspielen und Pause, [[R]] Aufnahme, [[L]] Loop, [[K]] Klick, [[M]] Marker an der Abspielposition, [[Home]] zurück zum Anfang. [[Space]] spielt auch bei offenem Effektfenster.
 - [[S]] Teilen, [[D]] Duplizieren, [[Delete]] ausgewählten Clip löschen, [[E]] oder [[Enter]] Noten eines MIDI-Clips bearbeiten, [[Esc]] Auswahl aufheben.

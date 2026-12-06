@@ -102,7 +102,10 @@
       "bl.live": "Plays live through orOS Bridge: what you change in its window is heard about a third of a second later. Export renders it the same way.", "bl.hint": "Plays live through orOS Bridge on this computer while the song plays and on Export. Without the bridge it is skipped and the rest of the chain plays.", "bl.second": "Only the first plugin of this computer in a chain plays live; this one is skipped.", "bl.added": "{name} is in the track's effects and plays live through orOS Bridge.", "bl.frozen": "This is a frozen track: add the plugin to the track it was frozen from.", "bl.instAudio": "An instrument plugin plays the notes of an instrument track.", "bl.failed": "{name} stopped answering. The song goes on without it; press Play again to try once more.", "bl.pair": "Pair orOS Bridge first (a track's ⋮ › Plugin on this computer): {name} is skipped until then.", "bl.off": "orOS Bridge is not running on this computer: {name} is skipped.", "bl.offExport": "orOS Bridge is not running: the export skips the plugins of this computer.", "bl.preparing": "Preparing the plugins of this computer…", "br.live": "Add to the effects (live)", "fx.brCat": "orOS Bridge", "fx.brWin": "Window",
       "tl.show": "Take lanes ({n})", "tl.n": "Take {n}", "tl.useAll": "Use all of take {n}", "tl.del": "Delete take {n}", "tl.lane": "Take {n} of {name}: drag across it to use that stretch, click a clip to use all of it", "tl.clip": "Take {a} – {b}: Enter uses it", "tl.comped": "Take {n} plays from {a} to {b}", "tl.deleted": "Take deleted", "tl.rounds": "{n} takes on {name}: the last plays, the others wait in the take lanes", "tl.full": "A track holds {n} take lanes: the first rounds were left out",
       "sf.import": "Import SoundFont (.sf2)", "sf.title": "Import a SoundFont", "sf.preset": "Instrument", "sf.go": "Import", "sf.kit": "Kit", "sf.bank": "bank {n}", "sf.count": "{n} instruments", "sf.notSf2": "This is not a SoundFont (.sf2) file", "smk.btn": "Make an instrument", "smk.none": "Select one or more audio clips whose sound is here", "smk.one": "sampler", "smk.kit": "kit", "smk.busy": "Making the instrument…", "smk.doneOne": "{name} plays on a new track, across the keys from {note}", "smk.doneKit": "{name} plays on a new track: {n} sounds on the keys from C2 up",
-      "rg.sec": "Regions", "rg.add": "Add the loop range as a region", "rg.none": "No regions yet. Drag a loop range on the ruler and add it here (without one, the four bars from the playhead).", "rg.name": "Region name", "rg.def": "Region {n}", "rg.loop": "Loop", "rg.export": "Export…", "rg.rm": "Remove this region", "rg.dup": "That region is there already.", "export.region": "The region «{n}»: {a} to {b}.",
+      "rg.sec": "Regions", "rg.add": "Add the loop range as a region", "rg.none": "No regions yet. Drag a loop range on the ruler and add it here (without one, the four bars from the playhead).", "rg.name": "Region name", "rg.def": "Region {n}", "rg.loop": "Loop", "rg.export": "Export…", "rg.rm": "Remove this region", "rg.dup": "That region is there already.",
+      "ar.dup": "Duplicate", "ar.del": "Delete with its music", "ar.moveTo": "Move to…", "ar.before": "Before «{n}»", "ar.end": "At the end",
+      "ar.dupDone": "«{n}» was duplicated on every track.", "ar.delDone": "«{n}» was deleted and the song closed up.", "ar.moveDone": "«{n}» moved, with every track.",
+      "ar.copyDone": "«{n}» was copied, with every track.", "ar.dragHint": "drag to move the section with every track, Ctrl+drag to copy it", "export.region": "The region «{n}»: {a} to {b}.",
       "st.btn": "Stems…", "st.title": "Stems", "st.hint": "Each picked track or folder as its own file, all the same length, so they line up from the same start. With effects each plays through its folders and the master, as in the mix; sends go to their own stems.", "st.fxLbl": "Effects", "st.fx": "With effects", "st.dry": "Without effects", "st.go": "Export the stems", "st.fmt": "WAV, {bits}-bit, {rate} kHz (as in Export).", "st.busy": "Stem {i} of {n}…", "st.done": "{n} stems saved in Files: {path}", "st.none": "Pick at least one track.", "st.long": "Stems are made for songs up to an hour long.",
       "mx.title": "Mixer", "mx.dock": "Under the tracks", "mx.full": "Full window", "mx.out": "Plays to", "mx.folder": "Folder", "mx.folderL": "Folder (other tracks can play into it)",
       "mx.noMove": "That effect cannot move there (MIDI effects, the instrument and audio effects keep their order)",
@@ -512,7 +515,10 @@
       "bl.live": "Παίζει ζωντανά μέσω του orOS Bridge: ό,τι αλλάζεις στο παράθυρό του ακούγεται περίπου ένα τρίτο του δευτερολέπτου αργότερα. Η Εξαγωγή το περνά με τον ίδιο τρόπο.", "bl.hint": "Παίζει ζωντανά μέσω του orOS Bridge σε αυτόν τον υπολογιστή όσο παίζει το τραγούδι και στην Εξαγωγή. Χωρίς το bridge παραλείπεται και παίζει η υπόλοιπη αλυσίδα.", "bl.second": "Μόνο το πρώτο plugin αυτού του υπολογιστή σε μια αλυσίδα παίζει ζωντανά· αυτό παραλείπεται.", "bl.added": "Το {name} μπήκε στα εφέ του καναλιού και παίζει ζωντανά μέσω του orOS Bridge.", "bl.frozen": "Αυτό είναι παγωμένο κανάλι: πρόσθεσε το plugin στο κανάλι από το οποίο πάγωσε.", "bl.instAudio": "Ένα plugin οργάνου παίζει τις νότες ενός καναλιού οργάνου.", "bl.failed": "Το {name} σταμάτησε να απαντά. Το τραγούδι συνεχίζει χωρίς αυτό· πάτα ξανά Αναπαραγωγή για να ξαναδοκιμάσεις.", "bl.pair": "Σύνδεσε πρώτα το orOS Bridge (⋮ ενός καναλιού › Plugin σε αυτόν τον υπολογιστή): ως τότε το {name} παραλείπεται.", "bl.off": "Το orOS Bridge δεν τρέχει σε αυτόν τον υπολογιστή: το {name} παραλείπεται.", "bl.offExport": "Το orOS Bridge δεν τρέχει: η εξαγωγή παραλείπει τα plugins αυτού του υπολογιστή.", "bl.preparing": "Ετοιμάζονται τα plugins αυτού του υπολογιστή…", "br.live": "Πρόσθεσε στα εφέ (ζωντανά)", "fx.brCat": "orOS Bridge", "fx.brWin": "Παράθυρο",
       "tl.show": "Λωρίδες λήψεων ({n})", "tl.n": "Λήψη {n}", "tl.useAll": "Όλη η λήψη {n}", "tl.del": "Διαγραφή λήψης {n}", "tl.lane": "Λήψη {n} του {name}: σύρε πάνω της για να μπει εκείνο το κομμάτι, πάτησε ένα clip για να μπει όλο", "tl.clip": "Λήψη {a} – {b}: το Enter τη βάζει", "tl.comped": "Η λήψη {n} παίζει από {a} έως {b}", "tl.deleted": "Η λήψη διαγράφηκε", "tl.rounds": "{n} λήψεις στο {name}: παίζει η τελευταία, οι άλλες περιμένουν στις λωρίδες λήψεων", "tl.full": "Ένα κανάλι χωρά {n} λωρίδες λήψεων: οι πρώτοι γύροι έμειναν έξω",
       "sf.import": "Εισαγωγή SoundFont (.sf2)", "sf.title": "Εισαγωγή SoundFont", "sf.preset": "Όργανο", "sf.go": "Εισαγωγή", "sf.kit": "Κιτ", "sf.bank": "τράπεζα {n}", "sf.count": "{n} όργανα", "sf.notSf2": "Αυτό δεν είναι αρχείο SoundFont (.sf2)", "smk.btn": "Φτιάξε όργανο", "smk.none": "Διάλεξε ένα ή περισσότερα clips ήχου που ο ήχος τους είναι εδώ", "smk.one": "sampler", "smk.kit": "κιτ", "smk.busy": "Φτιάχνεται το όργανο…", "smk.doneOne": "Το {name} παίζει σε νέο κανάλι, σε όλα τα πλήκτρα από το {note}", "smk.doneKit": "Το {name} παίζει σε νέο κανάλι: {n} ήχοι στα πλήκτρα από το C2 και πάνω",
-      "rg.sec": "Περιοχές", "rg.add": "Πρόσθεσε το εύρος του loop ως περιοχή", "rg.none": "Δεν υπάρχουν ακόμη περιοχές. Σύρε ένα εύρος loop στον χάρακα και πρόσθεσέ το εδώ (χωρίς αυτό, τα τέσσερα μέτρα από τη θέση αναπαραγωγής).", "rg.name": "Όνομα περιοχής", "rg.def": "Περιοχή {n}", "rg.loop": "Loop", "rg.export": "Εξαγωγή…", "rg.rm": "Αφαίρεσε αυτή την περιοχή", "rg.dup": "Αυτή η περιοχή υπάρχει ήδη.", "export.region": "Η περιοχή «{n}»: από {a} έως {b}.",
+      "rg.sec": "Περιοχές", "rg.add": "Πρόσθεσε το εύρος του loop ως περιοχή", "rg.none": "Δεν υπάρχουν ακόμη περιοχές. Σύρε ένα εύρος loop στον χάρακα και πρόσθεσέ το εδώ (χωρίς αυτό, τα τέσσερα μέτρα από τη θέση αναπαραγωγής).", "rg.name": "Όνομα περιοχής", "rg.def": "Περιοχή {n}", "rg.loop": "Loop", "rg.export": "Εξαγωγή…", "rg.rm": "Αφαίρεσε αυτή την περιοχή", "rg.dup": "Αυτή η περιοχή υπάρχει ήδη.",
+      "ar.dup": "Διπλασιασμός", "ar.del": "Διαγραφή μαζί με τη μουσική", "ar.moveTo": "Μετακίνηση σε…", "ar.before": "Πριν από «{n}»", "ar.end": "Στο τέλος",
+      "ar.dupDone": "Το «{n}» διπλασιάστηκε σε όλα τα κανάλια.", "ar.delDone": "Το «{n}» διαγράφηκε και το τραγούδι έκλεισε το κενό.", "ar.moveDone": "Το «{n}» μετακινήθηκε μαζί με όλα τα κανάλια.",
+      "ar.copyDone": "Το «{n}» αντιγράφηκε μαζί με όλα τα κανάλια.", "ar.dragHint": "σύρε για να μετακινήσεις το τμήμα με όλα τα κανάλια, Ctrl+σύρσιμο για αντιγραφή", "export.region": "Η περιοχή «{n}»: από {a} έως {b}.",
       "st.btn": "Stems…", "st.title": "Stems", "st.hint": "Κάθε επιλεγμένο κανάλι ή φάκελος σε δικό του αρχείο, όλα στο ίδιο μήκος, ώστε να ταιριάζουν από την ίδια αρχή. Με εφέ το καθένα παίζει μέσα από τους φακέλους του και το master, όπως στη μίξη· τα sends πάνε στα δικά τους stems.", "st.fxLbl": "Εφέ", "st.fx": "Με εφέ", "st.dry": "Χωρίς εφέ", "st.go": "Εξαγωγή των stems", "st.fmt": "WAV, {bits}-bit, {rate} kHz (όπως στην Εξαγωγή).", "st.busy": "Stem {i} από {n}…", "st.done": "{n} stems αποθηκεύτηκαν στα Αρχεία: {path}", "st.none": "Διάλεξε τουλάχιστον ένα κανάλι.", "st.long": "Τα stems γίνονται για τραγούδια έως μία ώρα.",
       "mx.title": "Κονσόλα μίξης", "mx.dock": "Κάτω από τα κανάλια", "mx.full": "Όλο το παράθυρο", "mx.out": "Παίζει προς", "mx.folder": "Φάκελος", "mx.folderL": "Φάκελος (άλλα κανάλια παίζουν μέσα του)",
       "mx.noMove": "Αυτό το εφέ δεν μπορεί να πάει εκεί (τα εφέ MIDI, το όργανο και τα εφέ ήχου κρατούν τη σειρά τους)",
@@ -1975,11 +1981,17 @@
       r.appendChild(f);
     });
     (proj && proj.rg ? proj.rg : []).forEach(function (q, i) {      // D10: regions
-      var g = el("span", "rgn", regionName(q, i));
+      var g = el("span", "rgn" + (rdrag && rdrag.sec === i ? " drag" : ""), regionName(q, i));
       g.style.left = (q.a * z) + "px";
       g.style.width = Math.max(2, (q.b - q.a) * z) + "px";
-      g.title = regionName(q, i) + ": " + C.fmtTime(q.a) + " – " + C.fmtTime(q.b);
+      g.title = regionName(q, i) + ": " + C.fmtTime(q.a) + " – " + C.fmtTime(q.b) + " · " + t("ar.dragHint");
+      g.setAttribute("data-i", String(i));
       r.appendChild(g);
+      if (rdrag && rdrag.sec === i && rdrag.to != null) {       // E4: where the dragged section goes
+        var gh = el("span", "rgn-to");
+        gh.style.left = (rdrag.to * z) + "px";
+        r.appendChild(gh);
+      }
     });
     // markers (chapters of a podcast episode), wave P1
     var PD = window.StudioPodcast;
@@ -2646,6 +2658,14 @@
   function onRulerDown(e) {
     if (e.button !== 0) return;
     e.preventDefault();
+    var rg = e.target.closest && e.target.closest(".rgn");
+    if (rg && proj && proj.rg && proj.rg[+rg.getAttribute("data-i")]) {       // E4: drag a section
+      var q = proj.rg[+rg.getAttribute("data-i")];
+      rdrag = { x0: e.clientX, sec: +rg.getAttribute("data-i"), grab: secAt(e.clientX) - q.a, q: q, moved: false, pid: e.pointerId, to: null,
+                copy: e.ctrlKey || e.metaKey || e.altKey };
+      try { $("ruler").setPointerCapture(e.pointerId); } catch (err) {}
+      return;
+    }
     rdrag = { x0: e.clientX, a: secAt(e.clientX), moved: false, pid: e.pointerId };
     try { $("ruler").setPointerCapture(e.pointerId); } catch (err) {}
   }
@@ -2653,6 +2673,7 @@
     if (!rdrag || e.pointerId !== rdrag.pid || !proj && !ensureProject()) return;
     if (!rdrag.moved && Math.abs(e.clientX - rdrag.x0) < 5) return;
     rdrag.moved = true;
+    if (rdrag.sec != null) { rdrag.to = sectionDrop(rdrag, secAt(e.clientX)); renderRuler(); return; }
     var a = snapP(rdrag.a, prefs.snap), b = snapP(secAt(e.clientX), prefs.snap);
     if (b < a) { var x = a; a = b; b = x; }
     rdrag.loop = { on: b - a >= C.MIN_LEN, a: a, b: b };
@@ -2662,6 +2683,12 @@
   function onRulerUp(e) {
     if (!rdrag || e.pointerId !== rdrag.pid) return;
     var d = rdrag; rdrag = null;
+    if (d.sec != null) {
+      if (!d.moved) { seek(d.q.a); return; }
+      renderRuler();
+      if (d.to != null) arrangeSection({ k: d.copy || e.ctrlKey || e.metaKey || e.altKey ? "copy" : "move", a: d.q.a, b: d.q.b, to: d.to }, regionName(d.q, d.sec));
+      return;
+    }
     if (!d.moved) { seek(snapP(d.a, prefs.snap)); return; }
     proj = C.find(data, "projects", proj.id);
     if (d.loop) setProject({ loop: d.loop });
@@ -4734,8 +4761,84 @@
       ex.addEventListener("click", function () { hideDlg("tc-dlg"); openExport({ a: q.a, b: q.b, n: regionName(q, i) }); });
       li.appendChild(ex);
       li.appendChild(iconBtn("close", t("rg.rm"), function () { var l = proj.rg.slice(); l.splice(i, 1); setRegions(l); }));
+      // E4: the arranger, on the whole song
+      var ar = el("div", "ar-row");
+      var du = el("button", "chip small", t("ar.dup"));
+      du.type = "button"; setLabel(du, t("ar.dup") + ": " + regionName(q, i));
+      du.addEventListener("click", function () { arrangeSection({ k: "dup", a: q.a, b: q.b }, regionName(q, i)); });
+      ar.appendChild(du);
+      var mv = el("select", "ar-move"), m0 = el("option", "", t("ar.moveTo"));
+      m0.value = ""; mv.appendChild(m0); setLabel(mv, t("ar.moveTo") + ": " + regionName(q, i));
+      C.sectionSlots(list, C.projectEnd(allClips())).forEach(function (sl) {
+        if (sl.i === i || (sl.t > q.a + 1e-6 && sl.t < q.b - 1e-6) || Math.abs(sl.t - q.b) < 1e-6) return;
+        var o = el("option", "", sl.i < 0 ? t("ar.end") : t("ar.before", { n: regionName(list[sl.i], sl.i) }));
+        o.value = String(sl.t); mv.appendChild(o);
+      });
+      mv.addEventListener("change", function () {
+        var to = parseFloat(mv.value);
+        if (isFinite(to)) arrangeSection({ k: "move", a: q.a, b: q.b, to: to }, regionName(q, i));
+      });
+      ar.appendChild(mv);
+      var dl = el("button", "chip small danger", t("ar.del"));
+      dl.type = "button"; setLabel(dl, t("ar.del") + ": " + regionName(q, i));
+      dl.addEventListener("click", function () { arrangeSection({ k: "del", a: q.a, b: q.b }, regionName(q, i)); });
+      ar.appendChild(dl);
+      li.appendChild(ar);
       ul.appendChild(li);
     });
+  }
+  // ---------- Arranger (STUDIO-DAW E4) ----------
+  // The song as C.arrange sees it: every clip (take lanes too), each
+  // track's lanes, tempo changes, regions, markers and the loop.
+  // where a dragged section would go: the start of another section or the
+  // song's end when near one (12 px), else the grid; never inside itself
+  function sectionDrop(d, sec) {
+    var at = Math.max(0, sec - d.grab), z = zoom(), best = null;
+    C.sectionSlots(proj.rg, C.projectEnd(allClips())).forEach(function (sl) {
+      if (Math.abs(sl.t - at) * z <= 12 && (!best || Math.abs(sl.t - at) < Math.abs(best - at))) best = sl.t;
+    });
+    var to = best != null ? best : snapP(at, prefs.snap);
+    if (to > d.q.a + 1e-6 && to < d.q.b - 1e-6) return null;
+    if (Math.abs(to - d.q.a) < 1e-6) return null;
+    return to;
+  }
+  function songNow() {
+    var lanes = {};
+    tracks().forEach(function (tr) { if (tr.auto && tr.auto.length) lanes[tr.id] = tr.auto; });
+    return { clips: allClips(), lanes: lanes, tm: proj.tm && proj.tm.length > 1 ? proj.tm : null, rg: proj.rg || [],
+             mk: Array.isArray(proj.mk) ? proj.mk.filter(function (m) { return m && isFinite(m.t); }) : [], loop: proj.loop };
+  }
+  // Duplicate, delete, move or copy a section on every track at once (one undo step)
+  function arrangeSection(op, name) {
+    if (!proj || playing && recording) return;
+    var song = songNow(), next = C.arrange(song, op, newCid);
+    if (!next) return;
+    if (next.clips.length > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
+    var was = {}, keep = {};
+    song.clips.forEach(function (c) { was[c.id] = JSON.stringify(c); });
+    edit(function () {
+      next.clips.forEach(function (c) {
+        keep[c.id] = true;
+        if (was[c.id] === JSON.stringify(c)) return;
+        var x = C.normClip(c); if (x) put("clips", x);
+      });
+      song.clips.forEach(function (c) { if (!keep[c.id]) remove("clips", c.id); });
+      Object.keys(next.lanes).forEach(function (tid) {
+        var tr = C.find(data, "tracks", tid);
+        if (tr) put("tracks", Object.assign({}, tr, { auto: next.lanes[tid] }));
+      });
+      var fields = { rg: next.rg, loop: next.loop };
+      if (song.mk.length) fields.mk = next.mk;
+      if (song.tm) {
+        fields.tm = next.tm && next.tm.length > 1 ? next.tm : undefined;
+        if (next.tm && next.tm.length) { fields.bpm = next.tm[0].bpm; if (next.tm[0].sig) fields.sig = next.tm[0].sig; }
+      }
+      var np = Object.assign({}, proj, fields);
+      if (!fields.tm && song.tm) delete np.tm;
+      put("projects", np);
+    });
+    renderRegions();
+    live(t("ar." + op.k + "Done", { n: name }));
   }
   function regionName(q, i) { return q.n || t("rg.def", { n: i + 1 }); }
   // the loop range (or, without one, the four bars from the playhead) becomes a region
