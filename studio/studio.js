@@ -94,7 +94,7 @@
       "ed.takeFx": "Clip effects", "ed.selN": "{n} clips selected", "ed.props": "Properties…", "ed.glue": "Glue", "ed.reverse": "Reverse", "ed.normalize": "Normalize",
       "ed.sec": "Editing", "ed.rk": "REAPER keys (R loop, Ctrl+R record, Ctrl+D duplicate)", "ed.xf": "Crossfade clips that overlap",
       "ac.btn": "Actions", "ac.title": "Actions and keys", "ac.hint": "Every command of Studio by name. Click one to run it; click its keys to give it other keys (press the new key, Delete for none, Escape to stop). Your keys stay on this device. Press ? on the song to open this list.", "ac.find": "Find an action", "ac.none": "No action has that name.", "ac.reset": "All keys as they came", "ac.resetDone": "Every key is back as it came.", "ac.press": "Press a key…", "ac.noKey": "no key", "ac.setKey": "Keys of {name}", "ac.defKey": "Key as it came", "ac.keySet": "{key} now runs {name}.", "ac.keyMoved": "{key} now runs {name} (it ran {was} before).", "ac.keyNone": "{name} has no key now.", "ac.space": "Space", "ac.g.tr": "Transport", "ac.g.ed": "Editing", "ac.g.cl": "Clip", "ac.g.tk": "Track", "ac.g.vw": "View", "ac.g.mc": "Macro", "ac.play": "Play or stop", "ac.start": "Go to the start", "ac.end": "Go to the end of the song", "ac.record": "Record", "ac.loop": "Loop on or off", "ac.metro": "Click on or off", "ac.marker": "Add a marker here", "ac.markNext": "Next marker or region", "ac.markPrev": "Previous marker or region", "ac.undo": "Undo", "ac.redo": "Redo", "ac.selAll": "Select every clip", "ac.copy": "Copy clips", "ac.cut": "Cut clips", "ac.paste": "Paste clips at the cursor", "ac.split": "Split at the cursor", "ac.splitRange": "Split at the time selection", "ac.dup": "Duplicate clips", "ac.del": "Delete", "ac.delAll": "Delete the time selection on every track", "ac.group": "Group clips", "ac.ungroup": "Ungroup clips", "ac.glue": "Glue clips", "ac.fadeIn": "Fade in to the cursor", "ac.fadeOut": "Fade out from the cursor", "ac.nudgeL": "Nudge clips left", "ac.nudgeR": "Nudge clips right", "ac.props": "Clip properties", "ac.menu": "Clip menu", "ac.cmute": "Mute clip", "ac.clock": "Lock clip", "ac.reverse": "Reverse", "ac.normalize": "Normalize", "ac.pitchUp": "Pitch up a semitone", "ac.pitchDown": "Pitch down a semitone", "ac.rateUp": "Playrate up a semitone", "ac.rateDown": "Playrate down a semitone", "ac.rateReset": "Playrate back to 1", "ac.roll": "Edit notes", "ac.desel": "Deselect", "ac.tSolo": "Solo the track", "ac.tMute": "Mute the track", "ac.tArm": "Arm the track for recording", "ac.tDup": "Duplicate the track", "ac.tNext": "Next track", "ac.tPrev": "Previous track", "ac.tNew": "New track", "ac.zoomIn": "Zoom in", "ac.zoomOut": "Zoom out", "ac.zoomSel": "Zoom to the selection", "ac.zoomFit": "Zoom to the whole song", "ac.snap": "Snap on or off", "ac.mixer": "Mixer", "ac.actions": "Actions and keys", "ac.copied": "{n} clips copied.", "ac.pasted": "{n} clips pasted.", "ac.empty": "Copy clips first (Ctrl+C).", "ac.noTrack": "Add a track first.", "ac.noFit": "No track here fits these clips.", "ac.muted": "Clip muted.", "ac.unmuted": "Clip heard again.", "ac.locked": "Clip locked.", "ac.unlocked": "Clip unlocked.", "ac.isLocked": "A locked clip stays as it is (Shift+L unlocks it).", "ac.isMuted": "muted", "ac.isLockedS": "locked", "ac.pitchNow": "Pitch {n}", "ac.rateNow": "Playrate {n}", "ac.audioOnly": "Only for audio clips.", "ac.on": "on", "ac.off": "off", "ac.copyOf": "{name} copy", "ac.tDupDone": "{name} duplicated.",
-      "rc.sec": "Recording", "rc.cin": "Count-in before recording", "rc.cin0": "Off", "rc.cin1": "1 bar", "rc.cin2": "2 bars", "rc.punch": "Punch: record only inside the time selection", "rc.hint": "Count-in: the click counts the bars in, then the song plays and records from the playhead; what you play during the count-in is not kept. Punch: with a time selection on the ruler and the loop off, only what lies inside it is kept, and recording stops at its end. With the loop on, every round becomes a take (audio and MIDI).", "rc.punchAt": "Punch: records {a} – {b}", "rc.counting": "Counting in, then recording", "rc.punchOn": "Punch on", "rc.punchOff": "Punch off", "ac.cin": "Count-in: off, 1 or 2 bars", "ac.punch": "Punch on or off", "sm.handle": "Stretch marker: drag to move, double-click to remove", "sm.dropped": "Stretch markers and envelopes removed: they do not apply backwards", "sm.none": "Select an audio clip under the playhead", "sm.added": "Stretch marker added", "sm.cleared": "Stretch markers cleared", "sm.removed": "Stretch marker removed", "sm.quant": "Warp to grid", "sm.quantDone": "{n} stretch markers on the grid", "ac.smAdd": "Add a stretch marker at the playhead", "ac.smClear": "Clear the stretch markers", "en.handle": "drag to move, double-click to remove", "en.showV": "Volume envelopes shown: Shift+click a clip to add a point", "en.showP": "Pitch envelopes shown: Shift+click a clip to add a point", "en.hide": "Envelopes hidden", "en.removed": "Envelope point removed", "en.cleared": "Envelope cleared", "en.scrubOn": "Scrub on", "en.scrubOff": "Scrub off", "en.btn": "Envelope", "en.btnV": "Envelope: volume", "en.btnP": "Envelope: pitch", "en.scrub": "Scrub: a drag on the ruler plays the sound under it (Shift+drag sets the loop range; Alt+drag always scrubs)", "ac.envVol": "Show the volume envelopes of the clips", "ac.envPitch": "Show the pitch envelopes of the clips", "ac.envClear": "Clear the shown envelope", "ac.scrub": "Scrub on or off", "rq.title": "Render queue", "rq.hint": "Add an export or stems to the queue from their dialogs, with the range and format they have now; Render all renders every job one after another, song by song, while you do something else. Mixes go to Files › Studio › Renders, stems to Studio › Stems. The queue stays on this device.", "rq.none": "The queue is empty.", "rq.add": "Add to the render queue", "rq.added": "Added to the render queue ({n} jobs)", "rq.full": "The render queue holds {n} jobs.", "rq.open": "Render queue ({n})…", "rq.remove": "Remove", "rq.clear": "Clear the queue", "rq.stop": "Stop after this job", "rq.go": "Render all", "rq.all": "whole song", "rq.loop": "loop", "rq.region": "region {n}", "rq.stems": "{n} stems", "rq.failed": "failed (its sounds may be missing)", "rq.busy": "Job {i} of {n}: {name}", "rq.done": "{n} jobs rendered.", "rq.doneBad": "{n} jobs rendered, {m} failed and stay in the queue.", "rq.stopped": "Stopped after {n} jobs.", "ac.renderQueue": "Render queue", "trm.props": "Track properties…", "trm.custom": "Exact colour…", "trm.exact": "Exact colour", "trm.shades": "Shades of its colour for the tracks inside", "trm.del": "Delete the track", "trm.noKids": "No tracks inside this folder.", "trm.shaded": "{n} tracks in shades of the folder's colour", "vw.btn": "Views", "vw.title": "Views", "vw.hint": "A view keeps the zoom, where the song is scrolled to, the open panels (keyboard, loops, mixer, effects) and the shown envelope, like REAPER's screensets. Save up to five and open one with a click or an action key (Actions › View 1 to 5). Views stay on this device.", "vw.save": "Save here", "vw.open": "Open", "vw.slot": "View {n}", "vw.name": "Name of view {n}", "vw.saved": "View {n} saved", "vw.empty": "View {n} is empty: save one first.", "vw.opened": "{name} opened", "ac.views": "Views", "ac.view1": "Open view 1", "ac.view2": "Open view 2", "ac.view3": "Open view 3", "ac.view4": "Open view 4", "ac.view5": "Open view 5", "ac.viewSave1": "Save view 1", "ac.viewSave2": "Save view 2", "ac.viewSave3": "Save view 3", "ac.viewSave4": "Save view 4", "ac.viewSave5": "Save view 5", "ac.tMenu": "Track menu",
+      "rc.sec": "Recording", "rc.cin": "Count-in before recording", "rc.cin0": "Off", "rc.cin1": "1 bar", "rc.cin2": "2 bars", "rc.punch": "Punch: record only inside the time selection", "rc.hint": "Count-in: the click counts the bars in, then the song plays and records from the playhead; what you play during the count-in is not kept. Punch: with a time selection on the ruler and the loop off, only what lies inside it is kept, and recording stops at its end. With the loop on, every round becomes a take (audio and MIDI).", "rc.punchAt": "Punch: records {a} – {b}", "rc.counting": "Counting in, then recording", "rc.punchOn": "Punch on", "rc.punchOff": "Punch off", "ac.cin": "Count-in: off, 1 or 2 bars", "ac.punch": "Punch on or off", "sm.handle": "Stretch marker: drag to move, double-click to remove", "sm.dropped": "Stretch markers and envelopes removed: they do not apply backwards", "sm.none": "Select an audio clip under the playhead", "sm.added": "Stretch marker added", "sm.cleared": "Stretch markers cleared", "sm.removed": "Stretch marker removed", "sm.quant": "Warp to grid", "sm.quantDone": "{n} stretch markers on the grid", "ac.smAdd": "Add a stretch marker at the playhead", "ac.smClear": "Clear the stretch markers", "en.handle": "drag to move, double-click to remove", "en.showV": "Volume envelopes shown: Shift+click a clip to add a point", "en.showP": "Pitch envelopes shown: Shift+click a clip to add a point", "en.hide": "Envelopes hidden", "en.removed": "Envelope point removed", "en.cleared": "Envelope cleared", "en.scrubOn": "Scrub on", "en.scrubOff": "Scrub off", "en.btn": "Envelope", "en.btnV": "Envelope: volume", "en.btnP": "Envelope: pitch", "en.scrub": "Scrub: a drag on the ruler plays the sound under it (Shift+drag sets the loop range; Alt+drag always scrubs)", "ac.envVol": "Show the volume envelopes of the clips", "ac.envPitch": "Show the pitch envelopes of the clips", "ac.envClear": "Clear the shown envelope", "ac.scrub": "Scrub on or off", "rq.title": "Render queue", "rq.hint": "Add an export or stems to the queue from their dialogs, with the range and format they have now; Render all renders every job one after another, song by song, while you do something else. Mixes go to Files › Studio › Renders, stems to Studio › Stems. The queue stays on this device.", "rq.none": "The queue is empty.", "rq.add": "Add to the render queue", "rq.added": "Added to the render queue ({n} jobs)", "rq.full": "The render queue holds {n} jobs.", "rq.open": "Render queue ({n})…", "rq.remove": "Remove", "rq.clear": "Clear the queue", "rq.stop": "Stop after this job", "rq.go": "Render all", "rq.all": "whole song", "rq.loop": "loop", "rq.region": "region {n}", "rq.stems": "{n} stems", "rq.failed": "failed (its sounds may be missing)", "rq.busy": "Job {i} of {n}: {name}", "rq.done": "{n} jobs rendered.", "rq.doneBad": "{n} jobs rendered, {m} failed and stay in the queue.", "rq.stopped": "Stopped after {n} jobs.", "ac.renderQueue": "Render queue", "trm.props": "Track properties…", "trm.custom": "Exact colour…", "trm.exact": "Exact colour", "trm.shades": "Shades of its colour for the tracks inside", "trm.del": "Delete the track", "trm.noKids": "No tracks inside this folder.", "trm.shaded": "{n} tracks in shades of the folder's colour", "vw.btn": "Views", "vw.title": "Views", "vw.hint": "A view keeps the zoom, where the song is scrolled to, the open panels (keyboard, loops, mixer, effects) and the shown envelope, like REAPER's screensets. Save up to five and open one with a click or an action key (Actions › View 1 to 5). Views stay on this device.", "vw.save": "Save here", "vw.open": "Open", "vw.slot": "View {n}", "vw.name": "Name of view {n}", "vw.saved": "View {n} saved", "vw.empty": "View {n} is empty: save one first.", "vw.opened": "{name} opened", "ac.views": "Views", "ac.view1": "Open view 1", "ac.view2": "Open view 2", "ac.view3": "Open view 3", "ac.view4": "Open view 4", "ac.view5": "Open view 5", "ac.viewSave1": "Save view 1", "ac.viewSave2": "Save view 2", "ac.viewSave3": "Save view 3", "ac.viewSave4": "Save view 4", "ac.viewSave5": "Save view 5", "ac.tMenu": "Track menu", "spx.btn": "Spectral edit…", "spx.title": "Spectral edit", "spx.hint": "The clip's sound as a picture: time across, pitch up (low at the bottom). Drag a rectangle around a sound (a cough, a squeak, a hum, a too loud note), choose a gain and Apply: only that part turns down or up, with soft edges. Like REAPER's spectral edits.", "spx.cv": "The clip's spectrum; drag to select, or use the arrow keys to set a frequency band over the whole clip", "spx.gain": "Gain for the selection", "spx.add": "Apply to the selection", "spx.busy": "Working…", "spx.how": "Drag a rectangle over the picture.", "spx.band": "Band {lo} to {hi} Hz", "spx.zero": "Choose a gain other than 0 dB.", "spx.full": "A clip holds {n} spectral edits.", "spx.small": "The selection is too small.", "spx.done": "Spectral edit applied", "spx.item": "{a}–{b}, {lo}–{hi} Hz, {g} dB", "spx.none": "No spectral edits on this clip.", "ac.spectral": "Spectral edit",
       "ed.rip": "Ripple editing", "ed.ripOff": "Off", "ed.ripTrack": "This track", "ed.ripAll": "All tracks",
       "ed.keys": "Keys: S split (Shift+S at the time selection), G group, U ungroup, F fade in to the cursor, Shift+F fade out from it, N snap on or off, arrows nudge, Ctrl+click adds a clip, Ctrl+drag copies, Alt+drag slips the sound inside a clip, Delete with no clip removes the time selection, Ctrl+M the mixer, ? every action and its keys (you can change them).",
       "it.rate": "Playrate", "it.pp": "Preserve pitch", "it.st": "Pitch (semitones)", "it.lp": "Loop the source", "it.rv": "Reverse", "it.fm": "Keep formants (voices)", "it.ft": "Follow the tempo",
@@ -134,7 +134,7 @@
       "mc.op.section": "Section (arranger)", "mc.a.ids": "clips (ids)", "mc.a.tracks": "tracks", "mc.a.what": "which", "mc.a.has": "name has", "mc.a.gain": "gain dB", "mc.a.fi": "fade in s",
       "mc.a.fo": "fade out s", "mc.a.time": "at second", "mc.a.bar": "at bar", "mc.a.secs": "length s", "mc.a.rate": "playrate", "mc.a.keeppitch": "keep pitch", "mc.a.semis": "semitones",
       "mc.a.loop": "loop", "mc.a.reverse": "reverse", "mc.a.pan": "pan", "mc.a.formants": "keep formants", "mc.a.follow": "follow tempo", "mc.a.fis": "fade-in shape",
-      "mc.a.fos": "fade-out shape", "mc.a.vel": "velocity", "mc.a.vol": "volume dB", "mc.a.mute": "mute", "mc.a.lock": "lock", "mc.a.volenv": "volume envelope", "mc.a.pitchenv": "pitch envelope", "mc.a.solo": "solo", "mc.a.c": "colour", "mc.a.title": "name",
+      "mc.a.fos": "fade-out shape", "mc.a.vel": "velocity", "mc.a.vol": "volume dB", "mc.a.mute": "mute", "mc.a.lock": "lock", "mc.a.volenv": "volume envelope", "mc.a.pitchenv": "pitch envelope", "mc.a.spectral": "spectral edits", "mc.a.solo": "solo", "mc.a.c": "colour", "mc.a.title": "name",
       "mc.a.after": "below track", "mc.a.into": "into folder", "mc.a.folder": "folder", "mc.a.phase": "invert polarity", "mc.a.width": "width %", "mc.a.to": "to track",
       "mc.a.pre": "pre-fader", "mc.a.remove": "remove", "mc.a.master": "master", "mc.a.add": "add effect (id)", "mc.a.to_slot": "at slot", "mc.a.slot": "slot", "mc.a.on": "on",
       "mc.a.wet": "wet %", "mc.a.params": "sliders (1=-6, 2=0.5)", "mc.a.sidechain": "sidechain key", "mc.a.keyfollow": "key follow (slider:depth)", "mc.a.parallel": "parallel",
@@ -546,7 +546,7 @@
       "ed.takeFx": "Εφέ του clip", "ed.selN": "Επιλεγμένα clip: {n}", "ed.props": "Ιδιότητες…", "ed.glue": "Κόλλημα", "ed.reverse": "Ανάποδα", "ed.normalize": "Κανονικοποίηση",
       "ed.sec": "Επεξεργασία", "ed.rk": "Πλήκτρα του REAPER (R επανάληψη, Ctrl+R εγγραφή, Ctrl+D αντίγραφο)", "ed.xf": "Διασταυρούμενο σβήσιμο όταν τα clip επικαλύπτονται",
       "ac.btn": "Ενέργειες", "ac.title": "Ενέργειες και πλήκτρα", "ac.hint": "Όλες οι εντολές του Studio με το όνομά τους. Πάτα μία για να γίνει· πάτα τα πλήκτρα της για να της δώσεις άλλα (πάτα το νέο πλήκτρο, Delete για κανένα, Escape για ακύρωση). Τα πλήκτρα σου μένουν σε αυτή τη συσκευή. Πάτα ? πάνω στο τραγούδι για να ανοίξει η λίστα.", "ac.find": "Βρες μια ενέργεια", "ac.none": "Καμία ενέργεια δεν έχει αυτό το όνομα.", "ac.reset": "Όλα τα πλήκτρα όπως ήταν", "ac.resetDone": "Όλα τα πλήκτρα ξανά όπως ήταν.", "ac.press": "Πάτα ένα πλήκτρο…", "ac.noKey": "χωρίς πλήκτρο", "ac.setKey": "Πλήκτρα για: {name}", "ac.defKey": "Πλήκτρο όπως ήταν", "ac.keySet": "Το {key} κάνει τώρα: {name}.", "ac.keyMoved": "Το {key} κάνει τώρα: {name} (πριν έκανε: {was}).", "ac.keyNone": "Το «{name}» δεν έχει πια πλήκτρο.", "ac.space": "Κενό", "ac.g.tr": "Αναπαραγωγή", "ac.g.ed": "Επεξεργασία", "ac.g.cl": "Clip", "ac.g.tk": "Κανάλι", "ac.g.vw": "Προβολή", "ac.g.mc": "Μακροεντολή", "ac.play": "Αναπαραγωγή ή στοπ", "ac.start": "Στην αρχή", "ac.end": "Στο τέλος του τραγουδιού", "ac.record": "Ηχογράφηση", "ac.loop": "Επανάληψη ναι ή όχι", "ac.metro": "Μετρονόμος ναι ή όχι", "ac.marker": "Σημάδι εδώ", "ac.markNext": "Επόμενο σημάδι ή περιοχή", "ac.markPrev": "Προηγούμενο σημάδι ή περιοχή", "ac.undo": "Αναίρεση", "ac.redo": "Επανάληψη αλλαγής", "ac.selAll": "Επιλογή όλων των clip", "ac.copy": "Αντιγραφή clip", "ac.cut": "Αποκοπή clip", "ac.paste": "Επικόλληση clip στον κέρσορα", "ac.split": "Κόψιμο στον κέρσορα", "ac.splitRange": "Κόψιμο στην επιλογή χρόνου", "ac.dup": "Αντίγραφο των clip", "ac.del": "Διαγραφή", "ac.delAll": "Διαγραφή της επιλογής χρόνου σε όλα τα κανάλια", "ac.group": "Ομαδοποίηση clip", "ac.ungroup": "Κατάργηση ομάδας", "ac.glue": "Ένωση clip", "ac.fadeIn": "Fade in ως τον κέρσορα", "ac.fadeOut": "Fade out από τον κέρσορα", "ac.nudgeL": "Μετακίνηση αριστερά", "ac.nudgeR": "Μετακίνηση δεξιά", "ac.props": "Ιδιότητες του clip", "ac.menu": "Μενού του clip", "ac.cmute": "Σίγαση clip", "ac.clock": "Κλείδωμα clip", "ac.reverse": "Ανάποδα", "ac.normalize": "Κανονικοποίηση", "ac.pitchUp": "Τονικό ύψος +1 ημιτόνιο", "ac.pitchDown": "Τονικό ύψος −1 ημιτόνιο", "ac.rateUp": "Ταχύτητα +1 ημιτόνιο", "ac.rateDown": "Ταχύτητα −1 ημιτόνιο", "ac.rateReset": "Ταχύτητα ξανά 1", "ac.roll": "Επεξεργασία νοτών", "ac.desel": "Καμία επιλογή", "ac.tSolo": "Σόλο στο κανάλι", "ac.tMute": "Σίγαση καναλιού", "ac.tArm": "Κανάλι έτοιμο για ηχογράφηση", "ac.tDup": "Αντίγραφο του καναλιού", "ac.tNext": "Επόμενο κανάλι", "ac.tPrev": "Προηγούμενο κανάλι", "ac.tNew": "Νέο κανάλι", "ac.zoomIn": "Μεγέθυνση", "ac.zoomOut": "Σμίκρυνση", "ac.zoomSel": "Ζουμ στην επιλογή", "ac.zoomFit": "Ζουμ σε όλο το τραγούδι", "ac.snap": "Μαγνήτης ναι ή όχι", "ac.mixer": "Μίκτης", "ac.actions": "Ενέργειες και πλήκτρα", "ac.copied": "Αντιγράφηκαν {n} clip.", "ac.pasted": "Επικολλήθηκαν {n} clip.", "ac.empty": "Αντίγραψε πρώτα clip (Ctrl+C).", "ac.noTrack": "Πρόσθεσε πρώτα ένα κανάλι.", "ac.noFit": "Κανένα κανάλι εδώ δεν ταιριάζει σε αυτά τα clip.", "ac.muted": "Το clip σε σίγαση.", "ac.unmuted": "Το clip ακούγεται ξανά.", "ac.locked": "Το clip κλείδωσε.", "ac.unlocked": "Το clip ξεκλείδωσε.", "ac.isLocked": "Ένα κλειδωμένο clip μένει όπως είναι (Shift+L για ξεκλείδωμα).", "ac.isMuted": "σε σίγαση", "ac.isLockedS": "κλειδωμένο", "ac.pitchNow": "Τονικό ύψος {n}", "ac.rateNow": "Ταχύτητα {n}", "ac.audioOnly": "Μόνο για clip ήχου.", "ac.on": "ναι", "ac.off": "όχι", "ac.copyOf": "{name} αντίγραφο", "ac.tDupDone": "Έγινε αντίγραφο: {name}.",
-      "rc.sec": "Ηχογράφηση", "rc.cin": "Μέτρημα πριν την ηχογράφηση", "rc.cin0": "Όχι", "rc.cin1": "1 μέτρο", "rc.cin2": "2 μέτρα", "rc.punch": "Punch: ηχογράφηση μόνο μέσα στην επιλογή χρόνου", "rc.hint": "Μέτρημα: ο μετρονόμος μετρά τα μέτρα και μετά το τραγούδι παίζει και ηχογραφεί από τον κέρσορα· ό,τι παίξεις στο μέτρημα δεν κρατιέται. Punch: με επιλογή χρόνου στον χάρακα και την επανάληψη κλειστή, κρατιέται μόνο ό,τι είναι μέσα της και η ηχογράφηση σταματά στο τέλος της. Με την επανάληψη ανοιχτή, κάθε γύρος γίνεται take (ήχος και MIDI).", "rc.punchAt": "Punch: ηχογραφεί {a} – {b}", "rc.counting": "Μέτρημα, μετά ηχογράφηση", "rc.punchOn": "Punch ναι", "rc.punchOff": "Punch όχι", "ac.cin": "Μέτρημα: όχι, 1 ή 2 μέτρα", "ac.punch": "Punch ναι ή όχι", "sm.handle": "Δείκτης stretch: σύρε για μετακίνηση, διπλό κλικ για αφαίρεση", "sm.dropped": "Οι δείκτες stretch και οι καμπύλες αφαιρέθηκαν: δεν ισχύουν ανάποδα", "sm.none": "Διάλεξε ένα κλιπ ήχου κάτω από τον κέρσορα", "sm.added": "Προστέθηκε δείκτης stretch", "sm.cleared": "Οι δείκτες stretch καθαρίστηκαν", "sm.removed": "Ο δείκτης stretch αφαιρέθηκε", "sm.quant": "Στρέβλωση στο πλέγμα", "sm.quantDone": "{n} δείκτες stretch στο πλέγμα", "ac.smAdd": "Δείκτης stretch στον κέρσορα", "ac.smClear": "Καθάρισμα δεικτών stretch", "en.handle": "σύρε για μετακίνηση, διπλό κλικ για αφαίρεση", "en.showV": "Φαίνονται οι καμπύλες έντασης: Shift+κλικ σε ένα clip προσθέτει σημείο", "en.showP": "Φαίνονται οι καμπύλες τόνου: Shift+κλικ σε ένα clip προσθέτει σημείο", "en.hide": "Οι καμπύλες κρύφτηκαν", "en.removed": "Το σημείο της καμπύλης αφαιρέθηκε", "en.cleared": "Η καμπύλη καθαρίστηκε", "en.scrubOn": "Scrub ναι", "en.scrubOff": "Scrub όχι", "en.btn": "Καμπύλη", "en.btnV": "Καμπύλη: ένταση", "en.btnP": "Καμπύλη: τόνος", "en.scrub": "Scrub: σύρσιμο στον χάρακα παίζει τον ήχο κάτω από αυτόν (Shift+σύρσιμο ορίζει την επανάληψη· Alt+σύρσιμο κάνει πάντα scrub)", "ac.envVol": "Εμφάνιση των καμπυλών έντασης των clips", "ac.envPitch": "Εμφάνιση των καμπυλών τόνου των clips", "ac.envClear": "Καθάρισμα της καμπύλης που φαίνεται", "ac.scrub": "Scrub ναι ή όχι", "rq.title": "Ουρά εξαγωγών", "rq.hint": "Πρόσθεσε μια εξαγωγή ή stems στην ουρά από τα παράθυρά τους, με το διάστημα και τη μορφή που έχουν τώρα· το Εξαγωγή όλων τα φτιάχνει ένα ένα, τραγούδι προς τραγούδι, ενώ κάνεις κάτι άλλο. Οι μίξεις πάνε στα Αρχεία › Studio › Renders, τα stems στο Studio › Stems. Η ουρά μένει σε αυτή τη συσκευή.", "rq.none": "Η ουρά είναι άδεια.", "rq.add": "Στην ουρά εξαγωγών", "rq.added": "Μπήκε στην ουρά εξαγωγών ({n} εργασίες)", "rq.full": "Η ουρά εξαγωγών χωράει {n} εργασίες.", "rq.open": "Ουρά εξαγωγών ({n})…", "rq.remove": "Αφαίρεση", "rq.clear": "Άδειασμα ουράς", "rq.stop": "Σταμάτημα μετά από αυτή", "rq.go": "Εξαγωγή όλων", "rq.all": "όλο το τραγούδι", "rq.loop": "loop", "rq.region": "περιοχή {n}", "rq.stems": "{n} stems", "rq.failed": "απέτυχε (ίσως λείπουν ήχοι του)", "rq.busy": "Εργασία {i} από {n}: {name}", "rq.done": "{n} εργασίες έγιναν.", "rq.doneBad": "{n} εργασίες έγιναν, {m} απέτυχαν και μένουν στην ουρά.", "rq.stopped": "Σταμάτησε μετά από {n} εργασίες.", "ac.renderQueue": "Ουρά εξαγωγών", "trm.props": "Ιδιότητες καναλιού…", "trm.custom": "Ακριβές χρώμα…", "trm.exact": "Ακριβές χρώμα", "trm.shades": "Αποχρώσεις του χρώματός του στα κανάλια μέσα", "trm.del": "Διαγραφή καναλιού", "trm.noKids": "Δεν υπάρχουν κανάλια μέσα σε αυτόν τον φάκελο.", "trm.shaded": "{n} κανάλια σε αποχρώσεις του χρώματος του φακέλου", "vw.btn": "Όψεις", "vw.title": "Όψεις", "vw.hint": "Μια όψη κρατά το ζουμ, το σημείο του τραγουδιού που φαίνεται, τα ανοιχτά πάνελ (πληκτρολόγιο, loops, μίκτη, εφέ) και την καμπύλη που φαίνεται, όπως τα screensets του REAPER. Αποθήκευσε έως πέντε και άνοιξε μία με ένα κλικ ή ένα πλήκτρο ενέργειας (Ενέργειες › Όψη 1 έως 5). Οι όψεις μένουν σε αυτή τη συσκευή.", "vw.save": "Αποθήκευση εδώ", "vw.open": "Άνοιγμα", "vw.slot": "Όψη {n}", "vw.name": "Όνομα της όψης {n}", "vw.saved": "Η όψη {n} αποθηκεύτηκε", "vw.empty": "Η όψη {n} είναι άδεια: αποθήκευσε πρώτα μία.", "vw.opened": "Άνοιξε: {name}", "ac.views": "Όψεις", "ac.view1": "Άνοιγμα όψης 1", "ac.view2": "Άνοιγμα όψης 2", "ac.view3": "Άνοιγμα όψης 3", "ac.view4": "Άνοιγμα όψης 4", "ac.view5": "Άνοιγμα όψης 5", "ac.viewSave1": "Αποθήκευση όψης 1", "ac.viewSave2": "Αποθήκευση όψης 2", "ac.viewSave3": "Αποθήκευση όψης 3", "ac.viewSave4": "Αποθήκευση όψης 4", "ac.viewSave5": "Αποθήκευση όψης 5", "ac.tMenu": "Μενού καναλιού",
+      "rc.sec": "Ηχογράφηση", "rc.cin": "Μέτρημα πριν την ηχογράφηση", "rc.cin0": "Όχι", "rc.cin1": "1 μέτρο", "rc.cin2": "2 μέτρα", "rc.punch": "Punch: ηχογράφηση μόνο μέσα στην επιλογή χρόνου", "rc.hint": "Μέτρημα: ο μετρονόμος μετρά τα μέτρα και μετά το τραγούδι παίζει και ηχογραφεί από τον κέρσορα· ό,τι παίξεις στο μέτρημα δεν κρατιέται. Punch: με επιλογή χρόνου στον χάρακα και την επανάληψη κλειστή, κρατιέται μόνο ό,τι είναι μέσα της και η ηχογράφηση σταματά στο τέλος της. Με την επανάληψη ανοιχτή, κάθε γύρος γίνεται take (ήχος και MIDI).", "rc.punchAt": "Punch: ηχογραφεί {a} – {b}", "rc.counting": "Μέτρημα, μετά ηχογράφηση", "rc.punchOn": "Punch ναι", "rc.punchOff": "Punch όχι", "ac.cin": "Μέτρημα: όχι, 1 ή 2 μέτρα", "ac.punch": "Punch ναι ή όχι", "sm.handle": "Δείκτης stretch: σύρε για μετακίνηση, διπλό κλικ για αφαίρεση", "sm.dropped": "Οι δείκτες stretch και οι καμπύλες αφαιρέθηκαν: δεν ισχύουν ανάποδα", "sm.none": "Διάλεξε ένα κλιπ ήχου κάτω από τον κέρσορα", "sm.added": "Προστέθηκε δείκτης stretch", "sm.cleared": "Οι δείκτες stretch καθαρίστηκαν", "sm.removed": "Ο δείκτης stretch αφαιρέθηκε", "sm.quant": "Στρέβλωση στο πλέγμα", "sm.quantDone": "{n} δείκτες stretch στο πλέγμα", "ac.smAdd": "Δείκτης stretch στον κέρσορα", "ac.smClear": "Καθάρισμα δεικτών stretch", "en.handle": "σύρε για μετακίνηση, διπλό κλικ για αφαίρεση", "en.showV": "Φαίνονται οι καμπύλες έντασης: Shift+κλικ σε ένα clip προσθέτει σημείο", "en.showP": "Φαίνονται οι καμπύλες τόνου: Shift+κλικ σε ένα clip προσθέτει σημείο", "en.hide": "Οι καμπύλες κρύφτηκαν", "en.removed": "Το σημείο της καμπύλης αφαιρέθηκε", "en.cleared": "Η καμπύλη καθαρίστηκε", "en.scrubOn": "Scrub ναι", "en.scrubOff": "Scrub όχι", "en.btn": "Καμπύλη", "en.btnV": "Καμπύλη: ένταση", "en.btnP": "Καμπύλη: τόνος", "en.scrub": "Scrub: σύρσιμο στον χάρακα παίζει τον ήχο κάτω από αυτόν (Shift+σύρσιμο ορίζει την επανάληψη· Alt+σύρσιμο κάνει πάντα scrub)", "ac.envVol": "Εμφάνιση των καμπυλών έντασης των clips", "ac.envPitch": "Εμφάνιση των καμπυλών τόνου των clips", "ac.envClear": "Καθάρισμα της καμπύλης που φαίνεται", "ac.scrub": "Scrub ναι ή όχι", "rq.title": "Ουρά εξαγωγών", "rq.hint": "Πρόσθεσε μια εξαγωγή ή stems στην ουρά από τα παράθυρά τους, με το διάστημα και τη μορφή που έχουν τώρα· το Εξαγωγή όλων τα φτιάχνει ένα ένα, τραγούδι προς τραγούδι, ενώ κάνεις κάτι άλλο. Οι μίξεις πάνε στα Αρχεία › Studio › Renders, τα stems στο Studio › Stems. Η ουρά μένει σε αυτή τη συσκευή.", "rq.none": "Η ουρά είναι άδεια.", "rq.add": "Στην ουρά εξαγωγών", "rq.added": "Μπήκε στην ουρά εξαγωγών ({n} εργασίες)", "rq.full": "Η ουρά εξαγωγών χωράει {n} εργασίες.", "rq.open": "Ουρά εξαγωγών ({n})…", "rq.remove": "Αφαίρεση", "rq.clear": "Άδειασμα ουράς", "rq.stop": "Σταμάτημα μετά από αυτή", "rq.go": "Εξαγωγή όλων", "rq.all": "όλο το τραγούδι", "rq.loop": "loop", "rq.region": "περιοχή {n}", "rq.stems": "{n} stems", "rq.failed": "απέτυχε (ίσως λείπουν ήχοι του)", "rq.busy": "Εργασία {i} από {n}: {name}", "rq.done": "{n} εργασίες έγιναν.", "rq.doneBad": "{n} εργασίες έγιναν, {m} απέτυχαν και μένουν στην ουρά.", "rq.stopped": "Σταμάτησε μετά από {n} εργασίες.", "ac.renderQueue": "Ουρά εξαγωγών", "trm.props": "Ιδιότητες καναλιού…", "trm.custom": "Ακριβές χρώμα…", "trm.exact": "Ακριβές χρώμα", "trm.shades": "Αποχρώσεις του χρώματός του στα κανάλια μέσα", "trm.del": "Διαγραφή καναλιού", "trm.noKids": "Δεν υπάρχουν κανάλια μέσα σε αυτόν τον φάκελο.", "trm.shaded": "{n} κανάλια σε αποχρώσεις του χρώματος του φακέλου", "vw.btn": "Όψεις", "vw.title": "Όψεις", "vw.hint": "Μια όψη κρατά το ζουμ, το σημείο του τραγουδιού που φαίνεται, τα ανοιχτά πάνελ (πληκτρολόγιο, loops, μίκτη, εφέ) και την καμπύλη που φαίνεται, όπως τα screensets του REAPER. Αποθήκευσε έως πέντε και άνοιξε μία με ένα κλικ ή ένα πλήκτρο ενέργειας (Ενέργειες › Όψη 1 έως 5). Οι όψεις μένουν σε αυτή τη συσκευή.", "vw.save": "Αποθήκευση εδώ", "vw.open": "Άνοιγμα", "vw.slot": "Όψη {n}", "vw.name": "Όνομα της όψης {n}", "vw.saved": "Η όψη {n} αποθηκεύτηκε", "vw.empty": "Η όψη {n} είναι άδεια: αποθήκευσε πρώτα μία.", "vw.opened": "Άνοιξε: {name}", "ac.views": "Όψεις", "ac.view1": "Άνοιγμα όψης 1", "ac.view2": "Άνοιγμα όψης 2", "ac.view3": "Άνοιγμα όψης 3", "ac.view4": "Άνοιγμα όψης 4", "ac.view5": "Άνοιγμα όψης 5", "ac.viewSave1": "Αποθήκευση όψης 1", "ac.viewSave2": "Αποθήκευση όψης 2", "ac.viewSave3": "Αποθήκευση όψης 3", "ac.viewSave4": "Αποθήκευση όψης 4", "ac.viewSave5": "Αποθήκευση όψης 5", "ac.tMenu": "Μενού καναλιού", "spx.btn": "Φασματική επεξεργασία…", "spx.title": "Φασματική επεξεργασία", "spx.hint": "Ο ήχος του clip ως εικόνα: ο χρόνος οριζόντια, ο τόνος κάθετα (τα μπάσα κάτω). Σύρε ένα ορθογώνιο γύρω από έναν ήχο (βήχα, τρίξιμο, βουητό, μια νότα πολύ δυνατή), διάλεξε κέρδος και Εφαρμογή: μόνο εκείνο το κομμάτι χαμηλώνει ή δυναμώνει, με μαλακές άκρες. Όπως οι φασματικές επεξεργασίες του REAPER.", "spx.cv": "Το φάσμα του clip· σύρε για επιλογή ή χρησιμοποίησε τα βελάκια για μια ζώνη συχνοτήτων σε όλο το clip", "spx.gain": "Κέρδος για την επιλογή", "spx.add": "Εφαρμογή στην επιλογή", "spx.busy": "Επεξεργασία…", "spx.how": "Σύρε ένα ορθογώνιο πάνω στην εικόνα.", "spx.band": "Ζώνη {lo} έως {hi} Hz", "spx.zero": "Διάλεξε κέρδος διαφορετικό από 0 dB.", "spx.full": "Ένα clip χωράει {n} φασματικές επεξεργασίες.", "spx.small": "Η επιλογή είναι πολύ μικρή.", "spx.done": "Η φασματική επεξεργασία εφαρμόστηκε", "spx.item": "{a}–{b}, {lo}–{hi} Hz, {g} dB", "spx.none": "Δεν υπάρχουν φασματικές επεξεργασίες σε αυτό το clip.", "ac.spectral": "Φασματική επεξεργασία",
       "ed.rip": "Μετακίνηση των επόμενων (ripple)", "ed.ripOff": "Όχι", "ed.ripTrack": "Σε αυτό το κανάλι", "ed.ripAll": "Σε όλα τα κανάλια",
       "ed.keys": "Πλήκτρα: S κόψιμο (Shift+S στα άκρα του χρονικού διαστήματος), G ομάδα, U διάλυση ομάδας, F σβήσιμο αρχής ως τον δείκτη, Shift+F σβήσιμο τέλους από τον δείκτη, N κούμπωμα ναι ή όχι, βέλη μικρή μετακίνηση, Ctrl+κλικ προσθέτει clip, Ctrl+σύρσιμο αντιγράφει, Alt+σύρσιμο μετακινεί τον ήχο μέσα στο clip, Delete χωρίς clip σβήνει το χρονικό διάστημα, Ctrl+M η κονσόλα μίξης, ? όλες οι ενέργειες και τα πλήκτρα τους (μπορείς να τα αλλάξεις).",
       "it.rate": "Ταχύτητα", "it.pp": "Να μένει ο τόνος", "it.st": "Τόνος (ημιτόνια)", "it.lp": "Επανάληψη του αρχείου", "it.rv": "Ανάποδα", "it.fm": "Να μένει η χροιά (φωνές)", "it.ft": "Ακολουθεί το tempo",
@@ -587,7 +587,7 @@
       "mc.a.has": "το όνομα έχει", "mc.a.gain": "ενίσχυση dB", "mc.a.fi": "fade in δλ", "mc.a.fo": "fade out δλ", "mc.a.time": "στο δευτερόλεπτο", "mc.a.bar": "στο μέτρο",
       "mc.a.secs": "μήκος δλ", "mc.a.rate": "ταχύτητα", "mc.a.keeppitch": "ίδιο τονικό ύψος", "mc.a.semis": "ημιτόνια", "mc.a.loop": "επανάληψη", "mc.a.reverse": "ανάποδα", "mc.a.pan": "pan",
       "mc.a.formants": "ίδιοι formants", "mc.a.follow": "ακολουθεί το tempo", "mc.a.fis": "σχήμα fade in", "mc.a.fos": "σχήμα fade out", "mc.a.vel": "δύναμη (velocity)",
-      "mc.a.vol": "ένταση dB", "mc.a.mute": "σίγαση", "mc.a.lock": "κλείδωμα", "mc.a.volenv": "καμπύλη έντασης", "mc.a.pitchenv": "καμπύλη τόνου", "mc.a.solo": "solo", "mc.a.c": "χρώμα", "mc.a.title": "όνομα", "mc.a.after": "κάτω από το κανάλι", "mc.a.into": "μέσα στον φάκελο",
+      "mc.a.vol": "ένταση dB", "mc.a.mute": "σίγαση", "mc.a.lock": "κλείδωμα", "mc.a.volenv": "καμπύλη έντασης", "mc.a.pitchenv": "καμπύλη τόνου", "mc.a.spectral": "φασματικές επεξεργασίες", "mc.a.solo": "solo", "mc.a.c": "χρώμα", "mc.a.title": "όνομα", "mc.a.after": "κάτω από το κανάλι", "mc.a.into": "μέσα στον φάκελο",
       "mc.a.folder": "φάκελος", "mc.a.phase": "αντιστροφή πολικότητας", "mc.a.width": "εύρος %", "mc.a.to": "προς το κανάλι", "mc.a.pre": "πριν τον fader", "mc.a.remove": "αφαίρεση",
       "mc.a.master": "master", "mc.a.add": "προσθήκη εφέ (id)", "mc.a.to_slot": "στη θέση", "mc.a.slot": "θέση", "mc.a.on": "ενεργό", "mc.a.wet": "wet %",
       "mc.a.params": "sliders (1=-6, 2=0.5)", "mc.a.sidechain": "κλειδί sidechain", "mc.a.keyfollow": "ακολουθεί το κλειδί (slider:βάθος)", "mc.a.parallel": "παράλληλα",
@@ -2177,6 +2177,7 @@
     $("tune-btn").hidden = midi || !fsApi();
     $("smk-btn").hidden = midi || !fsApi();
     $("tx-btn").hidden = midi;
+    $("spx-btn").hidden = midi;                     // R8
     $("fi-field").hidden = midi;
     $("fo-field").hidden = midi;
     var gi = $("gain-in"), fi = $("fi-in"), fo = $("fo-in");
@@ -3058,7 +3059,7 @@
   // from its end), the clip's pan, shaped fades and its take FX (n.takes,
   // made in buildTracks), else `out`.
   function scheduleClip(a, c, from, to, when, out, list, takes) {
-    var buf = buffers[c.s];
+    var buf = srcBuf(c);                            // R8: with its spectral edits
     if (!buf || c.mu === 1) return;                 // R1: a muted clip is not heard
     if (c.rv === 1) buf = reversed(a, c.s, buf);
     var s = Math.max(from, c.at), e = Math.min(to, C.clipEnd(c));
@@ -3124,7 +3125,7 @@
   // the full one when it is there.
   var stretched = {};
   function stretchNeeded(c) { return !C.isMidi(c) && ((c.pp === 1 && C.clipRate(c) !== 1) || !!c.st || !!(c.sm && c.sm.length) || !!(c.ep && c.ep.length)); }   // R4: stretch markers too; R5: the pitch envelope
-  function stretchKey(c, fast) { return c.s + "|" + (c.rv === 1 ? 1 : 0) + "|" + (c.pp === 1 ? C.clipRate(c) : 1) + "|" + (c.st || 0) + "|" + (c.fm === 1 && (c.st || c.ep) ? 1 : 0) + (c.sm ? "|w" + JSON.stringify(c.sm) : "") + (c.ep ? "|e" + JSON.stringify(c.ep) : "") + (fast ? "|f" : ""); }
+  function stretchKey(c, fast) { return c.s + "|" + (c.rv === 1 ? 1 : 0) + "|" + (c.pp === 1 ? C.clipRate(c) : 1) + "|" + (c.st || 0) + "|" + (c.fm === 1 && (c.st || c.ep) ? 1 : 0) + (c.sm ? "|w" + JSON.stringify(c.sm) : "") + (c.ep ? "|e" + JSON.stringify(c.ep) : "") + (c.sp ? "|s" + JSON.stringify(c.sp) : "") + (fast ? "|f" : ""); }
   function stretchedBuf(c) {
     var x = stretched[stretchKey(c)], y = stretched[stretchKey(c, true)];
     return (x && x.buf) || (y && y.buf) || null;
@@ -3142,7 +3143,36 @@
   // makes every stretched copy the project's clips need → Promise<true when any was made>
   // (full: the full quality, for Export and measuring; else the fast copy,
   // unless the full one is there already)
+  // R8: a clip's spectral edits make a copy of its file (made here, kept in
+  // memory, keyed by the edits): playback, the stretched copies and every
+  // render read it instead of the file
+  var spBufs = {};
+  function spKey(c) { return c.s + "|" + JSON.stringify(c.sp); }
+  function srcBuf(c) {
+    var b = buffers[c.s];
+    if (!b || !c.sp) return b;
+    var x = spBufs[spKey(c)];
+    return x && x.buf && x.from === b ? x.buf : b;
+  }
+  function ensureSpectral() {
+    var a = audio(), need = projClips().filter(function (c) { var x = c.sp && buffers[c.s] && spBufs[spKey(c)]; return c.sp && buffers[c.s] && !(x && x.from === buffers[c.s]); });
+    if (!need.length || !a) return Promise.resolve(false);
+    return lazyScript("spectral.js", "StudioSpectral").then(function (SP) {
+      need.forEach(function (c) {
+        var b = buffers[c.s], k = spKey(c), chans = [];
+        if ((spBufs[k] || {}).from === b) return;
+        for (var ch = 0; ch < b.numberOfChannels; ch++) chans.push(b.getChannelData(ch));
+        var out = SP.apply(chans, b.sampleRate, c.sp), nb = a.createBuffer(b.numberOfChannels, b.length, b.sampleRate);
+        out.forEach(function (d, ch) { nb.copyToChannel(d, ch); });
+        spBufs[k] = { from: b, buf: nb };
+      });
+      return true;
+    }, function () { return false; });
+  }
   function ensureStretch(full) {
+    return ensureSpectral().then(function (sp) { return ensureStretch0(full).then(function (made) { return made || sp; }); });
+  }
+  function ensureStretch0(full) {
     var a = audio(), made = false, jobs = [], fast = full !== true;
     projClips().forEach(function (c) {
       if (!stretchNeeded(c) || !buffers[c.s]) return;
@@ -3150,7 +3180,7 @@
       var k = stretchKey(c, fast), x = stretched[k];
       if (x && (x.buf || x.err)) return;
       if (x && x.p) { jobs.push(x.p); return; }
-      var src = c.rv === 1 && a ? reversed(a, c.s, buffers[c.s]) : buffers[c.s];
+      var src = c.rv === 1 && a ? reversed(a, c.s, srcBuf(c)) : srcBuf(c);
       var p = stretchApi().then(function (SS) { return (c.sm || c.ep) && SS.renderWarp ?                  // R4: through the stretch markers; R5: the pitch envelope
         SS.renderWarp(src, C.pitchSegs(C.warpSegs(c.sm, src.duration), c.ep, C.warpDur(c, src.duration), c.st || 0), C.warpDur(c, src.duration), c.pp === 1 ? C.clipRate(c) : 1, c.st || 0, { fast: fast, formants: c.fm === 1 }) :
         SS.render(src, c.pp === 1 ? C.clipRate(c) : 1, c.st || 0, { fast: fast, formants: c.fm === 1 }); })
@@ -3281,7 +3311,7 @@
         if (playing && !recording && proj && proj.id === pid) replayIfPlaying();
       }, function () { fxFail = true; showToast(t("toast.noFx")); });
     }
-    if (projClips().some(function (c) { return stretchNeeded(c) && buffers[c.s] && !stretchedBuf(c) && !(stretched[stretchKey(c, true)] || {}).err; })) {
+    if (projClips().some(function (c) { return (stretchNeeded(c) && buffers[c.s] && !stretchedBuf(c) && !(stretched[stretchKey(c, true)] || {}).err) || (c.sp && buffers[c.s] && srcBuf(c) === buffers[c.s]); })) {
       var pid3 = proj.id;                         // plays with the pitch moving until the stretched copies are made
       ensureStretch().then(function (made) { if (made && playing && !recording && proj && proj.id === pid3) replayIfPlaying(); });
     }
@@ -9787,6 +9817,7 @@
       { id: "envClear", g: "cl", k: [], when: sel, run: function () { envClearSel(); } },
       { id: "renderQueue", g: "vw", k: [], run: function () { openRq(); } },
       { id: "views", g: "vw", k: [], run: function () { openViews(); } },
+      { id: "spectral", g: "cl", k: [], when: sel, run: function () { return openSpectral(); } },
       { id: "view1", g: "vw", k: [], run: function () { return viewLoad(0); } },
       { id: "view2", g: "vw", k: [], run: function () { return viewLoad(1); } },
       { id: "view3", g: "vw", k: [], run: function () { return viewLoad(2); } },
@@ -10081,7 +10112,7 @@
   }
 
   // -- the clip menu (right-click, long press, Shift+F10) --
-  var CX_ITEMS = ["props", "cmute", "clock", "reverse", "normalize", "pitchUp", "pitchDown", "rateUp", "rateDown", "rateReset", "smAdd", "smClear", "envVol", "envPitch", "envClear",
+  var CX_ITEMS = ["props", "cmute", "clock", "reverse", "normalize", "pitchUp", "pitchDown", "rateUp", "rateDown", "rateReset", "smAdd", "smClear", "envVol", "envPitch", "envClear", "spectral",
                   "split", "dup", "copy", "cut", "paste", "glue", "group", "ungroup", "roll", "del"];
   function clipMenu(x, y) {
     var c = selClip && C.find(data, "clips", selClip);
@@ -10092,7 +10123,7 @@
     CX_ITEMS.forEach(function (id) {
       if (midi && (id === "reverse" || id === "normalize" || /^(rate|sm)/.test(id))) return;
       if (id === "smClear" && !selClips().some(function (x) { return x && x.sm; })) return;
-      if (midi && /^env/.test(id)) return;
+      if (midi && (/^env/.test(id) || id === "spectral")) return;
       if (id === "envClear" && !(prefs.tenv && selClips().some(function (x) { return x && x[envKey()]; }))) return;
       if (!midi && id === "roll") return;
       if (id === "glue" && n < 2) return;
@@ -10213,6 +10244,126 @@
     var sh = C.shades(tr.rgb || tr.color, kids.length);
     edit(function () { kids.forEach(function (k, i) { put("tracks", Object.assign({}, k, { rgb: sh[i] })); }); });
     live(t("trm.shaded", { n: kids.length }));
+  }
+  // ---------- R8: spectral editing ----------
+  // The picked audio clip's file as a picture (time across, a log
+  // frequency scale up); drag a rectangle, choose a gain, Apply: the part
+  // of the sound inside turns up or down. Edits are on the file's time.
+  var spx = null;                 // { id, pa, pb, pic, sel {a,b,lo,hi}, drag }
+  function spxClip() { return spx && C.find(data, "clips", spx.id); }
+  function openSpectral() {
+    var c = selClip && C.find(data, "clips", selClip);
+    if (!c || C.isMidi(c)) { showToast(t("ac.audioOnly")); return false; }
+    if (!buffers[c.s]) { showToast(t("toast.missing")); return false; }
+    var r = C.clipRate(c), b = buffers[c.s];
+    var pa = Math.max(0, C.warpMap(c.sm, c.off)), pb = Math.min(b.duration, C.warpMap(c.sm, c.off + c.len * r));
+    if (pb - pa < 0.05) { showToast(t("export.empty")); return false; }
+    spx = { id: c.id, pa: pa, pb: pb, pic: null, sel: null, drag: null };
+    $("spx-title").textContent = t("spx.title") + " · " + clipName(c);
+    $("spx-g").value = "-12"; $("spx-g-out").textContent = dbTxt(-12);
+    $("spx-status").textContent = t("spx.busy");
+    showDlg("spx-dlg");
+    lazyScript("spectral.js", "StudioSpectral").then(function () { return ensureSpectral(); }).then(function () { spxPicture(); spxList(); }, function () { $("spx-status").textContent = t("toast.noAudio"); });
+    return true;
+  }
+  function spxPicture() {
+    var c = spxClip(), SP = window.StudioSpectral, cv = $("spx-cv");
+    if (!c || !SP) return;
+    var W = Math.max(240, Math.min(900, cv.clientWidth || 600)), H = 240, buf = srcBuf(c);
+    cv.width = W; cv.height = H;
+    var x = buf.getChannelData(0);
+    if (buf.numberOfChannels > 1) { var y2 = buf.getChannelData(1), mix = new Float32Array(x.length); for (var i = 0; i < x.length; i++) mix[i] = (x[i] + y2[i]) / 2; x = mix; }
+    spx.pic = SP.picture(x, buf.sampleRate, spx.pa, spx.pb, W, H);
+    spxDraw();
+    $("spx-status").textContent = t("spx.how");
+  }
+  function spxDraw() {
+    var cv = $("spx-cv"), g = cv.getContext("2d"), p = spx && spx.pic, c = spxClip(), SP = window.StudioSpectral;
+    if (!p || !c) return;
+    var img = g.createImageData(p.cols, p.rows), d = img.data;
+    for (var i = 0; i < p.cols * p.rows; i++) {
+      var v = Math.max(0, Math.min(1, (p.db[i] + 100) / 90)), o = i * 4;      // -100..-10 dBFS
+      d[o] = Math.round(255 * Math.min(1, v * 1.6)); d[o + 1] = Math.round(255 * Math.max(0, v * 1.4 - 0.4)); d[o + 2] = Math.round(255 * Math.max(0, 0.5 - Math.abs(v - 0.35)) * 1.6); d[o + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    var X = function (s) { return (s - spx.pa) / (spx.pb - spx.pa) * p.cols; }, rect = function (e, col, dash) {
+      var x0 = X(e.a), x1 = X(e.b), y0 = SP.freqRow(p, e.hi), y1 = SP.freqRow(p, e.lo);
+      g.setLineDash(dash ? [4, 3] : []); g.strokeStyle = col; g.lineWidth = 1.5; g.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0, y1 - y0);
+      return [x0, y0];
+    };
+    g.font = "12px sans-serif";
+    (c.sp || []).forEach(function (e) { var at = rect(e, "#8ff0a4", false); g.fillStyle = "#8ff0a4"; g.fillText((e.g > 0 ? "+" : "") + e.g + " dB", at[0] + 3, at[1] + 13); });
+    if (spx.sel) rect(spx.sel, "#ffffff", true);
+    g.setLineDash([]);
+    $("spx-add").disabled = !spx.sel;
+  }
+  function spxAt(e) {
+    var cv = $("spx-cv"), r = cv.getBoundingClientRect(), p = spx.pic, SP = window.StudioSpectral;
+    var fx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), fy = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+    return { t: spx.pa + fx * (spx.pb - spx.pa), f: SP.rowFreq(p, fy * p.rows) };
+  }
+  function wireSpectralCanvas() {
+    var cv = $("spx-cv");
+    cv.addEventListener("pointerdown", function (e) {
+      if (!spx || !spx.pic) return;
+      e.preventDefault();
+      spx.drag = spxAt(e);
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    cv.addEventListener("pointermove", function (e) {
+      if (!spx || !spx.drag) return;
+      var q = spxAt(e), d = spx.drag;
+      spx.sel = { a: Math.min(d.t, q.t), b: Math.max(d.t, q.t), lo: Math.min(d.f, q.f), hi: Math.max(d.f, q.f) };
+      spxDraw();
+    });
+    cv.addEventListener("pointerup", function () { if (spx) spx.drag = null; });
+    cv.addEventListener("keydown", function (e) {        // the keyboard: the whole clip, the band an octave at a time
+      if (!spx || !spx.pic) return;
+      var s0 = spx.sel || { a: spx.pa, b: spx.pb, lo: 200, hi: 400 };
+      var k = { ArrowUp: [2, 2], ArrowDown: [0.5, 0.5], ArrowRight: [1, 2], ArrowLeft: [1, 0.5] }[e.key];
+      if (!k) return;
+      e.preventDefault(); e.stopPropagation();
+      spx.sel = { a: s0.a, b: s0.b, lo: Math.max(20, s0.lo * k[0]), hi: Math.min(24000, Math.max(s0.lo * k[0] * 1.2, s0.hi * k[1])) };
+      spxDraw();
+      live(t("spx.band", { lo: Math.round(spx.sel.lo), hi: Math.round(spx.sel.hi) }));
+    });
+  }
+  function spxAdd() {
+    var c = spxClip();
+    if (!c || !spx.sel) return;
+    if (c.lk === 1) { showToast(t("ac.isLocked")); return; }
+    var e = { a: spx.sel.a, b: spx.sel.b, lo: spx.sel.lo, hi: spx.sel.hi, g: +$("spx-g").value };
+    if (!e.g) { showToast(t("spx.zero")); return; }
+    if ((c.sp || []).length >= C.MAX_SP) { showToast(t("spx.full", { n: C.MAX_SP })); return; }
+    var n = C.normClip(Object.assign({}, c, { sp: (c.sp || []).concat([e]) }));
+    if (!n || !n.sp || n.sp.length === (c.sp || []).length) { showToast(t("spx.small")); return; }
+    edit(function () { put("clips", n); });
+    spx.sel = null;
+    spxApplied();
+  }
+  function spxDel(i) {
+    var c = spxClip();
+    if (!c || !c.sp) return;
+    if (c.lk === 1) { showToast(t("ac.isLocked")); return; }
+    var n = Object.assign({}, c, { sp: c.sp.filter(function (e, j) { return j !== i; }) });
+    if (!n.sp.length) delete n.sp;
+    edit(function () { put("clips", C.normClip(n)); });
+    spxApplied();
+  }
+  function spxApplied() {
+    $("spx-status").textContent = t("spx.busy");
+    ensureSpectral().then(function () { spxPicture(); spxList(); replayIfPlaying(); live(t("spx.done")); });
+  }
+  function spxList() {
+    var ul = $("spx-list"), c = spxClip();
+    while (ul.firstChild) ul.removeChild(ul.firstChild);
+    ((c && c.sp) || []).forEach(function (e, i) {
+      var li = el("li", "spx-item"), x = el("button", "chip small", t("rq.remove"));
+      li.appendChild(el("span", "", t("spx.item", { a: C.fmtTime(e.a), b: C.fmtTime(e.b), lo: e.lo, hi: e.hi, g: (e.g > 0 ? "+" : "") + e.g })));
+      x.type = "button"; x.addEventListener("click", function () { spxDel(i); });
+      li.appendChild(x); ul.appendChild(li);
+    });
+    $("spx-none").hidden = !!(c && c.sp && c.sp.length);
   }
   // ---------- R7: views (REAPER's screensets) ----------
   function viewNow(i) {
@@ -10725,6 +10876,11 @@
     $("sf2-cancel").addEventListener("click", function () { sf2Job = null; hideDlg("sf2-dlg"); });
     $("smk-btn").addEventListener("click", makeInstrument);
     $("tx-btn").addEventListener("click", openTransients);                       // E5
+    $("spx-btn").addEventListener("click", function () { openSpectral(); });      // R8
+    $("spx-close").addEventListener("click", function () { hideDlg("spx-dlg"); });
+    $("spx-add").addEventListener("click", spxAdd);
+    $("spx-g").addEventListener("input", function () { $("spx-g-out").textContent = dbTxt(+$("spx-g").value); });
+    wireSpectralCanvas();
     $("tx-sens").addEventListener("input", trDetect);
     $("tx-str").addEventListener("input", function () { $("tx-str-out").textContent = $("tx-str").value + " %"; });
     $("tx-split").addEventListener("click", function () { trApply("split"); });

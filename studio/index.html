@@ -114,6 +114,7 @@
     <button type="button" id="tune-btn" class="chip" aria-haspopup="dialog" data-i18n="tu.btn" hidden>Tune…</button>
     <button type="button" id="smk-btn" class="chip" data-i18n="smk.btn" hidden>Make an instrument</button>
     <button type="button" id="tx-btn" class="chip" data-i18n="tx.btn" hidden>Transients…</button>
+    <button type="button" id="spx-btn" class="chip" aria-haspopup="dialog" data-i18n="spx.btn" hidden>Spectral edit…</button>
     <label class="cb-field"><span data-i18n="f.gain">Gain</span>
       <input type="range" id="gain-in" min="-24" max="12" step="0.5"><output id="gain-out"></output></label>
     <label class="cb-field" id="fi-field"><span data-i18n="f.fadeIn">Fade in</span>
@@ -342,6 +343,22 @@
   </dialog>
 
   <!-- Transients: split, quantize, hits to MIDI drums (STUDIO-DAW E5) -->
+  <!-- Spectral editing: a rectangle of time and frequency turned up or down (STUDIO-DAW R8) -->
+  <dialog id="spx-dlg" class="wide" aria-labelledby="spx-title">
+    <h2 id="spx-title" data-i18n="spx.title">Spectral edit</h2>
+    <p class="hint small" data-i18n="spx.hint"></p>
+    <canvas id="spx-cv" class="spx-cv" tabindex="0" role="img" data-i18n-aria="spx.cv"></canvas>
+    <p id="spx-status" class="hint small" role="status" aria-live="polite"></p>
+    <label class="field" for="spx-g"><span data-i18n="spx.gain">Gain for the selection</span> <output id="spx-g-out"></output></label>
+    <input type="range" id="spx-g" min="-60" max="12" step="1" value="-12">
+    <ul id="spx-list" class="list spx-list"></ul>
+    <p id="spx-none" class="hint small" data-i18n="spx.none" hidden></p>
+    <div class="dlg-actions">
+      <button type="button" id="spx-close" class="chip" data-i18n="btn.close">Close</button>
+      <button type="button" id="spx-add" class="chip primary" data-i18n="spx.add" disabled>Apply to the selection</button>
+    </div>
+  </dialog>
+
   <dialog id="tx-dlg" aria-labelledby="tx-title">
     <h2 id="tx-title" data-i18n="tx.title">Transients</h2>
     <p id="tx-found" class="hint small" role="status" aria-live="polite"></p>

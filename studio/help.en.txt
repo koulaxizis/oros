@@ -319,6 +319,11 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - `Views` keeps up to five layouts of the window, like REAPER's screensets: the zoom, where the song is scrolled to, the open panels (keyboard, loops, mixer, effects) and the shown envelope. `Save here` keeps the window as it is now; `Open` brings it back. Give the actions `Open view 1` to `Open view 5` your own keys in `Actions`. Views stay on this device.
 - Right-click a track's head (or press and hold it, or [[Shift]]+[[F10]] with the track picked and no clip) for its menu: properties, solo, mute, arm, duplicate, its colour, an `Exact colour…` from the system's picker, for a folder `Shades of its colour for the tracks inside`, and delete. The track's dialog has the exact colour too.
 
+## Spectral editing
+- `Spectral edit…` on the clip bar (or in the clip menu) shows the picked audio clip's sound as a picture: time across, pitch up, the low notes at the bottom, louder parts brighter.
+- Drag a rectangle around a sound you want to change (a cough, a chair, a hum, a whistle of feedback, one note too loud), choose the `Gain for the selection` (-60 dB takes it away, up to +12 dB brings it out) and press `Apply to the selection`. Only that part of the sound changes, with soft edges in time and pitch; the rest of the file stays exactly as it was. With the keyboard, the arrow keys set a frequency band over the whole clip.
+- Each edit is listed under the picture; `Remove` takes it back (Undo works too). The edits belong to the file's time, so they stay on their sound when you trim, slip, stretch or reverse the clip. Studio makes the edited copy in memory; your file on the disk does not change.
+
 ## Reference track
 - In `Loudness`, `Choose a reference…` keeps a finished song you like with this song (on the orOS disk). It is not a track: it never goes into an export, stems or a measurement.
 - While the song plays, `A/B ref` on the transport bar switches between your mix and the reference, in time with the song and at your song's loudness (from `Measure the song`, or the live integrated loudness while it plays), so you hear only the difference in sound. Set `The reference's second at the song's start` to line up a chorus with yours.

@@ -224,7 +224,7 @@
                     "bus", "par", "snd", "ph", "w", "rgb", "fn"]),
     sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn"]),
     clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
-                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk", "sm", "ev", "ep"])
+                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk", "sm", "ev", "ep", "sp"])
   };
   var TOP_KEYS = keySet(["ver", "projects", "tracks", "sources", "clips", "tombs", "books", "tpl"]);
   // A row of a list this version does not know, or null.
@@ -1164,6 +1164,8 @@
       var ev = normEnv(x.ev, ENV_V[0], ENV_V[1]), ep = normEnv(x.ep, ENV_P[0], ENV_P[1]);   // R5: take envelopes
       if (ev.length) o.ev = ev;
       if (ep.length) o.ep = ep;
+      var sp = normSp(x.sp);                        // R8: spectral edits
+      if (sp.length) o.sp = sp;
       if (x.fm === 1 && (o.st || o.ep)) o.fm = 1;  // D9: formants kept while the pitch moves
     }
     if (isNum(x.pan) && Math.round(clamp(x.pan, -100, 100)) !== 0) o.pan = Math.round(clamp(x.pan, -100, 100));
@@ -1774,6 +1776,21 @@
         if (l && l.st === v && Math.abs(l.rate - g.rate) < 1e-6 && Math.abs(l.p + (u - l.q) * l.rate - (g.p + (u - g.q) * g.rate)) < 1e-6) return;
         out.push({ q: round(u, 6), p: round(g.p + (u - g.q) * g.rate, 6), rate: g.rate, st: v });
       });
+    });
+    return out;
+  }
+  // ---------- STUDIO-DAW R8: spectral edits ----------
+  // clip.sp: [{ a, b (seconds of the source file), lo, hi (Hz), g (dB, -60..12, not 0) }]
+  var MAX_SP = 32, SP_LO = 20, SP_HI = 24000;
+  function normSp(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (e) {
+      if (!e || typeof e !== "object" || !isNum(e.a) || !isNum(e.b) || !isNum(e.lo) || !isNum(e.hi) || !isNum(e.g)) return;
+      var a = round(clamp(Math.min(e.a, e.b), 0, MAX_SEC), 4), b = round(clamp(Math.max(e.a, e.b), 0, MAX_SEC), 4);
+      var lo = Math.round(clamp(Math.min(e.lo, e.hi), SP_LO, SP_HI)), hi = Math.round(clamp(Math.max(e.lo, e.hi), SP_LO, SP_HI)), g = round(clamp(e.g, -60, 12), 1);
+      if (b - a < 0.005 || hi <= lo || !g || out.length >= MAX_SP) return;
+      out.push({ a: a, b: b, lo: lo, hi: hi, g: g });
     });
     return out;
   }
@@ -2609,7 +2626,9 @@
     // STUDIO-DAW R6
     MAX_RQ: MAX_RQ, normQueue: normQueue, queueOrder: queueOrder,
     // STUDIO-DAW R7
-    VIEWS: VIEWS, normViews: normViews, shades: shades, hexHsl: hexHsl, hslHex: hslHex
+    VIEWS: VIEWS, normViews: normViews, shades: shades, hexHsl: hexHsl, hslHex: hslHex,
+    // STUDIO-DAW R8
+    MAX_SP: MAX_SP, normSp: normSp
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioCore = api;

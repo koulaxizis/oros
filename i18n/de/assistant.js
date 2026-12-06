@@ -528,6 +528,8 @@ orosPack("de", "assistant", {
  "ed.f.lock": "sperren",
  "ed.f.volenv": "Lautstärkehüllkurve",
  "ed.f.pitchenv": "Tonhöhenhüllkurve",
+ "ed.f.spectral": "Spektralbearbeitungen",
+ "ed.note.spEdit": "Spektralbearbeitungen werden als von:bis:tiefHz:hochHz:dB geschrieben; die anderen blieben weg.",
  "ed.note.envPoint": "Hüllkurvenpunkte werden als Sekunden:Wert geschrieben; die anderen blieben weg.",
  "ed.f.loop": "Schleife",
  "ed.f.mm": "mm",
