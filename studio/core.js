@@ -226,7 +226,7 @@
     clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
                    "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln"])
   };
-  var TOP_KEYS = keySet(["ver", "projects", "tracks", "sources", "clips", "tombs", "books"]);
+  var TOP_KEYS = keySet(["ver", "projects", "tracks", "sources", "clips", "tombs", "books", "tpl"]);
   // A row of a list this version does not know, or null.
   function normXRow(x) {
     if (!isPlain(x) || typeof x.id !== "string" || !ANY_ID_RE.test(x.id) || !okM(x.m)) return null;
@@ -775,6 +775,109 @@
   function books(dat) { return Array.isArray(dat.books) ? dat.books : []; }
   function songCount(dat) { return dat.projects.filter(function (p) { return !p.bk; }).length; }
   function chapterCount(dat) { return dat.projects.filter(function (p) { return !!p.bk; }).length; }
+  // ---------- STUDIO-DAW E6: templates and macros ----------
+  // tpl (an optional top-level list, written only when there is one, like books):
+  // { id: "y…", m, k: "track" | "project" | "macro", n: its name, d: its body as JSON text }
+  //   track:   { tracks: [tracks without p, m, automation and freezes] } (a folder with its tracks)
+  //   project: { proj: { bpm, sig, vol, fx, key, tm, rg }, tracks: [...] } (no clips, no sources)
+  //   macro:   { steps: [commands.js commands] } ("@sel" in tracks or ids: what is selected)
+  // d is text, so a Studio before E6 keeps a row as it is (wave A0 lists).
+  var TPL_KINDS = ["track", "project", "macro"];
+  var TPL_ID_RE = /^y[a-z0-9]{6,20}$/;
+  var MAX_TPL   = 64;
+  var MAX_TPL_D = 100000;           // characters of one body
+  var MAX_MACRO = 40;               // steps of one macro (commands.js MAX_STEPS)
+  function normTpl(x) {
+    if (!isPlain(x) || typeof x.id !== "string" || !TPL_ID_RE.test(x.id) || !okM(x.m) || TPL_KINDS.indexOf(x.k) < 0) return null;
+    if (typeof x.d !== "string" || x.d.length > MAX_TPL_D || x.d.charAt(0) !== "{") return null;
+    return { id: x.id, m: x.m, k: x.k, n: clipLine(x.n, 80), d: x.d };
+  }
+  function tplList(dat, k) {
+    return (Array.isArray(dat.tpl) ? dat.tpl : []).filter(function (x) { return !k || x.k === k; })
+      .sort(function (a, b) { return a.n.localeCompare(b.n) || cmpStr(a.id, b.id); });
+  }
+  function tplBody(row) {
+    if (!row) return null;
+    var b; try { b = JSON.parse(row.d); } catch (e) { return null; }
+    if (!isPlain(b)) return null;
+    if (row.k === "macro") return Array.isArray(b.steps) ? { steps: b.steps.slice(0, MAX_MACRO).filter(isPlain) } : null;
+    var trs = (Array.isArray(b.tracks) ? b.tracks : []).slice(0, MAX_TRACKS).filter(isPlain);
+    if (row.k === "track") return trs.length ? { tracks: trs } : null;
+    return { proj: isPlain(b.proj) ? b.proj : {}, tracks: trs };
+  }
+  function tplRow(k, name, body, id) {
+    var d = JSON.stringify(body);
+    if (d.length > MAX_TPL_D) return null;
+    return normTpl({ id: id, m: 0, k: k, n: name, d: d });
+  }
+  // the tracks of a track template: ids and their folder tracks, in order
+  function tplTracks(dat, ids) {
+    var want = {}, first = ids.length ? find(dat, "tracks", ids[0]) : null;
+    if (!first) return [];
+    var all = tracksOf(dat, first.p), grew = true;
+    ids.forEach(function (id) { want[id] = 1; });
+    while (grew) {
+      grew = false;
+      all.forEach(function (t) { if (!want[t.id] && t.par && want[t.par]) { want[t.id] = 1; grew = true; } });
+    }
+    return all.filter(function (t) { return want[t.id]; }).map(function (t) {
+      var o = JSON.parse(JSON.stringify(t));
+      delete o.p; delete o.m; delete o.auto; delete o.br; delete o.lv; delete o.solo;
+      return o;
+    });
+  }
+  function trackTpl(dat, ids, name, id) { var trs = tplTracks(dat, ids); return trs.length ? tplRow("track", name, { tracks: trs }, id) : null; }
+  function projectTpl(dat, pid, name, id) {
+    var p = find(dat, "projects", pid);
+    if (!p) return null;
+    var o = { bpm: p.bpm, sig: p.sig, vol: p.vol, fx: p.fx };
+    ["key", "tm", "rg"].forEach(function (k) { if (p[k]) o[k] = p[k]; });
+    return tplRow("project", name, { proj: o, tracks: tplTracks(dat, tracksOf(dat, pid).map(function (t) { return t.id; })) }, id);
+  }
+  // A template's tracks into project pid: new ids, folders, sends and
+  // sidechain keys among them kept, those to other tracks dropped.
+  // map: old id → new id (filled in) → normalised tracks (m 0)
+  function remapFx(fx, map) {
+    return (Array.isArray(fx) ? fx : []).map(function (x) {
+      if (!isPlain(x) || !x.sc) return x;
+      var y = Object.assign({}, x);
+      if (map[x.sc]) y.sc = map[x.sc]; else { delete y.sc; delete y.km; }
+      return y;
+    });
+  }
+  function tplInsert(trs, pid, ord, newIdFn, map) {
+    map = map || {};
+    trs.forEach(function (t) { if (typeof t.id === "string") map[t.id] = newIdFn("t"); });
+    var out = [];
+    trs.forEach(function (t, k) {
+      if (!map[t.id]) return;
+      var x = Object.assign({}, t, { id: map[t.id], m: 0, p: pid, ord: ord + k, fx: remapFx(t.fx, map) });
+      if (x.par) { if (map[x.par]) x.par = map[x.par]; else delete x.par; }
+      if (Array.isArray(x.snd)) x.snd = x.snd.filter(function (q) { return q && map[q.to]; }).map(function (q) { return Object.assign({}, q, { to: map[q.to] }); });
+      delete x.auto; delete x.br; delete x.lv;
+      var n = normTrack(x);
+      if (n) out.push(n);
+    });
+    return out;
+  }
+  // A new project from a project template → { project, tracks }
+  function tplProject(body, name, newIdFn) {
+    var q = body.proj || {}, map = {};
+    var trs = tplInsert(body.tracks || [], "pnew000000", 0, newIdFn, map);
+    var pid = newIdFn("p");
+    var p = normProject({ id: pid, m: 0, name: name, bpm: q.bpm, sig: q.sig, vol: q.vol, fx: remapFx(q.fx, map), key: q.key, tm: q.tm, rg: q.rg });
+    return { project: p, tracks: trs.map(function (t) { return Object.assign({}, t, { p: pid }); }) };
+  }
+  // A macro's steps with "@sel" in tracks and ids put as the selection
+  function macroSteps(steps, selTracks, selClips) {
+    return steps.map(function (s) {
+      var o = Object.assign({}, s);
+      // nothing selected: "@sel" stays and picks nothing (never every track)
+      if (o.tracks === "@sel" && selTracks.length) o.tracks = selTracks.join(",");
+      if (o.ids === "@sel" && selClips.length) o.ids = selClips.join(",");
+      return o;
+    });
+  }
   function normTrack(x) {
     if (!x || typeof x !== "object" || !okId(x.id, "t") || !okM(x.m) || !okId(x.p, "p")) return null;
     var t = {
@@ -1130,6 +1233,19 @@
     });
     var bl = Object.keys(bb).sort(cmpStr).filter(function (id) { return !(id in tombs && tombs[id] >= bb[id].m); }).slice(0, MAX_BOOKS);
     if (bl.length) out.books = bl.map(function (id) { return bb[id]; });
+    // templates and macros (STUDIO-DAW E6): the same way
+    var tb = {};
+    [a.tpl, b.tpl].forEach(function (list) {
+      if (!Array.isArray(list)) return;
+      list.forEach(function (raw) {
+        var x = normTpl(raw);
+        if (!x) return;
+        var cur = tb[x.id];
+        if (!cur || x.m > cur.m || (x.m === cur.m && tieWins(x, cur))) tb[x.id] = x;
+      });
+    });
+    var tl = Object.keys(tb).sort(cmpStr).filter(function (id) { return !(id in tombs && tombs[id] >= tb[id].m); }).slice(0, MAX_TPL);
+    if (tl.length) out.tpl = tl.map(function (id) { return tb[id]; });
     Object.keys(tombs).sort(cmpStr).forEach(function (id) { out.tombs[id] = tombs[id]; });
     // a newer Studio's data version and its lists or records (wave A0)
     [a.ver, b.ver].forEach(function (v) { if (isInt(v) && v > out.ver && v <= MAX_VER) out.ver = v; });
@@ -1170,7 +1286,7 @@
 
   // ---------- Lookups ----------
   function find(dat, key, id) {
-    var list = dat[key];
+    var list = dat[key] || [];
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
   }
@@ -2010,6 +2126,8 @@
   var api = {
     DATA_VER: DATA_VER, MAX_PROJECTS: MAX_PROJECTS, MAX_CHAPTERS: MAX_CHAPTERS, MAX_BOOKS: MAX_BOOKS,
     normBook: normBook, bookParts: bookParts, books: books, songCount: songCount, chapterCount: chapterCount,
+    TPL_KINDS: TPL_KINDS, MAX_TPL: MAX_TPL, MAX_TPL_D: MAX_TPL_D, normTpl: normTpl, tplList: tplList, tplBody: tplBody, tplRow: tplRow,
+    trackTpl: trackTpl, projectTpl: projectTpl, tplInsert: tplInsert, tplProject: tplProject, macroSteps: macroSteps,
     okBookId: okBookId, BOOK_SPECS: BOOK_SPECS, BOOK_KINDS: BOOK_KINDS, MAX_TRACKS: MAX_TRACKS, MAX_CLIPS: MAX_CLIPS,
     MAX_NAME: MAX_NAME, MIN_BPM: MIN_BPM, MAX_BPM: MAX_BPM, SIGS: SIGS, MAX_TEMPOS: MAX_TEMPOS, MAX_MARKS: MAX_MARKS, MAX_SEC: MAX_SEC, MIN_LEN: MIN_LEN,
     VOL_MIN: VOL_MIN, VOL_MAX: VOL_MAX, GAIN_MIN: GAIN_MIN, GAIN_MAX: GAIN_MAX, COLORS: COLORS,

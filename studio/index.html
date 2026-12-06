@@ -55,6 +55,7 @@
       <button type="button" id="tc-btn" class="chip" aria-haspopup="dialog" data-i18n="tc.btn">Changes</button>
       <button type="button" id="metro-btn" class="chip" aria-pressed="false" data-i18n="btn.metro">Click</button>
       <button type="button" id="key-btn" class="chip" aria-haspopup="dialog"></button>
+      <button type="button" id="mc-btn" class="chip" aria-haspopup="dialog" data-i18n="mc.btn">Macros</button>
       <label class="tp-field"><span class="tp-lbl" data-i18n="snap.lbl">Snap</span>
         <select id="snap-in"></select></label>
       <button type="button" id="zoom-out" class="icon-btn small"></button>
@@ -163,6 +164,7 @@
     </div>
     <div id="songs-pane">
       <button type="button" id="proj-new" class="chip primary" data-i18n="btn.newProject">New project</button>
+      <div id="proj-tpls" class="chips proj-tpls" hidden><span class="hint small" data-i18n="tp.fromProject">New from a template:</span></div>
       <ul id="proj-list" class="list"></ul>
       <p id="proj-empty" class="hint" data-i18n="proj.empty">No projects yet.</p>
     </div>
@@ -181,6 +183,12 @@
         <button type="button" id="oros-open" class="chip" data-i18n="oros.open">Open orOS file…</button>
         <button type="button" id="oros-folder" class="chip" data-i18n="oros.folder">Unzipped orOS folder…</button>
       </div>
+    </section>
+    <!-- STUDIO-DAW E6: the open song's tracks as a project template -->
+    <section id="tp-sec" hidden>
+      <h3 data-i18n="tp.sec">Templates</h3>
+      <p class="hint small" data-i18n="tp.hint"></p>
+      <button type="button" id="proj-tpl-save" class="chip" data-i18n="tp.saveProject">Save as project template…</button>
     </section>
     <section id="bk-sec" hidden>
       <h3 data-i18n="sb.title">Backups</h3>
@@ -333,14 +341,14 @@
     <label class="field" for="tx-sens"><span data-i18n="tx.sens">Sensitivity</span> <output id="tx-sens-out"></output></label>
     <input type="range" id="tx-sens" min="1" max="5" step="1" value="3">
     <h3 data-i18n="tx.qSec">Quantize the hits</h3>
-    <div class="tr-row">
+    <div class="tx-row">
       <label class="field" for="tx-grid" data-i18n="tx.grid">Grid</label>
       <select id="tx-grid"></select>
       <label class="field" for="tx-str"><span data-i18n="tx.strength">Strength</span> <output id="tx-str-out"></output></label>
       <input type="range" id="tx-str" min="0" max="100" step="5" value="100">
     </div>
     <h3 data-i18n="tx.dSec">Hits to MIDI drums</h3>
-    <div class="tr-row">
+    <div class="tx-row">
       <label class="field" for="tx-note" data-i18n="tx.note">Drum</label>
       <select id="tx-note"></select>
       <label class="cb-line"><input type="checkbox" id="tx-vel" checked> <span data-i18n="tx.vel">Velocity follows each hit</span></label>
@@ -352,6 +360,46 @@
     </div>
     <div class="dlg-actions">
       <button type="button" id="tx-close" class="chip primary" data-i18n="btn.close">Close</button>
+    </div>
+  </dialog>
+
+  <!-- STUDIO-DAW E6: macros (rows of Studio commands) and templates -->
+  <dialog id="mc-dlg" aria-labelledby="mc-title">
+    <div class="dlg-head">
+      <h2 id="mc-title" data-i18n="mc.title">Macros and templates</h2>
+      <span class="spacer"></span>
+      <button type="button" id="mc-close" class="icon-btn"></button>
+    </div>
+    <p class="hint small" data-i18n="mc.hint"></p>
+    <h3 data-i18n="mc.btn">Macros</h3>
+    <ul id="mc-list" class="list"></ul>
+    <p id="mc-none" class="hint small" data-i18n="mc.none" hidden>No macros yet.</p>
+    <button type="button" id="mc-new" class="chip primary" data-i18n="mc.new">New macro</button>
+    <h3 data-i18n="tp.tracks">Track templates</h3>
+    <ul id="tp-tlist" class="list"></ul>
+    <p id="tp-tnone" class="hint small" data-i18n="tp.none" hidden>None yet.</p>
+    <h3 data-i18n="tp.projects">Project templates</h3>
+    <ul id="tp-plist" class="list"></ul>
+    <p id="tp-pnone" class="hint small" data-i18n="tp.none" hidden>None yet.</p>
+  </dialog>
+  <dialog id="mce-dlg" aria-labelledby="mce-title">
+    <h2 id="mce-title" data-i18n="mc.edit">Edit</h2>
+    <label class="field" for="mce-name" data-i18n="mc.name">Name</label>
+    <input type="text" id="mce-name" maxlength="80" autocomplete="off">
+    <h3 data-i18n="mc.steps">Steps</h3>
+    <ol id="mce-steps" class="list mce-steps"></ol>
+    <p id="mce-empty" class="hint small" data-i18n="mc.empty" hidden>Add at least one step.</p>
+    <div class="mce-add">
+      <label class="field" for="mce-op" data-i18n="mc.op">Command</label>
+      <select id="mce-op"></select>
+      <div id="mce-fields" class="mce-fields"></div>
+      <p class="hint small" data-i18n="mc.selHint"></p>
+      <p id="mce-err" class="hint small mce-err" role="status" aria-live="polite"></p>
+      <button type="button" id="mce-add" class="chip" data-i18n="mc.add">Add the step</button>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" id="mce-cancel" class="chip" data-i18n="mc.cancel">Cancel</button>
+      <button type="button" id="mce-save" class="chip primary" data-i18n="mc.save">Save</button>
     </div>
   </dialog>
 
@@ -523,6 +571,7 @@
       <button type="button" id="track-br" class="chip" aria-haspopup="dialog" data-i18n="br.btn">Plugin on this computer</button>
       <button type="button" id="track-pc" class="chip" data-i18n="tu.pc">Pitch correction</button>
       <button type="button" id="track-tuner" class="chip" aria-haspopup="dialog" data-i18n="tu.tuner">Tuner</button>
+      <button type="button" id="track-tpl" class="chip" data-i18n="tp.saveTrack">Save as track template…</button>
     </div>
     <div id="track-inst-sec" hidden>
       <label class="field" for="track-inst" data-i18n="mi.inst">Instrument</label>
@@ -623,6 +672,10 @@
     <h3 data-i18n="tk.inst">Instrument track</h3>
     <p class="hint small" data-i18n="tk.instHint"></p>
     <div id="add-insts" class="chips"></div>
+    <div id="add-tpl-sec" hidden>
+      <h3 data-i18n="tp.fromTrack">From a template</h3>
+      <div id="add-tpls" class="chips"></div>
+    </div>
     <div class="dlg-actions spread">
       <button type="button" id="add-loops" class="link-btn" data-i18n="tk.loops">Browse loops</button>
       <button type="button" id="add-free" class="link-btn" data-i18n="fs.title">Free sounds</button>

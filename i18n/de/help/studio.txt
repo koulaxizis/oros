@@ -296,6 +296,12 @@ Ein Buch ist eine Reihe von Kapiteln, und jedes Kapitel ist ein gewöhnliches St
 - `An den Schlägen teilen` schneidet jeden Clip eine Millisekunde vor jedem Schlag, damit kein Attack abgeschnitten wird. `Teilen und quantisieren` verschiebt außerdem jeden Schlag um die eingestellte `Stärke` zum `Raster` (Takt, Schlag, 1/8, 1/16) und führt dann jedes Stück mit kurzer Überblendung bis zum nächsten, aus der Datei verlängert, wo eine Lücke bleibt: REAPERs Dynamic Split und Audio-Quantisierung in einem Schritt.
 - `Schläge zu MIDI-Drums` schreibt die Schläge als Noten für die gewählte `Trommel` auf eine neue Drum-Spur, die Anschlagstärke jeder Note aus ihrem Schlag (oder alle 100): Spiele das eingebaute Set, ein SoundFont-Set oder ein Instrument aus deinen eigenen Klängen, unter oder statt der Aufnahme.
 
+## Vorlagen und Makros
+- `Als Spurvorlage speichern…` in den Einstellungen einer Spur behält die Spur (oder einen Ordner mit all seinen Spuren) mit Effekten, Sends untereinander, Sidechain-Schlüsseln, Instrument, Farbe und Routing, ohne Clips und Automation. In `Spur hinzufügen` kommen die Spuren der Vorlage unter `Aus einer Vorlage` unten dazu.
+- `Als Projektvorlage speichern…` in `Projekte` behält die Spuren des offenen Songs, die Master-Effekte, das Tempo, die Schläge im Takt, die Tonart und die Regionen; `Neu aus einer Vorlage:` beginnt einen neuen Song daraus. Vorlagen synchronisieren wie die Songs auf deine anderen Geräte.
+- `Makros` in der Transportleiste behält Reihen von Befehlen, die als ein Schritt laufen (ein Rückgängig nimmt alles zurück): REAPERs Custom Actions, Cubases Makros. `Neues Makro` entsteht Schritt für Schritt: wähle einen `Befehl` (Clips, Spuren, Effekte, Sends, Automation, eine neue Spur oder eine aus einer Vorlage, Projekt, Abschnitt, ein anderes Makro) und fülle nur aus, was sich ändern soll. `@sel` bei Spuren oder Clips meint, was beim Ausführen ausgewählt ist.
+- Der Assistent kann ein Makro ausführen und eine Spurvorlage per Name hinzufügen: sie stehen in der Übersicht des Songs.
+
 ## Tastenkürzel
 - [[Space]] Abspielen und Pause, [[R]] Aufnahme, [[L]] Loop, [[K]] Klick, [[M]] Marker an der Abspielposition, [[Home]] zurück zum Anfang. [[Space]] spielt auch bei offenem Effektfenster.
 - [[S]] Teilen, [[D]] Duplizieren, [[Delete]] ausgewählten Clip löschen, [[E]] oder [[Enter]] Noten eines MIDI-Clips bearbeiten, [[Esc]] Auswahl aufheben.

@@ -1176,3 +1176,16 @@ dialog .tm-item .ar-row select.ar-move { width: auto; flex: 1 1 140px; min-width
 #tx-dlg .tx-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 #tx-dlg .tx-row select { width: auto; flex: 1 1 140px; min-width: 0; }
 #tx-dlg .tx-row input[type=range] { flex: 1 1 140px; min-width: 100px; }
+/* STUDIO-DAW E6: templates and macros */
+.tpl-item { flex-wrap: wrap; }
+.tpl-item .row-desc { overflow-wrap: anywhere; }
+.tpl-acts { display: flex; flex-wrap: wrap; gap: 4px; }
+.proj-tpls { align-items: center; margin-top: 6px; }
+.mce-steps { padding-left: 0; }
+.mce-step { display: flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: 10px; padding: 4px 4px 4px 10px; }
+.mce-say { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.mce-add { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 6px; }
+.mce-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 10px; margin: 6px 0; }
+.mce-field { display: flex; flex-direction: column; min-width: 0; }
+.mce-field input, .mce-field select { width: 100%; min-width: 0; }
+.mce-err:empty { display: none; }

@@ -76,7 +76,8 @@
       // E3: the key track, a slider that follows its level, parallel with the slot before
       sidechain: { t: "str", max: 60 }, keyfollow: { t: "str", max: 40 }, parallel: ONOFF }) },
     auto: { kind: "doc", args: sel(TSEL, { lane: { t: "str", max: 40, req: 1 }, points: { t: "str", max: 4000 }, clear: ONOFF, on: ONOFF }) },
-    addtrack: { kind: "doc", args: { what: { t: "enum", v: ["audio", "midi"], def: "audio" }, title: { t: "str", max: S.MAX_NAME }, inst: oneOf([""].concat(INSTS)), c: { t: "color" } } },
+    addtrack: { kind: "doc", args: { what: { t: "enum", v: ["audio", "midi"], def: "audio" }, title: { t: "str", max: S.MAX_NAME }, inst: oneOf([""].concat(INSTS)), c: { t: "color" },
+      template: { t: "str", max: 80 } } },             // E6: a track template's tracks
     deltrack: { kind: "doc", args: sel(TSEL, {}) },
     project: { kind: "doc", args: { bpm: n(S.MIN_BPM, S.MAX_BPM), sig: i(2, 7), vol: n(S.VOL_MIN, S.VOL_MAX), loop: ONOFF, bars: { t: "str", max: 20 },
       key: { t: "str", max: 20 } } },                 // D7: "A minor", "Eb major", "none"
@@ -86,6 +87,8 @@
     // E4: the arranger: a section (a region) on every track at once
     section: { kind: "doc", args: { region: { t: "str", max: 80, req: 1 }, act: { t: "enum", v: ["duplicate", "delete", "move", "copy"], req: 1 },
       before: { t: "str", max: 80 } } },
+    // E6: a macro of the user's (Studio › Macros): its commands, one after another
+    macro: { kind: "doc", args: { name: { t: "str", max: 80, req: 1 } } },
     create: { kind: "new", args: { from: { t: "str", max: 500, req: 1 }, title: { t: "str", max: S.MAX_NAME } } },
     // GX-3: the project's mix as a file into out (nothing changes)
     // D10: stems (every track or folder its own file), tracks (only those, each its own file), dry (no effects), region
@@ -122,6 +125,8 @@
     "fx: the picked tracks' effect chain (master on: the master's; ids: those audio clips' take effects, at most " + S.MAX_TAKE_FX + "): add (an effect id as read_in_app shows, e.g. channel_utility, at most " + S.MAX_FX + " a chain) at to_slot (1 = the top, default the end), or change slot (its number in the chain): remove on, on on|off (bypass), wet (0-100 %), params (slider numbers = values in the effect's own units, e.g. \"1=-6, 3=0.5\"); (E3) sidechain (a track that is the key, \"none\" to clear), keyfollow (\"<slider>:<depth %>[:<attack ms>:<release ms>]\": the key's level moves that slider, depth -100..100 of its range, e.g. \"1:-40\" ducks slider 1; \"off\"), parallel on|off (runs beside the effect before it: same input, outputs added; audio effects only); with add, on, wet and params apply to the new effect",
     "comp: (E1) from the picked tracks' take lane `take` (its number in the outline's takes, from the top) the stretch time..end (seconds) or bars (\"5-8\"), or the whole take without them, goes into what the track plays (the track's clips there are cut and the take's piece put in, with short crossfades); the take lanes stay as they are",
     "section: (E4) the arranger: region (a region's name or number from the outline's regions) is a section of the song; act duplicate (a copy right after it), delete (taken out with its music, the song closes up), move or copy with before (another region's name or number, or end): every track's clips, take lanes and automation, the tempo changes and the regions move together",
+    "addtrack (E6): template (a track template's name, as the outline's trackTemplates lists it): its tracks (a folder with its tracks, their effects, sends among them, instruments) go in at the bottom; title, what, inst and c are then not used",
+    "macro: (E6) name (one of the outline's macros): runs that macro's commands on the project, in order (\"@sel\" in them picks nothing here: there is no selection)",
     "auto: an automation lane of the picked tracks: lane vol | pan | fx:<slot>:<slider> (that effect's slider); points \"seconds=value, …\" (or \"b<bar>=value\" for the start of a bar; vol in dB, pan -100..100, a slider in its units) replace the lane's points; clear on removes the lane; on on|off switches it; at most " + S.MAX_LANES + " lanes and " + S.MAX_PTS + " points"
   ].join("\n") + "\nA project that is a part of an audiobook (opening, chapter or closing credits) is named \"<book> · <part>\" and its outline carries `book` (the book, the part's place, the other parts, the requirements ACX or Storytel, whether it is normalised); the same commands work on it. Checking, normalising and exporting a book are done in Studio's Books window, not by commands.";
 
@@ -216,6 +221,7 @@
     var p = S.find(dat, "projects", pid);
     if (p) d.projects.push(clone(p));
     ["tracks", "sources", "clips"].forEach(function (key) { d[key] = clone(S.ofProject(dat, key, pid)); });
+    if (Array.isArray(dat.tpl) && dat.tpl.length) d.tpl = clone(dat.tpl);     // E6: templates and macros, read only
     return { pid: pid, data: d };
   }
   function proj(w) { return S.find(w.data, "projects", w.pid); }
@@ -361,6 +367,13 @@
       case "addtrack": {
         var trs = tracksOf(w);
         if (trs.length >= S.MAX_TRACKS) { note(env, "maxTracks"); return 0; }
+        if (given(st.template)) {                                  // E6
+          var tb = S.tplBody(tplBy(w, "track", st.template));
+          if (!tb) { note(env, "noTemplate"); return 0; }
+          if (trs.length + tb.tracks.length > S.MAX_TRACKS) { note(env, "maxTracks"); return 0; }
+          S.tplInsert(tb.tracks, w.pid, trs.length ? trs[trs.length - 1].ord + 1 : 0, fresh).forEach(function (x) { put(w, "tracks", x, now); });
+          return done();
+        }
         var midi = st.what === "midi";
         var tr = S.normTrack({
           id: fresh("t"), m: 0, p: w.pid, name: st.title || "",
@@ -463,6 +476,14 @@
         }
         if (nt && JSON.stringify(nt) !== JSON.stringify(cur)) put(w, "tracks", nt, now);
       });
+      return done();
+    }
+    if (st.op === "macro") {                                       // E6
+      var mb = S.tplBody(tplBy(w, "macro", st.name));
+      if (!mb) { note(env, "noMacro"); return 0; }
+      var mc = check(mb.steps.filter(function (x) { return x.op !== "macro" && CATALOG[x.op] && CATALOG[x.op].kind === "doc"; }));
+      if (!mc.ok) { note(env, "badMacro"); return 0; }
+      mc.steps.forEach(function (x) { apply(w, x, env); });
       return done();
     }
     if (st.op === "section") {                                     // E4
@@ -780,6 +801,10 @@
       if (p.fx.some(function (f) { return /^fnorm/.test(f.u); })) o.book.normalised = true;
     }
     if (p.fx.length) o.masterEffects = p.fx.map(fxOut);
+    // E6: the user's track templates and macros (addtrack template, macro)
+    var tt = S.tplList(dat, "track").map(function (x) { return x.n; }), ms = S.tplList(dat, "macro");
+    if (tt.length) o.trackTemplates = tt;
+    if (ms.length) o.macros = ms.map(function (x) { var b = S.tplBody(x); return { name: x.n, steps: b ? b.steps.length : 0 }; });
     trs.forEach(function (tr, k) {
       var e = { n: k + 1, id: tr.id, name: tr.name, kind: isMidiTrack(w, tr) ? "midi" : "audio", vol: tr.vol, pan: tr.pan, c: tr.color };
       if (tr.inst) e.inst = tr.inst;
@@ -835,6 +860,11 @@
   // for the mix, the region ({ a, b, n }) or null, dry; err when the region
   // or the tracks are not there.
   // a region by number (1 = the first) or name
+  // E6: a template or macro by its name (case and spaces ignored)
+  function tplBy(w, k, q) {
+    var n = norm(q);
+    return S.tplList(w.data, k).filter(function (x) { return norm(x.n) === n; })[0] || null;
+  }
   function regionOf(rs, q) {
     q = String(q || "").trim();
     var k = /^\d+$/.test(q) ? rs[parseInt(q, 10) - 1] : null;

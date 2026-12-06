@@ -110,6 +110,29 @@
       "tx.midiDone": "{n} drum notes on «{name}».", "tx.midiTrack": "drums", "tx.loadFail": "Transients could not load. Check the connection and try again.",
       "tx.d.kick": "Kick", "tx.d.snare": "Snare", "tx.d.rim": "Rim", "tx.d.clap": "Clap", "tx.d.hat": "Closed hi-hat", "tx.d.ohat": "Open hi-hat",
       "tx.d.tom1": "Low tom", "tx.d.tom2": "Mid tom", "tx.d.tom3": "High tom", "tx.d.crash": "Crash", "tx.d.ride": "Ride",
+      "tp.saveTrack": "Save as track template…", "tp.saveProject": "Save as project template…", "tp.name": "Template name", "tp.fromTrack": "From a template",
+      "tp.fromProject": "New from a template:", "tp.saved": "Template «{n}» saved.", "tp.added": "Tracks from «{n}» added.", "tp.made": "New project from «{n}».",
+      "tp.tooBig": "This is too big for a template.", "tp.max": "At most {n} templates and macros.", "tp.deleted": "«{n}» deleted.", "tp.tracks": "Track templates",
+      "tp.projects": "Project templates", "tp.none": "None yet.", "tp.sec": "Templates",
+      "tp.hint": "A template keeps tracks with their effects, sends, folders and instruments, without the music.", "mc.btn": "Macros", "mc.title": "Macros and templates",
+      "mc.hint": "A macro is a row of commands that runs as one step: one Undo takes it all back.", "mc.new": "New macro", "mc.run": "Run", "mc.edit": "Edit", "mc.del": "Delete",
+      "mc.rename": "Rename", "mc.none": "No macros yet.", "mc.done": "«{n}» ran: {k} changes.", "mc.nothing": "«{n}» changed nothing.", "mc.name": "Name", "mc.steps": "Steps",
+      "mc.add": "Add the step", "mc.op": "Command", "mc.save": "Save", "mc.cancel": "Cancel", "mc.empty": "Add at least one step.",
+      "mc.selHint": "@sel in Tracks or Clips: what is selected when the macro runs.", "mc.keep": "—", "mc.up": "Up", "mc.down": "Down", "mc.remove": "Remove",
+      "mc.bad": "This step is not right: {e}", "mc.load": "The macro could not load.", "mc.defName": "Macro {n}", "mc.notes": "Note: {n}", "mc.op.clip": "Clips", "mc.op.split": "Split clips",
+      "mc.op.notes": "MIDI notes", "mc.op.remove": "Delete clips", "mc.op.track": "Tracks", "mc.op.send": "Send", "mc.op.fx": "Effects", "mc.op.auto": "Automation",
+      "mc.op.addtrack": "Add a track", "mc.op.deltrack": "Delete tracks", "mc.op.project": "Project", "mc.op.rename": "Rename the project", "mc.op.comp": "Comp a take",
+      "mc.op.section": "Section (arranger)", "mc.a.ids": "clips (ids)", "mc.a.tracks": "tracks", "mc.a.what": "which", "mc.a.has": "name has", "mc.a.gain": "gain dB", "mc.a.fi": "fade in s",
+      "mc.a.fo": "fade out s", "mc.a.time": "at second", "mc.a.bar": "at bar", "mc.a.secs": "length s", "mc.a.rate": "playrate", "mc.a.keeppitch": "keep pitch", "mc.a.semis": "semitones",
+      "mc.a.loop": "loop", "mc.a.reverse": "reverse", "mc.a.pan": "pan", "mc.a.formants": "keep formants", "mc.a.follow": "follow tempo", "mc.a.fis": "fade-in shape",
+      "mc.a.fos": "fade-out shape", "mc.a.vel": "velocity", "mc.a.vol": "volume dB", "mc.a.mute": "mute", "mc.a.solo": "solo", "mc.a.c": "colour", "mc.a.title": "name",
+      "mc.a.after": "below track", "mc.a.into": "into folder", "mc.a.folder": "folder", "mc.a.phase": "invert polarity", "mc.a.width": "width %", "mc.a.to": "to track",
+      "mc.a.pre": "pre-fader", "mc.a.remove": "remove", "mc.a.master": "master", "mc.a.add": "add effect (id)", "mc.a.to_slot": "at slot", "mc.a.slot": "slot", "mc.a.on": "on",
+      "mc.a.wet": "wet %", "mc.a.params": "sliders (1=-6, 2=0.5)", "mc.a.sidechain": "sidechain key", "mc.a.keyfollow": "key follow (slider:depth)", "mc.a.parallel": "parallel",
+      "mc.a.lane": "lane (vol, pan, fx:1:2)", "mc.a.points": "points (s=value, …)", "mc.a.clear": "clear", "mc.a.inst": "instrument", "mc.a.template": "track template", "mc.a.bpm": "BPM",
+      "mc.a.sig": "beats in a bar", "mc.a.bars": "loop bars (5-8)", "mc.a.key": "key (A minor)", "mc.a.take": "take", "mc.a.end": "to second", "mc.a.region": "region", "mc.a.act": "do",
+      "mc.a.before": "before region (or end)", "mc.v.on": "on", "mc.v.off": "off", "mc.v.audio": "audio", "mc.v.midi": "MIDI", "mc.v.duplicate": "duplicate", "mc.v.delete": "delete",
+      "mc.v.move": "move", "mc.v.copy": "copy", "mc.op.macro": "Another macro", "mc.a.name": "macro name", "mc.v.all": "all", "mc.nSteps": "{n} steps",
       "ar.dup": "Duplicate", "ar.del": "Delete with its music", "ar.moveTo": "Move to…", "ar.before": "Before «{n}»", "ar.end": "At the end",
       "ar.dupDone": "«{n}» was duplicated on every track.", "ar.delDone": "«{n}» was deleted and the song closed up.", "ar.moveDone": "«{n}» moved, with every track.",
       "ar.copyDone": "«{n}» was copied, with every track.", "ar.dragHint": "drag to move the section with every track, Ctrl+drag to copy it", "export.region": "The region «{n}»: {a} to {b}.",
@@ -530,6 +553,30 @@
       "tx.midiDone": "{n} νότες τυμπάνων στο «{name}».", "tx.midiTrack": "τύμπανα", "tx.loadFail": "Τα transients δεν φόρτωσαν. Έλεγξε τη σύνδεση και ξαναδοκίμασε.",
       "tx.d.kick": "Kick", "tx.d.snare": "Ταμπούρο", "tx.d.rim": "Rim", "tx.d.clap": "Παλαμάκι", "tx.d.hat": "Κλειστό hi-hat", "tx.d.ohat": "Ανοιχτό hi-hat",
       "tx.d.tom1": "Χαμηλό tom", "tx.d.tom2": "Μεσαίο tom", "tx.d.tom3": "Ψηλό tom", "tx.d.crash": "Crash", "tx.d.ride": "Ride",
+      "tp.saveTrack": "Αποθήκευση ως πρότυπο καναλιού…", "tp.saveProject": "Αποθήκευση ως πρότυπο project…", "tp.name": "Όνομα προτύπου", "tp.fromTrack": "Από πρότυπο",
+      "tp.fromProject": "Νέο από πρότυπο:", "tp.saved": "Το πρότυπο «{n}» αποθηκεύτηκε.", "tp.added": "Προστέθηκαν τα κανάλια του «{n}».", "tp.made": "Νέο project από το «{n}».",
+      "tp.tooBig": "Είναι πολύ μεγάλο για πρότυπο.", "tp.max": "Το πολύ {n} πρότυπα και μακροεντολές.", "tp.deleted": "Το «{n}» διαγράφηκε.", "tp.tracks": "Πρότυπα καναλιών",
+      "tp.projects": "Πρότυπα project", "tp.none": "Κανένα ακόμη.", "tp.sec": "Πρότυπα",
+      "tp.hint": "Ένα πρότυπο κρατά κανάλια με τα εφέ, τις αποστολές, τους φακέλους και τα όργανά τους, χωρίς τη μουσική.", "mc.btn": "Μακροεντολές", "mc.title": "Μακροεντολές και πρότυπα",
+      "mc.hint": "Μια μακροεντολή είναι μια σειρά εντολών που εκτελείται ως ένα βήμα: μία Αναίρεση τα παίρνει όλα πίσω.", "mc.new": "Νέα μακροεντολή", "mc.run": "Εκτέλεση",
+      "mc.edit": "Επεξεργασία", "mc.del": "Διαγραφή", "mc.rename": "Μετονομασία", "mc.none": "Καμία μακροεντολή ακόμη.", "mc.done": "Το «{n}» εκτελέστηκε: {k} αλλαγές.",
+      "mc.nothing": "Το «{n}» δεν άλλαξε τίποτα.", "mc.name": "Όνομα", "mc.steps": "Βήματα", "mc.add": "Προσθήκη βήματος", "mc.op": "Εντολή", "mc.save": "Αποθήκευση", "mc.cancel": "Άκυρο",
+      "mc.empty": "Πρόσθεσε τουλάχιστον ένα βήμα.", "mc.selHint": "@sel στα Κανάλια ή στα Clips: ό,τι είναι επιλεγμένο όταν εκτελείται η μακροεντολή.", "mc.keep": "—", "mc.up": "Πάνω",
+      "mc.down": "Κάτω", "mc.remove": "Αφαίρεση", "mc.bad": "Αυτό το βήμα δεν είναι σωστό: {e}", "mc.load": "Η μακροεντολή δεν φόρτωσε.", "mc.defName": "Μακροεντολή {n}",
+      "mc.notes": "Σημείωση: {n}", "mc.op.clip": "Clips", "mc.op.split": "Κόψιμο clips", "mc.op.notes": "Νότες MIDI", "mc.op.remove": "Διαγραφή clips", "mc.op.track": "Κανάλια",
+      "mc.op.send": "Αποστολή", "mc.op.fx": "Εφέ", "mc.op.auto": "Αυτοματισμός", "mc.op.addtrack": "Προσθήκη καναλιού", "mc.op.deltrack": "Διαγραφή καναλιών", "mc.op.project": "Project",
+      "mc.op.rename": "Μετονομασία του project", "mc.op.comp": "Comp από take", "mc.op.section": "Τμήμα (arranger)", "mc.a.ids": "clips (ids)", "mc.a.tracks": "κανάλια", "mc.a.what": "ποια",
+      "mc.a.has": "το όνομα έχει", "mc.a.gain": "ενίσχυση dB", "mc.a.fi": "fade in δλ", "mc.a.fo": "fade out δλ", "mc.a.time": "στο δευτερόλεπτο", "mc.a.bar": "στο μέτρο",
+      "mc.a.secs": "μήκος δλ", "mc.a.rate": "ταχύτητα", "mc.a.keeppitch": "ίδιο τονικό ύψος", "mc.a.semis": "ημιτόνια", "mc.a.loop": "επανάληψη", "mc.a.reverse": "ανάποδα", "mc.a.pan": "pan",
+      "mc.a.formants": "ίδιοι formants", "mc.a.follow": "ακολουθεί το tempo", "mc.a.fis": "σχήμα fade in", "mc.a.fos": "σχήμα fade out", "mc.a.vel": "δύναμη (velocity)",
+      "mc.a.vol": "ένταση dB", "mc.a.mute": "σίγαση", "mc.a.solo": "solo", "mc.a.c": "χρώμα", "mc.a.title": "όνομα", "mc.a.after": "κάτω από το κανάλι", "mc.a.into": "μέσα στον φάκελο",
+      "mc.a.folder": "φάκελος", "mc.a.phase": "αντιστροφή πολικότητας", "mc.a.width": "εύρος %", "mc.a.to": "προς το κανάλι", "mc.a.pre": "πριν τον fader", "mc.a.remove": "αφαίρεση",
+      "mc.a.master": "master", "mc.a.add": "προσθήκη εφέ (id)", "mc.a.to_slot": "στη θέση", "mc.a.slot": "θέση", "mc.a.on": "ενεργό", "mc.a.wet": "wet %",
+      "mc.a.params": "sliders (1=-6, 2=0.5)", "mc.a.sidechain": "κλειδί sidechain", "mc.a.keyfollow": "ακολουθεί το κλειδί (slider:βάθος)", "mc.a.parallel": "παράλληλα",
+      "mc.a.lane": "γραμμή (vol, pan, fx:1:2)", "mc.a.points": "σημεία (δλ=τιμή, …)", "mc.a.clear": "καθάρισμα", "mc.a.inst": "όργανο", "mc.a.template": "πρότυπο καναλιού", "mc.a.bpm": "BPM",
+      "mc.a.sig": "χτύποι στο μέτρο", "mc.a.bars": "μέτρα επανάληψης (5-8)", "mc.a.key": "κλίμακα (A minor)", "mc.a.take": "take", "mc.a.end": "έως το δευτερόλεπτο", "mc.a.region": "περιοχή",
+      "mc.a.act": "ενέργεια", "mc.a.before": "πριν από την περιοχή (ή end)", "mc.v.on": "ναι", "mc.v.off": "όχι", "mc.v.audio": "ήχου", "mc.v.midi": "MIDI", "mc.v.duplicate": "διπλασιασμός",
+      "mc.v.delete": "διαγραφή", "mc.v.move": "μετακίνηση", "mc.v.copy": "αντιγραφή", "mc.op.macro": "Άλλη μακροεντολή", "mc.a.name": "όνομα μακροεντολής", "mc.v.all": "όλα", "mc.nSteps": "{n} βήματα",
       "ar.dup": "Διπλασιασμός", "ar.del": "Διαγραφή μαζί με τη μουσική", "ar.moveTo": "Μετακίνηση σε…", "ar.before": "Πριν από «{n}»", "ar.end": "Στο τέλος",
       "ar.dupDone": "Το «{n}» διπλασιάστηκε σε όλα τα κανάλια.", "ar.delDone": "Το «{n}» διαγράφηκε και το τραγούδι έκλεισε το κενό.", "ar.moveDone": "Το «{n}» μετακινήθηκε μαζί με όλα τα κανάλια.",
       "ar.copyDone": "Το «{n}» αντιγράφηκε μαζί με όλα τα κανάλια.", "ar.dragHint": "σύρε για να μετακινήσεις το τμήμα με όλα τα κανάλια, Ctrl+σύρσιμο για αντιγραφή", "export.region": "Η περιοχή «{n}»: από {a} έως {b}.",
@@ -5054,6 +5101,7 @@
     };
     nx();
     FX.loadCatalog().then(nx, function () {});
+    renderAddTpls();                                                             // E6
     showDlg("add-dlg");
   }
   function renderTrackDlgIfOpen() { if ($("track-dlg").open) renderTrackDlg(); }
@@ -5408,6 +5456,262 @@
     hideDlg("tx-dlg");
     renderRows();
     live(t("tx.midiDone", { n: n, name: nt.name }));
+  }
+
+  // ---------- STUDIO-DAW E6: track and project templates, macros ----------
+  // Templates and macros are rows of data.tpl (core.js E6): they sync like
+  // the songs but are not a part of any song, so they are not a step of
+  // its Undo (a delete has its own undo toast).
+  function rid(k) { return C.newId(k, Math.random); }
+  function tplPut(row) {
+    if (!row) { showToast(t("tp.tooBig")); return false; }
+    if (!C.find(data, "tpl", row.id) && C.tplList(data).length >= C.MAX_TPL) { showToast(t("tp.max", { n: C.MAX_TPL })); return false; }
+    put("tpl", row);
+    save();
+    renderTplLists();
+    return true;
+  }
+  function tplDel(row) {
+    remove("tpl", row.id);
+    save();
+    renderTplLists();
+    undoToast(t("tp.deleted", { n: row.n }), function () { put("tpl", Object.assign({}, row)); save(); renderTplLists(); });
+  }
+  function tplRename(row) {
+    askName(t("mc.rename"), row.n, function (v) { tplPut(Object.assign({}, row, { n: v })); });
+  }
+  function saveTrackTpl(tid) {
+    var tr = C.find(data, "tracks", tid);
+    if (!tr) return;
+    askName(t("tp.name"), tr.name, function (v) { if (tplPut(C.trackTpl(data, [tid], v, rid("y")))) live(t("tp.saved", { n: v })); });
+  }
+  function saveProjectTpl() {
+    if (!proj) return;
+    askName(t("tp.name"), proj.name, function (v) { if (tplPut(C.projectTpl(data, proj.id, v, rid("y")))) live(t("tp.saved", { n: v })); });
+  }
+  // a track template's tracks at the bottom of the open song, as one step
+  function addFromTpl(row) {
+    var b = C.tplBody(row);
+    if (!b || !ensureProject()) return;
+    var trs = tracks();
+    if (trs.length + b.tracks.length > C.MAX_TRACKS) { showToast(t("toast.maxTracks", { n: C.MAX_TRACKS })); return; }
+    hideDlg("add-dlg");
+    edit(function () {
+      var made = C.tplInsert(b.tracks, proj.id, trs.length ? trs[trs.length - 1].ord + 1 : 0, rid);
+      made.forEach(function (x) { put("tracks", x); });
+      if (made.length) selTrack = made[0].id;
+    });
+    FX.render();
+    live(t("tp.added", { n: row.n }));
+  }
+  function newFromTpl(row) {
+    var b = C.tplBody(row);
+    if (!b) return;
+    if (C.songCount(data) >= C.MAX_PROJECTS) { showToast(t("toast.maxProjects", { n: C.MAX_PROJECTS })); return; }
+    var r = C.tplProject(b, row.n, rid);
+    if (!r.project) return;
+    hideDlg("proj-dlg");
+    put("projects", r.project);
+    r.tracks.forEach(function (x) { put("tracks", x); });
+    save();
+    openProject(C.find(data, "projects", r.project.id));
+    live(t("tp.made", { n: row.n }));
+  }
+  function tplChips(host, list, fn) {
+    Array.prototype.slice.call(host.querySelectorAll("button")).forEach(function (b) { b.remove(); });
+    list.forEach(function (row) {
+      var b = el("button", "chip", row.n);
+      b.type = "button";
+      b.addEventListener("click", function () { fn(row); });
+      host.appendChild(b);
+    });
+  }
+  function renderProjTpls() {
+    var list = C.tplList(data, "project");
+    $("proj-tpls").hidden = !list.length;
+    tplChips($("proj-tpls"), list, newFromTpl);
+    $("tp-sec").hidden = !proj;
+  }
+  function renderAddTpls() {
+    var list = C.tplList(data, "track");
+    $("add-tpl-sec").hidden = !list.length;
+    tplChips($("add-tpls"), list, addFromTpl);
+  }
+  // Macros: rows of commands.js commands, run on the open song as one step
+  function cmdLoad() {
+    return assistLoad().then(function () {
+      if (!window.StudioCommands) throw new Error("commands");
+      return window.StudioCommands;
+    });
+  }
+  function selTrackIds() {
+    if (selTrack && C.find(data, "tracks", selTrack)) return [selTrack];
+    var out = [];
+    selClips().forEach(function (c) { if (c && out.indexOf(c.t) < 0) out.push(c.t); });
+    return out;
+  }
+  function runMacro(row) {
+    var b = C.tplBody(row);
+    if (!b || !b.steps.length || !ensureProject()) return;
+    cmdLoad().then(function (K) {
+      var chk = K.check(C.macroSteps(b.steps, selTrackIds(), selIds()));
+      if (!chk.ok) { showToast(t("mc.bad", { e: chk.err })); return; }
+      var pid = proj.id, w = K.work(data, pid), was = JSON.stringify(K.snapshot(data, pid)), k = 0, H = window.StudioAssistHost;
+      var env = { notes: [], now: Date.now(), newId: rid, fxKnown: H.fxKnown,
+        trackName: function (n, inst) { return inst ? t("snd." + inst) : t("track.default", { n: n }); } };
+      chk.steps.forEach(function (s) { if (K.CATALOG[s.op].kind === "doc") k += K.apply(w, s, env); });
+      if (!k || JSON.stringify(K.snapshot(w.data, pid)) === was) { showToast(t("mc.nothing", { n: row.n })); return; }
+      hideDlg("mc-dlg");
+      H.set(C.mergeStudio(data, w.data), true);
+      undoToast(t("mc.done", { n: row.n, k: k }), undo);
+    }, function () { showToast(t("mc.load")); });
+  }
+  function tplItem(row, desc, acts) {
+    var li = el("li", "row-item tpl-item");
+    var box = el("span", "row-open");
+    box.appendChild(el("span", "row-title", row.n));
+    if (desc) box.appendChild(el("span", "row-desc", desc));
+    li.appendChild(box);
+    var bar = el("span", "tpl-acts");
+    acts.forEach(function (a) {
+      var b = el("button", "chip small", t(a[0]));
+      b.type = "button";
+      setLabel(b, t(a[0]) + ": " + row.n);
+      b.addEventListener("click", function () { a[1](row); });
+      bar.appendChild(b);
+    });
+    li.appendChild(bar);
+    return li;
+  }
+  function renderTplLists() {
+    if ($("proj-dlg").open) renderProjTpls();
+    if ($("add-dlg").open) renderAddTpls();
+    if (!$("mc-dlg").open) return;
+    var ms = C.tplList(data, "macro"), tt = C.tplList(data, "track"), pt = C.tplList(data, "project");
+    $("mc-list").innerHTML = ""; $("tp-tlist").innerHTML = ""; $("tp-plist").innerHTML = "";
+    $("mc-none").hidden = ms.length > 0; $("tp-tnone").hidden = tt.length > 0; $("tp-pnone").hidden = pt.length > 0;
+    ms.forEach(function (row) {
+      var b = C.tplBody(row), n = b ? b.steps.length : 0;
+      $("mc-list").appendChild(tplItem(row, t("mc.nSteps", { n: n }), [["mc.run", runMacro], ["mc.edit", openMacroEditor], ["mc.del", tplDel]]));
+    });
+    tt.forEach(function (row) {
+      var b = C.tplBody(row);
+      $("tp-tlist").appendChild(tplItem(row, b ? b.tracks.map(function (x) { return x.name; }).join(", ") : "", [["mc.rename", tplRename], ["mc.del", tplDel]]));
+    });
+    pt.forEach(function (row) {
+      var b = C.tplBody(row);
+      $("tp-plist").appendChild(tplItem(row, b ? t("proj.desc", { n: b.tracks.length, t: (b.proj.bpm || C.DEFAULT.bpm) + " BPM" }) : "", [["mc.rename", tplRename], ["mc.del", tplDel]]));
+    });
+  }
+  function openMacros() { showDlg("mc-dlg"); renderTplLists(); }
+  // the macro editor: a form for one command of commands.js, made from its catalog
+  var mcEdit = null;
+  function mcVal(arg, v) {
+    if (v === "") return arg === "what" ? t("mc.v.all") : t("mc.keep");
+    if (arg === "inst") return t("snd." + v);
+    if (arg === "fis" || arg === "fos") return t("fade." + v);
+    if (/^#/.test(v)) return v;
+    return t("mc.v." + v);
+  }
+  function mcSay(st) {
+    return t("mc.op." + st.op) + Object.keys(st).filter(function (k) { return k !== "op"; }).map(function (k, j) {
+      var v = st[k];
+      return (j ? ", " : ": ") + t("mc.a." + k) + " " + (typeof v === "string" && mcEdit && mcEdit.K.CATALOG[st.op].args[k] && mcEdit.K.CATALOG[st.op].args[k].t === "enum" ? mcVal(k, v) : v);
+    }).join("");
+  }
+  function mceFields() {
+    var K = mcEdit.K, op = $("mce-op").value, args = K.CATALOG[op].args, host = $("mce-fields");
+    host.innerHTML = "";
+    Object.keys(args).forEach(function (k) {
+      var spec = args[k], id = "mce-a-" + k, lab = el("label", "field", t("mc.a." + k)), x;
+      lab.setAttribute("for", id);
+      if (spec.t === "enum" || spec.t === "color") {
+        x = el("select");
+        var vals = spec.t === "color" ? [""].concat(C.COLORS) : spec.v;
+        vals.forEach(function (v) {
+          var o = el("option", "", spec.t === "color" && v ? "● " + v : mcVal(k, v));
+          o.value = v;
+          if (spec.t === "color" && v) o.style.color = v;
+          x.appendChild(o);
+        });
+      } else {
+        x = el("input");
+        if (spec.t === "num" || spec.t === "int") {
+          x.type = "number"; x.min = spec.lo; x.max = spec.hi; x.step = spec.t === "int" ? "1" : "any"; x.inputMode = "decimal";
+        } else {
+          x.type = "text"; x.maxLength = spec.max || 80; x.autocomplete = "off";
+          if (k === "tracks" || k === "ids") x.placeholder = "@sel";
+        }
+      }
+      x.id = id;
+      x.setAttribute("data-a", k);
+      var row = el("div", "mce-field");
+      row.appendChild(lab); row.appendChild(x);
+      host.appendChild(row);
+    });
+    $("mce-err").textContent = "";
+  }
+  function mceSteps() {
+    var host = $("mce-steps");
+    host.innerHTML = "";
+    $("mce-empty").hidden = mcEdit.steps.length > 0;
+    mcEdit.steps.forEach(function (st, k) {
+      var li = el("li", "mce-step");
+      li.appendChild(el("span", "mce-say", mcSay(st)));
+      [["mc.up", "↑", -1], ["mc.down", "↓", 1], ["mc.remove", "✕", 0]].forEach(function (a) {
+        var b = el("button", "icon-btn small", a[1]);
+        b.type = "button";
+        setLabel(b, t(a[0]));
+        if ((a[2] < 0 && !k) || (a[2] > 0 && k === mcEdit.steps.length - 1)) b.disabled = true;
+        b.addEventListener("click", function () {
+          var s = mcEdit.steps;
+          if (!a[2]) s.splice(k, 1);
+          else { var y = s[k + a[2]]; s[k + a[2]] = s[k]; s[k] = y; }
+          mceSteps();
+        });
+        li.appendChild(b);
+      });
+      host.appendChild(li);
+    });
+  }
+  function mceAdd() {
+    var K = mcEdit.K, op = $("mce-op").value, st = { op: op };
+    if (mcEdit.steps.length >= K.MAX_STEPS) return;
+    Array.prototype.forEach.call($("mce-fields").querySelectorAll("[data-a]"), function (x) {
+      var k = x.getAttribute("data-a"), v = x.value.trim(), spec = K.CATALOG[op].args[k];
+      if (v === "" || (spec.t === "enum" && v === spec.def && spec.def === "")) return;
+      st[k] = spec.t === "num" || spec.t === "int" ? Number(v) : v;
+    });
+    var chk = K.check([st]);
+    if (!chk.ok) { $("mce-err").textContent = t("mc.bad", { e: chk.err.replace(/^command 1 /, "") }); return; }
+    mcEdit.steps.push(st);
+    mceSteps();
+    mceFields();
+  }
+  function mceSave() {
+    var name = C.clipLine($("mce-name").value, 80);
+    if (!mcEdit.steps.length) { $("mce-empty").hidden = false; return; }
+    if (!name) { $("mce-name").focus(); return; }
+    if (!tplPut(C.tplRow("macro", name, { steps: mcEdit.steps }, mcEdit.id || rid("y")))) return;
+    hideDlg("mce-dlg");
+    live(t("tp.saved", { n: name }));
+  }
+  function openMacroEditor(row) {
+    cmdLoad().then(function (K) {
+      var b = row && row.id ? C.tplBody(row) : null;
+      mcEdit = { id: row && row.id ? row.id : "", steps: b ? JSON.parse(JSON.stringify(b.steps)) : [], K: K };
+      $("mce-name").value = row && row.id ? row.n : t("mc.defName", { n: C.tplList(data, "macro").length + 1 });
+      var sel = $("mce-op");
+      sel.innerHTML = "";
+      K.ORDER.filter(function (op) { return K.CATALOG[op].kind === "doc"; }).forEach(function (op) {
+        var o = el("option", "", t("mc.op." + op));
+        o.value = op;
+        sel.appendChild(o);
+      });
+      mceFields();
+      mceSteps();
+      showDlg("mce-dlg");
+    }, function () { showToast(t("mc.load")); });
   }
 
   function smkClips() {
@@ -8462,6 +8766,7 @@
   function renderProjects() {
     var host = $("proj-list"), list = C.newestFirst(data.projects.filter(function (p) { return !p.bk; }));
     renderBooks();
+    renderProjTpls();                                                            // E6
     if ($("oros-save")) $("oros-save").disabled = !proj;
     host.innerHTML = "";
     $("proj-empty").hidden = list.length > 0;
@@ -8836,7 +9141,7 @@
                  ["loop-btn", "loop", "btn.loop"], ["zoom-in", "zin", "btn.zoomIn"], ["zoom-out", "zout", "btn.zoomOut"],
                  ["clip-close", "close", "btn.close"], ["proj-close", "close", "btn.close"], ["track-close", "close", "btn.close"],
                  ["export-close", "close", "btn.close"], ["more-close", "close", "btn.close"], ["fx-close", "close", "btn.close"], ["loud-close", "close", "btn.close"], ["book-close", "close", "btn.close"],
-                 ["add-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
+                 ["add-close", "close", "btn.close"], ["mc-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
                  ["tune-close", "close", "btn.close"]];
     icons.forEach(function (x) { $(x[0]).innerHTML = ICON[x[1]]; setLabel($(x[0]), t(x[2])); });
     var sig = $("sig-in");
@@ -9031,6 +9336,16 @@
     $("tx-quant").addEventListener("click", function () { trApply("quant"); });
     $("tx-midi").addEventListener("click", function () { trApply("midi"); });
     $("tx-close").addEventListener("click", function () { hideDlg("tx-dlg"); });
+    // E6: templates and macros
+    $("mc-btn").addEventListener("click", openMacros);
+    $("mc-close").addEventListener("click", function () { hideDlg("mc-dlg"); });
+    $("mc-new").addEventListener("click", function () { openMacroEditor(null); });
+    $("mce-op").addEventListener("change", mceFields);
+    $("mce-add").addEventListener("click", mceAdd);
+    $("mce-save").addEventListener("click", mceSave);
+    $("mce-cancel").addEventListener("click", function () { mcEdit = null; hideDlg("mce-dlg"); });
+    $("track-tpl").addEventListener("click", function () { saveTrackTpl(dlgTrack); });
+    $("proj-tpl-save").addEventListener("click", saveProjectTpl);
     $("tx-dlg").addEventListener("close", function () { trState = null; trMarks(); });
     $("track-smps").addEventListener("click", openSmpList);
     $("smp-close").addEventListener("click", function () { hideDlg("smp-dlg"); });

@@ -296,6 +296,12 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - `Split at the hits` cuts each clip a millisecond before every hit, so no attack is clipped. `Split and quantize` also moves each hit toward the `Grid` (bar, beat, 1/8, 1/16) by the `Strength` you set, then runs each piece to the next one with a short crossfade, lengthened from the file where there is a gap: REAPER's dynamic split and audio quantize in one step.
 - `Hits to MIDI drums` writes the hits as notes for the `Drum` you pick on a new drums track, with each note's velocity from its hit (or all at 100): play the built-in kit, a SoundFont kit or an instrument made from your own sounds, under or instead of the recording.
 
+## Templates and macros
+- `Save as track template…` in a track's settings keeps the track (a folder with all its tracks) with its effects, sends among them, sidechain keys, instrument, colour and routing, without clips or automation. In `Add a track` the template's tracks go in at the bottom under `From a template`.
+- `Save as project template…` in `Projects` keeps the open song's tracks, master effects, tempo, beats in a bar, key and regions; `New from a template:` starts a new song from it. Templates sync to your other devices like the songs.
+- `Macros` on the transport bar keeps rows of commands that run as one step (one Undo takes it all back): REAPER's custom actions, Cubase's macros. `New macro` builds one step by step: pick a `Command` (clips, tracks, effects, sends, automation, a new track or one from a template, project, section, another macro) and fill only what should change. `@sel` in tracks or clips means what is selected when it runs.
+- The Assistant can run a macro and add a track template by name: they are listed in the song's outline.
+
 ## Keyboard shortcuts
 - [[Space]] play and pause, [[R]] record, [[L]] loop, [[K]] click, [[M]] marker at the playhead, [[Home]] back to the start. [[Space]] also plays while the effects window is open.
 - [[S]] split, [[D]] duplicate, [[Delete]] delete the selected clip, [[E]] or [[Enter]] edit the notes of a MIDI clip, [[Esc]] deselect.
