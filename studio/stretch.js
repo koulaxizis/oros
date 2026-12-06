@@ -1,9 +1,11 @@
-// studio/stretch.js — StudioStretch 1.1.0 (STUDIO-DAW D1, Chris 2026-12-05
+// studio/stretch.js — StudioStretch 1.2.0 (STUDIO-DAW D1, Chris 2026-12-05
 // «Ναι, μαζί με το D1»): a clip's playrate with its pitch kept (clip.pp)
 // and its pitch moved in semitones (clip.st), as REAPER plays them.
 // D9: a fast copy (the library's "cheaper" preset) for playing while one
 // edits, the full one for Export and measuring; formants kept (clip.fm)
 // when the pitch moves, so a voice does not turn into a cartoon.
+// R4: renderWarp plays the file through a clip's stretch markers (each
+// piece at its own rate, pitch kept, crossfaded into the next).
 // Signalsmith Stretch (MIT, © Geraint Luff / Signalsmith Audio Ltd.,
 // vendor/signalsmith-stretch, loaded on first use) renders the whole
 // source once per (file, rate, semitones) into a new buffer that then
@@ -84,5 +86,51 @@
       });
     });
   }
-  root.StudioStretch = { VERSION: "1.1.0", load: load, render: render, lag: lag };
+  // R4: buf through stretch markers (segs from StudioCore.warpSegs; warped
+  // length wdur seconds), then at `rate` with the pitch moved `semis`. The
+  // library's schedule keeps one segment ahead only, so each piece is
+  // rendered on its own (with a little of the file around it, so the
+  // stretcher has context) and the pieces are laid end to end with 5 ms
+  // crossfades.
+  var PAD = 0.1, XF = 0.005;
+  function renderWarp(buf, segs, wdur, rate, semis, o) {
+    o = o || {};
+    var sr = buf.sampleRate, chans = [], n = buf.length;
+    for (var c = 0; c < buf.numberOfChannels; c++) chans.push(buf.getChannelData(c));
+    if (chans.length === 1) chans.push(chans[0]);
+    var want = Math.max(1, Math.round(wdur * sr / rate)), out = [new Float32Array(want), new Float32Array(want)], xf = Math.round(XF * sr);
+    var job = Promise.resolve();
+    segs.forEach(function (g, k) {
+      var q1 = k + 1 < segs.length ? segs[k + 1].q : wdur, len = q1 - g.q;
+      if (!(len > 0)) return;
+      var a = Math.max(0, Math.floor((g.p - PAD) * sr)), b = Math.min(n, Math.ceil((g.p + len * g.rate + PAD) * sr));
+      if (b - a < 2) return;
+      var r = g.rate * rate;
+      job = job.then(function () {
+        var piece = chans.map(function (ch) { return ch.subarray(a, b); }), wantP = Math.max(1, Math.round((b - a) / r));
+        return lag(sr, !!o.fast).then(function (d) {
+          return raw(piece, sr, r, semis || 0, wantP + d, o).then(function (res) {
+            var from = d + Math.round((g.p * sr - a) / r), to = Math.round(g.q * sr / rate), m = Math.round(len * sr / rate);
+            for (var ch = 0; ch < 2; ch++) {
+              var src = res.getChannelData(ch), dst = out[ch];
+              for (var i = -xf; i < m + xf; i++) {
+                var oi = to + i, si = from + i;
+                if (oi < 0 || oi >= want || si < 0 || si >= src.length) continue;
+                var first = k === 0, last = k + 1 >= segs.length, w = 1;
+                if (i < xf) w = first ? (i < 0 ? 0 : 1) : (i + xf) / (2 * xf);
+                if (i >= m - xf) w = Math.min(w, last ? (i < m ? 1 : 0) : (m + xf - i) / (2 * xf));
+                if (w > 0) dst[oi] += src[si] * w;
+              }
+            }
+          });
+        });
+      });
+    });
+    return job.then(function () {
+      var res = new AudioBuffer({ numberOfChannels: 2, length: want, sampleRate: sr });
+      res.copyToChannel(out[0], 0); res.copyToChannel(out[1], 1);
+      return res;
+    });
+  }
+  root.StudioStretch = { VERSION: "1.2.0", load: load, render: render, renderWarp: renderWarp, lag: lag };
 })(typeof window !== "undefined" ? window : this);

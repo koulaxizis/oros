@@ -224,7 +224,7 @@
                     "bus", "par", "snd", "ph", "w", "rgb", "fn"]),
     sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn"]),
     clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
-                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk"])
+                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk", "sm"])
   };
   var TOP_KEYS = keySet(["ver", "projects", "tracks", "sources", "clips", "tombs", "books", "tpl"]);
   // A row of a list this version does not know, or null.
@@ -1160,6 +1160,8 @@
       if (x.rv === 1) o.rv = 1;
       if (x.fm === 1 && o.st) o.fm = 1;            // D9: formants kept while the pitch moves
       if (x.ft === 1) o.ft = 1;                     // D9: follows the project's tempo
+      var sm = normSm(x.sm);                        // R4: stretch markers
+      if (sm.length) o.sm = sm;
     }
     if (isNum(x.pan) && Math.round(clamp(x.pan, -100, 100)) !== 0) o.pan = Math.round(clamp(x.pan, -100, 100));
     if (FADE_SHAPES.indexOf(x.fis) > 0) o.fis = x.fis;
@@ -1598,6 +1600,104 @@
       o += L;
     }
     return out;
+  }
+  // ---------- STUDIO-DAW R4: stretch markers ----------
+  // clip.sm: [[p, q], ...]: the second p of the sound file (as it plays: the
+  // reversed file for a reversed clip) is heard at q, in the clip's own
+  // "warped file" time, the time its off, len and r count in. Between two
+  // markers the sound is stretched evenly (pitch kept); before the first
+  // and after the last it runs as recorded. Increasing in p and in q.
+  var MAX_SM = 64, SM_GAP = 0.01;
+  function normSm(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (m) {
+      if (!Array.isArray(m) || !isNum(m[0]) || !isNum(m[1])) return;
+      out.push([round(clamp(m[0], 0, MAX_SEC), 6), round(clamp(m[1], 0, MAX_SEC), 6)]);
+    });
+    out.sort(function (a, b) { return a[1] - b[1] || a[0] - b[0]; });
+    var keep = [];
+    out.forEach(function (m) {
+      var l = keep[keep.length - 1];
+      if (l && (m[0] - l[0] < SM_GAP || m[1] - l[1] < SM_GAP)) return;
+      if (keep.length < MAX_SM) keep.push(m);
+    });
+    return keep;
+  }
+  // warped time q → file time p
+  function warpMap(sm, q) {
+    if (!sm || !sm.length) return q;
+    if (q <= sm[0][1]) return q - sm[0][1] + sm[0][0];
+    for (var i = 1; i < sm.length; i++) {
+      if (q <= sm[i][1]) { var a = sm[i - 1], b = sm[i]; return a[0] + (q - a[1]) * (b[0] - a[0]) / (b[1] - a[1]); }
+    }
+    var l = sm[sm.length - 1];
+    return q - l[1] + l[0];
+  }
+  // file time p → warped time q
+  function warpInv(sm, p) {
+    if (!sm || !sm.length) return p;
+    if (p <= sm[0][0]) return p - sm[0][0] + sm[0][1];
+    for (var i = 1; i < sm.length; i++) {
+      if (p <= sm[i][0]) { var a = sm[i - 1], b = sm[i]; return a[1] + (p - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); }
+    }
+    var l = sm[sm.length - 1];
+    return p - l[0] + l[1];
+  }
+  // The warped file's length for a file of `dur` seconds
+  function warpDur(c, dur) {
+    var sm = c && c.sm;
+    if (!sm || !sm.length) return dur;
+    return Math.max(MIN_LEN, round(warpInv(sm, dur), 6));
+  }
+  // The pieces the stretcher plays: from warped second q it reads the file
+  // from p at `rate` (file seconds per warped second). Warped time 0 is the
+  // clip's time 0 for off: a first marker moved later leaves silence before
+  // the file, one moved earlier leaves the file's first part out.
+  function warpSegs(sm, dur) {
+    if (!sm || !sm.length) return [{ q: 0, p: 0, rate: 1 }];
+    var qs = Math.max(0, warpInv(sm, 0)), out = [{ q: round(qs, 6), p: round(warpMap(sm, qs), 6), rate: 1 }];
+    for (var i = 0; i < sm.length; i++) {
+      var m = sm[i], n = sm[i + 1];
+      if (m[0] >= dur) break;
+      var rate = n ? (n[0] - m[0]) / (n[1] - m[1]) : 1;
+      if (m[1] <= qs + 1e-9) { out[0].rate = round(rate, 6); if (m[1] >= qs - 1e-9) out[0].p = m[0]; else out[0].p = round(warpMap(sm, qs), 6); continue; }
+      var l = out[out.length - 1];
+      if (Math.abs(l.rate - rate) < 1e-6 && Math.abs(l.p + (m[1] - l.q) * l.rate - m[0]) < 1e-6) continue;   // no seam where nothing bends
+      out.push({ q: m[1], p: m[0], rate: round(rate, 6) });
+    }
+    return out;
+  }
+  // A marker where the cursor is, in a clip: x seconds into the clip
+  function addSm(c, x) {
+    var q = c.off + x * clipRate(c), sm = (c.sm || []).slice();
+    sm.push([warpMap(c.sm, q), q]);
+    return normSm(sm);
+  }
+  // Marker i to warped time q, kept between its neighbours
+  function moveSm(sm, i, q) {
+    var out = sm.map(function (m) { return m.slice(); });
+    if (!out[i]) return out;
+    var lo = i > 0 ? out[i - 1][1] + SM_GAP : 0, hi = i + 1 < out.length ? out[i + 1][1] - SM_GAP : MAX_SEC;
+    out[i][1] = round(clamp(q, lo, hi), 6);
+    return out;
+  }
+  // Audio quantize without cuts (REAPER's stretch markers): each hit (a
+  // project time) gets a marker pulled `strength` % to snap(t); markers at
+  // the clip's start and end keep the rest where it is.
+  function smQuantize(c, hits, snap, strength) {
+    var r = clipRate(c), k = clamp(strength, 0, 100) / 100, sm = (c.sm || []).slice();
+    var qa = c.off, qb = c.off + c.len * r;
+    sm.push([warpMap(c.sm, qa), qa], [warpMap(c.sm, qb), qb]);
+    hits.forEach(function (t) {
+      var x = t - c.at;
+      if (x <= SM_GAP || x >= c.len - SM_GAP) return;
+      var q = c.off + x * r, to = t + (snap(t) - t) * k;
+      sm.push([warpMap(c.sm, q), c.off + (to - c.at) * r]);
+    });
+    var n = normSm(sm), ok = [];
+    n.forEach(function (m) { var l = ok[ok.length - 1]; if (!l || m[0] > l[0] + SM_GAP) ok.push(m); });   // p must grow too
+    return ok;
   }
   // R3: a MIDI take's rounds carry their own notes (each from 0)
   function midiRounds(c, a, b) {
@@ -2348,7 +2448,9 @@
     KEY_RE: KEY_RE, keyCombo: keyCombo, normKeymap: normKeymap, keyTable: keyTable, keysOfAction: keysOfAction,
     navPoint: navPoint, fitZoom: fitZoom, clipboardOf: clipboardOf, pasteClips: pasteClips,
     // STUDIO-DAW R3
-    notesWindow: notesWindow, countIn: countIn, punchWindow: punchWindow
+    notesWindow: notesWindow, countIn: countIn, punchWindow: punchWindow,
+    // STUDIO-DAW R4
+    MAX_SM: MAX_SM, normSm: normSm, warpMap: warpMap, warpInv: warpInv, warpDur: warpDur, warpSegs: warpSegs, addSm: addSm, moveSm: moveSm, smQuantize: smQuantize
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioCore = api;
