@@ -58,6 +58,8 @@ Ein kleines Mehrspur-Studio: Leg Audioclips auf Spuren, schreib Noten für einge
 - Drück die rote Aufnahmetaste. Der Browser fragt einmal nach dem Mikrofon. Studio spielt ab dem Abspielkopf (mit Klick, wenn er an ist) und nimmt auf, bis du die Taste erneut drückst.
 - Der Take wird als WAV-Datei gespeichert und dort abgelegt, wo er gespielt wurde. Wenn Takes zu spät zum Klick liegen, erhöhe `Aufnahmeversatz` in den Einstellungen.
 - In den Einstellungen (die drei Punkte oben) wählst du den Eingang und, wo der Browser es erlaubt, den Ausgang deiner Soundkarte.
+- Einzählen (Einstellungen › Aufnahme): der Klick zählt ein oder zwei Takte ein, bevor der Song spielt und aufnimmt; was du beim Einzählen spielst, bleibt nicht (eine MIDI-Note bis 50 ms zu früh beginnt auf dem Schlag).
+- Punch (Einstellungen › Aufnahme): ziehe im Lineal eine Zeitauswahl auf und lass die Schleife aus; Studio behält nur, was du darin aufnimmst, und hört an ihrem Ende auf. Mit eingeschalteter Schleife wird jede Runde ein Take in den Take-Spuren, auch bei MIDI.
 
 ## Aufnehmen über deine Soundkarte (orOS Bridge)
 - Ein Browser nimmt über den gemeinsamen Mixer des Systems auf: ein Stereo-Eingang und etwas Verzögerung. Mit orOS Bridge (ein kleines freies Programm für Windows und Linux, github.com/koulaxizis/oros-bridge, Version 0.3.0 oder neuer) nimmt Studio direkt über deine Soundkarte auf.

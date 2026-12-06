@@ -58,6 +58,8 @@ A small multitrack studio: put audio clips on tracks, write notes for built-in i
 - Press the red record button. The browser asks once for the microphone. Studio plays from the playhead (with the click, if it is on) and records until you press it again.
 - The take is saved as a WAV file and placed where it was played. If takes land late against the click, raise `Recording offset` in the settings.
 - In the settings (the three dots at the top) choose the input and, where the browser allows it, the output of your sound card.
+- Count-in (settings › Recording): the click counts one or two bars in before the song plays and records; what you play during the count-in is not kept (a MIDI note up to 50 ms early starts on the beat).
+- Punch (settings › Recording): drag on the ruler to mark a time selection and leave the loop off; Studio keeps only what you record inside it and stops at its end. With the loop on, every round becomes a take in the take lanes, for MIDI too.
 
 ## Recording through your sound card (orOS Bridge)
 - A browser records through the system's shared mixer: one stereo input and some delay. With orOS Bridge (a small free program for Windows and Linux, github.com/koulaxizis/oros-bridge, version 0.3.0 or newer) Studio records through your sound card itself.

@@ -1240,6 +1240,15 @@
       <option value="all" data-i18n="ed.ripAll">All tracks</option>
     </select>
     <p class="hint small" data-i18n="ed.keys"></p>
+    <h3 data-i18n="rc.sec">Recording</h3>
+    <label class="field" for="cin-in"><span data-i18n="rc.cin">Count-in before recording</span></label>
+    <select id="cin-in">
+      <option value="0" data-i18n="rc.cin0">Off</option>
+      <option value="1" data-i18n="rc.cin1">1 bar</option>
+      <option value="2" data-i18n="rc.cin2">2 bars</option>
+    </select>
+    <label class="cb-line"><input type="checkbox" id="punch-in"> <span data-i18n="rc.punch">Punch: record only inside the time selection</span></label>
+    <p class="hint small" data-i18n="rc.hint"></p>
     <h3 data-i18n="sec.latency">Recording offset</h3>
     <label class="field" for="lat-in"><span data-i18n="f.latency">Move new takes earlier by</span><output id="lat-out"></output></label>
     <input type="range" id="lat-in" min="0" max="300" step="1">

@@ -1563,7 +1563,7 @@
   function compTake(main, tk, a, b, newId) {
     a = Math.max(a, tk.at); b = Math.min(b, clipEnd(tk));
     if (!(b - a >= MIN_LEN)) return null;
-    var x = b - a > 4 * COMP_XF ? COMP_XF : 0;
+    var x = b - a > 4 * COMP_XF && !isMidi(tk) ? COMP_XF : 0;   // R3: MIDI pieces meet without an overlap
     var pa = Math.max(tk.at, a - x), pb = Math.min(clipEnd(tk), b + x);
     var cut = cutRange(main.filter(function (c) { return !isTake(c); }), a + x, b - x, newId);
     var piece = Object.assign({}, tk);
@@ -1589,6 +1589,7 @@
   function loopRounds(c, a, b) {
     var L = b - a, e = clipEnd(c);
     if (!(L >= MIN_LEN) || c.at >= b - MIN_LEN || e <= b + MIN_ROUND) return [c];
+    if (isMidi(c)) return midiRounds(c, a, b);
     var out = [Object.assign({}, c, { len: round(b - c.at, 6), fo: 0 })], o = b - c.at;
     while (o < c.len - MIN_LEN) {
       var len = Math.min(L, c.len - o);
@@ -1597,6 +1598,48 @@
       o += L;
     }
     return out;
+  }
+  // R3: a MIDI take's rounds carry their own notes (each from 0)
+  function midiRounds(c, a, b) {
+    var L = b - a, first = round(b - c.at, 6), out = [], w = notesWindow(c.n, c.cc, 0, first, 0);
+    out.push(Object.assign({}, c, { len: first, n: w.n, cc: w.cc }));
+    for (var o = first; o < c.len - MIN_LEN; o += L) {
+      var len = Math.min(L, c.len - o);
+      if (len < MIN_ROUND) break;
+      var w2 = notesWindow(c.n, c.cc, o, o + len, 0);
+      out.push(Object.assign({}, c, { at: round(a, 6), off: 0, len: round(len, 6), n: w2.n, cc: w2.cc }));
+    }
+    return out;
+  }
+  // ---------- STUDIO-DAW R3: count-in, punch, MIDI loop recording ----------
+  // The notes (and controller moves) of a MIDI take from x0 to x1 (seconds
+  // from the take's start), moved to start at 0: a note that starts before
+  // x0 is left out (one played up to `tol` early starts at x0: a player
+  // who comes in a hair before the beat), one that goes past x1 ends there.
+  function notesWindow(notes, cc, x0, x1, tol) {
+    var n = [], c = [];
+    tol = tol || 0;
+    (notes || []).forEach(function (q) {
+      var st = q[1] < x0 && q[1] >= x0 - tol ? x0 : q[1];
+      if (st < x0 - 1e-6 || st >= x1 - 1e-6) return;
+      var s = round(st - x0, 4), e = Math.min(q[1] + q[2], x1) - x0;
+      n.push([q[0], s, round(Math.max(MIN_NOTE, e - s), 4), q[3]]);
+    });
+    (cc || []).forEach(function (q) { if (q[0] >= x0 - 1e-6 && q[0] < x1 - 1e-6) c.push([round(q[0] - x0, 4), q[1], q[2]]); });
+    return { n: n, cc: c };
+  }
+  // The count-in: `bars` bars of clicks (at the tempo where the take starts)
+  // before the song plays. [{ dt seconds before the start, accent }]
+  function countIn(map, at, bars) {
+    var g = segAt(map, Math.max(0, at)), bs = beatSec(g.bpm), n = Math.max(0, Math.min(4, bars | 0)) * g.sig, out = [];
+    for (var k = 0; k < n; k++) out.push({ dt: round((n - k) * bs, 6), accent: k % g.sig === 0 });
+    return out;
+  }
+  // Punch: what of a take is kept. A time selection with the loop off,
+  // when punch is on: [a, b]; else from where the take starts.
+  function punchWindow(loop, punch, from) {
+    if (punch && loop && !loop.on && loop.b - loop.a >= MIN_LEN) return { a: loop.a, b: loop.b };
+    return { a: from, b: null };
   }
   // Which round goes into the comp: the last whole one.
   function compRound(rounds, a, b) {
@@ -2303,7 +2346,9 @@
     MAX_TN: MAX_TN, normTn: normTn, KEY_SCALES: KEY_SCALES, normKey: normKey, KEYED_FX: KEYED_FX, keyParams: keyParams, followKey: followKey,
     // STUDIO-DAW R1/R2
     KEY_RE: KEY_RE, keyCombo: keyCombo, normKeymap: normKeymap, keyTable: keyTable, keysOfAction: keysOfAction,
-    navPoint: navPoint, fitZoom: fitZoom, clipboardOf: clipboardOf, pasteClips: pasteClips
+    navPoint: navPoint, fitZoom: fitZoom, clipboardOf: clipboardOf, pasteClips: pasteClips,
+    // STUDIO-DAW R3
+    notesWindow: notesWindow, countIn: countIn, punchWindow: punchWindow
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioCore = api;

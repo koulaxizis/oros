@@ -94,6 +94,7 @@
       "ed.takeFx": "Clip effects", "ed.selN": "{n} clips selected", "ed.props": "Properties…", "ed.glue": "Glue", "ed.reverse": "Reverse", "ed.normalize": "Normalize",
       "ed.sec": "Editing", "ed.rk": "REAPER keys (R loop, Ctrl+R record, Ctrl+D duplicate)", "ed.xf": "Crossfade clips that overlap",
       "ac.btn": "Actions", "ac.title": "Actions and keys", "ac.hint": "Every command of Studio by name. Click one to run it; click its keys to give it other keys (press the new key, Delete for none, Escape to stop). Your keys stay on this device. Press ? on the song to open this list.", "ac.find": "Find an action", "ac.none": "No action has that name.", "ac.reset": "All keys as they came", "ac.resetDone": "Every key is back as it came.", "ac.press": "Press a key…", "ac.noKey": "no key", "ac.setKey": "Keys of {name}", "ac.defKey": "Key as it came", "ac.keySet": "{key} now runs {name}.", "ac.keyMoved": "{key} now runs {name} (it ran {was} before).", "ac.keyNone": "{name} has no key now.", "ac.space": "Space", "ac.g.tr": "Transport", "ac.g.ed": "Editing", "ac.g.cl": "Clip", "ac.g.tk": "Track", "ac.g.vw": "View", "ac.g.mc": "Macro", "ac.play": "Play or stop", "ac.start": "Go to the start", "ac.end": "Go to the end of the song", "ac.record": "Record", "ac.loop": "Loop on or off", "ac.metro": "Click on or off", "ac.marker": "Add a marker here", "ac.markNext": "Next marker or region", "ac.markPrev": "Previous marker or region", "ac.undo": "Undo", "ac.redo": "Redo", "ac.selAll": "Select every clip", "ac.copy": "Copy clips", "ac.cut": "Cut clips", "ac.paste": "Paste clips at the cursor", "ac.split": "Split at the cursor", "ac.splitRange": "Split at the time selection", "ac.dup": "Duplicate clips", "ac.del": "Delete", "ac.delAll": "Delete the time selection on every track", "ac.group": "Group clips", "ac.ungroup": "Ungroup clips", "ac.glue": "Glue clips", "ac.fadeIn": "Fade in to the cursor", "ac.fadeOut": "Fade out from the cursor", "ac.nudgeL": "Nudge clips left", "ac.nudgeR": "Nudge clips right", "ac.props": "Clip properties", "ac.menu": "Clip menu", "ac.cmute": "Mute clip", "ac.clock": "Lock clip", "ac.reverse": "Reverse", "ac.normalize": "Normalize", "ac.pitchUp": "Pitch up a semitone", "ac.pitchDown": "Pitch down a semitone", "ac.rateUp": "Playrate up a semitone", "ac.rateDown": "Playrate down a semitone", "ac.rateReset": "Playrate back to 1", "ac.roll": "Edit notes", "ac.desel": "Deselect", "ac.tSolo": "Solo the track", "ac.tMute": "Mute the track", "ac.tArm": "Arm the track for recording", "ac.tDup": "Duplicate the track", "ac.tNext": "Next track", "ac.tPrev": "Previous track", "ac.tNew": "New track", "ac.zoomIn": "Zoom in", "ac.zoomOut": "Zoom out", "ac.zoomSel": "Zoom to the selection", "ac.zoomFit": "Zoom to the whole song", "ac.snap": "Snap on or off", "ac.mixer": "Mixer", "ac.actions": "Actions and keys", "ac.copied": "{n} clips copied.", "ac.pasted": "{n} clips pasted.", "ac.empty": "Copy clips first (Ctrl+C).", "ac.noTrack": "Add a track first.", "ac.noFit": "No track here fits these clips.", "ac.muted": "Clip muted.", "ac.unmuted": "Clip heard again.", "ac.locked": "Clip locked.", "ac.unlocked": "Clip unlocked.", "ac.isLocked": "A locked clip stays as it is (Shift+L unlocks it).", "ac.isMuted": "muted", "ac.isLockedS": "locked", "ac.pitchNow": "Pitch {n}", "ac.rateNow": "Playrate {n}", "ac.audioOnly": "Only for audio clips.", "ac.on": "on", "ac.off": "off", "ac.copyOf": "{name} copy", "ac.tDupDone": "{name} duplicated.",
+      "rc.sec": "Recording", "rc.cin": "Count-in before recording", "rc.cin0": "Off", "rc.cin1": "1 bar", "rc.cin2": "2 bars", "rc.punch": "Punch: record only inside the time selection", "rc.hint": "Count-in: the click counts the bars in, then the song plays and records from the playhead; what you play during the count-in is not kept. Punch: with a time selection on the ruler and the loop off, only what lies inside it is kept, and recording stops at its end. With the loop on, every round becomes a take (audio and MIDI).", "rc.punchAt": "Punch: records {a} – {b}", "rc.counting": "Counting in, then recording", "rc.punchOn": "Punch on", "rc.punchOff": "Punch off", "ac.cin": "Count-in: off, 1 or 2 bars", "ac.punch": "Punch on or off",
       "ed.rip": "Ripple editing", "ed.ripOff": "Off", "ed.ripTrack": "This track", "ed.ripAll": "All tracks",
       "ed.keys": "Keys: S split (Shift+S at the time selection), G group, U ungroup, F fade in to the cursor, Shift+F fade out from it, N snap on or off, arrows nudge, Ctrl+click adds a clip, Ctrl+drag copies, Alt+drag slips the sound inside a clip, Delete with no clip removes the time selection, Ctrl+M the mixer, ? every action and its keys (you can change them).",
       "it.rate": "Playrate", "it.pp": "Preserve pitch", "it.st": "Pitch (semitones)", "it.lp": "Loop the source", "it.rv": "Reverse", "it.fm": "Keep formants (voices)", "it.ft": "Follow the tempo",
@@ -545,6 +546,7 @@
       "ed.takeFx": "Εφέ του clip", "ed.selN": "Επιλεγμένα clip: {n}", "ed.props": "Ιδιότητες…", "ed.glue": "Κόλλημα", "ed.reverse": "Ανάποδα", "ed.normalize": "Κανονικοποίηση",
       "ed.sec": "Επεξεργασία", "ed.rk": "Πλήκτρα του REAPER (R επανάληψη, Ctrl+R εγγραφή, Ctrl+D αντίγραφο)", "ed.xf": "Διασταυρούμενο σβήσιμο όταν τα clip επικαλύπτονται",
       "ac.btn": "Ενέργειες", "ac.title": "Ενέργειες και πλήκτρα", "ac.hint": "Όλες οι εντολές του Studio με το όνομά τους. Πάτα μία για να γίνει· πάτα τα πλήκτρα της για να της δώσεις άλλα (πάτα το νέο πλήκτρο, Delete για κανένα, Escape για ακύρωση). Τα πλήκτρα σου μένουν σε αυτή τη συσκευή. Πάτα ? πάνω στο τραγούδι για να ανοίξει η λίστα.", "ac.find": "Βρες μια ενέργεια", "ac.none": "Καμία ενέργεια δεν έχει αυτό το όνομα.", "ac.reset": "Όλα τα πλήκτρα όπως ήταν", "ac.resetDone": "Όλα τα πλήκτρα ξανά όπως ήταν.", "ac.press": "Πάτα ένα πλήκτρο…", "ac.noKey": "χωρίς πλήκτρο", "ac.setKey": "Πλήκτρα για: {name}", "ac.defKey": "Πλήκτρο όπως ήταν", "ac.keySet": "Το {key} κάνει τώρα: {name}.", "ac.keyMoved": "Το {key} κάνει τώρα: {name} (πριν έκανε: {was}).", "ac.keyNone": "Το «{name}» δεν έχει πια πλήκτρο.", "ac.space": "Κενό", "ac.g.tr": "Αναπαραγωγή", "ac.g.ed": "Επεξεργασία", "ac.g.cl": "Clip", "ac.g.tk": "Κανάλι", "ac.g.vw": "Προβολή", "ac.g.mc": "Μακροεντολή", "ac.play": "Αναπαραγωγή ή στοπ", "ac.start": "Στην αρχή", "ac.end": "Στο τέλος του τραγουδιού", "ac.record": "Ηχογράφηση", "ac.loop": "Επανάληψη ναι ή όχι", "ac.metro": "Μετρονόμος ναι ή όχι", "ac.marker": "Σημάδι εδώ", "ac.markNext": "Επόμενο σημάδι ή περιοχή", "ac.markPrev": "Προηγούμενο σημάδι ή περιοχή", "ac.undo": "Αναίρεση", "ac.redo": "Επανάληψη αλλαγής", "ac.selAll": "Επιλογή όλων των clip", "ac.copy": "Αντιγραφή clip", "ac.cut": "Αποκοπή clip", "ac.paste": "Επικόλληση clip στον κέρσορα", "ac.split": "Κόψιμο στον κέρσορα", "ac.splitRange": "Κόψιμο στην επιλογή χρόνου", "ac.dup": "Αντίγραφο των clip", "ac.del": "Διαγραφή", "ac.delAll": "Διαγραφή της επιλογής χρόνου σε όλα τα κανάλια", "ac.group": "Ομαδοποίηση clip", "ac.ungroup": "Κατάργηση ομάδας", "ac.glue": "Ένωση clip", "ac.fadeIn": "Fade in ως τον κέρσορα", "ac.fadeOut": "Fade out από τον κέρσορα", "ac.nudgeL": "Μετακίνηση αριστερά", "ac.nudgeR": "Μετακίνηση δεξιά", "ac.props": "Ιδιότητες του clip", "ac.menu": "Μενού του clip", "ac.cmute": "Σίγαση clip", "ac.clock": "Κλείδωμα clip", "ac.reverse": "Ανάποδα", "ac.normalize": "Κανονικοποίηση", "ac.pitchUp": "Τονικό ύψος +1 ημιτόνιο", "ac.pitchDown": "Τονικό ύψος −1 ημιτόνιο", "ac.rateUp": "Ταχύτητα +1 ημιτόνιο", "ac.rateDown": "Ταχύτητα −1 ημιτόνιο", "ac.rateReset": "Ταχύτητα ξανά 1", "ac.roll": "Επεξεργασία νοτών", "ac.desel": "Καμία επιλογή", "ac.tSolo": "Σόλο στο κανάλι", "ac.tMute": "Σίγαση καναλιού", "ac.tArm": "Κανάλι έτοιμο για ηχογράφηση", "ac.tDup": "Αντίγραφο του καναλιού", "ac.tNext": "Επόμενο κανάλι", "ac.tPrev": "Προηγούμενο κανάλι", "ac.tNew": "Νέο κανάλι", "ac.zoomIn": "Μεγέθυνση", "ac.zoomOut": "Σμίκρυνση", "ac.zoomSel": "Ζουμ στην επιλογή", "ac.zoomFit": "Ζουμ σε όλο το τραγούδι", "ac.snap": "Μαγνήτης ναι ή όχι", "ac.mixer": "Μίκτης", "ac.actions": "Ενέργειες και πλήκτρα", "ac.copied": "Αντιγράφηκαν {n} clip.", "ac.pasted": "Επικολλήθηκαν {n} clip.", "ac.empty": "Αντίγραψε πρώτα clip (Ctrl+C).", "ac.noTrack": "Πρόσθεσε πρώτα ένα κανάλι.", "ac.noFit": "Κανένα κανάλι εδώ δεν ταιριάζει σε αυτά τα clip.", "ac.muted": "Το clip σε σίγαση.", "ac.unmuted": "Το clip ακούγεται ξανά.", "ac.locked": "Το clip κλείδωσε.", "ac.unlocked": "Το clip ξεκλείδωσε.", "ac.isLocked": "Ένα κλειδωμένο clip μένει όπως είναι (Shift+L για ξεκλείδωμα).", "ac.isMuted": "σε σίγαση", "ac.isLockedS": "κλειδωμένο", "ac.pitchNow": "Τονικό ύψος {n}", "ac.rateNow": "Ταχύτητα {n}", "ac.audioOnly": "Μόνο για clip ήχου.", "ac.on": "ναι", "ac.off": "όχι", "ac.copyOf": "{name} αντίγραφο", "ac.tDupDone": "Έγινε αντίγραφο: {name}.",
+      "rc.sec": "Ηχογράφηση", "rc.cin": "Μέτρημα πριν την ηχογράφηση", "rc.cin0": "Όχι", "rc.cin1": "1 μέτρο", "rc.cin2": "2 μέτρα", "rc.punch": "Punch: ηχογράφηση μόνο μέσα στην επιλογή χρόνου", "rc.hint": "Μέτρημα: ο μετρονόμος μετρά τα μέτρα και μετά το τραγούδι παίζει και ηχογραφεί από τον κέρσορα· ό,τι παίξεις στο μέτρημα δεν κρατιέται. Punch: με επιλογή χρόνου στον χάρακα και την επανάληψη κλειστή, κρατιέται μόνο ό,τι είναι μέσα της και η ηχογράφηση σταματά στο τέλος της. Με την επανάληψη ανοιχτή, κάθε γύρος γίνεται take (ήχος και MIDI).", "rc.punchAt": "Punch: ηχογραφεί {a} – {b}", "rc.counting": "Μέτρημα, μετά ηχογράφηση", "rc.punchOn": "Punch ναι", "rc.punchOff": "Punch όχι", "ac.cin": "Μέτρημα: όχι, 1 ή 2 μέτρα", "ac.punch": "Punch ναι ή όχι",
       "ed.rip": "Μετακίνηση των επόμενων (ripple)", "ed.ripOff": "Όχι", "ed.ripTrack": "Σε αυτό το κανάλι", "ed.ripAll": "Σε όλα τα κανάλια",
       "ed.keys": "Πλήκτρα: S κόψιμο (Shift+S στα άκρα του χρονικού διαστήματος), G ομάδα, U διάλυση ομάδας, F σβήσιμο αρχής ως τον δείκτη, Shift+F σβήσιμο τέλους από τον δείκτη, N κούμπωμα ναι ή όχι, βέλη μικρή μετακίνηση, Ctrl+κλικ προσθέτει clip, Ctrl+σύρσιμο αντιγράφει, Alt+σύρσιμο μετακινεί τον ήχο μέσα στο clip, Delete χωρίς clip σβήνει το χρονικό διάστημα, Ctrl+M η κονσόλα μίξης, ? όλες οι ενέργειες και τα πλήκτρα τους (μπορείς να τα αλλάξεις).",
       "it.rate": "Ταχύτητα", "it.pp": "Να μένει ο τόνος", "it.st": "Τόνος (ημιτόνια)", "it.lp": "Επανάληψη του αρχείου", "it.rv": "Ανάποδα", "it.fm": "Να μένει η χροιά (φωνές)", "it.ft": "Ακολουθεί το tempo",
@@ -1146,6 +1148,8 @@
       inDev: typeof p.inDev === "string" ? p.inDev : "",
       outDev: typeof p.outDev === "string" ? p.outDev : "",
       lat: int(p.lat, 0, 300, 0),
+      cin: int(p.cin, 0, 2, 0),                    // R3: bars of count-in before a recording
+      punch: p.punch === true,                     // R3: record only inside the time selection (loop off)
       io: normIo(p.io),
       arm: typeof p.arm === "string" ? p.arm : "",
       bits: p.bits === 16 ? 16 : 24,
@@ -3228,8 +3232,9 @@
     var loop = !opts.noLoop && proj.loop.on && fromSec < proj.loop.b ? proj.loop : null;
     var end = loop ? loop.b : Math.max(songLen(), opts.open ? C.MAX_SEC : 0);
     if (!loop && fromSec >= end) { if (opts.open) end = C.MAX_SEC; else fromSec = 0; }
-    var t0 = a.currentTime + 0.06;
+    var t0 = a.currentTime + 0.06 + (opts.delay || 0);        // R3: a count-in plays its clicks first
     playing = { t0: t0, loop: loop, passes: [newPass(fromSec, end, t0)], sources: [], clicks: [], bl: opts.bl === 1 };
+    (opts.cin || []).forEach(function (q) { playing.clicks.push(scheduleClick(a, t0 - q.dt, q.accent)); });
     ldRun(true);
     timeAt(trackNodes, t0, fromSec);
     schedAuto(a, trackNodes, fromSec, end, t0, true);
@@ -3245,6 +3250,8 @@
   function tick() {
     var p = playing, a = actx;
     if (!p || !a) return;
+    var pr = recording && (recMeta || midiRec);                 // R3: punch out at the selection's end
+    if (pr && pr.keepB != null && position() >= pr.keepB + 0.15) { stopRecording(); return; }
     var horizon = a.currentTime + LOOKAHEAD, last = p.passes[p.passes.length - 1];
     if (p.loop && last.end < horizon) {
       p.passes.push(newPass(p.loop.a, p.loop.b, last.end));
@@ -3386,6 +3393,17 @@
     var tr = C.find(data, "tracks", prefs.arm);
     if (tr) live(t("toast.armed", { name: tr.name }));
   }
+  // R3: where a take starts, what of it is kept and its count-in
+  function recStart() {
+    var pw = C.punchWindow(proj.loop, prefs.punch, playhead), from = playhead;
+    if (pw.b !== null && (playhead >= pw.b || playhead < pw.a - 30)) from = pw.a;    // punch: from the selection when the playhead is past it or far before
+    var ci = C.countIn(tmap(), from, prefs.cin);
+    return { from: from, keepA: Math.max(pw.a, from), keepB: pw.b, cin: ci, delay: ci.length ? ci[0].dt : 0, punch: pw.b !== null };
+  }
+  function recSay(go) {
+    if (go.punch) showToast(t("rc.punchAt", { a: C.fmtTime(go.keepA), b: C.fmtTime(go.keepB) }));
+    live(go.cin.length ? t("rc.counting") : t("live.recording"));
+  }
   function startRecording() {
     if (recording) { stopRecording(); return; }
     var target = proj && (C.find(data, "tracks", prefs.arm) || C.find(data, "tracks", selTrack));
@@ -3429,8 +3447,9 @@
       var mute = a.createGain(); mute.gain.value = 0;
       srcNode.connect(node); node.connect(mute); mute.connect(a.destination);
       // E1: with the loop on (and the playhead before its end) the take goes on round after round
-      var lp = proj.loop.on && playhead < proj.loop.b ? { a: proj.loop.a, b: proj.loop.b } : null;
-      recMeta = { stream: stream, node: node, srcNode: srcNode, mute: mute, chunks: [], ch: 1, ctx0: 0, tid: tr.id, from: playhead, frames: 0, done: null, synth: fromSynth, loop: lp };
+      var lp = proj.loop.on && playhead < proj.loop.b ? { a: proj.loop.a, b: proj.loop.b } : null, go = recStart();
+      recMeta = { stream: stream, node: node, srcNode: srcNode, mute: mute, chunks: [], ch: 1, ctx0: 0, tid: tr.id, from: go.from, frames: 0, done: null, synth: fromSynth, loop: lp,
+                  keepA: go.keepA, keepB: go.keepB };
       if (fromSynth) live(t("toast.recSynth", { name: tr.name }));
       node.port.onmessage = function (e) {
         var m = e.data || {};
@@ -3439,9 +3458,10 @@
         if (m.done && recMeta.done) recMeta.done();
       };
       recording = true;
-      play(playhead, { noLoop: !lp, open: true });
+      playhead = go.from;
+      play(go.from, { noLoop: !lp, open: true, delay: go.delay, cin: go.cin });
       renderAll();
-      live(t("live.recording"));
+      recSay(go);
     }).catch(function () {
       if (stream) stream.getTracks().forEach(function (k) { k.stop(); });
       recording = false; recMeta = null; recWorklet = null;
@@ -3484,6 +3504,10 @@
     var at = from + (r.ctx0 - t0) - lat, skip = 0;
     if (at < 0) { skip = Math.min(r.frames - 1, Math.round(-at * rate)); at = 0; }
     if (skip) chans = chans.map(function (d) { return d.subarray(skip); });
+    // R3: the count-in and what lies outside the punch window go
+    if (r.keepA != null && at < r.keepA) { var s2 = Math.min(chans[0].length, Math.round((r.keepA - at) * rate)); chans = chans.map(function (d) { return d.subarray(s2); }); at = r.keepA; }
+    if (r.keepB != null) { var n2 = Math.max(0, Math.round((r.keepB - at) * rate)); if (n2 < chans[0].length) chans = chans.map(function (d) { return d.subarray(0, n2); }); }
+    if (chans[0].length < Math.round(C.MIN_LEN * rate)) { showToast(t("toast.recEmpty")); renderAll(); return; }
     var buf = a.createBuffer(ch, chans[0].length, rate);
     chans.forEach(function (d, k) { buf.copyToChannel(d, k); });
     var tr = C.find(data, "tracks", r.tid);
@@ -3495,7 +3519,7 @@
     takeBlob(chans, rate).then(function (tk) { return addSource(name, tk.ext, tk.blob, buf); }).then(function (src) {
       var n = landTake(tr, C.normClip({ id: newCid(), m: 0, p: proj.id, t: tr.id, s: src.id, at: at, off: 0, len: buf.duration }), r.loop);
       undoStack.push(before); redoStack = [];
-      playhead = from;
+      playhead = r.keepA != null ? Math.min(from, r.keepA) : from;
       busy(null);
       changed();
       showToast(n > 1 ? t("tl.rounds", { n: n, name: tr.name }) : t("toast.recSaved", { name: tr.name }));
@@ -4204,13 +4228,16 @@
     resume();
     getSynth();
     syncKb();
-    midiRec = { tid: tr.id, from: playhead, t0: 0, lat: (a.outputLatency || 0) + (a.baseLatency || 0), open: {}, sus: false, susHeld: {}, notes: [] };
+    var lp = proj.loop.on && playhead < proj.loop.b ? { a: proj.loop.a, b: proj.loop.b } : null, go = recStart();   // R3: loop rounds become takes
+    midiRec = { tid: tr.id, from: go.from, t0: 0, lat: (a.outputLatency || 0) + (a.baseLatency || 0), open: {}, sus: false, susHeld: {}, notes: [],
+                loop: lp, keepA: go.keepA, keepB: go.keepB };
     recording = true;
-    play(playhead, { noLoop: true, open: true });
+    playhead = go.from;
+    play(go.from, { noLoop: !lp, open: true, delay: go.delay, cin: go.cin });
     if (!playing) { recording = false; midiRec = null; renderPlayState(); return; }
     midiRec.t0 = playing.t0;
     renderAll();
-    live(t("mi.recMidi", { name: tr.name }));
+    if (go.cin.length || go.punch) recSay(go); else live(t("mi.recMidi", { name: tr.name }));
   }
   // project time (seconds from the take's start) of context time `ct`
   function recAt(ct) { return ct - midiRec.t0 - midiRec.lat; }
@@ -4234,13 +4261,13 @@
   function recCc(ctl, v, ct) {
     var r = midiRec;
     if (!r || !recording || (r.cc || []).length >= C.MAX_CC) return;
-    (r.cc = r.cc || []).push([Math.max(0, recAt(ct)), ctl, v]);
+    (r.cc = r.cc || []).push([recAt(ct), ctl, v]);        // R3: the count-in's moves go in notesWindow
   }
   function recEnd(note, ct) {
     var r = midiRec, o = r.open[note];
     delete r.open[note]; delete r.susHeld[note];
     if (!o || r.notes.length >= C.MAX_NOTES) return;
-    var s = Math.max(0, recAt(o[0])), e = Math.max(s + C.MIN_NOTE, recAt(ct));
+    var s = recAt(o[0]), e = Math.max(s + C.MIN_NOTE, recAt(ct));   // R3: before 0 = the count-in (notesWindow)
     r.notes.push([note, s, e - s, o[1]]);
   }
   function stopMidiRec() {
@@ -4252,16 +4279,21 @@
     if (synth || sLive) { kbAllOff(); renderKeys(); }
     renderPlayState();
     var tr = C.find(data, "tracks", r.tid);
-    if (!r.notes.length) { showToast(t("toast.recEmpty")); renderAll(); return; }
+    // R3: the count-in goes (a note up to 50 ms early starts on the beat), the punch window is kept
+    var x0 = Math.max(0, (r.keepA != null ? r.keepA : r.from) - r.from), x1 = r.keepB != null ? r.keepB - r.from : Infinity;
+    var w = C.notesWindow(r.notes, r.cc, x0, x1, 0.05);
+    if (!w.n.length) { showToast(t("toast.recEmpty")); renderAll(); return; }
     if (!tr || !proj || tr.p !== proj.id) { showToast(t("toast.recFail")); renderAll(); return; }
     if (allClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); renderAll(); return; }
-    var len = Math.max(end, N.notesEnd(r.notes), C.MIN_LEN);
+    var len = Math.max(Math.min(end, x1) - x0, N.notesEnd(w.n), C.MIN_LEN), kept = 0;
     edit(function () {
-      put("clips", C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, at: r.from, off: 0, len: len, n: r.notes, cc: r.cc }));
+      var clip = C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, at: r.from + x0, off: 0, len: len, n: w.n, cc: w.cc });
+      if (r.loop) kept = landTake(tr, clip, r.loop);
+      else put("clips", clip);
     });
-    playhead = r.from;
+    playhead = r.from + x0;
     renderPlayhead();
-    showToast(t("mi.recSaved", { n: r.notes.length, name: tr.name }));
+    showToast(kept > 1 ? t("tl.rounds", { n: kept, name: tr.name }) : t("mi.recSaved", { n: w.n.length, name: tr.name }));
   }
   function getSynth() { var a = audio(); if (!a) return null; resume(); synthBus(a); return synth; }
   // what the keys play: the target track's sample instrument once it is here, else the synth
@@ -9390,6 +9422,7 @@
     renderDevices();
     renderIo();
     $("lat-in").value = String(prefs.lat); $("lat-out").textContent = t("ms", { n: prefs.lat });
+    $("cin-in").value = String(prefs.cin); $("punch-in").checked = prefs.punch;
     $("mvol-in").value = String(prefs.mvol); $("mvol-out").textContent = prefs.mvol + "%";
     var v = vaultApi(), usable = false;
     try { usable = !!(v && v.status().usable); } catch (e) {}
@@ -9494,6 +9527,8 @@
       { id: "record", g: "tr", k: [rk ? "Ctrl+R" : "R"], run: function () { startRecording(); } },
       { id: "loop", g: "tr", k: [rk ? "R" : "L"], run: function () { toggleLoop(); } },
       { id: "metro", g: "tr", k: ["K"], run: function () { toggleMetro(); } },
+      { id: "cin", g: "tr", k: [], run: function () { prefs.cin = (prefs.cin + 1) % 3; savePrefs(); live(t("rc.cin") + ": " + t("rc.cin" + prefs.cin)); } },
+      { id: "punch", g: "tr", k: [], run: function () { prefs.punch = !prefs.punch; savePrefs(); live(t(prefs.punch ? "rc.punchOn" : "rc.punchOff")); } },
       { id: "marker", g: "tr", k: ["M"], when: function () { return !!Pod; }, run: function () { Pod.addMarkerHere(); } },
       { id: "markNext", g: "tr", k: ["]"], when: pj, run: function () { return navMark(1); } },
       { id: "markPrev", g: "tr", k: ["["], when: pj, run: function () { return navMark(-1); } },
@@ -10412,6 +10447,8 @@
     $("in-dev").addEventListener("change", function () { prefs.inDev = $("in-dev").value; savePrefs(); });
     $("out-dev").addEventListener("change", function () { prefs.outDev = $("out-dev").value; savePrefs(); applyOutput(); });
     $("dev-refresh").addEventListener("click", askDeviceNames);
+    $("cin-in").addEventListener("change", function () { prefs.cin = parseInt($("cin-in").value, 10) || 0; savePrefs(); });     // R3
+    $("punch-in").addEventListener("change", function () { prefs.punch = $("punch-in").checked; savePrefs(); });
     $("lat-in").addEventListener("input", function () { prefs.lat = parseInt($("lat-in").value, 10) || 0; savePrefs(); $("lat-out").textContent = t("ms", { n: prefs.lat }); });
     $("mvol-in").addEventListener("input", function () { prefs.mvol = parseInt($("mvol-in").value, 10) || 0; savePrefs(); $("mvol-out").textContent = prefs.mvol + "%"; });
     // Dialogs close on the backdrop
