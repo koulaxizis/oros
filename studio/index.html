@@ -40,6 +40,7 @@
       <button type="button" id="loop-btn" class="tbtn" aria-pressed="false"></button>
       <button type="button" id="keys-btn" class="tbtn" aria-pressed="false" aria-controls="keys"></button>
       <button type="button" id="loops-btn" class="tbtn" aria-pressed="false" aria-controls="loops"></button>
+      <button type="button" id="mix-btn" class="tbtn" aria-pressed="false" data-i18n-aria="mx.title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3v18M12 3v18M18 3v18"/><rect x="4" y="13" width="4" height="3" rx="1" fill="currentColor"/><rect x="10" y="7" width="4" height="3" rx="1" fill="currentColor"/><rect x="16" y="15" width="4" height="3" rx="1" fill="currentColor"/></svg></button>
     </div>
     <div id="clock" class="clock" aria-live="off">
       <span id="clock-time">0:00.000</span>
@@ -79,12 +80,19 @@
     </div>
   </main>
 
+  <!-- The Mixer (mixer.js, STUDIO-DAW D2) -->
+  <section id="mixer" hidden data-i18n-aria="mx.title"></section>
+
   <!-- The selected clip -->
   <div id="clipbar" hidden>
     <span id="clip-name" class="clip-name"></span>
     <button type="button" id="split-btn" class="chip" data-i18n="btn.split">Split</button>
     <button type="button" id="dupclip-btn" class="chip" data-i18n="btn.dupClip">Duplicate</button>
     <button type="button" id="delclip-btn" class="chip danger" data-i18n="btn.delClip">Delete</button>
+    <button type="button" id="item-btn" class="chip" aria-haspopup="dialog" data-i18n="ed.props">Properties…</button>
+    <button type="button" id="glue-btn" class="chip" data-i18n="ed.glue" hidden>Glue</button>
+    <button type="button" id="rev-btn" class="chip" data-i18n="ed.reverse">Reverse</button>
+    <button type="button" id="norm-btn" class="chip" data-i18n="ed.normalize">Normalize</button>
     <button type="button" id="notes-btn" class="chip primary" aria-haspopup="dialog" data-i18n="mi.editNotes" hidden>Edit notes</button>
     <button type="button" id="lic-btn" class="chip" aria-haspopup="dialog" data-i18n="lic.btn" hidden>Sound info</button>
     <button type="button" id="stems-btn" class="chip" aria-haspopup="dialog" data-i18n="stm.btn" hidden>Separate…</button>
@@ -875,6 +883,16 @@
         <button type="button" id="io-connect" class="chip primary" data-i18n="br.connect">Connect</button>
       </div>
     </div>
+    <h3 data-i18n="ed.sec">Editing</h3>
+    <label class="cb-line"><input type="checkbox" id="rk-in"> <span data-i18n="ed.rk">REAPER keys (R loop, Ctrl+R record, Ctrl+D duplicate)</span></label>
+    <label class="cb-line"><input type="checkbox" id="xf-in"> <span data-i18n="ed.xf">Crossfade clips that overlap</span></label>
+    <label class="field" for="rip-in" data-i18n="ed.rip">Ripple editing</label>
+    <select id="rip-in">
+      <option value="" data-i18n="ed.ripOff">Off</option>
+      <option value="track" data-i18n="ed.ripTrack">This track</option>
+      <option value="all" data-i18n="ed.ripAll">All tracks</option>
+    </select>
+    <p class="hint small" data-i18n="ed.keys"></p>
     <h3 data-i18n="sec.latency">Recording offset</h3>
     <label class="field" for="lat-in"><span data-i18n="f.latency">Move new takes earlier by</span><output id="lat-out"></output></label>
     <input type="range" id="lat-in" min="0" max="300" step="1">
@@ -890,6 +908,35 @@
     <label class="field" for="mvol-in"><span data-i18n="f.metroVol">Click volume</span><output id="mvol-out"></output></label>
     <input type="range" id="mvol-in" min="0" max="100" step="1">
     <p id="disk-info" class="hint small"></p>
+  </dialog>
+
+  <!-- Clip properties (STUDIO-DAW D6) -->
+  <dialog id="item-dlg" aria-labelledby="item-title">
+    <div class="dlg-head">
+      <h2 id="item-title"></h2>
+      <span class="spacer"></span>
+      <button type="button" id="item-close" class="icon-btn"></button>
+    </div>
+    <div class="audio-only">
+      <label class="field" for="it-rate" data-i18n="it.rate">Playrate</label>
+      <input type="number" id="it-rate" min="0.25" max="4" step="0.01" inputmode="decimal">
+      <label class="cb-line"><input type="checkbox" id="it-pp"> <span data-i18n="it.pp">Preserve pitch</span></label>
+      <label class="field" for="it-st" data-i18n="it.st">Pitch (semitones)</label>
+      <input type="number" id="it-st" min="-24" max="24" step="0.5" inputmode="decimal">
+      <label class="cb-line"><input type="checkbox" id="it-lp"> <span data-i18n="it.lp">Loop the source</span></label>
+      <label class="cb-line"><input type="checkbox" id="it-rv"> <span data-i18n="it.rv">Reverse</span></label>
+      <label class="field" for="it-fi" data-i18n="f.fadeIn">Fade in</label>
+      <div class="it-row"><input type="number" id="it-fi" min="0" step="0.01" inputmode="decimal"><select id="it-fis"></select></div>
+      <label class="field" for="it-fo" data-i18n="f.fadeOut">Fade out</label>
+      <div class="it-row"><input type="number" id="it-fo" min="0" step="0.01" inputmode="decimal"><select id="it-fos"></select></div>
+      <label class="field" for="it-pan"><span data-i18n="f.pan">Pan</span> <output id="it-pan-out"></output></label>
+      <input type="range" id="it-pan" min="-100" max="100" step="1">
+    </div>
+    <label class="field" for="it-gain"><span data-i18n="f.gain">Gain</span> <output id="it-gain-out"></output></label>
+    <input type="range" id="it-gain" min="-24" max="12" step="0.5">
+    <div class="dlg-actions spread audio-only">
+      <button type="button" id="it-fx" class="chip" aria-haspopup="dialog"></button>
+    </div>
   </dialog>
 
   <!-- Effects of a track or the master -->

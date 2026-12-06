@@ -85,6 +85,22 @@
       "transport.label": "Transport", "ruler.label": "Timeline: click to move the playhead, drag to set the loop",
       "f.bpm": "Tempo (BPM)", "f.sig": "Beats in a bar", "f.master": "Master",
       "sig.n": "{n}/4", "snap.bar": "Bar", "snap.beat": "Beat", "snap.off": "Free", "snap.lbl": "Snap",
+      // STUDIO-DAW D2 + D6
+      "snap.8": "1/8", "snap.16": "1/16",
+      "fade.lin": "Straight", "fade.exp": "Slow start", "fade.log": "Fast start", "fade.s": "S-curve",
+      "ed.noRange": "Drag on the ruler first to mark a time selection", "ed.deletedN": "{n} clips deleted", "ed.cut": "Time selection cut",
+      "ed.groupTwo": "Select two or more clips to group them (Ctrl+click)", "ed.grouped": "{n} clips grouped", "ed.ungrouped": "Clips ungrouped",
+      "ed.normalized": "Normalized to 0 dB", "ed.noGlue": "Only MIDI clips, or pieces of one sound file in a row, can be glued",
+      "ed.takeFx": "Clip effects", "ed.selN": "{n} clips selected", "ed.props": "Properties…", "ed.glue": "Glue", "ed.reverse": "Reverse", "ed.normalize": "Normalize",
+      "ed.sec": "Editing", "ed.rk": "REAPER keys (R loop, Ctrl+R record, Ctrl+D duplicate)", "ed.xf": "Crossfade clips that overlap",
+      "ed.rip": "Ripple editing", "ed.ripOff": "Off", "ed.ripTrack": "This track", "ed.ripAll": "All tracks",
+      "ed.keys": "Keys: S split (Shift+S at the time selection), G group, U ungroup, F fade in to the cursor, Shift+F fade out from it, N snap on or off, arrows nudge, Ctrl+click adds a clip, Ctrl+drag copies, Alt+drag slips the sound inside a clip, Delete with no clip removes the time selection, Ctrl+M the mixer.",
+      "it.rate": "Playrate", "it.pp": "Preserve pitch", "it.st": "Pitch (semitones)", "it.lp": "Loop the source", "it.rv": "Reverse",
+      "mx.title": "Mixer", "mx.dock": "Under the tracks", "mx.full": "Full window", "mx.out": "Plays to", "mx.folder": "Folder", "mx.folderL": "Folder (other tracks can play into it)",
+      "mx.noMove": "That effect cannot move there (MIDI effects, the instrument and audio effects keep their order)",
+      "mx.send": "Send", "mx.pre": "Pre", "mx.post": "Post", "mx.preL": "Send before the fader", "mx.sendDel": "Remove the send", "mx.sendAdd": "Add a send",
+      "mx.width": "Width", "mx.phase": "Flip the phase", "mx.clipReset": "Clipped: click to reset", "mx.on": "on", "mx.off": "off",
+      "mx.noLoad": "The mixer could not load. Check the connection and try again.",
       "btn.metro": "Click", "btn.home": "Back to start", "btn.play": "Play", "btn.pause": "Pause", "btn.stop": "Stop",
       "btn.rec": "Record", "btn.recStop": "Stop recording", "btn.loop": "Loop",
       "btn.zoomIn": "Zoom in", "btn.zoomOut": "Zoom out",
@@ -440,6 +456,22 @@
       "transport.label": "Αναπαραγωγή", "ruler.label": "Χρονολόγιο: κλικ για να μετακινήσεις τον δείκτη, σύρε για να ορίσεις το loop",
       "f.bpm": "Ρυθμός (BPM)", "f.sig": "Χτύποι στο μέτρο", "f.master": "Master",
       "sig.n": "{n}/4", "snap.bar": "Μέτρο", "snap.beat": "Χτύπος", "snap.off": "Ελεύθερα", "snap.lbl": "Κούμπωμα",
+      // STUDIO-DAW D2 + D6
+      "snap.8": "1/8", "snap.16": "1/16",
+      "fade.lin": "Ευθεία", "fade.exp": "Αργή αρχή", "fade.log": "Γρήγορη αρχή", "fade.s": "Καμπύλη S",
+      "ed.noRange": "Σύρε πρώτα πάνω στον χάρακα για να σημειώσεις ένα χρονικό διάστημα", "ed.deletedN": "Διαγράφηκαν {n} clip", "ed.cut": "Το χρονικό διάστημα κόπηκε",
+      "ed.groupTwo": "Διάλεξε δύο ή περισσότερα clip για να τα ομαδοποιήσεις (Ctrl+κλικ)", "ed.grouped": "Ομαδοποιήθηκαν {n} clip", "ed.ungrouped": "Η ομάδα διαλύθηκε",
+      "ed.normalized": "Κανονικοποίηση στα 0 dB", "ed.noGlue": "Κολλάνε μόνο clip MIDI ή διαδοχικά κομμάτια του ίδιου αρχείου ήχου",
+      "ed.takeFx": "Εφέ του clip", "ed.selN": "Επιλεγμένα clip: {n}", "ed.props": "Ιδιότητες…", "ed.glue": "Κόλλημα", "ed.reverse": "Ανάποδα", "ed.normalize": "Κανονικοποίηση",
+      "ed.sec": "Επεξεργασία", "ed.rk": "Πλήκτρα του REAPER (R επανάληψη, Ctrl+R εγγραφή, Ctrl+D αντίγραφο)", "ed.xf": "Διασταυρούμενο σβήσιμο όταν τα clip επικαλύπτονται",
+      "ed.rip": "Μετακίνηση των επόμενων (ripple)", "ed.ripOff": "Όχι", "ed.ripTrack": "Σε αυτό το κανάλι", "ed.ripAll": "Σε όλα τα κανάλια",
+      "ed.keys": "Πλήκτρα: S κόψιμο (Shift+S στα άκρα του χρονικού διαστήματος), G ομάδα, U διάλυση ομάδας, F σβήσιμο αρχής ως τον δείκτη, Shift+F σβήσιμο τέλους από τον δείκτη, N κούμπωμα ναι ή όχι, βέλη μικρή μετακίνηση, Ctrl+κλικ προσθέτει clip, Ctrl+σύρσιμο αντιγράφει, Alt+σύρσιμο μετακινεί τον ήχο μέσα στο clip, Delete χωρίς clip σβήνει το χρονικό διάστημα, Ctrl+M η κονσόλα μίξης.",
+      "it.rate": "Ταχύτητα", "it.pp": "Να μένει ο τόνος", "it.st": "Τόνος (ημιτόνια)", "it.lp": "Επανάληψη του αρχείου", "it.rv": "Ανάποδα",
+      "mx.title": "Κονσόλα μίξης", "mx.dock": "Κάτω από τα κανάλια", "mx.full": "Όλο το παράθυρο", "mx.out": "Παίζει προς", "mx.folder": "Φάκελος", "mx.folderL": "Φάκελος (άλλα κανάλια παίζουν μέσα του)",
+      "mx.noMove": "Αυτό το εφέ δεν μπορεί να πάει εκεί (τα εφέ MIDI, το όργανο και τα εφέ ήχου κρατούν τη σειρά τους)",
+      "mx.send": "Αποστολή", "mx.pre": "Πριν", "mx.post": "Μετά", "mx.preL": "Αποστολή πριν από το fader", "mx.sendDel": "Αφαίρεση της αποστολής", "mx.sendAdd": "Νέα αποστολή",
+      "mx.width": "Εύρος", "mx.phase": "Αντιστροφή φάσης", "mx.clipReset": "Ψαλίδισμα: κλικ για μηδενισμό", "mx.on": "ναι", "mx.off": "όχι",
+      "mx.noLoad": "Η κονσόλα μίξης δεν φόρτωσε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",
       "btn.metro": "Κλικ", "btn.home": "Στην αρχή", "btn.play": "Αναπαραγωγή", "btn.pause": "Παύση", "btn.stop": "Σταμάτημα",
       "btn.rec": "Ηχογράφηση", "btn.recStop": "Τέλος ηχογράφησης", "btn.loop": "Loop",
       "btn.zoomIn": "Μεγέθυνση", "btn.zoomOut": "Σμίκρυνση",
@@ -932,7 +964,13 @@
     prefs = {
       cur: typeof p.cur === "string" ? p.cur : "",
       zoom: ZOOMS.indexOf(p.zoom) >= 0 ? p.zoom : 40,
-      snap: p.snap === "bar" || p.snap === "off" ? p.snap : "beat",
+      snap: C.GRIDS.indexOf(p.snap) >= 0 || p.snap === "off" ? p.snap : "beat",
+      // STUDIO-DAW D6: the grid N turns back on; REAPER keys; auto-crossfade; ripple
+      snapOn: C.GRIDS.indexOf(p.snapOn) >= 0 ? p.snapOn : "beat",
+      rk: p.rk === true,
+      xf: p.xf !== false,
+      rip: p.rip === "track" || p.rip === "all" ? p.rip : "",
+      mix: p.mix === "dock" || p.mix === "full" ? p.mix : "",
       metro: p.metro === true,
       mvol: int(p.mvol, 0, 100, 60),
       inDev: typeof p.inDev === "string" ? p.inDev : "",
@@ -1563,7 +1601,7 @@
   function clipEl(c) {
     if (C.isMidi(c)) return midiClipEl(c);
     var src = sourceOf(c.s), st = state[c.s] || "loading";
-    var d = el("div", "clip" + (c.id === selClip ? " sel" : "") + (st !== "ok" ? " " + st : ""));
+    var d = el("div", "clip" + (isSel(c.id) ? " sel" : "") + (c.grp ? " grp" : "") + (st !== "ok" ? " " + st : ""));
     d.setAttribute("data-c", c.id);
     d.style.left = (c.at * zoom()) + "px";
     d.style.width = Math.max(4, c.len * zoom()) + "px";
@@ -1581,6 +1619,11 @@
     }
     if (c.fi > 0) { var fi = el("span", "c-fade in"); fi.style.width = (c.fi * zoom()) + "px"; d.appendChild(fi); }
     if (c.fo > 0) { var fo = el("span", "c-fade out"); fo.style.width = (c.fo * zoom()) + "px"; d.appendChild(fo); }
+    // D6: fade handles on the top corners (drag; right-click: the shape)
+    var hi = el("span", "c-fh in"), ho = el("span", "c-fh out");
+    hi.style.left = (c.fi * zoom()) + "px"; ho.style.right = (c.fo * zoom()) + "px";
+    hi.title = t("f.fadeIn") + " · " + t("fade." + (c.fis || "lin")); ho.title = t("f.fadeOut") + " · " + t("fade." + (c.fos || "lin"));
+    d.appendChild(hi); d.appendChild(ho);
     d.appendChild(el("span", "c-edge l"));
     d.appendChild(el("span", "c-edge r"));
     return d;
@@ -1592,7 +1635,7 @@
   }
   // a MIDI clip: its notes as small bars
   function midiClipEl(c) {
-    var d = el("div", "clip midi" + (c.id === selClip ? " sel" : ""));
+    var d = el("div", "clip midi" + (isSel(c.id) ? " sel" : "") + (c.grp ? " grp" : ""));
     d.setAttribute("data-c", c.id);
     d.style.left = (c.at * zoom()) + "px";
     d.style.width = Math.max(4, c.len * zoom()) + "px";
@@ -1700,8 +1743,11 @@
     bar.hidden = !c;
     document.body.classList.toggle("has-clip", !!c);
     if (!c) return;
-    var midi = C.isMidi(c);
-    $("clip-name").textContent = clipName(c);
+    var midi = C.isMidi(c), nSel = selIds().length;
+    $("clip-name").textContent = nSel > 1 ? t("ed.selN", { n: nSel }) : clipName(c);
+    $("glue-btn").hidden = nSel < 2;
+    $("rev-btn").hidden = midi; $("norm-btn").hidden = midi;
+    if ($("item-dlg").open) renderItem();
     $("notes-btn").hidden = !midi;
     $("lic-btn").hidden = midi;
     $("stems-btn").hidden = midi || !fsApi();
@@ -1723,6 +1769,7 @@
   function renderAll() {
     renderTransport();
     renderRows();
+    if (Mixer) Mixer.changed();
     if (Roll && Roll.isOpen()) Roll.render();
     if (Remote) Remote.changed();
   }
@@ -2015,32 +2062,74 @@
     var c = C.find(data, "clips", cEl.getAttribute("data-c"));
     if (!c) return;
     e.preventDefault();
-    selClip = c.id; selTrack = c.t;
+    var add = e.ctrlKey || e.metaKey, was = isSel(c.id);
+    if (!add && !was) selectClip(c, false);                // a click on a clip of the selection keeps the selection (to move them all)
+    else if (!was) selectClip(c, true);
+    else setSel(selIds(), c.id);
     var rect = cEl.getBoundingClientRect(), edge = Math.min(10, rect.width / 4);
-    var mode = e.clientX - rect.left < edge ? "l" : rect.right - e.clientX < edge ? "r" : "move";
-    drag = { id: c.id, mode: mode, x0: e.clientX, y0: e.clientY, orig: c, before: snapshot(), moved: false, pid: e.pointerId };
+    var fh = e.target.closest && e.target.closest(".c-fh");
+    var mode = fh ? (fh.classList.contains("in") ? "fi" : "fo") :
+      e.altKey ? "slip" : e.clientX - rect.left < edge ? "l" : rect.right - e.clientX < edge ? "r" : "move";
+    var ids = mode === "move" || mode === "slip" ? selIds() : [c.id];
+    var orig = {};
+    ids.forEach(function (id) { var x = C.find(data, "clips", id); if (x) orig[id] = x; });
+    drag = { id: c.id, mode: mode, x0: e.clientX, y0: e.clientY, orig: c, all: orig, before: snapshot(), moved: false, pid: e.pointerId,
+             copy: add && mode === "move", toggle: add && was, fresh: !was || add };
     try { $("rows").setPointerCapture(e.pointerId); } catch (err) {}
     renderRows();
+  }
+  // Ctrl+drag (D6): the selection stays and copies of it move
+  function dragCopies(d) {
+    var ids = Object.keys(d.all);
+    if (projClips().length + ids.length > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); d.copy = false; return; }
+    var all = {}, map = {}, grp = {};
+    ids.forEach(function (id) {
+      var x = d.all[id], n = Object.assign({}, x, { id: C.newId("c", Math.random) });
+      if (x.grp) { grp[x.grp] = grp[x.grp] || newGroup(); n.grp = grp[x.grp]; }
+      put("clips", n); all[n.id] = n; map[id] = n.id;
+    });
+    d.all = all; d.id = map[d.id]; d.orig = all[d.id];
+    selClip = d.id; selMore = { anchor: d.id, ids: {} };
+    Object.keys(all).forEach(function (id) { if (id !== d.id) selMore.ids[id] = 1; });
   }
   function onRowsMove(e) {
     if (adrag) { autoMove(e); return; }
     if (!drag || e.pointerId !== drag.pid) return;
     var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
     if (!drag.moved && Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+    if (!drag.moved && drag.copy) dragCopies(drag);
     drag.moved = true;
     var o = drag.orig, src = C.isMidi(o) ? null : sourceOf(o.s), dur = src ? src.dur : 0, n, ds = dx / zoom();
     if (drag.mode === "move") {
-      var at = C.snap(o.at + ds, proj.bpm, proj.sig, prefs.snap);
-      n = C.moveClip(o, at);
-      var tid = laneAt(e.clientX, e.clientY);
-      if (tid && isInst(C.find(data, "tracks", tid)) === C.isMidi(o)) n.t = tid;   // MIDI clips stay on instrument tracks, audio on audio tracks
+      var at = C.snap(o.at + ds, proj.bpm, proj.sig, prefs.snap), shift = at - o.at, ids = Object.keys(drag.all);
+      ids.forEach(function (id) { var x = drag.all[id]; shift = Math.max(shift, -x.at); });
+      ids.forEach(function (id) {
+        var x = C.moveClip(drag.all[id], drag.all[id].at + shift);
+        if (id === drag.id && ids.length === 1) {
+          var tid = laneAt(e.clientX, e.clientY);
+          if (tid && isInst(C.find(data, "tracks", tid)) === C.isMidi(o)) x.t = tid;   // MIDI clips stay on instrument tracks, audio on audio tracks
+        }
+        put("clips", x);
+        if (id === drag.id) n = x;
+      });
+    } else if (drag.mode === "slip") {
+      Object.keys(drag.all).forEach(function (id) {
+        var x = drag.all[id], sx = C.isMidi(x) ? null : sourceOf(x.s);
+        put("clips", C.slip(x, ds, sx ? sx.dur : 0));
+      });
+      n = C.find(data, "clips", drag.id);
+    } else if (drag.mode === "fi" || drag.mode === "fo") {
+      var pos = C.snap(secAt(e.clientX), proj.bpm, proj.sig, prefs.snap);
+      n = C.setFade(o, drag.mode, drag.mode === "fi" ? pos - o.at : C.clipEnd(o) - pos);
+      put("clips", n);
     } else if (drag.mode === "l") {
       n = C.trimStart(o, C.snap(o.at + ds, proj.bpm, proj.sig, prefs.snap), dur);
+      put("clips", n);
     } else {
       n = C.trimEnd(o, C.snap(C.clipEnd(o) + ds, proj.bpm, proj.sig, prefs.snap), dur);
+      put("clips", n);
     }
-    put("clips", n);
-    selTrack = n.t;
+    if (n) selTrack = n.t;
     renderLanesFast();
   }
   function onRowsUp(e) {
@@ -2048,9 +2137,15 @@
     if (!drag || e.pointerId !== drag.pid) return;
     var d = drag; drag = null;
     if (!d.moved) {
-      if (twice("c" + d.id, e.clientX) && C.isMidi(C.find(data, "clips", d.id))) { openRoll(d.id); return; }
+      var c0 = C.find(data, "clips", d.id);
+      if (d.toggle && c0) { toggleSel(c0); renderRows(); return; }
+      if (!d.fresh && c0 && !(e.ctrlKey || e.metaKey)) { selectClip(c0, false); renderRows(); }
+      if (twice("c" + d.id, e.clientX) && C.isMidi(c0)) { openRoll(d.id); return; }
       renderClipbar();
       return;
+    }
+    if (prefs.xf && (d.mode === "move" || d.mode === "l" || d.mode === "r")) {
+      C.crossfades(projClips(), Object.keys(d.all).concat([d.id])).forEach(function (x) { put("clips", x); });
     }
     if (snapshot() !== d.before) {
       undoStack.push(d.before);
@@ -3716,6 +3811,39 @@
     });
   }
 
+  // ---------- The Mixer (mixer.js, STUDIO-DAW D2) ----------
+  var Mixer = null;
+  function setChain(key, items, opts) {
+    if (key === "master") setProject({ fx: C.normFx(items) }, opts);
+    else if (/^kc/.test(key)) {
+      var c = C.find(data, "clips", key.slice(1));
+      if (c) edit(function () { put("clips", C.normClip(Object.assign({}, c, { fx: C.normFx(items, C.MAX_TAKE_FX) }))); }, opts);
+    } else setTrack(key, { fx: C.normFx(items) }, opts);
+    FX.render();
+  }
+  function toggleMixer() {
+    if (!ensureProject()) return;
+    if (Mixer) { Mixer.toggle(); return; }
+    lazyScript("mixer.js", "StudioMixer").then(function (make) {
+      if (Mixer) return;
+      Mixer = make({
+        C: C, t: t, el: el, setLabel: setLabel, dbTxt: dbTxt, panTxt: panTxt, live: live, showToast: showToast,
+        proj: function () { return proj; }, tracks: tracks, burst: burst,
+        setTrack: setTrack, setProject: setProject, setChain: setChain,
+        fxName: function (id) { return FX.nameOf(id); }, fxMovable: function (items, i, d) { return FX.movable(items, i, d); },
+        openFx: function (key) { FX.open(key); }, openLoudness: openLoudness,
+        armed: function () { return prefs.arm; }, arm: armTrack,
+        selTrack: function () { return selTrack; }, selectTrack: function (id) { selTrack = id; renderRows(); },
+        meter: function (id) { var n = trackNodes[id]; return n ? n.meter : null; }, masterMeter: function () { return analyser; },
+        isPlaying: function () { return !!playing; },
+        pref: function (k, v) { if (v === undefined) return prefs[k]; prefs[k] = v; savePrefs(); return v; },
+        pressed: function (on) { $("mix-btn").classList.toggle("on", on); $("mix-btn").setAttribute("aria-pressed", on ? "true" : "false"); },
+        layout: function () { if (proj) renderLanes(); }
+      });
+      Mixer.open();
+    }, function () { showToast(t("mx.noLoad")); });
+  }
+
   // Add a track: audio, or an instrument track with one of the instruments
   function openAddTrack() {
     if (proj && tracks().length >= C.MAX_TRACKS) { showToast(t("toast.maxTracks", { n: C.MAX_TRACKS })); return; }
@@ -4963,37 +5091,250 @@
     }, function () { showToast(t("as.bad")); });
   }
 
-  // ---------- Clip actions ----------
+  // ---------- Clip actions (STUDIO-DAW D6: on the selection) ----------
+  // The selection: selClip (the clip the bar shows) and more clips; a
+  // clip of a group brings the group. selMore counts only while its
+  // anchor is still selClip (code that picks a clip resets it that way).
+  var selMore = { anchor: "", ids: {} };
+  function selIds() {
+    if (!selClip || !C.find(data, "clips", selClip)) return [];
+    var out = [selClip];
+    if (selMore.anchor === selClip) Object.keys(selMore.ids).forEach(function (id) { if (id !== selClip && C.find(data, "clips", id)) out.push(id); });
+    return out;
+  }
+  function selClips() { return selIds().map(function (id) { return C.find(data, "clips", id); }); }
+  function isSel(id) { return selIds().indexOf(id) >= 0; }
+  function groupOf(c) { return c.grp ? projClips().filter(function (x) { return x.grp === c.grp; }) : [c]; }
+  function newGroup() { return Math.random().toString(36).slice(2, 10) || "g1"; }
+  function selectClip(c, add) {
+    var ids = add ? selIds() : [];
+    groupOf(c).forEach(function (x) { if (ids.indexOf(x.id) < 0) ids.push(x.id); });
+    setSel(ids, c.id);
+  }
+  function setSel(ids, main) {
+    selClip = main || ids[0] || "";
+    selMore = { anchor: selClip, ids: {} };
+    ids.forEach(function (id) { if (id !== selClip) selMore.ids[id] = 1; });
+    var c = selClip && C.find(data, "clips", selClip);
+    if (c) selTrack = c.t;
+  }
+  function toggleSel(c) {
+    var g = groupOf(c).map(function (x) { return x.id; });
+    setSel(selIds().filter(function (id) { return g.indexOf(id) < 0; }));
+  }
+  function cursor() { return playing ? position() : playhead; }
   function selectedClip() {
     var c = selClip ? C.find(data, "clips", selClip) : null;
     if (!c) showToast(t("toast.noClip"));
     return c;
   }
+  function roomFor(n) {
+    if (projClips().length + n > C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return false; }
+    return true;
+  }
+  // S: the selected clips under the cursor, or with none selected every clip under it
   function splitSel() {
-    var c = selectedClip();
-    if (!c) return;
-    var at = playing ? position() : playhead, parts = C.splitClip(c, at, C.newId("c", Math.random));
-    if (!parts) { showToast(t("toast.noSplit")); return; }
-    if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
-    edit(function () { put("clips", parts[0]); put("clips", parts[1]); selClip = parts[1].id; });
+    var pos = cursor(), list = selIds().length ? selClips() : projClips();
+    splitList(list, [pos]);
+  }
+  // Shift+S: at both edges of the time selection (the loop region)
+  function splitRange() {
+    var lp = proj && proj.loop;
+    if (!lp || !(lp.b - lp.a >= C.MIN_LEN)) { showToast(t("ed.noRange")); return; }
+    splitList(selIds().length ? selClips() : projClips(), [lp.a, lp.b]);
+  }
+  function splitList(list, cuts) {
+    var hit = list.filter(function (c) { return cuts.some(function (x) { return x > c.at + C.MIN_LEN && x < C.clipEnd(c) - C.MIN_LEN; }); });
+    if (!hit.length) { showToast(t("toast.noSplit")); return; }
+    if (!roomFor(hit.length * cuts.length)) return;
+    var keep = [];
+    edit(function () {
+      hit.forEach(function (c) {
+        var cur = [c];
+        cuts.forEach(function (x) {
+          var next = [];
+          cur.forEach(function (y) {
+            var parts = C.splitClip(y, x, C.newId("c", Math.random));
+            if (parts) { put("clips", parts[0]); put("clips", parts[1]); next.push(parts[0], parts[1]); } else next.push(y);
+          });
+          cur = next;
+        });
+        var after = cur.filter(function (y) { return y.at >= cuts[0] - 1e-6; })[0];
+        if (after) keep.push(after.id);
+      });
+      setSel(keep);
+    });
   }
   function dupSel() {
-    var c = selectedClip();
-    if (!c) return;
-    if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); return; }
-    var n = Object.assign({}, c, { id: C.newId("c", Math.random), at: C.clipEnd(c) });
-    edit(function () { put("clips", n); selClip = n.id; });
+    var list = selClips();
+    if (!list.length) { showToast(t("toast.noClip")); return; }
+    if (!roomFor(list.length)) return;
+    var a = Infinity, b = 0, grp = {}, ids = [];
+    list.forEach(function (c) { a = Math.min(a, c.at); b = Math.max(b, C.clipEnd(c)); });
+    edit(function () {
+      list.forEach(function (c) {
+        var n = Object.assign({}, c, { id: C.newId("c", Math.random), at: c.at + (b - a) });
+        if (c.grp) { grp[c.grp] = grp[c.grp] || newGroup(); n.grp = grp[c.grp]; }
+        put("clips", n); ids.push(n.id);
+      });
+      setSel(ids);
+    });
   }
+  // Delete the selection; with ripple editing the clips after it move up
   function delSel() {
-    var c = selectedClip();
-    if (!c) return;
-    edit(function () { remove("clips", c.id); selClip = ""; });
-    undoToast(t("toast.clipDeleted"), undo);
+    var list = selClips();
+    if (!list.length) { if (!razorDel(false)) showToast(t("toast.noClip")); return; }
+    edit(function () {
+      list.sort(function (x, y) { return y.at - x.at; }).forEach(function (c) {
+        remove("clips", c.id);
+        rippleAfter(C.clipEnd(c), c.len, [c.t]);
+      });
+      setSel([]);
+    });
+    undoToast(list.length > 1 ? t("ed.deletedN", { n: list.length }) : t("toast.clipDeleted"), undo);
+  }
+  function rippleAfter(from, d, tids) {
+    if (!prefs.rip) return;
+    var list = projClips().filter(function (x) { return prefs.rip === "all" || tids.indexOf(x.t) >= 0; });
+    C.ripple(list, from, d).forEach(function (x) { put("clips", x); });
+  }
+  // Delete with no clip selected and a time selection: what lies inside it
+  // goes from the selected track (Shift: from every track)
+  function razorDel(all) {
+    var lp = proj && proj.loop;
+    if (!lp || !(lp.b - lp.a >= C.MIN_LEN) || (!all && !selTrack)) return false;
+    var tids = all ? tracks().map(function (x) { return x.id; }) : [selTrack];
+    var hit = projClips().filter(function (c) { return tids.indexOf(c.t) >= 0 && c.at < lp.b && C.clipEnd(c) > lp.a; });
+    if (!hit.length) return false;
+    if (!roomFor(hit.length)) return true;
+    edit(function () {
+      hit.forEach(function (c) {
+        var cur = c, keep = [];
+        var p1 = C.splitClip(cur, lp.a, C.newId("c", Math.random));
+        if (p1) { keep.push(p1[0]); cur = p1[1]; }
+        var p2 = C.splitClip(cur, lp.b, C.newId("c", Math.random));
+        if (p2) { keep.push(p2[1]); cur = p2[0]; }
+        remove("clips", c.id);
+        keep.forEach(function (x) { put("clips", x); });
+      });
+      rippleAfter(lp.b, lp.b - lp.a, tids);
+      setSel([]);
+    });
+    undoToast(t("ed.cut"), undo);
+    return true;
+  }
+  function groupSel(on) {
+    var list = selClips();
+    if (on && list.length < 2) { showToast(t("ed.groupTwo")); return; }
+    if (!list.length) { showToast(t("toast.noClip")); return; }
+    var g = newGroup();
+    edit(function () { list.forEach(function (c) { var n = Object.assign({}, c); if (on) n.grp = g; else delete n.grp; put("clips", n); }); });
+    live(on ? t("ed.grouped", { n: list.length }) : t("ed.ungrouped"));
+  }
+  // F: fade in to the cursor; Shift+F: fade out from it
+  function fadeToCursor(kind) {
+    var pos = cursor(), list = selClips().filter(function (c) { return pos > c.at && pos < C.clipEnd(c); });
+    if (!list.length) { showToast(t("toast.noSplit")); return; }
+    edit(function () { list.forEach(function (c) { put("clips", C.setFade(c, kind, kind === "fi" ? pos - c.at : C.clipEnd(c) - pos)); }); });
+  }
+  function toggleSnap() {
+    if (prefs.snap !== "off") { prefs.snapOn = prefs.snap; prefs.snap = "off"; } else prefs.snap = prefs.snapOn || "beat";
+    savePrefs(); renderTransport();
+    live(t("snap.lbl") + ": " + t("snap." + prefs.snap));
+  }
+  function nudgeSel(dir) {
+    var list = selClips();
+    if (!list.length) return false;
+    var step = C.gridStep(proj.bpm, proj.sig, prefs.snap) || 0.01, d = dir * step;
+    list.forEach(function (c) { d = Math.max(d, -c.at); });
+    if (!d) return true;
+    edit(function () { list.forEach(function (c) { put("clips", C.moveClip(c, c.at + d)); }); }, burst("nudge", {}));
+    return true;
+  }
+  function reverseSel() {
+    var list = selClips().filter(function (c) { return !C.isMidi(c); });
+    if (!list.length) { showToast(t("toast.noClip")); return; }
+    edit(function () {
+      list.forEach(function (c) {
+        var src = sourceOf(c.s), dur = src ? src.dur : 0, n = Object.assign({}, c);
+        if (c.rv === 1) delete n.rv; else n.rv = 1;
+        if (dur > 0 && c.lp !== 1) n.off = Math.max(0, Math.round((dur - c.off - c.len * C.clipRate(c)) * 1e6) / 1e6);   // the same piece of the file
+        put("clips", C.normClip(n));
+      });
+    });
+  }
+  function clipPeak(c) {
+    var buf = buffers[c.s];
+    if (!buf) return 0;
+    var sr = buf.sampleRate, n = buf.length, a = 0, b = n;
+    if (c.lp !== 1) {
+      a = Math.floor(c.off * sr); b = Math.ceil((c.off + c.len * C.clipRate(c)) * sr);
+      if (c.rv === 1) { var a2 = n - b; b = n - a; a = a2; }
+      a = clamp(a, 0, n); b = clamp(b, a, n);
+    }
+    var pk = 0;
+    for (var ch = 0; ch < buf.numberOfChannels; ch++) {
+      var d = buf.getChannelData(ch);
+      for (var i = a; i < b; i++) { var v = d[i] < 0 ? -d[i] : d[i]; if (v > pk) pk = v; }
+    }
+    return pk;
+  }
+  function normalizeSel() {
+    var list = selClips().filter(function (c) { return !C.isMidi(c) && buffers[c.s]; });
+    if (!list.length) { showToast(t("toast.noClip")); return; }
+    edit(function () {
+      list.forEach(function (c) { var g = C.normalizeGain(clipPeak(c), 0); if (g !== null) put("clips", Object.assign({}, c, { gain: g })); });
+    });
+    live(t("ed.normalized"));
+  }
+  function glueSel() {
+    var list = selClips(), n = C.glue(list, C.newId("c", Math.random));
+    if (!n) { showToast(t("ed.noGlue")); return; }
+    edit(function () { list.forEach(function (c) { remove("clips", c.id); }); put("clips", C.normClip(n)); setSel([n.id]); });
   }
   function setClip(fields, field) {
     var c = selClip ? C.find(data, "clips", selClip) : null;
     if (!c) return;
     edit(function () { put("clips", C.normClip(Object.assign({}, c, fields))); }, burst(field + c.id));
+  }
+  // Clip properties (D6): playrate, pitch, loop, reverse, fades, pan, take FX
+  function openItem() {
+    var c = selectedClip();
+    if (!c) return;
+    renderItem();
+    showDlg("item-dlg");
+  }
+  function renderItem() {
+    var c = selClip ? C.find(data, "clips", selClip) : null;
+    if (!c) { if ($("item-dlg").open) hideDlg("item-dlg"); return; }
+    var midi = C.isMidi(c);
+    $("item-title").textContent = clipName(c);
+    [].forEach.call(document.querySelectorAll("#item-dlg .audio-only"), function (n) { n.hidden = midi; });
+    function v(id, x) { if (document.activeElement !== $(id)) $(id).value = String(x); }
+    v("it-rate", C.clipRate(c)); v("it-st", c.st || 0); v("it-pan", c.pan || 0); v("it-gain", c.gain);
+    v("it-fi", c.fi); v("it-fo", c.fo); v("it-fis", c.fis || "lin"); v("it-fos", c.fos || "lin");
+    $("it-pp").checked = c.pp === 1; $("it-lp").checked = c.lp === 1; $("it-rv").checked = c.rv === 1;
+    $("it-pan-out").textContent = panTxt(c.pan || 0);
+    $("it-gain-out").textContent = dbTxt(c.gain);
+    var n = (c.fx || []).length;
+    $("it-fx").textContent = t("ed.takeFx") + (n ? " (" + n + ")" : "");
+  }
+  function itemField(field, raw) {
+    var c = selClip ? C.find(data, "clips", selClip) : null;
+    if (!c) return;
+    var f = {};
+    if (field === "rate") { var r = parseFloat(raw); if (!isFinite(r)) return renderItem(); f.r = clamp(r, C.MIN_RATE, C.MAX_RATE); }
+    else if (field === "st") { var st = parseFloat(raw); if (!isFinite(st)) return renderItem(); f.st = clamp(st, -24, 24); }
+    else if (field === "pp" || field === "lp" || field === "rv") f[field] = raw ? 1 : 0;
+    else if (field === "pan" || field === "gain" || field === "fi" || field === "fo") f[field] = parseFloat(raw) || 0;
+    else if (field === "fis" || field === "fos") f[field] = raw;
+    var n = Object.assign({}, c, f), src = C.isMidi(c) ? null : sourceOf(c.s);
+    if (field === "rv" && !!raw !== (c.rv === 1) && src && c.lp !== 1) n.off = Math.max(0, src.dur - c.off - c.len * C.clipRate(c));
+    n = C.normClip(n);
+    if (!n) return;
+    if (src && (field === "rate" || field === "lp")) n = C.trimEnd(n, C.clipEnd(n), src.dur);
+    if (field === "fi" || field === "fo") n = C.setFade(n, field, f[field]);
+    edit(function () { put("clips", n); }, burst("it" + field + c.id));
   }
 
   // ---------- 9b. Loudness (meter.js, Studio wave A1) ----------
@@ -6709,20 +7050,32 @@
       var k = e.key, lk = k.length === 1 ? k.toLowerCase() : k;
       if ((e.ctrlKey || e.metaKey) && (lk === "z")) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
       if ((e.ctrlKey || e.metaKey) && (lk === "y")) { e.preventDefault(); redo(); return; }
+      // STUDIO-DAW D2/D6: Ctrl+M the mixer (REAPER's); with REAPER keys Ctrl+R records, Ctrl+D duplicates
+      if ((e.ctrlKey || e.metaKey) && lk === "m" && !e.shiftKey) { e.preventDefault(); toggleMixer(); return; }
+      if ((e.ctrlKey || e.metaKey) && prefs.rk && lk === "r" && !e.shiftKey) { e.preventDefault(); startRecording(); return; }
+      if ((e.ctrlKey || e.metaKey) && prefs.rk && lk === "d" && !e.shiftKey) { e.preventDefault(); dupSel(); return; }
       if (e.ctrlKey || e.metaKey) return;
       if (k === " " && !(e.target && e.target.tagName === "BUTTON")) { e.preventDefault(); togglePlay(); }
       else if (k === "Home") { e.preventDefault(); seek(0); }
-      else if (lk === "r") { e.preventDefault(); startRecording(); }
-      else if (lk === "l") { e.preventDefault(); toggleLoop(); }
+      else if (lk === "r" && !prefs.rk) { e.preventDefault(); startRecording(); }
+      else if ((lk === "l" && !prefs.rk) || (lk === "r" && prefs.rk)) { e.preventDefault(); toggleLoop(); }
       else if (lk === "k") { e.preventDefault(); toggleMetro(); }
       else if (lk === "m" && Pod) { e.preventDefault(); Pod.addMarkerHere(); }
-      else if (lk === "s" && selClip) { e.preventDefault(); splitSel(); }
+      else if (lk === "s" && proj) { e.preventDefault(); if (e.shiftKey) splitRange(); else splitSel(); }
       else if (lk === "d" && selClip) { e.preventDefault(); dupSel(); }
+      else if (lk === "g" && selClip) { e.preventDefault(); groupSel(true); }
+      else if (lk === "u" && selClip) { e.preventDefault(); groupSel(false); }
+      else if (lk === "f" && selClip) { e.preventDefault(); fadeToCursor(e.shiftKey ? "fo" : "fi"); }
+      else if (lk === "n" && proj) { e.preventDefault(); toggleSnap(); }
+      else if ((k === "ArrowLeft" || k === "ArrowRight") && selClip && !(e.target && e.target.closest && e.target.closest("#ruler, input, select, .a-pt"))) {
+        if (nudgeSel(k === "ArrowLeft" ? -1 : 1)) e.preventDefault();
+      }
       else if ((k === "Delete" || k === "Backspace") && selClip) { e.preventDefault(); delSel(); }
+      else if ((k === "Delete" || k === "Backspace") && proj) { if (razorDel(e.shiftKey)) e.preventDefault(); }
       else if (lk === "e" && selClip) { e.preventDefault(); openRoll(selClip); }
       else if (k === "+" || k === "=") { e.preventDefault(); setZoom(1); }
       else if (k === "-") { e.preventDefault(); setZoom(-1); }
-      else if (k === "Escape" && selClip) { selClip = ""; renderRows(); }
+      else if (k === "Escape" && selClip) { setSel([]); renderRows(); }
     });
   }
 
@@ -6824,12 +7177,12 @@
                  ["loop-btn", "loop", "btn.loop"], ["zoom-in", "zin", "btn.zoomIn"], ["zoom-out", "zout", "btn.zoomOut"],
                  ["clip-close", "close", "btn.close"], ["proj-close", "close", "btn.close"], ["track-close", "close", "btn.close"],
                  ["export-close", "close", "btn.close"], ["more-close", "close", "btn.close"], ["fx-close", "close", "btn.close"], ["loud-close", "close", "btn.close"], ["book-close", "close", "btn.close"],
-                 ["add-close", "close", "btn.close"], ["pr-play", "play", "pr.play"]];
+                 ["add-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"]];
     icons.forEach(function (x) { $(x[0]).innerHTML = ICON[x[1]]; setLabel($(x[0]), t(x[2])); });
     var sig = $("sig-in");
     C.SIGS.forEach(function (n) { var o = el("option", "", t("sig.n", { n: n })); o.value = String(n); sig.appendChild(o); });
     var sn = $("snap-in");
-    ["bar", "beat", "off"].forEach(function (v) { var o = el("option", "", t("snap." + v)); o.value = v; sn.appendChild(o); });
+    C.GRIDS.concat(["off"]).forEach(function (v) { var o = el("option", "", t("snap." + v)); o.value = v; sn.appendChild(o); });
     setLabel($("title-btn"), t("name.project"));
   }
 
@@ -6906,7 +7259,44 @@
     $("split-btn").addEventListener("click", splitSel);
     $("dupclip-btn").addEventListener("click", dupSel);
     $("delclip-btn").addEventListener("click", delSel);
-    $("clip-close").addEventListener("click", function () { selClip = ""; renderRows(); });
+    // STUDIO-DAW D6
+    $("item-btn").addEventListener("click", openItem);
+    $("glue-btn").addEventListener("click", glueSel);
+    $("rev-btn").addEventListener("click", reverseSel);
+    $("norm-btn").addEventListener("click", normalizeSel);
+    $("item-close").addEventListener("click", function () { hideDlg("item-dlg"); });
+    ["it-fis", "it-fos"].forEach(function (id) {
+      C.FADE_SHAPES.forEach(function (v) { var o = el("option", "", t("fade." + v)); o.value = v; $(id).appendChild(o); });
+    });
+    [["it-rate", "rate"], ["it-st", "st"], ["it-fi", "fi"], ["it-fo", "fo"], ["it-fis", "fis"], ["it-fos", "fos"]].forEach(function (x) {
+      $(x[0]).addEventListener("change", function () { itemField(x[1], $(x[0]).value); });
+    });
+    [["it-pan", "pan"], ["it-gain", "gain"]].forEach(function (x) {
+      $(x[0]).addEventListener("input", function () { itemField(x[1], $(x[0]).value); });
+    });
+    [["it-pp", "pp"], ["it-lp", "lp"], ["it-rv", "rv"]].forEach(function (x) {
+      $(x[0]).addEventListener("change", function () { itemField(x[1], $(x[0]).checked); });
+    });
+    $("it-fx").addEventListener("click", function () { if (selClip) { hideDlg("item-dlg"); FX.open("k" + selClip); } });
+    $("rk-in").checked = prefs.rk; $("xf-in").checked = prefs.xf; $("rip-in").value = prefs.rip;
+    $("rk-in").addEventListener("change", function () { prefs.rk = $("rk-in").checked; savePrefs(); });
+    $("xf-in").addEventListener("change", function () { prefs.xf = $("xf-in").checked; savePrefs(); });
+    $("rip-in").addEventListener("change", function () { prefs.rip = $("rip-in").value; savePrefs(); });
+    $("mix-btn").addEventListener("click", toggleMixer);
+    setLabel($("mix-btn"), t("mx.title") + " (Ctrl+M)");
+    // right-click on a fade handle or a fade: its next shape
+    $("rows").addEventListener("contextmenu", function (e) {
+      var h = e.target.closest && e.target.closest(".c-fh, .c-fade"), cEl = h && h.closest(".clip");
+      if (!cEl) return;
+      var c = C.find(data, "clips", cEl.getAttribute("data-c"));
+      if (!c || C.isMidi(c)) return;
+      e.preventDefault();
+      var k = h.classList.contains("in") ? "fis" : "fos", sh = C.FADE_SHAPES, nx = sh[(sh.indexOf(c[k] || "lin") + 1) % sh.length], f = {};
+      f[k] = nx;
+      edit(function () { put("clips", C.normClip(Object.assign({}, c, f))); });
+      live(t(k === "fis" ? "f.fadeIn" : "f.fadeOut") + ": " + t("fade." + nx));
+    });
+    $("clip-close").addEventListener("click", function () { setSel([]); renderRows(); });
     $("gain-in").addEventListener("input", function () { setClip({ gain: parseFloat($("gain-in").value) }, "gain"); });
     $("fi-in").addEventListener("input", function () { setClip({ fi: parseFloat($("fi-in").value) }, "fi"); });
     $("fo-in").addEventListener("input", function () { setClip({ fo: parseFloat($("fo-in").value) }, "fo"); });
@@ -7131,8 +7521,13 @@
         var dlg = dialogHost();
         return Promise.resolve(dlg && typeof dlg.openFiles === "function" ? dlg.openFiles(accept) : localPickFiles(accept));
       },
+      clipName: clipName,
       setFx: function (key, items, opts) {
         if (key === "master") setProject({ fx: items }, opts);
+        else if (/^kc/.test(key)) {                       // a clip's take FX (D6)
+          var c = C.find(data, "clips", key.slice(1));
+          if (c) edit(function () { put("clips", C.normClip(Object.assign({}, c, { fx: items.slice(0, C.MAX_TAKE_FX) }))); }, opts);
+        }
         else setTrack(key, { fx: items }, opts);
       }
     });

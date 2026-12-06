@@ -951,9 +951,18 @@
     return { bar: Math.floor(whole / sig) + 1, beat: (whole % sig) + 1, frac: b - whole };
   }
   // Snap to the nearest grid line; grid is "bar", "beat" or "off".
+  // D6: also "8" and "16" (an eighth and a sixteenth note; the beat is a quarter).
+  var GRIDS = ["bar", "beat", "8", "16"];
+  function gridStep(bpm, sig, grid) {
+    if (grid === "bar") return barSec(bpm, sig);
+    if (grid === "beat") return beatSec(bpm);
+    if (grid === "8") return beatSec(bpm) / 2;
+    if (grid === "16") return beatSec(bpm) / 4;
+    return 0;
+  }
   function snap(sec, bpm, sig, grid) {
-    if (grid !== "bar" && grid !== "beat") return Math.max(0, sec);
-    var step = grid === "bar" ? barSec(bpm, sig) : beatSec(bpm);
+    var step = gridStep(bpm, sig, grid);
+    if (!step) return Math.max(0, sec);
     return Math.max(0, Math.round(sec / step) * step);
   }
   // "m:ss.mmm"
@@ -1028,6 +1037,91 @@
     }
     return [left, right];
   }
+  // ---------- Editing (STUDIO-DAW D6) ----------
+  // Auto-crossfade: where a clip of `moved` overlaps another clip of the
+  // same track, the earlier one fades out and the later one fades in over
+  // the overlap. Returns the clips that changed (copies).
+  function crossfades(list, moved) {
+    var by = {}, out = {}, mv = {};
+    (moved || []).forEach(function (id) { mv[id] = 1; });
+    list.filter(function (c) { return !isMidi(c); }).forEach(function (c) { (by[c.t] = by[c.t] || []).push(c); });
+    Object.keys(by).forEach(function (tid) {
+      var l = by[tid].slice().sort(function (a, b) { return a.at - b.at || cmpStr(a.id, b.id); });
+      for (var i = 0; i < l.length; i++) for (var j = i + 1; j < l.length; j++) {
+        var a = out[l[i].id] || l[i], b = out[l[j].id] || l[j];
+        if (b.at >= clipEnd(a) - 1e-6) continue;
+        if (!mv[a.id] && !mv[b.id]) continue;
+        if (b.at <= a.at + 1e-6 || clipEnd(b) <= clipEnd(a)) continue;   // one inside the other: no crossfade
+        var ov = round(Math.min(clipEnd(a) - b.at, a.len, b.len), 4);
+        if (!(ov > 0)) continue;
+        if (a.fo !== ov) { a = fitFades(Object.assign({}, a, { fo: ov })); out[a.id] = a; }
+        if (b.fi !== ov) { b = fitFades(Object.assign({}, b, { fi: ov })); out[b.id] = b; }
+      }
+    });
+    return Object.keys(out).map(function (k) { return out[k]; });
+  }
+  // Ripple: the clips that start at or after `from` move `d` seconds
+  // earlier (never before `from`). Returns the moved copies.
+  function ripple(list, from, d) {
+    if (!(d > 0)) return [];
+    return list.filter(function (c) { return c.at >= from - 1e-6; }).map(function (c) {
+      return Object.assign({}, c, { at: round(Math.max(from, c.at - d), 6) });
+    });
+  }
+  // Slip: the content moves by `ds` seconds inside a clip that stays put.
+  function slip(c, ds, srcDur) {
+    var r = isMidi(c) ? 1 : clipRate(c), off = c.off - ds * r;
+    if (isMidi(c)) off = Math.max(0, off);
+    else if (c.lp === 1 && srcDur > 0) off = ((off % srcDur) + srcDur) % srcDur;
+    else off = clamp(off, 0, srcDur > 0 ? Math.max(0, srcDur - c.len * r) : MAX_SEC);
+    return Object.assign({}, c, { off: round(off, 6) });
+  }
+  // A fade dragged or set from the cursor: kind "fi" or "fo", length in seconds.
+  function setFade(c, kind, len) {
+    var n = Object.assign({}, c);
+    len = round(clamp(len, 0, c.len), 4);
+    n[kind] = len;
+    var other = kind === "fi" ? "fo" : "fi";
+    if (n.fi + n.fo > n.len) n[other] = round(Math.max(0, n.len - len), 4);
+    return n;
+  }
+  // Glue clips of one track into one: MIDI clips always (the notes that
+  // play), audio clips when they are pieces of one file in a row with the
+  // same settings. null when they cannot be glued.
+  var GLUE_SAME = ["s", "r", "pp", "st", "lp", "rv", "pan", "gain", "grp"];
+  function glue(list, newId) {
+    if (!list || list.length < 2) return null;
+    var l = list.slice().sort(function (a, b) { return a.at - b.at; }), first = l[0];
+    if (l.some(function (c) { return c.t !== first.t || isMidi(c) !== isMidi(first); })) return null;
+    var at = first.at, end = 0;
+    l.forEach(function (c) { end = Math.max(end, clipEnd(c)); });
+    if (isMidi(first)) {
+      var notes = [];
+      l.forEach(function (c) {
+        c.n.forEach(function (q) {
+          if (q[1] < c.off - 1e-9 || q[1] >= c.off + c.len) return;
+          var len = Math.min(q[2], c.off + c.len - q[1]);
+          notes.push([q[0], round(q[1] - c.off + c.at - at, 6), round(Math.max(MIN_NOTE, len), 6), q[3]]);
+        });
+      });
+      if (notes.length > MAX_NOTES) return null;
+      return Object.assign({}, first, { id: newId, at: at, off: 0, len: round(end - at, 6), fi: first.fi, fo: l[l.length - 1].fo, n: normNotes(notes) });
+    }
+    for (var i = 1; i < l.length; i++) {
+      var a = l[i - 1], b = l[i];
+      if (GLUE_SAME.some(function (k) { return a[k] !== b[k]; }) || (a.fx || b.fx)) return null;
+      if (Math.abs(b.at - clipEnd(a)) > 1e-4 || a.lp === 1) return null;
+      if (Math.abs(b.off - (a.off + a.len * clipRate(a))) > 1e-4) return null;
+    }
+    return Object.assign({}, first, { id: newId, len: round(end - at, 6), fo: l[l.length - 1].fo, fos: l[l.length - 1].fos });
+  }
+  // Normalize: the clip's gain (dB) that brings its loudest sample
+  // (`peak`, without the clip gain) to `target` dBFS.
+  function normalizeGain(peak, target) {
+    if (!(peak > 0)) return null;
+    return num(-20 * Math.log10(peak) + (isNum(target) ? target : 0), GAIN_MIN, GAIN_MAX, 0, 1);
+  }
+
   // Gain of a clip at time `x` seconds into it (fades are linear in gain).
   function fadeGainAt(c, x) {
     var g = 1;
@@ -1279,7 +1373,10 @@
     MIN_RATE: MIN_RATE, MAX_RATE: MAX_RATE, SRC_PATH_RE: SRC_PATH_RE,
     routing: routing, audibleIn: audibleIn, paths: paths, fadeCurve: fadeCurve, clipRate: clipRate, srcPos: srcPos,
     rescueChain: rescueChain, normSends: normSends, normTempos: normTempos, normRegions: normRegions,
-    dataBytes: dataBytes, fitsStore: fitsStore
+    dataBytes: dataBytes, fitsStore: fitsStore,
+    // STUDIO-DAW D6
+    GRIDS: GRIDS, gridStep: gridStep, crossfades: crossfades, ripple: ripple, slip: slip, setFade: setFade,
+    glue: glue, normalizeGain: normalizeGain
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioCore = api;

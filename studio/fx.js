@@ -433,14 +433,19 @@
     }
 
     // ---------- Edits ----------
+    // key: "master", a track id or "k" + a clip id (its take FX, STUDIO-DAW D6)
+    function clipOf(key) { return /^kc/.test(key) ? C.find(host.data(), "clips", key.slice(1)) : null; }
+    function maxOf(key) { return /^kc/.test(key) ? C.MAX_TAKE_FX : C.MAX_FX; }
     function chainOf(key) {
       if (key === "master") { var p = host.proj(); return p ? p.fx : []; }
+      if (/^kc/.test(key)) { var c = clipOf(key); return c && c.fx ? c.fx : []; }
       var tr = C.find(host.data(), "tracks", key);
       return tr ? tr.fx : [];
     }
     function nameOf(id) { var e = info(id); return e ? e.name : id; }
     function keyName(key) {
       if (key === "master") return t("f.master");
+      if (/^kc/.test(key)) { var c = clipOf(key); return c && host.clipName ? host.clipName(c) : ""; }
       var tr = C.find(host.data(), "tracks", key);
       return tr ? tr.name : "";
     }
@@ -459,7 +464,7 @@
     // key: a track id or "master"; also used by the remote (remote.js)
     function addTo(key, id) {
       var items = chainOf(key);
-      if (items.length >= C.MAX_FX) { host.showToast(t("fx.max", { n: C.MAX_FX })); return ""; }
+      if (items.length >= maxOf(key)) { host.showToast(t("fx.max", { n: maxOf(key) })); return ""; }
       var u = C.newId("f", Math.random), it = { u: u, id: id, on: true, s: {} };
       if (isMidiFx(id)) {                     // after the other MIDI effects, above the instrument
         var at = midiOf(items).length;
@@ -573,7 +578,7 @@
     function render() {
       if (!openKey) return;
       var key = openKey, items = chainOf(key);
-      if (key !== "master" && !C.find(host.data(), "tracks", key)) { host.hideDlg("fx-dlg"); return; }
+      if (key !== "master" && !(/^kc/.test(key) ? clipOf(key) : C.find(host.data(), "tracks", key))) { host.hideDlg("fx-dlg"); return; }
       $("fx-title").textContent = t("fx.title", { name: keyName(key) });
       var list = $("fx-list");
       // keep canvases that stay (their views keep state)
@@ -588,9 +593,9 @@
       Object.keys(views).forEach(function (u) { if (!seen[u] || !expanded[u]) dropView(u); });
       $("fx-empty").hidden = items.length > 0;
       var add = $("fx-add");
-      add.disabled = items.length >= C.MAX_FX || !catalog;
+      add.disabled = items.length >= maxOf(key) || !catalog;
       add.setAttribute("aria-expanded", picking ? "true" : "false");
-      $("fx-status").textContent = items.length >= C.MAX_FX ? t("fx.max", { n: C.MAX_FX }) : "";
+      $("fx-status").textContent = items.length >= maxOf(key) ? t("fx.max", { n: maxOf(key) }) : "";
       renderPicker();
     }
 
