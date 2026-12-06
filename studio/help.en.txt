@@ -310,6 +310,11 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - The points stay on the sound: trimming or slipping the clip does not move them. A pitch envelope is played through a stretched copy (time kept). Reversing a clip removes its envelopes. REAPER's take volume and pitch envelopes come in with a .rpp file.
 - Scrub: drag on the ruler with [[Alt]] held to hear the sound under the pointer. With `Scrub` on in the settings, a plain drag scrubs and [[Shift]]+drag sets the loop range. Scrub plays the clips at the track faders without their effects.
 
+## Render queue
+- In `Export`, `Add to the render queue` keeps the export as a job (the whole song, the loop or a region, with the format, bits and rate set now) instead of rendering it; `Stems…` has the same button for the picked tracks.
+- `Render queue (n)…` in Export (or the action `Render queue`) lists the jobs of every song. `Render all` renders them one after another, song by song, and reopens the song you had open: mixes go to Files › Studio › Renders, stems to Studio › Stems. A job that fails (its sounds are missing) stays in the queue, marked; the others are removed when done. `Stop after this job` ends the run.
+- The queue stays on this device.
+
 ## Reference track
 - In `Loudness`, `Choose a reference…` keeps a finished song you like with this song (on the orOS disk). It is not a track: it never goes into an export, stems or a measurement.
 - While the song plays, `A/B ref` on the transport bar switches between your mix and the reference, in time with the song and at your song's loudness (from `Measure the song`, or the live integrated loudness while it plays), so you hear only the difference in sound. Set `The reference's second at the song's start` to line up a chorus with yours.

@@ -1777,6 +1777,44 @@
     });
     return out;
   }
+  // ---------- STUDIO-DAW R6: the render queue ----------
+  // Jobs kept on this device (localStorage, never synced): { id, p project,
+  // n its name then, k mix|stems, w all|loop|region, rn region name, a, b,
+  // fmt wav|mp3|opus, bits, rate, kbps, okbps, t [track ids] (stems),
+  // dry (stems without effects), err (the last run failed) }
+  var MAX_RQ = 100;
+  function normQueue(list) {
+    var out = [], seen = {};
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (j) {
+      if (!j || typeof j !== "object" || typeof j.id !== "string" || !/^q[a-z0-9]{4,16}$/.test(j.id) || seen[j.id]) return;
+      if (!okId(j.p, "p") || !isNum(j.a) || !isNum(j.b) || j.b - j.a < MIN_LEN || j.a < 0) return;
+      var k = j.k === "stems" ? "stems" : "mix";
+      var o = { id: j.id, p: j.p, n: typeof j.n === "string" ? j.n.slice(0, 120) : "", k: k,
+                w: ["all", "loop", "region"].indexOf(j.w) >= 0 ? j.w : "all", a: round(j.a, 6), b: round(Math.min(j.b, MAX_SEC), 6),
+                fmt: k === "stems" ? "wav" : (["wav", "mp3", "opus"].indexOf(j.fmt) >= 0 ? j.fmt : "wav"),
+                bits: j.bits === 24 ? 24 : 16, rate: j.rate === 44100 ? 44100 : 48000,
+                kbps: [64, 96, 112, 128, 192, 320].indexOf(j.kbps) >= 0 ? j.kbps : 192,
+                okbps: [96, 128, 160, 256].indexOf(j.okbps) >= 0 ? j.okbps : 128 };
+      if (o.w === "region" && typeof j.rn === "string") o.rn = j.rn.slice(0, 80);
+      if (k === "stems") {
+        o.t = Array.isArray(j.t) ? j.t.filter(function (x) { return okId(x, "t"); }).slice(0, MAX_TRACKS) : [];
+        if (!o.t.length) return;
+        if (j.dry === true) o.dry = true;
+      }
+      if (j.err === true) o.err = true;
+      seen[j.id] = 1;
+      if (out.length < MAX_RQ) out.push(o);
+    });
+    return out;
+  }
+  // the order the queue runs in: song by song (fewer switches), each song's jobs as queued
+  function queueOrder(list) {
+    var first = {};
+    list.forEach(function (j, i) { if (first[j.p] === undefined) first[j.p] = i; });
+    return list.map(function (j, i) { return { j: j, i: i }; })
+      .sort(function (x, y) { return first[x.j.p] - first[y.j.p] || x.i - y.i; }).map(function (x) { return x.j; });
+  }
   // R3: a MIDI take's rounds carry their own notes (each from 0)
   function midiRounds(c, a, b) {
     var L = b - a, first = round(b - c.at, 6), out = [], w = notesWindow(c.n, c.cc, 0, first, 0);
@@ -2530,7 +2568,9 @@
     // STUDIO-DAW R4
     MAX_SM: MAX_SM, normSm: normSm, warpMap: warpMap, warpInv: warpInv, warpDur: warpDur, warpSegs: warpSegs, addSm: addSm, moveSm: moveSm, smQuantize: smQuantize,
     // STUDIO-DAW R5
-    MAX_ENV: MAX_ENV, ENV_V: ENV_V, ENV_P: ENV_P, normEnv: normEnv, envAt: envAt, clipQ: clipQ, gainCurve: gainCurve, pitchSegs: pitchSegs, envY: envY, envV: envV
+    MAX_ENV: MAX_ENV, ENV_V: ENV_V, ENV_P: ENV_P, normEnv: normEnv, envAt: envAt, clipQ: clipQ, gainCurve: gainCurve, pitchSegs: pitchSegs, envY: envY, envV: envV,
+    // STUDIO-DAW R6
+    MAX_RQ: MAX_RQ, normQueue: normQueue, queueOrder: queueOrder
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioCore = api;

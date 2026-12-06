@@ -246,6 +246,7 @@
     <p id="sx-status" class="hint" aria-live="polite"></p>
     <div class="dlg-actions">
       <button type="button" id="sx-close" class="chip" data-i18n="btn.close">Close</button>
+      <button type="button" id="sx-rq" class="chip" data-i18n="rq.add">Add to the render queue</button>
       <button type="button" id="sx-go" class="chip primary" data-i18n="st.go">Export the stems</button>
     </div>
   </dialog>
@@ -889,7 +890,24 @@
       <button type="button" id="export-music" class="chip" data-i18n="btn.toMusic" hidden>Add to Music</button>
       <button type="button" id="export-lyrics" class="chip" data-i18n="btn.toLyrics" hidden>Sync lyrics</button>
       <button type="button" id="export-send" class="chip" aria-haspopup="dialog" data-i18n="btn.sendApp" hidden>Send to an app…</button>
+      <button type="button" id="export-rq-open" class="chip" aria-haspopup="dialog" hidden>Render queue</button>
+      <button type="button" id="export-rq" class="chip" data-i18n="rq.add">Add to the render queue</button>
       <button type="button" id="export-go" class="chip primary" data-i18n="btn.export">Export</button>
+    </div>
+  </dialog>
+
+  <!-- The render queue: jobs kept on this device, rendered one after another (STUDIO-DAW R6) -->
+  <dialog id="rq-dlg" aria-labelledby="rq-h">
+    <h2 id="rq-h" data-i18n="rq.title">Render queue</h2>
+    <p class="hint small" data-i18n="rq.hint"></p>
+    <ul id="rq-list" class="list rq-list"></ul>
+    <p id="rq-none" class="hint small" data-i18n="rq.none" hidden></p>
+    <p id="rq-status" class="hint" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button type="button" id="rq-clear" class="chip" data-i18n="rq.clear">Clear the queue</button>
+      <button type="button" id="rq-close" class="chip" data-i18n="btn.close">Close</button>
+      <button type="button" id="rq-stop" class="chip" data-i18n="rq.stop" hidden>Stop after this job</button>
+      <button type="button" id="rq-go" class="chip primary" data-i18n="rq.go">Render all</button>
     </div>
   </dialog>
 
