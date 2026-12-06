@@ -58,6 +58,8 @@ Ein kleines Mehrspur-Studio: Leg Audioclips auf Spuren, schreib Noten für einge
 - Drück die rote Aufnahmetaste. Der Browser fragt einmal nach dem Mikrofon. Studio spielt ab dem Abspielkopf (mit Klick, wenn er an ist) und nimmt auf, bis du die Taste erneut drückst.
 - Der Take wird als WAV-Datei gespeichert und dort abgelegt, wo er gespielt wurde. Wenn Takes zu spät zum Klick liegen, erhöhe `Aufnahmeversatz` in den Einstellungen.
 - In den Einstellungen (die drei Punkte oben) wählst du den Eingang und, wo der Browser es erlaubt, den Ausgang deiner Soundkarte.
+- Einzählen (Einstellungen › Aufnahme): der Klick zählt ein oder zwei Takte ein, bevor der Song spielt und aufnimmt; was du beim Einzählen spielst, bleibt nicht (eine MIDI-Note bis 50 ms zu früh beginnt auf dem Schlag).
+- Punch (Einstellungen › Aufnahme): ziehe im Lineal eine Zeitauswahl auf und lass die Schleife aus; Studio behält nur, was du darin aufnimmst, und hört an ihrem Ende auf. Mit eingeschalteter Schleife wird jede Runde ein Take in den Take-Spuren, auch bei MIDI.
 
 ## Aufnehmen über deine Soundkarte (orOS Bridge)
 - Ein Browser nimmt über den gemeinsamen Mixer des Systems auf: ein Stereo-Eingang und etwas Verzögerung. Mit orOS Bridge (ein kleines freies Programm für Windows und Linux, github.com/koulaxizis/oros-bridge, Version 0.3.0 oder neuer) nimmt Studio direkt über deine Soundkarte auf.
@@ -295,6 +297,18 @@ Ein Buch ist eine Reihe von Kapiteln, und jedes Kapitel ist ein gewöhnliches St
 - `Transienten…` in der Clip-Leiste findet die Schläge in den gewählten Audioclips (Drums, Anschläge, alles mit Attack) und zeigt sie als gelbe Linien auf den Clips. `Empfindlichkeit` findet weniger (1) oder mehr (5).
 - `An den Schlägen teilen` schneidet jeden Clip eine Millisekunde vor jedem Schlag, damit kein Attack abgeschnitten wird. `Teilen und quantisieren` verschiebt außerdem jeden Schlag um die eingestellte `Stärke` zum `Raster` (Takt, Schlag, 1/8, 1/16) und führt dann jedes Stück mit kurzer Überblendung bis zum nächsten, aus der Datei verlängert, wo eine Lücke bleibt: REAPERs Dynamic Split und Audio-Quantisierung in einem Schritt.
 - `Schläge zu MIDI-Drums` schreibt die Schläge als Noten für die gewählte `Trommel` auf eine neue Drum-Spur, die Anschlagstärke jeder Note aus ihrem Schlag (oder alle 100): Spiele das eingebaute Set, ein SoundFont-Set oder ein Instrument aus deinen eigenen Klängen, unter oder statt der Aufnahme.
+
+## Stretch-Marker
+- Stretch-Marker biegen die Zeit in einem Audioclip, ohne ihn zu schneiden, wie in REAPER. Setze den Abspielkopf in einen gewählten Audioclip und drücke [[W]] (oder Rechtsklick auf den Clip › `Stretch-Marker am Abspielkopf`): oben im Clip erscheint ein kleiner Griff.
+- Ziehe einen Griff nach links oder rechts: der Klang davor und danach wird passend gedehnt oder gestaucht (Tonhöhe bleibt), bis zu den Nachbarn. Doppelklick auf einen Griff entfernt ihn; `Stretch-Marker löschen` entfernt alle.
+- `Transienten…` › `Ans Raster warpen` setzt auf jeden Schlag einen Marker und zieht ihn um die eingestellte `Stärke` zum `Raster`: Audio-Quantisierung ohne Schnitte und Überblendungen.
+- Beim Bearbeiten spielt Studio eine schnelle gedehnte Kopie; Export, Stems und Messen nutzen die volle Qualität. Umkehren eines Clips entfernt seine Marker.
+
+## Take-Hüllkurven und Scrub
+- `Hüllkurve` in der Clip-Leiste (oder die Aktionen `Lautstärkehüllkurven der Clips zeigen` und `Tonhöhenhüllkurven…`) zeichnet eine Linie über jeden Audioclip: grün für Lautstärke (+12 dB oben, 0 dB nahe der Mitte, Stille unten), blau für Tonhöhe (+12 bis -12 Halbtöne). Nochmals klicken wechselt von Lautstärke zu Tonhöhe und blendet sie dann aus.
+- [[Shift]]+Klick auf einen Clip setzt einen Punkt; ziehe einen Punkt, um ihn zu verschieben; Doppelklick entfernt ihn. `Die gezeigte Hüllkurve löschen` entfernt alle Punkte der gewählten Clips. Die Linie läuft gerade von Punkt zu Punkt und bleibt vor dem ersten und nach dem letzten flach.
+- Die Punkte bleiben auf dem Klang: Trimmen oder Slip des Clips verschiebt sie nicht. Eine Tonhöhenhüllkurve spielt über eine gedehnte Kopie (die Zeit bleibt). Umkehren eines Clips entfernt seine Hüllkurven. REAPERs Take-Lautstärke- und Tonhöhenhüllkurven kommen mit einer .rpp-Datei mit.
+- Scrub: ziehe mit gedrückter [[Alt]] im Lineal, um den Klang unter dem Zeiger zu hören. Mit `Scrub` in den Einstellungen scrubbt ein einfaches Ziehen und [[Shift]]+Ziehen setzt den Loop-Bereich. Scrub spielt die Clips mit den Spur-Fadern ohne ihre Effekte.
 
 ## Referenzspur
 - In `Lautheit` behält `Referenz wählen…` einen fertigen Song, den du magst, bei diesem Song (auf der orOS-Disk). Sie ist keine Spur: sie kommt nie in einen Export, Stems oder eine Messung.

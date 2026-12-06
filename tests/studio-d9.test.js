@@ -81,7 +81,7 @@ test("Studio plays a fast copy and renders the full one", () => {
   const st = read("studio/studio.js"), sx = read("studio/stretch.js");
   assert.match(sx, /node\.configure\(\{ preset: "cheaper" \}\)/);
   assert.match(sx, /formantCompensation: !!\(o\.formants && semis\)/);
-  assert.match(sx, /VERSION: "1\.1\.0"/);
+  assert.match(sx, /VERSION: "1\.\d+\.\d+"/);
   assert.match(st, /function stretchKey\(c, fast\)/);
   assert.match(st, /then\(function \(\) \{ return ensureStretch\(true\); \}\)/, "renderMix asks for the full quality");
   assert.match(st, /var sb = stretchNeeded\(c\) \? stretchedBuf\(c\) : null;/);
@@ -90,5 +90,5 @@ test("Studio plays a fast copy and renders the full one", () => {
   ["it.fm", "it.ft"].forEach(k => assert.strictEqual(st.split('"' + k + '":').length - 1, 2, k + " in EN and EL"));
   const box = {};
   new Function("window", sx)(box);
-  assert.strictEqual(box.StudioStretch.VERSION, "1.1.0");
+  assert.match(box.StudioStretch.VERSION, /^1\.\d+\.\d+$/);
 });

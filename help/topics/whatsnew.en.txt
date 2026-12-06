@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.95.00
+- **Studio records and edits more like REAPER.** A count-in of one or two bars before recording, punch in and out on the time selection, and MIDI loop recording into take lanes (settings › Recording). Stretch markers bend the time inside an audio clip without cutting it ([[W]], or Transients › Warp to grid). Each audio clip can have its own volume and pitch envelope (`Envelope` on the clip bar, [[Shift]]+click to add a point), and [[Alt]]+drag on the ruler scrubs.
+
 ## Version 9.94.00
 - **Studio keys like REAPER.** Right-click a clip (or press and hold) for its quick actions: mute, lock, reverse, normalize, pitch and playrate a semitone, split, copy, paste and more, each with its key. New keys include Ctrl+A, Ctrl+C, Ctrl+V, F2, Shift+M, Shift+L, `]` and `[` for markers and Z to zoom. `Actions` (or ?) lists every command by name, and you can give any of them your own keys, your macros too.
 

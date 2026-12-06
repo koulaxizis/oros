@@ -112,8 +112,8 @@ test("Assistant and Gate: the outline lists the take lanes, comp takes a stretch
 
 test("Studio: loop recording, landing a take, the lanes and their strings", () => {
   const js = read("studio/studio.js");
-  assert.match(js, /var lp = proj\.loop\.on && playhead < proj\.loop\.b \? \{ a: proj\.loop\.a, b: proj\.loop\.b \} : null;/);
-  assert.match(js, /play\(playhead, \{ noLoop: !lp, open: true \}\);/);
+  assert.match(js, /var lp = proj\.loop\.on && playhead < proj\.loop\.b \? \{ a: proj\.loop\.a, b: proj\.loop\.b \} : null(, go = recStart\(\))?;/);
+  assert.match(js, /play\(go\.from, \{ noLoop: !lp, open: true, delay: go\.delay, cin: go\.cin \}\);/);
   assert.match(js, /var n = landTake\(tr, C\.normClip\(\{ id: newCid\(\), m: 0, p: proj\.id, t: tr\.id, s: src\.id, at: at, off: 0, len: buf\.duration \}\), r\.loop\);/);
   assert.match(js, /landTake\(dest, C\.normClip\(/, "a take through orOS Bridge lands the same way");
   assert.match(js, /return data\.clips\.filter\(function \(c\) \{ return c\.p === proj\.id && ids\[c\.t\] && !C\.isTake\(c\); \}\);/, "take lanes never play");

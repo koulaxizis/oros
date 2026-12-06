@@ -58,6 +58,8 @@ A small multitrack studio: put audio clips on tracks, write notes for built-in i
 - Press the red record button. The browser asks once for the microphone. Studio plays from the playhead (with the click, if it is on) and records until you press it again.
 - The take is saved as a WAV file and placed where it was played. If takes land late against the click, raise `Recording offset` in the settings.
 - In the settings (the three dots at the top) choose the input and, where the browser allows it, the output of your sound card.
+- Count-in (settings › Recording): the click counts one or two bars in before the song plays and records; what you play during the count-in is not kept (a MIDI note up to 50 ms early starts on the beat).
+- Punch (settings › Recording): drag on the ruler to mark a time selection and leave the loop off; Studio keeps only what you record inside it and stops at its end. With the loop on, every round becomes a take in the take lanes, for MIDI too.
 
 ## Recording through your sound card (orOS Bridge)
 - A browser records through the system's shared mixer: one stereo input and some delay. With orOS Bridge (a small free program for Windows and Linux, github.com/koulaxizis/oros-bridge, version 0.3.0 or newer) Studio records through your sound card itself.
@@ -295,6 +297,18 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - `Transients…` on the clip bar finds the hits in the picked audio clips (drums, plucks, anything with an attack) and draws them as yellow lines on the clips. `Sensitivity` finds fewer (1) or more (5).
 - `Split at the hits` cuts each clip a millisecond before every hit, so no attack is clipped. `Split and quantize` also moves each hit toward the `Grid` (bar, beat, 1/8, 1/16) by the `Strength` you set, then runs each piece to the next one with a short crossfade, lengthened from the file where there is a gap: REAPER's dynamic split and audio quantize in one step.
 - `Hits to MIDI drums` writes the hits as notes for the `Drum` you pick on a new drums track, with each note's velocity from its hit (or all at 100): play the built-in kit, a SoundFont kit or an instrument made from your own sounds, under or instead of the recording.
+
+## Stretch markers
+- Stretch markers bend the time inside an audio clip without cutting it, like REAPER's. Put the playhead in a picked audio clip and press [[W]] (or right-click the clip › `Add a stretch marker at the playhead`): a small handle appears at the top of the clip.
+- Drag a handle left or right: the sound before it and after it is stretched or squeezed to fit (pitch kept), up to its neighbours. Double-click a handle to remove it; `Clear the stretch markers` removes all of them.
+- `Transients…` › `Warp to grid` puts a marker on every hit and pulls it toward the `Grid` by the `Strength` you set: audio quantize without cuts or crossfades.
+- While you edit, Studio plays a quick stretched copy; Export, stems and measuring use the full quality. Reversing a clip removes its markers.
+
+## Take envelopes and scrub
+- `Envelope` on the clip bar (or the actions `Show the volume envelopes of the clips` and `…pitch envelopes…`) draws a line over every audio clip: green for volume (+12 dB at the top, 0 dB near the middle, silence at the bottom), blue for pitch (+12 to -12 semitones). Click it again to switch from volume to pitch and then to hide them.
+- [[Shift]]+click a clip to add a point; drag a point to move it; double-click it to remove it. `Clear the shown envelope` removes all the points of the picked clips. The line runs straight between points and stays flat before the first and after the last.
+- The points stay on the sound: trimming or slipping the clip does not move them. A pitch envelope is played through a stretched copy (time kept). Reversing a clip removes its envelopes. REAPER's take volume and pitch envelopes come in with a .rpp file.
+- Scrub: drag on the ruler with [[Alt]] held to hear the sound under the pointer. With `Scrub` on in the settings, a plain drag scrubs and [[Shift]]+drag sets the loop range. Scrub plays the clips at the track faders without their effects.
 
 ## Reference track
 - In `Loudness`, `Choose a reference…` keeps a finished song you like with this song (on the orOS disk). It is not a track: it never goes into an export, stems or a measurement.

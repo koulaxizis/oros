@@ -104,6 +104,7 @@
     <button type="button" id="norm-btn" class="chip" data-i18n="ed.normalize">Normalize</button>
     <button type="button" id="cmu-btn" class="chip" aria-pressed="false" data-i18n="ac.cmute">Mute clip</button>
     <button type="button" id="clk-btn" class="chip" aria-pressed="false" data-i18n="ac.clock">Lock clip</button>
+    <button type="button" id="env-btn" class="chip" aria-pressed="false" data-i18n="en.btn">Envelope</button>
     <button type="button" id="notes-btn" class="chip primary" aria-haspopup="dialog" data-i18n="mi.editNotes" hidden>Edit notes</button>
     <button type="button" id="lic-btn" class="chip" aria-haspopup="dialog" data-i18n="lic.btn" hidden>Sound info</button>
     <button type="button" id="stems-btn" class="chip" aria-haspopup="dialog" data-i18n="stm.btn" hidden>Separate…</button>
@@ -360,6 +361,7 @@
     <div class="dlg-actions spread">
       <button type="button" id="tx-split" class="chip" data-i18n="tx.split">Split at the hits</button>
       <button type="button" id="tx-quant" class="chip" data-i18n="tx.quant">Split and quantize</button>
+      <button type="button" id="tx-warp" class="chip" data-i18n="sm.quant">Warp to grid</button>
       <button type="button" id="tx-midi" class="chip" data-i18n="tx.midi">Hits to MIDI drums</button>
     </div>
     <div class="dlg-actions">
@@ -1240,6 +1242,16 @@
       <option value="all" data-i18n="ed.ripAll">All tracks</option>
     </select>
     <p class="hint small" data-i18n="ed.keys"></p>
+    <label class="cb-line"><input type="checkbox" id="scrub-in"> <span data-i18n="en.scrub">Scrub: a drag on the ruler plays the sound under it</span></label>
+    <h3 data-i18n="rc.sec">Recording</h3>
+    <label class="field" for="cin-in"><span data-i18n="rc.cin">Count-in before recording</span></label>
+    <select id="cin-in">
+      <option value="0" data-i18n="rc.cin0">Off</option>
+      <option value="1" data-i18n="rc.cin1">1 bar</option>
+      <option value="2" data-i18n="rc.cin2">2 bars</option>
+    </select>
+    <label class="cb-line"><input type="checkbox" id="punch-in"> <span data-i18n="rc.punch">Punch: record only inside the time selection</span></label>
+    <p class="hint small" data-i18n="rc.hint"></p>
     <h3 data-i18n="sec.latency">Recording offset</h3>
     <label class="field" for="lat-in"><span data-i18n="f.latency">Move new takes earlier by</span><output id="lat-out"></output></label>
     <input type="range" id="lat-in" min="0" max="300" step="1">

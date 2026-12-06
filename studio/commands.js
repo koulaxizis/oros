@@ -54,6 +54,18 @@
     return o;
   }
 
+  // R5: "0:0, 1.5:-6, 3:0" (seconds from the clip's start : dB or semitones) → points on the clip's source time; "off" → none
+  function envArg(str, c, env) {
+    if (/^\s*(off|none)?\s*$/i.test(str)) return undefined;
+    var out = [];
+    String(str).split(/[,;]/).forEach(function (part) {
+      var m = /^\s*(-?[\d.]+)\s*:\s*([-+]?[\d.]+)\s*$/.exec(part);
+      if (!m) { if (part.trim()) note(env, "envPoint"); return; }
+      var sec = Math.max(0, Math.min(c.len, parseFloat(m[1])));
+      out.push([S.clipQ(c, sec), parseFloat(m[2])]);
+    });
+    return out;
+  }
   // kind: "doc" (the command edits a project) | "new" (create: a new
   // project from a file, Studio's own .orosstudio import; Gate's
   // studio_import is this command)
@@ -63,6 +75,7 @@
       rate: n(S.MIN_RATE, S.MAX_RATE), keeppitch: ONOFF, semis: n(-24, 24), loop: ONOFF, reverse: ONOFF, pan: i(-100, 100),
       formants: ONOFF, follow: ONOFF,                 // D9
       mute: ONOFF, lock: ONOFF,                       // R1: a muted clip is not heard; a locked one keeps its place and edits
+      volenv: { t: "str", max: 4000 }, pitchenv: { t: "str", max: 4000 },   // R5: take envelopes "sec:value, …" from the clip's start, or off
       fis: oneOf([""].concat(S.FADE_SHAPES)), fos: oneOf([""].concat(S.FADE_SHAPES)) }) },
     split: { kind: "doc", args: sel(CSEL, { time: n(0, S.MAX_SEC), bar: i(1, 2000) }) },
     notes: { kind: "doc", args: sel(CSEL, { semis: i(-24, 24), vel: i(1, 127) }) },
@@ -128,6 +141,7 @@
     "measure: measure the project's mix on the device (the same range as export) and save the numbers as \"<project> measure.json\" into `out` (read it with files_read): integrated, short-term and momentary loudness (LUFS), loudness range (LU), true and sample peak, RMS, crest, noise floor, DC, head and tail silence, 1/3-octave band levels (dBFS, 20 Hz-20 kHz), stereo correlation and width; each on also measures every track alone through the master; the answer's notes carry the mix's main numbers; changes nothing",
     "clip (more): rate (playrate " + S.MIN_RATE + "-" + S.MAX_RATE + ", audio), keeppitch on|off (with rate), semis (pitch shift -24 to 24, audio), loop on|off (the file repeats to fill the clip), reverse on|off (audio), pan (-100 to 100), fis / fos (fade shapes " + S.FADE_SHAPES.join("|") + ")",
     "clip (D9): formants on|off (with semis, keeps a voice natural), follow on|off (an audio clip keeps its bars and beats when the tempo changes; it turns keeppitch on)",
+    "clip (R5): volenv / pitchenv \"sec:value, …\" (seconds from the clip's start; dB -60..12 or semitones -24..24, a straight line between points, flat before the first and after the last) or off; audio clips only; reverse removes them",
     "clip (R1): mute on|off (the clip stays in place and is not heard), lock on|off (a locked clip keeps its place and every other field until lock off; the outline shows muted / locked)",
     "track (more): into (a folder track's number, name or id, or master: where the track plays), folder on|off (the track becomes a folder others can play into), phase on|off (invert polarity), width (stereo width 0-200 %, 100 = as is)",
     "send: for the picked tracks a send to `to` (a track number, name or id): vol (dB), pan, pre on|off (before the fader), remove on (take it away); a send that would make a loop is refused",
@@ -716,7 +730,7 @@
           if (given(st.pan)) x.pan = st.pan;
           if (st.fis) x.fis = st.fis;
           if (st.fos) x.fos = st.fos;
-          var aud = given(st.rate) || st.keeppitch || given(st.semis) || st.loop || st.reverse || st.formants || st.follow;
+          var aud = given(st.rate) || st.keeppitch || given(st.semis) || st.loop || st.reverse || st.formants || st.follow || st.volenv || st.pitchenv;
           if (aud && S.isMidi(c)) note(env, "audioOnly");
           else if (aud) {
             if (given(st.rate)) x.r = st.rate;
@@ -728,7 +742,10 @@
             if (st.reverse && (st.reverse === "on") !== (c.rv === 1)) {
               x.rv = st.reverse === "on" ? 1 : 0;
               if (dur && c.lp !== 1) x.off = Math.max(0, dur - c.off - c.len * S.clipRate(c));
+              delete x.sm; delete x.ev; delete x.ep;      // R4, R5: they belong to one direction
             }
+            if (st.volenv) x.ev = envArg(st.volenv, x, env);
+            if (st.pitchenv) x.ep = envArg(st.pitchenv, x, env);
             var nx = S.normClip(x);
             if (nx && dur && (given(st.rate) || st.loop)) x = S.trimEnd(nx, S.clipEnd(nx), dur);
           }
@@ -925,6 +942,11 @@
       if (c.rv) e.reverse = true;
       if (c.mu) e.muted = true;                       // R1
       if (c.lk) e.locked = true;
+      // R4, R5: stretch markers and take envelopes, as seconds from the clip's start
+      var envOut = function (env) { return env.map(function (m) { return [Math.round((m[0] - c.off) / S.clipRate(c) * 1000) / 1000, m[1]].join(":"); }).join(", "); };
+      if (c.sm) e.stretchMarkers = c.sm.length;
+      if (c.ev) e.volenv = envOut(c.ev);
+      if (c.ep) e.pitchenv = envOut(c.ep);
       if (c.pan) e.pan = c.pan;
       if (c.fis) e.fis = c.fis;
       if (c.fos) e.fos = c.fos;

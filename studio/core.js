@@ -224,7 +224,7 @@
                     "bus", "par", "snd", "ph", "w", "rgb", "fn"]),
     sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn"]),
     clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
-                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk"])
+                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk", "sm", "ev", "ep"])
   };
   var TOP_KEYS = keySet(["ver", "projects", "tracks", "sources", "clips", "tombs", "books", "tpl"]);
   // A row of a list this version does not know, or null.
@@ -1158,8 +1158,13 @@
       if (isNum(x.st) && round(clamp(x.st, -24, 24), 3) !== 0) o.st = round(clamp(x.st, -24, 24), 3);
       if (x.lp === 1) o.lp = 1;
       if (x.rv === 1) o.rv = 1;
-      if (x.fm === 1 && o.st) o.fm = 1;            // D9: formants kept while the pitch moves
       if (x.ft === 1) o.ft = 1;                     // D9: follows the project's tempo
+      var sm = normSm(x.sm);                        // R4: stretch markers
+      if (sm.length) o.sm = sm;
+      var ev = normEnv(x.ev, ENV_V[0], ENV_V[1]), ep = normEnv(x.ep, ENV_P[0], ENV_P[1]);   // R5: take envelopes
+      if (ev.length) o.ev = ev;
+      if (ep.length) o.ep = ep;
+      if (x.fm === 1 && (o.st || o.ep)) o.fm = 1;  // D9: formants kept while the pitch moves
     }
     if (isNum(x.pan) && Math.round(clamp(x.pan, -100, 100)) !== 0) o.pan = Math.round(clamp(x.pan, -100, 100));
     if (FADE_SHAPES.indexOf(x.fis) > 0) o.fis = x.fis;
@@ -1563,7 +1568,7 @@
   function compTake(main, tk, a, b, newId) {
     a = Math.max(a, tk.at); b = Math.min(b, clipEnd(tk));
     if (!(b - a >= MIN_LEN)) return null;
-    var x = b - a > 4 * COMP_XF ? COMP_XF : 0;
+    var x = b - a > 4 * COMP_XF && !isMidi(tk) ? COMP_XF : 0;   // R3: MIDI pieces meet without an overlap
     var pa = Math.max(tk.at, a - x), pb = Math.min(clipEnd(tk), b + x);
     var cut = cutRange(main.filter(function (c) { return !isTake(c); }), a + x, b - x, newId);
     var piece = Object.assign({}, tk);
@@ -1589,6 +1594,7 @@
   function loopRounds(c, a, b) {
     var L = b - a, e = clipEnd(c);
     if (!(L >= MIN_LEN) || c.at >= b - MIN_LEN || e <= b + MIN_ROUND) return [c];
+    if (isMidi(c)) return midiRounds(c, a, b);
     var out = [Object.assign({}, c, { len: round(b - c.at, 6), fo: 0 })], o = b - c.at;
     while (o < c.len - MIN_LEN) {
       var len = Math.min(L, c.len - o);
@@ -1597,6 +1603,221 @@
       o += L;
     }
     return out;
+  }
+  // ---------- STUDIO-DAW R4: stretch markers ----------
+  // clip.sm: [[p, q], ...]: the second p of the sound file (as it plays: the
+  // reversed file for a reversed clip) is heard at q, in the clip's own
+  // "warped file" time, the time its off, len and r count in. Between two
+  // markers the sound is stretched evenly (pitch kept); before the first
+  // and after the last it runs as recorded. Increasing in p and in q.
+  var MAX_SM = 64, SM_GAP = 0.01;
+  function normSm(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (m) {
+      if (!Array.isArray(m) || !isNum(m[0]) || !isNum(m[1])) return;
+      out.push([round(clamp(m[0], 0, MAX_SEC), 6), round(clamp(m[1], 0, MAX_SEC), 6)]);
+    });
+    out.sort(function (a, b) { return a[1] - b[1] || a[0] - b[0]; });
+    var keep = [];
+    out.forEach(function (m) {
+      var l = keep[keep.length - 1];
+      if (l && (m[0] - l[0] < SM_GAP || m[1] - l[1] < SM_GAP)) return;
+      if (keep.length < MAX_SM) keep.push(m);
+    });
+    return keep;
+  }
+  // warped time q → file time p
+  function warpMap(sm, q) {
+    if (!sm || !sm.length) return q;
+    if (q <= sm[0][1]) return q - sm[0][1] + sm[0][0];
+    for (var i = 1; i < sm.length; i++) {
+      if (q <= sm[i][1]) { var a = sm[i - 1], b = sm[i]; return a[0] + (q - a[1]) * (b[0] - a[0]) / (b[1] - a[1]); }
+    }
+    var l = sm[sm.length - 1];
+    return q - l[1] + l[0];
+  }
+  // file time p → warped time q
+  function warpInv(sm, p) {
+    if (!sm || !sm.length) return p;
+    if (p <= sm[0][0]) return p - sm[0][0] + sm[0][1];
+    for (var i = 1; i < sm.length; i++) {
+      if (p <= sm[i][0]) { var a = sm[i - 1], b = sm[i]; return a[1] + (p - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); }
+    }
+    var l = sm[sm.length - 1];
+    return p - l[0] + l[1];
+  }
+  // The warped file's length for a file of `dur` seconds
+  function warpDur(c, dur) {
+    var sm = c && c.sm;
+    if (!sm || !sm.length) return dur;
+    return Math.max(MIN_LEN, round(warpInv(sm, dur), 6));
+  }
+  // The pieces the stretcher plays: from warped second q it reads the file
+  // from p at `rate` (file seconds per warped second). Warped time 0 is the
+  // clip's time 0 for off: a first marker moved later leaves silence before
+  // the file, one moved earlier leaves the file's first part out.
+  function warpSegs(sm, dur) {
+    if (!sm || !sm.length) return [{ q: 0, p: 0, rate: 1 }];
+    var qs = Math.max(0, warpInv(sm, 0)), out = [{ q: round(qs, 6), p: round(warpMap(sm, qs), 6), rate: 1 }];
+    for (var i = 0; i < sm.length; i++) {
+      var m = sm[i], n = sm[i + 1];
+      if (m[0] >= dur) break;
+      var rate = n ? (n[0] - m[0]) / (n[1] - m[1]) : 1;
+      if (m[1] <= qs + 1e-9) { out[0].rate = round(rate, 6); if (m[1] >= qs - 1e-9) out[0].p = m[0]; else out[0].p = round(warpMap(sm, qs), 6); continue; }
+      var l = out[out.length - 1];
+      if (Math.abs(l.rate - rate) < 1e-6 && Math.abs(l.p + (m[1] - l.q) * l.rate - m[0]) < 1e-6) continue;   // no seam where nothing bends
+      out.push({ q: m[1], p: m[0], rate: round(rate, 6) });
+    }
+    return out;
+  }
+  // A marker where the cursor is, in a clip: x seconds into the clip
+  function addSm(c, x) {
+    var q = c.off + x * clipRate(c), sm = (c.sm || []).slice();
+    sm.push([warpMap(c.sm, q), q]);
+    return normSm(sm);
+  }
+  // Marker i to warped time q, kept between its neighbours
+  function moveSm(sm, i, q) {
+    var out = sm.map(function (m) { return m.slice(); });
+    if (!out[i]) return out;
+    var lo = i > 0 ? out[i - 1][1] + SM_GAP : 0, hi = i + 1 < out.length ? out[i + 1][1] - SM_GAP : MAX_SEC;
+    out[i][1] = round(clamp(q, lo, hi), 6);
+    return out;
+  }
+  // Audio quantize without cuts (REAPER's stretch markers): each hit (a
+  // project time) gets a marker pulled `strength` % to snap(t); markers at
+  // the clip's start and end keep the rest where it is.
+  function smQuantize(c, hits, snap, strength) {
+    var r = clipRate(c), k = clamp(strength, 0, 100) / 100, sm = (c.sm || []).slice();
+    var qa = c.off, qb = c.off + c.len * r;
+    sm.push([warpMap(c.sm, qa), qa], [warpMap(c.sm, qb), qb]);
+    hits.forEach(function (t) {
+      var x = t - c.at;
+      if (x <= SM_GAP || x >= c.len - SM_GAP) return;
+      var q = c.off + x * r, to = t + (snap(t) - t) * k;
+      sm.push([warpMap(c.sm, q), c.off + (to - c.at) * r]);
+    });
+    var n = normSm(sm), ok = [];
+    n.forEach(function (m) { var l = ok[ok.length - 1]; if (!l || m[0] > l[0] + SM_GAP) ok.push(m); });   // p must grow too
+    return ok;
+  }
+  // ---------- STUDIO-DAW R5: take envelopes ----------
+  // clip.ev (volume, dB) and clip.ep (pitch, semitones) are points [q, v]
+  // on the clip's warped source time q (as stretch markers), so a point
+  // stays on its sound when the clip is trimmed or slipped.
+  var MAX_ENV = 256, ENV_V = [-60, 12], ENV_P = [-24, 24];
+  function normEnv(list, lo, hi) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (m) {
+      if (!Array.isArray(m) || !isNum(m[0]) || !isNum(m[1])) return;
+      out.push([round(clamp(m[0], 0, MAX_SEC), 6), round(clamp(m[1], lo, hi), 3)]);
+    });
+    out.sort(function (a, b) { return a[0] - b[0]; });
+    var keep = [];
+    out.forEach(function (m) {
+      var l = keep[keep.length - 1];
+      if (l && m[0] - l[0] < 0.001) { keep[keep.length - 1] = m; return; }   // the same moment: the later one
+      if (keep.length < MAX_ENV) keep.push(m);
+    });
+    return keep;
+  }
+  // the envelope's value at q (0 with no points; flat before the first and after the last)
+  function envAt(env, q) {
+    if (!env || !env.length) return 0;
+    if (q <= env[0][0]) return env[0][1];
+    for (var i = 1; i < env.length; i++) {
+      if (q <= env[i][0]) { var a = env[i - 1], b = env[i]; return a[1] + (q - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); }
+    }
+    return env[env.length - 1][1];
+  }
+  // x seconds into a clip → its warped source time q
+  function clipQ(c, x) { return c.off + x * clipRate(c); }
+  // the gain of a clip at n points from x0 to x1 (clip seconds): its gain,
+  // its fades and its volume envelope
+  function gainCurve(c, x0, x1, n) {
+    var out = new Float32Array(n);
+    for (var i = 0; i < n; i++) {
+      var x = x0 + (x1 - x0) * i / Math.max(1, n - 1);
+      out[i] = dbToGain((c.gain || 0) + envAt(c.ev, clipQ(c, x))) * fadeGainAt(c, x);
+    }
+    return out;
+  }
+  // where a value sits on a clip, 0 (top) to 1 (bottom): volume +12 dB at the
+  // top, 0 dB near 40 %, -60 dB at the bottom; pitch +12 to -12 semitones
+  function envY(k, v) { return k === "p" ? clamp((12 - v) / 24, 0, 1) : clamp(Math.sqrt(Math.max(0, 12 - v) / 72), 0, 1); }
+  function envV(k, y) {
+    y = clamp(y, 0, 1);
+    return k === "p" ? round(Math.round((12 - 24 * y) * 20) / 20, 2) : round(Math.round((12 - 72 * y * y) * 10) / 10, 1);
+  }
+  // The pieces a clip's stretched copy is made of (warpSegs), each with its
+  // own pitch st: where the pitch envelope slopes, pieces of `step` seconds.
+  function pitchSegs(segs, ep, wdur, st, step) {
+    st = st || 0; step = step || 0.05;
+    var out = [];
+    segs.forEach(function (g, k) {
+      var q1 = k + 1 < segs.length ? segs[k + 1].q : wdur, cuts = [g.q];
+      if (ep && ep.length > 1) {
+        for (var i = 0; i + 1 < ep.length; i++) {
+          var a = ep[i], b = ep[i + 1];
+          if (b[0] <= g.q || a[0] >= q1) continue;
+          var u0 = Math.max(a[0], g.q), u1 = Math.min(b[0], q1);
+          if (u0 > g.q) cuts.push(u0);
+          if (a[1] !== b[1]) for (var u = u0 + step; u < u1 - 1e-6; u += step) cuts.push(u);
+          if (u1 < q1) cuts.push(u1);
+        }
+      }
+      cuts = cuts.sort(function (x, y) { return x - y; }).filter(function (u, j, all) { return j === 0 || u - all[j - 1] > 1e-6; });
+      cuts.forEach(function (u, j) {
+        var e = j + 1 < cuts.length ? cuts[j + 1] : q1, v = round(st + envAt(ep, (u + e) / 2), 3), l = out[out.length - 1];
+        if (l && l.st === v && Math.abs(l.rate - g.rate) < 1e-6 && Math.abs(l.p + (u - l.q) * l.rate - (g.p + (u - g.q) * g.rate)) < 1e-6) return;
+        out.push({ q: round(u, 6), p: round(g.p + (u - g.q) * g.rate, 6), rate: g.rate, st: v });
+      });
+    });
+    return out;
+  }
+  // R3: a MIDI take's rounds carry their own notes (each from 0)
+  function midiRounds(c, a, b) {
+    var L = b - a, first = round(b - c.at, 6), out = [], w = notesWindow(c.n, c.cc, 0, first, 0);
+    out.push(Object.assign({}, c, { len: first, n: w.n, cc: w.cc }));
+    for (var o = first; o < c.len - MIN_LEN; o += L) {
+      var len = Math.min(L, c.len - o);
+      if (len < MIN_ROUND) break;
+      var w2 = notesWindow(c.n, c.cc, o, o + len, 0);
+      out.push(Object.assign({}, c, { at: round(a, 6), off: 0, len: round(len, 6), n: w2.n, cc: w2.cc }));
+    }
+    return out;
+  }
+  // ---------- STUDIO-DAW R3: count-in, punch, MIDI loop recording ----------
+  // The notes (and controller moves) of a MIDI take from x0 to x1 (seconds
+  // from the take's start), moved to start at 0: a note that starts before
+  // x0 is left out (one played up to `tol` early starts at x0: a player
+  // who comes in a hair before the beat), one that goes past x1 ends there.
+  function notesWindow(notes, cc, x0, x1, tol) {
+    var n = [], c = [];
+    tol = tol || 0;
+    (notes || []).forEach(function (q) {
+      var st = q[1] < x0 && q[1] >= x0 - tol ? x0 : q[1];
+      if (st < x0 - 1e-6 || st >= x1 - 1e-6) return;
+      var s = round(st - x0, 4), e = Math.min(q[1] + q[2], x1) - x0;
+      n.push([q[0], s, round(Math.max(MIN_NOTE, e - s), 4), q[3]]);
+    });
+    (cc || []).forEach(function (q) { if (q[0] >= x0 - 1e-6 && q[0] < x1 - 1e-6) c.push([round(q[0] - x0, 4), q[1], q[2]]); });
+    return { n: n, cc: c };
+  }
+  // The count-in: `bars` bars of clicks (at the tempo where the take starts)
+  // before the song plays. [{ dt seconds before the start, accent }]
+  function countIn(map, at, bars) {
+    var g = segAt(map, Math.max(0, at)), bs = beatSec(g.bpm), n = Math.max(0, Math.min(4, bars | 0)) * g.sig, out = [];
+    for (var k = 0; k < n; k++) out.push({ dt: round((n - k) * bs, 6), accent: k % g.sig === 0 });
+    return out;
+  }
+  // Punch: what of a take is kept. A time selection with the loop off,
+  // when punch is on: [a, b]; else from where the take starts.
+  function punchWindow(loop, punch, from) {
+    if (punch && loop && !loop.on && loop.b - loop.a >= MIN_LEN) return { a: loop.a, b: loop.b };
+    return { a: from, b: null };
   }
   // Which round goes into the comp: the last whole one.
   function compRound(rounds, a, b) {
@@ -2303,7 +2524,13 @@
     MAX_TN: MAX_TN, normTn: normTn, KEY_SCALES: KEY_SCALES, normKey: normKey, KEYED_FX: KEYED_FX, keyParams: keyParams, followKey: followKey,
     // STUDIO-DAW R1/R2
     KEY_RE: KEY_RE, keyCombo: keyCombo, normKeymap: normKeymap, keyTable: keyTable, keysOfAction: keysOfAction,
-    navPoint: navPoint, fitZoom: fitZoom, clipboardOf: clipboardOf, pasteClips: pasteClips
+    navPoint: navPoint, fitZoom: fitZoom, clipboardOf: clipboardOf, pasteClips: pasteClips,
+    // STUDIO-DAW R3
+    notesWindow: notesWindow, countIn: countIn, punchWindow: punchWindow,
+    // STUDIO-DAW R4
+    MAX_SM: MAX_SM, normSm: normSm, warpMap: warpMap, warpInv: warpInv, warpDur: warpDur, warpSegs: warpSegs, addSm: addSm, moveSm: moveSm, smQuantize: smQuantize,
+    // STUDIO-DAW R5
+    MAX_ENV: MAX_ENV, ENV_V: ENV_V, ENV_P: ENV_P, normEnv: normEnv, envAt: envAt, clipQ: clipQ, gainCurve: gainCurve, pitchSegs: pitchSegs, envY: envY, envV: envV
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioCore = api;
