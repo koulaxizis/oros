@@ -90,7 +90,11 @@ Mit einem eigenen Schlüssel findet die `Suche` jedes Musikvideo auf YouTube. De
 4. Drücke unter `APIs & Services` › `Credentials` auf `Create credentials` › `API key` und kopiere den Schlüssel.
 5. Empfohlen: Bearbeite den Schlüssel, wähle `Restrict key` und hake nur `YouTube Data API v3` an, damit er für nichts anderes gilt.
 6. In Musik: Einstellungen › Quellen › `Dein YouTube-Data-API-Schlüssel`, Schlüssel einfügen und speichern.
-Google sieht deine Suchen und den Schlüssel. Jedes Gerät behält seinen eigenen Schlüssel.
+Jedes Gerät behält seinen eigenen Schlüssel.
+- **Spielt alles?** Fast. Der Schlüssel dient nur der Suche; jedes Video spielt weiter im eigenen Player von YouTube. Die Suche fragt nur Musikvideos ab, deren Inhaber sie außerhalb von youtube.com abspielen lassen, also spielt, was sie findet. Videos mit Altersbeschränkung und manche, die ein Label in deinem Land sperrt, zeigen im Player stattdessen einen Hinweis, sie auf YouTube selbst anzusehen.
+- **Muss ich mich anmelden?** Nein. Mit `An, privat (ohne mein Konto)` ist niemand angemeldet; `An, mit meinem YouTube-Konto in diesem Browser` ist deine Wahl. Der Schlüssel gehört zu einem Google-Cloud-Projekt und ist nicht mit der Person verknüpft, die zuhört.
+- **Werden meine Vorlieben gespeichert?** Musik schickt Google nichts über deine Lieblingssongs oder Playlists: Sie bleiben in orOS. Google sieht deine Suchen (über den Schlüssel) und die Videos, die du abspielst (mit deiner IP-Adresse). Im privaten Modus landen sie im Verlauf keines Kontos; mit deinem Konto landen sie in dessen YouTube-Verlauf und Empfehlungen.
+- **Gibt es Werbung?** Ja, wo YouTube sie einblendet, wie in jedem YouTube-Player auf einer Website. orOS blockiert sie nicht, weil die Regeln von YouTube das verbieten. Mit YouTube Premium und `An, mit meinem YouTube-Konto in diesem Browser` spielen Videos ohne Werbung.
 
 ## Deezer und Mixcloud
 Beide sind aus, bis du sie in den Einstellungen (⚙) einschaltest: `Deezer-Player` und `Mixcloud-Player (DJ-Mixe und Radiosendungen)`. Keiner braucht ein Konto oder einen Schlüssel.
