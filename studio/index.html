@@ -57,6 +57,7 @@
       <button type="button" id="key-btn" class="chip" aria-haspopup="dialog"></button>
       <button type="button" id="mc-btn" class="chip" aria-haspopup="dialog" data-i18n="mc.btn">Macros</button>
       <button type="button" id="act-btn" class="chip" aria-haspopup="dialog" data-i18n="ac.btn">Actions</button>
+      <button type="button" id="vw-btn" class="chip" aria-haspopup="dialog" data-i18n="vw.btn">Views</button>
       <button type="button" id="ab-btn" class="chip" aria-pressed="false" data-i18n="rf.ab" hidden>A/B ref</button>
       <label class="tp-field"><span class="tp-lbl" data-i18n="snap.lbl">Snap</span>
         <select id="snap-in"></select></label>
@@ -613,6 +614,8 @@
     </div>
     <h3 data-i18n="sec.color">Colour</h3>
     <div id="track-colors" class="colors" role="radiogroup" data-i18n-aria="sec.color"></div>
+    <label class="field" for="track-rgb"><span data-i18n="trm.exact">Exact colour</span></label>
+    <input type="color" id="track-rgb" class="rgb-in">
     <label class="field" for="tvol-in"><span data-i18n="f.vol">Volume</span><output id="tvol-out"></output></label>
     <input type="range" id="tvol-in" min="-60" max="6" step="0.5">
     <label class="field" for="tpan-in"><span data-i18n="f.pan">Pan</span><output id="tpan-out"></output></label>
@@ -895,6 +898,17 @@
       <button type="button" id="export-go" class="chip primary" data-i18n="btn.export">Export</button>
     </div>
   </dialog>
+
+  <!-- Views: five saved layouts of the window, REAPER's screensets (STUDIO-DAW R7) -->
+  <dialog id="vw-dlg" aria-labelledby="vw-h">
+    <h2 id="vw-h" data-i18n="vw.title">Views</h2>
+    <p class="hint small" data-i18n="vw.hint"></p>
+    <ul id="vw-list" class="list vw-list"></ul>
+    <div class="dlg-actions">
+      <button type="button" id="vw-close" class="chip primary" data-i18n="btn.close">Close</button>
+    </div>
+  </dialog>
+  <input type="color" id="track-rgb-any" class="rgb-any" tabindex="-1" aria-hidden="true">
 
   <!-- The render queue: jobs kept on this device, rendered one after another (STUDIO-DAW R6) -->
   <dialog id="rq-dlg" aria-labelledby="rq-h">

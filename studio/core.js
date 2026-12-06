@@ -1815,6 +1815,43 @@
     return list.map(function (j, i) { return { j: j, i: i }; })
       .sort(function (x, y) { return first[x.j.p] - first[y.j.p] || x.i - y.i; }).map(function (x) { return x.j; });
   }
+  // ---------- STUDIO-DAW R7: screensets (views) and track colours ----------
+  // Five views kept on this device: { n name, z zoom px/s, x first second
+  // shown, y scroll px, k keyboard, m mixer, f effects browser, l loops,
+  // e take envelope "" | v | p }; an empty slot is null.
+  var VIEWS = 5;
+  function normViews(list) {
+    var out = [];
+    for (var i = 0; i < VIEWS; i++) {
+      var v = Array.isArray(list) ? list[i] : null;
+      if (!v || typeof v !== "object" || !isNum(v.z)) { out.push(null); continue; }
+      out.push({ n: clipLine(v.n, 40), z: clamp(v.z, 1, 4000), x: round(clamp(isNum(v.x) ? v.x : 0, 0, MAX_SEC), 3), y: Math.round(clamp(isNum(v.y) ? v.y : 0, 0, 1e6)),
+                 k: v.k === true, m: v.m === true, f: v.f === true, l: v.l === true, e: v.e === "v" || v.e === "p" ? v.e : "" });
+    }
+    return out;
+  }
+  // #rrggbb → [h 0..360, s, l 0..1] and back, for a folder's shades
+  function hexHsl(h) {
+    var r = parseInt(h.slice(1, 3), 16) / 255, g = parseInt(h.slice(3, 5), 16) / 255, b = parseInt(h.slice(5, 7), 16) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, hh = 0, ss = 0;
+    if (d) {
+      ss = d / (1 - Math.abs(2 * l - 1));
+      hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      hh = (hh * 60 + 360) % 360;
+    }
+    return [hh, ss, l];
+  }
+  function hslHex(hh, ss, l) {
+    var c = (1 - Math.abs(2 * l - 1)) * ss, x = c * (1 - Math.abs((hh / 60) % 2 - 1)), m = l - c / 2, rgb;
+    rgb = hh < 60 ? [c, x, 0] : hh < 120 ? [x, c, 0] : hh < 180 ? [0, c, x] : hh < 240 ? [0, x, c] : hh < 300 ? [x, 0, c] : [c, 0, x];
+    return "#" + rgb.map(function (v) { return ("0" + Math.round(clamp(v + m, 0, 1) * 255).toString(16)).slice(-2); }).join("");
+  }
+  // n shades of a colour, from a little lighter to a little darker (a folder's tracks)
+  function shades(hex, n) {
+    var hsl = hexHsl(hex), out = [];
+    for (var i = 0; i < n; i++) out.push(hslHex(hsl[0], hsl[1], clamp(hsl[2] + (n > 1 ? 0.12 - 0.24 * i / (n - 1) : 0), 0.15, 0.85)));
+    return out;
+  }
   // R3: a MIDI take's rounds carry their own notes (each from 0)
   function midiRounds(c, a, b) {
     var L = b - a, first = round(b - c.at, 6), out = [], w = notesWindow(c.n, c.cc, 0, first, 0);
@@ -2570,7 +2607,9 @@
     // STUDIO-DAW R5
     MAX_ENV: MAX_ENV, ENV_V: ENV_V, ENV_P: ENV_P, normEnv: normEnv, envAt: envAt, clipQ: clipQ, gainCurve: gainCurve, pitchSegs: pitchSegs, envY: envY, envV: envV,
     // STUDIO-DAW R6
-    MAX_RQ: MAX_RQ, normQueue: normQueue, queueOrder: queueOrder
+    MAX_RQ: MAX_RQ, normQueue: normQueue, queueOrder: queueOrder,
+    // STUDIO-DAW R7
+    VIEWS: VIEWS, normViews: normViews, shades: shades, hexHsl: hexHsl, hslHex: hslHex
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioCore = api;

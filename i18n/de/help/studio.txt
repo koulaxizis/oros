@@ -315,6 +315,10 @@ Ein Buch ist eine Reihe von Kapiteln, und jedes Kapitel ist ein gewöhnliches St
 - `Render-Warteschlange (n)…` in Export (oder die Aktion `Render-Warteschlange`) zeigt die Aufträge aller Songs. `Alle rendern` rendert sie nacheinander, Song für Song, und öffnet wieder den Song, der offen war: Mixe kommen nach Dateien › Studio › Renders, Stems nach Studio › Stems. Ein Auftrag, der fehlschlägt (seine Klänge fehlen), bleibt markiert in der Warteschlange; die anderen verschwinden, wenn sie fertig sind. `Nach diesem Auftrag anhalten` beendet den Lauf.
 - Die Warteschlange bleibt auf diesem Gerät.
 
+## Ansichten und Spurfarben
+- `Ansichten` behält bis zu fünf Anordnungen des Fensters, wie REAPERs Screensets: den Zoom, die Stelle des Songs, die offenen Bereiche (Tastatur, Loops, Mixer, Effekte) und die gezeigte Hüllkurve. `Hier speichern` behält das Fenster, wie es jetzt ist; `Öffnen` holt es zurück. Gib den Aktionen `Ansicht 1 öffnen` bis `Ansicht 5 öffnen` eigene Tasten in `Aktionen`. Ansichten bleiben auf diesem Gerät.
+- Rechtsklick auf den Kopf einer Spur (oder gedrückt halten, oder [[Shift]]+[[F10]] mit gewählter Spur und keinem Clip) öffnet ihr Menü: Eigenschaften, Solo, Stumm, Aufnahme, Duplizieren, ihre Farbe, `Genaue Farbe…` aus der Farbauswahl des Systems, für einen Ordner `Abstufungen ihrer Farbe für die Spuren darin`, und Löschen. Der Spurdialog hat die genaue Farbe auch.
+
 ## Referenzspur
 - In `Lautheit` behält `Referenz wählen…` einen fertigen Song, den du magst, bei diesem Song (auf der orOS-Disk). Sie ist keine Spur: sie kommt nie in einen Export, Stems oder eine Messung.
 - Während der Song spielt, wechselt `A/B Referenz` in der Transportleiste zwischen deinem Mix und der Referenz, im Takt des Songs und in der Lautheit deines Songs (aus `Song messen` oder der laufenden integrierten Lautheit), damit du nur den Unterschied im Klang hörst. `Die Sekunde der Referenz am Anfang des Songs` richtet einen Refrain an deinem aus.

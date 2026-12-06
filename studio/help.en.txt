@@ -315,6 +315,10 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - `Render queue (n)…` in Export (or the action `Render queue`) lists the jobs of every song. `Render all` renders them one after another, song by song, and reopens the song you had open: mixes go to Files › Studio › Renders, stems to Studio › Stems. A job that fails (its sounds are missing) stays in the queue, marked; the others are removed when done. `Stop after this job` ends the run.
 - The queue stays on this device.
 
+## Views and track colours
+- `Views` keeps up to five layouts of the window, like REAPER's screensets: the zoom, where the song is scrolled to, the open panels (keyboard, loops, mixer, effects) and the shown envelope. `Save here` keeps the window as it is now; `Open` brings it back. Give the actions `Open view 1` to `Open view 5` your own keys in `Actions`. Views stay on this device.
+- Right-click a track's head (or press and hold it, or [[Shift]]+[[F10]] with the track picked and no clip) for its menu: properties, solo, mute, arm, duplicate, its colour, an `Exact colour…` from the system's picker, for a folder `Shades of its colour for the tracks inside`, and delete. The track's dialog has the exact colour too.
+
 ## Reference track
 - In `Loudness`, `Choose a reference…` keeps a finished song you like with this song (on the orOS disk). It is not a track: it never goes into an export, stems or a measurement.
 - While the song plays, `A/B ref` on the transport bar switches between your mix and the reference, in time with the song and at your song's loudness (from `Measure the song`, or the live integrated loudness while it plays), so you hear only the difference in sound. Set `The reference's second at the song's start` to line up a chorus with yours.
