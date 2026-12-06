@@ -446,7 +446,22 @@
       "pr.note": "{name}, bar {bar} beat {beat}, {len} beats, velocity {v}", "pr.nSel": "{n} selected", "pr.nNotes": "{n} notes",
       "pr.deleted": "{n} notes deleted", "pr.copied": "{n} notes copied", "pr.noSel": "Select notes first", "pr.nothing": "Copy notes first",
       "pr.max": "A clip has up to {n} notes", "pr.quantized": "{n} notes quantized", "pr.play": "Play from the clip",
-      "pr.hint": "Draw: tap or click to add a note, drag its right end to make it longer. Select: drag a box, or tap notes. Drag notes to move them; double-click one to delete it.",
+      // STUDIO-DAW D5: the MIDI editor
+      "pr.erase": "Erase", "pr.splitT": "Split", "pr.dock": "Dock under the tracks", "pr.more": "More tools",
+      "pr.qs": "Strength %", "pr.sw": "Swing %", "pr.hum": "Humanize", "pr.leg": "Legato", "pr.glue": "Glue",
+      "pr.tr": "Transpose", "pr.tdn12": "−8ve", "pr.tdn": "−1", "pr.tup": "+1", "pr.tup12": "+8ve",
+      "pr.tdn12L": "Octave down", "pr.tdnL": "Semitone down", "pr.tupL": "Semitone up", "pr.tup12L": "Octave up",
+      "pr.key": "Key", "pr.scale": "Scale", "pr.scOff": "No scale", "pr.fit": "Fit to scale",
+      "pr.sc.major": "Major", "pr.sc.minor": "Minor", "pr.sc.harm": "Harmonic minor", "pr.sc.dorian": "Dorian",
+      "pr.sc.mixo": "Mixolydian", "pr.sc.penta": "Pentatonic", "pr.sc.mpenta": "Minor pentatonic", "pr.sc.blues": "Blues",
+      "pr.ghost": "Other notes", "pr.gh.off": "Hidden", "pr.gh.track": "This track", "pr.gh.all": "All tracks",
+      "pr.chords": "Chords", "pr.step": "Step input", "pr.lane": "Lane under the notes",
+      "pr.l.mod": "Mod wheel (CC 1)", "pr.l.vol": "Volume (CC 7)", "pr.l.pan": "Pan (CC 10)", "pr.l.expr": "Expression (CC 11)",
+      "pr.l.sus": "Sustain (CC 64)", "pr.l.bend": "Pitch bend", "pr.l.prog": "Program change", "pr.l.other": "Other controllers",
+      "pr.humanized": "{n} notes humanized", "pr.legato": "Legato", "pr.glued": "Notes glued", "pr.noGlue": "Select two or more notes of one pitch to glue",
+      "pr.transposed": "Transposed {n}", "pr.fitted": "Notes fitted to the scale", "pr.split": "Note split",
+      "pr.stepOn": "Step input: play notes on a MIDI keyboard or the on-screen keys; arrows move the step",
+      "pr.hint": "Draw: tap or click to add a note, drag its right end to make it longer. Select: drag a box, or tap notes. Drag notes to move them; double-click one to delete it. Erase: drag over notes. Split: click a note where it should break. Keys: E erase, X split, G glue, L legato, H humanize, I step input.",
       "lp.btn": "Loops", "lp.title": "Loops", "lp.genre": "Style", "lp.allGenres": "All styles", "lp.tempo": "Tempo", "lp.anyTempo": "Any tempo",
       "lp.slow": "Slow (under 90)", "lp.mid": "Medium (90–119)", "lp.fast": "Fast (120 and up)", "lp.all": "All", "lp.kind": "Kind",
       "lp.kdrums": "Drums", "lp.kbass": "Bass", "lp.kkeys": "Keys",
@@ -835,7 +850,22 @@
       "pr.note": "{name}, μέτρο {bar} χτύπος {beat}, {len} χτύποι, δυναμική {v}", "pr.nSel": "{n} επιλεγμένες", "pr.nNotes": "{n} νότες",
       "pr.deleted": "Διαγράφηκαν {n} νότες", "pr.copied": "Αντιγράφηκαν {n} νότες", "pr.noSel": "Επίλεξε πρώτα νότες", "pr.nothing": "Αντίγραψε πρώτα νότες",
       "pr.max": "Ένα κλιπ έχει έως {n} νότες", "pr.quantized": "Κβαντίστηκαν {n} νότες", "pr.play": "Αναπαραγωγή από το κλιπ",
-      "pr.hint": "Σχεδίαση: πάτα ή κάνε κλικ για νέα νότα, σύρε το δεξί της άκρο για να τη μακρύνεις. Επιλογή: σύρε ένα πλαίσιο ή πάτα νότες. Σύρε νότες για να τις μετακινήσεις· διπλό κλικ σε μία τη διαγράφει.",
+      // STUDIO-DAW D5: ο επεξεργαστής MIDI
+      "pr.erase": "Σβήσιμο", "pr.splitT": "Κόψιμο", "pr.dock": "Κάτω από τα κανάλια", "pr.more": "Περισσότερα εργαλεία",
+      "pr.qs": "Ένταση %", "pr.sw": "Swing %", "pr.hum": "Ανθρώπινο παίξιμο", "pr.leg": "Legato", "pr.glue": "Ένωση",
+      "pr.tr": "Μεταφορά τόνου", "pr.tdn12": "−8ve", "pr.tdn": "−1", "pr.tup": "+1", "pr.tup12": "+8ve",
+      "pr.tdn12L": "Μια οκτάβα κάτω", "pr.tdnL": "Ένα ημιτόνιο κάτω", "pr.tupL": "Ένα ημιτόνιο πάνω", "pr.tup12L": "Μια οκτάβα πάνω",
+      "pr.key": "Τονικότητα", "pr.scale": "Κλίμακα", "pr.scOff": "Χωρίς κλίμακα", "pr.fit": "Μέσα στην κλίμακα",
+      "pr.sc.major": "Ματζόρε", "pr.sc.minor": "Μινόρε", "pr.sc.harm": "Αρμονικό μινόρε", "pr.sc.dorian": "Δώριος",
+      "pr.sc.mixo": "Μιξολύδιος", "pr.sc.penta": "Πεντατονική", "pr.sc.mpenta": "Μινόρε πεντατονική", "pr.sc.blues": "Μπλουζ",
+      "pr.ghost": "Άλλες νότες", "pr.gh.off": "Κρυφές", "pr.gh.track": "Αυτό το κανάλι", "pr.gh.all": "Όλα τα κανάλια",
+      "pr.chords": "Συγχορδίες", "pr.step": "Βήμα-βήμα", "pr.lane": "Λωρίδα κάτω από τις νότες",
+      "pr.l.mod": "Mod wheel (CC 1)", "pr.l.vol": "Ένταση (CC 7)", "pr.l.pan": "Pan (CC 10)", "pr.l.expr": "Expression (CC 11)",
+      "pr.l.sus": "Πεντάλ (CC 64)", "pr.l.bend": "Pitch bend", "pr.l.prog": "Αλλαγή προγράμματος", "pr.l.other": "Άλλοι controllers",
+      "pr.humanized": "{n} νότες με ανθρώπινο παίξιμο", "pr.legato": "Legato", "pr.glued": "Οι νότες ενώθηκαν", "pr.noGlue": "Διάλεξε δύο ή περισσότερες νότες ίδιου τόνου για ένωση",
+      "pr.transposed": "Μεταφορά {n}", "pr.fitted": "Οι νότες μπήκαν στην κλίμακα", "pr.split": "Η νότα κόπηκε",
+      "pr.stepOn": "Βήμα-βήμα: παίξε νότες σε πληκτρολόγιο MIDI ή στα πλήκτρα της οθόνης· τα βέλη μετακινούν το βήμα",
+      "pr.hint": "Σχεδίαση: πάτα ή κάνε κλικ για νέα νότα, σύρε το δεξί της άκρο για να τη μακρύνεις. Επιλογή: σύρε ένα πλαίσιο ή πάτα νότες. Σύρε νότες για να τις μετακινήσεις· διπλό κλικ σε μία τη διαγράφει. Σβήσιμο: σύρε πάνω από νότες. Κόψιμο: κλικ στη νότα εκεί που θα σπάσει. Πλήκτρα: E σβήσιμο, X κόψιμο, G ένωση, L legato, H ανθρώπινο παίξιμο, I βήμα-βήμα.",
       "lp.btn": "Loops", "lp.title": "Loops", "lp.genre": "Στιλ", "lp.allGenres": "Όλα τα στιλ", "lp.tempo": "Τέμπο", "lp.anyTempo": "Οποιοδήποτε τέμπο",
       "lp.slow": "Αργό (κάτω από 90)", "lp.mid": "Μέτριο (90–119)", "lp.fast": "Γρήγορο (120 και πάνω)", "lp.all": "Όλα", "lp.kind": "Είδος",
       "lp.kdrums": "Ντραμς", "lp.kbass": "Μπάσο", "lp.kkeys": "Πλήκτρα",
@@ -910,6 +940,10 @@
     up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',
     down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
     pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg>',
+    // STUDIO-DAW D5
+    eraser: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h10"/><path d="M5.5 15.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 19H8.5z"/><path d="M9.5 11.5l5 5"/></svg>',
+    scissors: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>',
+    dock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 13h18"/></svg>',
     cursor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 8-6 2-3 6z"/></svg>',
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
     paste: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M9 11h6M9 15h4"/></svg>',
@@ -1019,7 +1053,17 @@
       oct: int(p.oct, -2, 2, 0),
       prGrid: window.StudioNotes && window.StudioNotes.GRIDS[p.prGrid] !== undefined ? p.prGrid : "1/16",
       prZoom: [12, 18, 24, 36, 48, 72, 96, 144, 192].indexOf(p.prZoom) >= 0 ? p.prZoom : 48,
-      prMode: p.prMode === "select" ? "select" : "draw",
+      prMode: ["select", "erase", "split"].indexOf(p.prMode) >= 0 ? p.prMode : "draw",
+      // STUDIO-DAW D5: the piano roll docked under the arrange, ghost notes, the lane under the notes,
+      // the key and scale, quantize strength and swing (%), chord names
+      prDock: p.prDock !== false,
+      prGhost: p.prGhost === "off" || p.prGhost === "all" ? p.prGhost : "track",
+      prLane: int(p.prLane, -1, 129, -1),
+      prKey: int(p.prKey, 0, 11, 0),
+      prScale: window.StudioNotes && window.StudioNotes.SCALES[p.prScale] ? p.prScale : "",
+      prQs: int(p.prQs, 0, 100, 100),
+      prSw: int(p.prSw, 0, 100, 0),
+      prChords: p.prChords !== false,
       prVel: int(p.prVel, 1, 127, 100),
       lpG: typeof p.lpG === "string" && /^[a-z]{0,12}$/.test(p.lpG) ? p.lpG : "",
       lpK: p.lpK === "drums" || p.lpK === "bass" || p.lpK === "keys" ? p.lpK : "",
@@ -2731,7 +2775,7 @@
   function newPass(from, to, ctxStart) {
     var pending = projClips().filter(function (c) { return !C.isMidi(c) && C.clipEnd(c) > from && c.at < to; })
       .sort(function (x, y) { return x.at - y.at; });
-    return { from: from, to: to, start: ctxStart, end: ctxStart + (to - from), pending: pending, notes: passNotes(from, to),
+    return { from: from, to: to, start: ctxStart, end: ctxStart + (to - from), pending: pending, notes: withCc(passNotes(from, to), from, to),
              beat: Math.ceil(from / C.beatSec(proj.bpm) - 1e-9) };
   }
   function passNotes(from, to) {
@@ -2742,8 +2786,24 @@
     });
     return out.sort(function (x, y) { return x.at - y.at || x.p - y.p; });
   }
+  // STUDIO-DAW D5: the clips' controller moves (C.clipCc) among the notes,
+  // in time order; they reach NULL instruments (the built-in sounds play
+  // the sustain pedal through the notes' lengths)
+  function passCc(from, to) {
+    var out = [];
+    projClips().forEach(function (c) {
+      if (!C.isMidi(c) || !c.cc || C.clipEnd(c) <= from || c.at >= to) return;
+      C.clipCc(c, from, to).forEach(function (q) { q.t = c.t; out.push(q); });
+    });
+    return out;
+  }
+  function withCc(notes, from, to) {
+    var cc = passCc(from, to);
+    return cc.length ? notes.concat(cc).sort(function (x, y) { return x.at - y.at || (x.cc ? 0 : 1) - (y.cc ? 0 : 1); }) : notes;
+  }
   // one note on its track's instrument; `when` = context time of project time `from`
   function scheduleNote(a, q, from, when, n, list) {
+    if (q.cc) { if (n.nx) FX.midi(n.id, noteMidi(q, from, when, a.currentTime)); return; }
     if (n.nx) { FX.midi(n.id, noteMidi(q, from, when, a.currentTime)); return; }
     var at = when + (q.at - from), dur = q.end - q.at, now = a.currentTime;
     if (at < now) { dur -= now - at; at = now; }
@@ -2757,6 +2817,7 @@
   // began before `from` is not struck again (a drum hit is its start);
   // the clip's gain and fades scale the velocity.
   function noteMidi(q, from, when, now) {
+    if (q.cc) return q.s < from - 1e-6 ? [] : [[Math.max(now, when + (q.at - from))].concat(q.cc)];
     var v = Math.round(q.v * q.g);
     if (q.s < from - 1e-6 || v < 1) return [];
     var at = Math.max(now, when + (q.at - from)), off = Math.max(at + 0.001, when + (q.end - from));
@@ -3625,6 +3686,12 @@
       if (!vel) Object.keys(r.susHeld).forEach(function (n) { recEnd(+n, ct); });
     }
   }
+  // a controller move while recording (the sustain pedal is played through the notes)
+  function recCc(ctl, v, ct) {
+    var r = midiRec;
+    if (!r || !recording || (r.cc || []).length >= C.MAX_CC) return;
+    (r.cc = r.cc || []).push([Math.max(0, recAt(ct)), ctl, v]);
+  }
   function recEnd(note, ct) {
     var r = midiRec, o = r.open[note];
     delete r.open[note]; delete r.susHeld[note];
@@ -3646,7 +3713,7 @@
     if (projClips().length >= C.MAX_CLIPS) { showToast(t("toast.maxClips", { n: C.MAX_CLIPS })); renderAll(); return; }
     var len = Math.max(end, N.notesEnd(r.notes), C.MIN_LEN);
     edit(function () {
-      put("clips", C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, at: r.from, off: 0, len: len, n: r.notes }));
+      put("clips", C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, at: r.from, off: 0, len: len, n: r.notes, cc: r.cc }));
     });
     playhead = r.from;
     renderPlayhead();
@@ -3702,12 +3769,14 @@
     if (nt) nxNote(nt, 0x99, n, vel);
     else { var sy = kbPlayer(); if (!sy) return; sy.noteOn(n, vel); }
     lightKey(n, true); recEvent("on", n, vel);
+    if (Roll) Roll.stepKey("on", n, vel);
   }
   function stop1(n) {
     var nt = nxKeys();
     if (nt) nxNote(nt, 0x89, n, 0);
     else { if (synth) synth.noteOff(n); if (sLive) sLive.noteOff(n); }
     lightKey(n, false); recEvent("off", n, 0);
+    if (Roll) Roll.stepKey("off", n, 0);
   }
   function onMidi(e) {
     if (ioLive && ioLive.inst) return;          // orOS Bridge plays this keyboard's notes itself
@@ -3723,7 +3792,10 @@
       var ct = actx.currentTime - (typeof e.timeStamp === "number" && e.timeStamp > 0 ? Math.max(0, Math.min(0.5, (performance.now() - e.timeStamp) / 1000)) : 0);
       if (m.type === "on" || m.type === "off") recEvent(m.type, m.note, m.vel, ct);
       else if (m.type === "cc" && m.cc === 64) recEvent("sus", 0, m.val >= 64, ct);
+      else if (m.type === "cc") recCc(m.cc, m.val, ct);
+      else if (m.type === "bend") recCc(C.CC_BEND, m.val - 8192, ct);
     }
+    if (Roll && (m.type === "on" || m.type === "off")) Roll.stepKey(m.type, m.note, m.vel);
   }
   function bindMidi() {
     if (!midiAcc) return;
@@ -3845,6 +3917,19 @@
     var c = C.find(data, "clips", cid);
     if (!c) return;
     edit(function () { put("clips", withNotes(c, notes)); }, opts);
+  }
+  // STUDIO-DAW D5: a MIDI clip's controller points
+  function withCcPts(c, cc) { var n = Object.assign({}, c, { cc: cc }); if (!cc.length) delete n.cc; return C.normClip(n) || c; }
+  function setCc(cid, cc, opts) {
+    var c = C.find(data, "clips", cid);
+    if (!c) return;
+    edit(function () { put("clips", withCcPts(c, cc)); }, opts);
+  }
+  function liveCc(cid, cc) {
+    var c = C.find(data, "clips", cid);
+    if (!c) return;
+    put("clips", withCcPts(c, cc));
+    if (Roll) Roll.render();
   }
   function liveNotes(cid, notes) {
     var c = C.find(data, "clips", cid);
@@ -4035,7 +4120,9 @@
       C: C, N: N, M: M, L: L, t: t, el: el, setLabel: setLabel, ICON: ICON, numTxt: numTxt,
       data: function () { return data; }, proj: function () { return proj; },
       pref: function (k, v) { if (v === undefined) return prefs[k]; prefs[k] = v; savePrefs(); return v; },
-      setNotes: setNotes, liveNotes: liveNotes, snapshot: snapshot, commit: commit, burst: burst,
+      setNotes: setNotes, liveNotes: liveNotes, snapshot: snapshot, commit: commit, burst: burst, setCc: setCc, liveCc: liveCc,
+      clips: function () { return projClips(); }, tracks: tracks, openClip: function (id) { openRoll(id); },
+      kbConnect: function () { midiConnect(true); },
       undo: undo, redo: redo, canUndo: function () { return undoStack.length > 0 && !recording; }, canRedo: function () { return redoStack.length > 0 && !recording; },
       position: function () { return playing ? position() : playhead; }, isPlaying: function () { return !!playing; },
       seek: seek, togglePlay: function () { if (proj) togglePlay(); },
@@ -4710,7 +4797,7 @@
       return SND.ensure(audio() || oc, projSmps()).then(null, function (e) { showToast(t("smp.exportFail")); throw e; });
     }).then(function () {
       var master = oc.createGain(); master.gain.value = C.dbToGain(proj.vol);
-      var nodes = {}, notes = passNotes(r.a, r.b);
+      var nodes = {}, notes = withCc(passNotes(r.a, r.b), r.a, r.b);
       // the chains get their transport (and a NULL instrument its notes) up front
       var late = buildTracks(oc, master, nodes, true, function (tr, shift) {
         var ev = [];
@@ -5394,6 +5481,7 @@
     ids.forEach(function (id) { if (id !== selClip) selMore.ids[id] = 1; });
     var c = selClip && C.find(data, "clips", selClip);
     if (c) selTrack = c.t;
+    if (c && C.isMidi(c) && Roll && Roll.docked() && Roll.clipId() && Roll.clipId() !== c.id) Roll.follow(c.id);   // STUDIO-DAW D5
   }
   function toggleSel(c) {
     var g = groupOf(c).map(function (x) { return x.id; });
@@ -7320,7 +7408,8 @@
       if (p.orosShortcuts.handle(e)) e.stopPropagation();
     }, true);
     document.addEventListener("keydown", function (e) {
-      var dlg = document.querySelector("dialog[open]");
+      if (e.target && e.target.closest && e.target.closest("#pr-dlg.dock")) return;   // the docked piano roll has its own keys
+      var dlg = document.querySelector("dialog[open]:not(.dock)");
       if (dlg && dlg.id === "fx-dlg" && e.key === " " && !e.defaultPrevented && !typing(e) &&
           !(e.target && /^(BUTTON|SELECT|SUMMARY|INPUT)$/.test(e.target.tagName))) { e.preventDefault(); togglePlay(); return; }
       if (e.defaultPrevented || typing(e) || e.altKey || dlg) return;

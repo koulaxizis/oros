@@ -472,6 +472,7 @@
       <button type="button" id="pr-play" class="tbtn small"></button>
       <h2 id="pr-title"></h2>
       <span class="spacer"></span>
+      <button type="button" id="pr-dock" class="icon-btn" aria-pressed="false"></button>
       <button type="button" id="pr-close" class="icon-btn"></button>
     </div>
     <div class="pr-tools" role="toolbar" data-i18n-aria="pr.tool">
@@ -491,6 +492,27 @@
       </span>
       <button type="button" id="pr-import" class="chip" data-i18n="pr.import">Import MIDI</button>
       <button type="button" id="pr-export" class="chip" data-i18n="pr.export">Export MIDI</button>
+      <button type="button" id="pr-more" class="chip" aria-expanded="false" aria-controls="pr-tools2" data-i18n="pr.more">More tools</button>
+    </div>
+    <!-- STUDIO-DAW D5: more tools -->
+    <div id="pr-tools2" class="pr-tools pr-tools2" role="toolbar" data-i18n-aria="pr.more">
+      <label class="kb-field"><span data-i18n="pr.qs">Strength %</span><input type="number" id="pr-qs" min="0" max="100" step="5" inputmode="numeric"></label>
+      <label class="kb-field"><span data-i18n="pr.sw">Swing %</span><input type="number" id="pr-sw" min="0" max="100" step="5" inputmode="numeric"></label>
+      <button type="button" id="pr-hum" class="chip" data-i18n="pr.hum">Humanize</button>
+      <button type="button" id="pr-leg" class="chip" data-i18n="pr.leg">Legato</button>
+      <button type="button" id="pr-glue" class="chip" data-i18n="pr.glue">Glue</button>
+      <span class="pr-tr" role="group" data-i18n-aria="pr.tr">
+        <button type="button" id="pr-tdn12" class="chip small" data-i18n="pr.tdn12" data-i18n-aria="pr.tdn12L">−8ve</button>
+        <button type="button" id="pr-tdn" class="chip small" data-i18n="pr.tdn" data-i18n-aria="pr.tdnL">−1</button>
+        <button type="button" id="pr-tup" class="chip small" data-i18n="pr.tup" data-i18n-aria="pr.tupL">+1</button>
+        <button type="button" id="pr-tup12" class="chip small" data-i18n="pr.tup12" data-i18n-aria="pr.tup12L">+8ve</button>
+      </span>
+      <label class="kb-field"><span data-i18n="pr.key">Key</span><select id="pr-key"></select></label>
+      <label class="kb-field"><span data-i18n="pr.scale">Scale</span><select id="pr-scale"></select></label>
+      <button type="button" id="pr-fit" class="chip" data-i18n="pr.fit">Fit to scale</button>
+      <label class="kb-field"><span data-i18n="pr.ghost">Other notes</span><select id="pr-ghost"></select></label>
+      <button type="button" id="pr-chords" class="chip" aria-pressed="false" data-i18n="pr.chords">Chords</button>
+      <button type="button" id="pr-step" class="chip" aria-pressed="false" data-i18n="pr.step">Step input</button>
     </div>
     <div id="pr-scroll" class="pr-scroll" tabindex="0" data-i18n-aria="pr.area">
       <div id="pr-inner" class="pr-inner">
@@ -501,12 +523,13 @@
           <div id="pr-out" class="pr-out" aria-hidden="true"></div>
           <div id="pr-ph" class="pr-ph" aria-hidden="true"></div>
           <div id="pr-marq" class="pr-marq" aria-hidden="true" hidden></div>
+          <div id="pr-stepc" class="pr-stepc" aria-hidden="true" hidden></div>
         </div>
       </div>
     </div>
     <div id="pr-vscroll" class="pr-vscroll">
       <div class="pr-vrow">
-        <span id="pr-vlabel" class="pr-vlabel" data-i18n="pr.velLane">Velocity</span>
+        <span id="pr-vlabel" class="pr-vlabel"><select id="pr-lane-sel" data-i18n-aria="pr.lane"></select></span>
         <div id="pr-vstems" class="pr-vstems" aria-hidden="true"></div>
       </div>
     </div>

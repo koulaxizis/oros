@@ -1044,3 +1044,39 @@ body.mx-fullscreen #mixer { flex: 1 1 auto; max-height: none; }
 .a-pt.multi { box-shadow: 0 0 0 3px var(--accent); }
 .a-pt.sh1 { border-radius: 2px; }
 .a-pt.sh2, .a-pt.sh3 { border-style: dashed; }
+
+/* ---------- STUDIO-DAW D5: the MIDI editor ---------- */
+dialog#pr-dlg.dock[open] {
+  position: relative; inset: auto; margin: 0; z-index: auto;
+  width: auto; max-width: none; height: 50vh; height: 50dvh; max-height: none;
+  flex: 0 0 auto; border: none; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none;
+  padding: 6px 10px 4px; background: var(--panel-bg);
+}
+dialog#pr-dlg.dock .pr-foot { display: none; }
+dialog#pr-dlg.dock .pr-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; margin-bottom: 4px; padding-bottom: 2px; }
+dialog#pr-dlg.dock .pr-tools > * { flex-shrink: 0; }
+dialog#pr-dlg.dock .dlg-head { margin-bottom: 2px; }
+#pr-dock[aria-pressed="true"] { color: var(--accent); }
+.pr-tools2 { display: none; }
+#pr-dlg.more .pr-tools2 { display: flex; }
+#pr-more[aria-expanded="true"], #pr-dlg.more #pr-more { background: var(--accent-soft); }
+.pr-tools2 input[type="number"] { width: 58px; min-height: 0; }
+dialog .pr-tools2 select { width: auto; }
+.pr-tr { display: inline-flex; gap: 2px; }
+.pr-tools .chip.on { background: var(--accent); color: var(--accent-ink, #fff); }
+.pr-key.off { opacity: 0.45; }
+.pr-ghost { position: absolute; box-sizing: border-box; border-radius: 3px; border: 1px dashed color-mix(in srgb, var(--text) 45%, transparent); background: color-mix(in srgb, var(--text) 10%, transparent); pointer-events: none; }
+.pr-ghost.own { pointer-events: auto; cursor: pointer; border-color: var(--tc); background: color-mix(in srgb, var(--tc) 22%, transparent); }
+.pr-grid.erase { cursor: not-allowed; }
+.pr-stepc { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--rec, #e01b24); pointer-events: none; z-index: 2; }
+.pr-stepc[hidden] { display: none; }
+.pr-chord { position: absolute; bottom: 1px; padding: 0 3px; font-size: 10px; font-weight: 700; color: var(--accent); white-space: nowrap; pointer-events: none; border-left: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); }
+.pr-vlabel select { width: 100%; max-width: 100%; min-height: 0; padding: 2px; font-size: 10px; }
+.pr-ccs { position: absolute; bottom: 0; box-sizing: border-box; border-top: 2px solid var(--tc); background: color-mix(in srgb, var(--tc) 28%, transparent); pointer-events: none; }
+.pr-ccs.neg { border-top: none; border-bottom: 2px solid var(--tc); }
+.pr-vstems.bend::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed var(--border); }
+.pr-vstems { cursor: crosshair; }
+@media (max-width: 600px) {
+  dialog#pr-dlg.dock[open] { height: 40vh; height: 40dvh; }
+  #pr-dock { display: none; }
+}

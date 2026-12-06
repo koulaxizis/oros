@@ -37,6 +37,11 @@
 // (`off` is where the clip's window begins, as for audio), vel 1..127;
 // at most 2000 notes, in time order. A note plays when its start is
 // inside the window; it is cut at the clip's end.
+// cc (optional, MIDI clips, STUDIO-DAW D5): controller moves,
+// [[start, ctl, value]] in the notes' time: ctl 0..127 a MIDI CC
+// (value 0..127), 128 pitch bend (-8192..8191), 129 program change
+// (0..127). A value holds until the next point of its ctl. At most 4000.
+// Sustain (CC 64 at 64 or more) holds the notes it catches, for every sound.
 // lic (optional, on sources, Studio v1.7.0): where a sound comes from and
 // how it may be used: { k, by?, title?, url? }, k = one of LICENCES
 // (cc0, by, by-sa, pd, own, other), by = author, url = its page (http or
@@ -122,6 +127,8 @@
   var SMP_RE       = /^[a-z0-9][a-z0-9-]{0,39}$/;    // a sample instrument (studio/sounds.js pack id)
   var MAX_NOTES    = 2000;         // notes in one MIDI clip
   var MIN_NOTE     = 0.005;        // shortest note (seconds)
+  var MAX_CC       = 4000;         // controller points in one MIDI clip (STUDIO-DAW D5)
+  var CC_BEND = 128, CC_PROG = 129;
   var LICENCES     = ["cc0", "by", "by-sa", "pd", "own", "other"];
   var CREDIT_LICS  = { by: true, "by-sa": true, other: true };   // must be credited
   var URL_RE       = /^https?:\/\/[^\s<>"]{1,300}$/i;
@@ -214,7 +221,7 @@
                     "bus", "par", "snd", "ph", "w", "rgb", "fn"]),
     sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st"]),
     clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
-                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp"])
+                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc"])
   };
   var TOP_KEYS = keySet(["ver", "projects", "tracks", "sources", "clips", "tombs", "books"]);
   // A row of a list this version does not know, or null.
@@ -825,6 +832,64 @@
     return out.sort(cmpNote).slice(0, MAX_NOTES);
   }
   function isMidi(c) { return !!c && Array.isArray(c.n); }
+  // ---------- Controllers (STUDIO-DAW D5) ----------
+  function ccRange(ctl) { return ctl === CC_BEND ? [-8192, 8191] : [0, 127]; }
+  function cmpCc(a, b) { return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; }
+  function normCc(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    for (var i = 0; i < list.length && out.length < MAX_CC * 2; i++) {
+      var x = list[i];
+      if (!Array.isArray(x) || !isNum(x[0]) || !isInt(x[1]) || x[1] < 0 || x[1] > CC_PROG || !isNum(x[2])) continue;
+      var r = ccRange(x[1]);
+      out.push([round(clamp(x[0], 0, MAX_SEC), 4), x[1], Math.round(clamp(x[2], r[0], r[1]))]);
+    }
+    out.sort(cmpCc);
+    // one value per ctl at one time: the last one written wins
+    var keep = [];
+    out.forEach(function (q) { var l = keep[keep.length - 1]; if (l && l[0] === q[0] && l[1] === q[1]) keep[keep.length - 1] = q; else keep.push(q); });
+    return keep.slice(0, MAX_CC);
+  }
+  // the value of `ctl` at content time t (null before its first point)
+  function ccAt(cc, ctl, t) {
+    var v = null;
+    (cc || []).forEach(function (q) { if (q[1] === ctl && q[0] <= t + 1e-9) v = q[2]; });
+    return v;
+  }
+  // a controller event as MIDI bytes on channel 10 (a NULL instrument's channel)
+  function ccBytes(ctl, v) {
+    if (ctl === CC_BEND) { var b = clamp(Math.round(v), -8192, 8191) + 8192; return [0xE9, b & 127, b >> 7]; }
+    if (ctl === CC_PROG) return [0xC9, clamp(Math.round(v), 0, 127)];
+    return [0xB9, ctl, clamp(Math.round(v), 0, 127)];
+  }
+  // The sustain pedal's down spans in content time: [[from, to]]
+  function pedalSpans(c) {
+    var out = [], down = null;
+    (c.cc || []).forEach(function (q) {
+      if (q[1] !== 64) return;
+      if (q[2] >= 64 && down == null) down = q[0];
+      else if (q[2] < 64 && down != null) { out.push([down, q[0]]); down = null; }
+    });
+    if (down != null) out.push([down, Infinity]);
+    return out;
+  }
+  // The controller moves of a MIDI clip in project time within from..to:
+  // [{ at, s, ctl, v, cc: bytes }]. Each ctl's last value before the start
+  // is sent at the start (chased), so a pass started anywhere sounds right.
+  function clipCc(c, from, to) {
+    var out = [];
+    if (!isMidi(c) || !c.cc || !c.cc.length) return out;
+    var o = c.at - c.off, start = Math.max(from, c.at), end = Math.min(clipEnd(c), to), chase = {};
+    if (start >= end) return out;
+    c.cc.forEach(function (q) {
+      var s = o + q[0];
+      if (s < start - 1e-9) { chase[q[1]] = q; return; }
+      if (s >= end) return;
+      out.push({ at: s, s: s, ctl: q[1], v: q[2], cc: ccBytes(q[1], q[2]) });
+    });
+    var head = Object.keys(chase).map(function (k) { var q = chase[k]; return { at: start, s: start, ctl: q[1], v: q[2], cc: ccBytes(q[1], q[2]) }; });
+    return head.concat(out);
+  }
   function normClip(x) {
     if (!x || typeof x !== "object" || !okId(x.id, "c") || !okM(x.m) ||
         !okId(x.p, "p") || !okId(x.t, "t")) return null;
@@ -845,6 +910,8 @@
       var nm = clipLine(x.name, MAX_NAME);
       if (nm) o.name = nm;
       o.n = normNotes(x.n);
+      var cc = normCc(x.cc);
+      if (cc.length) o.cc = cc;
     }
     // STUDIO-DAW D0
     if (!midi) {
@@ -870,6 +937,7 @@
       at: c.at * r, off: c.off * r, len: c.len * r, fi: c.fi * r, fo: c.fo * r,
       n: c.n.map(function (q) { return [q[0], q[1] * r, q[2] * r, q[3]]; })
     });
+    if (c.cc) n.cc = c.cc.map(function (q) { return [q[0] * r, q[1], q[2]]; });
     return normClip(n) || c;
   }
   // The notes of a MIDI clip that play, in project time, within from..to:
@@ -877,12 +945,14 @@
   function clipNotes(c, from, to) {
     var out = [];
     if (!isMidi(c)) return out;
-    var o = c.at - c.off, end = Math.min(clipEnd(c), to), cg = dbToGain(c.gain);
+    var o = c.at - c.off, end = Math.min(clipEnd(c), to), cg = dbToGain(c.gain), ped = c.cc ? pedalSpans(c) : [];
     c.n.forEach(function (q) {
       if (q[1] < c.off - 1e-9) return;
       var s = o + q[1];
       if (s >= end) return;
-      var e = Math.min(end, s + q[2]), a = Math.max(s, from);
+      var ne = q[1] + q[2];
+      ped.forEach(function (sp) { if (ne > sp[0] && ne < sp[1]) ne = sp[1]; });   // the pedal holds it
+      var e = Math.min(end, o + ne), a = Math.max(s, from);
       if (e - a <= 1e-4) return;
       out.push({ at: a, end: e, s: s, p: q[0], v: q[3], g: cg * fadeGainAt(c, a - c.at) });
     });
@@ -1102,6 +1172,15 @@
       var cut = c.off + d;
       left.n = c.n.filter(function (q) { return q[1] < cut; });
       right.n = c.n.filter(function (q) { return q[1] >= cut; });
+      if (c.cc) {                                                // the right half starts with each controller's value
+        left.cc = c.cc.filter(function (q) { return q[0] < cut; });
+        var chase = {}, rc = [];
+        c.cc.forEach(function (q) { if (q[0] < cut) chase[q[1]] = q; else rc.push(q); });
+        Object.keys(chase).forEach(function (k) { if (!rc.some(function (q) { return q[1] === +k && Math.abs(q[0] - cut) < 1e-9; })) rc.push([round(cut, 4), +k, chase[k][2]]); });
+        right.cc = rc.sort(cmpCc);
+        if (!left.cc.length) delete left.cc;
+        if (!right.cc.length) delete right.cc;
+      }
     }
     return [left, right];
   }
@@ -1173,7 +1252,14 @@
         });
       });
       if (notes.length > MAX_NOTES) return null;
-      return Object.assign({}, first, { id: newId, at: at, off: 0, len: round(end - at, 6), fi: first.fi, fo: l[l.length - 1].fo, n: normNotes(notes) });
+      var ccs = [];
+      l.forEach(function (c) {
+        clipCc(c, c.at, clipEnd(c)).forEach(function (e) { ccs.push([round(e.at - at, 6), e.ctl, e.v]); });
+      });
+      var gl = Object.assign({}, first, { id: newId, at: at, off: 0, len: round(end - at, 6), fi: first.fi, fo: l[l.length - 1].fo, n: normNotes(notes) });
+      delete gl.cc;
+      if (ccs.length) gl.cc = normCc(ccs);
+      return gl;
     }
     for (var i = 1; i < l.length; i++) {
       var a = l[i - 1], b = l[i];
@@ -1446,7 +1532,10 @@
     GRIDS: GRIDS, gridStep: gridStep, crossfades: crossfades, ripple: ripple, slip: slip, setFade: setFade,
     glue: glue, normalizeGain: normalizeGain,
     // STUDIO-DAW D4
-    PT_SHAPES: PT_SHAPES, shapeAt: shapeAt, thinPoints: thinPoints, recordInto: recordInto
+    PT_SHAPES: PT_SHAPES, shapeAt: shapeAt, thinPoints: thinPoints, recordInto: recordInto,
+    // STUDIO-DAW D5
+    MAX_CC: MAX_CC, CC_BEND: CC_BEND, CC_PROG: CC_PROG, ccRange: ccRange, normCc: normCc, ccAt: ccAt, ccBytes: ccBytes,
+    pedalSpans: pedalSpans, clipCc: clipCc
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioCore = api;

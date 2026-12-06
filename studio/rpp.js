@@ -204,23 +204,28 @@
     }
 
     // ---- MIDI ----
-    function midiNotes(src, off, len, loop) {
-      var hd = line(src, "HASDATA"), ppq = hd ? num(hd[2], 960) : 960, tick = 0, on = {}, notes = [];
+    // ccOut (STUDIO-DAW D5) gets the controller moves: [t, ctl, v] (C.clipCc's)
+    function midiNotes(src, off, len, loop, ccOut) {
+      var hd = line(src, "HASDATA"), ppq = hd ? num(hd[2], 960) : 960, tick = 0, on = {}, notes = [], cc = [];
       src.lines.forEach(function (l) {
         if (l[0] !== "E" && l[0] !== "e") return;
         tick += num(l[1], 0);
         var st = parseInt(l[2], 16), d1 = parseInt(l[3], 16), d2 = parseInt(l[4], 16), t = tick / ppq * beat, ty = st & 0xf0;
         if (ty === 0x90 && d2 > 0) { (on[d1] = on[d1] || []).push([t, d2]); return; }
+        if (ty === 0xB0 && d1 < 120) { cc.push([t, d1, d2]); return; }
+        if (ty === 0xE0) { cc.push([t, C.CC_BEND, ((d2 << 7) | d1) - 8192]); return; }
+        if (ty === 0xC0) { cc.push([t, C.CC_PROG, d1]); return; }
         if (ty === 0x80 || ty === 0x90) {
           var q = on[d1] && on[d1].shift();
           if (q) notes.push([d1, q[0], Math.max(0.005, t - q[0]), q[1]]);
         }
       });
       var srcLen = tick / ppq * beat;
-      if (!loop || srcLen <= 0) return notes;
+      if (!loop || srcLen <= 0) { if (ccOut) cc.forEach(function (q) { ccOut.push(q); }); return notes; }
       var out = [];
       for (var k = 0; k * srcLen < off + len && out.length < C.MAX_NOTES; k++) {
         notes.forEach(function (q) { var t = q[1] + k * srcLen; if (t < off + len && t + q[2] > off) out.push([q[0], r6(t), q[2], q[3]]); });
+        if (ccOut) cc.forEach(function (q) { var t = q[0] + k * srcLen; if (t < off + len && ccOut.length < C.MAX_CC) ccOut.push([r6(t), q[1], q[2]]); });
       }
       return out;
     }
@@ -258,7 +263,9 @@
       var name = (tl("NAME") || line(item, "NAME") || [])[1];
       if (src.tag === "SOURCE" && src.args[0] === "MIDI") {
         c.name = String(name || "MIDI").slice(0, 80);
-        c.n = midiNotes(src, off, len, loop);
+        var ccs = [];
+        c.n = midiNotes(src, off, len, loop, ccs);
+        if (ccs.length) c.cc = ccs;
         if (c.n.length >= C.MAX_NOTES) note("notes", name);
         return c;
       }

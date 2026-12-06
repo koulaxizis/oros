@@ -9,6 +9,14 @@
 //     resize, double-click to delete. Velocity lane under the grid.
 //     Keys: arrows move, Delete, Ctrl+A / C / X / V / D, Q quantize,
 //     Ctrl+Z / Y. Every change is one undo step of Studio.
+//   - STUDIO-DAW D5: docked under the arrange (or full window), the
+//     track's other clips and other tracks as ghost notes (a click on
+//     one of the track's opens that clip), erase and split tools, glue,
+//     legato, humanize, transpose, quantize with strength and swing,
+//     key and scale (drawing snaps to it, Fit moves notes into it),
+//     chord names on the ruler, step input from a MIDI keyboard or the
+//     on-screen keys, and the lane under the notes: velocity or a
+//     controller (C.clipCc: CC 0..127, pitch bend, program change).
 //   - Loop browser (#loops): the built-in loops (loops.js) by style,
 //     kind and tempo; listen, add at the playhead, or drag one onto a
 //     track (mouse anywhere on the row, touch on the grip).
@@ -37,7 +45,15 @@
       var c = clip(), d = c && instOf(c) === "drums", n = window.innerWidth <= 420;
       return d ? (n ? 78 : 104) : (n ? 46 : 64);
     }
-    var RUL_H = 22;
+    function rulH() { return chordsOn() ? 36 : 22; }
+    function chordsOn() { var c = clip(); return host.pref("prChords") && !(c && instOf(c) === "drums"); }
+    // step input: where the next note goes (clip time) and the keys held down
+    var stepOn = false, stepAt = 0, stepHeld = {}, stepAdded = false;
+    var LANES = [-1, 1, 7, 10, 11, 64, 128, 129];
+    var LANE_KEY = { "-1": "pr.velLane", "1": "pr.l.mod", "7": "pr.l.vol", "10": "pr.l.pan", "11": "pr.l.expr", "64": "pr.l.sus", "128": "pr.l.bend", "129": "pr.l.prog" };
+    var MODES = ["draw", "select", "erase", "split"];
+    var SC_KEY = { "": "pr.scOff", major: "pr.sc.major", minor: "pr.sc.minor", harm: "pr.sc.harm", dorian: "pr.sc.dorian",
+                   mixo: "pr.sc.mixo", penta: "pr.sc.penta", mpenta: "pr.sc.mpenta", blues: "pr.sc.blues" };
 
     // ---------- What is open ----------
     function clip() { var c = cid ? C.find(host.data(), "clips", cid) : null; return c && C.isMidi(c) ? c : null; }
@@ -61,22 +77,43 @@
     }
 
     function open(id) {
-      cid = id; sel = []; pasteNext = null; g = null; lastPh = null;
+      cid = id; sel = []; pasteNext = null; g = null; lastPh = null; stepHeld = {};
       var c = clip();
       if (!c) return;
       lastLen = step() || C.beatSec(bpm());
-      host.showDlg("pr-dlg");
+      var d = $("pr-dlg"), dock = !!host.pref("prDock") && window.innerWidth > 600;   // a phone: the whole window
+      if (!d.open) {
+        d.classList.toggle("dock", dock);
+        if (window.innerWidth > 700 && !dock) d.classList.add("more");
+        if (dock && d.show) { d.show(); host.layout(); }
+        else host.showDlg("pr-dlg");
+      }
+      stepAt = c.off;
       render();
       // scroll to the notes (or around middle C)
       var sc = $("pr-scroll"), ps = c.n.filter(function (q) { return q[1] >= c.off; }), mid = 60;
       if (ps.length) { var sum = 0; ps.forEach(function (q) { sum += q[0]; }); mid = Math.round(sum / ps.length); }
       else if (instOf(c) === "drums") mid = 42;
-      sc.scrollTop = Math.max(0, (127 - mid) * rowH() + RUL_H - sc.clientHeight / 2);
+      sc.scrollTop = Math.max(0, (127 - mid) * rowH() + rulH() - sc.clientHeight / 2);
       sc.scrollLeft = 0;
       syncVelScroll();
       setTimeout(function () { sc.focus(); }, 0);
     }
     function close() { if (isOpen()) host.hideDlg("pr-dlg"); }
+    function docked() { return isOpen() && $("pr-dlg").classList.contains("dock"); }
+    // the docked roll follows the clip selected in the arrange
+    function follow(id) {
+      if (!docked() || id === cid) return;
+      var x = C.find(host.data(), "clips", id);
+      if (!x || !C.isMidi(x)) return;
+      cid = id; sel = []; pasteNext = null; g = null; stepHeld = {}; stepAt = x.off;
+      render();
+    }
+    function toggleDock() {
+      var id = cid, was = isOpen();
+      host.pref("prDock", !host.pref("prDock"));
+      if (was) { close(); open(id); host.layout(); }
+    }
 
     // ---------- Drawing ----------
     function render() {
@@ -89,16 +126,29 @@
       $("pr-title").textContent = t("pr.title", { name: c.name || (tr && tr.name) || "" });
       var inner = $("pr-inner");
       inner.style.gridTemplateColumns = kw + "px " + w + "px";
-      inner.style.gridTemplateRows = RUL_H + "px " + h + "px";
+      inner.style.gridTemplateRows = rulH() + "px " + h + "px";
       inner.style.setProperty("--tc", tr ? tr.color : "#3584e4");
       renderTools(c);
       renderRuler(c, w);
       renderKeys(c, rh);
       renderGrid(c, w, h, z, rh);
-      renderVel(c, w, z, kw);
+      if (host.pref("prLane") < 0) renderVel(c, w, z, kw); else renderCc(c, w, z, kw);
     }
     function renderTools(c) {
       var mode = host.pref("prMode");
+      $("pr-qs").value = String(host.pref("prQs"));
+      $("pr-sw").value = String(host.pref("prSw"));
+      $("pr-key").value = String(host.pref("prKey"));
+      $("pr-scale").value = host.pref("prScale");
+      $("pr-fit").disabled = !host.pref("prScale");
+      $("pr-ghost").value = host.pref("prGhost");
+      $("pr-lane-sel").value = String(host.pref("prLane"));
+      [["pr-chords", host.pref("prChords")], ["pr-step", stepOn], ["pr-dock", docked()]].forEach(function (x) {
+        $(x[0]).classList.toggle("on", !!x[1]);
+        $(x[0]).setAttribute("aria-pressed", x[1] ? "true" : "false");
+      });
+      ["pr-leg", "pr-hum"].forEach(function (id) { $(id).disabled = !c.n.length; });
+      $("pr-glue").disabled = sel.length < 2;
       [].forEach.call($("pr-mode").querySelectorAll("button"), function (b) {
         var on = b.getAttribute("data-v") === mode;
         b.classList.toggle("on", on);
@@ -136,10 +186,18 @@
       var end = el("span", "pr-end");
       end.style.left = (c.len * z) + "px";
       r.appendChild(end);
+      if (!chordsOn()) return;
+      var win = c.n.filter(function (q) { return q[1] >= c.off - 1e-9 && q[1] < c.off + c.len; });
+      N.chordsIn(win, c.off, c.off + c.len, C.beatSec(bpm())).forEach(function (ch) {
+        var s = el("span", "pr-chord", ch.name);
+        s.style.left = ((ch.t - c.off) * z) + "px";
+        r.appendChild(s);
+      });
     }
     function renderKeys(c, rh) {
       var host2 = $("pr-keys"), drums = instOf(c) === "drums", key = host2.getAttribute("data-k") || "";
-      var sig2 = (drums ? "d" : "p") + rh;
+      var sc = drums ? "" : host.pref("prScale"), sk = host.pref("prKey");
+      var sig2 = (drums ? "d" : "p") + rh + sc + sk;
       if (key === sig2) return;                                // same keys as before
       host2.setAttribute("data-k", sig2);
       host2.classList.toggle("drums", drums);
@@ -147,7 +205,7 @@
       host2.style.height = (128 * rh) + "px";
       for (var p = 127; p >= 0; p--) {
         var black = M.isBlack(p), name = noteName(c, p);
-        var b = el("button", "pr-key " + (black ? "b" : "w"));
+        var b = el("button", "pr-key " + (black ? "b" : "w") + (sc && !N.inScale(p, sk, sc) ? " off" : ""));
         b.type = "button";
         b.tabIndex = -1;
         b.style.top = ((127 - p) * rh) + "px";
@@ -179,11 +237,12 @@
     function renderGrid(c, w, h, z, rh) {
       var gr = $("pr-grid"), bg = gridBg(c, z, rh);
       gr.classList.toggle("select", host.pref("prMode") === "select");
+      gr.classList.toggle("erase", host.pref("prMode") === "erase");
       gr.style.width = w + "px"; gr.style.height = h + "px";
       gr.style.backgroundImage = bg.image;
       gr.style.backgroundPosition = bg.pos;
       gr.style.backgroundSize = bg.size;
-      var keep = [$("pr-out"), $("pr-ph"), $("pr-marq")];
+      var keep = [$("pr-out"), $("pr-ph"), $("pr-marq"), $("pr-stepc")];
       gr.innerHTML = "";
       keep.forEach(function (n) { gr.appendChild(n); });
       var out = $("pr-out");
@@ -209,7 +268,34 @@
         frag.appendChild(d);
       });
       gr.appendChild(frag);
+      ghosts(c, gr, w, z, rh);
+      var sc = $("pr-stepc");
+      sc.hidden = !stepOn;
+      sc.style.left = ((stepAt - c.off) * z) + "px";
       tick(host.position());
+    }
+    // the other clips' notes, under this clip's (STUDIO-DAW D5)
+    function ghosts(c, gr, w, z, rh) {
+      var mode = host.pref("prGhost");
+      if (mode === "off") return;
+      var o = origin(c) + c.off, frag = document.createDocumentFragment(), n = 0;
+      host.clips().forEach(function (x) {
+        if (x.id === c.id || !C.isMidi(x) || (mode === "track" && x.t !== c.t)) return;
+        var xo = x.at - x.off, own = x.t === c.t;
+        x.n.forEach(function (q) {
+          if (n > 3000 || q[1] < x.off - 1e-9 || q[1] >= x.off + x.len) return;
+          var l = (xo + q[1] - o) * z, wd = Math.max(3, Math.min(q[2], x.off + x.len - q[1]) * z - 1);
+          if (l + wd < 0 || l > w) return;
+          var d = el("div", "pr-ghost" + (own ? " own" : ""));
+          d.style.left = l + "px";
+          d.style.top = ((127 - q[0]) * rh + 2) + "px";
+          d.style.width = wd + "px";
+          d.style.height = (rh - 4) + "px";
+          if (own) d.setAttribute("data-c", x.id);
+          frag.appendChild(d); n++;
+        });
+      });
+      gr.insertBefore(frag, gr.querySelector(".pr-note"));
     }
     function renderVel(c, w, z, kw) {
       var lane = $("pr-vstems"), on = {};
@@ -223,6 +309,29 @@
         s.style.left = ((q[1] - c.off) * z) + "px";
         s.style.height = (q[3] / 127 * 100) + "%";
         s.setAttribute("data-i", String(i));
+        lane.appendChild(s);
+      });
+    }
+    function laneCtl() { return host.pref("prLane"); }
+    function renderCc(c, w, z, kw) {
+      var lane = $("pr-vstems"), ctl = laneCtl(), r = C.ccRange(ctl), pts = (c.cc || []).filter(function (q) { return q[1] === ctl; });
+      $("pr-vlabel").style.width = kw + "px";
+      lane.style.width = w + "px";
+      lane.innerHTML = "";
+      lane.classList.toggle("bend", ctl === C.CC_BEND);
+      pts.forEach(function (q, i) {
+        var x = (q[0] - c.off) * z, nx = i + 1 < pts.length ? (pts[i + 1][0] - c.off) * z : w;
+        if (nx < 0 || x > w) return;
+        var s = el("span", "pr-ccs"), f = (q[2] - r[0]) / (r[1] - r[0]);
+        s.style.left = Math.max(0, x) + "px";
+        s.style.width = Math.max(2, nx - Math.max(0, x)) + "px";
+        if (ctl === C.CC_BEND) {
+          var h = Math.abs(q[2]) / (q[2] < 0 ? 8192 : 8191) * 50;
+          s.style.height = h + "%";
+          s.style.bottom = q[2] < 0 ? (50 - h) + "%" : "50%";
+          s.classList.toggle("neg", q[2] < 0);
+        } else s.style.height = (f * 100) + "%";
+        s.title = String(q[2]);
         lane.appendChild(s);
       });
     }
@@ -301,8 +410,76 @@
       if (!c) return;
       var st = step() || N.gridSec(bpm(), "1/16"), n = sel.length || c.n.length;
       if (!n) return;
-      setNotes(N.quantize(c.n, sel, origin(c), st, 1));
+      setNotes(N.quantize(c.n, sel, origin(c), st, host.pref("prQs") / 100, host.pref("prSw") / 100));
       host.live(t("pr.quantized", { n: n }));
+    }
+    // ---------- STUDIO-DAW D5: more tools ----------
+    function humanize() {
+      var c = clip();
+      if (!c || !c.n.length) return;
+      setNotes(N.humanize(c.n, sel, Math.min(0.012, C.beatSec(bpm()) / 24), 8, Math.random, c.off));
+      host.live(t("pr.humanized", { n: sel.length || c.n.length }));
+    }
+    function legato() {
+      var c = clip();
+      if (!c || !c.n.length) return;
+      setNotes(N.legato(c.n, sel));
+      host.live(t("pr.legato"));
+    }
+    function glueSel() {
+      var c = clip(), r = c && N.glueNotes(c.n, sel);
+      if (!r) { host.showToast(t("pr.noGlue")); return; }
+      setNotes(r);
+      host.live(t("pr.glued"));
+    }
+    function transpose(dp) {
+      var c = clip();
+      if (!c || !c.n.length) return;
+      var which = sel.length ? sel : c.n.map(function (q, i) { return i; });
+      var r = N.moveNotes(c.n, which, 0, dp, c.off);
+      if (!sel.length) r.sel = [];
+      setNotes(r, false, host.burst("prt" + c.id));
+      host.live(t("pr.transposed", { n: dp > 0 ? "+" + dp : String(dp) }));
+    }
+    function fitScale() {
+      var c = clip(), sc = host.pref("prScale");
+      if (!c || !sc) return;
+      setNotes(N.fitScale(c.n, sel, host.pref("prKey"), sc));
+      host.live(t("pr.fitted"));
+    }
+    // ---------- Step input ----------
+    function toggleStep() {
+      var c = clip();
+      if (!c) return;
+      stepOn = !stepOn; stepHeld = {};
+      if (stepOn) {
+        var ph = host.position() - origin(c), st = step() || N.gridSec(bpm(), "1/16");
+        stepAt = ph >= c.off && ph < c.off + c.len ? Math.max(c.off, N.snapT(ph, origin(c), st)) : c.off;
+        host.kbConnect();
+        host.live(t("pr.stepOn"));
+      }
+      render();
+    }
+    function stepLen() { return step() || N.gridSec(bpm(), "1/16"); }
+    function stepKey(type, p, v) {
+      if (!stepOn || !isOpen()) return;
+      var c = clip();
+      if (!c) return;
+      if (type === "on") {
+        var r = N.addNote(c.n, [p, stepAt, stepLen(), v || host.pref("prVel")]);
+        if (!r) { host.showToast(t("pr.max", { n: N.MAX_NOTES })); return; }
+        stepHeld[p] = 1; stepAdded = true;
+        setNotes(r, false, host.burst("prs" + c.id));
+      } else {
+        delete stepHeld[p];
+        if (!Object.keys(stepHeld).length && stepAdded) { stepAdded = false; stepAt += stepLen(); renderSoon(); }   // a chord is one step
+      }
+    }
+    function stepMove(k) {
+      var c = clip();
+      if (!c) return;
+      stepAt = Math.max(c.off, stepAt + k * stepLen());
+      render();
     }
     function nudge(dt, dp) {
       var c = clip();
@@ -321,7 +498,25 @@
     function onDown(e) {
       var c = clip();
       if (!c || e.button > 0) return;
-      var pt = local(e), nEl = e.target.closest && e.target.closest(".pr-note"), z = pxs();
+      try { $("pr-scroll").focus({ preventScroll: true }); } catch (err) {}   // the roll's keys (docked, the arrange's are near)
+      var pt = local(e), nEl = e.target.closest && e.target.closest(".pr-note"), z = pxs(), mode = host.pref("prMode");
+      var gh = !nEl && e.target.closest && e.target.closest(".pr-ghost.own");
+      if (gh) { e.preventDefault(); host.openClip(gh.getAttribute("data-c")); return; }
+      if (mode === "erase" && e.pointerType !== "touch" || mode === "erase" && nEl) {
+        e.preventDefault();
+        g = { type: "erase", before: host.snapshot(), pid: e.pointerId, moved: true, gone: 0 };
+        try { $("pr-grid").setPointerCapture(e.pointerId); } catch (err) {}
+        eraseAt(c, pt);
+        return;
+      }
+      if (mode === "split" && nEl) {
+        e.preventDefault();
+        var si = +nEl.getAttribute("data-i"), sst = step(), at = c.off + pt.x / z;
+        if (sst > 0 && !e.altKey) at = N.snapT(at, origin(c), sst);
+        var sr = N.splitNote(c.n, si, at);
+        if (sr) { setNotes(sr); host.live(t("pr.split")); }
+        return;
+      }
       if (nEl) {
         e.preventDefault();
         var i = +nEl.getAttribute("data-i"), q = c.n[i];
@@ -345,7 +540,7 @@
         return;
       }
       e.preventDefault();
-      if (host.pref("prMode") === "draw") {
+      if (mode === "draw") {
         var r = drawAt(c, pt);
         if (!r) return;
         g = { type: "resize", i: r.sel[0], x0: e.clientX, y0: e.clientY, base: r.notes, baseSel: r.sel.slice(), before: r.before,
@@ -363,6 +558,7 @@
       s = Math.max(c.off, s);
       var len = lastLen > 0 ? lastLen : (st || C.beatSec(bpm()));
       var before = host.snapshot(), p = pitchAt(pt.y), v = host.pref("prVel");
+      if (host.pref("prScale") && instOf(c) !== "drums") p = N.toScale(p, host.pref("prKey"), host.pref("prScale"));
       var r = N.addNote(c.n, [p, s, len, v]);
       if (!r) return null;
       r.before = before;
@@ -370,9 +566,19 @@
       audition(p, v);
       return r;
     }
+    // erase: the notes under the pointer go (one undo step for the sweep)
+    function eraseAt(c, pt) {
+      var t0 = c.off + pt.x / pxs(), p = pitchAt(pt.y), hit = [];
+      c.n.forEach(function (q, i) { if (q[0] === p && q[1] <= t0 && q[1] + q[2] >= t0 && q[1] >= c.off - 1e-9) hit.push(i); });
+      if (!hit.length) return;
+      g.gone += hit.length;
+      sel = [];
+      setNotes(N.deleteNotes(c.n, hit), true);
+    }
     function onMove(e) {
       var c = clip(), d = g;
       if (!c || !d || e.pointerId !== d.pid) return;
+      if (d.type === "erase") { eraseAt(c, local(e)); return; }
       var dx = e.clientX - d.x0, dy = e.clientY - d.y0;
       if (!d.moved && Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
       d.moved = true;
@@ -421,9 +627,11 @@
           var r = drawAt(c, d.pt);
           if (r) host.commit(r.before);
         } else { sel = []; render(); }
+        if (stepOn) { stepAt = Math.max(c.off, N.floorT(c.off + d.pt.x / pxs(), origin(c), stepLen())); render(); }
         return;
       }
       if (d.type === "marq") { $("pr-marq").hidden = true; render(); return; }
+      if (d.type === "erase") { if (d.gone) { host.commit(d.before); host.live(t("pr.deleted", { n: d.gone })); } render(); return; }
       if (d.type === "move" && !d.moved && twice(d.i, e.clientX)) { sel = [d.i]; delSel(); return; }   // a double click or tap deletes
       if (d.created || d.moved) host.commit(d.before);
       render();
@@ -442,9 +650,36 @@
       var r = $("pr-vstems").getBoundingClientRect();
       return { x: e.clientX - r.left, v: Math.max(1, Math.min(127, Math.round((1 - (e.clientY - r.top) / Math.max(1, r.height)) * 127))) };
     }
+    // a controller lane: drag to draw (one point per grid step), erase
+    // mode, Alt or the right button to clear what the sweep passes
+    function ccVal(e) {
+      var r = $("pr-vstems").getBoundingClientRect(), f = 1 - (e.clientY - r.top) / Math.max(1, r.height), rg = C.ccRange(laneCtl());
+      return Math.round(Math.max(rg[0], Math.min(rg[1], rg[0] + f * (rg[1] - rg[0]))));
+    }
+    function ccT(e, c) {
+      var r = $("pr-vstems").getBoundingClientRect(), st = step() || N.gridSec(bpm(), "1/32"), x = c.off + Math.max(0, e.clientX - r.left) / pxs();
+      return Math.max(c.off, N.floorT(x, origin(c), st));
+    }
+    function ccDown(e, c) {
+      if (e.button > 2) return;
+      e.preventDefault();
+      var t0 = ccT(e, c), clear = e.button === 2 || e.altKey || host.pref("prMode") === "erase";
+      vg = { cc: true, base: (c.cc || []).slice(), t0: t0, t1: t0, pts: {}, clear: clear, before: host.snapshot(), pid: e.pointerId };
+      try { $("pr-vstems").setPointerCapture(e.pointerId); } catch (err) {}
+      ccMove(e, c);
+    }
+    function ccMove(e, c) {
+      var t1 = ccT(e, c), ctl = laneCtl();
+      vg.t0 = Math.min(vg.t0, t1); vg.t1 = Math.max(vg.t1, t1);
+      if (!vg.clear) vg.pts[t1.toFixed(4)] = [t1, ccVal(e)];
+      var pts = Object.keys(vg.pts).map(function (k) { return vg.pts[k]; });
+      host.liveCc(c.id, N.ccSweep(vg.base, ctl, vg.t0, vg.t1, pts));
+    }
     function velDown(e) {
       var c = clip();
-      if (!c || e.button > 0) return;
+      if (!c || e.button > 2) return;
+      if (laneCtl() >= 0) { ccDown(e, c); return; }
+      if (e.button > 0) return;
       var p = velAt(e), z = pxs(), best = -1, bd = coarse() ? 16 : 8;
       c.n.forEach(function (q, i) {
         if (q[1] < c.off - 1e-9) return;
@@ -463,6 +698,7 @@
     function velMove(e) {
       var c = clip();
       if (!c || !vg || e.pointerId !== vg.pid) return;
+      if (vg.cc) { ccMove(e, c); return; }
       var r = N.setVel(c.n, vg.which, velAt(e).v);
       setNotes(r, true);
       vg.which = r.sel.slice();
@@ -491,7 +727,9 @@
       if (mod && lk === "d") { e.preventDefault(); duplicate(); return; }
       if (mod || e.altKey) return;
       if (tag === "BUTTON" && (k === " " || k === "Enter")) return;
+      if (k === "Escape" && docked()) { e.preventDefault(); close(); return; }
       if (k === "Delete" || k === "Backspace") { e.preventDefault(); delSel(); }
+      else if ((k === "ArrowLeft" || k === "ArrowRight") && stepOn && !sel.length && tag !== "INPUT") { e.preventDefault(); stepMove(k === "ArrowLeft" ? -1 : 1); }
       else if (k === "ArrowLeft" || k === "ArrowRight") {
         if (tag === "INPUT") return;
         e.preventDefault();
@@ -504,6 +742,12 @@
       else if (k === " ") { e.preventDefault(); playHere(); }
       else if (lk === "b" || lk === "d") { e.preventDefault(); setMode("draw"); }
       else if (lk === "s" || lk === "v") { e.preventDefault(); setMode("select"); }
+      else if (lk === "e") { e.preventDefault(); setMode("erase"); }
+      else if (lk === "x") { e.preventDefault(); setMode("split"); }
+      else if (lk === "g") { e.preventDefault(); glueSel(); }
+      else if (lk === "l") { e.preventDefault(); legato(); }
+      else if (lk === "h") { e.preventDefault(); humanize(); }
+      else if (lk === "i") { e.preventDefault(); toggleStep(); }
     }
     function setMode(m) { host.pref("prMode", m); render(); }
     function playHere() {
@@ -645,7 +889,7 @@
     function wire() {
       // tool, grid, velocity
       var mh = $("pr-mode");
-      [["draw", "pr.draw", ICON.pencil], ["select", "pr.select", ICON.cursor]].forEach(function (x) {
+      [["draw", "pr.draw", ICON.pencil], ["select", "pr.select", ICON.cursor], ["erase", "pr.erase", ICON.eraser], ["split", "pr.splitT", ICON.scissors]].forEach(function (x) {
         var b = el("button", "chip");
         b.type = "button";
         b.setAttribute("role", "radio");
@@ -659,7 +903,8 @@
         var d = e.key === "ArrowRight" || e.key === "ArrowLeft";
         if (!d) return;
         e.preventDefault(); e.stopPropagation();
-        setMode(host.pref("prMode") === "draw" ? "select" : "draw");
+        var mi = MODES.indexOf(host.pref("prMode"));
+        setMode(MODES[(mi + (e.key === "ArrowRight" ? 1 : MODES.length - 1)) % MODES.length]);
         var on = mh.querySelector('[data-v="' + host.pref("prMode") + '"]'); if (on) on.focus();
       });
       var gs = $("pr-grid-sel");
@@ -675,9 +920,37 @@
                    ["pr-copy", "copy", "pr.copy", function () { copySel(false); }], ["pr-paste", "paste", "pr.paste", paste],
                    ["pr-del", "trash", "pr.del", delSel], ["pr-all", "selall", "pr.all", selectAll],
                    ["pr-zout", "zout", "btn.zoomOut", function () { zoomBy(-1); }], ["pr-zin", "zin", "btn.zoomIn", function () { zoomBy(1); }],
-                   ["pr-close", "close", "btn.close", close], ["lp-close", "close", "btn.close", function () { toggleLoops(false); }]];
+                   ["pr-close", "close", "btn.close", close], ["lp-close", "close", "btn.close", function () { toggleLoops(false); }],
+                   ["pr-dock", "dock", "pr.dock", toggleDock]];
       icons.forEach(function (x) { var b = $(x[0]); b.innerHTML = ICON[x[1]]; setLabel(b, t(x[2])); b.addEventListener("click", x[3]); });
       $("pr-quant").addEventListener("click", quantize);
+      // STUDIO-DAW D5
+      $("view").parentNode.insertBefore($("pr-dlg"), $("view").nextSibling);   // docked: right under the arrange
+      $("pr-more").addEventListener("click", function () { var d = $("pr-dlg"), on = !d.classList.contains("more"); d.classList.toggle("more", on); $("pr-more").setAttribute("aria-expanded", on ? "true" : "false"); });
+      [["pr-hum", humanize], ["pr-leg", legato], ["pr-glue", glueSel], ["pr-fit", fitScale], ["pr-step", toggleStep],
+       ["pr-chords", function () { host.pref("prChords", !host.pref("prChords")); render(); }],
+       ["pr-tdn12", function () { transpose(-12); }], ["pr-tdn", function () { transpose(-1); }],
+       ["pr-tup", function () { transpose(1); }], ["pr-tup12", function () { transpose(12); }]].forEach(function (x) { $(x[0]).addEventListener("click", x[1]); });
+      [["pr-qs", "prQs"], ["pr-sw", "prSw"]].forEach(function (x) {
+        $(x[0]).addEventListener("change", function () { var v = Math.max(0, Math.min(100, parseInt($(x[0]).value, 10) || 0)); host.pref(x[1], v); $(x[0]).value = String(v); });
+      });
+      var ks = $("pr-key");
+      N.NOTE_NAMES.forEach(function (nm, i) { var o = el("option", "", nm); o.value = String(i); ks.appendChild(o); });
+      ks.addEventListener("change", function () { host.pref("prKey", parseInt(ks.value, 10) || 0); render(); });
+      var ss = $("pr-scale");
+      [""].concat(N.SCALE_ORDER).forEach(function (x) { var o = el("option", "", t(SC_KEY[x])); o.value = x; ss.appendChild(o); });
+      ss.addEventListener("change", function () { host.pref("prScale", ss.value); render(); });
+      var gsel = $("pr-ghost");
+      [["off", "pr.gh.off"], ["track", "pr.gh.track"], ["all", "pr.gh.all"]].forEach(function (x) { var o = el("option", "", t(x[1])); o.value = x[0]; gsel.appendChild(o); });
+      gsel.addEventListener("change", function () { host.pref("prGhost", gsel.value); render(); });
+      var lsel = $("pr-lane-sel");
+      LANES.forEach(function (n) { var o = el("option", "", t(LANE_KEY[n])); o.value = String(n); lsel.appendChild(o); });
+      var og = el("optgroup");
+      og.label = t("pr.l.other");
+      for (var cn = 0; cn < 128; cn++) { if (LANES.indexOf(cn) >= 0) continue; var o2 = el("option", "", "CC " + cn); o2.value = String(cn); og.appendChild(o2); }
+      lsel.appendChild(og);
+      lsel.addEventListener("change", function () { host.pref("prLane", parseInt(lsel.value, 10)); render(); });
+      $("pr-vstems").addEventListener("contextmenu", function (e) { if (laneCtl() >= 0) e.preventDefault(); });
       $("pr-import").addEventListener("click", function () { var c = clip(); if (c) host.importMidiInto(c.id); });
       $("pr-export").addEventListener("click", function () { var c = clip(); if (c) host.exportClipMidi(c.id); });
       $("pr-play").addEventListener("click", playHere);
@@ -710,7 +983,14 @@
       vs.addEventListener("pointerup", velUp);
       vs.addEventListener("pointercancel", velUp);
       $("pr-dlg").addEventListener("keydown", onKey);
-      $("pr-dlg").addEventListener("close", function () { cid = ""; sel = []; g = null; host.closed(); });
+      $("pr-dlg").addEventListener("close", function () {
+        if ($("pr-dlg").open) return;                    // closed and opened again (docked ↔ full): the event comes late
+        var was = $("pr-dlg").classList.contains("dock");
+        cid = ""; sel = []; g = null; stepOn = false; stepHeld = {};
+        $("pr-dlg").classList.remove("dock");
+        host.closed();
+        if (was) host.layout();
+      });
       // loops
       $("loops-btn").innerHTML = ICON.loops;
       setLabel($("loops-btn"), t("lp.btn"));
@@ -730,6 +1010,7 @@
 
     return {
       open: open, close: close, isOpen: isOpen, render: render, tick: tick, busy: busy, wire: wire,
+      docked: docked, follow: follow, stepKey: stepKey,
       clipId: function () { return isOpen() ? cid : ""; },
       toggleLoops: toggleLoops, loopsOpen: loopsOpen, renderLoops: renderLoops, stopPreview: stopPreview, loopName: loopName
     };
