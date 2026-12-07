@@ -97,6 +97,35 @@ test("parser: [asio-logo] is the ASIO Compatible Logo, on every help page that n
   naming.forEach((f) => assert.ok(/^\[asio-logo\]$/m.test(read(f)), f + " names ASIO without the logo"));
 });
 
+test("parser: [picture name | alt] shows only a picture shipped in help/", () => {
+  const p = H.parsePage(["# T", "- one", "", "[picture reaper-theme.webp | A REAPER window]", "- two"].join("\n"));
+  assert.deepEqual(p.blocks.map((b) => b.t), ["ul", "picture", "ul"]);
+  assert.equal(p.blocks[1].src, "reaper-theme.webp");
+  assert.equal(p.blocks[1].text, "A REAPER window");
+  // a remote address, a path or a script is never a picture: it stays text
+  ["[picture https://x.test/a.png | x]", "[picture ../a.png | x]", "[picture a.js | x]", "[picture a.png]"].forEach((l) => {
+    assert.equal(H.parsePage("# T\n" + l).blocks[0].t, "p", l);
+  });
+  // every picture a help page names ships in help/ and is precached, with alt text
+  const pages = ["help/topics", "i18n/de/help"].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith(".txt")).map((f) => d + "/" + f))
+    .concat(fs.readdirSync(ROOT).flatMap((d) => ["en", "el"].map((l) => d + "/help." + l + ".txt")).filter((f) => fs.existsSync(path.join(ROOT, f))));
+  const sw = read("sw.js");
+  pages.forEach((f) => H.parsePage(read(f)).blocks.filter((b) => b.t === "picture").forEach((b) => {
+    assert.ok(fs.existsSync(path.join(ROOT, "help", b.src)), f + ": help/" + b.src + " is missing");
+    assert.ok(sw.includes('"help/' + b.src + '"'), f + ": help/" + b.src + " is not precached");
+    assert.ok(b.text.length > 10, f + ": " + b.src + " needs alt text");
+  }));
+});
+
+test("Studio help: the orOS Studio theme for REAPER, in EN, EL and DE", () => {
+  const link = "https://github.com/koulaxizis/reaper/tree/master/Themes/orOS%20Studio";
+  ["studio/help.en.txt", "studio/help.el.txt", "i18n/de/help/studio.txt"].forEach((f) => {
+    const s = read(f);
+    assert.ok(s.includes("](" + link + ")"), f);
+    assert.match(s, /^\[picture reaper-theme\.webp \| .+\]$/m, f);
+  });
+});
+
 test("parser: inline markup; HTML stays text", () => {
   const tk = H.parseInline("Press [[Ctrl+Alt+Shift+H]] or **bold** `Save` [Sync](help:t/sync#passphrase) <script>x</script>");
   const kinds = tk.map((x) => x.t);
