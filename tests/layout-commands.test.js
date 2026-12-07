@@ -61,8 +61,8 @@ function run(d, list, notes, grey) {
 const texts = (d) => d.stories[0].paras.map((p) => p.runs.map((r) => r.t !== undefined ? r.t : "[" + r.f + "]").join(""));
 
 test("the catalog is Layout's automation steps without preflight and export, plus rename", () => {
-  assert.deepEqual(CMD.ORDER, ["create", "text", "pstyle", "style", "master", "margins", "pages", "delpages", "fit", "numbering", "bleed", "grey", "imgfit", "rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"]);
-  CMD.ORDER.forEach((op) => { if (["pages", "rename", "create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"].indexOf(op) < 0) assert.equal(CMD.CATALOG[op], S.CATALOG[op], op); });
+  assert.deepEqual(CMD.ORDER, ["create", "text", "pstyle", "style", "master", "margins", "pages", "delpages", "fit", "numbering", "bleed", "grey", "imgfit", "rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages", "folder", "joinset", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"]);
+  CMD.ORDER.forEach((op) => { if (["pages", "rename", "create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages", "folder", "joinset", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"].indexOf(op) < 0) assert.equal(CMD.CATALOG[op], S.CATALOG[op], op); });
   // LY-ALIAS: pages is the recipe step plus the guide's before / after
   Object.keys(S.CATALOG.pages.args).forEach((k) => assert.equal(CMD.CATALOG.pages.args[k], S.CATALOG.pages.args[k], "pages " + k));
   assert.deepEqual(Object.keys(CMD.CATALOG.pages.args).filter((k) => !S.CATALOG.pages.args[k]), ["before", "after"]);
@@ -145,7 +145,7 @@ test("apply: black and white needs the copies Layout makes; pages and delpages",
   assert.equal(M.pagesInOrder(del.doc).length, 3);
 });
 
-test("targets: the open document, by name, all; folders and unknown names are refused", () => {
+test("targets: the open document, by name, all, a folder; unknown names are refused", () => {
   const data = { docs: [book("Summer stories", "dc-a"), book("Winter stories", "dc-b"), book("Poems", "dc-c")] };
   assert.deepEqual(CMD.targets(data, [], "dc-b", "open").docs, [{ id: "dc-b", name: "Winter stories" }]);
   assert.match(CMD.targets(data, [], "", "open").err, /no document is open/);
@@ -153,7 +153,10 @@ test("targets: the open document, by name, all; folders and unknown names are re
   assert.match(CMD.targets(data, [], "", "named", "stories").err, /several documents match/);
   assert.match(CMD.targets(data, [], "", "named", "Autumn").err, /no document is called "Autumn"/);
   assert.equal(CMD.targets(data, [], "", "all").docs.length, 3);
-  assert.match(CMD.targets(data, [], "", "folder").err, /Layout has no folders/);
+  assert.match(CMD.targets(data, [], "", "folder").err, /give the folder's name/);
+  // LY-FOLD: a folder target takes the folder and the folders inside it
+  data.docs[0].setup.ext = { fold: "Books/2026" }; data.docs[2].setup.ext = { fold: "Books" };
+  assert.deepEqual(CMD.targets(data, [], "", "folder", "books").docs.map((x) => x.id).sort(), ["dc-a", "dc-c"]);
   assert.match(CMD.targets({ docs: [] }, [], "", "all").err, /no documents in Layout yet/);
 });
 
