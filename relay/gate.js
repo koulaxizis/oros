@@ -1011,6 +1011,39 @@ const LOCAL_GONE = "local:… paths are gone: orOS Drive mirrors the computer's 
 const FOLDER_ASKS = ["local_folders_request", "claude_folders_request"];
 const LF_NOTE = "Nobody is at an orOS screen now, so the question waits, encrypted, and is asked the next time orOS is on screen on one of the owner's devices (the phone too). Nothing is opened before the owner allows it. Tell the owner to open orOS (on the phone is enough) and answer; change_history shows it pending, and undo_change with change_id cancels it.";
 const TRAY_NOTE = "orOS runs in the tray on the owner's computer: it applies this there, unseen, usually within a few seconds to a few minutes (Layout's work), and its report comes then. change_history shows what became of it (queued_results); undo_change with change_id cancels it before then.";
+// GATE-WHO2 (Chris 2026-12-07, glarolykoi-20261207-tray): which orOS
+// answered: its device name, version and where it ran.
+const WHERE = { tray: "in the tray", back: "in a window not on screen", screen: "on screen" };
+export function byText(dv, v, k) {
+  const d = String(dv || "").replace(/[\u0000-\u001f\[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+  const ver = /^\d{1,3}\.\d{2}\.\d{2}$/.test(String(v || "")) ? String(v) : "";
+  const w = WHERE[k] || "";
+  if (!d && !ver) return "";
+  return "orOS" + (ver ? " " + ver : "") + (d ? " on " + d : "") + (w ? ", " + w : "");
+}
+// The device that got a live call: from its answer (dv, k) and its socket (ver, h).
+export function whoGot(ans) {
+  if (!ans || typeof ans !== "object" || !ans.__ws) return null;
+  const a = attOf(ans.__ws);
+  const k = typeof ans.k === "string" && WHERE[ans.k] ? ans.k : a.h ? "tray" : a.v ? "screen" : "back";
+  return { dv: typeof ans.dv === "string" ? ans.dv : "", v: verText(a.ver || 0), k: k, late: ans.e === "timeout" };
+}
+const READ_TOOLS = ["app_summary", "change_history", "files_list", "files_read", "file_hash", "gate_tools", "files_link"];
+export function isChangeTool(n) {
+  return typeof n === "string" && !READ_ONLY[n] && READ_TOOLS.indexOf(n) < 0 && !/^(read_|list_|search_)/.test(n);
+}
+export function byNote(by, ans) {
+  const t = byText(by.dv, by.v, by.k) || "an orOS that does not say its version (before 8.14.00)";
+  if (by.late) return "[Sent to " + t + ", which did not answer within " + Math.round(GATE_LIMITS.callMs / 1000) + " s" +
+    (by.k === "back" ? " (a window not on screen runs slowly; a newer orOS sends calls to its tray host first)" : "") + "]";
+  return "[Answered by " + t + "]";
+}
+// A socket's version number (verNum) back as text.
+export function verText(n) {
+  if (!n || typeof n !== "number") return "";
+  const a = Math.floor(n / 10000), b = Math.floor(n / 100) % 100, c = n % 100;
+  return a + "." + String(b).padStart(2, "0") + "." + String(c).padStart(2, "0");
+}
 // GATE-TRAY: a result the tray host gave while the call waited
 export function trayRan(c, ms) {
   const sec = Math.max(1, Math.round(ms / 1000));
@@ -1419,8 +1452,10 @@ export function qrList(rows, args, kbl) {
     const o = { change_id: x.id, tool: h.n, app: pendApp(h.n, ha, null) || undefined,
                 board: nm.board, board_id: nm.board_id, summary: nm.sum,
                 asked: new Date(x.qt || x.t).toISOString(), finished: new Date(x.t).toISOString(),
-                result: how ? QR_HOW[how] : x.ex === 1 ? QR_HOW.expired : x.ok === 0 ? "not applied (the device gave no reason)" : x.ok === 1 ? "applied" : "handled by a device (it sent no details: an older orOS there)" };
-    if (r && typeof r.c === "string" && r.c) o[how === "applied" ? "answer" : "why"] = one(r.c, QR_ANSWER);   // GATE-DUP: an edit's report and saved_files fit
+                result: how ? QR_HOW[how] : x.ex === 1 ? QR_HOW.expired : x.ok === 0 ? "not applied (the device gave no reason)" : x.ok === 1 ? "applied" : "handled by a device that sent no details (it had run the same call live, or it is an older orOS)" };
+    if (r && typeof r.c === "string" && r.c) o[how === "applied" ? "answer" : "why"] = one(r.c, QR_ANSWER);
+    const by = r ? byText(r.dv, r.v, r.k) : "";        // GATE-WHO2 (Chris 2026-12-07)
+    if (by) o.device = by;   // GATE-DUP: an edit's report and saved_files fit
     return o;
   }).filter((o) => (!app || o.app === app) && (!from || o.finished.slice(0, 10) >= from) && (!to || o.finished.slice(0, 10) <= to))
     .sort((x, y) => (x.finished < y.finished ? 1 : x.finished > y.finished ? -1 : 0));
@@ -2572,6 +2607,8 @@ export function pickOrder(socks) {
     const a = attOf(x), b = attOf(y);
     if ((b.ver || 0) !== (a.ver || 0)) return (b.ver || 0) - (a.ver || 0);
     if ((b.v ? 1 : 0) !== (a.v ? 1 : 0)) return (b.v ? 1 : 0) - (a.v ? 1 : 0);
+    // GATE-TRAY2 (Chris 2026-12-07): off screen, the tray host (never throttled) before a window behind others or in the tray
+    if ((b.h ? 1 : 0) !== (a.h ? 1 : 0)) return (b.h ? 1 : 0) - (a.h ? 1 : 0);
     return (b.at || 0) - (a.at || 0);
   });
 }
@@ -2999,6 +3036,10 @@ export class GateBox {
         const a = attOf(ws), was = a.ver || 0; a.ver = n; a.lt = Date.now(); setAtt(ws, a);
         if (n !== was) await this.sendNewer(ws, was, n);   // GQ-VER: the changes it can run now
       }
+      return;
+    }
+    if (msg === "h1") {                              // GATE-TRAY2: the tray host (headless, never throttled)
+      const a = attOf(ws); a.h = 1; a.lt = Date.now(); setAtt(ws, a);
       return;
     }
     if (msg === "b1") {                              // TRAY-1: a device that runs Layout's work unseen (tray host, desktop window)
@@ -3641,6 +3682,9 @@ export class GateBox {
         // its outcome; the first run's outcome still fills the row in
         const was = typeof x.r === "string" ? await this.st.get("qr:" + x.id) : null;
         if (was && typeof was.h === "string" && typeof was.r !== "string") { was.r = x.r; await this.st.put("qr:" + x.id, was); }
+        // GATE-TRAY2: the live call's own late answer says how it ended
+        const was2 = typeof x.r !== "string" && (x.ok === 0 || x.ok === 1) ? await this.st.get("qr:" + x.id) : null;
+        if (was2 && typeof was2.h === "string" && typeof was2.r !== "string" && was2.ok === undefined) { was2.ok = x.ok; await this.st.put("qr:" + x.id, was2); }
         continue;
       }
       const o = { t: now, qt: typeof row.t === "number" ? row.t : now, h: row.h };
@@ -4280,6 +4324,10 @@ export class GateBox {
     // GATE-IMG: pictures only from this open device's answer, taken out of it at once
     const pics = ans && ans.ok === true && !ans.e ? gateImages(p.name, args, ans.img) : { imgs: [], dropped: 0 };
     if (ans && ans.img !== undefined) delete ans.img;
+    // GATE-WHO2 (Chris 2026-12-07): the orOS that got the call, for a change's result
+    const by0 = ans && (ans.c === "__screen" || ans.c === "__held" || ans.c === "__nodrive") ? null : whoGot(ans);   // a call kept for later names nobody yet
+    if (ans && ans.dv !== undefined) delete ans.dv;
+    if (ans && ans.k !== undefined) delete ans.k;
     // GATE-IMG2 (Chris 2026-12-05): pictures the device made but could not send count as dropped
     if (ans && ans.ok === true && !ans.e && p.name === "files_read") pics.dropped += imgLost(ans.imgx);
     if (ans && ans.imgx !== undefined) delete ans.imgx;
@@ -4381,6 +4429,8 @@ export class GateBox {
     }
     // LY-G6: what was taken back from the box goes with the device's answer
     if (undoPre && typeof ans.c === "string") ans.c = "[Taken back from the waiting list: " + JSON.stringify(undoPre) + "]\n" + ans.c;
+    // GATE-WHO2: a change's result (or its time-out) names the orOS that got it
+    if (by0 && !ans.who && isChangeTool(p.name)) ans.who = byNote(by0, ans);
     if (!ans.ok) {
       const why = ans.e === "closed" ? "orOS is not open on the owner's gate device, or the gate is off. Ask the owner to open orOS." + tag :
                   ans.e === "timeout" && typeof ans.c === "string" ? ans.c.slice(0, 2000) :

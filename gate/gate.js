@@ -2618,6 +2618,23 @@
     if (c && !(res && res.late)) o.c = c;
     return o;
   }
+  // GATE-WHO2 (Chris 2026-12-07): an outcome names the orOS that handled it
+  function whoTag(o) {
+    var w = whoAmI();
+    if (w.dv) o.dv = w.dv;
+    if (w.v) o.v = w.v;
+    o.k = w.k;
+    return o;
+  }
+  // GATE-WHO2: this orOS as an answer names it: device, version, and
+  // where it runs (tray = the background host, back = a window not on
+  // screen, screen = on screen).
+  function whoAmI() {
+    var av = String(root.__orosAppVersion || ""), k = "screen";
+    if (typeof HOST !== "undefined" && HOST && HOST.ok && HOST.kind === "bg") k = "tray";
+    else { try { if (document.visibilityState !== "visible") k = "back"; } catch (e) {} }
+    return { dv: devName(), v: /^\d{1,3}\.\d{2}\.\d{2}$/.test(av) ? av : "", k: k };
+  }
   function queuedAt(t, now) {
     return typeof t === "number" && isFinite(t) && t > now - AT_SPAN ? Math.min(Math.floor(t), now) : 0;
   }
@@ -3067,10 +3084,13 @@
   function ranAdd(id) { var l = ranList(); l.push({ id: id, t: Date.now() }); writeJSON(RAN_KEY, l.slice(-RAN_MAX)); }
   function ranHas(id) { return ranList().some(function (e) { return e.id === id; }); }
   // GATE-DUP: the outcome a queued change had, kept with its entry (cut short)
-  function ranSet(id, o) {
+  // (GATE-TRAY2: a live call's outcome keeps at most 300 characters, so
+  // the list stays small on a device whose storage is nearly full)
+  function ranSet(id, o, max) {
     if (!isObj(o)) return;
     var keep = { how: o.how };
-    if (typeof o.c === "string") keep.c = o.c.slice(0, 1500);
+    if (typeof o.c === "string") keep.c = o.c.slice(0, max || 1500);
+    ["dv", "v", "k"].forEach(function (f) { if (typeof o[f] === "string" && o[f]) keep[f] = o[f]; });   // GATE-WHO2
     writeJSON(RAN_KEY, ranList().map(function (e) { return e.id === id ? Object.assign({}, e, { o: keep }) : e; }));
   }
   function ranOut(id) {
@@ -3513,7 +3533,7 @@
           // b1, and again after a new socket) waits for the first run's
           // answer instead of being acknowledged without its outcome; one
           // that ran already is acknowledged with the outcome it had.
-          if (cqBusy[it.id]) return BUSY;                     // F3: its dialog is open now, or it still runs
+          if (cqBusy[it.id] || liveBusy[it.id]) return BUSY;   // F3: its dialog is open now, or it still runs (GATE-TRAY2: also live here)
           if (ranHas(it.id)) { var ro = ranOut(it.id); if (ro) outs[it.id] = ro; done.push(it.id); return; }   // done live already (answered late), or sent twice (6.01.02)
           ranAdd(it.id);
           cqBusy[it.id] = 1;                                  // GATE-DUP: a second copy of it waits from now on
@@ -3579,7 +3599,7 @@
               var entry = { t: Date.now(), n: String(x.n).slice(0, 20), a: (res.a || []).slice(0, 10), k: res.k || 0, ok: res.ok ? 1 : 0, q: 1 };
               if (res.u) entry.u = res.u;
               writeJSON(LOG_KEY, pushLog(readJSON(LOG_KEY), entry));
-              outs[it.id] = qOutcome(res);
+              outs[it.id] = qOutcome(res); whoTag(outs[it.id]);
               ranSet(it.id, outs[it.id]);
               return res;
             });
@@ -3856,6 +3876,8 @@
     try { if (sock && sock.readyState === 1) sock.send((HOST.ok && HOST.kind === "bg") || document.visibilityState === "hidden" ? "v0" : "v1"); } catch (e) {}
     // TRAY-1: this device runs Layout's work unseen, so the box also offers it the calls kept for a screen
     try { if (sock && sock.readyState === 1 && ((HOST.ok && HOST.kind === "bg") || deskApp())) sock.send("b1"); } catch (e) {}
+    // GATE-TRAY2 (Chris 2026-12-07): the tray host is never throttled; a window behind others or in the tray is
+    try { if (sock && sock.readyState === 1 && HOST.ok && HOST.kind === "bg") sock.send("h1"); } catch (e) {}
     // GL-6 (Chris 2026-11-21): this orOS's version, so the box asks the newest device first
     try { var av = String(root.__orosAppVersion || ""); if (sock && sock.readyState === 1 && /^\d{1,3}\.\d{2}\.\d{2}$/.test(av)) sock.send("ver:" + av); } catch (e) {}
   }
@@ -5489,6 +5511,9 @@
       var c = typeof res.c === "string" ? res.c : "";
       if (c.length > 880000) { res = { ok: false, c: "The answer is too big; ask for a shorter period or fewer apps." }; c = res.c; }
       var out = { r: q.q, ok: !!res.ok, c: c }, img = res.ok ? gateImgs(q.n, res.img, 880000 - c.length) : null;
+      var me = whoAmI();                                // GATE-WHO2: the answer names this orOS (the box adds it to a change's result)
+      if (me.dv) out.dv = me.dv;
+      out.k = me.k;
       var made = res.ok && q.n === "files_read" && Array.isArray(res.img) ? res.img.length : 0;
       if (img) out.img = img;
       // GATE-IMG2 (Chris 2026-12-05): a picture left out here is counted, so the relay says so
@@ -5537,10 +5562,20 @@
     var V = root.orosVault, wait = V && typeof V.odReady === "function" ? Promise.race([Promise.resolve().then(function () { return V.odReady(); }), new Promise(function (ok) { setTimeout(ok, 3000); })]) : Promise.resolve();
     return wait.then(null, function () {}).then(driveKnow).then(function (K) { return !K.devices.length; });
   }
+  // GATE-TRAY2 (glarolykoi-20261207-tray): a live call still running
+  // here when the box gave up on it (a window not on screen runs slowly)
+  // and queued it under the same id: the queued copy waits for this run
+  // (BUSY) instead of running again, and once it ran its outcome is kept
+  // (ranSet), so a copy that comes later is acknowledged with it, not
+  // "without details".
+  var liveBusy = {};
   function callRun(sock, q, done) {
     askLast = "";
+    var meta = q.n === "__tools" || q.n === "__flink" || q.n === "__fpre";
+    if (!meta) liveBusy[q.q] = 1;
     run(q.n, q.a).then(function (res) {
-      if (res && res.ok && q.n !== "__tools" && q.n !== "__flink" && q.n !== "__fpre") ranAdd(q.q);
+      delete liveBusy[q.q];
+      if (res && res.ok && !meta) { ranAdd(q.q); ranSet(q.q, whoTag(qOutcome(res)), 300); }
       // GX-4: what Claude just wrote or exported is in the files copy within
       // seconds, so files_link finds it (it was 60 s and more)
       if (res && res.ok && FRESH_COPY.indexOf(q.n) >= 0) fileCopySoon(3000);
@@ -5552,7 +5587,7 @@
         return;
       }
       done(res);
-    }, function () { done({ ok: false, c: "The call failed on the device." }); });
+    }, function () { delete liveBusy[q.q]; done({ ok: false, c: "The call failed on the device." }); });
   }
 
   /* ---------- API for Settings ---------- */
