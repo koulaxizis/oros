@@ -13550,8 +13550,11 @@
           var key = ui.key;
           var timer = setTimeout(function () {
             gateWait[key] = function (rep) { delete gateWait[key]; jobEnd(job, gateTake(rep, p, name)); };
-            // G-S4: Studio's stems and tomidi take minutes on the device
-            var long = p.app === "studio" && p.steps.some(function (x) { return x.op === "stems" || x.op === "tomidi"; });
+            // G-S4: Studio's stems and tomidi take minutes on the device;
+            // GATE-BIG (inbox thelakia-3 item 2): so do Studio's and Montage's
+            // export and Studio's measure (an mp3 of a long mix, a video)
+            var long = (p.app === "studio" && p.steps.some(function (x) { return x.op === "stems" || x.op === "tomidi" || x.op === "export" || x.op === "measure"; })) ||
+              (p.app === "montage" && p.steps.some(function (x) { return x.op === "export"; }));
             setTimeout(function () {
               if (!gateWait[key]) return;
               delete gateWait[key];

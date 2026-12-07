@@ -3629,31 +3629,92 @@
     }).then(function (raw) {
       return crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["decrypt"]);
     }).then(function (fk) {
-      var parts = [], head = null;
+      // GATE-BIG: an upload in parts can be up to 2 GB: the pieces join a
+      // Blob call by call (the browser may keep it on disk), and a file over
+      // UP_HASH_ONE is hashed piece by piece (sha256Stream) instead of whole
+      var parts = [], head = null, blob = null, sh = null;
+      function settle() {
+        if (!parts.length) return;
+        if (sh) parts.forEach(function (u) { sh.update(u); });
+        blob = new Blob(blob ? [blob].concat(parts) : parts);
+        parts = [];
+      }
       function more(from) {
         return devCall({ act: "up", id: p.id, tok: p.tok, up: id, from: from }).then(function (d) {
           if (!isObj(d) || !Array.isArray(d.p) || typeof d.n !== "number") throw new Error("bad answer");
           head = d;
+          if (!sh && d.s > UP_HASH_ONE) sh = sha256Stream();
           return d.p.reduce(function (ch, sealed, j) {
             return ch.then(function () {
               var x = String(sealed).split(".");
               return crypto.subtle.decrypt({ name: "AES-GCM", iv: keyBytes(x[0]), additionalData: te.encode("orOS-gate-up|" + id + "|" + (from + j)) }, fk, keyBytes(x[1] || ""));
             }).then(function (pt) { parts.push(new Uint8Array(pt)); });
           }, Promise.resolve()).then(function () {
+            settle();
             return from + d.p.length < d.n && d.p.length ? more(from + d.p.length) : null;
           });
         }, function (e) { throw new Error(e && e.code === "gone" ? "gone" : "the box did not answer"); });
       }
       return more(0).then(function () {
-        var blob = new Blob(parts, { type: upType(path) !== "application/octet-stream" ? upType(path) : upType(head.name) });
+        settle();
+        blob = new Blob(blob ? [blob] : [], { type: upType(path) !== "application/octet-stream" ? upType(path) : upType(head.name) });
         if (blob.size !== head.s) throw new Error("size");
-        return blob.arrayBuffer().then(function (buf) { return crypto.subtle.digest("SHA-256", buf); }).then(function (h) {
+        return (sh ? Promise.resolve(sh.digest()) : blob.arrayBuffer().then(function (buf) { return crypto.subtle.digest("SHA-256", buf); })).then(function (h) {
           var hex = Array.prototype.map.call(new Uint8Array(h), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
           if (hex !== head.h) throw new Error("checksum");
           return blob;
         });
       });
     });
+  }
+  // GATE-BIG: SHA-256 over many pieces without holding the whole file
+  // (WebCrypto has no streaming digest). FIPS 180-4; checked against
+  // crypto.subtle in tests/gate-big.test.js.
+  var UP_HASH_ONE = 256 * 1048576;
+  var SHA_K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
+    0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
+    0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+    0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+  function sha256Stream() {
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var W = new Int32Array(64), buf = new Uint8Array(64), bl = 0, total = 0;
+    function block(b, o) {
+      var i, t1, t2, a = H[0], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7], bb = H[1];
+      for (i = 0; i < 16; i++) W[i] = (b[o + i * 4] << 24) | (b[o + i * 4 + 1] << 16) | (b[o + i * 4 + 2] << 8) | b[o + i * 4 + 3];
+      for (i = 16; i < 64; i++) {
+        var x = W[i - 15], y = W[i - 2];
+        W[i] = (((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3)) + W[i - 16] + (((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10)) + W[i - 7] | 0;
+      }
+      for (i = 0; i < 64; i++) {
+        t1 = h + (((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7))) + ((e & f) ^ (~e & g)) + SHA_K[i] + W[i] | 0;
+        t2 = (((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))) + ((a & bb) ^ (a & c) ^ (bb & c)) | 0;
+        h = g; g = f; f = e; e = d + t1 | 0; d = c; c = bb; bb = a; a = t1 + t2 | 0;
+      }
+      H[0] = H[0] + a | 0; H[1] = H[1] + bb | 0; H[2] = H[2] + c | 0; H[3] = H[3] + d | 0;
+      H[4] = H[4] + e | 0; H[5] = H[5] + f | 0; H[6] = H[6] + g | 0; H[7] = H[7] + h | 0;
+    }
+    return {
+      update: function (u) {
+        var i = 0, n = u.length;
+        total += n;
+        if (bl) { while (bl < 64 && i < n) buf[bl++] = u[i++]; if (bl === 64) { block(buf, 0); bl = 0; } }
+        for (; i + 64 <= n; i += 64) block(u, i);
+        while (i < n) buf[bl++] = u[i++];
+      },
+      digest: function () {
+        var bits = total * 8, pad = new Uint8Array(((bl < 56 ? 56 : 120) - bl) + 8), out = new Uint8Array(32), k;
+        pad[0] = 0x80;
+        var hi = Math.floor(bits / 4294967296), lo = bits >>> 0, L = pad.length;
+        pad[L - 8] = hi >>> 24; pad[L - 7] = (hi >>> 16) & 255; pad[L - 6] = (hi >>> 8) & 255; pad[L - 5] = hi & 255;
+        pad[L - 4] = lo >>> 24; pad[L - 3] = (lo >>> 16) & 255; pad[L - 2] = (lo >>> 8) & 255; pad[L - 1] = lo & 255;
+        total -= pad.length;          // padding is not data
+        this.update(pad);
+        for (k = 0; k < 8; k++) { out[k * 4] = H[k] >>> 24; out[k * 4 + 1] = (H[k] >>> 16) & 255; out[k * 4 + 2] = (H[k] >>> 8) & 255; out[k * 4 + 3] = H[k] & 255; }
+        return out.buffer;
+      }
+    };
   }
   function upDrop(id) {
     var p = pref();
@@ -5370,7 +5431,12 @@
           return fcIdle(8000).then(function () {
             return FC.linkFile(kRaw, h, bytes, D, { gid: gid, known: FC.known(fcState().idx) });
           }).then(function (r) {
-            return { ok: true, quiet: 1, c: JSON.stringify({ p: path, s: bytes.length, h: h, c: r.links, v: h.slice(0, 16) }) };
+            // GATE-BIG: a link over 16 MB comes in parts; each part's SHA-256 goes with it
+            return pipePartHashes(bytes).then(function (ph) {
+              var o = { p: path, s: bytes.length, h: h, c: r.links, v: h.slice(0, 16) };
+              if (ph) o.ph = ph;
+              return { ok: true, quiet: 1, c: JSON.stringify(o) };
+            });
           }, function (e) { return { ok: false, quiet: 1, c: "This orOS could not make the link for \"" + CF.show(path) + "\": " + FC.linkWhy(e) + "." }; });
         });
       }, function () { return { ok: false, quiet: 1, c: "\"" + CF.show(path) + "\" could not be read on this device." }; });
@@ -5386,7 +5452,35 @@
   // checks as files_link (Files allowed, not under Sensitive work or the
   // lock, inside Claude's folders, never a secret), at most PIPE_BYTES, and
   // only the content the link was made for (its version). Not logged.
-  var PIPE_BYTES = 20 * 1048576, PIPE_CHUNK = 256 * 1024;
+  // GATE-BIG (Chris 2026-12-07 «να μη σε περιορίζει πια στο μέγεθος»): a
+  // file over PIPE_PART goes as parts of PIPE_PART, each its own one-time
+  // download that asks for { off, len } only; up to PIPE_BIG. The file read
+  // for a link is kept here for a while (PIPE_KEEP after its last use, as
+  // long as its size and time stay the same), so each part does not read
+  // and hash the whole file again. pv 2 tells the relay this orOS sends parts.
+  var PIPE_BIG = 2 * 1073741824, PIPE_PART = 16 * 1048576, PIPE_CHUNK = 256 * 1024, PIPE_KEEP = 10 * 60000;
+  var pipeKept = null, pipeKeptT = 0;
+  function pipeKeep(f) {
+    pipeKept = f;
+    clearTimeout(pipeKeptT);
+    pipeKeptT = setTimeout(function () { pipeKept = null; }, PIPE_KEEP);
+    return f;
+  }
+  function pipeStamp(path, cloud) {
+    if (cloud) return Promise.resolve("cloud");
+    return Promise.resolve(root.orosFS && typeof root.orosFS.stat === "function" ? root.orosFS.stat(path) : null)
+      .then(function (st) { return st ? st.size + ":" + (st.mtime || 0) : ""; }, function () { return ""; });
+  }
+  // the SHA-256 of each PIPE_PART of the file (only for a file in parts)
+  function pipePartHashes(bytes) {
+    if (bytes.length <= PIPE_PART) return Promise.resolve(null);
+    var out = [], chain = Promise.resolve();
+    for (var o = 0; o < bytes.length; o += PIPE_PART) (function (o) {
+      chain = chain.then(function () { return crypto.subtle.digest("SHA-256", bytes.subarray(o, Math.min(bytes.length, o + PIPE_PART))); })
+        .then(function (d) { out.push(Array.prototype.map.call(new Uint8Array(d), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("")); });
+    })(o);
+    return chain.then(function () { return out; });
+  }
   function pipeFile(a) {
     var p = pref();
     if (!p.on || !p.id || !gateKey() || !fcFilesOn(p) || strictOn() || locked() || !root.orosFS) {
@@ -5397,16 +5491,25 @@
       if (why) return { err: why };
       var V = root.orosVault, cloud = false;
       try { cloud = !!(V && typeof V.isRemoteOnly === "function" && V.isRemoteOnly(path)); } catch (e) { cloud = false; }
-      return fcBytes({ p: path, cloud: cloud ? {} : null }).then(function (bytes) {
-        if (!bytes || !bytes.length) return { err: "\"" + CF.show(path) + "\" is empty or not a file." };
-        if (bytes.length > PIPE_BYTES) return { err: "\"" + CF.show(path) + "\" is over " + (PIPE_BYTES / 1048576) + " MB; a link from orOS Gate can't carry it." };
-        return FC.sha256(bytes).then(function (h) { return { path: path, bytes: bytes, v: h.slice(0, 16) }; });
-      }, function () { return { err: "\"" + CF.show(path) + "\" could not be read on this device." }; });
+      return pipeStamp(path, cloud).then(function (stamp) {
+        if (pipeKept && pipeKept.path === path && stamp && pipeKept.stamp === stamp) return pipeKeep(pipeKept);
+        return fcBytes({ p: path, cloud: cloud ? {} : null }).then(function (bytes) {
+          if (!bytes || !bytes.length) return { err: "\"" + CF.show(path) + "\" is empty or not a file." };
+          if (bytes.length > PIPE_BIG) return { err: "\"" + CF.show(path) + "\" is over " + (PIPE_BIG / 1073741824) + " GB; a link from orOS Gate can't carry it." };
+          return Promise.all([FC.sha256(bytes), pipePartHashes(bytes)]).then(function (hs) {
+            var f = { path: path, bytes: bytes, h: hs[0], v: hs[0].slice(0, 16), ph: hs[1], stamp: stamp };
+            return stamp ? pipeKeep(f) : f;
+          });
+        }, function () { return { err: "\"" + CF.show(path) + "\" could not be read on this device." }; });
+      });
     });
   }
   function pipePre(a) {
     return pipeFile(a).then(function (f) {
-      return f.err ? { ok: false, quiet: 1, c: f.err } : { ok: true, quiet: 1, c: JSON.stringify({ p: f.path, s: f.bytes.length, v: f.v }) };
+      if (f.err) return { ok: false, quiet: 1, c: f.err };
+      var o = { p: f.path, s: f.bytes.length, v: f.v, h: f.h, pv: 2 };
+      if (f.ph) o.ph = f.ph;
+      return { ok: true, quiet: 1, c: JSON.stringify(o) };
     }, function () { return { ok: false, quiet: 1, c: "This orOS could not check the file." }; });
   }
   function pipeSend(sock, q) {
@@ -5416,10 +5519,16 @@
     pipeFile(a).then(function (f) {
       if (f.err) return fail(f.err);
       if (typeof a.v !== "string" || f.v !== a.v) return fail("The file changed after the link was made; make a new link.");
-      var head = new TextEncoder().encode(rid), off = 0, n = f.bytes.length;
+      // GATE-BIG: one part: only bytes off … off + len
+      var from = 0, n = f.bytes.length;
+      if (a.off !== undefined || a.len !== undefined) {
+        if (!(Number.isInteger(a.off) && Number.isInteger(a.len) && a.off >= 0 && a.len > 0 && a.len <= PIPE_PART && a.off + a.len <= f.bytes.length)) return fail("That part is not in the file.");
+        from = a.off; n = a.off + a.len;
+      }
+      var head = new TextEncoder().encode(rid), off = from;
       (function next() {
         if (sock.readyState !== 1) return;
-        if (off >= n) { try { sock.send(JSON.stringify({ r: rid, ok: true, end: 1, s: n })); } catch (e) {} return; }
+        if (off >= n) { try { sock.send(JSON.stringify({ r: rid, ok: true, end: 1, s: n - from })); } catch (e) {} return; }
         if (sock.bufferedAmount > 4 * PIPE_CHUNK) { setTimeout(next, 40); return; }
         var part = f.bytes.subarray(off, Math.min(n, off + PIPE_CHUNK)), buf = new Uint8Array(16 + part.length);
         buf.set(head, 0); buf.set(part, 16); off += part.length;

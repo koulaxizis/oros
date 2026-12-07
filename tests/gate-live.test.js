@@ -365,7 +365,7 @@ test("GATE-PIPE device: same checks as files_link, the version must match, binar
   const g = read("gate/gate.js");
   assert.match(g, /if \(name === "__fpre"\) return pipePre\(args\);/);
   assert.match(g, /if \(q\.n === "__fpipe"\) \{ pipeSend\(sock, q\); return; \}/);
-  assert.match(g, /var PIPE_BYTES = 20 \* 1048576, PIPE_CHUNK = 256 \* 1024;/);
+  assert.match(g, /var PIPE_BIG = 2 \* 1073741824, PIPE_PART = 16 \* 1048576, PIPE_CHUNK = 256 \* 1024/);   // GATE-BIG
   assert.match(g, /!fcFilesOn\(p\) \|\| strictOn\(\) \|\| locked\(\)/);
   assert.match(g, /CF\.reach\(path, CF\.cleanFolders\(foldersEff\(\)\)\)/);
   assert.match(g, /if \(typeof a\.v !== "string" \|\| f\.v !== a\.v\) return fail\("The file changed after the link was made; make a new link\."\);/);
