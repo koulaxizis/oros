@@ -109,15 +109,18 @@ async function binTake(w, up, from) {
 // a stand-in for NL_DB with the statements GATE-BIG runs
 function fakeD1() {
   const tot = { b: null }, rows = new Map(), S = G.UP_SQL;
-  const run = (sql, a) => {
+  let last = 0;
+  const run0 = (sql, a) => {
     if (sql === S.tot || sql === S.row || sql === S.rowExp) return { meta: { changes: 0 } };
     if (sql === S.tot1) { if (tot.b === null) tot.b = 0; return { meta: { changes: 1 } }; }
     if (sql === S.take) { if (tot.b + a[0] <= a[1]) { tot.b += a[0]; return { meta: { changes: 1 } }; } return { meta: { changes: 0 } }; }
     if (sql === S.add) { rows.set(a[0], { id: a[0], b: a[1], exp: a[2] }); return { meta: { changes: 1 } }; }
+    if (sql === S.addIf) { if (!last) return { meta: { changes: 0 } }; rows.set(a[0], { id: a[0], b: a[1], exp: a[2] }); return { meta: { changes: 1 } }; }
     if (sql === S.give) { tot.b = Math.max(0, tot.b - a[0]); return { meta: { changes: 1 } }; }
     if (sql === S.drop) { rows.delete(a[0]); return { meta: { changes: 1 } }; }
     throw new Error("sql " + sql);
   };
+  const run = (sql, a) => { const r = run0(sql, a); last = r.meta.changes; return r; };
   const st = (sql, a) => ({ sql, a, bind: (...x) => st(sql, x), run: async () => run(sql, a || []),
     first: async () => (sql === S.one ? rows.get(a[0]) || null : null),
     all: async () => ({ results: sql === S.old ? [...rows.values()].filter((r) => r.exp <= a[0]).slice(0, a[1]) : [] }) });

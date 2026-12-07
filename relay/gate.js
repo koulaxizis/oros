@@ -1925,6 +1925,8 @@ export const UP_SQL = {
   rowExp: "CREATE INDEX IF NOT EXISTS gate_up_exp ON gate_up (exp)",
   take: "UPDATE gate_up_tot SET b = b + ?1 WHERE id = 1 AND b + ?1 <= ?2",
   add: "INSERT INTO gate_up (id, b, exp) VALUES (?1, ?2, ?3)",
+  // the row only when the take above counted it (changes() is the previous statement's, in the same batch)
+  addIf: "INSERT INTO gate_up (id, b, exp) SELECT ?1, ?2, ?3 WHERE changes() = 1",
   give: "UPDATE gate_up_tot SET b = MAX(0, b - ?1) WHERE id = 1",
   one: "SELECT b FROM gate_up WHERE id = ?1",
   drop: "DELETE FROM gate_up WHERE id = ?1",
@@ -1941,14 +1943,16 @@ function upDb(env) {
   return upDbP.then(() => d);
 }
 // true when the bytes fit (and are now counted)
+// (Mail-thread nits: fails closed; the take and its row in one batch, so a
+// failed insert rolls the count back with it)
 export async function upGlobalAdd(env, id, bytes, exp) {
   const p = upDb(env);
   if (!p) return true;
-  const d = await p;
-  const r = await d.prepare(UP_SQL.take).bind(bytes, GATE_LIMITS.upGlobal).run();
-  if (!(r && r.meta && r.meta.changes)) return false;
-  await d.prepare(UP_SQL.add).bind(id, bytes, exp).run();
-  return true;
+  try {
+    const d = await p;
+    const res = await d.batch([d.prepare(UP_SQL.take).bind(bytes, GATE_LIMITS.upGlobal), d.prepare(UP_SQL.addIf).bind(id, bytes, exp)]);
+    return !!(res && res[1] && res[1].meta && res[1].meta.changes);
+  } catch (e) { return false; }
 }
 export async function upGlobalDrop(env, id) {
   const p = upDb(env);
