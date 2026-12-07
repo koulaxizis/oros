@@ -10381,9 +10381,29 @@
       reader.readAsText(file);
     });
   }
+  // SY-IMP: one notice per closed app that an import waits for; it
+  // opens the app, and the app's opening merges the import.
+  function importWaitNotes() {
+    var S = window.orosSync, N = window.orosNotifs, names;
+    if (!S || typeof S.importWaiting !== "function" || !N || typeof N.emit !== "function") return;
+    try { names = S.importWaiting(); } catch (e) { return; }
+    names.forEach(function (id) {
+      var nameKey = "app." + id, label = window.t(nameKey);
+      if (label === nameKey) label = id;
+      N.emit({
+        ns: "system",
+        key: "sync-import-" + id,
+        type: "sys",
+        title: window.t("sync.importWait.title").replace("{app}", label),
+        body: window.t("sync.importWait.body"),
+        deepLink: "system:open:" + id
+      });
+    });
+  }
   function applyBackupText(text) {
     try {
       var n = window.orosSync.importData(text);
+      importWaitNotes();    // SY-IMP: closed apps the import waits for
       // FILES-V: the backup's disk is merged into the disk here
       // (the engine no longer knows a "files-disk" slice).
       fdImportDisk(text).then(function (files) {
