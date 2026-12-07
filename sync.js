@@ -1542,7 +1542,7 @@
   var CLOUD_ID_KEY = "oros-sync-cloud-id";
   var VAULT_CLOUD_KEYS = ["oros-vault-manifest", "oros-vault-rev", "oros-vault-absent-at",
                           "oros-vault-seeded", "oros-vault-dirs-seeded", "oros-vault-conflicts", "oros-vault-sent",
-                          "oros-vault-churn"];
+                          "oros-vault-churn", "oros-vault-lm-id"];   // SY-ROOM: the id makes the IndexedDB manifest count for nothing
   var PROVIDERS = { dropbox: dropboxProvider, webdav: webdavProvider };
 
   function pickProvider() {
@@ -2459,7 +2459,7 @@
   // SY-Z: device-local copies of things on the internet, made again on
   // their next use. When a write sync needs is refused, they go first.
   // → true when something was removed.
-  var DEVICE_CACHE_KEYS = ["oros-podcasts-top", "oros-music-lyrics"];
+  var DEVICE_CACHE_KEYS = ["oros-podcasts-top", "oros-music-lyrics", "oros-cal-days"];   // SY-ROOM: + Calendar's weekly copy of days.json
   var DEVICE_CACHE_PREFIXES = ["oros-radio-cache:"];
   function freeDeviceCaches() {
     var gone = 0;
@@ -5138,6 +5138,7 @@
     carryDrop:          carryDrop,
     carryAdopt:         carryAdopt,       // SY-CA: (storageKey) the mailbox copy of an app never opened here → its key
     carrySizes:         carrySizes,
+    freeCaches:         freeDeviceCaches,   // SY-ROOM S2: the shell at 95%
     _lz:                { pack: lzPack, unpack: lzUnpack },   // tests
     // Lifecycle
     connect:            connect,

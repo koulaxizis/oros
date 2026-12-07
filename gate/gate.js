@@ -4862,7 +4862,63 @@
   }
   var HOST_TXT = "orOS runs in the background or behind the screen lock on the owner's computer, with nobody at the screen: this needs orOS open and unlocked on a screen. Nothing was done.";
   function fcDrop() { var S = root.orosSync; return S && S.gateDrop && typeof S.gateDrop.available === "function" && S.gateDrop.available() ? S.gateDrop : null; }
-  function fcState() { var o = readJSON(FC_KEY); return isObj(o) ? o : {}; }
+  // SY-ROOM (2026-12-07): the copy's state lives in memory and in
+  // IndexedDB "oros-room" (store "kv", same key), not in localStorage
+  // (170 K of the 5.24 M characters all apps share on Chris's PC, R30).
+  // An older version's copy in localStorage is read once and removed
+  // after IndexedDB took it; without IndexedDB, localStorage as before.
+  var fcMem = null, fcRoom = false, fcLoadP = null, roomP = null;
+  function roomDb() {
+    if (roomP) return roomP;
+    roomP = new Promise(function (ok) {
+      var r;
+      try { r = indexedDB.open("oros-room", 1); } catch (e) { ok(null); return; }
+      r.onupgradeneeded = function () { try { r.result.createObjectStore("kv"); } catch (e) {} };
+      r.onsuccess = function () { ok(r.result); };
+      r.onerror = r.onblocked = function () { ok(null); };
+    });
+    roomP.then(function (db) { if (!db) roomP = null; else db.onversionchange = function () { try { db.close(); } catch (e) {} roomP = null; }; });
+    return roomP;
+  }
+  function roomCall(mode, fn) {
+    return roomDb().then(function (db) {
+      if (!db) return { none: true };
+      return new Promise(function (ok) {
+        try {
+          var tx = db.transaction("kv", mode), out = {};
+          fn(tx.objectStore("kv"), out);
+          tx.oncomplete = function () { ok(out); };
+          tx.onerror = tx.onabort = function () { ok({ none: true }); };
+        } catch (e) { ok({ none: true }); }
+      });
+    });
+  }
+  function fcLoad() {
+    if (fcLoadP) return fcLoadP;
+    fcLoadP = roomCall("readonly", function (st, out) {
+      var g = st.get(FC_KEY);
+      g.onsuccess = function () { out.v = g.result; };
+    }).then(function (got) {
+      fcRoom = !got.none;
+      if (!fcRoom) return;
+      var ls = readJSON(FC_KEY);
+      if (isObj(ls)) fcSave(ls);                  // the old place moves
+      else if (isObj(got.v)) fcMem = got.v;
+    });
+    return fcLoadP;
+  }
+  function fcSave(o) {
+    if (!fcRoom) return writeJSON(FC_KEY, o);
+    fcMem = isObj(o) ? o : null;
+    roomCall("readwrite", function (st) { st.put(fcMem, FC_KEY); }).then(function (r) {
+      if (!r.none) { try { localStorage.removeItem(FC_KEY); } catch (e) {} }
+    });
+    return true;
+  }
+  function fcState() {
+    var o = fcRoom ? fcMem : readJSON(FC_KEY);
+    return isObj(o) ? o : {};
+  }
   // GQ-FC (2026-11-22: a PNG an app had just saved into Claude's folders
   // stayed "not in the copy" for files_link): a later, longer wait no
   // longer pushes back a sooner one, and a copy asked for while one runs
@@ -5162,6 +5218,7 @@
     return was !== fcSig(rows);
   }
   function fileCopy() {
+    if (!fcLoadP) return fcLoad().then(fileCopy);  // SY-ROOM: the state is read first
     var p = pref(), k = gateKey(), D = fcDrop();
     if (fcBusy) { fcAgain = true; return Promise.resolve(false); }
     if (!p.on || !k || !ws || ws.readyState !== 1 || !fcFilesOn(p) || strictOn() || !D) return Promise.resolve(false);
@@ -5274,7 +5331,7 @@
         // GATE-FAST: only files with content links are kept here; tens of
         // thousands of hash-only rows did not fit localStorage, and a failed
         // write kept a stale state (cloud entries carry their hash anyway)
-        writeJSON(FC_KEY, { at: Date.now(), c: newCache, idx: { files: files.map(function (e) { return { h: e.h, c: e.c, t: e.t }; }).filter(function (e) { return e.h && (e.c || e.t); }) }, n: Object.keys(names), up: put, used: pl.used, err: fcErr });
+        fcSave({ at: Date.now(), c: newCache, idx: { files: files.map(function (e) { return { h: e.h, c: e.c, t: e.t }; }).filter(function (e) { return e.h && (e.c || e.t); }) }, n: Object.keys(names), up: put, used: pl.used, err: fcErr });
         fcPaths(rows);
         changed();
       });
@@ -5400,6 +5457,7 @@
     ws.send(JSON.stringify({ fdrop: 1 }));
     copyLast = "";
     try { localStorage.removeItem(FC_KEY); } catch (e) {}
+    if (fcRoom) fcSave(null);
     var D = fcDrop();
     changed();
     return (D ? D.remove(p.id).catch(function () {}) : Promise.resolve()).then(function () { return { ok: true }; });
@@ -5541,7 +5599,7 @@
     // rejects with e.code "gate-off" | "offline" | "locked"
     dropCopy: function () { return dropCopyNow(); },
     // F2: the closed copy of the files: { at, used, quota, up, err } (err "scope": sign in to Dropbox again)
-    fileCopyInfo: function () { var st = fcState(); return { at: st.at || 0, used: st.used || 0, quota: (foldersRead().q || 262144000), up: st.up || 0, err: st.err || "" }; },
+    fileCopyInfo: function () { fcLoad(); var st = fcState(); return { at: st.at || 0, used: st.used || 0, quota: (foldersRead().q || 262144000), up: st.up || 0, err: st.err || "" }; },
     setQuota: function (bytes) {
       var cur = foldersRead(), q = Math.floor(+bytes || 0);
       if (!(q >= 52428800)) return false;
@@ -5801,6 +5859,7 @@
       actDrop();
       if (p.id && fcDrop()) fcDrop().remove(p.id).catch(function () {});   // F2: the closed copy's pieces
       try { localStorage.removeItem(FC_KEY); } catch (e) {}
+      if (fcRoom) fcSave(null);
       var gone = p.id && p.tok ? devCall({ act: "del", id: p.id, tok: p.tok }).catch(function () {}) : Promise.resolve();
       drop();
       return gone.then(function () {
