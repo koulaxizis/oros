@@ -241,6 +241,11 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - An automation lane that was shown in REAPER opens shown under its track here too (the `A` button is on).
 - Claude, through orOS Gate, can open a `.rpp` from an orOS Drive folder the same way, and tells you what came in differently.
 
+## The same look in REAPER
+- «orOS Studio» is a free theme for REAPER 7 with Studio's look: the same colours, flat M/S/R/FX buttons, readable contrast, and Studio's layout for the tracks, the mixer, the master and the transport at 100, 150 and 200 %. Two actions colour your tracks with Studio's 8 colours and give them Studio's layout. Install it with `install.cmd` (Windows) or `install.sh` (macOS, Linux). [Get the orOS Studio theme](https://github.com/koulaxizis/reaper/tree/master/Themes/orOS%20Studio) (theme LGPL-2.1, actions MIT).
+
+[picture reaper-theme.webp | REAPER 7 with the orOS Studio theme: dark track panel with coloured track bars, flat round buttons, the transport and the mixer below]
+
 ## The Mixer
 - [[Ctrl+M]] or the Mixer button (three sliders) opens the mixer under the tracks; `Full window` gives it the whole window. Each track has a strip: where it plays to (the master or a folder), `Folder` (other tracks can play into it), its effects (click a name to open the chain, the dot bypasses one, drag a name to move it), its sends (level, `Pre` before the fader or `Post` after it, × removes, `+ Send` adds one to any track that makes no loop), pan, width, phase (Ø), the meter (peak and average; the small light stays red after the sound went over 0 dB, click it to reset) and the fader. The master strip has its effects, `LUFS` and its fader.
 - In the mixer, [[←]] and [[→]] go to the next strip, [[M]] and [[S]] mute and solo the selected strip, [[Esc]] closes it. A double click puts a fader at 0 dB and the pan in the centre.
