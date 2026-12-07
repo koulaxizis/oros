@@ -76,6 +76,24 @@ Android's Share → orOS.
   "Fill in the payment frame" and the browser's own permission prompt
   for it fills the card in those frames (`framesInPage`, second pass
   with `allFrames`, each frame re-checks that its origin was confirmed).
+  A login fills fields inside open shadow roots too, and when the top
+  frame has none (PW-AF8, 2.4.0) it looks in the page's frames
+  (`framesInPage(true)`): only frames the login fits or that are on the
+  page's own site (`loginFrames`, `siteOf`; never across a shared host
+  such as github.io or co.uk) get it; a frame of the page's own origin
+  is filled at once, another one only after "Fill in the frame" and the
+  browser's own permission prompt for it.
+- **See and copy (PW-AF8, 2.4.0).** `⋯` on a login shows its user name,
+  the password behind `Show` and the current 2FA code, each with
+  `Copy` (textContent only, never logged). When Fill finds no fields
+  the details open by themselves. A copied password or code is emptied
+  from the clipboard 30 s later: the popup sends `pm-clip` (no text),
+  `background.js` sets alarm `pm-clip` and then writes an empty
+  clipboard (Chromium: the service worker's `navigator.clipboard` where
+  it has one, else the offscreen page `clip.html`; Firefox: its
+  background page). Lock clears it at once (`pm-clip-clear`). It
+  clears even if something else was copied since, because the add-on
+  cannot read the clipboard. A user name is a plain copy.
 - **Save a login (PW-AF3).** "Save the login from this page" (a click)
   reads the typed password and user name from the top frame of that
   tab (`pmfill.js` `readLogin`: a new-password field first; current,
@@ -101,11 +119,13 @@ Android's Share → orOS.
   IntersectionObserver v2 says nothing covers it. Locked: `Unlock`
   opens the popup (`action.openPopup`), else a hint. Never on the orOS
   address; tokens in `storage.session`, 10 minutes.
-- **Not yet:** logins inside a frame, passkeys.
+- **Not yet:** passkeys, closed shadow roots, frames inside frames.
 
 Permissions: `activeTab` and `scripting` (fill the tab you clicked
 on, only then), `storage`, `alarms` (the lock time, the 10-minute
-re-read), `contextMenus`,
+re-read, the clipboard clear), `contextMenus`, `clipboardWrite` and
+`offscreen` (Chromium only; empty the clipboard 30 s after a password
+was copied),
 host access to `https://useoros.online/*` (read the vault copy);
 optional, asked when needed: other https sites (all of them for the
 suggestions inside forms), `localhost`.

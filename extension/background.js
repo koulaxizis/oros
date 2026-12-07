@@ -251,6 +251,60 @@ api.runtime.onMessage.addListener((m, sender, reply) => {
   return false;
 });
 
+/* ---------- Passwords PW-AF8: clear a copied password ----------
+   The popup copies a password or 2FA code itself (a click), then asks
+   "pm-clip": 30 s later (alarm pm-clip, kept across a sleeping service
+   worker) the clipboard is emptied, like Passwords in orOS (PW-CLIP).
+   The add-on cannot read the clipboard, so it clears even if something
+   else was copied since; only the latest copy's time counts. Lock
+   ("pm-clip-clear") clears at once. The text never comes here.
+   Chrome/Edge/Brave: navigator.clipboard where the service worker has
+   it, else an offscreen page (clip.html, reason CLIPBOARD). Firefox:
+   the background page itself. */
+const CLIP_MS = 30000;
+async function clipArm() {
+  const at = Date.now() + CLIP_MS;
+  await api.storage.session.set({ pmClip: at }).catch(() => {});
+  api.alarms.create("pm-clip", { when: at });
+}
+function clearInDocument(doc) {
+  const on = (ev) => { ev.clipboardData.setData("text/plain", ""); ev.preventDefault(); };
+  doc.addEventListener("copy", on);
+  try { return doc.execCommand("copy"); } catch (e) { return false; } finally { doc.removeEventListener("copy", on); }
+}
+async function clipEmpty() {
+  if (typeof document !== "undefined" && document.execCommand && clearInDocument(document)) return true;
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(""); return true; }
+  } catch (e) { /* not in this service worker: the offscreen page does it */ }
+  if (!api.offscreen) return false;
+  try {
+    const open = api.runtime.getContexts ? await api.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"] }) : [];
+    if (!open.length) await api.offscreen.createDocument({ url: "clip.html", reasons: ["CLIPBOARD"], justification: "Clear a copied password from the clipboard." });
+    const r = await api.runtime.sendMessage({ t: "clip-clear", to: "offscreen" });
+    await api.offscreen.closeDocument().catch(() => {});
+    return !!(r && r.ok);
+  } catch (e) { return false; }
+}
+async function clipClear(force) {
+  const g = await api.storage.session.get("pmClip").catch(() => ({}));
+  if (!g || !g.pmClip) return;
+  if (!force && g.pmClip > Date.now() + 1000) {                 // a newer copy moved the time on
+    api.alarms.create("pm-clip", { when: g.pmClip });
+    return;
+  }
+  await api.storage.session.remove("pmClip").catch(() => {});
+  api.alarms.clear("pm-clip");
+  await clipEmpty();
+}
+if (api.alarms) api.alarms.onAlarm.addListener((a) => { if (a.name === "pm-clip") clipClear(false); });
+api.runtime.onMessage.addListener((m, sender, reply) => {
+  // only the add-on's own popup (no tab) arms or clears it
+  if (!m || (m.t !== "pm-clip" && m.t !== "pm-clip-clear") || sender.id !== api.runtime.id || sender.tab) return false;
+  (m.t === "pm-clip" ? clipArm() : clipClear(true)).then(() => reply({ ok: true }), () => reply({ ok: false }));
+  return true;
+});
+
 /* ---------- Passwords PW-AF7: suggestions inside page forms ----------
    With the add-on allowed on all https sites (one click in its window or
    options) and the option on (default), inline.js is registered on

@@ -3,7 +3,7 @@
   "name": "__MSG_extName__",
   "short_name": "orOS",
   "description": "__MSG_extDesc__",
-  "version": "2.3.1",
+  "version": "2.4.0",
   "default_locale": "en",
   "homepage_url": "https://useoros.online/",
   "icons": {
@@ -26,7 +26,9 @@
   "permissions": [
     "activeTab",
     "alarms",
+    "clipboardWrite",
     "contextMenus",
+    "offscreen",
     "scripting",
     "storage"
   ],

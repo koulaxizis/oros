@@ -62,7 +62,9 @@ test("manifest: MV3, minimal permissions, files exist", () => {
   // 2.0 (PW-AF1): scripting + alarms for Passwords; the only host is the
   // orOS address (to read the encrypted vault); never "all sites", never
   // a content script that runs by itself
-  assert.deepEqual(m.permissions.slice().sort(), ["activeTab", "alarms", "contextMenus", "scripting", "storage"]);
+  // 2.4 (PW-AF8): clipboardWrite + offscreen only to empty the clipboard
+  // 30 s after a password was copied (Firefox gets no "offscreen")
+  assert.deepEqual(m.permissions.slice().sort(), ["activeTab", "alarms", "clipboardWrite", "contextMenus", "offscreen", "scripting", "storage"]);
   assert.deepEqual(m.host_permissions, ["https://useoros.online/*"]);
   assert.equal(m.content_scripts, undefined);
   assert.ok(!JSON.stringify(m.host_permissions).includes("<all_urls>"));

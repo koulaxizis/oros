@@ -29,8 +29,13 @@ is sent with it.
   master password is never stored.
 - It fills a page only when you choose an entry in its window, and
   only with that entry. When a card number sits in a payment frame of
-  another site, it names that site and asks the browser for access to
+  another site, or a login form in a frame of another address of the
+  same site, it names that address and asks the browser for access to
   it first.
+- When you copy a password or a 2FA code from its window, it empties
+  your clipboard 30 seconds later (or at once when you press Lock). It
+  cannot read your clipboard, so it empties it even if you copied
+  something else in between. It never keeps or sends what you copied.
 - Suggestions inside forms (on once you allow the add-on on all sites;
   off in its options): a small script of the add-on runs on https
   pages. It only notices when you click into a login, card or address

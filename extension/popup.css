@@ -33,3 +33,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 [hidden] { display: none !important; }
 .newver { margin: 0; padding: 8px 12px; font-size: 13px; background: #d4af3733; border-bottom: 1px solid var(--line); }
 .newver a { color: inherit; font-weight: 700; }
+/* PW-AF8: a login's details (user name, password, 2FA code) with Copy */
+.list li:not(.none) { display: block; padding: 0; }
+.list li .line { display: flex; align-items: center; gap: 8px; padding: 6px 8px; }
+button.more { min-width: 32px; padding: 6px 8px; font-weight: 700; }
+.det { border-top: 1px solid var(--line); padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+.kv { display: flex; align-items: center; gap: 6px; }
+.kv .k { flex: 0 0 auto; font-size: 12px; opacity: 0.75; min-width: 84px; }
+.kv .v { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; user-select: all; }
+.kv button.copy { min-height: 28px; padding: 4px 10px; font-size: 12px; }

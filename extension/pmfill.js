@@ -42,6 +42,35 @@
     "com.br", "com.cy", "com.gr", "org.gr", "net.gr", "gov.gr", "edu.gr", "com.tr", "co.in", "co.kr"];
   function shared(h) { return SHARED.indexOf(h) >= 0; }
 
+  /* The site of a host for frames (PW-AF8): its last two labels, or
+     three under a shared suffix (bank.com.gr, alice.github.io). An IP
+     address or a single label is its own site. */
+  function siteOf(h) {
+    h = String(h || "").replace(/\.$/, "").toLowerCase();
+    if (!h || h.indexOf(".") < 0 || /^\d+\.\d+\.\d+\.\d+$/.test(h) || h.indexOf(":") >= 0) return h;
+    var p = h.split("."), two = p.slice(-2).join(".");
+    return shared(two) && p.length > 2 ? p.slice(-3).join(".") : two;
+  }
+
+  /* PW-AF8: the frames of the page that may get this login. A frame
+     (an https origin from framesInPage) qualifies when the login fits
+     it like a page (fits) or when it is on the same site as the page
+     the login fits, never under a shared host as a whole (alice.github.io
+     never gives a login to bob.github.io). Everything else is left out,
+     so an advert or a widget of another site never gets a password. */
+  function loginFrames(entry, page, frames) {
+    var pu = urlOf(page);
+    if (!pu || !(entry && entry.urls || []).some(function (u) { return fits(u, page); })) return [];
+    var ps = siteOf(hostOf(pu));
+    return (frames || []).filter(function (o) {
+      var fu = urlOf(o);
+      if (!fu || fu.protocol !== "https:") return false;
+      if ((entry.urls || []).some(function (u) { return fits(u, o); })) return true;
+      var fs = siteOf(hostOf(fu));
+      return !!ps && ps === fs && !shared(ps) && ps.indexOf(".") > 0;
+    });
+  }
+
   /* saved: a URL of the entry; page: the tab's URL. */
   function fits(saved, page) {
     var a = urlOf(saved), b = urlOf(page);
@@ -118,9 +147,10 @@
     if (!p || typeof p !== "object") return 0;
     /* the page must still be the one the person chose (no navigation since) */
     if (p.frames) {
-      /* the second pass into payment frames (cards only): only frames
-         the person confirmed, never the top page again */
-      if (p.kind !== "card" || window === window.top || p.frames.indexOf(location.origin) < 0) return 0;
+      /* the second pass into frames (a card's payment frame, PW-AF1, or
+         a login form in a frame, PW-AF8): only frames the person
+         confirmed, never the top page again */
+      if ((p.kind !== "card" && p.kind !== "login") || window === window.top || p.frames.indexOf(location.origin) < 0) return 0;
     } else if (p.origin && p.origin !== location.origin) return -1;
     /* label texts are matched lower-case and without accents (labelText) */
     var RX = {
@@ -168,7 +198,17 @@
     }
     var KNOWN = /^(username|email|current-password|new-password|one-time-code|cc-|given-name|additional-name|family-name|name$|tel|organization|street-address|address-|postal-code|country|bday)/;
     function tokens(el) { return String(el.getAttribute("autocomplete") || "").toLowerCase().split(/\s+/); }
-    var all = Array.prototype.slice.call(document.querySelectorAll("input, select, textarea")).filter(visible);
+    /* fields inside open shadow roots too (web components), in page order */
+    function deep(root, out) {
+      var els = root.querySelectorAll("*");
+      for (var i = 0; i < els.length && out.length < 2000; i++) {
+        var el = els[i];
+        if (el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA") out.push(el);
+        if (el.shadowRoot) deep(el.shadowRoot, out);
+      }
+      return out;
+    }
+    var all = deep(document, []).filter(visible);
     var used = [];
     function pick(key, opts) {
       opts = opts || {};
@@ -227,8 +267,8 @@
       var user = pick("user", { types: ["text", "email", "tel", ""] , acOnly: true });
       if (!user && pw) {
         /* the text field right before the password field */
-        var before = all.filter(function (el) { return TEXT.indexOf(el.type) >= 0 && el.tagName === "INPUT" &&
-          (el.compareDocumentPosition(pw) & Node.DOCUMENT_POSITION_FOLLOWING); });
+        var at = all.indexOf(pw);
+        var before = all.filter(function (el, i) { return TEXT.indexOf(el.type) >= 0 && el.tagName === "INPUT" && i < at; });
         user = pick("user", { types: ["text", "email", "tel", ""] });
         if (!user && before.length) user = before[before.length - 1];
       }
@@ -284,15 +324,17 @@
 
   /* Injected into the top page before a card fill: the https origins
      of the visible frames from other sites (payment forms such as
-     Stripe put the card number there). Only addresses, no content. */
-  function framesInPage() {
+     Stripe put the card number there). Only addresses, no content.
+     same: true (a login, PW-AF8) lists frames of the page's own origin
+     as well, since a login form may sit in one. */
+  function framesInPage(same) {
     var out = [];
     Array.prototype.forEach.call(document.querySelectorAll("iframe"), function (f) {
       var r = f.getBoundingClientRect();
       if (r.width < 20 || r.height < 10) return;
       var o;
       try { o = new URL(f.src, location.href).origin; } catch (e) { return; }
-      if (!/^https:/.test(o) || o === location.origin || out.indexOf(o) >= 0) return;
+      if (!/^https:/.test(o) || (o === location.origin && same !== true) || out.indexOf(o) >= 0) return;
       out.push(o);
     });
     return out.slice(0, 5);
@@ -324,5 +366,5 @@
              pw: String(pick.value).slice(0, 4096), title: String(document.title || "").slice(0, 200) };
   }
 
-  return { fits: fits, matches: matches, payload: payload, fillInPage: fillInPage, framesInPage: framesInPage, readLogin: readLogin, hostOf: function (s) { return hostOf(urlOf(s)); } };
+  return { fits: fits, siteOf: siteOf, loginFrames: loginFrames, matches: matches, payload: payload, fillInPage: fillInPage, framesInPage: framesInPage, readLogin: readLogin, hostOf: function (s) { return hostOf(urlOf(s)); } };
 });
