@@ -58,6 +58,7 @@
       <button type="button" id="mc-btn" class="chip" aria-haspopup="dialog" data-i18n="mc.btn">Macros</button>
       <button type="button" id="act-btn" class="chip" aria-haspopup="dialog" data-i18n="ac.btn">Actions</button>
       <button type="button" id="vw-btn" class="chip" aria-haspopup="dialog" data-i18n="vw.btn">Views</button>
+      <button type="button" id="pf-btn" class="chip" aria-haspopup="dialog" data-i18n="pf.btn">Performance</button>
       <button type="button" id="ab-btn" class="chip" aria-pressed="false" data-i18n="rf.ab" hidden>A/B ref</button>
       <label class="tp-field"><span class="tp-lbl" data-i18n="snap.lbl">Snap</span>
         <select id="snap-in"></select></label>
@@ -926,6 +927,25 @@
     </div>
   </dialog>
   <input type="color" id="track-rgb-any" class="rgb-any" tabindex="-1" aria-hidden="true">
+
+  <!-- The performance meter: measures only while open, beside the song (PERF-1) -->
+  <dialog id="pf-dlg" class="pf-dlg" aria-labelledby="pf-h">
+    <h2 id="pf-h" data-i18n="pf.title">Performance meter</h2>
+    <p class="hint small" data-i18n="pf.hint"></p>
+    <dl class="pf-stats">
+      <dt data-i18n="pf.load">Audio load</dt><dd><span id="pf-load">–</span><span class="pf-track"><span id="pf-bar" class="pf-fill"></span></span></dd>
+      <dt data-i18n="pf.worst">Worst block</dt><dd id="pf-worst">–</dd>
+      <dt data-i18n="pf.drops">Dropouts</dt><dd id="pf-drops">–</dd>
+      <dt data-i18n="pf.lat">Latency</dt><dd id="pf-lat">–</dd>
+      <dt data-i18n="pf.mem">Memory</dt><dd id="pf-mem">–</dd>
+    </dl>
+    <p id="pf-idle" class="hint small" data-i18n="pf.idle">Play the song to measure.</p>
+    <table class="pf-table"><thead><tr><th scope="col" data-i18n="pf.track">Track</th><th scope="col" data-i18n="pf.share">Load</th><th scope="col"><span class="sr-only" data-i18n="fz.freeze">Freeze</span></th></tr></thead><tbody id="pf-rows"></tbody></table>
+    <div class="dlg-actions">
+      <button type="button" id="pf-reset" class="chip" data-i18n="pf.reset">Reset</button>
+      <button type="button" id="pf-close" class="chip primary" data-i18n="btn.close">Close</button>
+    </div>
+  </dialog>
 
   <!-- The render queue: jobs kept on this device, rendered one after another (STUDIO-DAW R6) -->
   <dialog id="rq-dlg" aria-labelledby="rq-h">

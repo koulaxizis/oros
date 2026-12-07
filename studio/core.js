@@ -221,7 +221,7 @@
     projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind", "tm", "rg", "fn", "key", "ref"]),
     books: keySet(["id", "m", "name", "ch", "open", "close", "spec", "pub", "meta", "rt", "sample"]),
     tracks: keySet(["id", "m", "p", "name", "color", "vol", "pan", "mute", "solo", "ord", "fx", "inst", "smp", "auto", "br", "lv",
-                    "bus", "par", "snd", "ph", "w", "rgb", "fn"]),
+                    "bus", "par", "snd", "ph", "w", "rgb", "fn", "fz"]),
     sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn"]),
     clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
                    "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk", "sm", "ev", "ep", "sp"])
@@ -853,7 +853,7 @@
     }
     return all.filter(function (t) { return want[t.id]; }).map(function (t) {
       var o = JSON.parse(JSON.stringify(t));
-      delete o.p; delete o.m; delete o.auto; delete o.br; delete o.lv; delete o.solo;
+      delete o.p; delete o.m; delete o.auto; delete o.br; delete o.lv; delete o.solo; delete o.fz;
       return o;
     });
   }
@@ -885,7 +885,7 @@
       var x = Object.assign({}, t, { id: map[t.id], m: 0, p: pid, ord: ord + k, fx: remapFx(t.fx, map) });
       if (x.par) { if (map[x.par]) x.par = map[x.par]; else delete x.par; }
       if (Array.isArray(x.snd)) x.snd = x.snd.filter(function (q) { return q && map[q.to]; }).map(function (q) { return Object.assign({}, q, { to: map[q.to] }); });
-      delete x.auto; delete x.br; delete x.lv;
+      delete x.auto; delete x.br; delete x.lv; delete x.fz;
       var n = normTrack(x);
       if (n) out.push(n);
     });
@@ -950,7 +950,48 @@
       t.lv = { id: lv.id, name: clipLine(lv.name, 80), st: "" };
       if (typeof lv.st === "string" && PATH_RE.test(lv.st) && lv.st.indexOf("/..") < 0) t.lv.st = lv.st;
     }
+    var fz = normFz(x.fz);
+    if (fz) t.fz = fz;
     return keepExtras(t, x, KNOWN.tracks);
+  }
+  // FRZ-1: a track frozen to audio. { path (the sound on the disk, FLAC),
+  // a, b (the song time it covers), sig (freezeSig when it was made), at }.
+  // An older Studio keeps it (keepExtras) and plays the chain: the same sound.
+  var FZ_SIG_RE = /^[0-9a-f]{8}$/;
+  function normFz(z) {
+    if (!isPlain(z) || typeof z.path !== "string" || !PATH_RE.test(z.path) || z.path.indexOf("/..") >= 0 || !/\.flac$/i.test(z.path)) return null;
+    if (!isNum(z.a) || !isNum(z.b) || z.a < 0 || z.b <= z.a || z.b > MAX_SEC + 60 || typeof z.sig !== "string" || !FZ_SIG_RE.test(z.sig)) return null;
+    return { path: z.path, a: Math.round(z.a * 1e6) / 1e6, b: Math.round(z.b * 1e6) / 1e6, sig: z.sig, at: isNum(z.at) && z.at > 0 ? Math.round(z.at) : 0 };
+  }
+  // What a freeze depends on, as 8 hex digits (FNV-1a over a stable JSON
+  // without edit stamps): the track's chain, its effects' automation, its
+  // clips (with their notes and take effects), its instrument and the tempo
+  // map. Anything else (fader, pan, sends, folder) stays live.
+  function stableJson(v) {
+    if (Array.isArray(v)) return "[" + v.map(stableJson).join(",") + "]";
+    if (isPlain(v)) return "{" + Object.keys(v).filter(function (k) { return k !== "m"; }).sort().map(function (k) { return JSON.stringify(k) + ":" + stableJson(v[k]); }).join(",") + "}";
+    return JSON.stringify(v === undefined ? null : v);
+  }
+  function freezeSig(tr, clips, tempo) {
+    var lanes = (tr && tr.auto || []).filter(function (l) { return !!laneFx(l.k); });
+    var cl = (clips || []).filter(function (c) { return c && c.t === tr.id && !c.mu; }).slice().sort(function (p, q) { return p.id < q.id ? -1 : p.id > q.id ? 1 : 0; });
+    var s = stableJson({ fx: tr.fx || [], auto: lanes, inst: tr.inst || "", smp: tr.smp || "", clips: cl, tempo: tempo || null }), h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return ("0000000" + h.toString(16)).slice(-8);
+  }
+  // Why a track cannot be frozen ("" = it can): a folder, a live Bridge
+  // slot (orOS Bridge has its own freeze), a sidechain in or out, nothing
+  // in its chain, no clips
+  function freezeBlock(tracks, tr, clips) {
+    if (!tr) return "none";
+    if (tr.bus === 1) return "folder";
+    if (bridgeSlot(tr.fx)) return "bridge";
+    var on = (tr.fx || []).filter(function (x) { return x.on; });
+    if (!on.length) return "nofx";
+    if (on.some(function (x) { return x.sc; })) return "keyed";
+    if ((tracks || []).some(function (o) { return o.id !== tr.id && (o.fx || []).some(function (x) { return x.on && x.sc === tr.id; }); })) return "keys";
+    if (!(clips || []).some(function (c) { return c.t === tr.id && !c.mu; })) return "empty";
+    return "";
   }
   // A source's licence card; null when there is none.
   function normLic(x) {
@@ -2563,6 +2604,7 @@
   }
 
   var api = {
+    normFz: normFz, freezeSig: freezeSig, freezeBlock: freezeBlock,
     DATA_VER: DATA_VER, MAX_PROJECTS: MAX_PROJECTS, MAX_CHAPTERS: MAX_CHAPTERS, MAX_BOOKS: MAX_BOOKS,
     normBook: normBook, bookParts: bookParts, books: books, songCount: songCount, chapterCount: chapterCount,
     normRef: normRef, refGainDb: refGainDb, tonalBalance: tonalBalance, refAt: refAt,
