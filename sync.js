@@ -154,6 +154,7 @@
   var SLICES_KEY      = "oros-slices";       // persisted registry: name -> storageKey
   var CARRY_KEY       = "oros-remote-carry"; // mailbox: name -> data (unknown + parked-remote slices)
   var MERGE_REG_KEY   = "oros-slices-merge"; // SY-D3: name -> 1 for apps whose LIVE registration brought a mergeFn
+  var IMPORT_KEY      = "oros-import-carry"; // SY-IMP: name -> [imported data] waiting for the app's own merge
   var DEFER_KEY       = "oros-sync-deferred"; // SY-D3: name -> 1 while a closed app's conflict waits for its live merge
 
   // SY-R (FILES-V): slices that no longer travel in the blob.
@@ -2666,6 +2667,26 @@
   // copy back on this device, "device" uploads what this device holds.
   var holdListeners = [];
   var holdApplying = false;     // importData: the person's own file is not held back
+  // SY-IMP (2026-12-07) — AN IMPORTED FILE IS THE PERSON'S OWN WORK.
+  // Chris imported his rescued calendar with Calendar closed: the
+  // closed-app proxy took the file wholesale (what the app held since
+  // was replaced) and the engine recorded it as the synced baseline,
+  // so the next sync (pull first) took the older cloud copy for the
+  // newer one and put it back. Now, while an import is applied:
+  //   · a closed app that merges when open (MERGE_REG_KEY) keeps its
+  //     data; the file waits in IMPORT_KEY (never touched by a pull)
+  //     and the app's own merge joins it when it opens here;
+  //   · no baseline is recorded for what the import changed, so the
+  //     next sync uploads it instead of undoing it.
+  var importApplying = false;
+  function readImports() {
+    try { var v = JSON.parse(localStorage.getItem(IMPORT_KEY) || "null"); return (v && typeof v === "object") ? v : {}; }
+    catch (e) { return {}; }
+  }
+  function writeImports(v) {
+    if (!Object.keys(v).length) { try { localStorage.removeItem(IMPORT_KEY); } catch (e) {} return; }
+    localStorage.setItem(IMPORT_KEY, JSON.stringify(v));   // throws on a full store: the import then fails loudly
+  }
   function readHeld() { return readJson(HELD_KEY) || {}; }
   function isHeld(name) { return name !== "shell" && !!readHeld()[name]; }
   function noteSyncedSize(name, n) {
@@ -3096,6 +3117,31 @@
       }
     }
 
+    // SY-IMP: an import that waited for this app is merged now, with
+    // the app's own merge, and goes up with the next push (no baseline:
+    // it is this device's work). A held app keeps it waiting.
+    var imps = heldNow ? null : readImports();
+    if (imps && Array.isArray(imps[name]) && slices[name].merge) {
+      try {
+        var cur = slices[name].get();
+        var out = cur;
+        imps[name].forEach(function (d) {
+          if (d === null || d === undefined) return;
+          out = (out === null || out === undefined) ? d
+            : slices[name].merge(JSON.parse(JSON.stringify(out)), JSON.parse(JSON.stringify(d)));
+        });
+        if (out !== null && out !== undefined && JSON.stringify(out) !== JSON.stringify(cur)) {
+          slices[name].set(out, { merged: true });
+          markDirty();
+        }
+        delete imps[name];
+        writeImports(imps);
+      } catch (eImp) {
+        // Merge or store failed: the import keeps waiting for the next opening.
+        try { console.error("[orOS sync] SY-IMP: waiting import for \"" + name + "\" not merged yet:", eImp); } catch (e2) {}
+      }
+    }
+
     // v0.7.1b: an app just OPENED — pull immediately so the freshly
     // registered (merge-capable) slice catches up what happened
     // elsewhere while it was closed. Without this, device B only
@@ -3375,7 +3421,7 @@
         try {
           setFreeing("shell", rs.data, { merged: !!slices.shell.merge });
           settleApplied("shell", rs, payload.shell);
-          if (rs.baselineCandidate !== null) recordBaseline("shell", rs.baselineCandidate);
+          if (rs.baselineCandidate !== null && !importApplying) recordBaseline("shell", rs.baselineCandidate);   // SY-IMP
           applied++;
         } catch (e) { failed.push("shell"); }
       } else if (rs.baselineCandidate !== null) {
@@ -3392,13 +3438,23 @@
         var data = payload.apps[name];
         if (data === null || data === undefined) return;
         if (RETIRED_SLICES[name]) return;   // SY-R: neither applied nor carried
+        if (slices[name] && importApplying && !slices[name].live && flagHas(MERGE_REG_KEY, name)) {
+          // SY-IMP: waits for the app's own merge (see importApplying).
+          try {
+            var imps = readImports();
+            imps[name] = (Array.isArray(imps[name]) ? imps[name] : []).concat([data]);
+            writeImports(imps);
+            applied++;
+          } catch (e) { failed.push(name); }
+          return;
+        }
         if (slices[name]) {
           var ra = applySlice(name, data);
           if (ra.changed) {
             try {
               setFreeing(name, ra.data, { merged: !!slices[name].merge });
               settleApplied(name, ra, data);
-              if (ra.baselineCandidate !== null) recordBaseline(name, ra.baselineCandidate);
+              if (ra.baselineCandidate !== null && !importApplying) recordBaseline(name, ra.baselineCandidate);   // SY-IMP
               applied++;
             } catch (e) { failed.push(name); }
           } else if (ra.baselineCandidate !== null) {
@@ -5143,8 +5199,9 @@
         throw new Error("bad backup file");
       }
       holdApplying = true;                  // SY-HOLD: the person's own file still lands
+      importApplying = true;                // SY-IMP
       var applied;
-      try { applied = applyPayload(payload); } finally { holdApplying = false; }
+      try { applied = applyPayload(payload); } finally { holdApplying = false; importApplying = false; }
       markDirty();   // imported result must reach the cloud
       return applied;
     },
@@ -5168,6 +5225,7 @@
 
     // App integration
     registerSlice:     registerSlice,    // (name, get, set, storageKey?, merge?)
+    importWaiting:     function () { return Object.keys(readImports()).sort(); },   // SY-IMP: apps an import waits for
     markDirty:         markDirty,        // apps call this on data change
     adoptKey:          adoptKey,         // SY-AD: (storageKey) data written for an app not opened here
     getIntervalMinutes: getIntervalMinutes,

@@ -1135,6 +1135,8 @@ orosPack("de", "shell", {
  "sync.pass.show": "Passphrase anzeigen",
  "sync.pending.body": "Öffne die App, um sie mit deinen anderen Geräten zusammenzuführen.",
  "sync.pending.title": "{app}: Änderungen warten auf diesem Gerät",
+ "sync.importWait.title": "{app}: öffne die App, um den Import abzuschließen",
+ "sync.importWait.body": "Die importierten Daten bleiben erhalten und werden mit dem Inhalt der App zusammengeführt, sobald du sie öffnest.",
  "sync.pull": "Aus der Cloud holen",
  "sync.push": "In die Cloud senden",
  "sync.pwfix.err": "Falsche Passphrase – versuch es erneut",

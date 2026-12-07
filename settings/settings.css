@@ -269,6 +269,8 @@ button:focus-visible, select:focus-visible, input:focus-visible, .page-title:foc
 .row-ctl > .btn + .btn { margin-left: 8px; }
 a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items: center; }
 .row > .folder, .row > .actions, .row > .hint.warn, .row > .seg { grid-column: 1 / -1; }
+/* A warning under a row never shares the hint's grid row (they were drawn over each other: Backup folder, 2026-12-07). */
+.row > .hint.warn { grid-row: auto; }
 .row > .pass { grid-column: 1 / -1; }   /* A43: old passphrase of a cloud backup */
 
 .scope {
