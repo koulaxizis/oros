@@ -1632,7 +1632,7 @@ orosPack("de", "studio", {
  "bl.failed": "{name} antwortet nicht mehr. Der Song läuft ohne es weiter; drücke erneut Abspielen, um es noch einmal zu versuchen.",
  "bl.pair": "Kopple zuerst orOS Bridge (⋮ einer Spur › Plugin auf diesem Computer): {name} wird bis dahin übersprungen.",
  "bl.off": "orOS Bridge läuft nicht auf diesem Computer: {name} wird übersprungen.",
- "bl.offExport": "orOS Bridge läuft nicht: Der Export überspringt die Plugins dieses Computers.",
+ "bl.offExport": "orOS Bridge läuft nicht: Der Export überspringt die Plugins dieses Computers.", "bl.failExport": "Ein Plugin dieses Computers konnte nicht rendern ({name}): Der Export geht ohne es weiter.",
  "bl.preparing": "Die Plugins dieses Computers werden vorbereitet…",
  "br.live": "Zu den Effekten hinzufügen (live)",
  "fx.brCat": "orOS Bridge",

@@ -87,7 +87,7 @@ test("wiring: the grid, the click and the ruler use the map; stems render dry or
   assert.match(st, /var n = dry \? null : FX\.insert\(a, "master", proj\.fx, to, offline, null, extra\);/);
   assert.match(st, /function dryFx\(list\) \{ var x = FX\.instrumentOf\(list\); return x \? list\.slice\(0, list\.indexOf\(x\) \+ 1\) : \[\]; \}/);
   assert.match(st, /renderMix\(r, rate, id, dry\)/);
-  assert.match(read("studio/assist.js"), /H\.exportAs\(st\.fmt, st\)\.then\(function \(x\) \{ return Array\.isArray\(x\) \? x : x \? \[x\] : \[\]; \}\)/);
+  assert.match(read("studio/assist.js"), /H\.exportAs\(st\.fmt, st\)\.then\(function \(x\) \{ return Array\.isArray\(x\) && x\.length \? x : x && !Array\.isArray\(x\) \? \[x\] : why\(\); \}\)/);
   assert.match(css, /background:\n    var\(--grid, repeating-linear-gradient/);
   ["tc-btn", "tc-dlg", "tc-list", "tc-add", "rg-list", "rg-add", "export-stems", "sx-dlg", "sx-list", "sx-fx", "sx-go"].forEach(id =>
     assert.strictEqual(html.split('id="' + id + '"').length - 1, 1, id));
