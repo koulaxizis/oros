@@ -125,7 +125,7 @@ test("E6 edition: list, set, a new one, remove; read back as Export › Editions
 });
 
 test("E6 export_pdf: pdfx1a, package and an edition; the report keeps the edition, ISBN and the package's files", () => {
-  assert.deepEqual(C.PDF_PRESETS, ["print", "screen", "pdfx4", "pdfx1a", "package"]);
+  assert.deepEqual(C.PDF_PRESETS, ["print", "screen", "web", "pdfx4", "pdfx1a", "package"]);   // LY-WEB adds web
   assert.equal(C.normPdf({ document: "Βυθός", preset: "pdfx1a" }).preset, "pdfx1a");
   const e = C.normPdf({ document: "Βυθός", edition: "ebook" });
   assert.deepEqual([e.ok, e.edition], [true, "ebook"]);

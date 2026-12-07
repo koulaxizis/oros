@@ -2077,7 +2077,7 @@
       function pdfOpts(pages) {
         var web = expPrefs.q === "web", po = LY.io.picOut(null, expPrefs.q === "screen" || web ? expPrefs.q : "print", { ppi: expPrefs.ppi, jq: expPrefs.jq });
         return { pages: pages, spreads: !!(expPrefs.spreads && doc.setup.facing), bleed: !web && !!expPrefs.bleed, marks: !web && !!expPrefs.marks, ppi: po.ppi, jq: po.jq, jpg: po.screen, creep: web ? 0 : (expPrefs.creep || 0) * 72 / 25.4,
-                 pdfx: expPrefs.q === "x4", x1a: expPrefs.q === "x1a", cmyk: expPrefs.q === "x4" && !!expPrefs.cmyk, impose: web ? null : impOf(expPrefs.imp), tagged: !!expPrefs.tag,
+                 pdfx: expPrefs.q === "x4", x1a: expPrefs.q === "x1a", cmyk: expPrefs.q === "x4" && !!expPrefs.cmyk, impose: impOf(expPrefs.imp), tagged: !!expPrefs.tag,
                  web: web, max: web && expPrefs.webMax ? expPrefs.webMax * 1048576 : 0, plain: web, rgb: web };
       }
       var act = el("div", "dlg-actions");

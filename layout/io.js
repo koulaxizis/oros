@@ -199,7 +199,7 @@
   // e-book's); an edition's or the request's own ppi and quality win.
   LY.PPI_STEPS = [72, 96, 120, 150, 200, 300];
   LY.JQ_STEPS = [60, 75, 85, 95];
-  // LY-WEB (Chris 2026-12-07 «Ναι, με στόχο μεγέθους»): the web PDF, a
+  // LY-WEB (Chris 2026-12-07, a web preset with a target size): the web PDF, a
   // screen PDF made for a page or an e-mail (96 ppi at 60, the title
   // its only detail). With a target size it is made again one step
   // lower each time until it fits (WEB_STEPS, best first).
@@ -696,7 +696,7 @@
     var bad = 0, x1a = !!(opts && opts.x1a), x4 = !!(opts && opts.pdfx) || x1a, name = fileName(doc, x1a ? " (PDF-X-1a).pdf" : x4 ? " (PDF-X-4).pdf" : ".pdf");
     // imposition (LY-W10): the pages as they are, then on the sheets
     // (marks and creep are the sheets' then, not the pages')
-    var imp = opts && opts.impose && opts.impose.kind ? opts.impose : null;
+    var imp = opts && opts.impose && opts.impose.kind && !opts.web ? opts.impose : null;   // a web PDF is never imposed (LY-WEB)
     if (imp) name = name.replace(/\.pdf$/, " - " + t("imp.file." + imp.kind) + ".pdf");
     var bopts = imp ? Object.assign({}, opts, { marks: false, creep: 0, spreads: false }) : opts;
     // tags (LY-N6) do not survive imposition, and PDF/X-1a is PDF 1.4
