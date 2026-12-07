@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.03.00
+- **More room for your apps on this device.** Bookmarks now keep their data in the browser's database instead of the small shared storage that every orOS app saves into, so the other apps have room to save again. Nothing changes in how you use them, and nothing is lost: the data moves by itself the first time you open orOS. Settings › Device still lists Bookmarks under Space per app. Notes, Kanban, CRM, Contacts and Passwords follow in the next versions.
+
 ## Version 10.02.00
 - **Folders and sets in Layout.** Put your documents in folders (`Move to a folder…` on a card's menu; a / makes a folder inside a folder). The documents of one book show together as a set, each with its role: body, cover or spread, e-book layout. Layout finds most sets itself, `Add to a set…` joins any other, and moving one document moves its whole set. Claude can sort them for you too.
 
