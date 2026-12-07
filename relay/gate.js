@@ -919,11 +919,11 @@ export function aiCall(p) {
   const a = p.arguments && typeof p.arguments === "object" && !Array.isArray(p.arguments) ? p.arguments : {};
   const path = typeof a.path === "string" ? a.path.trim() : "", low = path.toLowerCase();
   const badPath = (x) => x.split("/").some((y) => y === "." || y === ".." || y.charAt(0) === ".") || /[\\\u0000-\u001f\u007f]/.test(x);
-  if (!path || path.length > 500 || path.indexOf("/internal/") !== 0 || !AUDIO_EXT.some((e) => low.endsWith(e)) || badPath(path)) {
+  if (!path || path.length > 500 || path.indexOf("/internal/") !== 0 || !AUDIO_EXT.some((e) => low.endsWith(e)) || badPath(path) || IMG_NEVER_RE.test(path)) {
     return { err: p.name + " needs path: an audio file's /internal/ path in Claude's folders on the orOS disk (" + AUDIO_EXT.join(" ") + "; files_list gives it). Nothing was started." };
   }
   let out = a.out === undefined ? path.slice(0, path.lastIndexOf("/")) : a.out;
-  if (typeof out !== "string" || !out.trim() || out.length > 1000 || /^local:/i.test(out.trim()) || badPath(out.trim())) return { err: p.name + "'s out must be a folder of Claude's folders on the orOS disk. Nothing was started." };
+  if (typeof out !== "string" || !out.trim() || out.length > 1000 || /^local:/i.test(out.trim()) || badPath(out.trim()) || IMG_NEVER_RE.test(out.trim())) return { err: p.name + "'s out must be a folder of Claude's folders on the orOS disk. Nothing was started." };
   const step = { op: op, from: path, out: out.trim() };
   if (op === "stems") {
     if (a.parts !== undefined && a.parts !== 4 && a.parts !== 2) return { err: "studio_stems' parts must be 4 or 2. Nothing was started." };
@@ -2527,6 +2527,7 @@ export function queueFor(q, now, ver, th) {
 // The orOS a queued change needs at least (verNum), 0 = any.
 const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
+export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (set at stamp)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
 // KB-PREF: every p- ref in a Kanban call's arguments (board, column, after, card)
 export function kbRefsIn(v, out) {
@@ -2544,6 +2545,8 @@ export function minVer(name, args) {
     const app = typeof args.app === "string" ? args.app.toLowerCase() : "";
     if (app === "mockups") return 84600;
     if (app === "photolab" && Array.isArray(args.steps) && args.steps.some((x) => x && PL_AI_OPS.indexOf(x.op) >= 0)) return 84600;
+    // G-S4: an older orOS refuses these ops, so a queued job waits for one that knows them
+    if (app === "studio" && Array.isArray(args.steps) && args.steps.some((x) => x && (x.op === "stems" || x.op === "tomidi"))) return STUDIO_AI_MV;
   }
   // TS-GATE (8.55.00): a Timesheet project; an older orOS does not know the kind
   if (name === "create_items" && args && typeof args === "object" && String(args.app || "").toLowerCase() === "timesheet_project") return 85500;

@@ -48,11 +48,14 @@ test("the relay runs studio_stems / studio_to_midi as edit_in_app (screen, switc
   assert.deepEqual(R.aiCall({ name: "studio_to_midi", arguments: { path: "/internal/a.wav", polyphonic: false, sensitivity: 4, quantize: 16, bpm: 96, out: "Claude/M" } }).arguments.steps,
     [{ op: "tomidi", from: "/internal/a.wav", out: "Claude/M", chords: "off", sens: 4, quant: 16, bpm: 96 }]);
   assert.equal(R.aiCall({ name: "studio_stems", arguments: { path: "/internal/a.wav", parts: 2 } }).arguments.steps[0].pieces, 2);
-  [{ path: "/internal/../a.wav" }, { path: "/internal/a.txt" }, { path: "a.wav" }, { path: "/internal/a.wav", parts: 3 }, { path: "/internal/a.wav", out: "local:pc/x" }].forEach((a) =>
+  [{ path: "/internal/../a.wav" }, { path: "/internal/a.txt" }, { path: "a.wav" }, { path: "/internal/a.wav", parts: 3 }, { path: "/internal/a.wav", out: "local:pc/x" }, { path: "/internal/Mail/a.wav" }, { path: "/internal/a.wav", out: "Passwords/x" }, { path: "/internal/a.wav", out: "/internal/assistant" }].forEach((a) =>
     assert.match(R.aiCall({ name: "studio_stems", arguments: a }).err, /Nothing was started/, JSON.stringify(a)));
   [{ sensitivity: 9 }, { quantize: 4 }, { bpm: 10 }, { polyphonic: "no" }].forEach((x) =>
     assert.match(R.aiCall({ name: "studio_to_midi", arguments: Object.assign({ path: "/internal/a.wav" }, x) }).err, /Nothing was started/, JSON.stringify(x)));
   assert.equal(R.aiCall({ name: "studio_import", arguments: {} }), null);
+  // relay owner: a queued job waits for an orOS that knows the steps
+  assert.equal(R.minVer("edit_in_app", R.aiCall({ name: "studio_stems", arguments: { path: "/internal/a.wav" } }).arguments), R.STUDIO_AI_MV);
+  assert.equal(R.minVer("edit_in_app", { app: "studio", steps: [{ op: "create" }] }), 0);
   // every call the relay makes is one Studio accepts
   const st = R.aiCall({ name: "studio_to_midi", arguments: { path: "/internal/Claude/a.wav", polyphonic: false, quantize: 8, bpm: 100 } }).arguments.steps;
   assert.ok(K.check(st).ok);
