@@ -186,7 +186,7 @@
       "exp.spreads": "Spreads", "exp.bleed": "Include bleed", "exp.marks": "Crop marks",
       "out.title": "Editions", "out.go": "Export", "out.edit": "Edit editions…", "out.editTitle": "Editions of this document", "out.k.print": "Print PDF", "out.k.ebook": "E-book PDF", "out.k.epub": "EPUB", "out.pages": "{n} pages", "out.noIsbn": "no ISBN for this format in Publishing", "out.withCover": "with the cover", "out.pubOf": "ISBNs and prices come from the Publishing title “{t}”.", "out.noPub": "Link this document to a Publishing title (Document setup) and each edition takes its own ISBN.", "out.name": "Name", "out.kind": "Form", "out.fmt": "Publishing format", "out.fmtAuto": "Automatic", "out.fmtK.pb": "Paperback", "out.fmtK.hb": "Hardback", "out.fmtK.eb": "E-book", "out.fmtK.ab": "Audiobook", "out.fmtK.ot": "Other", "out.blank": "Leave out empty pages", "out.toc": "Leave out the contents pages", "out.drop": "Pages to leave out", "out.cover": "Cover (first page)", "out.coverNone": "None", "out.coverHint": "Make one with New document › Book cover; its front becomes the e-book's first page.", "out.remove": "Remove", "out.add": "Add an edition", "out.reset": "Defaults", "out.noPages": "No pages are left for this edition.", "out.doneIsbn": "Exported with ISBN {isbn}", "new.lang": "Language of the text", "new.langAuto": "Not set", "new.pub": "Publishing title", "new.pubNone": "None", "new.pubGone": "(a title that is no longer there)", "sty.lvl": "Heading level (e-book contents)", "sty.lvlAuto": "Automatic ({n})", "sty.lvl0": "Not a heading", "sty.lvlN": "Level {n}", "props.alt": "Description (alt text)", "props.altAuto": "Describe automatically", "props.altFail": "The description could not be made.", "props.altEg": "What the picture shows, for readers who cannot see it", "props.deco": "Decorative (no description needed)",
       "more.epubCheck": "Check an EPUB…", "ep.fonts": "Fonts inside the book", "ep.fx": "Layout", "ep.fx0": "Reflowable (text the reader can resize)", "ep.fx1": "Fixed: pages as in print, text as text", "ep.fx2": "Fixed: pages as pictures", "ep.fx1s": "fixed layout", "ep.fx2s": "fixed layout, page pictures", "ep.sumFx": "{p} pages, {h} headings, {i} pictures", "ep.rotated": "{n} rotated text frames stay part of the page picture", "ep.fixedNote": "Fixed layout: readers show each page as in print; good for picture books and comics, less so for novels", "ep.pageList": "Print page numbers (page-list)", "ep.noFonts": "without fonts (the reader's own)", "ep.fail": "The EPUB could not be made.", "ep.noDisk": "The orOS disk is not reachable from here.", "ep.savedAt": "Saved as {path}", "ep.tooBig": "That file is too large to check (300 MB at most).", "ep.title": "EPUB", "ep.working": "Making the EPUB…", "ep.checkTitle": "Check of {name}", "ep.errors": "{n} problems: e-book stores would refuse this file.", "ep.okWarn": "No errors, {n} things to look at.", "ep.okWarn1": "No errors, 1 thing to look at.", "ep.errors1": "1 problem: e-book stores would refuse this file.", "ep.s.badIsbn": "The e-book ISBN in Publishing has a wrong check digit: fix it there", "ep.ok": "No errors or warnings.", "ep.orosCheck": "This is orOS's own check of the rules most often broken, not the official EPUBCheck.", "ep.sum": "{c} chapters, {h} headings, {i} pictures, {p} print pages", "ep.noIsbn": "no e-book ISBN (a stable id instead)", "ep.noAlt": "Picture on page {n} has no description (alt text)", "ep.overset": "{n} paragraphs left out: they do not fit their frames in print either", "ep.shapes": "{n} shapes and lines left out (they are decoration in print)", "ep.fontMissing": "{name}: not inside (the font file is not on this device)", "ep.fontObf": "{name}: inside, obfuscated (your own font, not an open licence)", "ep.store": "What e-book stores usually ask for", "ep.s.cover": "Cover picture", "ep.s.coverSmall": "Cover picture smaller than 1600 px high", "ep.s.noCover": "No cover: pick a Book cover in Edit editions, or add a cover in Publishing", "ep.s.isbn": "E-book ISBN", "ep.s.noIsbn": "No e-book ISBN: give the e-book format one in Publishing", "ep.s.toc": "Contents from the headings", "ep.s.noToc": "No headings: set a heading level on the chapter style", "ep.s.lang": "Language: {l}", "ep.s.noLang": "No language: set it in Document setup", "ep.s.a11y": "Every picture has a description or is decorative", "ep.s.noA11y": "{n} pictures without a description", "ep.s.meta": "Title, people and description from Publishing", "ep.s.metaPart": "Publishing has no people or description for this title", "ep.s.noPub": "Not linked to a Publishing title (Document setup)", "ep.preview": "Preview in Library", "ep.markPub": "Mark ready in Publishing", "ep.save": "Save EPUB", "ep.noPub": "Publishing could not be opened from here.", "ep.noDoc": "No Layout document is linked to this title yet: link one in Document setup › Publishing title.", "ep.c.zip": "Not a ZIP file", "ep.c.mime": "The mimetype file must come first, uncompressed", "ep.c.container": "META-INF/container.xml is missing or names no package file", "ep.c.opf": "The package file cannot be read", "ep.c.xml": "Not well-formed XML", "ep.c.meta-title": "No title", "ep.c.meta-lang": "No language", "ep.c.meta-id": "No unique identifier", "ep.c.meta-mod": "No valid last-modified date (dcterms:modified)", "ep.c.isbn": "The ISBN's check digit is wrong", "ep.c.man-id": "A file id is missing or used twice", "ep.c.man-missing": "A listed file is missing", "ep.c.man-type": "Wrong file type in the list", "ep.c.man-extra": "A file that is not listed", "ep.c.spine": "The reading order names a file that is not listed", "ep.c.spine-type": "The reading order holds a file that is not a page", "ep.c.nav": "There must be exactly one navigation file", "ep.c.nav-toc": "The navigation has no contents", "ep.c.cover": "More than one cover picture, or a cover that is not a picture", "ep.c.link": "A link goes to a file that is not in the book", "ep.c.frag": "A link goes to a place that is not there", "ep.c.id-dup": "The same id twice in a page", "ep.c.svg-prop": "A page with SVG must say so (svg property)", "ep.c.remote": "A file from the internet (books must carry their files)", "ep.c.script": "A page with a script must say so (scripted)", "ep.c.fxl-vp": "A fixed-layout page has no viewport size", "ep.c.enc": "encryption.xml names a file that is not there", "ep.c.no-cover": "No cover picture", "ep.c.no-alt": "A picture without a description", "ep.c.big-file": "A page over 300 KB (split the chapter)", "ep.c.big-img": "A picture over 4 megapixels", "ep.c.big-book": "The book is over 100 MB", "ep.c.no-a11y": "No accessibility metadata",
-      "exp.quality": "Images", "exp.web": "Web (small file)", "exp.webMax": "At most", "exp.webAny": "No limit (96 ppi, quality 60)", "exp.webHint": "For a web page or an e-mail: screen colours, no bleed or marks, the title its only detail. With a size, the pictures go lower one step at a time until the file fits.", "exp.webFit": "The PDF is {mb} MB (pictures at {ppi} ppi).", "exp.webBig": "Even at the lowest step the PDF is {mb} MB ({ppi} ppi): leave some pages out or use fewer pictures.", "out.ppi": "Picture resolution", "out.ppiAuto": "As the kind has it ({n} ppi)", "out.ppiAuto2": "As the images choice has it", "out.jq": "JPEG quality", "out.jqAuto": "As the kind has it ({n})", "out.jqAuto2": "As the images choice has it", "exp.print": "Print (300 ppi)", "exp.screen": "Screen (150 ppi)",
+      "exp.quality": "Images", "fold.where": "Folders", "fold.up": "Up a folder", "fold.top": "Layout", "fold.move": "Move to a folder…", "fold.moveSet": "Move the set to a folder…", "fold.new": "New folder…", "fold.newTitle": "Folder name (a / makes a folder inside)", "home.docs1": "1 document", "home.docs": "{n} documents", "set.count": "a set of {n}", "set.role.body": "Body", "set.role.cover": "Cover / spread", "set.role.alternate": "Other layout (e-book)", "set.add": "Add to a set…", "set.leave": "Leave the set", "set.of": "The set of {name}", "set.none": "No other documents", "exp.web": "Web (small file)", "exp.webMax": "At most", "exp.webAny": "No limit (96 ppi, quality 60)", "exp.webHint": "For a web page or an e-mail: screen colours, no bleed or marks, the title its only detail. With a size, the pictures go lower one step at a time until the file fits.", "exp.webFit": "The PDF is {mb} MB (pictures at {ppi} ppi).", "exp.webBig": "Even at the lowest step the PDF is {mb} MB ({ppi} ppi): leave some pages out or use fewer pictures.", "out.ppi": "Picture resolution", "out.ppiAuto": "As the kind has it ({n} ppi)", "out.ppiAuto2": "As the images choice has it", "out.jq": "JPEG quality", "out.jqAuto": "As the kind has it ({n})", "out.jqAuto2": "As the images choice has it", "exp.print": "Print (300 ppi)", "exp.screen": "Screen (150 ppi)",
       "exp.go": "Export PDF", "exp.send": "Send the PDF to an app…", "exp.sentAt": "PDF saved in Files › {path}", "exp.working": "Building the PDF…", "exp.done": "PDF saved", "exp.fail": "The PDF could not be built.",
       "exp.badRange": "That page range is not valid.", "exp.pkgDone": "Package saved", "exp.pkgNote": "One file with the document and its images, to back up or open on another device.",
       "imp.done": "Document opened", "imp.file": "Files (.oroslayout or a .zip of them, .sla with its pictures and PDF, .idml, .pdf, .svg)…", "imp.disk": "A folder in Files (all its packages)…", "imp.diskTitle": "Open a folder from Files", "imp.diskUp": "Up", "imp.diskGo": "Open", "imp.diskLooking": "Looking for documents…", "imp.diskFound": "Documents (.oroslayout) here and in the folders inside: {n}", "imp.diskNone": "No documents (.oroslayout) here or in the folders inside.", "imp.manyWorking": "Opening the documents…", "imp.many": "Documents opened: {n}", "imp.manyBad": "Documents opened: {n}. Files that could not be opened: {bad}", "imp.full": "Storage is full. Documents opened: {n}; the rest did not fit. Delete documents you no longer need, then open the rest.", "imp.folder": "A folder: unzipped package or Scribus output…", "imp.newer": "This file was made by a newer orOS. Update orOS to open it.", "pdf.start": "Opening the PDF…", "pdf.working": "Reading the PDF… page {n} of {t}", "pdf.bad": "This PDF could not be opened.", "pdf.done": "PDF opened: {p} pages, {n} text frames, {i} pictures. Drawings and backgrounds are one locked picture per page, behind everything.", "pdf.cut": "Only the first {n} of {t} pages were opened.",
@@ -886,7 +886,7 @@
       "exp.spreads": "Ανά ζεύγος σελίδων", "exp.bleed": "Με bleed", "exp.marks": "Σημάδια κοπής",
       "out.title": "Εκδόσεις", "out.go": "Εξαγωγή", "out.edit": "Επεξεργασία εκδόσεων…", "out.editTitle": "Εκδόσεις αυτού του εγγράφου", "out.k.print": "PDF τυπογραφείου", "out.k.ebook": "PDF για e-book", "out.k.epub": "EPUB", "out.pages": "{n} σελίδες", "out.noIsbn": "χωρίς ISBN για αυτή τη μορφή στις Εκδόσεις", "out.withCover": "με το εξώφυλλο", "out.pubOf": "Τα ISBN και οι τιμές έρχονται από τον τίτλο «{t}» των Εκδόσεων.", "out.noPub": "Σύνδεσε το έγγραφο με έναν τίτλο των Εκδόσεων (Ρύθμιση εγγράφου) και κάθε έκδοση παίρνει το δικό της ISBN.", "out.name": "Όνομα", "out.kind": "Μορφή", "out.fmt": "Μορφή στις Εκδόσεις", "out.fmtAuto": "Αυτόματα", "out.fmtK.pb": "Χαρτόδετο", "out.fmtK.hb": "Σκληρόδετο", "out.fmtK.eb": "E-book", "out.fmtK.ab": "Audiobook", "out.fmtK.ot": "Άλλο", "out.blank": "Χωρίς τις κενές σελίδες", "out.toc": "Χωρίς τις σελίδες περιεχομένων", "out.drop": "Σελίδες που μένουν έξω", "out.cover": "Εξώφυλλο (πρώτη σελίδα)", "out.coverNone": "Κανένα", "out.coverHint": "Φτιάξε ένα από Νέο έγγραφο › Εξώφυλλο βιβλίου· το μπροστινό του γίνεται η πρώτη σελίδα του e-book.", "out.remove": "Αφαίρεση", "out.add": "Προσθήκη έκδοσης", "out.reset": "Προεπιλογές", "out.noPages": "Δεν μένουν σελίδες για αυτή την έκδοση.", "out.doneIsbn": "Εξήχθη με ISBN {isbn}", "new.lang": "Γλώσσα του κειμένου", "new.langAuto": "Δεν έχει οριστεί", "new.pub": "Τίτλος στις Εκδόσεις", "new.pubNone": "Κανένας", "new.pubGone": "(τίτλος που δεν υπάρχει πια)", "sty.lvl": "Επίπεδο επικεφαλίδας (περιεχόμενα e-book)", "sty.lvlAuto": "Αυτόματα ({n})", "sty.lvl0": "Όχι επικεφαλίδα", "sty.lvlN": "Επίπεδο {n}", "props.alt": "Περιγραφή (alt text)", "props.altAuto": "Αυτόματη περιγραφή", "props.altFail": "Η περιγραφή δεν μπόρεσε να γίνει.", "props.altEg": "Τι δείχνει η εικόνα, για όσους δεν τη βλέπουν", "props.deco": "Διακοσμητική (δεν χρειάζεται περιγραφή)",
       "more.epubCheck": "Έλεγχος EPUB…", "ep.fonts": "Γραμματοσειρές μέσα στο βιβλίο", "ep.fx": "Διάταξη", "ep.fx0": "Ελεύθερη ροή (κείμενο που μεγαλώνει ο αναγνώστης)", "ep.fx1": "Σταθερή: σελίδες όπως στο έντυπο, κείμενο ως κείμενο", "ep.fx2": "Σταθερή: σελίδες ως εικόνες", "ep.fx1s": "σταθερή διάταξη", "ep.fx2s": "σταθερή διάταξη, σελίδες ως εικόνες", "ep.sumFx": "{p} σελίδες, {h} επικεφαλίδες, {i} εικόνες", "ep.rotated": "{n} περιστραμμένα πλαίσια κειμένου μένουν μέρος της εικόνας της σελίδας", "ep.fixedNote": "Σταθερή διάταξη: οι αναγνώστες δείχνουν κάθε σελίδα όπως στο έντυπο· καλή για εικονογραφημένα βιβλία και κόμικς, λιγότερο για μυθιστορήματα", "ep.pageList": "Αριθμοί σελίδων του έντυπου (page-list)", "ep.noFonts": "χωρίς γραμματοσειρές (του αναγνώστη)", "ep.fail": "Το EPUB δεν έγινε.", "ep.noDisk": "Ο δίσκος του orOS δεν είναι προσβάσιμος από εδώ.", "ep.savedAt": "Αποθηκεύτηκε ως {path}", "ep.tooBig": "Το αρχείο είναι πολύ μεγάλο για έλεγχο (έως 300 MB).", "ep.title": "EPUB", "ep.working": "Φτιάχνω το EPUB…", "ep.checkTitle": "Έλεγχος του {name}", "ep.errors": "{n} προβλήματα: τα καταστήματα e-book θα απέρριπταν αυτό το αρχείο.", "ep.okWarn": "Κανένα σφάλμα, {n} πράγματα να δεις.", "ep.okWarn1": "Κανένα σφάλμα, 1 πράγμα να δεις.", "ep.errors1": "1 πρόβλημα: τα καταστήματα e-book θα απέρριπταν αυτό το αρχείο.", "ep.s.badIsbn": "Το ISBN του e-book στις Εκδόσεις έχει λάθος ψηφίο ελέγχου: διόρθωσέ το εκεί", "ep.ok": "Κανένα σφάλμα ή προειδοποίηση.", "ep.orosCheck": "Αυτός είναι ο έλεγχος του orOS για τους κανόνες που σπάνε πιο συχνά, όχι το επίσημο EPUBCheck.", "ep.sum": "{c} κεφάλαια, {h} επικεφαλίδες, {i} εικόνες, {p} σελίδες του έντυπου", "ep.noIsbn": "χωρίς ISBN e-book (με σταθερό αναγνωριστικό)", "ep.noAlt": "Η εικόνα στη σελίδα {n} δεν έχει περιγραφή (alt text)", "ep.overset": "{n} παράγραφοι έμειναν έξω: δεν χωράνε στα πλαίσιά τους ούτε στο έντυπο", "ep.shapes": "{n} σχήματα και γραμμές έμειναν έξω (στο έντυπο είναι διακόσμηση)", "ep.fontMissing": "{name}: δεν μπήκε (το αρχείο της δεν είναι σε αυτή τη συσκευή)", "ep.fontObf": "{name}: μπήκε κρυπτογραφημένη (δική σου γραμματοσειρά, όχι ανοιχτή άδεια)", "ep.store": "Τι ζητούν συνήθως τα καταστήματα e-book", "ep.s.cover": "Εικόνα εξωφύλλου", "ep.s.coverSmall": "Εικόνα εξωφύλλου μικρότερη από 1600 px ύψος", "ep.s.noCover": "Χωρίς εξώφυλλο: διάλεξε Εξώφυλλο βιβλίου στην Επεξεργασία εκδόσεων ή βάλε εξώφυλλο στις Εκδόσεις", "ep.s.isbn": "ISBN e-book", "ep.s.noIsbn": "Χωρίς ISBN e-book: δώσε ένα στη μορφή e-book στις Εκδόσεις", "ep.s.toc": "Περιεχόμενα από τις επικεφαλίδες", "ep.s.noToc": "Χωρίς επικεφαλίδες: όρισε επίπεδο επικεφαλίδας στο style των κεφαλαίων", "ep.s.lang": "Γλώσσα: {l}", "ep.s.noLang": "Χωρίς γλώσσα: όρισέ τη στη Ρύθμιση εγγράφου", "ep.s.a11y": "Κάθε εικόνα έχει περιγραφή ή είναι διακοσμητική", "ep.s.noA11y": "{n} εικόνες χωρίς περιγραφή", "ep.s.meta": "Τίτλος, πρόσωπα και περίληψη από τις Εκδόσεις", "ep.s.metaPart": "Οι Εκδόσεις δεν έχουν πρόσωπα ή περίληψη για αυτόν τον τίτλο", "ep.s.noPub": "Δεν συνδέεται με τίτλο των Εκδόσεων (Ρύθμιση εγγράφου)", "ep.preview": "Προεπισκόπηση στη Βιβλιοθήκη", "ep.markPub": "Σημείωσέ το έτοιμο στις Εκδόσεις", "ep.save": "Αποθήκευση EPUB", "ep.noPub": "Οι Εκδόσεις δεν άνοιξαν από εδώ.", "ep.noDoc": "Κανένα έγγραφο του Layout δεν συνδέεται ακόμη με αυτόν τον τίτλο: σύνδεσε ένα από Ρύθμιση εγγράφου › Τίτλος στις Εκδόσεις.", "ep.c.zip": "Δεν είναι αρχείο ZIP", "ep.c.mime": "Το αρχείο mimetype πρέπει να είναι πρώτο και ασυμπίεστο", "ep.c.container": "Το META-INF/container.xml λείπει ή δεν δείχνει αρχείο πακέτου", "ep.c.opf": "Το αρχείο πακέτου δεν διαβάζεται", "ep.c.xml": "Λάθος XML", "ep.c.meta-title": "Χωρίς τίτλο", "ep.c.meta-lang": "Χωρίς γλώσσα", "ep.c.meta-id": "Χωρίς μοναδικό αναγνωριστικό", "ep.c.meta-mod": "Χωρίς σωστή ημερομηνία τελευταίας αλλαγής (dcterms:modified)", "ep.c.isbn": "Λάθος ψηφίο ελέγχου στο ISBN", "ep.c.man-id": "Αναγνωριστικό αρχείου λείπει ή υπάρχει δύο φορές", "ep.c.man-missing": "Λείπει αρχείο της λίστας", "ep.c.man-type": "Λάθος τύπος αρχείου στη λίστα", "ep.c.man-extra": "Αρχείο που δεν είναι στη λίστα", "ep.c.spine": "Η σειρά ανάγνωσης δείχνει αρχείο εκτός λίστας", "ep.c.spine-type": "Η σειρά ανάγνωσης έχει αρχείο που δεν είναι σελίδα", "ep.c.nav": "Πρέπει να υπάρχει ακριβώς ένα αρχείο πλοήγησης", "ep.c.nav-toc": "Η πλοήγηση δεν έχει περιεχόμενα", "ep.c.cover": "Πάνω από μία εικόνα εξωφύλλου, ή εξώφυλλο που δεν είναι εικόνα", "ep.c.link": "Σύνδεσμος σε αρχείο που δεν είναι στο βιβλίο", "ep.c.frag": "Σύνδεσμος σε σημείο που δεν υπάρχει", "ep.c.id-dup": "Το ίδιο id δύο φορές σε μια σελίδα", "ep.c.svg-prop": "Σελίδα με SVG πρέπει να το δηλώνει (svg)", "ep.c.remote": "Αρχείο από το internet (το βιβλίο πρέπει να έχει τα αρχεία του)", "ep.c.script": "Σελίδα με script πρέπει να το δηλώνει (scripted)", "ep.c.fxl-vp": "Σελίδα fixed layout χωρίς μέγεθος viewport", "ep.c.enc": "Το encryption.xml δείχνει αρχείο που δεν υπάρχει", "ep.c.no-cover": "Χωρίς εικόνα εξωφύλλου", "ep.c.no-alt": "Εικόνα χωρίς περιγραφή", "ep.c.big-file": "Σελίδα πάνω από 300 KB (χώρισε το κεφάλαιο)", "ep.c.big-img": "Εικόνα πάνω από 4 megapixel", "ep.c.big-book": "Το βιβλίο είναι πάνω από 100 MB", "ep.c.no-a11y": "Χωρίς μεταδεδομένα προσβασιμότητας",
-      "exp.quality": "Εικόνες", "exp.web": "Web (μικρό αρχείο)", "exp.webMax": "Το πολύ", "exp.webAny": "Χωρίς όριο (96 ppi, ποιότητα 60)", "exp.webHint": "Για ιστοσελίδα ή email: χρώματα οθόνης, χωρίς bleed και σημάδια, μόνο ο τίτλος ως στοιχείο. Με μέγεθος, οι εικόνες κατεβαίνουν ένα βήμα τη φορά μέχρι να χωρέσει το αρχείο.", "exp.webFit": "Το PDF είναι {mb} MB (εικόνες στα {ppi} ppi).", "exp.webBig": "Ακόμα και στο χαμηλότερο βήμα το PDF είναι {mb} MB ({ppi} ppi): άφησε έξω κάποιες σελίδες ή βάλε λιγότερες εικόνες.", "out.ppi": "Ανάλυση εικόνων", "out.ppiAuto": "Όπως ορίζει το είδος ({n} ppi)", "out.ppiAuto2": "Όπως ορίζει η επιλογή εικόνων", "out.jq": "Ποιότητα JPEG", "out.jqAuto": "Όπως ορίζει το είδος ({n})", "out.jqAuto2": "Όπως ορίζει η επιλογή εικόνων", "exp.print": "Εκτύπωση (300 ppi)", "exp.screen": "Οθόνη (150 ppi)",
+      "exp.quality": "Εικόνες", "fold.where": "Φάκελοι", "fold.up": "Έναν φάκελο πάνω", "fold.top": "Layout", "fold.move": "Μετακίνηση σε φάκελο…", "fold.moveSet": "Μετακίνηση του σετ σε φάκελο…", "fold.new": "Νέος φάκελος…", "fold.newTitle": "Όνομα φακέλου (με / φτιάχνεις φάκελο μέσα σε φάκελο)", "home.docs1": "1 έγγραφο", "home.docs": "{n} έγγραφα", "set.count": "σετ {n} εγγράφων", "set.role.body": "Σώμα", "set.role.cover": "Εξώφυλλο / ανάπτυγμα", "set.role.alternate": "Άλλη διάταξη (e-book)", "set.add": "Προσθήκη σε σετ…", "set.leave": "Έξοδος από το σετ", "set.of": "Το σετ του {name}", "set.none": "Δεν υπάρχουν άλλα έγγραφα", "exp.web": "Web (μικρό αρχείο)", "exp.webMax": "Το πολύ", "exp.webAny": "Χωρίς όριο (96 ppi, ποιότητα 60)", "exp.webHint": "Για ιστοσελίδα ή email: χρώματα οθόνης, χωρίς bleed και σημάδια, μόνο ο τίτλος ως στοιχείο. Με μέγεθος, οι εικόνες κατεβαίνουν ένα βήμα τη φορά μέχρι να χωρέσει το αρχείο.", "exp.webFit": "Το PDF είναι {mb} MB (εικόνες στα {ppi} ppi).", "exp.webBig": "Ακόμα και στο χαμηλότερο βήμα το PDF είναι {mb} MB ({ppi} ppi): άφησε έξω κάποιες σελίδες ή βάλε λιγότερες εικόνες.", "out.ppi": "Ανάλυση εικόνων", "out.ppiAuto": "Όπως ορίζει το είδος ({n} ppi)", "out.ppiAuto2": "Όπως ορίζει η επιλογή εικόνων", "out.jq": "Ποιότητα JPEG", "out.jqAuto": "Όπως ορίζει το είδος ({n})", "out.jqAuto2": "Όπως ορίζει η επιλογή εικόνων", "exp.print": "Εκτύπωση (300 ppi)", "exp.screen": "Οθόνη (150 ppi)",
       "exp.go": "Εξαγωγή PDF", "exp.send": "Στείλε το PDF σε εφαρμογή…", "exp.sentAt": "Το PDF αποθηκεύτηκε στα Αρχεία › {path}", "exp.working": "Φτιάχνω το PDF…", "exp.done": "Το PDF αποθηκεύτηκε", "exp.fail": "Το PDF δεν μπόρεσε να φτιαχτεί.",
       "exp.badRange": "Αυτό το εύρος σελίδων δεν είναι σωστό.", "exp.pkgDone": "Το πακέτο αποθηκεύτηκε", "exp.pkgNote": "Ένα αρχείο με το έγγραφο και τις εικόνες του, για αντίγραφο ή για άνοιγμα σε άλλη συσκευή.",
       "imp.done": "Το έγγραφο άνοιξε", "imp.file": "Αρχεία (.oroslayout ή ένα .zip με αυτά, .sla με τις εικόνες και το PDF του, .idml, .pdf, .svg)…", "imp.disk": "Έναν φάκελο στα Αρχεία (όλα τα πακέτα του)…", "imp.diskTitle": "Άνοιγμα φακέλου από τα Αρχεία", "imp.diskUp": "Πάνω", "imp.diskGo": "Άνοιγμα", "imp.diskLooking": "Ψάχνω για έγγραφα…", "imp.diskFound": "Έγγραφα (.oroslayout) εδώ και στους φακέλους μέσα: {n}", "imp.diskNone": "Κανένα έγγραφο (.oroslayout) εδώ ή στους φακέλους μέσα.", "imp.manyWorking": "Ανοίγω τα έγγραφα…", "imp.many": "Έγγραφα που άνοιξαν: {n}", "imp.manyBad": "Έγγραφα που άνοιξαν: {n}. Αρχεία που δεν άνοιξαν: {bad}", "imp.full": "Ο χώρος γέμισε. Έγγραφα που άνοιξαν: {n}· τα υπόλοιπα δεν χωρούν. Σβήσε όσα δεν χρειάζεσαι και άνοιξε τα υπόλοιπα.", "imp.folder": "Έναν φάκελο: αποσυμπιεσμένο πακέτο ή έξοδο του Scribus…", "imp.newer": "Το αρχείο φτιάχτηκε από νεότερο orOS. Ενημέρωσε το orOS για να το ανοίξεις.", "pdf.start": "Ανοίγω το PDF…", "pdf.working": "Διαβάζω το PDF… σελίδα {n} από {t}", "pdf.bad": "Αυτό το PDF δεν άνοιξε.", "pdf.done": "Το PDF άνοιξε: {p} σελίδες, {n} πλαίσια κειμένου, {i} εικόνες. Σχέδια και φόντα είναι μία κλειδωμένη εικόνα ανά σελίδα, πίσω από όλα.", "pdf.cut": "Άνοιξαν μόνο οι πρώτες {n} από τις {t} σελίδες.",
@@ -1496,6 +1496,7 @@
 
   var ICONS = {
     back: '<path d="M15 5l-7 7 7 7"/>',
+    folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
     redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
     plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
@@ -2007,17 +2008,100 @@
     } catch (e) { return null; }
   }
 
+  // LY-FOLD (Chris 2026-12-07 «Φάκελοι μαζί με σετ»): the home shows
+  // the folder you are in (setup.ext.fold, LY_OUT.normFolder), its
+  // subfolders, the sets of one book whose main document is here (a
+  // body, its cover or spread, its alternate or e-book layout:
+  // LY_OUT.groups) and the other documents here. A search lists every
+  // match, wherever it is. Device-local: which folder is open.
+  var homeFolder = "";
+  function homeEntry(d) {
+    return { id: d.id, name: docTitle(d), pages: d.pages.length, m: M.maxM(d), setup: { w: d.setup.w, h: d.setup.h }, ly: window.LY_OUT && window.LY_OUT.info ? window.LY_OUT.info(d) : { k: "doc" } };
+  }
+  function homeSets(docs) {
+    var O = window.LY_OUT, sets = O && O.groups ? O.groups(docs.map(homeEntry)) : [], of = {};
+    sets.forEach(function (g) { g.docs.forEach(function (x) { of[x.id] = g; }); });
+    return { list: sets, of: of };
+  }
+  function folderOfDoc(d, sets) {
+    var g = sets && sets.of[d.id], O = window.LY_OUT;
+    if (g) { var main = findDoc(g.main); return main && O ? O.folderOf(main) : ""; }
+    return O ? O.folderOf(d) : "";
+  }
+  function allFolders(docs, sets) {
+    var seen = {};
+    docs.forEach(function (d) {
+      var f = folderOfDoc(d, sets);
+      while (f) { seen[f] = 1; f = f.indexOf("/") > 0 ? f.slice(0, f.lastIndexOf("/")) : ""; }
+    });
+    return Object.keys(seen).sort(function (a, b) { return a.localeCompare(b); });
+  }
   function renderHome() {
     var host = $("docs");
     host.innerHTML = "";
     var q = ($("home-search").value || "").trim().toLocaleLowerCase();
     var docs = data.docs.slice().sort(function (a, b) { return M.maxM(b) - M.maxM(a) || M.cmpStr(a.id, b.id); });
+    var sets = homeSets(docs), folders = allFolders(docs, sets);
+    if (homeFolder && folders.indexOf(homeFolder) < 0) homeFolder = "";
     $("home-tools").hidden = docs.length < 7;
     $("home-sub").textContent = docs.length === 1 ? t("home.count1") : docs.length ? t("home.count", { n: docs.length }) : "";
     $("home-empty").hidden = docs.length > 0;
     var shown = docs.filter(function (d) { return !q || docTitle(d).toLocaleLowerCase().indexOf(q) >= 0; });
     if (docs.length && !shown.length) host.appendChild(el("p", "hint", t("home.none")));
+    if (q) { shown.forEach(function (d) { host.appendChild(docCard(d, sets)); }); return; }
+    // where you are, and the way back up
+    if (homeFolder) {
+      var crumbs = el("nav", "home-crumbs");
+      crumbs.setAttribute("aria-label", t("fold.where"));
+      var up = homeFolder.indexOf("/") > 0 ? homeFolder.slice(0, homeFolder.lastIndexOf("/")) : "";
+      var back = iconBtn("back", t("fold.up"));
+      back.addEventListener("click", function () { homeFolder = up; renderHome(); });
+      crumbs.appendChild(back);
+      var path = "";
+      [t("fold.top")].concat(homeFolder.split("/")).forEach(function (part, i) {
+        if (i) { path = path ? path + "/" + part : part; crumbs.appendChild(el("span", "crumb-sep", "›")); }
+        var to = path, b = el("button", "crumb", part);
+        b.type = "button";
+        if (to === homeFolder) b.setAttribute("aria-current", "page");
+        b.addEventListener("click", function () { homeFolder = to; renderHome(); });
+        crumbs.appendChild(b);
+      });
+      host.appendChild(crumbs);
+    }
+    // the folders right inside this one
+    var pre = homeFolder ? homeFolder + "/" : "";
+    folders.filter(function (f) { return f.indexOf(pre) === 0 && f.slice(pre.length).indexOf("/") < 0 && f !== homeFolder; }).forEach(function (f) {
+      var n = docs.filter(function (d) { var x = folderOfDoc(d, sets); return x === f || x.indexOf(f + "/") === 0; }).length;
+      var card = el("button", "folder-card");
+      card.type = "button";
+      setIcon(card, "folder", f.slice(pre.length));
+      card.removeAttribute("aria-label");
+      card.appendChild(el("span", "doc-title", f.slice(pre.length)));
+      card.appendChild(el("span", "doc-sub", n === 1 ? t("home.docs1") : t("home.docs", { n: n })));
+      card.addEventListener("click", function () { homeFolder = f; renderHome(); });
+      host.appendChild(card);
+    });
+    // the sets whose main document is here
+    var done = {};
+    sets.list.forEach(function (g) {
+      var main = findDoc(g.main);
+      if (!main || folderOfDoc(main, sets) !== homeFolder) return;
+      var box = el("section", "set-box");
+      var head = el("div", "set-head");
+      head.appendChild(el("span", "doc-title", g.name || docTitle(main)));
+      head.appendChild(el("span", "doc-sub", t("set.count", { n: g.docs.length })));
+      box.appendChild(head);
+      var row = el("div", "set-docs");
+      g.docs.forEach(function (x) { var d = findDoc(x.id); if (!d) return; done[d.id] = 1; row.appendChild(docCard(d, sets, x.role)); });
+      box.appendChild(row);
+      host.appendChild(box);
+    });
     shown.forEach(function (d) {
+      if (done[d.id] || sets.of[d.id] || folderOfDoc(d, sets) !== homeFolder) return;
+      host.appendChild(docCard(d, sets));
+    });
+  }
+  function docCard(d, sets, role) {
       var card = el("div", "doc-card");
       card.tabIndex = 0;
       card.setAttribute("role", "button");
@@ -2033,23 +2117,28 @@
       meta.appendChild(el("span", "doc-sub", (n === 1 ? t("home.pages1") : t("home.pages", { n: n })) + " · " + fmtDate(M.maxM(d))));
       if (M.needsNewer(d)) meta.appendChild(el("span", "doc-sub", t("unk.item")));
       else if (d.setup.ext && d.setup.ext.house) meta.appendChild(el("span", "doc-sub", t("hs.badge")));
+      if (role) meta.appendChild(el("span", "doc-role", t("set.role." + role)));
       card.appendChild(meta);
       var more = iconBtn("more", t("ed.more"), "doc-more");
-      more.addEventListener("click", function (e) { e.stopPropagation(); cardMenu(d, more); });
+      more.addEventListener("click", function (e) { e.stopPropagation(); cardMenu(d, more, sets); });
       card.appendChild(more);
       card.addEventListener("click", function () { openDoc(d.id); });
       card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDoc(d.id); } });
-      card.addEventListener("contextmenu", function (e) { e.preventDefault(); cardMenu(d, more); });
-      host.appendChild(card);
-    });
+      card.addEventListener("contextmenu", function (e) { e.preventDefault(); cardMenu(d, more, sets); });
+      return card;
   }
   LY.renderHome = renderHome;
   LY.docTitle = docTitle;
 
-  function cardMenu(d, anchor) {
+  function cardMenu(d, anchor, sets) {
+    sets = sets || homeSets(data.docs);
+    var g = sets.of[d.id], own = window.LY_OUT && window.LY_OUT.info(d).s;
     LY.menu(anchor, [
       { label: t("card.open"), fn: function () { openDoc(d.id); } },
       { label: t("card.rename"), fn: function () { renameDoc(d.id); } },
+      { label: t(g ? "fold.moveSet" : "fold.move"), fn: function () { folderMenu(d, anchor, sets); } },
+      { label: t("set.add"), fn: function () { setMenu(d, anchor, sets); } },
+      { label: t("set.leave"), disabled: !own, fn: function () { setDocs([d.id], function (x) { window.LY_OUT.setSet(x.setup, ""); }); } },
       { label: t("card.dup"), fn: function () { duplicateDoc(d.id); } },
       { label: t("card.pkg"), fn: function () { LY.io.exportPackage(d); } },
       { label: t("card.del"), danger: true, fn: function () { deleteDoc(d.id); } }
@@ -2058,6 +2147,44 @@
 
   // Data-level edits (outside the open-doc undo stack).
   function stampDoc(d, nowMs) { d.m = Math.max(nowMs, (d.m || 0) + 1); }
+  // LY-FOLD: a change to some documents' setup (their folder, their set)
+  function setDocs(ids, fn) {
+    var nw = now();
+    ids.forEach(function (id) {
+      var d = findDoc(id);
+      if (!d) return;
+      if (LY.doc && LY.doc.id === id) op(function (doc, n2) { fn(doc); stampDoc(doc, n2); });
+      else { fn(d); stampDoc(d, nw); }
+    });
+    save();
+    renderHome();
+  }
+  // Move to a folder: a document moves with its whole set
+  function folderMenu(d, anchor, sets) {
+    var g = sets.of[d.id], ids = g ? g.docs.map(function (x) { return x.id; }) : [d.id], O = window.LY_OUT;
+    var put = function (f) { setDocs(ids, function (x) { O.setFolder(x.setup, f); }); };
+    var cur = folderOfDoc(d, sets), items = [{ label: t("fold.top"), on: !cur, fn: function () { put(""); } }];
+    allFolders(data.docs, sets).slice(0, 40).forEach(function (f) { items.push({ label: f.replace(/\//g, " › "), on: f === cur, fn: function () { put(f); } }); });
+    items.push({ sep: 1 });
+    items.push({ label: t("fold.new"), fn: function () {
+      LY.prompt(t("fold.newTitle"), homeFolder ? homeFolder + "/" : "", function (v) { var f = O.normFolder(String(v || "")); if (f) { put(f); homeFolder = f; renderHome(); } });
+    } });
+    LY.menu(anchor, items);
+  }
+  // Add to a set: the set of another document here (or that document)
+  function setMenu(d, anchor, sets) {
+    var mine = sets.of[d.id], items = [];
+    data.docs.filter(function (x) { return x.id !== d.id && !M.needsNewer(x) && !(mine && sets.of[x.id] === mine); })
+      .sort(function (a, b) { return M.maxM(b) - M.maxM(a); }).slice(0, 30).forEach(function (x) {
+        var g = sets.of[x.id];
+        items.push({ label: g ? t("set.of", { name: g.name || docTitle(x) }) : docTitle(x), fn: function () {
+          var main = g ? g.main : x.id, O = window.LY_OUT;
+          setDocs([d.id], function (y) { O.setSet(y.setup, main); O.setFolder(y.setup, O.folderOf(findDoc(main))); });
+        } });
+      });
+    if (!items.length) items.push({ label: t("set.none"), disabled: true, fn: function () {} });
+    LY.menu(anchor, items);
+  }
 
   function renameDoc(id) {
     var d = findDoc(id);

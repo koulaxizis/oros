@@ -265,7 +265,11 @@
     out: { t: "str", max: 1030 },
     // LY-JPEG (Chris 2026-12-07): the pictures' JPEG quality and resolution (0 = the kind's own)
     quality: { t: "int", lo: 0, hi: 100, def: -1 }, dpi: { t: "int", lo: 0, hi: 600, def: -1 } } };
-  var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
+  // LY-FOLD (Chris 2026-12-07 «Φάκελοι μαζί με σετ»): the document's
+  // folder on Layout's home, and the set of one book it belongs to
+  CATALOG.folder = { kind: "doc", args: { to: { t: "str", max: 200 } } };
+  CATALOG.joinset = { kind: "doc", args: { with: { t: "str", max: 200 } } };
+  var W3 = ["folder", "joinset", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -278,6 +282,8 @@
     "a set with several documents (a body, a cover, a spread, an e-book) is listed by app_summary layout, ask which one is meant when two could be):\n" +
     OPS.map(function (op) { return op + ": " + SH.GUIDE.layout.ops[op] + (op === "pages" ? " (fields: n, at end|before|after with page, or before n / after n)" : ""); }).join("\n") +
     "\nrename: the document's name becomes `title`" +
+    "\nfolder: the document's folder on Layout's home, `to` \"Books/2026\" (a / makes a folder inside, at most 3 levels; \"\" = the top); a set shows in its main document's folder, so move each document of a set (app_summary layout lists folders and sets); edit_in_app designs folder with name works on every document in that folder" +
+    "\njoinset: puts the document in the set of one book with another document, `with` its name or id (a body, its cover or spread, its e-book layout; an edition's Book cover, an alternate layout, a Book or the same Publishing title join a set by themselves); with \"\" it leaves the set it was put in" +
     "\ncreate: a new document (only as the first command, with designs new): title, w and h the trim in u mm|cm|pt|in|px, n pages, facing (facing pages, default true), " +
     "side right|left (the side of the first page), mm the bleed on every side in mm, or bt bb bi bo for top, bottom, inside and outside (-1 = as mm), slug in mm, " +
     "margins t b i o in mm (-1 = 15; or margins \"t b i o\" as one text, one number = all four), ncol columns, gut the gutter in mm, grid a baseline grid step in pt (0 = none), color rgb|cmyk, icc fogra39 (the print profile for cmyk), " +
@@ -690,6 +696,23 @@
     // LY-TRIM2: a document whose pages all have the same own size
     // (made before Z5) takes it as its trim with the next change
     if (st.op !== "create" && st.op !== "thumbs" && st.op !== "cancel" && st.op !== "version" && !(st.op === "edition" && (st.act === "list" || st.act === "export")) && st.op !== "versions" && PRO && PRO.settleSizes) PRO.settleSizes(doc, now);
+    // LY-FOLD: folder and set (outprof.js keeps the rules)
+    if (st.op === "folder" || st.op === "joinset") {
+      var OF = node ? require("./outprof.js") : root.LY_OUT, x0 = JSON.stringify(doc.setup.ext || null);
+      if (st.op === "folder") OF.setFolder(doc.setup, st.to || "");
+      else if (!st.with) OF.setSet(doc.setup, "");
+      else {
+        var wq = norm(st.with), live = (env.docs || []).filter(function (d) { return d && d.id !== doc.id && !d.del && d.setup; });
+        var w = live.filter(function (d) { return d.id === String(st.with).trim(); })[0] || live.filter(function (d) { return norm(d.name) === wq; })[0];
+        if (!w) { zNote(env, "joinset: no other document is called " + JSON.stringify(String(st.with).slice(0, 80)) + " (app_summary layout lists them)"); return 0; }
+        var wx = OF.info(w);
+        OF.setSet(doc.setup, wx.s || w.id);
+        OF.setFolder(doc.setup, OF.folderOf(live.filter(function (d) { return d.id === (wx.s || w.id); })[0] || w));
+      }
+      if (JSON.stringify(doc.setup.ext || null) === x0) return 0;
+      doc.m = Math.max(now, (doc.m || 0) + 1);
+      return 1;
+    }
     if (st.op === "rename") {
       if (doc.name === st.title) return 0;
       doc.name = st.title;
@@ -1221,7 +1244,17 @@
     if (!docs.length) return { ok: false, err: "the user has no documents in Layout yet" };
     var list = [];
     if (designs === "all") list = docs.slice();
-    else if (designs === "folder") return { ok: false, err: "Layout has no folders; use designs named or all" };
+    else if (designs === "folder") {
+      // LY-FOLD: the documents in that folder and its subfolders (the index entry's ly.f, else setup.ext.fold)
+      var fq = norm(String(name || "").replace(/\s*\/\s*/g, "/")).replace(/^\/+|\/+$/g, "");
+      if (!fq) return { ok: false, err: "give the folder's name" };
+      var fOf = function (d) { var f = (d.ly && d.ly.f) || (d.setup && d.setup.ext && d.setup.ext.fold) || ""; return norm(String(f)); };
+      list = docs.filter(function (d) { var f = fOf(d); return f === fq || f.indexOf(fq + "/") === 0; });
+      if (!list.length) {
+        var fs = {}; docs.forEach(function (d) { var f = (d.ly && d.ly.f) || (d.setup && d.setup.ext && d.setup.ext.fold); if (f) fs[f] = 1; });
+        return { ok: false, err: "no document is in a folder called " + JSON.stringify(String(name).slice(0, 80)) + "; folders: " + (Object.keys(fs).slice(0, 30).join(", ") || "none yet (op folder puts a document in one)") };
+      }
+    }
     else if (designs === "named") {
       var q = norm(name);
       if (!q) return { ok: false, err: "give the document's name" };

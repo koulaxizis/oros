@@ -268,7 +268,7 @@ test("LY-LIST: app_summary layout lists every document with its cover, editions 
   assert.deepEqual(out.documents[0].uses_cover, ["Βυθός εξώφυλλο"]);
   assert.deepEqual(out.documents[1].cover_of, ["Βυθός"]);
   assert.equal(out.documents[1].kind, "book cover");
-  assert.deepEqual(out.sets, [{ documents: ["Βυθός", "Βυθός εξώφυλλο"] }]);
+  assert.deepEqual(out.sets, [{ name: "Βυθός", folder: "", documents: [{ name: "Βυθός", role: "body" }, { name: "Βυθός εξώφυλλο", role: "cover or spread" }] }], "LY-FOLD: the home's sets, with roles");
   assert.ok(out.documents.every((d) => !Object.keys(d).some((k) => k[0] === "_")), "no inner fields");
   assert.match(S.layoutDocs(null, {}).note, /No Layout documents/);
   const a = require("fs").readFileSync(path.join(ROOT, "assistant/assistant.js"), "utf8");
@@ -319,4 +319,47 @@ test("LY-WEB: the steps go down until the file fits, the smallest when none does
   assert.equal(f.tries.length, 1, "no target: made once");
   const pd = require("fs").readFileSync(path.join(ROOT, "designkit/pdf.js"), "utf8");
   assert.match(pd, /opts\.plain \? \{ title: opts\.title \|\| doc\.name \}/, "the web PDF says its title only");
+});
+
+// ---------- LY-FOLD (Chris 2026-12-07 «Φάκελοι μαζί με σετ») ----------
+test("LY-FOLD: folders are tidy paths that travel in the document; sets join a book's documents", () => {
+  assert.equal(O.normFolder(" Βιβλία / 2026 / a / b "), "Βιβλία/2026/a", "at most 3 levels, spaces trimmed");
+  assert.equal(O.normFolder("../x/./y"), "x/y");
+  assert.equal(O.normFolder(5), "");
+  const body = PRO.makeDoc(steps([{ op: "create", title: "Βυθός", w: 180, h: 250, n: 40 }])[0], 10);
+  const spread = PRO.makeDoc(steps([{ op: "create", title: "Βυθός ανάπτυγμα", w: 365, h: 250, n: 1, facing: false }])[0], 10);
+  const ebook = PRO.makeDoc(steps([{ op: "create", title: "Βυθός e-book", w: 120, h: 180, n: 40 }])[0], 10);
+  ebook.setup.ext = Object.assign({}, ebook.setup.ext, { alt: { src: body.id, n: "e-book" } });
+  const other = PRO.makeDoc(steps([{ op: "create", title: "Αφίσα", w: 300, h: 400, n: 1 }])[0], 10);
+  const docs = [body, spread, ebook, other];
+  // the Gate: folder and joinset
+  const env = (notes) => ({ now: 20, docs, pub: null, notes });
+  assert.equal(CMD.apply(body, steps([{ op: "folder", to: "Βιβλία/Βυθός" }])[0], env([])), 1);
+  assert.equal(O.folderOf(body), "Βιβλία/Βυθός");
+  assert.equal(CMD.apply(body, steps([{ op: "folder", to: "Βιβλία/Βυθός" }])[0], env([])), 0, "nothing changed");
+  assert.equal(CMD.apply(spread, steps([{ op: "joinset", with: "Βυθός" }])[0], env([])), 1);
+  assert.equal(spread.setup.ext.set, body.id);
+  assert.equal(O.folderOf(spread), "Βιβλία/Βυθός", "it goes where its set is");
+  const notes = [];
+  assert.equal(CMD.apply(other, steps([{ op: "joinset", with: "Κανένα" }])[0], env(notes)), 0);
+  assert.match(notes[0], /no other document is called/);
+  const g = O.groups(docs.map((d) => ({ id: d.id, name: d.name, pages: d.pages.length, m: 1, setup: { w: d.setup.w, h: d.setup.h }, ly: O.info(d) })));
+  assert.equal(g.length, 1);
+  assert.deepEqual(g[0].docs.map((x) => [x.id === body.id ? "body" : x.id === spread.id ? "spread" : "ebook", x.role]), [["body", "body"], ["ebook", "alternate"], ["spread", "cover"]]);
+  assert.equal(g[0].folder, "Βιβλία/Βυθός");
+  // designs folder picks the documents in a folder (and below)
+  const idx = { docs: docs.map((d) => ({ id: d.id, name: d.name, ly: O.info(d) })) };
+  const tg = CMD.targets(idx, null, "", "folder", "βιβλία");
+  assert.equal(tg.ok, true);
+  assert.deepEqual(tg.docs.map((d) => d.name).sort(), ["Βυθός", "Βυθός ανάπτυγμα"]);
+  assert.match(CMD.targets(idx, null, "", "folder", "Άλλο").err, /no document is in a folder/);
+  // leaving the set
+  assert.equal(CMD.apply(spread, steps([{ op: "joinset", with: "" }])[0], env([])), 1);
+  assert.equal(spread.setup.ext.set, undefined);
+  // the home: folders, sets, roles, the move menu
+  const L = require("fs").readFileSync(path.join(ROOT, "layout/layout.js"), "utf8");
+  assert.match(L, /function folderMenu\(d, anchor, sets\)/);
+  assert.match(L, /a document moves with its whole set/);
+  assert.match(CMD.GUIDE, /\nfolder: the document's folder/);
+  assert.match(CMD.GUIDE, /\njoinset: puts the document in the set/);
 });

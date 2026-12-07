@@ -122,7 +122,78 @@
       return { n: p.n || "", k: p.k };
     });
     if (cov.length) o.cov = cov;
+    // LY-FOLD (Chris 2026-12-07 «Φάκελοι μαζί με σετ»): its folder and
+    // what joins it to other documents of the same book
+    var f = folderOf(doc);
+    if (f) o.f = f;
+    if (x.alt && typeof x.alt === "object" && typeof x.alt.src === "string" && x.alt.src) o.a = x.alt.src.slice(0, 64);
+    if (x.bk && typeof x.bk === "object" && typeof x.bk.id === "string") { o.b = x.bk.id.slice(0, 40); if (typeof x.bk.name === "string" && x.bk.name) o.bn = str(x.bk.name, 120); }
+    if (typeof x.pub === "string" && x.pub) o.p = x.pub.slice(0, 64);
+    if (typeof x.set === "string" && x.set && x.set !== (doc && doc.id)) o.s = x.set.slice(0, 64);
     return o;
+  }
+  // ---------- Folders and sets on Layout's home (LY-FOLD) ----------
+  // A document's folder is setup.ext.fold, "Name" or "Name/Sub" (at most
+  // 3 levels of 60 characters); "" = the top. It travels with the
+  // document, so sync merges it like any change to it. A set is the
+  // documents of one book, joined by: an edition's Book cover, an
+  // alternate layout's original, a Book (More › Book…), the same
+  // Publishing title, or by hand (setup.ext.set = another member's id,
+  // "Add to a set…"). A set shows where its main document is.
+  var FOLD_LEVELS = 3, FOLD_LEN = 60;
+  function normFolder(v) {
+    if (typeof v !== "string") return "";
+    var parts = v.split("/").map(function (x) { return str(x, FOLD_LEN).replace(/\s+/g, " "); }).filter(function (x) { return x && x !== "." && x !== ".."; });
+    return parts.slice(0, FOLD_LEVELS).join("/");
+  }
+  function folderOf(doc) { return normFolder(doc && doc.setup && doc.setup.ext && doc.setup.ext.fold); }
+  // Writes the folder into setup (a copy of setup.ext); "" removes it.
+  function setFolder(setup, v) {
+    var ext = Object.assign({}, setup.ext || {}), f = normFolder(v);
+    if (f) ext.fold = f; else delete ext.fold;
+    if (Object.keys(ext).length) setup.ext = ext; else delete setup.ext;
+    return setup;
+  }
+  // Joins a document to a set by hand: setup.ext.set = id ("" = leaves).
+  function setSet(setup, id) {
+    var ext = Object.assign({}, setup.ext || {});
+    if (typeof id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(id)) ext.set = id; else delete ext.set;
+    if (Object.keys(ext).length) setup.ext = ext; else delete setup.ext;
+    return setup;
+  }
+  // entries [{ id, name, pages, m, setup { w, h }, ly (info) }] → [{ name, main, folder,
+  // docs [{ id, role "body" | "cover" | "alternate" }] }] (two or more
+  // documents each), the newest first
+  function groups(entries) {
+    var list = (entries || []).filter(function (e) { return e && typeof e.id === "string"; }), byId = {}, up = {};
+    list.forEach(function (e) { byId[e.id] = e; up[e.id] = e.id; });
+    function root(id) { while (up[id] !== id) { up[id] = up[up[id]]; id = up[id]; } return id; }
+    function join(a, b) { if (byId[a] && byId[b]) { var x = root(a), y = root(b); if (x !== y) up[x] = y; } }
+    var byKey = {};
+    list.forEach(function (e) {
+      var ly = e.ly || {};
+      (ly.cov || []).forEach(function (c) { join(e.id, c); });
+      if (ly.a) join(e.id, ly.a);
+      if (ly.s) join(e.id, ly.s);
+      ["b", "p"].forEach(function (k) { if (ly[k]) { var key = k + ":" + ly[k]; if (byKey[key]) join(e.id, byKey[key]); else byKey[key] = e.id; } });
+    });
+    var sets = {};
+    list.forEach(function (e) { var r = root(e.id); (sets[r] = sets[r] || []).push(e); });
+    // a cover: a Book cover, or a wide document of one or two pages (a spread made by hand)
+    function role(e) {
+      var ly = e.ly || {}, u = e.setup || {};
+      return ly.k === "cover" || (u.w > u.h * 1.2 && (e.pages || 0) <= 2) ? "cover" : ly.a ? "alternate" : "body";
+    }
+    function when(e) { return typeof e.m === "number" ? e.m : 0; }
+    return Object.keys(sets).filter(function (k) { return sets[k].length > 1; }).map(function (k) {
+      var g = sets[k].slice().sort(function (a, b) {
+        var ra = role(a) === "body" ? 0 : role(a) === "cover" ? 2 : 1, rb = role(b) === "body" ? 0 : role(b) === "cover" ? 2 : 1;
+        return ra - rb || (b.pages || 0) - (a.pages || 0) || (a.id < b.id ? -1 : 1);
+      });
+      var main = g[0], bn = g.map(function (e) { return e.ly && e.ly.bn; }).filter(Boolean)[0];
+      return { name: bn || main.name || "", main: main.id, folder: (main.ly && main.ly.f) || "", m: Math.max.apply(null, g.map(when)),
+               docs: g.map(function (e) { return { id: e.id, role: role(e) }; }) };
+    }).sort(function (a, b) { return b.m - a.m || (a.main < b.main ? -1 : 1); });
   }
   // Writes the list into setup (a copy of setup.ext); [] / null removes it.
   function save(setup, profiles) {
@@ -430,7 +501,7 @@
   }
 
   var api = {
-    info: info,
+    info: info, normFolder: normFolder, folderOf: folderOf, setFolder: setFolder, setSet: setSet, groups: groups,
     KINDS: KINDS, MAX: MAX, LANGS: LANGS, norm: norm, defaults: defaults, illustrated: illustrated, stored: stored, list: list, save: save, newId: newId,
     okLang: okLang, lang: lang, setLevel: setLevel, guessLevel: guessLevel, level: level, headings: headings, tocLinks: tocLinks, urlLinks: urlLinks,
     pagesFor: pagesFor, blankPage: blankPage, tocPage: tocPage, pubOf: pubOf, formatOf: formatOf, edition: edition, fold: fold,
