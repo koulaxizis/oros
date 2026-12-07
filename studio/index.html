@@ -57,6 +57,7 @@
       <button type="button" id="key-btn" class="chip" aria-haspopup="dialog"></button>
       <button type="button" id="mc-btn" class="chip" aria-haspopup="dialog" data-i18n="mc.btn">Macros</button>
       <button type="button" id="act-btn" class="chip" aria-haspopup="dialog" data-i18n="ac.btn">Actions</button>
+      <button type="button" id="vw-btn" class="chip" aria-haspopup="dialog" data-i18n="vw.btn">Views</button>
       <button type="button" id="ab-btn" class="chip" aria-pressed="false" data-i18n="rf.ab" hidden>A/B ref</button>
       <label class="tp-field"><span class="tp-lbl" data-i18n="snap.lbl">Snap</span>
         <select id="snap-in"></select></label>
@@ -113,6 +114,7 @@
     <button type="button" id="tune-btn" class="chip" aria-haspopup="dialog" data-i18n="tu.btn" hidden>Tune…</button>
     <button type="button" id="smk-btn" class="chip" data-i18n="smk.btn" hidden>Make an instrument</button>
     <button type="button" id="tx-btn" class="chip" data-i18n="tx.btn" hidden>Transients…</button>
+    <button type="button" id="spx-btn" class="chip" aria-haspopup="dialog" data-i18n="spx.btn" hidden>Spectral edit…</button>
     <label class="cb-field"><span data-i18n="f.gain">Gain</span>
       <input type="range" id="gain-in" min="-24" max="12" step="0.5"><output id="gain-out"></output></label>
     <label class="cb-field" id="fi-field"><span data-i18n="f.fadeIn">Fade in</span>
@@ -246,6 +248,7 @@
     <p id="sx-status" class="hint" aria-live="polite"></p>
     <div class="dlg-actions">
       <button type="button" id="sx-close" class="chip" data-i18n="btn.close">Close</button>
+      <button type="button" id="sx-rq" class="chip" data-i18n="rq.add">Add to the render queue</button>
       <button type="button" id="sx-go" class="chip primary" data-i18n="st.go">Export the stems</button>
     </div>
   </dialog>
@@ -340,6 +343,22 @@
   </dialog>
 
   <!-- Transients: split, quantize, hits to MIDI drums (STUDIO-DAW E5) -->
+  <!-- Spectral editing: a rectangle of time and frequency turned up or down (STUDIO-DAW R8) -->
+  <dialog id="spx-dlg" class="wide" aria-labelledby="spx-title">
+    <h2 id="spx-title" data-i18n="spx.title">Spectral edit</h2>
+    <p class="hint small" data-i18n="spx.hint"></p>
+    <canvas id="spx-cv" class="spx-cv" tabindex="0" role="img" data-i18n-aria="spx.cv"></canvas>
+    <p id="spx-status" class="hint small" role="status" aria-live="polite"></p>
+    <label class="field" for="spx-g"><span data-i18n="spx.gain">Gain for the selection</span> <output id="spx-g-out"></output></label>
+    <input type="range" id="spx-g" min="-60" max="12" step="1" value="-12">
+    <ul id="spx-list" class="list spx-list"></ul>
+    <p id="spx-none" class="hint small" data-i18n="spx.none" hidden></p>
+    <div class="dlg-actions">
+      <button type="button" id="spx-close" class="chip" data-i18n="btn.close">Close</button>
+      <button type="button" id="spx-add" class="chip primary" data-i18n="spx.add" disabled>Apply to the selection</button>
+    </div>
+  </dialog>
+
   <dialog id="tx-dlg" aria-labelledby="tx-title">
     <h2 id="tx-title" data-i18n="tx.title">Transients</h2>
     <p id="tx-found" class="hint small" role="status" aria-live="polite"></p>
@@ -612,6 +631,8 @@
     </div>
     <h3 data-i18n="sec.color">Colour</h3>
     <div id="track-colors" class="colors" role="radiogroup" data-i18n-aria="sec.color"></div>
+    <label class="field" for="track-rgb"><span data-i18n="trm.exact">Exact colour</span></label>
+    <input type="color" id="track-rgb" class="rgb-in">
     <label class="field" for="tvol-in"><span data-i18n="f.vol">Volume</span><output id="tvol-out"></output></label>
     <input type="range" id="tvol-in" min="-60" max="6" step="0.5">
     <label class="field" for="tpan-in"><span data-i18n="f.pan">Pan</span><output id="tpan-out"></output></label>
@@ -889,7 +910,35 @@
       <button type="button" id="export-music" class="chip" data-i18n="btn.toMusic" hidden>Add to Music</button>
       <button type="button" id="export-lyrics" class="chip" data-i18n="btn.toLyrics" hidden>Sync lyrics</button>
       <button type="button" id="export-send" class="chip" aria-haspopup="dialog" data-i18n="btn.sendApp" hidden>Send to an app…</button>
+      <button type="button" id="export-rq-open" class="chip" aria-haspopup="dialog" hidden>Render queue</button>
+      <button type="button" id="export-rq" class="chip" data-i18n="rq.add">Add to the render queue</button>
       <button type="button" id="export-go" class="chip primary" data-i18n="btn.export">Export</button>
+    </div>
+  </dialog>
+
+  <!-- Views: five saved layouts of the window, REAPER's screensets (STUDIO-DAW R7) -->
+  <dialog id="vw-dlg" aria-labelledby="vw-h">
+    <h2 id="vw-h" data-i18n="vw.title">Views</h2>
+    <p class="hint small" data-i18n="vw.hint"></p>
+    <ul id="vw-list" class="list vw-list"></ul>
+    <div class="dlg-actions">
+      <button type="button" id="vw-close" class="chip primary" data-i18n="btn.close">Close</button>
+    </div>
+  </dialog>
+  <input type="color" id="track-rgb-any" class="rgb-any" tabindex="-1" aria-hidden="true">
+
+  <!-- The render queue: jobs kept on this device, rendered one after another (STUDIO-DAW R6) -->
+  <dialog id="rq-dlg" aria-labelledby="rq-h">
+    <h2 id="rq-h" data-i18n="rq.title">Render queue</h2>
+    <p class="hint small" data-i18n="rq.hint"></p>
+    <ul id="rq-list" class="list rq-list"></ul>
+    <p id="rq-none" class="hint small" data-i18n="rq.none" hidden></p>
+    <p id="rq-status" class="hint" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button type="button" id="rq-clear" class="chip" data-i18n="rq.clear">Clear the queue</button>
+      <button type="button" id="rq-close" class="chip" data-i18n="btn.close">Close</button>
+      <button type="button" id="rq-stop" class="chip" data-i18n="rq.stop" hidden>Stop after this job</button>
+      <button type="button" id="rq-go" class="chip primary" data-i18n="rq.go">Render all</button>
     </div>
   </dialog>
 

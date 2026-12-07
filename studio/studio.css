@@ -1227,6 +1227,26 @@ dialog .tm-item .ar-row select.ar-move { width: auto; flex: 1 1 140px; min-width
 .clip .c-sm::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 2px; background: #f6d32d; opacity: 0.9; }
 .clip .c-sm::after { content: ""; position: absolute; left: 2px; top: 0; border: 4px solid transparent; border-top: 6px solid #f6d32d; }
 .clip.lk .c-sm { pointer-events: none; }
+/* R8: spectral editing */
+.spx-cv { display: block; width: 100%; height: 240px; border-radius: 6px; background: #000; touch-action: none; cursor: crosshair; }
+.spx-cv:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.spx-list { margin: 8px 0; padding: 0; list-style: none; }
+.spx-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+/* R7: track menu, exact colours, views */
+.trm-swatches { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px; }
+.trm-swatches .swatch { width: 24px; height: 24px; min-width: 24px; border-radius: 50%; border: 2px solid transparent; padding: 0; }
+.trm-swatches .swatch.on, .trm-swatches .swatch:focus-visible { border-color: var(--text); }
+.rgb-in { width: 56px; height: 32px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: transparent; }
+.rgb-any { position: fixed; left: 50%; top: 40%; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+.vw-list { margin: 0 0 8px; padding: 0; list-style: none; }
+.vw-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.vw-item .vw-num { width: 1.2em; color: var(--text-dim); text-align: right; }
+.vw-item .vw-name { flex: 1; min-width: 0; }
+/* R6: the render queue */
+.rq-list { margin: 0 0 8px; padding: 0; list-style: none; }
+.rq-item { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.rq-item .rq-name { min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+.rq-item.err .rq-name { color: var(--danger); }
 /* R5: take envelopes */
 .clip .c-env { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
 .clip .c-env polyline { fill: none; stroke: #8ff0a4; stroke-width: 1.5; vector-effect: non-scaling-stroke; }

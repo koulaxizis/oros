@@ -224,7 +224,7 @@
                     "bus", "par", "snd", "ph", "w", "rgb", "fn"]),
     sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn"]),
     clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
-                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk", "sm", "ev", "ep"])
+                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk", "sm", "ev", "ep", "sp"])
   };
   var TOP_KEYS = keySet(["ver", "projects", "tracks", "sources", "clips", "tombs", "books", "tpl"]);
   // A row of a list this version does not know, or null.
@@ -1164,6 +1164,8 @@
       var ev = normEnv(x.ev, ENV_V[0], ENV_V[1]), ep = normEnv(x.ep, ENV_P[0], ENV_P[1]);   // R5: take envelopes
       if (ev.length) o.ev = ev;
       if (ep.length) o.ep = ep;
+      var sp = normSp(x.sp);                        // R8: spectral edits
+      if (sp.length) o.sp = sp;
       if (x.fm === 1 && (o.st || o.ep)) o.fm = 1;  // D9: formants kept while the pitch moves
     }
     if (isNum(x.pan) && Math.round(clamp(x.pan, -100, 100)) !== 0) o.pan = Math.round(clamp(x.pan, -100, 100));
@@ -1775,6 +1777,96 @@
         out.push({ q: round(u, 6), p: round(g.p + (u - g.q) * g.rate, 6), rate: g.rate, st: v });
       });
     });
+    return out;
+  }
+  // ---------- STUDIO-DAW R8: spectral edits ----------
+  // clip.sp: [{ a, b (seconds of the source file), lo, hi (Hz), g (dB, -60..12, not 0) }]
+  var MAX_SP = 32, SP_LO = 20, SP_HI = 24000;
+  function normSp(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (e) {
+      if (!e || typeof e !== "object" || !isNum(e.a) || !isNum(e.b) || !isNum(e.lo) || !isNum(e.hi) || !isNum(e.g)) return;
+      var a = round(clamp(Math.min(e.a, e.b), 0, MAX_SEC), 4), b = round(clamp(Math.max(e.a, e.b), 0, MAX_SEC), 4);
+      var lo = Math.round(clamp(Math.min(e.lo, e.hi), SP_LO, SP_HI)), hi = Math.round(clamp(Math.max(e.lo, e.hi), SP_LO, SP_HI)), g = round(clamp(e.g, -60, 12), 1);
+      if (b - a < 0.005 || hi <= lo || !g || out.length >= MAX_SP) return;
+      out.push({ a: a, b: b, lo: lo, hi: hi, g: g });
+    });
+    return out;
+  }
+  // ---------- STUDIO-DAW R6: the render queue ----------
+  // Jobs kept on this device (localStorage, never synced): { id, p project,
+  // n its name then, k mix|stems, w all|loop|region, rn region name, a, b,
+  // fmt wav|mp3|opus, bits, rate, kbps, okbps, t [track ids] (stems),
+  // dry (stems without effects), err (the last run failed) }
+  var MAX_RQ = 100;
+  function normQueue(list) {
+    var out = [], seen = {};
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (j) {
+      if (!j || typeof j !== "object" || typeof j.id !== "string" || !/^q[a-z0-9]{4,16}$/.test(j.id) || seen[j.id]) return;
+      if (!okId(j.p, "p") || !isNum(j.a) || !isNum(j.b) || j.b - j.a < MIN_LEN || j.a < 0) return;
+      var k = j.k === "stems" ? "stems" : "mix";
+      var o = { id: j.id, p: j.p, n: typeof j.n === "string" ? j.n.slice(0, 120) : "", k: k,
+                w: ["all", "loop", "region"].indexOf(j.w) >= 0 ? j.w : "all", a: round(j.a, 6), b: round(Math.min(j.b, MAX_SEC), 6),
+                fmt: k === "stems" ? "wav" : (["wav", "mp3", "opus"].indexOf(j.fmt) >= 0 ? j.fmt : "wav"),
+                bits: j.bits === 24 ? 24 : 16, rate: j.rate === 44100 ? 44100 : 48000,
+                kbps: [64, 96, 112, 128, 192, 320].indexOf(j.kbps) >= 0 ? j.kbps : 192,
+                okbps: [96, 128, 160, 256].indexOf(j.okbps) >= 0 ? j.okbps : 128 };
+      if (o.w === "region" && typeof j.rn === "string") o.rn = j.rn.slice(0, 80);
+      if (k === "stems") {
+        o.t = Array.isArray(j.t) ? j.t.filter(function (x) { return okId(x, "t"); }).slice(0, MAX_TRACKS) : [];
+        if (!o.t.length) return;
+        if (j.dry === true) o.dry = true;
+      }
+      if (j.err === true) o.err = true;
+      seen[j.id] = 1;
+      if (out.length < MAX_RQ) out.push(o);
+    });
+    return out;
+  }
+  // the order the queue runs in: song by song (fewer switches), each song's jobs as queued
+  function queueOrder(list) {
+    var first = {};
+    list.forEach(function (j, i) { if (first[j.p] === undefined) first[j.p] = i; });
+    return list.map(function (j, i) { return { j: j, i: i }; })
+      .sort(function (x, y) { return first[x.j.p] - first[y.j.p] || x.i - y.i; }).map(function (x) { return x.j; });
+  }
+  // ---------- STUDIO-DAW R7: screensets (views) and track colours ----------
+  // Five views kept on this device: { n name, z zoom px/s, x first second
+  // shown, y scroll px, k keyboard, m mixer, f effects browser, l loops,
+  // e take envelope "" | v | p }; an empty slot is null.
+  var VIEWS = 5;
+  function normViews(list) {
+    var out = [];
+    for (var i = 0; i < VIEWS; i++) {
+      var v = Array.isArray(list) ? list[i] : null;
+      if (!v || typeof v !== "object" || !isNum(v.z)) { out.push(null); continue; }
+      out.push({ n: clipLine(v.n, 40), z: clamp(v.z, 1, 4000), x: round(clamp(isNum(v.x) ? v.x : 0, 0, MAX_SEC), 3), y: Math.round(clamp(isNum(v.y) ? v.y : 0, 0, 1e6)),
+                 k: v.k === true, m: v.m === true, f: v.f === true, l: v.l === true, e: v.e === "v" || v.e === "p" ? v.e : "" });
+    }
+    return out;
+  }
+  // #rrggbb → [h 0..360, s, l 0..1] and back, for a folder's shades
+  function hexHsl(h) {
+    var r = parseInt(h.slice(1, 3), 16) / 255, g = parseInt(h.slice(3, 5), 16) / 255, b = parseInt(h.slice(5, 7), 16) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, hh = 0, ss = 0;
+    if (d) {
+      ss = d / (1 - Math.abs(2 * l - 1));
+      hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      hh = (hh * 60 + 360) % 360;
+    }
+    return [hh, ss, l];
+  }
+  function hslHex(hh, ss, l) {
+    var c = (1 - Math.abs(2 * l - 1)) * ss, x = c * (1 - Math.abs((hh / 60) % 2 - 1)), m = l - c / 2, rgb;
+    rgb = hh < 60 ? [c, x, 0] : hh < 120 ? [x, c, 0] : hh < 180 ? [0, c, x] : hh < 240 ? [0, x, c] : hh < 300 ? [x, 0, c] : [c, 0, x];
+    return "#" + rgb.map(function (v) { return ("0" + Math.round(clamp(v + m, 0, 1) * 255).toString(16)).slice(-2); }).join("");
+  }
+  // n shades of a colour, from a little lighter to a little darker (a folder's tracks)
+  function shades(hex, n) {
+    var hsl = hexHsl(hex), out = [];
+    for (var i = 0; i < n; i++) out.push(hslHex(hsl[0], hsl[1], clamp(hsl[2] + (n > 1 ? 0.12 - 0.24 * i / (n - 1) : 0), 0.15, 0.85)));
     return out;
   }
   // R3: a MIDI take's rounds carry their own notes (each from 0)
@@ -2530,7 +2622,13 @@
     // STUDIO-DAW R4
     MAX_SM: MAX_SM, normSm: normSm, warpMap: warpMap, warpInv: warpInv, warpDur: warpDur, warpSegs: warpSegs, addSm: addSm, moveSm: moveSm, smQuantize: smQuantize,
     // STUDIO-DAW R5
-    MAX_ENV: MAX_ENV, ENV_V: ENV_V, ENV_P: ENV_P, normEnv: normEnv, envAt: envAt, clipQ: clipQ, gainCurve: gainCurve, pitchSegs: pitchSegs, envY: envY, envV: envV
+    MAX_ENV: MAX_ENV, ENV_V: ENV_V, ENV_P: ENV_P, normEnv: normEnv, envAt: envAt, clipQ: clipQ, gainCurve: gainCurve, pitchSegs: pitchSegs, envY: envY, envV: envV,
+    // STUDIO-DAW R6
+    MAX_RQ: MAX_RQ, normQueue: normQueue, queueOrder: queueOrder,
+    // STUDIO-DAW R7
+    VIEWS: VIEWS, normViews: normViews, shades: shades, hexHsl: hexHsl, hslHex: hslHex,
+    // STUDIO-DAW R8
+    MAX_SP: MAX_SP, normSp: normSp
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioCore = api;

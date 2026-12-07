@@ -310,6 +310,20 @@ Ein Buch ist eine Reihe von Kapiteln, und jedes Kapitel ist ein gewöhnliches St
 - Die Punkte bleiben auf dem Klang: Trimmen oder Slip des Clips verschiebt sie nicht. Eine Tonhöhenhüllkurve spielt über eine gedehnte Kopie (die Zeit bleibt). Umkehren eines Clips entfernt seine Hüllkurven. REAPERs Take-Lautstärke- und Tonhöhenhüllkurven kommen mit einer .rpp-Datei mit.
 - Scrub: ziehe mit gedrückter [[Alt]] im Lineal, um den Klang unter dem Zeiger zu hören. Mit `Scrub` in den Einstellungen scrubbt ein einfaches Ziehen und [[Shift]]+Ziehen setzt den Loop-Bereich. Scrub spielt die Clips mit den Spur-Fadern ohne ihre Effekte.
 
+## Render-Warteschlange
+- In `Export` behält `In die Render-Warteschlange` den Export als Auftrag (der ganze Song, der Loop oder eine Region, mit Format, Bits und Rate von jetzt), statt ihn zu rendern; `Stems…` hat denselben Knopf für die gewählten Spuren.
+- `Render-Warteschlange (n)…` in Export (oder die Aktion `Render-Warteschlange`) zeigt die Aufträge aller Songs. `Alle rendern` rendert sie nacheinander, Song für Song, und öffnet wieder den Song, der offen war: Mixe kommen nach Dateien › Studio › Renders, Stems nach Studio › Stems. Ein Auftrag, der fehlschlägt (seine Klänge fehlen), bleibt markiert in der Warteschlange; die anderen verschwinden, wenn sie fertig sind. `Nach diesem Auftrag anhalten` beendet den Lauf.
+- Die Warteschlange bleibt auf diesem Gerät.
+
+## Ansichten und Spurfarben
+- `Ansichten` behält bis zu fünf Anordnungen des Fensters, wie REAPERs Screensets: den Zoom, die Stelle des Songs, die offenen Bereiche (Tastatur, Loops, Mixer, Effekte) und die gezeigte Hüllkurve. `Hier speichern` behält das Fenster, wie es jetzt ist; `Öffnen` holt es zurück. Gib den Aktionen `Ansicht 1 öffnen` bis `Ansicht 5 öffnen` eigene Tasten in `Aktionen`. Ansichten bleiben auf diesem Gerät.
+- Rechtsklick auf den Kopf einer Spur (oder gedrückt halten, oder [[Shift]]+[[F10]] mit gewählter Spur und keinem Clip) öffnet ihr Menü: Eigenschaften, Solo, Stumm, Aufnahme, Duplizieren, ihre Farbe, `Genaue Farbe…` aus der Farbauswahl des Systems, für einen Ordner `Abstufungen ihrer Farbe für die Spuren darin`, und Löschen. Der Spurdialog hat die genaue Farbe auch.
+
+## Spektralbearbeitung
+- `Spektral bearbeiten…` in der Clip-Leiste (oder im Clip-Menü) zeigt den Klang des gewählten Audioclips als Bild: die Zeit waagrecht, die Tonhöhe nach oben, die Tiefen unten, laute Stellen heller.
+- Ziehe ein Rechteck um einen Klang, den du ändern willst (ein Husten, ein Stuhl, ein Brummen, ein Rückkopplungspfeifen, eine zu laute Note), wähle die `Verstärkung für die Auswahl` (-60 dB nimmt ihn weg, bis +12 dB hebt ihn hervor) und drücke `Auf die Auswahl anwenden`. Nur dieser Teil des Klangs ändert sich, mit weichen Rändern in Zeit und Tonhöhe; der Rest der Datei bleibt genau, wie er war. Mit der Tastatur setzen die Pfeiltasten ein Frequenzband über den ganzen Clip.
+- Jede Bearbeitung steht unter dem Bild; `Entfernen` nimmt sie zurück (Rückgängig geht auch). Die Bearbeitungen gehören zur Zeit der Datei, sie bleiben also auf ihrem Klang, wenn du den Clip trimmst, verschiebst, dehnst oder umkehrst. Studio macht die bearbeitete Kopie im Speicher; deine Datei auf der Disk ändert sich nicht.
+
 ## Referenzspur
 - In `Lautheit` behält `Referenz wählen…` einen fertigen Song, den du magst, bei diesem Song (auf der orOS-Disk). Sie ist keine Spur: sie kommt nie in einen Export, Stems oder eine Messung.
 - Während der Song spielt, wechselt `A/B Referenz` in der Transportleiste zwischen deinem Mix und der Referenz, im Takt des Songs und in der Lautheit deines Songs (aus `Song messen` oder der laufenden integrierten Lautheit), damit du nur den Unterschied im Klang hörst. `Die Sekunde der Referenz am Anfang des Songs` richtet einen Refrain an deinem aus.
