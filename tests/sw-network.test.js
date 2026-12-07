@@ -523,15 +523,16 @@ const status = async (sw, key) => {
 
 test("update install: only the newest release that never activated is kept", async () => {
   const sw = loadSW(() => Promise.resolve(new Response("x")), { updating: true });
-  await markedRelease(sw, "oros-shell-oros-v9.98.00", ["./shell.js"]);
-  await markedRelease(sw, "oros-shell-oros-v10.01.00", ["./shell.js"]);
-  const active = await sw.caches.open("oros-shell-oros-v9.97.00");   // no marker: the active release
+  // Version names far below any real release, so the running CACHE_VERSION never collides with them
+  await markedRelease(sw, "oros-shell-oros-v0.0.8", ["./shell.js"]);
+  await markedRelease(sw, "oros-shell-oros-v0.0.10", ["./shell.js"]);
+  const active = await sw.caches.open("oros-shell-oros-v0.0.7");   // no marker: the active release
   await active.put("./shell.js", new Response("active"));
   await install(sw);
   const names = [...sw.caches.store.keys()];
-  assert.ok(!names.includes("oros-shell-oros-v9.98.00"), "older unfinished release removed");
-  assert.ok(names.includes("oros-shell-oros-v10.01.00"), "newest unfinished release kept (numeric order)");
-  assert.ok(names.includes("oros-shell-oros-v9.97.00"), "the active release is never touched");
+  assert.ok(!names.includes("oros-shell-oros-v0.0.8"), "older unfinished release removed");
+  assert.ok(names.includes("oros-shell-oros-v0.0.10"), "newest unfinished release kept (numeric order)");
+  assert.ok(names.includes("oros-shell-oros-v0.0.7"), "the active release is never touched");
 });
 
 test("update install: no room → the unfinished release is removed and the files go again", async () => {
