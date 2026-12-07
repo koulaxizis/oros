@@ -7,6 +7,9 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 - **An imported backup file is kept, even with the app closed.** Importing a backup while an app was closed replaced what the app held, and the next sync could bring the older cloud copy back over the import. Now a closed app keeps its data, the import waits, and a notice asks you to open the app: the import is joined with what the app holds as soon as it opens, and then goes to your other devices.
 - **Settings › Backups:** the warning that the browser needs your permission again for the backup folder no longer draws over the text above it.
 
+## Version 9.96.03
+- **See and copy your logins in the orOS browser add-on (2.4.0).** Where a site does not let the add-on fill its form, press `⋯` next to a login to see the user name, the password (after Show) and the 2FA code, and copy each one. A copied password or code is cleared from the clipboard after 30 seconds, or at once when you press Lock. Fill also finds login forms inside frames of the same site and inside page components.
+
 ## Version 9.96.02
 - **Studio: a plugin of this computer that fails no longer stops the export.** When a plugin played through orOS Bridge cannot render, the export (and Claude's export and measurement) goes on without it and names it, instead of failing with «This browser cannot play sound». A muted plugin track is not run at all, and Claude now learns why an export made nothing.
 
