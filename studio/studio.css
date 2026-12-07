@@ -1273,3 +1273,4 @@ dialog .tm-item .ar-row select.ar-move { width: auto; flex: 1 1 140px; min-width
 /* FRZ-1: a frozen track */
 .fz-tag { margin-left: 4px; font-size: .85em; opacity: .85; }
 .fz-tag.stale { opacity: .45; }
+#rt-btn.warn { border-color: #f6d32d; }

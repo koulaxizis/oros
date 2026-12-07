@@ -12,6 +12,10 @@
 //                          linkOf names its parts by REAPER's GUIDs, hash(text)
 //                          setLine(line, vals) changes one line in place,
 //                          guids(top) names tracks, items and effects
+//   lockPath / lockText / lockState / beatState / conflictName
+//                          RT2 (1.4.0): who has the .rpp open (the lock
+//                          file beside it, Reaper Daemon's heartbeat) and
+//                          the name of a conflict copy
 //   toPackage(text, o)     → { content, report }: the project as an
 //                          `.orosstudio` package content (studio/package.js),
 //                          which StudioPackage.parse turns into a NEW project
@@ -959,6 +963,61 @@
     return { link: L, missing: miss };
   }
 
+  // ---- RT2 (1.4.0): who has the project open, and conflict copies ----
+  // The lock file "<project>.rpp.oros-lock" lies beside the .rpp (an orOS
+  // Drive folder, so it reaches REAPER's computer): JSON { by: "studio" |
+  // "reaper", device, name, at, beat } (times in ms). Studio refreshes beat
+  // every minute while the song is open; the orOS Studio script in REAPER
+  // (RT3) does the same. A beat older than 5 minutes is stale (the other
+  // side closed or crashed) and is ignored.
+  var LOCK_EXT = ".oros-lock", LOCK_FRESH = 5 * 60 * 1000, LOCK_BEAT = 60 * 1000;
+  function lockPath(path) { return String(path || "") + LOCK_EXT; }
+  function lockText(by, device, name, at, now) {
+    return JSON.stringify({ by: by === "reaper" ? "reaper" : "studio", device: String(device || "").slice(0, 80), name: String(name || "").slice(0, 80), at: at, beat: now }) + "\n";
+  }
+  // a time as ms: a number (ms, or s when it is below 1e11) or an ISO text
+  function msOf(v) {
+    if (typeof v === "number" && isFinite(v)) return v < 1e11 ? v * 1000 : v;
+    if (typeof v === "string" && v) { var n = Date.parse(v); return isFinite(n) ? n : NaN; }
+    return NaN;
+  }
+  // the lock's text → { fresh, mine, by, name, age } (null: no lock or not one)
+  function lockState(text, me, now) {
+    var j;
+    try { j = JSON.parse(String(text || "")); } catch (e) { return null; }
+    if (!j || typeof j !== "object" || Array.isArray(j)) return null;
+    var by = j.by === "reaper" ? "reaper" : j.by === "studio" ? "studio" : "";
+    if (!by) return null;
+    var beat = msOf(j.beat !== undefined ? j.beat : j.at), age = now - beat;
+    // a beat from the future (another clock) counts as fresh for 5 minutes past it
+    var fresh = isFinite(beat) && age < LOCK_FRESH && age > -LOCK_FRESH;
+    var dev = typeof j.device === "string" ? j.device.slice(0, 80) : "";
+    return { fresh: fresh, mine: by === "studio" && !!me && dev === me, by: by, device: dev,
+             name: typeof j.name === "string" ? j.name.slice(0, 80) : "", age: isFinite(age) ? Math.max(0, age) : null };
+  }
+  // Reaper Daemon's heartbeat.json { project_name, alive_at, … } (when its
+  // bridge folder is an orOS Drive mirrored folder) → fresh when REAPER has
+  // this very .rpp open (by its file name) and the beat is under 5 minutes old
+  function beatState(text, rppPath, now) {
+    var j;
+    try { j = JSON.parse(String(text || "")); } catch (e) { return null; }
+    if (!j || typeof j !== "object") return null;
+    var nm = function (x) { return String(x || "").replace(/^.*[\/\\]/, "").normalize("NFC").toLowerCase(); };
+    var pn = j.project_name || j.projectName || j.project || "";
+    var t = msOf(j.alive_at !== undefined ? j.alive_at : j.ts !== undefined ? j.ts : j.time);
+    var age = now - t;
+    return { fresh: !!pn && nm(pn) === nm(rppPath) && isFinite(t) && age < LOCK_FRESH && age > -LOCK_FRESH,
+             name: String(pn).slice(0, 120), age: isFinite(age) ? Math.max(0, age) : null };
+  }
+  // "name (conflict YYYYMMDD-HHMMSS).rpp", as vault.js FILES-V names its copies
+  function conflictName(path, d, n) {
+    var slash = path.lastIndexOf("/"), dir = path.slice(0, slash), name = path.slice(slash + 1);
+    var dot = name.lastIndexOf("."), base = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : "";
+    var p2 = function (x) { return (x < 10 ? "0" : "") + x; };
+    var stamp = d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "-" + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds());
+    return dir + "/" + base + " (conflict " + stamp + (n ? "-" + n : "") + ")" + ext;
+  }
+
   // What each report code means (the import's summary and the Gate's answer).
   var REPORT_EN = {
     sig: "a time signature Studio does not have (4/4 used)", plugin: "an effect that is not a NULL JSFX effect Studio has",
@@ -973,7 +1032,7 @@
     masterenv: "automation on the master's effects", tempomap: "tempo changes (MIDI follows the first tempo)"
   };
 
-  var api = { VERSION: "1.3.0", parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
+  var api = { VERSION: "1.4.0", lockPath: lockPath, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioRpp = api;
 })(typeof window !== "undefined" ? window : this);
