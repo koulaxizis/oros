@@ -165,7 +165,7 @@ test("wiring: studio.js streams, renders, skips what went into the plugin; the d
   assert.match(st, /if \(n && !n\.br\) scheduleClip\(a, c, ps\.from/);
   assert.match(st, /if \(qn && !qn\.br\) scheduleNote\(/);
   assert.match(st, /var chain = FX\.insert\(a, tr\.id, post \|\| tr\.fx, tap,/);
-  assert.match(st, /return dry \? null : blRender\(r, rate\)/);
+  assert.match(st, /return dry \? null : blRender\(r, rate, only\)/);
   assert.match(st, /if \(!opts\.bl && tracks\(\)\.some\(function \(tr\) \{ return !!C\.bridgeSlot\(tr\.fx\); \}\)\)/);
   assert.match(st, /\$\("br-live"\)\.addEventListener\("click", brAddLive\);/);
   assert.ok(html.includes('id="br-live"'));
@@ -198,9 +198,28 @@ test("export: a plugin that fails is left out and named, the other slots still r
 
 test("export wiring: a bridge failure never rejects the mix; only a missing audio engine says so", () => {
   const st = read("studio/studio.js"), de = read("i18n/de/studio.js");
-  assert.match(st, /return BL\.renderRange\(r, rate, function \(name\) \{ failed\.push\(name\); \}\);/);
+  assert.match(st, /return BL\.renderRange\(r, rate, function \(name\) \{ failed\.push\(name\); \}, want\);/);
   assert.match(st, /showToast\(t\(bridged \? "bl\.failExport" : "bl\.offExport", \{ name: "orOS Bridge" \}\)\);\n\s+return null;/);
   assert.strictEqual(st.split('"bl.failExport":').length - 1, 2, "EN and EL");
   assert.ok(de.includes('"bl.failExport":'), "DE");
   assert.match(st, /var fail = function \(e\) \{[^\n]*e && e\.message === "noaudio" \? "toast\.noAudio" : "toast\.exportFail"/);
+});
+
+test("export: a slot on a track this render does not hear (muted, or out of the stem) is not run", async () => {
+  const { BR, seen } = fakeBridge(0), h = hostFor(BR, FXB);
+  const out = await BrLive(h).renderRange({ a: 0, b: 1 }, 8000, null, () => false);
+  assert.deepStrictEqual(out, {});
+  assert.strictEqual(seen.opens.length, 0);
+  const st = read("studio/studio.js");
+  assert.match(st, /var want = function \(tr\) \{ return !!aud\[tr\.id\]; \};/);
+});
+
+test("Gate export/measure: the reason Studio made nothing reaches save_failed.why", () => {
+  const st = read("studio/studio.js"), as = read("studio/assist.js"), rc = read("recipes/core.js");
+  assert.match(rc, /typeof fl\.why === "string" && \/\^\[a-zA-Z\]\{1,30\}\$\/\.test\(fl\.why\) \? fl\.why : "error"/);
+  assert.match(rc, /ex\.outFail\.push\(\{ to: st\.out, why: why \}\)/);
+  assert.match(as, /return \{ why: H\.exportWhy \? H\.exportWhy\(\) : "error" \};/);
+  assert.match(st, /exportWhy: function \(\) \{ return exportWhy \|\| "error"; \},/);
+  ["\"empty\"", "\"missingSounds\"", "\"noAudio\"", "\"encode\"", "\"args\""].forEach(c => assert.ok(st.includes("exportWhy = " + c), c));
+  assert.match(st, /return m === "noaudio" \? "noAudio" : m === "smp" \? "instrument" : "render";/);
 });

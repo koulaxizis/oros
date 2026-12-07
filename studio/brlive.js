@@ -237,8 +237,10 @@
     // → Promise<{ track id: [L, R] over r at rate }>. A slot whose plugin
     // fails (it does not open, stops answering) is left out and named to
     // onFail(name): its track renders without it, the other slots still go.
-    function renderRange(r, rate, onFail) {
-      var list = slots(), BR = host.bridge(), out = {};
+    // want(track) false = a track that is not heard in this render (muted,
+    // or left out of a stem): its plugin is not run at all.
+    function renderRange(r, rate, onFail, want) {
+      var list = slots().filter(function (s) { return typeof want !== "function" || want(s.tr); }), BR = host.bridge(), out = {};
       if (!list.length) return Promise.resolve(out);
       if (!BR) return Promise.reject(new Error("bridge"));
       var len = Math.ceil((r.b - r.a) * rate);

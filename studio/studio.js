@@ -6535,13 +6535,16 @@
     });
   }
   // the export: every live slot rendered over r (null when there are none)
-  function blRender(r, rate) {
-    if (!tracks().some(function (tr) { return !!C.bridgeSlot(tr.fx); })) return Promise.resolve(null);
+  function blRender(r, rate, only) {
+    var trs = tracks(), rt = C.routing(trs);       // only the slots this render hears (as buildTracks)
+    var aud = C.audibleIn(only ? trs.map(function (x) { return Object.assign({}, x, { solo: x.id === only, mute: x.id === only ? false : x.mute }); }) : trs, rt);
+    var want = function (tr) { return !!aud[tr.id]; };
+    if (!trs.some(function (tr) { return !!C.bridgeSlot(tr.fx) && want(tr); })) return Promise.resolve(null);
     var failed = [], bridged = false;
     // BUG D8 (2026-12-07): a plugin that fails is left out, never the whole export
     return blLoad().then(function () { return blBridge(); }).then(function () {
       bridged = true;
-      return BL.renderRange(r, rate, function (name) { failed.push(name); });
+      return BL.renderRange(r, rate, function (name) { failed.push(name); }, want);
     }).then(function (out) {
       if (failed.length) showToast(t("bl.failExport", { name: failed.filter(Boolean).join(", ") }));
       return out;
@@ -6875,7 +6878,7 @@
     if (!OAC) return Promise.reject(new Error("noaudio"));
     var clips = projClips(), oc, chains = dry ? dryTracks().map(function (tr) { return tr.fx; }) : fxChains(), skip = 0, len = Math.ceil((r.b - r.a) * rate), brOut = null;
     return FX.preparePage(chains).then(function () { return ensureStretch(true); }).then(function () {
-      return dry ? null : blRender(r, rate).then(function (x) { brOut = x; });    // D8: your plugins, through orOS Bridge
+      return dry ? null : blRender(r, rate, only).then(function (x) { brOut = x; });    // D8: your plugins, through orOS Bridge
     }).then(function () {
       var trs = dry ? dryTracks() : tracks(), lat = {};     // the slowest way to the master, folders included
       trs.forEach(function (tr) { lat[tr.id] = FX.chainLatency(tr.fx, rate); });
@@ -6883,7 +6886,7 @@
       oc = new OAC(2, len + skip, rate);
       return FX.ensure(oc, chains);
     }).then(function () {
-      return SND.ensure(audio() || oc, projSmps()).then(null, function (e) { showToast(t("smp.exportFail")); throw e; });
+      return SND.ensure(audio() || oc, projSmps()).then(null, function () { showToast(t("smp.exportFail")); throw new Error("smp"); });
     }).then(function () {
       var master = oc.createGain(); master.gain.value = C.dbToGain(proj.vol);
       var nodes = {}, notes = withCc(passNotes(r.a, r.b), r.a, r.b);
@@ -6943,6 +6946,9 @@
       step();
     });
   }
+  // BUG D8 2: why the last export made nothing, a short code for Gate's save_failed.why
+  var exportWhy = "";
+  function whyOf(e) { var m = e && e.message; return m === "noaudio" ? "noAudio" : m === "smp" ? "instrument" : "render"; }
   function exportBusy(on) { ["export-go", "export-music", "export-lyrics", "export-ring", "export-send"].forEach(function (id) { $(id).disabled = on; }); }
   // dest "music": the file goes onto the orOS disk under /internal/Music
   // and plays in Music ("lyrics": opens in Lyric Sync instead);
@@ -6953,14 +6959,15 @@
     var give = function (x) { if (typeof cb === "function") { var f = cb; cb = null; f(x); } };
     var reg = rg || (dest !== "capture" ? exportRg : null);
     var clips = projClips(), r = reg ? { a: reg.a, b: reg.b } : C.exportRange(proj, clips);
-    if (r.b - r.a < C.MIN_LEN) { showToast(t("export.empty")); give(null); return; }
-    if (clips.some(function (c) { return !C.isMidi(c) && C.clipEnd(c) > r.a && c.at < r.b && !buffers[c.s]; })) { showToast(t("toast.missing")); give(null); return; }
+    exportWhy = "";
+    if (r.b - r.a < C.MIN_LEN) { exportWhy = "empty"; showToast(t("export.empty")); give(null); return; }
+    if (clips.some(function (c) { return !C.isMidi(c) && C.clipEnd(c) > r.a && c.at < r.b && !buffers[c.s]; })) { exportWhy = "missingSounds"; showToast(t("toast.missing")); give(null); return; }
     var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    if (!OAC) { showToast(t("toast.noAudio")); give(null); return; }
+    if (!OAC) { exportWhy = "noAudio"; showToast(t("toast.noAudio")); give(null); return; }
     var want = /^(wav|mp3|opus)$/.test(fmtWant || "") ? fmtWant : prefs.fmt;
     var fmt = want === "opus" && opusOk === false ? "wav" : want;
     var rate = fmt === "opus" ? 48000 : prefs.rate;
-    var fail = function (e) { exportBusy(false); $("export-status").textContent = ""; showToast(t(e && e.message === "noaudio" ? "toast.noAudio" : "toast.exportFail")); give(null); };
+    var fail = function (e) { exportWhy = whyOf(e); exportBusy(false); $("export-status").textContent = ""; showToast(t(e && e.message === "noaudio" ? "toast.noAudio" : "toast.exportFail")); give(null); };
     var title = (proj.name || t("proj.untitled")) + (reg && reg.n ? " " + reg.n : "");
     if (mixLong(r, rate)) { exportLong(dest, r, fmt, rate, title, give); return; }
     $("export-status").textContent = t("export.busy");
@@ -6976,7 +6983,7 @@
         else if (dest === "music" || dest === "lyrics") addToMusic(new Blob([bytes], { type: mime }), C.fileName(title, ext), dest === "lyrics" ? title : null);
         else saveBlob(new Blob([bytes], { type: mime }), C.fileName(title, ext), mime, desc, "." + ext);
       };
-      var broke = function () { exportBusy(false); $("export-status").textContent = ""; showToast(t("toast.exportFail")); give(null); };
+      var broke = function () { exportWhy = "encode"; exportBusy(false); $("export-status").textContent = ""; showToast(t("toast.exportFail")); give(null); };
       var pct = function (x) { $("export-status").textContent = t("export.encoding", { n: Math.floor(x * 100) }); };
       if (fmt === "mp3") {
         var enc;
@@ -7025,7 +7032,7 @@
       else if (dest === "send") sendMix(blob, C.fileName(title, ext));
       else if (dest === "music" || dest === "lyrics") addToMusic(blob, C.fileName(title, ext), dest === "lyrics" ? title : null);
       else saveBlob(blob, C.fileName(title, ext), mime, enc ? "MP3" : "WAV", "." + ext);
-    }, function (e) { exportBusy(false); status(""); showToast(t(e && e.message === "noaudio" ? "toast.noAudio" : "toast.exportFail")); give(null); });
+    }, function (e) { exportWhy = whyOf(e); exportBusy(false); status(""); showToast(t(e && e.message === "noaudio" ? "toast.noAudio" : "toast.exportFail")); give(null); });
   }
 
   // ---------- 9a. To other apps: Music, Ringtone Composer ----------
@@ -7500,7 +7507,8 @@
         (function go() {
           if (!proj) { ok(null); return; }
           if (projClips().some(function (c) { return !C.isMidi(c) && !buffers[c.s]; }) && tries++ < 60) { setTimeout(go, 500); return; }
-          measureNow(each).then(ok, function () { ok(null); });
+          exportWhy = "";
+          measureNow(each).then(function (x) { if (!x && !exportWhy) exportWhy = "empty"; ok(x); }, function (e) { exportWhy = whyOf(e); ok(null); });
         })();
       });
     },
@@ -7521,18 +7529,19 @@
           var miss = projClips().some(function (c) { return !C.isMidi(c) && !buffers[c.s]; });
           if (miss && tries++ < 60) { setTimeout(go, 500); return; }
           var CM = window.StudioCommands, plan = st && CM && CM.exportPlan ? CM.exportPlan(data, proj.id, st) : { tracks: null, region: null };
-          if (plan.err) { ok(null); return; }
+          if (plan.err) { exportWhy = "args"; ok(null); return; }
           var rg = plan.region ? { a: plan.region.a, b: plan.region.b, n: plan.region.n || "" } : null;
           if (!plan.tracks) { doExport("capture", fmt, ok, rg); return; }
           var r = rg || C.exportRange(proj, projClips());
-          if (r.b - r.a < C.MIN_LEN) { ok(null); return; }
+          if (r.b - r.a < C.MIN_LEN) { exportWhy = "empty"; ok(null); return; }
           var base = (proj.name || t("proj.untitled")) + (rg && rg.n ? " " + rg.n : "");     // Claude's folder holds other songs' stems too
           makeStems(plan.tracks, r, plan.dry, base, null).then(function (fl) {
             ok(fl.map(function (f) { return { name: C.fileName(base + " " + f.name.replace(/\.wav$/, ""), "wav"), blob: f.blob }; }));
-          }, function () { ok(null); });
+          }, function (e) { exportWhy = whyOf(e); ok(null); });
         })();
       });
     },
+    exportWhy: function () { return exportWhy || "error"; },
     // next = the whole data; withUndo = the open project changed (one
     // step of Studio's own Undo).
     set: function (next, withUndo) {
