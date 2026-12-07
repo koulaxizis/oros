@@ -54,7 +54,7 @@
 //     changes: localStorage as before.
 (function (root) {
   "use strict";
-  var MOVED = { "oros-bookmarks-data": "bookmarks" };   // key -> sync slice name
+  var MOVED = { "oros-bookmarks-data": "bookmarks", "oros-notes-data": "notes" };   // key -> sync slice name (W1 Bookmarks, W2 Notes)
   var MARK = "oros-appstore", DB = "oros-appstore", SS = "oros-as:", SS_AT = "oros-as:@", SS_TRY = "oros-as:try";
   var PACKED = "\u0001Z1";
   var w = root, ls, ss, proto;
