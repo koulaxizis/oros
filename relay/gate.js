@@ -1453,9 +1453,9 @@ export function qrList(rows, args, kbl) {
                 board: nm.board, board_id: nm.board_id, summary: nm.sum,
                 asked: new Date(x.qt || x.t).toISOString(), finished: new Date(x.t).toISOString(),
                 result: how ? QR_HOW[how] : x.ex === 1 ? QR_HOW.expired : x.ok === 0 ? "not applied (the device gave no reason)" : x.ok === 1 ? "applied" : "handled by a device that sent no details (it had run the same call live, or it is an older orOS)" };
-    if (r && typeof r.c === "string" && r.c) o[how === "applied" ? "answer" : "why"] = one(r.c, QR_ANSWER);
+    if (r && typeof r.c === "string" && r.c) o[how === "applied" ? "answer" : "why"] = one(r.c, QR_ANSWER);   // GATE-DUP: an edit's report and saved_files fit
     const by = r ? byText(r.dv, r.v, r.k) : "";        // GATE-WHO2 (Chris 2026-12-07)
-    if (by) o.device = by;   // GATE-DUP: an edit's report and saved_files fit
+    if (by) o.device = by;
     return o;
   }).filter((o) => (!app || o.app === app) && (!from || o.finished.slice(0, 10) >= from) && (!to || o.finished.slice(0, 10) <= to))
     .sort((x, y) => (x.finished < y.finished ? 1 : x.finished > y.finished ? -1 : 0));
