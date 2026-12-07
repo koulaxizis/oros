@@ -108,8 +108,8 @@ test("Assistant gate refs: storage full trims the oldest, keeps the index's refs
   const gateConv = { refN: 0, refs: {} }, gateKeys = {};
   const gateKey = (x) => x.app + "|" + x.id;
   const GATE_REFS_MAX = 6000;
-  const make = new Function("localStorage", "gateConv", "gateKeys", "gateKey", "GATE_REFS_MAX", "GATE_REFS_KEY", src.slice(a, b) + "; return { save: gateRefsSave };");
-  const api = make(localStorage, gateConv, gateKeys, gateKey, GATE_REFS_MAX, "oros-gate-refs");
+  const make = new Function("localStorage", "gateConv", "gateKeys", "gateKey", "GATE_REFS_MAX", "GATE_REFS_KEY", "gateRefsRoom", src.slice(a, b) + "; return { save: gateRefsSave };");
+  const api = make(localStorage, gateConv, gateKeys, gateKey, GATE_REFS_MAX, "oros-gate-refs", false);   // SY-ROOM: the localStorage fallback (no IndexedDB)
   for (let i = 1; i <= 4000; i++) { const x = { app: "invoices", id: "d" + i, title: "Document number " + i }; gateConv.refs["r" + i] = x; gateKeys[gateKey(x)] = "r" + i; }
   gateConv.refN = 4000;
   const keep = { r1: 1, r2: 1 };

@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "9.96.03";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "9.97.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -9127,6 +9127,52 @@
     });
   }
 
+  // SY-ROOM S2 (2026-12-07): how full the one localStorage every app
+  // shares is (R30). Chromium allows 10 MiB counted as UTF-16, so
+  // 5,242,880 characters of keys and values, whatever they hold; Chris's
+  // PC reached 97.4% and Calendar could no longer save. At 95% the
+  // device's own copies of internet data go first (orosSync.freeCaches);
+  // at 80% a notice, once a day, opens Settings › Device, where the
+  // space per app is listed. Only lengths are read, never a value's
+  // content. window.__orosRoom = { used, limit, pct } for Settings.
+  var ROOM_LIMIT = 5242880;
+  function roomUsed() {
+    var n = 0;
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k === null) continue;
+      var v = localStorage.getItem(k);
+      n += k.length + (v ? v.length : 0);
+    }
+    return n;
+  }
+  function roomCheck() {
+    var used;
+    try { used = roomUsed(); } catch (e) { return null; }
+    if (used >= ROOM_LIMIT * 0.95 && window.orosSync && typeof window.orosSync.freeCaches === "function") {
+      try { if (window.orosSync.freeCaches()) used = roomUsed(); } catch (e) {}
+    }
+    var pct = Math.min(100, Math.round(used / ROOM_LIMIT * 1000) / 10);
+    window.__orosRoom = { used: used, limit: ROOM_LIMIT, pct: pct };
+    if (pct < 80) return window.__orosRoom;
+    var level = pct >= 95 ? "full" : "high";
+    try {
+      var N = window.orosNotifs;
+      if (N && typeof N.emit === "function") {
+        N.emit({
+          ns: "system",
+          key: "room-" + level + "-" + sysYmd(),
+          type: "reminder",
+          title: window.t("n.room." + level + ".title"),
+          body: String(window.t("n.room.body")).replace("{p}", String(Math.floor(pct))),
+          deepLink: "system:open:settings/device"
+        });
+      }
+    } catch (e) {}
+    return window.__orosRoom;
+  }
+  window.orosRoomCheck = roomCheck;
+
   // ---------- 9h. Radio proxy slice (sync when iframe closed) ----------
   var RADIO_CACHE_KEY = "oros-radio-data";
 
@@ -12265,7 +12311,7 @@
       reloaded = true;
       location.reload();
     }
-    ["oros-vault", "oros-fs", "oros-ofs", "oros-wallpaper", "oros-mail", "oros-feeds", "oros-museum", "oros-jigsaw", "oros-montage-media", "oros-montage-thumbs", "oros-maps-rec", "oros-links", "oros-chess", "oros-files-dbx", "oros-files-photos", "oros-files-thumbs", "oros-files-clip", "oros-caption", "oros-files-dupes", "oros-meaning", "oros-time-stage", "oros-podcasts", "oros-podcasts-sync", "oros-music", "oros-music-meta", "oros-music-srv", "oros-music-lb", "oros-lyricsync", "oros-dav", "oros-fitness-ai", "oros-pad", "oros-assistant", "oros-legacy"].forEach(function (name) {
+    ["oros-vault", "oros-fs", "oros-ofs", "oros-wallpaper", "oros-mail", "oros-feeds", "oros-museum", "oros-jigsaw", "oros-montage-media", "oros-montage-thumbs", "oros-maps-rec", "oros-links", "oros-chess", "oros-files-dbx", "oros-files-photos", "oros-files-thumbs", "oros-files-clip", "oros-caption", "oros-files-dupes", "oros-meaning", "oros-time-stage", "oros-podcasts", "oros-podcasts-sync", "oros-music", "oros-music-meta", "oros-music-srv", "oros-music-lb", "oros-lyricsync", "oros-dav", "oros-vault-od", "oros-room", "oros-fitness-ai", "oros-pad", "oros-assistant", "oros-legacy"].forEach(function (name) {
       try {
         var req = indexedDB.deleteDatabase(name);
         req.onsuccess = function () { setTimeout(bail, 50); };
@@ -20414,6 +20460,11 @@
   if (navigator.storage && typeof navigator.storage.persist === "function") {
     navigator.storage.persist().catch(function () {});
   }
+
+  // SY-ROOM S2: how full the shared localStorage is, after the boot's
+  // own moves, then every half hour.
+  setTimeout(roomCheck, 20000);
+  setInterval(roomCheck, 30 * 60 * 1000);
 
   // Auto-backup boot check — LAST, so exports capture the fully
   // initialized state (apps loaded, sync slices hydrated).

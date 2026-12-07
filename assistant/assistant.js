@@ -13120,11 +13120,59 @@
   // synced; the newest GATE_REFS_MAX stay. gateKeys: app|target → ref.
   var GATE_REFS_KEY = "oros-gate-refs", GATE_REFS_MAX = 6000, gateKeys = {};
   function gateKey(rec) { var t0 = ""; try { t0 = JSON.stringify(rec.target == null ? rec.id : rec.target); } catch (e) {} return String(rec.app) + "|" + t0; }
+  // SY-ROOM (2026-12-07): the refs live in IndexedDB "oros-room" (store
+  // "kv", same key), not in localStorage: on Chris's PC they were 859 K
+  // of the 5.24 M characters every app shares (R30). This frame keeps
+  // them in memory; an older version's copy in localStorage is read
+  // once, moved, and removed after IndexedDB took it. Without
+  // IndexedDB, localStorage as before.
+  var roomDbP = null;
+  function roomDb() {
+    if (roomDbP) return roomDbP;
+    roomDbP = new Promise(function (ok) {
+      var r;
+      try { r = indexedDB.open("oros-room", 1); } catch (e) { ok(null); return; }
+      r.onupgradeneeded = function () { try { r.result.createObjectStore("kv"); } catch (e) {} };
+      r.onsuccess = function () { ok(r.result); };
+      r.onerror = r.onblocked = function () { ok(null); };
+    });
+    roomDbP.then(function (db) { if (!db) roomDbP = null; else db.onversionchange = function () { try { db.close(); } catch (e) {} roomDbP = null; }; });
+    return roomDbP;
+  }
+  function roomGet(k) {
+    return roomDb().then(function (db) {
+      if (!db) return { none: true };
+      return new Promise(function (ok) {
+        try { var g = db.transaction("kv", "readonly").objectStore("kv").get(k); g.onsuccess = function () { ok({ v: g.result }); }; g.onerror = function () { ok({ none: true }); }; }
+        catch (e) { ok({ none: true }); }
+      });
+    });
+  }
+  function roomPut(k, v) {
+    return roomDb().then(function (db) {
+      if (!db) return false;
+      return new Promise(function (ok) {
+        try { var tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").put(v, k); tx.oncomplete = function () { ok(true); }; tx.onerror = tx.onabort = function () { ok(false); }; }
+        catch (e) { ok(false); }
+      });
+    });
+  }
+  var gateRefsRoom = false, gateRefsLoaded = null;
   function gateRefsLoad() {
-    var o = null;
-    try { o = JSON.parse(localStorage.getItem(GATE_REFS_KEY) || "null"); } catch (e) { o = null; }
+    if (gateRefsLoaded) return gateRefsLoaded;
+    gateRefsLoaded = roomGet(GATE_REFS_KEY).then(function (got) {
+      var ls = null;
+      try { ls = JSON.parse(localStorage.getItem(GATE_REFS_KEY) || "null"); } catch (e) { ls = null; }
+      gateRefsRoom = !got.none;
+      if (gateRefsRoom && got.v) gateRefsTake(got.v);
+      gateRefsTake(ls);                            // the old place (an older version wrote it since)
+      if (gateRefsRoom && ls) gateRefsSave();      // moves it; localStorage is cleared once IndexedDB took it
+    }, function () {});
+    return gateRefsLoaded;
+  }
+  function gateRefsTake(o) {
     if (!o || typeof o !== "object" || !o.refs || typeof o.refs !== "object") return;
-    gateConv.refN = typeof o.n === "number" && o.n > 0 ? o.n : 0;
+    if (typeof o.n === "number" && o.n > gateConv.refN) gateConv.refN = o.n;
     Object.keys(o.refs).forEach(function (r) {
       var x = o.refs[r];
       if (/^r\d{1,9}$/.test(r) && x && typeof x === "object" && typeof x.app === "string") { gateConv.refs[r] = x; gateKeys[gateKey(x)] = r; }
@@ -13148,6 +13196,12 @@
   }
   function gateRefsSave(keep) {
     gateRefsTrim(GATE_REFS_MAX, keep);
+    if (gateRefsRoom) {
+      roomPut(GATE_REFS_KEY, { n: gateConv.refN, refs: gateConv.refs }).then(function (done) {
+        if (done) { try { localStorage.removeItem(GATE_REFS_KEY); } catch (e) {} }
+      });
+      return true;
+    }
     for (;;) {
       try { localStorage.setItem(GATE_REFS_KEY, JSON.stringify({ n: gateConv.refN, refs: gateConv.refs })); return true; } catch (e) {}
       var n = Object.keys(gateConv.refs).length;
@@ -13768,8 +13822,7 @@
     load();
     loadPrefs();
     var have = installed(), lazy = Object.keys(EDIT_LAZY).filter(function (id) { return have[id]; });
-    Promise.all([histLoad(), editLoadMods(lazy)]).then(function () {
-      gateRefsLoad();
+    Promise.all([histLoad(), editLoadMods(lazy), gateRefsLoad()]).then(function () {
       window.__asGate = { v: 1, run: function (n, a, opt) {
                             gateAt = opt && typeof opt.at === "number" && opt.at > 0 ? opt.at : 0;
                             var end = function (r) { gateAt = 0; return r; };
@@ -13777,7 +13830,7 @@
                                                       function (e) { end(); throw e; });
                           }, tools: gateToolList, index: gateIndex, peek: gatePeek, text: cfText, editPack: gateEditPack, hist: gateHist,
                           // PEND-1: the ref of an item another device made from a queued create_items
-                          ref: function (rec) { if (!rec || typeof rec !== "object" || typeof rec.app !== "string") return ""; gateRefsLoad(); var r = refFor(gateConv, { app: rec.app, target: rec.target, title: String(rec.title || ""), q: String(rec.title || ""), id: rec.id }); gateRefsSave(); return r; },
+                          ref: function (rec) { if (!rec || typeof rec !== "object" || typeof rec.app !== "string") return ""; var r = refFor(gateConv, { app: rec.app, target: rec.target, title: String(rec.title || ""), q: String(rec.title || ""), id: rec.id }); gateRefsSave(); return r; },
                           undo: function (id, mem) { return gateUndoRec(String(id), mem); } };
       try { var g = gateShell(); if (g && typeof g.frameReady === "function") g.frameReady(); } catch (e) {}
     });
