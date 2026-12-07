@@ -122,6 +122,53 @@ test("payload: only the chosen entry's values; a 2FA-only entry never carries a 
   assert.equal(F.payload(K.withData(entry({ title: "N" }), "note", {}), K), null);
 });
 
+test("PW-AF8: a login goes into a frame only where it fits or on the page's own site, never under a shared host", () => {
+  assert.equal(F.siteOf("ebanking.bank.gr"), "bank.gr");
+  assert.equal(F.siteOf("login.bank.com.gr"), "bank.com.gr");
+  assert.equal(F.siteOf("alice.github.io"), "alice.github.io");
+  assert.equal(F.siteOf("10.0.0.1"), "10.0.0.1");
+  const bank = entry({ title: "Bank", user: "u", pw: "p", urls: ["https://ebanking.bank.gr"] });
+  const page = "https://ebanking.bank.gr/sites/default.aspx";
+  const frames = ["https://ebanking.bank.gr", "https://login.bank.gr", "https://ads.example", "https://bank.gr.evil.example", "http://login.bank.gr"];
+  assert.deepEqual(F.loginFrames(bank, page, frames), ["https://ebanking.bank.gr", "https://login.bank.gr"]);
+  // the login must fit the page itself first
+  assert.deepEqual(F.loginFrames(bank, "https://other.example/", frames), []);
+  // a frame the login fits by its own address counts, whatever the page's site
+  const two = entry({ title: "Two", user: "u", pw: "p", urls: ["https://shop.example", "https://auth.idp.example"] });
+  assert.deepEqual(F.loginFrames(two, "https://shop.example/", ["https://auth.idp.example", "https://cdn.other.example"]), ["https://auth.idp.example"]);
+  // shared hosts: alice.github.io never hands a login to bob.github.io, co.uk never counts as one site
+  const gh = entry({ title: "GH", user: "u", pw: "p", urls: ["https://alice.github.io"] });
+  assert.deepEqual(F.loginFrames(gh, "https://alice.github.io/", ["https://bob.github.io", "https://alice.github.io"]), ["https://alice.github.io"]);
+  const uk = entry({ title: "UK", user: "u", pw: "p", urls: ["https://shop.co.uk"] });
+  assert.deepEqual(F.loginFrames(uk, "https://shop.co.uk/", ["https://evil.co.uk", "https://pay.shop.co.uk"]), ["https://pay.shop.co.uk"]);
+});
+
+test("PW-AF8: the popup shows a login's details by textContent, a copied secret is cleared by the background, Lock clears at once", () => {
+  const pop = fs.readFileSync(path.join(DIR, "popup.js"), "utf8");
+  const bg = fs.readFileSync(path.join(DIR, "background.js"), "utf8");
+  const clip = fs.readFileSync(path.join(DIR, "clip.js"), "utf8");
+  assert.match(pop, /copy\(e\.pw, true\)/);                  // password: cleared
+  assert.match(pop, /copy\(e\.user, false\)/);               // user name: plain copy
+  assert.match(pop, /copy\(await codeOf\(e\), true\)/);      // 2FA code: cleared
+  assert.match(pop, /t: "pm-clip" \}/);
+  assert.match(pop, /t: "pm-clip-clear" \}/);
+  assert.ok(!/console\.(log|info|warn|error|debug)/.test(pop + bg + clip), "no logging next to secrets");
+  assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML/.test(clip));
+  // the text never goes to the background: the clip messages carry only their type
+  assert.ok(!/t: "pm-clip"[^}]*(text|pw|value)/.test(pop));
+  // only the add-on's own popup may arm or clear it
+  assert.match(bg, /m\.t !== "pm-clip" && m\.t !== "pm-clip-clear"\) \|\| sender\.id !== api\.runtime\.id \|\| sender\.tab\) return false/);
+  assert.match(bg, /api\.alarms\.create\("pm-clip", \{ when: at \}\)/);
+  assert.match(bg, /const CLIP_MS = 30000;/);
+  assert.match(clip, /sender\.id !== chrome\.runtime\.id/);
+  // Firefox form: no offscreen permission
+  const FF = require(path.join(ROOT, ".github/scripts/ext-firefox.js"));
+  const m = JSON.parse(fs.readFileSync(path.join(DIR, "manifest.json"), "utf8"));
+  const ff = FF.firefoxManifest(m, bg);
+  assert.ok(m.permissions.includes("offscreen") && !ff.permissions.includes("offscreen"));
+  assert.ok(ff.permissions.includes("clipboardWrite"));
+});
+
 // ---------- pmvault.js with a fake browser API ----------
 function fakeBrowser() {
   const areas = { local: {}, session: {}, sync: {} };

@@ -231,8 +231,9 @@
             if (!G) { ex.outFail.push({ to: st.out, why: "gateOff" }); return; }
             return Promise.resolve().then(function () { return make(id, st); }).then(function (fl) {
               if (fl === null) return;   // nothing to make for this one (a workbook's other sheets)
+              var why = fl && !Array.isArray(fl) && typeof fl.why === "string" && /^[a-zA-Z]{1,30}$/.test(fl.why) ? fl.why : "error";   // the app's reason, a short code
               fl = (Array.isArray(fl) ? fl : []).filter(function (f) { return f && f.blob && typeof f.name === "string"; });
-              if (!fl.length) { ex.outFail.push({ to: st.out, why: "error" }); return; }
+              if (!fl.length) { ex.outFail.push({ to: st.out, why: why }); return; }
               return Promise.resolve(G.exportAll([st.out], fl, "export")).then(function (r) {
                 ex.saved = ex.saved.concat(r && r.saved || []);
                 ex.outFail = ex.outFail.concat(r && r.outFail || []);

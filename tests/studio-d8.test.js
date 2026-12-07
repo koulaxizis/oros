@@ -165,7 +165,7 @@ test("wiring: studio.js streams, renders, skips what went into the plugin; the d
   assert.match(st, /if \(n && !n\.br\) scheduleClip\(a, c, ps\.from/);
   assert.match(st, /if \(qn && !qn\.br\) scheduleNote\(/);
   assert.match(st, /var chain = FX\.insert\(a, tr\.id, post \|\| tr\.fx, tap,/);
-  assert.match(st, /return dry \? null : blRender\(r, rate\)/);
+  assert.match(st, /return dry \? null : blRender\(r, rate, only\)/);
   assert.match(st, /if \(!opts\.bl && tracks\(\)\.some\(function \(tr\) \{ return !!C\.bridgeSlot\(tr\.fx\); \}\)\)/);
   assert.match(st, /\$\("br-live"\)\.addEventListener\("click", brAddLive\);/);
   assert.ok(html.includes('id="br-live"'));
@@ -173,4 +173,53 @@ test("wiring: studio.js streams, renders, skips what went into the plugin; the d
   assert.match(fx, /if \(x\.br\) n\.br = Object\.assign\(\{\}, x\.br\);/);
   ["bl.live", "bl.hint", "bl.added", "bl.failed", "bl.off", "br.live", "fx.brWin"].forEach(k =>
     assert.strictEqual(st.split('"' + k + '":').length - 1, 2, k + " in EN and EL"));
+});
+
+// BUG D8 (2026-12-07, inbox chat-20261207-10): one plugin that fails must
+// not fail the whole export (nor Gate export/measure with «This browser
+// cannot play sound»): its slot is left out and named, the rest renders.
+test("export: a plugin that fails is left out and named, the other slots still render", async () => {
+  const good = fakeBridge(0).BR;
+  const BR = Object.assign({}, good, {
+    open(p, sr, block) { return /BAD/.test(p) ? Promise.reject(new Error("plugin")) : good.open(p, sr, block); }
+  });
+  const h = hostFor(BR, FXB), tr2 = { id: "tbas0001", fx: C.normFx([{ u: "fbrid0002", id: "bridge", on: true, s: {}, br: { p: "vst3:BAD0000001", n: "Broken Comp" } }]) };
+  h.tracks = () => [h.tr, tr2];
+  const failed = [];
+  const out = await BrLive(h).renderRange({ a: 0, b: 1 }, 8000, (n) => failed.push(n));
+  assert.deepStrictEqual(failed, ["Broken Comp"]);
+  assert.deepStrictEqual(Object.keys(out), ["tvox0001"]);
+  assert.strictEqual(out.tvox0001[0].length, 8000);
+  // a plugin that stops answering mid-render: the same
+  const BR2 = Object.assign({}, good, { renderAll() { return Promise.reject(new Error("timeout")); } }), f2 = [];
+  assert.deepStrictEqual(await BrLive(hostFor(BR2, FXB)).renderRange({ a: 0, b: 1 }, 8000, (n) => f2.push(n)), {});
+  assert.deepStrictEqual(f2, ["Zeta Verb"]);
+});
+
+test("export wiring: a bridge failure never rejects the mix; only a missing audio engine says so", () => {
+  const st = read("studio/studio.js"), de = read("i18n/de/studio.js");
+  assert.match(st, /return BL\.renderRange\(r, rate, function \(name\) \{ failed\.push\(name\); \}, want\);/);
+  assert.match(st, /showToast\(t\(bridged \? "bl\.failExport" : "bl\.offExport", \{ name: "orOS Bridge" \}\)\);\n\s+return null;/);
+  assert.strictEqual(st.split('"bl.failExport":').length - 1, 2, "EN and EL");
+  assert.ok(de.includes('"bl.failExport":'), "DE");
+  assert.match(st, /var fail = function \(e\) \{[^\n]*e && e\.message === "noaudio" \? "toast\.noAudio" : "toast\.exportFail"/);
+});
+
+test("export: a slot on a track this render does not hear (muted, or out of the stem) is not run", async () => {
+  const { BR, seen } = fakeBridge(0), h = hostFor(BR, FXB);
+  const out = await BrLive(h).renderRange({ a: 0, b: 1 }, 8000, null, () => false);
+  assert.deepStrictEqual(out, {});
+  assert.strictEqual(seen.opens.length, 0);
+  const st = read("studio/studio.js");
+  assert.match(st, /var want = function \(tr\) \{ return !!aud\[tr\.id\]; \};/);
+});
+
+test("Gate export/measure: the reason Studio made nothing reaches save_failed.why", () => {
+  const st = read("studio/studio.js"), as = read("studio/assist.js"), rc = read("recipes/core.js");
+  assert.match(rc, /typeof fl\.why === "string" && \/\^\[a-zA-Z\]\{1,30\}\$\/\.test\(fl\.why\) \? fl\.why : "error"/);
+  assert.match(rc, /ex\.outFail\.push\(\{ to: st\.out, why: why \}\)/);
+  assert.match(as, /return \{ why: H\.exportWhy \? H\.exportWhy\(\) : "error" \};/);
+  assert.match(st, /exportWhy: function \(\) \{ return exportWhy \|\| "error"; \},/);
+  ["\"empty\"", "\"missingSounds\"", "\"noAudio\"", "\"encode\"", "\"args\""].forEach(c => assert.ok(st.includes("exportWhy = " + c), c));
+  assert.match(st, /return m === "noaudio" \? "noAudio" : m === "smp" \? "instrument" : "render";/);
 });

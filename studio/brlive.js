@@ -234,9 +234,13 @@
     function stop() { gen++; stopStreams(); return saveAll(); }
 
     // ---------- Export: the whole range through each live slot ----------
-    // → Promise<{ track id: [L, R] over r at rate }>
-    function renderRange(r, rate) {
-      var list = slots(), BR = host.bridge(), out = {};
+    // → Promise<{ track id: [L, R] over r at rate }>. A slot whose plugin
+    // fails (it does not open, stops answering) is left out and named to
+    // onFail(name): its track renders without it, the other slots still go.
+    // want(track) false = a track that is not heard in this render (muted,
+    // or left out of a stem): its plugin is not run at all.
+    function renderRange(r, rate, onFail, want) {
+      var list = slots().filter(function (s) { return typeof want !== "function" || want(s.tr); }), BR = host.bridge(), out = {};
       if (!list.length) return Promise.resolve(out);
       if (!BR) return Promise.reject(new Error("bridge"));
       var len = Math.ceil((r.b - r.a) * rate);
@@ -261,6 +265,9 @@
                 out[s.tr.id] = outs.length ? [outs[0], outs[1] || outs[0]] : null;
               }, function (e) { BR.close(h); throw e; });
             });
+          }).then(null, function () {
+            delete out[s.tr.id];
+            if (typeof onFail === "function") onFail(s.x.br.n || "");
           });
         });
       }, Promise.resolve()).then(function () { return out; });
