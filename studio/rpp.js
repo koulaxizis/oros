@@ -25,7 +25,8 @@
 // (ISBUS → bus/par), sends (AUXRECV → the source's snd, mode 0 post-fader,
 // else pre-fader), effects (NULL JSFX as CLAP, CLAPi or JS: sliders from
 // the DPF state, by order, slider k+1 = parameter k; bypass; automation
-// PARMENV → lanes fx.<slot>.<slider>); items with position, length,
+// PARMENV → lanes fx.<slot>.<slider>; 1.1.0: a lane REAPER showed, VIS 1,
+// comes back in `shown` and Studio opens it); items with position, length,
 // offset, loop, fades with their shape, volume and pan, playrate with
 // preserve pitch and semitones, take FX; audio sources read in place
 // (base + FILE, as the decision of 2026-12-05: no copy), MIDI sources as
@@ -185,6 +186,8 @@
       if (!p.length) return;
       var lane = { k: C.fxLaneKey(slot.u, i), p: p };
       if (act && act[1] === "0") lane.on = false;
+      var vis = line(env, "VIS");                 // VIS 1 …: the lane was shown in REAPER
+      if (vis && vis[1] === "1") lane._vis = true;
       lanesOut.push(lane);
     }
     function clean(list) { return list.map(function (x) { var y = Object.assign({}, x); delete y._map; return y; }); }
@@ -322,7 +325,7 @@
     // ---- tracks ----
     var tracks = [], clips = [], stack = [], trackNodes = kids(P, "TRACK"), ids = [];
     trackNodes.forEach(function (T, i) { ids.push("trpp" + String(i + 1).padStart(6, "0")); });
-    var sends = [];
+    var sends = [], shown = [];
     trackNodes.forEach(function (T, i) {
       var id = ids[i], vp = line(T, "VOLPAN") || [], ms = line(T, "MUTESOLO") || [], bus = line(T, "ISBUS") || ["ISBUS", "0", "0"];
       var name = String((line(T, "NAME") || [])[1] || "").slice(0, 80);
@@ -338,7 +341,13 @@
       // a frozen track: its chain before the freeze, then the rest
       t.fx = clean(fxChain(fz ? kid(fz, "FXCHAIN") : null, lanes, C.MAX_FX, name).concat(fxChain(kid(T, "FXCHAIN"), lanes, C.MAX_FX, name)));
       if (t.fx.length > C.MAX_FX) { note("fxmax", name); t.fx = t.fx.slice(0, C.MAX_FX); }
+      var vis = lanes.filter(function (l) { return l._vis; })[0];
+      lanes.forEach(function (l) { delete l._vis; });
       if (lanes.length) t.auto = lanes;
+      if (vis) {                                  // shown on import: the track's place, the slot's place and the slider
+        var lf = C.laneFx(vis.k), si = lf ? t.fx.map(function (x) { return x.u; }).indexOf(lf.u) : -1;
+        if (si >= 0) shown.push({ t: tracks.length, s: si, i: lf.i });
+      }
       ["VOLENV2", "PANENV2", "VOLENV", "PANENV", "MUTEENV", "WIDTHENV2"].forEach(function (tag) { if (kid(T, tag) && line(kid(T, tag), "PT")) note("trackenv", name + " " + tag); });
       tracks.push(t);
       (fz ? kids(fz, "ITEM") : []).concat(kids(T, "ITEM").filter(function (it) { return !fz || !line(it, "FREEZE"); })).forEach(function (it) {
@@ -404,6 +413,7 @@
     return {
       content: { kind: "oros-studio-package", ver: 1, project: project, tracks: tracks, sources: sources, clips: clips },
       report: report,
+      shown: shown,
       counts: { tracks: tracks.length, clips: clips.length, sources: sources.length, fx: tracks.reduce(function (n, t) { return n + t.fx.length; }, 0) + clips.reduce(function (n, c) { return n + (c.fx ? c.fx.length : 0); }, 0) }
     };
   }
@@ -422,7 +432,7 @@
     masterenv: "automation on the master's effects", tempomap: "tempo changes (MIDI follows the first tempo)"
   };
 
-  var api = { VERSION: "1.0.0", parse: parse, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
+  var api = { VERSION: "1.1.0", parse: parse, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioRpp = api;
 })(typeof window !== "undefined" ? window : this);

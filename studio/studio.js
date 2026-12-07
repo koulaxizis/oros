@@ -7575,11 +7575,27 @@
         if (r.err) return r;
         r.report = out.report.map(function (x) { return { k: x.k, n: x.n, x: x.x, what: R.REPORT_EN[x.k] || x.k }; });
         r.counts = out.counts;
+        rppShowLanes(r.pid, out.shown);
         showToast(t("rpp.opened", { name: r.name, t: out.counts.tracks, c: out.counts.clips }) + (out.report.length ? " " + t("rpp.diff", { list: out.report.slice(0, 4).map(function (x) { return t("rpp.r." + x.k) + (x.n > 1 ? " (" + x.n + ")" : ""); }).join("; ") + (out.report.length > 4 ? "; …" : "") }) : ""));
         if (out.report.length) try { console.info("[orOS] studio: REAPER import\n" + rppReportText(out.report)); } catch (e) {}
         return r;
       });
     }, function () { busy(null); showToast(t("rpp.bad", { name: name })); return { err: "error" }; });
+  }
+  // Lanes REAPER showed (PARMENV VIS 1) open under their tracks: the
+  // package keeps the tracks' order and the slots' order, so the place
+  // finds the new ids (STUDIO-DAW chat-20261206-3).
+  function rppShowLanes(pid, shown) {
+    if (!pid || !shown || !shown.length) return;
+    var list = data.tracks.filter(function (x) { return x.p === pid; }).sort(function (a, b) { return a.ord - b.ord; });
+    shown.forEach(function (s) {
+      var tr = list[s.t], slot = tr && tr.fx && tr.fx[s.s];
+      if (!slot) return;
+      var k = C.fxLaneKey(slot.u, s.i);
+      if (!(tr.auto || []).some(function (l) { return l.k === k; })) return;
+      prefs.auto[tr.id] = true; prefs.autoSel[tr.id] = k;
+    });
+    savePrefs(); renderRows();
   }
   function importRppPath(path, title) {
     var fs = fsApi(), name = String(path || "").replace(/^.*\//, "");

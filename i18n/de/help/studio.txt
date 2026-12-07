@@ -238,6 +238,7 @@ Ein Buch ist eine Reihe von Kapiteln, und jedes Kapitel ist ein gewöhnliches St
 - Was übernommen wird: Tempo, Marker und Bereiche, der Loop, Lautstärke und Effekte des Masters; jede Spur mit Lautstärke, Panorama, Stumm, Solo, Phase, Farbe, Ordner und Sends; NULL-JSFX-Effekte (als CLAP oder JSFX) mit allen Einstellungen, Bypass und Automation; jedes Item mit Position, Länge, Versatz, Loop, Blenden und ihren Formen, Lautstärke, Panorama, Take-FX, Abspielrate (mit oder ohne beibehaltene Tonhöhe) und Tonhöhe in Halbtönen; MIDI-Items als Noten. Eine eingefrorene Spur kommt so, wie sie vor dem Einfrieren war (ihr Instrument, ihre Effekte und ihr MIDI), und ihr eingefrorener Klang liegt zum Vergleich auf einer stummen Spur `(frozen)` darunter.
 - Ordnerspuren haben oben einen farbigen Balken, und die Spuren darin sind eingerückt. Ein stummer oder solo geschalteter Ordner schaltet auch seinen Inhalt stumm oder solo, und eine Solo-Spur lässt auch hören, wohin sie sendet.
 - Was Studio nicht übernehmen kann, steht in der Meldung beim Öffnen: andere Plugins als NULL JSFX, stumme Items, Hüllkurven für Lautstärke und Panorama von Spuren, Klänge außerhalb des Projektordners. Dein REAPER-Projekt ändert sich nie.
+- Eine Automationsspur, die in REAPER zu sehen war, öffnet sich auch hier sichtbar unter ihrer Spur (die Taste `A` ist gedrückt).
 - Claude kann über orOS Gate eine `.rpp` aus einem orOS-Drive-Ordner genauso öffnen und sagt dir, was anders übernommen wurde.
 
 ## Der Mixer
