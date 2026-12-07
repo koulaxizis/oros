@@ -83,7 +83,7 @@
       "s.lsWarn": "Local storage is almost full. When it fills up, apps cannot save. Delete what you no longer need (old games, map tiles) or export a backup.",
       "s.cache._offline": "orOS files for offline use", "s.cache._other": "Other",
       "s.entries": "{n} items",
-      "a.hint": "Local storage per app. Tap an app to open it. An app you never opened here can still take room: sync keeps its data on this device for your other devices.",
+      "a.hint": "Space per app on this device. Tap an app to open it. An app you never opened here can still take room: sync keeps its data on this device for your other devices.",
       "a.showAll": "Show all ({n})", "a.showLess": "Show fewer",
       "a._shell": "orOS (desktop, settings, sync)", "a._pet": "Screen pet", "a._other": "Other (not orOS)",
       "b.level": "Level", "b.charging": "Charging", "b.full": "Full in", "b.empty": "Empty in",
@@ -171,7 +171,7 @@
       "s.lsWarn": "Το local storage σχεδόν γέμισε. Όταν γεμίσει, οι εφαρμογές δεν μπορούν να αποθηκεύσουν. Σβήσε ό,τι δεν χρειάζεσαι (παλιά παιχνίδια, πλακίδια χαρτών) ή κάνε εξαγωγή αντιγράφου.",
       "s.cache._offline": "Αρχεία orOS για offline χρήση", "s.cache._other": "Άλλα",
       "s.entries": "{n} στοιχεία",
-      "a.hint": "Local storage ανά εφαρμογή. Πάτα μια εφαρμογή για να ανοίξει. Και μια εφαρμογή που δεν άνοιξες ποτέ εδώ μπορεί να πιάνει χώρο: ο συγχρονισμός κρατά τα δεδομένα της σε αυτή τη συσκευή για τις άλλες σου συσκευές.",
+      "a.hint": "Χώρος ανά εφαρμογή σε αυτή τη συσκευή. Πάτα μια εφαρμογή για να ανοίξει. Και μια εφαρμογή που δεν άνοιξες ποτέ εδώ μπορεί να πιάνει χώρο: ο συγχρονισμός κρατά τα δεδομένα της σε αυτή τη συσκευή για τις άλλες σου συσκευές.",
       "a.showAll": "Όλες ({n})", "a.showLess": "Λιγότερες",
       "a._shell": "orOS (επιφάνεια, ρυθμίσεις, sync)", "a._pet": "Κατοικίδιο οθόνης", "a._other": "Άλλα (όχι orOS)",
       "b.level": "Φόρτιση", "b.charging": "Φορτίζει", "b.full": "Γεμίζει σε", "b.empty": "Αδειάζει σε",
@@ -388,6 +388,17 @@
     } catch (e) { /* storage blocked */ }
     return out;
   }
+  // SY-IDB: the app data that lives in IndexedDB now (i18n.js
+  // __orosAS); listed per app, never counted in the localStorage limit.
+  function movedEntries() {
+    var p = parentWin(), out = [];
+    try {
+      var as = (p && p.__orosAS) || window.__orosAS;
+      var sz = as && typeof as.sizes === "function" ? as.sizes() : null;
+      if (sz) Object.keys(sz).forEach(function (k) { out.push({ key: k, len: +sz[k] || 0 }); });
+    } catch (e) { out = []; }
+    return out;
+  }
   // SY-Z: what sync's mailbox keeps for each app (the shell's engine).
   function carrySizes() {
     var p = parentWin();
@@ -426,8 +437,10 @@
 
       // App data first: it is what the apps save into, and the browser
       // limit that matters most. (Chromium's estimate() leaves it out.)
-      var lsRows = C.sizeByOwner(C.splitCarry(lsEntries(), carrySizes()), appIds(), sliceRegistry());
+      var lsList = C.splitCarry(lsEntries(), carrySizes());
+      var lsRows = C.sizeByOwner(lsList, appIds(), sliceRegistry());
       var lsBytes = C.totalBytes(lsRows);
+      var appRows = C.sizeByOwner(lsList.concat(movedEntries()), appIds(), sliceRegistry());
       var lsPct = C.percent(lsBytes / 2, LS_LIMIT);
       var big = el("div", "big", bytes(lsBytes) + " ");
       big.appendChild(el("small", "", t("s.ls")));
@@ -482,7 +495,7 @@
       }
       fill("b-storage", nodes);
       report.storage = rows;
-      renderApps(lsRows);
+      renderApps(appRows);
     });
   }
 
