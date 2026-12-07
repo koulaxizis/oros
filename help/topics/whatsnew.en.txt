@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.01.00
+- **A PDF for the web, as small as you need.** Layout's Export has `Web (small file)` under `Images`: screen colours, no bleed or marks, only the title as a detail. Choose `At most` 1 to 20 MB and Layout makes it again one step lower until the file fits, then tells you its size. Claude can ask for one too, with any size.
+
 ## Version 10.00.00
 - **Smaller PDFs, as small as you choose.** Export and `Edit editions…` have `Picture resolution` (72 to 300 ppi) and `JPEG quality` (60 to 95). On screen and e-book PDFs a PNG with nothing see-through goes in as a JPEG. Claude's PDF report lists every picture with its pages, size and weight, heaviest first.
 - **Better e-book defaults.** A new e-book PDF keeps every page, so its page numbers stay the book's, and a new EPUB of a book full of pictures keeps its pages as you designed them.

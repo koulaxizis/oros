@@ -1897,7 +1897,7 @@ orosPack("de", "assistant", {
  "hs.go.rule": "Hinzufügen",
  "hs.head.book": "Buch setzen · {app}",
  "pdf.head": "PDF erstellen · {app}",
- "pdf.preset.pdfx4": "PDF/X-4 für den Druck (Coated FOGRA39)", "pdf.preset.pdfx1a": "PDF/X-1a für den Druck (alles CMYK)", "pdf.preset.package": "Paket für die Druckerei (ZIP)", "pdf.edition": "Ausgabe: {name}", "pdf.preset.print": "PDF für den Druck", "pdf.preset.screen": "PDF für den Bildschirm",
+ "pdf.preset.pdfx4": "PDF/X-4 für den Druck (Coated FOGRA39)", "pdf.preset.web": "Web (kleine Datei)", "pdf.max": "höchstens {mb} MB", "pdf.preset.pdfx1a": "PDF/X-1a für den Druck (alles CMYK)", "pdf.preset.package": "Paket für die Druckerei (ZIP)", "pdf.edition": "Ausgabe: {name}", "pdf.preset.print": "PDF für den Druck", "pdf.preset.screen": "PDF für den Bildschirm",
  "pdf.pages": "Seiten {p}", "pdf.bleed": "mit Anschnitt", "pdf.marks": "Marken: {m}", "pdf.spreads": "als Doppelseiten", "pdf.replace": "ersetzt die früheren Exporte (in den Papierkorb)",
  "pdf.mark.crop": "Schnitt", "pdf.mark.bleed": "Anschnitt", "pdf.mark.reg": "Passer", "pdf.mark.bars": "Farbbalken", "pdf.mark.info": "Seiteninformation",
  "pdf.repSum": "{p} PDF-Seiten, {kb} KB", "pdf.repBoxes": "Endformat {tw} × {th} mm, Anschnittrahmen {bw} × {bh} mm",

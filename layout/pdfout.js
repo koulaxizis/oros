@@ -19,7 +19,7 @@
   var MM = 25.4 / 72, LAST_KEY = "oros-layout-pdfout", LAST_MAX = 30;
   // E6: pdfx1a (all CMYK, the document's printer profile) and package
   // (the ZIP of Export › Package: PDF/X-4, IDML, SLA, Links, Fonts, report)
-  var PRESETS = { pdfx4: 1, print: 1, screen: 1, pdfx1a: 1, "package": 1 }, MARKS = ["crop", "bleed", "reg", "bars", "info"];
+  var PRESETS = { pdfx4: 1, print: 1, screen: 1, web: 1, pdfx1a: 1, "package": 1 }, MARKS = ["crop", "bleed", "reg", "bars", "info"];
   var ICC = { cmyk: "../vendor/icc/ISOcoated_v2_eci.icc", srgb: "../vendor/icc/sRGB_IEC61966-2-1.icc" };
 
   function clean(v, n) { return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : ""; }
@@ -36,6 +36,8 @@
              ppi: Math.round(Number(rq.ppi)) >= 72 && Math.round(Number(rq.ppi)) <= 600 ? Math.round(Number(rq.ppi)) : 0,
              jq: Math.round(Number(rq.jq)) >= 40 && Math.round(Number(rq.jq)) <= 100 ? Math.round(Number(rq.jq)) : 0,
              creep: Math.max(0, Math.min(5, Number(rq.creep) || 0)), tagged: !!rq.tagged, replace: rq.replace === 1 || rq.replace === true,
+             // LY-WEB: the web PDF's target size in bytes (0 = none)
+             max: rq.preset === "web" && Number(rq.max) >= 100000 && Number(rq.max) <= 524288000 ? Math.round(Number(rq.max)) : 0,
              out: (Array.isArray(rq.out) ? rq.out : typeof rq.out === "string" ? [rq.out] : []).filter(function (o) { return typeof o === "string" && o.trim() && o.length <= 1030; }).slice(0, 2) };
   }
   // the document by name: the same name first, else a part of it; the
@@ -138,12 +140,12 @@
     if (!ids.length) return Promise.reject(new Error("nopages"));
     var L = doc === LY.doc && LY.ed && LY.ed.L ? LY.ed.L : LY.R.computeLayout(doc);
     var ebook = !!(prof && prof.k === "ebook");
-    var stat = {}, print = !ebook && q.preset !== "screen";
+    var stat = {}, web = !prof && q.preset === "web", print = !ebook && q.preset !== "screen" && !web;
     // LY-JPEG: the request's ppi and quality, else the edition's, else the kind's (io.js picOut)
     var po = LY.io.picOut(prof, q.preset, { ppi: q.ppi, jq: q.jq });
     var opts = { pages: ids, layout: L, spreads: !!((prof ? prof.spreads : q.spreads) && doc.setup.facing), bleed: print && (prof ? !!prof.bleed : q.bleed),
                  marks: print ? (prof ? (prof.marks ? { crop: true } : null) : q.marks) : null,
-                 ppi: !q.down && !q.ppi ? 2400 : po.ppi, jq: po.jq, jpg: po.screen, rgb: ebook || q.preset === "screen", imgStat: stat,
+                 ppi: !q.down && !q.ppi ? 2400 : po.ppi, jq: po.jq, jpg: po.screen, rgb: ebook || q.preset === "screen" || web, plain: web, imgStat: stat,
                  creep: print && q.creep ? q.creep * 72 / 25.4 : 0, tagged: ebook ? prof.tag !== 0 : !!q.tagged };
     // the screen PDF: web and e-mail addresses are links (Chris 2026-11-18)
     if (!print && O && O.urlLinks) opts.links = O.urlLinks(doc, L);
@@ -172,6 +174,17 @@
       return o.libs[1].make(o.libs[0], bytes, { icc: o.libs[2].icc, srgb: o.libs[2].srgb, title: doc.name || LY.docTitle(doc) })
         .then(function (x) { return Object.assign(base, { bytes: x.bytes, fx: x.problems, intent: x.intent, pdfx: "PDF/X-4" }); });
       });
+    });
+  }
+  // LY-WEB: the web PDF; with a target size made again one step lower
+  // (LY.WEB_STEPS) until it fits, the smallest when none does
+  function makeWeb(d, q) {
+    var po = LY.io.picOut(null, "web", { ppi: q.ppi, jq: q.jq });
+    return LY.io.fitSize([po.ppi, po.jq], q.max, function (ppi, jq) {
+      return make(d, Object.assign({}, q, { ppi: ppi, jq: jq, down: 1 })).then(function (res) { res.size = res.bytes.length; return res; });
+    }).then(function (f) {
+      f.res.web = { max: q.max, fit: f.fit, tries: f.tries };
+      return f.res;
     });
   }
   function save(doc, q, bytes) {
@@ -237,7 +250,7 @@
   function suffixOf(q, a, b) {
     if (q.prof) return a + (q.prof.n || (q.prof.k === "ebook" ? "e-book" : "print")).replace(/[\\\/:*?"<>|]+/g, " ").trim() + b + ".pdf";
     if (q.preset === "package") return a + "package" + b + ".zip";
-    return a + ({ pdfx4: "PDF-X-4", pdfx1a: "PDF-X-1a", screen: "screen" }[q.preset] || "print") + b + ".pdf";
+    return a + ({ pdfx4: "PDF-X-4", pdfx1a: "PDF-X-1a", screen: "screen", web: "web" }[q.preset] || "print") + b + ".pdf";
   }
   // a free name in dir: "name.ext", else "name (2).ext" …
   function freePath(fs, dir, base, ext) {
@@ -287,7 +300,7 @@
       LY.flushStory && LY.flushStory();
       LY.toast(t("exp.working"));
       var d = LY.doc;
-      (q.preset === "package" && !q.prof ? pkg(d, q) : make(d, q)).then(function (res) {
+      (q.preset === "package" && !q.prof ? pkg(d, q) : q.preset === "web" && !q.prof ? makeWeb(d, q) : make(d, q)).then(function (res) {
         return Promise.all([save(d, q, res.bytes), saveOut(d, q, res.bytes)]).then(function (two) {
           var path = two[0], loc = two[1];
           var pf = problems(d, res.L, res.print ? null : q.prof || { screen: 1 });
@@ -308,6 +321,7 @@
             rep.picCount = res.stat.list.length;
           }
           if (res.pdfx) rep.pdfx = res.pdfx;
+          if (res.web) rep.web = res.web;   // LY-WEB
           if (res.tagged) rep.tagged = res.tagged;
           if (!path) rep.why = "noDisk";
           if (q.gone && q.gone.length) rep.replaced = q.gone.slice(0, 20);   // LY-REPL

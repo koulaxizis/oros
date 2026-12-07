@@ -288,3 +288,35 @@ test("LY-REPL: export_pdf replace sends only Layout's own earlier exports of tha
   assert.match(src, /oros-layout-pdfout keeps their paths/);
   assert.match(src, /C\.trashMetaPath\(id\)/, "to Files' Trash, never a plain delete");
 });
+
+// ---------- LY-WEB (Chris 2026-12-07 «Ναι, με στόχο μεγέθους») ----------
+test("LY-WEB: export_pdf preset web with max_mb; the report says each try", () => {
+  let e = C.normPdf({ document: "Βυθός", preset: "web", max_mb: 5 });
+  assert.deepEqual([e.ok, e.preset, e.bleed, e.max, Object.keys(e.marks).length], [true, "web", 0, 5 * 1048576, 0]);
+  assert.equal(C.normPdf({ document: "Βυθός", preset: "screen", max_mb: 5 }).ok, false, "max_mb only with web");
+  assert.equal(C.normPdf({ document: "Βυθός", preset: "web", max_mb: 0.01 }).ok, false);
+  assert.equal(C.normPdf({ document: "Βυθός", preset: "web", bleed: true }).ok, false, "no bleed on the web");
+  const r = C.pdfReport({ ok: 1, doc: "Βυθός", preset: "web", path: "/internal/Layout/PDF/Βυθός (web).pdf", bytes: 4e6, pages: 46,
+    web: { max: 5242880, fit: true, tries: [{ ppi: 96, jq: 60, bytes: 7e6 }, { ppi: 96, jq: 50, bytes: 4e6 }] } });
+  assert.equal(r.preset, "web");
+  assert.deepEqual(r.web, { fit: true, tries: [{ ppi: 96, quality: 60, bytes: 7e6 }, { ppi: 96, quality: 50, bytes: 4e6 }], max_bytes: 5242880 });
+});
+
+test("LY-WEB: the steps go down until the file fits, the smallest when none does", async () => {
+  const src = require("fs").readFileSync(path.join(ROOT, "layout/io.js"), "utf8");
+  const a = src.indexOf("  LY.WEB_STEPS ="), b = src.indexOf("    return next(0);\n  }", a) + "    return next(0);\n  }".length;
+  const ctx = { LY: {}, Promise };
+  require("vm").runInNewContext(src.slice(a, b) + "\nthis.fitSize = fitSize;", ctx);
+  // a size that halves with each step lower
+  const size = (ppi, jq) => ppi * jq * 1000;
+  let f = await ctx.fitSize([96, 60], 4e6, (p, q) => Promise.resolve({ size: size(p, q) }));
+  assert.equal(JSON.stringify(f.tries.map((x) => [x.ppi, x.jq])), "[[96,60],[96,50],[72,50]]");
+  assert.equal(f.fit, true);
+  f = await ctx.fitSize([96, 60], 1e5, (p, q) => Promise.resolve({ size: size(p, q) }));
+  assert.equal(f.fit, false);
+  assert.equal(f.res.size, size(72, 40), "the smallest made");
+  f = await ctx.fitSize([96, 60], 0, (p, q) => Promise.resolve({ size: size(p, q) }));
+  assert.equal(f.tries.length, 1, "no target: made once");
+  const pd = require("fs").readFileSync(path.join(ROOT, "designkit/pdf.js"), "utf8");
+  assert.match(pd, /opts\.plain \? \{ title: opts\.title \|\| doc\.name \}/, "the web PDF says its title only");
+});

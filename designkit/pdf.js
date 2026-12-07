@@ -534,7 +534,8 @@
       if (!pdf) {
         pdf = new JsPDF({ unit: "pt", format: [W, H], orientation: orient, compress: true });
         pdf.orosGstates = gstates;
-        pdf.setProperties({ title: opts.title || doc.name, creator: "orOS Layout" });
+        // LY-WEB: a web PDF says its title only
+        pdf.setProperties(opts.plain ? { title: opts.title || doc.name } : { title: opts.title || doc.name, creator: "orOS Layout" });
       } else pdf.addPage([W, H], orient);
       if (opts.rgb) pdf.orosRgb = 1;
       if (opts.tagged) tagStart(pdf, deps.role);
