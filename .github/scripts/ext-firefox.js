@@ -7,7 +7,8 @@
 // and needs background.scripts, so this copies extension/ to OUT_DIR and
 // writes background.scripts there instead of background.service_worker.
 // The script list is read from the importScripts(...) line of
-// background.js, so the two forms always load the same files.
+// background.js, so the two forms always load the same files. The
+// "offscreen" permission (Chromium only) is left out.
 //   node .github/scripts/ext-firefox.js OUT_DIR
 "use strict";
 const fs = require("fs");
@@ -28,6 +29,9 @@ function firefoxManifest(manifest, bg) {
     throw new Error("manifest.json: background.service_worker must be background.js");
   }
   m.background = { scripts: backgroundScripts(bg) };
+  // Firefox has no offscreen pages: its background page clears the
+  // clipboard itself (PW-AF8), and an unknown permission only warns
+  m.permissions = (m.permissions || []).filter((p) => p !== "offscreen");
   return m;
 }
 

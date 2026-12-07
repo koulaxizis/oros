@@ -250,5 +250,44 @@
   },
   "popInlineYes": {
     "message": "Yes, allow"
+  },
+  "pmDetails": {
+    "message": "Show the user name and password"
+  },
+  "pmCopy": {
+    "message": "Copy"
+  },
+  "pmShow": {
+    "message": "Show"
+  },
+  "pmHide": {
+    "message": "Hide"
+  },
+  "pmUser": {
+    "message": "User name"
+  },
+  "pmPassword": {
+    "message": "Password"
+  },
+  "pmCode": {
+    "message": "2FA code"
+  },
+  "pmCopied": {
+    "message": "Copied."
+  },
+  "pmCopiedSecret": {
+    "message": "Copied. The clipboard clears in 30 seconds."
+  },
+  "pmCopyFail": {
+    "message": "Could not copy. Show the password and copy it by hand."
+  },
+  "pmCopyInstead": {
+    "message": "Copy the user name and password below and paste them into the page."
+  },
+  "pmFrameAskLogin": {
+    "message": "The login form is in a frame from $1. Fill the login there?"
+  },
+  "pmFrameYesLogin": {
+    "message": "Fill in the frame"
   }
 }
