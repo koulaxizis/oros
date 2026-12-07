@@ -69,7 +69,8 @@
               automations: "rules", studio: "shows", base: "tables",
               // AS-SUM8 (2026-11-17): read only
               meals: "recipes", travel: "trips", plants: "plants", garage: "vehicles", habits: "habits",
-              scanpdf: "signatures", transfer: "history", whiteboard: "boards" };   // AS-STRUCT; studio: STUDIO-POD P4; base: BASE-1 B4b
+              scanpdf: "signatures", transfer: "history", whiteboard: "boards",
+              layout: "documents" };   // LY-LIST   // AS-STRUCT; studio: STUDIO-POD P4; base: BASE-1 B4b
 
   function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
   function arr(a) { return Array.isArray(a) ? a : []; }
@@ -1299,6 +1300,9 @@
       out.push(s.requests + " " + w.sgReq + " · " + s.waiting + " " + w.sgWait + " · " + s.signed + " " + w.sgSigned + " · " + s.declined + " " + w.sgDecl);
     } else if (s.app === "transfer" && typeof s.sent === "number") {
       out.push(s.sent + " " + w.tfSent + " (" + s.sent_mb + " MB) · " + s.received + " " + w.tfRecv + " (" + s.received_mb + " MB)");
+    } else if (s.app === "layout" && Array.isArray(s.documents)) {
+      s.documents.slice(0, 40).forEach(function (d) { out.push(d.name + " · " + d.pages + (d.size_mm ? " · " + d.size_mm + " mm" : "")); });
+      if (!s.documents.length) out.push(w.none);
     } else if (s.app === "whiteboard" && Array.isArray(s.boards)) {
       s.boards.forEach(function (b) { out.push(b.name + ": " + b.objects + " " + w.wbObjs); });
       if (!s.boards.length) out.push(w.none);
@@ -1754,8 +1758,63 @@
     return capItems(out, items);
   }
 
+  // Layout (LY-LIST, Chris 2026-12-07): every document from the
+  // index this device has (Layout's own, else the one read from the
+  // files): name, cover or not, pages, size, last change, file, its
+  // editions and the Book covers they use, and which documents use a
+  // cover; documents linked that way are listed together as a set.
+  // Layout keeps no folders yet. Read only.
+  var PT_MM = 25.4 / 72, LY_MAX = 200;
+  function layoutDocs(idx, opts) {
+    opts = opts || {};
+    var list = isObj(idx) && Array.isArray(idx.docs) ? idx.docs : [], byId = {}, docs = [];
+    list.forEach(function (e) {
+      if (!isObj(e) || typeof e.id !== "string" || byId[e.id]) return;
+      var u = isObj(e.setup) ? e.setup : {}, ly = isObj(e.ly) ? e.ly : {};
+      var when = typeof e.m === "number" ? e.m : typeof e.at === "number" ? e.at : 0;
+      var d = { name: str(e.name, 200) || "Untitled", kind: ly.k === "cover" ? "book cover" : "document", pages: Math.max(0, Math.floor(Number(e.pages) || 0)) };
+      if (Number(u.w) > 0 && Number(u.h) > 0) d.size_mm = Math.round(u.w * PT_MM * 10) / 10 + " × " + Math.round(u.h * PT_MM * 10) / 10;
+      var day = when > 0 ? ymdOf(when) : "";
+      if (day) d.last_changed = day;
+      if (typeof e.path === "string" && e.path) d.file = e.path.slice(0, 400);
+      if (Array.isArray(ly.eds) && ly.eds.length) d.editions = ly.eds.filter(isObj).slice(0, 8).map(function (p) { return { name: str(p.n, 60) || p.k, kind: p.k === "ebook" ? "e-book PDF" : p.k === "epub" ? "EPUB" : "print PDF" }; });
+      byId[e.id] = d; d._id = e.id; d._cov = Array.isArray(ly.cov) ? ly.cov.filter(function (c) { return typeof c === "string"; }) : []; d._when = when;
+      docs.push(d);
+    });
+    // the links: an edition's Book cover
+    docs.forEach(function (d) {
+      d._cov.forEach(function (c) {
+        var cv = byId[c];
+        if (!cv) return;
+        (d.uses_cover = d.uses_cover || []).push(cv.name);
+        (cv.cover_of = cv.cover_of || []).push(d.name);
+      });
+    });
+    // sets: documents joined by those links, newest change first
+    var set = {}, n = 0;
+    function root(id) { while (set[id] && set[id] !== id) id = set[id]; return id; }
+    docs.forEach(function (d) { set[d._id] = d._id; });
+    docs.forEach(function (d) { d._cov.forEach(function (c) { if (byId[c]) set[root(c)] = root(d._id); }); });
+    var groups = {};
+    docs.forEach(function (d) { var r = root(d._id); (groups[r] = groups[r] || []).push(d); });
+    var sets = Object.keys(groups).filter(function (k) { return groups[k].length > 1; }).map(function (k) {
+      var g = groups[k].slice().sort(function (a, b) { return b._when - a._when; });
+      return { documents: g.map(function (d) { return d.name; }), _when: g[0]._when };
+    }).sort(function (a, b) { return b._when - a._when; });
+    docs.sort(function (a, b) { return b._when - a._when; });
+    var want = opts.name ? foldName(opts.name) : "";
+    var shown = want ? docs.filter(function (d) { return foldName(d.name).indexOf(want) >= 0; }) : docs;
+    var out = { app: "layout", documents: shown.slice(0, LY_MAX).map(function (d) { var o = {}; Object.keys(d).forEach(function (k) { if (k.charAt(0) !== "_") o[k] = d[k]; }); return o; }),
+                note: "Layout keeps no folders yet. A Book cover is linked to a document when one of the document's editions uses it (Export › Editions › cover)." };
+    if (shown.length > LY_MAX) out.more_documents = shown.length - LY_MAX;
+    if (sets.length) out.sets = sets.slice(0, 60).map(function (x) { return { documents: x.documents }; });
+    if (idx && idx.scanned) out.read_from = "the document files (Layout has not run on this device yet)";
+    if (!docs.length) out.note = "No Layout documents on this device yet (or they are still syncing).";
+    return out;
+  }
+
   var API = {
-    VERSION: "1.2.0", OWN: OWN, SEED_NAMES: SEED_NAMES,
+    VERSION: "1.2.0", layoutDocs: layoutDocs, OWN: OWN, SEED_NAMES: SEED_NAMES,
     normArgs: normArgs, budgetMonth: budgetMonth, timesheetMonth: timesheetMonth, stockMonth: stockMonth,
     todoLists: todoLists, todoList: todoList, kanbanBoards: kanbanBoards, kanbanNameHits: kanbanNameHits, notesBooks: notesBooks,
     bookmarksFolders: bookmarksFolders, contactsLabels: contactsLabels, shelfItems: shelfItems, libraryBooks: libraryBooks, automationsRules: automationsRules, studioShows: studioShows, calendarEvents: calendarEvents, crmPartner: crmPartner, crmContracts: crmContracts, formsSummary: formsSummary, baseTables: baseTables,

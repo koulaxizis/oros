@@ -510,7 +510,7 @@ orosPack("de", "layout", {
  "exp.pkgDone": "Paket gespeichert",
  "exp.pkgNote": "Eine Datei mit dem Dokument und seinen Bildern, zum Sichern oder Öffnen auf einem anderen Gerät.",
  "exp.print": "Druck (300 ppi)",
- "exp.quality": "Bilder",
+ "exp.quality": "Bilder", "out.ppi": "Bildauflösung", "out.ppiAuto": "Wie die Art es vorsieht ({n} ppi)", "out.ppiAuto2": "Wie die Bildauswahl es vorsieht", "out.jq": "JPEG-Qualität", "out.jqAuto": "Wie die Art es vorsieht ({n})", "out.jqAuto2": "Wie die Bildauswahl es vorsieht",
  "exp.range": "Seiten",
  "exp.rangeHint": "z. B. 1-3, 5",
  "exp.res": "Auflösung",

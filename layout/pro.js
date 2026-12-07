@@ -306,9 +306,9 @@
     (doc.pstyles || []).forEach(function (p) { psName[p.id] = nameOf(p.name) || p.id; });
     (doc.cstyles || []).forEach(function (c) { csName[c.id] = nameOf(c.name) || c.id; });
     order.forEach(function (p, i) { pos[p.id] = i + 1; });
-    var b = M.bleeds(doc, "R"), first = M.firstNumber(doc);
+    var b = M.bleeds(doc, "R"), first = M.firstNumber(doc), one = sameOwnSize(doc);
     var o = {
-      name: doc.name || "", unit: s.unit, trim_mm: { w: mm(s.w), h: mm(s.h) }, preset: s.preset,
+      name: doc.name || "", unit: s.unit, trim_mm: one ? { w: mm(one.w), h: mm(one.h) } : { w: mm(s.w), h: mm(s.h) }, preset: s.preset,
       bleed_mm: { t: mm(b.t), b: mm(b.b), inside: mm(b.i), outside: mm(b.o) }, slug_mm: mm(M.slugOf(doc)),
       facing: !!s.facing, first_page: M.firstLeft(doc) ? "left" : "right",
       margins_mm: { t: mm(s.mt), b: mm(s.mb), inside: mm(s.mi), outside: mm(s.mo) }, columns: s.cols, gutter_mm: mm(s.gut),
@@ -316,8 +316,20 @@
       colour: x.cm === "cmyk" ? { mode: "cmyk", profile: x.icc || "fogra39" } : { mode: "rgb" },
       first_page_number: first, pages: order.length
     };
+    // LY-TRIM2 (Chris 2026-12-07, the spread read 365 × 250 with pages of
+    // 363 × 250): every page with the same size of its own is the trim
+    // the PDF's TrimBox takes; the old document size is said apart
+    if (one) o.trim_note = "every page is " + mm(one.w) + " × " + mm(one.h) + " mm: that is the trim and the PDF's TrimBox; the document's own size " + mm(s.w) + " × " + mm(s.h) + " mm is not used (the next change makes it " + mm(one.w) + " × " + mm(one.h) + ")";
     var labels = M.pageLabels(doc);
-    o.page_list = order.slice(0, MAX_PAGES_OUT).map(function (p, i) {
+    // LY-PAGEREAD: opts.pageRange [from, to] (positions from 1) lists
+    // only those pages, their frames and groups and the stories that run
+    // through them, before any size limit cuts
+    var rg = Array.isArray(opts.pageRange) ? opts.pageRange : null;
+    function inR(n) { return !rg || (n >= rg[0] && n <= rg[1]); }
+    if (rg) o.pages_shown = rg[0] === rg[1] ? String(rg[0]) : rg[0] + "-" + rg[1];
+    if (rg && rg[0] > order.length) o.pages_note = "The document has " + order.length + " pages.";
+    o.page_list = order.map(function (p, i) { return [p, i]; }).filter(function (x) { return inR(x[1] + 1); }).slice(0, MAX_PAGES_OUT).map(function (x) {
+      var p = x[0], i = x[1];
       var e = { page: i + 1, number: labels[i].label, side: M.sideOf(doc, i) === "L" ? "left" : "right", id: p.id };
       if (p.ms) e.master = msName[p.ms] || "";
       var sc = M.secOfPage(p);
@@ -326,7 +338,7 @@
       if (ps.own) e.trim_mm = { w: mm(ps.w), h: mm(ps.h) };
       return e;
     });
-    var frames = [];
+    var frames = [], framesCut = false;
     // E7 (Chris 2026-11-29): each frame's place in its page's stack (1 =
     // the back), its group and symbol, its effects
     var stackAt = {}, byPage = {};
@@ -336,7 +348,8 @@
     if (SY) SY.list(doc).forEach(function (sy) { symName[sy.id] = sy.n || sy.id; });
     var VA = { t: "top", c: "middle", b: "bottom" };
     doc.items.forEach(function (it) {
-      if (frames.length >= MAX_FRAMES || !pos[it.pg]) return;
+      if (!pos[it.pg] || !inR(pos[it.pg])) return;
+      if (frames.length >= MAX_FRAMES) { framesCut = true; return; }
       var f = { id: it.id, page: pos[it.pg], kind: it.t === "img" ? "picture" : it.t === "text" ? "text" : it.t === "path" ? "path" : it.t === "line" ? "line" : it.t === "ell" ? "ellipse" : "rectangle",
                 x_mm: mm(it.x), y_mm: mm(it.y), w_mm: mm(it.w), h_mm: mm(it.h) };
       if (it.rot) f.rotation = it.rot;
@@ -388,19 +401,20 @@
     o.frames = frames;
     // E7: the groups and the symbols with their placements
     var grps = {};
-    doc.items.forEach(function (it) { if (it.grp && pos[it.pg]) (grps[it.grp] = grps[it.grp] || { id: it.grp, page: pos[it.pg], frames: [] }).frames.push(it.id); });
+    doc.items.forEach(function (it) { if (it.grp && pos[it.pg] && inR(pos[it.pg])) (grps[it.grp] = grps[it.grp] || { id: it.grp, page: pos[it.pg], frames: [] }).frames.push(it.id); });
     o.groups = Object.keys(grps).slice(0, 200).map(function (k) { return grps[k]; });
     if (SY) o.symbols = SY.list(doc).slice(0, 60).map(function (sy) {
       var places = {};
-      doc.items.forEach(function (it) { if (it.ext && it.ext.sym && it.ext.sym.s === sy.id && pos[it.pg]) places[it.grp || it.id] = pos[it.pg]; });
+      doc.items.forEach(function (it) { if (it.ext && it.ext.sym && it.ext.sym.s === sy.id && pos[it.pg] && inR(pos[it.pg])) places[it.grp || it.id] = pos[it.pg]; });
       return { name: sy.n || sy.id, objects: (sy.it || []).length, placements: Object.keys(places).map(function (g) { return { group: g, page: places[g] }; }) };
     });
-    if (doc.items.length > frames.length) o.frames_note = "Only the first " + MAX_FRAMES + " frames are listed.";
+    if (framesCut) o.frames_note = "Only the first " + MAX_FRAMES + " frames are listed.";
     var paras = 0;
     o.stories = (doc.stories || []).map(function (st) {
       var chain = doc.items.filter(function (it) { return it.t === "text" && it.story === st.id; }).sort(function (a, b) { return (a.seq || 0) - (b.seq || 0); });
       var e = { id: st.id, frames: chain.map(function (f) { return f.id; }), pages: chain.map(function (f) { return pos[f.pg]; }).filter(Boolean),
                 overset: !!(L && L.overset && L.overset[st.id]), paragraphs: [] };
+      if (rg && !e.pages.some(inR)) return null;
       (st.paras || []).forEach(function (p) {
         if (paras >= MAX_PARAS) return;
         paras++;
@@ -419,7 +433,7 @@
         e.paragraphs.push(q);
       });
       return e;
-    });
+    }).filter(Boolean);
     if (paras >= MAX_PARAS) o.stories_note = "Only the first " + MAX_PARAS + " paragraphs are listed.";
     var used = {};
     (doc.stories || []).forEach(function (st) { (st.paras || []).forEach(function (p) { var k = p.ps || "ps-base"; used[k] = (used[k] || 0) + 1; }); });
@@ -1213,6 +1227,18 @@
         it.iy = r3(st.half === "top" ? 0 : st.half === "bottom" ? it.h - hh : (it.h - hh) / 2);
         if (it.ext && it.ext.iscy !== undefined) { delete it.ext.iscy; if (!Object.keys(it.ext).length) delete it.ext; }
       }
+      // LY-HALF2: a panel of a cover spread's picture (fractions of the
+      // picture) fills the frame, centred: the back or front cover
+      // without the spine, or the spine alone
+      var pn = typeof st.panel === "function" && it.iw > 0 && it.ih > 0 ? st.panel(it.iw, it.ih) : null;
+      if (pn && pn.r > pn.l && pn.b > pn.t) {
+        var pw0 = it.iw * (pn.r - pn.l), ph0 = it.ih * (pn.b - pn.t);
+        var ps = Math.max(0.001, Math.ceil(Math.max(it.w / pw0, it.h / ph0) * 1000) / 1000);
+        it.fit = "custom"; it.isc = ps;
+        it.ix = r3(-pn.l * it.iw * ps + (it.w - pw0 * ps) / 2);
+        it.iy = r3(-pn.t * it.ih * ps + (it.h - ph0 * ps) / 2);
+        if (it.ext && it.ext.iscy !== undefined) { delete it.ext.iscy; if (!Object.keys(it.ext).length) delete it.ext; }
+      }
       // E5 (Chris 2026-11-29): scale (% of 72 ppi, as the Properties
       // panel shows it), the picture's top-left offset in the frame
       // (pt), or a focal point (0..1 of the picture) put in the frame's
@@ -1415,6 +1441,23 @@
     });
     return out.sort(function (a, b) { return a.page - b.page || M.cmpStr(a.name, b.name); });
   }
+  // the size every page has of its own when they all agree (and differ
+  // from the document's), else null
+  function sameOwnSize(doc) {
+    var all = M.pagesInOrder(doc), z0 = all.length && all[0].ext && all[0].ext.sz;
+    if (!z0 || !all.every(function (p) { var z = p.ext && p.ext.sz; return z && Math.abs(z.w - z0.w) < 0.01 && Math.abs(z.h - z0.h) < 0.01; })) return null;
+    return { w: z0.w, h: z0.h };
+  }
+  // LY-TRIM2: that size becomes the document's trim and the pages lose
+  // their own (frames stay where they are). → 1 changed, 0 not
+  function settleSizes(doc, now) {
+    var one = sameOwnSize(doc);
+    if (!one) return 0;
+    doc.setup.w = one.w; doc.setup.h = one.h;
+    M.pagesInOrder(doc).forEach(function (p) { delete p.ext.sz; if (!Object.keys(p.ext).length) delete p.ext; M.touch(p, now); });
+    doc.m = Math.max(now, (doc.m || 0) + 1);
+    return 1;
+  }
   // pagesize (W3b): the pages `want` picks get their own trim w × h
   // (pt, 36-14400); 0 × 0 = the document's again. → number changed
   function setPageSize(doc, want, w, h, now) {
@@ -1433,12 +1476,7 @@
     // Z5 (Chris 2026-11-30): when every page now has the same own size,
     // that size is the document's trim (read_in_app size_mm/trim_mm), and
     // the pages lose their own size; frames stay where they are
-    var all = M.pagesInOrder(doc), sz0 = all.length && all[0].ext && all[0].ext.sz;
-    if (n && sz0 && all.every(function (p) { var z = p.ext && p.ext.sz; return z && Math.abs(z.w - sz0.w) < 0.01 && Math.abs(z.h - sz0.h) < 0.01; })) {
-      doc.setup.w = sz0.w; doc.setup.h = sz0.h;
-      all.forEach(function (p) { delete p.ext.sz; if (!Object.keys(p.ext).length) delete p.ext; M.touch(p, now); });
-      doc.m = Math.max(now, (doc.m || 0) + 1);
-    }
+    if (n) settleSizes(doc, now);
     return n;
   }
   // movepages: the pages `want` picks (1-based) go, in their order,
@@ -1662,6 +1700,36 @@
     var f = fm.filter(function (x) { return x.k === "pb"; })[0] || fm.filter(function (x) { return x.k === "hb"; })[0] || fm[0];
     return f ? String(f.isbn) : "";
   }
+  // the barcode on a page: the path that carries ext.bc, its group, or
+  // (a group taken apart) what lies inside the white box around it.
+  // → { x, y (pt), items } or null
+  function oldBarcode(doc, pgId) {
+    var bars = doc.items.filter(function (it) { return it.pg === pgId && it.ext && it.ext.bc; })[0];
+    if (!bars) return null;
+    var inside = function (a, b) { return a.x >= b.x - 0.5 && a.y >= b.y - 0.5 && a.x + a.w <= b.x + b.w + 0.5 && a.y + a.h <= b.y + b.h + 0.5; };
+    var items = bars.grp ? doc.items.filter(function (it) { return it.pg === pgId && it.grp === bars.grp; }) : [];
+    var box = items.filter(function (it) { return it.t === "rect"; })[0];
+    if (!items.length || !box) {
+      box = doc.items.filter(function (it) { return it.pg === pgId && it.t === "rect" && !it.rot && inside(bars, it); })
+        .sort(function (a, b) { return a.w * a.h - b.w * b.h; })[0];
+      if (!box) return { x: bars.x, y: bars.y, items: [bars] };
+      items = doc.items.filter(function (it) { return it.pg === pgId && !it.lock && (it === box || (it.z || 0) >= (box.z || 0)) && inside(it, box) && (it.t === "text" || it.t === "path" || it === box); });
+    }
+    return { x: box.x, y: box.y, items: items };
+  }
+  // frames go (tombstones), a story with its last frame
+  function dropItems(doc, list, now) {
+    if (!doc.tombs) doc.tombs = {};
+    var gone = {}, left = {};
+    list.forEach(function (it) { gone[it.id] = 1; doc.tombs[it.id] = Math.max(now, doc.tombs[it.id] || 0); if (it.story) left[it.story] = 1; });
+    doc.items = doc.items.filter(function (it) { return !gone[it.id]; });
+    doc.items.forEach(function (it) { if (it.story) delete left[it.story]; });
+    doc.stories = doc.stories.filter(function (x) {
+      if (!left[x.id]) return true;
+      doc.tombs[x.id] = Math.max(now, doc.tombs[x.id] || 0);
+      return false;
+    });
+  }
   // → { n: frames made, note }; env.pub = Publishing's data (read only)
   function placeBarcode(doc, st, now, env, idf) {
     var CV = coverKit(), nid = idf || M.newId;
@@ -1680,6 +1748,15 @@
     var W0 = barcodeW(add), sc = st.w > 0 ? st.w / W0 : st.h > 0 ? st.h / BC_H : 1;
     var hmm = st.h > 0 ? st.h : BC_H * sc;
     if (sc < BC_MIN - 1e-9 || hmm < BC_H * BC_MIN - 1e-9) return { n: 0, note: "barcodeSmall" };
+    // LY-BC2 (Chris 2026-12-07, book run): a barcode already on the page
+    // is replaced, at its place unless x and y are given, so a new size
+    // is one barcode command again (its parts never come apart)
+    var old = oldBarcode(doc, pg.id);
+    if (old) {
+      if (!(st.x >= 0)) st = Object.assign({}, st, { x: old.x / MM });
+      if (!(st.y >= 0)) st = Object.assign({}, st, { y: old.y / MM });
+      dropItems(doc, old.items, now);
+    }
     if (sc > BC_MAX) sc = BC_MAX;
     var mod = BC_MOD * sc * MM, W = W0 * sc * MM, H = hmm * MM;
     var sz = M.pageSize(doc, pg);
@@ -2051,7 +2128,10 @@
       if (!p) {
         if (!st.kind) { note("noEdition"); return 0; }
         if (list.length >= O.MAX) { note("editionsFull"); return 0; }
-        p = { id: O.newId(list), n: String(st.edition).trim().slice(0, 60), k: st.kind, fmt: "", blank: st.kind === "print" ? 0 : 1, toc: st.kind === "epub" ? 1 : 0, q: st.kind === "print" ? "print" : "screen" };
+        // LY-EDEF: an e-book keeps its empty pages; an illustrated book's EPUB is fixed layout
+        var pics = st.kind === "epub" && O.illustrated && O.illustrated(doc);
+        p = { id: O.newId(list), n: String(st.edition).trim().slice(0, 60), k: st.kind, fmt: "", blank: st.kind === "epub" && !pics ? 1 : 0, toc: st.kind === "epub" ? 1 : 0, q: st.kind === "print" ? "print" : "screen" };
+        if (pics) p.fx = 1;
         if (st.kind === "print") { p.bleed = 1; p.marks = 0; p.spreads = 0; }
         list.push(p);
       } else if (st.kind && st.kind !== p.k) {
@@ -2063,6 +2143,9 @@
       oo(st.skip_empty, "blank"); oo(st.skip_contents, "toc");
       if (p.k === "print") { oo(st.print_bleed, "bleed"); oo(st.print_marks, "marks"); oo(st.print_spreads, "spreads"); }
       if (st.pictures) p.q = st.pictures;
+      // LY-JPEG: 0 = the kind's own again; 40-100 / 72-600 set it
+      if (st.quality === 0) delete p.jq; else if (st.quality >= 40 && st.quality <= 100) p.jq = st.quality; else if (st.quality > 0) note("badQuality");
+      if (st.dpi === 0) delete p.ppi; else if (st.dpi >= 72 && st.dpi <= 600) p.ppi = st.dpi; else if (st.dpi > 0) note("badPpi");
       if (st.skip_pages === "none") delete p.drop;
       else if (st.skip_pages) { var ids = pageIdsAt(doc, st.skip_pages); if (ids.length) p.drop = ids; else note("noPages"); }
       if (st.cover_doc && p.k !== "print") {
@@ -2102,6 +2185,8 @@
     var t0 = pubTitles(data).filter(function (x) { return x.id === (doc.setup.ext && doc.setup.ext.pub); })[0];
     return O.list(doc).map(function (p) {
       var e = { id: p.id, name: p.n || "", kind: kinds[p.k], skip_empty: !!p.blank, skip_contents: !!p.toc, pictures: p.q, pages: O.pagesFor(doc, p).length };
+      // LY-JPEG: what its pictures get
+      if (p.k !== "epub") { e.ppi = p.ppi || (p.q === "screen" ? 150 : 300); e.jpeg_quality = p.jq || (p.k === "print" && p.q !== "screen" ? 90 : 85); }
       if (p.drop && p.drop.length) e.skip_pages = p.drop.map(function (id) { return pos[id]; }).filter(Boolean).sort(function (a, b) { return a - b; });
       if (p.k === "print") { e.bleed = !!p.bleed; e.marks = !!p.marks; e.spreads = !!p.spreads; }
       if (p.cover) { var cd = (docs || []).filter(function (d) { return d && d.id === p.cover; })[0]; e.cover_doc = cd ? cd.name || cd.id : p.cover; }
@@ -2148,7 +2233,7 @@
     return out;
   }
 
-  var api = { setSetup: setSetup, setOverprint: setOverprint, setEdition: setEdition, editionOf: editionOf, editionsOut: editionsOut, printChecksOut: printChecksOut, titleNamed: titleNamed, pageIdsAt: pageIdsAt, addShape: addShape, gradOf: gradOf, lookOf: lookOf, isbnOk: isbnOk, placeBarcode: placeBarcode, pubIsbn: pubIsbn, barcodeW: barcodeW, BC_MIN: BC_MIN, spellWords: spellWords, docDict: docDict, setComment: setComment, commentsOf: commentsOf, settleChanges: settleChanges, restoreInto: restoreInto, versionsList: versionsList, versionPick: versionPick, versionCompare: versionCompare, reviewOut: reviewOut,
+  var api = { settleSizes: settleSizes, sameOwnSize: sameOwnSize, setSetup: setSetup, setOverprint: setOverprint, setEdition: setEdition, editionOf: editionOf, editionsOut: editionsOut, printChecksOut: printChecksOut, titleNamed: titleNamed, pageIdsAt: pageIdsAt, addShape: addShape, gradOf: gradOf, lookOf: lookOf, isbnOk: isbnOk, placeBarcode: placeBarcode, pubIsbn: pubIsbn, barcodeW: barcodeW, BC_MIN: BC_MIN, spellWords: spellWords, docDict: docDict, setComment: setComment, commentsOf: commentsOf, settleChanges: settleChanges, restoreInto: restoreInto, versionsList: versionsList, versionPick: versionPick, versionCompare: versionCompare, reviewOut: reviewOut,
               ratioLocked: ratioLocked, sizeTyped: sizeTyped, rotSnap: rotSnap, combinePages: combinePages, combinePart: combinePart, pageCopier: pageCopier, coverSpine: coverSpine, setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, setSwatch: setSwatch, inkOf: inkOf, rotOf: rotOf, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
               fullPage: fullPage, bleedTargets: bleedTargets, needPx: needPx, applyFill: applyFill, noBleed: noBleed, outline: outline, PIC: PIC,
               styleNamed: styleNamed, defStyle: defStyle, fontFor: fontFor, fontKey: fontKey, listFont: listFont, swatchFor: swatchFor, playStyles: playStyles, parseParas: parseParas, addFrame: addFrame, modFrame: modFrame, masterField: masterField, setStory: setStory, addTable: addTable, setEffects: setEffects, clearPage: clearPage, housePages: housePages, PLAY: PLAY };

@@ -2058,12 +2058,18 @@
       drawQ();
       body.appendChild(field(t("exp.quality"), qWrap));
       body.appendChild(x4Wrap);
+      // LY-JPEG (Chris 2026-12-07): the pictures' resolution and JPEG quality ("" = the kind's own)
+      var g3 = el("div", "grid2");
+      g3.appendChild(field(t("out.ppi"), select([["", t("out.ppiAuto2")]].concat(LY.PPI_STEPS.map(function (n) { return [String(n), n + " ppi"]; })), expPrefs.ppi ? String(expPrefs.ppi) : "", function (v) { expPrefs.ppi = v ? +v : 0; })));
+      g3.appendChild(field(t("out.jq"), select([["", t("out.jqAuto2")]].concat(LY.JQ_STEPS.map(function (n) { return [String(n), String(n)]; })), expPrefs.jq ? String(expPrefs.jq) : "", function (v) { expPrefs.jq = v ? +v : 0; })));
+      body.appendChild(g3);
       // a tagged, accessible PDF (LY-N6): reading order, headings,
       // picture descriptions, language, bookmarks
       body.appendChild(check(t("exp.tag"), !!expPrefs.tag, function (v) { expPrefs.tag = v; }));
       body.appendChild(el("p", "hint", t("exp.tagHint")));
       function pdfOpts(pages) {
-        return { pages: pages, spreads: !!(expPrefs.spreads && doc.setup.facing), bleed: !!expPrefs.bleed, marks: !!expPrefs.marks, ppi: expPrefs.q !== "screen" ? 300 : 150, creep: (expPrefs.creep || 0) * 72 / 25.4,
+        var po = LY.io.picOut(null, expPrefs.q === "screen" ? "screen" : "print", { ppi: expPrefs.ppi, jq: expPrefs.jq });
+        return { pages: pages, spreads: !!(expPrefs.spreads && doc.setup.facing), bleed: !!expPrefs.bleed, marks: !!expPrefs.marks, ppi: po.ppi, jq: po.jq, jpg: po.screen, creep: (expPrefs.creep || 0) * 72 / 25.4,
                  pdfx: expPrefs.q === "x4", x1a: expPrefs.q === "x1a", cmyk: expPrefs.q === "x4" && !!expPrefs.cmyk, impose: impOf(expPrefs.imp), tagged: !!expPrefs.tag };
       }
       var act = el("div", "dlg-actions");
@@ -2210,7 +2216,7 @@
             p.k = v;
             if (v === "print") { p.bleed = 1; p.marks = 0; p.spreads = 0; delete p.cover; p.q = "print"; }
             else { delete p.bleed; delete p.marks; delete p.spreads; p.q = "screen"; }
-            if (v !== "epub") { delete p.nf; delete p.npl; delete p.fx; } else { p.blank = 1; p.toc = 1; }
+            if (v !== "epub") { delete p.nf; delete p.npl; delete p.fx; } else { p.toc = 1; if (O.illustrated(doc)) { p.fx = 1; p.blank = 0; } else p.blank = 1; }
             draw();
           })));
           box.appendChild(g);
@@ -2255,25 +2261,34 @@
           var qWrap = el("div");
           qWrap.appendChild(seg([["print", t("exp.print")], ["screen", t("exp.screen")]], p.q, function (v) { p.q = v; draw(); }));
           box.appendChild(field(t("exp.quality"), qWrap));
+          // LY-JPEG (Chris 2026-12-07): the pictures' resolution and JPEG quality
+          var g2 = el("div", "grid2");
+          g2.appendChild(field(t("out.ppi"), select([["", t("out.ppiAuto", { n: p.q === "screen" ? 150 : 300 })]].concat(LY.PPI_STEPS.map(function (n) { return [String(n), n + " ppi"]; })), p.ppi ? String(p.ppi) : "", function (v) {
+            if (v) p.ppi = +v; else delete p.ppi;
+          })));
+          g2.appendChild(field(t("out.jq"), select([["", t("out.jqAuto", { n: p.k === "print" ? 90 : 85 })]].concat(LY.JQ_STEPS.map(function (n) { return [String(n), String(n)]; })), p.jq ? String(p.jq) : "", function (v) {
+            if (v) p.jq = +v; else delete p.jq;
+          })));
+          box.appendChild(g2);
           if (list.length > 1) box.appendChild(btn(t("out.remove"), function () { list.splice(idx, 1); draw(); }, "small danger"));
           wrap.appendChild(box);
         });
         if (list.length < O.MAX) wrap.appendChild(btn(t("out.add"), function () {
-          list.push({ id: O.newId(list), n: "", k: "ebook", fmt: "", blank: 1, toc: 0, q: "screen" });
+          list.push({ id: O.newId(list), n: "", k: "ebook", fmt: "", blank: 0, toc: 0, q: "screen" });
           draw();
         }, "block"));
       }
       draw();
       body.appendChild(wrap);
       var act = el("div", "dlg-actions");
-      act.appendChild(btn(t("out.reset"), function () { list = O.defaults(); draw(); }));
+      act.appendChild(btn(t("out.reset"), function () { list = O.defaults(doc); draw(); }));
       act.appendChild(el("span", "spacer"));
       act.appendChild(btn(t("btn.cancel"), close));
       act.appendChild(btn(t("btn.save"), function () {
         if (bad) { LY.toast(t("exp.badRange")); return; }
         close();
         // the defaults unchanged are not stored (R27)
-        var same = JSON.stringify(O.norm({ v: 1, list: list })) === JSON.stringify(O.norm({ v: 1, list: O.defaults() }));
+        var same = JSON.stringify(O.norm({ v: 1, list: list })) === JSON.stringify(O.norm({ v: 1, list: O.defaults(doc) }));
         LY.op(function (d2, now) {
           var before = JSON.stringify(d2.setup);
           var st = JSON.parse(before);

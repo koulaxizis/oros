@@ -4342,7 +4342,9 @@
   var TOOL_PDF = {
     name: "export_pdf",
     description: "Make a print PDF of a Layout document on the device: preset pdfx4 (PDF/X-4 for the printer: the print profile Coated FOGRA39 as output intent, " +
-      "TrimBox and BleedBox on every page, fonts embedded, pictures as they are), print (300 ppi) or screen (150 ppi, RGB). " +
+      "TrimBox and BleedBox on every page, fonts embedded, pictures as they are), print (300 ppi, JPEG quality 90) or screen (150 ppi, JPEG quality 75, RGB; an e-book edition is 150 ppi at 85). " +
+      "ppi (72-600) and quality (JPEG 40-100) set the pictures' resolution and compression for any preset or edition (e.g. ppi 96 quality 70 for a small file for the web); " +
+      "on screen and e-book PDFs a PNG with nothing see-through goes out as a JPEG; the report lists every picture with its pages, file, format, pixels, ppi and bytes, heaviest first. " +
       "bleed true takes the document's bleed (per side as set in Layout); marks crop, bleed, reg (registration), bars (colour bars), info (name, pages, date) sit outside the bleed; " +
       "pdfx1a (PDF/X-1a: every colour and picture in the printer's CMYK, the document's own printer profile when it has one, for printers that ask for X-1a) or package (one ZIP for the printer: a PDF/X-4, the .idml and .sla, the Links folder with every picture, the Fonts folder and a report; out puts a copy in a folder of Claude's). " +
       "edition (instead of a preset) makes one of the document's editions as Export › Editions has it (its name, or print / ebook / epub): its pages, settings and its format's ISBN (an EPUB edition is made as export_epub would). " +
@@ -4362,7 +4364,10 @@
         spreads: { type: "boolean", description: "Facing pages side by side (default false: single pages, as printers want)." },
         downsample: { type: "boolean", description: "Pictures above 450 ppi go down to 300 ppi (default true); false keeps every picture as it is." },
         creep: { type: "number", description: "Creep for a saddle-stitched book in mm, 0-5 (default 0): the innermost pages' content moves this far towards the spine, the outer ones less." },
+        ppi: { type: "number", description: "The pictures' resolution, 72-600 ppi (e.g. 72, 96, 120, 150, 300); default: the preset's or edition's (pictures are never scaled up)." },
+        quality: { type: "number", description: "JPEG quality of the pictures, 40-100 (e.g. 60, 75, 85, 95); default: print 90, e-book 85, screen 75." },
         tagged: { type: "boolean", description: "A tagged, accessible PDF (PDF/UA): reading order, headings, notes, picture descriptions, language, link descriptions (default false)." },
+        replace: { type: "boolean", description: "Replace the earlier exports of this document under the same name (same edition or preset) that Layout made on this device: once the new file is written they go to Files' Trash (30 days to restore) and the new file takes the plain name, so no \"(2)\", \"(3)\" copies pile up (default false: a new name next to them). The report lists them under replaced. A file not exported by Layout is never touched." },
         out: OUT_SCHEMA
       }
     }
@@ -4392,8 +4397,13 @@
     if (!out.ok) return out;
     out = out.list;
     if (edition && (pages || preset === "package")) return { ok: false, err: "edition brings its own pages and form; leave pages and preset package out." };
+    var ppi = a.ppi === undefined || a.ppi === null || a.ppi === "" ? 0 : Math.round(Number(a.ppi));
+    if (ppi && !(ppi >= 72 && ppi <= 600)) return { ok: false, err: "ppi is 72-600." };
+    var jq = a.quality === undefined || a.quality === null || a.quality === "" ? 0 : Math.round(Number(a.quality));
+    if (jq && !(jq >= 40 && jq <= 100)) return { ok: false, err: "quality is 40-100 (JPEG)." };
+    if ((ppi || jq) && preset === "package") return { ok: false, err: "the package keeps the pictures as they are; leave ppi and quality out." };
     return { ok: true, doc: doc, edition: edition, preset: preset, pages: pages === "all" ? "" : pages, bleed: bleed ? 1 : 0, marks: marks,
-             spreads: a.spreads === true ? 1 : 0, down: a.downsample === false ? 0 : 1, creep: Math.round(creep * 100) / 100, tagged: a.tagged === true ? 1 : 0, out: out };
+             spreads: a.spreads === true ? 1 : 0, down: a.downsample === false ? 0 : 1, creep: Math.round(creep * 100) / 100, tagged: a.tagged === true ? 1 : 0, out: out, ppi: ppi, jq: jq, replace: a.replace === true ? 1 : 0 };
   }
   var PDF_PATH = /^\/internal\/Layout\/(PDF\/[^\/]{1,200}\.(pdf|zip)|EPUB\/[^\/]{1,200}\.epub)$/, PF_CODE = /^[a-z][a-zA-Z0-9]{0,19}$/;
   // Layout's report → what the model gets (numbers, codes and pages only).
@@ -4402,7 +4412,7 @@
     var n = function (v) { v = Number(v); return isFinite(v) && v >= 0 ? Math.round(v * 10) / 10 : 0; };
     if (rep.failed) return { failed: true, why: hsStr(rep.why, 20) || "failed" };
     var box = function (b) { return isObj(b) ? { w_mm: n(b.w), h_mm: n(b.h) } : null; };
-    var o = { document: hsStr(rep.doc, EP_NAME), preset: PDF_PRESETS.indexOf(rep.preset) >= 0 ? rep.preset : "print",
+    var o = { document: hsStr(rep.doc, EP_NAME), preset: PDF_PRESETS.indexOf(rep.preset) >= 0 || rep.preset === "ebook" ? rep.preset : "print",
               path: typeof rep.path === "string" && PDF_PATH.test(rep.path) ? rep.path : "", bytes: Math.floor(n(rep.bytes)), pdf_pages: Math.floor(n(rep.pages)),
               trim_box: box(rep.trim), bleed_box: box(rep.bleedBox) };
     if (rep.intent) o.output_intent = hsStr(rep.intent, 60);
@@ -4419,6 +4429,25 @@
     });
     o.preflight = { errors: pf.filter(function (p) { return p.severity === "error"; }).length, warnings: pf.filter(function (p) { return p.severity === "warning"; }).length, problems: pf };
     if (rep.down) o.pictures_downsampled = Math.floor(n(rep.down));
+    // LY-REPL: the earlier exports that went to Files' Trash
+    if (Array.isArray(rep.replaced)) {
+      var gone = rep.replaced.filter(function (x) { return typeof x === "string" && PDF_PATH.test(x); }).slice(0, 20);
+      if (gone.length) { o.replaced = gone; o.replaced_note = "These earlier exports are in Files' Trash (restore there within 30 days)."; }
+    }
+    // LY-IMGREP (Chris 2026-12-07): the pictures' settings and weight, heaviest first
+    if (n(rep.ppi) >= 72) o.ppi = Math.floor(n(rep.ppi));
+    if (n(rep.jq) >= 40) o.jpeg_quality = Math.floor(n(rep.jq));
+    if (Array.isArray(rep.pics)) {
+      o.pictures = { count: Math.floor(n(rep.picCount)), bytes: Math.floor(n(rep.picBytes)), list: rep.pics.filter(isObj).slice(0, 60).map(function (x) {
+        var e = { page: Math.floor(n(x.page)), file: hsStr(x.nm, 120), format: x.fmt === "PNG" ? "png" : "jpeg", bytes: Math.floor(n(x.bytes)), ppi: Math.floor(n(x.ppi)) };
+        if (typeof x.id === "string" && /^[a-z]{1,4}-[a-z0-9]{1,24}$/.test(x.id)) e.frame = x.id;
+        if (Array.isArray(x.px)) e.pixels = { w: Math.floor(n(x.px[0])), h: Math.floor(n(x.px[1])) };
+        if (Array.isArray(x.src)) e.source_pixels = { w: Math.floor(n(x.src[0])), h: Math.floor(n(x.src[1])) };
+        if (x.was === "PNG") e.from_png = true;
+        if (x.down) e.downsampled = true;
+        return e;
+      }) };
+    }
     if (isObj(rep.tagged)) o.tagged = { elements: Math.floor(n(rep.tagged.elems)), figures: Math.floor(n(rep.tagged.figures)), links: Math.floor(n(rep.tagged.links)) };
     return outReport(rep, o);
   }
@@ -4498,6 +4527,7 @@
           designs: { type: "string", "enum": ["open", "named", "style"], description: "open (the one open in the app, the default) or named. Atelier only: style reads the user's own style (fonts by role, sizes, colours, alignment of their designs, worked out on their device) for one kind of design named in `name` (square, 4:5, 9:16, 16:9, A portrait, bookmark, banner) or, without a name, every kind; use it before making a new design in their style." },
           name: { type: "string", description: "designs named: the document's name; designs style: the kind of design." },
           full: { type: "boolean", description: "Layout: whole paragraphs (not cut at 400 characters, for proofreading) and the preflight Layout last found, without an export." },
+          pages: { type: "string", description: "Layout: only these pages, a position or a range like 12 or 40-48 (1 = the first page): page_list, frames, groups and the stories that run through them (whole), with nothing cut by the size limits of a long book. Default: the whole document." },
           spelling: { type: "boolean", description: "Layout: also check the spelling (Greek and English dictionaries on the device, the document's own dictionary counts): spelling.words lists each flagged word with its language, count, places (story, paragraph) and suggestions." }
         },
         required: ["app"]
@@ -4533,6 +4563,13 @@
     var r = { ok: true, app: app, designs: designs, name: name };
     if (a.full === true) r.full = true;
     if (a.spelling === true && app === "layout") r.spelling = true;
+    // LY-PAGEREAD (Chris 2026-12-07): some pages only, for a long book
+    if (a.pages !== undefined && a.pages !== null && a.pages !== "") {
+      if (app !== "layout") return bad("pages works only with app layout.");
+      var pm = /^(\d{1,4})(?:-(\d{1,4}))?$/.exec(String(a.pages).replace(/\s+/g, ""));
+      if (!pm || +pm[1] < 1 || (pm[2] && +pm[2] < +pm[1])) return bad("pages is a position or a range like 12 or 40-48 (1 = the first page).");
+      r.pages = [+pm[1], pm[2] ? +pm[2] : +pm[1]];
+    }
     return r;
   }
 
