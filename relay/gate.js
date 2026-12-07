@@ -2527,7 +2527,7 @@ export function queueFor(q, now, ver, th) {
 // The orOS a queued change needs at least (verNum), 0 = any.
 const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
-export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (set at stamp)
+export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (9.99.00)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
 // KB-PREF: every p- ref in a Kanban call's arguments (board, column, after, card)
 export function kbRefsIn(v, out) {

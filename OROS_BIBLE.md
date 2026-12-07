@@ -15470,3 +15470,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** Studio help (EN/EL/DE) section «The same look in REAPER» after «REAPER projects (.rpp)»: the «orOS Studio» theme for REAPER 7 (koulaxizis/reaper `Themes/orOS Studio`), a link and a screenshot. Help marker `[picture name.webp | alt]` in `help/help.js` (only files shipped in `help/`), `.help-picture` in `help/help.css`.
 - **Files:** `help/reaper-theme.webp` (precached in `sw.js`), `studio/help.en.txt`, `studio/help.el.txt`, `i18n/de/help/studio.txt`, `tests/help.test.js`, What's new EN/EL. Decision: Part IX 2026-12-07 STUDIO-REAPER-THEME.
 - **Next:** switch the link to release `orOS-Studio-2.0.1` when Chris publishes it.
+
+### 2026-12-07 — orOS 9.99.00 — Gate separates stems and makes MIDI in Studio (G-S4, #1430)
+- **Changes:** relay tools `studio_stems` and `studio_to_midi` (aiCall → edit_in_app Studio steps `stems`/`tomidi`, NEW_OPS; Mail, Passwords and Assistant paths refused; `minVer` = `STUDIO_AI_MV` 99900 for queued jobs); gate.js `readOk(path)`; Studio job dialog `#aj-dlg` with progress and Stop (Demucs stems, tomidi.js), results saved through `orosRecipes.runOuts`, Undo removes them; Assistant strings EN/EL/DE, late wait 30 minutes. Relay part approved by the Mail thread.
+- **Files:** `relay/gate.js`, `gate/gate.js`, `studio/commands.js`, `studio/studio.js`, `studio/index.html`, `studio/assist.js`, `assistant/core.js`, `assistant/assistant.js`, `i18n/de/assistant.js`, `i18n/de/studio.js`, Studio help EN/EL/DE, `tests/studio-gs4.test.js` and gate test updates, What's new EN/EL. Decision: Part IX 2026-12-07 (G-S4).
+- **Not tested:** a real 4-piece Demucs run on a long song on a PC, a real phone, Safari, Dropbox.
