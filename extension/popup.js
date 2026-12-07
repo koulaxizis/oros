@@ -34,7 +34,7 @@ $("openOros").addEventListener("click", () => { api.tabs.create({ url: base }).t
 $("grant").addEventListener("click", () => {
   api.permissions.request({ origins: [originPattern()] }).then((ok) => { if (ok) start(); });
 });
-$("lock").addEventListener("click", () => { data = null; V.lockAll().then(() => { say(msg("pmLocked")); showUnlock(); }); });
+$("lock").addEventListener("click", () => { data = null; openId = ""; api.runtime.sendMessage({ t: "pm-clip-clear" }).catch(() => {}); V.lockAll().then(() => { say(msg("pmLocked")); showUnlock(); }); });
 $("update").addEventListener("click", () => update(true));
 $("remember").addEventListener("change", () => { $("rememberHint").hidden = !$("remember").checked; });
 
@@ -95,8 +95,10 @@ function fmtAt(ms) {
   catch (e) { return new Date(ms).toISOString(); }
 }
 
-function row(e, sub, onFill) {
+function row(e, sub, onFill, details) {
   const li = document.createElement("li");
+  const line = document.createElement("div");
+  line.className = "line";
   const txt = document.createElement("div");
   txt.className = "txt";
   const t = document.createElement("span");
@@ -104,13 +106,125 @@ function row(e, sub, onFill) {
   t.textContent = (e.fav ? "★ " : "") + (e.title || sub || "—");
   txt.appendChild(t);
   if (sub) { const s = document.createElement("span"); s.className = "s"; s.textContent = sub; txt.appendChild(s); }
-  li.appendChild(txt);
+  line.appendChild(txt);
+  if (details) {
+    /* PW-AF8: the login's user name, password and 2FA code, to see and
+       copy where a page refuses to be filled */
+    const name = e.title || sub || "";
+    const m = document.createElement("button");
+    m.type = "button"; m.className = "more"; m.textContent = "⋯";
+    m.title = msg("pmDetails");
+    m.setAttribute("aria-label", msg("pmDetails") + " " + name);
+    m.setAttribute("aria-expanded", "false");
+    line.appendChild(m);
+    const box = details(e);
+    box.hidden = true;
+    li.appendChild(line);
+    li.appendChild(box);
+    const toggle = (on) => {
+      box.hidden = !on;
+      m.setAttribute("aria-expanded", on ? "true" : "false");
+      if (!on) box.dispatchEvent(new Event("pm-hide"));
+      openId = on ? idOf(e) : (openId === idOf(e) ? "" : openId);
+    };
+    m.addEventListener("click", () => toggle(box.hidden));
+    li.pmOpen = () => toggle(true);
+  } else li.appendChild(line);
   const b = document.createElement("button");
   b.type = "button"; b.className = "fill"; b.textContent = msg("pmFill");
   b.setAttribute("aria-label", msg("pmFill") + " " + (e.title || sub || ""));
   b.addEventListener("click", onFill);
-  li.appendChild(b);
+  line.appendChild(b);
   return li;
+}
+
+/* ---------- PW-AF8: see and copy a login ----------
+   Some pages (banks) refuse to be filled. The ⋯ button of a login
+   shows its user name, the password behind Show and the current 2FA
+   code, each with Copy. The values go on the page with textContent
+   only, are never logged, and the password is shown only after a click
+   (hidden again when the details close or the list redraws). A copied
+   password or code is cleared from the clipboard 30 s later by the
+   add-on's background (pm-clip; Lock clears it at once), like Passwords
+   in orOS (PW-CLIP): it clears even if something else was copied since,
+   because the add-on cannot read the clipboard. A user name is a plain
+   copy. */
+let openId = "";
+const idOf = (e) => String(e.id || e.title || "");
+
+async function writeClip(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (x) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (y) { ok = false; }
+    ta.value = ""; ta.remove();
+    return ok;
+  }
+}
+async function copy(text, secret) {
+  if (!text) return;
+  const ok = await writeClip(text);
+  if (!ok) { say(msg("pmCopyFail"), true); return; }
+  if (secret) api.runtime.sendMessage({ t: "pm-clip" }).catch(() => {});
+  say(msg(secret ? "pmCopiedSecret" : "pmCopied"));
+}
+async function codeOf(e) {
+  if (!e.totp) return "";
+  const o = PC.parseOtp(e.totp);
+  return o.error ? "" : String((await PC.totp(o)).code || "");
+}
+
+function details(e) {
+  const box = document.createElement("div");
+  box.className = "det";
+  const k = K.kindOf(e);
+  function line(label, value, secret, extra) {
+    const r = document.createElement("div");
+    r.className = "kv";
+    const l = document.createElement("span"); l.className = "k"; l.textContent = label;
+    const v = document.createElement("span"); v.className = "v" + (secret ? " sec" : "");
+    v.textContent = secret ? "••••••••" : value;
+    r.appendChild(l); r.appendChild(v);
+    if (extra) r.appendChild(extra(v));
+    const c = document.createElement("button");
+    c.type = "button"; c.className = "copy"; c.textContent = msg("pmCopy");
+    c.setAttribute("aria-label", msg("pmCopy") + " " + label);
+    r.appendChild(c);
+    box.appendChild(r);
+    return c;
+  }
+  if (e.user) line(msg("pmUser"), e.user, false).addEventListener("click", () => copy(e.user, false));
+  if (k === "login" && e.pw) {
+    let shown = false;
+    let val = null, btn = null;
+    const hide = () => { shown = false; if (val) val.textContent = "••••••••"; if (btn) btn.textContent = msg("pmShow"); };
+    line(msg("pmPassword"), "", true, (v) => {
+      val = v;
+      btn = document.createElement("button");
+      btn.type = "button"; btn.className = "copy"; btn.textContent = msg("pmShow");
+      btn.setAttribute("aria-label", msg("pmShow") + " " + msg("pmPassword"));
+      btn.addEventListener("click", () => {
+        if (shown) { hide(); return; }
+        shown = true; v.textContent = e.pw; btn.textContent = msg("pmHide");
+      });
+      return btn;
+    }).addEventListener("click", () => copy(e.pw, true));
+    box.addEventListener("pm-hide", hide);
+  }
+  if (e.totp && (k === "login" || k === "otp")) {
+    line(msg("pmCode"), "", false, (v) => {
+      v.textContent = "······";
+      codeOf(e).then((c) => { v.textContent = c ? c.replace(/^(\d{3})(\d{3})$/, "$1 $2") : "—"; });
+      return document.createDocumentFragment();
+    }).addEventListener("click", async () => copy(await codeOf(e), true));
+  }
+  if (!box.firstChild) {
+    const n = document.createElement("div"); n.className = "hint"; n.textContent = "—"; box.appendChild(n);
+  }
+  return box;
 }
 
 function render() {
@@ -122,7 +236,9 @@ function render() {
   site.forEach((e) => {
     const k = K.kindOf(e);
     const sub = [e.user, k === "otp" ? msg("pmCodeOnly") : (e.totp ? msg("pm2fa") : "")].filter(Boolean).join(" · ");
-    ul.appendChild(row(e, sub, () => fill(e)));
+    const li = row(e, sub, () => fill(e), details);
+    ul.appendChild(li);
+    if (openId && idOf(e) === openId) li.pmOpen();
   });
   if (!site.length) {
     const li = document.createElement("li"); li.className = "none";
@@ -159,35 +275,63 @@ async function fill(e) {
     if (p.kind === "card" && n >= 0 && n < 2) {
       const fr = await api.scripting.executeScript({ target: { tabId: tab.id }, func: F.framesInPage });
       frames = fr && fr[0] && Array.isArray(fr[0].result) ? fr[0].result : [];
+    } else if (p.kind === "login" && n === 0) {
+      /* PW-AF8: the login form may sit in a frame of the same site */
+      const fr = await api.scripting.executeScript({ target: { tabId: tab.id }, func: F.framesInPage, args: [true] });
+      frames = F.loginFrames(e, tab.url, fr && fr[0] && Array.isArray(fr[0].result) ? fr[0].result : []);
     }
   } catch (x) { n = -2; }
-  if (frames.length) { askFrames(p, frames, n); return; }
+  if (frames.length) { askFrames(p, frames, n, e); return; }
   if (n > 0) { window.close(); return; }
-  say(msg(n === -1 ? "pmMoved" : n === -2 ? "pmNoAccess" : "pmNoFields"), true);
+  failed(e, n === -1 ? "pmMoved" : n === -2 ? "pmNoAccess" : "pmNoFields");
 }
+
+/* A fill that found nothing: for a login, open its details so the
+   person can copy the user name and password instead (PW-AF8). */
+function failed(e, key) {
+  const login = e && p0(e);
+  if (login && key !== "pmMoved") {
+    openId = idOf(e);
+    render();
+    say(msg(key) + " " + msg("pmCopyInstead"), true);
+    return;
+  }
+  say(msg(key), true);
+}
+function p0(e) { const k = K.kindOf(e); return k === "login" || k === "otp"; }
 
 /* A card whose number sits in a payment frame of another site
    (Stripe, a bank): say where it goes and fill there only after a
    click, with the browser's own permission prompt for those sites. */
-function askFrames(p, frames, n) {
+function askFrames(p, frames, n, e) {
+  const own = new URL(tab.url).origin;
   const hosts = frames.map((o) => new URL(o).host).join(", ");
-  say(msg("pmFrameAsk", [hosts]));
+  const go = async () => {
+    let m = 0;
+    try {
+      const res = await api.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, func: F.fillInPage,
+        args: [Object.assign({}, p, { frames: frames })] });
+      (res || []).forEach((r) => { if (r && r.result > 0) m += r.result; });
+    } catch (x) { m = 0; }
+    if (m > 0) { window.close(); return; }
+    failed(e, "pmNoFields");
+  };
+  /* a login form in a frame of the page's own origin: the click on
+     Fill already chose this page (activeTab covers it) */
+  if (p.kind === "login" && frames.every((o) => o === own)) { go(); return; }
+  say(msg(p.kind === "login" ? "pmFrameAskLogin" : "pmFrameAsk", [hosts]));
+  $("frameYes").textContent = msg(p.kind === "login" ? "pmFrameYesLogin" : "pmFrameYes");
   const box = $("frames");
   box.hidden = false;
   $("frameYes").onclick = () => {
-    api.permissions.request({ origins: frames.map((o) => o + "/*") }).then(async (ok) => {
+    const others = frames.filter((o) => o !== own);
+    api.permissions.request({ origins: others.map((o) => o + "/*") }).then((ok) => {
       if (!ok) { say(msg("pmNoAccess"), true); return; }
-      let m = 0;
-      try {
-        const res = await api.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, func: F.fillInPage,
-          args: [Object.assign({}, p, { frames: frames })] });
-        (res || []).forEach((r) => { if (r && r.result > 0) m += r.result; });
-      } catch (x) { m = 0; }
-      if (m > 0) { window.close(); return; }
-      say(msg("pmNoFields"), true);
+      box.hidden = true;
+      go();
     }, () => say(msg("pmNoAccess"), true));
   };
-  $("frameNo").onclick = () => { box.hidden = true; if (n > 0) window.close(); else say(msg("pmNoFields"), true); };
+  $("frameNo").onclick = () => { box.hidden = true; if (n > 0) window.close(); else failed(e, "pmNoFields"); };
   $("frameYes").focus();
 }
 
