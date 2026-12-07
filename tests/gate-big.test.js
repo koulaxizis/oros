@@ -1,7 +1,7 @@
 // GATE-BIG (Chris 2026-12-07 «να μη σε περιορίζει πια στο μέγεθος», inbox
 // glarolykoi-20261207-thelakia-4): files_upload and files_link carry files
 // over 25 / 16 MB in parts (each part its own PUT or one-time download), up
-// to 2 GB; the device joins an upload's parts and checks the whole file's
+// to 512 MB up and 2 GB down; the device joins an upload's parts and checks the whole file's
 // SHA-256 (piece by piece over 256 MB). Also thelakia-3 item 2: Studio's and
 // Montage's export wait 30 minutes, not 2. The sizes are made small here.
 // Run: node --test tests/
@@ -37,8 +37,8 @@ const CHALLENGE = b64u(crypto.createHash("sha256").update(VERIFIER).digest());
 function fakeStorage() {
   const kv = new Map();
   return { kv, storage: {
-    get: async (k) => (kv.has(k) ? JSON.parse(JSON.stringify(kv.get(k))) : undefined),
-    put: async (k, v) => { kv.set(k, JSON.parse(JSON.stringify(v))); },
+    get: async (k) => (kv.has(k) ? structuredClone(kv.get(k)) : undefined),   // like the real storage: raw bytes stay bytes
+    put: async (k, v) => { kv.set(k, structuredClone(v)); },
     delete: async (k) => { (Array.isArray(k) ? k : [k]).forEach((x) => kv.delete(x)); },
     list: async (o) => { const m = new Map(); kv.forEach((v, k) => { if (!o || !o.prefix || k.indexOf(o.prefix) === 0) m.set(k, v); }); return m; },
     setAlarm: async () => {}, deleteAlarm: async () => {}, deleteAll: async () => { kv.clear(); }
@@ -90,7 +90,38 @@ async function gate() {
 }
 const put = (w, p, tok, bytes) => call(w, "PUT", p, { headers: { Authorization: "Bearer " + tok, "Content-Length": String(bytes.length) }, body: bytes });
 function small() {
-  Object.assign(G.GATE_LIMITS, { upBytes: 100 * 1024, partBytes: 64 * 1024, upPartPiece: 16 * 1024, upPartPer: 3 });
+  Object.assign(G.GATE_LIMITS, { upBytes: 100 * 1024, upPartBytes: 64 * 1024, upPartPiece: 16 * 1024, upBinBytes: 48 * 1024 });
+}
+// the device's binary call: [4][head JSON] then per piece [4][iv‖ct]
+async function binTake(w, up, from) {
+  const r = await dev(w, { act: "up", tok: TOK, up, from, bin: true });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("Content-Type"), "application/octet-stream");
+  const u = new Uint8Array(await r.arrayBuffer()), dv = new DataView(u.buffer, u.byteOffset, u.byteLength);
+  let o = 0;
+  const hl = dv.getUint32(0); o = 4;
+  const d = JSON.parse(Buffer.from(u.subarray(o, o + hl)).toString()); o += hl;
+  const list = [];
+  for (let i = 0; i < d.k; i++) { const n = dv.getUint32(o); o += 4; list.push(u.slice(o, o + n)); o += n; }
+  assert.equal(o, u.length);
+  return { d, list };
+}
+// a stand-in for NL_DB with the statements GATE-BIG runs
+function fakeD1() {
+  const tot = { b: null }, rows = new Map(), S = G.UP_SQL;
+  const run = (sql, a) => {
+    if (sql === S.tot || sql === S.row || sql === S.rowExp) return { meta: { changes: 0 } };
+    if (sql === S.tot1) { if (tot.b === null) tot.b = 0; return { meta: { changes: 1 } }; }
+    if (sql === S.take) { if (tot.b + a[0] <= a[1]) { tot.b += a[0]; return { meta: { changes: 1 } }; } return { meta: { changes: 0 } }; }
+    if (sql === S.add) { rows.set(a[0], { id: a[0], b: a[1], exp: a[2] }); return { meta: { changes: 1 } }; }
+    if (sql === S.give) { tot.b = Math.max(0, tot.b - a[0]); return { meta: { changes: 1 } }; }
+    if (sql === S.drop) { rows.delete(a[0]); return { meta: { changes: 1 } }; }
+    throw new Error("sql " + sql);
+  };
+  const st = (sql, a) => ({ sql, a, bind: (...x) => st(sql, x), run: async () => run(sql, a || []),
+    first: async () => (sql === S.one ? rows.get(a[0]) || null : null),
+    all: async () => ({ results: sql === S.old ? [...rows.values()].filter((r) => r.exp <= a[0]).slice(0, a[1]) : [] }) });
+  return { tot, rows, prepare: (sql) => st(sql, []), batch: async (list) => list.map((x) => run(x.sql, x.a || [])) };
 }
 
 test("GATE-BIG upload: over upBytes it goes in parts, each PUT once, sealed so the device reads one file", async () => {
@@ -119,19 +150,24 @@ test("GATE-BIG upload: over upBytes it goes in parts, each PUT once, sealed so t
   const row = b.st.kv.get("up:" + o.upload);
   assert.equal(row.done, 1);
   assert.equal(row.w, undefined, "the wrapped key is gone once every part is there");
-  // the device: pieces in calls of upPartPer, opened with FK, in order = the file
+  assert.ok([...b.st.kv.keys()].filter((k) => k.indexOf("upp:") === 0).every((k) => b.st.kv.get(k) instanceof Uint8Array), "raw pieces, no base64");
+  // an older orOS asks without bin: the head says bin and holds no piece
+  const old = (await (await dev(w, { act: "up", tok: TOK, up: o.upload, from: 0 })).json()).data;
+  assert.equal(old.bin, 1);
+  assert.deepEqual(old.p, []);
+  // the device: binary calls of upBinBytes, opened with FK, in order = the file
   const fk = await crypto.subtle.importKey("raw", await G.upKeyRaw(K, o.upload), { name: "AES-GCM" }, false, ["decrypt"]);
   const got = [];
   let from = 0, n = 1, calls = 0;
   while (from < n) {
-    const d = (await (await dev(w, { act: "up", tok: TOK, up: o.upload, from })).json()).data;
-    n = d.n; calls++;
-    assert.ok(d.p.length <= 3);
-    for (let j = 0; j < d.p.length; j++) {
-      const [iv, ct] = d.p[j].split(".");
-      got.push(Buffer.from(await crypto.subtle.decrypt({ name: "AES-GCM", iv: un(iv), additionalData: Buffer.from("orOS-gate-up|" + o.upload + "|" + (from + j)) }, fk, un(ct))));
+    const t = await binTake(w, o.upload, from);
+    n = t.d.n; calls++;
+    assert.ok(t.list.length <= 3);
+    for (let j = 0; j < t.list.length; j++) {
+      const u = t.list[j];
+      got.push(Buffer.from(await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.subarray(0, 12), additionalData: Buffer.from("orOS-gate-up|" + o.upload + "|" + (from + j)) }, fk, u.subarray(12))));
     }
-    from += d.p.length;
+    from += t.list.length;
   }
   assert.equal(n, Math.ceil(bytes.length / (16 * 1024)));
   assert.equal(calls, Math.ceil(n / 3));
@@ -140,16 +176,52 @@ test("GATE-BIG upload: over upBytes it goes in parts, each PUT once, sealed so t
   assert.ok(![...b.st.kv.keys()].some((k) => k.indexOf(o.upload) >= 0), "every piece goes");
 });
 
-test("GATE-BIG upload: up to bigBytes; a small file stays one PUT; the front refuses a part over partBytes", async () => {
+test("GATE-BIG upload: up to upTotal (512 MB); a small file stays one PUT; the front refuses a part over upPartBytes", async () => {
   const { w, tc } = await gate();
-  assert.equal((await tc("files_upload", { size: 2 * 1073741824 + 1, sha256: "0".repeat(64) })).isError, true);
+  assert.equal((await tc("files_upload", { size: 512 * 1048576 + 1, sha256: "0".repeat(64) })).isError, true);
   const o = JSON.parse((await tc("files_upload", { size: 40 * 1048576, sha256: "a".repeat(64) })).content[0].text);
-  assert.equal(o.parts, 3);
-  const r = await call(w, "PUT", new URL(o.url).pathname + "/0", { headers: { Authorization: o.authorization, "Content-Length": String(17 * 1048576) }, body: new Uint8Array(1) });
+  assert.equal(o.parts, 10);
+  assert.equal(o.part_size, 4 * 1048576);
+  const r = await call(w, "PUT", new URL(o.url).pathname + "/0", { headers: { Authorization: o.authorization, "Content-Length": String(4 * 1048576 + 1) }, body: new Uint8Array(1) });
   assert.equal(r.status, 413);
   const one = JSON.parse((await tc("files_upload", { size: 1000, sha256: "b".repeat(64) })).content[0].text);
   assert.equal(one.parts, undefined, "one PUT as before");
   assert.equal((await put(w, new URL(one.url).pathname + "/0", one.authorization.slice(7), new Uint8Array(1000))).status, 400, "no part number for a one-PUT upload");
+});
+
+test("GATE-BIG upload: one 4 MiB part costs little CPU (no base64; Mail-thread review)", async () => {
+  const { w, tc } = await gate();
+  const bytes = crypto.randomBytes(30 * 1048576);
+  const o = JSON.parse((await tc("files_upload", { size: bytes.length, sha256: hex(bytes) })).content[0].text);
+  const p0 = new URL(o.url).pathname, tok = o.authorization.slice(7);
+  await put(w, p0 + "/0", tok, bytes.subarray(0, 4 * 1048576));   // warm up
+  const t0 = process.cpuUsage();
+  const r = await put(w, p0 + "/1", tok, bytes.subarray(4 * 1048576, 8 * 1048576));
+  const c = process.cpuUsage(t0), ms = (c.user + c.system) / 1000;
+  assert.equal(r.status, 200);
+  assert.ok(ms < 120, "one part took " + ms.toFixed(1) + " ms of CPU");
+});
+
+test("GATE-BIG upload: every gate together holds at most upGlobal (NL_DB counter); a drop or the cron gives it back", async () => {
+  const { w, b, tc } = await gate();
+  const D = fakeD1();
+  w.env.NL_DB = D;
+  G.GATE_LIMITS.upGlobal = 50 * 1048576;
+  const a = JSON.parse((await tc("files_upload", { size: 30 * 1048576, sha256: "a".repeat(64) })).content[0].text);
+  assert.equal(D.tot.b, 30 * 1048576);
+  const r = await tc("files_upload", { size: 30 * 1048576, sha256: "b".repeat(64) });
+  assert.equal(r.isError, true);
+  assert.match(r.content[0].text, /too many uploads from everyone/);
+  assert.equal(D.tot.b, 30 * 1048576, "a refused upload counts nothing");
+  assert.equal((await dev(w, { act: "up", tok: TOK, up: a.upload, from: 0, del: true })).status, 200);
+  assert.equal(D.tot.b, 0, "dropped: given back");
+  JSON.parse((await tc("files_upload", { size: 20 * 1048576, sha256: "c".repeat(64) })).content[0].text);
+  assert.equal(D.tot.b, 20 * 1048576);
+  assert.equal(await G.purgeGateUploads(w.env, Date.now() + 8 * 86400000), 1, "the cron: past 7 days");
+  assert.equal(D.tot.b, 0);
+  assert.equal(D.rows.size, 0);
+  assert.match(read("relay/worker.js"), /ctx\.waitUntil\(purgeGateUploads\(env, Date\.now\(\)\)\);/);
+  void b;
 });
 
 test("GATE-BIG upload: one part at a time (memory)", async () => {
@@ -272,6 +344,8 @@ test("GATE-BIG device: pipe parts, part hashes, kept file, upload joined in a Bl
   assert.match(g, /a\.len <= PIPE_PART && a\.off \+ a\.len <= f\.bytes\.length/);
   assert.match(g, /if \(pipeKept && pipeKept\.path === path && stamp && pipeKept\.stamp === stamp\) return pipeKeep\(pipeKept\);/);
   assert.match(g, /if \(!sh && d\.s > UP_HASH_ONE\) sh = sha256Stream\(\);/);
+  assert.match(g, /if \(d\.bin === 1 && !d\.p\.length\) return take\(from, true\);/);
+  assert.match(g, /function upBin\(body\) \{/);
   assert.match(g, /if \(hex !== head\.h\) throw new Error\("checksum"\);/);
   // the streaming SHA-256 equals crypto's, across odd piece sizes
   const src = g.slice(g.indexOf("var UP_HASH_ONE"), g.indexOf("  function upDrop(id) {"));
@@ -288,6 +362,6 @@ test("GATE-BIG: Studio's and Montage's export wait 30 minutes on the device (the
   assert.match(a, /x\.op === "stems" \|\| x\.op === "tomidi" \|\| x\.op === "export" \|\| x\.op === "measure"/);
   assert.match(a, /p\.app === "montage" && p\.steps\.some\(function \(x\) \{ return x\.op === "export"; \}\)/);
   const r = read("relay/gate.js");
-  assert.match(r, /A file over 25 MB goes in parts of 16 MB/);
+  assert.match(r, /A file over 25 MB goes in parts of 4 MB/);
   assert.match(r, /A file over 16 MB \(up to 2 GB\) comes in parts/);
 });

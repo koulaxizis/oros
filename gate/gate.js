@@ -3629,7 +3629,7 @@
     }).then(function (raw) {
       return crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["decrypt"]);
     }).then(function (fk) {
-      // GATE-BIG: an upload in parts can be up to 2 GB: the pieces join a
+      // GATE-BIG: an upload in parts can be up to 512 MB: the pieces join a
       // Blob call by call (the browser may keep it on disk), and a file over
       // UP_HASH_ONE is hashed piece by piece (sha256Stream) instead of whole
       var parts = [], head = null, blob = null, sh = null;
@@ -3639,21 +3639,31 @@
         blob = new Blob(blob ? [blob].concat(parts) : parts);
         parts = [];
       }
-      function more(from) {
+      // GATE-BIG: an upload in parts has raw pieces, which come as a binary
+      // body (upBin); a JSON answer with bin and no pieces says so
+      function take(from, bin) {
+        if (bin) return upBin({ act: "up", id: p.id, tok: p.tok, up: id, from: from, bin: true });
         return devCall({ act: "up", id: p.id, tok: p.tok, up: id, from: from }).then(function (d) {
           if (!isObj(d) || !Array.isArray(d.p) || typeof d.n !== "number") throw new Error("bad answer");
+          if (d.bin === 1 && !d.p.length) return take(from, true);
+          return { d: d, list: d.p.map(function (sealed) { var x = String(sealed).split("."); return { iv: keyBytes(x[0]), ct: keyBytes(x[1] || "") }; }) };
+        });
+      }
+      function more(from, bin) {
+        return take(from, bin).then(function (t) {
+          var d = t.d;
+          if (!isObj(d) || typeof d.n !== "number" || typeof d.s !== "number") throw new Error("bad answer");
           head = d;
           if (!sh && d.s > UP_HASH_ONE) sh = sha256Stream();
-          return d.p.reduce(function (ch, sealed, j) {
+          return t.list.reduce(function (ch, pc, j) {
             return ch.then(function () {
-              var x = String(sealed).split(".");
-              return crypto.subtle.decrypt({ name: "AES-GCM", iv: keyBytes(x[0]), additionalData: te.encode("orOS-gate-up|" + id + "|" + (from + j)) }, fk, keyBytes(x[1] || ""));
+              return crypto.subtle.decrypt({ name: "AES-GCM", iv: pc.iv, additionalData: te.encode("orOS-gate-up|" + id + "|" + (from + j)) }, fk, pc.ct);
             }).then(function (pt) { parts.push(new Uint8Array(pt)); });
           }, Promise.resolve()).then(function () {
             settle();
-            return from + d.p.length < d.n && d.p.length ? more(from + d.p.length) : null;
+            return from + t.list.length < d.n && t.list.length ? more(from + t.list.length, !!t.bin) : null;
           });
-        }, function (e) { throw new Error(e && e.code === "gone" ? "gone" : "the box did not answer"); });
+        }, function (e) { throw new Error(e && (e.code === "gone" || e.message === "gone") ? "gone" : e && e.message === "bad answer" ? "bad answer" : "the box did not answer"); });
       }
       return more(0).then(function () {
         settle();
@@ -3664,6 +3674,28 @@
           if (hex !== head.h) throw new Error("checksum");
           return blob;
         });
+      });
+    });
+  }
+  // GATE-BIG: one binary call of an upload in parts: [4-byte length][head
+  // JSON] then per piece [4-byte length][iv (12) ‖ ciphertext]
+  function upBin(body) {
+    return fetch(relay() + "/gate/dev", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) {
+      if (!r.ok) return r.json().catch(function () { return null; }).then(function (j) { var e = new Error("gate"); e.code = j && j.error && j.error.code || ("http-" + r.status); throw e; });
+      return r.arrayBuffer().then(function (buf) {
+        var u = new Uint8Array(buf), dv = new DataView(buf), o = 0;
+        if (u.length < 4) throw new Error("bad answer");
+        var hl = dv.getUint32(0); o = 4;
+        if (o + hl > u.length) throw new Error("bad answer");
+        var d = JSON.parse(new TextDecoder().decode(u.subarray(o, o + hl))); o += hl;
+        var list = [];
+        for (var i = 0; i < (d.k | 0); i++) {
+          if (o + 4 > u.length) throw new Error("bad answer");
+          var n = dv.getUint32(o); o += 4;
+          if (n < 29 || o + n > u.length) throw new Error("bad answer");
+          list.push({ iv: u.slice(o, o + 12), ct: u.slice(o + 12, o + n) }); o += n;
+        }
+        return { d: d, list: list, bin: true };
       });
     });
   }

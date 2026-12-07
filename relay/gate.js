@@ -118,9 +118,17 @@ export const GATE_LIMITS = {
   pieceBytes: 1048576 + 28,      // one sealed piece: 1 MiB + IV + tag
   // GL-8: files Claude brings into the owner's folders (files_upload)
   upBytes: 25 * 1048576,         // one upload in one PUT (bigger ones come in parts, GATE-BIG)
-  upTotal: 2 * 1073741824,       // all uploads waiting in one gate (GATE-BIG; was 80 MB)
-  upPartPiece: 524288,           // GATE-BIG: bytes per sealed piece of an upload in parts (SQLite storage takes values to 2 MiB)
-  upPartPer: 8,                  // GATE-BIG: such pieces per device call
+  // GATE-BIG, Mail-thread review of 701bb57: an upload part is sealed inside
+  // one PUT (about 10 ms of CPU), so parts are 4 MiB and its pieces are stored
+  // as raw bytes (iv‖ct; SQLite storage takes ArrayBuffer values to 2 MiB),
+  // never base64; the device takes them as a binary body. The account's
+  // storage (~5 GB on Free) is shared by every box, so one gate keeps at most
+  // upTotal waiting and all gates together upGlobal (a counter row in NL_DB).
+  upTotal: 512 * 1048576,        // all uploads waiting in one gate (was 80 MB); also the biggest upload
+  upGlobal: 1536 * 1048576,      // all uploads waiting in every gate
+  upPartBytes: 4 * 1048576,      // one PUT of an upload in parts
+  upPartPiece: 1048576,          // bytes per sealed piece of an upload in parts
+  upBinBytes: 4 * 1048576,       // pieces per binary device call (about one part)
   upMs: 7 * 86400000,            // an upload waits this long for an open orOS
   upPiece: 90000,                // bytes per sealed piece in the box (base64url < 128 KiB)
   upPer: 20,                     // pieces per device call
@@ -722,12 +730,12 @@ export const TOOLS = [
   },
   {
     name: "files_upload",
-    description: "Brings a file of any kind (pictures, PDFs, fonts, audio, video, project files…; up to 2 GB) into Claude's folders on the orOS disk, also with orOS closed: this call gives a one-time upload address; PUT the file's bytes there (e.g. curl -fsS -T <file> -H \"Authorization: Bearer <token>\" <url>), then call files_write with path and upload (no text). A file over 25 MB goes in parts of 16 MB: the answer gives parts and part_size; cut the file (split -b 16777216 -d -a 4 <file> <file>.part.) and PUT part i to <url>/<i>, one part at a time (a part that failed may be sent again); the device joins them and checks the whole file's SHA-256. The file is sealed with the owner's gate key in the box and written by the next open orOS (the owner is notified and can undo it, like any files_write); after that, Layout and the other apps use it from the owner's synced disk on every device. The upload waits 7 days.",
+    description: "Brings a file of any kind (pictures, PDFs, fonts, audio, video, project files…; up to 512 MB) into Claude's folders on the orOS disk, also with orOS closed: this call gives a one-time upload address; PUT the file's bytes there (e.g. curl -fsS -T <file> -H \"Authorization: Bearer <token>\" <url>), then call files_write with path and upload (no text). A file over 25 MB goes in parts of 4 MB: the answer gives parts and part_size; cut the file (split -b 4194304 -d -a 4 <file> <file>.part.) and PUT part i to <url>/<i>, one part at a time (a part that failed may be sent again); the device joins them and checks the whole file's SHA-256. The file is sealed with the owner's gate key in the box and written by the next open orOS (the owner is notified and can undo it, like any files_write); after that, Layout and the other apps use it from the owner's synced disk on every device. The upload waits 7 days.",
     inputSchema: {
       type: "object",
       properties: {
         name: { type: "string", description: "The file's name, e.g. \"kolaz-1.jpg\" (for the owner's notice)." },
-        size: { type: "integer", description: "The file's size in bytes (at most 2147483648; over 26214400 it goes in parts)." },
+        size: { type: "integer", description: "The file's size in bytes (at most 536870912; over 26214400 it goes in parts)." },
         sha256: { type: "string", description: "SHA-256 of the file, 64 lowercase hex characters (sha256sum)." }
       },
       required: ["size", "sha256"],
@@ -1906,6 +1914,73 @@ async function fileKeyOf(kRaw, h) {
 }
 // GL-8: an upload's piece key, the same on the box (while Claude's token
 // unwraps K) and on the owner's devices (which hold K)
+// GATE-BIG (Mail-thread review): the bytes of uploads waiting in every gate,
+// one counter row in NL_DB (never a SUM on a call) plus a row per upload so
+// the cron gives back what expired in a gate nobody opens again. Without
+// NL_DB (tests, a relay without the database) nothing is counted.
+export const UP_SQL = {
+  tot: "CREATE TABLE IF NOT EXISTS gate_up_tot (id INTEGER PRIMARY KEY CHECK (id = 1), b INTEGER NOT NULL)",
+  tot1: "INSERT OR IGNORE INTO gate_up_tot (id, b) VALUES (1, 0)",
+  row: "CREATE TABLE IF NOT EXISTS gate_up (id TEXT PRIMARY KEY, b INTEGER NOT NULL, exp INTEGER NOT NULL)",
+  rowExp: "CREATE INDEX IF NOT EXISTS gate_up_exp ON gate_up (exp)",
+  take: "UPDATE gate_up_tot SET b = b + ?1 WHERE id = 1 AND b + ?1 <= ?2",
+  add: "INSERT INTO gate_up (id, b, exp) VALUES (?1, ?2, ?3)",
+  give: "UPDATE gate_up_tot SET b = MAX(0, b - ?1) WHERE id = 1",
+  one: "SELECT b FROM gate_up WHERE id = ?1",
+  drop: "DELETE FROM gate_up WHERE id = ?1",
+  old: "SELECT id, b FROM gate_up WHERE exp <= ?1 LIMIT ?2"
+};
+let upDbFor = null, upDbP = null;
+function upDb(env) {
+  const d = env && env.NL_DB;
+  if (!d || typeof d.prepare !== "function") return null;
+  if (upDbFor !== d || !upDbP) {
+    upDbFor = d;
+    upDbP = d.batch([UP_SQL.tot, UP_SQL.tot1, UP_SQL.row, UP_SQL.rowExp].map((x) => d.prepare(x))).catch((e) => { upDbP = null; throw e; });
+  }
+  return upDbP.then(() => d);
+}
+// true when the bytes fit (and are now counted)
+export async function upGlobalAdd(env, id, bytes, exp) {
+  const p = upDb(env);
+  if (!p) return true;
+  const d = await p;
+  const r = await d.prepare(UP_SQL.take).bind(bytes, GATE_LIMITS.upGlobal).run();
+  if (!(r && r.meta && r.meta.changes)) return false;
+  await d.prepare(UP_SQL.add).bind(id, bytes, exp).run();
+  return true;
+}
+export async function upGlobalDrop(env, id) {
+  const p = upDb(env);
+  if (!p) return;
+  try {
+    const d = await p;
+    const row = await d.prepare(UP_SQL.one).bind(id).first();
+    if (!row) return;
+    await d.batch([d.prepare(UP_SQL.drop).bind(id), d.prepare(UP_SQL.give).bind(row.b | 0)]);
+  } catch (e) {}
+}
+// The Worker's cron: uploads past their 7 days give their bytes back. Never throws.
+export async function purgeGateUploads(env, now) {
+  const p = upDb(env);
+  if (!p) return 0;
+  let gone = 0;
+  try {
+    const d = await p;
+    for (let r = 0; r < 10; r++) {
+      const res = await d.prepare(UP_SQL.old).bind(now, 100).all();
+      const rows = (res && res.results) || [];
+      if (!rows.length) break;
+      const st = [];
+      let b = 0;
+      for (const x of rows) { st.push(d.prepare(UP_SQL.drop).bind(x.id)); b += x.b | 0; }
+      st.push(d.prepare(UP_SQL.give).bind(b));
+      await d.batch(st);
+      gone += rows.length;
+    }
+  } catch (e) {}
+  return gone;
+}
 export async function upKeyRaw(kRaw, id) {
   const hk = await crypto.subtle.importKey("raw", kRaw, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return new Uint8Array(await crypto.subtle.sign("HMAC", hk, new TextEncoder().encode("orOS-gate-up|" + id)));
@@ -2397,7 +2472,7 @@ export async function handleGate(request, env, url, okOrigin, ip, now) {
       const am = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.headers.get("Authorization") || "");
       if (!am) return new Response("Send the token from files_upload: Authorization: Bearer <token>.", { status: 401 });
       const len = +(request.headers.get("Content-Length") || -1);
-      const cap = um[3] === undefined ? GATE_LIMITS.upBytes : GATE_LIMITS.partBytes;   // GATE-BIG: one part
+      const cap = um[3] === undefined ? GATE_LIMITS.upBytes : GATE_LIMITS.upPartBytes;   // GATE-BIG: one part
       if (len > cap) return new Response(um[3] === undefined ? "Too big for one PUT: make the upload again with its size, and send it in the parts the answer gives." : "A part is at most " + cap + " bytes.", { status: 413 });
       let body;
       try { body = await request.arrayBuffer(); } catch (e) { return new Response("The file did not arrive.", { status: 400 }); }
@@ -2674,11 +2749,11 @@ async function devCall(request, env, now) {
   if (b.act === "ping" && b.pid !== "" && !(ID_RE.test(b.pid || "") && TOK_RE.test(b.wt || "") && validCt(b.ct))) return devErr(400, "bad-request");
   if (b.act === "ping" && b.cw !== undefined && !validCt(b.cw)) return devErr(400, "bad-request");     // PEND-1: the "waiting" packet, optional
   if (b.act === "ping" && b.ca !== undefined && !validCt(b.ca)) return devErr(400, "bad-request");     // GATE-INBOX: the "approvals waiting" packet, optional
-  if (b.act === "up" && (!ID_RE.test(b.up || "") || !(Number.isInteger(b.from) && b.from >= 0 && b.from < 100000) || (b.del !== undefined && b.del !== true))) return devErr(400, "bad-request");   // GL-8
+  if (b.act === "up" && (!ID_RE.test(b.up || "") || !(Number.isInteger(b.from) && b.from >= 0 && b.from < 100000) || (b.del !== undefined && b.del !== true) || (b.bin !== undefined && b.bin !== true))) return devErr(400, "bad-request");   // GL-8 (GATE-BIG: bin)
   return stub(env, b.id).fetch(new Request("https://gate/dev", {
     method: "POST",
     headers: { "X-Now": String(now) },
-    body: JSON.stringify({ act: b.act, id: b.id, th: b.th, tok: b.tok, c: b.c, r: b.r, pc: normPair(b.pc), lv: cleanLv(b.lv), sh: b.sh, ss: b.ss, pid: b.pid, wt: b.wt, ct: b.ct, cw: b.cw, ca: b.ca, up: b.up, from: b.from, del: b.del })
+    body: JSON.stringify({ act: b.act, id: b.id, th: b.th, tok: b.tok, c: b.c, r: b.r, pc: normPair(b.pc), lv: cleanLv(b.lv), sh: b.sh, ss: b.ss, pid: b.pid, wt: b.wt, ct: b.ct, cw: b.cw, ca: b.ca, up: b.up, from: b.from, del: b.del, bin: b.bin })
   }));
 }
 
@@ -3500,6 +3575,7 @@ export class GateBox {
     return used;
   }
   async uploadDrop(id, row) {
+    await upGlobalDrop(this.env, id);                  // GATE-BIG
     const keys = ["up:" + id];
     for (let i = 0; i < ((row && row.n) || 0); i++) keys.push("upp:" + id + ":" + i);
     for (let i = 0; i < keys.length; i += 100) await this.st.delete(keys.slice(i, i + 100));
@@ -3507,13 +3583,15 @@ export class GateBox {
   async uploadNew(args, kRaw, gid, base, now) {
     const a = args && typeof args === "object" ? args : {};
     if (!kRaw) return { ok: false, c: "The gate key is not here (ask the owner to open orOS once). Nothing was made." };
-    if (!Number.isInteger(a.size) || a.size < 1 || a.size > GATE_LIMITS.bigBytes) return { ok: false, c: "size: the file's size in bytes, 1 to " + GATE_LIMITS.bigBytes + "." };
+    if (!Number.isInteger(a.size) || a.size < 1 || a.size > GATE_LIMITS.upTotal) return { ok: false, c: "size: the file's size in bytes, 1 to " + GATE_LIMITS.upTotal + " (" + Math.round(GATE_LIMITS.upTotal / 1048576) + " MB)." };
     const h = String(a.sha256 || "").toLowerCase();
     if (!HEX64_RE.test(h)) return { ok: false, c: "sha256: 64 hex characters (sha256sum of the file)." };
     if (!ID_RE.test(gid || "")) return { ok: false, c: "The gate is unknown." };
     const used = await this.uploadPurge(now);
     if (used + a.size > GATE_LIMITS.upTotal) return { ok: false, c: "Too many uploads are waiting for an open orOS (" + Math.round(used / 1048576) + " MB). Wait until orOS opens and writes them." };
     const id = b64u(crypto.getRandomValues(new Uint8Array(16))), sec = rand43();
+    // GATE-BIG: the bytes waiting in every gate together (NL_DB counter row)
+    if (!(await upGlobalAdd(this.env, id, a.size, now + GATE_LIMITS.upMs))) return { ok: false, c: "orOS Gate holds too many uploads from everyone right now (" + Math.round(GATE_LIMITS.upGlobal / 1048576) + " MB waiting for open orOS). Try again later, or send a smaller file." };
     const fk = await upKeyRaw(kRaw, id);
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await wrapKey("up|" + sec), fk));
@@ -3523,8 +3601,8 @@ export class GateBox {
     if (a.size > GATE_LIMITS.upBytes) {
       // GATE-BIG: in parts of partBytes, each sealed in pieces of upPartPiece
       // (piece k of the file = part k / per, so the device reads them as one)
-      const P = GATE_LIMITS.partBytes, np = Math.ceil(a.size / P), url = base + "/gate/up/" + gid + "/" + id;
-      Object.assign(row, { ps: GATE_LIMITS.upPartPiece, np: np, pp: "0".repeat(np), n: Math.ceil(a.size / GATE_LIMITS.upPartPiece) });
+      const P = GATE_LIMITS.upPartBytes, np = Math.ceil(a.size / P), url = base + "/gate/up/" + gid + "/" + id;
+      Object.assign(row, { ps: GATE_LIMITS.upPartPiece, pb: P, np: np, pp: "0".repeat(np), n: Math.ceil(a.size / GATE_LIMITS.upPartPiece), raw: 1 });
       await this.st.put("up:" + id, row);
       return { ok: true, c: JSON.stringify({ upload: id, url: url, method: "PUT", authorization: "Bearer " + sec, parts: np, part_size: P,
         expires: new Date(exp).toISOString(),
@@ -3574,7 +3652,7 @@ export class GateBox {
     if (this.upBusy.has(id)) return new Response("Another part of this upload is arriving now; send the parts one at a time.", { status: 429, headers: { "Retry-After": "5" } });
     this.upBusy.add(id);
     try {
-      const P = GATE_LIMITS.partBytes, want = Math.min(P, row.s - i * P);
+      const P = row.pb || GATE_LIMITS.upPartBytes, want = Math.min(P, row.s - i * P);
       let bytes;
       try { bytes = new Uint8Array(await request.arrayBuffer()); } catch (e) { return new Response("The part did not arrive.", { status: 400 }); }
       if (bytes.length !== want) return new Response("Part " + i + " has " + bytes.length + " bytes, not " + want + ".", { status: 400 });
@@ -3587,7 +3665,9 @@ export class GateBox {
       for (let j = 0; j < n; j++) {
         const k = i * per + j, iv = crypto.getRandomValues(new Uint8Array(12));
         const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: new TextEncoder().encode("orOS-gate-up|" + id + "|" + k) }, key, bytes.subarray(j * S, Math.min(bytes.length, (j + 1) * S))));
-        await this.st.put("upp:" + id + ":" + k, b64u(iv) + "." + b64u(ct));
+        const raw = new Uint8Array(12 + ct.length);   // iv‖ct, raw: no base64 in the box (CPU)
+        raw.set(iv, 0); raw.set(ct, 12);
+        await this.st.put("upp:" + id + ":" + k, raw);
       }
       const r2 = await this.st.get("up:" + id);          // read again: nothing else runs between this get and its put
       if (!r2 || !r2.np) return new Response("Not found", { status: 404 });
@@ -3614,9 +3694,30 @@ export class GateBox {
     const row = await this.st.get("up:" + b.up);
     if (b.del === true) { if (row) await this.uploadDrop(b.up, row); return jsonRes(200, { ok: true, data: { ok: true } }); }
     if (!row || row.exp <= now || !row.done) return devErr(404, "gone");
+    // GATE-BIG: raw pieces go as one binary body: [4-byte length][head JSON]
+    // then per piece [4-byte length][iv‖ct], at most upBinBytes of pieces;
+    // asked without bin (an older orOS), the head says bin and holds none
+    if (row.raw) {
+      if (b.bin !== true) return jsonRes(200, { ok: true, data: { s: row.s, h: row.h, n: row.n, name: row.name || "", p: [], bin: 1 } });
+      const out = [];
+      let size = 0;
+      const per = Math.max(1, Math.floor(GATE_LIMITS.upBinBytes / row.ps));
+      for (let i = b.from; i < Math.min(row.n, b.from + per); i++) {
+        const v = await this.st.get("upp:" + b.up + ":" + i);
+        if (!v || typeof v === "string") return devErr(404, "gone");
+        const u = v instanceof Uint8Array ? v : new Uint8Array(v);
+        out.push(u); size += u.length;
+      }
+      const head = new TextEncoder().encode(JSON.stringify({ s: row.s, h: row.h, n: row.n, name: row.name || "", from: b.from, k: out.length }));
+      const body = new Uint8Array(4 + head.length + out.length * 4 + size);
+      const dv = new DataView(body.buffer);
+      let o = 0;
+      dv.setUint32(o, head.length); o += 4; body.set(head, o); o += head.length;
+      for (const u of out) { dv.setUint32(o, u.length); o += 4; body.set(u, o); o += u.length; }
+      return new Response(body, { status: 200, headers: { "Content-Type": "application/octet-stream", "Cache-Control": "no-store" } });
+    }
     const keys = [];
-    const per = row.ps ? GATE_LIMITS.upPartPer : GATE_LIMITS.upPer;   // GATE-BIG: bigger pieces, fewer per call
-    for (let i = b.from; i < Math.min(row.n, b.from + per); i++) keys.push("upp:" + b.up + ":" + i);
+    for (let i = b.from; i < Math.min(row.n, b.from + GATE_LIMITS.upPer); i++) keys.push("upp:" + b.up + ":" + i);
     const p = [];
     for (const k of keys) p.push(await this.st.get(k));
     if (p.some((x) => typeof x !== "string")) return devErr(404, "gone");
