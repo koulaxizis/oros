@@ -128,10 +128,40 @@
       back(key, { failed: 1, why: "error" });
     });
   }
+  // G-S4 (Gate studio_stems / studio_to_midi): an audio file → files in
+  // out (the gate's exportAll, as export); Undo removes those files
+  var AI_WHY = { outside: "the file is not in Claude's folders on the orOS disk (ask for its folder with claude_folders_request)", notAllowed: "the owner lets Claude read no files (Files is off in orOS Gate)", nofile: WHY.nofile, cloud: WHY.cloud, notaudio: "the file is not audio Studio can read", toolong: "the sound is longer than 15 minutes",
+                 busy: "Studio was busy (recording, or a separation or transcription already running); try again when it is done", cancelled: "the owner pressed Stop",
+                 download: "the model could not be downloaded (offline?)", hash: "the downloaded model did not match its checksum", quota: "the device has no room for the model",
+                 memory: "the device ran out of memory", empty: "no notes were heard", engine: "the AI engine did not start on this device" };
+  function aiJob(key, st) {
+    if (busy || H.busy()) { H.toast(t("as.bad")); back(key, { failed: 1, why: "busy", notes: [AI_WHY.busy] }); return; }
+    busy = true;
+    Promise.resolve(H.aiFile(st.op, st)).then(function (files) {
+      return window.orosRecipes.runOuts([""], [{ op: "export", out: st.out }], function () { return files; }).then(function (ex) {
+        busy = false;
+        var rep = { ok: 1, n: 0, d: 0, per: [], cut: 0, files: (ex.saved || []).length, notes: [], tok: "" };
+        window.orosRecipes.outRep(rep, ex);
+        if (!(ex.saved || []).length) { back(key, rep); return; }
+        var rec = { tok: newTok(), at: Date.now(), projects: [], files: ex.saved.slice(0, 60) };
+        rec.fp = fp(stateOf(rec));
+        return put(rec).then(function () {
+          rep.tok = rec.tok;
+          back(key, rep);
+          H.toast(t("as.files", { n: ex.saved.length }));
+        });
+      });
+    }, function (e) {
+      busy = false;
+      var code = e && e.code || "engine";
+      back(key, { failed: 1, why: code, notes: AI_WHY[code] ? [AI_WHY[code]] : [] });
+    });
+  }
   function edit(rq) {
     var key = rq && typeof rq.key === "string" ? rq.key : "";
     var chk = K.check(rq && rq.steps);
     if (chk.ok && chk.steps[0].op === "create") { create(key, chk.steps[0]); return; }
+    if (chk.ok && (chk.steps[0].op === "stems" || chk.steps[0].op === "tomidi")) { aiJob(key, chk.steps[0]); return; }
     var ids = rq && Array.isArray(rq.docs) ? rq.docs.filter(function (id) { return typeof id === "string" && C.find(H.data(), "projects", id); }).slice(0, 300) : [];
     var held = busy || H.busy();
     if (!chk.ok || !ids.length || held) {

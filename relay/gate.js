@@ -766,6 +766,45 @@ export const TOOLS = [
     },
     annotations: { readOnlyHint: false, destructiveHint: false }
   },
+  // G-S4 (inbox chat-20261207-7, Chris's cards 2026-12-07): Studio's own
+  // Demucs and Basic Pitch on an audio file of Claude's folders, on the
+  // owner's screen with progress and Stop. Each is edit_in_app's stems /
+  // tomidi (aiCall below), so the owner's switch for Studio, the screen
+  // hold, the notice, the job in change_history and Undo (the files go)
+  // are edit_in_app's own.
+  {
+    name: "studio_stems",
+    description: "Splits a song (an audio file in Claude's folders on the orOS disk: wav, mp3, flac, ogg, opus, m4a, aac, aif or webm, at most 15 minutes) into parts on the owner's device with Studio's Demucs (htdemucs): 4 parts (vocals, drums, bass, other) or 2 (vocals, instrumental), each a 44.1 kHz FLAC \"<name> - <part>.flac\" of the song's whole length, so together they make the song. Nothing is uploaded anywhere. Studio opens on the owner's screen with its progress and a Stop button; it takes minutes (about one minute per minute of music on a 4-core computer), and the first time it downloads the model (about 100 MB) once. Needs the owner's switches for Studio (may change) and Files (may change: the files are written into out). The call waits a moment, then answers that it is working (job id): change_history lists the job under edit_jobs as running, done (with saved_files) or error (with the reason). With orOS closed it waits for an orOS on a screen. Undo removes the files.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        path: { type: "string", description: "The audio file on the orOS disk, as files_list or files_write gave it (an /internal/ path in Claude's folders)." },
+        parts: { type: "number", "enum": [4, 2], description: "4 (default): vocals, drums, bass, other. 2: vocals and instrumental." },
+        out: { type: "string", description: "The folder of Claude's folders for the parts, e.g. \"Claude/Music/stems\" (made when missing); default the file's own folder." }
+      },
+      required: ["path"],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  },
+  {
+    name: "studio_to_midi",
+    description: "Turns an audio file in Claude's folders on the orOS disk (a sung or played part, a stem from studio_stems, a whole song) into MIDI notes on the owner's device with Studio's Basic Pitch, the same as Studio's To MIDI: \"<name>.mid\" (one track at bpm) and \"<name>.notes.json\" ([[pitch, start seconds, length seconds, velocity], …]) are written into out. polyphonic true (default) keeps chords (guitar, piano); false keeps one note at a time (a voice, a solo line, a bass). Nothing is uploaded anywhere. Studio opens on the owner's screen with its progress and a Stop button; a few seconds per minute of sound. Needs the owner's switches for Studio and Files (may change). The call waits a moment, then answers or says it is working (job id; change_history lists it under edit_jobs with saved_files or the reason). With orOS closed it waits for an orOS on a screen. Undo removes the files.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        path: { type: "string", description: "The audio file on the orOS disk (an /internal/ path in Claude's folders), at most 15 minutes." },
+        polyphonic: { type: "boolean", description: "true (default): chords; false: one note at a time." },
+        sensitivity: { type: "number", minimum: 1, maximum: 5, description: "1-5, default 3 (Basic Pitch's own thresholds: onset 0.5, frame 0.3); higher finds quieter and shorter notes, lower only clear ones." },
+        quantize: { type: "number", "enum": [0, 8, 16], description: "0 (default): as played; 8 or 16: notes on eighths or sixteenths at bpm." },
+        bpm: { type: "number", minimum: 30, maximum: 300, description: "The tempo written in the .mid (and the grid of quantize); default 120." },
+        out: { type: "string", description: "The folder of Claude's folders for the files; default the file's own folder." }
+      },
+      required: ["path"],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  },
   {
     name: "montage_import",
     description: "Opens a .orosmontage project file from Claude's folders on the orOS disk in Montage as a NEW video project (its clips, titles and media), the same as the owner's Import. First bring the file in with files_upload and files_write (or write it with files_write), best into Montage/Projects, the folder of Claude's folders made for Montage, then pass its path. With orOS closed the file and the call are checked against the copy before the call waits. Nothing that exists changes; the owner is notified and can undo it (undo_change, or Undo in Montage), like every edit_in_app change, and it needs the owner's write switch for Montage. It never publishes or exports anything; that stays the owner's own button. It runs where orOS is on screen (or on the owner's computer in the tray), and waits like edit_in_app when nobody is.",
@@ -868,6 +907,38 @@ export function importCall(p) {
   const step = { op: "create", from: path };
   if (a.title) step.title = String(a.title).slice(0, imp.app === "studio" ? 40 : 80);
   return { name: "edit_in_app", arguments: { app: imp.app, designs: "new", steps: [step] } };
+}
+// G-S4: studio_stems / studio_to_midi → edit_in_app's stems / tomidi,
+// which Studio checks again (an audio file of Claude's folders, out one
+// of them). → the call to run, { err }, or null for any other tool.
+export const AI_TOOLS = { studio_stems: "stems", studio_to_midi: "tomidi" };
+const AUDIO_EXT = [".wav", ".mp3", ".flac", ".ogg", ".oga", ".opus", ".m4a", ".aac", ".aif", ".aiff", ".webm"];
+export function aiCall(p) {
+  const op = p && Object.prototype.hasOwnProperty.call(AI_TOOLS, p.name) ? AI_TOOLS[p.name] : "";
+  if (!op) return null;
+  const a = p.arguments && typeof p.arguments === "object" && !Array.isArray(p.arguments) ? p.arguments : {};
+  const path = typeof a.path === "string" ? a.path.trim() : "", low = path.toLowerCase();
+  const badPath = (x) => x.split("/").some((y) => y === "." || y === ".." || y.charAt(0) === ".") || /[\\\u0000-\u001f\u007f]/.test(x);
+  if (!path || path.length > 500 || path.indexOf("/internal/") !== 0 || !AUDIO_EXT.some((e) => low.endsWith(e)) || badPath(path)) {
+    return { err: p.name + " needs path: an audio file's /internal/ path in Claude's folders on the orOS disk (" + AUDIO_EXT.join(" ") + "; files_list gives it). Nothing was started." };
+  }
+  let out = a.out === undefined ? path.slice(0, path.lastIndexOf("/")) : a.out;
+  if (typeof out !== "string" || !out.trim() || out.length > 1000 || /^local:/i.test(out.trim()) || badPath(out.trim())) return { err: p.name + "'s out must be a folder of Claude's folders on the orOS disk. Nothing was started." };
+  const step = { op: op, from: path, out: out.trim() };
+  if (op === "stems") {
+    if (a.parts !== undefined && a.parts !== 4 && a.parts !== 2) return { err: "studio_stems' parts must be 4 or 2. Nothing was started." };
+    if (a.parts === 2) step.pieces = 2;
+  } else {
+    if (a.polyphonic !== undefined && typeof a.polyphonic !== "boolean") return { err: "studio_to_midi's polyphonic must be true or false. Nothing was started." };
+    if (a.polyphonic === false) step.chords = "off";
+    if (a.sensitivity !== undefined && !(Number.isInteger(a.sensitivity) && a.sensitivity >= 1 && a.sensitivity <= 5)) return { err: "studio_to_midi's sensitivity must be 1 to 5. Nothing was started." };
+    if (a.sensitivity !== undefined) step.sens = a.sensitivity;
+    if (a.quantize !== undefined && [0, 8, 16].indexOf(a.quantize) < 0) return { err: "studio_to_midi's quantize must be 0, 8 or 16. Nothing was started." };
+    if (a.quantize) step.quant = a.quantize;
+    if (a.bpm !== undefined && !(typeof a.bpm === "number" && a.bpm >= 30 && a.bpm <= 300)) return { err: "studio_to_midi's bpm must be 30 to 300. Nothing was started." };
+    if (a.bpm !== undefined) step.bpm = a.bpm;
+  }
+  return { name: "edit_in_app", arguments: { app: "studio", designs: "new", steps: [step] } };
 }
 export const META_TOOLS = ["gate_tools", "gate_call"];
 // GL-5: gate_tools' answer from the list as it is now
@@ -1753,7 +1824,7 @@ export function cleanDevTools(list) {
 // GL-NEW (Chris 2026-11-23): the newest tools, named in the instructions for a
 // conversation whose tool list is older (newest first, at most 8; a test keeps
 // every name a real tool)
-export const NEW_TOOLS = ["claude_folders_request", "budget_transfer", "invoices_record", "invoices_payment", "photolab_import", "oros_update", "stock_count", "stock_shop_sync"];
+export const NEW_TOOLS = ["invoices_record", "invoices_payment", "photolab_import", "oros_update", "stock_count", "stock_shop_sync", "studio_stems", "studio_to_midi"];
 export const INSTRUCTIONS = "orOS Gate reads the owner's orOS (a private, encrypted, local-first workspace) through their own open device, " +
   "and changes Budget, Kanban and the other apps where the owner allows it (the owner is notified of each change and can undo it or pause changes). " +
   "Find items with search_data or app_summary first: each item has a ref, which change_item and the other tools take. " +
@@ -4162,7 +4233,7 @@ export class GateBox {
       return jsonRes(200, rpcOk(id, toolText(n ? "Asked " + n + " open orOS to update now. The orOS desktop app on a computer downloads the newest orOS and switches to it within a few minutes (its launcher 0.9.5 or newer); every orOS reloads by itself when the new version is in. Nothing in the owner's data changes. Check with list_apps in about five minutes." : "No orOS is open right now, so none could be asked. An orOS updates itself when it next starts.", !n)));
     }
     // ST-IMP: studio_import / montage_import run as edit_in_app's create
-    const imp = importCall(p);
+    const imp = importCall(p) || aiCall(p);   // G-S4: studio_stems / studio_to_midi too
     if (imp && imp.err) return jsonRes(200, rpcOk(id, toolText(imp.err, true)));
     if (imp) p = imp;
     if (TOOL_NAMES.indexOf(p.name) < 0 && !(await this.devTools(false)).some((t) => t.name === p.name)) {

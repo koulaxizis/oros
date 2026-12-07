@@ -123,6 +123,12 @@
     part: { kind: "doc", args: { bar: i(1, 2000), notes: { t: "str", max: 8000, req: 1 }, inst: oneOf([""].concat(INSTS)),
       title: { t: "str", max: S.MAX_NAME }, tracks: TSEL.tracks } },
     create: { kind: "new", args: { from: { t: "str", max: 500, req: 1 }, title: { t: "str", max: S.MAX_NAME } } },
+    // G-S4 (inbox chat-20261207-7): an audio file of Claude's folders into
+    // stems, or into MIDI notes, on the device; the files go into out
+    // (nothing that exists changes)
+    stems: { kind: "new", args: { from: { t: "str", max: 500, req: 1 }, out: { t: "str", max: 1030, req: 1 }, pieces: i(2, 4) } },
+    tomidi: { kind: "new", args: { from: { t: "str", max: 500, req: 1 }, out: { t: "str", max: 1030, req: 1 }, chords: ONOFF,
+      sens: i(1, 5), quant: i(0, 16), bpm: n(S.MIN_BPM, S.MAX_BPM) } },
     // GX-3: the project's mix as a file into out (nothing changes)
     // D10: stems (every track or folder its own file), tracks (only those, each its own file), dry (no effects), region
     export: { kind: "out", args: { fmt: { t: "enum", v: ["wav", "mp3", "opus"], def: "wav" }, out: { t: "str", max: 1030, req: 1 },
@@ -148,6 +154,8 @@
     "project: bpm (" + S.MIN_BPM + "-" + S.MAX_BPM + ", MIDI clips and audio clips with follow on keep their bars and beats, other audio stays in time), sig (beats in a bar, 2-7), vol (the master, dB), loop on|off, bars (the loop, e.g. \"5-8\" = bars 5 to 8)",
     "rename: the project's name becomes `title`",
     "create: open a .orosstudio file from Claude's folders, or a REAPER project (.rpp) where it lies in an orOS Drive folder (its media are read in place from that folder; the answer's report lists what came in differently), as a NEW project (only as the one command, with designs new): from (its /internal/ path, as files_upload, files_write or files_list gave it), title (the new project's name; the file's own name when empty). Nothing that exists changes, the user can undo it, and nothing is published",
+    "stems: (G-S4) split an audio file (from: its /internal/ path in Claude's folders, wav, mp3, flac, ogg, opus, m4a, aac, aif or webm, at most 15 minutes) into parts on the device with Studio's Demucs: pieces 4 (vocals, drums, bass, other; the default) or 2 (vocals and the rest); each part a 44.1 kHz FLAC \"<name> - <part>.flac\" of the song's length, so they add up to it, saved into `out` (a folder of Claude's with Files at «may change»); only as the one command, with designs new; it takes minutes (Studio shows it on the owner's screen with Stop; the first time it downloads the model, about 100 MB, once); changes no project",
+    "tomidi: (G-S4) turn an audio file (from, as stems) into MIDI notes on the device with Studio's Basic Pitch: chords on (several notes at once: guitar, piano; the default) or off (one note at a time: a voice, a solo line), sens 1-5 (3 the default; higher finds quieter notes), quant 0 (off, the default), 8 or 16 (eighths or sixteenths at bpm), bpm (the tempo written in the file, default 120); saves \"<name>.mid\" and \"<name>.notes.json\" ([[pitch, start seconds, length seconds, velocity], …]) into `out`; only as the one command, with designs new; changes no project",
     "export: the project's mix (as Export makes it: the loop range or the whole song) as a file, saved into `out` (a folder of Claude's on the orOS disk such as Drive/Mixes with Files at «may change»; never over a file): fmt wav | mp3 | opus; changes nothing",
     "export (D10): stems on (every track and folder as its own file, all the same length, through its folders and the master, so they add up to the mix; sends go to their own stems) or tracks (only those tracks, each its own file), dry on (without effects: only the instruments play the MIDI), region (a region's name or number from the outline: only that stretch); without stems and tracks one file of the mix",
     "measure: measure the project's mix on the device (the same range as export) and save the numbers as \"<project> measure.json\" into `out` (read it with files_read): integrated, short-term and momentary loudness (LUFS), loudness range (LU), true and sample peak, RMS, crest, noise floor, DC, head and tail silence, 1/3-octave band levels (dBFS, 20 Hz-20 kHz), stereo correlation and width; each on also measures every track alone through the master; the answer's notes carry the mix's main numbers; changes nothing",
@@ -171,6 +179,8 @@
   // ---------- 1. Checking ----------
   // a file in the user's orOS disk; no step up or back slash
   var FROM_RX = /^\/internal\/(?!(?:.*\/)?\.\.?(?:\/|$))[^\\\u0000-\u001f]+\.(?:orosstudio|rpp)$/i;   // D1: a REAPER project too
+  var AUDIO_RX = /^\/internal\/(?!(?:.*\/)?\.\.?(?:\/|$))[^\\\u0000-\u001f]+\.(?:wav|mp3|flac|ogg|oga|opus|m4a|aac|aif|aiff|webm)$/i;   // G-S4
+  var NEW_OPS = { create: 1, stems: 1, tomidi: 1 };   // the one command of a list, designs new
   var FOLLOW_RX = /^\s*\d{1,2}\s*:\s*-?\d{1,3}(\s*:\s*\d{1,3}\s*:\s*\d{1,4})?\s*$/;    // E3 keyfollow
   var PARAMS_RX = /^\s*\d{1,2}\s*=\s*-?\d+(\.\d+)?(\s*,\s*\d{1,2}\s*=\s*-?\d+(\.\d+)?)*\s*$/;
   var LANE_RX = /^(vol|pan|fx:\d{1,2}:\d{1,2})$/;
@@ -230,6 +240,10 @@
     if (st.op === "notes" && !given(st.semis) && !given(st.vel)) return { err: "notes: give semis or vel" };
     if (st.op === "addtrack" && st.inst && st.what !== "midi") return { err: "addtrack: inst is for a midi track" };
     if (st.op === "create" && !FROM_RX.test(st.from)) return { err: "create: from must be an /internal/ path of a .orosstudio or .rpp file (files_upload, files_write or files_list)" };
+    if ((st.op === "stems" || st.op === "tomidi") && !AUDIO_RX.test(st.from)) return { err: st.op + ": from must be an /internal/ path of an audio file (wav, mp3, flac, ogg, opus, m4a, aac, aif, webm) in Claude's folders" };
+    if ((st.op === "stems" || st.op === "tomidi") && (/^local:/i.test(st.out) || !/^[^\\\u0000-\u001f]+$/.test(st.out))) return { err: st.op + ": out must be a folder of Claude's on the orOS disk" };
+    if (st.op === "stems" && given(st.pieces) && st.pieces !== 2 && st.pieces !== 4) return { err: "stems: pieces must be 4 or 2" };
+    if (st.op === "tomidi" && given(st.quant) && [0, 8, 16].indexOf(st.quant) < 0) return { err: "tomidi: quant must be 0, 8 or 16" };
     if (st.op === "fx" && given(st.add) && !S.FX_ID_RE.test(st.add)) return { err: "fx: add must be an effect id (lower case letters, digits, _)" };
     if (st.op === "fx" && !given(st.add) && !given(st.slot)) return { err: "fx: give add or slot" };
     if (st.op === "fx" && given(st.add) && st.remove === "on") return { err: "fx: add and remove are two commands" };
@@ -262,6 +276,7 @@
     });
     if (errs.length) return { ok: false, err: errs.slice(0, 6).join(". ") };
     if (steps.length > 1 && steps.some(function (st) { return st.op === "create"; })) return { ok: false, err: "create is the only command of its list (change the new project with a second edit_in_app)" };
+    if (steps.length > 1 && steps.some(function (st) { return NEW_OPS[st.op]; })) return { ok: false, err: "stems and tomidi are the only command of their list" };
     return { ok: true, steps: steps };
   }
 
@@ -855,6 +870,8 @@
     var env = { notes: out.notes, now: Date.now(), newId: function (kind) { seq++; return kind + "zzpreview" + seq; } };
     // create: one new project, read from its file only in Studio
     if (steps.length && steps[0].op === "create") { out.made = 1; return out; }
+    // G-S4: files only, made on the device
+    if (steps.length && (steps[0].op === "stems" || steps[0].op === "tomidi")) { out.files = steps[0].op === "stems" ? steps[0].pieces || 4 : 2; return out; }
     ids.forEach(function (id) {
       if (!recs[id]) return;
       var w = work(recs[id], id), k = 0;
@@ -1010,7 +1027,7 @@
   }
   var api = {
     CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS, INSTS: INSTS,
-    FROM_RX: FROM_RX, check: check, work: work, apply: apply, snapshot: snapshot, restore: restore,
+    FROM_RX: FROM_RX, AUDIO_RX: AUDIO_RX, NEW_OPS: NEW_OPS, check: check, work: work, apply: apply, snapshot: snapshot, restore: restore,
     view: view, targets: targets, preview: preview, outline: outline, exportPlan: exportPlan
   };
   if (node) module.exports = api;

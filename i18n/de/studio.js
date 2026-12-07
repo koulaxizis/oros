@@ -1348,6 +1348,8 @@ orosPack("de", "studio", {
  "ed.sec": "Bearbeiten",
  "ed.rk": "REAPER-Tasten (R Schleife, Strg+R Aufnahme, Strg+D Duplizieren)",
  "ac.btn": "Aktionen",
+ "as.files": "Claudes Dateien sind fertig: {n}.",
+ "aj.stems": "Trennen für Claude", "aj.midi": "Klang zu MIDI für Claude", "aj.hint": "Claude hat das über orOS Gate erbeten. Die Dateien kommen in Claudes Ordner; dein offener Song ändert sich nicht. Stopp beendet es.", "aj.stop": "Stopp",
  "rc.sec": "Aufnahme",
  "rc.cin": "Einzählen vor der Aufnahme",
  "rc.cin0": "Aus",

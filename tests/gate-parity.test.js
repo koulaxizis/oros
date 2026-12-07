@@ -42,6 +42,9 @@ const GATE_ONLY = {
   // GATE-FILES F2: the Assistant runs on the device and reads the live disk (files_read); a download link is for a cloud thread with orOS closed
   // ST-IMP (Chris 2026-11-21): the relay runs them as edit_in_app's create
   studio_import: { twin: ["edit_in_app"] },
+  // G-S4 (inbox chat-20261207-7): the relay runs them as edit_in_app's stems / tomidi
+  studio_stems: { twin: ["edit_in_app"] },
+  studio_to_midi: { twin: ["edit_in_app"] },
   montage_import: { twin: ["edit_in_app"] },
   photolab_import: { twin: ["edit_in_app"] },
   files_upload: { why: "GL-8: brings a file's bytes from Claude's side (outside orOS, e.g. the owner's computer folder) into the box for the next open orOS; the Assistant runs on the device and has the files themselves." },
