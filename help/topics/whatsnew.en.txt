@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.02.00
+- **Folders and sets in Layout.** Put your documents in folders (`Move to a folder…` on a card's menu; a / makes a folder inside a folder). The documents of one book show together as a set, each with its role: body, cover or spread, e-book layout. Layout finds most sets itself, `Add to a set…` joins any other, and moving one document moves its whole set. Claude can sort them for you too.
+
 ## Version 10.01.00
 - **A PDF for the web, as small as you need.** Layout's Export has `Web (small file)` under `Images`: screen colours, no bleed or marks, only the title as a detail. Choose `At most` 1 to 20 MB and Layout makes it again one step lower until the file fits, then tells you its size. Claude can ask for one too, with any size.
 
