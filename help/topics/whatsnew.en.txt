@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.98.00
+- **Studio shows how hard your computer works, and freezes heavy tracks.** `Performance` on the transport bar shows the load of the effects, the slowest block, dropped blocks, latency and memory, with a row per track. `Freeze` (in the track menu or there) plays a track's effects from a file made once, so they cost nothing while you work; change the track and it plays live again by itself. `Unfreeze` takes it back.
+- **REAPER projects open with their automation lanes where you left them.** A lane that was shown in REAPER is shown under its track in Studio too.
+
 ## Version 9.97.00
 - **More room on each device.** All orOS apps share one small storage space in the browser (about 5 million characters). orOS's own indexes for Vault Drive and the orOS Gate now live in the browser's larger database instead, which frees about a third of that space on a computer with many files; nothing of yours is moved or deleted.
 - **A notice before the storage is full.** At 80% a notice, once a day, opens Settings › Device, where you see what takes the space. At 95% the device's copies of internet data (radio and podcast lists) go first; they come back by themselves.
