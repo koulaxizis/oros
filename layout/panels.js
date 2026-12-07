@@ -2049,7 +2049,14 @@
       // PDF/X-4 for the printer, its colours in CMYK when asked (LY-PORT-C)
       function drawQ() {
         qWrap.innerHTML = ""; x4Wrap.innerHTML = "";
-        qWrap.appendChild(seg([["print", t("exp.print")], ["x4", t("exp.x4")], ["x1a", t("exp.x1a")], ["screen", t("exp.screen")]], expPrefs.q, function (v) { expPrefs.q = v; drawQ(); }));
+        // a list, not buttons: five kinds do not fit side by side at 360 px (LY-WEB)
+        qWrap.appendChild(select([["print", t("exp.print")], ["x4", t("exp.x4")], ["x1a", t("exp.x1a")], ["screen", t("exp.screen")], ["web", t("exp.web")]], expPrefs.q, function (v) { expPrefs.q = v; drawQ(); }));
+        // LY-WEB: a small file for a page or an e-mail, at most this big
+        if (expPrefs.q === "web") {
+          x4Wrap.appendChild(field(t("exp.webMax"), select([["", t("exp.webAny")]].concat(LY.WEB_MB.map(function (n) { return [String(n), n + " MB"]; })), expPrefs.webMax ? String(expPrefs.webMax) : "", function (v) { expPrefs.webMax = v ? +v : 0; })));
+          x4Wrap.appendChild(el("p", "hint", t("exp.webHint")));
+          return;
+        }
         if (expPrefs.q === "x1a") { x4Wrap.appendChild(el("p", "hint", t("exp.x1aHint", { name: LY.proof ? LY.proof.name(doc) : "Coated FOGRA39" }))); return; }
         if (expPrefs.q !== "x4") return;
         x4Wrap.appendChild(check(t("exp.cmyk"), expPrefs.cmyk, function (v) { expPrefs.cmyk = v; }));
@@ -2068,9 +2075,10 @@
       body.appendChild(check(t("exp.tag"), !!expPrefs.tag, function (v) { expPrefs.tag = v; }));
       body.appendChild(el("p", "hint", t("exp.tagHint")));
       function pdfOpts(pages) {
-        var po = LY.io.picOut(null, expPrefs.q === "screen" ? "screen" : "print", { ppi: expPrefs.ppi, jq: expPrefs.jq });
-        return { pages: pages, spreads: !!(expPrefs.spreads && doc.setup.facing), bleed: !!expPrefs.bleed, marks: !!expPrefs.marks, ppi: po.ppi, jq: po.jq, jpg: po.screen, creep: (expPrefs.creep || 0) * 72 / 25.4,
-                 pdfx: expPrefs.q === "x4", x1a: expPrefs.q === "x1a", cmyk: expPrefs.q === "x4" && !!expPrefs.cmyk, impose: impOf(expPrefs.imp), tagged: !!expPrefs.tag };
+        var web = expPrefs.q === "web", po = LY.io.picOut(null, expPrefs.q === "screen" || web ? expPrefs.q : "print", { ppi: expPrefs.ppi, jq: expPrefs.jq });
+        return { pages: pages, spreads: !!(expPrefs.spreads && doc.setup.facing), bleed: !web && !!expPrefs.bleed, marks: !web && !!expPrefs.marks, ppi: po.ppi, jq: po.jq, jpg: po.screen, creep: web ? 0 : (expPrefs.creep || 0) * 72 / 25.4,
+                 pdfx: expPrefs.q === "x4", x1a: expPrefs.q === "x1a", cmyk: expPrefs.q === "x4" && !!expPrefs.cmyk, impose: web ? null : impOf(expPrefs.imp), tagged: !!expPrefs.tag,
+                 web: web, max: web && expPrefs.webMax ? expPrefs.webMax * 1048576 : 0, plain: web, rgb: web };
       }
       var act = el("div", "dlg-actions");
       act.appendChild(el("span", "spacer"));

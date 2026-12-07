@@ -4265,7 +4265,7 @@
   // made on the device (PDF/X-4 with the print profile as its output
   // intent, or print / screen), saved under /internal/Layout/PDF/; the
   // report has the path, pages, boxes in mm, size and the preflight.
-  var PDF_PRESETS = ["print", "screen", "pdfx4", "pdfx1a", "package"], PDF_MARKS = ["crop", "bleed", "reg", "bars", "info"];
+  var PDF_PRESETS = ["print", "screen", "web", "pdfx4", "pdfx1a", "package"], PDF_MARKS = ["crop", "bleed", "reg", "bars", "info"];
   // GATE-PL10 (Chris 2026-11-22, dogfooding «Πλανόδιο», item 10): a
   // mockup picture from one of the user's mockups and a picture; Mockups
   // makes it on the device (mockups.js renderFor) and saves it under a
@@ -4342,7 +4342,7 @@
   var TOOL_PDF = {
     name: "export_pdf",
     description: "Make a print PDF of a Layout document on the device: preset pdfx4 (PDF/X-4 for the printer: the print profile Coated FOGRA39 as output intent, " +
-      "TrimBox and BleedBox on every page, fonts embedded, pictures as they are), print (300 ppi, JPEG quality 90) or screen (150 ppi, JPEG quality 75, RGB; an e-book edition is 150 ppi at 85). " +
+      "TrimBox and BleedBox on every page, fonts embedded, pictures as they are), print (300 ppi, JPEG quality 90) or screen (150 ppi, JPEG quality 75, RGB; an e-book edition is 150 ppi at 85), or web (a small file for a page or an e-mail: 96 ppi at 60, RGB, no bleed or marks, the title its only detail; with max_mb Layout makes it again one step lower, down to 72 ppi at 40, until it is at most that size, and the report's web says each try and whether it fit). " +
       "ppi (72-600) and quality (JPEG 40-100) set the pictures' resolution and compression for any preset or edition (e.g. ppi 96 quality 70 for a small file for the web); " +
       "on screen and e-book PDFs a PNG with nothing see-through goes out as a JPEG; the report lists every picture with its pages, file, format, pixels, ppi and bytes, heaviest first. " +
       "bleed true takes the document's bleed (per side as set in Layout); marks crop, bleed, reg (registration), bars (colour bars), info (name, pages, date) sit outside the bleed; " +
@@ -4356,7 +4356,8 @@
       type: "object",
       properties: {
         document: { type: "string", description: "The Layout document's name, as the user calls it." },
-        preset: { type: "string", "enum": PDF_PRESETS, description: "pdfx4 for the printer (default), pdfx1a, print, screen, or package (a ZIP for the printer)." },
+        preset: { type: "string", "enum": PDF_PRESETS, description: "pdfx4 for the printer (default), pdfx1a, print, screen, web (a small file), or package (a ZIP for the printer)." },
+        max_mb: { type: "number", description: "preset web only: the most the file may weigh in MB (0.1-500); the pictures go lower one step at a time until it fits." },
         edition: { type: "string", description: "One of the document's editions (read_in_app lists them under editions): its name, or print, ebook, epub. Its own pages and settings are used." },
         pages: { type: "string", description: "Which pages: \"\" all (default), odd, even, or positions like 1-4,9 (1 = the first page)." },
         bleed: { type: "boolean", description: "Include the bleed (default true for pdfx4 and print)." },
@@ -4390,7 +4391,11 @@
         marks[a.marks[i]] = 1;
       }
     } else if (preset === "pdfx4") marks.crop = 1;
-    var bleed = typeof a.bleed === "boolean" ? a.bleed : preset !== "screen";
+    var bleed = typeof a.bleed === "boolean" ? a.bleed : preset !== "screen" && preset !== "web";
+    if (preset === "web" && (a.bleed === true || Object.keys(marks).length)) return { ok: false, err: "a web PDF has no bleed or marks." };
+    var maxMb = a.max_mb === undefined || a.max_mb === null || a.max_mb === "" ? 0 : Number(a.max_mb);
+    if (maxMb && preset !== "web") return { ok: false, err: "max_mb goes with preset web." };
+    if (maxMb && !(maxMb >= 0.1 && maxMb <= 500)) return { ok: false, err: "max_mb is 0.1-500." };
     var creep = a.creep === undefined || a.creep === null || a.creep === "" ? 0 : Number(a.creep);
     if (!isFinite(creep) || creep < 0 || creep > 5) return { ok: false, err: "creep is 0-5 (mm)." };
     var out = normOut(a.out);
@@ -4403,7 +4408,7 @@
     if (jq && !(jq >= 40 && jq <= 100)) return { ok: false, err: "quality is 40-100 (JPEG)." };
     if ((ppi || jq) && preset === "package") return { ok: false, err: "the package keeps the pictures as they are; leave ppi and quality out." };
     return { ok: true, doc: doc, edition: edition, preset: preset, pages: pages === "all" ? "" : pages, bleed: bleed ? 1 : 0, marks: marks,
-             spreads: a.spreads === true ? 1 : 0, down: a.downsample === false ? 0 : 1, creep: Math.round(creep * 100) / 100, tagged: a.tagged === true ? 1 : 0, out: out, ppi: ppi, jq: jq, replace: a.replace === true ? 1 : 0 };
+             spreads: a.spreads === true ? 1 : 0, down: a.downsample === false ? 0 : 1, creep: Math.round(creep * 100) / 100, tagged: a.tagged === true ? 1 : 0, out: out, ppi: ppi, jq: jq, replace: a.replace === true ? 1 : 0, max: maxMb ? Math.round(maxMb * 1048576) : 0 };
   }
   var PDF_PATH = /^\/internal\/Layout\/(PDF\/[^\/]{1,200}\.(pdf|zip)|EPUB\/[^\/]{1,200}\.epub)$/, PF_CODE = /^[a-z][a-zA-Z0-9]{0,19}$/;
   // Layout's report → what the model gets (numbers, codes and pages only).
@@ -4429,6 +4434,11 @@
     });
     o.preflight = { errors: pf.filter(function (p) { return p.severity === "error"; }).length, warnings: pf.filter(function (p) { return p.severity === "warning"; }).length, problems: pf };
     if (rep.down) o.pictures_downsampled = Math.floor(n(rep.down));
+    // LY-WEB: the target size and each try
+    if (isObj(rep.web)) {
+      o.web = { fit: rep.web.fit === true, tries: (Array.isArray(rep.web.tries) ? rep.web.tries : []).filter(isObj).slice(0, 10).map(function (x) { return { ppi: Math.floor(n(x.ppi)), quality: Math.floor(n(x.jq)), bytes: Math.floor(n(x.bytes)) }; }) };
+      if (n(rep.web.max) > 0) o.web.max_bytes = Math.floor(n(rep.web.max));
+    }
     // LY-REPL: the earlier exports that went to Files' Trash
     if (Array.isArray(rep.replaced)) {
       var gone = rep.replaced.filter(function (x) { return typeof x === "string" && PDF_PATH.test(x); }).slice(0, 20);

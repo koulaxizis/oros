@@ -199,11 +199,37 @@
   // e-book's); an edition's or the request's own ppi and quality win.
   LY.PPI_STEPS = [72, 96, 120, 150, 200, 300];
   LY.JQ_STEPS = [60, 75, 85, 95];
+  // LY-WEB (Chris 2026-12-07 «Ναι, με στόχο μεγέθους»): the web PDF, a
+  // screen PDF made for a page or an e-mail (96 ppi at 60, the title
+  // its only detail). With a target size it is made again one step
+  // lower each time until it fits (WEB_STEPS, best first).
+  LY.WEB_STEPS = [[150, 80], [150, 70], [120, 70], [120, 60], [96, 60], [96, 50], [72, 50], [72, 40]];
+  LY.WEB_MB = [1, 2, 5, 10, 20];
+  // → Promise<{ res, fit, tries [{ ppi, jq, bytes }] }>: build(ppi, jq) →
+  // Promise<res> with res.size (bytes); from `start` [ppi, jq] (the first
+  // step at or under it) down until res.size <= max; the smallest if
+  // none fits. max 0 = one build at start.
+  function fitSize(start, max, build) {
+    var steps = [start].concat(LY.WEB_STEPS.filter(function (x) { return x[0] < start[0] || (x[0] === start[0] && x[1] < start[1]); }));
+    if (!max) steps = [start];
+    var tries = [], best = null;
+    function next(i) {
+      var st = steps[i];
+      return build(st[0], st[1]).then(function (res) {
+        tries.push({ ppi: st[0], jq: st[1], bytes: res.size });
+        if (!best || res.size < best.size) best = res;
+        if (!max || res.size <= max) return { res: res, fit: true, tries: tries };
+        if (i + 1 >= steps.length) return { res: best, fit: false, tries: tries };
+        return next(i + 1);
+      });
+    }
+    return next(0);
+  }
   function picOut(prof, preset, own) {
     own = own || {};
-    var screen = prof ? prof.k !== "print" || prof.q === "screen" : preset === "screen";
-    var ppi = own.ppi >= 72 ? own.ppi : prof && prof.ppi ? prof.ppi : prof ? (prof.q === "screen" ? 150 : 300) : screen ? 150 : 300;
-    var jq = own.jq >= 40 ? own.jq : prof && prof.jq ? prof.jq : prof ? (prof.k === "print" && prof.q !== "screen" ? 90 : 85) : preset === "screen" ? 75 : 90;
+    var screen = prof ? prof.k !== "print" || prof.q === "screen" : preset === "screen" || preset === "web";
+    var ppi = own.ppi >= 72 ? own.ppi : prof && prof.ppi ? prof.ppi : prof ? (prof.q === "screen" ? 150 : 300) : preset === "web" ? 96 : screen ? 150 : 300;
+    var jq = own.jq >= 40 ? own.jq : prof && prof.jq ? prof.jq : prof ? (prof.k === "print" && prof.q !== "screen" ? 90 : 85) : preset === "web" ? 60 : preset === "screen" ? 75 : 90;
     return { ppi: Math.max(72, Math.min(2400, ppi)), jq: Math.max(40, Math.min(100, jq)), screen: screen };
   }
   // a PNG with nothing see-through goes out as a JPEG for the screen
@@ -357,7 +383,7 @@
       return opts.cover ? coverPage(JsPDF, doc, opts.cover, opts.ppi || 150, !!opts.tagged) : null;
     }).then(function (first) {
       var L = opts.layout || (doc === LY.doc && ED.L ? ED.L : LY.R.computeLayout(doc));
-      var pdf = P.build(doc, { pages: pages, spreads: !!(opts.spreads && doc.setup.facing), bleed: opts.bleed, marks: opts.marks, title: doc.name, rgb: !!opts.rgb, lang: opts.lang || "", creep: opts.creep || 0, tagged: !!opts.tagged },
+      var pdf = P.build(doc, { pages: pages, spreads: !!(opts.spreads && doc.setup.facing), bleed: opts.bleed, marks: opts.marks, title: doc.name, rgb: !!opts.rgb, lang: opts.lang || "", creep: opts.creep || 0, tagged: !!opts.tagged, plain: !!opts.plain },
         { jsPDF: JsPDF, layout: L, images: images, pdf: first, links: opts.links, outline: opts.outline, role: opts.tagged ? roleFor(doc) : null });
       return pdf;
     });
@@ -675,7 +701,15 @@
     var bopts = imp ? Object.assign({}, opts, { marks: false, creep: 0, spreads: false }) : opts;
     // tags (LY-N6) do not survive imposition, and PDF/X-1a is PDF 1.4
     if (bopts.tagged && (imp || x1a)) bopts = Object.assign({}, bopts, { tagged: false });
-    pdfBlob(doc, bopts).then(function (blob) {
+    if (opts && opts.web) name = fileName(doc, " (web).pdf");
+    // LY-WEB: a web PDF with a target size is made again lower until it fits
+    var made = opts && opts.web && !imp ? fitSize([bopts.ppi || 96, bopts.jq || 60], opts.max || 0, function (ppi, jq) {
+      return pdfBlob(doc, Object.assign({}, bopts, { ppi: ppi, jq: jq })).then(function (b) { return { blob: b, size: b.size }; });
+    }).then(function (f) {
+      if (opts.max) LY.toast(t(f.fit ? "exp.webFit" : "exp.webBig", { mb: (f.res.size / 1048576).toFixed(1), ppi: f.tries[f.tries.length - 1].ppi }));
+      return f.res.blob;
+    }) : pdfBlob(doc, bopts);
+    made.then(function (blob) {
       if (!imp) return blob;
       return Promise.all([blob.arrayBuffer(), script("impose.js", "LY_IMPOSE"), script("../vendor/pdf-lib/pdf-lib.min.js", "PDFLib")]).then(function (r) {
         var n = new Uint8Array(r[0]);
@@ -2194,7 +2228,7 @@
   }
 
   LY.io = {
-    picOut: picOut, mirror: mirror, relinkPick: relinkPick, ocrPicture: ocrPicture, exportPdf: exportPdf, canSendPdf: canSendPdf, exportProfile: exportProfile, exportEpub: exportEpub, epubOf: epubOf, script: script, saveEpub: saveEpub, previewEpub: previewEpub, checkEpubFile: checkEpubFile, pdfBlob: pdfBlob, pdfDoc: pdfDoc, tagBytes: tagBytes, freePdfPath: freePdfPath, diskFs: diskFs, saveOut: saveOut, PDF_DIR: PDF_DIR, saveBlob: saveBlob, fileName: fileName, exportImage: exportImage, svgOf: svgOf, svgSelection: svgSelection, exportPackage: exportPackage, bundleBytes: bundleBytes, assetIds: assetIds, fontFiles: fontFiles, importPackage: importPackage, houseFromFile: houseFromFile, importFolder: importFolder, portFolder: portFolder, compareDoc: compareDoc, openFile: openFile, importMany: importMany, importDisk: importDisk, packagesIn: packagesIn,
+    picOut: picOut, fitSize: fitSize, mirror: mirror, relinkPick: relinkPick, ocrPicture: ocrPicture, exportPdf: exportPdf, canSendPdf: canSendPdf, exportProfile: exportProfile, exportEpub: exportEpub, epubOf: epubOf, script: script, saveEpub: saveEpub, previewEpub: previewEpub, checkEpubFile: checkEpubFile, pdfBlob: pdfBlob, pdfDoc: pdfDoc, tagBytes: tagBytes, freePdfPath: freePdfPath, diskFs: diskFs, saveOut: saveOut, PDF_DIR: PDF_DIR, saveBlob: saveBlob, fileName: fileName, exportImage: exportImage, svgOf: svgOf, svgSelection: svgSelection, exportPackage: exportPackage, bundleBytes: bundleBytes, assetIds: assetIds, fontFiles: fontFiles, importPackage: importPackage, houseFromFile: houseFromFile, importFolder: importFolder, portFolder: portFolder, compareDoc: compareDoc, openFile: openFile, importMany: importMany, importDisk: importDisk, packagesIn: packagesIn,
     placeImage: placeImage, importText: importText, readDoc: readDoc, TEXT_ACCEPT: TEXT_ACCEPT, openSla: importSla, isPicture: isPicture, placeFromBlob: placeFromBlob, rebuildPdf: rebuildPdf, rebuild: rebuild,
     // for the data merge (mergeui.js)
     adjust: adjust, placePage: placePage, pageImage: pageImage, pageKind: pageKind, wrapProfile: wrapProfile, fillWrapProfiles: fillWrapProfiles, saveBlob: saveBlob, pickFile: pickFile, pickFiles: pickFiles, greyBlob: greyBlob, loadJsPDF: loadJsPDF, fileName: fileName

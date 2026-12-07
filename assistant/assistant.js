@@ -457,7 +457,7 @@
       "hs.head.learn": "Learn a house style · {app}",
       "hs.head.book": "Lay out a book · {app}",
       "pdf.head": "Make a PDF · {app}",
-      "pdf.preset.pdfx4": "PDF/X-4 for print (Coated FOGRA39)", "pdf.preset.pdfx1a": "PDF/X-1a for print (all CMYK)", "pdf.preset.package": "Package for the printer (ZIP)", "pdf.edition": "Edition: {name}", "pdf.preset.print": "PDF for print", "pdf.preset.screen": "PDF for the screen",
+      "pdf.preset.pdfx4": "PDF/X-4 for print (Coated FOGRA39)", "pdf.preset.web": "Web (small file)", "pdf.max": "at most {mb} MB", "pdf.preset.pdfx1a": "PDF/X-1a for print (all CMYK)", "pdf.preset.package": "Package for the printer (ZIP)", "pdf.edition": "Edition: {name}", "pdf.preset.print": "PDF for print", "pdf.preset.screen": "PDF for the screen",
       "pdf.pages": "pages {p}", "pdf.bleed": "with bleed", "pdf.marks": "marks: {m}", "pdf.spreads": "as spreads", "pdf.replace": "replaces the earlier exports (to the Trash)",
       "pdf.mark.crop": "crop", "pdf.mark.bleed": "bleed", "pdf.mark.reg": "registration", "pdf.mark.bars": "colour bars", "pdf.mark.info": "page information",
       "pdf.repSum": "{p} PDF pages, {kb} KB", "pdf.repBoxes": "Trim {tw} × {th} mm, bleed box {bw} × {bh} mm",
@@ -1307,7 +1307,7 @@
       "hs.head.learn": "Εκμάθηση ύφους έκδοσης · {app}",
       "hs.head.book": "Σελιδοποίηση βιβλίου · {app}",
       "pdf.head": "Δημιουργία PDF · {app}",
-      "pdf.preset.pdfx4": "PDF/X-4 για τυπογραφείο (Coated FOGRA39)", "pdf.preset.pdfx1a": "PDF/X-1a για τυπογραφείο (όλα CMYK)", "pdf.preset.package": "Πακέτο για το τυπογραφείο (ZIP)", "pdf.edition": "Έκδοση: {name}", "pdf.preset.print": "PDF για εκτύπωση", "pdf.preset.screen": "PDF για οθόνη",
+      "pdf.preset.pdfx4": "PDF/X-4 για τυπογραφείο (Coated FOGRA39)", "pdf.preset.web": "Web (μικρό αρχείο)", "pdf.max": "το πολύ {mb} MB", "pdf.preset.pdfx1a": "PDF/X-1a για τυπογραφείο (όλα CMYK)", "pdf.preset.package": "Πακέτο για το τυπογραφείο (ZIP)", "pdf.edition": "Έκδοση: {name}", "pdf.preset.print": "PDF για εκτύπωση", "pdf.preset.screen": "PDF για οθόνη",
       "pdf.pages": "σελίδες {p}", "pdf.bleed": "με bleed", "pdf.marks": "σημάδια: {m}", "pdf.spreads": "ως δισέλιδα", "pdf.replace": "αντικαθιστά τις προηγούμενες εξαγωγές (στον Κάδο)",
       "pdf.mark.crop": "κοπής", "pdf.mark.bleed": "bleed", "pdf.mark.reg": "σημάδια συμπτώσεως", "pdf.mark.bars": "χρωματικές μπάρες", "pdf.mark.info": "πληροφορίες σελίδας",
       "pdf.repSum": "{p} σελίδες PDF, {kb} KB", "pdf.repBoxes": "Κοπή {tw} × {th} mm, bleed box {bw} × {bh} mm",
@@ -4433,13 +4433,13 @@
     if (!installed().layout) return { content: "Error: Layout is not installed.", err: 1, ui: { k: "pdfErr" } };
     var e = C.normPdf(args);
     if (!e.ok) return { content: "Error: " + e.err, err: 1, ui: { k: "pdfErr" } };
-    var ui = { k: "pdf", doc: e.doc, edition: e.edition || "", preset: e.preset, pages: e.pages, bleed: e.bleed, marks: e.marks, spreads: e.spreads, down: e.down, creep: e.creep || 0, tagged: e.tagged ? 1 : 0, out: e.out || [], ppi: e.ppi || 0, jq: e.jq || 0, replace: e.replace ? 1 : 0, key: attId(), st: "" };
+    var ui = { k: "pdf", doc: e.doc, edition: e.edition || "", preset: e.preset, pages: e.pages, bleed: e.bleed, marks: e.marks, spreads: e.spreads, down: e.down, creep: e.creep || 0, tagged: e.tagged ? 1 : 0, out: e.out || [], ppi: e.ppi || 0, jq: e.jq || 0, replace: e.replace ? 1 : 0, max: e.max || 0, key: attId(), st: "" };
     return { content: "Shown to the user as a card: making a " + e.preset + " PDF of \u201c" + e.doc + "\u201d. Layout does it on the device when they press the button; nothing is made yet. The report will be added here when Layout is done.", ui: ui };
   }
   function runPdf(ui, c) {
     var p = shell();
     if (!p || typeof p.__orosOpenAt !== "function") return false;
-    var rq = { key: ui.key, chat: c.id, doc: ui.doc || "", edition: ui.edition || "", preset: ui.preset, pages: ui.pages || "", bleed: ui.bleed ? 1 : 0, marks: ui.marks || {}, spreads: ui.spreads ? 1 : 0, down: ui.down ? 1 : 0, creep: Number(ui.creep) || 0, tagged: ui.tagged ? 1 : 0, out: outList(ui.out), ppi: Number(ui.ppi) || 0, jq: Number(ui.jq) || 0, replace: ui.replace ? 1 : 0 };
+    var rq = { key: ui.key, chat: c.id, doc: ui.doc || "", edition: ui.edition || "", preset: ui.preset, pages: ui.pages || "", bleed: ui.bleed ? 1 : 0, marks: ui.marks || {}, spreads: ui.spreads ? 1 : 0, down: ui.down ? 1 : 0, creep: Number(ui.creep) || 0, tagged: ui.tagged ? 1 : 0, out: outList(ui.out), ppi: Number(ui.ppi) || 0, jq: Number(ui.jq) || 0, replace: ui.replace ? 1 : 0, max: Number(ui.max) || 0 };
     try { p.__orosOpenAt("layout", { pdfOut: rq }); return true; } catch (e) { return false; }
   }
   // mockup_render (GATE-PL10): checked now; the card's button hands it
@@ -10417,6 +10417,7 @@
     if (mk.length) bits.push(t("pdf.marks", { m: mk.map(function (k) { return t("pdf.mark." + k); }).join(", ") }));
     if (ui.spreads) bits.push(t("pdf.spreads"));
     if (ui.replace) bits.push(t("pdf.replace"));   // LY-REPL
+    if (ui.max) bits.push(t("pdf.max", { mb: Math.round(ui.max / 104857.6) / 10 }));   // LY-WEB
     card.appendChild(el("p", "dlg-hint", bits.join(" · ")));
     var rp = ui.rep;
     if (ui.st === "done" && rp) {
