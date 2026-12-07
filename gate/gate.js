@@ -5616,6 +5616,15 @@
     // GATE-PL9: the app folders of this device (for Settings to mark them)
     appFolders: function () { return appFoldersOn({}); },
     exportAll: exportAll,   // GX-2: an app's files to out
+    // G-S4: may an app read this file for Claude (Studio's stems / tomidi)?
+    // → Promise<"" | why> (the EXPORT_WHY codes, for reading)
+    readOk: function (path) {
+      return claudeFiles().then(function (CF) {
+        var p = pref(), f = CF.normPath(typeof path === "string" ? path.trim() : "");
+        return !p.on ? "gateOff" : locked() ? "locked" : !isObj(p.lv) || !fcFilesOn(p) || barred("files") ? "notAllowed"
+          : CF.reach(f, CF.cleanFolders(foldersEff())) ? "outside" : "";
+      }, function () { return "error"; });
+    },
     exportTo: exportTo,   // GX-1: an export also into a local folder or Claude's folders on the orOS disk
     EXPORT_WHY: EXPORT_WHY,
     // → Promise<[path] saved> (cleaned: valid, no secrets, none inside another)

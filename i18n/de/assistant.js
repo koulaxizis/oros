@@ -1526,7 +1526,7 @@ orosPack("de", "assistant", {
  "ed.v.stems.on": "ja",
  "ed.v.stems.off": "nein",
  "ed.v.dry.on": "ja",
- "ed.v.dry.off": "nein",
+ "ed.v.dry.off": "nein", "ed.op.stems.studio": "Song in Teile trennen", "ed.op.tomidi.studio": "Klang zu MIDI", "ed.f.stems.from": "Datei", "ed.f.tomidi.from": "Datei", "ed.f.pieces": "Teile", "ed.f.chords": "mehrere Noten zugleich", "ed.f.sens": "Empfindlichkeit", "ed.f.quant": "quantisieren auf 1/", "ed.v.chords.on": "ja", "ed.v.chords.off": "nein",
  "ed.f.key": "Tonart",
  "ed.f.follow": "folgt dem Tempo",
  "ed.f.reverse": "rückwärts",

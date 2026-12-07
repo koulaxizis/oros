@@ -486,6 +486,18 @@
     </div>
   </dialog>
 
+  <!-- G-S4: stems or MIDI that Claude asked for through orOS Gate -->
+  <dialog id="aj-dlg" aria-labelledby="aj-title">
+    <h2 id="aj-title"></h2>
+    <p id="aj-file" class="hint"></p>
+    <p class="hint small" data-i18n="aj.hint"></p>
+    <progress id="aj-bar" class="stems-bar" max="1" value="0"></progress>
+    <p id="aj-status" class="hint small" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button type="button" id="aj-stop" class="chip" data-i18n="aj.stop">Stop</button>
+    </div>
+  </dialog>
+
   <dialog id="vc-dlg" aria-labelledby="vc-title">
     <h2 id="vc-title" data-i18n="vc.title">Clean the voice</h2>
     <p id="vc-src" class="hint"></p>

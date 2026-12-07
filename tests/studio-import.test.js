@@ -99,7 +99,7 @@ test("the relay runs studio_import / montage_import as edit_in_app's create, and
   assert.equal(R.importCall(null), null);
   // the alias is resolved before the tool check, also inside gate_call
   const src = fs.readFileSync(path.join(__dirname, "../relay/gate.js"), "utf8");
-  const at = src.indexOf("const imp = importCall(p);");
+  const at = src.indexOf("const imp = importCall(p) || aiCall(p);");
   assert.ok(at > src.indexOf('if (p.name === "gate_call")') && at < src.indexOf("TOOL_NAMES.indexOf(p.name) < 0 &&"));
   // edit_in_app's screen hold and the owner's write switch apply to it
   assert.equal(R.isScreenTool("edit_in_app", R.importCall({ name: "studio_import", arguments: { path: "/internal/a.orosstudio" } }).arguments), true);

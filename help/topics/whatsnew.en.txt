@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.99.00
+- **Claude can separate a song into parts and turn audio into MIDI.** Through orOS Gate, Claude can ask Studio to split an audio file in Claude's folders into vocals, drums, bass and other (or vocals and the rest), or to write its notes as a MIDI file. Studio opens on your screen with the progress and a Stop button, the results are saved next to the file, and Undo removes them. It works only when Studio and Files allow changes in Settings › orOS Gate.
+
 ## Version 9.98.01
 - **The same look in REAPER.** Studio's help (Guide › Studio) now shows «orOS Studio», a free theme for REAPER 7 with Studio's colours, buttons and layout, with a picture and a link to get it.
 
