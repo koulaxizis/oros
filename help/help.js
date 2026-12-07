@@ -180,7 +180,7 @@
   }
 
   // A page → { title, blocks }. Blocks: h2/h3 {text, id}, p {text},
-  // ul/ol {items[]}, tip/warn {text}. Unknown syntax is plain text.
+  // ul/ol {items[]}, tip/warn {text}, asio, picture {src, text}. Unknown syntax is plain text.
   function parsePage(src) {
     var lines = String(src || "").replace(/\r\n?/g, "\n").replace(/^﻿/, "").split("\n");
     var page = { title: "", blocks: [] };
@@ -211,6 +211,12 @@
       if (line.trim() === "[asio-logo]") {
         close();
         page.blocks.push({ t: "asio", text: "ASIO is a registered trademark of Steinberg Media Technologies GmbH." });
+        return;
+      }
+      // [picture name.webp | alt text]: a picture that ships in help/ (never a remote or user-given address)
+      if ((m = /^\[picture\s+([a-z0-9-]+\.(?:webp|png|svg))\s*\|\s*([^\]]+)\]$/.exec(line.trim()))) {
+        close();
+        page.blocks.push({ t: "picture", src: m[1], text: m[2].trim() });
         return;
       }
       if ((m = /^>(!?)\s?(.*)$/.exec(line))) {
@@ -462,6 +468,14 @@
         img.width = 86;
         img.height = 80;
         n.appendChild(img);
+      } else if (b.t === "picture") {
+        n = el("p", "help-picture");
+        var pic = el("img");
+        pic.src = b.src;
+        pic.alt = b.text;
+        pic.loading = "lazy";
+        pic.decoding = "async";
+        n.appendChild(pic);
       } else if (b.t === "tip" || b.t === "warn") {
         n = el("div", "note " + b.t);
         n.setAttribute("role", "note");

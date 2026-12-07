@@ -240,6 +240,11 @@ Ein Buch ist eine Reihe von Kapiteln, und jedes Kapitel ist ein gewöhnliches St
 - Was Studio nicht übernehmen kann, steht in der Meldung beim Öffnen: andere Plugins als NULL JSFX, stumme Items, Hüllkurven für Lautstärke und Panorama von Spuren, Klänge außerhalb des Projektordners. Dein REAPER-Projekt ändert sich nie.
 - Claude kann über orOS Gate eine `.rpp` aus einem orOS-Drive-Ordner genauso öffnen und sagt dir, was anders übernommen wurde.
 
+## Derselbe Look in REAPER
+- «orOS Studio» ist ein kostenloses Theme für REAPER 7 im Look von Studio: dieselben Farben, flache M/S/R/FX-Tasten, gut lesbarer Kontrast und das Layout von Studio für die Spuren, den Mixer, den Master und die Transportleiste bei 100, 150 und 200 %. Zwei Aktionen färben deine Spuren in den 8 Farben von Studio und geben ihnen sein Layout. Installiere es mit `install.cmd` (Windows) oder `install.sh` (macOS, Linux). [Das Theme orOS Studio holen](https://github.com/koulaxizis/reaper/tree/master/Themes/orOS%20Studio) (Theme LGPL-2.1, Aktionen MIT).
+
+[picture reaper-theme.webp | REAPER 7 mit dem Theme orOS Studio: dunkle Spurliste mit farbigen Spurbalken, flache runde Tasten, darunter Transportleiste und Mixer]
+
 ## Der Mixer
 - [[Ctrl+M]] oder die Taste Mixer (drei Schieberegler) öffnet den Mixer unter den Spuren; `Ganzes Fenster` gibt ihm das ganze Fenster. Jede Spur hat einen Kanal: wohin sie spielt (der Master oder ein Ordner), `Ordner` (andere Spuren können hineinspielen), ihre Effekte (Klick auf einen Namen öffnet die Kette, der Punkt umgeht einen, einen Namen ziehen verschiebt ihn), ihre Sends (Pegel, `Pre` vor dem Fader oder `Post` danach, × entfernt, `+ Send` fügt einen zu jeder Spur hinzu, die keine Schleife bildet), Panorama, Breite, Phase (Ø), die Anzeige (Spitze und Mittel; das kleine Licht bleibt rot, nachdem der Ton über 0 dB ging, klicke es zum Zurücksetzen) und der Fader. Der Master-Kanal hat seine Effekte, `LUFS` und seinen Fader.
 - Im Mixer gehen [[←]] und [[→]] zum nächsten Kanal, [[M]] und [[S]] schalten den gewählten Kanal stumm oder solo, [[Esc]] schließt ihn. Ein Doppelklick setzt einen Fader auf 0 dB und das Panorama in die Mitte.
