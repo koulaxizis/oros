@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Studio — effect chain processor "studio-fx-chain" (v1.3.0)
+// orOS Studio — effect chain processor "studio-fx-chain" (v1.4.0)
 // Studio's own AudioWorklet processor for a chain of NULL JSFX effects.
 // It speaks the same messages as NULL JSFX's "null-fx-chain"
 // (nullfx/runtime/null-worklet.js, MIT License, driven through
@@ -39,6 +39,11 @@
 //     tells the page, at most every FLUSH blocks, and only for values
 //     that differ from what the page, a key or automation last set.
 //     An instrument with more output pins plays them all, mixed into its pair.
+//   - performance (v1.4.0, PERF-1): message "perf" { on } times every
+//     block with Date.now() (the only clock an AudioWorklet has, 1 ms
+//     steps: the average over many blocks is good, the worst block is
+//     whole milliseconds) and posts { type: "perf", n, sum, max, over,
+//     budget } about 4 times a second. Off: one check per block.
 // Lives in studio/ (not studio/nullfx/, which the sync workflow owns).
 // Load eel-rt.js, null-fx.js and the effect files first.
 // ============================================================
@@ -70,6 +75,7 @@
       this.last = new Float64Array(PARAMS).fill(NaN);
       this.lastPdc = -1;
       this.blocks = 0;
+      this.pf = null;                                 // PERF-1: { n, sum, max, over } while the meter is open
       this.sched = new NULLFXHost.Sched();
       this.port.onmessage = function (e) { self.onMessage(e.data); };
       if (o.time) this.setTime(o.time);
@@ -116,6 +122,7 @@
         }
         break;
       case "peek": if (s) this.peek(s, m.req); break;
+      case "perf": this.pf = m.on ? { n: 0, sum: 0, max: 0, over: 0 } : null; break;
     }
   };
   P.find = function (uid) {
@@ -324,7 +331,22 @@
     }
   };
 
+  // PERF-1: the block timed around run() while the meter is open
   P.process = function (inputs, outputs, params) {
+    var pf = this.pf;
+    if (!pf) return this.run(inputs, outputs, params);
+    var t0 = Date.now(), ok = this.run(inputs, outputs, params), dt = Date.now() - t0;
+    var o0 = outputs[0] && outputs[0][0], n = o0 ? o0.length : BLOCK, budget = n * 1000 / sampleRate;
+    pf.n++; pf.sum += dt;
+    if (dt > pf.max) pf.max = dt;
+    if (dt > budget) pf.over++;
+    if (pf.n * n >= sampleRate / 4) {
+      this.post({ type: "perf", n: pf.n, sum: pf.sum, max: pf.max, over: pf.over, budget: budget });
+      pf.n = 0; pf.sum = 0; pf.max = 0; pf.over = 0;
+    }
+    return ok;
+  };
+  P.run = function (inputs, outputs, params) {
     var inp = inputs[0] || [], out = outputs[0] || [];
     var n = out[0] ? out[0].length : BLOCK;
     var a0 = this.a[0], a1 = this.a[1], i, k;

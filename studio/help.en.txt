@@ -238,6 +238,7 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - What comes in: tempo, markers and regions, the loop, the master's volume and effects; every track with its volume, pan, mute, solo, phase, colour, folder and sends; NULL JSFX effects (as CLAP or JSFX) with all their settings, bypass and automation; every item with its position, length, offset, loop, fades and their shapes, volume, pan, take FX, playrate (with the pitch kept or not) and pitch in semitones; MIDI items as notes. A frozen track comes in as it was before freezing (its instrument, effects and MIDI), and its frozen sound sits on a muted track `(frozen)` below it, to compare.
 - Folder tracks have a coloured bar at the top, and the tracks inside them sit in. A muted or soloed folder mutes or solos what is in it, and a soloed track also lets you hear what it sends to.
 - What Studio cannot carry is named in the message when the project opens: other plugins than NULL JSFX, muted items, track volume and pan envelopes, sounds outside the project folder. Your REAPER project never changes.
+- An automation lane that was shown in REAPER opens shown under its track here too (the `A` button is on).
 - Claude, through orOS Gate, can open a `.rpp` from an orOS Drive folder the same way, and tells you what came in differently.
 
 ## The Mixer
@@ -323,6 +324,13 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - `Spectral edit…` on the clip bar (or in the clip menu) shows the picked audio clip's sound as a picture: time across, pitch up, the low notes at the bottom, louder parts brighter.
 - Drag a rectangle around a sound you want to change (a cough, a chair, a hum, a whistle of feedback, one note too loud), choose the `Gain for the selection` (-60 dB takes it away, up to +12 dB brings it out) and press `Apply to the selection`. Only that part of the sound changes, with soft edges in time and pitch; the rest of the file stays exactly as it was. With the keyboard, the arrow keys set a frequency band over the whole clip.
 - Each edit is listed under the picture; `Remove` takes it back (Undo works too). The edits belong to the file's time, so they stay on their sound when you trim, slip, stretch or reverse the clip. Studio makes the edited copy in memory; your file on the disk does not change.
+
+## Performance meter and Freeze
+- `Performance` on the toolbar (or the action `Performance meter`) opens a small window beside the song, like REAPER's Performance Meter: the audio load of Studio's effects, the worst block against its time budget, dropouts, latency and memory, and a table of the tracks with their load. It measures only while it is open, and only while the song plays.
+- A browser times its audio in whole milliseconds, so the load is an average over many blocks and the worst block is shown in whole milliseconds. Dropouts come from the browser's own count where it has one; elsewhere they are an estimate.
+- `Freeze` (in the table, a track's ⋮ menu, or the action `Freeze or unfreeze the track`) renders the track through its whole chain (instrument, effects and their automation, take effects) to a lossless FLAC file in Studio's folder, and plays that instead: its effects rest and the computer does less. The fader, pan, sends and folder stay live. The file syncs like your other audio, so other devices play the track frozen too.
+- ❄ marks a frozen track. Change its effects or clips and it plays through its effects again, marked faded, until you freeze it again. `Unfreeze` brings the effects back in one click.
+- A folder, a track with a plugin of this computer (it has its own Freeze), and a track whose effects listen to another track (sidechain), or that another track listens to, cannot be frozen.
 
 ## Reference track
 - In `Loudness`, `Choose a reference…` keeps a finished song you like with this song (on the orOS disk). It is not a track: it never goes into an export, stems or a measurement.

@@ -94,6 +94,7 @@
       "ed.takeFx": "Clip effects", "ed.selN": "{n} clips selected", "ed.props": "Properties…", "ed.glue": "Glue", "ed.reverse": "Reverse", "ed.normalize": "Normalize",
       "ed.sec": "Editing", "ed.rk": "REAPER keys (R loop, Ctrl+R record, Ctrl+D duplicate)", "ed.xf": "Crossfade clips that overlap",
       "ac.btn": "Actions", "ac.title": "Actions and keys", "ac.hint": "Every command of Studio by name. Click one to run it; click its keys to give it other keys (press the new key, Delete for none, Escape to stop). Your keys stay on this device. Press ? on the song to open this list.", "ac.find": "Find an action", "ac.none": "No action has that name.", "ac.reset": "All keys as they came", "ac.resetDone": "Every key is back as it came.", "ac.press": "Press a key…", "ac.noKey": "no key", "ac.setKey": "Keys of {name}", "ac.defKey": "Key as it came", "ac.keySet": "{key} now runs {name}.", "ac.keyMoved": "{key} now runs {name} (it ran {was} before).", "ac.keyNone": "{name} has no key now.", "ac.space": "Space", "ac.g.tr": "Transport", "ac.g.ed": "Editing", "ac.g.cl": "Clip", "ac.g.tk": "Track", "ac.g.vw": "View", "ac.g.mc": "Macro", "ac.play": "Play or stop", "ac.start": "Go to the start", "ac.end": "Go to the end of the song", "ac.record": "Record", "ac.loop": "Loop on or off", "ac.metro": "Click on or off", "ac.marker": "Add a marker here", "ac.markNext": "Next marker or region", "ac.markPrev": "Previous marker or region", "ac.undo": "Undo", "ac.redo": "Redo", "ac.selAll": "Select every clip", "ac.copy": "Copy clips", "ac.cut": "Cut clips", "ac.paste": "Paste clips at the cursor", "ac.split": "Split at the cursor", "ac.splitRange": "Split at the time selection", "ac.dup": "Duplicate clips", "ac.del": "Delete", "ac.delAll": "Delete the time selection on every track", "ac.group": "Group clips", "ac.ungroup": "Ungroup clips", "ac.glue": "Glue clips", "ac.fadeIn": "Fade in to the cursor", "ac.fadeOut": "Fade out from the cursor", "ac.nudgeL": "Nudge clips left", "ac.nudgeR": "Nudge clips right", "ac.props": "Clip properties", "ac.menu": "Clip menu", "ac.cmute": "Mute clip", "ac.clock": "Lock clip", "ac.reverse": "Reverse", "ac.normalize": "Normalize", "ac.pitchUp": "Pitch up a semitone", "ac.pitchDown": "Pitch down a semitone", "ac.rateUp": "Playrate up a semitone", "ac.rateDown": "Playrate down a semitone", "ac.rateReset": "Playrate back to 1", "ac.roll": "Edit notes", "ac.desel": "Deselect", "ac.tSolo": "Solo the track", "ac.tMute": "Mute the track", "ac.tArm": "Arm the track for recording", "ac.tDup": "Duplicate the track", "ac.tNext": "Next track", "ac.tPrev": "Previous track", "ac.tNew": "New track", "ac.zoomIn": "Zoom in", "ac.zoomOut": "Zoom out", "ac.zoomSel": "Zoom to the selection", "ac.zoomFit": "Zoom to the whole song", "ac.snap": "Snap on or off", "ac.mixer": "Mixer", "ac.actions": "Actions and keys", "ac.copied": "{n} clips copied.", "ac.pasted": "{n} clips pasted.", "ac.empty": "Copy clips first (Ctrl+C).", "ac.noTrack": "Add a track first.", "ac.noFit": "No track here fits these clips.", "ac.muted": "Clip muted.", "ac.unmuted": "Clip heard again.", "ac.locked": "Clip locked.", "ac.unlocked": "Clip unlocked.", "ac.isLocked": "A locked clip stays as it is (Shift+L unlocks it).", "ac.isMuted": "muted", "ac.isLockedS": "locked", "ac.pitchNow": "Pitch {n}", "ac.rateNow": "Playrate {n}", "ac.audioOnly": "Only for audio clips.", "ac.on": "on", "ac.off": "off", "ac.copyOf": "{name} copy", "ac.tDupDone": "{name} duplicated.",
+      "fz.freeze": "Freeze", "fz.unfreeze": "Unfreeze", "fz.again": "Freeze again", "fz.busy": "Freezing {name}…", "fz.done": "Frozen: {name}. Its effects rest; Unfreeze brings them back.", "fz.undone": "{name} plays through its effects again.", "fz.fail": "The track could not be frozen. Nothing was changed.", "fz.changed": "The track changed while it was being frozen: freeze it again.", "fz.noDisk": "Freezing needs the orOS disk.", "fz.stale": "Changed since it was frozen: it plays through its effects. Freeze again?", "fz.badge": "Frozen", "fz.no.none": "Choose a track first.", "fz.no.folder": "A folder cannot be frozen: freeze the tracks inside it.", "fz.no.bridge": "This track plays a plugin through orOS Bridge: use the plugin's own Freeze.", "fz.no.nofx": "This track has no effects or instrument to freeze.", "fz.no.keyed": "This track's effects listen to another track (sidechain), so it cannot be frozen alone.", "fz.no.keys": "Another track's effects listen to this one (sidechain), so it cannot be frozen.", "fz.no.empty": "This track has nothing to play.", "ac.freeze": "Freeze or unfreeze the track", "ac.perf": "Performance meter", "pf.btn": "Performance", "pf.title": "Performance meter", "pf.hint": "How hard Studio's effects work while the song plays, like REAPER's Performance Meter. It measures only while this window is open. Freezing a heavy track (its ⋮ menu or the table) plays it from a file instead.", "pf.load": "Audio load (Studio's effects)", "pf.worst": "Worst block", "pf.drops": "Dropouts", "pf.lat": "Latency", "pf.mem": "Memory", "pf.audio": "audio data {n} MB", "pf.heap": "page {n} MB", "pf.reset": "Reset", "pf.track": "Track", "pf.share": "Load", "pf.est": "estimate", "pf.idle": "Play the song to measure.", "pf.ms": "{n} ms of {b} ms", "pf.noStats": "not measured by this browser",
       "rc.sec": "Recording", "rc.cin": "Count-in before recording", "rc.cin0": "Off", "rc.cin1": "1 bar", "rc.cin2": "2 bars", "rc.punch": "Punch: record only inside the time selection", "rc.hint": "Count-in: the click counts the bars in, then the song plays and records from the playhead; what you play during the count-in is not kept. Punch: with a time selection on the ruler and the loop off, only what lies inside it is kept, and recording stops at its end. With the loop on, every round becomes a take (audio and MIDI).", "rc.punchAt": "Punch: records {a} – {b}", "rc.counting": "Counting in, then recording", "rc.punchOn": "Punch on", "rc.punchOff": "Punch off", "ac.cin": "Count-in: off, 1 or 2 bars", "ac.punch": "Punch on or off", "sm.handle": "Stretch marker: drag to move, double-click to remove", "sm.dropped": "Stretch markers and envelopes removed: they do not apply backwards", "sm.none": "Select an audio clip under the playhead", "sm.added": "Stretch marker added", "sm.cleared": "Stretch markers cleared", "sm.removed": "Stretch marker removed", "sm.quant": "Warp to grid", "sm.quantDone": "{n} stretch markers on the grid", "ac.smAdd": "Add a stretch marker at the playhead", "ac.smClear": "Clear the stretch markers", "en.handle": "drag to move, double-click to remove", "en.showV": "Volume envelopes shown: Shift+click a clip to add a point", "en.showP": "Pitch envelopes shown: Shift+click a clip to add a point", "en.hide": "Envelopes hidden", "en.removed": "Envelope point removed", "en.cleared": "Envelope cleared", "en.scrubOn": "Scrub on", "en.scrubOff": "Scrub off", "en.btn": "Envelope", "en.btnV": "Envelope: volume", "en.btnP": "Envelope: pitch", "en.scrub": "Scrub: a drag on the ruler plays the sound under it (Shift+drag sets the loop range; Alt+drag always scrubs)", "ac.envVol": "Show the volume envelopes of the clips", "ac.envPitch": "Show the pitch envelopes of the clips", "ac.envClear": "Clear the shown envelope", "ac.scrub": "Scrub on or off", "rq.title": "Render queue", "rq.hint": "Add an export or stems to the queue from their dialogs, with the range and format they have now; Render all renders every job one after another, song by song, while you do something else. Mixes go to Files › Studio › Renders, stems to Studio › Stems. The queue stays on this device.", "rq.none": "The queue is empty.", "rq.add": "Add to the render queue", "rq.added": "Added to the render queue ({n} jobs)", "rq.full": "The render queue holds {n} jobs.", "rq.open": "Render queue ({n})…", "rq.remove": "Remove", "rq.clear": "Clear the queue", "rq.stop": "Stop after this job", "rq.go": "Render all", "rq.all": "whole song", "rq.loop": "loop", "rq.region": "region {n}", "rq.stems": "{n} stems", "rq.failed": "failed (its sounds may be missing)", "rq.busy": "Job {i} of {n}: {name}", "rq.done": "{n} jobs rendered.", "rq.doneBad": "{n} jobs rendered, {m} failed and stay in the queue.", "rq.stopped": "Stopped after {n} jobs.", "ac.renderQueue": "Render queue", "trm.props": "Track properties…", "trm.custom": "Exact colour…", "trm.exact": "Exact colour", "trm.shades": "Shades of its colour for the tracks inside", "trm.del": "Delete the track", "trm.noKids": "No tracks inside this folder.", "trm.shaded": "{n} tracks in shades of the folder's colour", "vw.btn": "Views", "vw.title": "Views", "vw.hint": "A view keeps the zoom, where the song is scrolled to, the open panels (keyboard, loops, mixer, effects) and the shown envelope, like REAPER's screensets. Save up to five and open one with a click or an action key (Actions › View 1 to 5). Views stay on this device.", "vw.save": "Save here", "vw.open": "Open", "vw.slot": "View {n}", "vw.name": "Name of view {n}", "vw.saved": "View {n} saved", "vw.empty": "View {n} is empty: save one first.", "vw.opened": "{name} opened", "ac.views": "Views", "ac.view1": "Open view 1", "ac.view2": "Open view 2", "ac.view3": "Open view 3", "ac.view4": "Open view 4", "ac.view5": "Open view 5", "ac.viewSave1": "Save view 1", "ac.viewSave2": "Save view 2", "ac.viewSave3": "Save view 3", "ac.viewSave4": "Save view 4", "ac.viewSave5": "Save view 5", "ac.tMenu": "Track menu", "spx.btn": "Spectral edit…", "spx.title": "Spectral edit", "spx.hint": "The clip's sound as a picture: time across, pitch up (low at the bottom). Drag a rectangle around a sound (a cough, a squeak, a hum, a too loud note), choose a gain and Apply: only that part turns down or up, with soft edges. Like REAPER's spectral edits.", "spx.cv": "The clip's spectrum; drag to select, or use the arrow keys to set a frequency band over the whole clip", "spx.gain": "Gain for the selection", "spx.add": "Apply to the selection", "spx.busy": "Working…", "spx.how": "Drag a rectangle over the picture.", "spx.band": "Band {lo} to {hi} Hz", "spx.zero": "Choose a gain other than 0 dB.", "spx.full": "A clip holds {n} spectral edits.", "spx.small": "The selection is too small.", "spx.done": "Spectral edit applied", "spx.item": "{a}–{b}, {lo}–{hi} Hz, {g} dB", "spx.none": "No spectral edits on this clip.", "ac.spectral": "Spectral edit",
       "ed.rip": "Ripple editing", "ed.ripOff": "Off", "ed.ripTrack": "This track", "ed.ripAll": "All tracks",
       "ed.keys": "Keys: S split (Shift+S at the time selection), G group, U ungroup, F fade in to the cursor, Shift+F fade out from it, N snap on or off, arrows nudge, Ctrl+click adds a clip, Ctrl+drag copies, Alt+drag slips the sound inside a clip, Delete with no clip removes the time selection, Ctrl+M the mixer, ? every action and its keys (you can change them).",
@@ -546,6 +547,7 @@
       "ed.takeFx": "Εφέ του clip", "ed.selN": "Επιλεγμένα clip: {n}", "ed.props": "Ιδιότητες…", "ed.glue": "Κόλλημα", "ed.reverse": "Ανάποδα", "ed.normalize": "Κανονικοποίηση",
       "ed.sec": "Επεξεργασία", "ed.rk": "Πλήκτρα του REAPER (R επανάληψη, Ctrl+R εγγραφή, Ctrl+D αντίγραφο)", "ed.xf": "Διασταυρούμενο σβήσιμο όταν τα clip επικαλύπτονται",
       "ac.btn": "Ενέργειες", "ac.title": "Ενέργειες και πλήκτρα", "ac.hint": "Όλες οι εντολές του Studio με το όνομά τους. Πάτα μία για να γίνει· πάτα τα πλήκτρα της για να της δώσεις άλλα (πάτα το νέο πλήκτρο, Delete για κανένα, Escape για ακύρωση). Τα πλήκτρα σου μένουν σε αυτή τη συσκευή. Πάτα ? πάνω στο τραγούδι για να ανοίξει η λίστα.", "ac.find": "Βρες μια ενέργεια", "ac.none": "Καμία ενέργεια δεν έχει αυτό το όνομα.", "ac.reset": "Όλα τα πλήκτρα όπως ήταν", "ac.resetDone": "Όλα τα πλήκτρα ξανά όπως ήταν.", "ac.press": "Πάτα ένα πλήκτρο…", "ac.noKey": "χωρίς πλήκτρο", "ac.setKey": "Πλήκτρα για: {name}", "ac.defKey": "Πλήκτρο όπως ήταν", "ac.keySet": "Το {key} κάνει τώρα: {name}.", "ac.keyMoved": "Το {key} κάνει τώρα: {name} (πριν έκανε: {was}).", "ac.keyNone": "Το «{name}» δεν έχει πια πλήκτρο.", "ac.space": "Κενό", "ac.g.tr": "Αναπαραγωγή", "ac.g.ed": "Επεξεργασία", "ac.g.cl": "Clip", "ac.g.tk": "Κανάλι", "ac.g.vw": "Προβολή", "ac.g.mc": "Μακροεντολή", "ac.play": "Αναπαραγωγή ή στοπ", "ac.start": "Στην αρχή", "ac.end": "Στο τέλος του τραγουδιού", "ac.record": "Ηχογράφηση", "ac.loop": "Επανάληψη ναι ή όχι", "ac.metro": "Μετρονόμος ναι ή όχι", "ac.marker": "Σημάδι εδώ", "ac.markNext": "Επόμενο σημάδι ή περιοχή", "ac.markPrev": "Προηγούμενο σημάδι ή περιοχή", "ac.undo": "Αναίρεση", "ac.redo": "Επανάληψη αλλαγής", "ac.selAll": "Επιλογή όλων των clip", "ac.copy": "Αντιγραφή clip", "ac.cut": "Αποκοπή clip", "ac.paste": "Επικόλληση clip στον κέρσορα", "ac.split": "Κόψιμο στον κέρσορα", "ac.splitRange": "Κόψιμο στην επιλογή χρόνου", "ac.dup": "Αντίγραφο των clip", "ac.del": "Διαγραφή", "ac.delAll": "Διαγραφή της επιλογής χρόνου σε όλα τα κανάλια", "ac.group": "Ομαδοποίηση clip", "ac.ungroup": "Κατάργηση ομάδας", "ac.glue": "Ένωση clip", "ac.fadeIn": "Fade in ως τον κέρσορα", "ac.fadeOut": "Fade out από τον κέρσορα", "ac.nudgeL": "Μετακίνηση αριστερά", "ac.nudgeR": "Μετακίνηση δεξιά", "ac.props": "Ιδιότητες του clip", "ac.menu": "Μενού του clip", "ac.cmute": "Σίγαση clip", "ac.clock": "Κλείδωμα clip", "ac.reverse": "Ανάποδα", "ac.normalize": "Κανονικοποίηση", "ac.pitchUp": "Τονικό ύψος +1 ημιτόνιο", "ac.pitchDown": "Τονικό ύψος −1 ημιτόνιο", "ac.rateUp": "Ταχύτητα +1 ημιτόνιο", "ac.rateDown": "Ταχύτητα −1 ημιτόνιο", "ac.rateReset": "Ταχύτητα ξανά 1", "ac.roll": "Επεξεργασία νοτών", "ac.desel": "Καμία επιλογή", "ac.tSolo": "Σόλο στο κανάλι", "ac.tMute": "Σίγαση καναλιού", "ac.tArm": "Κανάλι έτοιμο για ηχογράφηση", "ac.tDup": "Αντίγραφο του καναλιού", "ac.tNext": "Επόμενο κανάλι", "ac.tPrev": "Προηγούμενο κανάλι", "ac.tNew": "Νέο κανάλι", "ac.zoomIn": "Μεγέθυνση", "ac.zoomOut": "Σμίκρυνση", "ac.zoomSel": "Ζουμ στην επιλογή", "ac.zoomFit": "Ζουμ σε όλο το τραγούδι", "ac.snap": "Μαγνήτης ναι ή όχι", "ac.mixer": "Μίκτης", "ac.actions": "Ενέργειες και πλήκτρα", "ac.copied": "Αντιγράφηκαν {n} clip.", "ac.pasted": "Επικολλήθηκαν {n} clip.", "ac.empty": "Αντίγραψε πρώτα clip (Ctrl+C).", "ac.noTrack": "Πρόσθεσε πρώτα ένα κανάλι.", "ac.noFit": "Κανένα κανάλι εδώ δεν ταιριάζει σε αυτά τα clip.", "ac.muted": "Το clip σε σίγαση.", "ac.unmuted": "Το clip ακούγεται ξανά.", "ac.locked": "Το clip κλείδωσε.", "ac.unlocked": "Το clip ξεκλείδωσε.", "ac.isLocked": "Ένα κλειδωμένο clip μένει όπως είναι (Shift+L για ξεκλείδωμα).", "ac.isMuted": "σε σίγαση", "ac.isLockedS": "κλειδωμένο", "ac.pitchNow": "Τονικό ύψος {n}", "ac.rateNow": "Ταχύτητα {n}", "ac.audioOnly": "Μόνο για clip ήχου.", "ac.on": "ναι", "ac.off": "όχι", "ac.copyOf": "{name} αντίγραφο", "ac.tDupDone": "Έγινε αντίγραφο: {name}.",
+      "fz.freeze": "Πάγωμα", "fz.unfreeze": "Ξεπάγωμα", "fz.again": "Πάγωμα ξανά", "fz.busy": "Πάγωμα του {name}…", "fz.done": "Παγώθηκε: {name}. Τα εφέ του ξεκουράζονται· το Ξεπάγωμα τα επαναφέρει.", "fz.undone": "Το {name} παίζει ξανά μέσα από τα εφέ του.", "fz.fail": "Το κανάλι δεν μπόρεσε να παγώσει. Δεν άλλαξε τίποτα.", "fz.changed": "Το κανάλι άλλαξε όσο πάγωνε: πάγωσέ το ξανά.", "fz.noDisk": "Το πάγωμα χρειάζεται τον δίσκο του orOS.", "fz.stale": "Άλλαξε μετά το πάγωμα: παίζει μέσα από τα εφέ του. Να παγώσει ξανά;", "fz.badge": "Παγωμένο", "fz.no.none": "Διάλεξε πρώτα ένα κανάλι.", "fz.no.folder": "Ένας φάκελος δεν παγώνει: πάγωσε τα κανάλια μέσα του.", "fz.no.bridge": "Αυτό το κανάλι παίζει ένα plugin μέσω του orOS Bridge: χρησιμοποίησε το δικό του Πάγωμα.", "fz.no.nofx": "Αυτό το κανάλι δεν έχει εφέ ή όργανο να παγώσει.", "fz.no.keyed": "Τα εφέ αυτού του καναλιού ακούν ένα άλλο κανάλι (sidechain), οπότε δεν παγώνει μόνο του.", "fz.no.keys": "Τα εφέ ενός άλλου καναλιού ακούν αυτό (sidechain), οπότε δεν παγώνει.", "fz.no.empty": "Αυτό το κανάλι δεν έχει τίποτα να παίξει.", "ac.freeze": "Πάγωμα ή ξεπάγωμα του καναλιού", "ac.perf": "Μετρητής απόδοσης", "pf.btn": "Απόδοση", "pf.title": "Μετρητής απόδοσης", "pf.hint": "Πόσο κοπιάζουν τα εφέ του Studio όσο παίζει το τραγούδι, όπως ο Performance Meter του REAPER. Μετρά μόνο όσο είναι ανοιχτό αυτό το παράθυρο. Ένα βαρύ κανάλι που παγώνει (από το μενού ⋮ του ή τον πίνακα) παίζει από αρχείο.", "pf.load": "Φόρτος ήχου (εφέ του Studio)", "pf.worst": "Χειρότερο μπλοκ", "pf.drops": "Διακοπές ήχου", "pf.lat": "Καθυστέρηση", "pf.mem": "Μνήμη", "pf.audio": "δεδομένα ήχου {n} MB", "pf.heap": "σελίδα {n} MB", "pf.reset": "Μηδενισμός", "pf.track": "Κανάλι", "pf.share": "Φόρτος", "pf.est": "εκτίμηση", "pf.idle": "Παίξε το τραγούδι για να μετρήσει.", "pf.ms": "{n} ms από {b} ms", "pf.noStats": "δεν το μετρά αυτός ο browser",
       "rc.sec": "Ηχογράφηση", "rc.cin": "Μέτρημα πριν την ηχογράφηση", "rc.cin0": "Όχι", "rc.cin1": "1 μέτρο", "rc.cin2": "2 μέτρα", "rc.punch": "Punch: ηχογράφηση μόνο μέσα στην επιλογή χρόνου", "rc.hint": "Μέτρημα: ο μετρονόμος μετρά τα μέτρα και μετά το τραγούδι παίζει και ηχογραφεί από τον κέρσορα· ό,τι παίξεις στο μέτρημα δεν κρατιέται. Punch: με επιλογή χρόνου στον χάρακα και την επανάληψη κλειστή, κρατιέται μόνο ό,τι είναι μέσα της και η ηχογράφηση σταματά στο τέλος της. Με την επανάληψη ανοιχτή, κάθε γύρος γίνεται take (ήχος και MIDI).", "rc.punchAt": "Punch: ηχογραφεί {a} – {b}", "rc.counting": "Μέτρημα, μετά ηχογράφηση", "rc.punchOn": "Punch ναι", "rc.punchOff": "Punch όχι", "ac.cin": "Μέτρημα: όχι, 1 ή 2 μέτρα", "ac.punch": "Punch ναι ή όχι", "sm.handle": "Δείκτης stretch: σύρε για μετακίνηση, διπλό κλικ για αφαίρεση", "sm.dropped": "Οι δείκτες stretch και οι καμπύλες αφαιρέθηκαν: δεν ισχύουν ανάποδα", "sm.none": "Διάλεξε ένα κλιπ ήχου κάτω από τον κέρσορα", "sm.added": "Προστέθηκε δείκτης stretch", "sm.cleared": "Οι δείκτες stretch καθαρίστηκαν", "sm.removed": "Ο δείκτης stretch αφαιρέθηκε", "sm.quant": "Στρέβλωση στο πλέγμα", "sm.quantDone": "{n} δείκτες stretch στο πλέγμα", "ac.smAdd": "Δείκτης stretch στον κέρσορα", "ac.smClear": "Καθάρισμα δεικτών stretch", "en.handle": "σύρε για μετακίνηση, διπλό κλικ για αφαίρεση", "en.showV": "Φαίνονται οι καμπύλες έντασης: Shift+κλικ σε ένα clip προσθέτει σημείο", "en.showP": "Φαίνονται οι καμπύλες τόνου: Shift+κλικ σε ένα clip προσθέτει σημείο", "en.hide": "Οι καμπύλες κρύφτηκαν", "en.removed": "Το σημείο της καμπύλης αφαιρέθηκε", "en.cleared": "Η καμπύλη καθαρίστηκε", "en.scrubOn": "Scrub ναι", "en.scrubOff": "Scrub όχι", "en.btn": "Καμπύλη", "en.btnV": "Καμπύλη: ένταση", "en.btnP": "Καμπύλη: τόνος", "en.scrub": "Scrub: σύρσιμο στον χάρακα παίζει τον ήχο κάτω από αυτόν (Shift+σύρσιμο ορίζει την επανάληψη· Alt+σύρσιμο κάνει πάντα scrub)", "ac.envVol": "Εμφάνιση των καμπυλών έντασης των clips", "ac.envPitch": "Εμφάνιση των καμπυλών τόνου των clips", "ac.envClear": "Καθάρισμα της καμπύλης που φαίνεται", "ac.scrub": "Scrub ναι ή όχι", "rq.title": "Ουρά εξαγωγών", "rq.hint": "Πρόσθεσε μια εξαγωγή ή stems στην ουρά από τα παράθυρά τους, με το διάστημα και τη μορφή που έχουν τώρα· το Εξαγωγή όλων τα φτιάχνει ένα ένα, τραγούδι προς τραγούδι, ενώ κάνεις κάτι άλλο. Οι μίξεις πάνε στα Αρχεία › Studio › Renders, τα stems στο Studio › Stems. Η ουρά μένει σε αυτή τη συσκευή.", "rq.none": "Η ουρά είναι άδεια.", "rq.add": "Στην ουρά εξαγωγών", "rq.added": "Μπήκε στην ουρά εξαγωγών ({n} εργασίες)", "rq.full": "Η ουρά εξαγωγών χωράει {n} εργασίες.", "rq.open": "Ουρά εξαγωγών ({n})…", "rq.remove": "Αφαίρεση", "rq.clear": "Άδειασμα ουράς", "rq.stop": "Σταμάτημα μετά από αυτή", "rq.go": "Εξαγωγή όλων", "rq.all": "όλο το τραγούδι", "rq.loop": "loop", "rq.region": "περιοχή {n}", "rq.stems": "{n} stems", "rq.failed": "απέτυχε (ίσως λείπουν ήχοι του)", "rq.busy": "Εργασία {i} από {n}: {name}", "rq.done": "{n} εργασίες έγιναν.", "rq.doneBad": "{n} εργασίες έγιναν, {m} απέτυχαν και μένουν στην ουρά.", "rq.stopped": "Σταμάτησε μετά από {n} εργασίες.", "ac.renderQueue": "Ουρά εξαγωγών", "trm.props": "Ιδιότητες καναλιού…", "trm.custom": "Ακριβές χρώμα…", "trm.exact": "Ακριβές χρώμα", "trm.shades": "Αποχρώσεις του χρώματός του στα κανάλια μέσα", "trm.del": "Διαγραφή καναλιού", "trm.noKids": "Δεν υπάρχουν κανάλια μέσα σε αυτόν τον φάκελο.", "trm.shaded": "{n} κανάλια σε αποχρώσεις του χρώματος του φακέλου", "vw.btn": "Όψεις", "vw.title": "Όψεις", "vw.hint": "Μια όψη κρατά το ζουμ, το σημείο του τραγουδιού που φαίνεται, τα ανοιχτά πάνελ (πληκτρολόγιο, loops, μίκτη, εφέ) και την καμπύλη που φαίνεται, όπως τα screensets του REAPER. Αποθήκευσε έως πέντε και άνοιξε μία με ένα κλικ ή ένα πλήκτρο ενέργειας (Ενέργειες › Όψη 1 έως 5). Οι όψεις μένουν σε αυτή τη συσκευή.", "vw.save": "Αποθήκευση εδώ", "vw.open": "Άνοιγμα", "vw.slot": "Όψη {n}", "vw.name": "Όνομα της όψης {n}", "vw.saved": "Η όψη {n} αποθηκεύτηκε", "vw.empty": "Η όψη {n} είναι άδεια: αποθήκευσε πρώτα μία.", "vw.opened": "Άνοιξε: {name}", "ac.views": "Όψεις", "ac.view1": "Άνοιγμα όψης 1", "ac.view2": "Άνοιγμα όψης 2", "ac.view3": "Άνοιγμα όψης 3", "ac.view4": "Άνοιγμα όψης 4", "ac.view5": "Άνοιγμα όψης 5", "ac.viewSave1": "Αποθήκευση όψης 1", "ac.viewSave2": "Αποθήκευση όψης 2", "ac.viewSave3": "Αποθήκευση όψης 3", "ac.viewSave4": "Αποθήκευση όψης 4", "ac.viewSave5": "Αποθήκευση όψης 5", "ac.tMenu": "Μενού καναλιού", "spx.btn": "Φασματική επεξεργασία…", "spx.title": "Φασματική επεξεργασία", "spx.hint": "Ο ήχος του clip ως εικόνα: ο χρόνος οριζόντια, ο τόνος κάθετα (τα μπάσα κάτω). Σύρε ένα ορθογώνιο γύρω από έναν ήχο (βήχα, τρίξιμο, βουητό, μια νότα πολύ δυνατή), διάλεξε κέρδος και Εφαρμογή: μόνο εκείνο το κομμάτι χαμηλώνει ή δυναμώνει, με μαλακές άκρες. Όπως οι φασματικές επεξεργασίες του REAPER.", "spx.cv": "Το φάσμα του clip· σύρε για επιλογή ή χρησιμοποίησε τα βελάκια για μια ζώνη συχνοτήτων σε όλο το clip", "spx.gain": "Κέρδος για την επιλογή", "spx.add": "Εφαρμογή στην επιλογή", "spx.busy": "Επεξεργασία…", "spx.how": "Σύρε ένα ορθογώνιο πάνω στην εικόνα.", "spx.band": "Ζώνη {lo} έως {hi} Hz", "spx.zero": "Διάλεξε κέρδος διαφορετικό από 0 dB.", "spx.full": "Ένα clip χωράει {n} φασματικές επεξεργασίες.", "spx.small": "Η επιλογή είναι πολύ μικρή.", "spx.done": "Η φασματική επεξεργασία εφαρμόστηκε", "spx.item": "{a}–{b}, {lo}–{hi} Hz, {g} dB", "spx.none": "Δεν υπάρχουν φασματικές επεξεργασίες σε αυτό το clip.", "ac.spectral": "Φασματική επεξεργασία",
       "ed.rip": "Μετακίνηση των επόμενων (ripple)", "ed.ripOff": "Όχι", "ed.ripTrack": "Σε αυτό το κανάλι", "ed.ripAll": "Σε όλα τα κανάλια",
       "ed.keys": "Πλήκτρα: S κόψιμο (Shift+S στα άκρα του χρονικού διαστήματος), G ομάδα, U διάλυση ομάδας, F σβήσιμο αρχής ως τον δείκτη, Shift+F σβήσιμο τέλους από τον δείκτη, N κούμπωμα ναι ή όχι, βέλη μικρή μετακίνηση, Ctrl+κλικ προσθέτει clip, Ctrl+σύρσιμο αντιγράφει, Alt+σύρσιμο μετακινεί τον ήχο μέσα στο clip, Delete χωρίς clip σβήνει το χρονικό διάστημα, Ctrl+M η κονσόλα μίξης, ? όλες οι ενέργειες και τα πλήκτρα τους (μπορείς να τα αλλάξεις).",
@@ -1851,7 +1853,8 @@
       name.type = "button";
       name.appendChild(el("span", "dot"));
       name.appendChild(el("span", "h-label", tr.name || t("track.default", { n: "" })));
-      setLabel(name, (inst ? tr.name + " · " + t("mi.track", { inst: instName(tr) }) : tr.name) + (tr.bus === 1 ? " · " + t("track.folder") : ""));
+      if (tr.fz) { var fzt = el("span", "fz-tag" + (fzBufs[tr.fz.path] && !fzBuf(tr) ? " stale" : ""), "❄"); fzt.setAttribute("aria-hidden", "true"); name.appendChild(fzt); row.classList.add("frozen"); }   // FRZ-1
+      setLabel(name, (inst ? tr.name + " · " + t("mi.track", { inst: instName(tr) }) : tr.name) + (tr.bus === 1 ? " · " + t("track.folder") : "") + (tr.fz ? " · " + t(fzBufs[tr.fz.path] && !fzBuf(tr) ? "fz.stale" : "fz.badge") : ""));
       name.addEventListener("click", function () { selTrack = tr.id; renderRows(); });
       top.appendChild(name);
       var more = el("button", "icon-btn small h-more");
@@ -2901,6 +2904,7 @@
   // track runs only the effects after the slot; its clips and notes went
   // into the plugin already.
   function brFx(tr, offline, brOut) {
+    if (fzBuf(tr)) return [];                     // FRZ-1: frozen, its sound comes from the file
     var b = C.bridgeSlot(tr.fx);
     if (!b || !(offline ? brOut && brOut[tr.id] : BL && BL.active(tr.id))) return null;
     return tr.fx.slice(b.k + 1);
@@ -2908,7 +2912,7 @@
   function buildTracks(a, out, nodes, offline, extraFor, only, dry, brOut) {
     var trs = dry ? dryTracks() : tracks(), sr = a.sampleRate, lat = {}, rt = C.routing(trs);
     var aud = C.audibleIn(only ? trs.map(function (x) { return Object.assign({}, x, { solo: x.id === only, mute: x.id === only ? false : x.mute }); }) : trs, rt);
-    trs.forEach(function (tr) { lat[tr.id] = FX.isReady(a, [tr.fx]) ? FX.chainLatency(tr.fx, sr) : 0; });
+    trs.forEach(function (tr) { lat[tr.id] = !dry && fzBuf(tr) ? 0 : FX.isReady(a, [tr.fx]) ? FX.chainLatency(tr.fx, sr) : 0; });   // FRZ-1: the frozen sound has its delay cut already
     var pl = C.paths(trs, rt, lat), max = pl.max;
     // D0 folders: a track plays into its folder's input (the folder's
     // effects, fader and pan), a top track into `out`; so the nodes are
@@ -2931,7 +2935,7 @@
       // late: when the fader hears what was scheduled (the folders' chains come after it)
       nodes[tr.id] = { id: tr.id, gain: g, pan: pn, tap: tap, ag: ag, chain: chain, input: chain || tap, meter: meter, wd: wd,
                        out: pn || wd, shift: shift, late: (max - up) / sr, inst: instOf(tr), nx: !!(chain && nxOf(tr)), smp: smpOf(tr),
-                       sends: [], takes: {}, br: !!post };
+                       sends: [], takes: {}, br: !!post, fz: dry ? null : fzBuf(tr) };
     });
     trs.forEach(function (tr) {
       var n = nodes[tr.id], p = rt.par[tr.id];
@@ -3315,6 +3319,10 @@
       var pid3 = proj.id;                         // plays with the pitch moving until the stretched copies are made
       ensureStretch().then(function (made) { if (made && playing && !recording && proj && proj.id === pid3) replayIfPlaying(); });
     }
+    if (tracks().some(function (tr) { return tr.fz && !fzBufs[tr.fz.path]; })) {
+      var pid4 = proj.id;                         // FRZ-1: the chain plays until the frozen sound is read
+      ensureFrozen().then(function (made) { if (made && playing && !recording && proj && proj.id === pid4) replayIfPlaying(); });
+    }
     var smps = projSmps();
     if (!SND.isReady(smps)) {
       var pid2 = proj.id;                         // the built-in sound plays until the instrument is here
@@ -3356,6 +3364,13 @@
       schedAuto(a, trackNodes, p.loop.a, p.loop.b, last.end, false);
     }
     p.passes.forEach(function (ps) {
+      if (!ps.fzOn) {                                   // FRZ-1: a frozen track's sound for the whole pass
+        ps.fzOn = true;
+        Object.keys(trackNodes).forEach(function (id) {
+          var n = trackNodes[id], tr = n.fz && C.find(data, "tracks", id);
+          if (tr && tr.fz) schedFrozen(a, n, n.fz, tr.fz, ps.from, ps.to, ps.start + n.shift, p.sources);
+        });
+      }
       while (ps.pending.length && ps.start + (Math.max(ps.from, ps.pending[0].at) - ps.from) < horizon) {
         var c = ps.pending.shift(), n = trackNodes[c.t];
         if (n && !n.br) scheduleClip(a, c, ps.from, ps.to, ps.start + n.shift, n.input, p.sources, n.takes);
@@ -6523,6 +6538,134 @@
         return p;
       }).then(function (buf) { return [buf.getChannelData(0).subarray(skip), buf.getChannelData(1).subarray(skip)]; });
   }
+  // ---------- FRZ-1: a track frozen to audio (Chris 2026-12-07, synced FLAC) ----------
+  // The track's sound through its whole chain (instrument, effects, their
+  // automation, take effects), before its fader and pan, rendered once and
+  // played instead of the chain. The chain stays in the project; when the
+  // chain or the clips change after the freeze (sig), or the file cannot
+  // be read, the chain plays again: the sound is never a stale one.
+  var FZ_DIR = "/internal/Studio/frozen", FZ_TAIL = 10, fzBufs = {}, fzLoading = {};
+  function fzSig(tr) { return C.freezeSig(tr, clipsOf(tr.id), tmap()); }
+  function fzBuf(tr) {
+    if (!tr || !tr.fz) return null;
+    var b = fzBufs[tr.fz.path];
+    return b && b !== "err" && tr.fz.sig === fzSig(tr) ? b : null;
+  }
+  // the frozen files of the open project, decoded (once each) → true when one more is ready
+  function ensureFrozen() {
+    var fs = fsApi(), want = tracks().filter(function (tr) { return tr.fz && !fzBufs[tr.fz.path] && !fzLoading[tr.fz.path]; });
+    if (!fs || !want.length) return Promise.resolve(false);
+    var ctx = audio() || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 48000);
+    return Promise.all(want.map(function (tr) {
+      var p = tr.fz.path;
+      fzLoading[p] = 1;
+      return Promise.resolve(fs.readBlob(p)).then(function (b) {
+        if (!b) throw new Error("nofile");
+        return b.arrayBuffer();
+      }).then(function (ab) { return ctx.decodeAudioData(ab); }).then(function (buf) { fzBufs[p] = buf; delete fzLoading[p]; return true; },
+        function () { fzBufs[p] = "err"; delete fzLoading[p]; return false; });
+    })).then(function (r) { return r.some(Boolean); });
+  }
+  // plays a frozen track's sound over [from, to) of the song at `when` into n.input
+  function schedFrozen(a, n, buf, fz, from, to, when, sources) {
+    var off = from - fz.a, dur = Math.min(to, fz.b) - Math.max(from, fz.a);
+    if (dur <= 0) return;
+    var sn = a.createBufferSource();
+    sn.buffer = buf; sn.connect(n.input);
+    var at = when + Math.max(0, fz.a - from);
+    sn.start(Math.max(at, a.currentTime || 0), Math.max(0, off), dur);
+    if (sources) sources.push({ stop: function () { try { sn.stop(); } catch (e) {} }, disconnect: function () { try { sn.disconnect(); } catch (e) {} }, end: at + dur });
+  }
+  // the track alone through its whole chain over [0, end + tail) → [L, R], the tail's silence cut
+  function fzRender(tr, sr) {
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OAC) return Promise.reject(new Error("noaudio"));
+    var b = Math.min(C.MAX_SEC, songLen() + FZ_TAIL), len = Math.max(1, Math.ceil(b * sr));
+    var items = tr.fx, clips = clipsOf(tr.id), sp = smpOf(tr), oc = new OAC(2, len, sr);
+    var takes = clips.filter(function (c) { return !C.isMidi(c) && c.fx && c.fx.length; }).map(function (c) { return c.fx; });
+    return FX.preparePage([items].concat(takes)).then(function () { return ensureStretch(true); }).then(function () { return FX.ensure(oc, [items].concat(takes)); })
+      .then(function () { return sp ? SND.ensure(audio() || oc, [sp]) : null; }).then(function () {
+        var out = oc.createGain(), notes = withCc(passNotes(0, b), 0, b).filter(function (q) { return q.t === tr.id; });
+        out.connect(oc.destination);
+        var inst = FX.instrumentOf(items), ev = [];
+        if (inst) notes.forEach(function (q) { ev = ev.concat(noteMidi(q, 0, 0, 0)); });
+        var lat = FX.chainLatency(items, sr);
+        var chain = FX.insert(oc, "fz" + tr.id, items, out, true, tr.auto, { times: [Object.assign({ at: 0 }, transport(0))], midi: ev.length ? ev : null });
+        var input = chain || out, tk = {};
+        clips.forEach(function (c) {
+          if (C.isMidi(c) || !c.fx || !c.fx.length) return;
+          var kk = FX.insert(oc, "k" + c.id, c.fx, input, true, null, null);
+          if (kk) tk[c.id] = kk;
+        });
+        clips.forEach(function (c) { if (!C.isMidi(c) && !c.mu && c.at < b) scheduleClip(oc, c, 0, b, 0, input, null, tk); });
+        if (!inst) {
+          var n = { id: tr.id, nx: false, input: input, inst: instOf(tr), smp: sp };
+          notes.forEach(function (q) { scheduleNote(oc, q, 0, 0, n, null); });
+        }
+        var p = oc.startRendering();
+        if (!p || typeof p.then !== "function") p = new Promise(function (res) { oc.oncomplete = function (e) { res(e.renderedBuffer); }; });
+        return p.then(function (buf) { return { buf: buf, lat: lat }; });
+      }).then(function (r) {
+        var L = r.buf.getChannelData(0).subarray(r.lat), R = r.buf.getChannelData(1).subarray(r.lat), end = L.length, floor = Math.pow(10, -96 / 20);
+        var keep = Math.ceil(songLen() * sr);
+        while (end > keep && Math.abs(L[end - 1]) < floor && Math.abs(R[end - 1]) < floor) end--;
+        return [new Float32Array(L.subarray(0, end)), new Float32Array(R.subarray(0, end))];
+      });
+  }
+  var fzBusy = false;
+  function freezeTrack(tid) {
+    var tr = C.find(data, "tracks", tid);
+    if (!tr || fzBusy) return;
+    var why = C.freezeBlock(tracks(), tr, clipsOf(tid));
+    if (why) { showToast(t("fz.no." + why)); return; }
+    if (clipsOf(tid).some(function (c) { return !C.isMidi(c) && !buffers[c.s]; })) { showToast(t("toast.missing")); return; }
+    var fs = fsApi();
+    if (!fs || typeof fs.writeBlob !== "function") { showToast(t("fz.noDisk")); return; }
+    var sr = prefs.rate || 48000, pid = proj.id, sig = fzSig(tr), at = Date.now();     // at the export rate: an export plays it sample for sample
+    var path = FZ_DIR + "/" + pid + "/" + tid + "-" + at + ".flac";
+    fzBusy = true;
+    live(t("fz.busy", { name: trLabel(tr) }));
+    showToast(t("fz.busy", { name: trLabel(tr) }));
+    fzRender(tr, sr).then(function (chans) {
+      return flacLoad().then(function (F) {
+        return new Promise(function (ok, fail) {
+          var enc = new F.Encoder(chans, sr, 24, { title: trLabel(tr) });
+          (function step() { try { if (enc.step(16)) { ok(enc.bytes()); return; } } catch (e) { fail(e); return; } setTimeout(step, 0); })();
+        });
+      }).then(function (bytes) {
+        return Promise.resolve(fs.mkdir ? fs.mkdir(FZ_DIR + "/" + pid) : null).then(function () {
+          return fs.writeBlob(path, new Blob([bytes], { type: "audio/flac" }));
+        }).then(function () {
+          var b = (audio() || null), buf = b ? b.createBuffer(2, chans[0].length, sr) : null;
+          if (buf) { buf.getChannelData(0).set(chans[0]); buf.getChannelData(1).set(chans[1]); fzBufs[path] = buf; }
+          return chans[0].length / sr;
+        });
+      });
+    }).then(function (secs) {
+      fzBusy = false;
+      var now = C.find(data, "tracks", tid);
+      if (!now || !proj || proj.id !== pid || fzSig(now) !== sig) { showToast(t("fz.changed")); return; }
+      var old = now.fz;
+      setTrack(tid, { fz: { path: path, a: 0, b: secs, sig: sig, at: at } });
+      if (old && old.path !== path) fzForget(old.path);
+      showToast(t("fz.done", { name: trLabel(now) }));
+      replayIfPlaying();
+    }, function () { fzBusy = false; showToast(t("fz.fail")); });
+  }
+  function fzForget(path) {
+    delete fzBufs[path];
+    var fs = fsApi();
+    if (fs && typeof fs.rm === "function") { try { Promise.resolve(fs.rm(path)).catch(function () {}); } catch (e) { /* gone */ } }
+  }
+  function unfreezeTrack(tid) {
+    var tr = C.find(data, "tracks", tid);
+    if (!tr || !tr.fz) return;
+    var path = tr.fz.path;
+    setTrack(tid, { fz: undefined });
+    fzForget(path);
+    showToast(t("fz.undone", { name: trLabel(tr) }));
+    replayIfPlaying();
+  }
   // before play: the plugins open and the first moments rendered → true, or false (the slots are skipped)
   function blPrime(from, sr, to, loop) {
     return blLoad().then(function () { return blBridge(); }).then(function () {
@@ -6881,7 +7024,7 @@
       return dry ? null : blRender(r, rate, only).then(function (x) { brOut = x; });    // D8: your plugins, through orOS Bridge
     }).then(function () {
       var trs = dry ? dryTracks() : tracks(), lat = {};     // the slowest way to the master, folders included
-      trs.forEach(function (tr) { lat[tr.id] = FX.chainLatency(tr.fx, rate); });
+      trs.forEach(function (tr) { lat[tr.id] = !dry && fzBuf(tr) ? 0 : FX.chainLatency(tr.fx, rate); });
       skip = C.paths(trs, C.routing(trs), lat).max + (dry ? 0 : FX.chainLatency(proj.fx, rate));
       oc = new OAC(2, len + skip, rate);
       return FX.ensure(oc, chains);
@@ -6900,6 +7043,10 @@
       schedAuto(oc, nodes, r.a, r.b, 0, true);
       clips.forEach(function (c) { var n = nodes[c.t]; if (n && !n.br && !C.isMidi(c)) scheduleClip(oc, c, r.a, r.b, n.shift, n.input, null, n.takes); });
       notes.forEach(function (q) { var n = nodes[q.t]; if (n && !n.br && !n.nx) scheduleNote(oc, q, r.a, n.shift, n, null); });
+      Object.keys(nodes).forEach(function (id) {                     // FRZ-1: the frozen tracks' sound
+        var n = nodes[id], tr = n.fz && C.find(data, "tracks", id);
+        if (tr && tr.fz) schedFrozen(oc, n, n.fz, tr.fz, r.a, r.b, n.shift, null);
+      });
       Object.keys(brOut || {}).forEach(function (tid) {             // D8: what the plugin made, into the rest of the chain
         var n = nodes[tid], ch = brOut[tid];
         if (!n || !n.br || !ch || !ch[0].length) return;
@@ -7428,11 +7575,27 @@
         if (r.err) return r;
         r.report = out.report.map(function (x) { return { k: x.k, n: x.n, x: x.x, what: R.REPORT_EN[x.k] || x.k }; });
         r.counts = out.counts;
+        rppShowLanes(r.pid, out.shown);
         showToast(t("rpp.opened", { name: r.name, t: out.counts.tracks, c: out.counts.clips }) + (out.report.length ? " " + t("rpp.diff", { list: out.report.slice(0, 4).map(function (x) { return t("rpp.r." + x.k) + (x.n > 1 ? " (" + x.n + ")" : ""); }).join("; ") + (out.report.length > 4 ? "; …" : "") }) : ""));
         if (out.report.length) try { console.info("[orOS] studio: REAPER import\n" + rppReportText(out.report)); } catch (e) {}
         return r;
       });
     }, function () { busy(null); showToast(t("rpp.bad", { name: name })); return { err: "error" }; });
+  }
+  // Lanes REAPER showed (PARMENV VIS 1) open under their tracks: the
+  // package keeps the tracks' order and the slots' order, so the place
+  // finds the new ids (STUDIO-DAW chat-20261206-3).
+  function rppShowLanes(pid, shown) {
+    if (!pid || !shown || !shown.length) return;
+    var list = data.tracks.filter(function (x) { return x.p === pid; }).sort(function (a, b) { return a.ord - b.ord; });
+    shown.forEach(function (s) {
+      var tr = list[s.t], slot = tr && tr.fx && tr.fx[s.s];
+      if (!slot) return;
+      var k = C.fxLaneKey(slot.u, s.i);
+      if (!(tr.auto || []).some(function (l) { return l.k === k; })) return;
+      prefs.auto[tr.id] = true; prefs.autoSel[tr.id] = k;
+    });
+    savePrefs(); renderRows();
   }
   function importRppPath(path, title) {
     var fs = fsApi(), name = String(path || "").replace(/^.*\//, "");
@@ -9846,6 +10009,8 @@
       { id: "viewSave4", g: "vw", k: [], run: function () { viewSave(3); } },
       { id: "viewSave5", g: "vw", k: [], run: function () { viewSave(4); } },
       { id: "tMenu", g: "tk", k: [], when: hasTrack, run: function () { return trackMenuAtSel(); } },
+      { id: "freeze", g: "tk", k: [], when: hasTrack, run: function () { var tr = C.find(data, "tracks", selTrack); if (!tr) return false; if (tr.fz) unfreezeTrack(tr.id); else freezeTrack(tr.id); return true; } },
+      { id: "perf", g: "vw", k: [], run: function () { openPerf(); } },
       { id: "scrub", g: "tr", k: [], run: function () { prefs.scrub = !prefs.scrub; savePrefs(); if ($("scrub-in")) $("scrub-in").checked = prefs.scrub; live(t(prefs.scrub ? "en.scrubOn" : "en.scrubOff")); } },
       { id: "desel", g: "cl", k: ["Escape"], when: sel, run: function () { setSel([]); renderRows(); return false; } },
       { id: "tSolo", g: "tk", k: ["Ctrl+Shift+S"], when: hasTrack, run: function () { trackFlag("solo"); } },
@@ -10216,6 +10381,10 @@
     m.appendChild(sw);
     item(t("trm.custom"), "", function () { pickRgb(tid); });
     if (tr.bus === 1) item(t("trm.shades"), "", function () { folderShades(tid); });
+    if (tr.fz) {                                                           // FRZ-1
+      if (!fzBuf(tr) && fzBufs[tr.fz.path] !== undefined) item(t("fz.again"), "", function () { freezeTrack(tid); });
+      item(t("fz.unfreeze"), "", function () { unfreezeTrack(tid); });
+    } else if (!C.freezeBlock(tracks(), tr, clipsOf(tid))) item(t("fz.freeze"), "", function () { freezeTrack(tid); });
     item(t("trm.del"), "", function () { deleteTrack(tid); }, "danger");
     document.body.appendChild(m);
     placeMenu(m, x, y);
@@ -10410,6 +10579,101 @@
     return true;
   }
   function openViews() { renderViews(); showDlg("vw-dlg"); }
+  // ---------- PERF-1: the performance meter (like REAPER's) ----------
+  // While open, every live chain times its blocks (fxchain.worklet.js
+  // 1.4.0) and reports 4 times a second; the browser's playbackStats (or,
+  // without them, the audio clock's drift) counts the dropouts. Closed,
+  // nothing is measured.
+  var pf = null;
+  function openPerf() {
+    var d = $("pf-dlg");
+    if (!pf) {
+      pf = { keys: {}, timer: 0, drops0: null, drift: { n: 0, last: null } };
+      FX.perf(function (key, m) { if (pf) pf.keys[key] = { m: m, at: Date.now() }; });
+      pf.timer = setInterval(renderPerf, 250);
+    }
+    perfReset();
+    if (!d.open) { if (d.show) d.show(); else d.setAttribute("open", ""); }
+    renderPerf();
+  }
+  function closePerf() {
+    if (!pf) return;
+    clearInterval(pf.timer);
+    FX.perf(null);
+    pf = null;
+    var d = $("pf-dlg");
+    if (d.open) { if (d.close) d.close(); else d.removeAttribute("open"); }
+  }
+  function perfStats() { var a = actx, s = a && (a.playbackStats || a.playoutStats); return s && typeof s === "object" ? s : null; }
+  function perfReset() {
+    if (!pf) return;
+    pf.keys = {}; pf.worst = 0; pf.drift = { n: 0, last: null };
+    var s = perfStats();
+    pf.drops0 = s && typeof s.underrunEvents === "number" ? s.underrunEvents : null;
+  }
+  // the audio clock against the page's: a jump of 20 ms or more while playing counts as one dropout (an estimate)
+  function perfDrift() {
+    var a = actx, d = pf.drift;
+    if (!a || !playing || a.state !== "running") { d.last = null; return; }
+    var now = { c: a.currentTime, p: performance.now() / 1000 };
+    if (d.last && (now.p - d.last.p) - (now.c - d.last.c) > 0.02) d.n++;
+    d.last = now;
+  }
+  function audioBytes() {
+    var n = 0, seen = [];
+    var add = function (b) { if (b && b.length && seen.indexOf(b) < 0) { seen.push(b); n += b.length * b.numberOfChannels * 4; } };
+    Object.keys(buffers).forEach(function (k) { add(buffers[k]); });
+    Object.keys(stretched).forEach(function (k) { add(stretched[k] && stretched[k].buf); });
+    Object.keys(fzBufs).forEach(function (k) { if (fzBufs[k] !== "err") add(fzBufs[k]); });
+    return n;
+  }
+  function renderPerf() {
+    if (!pf) return;
+    perfDrift();
+    var now = Date.now(), per = {}, total = 0, worst = 0, budget = 128000 / ((actx && actx.sampleRate) || 48000);
+    Object.keys(pf.keys).forEach(function (k) {
+      var x = pf.keys[k];
+      if (now - x.at > 1500) return;                 // a chain that stopped playing
+      var m = x.m, load = m.n ? m.sum / (m.n * m.budget) * 100 : 0;
+      budget = m.budget;
+      var tid = k.charAt(0) === "k" ? (C.find(data, "clips", k.slice(1)) || {}).t || "" : k;   // take effects count for their track
+      per[tid] = per[tid] || { load: 0, max: 0 };
+      per[tid].load += load; per[tid].max = Math.max(per[tid].max, m.max);
+      total += load; worst = Math.max(worst, m.max);
+    });
+    pf.worst = Math.max(pf.worst || 0, worst);
+    var s = perfStats(), drops = s && typeof s.underrunEvents === "number" ? String(s.underrunEvents - (pf.drops0 || 0)) : pf.drift.n + " (" + t("pf.est") + ")";
+    var lat = actx ? Math.round(((actx.baseLatency || 0) + (actx.outputLatency || 0)) * 1000) + " ms" : "–";
+    var heap = performance.memory && performance.memory.usedJSHeapSize ? " · " + t("pf.heap", { n: Math.round(performance.memory.usedJSHeapSize / 1048576) }) : "";
+    var any = Object.keys(per).length > 0;
+    $("pf-load").textContent = any ? total.toFixed(1) + " %" : "–";
+    $("pf-bar").style.width = Math.min(100, total) + "%";
+    $("pf-bar").className = "pf-fill" + (total > 70 ? " hot" : total > 40 ? " warm" : "");
+    $("pf-worst").textContent = any || pf.worst ? t("pf.ms", { n: pf.worst, b: budget.toFixed(2) }) : "–";
+    $("pf-drops").textContent = drops;
+    $("pf-lat").textContent = lat;
+    $("pf-mem").textContent = t("pf.audio", { n: Math.round(audioBytes() / 1048576) }) + heap;
+    $("pf-idle").hidden = any;
+    var body = $("pf-rows");
+    while (body.firstChild) body.removeChild(body.firstChild);
+    tracks().forEach(function (tr) {
+      var x = per[tr.id], row = el("tr");
+      if (!x && !tr.fz) return;
+      row.appendChild(el("td", "pf-name", trLabel(tr)));
+      row.appendChild(el("td", "pf-num", x ? x.load.toFixed(1) + " %" : "–"));
+      var cell = el("td", "pf-act"), why = C.freezeBlock(tracks(), tr, clipsOf(tr.id));
+      if (tr.fz || !why) {
+        var b = el("button", "chip small", t(tr.fz ? "fz.unfreeze" : "fz.freeze"));
+        b.type = "button";
+        b.setAttribute("aria-label", t(tr.fz ? "fz.unfreeze" : "fz.freeze") + " " + trLabel(tr));
+        b.addEventListener("click", function () { if (tr.fz) unfreezeTrack(tr.id); else freezeTrack(tr.id); });
+        cell.appendChild(b);
+      }
+      if (tr.fz) cell.appendChild(el("span", "pf-badge", t(fzBuf(tr) ? "fz.badge" : "fz.stale")));
+      row.appendChild(cell);
+      body.appendChild(row);
+    });
+  }
   function renderViews() {
     var ul = $("vw-list");
     while (ul.firstChild) ul.removeChild(ul.firstChild);
@@ -10540,6 +10804,10 @@
     $("view").addEventListener("scroll", function () { closeClipMenu(); }, { passive: true });
     $("cmu-btn").addEventListener("click", function () { flagSel("mu"); });
     $("vw-btn").addEventListener("click", openViews);                                    // R7
+    $("pf-btn").addEventListener("click", openPerf);                                     // PERF-1
+    $("pf-close").addEventListener("click", closePerf);
+    $("pf-reset").addEventListener("click", perfReset);
+    $("pf-dlg").addEventListener("close", closePerf);
     $("vw-close").addEventListener("click", function () { hideDlg("vw-dlg"); });
     $("track-rgb").addEventListener("change", function () {
       var v = $("track-rgb").value;

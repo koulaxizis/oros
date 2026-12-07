@@ -145,7 +145,7 @@ test("Studio: the slot's parallel button and key follower, strings and help", ()
   assert.match(fx, /key: x\.sc && \(hasKey\(x\.id\) \|\| sl\) \? \+\+n : 0/);
   assert.match(fx, /return C\.groupLatency\(items \|\| \[\], canPar, function \(x\) \{ return known\(x\) \? latencyOf\(x, sr\) : 0; \}\);/);
   assert.match(fx, /if \(x\.pl\) n\.pl = x\.pl;/, "update keeps pl and km");
-  assert.match(read("studio/fxchain.worklet.js"), /"studio-fx-chain" \(v1\.3\.0\)/);
+  assert.match(read("studio/fxchain.worklet.js"), /"studio-fx-chain" \(v1\.[3-9]\.0\)/);
   assert.match(read("studio/studio.css"), /\.fx-slot\.par \{/);
   const js = read("studio/studio.js"), de = read("i18n/de/studio.js");
   (fx.match(/t\("fx\.(par|km)[a-zA-Z]*"/g) || []).map((x) => x.slice(3, -1)).forEach((k) => {
