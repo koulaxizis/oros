@@ -96,6 +96,7 @@ const RPP = `<REAPER_PROJECT 0.1 "7.86/win64" 1796376583 0
       ${clap("dj_filter", "DJ Filter", [["filter", 0]])}
       <PARMENV 0:0 -100 100 0 "Filter / DJ Filter"
         ACT 1 -1
+        VIS 1 1 1
         PT 0 0 0
         PT 5 -60 0
       >
@@ -157,6 +158,9 @@ test("a REAPER project becomes a package with everything Studio has", () => {
   assert.deepEqual(by.Verb.fx.map((x) => x.id), ["dj_filter", "warped_delay"], "warped-delay's CLAP id; ReaEQ is not ours");
   assert.equal(by.Verb.auto[0].k, C.fxLaneKey(by.Verb.fx[0].u, 1));
   assert.deepEqual(by.Verb.auto[0].p, [[0, 0], [5, -60]]);
+  assert.equal(by.Verb.auto[0]._vis, undefined, "VIS is not kept in the lane");
+  const vi = c.tracks.indexOf(by.Verb);
+  assert.deepEqual(out.shown, [{ t: vi, s: 0, i: 1 }], "a lane REAPER showed: track place, slot place, slider");
   // frozen track: live, with the instrument first, and the frozen audio muted below
   assert.deepEqual(by.Bass.fx.map((x) => x.id), ["bass", "bass_presence"]);
   assert.equal(by["Bass (frozen)"].mute, true);
@@ -222,4 +226,11 @@ test("Signalsmith Stretch is vendored with its licence and credited; .rpp reads 
   assert.match(read("assistant/claudefiles.js"), /rpp: 1 \};/);
   const K = read("studio/commands.js");
   assert.match(K, /\\\.\(\?:orosstudio\|rpp\)\$\/i/);
+});
+
+test("Studio opens the lanes REAPER showed (VIS 1)", () => {
+  const js = fs.readFileSync(path.join(__dirname, "..", "studio/studio.js"), "utf8");
+  assert.match(js, /rppShowLanes\(r\.pid, out\.shown\);/);
+  assert.match(js, /prefs\.auto\[tr\.id\] = true; prefs\.autoSel\[tr\.id\] = k;/);
+  assert.equal(R.VERSION, "1.1.0");
 });

@@ -306,7 +306,7 @@
         processorOptions: { chain: list, auto: auto, midi: extra && extra.midi || null, times: extra && extra.times || null }
       });
       ch.pdc = 0; ch.waiting = {}; ch.req = 0;
-      ch.onpdc = null; ch.onerror = null; ch.onmissing = null; ch.onsliders = null;
+      ch.onpdc = null; ch.onerror = null; ch.onmissing = null; ch.onsliders = null; ch.onperf = null;
       ch.node.port.onmessage = function (e) {
         var m = e.data || {};
         if (m.type === "pdc") { ch.pdc = m.samples; if (ch.onpdc) ch.onpdc(m.samples); }
@@ -314,10 +314,27 @@
         else if (m.type === "error") { if (ch.onerror) ch.onerror(m); }
         else if (m.type === "missing") { if (ch.onmissing) ch.onmissing(m); }
         else if (m.type === "sliders") { if (ch.onsliders) ch.onsliders(m); }
+        else if (m.type === "perf") { if (ch.onperf) ch.onperf(m); }
       };
       return ch;
     }
     var KEY_INPUTS = 8;
+    // PERF-1: while the meter is open every live chain times its blocks and
+    // reports to perfCb(key, { n, sum, max, over, budget }); closed, nothing runs
+    var perfCb = null;
+    function perfWire(key, rec) {
+      if (!perfCb) return;
+      rec.chain.onperf = function (m) { if (perfCb) perfCb(key, m); };
+      try { rec.chain.node.port.postMessage({ type: "perf", on: true }); } catch (e) { /* gone */ }
+    }
+    function perf(cb) {
+      perfCb = typeof cb === "function" ? cb : null;
+      Object.keys(live).forEach(function (k) {
+        var rec = live[k];
+        if (perfCb) perfWire(k, rec);
+        else { rec.chain.onperf = null; try { rec.chain.node.port.postMessage({ type: "perf", on: false }); } catch (e) { /* gone */ } }
+      });
+    }
     function sendFiles(chain, items) {
       active(items).forEach(function (x) {
         var FX = fxMeta(x.id);
@@ -356,7 +373,7 @@
         ch.onerror = function (m) { host.showToast(t("fx.failed", { name: nameOf(m.id) })); };
         if (!offline) ch.onsliders = function (m) { fromAudio(key, m.uid, m.v, ch); };
         rec = { chain: ch, ctx: ctx, files: "" };
-        if (!offline) live[key] = rec;
+        if (!offline) { live[key] = rec; perfWire(key, rec); }
       } else {
         rec.chain.setChain(chainList(items));
       }
@@ -1135,7 +1152,7 @@
     return {
       wire: wire, open: open, render: render, loadCatalog: loadCatalog, keepOffline: keepOffline,
       ensure: ensure, preparePage: preparePage, isReady: isReady, insert: insert, setTime: setTime, disconnect: disconnect, prune: prune,
-      chainLatency: chainLatency, active: active, nameOf: nameOf, isOpen: function () { return !!openKey; },
+      chainLatency: chainLatency, active: active, nameOf: nameOf, isOpen: function () { return !!openKey; }, perf: perf,
       setTimeAt: setTimeAt, midi: midi, preview: preview, previewMidi: previewMidi, dropPreview: dropPreview,
       instruments: function () { return instCat; }, isInstrument: isInstrument, instrumentOf: instrumentOf, withInstrument: withInstrument,
       isMidiFx: isMidiFx, movable: movable, cats: cats, addTo: addTo, maxOf: maxOf,

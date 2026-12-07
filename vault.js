@@ -244,6 +244,9 @@
   // VD-DIR: the same for folders (synced ones and the ones there now).
   function touchTree(path) {
     if (typeof path !== "string" || !path || ownWrites[path]) return Promise.resolve(0);
+    // SY-ROOM: the synced files under the path come from the local
+    // manifest, so it must be read first.
+    if (!lmIdb && !odLS) return odLoad().then(function () { return touchTree(path); });
     var known = [], pre = path + "/", lm = getLocalManifest();
     Object.keys(lm.files).forEach(function (p) {
       if (p === path || p.indexOf(pre) === 0) known.push(p);
@@ -264,7 +267,8 @@
   // ---------- Local manifest cache + rev ----------
   function emptyManifest() { return { ver: 1, files: {} }; }
   function getLocalManifest() {
-    var m = readJson(LM_KEY);
+    var m = null;
+    try { var raw = lmRaw(); m = raw ? JSON.parse(raw) : null; } catch (e) { m = null; }
     if (!(m && m.files && typeof m.files === "object")) m = emptyManifest();
     m.dirs = dirsClean(m.dirs) || {};
     return m;
@@ -327,10 +331,76 @@
     Object.keys(m || {}).forEach(function (k) { if (!MANIFEST_OWN[k]) more[k] = m[k]; });
     return more;
   }
-  function setLocalManifest(m) { writeJson(LM_KEY, m); }
+  // SY-ROOM (2026-12-07): the local manifest lives in memory and in
+  // IndexedDB (the cloud-only list's database, key "lm"), not in
+  // localStorage. On Chris's PC it was 499 K of the 5.24 M characters
+  // every orOS app shares (R30); with the store full the write was
+  // refused without a word and the base of what this device applied
+  // went stale (files deleted elsewhere could come back). The record
+  // is { id, t (JSON text), rev }: `id` is also in localStorage
+  // (LMID_KEY), so whatever clears this device's vault keys (another
+  // cloud, sign-out, a factory reset) also makes the record count for
+  // nothing; a record whose rev is not the saved one forgets the rev,
+  // so the next sync reads the manifest again (applying is idempotent).
+  // A manifest still in localStorage (an older version wrote it) wins
+  // and moves; the key is removed only after IndexedDB took it. Where
+  // IndexedDB cannot be opened, localStorage is used as before.
+  var LMID_KEY = "oros-vault-lm-id";
+  var lmText = null, lmHave = false, lmId = null, lmIdb = false, lmPending = false, lmFailed = false;
+  function lmIdNow() { try { return localStorage.getItem(LMID_KEY); } catch (e) { return null; } }
+  function lmRaw() {
+    // The vault keys were cleared since the record was read: it is gone.
+    if (lmIdb && lmHave && lmIdNow() !== lmId) { lmHave = false; lmText = null; }
+    if (lmHave) return lmText;
+    try { return localStorage.getItem(LM_KEY); } catch (e) { return null; }
+  }
+  function lmWrite() {
+    lmPending = false;
+    if (!lmIdb) return Promise.resolve(false);
+    if (!lmId || lmIdNow() !== lmId) {
+      lmId = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+      try { localStorage.setItem(LMID_KEY, lmId); } catch (e) { lmId = null; }
+    }
+    if (!lmId) {                                   // not even the id fits: keep the old place
+      if (lmHave) { try { localStorage.setItem(LM_KEY, lmText); lmFailed = false; } catch (e) { lmFailed = true; } }
+      return Promise.resolve(false);
+    }
+    var rec = lmHave ? { id: lmId, t: lmText, rev: getRev() } : null;
+    return odDb().then(function (db) {
+      return new Promise(function (ok) {
+        try {
+          var tx = db.transaction("od", "readwrite");
+          tx.objectStore("od").put(rec, "lm");
+          tx.oncomplete = function () { ok(true); };
+          tx.onerror = tx.onabort = function () { ok(false); };
+        } catch (e) { ok(false); }
+      });
+    }, function () { return false; }).then(function (done) {
+      lmFailed = !done;
+      if (done) { try { localStorage.removeItem(LM_KEY); } catch (e) {} }
+      return done;
+    });
+  }
+  function lmSave() {
+    if (!lmIdb || lmPending) return;
+    lmPending = true;
+    Promise.resolve().then(lmWrite);               // several changes in one turn: one write
+  }
+  function setLocalManifest(m) {
+    lmText = JSON.stringify(m);
+    lmHave = true;
+    if (lmIdb) { lmSave(); return; }
+    if (!odReady || odLS) {                        // the old place (before the load, or no IndexedDB)
+      try { localStorage.setItem(LM_KEY, lmText); lmFailed = false; } catch (e) { lmFailed = true; }
+      // Read back from localStorage as before (another cloud, a sign-out
+      // clear it there); only a refused write stays in memory.
+      if (!lmFailed && odLS) { lmHave = false; lmText = null; }
+    }
+  }
   function setRev(r) {
     if (r) localStorage.setItem(REV_KEY, r);
     else localStorage.removeItem(REV_KEY);
+    if (lmIdb && lmHave) lmSave();
   }
   function getRev() { return localStorage.getItem(REV_KEY) || null; }
 
@@ -361,16 +431,48 @@
     odDbP.then(function (db) { try { db.onclose = function () { odDbP = null; }; db.onversionchange = function () { try { db.close(); } catch (e) {} odDbP = null; }; } catch (e) {} }, function () { odDbP = null; });
     return odDbP;
   }
+  // SY-ROOM: the local manifest once the database is read. A change
+  // made before (lmHave) or a copy an older version left in
+  // localStorage wins; otherwise the record, if it is this device's.
+  function lmAdopt(rec) {
+    lmIdb = true;
+    if (!lmHave) {
+      var ls = null;
+      try { ls = localStorage.getItem(LM_KEY); } catch (e) { ls = null; }
+      if (ls) { lmText = ls; lmHave = true; }
+      else if (rec && typeof rec === "object" && typeof rec.t === "string" && rec.id && rec.id === lmIdNow()) {
+        lmText = rec.t; lmHave = true; lmId = rec.id;
+        var rv = null;
+        try { rv = localStorage.getItem(REV_KEY); } catch (e) { rv = null; }
+        if ((rec.rev || null) !== rv) { try { localStorage.removeItem(REV_KEY); } catch (e) {} }
+        return;                                    // nothing new to write
+      }
+    }
+    lmId = lmIdNow();
+    if (lmHave) lmSave();
+  }
+  // No IndexedDB: a change made before the load goes to localStorage.
+  function lmToLS() {
+    lmIdb = false;
+    if (lmHave) {
+      try { localStorage.setItem(LM_KEY, lmText); lmHave = false; lmText = null; lmFailed = false; } catch (e) { lmFailed = true; }
+    }
+  }
   function odLoad() {
     if (odReady) return odReady;
     var ls = odShape(readJson(OD_KEY));
-    if (!odIdb()) { odLS = true; if (!odSet) odMem = ls || {}; odReady = Promise.resolve(); return odReady; }
+    if (!odIdb()) { odLS = true; if (!odSet) odMem = ls || {}; lmToLS(); odReady = Promise.resolve(); return odReady; }
     odReady = odDb().then(function (db) {
       return new Promise(function (ok) {
         try {
-          var g = db.transaction("od", "readonly").objectStore("od").get("m");
-          g.onsuccess = function () { ok({ v: odShape(g.result) }); };
-          g.onerror = function () { ok(null); };
+          var st = db.transaction("od", "readonly").objectStore("od");
+          var g = st.get("m"), got = {}, left = 2;
+          function done() { if (--left === 0) ok(got.bad ? null : got); }
+          g.onsuccess = function () { got.v = odShape(g.result); done(); };
+          g.onerror = function () { got.bad = true; done(); };
+          var l = st.get("lm");                    // SY-ROOM: the local manifest
+          l.onsuccess = function () { got.lm = l.result; done(); };
+          l.onerror = function () { got.bad = true; done(); };
         } catch (e) { ok(null); }
       });
     }).then(function (got) {
@@ -387,7 +489,8 @@
       }
       odSave(0);
       try { localStorage.removeItem(OD_KEY); } catch (e) {}
-    }).catch(function () { odLS = true; if (!odSet) odMem = ls || {}; });
+      lmAdopt(got.lm);
+    }).catch(function () { odLS = true; if (!odSet) odMem = ls || {}; lmToLS(); });
     return odReady;
   }
   function odWrite() {
@@ -1181,7 +1284,7 @@
   // change the local manifest that a running sync holds in memory).
   var odChain = Promise.resolve();
   function betweenSyncs(fn) {
-    var run = odChain.then(function wait() {
+    var run = odChain.then(function () { return odLoad(); }).then(function wait() {
       return syncInFlight ? idle.then(wait) : fn();
     });
     odChain = run.catch(function () {});
@@ -1326,11 +1429,12 @@
     var tries = 0;
 
     function attempt() {
-      var lm = getLocalManifest();
+      var lm = null;
       var cloud = null;                             // what THIS attempt pulled
       // The disk must answer first: an unavailable disk (EIO) reads
       // like "every file is missing" — never sync against that.
-      return odLoad().then(function () { return fsReady(); })
+      // SY-ROOM: the local manifest is read once the database is.
+      return odLoad().then(function () { lm = getLocalManifest(); return fsReady(); })
         .then(seedOnce)
         .then(seedDirsOnce)
         .then(function () { return fetchCloudManifest(lm); })

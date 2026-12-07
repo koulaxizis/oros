@@ -8,8 +8,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Studio · orOS</title>
 
-  <link rel="stylesheet" href="../fonts.css?v=9.96.02">
-  <link rel="stylesheet" href="studio.css?v=9.96.02">
+  <link rel="stylesheet" href="../fonts.css?v=9.97.00">
+  <link rel="stylesheet" href="studio.css?v=9.97.00">
 
 </head>
 <body>
@@ -58,6 +58,7 @@
       <button type="button" id="mc-btn" class="chip" aria-haspopup="dialog" data-i18n="mc.btn">Macros</button>
       <button type="button" id="act-btn" class="chip" aria-haspopup="dialog" data-i18n="ac.btn">Actions</button>
       <button type="button" id="vw-btn" class="chip" aria-haspopup="dialog" data-i18n="vw.btn">Views</button>
+      <button type="button" id="pf-btn" class="chip" aria-haspopup="dialog" data-i18n="pf.btn">Performance</button>
       <button type="button" id="ab-btn" class="chip" aria-pressed="false" data-i18n="rf.ab" hidden>A/B ref</button>
       <label class="tp-field"><span class="tp-lbl" data-i18n="snap.lbl">Snap</span>
         <select id="snap-in"></select></label>
@@ -927,6 +928,25 @@
   </dialog>
   <input type="color" id="track-rgb-any" class="rgb-any" tabindex="-1" aria-hidden="true">
 
+  <!-- The performance meter: measures only while open, beside the song (PERF-1) -->
+  <dialog id="pf-dlg" class="pf-dlg" aria-labelledby="pf-h">
+    <h2 id="pf-h" data-i18n="pf.title">Performance meter</h2>
+    <p class="hint small" data-i18n="pf.hint"></p>
+    <dl class="pf-stats">
+      <dt data-i18n="pf.load">Audio load</dt><dd><span id="pf-load">–</span><span class="pf-track"><span id="pf-bar" class="pf-fill"></span></span></dd>
+      <dt data-i18n="pf.worst">Worst block</dt><dd id="pf-worst">–</dd>
+      <dt data-i18n="pf.drops">Dropouts</dt><dd id="pf-drops">–</dd>
+      <dt data-i18n="pf.lat">Latency</dt><dd id="pf-lat">–</dd>
+      <dt data-i18n="pf.mem">Memory</dt><dd id="pf-mem">–</dd>
+    </dl>
+    <p id="pf-idle" class="hint small" data-i18n="pf.idle">Play the song to measure.</p>
+    <table class="pf-table"><thead><tr><th scope="col" data-i18n="pf.track">Track</th><th scope="col" data-i18n="pf.share">Load</th><th scope="col"><span class="sr-only" data-i18n="fz.freeze">Freeze</span></th></tr></thead><tbody id="pf-rows"></tbody></table>
+    <div class="dlg-actions">
+      <button type="button" id="pf-reset" class="chip" data-i18n="pf.reset">Reset</button>
+      <button type="button" id="pf-close" class="chip primary" data-i18n="btn.close">Close</button>
+    </div>
+  </dialog>
+
   <!-- The render queue: jobs kept on this device, rendered one after another (STUDIO-DAW R6) -->
   <dialog id="rq-dlg" aria-labelledby="rq-h">
     <h2 id="rq-h" data-i18n="rq.title">Render queue</h2>
@@ -1490,34 +1510,34 @@
   </dialog>
 
   <!-- effects runtime (NULL JSFX) and the Effects dialog; before core.js -->
-  <script src="../i18n.js?v=9.96.02" data-app="studio"></script>
-  <script src="nullfx/runtime/eel-rt.js?v=9.96.02"></script>
-  <script src="nullfx/runtime/null-fx.js?v=9.96.02"></script>
-  <script src="nullfx/runtime/null-gfx.js?v=9.96.02"></script>
-  <script src="nullfx/runtime/null-node.js?v=9.96.02"></script>
-  <script src="../qr/qr-encode.js?v=9.96.02"></script>
-  <script src="remote.js?v=9.96.02"></script>
-  <script src="fx.js?v=9.96.02"></script>
-  <script src="encode.js?v=9.96.02"></script>
-  <script src="meter.js?v=9.96.02"></script>
-  <script src="podcast.js?v=9.96.02"></script>
-  <script src="ghpages.js?v=9.96.02"></script>
-  <script src="podcastui.js?v=9.96.02"></script>
-  <script src="midi.js?v=9.96.02"></script>
-  <script src="sfz.js?v=9.96.02"></script>
-  <script src="sounds.js?v=9.96.02"></script>
-  <script src="notes.js?v=9.96.02"></script>
-  <script src="loops.js?v=9.96.02"></script>
-  <script src="roll.js?v=9.96.02"></script>
+  <script src="../i18n.js?v=9.97.00" data-app="studio"></script>
+  <script src="nullfx/runtime/eel-rt.js?v=9.97.00"></script>
+  <script src="nullfx/runtime/null-fx.js?v=9.97.00"></script>
+  <script src="nullfx/runtime/null-gfx.js?v=9.97.00"></script>
+  <script src="nullfx/runtime/null-node.js?v=9.97.00"></script>
+  <script src="../qr/qr-encode.js?v=9.97.00"></script>
+  <script src="remote.js?v=9.97.00"></script>
+  <script src="fx.js?v=9.97.00"></script>
+  <script src="encode.js?v=9.97.00"></script>
+  <script src="meter.js?v=9.97.00"></script>
+  <script src="podcast.js?v=9.97.00"></script>
+  <script src="ghpages.js?v=9.97.00"></script>
+  <script src="podcastui.js?v=9.97.00"></script>
+  <script src="midi.js?v=9.97.00"></script>
+  <script src="sfz.js?v=9.97.00"></script>
+  <script src="sounds.js?v=9.97.00"></script>
+  <script src="notes.js?v=9.97.00"></script>
+  <script src="loops.js?v=9.97.00"></script>
+  <script src="roll.js?v=9.97.00"></script>
 
   <div id="live" class="sr-only" aria-live="polite"></div>
   <div id="toast" role="status"></div>
 
-  <script src="core.js?v=9.96.02"></script>
-  <script src="../bundle.js?v=9.96.02"></script>
-  <script src="package.js?v=9.96.02"></script>
-  <script src="studio.js?v=9.96.02"></script>
+  <script src="core.js?v=9.97.00"></script>
+  <script src="../bundle.js?v=9.97.00"></script>
+  <script src="package.js?v=9.97.00"></script>
+  <script src="studio.js?v=9.97.00"></script>
 
-  <script src="../pickers.js?v=9.96.02" defer></script>
+  <script src="../pickers.js?v=9.97.00" defer></script>
 </body>
 </html>

@@ -1254,3 +1254,22 @@ dialog .tm-item .ar-row select.ar-move { width: auto; flex: 1 1 140px; min-width
 .clip .c-ev { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #8ff0a4; border: 1px solid #1b1a18; cursor: move; z-index: 4; touch-action: none; }
 .clip .c-ev.p { background: #99c1f1; }
 .clip.lk .c-ev { pointer-events: none; }
+
+/* PERF-1: the performance meter, beside the song (not modal) */
+.pf-dlg { position: fixed; inset: auto 12px 12px auto; margin: 0; width: min(420px, calc(100vw - 24px)); max-height: min(80vh, 640px); overflow: auto; z-index: 60; }
+.pf-stats { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 8px 0; }
+.pf-stats dt { color: var(--muted); }
+.pf-stats dd { margin: 0; display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+.pf-track { flex: 1; height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; min-width: 40px; }
+.pf-fill { display: block; height: 100%; width: 0; background: #33d17a; }
+.pf-fill.warm { background: #f6d32d; }
+.pf-fill.hot { background: #e01b24; }
+.pf-table { width: 100%; border-collapse: collapse; font-size: .9em; }
+.pf-table th, .pf-table td { text-align: left; padding: 3px 4px; border-bottom: 1px solid var(--border); }
+.pf-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf-name { overflow-wrap: anywhere; }
+.pf-act { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.pf-badge { font-size: .85em; color: var(--muted); }
+/* FRZ-1: a frozen track */
+.fz-tag { margin-left: 4px; font-size: .85em; opacity: .85; }
+.fz-tag.stale { opacity: .45; }
