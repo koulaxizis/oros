@@ -173,7 +173,7 @@
     var newId = o.newId, now = isNum(o.now) ? Math.max(0, Math.floor(o.now)) : Date.now();
     var files = [], wrote = {};
     var pid = newId("p");
-    var tmap = {}, smap = {};
+    var tmap = {}, smap = {}, fmapAll = {}, cmap = {};   // RT1: the maps come back in ids
 
     var rawTracks = (Array.isArray(content.tracks) ? content.tracks : [])
       .filter(function (t) { return t && typeof t === "object" && typeof t.id === "string"; });
@@ -201,7 +201,7 @@
         }
         if (typeof x.sc === "string" && tmap[x.sc]) y.sc = tmap[x.sc];
         if (Array.isArray(x.st)) y.st = x.st;        // normFx keeps it only when valid
-        umap[x.u] = u;
+        umap[x.u] = u; fmapAll[x.u] = u;
         out.push(y);
       });
       var norm = C.normFx(out);
@@ -270,7 +270,7 @@
       if (midi) { x.n = c.n; x.name = c.name; }
       else { if (!smap[c.s]) return; x.s = smap[c.s]; }
       var y = C.normClip(x);
-      if (y) clips.push(y);
+      if (y) { clips.push(y); cmap[c.id] = y.id; }
     });
     // sources no clip plays are left out
     var usedS = {};
@@ -278,7 +278,7 @@
     var keepPaths = {};
     sources = sources.filter(function (s) { if (usedS[s.id]) { keepPaths[s.path] = true; return true; } return false; });
     files = files.filter(function (f) { return f.path.indexOf("/internal/Studio/audio/") !== 0 || keepPaths[f.path]; });
-    return { project: project, tracks: tracks, sources: sources, clips: clips, files: files };
+    return { project: project, tracks: tracks, sources: sources, clips: clips, files: files, ids: { t: tmap, c: cmap, f: fmapAll } };
   }
 
   var api = { KIND: KIND, VER: VER, build: build, parse: parse, tracksTxt: tracksTxt, stemOf: stemOf };

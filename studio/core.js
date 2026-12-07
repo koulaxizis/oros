@@ -218,7 +218,7 @@
   }
   function keySet(list) { var o = {}; list.forEach(function (k) { o[k] = 1; }); return o; }
   var KNOWN = {
-    projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind", "tm", "rg", "fn", "key", "ref"]),
+    projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind", "tm", "rg", "fn", "key", "ref", "rpp"]),
     books: keySet(["id", "m", "name", "ch", "open", "close", "spec", "pub", "meta", "rt", "sample"]),
     tracks: keySet(["id", "m", "p", "name", "color", "vol", "pan", "mute", "solo", "ord", "fx", "inst", "smp", "auto", "br", "lv",
                     "bus", "par", "snd", "ph", "w", "rgb", "fn", "fz"]),
@@ -714,7 +714,35 @@
     if (key) o.key = key;
     var rf = normRef(x.ref);                        // E7
     if (rf) o.ref = rf;
+    var rl = normRppLink(x.rpp);                    // RT1
+    if (rl) o.rpp = rl;
     return keepExtras(o, x, KNOWN.projects);
+  }
+  // ---------- RPP-RT wave RT1: the REAPER project a song is linked to ----------
+  // rpp (optional, on projects): { path: the .rpp on the orOS disk (an
+  // orOS Drive folder), h: the hash of the text Studio last read or wrote
+  // (8 hex), t / c / f: REAPER's GUID (an item's take: GUID#k) → the
+  // Studio id of the track, clip or effect slot, z: the Studio ids of the
+  // tracks that only show a frozen track's audio }. Save to REAPER writes
+  // the song's changes into that file (rpp.js patch).
+  var RPP_GUID_RE = /^\{[0-9A-Fa-f-]{36}\}(#\d{1,2})?$/, RPP_SID_RE = /^[tcf][a-z0-9]{6,24}$/;
+  function normRppMap(m, kind, max) {
+    var out = {}, n = 0;
+    if (!isPlain(m)) return out;
+    Object.keys(m).sort(cmpStr).forEach(function (g) {
+      var v = m[g];
+      if (n >= max || !RPP_GUID_RE.test(g) || typeof v !== "string" || !RPP_SID_RE.test(v) || v.charAt(0) !== kind) return;
+      out[g] = v; n++;
+    });
+    return out;
+  }
+  function normRppLink(x) {
+    if (!isPlain(x) || typeof x.path !== "string" || !SRC_PATH_RE.test(x.path) || x.path.indexOf("/..") >= 0 || !/\.rpp$/i.test(x.path)) return null;
+    if (typeof x.h !== "string" || !/^[0-9a-f]{8}$/.test(x.h)) return null;
+    var o = { path: x.path, h: x.h, t: normRppMap(x.t, "t", MAX_TRACKS * 2), c: normRppMap(x.c, "c", MAX_CLIPS * 2), f: normRppMap(x.f, "f", MAX_TRACKS * (MAX_FX + 4) + MAX_CLIPS) };
+    var z = Array.isArray(x.z) ? x.z.filter(function (id) { return typeof id === "string" && RPP_SID_RE.test(id) && id.charAt(0) === "t"; }).slice(0, MAX_TRACKS) : [];
+    if (z.length) o.z = z;
+    return o;
   }
   // ---------- STUDIO-DAW E7: the reference track ----------
   // ref (optional, on projects): a finished song to compare with. It is
@@ -2637,7 +2665,7 @@
     LICENCES: LICENCES, normLic: normLic, credits: credits, STEMS: STEMS, normSt: normSt,
     // STUDIO-DAW D0
     MAX_BYTES: MAX_BYTES, OLD_FX: OLD_FX, MAX_TAKE_FX: MAX_TAKE_FX, MAX_SENDS: MAX_SENDS, FADE_SHAPES: FADE_SHAPES,
-    MIN_RATE: MIN_RATE, MAX_RATE: MAX_RATE, SRC_PATH_RE: SRC_PATH_RE,
+    MIN_RATE: MIN_RATE, MAX_RATE: MAX_RATE, SRC_PATH_RE: SRC_PATH_RE, normRppLink: normRppLink,
     routing: routing, audibleIn: audibleIn, paths: paths, fadeCurve: fadeCurve, clipRate: clipRate, srcPos: srcPos,
     rescueChain: rescueChain, normSends: normSends, normTempos: normTempos, normRegions: normRegions,
     dataBytes: dataBytes, fitsStore: fitsStore,
