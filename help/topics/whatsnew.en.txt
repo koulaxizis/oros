@@ -3,6 +3,11 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.00.00
+- **Smaller PDFs, as small as you choose.** Export and `Edit editions…` have `Picture resolution` (72 to 300 ppi) and `JPEG quality` (60 to 95). On screen and e-book PDFs a PNG with nothing see-through goes in as a JPEG. Claude's PDF report lists every picture with its pages, size and weight, heaviest first.
+- **Better e-book defaults.** A new e-book PDF keeps every page, so its page numbers stay the book's, and a new EPUB of a book full of pictures keeps its pages as you designed them.
+- **Claude typesets books more smoothly in Layout.** It can list every Layout document with its cover and editions, read only some pages of a long book, place one picture across the front, spine and back of a cover, put a barcode again in the same place, and replace its earlier export instead of adding "(2)", "(3)" (the old file goes to the Trash). Exports it asks for wait their turn instead of failing. It also finds and reads files of orOS Drive folders that are still only in the cloud.
+
 ## Version 9.99.00
 - **Claude can separate a song into parts and turn audio into MIDI.** Through orOS Gate, Claude can ask Studio to split an audio file in Claude's folders into vocals, drums, bass and other (or vocals and the rest), or to write its notes as a MIDI file. Studio opens on your screen with the progress and a Stop button, the results are saved next to the file, and Undo removes them. It works only when Studio and Files allow changes in Settings › orOS Gate.
 

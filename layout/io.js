@@ -193,9 +193,32 @@
     cx.putImageData(id, 0, 0);
     return LY.R.adjKey(a);
   }
+  // LY-JPEG (Chris 2026-12-07, the book run): the pictures' resolution
+  // and JPEG quality per export. Print 300 ppi at 90; the e-book PDF 150
+  // ppi at 85; the screen PDF 150 ppi at 75 (a smaller file than the
+  // e-book's); an edition's or the request's own ppi and quality win.
+  LY.PPI_STEPS = [72, 96, 120, 150, 200, 300];
+  LY.JQ_STEPS = [60, 75, 85, 95];
+  function picOut(prof, preset, own) {
+    own = own || {};
+    var screen = prof ? prof.k !== "print" || prof.q === "screen" : preset === "screen";
+    var ppi = own.ppi >= 72 ? own.ppi : prof && prof.ppi ? prof.ppi : prof ? (prof.q === "screen" ? 150 : 300) : screen ? 150 : 300;
+    var jq = own.jq >= 40 ? own.jq : prof && prof.jq ? prof.jq : prof ? (prof.k === "print" && prof.q !== "screen" ? 90 : 85) : preset === "screen" ? 75 : 90;
+    return { ppi: Math.max(72, Math.min(2400, ppi)), jq: Math.max(40, Math.min(100, jq)), screen: screen };
+  }
+  // a PNG with nothing see-through goes out as a JPEG for the screen
+  function opaque(cx, w, h) {
+    try {
+      var d = cx.getImageData(0, 0, w, h).data;
+      for (var i = 3; i < d.length; i += 4) if (d[i] < 255) return false;
+      return true;
+    } catch (e) { return false; }
+  }
   // The visible part of one image, resampled to `ppi` (never up).
-  // flat: on white, as a JPEG (PDF/X-1a holds no transparency, LY-W9)
-  function cropImage(it, ppi, flat) {
+  // flat: on white, as a JPEG (PDF/X-1a holds no transparency, LY-W9).
+  // o: { jq JPEG quality 40-100, jpg: an opaque PNG becomes a JPEG }
+  function cropImage(it, ppi, flat, o) {
+    o = o || {};
     var crop = P.imageCrop(it);
     if (!crop) return Promise.resolve(null);
     return A.load(it.a).then(function (img) {
@@ -208,7 +231,7 @@
       cv.width = cw; cv.height = ch;
       // soft edges (LY-W14): the picture carries them as transparency
       var fx = M.itemFx ? M.itemFx(it) : null, fe = fx && fx.fe || 0;
-      var png = (/\.png$/.test(it.a) || fe > 0) && !flat;
+      var png = (/\.png$/.test(it.a) || fe > 0) && !flat, q = o.jq >= 40 ? o.jq / 100 : flat ? 0.95 : 0.9;
       var cx = cv.getContext("2d");
       if (flat && !fe) { cx.fillStyle = "#fff"; cx.fillRect(0, 0, cw, ch); }
       mirror(cx, crop, cw, ch);
@@ -221,8 +244,12 @@
         if (flat) { cx.globalCompositeOperation = "destination-over"; cx.fillStyle = "#fff"; cx.fillRect(0, 0, cw, ch); cx.globalCompositeOperation = "source-over"; }
         adj = (adj ? adj + "-" : "") + "fe" + fe;
       }
-      return toBlob(cv, png ? "image/png" : "image/jpeg", flat ? 0.95 : 0.9).then(function (b) { return b.arrayBuffer(); }).then(function (ab) {
-        return { data: new Uint8Array(ab), fmt: png ? "PNG" : "JPEG", rect: crop.rect, alias: it.id + "-" + ppi + (flat ? "w" : "") + (crop.fh ? "h" : "") + (crop.fv ? "v" : "") + (adj ? "-" + adj : ""), down: cw < Math.round(src.w) - 1 };
+      var was = png;
+      if (png && o.jpg && !fe && opaque(cx, cw, ch)) png = false;
+      return toBlob(cv, png ? "image/png" : "image/jpeg", q).then(function (b) { return b.arrayBuffer(); }).then(function (ab) {
+        return { data: new Uint8Array(ab), fmt: png ? "PNG" : "JPEG", rect: crop.rect, alias: it.id + "-" + ppi + "-" + Math.round(q * 100) + (flat ? "w" : "") + (crop.fh ? "h" : "") + (crop.fv ? "v" : "") + (adj ? "-" + adj : ""),
+                 down: cw < Math.round(src.w) - 1, px: [cw, ch], src: [Math.round(src.w), Math.round(src.h)], was: was && !png ? "PNG" : "",
+                 ppiOut: Math.round(cw / (crop.rect.w / 72)) };
       });
     });
   }
@@ -312,10 +339,15 @@
       JsPDF = J;
       var chain = Promise.resolve();
       imageItems(doc, pages).forEach(function (it) {
-        chain = chain.then(function () { return cropImage(it, opts.ppi || 300, !!opts.x1a); }).then(function (im) {
+        chain = chain.then(function () { return cropImage(it, opts.ppi || 300, !!opts.x1a, { jq: opts.jq, jpg: !!(opts.rgb || opts.jpg) }); }).then(function (im) {
           if (!im) return;
           images[it.id] = im;
-          if (opts.imgStat) { opts.imgStat.n = (opts.imgStat.n || 0) + 1; if (im.down) opts.imgStat.down = (opts.imgStat.down || 0) + 1; }
+          if (opts.imgStat) {
+            opts.imgStat.n = (opts.imgStat.n || 0) + 1;
+            if (im.down) opts.imgStat.down = (opts.imgStat.down || 0) + 1;
+            // LY-IMGREP: each picture as it goes out (the report's per-picture lines)
+            (opts.imgStat.list = opts.imgStat.list || []).push({ id: it.id, pg: it.pg, nm: it.nm || "", fmt: im.fmt, was: im.was, px: im.px, src: im.src, ppi: im.ppiOut, bytes: im.data.length, down: !!im.down });
+          }
         });
       });
       return chain;
@@ -390,7 +422,7 @@
     var L = ed.changed ? LY.R.computeLayout(d) : (ED.L || LY.R.computeLayout(d));
     var pages = O.pagesFor(d, prof);
     if (!pages.length) { LY.toast(t("out.noPages")); return; }
-    var opts = { pages: pages, layout: L, ppi: prof.q === "screen" ? 150 : 300 };
+    var po = picOut(prof), opts = { pages: pages, layout: L, ppi: po.ppi, jq: po.jq };
     if (prof.k === "print") {
       opts.bleed = !!prof.bleed; opts.marks = !!prof.marks; opts.spreads = !!(prof.spreads && d.setup.facing);
     } else {
@@ -2162,7 +2194,7 @@
   }
 
   LY.io = {
-    mirror: mirror, relinkPick: relinkPick, ocrPicture: ocrPicture, exportPdf: exportPdf, canSendPdf: canSendPdf, exportProfile: exportProfile, exportEpub: exportEpub, epubOf: epubOf, script: script, saveEpub: saveEpub, previewEpub: previewEpub, checkEpubFile: checkEpubFile, pdfBlob: pdfBlob, pdfDoc: pdfDoc, tagBytes: tagBytes, freePdfPath: freePdfPath, diskFs: diskFs, saveOut: saveOut, PDF_DIR: PDF_DIR, saveBlob: saveBlob, fileName: fileName, exportImage: exportImage, svgOf: svgOf, svgSelection: svgSelection, exportPackage: exportPackage, bundleBytes: bundleBytes, assetIds: assetIds, fontFiles: fontFiles, importPackage: importPackage, houseFromFile: houseFromFile, importFolder: importFolder, portFolder: portFolder, compareDoc: compareDoc, openFile: openFile, importMany: importMany, importDisk: importDisk, packagesIn: packagesIn,
+    picOut: picOut, mirror: mirror, relinkPick: relinkPick, ocrPicture: ocrPicture, exportPdf: exportPdf, canSendPdf: canSendPdf, exportProfile: exportProfile, exportEpub: exportEpub, epubOf: epubOf, script: script, saveEpub: saveEpub, previewEpub: previewEpub, checkEpubFile: checkEpubFile, pdfBlob: pdfBlob, pdfDoc: pdfDoc, tagBytes: tagBytes, freePdfPath: freePdfPath, diskFs: diskFs, saveOut: saveOut, PDF_DIR: PDF_DIR, saveBlob: saveBlob, fileName: fileName, exportImage: exportImage, svgOf: svgOf, svgSelection: svgSelection, exportPackage: exportPackage, bundleBytes: bundleBytes, assetIds: assetIds, fontFiles: fontFiles, importPackage: importPackage, houseFromFile: houseFromFile, importFolder: importFolder, portFolder: portFolder, compareDoc: compareDoc, openFile: openFile, importMany: importMany, importDisk: importDisk, packagesIn: packagesIn,
     placeImage: placeImage, importText: importText, readDoc: readDoc, TEXT_ACCEPT: TEXT_ACCEPT, openSla: importSla, isPicture: isPicture, placeFromBlob: placeFromBlob, rebuildPdf: rebuildPdf, rebuild: rebuild,
     // for the data merge (mergeui.js)
     adjust: adjust, placePage: placePage, pageImage: pageImage, pageKind: pageKind, wrapProfile: wrapProfile, fillWrapProfiles: fillWrapProfiles, saveBlob: saveBlob, pickFile: pickFile, pickFiles: pickFiles, greyBlob: greyBlob, loadJsPDF: loadJsPDF, fileName: fileName

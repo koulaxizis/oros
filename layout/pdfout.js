@@ -32,7 +32,10 @@
     MARKS.forEach(function (k) { if (src[k]) { mk[k] = true; any = true; } });
     return { doc: clean(rq.doc, 200), id: typeof rq.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(rq.id) ? rq.id : "", edition: clean(rq.edition, 60), preset: preset, pages: pages === "all" ? "" : pages, bleed: !!rq.bleed,
              marks: any ? mk : null, spreads: !!rq.spreads, down: rq.down !== 0,
-             creep: Math.max(0, Math.min(5, Number(rq.creep) || 0)), tagged: !!rq.tagged,
+             // LY-JPEG: the pictures' resolution and JPEG quality (0 = the kind's own)
+             ppi: Math.round(Number(rq.ppi)) >= 72 && Math.round(Number(rq.ppi)) <= 600 ? Math.round(Number(rq.ppi)) : 0,
+             jq: Math.round(Number(rq.jq)) >= 40 && Math.round(Number(rq.jq)) <= 100 ? Math.round(Number(rq.jq)) : 0,
+             creep: Math.max(0, Math.min(5, Number(rq.creep) || 0)), tagged: !!rq.tagged, replace: rq.replace === 1 || rq.replace === true,
              out: (Array.isArray(rq.out) ? rq.out : typeof rq.out === "string" ? [rq.out] : []).filter(function (o) { return typeof o === "string" && o.trim() && o.length <= 1030; }).slice(0, 2) };
   }
   // the document by name: the same name first, else a part of it; the
@@ -86,18 +89,24 @@
   // The checks the person sees in Preflight, plus pictures that stop
   // at the trim and an empty ISBN (Publishing's print format) — pages
   // by position from 1; master items carry no page.
-  function problems(doc, L) {
+  // LY-PF2 (Chris 2026-12-07): an e-book or screen PDF hears only what
+  // matters on a screen (text that does not fit, missing or empty
+  // pictures and frames, missing glyphs, very small text): never the
+  // bleed, 300 ppi or the printer's ink checks; its ISBN is its own.
+  var SCREEN_CODES = { overset: 1, empty: 1, missing: 1, glyph: 1, small: 1, isbnEmpty: 1 };
+  function problems(doc, L, screenProf) {
     var order = M.pagesInOrder(doc), pos = {}, out = [], seen = {};
     order.forEach(function (p, i) { pos[p.id] = i + 1; });
     LY.R.preflight(doc, L, { isMissing: LY.A.isMissing }).forEach(function (p) {
       seen[p.code + ":" + p.id] = 1;
+      if (screenProf && !SCREEN_CODES[p.code]) return;
       out.push({ sev: p.sev, code: p.code, id: p.id, page: pos[p.pg] || 0 });
     });
     var PRO = window.LayoutPro;
-    if (PRO) PRO.noBleed(doc).forEach(function (p) { if (!seen["bleed:" + p.id]) out.push({ sev: "warn", code: "bleed", id: p.id, page: p.page }); });
+    if (PRO && !screenProf) PRO.noBleed(doc).forEach(function (p) { if (!seen["bleed:" + p.id]) out.push({ sev: "warn", code: "bleed", id: p.id, page: p.page }); });
     var O = window.LY_OUT, isbn = "";
     if (O) {
-      var prof = O.list(doc).filter(function (p) { return p.k === "print"; })[0] || { k: "print" };
+      var prof = screenProf && screenProf.k ? screenProf : O.list(doc).filter(function (p) { return p.k === "print"; })[0] || { k: "print" };
       try { isbn = O.edition(doc, prof, LY.publishData ? LY.publishData() : null).isbn || ""; } catch (e) { isbn = ""; }
     }
     if (!isbn) out.push({ sev: "warn", code: "isbnEmpty", page: 0 });
@@ -109,13 +118,17 @@
     try {
       var all = JSON.parse(localStorage.getItem(LAST_KEY) || "{}");
       if (!all || typeof all !== "object" || Array.isArray(all)) all = {};
-      all[doc.id] = { at: Date.now(), rep: rep };
+      // LY-IMGREP: the four before it stay too (a screen PDF after an e-book PDF hides neither)
+      var was = all[doc.id], prev = was && was.rep ? [{ at: was.at, rep: slim(was.rep) }].concat(Array.isArray(was.prev) ? was.prev : []).slice(0, 4) : [];
+      all[doc.id] = { at: Date.now(), rep: rep, prev: prev };
       var ids = Object.keys(all).sort(function (a, b) { return (all[b].at || 0) - (all[a].at || 0); });
       ids.slice(LAST_MAX).forEach(function (id) { delete all[id]; });
       localStorage.setItem(LAST_KEY, JSON.stringify(all));
     } catch (e) {}
   }
 
+  // an earlier report without its per-picture lines (room in localStorage)
+  function slim(r) { var o = Object.assign({}, r); delete o.pics; delete o.problems; return o; }
   var busy = false;
   function make(doc0, q) {
     // E6: an edition (Export › Editions): its copy of the document (its
@@ -126,9 +139,11 @@
     var L = doc === LY.doc && LY.ed && LY.ed.L ? LY.ed.L : LY.R.computeLayout(doc);
     var ebook = !!(prof && prof.k === "ebook");
     var stat = {}, print = !ebook && q.preset !== "screen";
+    // LY-JPEG: the request's ppi and quality, else the edition's, else the kind's (io.js picOut)
+    var po = LY.io.picOut(prof, q.preset, { ppi: q.ppi, jq: q.jq });
     var opts = { pages: ids, layout: L, spreads: !!((prof ? prof.spreads : q.spreads) && doc.setup.facing), bleed: print && (prof ? !!prof.bleed : q.bleed),
                  marks: print ? (prof ? (prof.marks ? { crop: true } : null) : q.marks) : null,
-                 ppi: !q.down ? 2400 : prof ? (prof.q === "screen" ? 150 : 300) : q.preset === "screen" ? 150 : 300, rgb: ebook || q.preset === "screen", imgStat: stat,
+                 ppi: !q.down && !q.ppi ? 2400 : po.ppi, jq: po.jq, jpg: po.screen, rgb: ebook || q.preset === "screen", imgStat: stat,
                  creep: print && q.creep ? q.creep * 72 / 25.4 : 0, tagged: ebook ? prof.tag !== 0 : !!q.tagged };
     // the screen PDF: web and e-mail addresses are links (Chris 2026-11-18)
     if (!print && O && O.urlLinks) opts.links = O.urlLinks(doc, L);
@@ -145,7 +160,7 @@
       return LY.io.pdfDoc(doc, opts).then(function (pdf) { return { pdf: pdf, libs: r[1] }; });
     }).then(function (o) {
       var boxes = (o.pdf.orosBoxes || []).slice(), n = o.pdf.getNumberOfPages();
-      var base = { boxes: boxes, n: n, stat: stat, L: L, isbn: ed ? ed.isbn || "" : "" };
+      var base = { boxes: boxes, n: n, stat: stat, L: L, isbn: ed ? ed.isbn || "" : "", ppi: opts.ppi, jq: opts.jq, print: print };
       // tagged (LY-N6): the structure first, PDF/X keeps it
       var tg = q.tagged && o.pdf.orosTag ? LY.io.tagBytes(o.pdf, doc, opts) : Promise.resolve({ bytes: new Uint8Array(o.pdf.output("arraybuffer")) });
       return tg.then(function (tb) {
@@ -162,13 +177,60 @@
   function save(doc, q, bytes) {
     var fs = LY.io.diskFs();
     if (!fs || typeof fs.writeBlob !== "function") return Promise.resolve("");
-    var zip = q.preset === "package", dir = LY.io.PDF_DIR;
+    var zip = q.preset === "package", dir = LY.io.PDF_DIR, ext = zip ? ".zip" : ".pdf";
+    var base = LY.io.fileName(doc, suffixOf(q, " (", ")")).replace(/\.(pdf|zip)$/i, "");
     return Promise.resolve(fs.mkdir ? fs.mkdir(dir) : null).then(null, function () {}).then(function () {
-      return freePath(fs, dir, LY.io.fileName(doc, suffixOf(q, " (", ")")).replace(/\.(pdf|zip)$/i, ""), zip ? ".zip" : ".pdf");
+      return freePath(fs, dir, base, ext);
     }).then(function (p) {
       if (!p) return "";
-      return Promise.resolve(fs.writeBlob(p, new Blob([bytes], { type: zip ? "application/zip" : "application/pdf" }))).then(function () { return p; });
+      return Promise.resolve(fs.writeBlob(p, new Blob([bytes], { type: zip ? "application/zip" : "application/pdf" }))).then(function () {
+        return q.replace ? replaceOld(fs, doc, q, dir, base, ext, p) : p;
+      });
     }).then(null, function () { return ""; });
+  }
+  // LY-REPL (Chris 2026-12-07, the book run: "(2), (3) pile up"):
+  // export_pdf replace. Only after the new file is written, the earlier
+  // exports of this document under the same name that this device made
+  // (oros-layout-pdfout keeps their paths) go to Files' Trash, as
+  // Files' Delete does (30 days to restore), and the new file takes the
+  // plain name when it is free. A file nobody exported here is never
+  // touched. → Promise<path>; q.gone lists what went to the Trash.
+  function replaceOld(fs, doc, q, dir, base, ext, p) {
+    var C = window.OrosFilesCore, all = null;
+    q.gone = [];
+    if (!C || typeof fs.mv !== "function") return Promise.resolve(p);
+    try { all = JSON.parse(localStorage.getItem(LAST_KEY) || "{}"); } catch (e) { all = null; }
+    var r = all && all[doc.id], seen = {}, olds = [];
+    var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
+    var re = new RegExp("^" + esc(dir + "/" + base) + "( \\(\\d{1,3}\\))?" + esc(ext) + "$");
+    [r && r.rep].concat(r && Array.isArray(r.prev) ? r.prev.map(function (x) { return x && x.rep; }) : []).forEach(function (x) {
+      var op = x && typeof x.path === "string" ? x.path : "";
+      if (op && op !== p && re.test(op) && !seen[op]) { seen[op] = 1; olds.push(op); }
+    });
+    var chain = Promise.resolve();
+    olds.forEach(function (op) {
+      chain = chain.then(function () {
+        return Promise.resolve(fs.stat(op)).then(function (st) { return st && !st.dir ? st : null; }, function () { return null; }).then(function (st) {
+          if (!st) return;
+          var now = Date.now(), id = C.trashId(now, Math.random().toString(36).slice(2, 10));
+          var meta = C.trashMetaPath(id);
+          // the record first: when the move fails it is taken back (files.js moveToTrash)
+          return Promise.resolve(fs.writeText(meta, JSON.stringify(C.makeMeta(op, false, now)))).then(function () {
+            return Promise.resolve(fs.mv(op, C.trashItemDir(id) + "/" + C.baseName(op))).then(function () { q.gone.push(op); }, function () {
+              return Promise.resolve(fs.rm(meta)).catch(function () {});
+            });
+          });
+        }).then(null, function () {});
+      });
+    });
+    var plain = dir + "/" + base + ext;
+    return chain.then(function () {
+      if (p === plain) return p;
+      return Promise.resolve(fs.stat(plain)).then(function (st) { return !!st; }, function () { return false; }).then(function (taken) {
+        if (taken) return p;
+        return Promise.resolve(fs.mv(p, plain)).then(function () { return plain; }, function () { return p; });
+      });
+    });
   }
 
   // the file name's ending: the edition's name, else the preset's
@@ -218,7 +280,7 @@
     }
     busy = true;
     if (!LY.doc || LY.doc.id !== doc.id) { if (LY.doc) LY.goHome(); LY.openDoc(doc.id); }
-    var done = function (rep) { busy = false; back(rep); };
+    var done = function (rep) { busy = false; if (rep && rep.failed) keepLast(doc, Object.assign({ doc: LY.docTitle(doc).slice(0, 120), preset: q.prof ? (q.prof.k === "ebook" ? "ebook" : "print") : q.preset }, rep)); back(rep); };
     // after the editor has laid out the document it just opened
     setTimeout(function () {
       if (!LY.doc || LY.doc.id !== doc.id) { done({ failed: 1, why: "noDoc" }); return; }
@@ -228,16 +290,27 @@
       (q.preset === "package" && !q.prof ? pkg(d, q) : make(d, q)).then(function (res) {
         return Promise.all([save(d, q, res.bytes), saveOut(d, q, res.bytes)]).then(function (two) {
           var path = two[0], loc = two[1];
-          var pf = problems(d, res.L);
+          var pf = problems(d, res.L, res.print ? null : q.prof || { screen: 1 });
           (res.fx || []).forEach(function (p) { pf.push({ sev: "err", code: p.code, page: p.page || 0 }); });
           var b0 = res.boxes[0] || null;
-          var rep = { ok: 1, doc: LY.docTitle(d).slice(0, 120), preset: q.preset, path: path, bytes: res.bytes.length, pages: res.n,
+          // the report names what was made: an edition's kind, never the default preset (LY-PF2)
+          var rep = { ok: 1, doc: LY.docTitle(d).slice(0, 120), preset: q.prof ? (q.prof.k === "ebook" ? "ebook" : "print") : q.preset, path: path, bytes: res.bytes.length, pages: res.n,
                       edition: q.prof ? q.prof.n || q.prof.k : undefined, kind: q.prof ? q.prof.k : undefined, isbn: res.isbn || undefined, files: res.files,
                       trim: b0 ? boxMm(b0.trim) : null, bleedBox: b0 ? boxMm(b0.bleed) : null, problems: pf.slice(0, 80), down: res.stat.down || 0 };
           if (res.intent) rep.intent = res.intent;
+          // LY-IMGREP: what the pictures weigh, heaviest first
+          if (res.ppi) { rep.ppi = res.ppi >= 2400 ? 0 : res.ppi; rep.jq = res.jq; }
+          if (res.stat && res.stat.list) {
+            var at = {};
+            M.pagesInOrder(d).forEach(function (p, i) { at[p.id] = i + 1; });
+            rep.pics = res.stat.list.map(function (x) { return Object.assign({}, x, { page: at[x.pg] || 0 }); }).sort(function (a, b) { return b.bytes - a.bytes; }).slice(0, 60);
+            rep.picBytes = res.stat.list.reduce(function (a, x) { return a + x.bytes; }, 0);
+            rep.picCount = res.stat.list.length;
+          }
           if (res.pdfx) rep.pdfx = res.pdfx;
           if (res.tagged) rep.tagged = res.tagged;
           if (!path) rep.why = "noDisk";
+          if (q.gone && q.gone.length) rep.replaced = q.gone.slice(0, 20);   // LY-REPL
           if (loc.saved.length) rep.saved = loc.saved;
           if (loc.outFail.length) rep.outFail = loc.outFail;
           keepLast(d, rep);

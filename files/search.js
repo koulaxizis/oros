@@ -26,7 +26,12 @@
 (function (root) {
   "use strict";
   var ROOT = "/internal";
-  var MAX_DEPTH = 12, MAX_ENTRIES = 3000, FRESH_MS = 10000;
+  // GATE-FIND (Chris 2026-12-07, the book run: two GIFs in a Drive
+  // folder were not found): a big disk was cut at 3,000 entries, and the
+  // files of orOS Drive folders that are in the cloud only on this device
+  // were never listed. Now up to 20,000 entries, the cloud-only files
+  // too (orosVault.remoteOnly, names only), walked at most every 30 s.
+  var MAX_DEPTH = 12, MAX_ENTRIES = 20000, FRESH_MS = 30000;
   var walked = null, walkedAt = 0, walking = null;
 
   function walk(fs) {
@@ -48,7 +53,28 @@
         }, Promise.resolve());
       }, function () {});
     }
-    return dir(ROOT, 0).then(function () { return out; });
+    return dir(ROOT, 0).then(function () {
+      var V = null;
+      try { V = root.orosVault || (root.parent && root.parent !== root ? root.parent.orosVault : null); } catch (e) { V = null; }
+      var od = [];
+      try { od = V && typeof V.remoteOnly === "function" ? V.remoteOnly(ROOT) || [] : []; } catch (e) { od = []; }
+      if (!od.length) return out;
+      var seen = Object.create(null);
+      out.forEach(function (e) { seen[e.path] = 1; });
+      od.forEach(function (e) {
+        var p = e && typeof e.path === "string" ? e.path : "";
+        if (!p || seen[p] || p.indexOf(ROOT + "/") !== 0 || out.length >= MAX_ENTRIES) return;
+        var i = p.lastIndexOf("/"), name = p.slice(i + 1);
+        if (!name || name.charAt(0) === ".") return;
+        // its folders too, once (a folder that holds only cloud files)
+        var parent = p.slice(0, i), up = [];
+        while (parent.length > ROOT.length && !seen[parent]) { up.unshift(parent); seen[parent] = 1; parent = parent.slice(0, parent.lastIndexOf("/")); }
+        up.forEach(function (d) { var j = d.lastIndexOf("/"); out.push({ path: d, name: d.slice(j + 1), dir: true, parent: d.slice(0, j) }); });
+        seen[p] = 1;
+        out.push({ path: p, name: name, dir: false, parent: p.slice(0, i), cloud: true });
+      });
+      return out;
+    });
   }
 
   function listing(fs) {

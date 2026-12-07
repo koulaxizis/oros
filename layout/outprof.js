@@ -15,7 +15,9 @@
 //               cover (a Layout Book cover document id, "" = none;
 //               e-book only: its front panel is the first page),
 //               bleed, marks, spreads 0|1 (print only), q "print" |
-//               "screen" (picture resolution) }
+//               "screen" (picture resolution), jq 40-100 (JPEG
+//               quality; none = the kind's own), ppi 72-600 (the
+//               pictures' resolution; none = q's) }
 // Also here (pure, Node-tested):
 //   - lang(doc, pub): the book's language (setup.ext.lang, else the
 //     Publishing title's when it is a language code) for /Lang and,
@@ -59,6 +61,10 @@
       if (typeof id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(id) && !seen[id] && drop.length < MAX_DROP) { seen[id] = 1; drop.push(id); }
     });
     if (drop.length) o.drop = drop.sort();
+    // LY-JPEG (Chris 2026-12-07): JPEG quality and resolution of the pictures
+    var jq = Math.round(Number(p.jq)), pp = Math.round(Number(p.ppi));
+    if (jq >= 40 && jq <= 100) o.jq = jq;
+    if (pp >= 72 && pp <= 600) o.ppi = pp;
     if (k === "print") { o.bleed = bit(p.bleed); o.marks = bit(p.marks); o.spreads = bit(p.spreads); }
     else if (typeof p.cover === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(p.cover)) o.cover = p.cover;
     // EPUB (E2): nf 1 = no fonts inside (the reader's own), npl 1 = no
@@ -76,16 +82,48 @@
   }
 
   // What a document starts with: the printer's PDF, the e-book PDF and
-  // the EPUB (E2: no empty pages, the contents pages become its nav).
-  function defaults() {
+  // the EPUB (E2: the contents pages become its nav). LY-EDEF (Chris
+  // 2026-12-07, book run): the e-book PDF keeps the empty pages, so its
+  // page numbers are the printed book's; an illustrated book (pictures
+  // over most of at least a third of its pages) gets a fixed-layout
+  // EPUB with its empty pages, as its pages are designed, never text
+  // run on without its pictures and shapes.
+  function defaults(doc) {
+    var pics = illustrated(doc);
+    var epub = { id: "op-epub", n: "", k: "epub", fmt: "", blank: pics ? 0 : 1, toc: 1, q: "screen" };
+    if (pics) epub.fx = 1;
     return [
       { id: "op-print", n: "", k: "print", fmt: "", blank: 0, toc: 0, q: "print", bleed: 1, marks: 0, spreads: 0 },
-      { id: "op-ebook", n: "", k: "ebook", fmt: "", blank: 1, toc: 0, q: "screen" },
-      { id: "op-epub", n: "", k: "epub", fmt: "", blank: 1, toc: 1, q: "screen" }
+      { id: "op-ebook", n: "", k: "ebook", fmt: "", blank: 0, toc: 0, q: "screen" },
+      epub
     ];
   }
+  // at least a third of the pages carry a picture over half the page or more
+  function illustrated(doc) {
+    if (!doc || !Array.isArray(doc.pages) || !Array.isArray(doc.items)) return false;
+    var order = M.pagesInOrder(doc), big = {};
+    if (!order.length) return false;
+    order.forEach(function (pg) {
+      var sz = M.pageSize(doc, pg), area = sz.w * sz.h;
+      if (doc.items.some(function (it) { return it.pg === pg.id && it.t === "img" && it.a && it.w * it.h >= area * 0.5; })) big[pg.id] = 1;
+    });
+    return Object.keys(big).length * 3 >= order.length;
+  }
   function stored(doc) { return norm(doc && doc.setup && doc.setup.ext && doc.setup.ext.out); }
-  function list(doc) { var s = stored(doc); return s ? s.list : defaults(); }
+  function list(doc) { var s = stored(doc); return s ? s.list : defaults(doc); }
+  // LY-LIST (Chris 2026-12-07): what the documents' list (the index
+  // entry, app_summary layout) keeps of a document: cover or not, its
+  // own editions (name, kind) and the Book cover documents they use.
+  function info(doc) {
+    var x = doc && doc.setup && doc.setup.ext ? doc.setup.ext : {}, s = doc && doc.setup ? stored(doc) : null;
+    var o = { k: x.cover ? "cover" : "doc" }, cov = [];
+    if (s && s.list.length) o.eds = s.list.map(function (p) {
+      if (p.cover && cov.indexOf(p.cover) < 0) cov.push(p.cover);
+      return { n: p.n || "", k: p.k };
+    });
+    if (cov.length) o.cov = cov;
+    return o;
+  }
   // Writes the list into setup (a copy of setup.ext); [] / null removes it.
   function save(setup, profiles) {
     var ext = Object.assign({}, setup.ext || {});
@@ -392,7 +430,8 @@
   }
 
   var api = {
-    KINDS: KINDS, MAX: MAX, LANGS: LANGS, norm: norm, defaults: defaults, stored: stored, list: list, save: save, newId: newId,
+    info: info,
+    KINDS: KINDS, MAX: MAX, LANGS: LANGS, norm: norm, defaults: defaults, illustrated: illustrated, stored: stored, list: list, save: save, newId: newId,
     okLang: okLang, lang: lang, setLevel: setLevel, guessLevel: guessLevel, level: level, headings: headings, tocLinks: tocLinks, urlLinks: urlLinks,
     pagesFor: pagesFor, blankPage: blankPage, tocPage: tocPage, pubOf: pubOf, formatOf: formatOf, edition: edition, fold: fold,
     framesInOrder: framesInOrder, paraText: paraText

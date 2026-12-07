@@ -181,8 +181,22 @@
   // link (AS-LINK, Chris 2026-11-27 «Οι σύνδεσμοι στο τέλος να γίνουν
   // clickable αλλά unstyled»): the words `find` become a link (ext.href)
   // wherever they stand; their look does not change
+  // LY-ALIAS (Chris 2026-12-07): the guide's own words as fields; aliasStep turns them into the canonical ones
+  CATALOG.create.args.margins = { t: "str", max: 60 };
+  CATALOG.pages = Object.assign({}, CATALOG.pages, { args: Object.assign({}, CATALOG.pages.args, { before: { t: "int", lo: 0, hi: 9999, def: 0 }, after: { t: "int", lo: 0, hi: 9999, def: 0 } }) });
+  CATALOG.images.args.before = { t: "int", lo: 0, hi: 9999, def: 0 };
+  CATALOG.images.args.after = { t: "int", lo: 0, hi: 9999, def: 0 };
+  CATALOG.combine.args.before = { t: "int", lo: 0, hi: 9999, def: 0 };
+  CATALOG.combine.args.after = { t: "int", lo: 0, hi: 9999, def: 0 };
+  CATALOG.movepage = { kind: "doc", args: { pages: { t: "str", max: 60 }, before: { t: "int", lo: 0, hi: 9999, def: 0 }, page: { t: "int", lo: 1, hi: 9999, def: 1 }, dest: { t: "int", lo: 1, hi: 9999, def: 1 } } };
   CATALOG.link = { kind: "doc", args: { find: { t: "str", max: 400, req: 1 }, url: { t: "str", max: 2000 }, cs: { t: "bool", def: 0 }, word: { t: "bool", def: 0 }, remove: { t: "bool", def: 0 } } };
-  CATALOG.picture.args.half = { t: "enum", v: ["", "left", "right", "top", "bottom", "centre"], def: "" };
+  CATALOG.picture.args.half = { t: "enum", v: ["", "left", "right", "top", "bottom", "centre", "front", "back", "spine"], def: "" };
+  // LY-HALF2 (Chris 2026-12-07, book run): front, back and spine take
+  // the panel out of a cover spread's picture by the cover's geometry
+  // (cover_doc: a Book cover, or a spread document with `spine` mm),
+  // so the spine is never half of the "half"
+  CATALOG.picture.args.cover_doc = { t: "str", max: 120 };
+  CATALOG.picture.args.spine = { t: "num", lo: -1, hi: 150, def: -1, dp: 2 };
   // LY-PICSWAP (Chris 2026-11-29): the file inside the frames `frame` becomes `path`
   CATALOG.picture.args.path = { t: "str", max: 1024 };
   // LY-FULL (Γ7): the picture kept at its own size (up to 16000 px a side) instead of 6000 px
@@ -248,7 +262,9 @@
     kind: { t: "enum", v: ["", "print", "ebook", "epub"], def: "" }, new_name: { t: "str", max: 60 }, skip_empty: OO, skip_contents: OO, skip_pages: { t: "str", max: 200 },
     cover_doc: { t: "str", max: 200 }, epub_layout: { t: "enum", v: ["", "reflowable", "fixed", "pictures"], def: "" }, epub_fonts: OO, epub_page_list: OO,
     print_bleed: OO, print_marks: OO, print_spreads: OO, pictures: { t: "enum", v: ["", "print", "screen"], def: "" }, isbn_from: { t: "enum", v: ["", "auto", "pb", "hb", "eb"], def: "" },
-    out: { t: "str", max: 1030 } } };
+    out: { t: "str", max: 1030 },
+    // LY-JPEG (Chris 2026-12-07): the pictures' JPEG quality and resolution (0 = the kind's own)
+    quality: { t: "int", lo: 0, hi: 100, def: -1 }, dpi: { t: "int", lo: 0, hi: 600, def: -1 } } };
   var W3 = ["section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
@@ -257,12 +273,14 @@
 
   // What each command does, for the model (the automation guide's
   // words, a test checks that every op and field is named).
-  var GUIDE = "Layout commands (documents are print layouts: books, magazines, brochures; styles and masters by name, e.g. Body text; pages by position, 1 = the first page; null or \"\" leaves a field as it is):\n" +
-    OPS.map(function (op) { return op + ": " + SH.GUIDE.layout.ops[op]; }).join("\n") +
+  var GUIDE = "Layout commands (documents are print layouts: books, magazines, brochures; styles and masters by name, e.g. Body text; pages by position, 1 = the first page; null or \"\" leaves a field as it is; " +
+    "a change is made at once in the open Layout, there is no Apply step: read it back with read_in_app (pages 12 or 40-48 reads only those pages of a long book; or look at thumbs) before saying it is done; " +
+    "a set with several documents (a body, a cover, a spread, an e-book) is listed by app_summary layout, ask which one is meant when two could be):\n" +
+    OPS.map(function (op) { return op + ": " + SH.GUIDE.layout.ops[op] + (op === "pages" ? " (fields: n, at end|before|after with page, or before n / after n)" : ""); }).join("\n") +
     "\nrename: the document's name becomes `title`" +
     "\ncreate: a new document (only as the first command, with designs new): title, w and h the trim in u mm|cm|pt|in|px, n pages, facing (facing pages, default true), " +
     "side right|left (the side of the first page), mm the bleed on every side in mm, or bt bb bi bo for top, bottom, inside and outside (-1 = as mm), slug in mm, " +
-    "margins t b i o in mm (-1 = 15), ncol columns, gut the gutter in mm, grid a baseline grid step in pt (0 = none), color rgb|cmyk, icc fogra39 (the print profile for cmyk), " +
+    "margins t b i o in mm (-1 = 15; or margins \"t b i o\" as one text, one number = all four), ncol columns, gut the gutter in mm, grid a baseline grid step in pt (0 = none), color rgb|cmyk, icc fogra39 (the print profile for cmyk), " +
     "starter novel|stories|poetry|essay|study|children|photo|cookbook|catalogue|magazine|workbook|zine (a starter book of that kind made for the trim: its styles, masters with page numbers and running heads, title, copyright and contents pages, a sample chapter or spread; n, facing and side are then the starter's; margins given still apply), pair noto|garamond|literata|alegreya|sans (its type: built-in Noto, EB Garamond + Fira Sans, Literata + Open Sans, Alegreya + Alegreya Sans, Fira Sans); " +
     "cover true: a cover spread instead, for any trim w × h in mm (one page: back cover · spine · front cover, flaps when flap > 0 mm, bleed mm all round, fold guides at the spine and flaps, the title on the front and the spine): " +
     "the spine = the book's pages (book_pages) / 2 sheets × sheet (the paper's thickness per sheet in mm, e.g. 0.115 for 150 g silk) + 0.5 mm, or paper u70|u80|u90|u100|bulk80|bulk90|c115|c135|c150|silk150 for a typical thickness, or spine in mm as the printer gave it (wins); " +
@@ -288,7 +306,7 @@
     "({title} {subtitle} {author} {isbn} {year} {publisher}) filled from title subtitle author isbn year publisher or the Publishing app's title of that name; " +
     "where both|front|back|none, pad 0|2|4|8|16 adds blank pages before the back pages so the page count is a multiple of pad, keep_side true keeps the first page of the book on its side" +
     "\nsection: page `page` opens a section: start the number it gets (-1 = the count goes on), numstyle 1 | i | I (roman) | a | A (letters), prefix (up to 8 characters, e.g. A-); off true removes the section (page numbers and contents follow)" +
-    "\nmovepages: the pages `pages` (e.g. 3-5,9) go, in their order, before page `before` (0 = to the end)" +
+    "\nmovepages: the pages `pages` (e.g. 3-5,9) go, in their order, before page `before` (0 = to the end); movepage page dest (as in Atelier and Slides) moves one page to position dest" +
     "\nduppages: copies of the pages `pages` (with their own copy of the text) go after the last of them" +
     "\nmasterpages: the pages `pages` (all, odd, even or 3-10) get the master `master` by name (\"\" = none)" +
     "\ndefmaster: makes or changes a master by `name`: prefix 1-3 letters, base the master it is based on (its objects show under this one's; none = not based on any)" +
@@ -342,7 +360,9 @@
     "colour corrections, kept apart from the file (numbers separated by spaces; empty = as it is; values that change nothing take that correction off; applied in this order): " +
     "levels \"black white gamma [out_black out_white]\" (0-255, gamma 0.1-9.99, e.g. \"12 240 1.1\"), curves \"shadows mids highlights\" (outputs at 64 128 192, e.g. \"56 132 200\"), " +
     "bc \"brightness contrast\" (-150..150, -100..100), balance \"red green blue\" midtones -100..100, hsl \"hue saturation lightness\" (-180..180, -100..100, -100..100), gray on|off (black and white), adjust none takes every correction off; " +
-    "half left|right|top|bottom|centre: the picture fills the frame and shows that part of it (a cover spread's left half = the back cover, its right half = the front; an endpaper spread's half on one page): one picture file, nothing cut; " +
+    "half left|right|top|bottom|centre: the picture fills the frame and shows that part of it (an endpaper spread's half on one page): one picture file, nothing cut; " +
+    "half front|back|spine for a cover spread's picture: exactly the front cover, the back cover or the spine, never part of the spine with a cover: cover_doc = the Book cover document (its trim, spine and flaps), " +
+    "or a spread document with spine = its spine in mm (the panels are (page width - spine) / 2); without cover_doc the only Book cover; the picture may hold the bleed or not; " +
     "path (with frame): the file inside those frames becomes this picture (a file in Claude's folders on the orOS disk as files_list shows it, or local:<root>/…); position, size, fit, crop, corners, flip, colour corrections, effects and a bleed fill (made again from the new file) stay, Undo brings the old file back; keep_full true (images, place, picture path) keeps the file's own pixels instead of 6000 px a side; " +
     "scale_pct the picture's size in % (100 = 72 ppi, as the Properties panel shows it; 24 = 300 ppi; 0 = as it is; it keeps its centre), offset_x offset_y the picture's top-left corner in mm from the frame's top-left (as read back; may be negative), " +
     "or focal_x focal_y (0-100, % of the picture from its left and top: a face, a boat) put in the frame's centre as far as the picture still covers the frame; " +
@@ -360,7 +380,8 @@
     "gradient linear | radial from c1 to c2 (colours as fill), ang = a linear gradient's angle in degrees (0 = left to right, 90 = top to bottom), op1 and op2 = each end's opacity 0-100" +
     "\nbarcode: an ISBN barcode (EAN-13, vector, black ink, on white, with \"ISBN …\" above and the digits below, its quiet zones inside) on page `page` at x, y mm from the page's top left (-1: 15 mm from the bottom right corner); " +
     "the ISBN comes from the Publishing title the document is linked to (or has its name), else from isbn; never make one up: with neither nothing is placed; isbn must agree with the linked title's; price_code = 5 digits for the EAN-5 add-on beside it (90000 = no price); " +
-    "w (or h) in mm scales it: 100% = 37.29 × 30 mm (55.44 mm wide with price_code), never under 80%" +
+    "w (or h) in mm scales it: 100% = 37.29 × 30 mm (55.44 mm wide with price_code), never under 80% (80% = 29.83 × 24 mm, the GS1 minimum scanners read); " +
+    "a barcode already on that page is replaced at its place (x, y given = moved): send barcode again for another size, never framemod or group on its parts (it stops being one barcode)" +
     "\nsetup: the document's language (language: el, en, de, en-GB, grc …; auto = the linked Publishing title's), publishing_title (the Publishing title's name: the book's ISBNs, people and details come from it; none = no link), " +
     "and the bleed per side in mm (bleed_top, bleed_bottom, bleed_inside, bleed_outside; -1 = as it is; read back as bleed_mm)" +
     "\noverprint: state on | off for the colours swatch (names, comma-separated) or the colours (fill, outline, gradient) of the frames `frame`; the PDF overprints by colour, so every object in that colour does (the note names them); " +
@@ -368,8 +389,9 @@
     "\nedition: the document's editions as Export › Editions shows them (read_in_app lists them under editions): act list answers at once; act set changes edition `edition` (its name, or print, ebook, epub for the first of that kind) " +
     "or makes it when no edition has that name (kind print = Print PDF | ebook = E-book PDF | epub = EPUB needed; at most 8): new_name, skip_empty on|off (leave out empty pages), skip_contents on|off (leave out the contents pages), " +
     "skip_pages page positions like 1-2,5 (none = none), cover_doc a Book cover document's name for an e-book's first page (none = none), epub_layout reflowable | fixed | pictures, epub_fonts on|off, epub_page_list on|off, " +
-    "print_bleed, print_marks, print_spreads on|off, pictures print | screen, isbn_from pb | hb | eb (the Publishing format whose ISBN it carries; auto = the usual one); act remove deletes it; " +
-    "act export makes that edition's file on the device (a PDF under /internal/Layout/PDF/, an EPUB under /internal/Layout/EPUB/, with its format's ISBN), out = a folder of Claude's for a copy; list and export go alone" +
+    "print_bleed, print_marks, print_spreads on|off, pictures print | screen, quality = JPEG quality 40-100 of its pictures (0 = the kind's own: print 90, e-book 85), dpi = its pictures' resolution 72-600 ppi (0 = pictures' own: print 300, screen 150), isbn_from pb | hb | eb (the Publishing format whose ISBN it carries; auto = the usual one); act remove deletes it; " +
+    "act export makes that edition's file on the device (a PDF under /internal/Layout/PDF/, an EPUB under /internal/Layout/EPUB/, with its format's ISBN), out = a folder of Claude's for a copy; " +
+    "list and export each go alone, as their own edit_in_app call (read_in_app also lists the editions)" +
     "\nread back (read_in_app): each frame has z_order (1 = the back of its page), group, symbol { name, key }, effects { blend, shadow, glow, soft_edges_pt }, fill, stroke, opacity, rotation, locked, hidden, " +
     "a text frame's vertical_align, inset_mm, gutter_mm, tracked_changes and open_comments; groups and symbols list their frames and placements" +
     "\nversions: the named versions kept on this device (version saves one): act list gives each with its number, name, author and time; act compare gives what changed between version `version` (its number from the list, 1 = the newest, or its name) and the document now: " +
@@ -387,7 +409,46 @@
   function given(v) { return v !== null && v !== undefined && v !== ""; }
   function wrap(op) { var c = {}; c[op] = CATALOG[op]; return c; }
   // One command → { step } or { err } (English, for the model).
-  function checkStep(raw) {
+  // LY-ALIAS (Chris 2026-12-07, the book run's section B): the words
+  // the guide uses and the other apps' names are taken too, so a
+  // command written from the guide never fails on a name. They are real
+  // fields of the catalog (the relay checks the same catalog with orOS
+  // closed) and become the canonical fields here, before the check.
+  function aliasStep(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw) || typeof raw.op !== "string") return raw;
+    var o = Object.assign({}, raw), given2 = function (v) { return v !== null && v !== undefined && v !== ""; };
+    // movepage (Atelier's and Slides' name): page → dest, or pages → before
+    if (o.op === "movepage") {
+      o.op = "movepages";
+      if (given2(o.page) && !given2(o.pages)) o.pages = String(o.page);
+      if (given2(o.dest) && !given2(o.before)) o.before = +o.dest > +o.page ? +o.dest + 1 : +o.dest;
+      delete o.page; delete o.dest;
+    }
+    // create margins "t b i o" (one number = all four, two = t/b and i/o, as CSS)
+    if (o.op === "create" && given2(o.margins)) {
+      var mv = o.margins, nums;
+      if (mv && typeof mv === "object" && !Array.isArray(mv)) nums = [mv.t, mv.b, mv.i, mv.o];
+      else nums = (Array.isArray(mv) ? mv : String(mv).trim().split(/[\s,;]+/)).map(Number);
+      if (nums.length === 1) nums = [nums[0], nums[0], nums[0], nums[0]];
+      else if (nums.length === 2) nums = [nums[0], nums[0], nums[1], nums[1]];
+      if (nums.length === 4 && nums.every(function (n) { return typeof n === "number" && isFinite(n); })) {
+        ["t", "b", "i", "o"].forEach(function (k, i) { if (!given2(o[k])) o[k] = nums[i]; });
+        delete o.margins;
+      } else o.margins = "bad";
+    }
+    // pages, images, combine: before / after N = at before|after, page N
+    var posN = function (v) { return typeof v === "number" && isFinite(v) && v >= 1; };
+    if ((o.op === "pages" || o.op === "images" || o.op === "combine") && (posN(o.before) || posN(o.after)) && (o.at === undefined || o.at === null)) {
+      var w = posN(o.before) ? "before" : "after";
+      o.at = w;
+      if (!given2(o.page)) o.page = +o[w];
+      delete o.before; delete o.after;
+    }
+    return o;
+  }
+  function checkStep(raw0) {
+    var raw = aliasStep(raw0);
+    if (raw && raw.op === "create" && raw.margins === "bad") return { err: "margins is \"t b i o\" in mm (four numbers, or one for all four), or give t, b, i and o" };
     if (!raw || typeof raw !== "object" || typeof raw.op !== "string") return { err: "a command needs op" };
     var def = Object.prototype.hasOwnProperty.call(CATALOG, raw.op) ? CATALOG[raw.op] : null;
     if (!def) return { err: "unknown command " + JSON.stringify(String(raw.op).slice(0, 40)) + " (use " + ORDER.join(", ") + ")" };
@@ -483,7 +544,7 @@
     if (steps.some(function (st) { return st.op === "overprint" && !st.swatch && !st.frame && !st.black; })) return { ok: false, err: "overprint needs swatch (colour names), frame (ids) or black on|off" };
     if (steps.some(function (st) { return st.op === "edition" && st.act !== "list" && !st.edition; })) return { ok: false, err: "edition set, remove and export need edition (its name, or print, ebook, epub)" };
     if (steps.some(function (st) { return st.op === "edition" && st.skip_pages && st.skip_pages !== "none" && !/^\d{1,5}(-\d{1,5})?(,\d{1,5}(-\d{1,5})?)*$/.test(String(st.skip_pages).replace(/\s+/g, "")); })) return { ok: false, err: "edition: skip_pages are page positions like 1-2,5 (none = no pages left out)" };
-    if (steps.length > 1 && steps.some(function (st) { return st.op === "edition" && (st.act === "export" || st.act === "list"); })) return { ok: false, err: "edition export and list go alone" };
+    if (steps.length > 1 && steps.some(function (st) { return st.op === "edition" && (st.act === "export" || st.act === "list"); })) return { ok: false, err: "edition export and list each go alone: send them as their own edit_in_app call, the other commands in another (read_in_app also lists the editions)" };
     if (steps.some(function (st) { return st.op === "edition" && st.out && st.act !== "export"; })) return { ok: false, err: "edition: out is for act export" };
     if (steps.some(function (st) { return st.op === "edition" && st.out && !/^local:/i.test(String(st.out).trim()) && !PRO.normPath(st.out); })) return { ok: false, err: "edition: out is a folder of Claude's on the orOS disk (/internal/… or as files_list shows it) or local:<root>/<folder>" };
     if (steps.some(function (st) { return st.op === "charstyle" && !st.find && !(st.remove && st.style); })) return { ok: false, err: "charstyle needs find (the words), or remove true with style (take that style off everywhere)" };
@@ -626,6 +687,9 @@
     env = env || {};
     var now = env.now || Date.now();
     if (!doc.tombs) doc.tombs = {};
+    // LY-TRIM2: a document whose pages all have the same own size
+    // (made before Z5) takes it as its trim with the next change
+    if (st.op !== "create" && st.op !== "thumbs" && st.op !== "cancel" && st.op !== "version" && !(st.op === "edition" && (st.act === "list" || st.act === "export")) && st.op !== "versions" && PRO && PRO.settleSizes) PRO.settleSizes(doc, now);
     if (st.op === "rename") {
       if (doc.name === st.title) return 0;
       doc.name = st.title;
@@ -709,6 +773,14 @@
     if (st.op === "picture") {
       var fids = st.frame ? String(st.frame).split(/[\s,]+/).filter(Boolean) : [];
       if (!fids.length && !st.pages) return 0;
+      // LY-HALF2: front / back / spine of a cover spread's picture
+      var pset = pictureSet(st);
+      if (PANELS[st.half]) {
+        var geo = coverGeo(doc, st, env);
+        if (!geo) { zNote(env, "picture: half " + st.half + " needs the cover's geometry: cover_doc = a Book cover document, or a spread document with spine (mm); nothing was changed"); return 0; }
+        delete pset.half;
+        pset.panel = function (iw, ih) { return panelOf(geo, st.half, iw, ih); };
+      }
       // LY-PICSWAP: env.pic, the new file Layout read and stored (proassist.js)
       var swapped = 0;
       if (st.path) {
@@ -716,7 +788,7 @@
         else swapped = PRO.swapPicture(doc, fids, env.pic, env.fills || null, now);
         if (!env.pic) return swapped;
       }
-      return swapped + PRO.setPicture(doc, fids, st.pages ? S.pageTest(st.pages) : null, pictureSet(st), now);
+      return swapped + PRO.setPicture(doc, fids, st.pages ? S.pageTest(st.pages) : null, pset, now);
     }
     if (st.op === "link") return applyLink(doc, st, env, now);
     if (st.op === "masterfield") {
@@ -972,6 +1044,41 @@
     var vw = it.w * c + it.h * sn, cx = it.x + it.w / 2;
     return { l: cx - vw / 2, r: cx + vw / 2, vw: vw, turned: sn > c };
   }
+  // LY-HALF2 (Chris 2026-12-07): a cover spread's picture is [bleed ·
+  // flap · back · spine · front · flap · bleed] wide and [bleed · h ·
+  // bleed] high. cover_doc names the cover (a Book cover keeps its
+  // geometry in setup.ext.cover; any other spread document gives its
+  // first page's width and the spine typed in `spine`); without it the
+  // only Book cover of the documents, or this document when it is one.
+  // → { w, h, sp, fl, bl } in mm, or null
+  var PANELS = { front: 1, back: 1, spine: 1 };
+  function coverGeo(doc, st, env) {
+    var docs = (env && env.docs) || [], want = String(st.cover_doc || "").trim().toLocaleLowerCase(), cd = null;
+    if (want) cd = docs.filter(function (d) { return d && String(d.name || "").trim().toLocaleLowerCase() === want; })[0] || null;
+    else if (doc.setup.ext && doc.setup.ext.cover) cd = doc;
+    else {
+      var covers = docs.filter(function (d) { return d && d.setup && d.setup.ext && d.setup.ext.cover; });
+      if (covers.length === 1) cd = covers[0];
+    }
+    if (!cd) return null;
+    var bl = (cd.setup.bleed || 0) / PT_PER_MM, cv = cd.setup.ext && cd.setup.ext.cover;
+    if (cv && !(st.spine >= 0)) return { w: +cv.w || 0, h: +cv.h || 0, sp: +cv.spine || 0, fl: +cv.flap || 0, bl: bl };
+    var pg = M.pagesInOrder(cd)[0], sz = pg ? M.pageSize(cd, pg) : null;
+    if (!sz || !(st.spine >= 0)) return null;
+    var W = sz.w / PT_PER_MM, H = sz.h / PT_PER_MM, fl = cv ? +cv.flap || 0 : 0;
+    var w = (W - st.spine - 2 * fl) / 2;
+    return w > 1 ? { w: w, h: H, sp: st.spine, fl: fl, bl: bl } : null;
+  }
+  // the panel as fractions of the picture { l, r, t, b }; the picture
+  // holds the bleed or not, whichever its proportions match best
+  function panelOf(g, which, iw, ih) {
+    var tot = function (b) { return { W: 2 * (b + g.fl + g.w) + g.sp, H: g.h + 2 * b }; };
+    var a = iw / ih, wb = tot(g.bl), w0 = tot(0);
+    var b = Math.abs(wb.W / wb.H - a) <= Math.abs(w0.W / w0.H - a) ? g.bl : 0, T = tot(b);
+    var x0 = which === "back" ? b + g.fl : which === "spine" ? b + g.fl + g.w : b + g.fl + g.w + g.sp;
+    var x1 = x0 + (which === "spine" ? g.sp : g.w);
+    return { l: x0 / T.W, r: x1 / T.W, t: b / T.H, b: (b + g.h) / T.H };
+  }
   // spine (Z5): a cover spread (designkit/cover.js geometry: flap · back ·
   // spine · front · flap; the inner page mirrored) gets a new spine.
   function applySpine(doc, st, env, now) {
@@ -1223,7 +1330,7 @@
     (doc.stories || []).forEach(function (s) { (s.paras || []).forEach(function (p) { var k = p.ps || "ps-base"; used[k] = (used[k] || 0) + 1; }); });
     (doc.masters || []).forEach(function (m) { msName[m.id] = nameOf(m.name) || m.id; });
     var o = {
-      name: doc.name || "", size_mm: mm(u.w) + " × " + mm(u.h), pages: order.length, facing: !!u.facing,
+      name: doc.name || "", size_mm: (function () { var one = (PRO && PRO.sameOwnSize && PRO.sameOwnSize(doc)) || u; return mm(one.w) + " × " + mm(one.h); })(), pages: order.length, facing: !!u.facing,
       margins_mm: { t: mm(u.mt), b: mm(u.mb), i: mm(u.mi), o: mm(u.mo) }, bleed_mm: mm(u.bleed), first_page_number: M.firstNumber(doc),
       paragraph_styles: (doc.pstyles || []).map(function (s) {
         var e = { name: nameOf(s.name) || s.id, paragraphs: used[s.id] || 0 };
@@ -1235,8 +1342,9 @@
       masters: (doc.masters || []).map(function (m) { return msName[m.id]; }),
       page_list: []
     };
-    var seen = {};
-    order.slice(0, OUT_PAGES).forEach(function (pg, i) {
+    var seen = {}, rg = opts && Array.isArray(opts.pageRange) ? opts.pageRange : null;   // LY-PAGEREAD
+    order.forEach(function (pg, i) {
+      if ((rg && (i + 1 < rg[0] || i + 1 > rg[1])) || o.page_list.length >= OUT_PAGES) return;
       var e = { page: i + 1 };
       if (pg.ms) e.master = msName[pg.ms] || "";
       var texts = [], pics = 0;
@@ -1251,7 +1359,7 @@
       if (pics) e.pictures = pics;
       o.page_list.push(e);
     });
-    if (order.length > OUT_PAGES) o.note = "Only the first " + OUT_PAGES + " pages are listed.";
+    if (!rg && order.length > OUT_PAGES) o.note = "Only the first " + OUT_PAGES + " pages are listed (read_in_app pages gives the rest, e.g. pages \"" + (OUT_PAGES + 1) + "-" + Math.min(order.length, OUT_PAGES * 2) + "\").";
     // LY-PRO W1 (item 37): every frame, story, style, swatch and the
     // page sides; L (the text layout) and opts (preflight, fonts, the
     // last export) when Layout itself answers
