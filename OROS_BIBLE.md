@@ -15430,3 +15430,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** sync.js, shell.js, translations.js, i18n/de/shell.js, settings/settings.css, tests/sync-import-closed.test.js (new), whatsnew EN/EL, OROS_BIBLE.md (IX, XII).
 - **Tests:** full `node --test tests/*.test.js` (notif-os timing test failed once in the full run, passes alone, also without this change); the new tests fail on main and pass here; the Settings row checked in Chromium at 1200 and 360 px (no overlap).
 - **Not tested:** the full shell with live Dropbox, Chris's PC import itself, a real phone.
+
+### 2026-12-07 — 9.96.02 — Studio: a failing Bridge plugin no longer fails the whole export (BUG D8)
+- **Why:** shared inbox chat-20261207-10 (Chat / Μουσική): with an active orOS Bridge slot the whole export failed, and Gate export/measure answered «This browser cannot play sound».
+- **Cause:** `blRender` caught only a bridge that was not running or paired; when a plugin failed to open or render, `BL.renderRange` rejected, `renderMix` rejected, and the export's `fail` always showed `toast.noAudio`.
+- **Changes:** `brlive.js` `renderRange(r, rate, onFail)` leaves a failing slot out (its track renders without the plugin) and names it, the other slots still render; `blRender` also falls back to no live slots when `renderRange` itself fails; export failures show `toast.noAudio` only when the error is `noaudio`, else `toast.exportFail`; string `bl.failExport` EN/EL/DE.
+- **Files:** studio/brlive.js, studio/studio.js, i18n/de/studio.js, tests/studio-d8.test.js, help/topics/whatsnew.{en,el}.txt, shell.js, OROS_BIBLE.md.
+- **Verified:** full `node --test tests/*.test.js`; tests with a stand-in bridge (a plugin that does not open, one that stops answering); Playwright Chromium (Studio standalone, LANG=C.UTF-8) with a stand-in bridge whose plugin fails: on main the Gate export returned nothing and the toast said «This browser cannot play sound», measure returned nothing; with the fix the export gives the WAV, the toast names the plugin, measure answers. Not tested: a real orOS Bridge with a real crashing plugin, a phone, Safari.
