@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 9.98.01
+- **The same look in REAPER.** Studio's help (Guide › Studio) now shows «orOS Studio», a free theme for REAPER 7 with Studio's colours, buttons and layout, with a picture and a link to get it.
+
 ## Version 9.98.00
 - **Studio shows how hard your computer works, and freezes heavy tracks.** `Performance` on the transport bar shows the load of the effects, the slowest block, dropped blocks, latency and memory, with a row per track. `Freeze` (in the track menu or there) plays a track's effects from a file made once, so they cost nothing while you work; change the track and it plays live again by itself. `Unfreeze` takes it back.
 - **REAPER projects open with their automation lanes where you left them.** A lane that was shown in REAPER is shown under its track in Studio too.
