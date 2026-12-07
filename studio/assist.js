@@ -169,8 +169,9 @@
       return window.orosRecipes.runOuts(ids, chk.steps, function (id, st) {
         if (H.pid() !== id) H.open(id);
         return new Promise(function (ok) { setTimeout(ok, 300); }).then(function () {
-          if (st.op === "measure") return H.measure(st.each === "on").then(function (x) { if (x && x.line) notes.push(x.line); return x ? [{ name: x.name, blob: x.blob }] : []; });   // G-S2
-          return H.exportAs(st.fmt, st).then(function (x) { return Array.isArray(x) ? x : x ? [x] : []; });   // D10: stems are many files
+          var why = function () { return { why: H.exportWhy ? H.exportWhy() : "error" }; };   // BUG D8: the reason reaches save_failed.why
+          if (st.op === "measure") return H.measure(st.each === "on").then(function (x) { if (x && x.line) notes.push(x.line); return x ? [{ name: x.name, blob: x.blob }] : why(); });   // G-S2
+          return H.exportAs(st.fmt, st).then(function (x) { return Array.isArray(x) && x.length ? x : x && !Array.isArray(x) ? [x] : why(); });   // D10: stems are many files
         });
       }).then(function (r) { ex = r; });
     }).then(null, function () {}).then(function () {
