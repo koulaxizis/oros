@@ -806,6 +806,56 @@
   var IC_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
   var IC_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
   var mediaShown = null;               // the player the panel shows (kept while it pauses)
+  // DRINK-1 (wave 2, 25): Water's day in a panel: how far, the last
+  // seven days, and `+1 glass`, which Water itself adds (its { sip:
+  // "glass" } link, the phone widget's, with Undo there).
+  function waterNow() {
+    var C = root.orosWaterCore;
+    if (!C) return null;
+    var data = null;
+    try { data = C.parse(localStorage.getItem(C.STORAGE_KEY)); } catch (e) {}
+    return data && C.hasAny(data) ? { C: C, data: data } : null;
+  }
+  function fillWater(p) {
+    var w = waterNow();
+    if (!w) return false;
+    var C = w.C, data = w.data, day = ymdOf(new Date()), L = lang();
+    var tot = C.dayTotal(data, day), goal = C.goalFor(data, day);
+    p.appendChild(el("div", "pk-sec", appName("water") || "Water"));
+    var r = el("div", "pk-row pk-st");
+    r.appendChild(el("span", "pk-w", t("sb.water.today")));
+    r.appendChild(el("span", "pk-t", C.fmtAmount(tot, data.prefs, L) + (goal ? " / " + C.fmtAmount(goal, data.prefs, L) : "")));
+    if (goal) {
+      var bar = el("span", "pk-bar"), fill = el("span", "");
+      fill.style.width = Math.min(100, Math.round(tot / goal * 100)) + "%";
+      bar.appendChild(fill); r.appendChild(bar);
+    }
+    p.appendChild(r);
+    var days = [];
+    for (var i = 6; i >= 0; i--) days.push(C.addDays(day, -i));
+    var wk = el("div", "pk-week");
+    wk.setAttribute("role", "img");
+    var top = Math.max(goal || 0, 1);
+    days.forEach(function (d) { top = Math.max(top, C.dayTotal(data, d)); });
+    wk.setAttribute("aria-label", t("sb.week.water") + ": " + days.map(function (d) { return C.fmtAmount(C.dayTotal(data, d), data.prefs, L); }).join(", "));
+    days.forEach(function (d, j) {
+      var c = el("span", "pk-wd" + (j === 6 ? " pk-today" : "")), b = el("span", "pk-wb");
+      var v = C.dayTotal(data, d);
+      b.style.height = Math.max(v ? 8 : 2, Math.round(v / top * 100)) + "%";
+      c.appendChild(b);
+      var nm = "";
+      try { nm = new Date(d + "T12:00:00").toLocaleDateString(loc(), { weekday: "narrow" }); } catch (e) {}
+      c.appendChild(el("small", null, nm));
+      wk.appendChild(c);
+    });
+    p.appendChild(wk);
+    p.appendChild(pbtn("pk-open", t("sb.water.add"), function () {
+      closePeek();
+      call(function () { root.__orosOpenAt("water", { sip: "glass" }); });
+    }));
+    p.appendChild(pbtn("pk-open", t("pk.open").replace("{app}", appName("water") || "Water"), function () { openApp("water"); }));
+    return true;
+  }
   function fillMedia(p) {
     var list = call(function () { return host.media(); }) || [];
     var m = null;
@@ -842,6 +892,8 @@
       fillMenu(peekEl);
     } else if (peekKind === "media") {
       if (!fillMedia(peekEl)) { closePeek(); return; }
+    } else if (peekKind === "water") {
+      if (!fillWater(peekEl)) { closePeek(); return; }
     } else if (peekKind === "weather") {
       var w = call(function () { return host.weather(); });
       if (!w || !Array.isArray(w.days) || !w.days.length) { closePeek(); return; }
@@ -858,7 +910,8 @@
   var peekKit = { el: el, pbtn: function (cls, text, fn, label) { return pbtn(cls, text, fn, label); },
                   close: function () { closePeek(); }, open: function (id) { openApp(id); } };
   function peek(kind, from) {
-    if (!host || (kind !== "weather" && kind !== "event" && kind !== "media" && !APP_PEEK[kind]) || locked()) return false;
+    if (!host || (kind !== "weather" && kind !== "event" && kind !== "media" && kind !== "water" && !APP_PEEK[kind]) || locked()) return false;
+    if (kind === "water" && (!waterNow() || appLockedHere("water"))) return false;
     if (APP_PEEK[kind] && !(apps && call(function () { return apps.canPeek(kind); }))) return false;
     if (peekEl && peekKind === kind) { closePeek(true); return true; }
     closePeek();
@@ -876,7 +929,7 @@
     peekEl.id = "sb-peek";
     peekEl.setAttribute("role", "dialog");
     peekEl.setAttribute("aria-label", kind === "weather" ? (appName("weather") || "Weather") : kind === "media" ? t("sb.k.playing") :
-      APP_PEEK[kind] ? t("sb.k." + kind) : (appName("calendar") || "Calendar"));
+      APP_PEEK[kind] ? t("sb.k." + kind) : kind === "water" ? (appName("water") || "Water") : (appName("calendar") || "Calendar"));
     doc.body.appendChild(peekEl);
     placeUp(peekEl, peekFrom);
     if (peekFrom) peekFrom.setAttribute("aria-expanded", "true");
@@ -1142,7 +1195,7 @@
       var a = C.amount(tot, data.prefs, L), gl = C.fmtAmount(goal, data.prefs, L);
       return { v: a + " / " + gl, l: "", cls: goal && tot >= goal ? "sb-soon" : "",
                tip: t("sb.water.tip").replace("{a}", C.fmtAmount(tot, data.prefs, L)).replace("{g}", gl).replace("{app}", appName("water")),
-               go: function () { host.open("water"); } };
+               go: function () { if (!peek("water", chips.water && chips.water.btn)) host.open("water"); } };
     },
     sales: function (now) {
       if (strict()) return null;
@@ -1263,6 +1316,7 @@
   // (data-sb-drop) stays hidden until the shell fits the bar again; the
   // bar's ResizeObserver runs that fit whenever a chip changes width.
   function locked() { return !!call(function () { return root.orosLock.isLocked(); }); }
+  function appLockedHere(id) { return !!call(function () { var L = root.orosLock; return L && L.apps && L.apps.state(id); }); }
   function paint(force) {
     paintIsland();
     if (!host || !box) return;

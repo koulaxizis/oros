@@ -58,7 +58,7 @@ The top bar can show a few live items next to the clock. Add them and set their 
 - `Next event`: the next timed item of today from [Today](app:today) (your Calendar events and the other apps that give Today a time). From an hour before, it counts down ("in 20 min"); while it runs it says `Now`. Tap it for this month and today's items at a glance: tap a day to open it in the Calendar, a line to open it, or `Open Calendar`.
 - `Focus timer`: the minutes left of the Pomodoro running in [Time](app:time), focus or break.
 - `Tasks for today`: how many tasks are late or due today.
-- `Water today`: what you drank against your goal in [Water](app:water).
+- `Water today`: what you drank against your goal in [Water](app:water). A tap opens a panel with today against the goal, the last seven days and `+1 glass`, which Water adds with its Undo.
 - `Money this month`: from [Budget](app:budget), your accounts' balance today (or this month's net when you have no accounts), with this month's income and expenses beside it. It turns to the accent colour when the balance is below zero. A tap opens a panel: this month's income, expenses and net, last month, and each account's balance with the total. A tap on income, expenses or net opens Budget straight on that month's list of those entries. Hidden under Sensitive work and while Budget is locked.
 - `Till sales today`: today's sales at the till in [Stock](app:stock).
 - `Habits left today`, `Plants to look after`, `Chores for today` and `Kanban cards due`: how many are for today or late in [Habits](app:habits), [Plant Care](app:plants), [Chore Wheel](app:chores) and [Kanban](app:kanban).

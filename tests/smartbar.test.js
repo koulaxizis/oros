@@ -157,7 +157,7 @@ test("shell strings for every chip in EN, EL and DE", () => {
     "sb.bat.label", "sb.bat.charging", "sb.bat.low", "sb.bat.tip", "sb.play.tip",
     "sb.menu.title", "sb.menu.hide", "sb.menu.hidden", "sb.menu.zl", "sb.menu.zc", "sb.menu.zr", "sb.menu.earlier", "sb.menu.later", "sb.menu.remove", "sb.menu.settings",
     "sb.note.aiNear", "sb.note.aiOver", "sb.note.budNeg", "sb.note.budNegB", "sb.week.out", "sb.week.screen",
-    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.alarm.next", "sb.alarm.skip", "sb.alarm.off", "sb.alarm.skipL", "sb.alarm.offL", "sb.alarm.skipped", "sb.alarm.undo", "sb.ag.late", "sb.ag.today", "sb.ag.done", "sb.ag.doneL", "sb.wish.send", "sb.wish.sendL", "sb.wish.bday", "sb.wish.anniv", "sb.wish.bdayS", "sb.wish.annivS", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
+    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.alarm.next", "sb.alarm.skip", "sb.alarm.off", "sb.alarm.skipL", "sb.alarm.offL", "sb.alarm.skipped", "sb.alarm.undo", "sb.water.today", "sb.water.add", "sb.week.water", "sb.ag.late", "sb.ag.today", "sb.ag.done", "sb.ag.doneL", "sb.wish.send", "sb.wish.sendL", "sb.wish.bday", "sb.wish.anniv", "sb.wish.bdayS", "sb.wish.annivS", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
     "sb.cloud.held", "sb.cloud.fail", "sb.cloud.dirty", "sb.cloud.full", "sb.cloud.tip.held", "sb.cloud.tip.fail", "sb.cloud.tip.dirty", "sb.cloud.tip.full", "sb.cloud.mins", "sb.cloud.hrs", "sb.ag.baby", "sb.ag.health", "sb.ag.cycle", "sb.feeds.label", "sb.feeds.one", "sb.feeds.tip", "sb.feeds.newest"]);
   keys.forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
@@ -731,4 +731,13 @@ test("WISH-1 wishOf/wishHref: today's birthday of a live contact, mobile first, 
   assert.strictEqual(A.wishHref(null, "x", "y", true), "");
   const sh = fs.readFileSync(path.join(__dirname, "..", "shell.js"), "utf8");
   assert.match(sh, /window\.__orosExtOpen = function \(href\) \{\s*href = String\(href \|\| ""\);\s*if \(!EXT_SCHEME\.test\(href\)/, "only tel/sms/mailto/geo leave the shell");
+});
+
+test("DRINK-1 the Water card opens its panel; +1 glass goes through Water's own sip link", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "smartbar.js"), "utf8");
+  const body = src.slice(src.indexOf("  function fillWater(p) {"), src.indexOf("  function fillMedia(p) {"));
+  assert.match(body, /root\.__orosOpenAt\("water", \{ sip: "glass" \}\)/);
+  assert.doesNotMatch(body, /localStorage\.setItem/, "the panel never writes Water's data");
+  assert.match(src, /kind === "water" && \(!waterNow\(\) \|\| appLockedHere\("water"\)\)\) return false;/);
+  assert.match(src, /go: function \(\) \{ if \(!peek\("water", chips\.water && chips\.water\.btn\)\) host\.open\("water"\); \}/);
 });
