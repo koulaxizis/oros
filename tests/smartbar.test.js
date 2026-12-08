@@ -156,7 +156,7 @@ test("shell strings for every chip in EN, EL and DE", () => {
     "sb.ai.label", "sb.ai.searches", "sb.ai.near", "sb.ai.tip", "sb.ai.web", "sb.ai.srch",
     "sb.bat.label", "sb.bat.charging", "sb.bat.low", "sb.bat.tip", "sb.play.tip",
     "sb.menu.title", "sb.menu.hide", "sb.menu.hidden", "sb.menu.zl", "sb.menu.zc", "sb.menu.zr", "sb.menu.earlier", "sb.menu.later", "sb.menu.remove", "sb.menu.settings",
-    "sb.note.aiNear", "sb.note.aiOver", "sb.note.budNeg", "sb.note.budNegB"]);
+    "sb.note.aiNear", "sb.note.aiOver", "sb.note.budNeg", "sb.note.budNegB", "sb.week.out", "sb.week.screen"]);
   keys.forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
     assert.ok(de.includes('"' + k + '":'), k + " in DE");
@@ -585,4 +585,17 @@ test("URGENT-1 and LIMIT-NOTE: urgent first after the live pills, pulse once, no
   assert.match(apps, /key: "bud-neg-" \+ ymdOf\(new Date\(\)\)/);                       // once a day
   assert.match(apps, /cls: "sb-now", u: 1,/);                                            // Claude approvals waiting
   assert.match(read("notifications.js"), /id === 'o' \|\| id === 'i' \|\| id === 'all'\) && typeof window\.__orosOpenAt === 'function'\) \{ window\.__orosOpenAt\('budget', \{ list: id \}\)/);
+});
+
+// WEEK-1 (smartbar 1.15.0): 7 small bars in the Budget and Screen time peeks.
+test("WEEK-1: the 7 days end today across a month, Budget counts expenses only", () => {
+  assert.deepStrictEqual(A.weekDays("2026-03-02"), ["2026-02-24", "2026-02-25", "2026-02-26", "2026-02-27", "2026-02-28", "2026-03-01", "2026-03-02"]);
+  assert.deepStrictEqual(A.weekDays("bad"), []);
+  const b = A.budgetCard({ tx: [{ id: "a", d: "2026-03-02", a: 500, k: "o" }, { id: "b", d: "2026-03-02", a: 900, k: "i" },
+    { id: "c", d: "2026-02-24", a: 100, k: "o" }, { id: "d", d: "2026-02-23", a: 7, k: "o" }] }, "2026-03", "2026-03-02", null);
+  assert.deepStrictEqual(b.wk, [100, 0, 0, 0, 0, 0, 500]);
+  const src = read("smartbar-apps.js");
+  assert.match(src, /week\(p, kit, t\("sb\.week\.out"\), b\.wk, b\.wkDays,/);
+  assert.match(src, /week\(p, kit, t\("sb\.week\.screen"\),/);
+  assert.match(src, /w\.setAttribute\("role", "img"\);/);
 });

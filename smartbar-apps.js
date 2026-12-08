@@ -256,9 +256,13 @@
     if (!tx.length && !(Array.isArray(data.acc) && data.acc.length)) return null;
     var pm = (function () { var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1; if (m < 1) { y--; m = 12; } return y + "-" + (m < 10 ? "0" : "") + m; })();
     var r = { inc: 0, out: 0, n: 0, prev: { inc: 0, out: 0 } };
+    // WEEK-1: expenses of the last 7 days, oldest first, ending today
+    var wkDays = weekDays(today), wk = wkDays.map(function () { return 0; });
     tx.forEach(function (x) {
       var mk = x.d.slice(0, 7), a = Math.round(x.a);
       if (x.k !== "i" && x.k !== "o") return;
+      var wi = x.k === "o" ? wkDays.indexOf(x.d.slice(0, 10)) : -1;
+      if (wi !== -1) wk[wi] += a;
       if (mk === ym) { r.n++; if (x.k === "i") r.inc += a; else r.out += a; }
       else if (mk === pm) { if (x.k === "i") r.prev.inc += a; else r.prev.out += a; }
     });
@@ -281,7 +285,18 @@
       }
     }
     if (!r.n && bal === null) return null;
-    return { cur: cur, inc: r.inc, out: r.out, net: r.inc - r.out, n: r.n, prev: r.prev, bal: bal, acc: acc, other: other };
+    return { cur: cur, inc: r.inc, out: r.out, net: r.inc - r.out, n: r.n, prev: r.prev, bal: bal, acc: acc, other: other, wk: wk, wkDays: wkDays };
+  }
+  // WEEK-1: the 7 days ending on `today` ("YYYY-MM-DD"), oldest first.
+  function weekDays(today) {
+    var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(today || ""));
+    if (!m) return [];
+    var out = [], p2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] - i));
+      out.push(d.getUTCFullYear() + "-" + p2(d.getUTCMonth() + 1) + "-" + p2(d.getUTCDate()));
+    }
+    return out;
   }
 
   // AI-BAL (moved here from smartbar.js, AI-USE 1.5.0): the Assistant's
@@ -483,6 +498,32 @@
         api.repaint(["mail"]);
       });
     }
+    // WEEK-1 (v1.15.0): seven small bars, today last; vals = numbers,
+    // days = "YYYY-MM-DD"; fmt(v) = the figure in each bar's label.
+    function week(p, kit, title, vals, days, fmt) {
+      if (!vals || vals.length !== 7 || !days || days.length !== 7) return;
+      var max = Math.max.apply(null, vals.concat([0]));
+      if (!(max > 0)) return;
+      var L = locNow(), wd;
+      try { wd = new Intl.DateTimeFormat(L, { weekday: "narrow", timeZone: "UTC" }); } catch (e) { wd = null; }
+      p.appendChild(kit.el("div", "pk-sec", title));
+      var w = kit.el("div", "pk-week");
+      w.setAttribute("role", "img");
+      var lab = [];
+      vals.forEach(function (v, i) {
+        var d = new Date(days[i] + "T12:00:00Z"), name = wd ? wd.format(d) : days[i].slice(8);
+        var c = kit.el("span", "pk-wd" + (i === 6 ? " pk-today" : ""));
+        var b = kit.el("span", "pk-wb");
+        b.style.setProperty("height", Math.max(v > 0 ? 6 : 0, Math.round(v / max * 100)) + "%");
+        c.appendChild(b);
+        c.appendChild(kit.el("small", null, name));
+        c.title = days[i] + ": " + fmt(v);
+        lab.push(days[i] + " " + fmt(v));
+        w.appendChild(c);
+      });
+      w.setAttribute("aria-label", title + ": " + lab.join(", "));
+      p.appendChild(w);
+    }
     var FILL = {
       // BUD-CARD: the month, the accounts, and straight to the entries.
       budget: function (p, kit) {
@@ -506,6 +547,7 @@
         if (b.prev.inc) pv.push("+" + api.money(b.prev.inc, b.cur, L));
         if (b.prev.out) pv.push("−" + api.money(b.prev.out, b.cur, L));
         if (pv.length) row(t("sb.bud.prev"), pv.join(" · "));
+        week(p, kit, t("sb.week.out"), b.wk, b.wkDays, function (c) { return api.money(c, b.cur, L); });
         if (b.bal !== null) {
           p.appendChild(kit.el("div", "pk-sec", t("sb.bud.accs")));
           b.acc.slice(0, 5).forEach(function (a) { row(a.n || "—", m(a.a)); });
@@ -644,6 +686,12 @@
             p.appendChild(b);
           });
           if (!rows.length) p.appendChild(kit.el("div", "pk-empty", t("sb.screen.none")));
+          var snap = call(function () { return root.orosScreenTime.snapshot(); });
+          if (snap && Array.isArray(snap.days)) {
+            var by = {}; snap.days.forEach(function (d) { if (d && typeof d.day === "string") by[d.day] = +d.total || 0; });
+            var wds = weekDays(ymdOf(new Date()));
+            week(p, kit, t("sb.week.screen"), wds.map(function (d) { return by[d] || 0; }), wds, function (v) { return durOf(v, t); });
+          }
         }
         p.appendChild(kit.pbtn("pk-open", t("sb.screen.open"), function () { kit.close(); openScreenTime(); }));
         return true;
@@ -817,7 +865,7 @@
 
   var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, dayGap: dayGap,
               durOf: durOf, screenRows: screenRows, storageOf: storageOf, bytesOf: bytesOf, LOW_PCT: LOW_PCT,
-              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
+              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, weekDays: weekDays, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
   if (typeof module !== "undefined" && module.exports) module.exports = EXP;
   root.orosSmartBarApps = EXP;
 })(typeof window !== "undefined" ? window : globalThis);

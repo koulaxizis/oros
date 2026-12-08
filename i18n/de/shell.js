@@ -1592,6 +1592,8 @@ orosPack("de", "shell", {
  "sb.note.aiOver": "Die KI-Nutzung hat ihr Limit erreicht",
  "sb.note.budNeg": "Dein Kontostand ist unter null",
  "sb.note.budNegB": "Öffne Budget für die Einträge dieses Monats.",
+ "sb.week.out": "Ausgaben, letzte 7 Tage",
+ "sb.week.screen": "Letzte 7 Tage",
  "sb.sales.label": "heute",
  "sb.sales.tip": "Kassenumsatz heute: {a}, Belege: {n} · {app}",
  "sb.more.tip": "Smarte Karten außerhalb der Leiste: {n} (anzeigen)",
