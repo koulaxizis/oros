@@ -2330,7 +2330,7 @@
       "habits (complete / reopen = today's tick of a yes/no habit, update: title) · " +
       "plants (complete = watered today, update: title / note) · " +
       "notes (a page, update: title / text = replace the whole text / text_add = add a paragraph at the end / labels, move: notebook = another notebook, with the pages under it, delete: the pages under it move up one level) · " +
-      "timesheet (an entry, update or reschedule: title / date / start / end, in local time / project = a project's name (\"\" = none) / billed / invoice = the ref of the Invoices document it went on (makes it billed; \"\" clears) / event = the ref of the Calendar event it was for (\"\" clears)) · " +
+      "timesheet (an entry, update or reschedule: title / date / start / end, in local time / project = a project's name (\"\" = none) / billed / invoice = the ref of the Invoices document it went on (makes it billed; \"\" clears) / event = the ref of the Calendar event it was for (\"\" clears), delete: refused while it is on an invoice, so clear invoice first) · " +
       "invoices (complete = the invoice was paid: amount = only a part, date = the day paid, how) · " +
       "chores (complete / reopen = today's turn of the chore, update: title) · " +
       "meals (a recipe, update: title / note / servings) · " +
@@ -2361,7 +2361,7 @@
       properties: {
         ref: { type: "string", description: "The item's ref from search_data or app_summary, e.g. r3." },
         refs: { type: "array", items: { type: "string" },
-                description: "update: several refs of the same app (up to 200) that get the same change, instead of ref. move: several items of one app at once (Kanban, To-Do, Notes, Bookmarks, Calendar; e.g. every task of a list from app_summary todo with list, to another list). delete: several items of one app at once (Kanban, To-Do, Calendar, Notes, Bookmarks, Contacts; e.g. every done task of a list). One card and one Undo for all." },
+                description: "update: several refs of the same app (up to 200) that get the same change, instead of ref. move: several items of one app at once (Kanban, To-Do, Notes, Bookmarks, Calendar; e.g. every task of a list from app_summary todo with list, to another list). delete: several items of one app at once (Kanban, To-Do, Calendar, Notes, Bookmarks, Contacts, Timesheet; e.g. every done task of a list). One card and one Undo for all." },
         action: { type: "string", "enum": ["complete", "reopen", "reschedule", "update", "move", "delete"] },
         title: { type: "string", description: "New title (task text, event title, bookmark title)." },
         date: { type: "string", description: "New date YYYY-MM-DD (task due date, event day, entry date)." },

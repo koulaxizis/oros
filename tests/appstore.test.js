@@ -1,0 +1,283 @@
+// SY-IDB W1 (2026-12-07): app data out of localStorage into IndexedDB
+// "oros-appstore" (i18n.js, first block). The block is run in fake
+// windows: one browser (localStorage, IndexedDB, BroadcastChannel) with
+// tabs (sessionStorage) and windows (top or frame of a tab).
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const SRC = fs.readFileSync(path.join(__dirname, "..", "i18n.js"), "utf8");
+const START = SRC.indexOf("// App data out of localStorage");
+const END = SRC.indexOf("})(window);", START) + "})(window);".length;
+const BLOCK = SRC.slice(START, END);
+const KEY = "oros-bookmarks-data";
+const tick = () => new Promise((r) => setImmediate(r));
+async function settle(n = 20) { for (let i = 0; i < n; i++) await tick(); }
+
+function fakeIdb(opts = {}) {
+  const dbs = new Map();
+  const later = (fn) => setImmediate(fn);
+  return {
+    dbs,
+    fail: !!opts.fail,
+    open(name) {
+      const req = {};
+      const self = this;
+      later(() => {
+        if (self.fail) { req.error = new Error("no idb"); req.onerror && req.onerror(); return; }
+        let fresh = false;
+        if (!dbs.has(name)) { dbs.set(name, new Map()); fresh = true; }
+        const stores = dbs.get(name);
+        const db = {
+          close() {},
+          createObjectStore(s) { stores.set(s, new Map()); },
+          transaction(s) {
+            const tx = {}, store = stores.get(s);
+            let open = 0;
+            const done = () => { if (--open === 0) later(() => tx.oncomplete && tx.oncomplete()); };
+            tx.objectStore = () => ({
+              get(k) {
+                const r = {}; open++;
+                later(() => { const v = store.get(k); r.result = v === undefined ? undefined : JSON.parse(v); r.onsuccess && r.onsuccess(); done(); });
+                return r;
+              },
+              put(v, k) { open++; const txt = JSON.stringify(v); later(() => { store.set(k, txt); done(); }); }
+            });
+            later(() => { if (open === 0) { open = 1; done(); } });
+            return tx;
+          }
+        };
+        req.result = db;
+        if (fresh && req.onupgradeneeded) req.onupgradeneeded();
+        req.onsuccess && req.onsuccess();
+      });
+      return req;
+    }
+  };
+}
+const rec = (br) => { const st = br.idb.dbs.get("oros-appstore"); const v = st && st.get("kv").get(KEY); return v ? JSON.parse(v) : null; };
+
+function browser(opts) { return { ls: new Map(), idb: fakeIdb(opts), chans: [] }; }
+function tab(br) { return { br, ss: new Map() }; }
+function win(t, top) {
+  const br = t.br;
+  class Storage {
+    constructor(m) { this._m = m; }
+    getItem(k) { k = String(k); return this._m.has(k) ? this._m.get(k) : null; }
+    setItem(k, v) { this._m.set(String(k), String(v)); }
+    removeItem(k) { this._m.delete(String(k)); }
+    key(i) { const a = [...this._m.keys()]; return i < a.length ? a[i] : null; }
+    get length() { return this._m.size; }
+  }
+  class BroadcastChannel {
+    constructor(name) { this.name = name; br.chans.push(this); }
+    postMessage(data) {
+      const others = br.chans.filter((c) => c !== this && c.name === this.name);
+      setImmediate(() => others.forEach((c) => c.onmessage && c.onmessage({ data: JSON.parse(JSON.stringify(data)) })));
+    }
+  }
+  const listeners = {};
+  const w = {
+    Storage, BroadcastChannel,
+    localStorage: new Storage(br.ls), sessionStorage: new Storage(t.ss), indexedDB: br.idb,
+    location: { origin: "https://useoros.online", href: "https://useoros.online/bookmarks/", reload() { w.reloads++; } },
+    reloads: 0, stops: 0, events: [],
+    stop() { w.stops++; },
+    document: { documentElement: { style: {} } },
+    closed: false,
+    StorageEvent: class { constructor(type, init) { this.type = type; Object.assign(this, init); } },
+    addEventListener(type, fn) { (listeners[type] = listeners[type] || []).push(fn); },
+    dispatchEvent(ev) { if (ev.type === "storage") w.events.push(ev); (listeners[ev.type] || []).forEach((f) => f(ev)); },
+    setTimeout, clearTimeout, console
+  };
+  w.window = w;
+  w.top = top || w;
+  vm.createContext(w);
+  vm.runInContext(BLOCK, w);
+  return w;
+}
+
+test("a first start keeps the moved key out of localStorage", async () => {
+  const br = browser(), t = tab(br);
+  const w = win(t);
+  assert.ok(w.__orosAS, "the store is on");
+  assert.strictEqual(w.stops, 0);
+  assert.strictEqual(w.localStorage.getItem(KEY), null);
+  w.localStorage.setItem(KEY, '{"items":[1]}');
+  w.localStorage.setItem("oros-other", "x");
+  assert.strictEqual(w.localStorage.getItem(KEY), '{"items":[1]}');
+  assert.ok(!br.ls.has(KEY), "not in localStorage");
+  assert.strictEqual(br.ls.get("oros-other"), "x", "other keys as before");
+  assert.ok(t.ss.get("oros-as:" + KEY).startsWith("\u0001Z1"), "the tab keeps a packed copy");
+  await w.__orosAS.flushed(); await settle();
+  assert.strictEqual(rec(br).t, '{"items":[1]}');
+  assert.strictEqual(rec(br).id, JSON.parse(br.ls.get("oros-appstore")).id);
+  // a reload of the tab reads its copy at once
+  const w2 = win(t);
+  assert.strictEqual(w2.stops, 0);
+  assert.strictEqual(w2.localStorage.getItem(KEY), '{"items":[1]}');
+  w2.localStorage.removeItem(KEY);
+  assert.strictEqual(w2.localStorage.getItem(KEY), null);
+  await w2.__orosAS.flushed(); await settle();
+  assert.strictEqual(rec(br).t, null);
+});
+
+test("data in localStorage moves to IndexedDB, then leaves localStorage", async () => {
+  const br = browser(), t = tab(br);
+  const big = JSON.stringify({ items: Array.from({ length: 2000 }, (_, i) => ({ id: "b" + i, url: "https://example.org/" + i, title: "Σελίδα " + i })) });
+  br.ls.set(KEY, big);
+  const w = win(t);
+  assert.strictEqual(w.__orosAS, undefined, "stopped for the move");
+  assert.strictEqual(w.stops, 1);
+  await settle(40);
+  assert.strictEqual(w.reloads, 1);
+  assert.ok(!br.ls.has(KEY), "removed from localStorage after IndexedDB took it");
+  assert.strictEqual(rec(br).t, big);
+  assert.ok(t.ss.get("oros-as:" + KEY).length < big.length / 2, "packed copy");
+  const w2 = win(t);
+  assert.ok(w2.__orosAS);
+  assert.strictEqual(w2.localStorage.getItem(KEY), big);
+  // a new tab has no copy: it reads IndexedDB first
+  const t2 = tab(br);
+  const w3 = win(t2);
+  assert.strictEqual(w3.stops, 1);
+  await settle(40);
+  assert.strictEqual(w3.reloads, 1);
+  assert.strictEqual(win(t2).localStorage.getItem(KEY), big);
+});
+
+test("an older orOS's write never replaces the moved data: it waits for the app's merge", async () => {
+  const br = browser(), t = tab(br);
+  const w = win(t);
+  w.localStorage.setItem(KEY, '{"items":["new"]}');
+  await w.__orosAS.flushed(); await settle();
+  br.ls.set(KEY, '{"items":["old"]}');                // an older version in another tab
+  const t2 = tab(br);
+  const w2 = win(t2);
+  assert.strictEqual(w2.stops, 1);
+  await settle(40);
+  assert.strictEqual(rec(br).t, '{"items":["new"]}');
+  assert.ok(!br.ls.has(KEY));
+  assert.deepStrictEqual(JSON.parse(br.ls.get("oros-import-carry")), { bookmarks: [{ items: ["old"] }] });
+  assert.strictEqual(win(t2).localStorage.getItem(KEY), '{"items":["new"]}');
+});
+
+test("a record of another id counts for nothing (after a reset swept localStorage)", async () => {
+  const br = browser(), t = tab(br);
+  const w = win(t);
+  w.localStorage.setItem(KEY, '{"items":[1]}');
+  await w.__orosAS.flushed(); await settle();
+  br.ls.clear();                                       // the reset's sweep
+  const t2 = tab(br);
+  const w2 = win(t2);
+  assert.ok(w2.__orosAS, "a fresh start");
+  await settle();
+  assert.strictEqual(w2.localStorage.getItem(KEY), null);
+  assert.notStrictEqual(JSON.parse(br.ls.get("oros-appstore")).id, rec(br).id);
+});
+
+test("a factory reset in progress leaves localStorage as it is", () => {
+  const br = browser(), t = tab(br);
+  br.ls.set("oros-reset-db", "1");
+  br.ls.set(KEY, "{}");
+  const w = win(t);
+  assert.strictEqual(w.__orosAS, undefined);
+  assert.strictEqual(w.stops, 0);
+  assert.strictEqual(w.localStorage.getItem(KEY), "{}");
+});
+
+test("without IndexedDB the move is tried once a minute, localStorage meanwhile", async () => {
+  const br = browser({ fail: true }), t = tab(br);
+  br.ls.set(KEY, '{"items":[1]}');
+  const w = win(t);
+  assert.strictEqual(w.stops, 1);
+  await settle(20);
+  assert.strictEqual(w.reloads, 1);
+  const w2 = win(t);
+  assert.strictEqual(w2.stops, 0, "no second stop in the same minute");
+  assert.strictEqual(w2.__orosAS, undefined);
+  assert.strictEqual(w2.localStorage.getItem(KEY), '{"items":[1]}', "nothing lost");
+});
+
+test("other tabs hear a write and fire a storage event", async () => {
+  const br = browser();
+  const a = win(tab(br));
+  a.localStorage.setItem(KEY, '{"v":1}');
+  await a.__orosAS.flushed(); await settle();
+  const tb = tab(br);
+  win(tb); await settle(40);
+  const b = win(tb);
+  await settle();
+  assert.strictEqual(b.localStorage.getItem(KEY), '{"v":1}');
+  a.localStorage.setItem(KEY, '{"v":2}');
+  assert.strictEqual(a.events.length, 0, "not in the window that wrote");
+  await a.__orosAS.flushed(); await settle(20);
+  assert.strictEqual(b.localStorage.getItem(KEY), '{"v":2}');
+  const ev = b.events.find((e) => e.key === KEY);
+  assert.ok(ev, "storage event in the other tab");
+  assert.strictEqual(ev.oldValue, '{"v":1}');
+  assert.strictEqual(ev.newValue, '{"v":2}');
+  assert.strictEqual(ev.storageArea, b.localStorage);
+});
+
+test("frames use the top's store; the tab's other windows get the storage event", async () => {
+  const br = browser(), t = tab(br);
+  const top = win(t);
+  const f1 = win(t, top), f2 = win(t, top);
+  assert.strictEqual(f1.__orosAS, top.__orosAS);
+  f1.localStorage.setItem(KEY, '{"f":1}');
+  assert.strictEqual(top.localStorage.getItem(KEY), '{"f":1}');
+  assert.strictEqual(f2.localStorage.getItem(KEY), '{"f":1}');
+  assert.strictEqual(f1.events.length, 0);
+  assert.strictEqual(top.events.length, 1);
+  assert.strictEqual(f2.events.length, 1);
+  f2.closed = true;
+  top.localStorage.setItem(KEY, '{"f":2}');
+  assert.strictEqual(f1.events.length, 1);
+  assert.strictEqual(f2.events.length, 1, "a closed frame is dropped");
+  await top.__orosAS.flushed(); await settle();
+  assert.strictEqual(rec(br).t, '{"f":2}');
+});
+
+test("a tab copy older than IndexedDB is brought up to date on load", async () => {
+  const br = browser();
+  const a = win(tab(br));
+  a.localStorage.setItem(KEY, '{"v":1}');
+  await a.__orosAS.flushed(); await settle();
+  const tb = tab(br);
+  win(tb); await settle(40);
+  // tab b reloads while a writes: b misses the message
+  a.__orosAS.set(KEY, '{"v":2}');
+  await a.__orosAS.flushed();
+  const b = win(tb);
+  assert.strictEqual(b.localStorage.getItem(KEY), '{"v":1}', "its copy first");
+  await settle(20);
+  assert.strictEqual(b.localStorage.getItem(KEY), '{"v":2}');
+  assert.ok(b.events.some((e) => e.key === KEY && e.newValue === '{"v":2}'));
+});
+
+test("a write made while IndexedDB is being read is not undone by the read", async () => {
+  const br = browser(), t = tab(br);
+  const a = win(t);
+  a.localStorage.setItem(KEY, '{"v":1}');
+  await a.__orosAS.flushed(); await settle();
+  const b = win(t);                                    // starts a read of IndexedDB
+  b.localStorage.setItem(KEY, '{"v":3}');
+  await settle(30);
+  assert.strictEqual(b.localStorage.getItem(KEY), '{"v":3}');
+  assert.strictEqual(rec(br).t, '{"v":3}');
+});
+
+test("Settings › Device sizes and the factory reset list know the store", () => {
+  const br = browser(), t = tab(br);
+  const w = win(t);
+  w.localStorage.setItem(KEY, "12345");
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(w.__orosAS.sizes())), { [KEY]: 5 });
+  const shell = fs.readFileSync(path.join(__dirname, "..", "shell.js"), "utf8");
+  assert.match(shell, /"oros-room", "oros-appstore"/);
+  const view = fs.readFileSync(path.join(__dirname, "..", "device", "view.js"), "utf8");
+  assert.match(view, /movedEntries\(\)/);
+});

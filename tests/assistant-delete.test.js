@@ -65,7 +65,7 @@ test("many deletes plan one after the other on the same data and undo newest fir
 
 test("wiring: refs delete many in six apps; the tool and help say so", () => {
   const a = fs.readFileSync(path.join(__dirname, "..", "assistant/assistant.js"), "utf8");
-  assert.match(a, /MANY_DEL_APPS = \{ kanban: 1, todo: 1, calendar: 1, notes: 1, bookmarks: 1, contacts: 1 \}/);
+  assert.match(a, /MANY_DEL_APPS = \{ kanban: 1, todo: 1, calendar: 1, notes: 1, bookmarks: 1, contacts: 1, timesheet: 1 \}/);
   const c = fs.readFileSync(path.join(__dirname, "..", "assistant/core.js"), "utf8");
   assert.match(c, /delete: several items of one app at once/);
   ["assistant/help.en.txt", "assistant/help.el.txt", "i18n/de/help/assistant.txt"].forEach((f) => {

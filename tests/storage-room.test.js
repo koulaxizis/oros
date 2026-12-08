@@ -102,5 +102,5 @@ test("wiring: the gate copy's state, the vault manifest id and the reset list", 
   const sync = fs.readFileSync(path.join(__dirname, "../sync.js"), "utf8");
   assert.match(sync, /"oros-vault-churn", "oros-vault-lm-id"\]/, "another cloud makes the IndexedDB manifest count for nothing");
   const shell = fs.readFileSync(path.join(__dirname, "../shell.js"), "utf8");
-  assert.match(shell, /"oros-dav", "oros-vault-od", "oros-room", "oros-fitness-ai"/, "a factory reset deletes both databases");
+  assert.match(shell, /"oros-dav", "oros-vault-od", "oros-room", "oros-appstore", "oros-fitness-ai"/, "a factory reset deletes the databases");
 });
