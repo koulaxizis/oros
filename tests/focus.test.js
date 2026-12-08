@@ -388,3 +388,15 @@ test("F4 wiring: quiet notices never pop up later, summaries, Automations event 
   }
   assert.ok(read("settings/settings.js").includes("focusDigest(host, F, N);"));
 });
+
+// FOCUS-CARDS (smartbar 1.15.0): a mode can hide smart bar cards too.
+test("FOCUS-CARDS: cards are checked kinds, kept beside widgets and apps, read by the bar", () => {
+  let f = F.edited(null, "work", { hide: { widgets: [], apps: [], cards: ["budget", "mail", "Bad!", "budget"] } }, day(16, 8));
+  assert.deepEqual(F.modeOf(f, "work").hide, { widgets: [], apps: [], cards: ["budget", "mail"] });
+  assert.equal(F.hideCss(f, { id: "work" }), "", "cards are hidden by the bar itself, not by CSS");
+  f = F.edited(f, "work", { hide: { widgets: ["today"], apps: [] } }, day(16, 9));
+  assert.equal(F.modeOf(f, "work").hide.cards, undefined);
+  assert.match(read("focus/core.js"), /cardsHidden: function \(now\)/);
+  assert.match(read("smartbar.js"), /root\.orosFocus\.cardsHidden\(now\)/);
+  assert.match(read("settings/settings.js"), /cl\.appendChild\(box\("cards", k, cNames\[k\] \|\| k\)\)/);
+});

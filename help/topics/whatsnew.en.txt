@@ -3,6 +3,17 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.12.00
+- **A menu on every smart bar card.** Right-click a card, or hold it on a phone, to hide it for today, move it earlier or later, take it off the bar, or open the smart bar settings.
+- **What needs you comes first.** A running event, low battery, Claude approvals waiting or an AI limit used up move their card to the front of the bar for a moment. An AI limit at 80 % and 100 % and a Budget balance below zero leave one notice.
+- **Seven days at a glance.** The Budget and Screen time panels show a small bar for each of the last seven days.
+- **Three new cards:** the next alarm in the next 24 hours, the next bill or subscription charge, and sync, which speaks only when something is wrong (a failed sync, changes waiting, or cloud space almost full).
+- **Focus modes can hide cards** while they are on (Settings › Notifications › the mode).
+- **On a phone** the folded cards are a strip you swipe, each with its own text.
+
+## Version 10.11.02
+- **Shared files no longer go back to an old version.** When a file was changed on two devices, orOS always kept this device's copy in its place, even when it was days old: a phone opened after two days could put its old copies back over newer ones, and the newer versions ended up as "(conflict …)" files. Now the newer version stays in place and the older one is kept beside it as the copy, so nothing is lost and nothing goes back in time. Work you are doing right now on a device is still never replaced.
+
 ## Version 10.11.01
 - **More room on this device, part three.** Kanban boards now keep their data in the browser's database too, next to Bookmarks and Notes, so the small storage that every orOS app shares has more room. Nothing changes in how you use Kanban, and nothing is lost: the data moves by itself the first time you open orOS.
 

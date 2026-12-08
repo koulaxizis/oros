@@ -52,14 +52,14 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.14.0";
+  var VER = "1.15.0";
   var KEY = "oros-smartbar";
   var KINDS = ["event", "focus", "tasks", "water", "budget", "sales",
-               "habits", "plants", "chores", "timer", "invoices", "trip", "kanban", "meal", "reading", "continue", "ai", "battery", "playing", "screen", "storage", "rates", "mail", "claude"];
-  var MONEY = { budget: 1, sales: 1, invoices: 1, rates: 1 };
+               "habits", "plants", "chores", "timer", "invoices", "trip", "kanban", "meal", "reading", "continue", "ai", "battery", "playing", "screen", "storage", "rates", "mail", "claude", "alarm", "bill", "cloud"];
+  var MONEY = { budget: 1, sales: 1, invoices: 1, rates: 1, bill: 1 };
   // SB5: the cards of other apps live in smartbar-apps.js, loaded the
   // first time one of them is ticked (start-up stays as it was).
-  var APPS = { habits: 1, plants: 1, chores: 1, timer: 1, invoices: 1, trip: 1, kanban: 1, meal: 1, reading: 1, screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1 };
+  var APPS = { habits: 1, plants: 1, chores: 1, timer: 1, invoices: 1, trip: 1, kanban: 1, meal: 1, reading: 1, screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1 };
   // Peek panels painted by smartbar-apps.js (STC-1 Screen time, MAILCARD-1 Mail).
   var APP_PEEK = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1 };
   var LIVE = ["rec", "tmr", "sw"];          // SB-LIVE pills, in this order, before the chips
@@ -88,8 +88,15 @@
       if (Object.keys(z).length) o.zones = z;
     }
     if (v.island === true) o.island = true;      // ISLAND-1
+    // CARD-MENU (v1.15.0): { kind: "YYYY-MM-DD" } = hidden for that day
+    if (v.hide && typeof v.hide === "object" && !Array.isArray(v.hide)) {
+      var hd = {};
+      out.forEach(function (k) { if (typeof v.hide[k] === "string" && /^\d{4}-\d\d-\d\d$/.test(v.hide[k])) hd[k] = v.hide[k]; });
+      if (Object.keys(hd).length) o.hide = hd;
+    }
     return o;
   }
+  function hiddenToday(stored, kind, ymd) { return !!(stored && stored.hide && stored.hide[kind] === ymd); }
   function zoneOf(stored, kind) { return stored && stored.zones && stored.zones[kind] || "r"; }
   // The zones with the row's kinds in order: { l: [], c: [], r: [] }.
   // Live pills always stay on the right; off (narrow, the Dock) = all right.
@@ -260,7 +267,7 @@
                 nextEvent: nextEvent, taskCount: taskCount, focusOf: focusOf, clock: clock,
                 monthSpent: monthSpent, money: money, ymdOf: ymdOf, LOOKS: LOOKS, lookOf: lookOf, APPS: APPS,
                 LIVE: LIVE, liveOf: liveOf, rowOf: rowOf, liveWanted: liveWanted,
-                ZONES: ZONES, ZONE_W: ZONE_W, zoneOf: zoneOf, zonesOf: zonesOf,
+                ZONES: ZONES, ZONE_W: ZONE_W, zoneOf: zoneOf, zonesOf: zonesOf, hiddenToday: hiddenToday,
                 ISLAND_W: ISLAND_W, islandOf: islandOf, islandShown: islandShown, islandSplit: islandSplit };
   if (typeof module !== "undefined" && module.exports) module.exports = model;
   if (typeof document === "undefined") return;
@@ -289,6 +296,11 @@
     var zs = zones === undefined ? (cur && cur.zones) : zones;
     if (zs) { var nz = norm({ list: l, zones: zs }); if (nz && nz.zones) o.zones = nz.zones; }
     if (island === undefined ? islandOf(cur) : island) o.island = true;   // ISLAND-1
+    if (cur && cur.hide) {                                                 // CARD-MENU: today's only
+      var td = ymdOf(new Date()), hd = {};
+      l.forEach(function (k) { if (cur.hide[k] === td) hd[k] = td; });
+      if (Object.keys(hd).length) o.hide = hd;
+    }
     try { localStorage.setItem(KEY, JSON.stringify(o)); }
     catch (e) { call(function () { host.toast(t("sb.savefail")); }); }
     applyLook();
@@ -357,12 +369,27 @@
     ".sb-card small { font-size: 12px; color: var(--text-dim); overflow-wrap: anywhere; }",
     ".sb-card.sb-soon b { color: var(--accent); }",
     "@media (max-width: 480px) { #sb-pop { left: 6px; right: 6px; width: auto; } }",
+    // STRIP-1 (v1.15.0): on a phone the folded cards are a strip you swipe
+    "#sb-pop.sb-strip { left: 0; right: 0; width: auto; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; max-height: none;",
+    "  padding: 8px 10px 10px; border-radius: 0 0 18px 18px; border-top: none; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }",
+    "#sb-pop.sb-strip > * { flex: 0 0 auto; width: 44%; max-width: 190px; scroll-snap-align: start; margin: 0 !important; }",
+    "#sb-pop.sb-strip .sb-card { flex-direction: column; align-items: flex-start; gap: 6px; min-height: 84px; padding: 10px 12px;",
+    "  background: var(--accent-soft); -webkit-touch-callout: none; user-select: none; }",
+    "#sb-pop.sb-strip > :not(.sb-card) .sb-card { width: 100%; }",
+    "#sb-pop.sb-strip .sb-card small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }",
     // PEEK-1: the peek panel (same frame as #sb-pop)
     "#sb-peek { position: fixed; z-index: 1200; top: calc(46px + env(safe-area-inset-top, 0px)); right: 8px; width: 340px;",
     "  max-height: calc(100dvh - 60px - env(safe-area-inset-top, 0px)); overflow: auto; box-sizing: border-box; padding: 10px;",
     "  background: var(--panel-bg, var(--bar-bg)); color: var(--text); border: 1px solid var(--border); border-radius: 18px;",
     "  box-shadow: 0 10px 34px var(--shadow, rgba(0,0,0,.4)); font-size: 14px; }",
     "@media (max-width: 480px) { #sb-peek { left: 6px; right: 6px; width: auto; } }",
+    "#sb-peek .pk-week { display: flex; gap: 6px; align-items: stretch; height: 70px; padding: 2px 10px 6px; }",
+    "#sb-peek .pk-wd { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; }",
+    "#sb-peek .pk-wb { display: block; width: 100%; max-width: 22px; max-height: calc(100% - 16px); border-radius: 3px 3px 0 0; background: var(--text-dim); opacity: .5; }",
+    "#sb-peek .pk-today .pk-wb { background: var(--accent); opacity: 1; } #sb-peek .pk-wd small { font-size: 10.5px; line-height: 13px; color: var(--text-dim); }",
+    "@keyframes sb-pulse { 0% { box-shadow: 0 0 0 0 var(--accent); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }",
+    ".sb-chip.sb-pulse { animation: sb-pulse 1.4s ease-out 1; } @media (prefers-reduced-motion: reduce) { .sb-chip.sb-pulse { animation: none; } }",
+    "#sb-peek.sb-menu { width: 260px; } #sb-peek .pk-mi { width: 100%; text-align: start; } #sb-peek .pk-mi.on::after { content: \"\u2713\"; margin-inline-start: auto; color: var(--accent); }",
     ".pk-h { display: flex; align-items: center; gap: 10px; padding: 2px 6px 8px; }",
     ".pk-h svg { width: 30px; height: 30px; flex: none; color: var(--accent); }",
     ".pk-h b { font-size: 22px; font-variant-numeric: tabular-nums; }",
@@ -496,6 +523,24 @@
   }
 
   function isLive(kind) { return LIVE.indexOf(kind) !== -1; }
+  // CARD-MENU: right-click, or a long press on a touch screen, runs fn;
+  // → held(): true once after a long press (the click that follows it
+  // must not open the app).
+  function menuHook(b, kind, fn) {
+    var pressed = 0, pt = 0, ran = 0;
+    if (isLive(kind)) return function () { return false; };
+    var once = function () { if (Date.now() - ran < 800) return; ran = Date.now(); fn(); };   // a long press also fires contextmenu
+    b.addEventListener("contextmenu", function (e) { e.preventDefault(); e.stopPropagation(); once(); });
+    b.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "touch") return;
+      clearTimeout(pt);
+      pt = setTimeout(function () { pressed = 1; once(); }, 550);
+    });
+    ["pointerup", "pointercancel", "pointerleave", "pointermove"].forEach(function (ev) {
+      b.addEventListener(ev, function (e) { if (ev !== "pointermove" || Math.abs(e.movementX) + Math.abs(e.movementY) > 6) clearTimeout(pt); });
+    });
+    return function () { if (pressed) { pressed = 0; return true; } return false; };
+  }
   // el: what the fit folds; btn: what opens the app (a live pill's el is its group)
   function makeChip(kind) {
     var b = doc.createElement("button");
@@ -506,7 +551,8 @@
     var v = doc.createElement("span"); v.className = "sb-v";
     var l = doc.createElement("span"); l.className = "sb-l";
     b.appendChild(v); b.appendChild(l);
-    b.addEventListener("click", function (e) { e.stopPropagation(); go(kind); });
+    var held = menuHook(b, kind, function () { cardMenu(kind, b); });
+    b.addEventListener("click", function (e) { e.stopPropagation(); if (held()) return; go(kind); });
     var c = { el: b, btn: b, v: v, l: l, key: "", go: null, stop: null, sb: null, icon: icon(kind) ? 1 : 0 };
     if (live && isLive(kind)) live.wrap(c, kind, halt);
     c.el.hidden = true;
@@ -565,7 +611,8 @@
       var v = doc.createElement("b"); v.textContent = val;      // textContent: never HTML
       var l = doc.createElement("small"); l.textContent = tip;
       box2.appendChild(v); box2.appendChild(l); b.appendChild(box2);
-      b.addEventListener("click", function (e) { e.stopPropagation(); closePop(); go(k); });
+      var held = menuHook(b, k, function () { closePop(); cardMenu(k, more && more.el); });
+      b.addEventListener("click", function (e) { e.stopPropagation(); if (held()) return; closePop(); go(k); });
       pop.appendChild(c.stop && live ? live.row(b, k, c, halt) : b);
     });
     var f = had && pop.querySelector((hadStop ? ".sb-stop" : ".sb-card") + '[data-sb="' + had + '"]');
@@ -582,6 +629,7 @@
     if (!ks.length) return;
     pop = doc.createElement("div");
     pop.id = "sb-pop";
+    if (folded()) pop.className = "sb-strip";          // STRIP-1: a row of cards under the bar on a phone
     pop.setAttribute("role", "dialog");
     pop.setAttribute("aria-label", t("sb.more.title"));
     doc.body.appendChild(pop);
@@ -777,7 +825,9 @@
   function repaintPeek(focusSel) {
     if (!peekEl) return;
     while (peekEl.firstChild) peekEl.removeChild(peekEl.firstChild);
-    if (peekKind === "media") {
+    if (peekKind === "menu") {
+      fillMenu(peekEl);
+    } else if (peekKind === "media") {
       if (!fillMedia(peekEl)) { closePeek(); return; }
     } else if (peekKind === "weather") {
       var w = call(function () { return host.weather(); });
@@ -821,6 +871,57 @@
     doc.addEventListener("mousedown", onPeekDown, true);
     doc.addEventListener("touchstart", onPeekDown, true);
     repaintPeek();
+    return true;
+  }
+
+  // CARD-MENU (v1.15.0): a card's own menu in the peek panel: hide it for
+  // today, move it (zone, earlier, later), take it off, the bar's settings.
+  var menuKind = "";
+  function cardMenu(kind, from) {
+    if (!host || locked() || isLive(kind)) return;
+    if (peekEl && peekKind === "menu" && menuKind === kind) { closePeek(true); return; }
+    closePeek(); closePop();
+    menuKind = kind; peekKind = "menu"; peekFrom = from || null;
+    peekEl = el("div"); peekEl.id = "sb-peek"; peekEl.className = "sb-menu";
+    peekEl.setAttribute("role", "dialog");
+    peekEl.setAttribute("aria-label", t("sb.menu.title").replace("{card}", t("sb.k." + kind)));
+    doc.body.appendChild(peekEl);
+    placeUp(peekEl, peekFrom);
+    doc.addEventListener("keydown", onPeekKey, true);
+    doc.addEventListener("mousedown", onPeekDown, true);
+    doc.addEventListener("touchstart", onPeekDown, true);
+    repaintPeek();
+  }
+  function fillMenu(p) {
+    var k = menuKind, l = list(), cur = stored(), i = l.indexOf(k);
+    p.appendChild(el("div", "pk-sec", t("sb.k." + k)));
+    function item(text, fn, on) {
+      var b = pbtn("pk-row pk-mi" + (on ? " on" : ""), text, function () { closePeek(true); fn(); });
+      if (on) b.setAttribute("aria-current", "true");
+      p.appendChild(b);
+    }
+    item(t("sb.menu.hide"), function () {
+      var o = cur || { v: 1, list: l };
+      o.hide = {}; o.hide[k] = ymdOf(new Date());
+      try { localStorage.setItem(KEY, JSON.stringify(norm(o))); } catch (e) {}
+      paint(true);
+      call(function () { host.fit(); });
+      call(function () { host.toast(t("sb.menu.hidden").replace("{card}", t("sb.k." + k))); });
+    });
+    if (zonesWide && !inDock()) {
+      var z = zoneOf(cur, k);
+      ZONES.forEach(function (zz) {
+        item(t("sb.menu.z" + zz), function () {
+          var nz = {}; Object.keys((cur && cur.zones) || {}).forEach(function (x) { nz[x] = cur.zones[x]; });
+          if (zz === "r") delete nz[k]; else nz[k] = zz;
+          save(l, undefined, undefined, nz);
+        }, z === zz);
+      });
+    }
+    if (i > 0) item(t("sb.menu.earlier"), function () { save(step(l, k, -1)); });
+    if (i !== -1 && i < l.length - 1) item(t("sb.menu.later"), function () { save(step(l, k, 1)); });
+    item(t("sb.menu.remove"), function () { save(toggle(l, k, false)); });
+    item(t("sb.menu.settings"), function () { call(function () { root.__orosOpenAt("settings", { section: "appearance", item: "smartbar" }); }); });
     return true;
   }
 
@@ -875,7 +976,7 @@
     var boxes = { l: zoneBox("l", zs.l.length), c: zoneBox("c", zs.c.length), r: box };
     var dz = slot ? zonesOf(stored(), l, true) : null;
     (dz ? [["r", dz.l.concat(dz.c, dz.r)]] : [["l", zs.l], ["c", zs.c], ["r", zs.r]]).forEach(function (z) {
-      z[1].forEach(function (k) {
+      z[1].filter(isLive).concat(urgentFirst(z[1].filter(function (k) { return !isLive(k); }))).forEach(function (k) {
         if (!chips[k]) chips[k] = makeChip(k);
         (boxes[z[0]] || box).appendChild(chips[k].el);   // list order inside each zone
         chips[k].key = "";
@@ -965,7 +1066,7 @@
       var v = ev.now ? t("sb.event.now") : (ev.left <= SOON_MIN ? t(narrow ? "sb.event.short" : "sb.event.in").replace("{n}", Math.max(1, ev.left)) : r.time);
       var app = appName(r.app);
       return {
-        v: v, l: title, cls: ev.now ? "sb-now" : (ev.left <= SOON_MIN ? "sb-soon" : ""),
+        v: v, l: title, cls: ev.now ? "sb-now" : (ev.left <= SOON_MIN ? "sb-soon" : ""), u: ev.now ? 1 : 0,
         tip: t("sb.event.tip").replace("{t}", title).replace("{h}", r.time + (r.end ? "–" + r.end : "")).replace("{app}", app),
         go: function () { peek("event", chips.event && chips.event.btn); }   // PEEK-1
       };
@@ -996,7 +1097,7 @@
       var c = batteryCard(bat);
       if (!c) return null;
       var state = t(c.charging ? "sb.bat.charging" : (c.low ? "sb.bat.low" : "sb.bat.label"));
-      return { v: c.pct + "%", l: c.charging || c.low ? state : "", cls: c.low ? "sb-soon" : (c.charging ? "sb-now" : ""),
+      return { v: c.pct + "%", l: c.charging || c.low ? state : "", cls: c.low ? "sb-soon" : (c.charging ? "sb-now" : ""), u: c.low ? 1 : 0,
                tip: t("sb.bat.tip").replace("{n}", c.pct).replace("{s}", state),
                go: function () { call(function () { root.orosQS.open(); }); } };
     },
@@ -1158,10 +1259,15 @@
     if (box.hidden !== lk) { box.hidden = lk; force = true; call(function () { host.fit(); }); }
     if (lk) { closePop(); closePeek(); return; }
     refreshToday(false);
-    var now = Date.now(), changed = false;
+    var now = Date.now(), changed = false, st = stored(), td = ymdOf(new Date(now)), reorder = false;
+    if (force || now - focusAt > 5000) { focusAt = now; focusHid = call(function () { return root.orosFocus.cardsHidden(now); }) || []; }
+    var fh = focusHid;                                                   // FOCUS-CARDS: read at most every 5 s
     Object.keys(chips).forEach(function (k) {
-      var c = chips[k], s = call(function () { return STATE[k](now); }) || null;
+      var c = chips[k], s = hiddenToday(st, k, td) || fh.indexOf(k) !== -1 ? null : call(function () { return STATE[k](now); }) || null;
       var key = s ? [s.v, s.l, s.cls, s.tip].join("\u0001") : "";
+      var u = !!(s && s.u && !isLive(k));                    // URGENT-1: urgent cards go first, pulse once
+      if (s && s.n) note(k, s.n);
+      if (u !== !!urgent[k]) { if (u) { urgent[k] = 1; pulse(c); } else delete urgent[k]; reorder = true; }
       c.go = s ? s.go : null;
       if (c.sb) live.paintStop(c, s);
       if (!force && key === c.key) return;
@@ -1179,7 +1285,32 @@
     // A card's own peek goes with its card (Sensitive work, an app lock).
     if (peekEl && APP_PEEK[peekKind] && chips[peekKind] && chips[peekKind].key === "") closePeek();
     if (changed) call(function () { host.fit(); });
+    if (reorder) setTimeout(function () { if (host && box) { render(); call(function () { host.fit(); }); } }, 0);
     paintIsland();
+  }
+  // URGENT-1 (v1.15.0): { kind: 1 } for cards that need you now (an event
+  // running, approvals waiting, a limit used up, a low battery). They sit
+  // first in their zone and pulse once when they turn urgent.
+  var urgent = {};
+  var focusAt = 0, focusHid = [];
+  // LIMIT-NOTE (v1.15.0): a card that passes a limit leaves one notice in
+  // the notification centre ({ key, title, body?, link? }; the key holds
+  // the month or the day, so it says it once). Nothing under Sensitive work.
+  var noted = {};
+  function note(kind, n) {
+    if (!n || typeof n.key !== "string" || noted[n.key] || strict()) return;
+    var N = root.orosNotifs;
+    if (!N || typeof N.emit !== "function" || typeof N.getState !== "function" || !N.getState().ready) return;
+    noted[n.key] = 1;
+    call(function () { N.emit({ ns: "system", key: "sb:" + n.key, type: "reminder", title: n.title, body: n.body || "", deepLink: n.link || null }); });
+  }
+  function urgentFirst(ks) { return ks.filter(function (k) { return urgent[k]; }).concat(ks.filter(function (k) { return !urgent[k]; })); }
+  function pulse(c) {
+    var b = c.btn;
+    b.classList.remove("sb-pulse");
+    void b.offsetWidth;
+    b.classList.add("sb-pulse");
+    setTimeout(function () { b.classList.remove("sb-pulse"); }, 1600);
   }
 
   function attach(h) {

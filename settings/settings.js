@@ -1431,7 +1431,7 @@
     var p = parentWin();
     var hide = m.hide || { widgets: [], apps: [] };
     var put = function (k, id, on) {
-      var next = { widgets: hide.widgets.slice(), apps: hide.apps.slice() };
+      var next = { widgets: hide.widgets.slice(), apps: hide.apps.slice(), cards: (hide.cards || []).slice() };
       next[k] = next[k].filter(function (x) { return x !== id; });
       if (on) next[k].push(id);
       F.edit(m.id, { hide: next });
@@ -1441,7 +1441,7 @@
       var lab = el("label", "check");
       var cb = el("input");
       cb.type = "checkbox";
-      cb.checked = hide[k].indexOf(id) >= 0;
+      cb.checked = (hide[k] || []).indexOf(id) >= 0;
       cb.setAttribute("data-k", "n.focus.hide." + k + ":" + id);
       cb.addEventListener("change", function () { put(k, id, cb.checked); });
       lab.appendChild(cb);
@@ -1462,10 +1462,19 @@
     hide.apps.forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
     var al = el("div", "checks");
     ids.forEach(function (id) { al.appendChild(box("apps", id, appName(id))); });
+    // FOCUS-CARDS: the smart bar's cards (the ones on, and any already hidden)
+    var sb = null;
+    try { sb = p && p.orosSmartBar && p.orosSmartBar.snapshot(); } catch (e) {}
+    var cNames = {}, cards = [];
+    ((sb && sb.list) || []).forEach(function (c) { cNames[c.id] = c.name; if (c.on) cards.push(c.id); });
+    (hide.cards || []).forEach(function (k) { if (cards.indexOf(k) < 0) cards.push(k); });
+    var cl = el("div", "checks");
+    cards.forEach(function (k) { cl.appendChild(box("cards", k, cNames[k] || k)); });
     var r = row(t("n.focus.hide"), null, { hint: t("n.focus.hide.hint") });
     if (kinds.length) { r.appendChild(el("div", "hint", t("n.focus.hide.widgets"))); r.appendChild(wl); }
     if (ids.length) { r.appendChild(el("div", "hint", t("n.focus.hide.apps"))); r.appendChild(al); }
-    if (!kinds.length && !ids.length) r.appendChild(el("div", "hint", t("n.focus.hide.none")));
+    if (cards.length) { r.appendChild(el("div", "hint", t("n.focus.hide.cards"))); r.appendChild(cl); }
+    if (!kinds.length && !ids.length && !cards.length) r.appendChild(el("div", "hint", t("n.focus.hide.none")));
     c5.appendChild(r);
   }
 
