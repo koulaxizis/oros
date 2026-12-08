@@ -1242,8 +1242,10 @@
     if (lk) { closePop(); closePeek(); return; }
     refreshToday(false);
     var now = Date.now(), changed = false, st = stored(), td = ymdOf(new Date(now)), reorder = false;
+    if (force || now - focusAt > 5000) { focusAt = now; focusHid = call(function () { return root.orosFocus.cardsHidden(now); }) || []; }
+    var fh = focusHid;                                                   // FOCUS-CARDS: read at most every 5 s
     Object.keys(chips).forEach(function (k) {
-      var c = chips[k], s = hiddenToday(st, k, td) ? null : call(function () { return STATE[k](now); }) || null;
+      var c = chips[k], s = hiddenToday(st, k, td) || fh.indexOf(k) !== -1 ? null : call(function () { return STATE[k](now); }) || null;
       var key = s ? [s.v, s.l, s.cls, s.tip].join("\u0001") : "";
       var u = !!(s && s.u && !isLive(k));                    // URGENT-1: urgent cards go first, pulse once
       if (s && s.n) note(k, s.n);
@@ -1272,6 +1274,7 @@
   // running, approvals waiting, a limit used up, a low battery). They sit
   // first in their zone and pulse once when they turn urgent.
   var urgent = {};
+  var focusAt = 0, focusHid = [];
   // LIMIT-NOTE (v1.15.0): a card that passes a limit leaves one notice in
   // the notification centre ({ key, title, body?, link? }; the key holds
   // the month or the day, so it says it once). Nothing under Sensitive work.

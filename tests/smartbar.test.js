@@ -568,7 +568,7 @@ test("CARD-MENU: hidden for one day only, kept through norm, menu wired to the c
   assert.strictEqual(M.norm({ list: ["ai"], hide: [] }).hide, undefined);
   const src = read("smartbar.js");
   assert.match(src, /addEventListener\("contextmenu", function \(e\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); cardMenu\(kind, b\); \}\)/);
-  assert.match(src, /hiddenToday\(st, k, td\) \? null :/);
+  assert.match(src, /hiddenToday\(st, k, td\) \|\| fh\.indexOf\(k\) !== -1 \? null :/);
   assert.match(src, /if \(!host \|\| locked\(\) \|\| isLive\(kind\)\) return;/);
   for (const lang of ["en", "el"]) for (const k of ["title", "hide", "hidden", "zl", "zc", "zr", "earlier", "later", "remove", "settings"])
     assert.ok(new RegExp('"sb\\.menu\\.' + k + '": ').test(read("translations.js")), k);

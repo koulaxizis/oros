@@ -93,7 +93,11 @@
   function cleanHide(x) {
     if (!x || typeof x !== "object") return null;
     var w = cleanIds(x.widgets, /^[a-z]{1,16}$/, 16), a = cleanIds(x.apps, /^[a-z0-9][a-z0-9_-]{0,47}$/, 80);
-    return (w.length || a.length) ? { widgets: w, apps: a } : null;
+    var c = cleanIds(x.cards, /^[a-z]{1,16}$/, 40);   // FOCUS-CARDS: smart bar cards (smartbar.js kinds)
+    if (!w.length && !a.length && !c.length) return null;
+    var out = { widgets: w, apps: a };
+    if (c.length) out.cards = c;
+    return out;
   }
   // The notification summary (F4, D4): notices of the chosen apps wait
   // quietly in the bell, and at each chosen time one notice says how
@@ -721,6 +725,12 @@
     },
     stop: function () { var now = Date.now(); return write(stopped(read(), quiet(), now, evs(now))); },
     // the ms "Until the schedule ends" means for mode id (0 = no schedule)
+    // FOCUS-CARDS: the smart bar cards the running mode hides ([] = none)
+    cardsHidden: function (now) {
+      now = now || Date.now();
+      var f = read(), cur = activeAt(f, quiet(), now, evs(now)), m = cur ? modeOf(f, cur.id) : null;
+      return m && m.hide && m.hide.cards ? m.hide.cards.slice() : [];
+    },
     endOf: function (id, now) { now = now || Date.now(); return endOf(read(), quiet(), id, now, evs(now)); },
     // the Calendar's labels [{ id, name }] for the Calendar trigger
     calLabels: function () {
