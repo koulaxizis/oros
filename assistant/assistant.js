@@ -165,7 +165,7 @@
       "rt.f.dir": "Folder on the orOS disk",
       "rt.f.pat": "File name (* and ? allowed)",
       "rt.f.apps": "Apps it may read",
-      "rt.f.appsHint": "This list is your consent: nobody can be asked while it runs. Mail, Passwords and the Assistant are never read.",
+      "rt.f.appsHint": "This list is your consent: nobody can be asked while it runs. Passwords and the Assistant are never read; Mail and the other personal apps only when you set them other than Never.",
       "rt.f.web": "May search the web",
       "rt.f.gh": "May read GitHub (the account in Connected services, read only)",
       "rt.f.pf": "May read Printful (the store in Connected services, read only)",
@@ -1016,7 +1016,7 @@
       "rt.f.dir": "Φάκελος στον δίσκο του orOS",
       "rt.f.pat": "Όνομα αρχείου (επιτρέπονται * και ?)",
       "rt.f.apps": "Εφαρμογές που μπορεί να διαβάσει",
-      "rt.f.appsHint": "Αυτή η λίστα είναι η συγκατάθεσή σου: όσο τρέχει δεν μπορεί να ρωτήσει κανέναν. Το Mail, οι Κωδικοί και ο Βοηθός δεν διαβάζονται ποτέ.",
+      "rt.f.appsHint": "Αυτή η λίστα είναι η συγκατάθεσή σου: όσο τρέχει δεν μπορεί να ρωτήσει κανέναν. Οι Κωδικοί και ο Βοηθός δεν διαβάζονται ποτέ· το Mail και οι άλλες προσωπικές εφαρμογές μόνο αν τις βάλεις σε κάτι άλλο από το Ποτέ.",
       "rt.f.web": "Μπορεί να ψάχνει στο web",
       "rt.f.gh": "Μπορεί να διαβάζει το GitHub (ο λογαριασμός στις Συνδεδεμένες υπηρεσίες, μόνο ανάγνωση)",
       "rt.f.pf": "Μπορεί να διαβάζει το Printful (το κατάστημα στις Συνδεδεμένες υπηρεσίες, μόνο ανάγνωση)",
@@ -6790,6 +6790,41 @@
             return { content: JSON.stringify({ path: CF.show(p), size: bytes.byteLength, sha256: hex }), ui: { k: "hash", path: CF.show(p) } };
           });
         }, function () { return cfErr("\"" + CF.show(p) + "\" could not be read."); });
+      });
+    });
+  }
+  // MAIL-GATE A1 (Chris 2026-12-08, card «Ναι σε όλες»): an e-mail
+  // attachment's bytes (gate.js took them from Mail's device cache) read
+  // the way files_read reads a file: text, documents, PDFs (OCR of scanned
+  // pages), pictures shown. Nothing is saved. Through orOS Gate only.
+  // → Promise<{ ok, c, img? }>
+  function gateBytes(blob, name, a) {
+    a = a && typeof a === "object" ? a : {};
+    name = String(name || "attachment");
+    return cfMod().then(function (CF) {
+      if (!CF) return { ok: false, c: "The files tools could not be loaded on the device." };
+      var kind = CF.kindOf(name), head = { kind: kind, size: blob.size || 0 };
+      var fin = function (r) {
+        var img = Array.isArray(r.pic) ? r.pic.map(function (p) { return attMem[p.id] ? { data: attMem[p.id], mimeType: p.type } : null; }).filter(Boolean).slice(0, 3) : [];
+        return { ok: true, c: typeof r.content === "string" ? r.content : JSON.stringify(head), img: img.length ? img : undefined };
+      };
+      if (kind === "image") return picResult(blob, name, head, a, { k: "cfRead", path: name }).then(fin);
+      if (!/^(text|document|pdf)$/.test(kind) || blob.size > CF_TEXT_MAX) {
+        head.note = kind === "media" || kind === "other" ? "Only the details: the text of text files, documents and PDFs is read, and pictures are shown." : "Only the details: the file is over 50 MB.";
+        return fin({ content: JSON.stringify(head) });
+      }
+      return blob.arrayBuffer().then(function (buf) {
+        var bytes = new Uint8Array(buf);
+        if (kind === "text") return new TextDecoder("utf-8").decode(bytes);
+        if (kind === "pdf") return pdfBytesText(bytes, null, { ocr: a.ocr === true });
+        if (!DT) throw new Error("doctext");
+        return DT.read(bytes, name, { sheets: sheets, max: CF.READ_MAX * 4 });
+      }).then(function (text) {
+        var pg = CF.page(String(text || ""), a.offset, a.length);
+        Object.keys(pg).forEach(function (k) { head[k] = pg[k]; });
+        return fin({ content: JSON.stringify(head) });
+      }, function () {
+        return { ok: false, c: "\"" + name + "\" could not be read as text (" + (kind === "pdf" ? "a damaged or protected PDF; ocr true reads its pages as pictures" : "damaged, or a kind orOS can't read") + ")." };
       });
     });
   }
@@ -13550,8 +13585,11 @@
           var key = ui.key;
           var timer = setTimeout(function () {
             gateWait[key] = function (rep) { delete gateWait[key]; jobEnd(job, gateTake(rep, p, name)); };
-            // G-S4: Studio's stems and tomidi take minutes on the device
-            var long = p.app === "studio" && p.steps.some(function (x) { return x.op === "stems" || x.op === "tomidi"; });
+            // G-S4: Studio's stems and tomidi take minutes on the device;
+            // GATE-BIG (inbox thelakia-3 item 2): so do Studio's and Montage's
+            // export and Studio's measure (an mp3 of a long mix, a video)
+            var long = (p.app === "studio" && p.steps.some(function (x) { return x.op === "stems" || x.op === "tomidi" || x.op === "export" || x.op === "measure"; })) ||
+              (p.app === "montage" && p.steps.some(function (x) { return x.op === "export"; }));
             setTimeout(function () {
               if (!gateWait[key]) return;
               delete gateWait[key];
@@ -13869,6 +13907,7 @@
                             return gateRun(n, a).then(function (r) { end(); if (!gateRefsSave() && r && r.ok) r.c = String(r.c || "") + "\n(Note: this device could not keep the refs; use them in this conversation only.)"; return r; },
                                                       function (e) { end(); throw e; });
                           }, tools: gateToolList, index: gateIndex, peek: gatePeek, text: cfText, editPack: gateEditPack, hist: gateHist,
+                          bytes: gateBytes,   // MAIL-GATE A1: mail_attachment's reading
                           // PEND-1: the ref of an item another device made from a queued create_items
                           ref: function (rec) { if (!rec || typeof rec !== "object" || typeof rec.app !== "string") return ""; var r = refFor(gateConv, { app: rec.app, target: rec.target, title: String(rec.title || ""), q: String(rec.title || ""), id: rec.id }); gateRefsSave(); return r; },
                           undo: function (id, mem) { return gateUndoRec(String(id), mem); } };

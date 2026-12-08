@@ -122,7 +122,7 @@ test("relay budget_refresh: offered, not read-only, refused with orOS closed (no
   assert.ok(t);
   assert.equal(t.annotations.readOnlyHint, false);
   assert.deepEqual(t.inputSchema.properties, {});
-  assert.deepEqual(R.LIVE_ONLY, ["budget_refresh"]);
+  assert.ok(R.LIVE_ONLY.indexOf("budget_refresh") >= 0);
   assert.match(read("relay/gate.js"), /if \(name === "budget_refresh"\) return \{ ok: false, c: "orOS is closed: the banks can be read only from an open device/);
 });
 

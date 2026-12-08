@@ -541,6 +541,8 @@
       "category": "Personal",
       "icon": "zen",
       "url": "zen/",
+      "search": "search.js",
+      "searchOff": true,
       "type": "internal"
     },
     {
@@ -571,6 +573,8 @@
       "category": "Personal",
       "icon": "water",
       "url": "water/",
+      "search": "search.js",
+      "searchOff": true,
       "type": "internal",
       "today": "today.js"
     },

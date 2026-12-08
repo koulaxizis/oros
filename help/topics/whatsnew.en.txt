@@ -3,6 +3,22 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.08.01
+- **More room on this device, part two.** Notes now keep their data in the browser's database too, next to Bookmarks, so the small storage that every orOS app shares has more room. Nothing changes in how you use Notes, and nothing is lost: the data moves by itself the first time you open orOS.
+
+## Version 10.08.00
+- **Claude reads every Mail folder, if you allow Mail.** Inbox, Sent, Drafts, Trash, Spam, Archive and your own folders, of every account, also folders Mail has not opened yet. When Claude asks for older mail than this device keeps, it reads the older headers from your mail server, and it can search the server's mail by words. Spam is marked. Still read only: nothing is marked read, moved, sent or deleted, and nothing remote in a message is loaded.
+- **Claude reads attachments.** Claude can read an attached document, PDF (scanned pages too) or picture, or save a copy in its folders if you let it change Files. Programs, archives and web pages are never opened.
+- **Mail with big files.** A message with a big attachment no longer comes back without its text, and the text of the last 7 days' Inbox mail is downloaded ahead.
+
+## Version 10.07.00
+- **Claude's big files go through orOS Gate.** Claude can now bring files of up to 512 MB into its folders on your orOS disk (a video project, a long recording), and give you or fetch files of up to 2 GB from them (a long Studio mix), in parts that orOS joins and checks. You are notified and can undo every file Claude brings in, as before.
+- **Long exports no longer stop after 2 minutes.** When Claude asks Studio or Montage for an export (an MP3 of a long mix, a video), orOS now waits up to 30 minutes for it.
+
+## Version 10.06.00
+- **Claude can read your Mail, if you allow it.** In Settings › Connected services › orOS Gate, Mail is now one of the personal apps: off until you turn it on after a clear warning. Claude can then list your new mail (since a time, unread only, by sender or subject) and read a message as plain text, only while orOS is open. It never marks anything read, moves, sends or deletes anything, and codes and passwords in your messages are hidden from it.
+- **More personal apps for Claude.** Together, Family Tree, Pet Health Book, Water and Micro-Zen are personal apps too: off until you allow them, read only, never in the copy Claude reads while orOS is closed. Water and Micro-Zen can now be found in search (off in the menu until you turn them on).
+
 ## Version 10.05.00
 - **Studio opens REAPER projects without losing anything.** A .rpp file opens in Studio as before, and saving it now writes back only what you changed in Studio: everything Studio does not know (plugin states, REAPER settings, routing) stays exactly as REAPER wrote it. Tools that only Studio has stay off for such a project, so the file stays a REAPER project.
 - **Export as FLAC.** Studio's Export now offers FLAC, in 16 or 24 bit, next to WAV, MP3 and Opus: lossless and about half the size of a WAV. Claude's export step through orOS Gate can ask for FLAC too.

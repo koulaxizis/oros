@@ -26,8 +26,10 @@ test("allowed: only apps set to read, never the closed list", () => {
   const offered = [{ id: "budget", name: "Budget" }, { id: "diary", name: "Diary" }, { id: "notes", name: "Notes" }, { id: "stock", name: "Stock" }];
   const ok = G.allowed(offered.concat([{ id: "passwords", name: "Passwords" }]), { budget: "read", diary: "read", notes: "off", passwords: "read" });
   assert.deepEqual(ok.map((a) => a.id), ["budget", "diary"], "a personal app the owner turned on is read; Passwords never");
-  assert.deepEqual(G.NEVER.slice().sort(), ["assistant", "mail", "passwords"]);   // GATE-NEVER2
-  assert.deepEqual(G.SENSITIVE.slice().sort(), ["baby", "cycle", "diary", "fitness", "health", "mood"]);
+  assert.deepEqual(G.NEVER.slice().sort(), ["assistant", "passwords"]);   // GATE-NEVER2; MAIL-GATE: Mail left it
+  assert.deepEqual(G.SENSITIVE.slice().sort(), ["baby", "cycle", "diary", "familytree", "fitness", "health", "mail", "mood", "petcare", "together", "water", "zen"]);   // MAIL-GATE M5
+  assert.deepEqual(G.toolsOf("mail"), ["search_data", "read_item", "app_summary", "mail_list", "mail_attachment"]);
+  assert.deepEqual(G.toolsOf("petcare"), ["search_data", "read_item", "app_summary"], "Pet care is read only now, its summary stays");
   assert.deepEqual(G.toolsOf("budget"), ["search_data", "read_item", "app_summary", "budget_lines"]);
   assert.deepEqual(G.toolsOf("notes"), ["search_data", "read_item", "app_summary"]);   // GATE-ACT
   assert.deepEqual(G.toolsOf("weather"), ["search_data", "read_item"]);
@@ -266,7 +268,7 @@ test("write rules: only write level, unless the owner paused changes (one rule, 
   assert.equal(G.canWrite({ notes: "write" }, 2000, "notes", 1000), false, "paused");
   assert.equal(G.canWrite({ fitness: "write" }, 0, "fitness", 1000), false, "personal apps are read only");
   G.SENSITIVE.forEach((id) => { assert.equal(G.writable(id), false, id); assert.equal(G.lvFrom({ [id]: "write" })[id], "read", id); });
-  assert.deepEqual(G.lvFrom({ passwords: "read", assistant: "read", mail: "read", diary: "read" }), { diary: "read" }, "GATE-NEVER2: Mail is never offered, also from a stored setting");
+  assert.deepEqual(G.lvFrom({ passwords: "read", assistant: "read", mail: "write", diary: "read", petcare: "write" }), { diary: "read", mail: "read", petcare: "read" }, "MAIL-GATE: Mail and Pet care are personal apps, read only; Passwords and the Assistant never");
   assert.deepEqual(G.allowed([{ id: "budget" }], { budget: "write" }).map((a) => a.id), ["budget"], "write also reads");
 });
 
