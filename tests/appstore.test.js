@@ -333,3 +333,14 @@ test("W4: CRM joins the moved keys and its data moves", async () => {
   assert.ok(!br.ls.has("oros-crm-data"));
   assert.strictEqual(win(t).localStorage.getItem("oros-crm-data"), crm);
 });
+
+test("W5: Contacts join the moved keys and their data moves", async () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "i18n.js"), "utf8");
+  assert.match(src, /"oros-contacts-data": "contacts"/);
+  const br = browser(), t = tab(br);
+  const c = JSON.stringify({ contacts: { k1: { name: "Μαρία" } } });
+  br.ls.set("oros-contacts-data", c);
+  win(t); await settle(40);
+  assert.ok(!br.ls.has("oros-contacts-data"));
+  assert.strictEqual(win(t).localStorage.getItem("oros-contacts-data"), c);
+});
