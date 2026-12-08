@@ -261,3 +261,12 @@ test("relay: mail_attachment needs an open orOS, may pass pictures, and is descr
   assert.ok(R.IMG_TOOLS.indexOf("mail_attachment") >= 0);
   assert.deepEqual(G.toolsOf("mail"), ["search_data", "read_item", "app_summary", "mail_list", "mail_attachment"]);
 });
+
+test("relay: mail_attachment's save_to is checked before the device sees it (Mail thread review)", () => {
+  assert.equal(R.mailSaveTo({}), "");
+  assert.equal(R.mailSaveTo({ save_to: "Claude/Γλαρόλυκοι/mail" }), "");
+  ["", "  ", 5, "x".repeat(1001), "local:Book/x", "internal/passwords", "/internal/Mail/x", "Assistant/Chats", "../etc"].forEach((v) => {
+    assert.match(R.mailSaveTo({ save_to: v }), /save_to must be a folder of Claude's folders/, String(v).slice(0, 30));
+  });
+  assert.match(src("relay/gate.js"), /if \(p\.name === "mail_attachment"\) \{[^}]*const why = mailSaveTo\(args\);/);
+});

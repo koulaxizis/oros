@@ -1062,7 +1062,17 @@ export function mailClosed(name, args) {
 // The device tools whose changes wait in the queue by item refs.
 export const REF_QUEUED = ["change_item", "link_items", "link_contact"];
 // BK-AO: relay change tools that never wait for orOS to open (closedCall refuses them)
-export const LIVE_ONLY = ["budget_refresh", "mail_attachment"];   // MAIL-GATE A1: Mail only with orOS open (mailClosed)
+export const LIVE_ONLY = ["budget_refresh", "mail_attachment"];
+// MAIL-GATE A1 (Mail thread review of #1442): save_to is checked here too,
+// as studio_stems' out (#1430), not only on the device. → "" | why not
+export function mailSaveTo(args) {
+  const a = args && typeof args === "object" ? args : {};
+  if (a.save_to === undefined) return "";
+  const out = a.save_to;
+  const badPath = (x) => x.split("/").some((y) => y === "." || y === ".." || y.charAt(0) === ".") || /[\\\u0000-\u001f\u007f]/.test(x);   // = aiCall's (#1430)
+  if (typeof out !== "string" || !out.trim() || out.length > 1000 || /^local:/i.test(out.trim()) || badPath(out.trim()) || IMG_NEVER_RE.test(out.trim())) return "mail_attachment's save_to must be a folder of Claude's folders on the orOS disk. Nothing was read or saved.";
+  return "";
+}   // MAIL-GATE A1: Mail only with orOS open (mailClosed)
 // GATE-SCREEN (Chris 2026-11-19): the device tools that work on the
 // owner's screen (Layout's own work, forms, edit_in_app) → their app
 // ("" = args.app; propose_entry's app comes from its kind, so the device
@@ -4597,6 +4607,10 @@ export class GateBox {
     if (p.name === "files_write" && args.upload !== undefined) {   // GL-8: only a finished upload of this gate
       const why = await this.uploadReady(args.upload, now);
       if (why) return jsonRes(200, rpcOk(id, toolText(why + " Nothing was written.", true)));
+    }
+    if (p.name === "mail_attachment") {             // MAIL-GATE A1: save_to checked before the device sees it
+      const why = mailSaveTo(args);
+      if (why) return jsonRes(200, rpcOk(id, toolText(why, true)));
     }
     if (p.name === "files_link") {
       const fl = await this.fileLink(args, await this.unwrapK(tok), String(request.headers.get("X-Gid") || ""), String(request.headers.get("X-Base") || ""), now, true);
