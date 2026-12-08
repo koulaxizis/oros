@@ -775,6 +775,8 @@
     // Budget — "budget:sub:<recId>": a subscription reminder opens
     // Recurring › Subscriptions with that entry. Generic shell deep link.
     budget:   function (id) {
+      // LIMIT-NOTE: "budget:o" / "budget:i" / "budget:all" = this month's list
+      if ((id === 'o' || id === 'i' || id === 'all') && typeof window.__orosOpenAt === 'function') { window.__orosOpenAt('budget', { list: id }); return; }
       if (/^[a-z0-9]{1,24}$/.test(String(id)) && typeof window.__orosOpenAt === 'function') window.__orosOpenAt('budget', { sub: String(id) });
     },
     // Storage — "storage:<itemId>" (warranty / return-by reminder) or

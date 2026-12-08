@@ -211,7 +211,10 @@
   IC.ai = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M10 10h4v4h-4zM9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg>';
   IC.claude = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>';
   IC.mail = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>';
-  var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1 };
+  IC.alarm = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1.5M5 4L2.5 6.5M19 4l2.5 2.5"/></svg>';
+  IC.bill = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+  IC.cloud = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/><path d="M12 11v3M12 16.5v.01"/></svg>';
+  var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1 };
   var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1 };
 
   // CLAUDE-CARD (Chris 2026-12-08 card «Κάρτα Claude χωρίς όρια»): what
@@ -256,9 +259,13 @@
     if (!tx.length && !(Array.isArray(data.acc) && data.acc.length)) return null;
     var pm = (function () { var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1; if (m < 1) { y--; m = 12; } return y + "-" + (m < 10 ? "0" : "") + m; })();
     var r = { inc: 0, out: 0, n: 0, prev: { inc: 0, out: 0 } };
+    // WEEK-1: expenses of the last 7 days, oldest first, ending today
+    var wkDays = weekDays(today), wk = wkDays.map(function () { return 0; });
     tx.forEach(function (x) {
       var mk = x.d.slice(0, 7), a = Math.round(x.a);
       if (x.k !== "i" && x.k !== "o") return;
+      var wi = x.k === "o" ? wkDays.indexOf(x.d.slice(0, 10)) : -1;
+      if (wi !== -1) wk[wi] += a;
       if (mk === ym) { r.n++; if (x.k === "i") r.inc += a; else r.out += a; }
       else if (mk === pm) { if (x.k === "i") r.prev.inc += a; else r.prev.out += a; }
     });
@@ -281,7 +288,69 @@
       }
     }
     if (!r.n && bal === null) return null;
-    return { cur: cur, inc: r.inc, out: r.out, net: r.inc - r.out, n: r.n, prev: r.prev, bal: bal, acc: acc, other: other };
+    return { cur: cur, inc: r.inc, out: r.out, net: r.inc - r.out, n: r.n, prev: r.prev, bal: bal, acc: acc, other: other, wk: wk, wkDays: wkDays };
+  }
+  // WEEK-1: the 7 days ending on `today` ("YYYY-MM-DD"), oldest first.
+  function weekDays(today) {
+    var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(today || ""));
+    if (!m) return [];
+    var out = [], p2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] - i));
+      out.push(d.getUTCFullYear() + "-" + p2(d.getUTCMonth() + 1) + "-" + p2(d.getUTCDate()));
+    }
+    return out;
+  }
+
+  // NEWCARDS-1 (v1.15.0): three cards that speak only when they matter.
+  // alarmCard: the next alarm of Time (oros-alarms) in the next 24 h; a
+  // kitchen timer's alarm ("tmr-…") and the running Pomodoro leg's (its
+  // end = pmEnd) belong to their own pills, not here.
+  //   → { at, label, daily } | null
+  var ALARM_AHEAD = 86400000;
+  function alarmCard(list, now, pmEnd) {
+    var best = null;
+    (Array.isArray(list) ? list : []).forEach(function (a) {
+      if (!a || typeof a !== "object" || a.state !== "pending" || typeof a.at !== "number" || !isFinite(a.at)) return;
+      if (typeof a.id === "string" && a.id.indexOf("tmr-") === 0) return;
+      if (typeof pmEnd === "number" && Math.abs(a.at - pmEnd) < 5000) return;
+      if (a.at <= now || a.at - now > ALARM_AHEAD) return;
+      if (!best || a.at < best.at) best = a;
+    });
+    return best ? { at: best.at, label: typeof best.label === "string" ? best.label.slice(0, 60) : "", daily: best.repeat === "daily" } : null;
+  }
+  // billCard: Budget's next recurring expense in the next 14 days
+  // (plan.subscriptions, the same list as Budget's Subscriptions).
+  //   → { n, next, days, a, cur, more } | null (more = others in 7 days)
+  var BILL_DAYS = 14;
+  function billCard(data, today, plan) {
+    if (!data || typeof data !== "object" || !Array.isArray(data.rec) || !plan || typeof plan.subscriptions !== "function") return null;
+    var subs = null;
+    try { subs = plan.subscriptions({ rec: data.rec, tombs: data.tombs || {} }, today); } catch (e) { subs = null; }
+    if (!subs || !Array.isArray(subs.list)) return null;
+    var td = Date.parse(today + "T00:00:00Z");
+    var soon = subs.list.map(function (x) { return { x: x, days: Math.round((Date.parse(x.next + "T00:00:00Z") - td) / 86400000) }; })
+      .filter(function (o) { return o.days >= 0 && o.days <= BILL_DAYS && typeof o.x.r.a === "number"; });
+    if (!soon.length) return null;
+    var f = soon[0];
+    var cur = data.set && typeof data.set.cur === "string" && /^[A-Z]{3}$/.test(data.set.cur) ? data.set.cur : "EUR";
+    return { id: String(f.x.r.id || ""), n: typeof f.x.r.n === "string" ? f.x.r.n.slice(0, 40) : "", next: f.x.next, days: f.days, a: Math.round(f.x.r.a), cur: cur,
+             more: soon.filter(function (o) { return o !== f && o.days <= 7; }).length };
+  }
+  // cloudCard: sync only when something needs you: changes kept for your
+  // yes (held), the last sync failed, changes not uploaded for 30 min,
+  // the cloud 90 % full. Not signed in = nothing.
+  //   o = { on, held, failAt, okAt, dirtySince, space: { used, allocated }, now }
+  //   → { why: "held" | "fail" | "dirty" | "full", n, pct } | null
+  var CLOUD_DIRTY_MS = 1800000;
+  function cloudCard(o) {
+    if (!o || !o.on) return null;
+    var pct = o.space && o.space.allocated > 0 ? Math.round(o.space.used / o.space.allocated * 100) : null;
+    if (o.held > 0) return { why: "held", n: o.held, pct: pct };
+    if (o.failAt && o.failAt > (o.okAt || 0)) return { why: "fail", n: 0, pct: pct };
+    if (o.dirtySince && o.now - o.dirtySince >= CLOUD_DIRTY_MS) return { why: "dirty", n: Math.floor((o.now - o.dirtySince) / 60000), pct: pct };
+    if (pct !== null && pct >= 90) return { why: "full", n: 0, pct: pct };
+    return null;
   }
 
   // AI-BAL (moved here from smartbar.js, AI-USE 1.5.0): the Assistant's
@@ -483,6 +552,32 @@
         api.repaint(["mail"]);
       });
     }
+    // WEEK-1 (v1.15.0): seven small bars, today last; vals = numbers,
+    // days = "YYYY-MM-DD"; fmt(v) = the figure in each bar's label.
+    function week(p, kit, title, vals, days, fmt) {
+      if (!vals || vals.length !== 7 || !days || days.length !== 7) return;
+      var max = Math.max.apply(null, vals.concat([0]));
+      if (!(max > 0)) return;
+      var L = locNow(), wd;
+      try { wd = new Intl.DateTimeFormat(L, { weekday: "narrow", timeZone: "UTC" }); } catch (e) { wd = null; }
+      p.appendChild(kit.el("div", "pk-sec", title));
+      var w = kit.el("div", "pk-week");
+      w.setAttribute("role", "img");
+      var lab = [];
+      vals.forEach(function (v, i) {
+        var d = new Date(days[i] + "T12:00:00Z"), name = wd ? wd.format(d) : days[i].slice(8);
+        var c = kit.el("span", "pk-wd" + (i === 6 ? " pk-today" : ""));
+        var b = kit.el("span", "pk-wb");
+        b.style.setProperty("height", Math.max(v > 0 ? 6 : 0, Math.round(v / max * 100)) + "%");
+        c.appendChild(b);
+        c.appendChild(kit.el("small", null, name));
+        c.title = days[i] + ": " + fmt(v);
+        lab.push(days[i] + " " + fmt(v));
+        w.appendChild(c);
+      });
+      w.setAttribute("aria-label", title + ": " + lab.join(", "));
+      p.appendChild(w);
+    }
     var FILL = {
       // BUD-CARD: the month, the accounts, and straight to the entries.
       budget: function (p, kit) {
@@ -506,6 +601,7 @@
         if (b.prev.inc) pv.push("+" + api.money(b.prev.inc, b.cur, L));
         if (b.prev.out) pv.push("−" + api.money(b.prev.out, b.cur, L));
         if (pv.length) row(t("sb.bud.prev"), pv.join(" · "));
+        week(p, kit, t("sb.week.out"), b.wk, b.wkDays, function (c) { return api.money(c, b.cur, L); });
         if (b.bal !== null) {
           p.appendChild(kit.el("div", "pk-sec", t("sb.bud.accs")));
           b.acc.slice(0, 5).forEach(function (a) { row(a.n || "—", m(a.a)); });
@@ -644,6 +740,12 @@
             p.appendChild(b);
           });
           if (!rows.length) p.appendChild(kit.el("div", "pk-empty", t("sb.screen.none")));
+          var snap = call(function () { return root.orosScreenTime.snapshot(); });
+          if (snap && Array.isArray(snap.days)) {
+            var by = {}; snap.days.forEach(function (d) { if (d && typeof d.day === "string") by[d.day] = +d.total || 0; });
+            var wds = weekDays(ymdOf(new Date()));
+            week(p, kit, t("sb.week.screen"), wds.map(function (d) { return by[d] || 0; }), wds, function (v) { return durOf(v, t); });
+          }
         }
         p.appendChild(kit.pbtn("pk-open", t("sb.screen.open"), function () { kit.close(); openScreenTime(); }));
         return true;
@@ -660,6 +762,29 @@
       var prefs = null;
       try { prefs = JSON.parse(localStorage.getItem("oros-assistant-prefs") || "null"); } catch (e) {}
       return aiSummary(prefs, ymdOf(new Date(now)).slice(0, 7), now);
+    }
+    // NEWCARDS-1: sync events since the bar loaded, and the cloud's space
+    // asked at most every 30 minutes (never on a metered phone's every tick).
+    var cloudSt = { failAt: 0, okAt: 0, dirtySince: 0, space: null, spaceAt: 0, hooked: false, busy: false };
+    function hookCloud(S) {
+      if (cloudSt.hooked || !S || typeof S.onAutoSync !== "function") return;
+      cloudSt.hooked = true;
+      call(function () {
+        S.onAutoSync(function (kind) {
+          if (kind === "fail") cloudSt.failAt = Date.now();
+          else if (kind !== "start") cloudSt.okAt = Date.now();
+          api.repaint(["cloud"]);
+        });
+        if (typeof S.onHeld === "function") S.onHeld(function () { api.repaint(["cloud"]); });
+      });
+    }
+    function spaceOf(S) {
+      if (cloudSt.busy || Date.now() - cloudSt.spaceAt < 1800000 || typeof S.cloudSpace !== "function") return;
+      cloudSt.busy = true; cloudSt.spaceAt = Date.now();
+      var pr = call(function () { return S.cloudSpace(); });
+      if (!pr || typeof pr.then !== "function") { cloudSt.busy = false; return; }
+      pr.then(function (sp) { cloudSt.busy = false; cloudSt.space = sp && sp.allocated > 0 ? { used: +sp.used || 0, allocated: +sp.allocated } : null; api.repaint(["cloud"]); },
+              function () { cloudSt.busy = false; });
     }
     function claudeNow() {
       var read = function (k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
@@ -688,7 +813,9 @@
         var l = "+" + short(b.inc) + " −" + short(b.out);
         var tip = t("sb.bud.tip").replace("{i}", short(b.inc)).replace("{o}", short(b.out)).replace("{n}", (b.net > 0 ? "+" : "") + short(b.net)) +
           (b.bal !== null ? " · " + t("sb.bud.balTip").replace("{b}", short(b.bal)) : "") + " · " + (appName("budget") || "Budget");
-        return { v: v, l: l, cls: b.bal !== null ? (b.bal < 0 ? "sb-soon" : "") : (b.net < 0 ? "sb-soon" : ""), tip: tip,
+        // LIMIT-NOTE: one notice a day while the balance is below zero (no amount in it)
+        var n = b.bal !== null && b.bal < 0 ? { key: "bud-neg-" + ymdOf(new Date()), title: t("sb.note.budNeg"), body: t("sb.note.budNegB"), link: "budget:all" } : null;
+        return { v: v, l: l, cls: b.bal !== null ? (b.bal < 0 ? "sb-soon" : "") : (b.net < 0 ? "sb-soon" : ""), tip: tip, n: n,
                  go: function () { if (!api.peek || !api.peek("budget")) api.host().open("budget"); } };
       },
       // CLAUDE-CARD: approvals waiting first (accent), else today's requests.
@@ -701,7 +828,7 @@
         if (!c) return null;
         var L = locNow(), go = function () { if (!api.peek || !api.peek("claude")) call(function () { root.__orosOpenAt("settings", { section: "services", item: c.wait ? "gate-wait" : "gate" }); }); };
         var tip = t("sb.claude.tip").replace("{n}", numText(c.calls, L)).replace("{c}", numText(c.changes, L)).replace("{w}", numText(c.wait, L));
-        if (c.wait) return { v: numText(c.wait, L), l: t(c.wait === 1 ? "sb.claude.wait1" : "sb.claude.waitN"), cls: "sb-now", tip: tip, go: go };
+        if (c.wait) return { v: numText(c.wait, L), l: t(c.wait === 1 ? "sb.claude.wait1" : "sb.claude.waitN"), cls: "sb-now", u: 1, tip: tip, go: go };
         if (!c.calls) return { v: numText(c.changes, L), l: t("sb.claude.chg"), tip: tip, go: go };
         return { v: numText(c.calls, L), l: t("sb.claude.label"), tip: tip, go: go };
       },
@@ -731,7 +858,11 @@
           (a.ws ? " · " + t("sb.ai.web").replace("{n}", numText(a.ws, L)) : "") +
           (a.tav ? " · " + t("sb.ai.srch").replace("{n}", numText(a.tav, L)).replace("{max}", numText(TAVILY_FREE, L)) : "") +
           (money && a.usd ? " · " + t("sb.ai.estTip").replace("{usd}", usdText(a.usd, L)) : "");
-        return { v: val, l: lab, cls: a.over && money ? "sb-now" : (a.near ? "sb-soon" : ""), tip: tip,
+        // LIMIT-NOTE (v1.15.0): one notice a month at 80 % and one at 100 %
+        var mk = ymdOf(new Date(now)).slice(0, 7);
+        var n = a.over || a.near ? { key: "ai" + (a.over ? 100 : 80) + "-" + mk, title: t(a.over ? "sb.note.aiOver" : "sb.note.aiNear"),
+                                     body: (lab ? lab + ": " : "") + val } : null;
+        return { v: val, l: lab, cls: a.over && money ? "sb-now" : (a.near ? "sb-soon" : ""), u: a.over ? 1 : 0, tip: tip, n: n,
                  go: function () { if (!api.peek || !api.peek("ai")) api.host().open("assistant"); } };
       },
       habits: function (now) { return countCard("habits", now); },
@@ -783,6 +914,53 @@
                  tip: t(s.host ? "sb.storage.tip.disk" : "sb.storage.tip").replace("{f}", f).replace("{t}", tot).replace("{p}", pct),
                  go: function () { call(function () { root.__orosOpenAt("settings", { section: "system", item: "about-device" }); }); } };
       },
+      // NEWCARDS-1: the next alarm (24 h), the next bill (14 days), sync trouble.
+      alarm: function (now) {
+        var read = function (k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+        var pm = read("oros-time-pmrun");
+        var a = alarmCard(read("oros-alarms"), now, pm && typeof pm.end === "number" ? pm.end : null);
+        if (!a) return null;
+        var L = locNow(), hm = "";
+        try { hm = new Date(a.at).toLocaleTimeString(L, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }); } catch (e) { hm = ymdOf(new Date(a.at)); }
+        var mins = Math.round((a.at - now) / 60000), inTxt = mins < 60 ? t("sb.alarm.inM").replace("{n}", mins) : t("sb.alarm.inH").replace("{n}", Math.round(mins / 60));
+        return { v: hm, l: a.label || inTxt, cls: mins <= 10 ? "sb-soon" : "",
+                 tip: t("sb.alarm.tip").replace("{t}", hm).replace("{w}", inTxt) + (a.label ? " · " + a.label : "") + " · " + (appName("time") || "Time"),
+                 go: function () { if (typeof root.__orosOpenTime === "function") call(function () { root.__orosOpenTime("alarms"); }); else api.host().open("time"); } };
+      },
+      bill: function () {
+        if (strict() || appLocked("budget")) return null;
+        var raw = null;
+        try { raw = JSON.parse(localStorage.getItem("oros-budget-data") || "null"); } catch (e) {}
+        var b = billCard(raw, ymdOf(new Date()), root.OrosBudgetPlan || null);
+        if (!b) return null;
+        var L = locNow(), amt = api.money(b.a, b.cur, L);
+        var when = b.days === 0 ? t("sb.trip.today") : (b.days === 1 ? t("sb.trip.tomorrow") : t("sb.trip.in").replace("{n}", b.days));
+        var name = b.n || t("sb.bill.unnamed");
+        return { v: when, l: name + " · " + amt + (b.more ? " +" + b.more : ""), cls: b.days <= 1 ? "sb-soon" : "",
+                 tip: t("sb.bill.tip").replace("{n}", name).replace("{a}", amt).replace("{w}", when) + (b.more ? " · " + t("sb.bill.more").replace("{n}", b.more) : "") + " · " + (appName("budget") || "Budget"),
+                 go: function () { call(function () { root.__orosOpenAt("budget", { sub: b.id }); }); } };
+      },
+      cloud: function (now) {
+        var S = root.orosSync;
+        var on = !!call(function () { return S.isConnected(); });
+        if (!on) return null;
+        hookCloud(S);
+        var dirty = !!call(function () { return S.isDirty(); });
+        if (dirty && !cloudSt.dirtySince) cloudSt.dirtySince = now;
+        if (!dirty) cloudSt.dirtySince = 0;
+        spaceOf(S);
+        var c = cloudCard({ on: on, held: (call(function () { return S.heldSlices().length; }) || 0), failAt: cloudSt.failAt, okAt: cloudSt.okAt,
+                            dirtySince: cloudSt.dirtySince, space: cloudSt.space, now: now });
+        if (!c) return null;
+        var L = locNow(), v, lab = t("sb.cloud." + c.why);
+        if (c.why === "held") v = numText(c.n, L);
+        else if (c.why === "dirty") v = c.n >= 60 ? t("sb.cloud.hrs").replace("{n}", Math.round(c.n / 60)) : t("sb.cloud.mins").replace("{n}", c.n);
+        else if (c.why === "full") v = c.pct + " %";
+        else v = "!";
+        return { v: v, l: lab, cls: c.why === "fail" || c.why === "held" ? "sb-now" : "sb-soon", u: c.why === "held" ? 1 : 0,
+                 tip: t("sb.cloud.tip." + c.why).replace("{n}", c.n).replace("{p}", c.pct === null ? "" : c.pct),
+                 go: function () { call(function () { root.__orosOpenAt("settings", { section: "sync" }); }); } };
+      },
       // STC-1: only while Screen time is on and today has a minute.
       screen: function () {
         var u = screenUse();
@@ -811,7 +989,7 @@
 
   var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, dayGap: dayGap,
               durOf: durOf, screenRows: screenRows, storageOf: storageOf, bytesOf: bytesOf, LOW_PCT: LOW_PCT,
-              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
+              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, weekDays: weekDays, alarmCard: alarmCard, billCard: billCard, cloudCard: cloudCard, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
   if (typeof module !== "undefined" && module.exports) module.exports = EXP;
   root.orosSmartBarApps = EXP;
 })(typeof window !== "undefined" ? window : globalThis);

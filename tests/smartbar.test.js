@@ -154,7 +154,11 @@ test("shell strings for every chip in EN, EL and DE", () => {
     "sb.habits.one", "sb.plants.one", "sb.chores.one", "sb.kanban.one", "sb.invoices.one",
     "sb.tmr.name", "sb.tmr.tip", "sb.tmr.stop", "sb.sw.label", "sb.sw.tip", "sb.sw.stop", "sb.rec.paused", "sb.rec.tip", "sb.rec.tip.p", "sb.rec.stop",
     "sb.ai.label", "sb.ai.searches", "sb.ai.near", "sb.ai.tip", "sb.ai.web", "sb.ai.srch",
-    "sb.bat.label", "sb.bat.charging", "sb.bat.low", "sb.bat.tip", "sb.play.tip"]);
+    "sb.bat.label", "sb.bat.charging", "sb.bat.low", "sb.bat.tip", "sb.play.tip",
+    "sb.menu.title", "sb.menu.hide", "sb.menu.hidden", "sb.menu.zl", "sb.menu.zc", "sb.menu.zr", "sb.menu.earlier", "sb.menu.later", "sb.menu.remove", "sb.menu.settings",
+    "sb.note.aiNear", "sb.note.aiOver", "sb.note.budNeg", "sb.note.budNegB", "sb.week.out", "sb.week.screen",
+    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
+    "sb.cloud.held", "sb.cloud.fail", "sb.cloud.dirty", "sb.cloud.full", "sb.cloud.tip.held", "sb.cloud.tip.fail", "sb.cloud.tip.dirty", "sb.cloud.tip.full", "sb.cloud.mins", "sb.cloud.hrs"]);
   keys.forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
     assert.ok(de.includes('"' + k + '":'), k + " in DE");
@@ -552,4 +556,95 @@ test("BUD-CARD budgetCard: this month in and out, last month, balances from Budg
   const src = read("smartbar-apps.js");
   assert.match(src, /__orosOpenAt\("budget", \{ list: k, mk: budYm\(\) \}\)/);       // straight to the entries
   assert.match(src, /if \(strict\(\) \|\| appLocked\("budget"\)\) return null;/);
+});
+
+// CARD-MENU (smartbar 1.15.0): right-click / long press on a card: hide for today, move, take off, settings.
+test("CARD-MENU: hidden for one day only, kept through norm, menu wired to the chip", () => {
+  const s = M.norm({ list: ["budget", "ai"], hide: { budget: "2026-12-08", ai: "bad", gone: "2026-12-08" } });
+  assert.deepStrictEqual(s.hide, { budget: "2026-12-08" });
+  assert.strictEqual(M.hiddenToday(s, "budget", "2026-12-08"), true);
+  assert.strictEqual(M.hiddenToday(s, "budget", "2026-12-09"), false);     // back the next day
+  assert.strictEqual(M.hiddenToday(null, "budget", "2026-12-08"), false);
+  assert.strictEqual(M.norm({ list: ["ai"], hide: [] }).hide, undefined);
+  const src = read("smartbar.js");
+  assert.match(src, /var held = menuHook\(b, kind, function \(\) \{ cardMenu\(kind, b\); \}\);/);
+  assert.match(src, /hiddenToday\(st, k, td\) \|\| fh\.indexOf\(k\) !== -1 \? null :/);
+  assert.match(src, /if \(!host \|\| locked\(\) \|\| isLive\(kind\)\) return;/);
+  for (const lang of ["en", "el"]) for (const k of ["title", "hide", "hidden", "zl", "zc", "zr", "earlier", "later", "remove", "settings"])
+    assert.ok(new RegExp('"sb\\.menu\\.' + k + '": ').test(read("translations.js")), k);
+  assert.match(read("i18n/de/shell.js"), /"sb\.menu\.settings": /);
+});
+
+// URGENT-1 + LIMIT-NOTE (smartbar 1.15.0): urgent cards first with one pulse; one notice per limit.
+test("URGENT-1 and LIMIT-NOTE: urgent first after the live pills, pulse once, notices keyed once, none under Sensitive work", () => {
+  const src = read("smartbar.js"), apps = read("smartbar-apps.js");
+  assert.match(src, /z\[1\]\.filter\(isLive\)\.concat\(urgentFirst\(/);           // live pills keep their place
+  assert.match(src, /var u = !!\(s && s\.u && !isLive\(k\)\);/);
+  assert.match(src, /prefers-reduced-motion: reduce\) \{ \.sb-chip\.sb-pulse \{ animation: none; \}/);
+  assert.match(src, /if \(!n \|\| typeof n\.key !== "string" \|\| noted\[n\.key\] \|\| strict\(\)\) return;/);
+  assert.match(src, /N\.emit\(\{ ns: "system", key: "sb:" \+ n\.key,/);
+  assert.match(apps, /key: "ai" \+ \(a\.over \? 100 : 80\) \+ "-" \+ mk/);              // once a month per level
+  assert.match(apps, /key: "bud-neg-" \+ ymdOf\(new Date\(\)\)/);                       // once a day
+  assert.match(apps, /cls: "sb-now", u: 1,/);                                            // Claude approvals waiting
+  assert.match(read("notifications.js"), /id === 'o' \|\| id === 'i' \|\| id === 'all'\) && typeof window\.__orosOpenAt === 'function'\) \{ window\.__orosOpenAt\('budget', \{ list: id \}\)/);
+});
+
+// WEEK-1 (smartbar 1.15.0): 7 small bars in the Budget and Screen time peeks.
+test("WEEK-1: the 7 days end today across a month, Budget counts expenses only", () => {
+  assert.deepStrictEqual(A.weekDays("2026-03-02"), ["2026-02-24", "2026-02-25", "2026-02-26", "2026-02-27", "2026-02-28", "2026-03-01", "2026-03-02"]);
+  assert.deepStrictEqual(A.weekDays("bad"), []);
+  const b = A.budgetCard({ tx: [{ id: "a", d: "2026-03-02", a: 500, k: "o" }, { id: "b", d: "2026-03-02", a: 900, k: "i" },
+    { id: "c", d: "2026-02-24", a: 100, k: "o" }, { id: "d", d: "2026-02-23", a: 7, k: "o" }] }, "2026-03", "2026-03-02", null);
+  assert.deepStrictEqual(b.wk, [100, 0, 0, 0, 0, 0, 500]);
+  const src = read("smartbar-apps.js");
+  assert.match(src, /week\(p, kit, t\("sb\.week\.out"\), b\.wk, b\.wkDays,/);
+  assert.match(src, /week\(p, kit, t\("sb\.week\.screen"\),/);
+  assert.match(src, /w\.setAttribute\("role", "img"\);/);
+});
+
+// NEWCARDS-1 (smartbar 1.15.0): next alarm, next bill, sync trouble.
+test("NEWCARDS-1 alarmCard: next pending alarm within 24 h, never a timer's or the Pomodoro's", () => {
+  const now = Date.UTC(2026, 11, 8, 20);
+  const list = [{ id: "tmr-x-1", at: now + 60000, state: "pending" }, { id: "p", at: now + 120000, state: "pending", label: "Focus" },
+    { id: "a", at: now + 9 * 3600000, state: "pending", label: "Wake", repeat: "daily" }, { id: "b", at: now + 30 * 3600000, state: "pending" },
+    { id: "c", at: now + 3600000, state: "done" }, null, { id: "d", at: now - 5, state: "pending" }];
+  assert.deepStrictEqual(A.alarmCard(list, now, now + 120000), { at: now + 9 * 3600000, label: "Wake", daily: true });
+  assert.strictEqual(A.alarmCard(list, now, null).at, now + 120000);
+  assert.strictEqual(A.alarmCard([{ id: "b", at: now + 30 * 3600000, state: "pending" }], now, null), null);
+  assert.strictEqual(A.alarmCard(null, now, null), null);
+});
+test("NEWCARDS-1 billCard: Budget's next recurring expense in 14 days, deleted ones left out", () => {
+  const P = require("../budget/plan.js");
+  const data = { set: { cur: "EUR" }, rec: [
+    { id: "dei", n: "ΔΕΗ", a: 6200, k: "o", f: "m", s: "2026-01-11" }, { id: "net", n: "Internet", a: 3000, k: "o", f: "m", s: "2026-01-14" },
+    { id: "sal", n: "Salary", a: 180000, k: "i", f: "m", s: "2026-01-10" }, { id: "gone", n: "Old", a: 9, k: "o", f: "m", s: "2026-01-09" }],
+    tombs: { "rec:gone": 5 } };
+  assert.deepStrictEqual(A.billCard(data, "2026-12-08", P), { id: "dei", n: "ΔΕΗ", next: "2026-12-11", days: 3, a: 6200, cur: "EUR", more: 1 });
+  assert.strictEqual(A.billCard({ rec: [{ id: "y", n: "Y", a: 1, k: "o", f: "y", s: "2026-06-01" }] }, "2026-12-08", P), null);   // months away
+  assert.strictEqual(A.billCard(data, "2026-12-08", null), null);
+});
+test("NEWCARDS-1 cloudCard: only when sync needs you, held first", () => {
+  const now = 10000000;
+  assert.strictEqual(A.cloudCard({ on: false, held: 3 }), null);
+  assert.strictEqual(A.cloudCard({ on: true, held: 0, now }), null);
+  assert.deepStrictEqual(A.cloudCard({ on: true, held: 2, failAt: 5, now }), { why: "held", n: 2, pct: null });
+  assert.strictEqual(A.cloudCard({ on: true, held: 0, failAt: 5, okAt: 9, now }), null);                 // a sync worked since
+  assert.strictEqual(A.cloudCard({ on: true, held: 0, failAt: 9, okAt: 5, now }).why, "fail");
+  assert.deepStrictEqual(A.cloudCard({ on: true, held: 0, dirtySince: now - 1800000, now }), { why: "dirty", n: 30, pct: null });
+  assert.strictEqual(A.cloudCard({ on: true, held: 0, dirtySince: now - 60000, now }), null);
+  assert.deepStrictEqual(A.cloudCard({ on: true, held: 0, space: { used: 93, allocated: 100 }, now }), { why: "full", n: 0, pct: 93 });
+  ["alarm", "bill", "cloud"].forEach((k) => assert.ok(M.KINDS.includes(k) && M.APPS[k] && A.KINDS.includes(k), k));
+  assert.ok(M.MONEY.bill);
+  assert.match(read("smartbar-apps.js"), /bill: function \(\) \{\n\s+if \(strict\(\) \|\| appLocked\("budget"\)\) return null;/);
+});
+
+// STRIP-1 (smartbar 1.15.0): on a phone the folded cards are a swipeable strip; their menu works there too.
+test("STRIP-1: strip class on a phone only, one menu per long press, folded cards keep the menu", () => {
+  const src = read("smartbar.js");
+  assert.match(src, /if \(folded\(\)\) pop\.className = "sb-strip";/);
+  assert.match(src, /#sb-pop\.sb-strip \{ left: 0; right: 0; width: auto; display: flex;/);
+  assert.match(src, /scroll-snap-type: x mandatory/);
+  assert.match(src, /var once = function \(\) \{ if \(Date\.now\(\) - ran < 800\) return;/);   // long press + contextmenu = one menu
+  assert.match(src, /var held = menuHook\(b, k, function \(\) \{ closePop\(\); cardMenu\(k, more && more\.el\); \}\);/);
+  assert.match(src, /if \(isLive\(kind\)\) return function \(\) \{ return false; \};/);
 });
