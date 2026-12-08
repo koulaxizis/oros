@@ -62,9 +62,21 @@
     var x = Object.assign({}, d.setup.ext || {});
     KEEP_OUT.forEach(function (k) { delete x[k]; });
     d.setup.ext = x;
-    var nu = Object.assign(plain(d.setup), { w: w, h: h }, RT.marginsFor(d.setup, w, h));
-    delete nu.preset;
-    var res = RT.retrim(d, nu, { text: opts.text === "scale" ? "scale" : "", now: now });
+    // L3 (Glarolykoi 2026-12-08): only one side grows or shrinks (a cover
+    // spread with flaps, a wider page): every frame keeps its size and the
+    // content moves to the middle, by half the difference; the margins stay
+    var dx = (w - src.setup.w) / 2, dy = (h - src.setup.h) / 2, res;
+    if ((Math.abs(dx) < 0.25) !== (Math.abs(dy) < 0.25)) {
+      if (Math.abs(dx) < 0.25) dx = 0; else dy = 0;
+      shift(d, dx, dy);
+      d.setup = Object.assign(plain(d.setup), { w: w, h: h }, { ext: d.setup.ext });
+      delete d.setup.preset;
+      res = { k: 1 };
+    } else {
+      var nu = Object.assign(plain(d.setup), { w: w, h: h }, RT.marginsFor(d.setup, w, h));
+      delete nu.preset;
+      res = RT.retrim(d, nu, { text: opts.text === "scale" ? "scale" : "", now: now });
+    }
     d.setup.ext.alt = { src: src.id, n: label, k: opts.text === "scale" ? res.k : 1 };
     d.name = str((src.name || "") + " · " + label, 120);
     (d.stories || []).forEach(function (s) {
@@ -73,6 +85,17 @@
       s.ext = Object.assign({}, s.ext || {}, { alt: fp(o.paras) });
     });
     return M.normDoc(d);
+  }
+
+  // every frame (and a bleed fill's place) and guide by dx, dy points
+  function shift(d, dx, dy) {
+    var r3 = function (v) { return Math.round(v * 1000) / 1000; };
+    (d.items || []).forEach(function (it) {
+      it.x = r3(it.x + dx); it.y = r3(it.y + dy);
+      var bf = it.ext && it.ext.bf;
+      if (bf && typeof bf.x === "number" && typeof bf.y === "number") { bf.x = r3(bf.x + dx); bf.y = r3(bf.y + dy); }
+    });
+    (d.guides || []).forEach(function (g) { g.p = r3(g.p + (g.o === "h" ? dy : dx)); });
   }
 
   // what changed in the original since the alternate last took it

@@ -10,7 +10,7 @@
 //   node .github/scripts/sync-nullfx.js <path to a null-jsfx checkout>
 //
 // Only generated files are copied: web/runtime/*.js, web/fx/*.js and
-// web/fx/index.json, for the effects, the instruments ("instruments"
+// web/fx/index.json (and web/fx/params.json, the parameter map), for the effects, the instruments ("instruments"
 // in index.json, played by MIDI on instrument tracks) and the MIDI effects
 // ("midi", which sit above an instrument and change its notes). A plugin that left
 // index.json is removed. Prints a summary line per added, changed and
@@ -45,7 +45,10 @@ if (runtime.indexOf("null-worklet.js") < 0 || runtime.indexOf("eel-rt.js") < 0) 
 // Wanted files, relative to studio/nullfx/; the precached ones in the
 // order sw.js lists them.
 const precached = runtime.map((f) => "runtime/" + f).concat(["fx/index.json"]);
-const wanted = precached.concat(ids.slice().sort().map((id) => "fx/" + id + ".js"));
+// FX-MAP: fx/params.json (the parameter map, NULL JSFX 4.2.2+), lazy:
+// Studio reads it with the first REAPER project
+const wanted = precached.concat(ids.slice().sort().map((id) => "fx/" + id + ".js"),
+  fs.existsSync(path.join(web, "fx", "params.json")) ? ["fx/params.json"] : []);
 
 const log = [];
 wanted.forEach((rel) => {

@@ -173,7 +173,7 @@ test("Γ9: combine puts a cover, another document's pages and a PDF's pages toge
   const n = CMD.apply(ebook, st, { now: 20, docs: [body, ebook], parts: [[cover], undefined, [pdfPage(1), pdfPage(2)]] });
   assert.equal(n, 5);
   const ord = M.pagesInOrder(ebook);
-  assert.equal(ord.length, 6, "five new pages before the empty first one");
+  assert.equal(ord.length, 5, "five new pages; the lone empty page made way (L1, Glarolykoi 2026-12-08)");
   const on = (pg) => ebook.items.filter((it) => it.pg === pg.id);
   assert.equal(on(ord[0])[0].a, cover.a);
   const t1 = on(ord[1])[0], t2 = on(ord[2])[0];
@@ -185,7 +185,7 @@ test("Γ9: combine puts a cover, another document's pages and a PDF's pages toge
   assert.equal(on(ord[4])[0].fit, "fit", "proportional: the whole page");
   const miss = { notes: [] };
   CMD.apply(ebook, steps([{ op: "combine", parts: ["doc:δεν υπάρχει"] }])[0], Object.assign(miss, { now: 30, docs: [body], parts: [] }));
-  assert.deepEqual(miss.notes, ["noDoc"]);
+  assert.deepEqual(miss.notes, ["combine part 1: no other Layout document is called \"δεν υπάρχει\" (noDoc)"]);
   const pa = read("layout/proassist.js");
   assert.match(pa, /var FILE_OPS = \{[^}]*combine: 1 \}/);
   assert.match(pa, /LY\.io\.pageImage\(file, k\)/);

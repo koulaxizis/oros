@@ -13,7 +13,10 @@
 //               blank 0|1 (leave out empty pages), toc 0|1 (leave out
 //               the contents pages), drop [page id] (≤ 2000),
 //               cover (a Layout Book cover document id, "" = none;
-//               e-book only: its front panel is the first page),
+//               e-book only: its front panel is the first page; any
+//               other Layout document: its first page, L2),
+//               back (e-book PDF only, L2 2026-12-08: a Layout
+//               document id whose back panel, or last page, ends the book),
 //               bleed, marks, spreads 0|1 (print only), q "print" |
 //               "screen" (picture resolution), jq 40-100 (JPEG
 //               quality; none = the kind's own), ppi 72-600 (the
@@ -66,7 +69,10 @@
     if (jq >= 40 && jq <= 100) o.jq = jq;
     if (pp >= 72 && pp <= 600) o.ppi = pp;
     if (k === "print") { o.bleed = bit(p.bleed); o.marks = bit(p.marks); o.spreads = bit(p.spreads); }
-    else if (typeof p.cover === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(p.cover)) o.cover = p.cover;
+    else {
+      if (typeof p.cover === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(p.cover)) o.cover = p.cover;
+      if (k === "ebook" && typeof p.back === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(p.back)) o.back = p.back;
+    }
     // EPUB (E2): nf 1 = no fonts inside (the reader's own), npl 1 = no
     // print page numbers (page-list)
     if (k === "epub") { if (p.nf) o.nf = 1; if (p.npl) o.npl = 1; if (p.fx === 1 || p.fx === 2) o.fx = p.fx; }
@@ -119,6 +125,7 @@
     var o = { k: x.cover ? "cover" : "doc" }, cov = [];
     if (s && s.list.length) o.eds = s.list.map(function (p) {
       if (p.cover && cov.indexOf(p.cover) < 0) cov.push(p.cover);
+      if (p.back && cov.indexOf(p.back) < 0) cov.push(p.back);
       return { n: p.n || "", k: p.k };
     });
     if (cov.length) o.cov = cov;
@@ -129,7 +136,10 @@
     if (x.alt && typeof x.alt === "object" && typeof x.alt.src === "string" && x.alt.src) o.a = x.alt.src.slice(0, 64);
     if (x.bk && typeof x.bk === "object" && typeof x.bk.id === "string") { o.b = x.bk.id.slice(0, 40); if (typeof x.bk.name === "string" && x.bk.name) o.bn = str(x.bk.name, 120); }
     if (typeof x.pub === "string" && x.pub) o.p = x.pub.slice(0, 64);
-    if (typeof x.set === "string" && x.set && x.set !== (doc && doc.id)) o.s = x.set.slice(0, 64);
+    if (x.set === "-") o.solo = 1;
+    else if (typeof x.set === "string" && x.set && x.set !== (doc && doc.id)) o.s = x.set.slice(0, 64);
+    // Chris 2026-12-08: the set's own name, given on Layout's home
+    if (typeof x.setn === "string" && x.setn) o.sn = str(x.setn, 120);
     return o;
   }
   // ---------- Folders and sets on Layout's home (LY-FOLD) ----------
@@ -154,44 +164,97 @@
     if (Object.keys(ext).length) setup.ext = ext; else delete setup.ext;
     return setup;
   }
-  // Joins a document to a set by hand: setup.ext.set = id ("" = leaves).
+  // Joins a document to a set by hand: setup.ext.set = id ("" = leaves
+  // the set it was put in; "-" = stands alone: no set by its name or folder).
   function setSet(setup, id) {
     var ext = Object.assign({}, setup.ext || {});
-    if (typeof id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(id)) ext.set = id; else delete ext.set;
+    if (typeof id === "string" && /^([A-Za-z0-9_][A-Za-z0-9_-]{0,63}|-)$/.test(id)) ext.set = id; else delete ext.set;
     if (Object.keys(ext).length) setup.ext = ext; else delete setup.ext;
     return setup;
   }
+  // The set's own name (Chris 2026-12-08: a quick rename of each set): kept on every member, so it stays whichever is the main
+  // document; "" = the book's name again.
+  function setName(setup, v) {
+    var ext = Object.assign({}, setup.ext || {}), n = str(typeof v === "string" ? v : "", 120).replace(/\s+/g, " ");
+    if (n) ext.setn = n; else delete ext.setn;
+    if (Object.keys(ext).length) setup.ext = ext; else delete setup.ext;
+    return setup;
+  }
+  // Chris 2026-12-08 («ένα βιβλίο και όλα του τα επιμέρους στοιχεία»):
+  // documents named "<book> · <part>" (or " - ", " – ", " — ", " | ",
+  // ": ", " (") are one set too, and the part's words say its role.
+  // Names are compared without case or accents.
+  // i18n-inline-ok: words of document names, data
+  var W_COVER = ["εξωφυλλ", "οπισθοφυλλ", "αναπτυγμ", "ραχη", "cover", "spread", "jacket", "back", "umschlag", "ruckseite"];
+  // i18n-inline-ok: words of document names, data
+  var W_EBOOK = ["ebook", "e-book", "ψηφιακ", "digital", "epub", "kindle", "web"];
+  // i18n-inline-ok: words of document names, data
+  var W_BODY = ["σωμα", "βιβλιο", "κειμενο", "body", "book", "interior", "text", "inhalt", "buchblock"];
+  // i18n-inline-ok: names new documents get, data
+  var NO_STEM = ["untitled", "χωρις τιτλο", "unbenannt", "new document", "νεο εγγραφο", "neues dokument"];
+  var SEPS = [" \u00b7 ", " - ", " \u2013 ", " \u2014 ", " | ", ": ", " ("];
+  function flat(v) { return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim(); }
+  // → { stem, rest } as written (rest "" when the name has no part)
+  function nameParts(name) {
+    var n = String(name || "").replace(/\s+/g, " ").trim(), at = -1, len = 0;
+    SEPS.forEach(function (sp) { var i = n.indexOf(sp); if (i > 0 && (at < 0 || i < at)) { at = i; len = sp.length; } });
+    if (at < 0) return { stem: n, rest: "" };
+    return { stem: n.slice(0, at).trim(), rest: n.slice(at + len).replace(/\)\s*$/, "").trim() };
+  }
+  function stemKey(name) {
+    var k = flat(nameParts(name).stem).replace(/[\s.,;:!?'"\u00ab\u00bb\u201c\u201d-]+$/, "");
+    return k.length >= 3 && NO_STEM.indexOf(k) < 0 && !/^(untitled|χωρις τιτλο|unbenannt)( \d+)?$/.test(k) ? k : "";
+  }
+  function hasWord(text, words) { var f = flat(text); return words.some(function (w) { return f.indexOf(w) >= 0; }); }
   // entries [{ id, name, pages, m, setup { w, h }, ly (info) }] → [{ name, main, folder,
   // docs [{ id, role "body" | "cover" | "alternate" }] }] (two or more
-  // documents each), the newest first
-  function groups(entries) {
+  // documents each), the newest first. P2 (Chris 2026-12-08 «Και σετ ανά
+  // φάκελο»): the documents of one folder are one set too, unless
+  // opts.folder is false (the links of their own, for a move). A
+  // document that left its set ("-") joins none by name or folder.
+  function groups(entries, opts) {
+    var byFolder = !(opts && opts.folder === false);
     var list = (entries || []).filter(function (e) { return e && typeof e.id === "string"; }), byId = {}, up = {};
     list.forEach(function (e) { byId[e.id] = e; up[e.id] = e.id; });
     function root(id) { while (up[id] !== id) { up[id] = up[up[id]]; id = up[id]; } return id; }
     function join(a, b) { if (byId[a] && byId[b]) { var x = root(a), y = root(b); if (x !== y) up[x] = y; } }
     var byKey = {};
     list.forEach(function (e) {
-      var ly = e.ly || {};
+      var ly = e.ly || {}, keys = { b: ly.b, p: ly.p };
+      if (!ly.solo) { keys.n = stemKey(e.name); if (byFolder) keys.f = ly.f; }
       (ly.cov || []).forEach(function (c) { join(e.id, c); });
       if (ly.a) join(e.id, ly.a);
       if (ly.s) join(e.id, ly.s);
-      ["b", "p"].forEach(function (k) { if (ly[k]) { var key = k + ":" + ly[k]; if (byKey[key]) join(e.id, byKey[key]); else byKey[key] = e.id; } });
+      Object.keys(keys).forEach(function (k) { if (keys[k]) { var key = k + ":" + keys[k]; if (byKey[key]) join(e.id, byKey[key]); else byKey[key] = e.id; } });
     });
     var sets = {};
     list.forEach(function (e) { var r = root(e.id); (sets[r] = sets[r] || []).push(e); });
-    // a cover: a Book cover, or a wide document of one or two pages (a spread made by hand)
+    // a cover: a Book cover, a wide document of one or two pages (a spread
+    // made by hand) or one its name calls a cover; an e-book by its name
+    // or an alternate layout; the rest is the body
+    function part(e) { var np = nameParts(e.name); return np.rest || np.stem; }
     function role(e) {
-      var ly = e.ly || {}, u = e.setup || {};
-      return ly.k === "cover" || (u.w > u.h * 1.2 && (e.pages || 0) <= 2) ? "cover" : ly.a ? "alternate" : "body";
+      var ly = e.ly || {}, u = e.setup || {}, w = part(e);
+      if (ly.k === "cover" || (u.w > u.h * 1.2 && (e.pages || 0) <= 2) || hasWord(w, W_COVER)) return "cover";
+      return ly.a || hasWord(w, W_EBOOK) ? "alternate" : "body";
     }
+    function rank(e) { var r = role(e); return r === "body" ? (hasWord(part(e), W_BODY) ? 0 : 1) : r === "alternate" ? 2 : 3; }
     function when(e) { return typeof e.m === "number" ? e.m : 0; }
     return Object.keys(sets).filter(function (k) { return sets[k].length > 1; }).map(function (k) {
+      // the main document: a body (one its name calls the body first), one
+      // with editions, the most pages
       var g = sets[k].slice().sort(function (a, b) {
-        var ra = role(a) === "body" ? 0 : role(a) === "cover" ? 2 : 1, rb = role(b) === "body" ? 0 : role(b) === "cover" ? 2 : 1;
-        return ra - rb || (b.pages || 0) - (a.pages || 0) || (a.id < b.id ? -1 : 1);
+        return rank(a) - rank(b) || ((b.ly && b.ly.eds ? 1 : 0) - (a.ly && a.ly.eds ? 1 : 0)) || (b.pages || 0) - (a.pages || 0) || (a.id < b.id ? -1 : 1);
       });
       var main = g[0], bn = g.map(function (e) { return e.ly && e.ly.bn; }).filter(Boolean)[0];
-      return { name: bn || main.name || "", main: main.id, folder: (main.ly && main.ly.f) || "", m: Math.max.apply(null, g.map(when)),
+      // its name: the one given on the home (the newest), a Book's, the
+      // book's name the documents share, the main document's
+      var own = g.filter(function (e) { return e.ly && e.ly.sn; }).sort(function (a, b) { return when(b) - when(a); })[0];
+      var stems = {}, stem = "";
+      g.forEach(function (e) { var s = stemKey(e.name); if (s) stems[s] = (stems[s] || 0) + 1; });
+      Object.keys(stems).forEach(function (s) { if (stems[s] > 1 && (!stem || stems[s] > stems[stem])) stem = s; });
+      var stemName = stem ? nameParts(g.filter(function (e) { return stemKey(e.name) === stem; }).sort(function (a, b) { return rank(a) - rank(b); })[0].name).stem : "";
+      return { name: (own && own.ly.sn) || bn || stemName || main.name || "", own: own ? 1 : 0, main: main.id, folder: (main.ly && main.ly.f) || "", m: Math.max.apply(null, g.map(when)),
                docs: g.map(function (e) { return { id: e.id, role: role(e) }; }) };
     }).sort(function (a, b) { return b.m - a.m || (a.main < b.main ? -1 : 1); });
   }
@@ -501,7 +564,7 @@
   }
 
   var api = {
-    info: info, normFolder: normFolder, folderOf: folderOf, setFolder: setFolder, setSet: setSet, groups: groups,
+    info: info, normFolder: normFolder, folderOf: folderOf, setFolder: setFolder, setSet: setSet, setName: setName, nameParts: nameParts, groups: groups,
     KINDS: KINDS, MAX: MAX, LANGS: LANGS, norm: norm, defaults: defaults, illustrated: illustrated, stored: stored, list: list, save: save, newId: newId,
     okLang: okLang, lang: lang, setLevel: setLevel, guessLevel: guessLevel, level: level, headings: headings, tocLinks: tocLinks, urlLinks: urlLinks,
     pagesFor: pagesFor, blankPage: blankPage, tocPage: tocPage, pubOf: pubOf, formatOf: formatOf, edition: edition, fold: fold,

@@ -2208,7 +2208,10 @@
     var doc = LY.doc, O = window.LY_OUT;
     var list = JSON.parse(JSON.stringify(O.list(doc)));
     var pub = O.pubOf(doc, LY.publishData());
-    var covers = LY.data().docs.filter(function (d) { return d.setup && d.setup.ext && d.setup.ext.cover && !M.needsNewer(d); });
+    // L2 (Glarolykoi 2026-12-08): Book covers first, then every other document (its first / last page)
+    var others = LY.data().docs.filter(function (d) { return d.id !== doc.id && !d.del && d.setup && Array.isArray(d.pages) && d.pages.length && !M.needsNewer(d); });
+    var isCov = function (d) { return !!(d.setup.ext && d.setup.ext.cover); };
+    var covers = others.filter(isCov).concat(others.filter(function (d) { return !isCov(d); }));
     LY.openDialog(t("out.editTitle"), function (body, close) {
       var wrap = el("div");
       var bad = false;
@@ -2263,6 +2266,9 @@
           if (p.k !== "print") {
             box.appendChild(field(t("out.cover"), select([["", t("out.coverNone")]].concat(covers.map(function (d) { return [d.id, LY.docTitle(d)]; })), p.cover || "", function (v) {
               if (v) p.cover = v; else delete p.cover;
+            })));
+            if (p.k === "ebook") box.appendChild(field(t("out.back"), select([["", t("out.coverNone")]].concat(covers.map(function (d) { return [d.id, LY.docTitle(d)]; })), p.back || "", function (v) {
+              if (v) p.back = v; else delete p.back;
             })));
             if (!covers.length) box.appendChild(el("p", "hint", t("out.coverHint")));
           }

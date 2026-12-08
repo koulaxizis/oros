@@ -155,6 +155,8 @@
       opts.links = O.tocLinks(doc, L, heads).concat(opts.links || []);
       var cd = prof.cover ? LY.data().docs.filter(function (x) { return x.id === prof.cover && !x.del; })[0] : null;
       if (cd) opts.cover = { doc: cd };
+      var bd = prof.back ? LY.data().docs.filter(function (x) { return x.id === prof.back && !x.del; })[0] : null;   // L2
+      if (bd) opts.back = { doc: bd };
     }
     var fontP = LY.T && LY.T.load ? Promise.resolve(LY.T.load(["sans-r"])).then(null, function () {}) : Promise.resolve();
     var libs = q.preset === "pdfx4" && !ebook ? pdfxLib() : Promise.resolve(null);

@@ -5164,14 +5164,18 @@
   // ([names]): always asked, whatever the count and any earlier yes.
   function askDelete(n, opt) {
     var stale = isObj(opt) && Array.isArray(opt.stale) ? opt.stale.filter(function (x) { return typeof x === "string"; }).slice(0, 5) : [];
-    if (!stale.length && preYes && n <= preYes) { preYes = 0; askLast = "yes"; return Promise.resolve(true); }   // 7.44.00: a queued deletion the owner confirmed a moment ago
+    if (!stale.length && !(isObj(opt) && opt.docs) && preYes && n <= preYes) { preYes = 0; askLast = "yes"; return Promise.resolve(true); }   // 7.44.00: a queued deletion the owner confirmed a moment ago
     return new Promise(function (ok) {
       var settled = false, wrap = null;
       function end(v, how) { if (settled) return; settled = true; askLast = how; if (wrap) wrap.remove(); ok(v); }
       if (away() || document.visibilityState !== "visible" || (root.orosLock && root.orosLock.isLocked && root.orosLock.isLocked())) { end(false, "none"); return; }
-      var body = tr("gate.del.body").replace("{n}", String(n));
+      var docs = isObj(opt) && Array.isArray(opt.docs) ? opt.docs.filter(function (x) { return typeof x === "string"; }).slice(0, 10) : [];
+      // Chris 2026-12-08: moving, renaming and sets of Layout documents are asked too
+      var chg = isObj(opt) && Array.isArray(opt.chg) ? opt.chg.filter(function (k) { return ["rename", "folder", "joinset", "setname"].indexOf(k) >= 0; }).map(function (k) { return tr("gate.chg.op." + k); }).join(", ") : "";
+      var body = (chg ? tr("gate.chg.body").replace("{what}", chg) : docs.length ? tr("gate.del.docs") : tr("gate.del.body")).replace("{n}", String(n));
       if (stale.length) body += "\n\n" + tr("gate.del.stale").replace("{docs}", stale.map(function (x) { return "\u201c" + x.slice(0, 80) + "\u201d"; }).join(", "));
-      wrap = dialog(tr("gate.del.title"), body, "", tr("gate.del.no"), tr("gate.del.yes"),
+      // P3 (Chris 2026-12-08): Layout documents are named, with pages and last change
+      wrap = dialog(tr(chg ? "gate.chg.title" : "gate.del.title"), body, docs.join("\n"), tr(chg ? "gate.chg.no" : "gate.del.no"), tr(chg ? "gate.chg.yes" : "gate.del.yes"),
         function () { end(false, "no"); }, function () { end(true, "yes"); });
       setTimeout(function () { end(false, "none"); }, 20000);
     });
@@ -6080,7 +6084,15 @@
   // long as its size and time stay the same), so each part does not read
   // and hash the whole file again. pv 2 tells the relay this orOS sends parts.
   var PIPE_BIG = 2 * 1073741824, PIPE_PART = 16 * 1048576, PIPE_CHUNK = 256 * 1024, PIPE_KEEP = 10 * 60000;
-  var pipeKept = null, pipeKeptT = 0;
+  var pipeKept = null, pipeKeptT = 0, PIPE_BURST = 4 * 256 * 1024;
+  // GATE-PIPE-BG: a next turn that a hidden window does not throttle
+  // (MessageChannel; a timer only where there is none)
+  function pipeTick() {
+    if (typeof MessageChannel !== "function") return function (fn) { setTimeout(fn, 20); };
+    var ch = new MessageChannel(), q = null;
+    ch.port1.onmessage = function () { var f = q; q = null; if (f) f(); };
+    return function (fn) { q = fn; ch.port2.postMessage(0); };
+  }
   function pipeKeep(f) {
     pipeKept = f;
     clearTimeout(pipeKeptT);
@@ -6147,14 +6159,22 @@
         from = a.off; n = a.off + a.len;
       }
       var head = new TextEncoder().encode(rid), off = from;
+      // GATE-PIPE-BG (inbox glarolykoi-20261208-1 L4: downloads over ~1.3 MB
+      // were cut off): an orOS window that is not on screen gets its timers
+      // throttled (setTimeout once a second, then once a minute), so the
+      // relay's 20 s idle stop ended the download. Frames now go out in
+      // bursts while the socket's buffer is low, and the next turn comes
+      // through a MessageChannel, which background throttling leaves alone.
+      var tick = pipeTick();
       (function next() {
         if (sock.readyState !== 1) return;
+        while (off < n && sock.bufferedAmount <= PIPE_BURST) {
+          var part = f.bytes.subarray(off, Math.min(n, off + PIPE_CHUNK)), buf = new Uint8Array(16 + part.length);
+          buf.set(head, 0); buf.set(part, 16); off += part.length;
+          try { sock.send(buf); } catch (e) { return; }
+        }
         if (off >= n) { try { sock.send(JSON.stringify({ r: rid, ok: true, end: 1, s: n - from })); } catch (e) {} return; }
-        if (sock.bufferedAmount > 4 * PIPE_CHUNK) { setTimeout(next, 40); return; }
-        var part = f.bytes.subarray(off, Math.min(n, off + PIPE_CHUNK)), buf = new Uint8Array(16 + part.length);
-        buf.set(head, 0); buf.set(part, 16); off += part.length;
-        try { sock.send(buf); } catch (e) { return; }
-        setTimeout(next, 0);
+        tick(next);
       })();
     }, function () { fail("The file could not be read on this device."); });
   }
