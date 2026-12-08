@@ -21,7 +21,9 @@
 //                          which StudioPackage.parse turns into a NEW project
 //                          (fresh ids, every field through core.js).
 //     o = { base: the orOS folder of the .rpp ("/internal/Drive/…/Song"),
-//           fxMeta(id) → { sliders: [{ i, name, path? }], inst? } for a
+//           fxMeta(id) → { sliders: [{ i, name, path? }], inst?, params? } for a
+//           (params, 1.5.0 FX-MAP: NULL JSFX's params.json sliders, so a
+//           CLAP/VST3 state is read and written by DPF symbol)
 //           NULL JSFX effect Studio has, else null,
 //           name: the project's name (the file's) }
 //     report = [{ k, n, x? }]: what was not carried or was carried
@@ -196,6 +198,24 @@
     for (var j = at + 1; j + 1 < parts.length && parts[j] !== "__dpf_parameters_end__"; j += 2) out.push({ sym: parts[j], v: parseFloat(parts[j + 1]) });
     return out;
   }
+  // FX-MAP: meta.params (params.json sliders) as symbol → { slider, param, min, max, def, step }
+  function symMap(meta) {
+    if (!meta || !Array.isArray(meta.params)) return null;
+    var m = {}, n = 0;
+    meta.params.forEach(function (e) {
+      if (e && typeof e.symbol === "string" && e.symbol && typeof e.slider === "number" && !e.file) { m[e.symbol] = e; n++; }
+    });
+    return n ? m : null;
+  }
+  // a DPF value as the slider holds it (STATE_FORMATS.md): NaN = the
+  // default, clamped, snapped to the step grid from min, 12 digits
+  function paramVal(v, e) {
+    var lo = typeof e.min === "number" ? e.min : -Infinity, hi = typeof e.max === "number" ? e.max : Infinity;
+    if (!isFinite(v)) v = typeof e.def === "number" ? e.def : 0;
+    v = Math.max(lo, Math.min(hi, v));
+    if (typeof e.step === "number" && e.step > 0 && isFinite(lo)) v = Math.max(lo, Math.min(hi, lo + Math.round((v - lo) / e.step) * e.step));
+    return +v.toPrecision(12);
+  }
   function slug(s) { return String(s || "").toLowerCase().replace(/\([^)]*\)/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, ""); }
 
   // ---------- toPackage ----------
@@ -250,7 +270,18 @@
           vals.forEach(function (v, k) { if (byI[k + 1] && v !== "-" && isFinite(parseFloat(v))) slot.s[String(k + 1)] = parseFloat(v); });
         } else {
           var st = kid(it, "STATE"), ps = st ? dpfParams(st.lines.map(function (l) { return l.raw; }).join("")) : null;
+          var bySym = symMap(meta);
           if (!ps) note("state", it.args[0]);
+          else if (bySym) {                         // FX-MAP: by symbol, exactly (params.json)
+            var map = [];
+            ps.forEach(function (q, k) {
+              var e = bySym[q.sym];
+              if (!e || !byI[e.slider]) { note("param", id + "." + q.sym); return; }
+              pi[k] = e.slider; map[e.param != null ? e.param : k] = e.slider;
+              slot.s[String(e.slider)] = paramVal(q.v, e);
+            });
+            slot._map = map;
+          }
           else ps.forEach(function (q, k) {
             var s = byI[k + 1];
             if (!s || slug(s.name).indexOf(slug(q.sym).split("_")[0]) < 0 && slug(q.sym).indexOf(slug(s.name).split("_")[0]) < 0) {
@@ -261,7 +292,7 @@
             pi[k] = s.i;
             if (isFinite(q.v)) slot.s[String(s.i)] = q.v;
           });
-          slot._map = (ps || []).map(function (q, k) { return byI[k + 1] ? k + 1 : 0; });
+          if (!bySym) slot._map = (ps || []).map(function (q, k) { return byI[k + 1] ? k + 1 : 0; });
         }
         out.push(slot);
         at.f[slot.u] = { g: fxGuid(node, it), n: it, chain: node, map: slot._map, pi: pi, kind: it.tag, sliders: sliders };
@@ -589,7 +620,7 @@
     else if (r === 2) { var b = (bytes[i] << 16) | (bytes[i + 1] << 8); out += B64[b >> 18 & 63] + B64[b >> 12 & 63] + B64[b >> 6 & 63] + "="; }
     return out;
   }
-  function numTxt(v) { var x = Math.round(v * 1e6) / 1e6; return String(Object.is(x, -0) ? 0 : x); }
+  function numTxt(v) { var x = +(+v).toPrecision(12); return String(Object.is(x, -0) ? 0 : x); }   // FX-MAP: 12 significant digits (%.12g)
   // a DPF state with new values (vals[k] for parameter k, undefined = as it was); other bytes kept
   function dpfWrite(b64, vals) {
     var bytes = b64bytes(b64), parts = [], cur = [];
@@ -1032,7 +1063,7 @@
     masterenv: "automation on the master's effects", tempomap: "tempo changes (MIDI follows the first tempo)"
   };
 
-  var api = { VERSION: "1.4.0", lockPath: lockPath, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
+  var api = { VERSION: "1.5.0", paramVal: paramVal, symMap: symMap, lockPath: lockPath, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioRpp = api;
 })(typeof window !== "undefined" ? window : this);

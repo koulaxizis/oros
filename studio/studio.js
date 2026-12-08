@@ -7578,8 +7578,28 @@
     return Promise.resolve(FX.loadCatalog()).catch(function () { return null; }).then(function () {
       return Promise.all(Object.keys(ids).filter(rppKnown).map(function (id) {
         return Promise.resolve(FX.meta(id)).catch(function () { return null; });
-      }));
+      }).concat([rppParamsLoad()]));
     });
+  }
+  // FX-MAP (inbox nulljsfx-20261206-1): NULL JSFX's parameter map
+  // (nullfx/fx/params.json, null-jsfx web/STATE_FORMATS.md): a CLAP or
+  // VST3 state's DPF symbols → Studio's slider numbers, read lazily with
+  // the first .rpp; without it (offline) rpp.js falls back to the order
+  var rppParams = null, rppParamsP = null;
+  function rppParamsLoad() {
+    if (rppParams || rppParamsP) return rppParamsP || Promise.resolve(rppParams);
+    rppParamsP = fetch("nullfx/fx/params.json?v=" + VER).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      rppParams = j && j.format === 1 && j.plugins && typeof j.plugins === "object" ? j : null;
+      rppParamsP = null;
+      return rppParams;
+    }, function () { rppParamsP = null; return null; });
+    return rppParamsP;
+  }
+  function rppMeta(id) {
+    if (!rppKnown(id)) return null;
+    var m = FX.fxMeta(id), pm = rppParams && rppParams.plugins[id];
+    if (!m || !pm || !Array.isArray(pm.sliders)) return m;
+    return Object.assign({}, m, { params: pm.sliders });
   }
   function rppKnown(id) { return (FX.catalog() || []).concat(FX.instruments() || []).some(function (e) { return e.id === id; }); }
   function rppReportText(report) {
@@ -7595,14 +7615,14 @@
       var out;
       try {
         out = R.toPackage(text, { base: base, name: title || name.replace(/\.rpp$/i, ""),
-                                  fxMeta: function (id) { return rppKnown(id) ? FX.fxMeta(id) : null; } });
+                                  fxMeta: rppMeta });
       } catch (e) { busy(null); showToast(t("rpp.bad", { name: name })); return { err: "notrpp" }; }
       return addOros({ content: out.content, media: {}, meta: {} }, name, title).then(function (r) {
         if (r.err) return r;
         r.report = out.report.map(function (x) { return { k: x.k, n: x.n, x: x.x, what: R.REPORT_EN[x.k] || x.k }; });
         r.counts = out.counts;
         rppShowLanes(r.pid, out.shown);
-        var linked = path ? rppLinkNew(r, text, path, R, { base: base, name: title || name.replace(/\.rpp$/i, ""), fxMeta: function (id) { return rppKnown(id) ? FX.fxMeta(id) : null; } }) : false;
+        var linked = path ? rppLinkNew(r, text, path, R, { base: base, name: title || name.replace(/\.rpp$/i, ""), fxMeta: rppMeta }) : false;
         r.linked = linked;
         showToast((linked ? t("rt.linked") + " " : "") + t("rpp.opened", { name: r.name, t: out.counts.tracks, c: out.counts.clips }) + (out.report.length ? " " + t("rpp.diff", { list: out.report.slice(0, 4).map(function (x) { return t("rpp.r." + x.k) + (x.n > 1 ? " (" + x.n + ")" : ""); }).join("; ") + (out.report.length > 4 ? "; …" : "") }) : ""));
         if (out.report.length) try { console.info("[orOS] studio: REAPER import\n" + rppReportText(out.report)); } catch (e) {}
@@ -7709,7 +7729,7 @@
       var p = C.find(data, "projects", pid);
       var cur = { project: p, tracks: C.ofProject(data, "tracks", pid), clips: C.ofProject(data, "clips", pid), sources: C.ofProject(data, "sources", pid) };
       return R.patch(text, cur, link, { base: link.path.replace(/\/[^\/]*$/, ""), name: p.name, SP: window.StudioPackage,
-                                        fxMeta: function (id) { return rppKnown(id) ? FX.fxMeta(id) : null; },
+                                        fxMeta: rppMeta,
                                         guid: function () { return rppGuid(); } });
     };
     // RT2 (D4): REAPER changed the file since Studio read it: Studio's
