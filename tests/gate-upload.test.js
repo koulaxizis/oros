@@ -127,7 +127,7 @@ test("GL-8: files_upload with orOS closed → one PUT, sealed in pieces, a devic
 
 test("GL-8: files_upload refuses a wrong size, a wrong checksum and an unknown upload", async () => {
   const { w, tc } = await closedGate();
-  assert.equal((await tc("files_upload", { size: 26 * 1048576, sha256: "0".repeat(64) })).isError, true);
+  assert.equal((await tc("files_upload", { size: 2 * 1073741824 + 1, sha256: "0".repeat(64) })).isError, true);   // GATE-BIG: over 25 MB goes in parts, up to 2 GB
   assert.equal((await tc("files_upload", { size: 10, sha256: "nope" })).isError, true);
   const bytes = Buffer.from("0123456789");
   const o = JSON.parse((await tc("files_upload", { size: 10, sha256: hex("other") })).content[0].text);

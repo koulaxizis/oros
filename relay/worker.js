@@ -4,6 +4,7 @@ import { handle } from "./core.js";
 import { purgeShares } from "./share.js";
 import { purgeShort } from "./short.js";
 import { purgeForms } from "./forms.js";
+import { purgeGateUploads } from "./gate.js";
 import { purgeNl } from "./newsletter.js";
 export { RemoteRoom } from "./remote.js";
 export { PushBox } from "./push.js";
@@ -29,6 +30,7 @@ export default {
     ctx.waitUntil(purgeShares(env, Date.now()));
     ctx.waitUntil(purgeShort(env, Date.now()));
     ctx.waitUntil(purgeForms(env, Date.now()));
+    ctx.waitUntil(purgeGateUploads(env, Date.now()));   // GATE-BIG: expired uploads give their bytes back
     ctx.waitUntil(purgeNl(env, Date.now()));
   }
 };
