@@ -2148,12 +2148,23 @@
       if (st.dpi === 0) delete p.ppi; else if (st.dpi >= 72 && st.dpi <= 600) p.ppi = st.dpi; else if (st.dpi > 0) note("badPpi");
       if (st.skip_pages === "none") delete p.drop;
       else if (st.skip_pages) { var ids = pageIdsAt(doc, st.skip_pages); if (ids.length) p.drop = ids; else note("noPages"); }
+      // L2: any Layout document (by id or name), never this one
+      var edDoc = function (v) {
+        var k2 = norm(v), ok = (env.docs || []).filter(function (d) { return d && d.id !== doc.id && !d.del && Array.isArray(d.pages) && d.pages.length; });
+        return ok.filter(function (d) { return d.id === String(v).trim(); })[0] || ok.filter(function (d) { return norm(d.name) === k2; })[0] || null;
+      };
       if (st.cover_doc && p.k !== "print") {
         if (st.cover_doc === "none") delete p.cover;
         else {
-          var k2 = norm(st.cover_doc), cd = (env.docs || []).filter(function (d) { return d && d.id !== doc.id && !d.del && Array.isArray(d.pages) && norm(d.name) === k2; })[0];
+          var cd = edDoc(st.cover_doc);
           if (cd) p.cover = cd.id; else note("noCoverDoc");
         }
+      }
+      // L2 (Glarolykoi 2026-12-08): the e-book PDF's last page from another document
+      if (st.back_doc) {
+        if (p.k !== "ebook") note("backDocEbook");
+        else if (st.back_doc === "none") delete p.back;
+        else { var bd = edDoc(st.back_doc); if (bd) p.back = bd.id; else note("noBackDoc"); }
       }
       if (p.k === "epub") {
         if (st.epub_layout) { var fx = { reflowable: 0, fixed: 1, pictures: 2 }[st.epub_layout]; if (fx) p.fx = fx; else delete p.fx; }
@@ -2190,6 +2201,7 @@
       if (p.drop && p.drop.length) e.skip_pages = p.drop.map(function (id) { return pos[id]; }).filter(Boolean).sort(function (a, b) { return a - b; });
       if (p.k === "print") { e.bleed = !!p.bleed; e.marks = !!p.marks; e.spreads = !!p.spreads; }
       if (p.cover) { var cd = (docs || []).filter(function (d) { return d && d.id === p.cover; })[0]; e.cover_doc = cd ? cd.name || cd.id : p.cover; }
+      if (p.back) { var bd = (docs || []).filter(function (d) { return d && d.id === p.back; })[0]; e.back_doc = bd ? bd.name || bd.id : p.back; }
       if (p.k === "epub") { e.epub_layout = p.fx === 2 ? "pictures" : p.fx === 1 ? "fixed" : "reflowable"; e.epub_fonts = !p.nf; e.epub_page_list = !p.npl; }
       if (p.fmt) { var f = t0 && (t0.fmts || []).filter(function (x) { return x && x.id === p.fmt; })[0]; e.isbn_from = f ? f.k + (f.isbn ? " " + f.isbn : "") : p.fmt; }
       return e;

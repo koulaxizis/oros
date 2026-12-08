@@ -1801,9 +1801,10 @@
       docs.sort(function (a, b) { return b._when - a._when; });
       var want0 = opts.name ? foldName(opts.name) : "", shown0 = want0 ? docs.filter(function (d) { return foldName(d.name).indexOf(want0) >= 0; }) : docs;
       var fl = {};
-      docs.forEach(function (d) { if (d.folder) fl[d.folder] = (fl[d.folder] || 0) + 1; });
+      var fn = {};   // P1 (Glarolykoi 2026-12-08): each folder with its documents' names
+      docs.forEach(function (d) { if (d.folder) { fl[d.folder] = (fl[d.folder] || 0) + 1; if ((fn[d.folder] = fn[d.folder] || []).length < 40) fn[d.folder].push(d.name); } });
       var out0 = { app: "layout", documents: shown0.slice(0, LY_MAX).map(function (d) { var o = {}; Object.keys(d).forEach(function (k) { if (k.charAt(0) !== "_") o[k] = d[k]; }); return o; }),
-                   folders: Object.keys(fl).sort().map(function (f) { return { folder: f, documents: fl[f] }; }),
+                   folders: Object.keys(fl).sort().map(function (f) { return { folder: f, documents: fl[f], names: fn[f] }; }),
                    note: "Folders and sets are Layout's home: edit_in_app op folder moves a document, op joinset puts it in a book's set; designs folder with name works on a folder's documents. A set shows in its main document's folder." };
       if (shown0.length > LY_MAX) out0.more_documents = shown0.length - LY_MAX;
       if (gs.length) out0.sets = gs.slice(0, 60).map(function (g) {

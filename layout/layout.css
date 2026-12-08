@@ -172,6 +172,7 @@ input[type="color"] { width: 44px; height: 34px; padding: 2px; border: 1px solid
 .doc-more { position: absolute; right: 4px; bottom: 6px; }
 /* LY-FOLD: folders and sets on the home */
 .home-crumbs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.crumb-more { margin-left: auto; }
 .crumb { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 700; padding: 6px 4px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .crumb[aria-current="page"] { color: var(--text); cursor: default; }
 .crumb-sep { color: var(--text-dim); }

@@ -363,3 +363,62 @@ test("LY-FOLD: folders are tidy paths that travel in the document; sets join a b
   assert.match(CMD.GUIDE, /\nfolder: the document's folder/);
   assert.match(CMD.GUIDE, /\njoinset: puts the document in the set/);
 });
+
+// «99 μικρές ιστορίες» (Γλαρόλυκοι, 2026-12-08): L1 combine of doc: parts,
+// L2 any document as an e-book's cover and back, L3 an alternate that only grows wider
+const fs = require("fs");
+const ALT = require(path.join(ROOT, "layout/altlayout.js"));
+const OUTP = require(path.join(ROOT, "layout/outprof.js"));
+function docOf(name, n, w, h) {
+  const d = M.newDoc({ w: (w || 140) * MM, h: (h || 200) * MM, pages: n || 1 });
+  d.name = name;
+  return d;
+}
+function withBox(d, pg) { d.items.push({ id: "it-" + d.name.length + "-" + d.items.length, m: 1, t: "rect", pg: (pg || d.pages[0]).id, x: 10, y: 20, w: 30, h: 40, z: 16 }); return d; }
+
+test("L1: combine runs its parts in Layout, finds doc: parts by name or id, says which part is missing, and takes the place of a lone empty page", () => {
+  assert.match(fs.readFileSync(path.join(ROOT, "layout/assist.js"), "utf8"), /PRO_ASYNC = \{[^}]*combine: 1/);
+  const front = withBox(docOf("99 · Εξώφυλλο ebook")), body = withBox(docOf("99 · Βιβλίο", 6)), back = withBox(docOf("99 · Οπισθόφυλλο ebook"));
+  const eb = docOf("99 · ebook");
+  const docs = [front, body, back, eb], notes = [];
+  const [st] = steps([{ op: "combine", parts: ["doc:99 · Εξώφυλλο ebook", "doc:" + body.id, "doc:99 · Οπισθόφυλλο ebook", "doc:Nobody"] }]);
+  const n = CMD.apply(eb, st, { now: 5, docs, notes, parts: [], grey: {} });
+  assert.equal(n, 8);
+  assert.equal(M.pagesInOrder(eb).length, 8, "the empty first page made way");
+  assert.ok(notes.some((x) => /combine part 4: no other Layout document is called "Nobody" \(noDoc\)/.test(x)), notes.join(" | "));
+  assert.ok(notes.some((x) => /one empty page made way/.test(x)));
+  // a page with something on it stays
+  const eb2 = withBox(docOf("99 · ebook 2"));
+  CMD.apply(eb2, steps([{ op: "combine", parts: ["doc:99 · Βιβλίο"] }])[0], { now: 6, docs: docs.concat([eb2]), notes: [], parts: [], grey: {} });
+  assert.equal(M.pagesInOrder(eb2).length, 7);
+});
+
+test("L2: an e-book edition takes any document as its cover and a back cover; print editions refuse back_doc", () => {
+  const cov = docOf("Front"), bk = docOf("Back"), book = docOf("Book", 4), notes = [];
+  const [st] = steps([{ op: "edition", act: "set", edition: "ebook", kind: "ebook", cover_doc: "Front", back_doc: bk.id }]);
+  assert.equal(PRO.setEdition(book, st, 5, { docs: [cov, bk, book] }, notes), 1);
+  const e = OUTP.list(book).filter((p) => p.k === "ebook")[0];
+  assert.equal(e.cover, cov.id);
+  assert.equal(e.back, bk.id);
+  assert.deepEqual(OUTP.info(book).cov.sort(), [cov.id, bk.id].sort(), "both join the book's set");
+  const n2 = [];
+  PRO.setEdition(book, steps([{ op: "edition", act: "set", edition: "print", back_doc: "Back" }])[0], 6, { docs: [cov, bk, book] }, n2);
+  assert.ok(n2.indexOf("backDocEbook") >= 0);
+  assert.ok(!OUTP.list(book).filter((p) => p.k === "print")[0].back);
+});
+
+test("L3: an alternate that only grows wider keeps every frame's size and centres the content", () => {
+  const cov = docOf("Cover", 1, 285.9, 210);
+  cov.items.push({ id: "it-a", m: 1, t: "img", pg: cov.pages[0].id, x: 20, y: 30, w: 300, h: 500, z: 16, ext: { bf: { x: 0, y: 0, w: 310, h: 520 } } });
+  cov.items.push({ id: "it-b", m: 1, t: "rect", pg: cov.pages[0].id, x: 450, y: 60, w: 200, h: 80, z: 32 });
+  const alt = ALT.make(cov, { w: 425.9 * MM, h: 210 * MM, label: "Flaps", now: 5 });
+  const dx = 70 * MM;
+  const at = (t) => alt.items.filter((i) => i.t === t)[0];
+  [["img", 20, 30, 300, 500], ["rect", 450, 60, 200, 80]].forEach(([id, x, y, w, h]) => {
+    const it = at(id);
+    assert.ok(Math.abs(it.x - (x + dx)) < 0.01 && Math.abs(it.y - y) < 0.01, id + " moved by the half difference");
+    assert.ok(Math.abs(it.w - w) < 0.01 && Math.abs(it.h - h) < 0.01, id + " keeps its size");
+  });
+  assert.ok(Math.abs(at("img").ext.bf.x - dx) < 0.01);
+  assert.ok(Math.abs(alt.setup.w - 425.9 * MM) < 0.01 && Math.abs(alt.setup.h - 210 * MM) < 0.01);
+});

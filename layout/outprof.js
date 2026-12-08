@@ -13,7 +13,10 @@
 //               blank 0|1 (leave out empty pages), toc 0|1 (leave out
 //               the contents pages), drop [page id] (≤ 2000),
 //               cover (a Layout Book cover document id, "" = none;
-//               e-book only: its front panel is the first page),
+//               e-book only: its front panel is the first page; any
+//               other Layout document: its first page, L2),
+//               back (e-book PDF only, L2 2026-12-08: a Layout
+//               document id whose back panel, or last page, ends the book),
 //               bleed, marks, spreads 0|1 (print only), q "print" |
 //               "screen" (picture resolution), jq 40-100 (JPEG
 //               quality; none = the kind's own), ppi 72-600 (the
@@ -66,7 +69,10 @@
     if (jq >= 40 && jq <= 100) o.jq = jq;
     if (pp >= 72 && pp <= 600) o.ppi = pp;
     if (k === "print") { o.bleed = bit(p.bleed); o.marks = bit(p.marks); o.spreads = bit(p.spreads); }
-    else if (typeof p.cover === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(p.cover)) o.cover = p.cover;
+    else {
+      if (typeof p.cover === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(p.cover)) o.cover = p.cover;
+      if (k === "ebook" && typeof p.back === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(p.back)) o.back = p.back;
+    }
     // EPUB (E2): nf 1 = no fonts inside (the reader's own), npl 1 = no
     // print page numbers (page-list)
     if (k === "epub") { if (p.nf) o.nf = 1; if (p.npl) o.npl = 1; if (p.fx === 1 || p.fx === 2) o.fx = p.fx; }
@@ -119,6 +125,7 @@
     var o = { k: x.cover ? "cover" : "doc" }, cov = [];
     if (s && s.list.length) o.eds = s.list.map(function (p) {
       if (p.cover && cov.indexOf(p.cover) < 0) cov.push(p.cover);
+      if (p.back && cov.indexOf(p.back) < 0) cov.push(p.back);
       return { n: p.n || "", k: p.k };
     });
     if (cov.length) o.cov = cov;

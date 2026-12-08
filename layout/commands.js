@@ -260,7 +260,7 @@
   CATALOG.overprint = { kind: "doc", args: { state: { t: "enum", v: ["", "on", "off"], def: "" }, swatch: { t: "str", max: 300 }, frame: { t: "str", max: 400 }, black: OO } };
   CATALOG.edition = { kind: "doc", args: { act: { t: "enum", v: ["list", "set", "remove", "export"], def: "list" }, edition: { t: "str", max: 60 },
     kind: { t: "enum", v: ["", "print", "ebook", "epub"], def: "" }, new_name: { t: "str", max: 60 }, skip_empty: OO, skip_contents: OO, skip_pages: { t: "str", max: 200 },
-    cover_doc: { t: "str", max: 200 }, epub_layout: { t: "enum", v: ["", "reflowable", "fixed", "pictures"], def: "" }, epub_fonts: OO, epub_page_list: OO,
+    cover_doc: { t: "str", max: 200 }, back_doc: { t: "str", max: 200 }, epub_layout: { t: "enum", v: ["", "reflowable", "fixed", "pictures"], def: "" }, epub_fonts: OO, epub_page_list: OO,
     print_bleed: OO, print_marks: OO, print_spreads: OO, pictures: { t: "enum", v: ["", "print", "screen"], def: "" }, isbn_from: { t: "enum", v: ["", "auto", "pb", "hb", "eb"], def: "" },
     out: { t: "str", max: 1030 },
     // LY-JPEG (Chris 2026-12-07): the pictures' JPEG quality and resolution (0 = the kind's own)
@@ -394,7 +394,7 @@
     "white never overprints; black on | off = 100 % black overprints (on by default); read back: swatches[].overprint and print_checks" +
     "\nedition: the document's editions as Export › Editions shows them (read_in_app lists them under editions): act list answers at once; act set changes edition `edition` (its name, or print, ebook, epub for the first of that kind) " +
     "or makes it when no edition has that name (kind print = Print PDF | ebook = E-book PDF | epub = EPUB needed; at most 8): new_name, skip_empty on|off (leave out empty pages), skip_contents on|off (leave out the contents pages), " +
-    "skip_pages page positions like 1-2,5 (none = none), cover_doc a Book cover document's name for an e-book's first page (none = none), epub_layout reflowable | fixed | pictures, epub_fonts on|off, epub_page_list on|off, " +
+    "skip_pages page positions like 1-2,5 (none = none), cover_doc a document's name or id for an e-book's first page (a Book cover gives its front panel, any other document its first page, fitted to the page; none = none), back_doc the same for an e-book PDF's last page (a Book cover gives its back panel, any other document its last page; none = none), epub_layout reflowable | fixed | pictures, epub_fonts on|off, epub_page_list on|off, " +
     "print_bleed, print_marks, print_spreads on|off, pictures print | screen, quality = JPEG quality 40-100 of its pictures (0 = the kind's own: print 90, e-book 85), dpi = its pictures' resolution 72-600 ppi (0 = pictures' own: print 300, screen 150), isbn_from pb | hb | eb (the Publishing format whose ISBN it carries; auto = the usual one); act remove deletes it; " +
     "act export makes that edition's file on the device (a PDF under /internal/Layout/PDF/, an EPUB under /internal/Layout/EPUB/, with its format's ISBN), out = a folder of Claude's for a copy; " +
     "list and export each go alone, as their own edit_in_app call (read_in_app also lists the editions)" +
@@ -840,8 +840,14 @@
         var cp = PRO.combinePart(s);
         if (cp.doc) {
           var q = norm(cp.doc), all = (env.docs || []).filter(function (d) { return d && d.id !== doc.id && !d.del && !M.needsNewer(d) && Array.isArray(d.pages); });
-          var src = all.filter(function (d) { return norm(d.name) === q; })[0] || all.filter(function (d) { return norm(d.name).indexOf(q) >= 0; })[0];
-          if (!src) { if (env.notes && env.notes.indexOf("noDoc") < 0) env.notes.push("noDoc"); return; }
+          // L1 (Glarolykoi 2026-12-08): a part by id too (doc:doc-…), and the
+          // report names the part that was not found
+          var src = all.filter(function (d) { return d.id === cp.doc.trim(); })[0] || all.filter(function (d) { return norm(d.name) === q; })[0] || all.filter(function (d) { return norm(d.name).indexOf(q) >= 0; })[0];
+          if (!src) {
+            var miss = "combine part " + (i + 1) + ": no other Layout document is called \"" + String(cp.doc).slice(0, 120) + "\"" + (cp.doc.trim() === doc.id || norm(doc.name) === q ? " (it is this document; a document cannot take its own pages)" : "") + " (noDoc)";
+            if (env.notes && env.notes.indexOf(miss) < 0) env.notes.push(miss);
+            return;
+          }
           var ord = M.pagesInOrder(src), lo = cp.from - 1, hi = cp.to ? cp.to : ord.length;
           var ids = ord.slice(lo, hi).map(function (p) { return p.id; });
           want += ids.length;
@@ -853,7 +859,16 @@
         }
       });
       if (!env.parts) return want;
-      return PRO.combinePages(doc, segs, st, now, env.idf);
+      var L1_NOTE = "combine: the document's one empty page made way for the parts";
+      // L1: a document that is one empty page (a new one, made for this)
+      // takes the parts in place of that page, so an eBook has no blank first page
+      var ord0 = M.pagesInOrder(doc), lone = ord0.length === 1 && !doc.items.some(function (it) { return it.pg === ord0[0].id; }) ? ord0[0].id : "";
+      var got = PRO.combinePages(doc, segs, st, now, env.idf);
+      if (got && lone) {
+        var at0 = M.pagesInOrder(doc).map(function (p) { return p.id; }).indexOf(lone);
+        if (at0 >= 0 && S.apply(doc, { op: "delpages", first: at0 + 1, last: 0 }, now, { grey: {} }) && env.notes && env.notes.indexOf(L1_NOTE) < 0) env.notes.push(L1_NOTE);
+      }
+      return got;
     }
     if (st.op === "place") {
       // LY-PLACE: env.pic, the picture Layout read and stored (proassist.js)
