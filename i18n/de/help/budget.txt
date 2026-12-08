@@ -17,6 +17,8 @@ Budget öffnet mit der `Übersicht`: der Monat, den du ansiehst, als Karten.
 - `Limits`: die Limits, die am nächsten an ihrem Ende sind, als Ringe. `Nächste 7 Tage`: kommende wiederkehrende Einträge. `Sparziele`: wie weit jedes ist.
 - `Wohin das Geld ging`: die größten Ausgabenkategorien, mit wie viel mehr (▲) oder weniger (▼) als letzten Monat. Tippe auf eine, um ihre Einträge zu sehen.
 
+Die Kacheln `Einnahmen`, `Ausgaben` und `Saldo` oben sind Schaltflächen: Ein Tippen öffnet `Einträge` mit nur den Einnahmen, nur den Ausgaben oder allen Einträgen des Monats. Die Kachel, die du gerade ansiehst, bleibt hervorgehoben.
+
 `Übersicht anpassen` wählt, welche Karten erscheinen und in welcher Reihenfolge; das gilt auf all deinen Geräten. Auf dem Handy liegen die Tabs in einer Leiste unten am Bildschirm; auf einem breiten Bildschirm stehen die Karten in zwei Spalten.
 
 ## Einträge

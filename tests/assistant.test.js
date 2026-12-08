@@ -256,7 +256,7 @@ test("SSE + Anthropic reducer: text, thinking signature, tool input in pieces, u
     assert.deepEqual(r.tools, [{ id: "tu", name: "search_data", args: { query: "οδοντίατρος" }, bad: false }]);
     assert.equal(r.raw.blocks[0].signature, "SIG");
     assert.equal(r.raw.blocks.length, 3);
-    assert.deepEqual(r.usage, { i: 15, o: 42 });
+    assert.deepEqual(r.usage, { i: 15, o: 42, cr: 5 });        // AI-BAL: the cache read apart, for the estimate
     assert.equal(r.stop, "tool_use");
   }
 });
