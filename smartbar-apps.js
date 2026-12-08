@@ -299,7 +299,7 @@
   var AG_PEEK = { habits: 1, plants: 1, chores: 1, kanban: 1, invoices: 1, bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1 };
   Object.keys(AG_PEEK).forEach(function (k) { PEEKS[k] = 1; });
 
-  // CLAUDE-CARD (Chris 2026-12-08 card «Κάρτα Claude χωρίς όρια»): what
+  // CLAUDE-CARD (Chris 2026-12-08 card "Claude card without limits"): what
   // Claude did through orOS Gate today, from the Gate's own lists:
   //   pref  = localStorage "oros-gate" { on }
   //   log   = "oros-gate-log" [{ t, n (tool), a [app ids], k, ok }] (this device)
