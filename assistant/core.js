@@ -897,11 +897,14 @@
 
   // ---------- 3. Permissions ----------
   // Apps the assistant never reads, whatever the settings say.
-  var NEVER_APPS = { mail: 1, passwords: 1, assistant: 1 };
+  // MAIL-GATE (Chris 2026-12-08, card «Ναι, μόνο ανάγνωση»): Mail left
+  // this list for the personal apps below, on both sides (GATE-PAR).
+  var NEVER_APPS = { passwords: 1, assistant: 1 };
   // Personal apps that start at "never" here even when their search is
   // on (GATE-NEVER2, Chris 2026-11-27: the gate's personal apps start
-  // off on both sides; Fitness is one, Chris 2026-11-08).
-  var SENSITIVE_APPS = { baby: 1, cycle: 1, diary: 1, fitness: 1, health: 1, mood: 1 };
+  // off on both sides; Fitness is one, Chris 2026-11-08; MAIL-GATE M5
+  // 2026-12-08: Mail, Family tree, Pet care, Together, Water, Micro-Zen).
+  var SENSITIVE_APPS = { baby: 1, cycle: 1, diary: 1, familytree: 1, fitness: 1, health: 1, mail: 1, mood: 1, petcare: 1, together: 1, water: 1, zen: 1 };
   // app = { id, name, sensitive } from the shell (sensitive = the
   // app's search starts switched off: health, finance, cycle…).
   // → "off" (not offered at all), "never", "ask" or "always".

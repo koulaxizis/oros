@@ -1,4 +1,6 @@
 orosPack("de", "zen", {
+ "search.line": "{s} Sitzungen · {m} Min. · {b} Atemzüge",
+ "search.name": "Mikro-Zen",
  "breath1": "1 Atemzug",
  "breaths": "{n} Atemzüge",
  "btn.editPat": "Dieses Muster bearbeiten",
