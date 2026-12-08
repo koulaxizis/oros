@@ -47,6 +47,8 @@ const GATE_ONLY = {
   studio_to_midi: { twin: ["edit_in_app"] },
   montage_import: { twin: ["edit_in_app"] },
   photolab_import: { twin: ["edit_in_app"] },
+  // MAIL-GATE (Chris 2026-12-08): the Assistant reads Mail with search_data / read_item once the owner allows it
+  mail_list: { twin: ["search_data", "read_item"] },
   files_upload: { why: "GL-8: brings a file's bytes from Claude's side (outside orOS, e.g. the owner's computer folder) into the box for the next open orOS; the Assistant runs on the device and has the files themselves." },
   files_link: { why: "A one-time download link from the owner's sealed copy is for Claude working from outside with orOS closed; the Assistant runs on the device and reads the live file with files_read." }
 };

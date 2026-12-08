@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.06.00
+- **Claude can read your Mail, if you allow it.** In Settings › Connected services › orOS Gate, Mail is now one of the personal apps: off until you turn it on after a clear warning. Claude can then list your new mail (since a time, unread only, by sender or subject) and read a message as plain text, only while orOS is open. It never marks anything read, moves, sends or deletes anything, and codes and passwords in your messages are hidden from it.
+- **More personal apps for Claude.** Together, Family Tree, Pet Health Book, Water and Micro-Zen are personal apps too: off until you allow them, read only, never in the copy Claude reads while orOS is closed. Water and Micro-Zen can now be found in search (off in the menu until you turn them on).
+
 ## Version 10.05.00
 - **Studio opens REAPER projects without losing anything.** A .rpp file opens in Studio as before, and saving it now writes back only what you changed in Studio: everything Studio does not know (plugin states, REAPER settings, routing) stays exactly as REAPER wrote it. Tools that only Studio has stay off for such a project, so the file stays a REAPER project.
 - **Export as FLAC.** Studio's Export now offers FLAC, in 16 or 24 bit, next to WAV, MP3 and Opus: lossless and about half the size of a WAV. Claude's export step through orOS Gate can ask for FLAC too.

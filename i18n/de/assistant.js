@@ -175,7 +175,7 @@ orosPack("de", "assistant", {
  "rt.f.dir": "Ordner auf dem orOS-Speicher",
  "rt.f.pat": "Dateiname (* und ? erlaubt)",
  "rt.f.apps": "Apps, die sie lesen darf",
- "rt.f.appsHint": "Diese Liste ist deine Zustimmung: Während sie läuft, kann niemand gefragt werden. Mail, Passwörter und der Assistent werden nie gelesen.",
+ "rt.f.appsHint": "Diese Liste ist deine Zustimmung: Während sie läuft, kann niemand gefragt werden. Passwörter und der Assistent werden nie gelesen; Mail und die anderen persönlichen Apps nur, wenn du sie nicht auf Nie stellst.",
  "rt.f.web": "Darf im Web suchen",
  "rt.f.gh": "Darf GitHub lesen (das Konto in Verbundene Dienste, nur lesen)",
  "rt.f.pf": "Darf Printful lesen (der Store in Verbundene Dienste, nur lesen)",
