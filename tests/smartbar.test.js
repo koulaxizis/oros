@@ -156,7 +156,9 @@ test("shell strings for every chip in EN, EL and DE", () => {
     "sb.ai.label", "sb.ai.searches", "sb.ai.near", "sb.ai.tip", "sb.ai.web", "sb.ai.srch",
     "sb.bat.label", "sb.bat.charging", "sb.bat.low", "sb.bat.tip", "sb.play.tip",
     "sb.menu.title", "sb.menu.hide", "sb.menu.hidden", "sb.menu.zl", "sb.menu.zc", "sb.menu.zr", "sb.menu.earlier", "sb.menu.later", "sb.menu.remove", "sb.menu.settings",
-    "sb.note.aiNear", "sb.note.aiOver", "sb.note.budNeg", "sb.note.budNegB", "sb.week.out", "sb.week.screen"]);
+    "sb.note.aiNear", "sb.note.aiOver", "sb.note.budNeg", "sb.note.budNegB", "sb.week.out", "sb.week.screen",
+    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
+    "sb.cloud.held", "sb.cloud.fail", "sb.cloud.dirty", "sb.cloud.full", "sb.cloud.tip.held", "sb.cloud.tip.fail", "sb.cloud.tip.dirty", "sb.cloud.tip.full", "sb.cloud.mins", "sb.cloud.hrs"]);
   keys.forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
     assert.ok(de.includes('"' + k + '":'), k + " in DE");
@@ -598,4 +600,40 @@ test("WEEK-1: the 7 days end today across a month, Budget counts expenses only",
   assert.match(src, /week\(p, kit, t\("sb\.week\.out"\), b\.wk, b\.wkDays,/);
   assert.match(src, /week\(p, kit, t\("sb\.week\.screen"\),/);
   assert.match(src, /w\.setAttribute\("role", "img"\);/);
+});
+
+// NEWCARDS-1 (smartbar 1.15.0): next alarm, next bill, sync trouble.
+test("NEWCARDS-1 alarmCard: next pending alarm within 24 h, never a timer's or the Pomodoro's", () => {
+  const now = Date.UTC(2026, 11, 8, 20);
+  const list = [{ id: "tmr-x-1", at: now + 60000, state: "pending" }, { id: "p", at: now + 120000, state: "pending", label: "Focus" },
+    { id: "a", at: now + 9 * 3600000, state: "pending", label: "Wake", repeat: "daily" }, { id: "b", at: now + 30 * 3600000, state: "pending" },
+    { id: "c", at: now + 3600000, state: "done" }, null, { id: "d", at: now - 5, state: "pending" }];
+  assert.deepStrictEqual(A.alarmCard(list, now, now + 120000), { at: now + 9 * 3600000, label: "Wake", daily: true });
+  assert.strictEqual(A.alarmCard(list, now, null).at, now + 120000);
+  assert.strictEqual(A.alarmCard([{ id: "b", at: now + 30 * 3600000, state: "pending" }], now, null), null);
+  assert.strictEqual(A.alarmCard(null, now, null), null);
+});
+test("NEWCARDS-1 billCard: Budget's next recurring expense in 14 days, deleted ones left out", () => {
+  const P = require("../budget/plan.js");
+  const data = { set: { cur: "EUR" }, rec: [
+    { id: "dei", n: "ΔΕΗ", a: 6200, k: "o", f: "m", s: "2026-01-11" }, { id: "net", n: "Internet", a: 3000, k: "o", f: "m", s: "2026-01-14" },
+    { id: "sal", n: "Salary", a: 180000, k: "i", f: "m", s: "2026-01-10" }, { id: "gone", n: "Old", a: 9, k: "o", f: "m", s: "2026-01-09" }],
+    tombs: { "rec:gone": 5 } };
+  assert.deepStrictEqual(A.billCard(data, "2026-12-08", P), { id: "dei", n: "ΔΕΗ", next: "2026-12-11", days: 3, a: 6200, cur: "EUR", more: 1 });
+  assert.strictEqual(A.billCard({ rec: [{ id: "y", n: "Y", a: 1, k: "o", f: "y", s: "2026-06-01" }] }, "2026-12-08", P), null);   // months away
+  assert.strictEqual(A.billCard(data, "2026-12-08", null), null);
+});
+test("NEWCARDS-1 cloudCard: only when sync needs you, held first", () => {
+  const now = 10000000;
+  assert.strictEqual(A.cloudCard({ on: false, held: 3 }), null);
+  assert.strictEqual(A.cloudCard({ on: true, held: 0, now }), null);
+  assert.deepStrictEqual(A.cloudCard({ on: true, held: 2, failAt: 5, now }), { why: "held", n: 2, pct: null });
+  assert.strictEqual(A.cloudCard({ on: true, held: 0, failAt: 5, okAt: 9, now }), null);                 // a sync worked since
+  assert.strictEqual(A.cloudCard({ on: true, held: 0, failAt: 9, okAt: 5, now }).why, "fail");
+  assert.deepStrictEqual(A.cloudCard({ on: true, held: 0, dirtySince: now - 1800000, now }), { why: "dirty", n: 30, pct: null });
+  assert.strictEqual(A.cloudCard({ on: true, held: 0, dirtySince: now - 60000, now }), null);
+  assert.deepStrictEqual(A.cloudCard({ on: true, held: 0, space: { used: 93, allocated: 100 }, now }), { why: "full", n: 0, pct: 93 });
+  ["alarm", "bill", "cloud"].forEach((k) => assert.ok(M.KINDS.includes(k) && M.APPS[k] && A.KINDS.includes(k), k));
+  assert.ok(M.MONEY.bill);
+  assert.match(read("smartbar-apps.js"), /bill: function \(\) \{\n\s+if \(strict\(\) \|\| appLocked\("budget"\)\) return null;/);
 });
