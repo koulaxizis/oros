@@ -16,7 +16,7 @@ test("normQueue: valid jobs only, stems are WAV with tracks, unknown values fall
     { id: "qabcd00001", p: "pabcdef1", a: 0, b: 10 },
     { id: "nope", p: "pabcdef1", a: 0, b: 10 },
     { id: "qabcd00004", p: "pabcdef1", a: 5, b: 5 },
-    { id: "qabcd00005", p: "pabcdef1", a: 0, b: 3, fmt: "flac", bits: 32, rate: 96000, err: true }
+    { id: "qabcd00005", p: "pabcdef1", a: 0, b: 3, fmt: "aiff", bits: 32, rate: 96000, err: true }
   ]);
   assert.deepEqual(q.map((j) => j.id), ["qabcd00001", "qabcd00002", "qabcd00005"]);
   assert.deepEqual([q[0].w, q[0].rn, q[0].fmt, q[0].bits, q[0].rate, q[0].kbps], ["region", "Chorus", "mp3", 24, 44100, 320]);
