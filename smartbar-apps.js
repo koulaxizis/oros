@@ -208,9 +208,80 @@
   IC.storage = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>';
   // The cards that are not an app's agenda (OWN): their kinds.
   IC.rates = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg>';
+  IC.ai = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M10 10h4v4h-4zM9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg>';
   IC.mail = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>';
-  var OWN = { screen: 1, storage: 1, rates: 1, mail: 1 };
-  var PEEKS = { screen: 1, mail: 1 };
+  var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1 };
+  var PEEKS = { screen: 1, mail: 1, ai: 1 };
+
+  // AI-BAL (moved here from smartbar.js, AI-USE 1.5.0): the Assistant's
+  // use this month on the person's own keys, from its device-local prefs
+  // (oros-assistant-prefs):
+  //   usage { "YYYY-MM": { pid: { i, o, ws?, usd?, nx? } } }  tokens; usd =
+  //     Claude's estimated cost from its list prices (nx: some answers had
+  //     no known price)
+  //   srch { "YYYY-MM": { tavily } }   searches of Tavily's free 1,000
+  //   bal { pid: { used, of, per, at } }   what a service itself says
+  //     (OpenRouter: per "key" = the key's limit, "credits" = the account,
+  //     "month" = only this month's spend, of = 0)
+  //   cap   the person's own monthly budget in US $ (0 = none)
+  // Local models (on this computer or in the browser) never count.
+  //   → { v: "bal" | "usd" | "tok" | "tav", tok, ws, usd, nx, cap, tav,
+  //       bal: { pid, used, of, per, at } | null, provs: [{ pid, tok, usd, nx, ws }],
+  //       near (80 % or more of a limit), over (all of it) } | null
+  var AI_LOCAL = { local: 1, webllm: 1, browser: 1 };
+  var TAVILY_FREE = 1000;                  // Tavily's free searches a month
+  var BAL_MS = 31 * 86400000;              // a service's figure older than a month is not shown
+  function aiSummary(prefs, mk, now) {
+    if (!prefs || typeof prefs !== "object") return null;
+    var n = function (v) { return typeof v === "number" && isFinite(v) && v > 0 ? v : 0; };
+    var u = prefs.usage && prefs.usage[mk], sr = prefs.srch && prefs.srch[mk];
+    var provs = [], tok = 0, ws = 0, usd = 0, nx = false;
+    if (u && typeof u === "object") Object.keys(u).sort().forEach(function (pid) {
+      var r = u[pid];
+      if (AI_LOCAL[pid] || !r || typeof r !== "object") return;
+      var p = { pid: pid, tok: Math.round(n(r.i) + n(r.o)), usd: n(r.usd), nx: r.nx === 1, ws: Math.round(n(r.ws)) };
+      if (!p.tok && !p.usd) return;
+      provs.push(p);
+      tok += p.tok; ws += p.ws; usd += p.usd;
+      if (p.usd && p.nx) nx = true;
+    });
+    var tav = sr && typeof sr === "object" ? Math.floor(n(sr.tavily)) : 0;
+    var bal = null;
+    if (prefs.bal && typeof prefs.bal === "object") Object.keys(prefs.bal).sort().forEach(function (pid) {
+      var b = prefs.bal[pid];
+      if (AI_LOCAL[pid] || !b || typeof b !== "object" || typeof b.used !== "number" || !isFinite(b.used) || b.used < 0) return;
+      var at = n(b.at);
+      if (!at || (now && now - at > BAL_MS) || (bal && bal.at >= at)) return;
+      bal = { pid: pid, used: b.used, of: n(b.of), per: b.per === "key" || b.per === "credits" ? b.per : "month", at: at };
+    });
+    var cap = n(prefs.cap);
+    usd = Math.round(usd * 1e6) / 1e6;
+    if (!tok && !tav && !bal && !usd) return null;
+    var frac = bal && bal.of ? bal.used / bal.of : (usd && cap ? usd / cap : 0);
+    var tfrac = tav / TAVILY_FREE;
+    return { v: bal ? "bal" : (usd ? "usd" : (tok ? "tok" : "tav")), tok: tok, ws: ws, usd: usd, nx: nx, cap: cap, tav: tav, bal: bal, provs: provs,
+             near: frac >= 0.8 || tfrac >= 0.8, over: frac >= 1 || tfrac >= 1 };
+  }
+  // 950 · 12.4k · 182k · 1.2M
+  function compact(n) {
+    n = Math.max(0, Math.round(Number(n) || 0));
+    if (n < 1000) return String(n);
+    if (n < 100000) return (Math.round(n / 100) / 10).toString().replace(/\.0$/, "") + "k";
+    if (n < 1000000) return Math.round(n / 1000) + "k";
+    return (Math.round(n / 100000) / 10).toString().replace(/\.0$/, "") + "M";
+  }
+  // US dollars the short way the bar has room for: $0.04 · $4.10 · $20 · $1,240
+  function usdText(v, loc, whole) {
+    v = Math.max(0, Number(v) || 0);
+    var d = whole && v === Math.round(v) ? 0 : 2;
+    try { return v.toLocaleString(loc, { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", minimumFractionDigits: d, maximumFractionDigits: d }); }
+    catch (e) { return "$" + v.toFixed(d); }
+  }
+  // The Assistant's services by their short names (the shell has no core).
+  var AI_NAMES = { anthropic: "Claude", openai: "ChatGPT", gemini: "Gemini", mistral: "Mistral", openrouter: "OpenRouter", groq: "Groq",
+                   cerebras: "Cerebras", github: "GitHub Models", cohere: "Cohere", huggingface: "Hugging Face", sambanova: "SambaNova",
+                   pollinations: "Pollinations" };
+  function aiName(pid) { return AI_NAMES[pid] || String(pid || ""); }
 
   // api (from smartbar.js): { t, call, strict, appName, clock, ymdOf,
   //   ttl, host(), kinds() (the ticked kinds), repaint(kinds), peek(kind) }
@@ -342,6 +413,47 @@
       });
     }
     var FILL = {
+      // AI-BAL: one line per service used this month, what a service
+      // itself says, the free searches and the own budget; numbers only.
+      ai: function (p, kit) {
+        var a = aiNow(Date.now());
+        if (!a) return false;
+        var L = locNow(), money = !strict();
+        p.appendChild(kit.el("div", "pk-sec", t("sb.ai.title")));
+        function line(name, val, frac) {
+          var r = kit.el("div", "pk-row pk-st");
+          r.style.setProperty("cursor", "default");
+          r.appendChild(kit.el("span", "pk-w", name));
+          var tv = kit.el("span", "pk-t", val);           // a long value wraps under the name, right-aligned
+          tv.style.setProperty("flex", "1 1 55%");
+          tv.style.setProperty("text-align", "right");
+          tv.style.setProperty("overflow-wrap", "anywhere");
+          r.appendChild(tv);
+          if (typeof frac === "number") {
+            var bar = kit.el("span", "pk-bar"), fill = kit.el("span", "");
+            fill.style.setProperty("width", Math.max(2, Math.min(100, Math.round(frac * 100))) + "%");
+            bar.appendChild(fill);
+            r.appendChild(bar);
+          }
+          p.appendChild(r);
+        }
+        a.provs.forEach(function (x) {
+          var v = t("sb.ai.tok").replace("{n}", compact(x.tok));
+          if (money && x.usd) v += " · ≈ " + usdText(x.usd, L) + (x.nx ? "+" : "");
+          if (x.ws) v += " · " + t("sb.ai.web").replace("{n}", numText(x.ws, L));
+          line(aiName(x.pid), v);
+        });
+        if (money && a.bal) {
+          line(t(a.bal.of ? (a.bal.per === "key" ? "sb.ai.balKey" : "sb.ai.balCred") : "sb.ai.balMonth").replace("{name}", aiName(a.bal.pid)),
+               (a.bal.of ? usdText(a.bal.used, L) + " / " + usdText(a.bal.of, L, true) : usdText(a.bal.used, L)) +
+               " · " + t("sb.ai.asOf").replace("{at}", whenText(a.bal.at, L)), a.bal.of ? a.bal.used / a.bal.of : undefined);
+        }
+        if (money && a.cap) line(t("sb.ai.cap"), (a.usd ? "≈ " + usdText(a.usd, L) : usdText(0, L)) + " / " + usdText(a.cap, L, true), a.usd / a.cap);
+        if (a.tav) line("Tavily", t("sb.ai.srch").replace("{n}", numText(a.tav, L)).replace("{max}", numText(TAVILY_FREE, L)), a.tav / TAVILY_FREE);
+        if (money && (a.usd || a.cap)) p.appendChild(kit.el("div", "pk-empty", t("sb.ai.estNote")));
+        p.appendChild(kit.pbtn("pk-open", t("pk.open").replace("{app}", appName("assistant") || "Assistant"), function () { kit.open("assistant"); }));
+        return true;
+      },
       mail: function (p, kit) {
         if (mailOff()) return false;
         var accts = mailAccounts(mailData());
@@ -408,7 +520,48 @@
         return true;
       }
     };
+    // AI-BAL helpers
+    function locNow() { return call(function () { return root.orosI18n.locale(api.host().lang ? api.host().lang() : "en"); }) || undefined; }
+    function numText(x, L) { return call(function () { return x.toLocaleString(L); }) || String(x); }
+    function whenText(ms, L) {
+      return call(function () { return new Date(ms).toLocaleString(L, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }) || "";
+    }
+    function aiNow(now) {
+      if (appLocked("assistant")) return null;            // nothing while the Assistant is locked or hidden
+      var prefs = null;
+      try { prefs = JSON.parse(localStorage.getItem("oros-assistant-prefs") || "null"); } catch (e) {}
+      return aiSummary(prefs, ymdOf(new Date(now)).slice(0, 7), now);
+    }
     var STATE = {
+      // AI-BAL: "$3.20/$10" where the service says it, "≈ $4.10/$20" from
+      // Claude's list prices against the own budget, else tokens; money
+      // hides under Sensitive work (tokens then).
+      ai: function (now) {
+        var a = aiNow(now);
+        if (!a) return null;
+        var L = locNow(), money = !strict(), v = a.v, val, lab;
+        if (!money && (v === "bal" || v === "usd")) v = a.tok ? "tok" : (a.tav ? "tav" : "");
+        if (v === "bal") {
+          val = a.bal.of ? usdText(a.bal.used, L) + "/" + usdText(a.bal.of, L, true) : usdText(a.bal.used, L);
+          lab = aiName(a.bal.pid);
+        } else if (v === "usd") {
+          val = "≈" + usdText(a.usd, L) + (a.cap ? "/" + usdText(a.cap, L, true) : "");
+          lab = a.provs.length === 1 ? aiName(a.provs[0].pid) : t("sb.ai.est");
+        } else if (v === "tok") {
+          val = compact(a.tok);
+          lab = t("sb.ai.label");
+        } else if (v === "tav") {
+          val = numText(a.tav, L) + "/" + numText(TAVILY_FREE, L);
+          lab = t("sb.ai.searches");
+        } else return null;
+        if (a.near && a.tav >= TAVILY_FREE * 0.8 && v !== "tav") lab = t("sb.ai.near").replace("{n}", numText(a.tav, L)).replace("{max}", numText(TAVILY_FREE, L));
+        var tip = t("sb.ai.tip").replace("{app}", appName("assistant") || "Assistant").replace("{n}", numText(a.tok, L)) +
+          (a.ws ? " · " + t("sb.ai.web").replace("{n}", numText(a.ws, L)) : "") +
+          (a.tav ? " · " + t("sb.ai.srch").replace("{n}", numText(a.tav, L)).replace("{max}", numText(TAVILY_FREE, L)) : "") +
+          (money && a.usd ? " · " + t("sb.ai.estTip").replace("{usd}", usdText(a.usd, L)) : "");
+        return { v: val, l: lab, cls: a.over && money ? "sb-now" : (a.near ? "sb-soon" : ""), tip: tip,
+                 go: function () { if (!api.peek || !api.peek("ai")) api.host().open("assistant"); } };
+      },
       habits: function (now) { return countCard("habits", now); },
       plants: function (now) { return countCard("plants", now); },
       chores: function (now) { return countCard("chores", now); },
@@ -486,7 +639,7 @@
 
   var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, dayGap: dayGap,
               durOf: durOf, screenRows: screenRows, storageOf: storageOf, bytesOf: bytesOf, LOW_PCT: LOW_PCT,
-              ratePair: ratePair, rateText: rateText, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
+              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
   if (typeof module !== "undefined" && module.exports) module.exports = EXP;
   root.orosSmartBarApps = EXP;
 })(typeof window !== "undefined" ? window : globalThis);

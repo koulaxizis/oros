@@ -390,29 +390,58 @@ test("PEEK-1 wiring: the weather chip peeks first, the shell keeps 7 days, panel
   });
 });
 
-// AI-USE (smartbar 1.5.0): the Assistant's use this month on the person's own keys.
-test("AI-USE aiUsage: own keys only, local models never, Tavily searches, nothing = null", () => {
+// AI-USE (smartbar 1.5.0), AI-BAL (1.14.0, smartbar-apps.js): the Assistant's use this month on the person's own keys.
+test("AI-USE aiSummary: own keys only, local models never, Tavily searches, nothing = null", () => {
   const prefs = { usage: {
     "2026-11": { anthropic: { i: 1200, o: 300, ws: 2 }, openai: { i: 50, o: 50 }, local: { i: 99999, o: 99999 }, webllm: { i: 5, o: 5 }, browser: { i: 1, o: 1 }, bad: null },
     "2026-10": { anthropic: { i: 7, o: 7 } } },
     srch: { "2026-11": { tavily: 812 } } };
-  assert.deepStrictEqual(M.aiUsage(prefs, "2026-11"), { tok: 1600, ws: 2, tav: 812 });
-  assert.deepStrictEqual(M.aiUsage(prefs, "2026-10"), { tok: 14, ws: 0, tav: 0 });
-  assert.strictEqual(M.aiUsage(prefs, "2026-09"), null);
-  assert.strictEqual(M.aiUsage({ usage: { "2026-11": { local: { i: 9, o: 9 } } } }, "2026-11"), null);
-  assert.strictEqual(M.aiUsage(null, "2026-11"), null);
-  assert.deepStrictEqual(M.aiUsage({ srch: { "2026-11": { tavily: 3 } } }, "2026-11"), { tok: 0, ws: 0, tav: 3 });
-  assert.strictEqual(M.TAVILY_FREE, 1000);
+  const a = A.aiSummary(prefs, "2026-11", 0);
+  assert.deepStrictEqual([a.v, a.tok, a.ws, a.tav, a.usd, a.near, a.over], ["tok", 1600, 2, 812, 0, true, false]);
+  assert.deepStrictEqual(a.provs.map((p) => p.pid), ["anthropic", "openai"]);
+  assert.deepStrictEqual([A.aiSummary(prefs, "2026-10", 0).tok, A.aiSummary(prefs, "2026-10", 0).tav], [14, 0]);
+  assert.strictEqual(A.aiSummary(prefs, "2026-09", 0), null);
+  assert.strictEqual(A.aiSummary({ usage: { "2026-11": { local: { i: 9, o: 9 } } } }, "2026-11", 0), null);
+  assert.strictEqual(A.aiSummary(null, "2026-11", 0), null);
+  assert.strictEqual(A.aiSummary({ srch: { "2026-11": { tavily: 3 } } }, "2026-11", 0).v, "tav");
+  assert.strictEqual(A.TAVILY_FREE, 1000);
 });
 
-test("AI-USE compact numbers and wiring", () => {
-  assert.deepStrictEqual([0, 950, 12400, 12000, 182345, 1234567, 2000000].map(M.compact), ["0", "950", "12.4k", "12k", "182k", "1.2M", "2M"]);
-  assert.ok(M.KINDS.includes("ai"));
-  const src = read("smartbar.js"), as = read("assistant/assistant.js");
-  assert.match(src, /orosLock\.apps\.state\("assistant"\)/);          // hidden while the Assistant is locked
+test("AI-BAL aiSummary: the service's own balance first, then Claude's estimate against the budget", () => {
+  const now = Date.UTC(2026, 11, 8, 18);
+  const usage = { "2026-12": { anthropic: { i: 9e5, o: 1e5, usd: 4.1 }, openrouter: { i: 1000, o: 500 } } };
+  // OpenRouter said used/limit: that wins, with its 80 % warning
+  let a = A.aiSummary({ usage, bal: { openrouter: { used: 8.5, of: 10, per: "key", at: now - 60000 } } }, "2026-12", now);
+  assert.deepStrictEqual([a.v, a.bal.pid, a.bal.used, a.bal.of, a.bal.per, a.near, a.over], ["bal", "openrouter", 8.5, 10, "key", true, false]);
+  // an old figure (over a month) is not shown; the estimate is
+  a = A.aiSummary({ usage, cap: 20, bal: { openrouter: { used: 1, of: 10, per: "key", at: now - 40 * 86400000 } } }, "2026-12", now);
+  assert.deepStrictEqual([a.v, a.usd, a.cap, a.bal, a.near], ["usd", 4.1, 20, null, false]);
+  // over the budget
+  a = A.aiSummary({ usage, cap: 4 }, "2026-12", now);
+  assert.deepStrictEqual([a.near, a.over], [true, true]);
+  // junk balance rows are skipped; a local model's never counts
+  a = A.aiSummary({ bal: { local: { used: 1, of: 2, at: now }, openrouter: { used: -1, at: now }, x: null } }, "2026-12", now);
+  assert.strictEqual(a, null);
+  // only this month's spend known
+  a = A.aiSummary({ bal: { openrouter: { used: 2.25, of: 0, per: "?", at: now } } }, "2026-12", now);
+  assert.deepStrictEqual([a.v, a.bal.of, a.bal.per], ["bal", 0, "month"]);
+});
+
+test("AI-USE compact numbers, dollars and wiring", () => {
+  assert.deepStrictEqual([0, 950, 12400, 12000, 182345, 1234567, 2000000].map(A.compact), ["0", "950", "12.4k", "12k", "182k", "1.2M", "2M"]);
+  assert.strictEqual(A.usdText(4.1, "en-US"), "$4.10");
+  assert.strictEqual(A.usdText(20, "en-US", true), "$20");
+  assert.strictEqual(A.usdText(20.5, "en-US", true), "$20.50");
+  assert.strictEqual(A.aiName("anthropic"), "Claude");
+  assert.ok(M.KINDS.includes("ai") && M.APPS.ai && A.KINDS.includes("ai"));
+  const src = read("smartbar-apps.js"), sb = read("smartbar.js"), as = read("assistant/assistant.js");
+  assert.match(src, /appLocked\("assistant"\)/);                       // hidden while the Assistant is locked
+  assert.doesNotMatch(sb, /function aiUsage|oros-assistant-prefs/);       // the card's code is lazy (boot budget)
   assert.match(as, /addSearch\(src\);/);                               // one answered search counted
   assert.match(as, /if \(p\.srch && typeof p\.srch === "object"\) prefs\.srch = p\.srch;/);
   assert.doesNotMatch(as.slice(as.indexOf("function addSearch"), as.indexOf("function provName")), /\bq\b|query/);
+  // money hides under Sensitive work
+  assert.match(src, /money = !strict\(\)/);
 });
 
 // BAT-1 (smartbar 1.6.0): the battery card.
