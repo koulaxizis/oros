@@ -134,7 +134,11 @@
     export: { kind: "out", args: { fmt: { t: "enum", v: ["wav", "flac", "mp3", "opus"], def: "wav" }, bits: i(16, 24), out: { t: "str", max: 1030, req: 1 },
       stems: ONOFF, tracks: TSEL.tracks, dry: ONOFF, region: { t: "str", max: 80 } } },
     // G-S2: the mix measured on the device, as a JSON file into out (nothing changes)
-    measure: { kind: "out", args: { each: ONOFF, out: { t: "str", max: 1030, req: 1 } } }
+    measure: { kind: "out", args: { each: ONOFF, out: { t: "str", max: 1030, req: 1 } } },
+    // LD-MATCH: the master's NULL Maximizer set so the mix reaches a
+    // loudness target, mixed and measured on the device (assist.js)
+    match: { kind: "job", args: { target: { t: "enum", v: ["spotify", "apple", "youtube", "podcast", "ebu", "custom"], req: 1 },
+      lufs: n(S.LT_I[0], S.LT_I[1]), tp: n(S.LT_TP[0], S.LT_TP[1]) } }
   };
   var ORDER = Object.keys(CATALOG);
   var MAX_STEPS = 40;
@@ -159,6 +163,7 @@
     "export: the project's mix (as Export makes it: the loop range or the whole song) as a file, saved into `out` (a folder of Claude's on the orOS disk such as Drive/Mixes with Files at «may change»; never over a file): fmt wav | flac | mp3 | opus (flac: lossless, about half a WAV's size); bits 16 | 24 for wav and flac (default: the owner's export setting); changes nothing",
     "export (D10): stems on (every track and folder as its own file, all the same length, through its folders and the master, so they add up to the mix; sends go to their own stems) or tracks (only those tracks, each its own file), dry on (without effects: only the instruments play the MIDI), region (a region's name or number from the outline: only that stretch); without stems and tracks one file of the mix",
     "measure: measure the project's mix on the device (the same range as export) and save the numbers as \"<project> measure.json\" into `out` (read it with files_read): integrated, short-term and momentary loudness (LUFS), loudness range (LU), true and sample peak, RMS, crest, noise floor, DC, head and tail silence, 1/3-octave band levels (dBFS, 20 Hz-20 kHz), stereo correlation and width; each on also measures every track alone through the master; the answer's notes carry the mix's main numbers; changes nothing",
+    "match: (LD-MATCH) bring the open project's mix to a loudness target with the NULL Maximizer at the end of the master, on the device: target spotify (-14 LUFS) | apple (-16) | youtube (-14) | podcast (-16) | ebu (-23), all with a -1 dBTP true peak, or custom with lufs (-24 to -6) and tp (the true peak limit, -3 to -0.1); the last Maximizer that is on is used (one is added at the end of the master when there is none); its Ceiling goes to the true peak with True Peak on, then its Input Gain moves (-12 to +12 dB) and the mix is measured again, up to 6 passes, until it is within 0.1 LU; Learn is left as it was; the answer's notes give the loudness, the true peak and the Input Gain; only as the one command of its list, for one project; one undo step",
     "clip (more): rate (playrate " + S.MIN_RATE + "-" + S.MAX_RATE + ", audio), keeppitch on|off (with rate), semis (pitch shift -24 to 24, audio), loop on|off (the file repeats to fill the clip), reverse on|off (audio), pan (-100 to 100), fis / fos (fade shapes " + S.FADE_SHAPES.join("|") + ")",
     "clip (D9): formants on|off (with semis, keeps a voice natural), follow on|off (an audio clip keeps its bars and beats when the tempo changes; it turns keeppitch on)",
     "clip (R8): spectral \"from:to:lowHz:highHz:dB, …\" (seconds of the clip's file, 20-24000 Hz, -60..12 dB, at most 32) turns a rectangle of time and frequency down or up, or off; audio clips only",
@@ -277,6 +282,8 @@
     if (errs.length) return { ok: false, err: errs.slice(0, 6).join(". ") };
     if (steps.length > 1 && steps.some(function (st) { return st.op === "create"; })) return { ok: false, err: "create is the only command of its list (change the new project with a second edit_in_app)" };
     if (steps.length > 1 && steps.some(function (st) { return NEW_OPS[st.op]; })) return { ok: false, err: "stems and tomidi are the only command of their list" };
+    if (steps.length > 1 && steps.some(function (st) { return st.op === "match"; })) return { ok: false, err: "match is the only command of its list" };
+    if (steps[0].op === "match" && steps[0].target === "custom" && (steps[0].lufs == null || steps[0].tp == null)) return { ok: false, err: "command 1 target custom needs lufs and tp" };
     return { ok: true, steps: steps };
   }
 
@@ -390,7 +397,7 @@
   // → a fresh id, trackName: (n, inst) → a new track's name in the
   // user's language }.
   function apply(w, st, env) {
-    if (CATALOG[st.op] && CATALOG[st.op].kind === "out") return 0;   // GX-3: assist.js makes the file
+    if (CATALOG[st.op] && (CATALOG[st.op].kind === "out" || CATALOG[st.op].kind === "job")) return 0;   // GX-3: assist.js makes the file; LD-MATCH runs there
     env = env || {};
     var now = env.now || Date.now(), p = proj(w);
     if (!p) return 0;
@@ -862,6 +869,13 @@
     }
     return { ok: true, docs: list.map(function (d) { return { id: d.id, name: d.name || "" }; }) };
   }
+  // LD-MATCH: a match step's target as { i, tp } (meter.js platforms, or its own numbers)
+  var MATCH_GOALS = { spotify: [-14, -1], apple: [-16, -1], youtube: [-14, -1], podcast: [-16, -1], ebu: [-23, -1] };
+  function matchGoal(st) {
+    if (st.target === "custom") return S.normLt({ i: st.lufs, tp: st.tp }) || { i: -14, tp: -1 };
+    var g = MATCH_GOALS[st.target] || MATCH_GOALS.spotify;
+    return { i: g[0], tp: g[1] };
+  }
   // What a list of commands would change, on copies: { n, d, per[{id,
   // name, n}], cut: 0, notes[] }. data: view().
   function preview(data, ids, steps) {
@@ -872,6 +886,16 @@
     if (steps.length && steps[0].op === "create") { out.made = 1; return out; }
     // G-S4: files only, made on the device
     if (steps.length && (steps[0].op === "stems" || steps[0].op === "tomidi")) { out.files = steps[0].op === "stems" ? steps[0].pieces || 4 : 2; return out; }
+    // LD-MATCH: the open project's Maximizer, set on the device
+    if (steps.length && steps[0].op === "match") {
+      var g = matchGoal(steps[0]);
+      ids.slice(0, 1).forEach(function (id) {
+        if (!recs[id]) return;
+        out.n = 1; out.d = 1; out.per.push({ id: id, name: proj(work(recs[id], id)).name, n: 1 });
+      });
+      out.notes.push("match " + g.i + " LUFS / " + g.tp + " dBTP");
+      return out;
+    }
     ids.forEach(function (id) {
       if (!recs[id]) return;
       var w = work(recs[id], id), k = 0;
@@ -1027,7 +1051,7 @@
   }
   var api = {
     CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS, INSTS: INSTS,
-    FROM_RX: FROM_RX, AUDIO_RX: AUDIO_RX, NEW_OPS: NEW_OPS, check: check, work: work, apply: apply, snapshot: snapshot, restore: restore,
+    FROM_RX: FROM_RX, AUDIO_RX: AUDIO_RX, NEW_OPS: NEW_OPS, matchGoal: matchGoal, check: check, work: work, apply: apply, snapshot: snapshot, restore: restore,
     view: view, targets: targets, preview: preview, outline: outline, exportPlan: exportPlan
   };
   if (node) module.exports = api;

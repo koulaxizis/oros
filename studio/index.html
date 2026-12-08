@@ -59,6 +59,7 @@
       <button type="button" id="act-btn" class="chip" aria-haspopup="dialog" data-i18n="ac.btn">Actions</button>
       <button type="button" id="vw-btn" class="chip" aria-haspopup="dialog" data-i18n="vw.btn">Views</button>
       <button type="button" id="pf-btn" class="chip" aria-haspopup="dialog" data-i18n="pf.btn">Performance</button>
+      <button type="button" id="rt-btn" class="chip" data-i18n="rt.btn" hidden>Save to REAPER</button>
       <button type="button" id="ab-btn" class="chip" aria-pressed="false" data-i18n="rf.ab" hidden>A/B ref</button>
       <label class="tp-field"><span class="tp-lbl" data-i18n="snap.lbl">Snap</span>
         <select id="snap-in"></select></label>
@@ -991,7 +992,24 @@
     </div>
     <label class="field" for="ld-target" data-i18n="ld.target">Target</label>
     <select id="ld-target"></select>
+    <div id="ld-custom" class="ld-custom" hidden>
+      <label class="field" for="ld-ci" data-i18n="ld.cI">Target loudness (LUFS)</label>
+      <input id="ld-ci" type="number" min="-24" max="-6" step="0.1" inputmode="decimal">
+      <label class="field" for="ld-ctp" data-i18n="ld.cTp">True peak limit (dBTP)</label>
+      <input id="ld-ctp" type="number" min="-3" max="-0.1" step="0.1" inputmode="decimal">
+    </div>
     <p id="ld-verdict" class="hint" aria-live="polite"></p>
+    <div id="ld-matchrow" class="dlg-actions">
+      <button type="button" id="ld-match" class="chip" data-i18n="ld.match">Match the target</button>
+      <button type="button" id="ld-mstop" class="chip" data-i18n="ld.matchStop" hidden>Stop</button>
+    </div>
+    <div id="ld-addbox" class="ld-addbox" hidden>
+      <p id="ld-addtext" class="hint"></p>
+      <div class="dlg-actions">
+        <button type="button" id="ld-addno" class="chip" data-i18n="ld.matchNo">Cancel</button>
+        <button type="button" id="ld-addyes" class="chip primary" data-i18n="ld.matchAddYes">Add and match</button>
+      </div>
+    </div>
     <div class="dlg-actions spread">
       <button type="button" id="ld-reset" class="chip" data-i18n="ld.reset">Reset</button>
       <button type="button" id="ld-song" class="chip primary" data-i18n="ld.song">Measure the song</button>
@@ -1174,6 +1192,16 @@
           <button type="button" id="pod-dav-go" class="chip primary" data-i18n="pod.dav.go">Publish</button>
         </div>
       </div>
+    </div>
+  </dialog>
+
+  <!-- REAPER project: take over, or keep both after a conflict (RPP-RT RT2) -->
+  <dialog id="rt-dlg" aria-labelledby="rt-h" aria-describedby="rt-text">
+    <h2 id="rt-h" data-i18n="rt.title">REAPER project</h2>
+    <p id="rt-text"></p>
+    <div class="dlg-actions">
+      <button type="button" id="rt-no" class="chip" data-i18n="btn.cancel">Cancel</button>
+      <button type="button" id="rt-yes" class="chip primary">OK</button>
     </div>
   </dialog>
 
