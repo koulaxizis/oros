@@ -368,3 +368,10 @@ test("GATE-BIG: Studio's and Montage's export wait 30 minutes on the device (the
   assert.match(r, /A file over 25 MB goes in parts of 4 MB/);
   assert.match(r, /A file over 16 MB \(up to 2 GB\) comes in parts/);
 });
+
+test("GATE-BIG device: files_write takes an upload up to the relay's 512 MB", function () {
+  var src = require("fs").readFileSync(require("path").join(__dirname, "..", "assistant", "claudefiles.js"), "utf8");
+  assert.match(src, /BLOB_BYTES = 512 \* 1048576,/);
+  var rel = require("fs").readFileSync(require("path").join(__dirname, "..", "relay", "gate.js"), "utf8");
+  assert.match(rel, /upTotal: 512 \* 1048576,/);
+});

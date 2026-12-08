@@ -63,6 +63,7 @@
     openrouter: {
       name: "OpenRouter", kind: "openai", key: "yes",
       base: "https://openrouter.ai/api/v1",
+      bal: 1,                                   // AI-BAL: GET /key and /credits say what is left
       keyUrl: "https://openrouter.ai/keys",
       usage: true, model: "", att: { img: 1, pdf: 1 }
     },
@@ -1789,6 +1790,10 @@
         var u = ev.message.usage;
         usage.i = (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0);
         usage.o = u.output_tokens || 0;
+        // AI-BAL: the cached parts, for the cost estimate (usage.i stays the total)
+        if (u.cache_read_input_tokens > 0) usage.cr = u.cache_read_input_tokens;
+        if (u.cache_creation_input_tokens > 0) usage.cw = u.cache_creation_input_tokens;
+        if (u.speed === "fast") usage.fast = 1;
       } else if (ev.type === "content_block_start" && isObj(ev.content_block)) {
         var b = JSON.parse(JSON.stringify(ev.content_block));
         if (b.type === "tool_use" || (b.type === "server_tool_use" && !(isObj(b.input) && Object.keys(b.input).length))) { json[ev.index] = ""; b.input = {}; }
@@ -1815,6 +1820,7 @@
         if (ev.usage && typeof ev.usage.output_tokens === "number") usage.o = ev.usage.output_tokens;
         var st = ev.usage && ev.usage.server_tool_use;
         if (st && st.web_search_requests > 0) usage.ws = st.web_search_requests;
+        if (ev.usage && ev.usage.speed === "fast") usage.fast = 1;
       }
     }
     function text() {
@@ -6678,6 +6684,56 @@
   }
   function monthKey(ms) { return ymd(ms).slice(0, 7); }
 
+  // ---------- AI-BAL: what an answer cost, and what the service says is left ----------
+  // Claude's list prices in US dollars per million tokens [input, output,
+  // cache read] (platform.claude.com pricing, 2026-11); a cache write is
+  // 1.25 × input, fast mode twice the price, a web search $0.01. First
+  // match wins. Other services do not publish prices to read: their
+  // answers count tokens only (OpenRouter tells its own balance, below).
+  var PRICES = [
+    [/^claude-(fable|mythos)-5-2/, 8, 40, 0.2],
+    [/^claude-(fable|mythos)-5/, 10, 50, 1],
+    [/^claude-opus-5-5/, 4, 20, 0.2],
+    [/^claude-opus-(5|4-[5-9])/, 5, 25, 0.5],
+    [/^claude-opus-4/, 15, 75, 1.5],
+    [/^claude-sonnet-5-5/, 2, 10, 0.1],
+    [/^claude-sonnet-5/, 2, 10, 0.2],
+    [/^claude-sonnet-4|^claude-3-7-sonnet/, 3, 15, 0.3],
+    [/^claude-haiku-5-5/, 0.1, 0.5, 0.01],
+    [/^claude-haiku-4-5/, 1, 5, 0.1],
+    [/^claude-3-5-haiku/, 0.8, 4, 0.08]
+  ];
+  var WEB_USD = 0.01;
+  // One answer's usage { i (all input), o, cr?, cw?, ws?, fast? } on a
+  // model → US dollars (estimate), or null when the model has no known
+  // price (then the answer counts tokens only).
+  function estCost(model, u) {
+    var m = String(model || ""), row = null;
+    for (var k = 0; k < PRICES.length && !row; k++) if (PRICES[k][0].test(m)) row = PRICES[k];
+    if (!row || !u || typeof u !== "object") return null;
+    var n = function (v) { return typeof v === "number" && isFinite(v) && v > 0 ? v : 0; };
+    var cr = n(u.cr), cw = n(u.cw), plain = Math.max(0, n(u.i) - cr - cw);
+    var usd = (plain * row[1] + cw * row[1] * 1.25 + cr * row[3] + n(u.o) * row[2]) / 1e6;
+    if (u.fast) usd *= 2;
+    return Math.round((usd + n(u.ws) * WEB_USD) * 1e6) / 1e6;
+  }
+  // OpenRouter's own figures for the key in use, in US dollars:
+  //   key = GET /api/v1/key's data { limit, limit_remaining, usage_monthly }
+  //   cred = GET /api/v1/credits's data { total_credits, total_usage } (may be absent)
+  //   → { used, of, per: "key" | "credits" | "month" } | null
+  // A key with its own spending limit says used/limit; otherwise the
+  // account's credits say used/bought; else only this month's spend.
+  function orBalance(key, cred) {
+    var num = function (v) { return typeof v === "number" && isFinite(v) && v >= 0 ? Math.round(v * 1e6) / 1e6 : null; };
+    var k = key && typeof key === "object" ? key : {}, c = cred && typeof cred === "object" ? cred : {};
+    var lim = num(k.limit), left = num(k.limit_remaining);
+    if (lim !== null && lim > 0 && left !== null) return { used: Math.round(Math.max(0, lim - left) * 1e6) / 1e6, of: lim, per: "key" };
+    var tc = num(c.total_credits), tu = num(c.total_usage);
+    if (tc !== null && tc > 0 && tu !== null) return { used: tu, of: tc, per: "credits" };
+    var um = num(k.usage_monthly);
+    return um !== null ? { used: um, of: 0, per: "month" } : null;
+  }
+
   // ---------- Voice input (SOLO-AS W2) ----------
   // Whisper's cues → one line of text: trimmed, joined with spaces,
   // Whisper's "[music]"-style notes and repeated cues dropped, control
@@ -6764,7 +6820,7 @@
     packHits: packHits, searchResult: searchResult, ymd: ymd,
     labelHit: labelHit, filterLabel: filterLabel, isNoLabel: isNoLabel, WIDE: WIDE, LABEL_WIDE: LABEL_WIDE,
     parseMd: parseMd, parseInline: parseInline, linkKind: linkKind,
-    systemPrompt: systemPrompt, chatTitle: chatTitle, monthKey: monthKey,
+    systemPrompt: systemPrompt, chatTitle: chatTitle, monthKey: monthKey, PRICES: PRICES, estCost: estCost, orBalance: orBalance,
     toolsFor: toolsFor, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dnsAllowed: dnsAllowed, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, TOOL_KB_CARD: TOOL_KB_CARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
     DO_KINDS: DO_KINDS, normAction: normAction, HIST_DAYS: HIST_DAYS, HIST_MAX: HIST_MAX, histEntry: histEntry, histPrune: histPrune, histQuery: histQuery, histForModel: histForModel, undoPick: undoPick, UNDO_MAX: UNDO_MAX, canUndo: canUndo,
     CHAT_DIR: CHAT_DIR, chatPath: chatPath, chatFile: chatFile, parseChatFile: parseChatFile,

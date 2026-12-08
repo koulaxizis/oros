@@ -119,7 +119,8 @@
   }
   // Stops the run now: nothing more is changed, what it changed so far stays (with Undo).
   function stopRun(by) { if (run && run.stop) run.stop(by); }
-  var PRO_ASYNC = { images: 1, bleedfill: 1, thumbs: 1, addfont: 1, placepage: 1, place: 1 };
+  // L1 (Glarolykoi 2026-12-08): combine was missing, so its parts were never read and nothing was combined
+  var PRO_ASYNC = { images: 1, bleedfill: 1, thumbs: 1, addfont: 1, placepage: 1, place: 1, combine: 1 };
   // defstyle with a font Layout must look up (the disk, Fontsource)
   function slowStep(st) { return PRO_ASYNC[st.op] || (st.op === "edition" && st.act === "export") || (st.op === "picture" && !!st.path) || ((st.op === "defstyle" || st.op === "masterfield") && st.font && window.LayoutPro && !window.LayoutPro.fontFor({ setup: {} }, st.font)); }
   function edit(rq) {
@@ -146,6 +147,16 @@
       else if (!chk.ok) no.notes = [String(chk.err || C.why("bad")).slice(0, 600)];
       else no.notes = [C.why("gone")];
       back(key, no);
+      return;
+    }
+    // P3 (Chris 2026-12-08 «Ναι, με κάρτα»): delete reaches Layout only after
+    // the owner's Delete on the device (the Assistant asks, naming each
+    // document); the documents go to Files' Trash, restorable there
+    if (chk.steps[0].op === "delete") {
+      LY.flushStory && LY.flushStory();
+      var gone = [];
+      ids.forEach(function (id) { var d = LY.findDoc(id); if (d && LY.deleteDoc) { gone.push({ name: title(d), n: 1 }); LY.deleteDoc(id); } });
+      back(key, { ok: 1, n: gone.length, d: gone.length, per: gone, cut: 0, notes: gone.length ? ["deleted: in the Trash of orOS Files, restorable there"] : [], tok: "" });
       return;
     }
     busy = true;

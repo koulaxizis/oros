@@ -385,7 +385,7 @@
       var L = opts.layout || (doc === LY.doc && ED.L ? ED.L : LY.R.computeLayout(doc));
       var pdf = P.build(doc, { pages: pages, spreads: !!(opts.spreads && doc.setup.facing), bleed: opts.bleed, marks: opts.marks, title: doc.name, rgb: !!opts.rgb, lang: opts.lang || "", creep: opts.creep || 0, tagged: !!opts.tagged, plain: !!opts.plain },
         { jsPDF: JsPDF, layout: L, images: images, pdf: first, links: opts.links, outline: opts.outline, role: opts.tagged ? roleFor(doc) : null });
-      return pdf;
+      return opts.back ? coverPage(JsPDF, doc, opts.back, opts.ppi || 150, !!opts.tagged, pdf, true) : pdf;
     });
   }
 
@@ -393,12 +393,15 @@
   // its trim, spine and flaps in setup.ext.cover, mm) as a JPEG, at
   // `ppi` (at most 16 MP for the whole spread) or `maxH` px high.
   // → Promise<{ blob, fw, fh (pt) } | null>
-  function frontPanel(cd, ppi, maxH) {
+  // L2 (Glarolykoi 2026-12-08): any other document gives its first page
+  // (back: its last page) whole; back = the Book cover's back panel.
+  function frontPanel(cd, ppi, maxH, back) {
     var g = cd && cd.setup && cd.setup.ext && cd.setup.ext.cover;
-    var page = cd && M.pagesInOrder(cd)[0];
-    if (!g || !page) return Promise.resolve(null);
+    var all = cd ? M.pagesInOrder(cd) : [], page = g || !back ? all[0] : all[all.length - 1];
+    if (!page) return Promise.resolve(null);
     var MM = M.PT_PER.mm;   // the page is the trimmed spread: [flap] back · spine · front [flap]
-    var fx = ((g.flap || 0) + g.w + (g.spine || 0)) * MM, fw = g.w * MM, fh = g.h * MM;
+    var fx = !g ? 0 : back ? (g.flap || 0) * MM : ((g.flap || 0) + g.w + (g.spine || 0)) * MM;
+    var fw = g ? g.w * MM : cd.setup.w, fh = g ? g.h * MM : cd.setup.h;
     var chain = Promise.resolve();
     imageItems(cd, [page.id]).forEach(function (it) { chain = chain.then(function () { return A.load(it.a); }); });
     return chain.then(function () {
@@ -411,18 +414,22 @@
     });
   }
   // ...as the first page of an e-book PDF, the size of the book's page.
-  function coverPage(JsPDF, book, cov, ppi, tagged) {
-    return frontPanel(cov.doc, ppi).then(function (fp) {
-      if (!fp) return null;
+  // pdf given (L2 back_doc): added as the last page of that PDF.
+  function coverPage(JsPDF, book, cov, ppi, tagged, pdf, back) {
+    return frontPanel(cov.doc, ppi, 0, back).then(function (fp) {
+      if (!fp) return pdf || null;
       return fp.blob.arrayBuffer().then(function (ab) {
         var W = book.setup.w, H = book.setup.h, fw = fp.fw, fh = fp.fh;
-        var pdf = new JsPDF({ unit: "pt", format: [W, H], orientation: W > H ? "l" : "p", compress: true });
-        pdf.setProperties({ title: book.name, creator: "orOS Layout" });
+        if (pdf) pdf.addPage([W, H], W > H ? "l" : "p");
+        else {
+          pdf = new JsPDF({ unit: "pt", format: [W, H], orientation: W > H ? "l" : "p", compress: true });
+          pdf.setProperties({ title: book.name, creator: "orOS Layout" });
+        }
         // the picture keeps its proportions, centred on the page
         var k = Math.min(W / fw, H / fh), w = fw * k, h = fh * k;
-        var paint = function () { pdf.addImage(new Uint8Array(ab), "JPEG", (W - w) / 2, (H - h) / 2, w, h, "cover", "FAST"); };
+        var paint = function () { pdf.addImage(new Uint8Array(ab), "JPEG", (W - w) / 2, (H - h) / 2, w, h, back ? "back" : "cover", "FAST"); };
         // tagged (LY-N6): the cover is a Figure, the book's title its text
-        if (tagged) { P.tagStart(pdf); P.mc(pdf, { k: "f", key: "fig:cover", alt: t("tag.cover", { title: book.name || "" }), x: (W - w) / 2, y: (H - h) / 2, w: w, h: h }, paint); }
+        if (tagged) { P.tagStart(pdf); P.mc(pdf, { k: "f", key: back ? "fig:back" : "fig:cover", alt: t(back ? "tag.back" : "tag.cover", { title: book.name || "" }), x: (W - w) / 2, y: (H - h) / 2, w: w, h: h }, paint); }
         else paint();
         return pdf;
       });
@@ -460,6 +467,8 @@
       opts.links = O.tocLinks(d, L, heads).concat(O.urlLinks ? O.urlLinks(d, L) : []);
       var cd = prof.cover ? LY.data().docs.filter(function (x) { return x.id === prof.cover && !x.del; })[0] : null;
       if (cd) opts.cover = { doc: cd };
+      var bd = prof.back ? LY.data().docs.filter(function (x) { return x.id === prof.back && !x.del; })[0] : null;
+      if (bd) opts.back = { doc: bd };
     }
     exporting = true;
     LY.toast(t("exp.working"));

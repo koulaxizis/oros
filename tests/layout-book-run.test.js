@@ -355,11 +355,155 @@ test("LY-FOLD: folders are tidy paths that travel in the document; sets join a b
   assert.match(CMD.targets(idx, null, "", "folder", "Άλλο").err, /no document is in a folder/);
   // leaving the set
   assert.equal(CMD.apply(spread, steps([{ op: "joinset", with: "" }])[0], env([])), 1);
-  assert.equal(spread.setup.ext.set, undefined);
+  assert.equal(spread.setup.ext.set, "-", "it stands alone");
   // the home: folders, sets, roles, the move menu
   const L = require("fs").readFileSync(path.join(ROOT, "layout/layout.js"), "utf8");
   assert.match(L, /function folderMenu\(d, anchor, sets\)/);
   assert.match(L, /a document moves with its whole set/);
   assert.match(CMD.GUIDE, /\nfolder: the document's folder/);
   assert.match(CMD.GUIDE, /\njoinset: puts the document in the set/);
+});
+
+// «99 μικρές ιστορίες» (Γλαρόλυκοι, 2026-12-08): L1 combine of doc: parts,
+// L2 any document as an e-book's cover and back, L3 an alternate that only grows wider
+const fs = require("fs");
+const ALT = require(path.join(ROOT, "layout/altlayout.js"));
+const OUTP = require(path.join(ROOT, "layout/outprof.js"));
+function docOf(name, n, w, h) {
+  const d = M.newDoc({ w: (w || 140) * MM, h: (h || 200) * MM, pages: n || 1 });
+  d.name = name;
+  return d;
+}
+function withBox(d, pg) { d.items.push({ id: "it-" + d.name.length + "-" + d.items.length, m: 1, t: "rect", pg: (pg || d.pages[0]).id, x: 10, y: 20, w: 30, h: 40, z: 16 }); return d; }
+
+test("L1: combine runs its parts in Layout, finds doc: parts by name or id, says which part is missing, and takes the place of a lone empty page", () => {
+  assert.match(fs.readFileSync(path.join(ROOT, "layout/assist.js"), "utf8"), /PRO_ASYNC = \{[^}]*combine: 1/);
+  const front = withBox(docOf("99 · Εξώφυλλο ebook")), body = withBox(docOf("99 · Βιβλίο", 6)), back = withBox(docOf("99 · Οπισθόφυλλο ebook"));
+  const eb = docOf("99 · ebook");
+  const docs = [front, body, back, eb], notes = [];
+  const [st] = steps([{ op: "combine", parts: ["doc:99 · Εξώφυλλο ebook", "doc:" + body.id, "doc:99 · Οπισθόφυλλο ebook", "doc:Nobody"] }]);
+  const n = CMD.apply(eb, st, { now: 5, docs, notes, parts: [], grey: {} });
+  assert.equal(n, 8);
+  assert.equal(M.pagesInOrder(eb).length, 8, "the empty first page made way");
+  assert.ok(notes.some((x) => /combine part 4: no other Layout document is called "Nobody" \(noDoc\)/.test(x)), notes.join(" | "));
+  assert.ok(notes.some((x) => /one empty page made way/.test(x)));
+  // a page with something on it stays
+  const eb2 = withBox(docOf("99 · ebook 2"));
+  CMD.apply(eb2, steps([{ op: "combine", parts: ["doc:99 · Βιβλίο"] }])[0], { now: 6, docs: docs.concat([eb2]), notes: [], parts: [], grey: {} });
+  assert.equal(M.pagesInOrder(eb2).length, 7);
+});
+
+test("L2: an e-book edition takes any document as its cover and a back cover; print editions refuse back_doc", () => {
+  const cov = docOf("Front"), bk = docOf("Back"), book = docOf("Book", 4), notes = [];
+  const [st] = steps([{ op: "edition", act: "set", edition: "ebook", kind: "ebook", cover_doc: "Front", back_doc: bk.id }]);
+  assert.equal(PRO.setEdition(book, st, 5, { docs: [cov, bk, book] }, notes), 1);
+  const e = OUTP.list(book).filter((p) => p.k === "ebook")[0];
+  assert.equal(e.cover, cov.id);
+  assert.equal(e.back, bk.id);
+  assert.deepEqual(OUTP.info(book).cov.sort(), [cov.id, bk.id].sort(), "both join the book's set");
+  const n2 = [];
+  PRO.setEdition(book, steps([{ op: "edition", act: "set", edition: "print", back_doc: "Back" }])[0], 6, { docs: [cov, bk, book] }, n2);
+  assert.ok(n2.indexOf("backDocEbook") >= 0);
+  assert.ok(!OUTP.list(book).filter((p) => p.k === "print")[0].back);
+});
+
+test("L3: an alternate that only grows wider keeps every frame's size and centres the content", () => {
+  const cov = docOf("Cover", 1, 285.9, 210);
+  cov.items.push({ id: "it-a", m: 1, t: "img", pg: cov.pages[0].id, x: 20, y: 30, w: 300, h: 500, z: 16, ext: { bf: { x: 0, y: 0, w: 310, h: 520 } } });
+  cov.items.push({ id: "it-b", m: 1, t: "rect", pg: cov.pages[0].id, x: 450, y: 60, w: 200, h: 80, z: 32 });
+  const alt = ALT.make(cov, { w: 425.9 * MM, h: 210 * MM, label: "Flaps", now: 5 });
+  const dx = 70 * MM;
+  const at = (t) => alt.items.filter((i) => i.t === t)[0];
+  [["img", 20, 30, 300, 500], ["rect", 450, 60, 200, 80]].forEach(([id, x, y, w, h]) => {
+    const it = at(id);
+    assert.ok(Math.abs(it.x - (x + dx)) < 0.01 && Math.abs(it.y - y) < 0.01, id + " moved by the half difference");
+    assert.ok(Math.abs(it.w - w) < 0.01 && Math.abs(it.h - h) < 0.01, id + " keeps its size");
+  });
+  assert.ok(Math.abs(at("img").ext.bf.x - dx) < 0.01);
+  assert.ok(Math.abs(alt.setup.w - 425.9 * MM) < 0.01 && Math.abs(alt.setup.h - 210 * MM) < 0.01);
+});
+
+test("P2 (Chris 2026-12-08 «Και σετ ανά φάκελο»): the documents of one folder are one set; a move takes only what is linked", () => {
+  const e = (id, f, extra) => Object.assign({ id, name: id, pages: 4, m: 1, setup: { w: 400, h: 600 }, ly: Object.assign({ k: "doc", f }, extra || {}) });
+  const list = [e("body", "Βιβλία/99"), e("front", "Βιβλία/99"), e("back", "Βιβλία/99"), e("poster", "Αφίσες"), e("loose", "")];
+  const gs = OUTP.groups(list);
+  assert.equal(gs.length, 1);
+  assert.deepEqual(gs[0].docs.map((x) => x.id).sort(), ["back", "body", "front"]);
+  assert.equal(gs[0].folder, "Βιβλία/99");
+  assert.equal(OUTP.groups(list, { folder: false }).length, 0, "without the folder, nothing links them");
+  const src = fs.readFileSync(path.join(ROOT, "layout/layout.js"), "utf8");
+  assert.match(src, /function linkedSet\(d\)[\s\S]{0,300}folder: false/);
+});
+
+test("P3 (Chris 2026-12-08 «Ναι, με κάρτα»): delete goes alone, counts as removals and is always asked on the device, naming each document", () => {
+  bad([{ op: "delete" }, { op: "fit" }], /delete goes alone/);
+  const a = docOf("99 · ebook", 1), b = docOf("99 · ebook (νέο)", 1);
+  const pv = CMD.preview({ docs: [a, b] }, [a.id, b.id], steps([{ op: "delete" }]));
+  assert.equal(pv.del, 1);
+  assert.equal(pv.rm, 2, "two removals: the owner is asked");
+  assert.deepEqual(pv.per.map((x) => [x.name, x.pages]), [["99 · ebook", 1], ["99 · ebook (νέο)", 1]]);
+  // an index entry (pages as a number)
+  const pv2 = CMD.preview({ docs: [{ id: a.id, name: "X", pages: 12, m: 5 }] }, [a.id], steps([{ op: "delete" }]));
+  assert.deepEqual([pv2.per[0].pages, pv2.per[0].m], [12, 5]);
+  assert.equal(CMD.apply(a, steps([{ op: "delete" }])[0], { now: 5, notes: [] }), 0, "apply never deletes; assist.js does, after the owner's Delete");
+  const as = fs.readFileSync(path.join(ROOT, "assistant/assistant.js"), "utf8");
+  assert.match(as, /s\.op === "delete"/);
+  assert.match(as, /g\.askDelete\(Math\.max\(1, nDel\), delDocs \? \{ docs: delDocs/);
+  assert.match(as, /this orOS cannot ask\. Nothing was deleted/);
+  const lay = fs.readFileSync(path.join(ROOT, "layout/assist.js"), "utf8");
+  assert.match(lay, /chk\.steps\[0\]\.op === "delete"[\s\S]{0,600}LY\.deleteDoc\(id\)/);
+  for (const f of ["translations.js", "i18n/de/shell.js"]) assert.match(fs.readFileSync(path.join(ROOT, f), "utf8"), /"gate\.del\.docs":/);
+});
+
+// Chris 2026-12-08: one book is one set (its name, roles by the part's
+// words, the body as main), a set's own name, leaving, the Gate card
+test("Layout sets: a book's documents by name, the set's name, the Gate asks first", () => {
+  const O = require(path.join(ROOT, "layout/outprof.js"));
+  const fs = require("fs");
+  const E = (id, name, w, h, pages, ly) => ({ id, name, pages, m: 1, setup: { w, h }, ly: Object.assign({ k: "doc" }, ly || {}) });
+  const es = [E("a", "99 μικρές ιστορίες · Βιβλίο", 140, 210, 108, { eds: [1] }), E("b", "99 μικρές ιστορίες · Εξώφυλλο · Με αυτιά (δοκιμή)", 426, 210, 1, { a: "c" }),
+    E("d", "99 μικρές ιστορίες · ebook (νέο)", 140, 210, 1), E("f", "99 μικρές ιστορίες · Οπισθόφυλλο ebook", 140, 210, 1), E("c", "99 μικρές ιστορίες · Εξώφυλλο", 286, 210, 1, { k: "cover" }),
+    E("h", "99 μικρές ιστορίες · Σώμα", 140, 210, 381), E("i", "Στην καρδιά του βυθού - Εξώφυλλο βιβλίου", 363, 250, 2, { k: "cover" }),
+    E("k", "Στην καρδιά του βυθού - Σώμα", 180, 250, 42, { eds: [1] }), E("l", "Στην καρδιά του βυθού (ψηφιακό)", 180, 250, 46, { eds: [1] }),
+    E("u1", "", 100, 100, 1), E("u2", "Untitled", 100, 100, 1), E("u3", "Untitled", 100, 100, 1), E("z", "Αφίσα", 300, 400, 1)];
+  const g = O.groups(es);
+  assert.equal(g.length, 2, "two books, nothing else");
+  const book = g.filter((x) => x.docs.length === 6)[0], deep = g.filter((x) => x.docs.length === 3)[0];
+  assert.equal(book.name, "99 μικρές ιστορίες");
+  assert.equal(book.main, "a", "a body with editions");
+  assert.deepEqual(Object.fromEntries(book.docs.map((x) => [x.id, x.role])), { a: "body", h: "body", d: "alternate", b: "cover", c: "cover", f: "cover" });
+  assert.equal(deep.name, "Στην καρδιά του βυθού");
+  assert.equal(deep.main, "k", "the body, not the digital one with more pages");
+  assert.equal(deep.docs.filter((x) => x.id === "l")[0].role, "alternate");
+  // its own name wins; leaving ("-") joins nothing by name
+  es[0].ly.sn = "Οι 99";
+  assert.equal(O.groups(es).filter((x) => x.main === "a")[0].name, "Οι 99");
+  es[5].ly.solo = 1;
+  assert.ok(!O.groups(es).some((x) => x.docs.some((y) => y.id === "h")));
+  const setup = { w: 1, h: 1 };
+  O.setName(setup, "  Οι   99 ");
+  assert.equal(setup.ext.setn, "Οι 99");
+  O.setSet(setup, "-");
+  assert.equal(O.info({ id: "x", setup }).solo, 1);
+  assert.equal(O.info({ id: "x", setup }).sn, "Οι 99");
+  O.setName(setup, "");
+  assert.equal(setup.ext.setn, undefined);
+  // setname through the commands
+  const body = PRO.makeDoc(steps([{ op: "create", title: "Βυθός", w: 180, h: 250, n: 2 }])[0], 10);
+  assert.equal(CMD.apply(body, steps([{ op: "setname", name: "Στην καρδιά του βυθού" }])[0], { now: 20, docs: [body], pub: null, notes: [] }), 1);
+  assert.equal(body.setup.ext.setn, "Στην καρδιά του βυθού");
+  assert.match(CMD.GUIDE, /\nsetname: the name of the document's set/);
+  // the home: rows as tall as their cards (desktop scrolling), the set's rename
+  const css = fs.readFileSync(path.join(ROOT, "layout/layout.css"), "utf8");
+  assert.match(css, /\.docs \{[^}]*grid-auto-rows: max-content/);
+  const L = fs.readFileSync(path.join(ROOT, "layout/layout.js"), "utf8");
+  assert.match(L, /iconBtn\("edit", t\("set\.rename"\), "set-ren"\)/);
+  assert.match(L, /O\.setName\(x\.setup, v\)/);
+  // the Gate: moving, renaming and sets are asked on the device
+  const as = fs.readFileSync(path.join(ROOT, "assistant/assistant.js"), "utf8");
+  assert.match(as, /var ORG = \{ rename: 1, folder: 1, joinset: 1, setname: 1 \}/);
+  assert.match(as, /g\.askDelete\(orgDocs\.length, \{ docs: orgDocs, chg:/);
+  const gt = fs.readFileSync(path.join(ROOT, "gate/gate.js"), "utf8");
+  assert.match(gt, /tr\(chg \? "gate\.chg\.title" : "gate\.del\.title"\)/);
+  for (const f of ["translations.js", "i18n/de/shell.js"]) for (const k of ["title", "body", "no", "yes", "op.rename", "op.folder", "op.joinset", "op.setname"]) assert.match(fs.readFileSync(path.join(ROOT, f), "utf8"), new RegExp('"gate\\.chg\\.' + k.replace(".", "\\.") + '":'), f + " " + k);
 });

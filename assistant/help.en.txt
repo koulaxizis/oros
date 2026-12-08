@@ -478,7 +478,7 @@ Bring your history from another AI chat. In the Assistant's settings, under `Thi
 ## Tips
 - `New chat` starts a fresh conversation; older ones are in the list on the left, or behind the menu button on a phone.
 - The Assistant always opens on a new conversation, also the small window. Opened with something to ask (selected text, a share, a task, the Briefing), it starts that new conversation with it. To go on with an earlier one, pick it in the list.
-- `Used this month` in Settings shows how many tokens this device has used per service.
+- `Used this month` in Settings shows how many tokens this device has used per service. For Claude it adds the cost estimated from Claude's list prices; for OpenRouter, what OpenRouter itself says is used of your key's limit or your credits (asked after an answer, at most once a minute). `Monthly budget in US dollars` is optional: the smart bar's AI card then shows Claude's estimate against it, such as `≈$4.10/$20`. It only shows; nothing is stopped. Your bill at the service is what counts.
 - If a service says the key or the model is wrong, open Settings and press `Load models` to check both.
 
 ## Limits

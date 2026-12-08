@@ -68,6 +68,7 @@
       "app": "Budget",
       "tab.ov": "Overview", "tab.list": "Entries", "tab.charts": "Charts", "tab.limits": "Limits", "tab.rec": "Recurring",
       "sum.in": "Income", "sum.out": "Expenses", "sum.bal": "Balance",
+      "sum.showIn": "Show this month's income", "sum.showOut": "Show this month's expenses", "sum.showAll": "Show all of this month's entries",
       "btn.add": "New", "btn.add.aria": "New entry (N)", "btn.prev": "Previous month", "btn.next": "Next month",
       "btn.menu": "More", "btn.today": "This month",
       "menu.cats": "Categories", "menu.export": "Export", "menu.backup": "Backup (JSON)",
@@ -230,6 +231,7 @@
       "app": "Έσοδα & Έξοδα",
       "tab.ov": "Σύνοψη", "tab.list": "Κινήσεις", "tab.charts": "Γραφήματα", "tab.limits": "Όρια", "tab.rec": "Πάγια",
       "sum.in": "Έσοδα", "sum.out": "Έξοδα", "sum.bal": "Υπόλοιπο",
+      "sum.showIn": "Δείξε τα έσοδα του μήνα", "sum.showOut": "Δείξε τα έξοδα του μήνα", "sum.showAll": "Δείξε όλες τις κινήσεις του μήνα",
       "btn.add": "Νέα", "btn.add.aria": "Νέα κίνηση (N)", "btn.prev": "Προηγούμενος μήνας", "btn.next": "Επόμενος μήνας",
       "btn.menu": "Περισσότερα", "btn.today": "Τρέχων μήνας",
       "menu.cats": "Κατηγορίες", "menu.export": "Εξαγωγή", "menu.backup": "Αντίγραφο ασφαλείας (JSON)",
@@ -1589,6 +1591,10 @@
     var b = $("sum-bal");
     b.textContent = money(bal);
     b.classList.toggle("neg", bal < 0);
+    // BUD-FIND: the tile whose entries the list shows now
+    var onList = prefs.tab === "list" && !query;
+    $("sum-in").parentNode.classList.toggle("on", onList && filter === "k:i");
+    $("sum-out").parentNode.classList.toggle("on", onList && filter === "k:o");
     renderAccStrip();
   }
   // Balance of each account today, under the totals (only with accounts).
@@ -5919,7 +5925,21 @@
       clearTimeout(qt);
       qt = setTimeout(function () { query = $("q").value.trim().toLowerCase(); renderList(); }, 150);
     });
-    $("flt").addEventListener("change", function () { filter = $("flt").value; renderList(); });
+    $("flt").addEventListener("change", function () { filter = $("flt").value; renderList(); renderSummary(); });
+    // BUD-FIND (Chris 2026-12-08): a tap on Income or Expenses lists this
+    // month's entries of that kind (the List tab, its filter set); Balance
+    // lists them all.
+    [["sum-in", "k:i", "sum.showIn"], ["sum-out", "k:o", "sum.showOut"], ["sum-bal", "all", "sum.showAll"]].forEach(function (s) {
+      var tile = $(s[0]).parentNode;
+      tile.classList.add("tile-go");
+      tile.setAttribute("role", "button");
+      tile.tabIndex = 0;
+      tile.title = t(s[2]);
+      tile.setAttribute("aria-label", t(s[2]));
+      var go = function () { showFilter(s[1]); };
+      tile.addEventListener("click", go);
+      tile.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    });
     var acts = { accounts: accountsDialog, cats: catsDialog, export: exportDialog, backup: backup, restore: restore, currency: currencyDialog,
                  stripe: function () { if (PAY) PAY.open(); },
                  shop: function () { if (SHOP) SHOP.open(); },
@@ -6012,6 +6032,14 @@
     if (!rec && typeof x.sub === "string" && /^[a-z0-9]{1,24}$/.test(x.sub)) {
       rec = x.sub;
       if (PLANUI) { prefs.rv = "subs"; savePrefs(); }
+    }
+    // BUD-FIND: { list: "o" | "i" | "all", mk?: "YYYY-MM" } (the smart bar's
+    // Budget card): that month's expenses, income or all entries.
+    if (!rec && !tx && (x.list === "o" || x.list === "i" || x.list === "all")) {
+      Array.prototype.forEach.call(document.querySelectorAll("dialog[open]"), function (d) { d.close(); });
+      if (typeof x.mk === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(x.mk)) viewMk = x.mk;
+      showFilter(x.list === "all" ? "all" : "k:" + x.list);
+      return;
     }
     if (!rec && !tx) return;
     Array.prototype.forEach.call(document.querySelectorAll("dialog[open]"), function (d) { d.close(); });

@@ -28,7 +28,7 @@
   // GATE-APPEND: text kinds where adding at the end or a text edit could
   // break the file's structure (the list only grows)
   var NO_APPEND = { json: 1, xml: 1, html: 1, htm: 1, svg: 1, ics: 1, vcf: 1, eml: 1, rpp: 1 }, APPEND_BYTES = 65536;
-  var FOLDERS_MAX = 50, LIST_MAX = 200, DEPTH_MAX = 3, READ_MAX = 100000, WRITE_BYTES = 1048576, BLOB_BYTES = 25 * 1048576, PATHS_MAX = 50;
+  var FOLDERS_MAX = 50, LIST_MAX = 200, DEPTH_MAX = 3, READ_MAX = 100000, WRITE_BYTES = 1048576, BLOB_BYTES = 512 * 1048576, PATHS_MAX = 50;
   var BAD = /[\\/:*?"<>|\u0000-\u001f]/;
   // Names that look like keys or secrets: never listed, read or written,
   // whatever folder they are in (the list only grows).
@@ -181,7 +181,7 @@
     // files_upload), opened on the device into a Blob: only a new file
     if (isBlob(a.blob)) {
       if (a.text !== undefined) return bad("Give text or upload, not both.");
-      if (a.blob.size > BLOB_BYTES) return bad("The file is " + a.blob.size + " bytes; an upload takes at most " + BLOB_BYTES + " (25 MB).");
+      if (a.blob.size > BLOB_BYTES) return bad("The file is " + a.blob.size + " bytes; an upload takes at most " + BLOB_BYTES + " (512 MB, the relay's upTotal).");
       var eb = validName(baseName(p));
       if (eb) return bad(eb);
       if (a.mode != null && a.mode !== "" && a.mode !== "create") return bad("An upload makes a new file (mode create).");
