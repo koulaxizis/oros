@@ -160,7 +160,7 @@
   // LD-MATCH: the master's Maximizer set so the open project's mix
   // reaches the target, mixed and measured on the device; Undo puts the
   // project back as it was
-  var MATCH_WHY = { none: "the master has no NULL Maximizer", full: "the master's effect chain is full: no NULL Maximizer fits", missing: "some of the project's sounds are not on this device yet", empty: "the project has nothing to play", busy: "Studio is already matching a target",
+  var MATCH_WHY = { none: "the master has no NULL Maximizer", full: "the master's effect chain is full: no NULL Maximizer fits", missing: "some of the project's sounds are not on this device yet", empty: "the project has nothing to play", busy: "Studio is already matching a target", rpp: "the song is a REAPER project with no NULL Maximizer on the master: one added in Studio would not reach REAPER, so the owner adds it in REAPER first",
                     stopped: "the owner pressed Stop", changed: "another project was opened meanwhile", silent: "the mix is silent", error: "Studio could not mix or measure the song" };
   function matchJob(key, st, id) {
     busy = true;
