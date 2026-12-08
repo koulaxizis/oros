@@ -22,17 +22,25 @@
 //     sender's markup, untrusted).
 // Loaded by path: <script src="../mail/feed.js">. Exposes
 // window.orosMailFeed (module.exports in Node, for tests):
-//   folders()               -> Promise<[{ acct, acctName, email, folder, label, role }]>
+//   folders(opt?)           -> Promise<[{ acct, acctName, email, folder, label, role }]>
 //                              folders of live accounts this device
 //                              knows, Sent / Drafts / Trash / Spam left out
+//                              ({ sent: true }: Sent kept, orOS Gate's
+//                              mail_list, MAIL-GATE A2)
 //   messages(acct, folder, max?)
 //                           -> Promise<null | { acct, folder, uidv, at,
 //                              msgs: [{ uid, mid, subj, from: {name, addr},
 //                              date, seen, cached, html, text, to, cc
 //                              (counts), att (has files), atts (their
-//                              names, cached bodies only), irt }] }>
+//                              names, cached bodies only), irt, rcpt
+//                              (up to 10 { name, addr } of To) }] }>
 //                              newest first; null = no such account or
 //                              folder cache on this device
+//   attachments(acct, folder, uid)
+//                           -> Promise<null (not on this device) |
+//                              [{ name, type, size, inline, data (binary
+//                              string) }]> one cached message's files
+//                              (orOS Gate's mail_attachment, MAIL-GATE A1)
 //   open(acct, folder, uid) -> the shell deep link target for Mail
 //                              ({ acct, folder, uid }), same as search
 // ============================================================
@@ -41,7 +49,8 @@
   var KEY = "oros-mail-data";
   var DB_NAME = "oros-mail";
   var MAX_MSGS = 200;
-  var MAX_SOURCE = 8 * 1024 * 1024;
+  var MAX_SOURCE = 8 * 1024 * 1024;   // decoded for the text; a longer source is cut here (MAIL-GATE A3)
+  var MAX_WHOLE = 28 * 1024 * 1024;   // attachments(): the relay's 20 MB fetch, as base64
   var MAX_HTML = 1024 * 1024;
   var MAX_TEXT = 200000;
   var SKIP_ROLES = { sent: 1, drafts: 1, trash: 1, junk: 1 };
@@ -90,7 +99,7 @@
     return out;
   }
   // folder lists ({acct: [folder]}) → the rows folders() returns
-  function folderRows(d, lists, M) {
+  function folderRows(d, lists, M, keep) {
     var live = liveAccounts(d), out = [];
     Object.keys(lists).sort().forEach(function (acct) {
       var a = live[acct];
@@ -99,7 +108,7 @@
         if (!f || typeof f.name !== "string" || !f.name) return;
         if (Array.isArray(f.flags) && f.flags.some(function (x) { return /^\\noselect$/i.test(x); })) return;
         var role = folderRole(f, M);
-        if (SKIP_ROLES[role]) return;
+        if (SKIP_ROLES[role] && !(keep && keep[role])) return;
         out.push({ acct: acct, acctName: String(a.name || a.email || ""), email: String(a.email || ""),
                    folder: f.name, label: folderLabel(f, M), role: role });
       });
@@ -107,8 +116,13 @@
     return out;
   }
   // One cached source → { html, text } (either may be "").
+  // MAIL-GATE A3 (2026-12-08): a source over MAX_SOURCE (a message with
+  // big files) was left out whole, so its text never showed; now only
+  // its first MAX_SOURCE characters are decoded (the text parts come
+  // before the files; a file cut off there keeps its name).
   function decodeBody(raw, M) {
-    if (typeof raw !== "string" || !raw || raw.length > MAX_SOURCE || !M) return null;
+    if (typeof raw !== "string" || !raw || !M) return null;
+    if (raw.length > MAX_SOURCE) raw = raw.slice(0, MAX_SOURCE - (MAX_SOURCE % 4));
     try {
       var p = M.parseMessage(M.b64ToBin(raw));
       var html = typeof p.html === "string" ? p.html : "";
@@ -143,7 +157,11 @@
           // MAIL-GATE (orOS Gate's mail_list): counts and flags only
           to: Array.isArray(m.to) ? m.to.length : 0, cc: Array.isArray(m.cc) ? m.cc.length : 0,
           att: !!m.att, atts: b && Array.isArray(b.atts) ? b.atts : [],
-          irt: typeof m.irt === "string" ? m.irt.slice(0, 300) : ""
+          irt: typeof m.irt === "string" ? m.irt.slice(0, 300) : "",
+          rcpt: (Array.isArray(m.to) ? m.to : []).slice(0, 10).map(function (x) {
+            x = x && typeof x === "object" ? x : {};
+            return { name: typeof x.name === "string" ? x.name.slice(0, 200) : "", addr: typeof x.addr === "string" ? x.addr.slice(0, 320) : "" };
+          })
         };
       })
     };
@@ -212,7 +230,8 @@
     try { return JSON.parse(root.localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
   }
 
-  function folders() {
+  function folders(opt) {
+    var keep = opt && opt.sent === true ? { sent: 1 } : null;
     var d = readData();
     if (!d || !Array.isArray(d.accounts) || !d.accounts.length) return Promise.resolve([]);
     return Promise.all([openDb(), mime()]).then(function (r) {
@@ -220,7 +239,7 @@
       if (!db) return [];
       return new Promise(function (resolve) {
         var lists = {};
-        function done() { try { db.close(); } catch (e) {} resolve(folderRows(d, lists, M)); }
+        function done() { try { db.close(); } catch (e) {} resolve(folderRows(d, lists, M, keep)); }
         try {
           var tx = db.transaction("folders", "readonly");
           var c = tx.objectStore("folders").openCursor();
@@ -270,13 +289,49 @@
     });
   }
 
+  // A cached source → its attached files (inline pictures left out).
+  function partsOf(raw, M) {
+    if (typeof raw !== "string" || !raw || raw.length > MAX_WHOLE || !M) return null;
+    try {
+      var p = M.parseMessage(M.b64ToBin(raw));
+      return (Array.isArray(p.attachments) ? p.attachments : []).filter(function (a) { return a && !a.inline; }).slice(0, 50).map(function (a) {
+        return { name: String(a.name || "").slice(0, 200), type: String(a.type || ""), size: typeof a.data === "string" ? a.data.length : 0,
+                 inline: false, data: typeof a.data === "string" ? a.data : "" };
+      });
+    } catch (e) { return null; }
+  }
+  function attachments(acct, folder, uid) {
+    if (typeof acct !== "string" || typeof folder !== "string" || !folder || typeof uid !== "number") return Promise.resolve(null);
+    if (!liveAccounts(readData())[acct]) return Promise.resolve(null);
+    return Promise.all([openDb(), mime()]).then(function (r) {
+      var db = r[0], M = r[1];
+      if (!db) return null;
+      return new Promise(function (resolve) {
+        var raw = null;
+        function done() { try { db.close(); } catch (e) {} resolve(raw === null ? null : partsOf(raw, M)); }
+        try {
+          var tx = db.transaction(["heads", "bodies"], "readonly");
+          var hr = tx.objectStore("heads").get(acct + "|" + folder);
+          hr.onsuccess = function () {
+            var rec = hr.result;
+            if (!rec || !rec.uidv) return;
+            var g = tx.objectStore("bodies").get(acct + "|" + folder + "|" + rec.uidv + "|" + uid);
+            g.onsuccess = function () { if (g.result && typeof g.result.raw === "string") raw = g.result.raw; };
+          };
+          tx.oncomplete = done;
+          tx.onerror = tx.onabort = done;
+        } catch (e) { done(); }
+      });
+    });
+  }
+
   function open(acct, folder, uid) {
     return { acct: String(acct || ""), folder: String(folder || ""), uid: typeof uid === "number" ? uid : undefined };
   }
 
-  var api = { folders: folders, messages: messages, open: open,
+  var api = { folders: folders, messages: messages, attachments: attachments, open: open,
               _pure: { folderRole: folderRole, folderLabel: folderLabel, folderRows: folderRows,
-                       decodeBody: decodeBody, toMessages: toMessages, liveAccounts: liveAccounts } };
+                       decodeBody: decodeBody, toMessages: toMessages, partsOf: partsOf, liveAccounts: liveAccounts } };
   root.orosMailFeed = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

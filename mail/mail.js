@@ -6367,13 +6367,32 @@
   // sends nothing (no outbox, no snoozes, no rules), saves no data or
   // settings and registers no sync slice. window.__mailGate:
   //   refresh([{ acct, folder }]) → Promise<{ ok: n, fail: n }>
-  //   source(acct, folder, uid)   → Promise<true | false>
+  //   source(acct, folder, uid)   → Promise<true | false> (one download
+  //                                 per message at a time: a second ask
+  //                                 waits on the first, MAIL-GATE A3)
+  //   prefetch([{ acct, folder }], since) → Promise<n> the text of the
+  //                                 messages since then not on the device
+  //                                 yet (at most 40, none over 12 MB, one
+  //                                 at a time), so a morning scan has it
+  //                                 (MAIL-GATE A3, Chris 2026-12-08)
   // refreshFolder first sends the owner's own read marks that are still
   // waiting on this device (flushPend), as an open Mail does; it never
   // marks anything itself (Mail thread review, #1440).
   var GATE_MODE = /[?&]gate=1(&|$)/.test(location.search) && window.parent && window.parent !== window;
+  var GATE_PRE_N = 40, GATE_PRE_BYTES = 12 * 1024 * 1024;
   function gateBoot() {
     load();
+    var inflight = {};
+    function gateSource(a, folder, uid) {
+      var k = a.id + "|" + folder + "|" + uid;
+      if (inflight[k]) return inflight[k];
+      inflight[k] = loadHeads(a.id, folder).then(function (rec) {
+        if (!rec.uidv || !rec.msgs.some(function (m) { return m.uid === uid; })) return false;
+        return getSource(a, folder, rec.uidv, uid).then(function (raw) { return typeof raw === "string" && raw.length > 0; });
+      }).catch(function () { return false; });
+      inflight[k].then(function () { delete inflight[k]; });
+      return inflight[k];
+    }
     var ready = Promise.all(data.accounts.map(function (a) {
       return Promise.all([loadFolders(a), loadPass(a.id).then(function (pw) { if (!pw) needPass[a.id] = 1; })]);
     }));
@@ -6393,11 +6412,36 @@
         return ready.then(function () {
           var a = acctById(String(acctId || ""));
           if (!a || needPass[a.id] || typeof folder !== "string" || typeof uid !== "number") return false;
-          return loadHeads(a.id, folder).then(function (rec) {
-            if (!rec.uidv || !rec.msgs.some(function (m) { return m.uid === uid; })) return false;
-            return getSource(a, folder, rec.uidv, uid).then(function (raw) { return typeof raw === "string" && raw.length > 0; });
-          });
+          return gateSource(a, folder, uid);
         }).catch(function () { return false; });
+      },
+      prefetch: function (list, since) {
+        since = typeof since === "number" ? since : 0;
+        return ready.then(function () {
+          var jobs = [];
+          return Promise.all((Array.isArray(list) ? list : []).slice(0, 40).map(function (x) {
+            var a = x && acctById(String(x.acct || ""));
+            if (!a || needPass[a.id] || typeof x.folder !== "string" || !x.folder) return null;
+            return loadHeads(a.id, x.folder).then(function (rec) {
+              if (!rec.uidv) return;
+              return Promise.all(rec.msgs.filter(function (m) { return m.date >= since && !(m.size > GATE_PRE_BYTES); }).map(function (m) {
+                return idbGet("bodies", bodyKey(a.id, x.folder, rec.uidv, m.uid)).then(function (b) {
+                  if (!(b && typeof b.raw === "string")) jobs.push({ a: a, folder: x.folder, uid: m.uid, date: m.date });
+                }, function () {});
+              }));
+            });
+          })).then(function () {
+            jobs.sort(function (p, q) { return q.date - p.date; });
+            jobs = jobs.slice(0, GATE_PRE_N);
+            var n = 0;
+            return jobs.reduce(function (chain, j) {
+              return chain.then(function () {
+                if (!navigator.onLine) return;
+                return gateSource(j.a, j.folder, j.uid).then(function (ok) { if (ok) n++; });
+              });
+            }, Promise.resolve()).then(function () { return n; });
+          });
+        }).catch(function () { return 0; });
       }
     };
   }

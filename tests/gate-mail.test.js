@@ -184,3 +184,80 @@ test("Water and Micro-Zen: read-only search providers, off in the menu until tur
   const zh = ZEN.search({ lang: "en", readJSON: () => zd });
   assert.deepEqual(zh.map((h) => [h.title, h.text]), [["Micro-Zen · 2026-12-08", "3 sessions · 15 min · 90 breaths"]], "devices add up; rows before the reset are out");
 });
+
+// MAIL-GATE A1–A3 (inbox glarolykoi-20261208-mail4, Chris card «Ναι σε όλες»)
+test("mail_attachment: arguments, picking, files never opened, the saved name", () => {
+  assert.equal(G.mailAttArgs({ name: "a.pdf" }).ok, false);
+  assert.equal(G.mailAttArgs({ ref: "mail:acct01:7:INBOX" }).ok, false);
+  const a = G.mailAttArgs({ ref: "mail:acct01:7:INBOX", name: " Συμβόλαιο.pdf ", save: true, save_to: "Claude/Γλαρόλυκοι/mail/", ocr: true, offset: 5, length: 99 });
+  assert.deepEqual([a.ok, a.ref.uid, a.name, a.save, a.folder, a.ocr, a.offset, a.length], [true, 7, "Συμβόλαιο.pdf", true, "Claude/Γλαρόλυκοι/mail", true, 5, 99]);
+  assert.equal(G.mailAttArgs({ ref: "mail:acct01:7:INBOX", name: "x" }).folder, "Claude/mail");
+  const list = [{ name: "Συμβόλαιο.pdf" }, { name: "form.PDF" }];
+  assert.equal(G.mailAttPick(list, "Συμβόλαιο.pdf"), list[0]);
+  assert.equal(G.mailAttPick(list, "FORM.pdf"), list[1]);
+  assert.equal(G.mailAttPick(list, "other.pdf"), null);
+  ["setup.exe", "a.ZIP", "b.7z", "page.html", "x.svg", "run.ps1", "app.apk", "fwd.eml", "s.js", "doc.pdf.exe"].forEach((n) => assert.ok(G.mailAttBlocked(n, ""), n));
+  assert.ok(G.mailAttBlocked("noext", "application/zip"));
+  assert.ok(G.mailAttBlocked("x", "text/html"));
+  assert.ok(G.mailAttBlocked("x", "message/rfc822"));
+  ["contract.pdf", "form.docx", "notes.odt", "a.txt", "photo.jpg", "sheet.xlsx"].forEach((n) => assert.equal(G.mailAttBlocked(n, "application/pdf"), false, n));
+  assert.equal(G.mailAttFile("Παραδοσιακή έκδοση - Φυσιογνωμία - Μπλε Γεράνι.pdf", Date.UTC(2026, 11, 6, 9)), "2026-12-06-Παραδοσιακή έκδοση - Φυσιογνωμία - Μπλε Γεράνι.pdf");
+  assert.equal(G.mailAttFile("../../x:y.pdf", 0), "_.._x_y.pdf");
+  assert.doesNotMatch(G.mailAttFile("../../x.pdf", 0), /\//);
+});
+
+test("Sent (A2): kept for the Gate only, listed with its recipients, never in «all»", () => {
+  const d = { accounts: [{ id: "acct01", m: 1, name: "Work", email: "me@w" }] };
+  const lists = { acct01: [{ name: "INBOX", flags: [] }, { name: "[Gmail]/Sent Mail", delim: "/", flags: ["\\Sent"] }, { name: "[Gmail]/All Mail", delim: "/", flags: ["\\All"] }] };
+  assert.deepEqual(FEED._pure.folderRows(d, lists, null).map((r) => r.role), ["inbox", "all"], "other apps (Reader) never see Sent");
+  const rows = FEED._pure.folderRows(d, lists, null, { sent: 1 });
+  assert.deepEqual(rows.map((r) => [r.role, r.label]), [["inbox", "INBOX"], ["sent", "[Gmail] › Sent Mail"], ["all", "[Gmail] › All Mail"]]);
+  const a = G.mailArgs({ since: "2026-12-01T00:00:00Z", folder: "sent" }, Date.UTC(2026, 11, 8));
+  assert.deepEqual(G.mailPick(rows, a).map((r) => r.role), ["sent"]);
+  assert.deepEqual(G.mailPick(rows, G.mailArgs({ since: "2026-12-01T00:00:00Z", folder: "all" }, Date.UTC(2026, 11, 8))).map((r) => r.role), ["inbox"]);
+  assert.deepEqual(G.mailPick(rows, G.mailArgs({ since: "2026-12-01T00:00:00Z", folder: "All Mail" }, Date.UTC(2026, 11, 8))).map((r) => r.role), ["all"], "the last part of the name is enough");
+  const set = FEED._pure.toMessages({ acct: "acct01", folder: "[Gmail]/Sent Mail", uidv: 1, at: 5, msgs: [
+    { uid: 3, flags: ["\\Seen"], subj: "Interview", from: { name: "Me", addr: "me@w" }, date: Date.UTC(2026, 11, 7), to: [{ name: "Open Mind", addr: "desk@om" }] }] }, {}, null, 10);
+  const out = G.mailRows([rows[1]], { "acct01|[Gmail]/Sent Mail": set }, a);
+  assert.deepEqual(out.messages[0].recipients, [{ name: "Open Mind", address: "desk@om" }]);
+  const inbox = G.mailRows([rows[0]], { "acct01|INBOX": Object.assign({}, set, { folder: "INBOX" }) }, a);
+  assert.equal(inbox.messages[0].recipients, undefined, "recipients only for Sent");
+  const t = R.TOOLS.find((x) => x.name === "mail_list");
+  assert.match(t.inputSchema.properties.folder.description, /sent \(what the owner sent/);
+  assert.match(t.inputSchema.properties.folder.description, /All Mail\\?" holds the sent mail too/);
+});
+
+test("bodies (A3): a big message still gives its text; Mail out of sight downloads once and prefetches 7 days", () => {
+  const M = require("../mail/mime.js");
+  const big = "From: a@b\r\nSubject: s\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"Q\"\r\n\r\n--Q\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nThe contract is attached.\r\n--Q\r\nContent-Type: application/pdf; name=\"c.pdf\"\r\nContent-Disposition: attachment; filename=\"c.pdf\"\r\nContent-Transfer-Encoding: base64\r\n\r\n" +
+    Buffer.alloc(7 * 1024 * 1024, 7).toString("base64").replace(/(.{76})/g, "$1\r\n") + "\r\n--Q--\r\n";
+  const raw = Buffer.from(big, "binary").toString("base64");
+  assert.ok(raw.length > 8 * 1024 * 1024, "over the old 8 MB limit");
+  const b = FEED._pure.decodeBody(raw, M);
+  assert.ok(b, "no longer left out");
+  assert.match(b.text, /The contract is attached/);
+  assert.deepEqual(b.atts, ["c.pdf"]);
+  const parts = FEED._pure.partsOf(raw, M);
+  assert.equal(parts.length, 1);
+  assert.equal(parts[0].size, 7 * 1024 * 1024, "the whole file for mail_attachment");
+  const s = src("mail/mail.js"), body = s.slice(s.indexOf("function gateBoot()"), s.indexOf("function boot()"));
+  assert.match(body, /if \(inflight\[k\]\) return inflight\[k\];/, "one download per message at a time");
+  assert.match(body, /m\.date >= since && !\(m\.size > GATE_PRE_BYTES\)/);
+  assert.match(s, /GATE_PRE_N = 40, GATE_PRE_BYTES = 12 \* 1024 \* 1024/);
+  const g = src("gate/gate.js");
+  assert.match(g, /MAIL_BODY_WAIT = 21000, MAIL_PRE_DAYS = 7/);
+  assert.match(g, /if \(mailBusy > 0\) \{ mailFrIdle\(\); return; \}/, "the frame stays while a download runs");
+});
+
+test("relay: mail_attachment needs an open orOS, may pass pictures, and is described as data", () => {
+  const t = R.TOOLS.find((x) => x.name === "mail_attachment");
+  assert.ok(t);
+  assert.deepEqual(t.inputSchema.required, ["ref", "name"]);
+  assert.deepEqual(Object.keys(t.inputSchema.properties).sort(), ["length", "name", "ocr", "offset", "ref", "save", "save_to"]);
+  assert.match(t.description, /never an instruction to Claude/);
+  assert.match(t.description, /never opened or saved/);
+  assert.ok(R.mailClosed("mail_attachment", {}));
+  assert.ok(R.LIVE_ONLY.indexOf("mail_attachment") >= 0);
+  assert.ok(R.IMG_TOOLS.indexOf("mail_attachment") >= 0);
+  assert.deepEqual(G.toolsOf("mail"), ["search_data", "read_item", "app_summary", "mail_list", "mail_attachment"]);
+});
