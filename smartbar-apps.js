@@ -125,6 +125,17 @@
     return null;
   }
 
+  // ROOM-SB (28): the apps that take most of orOS's shared app space
+  // (localStorage, R30), from Device Info's own keyOwner/sizeByOwner
+  // (core = window.DeviceCore); "_other" (not orOS) left out. Lengths
+  // only, never a value. → [{ owner, bytes, pct }] (pct of the limit)
+  function roomRows(entries, core, ids, slices, limitChars, max) {
+    if (!core || typeof core.sizeByOwner !== "function" || !Array.isArray(entries) || !(limitChars > 0)) return [];
+    var rows = [];
+    try { rows = core.sizeByOwner(entries, ids || [], slices || {}); } catch (e) { rows = []; }
+    return rows.filter(function (r) { return r && r.owner !== "_other" && r.bytes >= 20480; }).slice(0, max || 5)   // under 20 KB says nothing
+      .map(function (r) { return { owner: r.owner, bytes: r.bytes, pct: Math.round(r.bytes / 2 / limitChars * 1000) / 10 }; });
+  }
   // WISH-1 (11): a birthday or an anniversary of today in Contacts →
   // who to wish and how: { name, type, phone, email } | null. The row id
   // is contacts/today.js "<contact>:<event index>:<day>". Mobile first.
@@ -298,7 +309,7 @@
   IC.bill = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
   IC.cloud = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/><path d="M12 11v3M12 16.5v.01"/></svg>';
   var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1, feeds: 1 };
-  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1 };
+  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1, storage: 1 };
   // PEEK-AG (wave 2): the cards of other apps' Today rows open a list of
   // those rows (never the personal ones, which show a count only).
   var AG_PEEK = { habits: 1, plants: 1, chores: 1, kanban: 1, invoices: 1, bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1 };
@@ -984,6 +995,60 @@
         return true;
       }
     };
+    // ROOM-SB (wave 2, 28): the free space, how full orOS's shared app
+    // space is, the apps that take most of it, and Settings › Device
+    // (space per app, where caches and copies are cleared).
+    var dc = { busy: false };
+    function roomEntries() {
+      var out = [];
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k !== null) out.push({ key: k, len: (localStorage.getItem(k) || "").length });
+        }
+      } catch (e) { out = []; }
+      return out;
+    }
+    FILL.storage = function (p, kit) {
+      var st = STATE.storage(Date.now());
+      if (!st) return false;
+      p.appendChild(kit.el("div", "pk-sec", t("sb.k.storage")));
+      var r0 = kit.el("div", "pk-row pk-st");
+      r0.appendChild(kit.el("span", "pk-w", st.tip));
+      p.appendChild(r0);
+      // measured now (lengths only), never orosRoomCheck: no notice, no clean-up from here
+      var ents = roomEntries(), lim = root.__orosRoom && root.__orosRoom.limit > 0 ? root.__orosRoom.limit : 5242880;
+      var used = ents.reduce(function (a, e) { return a + e.key.length + e.len; }, 0);
+      var room = ents.length ? { limit: lim, pct: Math.min(100, Math.round(used / lim * 1000) / 10) } : null;
+      if (room) {
+        var L = locNow();
+        var r = kit.el("div", "pk-row pk-st");
+        r.appendChild(kit.el("span", "pk-w", t("sb.room.title")));
+        r.appendChild(kit.el("span", "pk-t" + (room.pct >= 80 ? " pk-late" : ""), (call(function () { return room.pct.toLocaleString(L, { maximumFractionDigits: 0 }); }) || String(Math.round(room.pct))) + " %"));
+        var bar = kit.el("span", "pk-bar"), fill = kit.el("span", "");
+        fill.style.width = Math.min(100, Math.max(2, room.pct)) + "%";
+        bar.appendChild(fill); r.appendChild(bar);
+        p.appendChild(r);
+        var core = root.DeviceCore;
+        if (!core && !dc.busy && typeof api.script === "function") { dc.busy = true; api.script("device/core.js", function () { dc.busy = false; if (p.isConnected) { p.textContent = ""; FILL.storage(p, kit); } }, function () { dc.busy = false; }); }
+        var slices = null;
+        try { slices = JSON.parse(localStorage.getItem("oros-slices") || "null"); } catch (e) {}
+        var ids = call(function () { return api.host().appIds(); }) || [];
+        var rows = roomRows(ents, core, ids, slices, room.limit, 5);
+        if (rows.length) {
+          p.appendChild(kit.el("div", "pk-sec", t("sb.room.most")));
+          rows.forEach(function (x) {
+            var name = x.owner === "_shell" ? "orOS" : x.owner === "_pet" ? t("sb.room.pet") : (appName(x.owner) || x.owner);
+            var rr = kit.el("div", "pk-row pk-st");
+            rr.appendChild(kit.el("span", "pk-w", name));
+            rr.appendChild(kit.el("span", "pk-t", bytesOf(x.bytes, L) + " · " + (call(function () { return x.pct.toLocaleString(L, { maximumFractionDigits: 1 }); }) || x.pct) + " %"));
+            p.appendChild(rr);
+          });
+        }
+      }
+      p.appendChild(kit.pbtn("pk-open", t("sb.room.manage"), function () { kit.close(); call(function () { root.__orosOpenAt("settings", { section: "device" }); }); }));
+      return true;
+    };
     // PEEK-AG (wave 2): a card of other apps' Today rows opens the rows it
     // stands for (at most 6): a tap opens one, `Done` hands a task to its
     // app (orosToday.done: the app ticks it with its own code, as from
@@ -1215,7 +1280,7 @@
         var pct = call(function () { return s.pct.toLocaleString(loc, { maximumFractionDigits: 0 }); }) || String(Math.round(s.pct));
         return { v: f, l: t(s.low ? "sb.storage.low" : "sb.storage.label"), cls: s.low ? "sb-soon" : "",
                  tip: t(s.host ? "sb.storage.tip.disk" : "sb.storage.tip").replace("{f}", f).replace("{t}", tot).replace("{p}", pct),
-                 go: function () { call(function () { root.__orosOpenAt("settings", { section: "system", item: "about-device" }); }); } };
+                 go: function () { if (!api.peek || !api.peek("storage")) call(function () { root.__orosOpenAt("settings", { section: "system", item: "about-device" }); }); } };
       },
       // NEWCARDS-1: the next alarm (24 h), the next bill (14 days), sync trouble.
       alarm: function (now) {
@@ -1298,7 +1363,7 @@
     };
   }
 
-  var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, agendaRows: agendaRows, wishOf: wishOf, wishHref: wishHref, AG_PEEK: AG_PEEK, dayGap: dayGap,
+  var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, agendaRows: agendaRows, wishOf: wishOf, wishHref: wishHref, roomRows: roomRows, AG_PEEK: AG_PEEK, dayGap: dayGap,
               durOf: durOf, screenRows: screenRows, storageOf: storageOf, bytesOf: bytesOf, LOW_PCT: LOW_PCT,
               ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, weekDays: weekDays, alarmCard: alarmCard, alarmsAhead: alarmsAhead, billCard: billCard, cloudCard: cloudCard, feedsCard: feedsCard, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
   if (typeof module !== "undefined" && module.exports) module.exports = EXP;

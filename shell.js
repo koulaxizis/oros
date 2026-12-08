@@ -20457,6 +20457,8 @@
       lang: function () { return state.lang; },
       strict: function () { return !!strictLevelNow(); },
       appName: function (id) { var k = "app." + id, v = window.t(k); return v === k ? "" : v; },
+      // ROOM-SB (smart bar wave 2): app ids, for the Storage panel's space per app
+      appIds: function () { return state.apps.concat(state.aliases).map(function (a) { return a && a.id; }).filter(Boolean); },
       open: function (id) { openAppById(id); },
       version: function () { return APP_VERSION; },
       toast: function (msg) { scToast("err", msg); },

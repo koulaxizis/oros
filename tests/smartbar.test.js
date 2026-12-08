@@ -157,7 +157,7 @@ test("shell strings for every chip in EN, EL and DE", () => {
     "sb.bat.label", "sb.bat.charging", "sb.bat.low", "sb.bat.tip", "sb.play.tip",
     "sb.menu.title", "sb.menu.hide", "sb.menu.hidden", "sb.menu.zl", "sb.menu.zc", "sb.menu.zr", "sb.menu.earlier", "sb.menu.later", "sb.menu.remove", "sb.menu.settings",
     "sb.note.aiNear", "sb.note.aiOver", "sb.note.budNeg", "sb.note.budNegB", "sb.week.out", "sb.week.screen",
-    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.alarm.next", "sb.alarm.skip", "sb.alarm.off", "sb.alarm.skipL", "sb.alarm.offL", "sb.alarm.skipped", "sb.alarm.undo", "sb.mail.read", "sb.mail.readL", "sb.mail.archive", "sb.mail.archiveL", "sb.water.today", "sb.water.add", "sb.week.water", "sb.ag.late", "sb.ag.today", "sb.ag.done", "sb.ag.doneL", "sb.wish.send", "sb.wish.sendL", "sb.wish.bday", "sb.wish.anniv", "sb.wish.bdayS", "sb.wish.annivS", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
+    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.alarm.next", "sb.alarm.skip", "sb.alarm.off", "sb.alarm.skipL", "sb.alarm.offL", "sb.alarm.skipped", "sb.alarm.undo", "sb.room.title", "sb.room.most", "sb.room.pet", "sb.room.manage", "sb.mail.read", "sb.mail.readL", "sb.mail.archive", "sb.mail.archiveL", "sb.water.today", "sb.water.add", "sb.week.water", "sb.ag.late", "sb.ag.today", "sb.ag.done", "sb.ag.doneL", "sb.wish.send", "sb.wish.sendL", "sb.wish.bday", "sb.wish.anniv", "sb.wish.bdayS", "sb.wish.annivS", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
     "sb.cloud.held", "sb.cloud.fail", "sb.cloud.dirty", "sb.cloud.full", "sb.cloud.tip.held", "sb.cloud.tip.fail", "sb.cloud.tip.dirty", "sb.cloud.tip.full", "sb.cloud.mins", "sb.cloud.hrs", "sb.ag.baby", "sb.ag.health", "sb.ag.cycle", "sb.feeds.label", "sb.feeds.one", "sb.feeds.tip", "sb.feeds.newest"]);
   keys.forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
@@ -759,4 +759,17 @@ test("FOCUS-SB the Focus card's panel uses the Focus timer card's own leg and ac
   assert.doesNotMatch(body, /localStorage\.setItem|orosAlarms/, "only widgets.js writes the leg and its alarm");
   const wg = fs.readFileSync(path.join(__dirname, "..", "widgets.js"), "utf8");
   assert.match(wg, /act: function \(what\) \{ if \(what === "start" \|\| what === "pause" \|\| what === "skip" \|\| what === "plus" \|\| what === "minus"\) pmAct\(what\); \}/);
+});
+
+test("ROOM-SB roomRows: the apps taking most of the shared space, from Device Info's own owner rules", () => {
+  const D = require("../device/core.js");
+  const ents = [{ key: "oros-calendar-data", len: 100000 }, { key: "oros-notes-data", len: 300000 }, { key: "oros-sync-state", len: 20000 }, { key: "oros-tiny-x", len: 200 }, { key: "other", len: 900000 }];
+  const rows = A.roomRows(ents, D, ["calendar", "notes"], {}, 1000000, 5);
+  assert.deepStrictEqual(rows.map((r) => r.owner), ["notes", "calendar", "_shell"]);
+  assert.strictEqual(rows[0].pct, Math.round(("oros-notes-data".length + 300000) / 1000000 * 1000) / 10);
+  assert.deepStrictEqual(A.roomRows(ents, null, [], {}, 10000), []);
+  const src = fs.readFileSync(path.join(__dirname, "..", "smartbar-apps.js"), "utf8");
+  const body = src.slice(src.indexOf("    FILL.storage = function"), src.indexOf("    // PEEK-AG (wave 2): a card of other apps"));
+  assert.doesNotMatch(body, /orosRoomCheck\(|freeCaches|localStorage\.setItem|removeItem/, "the panel only measures");
+  assert.match(body, /root\.__orosOpenAt\("settings", \{ section: "device" \}\)/);
 });
