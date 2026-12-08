@@ -8,14 +8,22 @@
 //                          (lines: [tokens] of the plain lines, kids: the
 //                          <BLOCK> children, in order in `items`)
 //   doc(text) / serialize(doc)   RT0 (1.2.0): lossless, serialize(doc(t)) === t;
+//   patch(text, cur, link, o)    RT1 (1.3.0): Studio's changes back into the .rpp;
+//                          linkOf names its parts by REAPER's GUIDs, hash(text)
 //                          setLine(line, vals) changes one line in place,
 //                          guids(top) names tracks, items and effects
+//   lockPath / lockText / lockState / beatState / conflictName
+//                          RT2 (1.4.0): who has the .rpp open (the lock
+//                          file beside it, Reaper Daemon's heartbeat) and
+//                          the name of a conflict copy
 //   toPackage(text, o)     → { content, report }: the project as an
 //                          `.orosstudio` package content (studio/package.js),
 //                          which StudioPackage.parse turns into a NEW project
 //                          (fresh ids, every field through core.js).
 //     o = { base: the orOS folder of the .rpp ("/internal/Drive/…/Song"),
-//           fxMeta(id) → { sliders: [{ i, name, path? }], inst? } for a
+//           fxMeta(id) → { sliders: [{ i, name, path? }], inst?, params? } for a
+//           (params, 1.5.0 FX-MAP: NULL JSFX's params.json sliders, so a
+//           CLAP/VST3 state is read and written by DPF symbol)
 //           NULL JSFX effect Studio has, else null,
 //           name: the project's name (the file's) }
 //     report = [{ k, n, x? }]: what was not carried or was carried
@@ -190,12 +198,42 @@
     for (var j = at + 1; j + 1 < parts.length && parts[j] !== "__dpf_parameters_end__"; j += 2) out.push({ sym: parts[j], v: parseFloat(parts[j + 1]) });
     return out;
   }
+  // FX-MAP: meta.params (params.json sliders) as symbol → { slider, param, min, max, def, step }
+  function symMap(meta) {
+    if (!meta || !Array.isArray(meta.params)) return null;
+    var m = {}, n = 0;
+    meta.params.forEach(function (e) {
+      if (e && typeof e.symbol === "string" && e.symbol && typeof e.slider === "number" && !e.file) { m[e.symbol] = e; n++; }
+    });
+    return n ? m : null;
+  }
+  // a DPF value as the slider holds it (STATE_FORMATS.md): NaN = the
+  // default, clamped, snapped to the step grid from min, 12 digits
+  function paramVal(v, e) {
+    var lo = typeof e.min === "number" ? e.min : -Infinity, hi = typeof e.max === "number" ? e.max : Infinity;
+    if (!isFinite(v)) v = typeof e.def === "number" ? e.def : 0;
+    v = Math.max(lo, Math.min(hi, v));
+    if (typeof e.step === "number" && e.step > 0 && isFinite(lo)) v = Math.max(lo, Math.min(hi, lo + Math.round((v - lo) / e.step) * e.step));
+    return +v.toPrecision(12);
+  }
   function slug(s) { return String(s || "").toLowerCase().replace(/\([^)]*\)/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, ""); }
 
   // ---------- toPackage ----------
   function toPackage(text, o) {
     o = o || {};
-    var P = parse(text), rep = {}, uid = 0;
+    var P = o.doc ? o.doc.top : parse(text), rep = {}, uid = 0;
+    // RT1: with o.doc, where each part came from (for patch): pkg id → { g: REAPER's GUID, n: its node, … }
+    var at = { t: {}, c: {}, f: {}, l: {} };
+    function fxGuid(chain, it) {
+      var i = chain.items.indexOf(it);
+      for (var j = i + 1; j < chain.items.length; j++) {
+        var x = chain.items[j];
+        if (!Array.isArray(x)) { if (x.tag === "PARMENV") continue; break; }
+        if (x[0] === "BYPASS") break;
+        if (x[0] === "FXID") return x[1] || "";
+      }
+      return "";
+    }
     var note = function (k, x) { var r = rep[k] = rep[k] || { k: k, n: 0 }; r.n++; if (x !== undefined && r.x === undefined) r.x = String(x).slice(0, 120); };
     if (P.tag !== "REAPER_PROJECT") throw new Error("notrpp");
     var fxMeta = typeof o.fxMeta === "function" ? o.fxMeta : function () { return null; };
@@ -225,14 +263,25 @@
         if (out.length >= max) { note("fxmax", where); return; }
         var slot = { u: "frpp" + String(++uid).padStart(6, "0"), id: id, on: on, s: {} };
         var sliders = (meta.sliders || []).filter(function (s) { return !s.path; });
-        var byI = {};
+        var byI = {}, pi = [];
         sliders.forEach(function (s) { byI[s.i] = s; });
         if (it.tag === "JS") {
           var vals = it.lines[0] || [];
           vals.forEach(function (v, k) { if (byI[k + 1] && v !== "-" && isFinite(parseFloat(v))) slot.s[String(k + 1)] = parseFloat(v); });
         } else {
           var st = kid(it, "STATE"), ps = st ? dpfParams(st.lines.map(function (l) { return l.raw; }).join("")) : null;
+          var bySym = symMap(meta);
           if (!ps) note("state", it.args[0]);
+          else if (bySym) {                         // FX-MAP: by symbol, exactly (params.json)
+            var map = [];
+            ps.forEach(function (q, k) {
+              var e = bySym[q.sym];
+              if (!e || !byI[e.slider]) { note("param", id + "." + q.sym); return; }
+              pi[k] = e.slider; map[e.param != null ? e.param : k] = e.slider;
+              slot.s[String(e.slider)] = paramVal(q.v, e);
+            });
+            slot._map = map;
+          }
           else ps.forEach(function (q, k) {
             var s = byI[k + 1];
             if (!s || slug(s.name).indexOf(slug(q.sym).split("_")[0]) < 0 && slug(q.sym).indexOf(slug(s.name).split("_")[0]) < 0) {
@@ -240,11 +289,13 @@
               s = sliders.filter(function (x) { return slug(x.name) === slug(q.sym); })[0] || s;
               if (!s) { note("param", id + "." + q.sym); return; }
             }
+            pi[k] = s.i;
             if (isFinite(q.v)) slot.s[String(s.i)] = q.v;
           });
-          slot._map = (ps || []).map(function (q, k) { return byI[k + 1] ? k + 1 : 0; });
+          if (!bySym) slot._map = (ps || []).map(function (q, k) { return byI[k + 1] ? k + 1 : 0; });
         }
         out.push(slot);
+        at.f[slot.u] = { g: fxGuid(node, it), n: it, chain: node, map: slot._map, pi: pi, kind: it.tag, sliders: sliders };
       });
       return out;
     }
@@ -260,6 +311,7 @@
       var vis = line(env, "VIS");                 // VIS 1 …: the lane was shown in REAPER
       if (vis && vis[1] === "1") lane._vis = true;
       lanesOut.push(lane);
+      at.l[lane.k] = { n: env, u: slot.u, i: i, k: k };
     }
     function clean(list) { return list.map(function (x) { var y = Object.assign({}, x); delete y._map; return y; }); }
 
@@ -318,14 +370,15 @@
         if (Array.isArray(it) && it[0] === "TAKE") { parts.push([]); if (it[1] === "SEL") sel = parts.length - 1; return; }
         parts[parts.length - 1].push(it);
       });
-      var main = itemClip(item, tid, parts, sel), out = main ? [main] : [];
+      var main = itemClip(item, tid, parts, sel), out = main ? [main] : [], ig = (line(item, "IGUID") || [])[1] || "";
+      if (main) at.c[main.id] = { g: ig, n: item, part: parts[sel], sel: sel, takes: parts.length, loop: (line(item, "LOOP") || [])[1] === "1" };
       if (main && muted) main.mu = 1;
       if (main && locked) main.lk = 1;
       if (parts.length > 1) {
         var lost = false;
         parts.forEach(function (p, i) {
           var c = i < C.MAX_TAKES ? itemClip(item, tid, parts, i) : null;
-          if (c && c.s) { c.ln = i + 1; out.push(c); } else lost = true;
+          if (c && c.s) { c.ln = i + 1; out.push(c); at.c[c.id] = { g: ig + "#" + i, n: item, part: p, sel: i, takes: parts.length, lane: true }; } else lost = true;
         });
         if (lost) note("takes", (line(item, "NAME") || [])[1]);
       }
@@ -421,8 +474,9 @@
       }
       ["VOLENV2", "PANENV2", "VOLENV", "PANENV", "MUTEENV", "WIDTHENV2"].forEach(function (tag) { if (kid(T, tag) && line(kid(T, tag), "PT")) note("trackenv", name + " " + tag); });
       tracks.push(t);
+      at.t[id] = { g: T.args[0] || (line(T, "TRACKID") || [])[1] || "", n: T, frozen: !!fz };
       (fz ? kids(fz, "ITEM") : []).concat(kids(T, "ITEM").filter(function (it) { return !fz || !line(it, "FREEZE"); })).forEach(function (it) {
-        itemClips(it, id).forEach(function (c) { clips.push(c); });
+        itemClips(it, id).forEach(function (c) { clips.push(c); if (fz && at.c[c.id]) at.c[c.id].frozen = true; });
       });
       if (fz) {                                   // the frozen audio, for reference
         var frozen = kids(T, "ITEM").filter(function (it) { return line(it, "FREEZE"); });
@@ -431,7 +485,8 @@
           if (t.par) ref.par = t.par;
           if (t.rgb) ref.rgb = t.rgb;
           tracks.push(ref);
-          frozen.forEach(function (it) { itemClips(it, ref.id).forEach(function (c) { clips.push(c); }); });
+          at.t[ref.id] = { ref: true };
+          frozen.forEach(function (it) { itemClips(it, ref.id).forEach(function (c) { clips.push(c); if (at.c[c.id]) at.c[c.id].frozen = true; }); });
         }
       }
       T.lines.filter(function (l) { return l[0] === "AUXRECV"; }).forEach(function (l) {
@@ -485,8 +540,513 @@
       content: { kind: "oros-studio-package", ver: 1, project: project, tracks: tracks, sources: sources, clips: clips },
       report: report,
       shown: shown,
+      at: o.doc ? at : undefined,
       counts: { tracks: tracks.length, clips: clips.length, sources: sources.length, fx: tracks.reduce(function (n, t) { return n + t.fx.length; }, 0) + clips.reduce(function (n, c) { return n + (c.fx ? c.fx.length : 0); }, 0) }
     };
+  }
+
+  // ---------- RT1: save a Studio project back into its .rpp (a patch) ----------
+  // patch(text, cur, link, o) → { text, report, link, changed }
+  //   text  the .rpp as it is on the disk (the one Studio linked: hash checked by the caller)
+  //   cur   { project, tracks, clips, sources }: the Studio project now (Studio ids)
+  //   link  { t: { trackGuid: trackId }, c: { itemGuid[#take]: clipId }, f: { fxGuid: slotUid } }
+  //   o     toPackage's options, plus guid() (a new "{…}" GUID) for what Studio added
+  // Only what Studio changed is written, each on its own line; every other
+  // byte stays. What cannot be written yet is reported (report codes rt.*)
+  // and stays in Studio's own copy.
+  var SRC_KIND = { wav: "WAVE", wave: "WAVE", mp3: "MP3", flac: "FLAC", ogg: "VORBIS", oga: "VORBIS", opus: "OPUS", aif: "AIFF", aiff: "AIFF", m4a: "M4A" };
+  var FI_CODE = { lin: 0, log: 1, exp: 2, s: 5 }, FO_CODE = { lin: 0, exp: 1, log: 2, s: 5 };
+  function fmt(x) {
+    var v = Math.round(x * 1e14) / 1e14;
+    if (!isFinite(v) || Math.abs(v) < 5e-15) return "0";
+    return v.toFixed(14).replace(/0+$/, "").replace(/\.$/, "");
+  }
+  function same(a, b) { return JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b); }
+  function dbLin(db) { return Math.pow(10, db / 20); }
+  function rndGuid() {
+    var h = "0123456789ABCDEF", s = "";
+    for (var i = 0; i < 32; i++) s += h[Math.floor(Math.random() * 16)];
+    return "{" + s.slice(0, 8) + "-" + s.slice(8, 12) + "-" + s.slice(12, 16) + "-" + s.slice(16, 20) + "-" + s.slice(20) + "}";
+  }
+  function indentOf(node) { return /^\s*/.exec(node.src || "")[0]; }
+  function mkLine(node, vals) {
+    var tk = vals.map(String), nl = vals.map(tok).join(" ");
+    tk.raw = nl; tk.src = indentOf(node) + "  " + nl; tk.eol = node.eol || "\n"; tk.lead = [];
+    return tk;
+  }
+  // set the line `key` of node (made, first in the block, when it is not there)
+  function putLine(node, key, vals) {
+    var l = line(node, key);
+    if (l) return setLine(l, vals);
+    var tk = mkLine(node, vals);
+    node.lines.unshift(tk); node.items.unshift(tk);
+    return tk;
+  }
+  // set some tokens of a line, the others as they are
+  function putTokens(l, at) {
+    var v = l.slice();
+    Object.keys(at).forEach(function (i) { while (v.length < +i) v.push("0"); v[+i] = at[i]; });
+    return setLine(l, v);
+  }
+  function dropItem(parent, it) {
+    var i = parent.items.indexOf(it);
+    if (i >= 0) parent.items.splice(i, 1);
+    var a = Array.isArray(it) ? parent.lines : parent.kids, j = a.indexOf(it);
+    if (j >= 0) a.splice(j, 1);
+  }
+  function parentOf(root, node) {
+    var hit = null;
+    (function walk(n) { if (hit) return; for (var i = 0; i < n.kids.length; i++) { if (n.kids[i] === node) { hit = n; return; } walk(n.kids[i]); } })(root);
+    return hit;
+  }
+  // text lines → block nodes, indented under parent
+  function graft(parent, textLines, before) {
+    var ind = indentOf(parent) + "  ", eol = parent.eol || "\n";
+    var d = doc(textLines.map(function (l) { return ind + l; }).join(eol) + eol);
+    var nodes = d.root.kids;
+    nodes.forEach(function (n) {
+      var at = before ? parent.items.indexOf(before) : -1;
+      if (at < 0) parent.items.push(n); else parent.items.splice(at, 0, n);
+      var k2 = before ? parent.kids.indexOf(before) : -1;
+      if (k2 < 0) parent.kids.push(n); else parent.kids.splice(k2, 0, n);
+    });
+    return nodes;
+  }
+  function b64enc(bytes) {
+    var out = "", i;
+    for (i = 0; i + 2 < bytes.length; i += 3) { var n = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2]; out += B64[n >> 18 & 63] + B64[n >> 12 & 63] + B64[n >> 6 & 63] + B64[n & 63]; }
+    var r = bytes.length - i;
+    if (r === 1) { var a = bytes[i] << 16; out += B64[a >> 18 & 63] + B64[a >> 12 & 63] + "=="; }
+    else if (r === 2) { var b = (bytes[i] << 16) | (bytes[i + 1] << 8); out += B64[b >> 18 & 63] + B64[b >> 12 & 63] + B64[b >> 6 & 63] + "="; }
+    return out;
+  }
+  function numTxt(v) { var x = +(+v).toPrecision(12); return String(Object.is(x, -0) ? 0 : x); }   // FX-MAP: 12 significant digits (%.12g)
+  // a DPF state with new values (vals[k] for parameter k, undefined = as it was); other bytes kept
+  function dpfWrite(b64, vals) {
+    var bytes = b64bytes(b64), parts = [], cur = [];
+    for (var i = 0; i < bytes.length; i++) { if (bytes[i] === 0) { parts.push(cur); cur = []; } else cur.push(bytes[i]); }
+    var tail = cur, str = function (p) { return String.fromCharCode.apply(null, p); };
+    var at = -1;
+    for (var j = 0; j < parts.length; j++) if (str(parts[j]) === "__dpf_parameters_begin__") { at = j; break; }
+    if (at < 0) return null;
+    for (var k = 0, q = at + 1; q + 1 < parts.length && str(parts[q]) !== "__dpf_parameters_end__"; q += 2, k++) {
+      if (vals[k] === undefined) continue;
+      var t = numTxt(vals[k]);
+      parts[q + 1] = t.split("").map(function (c) { return c.charCodeAt(0); });
+    }
+    var outB = [];
+    parts.forEach(function (p) { p.forEach(function (x) { outB.push(x); }); outB.push(0); });
+    tail.forEach(function (x) { outB.push(x); });
+    return b64enc(outB);
+  }
+  function setState(st, b64) {
+    var first = st.lines[0], ind = first ? /^\s*/.exec(first.src || "")[0] : indentOf(st) + "  ", eol = first ? first.eol : st.eol || "\n";
+    var w = first ? (first.raw || "").length || 128 : 128;
+    st.lines.slice().forEach(function (l) { dropItem(st, l); });
+    for (var i = 0; i < b64.length; i += w) {
+      var x = b64.slice(i, i + w), tk = [x];
+      tk.raw = x; tk.src = ind + x; tk.eol = eol; tk.lead = [];
+      st.lines.push(tk); st.items.push(tk);
+    }
+  }
+  // MIDI events of a clip's notes and controllers, in ticks (ppq a quarter)
+  function midiLines(notes, cc, ppq, beat, endT, ch) {
+    var ev = [], tk = function (t) { return Math.max(0, Math.round(t / beat * ppq)); };
+    (notes || []).forEach(function (n) {
+      ev.push({ t: tk(n[1]), o: 1, b: [0x90 | ch, n[0], Math.max(1, Math.min(127, Math.round(n[3])))] });
+      ev.push({ t: tk(n[1] + n[2]), o: 0, b: [0x80 | ch, n[0], 0] });
+    });
+    (cc || []).forEach(function (c) {
+      if (c[1] === C.CC_BEND) { var v = Math.max(0, Math.min(16383, Math.round(c[2]) + 8192)); ev.push({ t: tk(c[0]), o: 0.5, b: [0xE0 | ch, v & 127, v >> 7] }); }
+      else if (c[1] === C.CC_PROG) ev.push({ t: tk(c[0]), o: 0.5, b: [0xC0 | ch, Math.round(c[2]) & 127, 0] });
+      else if (c[1] >= 0 && c[1] < 120) ev.push({ t: tk(c[0]), o: 0.5, b: [0xB0 | ch, c[1], Math.max(0, Math.min(127, Math.round(c[2])))] });
+    });
+    ev.sort(function (a, b) { return a.t - b.t || a.o - b.o; });
+    var out = [], last = 0, hx = function (x) { return ("0" + x.toString(16)).slice(-2); };
+    ev.forEach(function (e) { out.push(["E", String(e.t - last), hx(e.b[0]), hx(e.b[1]), hx(e.b[2])]); last = e.t; });
+    var end = Math.max(last, tk(endT));
+    out.push(["E", String(end - last), hx(0xB0 | ch), "7b", "00"]);
+    return out;
+  }
+  // The package as Studio holds it (every value through core.js, as the
+  // import stored it), keeping the package's ids: what patch compares with.
+  function normBase(content, o) {
+    var SP = o.SP || (typeof module === "object" && module.exports ? require("./package.js") : root.StudioPackage);
+    var q = SP.parse(content, { newId: function (k) { return C.newId(k, Math.random); }, now: 1 });
+    var inv = function (m) { var r = {}; Object.keys(m).forEach(function (k) { r[m[k]] = k; }); return r; };
+    var iT = inv(q.ids.t), iC = inv(q.ids.c), iF = inv(q.ids.f);
+    var fxBack = function (list) { return (list || []).map(function (x) { return Object.assign({}, x, { u: iF[x.u] || x.u }); }); };
+    var laneBack = function (list) { return list ? list.map(function (l) { var f = C.laneFx(l.k); return f && iF[f.u] ? Object.assign({}, l, { k: C.fxLaneKey(iF[f.u], f.i) }) : l; }) : list; };
+    var tracks = q.tracks.map(function (t) {
+      var x = Object.assign({}, t, { id: iT[t.id], fx: fxBack(t.fx), auto: laneBack(t.auto) });
+      if (t.par) x.par = iT[t.par];
+      if (t.snd) x.snd = t.snd.map(function (z) { return Object.assign({}, z, { to: iT[z.to] }); });
+      return x;
+    });
+    // the frozen reference tracks (pkg id + "z") ride along as they were
+    content.tracks.forEach(function (t) { if (!q.ids.t[t.id] || !tracks.some(function (x) { return x.id === t.id; })) { if (/z$/.test(t.id)) tracks.push(t); } });
+    var clips = q.clips.map(function (c) { var x = Object.assign({}, c, { id: iC[c.id], t: iT[c.t] }); if (c.fx) x.fx = fxBack(c.fx); return x; });
+    var project = Object.assign({}, q.project, { fx: fxBack(q.project.fx) });
+    return { project: project, tracks: tracks, clips: clips, sources: q.sources };
+  }
+  function patch(text, cur, link, o) {
+    o = o || {};
+    var d = doc(text), P = d.top, pk = toPackage(text, Object.assign({}, o, { doc: d })), at = pk.at, pc = normBase(pk.content, o);
+    var guid = typeof o.guid === "function" ? o.guid : rndGuid;
+    var rep = {}, changed = 0, note = function (k, x) { var r = rep[k] = rep[k] || { k: k, n: 0 }; r.n++; if (x !== undefined && r.x === undefined) r.x = String(x).slice(0, 120); };
+    var L = { t: Object.assign({}, link && link.t), c: Object.assign({}, link && link.c), f: Object.assign({}, link && link.f), z: (link && link.z || []).slice() };
+    var byId = function (list) { var m = {}; (list || []).forEach(function (x) { m[x.id] = x; }); return m; };
+    var sT = byId(cur.tracks), sC = byId(cur.clips), sS = byId(cur.sources), sP = cur.project || {};
+    var inv = function (m) { var r = {}; Object.keys(m).forEach(function (g) { r[m[g]] = g; }); return r; };
+    var tG = inv(L.t), cG = inv(L.c), fG = inv(L.f);
+    var bpm = pc.project.bpm, beat = 60 / bpm, base = String(o.base || "").replace(/\/+$/, "");
+    var seenT = {}, seenC = {}, seenF = {}, tNode = {};
+    var w = function () { changed++; };
+
+    // ---- effects (one chain: pkg slots → the Studio chain) ----
+    function chainPatch(pkgFx, stFx, pkgAuto, stAuto, label, ro) {
+      var stByU = {};
+      (stFx || []).forEach(function (x) { stByU[x.u] = x; });
+      var kept = [];
+      (pkgFx || []).forEach(function (ps) {
+        var a = at.f[ps.u];
+        if (!a) return;
+        var su = a.g ? L.f[a.g] : undefined, ss = su ? stByU[su] : null;
+        if (su) seenF[su] = true;
+        if (ro) { if (!ss || !same(ss.s, ps.s) || ss.on !== ps.on) note("rt.frozen", label); return; }
+        if (!ss) {                                // removed in Studio: BYPASS … WAK
+          var ch = a.chain, i = ch.items.indexOf(a.n), j0 = i, j1 = i;
+          while (j0 > 0 && Array.isArray(ch.items[j0 - 1]) && ch.items[j0 - 1][0] === "BYPASS") { j0--; break; }
+          for (var j = i + 1; j < ch.items.length; j++) {
+            var x = ch.items[j];
+            if (!Array.isArray(x) && x.tag !== "PARMENV") break;
+            if (Array.isArray(x) && x[0] === "BYPASS") break;
+            j1 = j;
+            if (Array.isArray(x) && x[0] === "WAK") break;
+          }
+          ch.items.slice(j0, j1 + 1).forEach(function (x) { dropItem(ch, x); });
+          if (a.g) delete L.f[a.g];
+          w(); return;
+        }
+        kept.push(ss.u);
+        if (ss.on !== ps.on) {
+          var ix = a.chain.items.indexOf(a.n), by = ix > 0 && Array.isArray(a.chain.items[ix - 1]) && a.chain.items[ix - 1][0] === "BYPASS" ? a.chain.items[ix - 1] : null;
+          if (by) { putTokens(by, { 1: ss.on ? "0" : "1" }); w(); } else note("rt.fx", label);
+        }
+        if (!same(ss.s, ps.s)) {
+          if (a.kind === "JS") {
+            var l0 = a.n.lines[0];
+            if (!l0) note("rt.fx", label);
+            else { var chg = {}; Object.keys(ss.s || {}).forEach(function (k) { if (ss.s[k] !== ps.s[k]) chg[+k - 1] = numTxt(ss.s[k]); }); putTokens(l0, chg); w(); }
+          } else {
+            var st = kid(a.n, "STATE"), vals = [];
+            (a.pi || []).forEach(function (si, k) { if (si && ss.s && ss.s[String(si)] !== undefined && ss.s[String(si)] !== ps.s[String(si)]) vals[k] = ss.s[String(si)]; });
+            var nb = st ? dpfWrite(st.lines.map(function (l) { return l.raw; }).join(""), vals) : null;
+            if (!nb) note("rt.fx", label); else { setState(st, nb); w(); }
+          }
+        }
+        // its lanes
+        Object.keys(at.l).forEach(function (pkKey) {
+          var la = at.l[pkKey];
+          if (la.u !== ps.u) return;
+          var pl = (pkgAuto || []).filter(function (x) { return x.k === pkKey; })[0], sk = C.fxLaneKey(ss.u, la.i);
+          var sl = (stAuto || []).filter(function (x) { return x.k === sk; })[0];
+          seenF[sk] = true;
+          if (!pl) return;
+          if (!sl) { var par = a.chain; dropItem(par, la.n); w(); return; }
+          if (!same(sl.p, pl.p)) {
+            var pts = la.n.lines.filter(function (l) { return l[0] === "PT"; }), first = pts[0], pos = first ? la.n.items.indexOf(first) : la.n.items.length;
+            pts.forEach(function (l) { dropItem(la.n, l); });
+            sl.p.forEach(function (q, n) {
+              var tk = mkLine(la.n, ["PT", fmt(q[0]), fmt(q[1]), "0"]);
+              if (first) { tk.src = /^\s*/.exec(first.src)[0] + tk.raw; tk.eol = first.eol; }
+              la.n.items.splice(pos + n, 0, tk); la.n.lines.push(tk);
+            });
+            w();
+          }
+          if ((sl.on !== false) !== (pl.on !== false)) { putLine(la.n, "ACT", ["ACT", sl.on === false ? "0" : "1", "-1"]); w(); }
+        });
+      });
+      (stFx || []).forEach(function (x) { if (!fG[x.u]) note("rt.newfx", label + ": " + x.id); });
+      var stOrder = (stFx || []).map(function (x) { return x.u; }).filter(function (u) { return kept.indexOf(u) >= 0; });
+      if (!same(stOrder, kept)) note("rt.fxorder", label);
+      (stAuto || []).forEach(function (l) { var f = C.laneFx(l.k); if (!f || !fG[f.u]) { if (!seenF[l.k]) note("rt.lane", label); } });
+    }
+
+    // ---- tracks ----
+    var lastTrack = null;
+    pc.tracks.forEach(function (pt) {
+      var a = at.t[pt.id];
+      if (!a || a.ref) return;
+      lastTrack = a.n;
+      var sid = a.g ? L.t[a.g] : undefined, st = sid ? sT[sid] : null;
+      if (sid) seenT[sid] = true;
+      tNode[sid || ""] = a.n;
+      if (!st) {
+        if (!sid) return;
+        var bus = line(a.n, "ISBUS");
+        if (bus && bus[1] !== "0") { note("rt.folder", pt.name); return; }
+        dropItem(parentOf(d.root, a.n) || P, a.n);
+        delete L.t[a.g]; w();
+        return;
+      }
+      tNode[st.id] = a.n;
+      if (a.frozen) {
+        if (st.name !== pt.name || st.vol !== pt.vol || st.pan !== pt.pan || st.mute !== pt.mute || st.solo !== pt.solo) note("rt.frozen", pt.name);
+      }
+      if (st.name !== pt.name) { putLine(a.n, "NAME", ["NAME", st.name]); w(); }
+      if (st.vol !== pt.vol || st.pan !== pt.pan) {
+        var vp = line(a.n, "VOLPAN"), chg = {};
+        if (st.vol !== pt.vol) chg[1] = fmt(dbLin(st.vol));
+        if (st.pan !== pt.pan) chg[2] = fmt(st.pan / 100);
+        if (vp) putTokens(vp, chg); else putLine(a.n, "VOLPAN", ["VOLPAN", fmt(dbLin(st.vol)), fmt(st.pan / 100), "-1", "-1", "1"]);
+        w();
+      }
+      if (st.mute !== pt.mute || st.solo !== pt.solo) {
+        var ms = line(a.n, "MUTESOLO") || putLine(a.n, "MUTESOLO", ["MUTESOLO", "0", "0", "0"]), old = ms[2];
+        putTokens(ms, { 1: st.mute ? "1" : "0", 2: st.solo ? (old && old !== "0" ? old : "2") : "0" }); w();
+      }
+      if (!!st.ph !== !!pt.ph) { putLine(a.n, "IPHASE", ["IPHASE", st.ph ? "1" : "0"]); w(); }
+      if ((st.rgb || "") !== (pt.rgb || "") && st.rgb) {
+        var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(st.rgb);
+        if (m) { putLine(a.n, "PEAKCOL", ["PEAKCOL", String((parseInt(m[3], 16) << 16 | parseInt(m[2], 16) << 8 | parseInt(m[1], 16)) + 0x1000000)]); w(); }
+      }
+      var ptPar = pt.par ? (at.t[pt.par] && at.t[pt.par].g) : "", stPar = st.par ? tG[st.par] || "new" : "";
+      if (ptPar !== stPar || !!st.bus !== !!pt.bus) note("rt.folder", st.name);
+      if (!same((st.snd || []).map(function (q) { return [tG[q.to] || q.to, q.vol, q.pan, !!q.pre]; }),
+                (pt.snd || []).map(function (q) { return [at.t[q.to] && at.t[q.to].g, q.vol, q.pan, !!q.pre]; }))) note("rt.send", st.name);
+      chainPatch(pt.fx, st.fx, pt.auto, st.auto, st.name, a.frozen);
+      (st.auto || []).forEach(function (l) { if (!C.laneFx(l.k)) { var pl = (pt.auto || []).filter(function (x) { return x.k === l.k; })[0]; if (!pl || !same(pl.p, l.p)) note("rt.lane", st.name); } });
+      if (st.inst !== pt.inst || st.smp || st.br) { if (st.inst !== pt.inst || st.smp || (st.br && st.br.length)) note("rt.inst", st.name); }
+    });
+    // order: the linked tracks in Studio's order against the file's
+    var fileOrder = pc.tracks.filter(function (x) { return at.t[x.id] && !at.t[x.id].ref && L.t[at.t[x.id].g]; }).map(function (x) { return L.t[at.t[x.id].g]; });
+    var stOrder = cur.tracks.slice().sort(function (a, b) { return a.ord - b.ord; }).map(function (x) { return x.id; }).filter(function (id) { return fileOrder.indexOf(id) >= 0; });
+    if (!same(fileOrder, stOrder)) note("rt.order");
+    // tracks Studio added: after the last track, at the top level
+    cur.tracks.slice().sort(function (a, b) { return a.ord - b.ord; }).forEach(function (st) {
+      if (tG[st.id] || L.z.indexOf(st.id) >= 0) return;   // linked, or the frozen audio's own track
+      var g = guid(), Ls = ["<TRACK " + g, "  NAME " + tok(st.name || ""),
+        "  VOLPAN " + fmt(dbLin(st.vol || 0)) + " " + fmt((st.pan || 0) / 100) + " -1 -1 1",
+        "  MUTESOLO " + (st.mute ? 1 : 0) + " " + (st.solo ? 2 : 0) + " 0", "  IPHASE " + (st.ph ? 1 : 0), "  ISBUS 0 0", "  TRACKID " + g, "  MAINSEND 1 0", ">"];
+      var n = graft(P, Ls, null)[0];
+      if (lastTrack) {                            // right after the last track
+        dropItem(P, n);
+        var ii = P.items.indexOf(lastTrack) + 1, kk = P.kids.indexOf(lastTrack) + 1;
+        P.items.splice(ii, 0, n); P.kids.splice(kk, 0, n);
+      }
+      lastTrack = n;
+      L.t[g] = st.id; tG[st.id] = g; tNode[st.id] = n; w();
+      if (st.par) note("rt.folder", st.name);
+      (st.fx || []).forEach(function (x) { note("rt.newfx", st.name + ": " + x.id); });
+      if (st.inst || st.smp) note("rt.inst", st.name);
+    });
+
+    // ---- clips ----
+    pc.clips.forEach(function (pcl) {
+      var a = at.c[pcl.id];
+      if (!a) return;
+      var sid = a.g ? L.c[a.g] : undefined, sc = sid ? sC[sid] : null;
+      if (sid) seenC[sid] = true;
+      var label = pcl.name || (line(a.n, "NAME") || [])[1] || "";
+      var trk = at.t[pcl.t];
+      if (a.frozen || (trk && trk.frozen)) { if (sid && (!sc || sc.at !== pcl.at || sc.len !== pcl.len)) note("rt.frozen", label); return; }
+      if (a.lane) { if (sid && (!sc || !same(sc.n, pcl.n) || sc.at !== pcl.at || sc.len !== pcl.len || sc.off !== pcl.off)) note("rt.take", label); return; }
+      if (!sc) {
+        if (!sid) return;
+        if (a.takes > 1) { note("rt.take", label); return; }
+        var par = parentOf(d.root, a.n);
+        if (par) { dropItem(par, a.n); delete L.c[a.g]; w(); }
+        return;
+      }
+      var it = a.n, tl = function (key) { for (var i = 0; i < a.part.length; i++) if (Array.isArray(a.part[i]) && a.part[i][0] === key) return a.part[i]; return null; };
+      if (sc.at !== pcl.at) { putLine(it, "POSITION", ["POSITION", fmt(sc.at)]); w(); }
+      if (sc.len !== pcl.len) { putLine(it, "LENGTH", ["LENGTH", fmt(sc.len)]); w(); }
+      if (sc.off !== pcl.off) { var so = tl("SOFFS"); if (so) putTokens(so, { 1: fmt(sc.off) }); else putLine(it, "SOFFS", ["SOFFS", fmt(sc.off)]); w(); }
+      if (sc.fi !== pcl.fi || (sc.fis || "lin") !== (pcl.fis || "lin")) {
+        var fi = line(it, "FADEIN") || putLine(it, "FADEIN", ["FADEIN", "0", "0", "0"]);
+        putTokens(fi, { 1: String(FI_CODE[sc.fis || "lin"] || 0), 2: fmt(sc.fi) }); w();
+      }
+      if (sc.fo !== pcl.fo || (sc.fos || "lin") !== (pcl.fos || "lin")) {
+        var fo = line(it, "FADEOUT") || putLine(it, "FADEOUT", ["FADEOUT", "0", "0", "0"]);
+        putTokens(fo, { 1: String(FO_CODE[sc.fos || "lin"] || 0), 2: fmt(sc.fo) }); w();
+      }
+      if (!!sc.mu !== !!pcl.mu) { var mu = line(it, "MUTE"); if (mu) putTokens(mu, { 1: sc.mu ? "1" : "0" }); else putLine(it, "MUTE", ["MUTE", sc.mu ? "1" : "0", "0"]); w(); }
+      if (!!sc.lk !== !!pcl.lk) { var lk = line(it, "LOCK"), lv = lk ? parseInt(lk[1], 10) || 0 : 0; putLine(it, "LOCK", ["LOCK", String(sc.lk ? lv | 1 : lv & ~1)]); w(); }
+      if (sc.gain !== pcl.gain || (sc.pan || 0) !== (pcl.pan || 0)) {
+        var iv = line(it, "VOLPAN") || putLine(it, "VOLPAN", ["VOLPAN", "1", "0", "1", "-1"]), tv = a.sel > 0 ? tl("TAKEVOLPAN") : null;
+        var takeVol = tv ? num(tv[2], 1) : num(iv[1], 1);
+        if (sc.gain !== pcl.gain) putTokens(iv, { 3: fmt(dbLin(sc.gain) / (takeVol > 0 ? takeVol : 1)) });
+        if ((sc.pan || 0) !== (pcl.pan || 0)) { if (tv) putTokens(tv, { 1: fmt((sc.pan || 0) / 100) }); else putTokens(iv, { 2: fmt((sc.pan || 0) / 100) }); }
+        w();
+      }
+      if ((sc.r || 1) !== (pcl.r || 1) || !!sc.pp !== !!pcl.pp || (sc.st || 0) !== (pcl.st || 0)) {
+        var pr = tl("PLAYRATE") || putLine(it, "PLAYRATE", ["PLAYRATE", "1", "1", "0", "-1", "0", "0.0025"]);
+        putTokens(pr, { 1: fmt(sc.r || 1), 2: sc.pp ? "1" : "0", 3: fmt(sc.st || 0) }); w();
+      }
+      if (trk && trk.g && sc.t !== L.t[trk.g]) {                // moved to another track
+        var to = tNode[sc.t], from = parentOf(d.root, it);
+        if (to && from && to !== from) { dropItem(from, it); var close = to.items.length; to.items.splice(close, 0, it); to.kids.push(it); w(); }
+        else if (!to) note("rt.clip", label);
+      }
+      if (Array.isArray(pcl.n) || Array.isArray(sc.n)) {
+        if (!same(sc.n, pcl.n) || !same(sc.cc, pcl.cc)) {
+          var src = null;
+          a.part.forEach(function (x) { if (!Array.isArray(x) && x.tag === "SOURCE") src = x; });
+          var pooled = src && line(src, "POOLEDEVTS"), pid = pooled ? pooled[1] : "", shared = pid && text.split(pid).length > 2;
+          var hasX = src && (src.lines.some(function (l) { return l[0] === "X" || l[0] === "x"; }) || src.kids.length);
+          var evs = src ? src.lines.filter(function (l) { return l[0] === "E" || l[0] === "e"; }) : [];
+          if (!src || a.loop || shared || hasX || !evs.length) note("rt.midi", label);
+          else {
+            var hd = line(src, "HASDATA"), ppq = hd ? num(hd[2], 960) : 960, first = evs[0], pos = src.items.indexOf(first);
+            var chn = 0;
+            evs.some(function (l) { var s0 = parseInt(l[2], 16); if ((s0 & 0xf0) === 0x90) { chn = s0 & 15; return true; } return false; });
+            evs.forEach(function (l) { dropItem(src, l); });
+            midiLines(sc.n, sc.cc, ppq, beat, sc.off + sc.len, chn).forEach(function (vals, k) {
+              var tk = vals.slice(); tk.raw = vals.join(" "); tk.src = /^\s*/.exec(first.src)[0] + tk.raw; tk.eol = first.eol; tk.lead = [];
+              src.items.splice(pos + k, 0, tk); src.lines.push(tk);
+            });
+            w();
+          }
+        }
+      }
+      ["fx", "ev", "ep", "sm", "lp", "rv", "sp"].forEach(function (k) {
+        if (k === "fx" ? !same((sc.fx || []).map(function (x) { return [x.id, x.on, x.s]; }), (pcl.fx || []).map(function (x) { return [x.id, x.on, x.s]; })) : !same(sc[k], pcl[k])) note("rt.clip", label + " (" + k + ")");
+      });
+    });
+    // clips Studio added
+    cur.clips.forEach(function (sc) {
+      if (cG[sc.id] || sc.ln || L.z.indexOf(sc.t) >= 0) return;
+      var to = tNode[sc.t];
+      if (!to) { note("rt.clip", sc.name || ""); return; }
+      if (at.t && Object.keys(at.t).some(function (k) { return at.t[k].n === to && at.t[k].frozen; })) { note("rt.frozen", sc.name || ""); return; }
+      var g = guid(), g2 = guid(), Ls = ["<ITEM", "  POSITION " + fmt(sc.at), "  SNAPOFFS 0", "  LENGTH " + fmt(sc.len), "  LOOP " + (sc.lp ? 1 : 0), "  ALLTAKES 0",
+        "  FADEIN " + (FI_CODE[sc.fis || "lin"] || 0) + " " + fmt(sc.fi || 0) + " 0 1 0 0 0", "  FADEOUT " + (FO_CODE[sc.fos || "lin"] || 0) + " " + fmt(sc.fo || 0) + " 0 1 0 0 0",
+        "  MUTE " + (sc.mu ? 1 : 0) + " 0", "  SEL 0", "  IGUID " + g];
+      if (Array.isArray(sc.n)) {
+        Ls.push("  NAME " + tok(sc.name || "MIDI"), "  VOLPAN 1 " + fmt((sc.pan || 0) / 100) + " " + fmt(dbLin(sc.gain || 0)) + " -1", "  SOFFS " + fmt(sc.off || 0), "  PLAYRATE 1 1 0 -1 0 0.0025", "  CHANMODE 0", "  GUID " + g2,
+                "  <SOURCE MIDI", "    HASDATA 1 960 QN");
+        midiLines(sc.n, sc.cc, 960, beat, (sc.off || 0) + sc.len, 0).forEach(function (v) { Ls.push("    " + v.join(" ")); });
+        Ls.push("  >", ">");
+      } else {
+        var s = sS[sc.s], path = s ? (s.drive || s.path || "") : "", ext = (/\.([a-z0-9]+)$/i.exec(path) || [])[1];
+        var kind = ext && SRC_KIND[ext.toLowerCase()];
+        if (!s || !base || path.indexOf(base + "/") !== 0 || !kind) { note("rt.media", (s && s.name) || ""); return; }
+        var rel = path.slice(base.length + 1);
+        if (/FILE "?[^"\n]*\\/.test(text)) rel = rel.replace(/\//g, "\\");   // the way this project writes its paths
+        Ls.push("  NAME " + tok((s.name || rel).replace(/^.*\//, "")), "  VOLPAN 1 " + fmt((sc.pan || 0) / 100) + " " + fmt(dbLin(sc.gain || 0)) + " -1", "  SOFFS " + fmt(sc.off || 0),
+                "  PLAYRATE " + fmt(sc.r || 1) + " " + (sc.pp ? 1 : 0) + " " + fmt(sc.st || 0) + " -1 0 0.0025", "  CHANMODE 0", "  GUID " + g2,
+                "  <SOURCE " + kind, "    FILE " + tok(rel), "  >", ">");
+        if (sc.fx && sc.fx.length) note("rt.clip", (s.name || "") + " (fx)");
+      }
+      graft(to, Ls, null);
+      L.c[g] = sc.id; w();
+    });
+
+    // ---- the project ----
+    var tp = line(P, "TEMPO");
+    if (sP.bpm !== pc.project.bpm || sP.sig !== pc.project.sig) {
+      if (tp) putTokens(tp, { 1: fmt(sP.bpm), 2: String(sP.sig) }); else putLine(P, "TEMPO", ["TEMPO", fmt(sP.bpm), String(sP.sig), "4"]);
+      w();
+    }
+    if (!same(sP.tm, pc.project.tm)) note("rt.tempo");
+    if (sP.vol !== pc.project.vol) { var mv = line(P, "MASTER_VOLUME"); if (mv) putTokens(mv, { 1: fmt(dbLin(sP.vol)) }); else note("rt.master"); w(); }
+    if (!same(sP.loop, pc.project.loop)) {
+      var lpL = line(P, "LOOP"), sel = line(P, "SELECTION");
+      if (lpL) putTokens(lpL, { 1: sP.loop && sP.loop.on ? "1" : "0" }); else putLine(P, "LOOP", ["LOOP", sP.loop && sP.loop.on ? "1" : "0"]);
+      if (sP.loop) { if (sel) putTokens(sel, { 1: fmt(sP.loop.a), 2: fmt(sP.loop.b) }); else putLine(P, "SELECTION", ["SELECTION", fmt(sP.loop.a), fmt(sP.loop.b)]); }
+      w();
+    }
+    var mkOf = function (x) { return (x.mk || []).map(function (m) { return [m.t, m.n]; }); };
+    if (!same(mkOf(sP), mkOf(pc.project)) || !same(sP.rg || [], pc.project.rg || [])) {
+      var old = P.lines.filter(function (l) { return l[0] === "MARKER"; }), firstM = old[0], posM = firstM ? P.items.indexOf(firstM) : -1;
+      old.forEach(function (l) { dropItem(P, l); });
+      var rows = [], idx = 0;
+      (sP.mk || []).forEach(function (m) { rows.push({ t: m.t, v: ["MARKER", String(++idx), fmt(m.t), m.n || "", "0"] }); });
+      (sP.rg || []).forEach(function (r) { idx++; rows.push({ t: r.a, v: ["MARKER", String(idx), fmt(r.a), r.n || "", "1"] }); rows.push({ t: r.b, v: ["MARKER", String(idx), fmt(r.b), "", "1"] }); });
+      rows.sort(function (a, b) { return a.t - b.t; });
+      var ref = firstM || line(P, "TEMPO");
+      if (posM < 0) posM = ref ? P.items.indexOf(ref) + 1 : 0;
+      rows.forEach(function (r, k) {
+        var tk = r.v.slice(); tk.raw = r.v.map(tok).join(" "); tk.src = (ref ? /^\s*/.exec(ref.src)[0] : "  ") + tk.raw; tk.eol = ref ? ref.eol : "\n"; tk.lead = [];
+        P.items.splice(posM + k, 0, tk); P.lines.push(tk);
+      });
+      w();
+    }
+    chainPatch(pc.project.fx, sP.fx, null, null, "master", false);
+
+    var report = Object.keys(rep).map(function (k) { return rep[k]; });
+    return { text: changed ? serialize(d) : text, report: report, link: L, changed: changed };
+  }
+  // RT1: FNV-1a of the text (8 hex): has the file changed since Studio read it?
+  function hash(text) {
+    var h = 0x811c9dc5, s = String(text || "");
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return ("0000000" + h.toString(16)).slice(-8);
+  }
+  // RT1: the link of a project just opened from text: REAPER's GUIDs → the
+  // Studio ids its package parts got (ids = StudioPackage.parse's maps)
+  function linkOf(text, o, ids) {
+    var d = doc(text), at = toPackage(text, Object.assign({}, o, { doc: d })).at, L = { t: {}, c: {}, f: {}, z: [] }, miss = 0;
+    Object.keys(at.t).forEach(function (k) { var a = at.t[k]; if (a.ref) { if (ids.t[k]) L.z.push(ids.t[k]); return; } if (!a.g) { miss++; return; } if (ids.t[k]) L.t[a.g] = ids.t[k]; });
+    Object.keys(at.c).forEach(function (k) { var a = at.c[k]; if (!a.g || a.g[0] === "#") { miss++; return; } if (ids.c[k]) L.c[a.g] = ids.c[k]; });
+    Object.keys(at.f).forEach(function (k) { var a = at.f[k]; if (!a.g) { miss++; return; } if (ids.f[k]) L.f[a.g] = ids.f[k]; });
+    return { link: L, missing: miss };
+  }
+
+  // ---- RT2 (1.4.0): who has the project open, and conflict copies ----
+  // The lock file "<project>.rpp.oros-lock" lies beside the .rpp (an orOS
+  // Drive folder, so it reaches REAPER's computer): JSON { by: "studio" |
+  // "reaper", device, name, at, beat } (times in ms). Studio refreshes beat
+  // every minute while the song is open; the orOS Studio script in REAPER
+  // (RT3) does the same. A beat older than 5 minutes is stale (the other
+  // side closed or crashed) and is ignored.
+  var LOCK_EXT = ".oros-lock", LOCK_FRESH = 5 * 60 * 1000, LOCK_BEAT = 60 * 1000;
+  function lockPath(path) { return String(path || "") + LOCK_EXT; }
+  function lockText(by, device, name, at, now) {
+    return JSON.stringify({ by: by === "reaper" ? "reaper" : "studio", device: String(device || "").slice(0, 80), name: String(name || "").slice(0, 80), at: at, beat: now }) + "\n";
+  }
+  // a time as ms: a number (ms, or s when it is below 1e11) or an ISO text
+  function msOf(v) {
+    if (typeof v === "number" && isFinite(v)) return v < 1e11 ? v * 1000 : v;
+    if (typeof v === "string" && v) { var n = Date.parse(v); return isFinite(n) ? n : NaN; }
+    return NaN;
+  }
+  // the lock's text → { fresh, mine, by, name, age } (null: no lock or not one)
+  function lockState(text, me, now) {
+    var j;
+    try { j = JSON.parse(String(text || "")); } catch (e) { return null; }
+    if (!j || typeof j !== "object" || Array.isArray(j)) return null;
+    var by = j.by === "reaper" ? "reaper" : j.by === "studio" ? "studio" : "";
+    if (!by) return null;
+    var beat = msOf(j.beat !== undefined ? j.beat : j.at), age = now - beat;
+    // a beat from the future (another clock) counts as fresh for 5 minutes past it
+    var fresh = isFinite(beat) && age < LOCK_FRESH && age > -LOCK_FRESH;
+    var dev = typeof j.device === "string" ? j.device.slice(0, 80) : "";
+    return { fresh: fresh, mine: by === "studio" && !!me && dev === me, by: by, device: dev,
+             name: typeof j.name === "string" ? j.name.slice(0, 80) : "", age: isFinite(age) ? Math.max(0, age) : null };
+  }
+  // Reaper Daemon's heartbeat.json { project_name, alive_at, … } (when its
+  // bridge folder is an orOS Drive mirrored folder) → fresh when REAPER has
+  // this very .rpp open (by its file name) and the beat is under 5 minutes old
+  function beatState(text, rppPath, now) {
+    var j;
+    try { j = JSON.parse(String(text || "")); } catch (e) { return null; }
+    if (!j || typeof j !== "object") return null;
+    var nm = function (x) { return String(x || "").replace(/^.*[\/\\]/, "").normalize("NFC").toLowerCase(); };
+    var pn = j.project_name || j.projectName || j.project || "";
+    var t = msOf(j.alive_at !== undefined ? j.alive_at : j.ts !== undefined ? j.ts : j.time);
+    var age = now - t;
+    return { fresh: !!pn && nm(pn) === nm(rppPath) && isFinite(t) && age < LOCK_FRESH && age > -LOCK_FRESH,
+             name: String(pn).slice(0, 120), age: isFinite(age) ? Math.max(0, age) : null };
+  }
+  // "name (conflict YYYYMMDD-HHMMSS).rpp", as vault.js FILES-V names its copies
+  function conflictName(path, d, n) {
+    var slash = path.lastIndexOf("/"), dir = path.slice(0, slash), name = path.slice(slash + 1);
+    var dot = name.lastIndexOf("."), base = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : "";
+    var p2 = function (x) { return (x < 10 ? "0" : "") + x; };
+    var stamp = d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "-" + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds());
+    return dir + "/" + base + " (conflict " + stamp + (n ? "-" + n : "") + ")" + ext;
   }
 
   // What each report code means (the import's summary and the Gate's answer).
@@ -503,7 +1063,7 @@
     masterenv: "automation on the master's effects", tempomap: "tempo changes (MIDI follows the first tempo)"
   };
 
-  var api = { VERSION: "1.2.0", parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
+  var api = { VERSION: "1.5.0", paramVal: paramVal, symMap: symMap, lockPath: lockPath, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioRpp = api;
 })(typeof window !== "undefined" ? window : this);

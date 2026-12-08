@@ -35,7 +35,7 @@ test("files_read: PDFs read scanned pages (ocr true: up to 15), pictures in the 
   assert.match(SRC, /READ_PAGES = 40, OCR_PAGES = 5, OCR_PAGES_MORE = 15;/);
   assert.ok(SRC.includes("}), pics, opts && opts.ocr ? OCR_PAGES_MORE : OCR_PAGES);"), "the plan gets the pictures and the page cap");
   assert.match(SRC, /page\.getOperatorList\(\)/);
-  assert.equal((SRC.match(/pdfBytesText\(bytes, null, \{ ocr: a\.ocr === true \}\)/g) || []).length, 2, "files_read and local:");
+  assert.equal((SRC.match(/pdfBytesText\(bytes, null, \{ ocr: a\.ocr === true \}\)/g) || []).length, 3, "files_read, local: and mail_attachment (MAIL-GATE A1)");
   assert.match(SRC, /kind === "image" && \(!st\.cloud \|\| \(st\.size \|\| 0\) <= PIC_CLOUD_MAX\)/);
   assert.match(SRC, /PIC_CLOUD_MAX = 60 \* 1024 \* 1024/);
   const t = C.TOOL_FILES_READ || C.toolsFor({ files: true }).find((x) => x.name === "files_read");

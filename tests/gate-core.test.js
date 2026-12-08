@@ -28,7 +28,7 @@ test("allowed: only apps set to read, never the closed list", () => {
   assert.deepEqual(ok.map((a) => a.id), ["budget", "diary"], "a personal app the owner turned on is read; Passwords never");
   assert.deepEqual(G.NEVER.slice().sort(), ["assistant", "passwords"]);   // GATE-NEVER2; MAIL-GATE: Mail left it
   assert.deepEqual(G.SENSITIVE.slice().sort(), ["baby", "cycle", "diary", "familytree", "fitness", "health", "mail", "mood", "petcare", "together", "water", "zen"]);   // MAIL-GATE M5
-  assert.deepEqual(G.toolsOf("mail"), ["search_data", "read_item", "app_summary", "mail_list"]);
+  assert.deepEqual(G.toolsOf("mail"), ["search_data", "read_item", "app_summary", "mail_list", "mail_attachment"]);
   assert.deepEqual(G.toolsOf("petcare"), ["search_data", "read_item", "app_summary"], "Pet care is read only now, its summary stays");
   assert.deepEqual(G.toolsOf("budget"), ["search_data", "read_item", "app_summary", "budget_lines"]);
   assert.deepEqual(G.toolsOf("notes"), ["search_data", "read_item", "app_summary"]);   // GATE-ACT
