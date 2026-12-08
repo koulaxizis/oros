@@ -260,7 +260,7 @@
   CATALOG.overprint = { kind: "doc", args: { state: { t: "enum", v: ["", "on", "off"], def: "" }, swatch: { t: "str", max: 300 }, frame: { t: "str", max: 400 }, black: OO } };
   CATALOG.edition = { kind: "doc", args: { act: { t: "enum", v: ["list", "set", "remove", "export"], def: "list" }, edition: { t: "str", max: 60 },
     kind: { t: "enum", v: ["", "print", "ebook", "epub"], def: "" }, new_name: { t: "str", max: 60 }, skip_empty: OO, skip_contents: OO, skip_pages: { t: "str", max: 200 },
-    cover_doc: { t: "str", max: 200 }, epub_layout: { t: "enum", v: ["", "reflowable", "fixed", "pictures"], def: "" }, epub_fonts: OO, epub_page_list: OO,
+    cover_doc: { t: "str", max: 200 }, back_doc: { t: "str", max: 200 }, epub_layout: { t: "enum", v: ["", "reflowable", "fixed", "pictures"], def: "" }, epub_fonts: OO, epub_page_list: OO,
     print_bleed: OO, print_marks: OO, print_spreads: OO, pictures: { t: "enum", v: ["", "print", "screen"], def: "" }, isbn_from: { t: "enum", v: ["", "auto", "pb", "hb", "eb"], def: "" },
     out: { t: "str", max: 1030 },
     // LY-JPEG (Chris 2026-12-07): the pictures' JPEG quality and resolution (0 = the kind's own)
@@ -268,8 +268,13 @@
   // LY-FOLD (Chris 2026-12-07 «Φάκελοι μαζί με σετ»): the document's
   // folder on Layout's home, and the set of one book it belongs to
   CATALOG.folder = { kind: "doc", args: { to: { t: "str", max: 200 } } };
+  // P3 (Chris 2026-12-08 «Ναι, με κάρτα»): the documents go to Files' Trash,
+  // only after the owner's Delete on the device (the Assistant asks first)
+  CATALOG["delete"] = { kind: "doc", args: {} };
   CATALOG.joinset = { kind: "doc", args: { with: { t: "str", max: 200 } } };
-  var W3 = ["folder", "joinset", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
+  // Chris 2026-12-08: the set's own name, kept on each of its documents
+  CATALOG.setname = { kind: "doc", args: { name: { t: "str", max: 120 } } };
+  var W3 = ["folder", "joinset", "setname", "delete", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -282,8 +287,11 @@
     "a set with several documents (a body, a cover, a spread, an e-book) is listed by app_summary layout, ask which one is meant when two could be):\n" +
     OPS.map(function (op) { return op + ": " + SH.GUIDE.layout.ops[op] + (op === "pages" ? " (fields: n, at end|before|after with page, or before n / after n)" : ""); }).join("\n") +
     "\nrename: the document's name becomes `title`" +
+    "\ndelete: (alone) the targeted documents go to the Trash of orOS Files (restorable there); the owner is always asked on the device first, with each document's name, pages and last change, and nothing goes without their Delete; dry_run shows what would go" +
     "\nfolder: the document's folder on Layout's home, `to` \"Books/2026\" (a / makes a folder inside, at most 3 levels; \"\" = the top); a set shows in its main document's folder, so move each document of a set (app_summary layout lists folders and sets); edit_in_app designs folder with name works on every document in that folder" +
-    "\njoinset: puts the document in the set of one book with another document, `with` its name or id (a body, its cover or spread, its e-book layout; an edition's Book cover, an alternate layout, a Book or the same Publishing title join a set by themselves); with \"\" it leaves the set it was put in" +
+    "\njoinset: puts the document in the set of one book with another document, `with` its name or id (a body, its cover or spread, its e-book layout; an edition's Book cover, an alternate layout, a Book or the same Publishing title join a set by themselves); documents named \"<book> · <part>\" (or \" - \", \" (\") are one set by themselves; with \"\" the document leaves its set and stands alone (it joins no set by its name or folder)" +
+    "\nsetname: the name of the document's set on Layout's home, `name` (\"\" = the book's name again); target every document of the set (app_summary layout lists sets)" +
+    "\nfolder, joinset, setname and rename are asked on the owner's device first (a card naming the documents), like delete" +
     "\ncreate: a new document (only as the first command, with designs new): title, w and h the trim in u mm|cm|pt|in|px, n pages, facing (facing pages, default true), " +
     "side right|left (the side of the first page), mm the bleed on every side in mm, or bt bb bi bo for top, bottom, inside and outside (-1 = as mm), slug in mm, " +
     "margins t b i o in mm (-1 = 15; or margins \"t b i o\" as one text, one number = all four), ncol columns, gut the gutter in mm, grid a baseline grid step in pt (0 = none), color rgb|cmyk, icc fogra39 (the print profile for cmyk), " +
@@ -394,7 +402,7 @@
     "white never overprints; black on | off = 100 % black overprints (on by default); read back: swatches[].overprint and print_checks" +
     "\nedition: the document's editions as Export › Editions shows them (read_in_app lists them under editions): act list answers at once; act set changes edition `edition` (its name, or print, ebook, epub for the first of that kind) " +
     "or makes it when no edition has that name (kind print = Print PDF | ebook = E-book PDF | epub = EPUB needed; at most 8): new_name, skip_empty on|off (leave out empty pages), skip_contents on|off (leave out the contents pages), " +
-    "skip_pages page positions like 1-2,5 (none = none), cover_doc a Book cover document's name for an e-book's first page (none = none), epub_layout reflowable | fixed | pictures, epub_fonts on|off, epub_page_list on|off, " +
+    "skip_pages page positions like 1-2,5 (none = none), cover_doc a document's name or id for an e-book's first page (a Book cover gives its front panel, any other document its first page, fitted to the page; none = none), back_doc the same for an e-book PDF's last page (a Book cover gives its back panel, any other document its last page; none = none), epub_layout reflowable | fixed | pictures, epub_fonts on|off, epub_page_list on|off, " +
     "print_bleed, print_marks, print_spreads on|off, pictures print | screen, quality = JPEG quality 40-100 of its pictures (0 = the kind's own: print 90, e-book 85), dpi = its pictures' resolution 72-600 ppi (0 = pictures' own: print 300, screen 150), isbn_from pb | hb | eb (the Publishing format whose ISBN it carries; auto = the usual one); act remove deletes it; " +
     "act export makes that edition's file on the device (a PDF under /internal/Layout/PDF/, an EPUB under /internal/Layout/EPUB/, with its format's ISBN), out = a folder of Claude's for a copy; " +
     "list and export each go alone, as their own edit_in_app call (read_in_app also lists the editions)" +
@@ -535,6 +543,7 @@
     if (steps.some(function (st) { return isAltMake(st) && (!st.name || !(st.w >= 13) || !(st.h >= 13)); })) return { ok: false, err: "alternate mode make needs name and w and h in mm (at least 13)" };
     if (steps.length > 1 && steps.some(function (st) { return st.op === "cancel"; })) return { ok: false, err: "cancel goes alone" };
     if (steps.length > 1 && steps.some(function (st) { return st.op === "versions"; })) return { ok: false, err: "versions goes alone" };
+    if (steps.length > 1 && steps.some(function (st) { return st.op === "delete"; })) return { ok: false, err: "delete goes alone (send it as its own edit_in_app call)" };
     if (steps.some(function (st) { return st.op === "versions" && st.act !== "list" && !st.version; })) return { ok: false, err: "versions compare and restore need version (its number from act list, 1 = the newest, or its name)" };
     if (steps.some(function (st) { return st.op === "comment" && st.act !== "add" && !/^c[a-z0-9]{4,16}$/.test(String(st.id || "")); })) return { ok: false, err: "comment reply, resolve and reopen need id (a comment's id from read_in_app)" };
     if (steps.some(function (st) { return st.op === "comment" && (st.act === "add" || st.act === "reply") && !String(st.text || "").trim(); })) return { ok: false, err: "comment add and reply need text" };
@@ -697,10 +706,11 @@
     // (made before Z5) takes it as its trim with the next change
     if (st.op !== "create" && st.op !== "thumbs" && st.op !== "cancel" && st.op !== "version" && !(st.op === "edition" && (st.act === "list" || st.act === "export")) && st.op !== "versions" && PRO && PRO.settleSizes) PRO.settleSizes(doc, now);
     // LY-FOLD: folder and set (outprof.js keeps the rules)
-    if (st.op === "folder" || st.op === "joinset") {
+    if (st.op === "folder" || st.op === "joinset" || st.op === "setname") {
       var OF = node ? require("./outprof.js") : root.LY_OUT, x0 = JSON.stringify(doc.setup.ext || null);
       if (st.op === "folder") OF.setFolder(doc.setup, st.to || "");
-      else if (!st.with) OF.setSet(doc.setup, "");
+      else if (st.op === "setname") OF.setName(doc.setup, st.name || "");
+      else if (!st.with) { OF.setSet(doc.setup, "-"); OF.setName(doc.setup, ""); }
       else {
         var wq = norm(st.with), live = (env.docs || []).filter(function (d) { return d && d.id !== doc.id && !d.del && d.setup; });
         var w = live.filter(function (d) { return d.id === String(st.with).trim(); })[0] || live.filter(function (d) { return norm(d.name) === wq; })[0];
@@ -719,7 +729,7 @@
       doc.m = Math.max(now, (doc.m || 0) + 1);
       return 1;
     }
-    if (st.op === "create" || st.op === "thumbs" || st.op === "cancel" || st.op === "version") return 0;
+    if (st.op === "create" || st.op === "thumbs" || st.op === "cancel" || st.op === "version" || st.op === "delete") return 0;   // P3: delete is done by assist.js
     if (st.op === "images") {
       // env.pics: the pictures Layout read and stored, in order
       if (!env.pics) return (st.paths && st.paths.length) || 1;
@@ -840,8 +850,14 @@
         var cp = PRO.combinePart(s);
         if (cp.doc) {
           var q = norm(cp.doc), all = (env.docs || []).filter(function (d) { return d && d.id !== doc.id && !d.del && !M.needsNewer(d) && Array.isArray(d.pages); });
-          var src = all.filter(function (d) { return norm(d.name) === q; })[0] || all.filter(function (d) { return norm(d.name).indexOf(q) >= 0; })[0];
-          if (!src) { if (env.notes && env.notes.indexOf("noDoc") < 0) env.notes.push("noDoc"); return; }
+          // L1 (Glarolykoi 2026-12-08): a part by id too (doc:doc-…), and the
+          // report names the part that was not found
+          var src = all.filter(function (d) { return d.id === cp.doc.trim(); })[0] || all.filter(function (d) { return norm(d.name) === q; })[0] || all.filter(function (d) { return norm(d.name).indexOf(q) >= 0; })[0];
+          if (!src) {
+            var miss = "combine part " + (i + 1) + ": no other Layout document is called \"" + String(cp.doc).slice(0, 120) + "\"" + (cp.doc.trim() === doc.id || norm(doc.name) === q ? " (it is this document; a document cannot take its own pages)" : "") + " (noDoc)";
+            if (env.notes && env.notes.indexOf(miss) < 0) env.notes.push(miss);
+            return;
+          }
           var ord = M.pagesInOrder(src), lo = cp.from - 1, hi = cp.to ? cp.to : ord.length;
           var ids = ord.slice(lo, hi).map(function (p) { return p.id; });
           want += ids.length;
@@ -853,7 +869,16 @@
         }
       });
       if (!env.parts) return want;
-      return PRO.combinePages(doc, segs, st, now, env.idf);
+      var L1_NOTE = "combine: the document's one empty page made way for the parts";
+      // L1: a document that is one empty page (a new one, made for this)
+      // takes the parts in place of that page, so an eBook has no blank first page
+      var ord0 = M.pagesInOrder(doc), lone = ord0.length === 1 && !doc.items.some(function (it) { return it.pg === ord0[0].id; }) ? ord0[0].id : "";
+      var got = PRO.combinePages(doc, segs, st, now, env.idf);
+      if (got && lone) {
+        var at0 = M.pagesInOrder(doc).map(function (p) { return p.id; }).indexOf(lone);
+        if (at0 >= 0 && S.apply(doc, { op: "delpages", first: at0 + 1, last: 0 }, now, { grey: {} }) && env.notes && env.notes.indexOf(L1_NOTE) < 0) env.notes.push(L1_NOTE);
+      }
+      return got;
     }
     if (st.op === "place") {
       // LY-PLACE: env.pic, the picture Layout read and stored (proassist.js)
@@ -1307,6 +1332,20 @@
     var docs = docsOf(data), out = { n: 0, d: 0, per: [], cut: 0, made: 0, files: 0, notes: [], rm: 0 };
     // cancel changes no document: it stops the run that holds Layout
     if (steps.length && steps[0].op === "cancel") { out.ctl = 1; return out; }
+    // P3: delete removes whole documents (counted as removals, so the owner is asked)
+    if (steps.length && steps[0].op === "delete") {
+      ids.forEach(function (id) {
+        var src = docs.filter(function (d) { return d.id === id; })[0];
+        if (!src) return;
+        out.n++; out.d++; out.rm++;
+        // an index entry (the Assistant's) has pages as a number and m or at as the time
+        var pgs = typeof src.pages === "number" ? src.pages : Array.isArray(src.pages) ? src.pages.length : 0;
+        var when = typeof src.m === "number" ? src.m : typeof src.at === "number" ? src.at : 0;
+        out.per.push({ id: id, name: src.name || "", n: 1, pages: pgs, m: when });
+      });
+      out.del = 1;
+      return out;
+    }
     if (steps.length && steps[0].op === "create") {
       var nd = PRO.makeDoc(steps[0], 1), k0 = 0;
       out.made = 1;

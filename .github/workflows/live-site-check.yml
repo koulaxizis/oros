@@ -1,0 +1,42 @@
+name: Live site check
+
+# Daily model-free check of useoros.online (token savings, Chris 2026-12-07):
+# uptime of the shell, sw.js, apps.json, manifest and download page; the live
+# APP_VERSION against main (deploy); the TLS certificate (14+ days left); and
+# every https link on the live download page. Read-only, no secrets.
+# The weekly orOS walk routine reads the latest run and its
+# live-site-check.json artifact instead of making these requests itself.
+# "Run workflow" in the Actions tab checks at once.
+
+on:
+  schedule:
+    - cron: '43 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-site-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10   # takes about 1 min
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 100
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+      - name: Check the live site
+        run: node .github/scripts/live-site-check.js live-site-check.json https://useoros.online/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: live-site-check
+          path: live-site-check.json
+          retention-days: 14

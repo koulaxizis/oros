@@ -157,6 +157,32 @@
       back(key, { failed: 1, why: code, notes: AI_WHY[code] ? [AI_WHY[code]] : [] });
     });
   }
+  // LD-MATCH: the master's Maximizer set so the open project's mix
+  // reaches the target, mixed and measured on the device; Undo puts the
+  // project back as it was
+  var MATCH_WHY = { none: "the master has no NULL Maximizer", full: "the master's effect chain is full: no NULL Maximizer fits", missing: "some of the project's sounds are not on this device yet", empty: "the project has nothing to play", busy: "Studio is already matching a target", rpp: "the song is a REAPER project with no NULL Maximizer on the master: one added in Studio would not reach REAPER, so the owner adds it in REAPER first",
+                    stopped: "the owner pressed Stop", changed: "another project was opened meanwhile", silent: "the mix is silent", error: "Studio could not mix or measure the song" };
+  function matchJob(key, st, id) {
+    busy = true;
+    if (H.pid() !== id) H.open(id);
+    var before = null;
+    new Promise(function (ok) { setTimeout(ok, 300); }).then(function () {
+      if (H.pid() !== id) return { why: "changed" };
+      before = K.snapshot(H.data(), id);
+      return H.match(st);
+    }).then(function (x) {
+      x = x || { why: "error" };
+      if (!x.ok) { busy = false; back(key, { failed: 1, why: x.why, notes: MATCH_WHY[x.why] ? [MATCH_WHY[x.why]] : [] }); return; }
+      var rec = { tok: newTok(), at: Date.now(), projects: [{ id: id, before: before }] };
+      rec.fp = fp(stateOf(rec));
+      return put(rec).then(function () {
+        busy = false;
+        var p = C.find(H.data(), "projects", id);
+        back(key, { ok: 1, n: 1, d: 1, per: [{ name: p ? p.name : "", n: 1 }], cut: 0, notes: [x.line], tok: rec.tok });
+        H.undoToast(t("as.done1", { n: 1 }), function () { undo({ tok: rec.tok }); });
+      });
+    }).then(null, function () { busy = false; back(key, { failed: 1, why: "error" }); });
+  }
   function edit(rq) {
     var key = rq && typeof rq.key === "string" ? rq.key : "";
     var chk = K.check(rq && rq.steps);
@@ -164,6 +190,7 @@
     if (chk.ok && (chk.steps[0].op === "stems" || chk.steps[0].op === "tomidi")) { aiJob(key, chk.steps[0]); return; }
     var ids = rq && Array.isArray(rq.docs) ? rq.docs.filter(function (id) { return typeof id === "string" && C.find(H.data(), "projects", id); }).slice(0, 300) : [];
     var held = busy || H.busy();
+    if (chk.ok && ids.length && !held && chk.steps[0].op === "match") { matchJob(key, chk.steps[0], ids[0]); return; }
     if (!chk.ok || !ids.length || held) {
       H.toast(t("as.bad"));
       back(key, { failed: 1, why: !chk.ok ? "bad" : held ? "busy" : "gone" });

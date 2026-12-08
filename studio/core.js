@@ -218,7 +218,7 @@
   }
   function keySet(list) { var o = {}; list.forEach(function (k) { o[k] = 1; }); return o; }
   var KNOWN = {
-    projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind", "tm", "rg", "fn", "key", "ref"]),
+    projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind", "tm", "rg", "fn", "key", "ref", "rpp", "lt"]),
     books: keySet(["id", "m", "name", "ch", "open", "close", "spec", "pub", "meta", "rt", "sample"]),
     tracks: keySet(["id", "m", "p", "name", "color", "vol", "pan", "mute", "solo", "ord", "fx", "inst", "smp", "auto", "br", "lv",
                     "bus", "par", "snd", "ph", "w", "rgb", "fn", "fz"]),
@@ -714,8 +714,70 @@
     if (key) o.key = key;
     var rf = normRef(x.ref);                        // E7
     if (rf) o.ref = rf;
+    var rl = normRppLink(x.rpp);                    // RT1
+    if (rl) o.rpp = rl;
+    var lt = normLt(x.lt);                          // LD-MATCH
+    if (lt) o.lt = lt;
     return keepExtras(o, x, KNOWN.projects);
   }
+  // ---------- RPP-RT wave RT1: the REAPER project a song is linked to ----------
+  // rpp (optional, on projects): { path: the .rpp on the orOS disk (an
+  // orOS Drive folder), h: the hash of the text Studio last read or wrote
+  // (8 hex), t / c / f: REAPER's GUID (an item's take: GUID#k) → the
+  // Studio id of the track, clip or effect slot, z: the Studio ids of the
+  // tracks that only show a frozen track's audio }. Save to REAPER writes
+  // the song's changes into that file (rpp.js patch).
+  var RPP_GUID_RE = /^\{[0-9A-Fa-f-]{36}\}(#\d{1,2})?$/, RPP_SID_RE = /^[tcf][a-z0-9]{6,24}$/;
+  function normRppMap(m, kind, max) {
+    var out = {}, n = 0;
+    if (!isPlain(m)) return out;
+    Object.keys(m).sort(cmpStr).forEach(function (g) {
+      var v = m[g];
+      if (n >= max || !RPP_GUID_RE.test(g) || typeof v !== "string" || !RPP_SID_RE.test(v) || v.charAt(0) !== kind) return;
+      out[g] = v; n++;
+    });
+    return out;
+  }
+  function normRppLink(x) {
+    if (!isPlain(x) || typeof x.path !== "string" || !SRC_PATH_RE.test(x.path) || x.path.indexOf("/..") >= 0 || !/\.rpp$/i.test(x.path)) return null;
+    if (typeof x.h !== "string" || !/^[0-9a-f]{8}$/.test(x.h)) return null;
+    var o = { path: x.path, h: x.h, t: normRppMap(x.t, "t", MAX_TRACKS * 2), c: normRppMap(x.c, "c", MAX_CLIPS * 2), f: normRppMap(x.f, "f", MAX_TRACKS * (MAX_FX + 4) + MAX_CLIPS) };
+    var z = Array.isArray(x.z) ? x.z.filter(function (id) { return typeof id === "string" && RPP_SID_RE.test(id) && id.charAt(0) === "t"; }).slice(0, MAX_TRACKS) : [];
+    if (z.length) o.z = z;
+    return o;
+  }
+  // ---------- LD-MATCH: the song's own loudness target ----------
+  // lt (optional, on projects): the Loudness window's Custom target,
+  // { i: integrated LUFS -24..-6, tp: true peak dBTP -3..-0.1 }
+  var LT_I = [-24, -6], LT_TP = [-3, -0.1];
+  function normLt(x) {
+    if (!x || typeof x !== "object" || !isNum(x.i) || !isNum(x.tp)) return null;
+    return { i: round(clamp(x.i, LT_I[0], LT_I[1]), 1), tp: round(clamp(x.tp, LT_TP[0], LT_TP[1]), 1) };
+  }
+  // One pass of «Match the target»: the NULL Maximizer's Input Gain moves
+  // by the miss, clamped to its range (-12..+12 dB) and rounded to 0.1 dB.
+  // → { gain, done, end: "" | "hi" (it needs more than +12) | "lo", fail }
+  var MATCH_TOL = 0.1, MATCH_PASSES = 6, MATCH_GAIN = [-12, 12];
+  function matchStep(gain, target, measured) {
+    gain = isNum(gain) ? round(clamp(gain, MATCH_GAIN[0], MATCH_GAIN[1]), 1) : 0;
+    if (!isNum(measured) || measured <= -70 || !isNum(target)) return { gain: gain, done: true, end: "", fail: true };
+    var miss = target - measured;
+    if (Math.abs(miss) <= MATCH_TOL + 1e-9) return { gain: gain, done: true, end: "" };
+    var g = round(clamp(gain + miss, MATCH_GAIN[0], MATCH_GAIN[1]), 1);
+    if (g === gain) return { gain: g, done: true, end: miss > 0 ? "hi" : "lo" };
+    return { gain: g, done: false, end: "" };
+  }
+  // The Maximizer's sliders before the loop: the ceiling at or under the
+  // target's true peak (-3..-0.1) and True Peak on; Learn (16) untouched
+  // → a new s object
+  function matchCeil(s, tp) {
+    var o = Object.assign({}, s || {}), lim = round(clamp(isNum(tp) ? tp : -1, LT_TP[0], LT_TP[1]), 1);
+    var ceil = isNum(o["2"]) ? o["2"] : -0.3;
+    if (ceil > lim) o["2"] = lim;
+    o["13"] = 1;
+    return o;
+  }
+
   // ---------- STUDIO-DAW E7: the reference track ----------
   // ref (optional, on projects): a finished song to compare with. It is
   // not a track: it never plays into the mix, an export, stems or a
@@ -2607,6 +2669,7 @@
     normFz: normFz, freezeSig: freezeSig, freezeBlock: freezeBlock,
     DATA_VER: DATA_VER, MAX_PROJECTS: MAX_PROJECTS, MAX_CHAPTERS: MAX_CHAPTERS, MAX_BOOKS: MAX_BOOKS,
     normBook: normBook, bookParts: bookParts, books: books, songCount: songCount, chapterCount: chapterCount,
+    normLt: normLt, matchStep: matchStep, matchCeil: matchCeil, MATCH_PASSES: MATCH_PASSES, MATCH_TOL: MATCH_TOL, LT_I: LT_I, LT_TP: LT_TP,
     normRef: normRef, refGainDb: refGainDb, tonalBalance: tonalBalance, refAt: refAt,
     TPL_KINDS: TPL_KINDS, MAX_TPL: MAX_TPL, MAX_TPL_D: MAX_TPL_D, normTpl: normTpl, tplList: tplList, tplBody: tplBody, tplRow: tplRow,
     trackTpl: trackTpl, projectTpl: projectTpl, tplInsert: tplInsert, tplProject: tplProject, macroSteps: macroSteps,
@@ -2637,7 +2700,7 @@
     LICENCES: LICENCES, normLic: normLic, credits: credits, STEMS: STEMS, normSt: normSt,
     // STUDIO-DAW D0
     MAX_BYTES: MAX_BYTES, OLD_FX: OLD_FX, MAX_TAKE_FX: MAX_TAKE_FX, MAX_SENDS: MAX_SENDS, FADE_SHAPES: FADE_SHAPES,
-    MIN_RATE: MIN_RATE, MAX_RATE: MAX_RATE, SRC_PATH_RE: SRC_PATH_RE,
+    MIN_RATE: MIN_RATE, MAX_RATE: MAX_RATE, SRC_PATH_RE: SRC_PATH_RE, normRppLink: normRppLink,
     routing: routing, audibleIn: audibleIn, paths: paths, fadeCurve: fadeCurve, clipRate: clipRate, srcPos: srcPos,
     rescueChain: rescueChain, normSends: normSends, normTempos: normTempos, normRegions: normRegions,
     dataBytes: dataBytes, fitsStore: fitsStore,

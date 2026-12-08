@@ -281,3 +281,21 @@ test("Settings › Device sizes and the factory reset list know the store", () =
   const view = fs.readFileSync(path.join(__dirname, "..", "device", "view.js"), "utf8");
   assert.match(view, /movedEntries\(\)/);
 });
+
+test("W2: Notes move the same way, next to Bookmarks", async () => {
+  const br = browser(), t = tab(br);
+  const w0 = win(t);                                   // a device already on W1
+  w0.localStorage.setItem(KEY, '{"items":["kept"]}');
+  await w0.__orosAS.flushed(); await settle();
+  br.ls.set("oros-appstore", JSON.stringify({ id: JSON.parse(br.ls.get("oros-appstore")).id, keys: [KEY] }));
+  br.ls.set("oros-notes-data", '{"pages":{"p1":{"title":"Σημείωση"}}}');
+  const t2 = tab(br);
+  const w = win(t2);
+  assert.strictEqual(w.stops, 1, "a new key is read in first");
+  await settle(40);
+  assert.ok(!br.ls.has("oros-notes-data"));
+  const w2 = win(t2);
+  assert.strictEqual(w2.localStorage.getItem("oros-notes-data"), '{"pages":{"p1":{"title":"Σημείωση"}}}');
+  assert.strictEqual(w2.localStorage.getItem(KEY), '{"items":["kept"]}', "W1 data stays");
+  assert.deepStrictEqual(JSON.parse(br.ls.get("oros-appstore")).keys.sort(), [KEY, "oros-notes-data"].sort());
+});

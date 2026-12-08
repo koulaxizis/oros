@@ -147,6 +147,9 @@ input[type="color"] { width: 44px; height: 34px; padding: 2px; border: 1px solid
   gap: 14px;
   padding: 14px 12px calc(20px + env(safe-area-inset-bottom, 0px));
   align-content: start;
+  /* Chris 2026-12-08: rows as tall as their cards, so the list scrolls
+     (auto rows shrank to fit the window and cut the cards off) */
+  grid-auto-rows: max-content;
 }
 .docs > .hint { grid-column: 1 / -1; }
 .doc-card {
@@ -172,6 +175,7 @@ input[type="color"] { width: 44px; height: 34px; padding: 2px; border: 1px solid
 .doc-more { position: absolute; right: 4px; bottom: 6px; }
 /* LY-FOLD: folders and sets on the home */
 .home-crumbs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.crumb-more { margin-left: auto; }
 .crumb { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 700; padding: 6px 4px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .crumb[aria-current="page"] { color: var(--text); cursor: default; }
 .crumb-sep { color: var(--text-dim); }
@@ -181,8 +185,10 @@ input[type="color"] { width: 44px; height: 34px; padding: 2px; border: 1px solid
 .folder-card .doc-title { max-width: 100%; }
 .folder-card:hover, .folder-card:focus-visible { border-color: var(--accent); outline: none; }
 .set-box { grid-column: 1 / -1; border: 1px solid var(--border); border-radius: 12px; padding: 10px; background: var(--bg-desktop); min-width: 0; }
-.set-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 0 2px 8px; min-width: 0; }
-.set-docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.set-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 2px 8px; min-width: 0; }
+.set-head .set-name { min-width: 0; max-width: 100%; font-size: 16px; }
+.set-head .set-ren { margin-left: auto; }
+.set-docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); grid-auto-rows: max-content; gap: 10px; }
 .doc-role { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .03em; }
 .empty { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; }
 .empty-title { font-size: 18px; font-weight: 800; }
