@@ -163,6 +163,25 @@
     });
     return best;
   }
+  // JOIN-1 (wave 2, 22): the online meeting of an event row: an https
+  // address in its place (row.text), else one of a known meeting service
+  // in its first note line (row.more). → the URL, or "".
+  var MEET_HOSTS = /(^|\.)(meet\.google\.com|zoom\.us|zoom\.com|teams\.microsoft\.com|teams\.live\.com|meet\.jit\.si|jitsi\.org|whereby\.com|webex\.com|gotomeeting\.com|meet\.goto\.com|discord\.gg|bigbluebutton\.org|chime\.aws|skype\.com)$/i;
+  function joinLinkOf(row) {
+    if (!row || typeof row !== "object") return "";
+    var pick = function (txt, anyHost) {
+      var m = String(txt || "").match(/https:\/\/[^\s<>"'()]+/g) || [];
+      for (var i = 0; i < m.length; i++) {
+        var u = m[i].replace(/[.,;:!?]+$/, ""), h = "";
+        try { h = new URL(u).hostname; } catch (e) { continue; }
+        if (h && (anyHost || MEET_HOSTS.test(h)) && u.length <= 500) return u;
+      }
+      return "";
+    };
+    var u = pick(row.text, true);
+    (Array.isArray(row.more) ? row.more : []).forEach(function (x) { if (!u) u = pick(x, false); });
+    return u;
+  }
   // Late tasks + today's tasks (+ the rows the summary folded away).
   function taskCount(g) {
     if (!g) return 0;
@@ -268,7 +287,7 @@
 
   var model = { VER: VER, KEY: KEY, playingOf: playingOf, batteryCard: batteryCard, BAT_LOW: BAT_LOW, peekRows: peekRows, hiLo: hiLo, KINDS: KINDS, MONEY: MONEY, SOON_MIN: SOON_MIN,
                 norm: norm, parse: parse, listOf: listOf, toggle: toggle, step: step, mins: mins,
-                nextEvent: nextEvent, taskCount: taskCount, focusOf: focusOf, clock: clock,
+                nextEvent: nextEvent, joinLinkOf: joinLinkOf, taskCount: taskCount, focusOf: focusOf, clock: clock,
                 monthSpent: monthSpent, money: money, ymdOf: ymdOf, LOOKS: LOOKS, lookOf: lookOf, APPS: APPS,
                 LIVE: LIVE, liveOf: liveOf, rowOf: rowOf, liveWanted: liveWanted,
                 ZONES: ZONES, ZONE_W: ZONE_W, zoneOf: zoneOf, zonesOf: zonesOf, hiddenToday: hiddenToday,
@@ -785,6 +804,31 @@
   function fillEvent(p) {
     var now = new Date(), today = ymdOf(now), l = loc();
     if (!peekAt) peekAt = { y: now.getFullYear(), m: now.getMonth() };
+    // JOIN-1 (wave 2, 22): the next event of today first, with `Join` for
+    // an online meeting and `Route` for a place (Maps gives the time to
+    // leave). Never under Sensitive work.
+    var nx = !strict() && todayCache && todayCache.groups ? (function () {
+      var hid = {};
+      (todayCache.apps || []).forEach(function (a) { if (a.sensitive) hid[a.id] = true; });
+      return nextEvent(todayCache.groups.today, now.getHours() * 60 + now.getMinutes(), hid);
+    })() : null;
+    if (nx) {
+      var nr = nx.row, link = joinLinkOf(nr), route = (nr.acts || []).filter(function (a) { return a && a.k === "route"; })[0];
+      p.appendChild(el("div", "pk-sec", t(nx.now ? "sb.event.now" : "sb.join.next")));
+      var line = el("div", "pk-row pk-st");
+      var go = pbtn("pk-lnk", null, function () { closePeek(); call(function () { root.orosToday.open(nr.app, nr.target); }); }, (nr.time || "") + " " + nr.title);
+      go.appendChild(el("span", "pk-t", nr.time || ""));
+      go.appendChild(el("span", "pk-w", nr.title));
+      line.appendChild(go);
+      if (link) line.appendChild(pbtn("pk-act", t("sb.join.join"), function () {
+        closePeek();
+        try { var w = root.open(link, "_blank", "noopener,noreferrer"); if (w) w.opener = null; } catch (e) {}
+      }, t("sb.join.joinL").replace("{t}", nr.title)));
+      if (route && !link) line.appendChild(pbtn("pk-act", t("sb.join.route"), function () {
+        closePeek(); call(function () { root.orosToday.act(route); });
+      }, t("sb.join.routeL").replace("{t}", nr.title)));
+      p.appendChild(line);
+    }
     var nav = el("div", "pk-nav");
     var title = new Date(peekAt.y, peekAt.m, 1).toLocaleDateString(l, { month: "long", year: "numeric" });
     function shift(n) {

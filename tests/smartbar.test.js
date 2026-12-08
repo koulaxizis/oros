@@ -158,7 +158,7 @@ test("shell strings for every chip in EN, EL and DE", () => {
     "sb.bat.label", "sb.bat.charging", "sb.bat.low", "sb.bat.tip", "sb.play.tip",
     "sb.menu.title", "sb.menu.hide", "sb.menu.hidden", "sb.menu.zl", "sb.menu.zc", "sb.menu.zr", "sb.menu.earlier", "sb.menu.later", "sb.menu.remove", "sb.menu.settings",
     "sb.note.aiNear", "sb.note.aiOver", "sb.note.budNeg", "sb.note.budNegB", "sb.week.out", "sb.week.screen",
-    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.alarm.next", "sb.alarm.skip", "sb.alarm.off", "sb.alarm.skipL", "sb.alarm.offL", "sb.alarm.skipped", "sb.alarm.undo", "pk.rainHour", "pk.dryHour", "sb.room.title", "sb.room.most", "sb.room.pet", "sb.room.manage", "sb.mail.read", "sb.mail.readL", "sb.mail.archive", "sb.mail.archiveL", "sb.water.today", "sb.water.add", "sb.week.water", "sb.ag.late", "sb.ag.today", "sb.ag.done", "sb.ag.doneL", "sb.wish.send", "sb.wish.sendL", "sb.wish.bday", "sb.wish.anniv", "sb.wish.bdayS", "sb.wish.annivS", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
+    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.alarm.next", "sb.alarm.skip", "sb.alarm.off", "sb.alarm.skipL", "sb.alarm.offL", "sb.alarm.skipped", "sb.alarm.undo", "sb.join.next", "sb.join.join", "sb.join.joinL", "sb.join.route", "sb.join.routeL", "pk.rainHour", "pk.dryHour", "sb.room.title", "sb.room.most", "sb.room.pet", "sb.room.manage", "sb.mail.read", "sb.mail.readL", "sb.mail.archive", "sb.mail.archiveL", "sb.water.today", "sb.water.add", "sb.week.water", "sb.ag.late", "sb.ag.today", "sb.ag.done", "sb.ag.doneL", "sb.wish.send", "sb.wish.sendL", "sb.wish.bday", "sb.wish.anniv", "sb.wish.bdayS", "sb.wish.annivS", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
     "sb.cloud.held", "sb.cloud.fail", "sb.cloud.dirty", "sb.cloud.full", "sb.cloud.tip.held", "sb.cloud.tip.fail", "sb.cloud.tip.dirty", "sb.cloud.tip.full", "sb.cloud.mins", "sb.cloud.hrs", "sb.ag.baby", "sb.ag.health", "sb.ag.cycle", "sb.feeds.label", "sb.feeds.one", "sb.feeds.tip", "sb.feeds.newest"]);
   keys.forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
@@ -788,4 +788,16 @@ test("RAIN-1 wxHourlyOf / wxHourlyRows: the next 12 hours from this hour on", ()
   assert.strictEqual(out[1].pop, 60);
   assert.deepStrictEqual(fns.of(null, now), []);
   assert.deepStrictEqual(fns.rows([{ t: "2026-12-08T13:00" }, { t: "2026-12-08T14:00" }, { t: "bad" }, null], now).map((r) => r.t), ["2026-12-08T14:00"]);
+});
+
+test("JOIN-1 joinLinkOf: an https place, or a known meeting service in the note; nothing else", () => {
+  assert.strictEqual(M.joinLinkOf({ text: "https://meet.jit.si/OrosTeam", more: [] }), "https://meet.jit.si/OrosTeam");
+  assert.strictEqual(M.joinLinkOf({ text: "Office 3", more: ["10:00–11:00", "Call: https://us02web.zoom.us/j/123?pwd=x."] }), "https://us02web.zoom.us/j/123?pwd=x");
+  assert.strictEqual(M.joinLinkOf({ text: "Office", more: ["see https://example.org/agenda"] }), "", "a note's other links are not a meeting");
+  assert.strictEqual(M.joinLinkOf({ text: "http://meet.jit.si/x" }), "", "https only");
+  assert.strictEqual(M.joinLinkOf({ text: "javascript:alert(1)" }), "");
+  assert.strictEqual(M.joinLinkOf(null), "");
+  const src = fs.readFileSync(path.join(__dirname, "..", "smartbar.js"), "utf8");
+  assert.match(src, /root\.open\(link, "_blank", "noopener,noreferrer"\)/);
+  assert.match(src, /var nx = !strict\(\) && todayCache/);
 });
