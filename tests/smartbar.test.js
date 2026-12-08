@@ -648,3 +648,21 @@ test("STRIP-1: strip class on a phone only, one menu per long press, folded card
   assert.match(src, /var held = menuHook\(b, k, function \(\) \{ closePop\(\); cardMenu\(k, more && more\.el\); \}\);/);
   assert.match(src, /if \(isLive\(kind\)\) return function \(\) \{ return false; \};/);
 });
+
+// CARDS-2 (smartbar 1.16.0): other apps' Today rows as cards, the next thing first; personal apps say only how many.
+test("CARDS-2 agendaCard next: late tasks, then events ahead, then today's lines; personal cards never show words", () => {
+  const today = "2026-12-08";
+  const rows = [{ kind: "info", title: "Info", due: today }, { kind: "event", title: "Maria 40", due: "2026-12-10" },
+    { kind: "event", title: "Old", due: "2026-12-01" }, { kind: "task", title: "Late", due: "2026-12-05" }, { kind: "task", title: "Later", due: "2026-12-20" }, null];
+  assert.deepStrictEqual(A.agendaCard("crm", rows, today), { n: 3, first: rows[3], days: 0 });
+  assert.deepStrictEqual(A.agendaCard("bday", [rows[1]], today), { n: 1, first: rows[1], days: 2 });
+  assert.strictEqual(A.agendaCard("bday", [rows[2]], today), null);               // past events say nothing
+  assert.strictEqual(A.agendaCard("bday", [], today), null);
+  for (const k of ["bday", "crm", "shop", "forms", "pets", "garage", "letters", "publish", "baby", "health", "cycle"])
+    assert.ok(M.KINDS.includes(k) && M.APPS[k] && A.KINDS.includes(k), k);
+  assert.ok(M.MONEY.crm && M.MONEY.shop);
+  const src = read("smartbar-apps.js");
+  assert.match(src, /var PERSONAL = \{ baby: 1, health: 1, cycle: 1 \};/);
+  assert.match(src, /if \(PERSONAL\[kind\] && strict\(\)\) return null;/);
+  assert.match(src, /if \(PERSONAL\[kind\]\) \{\n\s+return \{ v: String\(c\.n\), l: t\("sb\.ag\." \+ kind\)/);   // a count, never a row's title
+});

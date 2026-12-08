@@ -44,7 +44,15 @@
   // whatever Today's own on/off says, since the person ticked the card).
   var AGENDA = { habits: ["habits", 1], plants: ["plants", 1], chores: ["chores", 1], timer: ["timesheet", 1],
                  invoices: ["invoices", 1], trip: ["travel", 31], kanban: ["kanban", 1], meal: ["meals", 1],
-                 reading: ["library", 1] };
+                 reading: ["library", 1],
+                 // CARDS-2 (v1.16.0): other apps' Today rows, the next thing first
+                 bday: ["contacts", 7], crm: ["crm", 1], shop: ["shop", 1], forms: ["forms", 1], pets: ["petcare", 1],
+                 garage: ["garage", 30], letters: ["newsletter", 7], publish: ["publish", 7],
+                 baby: ["baby", 1], health: ["health", 1], cycle: ["cycle", 1] };
+  // CARDS-2: personal apps: the bar says only how many and opens the app,
+  // never a row's words; hidden under Sensitive work (off until ticked).
+  var PERSONAL = { baby: 1, health: 1, cycle: 1 };
+  var NEXT = { bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1, baby: 1, health: 1, cycle: 1 };
   function dayGap(a, b) {               // whole days from YYYY-MM-DD a to b
     var pa = a.split("-"), pb = b.split("-");
     return Math.round((Date.UTC(+pb[0], +pb[1] - 1, +pb[2]) - Date.UTC(+pa[0], +pa[1] - 1, +pa[2])) / 86400000);
@@ -81,6 +89,19 @@
         if (!best || r.due < best.due) best = r;
       });
       return best ? { days: dayGap(today, best.due), row: best } : null;
+    }
+    // CARDS-2: tasks due today or late (oldest first), then events from
+    // today on (soonest first), then today's info lines.
+    //   → { n, first, days } (days from today to first's day, 0 = today)
+    if (NEXT[kind]) {
+      var tasks = ok.filter(function (r) { return r.kind === "task" && due(r) <= today; })
+        .sort(function (a, b) { return due(a) < due(b) ? -1 : due(a) > due(b) ? 1 : String(a.time || "") < String(b.time || "") ? -1 : 0; });
+      var evs = ok.filter(function (r) { return r.kind === "event" && YMD.test(r.due || "") && r.due >= today; })
+        .sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : String(a.time || "") < String(b.time || "") ? -1 : 0; });
+      var infos = ok.filter(function (r) { return r.kind === "info" && due(r) === today; });
+      var all = tasks.concat(evs, infos);
+      if (!all.length) return null;
+      return { n: all.length, first: all[0], days: all[0].kind === "event" ? Math.max(0, dayGap(today, all[0].due)) : 0 };
     }
     if (kind === "meal" || kind === "reading" || kind === "timer") {
       var line = ok.filter(function (r) { return r.kind === "info" && due(r) === today && (kind !== "timer" || r.id === "run"); })[0];
@@ -211,6 +232,18 @@
   IC.ai = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M10 10h4v4h-4zM9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg>';
   IC.claude = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>';
   IC.mail = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>';
+  // CARDS-2 icons
+  IC.bday = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16v-8H4zM4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0M12 13V9M12 6.5V6"/></svg>';
+  IC.crm = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M21 20a6 6 0 0 0-3.5-5.5"/></svg>';
+  IC.shop = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.5 12h-13zM9 7a3 3 0 0 1 6 0"/></svg>';
+  IC.forms = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>';
+  IC.pets = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="10" r="1.8"/><circle cx="10" cy="6" r="1.8"/><circle cx="14" cy="6" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 3-4 2-2 1-4 0-4-2z"/></svg>';
+  IC.garage = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM5 11h14"/><circle cx="7.5" cy="13.5" r=".6"/><circle cx="16.5" cy="13.5" r=".6"/></svg>';
+  IC.letters = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-7-7 18-3-8z"/><path d="M11 14l10-10"/></svg>';
+  IC.publish = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h12"/></svg>';
+  IC.baby = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M9 11h.01M15 11h.01M9.5 15a3.5 3.5 0 0 0 5 0"/></svg>';
+  IC.health = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>';
+  IC.cycle = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16"/></svg>';
   IC.alarm = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1.5M5 4L2.5 6.5M19 4l2.5 2.5"/></svg>';
   IC.bill = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
   IC.cloud = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/><path d="M12 11v3M12 16.5v.01"/></svg>';
@@ -451,6 +484,24 @@
       return { v: String(c.n), l: t("sb." + kind + (c.n === 1 ? ".one" : ".label")), cls: kind === "invoices" ? "sb-soon" : "",
                tip: tip, go: opener(kind, c.n === 1 ? c.first : null) };
     }
+    // CARDS-2: the next thing: when (an event ahead) or how many, then what.
+    function nextCard(kind, now) {
+      if (PERSONAL[kind] && strict()) return null;
+      var app = AGENDA[kind][0];
+      if (appLocked(app)) return null;
+      var c = cardOf(kind, now);
+      if (!c) return null;
+      var when = c.days === 0 ? "" : (c.days === 1 ? t("sb.trip.tomorrow") : t("sb.trip.in").replace("{n}", c.days));
+      var more = c.n > 1 ? t("sb.list.more").replace("{n}", c.n - 1) : "";
+      if (PERSONAL[kind]) {
+        return { v: String(c.n), l: t("sb.ag." + kind), cls: "", tip: t("sb.ag." + kind) + " · " + appName(app), go: function () { api.host().open(app); } };
+      }
+      var title = c.first.title.slice(0, 80);
+      return { v: when || (c.n > 1 ? String(c.n) : title), l: when || c.n > 1 ? title : "", cls: (when ? "" : "sb-txt") + (c.first.kind === "task" && due0(c.first) < ymdOf(new Date(now)) ? " sb-soon" : ""),
+               u: 0, tip: title + (c.first.text ? " · " + String(c.first.text).slice(0, 80) : "") + (when ? " · " + when : "") + (more ? " · " + more : "") + " · " + appName(app),
+               go: opener(kind, c.n === 1 || when ? c.first : null) };
+    }
+    function due0(r) { return /^\d{4}-\d{2}-\d{2}$/.test(r.due || "") ? r.due : "9999"; }
     function lineCard(kind, now) {
       var c = cardOf(kind, now);
       if (!c) return null;
@@ -865,6 +916,17 @@
         return { v: val, l: lab, cls: a.over && money ? "sb-now" : (a.near ? "sb-soon" : ""), u: a.over ? 1 : 0, tip: tip, n: n,
                  go: function () { if (!api.peek || !api.peek("ai")) api.host().open("assistant"); } };
       },
+      bday: function (now) { return nextCard("bday", now); },
+      crm: function (now) { return strict() ? null : nextCard("crm", now); },
+      shop: function (now) { return strict() ? null : nextCard("shop", now); },
+      forms: function (now) { return nextCard("forms", now); },
+      pets: function (now) { return nextCard("pets", now); },
+      garage: function (now) { return nextCard("garage", now); },
+      letters: function (now) { return nextCard("letters", now); },
+      publish: function (now) { return nextCard("publish", now); },
+      baby: function (now) { return nextCard("baby", now); },
+      health: function (now) { return nextCard("health", now); },
+      cycle: function (now) { return nextCard("cycle", now); },
       habits: function (now) { return countCard("habits", now); },
       plants: function (now) { return countCard("plants", now); },
       chores: function (now) { return countCard("chores", now); },
