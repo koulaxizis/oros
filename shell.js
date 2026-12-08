@@ -13825,7 +13825,37 @@
         window.orosSync.markDirty();
       }
     },
-    list: function () { return alarmsRead(); }
+    list: function () { return alarmsRead(); },
+    // NEWCARDS-2 (smart bar's alarm panel): skip the next ring only. A
+    // daily alarm moves on by one whole day (a newer mtime, so the skip
+    // wins the merge); a once alarm is removed like remove(). Returns the
+    // alarm as it was, for restore(), or null.
+    skip: function (id) {
+      var list = alarmsRead(), was = null;
+      for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) { was = alarmCanon(list[i]); break; }
+      if (!was || alarmIsTimer(id)) return null;
+      if (was.repeat !== "daily") { this.remove(id); return was; }
+      var d = new Date(was.at); d.setDate(d.getDate() + 1);
+      list[i] = { id: was.id, at: d.getTime(), label: was.label, repeat: "daily", state: "pending", mtime: Math.max(Date.now(), was.mtime + 1) };
+      alarmsWrite(list);
+      if (window.orosSync && typeof window.orosSync.markDirty === "function") window.orosSync.markDirty();
+      return was;
+    },
+    // Undo of skip(): the alarm comes back at its old time with a newer
+    // mtime (it then wins over the skip and over a tombstone), unless that
+    // time has passed meanwhile.
+    restore: function (was) {
+      var c = alarmCanon(was);
+      if (!c || alarmIsTimer(c.id) || c.at <= Date.now()) return false;
+      var list = alarmsRead().filter(function (a) { return !a || a.id !== c.id; });
+      var tombs = alarmTombsRead();
+      c.mtime = Math.max(Date.now(), c.mtime + 1, tombs[c.id] ? tombs[c.id].t + 1 : 0);
+      if (tombs[c.id]) { delete tombs[c.id]; alarmTombsWrite(alarmTombsLive(tombs, Date.now())); }
+      list.push(c);
+      alarmsWrite(list);
+      if (window.orosSync && typeof window.orosSync.markDirty === "function") window.orosSync.markDirty();
+      return true;
+    }
   };
 
   // ---------- 9e2. Calendar reminder engine (Wave 3) ----------

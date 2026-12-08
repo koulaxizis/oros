@@ -157,7 +157,7 @@ test("shell strings for every chip in EN, EL and DE", () => {
     "sb.bat.label", "sb.bat.charging", "sb.bat.low", "sb.bat.tip", "sb.play.tip",
     "sb.menu.title", "sb.menu.hide", "sb.menu.hidden", "sb.menu.zl", "sb.menu.zc", "sb.menu.zr", "sb.menu.earlier", "sb.menu.later", "sb.menu.remove", "sb.menu.settings",
     "sb.note.aiNear", "sb.note.aiOver", "sb.note.budNeg", "sb.note.budNegB", "sb.week.out", "sb.week.screen",
-    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
+    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.alarm.next", "sb.alarm.skip", "sb.alarm.off", "sb.alarm.skipL", "sb.alarm.offL", "sb.alarm.skipped", "sb.alarm.undo", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
     "sb.cloud.held", "sb.cloud.fail", "sb.cloud.dirty", "sb.cloud.full", "sb.cloud.tip.held", "sb.cloud.tip.fail", "sb.cloud.tip.dirty", "sb.cloud.tip.full", "sb.cloud.mins", "sb.cloud.hrs", "sb.ag.baby", "sb.ag.health", "sb.ag.cycle", "sb.feeds.label", "sb.feeds.one", "sb.feeds.tip", "sb.feeds.newest"]);
   keys.forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
@@ -612,6 +612,25 @@ test("NEWCARDS-1 alarmCard: next pending alarm within 24 h, never a timer's or t
   assert.strictEqual(A.alarmCard(list, now, null).at, now + 120000);
   assert.strictEqual(A.alarmCard([{ id: "b", at: now + 30 * 3600000, state: "pending" }], now, null), null);
   assert.strictEqual(A.alarmCard(null, now, null), null);
+});
+// NEWCARDS-2 (8): the alarm panel lists the next 24 h and skips one ring.
+test("NEWCARDS-2 alarmsAhead: soonest first, ids kept; skip/restore go through orosAlarms and sync", () => {
+  const now = Date.UTC(2026, 11, 8, 20);
+  const list = [{ id: "b", at: now + 5 * 3600000, state: "pending", repeat: "daily" }, { id: "a", at: now + 3600000, state: "pending", label: "Pills" },
+    { id: "tmr-1", at: now + 60, state: "pending" }, { id: "z", at: now + 25 * 3600000, state: "pending" }];
+  assert.deepStrictEqual(A.alarmsAhead(list, now, null).map((x) => [x.id, x.daily]), [["a", false], ["b", true]]);
+  assert.deepStrictEqual(A.alarmsAhead("x", now, null), []);
+  const src = fs.readFileSync(path.join(__dirname, "..", "smartbar-apps.js"), "utf8");
+  assert.match(src, /var PEEKS = \{[^}]*alarm: 1/);
+  assert.match(src, /A\.skip\(a\.id\)/);
+  assert.match(src, /A\.restore\(x\.was\)/);
+  const sh = fs.readFileSync(path.join(__dirname, "..", "shell.js"), "utf8");
+  const body = sh.slice(sh.indexOf("    skip: function (id) {"), sh.indexOf("  // ---------- 9e2."));
+  assert.match(body, /d\.setDate\(d\.getDate\(\) \+ 1\)/, "a daily alarm moves by one whole day");
+  assert.match(body, /mtime: Math\.max\(Date\.now\(\), was\.mtime \+ 1\)/, "the skip wins the merge");
+  assert.match(body, /this\.remove\(id\); return was;/, "a once alarm goes, with its tombstone");
+  assert.match(body, /tombs\[c\.id\]\.t \+ 1/, "restore beats the tombstone");
+  assert.strictEqual((body.match(/markDirty\(\)/g) || []).length, 2);
 });
 test("NEWCARDS-1 billCard: Budget's next recurring expense in 14 days, deleted ones left out", () => {
   const P = require("../budget/plan.js");

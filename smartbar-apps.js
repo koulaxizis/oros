@@ -249,7 +249,7 @@
   IC.bill = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
   IC.cloud = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/><path d="M12 11v3M12 16.5v.01"/></svg>';
   var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1, feeds: 1 };
-  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1 };
+  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1 };
 
   // CLAUDE-CARD (Chris 2026-12-08 card «Κάρτα Claude χωρίς όρια»): what
   // Claude did through orOS Gate today, from the Gate's own lists:
@@ -342,16 +342,21 @@
   // end = pmEnd) belong to their own pills, not here.
   //   → { at, label, daily } | null
   var ALARM_AHEAD = 86400000;
-  function alarmCard(list, now, pmEnd) {
-    var best = null;
+  // alarmsAhead: all of them, soonest first, with id (the panel's list).
+  function alarmsAhead(list, now, pmEnd) {
+    var out = [];
     (Array.isArray(list) ? list : []).forEach(function (a) {
       if (!a || typeof a !== "object" || a.state !== "pending" || typeof a.at !== "number" || !isFinite(a.at)) return;
       if (typeof a.id === "string" && a.id.indexOf("tmr-") === 0) return;
       if (typeof pmEnd === "number" && Math.abs(a.at - pmEnd) < 5000) return;
       if (a.at <= now || a.at - now > ALARM_AHEAD) return;
-      if (!best || a.at < best.at) best = a;
+      out.push({ id: typeof a.id === "string" ? a.id : "", at: a.at, label: typeof a.label === "string" ? a.label.slice(0, 60) : "", daily: a.repeat === "daily" });
     });
-    return best ? { at: best.at, label: typeof best.label === "string" ? best.label.slice(0, 60) : "", daily: best.repeat === "daily" } : null;
+    return out.sort(function (x, y) { return x.at - y.at; });
+  }
+  function alarmCard(list, now, pmEnd) {
+    var a = alarmsAhead(list, now, pmEnd)[0];
+    return a ? { at: a.at, label: a.label, daily: a.daily } : null;
   }
   // billCard: Budget's next recurring expense in the next 14 days
   // (plan.subscriptions, the same list as Budget's Subscriptions).
@@ -680,7 +685,53 @@
         req.onupgradeneeded = function () { try { req.transaction.abort(); } catch (e) {} };
       }, function () { fd.busy = false; });
     }
+    function openAlarms() {
+      if (typeof root.__orosOpenTime === "function") call(function () { root.__orosOpenTime("alarms"); }); else api.host().open("time");
+    }
+    function alarmsNow(now) {
+      var read = function (k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+      var pm = read("oros-time-pmrun");
+      return alarmsAhead(read("oros-alarms"), now, pm && typeof pm.end === "number" ? pm.end : null);
+    }
+    // NEWCARDS-2 (8): the alarms of the next 24 h, each skippable once
+    // (a daily one rings again tomorrow, a once one goes) with Undo while
+    // the panel is open. Through orosAlarms, so the change syncs.
+    var skipped = [];                                  // [{ was, at }] this panel only
+    function hm(at) {
+      try { return new Date(at).toLocaleTimeString(locNow(), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }); } catch (e) { return ""; }
+    }
     var FILL = {
+      alarm: function (p, kit) {
+        var A = root.orosAlarms, now = Date.now(), list = alarmsNow(now).slice(0, 4);
+        if (!list.length && !skipped.length) return false;
+        var again = function () { p.textContent = ""; if (!FILL.alarm(p, kit)) kit.close(); call(function () { api.repaint(["alarm"]); }); };
+        p.appendChild(kit.el("div", "pk-sec", t("sb.alarm.next")));
+        list.forEach(function (a) {
+          var r = kit.el("div", "pk-row pk-st");
+          r.appendChild(kit.el("span", "pk-w", hm(a.at) + (a.label ? " · " + a.label : "")));
+          if (A && typeof A.skip === "function" && a.id) {
+            var b = kit.pbtn("pk-act", t(a.daily ? "sb.alarm.skip" : "sb.alarm.off"), function () {
+              var was = call(function () { return A.skip(a.id); });
+              if (was) skipped.push({ was: was, at: a.at });
+              again();
+            }, t(a.daily ? "sb.alarm.skipL" : "sb.alarm.offL").replace("{t}", hm(a.at)));
+            r.appendChild(b);
+          }
+          p.appendChild(r);
+        });
+        skipped.forEach(function (x, i) {
+          var r = kit.el("div", "pk-row pk-st pk-done");
+          r.appendChild(kit.el("span", "pk-w", t("sb.alarm.skipped").replace("{t}", hm(x.at)) + (x.was.label ? " · " + x.was.label : "")));
+          if (x.at > now) r.appendChild(kit.pbtn("pk-act", t("sb.alarm.undo"), function () {
+            call(function () { A.restore(x.was); });
+            skipped.splice(i, 1);
+            again();
+          }));
+          p.appendChild(r);
+        });
+        p.appendChild(kit.pbtn("pk-open", t("pk.open").replace("{app}", appName("time") || "Time"), function () { kit.close(); openAlarms(); }));
+        return true;
+      },
       feeds: function (p, kit) {
         var f = feedsNow();
         if (!f) return false;
@@ -1054,7 +1105,7 @@
         var mins = Math.round((a.at - now) / 60000), inTxt = mins < 60 ? t("sb.alarm.inM").replace("{n}", mins) : t("sb.alarm.inH").replace("{n}", Math.round(mins / 60));
         return { v: hm, l: a.label || inTxt, cls: mins <= 10 ? "sb-soon" : "",
                  tip: t("sb.alarm.tip").replace("{t}", hm).replace("{w}", inTxt) + (a.label ? " · " + a.label : "") + " · " + (appName("time") || "Time"),
-                 go: function () { if (typeof root.__orosOpenTime === "function") call(function () { root.__orosOpenTime("alarms"); }); else api.host().open("time"); } };
+                 go: function () { if (!api.peek || !api.peek("alarm")) openAlarms(); } };
       },
       bill: function () {
         if (strict() || appLocked("budget")) return null;
@@ -1120,13 +1171,13 @@
       icon: function (kind) { return IC[kind] || ""; },
       stale: agendaStale,
       canPeek: function (kind) { return !!PEEKS[kind] && !!STATE[kind] && !!STATE[kind](Date.now()); },
-      fill: function (kind, panel, kit) { return FILL[kind] ? FILL[kind](panel, kit) : false; }
+      fill: function (kind, panel, kit) { if (kind === "alarm") skipped = []; return FILL[kind] ? FILL[kind](panel, kit) : false; }
     };
   }
 
   var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, dayGap: dayGap,
               durOf: durOf, screenRows: screenRows, storageOf: storageOf, bytesOf: bytesOf, LOW_PCT: LOW_PCT,
-              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, weekDays: weekDays, alarmCard: alarmCard, billCard: billCard, cloudCard: cloudCard, feedsCard: feedsCard, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
+              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, weekDays: weekDays, alarmCard: alarmCard, alarmsAhead: alarmsAhead, billCard: billCard, cloudCard: cloudCard, feedsCard: feedsCard, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
   if (typeof module !== "undefined" && module.exports) module.exports = EXP;
   root.orosSmartBarApps = EXP;
 })(typeof window !== "undefined" ? window : globalThis);
