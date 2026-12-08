@@ -369,6 +369,14 @@
     ".sb-card small { font-size: 12px; color: var(--text-dim); overflow-wrap: anywhere; }",
     ".sb-card.sb-soon b { color: var(--accent); }",
     "@media (max-width: 480px) { #sb-pop { left: 6px; right: 6px; width: auto; } }",
+    // STRIP-1 (v1.15.0): on a phone the folded cards are a strip you swipe
+    "#sb-pop.sb-strip { left: 0; right: 0; width: auto; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; max-height: none;",
+    "  padding: 8px 10px 10px; border-radius: 0 0 18px 18px; border-top: none; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }",
+    "#sb-pop.sb-strip > * { flex: 0 0 auto; width: 44%; max-width: 190px; scroll-snap-align: start; margin: 0 !important; }",
+    "#sb-pop.sb-strip .sb-card { flex-direction: column; align-items: flex-start; gap: 6px; min-height: 84px; padding: 10px 12px;",
+    "  background: var(--accent-soft); -webkit-touch-callout: none; user-select: none; }",
+    "#sb-pop.sb-strip > :not(.sb-card) .sb-card { width: 100%; }",
+    "#sb-pop.sb-strip .sb-card small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }",
     // PEEK-1: the peek panel (same frame as #sb-pop)
     "#sb-peek { position: fixed; z-index: 1200; top: calc(46px + env(safe-area-inset-top, 0px)); right: 8px; width: 340px;",
     "  max-height: calc(100dvh - 60px - env(safe-area-inset-top, 0px)); overflow: auto; box-sizing: border-box; padding: 10px;",
@@ -515,6 +523,24 @@
   }
 
   function isLive(kind) { return LIVE.indexOf(kind) !== -1; }
+  // CARD-MENU: right-click, or a long press on a touch screen, runs fn;
+  // → held(): true once after a long press (the click that follows it
+  // must not open the app).
+  function menuHook(b, kind, fn) {
+    var pressed = 0, pt = 0, ran = 0;
+    if (isLive(kind)) return function () { return false; };
+    var once = function () { if (Date.now() - ran < 800) return; ran = Date.now(); fn(); };   // a long press also fires contextmenu
+    b.addEventListener("contextmenu", function (e) { e.preventDefault(); e.stopPropagation(); once(); });
+    b.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "touch") return;
+      clearTimeout(pt);
+      pt = setTimeout(function () { pressed = 1; once(); }, 550);
+    });
+    ["pointerup", "pointercancel", "pointerleave", "pointermove"].forEach(function (ev) {
+      b.addEventListener(ev, function (e) { if (ev !== "pointermove" || Math.abs(e.movementX) + Math.abs(e.movementY) > 6) clearTimeout(pt); });
+    });
+    return function () { if (pressed) { pressed = 0; return true; } return false; };
+  }
   // el: what the fit folds; btn: what opens the app (a live pill's el is its group)
   function makeChip(kind) {
     var b = doc.createElement("button");
@@ -525,18 +551,8 @@
     var v = doc.createElement("span"); v.className = "sb-v";
     var l = doc.createElement("span"); l.className = "sb-l";
     b.appendChild(v); b.appendChild(l);
-    var pressed = 0, pt = 0;
-    b.addEventListener("click", function (e) { e.stopPropagation(); if (pressed) { pressed = 0; return; } go(kind); });
-    // CARD-MENU: right-click, or a long press on a touch screen
-    b.addEventListener("contextmenu", function (e) { e.preventDefault(); e.stopPropagation(); cardMenu(kind, b); });
-    b.addEventListener("pointerdown", function (e) {
-      if (e.pointerType !== "touch") return;
-      clearTimeout(pt);
-      pt = setTimeout(function () { pressed = 1; cardMenu(kind, b); }, 550);
-    });
-    ["pointerup", "pointercancel", "pointerleave", "pointermove"].forEach(function (ev) {
-      b.addEventListener(ev, function (e) { if (ev !== "pointermove" || Math.abs(e.movementX) + Math.abs(e.movementY) > 6) clearTimeout(pt); });
-    });
+    var held = menuHook(b, kind, function () { cardMenu(kind, b); });
+    b.addEventListener("click", function (e) { e.stopPropagation(); if (held()) return; go(kind); });
     var c = { el: b, btn: b, v: v, l: l, key: "", go: null, stop: null, sb: null, icon: icon(kind) ? 1 : 0 };
     if (live && isLive(kind)) live.wrap(c, kind, halt);
     c.el.hidden = true;
@@ -595,7 +611,8 @@
       var v = doc.createElement("b"); v.textContent = val;      // textContent: never HTML
       var l = doc.createElement("small"); l.textContent = tip;
       box2.appendChild(v); box2.appendChild(l); b.appendChild(box2);
-      b.addEventListener("click", function (e) { e.stopPropagation(); closePop(); go(k); });
+      var held = menuHook(b, k, function () { closePop(); cardMenu(k, more && more.el); });
+      b.addEventListener("click", function (e) { e.stopPropagation(); if (held()) return; closePop(); go(k); });
       pop.appendChild(c.stop && live ? live.row(b, k, c, halt) : b);
     });
     var f = had && pop.querySelector((hadStop ? ".sb-stop" : ".sb-card") + '[data-sb="' + had + '"]');
@@ -612,6 +629,7 @@
     if (!ks.length) return;
     pop = doc.createElement("div");
     pop.id = "sb-pop";
+    if (folded()) pop.className = "sb-strip";          // STRIP-1: a row of cards under the bar on a phone
     pop.setAttribute("role", "dialog");
     pop.setAttribute("aria-label", t("sb.more.title"));
     doc.body.appendChild(pop);

@@ -567,7 +567,7 @@ test("CARD-MENU: hidden for one day only, kept through norm, menu wired to the c
   assert.strictEqual(M.hiddenToday(null, "budget", "2026-12-08"), false);
   assert.strictEqual(M.norm({ list: ["ai"], hide: [] }).hide, undefined);
   const src = read("smartbar.js");
-  assert.match(src, /addEventListener\("contextmenu", function \(e\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); cardMenu\(kind, b\); \}\)/);
+  assert.match(src, /var held = menuHook\(b, kind, function \(\) \{ cardMenu\(kind, b\); \}\);/);
   assert.match(src, /hiddenToday\(st, k, td\) \|\| fh\.indexOf\(k\) !== -1 \? null :/);
   assert.match(src, /if \(!host \|\| locked\(\) \|\| isLive\(kind\)\) return;/);
   for (const lang of ["en", "el"]) for (const k of ["title", "hide", "hidden", "zl", "zc", "zr", "earlier", "later", "remove", "settings"])
@@ -636,4 +636,15 @@ test("NEWCARDS-1 cloudCard: only when sync needs you, held first", () => {
   ["alarm", "bill", "cloud"].forEach((k) => assert.ok(M.KINDS.includes(k) && M.APPS[k] && A.KINDS.includes(k), k));
   assert.ok(M.MONEY.bill);
   assert.match(read("smartbar-apps.js"), /bill: function \(\) \{\n\s+if \(strict\(\) \|\| appLocked\("budget"\)\) return null;/);
+});
+
+// STRIP-1 (smartbar 1.15.0): on a phone the folded cards are a swipeable strip; their menu works there too.
+test("STRIP-1: strip class on a phone only, one menu per long press, folded cards keep the menu", () => {
+  const src = read("smartbar.js");
+  assert.match(src, /if \(folded\(\)\) pop\.className = "sb-strip";/);
+  assert.match(src, /#sb-pop\.sb-strip \{ left: 0; right: 0; width: auto; display: flex;/);
+  assert.match(src, /scroll-snap-type: x mandatory/);
+  assert.match(src, /var once = function \(\) \{ if \(Date\.now\(\) - ran < 800\) return;/);   // long press + contextmenu = one menu
+  assert.match(src, /var held = menuHook\(b, k, function \(\) \{ closePop\(\); cardMenu\(k, more && more\.el\); \}\);/);
+  assert.match(src, /if \(isLive\(kind\)\) return function \(\) \{ return false; \};/);
 });
