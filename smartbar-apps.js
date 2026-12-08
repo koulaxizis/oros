@@ -125,6 +125,24 @@
     return null;
   }
 
+  // RECENT-1 (21): Files' own device-local journal ("oros-files-recents"),
+  // as the overview reads it (shell ovRecentsFrom): only paths under
+  // /internal, never "..", never Trash. → [{ path, name, at }], newest first.
+  function recentFiles(raw, max) {
+    var list;
+    try { list = JSON.parse(raw); } catch (e) { return []; }
+    if (!Array.isArray(list)) return [];
+    var out = [], seen = {};
+    for (var i = 0; i < list.length && out.length < (max || 5); i++) {
+      var e = list[i];
+      if (!e || typeof e.p !== "string" || e.p.length > 1024) continue;
+      var p = e.p.replace(/\/+$/, "");
+      if (p.indexOf("/internal/") !== 0 || /(^|\/)\.\.?(\/|$)/.test(p) || p.indexOf("/internal/.trash") === 0 || seen[p]) continue;
+      seen[p] = 1;
+      out.push({ path: p, name: p.slice(p.lastIndexOf("/") + 1), at: typeof e.at === "number" && isFinite(e.at) ? e.at : 0 });
+    }
+    return out;
+  }
   // BABY-SB (18): each child of Baby (own data, core = orosBabyCore):
   // how long since the last feed (or a feed running), asleep for how long
   // or awake since when. Times only. → [{ kid, name, feedAgo, feeding,
@@ -312,6 +330,7 @@
   IC.mail = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>';
   // CARDS-2 icons
   IC.feeds = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/><circle cx="6" cy="18" r="1.2"/></svg>';
+  IC.recent = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v3l2 1"/></svg>';
   IC.bday = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16v-8H4zM4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0M12 13V9M12 6.5V6"/></svg>';
   IC.crm = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M21 20a6 6 0 0 0-3.5-5.5"/></svg>';
   IC.shop = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.5 12h-13zM9 7a3 3 0 0 1 6 0"/></svg>';
@@ -326,8 +345,8 @@
   IC.alarm = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1.5M5 4L2.5 6.5M19 4l2.5 2.5"/></svg>';
   IC.bill = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
   IC.cloud = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/><path d="M12 11v3M12 16.5v.01"/></svg>';
-  var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1, feeds: 1 };
-  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1, storage: 1, baby: 1 };
+  var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1, feeds: 1, recent: 1 };
+  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1, storage: 1, baby: 1, recent: 1 };
   // PEEK-AG (wave 2): the cards of other apps' Today rows open a list of
   // those rows (never the personal ones, which show a count only).
   var AG_PEEK = { habits: 1, plants: 1, chores: 1, kanban: 1, invoices: 1, bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1 };
@@ -1014,6 +1033,26 @@
         return true;
       }
     };
+    // RECENT-1 (wave 2, 21): the five newest files, each opening in Files.
+    FILL.recent = function (p, kit) {
+      if (strict() || appLocked("files")) return false;
+      var raw = null;
+      try { raw = localStorage.getItem("oros-files-recents"); } catch (e) {}
+      var l = recentFiles(raw, 5);
+      if (!l.length) return false;
+      var L = locNow(), today = ymdOf(new Date());
+      p.appendChild(kit.el("div", "pk-sec", t("sb.k.recent")));
+      l.forEach(function (f) {
+        var r = kit.pbtn("pk-row pk-st", null, function () { kit.close(); call(function () { root.__orosOpenAt("files", { path: f.path }); }); }, f.name);
+        r.appendChild(kit.el("span", "pk-w", f.name));
+        var when = "";
+        try { var d = new Date(f.at); when = ymdOf(d) === today ? d.toLocaleTimeString(L, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : d.toLocaleDateString(L, { day: "numeric", month: "short" }); } catch (e) {}
+        if (f.at) r.appendChild(kit.el("span", "pk-t", when));
+        p.appendChild(r);
+      });
+      p.appendChild(kit.pbtn("pk-open", t("sb.recent.all"), function () { kit.close(); call(function () { root.__orosOpenAt("files", { view: "recent" }); }); }));
+      return true;
+    };
     // BABY-SB (wave 2, 18): each child's last feed and sleep, and the quick
     // buttons, which Baby runs with its own dialog or Undo ({ kid, quick }).
     // A tap on the card only (Baby is personal: never words in the bar).
@@ -1287,6 +1326,17 @@
       garage: function (now) { return nextCard("garage", now); },
       letters: function (now) { return nextCard("letters", now); },
       publish: function (now) { return nextCard("publish", now); },
+      // RECENT-1: the newest file you worked on in Files (7 days); names
+      // hide under Sensitive work and while Files is locked.
+      recent: function (now) {
+        if (strict() || appLocked("files")) return null;
+        var raw = null;
+        try { raw = localStorage.getItem("oros-files-recents"); } catch (e) {}
+        var l = recentFiles(raw, 5).filter(function (f) { return now - f.at < 7 * 86400000; });
+        if (!l.length) return null;
+        return { v: l[0].name.slice(0, 40), l: "", cls: "sb-txt", tip: t("sb.recent.tip").replace("{f}", l[0].name.slice(0, 80)) + " · " + (appName("files") || "Files"),
+                 go: function () { if (!api.peek || !api.peek("recent")) call(function () { root.__orosOpenAt("files", { path: l[0].path }); }); } };
+      },
       // BABY-SB: with nothing due today, the time since the last feed (a
       // number, never a name or a word of Baby's), so the panel is a tap away.
       baby: function (now) {
@@ -1435,7 +1485,7 @@
     };
   }
 
-  var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, agendaRows: agendaRows, wishOf: wishOf, wishHref: wishHref, roomRows: roomRows, babyNow: babyNow, AG_PEEK: AG_PEEK, dayGap: dayGap,
+  var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, agendaRows: agendaRows, wishOf: wishOf, wishHref: wishHref, roomRows: roomRows, babyNow: babyNow, recentFiles: recentFiles, AG_PEEK: AG_PEEK, dayGap: dayGap,
               durOf: durOf, screenRows: screenRows, storageOf: storageOf, bytesOf: bytesOf, LOW_PCT: LOW_PCT,
               ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, weekDays: weekDays, alarmCard: alarmCard, alarmsAhead: alarmsAhead, billCard: billCard, cloudCard: cloudCard, feedsCard: feedsCard, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
   if (typeof module !== "undefined" && module.exports) module.exports = EXP;

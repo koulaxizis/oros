@@ -158,7 +158,7 @@ test("shell strings for every chip in EN, EL and DE", () => {
     "sb.bat.label", "sb.bat.charging", "sb.bat.low", "sb.bat.tip", "sb.play.tip",
     "sb.menu.title", "sb.menu.hide", "sb.menu.hidden", "sb.menu.zl", "sb.menu.zc", "sb.menu.zr", "sb.menu.earlier", "sb.menu.later", "sb.menu.remove", "sb.menu.settings",
     "sb.note.aiNear", "sb.note.aiOver", "sb.note.budNeg", "sb.note.budNegB", "sb.week.out", "sb.week.screen",
-    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.alarm.next", "sb.alarm.skip", "sb.alarm.off", "sb.alarm.skipL", "sb.alarm.offL", "sb.alarm.skipped", "sb.alarm.undo", "sb.baby.since", "sb.baby.feed", "sb.baby.feeding", "sb.baby.ago", "sb.baby.asleep", "sb.baby.awake", "sb.baby.qFeed", "sb.baby.qBottle", "sb.baby.qSleep", "sb.baby.qWake", "sb.baby.qDiaper", "sb.join.next", "sb.join.join", "sb.join.joinL", "sb.join.route", "sb.join.routeL", "pk.rainHour", "pk.dryHour", "sb.room.title", "sb.room.most", "sb.room.pet", "sb.room.manage", "sb.mail.read", "sb.mail.readL", "sb.mail.archive", "sb.mail.archiveL", "sb.water.today", "sb.water.add", "sb.week.water", "sb.ag.late", "sb.ag.today", "sb.ag.done", "sb.ag.doneL", "sb.wish.send", "sb.wish.sendL", "sb.wish.bday", "sb.wish.anniv", "sb.wish.bdayS", "sb.wish.annivS", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
+    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.alarm.next", "sb.alarm.skip", "sb.alarm.off", "sb.alarm.skipL", "sb.alarm.offL", "sb.alarm.skipped", "sb.alarm.undo", "sb.k.recent", "sb.recent.tip", "sb.recent.all", "sb.baby.since", "sb.baby.feed", "sb.baby.feeding", "sb.baby.ago", "sb.baby.asleep", "sb.baby.awake", "sb.baby.qFeed", "sb.baby.qBottle", "sb.baby.qSleep", "sb.baby.qWake", "sb.baby.qDiaper", "sb.join.next", "sb.join.join", "sb.join.joinL", "sb.join.route", "sb.join.routeL", "pk.rainHour", "pk.dryHour", "sb.room.title", "sb.room.most", "sb.room.pet", "sb.room.manage", "sb.mail.read", "sb.mail.readL", "sb.mail.archive", "sb.mail.archiveL", "sb.water.today", "sb.water.add", "sb.week.water", "sb.ag.late", "sb.ag.today", "sb.ag.done", "sb.ag.doneL", "sb.wish.send", "sb.wish.sendL", "sb.wish.bday", "sb.wish.anniv", "sb.wish.bdayS", "sb.wish.annivS", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
     "sb.cloud.held", "sb.cloud.fail", "sb.cloud.dirty", "sb.cloud.full", "sb.cloud.tip.held", "sb.cloud.tip.fail", "sb.cloud.tip.dirty", "sb.cloud.tip.full", "sb.cloud.mins", "sb.cloud.hrs", "sb.ag.baby", "sb.ag.health", "sb.ag.cycle", "sb.feeds.label", "sb.feeds.one", "sb.feeds.tip", "sb.feeds.newest"]);
   keys.forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
@@ -818,4 +818,15 @@ test("BABY-SB babyNow: last feed, asleep or awake for, per child; Baby runs the 
   assert.doesNotMatch(body, /localStorage\.setItem/);
   const bb = fs.readFileSync(path.join(__dirname, "..", "baby", "baby.js"), "utf8");
   assert.match(bb, /if \(t\.quick === "feed" \|\| t\.quick === "sleep" \|\| t\.quick === "diaper" \|\| t\.quick === "bottle"\) \{ goTab\("today"\); quick\(t\.quick\); \}/);
+});
+
+test("RECENT-1 recentFiles: Files' journal as the overview reads it; hidden under Sensitive work and Files' lock", () => {
+  const raw = JSON.stringify([{ p: "/internal/Docs/a.txt", at: 5 }, { p: "/internal/.trash/x", at: 4 }, { p: "/internal/../etc", at: 3 },
+    { p: "/internal/Docs/a.txt", at: 2 }, { p: "/other/b", at: 1 }, { p: "/internal/Music/s.mp3/" }]);
+  assert.deepStrictEqual(A.recentFiles(raw, 5), [{ path: "/internal/Docs/a.txt", name: "a.txt", at: 5 }, { path: "/internal/Music/s.mp3", name: "s.mp3", at: 0 }]);
+  assert.deepStrictEqual(A.recentFiles("{bad", 5), []);
+  const src = fs.readFileSync(path.join(__dirname, "..", "smartbar-apps.js"), "utf8");
+  const st = src.slice(src.indexOf("      recent: function (now) {"), src.indexOf("      // BABY-SB: with nothing due today"));
+  assert.match(st, /if \(strict\(\) \|\| appLocked\("files"\)\) return null;/);
+  assert.match(src, /FILL\.recent = function \(p, kit\) \{\s*if \(strict\(\) \|\| appLocked\("files"\)\) return false;/);
 });
