@@ -1,5 +1,5 @@
 # Studio
-Ein kleines Mehrspur-Studio: Leg Audioclips auf Spuren, schreib Noten für eingebaute Instrumente in einer Pianorolle, starte mit fertigen Loops, nimm zum Klick auf, füge Effekte hinzu, zeichne Automation, spiel ein MIDI-Keyboard, misch und exportiere den Song als WAV, MP3 oder Opus.
+Ein kleines Mehrspur-Studio: Leg Audioclips auf Spuren, schreib Noten für eingebaute Instrumente in einer Pianorolle, starte mit fertigen Loops, nimm zum Klick auf, füge Effekte hinzu, zeichne Automation, spiel ein MIDI-Keyboard, misch und exportiere den Song als WAV, FLAC, MP3 oder Opus.
 
 ## Erste Schritte
 - `Audio importieren` oben (der Pfeil nach unten) holt Audiodateien herein: WAV, MP3, OGG, FLAC, M4A, alles, was dieser Browser abspielen kann. Du kannst Dateien auch von deinem Computer auf die Zeitleiste ziehen.
@@ -170,6 +170,7 @@ Steuere Mixer und Transport von Studio von einem Tablet oder Handy aus, während
 ## Exportieren
 `Exportieren` (der Pfeil nach oben) mischt den Song in eine Stereodatei: den Loop, wenn er an ist, sonst alles vom Anfang bis zum Ende des letzten Clips. Instrumentenspuren, Effekte, Sidechain und Automation sind alle dabei.
 - `WAV`: 16 oder 24 Bit, 44,1 oder 48 kHz. Verlustfrei, die beste Wahl zum Weiterarbeiten.
+- `FLAC`: dieselben Samples wie das WAV bei etwa halber Größe, 16 oder 24 Bit (16 reichen zum Hören). Studios eigener Encoder erstellt es auf diesem Gerät; bis zu einer Stunde Mix.
 - `MP3`: 64 bis 320 kbit/s (für Sprache reichen 64–96). Läuft überall; Studios eigener Encoder erstellt es auf diesem Gerät, und Player starten und beenden es ohne Lücke.
 - `Opus (OGG)`: eine kleinere Datei bei gleicher Qualität, immer 48 kHz. Angeboten, wo der Browser Opus kodieren kann (Chrome, Edge, Firefox).
 - `Zu Musik hinzufügen` erstellt dieselbe Datei im gewählten Format, legt sie in den Ordner Music auf der orOS-Disk und spielt sie in Musik ab.

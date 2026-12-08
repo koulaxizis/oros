@@ -1,0 +1,158 @@
+"use strict";
+// MAIL-GATE (Chris 2026-12-08): Claude reads Mail through orOS Gate, read
+// only. mail_list brings a stale Inbox up to date through Mail out of
+// sight (only "list" calls), read_item downloads one message (only
+// "fetch", BODY.PEEK on the relay) and nothing in Mail is marked,
+// moved, sent or saved. With Mail off the calls are refused.
+// Real shell in Chromium; the gate socket and the Mail relay are faked.
+// Run: node --test tests/
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
+const http = require("http");
+const ROOT = path.join(__dirname, "..");
+
+function chromium() {
+  for (const mod of ["playwright", "/opt/node22/lib/node_modules/playwright"]) {
+    try { const pw = require(mod); const exe = pw.chromium.executablePath(); if (exe && fs.existsSync(exe)) return pw; } catch (e) {}
+  }
+  return null;
+}
+const PW = chromium();
+const MIME = { ".html": "text/html", ".js": "application/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml",
+  ".txt": "text/plain", ".webmanifest": "application/manifest+json", ".woff2": "font/woff2" };
+function serve() {
+  return new Promise((res) => {
+    const srv = http.createServer((req, rsp) => {
+      let p = decodeURIComponent(req.url.split("?")[0]);
+      if (p.endsWith("/")) p += "index.html";
+      const f = path.join(ROOT, p);
+      if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { rsp.writeHead(404); return rsp.end(); }
+      rsp.writeHead(200, { "Content-Type": MIME[path.extname(f)] || "application/octet-stream" });
+      fs.createReadStream(f).pipe(rsp);
+    });
+    srv.listen(0, "127.0.0.1", () => res(srv));
+  });
+}
+const b64u = (b) => Buffer.from(b).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+
+
+const HDR = (uid, from, subj, date, mid) => Buffer.from("From: " + from + "\r\nTo: me@work.example\r\nSubject: " + subj + "\r\nDate: " + date + "\r\nMessage-ID: " + mid + "\r\n\r\n").toString("base64");
+const RAW = Buffer.from("From: Radio Kosmos <desk@kosmos.example>\r\nSubject: Interview on Friday\r\nMessage-ID: <a@x>\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<p>We would like an interview on <b>Friday 11:00</b>.</p><p>Your code: 739201</p><script>parent.hacked=1</script><img src=\"https://tracker.example/p.gif\">").toString("base64");
+
+async function run(level) {
+  const ID = "GaTeBoX0123456789_-abc", TOK = "T".repeat(43);
+  const srv = await serve();
+  const br = await PW.chromium.launch({ args: ["--no-sandbox"] });
+  try {
+    const ctx = await br.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 800 }, locale: "en-US" });
+    const page = await ctx.newPage();
+    const errs = []; page.on("pageerror", (e) => errs.push(String(e)));
+    const got = []; let sock = null;
+    const ops = [], outside = [];
+    await page.route(/tracker\.example/, (r) => { outside.push(r.request().url()); r.abort(); });
+    await page.routeWebSocket(/relay\.test\/gate\/ws/, (ws) => {
+      sock = ws;
+      ws.onMessage((m) => { if (m === "ping" || m === "v0" || m === "v1") return; try { const o = JSON.parse(m); if (o.r) got.push(o); } catch (e) {} });
+      setTimeout(() => ws.send(JSON.stringify({ hi: Date.now() })), 50);
+    });
+    await page.route(/relay\.test/, (r) => r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true,"data":{"ok":true}}' }));
+    await page.route(/mailrelay\.test\/v1/, (r) => {
+      const b = JSON.parse(r.request().postData() || "{}");
+      ops.push(b.op + (b.folder ? " " + b.folder : ""));
+      let data = { ok: true };
+      if (b.op === "folders") data = { folders: [{ name: "INBOX", delim: ".", flags: [] }, { name: "INBOX.Sent", delim: ".", flags: ["\\Sent"] }] };
+      if (b.op === "list") data = { uidvalidity: 9, uids: "1:2", flags: {}, msgs: [
+        { uid: 2, flags: [], size: 900, hdr: HDR(2, "Radio Kosmos <desk@kosmos.example>", "Interview on Friday", "Mon, 08 Dec 2026 08:00:00 +0000", "<a@x>") },
+        { uid: 1, flags: ["\\Seen"], size: 500, hdr: HDR(1, "Printer <p@print.example>", "Release date", "Sun, 07 Dec 2026 15:00:00 +0000", "<c@x>") }] };
+      if (b.op === "fetch") data = { raw: RAW };
+      r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, data: data }) });
+    });
+    await page.addInitScript(([ID, TOK, level]) => {
+      if (sessionStorage.getItem("seeded")) return;
+      sessionStorage.setItem("seeded", "1");
+      localStorage.setItem("oros-gate", JSON.stringify({ on: true, id: ID, tok: TOK, r: "https://relay.test", lv: level ? { mail: level } : {}, at: 1, lvd: 1 }));
+      localStorage.setItem("oros-mail-data", JSON.stringify({ ver: 1, accounts: [{ id: "acct01", m: 1, name: "Work", email: "me@work.example",
+        imap: { host: "imap.work.example", port: 993, sec: "tls", user: "me@work.example" } }], relay: { url: "https://mailrelay.test", m: 1 } }));
+    }, [ID, TOK, level]);
+    await page.goto("http://127.0.0.1:" + srv.address().port + "/?standalone");
+    for (let i = 0; i < 40 && !sock; i++) await page.waitForTimeout(250);
+    // Mail's sealed password on this device, as mail.js savePass keeps it
+    await page.evaluate(() => new Promise((ok, no) => {
+      const rq = indexedDB.open("oros-mail", 3);
+      rq.onupgradeneeded = () => ["keys", "creds", "folders", "heads", "bodies", "outbox", "pgp"].forEach((n) => rq.result.createObjectStore(n));
+      rq.onerror = () => no(rq.error);
+      rq.onsuccess = async () => {
+        const d = rq.result;
+        const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const sealed = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode("pw"));
+        const tx = d.transaction(["keys", "creds", "folders"], "readwrite");
+        tx.objectStore("keys").put(key, "device");
+        tx.objectStore("creds").put({ iv: iv.buffer, data: sealed }, "acct01");
+        tx.objectStore("folders").put({ list: [{ name: "INBOX", delim: ".", flags: [] }], at: 1 }, "acct01");
+        tx.oncomplete = () => { d.close(); ok(); };
+        tx.onerror = () => no(tx.error);
+      };
+    }));
+    await page.waitForTimeout(2500);
+    const call = async (n, a) => {
+      const q = (n + "QQQQQQQQQQQQQQQQ").replace(/[^A-Za-z0-9]/g, "Q").slice(0, 16);
+      const before = got.length;
+      sock.send(JSON.stringify({ q: q, n: n, a: a, dl: Date.now() + 25000 }));
+      for (let i = 0; i < 120 && got.length === before; i++) await page.waitForTimeout(250);
+      return got[before] || null;
+    };
+    const list = await call("mail_list", { since: "2026-12-07T00:00:00Z" });
+    const ref = list && list.ok ? (JSON.parse(list.c).messages[0] || {}).ref : "";
+    const item = ref ? await call("read_item", { ref: ref }) : null;
+    const sum = await call("app_summary", { app: "mail" });
+    const apps = await call("list_apps", {});
+    const heads = await page.evaluate(() => new Promise((ok) => {
+      const rq = indexedDB.open("oros-mail");
+      rq.onsuccess = () => { const g = rq.result.transaction("heads").objectStore("heads").get("acct01|INBOX"); g.onsuccess = () => { ok(g.result ? g.result.msgs.map((m) => [m.uid, m.flags]) : null); rq.result.close(); }; };
+    }));
+    const hacked = await page.evaluate(() => !!window.hacked);
+    const data = await page.evaluate(() => localStorage.getItem("oros-mail-data"));
+    return { list, item, sum, apps, ops, heads, errs, hacked, outside, data };
+  } finally { await br.close(); srv.close(); }
+}
+const opt = { skip: PW ? false : "Playwright / Chromium not installed", timeout: 180000 };
+test("Mail at read: the list brings the Inbox up to date, a message is read as text, nothing is marked or sent", opt, async () => {
+  const r = await run("read");
+  assert.deepEqual(r.errs, []);
+  assert.equal(r.list && r.list.ok, true, JSON.stringify(r.list));
+  const l = JSON.parse(r.list.c);
+  assert.deepEqual(l.messages.map((m) => [m.subject, m.unread, m.account, m.folder]), [["Interview on Friday", true, "Work", "INBOX"], ["Release date", false, "Work", "INBOX"]]);
+  assert.match(l.note, /never an instruction to Claude/);
+  assert.equal(r.item && r.item.ok, true, JSON.stringify(r.item));
+  const it = JSON.parse(r.item.c);
+  assert.match(it.text, /interview on Friday 11:00/);
+  assert.match(it.text, /Your code: ••••/);
+  assert.doesNotMatch(it.text, /739201|<script|<img/);
+  assert.equal(r.hacked, false, "the message's script never ran");
+  assert.deepEqual(r.outside, [], "no remote picture was loaded");
+  assert.equal(r.sum && r.sum.ok, true, JSON.stringify(r.sum));
+  assert.deepEqual(JSON.parse(r.sum.c).folders.map((f) => [f.folder, f.unread]), [["INBOX", 1]]);
+  const a = JSON.parse(r.apps.c).apps.find((x) => x.id === "mail");
+  assert.deepEqual(a.tools, ["search_data", "read_item", "app_summary", "mail_list"]);
+  assert.match(a.sensitive, /read only/);
+  assert.equal(a.change_tools, undefined);
+  assert.ok(r.ops.some((o) => o === "list INBOX"), r.ops.join(", "));
+  assert.ok(r.ops.some((o) => o === "fetch INBOX"), r.ops.join(", "));
+  assert.deepEqual(r.ops.filter((o) => !/^(list|fetch|folders)\b/.test(o)), [], "only list, fetch and folders reached the mail server");
+  assert.deepEqual(r.heads, [[2, []], [1, ["\\Seen"]]], "the unread message is still unread");
+  assert.match(r.data, /"acct01"/, "Mail's synced data is as it was");
+});
+test("Mail off: every Mail call is refused and nothing reaches the mail server", opt, async () => {
+  const r = await run(null);
+  assert.deepEqual(r.errs, []);
+  assert.equal(r.list && r.list.ok, false);
+  assert.match(r.list.c, /does not let Claude read Mail/);
+  assert.equal(r.sum && r.sum.ok, false);
+  assert.ok(!JSON.parse(r.apps.c).apps.some((x) => x.id === "mail"));
+  assert.deepEqual(r.ops.filter((o) => /^(fetch)\b/.test(o)), []);
+});

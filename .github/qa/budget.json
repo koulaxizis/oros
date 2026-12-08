@@ -33,8 +33,8 @@
       "ms": 51
     },
     "bookmarks": {
-      "bytes": 525311,
-      "ms": 75
+      "bytes": 641121,
+      "ms": 101
     },
     "breakout": {
       "bytes": 174079,
@@ -89,8 +89,8 @@
       "ms": 53
     },
     "contacts": {
-      "bytes": 440893,
-      "ms": 68
+      "bytes": 531145,
+      "ms": 94
     },
     "converter": {
       "bytes": 270335,
@@ -105,8 +105,8 @@
       "ms": 70
     },
     "crypt": {
-      "bytes": 303796,
-      "ms": 87
+      "bytes": 379007,
+      "ms": 78
     },
     "cycle": {
       "bytes": 492543,
@@ -277,8 +277,8 @@
       "ms": 142
     },
     "montage": {
-      "bytes": 1093404,
-      "ms": 103
+      "bytes": 1315792,
+      "ms": 120
     },
     "mood": {
       "bytes": 560127,
@@ -289,8 +289,8 @@
       "ms": 31
     },
     "music": {
-      "bytes": 938240,
-      "ms": 88
+      "bytes": 1133173,
+      "ms": 96
     },
     "names": {
       "bytes": 220159,
@@ -321,8 +321,8 @@
       "ms": 169
     },
     "pad": {
-      "bytes": 614822,
-      "ms": 111
+      "bytes": 752725,
+      "ms": 120
     },
     "passwords": {
       "bytes": 712602,
@@ -349,8 +349,8 @@
       "ms": 65
     },
     "podcasts": {
-      "bytes": 631807,
-      "ms": 60
+      "bytes": 769444,
+      "ms": 85
     },
     "pong": {
       "bytes": 177151,
@@ -413,12 +413,12 @@
       "ms": 61
     },
     "simon": {
-      "bytes": 153599,
-      "ms": 37
+      "bytes": 188081,
+      "ms": 46
     },
     "slider": {
-      "bytes": 153599,
-      "ms": 58
+      "bytes": 185309,
+      "ms": 44
     },
     "slides": {
       "bytes": 1758251,
@@ -477,8 +477,8 @@
       "ms": 54
     },
     "texttools": {
-      "bytes": 439565,
-      "ms": 84
+      "bytes": 538037,
+      "ms": 89
     },
     "tictactoe": {
       "bytes": 207871,
@@ -489,8 +489,8 @@
       "ms": 97
     },
     "timesheet": {
-      "bytes": 455679,
-      "ms": 54
+      "bytes": 550011,
+      "ms": 91
     },
     "today": {
       "bytes": 638273,
@@ -509,8 +509,8 @@
       "ms": 40
     },
     "wallpaper": {
-      "bytes": 338445,
-      "ms": 112
+      "bytes": 415646,
+      "ms": 108
     },
     "water": {
       "bytes": 320511,
@@ -521,12 +521,12 @@
       "ms": 76
     },
     "weather": {
-      "bytes": 375807,
-      "ms": 64
+      "bytes": 454172,
+      "ms": 91
     },
     "whack": {
-      "bytes": 158719,
-      "ms": 53
+      "bytes": 193556,
+      "ms": 56
     },
     "wiki": {
       "bytes": 611327,
