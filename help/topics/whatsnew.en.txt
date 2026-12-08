@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.08.01
+- **More room on this device, part two.** Notes now keep their data in the browser's database too, next to Bookmarks, so the small storage that every orOS app shares has more room. Nothing changes in how you use Notes, and nothing is lost: the data moves by itself the first time you open orOS.
+
 ## Version 10.08.00
 - **Claude reads every Mail folder, if you allow Mail.** Inbox, Sent, Drafts, Trash, Spam, Archive and your own folders, of every account, also folders Mail has not opened yet. When Claude asks for older mail than this device keeps, it reads the older headers from your mail server, and it can search the server's mail by words. Spam is marked. Still read only: nothing is marked read, moved, sent or deleted, and nothing remote in a message is loaded.
 - **Claude reads attachments.** Claude can read an attached document, PDF (scanned pages too) or picture, or save a copy in its folders if you let it change Files. Programs, archives and web pages are never opened.
