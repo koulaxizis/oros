@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.12.01
+- **More room on this device, part four.** CRM now keeps its data in the browser's database too, next to Bookmarks, Notes and Kanban, so the small storage that every orOS app shares has more room. Nothing changes in how you use CRM, and nothing is lost: the data moves by itself the first time you open orOS.
+
 ## Version 10.12.00
 - **A menu on every smart bar card.** Right-click a card, or hold it on a phone, to hide it for today, move it earlier or later, take it off the bar, or open the smart bar settings.
 - **What needs you comes first.** A running event, low battery, Claude approvals waiting or an AI limit used up move their card to the front of the bar for a moment. An AI limit at 80 % and 100 % and a Budget balance below zero leave one notice.
