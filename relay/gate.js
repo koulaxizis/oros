@@ -285,7 +285,7 @@ export const TOOLS = [
       properties: {
         since: { type: "string", description: "ISO time, e.g. 2026-12-07T00:00:00Z: only mail received at or after it (required)." },
         folder: { type: "string", description: "inbox (default); sent, drafts, trash, spam or archive (the account's own folder of that kind, Gmail's too, in any language); all (every folder but Sent, Drafts, Trash, Spam and Gmail's All Mail and Starred); everything (every folder, each message once with the folders it is in); or a folder's name as Mail shows it (its last part is enough). A folder not in Mail yet is looked up on the server. Gmail's \"All Mail\" holds the sent and archived mail too." },
-        text: { type: "string", description: "Words to find anywhere in the messages, by the mail server's own search (older mail too; up to 100 newest hits a folder, 15 folders)." },
+        text: { type: "string", maxLength: 200, description: "Words to find anywhere in the messages, by the mail server's own search (older mail too; up to 100 newest hits a folder, 15 folders)." },
         account: { type: "string", description: "Only this Mail account (its name or e-mail address)." },
         unread_only: { type: "boolean", description: "true: only messages not read yet." },
         from: { type: "string", description: "Only messages whose sender's name or address contains this." },
