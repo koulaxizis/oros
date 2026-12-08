@@ -442,7 +442,7 @@
       "ld.r.i": "Integrated (LUFS)", "ld.r.lra": "Range (LU)", "ld.r.smax": "Loudest 3 s (LUFS)", "ld.r.tp": "True peak (dBTP)", "ld.r.sp": "Sample peak (dBFS)",
       "ld.r.rms": "RMS (dBFS)", "ld.r.floor": "Noise floor (dBFS)", "ld.r.dur": "Length",
       "ld.t.spotify": "Spotify (-14 LUFS)", "ld.t.apple": "Apple Music (-16 LUFS)", "ld.t.youtube": "YouTube (-14 LUFS)", "ld.t.podcast": "Podcast (-16 LUFS)",
-      "ld.t.ebu": "Broadcast, EBU R128 (-23 LUFS)", "ld.t.acx": "Audiobook: ACX (Audible)", "ld.t.storytel": "Audiobook: Storytel",
+      "ld.t.ebu": "Broadcast, EBU R128 (-23 LUFS)", "ld.t.acx": "Audiobook: ACX (Audible)", "ld.t.storytel": "Audiobook: Storytel", "ld.t.custom": "Custom: your own LUFS and true peak", "ld.customName": "your target", "ld.cI": "Target loudness (LUFS)", "ld.cTp": "True peak limit (dBTP)", "ld.v.cNone": "Play the song or measure it to see how far it is from {to} LUFS.", "ld.v.cDown": "It is {n} dB louder than your target.", "ld.v.cUp": "It is {n} dB quieter than your target.", "ld.v.cSame": "It is at your target.", "ld.match": "Match the target", "ld.matchStop": "Stop", "ld.matchNo": "Cancel", "ld.matchAddYes": "Add and match", "ld.matchAdd": "The master has no NULL Maximizer that is on. Add one at the end of the master (Ceiling {c} dBTP, True Peak on) and match?", "ld.matchPass": "Pass {n} of {m}:", "ld.matchDone": "Matched in {n} passes: {i} LUFS, true peak {tp} dBTP. Maximizer Input Gain {g0} → {g1} dB. Undo takes it all back.", "ld.matchDone1": "Matched in 1 pass: {i} LUFS, true peak {tp} dBTP. Maximizer Input Gain {g0} → {g1} dB. Undo takes it all back.", "ld.matchNear": "After {n} passes: {i} LUFS (target {to}), true peak {tp} dBTP. Maximizer Input Gain {g0} → {g1} dB. Press Match again to go on.", "ld.matchHi": "Input Gain is at +12 dB: the song reaches {i} LUFS. Raise the tracks or the master, then match again.", "ld.matchLo": "Input Gain is at -12 dB: the song is still at {i} LUFS. Lower the tracks or the master, then match again.", "ld.matchFull": "The master chain is full: remove an effect so a NULL Maximizer fits.", "ld.matchStopped": "Stopped: the Maximizer is as it was.", "ld.matchFail": "That did not work: the Maximizer is as it was.",
       "ld.v.down": "{p} will play it {n} dB quieter.", "ld.v.up": "{p} will play it {n} dB louder.", "ld.v.same": "{p} will play it as it is.",
       "ld.v.peak": "The true peak is above {n} dBTP: it may distort after the service encodes it.", "ld.v.none": "Play the song or measure it to see how {p} will play it.",
       "ld.v.spec": "Measure the song to check it against {p}.", "ld.v.specOk": "Everything {p} checks passes.", "ld.v.specBad": "{n} of the checks for {p} do not pass yet.", "ld.v.specBad1": "1 of the checks for {p} does not pass yet.",
@@ -902,7 +902,7 @@
       "ld.r.i": "Συνολική (LUFS)", "ld.r.lra": "Εύρος (LU)", "ld.r.smax": "Πιο δυνατά 3 s (LUFS)", "ld.r.tp": "Πραγματική κορυφή (dBTP)", "ld.r.sp": "Κορυφή δείγματος (dBFS)",
       "ld.r.rms": "RMS (dBFS)", "ld.r.floor": "Θόρυβος βάθους (dBFS)", "ld.r.dur": "Διάρκεια",
       "ld.t.spotify": "Spotify (-14 LUFS)", "ld.t.apple": "Apple Music (-16 LUFS)", "ld.t.youtube": "YouTube (-14 LUFS)", "ld.t.podcast": "Podcast (-16 LUFS)",
-      "ld.t.ebu": "Εκπομπή, EBU R128 (-23 LUFS)", "ld.t.acx": "Ηχητικό βιβλίο: ACX (Audible)", "ld.t.storytel": "Ηχητικό βιβλίο: Storytel",
+      "ld.t.ebu": "Εκπομπή, EBU R128 (-23 LUFS)", "ld.t.acx": "Ηχητικό βιβλίο: ACX (Audible)", "ld.t.storytel": "Ηχητικό βιβλίο: Storytel", "ld.t.custom": "Δικός σου: LUFS και true peak που ορίζεις", "ld.customName": "ο στόχος σου", "ld.cI": "Ένταση-στόχος (LUFS)", "ld.cTp": "Όριο true peak (dBTP)", "ld.v.cNone": "Παίξε ή μέτρησε το τραγούδι για να δεις πόσο απέχει από τα {to} LUFS.", "ld.v.cDown": "Είναι {n} dB πιο δυνατό από τον στόχο σου.", "ld.v.cUp": "Είναι {n} dB πιο σιγανό από τον στόχο σου.", "ld.v.cSame": "Είναι στον στόχο σου.", "ld.match": "Ταίριαξε στον στόχο", "ld.matchStop": "Διακοπή", "ld.matchNo": "Άκυρο", "ld.matchAddYes": "Πρόσθεσε και ταίριαξε", "ld.matchAdd": "Το master δεν έχει ενεργό NULL Maximizer. Να προστεθεί ένας στο τέλος του master (Ceiling {c} dBTP, True Peak ενεργό) και να γίνει το ταίριασμα;", "ld.matchPass": "Πέρασμα {n} από {m}:", "ld.matchDone": "Ταίριαξε σε {n} περάσματα: {i} LUFS, true peak {tp} dBTP. Input Gain του Maximizer {g0} → {g1} dB. Η Αναίρεση τα γυρίζει όλα πίσω.", "ld.matchDone1": "Ταίριαξε με 1 πέρασμα: {i} LUFS, true peak {tp} dBTP. Input Gain του Maximizer {g0} → {g1} dB. Η Αναίρεση τα γυρίζει όλα πίσω.", "ld.matchNear": "Μετά από {n} περάσματα: {i} LUFS (στόχος {to}), true peak {tp} dBTP. Input Gain του Maximizer {g0} → {g1} dB. Πάτα ξανά Ταίριαξε για να συνεχίσει.", "ld.matchHi": "Το Input Gain είναι στα +12 dB: το τραγούδι φτάνει τα {i} LUFS. Ανέβασε τα κανάλια ή το master και ταίριαξε ξανά.", "ld.matchLo": "Το Input Gain είναι στα -12 dB: το τραγούδι είναι ακόμη στα {i} LUFS. Χαμήλωσε τα κανάλια ή το master και ταίριαξε ξανά.", "ld.matchFull": "Η αλυσίδα του master είναι γεμάτη: βγάλε ένα εφέ για να χωρέσει ένας NULL Maximizer.", "ld.matchStopped": "Διακόπηκε: ο Maximizer είναι όπως ήταν.", "ld.matchFail": "Αυτό δεν έγινε: ο Maximizer είναι όπως ήταν.",
       "ld.v.down": "Το {p} θα το παίξει {n} dB πιο σιγά.", "ld.v.up": "Το {p} θα το παίξει {n} dB πιο δυνατά.", "ld.v.same": "Το {p} θα το παίξει όπως είναι.",
       "ld.v.peak": "Η πραγματική κορυφή περνά τα {n} dBTP: μπορεί να παραμορφωθεί όταν το κωδικοποιήσει η υπηρεσία.", "ld.v.none": "Παίξε ή μέτρησε το τραγούδι για να δεις πώς θα το παίξει το {p}.",
       "ld.v.spec": "Μέτρησε το τραγούδι για να το ελέγξεις με τις απαιτήσεις του {p}.", "ld.v.specOk": "Όλοι οι έλεγχοι του {p} περνούν.", "ld.v.specBad": "{n} από τους ελέγχους του {p} δεν περνούν ακόμη.", "ld.v.specBad1": "1 από τους ελέγχους του {p} δεν περνά ακόμη.",
@@ -8003,6 +8003,25 @@
         })();
       });
     },
+    // LD-MATCH: the open project's Maximizer set to a target (commands.js
+    // matchGoal), once its sounds are loaded (up to 30 s) → { ok, line } | { why }
+    match: function (st) {
+      return new Promise(function (ok) {
+        var tries = 0;
+        (function go() {
+          if (!proj) { ok({ why: "empty" }); return; }
+          if (projClips().some(function (c) { return !C.isMidi(c) && !buffers[c.s]; }) && tries++ < 60) { setTimeout(go, 500); return; }
+          var CM = window.StudioCommands, goal = CM && CM.matchGoal ? CM.matchGoal(st) : { i: -14, tp: -1 };
+          if (ld.match) { ok({ why: "busy" }); return; }
+          if (st.target === "custom" && JSON.stringify(C.normLt(proj.lt)) !== JSON.stringify(goal)) setProject({ lt: goal });
+          matchTarget(goal, { add: true }).then(function (x) {
+            if (!x.ok) { ok(x); return; }
+            ok({ ok: true, line: "matched " + (proj ? proj.name || "" : "") + ": " + r2(x.i) + " LUFS (target " + goal.i + "), true peak " + r2(x.tp) + " dBTP, Maximizer Input Gain " + x.g0 + " -> " + x.g1 + " dB in " + x.n + " passes" +
+                 (x.end === "hi" ? "; Input Gain is at +12 dB, the tracks or the master need to be louder" : x.end === "lo" ? "; Input Gain is at -12 dB, the tracks or the master need to be quieter" : "") + (x.added ? "; a NULL Maximizer was added at the end of the master" : "") });
+          });
+        })();
+      });
+    },
     // G-S3: an effect Studio can add there (true while the catalog loads)
     fxKnown: function (id, ch) {
       var cat = FX.catalog();
@@ -8344,7 +8363,7 @@
   // the song renders the mix (renderMix) and analyses it a slice at a time;
   // a file or a reference track is decoded and analysed the same way.
   var SM = window.StudioMeter;
-  var LD_TARGETS = ["spotify", "apple", "youtube", "podcast", "ebu", "acx", "storytel"];
+  var LD_TARGETS = ["spotify", "apple", "youtube", "podcast", "ebu", "custom", "acx", "storytel"];
   var ld = { node: null, loading: null, live: null, cur: null, curName: "", curPid: "", ref: null, src: null, job: 0 };
   function ldNode() {
     var a = audio();
@@ -8376,6 +8395,7 @@
     return LD_TARGETS.indexOf(prefs.ldT) >= 0 ? prefs.ldT : "spotify";
   }
   function ldName(id) {
+    if (id === "custom") return t("ld.customName");
     if (SM.SPECS[id]) return SM.SPECS[id].name;
     var p = SM.PLATFORMS.filter(function (x) { return x.id === id; })[0];
     return (p && p.name) || t("ld.t." + id).replace(/\s*\(.*\)\s*$/, "");
@@ -8427,6 +8447,14 @@
       return;
     }
     var rep = ld.cur || (ld.live && ldOk(ld.live.i) ? { i: ld.live.i, tp: ld.live.tp > 0 ? SM.db(ld.live.tp) : -Infinity } : null);
+    if (id === "custom") {                                                       // LD-MATCH: the song's own target
+      var lt = ldLt();
+      if (!rep || !ldOk(rep.i)) { out.textContent = t("ld.v.cNone", { to: numTxt(lt.i, 1) }); return; }
+      var cg = Math.round((rep.i - lt.i) * 10) / 10, ctx = Math.abs(cg) <= C.MATCH_TOL ? t("ld.v.cSame") : t(cg > 0 ? "ld.v.cDown" : "ld.v.cUp", { n: numTxt(Math.abs(cg), 1) });
+      if (isFinite(rep.tp) && rep.tp > lt.tp) ctx += " " + t("ld.v.peak", { n: numTxt(lt.tp, 1) });
+      out.textContent = ctx;
+      return;
+    }
     var pf = rep ? SM.platform(rep, id) : null;
     if (!pf) { out.textContent = t("ld.v.none", { p: name }); return; }
     var n = numTxt(Math.abs(pf.gain), 1);
@@ -8469,7 +8497,7 @@
     var step = function () {
       if (job !== ld.job) return;
       try { if (A.step(rate * 4)) { done(A.result()); return; } } catch (e) { done(null); return; }
-      $("ld-status").textContent = t("ld.busy", { n: Math.floor(A.progress() * 100) });
+      $("ld-status").textContent = (ld.pre || "") + t("ld.busy", { n: Math.floor(A.progress() * 100) });
       setTimeout(step, 0);
     };
     step();
@@ -8562,6 +8590,157 @@
       ldAnalyse(chans, 48000, function (rep) { ldFinish(rep, function (x) { if (proj && proj.id === pid) { x.bands = bands; ld.cur = x; ld.curName = name; ld.curPid = pid; ld.curFrom = r.a; } }); });
     }, function () { ldFinish(null); });
   }
+  // ---------- LD-MATCH: «Match the target» (inbox nulljsfx-20261207-lufs-1) ----------
+  // The last NULL Maximizer that is on at the end of the master is set so
+  // the song reaches the target: Ceiling at or under the target's true
+  // peak with True Peak on, then Input Gain from the measured miss, the
+  // song mixed and measured offline after each change (core.js matchStep,
+  // up to 6 passes). Learn is off for those renders and is put back as it
+  // was. Everything is one undo step; Stop or a failure puts it back.
+  function ldLt() {
+    var lt = proj && C.normLt(proj.lt);
+    return lt || { i: -14, tp: -1 };
+  }
+  function ldGoal(id) {
+    if (id === "custom") return ldLt();
+    var p = SM.PLATFORMS.filter(function (x) { return x.id === id; })[0];
+    return p ? { i: p.i, tp: p.tp } : null;
+  }
+  function matchSlot() {
+    var k = -1;
+    (proj ? proj.fx : []).forEach(function (f, j) { if (f.id === "maximizer" && f.on) k = j; });
+    return k;
+  }
+  function setMasterFx(fx) { put("projects", Object.assign({}, proj, { fx: fx })); }
+  function slotWith(k, s) { return proj.fx.map(function (f, j) { return j === k ? Object.assign({}, f, { s: s }) : f; }); }
+  function ldMixRep(r) {
+    if (mixLong(r, 48000)) {
+      var A = SM.Analysis.parts(48000, 2);
+      return mixParts(r, 48000, function (chans) { A.feed(chans); }).then(function () { return A.result(); });
+    }
+    return renderMix(r, 48000).then(function (chans) {
+      return new Promise(function (ok, no) { ldAnalyse(chans, 48000, function (rep) { if (rep) ok(rep); else no(new Error("measure")); }); });
+    });
+  }
+  // goal { i, tp }, opts { add: add a Maximizer when there is none, status(text) }
+  // → Promise { ok, why, i, tp, g0, g1, n, end, added }
+  function matchTarget(goal, opts) {
+    opts = opts || {};
+    var say = opts.status || function () {};
+    if (!proj || !SM) return Promise.resolve({ why: "empty" });
+    var seq = proj.loop.on && tracks().some(function (tr) { return !!nxOf(tr); });
+    if (!(allClips().length || seq)) return Promise.resolve({ why: "empty" });
+    var clips = projClips(), r = C.exportRange(proj, clips);
+    if (r.b - r.a < C.MIN_LEN) return Promise.resolve({ why: "empty" });
+    if (clips.some(function (c) { return !C.isMidi(c) && C.clipEnd(c) > r.a && c.at < r.b && !buffers[c.s]; })) return Promise.resolve({ why: "missing" });
+    var k = matchSlot(), added = false;
+    if (k < 0) {
+      if (!opts.add) return Promise.resolve({ why: "none" });
+      if (proj.fx.length >= C.MAX_FX) return Promise.resolve({ why: "full" });
+    }
+    var before = snapshot(), pid = proj.id, job = { stop: false };
+    ld.match = job;
+    if (k < 0) {
+      setMasterFx(proj.fx.concat([{ u: C.newId("fmatch", Math.random), id: "maximizer", on: true, s: {} }]));
+      k = proj.fx.length - 1; added = true;
+    }
+    var s0 = proj.fx[k].s || {}, hadLearn = Object.prototype.hasOwnProperty.call(s0, "16"), learn = s0["16"];
+    var g0 = typeof s0["1"] === "number" ? s0["1"] : 0, g = g0, n = 0, last = null;
+    var cur = C.matchCeil(s0, goal.tp);
+    cur["16"] = 0;                                                                // Learn rests while Studio measures
+    cur["1"] = g;
+    setMasterFx(slotWith(k, cur));
+    function back(why) {
+      ld.match = null; ld.pre = "";
+      if (proj && proj.id === pid) { restore(before); fixSelection(); changed(); FX.render(); }
+      return { why: why };
+    }
+    function pass() {
+      if (job.stop) return Promise.resolve(back("stopped"));
+      if (!proj || proj.id !== pid) return Promise.resolve(back("changed"));
+      n++;
+      ld.pre = t("ld.matchPass", { n: n, m: C.MATCH_PASSES }) + " ";
+      say(ld.pre + t("ld.mixing"));
+      return ldMixRep(r).then(function (rep) {
+        if (job.stop) return back("stopped");
+        if (!proj || proj.id !== pid) return back("changed");
+        last = rep;
+        var st = C.matchStep(g, goal.i, rep.i);
+        if (st.fail) return back("silent");
+        if (st.done || n >= C.MATCH_PASSES) return finish(st.end);
+        g = st.gain;
+        cur = Object.assign({}, cur, { "1": g });
+        setMasterFx(slotWith(k, cur));
+        return pass();
+      });
+    }
+    function finish(end) {
+      ld.match = null; ld.pre = "";
+      var fin = Object.assign({}, cur);
+      if (hadLearn) fin["16"] = learn; else delete fin["16"];
+      setMasterFx(slotWith(k, fin));
+      commit(before);                                                            // one undo step for all of it
+      FX.render();
+      var tp = isFinite(last.tp) ? last.tp : last.sp;
+      return { ok: true, i: last.i, tp: tp, g0: g0, g1: g, n: n, end: end, added: added, rep: last, to: goal, from: r.a };
+    }
+    return pass().then(null, function () { return back("error"); });
+  }
+  function ldMatchText(x) {
+    if (x.end === "hi") return t("ld.matchHi", { i: numTxt(x.i, 1) });
+    if (x.end === "lo") return t("ld.matchLo", { i: numTxt(x.i, 1) });
+    var a = { n: x.n, i: numTxt(x.i, 1), tp: numTxt(x.tp, 1), g0: (x.g0 > 0 ? "+" : "") + numTxt(x.g0, 1), g1: (x.g1 > 0 ? "+" : "") + numTxt(x.g1, 1), to: numTxt(x.to.i, 1) };
+    return t(Math.abs(x.i - x.to.i) <= C.MATCH_TOL + 0.05 ? (x.n === 1 ? "ld.matchDone1" : "ld.matchDone") : "ld.matchNear", a);
+  }
+  function ldMatchUi(on) {
+    ldBusy(on);
+    $("ld-match").disabled = on;
+    $("ld-target").disabled = on;
+    $("ld-mstop").hidden = !on;
+  }
+  function ldMatch(add) {
+    var id = ldTarget(), goal = ldGoal(id);
+    $("ld-addbox").hidden = true;
+    if (!goal || ld.match) return;
+    if (!add && matchSlot() < 0) {
+      if (proj && proj.fx.length >= C.MAX_FX) { $("ld-status").textContent = t("ld.matchFull"); return; }
+      $("ld-addtext").textContent = t("ld.matchAdd", { c: numTxt(C.matchCeil({}, goal.tp)["2"], 1) });
+      $("ld-addbox").hidden = false;
+      return;
+    }
+    if (playing) pause();
+    ldRefStop();
+    ldMatchUi(true);
+    var run = matchTarget(goal, { add: !!add, status: function (x) { $("ld-status").textContent = x; } });
+    if (ld.match) ld.match.ui = true;
+    run.then(function (x) {
+      ldMatchUi(false);
+      if (!x.ok) {
+        $("ld-status").textContent = t(x.why === "stopped" ? "ld.matchStopped" : x.why === "missing" ? "toast.missing" : x.why === "empty" ? "ld.empty" : x.why === "full" ? "ld.matchFull" : "ld.matchFail");
+        return;
+      }
+      if (proj) { ld.cur = x.rep; ld.curName = t("ld.colSong"); ld.curPid = proj.id; ld.curFrom = x.from; }
+      ldReport();
+      $("ld-status").textContent = ldMatchText(x);
+    });
+  }
+  function ldCustomUi() {
+    var on = ldTarget() === "custom", box = $("ld-custom");
+    box.hidden = !on;
+    var specs = !!SM.SPECS[ldTarget()];
+    $("ld-matchrow").hidden = specs;                                             // ACX/Storytel: an RMS window, not a LUFS target
+    if (!on) return;
+    var lt = ldLt();
+    if (document.activeElement !== $("ld-ci")) $("ld-ci").value = String(lt.i);
+    if (document.activeElement !== $("ld-ctp")) $("ld-ctp").value = String(lt.tp);
+  }
+  function ldCustomSet() {
+    if (!proj) return;
+    var lt = C.normLt({ i: parseFloat($("ld-ci").value), tp: parseFloat($("ld-ctp").value) });
+    if (!lt) return;
+    if (JSON.stringify(lt) !== JSON.stringify(C.normLt(proj.lt))) setProject({ lt: lt });
+    ldVerdict();
+  }
   function ldDecodeFile(f, done) {
     if (!f) { done(null); return; }
     if (f.size > MAX_FILE) { showToast(t("toast.tooBig", { name: f.name })); done(null); return; }
@@ -8632,13 +8811,15 @@
       if (fr && !ld.cur) { ld.cur = fr; ld.curPid = proj.id; ld.curName = proj.name || t("proj.untitled"); ld.curFrom = 0; }
     }
     $("ld-status").textContent = "";
+    $("ld-addbox").hidden = true;
     showDlg("loud-dlg");
+    ldCustomUi();
     ldShowLive();
     ldReport();
     ldNode();
     refToDialog();                                                               // E7
   }
-  function closeLoudness() { ldRefStop(); hideDlg("loud-dlg"); }
+  function closeLoudness() { ldRefStop(); if (ld.match && ld.match.ui) ld.match.stop = true; hideDlg("loud-dlg"); }
 
   // ---------- STUDIO-DAW E7: the reference track, in time with the song ----------
   // The project's ref (core.js normRef) is a file on the orOS disk, never a
@@ -11691,7 +11872,13 @@
     $("export-loud").addEventListener("click", function () { hideDlg("export-dlg"); openLoudness(); });
     $("loud-close").addEventListener("click", closeLoudness);
     $("loud-dlg").addEventListener("close", function () { ldRefStop(); ld.job++; ldBusy(false); });
-    $("ld-target").addEventListener("change", function () { prefs.ldT = this.value; savePrefs(); ldVerdict(); });
+    $("ld-target").addEventListener("change", function () { prefs.ldT = this.value; savePrefs(); $("ld-addbox").hidden = true; ldCustomUi(); ldVerdict(); });
+    $("ld-ci").addEventListener("change", ldCustomSet);                         // LD-MATCH
+    $("ld-ctp").addEventListener("change", ldCustomSet);
+    $("ld-match").addEventListener("click", function () { ldMatch(false); });
+    $("ld-addyes").addEventListener("click", function () { ldMatch(true); });
+    $("ld-addno").addEventListener("click", function () { $("ld-addbox").hidden = true; });
+    $("ld-mstop").addEventListener("click", function () { if (ld.match) ld.match.stop = true; });
     $("ld-reset").addEventListener("click", function () {
       if (ld.node) { try { ld.node.port.postMessage("reset"); } catch (e) {} }
       if (ld.live) ld.live = Object.assign({}, ld.live, { i: -200, lra: 0, mmax: -200, smax: -200, tp: 0, sp: 0 });

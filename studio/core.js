@@ -218,7 +218,7 @@
   }
   function keySet(list) { var o = {}; list.forEach(function (k) { o[k] = 1; }); return o; }
   var KNOWN = {
-    projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind", "tm", "rg", "fn", "key", "ref", "rpp"]),
+    projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind", "tm", "rg", "fn", "key", "ref", "rpp", "lt"]),
     books: keySet(["id", "m", "name", "ch", "open", "close", "spec", "pub", "meta", "rt", "sample"]),
     tracks: keySet(["id", "m", "p", "name", "color", "vol", "pan", "mute", "solo", "ord", "fx", "inst", "smp", "auto", "br", "lv",
                     "bus", "par", "snd", "ph", "w", "rgb", "fn", "fz"]),
@@ -716,6 +716,8 @@
     if (rf) o.ref = rf;
     var rl = normRppLink(x.rpp);                    // RT1
     if (rl) o.rpp = rl;
+    var lt = normLt(x.lt);                          // LD-MATCH
+    if (lt) o.lt = lt;
     return keepExtras(o, x, KNOWN.projects);
   }
   // ---------- RPP-RT wave RT1: the REAPER project a song is linked to ----------
@@ -744,6 +746,38 @@
     if (z.length) o.z = z;
     return o;
   }
+  // ---------- LD-MATCH: the song's own loudness target ----------
+  // lt (optional, on projects): the Loudness window's Custom target,
+  // { i: integrated LUFS -24..-6, tp: true peak dBTP -3..-0.1 }
+  var LT_I = [-24, -6], LT_TP = [-3, -0.1];
+  function normLt(x) {
+    if (!x || typeof x !== "object" || !isNum(x.i) || !isNum(x.tp)) return null;
+    return { i: round(clamp(x.i, LT_I[0], LT_I[1]), 1), tp: round(clamp(x.tp, LT_TP[0], LT_TP[1]), 1) };
+  }
+  // One pass of «Match the target»: the NULL Maximizer's Input Gain moves
+  // by the miss, clamped to its range (-12..+12 dB) and rounded to 0.1 dB.
+  // → { gain, done, end: "" | "hi" (it needs more than +12) | "lo", fail }
+  var MATCH_TOL = 0.1, MATCH_PASSES = 6, MATCH_GAIN = [-12, 12];
+  function matchStep(gain, target, measured) {
+    gain = isNum(gain) ? round(clamp(gain, MATCH_GAIN[0], MATCH_GAIN[1]), 1) : 0;
+    if (!isNum(measured) || measured <= -70 || !isNum(target)) return { gain: gain, done: true, end: "", fail: true };
+    var miss = target - measured;
+    if (Math.abs(miss) <= MATCH_TOL + 1e-9) return { gain: gain, done: true, end: "" };
+    var g = round(clamp(gain + miss, MATCH_GAIN[0], MATCH_GAIN[1]), 1);
+    if (g === gain) return { gain: g, done: true, end: miss > 0 ? "hi" : "lo" };
+    return { gain: g, done: false, end: "" };
+  }
+  // The Maximizer's sliders before the loop: the ceiling at or under the
+  // target's true peak (-3..-0.1) and True Peak on; Learn (16) untouched
+  // → a new s object
+  function matchCeil(s, tp) {
+    var o = Object.assign({}, s || {}), lim = round(clamp(isNum(tp) ? tp : -1, LT_TP[0], LT_TP[1]), 1);
+    var ceil = isNum(o["2"]) ? o["2"] : -0.3;
+    if (ceil > lim) o["2"] = lim;
+    o["13"] = 1;
+    return o;
+  }
+
   // ---------- STUDIO-DAW E7: the reference track ----------
   // ref (optional, on projects): a finished song to compare with. It is
   // not a track: it never plays into the mix, an export, stems or a
@@ -2635,6 +2669,7 @@
     normFz: normFz, freezeSig: freezeSig, freezeBlock: freezeBlock,
     DATA_VER: DATA_VER, MAX_PROJECTS: MAX_PROJECTS, MAX_CHAPTERS: MAX_CHAPTERS, MAX_BOOKS: MAX_BOOKS,
     normBook: normBook, bookParts: bookParts, books: books, songCount: songCount, chapterCount: chapterCount,
+    normLt: normLt, matchStep: matchStep, matchCeil: matchCeil, MATCH_PASSES: MATCH_PASSES, MATCH_TOL: MATCH_TOL, LT_I: LT_I, LT_TP: LT_TP,
     normRef: normRef, refGainDb: refGainDb, tonalBalance: tonalBalance, refAt: refAt,
     TPL_KINDS: TPL_KINDS, MAX_TPL: MAX_TPL, MAX_TPL_D: MAX_TPL_D, normTpl: normTpl, tplList: tplList, tplBody: tplBody, tplRow: tplRow,
     trackTpl: trackTpl, projectTpl: projectTpl, tplInsert: tplInsert, tplProject: tplProject, macroSteps: macroSteps,

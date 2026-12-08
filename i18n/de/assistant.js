@@ -1515,7 +1515,7 @@ orosPack("de", "assistant", {
  "ed.op.send": "Send",
  "ed.op.fx": "Effekte",
  "ed.op.auto": "Automation",
- "ed.op.measure": "Mix messen",
+ "ed.op.measure": "Mix messen", "ed.op.match": "An ein Lautheitsziel anpassen", "ed.f.target": "Ziel", "ed.f.lufs": "LUFS", "ed.f.tp": "True Peak (dBTP)", "ed.v.target.spotify": "Spotify (-14 LUFS)", "ed.v.target.apple": "Apple Music (-16 LUFS)", "ed.v.target.youtube": "YouTube (-14 LUFS)", "ed.v.target.podcast": "Podcast (-16 LUFS)", "ed.v.target.ebu": "EBU R128 (-23 LUFS)", "ed.v.target.custom": "eigenes",
  "ed.f.rate": "Tempo",
  "ed.f.keeppitch": "Tonhöhe halten",
  "ed.f.formants": "Formanten halten",

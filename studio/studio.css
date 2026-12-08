@@ -914,6 +914,10 @@ dialog input[type="email"], dialog input[type="number"], dialog input[type="date
 #tr-status { overflow-wrap: anywhere; }
 .row-desc.ok { color: #2ec27e; } .row-desc.bad { color: var(--danger); }
 .ld-checks .link-btn { margin-left: auto; flex: none; }
+.ld-custom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 10px; margin-top: 6px; }
+.ld-custom .field { grid-row: 1; }
+.ld-custom input { min-width: 0; }
+.ld-addbox { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-top: 6px; }
 
 /* Separate vocals and instruments (wave S2) */
 .stems-bar { display: block; width: 100%; height: 10px; accent-color: var(--accent); margin: 8px 0 4px; }
