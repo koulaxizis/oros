@@ -63,7 +63,7 @@
   var APPS = { habits: 1, plants: 1, chores: 1, timer: 1, invoices: 1, trip: 1, kanban: 1, meal: 1, reading: 1, screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1,
                bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1, baby: 1, health: 1, cycle: 1, feeds: 1 };
   // Peek panels painted by smartbar-apps.js (STC-1 Screen time, MAILCARD-1 Mail).
-  var APP_PEEK = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1, storage: 1,
+  var APP_PEEK = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1, storage: 1, baby: 1,
                    // PEEK-AG (wave 2): the cards of other apps' Today rows
                    habits: 1, plants: 1, chores: 1, kanban: 1, invoices: 1, bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1 };
   var LIVE = ["rec", "tmr", "sw"];          // SB-LIVE pills, in this order, before the chips

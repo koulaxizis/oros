@@ -125,6 +125,24 @@
     return null;
   }
 
+  // BABY-SB (18): each child of Baby (own data, core = orosBabyCore):
+  // how long since the last feed (or a feed running), asleep for how long
+  // or awake since when. Times only. → [{ kid, name, feedAgo, feeding,
+  // asleep, sleepFor, awakeFor }] (ms, null when unknown), at most 3.
+  function babyNow(data, core, now) {
+    if (!data || !core || typeof core.liveKids !== "function") return [];
+    var out = [];
+    try {
+      core.liveKids(data).slice(0, 3).forEach(function (k) {
+        var run = core.running(data, k.id), feeding = run.some(function (e) { return e.t === "feed"; });
+        var sl = run.filter(function (e) { return e.t === "sleep"; })[0];
+        var f = core.lastOf(data, k.id, ["feed", "bottle", "solid"], now), wk = core.lastWake(data, k.id, now);
+        out.push({ kid: k.id, name: k.n, feeding: feeding, feedAgo: f ? Math.max(0, now - f.ts) : null,
+                   asleep: !!sl, sleepFor: sl ? Math.max(0, now - sl.ts) : null, awakeFor: !sl && wk !== null ? Math.max(0, now - wk) : null });
+      });
+    } catch (e) { return []; }
+    return out;
+  }
   // ROOM-SB (28): the apps that take most of orOS's shared app space
   // (localStorage, R30), from Device Info's own keyOwner/sizeByOwner
   // (core = window.DeviceCore); "_other" (not orOS) left out. Lengths
@@ -309,7 +327,7 @@
   IC.bill = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
   IC.cloud = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/><path d="M12 11v3M12 16.5v.01"/></svg>';
   var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1, feeds: 1 };
-  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1, storage: 1 };
+  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1, storage: 1, baby: 1 };
   // PEEK-AG (wave 2): the cards of other apps' Today rows open a list of
   // those rows (never the personal ones, which show a count only).
   var AG_PEEK = { habits: 1, plants: 1, chores: 1, kanban: 1, invoices: 1, bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1 };
@@ -579,7 +597,8 @@
       var when = c.days === 0 ? "" : (c.days === 1 ? t("sb.trip.tomorrow") : t("sb.trip.in").replace("{n}", c.days));
       var more = c.n > 1 ? t("sb.list.more").replace("{n}", c.n - 1) : "";
       if (PERSONAL[kind]) {
-        return { v: String(c.n), l: t("sb.ag." + kind), cls: "", tip: t("sb.ag." + kind) + " · " + appName(app), go: function () { api.host().open(app); } };
+        return { v: String(c.n), l: t("sb.ag." + kind), cls: "", tip: t("sb.ag." + kind) + " · " + appName(app),
+                 go: function () { if (kind !== "baby" || !api.peek || !api.peek("baby")) api.host().open(app); } };
       }
       var title = c.first.title.slice(0, 80);
       return { v: when || (c.n > 1 ? String(c.n) : title), l: when || c.n > 1 ? title : "", cls: (when ? "" : "sb-txt") + (c.first.kind === "task" && due0(c.first) < ymdOf(new Date(now)) ? " sb-soon" : ""),
@@ -995,6 +1014,44 @@
         return true;
       }
     };
+    // BABY-SB (wave 2, 18): each child's last feed and sleep, and the quick
+    // buttons, which Baby runs with its own dialog or Undo ({ kid, quick }).
+    // A tap on the card only (Baby is personal: never words in the bar).
+    var bc = { busy: false };
+    FILL.baby = function (p, kit) {
+      if (strict() || appLocked("baby")) return false;
+      var C = root.orosBabyCore;
+      if (!C) {
+        if (!bc.busy && typeof api.script === "function") { bc.busy = true; api.script("baby/core.js", function () { bc.busy = false; if (p.isConnected) { p.textContent = ""; if (!FILL.baby(p, kit)) kit.close(); } }, function () { bc.busy = false; }); }
+        p.appendChild(kit.el("div", "pk-empty", t("sb.mail.loading")));
+        return true;
+      }
+      var data = null;
+      try { data = C.parse(localStorage.getItem(C.STORAGE_KEY)); } catch (e) {}
+      var kids = babyNow(data, C, Date.now());
+      if (!kids.length) return false;
+      var ago = function (ms) { return durOf(Math.round(ms / 1000), t); };
+      kids.forEach(function (k) {
+        p.appendChild(kit.el("div", "pk-sec", k.name));
+        var r1 = kit.el("div", "pk-row pk-st");
+        r1.appendChild(kit.el("span", "pk-w", t("sb.baby.feed")));
+        r1.appendChild(kit.el("span", "pk-t", k.feeding ? t("sb.baby.feeding") : k.feedAgo !== null ? t("sb.baby.ago").replace("{d}", ago(k.feedAgo)) : "–"));
+        p.appendChild(r1);
+        var r2 = kit.el("div", "pk-row pk-st");
+        r2.appendChild(kit.el("span", "pk-w", t(k.asleep ? "sb.baby.asleep" : "sb.baby.awake")));
+        r2.appendChild(kit.el("span", "pk-t", k.asleep ? ago(k.sleepFor) : k.awakeFor !== null ? ago(k.awakeFor) : "–"));
+        p.appendChild(r2);
+        var row = kit.el("div", "pk-btns");
+        var go = function (q) { return function () { kit.close(); call(function () { root.__orosOpenAt("baby", { kid: k.kid, quick: q }); }); }; };
+        if (!k.feeding) row.appendChild(kit.pbtn("pk-act", t("sb.baby.qFeed"), go("feed")));
+        row.appendChild(kit.pbtn("pk-act", t("sb.baby.qBottle"), go("bottle")));
+        row.appendChild(kit.pbtn("pk-act", t(k.asleep ? "sb.baby.qWake" : "sb.baby.qSleep"), go("sleep")));
+        row.appendChild(kit.pbtn("pk-act", t("sb.baby.qDiaper"), go("diaper")));
+        p.appendChild(row);
+      });
+      p.appendChild(kit.pbtn("pk-open", t("pk.open").replace("{app}", appName("baby") || "Baby"), function () { kit.open("baby"); }));
+      return true;
+    };
     // ROOM-SB (wave 2, 28): the free space, how full orOS's shared app
     // space is, the apps that take most of it, and Settings › Device
     // (space per app, where caches and copies are cleared).
@@ -1230,7 +1287,22 @@
       garage: function (now) { return nextCard("garage", now); },
       letters: function (now) { return nextCard("letters", now); },
       publish: function (now) { return nextCard("publish", now); },
-      baby: function (now) { return nextCard("baby", now); },
+      // BABY-SB: with nothing due today, the time since the last feed (a
+      // number, never a name or a word of Baby's), so the panel is a tap away.
+      baby: function (now) {
+        var c = nextCard("baby", now);
+        if (c || strict() || appLocked("baby")) return c;
+        var C = root.orosBabyCore;
+        if (!C) { if (!bc.busy && typeof api.script === "function") { bc.busy = true; api.script("baby/core.js", function () { bc.busy = false; api.repaint(["baby"]); }, function () { bc.busy = false; }); } return null; }
+        var data = null;
+        try { data = C.parse(localStorage.getItem(C.STORAGE_KEY)); } catch (e) {}
+        var k = babyNow(data, C, now)[0];
+        if (!k) return null;
+        var v = k.feeding ? t("sb.baby.feeding") : k.feedAgo !== null ? durOf(Math.round(k.feedAgo / 60000) * 60, t) : "–";
+        return { v: v, l: k.feeding ? "" : t("sb.baby.since"), cls: "",
+                 tip: t("sb.baby.feed") + ": " + (k.feeding || k.feedAgo === null ? v : t("sb.baby.ago").replace("{d}", v)) + " · " + appName("baby"),
+                 go: function () { if (!api.peek || !api.peek("baby")) api.host().open("baby"); } };
+      },
       health: function (now) { return nextCard("health", now); },
       cycle: function (now) { return nextCard("cycle", now); },
       habits: function (now) { return countCard("habits", now); },
@@ -1363,7 +1435,7 @@
     };
   }
 
-  var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, agendaRows: agendaRows, wishOf: wishOf, wishHref: wishHref, roomRows: roomRows, AG_PEEK: AG_PEEK, dayGap: dayGap,
+  var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, agendaRows: agendaRows, wishOf: wishOf, wishHref: wishHref, roomRows: roomRows, babyNow: babyNow, AG_PEEK: AG_PEEK, dayGap: dayGap,
               durOf: durOf, screenRows: screenRows, storageOf: storageOf, bytesOf: bytesOf, LOW_PCT: LOW_PCT,
               ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, weekDays: weekDays, alarmCard: alarmCard, alarmsAhead: alarmsAhead, billCard: billCard, cloudCard: cloudCard, feedsCard: feedsCard, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
   if (typeof module !== "undefined" && module.exports) module.exports = EXP;

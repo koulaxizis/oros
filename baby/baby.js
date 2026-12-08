@@ -2662,7 +2662,7 @@
   }
 
   // Universal search deep link (shell __orosOpenAt / __orosTakeTarget):
-  // target { kid } | { kid, ev } | { kid, mk }. Picks the child, then
+  // target { kid } | { kid, ev } | { kid, mk } | { kid, quick }. Picks the child, then
   // opens the event on its History day or the mark on Milestones, as a
   // row click does. Unknown or deleted ids → no-op; an open dialog
   // (unsaved edits) wins → no-op.
@@ -2695,6 +2695,9 @@
     } else {
       saveView();
       renderAll();
+      // BABY-SB (the smart bar's Baby panel): { kid, quick } runs that quick
+      // button for the child, with its own dialog or Undo.
+      if (t.quick === "feed" || t.quick === "sleep" || t.quick === "diaper" || t.quick === "bottle") { goTab("today"); quick(t.quick); }
     }
   }
   window.__orosOpenAt = openSearchTarget;
