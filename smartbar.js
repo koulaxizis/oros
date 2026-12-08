@@ -56,14 +56,14 @@
   var KEY = "oros-smartbar";
   var KINDS = ["event", "focus", "tasks", "water", "budget", "sales",
                "habits", "plants", "chores", "timer", "invoices", "trip", "kanban", "meal", "reading", "continue", "ai", "battery", "playing", "screen", "storage", "rates", "mail", "claude", "alarm", "bill", "cloud",
-               "bday", "crm", "shop", "forms", "pets", "garage", "letters", "publish", "baby", "health", "cycle"];
+               "bday", "crm", "shop", "forms", "pets", "garage", "letters", "publish", "baby", "health", "cycle", "feeds"];
   var MONEY = { budget: 1, sales: 1, invoices: 1, rates: 1, bill: 1, crm: 1, shop: 1 };
   // SB5: the cards of other apps live in smartbar-apps.js, loaded the
   // first time one of them is ticked (start-up stays as it was).
   var APPS = { habits: 1, plants: 1, chores: 1, timer: 1, invoices: 1, trip: 1, kanban: 1, meal: 1, reading: 1, screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1,
-               bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1, baby: 1, health: 1, cycle: 1 };
+               bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1, baby: 1, health: 1, cycle: 1, feeds: 1 };
   // Peek panels painted by smartbar-apps.js (STC-1 Screen time, MAILCARD-1 Mail).
-  var APP_PEEK = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1 };
+  var APP_PEEK = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1 };
   var LIVE = ["rec", "tmr", "sw"];          // SB-LIVE pills, in this order, before the chips
   var LOOKS = ["", "glass", "midnight", "solid", "islands"];   // SB3: "" = the classic bar; SBZ-1 "islands"
   var ZONES = ["l", "c", "r"];              // SBZ-1: left (after the menu button), centre, right (default)
@@ -1197,7 +1197,7 @@
     script("smartbar-apps.js", function () {
       apps = call(function () {
         return root.orosSmartBarApps.make({
-          t: t, call: call, strict: strict, appName: appName, clock: clock, ymdOf: ymdOf, ttl: TODAY_MS, money: money,
+          t: t, call: call, strict: strict, appName: appName, clock: clock, ymdOf: ymdOf, ttl: TODAY_MS, money: money, script: script,
           host: hostFn, kinds: function () { return Object.keys(chips); }, repaint: repaint,
           peek: function (k) { return peek(k, chips[k] && chips[k].btn); }
         });

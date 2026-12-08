@@ -233,6 +233,7 @@
   IC.claude = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>';
   IC.mail = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>';
   // CARDS-2 icons
+  IC.feeds = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/><circle cx="6" cy="18" r="1.2"/></svg>';
   IC.bday = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16v-8H4zM4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0M12 13V9M12 6.5V6"/></svg>';
   IC.crm = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M21 20a6 6 0 0 0-3.5-5.5"/></svg>';
   IC.shop = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.5 12h-13zM9 7a3 3 0 0 1 6 0"/></svg>';
@@ -247,8 +248,8 @@
   IC.alarm = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1.5M5 4L2.5 6.5M19 4l2.5 2.5"/></svg>';
   IC.bill = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
   IC.cloud = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/><path d="M12 11v3M12 16.5v.01"/></svg>';
-  var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1 };
-  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1 };
+  var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1, feeds: 1 };
+  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1 };
 
   // CLAUDE-CARD (Chris 2026-12-08 card «Κάρτα Claude χωρίς όρια»): what
   // Claude did through orOS Gate today, from the Gate's own lists:
@@ -369,6 +370,19 @@
     var cur = data.set && typeof data.set.cur === "string" && /^[A-Z]{3}$/.test(data.set.cur) ? data.set.cur : "EUR";
     return { id: String(f.x.r.id || ""), n: typeof f.x.r.n === "string" ? f.x.r.n.slice(0, 40) : "", next: f.x.next, days: f.days, a: Math.round(f.x.r.a), cur: cur,
              more: soon.filter(function (o) { return o !== f && o.days <= 7; }).length };
+  }
+  // feedsCard (CARDS-2): unread articles of the feeds you follow, from
+  // Reader's device store heads [{ id, feed, date, title }] and its synced
+  // read state (core.isRead); newest first. → { n, top: [≤5 heads] } | null
+  function feedsCard(data, heads, core) {
+    if (!data || !Array.isArray(data.feeds) || !data.feeds.length || !Array.isArray(heads) || !core || typeof core.isRead !== "function") return null;
+    var live = {};
+    data.feeds.forEach(function (f) { if (f && typeof f.id === "string") live[f.id] = 1; });
+    var un = heads.filter(function (h) {
+      if (!h || typeof h.id !== "string" || !live[h.feed] || typeof h.date !== "number") return false;
+      try { return !core.isRead(data, h); } catch (e) { return false; }
+    }).sort(function (a, b) { return b.date - a.date; });
+    return un.length ? { n: un.length, top: un.slice(0, 5) } : null;
   }
   // cloudCard: sync only when something needs you: changes kept for your
   // yes (held), the last sync failed, changes not uploaded for 30 min,
@@ -629,7 +643,60 @@
       w.setAttribute("aria-label", title + ": " + lab.join(", "));
       p.appendChild(w);
     }
+    // CARDS-2 feeds: Reader's article heads from its own IndexedDB, read
+    // at most every 5 minutes and only when that store already exists
+    // (opening a missing one would create it empty, without its stores).
+    var fd = { heads: null, at: 0, busy: false, loading: false };
+    function feedsNow() {
+      var raw = null;
+      try { raw = JSON.parse(localStorage.getItem("oros-feeds-data") || "null"); } catch (e) {}
+      if (!raw || !Array.isArray(raw.feeds) || !raw.feeds.length) return null;
+      var core = root.orosFeedsCore;
+      if (!core) {
+        if (!fd.loading && typeof api.script === "function") { fd.loading = true; api.script("feeds/core.js", function () { api.repaint(["feeds"]); }, function () {}); }
+        return null;
+      }
+      if (!fd.busy && Date.now() - fd.at > 300000) loadHeads();
+      return feedsCard(raw, fd.heads, core);
+    }
+    function loadHeads() {
+      var I = root.indexedDB;
+      fd.busy = true; fd.at = Date.now();
+      if (!I || typeof I.databases !== "function") { fd.busy = false; return; }
+      I.databases().then(function (list) {
+        if (!(list || []).some(function (d) { return d && d.name === "oros-feeds"; })) { fd.busy = false; fd.heads = []; return; }
+        var req = I.open("oros-feeds");
+        req.onsuccess = function () {
+          var d = req.result;
+          if (!d.objectStoreNames.contains("heads")) { d.close(); fd.busy = false; return; }
+          var g = d.transaction(["heads"], "readonly").objectStore("heads").getAll();
+          g.onsuccess = function () {
+            fd.heads = (g.result || []).map(function (h) { return h && { id: h.id, feed: h.feed, date: h.date, title: String(h.title || "").slice(0, 160) }; });
+            fd.busy = false; d.close(); api.repaint(["feeds"]);
+          };
+          g.onerror = function () { fd.busy = false; d.close(); };
+        };
+        req.onerror = function () { fd.busy = false; };
+        req.onupgradeneeded = function () { try { req.transaction.abort(); } catch (e) {} };
+      }, function () { fd.busy = false; });
+    }
     var FILL = {
+      feeds: function (p, kit) {
+        var f = feedsNow();
+        if (!f) return false;
+        p.appendChild(kit.el("div", "pk-sec", t("sb.feeds.newest")));
+        var L = locNow();
+        f.top.forEach(function (h) {
+          var r = kit.pbtn("pk-row pk-st", null, function () { kit.close(); call(function () { root.__orosOpenAt("feeds", { item: h.id }); }); }, h.title);
+          r.appendChild(kit.el("span", "pk-w", h.title || "—"));
+          var when = "";
+          try { when = new Date(h.date).toLocaleDateString(L, { day: "numeric", month: "short" }); } catch (e) {}
+          r.appendChild(kit.el("span", "pk-t", when));
+          p.appendChild(r);
+        });
+        p.appendChild(kit.pbtn("pk-open", t("pk.open").replace("{app}", appName("feeds") || "Reader"), function () { kit.open("feeds"); }));
+        return true;
+      },
       // BUD-CARD: the month, the accounts, and straight to the entries.
       budget: function (p, kit) {
         var b = budNow();
@@ -1002,6 +1069,14 @@
                  tip: t("sb.bill.tip").replace("{n}", name).replace("{a}", amt).replace("{w}", when) + (b.more ? " · " + t("sb.bill.more").replace("{n}", b.more) : "") + " · " + (appName("budget") || "Budget"),
                  go: function () { call(function () { root.__orosOpenAt("budget", { sub: b.id }); }); } };
       },
+      feeds: function () {
+        if (appLocked("feeds")) return null;
+        var f = feedsNow();
+        if (!f) return null;
+        var L = locNow(), n = numText(f.n, L);
+        return { v: n, l: t(f.n === 1 ? "sb.feeds.one" : "sb.feeds.label"), tip: t("sb.feeds.tip").replace("{n}", n) + " · " + (appName("feeds") || "Reader"),
+                 go: function () { if (!api.peek || !api.peek("feeds")) api.host().open("feeds"); } };
+      },
       cloud: function (now) {
         var S = root.orosSync;
         var on = !!call(function () { return S.isConnected(); });
@@ -1051,7 +1126,7 @@
 
   var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, dayGap: dayGap,
               durOf: durOf, screenRows: screenRows, storageOf: storageOf, bytesOf: bytesOf, LOW_PCT: LOW_PCT,
-              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, weekDays: weekDays, alarmCard: alarmCard, billCard: billCard, cloudCard: cloudCard, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
+              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, weekDays: weekDays, alarmCard: alarmCard, billCard: billCard, cloudCard: cloudCard, feedsCard: feedsCard, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
   if (typeof module !== "undefined" && module.exports) module.exports = EXP;
   root.orosSmartBarApps = EXP;
 })(typeof window !== "undefined" ? window : globalThis);

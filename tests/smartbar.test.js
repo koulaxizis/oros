@@ -158,7 +158,7 @@ test("shell strings for every chip in EN, EL and DE", () => {
     "sb.menu.title", "sb.menu.hide", "sb.menu.hidden", "sb.menu.zl", "sb.menu.zc", "sb.menu.zr", "sb.menu.earlier", "sb.menu.later", "sb.menu.remove", "sb.menu.settings",
     "sb.note.aiNear", "sb.note.aiOver", "sb.note.budNeg", "sb.note.budNegB", "sb.week.out", "sb.week.screen",
     "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
-    "sb.cloud.held", "sb.cloud.fail", "sb.cloud.dirty", "sb.cloud.full", "sb.cloud.tip.held", "sb.cloud.tip.fail", "sb.cloud.tip.dirty", "sb.cloud.tip.full", "sb.cloud.mins", "sb.cloud.hrs"]);
+    "sb.cloud.held", "sb.cloud.fail", "sb.cloud.dirty", "sb.cloud.full", "sb.cloud.tip.held", "sb.cloud.tip.fail", "sb.cloud.tip.dirty", "sb.cloud.tip.full", "sb.cloud.mins", "sb.cloud.hrs", "sb.ag.baby", "sb.ag.health", "sb.ag.cycle", "sb.feeds.label", "sb.feeds.one", "sb.feeds.tip", "sb.feeds.newest"]);
   keys.forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
     assert.ok(de.includes('"' + k + '":'), k + " in DE");
@@ -665,4 +665,16 @@ test("CARDS-2 agendaCard next: late tasks, then events ahead, then today's lines
   assert.match(src, /var PERSONAL = \{ baby: 1, health: 1, cycle: 1 \};/);
   assert.match(src, /if \(PERSONAL\[kind\] && strict\(\)\) return null;/);
   assert.match(src, /if \(PERSONAL\[kind\]\) \{\n\s+return \{ v: String\(c\.n\), l: t\("sb\.ag\." \+ kind\)/);   // a count, never a row's title
+});
+
+test("CARDS-2 feedsCard: unread of followed feeds, newest first, at most 5 shown; the store is never created", () => {
+  const core = { isRead: (d, h) => !!d.read.ids[h.id] };
+  const data = { feeds: [{ id: "f1" }], read: { ids: { b: 1 } } };
+  const heads = [{ id: "a", feed: "f1", date: 1 }, { id: "b", feed: "f1", date: 5 }, { id: "c", feed: "gone", date: 9 }, { id: "d", feed: "f1", date: 3 }, null];
+  assert.deepStrictEqual(A.feedsCard(data, heads, core), { n: 2, top: [heads[3], heads[0]] });
+  assert.strictEqual(A.feedsCard({ feeds: [] }, heads, core), null);
+  assert.strictEqual(A.feedsCard(data, null, core), null);
+  const src = read("smartbar-apps.js");
+  assert.match(src, /I\.databases\(\)\.then\(function \(list\) \{\n\s+if \(!\(list \|\| \[\]\)\.some\(function \(d\) \{ return d && d\.name === "oros-feeds"; \}\)\)/);
+  assert.match(src, /req\.onupgradeneeded = function \(\) \{ try \{ req\.transaction\.abort\(\); \} catch \(e\) \{\} \};/);
 });
