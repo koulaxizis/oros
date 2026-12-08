@@ -751,3 +751,12 @@ test("TICK-1 the Tasks card's panel: late and today's tasks, Done through orosTo
   assert.doesNotMatch(body, /localStorage\.setItem/);
   assert.match(src, /if \(kind === "tasks" && !taskRows\(\)\.length\) return false;/);
 });
+
+test("FOCUS-SB the Focus card's panel uses the Focus timer card's own leg and actions", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "smartbar.js"), "utf8");
+  const body = src.slice(src.indexOf("  function pmState() {"), src.indexOf("  function fillMedia(p) {"));
+  assert.match(body, /W\.pm\.act\(what\)/);
+  assert.doesNotMatch(body, /localStorage\.setItem|orosAlarms/, "only widgets.js writes the leg and its alarm");
+  const wg = fs.readFileSync(path.join(__dirname, "..", "widgets.js"), "utf8");
+  assert.match(wg, /act: function \(what\) \{ if \(what === "start" \|\| what === "pause" \|\| what === "skip" \|\| what === "plus" \|\| what === "minus"\) pmAct\(what\); \}/);
+});

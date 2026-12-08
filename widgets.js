@@ -1347,6 +1347,12 @@
   root.orosWidgets = {
     VER: VER,
     model: model,
+    // FOCUS-SB (smart bar wave 2, 26): the same leg and the same actions
+    // as the Focus timer card, for the bar's Focus panel.
+    pm: {
+      now: function () { var n = Date.now(), s = pmNow(n); return { phase: s.phase, mode: s.mode, left: pmLeft(s, n, pmLensNow()) }; },
+      act: function (what) { if (what === "start" || what === "pause" || what === "skip" || what === "plus" || what === "minus") pmAct(what); }
+    },
     attach: attach,
     edit: edit,
     // Settings › Appearance › Desktop widgets

@@ -428,6 +428,8 @@
     "  background: transparent; color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }",
     ".pk-row.pk-done .pk-w { color: var(--text-dim); }",
     ".pk-row:has(.pk-act) { align-items: center; cursor: default; }",
+    ".pk-btns { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 6px; }",
+    ".pk-btns .pk-act { flex: 1 1 auto; min-height: 44px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }",
     ".pk-row .pk-lnk { flex: 1 1 auto; min-width: 0; min-height: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 6px; margin: -4px 0 -4px -6px; border: none; border-radius: 8px;",
     "  background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }",
     ".pk-row .pk-lnk .pk-t { margin-left: auto; color: var(--text-dim); font-size: 13px; }",
@@ -892,6 +894,29 @@
     p.appendChild(pbtn("pk-open", t("pk.open").replace("{app}", appName("today") || "Today"), function () { openApp("today"); }));
     return true;
   }
+  // FOCUS-SB (wave 2, 26): the Pomodoro leg in a panel, with the Focus
+  // timer card's own actions (orosWidgets.pm: the same record and alarm).
+  function pmState() { return call(function () { return root.orosWidgets.pm.now(); }) || null; }
+  function fillFocus(p) {
+    var s = pmState(), W = root.orosWidgets;
+    if (!s || !W || !W.pm) return false;
+    p.appendChild(el("div", "pk-sec", t(s.phase === "break" ? "sb.focus.break" : "sb.focus.work")));
+    var r = el("div", "pk-row pk-st");
+    r.appendChild(el("span", "pk-w pk-mt", clock(s.left)));
+    r.appendChild(el("span", "pk-t", t(s.mode === "run" ? (s.phase === "break" ? "sb.focus.break" : "sb.focus.work") : s.mode === "pause" ? "wg.pomo.paused" : "wg.pomo.ready")));
+    p.appendChild(r);
+    var row = el("div", "pk-btns");
+    var act = function (what) { return function () { call(function () { W.pm.act(what); }); setTimeout(function () { repaintPeek(".pk-btns button"); }, 50); }; };
+    row.appendChild(pbtn("pk-act", t(s.mode === "run" ? "wg.pomo.pause" : s.mode === "pause" ? "wg.pomo.resume" : "wg.pomo.start"), act(s.mode === "run" ? "pause" : "start")));
+    if (s.mode !== "idle") {
+      row.appendChild(pbtn("pk-act", "−5", act("minus"), t("wg.pomo.minus")));
+      row.appendChild(pbtn("pk-act", "+5", act("plus"), t("wg.pomo.plus")));
+    }
+    row.appendChild(pbtn("pk-act", t("wg.pomo.skip"), act("skip"), t("wg.pomo.skipTo").replace("{p}", t(s.phase === "work" ? "wg.pomo.break" : "wg.pomo.work"))));
+    p.appendChild(row);
+    p.appendChild(pbtn("pk-open", t("pk.open").replace("{app}", appName("time") || "Time"), function () { openApp("time"); }));
+    return true;
+  }
   function fillMedia(p) {
     var list = call(function () { return host.media(); }) || [];
     var m = null;
@@ -928,6 +953,8 @@
       fillMenu(peekEl);
     } else if (peekKind === "media") {
       if (!fillMedia(peekEl)) { closePeek(); return; }
+    } else if (peekKind === "focus") {
+      if (!fillFocus(peekEl)) { closePeek(); return; }
     } else if (peekKind === "tasks") {
       if (!fillTasks(peekEl)) { closePeek(); return; }
     } else if (peekKind === "water") {
@@ -948,7 +975,8 @@
   var peekKit = { el: el, pbtn: function (cls, text, fn, label) { return pbtn(cls, text, fn, label); },
                   close: function () { closePeek(); }, open: function (id) { openApp(id); } };
   function peek(kind, from) {
-    if (!host || (kind !== "weather" && kind !== "event" && kind !== "media" && kind !== "water" && kind !== "tasks" && !APP_PEEK[kind]) || locked()) return false;
+    if (!host || (kind !== "weather" && kind !== "event" && kind !== "media" && kind !== "water" && kind !== "tasks" && kind !== "focus" && !APP_PEEK[kind]) || locked()) return false;
+    if (kind === "focus" && !pmState()) return false;
     if (kind === "tasks" && !taskRows().length) return false;
     if (kind === "water" && (!waterNow() || appLockedHere("water"))) return false;
     if (APP_PEEK[kind] && !(apps && call(function () { return apps.canPeek(kind); }))) return false;
@@ -968,7 +996,7 @@
     peekEl.id = "sb-peek";
     peekEl.setAttribute("role", "dialog");
     peekEl.setAttribute("aria-label", kind === "weather" ? (appName("weather") || "Weather") : kind === "media" ? t("sb.k.playing") :
-      APP_PEEK[kind] ? t("sb.k." + kind) : kind === "water" ? (appName("water") || "Water") : kind === "tasks" ? t("sb.k.tasks") : (appName("calendar") || "Calendar"));
+      APP_PEEK[kind] ? t("sb.k." + kind) : kind === "water" ? (appName("water") || "Water") : kind === "tasks" ? t("sb.k.tasks") : kind === "focus" ? t("sb.k.focus") : (appName("calendar") || "Calendar"));
     doc.body.appendChild(peekEl);
     placeUp(peekEl, peekFrom);
     if (peekFrom) peekFrom.setAttribute("aria-expanded", "true");
@@ -1179,11 +1207,17 @@
     focus: function (now) {
       var raw = null;
       try { raw = localStorage.getItem("oros-time-pmrun"); } catch (e) {}
-      var f = raw ? focusOf(raw, now) : null;
+      var f = raw ? focusOf(raw, now) : null, go = function () { if (!peek("focus", chips.focus && chips.focus.btn)) host.open("time"); };
+      // FOCUS-SB: a paused leg stays on the bar, so it can be resumed here.
+      var pm = !f && raw ? pmState() : null;
+      if (pm && pm.mode === "pause") {
+        var pl = clock(pm.left);
+        return { v: pl, l: t("wg.pomo.paused"), cls: "", tip: t("sb.focus.tip").replace("{p}", t("wg.pomo.paused")).replace("{r}", pl).replace("{app}", appName("time")), go: go };
+      }
       if (!f) return null;
       var ph = t(f.phase === "break" ? "sb.focus.break" : "sb.focus.work"), left = clock(f.left);
       return { v: left, l: ph, cls: f.phase === "work" ? "sb-soon" : "",
-               tip: t("sb.focus.tip").replace("{p}", ph).replace("{r}", left).replace("{app}", appName("time")), go: function () { host.open("time"); } };
+               tip: t("sb.focus.tip").replace("{p}", ph).replace("{r}", left).replace("{app}", appName("time")), go: go };
     },
     // NOWPLAY-1: only while something plays; the title hides under
     // Sensitive work (the app's name stays).
@@ -1390,7 +1424,11 @@
     paintMore();
     // A card's own peek goes with its card (Sensitive work, an app lock);
     // the alarm panel stays after its last alarm was skipped, for Undo.
-    if (peekEl && APP_PEEK[peekKind] && peekKind !== "alarm" && chips[peekKind] && chips[peekKind].key === "") closePeek();   // the alarm panel keeps its Undo
+    if (peekEl && APP_PEEK[peekKind] && peekKind !== "alarm" && chips[peekKind] && chips[peekKind].key === "") closePeek();
+    if (peekEl && peekKind === "focus") {        // FOCUS-SB: the open panel's time ticks too
+      var pmt = peekEl.querySelector(".pk-mt"), pms = pmt && pmState();
+      if (pms && pmt.textContent !== clock(pms.left)) pmt.textContent = clock(pms.left);
+    }   // the alarm panel keeps its Undo
     if (changed) call(function () { host.fit(); });
     if (reorder) setTimeout(function () { if (host && box) { render(); call(function () { host.fit(); }); } }, 0);
     paintIsland();
