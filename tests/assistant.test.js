@@ -66,9 +66,9 @@ test("merge: a removed key (d = 1) carries no sealed text", () => {
   assert.deepEqual(m.keys.openai, { m: 3, d: 1, s: "" });
 });
 
-test("permissions: mail/passwords never offered, sensitive apps start at never", () => {
+test("permissions: passwords never offered, mail and the other sensitive apps start at never", () => {
   const d = A.emptyData();
-  assert.equal(A.permFor(d, { id: "mail" }), "off");
+  assert.equal(A.permFor(d, { id: "mail" }), "never", "MAIL-GATE (2026-12-08): Mail is a personal app, off until the owner turns it on");
   assert.equal(A.permFor(d, { id: "passwords" }), "off");
   assert.equal(A.permFor(d, { id: "notes" }), "ask");
   assert.equal(A.permFor(d, { id: "health", sensitive: true }), "never");

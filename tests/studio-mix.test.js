@@ -549,7 +549,7 @@ test("wave 39 wiring: scripts, strings, no code sinks, Web MIDI only on a click"
     (js.match(new RegExp('t\\("(' + pre.replace(".", "\\.") + '[a-zA-Z.]*)"', "g")) || []).concat(fx.match(new RegExp('t\\("(' + pre.replace(".", "\\.") + '[a-zA-Z.]*)"', "g")) || []).forEach((m) => {
       const k = m.slice(3, -1);
       if (k.endsWith(".")) {                                 // a built key: "snd." + preset, "fmt." + format
-        ({ "snd.": M.ORDER, "fmt.": ["wav", "mp3", "opus"] }[k] || []).forEach((id) => assert.equal((js.match(new RegExp('"' + k.replace(/\./g, "\\.") + id + '":', "g")) || []).length, 2, k + id));
+        ({ "snd.": M.ORDER, "fmt.": ["wav", "flac", "mp3", "opus"] }[k] || []).forEach((id) => assert.equal((js.match(new RegExp('"' + k.replace(/\./g, "\\.") + id + '":', "g")) || []).length, 2, k + id));
         return;
       }
       assert.equal((js.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":', "g")) || []).length, 2, k);

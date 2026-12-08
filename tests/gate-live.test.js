@@ -365,12 +365,13 @@ test("GATE-PIPE device: same checks as files_link, the version must match, binar
   const g = read("gate/gate.js");
   assert.match(g, /if \(name === "__fpre"\) return pipePre\(args\);/);
   assert.match(g, /if \(q\.n === "__fpipe"\) \{ pipeSend\(sock, q\); return; \}/);
-  assert.match(g, /var PIPE_BYTES = 20 \* 1048576, PIPE_CHUNK = 256 \* 1024;/);
+  assert.match(g, /var PIPE_BIG = 2 \* 1073741824, PIPE_PART = 16 \* 1048576, PIPE_CHUNK = 256 \* 1024/);   // GATE-BIG
   assert.match(g, /!fcFilesOn\(p\) \|\| strictOn\(\) \|\| locked\(\)/);
   assert.match(g, /CF\.reach\(path, CF\.cleanFolders\(foldersEff\(\)\)\)/);
   assert.match(g, /if \(typeof a\.v !== "string" \|\| f\.v !== a\.v\) return fail\("The file changed after the link was made; make a new link\."\);/);
   assert.match(g, /if \(sock\.bufferedAmount > 4 \* PIPE_CHUNK\) \{ setTimeout\(next, 40\); return; \}/);
-  assert.match(g, /q\.n !== "__flink" && q\.n !== "__fpre"\) ranAdd/);
+  assert.match(g, /var meta = q\.n === "__tools" \|\| q\.n === "__flink" \|\| q\.n === "__fpre";/);   // GATE-TRAY2: meta calls are not kept as run
+  assert.match(g, /if \(res && res\.ok && !meta\) \{ ranAdd\(q\.q\)/);
   const r = read("relay/gate.js");
   assert.match(r, /if \(typeof msg !== "string"\) \{\s+\/\/ GATE-PIPE/);
   assert.match(r, /if \(this\.pipes && this\.pipes\.has\(o\.r\)\) \{ this\.pipeEnd\(ws, o\); return; \}/);

@@ -7,6 +7,9 @@
 //   parse(text)            the .rpp text → its tree: { tag, args, lines, kids }
 //                          (lines: [tokens] of the plain lines, kids: the
 //                          <BLOCK> children, in order in `items`)
+//   doc(text) / serialize(doc)   RT0 (1.2.0): lossless, serialize(doc(t)) === t;
+//                          setLine(line, vals) changes one line in place,
+//                          guids(top) names tracks, items and effects
 //   toPackage(text, o)     → { content, report }: the project as an
 //                          `.orosstudio` package content (studio/package.js),
 //                          which StudioPackage.parse turns into a NEW project
@@ -64,24 +67,92 @@
     }
     return out;
   }
-  function parse(text) {
-    var rootNode = { tag: "", args: [], lines: [], kids: [], items: [] }, stack = [rootNode];
-    String(text || "").split(/\r?\n/).forEach(function (raw) {
-      var line = raw.trim();
-      if (!line) return;
+  // RT0 (RPP-RT, Chris 2026-12-07 «Ναι, όλα με τη σειρά»: the .rpp is the
+  // master, nothing is lost): every line keeps its own text (src, with its
+  // indentation), its line ending (eol) and the blank lines before it
+  // (lead), so serialize(doc(text)) === text, byte for byte.
+  function doc(text) {
+    var s = String(text || ""), bom = "";
+    if (s.charCodeAt(0) === 0xfeff) { bom = "\ufeff"; s = s.slice(1); }
+    var rootNode = { tag: "", args: [], lines: [], kids: [], items: [], src: null, close: null }, stack = [rootNode], lead = [];
+    var rx = /([^\r\n]*)(\r\n|\n|\r|$)/g, m;
+    while ((m = rx.exec(s)) !== null) {
+      var raw = m[1], eol = m[2];
+      if (!raw && !eol) break;
+      var ln = raw.trim();
+      if (!ln) { lead.push(raw + eol); continue; }
       var top = stack[stack.length - 1];
-      if (line === ">") { if (stack.length > 1) stack.pop(); return; }
-      if (line[0] === "<") {
-        var t = tokens(line.slice(1)), node = { tag: t[0] || "", args: t.slice(1), lines: [], kids: [], items: [] };
+      if (ln === ">" && stack.length > 1) {
+        top.close = raw; top.closeEol = eol; top.closeLead = lead; lead = [];
+        stack.pop();
+        continue;
+      }
+      if (ln[0] === "<") {
+        var t = tokens(ln.slice(1)), node = { tag: t[0] || "", args: t.slice(1), lines: [], kids: [], items: [], src: raw, eol: eol, lead: lead, close: null, closeEol: "", closeLead: [] };
+        lead = [];
         top.kids.push(node); top.items.push(node);
         stack.push(node);
-        return;
+        continue;
       }
-      var tk = tokens(line);
-      tk.raw = line;
+      var tk = tokens(ln);
+      tk.raw = ln; tk.src = raw; tk.eol = eol; tk.lead = lead; lead = [];
       top.lines.push(tk); top.items.push(tk);
-    });
-    return rootNode.kids[0] || rootNode;
+    }
+    rootNode.tail = lead;
+    return { bom: bom, root: rootNode, top: rootNode.kids[0] || rootNode };
+  }
+  function parse(text) { return doc(text).top; }
+  function serialize(d) {
+    var out = [d.bom || ""];
+    function put(node) {
+      node.items.forEach(function (it) {
+        out.push((it.lead || []).join(""));
+        if (Array.isArray(it)) { out.push(it.src !== undefined ? it.src : it.raw, it.eol !== undefined ? it.eol : "\n"); return; }
+        out.push(it.src !== undefined && it.src !== null ? it.src : "<" + [it.tag].concat(it.args.map(tok)).join(" "), it.eol !== undefined ? it.eol : "\n");
+        put(it);
+        out.push((it.closeLead || []).join(""));
+        if (it.close !== null) out.push(it.close !== undefined ? it.close : ">", it.closeEol !== undefined && it.closeEol !== "" ? it.closeEol : (it.close === undefined ? "\n" : ""));
+      });
+    }
+    put(d.root);
+    out.push((d.root.tail || []).join(""));
+    return out.join("");
+  }
+  // A token as REAPER writes it: bare when it can be, else quoted with the
+  // first of " ' ` it does not hold (a value holding all three cannot be
+  // written and is refused).
+  function tok(v) {
+    var x = String(v);
+    if (x && !/[\s"'`]/.test(x)) return x;
+    var q = ["\"", "'", "`"].filter(function (c) { return x.indexOf(c) < 0; })[0];
+    if (!q) throw new Error("rpptoken");
+    return q + x + q;
+  }
+  // RT0: change one plain line in place: its tokens become vals, its
+  // indentation and line ending stay. Only the lines Studio owns are ever
+  // changed (RT1); everything else is written back as it was.
+  function setLine(tk, vals) {
+    var ind = /^\s*/.exec(tk.src !== undefined ? tk.src : "")[0];
+    var nl = vals.map(tok).join(" ");
+    tk.length = 0;
+    vals.forEach(function (v) { tk.push(String(v)); });
+    tk.raw = nl; tk.src = ind + nl;
+    return tk;
+  }
+  // RT0: REAPER's GUIDs, the identity of tracks, items and effects
+  // across saves on both sides: { tracks: [{ g, node }], items: [...], fx: [...] }
+  function guids(top) {
+    var out = { tracks: [], items: [], fx: [] };
+    (function walk(node) {
+      node.kids.forEach(function (k) {
+        if (k.tag === "TRACK") { var g = k.args[0] || ((line(k, "TRACKID") || [])[1]); out.tracks.push({ g: g || "", node: k }); }
+        else if (k.tag === "ITEM") { var ig = line(k, "IGUID"); out.items.push({ g: ig ? ig[1] : "", node: k }); }
+        walk(k);
+      });
+      // an effect's FXID line follows its block in the chain
+      node.lines.forEach(function (l) { if (l[0] === "FXID") out.fx.push({ g: l[1] || "", line: l }); });
+    })(top);
+    return out;
   }
   function line(node, key) {
     for (var i = 0; i < node.lines.length; i++) if (node.lines[i][0] === key) return node.lines[i];
@@ -432,7 +503,7 @@
     masterenv: "automation on the master's effects", tempomap: "tempo changes (MIDI follows the first tempo)"
   };
 
-  var api = { VERSION: "1.1.0", parse: parse, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
+  var api = { VERSION: "1.2.0", parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioRpp = api;
 })(typeof window !== "undefined" ? window : this);

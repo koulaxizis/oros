@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 53785 of 53834 (99%)
+- Strings: 55215 of 55264 (99%)
 - Help pages: 164 of 164 (100%)
 - Shown in the language list: yes
 
@@ -16,21 +16,21 @@ en and el); translators change them there, not in a pack.
 
 | App | Translated | Strings |
 |---|---|---|
-| assistant | 99% | 2710 / 2711 |
-| atelier | 100% | 1559 / 1559 |
+| assistant | 99% | 3062 / 3063 |
+| atelier | 100% | 1563 / 1563 |
 | aura | 100% | 84 / 84 |
 | automations | 100% | 337 / 337 |
 | baby | 100% | 341 / 341 |
 | backgammon | 100% | 92 / 92 |
 | banner | 100% | 284 / 284 |
-| base | 100% | 493 / 493 |
+| base | 100% | 498 / 498 |
 | battleship | 100% | 102 / 102 |
 | bookmarks | 100% | 235 / 235 |
 | breakout | 100% | 56 / 56 |
 | bubble | 100% | 54 / 54 |
 | budget | 100% | 1188 / 1188 |
 | calculator | 100% | 170 / 170 |
-| calendar | 100% | 650 / 650 (49 in the code) |
+| calendar | 100% | 653 / 653 (49 in the code) |
 | capture | 100% | 67 / 67 |
 | caravan | 100% | 170 / 170 |
 | cardkit | 100% | 9 / 9 |
@@ -82,7 +82,7 @@ en and el); translators change them there, not in a pack.
 | jigsaw | 100% | 90 / 90 |
 | kanban | 97% | 391 / 399 |
 | labels | 100% | 88 / 88 |
-| layout | 100% | 2035 / 2035 |
+| layout | 100% | 2079 / 2079 |
 | library | 100% | 330 / 330 |
 | lighthouse | 100% | 215 / 215 |
 | lightsout | 100% | 52 / 52 |
@@ -104,7 +104,7 @@ en and el); translators change them there, not in a pack.
 | montage | 100% | 406 / 406 |
 | mood | 100% | 256 / 256 |
 | museum | 100% | 46 / 46 |
-| music | 100% | 715 / 715 |
+| music | 100% | 805 / 805 |
 | names | 100% | 40 / 40 |
 | netizen | 100% | 175 / 175 |
 | newsletter | 100% | 1061 / 1061 |
@@ -113,21 +113,21 @@ en and el); translators change them there, not in a pack.
 | oracle | 100% | 38 / 38 |
 | orbit | 100% | 158 / 158 |
 | pad | 100% | 307 / 307 |
-| passwords | 99% | 468 / 472 |
+| passwords | 99% | 469 / 473 |
 | pet | 100% | 106 / 106 |
 | petcare | 100% | 390 / 390 |
 | petworld | 100% | 256 / 256 |
-| photolab | 100% | 1010 / 1010 |
+| photolab | 100% | 1011 / 1011 |
 | pixel | 100% | 101 / 101 |
 | plants | 100% | 236 / 236 |
-| podcasts | 100% | 349 / 349 |
+| podcasts | 100% | 351 / 351 |
 | pong | 100% | 65 / 65 |
 | prompter | 100% | 334 / 334 |
 | pubdomain | 100% | 120 / 120 |
-| publish | 100% | 827 / 827 |
+| publish | 100% | 828 / 828 |
 | qr | 100% | 249 / 249 |
 | quote | 100% | 236 / 236 |
-| radio | 100% | 126 / 126 |
+| radio | 100% | 138 / 138 |
 | realm | 100% | 199 / 199 |
 | recipes | 100% | 178 / 178 |
 | recordpkg | 100% | 21 / 21 |
@@ -139,10 +139,10 @@ en and el); translators change them there, not in a pack.
 | rps | 100% | 60 / 60 |
 | scanpdf | 100% | 558 / 558 |
 | scores | 100% | 147 / 147 |
-| settings | 100% | 2203 / 2203 |
+| settings | 100% | 2243 / 2243 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1722 / 1722 |
+| shell | 100% | 1749 / 1749 |
 | shop | 100% | 102 / 102 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
@@ -151,7 +151,7 @@ en and el); translators change them there, not in a pack.
 | slides | 100% | 427 / 427 |
 | snake | 100% | 53 / 53 |
 | solitaire | 100% | 103 / 103 |
-| solo | 100% | 110 / 110 |
+| solo | 100% | 114 / 114 |
 | split | 100% | 356 / 356 |
 | spot | 100% | 55 / 55 |
 | spreadsheet | 100% | 495 / 495 |
@@ -160,7 +160,7 @@ en and el); translators change them there, not in a pack.
 | stickies | 100% | 125 / 125 |
 | stock | 100% | 813 / 813 |
 | storage | 100% | 179 / 179 |
-| studio | 100% | 1055 / 1055 |
+| studio | 100% | 1892 / 1892 |
 | sudoku | 100% | 139 / 139 |
 | television | 100% | 234 / 234 |
 | tetris | 100% | 60 / 60 |
@@ -177,7 +177,7 @@ en and el); translators change them there, not in a pack.
 | typing | 100% | 170 / 170 |
 | units | 100% | 214 / 214 |
 | wallpaper | 100% | 143 / 143 |
-| water | 100% | 94 / 94 |
+| water | 100% | 99 / 99 |
 | wayfarers | 100% | 549 / 549 |
 | weather | 100% | 190 / 190 |
 | whack | 100% | 51 / 51 |
@@ -188,7 +188,7 @@ en and el); translators change them there, not in a pack.
 | wordsearch | 100% | 112 / 112 |
 | writer | 100% | 604 / 604 |
 | xeri | 100% | 108 / 108 |
-| zen | 100% | 91 / 91 |
+| zen | 100% | 93 / 93 |
 
 ## Lines to fix
 
@@ -199,4 +199,5 @@ These show English until fixed (usually the English text changed).
 - de/help/layout.txt: links or key caps differ from layout/help.en.txt
 - de/help/radio.txt: links or key caps differ from radio/help.en.txt
 - de/help/settings.txt: links or key caps differ from settings/help.en.txt
+- de/help/studio.txt: links or key caps differ from studio/help.en.txt
 - de/help/topics/share.txt: links or key caps differ from help/topics/share.en.txt

@@ -1,4 +1,9 @@
 orosPack("de", "water", {
+ "search.drinks": "{n} Getränke",
+ "search.left": "noch {n} ml",
+ "search.line": "{a} ml von {g} ml",
+ "search.met": "Ziel erreicht",
+ "search.name": "Wasser",
  "add.bottle": "+ Flasche",
  "add.glass": "+1 Glas",
  "add.other": "Andere Menge",

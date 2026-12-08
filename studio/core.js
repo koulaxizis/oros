@@ -1838,7 +1838,7 @@
   // ---------- STUDIO-DAW R6: the render queue ----------
   // Jobs kept on this device (localStorage, never synced): { id, p project,
   // n its name then, k mix|stems, w all|loop|region, rn region name, a, b,
-  // fmt wav|mp3|opus, bits, rate, kbps, okbps, t [track ids] (stems),
+  // fmt wav|flac|mp3|opus, bits, rate, kbps, okbps, t [track ids] (stems),
   // dry (stems without effects), err (the last run failed) }
   var MAX_RQ = 100;
   function normQueue(list) {
@@ -1850,7 +1850,7 @@
       var k = j.k === "stems" ? "stems" : "mix";
       var o = { id: j.id, p: j.p, n: typeof j.n === "string" ? j.n.slice(0, 120) : "", k: k,
                 w: ["all", "loop", "region"].indexOf(j.w) >= 0 ? j.w : "all", a: round(j.a, 6), b: round(Math.min(j.b, MAX_SEC), 6),
-                fmt: k === "stems" ? "wav" : (["wav", "mp3", "opus"].indexOf(j.fmt) >= 0 ? j.fmt : "wav"),
+                fmt: k === "stems" ? "wav" : (["wav", "flac", "mp3", "opus"].indexOf(j.fmt) >= 0 ? j.fmt : "wav"),
                 bits: j.bits === 24 ? 24 : 16, rate: j.rate === 44100 ? 44100 : 48000,
                 kbps: [64, 96, 112, 128, 192, 320].indexOf(j.kbps) >= 0 ? j.kbps : 192,
                 okbps: [96, 128, 160, 256].indexOf(j.okbps) >= 0 ? j.okbps : 128 };

@@ -430,9 +430,9 @@
       "fx.kmHint": "This effect has no key input of its own: pick a control and the key track's level moves it, e.g. a gain that dips when the kick plays.",
       "fx.kmDepth": "Depth", "fx.kmAttack": "Attack", "fx.kmRelease": "Release",
       "fx.keyHint": "The effect listens to that track, after its effects and before its fader, so a muted track still works as the key.",
-      "sec.format": "Format", "fmt.wav": "WAV", "fmt.mp3": "MP3", "fmt.opus": "Opus (OGG)", "sec.kbps": "Bitrate", "kbps": "{n} kbit/s",
+      "sec.format": "Format", "fmt.wav": "WAV", "fmt.flac": "FLAC", "fmt.mp3": "MP3", "fmt.opus": "Opus (OGG)", "sec.kbps": "Bitrate", "kbps": "{n} kbit/s",
       "export.encoding": "Encoding… {n}%", "export.part": "Mixing part {i} of {n}…", "export.opusLong": "Opus is made for mixes of up to an hour. Choose MP3 or WAV for a longer one.", "export.noOpus": "This browser cannot make Opus files. Chrome, Edge and Firefox can.",
-      "export.opusRate": "Opus files are always 48 kHz.", "export.mp3Hint": "192 kbit/s or more keeps a mix close to the WAV. For speech 64–96 kbit/s is enough.",
+      "export.opusRate": "Opus files are always 48 kHz.", "export.mp3Hint": "192 kbit/s or more keeps a mix close to the WAV. For speech 64–96 kbit/s is enough.", "export.flacHint": "FLAC keeps every sample of the WAV, at about half its size. 16-bit is enough for listening; 24-bit for further mixing.", "export.flacLong": "FLAC is made here for mixes of up to an hour. Choose WAV or MP3 for a longer one.",
       "toast.exportFail": "The export did not finish",
       "ld.title": "Loudness", "ld.open": "Loudness…", "ld.m": "Momentary", "ld.s": "Short-term", "ld.i": "Integrated", "ld.lra": "Range", "ld.tp": "True peak",
       "ld.hint": "Measured as the listener hears the master, by EBU R128. The live numbers count while the song plays.",
@@ -890,9 +890,9 @@
       "fx.kmHint": "Αυτό το εφέ δεν έχει δική του είσοδο κλειδιού: διάλεξε ένα χειριστήριο και η στάθμη του καναλιού-κλειδιού το κινεί, π.χ. μια ένταση που χαμηλώνει όταν παίζει το kick.",
       "fx.kmDepth": "Βάθος", "fx.kmAttack": "Attack", "fx.kmRelease": "Release",
       "fx.keyHint": "Το εφέ ακούει εκείνο το κανάλι, μετά τα εφέ του και πριν από τον fader του, οπότε και ένα κανάλι σε σίγαση κάνει για κλειδί.",
-      "sec.format": "Μορφή", "fmt.wav": "WAV", "fmt.mp3": "MP3", "fmt.opus": "Opus (OGG)", "sec.kbps": "Ρυθμός bit", "kbps": "{n} kbit/s",
+      "sec.format": "Μορφή", "fmt.wav": "WAV", "fmt.flac": "FLAC", "fmt.mp3": "MP3", "fmt.opus": "Opus (OGG)", "sec.kbps": "Ρυθμός bit", "kbps": "{n} kbit/s",
       "export.encoding": "Κωδικοποίηση… {n}%", "export.part": "Μίξη κομματιού {i} από {n}…", "export.opusLong": "Το Opus φτιάχνεται για μίξεις έως μία ώρα. Για μεγαλύτερη διάλεξε MP3 ή WAV.", "export.noOpus": "Αυτός ο browser δεν φτιάχνει αρχεία Opus. Το Chrome, το Edge και το Firefox φτιάχνουν.",
-      "export.opusRate": "Τα αρχεία Opus είναι πάντα 48 kHz.", "export.mp3Hint": "Από 192 kbit/s και πάνω η μίξη μένει κοντά στο WAV. Για ομιλία αρκούν 64–96 kbit/s.",
+      "export.opusRate": "Τα αρχεία Opus είναι πάντα 48 kHz.", "export.mp3Hint": "Από 192 kbit/s και πάνω η μίξη μένει κοντά στο WAV. Για ομιλία αρκούν 64–96 kbit/s.", "export.flacHint": "Το FLAC κρατά κάθε δείγμα του WAV, σε περίπου το μισό μέγεθος. Τα 16 bit αρκούν για ακρόαση· τα 24 bit για περαιτέρω μίξη.", "export.flacLong": "Το FLAC εδώ φτιάχνεται για μίξεις έως μία ώρα. Διάλεξε WAV ή MP3 για μεγαλύτερη.",
       "toast.exportFail": "Η εξαγωγή δεν ολοκληρώθηκε",
       "ld.title": "Ένταση", "ld.open": "Ένταση…", "ld.m": "Στιγμιαία", "ld.s": "Σύντομη", "ld.i": "Συνολική", "ld.lra": "Εύρος", "ld.tp": "Πραγματική κορυφή",
       "ld.hint": "Μετριέται όπως ακούει ο ακροατής το master, κατά EBU R128. Οι ζωντανές τιμές μετράνε όσο παίζει το τραγούδι.",
@@ -1159,7 +1159,7 @@
       arm: typeof p.arm === "string" ? p.arm : "",
       bits: p.bits === 16 ? 16 : 24,
       rate: p.rate === 44100 ? 44100 : 48000,
-      fmt: p.fmt === "mp3" || p.fmt === "opus" ? p.fmt : "wav",
+      fmt: p.fmt === "mp3" || p.fmt === "opus" || p.fmt === "flac" ? p.fmt : "wav",
       kbps: [64, 96, 112, 128, 192, 320].indexOf(p.kbps) >= 0 ? p.kbps : 192,
       okbps: [96, 128, 160, 256].indexOf(p.okbps) >= 0 ? p.okbps : 160,
       auto: idMap(p.auto, function (v) { return v === true; }),
@@ -5494,8 +5494,8 @@
   }
   function renderExportChips() {
     var fmt = prefs.fmt === "opus" && opusOk === false ? "wav" : prefs.fmt;
-    radioChips($("export-fmt"), ["wav", "mp3", "opus"], fmt, function (v) { return t("fmt." + v); }, function (v) { prefs.fmt = v; savePrefs(); renderExportChips(); });
-    var opusChip = $("export-fmt").querySelectorAll("button")[2];
+    radioChips($("export-fmt"), ["wav", "flac", "mp3", "opus"], fmt, function (v) { return t("fmt." + v); }, function (v) { prefs.fmt = v; savePrefs(); renderExportChips(); });
+    var opusChip = $("export-fmt").querySelectorAll("button")[3];
     if (opusChip && opusOk === false) { opusChip.disabled = true; opusChip.setAttribute("aria-disabled", "true"); }
     radioChips($("export-bits"), [16, 24], prefs.bits, function (v) { return t("bits." + v); }, function (v) { prefs.bits = v; savePrefs(); renderExportChips(); });
     radioChips($("export-rate"), [44100, 48000], prefs.rate, function (v) { return t("rate." + v); }, function (v) { prefs.rate = v; savePrefs(); renderExportChips(); });
@@ -5504,10 +5504,10 @@
       if (fmt === "opus") prefs.okbps = v; else prefs.kbps = v;
       savePrefs(); renderExportChips();
     });
-    $("export-bits-sec").hidden = fmt !== "wav";
-    $("export-kbps-sec").hidden = fmt === "wav";
+    $("export-bits-sec").hidden = fmt !== "wav" && fmt !== "flac";
+    $("export-kbps-sec").hidden = fmt === "wav" || fmt === "flac";
     $("export-rate-sec").hidden = fmt === "opus";
-    $("export-note").textContent = opusOk === false && prefs.fmt === "opus" ? t("export.noOpus") : fmt === "opus" ? t("export.opusRate") : fmt === "mp3" ? t("export.mp3Hint") : "";
+    $("export-note").textContent = opusOk === false && prefs.fmt === "opus" ? t("export.noOpus") : fmt === "opus" ? t("export.opusRate") : fmt === "mp3" ? t("export.mp3Hint") : fmt === "flac" ? t("export.flacHint") : "";
   }
   // ---------- 9a. Where the sounds come from (source.lic) ----------
   var licSrc = null;               // id of the source the dialog edits
@@ -7102,7 +7102,8 @@
   // otherwise the save dialog, as always.
   // GX-3: dest "capture" (the export step) hands { name, blob } or null to
   // cb instead of saving, in fmtWant (wav, mp3, opus) when given
-  function doExport(dest, fmtWant, cb, rg) {
+  // bitsWant: 16 or 24 for WAV and FLAC (Gate's export step), else the dialog's
+  function doExport(dest, fmtWant, cb, rg, bitsWant) {
     var give = function (x) { if (typeof cb === "function") { var f = cb; cb = null; f(x); } };
     var reg = rg || (dest !== "capture" ? exportRg : null);
     var clips = projClips(), r = reg ? { a: reg.a, b: reg.b } : C.exportRange(proj, clips);
@@ -7111,12 +7112,13 @@
     if (clips.some(function (c) { return !C.isMidi(c) && C.clipEnd(c) > r.a && c.at < r.b && !buffers[c.s]; })) { exportWhy = "missingSounds"; showToast(t("toast.missing")); give(null); return; }
     var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OAC) { exportWhy = "noAudio"; showToast(t("toast.noAudio")); give(null); return; }
-    var want = /^(wav|mp3|opus)$/.test(fmtWant || "") ? fmtWant : prefs.fmt;
+    var want = /^(wav|flac|mp3|opus)$/.test(fmtWant || "") ? fmtWant : prefs.fmt;
+    var bits = bitsWant === 16 || bitsWant === 24 ? bitsWant : prefs.bits;
     var fmt = want === "opus" && opusOk === false ? "wav" : want;
     var rate = fmt === "opus" ? 48000 : prefs.rate;
     var fail = function (e) { exportWhy = whyOf(e); exportBusy(false); $("export-status").textContent = ""; showToast(t(e && e.message === "noaudio" ? "toast.noAudio" : "toast.exportFail")); give(null); };
     var title = (proj.name || t("proj.untitled")) + (reg && reg.n ? " " + reg.n : "");
-    if (mixLong(r, rate)) { exportLong(dest, r, fmt, rate, title, give); return; }
+    if (mixLong(r, rate)) { exportLong(dest, r, fmt, rate, title, give, bits); return; }
     $("export-status").textContent = t("export.busy");
     exportBusy(true);
     renderMix(r, rate).then(function (chans) { done(chans); }, fail);
@@ -7148,26 +7150,41 @@
         pct(0);
         E.encodeOpus([new Float32Array(chans[0]), new Float32Array(chans[1])], prefs.okbps, { title: title, onProgress: pct })
           .then(function (bytes) { finish(bytes, "audio/ogg", "opus", "Opus"); }, broke);
-      } else finish(C.wavBytes(chans, rate, prefs.bits), "audio/wav", "wav", "WAV");
+      } else if (fmt === "flac") {
+        // thelakia-3 (Chris 2026-12-07): lossless at about half a WAV's size
+        pct(0);
+        flacLoad().then(function (FL) {
+          var enc;
+          try { enc = new FL.Encoder(chans, rate, bits, { title: title }); } catch (e) { broke(); return; }
+          var step = function () {
+            try { if (enc.step(24)) { finish(enc.bytes(), "audio/flac", "flac", "FLAC"); return; } } catch (e) { broke(); return; }
+            pct(enc.progress());
+            setTimeout(step, 0);
+          };
+          setTimeout(step, 0);
+        }, broke);
+      } else finish(C.wavBytes(chans, rate, bits), "audio/wav", "wav", "WAV");
     };
   }
   // Export of a mix over an hour: rendered in parts, each part encoded as it
   // comes (MP3 through the streaming encoder, WAV as its samples after one
   // header), so the whole mix is never in memory at once. Opus stays for
   // mixes up to an hour (the browser's encoder wants the whole buffer).
-  function exportLong(dest, r, fmt, rate, title, give) {
+  function exportLong(dest, r, fmt, rate, title, give, bits) {
     give = give || function () {};
+    bits = bits === 16 || bits === 24 ? bits : prefs.bits;
     if (fmt === "opus") { showToast(t("export.opusLong")); give(null); return; }
+    if (fmt === "flac") { showToast(t("export.flacLong")); give(null); return; }
     var total = C.partPlan(r, rate).reduce(function (n, p) { return n + p.len; }, 0), enc = null, wav = [], parts = 0;
     var status = function (s) { $("export-status").textContent = s; };
     exportBusy(true);
     status(t("export.busy"));
     if (fmt === "mp3") enc = new E.Mp3Encoder(null, rate, prefs.kbps, { title: title, channels: 2, samples: total });
-    else wav.push(C.wavHeader(total, 2, rate, prefs.bits));
+    else wav.push(C.wavHeader(total, 2, rate, bits));
     mixParts(r, rate, function (chans, off, i, n) {
       parts = n;
       if (enc) { enc.push(chans); return drainMp3(enc, function (x) { status(t("export.encoding", { n: Math.floor(x * 100) })); }); }
-      wav.push(C.wavBytes(chans, rate, prefs.bits).subarray(44));
+      wav.push(C.wavBytes(chans, rate, bits).subarray(44));
     }, function (i, n) { status(t("export.part", { i: i, n: n })); }).then(function () {
       return enc ? drainMp3(enc).then(function () { return new Blob([enc.bytes()], { type: "audio/mpeg" }); }) : new Blob(wav, { type: "audio/wav" });
     }).then(function (blob) {
@@ -7695,7 +7712,7 @@
           var CM = window.StudioCommands, plan = st && CM && CM.exportPlan ? CM.exportPlan(data, proj.id, st) : { tracks: null, region: null };
           if (plan.err) { exportWhy = "args"; ok(null); return; }
           var rg = plan.region ? { a: plan.region.a, b: plan.region.b, n: plan.region.n || "" } : null;
-          if (!plan.tracks) { doExport("capture", fmt, ok, rg); return; }
+          if (!plan.tracks) { doExport("capture", fmt, ok, rg, st && st.bits); return; }
           var r = rg || C.exportRange(proj, projClips());
           if (r.b - r.a < C.MIN_LEN) { exportWhy = "empty"; ok(null); return; }
           var base = (proj.name || t("proj.untitled")) + (rg && rg.n ? " " + rg.n : "");     // Claude's folder holds other songs' stems too
