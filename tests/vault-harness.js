@@ -95,6 +95,7 @@ class BinDropbox {
 // ---------- In-memory disk (the orosFS surface vault.js uses) ----------
 function memoryDisk(ctx) {
   const disk = new Map();   // path -> Blob
+  const times = new Map();  // VD-NEWER: path -> last write (ms), like a File's lastModified
   const dirs = new Set();   // VD-DIR: folders made with mkdir (a file's parents are implied)
   function enoent(p) { const e = new Error("ENOENT " + p); e.code = "ENOENT"; return e; }
   function isDir(p) {
@@ -107,10 +108,10 @@ function memoryDisk(ctx) {
   // Like fs.js: every write / removal is reported to the vault.
   function vault() { return ctx.orosVault; }
   return {
-    disk, dirs,
+    disk, dirs, times,
     ready: async () => {},
     stat: async (p) => {
-      if (disk.has(p)) return { dir: false, size: disk.get(p).size };
+      if (disk.has(p)) return { dir: false, size: disk.get(p).size, mtime: times.has(p) ? times.get(p) : null };
       if (p === "/internal" || isDir(p)) return { dir: true, size: 0 };
       throw enoent(p);
     },
@@ -134,7 +135,7 @@ function memoryDisk(ctx) {
       if (isDir(p)) { const e = new Error("EISDIR"); e.code = "EISDIR"; throw e; }
       throw enoent(p);
     },
-    write: async (p, blob) => { disk.set(p, blob); if (vault()) vault().fileChanged(p); },
+    write: async (p, blob) => { disk.set(p, blob); times.set(p, Date.now()); if (vault()) vault().fileChanged(p); },
     mkdir: async (p) => {
       if (disk.has(p)) { const e = new Error("EEXIST"); e.code = "EEXIST"; throw e; }
       for (let d = p; d && d !== "/internal"; d = d.slice(0, d.lastIndexOf("/"))) dirs.add(d);
@@ -208,6 +209,7 @@ async function vaultDevice(dropbox, name, opts) {
     vault: ctx.orosVault,
     disk: fsApi.disk,
     dirs: fsApi.dirs,
+    times: fsApi.times,
     mkdir: (p) => fsApi.mkdir(p),
     write: (p, text) => fsApi.write(p, new Blob([text])),
     rm: (p) => fsApi.rm(p),

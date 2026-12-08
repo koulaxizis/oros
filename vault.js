@@ -882,6 +882,48 @@
     });
   }
 
+  // VD-NEWER: the local file's last write is known and earlier than the
+  // time the cloud's version was sent (entry.m). Unknown either way: no.
+  function localOlder(path, entry) {
+    var up = entry && typeof entry.m === "string" ? Date.parse(entry.m) : NaN;
+    if (!isFinite(up)) return Promise.resolve(false);
+    return FS().stat(path).then(function (st) {
+      var at = st && typeof st.mtime === "number" ? st.mtime : NaN;
+      return isFinite(at) && at < up;
+    }, function () { return false; });
+  }
+  // VD-NEWER: the local file goes beside its path as the conflict copy
+  // (a new local file, sent up with the next push) BEFORE the cloud's
+  // version is written at the path: nothing is lost at any moment.
+  function saveLocalAside(path, entry, lm, stats) {
+    var done = readJson(CONFLICT_KEY) || {};
+    function freeName(n) {
+      var cand = conflictName(path, n);
+      return FS().stat(cand).then(function () { return freeName(n + 1); },
+                                  function () { return cand; });
+    }
+    return FS().read(path).then(function (blob) {
+      return freeName(0).then(function (copyPath) {
+        return ownWrite(copyPath, blob).then(function () {
+          queueTouch(copyPath);                 // local work: it goes up
+          return downloadObject(entry);
+        });
+      });
+    }).then(function (plain) {
+      if (queueHas(path)) return null;          // edited here meanwhile: that edit stays
+      return ownWrite(path, new Blob([plain], {
+        type: entry.mime || "application/octet-stream"
+      })).then(function () {
+        lm.files[path] = entry;
+        setLocalManifest(lm);
+        done[path] = entry.h;
+        writeJson(CONFLICT_KEY, done);
+        stats.conflicts++;
+        stats.downloaded++;
+      });
+    });
+  }
+
   function fileFail(stats, path, e) {
     stats.failed++;
     emit("file-fail", path + " — " + ((e && (e.code || e.message)) || "error"));
@@ -951,9 +993,23 @@
             // BOTH sides changed this file. Local stays at its path
             // and goes up (the queue rule); the cloud's version is
             // kept NEXT to it as a copy — neither is lost.
-            return saveConflictCopy(path, entry, lm, stats).then(function () {
-              if (!queued) queueTouch(path);
-              stats.kept++;
+            function keepLocal() {
+              return saveConflictCopy(path, entry, lm, stats).then(function () {
+                if (!queued) queueTouch(path);
+                stats.kept++;
+              });
+            }
+            if (queued) return keepLocal();
+            // VD-NEWER (2026-12-08): not local work in flight, and the
+            // local file was last written BEFORE the cloud's version went
+            // up: the cloud's is the newer one, so it takes the path and
+            // the local file is the copy beside it. A device whose base
+            // was lost (local manifest not saved: a full localStorage)
+            // saw every file it held from days before as "changed", kept
+            // those old copies at their paths and sent them up over the
+            // newer ones (the shared inbox, 2026-12-08).
+            return localOlder(path, entry).then(function (older) {
+              return older ? saveLocalAside(path, entry, lm, stats) : keepLocal();
             });
           }
           // "clean" (safe to replace) or "absent". Absent AND queued =
