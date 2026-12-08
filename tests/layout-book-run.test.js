@@ -422,3 +422,15 @@ test("L3: an alternate that only grows wider keeps every frame's size and centre
   assert.ok(Math.abs(at("img").ext.bf.x - dx) < 0.01);
   assert.ok(Math.abs(alt.setup.w - 425.9 * MM) < 0.01 && Math.abs(alt.setup.h - 210 * MM) < 0.01);
 });
+
+test("P2 (Chris 2026-12-08 «Και σετ ανά φάκελο»): the documents of one folder are one set; a move takes only what is linked", () => {
+  const e = (id, f, extra) => Object.assign({ id, name: id, pages: 4, m: 1, setup: { w: 400, h: 600 }, ly: Object.assign({ k: "doc", f }, extra || {}) });
+  const list = [e("body", "Βιβλία/99"), e("front", "Βιβλία/99"), e("back", "Βιβλία/99"), e("poster", "Αφίσες"), e("loose", "")];
+  const gs = OUTP.groups(list);
+  assert.equal(gs.length, 1);
+  assert.deepEqual(gs[0].docs.map((x) => x.id).sort(), ["back", "body", "front"]);
+  assert.equal(gs[0].folder, "Βιβλία/99");
+  assert.equal(OUTP.groups(list, { folder: false }).length, 0, "without the folder, nothing links them");
+  const src = fs.readFileSync(path.join(ROOT, "layout/layout.js"), "utf8");
+  assert.match(src, /function linkedSet\(d\)[\s\S]{0,300}folder: false/);
+});

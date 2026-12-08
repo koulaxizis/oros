@@ -2136,7 +2136,7 @@
 
   function cardMenu(d, anchor, sets) {
     sets = sets || homeSets(data.docs);
-    var g = sets.of[d.id], own = window.LY_OUT && window.LY_OUT.info(d).s;
+    var g = linkedSet(d), own = window.LY_OUT && window.LY_OUT.info(d).s;
     LY.menu(anchor, [
       { label: t("card.open"), fn: function () { openDoc(d.id); } },
       { label: t("card.rename"), fn: function () { renameDoc(d.id); } },
@@ -2163,9 +2163,16 @@
     save();
     renderHome();
   }
+  // the set of what is linked to d itself (cover, alternate, book, title,
+  // by hand), without the folder's own set (P2)
+  function linkedSet(d) {
+    var O = window.LY_OUT;
+    return O && O.groups ? O.groups(data.docs.map(homeEntry), { folder: false }).filter(function (x) { return x.docs.some(function (y) { return y.id === d.id; }); })[0] || null : null;
+  }
   // Move to a folder: a document moves with its whole set
   function folderMenu(d, anchor, sets) {
-    var g = sets.of[d.id], ids = g ? g.docs.map(function (x) { return x.id; }) : [d.id], O = window.LY_OUT;
+    // a folder's own set does not move with one document: only what is linked to it
+    var O = window.LY_OUT, g = linkedSet(d), ids = g ? g.docs.map(function (x) { return x.id; }) : [d.id];
     var put = function (f) { setDocs(ids, function (x) { O.setFolder(x.setup, f); }); };
     var cur = folderOfDoc(d, sets), items = [{ label: t("fold.top"), on: !cur, fn: function () { put(""); } }];
     allFolders(data.docs, sets).slice(0, 40).forEach(function (f) { items.push({ label: f.replace(/\//g, " › "), on: f === cur, fn: function () { put(f); } }); });

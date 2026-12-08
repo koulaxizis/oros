@@ -170,8 +170,11 @@
   }
   // entries [{ id, name, pages, m, setup { w, h }, ly (info) }] → [{ name, main, folder,
   // docs [{ id, role "body" | "cover" | "alternate" }] }] (two or more
-  // documents each), the newest first
-  function groups(entries) {
+  // documents each), the newest first. P2 (Chris 2026-12-08 «Και σετ ανά
+  // φάκελο»): the documents of one folder are one set too, unless
+  // opts.folder is false (the links of their own, for a move)
+  function groups(entries, opts) {
+    var byFolder = !(opts && opts.folder === false);
     var list = (entries || []).filter(function (e) { return e && typeof e.id === "string"; }), byId = {}, up = {};
     list.forEach(function (e) { byId[e.id] = e; up[e.id] = e.id; });
     function root(id) { while (up[id] !== id) { up[id] = up[up[id]]; id = up[id]; } return id; }
@@ -182,7 +185,7 @@
       (ly.cov || []).forEach(function (c) { join(e.id, c); });
       if (ly.a) join(e.id, ly.a);
       if (ly.s) join(e.id, ly.s);
-      ["b", "p"].forEach(function (k) { if (ly[k]) { var key = k + ":" + ly[k]; if (byKey[key]) join(e.id, byKey[key]); else byKey[key] = e.id; } });
+      (byFolder ? ["b", "p", "f"] : ["b", "p"]).forEach(function (k) { if (ly[k]) { var key = k + ":" + ly[k]; if (byKey[key]) join(e.id, byKey[key]); else byKey[key] = e.id; } });
     });
     var sets = {};
     list.forEach(function (e) { var r = root(e.id); (sets[r] = sets[r] || []).push(e); });
