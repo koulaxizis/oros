@@ -688,7 +688,9 @@
         var l = "+" + short(b.inc) + " −" + short(b.out);
         var tip = t("sb.bud.tip").replace("{i}", short(b.inc)).replace("{o}", short(b.out)).replace("{n}", (b.net > 0 ? "+" : "") + short(b.net)) +
           (b.bal !== null ? " · " + t("sb.bud.balTip").replace("{b}", short(b.bal)) : "") + " · " + (appName("budget") || "Budget");
-        return { v: v, l: l, cls: b.bal !== null ? (b.bal < 0 ? "sb-soon" : "") : (b.net < 0 ? "sb-soon" : ""), tip: tip,
+        // LIMIT-NOTE: one notice a day while the balance is below zero (no amount in it)
+        var n = b.bal !== null && b.bal < 0 ? { key: "bud-neg-" + ymdOf(new Date()), title: t("sb.note.budNeg"), body: t("sb.note.budNegB"), link: "budget:all" } : null;
+        return { v: v, l: l, cls: b.bal !== null ? (b.bal < 0 ? "sb-soon" : "") : (b.net < 0 ? "sb-soon" : ""), tip: tip, n: n,
                  go: function () { if (!api.peek || !api.peek("budget")) api.host().open("budget"); } };
       },
       // CLAUDE-CARD: approvals waiting first (accent), else today's requests.
@@ -701,7 +703,7 @@
         if (!c) return null;
         var L = locNow(), go = function () { if (!api.peek || !api.peek("claude")) call(function () { root.__orosOpenAt("settings", { section: "services", item: c.wait ? "gate-wait" : "gate" }); }); };
         var tip = t("sb.claude.tip").replace("{n}", numText(c.calls, L)).replace("{c}", numText(c.changes, L)).replace("{w}", numText(c.wait, L));
-        if (c.wait) return { v: numText(c.wait, L), l: t(c.wait === 1 ? "sb.claude.wait1" : "sb.claude.waitN"), cls: "sb-now", tip: tip, go: go };
+        if (c.wait) return { v: numText(c.wait, L), l: t(c.wait === 1 ? "sb.claude.wait1" : "sb.claude.waitN"), cls: "sb-now", u: 1, tip: tip, go: go };
         if (!c.calls) return { v: numText(c.changes, L), l: t("sb.claude.chg"), tip: tip, go: go };
         return { v: numText(c.calls, L), l: t("sb.claude.label"), tip: tip, go: go };
       },
@@ -731,7 +733,11 @@
           (a.ws ? " · " + t("sb.ai.web").replace("{n}", numText(a.ws, L)) : "") +
           (a.tav ? " · " + t("sb.ai.srch").replace("{n}", numText(a.tav, L)).replace("{max}", numText(TAVILY_FREE, L)) : "") +
           (money && a.usd ? " · " + t("sb.ai.estTip").replace("{usd}", usdText(a.usd, L)) : "");
-        return { v: val, l: lab, cls: a.over && money ? "sb-now" : (a.near ? "sb-soon" : ""), tip: tip,
+        // LIMIT-NOTE (v1.15.0): one notice a month at 80 % and one at 100 %
+        var mk = ymdOf(new Date(now)).slice(0, 7);
+        var n = a.over || a.near ? { key: "ai" + (a.over ? 100 : 80) + "-" + mk, title: t(a.over ? "sb.note.aiOver" : "sb.note.aiNear"),
+                                     body: (lab ? lab + ": " : "") + val } : null;
+        return { v: val, l: lab, cls: a.over && money ? "sb-now" : (a.near ? "sb-soon" : ""), u: a.over ? 1 : 0, tip: tip, n: n,
                  go: function () { if (!api.peek || !api.peek("ai")) api.host().open("assistant"); } };
       },
       habits: function (now) { return countCard("habits", now); },

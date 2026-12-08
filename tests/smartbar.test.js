@@ -155,7 +155,8 @@ test("shell strings for every chip in EN, EL and DE", () => {
     "sb.tmr.name", "sb.tmr.tip", "sb.tmr.stop", "sb.sw.label", "sb.sw.tip", "sb.sw.stop", "sb.rec.paused", "sb.rec.tip", "sb.rec.tip.p", "sb.rec.stop",
     "sb.ai.label", "sb.ai.searches", "sb.ai.near", "sb.ai.tip", "sb.ai.web", "sb.ai.srch",
     "sb.bat.label", "sb.bat.charging", "sb.bat.low", "sb.bat.tip", "sb.play.tip",
-    "sb.menu.title", "sb.menu.hide", "sb.menu.hidden", "sb.menu.zl", "sb.menu.zc", "sb.menu.zr", "sb.menu.earlier", "sb.menu.later", "sb.menu.remove", "sb.menu.settings"]);
+    "sb.menu.title", "sb.menu.hide", "sb.menu.hidden", "sb.menu.zl", "sb.menu.zc", "sb.menu.zr", "sb.menu.earlier", "sb.menu.later", "sb.menu.remove", "sb.menu.settings",
+    "sb.note.aiNear", "sb.note.aiOver", "sb.note.budNeg", "sb.note.budNegB"]);
   keys.forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
     assert.ok(de.includes('"' + k + '":'), k + " in DE");
@@ -570,4 +571,18 @@ test("CARD-MENU: hidden for one day only, kept through norm, menu wired to the c
   for (const lang of ["en", "el"]) for (const k of ["title", "hide", "hidden", "zl", "zc", "zr", "earlier", "later", "remove", "settings"])
     assert.ok(new RegExp('"sb\\.menu\\.' + k + '": ').test(read("translations.js")), k);
   assert.match(read("i18n/de/shell.js"), /"sb\.menu\.settings": /);
+});
+
+// URGENT-1 + LIMIT-NOTE (smartbar 1.15.0): urgent cards first with one pulse; one notice per limit.
+test("URGENT-1 and LIMIT-NOTE: urgent first after the live pills, pulse once, notices keyed once, none under Sensitive work", () => {
+  const src = read("smartbar.js"), apps = read("smartbar-apps.js");
+  assert.match(src, /z\[1\]\.filter\(isLive\)\.concat\(urgentFirst\(/);           // live pills keep their place
+  assert.match(src, /var u = !!\(s && s\.u && !isLive\(k\)\);/);
+  assert.match(src, /prefers-reduced-motion: reduce\) \{ \.sb-chip\.sb-pulse \{ animation: none; \}/);
+  assert.match(src, /if \(!n \|\| typeof n\.key !== "string" \|\| noted\[n\.key\] \|\| strict\(\)\) return;/);
+  assert.match(src, /N\.emit\(\{ ns: "system", key: "sb:" \+ n\.key,/);
+  assert.match(apps, /key: "ai" \+ \(a\.over \? 100 : 80\) \+ "-" \+ mk/);              // once a month per level
+  assert.match(apps, /key: "bud-neg-" \+ ymdOf\(new Date\(\)\)/);                       // once a day
+  assert.match(apps, /cls: "sb-now", u: 1,/);                                            // Claude approvals waiting
+  assert.match(read("notifications.js"), /id === 'o' \|\| id === 'i' \|\| id === 'all'\) && typeof window\.__orosOpenAt === 'function'\) \{ window\.__orosOpenAt\('budget', \{ list: id \}\)/);
 });

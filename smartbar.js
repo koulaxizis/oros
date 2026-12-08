@@ -375,6 +375,8 @@
     "  background: var(--panel-bg, var(--bar-bg)); color: var(--text); border: 1px solid var(--border); border-radius: 18px;",
     "  box-shadow: 0 10px 34px var(--shadow, rgba(0,0,0,.4)); font-size: 14px; }",
     "@media (max-width: 480px) { #sb-peek { left: 6px; right: 6px; width: auto; } }",
+    "@keyframes sb-pulse { 0% { box-shadow: 0 0 0 0 var(--accent); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }",
+    ".sb-chip.sb-pulse { animation: sb-pulse 1.4s ease-out 1; } @media (prefers-reduced-motion: reduce) { .sb-chip.sb-pulse { animation: none; } }",
     "#sb-peek.sb-menu { width: 260px; } #sb-peek .pk-mi { width: 100%; text-align: start; } #sb-peek .pk-mi.on::after { content: \"\u2713\"; margin-inline-start: auto; color: var(--accent); }",
     ".pk-h { display: flex; align-items: center; gap: 10px; padding: 2px 6px 8px; }",
     ".pk-h svg { width: 30px; height: 30px; flex: none; color: var(--accent); }",
@@ -952,7 +954,7 @@
     var boxes = { l: zoneBox("l", zs.l.length), c: zoneBox("c", zs.c.length), r: box };
     var dz = slot ? zonesOf(stored(), l, true) : null;
     (dz ? [["r", dz.l.concat(dz.c, dz.r)]] : [["l", zs.l], ["c", zs.c], ["r", zs.r]]).forEach(function (z) {
-      z[1].forEach(function (k) {
+      z[1].filter(isLive).concat(urgentFirst(z[1].filter(function (k) { return !isLive(k); }))).forEach(function (k) {
         if (!chips[k]) chips[k] = makeChip(k);
         (boxes[z[0]] || box).appendChild(chips[k].el);   // list order inside each zone
         chips[k].key = "";
@@ -1042,7 +1044,7 @@
       var v = ev.now ? t("sb.event.now") : (ev.left <= SOON_MIN ? t(narrow ? "sb.event.short" : "sb.event.in").replace("{n}", Math.max(1, ev.left)) : r.time);
       var app = appName(r.app);
       return {
-        v: v, l: title, cls: ev.now ? "sb-now" : (ev.left <= SOON_MIN ? "sb-soon" : ""),
+        v: v, l: title, cls: ev.now ? "sb-now" : (ev.left <= SOON_MIN ? "sb-soon" : ""), u: ev.now ? 1 : 0,
         tip: t("sb.event.tip").replace("{t}", title).replace("{h}", r.time + (r.end ? "–" + r.end : "")).replace("{app}", app),
         go: function () { peek("event", chips.event && chips.event.btn); }   // PEEK-1
       };
@@ -1073,7 +1075,7 @@
       var c = batteryCard(bat);
       if (!c) return null;
       var state = t(c.charging ? "sb.bat.charging" : (c.low ? "sb.bat.low" : "sb.bat.label"));
-      return { v: c.pct + "%", l: c.charging || c.low ? state : "", cls: c.low ? "sb-soon" : (c.charging ? "sb-now" : ""),
+      return { v: c.pct + "%", l: c.charging || c.low ? state : "", cls: c.low ? "sb-soon" : (c.charging ? "sb-now" : ""), u: c.low ? 1 : 0,
                tip: t("sb.bat.tip").replace("{n}", c.pct).replace("{s}", state),
                go: function () { call(function () { root.orosQS.open(); }); } };
     },
@@ -1235,10 +1237,13 @@
     if (box.hidden !== lk) { box.hidden = lk; force = true; call(function () { host.fit(); }); }
     if (lk) { closePop(); closePeek(); return; }
     refreshToday(false);
-    var now = Date.now(), changed = false, st = stored(), td = ymdOf(new Date(now));
+    var now = Date.now(), changed = false, st = stored(), td = ymdOf(new Date(now)), reorder = false;
     Object.keys(chips).forEach(function (k) {
       var c = chips[k], s = hiddenToday(st, k, td) ? null : call(function () { return STATE[k](now); }) || null;
       var key = s ? [s.v, s.l, s.cls, s.tip].join("\u0001") : "";
+      var u = !!(s && s.u && !isLive(k));                    // URGENT-1: urgent cards go first, pulse once
+      if (s && s.n) note(k, s.n);
+      if (u !== !!urgent[k]) { if (u) { urgent[k] = 1; pulse(c); } else delete urgent[k]; reorder = true; }
       c.go = s ? s.go : null;
       if (c.sb) live.paintStop(c, s);
       if (!force && key === c.key) return;
@@ -1256,7 +1261,31 @@
     // A card's own peek goes with its card (Sensitive work, an app lock).
     if (peekEl && APP_PEEK[peekKind] && chips[peekKind] && chips[peekKind].key === "") closePeek();
     if (changed) call(function () { host.fit(); });
+    if (reorder) setTimeout(function () { if (host && box) { render(); call(function () { host.fit(); }); } }, 0);
     paintIsland();
+  }
+  // URGENT-1 (v1.15.0): { kind: 1 } for cards that need you now (an event
+  // running, approvals waiting, a limit used up, a low battery). They sit
+  // first in their zone and pulse once when they turn urgent.
+  var urgent = {};
+  // LIMIT-NOTE (v1.15.0): a card that passes a limit leaves one notice in
+  // the notification centre ({ key, title, body?, link? }; the key holds
+  // the month or the day, so it says it once). Nothing under Sensitive work.
+  var noted = {};
+  function note(kind, n) {
+    if (!n || typeof n.key !== "string" || noted[n.key] || strict()) return;
+    var N = root.orosNotifs;
+    if (!N || typeof N.emit !== "function" || typeof N.getState !== "function" || !N.getState().ready) return;
+    noted[n.key] = 1;
+    call(function () { N.emit({ ns: "system", key: "sb:" + n.key, type: "reminder", title: n.title, body: n.body || "", deepLink: n.link || null }); });
+  }
+  function urgentFirst(ks) { return ks.filter(function (k) { return urgent[k]; }).concat(ks.filter(function (k) { return !urgent[k]; })); }
+  function pulse(c) {
+    var b = c.btn;
+    b.classList.remove("sb-pulse");
+    void b.offsetWidth;
+    b.classList.add("sb-pulse");
+    setTimeout(function () { b.classList.remove("sb-pulse"); }, 1600);
   }
 
   function attach(h) {
