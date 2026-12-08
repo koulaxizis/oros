@@ -4876,14 +4876,16 @@
   // ([names]): always asked, whatever the count and any earlier yes.
   function askDelete(n, opt) {
     var stale = isObj(opt) && Array.isArray(opt.stale) ? opt.stale.filter(function (x) { return typeof x === "string"; }).slice(0, 5) : [];
-    if (!stale.length && preYes && n <= preYes) { preYes = 0; askLast = "yes"; return Promise.resolve(true); }   // 7.44.00: a queued deletion the owner confirmed a moment ago
+    if (!stale.length && !(isObj(opt) && opt.docs) && preYes && n <= preYes) { preYes = 0; askLast = "yes"; return Promise.resolve(true); }   // 7.44.00: a queued deletion the owner confirmed a moment ago
     return new Promise(function (ok) {
       var settled = false, wrap = null;
       function end(v, how) { if (settled) return; settled = true; askLast = how; if (wrap) wrap.remove(); ok(v); }
       if (away() || document.visibilityState !== "visible" || (root.orosLock && root.orosLock.isLocked && root.orosLock.isLocked())) { end(false, "none"); return; }
-      var body = tr("gate.del.body").replace("{n}", String(n));
+      var docs = isObj(opt) && Array.isArray(opt.docs) ? opt.docs.filter(function (x) { return typeof x === "string"; }).slice(0, 10) : [];
+      var body = (docs.length ? tr("gate.del.docs") : tr("gate.del.body")).replace("{n}", String(n));
       if (stale.length) body += "\n\n" + tr("gate.del.stale").replace("{docs}", stale.map(function (x) { return "\u201c" + x.slice(0, 80) + "\u201d"; }).join(", "));
-      wrap = dialog(tr("gate.del.title"), body, "", tr("gate.del.no"), tr("gate.del.yes"),
+      // P3 (Chris 2026-12-08): Layout documents are named, with pages and last change
+      wrap = dialog(tr("gate.del.title"), body, docs.join("\n"), tr("gate.del.no"), tr("gate.del.yes"),
         function () { end(false, "no"); }, function () { end(true, "yes"); });
       setTimeout(function () { end(false, "none"); }, 20000);
     });

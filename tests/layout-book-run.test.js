@@ -434,3 +434,23 @@ test("P2 (Chris 2026-12-08 «Και σετ ανά φάκελο»): the documents
   const src = fs.readFileSync(path.join(ROOT, "layout/layout.js"), "utf8");
   assert.match(src, /function linkedSet\(d\)[\s\S]{0,300}folder: false/);
 });
+
+test("P3 (Chris 2026-12-08 «Ναι, με κάρτα»): delete goes alone, counts as removals and is always asked on the device, naming each document", () => {
+  bad([{ op: "delete" }, { op: "fit" }], /delete goes alone/);
+  const a = docOf("99 · ebook", 1), b = docOf("99 · ebook (νέο)", 1);
+  const pv = CMD.preview({ docs: [a, b] }, [a.id, b.id], steps([{ op: "delete" }]));
+  assert.equal(pv.del, 1);
+  assert.equal(pv.rm, 2, "two removals: the owner is asked");
+  assert.deepEqual(pv.per.map((x) => [x.name, x.pages]), [["99 · ebook", 1], ["99 · ebook (νέο)", 1]]);
+  // an index entry (pages as a number)
+  const pv2 = CMD.preview({ docs: [{ id: a.id, name: "X", pages: 12, m: 5 }] }, [a.id], steps([{ op: "delete" }]));
+  assert.deepEqual([pv2.per[0].pages, pv2.per[0].m], [12, 5]);
+  assert.equal(CMD.apply(a, steps([{ op: "delete" }])[0], { now: 5, notes: [] }), 0, "apply never deletes; assist.js does, after the owner's Delete");
+  const as = fs.readFileSync(path.join(ROOT, "assistant/assistant.js"), "utf8");
+  assert.match(as, /s\.op === "delete"/);
+  assert.match(as, /g\.askDelete\(Math\.max\(1, nDel\), delDocs \? \{ docs: delDocs/);
+  assert.match(as, /this orOS cannot ask\. Nothing was deleted/);
+  const lay = fs.readFileSync(path.join(ROOT, "layout/assist.js"), "utf8");
+  assert.match(lay, /chk\.steps\[0\]\.op === "delete"[\s\S]{0,600}LY\.deleteDoc\(id\)/);
+  for (const f of ["translations.js", "i18n/de/shell.js"]) assert.match(fs.readFileSync(path.join(ROOT, f), "utf8"), /"gate\.del\.docs":/);
+});

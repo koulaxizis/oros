@@ -268,8 +268,11 @@
   // LY-FOLD (Chris 2026-12-07 «Φάκελοι μαζί με σετ»): the document's
   // folder on Layout's home, and the set of one book it belongs to
   CATALOG.folder = { kind: "doc", args: { to: { t: "str", max: 200 } } };
+  // P3 (Chris 2026-12-08 «Ναι, με κάρτα»): the documents go to Files' Trash,
+  // only after the owner's Delete on the device (the Assistant asks first)
+  CATALOG["delete"] = { kind: "doc", args: {} };
   CATALOG.joinset = { kind: "doc", args: { with: { t: "str", max: 200 } } };
-  var W3 = ["folder", "joinset", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
+  var W3 = ["folder", "joinset", "delete", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -282,6 +285,7 @@
     "a set with several documents (a body, a cover, a spread, an e-book) is listed by app_summary layout, ask which one is meant when two could be):\n" +
     OPS.map(function (op) { return op + ": " + SH.GUIDE.layout.ops[op] + (op === "pages" ? " (fields: n, at end|before|after with page, or before n / after n)" : ""); }).join("\n") +
     "\nrename: the document's name becomes `title`" +
+    "\ndelete: (alone) the targeted documents go to the Trash of orOS Files (restorable there); the owner is always asked on the device first, with each document's name, pages and last change, and nothing goes without their Delete; dry_run shows what would go" +
     "\nfolder: the document's folder on Layout's home, `to` \"Books/2026\" (a / makes a folder inside, at most 3 levels; \"\" = the top); a set shows in its main document's folder, so move each document of a set (app_summary layout lists folders and sets); edit_in_app designs folder with name works on every document in that folder" +
     "\njoinset: puts the document in the set of one book with another document, `with` its name or id (a body, its cover or spread, its e-book layout; an edition's Book cover, an alternate layout, a Book or the same Publishing title join a set by themselves); with \"\" it leaves the set it was put in" +
     "\ncreate: a new document (only as the first command, with designs new): title, w and h the trim in u mm|cm|pt|in|px, n pages, facing (facing pages, default true), " +
@@ -535,6 +539,7 @@
     if (steps.some(function (st) { return isAltMake(st) && (!st.name || !(st.w >= 13) || !(st.h >= 13)); })) return { ok: false, err: "alternate mode make needs name and w and h in mm (at least 13)" };
     if (steps.length > 1 && steps.some(function (st) { return st.op === "cancel"; })) return { ok: false, err: "cancel goes alone" };
     if (steps.length > 1 && steps.some(function (st) { return st.op === "versions"; })) return { ok: false, err: "versions goes alone" };
+    if (steps.length > 1 && steps.some(function (st) { return st.op === "delete"; })) return { ok: false, err: "delete goes alone (send it as its own edit_in_app call)" };
     if (steps.some(function (st) { return st.op === "versions" && st.act !== "list" && !st.version; })) return { ok: false, err: "versions compare and restore need version (its number from act list, 1 = the newest, or its name)" };
     if (steps.some(function (st) { return st.op === "comment" && st.act !== "add" && !/^c[a-z0-9]{4,16}$/.test(String(st.id || "")); })) return { ok: false, err: "comment reply, resolve and reopen need id (a comment's id from read_in_app)" };
     if (steps.some(function (st) { return st.op === "comment" && (st.act === "add" || st.act === "reply") && !String(st.text || "").trim(); })) return { ok: false, err: "comment add and reply need text" };
@@ -719,7 +724,7 @@
       doc.m = Math.max(now, (doc.m || 0) + 1);
       return 1;
     }
-    if (st.op === "create" || st.op === "thumbs" || st.op === "cancel" || st.op === "version") return 0;
+    if (st.op === "create" || st.op === "thumbs" || st.op === "cancel" || st.op === "version" || st.op === "delete") return 0;   // P3: delete is done by assist.js
     if (st.op === "images") {
       // env.pics: the pictures Layout read and stored, in order
       if (!env.pics) return (st.paths && st.paths.length) || 1;
@@ -1322,6 +1327,20 @@
     var docs = docsOf(data), out = { n: 0, d: 0, per: [], cut: 0, made: 0, files: 0, notes: [], rm: 0 };
     // cancel changes no document: it stops the run that holds Layout
     if (steps.length && steps[0].op === "cancel") { out.ctl = 1; return out; }
+    // P3: delete removes whole documents (counted as removals, so the owner is asked)
+    if (steps.length && steps[0].op === "delete") {
+      ids.forEach(function (id) {
+        var src = docs.filter(function (d) { return d.id === id; })[0];
+        if (!src) return;
+        out.n++; out.d++; out.rm++;
+        // an index entry (the Assistant's) has pages as a number and m or at as the time
+        var pgs = typeof src.pages === "number" ? src.pages : Array.isArray(src.pages) ? src.pages.length : 0;
+        var when = typeof src.m === "number" ? src.m : typeof src.at === "number" ? src.at : 0;
+        out.per.push({ id: id, name: src.name || "", n: 1, pages: pgs, m: when });
+      });
+      out.del = 1;
+      return out;
+    }
     if (steps.length && steps[0].op === "create") {
       var nd = PRO.makeDoc(steps[0], 1), k0 = 0;
       out.made = 1;

@@ -149,6 +149,16 @@
       back(key, no);
       return;
     }
+    // P3 (Chris 2026-12-08 «Ναι, με κάρτα»): delete reaches Layout only after
+    // the owner's Delete on the device (the Assistant asks, naming each
+    // document); the documents go to Files' Trash, restorable there
+    if (chk.steps[0].op === "delete") {
+      LY.flushStory && LY.flushStory();
+      var gone = [];
+      ids.forEach(function (id) { var d = LY.findDoc(id); if (d && LY.deleteDoc) { gone.push({ name: title(d), n: 1 }); LY.deleteDoc(id); } });
+      back(key, { ok: 1, n: gone.length, d: gone.length, per: gone, cut: 0, notes: gone.length ? ["deleted: in the Trash of orOS Files, restorable there"] : [], tok: "" });
+      return;
+    }
     busy = true;
     LY.flushStory && LY.flushStory();
     var steps = chk.steps, notes = [], snaps = [], per = [], total = 0, saved = [], made = 0, why = "";

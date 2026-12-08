@@ -2276,6 +2276,8 @@
     });
   }
 
+  LY.deleteDoc = function (id) { if (LY.doc && LY.doc.id === id) goHome(); deleteDoc(id); };   // P3 (assist.js, after the owner's Delete)
+
   function addDoc(d) {
     data.docs.push(d);
     data = M.normData(data);
