@@ -6368,6 +6368,9 @@
   // settings and registers no sync slice. window.__mailGate:
   //   refresh([{ acct, folder }]) → Promise<{ ok: n, fail: n }>
   //   source(acct, folder, uid)   → Promise<true | false>
+  // refreshFolder first sends the owner's own read marks that are still
+  // waiting on this device (flushPend), as an open Mail does; it never
+  // marks anything itself (Mail thread review, #1440).
   var GATE_MODE = /[?&]gate=1(&|$)/.test(location.search) && window.parent && window.parent !== window;
   function gateBoot() {
     load();
