@@ -3,6 +3,12 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.11.02
+- **Shared files no longer go back to an old version.** When a file was changed on two devices, orOS always kept this device's copy in its place, even when it was days old: a phone opened after two days could put its old copies back over newer ones, and the newer versions ended up as "(conflict …)" files. Now the newer version stays in place and the older one is kept beside it as the copy, so nothing is lost and nothing goes back in time. Work you are doing right now on a device is still never replaced.
+
+## Version 10.11.01
+- **More room on this device, part three.** Kanban boards now keep their data in the browser's database too, next to Bookmarks and Notes, so the small storage that every orOS app shares has more room. Nothing changes in how you use Kanban, and nothing is lost: the data moves by itself the first time you open orOS.
+
 ## Version 10.11.00
 - **The AI card shows money.** The smart bar's AI card shows what OpenRouter says is used of your key or credits, such as $3.20/$10, or Claude's estimated cost against an optional monthly budget you set in the Assistant, such as ≈$4.10/$20. A tap opens the details.
 - **A Claude card.** While Claude can read your orOS through orOS Gate, a smart bar card shows the approvals waiting for your yes and what Claude did today, with a button to claude.ai's usage page.

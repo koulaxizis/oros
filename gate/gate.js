@@ -3666,20 +3666,55 @@
   // (orosVault.status().lastOkAt), at most VAULT_WAIT_MS; without Drive (or
   // when it cannot sync) it runs at once. A change that still meets another
   // device's edit gets the vault's own conflict copy (FILES-V): nothing lost.
-  var PAGE_T0 = Date.now(), VAULT_WAIT_MS = 60000;
+  // GATE-STALE (2026-12-08): when the pass has not ended within
+  // VAULT_WAIT_MS (a device back after days pulls for minutes), the change
+  // is no longer applied to the old copy: its claim goes back, it stays
+  // queued, and it runs here once the pass has ended (staleLater), or on
+  // the device that takes it first. An append on a copy days old was sent
+  // up as local work, over the newer cloud version.
+  var PAGE_T0 = Date.now(), VAULT_WAIT_MS = 60000, STALE_LOOK_MS = 5000, STALE_GIVE_UP_MS = 30 * 60000;
+  function vaultState() {
+    var st = null;
+    try { st = root.orosVault && typeof root.orosVault.status === "function" ? root.orosVault.status() : null; } catch (e) { st = null; }
+    if (!st || !st.usable || (st.lastOkAt || 0) > PAGE_T0) return "fresh";
+    return st;
+  }
   function vaultFresh(x) {
     var m = isObj(x) && x.n === "files_write" && isObj(x.a) ? x.a.mode : "";
-    if (m !== "append" && m !== "edit") return Promise.resolve();
+    if (m !== "append" && m !== "edit") return Promise.resolve(true);
     var until = Date.now() + VAULT_WAIT_MS;
     return new Promise(function (done) {
       (function look() {
-        var st = null;
-        try { st = root.orosVault && typeof root.orosVault.status === "function" ? root.orosVault.status() : null; } catch (e) { st = null; }
-        if (!st || !st.usable || (st.lastOkAt || 0) > PAGE_T0 || Date.now() >= until) { done(); return; }
+        var st = vaultState();
+        if (st === "fresh") { done(true); return; }
+        if (Date.now() >= until) { done(false); return; }
         if (typeof root.orosVault.sync === "function" && !st.busy) { try { root.orosVault.sync(); } catch (e) {} }
         setTimeout(look, 2000);
       })();
     });
+  }
+  var staleIt = {}, staleT = null, staleUntil = 0;
+  // The claim goes back, the change stays queued, and it runs here after the pass.
+  function staleKeep(sock, it, mine) {
+    ranDrop(it.id); delete mine[it.id];
+    try { if (sock.readyState === 1) sock.send(JSON.stringify({ clm: it.id, rel: 1 })); } catch (e) {}
+    staleLater(it);
+    throw KEEP;
+  }
+  function staleLater(it) {
+    staleIt[it.id] = it;
+    staleUntil = Date.now() + STALE_GIVE_UP_MS;
+    if (staleT) return;
+    (function look() {
+      staleT = null;
+      var ids = Object.keys(staleIt);
+      if (!ids.length) return;
+      if (Date.now() > staleUntil) { staleIt = {}; return; }   // the box sends them again on the next socket
+      if (vaultState() !== "fresh" || !ws || ws.readyState !== 1) { staleT = setTimeout(look, STALE_LOOK_MS); return; }
+      var items = ids.map(function (id) { return staleIt[id]; });
+      staleIt = {};
+      applyQueue(ws, JSON.stringify({ cq: items }));
+    })();
   }
   function queueSettled(fn, n) {
     n = n || 0;
@@ -3784,7 +3819,10 @@
                 preYes = nDel;                            // the owner just said Delete to these: no second question
                 if (preset === "yes" && x.n === "files_delete") preFd = 1;   // GATE-INBOX: and files_delete's own question
                 askLast = "";
-                return vaultFresh(x).then(function () { return run(x.n, x.a, { at: at, q: 1 }); });
+                return vaultFresh(x).then(function (fresh) {
+                  if (!fresh) staleKeep(sock, it, mine);  // GATE-STALE: not on an old copy (throws KEEP)
+                  return run(x.n, x.a, { at: at, q: 1 });
+                });
               }).then(function (res) { preYes = 0; preCf = ""; preFd = 0; return res; }, function (e) { preYes = 0; preCf = ""; preFd = 0; throw e; });   // (claim, then run)
             }).then(function (res) {
               if (res === DECL) return res;

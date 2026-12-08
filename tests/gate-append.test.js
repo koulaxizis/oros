@@ -126,3 +126,20 @@ test("relay: closed append/edit are checked without the copy's version, and only
   assert.equal(G.minVer("files_write", { mode: "edit" }), G.APPEND_MV);
   assert.equal(G.minVer("files_write", { mode: "replace" }), 0);
 });
+
+// GATE-STALE (2026-12-08): a queued append/edit whose Drive pass has not
+// ended within the wait is no longer applied to this device's old copy.
+test("gate: a queued append/edit is not applied to an old copy; it stays queued and runs after the pass", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "gate", "gate.js"), "utf8");
+  const fresh = src.slice(src.indexOf("function vaultFresh("), src.indexOf("var staleIt"));
+  assert.match(fresh, /Date\.now\(\) >= until\) \{ done\(false\); return; \}/, "the wait ends as not fresh");
+  assert.doesNotMatch(fresh, /Date\.now\(\) >= until\) \{ done\(\); return; \}/, "never as if fresh");
+  const call = src.slice(src.indexOf("return vaultFresh(x).then("), src.indexOf("return run(x.n, x.a, { at: at, q: 1 });"));
+  assert.match(call, /if \(!fresh\) staleKeep\(sock, it, mine\);/);
+  const keep = src.slice(src.indexOf("function staleKeep("), src.indexOf("function staleLater("));
+  assert.match(keep, /clm: it\.id, rel: 1/, "the claim goes back");
+  assert.match(keep, /staleLater\(it\);\s*throw KEEP;/, "kept queued, retried here after the pass");
+  const later = src.slice(src.indexOf("function staleLater("), src.indexOf("function queueSettled("));
+  assert.match(later, /vaultState\(\) !== "fresh"/);
+  assert.match(later, /applyQueue\(ws, JSON\.stringify\(\{ cq: items \}\)\)/);
+});
