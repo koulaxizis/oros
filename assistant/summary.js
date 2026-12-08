@@ -1805,7 +1805,7 @@
       docs.forEach(function (d) { if (d.folder) { fl[d.folder] = (fl[d.folder] || 0) + 1; if ((fn[d.folder] = fn[d.folder] || []).length < 40) fn[d.folder].push(d.name); } });
       var out0 = { app: "layout", documents: shown0.slice(0, LY_MAX).map(function (d) { var o = {}; Object.keys(d).forEach(function (k) { if (k.charAt(0) !== "_") o[k] = d[k]; }); return o; }),
                    folders: Object.keys(fl).sort().map(function (f) { return { folder: f, documents: fl[f], names: fn[f] }; }),
-                   note: "Folders and sets are Layout's home: edit_in_app op folder moves a document, op joinset puts it in a book's set; designs folder with name works on a folder's documents. A set shows in its main document's folder." };
+                   note: "Folders and sets are Layout's home: edit_in_app op folder moves a document, op joinset puts it in a book's set (with \"\" it leaves it), op setname names the set; designs folder with name works on a folder's documents. Documents named \"<book> · <part>\" (or \" - \", \" (\") are one set, named after the book. A set shows in its main document's folder. Moving, renaming, sets and deleting are asked on the owner's device first." };
       if (shown0.length > LY_MAX) out0.more_documents = shown0.length - LY_MAX;
       if (gs.length) out0.sets = gs.slice(0, 60).map(function (g) {
         return { name: g.name, folder: g.folder, documents: g.docs.map(function (x) { return { name: byId[x.id] ? byId[x.id].name : "", role: ROLE[x.role] || x.role }; }) };

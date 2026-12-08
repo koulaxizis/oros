@@ -4882,10 +4882,12 @@
       function end(v, how) { if (settled) return; settled = true; askLast = how; if (wrap) wrap.remove(); ok(v); }
       if (away() || document.visibilityState !== "visible" || (root.orosLock && root.orosLock.isLocked && root.orosLock.isLocked())) { end(false, "none"); return; }
       var docs = isObj(opt) && Array.isArray(opt.docs) ? opt.docs.filter(function (x) { return typeof x === "string"; }).slice(0, 10) : [];
-      var body = (docs.length ? tr("gate.del.docs") : tr("gate.del.body")).replace("{n}", String(n));
+      // Chris 2026-12-08: moving, renaming and sets of Layout documents are asked too
+      var chg = isObj(opt) && Array.isArray(opt.chg) ? opt.chg.filter(function (k) { return ["rename", "folder", "joinset", "setname"].indexOf(k) >= 0; }).map(function (k) { return tr("gate.chg.op." + k); }).join(", ") : "";
+      var body = (chg ? tr("gate.chg.body").replace("{what}", chg) : docs.length ? tr("gate.del.docs") : tr("gate.del.body")).replace("{n}", String(n));
       if (stale.length) body += "\n\n" + tr("gate.del.stale").replace("{docs}", stale.map(function (x) { return "\u201c" + x.slice(0, 80) + "\u201d"; }).join(", "));
       // P3 (Chris 2026-12-08): Layout documents are named, with pages and last change
-      wrap = dialog(tr("gate.del.title"), body, docs.join("\n"), tr("gate.del.no"), tr("gate.del.yes"),
+      wrap = dialog(tr(chg ? "gate.chg.title" : "gate.del.title"), body, docs.join("\n"), tr(chg ? "gate.chg.no" : "gate.del.no"), tr(chg ? "gate.chg.yes" : "gate.del.yes"),
         function () { end(false, "no"); }, function () { end(true, "yes"); });
       setTimeout(function () { end(false, "none"); }, 20000);
     });
