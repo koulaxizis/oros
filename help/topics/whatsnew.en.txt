@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.07.00
+- **Claude's big files go through orOS Gate.** Claude can now bring files of up to 512 MB into its folders on your orOS disk (a video project, a long recording), and give you or fetch files of up to 2 GB from them (a long Studio mix), in parts that orOS joins and checks. You are notified and can undo every file Claude brings in, as before.
+- **Long exports no longer stop after 2 minutes.** When Claude asks Studio or Montage for an export (an MP3 of a long mix, a video), orOS now waits up to 30 minutes for it.
+
 ## Version 10.06.00
 - **Claude can read your Mail, if you allow it.** In Settings › Connected services › orOS Gate, Mail is now one of the personal apps: off until you turn it on after a clear warning. Claude can then list your new mail (since a time, unread only, by sender or subject) and read a message as plain text, only while orOS is open. It never marks anything read, moves, sends or deletes anything, and codes and passwords in your messages are hidden from it.
 - **More personal apps for Claude.** Together, Family Tree, Pet Health Book, Water and Micro-Zen are personal apps too: off until you allow them, read only, never in the copy Claude reads while orOS is closed. Water and Micro-Zen can now be found in search (off in the menu until you turn them on).
