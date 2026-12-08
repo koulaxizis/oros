@@ -73,7 +73,7 @@ test("wiring: only an open device's answer, taken out at once; nothing stored", 
   // the device sends at most 3 from files_read, within the answer's room
   const gate = read("gate/gate.js");
   assert.match(gate, /img = res\.ok \? gateImgs\(q\.n, res\.img, 880000 - c\.length\) : null;/);
-  assert.match(gate, /if \(name !== "files_read" \|\| !Array\.isArray\(list\)\) return null;/);
+  assert.match(gate, /if \(\(name !== "files_read" && name !== "mail_attachment"\) \|\| !Array\.isArray\(list\)\) return null;/);
   // the Assistant in the Gate frame sends the picture instead of OCR only
   const as = read("assistant/assistant.js");
   assert.match(as, /see = GATE \|\| C\.attCaps\(pid, provConf\(pid\)\)\.img/);
