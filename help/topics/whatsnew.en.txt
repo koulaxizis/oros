@@ -3,6 +3,14 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.13.00
+- **More smart bar cards:** birthdays and anniversaries (with Send wishes), CRM follow-ups, Shop orders to ship, new Forms answers, Pet care, Garage (inspection, insurance, service), Newsletter and Publishing next sends, unread Reader articles with the five newest titles, and Recent files. Baby, Health and Cycle cards are off until you add them, say only how many, and hide under Sensitive work.
+- **Cards you can act on.** A tap opens a panel: tick tasks and chores, add a glass of water, start or pause Focus, mark mail read or archive it, log a feed, bottle, sleep or diaper for each child. The app itself saves each change.
+- **Alarms:** the alarm panel lists the next 24 hours; skip a daily alarm once or turn off a one-time one, with Undo.
+- **Weather:** the panel says whether rain is coming within the hour and shows the next eight hours.
+- **Events:** the next event comes first, with Join for an online meeting or Route for the way there.
+- **Storage:** the panel shows which apps use the most room on this device, with a link to clean up.
+
 ## Version 10.12.01
 - **More room on this device, part four.** CRM now keeps its data in the browser's database too, next to Bookmarks, Notes and Kanban, so the small storage that every orOS app shares has more room. Nothing changes in how you use CRM, and nothing is lost: the data moves by itself the first time you open orOS.
 
