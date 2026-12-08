@@ -123,7 +123,8 @@ test("shell wiring: loaded after widgets.js, attached outside a single app, fit 
     'innerHTML = w.icon || "";', 'innerHTML = d.icon || "";', "innerHTML = ic;"]);
   assert.match(src, /function cb\(cls, ic, label, fn\)/);           // NOWPLAY-1: ic is one of IC_PREV / IC_PLAY / IC_PAUSE / IC_NEXT
   assert.match(sh, /icon: wxDayIcon\(r\.code\)/);
-  assert.match(src, /if \(strict\(\)\) return null;[\s\S]*if \(strict\(\)\) return null;/);
+  assert.match(src, /if \(strict\(\)\) return null;/);                  // till sales; the Budget card hides in smartbar-apps.js (BUD-CARD)
+  assert.match(read("smartbar-apps.js"), /if \(strict\(\) \|\| appLocked\("budget"\)\) return null;/);
 });
 
 test("Settings: card, search row, scope, and strings in EN, EL and DE", () => {
@@ -519,4 +520,36 @@ test("CLAUDE-CARD claudeSummary: Gate on only, today only, approvals first, undo
   const src = read("smartbar-apps.js");
   assert.match(src, /"noopener,noreferrer"/);
   assert.match(src, /c\.apps\.length && !strict\(\)/);                               // app names hide under Sensitive work
+});
+
+// BUD-CARD (smartbar 1.14.0): income, expenses, net and the balance, not only the spending.
+test("BUD-CARD budgetCard: this month in and out, last month, balances from Budget's own net worth", () => {
+  const P = require("../budget/plan.js");
+  const data = {
+    set: { cur: "EUR" },
+    acc: [{ id: "bank", n: "Bank", o: 100000 }, { id: "cash", n: "Cash", o: 5000 }, { id: "us", n: "US", o: 1000, cur: "USD" }, { id: "gone", n: "Old", o: 9, m: 1 }],
+    tx: [{ id: "a", m: 1, d: "2026-12-01", a: 200000, k: "i", c: "", ac: "bank" },
+         { id: "b", m: 1, d: "2026-12-03", a: 4550, k: "o", c: "", ac: "cash" },
+         { id: "c", m: 1, d: "2026-11-20", a: 3000, k: "o", c: "", ac: "bank" },
+         { id: "d", m: 1, d: "2026-12-04", a: 999, k: "o", c: "", ac: "bank" },         // deleted
+         { id: "e", m: 1, d: "2026-12-05", a: "x", k: "o" }, null],
+    tombs: { "tx:d": 5, "acc:gone": 5 }
+  };
+  const b = A.budgetCard(data, "2026-12", "2026-12-08", P);
+  assert.strictEqual(b.cur, "EUR");
+  assert.deepStrictEqual([b.inc, b.out, b.net, b.n], [200000, 4550, 195450, 2]);
+  assert.deepStrictEqual(b.prev, { inc: 0, out: 3000 });
+  assert.strictEqual(b.bal, 100000 + 200000 - 3000 + 5000 - 4550);
+  assert.deepStrictEqual(b.acc, [{ n: "Bank", a: 297000 }, { n: "Cash", a: 450 }]);
+  assert.strictEqual(b.other, 1);                                                    // the USD account: no rate here, said so
+  const noPlan = A.budgetCard(data, "2026-12", "2026-12-08", null);                  // Budget's plan not loaded: no balance
+  assert.strictEqual(noPlan.bal, null);
+  assert.strictEqual(A.budgetCard({ tx: [] }, "2026-12", "2026-12-08", P), null);   // nothing to show
+  assert.strictEqual(A.budgetCard(null, "2026-12", "2026-12-08", P), null);
+  const jan = A.budgetCard({ tx: [{ id: "z", d: "2025-12-31", a: 100, k: "i" }, { id: "y", d: "2026-01-02", a: 50, k: "o" }] }, "2026-01", "2026-01-02", null);
+  assert.deepStrictEqual(jan.prev, { inc: 100, out: 0 });                            // last month crosses the year
+  assert.ok(M.APPS.budget && A.KINDS.includes("budget"));
+  const src = read("smartbar-apps.js");
+  assert.match(src, /__orosOpenAt\("budget", \{ list: k, mk: budYm\(\) \}\)/);       // straight to the entries
+  assert.match(src, /if \(strict\(\) \|\| appLocked\("budget"\)\) return null;/);
 });

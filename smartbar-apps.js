@@ -211,8 +211,8 @@
   IC.ai = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M10 10h4v4h-4zM9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg>';
   IC.claude = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>';
   IC.mail = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>';
-  var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1 };
-  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1 };
+  var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1 };
+  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1 };
 
   // CLAUDE-CARD (Chris 2026-12-08 card «Κάρτα Claude χωρίς όρια»): what
   // Claude did through orOS Gate today, from the Gate's own lists:
@@ -241,6 +241,48 @@
     return { wait: w, calls: calls, fail: fail, changes: changes, last: last, apps: Object.keys(apps).sort() };
   }
   var CLAUDE_USAGE = "https://claude.ai/settings/usage";
+
+  // BUD-CARD (Chris 2026-12-08: "the card shows only expenses, no income
+  // or balance"): the month of Budget's own data (oros-budget-data; deleted
+  // rows left out): income, expenses, net, last month's, and the accounts'
+  // balance today through Budget's own core (budget/plan.js netWorth, loaded
+  // by the shell; accounts in another currency left out, `other` counts them).
+  //   → { cur, inc, out, net, n, prev: { inc, out }, bal: cents | null, acc: [{ n, a }], other } | null
+  function budgetCard(data, ym, today, plan) {
+    if (!data || typeof data !== "object" || !Array.isArray(data.tx)) return null;
+    var tombs = data.tombs && typeof data.tombs === "object" ? data.tombs : {};
+    var live = function (pre) { return function (x) { if (!x || typeof x !== "object") return false; var tb = tombs[pre + ":" + x.id]; return !(typeof tb === "number" && tb >= (x.m || 0)); }; };
+    var tx = data.tx.filter(live("tx")).filter(function (x) { return typeof x.a === "number" && isFinite(x.a) && typeof x.d === "string"; });
+    if (!tx.length && !(Array.isArray(data.acc) && data.acc.length)) return null;
+    var pm = (function () { var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1; if (m < 1) { y--; m = 12; } return y + "-" + (m < 10 ? "0" : "") + m; })();
+    var r = { inc: 0, out: 0, n: 0, prev: { inc: 0, out: 0 } };
+    tx.forEach(function (x) {
+      var mk = x.d.slice(0, 7), a = Math.round(x.a);
+      if (x.k !== "i" && x.k !== "o") return;
+      if (mk === ym) { r.n++; if (x.k === "i") r.inc += a; else r.out += a; }
+      else if (mk === pm) { if (x.k === "i") r.prev.inc += a; else r.prev.out += a; }
+    });
+    var cur = data.set && typeof data.set.cur === "string" && /^[A-Z]{3}$/.test(data.set.cur) ? data.set.cur : "EUR";
+    var accs = (Array.isArray(data.acc) ? data.acc : []).filter(live("acc")).filter(function (a) { return typeof a.id === "string"; });
+    var bal = null, acc = [], other = 0;
+    if (accs.length && plan && typeof plan.netWorth === "function") {
+      var d = { acc: accs, tx: tx, xfer: (Array.isArray(data.xfer) ? data.xfer : []).filter(live("xfer")), adj: Array.isArray(data.adj) ? data.adj : [],
+                loan: (Array.isArray(data.loan) ? data.loan : []).filter(live("loan")), lpay: (Array.isArray(data.lpay) ? data.lpay : []).filter(live("lpay")) };
+      var w = null;
+      try { w = plan.netWorth(d, today, cur, null); } catch (e) { w = null; }
+      if (w && typeof w.tot === "number" && isFinite(w.tot)) {
+        bal = Math.round(w.tot);
+        other = Array.isArray(w.missing) ? w.missing.length : 0;
+        accs.forEach(function (a) {
+          if ((a.cur || cur) !== cur || typeof w.bal[a.id] !== "number") return;
+          acc.push({ n: typeof a.n === "string" ? a.n : "", a: Math.round(w.bal[a.id]) });
+        });
+        acc.sort(function (x, y) { return y.a - x.a || (x.n < y.n ? -1 : 1); });
+      }
+    }
+    if (!r.n && bal === null) return null;
+    return { cur: cur, inc: r.inc, out: r.out, net: r.inc - r.out, n: r.n, prev: r.prev, bal: bal, acc: acc, other: other };
+  }
 
   // AI-BAL (moved here from smartbar.js, AI-USE 1.5.0): the Assistant's
   // use this month on the person's own keys, from its device-local prefs
@@ -442,6 +484,36 @@
       });
     }
     var FILL = {
+      // BUD-CARD: the month, the accounts, and straight to the entries.
+      budget: function (p, kit) {
+        var b = budNow();
+        if (!b) return false;
+        var L = locNow(), m = function (c, sign) { return (sign && c > 0 ? "+" : "") + api.money(c, b.cur, L); };
+        p.appendChild(kit.el("div", "pk-sec", t("sb.bud.month")));
+        function row(name, val, fn, cls) {
+          var r = fn ? kit.pbtn("pk-row pk-st", null, fn, name + ": " + val) : kit.el("div", "pk-row pk-st");
+          if (!fn) r.style.setProperty("cursor", "default");
+          r.appendChild(kit.el("span", "pk-w", name));
+          var tv = kit.el("span", "pk-t" + (cls ? " " + cls : ""), val);
+          r.appendChild(tv);
+          p.appendChild(r);
+        }
+        var list = function (k) { return function () { kit.close(); call(function () { root.__orosOpenAt("budget", { list: k, mk: budYm() }); }); }; };
+        row(t("sb.bud.in"), m(b.inc), list("i"));
+        row(t("sb.bud.out"), m(b.out), list("o"));
+        row(t("sb.bud.net"), m(b.net, true), list("all"));
+        var pv = [];
+        if (b.prev.inc) pv.push("+" + api.money(b.prev.inc, b.cur, L));
+        if (b.prev.out) pv.push("−" + api.money(b.prev.out, b.cur, L));
+        if (pv.length) row(t("sb.bud.prev"), pv.join(" · "));
+        if (b.bal !== null) {
+          p.appendChild(kit.el("div", "pk-sec", t("sb.bud.accs")));
+          b.acc.slice(0, 5).forEach(function (a) { row(a.n || "—", m(a.a)); });
+          if (b.acc.length > 1) row(t("sb.bud.total"), m(b.bal) + (b.other ? " · " + t("sb.bud.other").replace("{n}", b.other) : ""));
+        }
+        p.appendChild(kit.pbtn("pk-open", t("pk.open").replace("{app}", appName("budget") || "Budget"), function () { kit.open("budget"); }));
+        return true;
+      },
       // CLAUDE-CARD: the approvals waiting, today's requests and changes,
       // the last one, and claude.ai's own page for the usage limits.
       claude: function (p, kit) {
@@ -596,8 +668,29 @@
       return claudeSummary(read("oros-gate"), read("oros-gate-log"), read("oros-gate-changes"), w,
         new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime());
     }
+    function budYm() { return ymdOf(new Date()).slice(0, 7); }
+    function budNow() {
+      if (strict() || appLocked("budget")) return null;
+      var raw = null;
+      try { raw = JSON.parse(localStorage.getItem("oros-budget-data") || "null"); } catch (e) {}
+      var today = ymdOf(new Date());
+      return budgetCard(raw, today.slice(0, 7), today, root.OrosBudgetPlan || null);
+    }
     var gateHooked = false;
     var STATE = {
+      // BUD-CARD: the balance where there are accounts, else the month's
+      // net; income and expenses beside it. Hidden under Sensitive work.
+      budget: function () {
+        var b = budNow();
+        if (!b) return null;
+        var L = locNow(), short = function (c) { return api.money(c, b.cur, L); };
+        var v = b.bal !== null ? short(b.bal) : (b.net > 0 ? "+" : "") + short(b.net);
+        var l = "+" + short(b.inc) + " −" + short(b.out);
+        var tip = t("sb.bud.tip").replace("{i}", short(b.inc)).replace("{o}", short(b.out)).replace("{n}", (b.net > 0 ? "+" : "") + short(b.net)) +
+          (b.bal !== null ? " · " + t("sb.bud.balTip").replace("{b}", short(b.bal)) : "") + " · " + (appName("budget") || "Budget");
+        return { v: v, l: l, cls: b.bal !== null ? (b.bal < 0 ? "sb-soon" : "") : (b.net < 0 ? "sb-soon" : ""), tip: tip,
+                 go: function () { if (!api.peek || !api.peek("budget")) api.host().open("budget"); } };
+      },
       // CLAUDE-CARD: approvals waiting first (accent), else today's requests.
       claude: function () {
         if (!gateHooked && root.orosGate && typeof root.orosGate.onChange === "function") {
@@ -718,7 +811,7 @@
 
   var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, dayGap: dayGap,
               durOf: durOf, screenRows: screenRows, storageOf: storageOf, bytesOf: bytesOf, LOW_PCT: LOW_PCT,
-              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
+              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
   if (typeof module !== "undefined" && module.exports) module.exports = EXP;
   root.orosSmartBarApps = EXP;
 })(typeof window !== "undefined" ? window : globalThis);
