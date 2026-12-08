@@ -7111,6 +7111,15 @@
       });
     });
   }
+  // The same handoff for the shell's own panels (the smart bar's
+  // birthday wishes): only these schemes, the guard stays silent.
+  window.__orosExtOpen = function (href) {
+    href = String(href || "");
+    if (!EXT_SCHEME.test(href) || href.length > 2000) return false;
+    extHandoffAt = Date.now();
+    window.location.href = href;
+    return true;
+  };
   appFrames().forEach(extWireFrame);
   appFrames().forEach(a11yWireFrame);
   if (window.orosClip) appFrames().forEach(window.orosClip.wire);   // CLIP-1

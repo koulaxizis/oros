@@ -68,18 +68,40 @@
   //   meal / reading / timer: { row } of the first info line of today
   //     (timer: the "run" line only, a timer that runs now).
   //   → null when there is nothing to say.
-  function agendaCard(kind, rows, today) {
-    if (!Array.isArray(rows) || !YMD.test(today || "")) return null;
+  // PEEK-AG (wave 2): the rows a count card or a next card stands for,
+  // in its order (the panel lists them); [] when it says nothing.
+  var COUNT = { habits: 1, plants: 1, chores: 1, kanban: 1, invoices: 1 };
+  function agendaRows(kind, rows, today) {
+    if (!Array.isArray(rows) || !YMD.test(today || "")) return [];
     var ok = rows.filter(function (r) { return r && typeof r === "object" && typeof r.title === "string" && r.title; });
     function due(r) { return YMD.test(r.due || "") ? r.due : today; }
-    if (kind === "habits" || kind === "plants" || kind === "chores" || kind === "kanban" || kind === "invoices") {
+    if (COUNT[kind]) {
       var late = kind === "invoices";
-      var hit = ok.filter(function (r) {
+      return ok.filter(function (r) {
         if (r.kind === "info") return false;
         if (late) return r.kind === "task" && YMD.test(r.due || "") && r.due < today;
         if (r.kind === "task") return due(r) <= today;
         return kind === "kanban" && r.kind === "event" && due(r) === today;
       });
+    }
+    // CARDS-2: tasks due today or late (oldest first), then events from
+    // today on (soonest first), then today's info lines.
+    if (NEXT[kind]) {
+      var tasks = ok.filter(function (r) { return r.kind === "task" && due(r) <= today; })
+        .sort(function (a, b) { return due(a) < due(b) ? -1 : due(a) > due(b) ? 1 : String(a.time || "") < String(b.time || "") ? -1 : 0; });
+      var evs = ok.filter(function (r) { return r.kind === "event" && YMD.test(r.due || "") && r.due >= today; })
+        .sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : String(a.time || "") < String(b.time || "") ? -1 : 0; });
+      var infos = ok.filter(function (r) { return r.kind === "info" && due(r) === today; });
+      return tasks.concat(evs, infos);
+    }
+    return [];
+  }
+  function agendaCard(kind, rows, today) {
+    if (!Array.isArray(rows) || !YMD.test(today || "")) return null;
+    var ok = rows.filter(function (r) { return r && typeof r === "object" && typeof r.title === "string" && r.title; });
+    function due(r) { return YMD.test(r.due || "") ? r.due : today; }
+    if (COUNT[kind]) {
+      var hit = agendaRows(kind, rows, today);
       return hit.length ? { n: hit.length, first: hit[0] } : null;
     }
     if (kind === "trip") {
@@ -90,16 +112,9 @@
       });
       return best ? { days: dayGap(today, best.due), row: best } : null;
     }
-    // CARDS-2: tasks due today or late (oldest first), then events from
-    // today on (soonest first), then today's info lines.
     //   → { n, first, days } (days from today to first's day, 0 = today)
     if (NEXT[kind]) {
-      var tasks = ok.filter(function (r) { return r.kind === "task" && due(r) <= today; })
-        .sort(function (a, b) { return due(a) < due(b) ? -1 : due(a) > due(b) ? 1 : String(a.time || "") < String(b.time || "") ? -1 : 0; });
-      var evs = ok.filter(function (r) { return r.kind === "event" && YMD.test(r.due || "") && r.due >= today; })
-        .sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : String(a.time || "") < String(b.time || "") ? -1 : 0; });
-      var infos = ok.filter(function (r) { return r.kind === "info" && due(r) === today; });
-      var all = tasks.concat(evs, infos);
+      var all = agendaRows(kind, rows, today);
       if (!all.length) return null;
       return { n: all.length, first: all[0], days: all[0].kind === "event" ? Math.max(0, dayGap(today, all[0].due)) : 0 };
     }
@@ -108,6 +123,35 @@
       return line ? { row: line } : null;
     }
     return null;
+  }
+
+  // WISH-1 (11): a birthday or an anniversary of today in Contacts →
+  // who to wish and how: { name, type, phone, email } | null. The row id
+  // is contacts/today.js "<contact>:<event index>:<day>". Mobile first.
+  function wishOf(data, row, today) {
+    if (!data || !Array.isArray(data.contacts) || !row || row.due !== today || !row.target || typeof row.target.contact !== "string") return null;
+    var m = /^(.+):(\d+):(\d{4}-\d{2}-\d{2})$/.exec(String(row.id || ""));
+    if (!m || m[1] !== row.target.contact) return null;
+    var gone = (Array.isArray(data.deleted) ? data.deleted : []).some(function (x) { return x && x.id === m[1]; });
+    var c = null;
+    if (!gone) data.contacts.forEach(function (x) { if (x && x.id === m[1]) c = x; });
+    var ev = c && Array.isArray(c.events) ? c.events[+m[2]] : null;
+    if (!ev || (ev.type !== "birthday" && ev.type !== "anniversary")) return null;
+    var str = function (v, n) { return typeof v === "string" ? v.trim().slice(0, n) : ""; };
+    var phones = (Array.isArray(c.phones) ? c.phones : []).filter(function (p) { return p && /\d{3}/.test(str(p.v, 40)); });
+    var mob = phones.filter(function (p) { return p.type === "mobile"; })[0] || phones[0];
+    var em = (Array.isArray(c.emails) ? c.emails : []).filter(function (e) { return e && /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(str(e.v, 120)); })[0];
+    var name = str(c.given, 60) || str(c.nickname, 60) || str(c.name, 60) || str(c.org, 60);
+    if (!mob && !em) return null;
+    return { name: name, type: ev.type, phone: mob ? str(mob.v, 40).replace(/[^\d+]/g, "") : "", email: em ? str(em.v, 120) : "" };
+  }
+  // The link for it: an SMS on a touch screen, else an e-mail (either
+  // when only one is known). body = the wish, already in the person's language.
+  function wishHref(w, body, subject, touch) {
+    if (!w) return "";
+    var sms = w.phone ? "sms:" + w.phone + "?body=" + encodeURIComponent(body) : "";
+    var mail = w.email ? "mailto:" + encodeURIComponent(w.email).replace(/%40/g, "@") + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body) : "";
+    return touch ? (sms || mail) : (mail || sms);
   }
 
   // STC-1: seconds → "1 h 5 min" with the Screen time strings.
@@ -250,6 +294,10 @@
   IC.cloud = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/><path d="M12 11v3M12 16.5v.01"/></svg>';
   var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1, feeds: 1 };
   var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1 };
+  // PEEK-AG (wave 2): the cards of other apps' Today rows open a list of
+  // those rows (never the personal ones, which show a count only).
+  var AG_PEEK = { habits: 1, plants: 1, chores: 1, kanban: 1, invoices: 1, bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1 };
+  Object.keys(AG_PEEK).forEach(function (k) { PEEKS[k] = 1; });
 
   // CLAUDE-CARD (Chris 2026-12-08 card «Κάρτα Claude χωρίς όρια»): what
   // Claude did through orOS Gate today, from the Gate's own lists:
@@ -494,6 +542,8 @@
         else api.host().open(app);
       };
     }
+    // PEEK-AG: a card's tap opens its list panel when it has one.
+    function peekOr(kind, fn) { return function () { if (!AG_PEEK[kind] || !api.peek || !api.peek(kind)) fn(); }; }
     function countCard(kind, now) {
       var c = cardOf(kind, now);
       if (!c) return null;
@@ -501,7 +551,7 @@
       var more = c.n > 1 ? t("sb.list.more").replace("{n}", c.n - 1) : "";
       var tip = (first ? t("sb.list.tip").replace("{t}", first).replace("{more}", more) : t("sb.invoices.tip").replace("{n}", c.n)) + " · " + appName(app);
       return { v: String(c.n), l: t("sb." + kind + (c.n === 1 ? ".one" : ".label")), cls: kind === "invoices" ? "sb-soon" : "",
-               tip: tip, go: opener(kind, c.n === 1 ? c.first : null) };
+               tip: tip, go: peekOr(kind, opener(kind, c.n === 1 ? c.first : null)) };
     }
     // CARDS-2: the next thing: when (an event ahead) or how many, then what.
     function nextCard(kind, now) {
@@ -518,7 +568,7 @@
       var title = c.first.title.slice(0, 80);
       return { v: when || (c.n > 1 ? String(c.n) : title), l: when || c.n > 1 ? title : "", cls: (when ? "" : "sb-txt") + (c.first.kind === "task" && due0(c.first) < ymdOf(new Date(now)) ? " sb-soon" : ""),
                u: 0, tip: title + (c.first.text ? " · " + String(c.first.text).slice(0, 80) : "") + (when ? " · " + when : "") + (more ? " · " + more : "") + " · " + appName(app),
-               go: opener(kind, c.n === 1 || when ? c.first : null) };
+               go: peekOr(kind, opener(kind, c.n === 1 || when ? c.first : null)) };
     }
     function due0(r) { return /^\d{4}-\d{2}-\d{2}$/.test(r.due || "") ? r.due : "9999"; }
     function lineCard(kind, now) {
@@ -920,6 +970,65 @@
         return true;
       }
     };
+    // PEEK-AG (wave 2): a card of other apps' Today rows opens the rows it
+    // stands for (at most 6): a tap opens one, `Done` hands a task to its
+    // app (orosToday.done: the app ticks it with its own code, as from
+    // Today), and a birthday of today offers `Send wishes` (WISH-1).
+    function agWhen(r, today) {
+      if (!YMD.test(r.due || "")) return r.time || "";
+      var d = dayGap(today, r.due);
+      if (d < 0) return t("sb.ag.late");
+      var w = d === 0 ? (r.time || t("sb.ag.today")) : d === 1 ? t("sb.trip.tomorrow") : t("sb.trip.in").replace("{n}", d);
+      return d > 0 && r.time ? w + " " + r.time : w;
+    }
+    function touchy() { return !!call(function () { return root.matchMedia("(pointer: coarse)").matches; }); }
+    function sendWish(w) {
+      var body = t(w.type === "birthday" ? "sb.wish.bday" : "sb.wish.anniv");
+      body = w.name ? body.replace("{name}", w.name) : body.replace(/,?\s*\{name\}/, "");
+      var subject = t(w.type === "birthday" ? "sb.wish.bdayS" : "sb.wish.annivS");
+      var md = null;
+      try { md = JSON.parse(localStorage.getItem("oros-mail-data") || "null"); } catch (e) {}
+      var touch = touchy();
+      // orOS Mail with an account: write there (as Contacts does), unless
+      // a touch screen with a phone number, where a text message fits.
+      if (w.email && md && Array.isArray(md.accounts) && md.accounts.length && !(touch && w.phone) && typeof root.__orosOpenAt === "function" && !appLocked("mail")) {
+        call(function () { root.__orosOpenAt("mail", { compose: { to: w.email, subject: subject, body: body } }); });
+        return;
+      }
+      var href = wishHref(w, body, subject, touch);
+      if (href && typeof root.__orosExtOpen === "function") call(function () { root.__orosExtOpen(href); });
+    }
+    function agendaFill(kind, p, kit) {
+      var app = AGENDA[kind][0], c = ag[app];
+      if (!c || !c.rows || appLocked(app)) return false;
+      var today = ymdOf(new Date()), rows = agendaRows(kind, c.rows, today);
+      if (!rows.length) return false;
+      var H = root.orosToday, cd = null;
+      if (kind === "bday") { try { cd = JSON.parse(localStorage.getItem("oros-contacts-data") || "null"); } catch (e) {} }
+      p.appendChild(kit.el("div", "pk-sec", t("sb.k." + kind)));
+      rows.slice(0, 6).forEach(function (r) {
+        var row = kit.el("div", "pk-row pk-st");
+        var go = kit.pbtn("pk-lnk", null, function () { kit.close(); opener(kind, r)(); }, r.title);
+        go.appendChild(kit.el("span", "pk-w", r.title));
+        var when = agWhen(r, today);
+        if (when) go.appendChild(kit.el("span", "pk-t" + (when === t("sb.ag.late") ? " pk-late" : ""), when));
+        row.appendChild(go);
+        if (r.done && H && typeof H.done === "function" && r.kind === "task") {
+          row.appendChild(kit.pbtn("pk-act", t("sb.ag.done"), function () {
+            kit.close();
+            call(function () { H.done(app, r.done); });
+            agendaStale();
+          }, t("sb.ag.doneL").replace("{t}", r.title)));
+        }
+        var w = cd ? wishOf(cd, r, today) : null;
+        if (w) row.appendChild(kit.pbtn("pk-act", t("sb.wish.send"), function () { kit.close(); sendWish(w); }, t("sb.wish.sendL").replace("{name}", w.name || r.title)));
+        p.appendChild(row);
+      });
+      if (rows.length > 6) p.appendChild(kit.el("div", "pk-empty", t("sb.list.more").replace("{n}", rows.length - 6).trim()));
+      p.appendChild(kit.pbtn("pk-open", t("pk.open").replace("{app}", appName(app) || app), function () { kit.open(app); }));
+      return true;
+    }
+    Object.keys(AG_PEEK).forEach(function (k) { FILL[k] = function (p, kit) { return agendaFill(k, p, kit); }; });
     // AI-BAL helpers
     function locNow() { return call(function () { return root.orosI18n.locale(api.host().lang ? api.host().lang() : "en"); }) || undefined; }
     function numText(x, L) { return call(function () { return x.toLocaleString(L); }) || String(x); }
@@ -1175,7 +1284,7 @@
     };
   }
 
-  var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, dayGap: dayGap,
+  var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, agendaRows: agendaRows, wishOf: wishOf, wishHref: wishHref, AG_PEEK: AG_PEEK, dayGap: dayGap,
               durOf: durOf, screenRows: screenRows, storageOf: storageOf, bytesOf: bytesOf, LOW_PCT: LOW_PCT,
               ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, weekDays: weekDays, alarmCard: alarmCard, alarmsAhead: alarmsAhead, billCard: billCard, cloudCard: cloudCard, feedsCard: feedsCard, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
   if (typeof module !== "undefined" && module.exports) module.exports = EXP;

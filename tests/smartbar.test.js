@@ -157,7 +157,7 @@ test("shell strings for every chip in EN, EL and DE", () => {
     "sb.bat.label", "sb.bat.charging", "sb.bat.low", "sb.bat.tip", "sb.play.tip",
     "sb.menu.title", "sb.menu.hide", "sb.menu.hidden", "sb.menu.zl", "sb.menu.zc", "sb.menu.zr", "sb.menu.earlier", "sb.menu.later", "sb.menu.remove", "sb.menu.settings",
     "sb.note.aiNear", "sb.note.aiOver", "sb.note.budNeg", "sb.note.budNegB", "sb.week.out", "sb.week.screen",
-    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.alarm.next", "sb.alarm.skip", "sb.alarm.off", "sb.alarm.skipL", "sb.alarm.offL", "sb.alarm.skipped", "sb.alarm.undo", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
+    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.alarm.next", "sb.alarm.skip", "sb.alarm.off", "sb.alarm.skipL", "sb.alarm.offL", "sb.alarm.skipped", "sb.alarm.undo", "sb.ag.late", "sb.ag.today", "sb.ag.done", "sb.ag.doneL", "sb.wish.send", "sb.wish.sendL", "sb.wish.bday", "sb.wish.anniv", "sb.wish.bdayS", "sb.wish.annivS", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
     "sb.cloud.held", "sb.cloud.fail", "sb.cloud.dirty", "sb.cloud.full", "sb.cloud.tip.held", "sb.cloud.tip.fail", "sb.cloud.tip.dirty", "sb.cloud.tip.full", "sb.cloud.mins", "sb.cloud.hrs", "sb.ag.baby", "sb.ag.health", "sb.ag.cycle", "sb.feeds.label", "sb.feeds.one", "sb.feeds.tip", "sb.feeds.newest"]);
   keys.forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
@@ -696,4 +696,39 @@ test("CARDS-2 feedsCard: unread of followed feeds, newest first, at most 5 shown
   const src = read("smartbar-apps.js");
   assert.match(src, /I\.databases\(\)\.then\(function \(list\) \{\n\s+if \(!\(list \|\| \[\]\)\.some\(function \(d\) \{ return d && d\.name === "oros-feeds"; \}\)\)/);
   assert.match(src, /req\.onupgradeneeded = function \(\) \{ try \{ req\.transaction\.abort\(\); \} catch \(e\) \{\} \};/);
+});
+
+// PEEK-AG + WISH-1 (wave 2): list panels for other apps' cards, birthday wishes.
+test("PEEK-AG agendaRows: the rows a card stands for, in its order", () => {
+  const T = "2026-12-08";
+  const rows = [{ title: "Water", kind: "task", due: T }, { title: "Old", kind: "task", due: "2026-12-01" }, { title: "Info", kind: "info" },
+    { title: "Ev", kind: "event", due: "2026-12-10" }, { title: "Past", kind: "event", due: "2026-12-07" }];
+  assert.deepStrictEqual(A.agendaRows("plants", rows, T).map((r) => r.title), ["Water", "Old"]);
+  assert.deepStrictEqual(A.agendaRows("crm", rows, T).map((r) => r.title), ["Old", "Water", "Ev", "Info"]);
+  assert.deepStrictEqual(A.agendaRows("invoices", rows, T).map((r) => r.title), ["Old"]);
+  assert.deepStrictEqual(A.agendaRows("meal", rows, T), []);
+  assert.deepStrictEqual(A.agendaRows("plants", null, T), []);
+  for (const k of ["baby", "health", "cycle", "trip", "meal", "timer"]) assert.ok(!A.AG_PEEK[k], k + " has no list panel");
+  assert.strictEqual(A.agendaCard("crm", rows, T).n, 4);
+});
+test("WISH-1 wishOf/wishHref: today's birthday of a live contact, mobile first, SMS on touch, else e-mail", () => {
+  const T = "2026-12-08";
+  const data = { contacts: [{ id: "c1", given: "Maria", phones: [{ v: "210 123 4567", type: "home" }, { v: "+30 69 1234 5678", type: "mobile" }],
+    emails: [{ v: "m@example.org" }], events: [{ type: "birthday", day: "12-08" }, { type: "custom", label: "x" }] },
+    { id: "c2", given: "Nobody", events: [{ type: "birthday" }] }, { id: "c3", given: "Gone", phones: [{ v: "6912345678" }], events: [{ type: "birthday" }] }],
+    deleted: [{ id: "c3", mtime: 1 }] };
+  const row = (id, due) => ({ id: id + ":" + due, due, target: { contact: id.split(":")[0] } });
+  const w = A.wishOf(data, row("c1:0", T), T);
+  assert.deepStrictEqual(w, { name: "Maria", type: "birthday", phone: "+306912345678", email: "m@example.org" });
+  assert.strictEqual(A.wishOf(data, row("c1:0", "2026-12-09"), T), null, "only on the day");
+  assert.strictEqual(A.wishOf(data, row("c1:1", T), T), null, "not a custom date");
+  assert.strictEqual(A.wishOf(data, row("c2:0", T), T), null, "no way to reach them");
+  assert.strictEqual(A.wishOf(data, row("c3:0", T), T), null, "a deleted contact");
+  assert.strictEqual(A.wishOf(data, { id: "c1:0:" + T, due: T, target: { contact: "c2" } }, T), null, "row and target agree");
+  assert.strictEqual(A.wishHref(w, "Hi & bye", "S", true), "sms:+306912345678?body=Hi%20%26%20bye");
+  assert.strictEqual(A.wishHref(w, "Hi", "S u", false), "mailto:m@example.org?subject=S%20u&body=Hi");
+  assert.strictEqual(A.wishHref({ phone: "", email: "a@b.cd" }, "x", "y", true), "mailto:a@b.cd?subject=y&body=x");
+  assert.strictEqual(A.wishHref(null, "x", "y", true), "");
+  const sh = fs.readFileSync(path.join(__dirname, "..", "shell.js"), "utf8");
+  assert.match(sh, /window\.__orosExtOpen = function \(href\) \{\s*href = String\(href \|\| ""\);\s*if \(!EXT_SCHEME\.test\(href\)/, "only tel/sms/mailto/geo leave the shell");
 });
