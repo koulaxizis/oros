@@ -322,3 +322,14 @@ test("W3: a Kanban board moves and its readers read it back", async () => {
   const st = br.idb.dbs.get("oros-appstore").get("kv").get("oros-kanban-data");
   assert.ok(JSON.parse(st).t.includes("Αλλαγή"));
 });
+
+test("W4: CRM joins the moved keys and its data moves", async () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "i18n.js"), "utf8");
+  assert.match(src, /"oros-crm-data": "crm"/);
+  const br = browser(), t = tab(br);
+  const crm = JSON.stringify({ deals: { d1: { title: "Συμφωνία", value: 100 } } });
+  br.ls.set("oros-crm-data", crm);
+  win(t); await settle(40);
+  assert.ok(!br.ls.has("oros-crm-data"));
+  assert.strictEqual(win(t).localStorage.getItem("oros-crm-data"), crm);
+});
