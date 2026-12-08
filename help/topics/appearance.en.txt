@@ -219,7 +219,7 @@ A small icon with the current temperature shows in the top bar from the start. T
 1. `Show the weather in the taskbar` shows or hides it on this device.
 2. The pin next to a city picks the city it shows. With no city pinned, it shows your first city.
 
-Tap or click the icon for the next seven days at a glance (each day's high and low, and the chance of rain from 10 %), with `Open Weather` at the end; before the first forecast has arrived it opens [Weather](app:weather) straight away. Inside Weather, it takes you back to the desktop.
+Tap or click the icon for the next hours and the next seven days at a glance: first whether rain is likely within the hour (from 50 %), then the next eight hours (temperature and chance of rain; swipe for more), then each day's high and low and the chance of rain from 10 %, with `Open Weather` at the end; before the first forecast has arrived it opens [Weather](app:weather) straight away. Inside Weather, it takes you back to the desktop.
 
 When you are offline, or the reading is more than 3 hours old, the icon shows a crossed-out cloud and no temperature. orOS never shows a temperature it doesn't have. Weather data comes from Open-Meteo (see [Privacy](help:t/privacy)).
 

@@ -120,7 +120,8 @@ test("shell wiring: loaded after widgets.js, attached outside a single app, fit 
   // chip text goes in through textContent only; innerHTML is for the fixed icons
   // PEEK-1: the peek panels add the shell's own weather icons (wxIconFor / wxDayIcon, static SVG)
   assert.deepStrictEqual(src.match(/innerHTML = [^;]+;/g), ["innerHTML = icon(kind);", "innerHTML = IC.more;", "innerHTML = icon(k);",
-    'innerHTML = w.icon || "";', 'innerHTML = d.icon || "";', "innerHTML = ic;"]);
+    'innerHTML = w.icon || "";', 'innerHTML = x.icon || "";', 'innerHTML = d.icon || "";', "innerHTML = ic;"]);
+  assert.match(sh, /hours: wxHourlyRows\(c && c\.hourly\)\.map\(function \(r\) \{ return \{ t: r\.t\.slice\(11, 16\), icon: wxDayIcon\(r\.code\)/, "RAIN-1: the hours' icons are the shell's own");
   assert.match(src, /function cb\(cls, ic, label, fn\)/);           // NOWPLAY-1: ic is one of IC_PREV / IC_PLAY / IC_PAUSE / IC_NEXT
   assert.match(sh, /icon: wxDayIcon\(r\.code\)/);
   assert.match(src, /if \(strict\(\)\) return null;/);                  // till sales; the Budget card hides in smartbar-apps.js (BUD-CARD)
@@ -157,7 +158,7 @@ test("shell strings for every chip in EN, EL and DE", () => {
     "sb.bat.label", "sb.bat.charging", "sb.bat.low", "sb.bat.tip", "sb.play.tip",
     "sb.menu.title", "sb.menu.hide", "sb.menu.hidden", "sb.menu.zl", "sb.menu.zc", "sb.menu.zr", "sb.menu.earlier", "sb.menu.later", "sb.menu.remove", "sb.menu.settings",
     "sb.note.aiNear", "sb.note.aiOver", "sb.note.budNeg", "sb.note.budNegB", "sb.week.out", "sb.week.screen",
-    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.alarm.next", "sb.alarm.skip", "sb.alarm.off", "sb.alarm.skipL", "sb.alarm.offL", "sb.alarm.skipped", "sb.alarm.undo", "sb.room.title", "sb.room.most", "sb.room.pet", "sb.room.manage", "sb.mail.read", "sb.mail.readL", "sb.mail.archive", "sb.mail.archiveL", "sb.water.today", "sb.water.add", "sb.week.water", "sb.ag.late", "sb.ag.today", "sb.ag.done", "sb.ag.doneL", "sb.wish.send", "sb.wish.sendL", "sb.wish.bday", "sb.wish.anniv", "sb.wish.bdayS", "sb.wish.annivS", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
+    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.alarm.next", "sb.alarm.skip", "sb.alarm.off", "sb.alarm.skipL", "sb.alarm.offL", "sb.alarm.skipped", "sb.alarm.undo", "pk.rainHour", "pk.dryHour", "sb.room.title", "sb.room.most", "sb.room.pet", "sb.room.manage", "sb.mail.read", "sb.mail.readL", "sb.mail.archive", "sb.mail.archiveL", "sb.water.today", "sb.water.add", "sb.week.water", "sb.ag.late", "sb.ag.today", "sb.ag.done", "sb.ag.doneL", "sb.wish.send", "sb.wish.sendL", "sb.wish.bday", "sb.wish.anniv", "sb.wish.bdayS", "sb.wish.annivS", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
     "sb.cloud.held", "sb.cloud.fail", "sb.cloud.dirty", "sb.cloud.full", "sb.cloud.tip.held", "sb.cloud.tip.fail", "sb.cloud.tip.dirty", "sb.cloud.tip.full", "sb.cloud.mins", "sb.cloud.hrs", "sb.ag.baby", "sb.ag.health", "sb.ag.cycle", "sb.feeds.label", "sb.feeds.one", "sb.feeds.tip", "sb.feeds.newest"]);
   keys.forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
@@ -772,4 +773,19 @@ test("ROOM-SB roomRows: the apps taking most of the shared space, from Device In
   const body = src.slice(src.indexOf("    FILL.storage = function"), src.indexOf("    // PEEK-AG (wave 2): a card of other apps"));
   assert.doesNotMatch(body, /orosRoomCheck\(|freeCaches|localStorage\.setItem|removeItem/, "the panel only measures");
   assert.match(body, /root\.__orosOpenAt\("settings", \{ section: "device" \}\)/);
+});
+
+test("RAIN-1 wxHourlyOf / wxHourlyRows: the next 12 hours from this hour on", () => {
+  const sh = fs.readFileSync(path.join(__dirname, "..", "shell.js"), "utf8");
+  const src = sh.slice(sh.indexOf("  function wxHourlyOf(hl, nowMs) {"), sh.indexOf("  // The weather peek panel (smartbar.js peek"));
+  const fns = new Function(src + "; return { of: wxHourlyOf, rows: wxHourlyRows };")();
+  const now = new Date(2026, 11, 8, 14, 35).getTime();
+  const time = [], temp = [], pop = [], code = [];
+  for (let h = 10; h < 40; h++) { const d = new Date(2026, 11, 8, h); time.push(d.getFullYear() + "-12-" + String(d.getDate()).padStart(2, "0") + "T" + String(d.getHours()).padStart(2, "0") + ":00"); temp.push(h); pop.push(h % 2 ? 60 : null); code.push(61); }
+  const out = fns.of({ time, temperature_2m: temp, precipitation_probability: pop, weathercode: code }, now);
+  assert.strictEqual(out.length, 12);
+  assert.deepStrictEqual(out[0], { t: "2026-12-08T14:00", temp: 14, pop: null, code: 61 });
+  assert.strictEqual(out[1].pop, 60);
+  assert.deepStrictEqual(fns.of(null, now), []);
+  assert.deepStrictEqual(fns.rows([{ t: "2026-12-08T13:00" }, { t: "2026-12-08T14:00" }, { t: "bad" }, null], now).map((r) => r.t), ["2026-12-08T14:00"]);
 });

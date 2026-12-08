@@ -1557,6 +1557,8 @@ orosPack("de", "shell", {
  "pk.today": "Heute",
  "pk.open": "{app} öffnen",
  "pk.rain": "{n}% Regenwahrscheinlichkeit",
+ "pk.rainHour": "Regen in der nächsten Stunde wahrscheinlich ({n}%)",
+ "pk.dryHour": "In der nächsten Stunde kein Regen erwartet",
  "pk.none": "Heute sonst nichts.",
  "sb.event.tip": "{t}, {h} · {app}",
  "sb.focus.work": "Fokus",

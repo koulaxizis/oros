@@ -402,6 +402,11 @@
     "  border-radius: 10px; font-variant-numeric: tabular-nums; }",
     ".pk-day + .pk-day { border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }",
     ".pk-day svg { width: 22px; height: 22px; color: var(--accent); }",
+    ".pk-hours { display: flex; gap: 4px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }",
+    ".pk-hr { flex: 1 0 40px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; }",
+    ".pk-hr small { font-size: 11px; color: var(--text-dim); }",
+    ".pk-hr svg { width: 20px; height: 20px; color: var(--accent); }",
+    ".pk-rainsoon { color: var(--accent); font-weight: 700; }",
     ".pk-day .pk-pop { color: var(--text-dim); font-size: 12px; text-align: right; }",
     ".pk-day .pk-d { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
     ".pk-nav { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 4px; font-weight: 700; }",
@@ -734,6 +739,28 @@
     tx.appendChild(el("small", null, w.place || ""));
     h.appendChild(tx);
     p.appendChild(h);
+    // RAIN-1 (wave 2, 23): rain in the next hour, then the next hours.
+    var hrs = Array.isArray(w.hours) ? w.hours : [];
+    var soon = hrs.slice(0, 2).reduce(function (m, x) { return typeof x.pop === "number" && x.pop > m ? x.pop : m; }, -1);
+    if (hrs.length) {
+      p.appendChild(el("div", "pk-empty" + (soon >= 50 ? " pk-rainsoon" : ""), soon >= 50 ? t("pk.rainHour").replace("{n}", Math.round(soon)) : soon >= 0 ? t("pk.dryHour") : ""));
+      var strip = el("div", "pk-hours");
+      strip.setAttribute("role", "list");
+      hrs.slice(0, 8).forEach(function (x) {
+        var c = el("div", "pk-hr");
+        c.setAttribute("role", "listitem");
+        c.appendChild(el("small", null, x.t));
+        var hi = el("span");
+        hi.innerHTML = x.icon || "";                    // static icon
+        hi.setAttribute("aria-hidden", "true");
+        c.appendChild(hi);
+        c.appendChild(el("b", null, typeof x.temp === "number" ? Math.round(x.temp) + "°" : "–"));
+        c.appendChild(el("small", "pk-pop", typeof x.pop === "number" && x.pop >= 10 ? Math.round(x.pop) + "%" : ""));
+        c.setAttribute("aria-label", x.t + ": " + (typeof x.temp === "number" ? Math.round(x.temp) + "°" : "") + (typeof x.pop === "number" && x.pop >= 10 ? ", " + t("pk.rain").replace("{n}", Math.round(x.pop)) : ""));
+        strip.appendChild(c);
+      });
+      p.appendChild(strip);
+    }
     var today = ymdOf(new Date());
     w.days.forEach(function (d) {
       var dt = new Date(+d.date.slice(0, 4), +d.date.slice(5, 7) - 1, +d.date.slice(8, 10));

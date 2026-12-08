@@ -12752,6 +12752,29 @@
                min: col("temperature_2m_min", i), pop: col("precipitation_probability_max", i) };
     }));
   }
+  // RAIN-1 (smart bar wave 2, 23): the next 12 hours of the same answer
+  // (timezone=auto: the place's local "YYYY-MM-DDTHH:MM"), kept with the
+  // daily rows; the hour now and later only. [{ t, temp, pop, code }]
+  function wxHourlyOf(hl, nowMs) {
+    if (!hl || !Array.isArray(hl.time)) return [];
+    var col = function (k, i) { var v = Array.isArray(hl[k]) ? hl[k][i] : null; return typeof v === "number" && isFinite(v) ? v : null; };
+    var d = new Date(nowMs || Date.now()), pad2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    var cut = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":00";
+    var out = [];
+    for (var i = 0; i < hl.time.length && out.length < 12; i++) {
+      var tm = hl.time[i];
+      if (typeof tm !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(tm) || tm < cut) continue;
+      out.push({ t: tm, temp: col("temperature_2m", i), pop: col("precipitation_probability", i), code: col("weathercode", i) || 0 });
+    }
+    return out;
+  }
+  function wxHourlyRows(rows, nowMs) {
+    var d = new Date(nowMs || Date.now()), pad2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    var cut = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":00";
+    return (Array.isArray(rows) ? rows : []).filter(function (r) {
+      return r && typeof r.t === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(r.t) && r.t >= cut;
+    }).slice(0, 12);
+  }
   // The weather peek panel (smartbar.js peek "weather"): the chip's place
   // and now, plus the days from today on, each with the shell's own icon.
   // null = nothing to show (offline, stale, no days kept yet).
@@ -12764,7 +12787,9 @@
     var days = wxDailyRows(c && c.daily).filter(function (r) { return r.date >= today; });
     if (!days.length) return null;
     return { temp: w.temp, icon: w.icon, place: w.place, at: w.at,
-             days: days.map(function (r) { return { date: r.date, icon: wxDayIcon(r.code), max: r.max, min: r.min, pop: r.pop }; }) };
+             days: days.map(function (r) { return { date: r.date, icon: wxDayIcon(r.code), max: r.max, min: r.min, pop: r.pop }; }),
+             // RAIN-1: the next hours (an hour's icon: night codes show the day one)
+             hours: wxHourlyRows(c && c.hourly).map(function (r) { return { t: r.t.slice(11, 16), icon: wxDayIcon(r.code), temp: r.temp, pop: r.pop, code: r.code }; }) };
   }
   // Day icons for the forecast (never the moon).
   function wxDayIcon(code) {
@@ -12808,7 +12833,12 @@
         code: p.current.code,
         lat:  w.lat,
         lon:  w.lon,
-        daily: wxDailyRows(p.daily)          // PEEK-1: the app's rows, cleaned
+        daily: wxDailyRows(p.daily),         // PEEK-1: the app's rows, cleaned
+        // RAIN-1: the app's hours ({ time, temp, pop, code }), the next 12
+        hourly: wxHourlyRows((Array.isArray(p.hourly) ? p.hourly : []).map(function (h) {
+          var n = function (v) { return typeof v === "number" && isFinite(v) ? v : null; };
+          return h && typeof h === "object" ? { t: typeof h.time === "string" ? h.time.slice(0, 16) : "", temp: n(h.temp), pop: n(h.pop), code: n(h.code) || 0 } : null;
+        }))
       }));
       return true;
     } catch (e) { return false; }
@@ -12888,7 +12918,8 @@
             code: d.current_weather.weathercode,
             lat:  w.lat,
             lon:  w.lon,
-            daily: wxDailyOf(d.daily)          // PEEK-1: the 7-day panel
+            daily: wxDailyOf(d.daily),         // PEEK-1: the 7-day panel
+            hourly: wxHourlyOf(d.hourly)       // RAIN-1: the next 12 hours
           }));
           // Success is the only path that buys the 30-min throttle.
           localStorage.setItem(WX_LAST_KEY, String(Date.now()));

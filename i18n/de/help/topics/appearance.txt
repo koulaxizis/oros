@@ -211,7 +211,7 @@ Ein kleines Symbol mit der aktuellen Temperatur steht von Anfang an in der obere
 1. `Wetter in der Taskleiste anzeigen` zeigt oder versteckt es auf diesem Gerät.
 2. Die Nadel neben einer Stadt wählt die Stadt, die es zeigt. Ist keine Stadt angeheftet, zeigt es deine erste Stadt.
 
-Tippe oder klicke auf das Symbol, um die nächsten sieben Tage auf einen Blick zu sehen (Höchst- und Tiefstwert jedes Tages und die Regenwahrscheinlichkeit ab 10 %), mit `Wetter öffnen` am Ende; bevor die erste Vorhersage da ist, öffnet es [Wetter](app:weather) sofort. In Wetter bringt es dich zurück zum Desktop.
+Tippe oder klicke auf das Symbol, um die nächsten Stunden und die nächsten sieben Tage auf einen Blick zu sehen: zuerst, ob in der nächsten Stunde Regen wahrscheinlich ist (ab 50 %), dann die nächsten acht Stunden (Temperatur und Regenwahrscheinlichkeit; wische für mehr), dann Höchst- und Tiefstwert jedes Tages und die Regenwahrscheinlichkeit ab 10 %, mit `Wetter öffnen` am Ende; bevor die erste Vorhersage da ist, öffnet es [Wetter](app:weather) sofort. In Wetter bringt es dich zurück zum Desktop.
 
 Bist du offline oder ist der Wert älter als 3 Stunden, zeigt das Symbol eine durchgestrichene Wolke und keine Temperatur. orOS zeigt nie eine Temperatur, die es nicht hat. Die Wetterdaten kommen von Open-Meteo (siehe [Datenschutz](help:t/privacy)).
 
