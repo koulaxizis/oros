@@ -3,6 +3,12 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.10.00
+- **One book, one set in Layout.** Documents named after the same book, such as "My book · Body" and "My book · Cover", are now one set with every part of the book: body, cover, spread and e-book. The set is named after the book, the body is its main document, and each card in it shows its part. The pencil on a set's head gives it another name.
+- **Layout's home scrolls on a computer.** The cards no longer squeeze into the window: every document and set can be reached by scrolling.
+- **Books from many documents.** Claude can combine documents into one book, use any document as an e-book's cover or back cover (read again at every export), and make a wider alternate layout that keeps every frame's size. Inside a folder, the `⋯` next to its path renames or removes the folder, and the documents of one folder are one set.
+- **You confirm what Claude reorganises.** When Claude, through orOS Gate, asks to rename, move, put into a set, name a set or delete Layout documents, this device shows a card with each document and its change. Nothing changes without your yes, and a deleted document goes to the Trash of Files.
+
 ## Version 10.09.00
 - **Studio and REAPER work on the same song.** A song opened from a REAPER project in orOS Drive stays linked to it: Save to REAPER (Ctrl+S) writes only your changes back into the .rpp, so REAPER opens it with everything else as it was. While the project is open in REAPER or on another device, Studio says who has it and does not write into it, unless you take it over. If both changed it, your version is kept beside it as a copy and nothing is lost. Studio's help has two scripts for REAPER: one gathers the media and freezes the tracks Studio cannot play, the other tells Studio when REAPER has the project open. Studio also says whether the project and its media fit in your cloud.
 - **NULL JSFX effects from REAPER keep every setting.** Studio now reads and writes their settings by name, with NULL JSFX's own parameter map, instead of by order.
