@@ -257,6 +257,11 @@
     return out.slice(0, max || 8);
   }
 
+  // MAIL-ACT icons (fixed markup): an open envelope, an archive box.
+  var MAIL_IC = {
+    read: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-6 9 6v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 9l9 6 9-6"/></svg>',
+    archive: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>'
+  };
   // Icons: fixed markup, never data.
   var IC = {
     habits: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l4 4L20 5"/><path d="M4 20h16"/></svg>',
@@ -922,13 +927,22 @@
           box.textContent = "";
           var rows = mailRows(accts, heads, tab, 8);
           rows.forEach(function (r) {
-            var b = kit.pbtn("pk-row pk-msg" + (r.seen ? "" : " pk-unread"), null, function () {
-              kit.close();
-              call(function () { root.__orosOpenAt("mail", { acct: r.acct, folder: "INBOX", uid: r.uid }); });
-            }, (r.who ? r.who + ": " : "") + (r.subj || t("sb.mail.nosubj")));
+            // MAIL-ACT (wave 2, 27): Read and Archive hand the message to
+            // Mail ({ act }), which does it with its own code and Undo.
+            var line = kit.el("div", "pk-row pk-mrow"), what = (r.who ? r.who + ": " : "") + (r.subj || t("sb.mail.nosubj"));
+            var mail = function (act) { return function () { kit.close(); call(function () { root.__orosOpenAt("mail", act ? { acct: r.acct, folder: "INBOX", uid: r.uid, act: act } : { acct: r.acct, folder: "INBOX", uid: r.uid }); }); }; };
+            var b = kit.pbtn("pk-lnk pk-msg" + (r.seen ? "" : " pk-unread"), null, mail(""), what);
             b.appendChild(kit.el("span", "pk-who", r.who || "—"));
             b.appendChild(kit.el("span", "pk-w", r.subj || t("sb.mail.nosubj")));
-            box.appendChild(b);
+            line.appendChild(b);
+            var ib = function (ic, k, act) {             // icon buttons: the subject keeps the room on a phone
+              var x = kit.pbtn("pk-act pk-ic", null, mail(act), t(k + "L").replace("{m}", what));
+              x.title = t(k); x.innerHTML = ic;          // static icon
+              line.appendChild(x);
+            };
+            if (!r.seen) ib(MAIL_IC.read, "sb.mail.read", "read");
+            ib(MAIL_IC.archive, "sb.mail.archive", "archive");
+            box.appendChild(line);
           });
           if (!rows.length) box.appendChild(kit.el("div", "pk-empty", t(tab === "starred" ? "sb.mail.nostar" : "sb.mail.none")));
         });

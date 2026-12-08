@@ -6308,6 +6308,8 @@
   //    when the message is in its cached list, the message. Unknown
   //    account → no-op (returns false).
   //  - the Today summary: { acct, folder } (no uid) opens that folder.
+  //  - the smart bar's Mail panel: { acct, folder, uid, act: "read" |
+  //    "archive" } marks it read or archives it (MAIL-ACT).
   //  - other apps (Reader, Invoices…): { compose:{ to?, subject?, body?,
   //    attach? } } opens a prefilled draft, plain text, with the files
   //    (handedFiles); the person presses Send.
@@ -6351,8 +6353,15 @@
     // No uid (the Today summary's unread line): just that folder.
     if (target.uid === undefined) { openFolder(target.acct, target.folder); return true; }
     if (typeof target.uid !== "number") return false;
+    // MAIL-ACT (smart bar wave 2): { act: "read" | "archive" } does that
+    // to the message with Mail's own code (the usual toast and Undo of
+    // an archive) instead of opening it.
+    var act = target.act === "read" || target.act === "archive" ? target.act : "";
     openFolder(target.acct, target.folder).then(function () {
-      if (cur && cur.acct === target.acct && cur.folder === target.folder && findMsg(target.uid)) openMessage(target.uid);
+      if (!(cur && cur.acct === target.acct && cur.folder === target.folder && findMsg(target.uid))) return;
+      if (act === "read") setFlags([target.uid], "read");
+      else if (act === "archive") moveMsgs([target.uid], "archive");
+      else openMessage(target.uid);
     });
     return true;
   }
