@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.05.00
+- **Studio opens REAPER projects without losing anything.** A .rpp file opens in Studio as before, and saving it now writes back only what you changed in Studio: everything Studio does not know (plugin states, REAPER settings, routing) stays exactly as REAPER wrote it. Tools that only Studio has stay off for such a project, so the file stays a REAPER project.
+- **Export as FLAC.** Studio's Export now offers FLAC, in 16 or 24 bit, next to WAV, MP3 and Opus: lossless and about half the size of a WAV. Claude's export step through orOS Gate can ask for FLAC too.
+
 ## Version 10.04.00
 - **Claude can delete Timesheet entries.** Through orOS Gate (and in the Assistant) a time entry can now be deleted, one or several at once, for example a duplicate. You confirm with Delete on your device, it waits if orOS is closed, and Undo brings it back. An entry that is on an invoice is not deleted until its invoice is taken off it.
 - **Gate works with orOS in the tray.** When orOS runs only in the tray, Claude's calls now go to the tray first and are done at once, instead of waiting for a window that is not on screen. A change's result also says which device and orOS version did it.
