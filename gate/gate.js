@@ -6122,7 +6122,15 @@
   // long as its size and time stay the same), so each part does not read
   // and hash the whole file again. pv 2 tells the relay this orOS sends parts.
   var PIPE_BIG = 2 * 1073741824, PIPE_PART = 16 * 1048576, PIPE_CHUNK = 256 * 1024, PIPE_KEEP = 10 * 60000;
-  var pipeKept = null, pipeKeptT = 0;
+  var pipeKept = null, pipeKeptT = 0, PIPE_BURST = 4 * 256 * 1024;
+  // GATE-PIPE-BG: a next turn that a hidden window does not throttle
+  // (MessageChannel; a timer only where there is none)
+  function pipeTick() {
+    if (typeof MessageChannel !== "function") return function (fn) { setTimeout(fn, 20); };
+    var ch = new MessageChannel(), q = null;
+    ch.port1.onmessage = function () { var f = q; q = null; if (f) f(); };
+    return function (fn) { q = fn; ch.port2.postMessage(0); };
+  }
   function pipeKeep(f) {
     pipeKept = f;
     clearTimeout(pipeKeptT);
@@ -6189,14 +6197,22 @@
         from = a.off; n = a.off + a.len;
       }
       var head = new TextEncoder().encode(rid), off = from;
+      // GATE-PIPE-BG (inbox glarolykoi-20261208-1 L4: downloads over ~1.3 MB
+      // were cut off): an orOS window that is not on screen gets its timers
+      // throttled (setTimeout once a second, then once a minute), so the
+      // relay's 20 s idle stop ended the download. Frames now go out in
+      // bursts while the socket's buffer is low, and the next turn comes
+      // through a MessageChannel, which background throttling leaves alone.
+      var tick = pipeTick();
       (function next() {
         if (sock.readyState !== 1) return;
+        while (off < n && sock.bufferedAmount <= PIPE_BURST) {
+          var part = f.bytes.subarray(off, Math.min(n, off + PIPE_CHUNK)), buf = new Uint8Array(16 + part.length);
+          buf.set(head, 0); buf.set(part, 16); off += part.length;
+          try { sock.send(buf); } catch (e) { return; }
+        }
         if (off >= n) { try { sock.send(JSON.stringify({ r: rid, ok: true, end: 1, s: n - from })); } catch (e) {} return; }
-        if (sock.bufferedAmount > 4 * PIPE_CHUNK) { setTimeout(next, 40); return; }
-        var part = f.bytes.subarray(off, Math.min(n, off + PIPE_CHUNK)), buf = new Uint8Array(16 + part.length);
-        buf.set(head, 0); buf.set(part, 16); off += part.length;
-        try { sock.send(buf); } catch (e) { return; }
-        setTimeout(next, 0);
+        tick(next);
       })();
     }, function () { fail("The file could not be read on this device."); });
   }

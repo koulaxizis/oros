@@ -297,5 +297,28 @@ test("W2: Notes move the same way, next to Bookmarks", async () => {
   const w2 = win(t2);
   assert.strictEqual(w2.localStorage.getItem("oros-notes-data"), '{"pages":{"p1":{"title":"Σημείωση"}}}');
   assert.strictEqual(w2.localStorage.getItem(KEY), '{"items":["kept"]}', "W1 data stays");
-  assert.deepStrictEqual(JSON.parse(br.ls.get("oros-appstore")).keys.sort(), [KEY, "oros-notes-data"].sort());
+  const keys = JSON.parse(br.ls.get("oros-appstore")).keys;
+  assert.ok(keys.includes(KEY) && keys.includes("oros-notes-data"));
+});
+
+test("W3: Kanban joins the moved keys", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "i18n.js"), "utf8");
+  assert.match(src, /"oros-kanban-data": "kanban"/);
+});
+
+test("W3: a Kanban board moves and its readers read it back", async () => {
+  const br = browser(), t = tab(br);
+  const board = JSON.stringify({ boards: { b1: { name: "Εργασίες" } }, cards: { c1: { title: "Κάρτα", due: "2026-12-09" } } });
+  br.ls.set("oros-kanban-data", board);
+  const w = win(t);
+  assert.strictEqual(w.stops, 1);
+  await settle(40);
+  assert.ok(!br.ls.has("oros-kanban-data"));
+  const top = win(t), frame = win(t, top);
+  assert.strictEqual(frame.localStorage.getItem("oros-kanban-data"), board);
+  frame.localStorage.setItem("oros-kanban-data", board.replace("Κάρτα", "Αλλαγή"));
+  assert.ok(top.events.some((e) => e.key === "oros-kanban-data"));
+  await top.__orosAS.flushed(); await settle();
+  const st = br.idb.dbs.get("oros-appstore").get("kv").get("oros-kanban-data");
+  assert.ok(JSON.parse(st).t.includes("Αλλαγή"));
 });

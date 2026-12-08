@@ -800,6 +800,12 @@
       "set.wipe": "Delete all conversations", "set.wipeQ": "Delete every conversation on this device? This cannot be undone.",
       "set.keepOffQ": "Stop keeping conversations and delete the ones on this device?",
       "set.usage": "Used this month", "set.usageRow": "{name}: {i} in · {o} out (tokens)", "set.usageNone": "Nothing yet",
+      "set.usageEst": "about {usd} (estimate from Claude's list prices)",
+      "set.balKey": "{name} says: {used} of this key's {of} limit used ({at})",
+      "set.balCred": "{name} says: {used} of {of} credits used ({at})",
+      "set.balMonth": "{name} says: {used} spent this month ({at})",
+      "set.cap": "Monthly budget in US dollars (optional)", "set.capNone": "no budget",
+      "set.capHint": "The smart bar's AI card then shows what Claude cost this month against it, such as $4.10/$20. An estimate from list prices, counted on this device; your bill at the service is what counts. Nothing is stopped.",
       "del.title": "Delete conversation", "del.q": "Delete “{title}”?",
       "toast.saved": "Saved", "toast.keyRemoved": "Key removed", "toast.storage": "Not saved: storage is full",
       "toast.deleted": "Deleted", "toast.lock": "Unlock orOS sync to use the keys from your other devices",
@@ -1654,6 +1660,12 @@
       "set.wipe": "Διαγραφή όλων των συζητήσεων", "set.wipeQ": "Να διαγραφούν όλες οι συζητήσεις σε αυτή τη συσκευή; Δεν αναιρείται.",
       "set.keepOffQ": "Να μην κρατιούνται πια οι συζητήσεις και να διαγραφούν όσες υπάρχουν σε αυτή τη συσκευή;",
       "set.usage": "Χρήση αυτόν τον μήνα", "set.usageRow": "{name}: {i} εισερχόμενα · {o} εξερχόμενα (tokens)", "set.usageNone": "Τίποτα ακόμη",
+      "set.usageEst": "περίπου {usd} (εκτίμηση από τον τιμοκατάλογο του Claude)",
+      "set.balKey": "Το {name} λέει: {used} από το όριο {of} αυτού του κλειδιού ({at})",
+      "set.balCred": "Το {name} λέει: {used} από {of} μονάδες ({at})",
+      "set.balMonth": "Το {name} λέει: {used} αυτόν τον μήνα ({at})",
+      "set.cap": "Μηνιαίο όριο σε δολάρια ΗΠΑ (προαιρετικό)", "set.capNone": "χωρίς όριο",
+      "set.capHint": "Η κάρτα AI της έξυπνης μπάρας δείχνει τότε πόσο κόστισε ο Claude αυτόν τον μήνα απέναντί του, π.χ. $4,10/$20. Είναι εκτίμηση από τον τιμοκατάλογο, μετρημένη σε αυτή τη συσκευή· ισχύει ο λογαριασμός της υπηρεσίας. Δεν σταματά τίποτα.",
       "del.title": "Διαγραφή συζήτησης", "del.q": "Να διαγραφεί η «{title}»;",
       "toast.saved": "Αποθηκεύτηκε", "toast.keyRemoved": "Το κλειδί αφαιρέθηκε", "toast.storage": "Δεν αποθηκεύτηκε: ο χώρος είναι γεμάτος",
       "toast.deleted": "Διαγράφηκε", "toast.lock": "Ξεκλείδωσε το sync του orOS για να χρησιμοποιηθούν τα κλειδιά από τις άλλες συσκευές σου",
@@ -1830,6 +1842,12 @@
     var m = /^https?:\/\/([^\/?#:]+)/i.exec(String(url || ""));
     return m ? m[1] : String(url || "");
   }
+  // AI-BAL: US dollars, as the services count them: $0.0042 · $1.84 · $12.40
+  function fmtUsd(n) {
+    var v = Number(n) || 0;
+    try { return v.toLocaleString(loc(), { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", minimumFractionDigits: 2, maximumFractionDigits: v > 0 && v < 0.01 ? 4 : 2 }); }
+    catch (e) { return "$" + v.toFixed(2); }
+  }
   function fmtNum(n) {
     try { return Number(n || 0).toLocaleString(loc()); }
     catch (e) { return String(n || 0); }
@@ -1858,7 +1876,7 @@
 
   // ---------- 2. Data + prefs ----------
   var data = C.emptyData();
-  var prefs = { open: "", keep: 1, usage: {}, srch: {}, sealOk: {}, gone: {}, clr: {}, voice: "" };
+  var prefs = { open: "", keep: 1, usage: {}, srch: {}, sealOk: {}, gone: {}, clr: {}, voice: "", bal: {}, cap: 0 };
 
   function load() {
     try {
@@ -1889,6 +1907,8 @@
         prefs.keep = p.keep === 0 ? 0 : 1;
         if (p.usage && typeof p.usage === "object") prefs.usage = p.usage;
         if (p.srch && typeof p.srch === "object") prefs.srch = p.srch;   // AI-USE: searches of a free quota
+        if (p.bal && typeof p.bal === "object") prefs.bal = p.bal;       // AI-BAL: what a service says is left
+        if (typeof p.cap === "number" && isFinite(p.cap) && p.cap > 0) prefs.cap = Math.min(p.cap, 1e6);   // AI-BAL: own monthly budget, US $
         if (p.sealOk && typeof p.sealOk === "object") prefs.sealOk = p.sealOk;
         prefs.gone = C.normGone(p.gone, Date.now());
         if (p.clr && typeof p.clr === "object") prefs.clr = p.clr;
@@ -1899,7 +1919,9 @@
   function savePrefs() {
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
   }
-  function addUsage(pid, u) {
+  // AI-BAL: with the model, Claude's answers also add an estimate in US
+  // dollars (usd; nx = some answers had no known price).
+  function addUsage(pid, u, model) {
     if (!u || (!u.i && !u.o)) return;
     var mk = C.monthKey(Date.now());
     var month = prefs.usage[mk] || (prefs.usage[mk] = {});
@@ -1907,6 +1929,12 @@
     row.i += u.i || 0;
     row.o += u.o || 0;
     if (u.ws) row.ws = (row.ws || 0) + u.ws;
+    var P = C.PROVIDERS[pid];
+    if (P && P.kind === "anthropic" && !P.local) {
+      var usd = C.estCost(model, u);
+      if (usd === null) row.nx = 1;
+      else row.usd = Math.round(((row.usd || 0) + usd) * 1e6) / 1e6;
+    }
     Object.keys(prefs.usage).sort().slice(0, -3).forEach(function (k) { delete prefs.usage[k]; });
     savePrefs();
   }
@@ -1914,6 +1942,30 @@
   // AI-USE (smart bar card): searches made through a service with a free
   // monthly quota (Tavily: 1,000), counted on this device by month,
   // the last 3 months kept. A number only, never the query.
+  // AI-BAL: OpenRouter tells what is left on the key (or the account),
+  // asked after an answer, at most once a minute; numbers only, kept on
+  // this device for the smart bar's AI card. Nothing is sent but the key.
+  var balAt = {};
+  function refreshBal(pid) {
+    var P = C.PROVIDERS[pid];
+    if (!P || !P.bal || Date.now() - (balAt[pid] || 0) < 60000) return;
+    balAt[pid] = Date.now();
+    loadKey(pid).then(function (k) {
+      if (!k || !k.key || provConf(pid).sys) return null;
+      var get = function (path) {
+        return fetch(P.base + path, { headers: { Authorization: "Bearer " + k.key }, credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer" })
+          .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j && j.data; }).catch(function () { return null; });
+      };
+      return Promise.all([get("/key"), get("/credits")]).then(function (r) {
+        var b = C.orBalance(r[0], r[1]);
+        if (!b) return;
+        b.at = Date.now();
+        prefs.bal[pid] = b;
+        savePrefs();
+      });
+    }).catch(function () {});
+  }
+
   function addSearch(src) {
     if (src !== "tavily") return;
     var mk = C.monthKey(Date.now());
@@ -3829,7 +3881,8 @@
         busy.live = before + txt;
         scheduleLive();
       }).then(function (res) {
-        addUsage(pid, res.usage);
+        addUsage(pid, res.usage, turnModel(pid) || modelOf(pid));
+        refreshBal(pid);
         if (ro && res.usage) rtCtx.tok += (res.usage.i || 0) + (res.usage.o || 0);
         var m = { r: "asst", prov: pid, model: turnModel(pid) || modelOf(pid), text: res.text, raw: res.raw };
         if (res.tools.length) m.tools = res.tools;
@@ -11895,8 +11948,36 @@
     if (!rows.length) secV.appendChild(el("p", "dlg-hint", t("set.usageNone")));
     rows.forEach(function (pid) {
       secV.appendChild(el("p", "dlg-hint", t("set.usageRow", { name: provName(pid), i: fmtNum(month[pid].i), o: fmtNum(month[pid].o) }) +
-        (month[pid].ws ? " · " + t("set.usageWeb", { n: fmtNum(month[pid].ws) }) : "")));
+        (month[pid].ws ? " · " + t("set.usageWeb", { n: fmtNum(month[pid].ws) }) : "") +
+        (month[pid].usd > 0 ? " · " + t("set.usageEst", { usd: fmtUsd(month[pid].usd) }) : "")));
     });
+    // AI-BAL: what a service itself says (OpenRouter), as of its last answer
+    Object.keys(prefs.bal || {}).forEach(function (pid) {
+      var b = prefs.bal[pid];
+      if (!b || !C.PROVIDERS[pid] || typeof b.used !== "number") return;
+      var when = new Date(b.at || 0).toLocaleString(loc(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      secV.appendChild(el("p", "dlg-hint", b.of > 0
+        ? t(b.per === "key" ? "set.balKey" : "set.balCred", { name: provName(pid), used: fmtUsd(b.used), of: fmtUsd(b.of), at: when })
+        : t("set.balMonth", { name: provName(pid), used: fmtUsd(b.used), at: when })));
+    });
+    // AI-BAL: an own monthly budget, for the smart bar's AI card (this device)
+    label(secV, "as-cap", t("set.cap"));
+    var capIn = el("input", "dlg-input small");
+    capIn.id = "as-cap";
+    capIn.type = "number";
+    capIn.min = "0";
+    capIn.step = "1";
+    capIn.inputMode = "decimal";
+    capIn.placeholder = t("set.capNone");
+    capIn.value = prefs.cap > 0 ? String(prefs.cap) : "";
+    capIn.addEventListener("change", function () {
+      var v = Number(String(capIn.value).replace(",", "."));
+      prefs.cap = isFinite(v) && v > 0 ? Math.min(Math.round(v * 100) / 100, 1e6) : 0;
+      capIn.value = prefs.cap ? String(prefs.cap) : "";
+      savePrefs();
+    });
+    secV.appendChild(capIn);
+    secV.appendChild(el("p", "dlg-hint", t("set.capHint")));
 
     var acts = el("div", "dlg-actions");
     acts.appendChild(button(t("btn.close"), "primary", function () { dlg.close(); }));

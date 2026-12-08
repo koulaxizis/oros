@@ -3,6 +3,19 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.11.01
+- **More room on this device, part three.** Kanban boards now keep their data in the browser's database too, next to Bookmarks and Notes, so the small storage that every orOS app shares has more room. Nothing changes in how you use Kanban, and nothing is lost: the data moves by itself the first time you open orOS.
+
+## Version 10.11.00
+- **The AI card shows money.** The smart bar's AI card shows what OpenRouter says is used of your key or credits, such as $3.20/$10, or Claude's estimated cost against an optional monthly budget you set in the Assistant, such as ≈$4.10/$20. A tap opens the details.
+- **A Claude card.** While Claude can read your orOS through orOS Gate, a smart bar card shows the approvals waiting for your yes and what Claude did today, with a button to claude.ai's usage page.
+- **The money card shows your balance.** The smart bar's money card now shows your accounts' balance with this month's income and expenses. A tap shows income, expenses, net, last month and each account, and opens the list of those entries in Budget.
+- **Budget finds the entries.** The Income, Expenses and Balance tiles at the top of Budget open that month's entries straight away.
+
+## Version 10.10.01
+- **Claude can bring you bigger files.** A file Claude uploads to you through orOS Gate can now be up to 512 MB on your device too (before, the device still stopped at 25 MB).
+- **Downloads no longer stop with orOS in the background.** When Claude downloads a file from your open orOS and the window is hidden or in the tray, the download no longer stops after about 1.3 MB.
+
 ## Version 10.10.00
 - **One book, one set in Layout.** Documents named after the same book, such as "My book · Body" and "My book · Cover", are now one set with every part of the book: body, cover, spread and e-book. The set is named after the book, the body is its main document, and each card in it shows its part. The pencil on a set's head gives it another name.
 - **Layout's home scrolls on a computer.** The cards no longer squeeze into the window: every document and set can be reached by scrolling.
