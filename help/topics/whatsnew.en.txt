@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.10.01
+- **Claude can bring you bigger files.** A file Claude uploads to you through orOS Gate can now be up to 512 MB on your device too (before, the device still stopped at 25 MB).
+- **Downloads no longer stop with orOS in the background.** When Claude downloads a file from your open orOS and the window is hidden or in the tray, the download no longer stops after about 1.3 MB.
+
 ## Version 10.10.00
 - **One book, one set in Layout.** Documents named after the same book, such as "My book · Body" and "My book · Cover", are now one set with every part of the book: body, cover, spread and e-book. The set is named after the book, the body is its main document, and each card in it shows its part. The pencil on a set's head gives it another name.
 - **Layout's home scrolls on a computer.** The cards no longer squeeze into the window: every document and set can be reached by scrolling.
