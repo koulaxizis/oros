@@ -856,6 +856,42 @@
     p.appendChild(pbtn("pk-open", t("pk.open").replace("{app}", appName("water") || "Water"), function () { openApp("water"); }));
     return true;
   }
+  // TICK-1 (wave 2, 24): the tasks of the Tasks card (late and today, from
+  // the Today summary) in a panel; `Done` hands one to its app as Today's
+  // own tick does (orosToday.done: the app ticks it, Undo there). Never
+  // under Sensitive work, never a row of an app kept out of search.
+  function taskRows() {
+    var res = todayCache, g = res && res.groups;
+    if (!g || strict()) return [];
+    var hidden = {};
+    (res.apps || []).forEach(function (a) { if (a && a.sensitive) hidden[a.id] = 1; });
+    return (g.overdue || []).map(function (r) { return { r: r, late: true }; })
+      .concat((g.today || []).map(function (r) { return { r: r, late: false }; }))
+      .filter(function (x) { return x.r && x.r.kind === "task" && typeof x.r.title === "string" && !hidden[x.r.app]; });
+  }
+  function fillTasks(p) {
+    var list = taskRows(), H = root.orosToday;
+    if (!list.length || !H) return false;
+    p.appendChild(el("div", "pk-sec", t("sb.k.tasks")));
+    list.slice(0, 8).forEach(function (x) {
+      var r = x.r, row = el("div", "pk-row pk-st");
+      var go = pbtn("pk-lnk", null, function () { closePeek(); call(function () { H.open(r.app, r.target); }); }, r.title);
+      go.appendChild(el("span", "pk-w", r.title));
+      var when = x.late ? t("sb.ag.late") : (r.time || "");
+      if (when) go.appendChild(el("span", "pk-t" + (x.late ? " pk-late" : ""), when));
+      row.appendChild(go);
+      if (r.done && typeof H.done === "function") row.appendChild(pbtn("pk-act", t("sb.ag.done"), function () {
+        closePeek();
+        call(function () { H.done(r.app, r.done); });
+        todayAt = 0;
+      }, t("sb.ag.doneL").replace("{t}", r.title)));
+      p.appendChild(row);
+    });
+    var n = taskCount(todayCache.groups);
+    if (n > Math.min(8, list.length)) p.appendChild(el("div", "pk-empty", t("sb.list.more").replace("{n}", n - Math.min(8, list.length)).trim()));
+    p.appendChild(pbtn("pk-open", t("pk.open").replace("{app}", appName("today") || "Today"), function () { openApp("today"); }));
+    return true;
+  }
   function fillMedia(p) {
     var list = call(function () { return host.media(); }) || [];
     var m = null;
@@ -892,6 +928,8 @@
       fillMenu(peekEl);
     } else if (peekKind === "media") {
       if (!fillMedia(peekEl)) { closePeek(); return; }
+    } else if (peekKind === "tasks") {
+      if (!fillTasks(peekEl)) { closePeek(); return; }
     } else if (peekKind === "water") {
       if (!fillWater(peekEl)) { closePeek(); return; }
     } else if (peekKind === "weather") {
@@ -910,7 +948,8 @@
   var peekKit = { el: el, pbtn: function (cls, text, fn, label) { return pbtn(cls, text, fn, label); },
                   close: function () { closePeek(); }, open: function (id) { openApp(id); } };
   function peek(kind, from) {
-    if (!host || (kind !== "weather" && kind !== "event" && kind !== "media" && kind !== "water" && !APP_PEEK[kind]) || locked()) return false;
+    if (!host || (kind !== "weather" && kind !== "event" && kind !== "media" && kind !== "water" && kind !== "tasks" && !APP_PEEK[kind]) || locked()) return false;
+    if (kind === "tasks" && !taskRows().length) return false;
     if (kind === "water" && (!waterNow() || appLockedHere("water"))) return false;
     if (APP_PEEK[kind] && !(apps && call(function () { return apps.canPeek(kind); }))) return false;
     if (peekEl && peekKind === kind) { closePeek(true); return true; }
@@ -929,7 +968,7 @@
     peekEl.id = "sb-peek";
     peekEl.setAttribute("role", "dialog");
     peekEl.setAttribute("aria-label", kind === "weather" ? (appName("weather") || "Weather") : kind === "media" ? t("sb.k.playing") :
-      APP_PEEK[kind] ? t("sb.k." + kind) : kind === "water" ? (appName("water") || "Water") : (appName("calendar") || "Calendar"));
+      APP_PEEK[kind] ? t("sb.k." + kind) : kind === "water" ? (appName("water") || "Water") : kind === "tasks" ? t("sb.k.tasks") : (appName("calendar") || "Calendar"));
     doc.body.appendChild(peekEl);
     placeUp(peekEl, peekFrom);
     if (peekFrom) peekFrom.setAttribute("aria-expanded", "true");
@@ -1172,7 +1211,7 @@
       var n = taskCount(g);
       if (!n) return null;
       return { v: String(n), l: t(n === 1 ? "sb.tasks.one" : "sb.tasks.n"),
-               tip: t("sb.tasks.tip").replace("{n}", n).replace("{app}", appName("today")), go: function () { host.open("today"); } };
+               tip: t("sb.tasks.tip").replace("{n}", n).replace("{app}", appName("today")), go: function () { if (!peek("tasks", chips.tasks && chips.tasks.btn)) host.open("today"); } };
     },
     // CONT-1 W2: the newest item of another device (shell orosContinueUi:
     // never the sensitive apps, nothing under Sensitive work), 2 h.

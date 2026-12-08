@@ -741,3 +741,13 @@ test("DRINK-1 the Water card opens its panel; +1 glass goes through Water's own 
   assert.match(src, /kind === "water" && \(!waterNow\(\) \|\| appLockedHere\("water"\)\)\) return false;/);
   assert.match(src, /go: function \(\) \{ if \(!peek\("water", chips\.water && chips\.water\.btn\)\) host\.open\("water"\); \}/);
 });
+
+test("TICK-1 the Tasks card's panel: late and today's tasks, Done through orosToday.done, never under Sensitive work", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "smartbar.js"), "utf8");
+  const body = src.slice(src.indexOf("  function taskRows() {"), src.indexOf("  function fillMedia(p) {"));
+  assert.match(body, /if \(!g \|\| strict\(\)\) return \[\];/);
+  assert.match(body, /a\.sensitive\) hidden\[a\.id\] = 1/);
+  assert.match(body, /H\.done\(r\.app, r\.done\)/);
+  assert.doesNotMatch(body, /localStorage\.setItem/);
+  assert.match(src, /if \(kind === "tasks" && !taskRows\(\)\.length\) return false;/);
+});
