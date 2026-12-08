@@ -370,7 +370,8 @@ test("GATE-PIPE device: same checks as files_link, the version must match, binar
   assert.match(g, /CF\.reach\(path, CF\.cleanFolders\(foldersEff\(\)\)\)/);
   assert.match(g, /if \(typeof a\.v !== "string" \|\| f\.v !== a\.v\) return fail\("The file changed after the link was made; make a new link\."\);/);
   assert.match(g, /if \(sock\.bufferedAmount > 4 \* PIPE_CHUNK\) \{ setTimeout\(next, 40\); return; \}/);
-  assert.match(g, /q\.n !== "__flink" && q\.n !== "__fpre"\) ranAdd/);
+  assert.match(g, /var meta = q\.n === "__tools" \|\| q\.n === "__flink" \|\| q\.n === "__fpre";/);   // GATE-TRAY2: meta calls are not kept as run
+  assert.match(g, /if \(res && res\.ok && !meta\) \{ ranAdd\(q\.q\)/);
   const r = read("relay/gate.js");
   assert.match(r, /if \(typeof msg !== "string"\) \{\s+\/\/ GATE-PIPE/);
   assert.match(r, /if \(this\.pipes && this\.pipes\.has\(o\.r\)\) \{ this\.pipeEnd\(ws, o\); return; \}/);

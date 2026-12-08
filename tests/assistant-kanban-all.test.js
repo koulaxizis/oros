@@ -170,7 +170,7 @@ test("KB-DEL: several cards of one board deleted in a row on the same data, Undo
 
 test("KB-DEL wiring: refs take delete for Kanban only, with a delete card in EN/EL/DE", () => {
   const a = fs.readFileSync(path.join(ROOT, "assistant/assistant.js"), "utf8");
-  assert.match(a, /var MANY_DEL_APPS = \{ kanban: 1, todo: 1, calendar: 1, notes: 1, bookmarks: 1, contacts: 1 \};/);   // AS-MANYDEL widened it
+  assert.match(a, /var MANY_DEL_APPS = \{ kanban: 1, todo: 1, calendar: 1, notes: 1, bookmarks: 1, contacts: 1, timesheet: 1 \};/);   // AS-MANYDEL widened it
   assert.match(a, /if \(del && !MANY_DEL_APPS\[app\.id\]\) return/);
   assert.match(a, /if \(mv && !MANY_MOVE_APPS\[app\.id\]\) return/);   // AS-MOVE: more apps move many
   assert.match(a, /askChange\(app\.name, \{ many: many, del: del \}, act\)/);

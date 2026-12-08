@@ -28,7 +28,9 @@
 //   messages(acct, folder, max?)
 //                           -> Promise<null | { acct, folder, uidv, at,
 //                              msgs: [{ uid, mid, subj, from: {name, addr},
-//                              date, seen, cached, html, text }] }>
+//                              date, seen, cached, html, text, to, cc
+//                              (counts), att (has files), atts (their
+//                              names, cached bodies only), irt }] }>
 //                              newest first; null = no such account or
 //                              folder cache on this device
 //   open(acct, folder, uid) -> the shell deep link target for Mail
@@ -113,7 +115,10 @@
       var text = typeof p.text === "string" ? p.text : "";
       if (html.length > MAX_HTML) html = html.slice(0, MAX_HTML);
       if (text.length > MAX_TEXT) text = text.slice(0, MAX_TEXT);
-      return { html: html, text: text };
+      // MAIL-GATE: the names of the attached files (never their content)
+      var atts = (Array.isArray(p.attachments) ? p.attachments : []).filter(function (a) { return a && !a.inline; })
+        .slice(0, 50).map(function (a) { return String(a.name || "").slice(0, 200); });
+      return { html: html, text: text, atts: atts };
     } catch (e) { return null; }
   }
   // heads record + { bodyKey: raw } → the messages() answer
@@ -134,7 +139,11 @@
           from: { name: typeof from.name === "string" ? from.name : "", addr: typeof from.addr === "string" ? from.addr : "" },
           date: typeof m.date === "number" && isFinite(m.date) && m.date > 0 ? m.date : 0,
           seen: Array.isArray(m.flags) && m.flags.indexOf("\\Seen") >= 0,
-          cached: !!b, html: b ? b.html : "", text: b ? b.text : ""
+          cached: !!b, html: b ? b.html : "", text: b ? b.text : "",
+          // MAIL-GATE (orOS Gate's mail_list): counts and flags only
+          to: Array.isArray(m.to) ? m.to.length : 0, cc: Array.isArray(m.cc) ? m.cc.length : 0,
+          att: !!m.att, atts: b && Array.isArray(b.atts) ? b.atts : [],
+          irt: typeof m.irt === "string" ? m.irt.slice(0, 300) : ""
         };
       })
     };

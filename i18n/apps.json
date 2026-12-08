@@ -1247,6 +1247,7 @@
    "app": "water",
    "files": [
     "water/core.js",
+    "water/search.js",
     "water/water.js"
    ]
   },
@@ -1321,6 +1322,7 @@
    "app": "zen",
    "files": [
     "zen/core.js",
+    "zen/search.js",
     "zen/zen.js"
    ]
   }

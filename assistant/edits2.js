@@ -358,6 +358,7 @@
     if (!isObj(target) || typeof target.entry !== "string") return bad("Only a Timesheet entry (a time worked) can be changed here.");
     var h = isObj(d) ? tsLive(d, target.entry) : null;
     if (!h) return bad("That entry is no longer in Timesheet.");
+    if (ch.action === "delete") return timesheetDelete(d, h, now);
     var e = only(ch, ["title", "date", "start", "end", "project", "billed", "invoice", "event"], "A Timesheet entry");
     if (e) return e;
     var s = ch.set, x = clone(h.x), before = tsView(d, h.x);
@@ -412,7 +413,36 @@
     return { ok: true, title: before.title || before.date, before: before, after: after, del: false,
              undo: { t: "set", app: "timesheet", prev: clone(h.x), next: clone(byId(d.entries, x.id).x) } };
   }
-  var timesheetUndo = recUndo(function (d) { return d.entries; }, function (d) { return core("timesheet").mergeTimesheet(d, d); });
+  // TS-DEL (Gate gap glarolykoi-20261207-tsdel, Chris 2026-12-07): an
+  // entry deleted as Timesheet's own Delete (timesheet.js deleteEntry):
+  // a tombstone { id, m, del: 1 } with a newer stamp. An entry on an
+  // invoice (iv) is refused: the invoice's link is cleared first
+  // (update invoice: ""), so a billed hour never vanishes from under
+  // its invoice. Undo puts the entry back with a newer stamp still
+  // (it wins over the tombstone everywhere), only while the tombstone
+  // is the one written here.
+  function timesheetDelete(d, h, now) {
+    var C = core("timesheet");
+    if (h.x.iv) return bad("That entry is billed on an invoice. Clear its invoice first (update with invoice \"\"), then delete it; nothing was deleted.");
+    var before = tsView(d, h.x), tomb = { id: h.x.id, m: stampAfter(now, h.x.m), del: 1 };
+    d.entries[h.i] = tomb;
+    adopt(d, C.mergeTimesheet(d, d));
+    return { ok: true, title: before.title || before.date, before: before, after: null, del: true,
+             undo: { t: "del", app: "timesheet", prev: clone(h.x), next: clone(tomb) } };
+  }
+  var tsSetUndo = recUndo(function (d) { return d.entries; }, function (d) { return core("timesheet").mergeTimesheet(d, d); });
+  function timesheetUndo(d, u, now) {
+    if (u.t !== "del") return tsSetUndo(d, u, now);
+    if (!isObj(u.prev) || !isObj(u.next) || typeof u.prev.id !== "string") return bad("bad undo");
+    var h = byId(d.entries, u.prev.id);
+    if (h && !h.x.del) return bad("The entry is back already.");
+    if (h && !same(h.x, u.next)) return bad("It changed since; nothing was undone.");
+    var x = clone(u.prev);
+    x.m = stampAfter(now, Math.max(u.next.m || 0, h ? h.x.m || 0 : 0));
+    if (h) d.entries[h.i] = x; else d.entries.push(x);
+    adopt(d, core("timesheet").mergeTimesheet(d, d));
+    return { ok: true };
+  }
 
   // ---------- 3. Invoices: a payment (invoices/core.js) ----------
   // "Paid" = a payment row { id, doc, date, amt, how, note, m } as the

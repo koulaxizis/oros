@@ -23,6 +23,359 @@
 // Versioning: orOS-wide version lives ONLY in shell.js.
 // ============================================================
 
+// App data out of localStorage (SY-IDB, wave W1, 2026-12-07; Bible
+// Part II "SY-IDB"). All orOS apps share one localStorage of 5,242,880
+// characters per origin (R30); Chris's PC was at 97%. The data of the
+// apps in MOVED lives in IndexedDB "oros-appstore" (store "kv", key =
+// the old localStorage key, value { id, t }) instead. Every reader keeps
+// calling localStorage.getItem/setItem/removeItem: this window's
+// Storage methods are wrapped for the moved keys only, so the apps, the
+// sync engine, the Gate and the Assistant need no change.
+//   - Reads are synchronous: the top window holds the texts in memory;
+//     an app frame of the same origin uses the top's memory. The tab's
+//     sessionStorage keeps a packed copy ("oros-as:<key>", the same
+//     LZW as the sync mailbox) so a reload reads it at once.
+//   - A tab whose sessionStorage has no copy yet (a new tab, a new
+//     window, a single app on its own) stops loading the page, reads
+//     IndexedDB, keeps the copy and loads again (once per tab).
+//   - Writes go to memory and the tab copy at once and to IndexedDB
+//     right after; other tabs are told (BroadcastChannel) and fire a
+//     "storage" event in their windows, as localStorage did.
+//   - The move: a key still in localStorage goes to IndexedDB and is
+//     removed from localStorage only after IndexedDB took it. A key
+//     found in localStorage after the move (an older orOS wrote it)
+//     is never written over the moved data: it waits in the sync
+//     engine's import list (oros-import-carry, SY-IMP) and the app's
+//     own merge joins it when the app opens.
+//   - localStorage "oros-appstore" = { id, keys }: a record of another
+//     id counts for nothing, so whatever clears this device's orOS keys
+//     (a factory reset, which also deletes the database) also drops it.
+//   - Without IndexedDB, BroadcastChannel or sessionStorage, nothing
+//     changes: localStorage as before.
+(function (root) {
+  "use strict";
+  var MOVED = { "oros-bookmarks-data": "bookmarks" };   // key -> sync slice name
+  var MARK = "oros-appstore", DB = "oros-appstore", SS = "oros-as:", SS_AT = "oros-as:@", SS_TRY = "oros-as:try";
+  var PACKED = "\u0001Z1";
+  var w = root, ls, ss, proto;
+  try { ls = w.localStorage; ss = w.sessionStorage; proto = w.Storage && w.Storage.prototype; } catch (e) { return; }
+  if (!ls || !ss || !proto || w.__orosAS) return;
+  var IDB = null;
+  try { IDB = w.indexedDB || null; } catch (e) { IDB = null; }
+  if (!IDB || typeof w.BroadcastChannel !== "function") return;
+
+  // ---- LZW pack (the sync mailbox's format, sync.js SY-Z) ----
+  function lzPack(s) {
+    s = String(s);
+    var n = s.length, single = new Map(), trie = new Map(), size = 3;
+    var out = [], chunk = [], buf = 0, nb = 0;
+    function put(v, wd) {
+      buf = buf * Math.pow(2, wd) + v;
+      nb += wd;
+      while (nb >= 15) {
+        nb -= 15;
+        var m = Math.pow(2, nb), ch = Math.floor(buf / m);
+        buf -= ch * m;
+        chunk.push(ch + 32);
+        if (chunk.length === 8192) { out.push(String.fromCharCode.apply(null, chunk)); chunk = []; }
+      }
+    }
+    function width() { return 32 - Math.clz32(size - 1); }
+    var i = 0, prev = -1;
+    while (i < n) {
+      var c = s.charCodeAt(i), code = single.get(c), k;
+      if (code === undefined) {
+        var wd = width();
+        if (c < 256) { put(0, wd); put(c, 8); } else { put(1, wd); put(c, 16); }
+        i++;
+        if (prev >= 0) { k = prev * 65536 + c; if (!trie.has(k)) trie.set(k, size); size++; }
+        single.set(c, size); code = size++;
+      } else {
+        i++;
+        while (i < n) {
+          var nx = trie.get(code * 65536 + s.charCodeAt(i));
+          if (nx === undefined) break;
+          code = nx; i++;
+        }
+        put(code, width());
+        if (prev >= 0) { k = prev * 65536 + c; if (!trie.has(k)) trie.set(k, size); size++; }
+      }
+      prev = code;
+    }
+    put(2, width());
+    if (nb > 0) chunk.push(buf * Math.pow(2, 15 - nb) + 32);
+    out.push(String.fromCharCode.apply(null, chunk));
+    return out.join("");
+  }
+  function lzUnpack(z) {
+    z = String(z);
+    var pos = 0, buf = 0, nb = 0, dict = [null, null, null], parts = [], prev = null;
+    function get(wd) {
+      var v = 0;
+      while (wd-- > 0) {
+        if (nb === 0) {
+          if (pos >= z.length) throw new Error("lz-short");
+          buf = z.charCodeAt(pos++) - 32;
+          if (buf < 0 || buf > 32767) throw new Error("lz-char");
+          nb = 15;
+        }
+        nb--;
+        v = (v << 1) | ((buf >>> nb) & 1);
+      }
+      return v;
+    }
+    for (;;) {
+      var code = get(32 - Math.clz32(dict.length - 1)), str;
+      if (code === 2) break;
+      if (code < 2) {
+        str = String.fromCharCode(get(code === 0 ? 8 : 16));
+        if (prev !== null) dict.push(prev + str);
+        dict.push(str);
+      } else {
+        str = dict[code];
+        if (str === undefined || str === null) throw new Error("lz-code");
+        if (prev !== null) dict.push(prev + str.charAt(0));
+      }
+      parts.push(str);
+      prev = str;
+    }
+    return parts.join("");
+  }
+
+  var oGet = proto.getItem, oSet = proto.setItem, oRemove = proto.removeItem;
+  function lsGet(k) { try { return oGet.call(ls, k); } catch (e) { return null; } }
+  function readMark() {
+    try { var m = JSON.parse(lsGet(MARK) || "null"); return m && typeof m.id === "string" && Array.isArray(m.keys) ? m : null; } catch (e) { return null; }
+  }
+  function newId() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+
+  // ---- the store this window uses (the top's, when it has one) ----
+  var top = null;
+  try { if (w.top && w.top !== w && w.top.__orosAS && w.top.location.origin === w.location.origin) top = w.top.__orosAS; } catch (e) { top = null; }
+  var store = top || makeStore();
+  if (!store) return;                                 // stopped for the move, or off
+  try { Object.defineProperty(w, "__orosAS", { value: store, configurable: true }); } catch (e) { return; }
+
+  function makeStore() {
+    if (lsGet("oros-reset-db") === "1") return null;  // a factory reset finishes first (shell.js stage 2)
+    var mark = readMark(), keys = Object.keys(MOVED);
+    var waiting = keys.filter(function (k) { return lsGet(k) !== null; });
+    var at = null;
+    try { at = JSON.parse(ss.getItem(SS_AT) || "null"); } catch (e) { at = null; }
+    var have = !!(mark && at && at.id === mark.id);
+    // All moved and nothing new in localStorage: no IndexedDB yet (a
+    // first start, or a device without these apps' data): start here.
+    if (!mark && !waiting.length) {
+      mark = { id: newId(), keys: keys };
+      try { oSet.call(ls, MARK, JSON.stringify(mark)); ss.setItem(SS_AT, JSON.stringify({ id: mark.id })); } catch (e) { return null; }
+      have = true;
+    }
+    var allKnown = mark && keys.every(function (k) { return mark.keys.indexOf(k) !== -1; });
+    if (have && allKnown && !waiting.length) return liveStore(mark);
+    // The tab has no copy, a key is new, or an older orOS wrote one:
+    // read IndexedDB first, then load again (once per tab and minute).
+    var tried = 0;
+    try { tried = +ss.getItem(SS_TRY) || 0; } catch (e) {}
+    if (Date.now() - tried < 60000) return null;      // the last try failed: localStorage as before
+    try { ss.setItem(SS_TRY, String(Date.now())); } catch (e) { return null; }
+    try { if (typeof w.stop === "function") w.stop(); } catch (e) {}
+    try { w.document.documentElement.style.visibility = "hidden"; } catch (e) {}
+    bootstrap(mark, keys).then(function () {
+      try { ss.removeItem(SS_TRY); } catch (e) {}
+    }, function () {}).then(function () { w.location.reload(); });
+    return null;
+  }
+
+  function openDb() {
+    return new Promise(function (ok, no) {
+      var r;
+      try { r = IDB.open(DB, 1); } catch (e) { no(e); return; }
+      r.onupgradeneeded = function () { try { r.result.createObjectStore("kv"); } catch (e) {} };
+      r.onsuccess = function () { ok(r.result); };
+      r.onerror = function () { no(r.error || new Error("idb")); };
+      r.onblocked = function () { no(new Error("idb blocked")); };
+    });
+  }
+  function getAll(db, keys) {
+    return new Promise(function (ok, no) {
+      var out = {}, st;
+      try { var tx = db.transaction("kv", "readonly"); st = tx.objectStore("kv"); tx.oncomplete = function () { ok(out); }; tx.onerror = tx.onabort = function () { no(tx.error || new Error("idb")); }; }
+      catch (e) { no(e); return; }
+      keys.forEach(function (k) { var g = st.get(k); g.onsuccess = function () { out[k] = g.result; }; });
+    });
+  }
+  function putAll(db, recs) {
+    return new Promise(function (ok, no) {
+      try {
+        var tx = db.transaction("kv", "readwrite"), st = tx.objectStore("kv");
+        Object.keys(recs).forEach(function (k) { st.put(recs[k], k); });
+        tx.oncomplete = function () { ok(); };
+        tx.onerror = tx.onabort = function () { no(tx.error || new Error("idb")); };
+      } catch (e) { no(e); }
+    });
+  }
+  // An older orOS wrote a moved key: its data waits for the app's merge.
+  function toImport(k, text) {
+    var name = MOVED[k], data;
+    try { data = JSON.parse(text); } catch (e) { return false; }
+    if (!data || typeof data !== "object") return true;   // nothing to keep
+    var imp = {};
+    try { imp = JSON.parse(lsGet("oros-import-carry") || "{}") || {}; } catch (e) { imp = {}; }
+    if (!Array.isArray(imp[name])) imp[name] = [];
+    imp[name].push(data);
+    try { oSet.call(ls, "oros-import-carry", JSON.stringify(imp)); return true; } catch (e) { return false; }
+  }
+  function bootstrap(mark, keys) {
+    var id = mark ? mark.id : newId();
+    return openDb().then(function (db) {
+      return getAll(db, keys).then(function (got) {
+        var put = {}, gone = [], copy = {};
+        keys.forEach(function (k) {
+          var rec = got[k], mine = rec && rec.id === id && typeof rec.t === "string" ? rec.t : null;
+          var old = lsGet(k);
+          if (old !== null) {
+            if (mine === null) { mine = old; put[k] = { id: id, t: old }; gone.push(k); }
+            else if (old === mine || toImport(k, old)) gone.push(k);     // never over the moved data
+          }
+          copy[k] = mine;
+        });
+        return (Object.keys(put).length ? putAll(db, put) : Promise.resolve()).then(function () {
+          try { db.close(); } catch (e) {}
+          oSet.call(ls, MARK, JSON.stringify({ id: id, keys: keys }));
+          gone.forEach(function (k) { try { oRemove.call(ls, k); } catch (e) {} });
+          keys.forEach(function (k) { if (!ssKeep(k, copy[k])) throw new Error("the tab copy does not fit"); });
+          ss.setItem(SS_AT, JSON.stringify({ id: id }));
+        });
+      });
+    });
+  }
+  // The tab's copy; when it does not fit, the next load reads IndexedDB again.
+  function ssKeep(k, text) {
+    try {
+      if (text === null) ss.removeItem(SS + k);
+      else ss.setItem(SS + k, PACKED + lzPack(text));
+      return true;
+    } catch (e) {
+      try { ss.removeItem(SS + k); ss.removeItem(SS_AT); } catch (e2) {}
+      return false;
+    }
+  }
+  function ssRead(k) {
+    var raw = null;
+    try { raw = ss.getItem(SS + k); } catch (e) { raw = null; }
+    if (raw === null) return null;
+    try { return raw.indexOf(PACKED) === 0 ? lzUnpack(raw.slice(PACKED.length)) : raw; } catch (e) { return null; }
+  }
+
+  function liveStore(mark) {
+    var mem = {}, loaded = {}, chan = null, dbP = null, queue = {}, pending = {}, gen = {}, flushing = false, wins = [];
+    try { chan = new w.BroadcastChannel("oros-appstore"); } catch (e) { chan = null; }
+    function db() {
+      if (!dbP) {
+        dbP = openDb();
+        dbP.then(function (d) { d.onversionchange = function () { try { d.close(); } catch (e) {} dbP = null; }; }, function () { dbP = null; });
+      }
+      return dbP;
+    }
+    function get(k) {
+      if (!loaded[k]) { mem[k] = ssRead(k); loaded[k] = true; }
+      return mem[k];
+    }
+    function flush() {
+      if (flushing) return;
+      var recs = queue, ks = Object.keys(recs);
+      if (!ks.length) return;
+      queue = {};
+      flushing = true; pending = recs;
+      db().then(function (d) { return putAll(d, recs); }).then(function () {
+        flushing = false; pending = {};
+        if (chan) { try { chan.postMessage({ id: mark.id, keys: ks }); } catch (e) {} }
+        flush();
+      }, function (e) {
+        flushing = false; pending = {};
+        ks.forEach(function (k) { if (!queue[k]) queue[k] = recs[k]; });   // tried again soon
+        setTimeout(flush, 2000);
+        try { console.error("[orOS] app data could not be written to IndexedDB:", e); } catch (e2) {}
+      });
+    }
+    // src: the window that wrote; the other windows of this tab get a
+    // "storage" event, as they did when localStorage changed.
+    function set(k, text, src) {
+      text = text === null ? null : String(text);
+      var was = get(k);
+      mem[k] = text; loaded[k] = true; gen[k] = (gen[k] || 0) + 1;
+      ssKeep(k, text);
+      queue[k] = { id: mark.id, t: text };
+      Promise.resolve().then(flush);
+      if (was !== text) fire(k, was, text, src);
+    }
+    // Another tab wrote: read it, keep it, tell this tab's windows. A
+    // key this tab is still writing keeps this tab's text (its write
+    // reaches IndexedDB after the other one and the other tab hears it).
+    function refresh(ks) {
+      ks = ks.filter(function (k) { return Object.prototype.hasOwnProperty.call(MOVED, k); });
+      if (!ks.length) return;
+      var at = {};
+      ks.forEach(function (k) { at[k] = gen[k] || 0; });
+      db().then(function (d) { return getAll(d, ks); }).then(function (got) {
+        ks.forEach(function (k) {
+          if ((gen[k] || 0) !== at[k] || queue[k] || (flushing && pending[k])) return;
+          var rec = got[k], text = rec && rec.id === mark.id && typeof rec.t === "string" ? rec.t : null;
+          var was = get(k);
+          if (text === was) return;
+          mem[k] = text; loaded[k] = true;
+          ssKeep(k, text);
+          fire(k, was, text);
+        });
+      }, function () {});
+    }
+    if (chan) chan.onmessage = function (ev) {
+      var m = ev && ev.data;
+      if (!m || m.id !== mark.id || !Array.isArray(m.keys)) return;
+      refresh(m.keys);
+    };
+    // The tab's copy may be older than IndexedDB (another tab wrote
+    // while this one was loading, or the page came back from the
+    // back/forward cache): read it once now and on every return.
+    refresh(Object.keys(MOVED));
+    try { w.addEventListener("pageshow", function (e) { if (e && e.persisted) refresh(Object.keys(MOVED)); }); } catch (e) {}
+    function fire(k, was, now, src) {
+      wins = wins.filter(function (x) { try { return !x.closed && !!x.document; } catch (e) { return false; } });
+      wins.forEach(function (x) {
+        if (x === src) return;
+        try {
+          var ev = new x.StorageEvent("storage", { key: k, oldValue: was, newValue: now, url: String(x.location.href), storageArea: x.localStorage });
+          x.dispatchEvent(ev);
+        } catch (e) {}
+      });
+    }
+    return {
+      v: 1, id: mark.id,
+      moved: function (k) { return Object.prototype.hasOwnProperty.call(MOVED, k); },
+      get: get, set: set,
+      join: function (x) { if (wins.indexOf(x) === -1) wins.push(x); },
+      // Settings › Device: characters per moved key (in IndexedDB now)
+      sizes: function () { var o = {}; Object.keys(MOVED).forEach(function (k) { var t = get(k); if (t !== null) o[k] = t.length; }); return o; },
+      flushed: function () { return new Promise(function (ok) { (function look(n) { if ((!flushing && !Object.keys(queue).length) || n > 200) ok(); else setTimeout(function () { look(n + 1); }, 25); })(0); }); }
+    };
+  }
+
+  // ---- this window's localStorage, for the moved keys only ----
+  store.join(w);
+  proto.getItem = function (k) {
+    if (this === ls && store.moved(String(k))) return store.get(String(k));
+    return oGet.apply(this, arguments);
+  };
+  proto.setItem = function (k, v) {
+    if (this === ls && store.moved(String(k))) { store.set(String(k), String(v), w); return; }
+    return oSet.apply(this, arguments);
+  };
+  proto.removeItem = function (k) {
+    if (this === ls && store.moved(String(k))) { store.set(String(k), null, w); return; }
+    return oRemove.apply(this, arguments);
+  };
+})(window);
+
 // Reduce motion (A11Y-FX W2): while oros-a11y.motion is on, matchMedia
 // answers prefers-reduced-motion as "reduce" (Bible A11Y-FX).
 (function (root) {

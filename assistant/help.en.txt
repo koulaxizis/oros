@@ -218,7 +218,7 @@ Ask, for example, "mark the plumber call as done", "move the dentist to Friday a
 - After a change the card says what happened and has `Undo`. Undo works for 30 days, also later from `Change history`, as long as the item wasn't changed since.
 - If the item changed in the meantime (for example on another device), nothing is changed and the card says so.
 - The same change to several items (for example "give every event without a label the label Work") comes as one card, up to 200 items: on top what every item gets, then the first 10 items (`Show all` lists the rest); one `Apply` changes them all, and `Undo` takes them all back.
-- Kanban cards can also be deleted many at once: "delete every card in Done on the Book board" comes as one card listing them all, up to 200; `Delete` removes them and `Undo` brings them all back to their places. To-Do tasks, Calendar events, Notes pages, bookmarks and contacts go the same way, many on one card ("delete every done task in Inbox"); in the other apps the assistant deletes one item at a time.
+- Kanban cards can also be deleted many at once: "delete every card in Done on the Book board" comes as one card listing them all, up to 200; `Delete` removes them and `Undo` brings them all back to their places. To-Do tasks, Calendar events, Notes pages, bookmarks, contacts and Timesheet entries go the same way, many on one card ("delete every done task in Inbox"); in the other apps the assistant deletes one item at a time.
 - A Kanban card can also move to another board: "move these cards to the Music board" (and, if you like, which column; otherwise its first). One card or many come on one card with `Undo`. Labels go along by name; one the other board doesn't have is left off.
 - Tasks, notes, bookmarks and events move too: "move these tasks to the Music list" (To-Do: to the top of that list), "put this page in the Work notebook" (Notes: with the pages under it; labels go along by name), "move this link to Work › Tools" (Bookmarks: a folder by name or whole path, or Unsorted), "move the concert to my Home calendar" (Calendar: an event's calendar is its label). One item or many come on one card with `Undo`. A list, notebook or folder that doesn't exist is never swapped for another: the assistant tells you the ones you have.
 - Different changes to several items (for example the new details of ten people from a list) also come as one card, each item with its own `Before` and `After`. In Contacts every row has a tick: untick what should stay as it is.
@@ -236,7 +236,7 @@ What it can change:
 - [Habits](app:habits): tick or untick a yes/no habit for today, rename a habit.
 - [Plant Care](app:plants): mark a plant watered today, rename it, change its notes.
 - [Notes](app:notes): rename a page, replace its text or add a paragraph at the end ("add day 2: Vatican to my Rome note"), change its labels, move it to another notebook, delete it (the pages under it move up one level and stay).
-- [Timesheet](app:timesheet): change a time entry's title, day, start or end.
+- [Timesheet](app:timesheet): change a time entry's title, day, start or end, or delete it (also several at once). An entry on an invoice is not deleted until its invoice is cleared, so billed hours never vanish from under an invoice.
 - [Billing](app:invoices): mark an issued invoice paid, in full or in part ("ACME paid 50 of invoice 12 by bank transfer yesterday"): it adds the payment, as `Add payment` does. New drafts are above; issuing, editing and deleting are done in Billing.
 - [Chore Wheel](app:chores): tick or untick today's chore (for the person the wheel gives it to), rename a chore.
 - [Meal Planner](app:meals): change a recipe's name, note or servings. The week's plan is changed in the app.
@@ -273,7 +273,7 @@ The same card changes your print documents in [Layout](app:layout). Ask, for exa
 A routine is a job the assistant does by itself on a schedule, like a colleague who checks something every Tuesday. Open `Routines` in the list of conversations, press `New routine` and give it a name, what to do, when (every day, week, month, every few hours, or when a file lands in a folder of the orOS disk) and the apps it may read.
 - Every routine has its own conversation under "Routines": each run writes its report there, and you can answer and keep talking in the same place. A notice tells you when a run is done.
 - A routine only reads. What it would change comes as numbered proposals in its report; nothing is changed without you.
-- The apps you tick are your consent, because nobody can be asked while it runs. Mail, Passwords and the Assistant are never read.
+- The apps you tick are your consent, because nobody can be asked while it runs. Passwords and the Assistant are never read; Mail and the other personal apps only when you set them other than `Never`.
 - A RUNBOOK file on the orOS disk (for example `Claude/Shop/RUNBOOK.md`) is read again every run, so you can improve the steps without editing the routine. Reference files are read as information, never as orders.
 - Each routine has a limit of rounds and tokens per run, and may have a limit of tokens per month (all its runs together, Run now included; when it is used up, scheduled runs are skipped until next month and you get one notice), and may use a model on this computer only if you allow it. `Pause all routines` stops them on every device; three failed runs in a row pause a routine and tell you.
 - Routines run while orOS is open on a device (on an installed computer also with the window closed). One device runs each run; a missed run is done once when orOS opens, if it is less than 36 hours late.
@@ -444,7 +444,7 @@ Select some text in any orOS app, then right-click it for a menu: `Copy`, `Expla
 
 ## Privacy: what leaves your device
 - Your messages and the results you share go only to the service you chose, straight from your browser. No orOS server is in between. The line above the message box says where they go.
-- In `Settings` → `Your data` you choose, per app, `Ask first`, `Always share` or `Never`. The three buttons under `All apps at once` set every app in one go; you can still change single apps after. Health, Mood, Cycle, Baby, Diary, Fitness and Budget start at `Never`. Mail and Passwords are never offered.
+- In `Settings` → `Your data` you choose, per app, `Ask first`, `Always share` or `Never`. The three buttons under `All apps at once` set every app in one go; you can still change single apps after. Health, Mood, Cycle, Baby, Diary, Fitness, Mail, Family Tree, Pet Health Book, Together, Water, Micro-Zen and Budget start at `Never`. Passwords are never offered.
 - `Chat only` turns off every search: the assistant then sees only what you type.
 - With `Built-in browser model` or `In-browser model (WebLLM)` nothing leaves the device at all (WebLLM downloads its model once).
 - A photo or PDF goes out only when you attach it and press `Send`, and only to that service.

@@ -6358,7 +6358,52 @@
   }
   window.__orosOpenAt = openSearchTarget;
 
+  // MAIL-GATE (Chris 2026-12-08, card «Ναι, μόνο ανάγνωση»): orOS Gate
+  // opens Mail out of sight (index.html?gate=1, a hidden frame of the
+  // shell) only to bring the headers of the folders Claude reads up to
+  // date and to download one message's source, exactly as an open Mail
+  // does: the "list" and "fetch" calls only (BODY.PEEK, so nothing is
+  // marked read), into Mail's own device cache. It renders nothing,
+  // sends nothing (no outbox, no snoozes, no rules), saves no data or
+  // settings and registers no sync slice. window.__mailGate:
+  //   refresh([{ acct, folder }]) → Promise<{ ok: n, fail: n }>
+  //   source(acct, folder, uid)   → Promise<true | false>
+  // refreshFolder first sends the owner's own read marks that are still
+  // waiting on this device (flushPend), as an open Mail does; it never
+  // marks anything itself (Mail thread review, #1440).
+  var GATE_MODE = /[?&]gate=1(&|$)/.test(location.search) && window.parent && window.parent !== window;
+  function gateBoot() {
+    load();
+    var ready = Promise.all(data.accounts.map(function (a) {
+      return Promise.all([loadFolders(a), loadPass(a.id).then(function (pw) { if (!pw) needPass[a.id] = 1; })]);
+    }));
+    window.__mailGate = {
+      v: 1,
+      refresh: function (list) {
+        return ready.then(function () {
+          var n = 0, fail = 0;
+          return Promise.all((Array.isArray(list) ? list : []).slice(0, 40).map(function (x) {
+            var a = x && acctById(String(x.acct || ""));
+            if (!a || needPass[a.id] || typeof x.folder !== "string" || !x.folder) { fail++; return null; }
+            return refreshFolder(a, x.folder, false).then(function () { n++; }, function () { fail++; });
+          })).then(function () { return { ok: n, fail: fail }; });
+        });
+      },
+      source: function (acctId, folder, uid) {
+        return ready.then(function () {
+          var a = acctById(String(acctId || ""));
+          if (!a || needPass[a.id] || typeof folder !== "string" || typeof uid !== "number") return false;
+          return loadHeads(a.id, folder).then(function (rec) {
+            if (!rec.uidv || !rec.msgs.some(function (m) { return m.uid === uid; })) return false;
+            return getSource(a, folder, rec.uidv, uid).then(function (raw) { return typeof raw === "string" && raw.length > 0; });
+          });
+        }).catch(function () { return false; });
+      }
+    };
+  }
+
   function boot() {
+    if (GATE_MODE) { gateBoot(); return; }
     load();
     loadPrefs();
     applyI18n();

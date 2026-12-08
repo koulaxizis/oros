@@ -3,6 +3,21 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.06.00
+- **Claude can read your Mail, if you allow it.** In Settings › Connected services › orOS Gate, Mail is now one of the personal apps: off until you turn it on after a clear warning. Claude can then list your new mail (since a time, unread only, by sender or subject) and read a message as plain text, only while orOS is open. It never marks anything read, moves, sends or deletes anything, and codes and passwords in your messages are hidden from it.
+- **More personal apps for Claude.** Together, Family Tree, Pet Health Book, Water and Micro-Zen are personal apps too: off until you allow them, read only, never in the copy Claude reads while orOS is closed. Water and Micro-Zen can now be found in search (off in the menu until you turn them on).
+
+## Version 10.05.00
+- **Studio opens REAPER projects without losing anything.** A .rpp file opens in Studio as before, and saving it now writes back only what you changed in Studio: everything Studio does not know (plugin states, REAPER settings, routing) stays exactly as REAPER wrote it. Tools that only Studio has stay off for such a project, so the file stays a REAPER project.
+- **Export as FLAC.** Studio's Export now offers FLAC, in 16 or 24 bit, next to WAV, MP3 and Opus: lossless and about half the size of a WAV. Claude's export step through orOS Gate can ask for FLAC too.
+
+## Version 10.04.00
+- **Claude can delete Timesheet entries.** Through orOS Gate (and in the Assistant) a time entry can now be deleted, one or several at once, for example a duplicate. You confirm with Delete on your device, it waits if orOS is closed, and Undo brings it back. An entry that is on an invoice is not deleted until its invoice is taken off it.
+- **Gate works with orOS in the tray.** When orOS runs only in the tray, Claude's calls now go to the tray first and are done at once, instead of waiting for a window that is not on screen. A change's result also says which device and orOS version did it.
+
+## Version 10.03.00
+- **More room for your apps on this device.** Bookmarks now keep their data in the browser's database instead of the small shared storage that every orOS app saves into, so the other apps have room to save again. Nothing changes in how you use them, and nothing is lost: the data moves by itself the first time you open orOS. Settings › Device still lists Bookmarks under Space per app. Notes, Kanban, CRM, Contacts and Passwords follow in the next versions.
+
 ## Version 10.02.00
 - **Folders and sets in Layout.** Put your documents in folders (`Move to a folder…` on a card's menu; a / makes a folder inside a folder). The documents of one book show together as a set, each with its role: body, cover or spread, e-book layout. Layout finds most sets itself, `Add to a set…` joins any other, and moving one document moves its whole set. Claude can sort them for you too.
 
