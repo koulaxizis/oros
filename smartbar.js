@@ -52,7 +52,7 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.14.0";
+  var VER = "1.15.0";
   var KEY = "oros-smartbar";
   var KINDS = ["event", "focus", "tasks", "water", "budget", "sales",
                "habits", "plants", "chores", "timer", "invoices", "trip", "kanban", "meal", "reading", "continue", "ai", "battery", "playing", "screen", "storage", "rates", "mail", "claude"];
@@ -88,8 +88,15 @@
       if (Object.keys(z).length) o.zones = z;
     }
     if (v.island === true) o.island = true;      // ISLAND-1
+    // CARD-MENU (v1.15.0): { kind: "YYYY-MM-DD" } = hidden for that day
+    if (v.hide && typeof v.hide === "object" && !Array.isArray(v.hide)) {
+      var hd = {};
+      out.forEach(function (k) { if (typeof v.hide[k] === "string" && /^\d{4}-\d\d-\d\d$/.test(v.hide[k])) hd[k] = v.hide[k]; });
+      if (Object.keys(hd).length) o.hide = hd;
+    }
     return o;
   }
+  function hiddenToday(stored, kind, ymd) { return !!(stored && stored.hide && stored.hide[kind] === ymd); }
   function zoneOf(stored, kind) { return stored && stored.zones && stored.zones[kind] || "r"; }
   // The zones with the row's kinds in order: { l: [], c: [], r: [] }.
   // Live pills always stay on the right; off (narrow, the Dock) = all right.
@@ -260,7 +267,7 @@
                 nextEvent: nextEvent, taskCount: taskCount, focusOf: focusOf, clock: clock,
                 monthSpent: monthSpent, money: money, ymdOf: ymdOf, LOOKS: LOOKS, lookOf: lookOf, APPS: APPS,
                 LIVE: LIVE, liveOf: liveOf, rowOf: rowOf, liveWanted: liveWanted,
-                ZONES: ZONES, ZONE_W: ZONE_W, zoneOf: zoneOf, zonesOf: zonesOf,
+                ZONES: ZONES, ZONE_W: ZONE_W, zoneOf: zoneOf, zonesOf: zonesOf, hiddenToday: hiddenToday,
                 ISLAND_W: ISLAND_W, islandOf: islandOf, islandShown: islandShown, islandSplit: islandSplit };
   if (typeof module !== "undefined" && module.exports) module.exports = model;
   if (typeof document === "undefined") return;
@@ -289,6 +296,11 @@
     var zs = zones === undefined ? (cur && cur.zones) : zones;
     if (zs) { var nz = norm({ list: l, zones: zs }); if (nz && nz.zones) o.zones = nz.zones; }
     if (island === undefined ? islandOf(cur) : island) o.island = true;   // ISLAND-1
+    if (cur && cur.hide) {                                                 // CARD-MENU: today's only
+      var td = ymdOf(new Date()), hd = {};
+      l.forEach(function (k) { if (cur.hide[k] === td) hd[k] = td; });
+      if (Object.keys(hd).length) o.hide = hd;
+    }
     try { localStorage.setItem(KEY, JSON.stringify(o)); }
     catch (e) { call(function () { host.toast(t("sb.savefail")); }); }
     applyLook();
@@ -363,6 +375,7 @@
     "  background: var(--panel-bg, var(--bar-bg)); color: var(--text); border: 1px solid var(--border); border-radius: 18px;",
     "  box-shadow: 0 10px 34px var(--shadow, rgba(0,0,0,.4)); font-size: 14px; }",
     "@media (max-width: 480px) { #sb-peek { left: 6px; right: 6px; width: auto; } }",
+    "#sb-peek.sb-menu { width: 260px; } #sb-peek .pk-mi { width: 100%; text-align: start; } #sb-peek .pk-mi.on::after { content: \"\u2713\"; margin-inline-start: auto; color: var(--accent); }",
     ".pk-h { display: flex; align-items: center; gap: 10px; padding: 2px 6px 8px; }",
     ".pk-h svg { width: 30px; height: 30px; flex: none; color: var(--accent); }",
     ".pk-h b { font-size: 22px; font-variant-numeric: tabular-nums; }",
@@ -506,7 +519,18 @@
     var v = doc.createElement("span"); v.className = "sb-v";
     var l = doc.createElement("span"); l.className = "sb-l";
     b.appendChild(v); b.appendChild(l);
-    b.addEventListener("click", function (e) { e.stopPropagation(); go(kind); });
+    var pressed = 0, pt = 0;
+    b.addEventListener("click", function (e) { e.stopPropagation(); if (pressed) { pressed = 0; return; } go(kind); });
+    // CARD-MENU: right-click, or a long press on a touch screen
+    b.addEventListener("contextmenu", function (e) { e.preventDefault(); e.stopPropagation(); cardMenu(kind, b); });
+    b.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "touch") return;
+      clearTimeout(pt);
+      pt = setTimeout(function () { pressed = 1; cardMenu(kind, b); }, 550);
+    });
+    ["pointerup", "pointercancel", "pointerleave", "pointermove"].forEach(function (ev) {
+      b.addEventListener(ev, function (e) { if (ev !== "pointermove" || Math.abs(e.movementX) + Math.abs(e.movementY) > 6) clearTimeout(pt); });
+    });
     var c = { el: b, btn: b, v: v, l: l, key: "", go: null, stop: null, sb: null, icon: icon(kind) ? 1 : 0 };
     if (live && isLive(kind)) live.wrap(c, kind, halt);
     c.el.hidden = true;
@@ -777,7 +801,9 @@
   function repaintPeek(focusSel) {
     if (!peekEl) return;
     while (peekEl.firstChild) peekEl.removeChild(peekEl.firstChild);
-    if (peekKind === "media") {
+    if (peekKind === "menu") {
+      fillMenu(peekEl);
+    } else if (peekKind === "media") {
       if (!fillMedia(peekEl)) { closePeek(); return; }
     } else if (peekKind === "weather") {
       var w = call(function () { return host.weather(); });
@@ -821,6 +847,57 @@
     doc.addEventListener("mousedown", onPeekDown, true);
     doc.addEventListener("touchstart", onPeekDown, true);
     repaintPeek();
+    return true;
+  }
+
+  // CARD-MENU (v1.15.0): a card's own menu in the peek panel: hide it for
+  // today, move it (zone, earlier, later), take it off, the bar's settings.
+  var menuKind = "";
+  function cardMenu(kind, from) {
+    if (!host || locked() || isLive(kind)) return;
+    if (peekEl && peekKind === "menu" && menuKind === kind) { closePeek(true); return; }
+    closePeek(); closePop();
+    menuKind = kind; peekKind = "menu"; peekFrom = from || null;
+    peekEl = el("div"); peekEl.id = "sb-peek"; peekEl.className = "sb-menu";
+    peekEl.setAttribute("role", "dialog");
+    peekEl.setAttribute("aria-label", t("sb.menu.title").replace("{card}", t("sb.k." + kind)));
+    doc.body.appendChild(peekEl);
+    placeUp(peekEl, peekFrom);
+    doc.addEventListener("keydown", onPeekKey, true);
+    doc.addEventListener("mousedown", onPeekDown, true);
+    doc.addEventListener("touchstart", onPeekDown, true);
+    repaintPeek();
+  }
+  function fillMenu(p) {
+    var k = menuKind, l = list(), cur = stored(), i = l.indexOf(k);
+    p.appendChild(el("div", "pk-sec", t("sb.k." + k)));
+    function item(text, fn, on) {
+      var b = pbtn("pk-row pk-mi" + (on ? " on" : ""), text, function () { closePeek(true); fn(); });
+      if (on) b.setAttribute("aria-current", "true");
+      p.appendChild(b);
+    }
+    item(t("sb.menu.hide"), function () {
+      var o = cur || { v: 1, list: l };
+      o.hide = {}; o.hide[k] = ymdOf(new Date());
+      try { localStorage.setItem(KEY, JSON.stringify(norm(o))); } catch (e) {}
+      paint(true);
+      call(function () { host.fit(); });
+      call(function () { host.toast(t("sb.menu.hidden").replace("{card}", t("sb.k." + k))); });
+    });
+    if (zonesWide && !inDock()) {
+      var z = zoneOf(cur, k);
+      ZONES.forEach(function (zz) {
+        item(t("sb.menu.z" + zz), function () {
+          var nz = {}; Object.keys((cur && cur.zones) || {}).forEach(function (x) { nz[x] = cur.zones[x]; });
+          if (zz === "r") delete nz[k]; else nz[k] = zz;
+          save(l, undefined, undefined, nz);
+        }, z === zz);
+      });
+    }
+    if (i > 0) item(t("sb.menu.earlier"), function () { save(step(l, k, -1)); });
+    if (i !== -1 && i < l.length - 1) item(t("sb.menu.later"), function () { save(step(l, k, 1)); });
+    item(t("sb.menu.remove"), function () { save(toggle(l, k, false)); });
+    item(t("sb.menu.settings"), function () { call(function () { root.__orosOpenAt("settings", { section: "appearance", item: "smartbar" }); }); });
     return true;
   }
 
@@ -1158,9 +1235,9 @@
     if (box.hidden !== lk) { box.hidden = lk; force = true; call(function () { host.fit(); }); }
     if (lk) { closePop(); closePeek(); return; }
     refreshToday(false);
-    var now = Date.now(), changed = false;
+    var now = Date.now(), changed = false, st = stored(), td = ymdOf(new Date(now));
     Object.keys(chips).forEach(function (k) {
-      var c = chips[k], s = call(function () { return STATE[k](now); }) || null;
+      var c = chips[k], s = hiddenToday(st, k, td) ? null : call(function () { return STATE[k](now); }) || null;
       var key = s ? [s.v, s.l, s.cls, s.tip].join("\u0001") : "";
       c.go = s ? s.go : null;
       if (c.sb) live.paintStop(c, s);

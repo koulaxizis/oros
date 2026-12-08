@@ -154,7 +154,8 @@ test("shell strings for every chip in EN, EL and DE", () => {
     "sb.habits.one", "sb.plants.one", "sb.chores.one", "sb.kanban.one", "sb.invoices.one",
     "sb.tmr.name", "sb.tmr.tip", "sb.tmr.stop", "sb.sw.label", "sb.sw.tip", "sb.sw.stop", "sb.rec.paused", "sb.rec.tip", "sb.rec.tip.p", "sb.rec.stop",
     "sb.ai.label", "sb.ai.searches", "sb.ai.near", "sb.ai.tip", "sb.ai.web", "sb.ai.srch",
-    "sb.bat.label", "sb.bat.charging", "sb.bat.low", "sb.bat.tip", "sb.play.tip"]);
+    "sb.bat.label", "sb.bat.charging", "sb.bat.low", "sb.bat.tip", "sb.play.tip",
+    "sb.menu.title", "sb.menu.hide", "sb.menu.hidden", "sb.menu.zl", "sb.menu.zc", "sb.menu.zr", "sb.menu.earlier", "sb.menu.later", "sb.menu.remove", "sb.menu.settings"]);
   keys.forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
     assert.ok(de.includes('"' + k + '":'), k + " in DE");
@@ -552,4 +553,21 @@ test("BUD-CARD budgetCard: this month in and out, last month, balances from Budg
   const src = read("smartbar-apps.js");
   assert.match(src, /__orosOpenAt\("budget", \{ list: k, mk: budYm\(\) \}\)/);       // straight to the entries
   assert.match(src, /if \(strict\(\) \|\| appLocked\("budget"\)\) return null;/);
+});
+
+// CARD-MENU (smartbar 1.15.0): right-click / long press on a card: hide for today, move, take off, settings.
+test("CARD-MENU: hidden for one day only, kept through norm, menu wired to the chip", () => {
+  const s = M.norm({ list: ["budget", "ai"], hide: { budget: "2026-12-08", ai: "bad", gone: "2026-12-08" } });
+  assert.deepStrictEqual(s.hide, { budget: "2026-12-08" });
+  assert.strictEqual(M.hiddenToday(s, "budget", "2026-12-08"), true);
+  assert.strictEqual(M.hiddenToday(s, "budget", "2026-12-09"), false);     // back the next day
+  assert.strictEqual(M.hiddenToday(null, "budget", "2026-12-08"), false);
+  assert.strictEqual(M.norm({ list: ["ai"], hide: [] }).hide, undefined);
+  const src = read("smartbar.js");
+  assert.match(src, /addEventListener\("contextmenu", function \(e\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); cardMenu\(kind, b\); \}\)/);
+  assert.match(src, /hiddenToday\(st, k, td\) \? null :/);
+  assert.match(src, /if \(!host \|\| locked\(\) \|\| isLive\(kind\)\) return;/);
+  for (const lang of ["en", "el"]) for (const k of ["title", "hide", "hidden", "zl", "zc", "zr", "earlier", "later", "remove", "settings"])
+    assert.ok(new RegExp('"sb\\.menu\\.' + k + '": ').test(read("translations.js")), k);
+  assert.match(read("i18n/de/shell.js"), /"sb\.menu\.settings": /);
 });
