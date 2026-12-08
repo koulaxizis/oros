@@ -22,7 +22,7 @@ const DATA = { accounts: [{ id: "acct0001", email: "me@example.com", m: 5 }, { i
 
 test("a known kind with a peek, from smartbar-apps.js", () => {
   assert.ok(M.KINDS.includes("mail") && A.KINDS.includes("mail") && A.OWN.mail);
-  assert.match(read("smartbar.js"), /var APP_PEEK = \{ screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1 \};/);
+  assert.match(read("smartbar.js"), /var APP_PEEK = \{ screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1 \};/);
 });
 
 test("living accounts only (tombstones, bad ids), Inbox unread summed", () => {
@@ -65,7 +65,7 @@ test("privacy: a count only in the bar, hidden under Sensitive work and Mail's l
   assert.doesNotMatch(SA.slice(SA.indexOf("(function (root)")), /"keys"|"creds"|readwrite|\.put\(|\.delete\(/);
   assert.match(SA, /__orosOpenAt\("mail", \{ acct: r\.acct, folder: "INBOX", uid: r\.uid \}\)/);
   assert.match(SA, /kit\.el\("span", "pk-w", r\.subj \|\| t\("sb\.mail\.nosubj"\)\)/, "text only");
-  assert.match(read("smartbar.js"), /if \(peekEl && APP_PEEK\[peekKind\] && chips\[peekKind\] && chips\[peekKind\]\.key === ""\) closePeek\(\);/);
+  assert.match(read("smartbar.js"), /if \(peekEl && APP_PEEK\[peekKind\] && peekKind !== "alarm" && chips\[peekKind\] && chips\[peekKind\]\.key === ""\) closePeek\(\);/);
 });
 
 test("strings in EN, EL and DE; help", () => {
