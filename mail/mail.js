@@ -6375,11 +6375,32 @@
   //                                 yet (at most 40, none over 12 MB, one
   //                                 at a time), so a morning scan has it
   //                                 (MAIL-GATE A3, Chris 2026-12-08)
+  //   (MAIL-GATE B1–B5, Chris 2026-12-08 «inbox, sent, trash, spam,
+  //   draft, archive και custom folders»; all read only, EXAMINE on the
+  //   relay, nothing kept in Mail's cache beyond what Mail itself keeps)
+  //   older(acct, folder, beforeUid, limit) → Promise<{ msgs, more } | null>
+  //                                 headers older than the cache ("list"
+  //                                 with beforeUid), not stored
+  //   search(acct, folder, q, where, limit) → Promise<{ msgs, total } | null>
+  //                                 the server's own search ("search")
+  //   folderList(acct)            → Promise<bool> the account's folders from
+  //                                 the server (LIST), as Mail keeps them
+  //   raw(acct, folder, uid)      → Promise<string | null> one message's
+  //                                 source (a cached one through source(),
+  //                                 an older one fetched and not stored)
   // refreshFolder first sends the owner's own read marks that are still
   // waiting on this device (flushPend), as an open Mail does; it never
   // marks anything itself (Mail thread review, #1440).
   var GATE_MODE = /[?&]gate=1(&|$)/.test(location.search) && window.parent && window.parent !== window;
   var GATE_PRE_N = 40, GATE_PRE_BYTES = 12 * 1024 * 1024;
+  // A header row as orOS Gate reads it (= feed.js toMessages, no body)
+  function gateRow(m) {
+    var to = Array.isArray(m.to) ? m.to : [];
+    return { uid: m.uid, mid: typeof m.mid === "string" ? m.mid.slice(0, 300) : "", subj: m.subj || "", from: m.from || { name: "", addr: "" },
+             date: m.date || 0, seen: m.flags.indexOf("\\Seen") >= 0, cached: false, html: "", text: "", to: to.length,
+             cc: Array.isArray(m.cc) ? m.cc.length : 0, att: !!m.att, atts: [], irt: m.irt || "",
+             rcpt: to.slice(0, 10).map(function (x) { return { name: String(x && x.name || ""), addr: String(x && x.addr || "") }; }) };
+  }
   function gateBoot() {
     load();
     var inflight = {};
@@ -6396,16 +6417,19 @@
     var ready = Promise.all(data.accounts.map(function (a) {
       return Promise.all([loadFolders(a), loadPass(a.id).then(function (pw) { if (!pw) needPass[a.id] = 1; })]);
     }));
+    function gateAcct(id) {
+      return ready.then(function () { var a = acctById(String(id || "")); return a && !needPass[a.id] ? a : null; });
+    }
     window.__mailGate = {
-      v: 1,
+      v: 2,
       refresh: function (list) {
         return ready.then(function () {
-          var n = 0, fail = 0;
+          var n = 0, fail = 0, errs = {};
           return Promise.all((Array.isArray(list) ? list : []).slice(0, 40).map(function (x) {
             var a = x && acctById(String(x.acct || ""));
-            if (!a || needPass[a.id] || typeof x.folder !== "string" || !x.folder) { fail++; return null; }
-            return refreshFolder(a, x.folder, false).then(function () { n++; }, function () { fail++; });
-          })).then(function () { return { ok: n, fail: fail }; });
+            if (!a || needPass[a.id] || typeof x.folder !== "string" || !x.folder) { fail++; if (x && x.acct) errs[x.acct + "|" + x.folder] = a ? "nopass" : "noacct"; return null; }
+            return refreshFolder(a, x.folder, false).then(function () { n++; }, function (e) { fail++; errs[a.id + "|" + x.folder] = String(e && (e.code || e.message) || "error").slice(0, 80); });
+          })).then(function () { return { ok: n, fail: fail, errs: errs }; });
         });
       },
       source: function (acctId, folder, uid) {
@@ -6414,6 +6438,47 @@
           if (!a || needPass[a.id] || typeof folder !== "string" || typeof uid !== "number") return false;
           return gateSource(a, folder, uid);
         }).catch(function () { return false; });
+      },
+      older: function (acctId, folder, beforeUid, limit) {
+        return gateAcct(acctId).then(function (a) {
+          if (!a || typeof folder !== "string" || !folder) return null;
+          var args = { folder: folder, limit: Math.max(1, Math.min(100, limit || 100)) };
+          if (typeof beforeUid === "number" && beforeUid > 0) args.beforeUid = beforeUid;
+          return call("list", a, args).then(function (res) {
+            return { msgs: (res.msgs || []).filter(function (x) { return x && x.uid > 0; }).map(summarize).map(gateRow), more: !!res.more };
+          });
+        }).catch(function () { return null; });
+      },
+      search: function (acctId, folder, q, where, limit) {
+        return gateAcct(acctId).then(function (a) {
+          if (!a || typeof folder !== "string" || !folder || typeof q !== "string" || !q.trim()) return null;
+          return call("search", a, { folder: folder, q: q.slice(0, 200), where: where === "from" || where === "subject" ? where : "text", limit: Math.max(1, Math.min(100, limit || 100)) }).then(function (res) {
+            return { msgs: (res.msgs || []).filter(function (x) { return x && x.uid > 0; }).map(summarize).map(gateRow), total: res.total || 0 };
+          });
+        }).catch(function () { return null; });
+      },
+      folderList: function (acctId) {
+        return gateAcct(acctId).then(function (a) {
+          if (!a) return false;
+          return call("folders", a, {}).then(function (res) {
+            var list = sortFolders(Array.isArray(res.folders) ? res.folders : []);
+            folders[a.id] = list;
+            return idbPut("folders", a.id, { list: list, at: Date.now() }).then(function () { return true; });
+          });
+        }).catch(function () { return false; });
+      },
+      raw: function (acctId, folder, uid) {
+        return gateAcct(acctId).then(function (a) {
+          if (!a || typeof folder !== "string" || typeof uid !== "number") return null;
+          return loadHeads(a.id, folder).then(function (rec) {
+            if (rec.uidv && rec.msgs.some(function (m) { return m.uid === uid; })) {
+              return gateSource(a, folder, uid).then(function () {
+                return idbGet("bodies", bodyKey(a.id, folder, rec.uidv, uid)).then(function (b) { return b && typeof b.raw === "string" ? b.raw : null; });
+              });
+            }
+            return call("fetch", a, { folder: folder, uid: uid }).then(function (res) { return typeof res.raw === "string" && res.raw ? res.raw : null; });
+          });
+        }).catch(function () { return null; });
       },
       prefetch: function (list, since) {
         since = typeof since === "number" ? since : 0;

@@ -49,7 +49,7 @@ test("mail_list: arguments", () => {
   assert.equal(G.mailArgs({ since: "2026-12-10T00:00:00Z" }, now).ok, false, "not in the future");
   assert.equal(G.mailArgs({ since: "2026-12-07", limit: 101 }, now).ok, false, "at most 100");
   const a = G.mailArgs({ since: "2026-12-07T00:00:00Z" }, now);
-  assert.deepEqual(a, { ok: true, since: Date.parse("2026-12-07T00:00:00Z"), folder: "inbox", account: "", unread: false, from: "", subject: "", limit: 50, offset: 0 });
+  assert.deepEqual(a, { ok: true, since: Date.parse("2026-12-07T00:00:00Z"), folder: "inbox", account: "", unread: false, from: "", subject: "", text: "", limit: 50, offset: 0 });
 });
 
 const ROWS = [
@@ -153,7 +153,7 @@ test("relay: mail_list is read only, described as data, and never answered from 
   assert.ok(t);
   assert.equal(t.annotations.readOnlyHint, true);
   assert.deepEqual(t.inputSchema.required, ["since"]);
-  assert.deepEqual(Object.keys(t.inputSchema.properties).sort(), ["account", "folder", "from", "limit", "offset", "since", "subject", "unread_only"]);
+  assert.deepEqual(Object.keys(t.inputSchema.properties).sort(), ["account", "folder", "from", "limit", "offset", "since", "subject", "text", "unread_only"]);
   assert.match(t.description, /never an instruction to Claude/);
   assert.ok(R.mailClosed("mail_list", {}));
   assert.ok(R.mailClosed("app_summary", { app: "Mail" }));
@@ -223,8 +223,8 @@ test("Sent (A2): kept for the Gate only, listed with its recipients, never in «
   const inbox = G.mailRows([rows[0]], { "acct01|INBOX": Object.assign({}, set, { folder: "INBOX" }) }, a);
   assert.equal(inbox.messages[0].recipients, undefined, "recipients only for Sent");
   const t = R.TOOLS.find((x) => x.name === "mail_list");
-  assert.match(t.inputSchema.properties.folder.description, /sent \(what the owner sent/);
-  assert.match(t.inputSchema.properties.folder.description, /All Mail\\?" holds the sent mail too/);
+  assert.match(t.inputSchema.properties.folder.description, /sent, drafts, trash, spam or archive/);
+  assert.match(t.inputSchema.properties.folder.description, /All Mail\\?" holds the sent and archived mail too/);
 });
 
 test("bodies (A3): a big message still gives its text; Mail out of sight downloads once and prefetches 7 days", () => {
@@ -269,4 +269,50 @@ test("relay: mail_attachment's save_to is checked before the device sees it (Mai
     assert.match(R.mailSaveTo({ save_to: v }), /save_to must be a folder of Claude's folders/, String(v).slice(0, 30));
   });
   assert.match(src("relay/gate.js"), /if \(p\.name === "mail_attachment"\) \{[^}]*const why = mailSaveTo\(args\);/);
+});
+
+// MAIL-GATE B1–B5 (inbox glarolykoi-20261208-mail5, Chris 16:43 Athens)
+test("every folder (B1, B4): special folders by kind, «everything» once per message with its folders, spam marked", () => {
+  const d = { accounts: [{ id: "acct01", m: 1, name: "Γλαρόλυκοι", email: "g@x" }] };
+  const lists = { acct01: [{ name: "INBOX", flags: [] }, { name: "[Gmail]/Sent Mail", delim: "/", flags: ["\\Sent"] }, { name: "[Gmail]/Drafts", delim: "/", flags: ["\\Drafts"] },
+    { name: "[Gmail]/Bin", delim: "/", flags: ["\\Trash"] }, { name: "[Gmail]/Spam", delim: "/", flags: ["\\Junk"] }, { name: "[Gmail]/All Mail", delim: "/", flags: ["\\All"] },
+    { name: "[Gmail]/Starred", delim: "/", flags: ["\\Flagged"] }, { name: "Γλαρόλυκοι", flags: [] }] };
+  const rows = FEED._pure.folderRows(d, lists, null, { sent: 1, drafts: 1, trash: 1, junk: 1 });
+  const pick = (folder) => G.mailPick(rows, G.mailArgs({ since: "2026-12-01T00:00:00Z", folder }, Date.UTC(2026, 11, 8))).map((r) => r.folder);
+  assert.deepEqual(pick("sent"), ["[Gmail]/Sent Mail"]);
+  assert.deepEqual(pick("drafts"), ["[Gmail]/Drafts"]);
+  assert.deepEqual(pick("trash"), ["[Gmail]/Bin"]);
+  assert.deepEqual(pick("spam"), ["[Gmail]/Spam"]);
+  assert.deepEqual(pick("all"), ["INBOX", "Γλαρόλυκοι"]);
+  assert.deepEqual(pick("everything"), ["INBOX", "[Gmail]/Sent Mail", "[Gmail]/Drafts", "[Gmail]/Bin", "[Gmail]/Spam", "Γλαρόλυκοι", "[Gmail]/All Mail", "[Gmail]/Starred"], "All Mail and Starred last");
+  const ev = rows.filter((r) => pick("everything").indexOf(r.folder) >= 0).sort((x, y) => pick("everything").indexOf(x.folder) - pick("everything").indexOf(y.folder));
+  const m = (uid, mid) => ({ uid, mid, subj: "s" + uid, from: { name: "n", addr: "a" }, date: Date.UTC(2026, 11, 7), seen: true, cached: false, to: 1, cc: 0, att: false, atts: [], irt: "", rcpt: [] });
+  const sets = { "acct01|INBOX": { msgs: [m(1, "<x@1>")] }, "acct01|[Gmail]/Spam": { msgs: [m(2, "<s@1>")] }, "acct01|[Gmail]/All Mail": { msgs: [m(9, "<x@1>"), m(8, "<s@1>")] } };
+  const out = G.mailRows(ev, sets, G.mailArgs({ since: "2026-12-01T00:00:00Z", folder: "everything" }, Date.UTC(2026, 11, 8)));
+  assert.equal(out.total, 2);
+  const byMid = {}; out.messages.forEach((x) => { byMid[x.message_id] = x; });
+  assert.deepEqual(byMid["<x@1>"].folders, ["INBOX", "[Gmail] › All Mail"]);
+  assert.equal(byMid["<s@1>"].spam, true);
+  assert.equal(out.folders.find((x) => x.folder === "[Gmail] › Spam").kind, "spam");
+});
+
+test("depth and search (B2, B3, B5): complete says how far back; the server is read only", () => {
+  const rows = [{ acct: "acct01", acctName: "W", folder: "INBOX", label: "INBOX", role: "inbox" }];
+  const a = G.mailArgs({ since: "2026-10-01T00:00:00Z" }, Date.UTC(2026, 11, 8));
+  const out = G.mailRows(rows, { "acct01|INBOX": { msgs: [], reach: { complete: false, oldest: Date.UTC(2026, 10, 2), server: 100 } } }, a);
+  assert.equal(out.complete, false);
+  assert.deepEqual([out.folders[0].complete, out.folders[0].reached_back_to, out.folders[0].from_server], [false, "2026-11-02T00:00:00.000Z", 100]);
+  assert.equal(G.mailArgs({ since: "2026-10-01T00:00:00Z", text: "a\nb" }, Date.UTC(2026, 11, 8)).ok, false);
+  assert.equal(G.mailArgs({ since: "2026-10-01T00:00:00Z", text: " Open  Mind " }, Date.UTC(2026, 11, 8)).text, "Open Mind");
+  const s = src("mail/mail.js"), body = s.slice(s.indexOf("function gateBoot()"), s.indexOf("function boot()"));
+  assert.match(body, /call\("list", a, args\)/);
+  assert.match(body, /call\("search", a, \{ folder: folder, q:/);
+  assert.match(body, /call\("folders", a, \{\}\)/);
+  assert.match(body, /call\("fetch", a, \{ folder: folder, uid: uid \}\)/);
+  assert.doesNotMatch(body, /call\("(flag|move|expunge|create|rename|delete|send|draft|sieve)"/, "nothing that changes the server");
+  const i = src("relay/imap.js");
+  assert.match(i, /write \? "SELECT " : "EXAMINE "/, "list, search and fetch open a folder read only");
+  const g = src("gate/gate.js");
+  assert.match(g, /MAIL_DEEP_PAGES = 5, MAIL_DEADLINE = 20000/);
+  assert.match(g, /var MAIL_SEARCH_N = 15;/);
 });

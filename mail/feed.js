@@ -25,8 +25,9 @@
 //   folders(opt?)           -> Promise<[{ acct, acctName, email, folder, label, role }]>
 //                              folders of live accounts this device
 //                              knows, Sent / Drafts / Trash / Spam left out
-//                              ({ sent: true }: Sent kept, orOS Gate's
-//                              mail_list, MAIL-GATE A2)
+//                              ({ sent: true }: Sent kept; { all: true }:
+//                              every folder, orOS Gate's mail_list,
+//                              MAIL-GATE A2 / B1)
 //   messages(acct, folder, max?)
 //                           -> Promise<null | { acct, folder, uidv, at,
 //                              msgs: [{ uid, mid, subj, from: {name, addr},
@@ -231,7 +232,7 @@
   }
 
   function folders(opt) {
-    var keep = opt && opt.sent === true ? { sent: 1 } : null;
+    var keep = opt && opt.all === true ? SKIP_ROLES : opt && opt.sent === true ? { sent: 1 } : null;
     var d = readData();
     if (!d || !Array.isArray(d.accounts) || !d.accounts.length) return Promise.resolve([]);
     return Promise.all([openDb(), mime()]).then(function (r) {
