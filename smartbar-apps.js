@@ -209,9 +209,38 @@
   // The cards that are not an app's agenda (OWN): their kinds.
   IC.rates = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg>';
   IC.ai = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M10 10h4v4h-4zM9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg>';
+  IC.claude = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>';
   IC.mail = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>';
-  var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1 };
-  var PEEKS = { screen: 1, mail: 1, ai: 1 };
+  var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1 };
+  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1 };
+
+  // CLAUDE-CARD (Chris 2026-12-08 card «Κάρτα Claude χωρίς όρια»): what
+  // Claude did through orOS Gate today, from the Gate's own lists:
+  //   pref  = localStorage "oros-gate" { on }
+  //   log   = "oros-gate-log" [{ t, n (tool), a [app ids], k, ok }] (this device)
+  //   chg   = "oros-gate-changes" [{ t, app, n, done? }] (synced: every device)
+  //   wait  = orosGate.waiting().length (questions waiting for the owner's yes)
+  //   from  = the start of today (ms)
+  // Claude's usage limits (5-hour, weekly) reach orOS from nowhere: the
+  // peek only links claude.ai's own page.
+  //   → { wait, calls, fail, changes, last: { t, n } | null, apps: [ids] } | null
+  function claudeSummary(pref, log, chg, wait, from) {
+    if (!pref || typeof pref !== "object" || pref.on !== true) return null;
+    var ok = function (e) { return e && typeof e === "object" && typeof e.t === "number" && e.t >= from; };
+    var calls = 0, fail = 0, last = null, apps = {};
+    (Array.isArray(log) ? log : []).forEach(function (e) {
+      if (!ok(e) || typeof e.n !== "string") return;
+      calls++;
+      if (!e.ok) fail++;
+      if (!last || e.t >= last.t) last = { t: e.t, n: e.n };
+      (Array.isArray(e.a) ? e.a : []).forEach(function (id) { if (typeof id === "string" && /^[a-z0-9_-]{1,40}$/.test(id)) apps[id] = 1; });
+    });
+    var changes = (Array.isArray(chg) ? chg : []).filter(function (e) { return ok(e) && !e.done; }).length;
+    var w = typeof wait === "number" && isFinite(wait) && wait > 0 ? Math.floor(wait) : 0;
+    if (!w && !calls && !changes) return null;
+    return { wait: w, calls: calls, fail: fail, changes: changes, last: last, apps: Object.keys(apps).sort() };
+  }
+  var CLAUDE_USAGE = "https://claude.ai/settings/usage";
 
   // AI-BAL (moved here from smartbar.js, AI-USE 1.5.0): the Assistant's
   // use this month on the person's own keys, from its device-local prefs
@@ -413,6 +442,34 @@
       });
     }
     var FILL = {
+      // CLAUDE-CARD: the approvals waiting, today's requests and changes,
+      // the last one, and claude.ai's own page for the usage limits.
+      claude: function (p, kit) {
+        var c = claudeNow();
+        p.appendChild(kit.el("div", "pk-sec", t("sb.claude.title")));
+        var L = locNow();
+        function row(name, val, fn, label) {
+          var r = fn ? kit.pbtn("pk-row pk-st", null, fn, label || name + ": " + val) : kit.el("div", "pk-row pk-st");
+          if (!fn) r.style.setProperty("cursor", "default");
+          r.appendChild(kit.el("span", "pk-w", name));
+          r.appendChild(kit.el("span", "pk-t", val));
+          p.appendChild(r);
+        }
+        var gate = function (what) { return function () { kit.close(); call(function () { root.__orosOpenAt("settings", { section: "services", item: what }); }); }; };
+        if (c) {
+          if (c.wait) row(t("sb.claude.wait"), numText(c.wait, L), gate("gate-wait"));
+          row(t("sb.claude.calls"), numText(c.calls, L) + (c.fail ? " · " + t("sb.claude.fail").replace("{n}", numText(c.fail, L)) : ""));
+          if (c.changes) row(t("sb.claude.changes"), numText(c.changes, L), gate("gate"));
+          if (c.last) row(t("sb.claude.last"), (call(function () { return new Date(c.last.t).toLocaleTimeString(L, { hour: "2-digit", minute: "2-digit" }); }) || "") + " · " + c.last.n);
+          if (c.apps.length && !strict()) row(t("sb.claude.apps"), c.apps.map(function (id) { return appName(id) || id; }).join(", "));
+        }
+        p.appendChild(kit.el("div", "pk-empty", t("sb.claude.limits")));
+        p.appendChild(kit.pbtn("pk-open", t("sb.claude.usage"), function () {
+          kit.close();
+          call(function () { root.open(CLAUDE_USAGE, "_blank", "noopener,noreferrer"); });
+        }));
+        return true;
+      },
       // AI-BAL: one line per service used this month, what a service
       // itself says, the free searches and the own budget; numbers only.
       ai: function (p, kit) {
@@ -532,7 +589,29 @@
       try { prefs = JSON.parse(localStorage.getItem("oros-assistant-prefs") || "null"); } catch (e) {}
       return aiSummary(prefs, ymdOf(new Date(now)).slice(0, 7), now);
     }
+    function claudeNow() {
+      var read = function (k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+      var G = root.orosGate, d = new Date();
+      var w = call(function () { return G.waiting().length; }) || 0;
+      return claudeSummary(read("oros-gate"), read("oros-gate-log"), read("oros-gate-changes"), w,
+        new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime());
+    }
+    var gateHooked = false;
     var STATE = {
+      // CLAUDE-CARD: approvals waiting first (accent), else today's requests.
+      claude: function () {
+        if (!gateHooked && root.orosGate && typeof root.orosGate.onChange === "function") {
+          gateHooked = true;
+          call(function () { root.orosGate.onChange(function () { api.repaint(["claude"]); }); });
+        }
+        var c = claudeNow();
+        if (!c) return null;
+        var L = locNow(), go = function () { if (!api.peek || !api.peek("claude")) call(function () { root.__orosOpenAt("settings", { section: "services", item: c.wait ? "gate-wait" : "gate" }); }); };
+        var tip = t("sb.claude.tip").replace("{n}", numText(c.calls, L)).replace("{c}", numText(c.changes, L)).replace("{w}", numText(c.wait, L));
+        if (c.wait) return { v: numText(c.wait, L), l: t(c.wait === 1 ? "sb.claude.wait1" : "sb.claude.waitN"), cls: "sb-now", tip: tip, go: go };
+        if (!c.calls) return { v: numText(c.changes, L), l: t("sb.claude.chg"), tip: tip, go: go };
+        return { v: numText(c.calls, L), l: t("sb.claude.label"), tip: tip, go: go };
+      },
       // AI-BAL: "$3.20/$10" where the service says it, "≈ $4.10/$20" from
       // Claude's list prices against the own budget, else tokens; money
       // hides under Sensitive work (tokens then).
@@ -639,7 +718,7 @@
 
   var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, dayGap: dayGap,
               durOf: durOf, screenRows: screenRows, storageOf: storageOf, bytesOf: bytesOf, LOW_PCT: LOW_PCT,
-              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
+              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
   if (typeof module !== "undefined" && module.exports) module.exports = EXP;
   root.orosSmartBarApps = EXP;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -22,7 +22,7 @@ const DATA = { accounts: [{ id: "acct0001", email: "me@example.com", m: 5 }, { i
 
 test("a known kind with a peek, from smartbar-apps.js", () => {
   assert.ok(M.KINDS.includes("mail") && A.KINDS.includes("mail") && A.OWN.mail);
-  assert.match(read("smartbar.js"), /var APP_PEEK = \{ screen: 1, mail: 1, ai: 1 \};/);
+  assert.match(read("smartbar.js"), /var APP_PEEK = \{ screen: 1, mail: 1, ai: 1, claude: 1 \};/);
 });
 
 test("living accounts only (tombstones, bad ids), Inbox unread summed", () => {

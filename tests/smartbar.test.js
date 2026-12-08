@@ -500,3 +500,23 @@ test("SBZ-1 zones: left / centre kept only for listed cards, right by default, l
     assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
 });
+
+// CLAUDE-CARD (smartbar 1.14.0): what Claude did through orOS Gate today; no usage limits (no source).
+test("CLAUDE-CARD claudeSummary: Gate on only, today only, approvals first, undone changes left out", () => {
+  const from = Date.UTC(2026, 11, 8), on = { on: true };
+  const log = [{ t: from - 1, n: "search_data", a: ["notes"], ok: 1 },
+    { t: from + 10, n: "search_data", a: ["notes", "Bad App!"], ok: 1 }, { t: from + 50, n: "change_item", a: ["kanban"], ok: 0 },
+    { t: from + 20, n: 5 }, null];
+  const chg = [{ t: from + 5, app: "kanban", n: "move" }, { t: from + 6, app: "kanban", n: "move", done: from + 7 }, { t: from - 9, app: "budget" }];
+  assert.deepStrictEqual(A.claudeSummary(on, log, chg, 2, from),
+    { wait: 2, calls: 2, fail: 1, changes: 1, last: { t: from + 50, n: "change_item" }, apps: ["kanban", "notes"] });
+  assert.strictEqual(A.claudeSummary({ on: false }, log, chg, 2, from), null);      // the Gate is off
+  assert.strictEqual(A.claudeSummary(null, log, chg, 2, from), null);
+  assert.strictEqual(A.claudeSummary(on, [], [], 0, from), null);                    // nothing to say
+  assert.deepStrictEqual(A.claudeSummary(on, null, null, 1.7, from), { wait: 1, calls: 0, fail: 0, changes: 0, last: null, apps: [] });
+  assert.ok(M.KINDS.includes("claude") && M.APPS.claude && A.KINDS.includes("claude"));
+  assert.strictEqual(A.CLAUDE_USAGE, "https://claude.ai/settings/usage");
+  const src = read("smartbar-apps.js");
+  assert.match(src, /"noopener,noreferrer"/);
+  assert.match(src, /c\.apps\.length && !strict\(\)/);                               // app names hide under Sensitive work
+});
