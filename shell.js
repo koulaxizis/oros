@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.12.01";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.13.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -7111,6 +7111,15 @@
       });
     });
   }
+  // The same handoff for the shell's own panels (the smart bar's
+  // birthday wishes): only these schemes, the guard stays silent.
+  window.__orosExtOpen = function (href) {
+    href = String(href || "");
+    if (!EXT_SCHEME.test(href) || href.length > 2000) return false;
+    extHandoffAt = Date.now();
+    window.location.href = href;
+    return true;
+  };
   appFrames().forEach(extWireFrame);
   appFrames().forEach(a11yWireFrame);
   if (window.orosClip) appFrames().forEach(window.orosClip.wire);   // CLIP-1
@@ -12743,6 +12752,29 @@
                min: col("temperature_2m_min", i), pop: col("precipitation_probability_max", i) };
     }));
   }
+  // RAIN-1 (smart bar wave 2, 23): the next 12 hours of the same answer
+  // (timezone=auto: the place's local "YYYY-MM-DDTHH:MM"), kept with the
+  // daily rows; the hour now and later only. [{ t, temp, pop, code }]
+  function wxHourlyOf(hl, nowMs) {
+    if (!hl || !Array.isArray(hl.time)) return [];
+    var col = function (k, i) { var v = Array.isArray(hl[k]) ? hl[k][i] : null; return typeof v === "number" && isFinite(v) ? v : null; };
+    var d = new Date(nowMs || Date.now()), pad2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    var cut = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":00";
+    var out = [];
+    for (var i = 0; i < hl.time.length && out.length < 12; i++) {
+      var tm = hl.time[i];
+      if (typeof tm !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(tm) || tm < cut) continue;
+      out.push({ t: tm, temp: col("temperature_2m", i), pop: col("precipitation_probability", i), code: col("weathercode", i) || 0 });
+    }
+    return out;
+  }
+  function wxHourlyRows(rows, nowMs) {
+    var d = new Date(nowMs || Date.now()), pad2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    var cut = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":00";
+    return (Array.isArray(rows) ? rows : []).filter(function (r) {
+      return r && typeof r.t === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(r.t) && r.t >= cut;
+    }).slice(0, 12);
+  }
   // The weather peek panel (smartbar.js peek "weather"): the chip's place
   // and now, plus the days from today on, each with the shell's own icon.
   // null = nothing to show (offline, stale, no days kept yet).
@@ -12755,7 +12787,9 @@
     var days = wxDailyRows(c && c.daily).filter(function (r) { return r.date >= today; });
     if (!days.length) return null;
     return { temp: w.temp, icon: w.icon, place: w.place, at: w.at,
-             days: days.map(function (r) { return { date: r.date, icon: wxDayIcon(r.code), max: r.max, min: r.min, pop: r.pop }; }) };
+             days: days.map(function (r) { return { date: r.date, icon: wxDayIcon(r.code), max: r.max, min: r.min, pop: r.pop }; }),
+             // RAIN-1: the next hours (an hour's icon: night codes show the day one)
+             hours: wxHourlyRows(c && c.hourly).map(function (r) { return { t: r.t.slice(11, 16), icon: wxDayIcon(r.code), temp: r.temp, pop: r.pop, code: r.code }; }) };
   }
   // Day icons for the forecast (never the moon).
   function wxDayIcon(code) {
@@ -12799,7 +12833,12 @@
         code: p.current.code,
         lat:  w.lat,
         lon:  w.lon,
-        daily: wxDailyRows(p.daily)          // PEEK-1: the app's rows, cleaned
+        daily: wxDailyRows(p.daily),         // PEEK-1: the app's rows, cleaned
+        // RAIN-1: the app's hours ({ time, temp, pop, code }), the next 12
+        hourly: wxHourlyRows((Array.isArray(p.hourly) ? p.hourly : []).map(function (h) {
+          var n = function (v) { return typeof v === "number" && isFinite(v) ? v : null; };
+          return h && typeof h === "object" ? { t: typeof h.time === "string" ? h.time.slice(0, 16) : "", temp: n(h.temp), pop: n(h.pop), code: n(h.code) || 0 } : null;
+        }))
       }));
       return true;
     } catch (e) { return false; }
@@ -12879,7 +12918,8 @@
             code: d.current_weather.weathercode,
             lat:  w.lat,
             lon:  w.lon,
-            daily: wxDailyOf(d.daily)          // PEEK-1: the 7-day panel
+            daily: wxDailyOf(d.daily),         // PEEK-1: the 7-day panel
+            hourly: wxHourlyOf(d.hourly)       // RAIN-1: the next 12 hours
           }));
           // Success is the only path that buys the 30-min throttle.
           localStorage.setItem(WX_LAST_KEY, String(Date.now()));
@@ -13825,7 +13865,37 @@
         window.orosSync.markDirty();
       }
     },
-    list: function () { return alarmsRead(); }
+    list: function () { return alarmsRead(); },
+    // NEWCARDS-2 (smart bar's alarm panel): skip the next ring only. A
+    // daily alarm moves on by one whole day (a newer mtime, so the skip
+    // wins the merge); a once alarm is removed like remove(). Returns the
+    // alarm as it was, for restore(), or null.
+    skip: function (id) {
+      var list = alarmsRead(), was = null;
+      for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) { was = alarmCanon(list[i]); break; }
+      if (!was || alarmIsTimer(id)) return null;
+      if (was.repeat !== "daily") { this.remove(id); return was; }
+      var d = new Date(was.at); d.setDate(d.getDate() + 1);
+      list[i] = { id: was.id, at: d.getTime(), label: was.label, repeat: "daily", state: "pending", mtime: Math.max(Date.now(), was.mtime + 1) };
+      alarmsWrite(list);
+      if (window.orosSync && typeof window.orosSync.markDirty === "function") window.orosSync.markDirty();
+      return was;
+    },
+    // Undo of skip(): the alarm comes back at its old time with a newer
+    // mtime (it then wins over the skip and over a tombstone), unless that
+    // time has passed meanwhile.
+    restore: function (was) {
+      var c = alarmCanon(was);
+      if (!c || alarmIsTimer(c.id) || c.at <= Date.now()) return false;
+      var list = alarmsRead().filter(function (a) { return !a || a.id !== c.id; });
+      var tombs = alarmTombsRead();
+      c.mtime = Math.max(Date.now(), c.mtime + 1, tombs[c.id] ? tombs[c.id].t + 1 : 0);
+      if (tombs[c.id]) { delete tombs[c.id]; alarmTombsWrite(alarmTombsLive(tombs, Date.now())); }
+      list.push(c);
+      alarmsWrite(list);
+      if (window.orosSync && typeof window.orosSync.markDirty === "function") window.orosSync.markDirty();
+      return true;
+    }
   };
 
   // ---------- 9e2. Calendar reminder engine (Wave 3) ----------
@@ -20418,6 +20488,8 @@
       lang: function () { return state.lang; },
       strict: function () { return !!strictLevelNow(); },
       appName: function (id) { var k = "app." + id, v = window.t(k); return v === k ? "" : v; },
+      // ROOM-SB (smart bar wave 2): app ids, for the Storage panel's space per app
+      appIds: function () { return state.apps.concat(state.aliases).map(function (a) { return a && a.id; }).filter(Boolean); },
       open: function (id) { openAppById(id); },
       version: function () { return APP_VERSION; },
       toast: function (msg) { scToast("err", msg); },

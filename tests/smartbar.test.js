@@ -120,7 +120,8 @@ test("shell wiring: loaded after widgets.js, attached outside a single app, fit 
   // chip text goes in through textContent only; innerHTML is for the fixed icons
   // PEEK-1: the peek panels add the shell's own weather icons (wxIconFor / wxDayIcon, static SVG)
   assert.deepStrictEqual(src.match(/innerHTML = [^;]+;/g), ["innerHTML = icon(kind);", "innerHTML = IC.more;", "innerHTML = icon(k);",
-    'innerHTML = w.icon || "";', 'innerHTML = d.icon || "";', "innerHTML = ic;"]);
+    'innerHTML = w.icon || "";', 'innerHTML = x.icon || "";', 'innerHTML = d.icon || "";', "innerHTML = ic;"]);
+  assert.match(sh, /hours: wxHourlyRows\(c && c\.hourly\)\.map\(function \(r\) \{ return \{ t: r\.t\.slice\(11, 16\), icon: wxDayIcon\(r\.code\)/, "RAIN-1: the hours' icons are the shell's own");
   assert.match(src, /function cb\(cls, ic, label, fn\)/);           // NOWPLAY-1: ic is one of IC_PREV / IC_PLAY / IC_PAUSE / IC_NEXT
   assert.match(sh, /icon: wxDayIcon\(r\.code\)/);
   assert.match(src, /if \(strict\(\)\) return null;/);                  // till sales; the Budget card hides in smartbar-apps.js (BUD-CARD)
@@ -157,8 +158,8 @@ test("shell strings for every chip in EN, EL and DE", () => {
     "sb.bat.label", "sb.bat.charging", "sb.bat.low", "sb.bat.tip", "sb.play.tip",
     "sb.menu.title", "sb.menu.hide", "sb.menu.hidden", "sb.menu.zl", "sb.menu.zc", "sb.menu.zr", "sb.menu.earlier", "sb.menu.later", "sb.menu.remove", "sb.menu.settings",
     "sb.note.aiNear", "sb.note.aiOver", "sb.note.budNeg", "sb.note.budNegB", "sb.week.out", "sb.week.screen",
-    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
-    "sb.cloud.held", "sb.cloud.fail", "sb.cloud.dirty", "sb.cloud.full", "sb.cloud.tip.held", "sb.cloud.tip.fail", "sb.cloud.tip.dirty", "sb.cloud.tip.full", "sb.cloud.mins", "sb.cloud.hrs"]);
+    "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.alarm.next", "sb.alarm.skip", "sb.alarm.off", "sb.alarm.skipL", "sb.alarm.offL", "sb.alarm.skipped", "sb.alarm.undo", "sb.k.recent", "sb.recent.tip", "sb.recent.all", "sb.baby.since", "sb.baby.feed", "sb.baby.feeding", "sb.baby.ago", "sb.baby.asleep", "sb.baby.awake", "sb.baby.qFeed", "sb.baby.qBottle", "sb.baby.qSleep", "sb.baby.qWake", "sb.baby.qDiaper", "sb.join.next", "sb.join.join", "sb.join.joinL", "sb.join.route", "sb.join.routeL", "pk.rainHour", "pk.dryHour", "sb.room.title", "sb.room.most", "sb.room.pet", "sb.room.manage", "sb.mail.read", "sb.mail.readL", "sb.mail.archive", "sb.mail.archiveL", "sb.water.today", "sb.water.add", "sb.week.water", "sb.ag.late", "sb.ag.today", "sb.ag.done", "sb.ag.doneL", "sb.wish.send", "sb.wish.sendL", "sb.wish.bday", "sb.wish.anniv", "sb.wish.bdayS", "sb.wish.annivS", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
+    "sb.cloud.held", "sb.cloud.fail", "sb.cloud.dirty", "sb.cloud.full", "sb.cloud.tip.held", "sb.cloud.tip.fail", "sb.cloud.tip.dirty", "sb.cloud.tip.full", "sb.cloud.mins", "sb.cloud.hrs", "sb.ag.baby", "sb.ag.health", "sb.ag.cycle", "sb.feeds.label", "sb.feeds.one", "sb.feeds.tip", "sb.feeds.newest"]);
   keys.forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
     assert.ok(de.includes('"' + k + '":'), k + " in DE");
@@ -613,6 +614,25 @@ test("NEWCARDS-1 alarmCard: next pending alarm within 24 h, never a timer's or t
   assert.strictEqual(A.alarmCard([{ id: "b", at: now + 30 * 3600000, state: "pending" }], now, null), null);
   assert.strictEqual(A.alarmCard(null, now, null), null);
 });
+// NEWCARDS-2 (8): the alarm panel lists the next 24 h and skips one ring.
+test("NEWCARDS-2 alarmsAhead: soonest first, ids kept; skip/restore go through orosAlarms and sync", () => {
+  const now = Date.UTC(2026, 11, 8, 20);
+  const list = [{ id: "b", at: now + 5 * 3600000, state: "pending", repeat: "daily" }, { id: "a", at: now + 3600000, state: "pending", label: "Pills" },
+    { id: "tmr-1", at: now + 60, state: "pending" }, { id: "z", at: now + 25 * 3600000, state: "pending" }];
+  assert.deepStrictEqual(A.alarmsAhead(list, now, null).map((x) => [x.id, x.daily]), [["a", false], ["b", true]]);
+  assert.deepStrictEqual(A.alarmsAhead("x", now, null), []);
+  const src = fs.readFileSync(path.join(__dirname, "..", "smartbar-apps.js"), "utf8");
+  assert.match(src, /var PEEKS = \{[^}]*alarm: 1/);
+  assert.match(src, /A\.skip\(a\.id\)/);
+  assert.match(src, /A\.restore\(x\.was\)/);
+  const sh = fs.readFileSync(path.join(__dirname, "..", "shell.js"), "utf8");
+  const body = sh.slice(sh.indexOf("    skip: function (id) {"), sh.indexOf("  // ---------- 9e2."));
+  assert.match(body, /d\.setDate\(d\.getDate\(\) \+ 1\)/, "a daily alarm moves by one whole day");
+  assert.match(body, /mtime: Math\.max\(Date\.now\(\), was\.mtime \+ 1\)/, "the skip wins the merge");
+  assert.match(body, /this\.remove\(id\); return was;/, "a once alarm goes, with its tombstone");
+  assert.match(body, /tombs\[c\.id\]\.t \+ 1/, "restore beats the tombstone");
+  assert.strictEqual((body.match(/markDirty\(\)/g) || []).length, 2);
+});
 test("NEWCARDS-1 billCard: Budget's next recurring expense in 14 days, deleted ones left out", () => {
   const P = require("../budget/plan.js");
   const data = { set: { cur: "EUR" }, rec: [
@@ -647,4 +667,166 @@ test("STRIP-1: strip class on a phone only, one menu per long press, folded card
   assert.match(src, /var once = function \(\) \{ if \(Date\.now\(\) - ran < 800\) return;/);   // long press + contextmenu = one menu
   assert.match(src, /var held = menuHook\(b, k, function \(\) \{ closePop\(\); cardMenu\(k, more && more\.el\); \}\);/);
   assert.match(src, /if \(isLive\(kind\)\) return function \(\) \{ return false; \};/);
+});
+
+// CARDS-2 (smartbar 1.16.0): other apps' Today rows as cards, the next thing first; personal apps say only how many.
+test("CARDS-2 agendaCard next: late tasks, then events ahead, then today's lines; personal cards never show words", () => {
+  const today = "2026-12-08";
+  const rows = [{ kind: "info", title: "Info", due: today }, { kind: "event", title: "Maria 40", due: "2026-12-10" },
+    { kind: "event", title: "Old", due: "2026-12-01" }, { kind: "task", title: "Late", due: "2026-12-05" }, { kind: "task", title: "Later", due: "2026-12-20" }, null];
+  assert.deepStrictEqual(A.agendaCard("crm", rows, today), { n: 3, first: rows[3], days: 0 });
+  assert.deepStrictEqual(A.agendaCard("bday", [rows[1]], today), { n: 1, first: rows[1], days: 2 });
+  assert.strictEqual(A.agendaCard("bday", [rows[2]], today), null);               // past events say nothing
+  assert.strictEqual(A.agendaCard("bday", [], today), null);
+  for (const k of ["bday", "crm", "shop", "forms", "pets", "garage", "letters", "publish", "baby", "health", "cycle"])
+    assert.ok(M.KINDS.includes(k) && M.APPS[k] && A.KINDS.includes(k), k);
+  assert.ok(M.MONEY.crm && M.MONEY.shop);
+  const src = read("smartbar-apps.js");
+  assert.match(src, /var PERSONAL = \{ baby: 1, health: 1, cycle: 1 \};/);
+  assert.match(src, /if \(PERSONAL\[kind\] && strict\(\)\) return null;/);
+  assert.match(src, /if \(PERSONAL\[kind\]\) \{\n\s+return \{ v: String\(c\.n\), l: t\("sb\.ag\." \+ kind\)/);   // a count, never a row's title
+});
+
+test("CARDS-2 feedsCard: unread of followed feeds, newest first, at most 5 shown; the store is never created", () => {
+  const core = { isRead: (d, h) => !!d.read.ids[h.id] };
+  const data = { feeds: [{ id: "f1" }], read: { ids: { b: 1 } } };
+  const heads = [{ id: "a", feed: "f1", date: 1 }, { id: "b", feed: "f1", date: 5 }, { id: "c", feed: "gone", date: 9 }, { id: "d", feed: "f1", date: 3 }, null];
+  assert.deepStrictEqual(A.feedsCard(data, heads, core), { n: 2, top: [heads[3], heads[0]] });
+  assert.strictEqual(A.feedsCard({ feeds: [] }, heads, core), null);
+  assert.strictEqual(A.feedsCard(data, null, core), null);
+  const src = read("smartbar-apps.js");
+  assert.match(src, /I\.databases\(\)\.then\(function \(list\) \{\n\s+if \(!\(list \|\| \[\]\)\.some\(function \(d\) \{ return d && d\.name === "oros-feeds"; \}\)\)/);
+  assert.match(src, /req\.onupgradeneeded = function \(\) \{ try \{ req\.transaction\.abort\(\); \} catch \(e\) \{\} \};/);
+});
+
+// PEEK-AG + WISH-1 (wave 2): list panels for other apps' cards, birthday wishes.
+test("PEEK-AG agendaRows: the rows a card stands for, in its order", () => {
+  const T = "2026-12-08";
+  const rows = [{ title: "Water", kind: "task", due: T }, { title: "Old", kind: "task", due: "2026-12-01" }, { title: "Info", kind: "info" },
+    { title: "Ev", kind: "event", due: "2026-12-10" }, { title: "Past", kind: "event", due: "2026-12-07" }];
+  assert.deepStrictEqual(A.agendaRows("plants", rows, T).map((r) => r.title), ["Water", "Old"]);
+  assert.deepStrictEqual(A.agendaRows("crm", rows, T).map((r) => r.title), ["Old", "Water", "Ev", "Info"]);
+  assert.deepStrictEqual(A.agendaRows("invoices", rows, T).map((r) => r.title), ["Old"]);
+  assert.deepStrictEqual(A.agendaRows("meal", rows, T), []);
+  assert.deepStrictEqual(A.agendaRows("plants", null, T), []);
+  for (const k of ["baby", "health", "cycle", "trip", "meal", "timer"]) assert.ok(!A.AG_PEEK[k], k + " has no list panel");
+  assert.strictEqual(A.agendaCard("crm", rows, T).n, 4);
+});
+test("WISH-1 wishOf/wishHref: today's birthday of a live contact, mobile first, SMS on touch, else e-mail", () => {
+  const T = "2026-12-08";
+  const data = { contacts: [{ id: "c1", given: "Maria", phones: [{ v: "210 123 4567", type: "home" }, { v: "+30 69 1234 5678", type: "mobile" }],
+    emails: [{ v: "m@example.org" }], events: [{ type: "birthday", day: "12-08" }, { type: "custom", label: "x" }] },
+    { id: "c2", given: "Nobody", events: [{ type: "birthday" }] }, { id: "c3", given: "Gone", phones: [{ v: "6912345678" }], events: [{ type: "birthday" }] }],
+    deleted: [{ id: "c3", mtime: 1 }] };
+  const row = (id, due) => ({ id: id + ":" + due, due, target: { contact: id.split(":")[0] } });
+  const w = A.wishOf(data, row("c1:0", T), T);
+  assert.deepStrictEqual(w, { name: "Maria", type: "birthday", phone: "+306912345678", email: "m@example.org" });
+  assert.strictEqual(A.wishOf(data, row("c1:0", "2026-12-09"), T), null, "only on the day");
+  assert.strictEqual(A.wishOf(data, row("c1:1", T), T), null, "not a custom date");
+  assert.strictEqual(A.wishOf(data, row("c2:0", T), T), null, "no way to reach them");
+  assert.strictEqual(A.wishOf(data, row("c3:0", T), T), null, "a deleted contact");
+  assert.strictEqual(A.wishOf(data, { id: "c1:0:" + T, due: T, target: { contact: "c2" } }, T), null, "row and target agree");
+  assert.strictEqual(A.wishHref(w, "Hi & bye", "S", true), "sms:+306912345678?body=Hi%20%26%20bye");
+  assert.strictEqual(A.wishHref(w, "Hi", "S u", false), "mailto:m@example.org?subject=S%20u&body=Hi");
+  assert.strictEqual(A.wishHref({ phone: "", email: "a@b.cd" }, "x", "y", true), "mailto:a@b.cd?subject=y&body=x");
+  assert.strictEqual(A.wishHref(null, "x", "y", true), "");
+  const sh = fs.readFileSync(path.join(__dirname, "..", "shell.js"), "utf8");
+  assert.match(sh, /window\.__orosExtOpen = function \(href\) \{\s*href = String\(href \|\| ""\);\s*if \(!EXT_SCHEME\.test\(href\)/, "only tel/sms/mailto/geo leave the shell");
+});
+
+test("DRINK-1 the Water card opens its panel; +1 glass goes through Water's own sip link", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "smartbar.js"), "utf8");
+  const body = src.slice(src.indexOf("  function fillWater(p) {"), src.indexOf("  function fillMedia(p) {"));
+  assert.match(body, /root\.__orosOpenAt\("water", \{ sip: "glass" \}\)/);
+  assert.doesNotMatch(body, /localStorage\.setItem/, "the panel never writes Water's data");
+  assert.match(src, /kind === "water" && \(!waterNow\(\) \|\| appLockedHere\("water"\)\)\) return false;/);
+  assert.match(src, /go: function \(\) \{ if \(!peek\("water", chips\.water && chips\.water\.btn\)\) host\.open\("water"\); \}/);
+});
+
+test("TICK-1 the Tasks card's panel: late and today's tasks, Done through orosToday.done, never under Sensitive work", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "smartbar.js"), "utf8");
+  const body = src.slice(src.indexOf("  function taskRows() {"), src.indexOf("  function fillMedia(p) {"));
+  assert.match(body, /if \(!g \|\| strict\(\)\) return \[\];/);
+  assert.match(body, /a\.sensitive\) hidden\[a\.id\] = 1/);
+  assert.match(body, /H\.done\(r\.app, r\.done\)/);
+  assert.doesNotMatch(body, /localStorage\.setItem/);
+  assert.match(src, /if \(kind === "tasks" && !taskRows\(\)\.length\) return false;/);
+});
+
+test("FOCUS-SB the Focus card's panel uses the Focus timer card's own leg and actions", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "smartbar.js"), "utf8");
+  const body = src.slice(src.indexOf("  function pmState() {"), src.indexOf("  function fillMedia(p) {"));
+  assert.match(body, /W\.pm\.act\(what\)/);
+  assert.doesNotMatch(body, /localStorage\.setItem|orosAlarms/, "only widgets.js writes the leg and its alarm");
+  const wg = fs.readFileSync(path.join(__dirname, "..", "widgets.js"), "utf8");
+  assert.match(wg, /act: function \(what\) \{ if \(what === "start" \|\| what === "pause" \|\| what === "skip" \|\| what === "plus" \|\| what === "minus"\) pmAct\(what\); \}/);
+});
+
+test("ROOM-SB roomRows: the apps taking most of the shared space, from Device Info's own owner rules", () => {
+  const D = require("../device/core.js");
+  const ents = [{ key: "oros-calendar-data", len: 100000 }, { key: "oros-notes-data", len: 300000 }, { key: "oros-sync-state", len: 20000 }, { key: "oros-tiny-x", len: 200 }, { key: "other", len: 900000 }];
+  const rows = A.roomRows(ents, D, ["calendar", "notes"], {}, 1000000, 5);
+  assert.deepStrictEqual(rows.map((r) => r.owner), ["notes", "calendar", "_shell"]);
+  assert.strictEqual(rows[0].pct, Math.round(("oros-notes-data".length + 300000) / 1000000 * 1000) / 10);
+  assert.deepStrictEqual(A.roomRows(ents, null, [], {}, 10000), []);
+  const src = fs.readFileSync(path.join(__dirname, "..", "smartbar-apps.js"), "utf8");
+  const body = src.slice(src.indexOf("    FILL.storage = function"), src.indexOf("    // PEEK-AG (wave 2): a card of other apps"));
+  assert.doesNotMatch(body, /orosRoomCheck\(|freeCaches|localStorage\.setItem|removeItem/, "the panel only measures");
+  assert.match(body, /root\.__orosOpenAt\("settings", \{ section: "device" \}\)/);
+});
+
+test("RAIN-1 wxHourlyOf / wxHourlyRows: the next 12 hours from this hour on", () => {
+  const sh = fs.readFileSync(path.join(__dirname, "..", "shell.js"), "utf8");
+  const src = sh.slice(sh.indexOf("  function wxHourlyOf(hl, nowMs) {"), sh.indexOf("  // The weather peek panel (smartbar.js peek"));
+  const fns = new Function(src + "; return { of: wxHourlyOf, rows: wxHourlyRows };")();
+  const now = new Date(2026, 11, 8, 14, 35).getTime();
+  const time = [], temp = [], pop = [], code = [];
+  for (let h = 10; h < 40; h++) { const d = new Date(2026, 11, 8, h); time.push(d.getFullYear() + "-12-" + String(d.getDate()).padStart(2, "0") + "T" + String(d.getHours()).padStart(2, "0") + ":00"); temp.push(h); pop.push(h % 2 ? 60 : null); code.push(61); }
+  const out = fns.of({ time, temperature_2m: temp, precipitation_probability: pop, weathercode: code }, now);
+  assert.strictEqual(out.length, 12);
+  assert.deepStrictEqual(out[0], { t: "2026-12-08T14:00", temp: 14, pop: null, code: 61 });
+  assert.strictEqual(out[1].pop, 60);
+  assert.deepStrictEqual(fns.of(null, now), []);
+  assert.deepStrictEqual(fns.rows([{ t: "2026-12-08T13:00" }, { t: "2026-12-08T14:00" }, { t: "bad" }, null], now).map((r) => r.t), ["2026-12-08T14:00"]);
+});
+
+test("JOIN-1 joinLinkOf: an https place, or a known meeting service in the note; nothing else", () => {
+  assert.strictEqual(M.joinLinkOf({ text: "https://meet.jit.si/OrosTeam", more: [] }), "https://meet.jit.si/OrosTeam");
+  assert.strictEqual(M.joinLinkOf({ text: "Office 3", more: ["10:00–11:00", "Call: https://us02web.zoom.us/j/123?pwd=x."] }), "https://us02web.zoom.us/j/123?pwd=x");
+  assert.strictEqual(M.joinLinkOf({ text: "Office", more: ["see https://example.org/agenda"] }), "", "a note's other links are not a meeting");
+  assert.strictEqual(M.joinLinkOf({ text: "http://meet.jit.si/x" }), "", "https only");
+  assert.strictEqual(M.joinLinkOf({ text: "javascript:alert(1)" }), "");
+  assert.strictEqual(M.joinLinkOf(null), "");
+  const src = fs.readFileSync(path.join(__dirname, "..", "smartbar.js"), "utf8");
+  assert.match(src, /root\.open\(link, "_blank", "noopener,noreferrer"\)/);
+  assert.match(src, /var nx = !strict\(\) && todayCache/);
+});
+
+test("BABY-SB babyNow: last feed, asleep or awake for, per child; Baby runs the quick buttons", () => {
+  const C = require("../baby/core.js");
+  const now = Date.UTC(2026, 11, 8, 20);
+  const data = C.normalize({ kids: [{ id: "kid000001", n: "Anna", b: "2026-06-01", m: 1 }],
+    ev: [{ id: "ev0000001", k: "kid000001", t: "feed", ts: now - 7200000, e: now - 6600000, m: 1 },
+         { id: "ev0000002", k: "kid000001", t: "sleep", ts: now - 2400000, m: 1 }] });
+  const out = A.babyNow(data, C, now);
+  assert.strictEqual(out.length, 1);
+  assert.deepStrictEqual(out[0], { kid: "kid000001", name: "Anna", feeding: false, feedAgo: 7200000, asleep: true, sleepFor: 2400000, awakeFor: null });
+  assert.deepStrictEqual(A.babyNow(null, C, now), []);
+  const src = fs.readFileSync(path.join(__dirname, "..", "smartbar-apps.js"), "utf8");
+  const body = src.slice(src.indexOf("    FILL.baby = function"), src.indexOf("    // ROOM-SB (wave 2, 28)"));
+  assert.match(body, /if \(strict\(\) \|\| appLocked\("baby"\)\) return false;/);
+  assert.doesNotMatch(body, /localStorage\.setItem/);
+  const bb = fs.readFileSync(path.join(__dirname, "..", "baby", "baby.js"), "utf8");
+  assert.match(bb, /if \(t\.quick === "feed" \|\| t\.quick === "sleep" \|\| t\.quick === "diaper" \|\| t\.quick === "bottle"\) \{ goTab\("today"\); quick\(t\.quick\); \}/);
+});
+
+test("RECENT-1 recentFiles: Files' journal as the overview reads it; hidden under Sensitive work and Files' lock", () => {
+  const raw = JSON.stringify([{ p: "/internal/Docs/a.txt", at: 5 }, { p: "/internal/.trash/x", at: 4 }, { p: "/internal/../etc", at: 3 },
+    { p: "/internal/Docs/a.txt", at: 2 }, { p: "/other/b", at: 1 }, { p: "/internal/Music/s.mp3/" }]);
+  assert.deepStrictEqual(A.recentFiles(raw, 5), [{ path: "/internal/Docs/a.txt", name: "a.txt", at: 5 }, { path: "/internal/Music/s.mp3", name: "s.mp3", at: 0 }]);
+  assert.deepStrictEqual(A.recentFiles("{bad", 5), []);
+  const src = fs.readFileSync(path.join(__dirname, "..", "smartbar-apps.js"), "utf8");
+  const st = src.slice(src.indexOf("      recent: function (now) {"), src.indexOf("      // BABY-SB: with nothing due today"));
+  assert.match(st, /if \(strict\(\) \|\| appLocked\("files"\)\) return null;/);
+  assert.match(src, /FILL\.recent = function \(p, kit\) \{\s*if \(strict\(\) \|\| appLocked\("files"\)\) return false;/);
 });

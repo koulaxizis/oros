@@ -52,16 +52,20 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.15.0";
+  var VER = "1.16.0";
   var KEY = "oros-smartbar";
   var KINDS = ["event", "focus", "tasks", "water", "budget", "sales",
-               "habits", "plants", "chores", "timer", "invoices", "trip", "kanban", "meal", "reading", "continue", "ai", "battery", "playing", "screen", "storage", "rates", "mail", "claude", "alarm", "bill", "cloud"];
-  var MONEY = { budget: 1, sales: 1, invoices: 1, rates: 1, bill: 1 };
+               "habits", "plants", "chores", "timer", "invoices", "trip", "kanban", "meal", "reading", "continue", "ai", "battery", "playing", "screen", "storage", "rates", "mail", "claude", "alarm", "bill", "cloud",
+               "bday", "crm", "shop", "forms", "pets", "garage", "letters", "publish", "baby", "health", "cycle", "feeds", "recent"];
+  var MONEY = { budget: 1, sales: 1, invoices: 1, rates: 1, bill: 1, crm: 1, shop: 1 };
   // SB5: the cards of other apps live in smartbar-apps.js, loaded the
   // first time one of them is ticked (start-up stays as it was).
-  var APPS = { habits: 1, plants: 1, chores: 1, timer: 1, invoices: 1, trip: 1, kanban: 1, meal: 1, reading: 1, screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1 };
+  var APPS = { habits: 1, plants: 1, chores: 1, timer: 1, invoices: 1, trip: 1, kanban: 1, meal: 1, reading: 1, screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1,
+               bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1, baby: 1, health: 1, cycle: 1, feeds: 1, recent: 1 };
   // Peek panels painted by smartbar-apps.js (STC-1 Screen time, MAILCARD-1 Mail).
-  var APP_PEEK = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1 };
+  var APP_PEEK = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1, storage: 1, baby: 1, recent: 1,
+                   // PEEK-AG (wave 2): the cards of other apps' Today rows
+                   habits: 1, plants: 1, chores: 1, kanban: 1, invoices: 1, bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1 };
   var LIVE = ["rec", "tmr", "sw"];          // SB-LIVE pills, in this order, before the chips
   var LOOKS = ["", "glass", "midnight", "solid", "islands"];   // SB3: "" = the classic bar; SBZ-1 "islands"
   var ZONES = ["l", "c", "r"];              // SBZ-1: left (after the menu button), centre, right (default)
@@ -158,6 +162,25 @@
       if (!best || (cand.now && !best.now) || (cand.now === best.now && cand.start < best.start)) best = cand;
     });
     return best;
+  }
+  // JOIN-1 (wave 2, 22): the online meeting of an event row: an https
+  // address in its place (row.text), else one of a known meeting service
+  // in its first note line (row.more). → the URL, or "".
+  var MEET_HOSTS = /(^|\.)(meet\.google\.com|zoom\.us|zoom\.com|teams\.microsoft\.com|teams\.live\.com|meet\.jit\.si|jitsi\.org|whereby\.com|webex\.com|gotomeeting\.com|meet\.goto\.com|discord\.gg|bigbluebutton\.org|chime\.aws|skype\.com)$/i;
+  function joinLinkOf(row) {
+    if (!row || typeof row !== "object") return "";
+    var pick = function (txt, anyHost) {
+      var m = String(txt || "").match(/https:\/\/[^\s<>"'()]+/g) || [];
+      for (var i = 0; i < m.length; i++) {
+        var u = m[i].replace(/[.,;:!?]+$/, ""), h = "";
+        try { h = new URL(u).hostname; } catch (e) { continue; }
+        if (h && (anyHost || MEET_HOSTS.test(h)) && u.length <= 500) return u;
+      }
+      return "";
+    };
+    var u = pick(row.text, true);
+    (Array.isArray(row.more) ? row.more : []).forEach(function (x) { if (!u) u = pick(x, false); });
+    return u;
   }
   // Late tasks + today's tasks (+ the rows the summary folded away).
   function taskCount(g) {
@@ -264,7 +287,7 @@
 
   var model = { VER: VER, KEY: KEY, playingOf: playingOf, batteryCard: batteryCard, BAT_LOW: BAT_LOW, peekRows: peekRows, hiLo: hiLo, KINDS: KINDS, MONEY: MONEY, SOON_MIN: SOON_MIN,
                 norm: norm, parse: parse, listOf: listOf, toggle: toggle, step: step, mins: mins,
-                nextEvent: nextEvent, taskCount: taskCount, focusOf: focusOf, clock: clock,
+                nextEvent: nextEvent, joinLinkOf: joinLinkOf, taskCount: taskCount, focusOf: focusOf, clock: clock,
                 monthSpent: monthSpent, money: money, ymdOf: ymdOf, LOOKS: LOOKS, lookOf: lookOf, APPS: APPS,
                 LIVE: LIVE, liveOf: liveOf, rowOf: rowOf, liveWanted: liveWanted,
                 ZONES: ZONES, ZONE_W: ZONE_W, zoneOf: zoneOf, zonesOf: zonesOf, hiddenToday: hiddenToday,
@@ -398,6 +421,11 @@
     "  border-radius: 10px; font-variant-numeric: tabular-nums; }",
     ".pk-day + .pk-day { border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }",
     ".pk-day svg { width: 22px; height: 22px; color: var(--accent); }",
+    ".pk-hours { display: flex; gap: 4px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }",
+    ".pk-hr { flex: 1 0 40px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; }",
+    ".pk-hr small { font-size: 11px; color: var(--text-dim); }",
+    ".pk-hr svg { width: 20px; height: 20px; color: var(--accent); }",
+    ".pk-rainsoon { color: var(--accent); font-weight: 700; }",
     ".pk-day .pk-pop { color: var(--text-dim); font-size: 12px; text-align: right; }",
     ".pk-day .pk-d { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
     ".pk-nav { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 4px; font-weight: 700; }",
@@ -419,11 +447,24 @@
     ".pk-row.pk-st .pk-t { margin-left: auto; width: auto; color: var(--text-dim); }",
     ".pk-bar { flex: 0 0 100%; height: 4px; border-radius: 2px; background: var(--accent-soft); overflow: hidden; }",
     ".pk-bar > span { display: block; height: 100%; border-radius: 2px; background: var(--accent); }",
+    // NEWCARDS-2: a small action at the end of a row (Skip, Undo, +1, Done)
+    ".pk-row .pk-act { margin-left: auto; flex: none; min-height: 36px; min-width: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 9px;",
+    "  background: transparent; color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }",
+    ".pk-row.pk-done .pk-w { color: var(--text-dim); }",
+    ".pk-row:has(.pk-act) { align-items: center; cursor: default; }",
+    ".pk-btns { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 6px; }",
+    ".pk-btns .pk-act { flex: 1 1 auto; min-height: 44px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }",
+    ".pk-row .pk-lnk { flex: 1 1 auto; min-width: 0; min-height: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 6px; margin: -4px 0 -4px -6px; border: none; border-radius: 8px;",
+    "  background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }",
+    ".pk-row .pk-lnk .pk-t { margin-left: auto; color: var(--text-dim); font-size: 13px; }",
+    ".pk-row .pk-t.pk-late { color: var(--danger, #e5484d); }",
     // MAILCARD-1: Unread / Starred, one message per row
     ".pk-tabs { display: flex; gap: 4px; margin: 0 0 6px; }",
     ".pk-tab { flex: 1 1 0; min-height: 40px; border: 1px solid var(--border); border-radius: 9px; background: transparent; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }",
     ".pk-tab.on { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }",
-    ".pk-row.pk-msg { flex-direction: column; align-items: stretch; gap: 2px; }",
+    ".pk-row.pk-msg, .pk-lnk.pk-msg { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 2px; }",
+    ".pk-row.pk-mrow { align-items: center; gap: 6px; }",
+    ".pk-mrow .pk-act.pk-ic { padding: 0; width: 40px; min-width: 40px; display: inline-flex; align-items: center; justify-content: center; }",
     ".pk-msg .pk-who { font-size: 12px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
     ".pk-msg .pk-w { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
     ".pk-msg.pk-unread .pk-who, .pk-msg.pk-unread .pk-w { font-weight: 700; color: var(--text); }",
@@ -717,6 +758,28 @@
     tx.appendChild(el("small", null, w.place || ""));
     h.appendChild(tx);
     p.appendChild(h);
+    // RAIN-1 (wave 2, 23): rain in the next hour, then the next hours.
+    var hrs = Array.isArray(w.hours) ? w.hours : [];
+    var soon = hrs.slice(0, 2).reduce(function (m, x) { return typeof x.pop === "number" && x.pop > m ? x.pop : m; }, -1);
+    if (hrs.length) {
+      p.appendChild(el("div", "pk-empty" + (soon >= 50 ? " pk-rainsoon" : ""), soon >= 50 ? t("pk.rainHour").replace("{n}", Math.round(soon)) : soon >= 0 ? t("pk.dryHour") : ""));
+      var strip = el("div", "pk-hours");
+      strip.setAttribute("role", "list");
+      hrs.slice(0, 8).forEach(function (x) {
+        var c = el("div", "pk-hr");
+        c.setAttribute("role", "listitem");
+        c.appendChild(el("small", null, x.t));
+        var hi = el("span");
+        hi.innerHTML = x.icon || "";                    // static icon
+        hi.setAttribute("aria-hidden", "true");
+        c.appendChild(hi);
+        c.appendChild(el("b", null, typeof x.temp === "number" ? Math.round(x.temp) + "°" : "–"));
+        c.appendChild(el("small", "pk-pop", typeof x.pop === "number" && x.pop >= 10 ? Math.round(x.pop) + "%" : ""));
+        c.setAttribute("aria-label", x.t + ": " + (typeof x.temp === "number" ? Math.round(x.temp) + "°" : "") + (typeof x.pop === "number" && x.pop >= 10 ? ", " + t("pk.rain").replace("{n}", Math.round(x.pop)) : ""));
+        strip.appendChild(c);
+      });
+      p.appendChild(strip);
+    }
     var today = ymdOf(new Date());
     w.days.forEach(function (d) {
       var dt = new Date(+d.date.slice(0, 4), +d.date.slice(5, 7) - 1, +d.date.slice(8, 10));
@@ -741,6 +804,31 @@
   function fillEvent(p) {
     var now = new Date(), today = ymdOf(now), l = loc();
     if (!peekAt) peekAt = { y: now.getFullYear(), m: now.getMonth() };
+    // JOIN-1 (wave 2, 22): the next event of today first, with `Join` for
+    // an online meeting and `Route` for a place (Maps gives the time to
+    // leave). Never under Sensitive work.
+    var nx = !strict() && todayCache && todayCache.groups ? (function () {
+      var hid = {};
+      (todayCache.apps || []).forEach(function (a) { if (a.sensitive) hid[a.id] = true; });
+      return nextEvent(todayCache.groups.today, now.getHours() * 60 + now.getMinutes(), hid);
+    })() : null;
+    if (nx) {
+      var nr = nx.row, link = joinLinkOf(nr), route = (nr.acts || []).filter(function (a) { return a && a.k === "route"; })[0];
+      p.appendChild(el("div", "pk-sec", t(nx.now ? "sb.event.now" : "sb.join.next")));
+      var line = el("div", "pk-row pk-st");
+      var go = pbtn("pk-lnk", null, function () { closePeek(); call(function () { root.orosToday.open(nr.app, nr.target); }); }, (nr.time || "") + " " + nr.title);
+      go.appendChild(el("span", "pk-t", nr.time || ""));
+      go.appendChild(el("span", "pk-w", nr.title));
+      line.appendChild(go);
+      if (link) line.appendChild(pbtn("pk-act", t("sb.join.join"), function () {
+        closePeek();
+        try { var w = root.open(link, "_blank", "noopener,noreferrer"); if (w) w.opener = null; } catch (e) {}
+      }, t("sb.join.joinL").replace("{t}", nr.title)));
+      if (route && !link) line.appendChild(pbtn("pk-act", t("sb.join.route"), function () {
+        closePeek(); call(function () { root.orosToday.act(route); });
+      }, t("sb.join.routeL").replace("{t}", nr.title)));
+      p.appendChild(line);
+    }
     var nav = el("div", "pk-nav");
     var title = new Date(peekAt.y, peekAt.m, 1).toLocaleDateString(l, { month: "long", year: "numeric" });
     function shift(n) {
@@ -793,6 +881,115 @@
   var IC_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
   var IC_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
   var mediaShown = null;               // the player the panel shows (kept while it pauses)
+  // DRINK-1 (wave 2, 25): Water's day in a panel: how far, the last
+  // seven days, and `+1 glass`, which Water itself adds (its { sip:
+  // "glass" } link, the phone widget's, with Undo there).
+  function waterNow() {
+    var C = root.orosWaterCore;
+    if (!C) return null;
+    var data = null;
+    try { data = C.parse(localStorage.getItem(C.STORAGE_KEY)); } catch (e) {}
+    return data && C.hasAny(data) ? { C: C, data: data } : null;
+  }
+  function fillWater(p) {
+    var w = waterNow();
+    if (!w) return false;
+    var C = w.C, data = w.data, day = ymdOf(new Date()), L = lang();
+    var tot = C.dayTotal(data, day), goal = C.goalFor(data, day);
+    p.appendChild(el("div", "pk-sec", appName("water") || "Water"));
+    var r = el("div", "pk-row pk-st");
+    r.appendChild(el("span", "pk-w", t("sb.water.today")));
+    r.appendChild(el("span", "pk-t", C.fmtAmount(tot, data.prefs, L) + (goal ? " / " + C.fmtAmount(goal, data.prefs, L) : "")));
+    if (goal) {
+      var bar = el("span", "pk-bar"), fill = el("span", "");
+      fill.style.width = Math.min(100, Math.round(tot / goal * 100)) + "%";
+      bar.appendChild(fill); r.appendChild(bar);
+    }
+    p.appendChild(r);
+    var days = [];
+    for (var i = 6; i >= 0; i--) days.push(C.addDays(day, -i));
+    var wk = el("div", "pk-week");
+    wk.setAttribute("role", "img");
+    var top = Math.max(goal || 0, 1);
+    days.forEach(function (d) { top = Math.max(top, C.dayTotal(data, d)); });
+    wk.setAttribute("aria-label", t("sb.week.water") + ": " + days.map(function (d) { return C.fmtAmount(C.dayTotal(data, d), data.prefs, L); }).join(", "));
+    days.forEach(function (d, j) {
+      var c = el("span", "pk-wd" + (j === 6 ? " pk-today" : "")), b = el("span", "pk-wb");
+      var v = C.dayTotal(data, d);
+      b.style.height = Math.max(v ? 8 : 2, Math.round(v / top * 100)) + "%";
+      c.appendChild(b);
+      var nm = "";
+      try { nm = new Date(d + "T12:00:00").toLocaleDateString(loc(), { weekday: "narrow" }); } catch (e) {}
+      c.appendChild(el("small", null, nm));
+      wk.appendChild(c);
+    });
+    p.appendChild(wk);
+    p.appendChild(pbtn("pk-open", t("sb.water.add"), function () {
+      closePeek();
+      call(function () { root.__orosOpenAt("water", { sip: "glass" }); });
+    }));
+    p.appendChild(pbtn("pk-open", t("pk.open").replace("{app}", appName("water") || "Water"), function () { openApp("water"); }));
+    return true;
+  }
+  // TICK-1 (wave 2, 24): the tasks of the Tasks card (late and today, from
+  // the Today summary) in a panel; `Done` hands one to its app as Today's
+  // own tick does (orosToday.done: the app ticks it, Undo there). Never
+  // under Sensitive work, never a row of an app kept out of search.
+  function taskRows() {
+    var res = todayCache, g = res && res.groups;
+    if (!g || strict()) return [];
+    var hidden = {};
+    (res.apps || []).forEach(function (a) { if (a && a.sensitive) hidden[a.id] = 1; });
+    return (g.overdue || []).map(function (r) { return { r: r, late: true }; })
+      .concat((g.today || []).map(function (r) { return { r: r, late: false }; }))
+      .filter(function (x) { return x.r && x.r.kind === "task" && typeof x.r.title === "string" && !hidden[x.r.app]; });
+  }
+  function fillTasks(p) {
+    var list = taskRows(), H = root.orosToday;
+    if (!list.length || !H) return false;
+    p.appendChild(el("div", "pk-sec", t("sb.k.tasks")));
+    list.slice(0, 8).forEach(function (x) {
+      var r = x.r, row = el("div", "pk-row pk-st");
+      var go = pbtn("pk-lnk", null, function () { closePeek(); call(function () { H.open(r.app, r.target); }); }, r.title);
+      go.appendChild(el("span", "pk-w", r.title));
+      var when = x.late ? t("sb.ag.late") : (r.time || "");
+      if (when) go.appendChild(el("span", "pk-t" + (x.late ? " pk-late" : ""), when));
+      row.appendChild(go);
+      if (r.done && typeof H.done === "function") row.appendChild(pbtn("pk-act", t("sb.ag.done"), function () {
+        closePeek();
+        call(function () { H.done(r.app, r.done); });
+        todayAt = 0;
+      }, t("sb.ag.doneL").replace("{t}", r.title)));
+      p.appendChild(row);
+    });
+    var n = taskCount(todayCache.groups);
+    if (n > Math.min(8, list.length)) p.appendChild(el("div", "pk-empty", t("sb.list.more").replace("{n}", n - Math.min(8, list.length)).trim()));
+    p.appendChild(pbtn("pk-open", t("pk.open").replace("{app}", appName("today") || "Today"), function () { openApp("today"); }));
+    return true;
+  }
+  // FOCUS-SB (wave 2, 26): the Pomodoro leg in a panel, with the Focus
+  // timer card's own actions (orosWidgets.pm: the same record and alarm).
+  function pmState() { return call(function () { return root.orosWidgets.pm.now(); }) || null; }
+  function fillFocus(p) {
+    var s = pmState(), W = root.orosWidgets;
+    if (!s || !W || !W.pm) return false;
+    p.appendChild(el("div", "pk-sec", t(s.phase === "break" ? "sb.focus.break" : "sb.focus.work")));
+    var r = el("div", "pk-row pk-st");
+    r.appendChild(el("span", "pk-w pk-mt", clock(s.left)));
+    r.appendChild(el("span", "pk-t", t(s.mode === "run" ? (s.phase === "break" ? "sb.focus.break" : "sb.focus.work") : s.mode === "pause" ? "wg.pomo.paused" : "wg.pomo.ready")));
+    p.appendChild(r);
+    var row = el("div", "pk-btns");
+    var act = function (what) { return function () { call(function () { W.pm.act(what); }); setTimeout(function () { repaintPeek(".pk-btns button"); }, 50); }; };
+    row.appendChild(pbtn("pk-act", t(s.mode === "run" ? "wg.pomo.pause" : s.mode === "pause" ? "wg.pomo.resume" : "wg.pomo.start"), act(s.mode === "run" ? "pause" : "start")));
+    if (s.mode !== "idle") {
+      row.appendChild(pbtn("pk-act", "−5", act("minus"), t("wg.pomo.minus")));
+      row.appendChild(pbtn("pk-act", "+5", act("plus"), t("wg.pomo.plus")));
+    }
+    row.appendChild(pbtn("pk-act", t("wg.pomo.skip"), act("skip"), t("wg.pomo.skipTo").replace("{p}", t(s.phase === "work" ? "wg.pomo.break" : "wg.pomo.work"))));
+    p.appendChild(row);
+    p.appendChild(pbtn("pk-open", t("pk.open").replace("{app}", appName("time") || "Time"), function () { openApp("time"); }));
+    return true;
+  }
   function fillMedia(p) {
     var list = call(function () { return host.media(); }) || [];
     var m = null;
@@ -829,6 +1026,12 @@
       fillMenu(peekEl);
     } else if (peekKind === "media") {
       if (!fillMedia(peekEl)) { closePeek(); return; }
+    } else if (peekKind === "focus") {
+      if (!fillFocus(peekEl)) { closePeek(); return; }
+    } else if (peekKind === "tasks") {
+      if (!fillTasks(peekEl)) { closePeek(); return; }
+    } else if (peekKind === "water") {
+      if (!fillWater(peekEl)) { closePeek(); return; }
     } else if (peekKind === "weather") {
       var w = call(function () { return host.weather(); });
       if (!w || !Array.isArray(w.days) || !w.days.length) { closePeek(); return; }
@@ -845,7 +1048,10 @@
   var peekKit = { el: el, pbtn: function (cls, text, fn, label) { return pbtn(cls, text, fn, label); },
                   close: function () { closePeek(); }, open: function (id) { openApp(id); } };
   function peek(kind, from) {
-    if (!host || (kind !== "weather" && kind !== "event" && kind !== "media" && !APP_PEEK[kind]) || locked()) return false;
+    if (!host || (kind !== "weather" && kind !== "event" && kind !== "media" && kind !== "water" && kind !== "tasks" && kind !== "focus" && !APP_PEEK[kind]) || locked()) return false;
+    if (kind === "focus" && !pmState()) return false;
+    if (kind === "tasks" && !taskRows().length) return false;
+    if (kind === "water" && (!waterNow() || appLockedHere("water"))) return false;
     if (APP_PEEK[kind] && !(apps && call(function () { return apps.canPeek(kind); }))) return false;
     if (peekEl && peekKind === kind) { closePeek(true); return true; }
     closePeek();
@@ -863,7 +1069,7 @@
     peekEl.id = "sb-peek";
     peekEl.setAttribute("role", "dialog");
     peekEl.setAttribute("aria-label", kind === "weather" ? (appName("weather") || "Weather") : kind === "media" ? t("sb.k.playing") :
-      APP_PEEK[kind] ? t("sb.k." + kind) : (appName("calendar") || "Calendar"));
+      APP_PEEK[kind] ? t("sb.k." + kind) : kind === "water" ? (appName("water") || "Water") : kind === "tasks" ? t("sb.k.tasks") : kind === "focus" ? t("sb.k.focus") : (appName("calendar") || "Calendar"));
     doc.body.appendChild(peekEl);
     placeUp(peekEl, peekFrom);
     if (peekFrom) peekFrom.setAttribute("aria-expanded", "true");
@@ -1074,11 +1280,17 @@
     focus: function (now) {
       var raw = null;
       try { raw = localStorage.getItem("oros-time-pmrun"); } catch (e) {}
-      var f = raw ? focusOf(raw, now) : null;
+      var f = raw ? focusOf(raw, now) : null, go = function () { if (!peek("focus", chips.focus && chips.focus.btn)) host.open("time"); };
+      // FOCUS-SB: a paused leg stays on the bar, so it can be resumed here.
+      var pm = !f && raw ? pmState() : null;
+      if (pm && pm.mode === "pause") {
+        var pl = clock(pm.left);
+        return { v: pl, l: t("wg.pomo.paused"), cls: "", tip: t("sb.focus.tip").replace("{p}", t("wg.pomo.paused")).replace("{r}", pl).replace("{app}", appName("time")), go: go };
+      }
       if (!f) return null;
       var ph = t(f.phase === "break" ? "sb.focus.break" : "sb.focus.work"), left = clock(f.left);
       return { v: left, l: ph, cls: f.phase === "work" ? "sb-soon" : "",
-               tip: t("sb.focus.tip").replace("{p}", ph).replace("{r}", left).replace("{app}", appName("time")), go: function () { host.open("time"); } };
+               tip: t("sb.focus.tip").replace("{p}", ph).replace("{r}", left).replace("{app}", appName("time")), go: go };
     },
     // NOWPLAY-1: only while something plays; the title hides under
     // Sensitive work (the app's name stays).
@@ -1106,7 +1318,7 @@
       var n = taskCount(g);
       if (!n) return null;
       return { v: String(n), l: t(n === 1 ? "sb.tasks.one" : "sb.tasks.n"),
-               tip: t("sb.tasks.tip").replace("{n}", n).replace("{app}", appName("today")), go: function () { host.open("today"); } };
+               tip: t("sb.tasks.tip").replace("{n}", n).replace("{app}", appName("today")), go: function () { if (!peek("tasks", chips.tasks && chips.tasks.btn)) host.open("today"); } };
     },
     // CONT-1 W2: the newest item of another device (shell orosContinueUi:
     // never the sensitive apps, nothing under Sensitive work), 2 h.
@@ -1129,7 +1341,7 @@
       var a = C.amount(tot, data.prefs, L), gl = C.fmtAmount(goal, data.prefs, L);
       return { v: a + " / " + gl, l: "", cls: goal && tot >= goal ? "sb-soon" : "",
                tip: t("sb.water.tip").replace("{a}", C.fmtAmount(tot, data.prefs, L)).replace("{g}", gl).replace("{app}", appName("water")),
-               go: function () { host.open("water"); } };
+               go: function () { if (!peek("water", chips.water && chips.water.btn)) host.open("water"); } };
     },
     sales: function (now) {
       if (strict()) return null;
@@ -1195,7 +1407,7 @@
     script("smartbar-apps.js", function () {
       apps = call(function () {
         return root.orosSmartBarApps.make({
-          t: t, call: call, strict: strict, appName: appName, clock: clock, ymdOf: ymdOf, ttl: TODAY_MS, money: money,
+          t: t, call: call, strict: strict, appName: appName, clock: clock, ymdOf: ymdOf, ttl: TODAY_MS, money: money, script: script,
           host: hostFn, kinds: function () { return Object.keys(chips); }, repaint: repaint,
           peek: function (k) { return peek(k, chips[k] && chips[k].btn); }
         });
@@ -1250,6 +1462,7 @@
   // (data-sb-drop) stays hidden until the shell fits the bar again; the
   // bar's ResizeObserver runs that fit whenever a chip changes width.
   function locked() { return !!call(function () { return root.orosLock.isLocked(); }); }
+  function appLockedHere(id) { return !!call(function () { var L = root.orosLock; return L && L.apps && L.apps.state(id); }); }
   function paint(force) {
     paintIsland();
     if (!host || !box) return;
@@ -1282,8 +1495,13 @@
       if (c.el.hidden && !c.el.hasAttribute("data-sb-drop")) { c.el.hidden = false; changed = true; }
     });
     paintMore();
-    // A card's own peek goes with its card (Sensitive work, an app lock).
-    if (peekEl && APP_PEEK[peekKind] && chips[peekKind] && chips[peekKind].key === "") closePeek();
+    // A card's own peek goes with its card (Sensitive work, an app lock);
+    // the alarm panel stays after its last alarm was skipped, for Undo.
+    if (peekEl && APP_PEEK[peekKind] && peekKind !== "alarm" && chips[peekKind] && chips[peekKind].key === "") closePeek();
+    if (peekEl && peekKind === "focus") {        // FOCUS-SB: the open panel's time ticks too
+      var pmt = peekEl.querySelector(".pk-mt"), pms = pmt && pmState();
+      if (pms && pmt.textContent !== clock(pms.left)) pmt.textContent = clock(pms.left);
+    }   // the alarm panel keeps its Undo
     if (changed) call(function () { host.fit(); });
     if (reorder) setTimeout(function () { if (host && box) { render(); call(function () { host.fit(); }); } }, 0);
     paintIsland();
