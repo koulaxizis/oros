@@ -437,10 +437,11 @@
 
       // App data first: it is what the apps save into, and the browser
       // limit that matters most. (Chromium's estimate() leaves it out.)
-      var lsList = C.splitCarry(lsEntries(), carrySizes());
-      var lsRows = C.sizeByOwner(lsList, appIds(), sliceRegistry());
+      var cs = carrySizes();
+      var lsRows = C.sizeByOwner(C.splitCarry(lsEntries(), cs), appIds(), sliceRegistry());
       var lsBytes = C.totalBytes(lsRows);
-      var appRows = C.sizeByOwner(lsList.concat(movedEntries()), appIds(), sliceRegistry());
+      // per app: localStorage and IndexedDB together (the mailbox, W6, split over its apps)
+      var appRows = C.sizeByOwner(C.splitCarry(lsEntries().concat(movedEntries()), cs), appIds(), sliceRegistry());
       var lsPct = C.percent(lsBytes / 2, LS_LIMIT);
       var big = el("div", "big", bytes(lsBytes) + " ");
       big.appendChild(el("small", "", t("s.ls")));

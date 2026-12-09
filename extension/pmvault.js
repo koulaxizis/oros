@@ -87,10 +87,33 @@
     return obeyErased(erasedText).then(function () { return absorbText(raw); });
   }
   /* What an orOS tab hands over: the slice and the erase marker. Runs
-     in the page (scripting.executeScript). */
+     in the page (scripting.executeScript).
+     SY-IDB W6 (orOS 10.14): orOS keeps the vault in IndexedDB
+     "oros-appstore" (store "kv", { id, t }) once localStorage mark
+     "oros-appstore" { id, keys } lists it. The page's localStorage
+     answers for it only in the page's own world, so an empty answer
+     here reads the record (same id only) and never creates the
+     database. */
   function readTab(k, e) {
     function get(n) { try { return localStorage.getItem(n); } catch (x) { return null; } }
-    return { raw: get(k), erased: get(e) };
+    var out = { raw: get(k), erased: get(e) }, mark = null;
+    if (out.raw !== null) return out;
+    try { mark = JSON.parse(get("oros-appstore") || "null"); } catch (x) { mark = null; }
+    if (!mark || typeof mark.id !== "string" || !Array.isArray(mark.keys) || mark.keys.indexOf(k) < 0 || typeof indexedDB === "undefined") return out;
+    return new Promise(function (ok) {
+      var r;
+      try { r = indexedDB.open("oros-appstore"); } catch (x) { ok(out); return; }
+      r.onupgradeneeded = function () { try { r.transaction.abort(); } catch (x) {} };
+      r.onerror = r.onblocked = function () { ok(out); };
+      r.onsuccess = function () {
+        var db = r.result;
+        try {
+          var g = db.transaction("kv", "readonly").objectStore("kv").get(k);
+          g.onsuccess = function () { var v = g.result; if (v && v.id === mark.id && typeof v.t === "string") out.raw = v.t; db.close(); ok(out); };
+          g.onerror = function () { db.close(); ok(out); };
+        } catch (x) { try { db.close(); } catch (y) {} ok(out); }
+      };
+    });
   }
   /* Read the slice from one orOS tab. Needs the host permission for
      that tab's origin; refused → false. */

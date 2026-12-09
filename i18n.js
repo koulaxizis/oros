@@ -54,9 +54,13 @@
 //     changes: localStorage as before.
 (function (root) {
   "use strict";
-  var MOVED = { "oros-bookmarks-data": "bookmarks", "oros-notes-data": "notes", "oros-kanban-data": "kanban", "oros-crm-data": "crm", "oros-contacts-data": "contacts" };   // key -> sync slice name (W1 Bookmarks, W2 Notes, W3 Kanban, W4 CRM, W5 Contacts)
+  var MOVED = {
+    "oros-bookmarks-data": "bookmarks", "oros-notes-data": "notes", "oros-kanban-data": "kanban", "oros-crm-data": "crm", "oros-contacts-data": "contacts",
+    "oros-passwords-vault": "passwords",               // W6: ciphertext + public header, as it syncs
+    "oros-remote-carry": "" };                          // W6: sync's mailbox (no app merges it: a copy of the cloud)
+  // key -> sync slice name (W1 Bookmarks, W2 Notes, W3 Kanban, W4 CRM, W5 Contacts, W6 Passwords + mailbox)
   var MARK = "oros-appstore", DB = "oros-appstore", SS = "oros-as:", SS_AT = "oros-as:@", SS_TRY = "oros-as:try";
-  var PACKED = "\u0001Z1";
+  var PACKED = "\u0001Z1", RAW = "\u0001R1";
   var w = root, ls, ss, proto;
   try { ls = w.localStorage; ss = w.sessionStorage; proto = w.Storage && w.Storage.prototype; } catch (e) { return; }
   if (!ls || !ss || !proto || w.__orosAS) return;
@@ -217,6 +221,7 @@
   // An older orOS wrote a moved key: its data waits for the app's merge.
   function toImport(k, text) {
     var name = MOVED[k], data;
+    if (!name) return true;            // the mailbox: the next pull fills it again from the cloud
     try { data = JSON.parse(text); } catch (e) { return false; }
     if (!data || typeof data !== "object") return true;   // nothing to keep
     var imp = {};
@@ -253,6 +258,7 @@
   function ssKeep(k, text) {
     try {
       if (text === null) ss.removeItem(SS + k);
+      else if (text.indexOf(PACKED) === 0) ss.setItem(SS + k, RAW + text);   // packed already (the mailbox)
       else ss.setItem(SS + k, PACKED + lzPack(text));
       return true;
     } catch (e) {
@@ -264,6 +270,7 @@
     var raw = null;
     try { raw = ss.getItem(SS + k); } catch (e) { raw = null; }
     if (raw === null) return null;
+    if (raw.indexOf(RAW) === 0) return raw.slice(RAW.length);
     try { return raw.indexOf(PACKED) === 0 ? lzUnpack(raw.slice(PACKED.length)) : raw; } catch (e) { return null; }
   }
 
