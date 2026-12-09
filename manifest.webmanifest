@@ -9,7 +9,7 @@
   "orientation": "any",
   "background_color": "#14120d",
   "theme_color": "#1b1a18",
-  "version": "10.13.00",
+  "version": "10.13.01",
   "icons": [
     {
       "src": "/icon.svg",
