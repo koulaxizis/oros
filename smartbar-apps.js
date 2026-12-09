@@ -44,7 +44,15 @@
   // whatever Today's own on/off says, since the person ticked the card).
   var AGENDA = { habits: ["habits", 1], plants: ["plants", 1], chores: ["chores", 1], timer: ["timesheet", 1],
                  invoices: ["invoices", 1], trip: ["travel", 31], kanban: ["kanban", 1], meal: ["meals", 1],
-                 reading: ["library", 1] };
+                 reading: ["library", 1],
+                 // CARDS-2 (v1.16.0): other apps' Today rows, the next thing first
+                 bday: ["contacts", 7], crm: ["crm", 1], shop: ["shop", 1], forms: ["forms", 1], pets: ["petcare", 1],
+                 garage: ["garage", 30], letters: ["newsletter", 7], publish: ["publish", 7],
+                 baby: ["baby", 1], health: ["health", 1], cycle: ["cycle", 1] };
+  // CARDS-2: personal apps: the bar says only how many and opens the app,
+  // never a row's words; hidden under Sensitive work (off until ticked).
+  var PERSONAL = { baby: 1, health: 1, cycle: 1 };
+  var NEXT = { bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1, baby: 1, health: 1, cycle: 1 };
   function dayGap(a, b) {               // whole days from YYYY-MM-DD a to b
     var pa = a.split("-"), pb = b.split("-");
     return Math.round((Date.UTC(+pb[0], +pb[1] - 1, +pb[2]) - Date.UTC(+pa[0], +pa[1] - 1, +pa[2])) / 86400000);
@@ -60,18 +68,40 @@
   //   meal / reading / timer: { row } of the first info line of today
   //     (timer: the "run" line only, a timer that runs now).
   //   → null when there is nothing to say.
-  function agendaCard(kind, rows, today) {
-    if (!Array.isArray(rows) || !YMD.test(today || "")) return null;
+  // PEEK-AG (wave 2): the rows a count card or a next card stands for,
+  // in its order (the panel lists them); [] when it says nothing.
+  var COUNT = { habits: 1, plants: 1, chores: 1, kanban: 1, invoices: 1 };
+  function agendaRows(kind, rows, today) {
+    if (!Array.isArray(rows) || !YMD.test(today || "")) return [];
     var ok = rows.filter(function (r) { return r && typeof r === "object" && typeof r.title === "string" && r.title; });
     function due(r) { return YMD.test(r.due || "") ? r.due : today; }
-    if (kind === "habits" || kind === "plants" || kind === "chores" || kind === "kanban" || kind === "invoices") {
+    if (COUNT[kind]) {
       var late = kind === "invoices";
-      var hit = ok.filter(function (r) {
+      return ok.filter(function (r) {
         if (r.kind === "info") return false;
         if (late) return r.kind === "task" && YMD.test(r.due || "") && r.due < today;
         if (r.kind === "task") return due(r) <= today;
         return kind === "kanban" && r.kind === "event" && due(r) === today;
       });
+    }
+    // CARDS-2: tasks due today or late (oldest first), then events from
+    // today on (soonest first), then today's info lines.
+    if (NEXT[kind]) {
+      var tasks = ok.filter(function (r) { return r.kind === "task" && due(r) <= today; })
+        .sort(function (a, b) { return due(a) < due(b) ? -1 : due(a) > due(b) ? 1 : String(a.time || "") < String(b.time || "") ? -1 : 0; });
+      var evs = ok.filter(function (r) { return r.kind === "event" && YMD.test(r.due || "") && r.due >= today; })
+        .sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : String(a.time || "") < String(b.time || "") ? -1 : 0; });
+      var infos = ok.filter(function (r) { return r.kind === "info" && due(r) === today; });
+      return tasks.concat(evs, infos);
+    }
+    return [];
+  }
+  function agendaCard(kind, rows, today) {
+    if (!Array.isArray(rows) || !YMD.test(today || "")) return null;
+    var ok = rows.filter(function (r) { return r && typeof r === "object" && typeof r.title === "string" && r.title; });
+    function due(r) { return YMD.test(r.due || "") ? r.due : today; }
+    if (COUNT[kind]) {
+      var hit = agendaRows(kind, rows, today);
       return hit.length ? { n: hit.length, first: hit[0] } : null;
     }
     if (kind === "trip") {
@@ -82,11 +112,93 @@
       });
       return best ? { days: dayGap(today, best.due), row: best } : null;
     }
+    //   → { n, first, days } (days from today to first's day, 0 = today)
+    if (NEXT[kind]) {
+      var all = agendaRows(kind, rows, today);
+      if (!all.length) return null;
+      return { n: all.length, first: all[0], days: all[0].kind === "event" ? Math.max(0, dayGap(today, all[0].due)) : 0 };
+    }
     if (kind === "meal" || kind === "reading" || kind === "timer") {
       var line = ok.filter(function (r) { return r.kind === "info" && due(r) === today && (kind !== "timer" || r.id === "run"); })[0];
       return line ? { row: line } : null;
     }
     return null;
+  }
+
+  // RECENT-1 (21): Files' own device-local journal ("oros-files-recents"),
+  // as the overview reads it (shell ovRecentsFrom): only paths under
+  // /internal, never "..", never Trash. → [{ path, name, at }], newest first.
+  function recentFiles(raw, max) {
+    var list;
+    try { list = JSON.parse(raw); } catch (e) { return []; }
+    if (!Array.isArray(list)) return [];
+    var out = [], seen = {};
+    for (var i = 0; i < list.length && out.length < (max || 5); i++) {
+      var e = list[i];
+      if (!e || typeof e.p !== "string" || e.p.length > 1024) continue;
+      var p = e.p.replace(/\/+$/, "");
+      if (p.indexOf("/internal/") !== 0 || /(^|\/)\.\.?(\/|$)/.test(p) || p.indexOf("/internal/.trash") === 0 || seen[p]) continue;
+      seen[p] = 1;
+      out.push({ path: p, name: p.slice(p.lastIndexOf("/") + 1), at: typeof e.at === "number" && isFinite(e.at) ? e.at : 0 });
+    }
+    return out;
+  }
+  // BABY-SB (18): each child of Baby (own data, core = orosBabyCore):
+  // how long since the last feed (or a feed running), asleep for how long
+  // or awake since when. Times only. → [{ kid, name, feedAgo, feeding,
+  // asleep, sleepFor, awakeFor }] (ms, null when unknown), at most 3.
+  function babyNow(data, core, now) {
+    if (!data || !core || typeof core.liveKids !== "function") return [];
+    var out = [];
+    try {
+      core.liveKids(data).slice(0, 3).forEach(function (k) {
+        var run = core.running(data, k.id), feeding = run.some(function (e) { return e.t === "feed"; });
+        var sl = run.filter(function (e) { return e.t === "sleep"; })[0];
+        var f = core.lastOf(data, k.id, ["feed", "bottle", "solid"], now), wk = core.lastWake(data, k.id, now);
+        out.push({ kid: k.id, name: k.n, feeding: feeding, feedAgo: f ? Math.max(0, now - f.ts) : null,
+                   asleep: !!sl, sleepFor: sl ? Math.max(0, now - sl.ts) : null, awakeFor: !sl && wk !== null ? Math.max(0, now - wk) : null });
+      });
+    } catch (e) { return []; }
+    return out;
+  }
+  // ROOM-SB (28): the apps that take most of orOS's shared app space
+  // (localStorage, R30), from Device Info's own keyOwner/sizeByOwner
+  // (core = window.DeviceCore); "_other" (not orOS) left out. Lengths
+  // only, never a value. → [{ owner, bytes, pct }] (pct of the limit)
+  function roomRows(entries, core, ids, slices, limitChars, max) {
+    if (!core || typeof core.sizeByOwner !== "function" || !Array.isArray(entries) || !(limitChars > 0)) return [];
+    var rows = [];
+    try { rows = core.sizeByOwner(entries, ids || [], slices || {}); } catch (e) { rows = []; }
+    return rows.filter(function (r) { return r && r.owner !== "_other" && r.bytes >= 20480; }).slice(0, max || 5)   // under 20 KB says nothing
+      .map(function (r) { return { owner: r.owner, bytes: r.bytes, pct: Math.round(r.bytes / 2 / limitChars * 1000) / 10 }; });
+  }
+  // WISH-1 (11): a birthday or an anniversary of today in Contacts →
+  // who to wish and how: { name, type, phone, email } | null. The row id
+  // is contacts/today.js "<contact>:<event index>:<day>". Mobile first.
+  function wishOf(data, row, today) {
+    if (!data || !Array.isArray(data.contacts) || !row || row.due !== today || !row.target || typeof row.target.contact !== "string") return null;
+    var m = /^(.+):(\d+):(\d{4}-\d{2}-\d{2})$/.exec(String(row.id || ""));
+    if (!m || m[1] !== row.target.contact) return null;
+    var gone = (Array.isArray(data.deleted) ? data.deleted : []).some(function (x) { return x && x.id === m[1]; });
+    var c = null;
+    if (!gone) data.contacts.forEach(function (x) { if (x && x.id === m[1]) c = x; });
+    var ev = c && Array.isArray(c.events) ? c.events[+m[2]] : null;
+    if (!ev || (ev.type !== "birthday" && ev.type !== "anniversary")) return null;
+    var str = function (v, n) { return typeof v === "string" ? v.trim().slice(0, n) : ""; };
+    var phones = (Array.isArray(c.phones) ? c.phones : []).filter(function (p) { return p && /\d{3}/.test(str(p.v, 40)); });
+    var mob = phones.filter(function (p) { return p.type === "mobile"; })[0] || phones[0];
+    var em = (Array.isArray(c.emails) ? c.emails : []).filter(function (e) { return e && /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(str(e.v, 120)); })[0];
+    var name = str(c.given, 60) || str(c.nickname, 60) || str(c.name, 60) || str(c.org, 60);
+    if (!mob && !em) return null;
+    return { name: name, type: ev.type, phone: mob ? str(mob.v, 40).replace(/[^\d+]/g, "") : "", email: em ? str(em.v, 120) : "" };
+  }
+  // The link for it: an SMS on a touch screen, else an e-mail (either
+  // when only one is known). body = the wish, already in the person's language.
+  function wishHref(w, body, subject, touch) {
+    if (!w) return "";
+    var sms = w.phone ? "sms:" + w.phone + "?body=" + encodeURIComponent(body) : "";
+    var mail = w.email ? "mailto:" + encodeURIComponent(w.email).replace(/%40/g, "@") + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body) : "";
+    return touch ? (sms || mail) : (mail || sms);
   }
 
   // STC-1: seconds → "1 h 5 min" with the Screen time strings.
@@ -192,6 +304,11 @@
     return out.slice(0, max || 8);
   }
 
+  // MAIL-ACT icons (fixed markup): an open envelope, an archive box.
+  var MAIL_IC = {
+    read: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-6 9 6v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 9l9 6 9-6"/></svg>',
+    archive: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>'
+  };
   // Icons: fixed markup, never data.
   var IC = {
     habits: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l4 4L20 5"/><path d="M4 20h16"/></svg>',
@@ -211,13 +328,31 @@
   IC.ai = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M10 10h4v4h-4zM9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg>';
   IC.claude = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>';
   IC.mail = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>';
+  // CARDS-2 icons
+  IC.feeds = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/><circle cx="6" cy="18" r="1.2"/></svg>';
+  IC.recent = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v3l2 1"/></svg>';
+  IC.bday = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16v-8H4zM4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0M12 13V9M12 6.5V6"/></svg>';
+  IC.crm = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M21 20a6 6 0 0 0-3.5-5.5"/></svg>';
+  IC.shop = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.5 12h-13zM9 7a3 3 0 0 1 6 0"/></svg>';
+  IC.forms = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>';
+  IC.pets = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="10" r="1.8"/><circle cx="10" cy="6" r="1.8"/><circle cx="14" cy="6" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 3-4 2-2 1-4 0-4-2z"/></svg>';
+  IC.garage = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM5 11h14"/><circle cx="7.5" cy="13.5" r=".6"/><circle cx="16.5" cy="13.5" r=".6"/></svg>';
+  IC.letters = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-7-7 18-3-8z"/><path d="M11 14l10-10"/></svg>';
+  IC.publish = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h12"/></svg>';
+  IC.baby = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M9 11h.01M15 11h.01M9.5 15a3.5 3.5 0 0 0 5 0"/></svg>';
+  IC.health = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>';
+  IC.cycle = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16"/></svg>';
   IC.alarm = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1.5M5 4L2.5 6.5M19 4l2.5 2.5"/></svg>';
   IC.bill = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
   IC.cloud = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/><path d="M12 11v3M12 16.5v.01"/></svg>';
-  var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1 };
-  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1 };
+  var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1, feeds: 1, recent: 1 };
+  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1, storage: 1, baby: 1, recent: 1 };
+  // PEEK-AG (wave 2): the cards of other apps' Today rows open a list of
+  // those rows (never the personal ones, which show a count only).
+  var AG_PEEK = { habits: 1, plants: 1, chores: 1, kanban: 1, invoices: 1, bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1 };
+  Object.keys(AG_PEEK).forEach(function (k) { PEEKS[k] = 1; });
 
-  // CLAUDE-CARD (Chris 2026-12-08 card «Κάρτα Claude χωρίς όρια»): what
+  // CLAUDE-CARD (Chris 2026-12-08 card "Claude card without limits"): what
   // Claude did through orOS Gate today, from the Gate's own lists:
   //   pref  = localStorage "oros-gate" { on }
   //   log   = "oros-gate-log" [{ t, n (tool), a [app ids], k, ok }] (this device)
@@ -308,16 +443,21 @@
   // end = pmEnd) belong to their own pills, not here.
   //   → { at, label, daily } | null
   var ALARM_AHEAD = 86400000;
-  function alarmCard(list, now, pmEnd) {
-    var best = null;
+  // alarmsAhead: all of them, soonest first, with id (the panel's list).
+  function alarmsAhead(list, now, pmEnd) {
+    var out = [];
     (Array.isArray(list) ? list : []).forEach(function (a) {
       if (!a || typeof a !== "object" || a.state !== "pending" || typeof a.at !== "number" || !isFinite(a.at)) return;
       if (typeof a.id === "string" && a.id.indexOf("tmr-") === 0) return;
       if (typeof pmEnd === "number" && Math.abs(a.at - pmEnd) < 5000) return;
       if (a.at <= now || a.at - now > ALARM_AHEAD) return;
-      if (!best || a.at < best.at) best = a;
+      out.push({ id: typeof a.id === "string" ? a.id : "", at: a.at, label: typeof a.label === "string" ? a.label.slice(0, 60) : "", daily: a.repeat === "daily" });
     });
-    return best ? { at: best.at, label: typeof best.label === "string" ? best.label.slice(0, 60) : "", daily: best.repeat === "daily" } : null;
+    return out.sort(function (x, y) { return x.at - y.at; });
+  }
+  function alarmCard(list, now, pmEnd) {
+    var a = alarmsAhead(list, now, pmEnd)[0];
+    return a ? { at: a.at, label: a.label, daily: a.daily } : null;
   }
   // billCard: Budget's next recurring expense in the next 14 days
   // (plan.subscriptions, the same list as Budget's Subscriptions).
@@ -336,6 +476,19 @@
     var cur = data.set && typeof data.set.cur === "string" && /^[A-Z]{3}$/.test(data.set.cur) ? data.set.cur : "EUR";
     return { id: String(f.x.r.id || ""), n: typeof f.x.r.n === "string" ? f.x.r.n.slice(0, 40) : "", next: f.x.next, days: f.days, a: Math.round(f.x.r.a), cur: cur,
              more: soon.filter(function (o) { return o !== f && o.days <= 7; }).length };
+  }
+  // feedsCard (CARDS-2): unread articles of the feeds you follow, from
+  // Reader's device store heads [{ id, feed, date, title }] and its synced
+  // read state (core.isRead); newest first. → { n, top: [≤5 heads] } | null
+  function feedsCard(data, heads, core) {
+    if (!data || !Array.isArray(data.feeds) || !data.feeds.length || !Array.isArray(heads) || !core || typeof core.isRead !== "function") return null;
+    var live = {};
+    data.feeds.forEach(function (f) { if (f && typeof f.id === "string") live[f.id] = 1; });
+    var un = heads.filter(function (h) {
+      if (!h || typeof h.id !== "string" || !live[h.feed] || typeof h.date !== "number") return false;
+      try { return !core.isRead(data, h); } catch (e) { return false; }
+    }).sort(function (a, b) { return b.date - a.date; });
+    return un.length ? { n: un.length, top: un.slice(0, 5) } : null;
   }
   // cloudCard: sync only when something needs you: changes kept for your
   // yes (held), the last sync failed, changes not uploaded for 30 min,
@@ -442,6 +595,8 @@
         else api.host().open(app);
       };
     }
+    // PEEK-AG: a card's tap opens its list panel when it has one.
+    function peekOr(kind, fn) { return function () { if (!AG_PEEK[kind] || !api.peek || !api.peek(kind)) fn(); }; }
     function countCard(kind, now) {
       var c = cardOf(kind, now);
       if (!c) return null;
@@ -449,8 +604,27 @@
       var more = c.n > 1 ? t("sb.list.more").replace("{n}", c.n - 1) : "";
       var tip = (first ? t("sb.list.tip").replace("{t}", first).replace("{more}", more) : t("sb.invoices.tip").replace("{n}", c.n)) + " · " + appName(app);
       return { v: String(c.n), l: t("sb." + kind + (c.n === 1 ? ".one" : ".label")), cls: kind === "invoices" ? "sb-soon" : "",
-               tip: tip, go: opener(kind, c.n === 1 ? c.first : null) };
+               tip: tip, go: peekOr(kind, opener(kind, c.n === 1 ? c.first : null)) };
     }
+    // CARDS-2: the next thing: when (an event ahead) or how many, then what.
+    function nextCard(kind, now) {
+      if (PERSONAL[kind] && strict()) return null;
+      var app = AGENDA[kind][0];
+      if (appLocked(app)) return null;
+      var c = cardOf(kind, now);
+      if (!c) return null;
+      var when = c.days === 0 ? "" : (c.days === 1 ? t("sb.trip.tomorrow") : t("sb.trip.in").replace("{n}", c.days));
+      var more = c.n > 1 ? t("sb.list.more").replace("{n}", c.n - 1) : "";
+      if (PERSONAL[kind]) {
+        return { v: String(c.n), l: t("sb.ag." + kind), cls: "", tip: t("sb.ag." + kind) + " · " + appName(app),
+                 go: function () { if (kind !== "baby" || !api.peek || !api.peek("baby")) api.host().open(app); } };
+      }
+      var title = c.first.title.slice(0, 80);
+      return { v: when || (c.n > 1 ? String(c.n) : title), l: when || c.n > 1 ? title : "", cls: (when ? "" : "sb-txt") + (c.first.kind === "task" && due0(c.first) < ymdOf(new Date(now)) ? " sb-soon" : ""),
+               u: 0, tip: title + (c.first.text ? " · " + String(c.first.text).slice(0, 80) : "") + (when ? " · " + when : "") + (more ? " · " + more : "") + " · " + appName(app),
+               go: peekOr(kind, opener(kind, c.n === 1 || when ? c.first : null)) };
+    }
+    function due0(r) { return /^\d{4}-\d{2}-\d{2}$/.test(r.due || "") ? r.due : "9999"; }
     function lineCard(kind, now) {
       var c = cardOf(kind, now);
       if (!c) return null;
@@ -578,7 +752,106 @@
       w.setAttribute("aria-label", title + ": " + lab.join(", "));
       p.appendChild(w);
     }
+    // CARDS-2 feeds: Reader's article heads from its own IndexedDB, read
+    // at most every 5 minutes and only when that store already exists
+    // (opening a missing one would create it empty, without its stores).
+    var fd = { heads: null, at: 0, busy: false, loading: false };
+    function feedsNow() {
+      var raw = null;
+      try { raw = JSON.parse(localStorage.getItem("oros-feeds-data") || "null"); } catch (e) {}
+      if (!raw || !Array.isArray(raw.feeds) || !raw.feeds.length) return null;
+      var core = root.orosFeedsCore;
+      if (!core) {
+        if (!fd.loading && typeof api.script === "function") { fd.loading = true; api.script("feeds/core.js", function () { api.repaint(["feeds"]); }, function () {}); }
+        return null;
+      }
+      if (!fd.busy && Date.now() - fd.at > 300000) loadHeads();
+      return feedsCard(raw, fd.heads, core);
+    }
+    function loadHeads() {
+      var I = root.indexedDB;
+      fd.busy = true; fd.at = Date.now();
+      if (!I || typeof I.databases !== "function") { fd.busy = false; return; }
+      I.databases().then(function (list) {
+        if (!(list || []).some(function (d) { return d && d.name === "oros-feeds"; })) { fd.busy = false; fd.heads = []; return; }
+        var req = I.open("oros-feeds");
+        req.onsuccess = function () {
+          var d = req.result;
+          if (!d.objectStoreNames.contains("heads")) { d.close(); fd.busy = false; return; }
+          var g = d.transaction(["heads"], "readonly").objectStore("heads").getAll();
+          g.onsuccess = function () {
+            fd.heads = (g.result || []).map(function (h) { return h && { id: h.id, feed: h.feed, date: h.date, title: String(h.title || "").slice(0, 160) }; });
+            fd.busy = false; d.close(); api.repaint(["feeds"]);
+          };
+          g.onerror = function () { fd.busy = false; d.close(); };
+        };
+        req.onerror = function () { fd.busy = false; };
+        req.onupgradeneeded = function () { try { req.transaction.abort(); } catch (e) {} };
+      }, function () { fd.busy = false; });
+    }
+    function openAlarms() {
+      if (typeof root.__orosOpenTime === "function") call(function () { root.__orosOpenTime("alarms"); }); else api.host().open("time");
+    }
+    function alarmsNow(now) {
+      var read = function (k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+      var pm = read("oros-time-pmrun");
+      return alarmsAhead(read("oros-alarms"), now, pm && typeof pm.end === "number" ? pm.end : null);
+    }
+    // NEWCARDS-2 (8): the alarms of the next 24 h, each skippable once
+    // (a daily one rings again tomorrow, a once one goes) with Undo while
+    // the panel is open. Through orosAlarms, so the change syncs.
+    var skipped = [];                                  // [{ was, at }] this panel only
+    function hm(at) {
+      try { return new Date(at).toLocaleTimeString(locNow(), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }); } catch (e) { return ""; }
+    }
     var FILL = {
+      alarm: function (p, kit) {
+        var A = root.orosAlarms, now = Date.now(), list = alarmsNow(now).slice(0, 4);
+        if (!list.length && !skipped.length) return false;
+        var again = function () { p.textContent = ""; if (!FILL.alarm(p, kit)) kit.close(); call(function () { api.repaint(["alarm"]); }); };
+        p.appendChild(kit.el("div", "pk-sec", t("sb.alarm.next")));
+        list.forEach(function (a) {
+          var r = kit.el("div", "pk-row pk-st");
+          r.appendChild(kit.el("span", "pk-w", hm(a.at) + (a.label ? " · " + a.label : "")));
+          if (A && typeof A.skip === "function" && a.id) {
+            var b = kit.pbtn("pk-act", t(a.daily ? "sb.alarm.skip" : "sb.alarm.off"), function () {
+              var was = call(function () { return A.skip(a.id); });
+              if (was) skipped.push({ was: was, at: a.at });
+              again();
+            }, t(a.daily ? "sb.alarm.skipL" : "sb.alarm.offL").replace("{t}", hm(a.at)));
+            r.appendChild(b);
+          }
+          p.appendChild(r);
+        });
+        skipped.forEach(function (x, i) {
+          var r = kit.el("div", "pk-row pk-st pk-done");
+          r.appendChild(kit.el("span", "pk-w", t("sb.alarm.skipped").replace("{t}", hm(x.at)) + (x.was.label ? " · " + x.was.label : "")));
+          if (x.at > now) r.appendChild(kit.pbtn("pk-act", t("sb.alarm.undo"), function () {
+            call(function () { A.restore(x.was); });
+            skipped.splice(i, 1);
+            again();
+          }));
+          p.appendChild(r);
+        });
+        p.appendChild(kit.pbtn("pk-open", t("pk.open").replace("{app}", appName("time") || "Time"), function () { kit.close(); openAlarms(); }));
+        return true;
+      },
+      feeds: function (p, kit) {
+        var f = feedsNow();
+        if (!f) return false;
+        p.appendChild(kit.el("div", "pk-sec", t("sb.feeds.newest")));
+        var L = locNow();
+        f.top.forEach(function (h) {
+          var r = kit.pbtn("pk-row pk-st", null, function () { kit.close(); call(function () { root.__orosOpenAt("feeds", { item: h.id }); }); }, h.title);
+          r.appendChild(kit.el("span", "pk-w", h.title || "—"));
+          var when = "";
+          try { when = new Date(h.date).toLocaleDateString(L, { day: "numeric", month: "short" }); } catch (e) {}
+          r.appendChild(kit.el("span", "pk-t", when));
+          p.appendChild(r);
+        });
+        p.appendChild(kit.pbtn("pk-open", t("pk.open").replace("{app}", appName("feeds") || "Reader"), function () { kit.open("feeds"); }));
+        return true;
+      },
       // BUD-CARD: the month, the accounts, and straight to the entries.
       budget: function (p, kit) {
         var b = budNow();
@@ -703,13 +976,22 @@
           box.textContent = "";
           var rows = mailRows(accts, heads, tab, 8);
           rows.forEach(function (r) {
-            var b = kit.pbtn("pk-row pk-msg" + (r.seen ? "" : " pk-unread"), null, function () {
-              kit.close();
-              call(function () { root.__orosOpenAt("mail", { acct: r.acct, folder: "INBOX", uid: r.uid }); });
-            }, (r.who ? r.who + ": " : "") + (r.subj || t("sb.mail.nosubj")));
+            // MAIL-ACT (wave 2, 27): Read and Archive hand the message to
+            // Mail ({ act }), which does it with its own code and Undo.
+            var line = kit.el("div", "pk-row pk-mrow"), what = (r.who ? r.who + ": " : "") + (r.subj || t("sb.mail.nosubj"));
+            var mail = function (act) { return function () { kit.close(); call(function () { root.__orosOpenAt("mail", act ? { acct: r.acct, folder: "INBOX", uid: r.uid, act: act } : { acct: r.acct, folder: "INBOX", uid: r.uid }); }); }; };
+            var b = kit.pbtn("pk-lnk pk-msg" + (r.seen ? "" : " pk-unread"), null, mail(""), what);
             b.appendChild(kit.el("span", "pk-who", r.who || "—"));
             b.appendChild(kit.el("span", "pk-w", r.subj || t("sb.mail.nosubj")));
-            box.appendChild(b);
+            line.appendChild(b);
+            var ib = function (ic, k, act) {             // icon buttons: the subject keeps the room on a phone
+              var x = kit.pbtn("pk-act pk-ic", null, mail(act), t(k + "L").replace("{m}", what));
+              x.title = t(k); x.innerHTML = ic;          // static icon
+              line.appendChild(x);
+            };
+            if (!r.seen) ib(MAIL_IC.read, "sb.mail.read", "read");
+            ib(MAIL_IC.archive, "sb.mail.archive", "archive");
+            box.appendChild(line);
           });
           if (!rows.length) box.appendChild(kit.el("div", "pk-empty", t(tab === "starred" ? "sb.mail.nostar" : "sb.mail.none")));
         });
@@ -751,6 +1033,177 @@
         return true;
       }
     };
+    // RECENT-1 (wave 2, 21): the five newest files, each opening in Files.
+    FILL.recent = function (p, kit) {
+      if (strict() || appLocked("files")) return false;
+      var raw = null;
+      try { raw = localStorage.getItem("oros-files-recents"); } catch (e) {}
+      var l = recentFiles(raw, 5);
+      if (!l.length) return false;
+      var L = locNow(), today = ymdOf(new Date());
+      p.appendChild(kit.el("div", "pk-sec", t("sb.k.recent")));
+      l.forEach(function (f) {
+        var r = kit.pbtn("pk-row pk-st", null, function () { kit.close(); call(function () { root.__orosOpenAt("files", { path: f.path }); }); }, f.name);
+        r.appendChild(kit.el("span", "pk-w", f.name));
+        var when = "";
+        try { var d = new Date(f.at); when = ymdOf(d) === today ? d.toLocaleTimeString(L, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : d.toLocaleDateString(L, { day: "numeric", month: "short" }); } catch (e) {}
+        if (f.at) r.appendChild(kit.el("span", "pk-t", when));
+        p.appendChild(r);
+      });
+      p.appendChild(kit.pbtn("pk-open", t("sb.recent.all"), function () { kit.close(); call(function () { root.__orosOpenAt("files", { view: "recent" }); }); }));
+      return true;
+    };
+    // BABY-SB (wave 2, 18): each child's last feed and sleep, and the quick
+    // buttons, which Baby runs with its own dialog or Undo ({ kid, quick }).
+    // A tap on the card only (Baby is personal: never words in the bar).
+    var bc = { busy: false };
+    FILL.baby = function (p, kit) {
+      if (strict() || appLocked("baby")) return false;
+      var C = root.orosBabyCore;
+      if (!C) {
+        if (!bc.busy && typeof api.script === "function") { bc.busy = true; api.script("baby/core.js", function () { bc.busy = false; if (p.isConnected) { p.textContent = ""; if (!FILL.baby(p, kit)) kit.close(); } }, function () { bc.busy = false; }); }
+        p.appendChild(kit.el("div", "pk-empty", t("sb.mail.loading")));
+        return true;
+      }
+      var data = null;
+      try { data = C.parse(localStorage.getItem(C.STORAGE_KEY)); } catch (e) {}
+      var kids = babyNow(data, C, Date.now());
+      if (!kids.length) return false;
+      var ago = function (ms) { return durOf(Math.round(ms / 1000), t); };
+      kids.forEach(function (k) {
+        p.appendChild(kit.el("div", "pk-sec", k.name));
+        var r1 = kit.el("div", "pk-row pk-st");
+        r1.appendChild(kit.el("span", "pk-w", t("sb.baby.feed")));
+        r1.appendChild(kit.el("span", "pk-t", k.feeding ? t("sb.baby.feeding") : k.feedAgo !== null ? t("sb.baby.ago").replace("{d}", ago(k.feedAgo)) : "–"));
+        p.appendChild(r1);
+        var r2 = kit.el("div", "pk-row pk-st");
+        r2.appendChild(kit.el("span", "pk-w", t(k.asleep ? "sb.baby.asleep" : "sb.baby.awake")));
+        r2.appendChild(kit.el("span", "pk-t", k.asleep ? ago(k.sleepFor) : k.awakeFor !== null ? ago(k.awakeFor) : "–"));
+        p.appendChild(r2);
+        var row = kit.el("div", "pk-btns");
+        var go = function (q) { return function () { kit.close(); call(function () { root.__orosOpenAt("baby", { kid: k.kid, quick: q }); }); }; };
+        if (!k.feeding) row.appendChild(kit.pbtn("pk-act", t("sb.baby.qFeed"), go("feed")));
+        row.appendChild(kit.pbtn("pk-act", t("sb.baby.qBottle"), go("bottle")));
+        row.appendChild(kit.pbtn("pk-act", t(k.asleep ? "sb.baby.qWake" : "sb.baby.qSleep"), go("sleep")));
+        row.appendChild(kit.pbtn("pk-act", t("sb.baby.qDiaper"), go("diaper")));
+        p.appendChild(row);
+      });
+      p.appendChild(kit.pbtn("pk-open", t("pk.open").replace("{app}", appName("baby") || "Baby"), function () { kit.open("baby"); }));
+      return true;
+    };
+    // ROOM-SB (wave 2, 28): the free space, how full orOS's shared app
+    // space is, the apps that take most of it, and Settings › Device
+    // (space per app, where caches and copies are cleared).
+    var dc = { busy: false };
+    function roomEntries() {
+      var out = [];
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k !== null) out.push({ key: k, len: (localStorage.getItem(k) || "").length });
+        }
+      } catch (e) { out = []; }
+      return out;
+    }
+    FILL.storage = function (p, kit) {
+      var st = STATE.storage(Date.now());
+      if (!st) return false;
+      p.appendChild(kit.el("div", "pk-sec", t("sb.k.storage")));
+      var r0 = kit.el("div", "pk-row pk-st");
+      r0.appendChild(kit.el("span", "pk-w", st.tip));
+      p.appendChild(r0);
+      // measured now (lengths only), never orosRoomCheck: no notice, no clean-up from here
+      var ents = roomEntries(), lim = root.__orosRoom && root.__orosRoom.limit > 0 ? root.__orosRoom.limit : 5242880;
+      var used = ents.reduce(function (a, e) { return a + e.key.length + e.len; }, 0);
+      var room = ents.length ? { limit: lim, pct: Math.min(100, Math.round(used / lim * 1000) / 10) } : null;
+      if (room) {
+        var L = locNow();
+        var r = kit.el("div", "pk-row pk-st");
+        r.appendChild(kit.el("span", "pk-w", t("sb.room.title")));
+        r.appendChild(kit.el("span", "pk-t" + (room.pct >= 80 ? " pk-late" : ""), (call(function () { return room.pct.toLocaleString(L, { maximumFractionDigits: 0 }); }) || String(Math.round(room.pct))) + " %"));
+        var bar = kit.el("span", "pk-bar"), fill = kit.el("span", "");
+        fill.style.width = Math.min(100, Math.max(2, room.pct)) + "%";
+        bar.appendChild(fill); r.appendChild(bar);
+        p.appendChild(r);
+        var core = root.DeviceCore;
+        if (!core && !dc.busy && typeof api.script === "function") { dc.busy = true; api.script("device/core.js", function () { dc.busy = false; if (p.isConnected) { p.textContent = ""; FILL.storage(p, kit); } }, function () { dc.busy = false; }); }
+        var slices = null;
+        try { slices = JSON.parse(localStorage.getItem("oros-slices") || "null"); } catch (e) {}
+        var ids = call(function () { return api.host().appIds(); }) || [];
+        var rows = roomRows(ents, core, ids, slices, room.limit, 5);
+        if (rows.length) {
+          p.appendChild(kit.el("div", "pk-sec", t("sb.room.most")));
+          rows.forEach(function (x) {
+            var name = x.owner === "_shell" ? "orOS" : x.owner === "_pet" ? t("sb.room.pet") : (appName(x.owner) || x.owner);
+            var rr = kit.el("div", "pk-row pk-st");
+            rr.appendChild(kit.el("span", "pk-w", name));
+            rr.appendChild(kit.el("span", "pk-t", bytesOf(x.bytes, L) + " · " + (call(function () { return x.pct.toLocaleString(L, { maximumFractionDigits: 1 }); }) || x.pct) + " %"));
+            p.appendChild(rr);
+          });
+        }
+      }
+      p.appendChild(kit.pbtn("pk-open", t("sb.room.manage"), function () { kit.close(); call(function () { root.__orosOpenAt("settings", { section: "device" }); }); }));
+      return true;
+    };
+    // PEEK-AG (wave 2): a card of other apps' Today rows opens the rows it
+    // stands for (at most 6): a tap opens one, `Done` hands a task to its
+    // app (orosToday.done: the app ticks it with its own code, as from
+    // Today), and a birthday of today offers `Send wishes` (WISH-1).
+    function agWhen(r, today) {
+      if (!YMD.test(r.due || "")) return r.time || "";
+      var d = dayGap(today, r.due);
+      if (d < 0) return t("sb.ag.late");
+      var w = d === 0 ? (r.time || t("sb.ag.today")) : d === 1 ? t("sb.trip.tomorrow") : t("sb.trip.in").replace("{n}", d);
+      return d > 0 && r.time ? w + " " + r.time : w;
+    }
+    function touchy() { return !!call(function () { return root.matchMedia("(pointer: coarse)").matches; }); }
+    function sendWish(w) {
+      var body = t(w.type === "birthday" ? "sb.wish.bday" : "sb.wish.anniv");
+      body = w.name ? body.replace("{name}", w.name) : body.replace(/,?\s*\{name\}/, "");
+      var subject = t(w.type === "birthday" ? "sb.wish.bdayS" : "sb.wish.annivS");
+      var md = null;
+      try { md = JSON.parse(localStorage.getItem("oros-mail-data") || "null"); } catch (e) {}
+      var touch = touchy();
+      // orOS Mail with an account: write there (as Contacts does), unless
+      // a touch screen with a phone number, where a text message fits.
+      if (w.email && md && Array.isArray(md.accounts) && md.accounts.length && !(touch && w.phone) && typeof root.__orosOpenAt === "function" && !appLocked("mail")) {
+        call(function () { root.__orosOpenAt("mail", { compose: { to: w.email, subject: subject, body: body } }); });
+        return;
+      }
+      var href = wishHref(w, body, subject, touch);
+      if (href && typeof root.__orosExtOpen === "function") call(function () { root.__orosExtOpen(href); });
+    }
+    function agendaFill(kind, p, kit) {
+      var app = AGENDA[kind][0], c = ag[app];
+      if (!c || !c.rows || appLocked(app)) return false;
+      var today = ymdOf(new Date()), rows = agendaRows(kind, c.rows, today);
+      if (!rows.length) return false;
+      var H = root.orosToday, cd = null;
+      if (kind === "bday") { try { cd = JSON.parse(localStorage.getItem("oros-contacts-data") || "null"); } catch (e) {} }
+      p.appendChild(kit.el("div", "pk-sec", t("sb.k." + kind)));
+      rows.slice(0, 6).forEach(function (r) {
+        var row = kit.el("div", "pk-row pk-st");
+        var go = kit.pbtn("pk-lnk", null, function () { kit.close(); opener(kind, r)(); }, r.title);
+        go.appendChild(kit.el("span", "pk-w", r.title));
+        var when = agWhen(r, today);
+        if (when) go.appendChild(kit.el("span", "pk-t" + (when === t("sb.ag.late") ? " pk-late" : ""), when));
+        row.appendChild(go);
+        if (r.done && H && typeof H.done === "function" && r.kind === "task") {
+          row.appendChild(kit.pbtn("pk-act", t("sb.ag.done"), function () {
+            kit.close();
+            call(function () { H.done(app, r.done); });
+            agendaStale();
+          }, t("sb.ag.doneL").replace("{t}", r.title)));
+        }
+        var w = cd ? wishOf(cd, r, today) : null;
+        if (w) row.appendChild(kit.pbtn("pk-act", t("sb.wish.send"), function () { kit.close(); sendWish(w); }, t("sb.wish.sendL").replace("{name}", w.name || r.title)));
+        p.appendChild(row);
+      });
+      if (rows.length > 6) p.appendChild(kit.el("div", "pk-empty", t("sb.list.more").replace("{n}", rows.length - 6).trim()));
+      p.appendChild(kit.pbtn("pk-open", t("pk.open").replace("{app}", appName(app) || app), function () { kit.open(app); }));
+      return true;
+    }
+    Object.keys(AG_PEEK).forEach(function (k) { FILL[k] = function (p, kit) { return agendaFill(k, p, kit); }; });
     // AI-BAL helpers
     function locNow() { return call(function () { return root.orosI18n.locale(api.host().lang ? api.host().lang() : "en"); }) || undefined; }
     function numText(x, L) { return call(function () { return x.toLocaleString(L); }) || String(x); }
@@ -865,6 +1318,43 @@
         return { v: val, l: lab, cls: a.over && money ? "sb-now" : (a.near ? "sb-soon" : ""), u: a.over ? 1 : 0, tip: tip, n: n,
                  go: function () { if (!api.peek || !api.peek("ai")) api.host().open("assistant"); } };
       },
+      bday: function (now) { return nextCard("bday", now); },
+      crm: function (now) { return strict() ? null : nextCard("crm", now); },
+      shop: function (now) { return strict() ? null : nextCard("shop", now); },
+      forms: function (now) { return nextCard("forms", now); },
+      pets: function (now) { return nextCard("pets", now); },
+      garage: function (now) { return nextCard("garage", now); },
+      letters: function (now) { return nextCard("letters", now); },
+      publish: function (now) { return nextCard("publish", now); },
+      // RECENT-1: the newest file you worked on in Files (7 days); names
+      // hide under Sensitive work and while Files is locked.
+      recent: function (now) {
+        if (strict() || appLocked("files")) return null;
+        var raw = null;
+        try { raw = localStorage.getItem("oros-files-recents"); } catch (e) {}
+        var l = recentFiles(raw, 5).filter(function (f) { return now - f.at < 7 * 86400000; });
+        if (!l.length) return null;
+        return { v: l[0].name.slice(0, 40), l: "", cls: "sb-txt", tip: t("sb.recent.tip").replace("{f}", l[0].name.slice(0, 80)) + " · " + (appName("files") || "Files"),
+                 go: function () { if (!api.peek || !api.peek("recent")) call(function () { root.__orosOpenAt("files", { path: l[0].path }); }); } };
+      },
+      // BABY-SB: with nothing due today, the time since the last feed (a
+      // number, never a name or a word of Baby's), so the panel is a tap away.
+      baby: function (now) {
+        var c = nextCard("baby", now);
+        if (c || strict() || appLocked("baby")) return c;
+        var C = root.orosBabyCore;
+        if (!C) { if (!bc.busy && typeof api.script === "function") { bc.busy = true; api.script("baby/core.js", function () { bc.busy = false; api.repaint(["baby"]); }, function () { bc.busy = false; }); } return null; }
+        var data = null;
+        try { data = C.parse(localStorage.getItem(C.STORAGE_KEY)); } catch (e) {}
+        var k = babyNow(data, C, now)[0];
+        if (!k) return null;
+        var v = k.feeding ? t("sb.baby.feeding") : k.feedAgo !== null ? durOf(Math.round(k.feedAgo / 60000) * 60, t) : "–";
+        return { v: v, l: k.feeding ? "" : t("sb.baby.since"), cls: "",
+                 tip: t("sb.baby.feed") + ": " + (k.feeding || k.feedAgo === null ? v : t("sb.baby.ago").replace("{d}", v)) + " · " + appName("baby"),
+                 go: function () { if (!api.peek || !api.peek("baby")) api.host().open("baby"); } };
+      },
+      health: function (now) { return nextCard("health", now); },
+      cycle: function (now) { return nextCard("cycle", now); },
       habits: function (now) { return countCard("habits", now); },
       plants: function (now) { return countCard("plants", now); },
       chores: function (now) { return countCard("chores", now); },
@@ -912,7 +1402,7 @@
         var pct = call(function () { return s.pct.toLocaleString(loc, { maximumFractionDigits: 0 }); }) || String(Math.round(s.pct));
         return { v: f, l: t(s.low ? "sb.storage.low" : "sb.storage.label"), cls: s.low ? "sb-soon" : "",
                  tip: t(s.host ? "sb.storage.tip.disk" : "sb.storage.tip").replace("{f}", f).replace("{t}", tot).replace("{p}", pct),
-                 go: function () { call(function () { root.__orosOpenAt("settings", { section: "system", item: "about-device" }); }); } };
+                 go: function () { if (!api.peek || !api.peek("storage")) call(function () { root.__orosOpenAt("settings", { section: "system", item: "about-device" }); }); } };
       },
       // NEWCARDS-1: the next alarm (24 h), the next bill (14 days), sync trouble.
       alarm: function (now) {
@@ -925,7 +1415,7 @@
         var mins = Math.round((a.at - now) / 60000), inTxt = mins < 60 ? t("sb.alarm.inM").replace("{n}", mins) : t("sb.alarm.inH").replace("{n}", Math.round(mins / 60));
         return { v: hm, l: a.label || inTxt, cls: mins <= 10 ? "sb-soon" : "",
                  tip: t("sb.alarm.tip").replace("{t}", hm).replace("{w}", inTxt) + (a.label ? " · " + a.label : "") + " · " + (appName("time") || "Time"),
-                 go: function () { if (typeof root.__orosOpenTime === "function") call(function () { root.__orosOpenTime("alarms"); }); else api.host().open("time"); } };
+                 go: function () { if (!api.peek || !api.peek("alarm")) openAlarms(); } };
       },
       bill: function () {
         if (strict() || appLocked("budget")) return null;
@@ -939,6 +1429,14 @@
         return { v: when, l: name + " · " + amt + (b.more ? " +" + b.more : ""), cls: b.days <= 1 ? "sb-soon" : "",
                  tip: t("sb.bill.tip").replace("{n}", name).replace("{a}", amt).replace("{w}", when) + (b.more ? " · " + t("sb.bill.more").replace("{n}", b.more) : "") + " · " + (appName("budget") || "Budget"),
                  go: function () { call(function () { root.__orosOpenAt("budget", { sub: b.id }); }); } };
+      },
+      feeds: function () {
+        if (appLocked("feeds")) return null;
+        var f = feedsNow();
+        if (!f) return null;
+        var L = locNow(), n = numText(f.n, L);
+        return { v: n, l: t(f.n === 1 ? "sb.feeds.one" : "sb.feeds.label"), tip: t("sb.feeds.tip").replace("{n}", n) + " · " + (appName("feeds") || "Reader"),
+                 go: function () { if (!api.peek || !api.peek("feeds")) api.host().open("feeds"); } };
       },
       cloud: function (now) {
         var S = root.orosSync;
@@ -983,13 +1481,13 @@
       icon: function (kind) { return IC[kind] || ""; },
       stale: agendaStale,
       canPeek: function (kind) { return !!PEEKS[kind] && !!STATE[kind] && !!STATE[kind](Date.now()); },
-      fill: function (kind, panel, kit) { return FILL[kind] ? FILL[kind](panel, kit) : false; }
+      fill: function (kind, panel, kit) { if (kind === "alarm") skipped = []; return FILL[kind] ? FILL[kind](panel, kit) : false; }
     };
   }
 
-  var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, dayGap: dayGap,
+  var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, agendaRows: agendaRows, wishOf: wishOf, wishHref: wishHref, roomRows: roomRows, babyNow: babyNow, recentFiles: recentFiles, AG_PEEK: AG_PEEK, dayGap: dayGap,
               durOf: durOf, screenRows: screenRows, storageOf: storageOf, bytesOf: bytesOf, LOW_PCT: LOW_PCT,
-              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, weekDays: weekDays, alarmCard: alarmCard, billCard: billCard, cloudCard: cloudCard, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
+              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, weekDays: weekDays, alarmCard: alarmCard, alarmsAhead: alarmsAhead, billCard: billCard, cloudCard: cloudCard, feedsCard: feedsCard, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
   if (typeof module !== "undefined" && module.exports) module.exports = EXP;
   root.orosSmartBarApps = EXP;
 })(typeof window !== "undefined" ? window : globalThis);
