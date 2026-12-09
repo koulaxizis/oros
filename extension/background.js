@@ -147,12 +147,31 @@ if (api.alarms) {
    closes the tab. The sync dot tells when the round is over: "synced"
    or "err" after a round; "off" (no sync) or "locked" (sync passphrase
    not remembered) ends it after a few seconds; at most 60 s. */
+// SY-IDB W6: an empty answer reads the vault from IndexedDB
+// "oros-appstore" (as OrosVault's readTab; never creates the database).
 function syncStateInPage(k, ek) {
   const d = document.getElementById("sync-dot");
-  let raw = null, erased = null;
+  let raw = null, erased = null, mark = null;
   try { raw = localStorage.getItem(k); } catch (e) { raw = null; }
   try { erased = localStorage.getItem(ek); } catch (e) { erased = null; }   // SOS-1 S2
-  return { s: d ? String(d.getAttribute("data-state") || "") : "", raw: raw, erased: erased };
+  const out = { s: d ? String(d.getAttribute("data-state") || "") : "", raw: raw, erased: erased };
+  if (raw !== null) return out;
+  try { mark = JSON.parse(localStorage.getItem("oros-appstore") || "null"); } catch (e) { mark = null; }
+  if (!mark || typeof mark.id !== "string" || !Array.isArray(mark.keys) || mark.keys.indexOf(k) < 0 || typeof indexedDB === "undefined") return out;
+  return new Promise((ok) => {
+    let r;
+    try { r = indexedDB.open("oros-appstore"); } catch (e) { ok(out); return; }
+    r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} };
+    r.onerror = r.onblocked = () => ok(out);
+    r.onsuccess = () => {
+      const db = r.result;
+      try {
+        const g = db.transaction("kv", "readonly").objectStore("kv").get(k);
+        g.onsuccess = () => { const v = g.result; if (v && v.id === mark.id && typeof v.t === "string") out.raw = v.t; db.close(); ok(out); };
+        g.onerror = () => { db.close(); ok(out); };
+      } catch (e) { try { db.close(); } catch (e2) {} ok(out); }
+    };
+  });
 }
 let updating = null;
 async function updateViaTab() {

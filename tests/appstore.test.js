@@ -344,3 +344,38 @@ test("W5: Contacts join the moved keys and their data moves", async () => {
   assert.ok(!br.ls.has("oros-contacts-data"));
   assert.strictEqual(win(t).localStorage.getItem("oros-contacts-data"), c);
 });
+
+test("W6: the Passwords vault and the sync mailbox move; a packed mailbox is kept as it is", async () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "i18n.js"), "utf8");
+  assert.match(src, /"oros-passwords-vault": "passwords"/);
+  assert.match(src, /"oros-remote-carry": ""/);
+  const br = browser(), t = tab(br);
+  const vault = JSON.stringify({ v: 2, hdr: { kid: "k1" }, blobs: { a: "Y2lwaGVy" } });
+  const carry = "\u0001Z1" + "packed-mailbox-text";
+  br.ls.set("oros-passwords-vault", vault);
+  br.ls.set("oros-remote-carry", carry);
+  win(t); await settle(40);
+  assert.ok(!br.ls.has("oros-passwords-vault") && !br.ls.has("oros-remote-carry"));
+  assert.strictEqual(t.ss.get("oros-as:oros-remote-carry"), "\u0001R1" + carry, "not packed twice");
+  const w = win(t);
+  assert.strictEqual(w.localStorage.getItem("oros-passwords-vault"), vault);
+  assert.strictEqual(w.localStorage.getItem("oros-remote-carry"), carry);
+  // an older orOS writes the mailbox again: the moved one stays, the old one is dropped (the cloud has it)
+  br.ls.set("oros-remote-carry", '{"old":1}');
+  const t2 = tab(br);
+  win(t2); await settle(40);
+  assert.strictEqual(win(t2).localStorage.getItem("oros-remote-carry"), carry);
+  assert.ok(!br.ls.has("oros-remote-carry"));
+  const imp = JSON.parse(br.ls.get("oros-import-carry") || "{}");
+  assert.ok(!("" in imp), "the mailbox never goes to the import list");
+});
+
+test("W6: the add-on reads the vault from IndexedDB when the page's localStorage has none", () => {
+  for (const f of ["extension/pmvault.js", "extension/background.js"]) {
+    const s = fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+    assert.match(s, /indexedDB\.open\("oros-appstore"\)/, f);
+    assert.match(s, /onupgradeneeded = .*abort\(\)/, f + " never creates the database");
+    assert.match(s, /v\.id === mark\.id/, f + " only the record of the mark's id");
+  }
+  assert.strictEqual(require("../extension/manifest.json").version, "2.5.0");
+});
