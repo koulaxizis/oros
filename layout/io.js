@@ -1291,7 +1291,9 @@
   // LY-FONTDIR: the same walk notes the font files of the font folders
   // (a folder named Fonts, Γραμματοσειρές, Schriften or Polices, and
   // its subfolders); orOS's own library (/internal/Fonts) is not one.
-  var FONT_FILE_RE = /\.(ttf|otf|ttc|otc|woff2?)$/i, LIB_FONTS = 3000;
+  // A .zip there counts too (a font as downloaded): its font files are
+  // read only when a font is looked for (fontsFromFolders).
+  var FONT_FILE_RE = /\.(ttf|otf|ttc|otc|woff2?|zip)$/i, LIB_FONTS = 3000;
   var libFonts = [];
   function fontDirName(n) {
     var k = String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -1304,7 +1306,7 @@
     return seg.some(fontDirName);
   }
   function fontKey(n) { return String(n || "").replace(/^[A-Z]{6}\+/, "").replace(/\.[a-z0-9]+$/i, "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
-  function fontEntry(p, cloud) { return { path: p, key: fontKey(p.slice(p.lastIndexOf("/") + 1)), cloud: !!cloud }; }
+  function fontEntry(p, cloud) { return { path: p, key: fontKey(p.slice(p.lastIndexOf("/") + 1)), cloud: !!cloud, zip: /\.zip$/i.test(p) }; }
   function libVault() {
     try { var p = window.parent; if (p && p !== window && p.orosVault) return p.orosVault; } catch (e) { void e; }
     return window.orosVault || null;
@@ -1715,7 +1717,27 @@
   // it joins the library, as if the person had added it in Settings ›
   // Fonts. A family found there with PostScript outlines only is noted
   // (fontDirNote.ps): Layout's PDFs need its TrueType file.
-  var FD_PER_NAME = 8, FD_READS = 40, fontDirNote = null;
+  var FD_PER_NAME = 8, FD_READS = 40, FD_ZIPS = 20, FD_ZIP_MAX = 100 * 1024 * 1024, fontDirNote = null;
+  var FONT_IN_ZIP = /\.(ttf|otf|ttc|otc|woff2?)$/i;
+  // the font files inside the font folders' zips, as entries with their
+  // bytes (path "<zip>!<name>"); a zip that cannot be read adds none
+  function zipFonts(zips) {
+    var Z = window.LY_IDML, out = [], chain = Promise.resolve();
+    if (!Z || typeof Z.unzipFiles !== "function") return Promise.resolve(out);
+    zips.slice(0, FD_ZIPS).forEach(function (z) {
+      chain = chain.then(function () { return LY.diskFile(z.path); }).then(function (blob) {
+        if (!blob || blob.size > FD_ZIP_MAX) return null;
+        return blob.arrayBuffer().then(function (buf) {
+          return Z.unzipFiles(buf, function (n) { return FONT_IN_ZIP.test(n) && !/(^|\/)(__MACOSX|\.)/.test(n); });
+        }).then(function (files) {
+          Object.keys(files).sort().forEach(function (n) {
+            out.push({ path: z.path + "!" + n, key: fontKey(n.slice(n.lastIndexOf("/") + 1)), data: files[n] });
+          });
+        });
+      }).then(null, function () { return null; });
+    });
+    return chain.then(function () { return out; });
+  }
   function fontNear(a, b) {
     var n = 0, m = Math.min(a.length, b.length);
     while (n < m && a.charCodeAt(n) === b.charCodeAt(n)) n++;
@@ -1729,13 +1751,16 @@
     if (!want.length || !diskFs()) return Promise.resolve(false);
     // a fresh look: a font file put there a moment ago counts
     return diskLibrary(true).then(function () {
-      var files = libFonts.slice(), tried = {}, reads = 0, added = {}, ps = {}, chain = Promise.resolve();
+      var plain = libFonts.filter(function (f) { return !f.zip; });
+      return zipFonts(libFonts.filter(function (f) { return f.zip; })).then(function (inZips) { return plain.concat(inZips); });
+    }).then(function (files) {
+      var tried = {}, reads = 0, added = {}, ps = {}, chain = Promise.resolve();
       want.forEach(function (nm) {
         var key = fontKey(nm), k = F.squash(nm);
         files.filter(function (f) { return fontNear(key, f.key); }).slice(0, FD_PER_NAME).forEach(function (f) {
           if (tried[f.path] || reads >= FD_READS) return;
           tried[f.path] = 1; reads++;
-          chain = chain.then(function () { return LY.diskFile(f.path); }).then(function (blob) {
+          chain = chain.then(function () { return f.data ? new Blob([f.data]) : LY.diskFile(f.path); }).then(function (blob) {
             if (!blob || blob.size > F.MAX * 2) return null;
             return blob.arrayBuffer().then(F.unwoff).then(function (buf) {
               if (!buf) return null;

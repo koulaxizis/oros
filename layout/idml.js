@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Layout — InDesign .idml import (v1.1.0)
+// orOS Layout — InDesign .idml import (v1.2.0)
 // An IDML file is a zip of XML parts (designmap.xml, Spreads/,
 // MasterSpreads/, Stories/, Resources/). This reads it into a NEW
 // Layout document: page size, facing pages, margins, columns, bleed,
@@ -22,6 +22,8 @@
 //     text after the story.
 //   - Not imported (counted in stats.skipped): buttons and other
 //     interactive objects. Tables keep no borders or cell fills.
+// 1.2.0 (LY-FONTDIR) adds unzipFiles(): a zip's binary entries, for
+// the font files of a zipped font download.
 // Exposes LY_IDML (browser) or module.exports (Node tests).
 // ============================================================
 (function (root) {
@@ -95,6 +97,27 @@
         if (en.method === 8) return inflate(d, MAX_ENTRY);
         return null;
       }).then(function (u) { if (u) files[en.name] = utf8(u); });
+    });
+    return chain.then(function () { return files; });
+  }
+
+  // The binary entries of a zip that test(name) picks → Promise of
+  // { path: Uint8Array } (LY-FONTDIR: the font files of a zipped font
+  // download). Same caps as unzip(); no path that climbs out.
+  function unzipFiles(buf, test) {
+    var b = new Uint8Array(buf), list = entries(b);
+    if (!list) return Promise.reject(new Error("zip"));
+    var files = {}, total = 0, chain = Promise.resolve();
+    list.forEach(function (en) {
+      if (!test(en.name) || /(^|\/)\.\.(\/|$)/.test(en.name)) return;
+      if (en.size > MAX_ENTRY || (total += en.size) > MAX_TOTAL) return;
+      var d = dataOf(b, en);
+      if (!d) return;
+      chain = chain.then(function () {
+        if (en.method === 0) return d;
+        if (en.method === 8) return inflate(d, MAX_ENTRY);
+        return null;
+      }).then(function (u) { if (u) files[en.name] = u; }, function () {});
     });
     return chain.then(function () { return files; });
   }
@@ -751,7 +774,7 @@
     return type ? new Blob([u], { type: type }) : null;
   }
 
-  var api = { unzip: unzip, convert: convert, open: open, imageBlob: imageBlob };
+  var api = { unzip: unzip, unzipFiles: unzipFiles, convert: convert, open: open, imageBlob: imageBlob };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.LY_IDML = api;
 })(typeof window !== "undefined" ? window : this);
