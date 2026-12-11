@@ -1714,22 +1714,30 @@
       if (changed.indexOf(openId) >= 0 && JSON.stringify(d) !== JSON.stringify(was)) emit("remote");
     } else renderHome();
   }
-  var rescanning = false, rescanAgain = false;
+  var rescanning = false, rescanAgain = false, rescanWait = [];
+  // → Promise, once the files were read again (and any rescan asked
+  // meanwhile is done too)
   function diskRescan() {
-    if (!disk || !diskReady) return;
-    if (rescanning) { rescanAgain = true; return; }
+    if (!disk || !diskReady) return Promise.resolve();
+    var p = new Promise(function (ok) { rescanWait.push(ok); });
+    if (rescanning) { rescanAgain = true; return p; }
     rescanning = true;
     LY.flushStory && LY.flushStory();
     var openBefore = LY.doc ? JSON.stringify(LY.doc) : null;
+    var waiting = rescanWait.splice(0);
+    var done = function () { waiting.forEach(function (ok) { ok(); }); };
     disk.rescan(data).then(function (r) {
       rescanning = false;
       // an edit made while the files were read is merged, never lost
       var now2 = r.data;
       if (LY.doc && JSON.stringify(LY.doc) !== openBefore) now2 = M.mergeData(now2, { docs: [LY.doc], dt: {} });
       diskApply(now2, r.changed);
+      done();
       if (rescanAgain) { rescanAgain = false; diskRescan(); }
-    }, function () { rescanning = false; });
+    }, function () { rescanning = false; done(); if (rescanAgain) { rescanAgain = false; diskRescan(); } });
+    return p;
   }
+  LY.diskRescan = diskRescan;
   function watchVault() {
     var v = null;
     try { v = window.parent && window.parent !== window ? window.parent.orosVault : null; } catch (e) { v = null; }
@@ -2743,8 +2751,22 @@
   // .webp .gif) becomes a new image frame on the current page, or on
   // page 1 of a new document when none is open (io.js placeFromBlob).
   var searchReady = false, searchLater = null;   // fonts first (boot)
+  // L5 (Glarolykoi 2026-12-11): another orOS on this device (the tray
+  // host and a window) writes the same document files, and only a sync
+  // from the cloud made Layout read them again: a request from the
+  // Assistant or orOS Gate found only the documents it had loaded
+  // itself (a cover_doc or combine part made in the window was "not
+  // there"). Every request now reads the changed files first, in order.
+  var targetChain = Promise.resolve();
   function openSearchTarget(tg) {
     if (!searchReady) { searchLater = tg; return; }
+    if (tg && typeof tg === "object" && !tg.openFile && !tg.placeImage && disk && diskReady) {
+      targetChain = targetChain.then(function () { return diskRescan(); }).then(function () { openTargetNow(tg); }, function () { openTargetNow(tg); });
+      return;
+    }
+    openTargetNow(tg);
+  }
+  function openTargetNow(tg) {
     // { openFile: { token } }: a file from the system's "Open with"
     // (shell fileopen.js), taken once, then the Open button's import.
     if (tg && tg.openFile) {

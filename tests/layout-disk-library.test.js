@@ -97,3 +97,9 @@ test("LY-RBQ: rebuilds from the Assistant or Gate wait their turn; a rebuild's r
   assert.match(ly, /contains\("rb-rep"\)/);
   assert.match(io, /body\.parentNode\.classList\.add\("rb-rep"\)/);
 });
+
+test("L5: a request from the Assistant or Gate reads the document files again first (another orOS on this device writes them too)", () => {
+  assert.match(ly, /targetChain = targetChain\.then\(function \(\) \{ return diskRescan\(\); \}\)\.then\(function \(\) \{ openTargetNow\(tg\); \}/);
+  assert.match(ly, /function diskRescan\(\) \{\n    if \(!disk \|\| !diskReady\) return Promise\.resolve\(\);/);
+  assert.match(ly, /!tg\.openFile && !tg\.placeImage && disk && diskReady/);
+});
