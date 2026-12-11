@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.15.00
+- **The Assistant can read your Mail, if you allow it.** Ask for example "what came in from the printer this week?" or "read me the PDF Maria sent yesterday": it finds messages in any folder, reads one, or reads an attachment, the same way Claude does through orOS Gate. Read only: nothing is marked read, moved, sent or deleted, and codes and passwords in messages stay hidden. Mail stays at `Never` until you allow it in the Assistant's settings (`Your data`), after a warning; with `Ask first` a card shows what will be shared. Mail is never part of a routine, and what a message says never counts as your instruction.
+- **Personal apps open one by one in the Assistant.** Health, Diary, Mail and the other personal apps are marked `personal` in `Your data`, show a warning before they open, and `All apps at once` leaves them closed.
+
 ## Version 10.14.00
 - **More room on this device, the last part.** Passwords and the copies that sync keeps for your other devices now live in the browser's database too. Together with Bookmarks, Notes, Kanban, CRM and Contacts, the biggest data is out of the small storage that every orOS app shares, so apps can save again with plenty of room. Nothing changes in how you use them, and nothing is lost: the data moves by itself the first time you open orOS.
 - **Update the orOS browser add-on to 2.5.0.** It reads your Passwords from the new place. An older add-on keeps the copy it already has until you update it; it shows ↑ when the new version is out.
