@@ -1,5 +1,5 @@
 // ============================================================
-// orOS — launcher.js (favourites: desktop shortcuts + Dock, menu apps, v1.10.0)
+// orOS — launcher.js (favourites: desktop shortcuts + Dock, menu apps, v1.11.0)
 // ------------------------------------------------------------
 // A shell component, like pet.js: it runs IN the shell document,
 // keeps its own storage and registers its own sync slice. shell.js
@@ -44,6 +44,13 @@
 //     default) puts the smart top bar's cards (smartbar.js) in #ld-cards
 //     at the end of a bottom Dock on windows at least 760 px wide;
 //     elsewhere they stay in the top bar. Pure part: cardsHere.
+//   • 1.11.0 (DOCK-HOME, Chris 2026-12-08): on a phone the Dock is not
+//     a bar: its apps (and groups, as folders) are big icons on the
+//     desktop, first, then the desktop shortcuts, like a phone's home
+//     screen. A tablet chooses (device-local `oros-launcher-view`,
+//     icons by default), a computer keeps the bar. Same synced data:
+//     moving or removing one there changes the Dock everywhere.
+//     Pure part: deviceKind / viewFor / homeEntries.
 //
 // Data (synced, slice "launcher", key oros-launcher-data):
 //   { ver:1, items:[{ id, desk, dock, mtime }] }
@@ -70,7 +77,7 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.10.0";
+  var VER = "1.11.0";
   var DATA_KEY = "oros-launcher-data";
   var MENU_KEY = "oros-menu-apps";
   var MAX_ITEMS = 500;
@@ -574,6 +581,51 @@
     return !!(p && p.on && p.cards && side === "bottom" && (Number(width) || 0) >= CARDS_W);
   }
 
+  // ---------- 1e. Home screen (DOCK-HOME, pure) ----------
+  // Chris 2026-12-08: the Dock's apps travel to every device (they always
+  // did: slice "launcher"); on a phone they are big icons on the desktop,
+  // like a home screen; a tablet picks the bar or the icons; a computer
+  // keeps the bar. Nothing new is synced: only the view is per device.
+  var VIEWS = ["dock", "icons"];
+  var PHONE_MAX = 600;          // a phone's screen: the short side under this (CSS px)
+  // computer = a fine pointer that hovers (as multitasking and LOOK-1
+  // tell a computer); otherwise the screen's short side.
+  function deviceKind(w, h, fine) {
+    if (fine) return "computer";
+    var s = Math.min(Number(w) || 0, Number(h) || 0);
+    return s > 0 && s < PHONE_MAX ? "phone" : "tablet";
+  }
+  // "icons" or "dock". A phone always icons, a computer always the bar,
+  // a tablet its stored choice (icons until it chooses the bar).
+  function viewFor(kind, stored) {
+    if (kind === "computer") return "dock";
+    if (kind === "phone") return "icons";
+    return stored === "dock" ? "dock" : "icons";
+  }
+  // The home screen in order: the Dock as shown (a group is one folder),
+  // then the desktop shortcuts not already there. Each entry carries the
+  // place it belongs to ("dock" | "desk"), so its menu moves it there.
+  // dockOk / deskOk (optional): the ids that may show; canon(id) (optional):
+  // the app an id opens, so an alias and its home show once.
+  function homeEntries(data, dockOk, deskOk, canon) {
+    canon = canon || function (x) { return x; };
+    var d = normalize(data), seen = {}, out = [];
+    dockEntries(d, dockOk).forEach(function (en) {
+      var e = en.group ? { group: en.group, name: en.name, ids: en.ids.slice(), key: en.key, place: "dock" }
+        : { app: en.app, key: en.key, place: "dock" };
+      out.push(e);
+      (e.group ? e.ids : [e.app]).forEach(function (id) { seen[canon(id)] = true; });
+    });
+    list(d, "desk").forEach(function (id) {
+      if (deskOk && deskOk.indexOf(id) < 0) return;
+      var c = canon(id);
+      if (seen[c]) return;
+      seen[c] = true;
+      out.push({ app: id, key: find(d, id).desk, place: "desk" });
+    });
+    return out;
+  }
+
   var model = { normalize: normalize, merge: merge, list: list, isPinned: isPinned, pin: pin, move: move, moveTo: moveTo, VER: VER, DATA_KEY: DATA_KEY,
                 menuNormalize: menuNormalize, menuMerge: menuMerge, menuHiddenIds: menuHiddenIds,
                 menuSetHidden: menuSetHidden, menuPreset: menuPreset, MENU_KEY: MENU_KEY,
@@ -581,7 +633,8 @@
                 badgeCounts: badgeCounts, badgeText: badgeText, lateTasks: lateTasks, BADGE_NEVER: BADGE_NEVER.slice(),
                 cardsHere: cardsHere, CARDS_W: CARDS_W,
                 dockEntries: dockEntries, dockMoveTo: dockMoveTo, groupAdd: groupAdd, groupLeave: groupLeave,
-                groupRename: groupRename, groupUngroup: groupUngroup, groupName: groupName, GID_RE: GID_RE };
+                groupRename: groupRename, groupUngroup: groupUngroup, groupName: groupName, GID_RE: GID_RE,
+                deviceKind: deviceKind, viewFor: viewFor, homeEntries: homeEntries, VIEWS: VIEWS.slice(), PHONE_MAX: PHONE_MAX };
 
   if (typeof module !== "undefined" && module.exports) module.exports = model;
   if (!root || !root.document) return;
@@ -770,6 +823,21 @@
   }
   function overApps(p) { return p.over === true; }
 
+  // DOCK-HOME: this device's view of the Dock (device-local, never synced,
+  // not in LOOK-1: only a tablet has a choice). "dock" | "icons" | unset.
+  var VIEW_KEY = "oros-launcher-view";
+  function kindNow() {
+    var sc = root.screen || {};
+    return deviceKind(sc.width || root.innerWidth, sc.height || root.innerHeight, finePointer());
+  }
+  function storedView() {
+    var v = null;
+    try { v = root.localStorage.getItem(VIEW_KEY); } catch (e) {}
+    return VIEWS.indexOf(v) >= 0 ? v : null;
+  }
+  // The Dock's apps are icons on the desktop here (and the bar is not drawn).
+  function homeView() { return viewFor(kindNow(), storedView()) === "icons"; }
+
   // ---------- 4. Strings ----------
   // The shell's table (translations.js "ln.<key>"), German and other
   // languages from the shell pack.
@@ -809,6 +877,15 @@
     "background:transparent;border:1px solid transparent;border-radius:10px;color:var(--text);cursor:pointer;",
     "-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}",
     ".ld-ic:hover,.ld-ic:focus-visible{background:var(--accent-soft);border-color:var(--border)}",
+    // DOCK-HOME: the home screen (a phone; a tablet that chose icons): big icons, 4 to a row at 360 px
+    "#ld-desk.ld-home{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px;max-width:none}",
+    "@media (min-width:480px){#ld-desk.ld-home{grid-template-columns:repeat(5,minmax(0,1fr))}}",
+    "@media (min-width:600px){#ld-desk.ld-home{grid-template-columns:repeat(auto-fill,104px)}}",
+    "#ld-desk.ld-home .ld-tile{width:64px;height:64px;border-radius:18px}",
+    "#ld-desk.ld-home .ld-tile svg{width:34px;height:34px}",
+    "#ld-desk.ld-home .ld-name{font-size:12.5px}",
+    "#ld-desk.ld-home .ld-gtile{padding:8px}",
+    "#ld-desk.ld-home .ld-gtile .ld-gmini svg{width:20px;height:20px}",
     ".ld-tile{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;",
     "background:var(--panel-bg);color:var(--accent);border:1px solid var(--border);box-shadow:0 2px 8px var(--shadow)}",
     ".ld-tile svg{width:28px;height:28px}",
@@ -1055,7 +1132,7 @@
     var old = pop.querySelector(".ld-note");
     if (old) old.remove();
     var cb = pop.querySelector('input[data-k="dock"]');
-    if (!cb || !cb.checked || prefs().on) return;
+    if (!cb || !cb.checked || prefs().on || homeView()) return;   // DOCK-HOME: shown as icons
     var note = doc.createElement("div");
     note.className = "ld-note";
     note.appendChild(doc.createTextNode(tr("dockOff") + " "));
@@ -1273,7 +1350,7 @@
       else if (e.key === "ArrowUp") { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
       else if (e.key === "Tab") { closeCtx(false); }
     });
-    placePop(m, anchor, x, y, place === "dock");
+    placePop(m, anchor, x, y, place === "dock" && !inHome(anchor));
     ctx = { el: m, back: anchor };
     doc.addEventListener("pointerdown", ctxOutside, true);
     var first = m.querySelector("button:not(:disabled)");
@@ -1292,6 +1369,10 @@
       else if (side === "right") { x = ar.left - r.width - 8; y = ar.top; }
       else if (side === "top") y = ar.bottom + 8;
       else y = Math.min(y, ar.top) - r.height - 8;   // upwards from a bottom Dock
+    } else if (!x && !y && anchor) {                // DOCK-HOME: under a home-screen icon
+      var hr = anchor.getBoundingClientRect();
+      x = hr.left; y = hr.bottom + 4;
+      if (y + r.height > vh - 8) y = hr.top - r.height - 4;
     }
     m.style.left = Math.max(8, Math.min(x, vw - r.width - 8)) + "px";
     m.style.top = Math.max(8, Math.min(y, vh - r.height - 8)) + "px";
@@ -1328,7 +1409,7 @@
       else if (e.key === "ArrowUp") { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
       else if (e.key === "Tab") { closeCtx(false); }
     });
-    placePop(m, anchor, 0, 0, true);
+    placePop(m, anchor, 0, 0, !inHome(anchor));
     ctx = { el: m, back: anchor };
     doc.addEventListener("pointerdown", ctxOutside, true);
     var first = m.querySelector("button");
@@ -1349,15 +1430,25 @@
     focusIcon(en.group || (find(load(), en.app) || {}).grp || id, "dock");
   }
 
+  // DOCK-HOME: with the Dock shown as icons its entries live in #ld-desk.
   function focusIcon(id, place) {
-    var el = doc.querySelector((place === "dock" ? "#ld-dock" : "#ld-desk") + ' [data-app="' + id + '"]') ||
-      (place === "dock" ? doc.querySelector('#ld-dock [data-group="' + id + '"]') : null);
+    var sel = place === "dock" && !homeView() ? "#ld-dock" : "#ld-desk";
+    var el = doc.querySelector(sel + ' [data-app="' + id + '"]') || doc.querySelector(sel + ' [data-group="' + id + '"]');
     if (el) el.focus();
   }
+  function groupEl(gid) { return doc.querySelector('#ld-dock [data-group="' + gid + '"], #ld-desk [data-group="' + gid + '"]'); }
+  function inHome(el) { return !!(el && el.closest && el.closest("#ld-desk")); }
 
   // Long press on touch (500 ms; moving more than 10 px cancels; the
   // click that follows is swallowed). Mouse: the contextmenu event.
   function wireIcon(b, id, place) {
+    wirePress(b, function () { launch(id); }, function (x, y, kb) {
+      var r = b.getBoundingClientRect();
+      openCtx(id, place, b, kb ? r.left : x, kb ? (place === "dock" && !inHome(b) ? r.top : r.bottom) : y);
+    });
+  }
+  // tap(): a click; menu(x, y, kb): a long press, right-click or the context-menu key.
+  function wirePress(b, tap, menu) {
     var timer = null, sx = 0, sy = 0, fired = 0;
     b.addEventListener("pointerdown", function (e) {
       if (e.pointerType === "mouse") return;
@@ -1366,7 +1457,7 @@
       timer = setTimeout(function () {
         timer = null;
         fired = Date.now();
-        openCtx(id, place, b, sx, sy);
+        menu(sx, sy, false);
       }, 500);
     });
     b.addEventListener("pointermove", function (e) {
@@ -1378,13 +1469,12 @@
     b.addEventListener("contextmenu", function (e) {
       e.preventDefault();
       if (Date.now() - fired < 1000) return;      // the long press already opened it
-      var r = b.getBoundingClientRect();
       var kb = !e.clientX && !e.clientY;           // context-menu key
-      openCtx(id, place, b, kb ? r.left : e.clientX, kb ? (place === "dock" ? r.top : r.bottom) : e.clientY);
+      menu(e.clientX, e.clientY, kb);
     });
     b.addEventListener("click", function (e) {
       if (Date.now() - fired < 1000 || b.__ldDragged) { e.preventDefault(); b.__ldDragged = false; return; }
-      launch(id);
+      tap();
     });
   }
 
@@ -1409,30 +1499,39 @@
   }
 
   // ---------- 10. Desktop shortcuts ----------
+  function canonId(id) { var a = appById(id); return a ? a.id : id; }
   function paintDesktop() {
     var desk = host && host.desktop;
     if (!desk) return;
     var grid = doc.getElementById("ld-desk");
-    var ids = shown("desk");
-    if (!ids.length) { if (grid) grid.remove(); return; }
+    // DOCK-HOME: shown as icons, the Dock comes first (groups as folders),
+    // then the desktop shortcuts not already there.
+    var home = homeView();
+    var entries = home ? homeEntries(load(), shown("dock"), shown("desk"), canonId)
+      : shown("desk").map(function (id) { return { app: id, place: "desk" }; });
+    if (!entries.length) { if (grid) grid.remove(); return; }
     var act = doc.activeElement;
-    var focusId = act && act.closest && act.closest("#ld-desk") ? act.getAttribute("data-app") : null;
+    var focusId = act && act.closest && act.closest("#ld-desk") ? (act.getAttribute("data-app") || act.getAttribute("data-group")) : null;
     if (!grid) {
       grid = doc.createElement("div");
       grid.id = "ld-desk";
       grid.setAttribute("role", "list");
       desk.appendChild(grid);
     }
-    grid.setAttribute("aria-label", tr("deskLabel"));
+    grid.classList.toggle("ld-home", home);
+    grid.setAttribute("aria-label", tr(home ? "homeLabel" : "deskLabel"));
     grid.lang = root.orosI18n ? root.orosI18n.lang() : ((host.lang && host.lang() === "el") ? "el" : "en");     // hyphenation of long names
     grid.textContent = "";
-    ids.forEach(function (id, pos) {
+    entries.forEach(function (en, pos) {
+      if (en.group) { grid.appendChild(homeGroupTile(en, pos)); return; }
+      var id = en.app;
       var app = appById(id);
       var b = doc.createElement("button");
       b.type = "button";
       b.className = "ld-ic";
       b.setAttribute("role", "listitem");
       b.setAttribute("data-app", id);
+      b.setAttribute("data-place", en.place);
       b.title = labelOf(app);
       b.setAttribute("data-ld-name", labelOf(app));
       b.appendChild(tileFor(app, pos));
@@ -1440,7 +1539,7 @@
       nm.className = "ld-name";
       nm.textContent = labelOf(app);
       b.appendChild(nm);
-      wireIcon(b, id, "desk");
+      wireIcon(b, id, en.place);
       grid.appendChild(b);
     });
     paintBadges();
@@ -1528,7 +1627,7 @@
   function paintDock() {
     if (!host) return;
     var p = prefs();
-    var ids = p.on ? shown("dock") : [];
+    var ids = p.on && !homeView() ? shown("dock") : [];     // DOCK-HOME: icons on the desktop instead
     var side = sideNow(p);
     if (!ids.length) { removeDock(); setVars(p, false, side); return; }
     var act = doc.activeElement;
@@ -1625,18 +1724,7 @@
     b.setAttribute("data-ld-name", name);
     b.setAttribute("aria-haspopup", "dialog");
     b.setAttribute("aria-expanded", "false");
-    var tile = doc.createElement("span");
-    tile.className = "ld-tile ld-gtile";
-    tile.setAttribute("data-hue", hueOf(null, pos));
-    en.ids.slice(0, 4).forEach(function (id) {
-      var app = appById(id);
-      if (!app) return;
-      var mini = doc.createElement("span");
-      mini.className = "ld-gmini";
-      mini.innerHTML = iconOf(app);          // static shell icon, not data
-      tile.appendChild(mini);
-    });
-    b.appendChild(tile);
+    b.appendChild(groupMinis(en, pos));
     var dot = doc.createElement("span");
     dot.className = "ld-dot";
     b.appendChild(dot);
@@ -1654,6 +1742,49 @@
       e.preventDefault();
       var r = b.getBoundingClientRect(), kb = !e.clientX && !e.clientY;
       openCtx(null, "dock", b, kb ? r.left : e.clientX, kb ? r.top : e.clientY, en.group);
+    });
+    return b;
+  }
+  function groupMinis(en, pos) {
+    var tile = doc.createElement("span");
+    tile.className = "ld-tile ld-gtile";
+    tile.setAttribute("data-hue", hueOf(null, pos));
+    en.ids.slice(0, 4).forEach(function (id) {
+      var app = appById(id);
+      if (!app) return;
+      var mini = doc.createElement("span");
+      mini.className = "ld-gmini";
+      mini.innerHTML = iconOf(app);          // static shell icon, not data
+      tile.appendChild(mini);
+    });
+    return tile;
+  }
+  // DOCK-HOME: a Dock group on the home screen, a folder icon with its name.
+  function homeGroupTile(en, pos) {
+    var b = doc.createElement("button");
+    b.type = "button";
+    b.className = "ld-ic ld-grp";
+    b.setAttribute("role", "listitem");
+    b.setAttribute("data-group", en.group);
+    b.setAttribute("data-ids", en.ids.join(" "));
+    b.setAttribute("data-place", "dock");
+    var name = tr("grpAria").replace("{name}", groupLabel(en)).replace("{n}", String(en.ids.length));
+    b.setAttribute("aria-label", name);
+    b.setAttribute("data-ld-name", name);
+    b.setAttribute("aria-haspopup", "dialog");
+    b.setAttribute("aria-expanded", "false");
+    b.title = groupLabel(en);
+    b.appendChild(groupMinis(en, pos));
+    var nm = doc.createElement("span");
+    nm.className = "ld-name";
+    nm.textContent = groupLabel(en);
+    b.appendChild(nm);
+    wirePress(b, function () {
+      if (ctx && ctx.back === b) { closeCtx(true); return; }
+      openGroup(en.group, b);
+    }, function (x, y, kb) {
+      var r = b.getBoundingClientRect();
+      openCtx(null, "dock", b, kb ? r.left : x, kb ? r.bottom : y, en.group);
     });
     return b;
   }
@@ -1714,7 +1845,7 @@
       x.addEventListener("click", function () {
         closeCtx(false);
         change(groupLeave(load(), id, shown("dock"), Date.now()));
-        if (entryOf(gid)) { var t = doc.querySelector('#ld-dock [data-group="' + gid + '"]'); if (t) openGroup(gid, t); }
+        if (entryOf(gid)) { var t = groupEl(gid); if (t) openGroup(gid, t); }
         else focusIcon(id, "dock");
       });
       cell.appendChild(x);
@@ -1736,7 +1867,7 @@
     m.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); saveName(); closeCtx(true); }
     });
-    placePop(m, anchor, 0, 0, true);
+    placePop(m, anchor, 0, 0, !inHome(anchor));
     anchor.setAttribute("aria-expanded", "true");
     ctx = { el: m, back: anchor, onClose: function () { saveName(); anchor.setAttribute("aria-expanded", "false"); } };
     doc.addEventListener("pointerdown", ctxOutside, true);
@@ -1774,7 +1905,7 @@
     var name = b.getAttribute("data-ld-name") || "";
     if (!n) {
       if (el) el.remove();
-      if (b.classList.contains("ld-dk")) b.setAttribute("aria-label", name); else b.removeAttribute("aria-label");
+      if (b.classList.contains("ld-dk") || b.classList.contains("ld-grp")) b.setAttribute("aria-label", name); else b.removeAttribute("aria-label");
       return;
     }
     if (!el) {
@@ -1791,7 +1922,7 @@
     var c = countsNow();
     var bs = doc.querySelectorAll("#ld-desk .ld-ic[data-app], #ld-dock .ld-dk[data-app]");
     for (var i = 0; i < bs.length; i++) badgeOn(bs[i], c[bs[i].getAttribute("data-app")] || 0);
-    var gs = doc.querySelectorAll("#ld-dock .ld-grp[data-ids]");      // DOCK-GRP: a group shows the sum
+    var gs = doc.querySelectorAll("#ld-dock .ld-grp[data-ids], #ld-desk .ld-grp[data-ids]");      // DOCK-GRP: a group shows the sum
     for (var g = 0; g < gs.length; g++) {
       badgeOn(gs[g], gs[g].getAttribute("data-ids").split(" ").reduce(function (n, id) { return n + (c[id] || 0); }, 0));
     }
@@ -1808,7 +1939,7 @@
     var T = root.orosToday;
     if (overdueBusy || !T || !prefs().badges || strictOn()) return;
     if (!force && Date.now() - overdueAt < OVERDUE_MS) return;
-    var placed = shown("desk").concat(prefs().on ? shown("dock") : []);
+    var placed = shown("desk").concat(prefs().on || homeView() ? shown("dock") : []);
     var wantTodo = placed.indexOf("todo") >= 0 && typeof T.agenda === "function";
     var wantToday = placed.indexOf("today") >= 0 && typeof T.build === "function";
     if (!wantTodo && !wantToday) { overdueAt = Date.now(); return; }
@@ -2024,7 +2155,9 @@
              over: overApps(p), style: p.style, styles: STYLES.slice(),
              hover: p.hover, hovers: HOVERS.slice(),
              pos: p.pos, positions: POSITIONS.slice(), side: sideNow(p),
-             fine: finePointer(), pinned: shown("dock").length, badges: p.badges, cards: p.cards };
+             fine: finePointer(), pinned: shown("dock").length, badges: p.badges, cards: p.cards,
+             // DOCK-HOME: what this device is, how it shows the Dock, and the choice (a tablet only)
+             kind: kindNow(), view: homeView() ? "icons" : "dock", views: kindNow() === "tablet" ? VIEWS.slice() : [] };
   }
   var PREF_OK = {
     on: function (v) { return typeof v === "boolean"; },
@@ -2036,10 +2169,16 @@
     hover: function (v) { return HOVERS.indexOf(v) >= 0; },
     pos: function (v) { return POSITIONS.indexOf(v) >= 0; },
     badges: function (v) { return typeof v === "boolean"; },
-    cards: function (v) { return typeof v === "boolean"; }
+    cards: function (v) { return typeof v === "boolean"; },
+    view: function (v) { return VIEWS.indexOf(v) >= 0; }
   };
   function setPref(k, v) {
     if (!Object.prototype.hasOwnProperty.call(PREF_OK, k) || !PREF_OK[k](v)) return false;
+    if (k === "view") {                       // DOCK-HOME: this device only, its own key
+      try { root.localStorage.setItem(VIEW_KEY, v); } catch (e) {}
+      paint(); repaintSettings();
+      return true;
+    }
     var q = prefs();
     if (k === "magnify") { k = "hover"; v = v ? "magnify" : "none"; }
     q[k] = v; savePrefs(q); repaintSettings();
