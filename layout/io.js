@@ -1036,6 +1036,8 @@
       // a NEW document: never overwrites or resurrects another one
       doc.id = M.newId("doc");
       doc.m = LY.now();
+      // LY-LIB: opened from Home's library, it remembers its file
+      if (libMark) { doc.setup.ext = doc.setup.ext || {}; doc.setup.ext.src = libMark.path; doc.setup.ext.srcm = libMark.m; }
       var assets = pkg.assets && typeof pkg.assets === "object" ? pkg.assets : {};
       var failed = 0, fontsFailed = 0, chain = Promise.resolve();
       assetIds(doc).forEach(function (id) {
@@ -1273,6 +1275,113 @@
       }
       go(ROOT);
     }, true);
+  }
+
+  // ---------- Home's library (LY-LIB) ----------
+  // Chris 2026-12-11: Home also lists the .oroslayout files saved in the
+  // folders of the orOS disk (a book's project folder, an orOS Drive
+  // folder), the ones on this device and the ones in the cloud only
+  // (VD-OD, names and sizes from the vault: nothing is downloaded to
+  // list them). Layout's own files (/internal/Layout) and the Trash are
+  // not listed. Opening one makes it a Layout document the first time
+  // (setup.ext.src = its path, srcm = the file's time); afterwards the
+  // same file opens that document. → Promise<[{ path, name, dir, s, m, cloud }]>
+  var LIB_MAX = 2000, LIB_DEPTH = 12, LIB_DIRS = 5000, LIB_FRESH = 30000;
+  var libList = null, libAt = 0, libRun = null, libMark = null;
+  function libVault() {
+    try { var p = window.parent; if (p && p !== window && p.orosVault) return p.orosVault; } catch (e) { void e; }
+    return window.orosVault || null;
+  }
+  function libSkip(p) {
+    if (p !== ROOT && p.indexOf(ROOT + "/") !== 0) return true;
+    if (/\/\./.test(p.slice(ROOT.length))) return true;
+    return SKIP_DIRS.some(function (d) { return p === d || p.indexOf(d + "/") === 0; });
+  }
+  function libEntry(p, s, m, cloud) {
+    var i = p.lastIndexOf("/");
+    return { path: p, name: p.slice(i + 1).replace(PKG_RE, ""), dir: p.slice(0, i), s: Number(s) || 0, m: Number(m) || 0, cloud: !!cloud };
+  }
+  function diskLibrary(fresh) {
+    if (!fresh && libList && Date.now() - libAt < LIB_FRESH) return Promise.resolve(libList);
+    if (libRun) return libRun;
+    var fs = diskFs(), out = [], seen = Object.create(null), dirs = 0;
+    if (!fs) return Promise.resolve([]);
+    function walk(p, depth) {
+      if (depth > LIB_DEPTH || dirs >= LIB_DIRS || libSkip(p)) return Promise.resolve();
+      dirs++;
+      return lsOf(fs, p).then(function (en) {
+        var chain = Promise.resolve();
+        en.forEach(function (e) {
+          var q = p + "/" + e.name;
+          if (e.dir) { chain = chain.then(function () { return walk(q, depth + 1); }); return; }
+          if (!PKG_RE.test(e.name) || seen[q] || out.length >= LIB_MAX) return;
+          seen[q] = 1;
+          chain = chain.then(function () {
+            return Promise.resolve(typeof fs.stat === "function" ? fs.stat(q) : null).then(null, function () { return null; }).then(function (st) {
+              out.push(libEntry(q, st && st.size, st && st.mtime, false));
+            });
+          });
+        });
+        return chain;
+      });
+    }
+    libRun = walk(ROOT, 0).then(function () {
+      var V = libVault(), od = [];
+      return Promise.resolve(V && typeof V.odReady === "function" ? V.odReady() : null).then(null, function () {}).then(function () {
+        try { od = V && typeof V.remoteOnly === "function" ? V.remoteOnly(ROOT) || [] : []; } catch (e) { od = []; }
+        od.forEach(function (e) {
+          var p = e && typeof e.path === "string" ? e.path : "";
+          if (!p || seen[p] || !PKG_RE.test(p) || libSkip(p) || out.length >= LIB_MAX) return;
+          seen[p] = 1;
+          out.push(libEntry(p, e.s, e.m, true));
+        });
+      });
+    }).then(function () {
+      out.sort(function (a, b) { return M.cmpStr(a.path, b.path); });
+      libList = out; libAt = Date.now(); libRun = null;
+      return out;
+    }, function () { libRun = null; return libList || []; });
+    return libRun;
+  }
+  // the Layout document made from a library file, if any
+  function libDocOf(path) {
+    return LY.data().docs.filter(function (d) { return d.setup && d.setup.ext && d.setup.ext.src === path && !M.needsNewer(d); })
+      .sort(function (a, b) { return M.maxM(b) - M.maxM(a); })[0] || null;
+  }
+  // e: an entry of diskLibrary. A file changed since its document was
+  // made asks first: open the document, or bring the file in again as
+  // a new document (the old one stays, nothing is overwritten).
+  var libOpening = false;
+  function openFromDisk(e) {
+    if (!e || typeof e.path !== "string" || libOpening) return Promise.resolve(false);
+    var have = libDocOf(e.path);
+    if (have) {
+      var was = Number(have.setup.ext.srcm) || 0;
+      if (!(e.m && was && e.m > was)) { LY.openDoc(have.id); return Promise.resolve(true); }
+      return new Promise(function (resolve) {
+        LY.openDialog(t("dlib.newerTitle"), function (body, close) {
+          body.appendChild(el("p", "hint", t("dlib.newer", { name: LY.docTitle(have) })));
+          var act = el("div", "dlg-actions");
+          var keep = el("button", "btn", t("dlib.openCopy")); keep.type = "button";
+          var again = el("button", "btn primary", t("dlib.bringNew")); again.type = "button";
+          act.appendChild(keep); act.appendChild(again);
+          body.appendChild(act);
+          keep.addEventListener("click", function () { close(); LY.openDoc(have.id); resolve(true); });
+          again.addEventListener("click", function () { close(); resolve(libImport(e)); });
+        }, true);
+      });
+    }
+    return libImport(e);
+  }
+  function libImport(e) {
+    libOpening = true;
+    LY.toast(e.cloud ? t("dlib.fetching") : t("dlib.opening"));
+    var before = LY.data().docs.length;
+    return Promise.resolve(LY.diskFile(e.path)).then(function (f) {
+      if (!f) { LY.toast(t("dlib.cant")); return false; }
+      libMark = { path: e.path, m: e.m || Date.now() };
+      return openFile(f).then(function () { return LY.data().docs.length > before; });
+    }).then(function (ok) { libMark = null; libOpening = false; return ok; }, function () { libMark = null; libOpening = false; LY.toast(t("dlib.cant")); return false; });
   }
 
   // ---------- Images ----------
@@ -1614,6 +1723,8 @@
     var pct = c.lines ? Math.floor(c.inPlace / c.lines * 1000) / 10 : 100;
     var fmt = function (v) { return LY.BASE === "el" ? String(v).replace(".", ",") : String(v); };
     LY.openDialog(t("rb.title"), function (body, close) {
+      // LY-RBQ: the next rebuild in line may replace this report
+      if (body.parentNode && body.parentNode.classList) body.parentNode.classList.add("rb-rep");
       var p = function (txt, cls) { body.appendChild(el("p", cls || "", txt)); };
       p(t("rb.lines", { n: c.inPlace, t: c.lines, p: fmt(pct) }));
       p(t("rb.pics", { n: rep.pictures, o: rep.originals }));
@@ -2237,7 +2348,7 @@
   }
 
   LY.io = {
-    picOut: picOut, fitSize: fitSize, mirror: mirror, relinkPick: relinkPick, ocrPicture: ocrPicture, exportPdf: exportPdf, canSendPdf: canSendPdf, exportProfile: exportProfile, exportEpub: exportEpub, epubOf: epubOf, script: script, saveEpub: saveEpub, previewEpub: previewEpub, checkEpubFile: checkEpubFile, pdfBlob: pdfBlob, pdfDoc: pdfDoc, tagBytes: tagBytes, freePdfPath: freePdfPath, diskFs: diskFs, saveOut: saveOut, PDF_DIR: PDF_DIR, saveBlob: saveBlob, fileName: fileName, exportImage: exportImage, svgOf: svgOf, svgSelection: svgSelection, exportPackage: exportPackage, bundleBytes: bundleBytes, assetIds: assetIds, fontFiles: fontFiles, importPackage: importPackage, houseFromFile: houseFromFile, importFolder: importFolder, portFolder: portFolder, compareDoc: compareDoc, openFile: openFile, importMany: importMany, importDisk: importDisk, packagesIn: packagesIn,
+    picOut: picOut, fitSize: fitSize, mirror: mirror, relinkPick: relinkPick, ocrPicture: ocrPicture, exportPdf: exportPdf, canSendPdf: canSendPdf, exportProfile: exportProfile, exportEpub: exportEpub, epubOf: epubOf, script: script, saveEpub: saveEpub, previewEpub: previewEpub, checkEpubFile: checkEpubFile, pdfBlob: pdfBlob, pdfDoc: pdfDoc, tagBytes: tagBytes, freePdfPath: freePdfPath, diskFs: diskFs, saveOut: saveOut, PDF_DIR: PDF_DIR, saveBlob: saveBlob, fileName: fileName, exportImage: exportImage, svgOf: svgOf, svgSelection: svgSelection, exportPackage: exportPackage, bundleBytes: bundleBytes, assetIds: assetIds, fontFiles: fontFiles, importPackage: importPackage, houseFromFile: houseFromFile, importFolder: importFolder, portFolder: portFolder, compareDoc: compareDoc, openFile: openFile, importMany: importMany, importDisk: importDisk, packagesIn: packagesIn, diskLibrary: diskLibrary, openFromDisk: openFromDisk, libDocOf: libDocOf,
     placeImage: placeImage, importText: importText, readDoc: readDoc, TEXT_ACCEPT: TEXT_ACCEPT, openSla: importSla, isPicture: isPicture, placeFromBlob: placeFromBlob, rebuildPdf: rebuildPdf, rebuild: rebuild,
     // for the data merge (mergeui.js)
     adjust: adjust, placePage: placePage, pageImage: pageImage, pageKind: pageKind, wrapProfile: wrapProfile, fillWrapProfiles: fillWrapProfiles, saveBlob: saveBlob, pickFile: pickFile, pickFiles: pickFiles, greyBlob: greyBlob, loadJsPDF: loadJsPDF, fileName: fileName
