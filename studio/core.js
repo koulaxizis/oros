@@ -768,13 +768,16 @@
     return { gain: g, done: false, end: "" };
   }
   // The Maximizer's sliders before the loop: the ceiling at or under the
-  // target's true peak (-3..-0.1) and True Peak on; Learn (16) untouched
-  // → a new s object
-  function matchCeil(s, tp) {
+  // target's true peak (-3..-0.1) and True Peak on; Learn (16) untouched.
+  // P1 (orOS-20261208-parity-1): with i, the target loudness goes into its
+  // Target (15, -24..-6 in 0.5 steps) too, so the Maximizer's own Learn in
+  // REAPER aims at the same loudness → a new s object
+  function matchCeil(s, tp, i) {
     var o = Object.assign({}, s || {}), lim = round(clamp(isNum(tp) ? tp : -1, LT_TP[0], LT_TP[1]), 1);
     var ceil = isNum(o["2"]) ? o["2"] : -0.3;
     if (ceil > lim) o["2"] = lim;
     o["13"] = 1;
+    if (isNum(i)) o["15"] = Math.round(clamp(i, LT_I[0], LT_I[1]) * 2) / 2;
     return o;
   }
 

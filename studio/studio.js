@@ -7599,7 +7599,8 @@
     if (!rppKnown(id)) return null;
     var m = FX.fxMeta(id), pm = rppParams && rppParams.plugins[id];
     if (!m || !pm || !Array.isArray(pm.sliders)) return m;
-    return Object.assign({}, m, { params: pm.sliders });
+    // P1: the CLAP id and REAPER name, the JSFX paths: Save to REAPER writes new effects with them
+    return Object.assign({}, m, { params: pm.sliders, clap: pm.clap, jsfx: pm.jsfx, name: m.name || pm.name });
   }
   function rppKnown(id) { return (FX.catalog() || []).concat(FX.instruments() || []).some(function (e) { return e.id === id; }); }
   function rppReportText(report) {
@@ -8667,7 +8668,7 @@
     }
     var s0 = proj.fx[k].s || {}, hadLearn = Object.prototype.hasOwnProperty.call(s0, "16"), learn = s0["16"];
     var g0 = typeof s0["1"] === "number" ? s0["1"] : 0, g = g0, n = 0, last = null;
-    var cur = C.matchCeil(s0, goal.tp);
+    var cur = C.matchCeil(s0, goal.tp, goal.i);
     cur["16"] = 0;                                                                // Learn rests while Studio measures
     cur["1"] = g;
     setMasterFx(slotWith(k, cur));
