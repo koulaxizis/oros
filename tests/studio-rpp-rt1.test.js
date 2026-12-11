@@ -175,11 +175,11 @@ test("RT1: removed and added clips, tracks and effects; MIDI notes", () => {
 test("RT1: what cannot be written yet is reported, nothing else is touched", () => {
   const o = open(RPP), c = clone(o.cur);
   const drums = c.tracks.find((t) => t.name === "Drums");
-  drums.snd = [{ to: c.tracks.find((t) => t.name === "Keys").id, vol: 0, pan: 0 }];
-  c.tracks.forEach((t) => { t.ord = t.name === "Keys" ? 0 : 1; });
+  // P1: the order and the send are written now (tests/studio-rpp-p1.test.js);
+  // an effect without its params.json map still cannot be
   drums.fx.push({ u: C.newId("f", Math.random), id: "dj_filter", on: true, s: {} });
   const r = R.patch(RPP, c, o.link, O);
-  assert.deepEqual(r.report.map((x) => x.k).sort(), ["rt.newfx", "rt.order", "rt.send"]);
+  assert.deepEqual(r.report.map((x) => x.k).sort(), ["rt.newfx"]);
   assert.equal(r.changed, 0);
   assert.equal(r.text, RPP);
 });

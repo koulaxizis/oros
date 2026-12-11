@@ -9,6 +9,11 @@
 //                          <BLOCK> children, in order in `items`)
 //   doc(text) / serialize(doc)   RT0 (1.2.0): lossless, serialize(doc(t)) === t;
 //   patch(text, cur, link, o)    RT1 (1.3.0): Studio's changes back into the .rpp;
+//                          1.6.0 (P1, orOS-20261208-parity-1): also new NULL
+//                          effects (the project's NULL form, else o.nullForm,
+//                          else CLAP), their PARMENV lanes, new lanes of
+//                          linked effects, chain order, track order, folders
+//                          (ISBUS), sends (AUXRECV) and a missing MASTER_VOLUME;
 //                          linkOf names its parts by REAPER's GUIDs, hash(text)
 //                          setLine(line, vals) changes one line in place,
 //                          guids(top) names tracks, items and effects
@@ -612,6 +617,93 @@
     });
     return nodes;
   }
+  // text lines → every item (plain lines and blocks), indented under
+  // parent; not placed anywhere yet (P1: whole effect units)
+  function frag(parent, textLines) {
+    var ind = indentOf(parent) + "  ", eol = parent.eol || "\n";
+    return doc(textLines.map(function (l) { return ind + l; }).join(eol) + eol).root.items;
+  }
+  // P1 (orOS-20261208-parity-1): the effect units of a chain, in order:
+  // [{ n: the plugin block, items: BYPASS … WAK }]; pre/post: the rest
+  var FX_TAGS = { CLAP: 1, CLAPi: 1, JS: 1, VST: 1, VST3: 1, LV2: 1, AU: 1, DX: 1 };
+  function fxUnits(chain) {
+    var it = chain.items, plugIx = [];
+    it.forEach(function (x, i) { if (!Array.isArray(x) && FX_TAGS[x.tag]) plugIx.push(i); });
+    var units = [], first = -1, last = -1;
+    plugIx.forEach(function (pi, k) {
+      var a = pi, b = pi, lim = k + 1 < plugIx.length ? plugIx[k + 1] : it.length;
+      if (a > 0 && Array.isArray(it[a - 1]) && it[a - 1][0] === "BYPASS") a--;
+      for (var j = pi + 1; j < lim; j++) {
+        var x = it[j];
+        if (Array.isArray(x) && x[0] === "BYPASS") break;
+        b = j;
+        if (Array.isArray(x) && x[0] === "WAK") break;
+      }
+      if (first < 0) first = a;
+      last = b;
+      units.push({ n: it[pi], items: it.slice(a, b + 1) });
+    });
+    return { units: units, pre: first < 0 ? it.slice() : it.slice(0, first), post: first < 0 ? [] : it.slice(last + 1) };
+  }
+  function setItems(node, items) {
+    node.items = items;
+    node.lines = items.filter(function (x) { return Array.isArray(x); });
+    node.kids = items.filter(function (x) { return !Array.isArray(x); });
+  }
+  // the form new NULL effects take in this project: the one its NULL
+  // effects already use (CLAP, JS or GFX JS), else o.nullForm, else CLAP
+  function nullForm(top, o) {
+    var f = "";
+    (function walk(n) {
+      if (f) return;
+      n.kids.forEach(function (k) {
+        if (f) return;
+        if ((k.tag === "CLAP" || k.tag === "CLAPi") && /^tech\.nulljsfx\./.test(k.args[1] || "")) f = "clap";
+        else if (k.tag === "JS" && /null_jsfx\//i.test(k.args[0] || "")) f = /_gfx\.jsfx$/i.test(k.args[0] || "") ? "gfx" : "js";
+        else walk(k);
+      });
+    })(top);
+    return f || (o && (o.nullForm === "js" || o.nullForm === "gfx") ? o.nullForm : "clap");
+  }
+  // a new NULL effect's unit as text lines, or null when the map (params.json)
+  // lacks what the form needs: slot { id, on, s }, meta = fxMeta(id)
+  function fxUnitText(slot, meta, form, fxid) {
+    if (!meta || !Array.isArray(meta.params)) return null;
+    var val = function (e) { var v = slot.s && slot.s[String(e.slider)]; return numTxt(typeof v === "number" && isFinite(v) ? v : (typeof e.def === "number" ? e.def : 0)); };
+    var body;
+    if (form === "js" || form === "gfx") {
+      var js = meta.jsfx || {}, pth = form === "gfx" ? js.gfx || js.path : js.path;
+      if (!pth) return null;
+      var row = [];
+      for (var i = 1; i <= 64; i++) row.push("-");
+      meta.params.forEach(function (e) { if (typeof e.slider === "number" && e.slider >= 1 && e.slider <= 64 && !e.file) row[e.slider - 1] = val(e); });
+      body = ["<JS " + tok(pth) + " \"\"", "  " + row.join(" "), ">"];
+    } else {
+      var cl = meta.clap || {};
+      if (!cl.id || !cl.reaper) return null;
+      var ps = meta.params.filter(function (e) { return typeof e.symbol === "string" && e.symbol && typeof e.param === "number" && !e.file; })
+        .sort(function (a, b) { return a.param - b.param; });
+      var bytes = [], put = function (s) { for (var k = 0; k < s.length; k++) bytes.push(s.charCodeAt(k) & 255); bytes.push(0); };
+      put("__dpf_parameters_begin__");
+      ps.forEach(function (e) { put(e.symbol); put(val(e)); });
+      put("__dpf_parameters_end__");
+      bytes.push(0xfe, 0);
+      var b64 = b64enc(bytes), st = [];
+      for (var q = 0; q < b64.length; q += 128) st.push("    " + b64.slice(q, q + 128));
+      body = ["<CLAP " + tok(cl.reaper) + " " + tok(cl.id) + " \"\"", "  CFG 4 480 380 \"\"", "  <STATE"].concat(st, ["  >", ">"]);
+    }
+    return { head: ["BYPASS " + (slot.on === false ? 1 : 0) + " 0 0"], body: body, tail: ["FLOATPOS 0 0 0 0", "FXID " + fxid, "WAK 0 0"] };
+  }
+  // a lane of a NULL effect as a PARMENV block (straight lines: shape 0)
+  function parmEnvText(lane, e, pluginName, form) {
+    var lo = typeof e.min === "number" ? e.min : 0, hi = typeof e.max === "number" ? e.max : 1;
+    var idx = form === "clap" ? e.param + ":" + e.param : String(e.slider - 1);
+    var L = ["<PARMENV " + idx + " " + numTxt(lo) + " " + numTxt(hi) + " " + numTxt((lo + hi) / 2) + " " + tok((e.name || "") + " / " + pluginName),
+      "  ACT " + (lane.on === false ? 0 : 1) + " -1", "  VIS 1 1 1", "  LANEHEIGHT 0 0", "  ARM 0", "  DEFSHAPE 0 -1 -1"];
+    (lane.p || []).forEach(function (q) { L.push("  PT " + fmt(q[0]) + " " + fmt(q[1]) + " 0"); });
+    L.push(">");
+    return L;
+  }
   function b64enc(bytes) {
     var out = "", i;
     for (i = 0; i + 2 < bytes.length; i += 3) { var n = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2]; out += B64[n >> 18 & 63] + B64[n >> 12 & 63] + B64[n >> 6 & 63] + B64[n & 63]; }
@@ -692,6 +784,7 @@
   function patch(text, cur, link, o) {
     o = o || {};
     var d = doc(text), P = d.top, pk = toPackage(text, Object.assign({}, o, { doc: d })), at = pk.at, pc = normBase(pk.content, o);
+    var origTracks = P.kids.filter(function (k) { return k.tag === "TRACK"; });   // AUXRECV counts tracks in this order
     var guid = typeof o.guid === "function" ? o.guid : rndGuid;
     var rep = {}, changed = 0, note = function (k, x) { var r = rep[k] = rep[k] || { k: k, n: 0 }; r.n++; if (x !== undefined && r.x === undefined) r.x = String(x).slice(0, 120); };
     var L = { t: Object.assign({}, link && link.t), c: Object.assign({}, link && link.c), f: Object.assign({}, link && link.f), z: (link && link.z || []).slice() };
@@ -704,8 +797,9 @@
     var w = function () { changed++; };
 
     // ---- effects (one chain: pkg slots → the Studio chain) ----
-    function chainPatch(pkgFx, stFx, pkgAuto, stAuto, label, ro) {
-      var stByU = {};
+    var fxMetaP = typeof o.fxMeta === "function" ? o.fxMeta : function () { return null; }, formP = nullForm(P, o);
+    function chainPatch(pkgFx, stFx, pkgAuto, stAuto, label, ro, host) {
+      var stByU = {}, aOfSu = {}, chain = null;
       (stFx || []).forEach(function (x) { stByU[x.u] = x; });
       var kept = [];
       (pkgFx || []).forEach(function (ps) {
@@ -713,6 +807,7 @@
         if (!a) return;
         var su = a.g ? L.f[a.g] : undefined, ss = su ? stByU[su] : null;
         if (su) seenF[su] = true;
+        if (!chain) chain = a.chain;
         if (ro) { if (!ss || !same(ss.s, ps.s) || ss.on !== ps.on) note("rt.frozen", label); return; }
         if (!ss) {                                // removed in Studio: BYPASS … WAK
           var ch = a.chain, i = ch.items.indexOf(a.n), j0 = i, j1 = i;
@@ -728,7 +823,7 @@
           if (a.g) delete L.f[a.g];
           w(); return;
         }
-        kept.push(ss.u);
+        kept.push(ss.u); aOfSu[ss.u] = a;
         if (ss.on !== ps.on) {
           var ix = a.chain.items.indexOf(a.n), by = ix > 0 && Array.isArray(a.chain.items[ix - 1]) && a.chain.items[ix - 1][0] === "BYPASS" ? a.chain.items[ix - 1] : null;
           if (by) { putTokens(by, { 1: ss.on ? "0" : "1" }); w(); } else note("rt.fx", label);
@@ -767,13 +862,87 @@
           if ((sl.on !== false) !== (pl.on !== false)) { putLine(la.n, "ACT", ["ACT", sl.on === false ? "0" : "1", "-1"]); w(); }
         });
       });
-      (stFx || []).forEach(function (x) { if (!fG[x.u]) note("rt.newfx", label + ": " + x.id); });
-      var stOrder = (stFx || []).map(function (x) { return x.u; }).filter(function (u) { return kept.indexOf(u) >= 0; });
-      if (!same(stOrder, kept)) note("rt.fxorder", label);
-      (stAuto || []).forEach(function (l) { var f = C.laneFx(l.k); if (!f || !fG[f.u]) { if (!seenF[l.k]) note("rt.lane", label); } });
+      if (ro || !host) {
+        (stFx || []).forEach(function (x) { if (!fG[x.u]) note("rt.newfx", label + ": " + x.id); });
+        var stOrd0 = (stFx || []).map(function (x) { return x.u; }).filter(function (u) { return kept.indexOf(u) >= 0; });
+        if (!same(stOrd0, kept)) note("rt.fxorder", label);
+        (stAuto || []).forEach(function (l) { var f = C.laneFx(l.k); if (!f || !fG[f.u]) { if (!seenF[l.k]) note("rt.lane", label); } });
+        return;
+      }
+      // P1: new NULL effects in the project's NULL form, their lanes,
+      // new lanes of linked effects, and Studio's order of the chain
+      var laneMeta = function (meta, slider) {
+        var e = meta && (meta.params || []).filter(function (q) { return q.slider === slider; })[0];
+        if (e) return e;
+        var s0 = meta && (meta.sliders || []).filter(function (q) { return q.i === slider; })[0];
+        return s0 ? { slider: s0.i, name: s0.name, min: s0.min, max: s0.max, param: null } : null;
+      };
+      var made = [], newU = {};
+      (stFx || []).forEach(function (x) {
+        if (fG[x.u]) return;
+        var meta = fxMetaP(x.id), g = guid(), tx = fxUnitText(x, meta, formP, g);
+        if (!tx) { note("rt.newfx", label + ": " + x.id); return; }
+        made.push({ x: x, meta: meta, g: g, tx: tx });
+      });
+      if (made.length && !chain) {
+        chain = kid(host.node, host.tag);
+        if (!chain) {
+          chain = frag(host.node, ["<" + host.tag, "  SHOW 0", "  LASTSEL 0", "  DOCKED 0", ">"])[0];
+          var hi = host.node.items.slice(), bf = host.before ? host.before(host.node) : null, at0 = bf ? hi.indexOf(bf) : -1;
+          if (at0 < 0) hi.push(chain); else hi.splice(at0, 0, chain);
+          setItems(host.node, hi);
+        }
+      }
+      made.forEach(function (m) {
+        var items = frag(chain, m.tx.head.concat(m.tx.body, m.tx.tail)), plug = items.filter(function (q) { return !Array.isArray(q); })[0];
+        var pName = (m.meta && m.meta.name) || m.x.id;
+        (stAuto || []).forEach(function (l) {
+          var f = C.laneFx(l.k);
+          if (!f || f.u !== m.x.u) return;
+          var e = laneMeta(m.meta, f.i);
+          if (!e || (formP === "clap" && typeof e.param !== "number")) { note("rt.lane", label); return; }
+          var env = frag(chain, parmEnvText(l, e, pName, formP === "clap" ? "clap" : "js"));
+          items.splice(items.indexOf(plug) + 1, 0, env[0]);
+          seenF[l.k] = true;
+        });
+        newU[m.x.u] = items;
+        L.f[m.g] = m.x.u; fG[m.x.u] = m.g; w();
+      });
+      // new lanes of linked effects
+      (stAuto || []).forEach(function (l) {
+        var f = C.laneFx(l.k);
+        if (!f || seenF[l.k] || newU[f.u]) { if (!f && !seenF[l.k]) note("rt.lane", label); return; }
+        var a = aOfSu[f.u];
+        if (!a) { note("rt.lane", label); return; }
+        var fm = a.kind === "CLAP" || a.kind === "CLAPi" ? "clap" : a.kind === "JS" ? "js" : "";
+        var meta = fxMetaP((stByU[f.u] || {}).id), e = laneMeta(meta, f.i);
+        if (!fm || !e || (fm === "clap" && typeof e.param !== "number")) { note("rt.lane", label); return; }
+        var env = frag(a.chain, parmEnvText(l, e, (meta && meta.name) || (stByU[f.u] || {}).id || "", fm))[0];
+        var ci = a.chain.items.slice(); ci.splice(ci.indexOf(a.n) + 1, 0, env); setItems(a.chain, ci);
+        seenF[l.k] = true; w();
+      });
+      // the order: Studio's, in the places of the effects it knows; foreign
+      // plugins keep theirs; new effects after the last effect Studio knows
+      if (!chain) return;
+      var order = (stFx || []).map(function (x) { return x.u; }).filter(function (u) { return kept.indexOf(u) >= 0 || newU[u]; });
+      var U = fxUnits(chain), nodeSu = new Map();
+      Object.keys(aOfSu).forEach(function (u) { nodeSu.set(aOfSu[u].n, u); });
+      var cur = U.units.map(function (un) { return nodeSu.has(un.n) ? nodeSu.get(un.n) : null; }).filter(function (u) { return u; });
+      if (same(cur, order) && !made.length) return;
+      var seq = [], oi = 0, lastK = -1;
+      U.units.forEach(function (un) {
+        if (nodeSu.has(un.n)) { var u = order[oi++]; seq.push(u !== undefined ? (newU[u] || unitItems(u)) : []); lastK = seq.length - 1; }
+        else seq.push(un.items);
+      });
+      var rest = []; while (oi < order.length) { var u2 = order[oi++]; rest = rest.concat(newU[u2] || unitItems(u2)); }
+      if (lastK < 0) seq.push(rest); else seq.splice(lastK + 1, 0, rest);
+      function unitItems(u) { var n = aOfSu[u].n; return U.units.filter(function (un) { return un.n === n; })[0].items; }
+      setItems(chain, U.pre.concat([].concat.apply([], seq), U.post));
+      if (!same(cur, order.filter(function (u) { return !newU[u]; }))) w();
     }
 
     // ---- tracks ----
+    var firstItem = function (n) { return kid(n, "ITEM"); };
     var lastTrack = null;
     pc.tracks.forEach(function (pt) {
       var a = at.t[pt.id];
@@ -785,7 +954,6 @@
       if (!st) {
         if (!sid) return;
         var bus = line(a.n, "ISBUS");
-        if (bus && bus[1] !== "0") { note("rt.folder", pt.name); return; }
         dropItem(parentOf(d.root, a.n) || P, a.n);
         delete L.t[a.g]; w();
         return;
@@ -812,17 +980,13 @@
         if (m) { putLine(a.n, "PEAKCOL", ["PEAKCOL", String((parseInt(m[3], 16) << 16 | parseInt(m[2], 16) << 8 | parseInt(m[1], 16)) + 0x1000000)]); w(); }
       }
       var ptPar = pt.par ? (at.t[pt.par] && at.t[pt.par].g) : "", stPar = st.par ? tG[st.par] || "new" : "";
-      if (ptPar !== stPar || !!st.bus !== !!pt.bus) note("rt.folder", st.name);
-      if (!same((st.snd || []).map(function (q) { return [tG[q.to] || q.to, q.vol, q.pan, !!q.pre]; }),
-                (pt.snd || []).map(function (q) { return [at.t[q.to] && at.t[q.to].g, q.vol, q.pan, !!q.pre]; }))) note("rt.send", st.name);
-      chainPatch(pt.fx, st.fx, pt.auto, st.auto, st.name, a.frozen);
+      chainPatch(pt.fx, st.fx, pt.auto, st.auto, st.name, a.frozen, { node: a.n, tag: "FXCHAIN", before: firstItem });
       (st.auto || []).forEach(function (l) { if (!C.laneFx(l.k)) { var pl = (pt.auto || []).filter(function (x) { return x.k === l.k; })[0]; if (!pl || !same(pl.p, l.p)) note("rt.lane", st.name); } });
       if (st.inst !== pt.inst || st.smp || st.br) { if (st.inst !== pt.inst || st.smp || (st.br && st.br.length)) note("rt.inst", st.name); }
     });
     // order: the linked tracks in Studio's order against the file's
     var fileOrder = pc.tracks.filter(function (x) { return at.t[x.id] && !at.t[x.id].ref && L.t[at.t[x.id].g]; }).map(function (x) { return L.t[at.t[x.id].g]; });
     var stOrder = cur.tracks.slice().sort(function (a, b) { return a.ord - b.ord; }).map(function (x) { return x.id; }).filter(function (id) { return fileOrder.indexOf(id) >= 0; });
-    if (!same(fileOrder, stOrder)) note("rt.order");
     // tracks Studio added: after the last track, at the top level
     cur.tracks.slice().sort(function (a, b) { return a.ord - b.ord; }).forEach(function (st) {
       if (tG[st.id] || L.z.indexOf(st.id) >= 0) return;   // linked, or the frozen audio's own track
@@ -837,10 +1001,73 @@
       }
       lastTrack = n;
       L.t[g] = st.id; tG[st.id] = g; tNode[st.id] = n; w();
-      if (st.par) note("rt.folder", st.name);
-      (st.fx || []).forEach(function (x) { note("rt.newfx", st.name + ": " + x.id); });
+      chainPatch([], st.fx, null, st.auto, st.name, false, { node: n, tag: "FXCHAIN", before: firstItem });
       if (st.inst || st.smp) note("rt.inst", st.name);
     });
+
+    // ---- P1: track order, folders and sends, as Studio has them ----
+    (function () {
+      var all = P.kids.filter(function (k) { return k.tag === "TRACK"; }), sidOf = new Map(), orig = origTracks;
+      Object.keys(tNode).forEach(function (id) { if (id && sT[id] && tNode[id]) sidOf.set(tNode[id], id); });
+      var oldIx = new Map(); all.forEach(function (n, i) { oldIx.set(n, i); });
+      var want = cur.tracks.filter(function (x) { return tNode[x.id] && L.z.indexOf(x.id) < 0; }).sort(function (a, b) { return a.ord - b.ord; }).map(function (x) { return tNode[x.id]; });
+      var known = all.filter(function (n) { return sidOf.has(n); });
+      // the order: Studio's, in the places of the tracks it knows
+      if (!same(known.map(function (n) { return sidOf.get(n); }), want.map(function (n) { return sidOf.get(n); }))) {
+        var k = 0, seq = all.map(function (n) { return sidOf.has(n) ? want[k++] : n; }), items = [], ti = 0;
+        P.items.forEach(function (x) { items.push(!Array.isArray(x) && x.tag === "TRACK" ? seq[ti++] : x); });
+        setItems(P, items); w();
+      }
+      var now = P.kids.filter(function (n) { return n.tag === "TRACK"; }), newIx = new Map();
+      now.forEach(function (n, i) { newIx.set(n, i); });
+      // folders: every track Studio knows; a foreign track in between leaves them as they are
+      if (now.every(function (n) { return sidOf.has(n); })) {
+        var depth = function (st) { var d0 = 0, q = st; while (q && q.par && sT[q.par] && d0 < 64) { d0++; q = sT[q.par]; } return d0; };
+        var ids = now.map(function (n) { return sidOf.get(n); });
+        ids.forEach(function (id, i) {
+          var st = sT[id], dNext = i + 1 < ids.length ? depth(sT[ids[i + 1]]) : 0, d0 = depth(st);
+          var opens = st.bus && i + 1 < ids.length && sT[ids[i + 1]].par === id;
+          var v = opens ? ["1", "1"] : d0 > dNext ? ["2", String(dNext - d0)] : ["0", "0"];
+          if (st.bus && !opens) note("rt.folder", st.name);       // an empty folder: REAPER has none
+          var cb = line(tNode[id], "ISBUS");
+          if (!cb && v[0] === "0") return;
+          if (!cb || cb[1] !== v[0] || cb[2] !== v[1]) { putLine(tNode[id], "ISBUS", ["ISBUS", v[0], v[1]]); w(); }
+        });
+      } else if (cur.tracks.some(function (st) { var pt0 = pc.tracks.filter(function (x) { return at.t[x.id] && L.t[at.t[x.id].g] === st.id; })[0]; return pt0 && ((pt0.par ? L.t[at.t[pt0.par] && at.t[pt0.par].g] : undefined) !== st.par || !!pt0.bus !== !!st.bus); })) note("rt.folder");
+      // sends: AUXRECV on the receiving track; the source by its place now
+      now.forEach(function (n) {
+        var rid = sidOf.get(n), lines = n.lines.filter(function (l) { return l[0] === "AUXRECV"; });
+        var renum = function (l) {
+          var src = orig[+l[1]], ni = src !== undefined ? newIx.get(src) : undefined;
+          if (ni === undefined) { if (src !== undefined) { dropItem(n, l); w(); } return; }   // its source was deleted
+          if (String(ni) !== l[1]) { putTokens(l, { 1: String(ni) }); w(); }
+        };
+        if (!rid) { lines.forEach(renum); return; }
+        var wantS = [];
+        cur.tracks.forEach(function (src) { (src.snd || []).forEach(function (q) { if (q.to === rid && tNode[src.id] && newIx.has(tNode[src.id])) wantS.push({ n: tNode[src.id], q: q }); }); });
+        var used = [];
+        wantS.forEach(function (ws) {
+          var l = lines.filter(function (x) { return used.indexOf(x) < 0 && orig[+x[1]] === ws.n; })[0], ni = String(newIx.get(ws.n));
+          var mode = ws.q.pre ? (l && l[2] !== "0" ? l[2] : "3") : "0";
+          if (l) {
+            used.push(l);
+            var chg = {};
+            if (l[1] !== ni) chg[1] = ni;
+            if (l[2] !== mode) chg[2] = mode;
+            if (linToDb(num(l[3], 1)) !== ws.q.vol) chg[3] = fmt(dbLin(ws.q.vol));
+            if (Math.round(num(l[4], 0) * 100) !== (ws.q.pan || 0)) chg[4] = fmt((ws.q.pan || 0) / 100);
+            if (Object.keys(chg).length) { putTokens(l, chg); w(); }
+            return;
+          }
+          var tk = mkLine(n, ["AUXRECV", ni, mode, fmt(dbLin(ws.q.vol)), fmt((ws.q.pan || 0) / 100), "0", "0", "0", "0", "0", "-1:U", "4136", "-1", "''"]);
+          tk.raw = tk.raw.replace(/"''"$/, "''"); tk.src = indentOf(n) + "  " + tk.raw;
+          var after = lines.length ? lines[lines.length - 1] : line(n, "MAINSEND") || line(n, "TRACKID");
+          var pos = after ? n.items.indexOf(after) + 1 : n.items.length;
+          n.items.splice(pos, 0, tk); n.lines.push(tk); lines.push(tk); used.push(tk); w();
+        });
+        lines.forEach(function (l) { if (used.indexOf(l) < 0) { dropItem(n, l); w(); } });
+      });
+    })();
 
     // ---- clips ----
     pc.clips.forEach(function (pcl) {
@@ -950,7 +1177,7 @@
       w();
     }
     if (!same(sP.tm, pc.project.tm)) note("rt.tempo");
-    if (sP.vol !== pc.project.vol) { var mv = line(P, "MASTER_VOLUME"); if (mv) putTokens(mv, { 1: fmt(dbLin(sP.vol)) }); else note("rt.master"); w(); }
+    if (sP.vol !== pc.project.vol) { var mv = line(P, "MASTER_VOLUME"); if (mv) putTokens(mv, { 1: fmt(dbLin(sP.vol)) }); else putLine(P, "MASTER_VOLUME", ["MASTER_VOLUME", fmt(dbLin(sP.vol)), "0", "-1", "-1", "1"]); w(); }
     if (!same(sP.loop, pc.project.loop)) {
       var lpL = line(P, "LOOP"), sel = line(P, "SELECTION");
       if (lpL) putTokens(lpL, { 1: sP.loop && sP.loop.on ? "1" : "0" }); else putLine(P, "LOOP", ["LOOP", sP.loop && sP.loop.on ? "1" : "0"]);
@@ -973,7 +1200,7 @@
       });
       w();
     }
-    chainPatch(pc.project.fx, sP.fx, null, null, "master", false);
+    chainPatch(pc.project.fx, sP.fx, null, null, "master", false, { node: P, tag: "MASTERFXLIST", before: function (n) { return kid(n, "TRACK"); } });
 
     var report = Object.keys(rep).map(function (k) { return rep[k]; });
     return { text: changed ? serialize(d) : text, report: report, link: L, changed: changed };
@@ -1063,7 +1290,7 @@
     masterenv: "automation on the master's effects", tempomap: "tempo changes (MIDI follows the first tempo)"
   };
 
-  var api = { VERSION: "1.5.0", paramVal: paramVal, symMap: symMap, lockPath: lockPath, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
+  var api = { VERSION: "1.6.0", paramVal: paramVal, symMap: symMap, lockPath: lockPath, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioRpp = api;
 })(typeof window !== "undefined" ? window : this);

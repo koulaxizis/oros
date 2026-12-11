@@ -232,5 +232,5 @@ test("Studio opens the lanes REAPER showed (VIS 1)", () => {
   const js = fs.readFileSync(path.join(__dirname, "..", "studio/studio.js"), "utf8");
   assert.match(js, /rppShowLanes\(r\.pid, out\.shown\);/);
   assert.match(js, /prefs\.auto\[tr\.id\] = true; prefs\.autoSel\[tr\.id\] = k;/);
-  assert.equal(R.VERSION, "1.5.0");
+  assert.equal(R.VERSION, "1.6.0");
 });
