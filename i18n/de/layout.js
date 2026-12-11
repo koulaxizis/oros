@@ -1542,6 +1542,8 @@ orosPack("de", "layout", {
  "rb.ocrPage": "Seite {n}",
  "rb.fontsSame": "Die eigenen Schriften des PDF, aus deinen Schriftdateien oder freien Schriften: {f}.",
  "rb.fontsTwin": "Freie Schriften mit denselben Buchstabenbreiten anstelle nicht freier Schriften: {f}.",
+ "rb.fontDir": "In deinen Schriftordnern gefunden und zu deinen Schriften hinzugefügt (Einstellungen › Schriften): {f}.",
+ "rb.fontPs": "In deinen Schriftordnern, aber nur als PostScript-Schriften (.otf), die Layout nicht in ein PDF einbetten kann. Lege ihre TrueType-Dateien (.ttf) in den Ordner und baue erneut nach: {f}.",
  "rb.lines": "{n} von {t} Zeilen stehen dort, wo sie im PDF standen ({p} %).",
  "rb.pics": "{n} Bilder, davon {o} deine Originaldateien (die übrigen stammen aus dem PDF).",
  "rb.gray": "{n} deiner Originalbilder sind farbig, das PDF druckt sie aber grau, also sind sie auch hier grau.",

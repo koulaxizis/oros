@@ -3935,6 +3935,13 @@
     o.fontsReplaced = fl.filter(function (f) { return !f.as && !/^noto/i.test(f.font); }).slice(0, 20).map(function (f) { return str(f.font, 60); });
     var same = fl.filter(function (f) { return typeof f.as === "string"; }).slice(0, 20).map(function (f) { return str(f.font, 60); });
     if (same.length) o.fontsSame = same;
+    // LY-FONTDIR: fonts found in the owner's font folders and added to
+    // their library, and ones there only as PostScript (.otf)
+    if (isObj(rep.fontDir)) {
+      var fd = function (a) { return (Array.isArray(a) ? a : []).filter(function (x) { return typeof x === "string"; }).slice(0, 20).map(function (x) { return str(x, 60); }); };
+      if (fd(rep.fontDir.added).length) o.fontsFromFolder = fd(rep.fontDir.added);
+      if (fd(rep.fontDir.ps).length) o.fontsNeedTrueType = fd(rep.fontDir.ps);
+    }
     o.pagesToCheck = (Array.isArray(rep.framesOff) ? rep.framesOff : []).filter(isObj).slice(0, 60).map(function (x) {
       return { page: n(x.page), lines: Math.max(n(x.moved), Math.abs(n(x.got) - n(x.want))) };
     });

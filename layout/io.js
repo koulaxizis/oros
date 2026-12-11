@@ -1288,6 +1288,23 @@
   // same file opens that document. → Promise<[{ path, name, dir, s, m, cloud }]>
   var LIB_MAX = 2000, LIB_DEPTH = 12, LIB_DIRS = 5000, LIB_FRESH = 30000;
   var libList = null, libAt = 0, libRun = null, libMark = null;
+  // LY-FONTDIR: the same walk notes the font files of the font folders
+  // (a folder named Fonts, Γραμματοσειρές, Schriften or Polices, and
+  // its subfolders); orOS's own library (/internal/Fonts) is not one.
+  var FONT_FILE_RE = /\.(ttf|otf|ttc|otc|woff2?)$/i, LIB_FONTS = 3000;
+  var libFonts = [];
+  function fontDirName(n) {
+    var k = String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return /^(fonts?|γραμματοσειρες|schriften|polices)$/.test(k);
+  }
+  function inFontDir(p) {
+    if (p.indexOf(ROOT + "/Fonts/") === 0) return false;
+    var seg = p.slice(ROOT.length + 1).split("/");
+    seg.pop();
+    return seg.some(fontDirName);
+  }
+  function fontKey(n) { return String(n || "").replace(/^[A-Z]{6}\+/, "").replace(/\.[a-z0-9]+$/i, "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  function fontEntry(p, cloud) { return { path: p, key: fontKey(p.slice(p.lastIndexOf("/") + 1)), cloud: !!cloud }; }
   function libVault() {
     try { var p = window.parent; if (p && p !== window && p.orosVault) return p.orosVault; } catch (e) { void e; }
     return window.orosVault || null;
@@ -1304,7 +1321,7 @@
   function diskLibrary(fresh) {
     if (!fresh && libList && Date.now() - libAt < LIB_FRESH) return Promise.resolve(libList);
     if (libRun) return libRun;
-    var fs = diskFs(), out = [], seen = Object.create(null), dirs = 0;
+    var fs = diskFs(), out = [], fonts = [], seen = Object.create(null), dirs = 0;
     if (!fs) return Promise.resolve([]);
     function walk(p, depth) {
       if (depth > LIB_DEPTH || dirs >= LIB_DIRS || libSkip(p)) return Promise.resolve();
@@ -1314,6 +1331,7 @@
         en.forEach(function (e) {
           var q = p + "/" + e.name;
           if (e.dir) { chain = chain.then(function () { return walk(q, depth + 1); }); return; }
+          if (FONT_FILE_RE.test(e.name)) { if (!seen[q] && fonts.length < LIB_FONTS && inFontDir(q)) { seen[q] = 1; fonts.push(fontEntry(q, false)); } return; }
           if (!PKG_RE.test(e.name) || seen[q] || out.length >= LIB_MAX) return;
           seen[q] = 1;
           chain = chain.then(function () {
@@ -1331,6 +1349,7 @@
         try { od = V && typeof V.remoteOnly === "function" ? V.remoteOnly(ROOT) || [] : []; } catch (e) { od = []; }
         od.forEach(function (e) {
           var p = e && typeof e.path === "string" ? e.path : "";
+          if (p && !seen[p] && FONT_FILE_RE.test(p) && !libSkip(p) && fonts.length < LIB_FONTS && inFontDir(p)) { seen[p] = 1; fonts.push(fontEntry(p, true)); return; }
           if (!p || seen[p] || !PKG_RE.test(p) || libSkip(p) || out.length >= LIB_MAX) return;
           seen[p] = 1;
           out.push(libEntry(p, e.s, e.m, true));
@@ -1338,7 +1357,8 @@
       });
     }).then(function () {
       out.sort(function (a, b) { return M.cmpStr(a.path, b.path); });
-      libList = out; libAt = Date.now(); libRun = null;
+      fonts.sort(function (a, b) { return M.cmpStr(a.path, b.path); });
+      libList = out; libFonts = fonts; libAt = Date.now(); libRun = null;
       return out;
     }, function () { libRun = null; return libList || []; });
     return libRun;
@@ -1652,6 +1672,7 @@
     if (!RB || rebuilding) return Promise.resolve(null);
     if (pdf.size > REBUILD_MAX) { LY.toast(t("rb.bad")); return Promise.resolve(null); }
     rebuilding = true;
+    fontDirNote = null;
     var stop = false;
     LY.toast(t("rb.start", { n: sources.length }), t("btn.cancel"), function () { stop = true; });
     return pdf.arrayBuffer().then(function (buf) {
@@ -1662,6 +1683,7 @@
       rebuilding = false;
       if (res && res.cancelled) { LY.toast(t("rb.stopped")); return null; }
       if (!res) { LY.toast(t("rb.bad")); return null; }
+      if (fontDirNote && (fontDirNote.added.length || fontDirNote.ps.length)) res.report.fontDir = fontDirNote;
       LY.addDoc(res.doc);
       LY.toast(t("rb.done", { p: res.report.pages }));
       reportDlg(res.report, opts && opts.chat);
@@ -1685,8 +1707,59 @@
   // Font names from a PDF or another program's file → the same families
   // on the orOS disk or at Fontsource, loaded (LY-FONT); a family that
   // does not load is left out, so our fonts stand in for it.
+  // LY-FONTDIR (Chris 2026-12-11): a name that is not in the font
+  // library is first looked for in the font folders of the orOS disk
+  // (on this device or in the cloud only): a file whose name starts
+  // like the font is read, and when its family is the one asked for
+  // and it can be kept (TrueType outlines, embedding allowed: check()),
+  // it joins the library, as if the person had added it in Settings ›
+  // Fonts. A family found there with PostScript outlines only is noted
+  // (fontDirNote.ps): Layout's PDFs need its TrueType file.
+  var FD_PER_NAME = 8, FD_READS = 40, fontDirNote = null;
+  function fontNear(a, b) {
+    var n = 0, m = Math.min(a.length, b.length);
+    while (n < m && a.charCodeAt(n) === b.charCodeAt(n)) n++;
+    return n >= 4 && n >= Math.min(m, 6);
+  }
+  function psName(nm) { return String(nm || "").replace(/^[A-Z]{6}\+/, ""); }
+  function fontsFromFolders(names, lib) {
+    var fams = F.families(lib || []), have = {};
+    fams.forEach(function (f) { have[F.squash(f.name)] = 1; });
+    var want = names.filter(function (nm) { var k = F.squash(nm); return k && !have[k]; });
+    if (!want.length || !diskFs()) return Promise.resolve(false);
+    // a fresh look: a font file put there a moment ago counts
+    return diskLibrary(true).then(function () {
+      var files = libFonts.slice(), tried = {}, reads = 0, added = {}, ps = {}, chain = Promise.resolve();
+      want.forEach(function (nm) {
+        var key = fontKey(nm), k = F.squash(nm);
+        files.filter(function (f) { return fontNear(key, f.key); }).slice(0, FD_PER_NAME).forEach(function (f) {
+          if (tried[f.path] || reads >= FD_READS) return;
+          tried[f.path] = 1; reads++;
+          chain = chain.then(function () { return LY.diskFile(f.path); }).then(function (blob) {
+            if (!blob || blob.size > F.MAX * 2) return null;
+            return blob.arrayBuffer().then(F.unwoff).then(function (buf) {
+              if (!buf) return null;
+              if (/\.(ttc|otc)$/i.test(f.path)) buf = F.ttcFace(buf, psName(nm)) || F.ttcFace(buf, "");
+              if (!buf) return null;
+              var c = F.check(buf), fam = c.info && c.info.family;
+              if (!fam || F.squash(fam) !== k) return null;
+              if (!c.ok) { if (c.err === "outlines") ps[fam] = 1; return null; }
+              return F.importFile(new Blob([buf], { type: "font/ttf" })).then(function (r) { if (r && !r.err) added[r.family] = 1; });
+            });
+          }).then(null, function () { return null; });
+        });
+      });
+      return chain.then(function () {
+        Object.keys(added).forEach(function (a) { delete ps[a]; });
+        fontDirNote = { added: Object.keys(added), ps: Object.keys(ps) };
+        return fontDirNote.added.length > 0;
+      });
+    }, function () { return false; });
+  }
   function matchFonts(names) {
-    return F.library().then(function (lib) {
+    return F.library().then(function (lib0) {
+      return fontsFromFolders(names.slice(0, 60), lib0).then(function (more) { return more ? F.library() : lib0; }, function () { return lib0; });
+    }).then(function (lib) {
       var out = {}, chain = Promise.resolve();
       names.slice(0, 60).forEach(function (nm) {
         chain = chain.then(function () { return F.match(nm, lib, { offline: navigator.onLine === false }); }).then(function (e) { if (e) out[nm] = e; });
@@ -1756,6 +1829,8 @@
       (rep.fonts || []).forEach(function (f) { if (f.as && f.like) twin[f.like.replace(/^[A-Z]{6}\+/, "").split(/[-,]/)[0] + " → " + f.as] = 1; else if (f.as) same[f.as] = 1; });
       if (Object.keys(same).length) p(t("rb.fontsSame", { f: Object.keys(same).join(", ") }), "hint");
       if (Object.keys(twin).length) p(t("rb.fontsTwin", { f: Object.keys(twin).join(", ") }), "hint");
+      if (rep.fontDir && rep.fontDir.added.length) p(t("rb.fontDir", { f: rep.fontDir.added.join(", ") }), "hint");
+      if (rep.fontDir && rep.fontDir.ps.length) p(t("rb.fontPs", { f: rep.fontDir.ps.join(", ") }), "hint");
       if (fonts.length) p(t("rb.fonts", { f: fonts.join(", ") }), "hint");
       if (rep.numberStart !== null && rep.numberStart !== 1) p(t("rb.numbers", { n: rep.numberStart }), "hint");
       if (rep.cut) p(t("pdf.cut", { n: rep.pages, t: rep.total }), "hint");
