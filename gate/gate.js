@@ -74,7 +74,7 @@
   }
   // Fields an entry may carry that are not Budget's own (forward
   // compatibility, Part IV): passed on as they are, flat values only.
-  var OWN_TX = { id: 1, m: 1, d: 1, a: 1, k: 1, c: 1, n: 1, ac: 1, ot: 1, fit: 1, src: 1, pp: 1, oc: 1, oa: 1, rc: 1, dm: 1 };
+  var OWN_TX = { id: 1, m: 1, d: 1, a: 1, k: 1, c: 1, n: 1, ac: 1, ot: 1, fit: 1, src: 1, pp: 1, oc: 1, oa: 1, rc: 1, dm: 1, bf: 1, mg: 1, mf: 1, nj: 1 };   // CARD-ECHO: bf mg mf nj
 
   // AR-INV (6.01.00): Budget's areas (budget.js normArea), live ones by
   // name: { id, m, col, n, q, iv?, pc?, sh? }.
@@ -145,8 +145,17 @@
       if (args.bank === true && !(x.src === "bank" || x.pp === 1 || typeof x.fit === "string")) return false;
       return true;
     }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
+    // CARD-ECHO (10.15.00): card lines joined into the account's line,
+    // and card lines still waiting for the account's echo
+    // (= budget/bank.js cardPending: a feed whose lines were joined before)
+    var allTx = (Array.isArray(d.tx) ? d.tx : []).filter(function (x) { return isObj(x) && !deadIn(tombs, "tx", x); });
+    var cardFeed = {}, waitCard = {};
+    allTx.forEach(function (x) { if (x.mg && typeof x.mf === "string" && x.ac) cardFeed[x.ac + "|" + x.mf] = 1; });
+    allTx.forEach(function (x) { if (x.src === "bank" && typeof x.bf === "string" && !x.mg && cardFeed[(x.ac || "") + "|" + x.bf]) waitCard[x.id] = 1; });
     var page = rows.slice(offset, offset + PAGE).map(function (x) {
       var o = { id: x.id, date: x.d, kind: x.k === "i" ? "income" : "expense", amount: cents(x.a) };
+      if (typeof x.mg === "string" && x.mg) o.joined_card_line = x.mg;
+      if (waitCard[x.id]) o.card_pending = true;
       if (x.c) o.category = cats[x.c] || String(x.c);
       if (x.dm && ars[x.dm]) o.area = ars[x.dm];      // AR-INV: an area that is gone reads as none
       if (x.ac) o.account = accs[x.ac] || "(deleted account)";

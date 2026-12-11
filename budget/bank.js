@@ -930,10 +930,12 @@
     });
   }
   // Ticked rows → Budget entries (m is stamped by the app).
-  function entries(rows, ac, pp) {
+  // bf (CARD-ECHO): the bank row (live reading) the line was read with.
+  function entries(rows, ac, pp, bf) {
     return rows.filter(function (r) { return r.on && r.id && r.st !== "same" && r.st !== "skip"; }).map(function (r) {
       var x = { id: r.id, d: r.d, a: r.a, k: r.k, c: r.c || "", n: r.n || "", src: "bank" };
       if (ac) x.ac = ac;
+      if (typeof bf === "string" && bf) x.bf = bf;
       if (r.text) x.ot = r.text;
       if (r.fit) x.fit = r.fit;
       if (pp) x.pp = 1;
@@ -1003,6 +1005,80 @@
     });
     return out;
   }
+  // CARD-ECHO (10.15.00, Chris 2026-12-11 card «Συγχώνευση στο orOS»):
+  // a bank whose debit card and account are read as two feeds into one
+  // Budget account (Alpha Bank) books each card purchase twice: the card
+  // feed's line («LAGANO E E · Αγορά») and, 0–6 days later, the
+  // account's echo of it («LΑGΑΝΟ Ε Ε», Greek capitals that look Latin).
+  // The account line counts (the account also carries RF, IRIS and
+  // transfers). cardKey: the text without what follows " · ", folded,
+  // Greek letters that look Latin read as Latin, letters and digits only.
+  var HOMO = { "α": "a", "β": "b", "ε": "e", "ζ": "z", "η": "h", "ι": "i", "κ": "k", "μ": "m", "ν": "n", "ο": "o", "ρ": "p", "τ": "t", "υ": "y", "χ": "x" };
+  function cardKey(text) {
+    var s = String(text || "");
+    var cut = s.indexOf(" · ");
+    if (cut > 0) s = s.slice(0, cut);
+    return fold(s).replace(/[αβεζηικμνορτυχ]/g, function (c) { return HOMO[c]; }).replace(/[^\p{L}\p{N}]+/gu, "");
+  }
+  // Card / account pairs among the live entries: both bank lines (not
+  // PayPal) in the same known Budget account, same kind and amount, the
+  // same cardKey (4+ characters), from two feeds (their bf, the bank row
+  // each was read with, differ; without bf, their bank texts differ:
+  // one feed writes a merchant one way), the account line 0–6 days
+  // after the card line. A card line: one of a card feed (cardFeeds:
+  // { <bank row id>: 1 }), or one with " · " where the same money also
+  // came without it; everything else is an account line, and a group
+  // that tells neither stays apart. Oldest card line first, each with
+  // the earliest account line not yet joined (mg) or used. Never across
+  // accounts. → [{ card, acct }]
+  function cardPairs(txs, accIds, cardFeeds) {
+    var known = {}, cf = cardFeeds || {}, by = {}, out = [];
+    (accIds || []).forEach(function (id) { known[id] = 1; });
+    (txs || []).forEach(function (x) {
+      if (!x || x.src !== "bank" || x.pp === 1 || !x.ac || !known[x.ac] || typeof x.d !== "string") return;
+      var key = cardKey(x.ot || x.n);
+      if (key.length < 4) return;
+      var g = x.ac + "|" + x.k + "|" + x.a + "|" + key;
+      (by[g] = by[g] || []).push(x);
+    });
+    function dot(x) { return String(x.ot || "").indexOf(" · ") > 0; }
+    function ord(p, q) { return p.d < q.d ? -1 : p.d > q.d ? 1 : (p.id < q.id ? -1 : p.id > q.id ? 1 : 0); }
+    function apart(p, q) { return p.bf && q.bf ? p.bf !== q.bf : (p.ot || "") !== (q.ot || ""); }
+    Object.keys(by).sort().forEach(function (g) {
+      var list = by[g].slice().sort(ord);
+      if (list.length < 2) return;
+      var anyCf = list.some(function (x) { return x.bf && cf[x.bf]; });
+      var plain = list.some(function (x) { return !dot(x); });
+      var isCard = function (x) { return anyCf ? !!(x.bf && cf[x.bf]) : dot(x) && plain; };
+      var cards = list.filter(isCard), accts = list.filter(function (x) { return !isCard(x) && (anyCf || !dot(x)); });
+      if (!cards.length || !accts.length) return;
+      var used = {};
+      cards.forEach(function (c) {
+        if (c.mg) return;
+        var t0 = Date.parse(c.d + "T00:00:00Z");
+        accts.some(function (y) {
+          if (used[y.id] || y.mg || !apart(c, y)) return false;
+          var gap = (Date.parse(y.d + "T00:00:00Z") - t0) / 86400000;
+          if (!(gap >= 0 && gap <= 6)) return false;
+          used[y.id] = 1;
+          out.push({ card: c, acct: y });
+          return true;
+        });
+      });
+    });
+    return out;
+  }
+  // Card lines still waiting for the account's echo: bank lines of a
+  // feed whose lines were joined before (an account line's mf) in the
+  // same Budget account, not joined themselves. → { <entry id>: 1 }
+  function cardPending(txs) {
+    var feeds = {}, out = {};
+    (txs || []).forEach(function (x) { if (x && x.mg && x.mf && x.ac) feeds[x.ac + "|" + x.mf] = 1; });
+    (txs || []).forEach(function (x) {
+      if (x && x.src === "bank" && x.bf && !x.mg && feeds[(x.ac || "") + "|" + x.bf]) out[x.id] = 1;
+    });
+    return out;
+  }
   function counts(rows) {
     var c = { "new": 0, dup: 0, same: 0, gone: 0, skip: 0, on: 0 };
     rows.forEach(function (r) { c[r.st]++; if (r.on) c.on++; });
@@ -1015,7 +1091,7 @@
     parseCsv: parseCsv, guessSep: guessSep, findHeader: findHeader, guessMap: guessMap, csvItems: csvItems,
     headerSig: headerSig, parseOfx: parseOfx, parseMt940: parseMt940, paypalMap: paypalMap, paypalItems: paypalItems, revolutMap: revolutMap, revolutItems: revolutItems, parseQif: parseQif, qifDates: qifDates, parseCamt: parseCamt,
     detectFormat: detectFormat, ruleMatches: ruleMatches, matchRule: matchRule, noteFor: noteFor, rerun: rerun,
-    suggestQ: suggestQ, matchArea: matchArea, merchantKey: merchantKey, learnMap: learnMap, learned: learned, bankId: bankId, similar: similar, plan: plan, entries: entries, adopts: adopts, noAccount: noAccount, shopTwins: shopTwins, counts: counts
+    suggestQ: suggestQ, matchArea: matchArea, merchantKey: merchantKey, learnMap: learnMap, learned: learned, bankId: bankId, similar: similar, plan: plan, entries: entries, adopts: adopts, noAccount: noAccount, shopTwins: shopTwins, cardKey: cardKey, cardPairs: cardPairs, cardPending: cardPending, counts: counts
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosBudgetBank = api;
