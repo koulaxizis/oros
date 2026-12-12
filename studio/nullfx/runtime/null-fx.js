@@ -106,6 +106,15 @@
     this.inst.setSlider(i, v);
     this.mustSlider = true;
   };
+  // files of filename:N lines (FX.filenames, Drum Kit's kits): files[N], handed over by the
+  // host like a file slider's, as { channels, srate, data } (audio, file_riff/file_mem) or
+  // { channels: 0, srate: 0, data } with the numbers of a text file (file_var: one number per
+  // line or comma, see parseNumbers). setFiles() adds them and runs @init again, so the effect
+  // reads them as REAPER does when it loads (a kit chosen before its files came is read now).
+  Effect.prototype.setFiles = function (files) {
+    for (var k in files) this.files[k] = files[k];
+    this.mustInit = true;
+  };
   // file sliders: the value is an index into the folder's file list; the host resolves it
   Effect.prototype.openFile = function (h) {
     var key = this.inst.str ? this.inst.str.get(h) : "";
@@ -217,7 +226,18 @@
     return { midi: out, time: time };
   };
 
-  var API = { Effect: Effect, NO_GFX: NO_GFX, Sched: Sched };
+  // the numbers of a text file as the JSFX engine's file_var reads them: one number per line or
+  // comma, at the start of its part ('.' as the decimal point), parts without one skipped
+  function parseNumbers(text) {
+    var out = [], parts = String(text).split(/[\n,]/);
+    for (var i = 0; i < parts.length; i++) {
+      var m = /^\s*[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?/.exec(parts[i]);
+      if (m) out.push(parseFloat(m[0]));
+    }
+    return Float64Array.from(out);
+  }
+
+  var API = { Effect: Effect, NO_GFX: NO_GFX, Sched: Sched, parseNumbers: parseNumbers };
   g.NULLFXHost = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;
 })(typeof globalThis !== "undefined" ? globalThis : this);
