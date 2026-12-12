@@ -616,6 +616,8 @@ orosPack("de", "budget", {
  "mvTo": "Nach",
  "na.gone": "{n} Duplikate entfernt",
  "na.joined": "{n} Bankzeilen mit Shop-Einträgen zusammengeführt",
+ "flt.pl": "Aus dem Ledger, nicht gezählt ({n})",
+ "pl.info": "Ledger, nicht gezählt",
  "ce.joined": "{n} doppelt gelesene Kartenkäufe mit den Kontozeilen zusammengeführt",
  "na.moved": "{n} Einträge in ein Konto verschoben",
  "needC": "Wähle eine Kategorie",

@@ -149,6 +149,7 @@
   function el(tag, cls, text) { return A.el(tag, cls, text); }
   function D() { return A.data(); }
   function TXV() { return A.viewTx ? A.viewTx() : D().tx; }   // AR-VIEW: the area switch
+  function CTX() { return A.countedTx ? A.countedTx() : D().tx; }   // PL-INFO: what counts, every area
   function lastDayOf(mk) { return mk + "-" + (O.daysIn(mk) < 10 ? "0" : "") + O.daysIn(mk); }
 
   var TITLE = { safe: "ov.safe", pace: "ov.pace", acc: "ov.acc", lim: "ov.lim", up: "ov.up", goal: "ov.goal", loan: "ov.loan", top: "ov.top", area: "ov.area" };
@@ -836,7 +837,7 @@
   function cardArea(card) {
     var list = A.areas();
     head(card, "area", t("ov.area"), t("ov.open"), A.areasDialog);
-    var mk = A.viewMk(), f = O.perArea(D().tx, mk, list.map(function (a) { return a.id; }));
+    var mk = A.viewMk(), f = O.perArea(CTX(), mk, list.map(function (a) { return a.id; }));
     card.appendChild(el("p", "ov-k ov-mk", t("ov.flowAll", { m: A.monthLabel(mk) })));
     var ul = el("ul", "ov-rows ov-accs");
     function row(name, col, fl, filter) {
@@ -864,7 +865,7 @@
   // when an area is marked personal).
   function wholePicture(card, list, mk) {
     if (!list.some(function (a) { return a.ps === 1; })) return;
-    var W = O.wholeYear(D().tx, D().xfer, D().acc, mk, list);
+    var W = O.wholeYear(CTX(), D().xfer, D().acc, mk, list);
     var sm = (A.monthLabel(W.from) || "").split(" ")[0], em = A.monthLabel(W.to) || "";
     card.appendChild(el("p", "ov-k ov-mk", t("ov.whole", { m: sm + "–" + em })));
     function signed(v) { return (v < 0 ? "−" : "+") + A.money(Math.abs(v)); }
@@ -893,7 +894,7 @@
   // AR-INV: the year so far per area, after its share of the shared
   // costs (only when an area holds them and some area has a share).
   function yearAfterShared(card, list, mk) {
-    var Y = O.areaYear(D().tx, mk, list);
+    var Y = O.areaYear(CTX(), mk, list);
     if (!Y.shared || !Y.rows.some(function (r) { return r.share; })) return;
     var name = {}, per = {};
     list.forEach(function (a) { name[a.id] = a.n; if (a.ps === 1) per[a.id] = 1; });
@@ -922,7 +923,7 @@
   function cardTop(card) {
     var mk = A.viewMk();
     head(card, "top", t("ov.top"), t("ov.open"), function () { A.setTab("charts"); });
-    var list = O.topCats(A.rolledTx ? A.rolledTx() : D().tx, mk, 5);
+    var list = O.topCats(A.rolledTx ? A.rolledTx() : CTX(), mk, 5);
     if (!list.length) { hint(card, t("ov.topNone")); return; }
     var ul = el("ul", "ov-rows");
     list.forEach(function (r) {
