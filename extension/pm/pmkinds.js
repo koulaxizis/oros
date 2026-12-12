@@ -710,6 +710,48 @@
       sex: b.charAt(20), exp: b.slice(21, 27), expC: b.charAt(27) }, nowMs);
   }
 
+  // ---------- 4g. Encrypted photos of a card or document (PW-K5) ----------
+  // A photo is a file on the orOS disk (Files, synced like any file by
+  // the person's cloud), encrypted on this device with its own random
+  // AES-256-GCM key; the key lives only in the entry, a hidden reserved
+  // field "oros:ph.<id>" = "1|<key base64>|<type>", so the photo opens
+  // only from the unlocked vault. File: "OPWP" + version 1 + 12-byte IV
+  // + ciphertext (the id is the additional data, so a file cannot be
+  // passed off as another photo). The picture is drawn again on a
+  // canvas first: no EXIF, no location. Older orOS builds keep the
+  // field (reserved) and show nothing.
+  var PHOTO_PRE = "oros:ph.", PHOTO_DIR = "/internal/Passwords/Photos", PHOTO_MAX = 6;
+  var PHOTO_ID = /^[0-9a-f]{16}$/, PHOTO_KEY = /^[A-Za-z0-9+\/]{43}=$/, PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+  var PHOTO_KINDS = ["card", "identity", "idcard", "passport", "license", "health", "bank", "member", "software", "custom", "note"];
+  var PHOTO_MAGIC = [79, 80, 87, 80, 1];
+  function isPhotoField(n) { return typeof n === "string" && n.slice(0, PHOTO_PRE.length) === PHOTO_PRE; }
+  function photoPath(id) { return PHOTO_ID.test(id || "") ? PHOTO_DIR + "/" + id + ".enc" : null; }
+  function photoField(id, key, type) {
+    if (!PHOTO_ID.test(id || "") || !PHOTO_KEY.test(key || "") || PHOTO_TYPES.indexOf(type) < 0) return null;
+    return { h: 1, n: PHOTO_PRE + id, v: "1|" + key + "|" + type };
+  }
+  function photosOf(e) {
+    var out = [], seen = {};
+    (e && Array.isArray(e.fields) ? e.fields : []).forEach(function (f) {
+      if (!f || !isPhotoField(f.n) || out.length >= PHOTO_MAX) return;
+      var id = f.n.slice(PHOTO_PRE.length), p = String(f.v || "").split("|");
+      if (!PHOTO_ID.test(id) || seen[id] || p[0] !== "1" || !PHOTO_KEY.test(p[1] || "") || PHOTO_TYPES.indexOf(p[2]) < 0) return;
+      seen[id] = 1;
+      out.push({ id: id, path: photoPath(id), key: p[1], type: p[2] });
+    });
+    return out;
+  }
+  function photoPack(iv, ct) {
+    var out = new Uint8Array(PHOTO_MAGIC.length + 12 + ct.length);
+    out.set(PHOTO_MAGIC, 0); out.set(iv, PHOTO_MAGIC.length); out.set(ct, PHOTO_MAGIC.length + 12);
+    return out;
+  }
+  function photoUnpack(u8) {
+    if (!u8 || u8.length < PHOTO_MAGIC.length + 12 + 16) return null;
+    for (var i = 0; i < PHOTO_MAGIC.length; i++) if (u8[i] !== PHOTO_MAGIC[i]) return null;
+    return { iv: u8.slice(PHOTO_MAGIC.length, PHOTO_MAGIC.length + 12), ct: u8.slice(PHOTO_MAGIC.length + 12) };
+  }
+
   // ---------- 5. Labelled fields → types ----------
   // Labels (lower case, spaces collapsed) the importers and older
   // conversions write; → [kind, key].
@@ -908,6 +950,8 @@
     code128: code128, ean13: ean13, memberCode: memberCode,
     sshEd25519: sshEd25519, sshBlob: sshBlob, sshFingerprint: sshFingerprint,
     parseMrz: parseMrz, mrzCheck: mrzCheck,
+    PHOTO_PRE: PHOTO_PRE, PHOTO_DIR: PHOTO_DIR, PHOTO_MAX: PHOTO_MAX, PHOTO_KINDS: PHOTO_KINDS, isPhotoField: isPhotoField,
+    photoPath: photoPath, photoField: photoField, photosOf: photosOf, photoPack: photoPack, photoUnpack: photoUnpack,
     isReserved: isReserved, fieldName: fieldName, specOf: specOf, kindOf: kindOf, dataOf: dataOf,
     userFields: userFields, visibleFields: visibleFields, withData: withData, hasContent: hasContent,
     digits: digits, luhn: luhn, brand: brand, last4: last4, groupNum: groupNum, parseExp: parseExp,

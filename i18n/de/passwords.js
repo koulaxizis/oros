@@ -604,5 +604,15 @@ orosPack("de", "passwords", {
  "set.due": "Ablauf-Erinnerungen in Kalender und Heute",
  "set.dueHint": "Nur auf diesem Gerät. Passwörter führt dann neben dem Tresor eine Liste, was wann abläuft („Reisepass“, „Zahlungskarte“ und das Datum, nie ein Titel oder eine Nummer), damit Kalender und Heute sie zeigen. Sie ist nicht verschlüsselt und verlässt dieses Gerät nie; der Assistent und Claude lesen sie nie. Ausschalten löscht die Liste.",
  "set.dueOn": "Kalender und Heute zeigen jetzt die Ablaufdaten.",
- "f.exp": "Läuft ab"
+ "f.exp": "Läuft ab",
+ "ph.title": "Fotos",
+ "ph.hint": "Vorder-, Rückseite oder ein Scan. Jedes Foto wird auf diesem Gerät mit einem eigenen Schlüssel verschlüsselt, den nur dieser Eintrag kennt; die Datei kommt in Dateien (Passwords › Photos) und reist mit deinen Dateien, ohne den Tresor unlesbar. Standort und Kameradaten werden entfernt.",
+ "ph.add": "Foto hinzufügen",
+ "ph.remove": "Entfernen",
+ "ph.alt": "Foto des Dokuments",
+ "ph.missing": "Noch nicht auf diesem Gerät: es kommt mit deinen Dateien.",
+ "ph.bad": "Dieses Foto ließ sich nicht öffnen.",
+ "ph.readFail": "Dieses Bild ließ sich nicht lesen.",
+ "ph.writeFail": "Die Fotos konnten nicht in Dateien gespeichert werden, daher wurde nichts gespeichert.",
+ "ph.show": "Fotos ({n})"
 });

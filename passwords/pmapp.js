@@ -204,6 +204,16 @@
       "set.dueHint": "This device only. Passwords then keeps a list next to the vault of what expires and when (\"Passport\", \"Payment card\" and the date, never a title or a number), so Calendar and Today can show it. It is not encrypted and never leaves this device; the Assistant and Claude never read it. Turning it off deletes the list.",
       "set.dueOn": "Calendar and Today now show the expiry dates.",
       "f.exp": "Expiring",
+      "ph.title": "Photos",
+      "ph.hint": "Front, back or a scan. Each photo is encrypted on this device with its own key, which only this entry holds; the file goes to Files (Passwords › Photos) and travels with your files, unreadable without the vault. Location and camera details are removed.",
+      "ph.add": "Add a photo",
+      "ph.remove": "Remove",
+      "ph.alt": "Photo of the document",
+      "ph.missing": "Not on this device yet: it arrives with your files.",
+      "ph.bad": "This photo could not be opened.",
+      "ph.readFail": "This picture could not be read.",
+      "ph.writeFail": "The photos could not be saved in Files, so nothing was saved.",
+      "ph.show": "Photos ({n})",
       "del.title": "Delete the vault", "del.text": "This deletes every password in the vault, on every device that syncs with this one. Export first if you want to keep them. It cannot be undone.",
       "del.go": "Delete the vault", "del.done": "The vault has been deleted.",
       "c.copied": "Copied. The clipboard clears in 30 seconds.", "c.copiedHidden": "Copied as private: Android shows dots. It clears in 30 seconds.", "c.copiedPlain": "Copied",
@@ -594,6 +604,16 @@
       "set.dueHint": "Μόνο σε αυτή τη συσκευή. Τα Passwords κρατούν τότε, δίπλα στην κρύπτη, μια λίστα με το τι λήγει και πότε («Διαβατήριο», «Κάρτα πληρωμής» και η ημερομηνία, ποτέ τίτλος ή αριθμός), για να τη δείχνουν το Ημερολόγιο και το Σήμερα. Δεν είναι κρυπτογραφημένη και δεν φεύγει ποτέ από τη συσκευή· ο Βοηθός και το Claude δεν τη διαβάζουν ποτέ. Αν το κλείσεις, η λίστα σβήνεται.",
       "set.dueOn": "Το Ημερολόγιο και το Σήμερα δείχνουν πλέον τις ημερομηνίες λήξης.",
       "f.exp": "Λήγουν",
+      "ph.title": "Φωτογραφίες",
+      "ph.hint": "Μπροστά, πίσω ή σάρωση. Κάθε φωτογραφία κρυπτογραφείται σε αυτή τη συσκευή με δικό της κλειδί, που το έχει μόνο αυτή η εγγραφή· το αρχείο πηγαίνει στα Αρχεία (Passwords › Photos) και ταξιδεύει με τα αρχεία σου, αδιάβαστο χωρίς την κρύπτη. Η τοποθεσία και τα στοιχεία της κάμερας αφαιρούνται.",
+      "ph.add": "Προσθήκη φωτογραφίας",
+      "ph.remove": "Αφαίρεση",
+      "ph.alt": "Φωτογραφία του εγγράφου",
+      "ph.missing": "Δεν έχει έρθει ακόμα σε αυτή τη συσκευή· έρχεται με τα αρχεία σου.",
+      "ph.bad": "Αυτή η φωτογραφία δεν άνοιξε.",
+      "ph.readFail": "Αυτή η εικόνα δεν διαβάστηκε.",
+      "ph.writeFail": "Οι φωτογραφίες δεν αποθηκεύτηκαν στα Αρχεία, οπότε δεν αποθηκεύτηκε τίποτα.",
+      "ph.show": "Φωτογραφίες ({n})",
       "del.title": "Διαγραφή της κρύπτης", "del.text": "Διαγράφει κάθε κωδικό της κρύπτης, σε κάθε συσκευή που συγχρονίζεται με αυτή. Κάνε πρώτα εξαγωγή αν θέλεις να τους κρατήσεις. Δεν αναιρείται.",
       "del.go": "Διαγραφή της κρύπτης", "del.done": "Η κρύπτη διαγράφηκε.",
       "c.copied": "Αντιγράφηκε. Το πρόχειρο καθαρίζει σε 30 δευτερόλεπτα.", "c.copiedHidden": "Αντιγράφηκε ως ιδιωτικό: το Android δείχνει τελείες. Σβήνει σε 30 δευτερόλεπτα.", "c.copiedPlain": "Αντιγράφηκε",
@@ -1900,6 +1920,12 @@
       card.appendChild(nb);
     }
     if (PK.K2.indexOf(kind) >= 0) renderK2(card, e, kind, d, row, sub);
+    var phs = PK.photosOf(e);
+    if (phs.length) {
+      var pr = el("div", "pv-row pv-seq");
+      pr.appendChild(btn(t("ph.show", { n: phs.length }), "act", function () { photoDialog(e); }));
+      card.appendChild(pr);
+    }
     PK.visibleFields(e).forEach(function (f) { card.appendChild(rowCopy(f.n || t("v.fields"), f.v, { secret: !!f.h, mono: !!f.h })); });
     if (e.notes && kind !== "note") {
       var n = el("div", "pv-field pv-notes");
@@ -1916,6 +1942,163 @@
     root.appendChild(card);
   }
 
+
+  // ---------- 7b2. Encrypted photos (PW-K5) ----------
+  // Files under PmKinds.PHOTO_DIR on the orOS disk (window.parent.orosFS),
+  // each sealed with its own AES-256-GCM key kept only in the entry.
+  // Pictures are drawn again (max 2000 px, JPEG): no EXIF, no location.
+  // Decrypted pictures live as blob: URLs only while shown.
+  function photoFs() {
+    try {
+      var f = window.parent && window.parent !== window ? window.parent.orosFS : null;
+      return f && typeof f.writeBlob === "function" && typeof f.readBlob === "function" && typeof f.rm === "function" ? f : null;
+    } catch (e) { return null; }
+  }
+  function u8b64(u8) { var s = ""; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); }
+  function b64u8(b) { var s = atob(b), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  function hexId() {
+    var a = new Uint8Array(8); crypto.getRandomValues(a);
+    return Array.prototype.map.call(a, function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join("");
+  }
+  // a picture file → JPEG bytes without metadata
+  function photoJpeg(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || file.size > 40 * 1024 * 1024) { reject(new Error("big")); return; }
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, 2000 / Math.max(w, h || 1));
+        URL.revokeObjectURL(url);
+        if (!w || !h) { reject(new Error("img")); return; }
+        var cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+        var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+        cx.drawImage(img, 0, 0, cv.width, cv.height);
+        img.onerror = null; img.removeAttribute("src");
+        cv.toBlob(function (b) {
+          wipeCanvas(cv);
+          if (!b) { reject(new Error("img")); return; }
+          b.arrayBuffer().then(function (ab) { resolve(new Uint8Array(ab)); }, reject);
+        }, "image/jpeg", 0.88);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("img")); };
+      img.src = url;
+    });
+  }
+  function photoSeal(bytes) {
+    var id = hexId(), raw = new Uint8Array(32), iv = new Uint8Array(12);
+    crypto.getRandomValues(raw); crypto.getRandomValues(iv);
+    var key = u8b64(raw);
+    return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]).then(function (k) {
+      raw.fill(0);
+      return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: new TextEncoder().encode(id) }, k, bytes);
+    }).then(function (ct) {
+      bytes.fill(0);
+      return { id: id, field: PK.photoField(id, key, "image/jpeg"), blob: new Blob([PK.photoPack(iv, new Uint8Array(ct))], { type: "application/octet-stream" }) };
+    });
+  }
+  // → Promise<Blob> of the picture, or a rejection ("missing" when the
+  // file is not on this device yet, "bad" when it does not open)
+  function photoOpen(p) {
+    var fs = photoFs();
+    if (!fs) return Promise.reject(new Error("missing"));
+    return Promise.resolve().then(function () { return fs.readBlob(p.path); }).then(function (b) {
+      if (!b) throw new Error("missing");
+      return b.arrayBuffer();
+    }, function () { throw new Error("missing"); }).then(function (ab) {
+      var x = PK.photoUnpack(new Uint8Array(ab));
+      if (!x) throw new Error("bad");
+      var raw = b64u8(p.key);
+      return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]).then(function (k) {
+        raw.fill(0);
+        return crypto.subtle.decrypt({ name: "AES-GCM", iv: x.iv, additionalData: new TextEncoder().encode(p.id) }, k, x.ct);
+      });
+    }).then(function (pt) { return new Blob([pt], { type: p.type }); },
+      function (e) { throw new Error(e && e.message === "missing" ? "missing" : "bad"); });
+  }
+  // one picture: from the memory copy of a photo just added, else the file
+  function photoThumb(p, cache, urls, onRemove) {
+    var fig = el("figure", "pv-photo");
+    var box = el("div", "pv-photo-box", "…");
+    fig.appendChild(box);
+    (cache && cache[p.id] ? Promise.resolve(cache[p.id]) : photoOpen(p)).then(function (b) {
+      var u = URL.createObjectURL(b); urls.push(u);
+      var img = el("img"); img.alt = t("ph.alt"); img.src = u; img.decoding = "async";
+      clear(box); box.appendChild(img);
+    }, function (e) { box.textContent = t(e && e.message === "missing" ? "ph.missing" : "ph.bad"); box.classList.add("hint"); });
+    if (onRemove) fig.appendChild(btn(t("ph.remove"), "act small", function () { onRemove(fig); }));
+    return fig;
+  }
+  // the editor's part: → { fields(), write(), afterSave(), cancel() }
+  function photoEditor(card, e, onChange) {
+    var list = e ? PK.photosOf(e).map(function (p) {
+      return { p: p, field: e.fields.filter(function (f) { return f.n === PK.PHOTO_PRE + p.id; })[0] };
+    }) : [];
+    var added = [], removed = [], urls = [], cache = {};
+    card.appendChild(el("h3", "pv-sub", t("ph.title")));
+    card.appendChild(el("p", "hint", t("ph.hint")));
+    var grid = el("div", "pv-photos"); card.appendChild(grid);
+    var msg = el("p", "hint err"); msg.setAttribute("role", "alert"); msg.hidden = true; card.appendChild(msg);
+    var addBtn = btn("+ " + t("ph.add"), "act", function () {
+      if (list.length >= PK.PHOTO_MAX) return;
+      pickFile("image/*").then(function (f) {
+        if (!f) return;
+        msg.hidden = true; addBtn.disabled = true;
+        photoJpeg(f).then(function (bytes) {
+          var shown = new Blob([bytes], { type: "image/jpeg" });
+          return photoSeal(bytes).then(function (x) {
+            cache[x.id] = shown;
+            var it = { p: { id: x.id, path: PK.photoPath(x.id), type: "image/jpeg" }, field: x.field, blob: x.blob };
+            list.push(it); added.push(it); draw(); onChange();
+          });
+        }).catch(function () { msg.textContent = t("ph.readFail"); msg.hidden = false; }).then(function () { addBtn.disabled = false; });
+      });
+    });
+    var addRow = el("div", "pv-row"); addRow.appendChild(addBtn); card.appendChild(addRow);
+    function draw() {
+      urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = [];
+      clear(grid);
+      list.forEach(function (it) {
+        grid.appendChild(photoThumb(it.p, cache, urls, function () {
+          list.splice(list.indexOf(it), 1);
+          var i = added.indexOf(it);
+          if (i >= 0) added.splice(i, 1); else removed.push(it);
+          delete cache[it.p.id];
+          draw(); onChange();
+        }));
+      });
+      addBtn.hidden = list.length >= PK.PHOTO_MAX;
+    }
+    draw();
+    function wipe() { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; cache = {}; }
+    return {
+      fields: function () { return list.map(function (it) { return it.field; }).filter(Boolean); },
+      write: function () {
+        var fs = photoFs();
+        if (!added.length) return Promise.resolve();
+        if (!fs) return Promise.reject(new Error("fs"));
+        return added.reduce(function (pr, it) {
+          return pr.then(function () { return fs.writeBlob(it.p.path, it.blob); });
+        }, Promise.resolve());
+      },
+      afterSave: function () {
+        var fs = photoFs();
+        removed.forEach(function (it) { if (fs) Promise.resolve().then(function () { return fs.rm(it.p.path); }).catch(function () {}); });
+        added = []; removed = []; wipe();
+      },
+      cancel: function () { added = []; removed = []; wipe(); }
+    };
+  }
+  // the entry's photos, opened only on request; nothing kept on close
+  function photoDialog(e) {
+    var d = dialog(t("ph.title"));
+    var grid = el("div", "pv-photos pv-photos-big"); d.body.appendChild(grid);
+    var urls = [];
+    PK.photosOf(e).forEach(function (p) { grid.appendChild(photoThumb(p, null, urls, null)); });
+    d.onClose(function () { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; clear(grid); });
+    d.actions(t("d.close"));
+  }
+  // A deleted entry's files stay for now (Undo, other devices): the
+  // 30-day trash (round 2 item 11) clears files no entry names.
 
   // ---------- 7c. The PW-K2 kinds ----------
   function renderK2(card, e, kind, d, row, sub) {
@@ -2257,6 +2440,8 @@
     notes.rows = kind === "note" ? 8 : 3; notes.value = e ? e.notes : ""; notes.maxLength = PC.LIM.notes;
     if (kind === "note") { notes.spellcheck = false; notes.setAttribute("autocapitalize", "off"); }
     card.appendChild(labelled(t(kind === "note" ? "note.text" : "e.notes"), notes));
+    // PW-K5: encrypted photos (front, back…), files on the orOS disk
+    var ph = PK.PHOTO_KINDS.indexOf(kind) >= 0 && photoFs() ? photoEditor(card, e, function () { dirty = true; }) : null;
     var tags = textInput("pv-e-tags"); tags.value = e ? e.tags.join(", ") : "";
     var dl = el("datalist"); dl.id = "pv-taglist";
     PC.allTags(entries()).forEach(function (x) { var o = el("option"); o.value = x; dl.appendChild(o); });
@@ -2269,7 +2454,7 @@
     var dirty = false;
     function addField(f) { fl.appendChild(fieldRow(f, function () { dirty = true; })); }
     // reserved values of another type (a newer orOS) stay as they are
-    var kept = e ? PK.userFields(e).filter(function (f) { return PK.isReserved(f.n); }) : [];
+    var kept = e ? PK.userFields(e).filter(function (f) { return PK.isReserved(f.n) && !(ph && PK.isPhotoField(f.n)); }) : [];
     (e ? PK.visibleFields(e) : tpl ? PK.visibleFields(tpl).map(function (f) { return { n: f.n, v: "", h: f.h }; }) : []).forEach(addField);
     if (isNew && !tpl && kind === "custom") addField(null);
     card.appendChild(btn("+ " + t("e.addField"), "link-btn", function () { addField(null); dirty = true; }));
@@ -2304,11 +2489,15 @@
         urls: urls ? urls.value.split(/\r?\n/) : [], tags: tags.value.split(","), fav: fav.checked ? 1 : 0, fields: []
       };
       if (e && e.x) next.x = e.x;
-      var own = kept.concat(Array.prototype.map.call(fl.children, function (r) { return r.read(); }));
+      var own = kept.concat(ph ? ph.fields() : []).concat(Array.prototype.map.call(fl.children, function (r) { return r.read(); }));
       var n = PC.normEntry(PK.withData(next, kind, data, own));
-      if (!n || !PK.hasContent(n)) { err.textContent = t("e.empty"); err.hidden = false; return; }
+      if (!n || (!PK.hasContent(n) && !(ph && ph.fields().length))) { err.textContent = t("e.empty"); err.hidden = false; return; }
       saveBtn.disabled = true;
-      save(function (s) { return PC.upsert(s, n); }).then(function () {
+      // the new photo files first: an entry never names a file that is not there
+      (ph ? ph.write() : Promise.resolve()).then(function () {
+        return save(function (s) { return PC.upsert(s, n); });
+      }, function (x) { err.textContent = t("ph.writeFail"); err.hidden = false; throw x; }).then(function () {
+        if (ph) ph.afterSave();
         toast(t("e.saved"));
         view.mode = "view"; view.id = n.id;
         clearForm(); renderOpen();
@@ -2322,6 +2511,7 @@
       Array.prototype.forEach.call(card.querySelectorAll("input, textarea"), function (i) { i.value = ""; });
     }
     function leave() {
+      if (ph) ph.cancel();
       clearForm();
       view.mode = e ? "view" : "list"; view.id = e ? e.id : null;
       renderOpen();
