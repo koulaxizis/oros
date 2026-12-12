@@ -1264,7 +1264,7 @@ orosPack("de", "studio", {
  "toast.maxClips": "Ein Projekt hat bis zu {n} Clips",
  "toast.maxProjects": "Du hast {n} Projekte, mehr geht nicht",
  "toast.maxTracks": "Ein Projekt hat bis zu {n} Spuren",
- "toast.missing": "Manches Audio ist noch nicht auf diesem Gerät",
+ "toast.missing": "Manches Audio ist noch nicht auf diesem Gerät", "toast.fetching": "Die Klänge des Songs werden aus orOS Drive geladen…",
  "toast.noAudio": "Dieser Browser kann keinen Ton abspielen",
  "toast.noClip": "Wähle zuerst einen Clip aus",
  "toast.noDisk": "Die orOS-Disk ist nicht verfügbar, darum kann kein Audio gespeichert werden",

@@ -384,7 +384,7 @@
       "cr.sec": "Credits", "cr.hint": "This song uses sounds whose licences ask for the author to be named. Put this text where you publish it.",
       "cr.hintAll": "Where the song's sounds come from:", "cr.copy": "Copy", "cr.save": "Save as text", "cr.copied": "Credits copied",
       "cr.head": "Sounds in “{name}”:", "cr.line": "“{title}”", "cr.by": "by {by}", "cr.lic": "licence: {lic}",
-      "toast.undo": "Undo", "toast.file": "Saved", "toast.missing": "Some audio is not on this device yet",
+      "toast.undo": "Undo", "toast.file": "Saved", "toast.missing": "Some audio is not on this device yet", "toast.fetching": "Downloading the song's sounds from orOS Drive…",
       "oros.sec": "orOS file", "oros.save": "Save as orOS file (.orosstudio)", "oros.open": "Open orOS file…",
       "oros.folder": "Unzipped orOS folder…", "oros.hint": "One file with the whole project: tracks, clips, notes, effects, automation and the audio.",
       "oros.reading": "Reading the audio… {n}%", "oros.packing": "Packing the project… {n}%", "oros.opening": "Opening {name}… {n}%",
@@ -844,7 +844,7 @@
       "cr.sec": "Αναφορές", "cr.hint": "Το τραγούδι έχει ήχους που η άδειά τους ζητά να αναφέρεται ο δημιουργός. Βάλε αυτό το κείμενο εκεί που θα το δημοσιεύσεις.",
       "cr.hintAll": "Από πού είναι οι ήχοι του τραγουδιού:", "cr.copy": "Αντιγραφή", "cr.save": "Αποθήκευση ως κείμενο", "cr.copied": "Οι αναφορές αντιγράφηκαν",
       "cr.head": "Ήχοι στο «{name}»:", "cr.line": "«{title}»", "cr.by": "από {by}", "cr.lic": "άδεια: {lic}",
-      "toast.undo": "Αναίρεση", "toast.file": "Αποθηκεύτηκε", "toast.missing": "Κάποιος ήχος δεν έχει φτάσει ακόμη σε αυτή τη συσκευή",
+      "toast.undo": "Αναίρεση", "toast.file": "Αποθηκεύτηκε", "toast.missing": "Κάποιος ήχος δεν έχει φτάσει ακόμη σε αυτή τη συσκευή", "toast.fetching": "Κατεβάζω τους ήχους του τραγουδιού από το orOS Drive…",
       "oros.sec": "Αρχείο orOS", "oros.save": "Αποθήκευση ως αρχείο orOS (.orosstudio)", "oros.open": "Άνοιγμα αρχείου orOS…",
       "oros.folder": "Αποσυμπιεσμένος φάκελος orOS…", "oros.hint": "Ένα αρχείο με όλο το έργο: κανάλια, clips, νότες, εφέ, αυτοματισμούς και τον ήχο.",
       "oros.reading": "Διαβάζεται ο ήχος… {n}%", "oros.packing": "Πακετάρεται το έργο… {n}%", "oros.opening": "Ανοίγει το {name}… {n}%",
@@ -1699,6 +1699,7 @@
     peakCache[sid] = C.peaks(chans, Math.max(1, Math.ceil(buf.duration * PEAKS_PER_S)));
     state[sid] = "ok";
   }
+  var fetchToldAt = 0;              // DRV-MEDIA: one toast while sounds download
   function loadSource(src) {
     if (state[src.id] === "ok" || state[src.id] === "loading") return Promise.resolve();
     var fs = fsApi();
@@ -1713,6 +1714,7 @@
       if (!V || typeof V.isRemoteOnly !== "function" || typeof V.fetch !== "function") return Promise.resolve(null);
       return Promise.resolve(typeof V.odReady === "function" ? V.odReady() : null).catch(function () {}).then(function () {
         if (!V.isRemoteOnly(src.path)) return null;
+        if (!fetchToldAt || Date.now() - fetchToldAt > 30000) { fetchToldAt = Date.now(); showToast(t("toast.fetching")); }
         return Promise.resolve(V.fetch(src.path)).then(function () { return fs.readBlob(src.path); });
       }).catch(function () { return null; });
     };
