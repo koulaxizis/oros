@@ -15693,8 +15693,3 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** Studio help EN/EL/DE, section "Your own plugins": orOS USB carries orOS Bridge; System › Windows plugins (VST) sets up Wine Staging 9.21 + yabridge 5.1.1 (oros-usb #61, orOS Bridge 0.14.0 from oros-bridge #30: longer scan for yabridge plugins), System › Sound › Low latency (oros-usb #60: PipeWire forced quantum 64/128/256, realtime limits, cpufreq governor, `preempt=full threadirqs` from the next start), System › REAPER with NULL JSFX and orOS Drive on the stick (`~/orOS` through FUSE) for REAPER projects. No code change in orOS.
 - **Files:** `studio/help.en.txt`, `studio/help.el.txt`, `i18n/de/help/studio.txt`, What's new EN/EL, `shell.js`.
 - **Verified:** `node --test tests/*.test.js` (10645 pass, 0 fail) before the stamp. Text only; not opened in the shell, not on a real stick.
-
-### 2026-12-12 — orOS 10.19.02 — orOS Drive app 0.9.0 (Drive APK pin)
-- **Changes:** `.github/oros-drive.env` moves the Drive APK build (android.yml, F-Droid repo) to koulaxizis/oros-drive d28d25a = release v0.9.0 (oros-drive #31 KEEP-OWN, #32 HIDE-OWN, #33 FIT-1). What's new EN/EL. Part of the 2026-12-12 companion release (Drive 0.9.0, Setup/Portable 0.11.0, orOS USB v0.1.0-beta.13); the download page follows the releases by itself (DL-VER). No code change in orOS.
-- **Files:** `.github/oros-drive.env`, What's new EN/EL, `shell.js`.
-- **Verified:** `node --test tests/*.test.js` before the PR. The Drive APK itself is built by CI; not tested on a real phone.
