@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.18.01";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.19.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -14996,6 +14996,10 @@
                over: !!p.over, fine: !!p.fine, pinned: Number(p.pinned) || 0,
                badges: p.badges !== false,          // BADGE-1 (launcher 1.8.0): counts on icons
                cards: p.cards === true,             // DOCK-CARDS (launcher 1.9.0): bar cards in the Dock
+               // DOCK-HOME (launcher 1.11.0): computer | tablet | phone, how the Dock shows here, the tablet's choice
+               kind: typeof p.kind === "string" ? p.kind : null,
+               view: p.view === "icons" ? "icons" : "dock",
+               views: Array.isArray(p.views) ? p.views.filter(function (k) { return typeof k === "string"; }) : [],
                style: typeof p.style === "string" ? p.style : null,
                hover: typeof p.hover === "string" ? p.hover : null,
                pos: typeof p.pos === "string" ? p.pos : null,
@@ -15317,7 +15321,7 @@
       case "wpaccent:on":   wpAccSetUser("on", value); return;      // WPACC-1, this device
       case "wpaccent:pick": wpAccSetUser("pick", value); return;
     }
-    if (/^dock:(on|size|magnify|autohide|over|style|hover|pos|badges|cards)$/.test(name)) {
+    if (/^dock:(on|size|magnify|autohide|over|style|hover|pos|badges|cards|view)$/.test(name)) {
       var L = settingsLauncher();
       if (L) { L.setPref(name.slice(5), value); settingsNotify(); }
       return;
