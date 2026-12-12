@@ -15729,7 +15729,12 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Schema:** none. No new device-local key. Relay/ALLOW.woo unchanged (`GET /pl/report` already allowed).
 - **Files:** `publish/costs.js`, `publish/app.js`, `i18n/de/publish.js`, `publish/help.en.txt`, `publish/help.el.txt`, `i18n/de/help/publish.txt`, What's new EN/EL, `shell.js`, `tests/publish-costs.test.js`.
 
-### 2026-12-12 — orOS 10.23.01 — Layout: drawings over a picture stay in front after a rebuild; a list of document ids is not cut (LY-FRONT, LY-IDS2, #1470)
+### 2026-12-12 — orOS 10.23.01 — Media kit page: the family kit holds four projects, current sizes (MEDIA-KIT)
+- **Changes:** factual drift found by the monthly media kit check (null-jsfx PR #271). The combined kit on `media-kit/index.html` holds four projects since Waymark joined (Chris 2026-11-21): heading, alt texts and text now name four (EN, EL), and `media-kit/all-three-{phone,wallpaper}.jpg` are copied from null-jsfx `assets/img/media-kit/` (they still showed three marks). Size labels from the `media-kit` pre-release after its rebuild of 2026-12-12 15:12Z: `NULL-JSFX-orOS-noxpress-Media-Kit.zip` 82,994,676 bytes (about 83 MB, was 63), `NULL-JSFX-orOS-noxpress-Wallpapers.zip` 10,752,607 bytes (about 11 MB, was 10); the orOS kit labels (19 and 14 MB) still match. No other wording changed.
+- **Files:** `media-kit/index.html`, `media-kit/all-three-phone.jpg`, `media-kit/all-three-wallpaper.jpg`, What's new EN/EL, `shell.js`.
+- **Verified:** `node --test tests/*.test.js` (10,707: 10,703 pass, 4 skipped, 0 fail); the four labels compared with the release API sizes; both previews looked at (four marks). Not opened in a browser.
+
+### 2026-12-12 — orOS 10.23.02 — Layout: drawings over a picture stay in front after a rebuild; a list of document ids is not cut (LY-FRONT, LY-IDS2, #1470)
 - **Changes:** LY-FRONT: `layout/rebuild.js` puts the drawings a page paints after its last extracted picture on a clear 300 ppi PNG layer ("PDF n front", locked, z 2000) over the pictures and under the text; the rest stay in the page picture behind. LY-IDS2: `assistant/core.js` `normEdit` keeps a comma list of document ids up to 2800 characters (other names still 120). Decisions in Part IX (LY-FRONT, OTF-CFF/LY-IDS2).
 - **Files:** `layout/rebuild.js`, `assistant/core.js`, `tests/layout-front.test.js`, `tests/layout-commands.test.js`, whatsnew EN/EL.
 - **Verified:** full `node --test tests/*.test.js` green; real shell (`/mnt/project-files/layout-front/e2e-front.js`): a bar drawn over a picture shows over it, one drawn before stays under, no errors. Not tested: phones, Safari.
