@@ -355,7 +355,7 @@ test("RS-1 + SW-2: apps reopened by the start and untouched since let a waiting 
   assert.match(shell, /window\.__orosRsSafe = function \(\) \{\n\s*if \(!appsUntouched\) return false;/);
   assert.match(shell, /window\.addEventListener\("blur", touched\);/, "a tap inside a frame counts as touched");
   assert.match(page, /var rsSafe = typeof window\.__orosRsSafe === "function" && window\.__orosRsSafe\(\);/);
-  assert.match(page, /run\.classList\.contains\("active"\) && !soloHidden && !rsSafe\) return false;/);
+  assert.match(page, /run\.classList\.contains\("active"\) && !soloHidden && !rsSafe && !gateUpd\) return false;/);
 });
 
 test("browser: reopen after a restart is off until switched on (Chris 2026-11-19)", () => {

@@ -3047,7 +3047,8 @@
         return LY.io.openSla(sla, files.concat(r[2]).filter(LY.io.isPicture), pdf || null).then(function (rep) { back(rep || { failed: 1 }); });
       }
       if (!pdf) { toast(t("rb.noPdf")); back({ failed: 1 }); return; }
-      return LY.io.rebuild(pdf, files.concat(r[2]), { chat: chat, thread: rq.thread === 1 }).then(function (rep) {
+      var O = window.LY_OUT, nm = O && O.docNameFor && rq.pdf && typeof rq.pdf.path === "string" ? O.docNameFor(rq.pdf.path) : "";   // LY-SETNAME
+      return LY.io.rebuild(pdf, files.concat(r[2]), { chat: chat, thread: rq.thread === 1, name: nm }).then(function (rep) {
         back(rep || { failed: 1 });
       });
     }).then(null, function () { toast(t("rb.bad")); back({ failed: 1 }); });
