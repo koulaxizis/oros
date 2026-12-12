@@ -1391,7 +1391,7 @@ orosPack("de", "settings", {
  "on": "An",
  "pc.hint": "Dateien zeigt deinen persönlichen Ordner und die Laufwerke dieses Computers unter Dieser Computer, und Apps öffnen und speichern dort. Nur auf diesem Computer; nichts davon wird synchronisiert. Dateien und offene Apps folgen beim nächsten Öffnen.",
  "pc.on": "Die Dateien dieses Computers in orOS zeigen",
- "pc.title": "Dieser Computer",
+ "pc.title": "Lokaler Datenträger",
  "s.accessibility": "Barrierefreiheit",
  "s.appearance": "Darstellung",
  "s.backup": "Sicherungen",

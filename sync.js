@@ -442,6 +442,34 @@
     });
   }
 
+  // DRV-PROG: a download body read in chunks, for a progress bar and a
+  // Cancel (Files › Drive). Same bytes as res.arrayBuffer(); without
+  // opts, or where the browser has no stream reader, it is that call.
+  function bodyWithProgress(res, opts) {
+    var onP = opts && typeof opts.onProgress === "function" ? opts.onProgress : null;
+    var sig = opts && opts.signal ? opts.signal : null;
+    if ((!onP && !sig) || !res.body || typeof res.body.getReader !== "function") return res.arrayBuffer();
+    if (sig && sig.aborted) return Promise.reject(new Error("aborted"));
+    var total = 0;
+    try { total = parseInt(res.headers.get("content-length"), 10) || 0; } catch (e) { total = 0; }
+    var reader = res.body.getReader(), parts = [], got = 0;
+    function step() {
+      if (sig && sig.aborted) { try { reader.cancel(); } catch (e) {} return Promise.reject(new Error("aborted")); }
+      return reader.read().then(function (r) {
+        if (r.done) {
+          var out = new Uint8Array(got), at = 0;
+          parts.forEach(function (c) { out.set(c, at); at += c.length; });
+          return out.buffer;
+        }
+        parts.push(r.value);
+        got += r.value.length;
+        if (onP) { try { onP(got, total); } catch (e) {} }
+        return step();
+      });
+    }
+    return step();
+  }
+
   function contentDownload(path) {
     return ensureFreshToken().then(function (token) {
       return fetch(CONTENT_API + "files/download", {
@@ -597,8 +625,11 @@
   //     replace only that revision; refused → "storage-conflict").
   //     The condition is enforced by the provider itself (Dropbox
   //     write modes "add" / "update" + strict_conflict) — atomic.
-  //   storage.getObject(key) → Promise<ArrayBuffer|null>
-  //     (null = object missing — never an error).
+  //   storage.getObject(key, opts?) → Promise<ArrayBuffer|null>
+  //     (null = object missing — never an error). opts (DRV-PROG):
+  //     onProgress(received, total) while the body streams in (total
+  //     0 = unknown), signal: an AbortSignal that stops the read
+  //     (rejects "aborted"). Without opts the body is read at once.
   //   storage.deleteObject(key) → Promise<true> (gone = success).
   //   storage.listPrefix(prefix) → Promise<string[]> (relative keys).
   //   storage.listInfo(prefix) → Promise<[{ key, size, modified }]>
@@ -792,11 +823,11 @@
       });
     },
 
-    getObject: function (key) {
+    getObject: function (key, opts) {
       return contentDownload(adapterPath(key)).then(function (res) {
         if (res.status === 409) return null;   // missing — honest null
         if (!res.ok) throw new Error("download failed: " + res.status);
-        return res.arrayBuffer();              // BINARY — never .text()
+        return bodyWithProgress(res, opts);    // BINARY — never .text()
       });
     },
 
@@ -1418,11 +1449,11 @@
         return davOk(res, "upload");
       });
     },
-    getObject: function (key) {
+    getObject: function (key, opts) {
       return davReq("GET", davKey(key)).then(function (res) {
         if (res.status === 404) return null;
         davOk(res, "download");
-        return res.arrayBuffer();
+        return bodyWithProgress(res, opts);
       });
     },
     deleteObject: function (key) { return davDelete(davKey(key), false); },
@@ -1850,8 +1881,8 @@
         return provider.storage.putObject(key, blob, knownRev);
       });
     },
-    getObject: function (key) {
-      return adapterEnsureConnected().then(function () { return provider.storage.getObject(key); });
+    getObject: function (key, opts) {
+      return adapterEnsureConnected().then(function () { return provider.storage.getObject(key, opts); });
     },
     deleteObject: function (key) {
       return adapterEnsureConnected().then(function () { return provider.storage.deleteObject(key); });
