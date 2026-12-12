@@ -1717,7 +1717,10 @@
   // it joins the library, as if the person had added it in Settings ›
   // Fonts. A family found there with PostScript outlines only is noted
   // (fontDirNote.ps): Layout's PDFs need its TrueType file.
-  var FD_PER_NAME = 8, FD_READS = 40, FD_ZIPS = 20, FD_ZIP_MAX = 100 * 1024 * 1024, fontDirNote = null;
+  var FD_PER_NAME = 8, FD_READS = 40, FD_ZIPS = 20, FD_ZIP_MAX = 100 * 1024 * 1024, FD_IN_ZIPS = 200, fontDirNote = null;
+  // a PDF's font name → the family of the file found for it by its
+  // PostScript name (LY-FONTDIR2), so match() finds that family
+  var fontAlias = {};
   var FONT_IN_ZIP = /\.(ttf|otf|ttc|otc|woff2?)$/i;
   // the font files inside the font folders' zips, as entries with their
   // bytes (path "<zip>!<name>"); a zip that cannot be read adds none
@@ -1731,7 +1734,7 @@
           return Z.unzipFiles(buf, function (n) { return FONT_IN_ZIP.test(n) && !/(^|\/)(__MACOSX|\.)/.test(n); });
         }).then(function (files) {
           Object.keys(files).sort().forEach(function (n) {
-            out.push({ path: z.path + "!" + n, key: fontKey(n.slice(n.lastIndexOf("/") + 1)), data: files[n] });
+            if (out.length < FD_IN_ZIPS) out.push({ path: z.path + "!" + n, key: fontKey(n.slice(n.lastIndexOf("/") + 1)), data: files[n] });
           });
         });
       }).then(null, function () { return null; });
@@ -1754,23 +1757,40 @@
       var plain = libFonts.filter(function (f) { return !f.zip; });
       return zipFonts(libFonts.filter(function (f) { return f.zip; })).then(function (inZips) { return plain.concat(inZips); });
     }).then(function (files) {
-      var tried = {}, reads = 0, added = {}, ps = {}, chain = Promise.resolve();
+      // LY-FONTDIR2 (Chris 2026-12-12, a zip named after the shop, a font
+      // whose family is not its PDF name): every font file inside the
+      // zips is checked (they are read already), a file on the disk only
+      // when its name looks like the font; a file is the font when its
+      // family or its PostScript name is the one the PDF names. A file
+      // is read once (bufs) and checked for each name.
+      var tried = {}, bufs = {}, reads = 0, added = {}, ps = {}, chain = Promise.resolve();
+      var bytesOf = function (f) {
+        if (!bufs[f.path]) bufs[f.path] = Promise.resolve(f.data ? new Blob([f.data]) : LY.diskFile(f.path)).then(function (blob) {
+          return !blob || blob.size > F.MAX * 2 ? null : blob.arrayBuffer().then(F.unwoff);
+        }).then(null, function () { return null; });
+        return bufs[f.path];
+      };
       want.forEach(function (nm) {
-        var key = fontKey(nm), k = F.squash(nm);
-        files.filter(function (f) { return fontNear(key, f.key); }).slice(0, FD_PER_NAME).forEach(function (f) {
-          if (tried[f.path] || reads >= FD_READS) return;
-          tried[f.path] = 1; reads++;
-          chain = chain.then(function () { return f.data ? new Blob([f.data]) : LY.diskFile(f.path); }).then(function (blob) {
-            if (!blob || blob.size > F.MAX * 2) return null;
-            return blob.arrayBuffer().then(F.unwoff).then(function (buf) {
-              if (!buf) return null;
-              if (/\.(ttc|otc)$/i.test(f.path)) buf = F.ttcFace(buf, psName(nm)) || F.ttcFace(buf, "");
-              if (!buf) return null;
-              var c = F.check(buf), fam = c.info && c.info.family;
-              if (!fam || F.squash(fam) !== k) return null;
-              if (!c.ok) { if (c.err === "outlines") ps[fam] = 1; return null; }
-              return F.importFile(new Blob([buf], { type: "font/ttf" })).then(function (r) { if (r && !r.err) added[r.family] = 1; });
-            });
+        var key = fontKey(nm), k = F.squash(nm), near = 0;
+        files.forEach(function (f) {
+          if (!f.data) {
+            if (!fontNear(key, f.key) || near >= FD_PER_NAME) return;
+            near++;
+            if (!bufs[f.path]) { if (reads >= FD_READS) return; reads++; }
+          }
+          if (tried[f.path + "|" + nm]) return;
+          tried[f.path + "|" + nm] = 1;
+          chain = chain.then(function () { return bytesOf(f); }).then(function (buf) {
+            if (!buf) return null;
+            if (/\.(ttc|otc)$/i.test(f.path)) buf = F.ttcFace(buf, psName(nm)) || F.ttcFace(buf, "");
+            if (!buf) return null;
+            var c = F.check(buf), fam = c.info && c.info.family;
+            if (!fam) return null;
+            var byPs = !!c.info.ps && fontKey(c.info.ps) === key;
+            if (F.squash(fam) !== k && !byPs) return null;
+            if (!c.ok) { if (c.err === "outlines") ps[fam] = 1; return null; }
+            if (F.squash(fam) !== k) fontAlias[nm] = fam;
+            return F.importFile(new Blob([buf], { type: "font/ttf" })).then(function (r) { if (r && !r.err) added[r.family] = 1; });
           }).then(null, function () { return null; });
         });
       });
@@ -1787,7 +1807,7 @@
     }).then(function (lib) {
       var out = {}, chain = Promise.resolve();
       names.slice(0, 60).forEach(function (nm) {
-        chain = chain.then(function () { return F.match(nm, lib, { offline: navigator.onLine === false }); }).then(function (e) { if (e) out[nm] = e; });
+        chain = chain.then(function () { return F.match(fontAlias[nm] || nm, lib, { offline: navigator.onLine === false }); }).then(function (e) { if (e) out[nm] = e; });
       });
       return chain.then(function () {
         var list = Object.keys(out).map(function (k) { return out[k]; });
