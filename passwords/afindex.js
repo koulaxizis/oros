@@ -15,6 +15,8 @@
      number, IBAN, ID card and passport numbers (only those set), in
      the index only; the phone fills them only from the person's own
      pick ("Choose a document number from orOS"), never as a suggestion.
+     PW-K2 (1.3.0): ID card, passport and bank account entries carry
+     theirs the same way (index k "identity", names k "doc").
    Sealing: a fresh AES-256-GCM key per list, wrapped with RSA-OAEP
    (SHA-1, the digest Android Keystore's OAEP supports for MGF1).
    PW-AF3 also keeps here the rules for a login handed over to be
@@ -29,8 +31,10 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var VERSION = "1.2.0";
+  var VERSION = "1.3.0";
   var DOCS = ["tax", "iban", "idno", "pass"];
+  // PW-K2 kinds that carry one of those numbers: kind → [x key, field]
+  var DOC_OF = { idcard: ["idno", "num"], passport: ["pass", "num"], bank: ["iban", "iban"] };
   var MAX = { title: 120, sub: 120, sites: 20, site: 300, apps: 10 };
   var PKG = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/;
 
@@ -115,6 +119,18 @@
         }
         names.push({ i: e.id, k: k, t: title, s: str(K.summary(e), MAX.sub), w: [], a: [], o: 0 });
         index.push(row);
+      } else if (DOC_OF[k]) {
+        // PW-K2: an ID card, passport or bank account of its own. Its
+        // number is in the index as an identity's (x, picked by hand
+        // only); the names list calls it "doc", so the phone never
+        // suggests it for name or address fields.
+        var num = str(d[DOC_OF[k][1]], 200).trim();
+        if (!num) return;
+        var dx = {}; dx[DOC_OF[k][0]] = num;
+        var hp = person("identity", { first: d.first || "", last: d.last || "", birth: d.birth || "" });
+        if (k === "bank") hp.full = d.holder || "";
+        names.push({ i: e.id, k: "doc", t: title, s: str(K.summary(e), MAX.sub), w: [], a: [], o: 0 });
+        index.push({ i: e.id, k: "identity", t: title, h: hp, x: dx });
       }
     });
     return { names: names, index: index };

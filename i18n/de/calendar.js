@@ -215,6 +215,7 @@ orosPack("de", "calendar", {
  "lbl.feed.habits": "Gewohnheiten",
  "lbl.feed.hol": "Feiertage",
  "lbl.feed.docs": "Dokumente",
+ "lbl.feed.pass": "Ablaufende Karten und Dokumente",
  "lbl.feed.base": "Datenbank",
  "lbl.feed.inv": "Rechnungen",
  "lbl.feed.kanban": "Kanban",

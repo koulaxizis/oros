@@ -104,8 +104,8 @@ test("PW-CLIP solo.js: orOS Passwords relays clip both ways, nothing more", () =
   // the port reaches the top page before the shell frame listens: phone.js asks af-state again (Chris 2026-11-30)
   assert.match(read("phone.js"), /h\.listen\(function \(m\)[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(h\.available\(\)\) h\.send\(\{ t: "af-state" \}\);/);
   const so = read("solo.js");
-  assert.match(so, /var TO_APP = \{ "pw-bio": 1, "af-keys": 1, "af-index": 1, "af-state": 1, "clip": 1 \};/);
-  assert.match(so, /var TO_PAGE = \{ "pw-bio": 1, "af-keys": 1, "af-state": 1, "af-save": 1 \};/, "no plain clip to the page");
+  assert.match(so, /var TO_APP = \{ "pw-bio": 1, "af-keys": 1, "af-index": 1, "af-state": 1, "clip": 1, "nfc": 1 \};/);
+  assert.match(so, /var TO_PAGE = \{ "pw-bio": 1, "af-keys": 1, "af-state": 1, "af-save": 1, "nfc": 1 \};/, "no plain clip to the page");
   assert.match(so, /\(\(m\.t === "done" \|\| m\.t === "error"\) && m\.what === "clip"\)/);
 });
 
@@ -125,4 +125,12 @@ test("PW-CLIP Android: sensitive flag, own clear, never logs the text", () => {
   assert.match(c, /text\.length\(\) > Clip\.MAX_CHARS/);
   assert.ok(!/diag\([^;]*text\b[^;]*\);/.test(c.replace(/never the text/, "")), "diag never gets the text");
   assert.equal((br.match(/o\.put\("clip", true\)/g) || []).length, 2, "state and af-state announce it");
+});
+
+test("PW-CLIP2: leaving the app (auto lock) keeps the app's copy until its own timer; Lock by hand clears it", () => {
+  const pm = read("passwords", "pmapp.js");
+  const body = /function lock\(auto\) \{([\s\S]*?)\n  \}/.exec(pm)[1];
+  assert.match(body, /if \(clip\.pending && clip\.app && auto\) \{[^}]*clip\.pending = false;[^}]*\}\s*else if \(clip\.pending\) clearClip\(true\);/);
+  assert.doesNotMatch(body.split("else if")[0], /clipClear/, "an auto lock never sends clip clear");
+  assert.match(pm, /document\.visibilityState === "hidden" && session && prefs\(\)\.lockHide && !picking\) lock\(true\)/);
 });

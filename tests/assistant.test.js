@@ -85,7 +85,14 @@ test("Passwords never reaches the Assistant (Chris 2026-11-01): no setting, prov
   const apps = JSON.parse(fs.readFileSync(path.join(ROOT, "apps.json"), "utf8"));
   const list = Array.isArray(apps) ? apps : apps.apps;
   const pw = list.find(a => a.id === "passwords");
-  assert.ok(pw && !pw.search && !pw.today, "Passwords registers no search provider or Today feed");
+  assert.ok(pw && !pw.search, "Passwords registers no search provider");
+  // PW-K4 (Chris 2026-12-12, opt-in): a Today feed of kind + expiry date
+  // only, which Today's agenda never hands to the Assistant or Gate
+  assert.deepEqual(pw.today || [], ["pmdue.js", "today.js"]);
+  const host = fs.readFileSync(path.join(ROOT, "today/host.js"), "utf8");
+  assert.match(host, /var NEVER_AGENDA = \{ passwords: 1, assistant: 1 \};/);
+  assert.match(host, /if \(NEVER_AGENDA\[appId\]\) return Promise\.resolve\(\[\]\);/);
+  assert.match(host, /\.filter\(function \(id\) \{ return !NEVER_AGENDA\[id\]; \}\)/);
   for (const f of fs.readdirSync(path.join(ROOT, "passwords")).filter(f => /\.(js|html)$/.test(f))) {
     const src = fs.readFileSync(path.join(ROOT, "passwords", f), "utf8");
     assert.ok(!/orosSend|orosAssist|AssistHost|"assistant"/.test(src), "passwords/" + f + " talks to the Assistant");
