@@ -12,6 +12,9 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 - **Trash.** A deleted entry waits 30 days in the Trash (⋯ menu), on every device, before it is removed for good.
 - **Security check.** One screen (⋯ menu) shows reused and weak passwords, websites without https, expiring documents and, if you turn on the breach check, passwords found in data breaches (Have I Been Pwned; your passwords never leave the device).
 
+## Version 10.23.04
+- **Rebuilt covers look like the PDF.** When Layout rebuilds a print PDF, lettering drawn between two pictures stays in its place in the stack, pictures that the PDF shows only in part (a cover put together from page pieces) are cropped the same way, and text the PDF hides stays out. A logo far from the text no longer pushes the text out of its frame.
+
 ## Version 10.23.03
 - **Every orOS Drive folder shows in Files again.** Files › Drive showed only the folders that were already on this device (on your computer: Desktop and Documents); the rest of what orOS Drive mirrors stayed in the cloud and was missing. A Drive folder with files in the cloud now opens in the `orOS Drive` view, which lists everything, with a cloud mark on what is not on this device yet.
 - **Opening a file from the cloud no longer hangs.** Opening a file that orOS Drive keeps in the cloud (in `orOS Drive` or `This computer`) showed «Downloading…» and nothing opened while orOS was syncing a lot. It is now downloaded and opened at once; the sync takes note of it afterwards.
