@@ -602,6 +602,8 @@
           if (JSON.stringify(rules) !== JSON.stringify(x.grep || [])) { x.grep = rules; n = 1; }
         }
       }
+      // LY-HLVL: the heading level (outprof.js setLevel reads ext.lvl)
+      if (typeof st.level === "number" && st.level >= 0 && st.level <= 3 && x.lvl !== Math.floor(st.level)) { x.lvl = Math.floor(st.level); n = 1; }
       if (st.next) {
         if (/^none$/i.test(st.next)) { if (x.next) { delete x.next; n = 1; } }
         else {
@@ -2149,9 +2151,14 @@
       if (st.skip_pages === "none") delete p.drop;
       else if (st.skip_pages) { var ids = pageIdsAt(doc, st.skip_pages); if (ids.length) p.drop = ids; else note("noPages"); }
       // L2: any Layout document (by id or name), never this one
+      // LY-COVDOC (inbox chat-20261212-4): the Assistant's and orOS Gate's
+      // check runs on the document index, where pages is a count, so every
+      // cover_doc was refused there; "doc-<id>" (as file names show it) counts
       var edDoc = function (v) {
-        var k2 = norm(v), ok = (env.docs || []).filter(function (d) { return d && d.id !== doc.id && !d.del && Array.isArray(d.pages) && d.pages.length; });
-        return ok.filter(function (d) { return d.id === String(v).trim(); })[0] || ok.filter(function (d) { return norm(d.name) === k2; })[0] || null;
+        var k2 = norm(v), id = String(v).trim().replace(/^doc-/, ""), ok = (env.docs || []).filter(function (d) {
+          return d && d.id !== doc.id && !d.del && (Array.isArray(d.pages) ? d.pages.length : typeof d.pages === "number" && d.pages > 0);
+        });
+        return ok.filter(function (d) { return d.id === id || d.id === String(v).trim(); })[0] || ok.filter(function (d) { return norm(d.name) === k2; })[0] || null;
       };
       if (st.cover_doc && p.k !== "print") {
         if (st.cover_doc === "none") delete p.cover;
@@ -2170,6 +2177,7 @@
         if (st.epub_layout) { var fx = { reflowable: 0, fixed: 1, pictures: 2 }[st.epub_layout]; if (fx) p.fx = fx; else delete p.fx; }
         if (st.epub_fonts === "on") delete p.nf; else if (st.epub_fonts === "off") p.nf = 1;
         if (st.epub_page_list === "on") delete p.npl; else if (st.epub_page_list === "off") p.npl = 1;
+        if (st.epub_a11y) { if (st.epub_a11y === "none") delete p.cert; else p.cert = String(st.epub_a11y); }
       }
       if (st.isbn_from) {
         var data = env.pub, t0 = data ? pubTitles(data).filter(function (x) { return x.id === (doc.setup.ext && doc.setup.ext.pub); })[0] : null;
@@ -2202,7 +2210,7 @@
       if (p.k === "print") { e.bleed = !!p.bleed; e.marks = !!p.marks; e.spreads = !!p.spreads; }
       if (p.cover) { var cd = (docs || []).filter(function (d) { return d && d.id === p.cover; })[0]; e.cover_doc = cd ? cd.name || cd.id : p.cover; }
       if (p.back) { var bd = (docs || []).filter(function (d) { return d && d.id === p.back; })[0]; e.back_doc = bd ? bd.name || bd.id : p.back; }
-      if (p.k === "epub") { e.epub_layout = p.fx === 2 ? "pictures" : p.fx === 1 ? "fixed" : "reflowable"; e.epub_fonts = !p.nf; e.epub_page_list = !p.npl; }
+      if (p.k === "epub") { e.epub_layout = p.fx === 2 ? "pictures" : p.fx === 1 ? "fixed" : "reflowable"; e.epub_fonts = !p.nf; e.epub_page_list = !p.npl; if (p.cert) e.epub_a11y = p.cert; }
       if (p.fmt) { var f = t0 && (t0.fmts || []).filter(function (x) { return x && x.id === p.fmt; })[0]; e.isbn_from = f ? f.k + (f.isbn ? " " + f.isbn : "") : p.fmt; }
       return e;
     });
