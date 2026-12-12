@@ -182,7 +182,9 @@
       "xf.twin": "The same money on the other account", "xf.noTwin": "None (not in Budget)",
       "xf.convDone": "The entry is now a transfer", "xf.convDone2": "The two entries are now one transfer",
       "err.same": "Pick two different accounts", "flt.xfer": "Transfers only", "flt.accs": "Accounts", "flt.noAcc": "Without an account",
-      "na.gone": "{n} duplicates removed", "na.moved": "{n} entries moved to an account", "na.joined": "{n} bank lines joined with shop records", "flt.pl": "From the Ledger, not counted ({n})", "pl.info": "Ledger, not counted", "ce.joined": "{n} card purchases read twice joined with the account's lines",
+      "na.gone": "{n} duplicates removed", "na.moved": "{n} entries moved to an account", "na.joined": "{n} bank lines joined with shop records", "flt.pl": "From the Ledger, not counted ({n})",
+      "fs.line": "{n}: no bank line since {d} ({k} days), yet {w} payments for it ({a}) were seen since. Read the bank again or check its connection in «Banks (automatic)».",
+      "fs.bal": "Its bank balance has not moved since {a}: it is old, not a check.", "pl.info": "Ledger, not counted", "ce.joined": "{n} card purchases read twice joined with the account's lines",
       "xf.aria": "Transfer {a} from {f} to {t}, {d}", "col.acc": "Account",
       "exp.sheet": "Open in Spreadsheet", "exp.sheetCap": "Only the first {n} entries fit in one sheet",
       "menu.bank": "Import bank statement", "menu.banks": "Banks (automatic)", "menu.rules": "Rules", "menu.areas": "Areas",
@@ -345,7 +347,9 @@
       "xf.twin": "Τα ίδια χρήματα στον άλλο λογαριασμό", "xf.noTwin": "Καμία (δεν είναι στο Budget)",
       "xf.convDone": "Η εγγραφή έγινε μεταφορά", "xf.convDone2": "Οι δύο εγγραφές έγιναν μία μεταφορά",
       "err.same": "Διάλεξε δύο διαφορετικούς λογαριασμούς", "flt.xfer": "Μόνο μεταφορές", "flt.accs": "Λογαριασμοί", "flt.noAcc": "Χωρίς λογαριασμό",
-      "na.gone": "Σβήστηκαν {n} διπλές", "na.moved": "{n} κινήσεις μπήκαν σε λογαριασμό", "na.joined": "{n} γραμμές τράπεζας ενώθηκαν με εγγραφές καταστήματος", "flt.pl": "Από το Ledger, δεν μετράνε ({n})", "pl.info": "Ledger, δεν μετράει", "ce.joined": "{n} αγορές με κάρτα που διαβάστηκαν δύο φορές ενώθηκαν με τις γραμμές του λογαριασμού",
+      "na.gone": "Σβήστηκαν {n} διπλές", "na.moved": "{n} κινήσεις μπήκαν σε λογαριασμό", "na.joined": "{n} γραμμές τράπεζας ενώθηκαν με εγγραφές καταστήματος", "flt.pl": "Από το Ledger, δεν μετράνε ({n})",
+      "fs.line": "{n}: καμία γραμμή τράπεζας από {d} ({k} μέρες), ενώ από τότε φάνηκαν {w} πληρωμές γι\u2019 αυτόν ({a}). Διάβασε ξανά την τράπεζα ή έλεγξε τη σύνδεσή της στις «Τράπεζες (αυτόματα)».",
+      "fs.bal": "Το υπόλοιπο της τράπεζας δεν έχει αλλάξει από {a}: είναι παλιό, όχι έλεγχος.", "pl.info": "Ledger, δεν μετράει", "ce.joined": "{n} αγορές με κάρτα που διαβάστηκαν δύο φορές ενώθηκαν με τις γραμμές του λογαριασμού",
       "xf.aria": "Μεταφορά {a} από {f} προς {t}, {d}", "col.acc": "Λογαριασμός",
       "exp.sheet": "Άνοιγμα στα Λογιστικά φύλλα", "exp.sheetCap": "Χωρούν μόνο οι πρώτες {n} κινήσεις σε ένα φύλλο",
       "menu.bank": "Εισαγωγή κίνησης λογαριασμού", "menu.banks": "Τράπεζες (αυτόματα)", "menu.rules": "Κανόνες", "menu.areas": "Τομείς",
@@ -698,7 +702,10 @@
     var hi = isInt(x.hi) && x.hi > 0 && x.hi <= MAX_CENTS ? x.hi : 0;
     if (lo && hi && hi < lo) hi = 0;
     if (!q && !lo && !hi) return null;
-    return withExtras({ id: x.id, m: x.m, c: x.c, hi: hi, k: x.k, lo: lo, nt: normText(x.nt, 80), py: normText(x.py, RULE_Q), q: q }, x);
+    // MR-1 (10.21.00): dm = the area its entries get (an `area` id), kept
+    // among the extras in name order, as an older version keeps it
+    return withExtras({ id: x.id, m: x.m, c: x.c, hi: hi, k: x.k, lo: lo, nt: normText(x.nt, 80), py: normText(x.py, RULE_Q), q: q }, x,
+                      typeof x.dm === "string" && ID_RE.test(x.dm) ? null : { dm: 1 });
   }
   // Bank profile (since 1.98): how a bank's CSV reads, and which Budget
   // account its statements go to. sig = the folded header row, or
@@ -1605,6 +1612,32 @@
     $("sum-in").parentNode.classList.toggle("on", onList && filter === "k:i");
     $("sum-out").parentNode.classList.toggle("on", onList && filter === "k:o");
     renderAccStrip();
+    renderStale();
+  }
+  // FEED-STALE (10.21.00): a bank-linked account whose feed stopped
+  // bringing lines while money for it was seen elsewhere (bank.js feedStale).
+  function staleFeeds() {
+    var B = window.OrosBudgetBank;
+    if (!B || !B.feedStale) return [];
+    return B.feedStale(data.acc, data.tx, Array.isArray(data.bnk) ? data.bnk : [], today, accBalAt);
+  }
+  function renderStale() {
+    var box = $("feed-stale");
+    if (!box) return;
+    box.innerHTML = "";
+    var list = prefs.tab === "rec" ? [] : staleFeeds();
+    box.hidden = !list.length;
+    list.forEach(function (s) {
+      var a = findIn(data.acc, s.ac);
+      var p = el("p", "fs-line");
+      var ic = el("span", "ic", "\u26a0");
+      ic.setAttribute("aria-hidden", "true");
+      p.appendChild(ic);
+      var txt = t("fs.line", { n: s.name, d: dayMonth(parseYmd(s.last_line)), k: s.days, w: s.waiting, a: money(s.amount, a && a.cur ? a.cur : undefined) });
+      if (s.balance_old) txt += " " + t("fs.bal", { a: dayMonth(parseYmd(s.last_line)) });
+      p.appendChild(el("span", "", txt));
+      box.appendChild(p);
+    });
   }
   // Balance of each account today, under the totals (only with accounts).
   function renderAccStrip() {
@@ -3239,8 +3272,11 @@
   var BANKUI = window.OrosBudgetBank && window.OrosBudgetBankUI ? window.OrosBudgetBankUI : null;
   function saveRule(v) {
     var cur0 = v.id ? findIn(data.rule, v.id) : null;
-    var obj = normRule({ id: cur0 ? cur0.id : newId(), m: stamp(cur0 ? cur0.m : 0),
-                         k: v.k, c: v.c, q: v.q, lo: v.lo || 0, hi: v.hi || 0, py: v.py || "", nt: v.nt || "" });
+    var base = cur0 ? JSON.parse(JSON.stringify(cur0)) : {};   // keeps a newer version's fields
+    delete base.dm;
+    var obj = normRule(Object.assign(base, { id: cur0 ? cur0.id : newId(), m: stamp(cur0 ? cur0.m : 0),
+                         k: v.k, c: v.c, q: v.q, lo: v.lo || 0, hi: v.hi || 0, py: v.py || "", nt: v.nt || "" },
+                         v.dm && findIn(data.area, v.dm) ? { dm: v.dm } : {}));
     if (!obj) return null;
     if (cur0) data.rule = data.rule.filter(function (y) { return y.id !== cur0.id; });
     data.rule.push(obj);
@@ -3305,10 +3341,12 @@
     list.forEach(function (ch) {
       var x = findIn(data.tx, ch.id);
       var n = normText(ch.n, NOTE_LEN);
-      if (!x || (x.c === ch.c && x.n === n)) return;
-      before.push({ id: x.id, c: x.c, n: x.n, nc: ch.c });
+      var dm = x && ch.dm && !x.dm && findIn(data.area, ch.dm) ? ch.dm : "";   // MR-1: a rule's area
+      if (!x || (x.c === ch.c && x.n === n && !dm)) return;
+      before.push({ id: x.id, c: x.c, n: x.n, nc: ch.c, dm: dm });
       x.c = ch.c;
       x.n = n;
+      if (dm) x.dm = dm;
       x.m = stamp(x.m);
     });
     if (!before.length) return;
@@ -3319,6 +3357,7 @@
         var x = findIn(data.tx, b.id);
         if (!x || x.c !== b.nc) return;
         x.c = b.c; x.n = b.n; x.m = stamp(x.m);
+        if (b.dm && x.dm === b.dm) delete x.dm;
       });
       commit();
       renderAll();
@@ -3533,7 +3572,7 @@
       data: function () { return data; }, cur: cur, catName: catName, catCol: catCol, money: money,
       dateShort: dateShort, centsToInput: function (c) { return centsToInput(c, LANG); },
       parseAmount: parseAmount, normText: normText, pickFile: pickFile, showToast: showToast,
-      addEntries: addEntries, saveRule: saveRule, deleteRule: deleteRule, saveProf: saveProf, applyChanges: applyChanges,
+      addEntries: addEntries, saveRule: saveRule, deleteRule: deleteRule, saveProf: saveProf, applyChanges: applyChanges, areas: function () { return areas(); },
       // exports of other apps (budget/import.js)
       xlsx: function (done) { loadLib("xlsx.full.min.js", function () { done(window.XLSX); }); },
       importCats: importCats, accs: accs, accName: accName, fx: fx, maxCats: MAX_CATS, maxAcc: MAX_ACC,
@@ -3870,9 +3909,11 @@
   function autoMatch() {
     if (autoBusy) return;
     var bnk = Array.isArray(data.bnk) ? data.bnk : [];
-    var done = [];
+    var done = [], stale = {};
+    // FEED-STALE: never "correct" an account to an old bank balance
+    staleFeeds().forEach(function (x) { stale[x.ac] = 1; });
     data.acc.forEach(function (a) {
-      if (!a.am) return;
+      if (!a.am || stale[a.id]) return;
       var cu = accCurOf(a.id), r = null;
       bnk.forEach(function (x) { if (x && x.src !== "pp" && x.ac === a.id && x.bc === cu && typeof x.bb === "number" && x.bd && (!r || x.bd > r.bd)) r = x; });
       if (!r) return;

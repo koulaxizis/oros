@@ -217,7 +217,7 @@ export const TOOLS = [
   },
   {
     name: "budget_lines",
-    description: "Budget entries (income and expenses, bank lines included) between two days, oldest first, 500 per page. Amounts are decimal strings in the Budget's main currency. Each line names its area; the answer lists Budget's areas (words, invoice series, shared costs and shares), its stored categories (kind, main category, area), its accounts (balance at the end of `to` in the account's currency, area, last checked day, and the bank's last balance with Budget's on that day and the difference) and possible_duplicates: pairs of expenses among all the days asked that look like one purchase read twice (same amount, 0–4 days apart, different accounts or one without, a shared word in the text) for the owner to confirm before budget_delete. With orOS closed it answers from the copy (about the last 400 days; balances as of the copy's day). A shop Production Ledger record (source pl) that is not in an account has not_counted: true: Budget lists it for the per-title views but it counts in no total, chart, area result or limit (the bank, cash and typed lines are the money). A card purchase that a bank books twice into one account (the card's line, then the account's echo a few days later) is joined by Budget: the account's line stays with joined_card_line (the card line's id), and a card line still waiting for its echo has card_pending: true.",
+    description: "Budget entries (income and expenses, bank lines included) between two days, oldest first, 500 per page. Amounts are decimal strings in the Budget's main currency. Each line names its area; the answer lists Budget's areas (words, invoice series, shared costs and shares), its stored categories (kind, main category, area), its accounts (balance at the end of `to` in the account's currency, area, last checked day, and the bank's last balance with Budget's on that day and the difference) and possible_duplicates: pairs of expenses among all the days asked that look like one purchase read twice (same amount, 0–4 days apart, different accounts or one without, a shared word in the text) for the owner to confirm before budget_delete. With orOS closed it answers from the copy (about the last 400 days; balances as of the copy's day). A shop Production Ledger record (source pl) that is not in an account has not_counted: true: Budget lists it for the per-title views but it counts in no total, chart, area result or limit (the bank, cash and typed lines are the money). A card purchase that a bank books twice into one account (the card's line, then the account's echo a few days later) is joined by Budget: the account's line stays with joined_card_line (the card line's id), and a card line still waiting for its echo has card_pending: true. An account in accounts with stale has a bank feed that brought no line since stale.last_line (stale.days days) while stale.waiting payments for it (stale.amount, since stale.since) were seen elsewhere (Invoices payments booked to it, shop orders paid with its method); bank.old: true then means the bank's balance has not moved since that line, so it is an old number, not a check.",
     inputSchema: {
       type: "object",
       properties: {
@@ -225,7 +225,8 @@ export const TOOLS = [
         to: { type: "string", description: "Last day, YYYY-MM-DD (at most 400 days after from)." },
         account: { type: "string", description: "Only this Budget account (its name or id)." },
         bank: { type: "boolean", description: "true: only lines read from a bank, PayPal or a statement file." },
-        offset: { type: "integer", minimum: 0, description: "Skip this many lines (from next_offset)." }
+        offset: { type: "integer", minimum: 0, description: "Skip this many lines (from next_offset)." },
+        rules: { type: "boolean", description: "true: also Budget's import rules (budget_rules changes them)." }
       },
       required: ["from", "to"],
       additionalProperties: false
@@ -411,6 +412,34 @@ export const TOOLS = [
         } }
       },
       required: ["categories"],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  },
+  {
+    name: "budget_rules",
+    description: "Makes, changes or removes Budget's import rules (Budget › Rules), all or none, at most 50 per call: a bank line whose text contains text (Greek and Latin look-alike letters count as the same), of that kind and within the amounts when given, gets the category and, when given, the area, as it is read from the bank or a statement file. A rule is known by kind + text (+ amounts); an existing one changes, a new one needs its category. rename replaces the line's text in the entry's note, note adds to it. Lines already in Budget keep their category; uncategorised ones take a rule when the owner applies rules in Budget. budget_lines with rules: true lists the rules. Same rule as budget_add; with orOS closed it waits and is applied when orOS opens. The owner is notified and can undo it.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        rules: { type: "array", minItems: 1, maxItems: 50, items: {
+          type: "object",
+          properties: {
+            text: { type: "string", description: "Text the bank line contains, e.g. \"ΒΑΣΙΛΟΠΟΥΛΟΣ\" (at most 60 characters; \"\" with an amount range = any text)." },
+            kind: { type: "string", enum: ["expense", "income"] },
+            category: { type: "string", description: "A category of that kind (name or id from budget_lines)." },
+            area: { type: "string", description: "An area name from budget_lines (areas); \"\" = none (the areas' words decide)." },
+            amount_from: { type: "string", description: "Only lines of at least this amount, e.g. \"10.00\"." },
+            amount_to: { type: "string", description: "Only lines of at most this amount." },
+            rename: { type: "string", description: "The entry's note instead of the bank's text." },
+            note: { type: "string", description: "Added to the entry's note." },
+            remove: { type: "boolean", description: "true removes the rule." }
+          },
+          required: ["text", "kind"],
+          additionalProperties: false
+        } }
+      },
+      required: ["rules"],
       additionalProperties: false
     },
     annotations: { readOnlyHint: false, destructiveHint: false }
@@ -1940,7 +1969,7 @@ export function cleanDevTools(list) {
 // GL-NEW (Chris 2026-11-23): the newest tools, named in the instructions for a
 // conversation whose tool list is older (newest first, at most 8; a test keeps
 // every name a real tool)
-export const NEW_TOOLS = ["invoices_record", "invoices_payment", "photolab_import", "oros_update", "stock_count", "stock_shop_sync", "studio_stems", "studio_to_midi"];
+export const NEW_TOOLS = ["budget_rules", "invoices_record", "invoices_payment", "oros_update", "stock_count", "stock_shop_sync", "studio_stems", "studio_to_midi"];
 export const INSTRUCTIONS = "orOS Gate reads the owner's orOS (a private, encrypted, local-first workspace) through their own open device, " +
   "and changes Budget, Kanban and the other apps where the owner allows it (the owner is notified of each change and can undo it or pause changes). " +
   "Find items with search_data or app_summary first: each item has a ref, which change_item and the other tools take. " +
@@ -2743,7 +2772,7 @@ export function queueFor(q, now, ver, th) {
 // queued for the phone never showed): the cached older orOS a phone runs
 // before it updates did not know claude_folders_request and dropped it.
 // The orOS a queued change needs at least (verNum), 0 = any.
-const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
+const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (9.99.00)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
