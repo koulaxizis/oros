@@ -1254,7 +1254,8 @@
 
     var token = ++renderToken;
     setStatusLoading();
-    fsList(cwd).then(function (entries) {
+    paintDriveBar(cwd);
+    listView(cwd).then(function (entries) {
       if (token !== renderToken) return;      // superseded mid-flight
       var sorted = applySort(entries);
       lastEntries = sorted;
@@ -1262,7 +1263,6 @@
       renderStatus(sorted.length);
       renderRecentsMaybe();
       fillStats(sorted, token);
-      driveHandoff(cwd, token);
     }).catch(function (e) {
       if (token !== renderToken) return;
       lastEntries = [];
@@ -1291,28 +1291,71 @@
     updateActionButtons();
   }
 
-  // DRV-LIST (2026-12-12): a folder of /internal/Drive lists only what
-  // is on this device's disk, so the files orOS Drive keeps in the
-  // cloud only (vault.js VD-OD) were missing here: Files › Drive ›
-  // ckDesktop showed Desktop and Documents and not the other mirrored
-  // folders. When the folder has cloud-only files at or under it, the
-  // orOS Drive place (files/drive.js) opens at the same path: it lists
-  // the disk and the cloud together and fetches a file when it opens.
-  function driveHandoff(path, token) {
-    var d = drv(), v = vaultApi();
-    if (!d || typeof d.enter !== "function" || !v || typeof v.remoteOnly !== "function") return;
-    var root = typeof v.driveRoot === "string" ? v.driveRoot : ROOT + "/Drive";
-    if (path !== root && path.indexOf(root + "/") !== 0) return;
-    // The cloud-only list is read from IndexedDB at start (VD-ODB).
-    var ready = typeof v.odReady === "function"
-      ? Promise.resolve().then(function () { return v.odReady(); })
-      : Promise.resolve();
-    ready.then(null, function () {}).then(function () {
-      if (token !== renderToken || view !== "files" || cwd !== path || searchQuery !== null || placeActive()) return;
-      var any = false;
-      try { any = (v.remoteOnly(path) || []).length > 0; } catch (e) { any = false; }
-      if (any) d.enter(path);
+  // F1 DRIVE-ONE (2026-12-12): one Drive. A folder of /internal/Drive
+  // lists the disk and, from files/drive.js, the files orOS Drive keeps
+  // in the cloud only (vault.js VD-OD) with a cloud mark; a folder that
+  // is only in the cloud is not on the disk at all, so its missing disk
+  // folder is an empty disk listing, not "no such folder".
+  function listView(path) {
+    var d = drv();
+    if (!d || !d.inDrive(path)) return fsList(path);
+    return Promise.all([
+      fsList(path).catch(function (e) { if (e && e.code === "ENOENT") return null; throw e; }),
+      d.rows(path).catch(function () { return []; })
+    ]).then(function (r) {
+      var local = r[0], cloud = r[1] || [];
+      if (local === null && !cloud.length) {
+        var err = new Error("ENOENT " + path); err.code = "ENOENT"; throw err;
+      }
+      local = local || [];
+      var have = {};
+      local.forEach(function (e) { have[e.name] = true; });
+      cloud.forEach(function (c) { if (!have[c.name]) local.push(c); });
+      return local;
     });
+  }
+  function inDrive(p) { var d = drv(); return !!(d && d.inDrive(p)); }
+  function anyInDrive(paths) { return (paths || []).some(inDrive); }
+  function paintDriveBar(path) { var d = drv(); if (d) d.paint(view === "files" ? path : ""); }
+  // Before a command that reads or moves files of the selection: the
+  // cloud-only ones come down first (drive.js ensureLocal).
+  function needLocal(paths) {
+    var d = drv();
+    if (!d || !anyInDrive(paths)) return Promise.resolve(true);
+    return d.ensureLocal(paths, setJob).then(function (ok) {
+      if (ok) forceStorageRecalc();
+      return ok;
+    });
+  }
+  // F1: commands that read or move the files themselves. Delete,
+  // favourites, tags, copy name/path, open folder and expiry work on
+  // cloud-only rows as they are.
+  var NEED_LOCAL = {};
+  ["pv.title", "menu.openWith", "menu.dupes", "menu.download", "menu.moveTo",
+   "menu.copyTo", "menu.sendApp", "menu.sendAlbum", "menu.toDocs", "menu.toDropbox",
+   "menu.toComputer", "menu.zip", "menu.extract", "menu.convert", "menu.pdfTools",
+   "menu.transfer", "menu.clean", "menu.copyContent", "menu.rename"].forEach(function (k) { NEED_LOCAL[k] = true; });
+  function withLocal(fn) {
+    return function () {
+      var args = arguments, self = this;
+      needLocal(selectionPaths()).then(function (ok) {
+        if (ok) { refreshKeepSel(); fn.apply(self, args); }
+      });
+    };
+  }
+  // The rows of the folder are on the disk now: their cloud marks go,
+  // the selection stays.
+  function refreshKeepSel(paths) {
+    var on = {};
+    (paths || selectionPaths()).forEach(function (p) { on[p] = true; });
+    lastEntries.forEach(function (e) { if (e.cloud && !e.dir && on[entryPath(e)]) e.cloud = false; });
+    var rows = $("entries") ? $("entries").querySelectorAll(".entry.cloud") : [];
+    for (var i = 0; i < rows.length; i++) {
+      if (!on[rows[i].dataset.path]) continue;
+      rows[i].classList.remove("cloud");
+      var bd = rows[i].querySelector(".cloud-badge");
+      if (bd) bd.remove();
+    }
   }
 
   function showDiskDown() {
@@ -1413,8 +1456,6 @@
     host.appendChild(ph ? ph.treeNode() : photosStubNode());
     var dc = docs();
     host.appendChild(dc ? dc.treeNode() : docsStandIn());
-    var dv = drv();
-    if (dv) host.appendChild(dv.treeNode());
     var pc = cmp();
     if (pc) host.appendChild(pc.treeNode());
     var dp = dupes();
@@ -1435,7 +1476,7 @@
   // orOS Drive folders, on demand (files/drive.js, vault.js VD-OD).
   function drv() {
     var d = window.OrosFilesDrive;
-    return (d && typeof d.treeNode === "function") ? d : null;
+    return (d && typeof d.rows === "function") ? d : null;
   }
   // This computer's own folders and disks (files/computer.js, orOS USB
   // only: the launcher's /__oros/fs/ API). Never synced.
@@ -1464,7 +1505,7 @@
   // Places shown instead of the disk. Each module has treeNode(),
   // isActive() and leave(); a new place (Photos, …) adds its global
   // name here and calls ctx.onEnter (= leavePlaces(itself)) on enter.
-  var PLACE_GLOBALS = ["OrosFilesDropbox", "OrosFilesDrive", "OrosFilesComputer", "OrosFilesDocs", "OrosFilesPhotos", "OrosFilesDupes"];
+  var PLACE_GLOBALS = ["OrosFilesDropbox", "OrosFilesComputer", "OrosFilesDocs", "OrosFilesPhotos", "OrosFilesDupes"];
   function places() {
     var out = [];
     PLACE_GLOBALS.forEach(function (g) {
@@ -1581,20 +1622,9 @@
     if (!dv) return;
     dv.init({
       toast: transientNote,
-      closeDrawer: closeTreeDrawer,
-      onEnter: function () {
-        leavePlaces(drv());
-        view = "files"; setSelectMode(false); clearSelection();
-      },
-      afterEnter: renderTree,
-      fs: FS,
       vault: vaultApi,
-      fmtKB: fmtKB,
-      openFile: openFileAt,
-      trash: function (p) {
-        return moveToTrash(p).then(function () { dropExpandedPrefix(p); favDropPath(p); markDirty(); });
-      },
-      onDiskChanged: forceStorageRecalc
+      onDiskChanged: function () { forceStorageRecalc(); refresh(); },
+      onCloudChanged: function () { if (view === "files" && inDrive(cwd)) refresh(); }
     });
   }
 
@@ -1637,7 +1667,7 @@
       // DRIVE-OPEN: files of folders orOS Drive mirrors open from orOS
       vault: vaultApi,
       openFile: openFileAt,
-      openDrive: function (p) { var d = drv(); if (d) d.enter(p); }
+      openDrive: function (p) { leavePlaces(null); navigate(p); }
     });
   }
 
@@ -2025,7 +2055,7 @@
 
     if (isExpanded(path)) {
       node.classList.add("open");
-      fsList(path).then(function (entries) {
+      listView(path).then(function (entries) {
         if (token !== renderToken) return;
         var dirs = entries.filter(function (e) { return e.dir; });
         if (dirs.length === 0) {
@@ -2037,7 +2067,7 @@
         });
       }).catch(function () { /* stale branch — node stays leaf */ });
     } else {
-      fsList(path).then(function (entries) {
+      listView(path).then(function (entries) {
         if (token !== renderToken) return;
         var hasDirs = entries.some(function (e) { return e.dir; });
         if (!hasDirs) caret.classList.add("empty");
@@ -2177,6 +2207,12 @@
     // hidden = false. Identical outcome, half the code.
     if (searchQuery === null) {
       $("empty").hidden = entries.length > 0;
+      // F1: an empty Drive says how folders get there (drive.js).
+      var oldNote = $("drv-empty"), dn = drv();
+      if (oldNote) oldNote.remove();
+      var note = !entries.length && view === "files" && dn ? dn.emptyNote(cwd) : null;
+      $("empty").classList.toggle("drv", !!note);
+      if (note) { note.id = "drv-empty"; $("empty").appendChild(note); }
     }
 
     // #4 FIX: ensure recents section DOM element exists (JS-injected)
@@ -2189,11 +2225,11 @@
       // #7 FIX: grid layout — 4 columns: icon(20px) | name(1fr) | size(90px) | date(80px)
       // The .ext badge is removed from desktop rows (mobile hides it anyway)
       li.className = "entry" + (selectedPaths[path] ? " selected" : "") +
-        (e.missing ? " missing" : "");
+        (e.missing ? " missing" : "") + (e.cloud ? " cloud" : "");
       li.dataset.path = path;
       li.dataset.index = String(idx);
       li.tabIndex = 0;
-      li.draggable = view !== "trash";
+      li.draggable = view !== "trash" && !e.cloud;
 
       // Select mode: a check box takes the icon's place (CSS).
       var check = document.createElement("span");
@@ -2234,6 +2270,15 @@
       }
       var tdots = !e.missing ? tagDotsFor(path) : null;
       if (tdots) putTagDots(name, tdots);
+      if (e.cloud) {
+        // F1: only in the cloud; opening it downloads it first.
+        var cdv = drv();
+        if (cdv) {
+          var cb = cdv.badge();
+          name.appendChild(cb);
+          li.title = e.name + " \u2014 " + cb.title;
+        }
+      }
       li.appendChild(name);
 
       // Size / modified columns — filled by fillStats() (FL-12).
@@ -2247,7 +2292,7 @@
       dateSpan.textContent = fmtDateCol(e);
       li.appendChild(dateSpan);
 
-      if (prefs.layout === "grid" && !e.dir && !e.missing) thumbWatch(li, path, e.name);
+      if (prefs.layout === "grid" && !e.dir && !e.missing && !e.cloud) thumbWatch(li, path, e.name);
 
       // Click: single / Ctrl+toggle / Shift+range (desktop
       // convention). Plain single click clears everything first.
@@ -2265,7 +2310,7 @@
       // The dragstart flag lets handleDrop() distinguish internal
       // moves from OS-imported files (which carry Files/* types).
       li.addEventListener("dragstart", function (ev) {
-        if (view === "trash") { ev.preventDefault(); return; }
+        if (view === "trash" || e.cloud) { ev.preventDefault(); return; }
         draggingEntryPath = path;
         // If the dragged row isn't selected, drag only IT:
         // dragging implies a fresh single selection.
@@ -2359,6 +2404,14 @@
     if (e.dir) {
       clearSelection();
       navigate(path);
+    } else if (e.cloud) {
+      // F1: a cloud-only Drive file comes down first, then opens.
+      needLocal([path]).then(function (ok) {
+        if (!ok) return;
+        refreshKeepSel([path]);
+        e.cloud = false;
+        activateEntry(e, path);
+      });
     } else if (opensInApp(e.name || baseName(path))) {
       openInApp(path, false);
     } else {
@@ -2625,6 +2678,17 @@
     var ok = $("delete-form").querySelector('button[type="submit"]');
     if (ok) ok.textContent = deleteMode === "trash" ? t("dlg.deleteConfirm")
       : deleteMode === "empty" ? t("trash.emptyAll") : t("trash.deleteForever");
+    // F1: cloud-only Drive files leave orOS for good; say how many.
+    var cn = deleteMode !== "empty" && view !== "trash" && drv() && anyInDrive(selectionPaths())
+      ? drv().deleteNote(selectionPaths()) : "";
+    var cnEl = $("delete-cloud");
+    if (!cnEl && cn) {
+      cnEl = document.createElement("p");
+      cnEl.id = "delete-cloud";
+      cnEl.className = "drv-rm-note";
+      $("delete-msg").parentNode.insertBefore(cnEl, $("delete-msg").nextSibling);
+    }
+    if (cnEl) { cnEl.textContent = cn; cnEl.hidden = !cn; }
     $("delete-msg").textContent = msg;
     $("dlg-delete").showModal();
   }
@@ -2643,7 +2707,7 @@
     var ok = 0, fail = 0, chain = Promise.resolve();
     paths.forEach(function (p) {
       chain = chain.then(function () {
-        return moveToTrash(p).then(function () {
+        return dropBoth(p, moveToTrash).then(function () {
           dropExpandedPrefix(p);
           favDropPath(p);
           ok++;
@@ -2651,6 +2715,7 @@
       });
     });
     return chain.then(function () {
+      if (ok > 0 && anyInDrive(paths)) drv().syncSoon("drive-delete");
       if (!fail) {
         transientNote(ok === 1 ? t("trash.moved") : tfmt("trash.movedMulti", { n: ok }));
       } else {
@@ -2665,7 +2730,7 @@
   function performDeleteForever(paths) {
     if (!paths || !paths.length) return;
     Promise.all(paths.map(function (p) {
-      return FS().rm(p).then(function () {
+      return dropBoth(p, function (x) { return FS().rm(x); }).then(function () {
         dropExpandedPrefix(p);
         favDropPath(p);
         tagsDrop(p);
@@ -2680,7 +2745,25 @@
       }
       clearSelection();
       if (ok > 0) { forceStorageRecalc(); markDirty(); }
+      if (ok > 0 && anyInDrive(paths)) drv().syncSoon("drive-delete");
       refresh();
+    });
+  }
+
+  // F1: a Drive path can be on the disk, only in the cloud, or both
+  // (a folder with some files downloaded). The disk part goes first
+  // (Trash or rm); if that fails nothing leaves the cloud. Then the
+  // cloud-only part is deleted everywhere (vault removeRemote, VD-3;
+  // an edit made elsewhere meanwhile wins, VD-4).
+  function dropBoth(p, diskOp) {
+    var d = drv();
+    if (!d || !inDrive(p)) return diskOp(p);
+    return FS().stat(p).then(function () { return true; }, function () { return false; }).then(function (onDisk) {
+      return (onDisk ? diskOp(p) : Promise.resolve()).then(function () {
+        return d.removeCloud(p).then(function (n) {
+          if (!onDisk && !n) throw new Error("not found");
+        });
+      });
     });
   }
 
@@ -4033,6 +4116,7 @@
     var many = selectionCount() > 1;
 
     function mkItem(svg, labelKey, action) {
+      if (NEED_LOCAL[labelKey]) action = withLocal(action);
       var btn = document.createElement("button");
       btn.type = "button";
       btn.innerHTML = svg + '<span class="cm-label"></span>';
@@ -5868,6 +5952,7 @@
   }
 
   function selBtn(id, svg, labelKey, fn) {
+    if (NEED_LOCAL[labelKey]) fn = withLocal(fn);
     var b = document.createElement("button");
     b.type = "button";
     b.id = id;
@@ -6327,6 +6412,12 @@
       var acts2 = $("actions");
       if (acts2) acts2.appendChild(more);
     }
+    // F1 DRIVE-ONE: the Drive tools (keep offline, free space, phone)
+    // show only inside the Drive folder (drive.js paint).
+    if (!$("drv-tools")) {
+      var dvb = drv(), acts3 = $("actions");
+      if (dvb && acts3) acts3.insertBefore(dvb.bar(), $("more-actions"));
+    }
   }
 
   function wire() {
@@ -6338,7 +6429,7 @@
 
     $("new-folder").addEventListener("click", function () { openNameDialog("folder"); });
     $("new-file").addEventListener("click", function () { openNameDialog("file"); });
-    $("rename").addEventListener("click", function () { openNameDialog("rename"); });
+    $("rename").addEventListener("click", withLocal(function () { openNameDialog("rename"); }));
     $("delete").addEventListener("click", function () { openDeleteDialog(); });
 
     // Name dialog
