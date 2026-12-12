@@ -145,6 +145,16 @@
       "ops.move":            "Moving",
       "ops.trash":           "Moving to the Trash",
       "ops.fetch":           "Downloading from Drive",
+      "tabs.new":            "New tab",
+      "tabs.close":          "Close tab",
+      "tabs.openNew":        "Open in a new tab",
+      "pane.title":          "Second folder",
+      "pane.toggle":         "Second folder beside this one (F3)",
+      "pane.up":             "Up one folder",
+      "pane.close":          "Close the second folder",
+      "pane.copyHere":       "Copy selection here",
+      "pane.moveHere":       "Move selection here",
+      "pane.openHere":       "Open beside",
       "kb.title":            "Keyboard shortcuts",
       "kb.move":             "Move between items",
       "kb.extend":           "Select a range",
@@ -546,6 +556,16 @@
       "ops.move":            "Μετακίνηση",
       "ops.trash":           "Μεταφορά στον Κάδο",
       "ops.fetch":           "Λήψη από το Drive",
+      "tabs.new":            "Νέα καρτέλα",
+      "tabs.close":          "Κλείσιμο καρτέλας",
+      "tabs.openNew":        "Άνοιγμα σε νέα καρτέλα",
+      "pane.title":          "Δεύτερος φάκελος",
+      "pane.toggle":         "Δεύτερος φάκελος δίπλα σε αυτόν (F3)",
+      "pane.up":             "Ένας φάκελος πάνω",
+      "pane.close":          "Κλείσιμο του δεύτερου φακέλου",
+      "pane.copyHere":       "Αντιγραφή επιλογής εδώ",
+      "pane.moveHere":       "Μεταφορά επιλογής εδώ",
+      "pane.openHere":       "Άνοιγμα δίπλα",
       "kb.title":            "Συντομεύσεις πληκτρολογίου",
       "kb.move":             "Μετακίνηση ανάμεσα στα στοιχεία",
       "kb.extend":           "Επιλογή περιοχής",
@@ -1458,6 +1478,8 @@
 
   function refresh() {
     applyViewChrome();
+    paneSoon();
+    if (tabsList().length > 1) tabsPaint(view === "files" ? cwd : null);
     if (view === "trash") { renderTrashView(); return; }
     if (view === "recent") { renderRecentView(); return; }
     if (view === "tag") { renderTagView(); return; }
@@ -1588,6 +1610,7 @@
   function navigate(path) {
     leavePlaces(null);
     navHistPush(path);
+    tabNote(path);
     view = "files";
     cwd = path;
     if (selectMode) setSelectMode(false);
@@ -1642,6 +1665,7 @@
 
   function updateActionButtons() {
     infoPaintSoon();
+    paneActs();
     var n = selectionCount();
     var special = view !== "files";
     $("up").disabled = (cwd === ROOT && !special);
@@ -2280,6 +2304,11 @@
       node.classList.remove("drop-target");
       handleDrop(e, path);
     });
+    node.addEventListener("auxclick", function (e) {
+      if (e.button !== 1 || !wideScreen(720)) return;
+      e.preventDefault();
+      tabOpen(path);
+    });
 
     wrap.appendChild(node);
 
@@ -2545,6 +2574,11 @@
       li.addEventListener("dblclick", function () {
         if (selectMode) return;
         activateEntry(e, path);
+      });
+      li.addEventListener("auxclick", function (ev) {
+        if (ev.button !== 1 || !e.dir || view === "trash" || !wideScreen(720)) return;
+        ev.preventDefault();
+        tabOpen(path);
       });
       attachLongPress(li, path);
 
@@ -3407,6 +3441,12 @@
     try { orosPathsRaw = e.dataTransfer.getData("application/x-oros-paths"); }
     catch (ex) {}
 
+    if (paneDrag) {
+      var pd = paneDrag;
+      paneDrag = null;
+      paneDropInto(pd, dstPath, e);
+      return;
+    }
     if (view !== "files" && dstPath === cwd && !(orosPathsRaw && draggingEntryPath)) return;
     if (orosPathsRaw && draggingEntryPath) {
       // #3 FIX: no "dstPath === cwd" requirement anymore — the tree
@@ -4523,7 +4563,7 @@
     ["F2", "act.rename"], ["Ctrl+C · Ctrl+X · Ctrl+V", "kb.clip"], ["Delete", "kb.trash"],
     ["Shift+Delete", "kb.forever"], ["Ctrl+Z · Ctrl+Y", "kb.undo"], ["Backspace · Alt+↑", "kb.up"],
     ["Alt+← · Alt+→", "kb.backFwd"], ["Ctrl+F · /", "kb.search"], ["Ctrl+Shift+N", "kb.newFolder"],
-    ["F5", "kb.refresh"], ["a…z", "kb.jump"], ["Esc", "kb.esc"], ["?", "kb.title"]
+    ["F5", "kb.refresh"], ["F3", "pane.title"], ["a…z", "kb.jump"], ["Esc", "kb.esc"], ["?", "kb.title"]
   ];
   function kbSheet() {
     var dlg = $("dlg-keys");
@@ -4613,6 +4653,271 @@
     if (pvOverlay || document.querySelector("dialog[open]")) return;
     e.preventDefault();
     navStep(e.button === 4);
+  });
+
+  // ---------- L6 Tabs and a second folder (computer) ----------
+  // Tabs: several folders open, one list shown; each tab remembers its
+  // folder (device-local prefs.tabs / prefs.tab). The strip shows only
+  // with two tabs or more and only on a wide screen. The second folder
+  // (F3 or the toolbar button) lists another folder beside this one:
+  // drag between them (Ctrl copies), or Copy here / Move here for the
+  // selection of the main list.
+  function wideScreen(px) {
+    try { return window.matchMedia("(min-width: " + px + "px)").matches; } catch (e) { return true; }
+  }
+  function folderLabel(p) {
+    if (!p || p === ROOT) return t("tree.root");
+    var d = drv();
+    if (d && typeof d.isLabelPath === "function" && d.isLabelPath(p)) return CORE.nameOf(names, p) || d.defaultName(p);
+    if (d && typeof d.root === "function" && p === d.root()) return "Drive";
+    return baseName(p);
+  }
+  function tabsList() { return prefs && Array.isArray(prefs.tabs) ? prefs.tabs : []; }
+  function tabNote(path) {
+    var tl = tabsList();
+    if (tl.length > 1 && tl[prefs.tab]) { tl[prefs.tab].p = path; savePrefs(); }
+    tabsPaint(path);
+  }
+  function tabOpen(path) {
+    var tl = tabsList();
+    if (tl.length < 2) { prefs.tabs = tl = [{ p: view === "files" ? cwd : ROOT }]; prefs.tab = 0; }
+    tl.push({ p: path });
+    prefs.tab = tl.length - 1;
+    savePrefs();
+    navigate(path);
+  }
+  function tabSwitch(i) {
+    var tl = tabsList();
+    if (!tl[i] || i === prefs.tab) return;
+    prefs.tab = i;
+    savePrefs();
+    var p = tl[i].p || ROOT;
+    there(p).then(function (st) { navigate(st && p.indexOf(ROOT) === 0 ? p : ROOT); });
+  }
+  function tabClose(i) {
+    var tl = tabsList();
+    if (!tl[i]) return;
+    tl.splice(i, 1);
+    var was = prefs.tab;
+    if (tl.length < 2) { prefs.tabs = []; prefs.tab = 0; savePrefs(); tabsPaint(cwd); if (i === was && tl[0]) navigate(tl[0].p); return; }
+    if (i < was || was >= tl.length) prefs.tab = Math.max(0, was - 1);
+    savePrefs();
+    if (i === was) navigate(tl[prefs.tab].p); else tabsPaint(cwd);
+  }
+  function tabsPaint(path) {
+    var tl = tabsList(), host = $("tabs");
+    if (tl.length < 2) { if (host) host.hidden = true; return; }
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "tabs";
+      host.setAttribute("role", "tablist");
+      var split = $("split");
+      if (!split || !split.parentNode) return;
+      split.parentNode.insertBefore(host, split);
+    }
+    host.hidden = false;
+    host.textContent = "";
+    tl.forEach(function (tb, i) {
+      var b = document.createElement("div");
+      b.className = "tab" + (i === prefs.tab ? " on" : "");
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", i === prefs.tab ? "true" : "false");
+      b.tabIndex = 0;
+      var p = i === prefs.tab && path ? path : tb.p;
+      b.title = shortenPath(p);
+      var l = document.createElement("span");
+      l.className = "tab-name";
+      l.textContent = folderLabel(p);
+      var x = document.createElement("button");
+      x.type = "button";
+      x.className = "tab-x";
+      x.textContent = "×";
+      x.title = t("tabs.close");
+      x.setAttribute("aria-label", t("tabs.close") + ": " + l.textContent);
+      x.addEventListener("click", function (ev) { ev.stopPropagation(); tabClose(i); });
+      b.appendChild(l);
+      b.appendChild(x);
+      b.addEventListener("click", function () { tabSwitch(i); });
+      b.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); tabSwitch(i); } });
+      b.addEventListener("auxclick", function (ev) { if (ev.button === 1) { ev.preventDefault(); tabClose(i); } });
+      b.addEventListener("dragover", function (ev) { ev.preventDefault(); });
+      b.addEventListener("drop", function (ev) { ev.preventDefault(); handleDrop(ev, tb.p); });
+      host.appendChild(b);
+    });
+    var plus = document.createElement("button");
+    plus.type = "button";
+    plus.className = "tab-plus";
+    plus.textContent = "+";
+    plus.title = t("tabs.new");
+    plus.setAttribute("aria-label", t("tabs.new"));
+    plus.addEventListener("click", function () { tabOpen(view === "files" ? cwd : ROOT); });
+    host.appendChild(plus);
+  }
+
+  var paneTimer = null, paneToken = 0, paneSel = {}, paneDrag = null;
+  function paneOn() { return !!(prefs && prefs.split && prefs.split.on); }
+  function paneToggle(on) {
+    prefs.split = prefs.split || {};
+    prefs.split.on = on === undefined ? !paneOn() : !!on;
+    if (!prefs.split.p) prefs.split.p = view === "files" ? cwd : ROOT;
+    savePrefs();
+    panePaint();
+  }
+  function paneSoon() {
+    if (!paneOn()) return;
+    clearTimeout(paneTimer);
+    paneTimer = setTimeout(panePaint, 150);
+  }
+  function paneGo(p) {
+    prefs.split.p = p;
+    paneSel = {};
+    savePrefs();
+    panePaint();
+  }
+  function paneIcon(dir) {
+    var NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg");
+    [["width", "15"], ["height", "15"], ["viewBox", "0 0 24 24"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]].forEach(function (a) { sv.setAttribute(a[0], a[1]); });
+    var pa = document.createElementNS(NS, "path");
+    pa.setAttribute("d", dir ? "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" : "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6");
+    sv.appendChild(pa);
+    var g = document.createElement("span");
+    g.className = "glyph " + (dir ? "folder" : "file");
+    g.appendChild(sv);
+    return g;
+  }
+  function paneBtn(cls, text, title, fn) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = cls;
+    b.textContent = text;
+    if (title) { b.title = title; b.setAttribute("aria-label", title); }
+    b.addEventListener("click", fn);
+    return b;
+  }
+  function paneDropInto(paths, dst, ev) {
+    if (!paths.length || !dst) return;
+    needLocal(paths).then(function (ok) {
+      if (!ok) return;
+      if (ev && (ev.ctrlKey || ev.metaKey)) performCopy(paths, dst); else performMove(paths, dst);
+    });
+  }
+  function paneActs() {
+    var pane = $("pane2");
+    if (!pane || pane.hidden) return;
+    var canAct = view === "files" && selectionCount() > 0;
+    pane.querySelector(".p2-copy").disabled = !canAct;
+    pane.querySelector(".p2-move").disabled = !canAct;
+  }
+  function panePaint() {
+    var btn = $("split-btn");
+    var on = paneOn();
+    if (btn) { btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.classList.toggle("on", on); }
+    var pane = $("pane2");
+    if (!on) { if (pane) pane.hidden = true; document.body.classList.remove("pane2-on"); return; }
+    if (!pane) {
+      pane = document.createElement("section");
+      pane.id = "pane2";
+      pane.setAttribute("aria-label", t("pane.title"));
+      var head = document.createElement("div");
+      head.className = "p2-head";
+      head.appendChild(paneBtn("tool p2-up", "↑", t("pane.up"), function () {
+        var p = prefs.split.p;
+        if (p && p !== ROOT) paneGo(parentOf(p) === "/" ? ROOT : parentOf(p));
+      }));
+      var nm = document.createElement("span");
+      nm.className = "p2-path";
+      head.appendChild(nm);
+      head.appendChild(paneBtn("tool p2-x", "×", t("pane.close"), function () { paneToggle(false); }));
+      pane.appendChild(head);
+      var acts = document.createElement("div");
+      acts.className = "p2-acts";
+      acts.appendChild(paneBtn("p2-copy", t("pane.copyHere"), "", function () { paneDropInto(selectionPaths(), prefs.split.p, { ctrlKey: true }); }));
+      acts.appendChild(paneBtn("p2-move", t("pane.moveHere"), "", function () { paneDropInto(selectionPaths(), prefs.split.p, null); }));
+      pane.appendChild(acts);
+      var ul = document.createElement("ul");
+      ul.className = "p2-list";
+      pane.appendChild(ul);
+      pane.addEventListener("dragover", function (ev) { ev.preventDefault(); pane.classList.add("drop-target"); });
+      pane.addEventListener("dragleave", function (ev) { if (!pane.contains(ev.relatedTarget)) pane.classList.remove("drop-target"); });
+      pane.addEventListener("drop", function (ev) {
+        ev.preventDefault();
+        pane.classList.remove("drop-target");
+        if (paneDrag) { paneDrag = null; return; }              // dropped back on itself
+        var target = ev.target.closest && ev.target.closest(".p2-row.dir");
+        var dst = target ? target.dataset.path : prefs.split.p;
+        if (draggingEntryPath) { draggingEntryPath = null; paneDropInto(selectionPaths(), dst, ev); return; }
+        var files = ev.dataTransfer && ev.dataTransfer.files;
+        if (files && files.length) importFilesList(files, dst);
+      });
+      var split = $("split");
+      if (!split) return;
+      split.insertBefore(pane, $("info-pane"));
+    }
+    pane.hidden = false;
+    document.body.classList.add("pane2-on");
+    var path = prefs.split.p || ROOT, tok = ++paneToken;
+    pane.querySelector(".p2-path").textContent = folderLabel(path);
+    pane.querySelector(".p2-path").title = shortenPath(path);
+    pane.querySelector(".p2-up").disabled = path === ROOT;
+    paneActs();
+    listView(path).then(function (list) {
+      if (tok !== paneToken) return;
+      var ul = pane.querySelector(".p2-list");
+      ul.textContent = "";
+      var rows = applySort(list.filter(function (e) { return !(path === ROOT && HIDDEN_ROOT.indexOf(e.name) !== -1); }));
+      if (!rows.length) {
+        var em = document.createElement("li");
+        em.className = "p2-empty";
+        em.textContent = t("empty.title");
+        ul.appendChild(em);
+      }
+      rows.forEach(function (e) {
+        var p = join(path, e.name);
+        var li = document.createElement("li");
+        li.className = "p2-row" + (e.dir ? " dir" : "") + (e.cloud ? " cloud" : "") + (paneSel[p] ? " selected" : "");
+        li.dataset.path = p;
+        li.tabIndex = 0;
+        li.draggable = !e.cloud;
+        li.appendChild(paneIcon(e.dir));
+        var n = document.createElement("span");
+        n.className = "p2-name";
+        n.textContent = e.disp || e.name;
+        li.title = e.name;
+        li.appendChild(n);
+        var sz = document.createElement("span");
+        sz.className = "p2-size";
+        sz.textContent = !e.dir && typeof e.size === "number" ? fmtKB(e.size) : "";
+        li.appendChild(sz);
+        li.addEventListener("click", function (ev) {
+          if (!(ev.ctrlKey || ev.metaKey)) paneSel = {};
+          paneSel[p] = !paneSel[p];
+          var all = ul.querySelectorAll(".p2-row");
+          for (var i = 0; i < all.length; i++) all[i].classList.toggle("selected", !!paneSel[all[i].dataset.path]);
+        });
+        var open = function () {
+          if (e.dir) paneGo(p);
+          else navigate(path);   // a file: show its folder in the main list
+        };
+        li.addEventListener("dblclick", open);
+        li.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); ev.stopPropagation(); open(); } });
+        li.addEventListener("dragstart", function (ev) {
+          if (!paneSel[p]) { paneSel = {}; paneSel[p] = true; li.classList.add("selected"); }
+          paneDrag = Object.keys(paneSel).filter(function (k) { return paneSel[k]; });
+          try { ev.dataTransfer.setData("application/x-oros-pane", "1"); ev.dataTransfer.effectAllowed = "copyMove"; } catch (x) {}
+        });
+        li.addEventListener("dragend", function () { setTimeout(function () { paneDrag = null; }, 0); });
+        ul.appendChild(li);
+      });
+    }, function () {
+      if (tok !== paneToken) return;
+      if (path !== ROOT) paneGo(ROOT);
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "F3" || e.ctrlKey || e.metaKey || e.altKey || kbBusy(e)) return;
+    if (!wideScreen(900)) return;
+    e.preventDefault();
+    paneToggle();
   });
 
   // ---------- L1 Undo / Redo ----------
@@ -5508,6 +5813,12 @@
       });
       ctxMenu.appendChild(b);
     });
+    if (!many && p.dir && view !== "trash" && wideScreen(720)) {
+      ctxMenu.appendChild(mkItem("", "tabs.openNew", function () { tabOpen(p.path); }));
+    }
+    if (!many && p.dir && view !== "trash" && wideScreen(900)) {
+      ctxMenu.appendChild(mkItem("", "pane.openHere", function () { prefs.split = prefs.split || {}; prefs.split.p = p.path; paneToggle(true); }));
+    }
     ctxMenu.appendChild(hr());
     ctxMenu.appendChild(mkItem(INFO_SVG, "act.info", function () { infoToggle(true); }));
     ctxMenu.appendChild(mkItem("", "menu.copyName", function () {
@@ -7860,6 +8171,26 @@
       ib.addEventListener("click", function () { infoToggle(); });
       var acts4 = $("actions");
       if (acts4) acts4.insertBefore(ib, $("more-actions"));
+    }
+    if (!$("split-btn")) {
+      var sb2 = document.createElement("button");
+      sb2.id = "split-btn";
+      sb2.className = "tool";
+      sb2.type = "button";
+      sb2.title = t("pane.toggle");
+      sb2.setAttribute("aria-label", t("pane.toggle"));
+      sb2.setAttribute("aria-pressed", "false");
+      var NS2 = "http://www.w3.org/2000/svg", sv2 = document.createElementNS(NS2, "svg");
+      [["width", "16"], ["height", "16"], ["viewBox", "0 0 24 24"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]].forEach(function (a) { sv2.setAttribute(a[0], a[1]); });
+      var rc = document.createElementNS(NS2, "rect");
+      rc.setAttribute("x", "3"); rc.setAttribute("y", "4"); rc.setAttribute("width", "18"); rc.setAttribute("height", "16"); rc.setAttribute("rx", "2");
+      var ln = document.createElementNS(NS2, "path");
+      ln.setAttribute("d", "M12 4v16");
+      sv2.appendChild(rc); sv2.appendChild(ln);
+      sb2.appendChild(sv2);
+      sb2.addEventListener("click", function () { paneToggle(); });
+      var acts5 = $("actions");
+      if (acts5) acts5.insertBefore(sb2, $("info-btn") || $("more-actions"));
     }
     // F1 DRIVE-ONE: the Drive tools (keep offline, free space, phone)
     // show only inside the Drive folder (drive.js paint).
