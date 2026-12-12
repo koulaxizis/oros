@@ -885,7 +885,7 @@
       "hist.more": "and {n} more",
       "hist.noMod": "that app's part of the Assistant could not be loaded",
       "hist.kbKept": "the columns were changed since, so they were kept",
-      "bg.add": "New Budget entries", "bg.change": "A Budget entry changes", "bg.delete": "Budget entries deleted", "kb.card": "Card", "kb.subGone": "subtask removed", "bg.areas": "Budget's areas", "bg.cats": "Budget's categories", "bg.xfer": "An entry becomes a transfer", "bg.bal": "Account balances", "tool.bank": "Budget: new bookings from the banks", "hist.bgKept": "the entries were changed since, so they were kept", "iv.have": "Already in Invoices", "iv.paid": "paid", "hist.ivKept": "the documents were changed since, so they were kept",
+      "bg.add": "New Budget entries", "bg.change": "A Budget entry changes", "bg.delete": "Budget entries deleted", "kb.card": "Card", "kb.subGone": "subtask removed", "bg.areas": "Budget's areas", "bg.cats": "Budget's categories", "bg.xfer": "An entry becomes a transfer", "bg.bal": "Account balances", "tool.bank": "Budget: new bookings from the banks", "hist.bgKept": "the entries were changed since, so they were kept", "iv.have": "Already in Invoices", "iv.paid": "paid", "hist.ivKept": "the documents were changed since, so they were kept", "st.new": "new", "st.qty": "counted", "hist.stKept": "the products were changed since, so they were kept",
       "hist.noStickies": "Sticky Notes is not running in this orOS window",
       "hist.k.add": "Added in {app}",
       "hist.k.change": "Changed in {app}",
@@ -1754,7 +1754,7 @@
       "hist.more": "και {n} ακόμη",
       "hist.noMod": "δεν φορτώθηκε το κομμάτι του Βοηθού για αυτή την εφαρμογή",
       "hist.kbKept": "οι στήλες άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
-      "bg.add": "Νέες εγγραφές στο Budget", "bg.change": "Αλλάζει μια εγγραφή του Budget", "bg.delete": "Διαγράφονται εγγραφές του Budget", "kb.card": "Κάρτα", "kb.subGone": "η υποεργασία αφαιρείται", "bg.areas": "Οι τομείς του Budget", "bg.cats": "Οι κατηγορίες του Budget", "bg.xfer": "Μια εγγραφή γίνεται μεταφορά", "bg.bal": "Υπόλοιπα λογαριασμών", "tool.bank": "Budget: νέες κινήσεις από τις τράπεζες", "hist.bgKept": "οι εγγραφές άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "iv.have": "Υπάρχει ήδη στο Invoices", "iv.paid": "εξοφλημένο", "hist.ivKept": "τα παραστατικά άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
+      "bg.add": "Νέες εγγραφές στο Budget", "bg.change": "Αλλάζει μια εγγραφή του Budget", "bg.delete": "Διαγράφονται εγγραφές του Budget", "kb.card": "Κάρτα", "kb.subGone": "η υποεργασία αφαιρείται", "bg.areas": "Οι τομείς του Budget", "bg.cats": "Οι κατηγορίες του Budget", "bg.xfer": "Μια εγγραφή γίνεται μεταφορά", "bg.bal": "Υπόλοιπα λογαριασμών", "tool.bank": "Budget: νέες κινήσεις από τις τράπεζες", "hist.bgKept": "οι εγγραφές άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "iv.have": "Υπάρχει ήδη στο Invoices", "iv.paid": "εξοφλημένο", "hist.ivKept": "τα παραστατικά άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "st.new": "νέο", "st.qty": "καταμέτρηση", "hist.stKept": "τα προϊόντα άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
       "hist.noStickies": "οι Σημειώσεις δεν τρέχουν σε αυτό το παράθυρο του orOS",
       "hist.k.add": "Προσθήκη: {app}",
       "hist.k.change": "Αλλαγή: {app}",
@@ -3854,7 +3854,7 @@
                                             changes: chgApps.length > 0, creates: crIds, links: lkOn, partnerLinks: plOn, web: !!wmode && wmode !== "native", page: wmode === "native",
                                             actions: acts, history: hiOn,
                                             recipes: rcApps.map(function (a) { return a.id; }), rules: ruOn, newsletter: nlOn, cover: cvOn, openFile: fileOn, edits: edCats, rebuild: rbOn, house: rbOn, epub: rbOn, mockup: !builtin && !!installed().mockups && inFocus("mockups"),
-                                            lines: lineIds(apps), mail: mailOn(apps), kbCols: kbColsOn(chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode });
+                                            lines: lineIds(apps), mail: mailOn(apps), kbCols: kbColsOn(chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), stockGate: stOn(chgApps), files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode });
     if (ro) tools = tools.filter(function (x) { return !!RT_READ[x.name]; }).concat(builtin ? [] : RT.TOOLS);
     if (lean) tools = C.leanTools(tools, focus);
     var system = C.systemPrompt({
@@ -4132,6 +4132,8 @@
     if (call.name === "kanban_change_card") return kanbanCard(c, call.args, apps);   // GATE-PAR 2026-12-03
     if (C.BUDGET_OPS[call.name]) return budgetTool(c, call.name, call.args, apps);   // AH-3
     if (call.name === "invoices_record") return invRecordTool(c, call.args, apps);   // INV-EXT-AS
+    if (call.name === "stock_count") return stockCountTool(call.args, apps);   // GATE-PAR #17
+    if (call.name === "stock_shop_sync") return stockSyncTool(call.args, apps);   // GATE-PAR #17
     if (call.name === "budget_refresh") return bankNow(apps);
     if (call.name === "propose_entry") return Promise.resolve(proposeEntry(call.args));
     if (call.name === "open_file") return Promise.resolve(proposeOpenFile(c, call.args));
@@ -8325,6 +8327,19 @@
       markAppDirty();
       return Promise.resolve({ ok: true });
     }
+    if (mem.su) {   // GATE-PAR #17: products of stock_count / stock_shop_sync
+      var GS = gateCore();
+      if (!GS || typeof GS.stockUndo !== "function") return Promise.resolve(undoFail(t("hist.noMod")));
+      return coreOf("OrosStockCore", "../stock/core.js").then(function (SC) {
+        if (!SC) return undoFail(t("hist.noMod"));
+        var rs = GS.stockUndo(SC, readStore(mem.key), mem.su, now);
+        if (!rs.ok) return undoFail(t("hist.noMod"));
+        if (!rs.n) return undoFail(t("hist.stKept"));
+        if (!writeStore(mem.key, rs.data)) return undoFail(t("chg.storage"));
+        markAppDirty();
+        return { ok: true };
+      });
+    }
     if (mem.iv) {   // INV-EXT-AS: documents of invRecordTool
       var GI = gateCore();
       if (!GI || typeof GI.invoicesUndo !== "function") return Promise.resolve(undoFail(t("hist.noMod")));
@@ -9247,6 +9262,122 @@
         return { content: JSON.stringify({ app: "invoices", recorded: ids, skipped: skipped, left_out: left, note: "The user applied it. They can undo it." }), ui: base };
       });
     }, function () { return { content: "Error: Invoices could not be loaded; try again in a moment. Nothing was recorded.", err: 1 }; });
+  }
+  // GATE-PAR #17 (Chris 2026-12-11 card «Ναι, με κάρτα Εφαρμογή»):
+  // stock_count and stock_shop_sync with the gate's own stockCount /
+  // stockShopPlan / stockApply / stockUndo. One card, one row per product
+  // (all or none), planned again on what is stored after the user's yes;
+  // the shop is only read.
+  function stOn(chgApps) {
+    var G = gateCore();
+    return !!G && typeof G.stockCount === "function" && typeof G.stockApply === "function" && chgApps.some(function (a) { return a.id === "stock"; });
+  }
+  function stockApp(apps) { var o = null; changeApps(apps).forEach(function (x) { if (x.id === "stock") o = x; }); return o; }
+  function stQty(n) { return String(Math.round(n) / 1000); }
+  // run() → { ok, err, d, plan } on what is stored now; head is added to the answer
+  function stockCard(app, S, key, run, head, ref) {
+    var G = gateCore(), test = run();
+    if (!test.ok) return Promise.resolve({ content: "Error: " + test.err + " Nothing was changed.", err: 1, ui: { k: "chgErr", app: app.name } });
+    var pl = test.plan;
+    if (!pl.items.length && !pl.move) return Promise.resolve({ content: JSON.stringify(Object.assign({}, head, { added: 0, updated: 0, counted: 0, note: "Nothing new: Stock already has these products with those quantities." })) });
+    var ids = stockIds(pl), name = {}, fresh = {}, cnt = {};
+    (test.d.items || []).forEach(function (it) { name[it.id] = it.name; });
+    pl.items.forEach(function (it) { fresh[it.id] = !name[it.id]; name[it.id] = it.name; });
+    if (pl.move) pl.move.lines.forEach(function (l) { cnt[l.i] = l.n; });
+    var rows = ids.slice(0, 500).map(function (id) {
+      return { title: String(name[id] || id).slice(0, 80), sub: [fresh[id] ? t("st.new") : "", cnt[id] !== undefined ? t("st.qty") + " " + stQty(cnt[id]) : ""].filter(Boolean).join(" · ") };
+    });
+    var base = { k: "create", app: app.name, rows: rows };
+    return askCreate(app.name, rows, false).then(function (ok) {
+      if (!ok || rows.some(function (r, i) { return ok.skip[i]; })) { base.st = "declined"; return { content: JSON.stringify({ added: 0, updated: 0, counted: 0, note: "The user did not apply it (all or none). Nothing was changed." }), ui: base }; }
+      var res = run(), now = Date.now();   // again on what is stored now
+      if (!res.ok) { base.st = "failed"; base.msg = res.err; return { content: "Error: " + res.err + " Nothing was changed.", err: 1, ui: base }; }
+      var ap = G.stockApply(S, res.d, res.plan, now, ref), st = res.plan.stats, got = stockIds(res.plan);
+      if (!got.length) { base.st = "declined"; return { content: JSON.stringify({ added: 0, updated: 0, counted: 0, note: "Nothing new: Stock already has these products with those quantities." }), ui: base }; }
+      if (!writeStore(key, ap.data)) { base.st = "failed"; base.msg = t("chg.storage"); return { content: "Error: Stock could not be saved on the device (storage full?). Nothing was changed.", err: 1, ui: base }; }
+      markAppDirty();
+      var uid = newId();
+      remember(uid, { app: "stock", key: key, su: ap.undo }, { kind: "change", act: "edit", app: "stock", name: app.name, items: got.slice(0, 50).map(function (id) { return String(name[id] || id); }) });
+      base.st = "done";
+      base.u = uid;
+      base.added = rows.map(function (r, i) { return i; });
+      return { content: JSON.stringify(Object.assign({}, head, { added: st.added, updated: st.updated, same: st.same, counted: st.qty, products: G.stockAfter(S, ap.data, got), note: "The user applied it. They can undo it." })), ui: base };
+    });
+  }
+  function stockIds(pl) {
+    return pl.items.map(function (x) { return x.id; }).concat(pl.move ? pl.move.lines.map(function (l) { return l.i; }) : []).filter(function (x, i, l) { return l.indexOf(x) === i; });
+  }
+  function stockCountTool(args, apps) {
+    var G = gateCore(), app = stockApp(apps);
+    if (!app || !G || typeof G.stockCount !== "function") return Promise.resolve({ content: "Error: the user does not let the assistant change Stock.", err: 1 });
+    args = args && typeof args === "object" && !Array.isArray(args) ? args : {};
+    return coreOf("OrosStockCore", "../stock/core.js").then(function (S) {
+      if (!S || typeof S.importPlan !== "function") return { content: "Error: Stock could not be loaded; try again in a moment. Nothing was changed.", err: 1 };
+      var key = "oros-stock-data";
+      return stockCard(app, S, key, function () { return G.stockCount(S, readStore(key), args, Date.now(), kbId); }, {}, "Assistant");
+    }, function () { return { content: "Error: Stock could not be loaded; try again in a moment. Nothing was changed.", err: 1 }; });
+  }
+  function stFold(x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
+  function stockSyncTool(args, apps) {
+    var G = gateCore(), app = stockApp(apps), Lk = shopLinks();
+    if (!app || !G || typeof G.stockShopPlan !== "function") return Promise.resolve({ content: "Error: the user does not let the assistant change Stock.", err: 1 });
+    if (!Lk || typeof Lk.hasKeys !== "function" || typeof Lk.statusCode !== "function") return Promise.resolve({ content: "Error: this orOS window cannot reach the shop (Connected services is not loaded). Nothing was changed.", err: 1 });
+    var a0 = args && typeof args === "object" && !Array.isArray(args) ? args : {};
+    var accts = Lk.list("woo") || [];
+    if (!accts.length) return Promise.resolve({ content: "Error: no WooCommerce shop is connected in Settings › Connected services. Nothing was changed.", err: 1 });
+    var want = stFold(String(a0.shop || "").slice(0, 120));
+    var acct = want ? accts.filter(function (x) { return stFold(x.name).indexOf(want) >= 0 || stFold(x.site || "").indexOf(want) >= 0; })[0] : accts[0];
+    if (!acct) return Promise.resolve({ content: "Error: no connected shop is called \"" + String(a0.shop).slice(0, 120) + "\". The shops: " + accts.map(function (x) { return x.name; }).join(", ") + ". Nothing was changed.", err: 1 });
+    var pub = a0.only_published !== false, managed = a0.only_counted !== false, setQty = a0.quantities !== false;
+    function call(reqs) {
+      return Lk.call(acct.id, reqs).then(function (res) {
+        res.forEach(function (x) { var cd = Lk.statusCode(x); if (cd) throw { code: cd }; });
+        return res.map(function (x) { return x.data; });
+      });
+    }
+    var small = typeof Lk.mode === "function" && Lk.mode(acct.id) === "relay";
+    var products = [], vars = {}, S = null, W = null, brand = null;
+    function pages(page) {
+      var reqs = [], n = small ? 2 : 5;
+      for (var i = 0; i < n; i++) reqs.push({ m: "GET", path: "/products?per_page=100&page=" + (page + i) + "&orderby=id&order=asc" + (pub ? "&status=publish" : "") });
+      return call(reqs).then(function (got) {
+        var done = false;
+        got.forEach(function (x) { if (done) return; var l = Array.isArray(x) ? x : []; products = products.concat(l); if (l.length < 100) done = true; });
+        if (!done && products.length < 5000) return pages(page + n);
+      });
+    }
+    var key = "oros-stock-data";
+    return Promise.all([coreOf("OrosStockCore", "../stock/core.js"), coreOf("OrosLinksWoo", "../links/woo.js")]).then(function (m) {
+      S = m[0]; W = m[1];
+      if (!S || !W) throw { msg: "Stock or the shop mapping could not be loaded; try again in a moment. Nothing was changed." };
+      return Lk.hasKeys(acct.id);
+    }).then(function (h) {
+      if (!h) throw { code: "keys" };
+      return pages(1);
+    }).then(function () {
+      brand = G.stockBrand(W, products, a0.brand);
+      if (brand.err) throw { msg: brand.err };
+      var parents = W.shopFilter(products, { pub: pub, brand: brand.id }).filter(function (x) { return x && x.type === "variable" && typeof x.id === "number"; }).map(function (x) { return x.id; });
+      function batch() {
+        if (!parents.length) return Promise.resolve();
+        var ids = parents.splice(0, small ? 4 : 10);
+        return call(ids.map(function (id) { return { m: "GET", path: "/products/" + id + "/variations?per_page=100" }; })).then(function (res) {
+          ids.forEach(function (id, i) { vars[id] = Array.isArray(res[i]) ? res[i] : []; });
+          return batch();
+        });
+      }
+      return batch();
+    }).then(function () {
+      var head = { shop: acct.name, brand: brand.name || "all" };
+      return stockCard(app, S, key, function () {
+        var t0 = Date.now(), sp = G.stockShopPlan(S, W, readStore(key), products, vars, { acct: acct.id, now: t0, today: ymdNow(), managed: managed, pub: pub, brand: brand.id, setQty: setQty });
+        return { ok: true, d: sp.d, plan: sp.plan };
+      }, head, "");
+    }).catch(function (e) {
+      if (e && e.msg) return { content: "Error: " + e.msg, err: 1 };
+      var code = e && e.code ? String(e.code) : "";
+      return { content: "Error: " + shopWhy(code) + " Nothing was changed.", err: 1, ui: { k: "shopErr", title: "" } };
+    });
   }
   var bankLast = 0;
   function bankNow(apps) {
