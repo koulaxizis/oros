@@ -4755,9 +4755,144 @@
       return chain.then(function () { diskIdx[app] = { ver: 1, docs: list, scanned: 1 }; diskIdxAt[app] = Date.now(); });
     }, function () {});
   }
+  // LY-FOLDER (Chris 2026-12-12): Layout files saved in the user's own
+  // folders (Layout's home «In your folders», e.g. a book's
+  // Drive/…/Layout/«<title> - Print σώμα.oroslayout»). app_summary layout
+  // lists them (in_folders); read_in_app and edit_in_app take one by its
+  // name or path (designs named). Layout opens it as its home does and
+  // saves a change back to the same file (layout/assist.js withFiles).
+  var LYF_KEY = "oros-assist-lyfiles", LYF_MAX = 300, LYF_DIRS = 3000, LYF_DEPTH = 12, LYF_MS = 30000, LYF_RE = /\.oroslayout$/i;
+  var lyfAt = 0, lyfRun = null, lyfDocs = {};
+  function lyfFs() {
+    var sh = shell(), fs = null;
+    try { fs = sh && sh.orosFS; } catch (e) { fs = null; }
+    return fs && typeof fs.ls === "function" && typeof fs.read === "function" ? fs : null;
+  }
+  function lyfVault() { var sh = shell(); try { return sh && sh.orosVault || null; } catch (e) { return null; } }
+  function lyfSkip(p) {
+    return typeof p !== "string" || p.indexOf("/internal/") !== 0 || p.indexOf("/..") >= 0 || /\/\./.test(p.slice(9)) ||
+      p === "/internal/Layout" || p.indexOf("/internal/Layout/") === 0 || p === "/internal/Trash" || p.indexOf("/internal/Trash/") === 0;
+  }
+  function lyfShow(p) { return String(p).replace(/^\/internal\//, ""); }
+  function lyfName(p) { return String(p).slice(String(p).lastIndexOf("/") + 1).replace(LYF_RE, ""); }
+  function lyfNorm(x) { var v = String(x || ""); try { v = v.normalize("NFC"); } catch (e) {} return v.toLowerCase().replace(/\s+/g, " ").trim(); }
+  function lyfList() {
+    var l = null;
+    try { l = JSON.parse(localStorage.getItem(LYF_KEY) || "null"); } catch (e) { l = null; }
+    return Array.isArray(l) ? l.filter(function (e) { return e && typeof e.path === "string" && !lyfSkip(e.path); }) : [];
+  }
+  // → Promise<[{ path, m, s, cloud }]>: the folder files, walked at most
+  // every 30 s (the list is kept on this device for the cards)
+  function lyfScan() {
+    if (lyfRun) return lyfRun;
+    var fs = lyfFs();
+    if (!fs || Date.now() - lyfAt < LYF_MS) return Promise.resolve(lyfList());
+    var out = [], seen = {}, dirs = 0;
+    function walk(p, depth) {
+      if (depth > LYF_DEPTH || dirs >= LYF_DIRS || (depth > 0 && lyfSkip(p))) return Promise.resolve();
+      dirs++;
+      return Promise.resolve(fs.ls(p)).then(function (en) {
+        var chain = Promise.resolve();
+        (en || []).forEach(function (e) {
+          if (!e || typeof e.name !== "string" || e.name.charAt(0) === ".") return;
+          var q = p + "/" + e.name;
+          if (e.dir) { chain = chain.then(function () { return walk(q, depth + 1); }); return; }
+          if (!LYF_RE.test(e.name) || seen[q] || out.length >= LYF_MAX || lyfSkip(q)) return;
+          seen[q] = 1;
+          out.push({ path: q, m: typeof e.mtime === "number" ? e.mtime : 0, s: typeof e.size === "number" ? e.size : 0 });
+        });
+        return chain;
+      }, function () {});
+    }
+    lyfRun = Promise.resolve(typeof fs.ready === "function" ? fs.ready() : null).then(function () { return walk("/internal", 0); }).then(function () {
+      var V = lyfVault(), od = [];
+      try { od = V && typeof V.remoteOnly === "function" ? V.remoteOnly("/internal") || [] : []; } catch (e) { od = []; }
+      od.forEach(function (e) {
+        var q = e && typeof e.path === "string" ? e.path : "";
+        if (!q || seen[q] || !LYF_RE.test(q) || lyfSkip(q) || out.length >= LYF_MAX) return;
+        seen[q] = 1;
+        out.push({ path: q, m: Number(e.m) || 0, s: Number(e.s) || 0, cloud: 1 });
+      });
+      out.sort(function (a, b) { return a.path < b.path ? -1 : a.path > b.path ? 1 : 0; });
+      try { localStorage.setItem(LYF_KEY, JSON.stringify(out)); } catch (e) {}
+      lyfAt = Date.now(); lyfRun = null;
+      return out;
+    }, function () { lyfRun = null; return lyfList(); });
+    return lyfRun;
+  }
+  // A name or a path → { ok, f: { path, name, id? } } | { ok: false, err } | null (no such file)
+  function lyfFind(q) {
+    var s = String(q || "").trim();
+    if (!s) return null;
+    var list = lyfList(), p = "/internal/" + s.replace(/\\/g, "/").replace(/^\/+/, "").replace(/^internal\//, "");
+    var hits = list.filter(function (e) { return e.path === p || e.path === p + ".oroslayout"; });
+    if (!hits.length && s.indexOf("/") >= 0 && LYF_RE.test(p) && !lyfSkip(p)) hits = [{ path: p, m: 0 }];
+    if (!hits.length) { var n = lyfNorm(s.replace(LYF_RE, "")); hits = list.filter(function (e) { return lyfNorm(lyfName(e.path)) === n; }); }
+    if (hits.length > 1) return { ok: false, err: "several Layout files in the user's folders are called " + JSON.stringify(s.slice(0, 120)) + ": " + hits.slice(0, 10).map(function (e) { return lyfShow(e.path); }).join("; ") + ". Name one by its path." };
+    if (!hits.length) return null;
+    var e = hits[0], f = { path: e.path, name: lyfName(e.path), m: e.m || 0 };
+    // the Layout document made from it (Home's library), while the file is not newer
+    var idx = idxOf("layout"), best = null;
+    ((idx && idx.docs) || []).forEach(function (d) {
+      var ly = d && d.ly;
+      if (!ly || ly.src !== e.path || typeof d.id !== "string") return;
+      if (!best || (d.m || 0) > (best.m || 0)) best = d;
+    });
+    var wb = 0;
+    try { wb = Number((JSON.parse(localStorage.getItem("oros-layout-wb") || "{}") || {})[e.path]) || 0; } catch (x) { wb = 0; }
+    if (best && !(e.m && e.m > Math.max(Number(best.ly.srcm) || 0, wb))) { f.id = best.id; f.name = best.name || f.name; }
+    return { ok: true, f: f };
+  }
+  // → Promise: the file read and kept (lyfDocs[path] = { doc, at })
+  function lyfLoad(path) {
+    var fs = lyfFs(), have = lyfDocs[path];
+    if (!fs || lyfSkip(path)) return Promise.resolve();
+    if (have && Date.now() - have.at < LYF_MS) return Promise.resolve();
+    var V = lyfVault();
+    return Promise.resolve(fs.read(path)).then(null, function () { return null; }).then(function (b) {
+      if (b) return b;
+      try { if (V && typeof V.isRemoteOnly === "function" && V.isRemoteOnly(path) && typeof V.peek === "function") return Promise.resolve(V.peek(path)).then(function (u8) { return u8 ? new Blob([u8]) : null; }); } catch (e) {}
+      return null;
+    }).then(function (b) {
+      if (!b || (typeof b.size === "number" && b.size > 300 * 1024 * 1024)) return null;
+      var blob = typeof b.arrayBuffer === "function" ? b : new Blob([b]);
+      return blob.arrayBuffer().then(function (ab) {
+        var u8 = new Uint8Array(ab), B = window.OrosBundle;
+        if (B && typeof B.sniff === "function" && B.sniff(u8.subarray(0, 256)) !== null) return B.read(u8, { mime: "application/x-oros-layout" }).then(function (r) { return r && r.content; });
+        return JSON.parse(new TextDecoder().decode(u8));
+      });
+    }).then(function (pkg) {
+      var doc = pkg && pkg.kind === "oros-layout-package" && pkg.doc;
+      if (doc && typeof doc.id === "string" && Array.isArray(doc.pages)) lyfDocs[path] = { doc: doc, at: Date.now() };
+    }, function () {});
+  }
+  // the folder file a Layout call names, when no Layout document has that name
+  function lyfTarget(n) {
+    if (!n || n.app !== "layout" || n.designs !== "named") return null;
+    return lyfFind(n.name);
+  }
+  // the folder file one Layout document was opened from (Home's library), else ""
+  function lyfSrcOf(id) {
+    var idx = idxOf("layout"), src = "";
+    ((idx && idx.docs) || []).forEach(function (d) { if (d && d.id === id && d.ly && typeof d.ly.src === "string") src = d.ly.src; });
+    return src && !lyfSkip(src) && LYF_RE.test(src) ? src : "";
+  }
+  // a document named by its name that came from a folder file: the file
+  // (so a change goes back to it too)
+  function lyfLinked(n, tg) {
+    if (!tg || !tg.ok || !n || n.app !== "layout" || n.designs !== "named" || tg.docs.length !== 1) return null;
+    var src = lyfSrcOf(tg.docs[0].id), fr = src ? lyfFind(src) : null;
+    return fr && fr.ok ? fr : null;
+  }
   // Reads the doc.json of the given projects that are not loaded yet
   // (at most 200 at a time) → Promise (never rejects).
   function editLoad(app, ids) {
+    var files = (ids || []).filter(function (x) { return typeof x === "string" && x.indexOf("file:") === 0; });
+    if (files.length) {
+      var rest = ids.filter(function (x) { return files.indexOf(x) < 0; }), fc = Promise.resolve();
+      files.slice(0, 20).forEach(function (x) { fc = fc.then(function () { return lyfLoad(x.slice(5)); }); });
+      return fc.then(function () { return rest.length ? editLoad(app, rest) : null; });
+    }
     var s = EDIT_SRC[app], sh = shell(), fs = null, mod = window[s && s.mod];
     try { fs = sh && sh.orosFS; } catch (e) { fs = null; }
     if (!s || !s.disk || !fs || !mod || !(mod.docPath || s.pkg)) return Promise.resolve();
@@ -4789,7 +4924,19 @@
     return diskScan(app).then(function () {
       var src = editSource(app), mod = window[s.mod], a = args && typeof args === "object" ? args : {};
       var tg = mod.targets(src.data, src.folders, src.open, a.designs || "open", a.name || "");
-      return tg.ok ? editLoad(app, tg.docs.map(function (d) { return d.id; })) : Promise.resolve();
+      if (tg.ok && !(app === "layout" && a.designs === "named" && tg.docs.length === 1 && lyfSrcOf(tg.docs[0].id))) return editLoad(app, tg.docs.map(function (d) { return d.id; }));
+      if (app !== "layout" || a.designs !== "named") return Promise.resolve();
+      if (tg.ok) return editLoad(app, [tg.docs[0].id]).then(function () { return lyfScan(); }).then(function () {
+        var fl = lyfFind(lyfSrcOf(tg.docs[0].id));
+        if (fl && fl.ok && !fl.f.id) return lyfLoad(fl.f.path);
+        if (fl && fl.ok && fl.f.id !== tg.docs[0].id) return editLoad(app, [fl.f.id]);
+      });
+      // LY-FOLDER: a file in the user's folders
+      return lyfScan().then(function () {
+        var fr = lyfFind(a.name);
+        if (!fr || !fr.ok) return;
+        return fr.f.id ? editLoad(app, [fr.f.id]) : lyfLoad(fr.f.path);
+      });
     });
   }
   function appOf(apps, id) { var o = null; (apps || []).forEach(function (a) { if (a.id === id) o = a; }); return o; }
@@ -4915,9 +5062,14 @@
   function readInAppNow(c, n, cats, apps) {
     var mod = cats[n.app], src = editSource(n.app), app = appOf(apps, n.app);
     var tg = mod.targets(src.data, src.folders, src.open, n.designs, n.name);
+    var fr = tg.ok ? null : lyfTarget(n);   // LY-FOLDER
+    if (fr && !fr.ok) return Promise.resolve({ content: "Error: " + fr.err, err: 1, ui: { k: "editErr" } });
+    if (fr) { tg = { ok: true, docs: [{ id: fr.f.id || "", name: fr.f.name }] }; n.file = fr.f.path; }
+    else if (tg.ok && n.app === "layout" && tg.docs.length === 1 && lyfSrcOf(tg.docs[0].id)) n.file = lyfSrcOf(tg.docs[0].id);
     if (!tg.ok) return Promise.resolve({ content: "Error: " + tg.err, err: 1, ui: { k: "editErr" } });
     var doc = null;
     ((src.full && src.full.docs) || []).forEach(function (d) { if (d.id === tg.docs[0].id) doc = d; });
+    if (fr && !fr.f.id) doc = lyfDocs[fr.f.path] ? lyfDocs[fr.f.path].doc : null;
     if (!doc) return Promise.resolve({ content: "Error: the " + C.EDIT_APP[n.app].noun + " could not be read from this device's disk yet (it may still be syncing).", err: 1, ui: { k: "editErr" } });
     if (n.spelling && n.app === "layout") {
       return lySpelling(doc).then(function (sp) { return readInAppOut(c, n, cats, apps, doc, sp); }, function () { return readInAppOut(c, n, cats, apps, doc, { note: "Spelling could not be checked on this device." }); });
@@ -4932,6 +5084,10 @@
     if (n.app === "writer" && o && typeof mod.translations === "function") {
       var tr = mod.translations(readStore("oros-writer-tr-sum"), doc.id);
       if (tr.length) { o.translations = tr; o.translations_note = "Book translations in Writer (Review › Translations), as last seen on this device; read only."; }
+    }
+    if (n.file && o && typeof o === "object") {
+      o.file = lyfShow(n.file);
+      o.file_note = "A Layout file in the user's folders. edit_in_app with designs named and this name or path changes it; Layout saves the change back to this file.";
     }
     var text = JSON.stringify(o);
     var title = doc.name || t("ed.untitled");
@@ -4967,10 +5123,23 @@
     if (!n.ok) return n;
     var mod = cats[n.app], src = editSource(n.app);
     var tg = mod.targets(src.data, src.folders, src.open, n.designs, n.name);
+    var fr = tg.ok ? lyfLinked(n, tg) : lyfTarget(n);
+    if (fr) return fr.ok ? lyfPlan(n, mod, src, fr.f) : fr;
     if (!tg.ok) return tg;
     var ids = tg.docs.map(function (d) { return d.id; });
     return { ok: true, app: n.app, designs: n.designs, docs: tg.docs, steps: n.steps, pv: mod.preview(src.full, ids, n.steps, { brand: src.brand }),
              wait: (src.missing || []).filter(function (id) { return ids.indexOf(id) >= 0; }) };
+  }
+  // LY-FOLDER: the plan for a folder file; Layout opens it (files) and
+  // saves the change back. Counted on its document, else on the file.
+  function lyfPlan(n, mod, src, f) {
+    if (n.steps.some(function (st) { return st.op === "delete" || st.op === "create"; })) return { ok: false, err: "a Layout file in the user's folders is not deleted or made through Layout: files_delete or orOS Files deletes it" };
+    var full = src.full, ids = f.id ? [f.id] : [], wait = [];
+    if (f.id) wait = (src.missing || []).filter(function (id) { return id === f.id; });
+    else if (lyfDocs[f.path]) { full = { docs: [lyfDocs[f.path].doc] }; ids = [lyfDocs[f.path].doc.id]; }
+    else wait = ["file:" + f.path];
+    return { ok: true, app: n.app, designs: n.designs, docs: [{ id: f.id || "", name: f.name, path: f.path }], files: [f.path], steps: n.steps,
+             pv: mod.preview(full, ids, n.steps, { brand: src.brand }), wait: wait };
   }
   // E1 (Chris 2026-11-29): Layout's named versions are kept in
   // IndexedDB oros-layout-versions on this device (layout/versions.js;
@@ -5129,7 +5298,9 @@
     var sh = shell();
     if (!sh || typeof sh.__orosOpenAt !== "function") return false;
     try {
-      sh.__orosOpenAt(p.app, { edit: { key: ui.key, chat: c.id, docs: p.docs.map(function (d) { return d.id; }), steps: p.steps } });
+      var rq = { key: ui.key, chat: c.id, docs: p.docs.filter(function (d) { return !d.path; }).map(function (d) { return d.id; }), steps: p.steps };
+      if (p.files && p.files.length) rq.files = p.files.slice(0, 20);   // LY-FOLDER
+      sh.__orosOpenAt(p.app, { edit: rq });
       return true;
     } catch (e) { return false; }
   }
@@ -8897,7 +9068,21 @@
     if (a.app === "transfer") return Promise.resolve(S.transferHistory(readStore("oros-transfer-data")));
     if (a.app === "whiteboard") return Promise.resolve(S.whiteboardBoards(readStore("oros-whiteboard-data"), { board: a.board }));
     // LY-LIST: every Layout document (the index, else the files)
-    if (a.app === "layout") return diskScan("layout").then(function () { return S.layoutDocs(idxOf("layout"), {}); });
+    if (a.app === "layout") return diskScan("layout").then(function () { return lyfScan(); }).then(function (files) {
+      var sum = S.layoutDocs(idxOf("layout"), {});
+      // LY-FOLDER: the Layout files in the user's folders (Layout's home «In your folders»)
+      if (sum && files && files.length) {
+        sum.in_folders = files.slice(0, 200).map(function (e) {
+          var o = { name: lyfName(e.path), path: lyfShow(e.path) }, fr = lyfFind(e.path);
+          if (e.cloud) o.in_the_cloud_only = true;
+          if (fr && fr.ok && fr.f.id) o.layout_document = fr.f.name;
+          return o;
+        });
+        if (files.length > 200) sum.more_in_folders = files.length - 200;
+        sum.in_folders_note = "Layout files saved in the user's folders. read_in_app and edit_in_app take one with designs named and its name (or its path when two share a name); a change is saved back to the same file.";
+      }
+      return sum;
+    });
     if (a.app === "todo" && a.list && !a.brief) return Promise.resolve(S.todoList(readStore("oros-todo-data"), { list: a.list, today: today }));
     var STRUCT = { notes: ["oros-notes-data", "notesBooks"], bookmarks: ["oros-bookmarks-data", "bookmarksFolders"],
                    contacts: ["oros-contacts-data", "contactsLabels"], shelf: ["oros-shelf-data", "shelfItems"],

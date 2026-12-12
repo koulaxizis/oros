@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.27.00
+- **Claude can work on Layout files in your folders.** The Layout files you keep in your own folders (Layout's home, `In your folders`, such as a book's Layout folder in orOS Drive) now reach orOS Gate: Claude sees them in Layout's list, reads one by its name or path, and changes it. Layout opens the file as its home does, makes the change, and saves it back to the same file. Undo puts the file back as it was.
+
 ## Version 10.25.00
 - **Publishing and Kanban share a book's steps.** The Kanban columns you marked as steps of the Author Portal are now the steps of the title with the same name in Publishing, in place of its dated release plan. A step is done once the card has passed its column: tick a step in Publishing and the card moves to the next step, untick it and the card goes back, and moving the card in Kanban ticks the steps in Publishing. The Author Portal follows as before.
 - **Kanban open in one window takes in a change made elsewhere at once.** A card moved by Publishing or by orOS Gate while Kanban is open stays where it was put; Kanban's next save no longer puts it back.

@@ -136,6 +136,8 @@
     if (x.alt && typeof x.alt === "object" && typeof x.alt.src === "string" && x.alt.src) o.a = x.alt.src.slice(0, 64);
     if (x.bk && typeof x.bk === "object" && typeof x.bk.id === "string") { o.b = x.bk.id.slice(0, 40); if (typeof x.bk.name === "string" && x.bk.name) o.bn = str(x.bk.name, 120); }
     if (typeof x.pub === "string" && x.pub) o.p = x.pub.slice(0, 64);
+    // LY-FOLDER: the folder file it was opened from (Home's library)
+    if (typeof x.src === "string" && x.src) { o.src = x.src.slice(0, 1000); if (Number(x.srcm)) o.srcm = Number(x.srcm); }
     if (x.set === "-") o.solo = 1;
     else if (typeof x.set === "string" && x.set && x.set !== (doc && doc.id)) o.s = x.set.slice(0, 64);
     // Chris 2026-12-08: the set's own name, given on Layout's home
