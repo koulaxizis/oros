@@ -2156,6 +2156,22 @@
       return fetchOnDemand(path).then(function () { return FS().read(path); });
     },
     cloudBlobMax: CLOUD_BLOB_MAX,
+    // RT-LOCK2 (Studio ↔ REAPER, Chris's test 2026-12-12): a SMALL file
+    // (a lock, at most 64 KB) as the cloud has it right now, read from
+    // the cloud's current manifest, not from this device's last pull
+    // (a busy device may pull minutes late). Read only: nothing on the
+    // disk or in the books changes. → Promise<Blob | null> (null: not in
+    // the cloud, too big, or the cloud cannot be read now)
+    cloudNow: function (path) {
+      if (!usable()) return Promise.resolve(null);
+      return Promise.resolve().then(function () { return ST().getObject(MANIFEST_KEY); }).then(function (buf) {
+        return buf ? openManifest(buf) : null;
+      }).then(function (m) {
+        var e = m && m.files ? m.files[path] : null;
+        if (!e || !e.h || (e.s || 0) > 65536) return null;
+        return downloadObject(e).then(function (plain) { return new Blob([plain], { type: e.mime || "application/octet-stream" }); });
+      }).catch(function () { return null; });
+    },
     evict: evictOnDemand,
     removeRemote: removeOnDemand,
     offlineFolders: offlineFolders,
