@@ -60,7 +60,7 @@ function setup(tree, cloud, files) {
   const lsOf = (fsx, p) => Promise.resolve(fsx.ls(p)).then((en) => (en || []).filter((e) => e.name.charAt(0) !== "."));
   // eslint-disable-next-line no-new-func
   const f = new Function("window", "M", "LY", "F", "diskFs", "lsOf", "ROOT", "SKIP_DIRS", "PKG_RE", "openFile", "el", "t",
-    io.slice(a, b) + io.slice(c, d) + "\nreturn { fontsFromFolders: fontsFromFolders, note: function () { return fontDirNote; }, fonts: function () { return libFonts; }, diskLibrary: diskLibrary };");
+    io.slice(a, b) + io.slice(c, d) + "\nreturn { fontsFromFolders: fontsFromFolders, note: function () { return fontDirNote; }, alias: function () { return fontAlias; }, fonts: function () { return libFonts; }, diskLibrary: diskLibrary };");
   const api = f(window, M, LY, F, () => disk, lsOf, "/internal", ["/internal/Trash", "/internal/Layout"], /\.oroslayout$/i, null, null, (k) => k);
   return Object.assign(api, { reads, kept });
 }
@@ -119,6 +119,32 @@ test("LY-FONTDIR: a font inside a zip in the font folder (a download as it came)
   const S = setup(t2, [], f2);
   assert.equal(await S.fontsFromFolders(["NotoSansMono-Bold"], []), true);
   assert.deepEqual(S.kept, ["Noto Sans Mono"]);
+});
+
+// a copy of a font whose PostScript name (name ID 6) is another one,
+// as fonts whose PDF name is not their family name
+function renamedPs(file, from, to) {
+  assert.equal(from.length, to.length);
+  const b = Buffer.from(fs.readFileSync(path.join(ROOT, file)));
+  for (const enc of [(x) => Buffer.from(x, "latin1"), (x) => Buffer.from(x, "utf16le").swap16()]) {
+    const f = enc(from), t = enc(to);
+    let i = b.indexOf(f);
+    while (i >= 0) { t.copy(b, i); i = b.indexOf(f, i + 1); }
+  }
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
+}
+
+test("LY-FONTDIR2: every font in a zip counts, whatever the zip and file are called; a PostScript name finds its family", async () => {
+  const odd = renamedPs("vendor/noto/NotoSansMono-Bold.ttf", "NotoSansMono-Bold", "NF-OddMonoTe-Bold");
+  assert.equal(DKF.info(odd).ps, "NF-OddMonoTe-Bold");
+  const t2 = { "/internal": [{ name: "Fonts", dir: true }, { name: "Drive", dir: true }], "/internal/Drive": [{ name: "Fonts", dir: true }],
+    "/internal/Drive/Fonts": [{ name: "FreePsdVn.com_1804138_FONT_shop_1505137.zip" }] };
+  const f2 = { "/internal/Drive/Fonts/FreePsdVn.com_1804138_FONT_shop_1505137.zip": zipOf([["some font/OLF.ttf", Buffer.from(odd)], ["some font/other.ttf", Buffer.from(buf("tests/fixtures/fonts/noto-serif-sub.ttf"))]]) };
+  const S = setup(t2, [], f2);
+  assert.equal(await S.fontsFromFolders(["ABCDEF+NF-OddMonoTe-Bold", "NotoSerif-Regular"], []), true);
+  assert.deepEqual(S.kept.sort(), ["Noto Sans Mono", "Noto Serif"]);
+  assert.deepEqual(S.alias(), { "ABCDEF+NF-OddMonoTe-Bold": "Noto Sans Mono" }, "match() looks the PDF name up by its family");
+  assert.match(io, /F\.match\(fontAlias\[nm\] \|\| nm, lib/);
 });
 
 test("LY-FONTDIR: a family already in the library is not looked for", async () => {
