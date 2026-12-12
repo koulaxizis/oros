@@ -228,11 +228,13 @@ When you are offline, or the reading is more than 3 hours old, the icon shows a 
 The Dock is a bar of your favourite apps along an edge of the desktop, at the bottom unless you choose another. Add an app with the ☆ next to it in the menu. In `Settings`, under `Appearance` › `Dock`:
 - `Show the Dock` turns it on or off.
 - `Size` is `Small`, `Medium` or `Large`.
-- `Position` puts it at the `Bottom`, `Left`, `Right` or `Top` of the screen. On a phone or a small window it stays at the bottom; it goes back to your choice on a larger screen. At the side, a long Dock scrolls up and down.
+- `Position` puts it at the `Bottom`, `Left`, `Right` or `Top` of the screen. On a small window it stays at the bottom; it goes back to your choice on a larger screen. At the side, a long Dock scrolls up and down.
 - `Style` changes its look: `Classic`, `Glass`, `Frosted`, `Smoke`, `Transparent`, `Solid`, `3D shelf` or `Neon`.
 - `Magnify on hover` makes icons grow under the mouse (only with a mouse or trackpad).
 - `Hide automatically` tucks it away until you move the mouse to its edge of the screen, or tap the small handle on a touch screen.
 - `Show over open apps` keeps it visible while an app is open. It is off until you turn it on, so apps get the whole screen.
+
+On a phone the Dock is not a bar: its apps are big icons at the start of the desktop, like a phone's home screen, with groups as folders, followed by your desktop shortcuts (each app once). Tap an icon to open it; press and hold it to move it earlier or later, put it in a group or remove it. That changes the Dock on all your devices, because it is the same list. On a tablet, `Show the Dock as` picks `Icons on the desktop` (the start) or the `Bar`. A computer always shows the bar. This choice stays on this device.
 
 Groups: drag an app onto the middle of another app in the Dock (with a mouse), or choose `Put in a group with…` in its menu (right-click or a long press), and both go into a group. Apps of one category get its name, for example `Games`; others are called `Group 1`. Tap the group to open its panel: tap the name to rename it, tap an app to open it, `×` takes it out, and `Ungroup` puts every app back in the Dock. Drop another app on a group to add it. A group left with one app goes away by itself. Groups sync to your other devices with the Dock order.
 
