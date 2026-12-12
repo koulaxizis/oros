@@ -1036,6 +1036,8 @@
       // a NEW document: never overwrites or resurrects another one
       doc.id = M.newId("doc");
       doc.m = LY.now();
+      // LY-LIB: opened from Home's library, it remembers its file
+      if (libMark) { doc.setup.ext = doc.setup.ext || {}; doc.setup.ext.src = libMark.path; doc.setup.ext.srcm = libMark.m; }
       var assets = pkg.assets && typeof pkg.assets === "object" ? pkg.assets : {};
       var failed = 0, fontsFailed = 0, chain = Promise.resolve();
       assetIds(doc).forEach(function (id) {
@@ -1273,6 +1275,135 @@
       }
       go(ROOT);
     }, true);
+  }
+
+  // ---------- Home's library (LY-LIB) ----------
+  // Chris 2026-12-11: Home also lists the .oroslayout files saved in the
+  // folders of the orOS disk (a book's project folder, an orOS Drive
+  // folder), the ones on this device and the ones in the cloud only
+  // (VD-OD, names and sizes from the vault: nothing is downloaded to
+  // list them). Layout's own files (/internal/Layout) and the Trash are
+  // not listed. Opening one makes it a Layout document the first time
+  // (setup.ext.src = its path, srcm = the file's time); afterwards the
+  // same file opens that document. → Promise<[{ path, name, dir, s, m, cloud }]>
+  var LIB_MAX = 2000, LIB_DEPTH = 12, LIB_DIRS = 5000, LIB_FRESH = 30000;
+  var libList = null, libAt = 0, libRun = null, libMark = null;
+  // LY-FONTDIR: the same walk notes the font files of the font folders
+  // (a folder named Fonts, Γραμματοσειρές, Schriften or Polices, and
+  // its subfolders); orOS's own library (/internal/Fonts) is not one.
+  // A .zip there counts too (a font as downloaded): its font files are
+  // read only when a font is looked for (fontsFromFolders).
+  var FONT_FILE_RE = /\.(ttf|otf|ttc|otc|woff2?|zip)$/i, LIB_FONTS = 3000;
+  var libFonts = [];
+  function fontDirName(n) {
+    var k = String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return /^(fonts?|γραμματοσειρες|schriften|polices)$/.test(k);
+  }
+  function inFontDir(p) {
+    if (p.indexOf(ROOT + "/Fonts/") === 0) return false;
+    var seg = p.slice(ROOT.length + 1).split("/");
+    seg.pop();
+    return seg.some(fontDirName);
+  }
+  function fontKey(n) { return String(n || "").replace(/^[A-Z]{6}\+/, "").replace(/\.[a-z0-9]+$/i, "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  function fontEntry(p, cloud) { return { path: p, key: fontKey(p.slice(p.lastIndexOf("/") + 1)), cloud: !!cloud, zip: /\.zip$/i.test(p) }; }
+  function libVault() {
+    try { var p = window.parent; if (p && p !== window && p.orosVault) return p.orosVault; } catch (e) { void e; }
+    return window.orosVault || null;
+  }
+  function libSkip(p) {
+    if (p !== ROOT && p.indexOf(ROOT + "/") !== 0) return true;
+    if (/\/\./.test(p.slice(ROOT.length))) return true;
+    return SKIP_DIRS.some(function (d) { return p === d || p.indexOf(d + "/") === 0; });
+  }
+  function libEntry(p, s, m, cloud) {
+    var i = p.lastIndexOf("/");
+    return { path: p, name: p.slice(i + 1).replace(PKG_RE, ""), dir: p.slice(0, i), s: Number(s) || 0, m: Number(m) || 0, cloud: !!cloud };
+  }
+  function diskLibrary(fresh) {
+    if (!fresh && libList && Date.now() - libAt < LIB_FRESH) return Promise.resolve(libList);
+    if (libRun) return libRun;
+    var fs = diskFs(), out = [], fonts = [], seen = Object.create(null), dirs = 0;
+    if (!fs) return Promise.resolve([]);
+    function walk(p, depth) {
+      if (depth > LIB_DEPTH || dirs >= LIB_DIRS || libSkip(p)) return Promise.resolve();
+      dirs++;
+      return lsOf(fs, p).then(function (en) {
+        var chain = Promise.resolve();
+        en.forEach(function (e) {
+          var q = p + "/" + e.name;
+          if (e.dir) { chain = chain.then(function () { return walk(q, depth + 1); }); return; }
+          if (FONT_FILE_RE.test(e.name)) { if (!seen[q] && fonts.length < LIB_FONTS && inFontDir(q)) { seen[q] = 1; fonts.push(fontEntry(q, false)); } return; }
+          if (!PKG_RE.test(e.name) || seen[q] || out.length >= LIB_MAX) return;
+          seen[q] = 1;
+          chain = chain.then(function () {
+            return Promise.resolve(typeof fs.stat === "function" ? fs.stat(q) : null).then(null, function () { return null; }).then(function (st) {
+              out.push(libEntry(q, st && st.size, st && st.mtime, false));
+            });
+          });
+        });
+        return chain;
+      });
+    }
+    libRun = walk(ROOT, 0).then(function () {
+      var V = libVault(), od = [];
+      return Promise.resolve(V && typeof V.odReady === "function" ? V.odReady() : null).then(null, function () {}).then(function () {
+        try { od = V && typeof V.remoteOnly === "function" ? V.remoteOnly(ROOT) || [] : []; } catch (e) { od = []; }
+        od.forEach(function (e) {
+          var p = e && typeof e.path === "string" ? e.path : "";
+          if (p && !seen[p] && FONT_FILE_RE.test(p) && !libSkip(p) && fonts.length < LIB_FONTS && inFontDir(p)) { seen[p] = 1; fonts.push(fontEntry(p, true)); return; }
+          if (!p || seen[p] || !PKG_RE.test(p) || libSkip(p) || out.length >= LIB_MAX) return;
+          seen[p] = 1;
+          out.push(libEntry(p, e.s, e.m, true));
+        });
+      });
+    }).then(function () {
+      out.sort(function (a, b) { return M.cmpStr(a.path, b.path); });
+      fonts.sort(function (a, b) { return M.cmpStr(a.path, b.path); });
+      libList = out; libFonts = fonts; libAt = Date.now(); libRun = null;
+      return out;
+    }, function () { libRun = null; return libList || []; });
+    return libRun;
+  }
+  // the Layout document made from a library file, if any
+  function libDocOf(path) {
+    return LY.data().docs.filter(function (d) { return d.setup && d.setup.ext && d.setup.ext.src === path && !M.needsNewer(d); })
+      .sort(function (a, b) { return M.maxM(b) - M.maxM(a); })[0] || null;
+  }
+  // e: an entry of diskLibrary. A file changed since its document was
+  // made asks first: open the document, or bring the file in again as
+  // a new document (the old one stays, nothing is overwritten).
+  var libOpening = false;
+  function openFromDisk(e) {
+    if (!e || typeof e.path !== "string" || libOpening) return Promise.resolve(false);
+    var have = libDocOf(e.path);
+    if (have) {
+      var was = Number(have.setup.ext.srcm) || 0;
+      if (!(e.m && was && e.m > was)) { LY.openDoc(have.id); return Promise.resolve(true); }
+      return new Promise(function (resolve) {
+        LY.openDialog(t("dlib.newerTitle"), function (body, close) {
+          body.appendChild(el("p", "hint", t("dlib.newer", { name: LY.docTitle(have) })));
+          var act = el("div", "dlg-actions");
+          var keep = el("button", "btn", t("dlib.openCopy")); keep.type = "button";
+          var again = el("button", "btn primary", t("dlib.bringNew")); again.type = "button";
+          act.appendChild(keep); act.appendChild(again);
+          body.appendChild(act);
+          keep.addEventListener("click", function () { close(); LY.openDoc(have.id); resolve(true); });
+          again.addEventListener("click", function () { close(); resolve(libImport(e)); });
+        }, true);
+      });
+    }
+    return libImport(e);
+  }
+  function libImport(e) {
+    libOpening = true;
+    LY.toast(e.cloud ? t("dlib.fetching") : t("dlib.opening"));
+    var before = LY.data().docs.length;
+    return Promise.resolve(LY.diskFile(e.path)).then(function (f) {
+      if (!f) { LY.toast(t("dlib.cant")); return false; }
+      libMark = { path: e.path, m: e.m || Date.now() };
+      return openFile(f).then(function () { return LY.data().docs.length > before; });
+    }).then(function (ok) { libMark = null; libOpening = false; return ok; }, function () { libMark = null; libOpening = false; LY.toast(t("dlib.cant")); return false; });
   }
 
   // ---------- Images ----------
@@ -1543,6 +1674,7 @@
     if (!RB || rebuilding) return Promise.resolve(null);
     if (pdf.size > REBUILD_MAX) { LY.toast(t("rb.bad")); return Promise.resolve(null); }
     rebuilding = true;
+    fontDirNote = null;
     var stop = false;
     LY.toast(t("rb.start", { n: sources.length }), t("btn.cancel"), function () { stop = true; });
     return pdf.arrayBuffer().then(function (buf) {
@@ -1553,6 +1685,7 @@
       rebuilding = false;
       if (res && res.cancelled) { LY.toast(t("rb.stopped")); return null; }
       if (!res) { LY.toast(t("rb.bad")); return null; }
+      if (fontDirNote && (fontDirNote.added.length || fontDirNote.ps.length)) res.report.fontDir = fontDirNote;
       LY.addDoc(res.doc);
       LY.toast(t("rb.done", { p: res.report.pages }));
       reportDlg(res.report, opts && opts.chat);
@@ -1576,8 +1709,82 @@
   // Font names from a PDF or another program's file → the same families
   // on the orOS disk or at Fontsource, loaded (LY-FONT); a family that
   // does not load is left out, so our fonts stand in for it.
+  // LY-FONTDIR (Chris 2026-12-11): a name that is not in the font
+  // library is first looked for in the font folders of the orOS disk
+  // (on this device or in the cloud only): a file whose name starts
+  // like the font is read, and when its family is the one asked for
+  // and it can be kept (TrueType outlines, embedding allowed: check()),
+  // it joins the library, as if the person had added it in Settings ›
+  // Fonts. A family found there with PostScript outlines only is noted
+  // (fontDirNote.ps): Layout's PDFs need its TrueType file.
+  var FD_PER_NAME = 8, FD_READS = 40, FD_ZIPS = 20, FD_ZIP_MAX = 100 * 1024 * 1024, fontDirNote = null;
+  var FONT_IN_ZIP = /\.(ttf|otf|ttc|otc|woff2?)$/i;
+  // the font files inside the font folders' zips, as entries with their
+  // bytes (path "<zip>!<name>"); a zip that cannot be read adds none
+  function zipFonts(zips) {
+    var Z = window.LY_IDML, out = [], chain = Promise.resolve();
+    if (!Z || typeof Z.unzipFiles !== "function") return Promise.resolve(out);
+    zips.slice(0, FD_ZIPS).forEach(function (z) {
+      chain = chain.then(function () { return LY.diskFile(z.path); }).then(function (blob) {
+        if (!blob || blob.size > FD_ZIP_MAX) return null;
+        return blob.arrayBuffer().then(function (buf) {
+          return Z.unzipFiles(buf, function (n) { return FONT_IN_ZIP.test(n) && !/(^|\/)(__MACOSX|\.)/.test(n); });
+        }).then(function (files) {
+          Object.keys(files).sort().forEach(function (n) {
+            out.push({ path: z.path + "!" + n, key: fontKey(n.slice(n.lastIndexOf("/") + 1)), data: files[n] });
+          });
+        });
+      }).then(null, function () { return null; });
+    });
+    return chain.then(function () { return out; });
+  }
+  function fontNear(a, b) {
+    var n = 0, m = Math.min(a.length, b.length);
+    while (n < m && a.charCodeAt(n) === b.charCodeAt(n)) n++;
+    return n >= 4 && n >= Math.min(m, 6);
+  }
+  function psName(nm) { return String(nm || "").replace(/^[A-Z]{6}\+/, ""); }
+  function fontsFromFolders(names, lib) {
+    var fams = F.families(lib || []), have = {};
+    fams.forEach(function (f) { have[F.squash(f.name)] = 1; });
+    var want = names.filter(function (nm) { var k = F.squash(nm); return k && !have[k]; });
+    if (!want.length || !diskFs()) return Promise.resolve(false);
+    // a fresh look: a font file put there a moment ago counts
+    return diskLibrary(true).then(function () {
+      var plain = libFonts.filter(function (f) { return !f.zip; });
+      return zipFonts(libFonts.filter(function (f) { return f.zip; })).then(function (inZips) { return plain.concat(inZips); });
+    }).then(function (files) {
+      var tried = {}, reads = 0, added = {}, ps = {}, chain = Promise.resolve();
+      want.forEach(function (nm) {
+        var key = fontKey(nm), k = F.squash(nm);
+        files.filter(function (f) { return fontNear(key, f.key); }).slice(0, FD_PER_NAME).forEach(function (f) {
+          if (tried[f.path] || reads >= FD_READS) return;
+          tried[f.path] = 1; reads++;
+          chain = chain.then(function () { return f.data ? new Blob([f.data]) : LY.diskFile(f.path); }).then(function (blob) {
+            if (!blob || blob.size > F.MAX * 2) return null;
+            return blob.arrayBuffer().then(F.unwoff).then(function (buf) {
+              if (!buf) return null;
+              if (/\.(ttc|otc)$/i.test(f.path)) buf = F.ttcFace(buf, psName(nm)) || F.ttcFace(buf, "");
+              if (!buf) return null;
+              var c = F.check(buf), fam = c.info && c.info.family;
+              if (!fam || F.squash(fam) !== k) return null;
+              if (!c.ok) { if (c.err === "outlines") ps[fam] = 1; return null; }
+              return F.importFile(new Blob([buf], { type: "font/ttf" })).then(function (r) { if (r && !r.err) added[r.family] = 1; });
+            });
+          }).then(null, function () { return null; });
+        });
+      });
+      return chain.then(function () {
+        Object.keys(added).forEach(function (a) { delete ps[a]; });
+        fontDirNote = { added: Object.keys(added), ps: Object.keys(ps) };
+        return fontDirNote.added.length > 0;
+      });
+    }, function () { return false; });
+  }
   function matchFonts(names) {
-    return F.library().then(function (lib) {
+    return F.library().then(function (lib0) {
+      return fontsFromFolders(names.slice(0, 60), lib0).then(function (more) { return more ? F.library() : lib0; }, function () { return lib0; });
+    }).then(function (lib) {
       var out = {}, chain = Promise.resolve();
       names.slice(0, 60).forEach(function (nm) {
         chain = chain.then(function () { return F.match(nm, lib, { offline: navigator.onLine === false }); }).then(function (e) { if (e) out[nm] = e; });
@@ -1614,6 +1821,8 @@
     var pct = c.lines ? Math.floor(c.inPlace / c.lines * 1000) / 10 : 100;
     var fmt = function (v) { return LY.BASE === "el" ? String(v).replace(".", ",") : String(v); };
     LY.openDialog(t("rb.title"), function (body, close) {
+      // LY-RBQ: the next rebuild in line may replace this report
+      if (body.parentNode && body.parentNode.classList) body.parentNode.classList.add("rb-rep");
       var p = function (txt, cls) { body.appendChild(el("p", cls || "", txt)); };
       p(t("rb.lines", { n: c.inPlace, t: c.lines, p: fmt(pct) }));
       p(t("rb.pics", { n: rep.pictures, o: rep.originals }));
@@ -1645,6 +1854,8 @@
       (rep.fonts || []).forEach(function (f) { if (f.as && f.like) twin[f.like.replace(/^[A-Z]{6}\+/, "").split(/[-,]/)[0] + " → " + f.as] = 1; else if (f.as) same[f.as] = 1; });
       if (Object.keys(same).length) p(t("rb.fontsSame", { f: Object.keys(same).join(", ") }), "hint");
       if (Object.keys(twin).length) p(t("rb.fontsTwin", { f: Object.keys(twin).join(", ") }), "hint");
+      if (rep.fontDir && rep.fontDir.added.length) p(t("rb.fontDir", { f: rep.fontDir.added.join(", ") }), "hint");
+      if (rep.fontDir && rep.fontDir.ps.length) p(t("rb.fontPs", { f: rep.fontDir.ps.join(", ") }), "hint");
       if (fonts.length) p(t("rb.fonts", { f: fonts.join(", ") }), "hint");
       if (rep.numberStart !== null && rep.numberStart !== 1) p(t("rb.numbers", { n: rep.numberStart }), "hint");
       if (rep.cut) p(t("pdf.cut", { n: rep.pages, t: rep.total }), "hint");
@@ -2237,7 +2448,7 @@
   }
 
   LY.io = {
-    picOut: picOut, fitSize: fitSize, mirror: mirror, relinkPick: relinkPick, ocrPicture: ocrPicture, exportPdf: exportPdf, canSendPdf: canSendPdf, exportProfile: exportProfile, exportEpub: exportEpub, epubOf: epubOf, script: script, saveEpub: saveEpub, previewEpub: previewEpub, checkEpubFile: checkEpubFile, pdfBlob: pdfBlob, pdfDoc: pdfDoc, tagBytes: tagBytes, freePdfPath: freePdfPath, diskFs: diskFs, saveOut: saveOut, PDF_DIR: PDF_DIR, saveBlob: saveBlob, fileName: fileName, exportImage: exportImage, svgOf: svgOf, svgSelection: svgSelection, exportPackage: exportPackage, bundleBytes: bundleBytes, assetIds: assetIds, fontFiles: fontFiles, importPackage: importPackage, houseFromFile: houseFromFile, importFolder: importFolder, portFolder: portFolder, compareDoc: compareDoc, openFile: openFile, importMany: importMany, importDisk: importDisk, packagesIn: packagesIn,
+    picOut: picOut, fitSize: fitSize, mirror: mirror, relinkPick: relinkPick, ocrPicture: ocrPicture, exportPdf: exportPdf, canSendPdf: canSendPdf, exportProfile: exportProfile, exportEpub: exportEpub, epubOf: epubOf, script: script, saveEpub: saveEpub, previewEpub: previewEpub, checkEpubFile: checkEpubFile, pdfBlob: pdfBlob, pdfDoc: pdfDoc, tagBytes: tagBytes, freePdfPath: freePdfPath, diskFs: diskFs, saveOut: saveOut, PDF_DIR: PDF_DIR, saveBlob: saveBlob, fileName: fileName, exportImage: exportImage, svgOf: svgOf, svgSelection: svgSelection, exportPackage: exportPackage, bundleBytes: bundleBytes, assetIds: assetIds, fontFiles: fontFiles, importPackage: importPackage, houseFromFile: houseFromFile, importFolder: importFolder, portFolder: portFolder, compareDoc: compareDoc, openFile: openFile, importMany: importMany, importDisk: importDisk, packagesIn: packagesIn, diskLibrary: diskLibrary, openFromDisk: openFromDisk, libDocOf: libDocOf,
     placeImage: placeImage, importText: importText, readDoc: readDoc, TEXT_ACCEPT: TEXT_ACCEPT, openSla: importSla, isPicture: isPicture, placeFromBlob: placeFromBlob, rebuildPdf: rebuildPdf, rebuild: rebuild,
     // for the data merge (mergeui.js)
     adjust: adjust, placePage: placePage, pageImage: pageImage, pageKind: pageKind, wrapProfile: wrapProfile, fillWrapProfiles: fillWrapProfiles, saveBlob: saveBlob, pickFile: pickFile, pickFiles: pickFiles, greyBlob: greyBlob, loadJsPDF: loadJsPDF, fileName: fileName
