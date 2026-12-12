@@ -3,6 +3,11 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.18.00
+- **Layout's home lists the books saved in your folders.** Every `.oroslayout` file in your folders, on this device or in orOS Drive (even when it is in the cloud only), shows on Layout's home screen grouped by project. One tap opens it; the next time, the same file opens the same document.
+- **Layout uses your own fonts from your font folders.** When a rebuilt PDF or an opened Scribus, InDesign or Affinity file names a font that is not among your fonts, Layout looks for it in any folder called `Fonts` or `Γραμματοσειρές`, also inside a `.zip` there, adds it to your fonts and uses it. The report says which fonts came from there.
+- **Rebuilds wait their turn.** Several PDFs sent to Layout at once are rebuilt one after another, and the documents another orOS window made are found too.
+
 ## Version 10.17.00
 - **The Assistant can count your Stock and bring in your shop's products.** With Stock allowed to change, ask it to add products or count what is on the shelf, or to bring your WooCommerce shop into Stock with the shop's quantities, the same way Claude does through orOS Gate. One card lists every product (all or none), the shop is only read, and you can undo it from the change history.
 
