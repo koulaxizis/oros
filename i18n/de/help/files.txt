@@ -220,6 +220,7 @@ Die Disk liegt in diesem Browser. Wenn die [orOS-Synchronisierung](help:t/sync) 
 - [[Enter]] öffnet den ausgewählten Ordner oder die ausgewählte Datei.
 - [[Space]] fügt die markierte Zeile zur Auswahl hinzu oder entfernt sie daraus.
 - [[Delete]] verschiebt die Auswahl nach einer Bestätigung in den Papierkorb. Im Papierkorb löscht es endgültig.
+- [[Ctrl+Z]] macht das letzte Umbenennen, Verschieben, Kopieren, den neuen Ordner oder das Verschieben in den Papierkorb rückgängig (auch `Rückgängig` in der Meldung); [[Ctrl+Y]] oder [[Ctrl+Shift+Z]] wiederholt es. Das gilt für die Aktionen dieser Sitzung. Nichts wird überschrieben: Hat sich ein Element geändert oder ist sein alter Platz inzwischen belegt, sagt Dateien das und lässt es. Eine rückgängig gemachte Kopie kommt in den Papierkorb.
 - [[Shift+Delete]] löscht die Auswahl nach einer Bestätigung endgültig.
 - [[Esc]] schließt die Vorschau oder verlässt den Auswahlmodus.
 

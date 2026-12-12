@@ -572,6 +572,44 @@
     return "";
   }
 
+  // L1 UNDO: Files' undo history for this session (memory only). An op
+  // is { k: "mv"|"trash"|"copy"|"mkdir", ... } as files.js records it;
+  // a new action clears what could be redone; at most UNDO_MAX kept.
+  var UNDO_MAX = 30;
+  function undoNew() { return { past: [], future: [] }; }
+  function undoPush(st, op) {
+    if (!st || !op) return st;
+    st.past.push(op);
+    if (st.past.length > UNDO_MAX) st.past.splice(0, st.past.length - UNDO_MAX);
+    st.future = [];
+    return st;
+  }
+  // The op to undo (moved to the redo list), or null.
+  function undoTake(st) {
+    var op = st && st.past.length ? st.past.pop() : null;
+    if (op) st.future.push(op);
+    return op;
+  }
+  function redoTake(st) {
+    var op = st && st.future.length ? st.future.pop() : null;
+    if (op) st.past.push(op);
+    return op;
+  }
+  // An undo that could not run goes back where it was taken from.
+  function undoPutBack(st, op, wasRedo) {
+    if (!st || !op) return st;
+    var from = wasRedo ? st.past : st.future, to = wasRedo ? st.future : st.past;
+    var i = from.lastIndexOf(op);
+    if (i !== -1) from.splice(i, 1);
+    to.push(op);
+    return st;
+  }
+  // The pairs to run backwards: [[to, from], ...] in reverse order, so a
+  // chain of moves (a→b, b→c) unwinds c→b before b→a.
+  function undoPairs(pairs) {
+    return (pairs || []).slice().reverse().map(function (pr) { return [pr[1], pr[0]]; });
+  }
+
   var api = {
     ROOT: ROOT, TRASH: TRASH, TRASH_DAYS: TRASH_DAYS, DAY: DAY,
     baseName: baseName, parentOf: parentOf, isTrashPath: isTrashPath, safePath: safePath,
@@ -589,7 +627,9 @@
     crc32: crc32, shouldStore: shouldStore, zipNameFor: zipNameFor, zipBuild: zipBuild,
     zipSafePath: zipSafePath, extractPlan: extractPlan,
     thumbKind: thumbKind, THUMB_MAX: THUMB_MAX,
-    crumbs: crumbs
+    crumbs: crumbs,
+    UNDO_MAX: UNDO_MAX, undoNew: undoNew, undoPush: undoPush, undoTake: undoTake, redoTake: redoTake,
+    undoPutBack: undoPutBack, undoPairs: undoPairs
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosFilesCore = api;

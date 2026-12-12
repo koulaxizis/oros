@@ -220,6 +220,7 @@ The disk lives in this browser. When [orOS sync](help:t/sync) is connected and u
 - [[Enter]] opens the selected folder or file.
 - [[Space]] adds or removes the focused row from the selection.
 - [[Delete]] moves the selection to the Trash, after you confirm. Inside the Trash it deletes forever.
+- [[Ctrl+Z]] undoes the last rename, move, copy, new folder or move to the Trash (also `Undo` on the message); [[Ctrl+Y]] or [[Ctrl+Shift+Z]] does it again. This works for the actions of this session. Nothing is overwritten: if an item changed or its old place is taken meanwhile, Files says so and leaves it. An undone copy goes to the Trash.
 - [[Shift+Delete]] deletes the selection forever, after you confirm.
 - [[Esc]] closes the preview, or leaves Select mode.
 

@@ -133,6 +133,13 @@
       "toast.createdFolder": "Folder created",
       "toast.createdFile":   "File created",
       "toast.renamed":       "Renamed",
+      "undo.done":           "Undone",
+      "undo.redone":         "Redone",
+      "undo.none":           "Nothing to undo",
+      "redo.none":           "Nothing to redo",
+      "undo.blocked":        "Can't undo: \"{name}\" has changed or its place is taken",
+      "redo.blocked":        "Can't redo: \"{name}\" has changed or its place is taken",
+      "undo.partial":        "Partly undone: \"{name}\" could not go back",
       "toast.deleted":       "Deleted",
       "toast.deletedMulti":  "{n} items deleted",
       "toast.movedMulti":    "{n} items moved",
@@ -437,6 +444,13 @@
       "toast.createdFolder": "Ο φάκελος δημιουργήθηκε",
       "toast.createdFile":   "Το αρχείο δημιουργήθηκε",
       "toast.renamed":       "Έγινε μετονομασία",
+      "undo.done":           "Αναιρέθηκε",
+      "undo.redone":         "Έγινε ξανά",
+      "undo.none":           "Δεν υπάρχει κάτι για αναίρεση",
+      "redo.none":           "Δεν υπάρχει κάτι για επανάληψη",
+      "undo.blocked":        "Δεν γίνεται αναίρεση: το «{name}» άλλαξε ή η θέση του είναι πιασμένη",
+      "redo.blocked":        "Δεν γίνεται επανάληψη: το «{name}» άλλαξε ή η θέση του είναι πιασμένη",
+      "undo.partial":        "Αναιρέθηκε εν μέρει: το «{name}» δεν μπόρεσε να γυρίσει",
       "toast.deleted":       "Διαγράφηκε",
       "toast.deletedMulti":  "Διαγράφηκαν {n} στοιχεία",
       "toast.movedMulti":    "Μετακινήθηκαν {n} στοιχεία",
@@ -2718,7 +2732,7 @@
       var dir = dialogDir;
       if (DIALOG_MODE === "folder") {
         op = FS().mkdir(join(dir, name)).then(function () {
-          transientNote(t("toast.createdFolder"));
+          undoNote(t("toast.createdFolder"), { k: "mkdir", path: join(dir, name) });
         });
       } else if (DIALOG_MODE === "file") {
         op = FS().writeText(join(dir, name), "").then(function () {
@@ -2732,7 +2746,7 @@
           recentsMove(prim.path, join(dir, name));
           recentsTouch(join(dir, name));
           favCarry(prim.path, join(dir, name));
-          transientNote(t("toast.renamed"));
+          undoNote(t("toast.renamed"), { k: "mv", pairs: [[prim.path, join(dir, name)]] });
         });
       }
       if (!op) { $("dlg-name").close(); return; }
@@ -2799,10 +2813,12 @@
   // orosFS.rm still delete at once — this is the Files app's bin).
   function performDelete(paths) {
     if (!paths || !paths.length) return Promise.resolve();
-    var ok = 0, fail = 0, chain = Promise.resolve();
+    var ok = 0, fail = 0, chain = Promise.resolve(), binned = [];
     paths.forEach(function (p) {
       chain = chain.then(function () {
-        return dropBoth(p, moveToTrash).then(function () {
+        return dropBoth(p, function (x) {
+          return moveToTrash(x).then(function (id) { binned.push({ path: x, id: id }); });
+        }).then(function () {
           dropExpandedPrefix(p);
           favDropPath(p);
           ok++;
@@ -2812,7 +2828,9 @@
     return chain.then(function () {
       if (ok > 0 && anyInDrive(paths)) drv().syncSoon("drive-delete");
       if (!fail) {
-        transientNote(ok === 1 ? t("trash.moved") : tfmt("trash.movedMulti", { n: ok }));
+        var msg = ok === 1 ? t("trash.moved") : tfmt("trash.movedMulti", { n: ok });
+        if (binned.length) undoNote(msg, { k: "trash", items: binned });
+        else transientNote(msg);
       } else {
         transientNote(t("toast.opFail"));
       }
@@ -3035,7 +3053,7 @@
     }
     dstListChain(dst).then(function (dstNames) {
       var chain = Promise.resolve();
-      var moved = 0, skipped = 0;
+      var moved = 0, skipped = 0, pairs = [];
       moves.forEach(function (p) {
         chain = chain.then(function () {
           var name = baseName(p);
@@ -3051,6 +3069,7 @@
             renameExpandedPrefix(p, join(dst, name));
             recentsMove(p, join(dst, name));
             favCarry(p, join(dst, name));
+            pairs.push([p, join(dst, name)]);
             moved++;
             dstNames.push(name);
           }).catch(function () { skipped++; });
@@ -3058,9 +3077,9 @@
       });
       return chain.then(function () {
         if (moved) {
-          transientNote(moved === 1
+          undoNote(moved === 1
             ? tfmt("toast.movedSingle", { dst: dst === ROOT ? t("tree.root") : baseName(dst) })
-            : tfmt("toast.movedMulti", { n: moved }));
+            : tfmt("toast.movedMulti", { n: moved }), { k: "mv", pairs: pairs });
         }
         if (skipped) transientNote(tfmt("toast.skippedDupes", { n: skipped }));
         if (moved > 0) markDirty();
@@ -3090,20 +3109,20 @@
 
     dstListChain(dst).then(function (dstNames) {
       var chain = Promise.resolve();
-      var copied = 0, skipped = 0;
+      var copied = 0, skipped = 0, pairs = [];
       paths.forEach(function (p) {
         chain = chain.then(function () {
           var name = uniqueName(baseName(p), dstNames);
           return copyEntry(p, join(dst, name)).then(function (ok) {
-            if (ok) { copied++; dstNames.push(name); }
+            if (ok) { copied++; dstNames.push(name); pairs.push([p, join(dst, name)]); }
           }).catch(function () { skipped++; });
         });
       });
       return chain.then(function () {
         if (copied) {
-          transientNote(copied === 1
+          undoNote(copied === 1
             ? tfmt("toast.copiedSingle", { dst: dst === ROOT ? t("tree.root") : baseName(dst) })
-            : tfmt("toast.copiedMulti", { n: copied }));
+            : tfmt("toast.copiedMulti", { n: copied }), { k: "copy", pairs: pairs });
         }
         if (skipped) transientNote(tfmt("toast.skippedDupes", { n: skipped }));
         if (copied > 0) { forceStorageRecalc(); markDirty(); }
@@ -3733,6 +3752,135 @@
       transientNote(t("gi.undone"));
     });
   }
+
+  // ---------- L1 Undo / Redo ----------
+  // Rename, move, copy, new folder and moving to the Trash can be undone
+  // (Ctrl+Z, or Undo on the message) and done again (Ctrl+Y or
+  // Ctrl+Shift+Z) for this session. Every step checks first that the
+  // item is still where the action left it and that its old place is
+  // free; nothing is ever overwritten. A copy is undone into the Trash.
+  var undoSt = CORE.undoNew(), undoBusy = false;
+  function undoNote(text, op) {
+    CORE.undoPush(undoSt, op);
+    undoToast(text, function () {
+      // The message's Undo is for its own action only.
+      if (undoSt.past[undoSt.past.length - 1] === op) doUndo(false);
+      else transientNote(t("undo.none"));
+    });
+  }
+  function there(p) { return FS().stat(p).then(function (st) { return st || true; }, function () { return null; }); }
+  function parentReady(p) {
+    var d = parentOf(p);
+    return d === ROOT ? Promise.resolve() : there(d).then(function (st) { return st ? null : FS().mkdir(d); });
+  }
+  // Move from → to with everything Files keeps by path.
+  function relocate(from, to, isDir) {
+    return parentReady(to).then(function () { return FS().mv(from, to); }).then(function () {
+      if (isDir) renameExpandedPrefix(from, to);
+      recentsMove(from, to);
+      favCarry(from, to);
+    });
+  }
+  // Runs pairs [from, to]: each only when from is there and to is free.
+  function runPairs(pairs, step) {
+    var r = { done: 0, bad: null }, chain = Promise.resolve();
+    pairs.forEach(function (pr) {
+      chain = chain.then(function () {
+        return Promise.all([there(pr[0]), there(pr[1])]).then(function (st) {
+          if (!st[0] || st[1]) { r.bad = r.bad || baseName(pr[0]); return null; }
+          return step(pr, st[0]).then(function () { r.done++; }, function () { r.bad = r.bad || baseName(pr[0]); });
+        });
+      });
+    });
+    return chain.then(function () { return r; });
+  }
+  function runUndo(op, redo) {
+    if (op.k === "mv") {
+      return runPairs(redo ? op.pairs : CORE.undoPairs(op.pairs), function (pr, st) { return relocate(pr[0], pr[1], !!st.dir); });
+    }
+    if (op.k === "trash") {
+      if (redo) {
+        var r = { done: 0, bad: null }, chain = Promise.resolve();
+        op.items.forEach(function (it) {
+          chain = chain.then(function () {
+            return there(it.path).then(function (st) {
+              if (!st) { r.bad = r.bad || baseName(it.path); return null; }
+              return dropBoth(it.path, function (x) {
+                return moveToTrash(x).then(function (id) { it.id = id; });
+              }).then(function () { dropExpandedPrefix(it.path); favDropPath(it.path); r.done++; },
+                      function () { r.bad = r.bad || baseName(it.path); });
+            });
+          });
+        });
+        return chain.then(function () { if (r.done && anyInDrive(op.items.map(function (it) { return it.path; }))) drv().syncSoon("drive-delete"); return r; });
+      }
+      var back = op.items.slice().reverse().map(function (it) { return [CORE.trashItemDir(it.id) + "/" + baseName(it.path), it.path, it.id]; });
+      return runPairs(back, function (pr, st) {
+        return relocate(pr[0], pr[1], !!st.dir).then(function () { return trashDiscard(pr[2]); });
+      });
+    }
+    if (op.k === "copy") {
+      if (redo) return runPairs(op.pairs, function (pr) { return copyEntry(pr[0], pr[1]); });
+      var gone = op.pairs.slice().reverse().map(function (pr) { return [pr[1], null]; });
+      var rc = { done: 0, bad: null }, chain2 = Promise.resolve();
+      gone.forEach(function (g) {
+        chain2 = chain2.then(function () {
+          return there(g[0]).then(function (st) {
+            if (!st) { rc.bad = rc.bad || baseName(g[0]); return null; }
+            return moveToTrash(g[0]).then(function () { favDropPath(g[0]); rc.done++; }, function () { rc.bad = rc.bad || baseName(g[0]); });
+          });
+        });
+      });
+      return chain2.then(function () { return rc; });
+    }
+    if (op.k === "mkdir") {
+      if (redo) return there(op.path).then(function (st) {
+        if (st) return { done: 0, bad: baseName(op.path) };
+        return FS().mkdir(op.path).then(function () { return { done: 1, bad: null }; });
+      });
+      return FS().ls(op.path).then(function (list) {
+        if (list && list.length) return { done: 0, bad: baseName(op.path) };   // something went in since: it stays
+        return FS().rm(op.path).then(function () { return { done: 1, bad: null }; });
+      }, function () { return { done: 0, bad: baseName(op.path) }; });
+    }
+    return Promise.resolve({ done: 0, bad: "" });
+  }
+  function doUndo(redo) {
+    if (undoBusy || view === "trash") return;
+    var op = redo ? CORE.redoTake(undoSt) : CORE.undoTake(undoSt);
+    if (!op) { transientNote(t(redo ? "redo.none" : "undo.none")); return; }
+    undoBusy = true;
+    runUndo(op, redo).then(function (r) {
+      if (!r.done) {
+        CORE.undoPutBack(undoSt, op, redo);
+        transientNote(tfmt(redo ? "redo.blocked" : "undo.blocked", { name: r.bad || "" }));
+      } else if (r.bad) {
+        transientNote(tfmt("undo.partial", { name: r.bad }));
+      } else {
+        transientNote(t(redo ? "undo.redone" : "undo.done"));
+      }
+      if (r.done) { forceStorageRecalc(); markDirty(); }
+    }, function () {
+      transientNote(t("toast.opFail"));
+    }).then(function () {
+      undoBusy = false;
+      clearSelection();
+      refresh();
+    });
+  }
+  function typingIn(el) {
+    if (!el) return false;
+    var tag = (el.tagName || "").toLowerCase();
+    return tag === "input" || tag === "textarea" || tag === "select" || !!el.isContentEditable;
+  }
+  document.addEventListener("keydown", function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    var k = (e.key || "").toLowerCase();
+    if (k !== "z" && k !== "y") return;
+    if (typingIn(e.target) || typingIn(document.activeElement) || pvOverlay || document.querySelector("dialog[open]")) return;
+    e.preventDefault();
+    doUndo(k === "y" || e.shiftKey);
+  });
 
   // A toast with one action (the shell's, or this page's own).
   function undoToast(text, fn) {
@@ -5797,7 +5945,7 @@
       }).then(function (r) {
         expCommit(CORE.expMove(exps, path, CORE.trashItemDir(id) + "/" + baseName(path), Date.now()));   // it still deletes itself in the Trash
         tagsCarry(path, CORE.trashItemDir(id) + "/" + baseName(path));                                    // and keeps its tags for a restore
-        return r;
+        return id;
       }).catch(function (e) {
         return fs.rm(CORE.trashMetaPath(id)).catch(function () {}).then(function () { throw e; });
       });
