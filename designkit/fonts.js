@@ -38,6 +38,8 @@
 // glyph outlines as path commands, for text to outlines.
 // 1.7.0 (LY-PORT-F) adds twins(): match() falls back to the free font
 // with the same widths (Calibri → Carlito, Arial → Liberation Sans…).
+// 1.8.0 (LY-FONTDIR2): info() also gives ps, the PostScript name (name
+// ID 6), the name a PDF calls the font by.
 // Exposes orosDK.fonts (browser) or module.exports (Node: the pure
 // parts).
 // ============================================================
@@ -112,7 +114,7 @@
   // What a TTF says about itself: { family, sub, b, i, fb, fsType,
   // glyf } (family / sub: the typographic names, else the legacy ones).
   function info(buf) {
-    var dv = new DataView(buf), tb = tables(dv), names = nameStrings(dv, tb, [1, 2, 16, 17]);
+    var dv = new DataView(buf), tb = tables(dv), names = nameStrings(dv, tb, [1, 2, 6, 16, 17]);
     Object.keys(names).forEach(function (k) { names[k].s = names[k].s.replace(/[\u0000-\u001F]/g, "").trim(); });
     var fam = (names[16] || names[1] || {}).s || "", sub = (names[17] || names[2] || {}).s || "";
     var b = 0, i = 0, fsType = 0, fb = "serif";
@@ -129,7 +131,7 @@
     }
     if (/sans/i.test(fam)) fb = "sans";
     if (/mono|code|courier/i.test(fam)) fb = "mono";
-    return { family: fam.slice(0, 60), sub: sub.slice(0, 40), b: b, i: i, fb: fb, fsType: fsType, glyf: !!tb.glyf };
+    return { family: fam.slice(0, 60), sub: sub.slice(0, 40), b: b, i: i, fb: fb, fsType: fsType, glyf: !!tb.glyf, ps: ((names[6] || {}).s || "").slice(0, 80) };
   }
 
   // A WOFF (1.0) file → the TTF it packs (zlib through

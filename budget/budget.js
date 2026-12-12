@@ -182,7 +182,7 @@
       "xf.twin": "The same money on the other account", "xf.noTwin": "None (not in Budget)",
       "xf.convDone": "The entry is now a transfer", "xf.convDone2": "The two entries are now one transfer",
       "err.same": "Pick two different accounts", "flt.xfer": "Transfers only", "flt.accs": "Accounts", "flt.noAcc": "Without an account",
-      "na.gone": "{n} duplicates removed", "na.moved": "{n} entries moved to an account", "na.joined": "{n} bank lines joined with shop records",
+      "na.gone": "{n} duplicates removed", "na.moved": "{n} entries moved to an account", "na.joined": "{n} bank lines joined with shop records", "ce.joined": "{n} card purchases read twice joined with the account's lines",
       "xf.aria": "Transfer {a} from {f} to {t}, {d}", "col.acc": "Account",
       "exp.sheet": "Open in Spreadsheet", "exp.sheetCap": "Only the first {n} entries fit in one sheet",
       "menu.bank": "Import bank statement", "menu.banks": "Banks (automatic)", "menu.rules": "Rules", "menu.areas": "Areas",
@@ -345,7 +345,7 @@
       "xf.twin": "Τα ίδια χρήματα στον άλλο λογαριασμό", "xf.noTwin": "Καμία (δεν είναι στο Budget)",
       "xf.convDone": "Η εγγραφή έγινε μεταφορά", "xf.convDone2": "Οι δύο εγγραφές έγιναν μία μεταφορά",
       "err.same": "Διάλεξε δύο διαφορετικούς λογαριασμούς", "flt.xfer": "Μόνο μεταφορές", "flt.accs": "Λογαριασμοί", "flt.noAcc": "Χωρίς λογαριασμό",
-      "na.gone": "Σβήστηκαν {n} διπλές", "na.moved": "{n} κινήσεις μπήκαν σε λογαριασμό", "na.joined": "{n} γραμμές τράπεζας ενώθηκαν με εγγραφές καταστήματος",
+      "na.gone": "Σβήστηκαν {n} διπλές", "na.moved": "{n} κινήσεις μπήκαν σε λογαριασμό", "na.joined": "{n} γραμμές τράπεζας ενώθηκαν με εγγραφές καταστήματος", "ce.joined": "{n} αγορές με κάρτα που διαβάστηκαν δύο φορές ενώθηκαν με τις γραμμές του λογαριασμού",
       "xf.aria": "Μεταφορά {a} από {f} προς {t}, {d}", "col.acc": "Λογαριασμός",
       "exp.sheet": "Άνοιγμα στα Λογιστικά φύλλα", "exp.sheetCap": "Χωρούν μόνο οι πρώτες {n} κινήσεις σε ένα φύλλο",
       "menu.bank": "Εισαγωγή κίνησης λογαριασμού", "menu.banks": "Τράπεζες (αυτόματα)", "menu.rules": "Κανόνες", "menu.areas": "Τομείς",
@@ -3145,6 +3145,65 @@
     });
     return gone.length;
   }
+  // CARD-ECHO (10.15.00, Chris 2026-12-11 card «Συγχώνευση στο orOS»):
+  // a card purchase read twice into one account (the card feed, then the
+  // account's echo of it; bank.js cardPairs). The account line stays
+  // (its id, day and bank text) and takes what the card line had that
+  // it lacks or the person gave it (category, area, a note that is not
+  // the bank's text, receipts, CRM partner); mg = the card line's id,
+  // mf = the card feed. The card line goes (tombstoned, never read
+  // again). Undo puts both back and keeps them apart (nj on the account
+  // line). One write, one Undo; nothing when there are no pairs.
+  var CE_KEEP = ["c", "dm", "rc", "crm"];
+  function cardFeeds() {
+    var K = window.OrosBudgetBankApi, out = {};
+    (data.bnk || []).forEach(function (r) { if (r && r.id && K && typeof K.isCard === "function" && K.isCard(r)) out[r.id] = 1; });
+    data.tx.forEach(function (x) { if (x && x.mg && typeof x.mf === "string") out[x.mf] = 1; });
+    return out;
+  }
+  function joinCards() {
+    var B = window.OrosBudgetBank;
+    if (!B || !B.cardPairs) return 0;
+    var ids = data.acc.map(function (a) { return a.id; });
+    var live = data.tx.filter(function (x) { return !x.nj; });
+    var pairs = B.cardPairs(live, ids, cardFeeds());
+    if (!pairs.length) return 0;
+    var gone = [], was = [];
+    pairs.forEach(function (p) {
+      var c = findIn(data.tx, p.card.id), y = findIn(data.tx, p.acct.id);
+      if (!c || !y || c.ac !== y.ac || c.a !== y.a || c.k !== y.k) return;
+      was.push(JSON.parse(JSON.stringify(y)));
+      CE_KEEP.forEach(function (f) { if (c[f] && (f === "c" || f === "dm" || !y[f])) y[f] = c[f]; });
+      if (c.n && c.n !== (c.ot || "") && c.n !== y.n) y.n = c.n;
+      y.mg = c.id;
+      if (c.bf) y.mf = c.bf;
+      y.m = stamp(y.m);
+      gone.push(JSON.parse(JSON.stringify(c)));
+      data.tx = data.tx.filter(function (z) { return z.id !== c.id; });
+      tombstone("tx", c.id);
+    });
+    if (!gone.length) return 0;
+    commit();
+    if (!document.querySelector("dialog[open]")) renderAll();
+    undoToast(t("ce.joined", { n: gone.length }), function () {
+      gone.forEach(function (c) {
+        untomb("tx", c.id);
+        c.m = stamp(Math.max(c.m, data.tombs["tx:" + c.id] || 0));
+        if (!findIn(data.tx, c.id)) data.tx.push(c);
+      });
+      was.forEach(function (w) {
+        var y = findIn(data.tx, w.id);
+        if (!y) return;
+        Object.keys(y).forEach(function (k) { if (k !== "m" && !(k in w)) delete y[k]; });
+        Object.keys(w).forEach(function (k) { if (k !== "m") y[k] = w[k]; });
+        y.nj = 1;
+        y.m = stamp(y.m);
+      });
+      commit();
+      if (!document.querySelector("dialog[open]")) renderAll();
+    });
+    return gone.length;
+  }
   function initPay() {
     if (!PAY) return;
     PAY.init({
@@ -3829,7 +3888,7 @@
       showDialog: function (dlg) { document.body.appendChild(dlg); dlg.showModal(); },
       accSelect: accSelect, data: function () { return data; }, cur: cur, dateShort: dateShort,
       pickFile: pickFile, showToast: showToast, addEntries: addEntries, renderAll: renderAll,
-      newId: newId, saveBnk: saveBnk, patchBnk: patchBnk, dropBnk: dropBnk, saveTimes: saveBankTimes,
+      newId: newId, saveBnk: saveBnk, patchBnk: patchBnk, dropBnk: dropBnk, saveTimes: saveBankTimes, joinCards: joinCards,
       accBalAt: accBalAt, accCur: accCurOf, correct: correctBal, money: money,
       parseAmount: parseAmount, centsToInput: function (c) { return centsToInput(c, LANG); }
     });
@@ -6105,6 +6164,7 @@
     materialize(true);
     linkSources();
     renderAll();
+    joinCards();      // CARD-ECHO: card lines read twice before this version
     if (SHOP) SHOP.auto();
     if (usesFx()) refreshFx(false);
     takeStagedNew();

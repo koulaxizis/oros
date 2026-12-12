@@ -265,7 +265,7 @@
             K.uniqueFits(its);
             // a PayPal reading is a PayPal file: its bank twins ("PAYPAL *…") are found
             var plan = B.plan(its, { tx: tx, tombs: D.tombs, ac: row.ac, cur: A.cur(), rules: D.rule, xfer: D.xfer, pp: pp, areas: D.area, plArea: (D.set && D.set.pld) || "" });
-            B.entries(plan, row.ac, pp).forEach(function (x) {
+            B.entries(plan, row.ac, pp, row.id).forEach(function (x) {
               if (seenIds[x.id]) return;
               seenIds[x.id] = 1;
               add.push(x);
@@ -313,6 +313,8 @@
       Object.keys(pat).forEach(function (id) { A.patchBnk(id, pat[id]); });
       if (add.length || Object.keys(adopt).length) A.addEntries(add, t("got", { n: add.length }), adopt);
       else if (!auto && !Object.keys(errs).length) A.showToast(t("gotNone"));
+      // CARD-ECHO: a card purchase the account's feed brought again
+      if (add.length && typeof A.joinCards === "function") A.joinCards();
       A.renderAll();
       return { n: add.length, errs: errs };
     }, function (e) { busy = false; throw e; });
