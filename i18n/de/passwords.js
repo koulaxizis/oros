@@ -614,5 +614,11 @@ orosPack("de", "passwords", {
  "ph.bad": "Dieses Foto ließ sich nicht öffnen.",
  "ph.readFail": "Dieses Bild ließ sich nicht lesen.",
  "ph.writeFail": "Die Fotos konnten nicht in Dateien gespeichert werden, daher wurde nichts gespeichert.",
- "ph.show": "Fotos ({n})"
+ "ph.show": "Fotos ({n})",
+ "nf.read": "Karte per NFC lesen",
+ "nf.done": "Kartennummer und Ablaufdatum gelesen. Den Sicherheitscode trägst du selbst ein: Er steht nie auf dem Chip.",
+ "nf.off": "NFC ist aus. Schalte es in den Android-Einstellungen ein und versuche es erneut.",
+ "nf.timeout": "Es wurde keine Karte gelesen. Versuche es erneut und halte die Karte ruhig an die Rückseite des Handys.",
+ "nf.unread": "Diese Karte ließ sich nicht lesen. Manche Karten geben ihre Nummer nicht per NFC heraus: Tippe sie ein.",
+ "nf.unavailable": "Zum Lesen einer Karte brauchst du die orOS-App oder orOS Passwords auf einem Android-Handy mit NFC."
 });

@@ -82,4 +82,10 @@
     <string name="rec_stop">Τέλος</string>
     <string name="rec_saved">Η εγγραφή οθόνης αποθηκεύτηκε</string>
     <string name="rec_saved_text">Στις Ταινίες › orOS. Πάτα για να τη δεις.</string>
+    <string name="nfc_title">Ανάγνωση κάρτας</string>
+    <string name="nfc_hold">Κράτησε την κάρτα ίσια στην πίσω πλευρά του κινητού και άφησέ την εκεί. Διαβάζονται μόνο ο αριθμός και η λήξη της· δεν γίνεται καμία πληρωμή.</string>
+    <string name="nfc_reading">Διαβάζω… κράτα την κάρτα ακίνητη.</string>
+    <string name="nfc_again">Η κάρτα δεν διαβάστηκε. Κράτησέ την ακίνητη λίγο ακόμα ή δοκίμασε άλλο σημείο.</string>
+    <string name="nfc_not_card">Αυτή δεν είναι κάρτα πληρωμής.</string>
+    <string name="nfc_cancel">Άκυρο</string>
 </resources>

@@ -372,6 +372,12 @@
       "mrz.offline": "The recognition engine could not be downloaded. Connect to the internet once and try again.",
       "mrz.found": "Details read and checked. Look them over, then save.",
       "mrz.partial": "Details read, but some did not pass their check: those were left out. Look them over, then save.",
+      "nf.read": "Read the card with NFC",
+      "nf.done": "Card number and expiry read. Add the security code yourself: it is never on the chip.",
+      "nf.off": "NFC is off. Turn it on in Android's settings, then try again.",
+      "nf.timeout": "No card was read. Try again and hold the card flat on the back of the phone.",
+      "nf.unread": "This card could not be read. Some cards do not share their number over NFC: type it instead.",
+      "nf.unavailable": "Reading a card needs the orOS app or orOS Passwords on an Android phone with NFC.",
       "yes": "Yes",
       "doc.first": "First name",
       "doc.last": "Last name",
@@ -772,6 +778,12 @@
       "mrz.offline": "Η μηχανή αναγνώρισης δεν κατέβηκε. Συνδέσου μία φορά στο διαδίκτυο και δοκίμασε ξανά.",
       "mrz.found": "Τα στοιχεία διαβάστηκαν και ελέγχθηκαν. Δες τα και αποθήκευσε.",
       "mrz.partial": "Τα στοιχεία διαβάστηκαν, αλλά κάποια δεν πέρασαν τον έλεγχο και έμειναν έξω. Δες τα και αποθήκευσε.",
+      "nf.read": "Ανάγνωση κάρτας με NFC",
+      "nf.done": "Ο αριθμός και η λήξη διαβάστηκαν. Τον κωδικό ασφαλείας (CVV) γράψ' τον εσύ: δεν υπάρχει ποτέ στο τσιπ.",
+      "nf.off": "Το NFC είναι κλειστό. Άνοιξέ το στις ρυθμίσεις του Android και δοκίμασε ξανά.",
+      "nf.timeout": "Δεν διαβάστηκε κάρτα. Δοκίμασε ξανά και κράτα την κάρτα ακίνητη στην πλάτη του κινητού.",
+      "nf.unread": "Αυτή η κάρτα δεν διαβάστηκε. Κάποιες κάρτες δεν δίνουν τον αριθμό τους μέσω NFC: γράψ' τον με το χέρι.",
+      "nf.unavailable": "Η ανάγνωση κάρτας θέλει την εφαρμογή orOS ή το orOS Passwords σε κινητό Android με NFC.",
       "yes": "Ναι",
       "doc.first": "Όνομα",
       "doc.last": "Επώνυμο",
@@ -2345,6 +2357,29 @@
         });
       }));
       card.appendChild(mrzRow);
+    }
+    if (kind === "card" && phone() && phone().nfc && phone().nfc() && phone().nfc() !== "none") {
+      // PW-K6: the number and expiry read from the card's chip in the
+      // Android app (never the CVV: it is not on the chip)
+      var nfcRow = el("div", "pv-row");
+      nfcRow.appendChild(btn(t("nf.read"), "act", function () {
+        var p = phone();
+        if (!p || !p.nfcRead) { toast(t("nf.unavailable")); return; }
+        p.nfcRead().then(function (c) {
+          inputs.num.value = c.num;
+          if (c.exp) inputs.exp.value = c.exp;
+          if (c.name && !inputs.holder.value) inputs.holder.value = c.name;
+          if (!title.value) title.value = PK.BRAND_NAME[PK.brand(c.num)] || t("k.card");
+          dirty = true;
+          toast(t("nf.done"));
+          ["num", "exp"].forEach(function (k) { inputs[k].dispatchEvent(new Event("input")); });
+        }, function (err) {
+          var code = String(err && err.message || "").replace(/^nfc-/, "");
+          if (code === "cancel") return;
+          toast(t(code === "off" ? "nf.off" : code === "timeout" ? "nf.timeout" : code === "unavailable" ? "nf.unavailable" : "nf.unread"));
+        });
+      }));
+      card.appendChild(nfcRow);
     }
     if (kind === "ssh") {
       var genRow = el("div", "pv-row"), genMsg = el("p", "hint"); genMsg.hidden = true;

@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.nfc.NfcAdapter;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -56,6 +57,10 @@ import java.util.concurrent.Executors;
  * ({t:"clip"}, Clip), marked sensitive and cleared after 30 s by the
  * app itself; state and af-state carry clip:true. Also in orOS
  * Passwords. The text is never logged.
+ * v15 (PW-K6): Passwords reads a contactless card's number and expiry
+ * ({t:"nfc", op:"want", n} then a tap opens NfcActivity, which answers
+ * {t:"nfc", op:"card"|"fail", n, …}); state and af-state carry
+ * nfc: ok | off | none. Also in orOS Passwords. Never logged.
  */
 public class PhoneBridge {
     private static final String TAG = "orOS/PhoneBridge";
@@ -325,7 +330,7 @@ public class PhoneBridge {
     /** orOS Passwords (the single app): fingerprint unlock (PW-BIO) and
      *  autofill (PW-AF2/3) only, nothing of Contacts, Calendar… */
     static boolean soloTakes(String t, JSONObject m) {
-        if ("pw-bio".equals(t) || "af-keys".equals(t) || "af-index".equals(t) || "af-state".equals(t) || "clip".equals(t)) return true;
+        if ("pw-bio".equals(t) || "af-keys".equals(t) || "af-index".equals(t) || "af-state".equals(t) || "clip".equals(t) || "nfc".equals(t)) return true;
         if ("clear".equals(t)) return "af".equals(m.optString("what"));
         if ("applied".equals(t)) return "af-save".equals(m.optString("what"));
         return false;
@@ -378,9 +383,21 @@ public class PhoneBridge {
             o.put("af", afState());
             o.put("pkg", app.getPackageName());
             o.put("clip", true);   // v14 (PW-CLIP)
+            o.put("nfc", nfcState(app));   // v15 (PW-K6)
         } catch (JSONException ignored) {
         }
         return o;
+    }
+
+    /** v15 (PW-K6): can this phone read a card? ok | off (NFC turned off) | none. */
+    static String nfcState(Context c) {
+        if (!BIO) return "none";
+        try {
+            NfcAdapter a = NfcAdapter.getDefaultAdapter(c);
+            return a == null ? "none" : a.isEnabled() ? "ok" : "off";
+        } catch (RuntimeException e) {
+            return "none";
+        }
     }
 
     /** PW-BIO: BioActivity's answer (and the new state) to the page. */
@@ -432,6 +449,7 @@ public class PhoneBridge {
             o.put("app", BuildConfig.VERSION_NAME);
             o.put("af", afState());
             o.put("clip", true);   // v14 (PW-CLIP): secrets copy through the app
+            o.put("nfc", nfcState(app));   // v15 (PW-K6): card reading
         } catch (JSONException ignored) {
         }
         return o;
@@ -627,6 +645,15 @@ public class PhoneBridge {
                 case "af-state":
                     send(afStateMsg());
                     return;
+                case "nfc": {
+                    // v15 (PW-K6): the page announces the tap that opens NfcActivity
+                    if (!BIO) return;
+                    if ("want".equals(m.optString("op"))) {
+                        NfcActivity.announce(m.optString("n"));
+                        diag("card reading request");
+                    }
+                    return;
+                }
                 case "clip": {
                     // v14 (PW-CLIP): op "set" copies text marked sensitive and
                     // clears it after ms; op "clear" clears the app's copy now.

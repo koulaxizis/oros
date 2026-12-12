@@ -1290,6 +1290,35 @@
   var afSolo = null, afPkg = "";   // v10: the single app's autofill state (no appState there)
   // v14 (PW-CLIP): the app copies Passwords' secrets marked sensitive.
   var clipOk = false, clipWait = {};
+  // PW-K6 (v15): reading a contactless card's number and expiry.
+  var nfcCan = "", nfcWait = null, NFC_MS = 90000;
+  function nfcIn(m) {
+    if ((m.op !== "card" && m.op !== "fail") || !nfcWait || m.n !== nfcWait.n) return;
+    var w = nfcWait;
+    nfcWait = null;
+    clearTimeout(w.timer);
+    var num = typeof m.num === "string" && /^\d{12,19}$/.test(m.num) ? m.num : "";
+    if (m.op === "card" && num) {
+      w.ok({ num: num, exp: typeof m.exp === "string" && /^(0[1-9]|1[0-2])\/\d\d$/.test(m.exp) ? m.exp : "",
+             name: typeof m.name === "string" && /^[A-Za-z][A-Za-z .'-]{1,44}$/.test(m.name) ? m.name : "" });
+    } else w.no(new Error("nfc-" + (m.op === "fail" && typeof m.code === "string" && /^[a-z-]{1,20}$/.test(m.code) ? m.code : "unread")));
+  }
+  // Must run inside a tap (an intent: link opens the app's reading screen).
+  function nfcRead() {
+    var pkg = afPkg || (bioInfo && bioInfo.pkg) || "";
+    if (nfcCan !== "ok" || !BIO_PKG.test(pkg)) return Promise.reject(new Error(nfcCan === "off" ? "nfc-off" : "nfc-unavailable"));
+    if (nfcWait) { clearTimeout(nfcWait.timer); nfcWait.no(new Error("nfc-cancel")); nfcWait = null; }
+    var n = bioNonce(), url = "intent://card?n=" + n + "#Intent;scheme=oros-nfc;package=" + pkg + ";end";
+    return new Promise(function (ok, no) {
+      if (!bioSend({ t: "nfc", op: "want", n: n })) { no(new Error("nfc-unavailable")); return; }
+      nfcWait = { n: n, ok: ok, no: no, timer: setTimeout(function () {
+        if (nfcWait && nfcWait.n === n) { nfcWait = null; no(new Error("nfc-timeout")); }
+      }, NFC_MS) };
+      var h = port ? null : bioHost();
+      if (h) h.go(url);
+      else root.location.href = url;
+    });
+  }
   var CLIP_WAIT_MS = 3000, CLIP_MAX = 100000;
   function clipCan() { var h = bioHost(); return clipOk && (!!port || !!(h && h.available())); }
   function clipDone(m) {
@@ -1796,10 +1825,13 @@
         af: afState(m.af)
       };
       clipOk = m.clip === true;
+      nfcCan = ["ok", "off", "none"].indexOf(m.nfc) >= 0 ? m.nfc : "";
       emit();
       pushAll(true);
     } else if (m.t === "pw-bio") {
       bioIn(m);
+    } else if (m.t === "nfc") {
+      nfcIn(m);
     } else if (m.t === "af-keys") {
       var k1 = typeof m.idx === "string" ? m.idx : "", k2 = typeof m.names === "string" ? m.names : "";
       var B64 = /^[A-Za-z0-9+/]+={0,2}$/;
@@ -1810,6 +1842,7 @@
       setAf(afState(m.af));
       if (typeof m.pkg === "string" && BIO_PKG.test(m.pkg)) afPkg = m.pkg;
       clipOk = m.clip === true;
+      nfcCan = ["ok", "off", "none"].indexOf(m.nfc) >= 0 ? m.nfc : "";
       emit();
     } else if (m.t === "done" && m.what === "af-index") {
       setAf(afState(m.af));
@@ -2034,6 +2067,13 @@
       });
     },
     clipClear: function () { return clipOk && bioSend({ t: "clip", op: "clear", seq: ++seq }); },
+    // PW-K6 (v15): read a contactless card (number, "MM/YY", name if the
+    // chip has one) in the orOS app or orOS Passwords. nfc() = "ok" |
+    // "off" (NFC turned off) | "none" | "" (no app). nfcRead() must run
+    // inside a tap; rejects nfc-off | nfc-unavailable | nfc-cancel |
+    // nfc-timeout | nfc-no-nfc | nfc-unread.
+    nfc: function () { return nfcCan; },
+    nfcRead: function () { return nfcRead(); },
     // Passwords: unlock with fingerprint or face (PW-BIO, v9). Works in
     // the orOS app and in the single app "orOS Passwords". The screen
     // lock (lock.js, LK-BIO) uses it too with its own kid and use "lock".

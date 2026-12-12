@@ -104,8 +104,8 @@ test("PW-CLIP solo.js: orOS Passwords relays clip both ways, nothing more", () =
   // the port reaches the top page before the shell frame listens: phone.js asks af-state again (Chris 2026-11-30)
   assert.match(read("phone.js"), /h\.listen\(function \(m\)[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(h\.available\(\)\) h\.send\(\{ t: "af-state" \}\);/);
   const so = read("solo.js");
-  assert.match(so, /var TO_APP = \{ "pw-bio": 1, "af-keys": 1, "af-index": 1, "af-state": 1, "clip": 1 \};/);
-  assert.match(so, /var TO_PAGE = \{ "pw-bio": 1, "af-keys": 1, "af-state": 1, "af-save": 1 \};/, "no plain clip to the page");
+  assert.match(so, /var TO_APP = \{ "pw-bio": 1, "af-keys": 1, "af-index": 1, "af-state": 1, "clip": 1, "nfc": 1 \};/);
+  assert.match(so, /var TO_PAGE = \{ "pw-bio": 1, "af-keys": 1, "af-state": 1, "af-save": 1, "nfc": 1 \};/, "no plain clip to the page");
   assert.match(so, /\(\(m\.t === "done" \|\| m\.t === "error"\) && m\.what === "clip"\)/);
 });
 

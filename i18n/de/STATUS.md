@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 55686 of 55735 (99%)
+- Strings: 55692 of 55741 (99%)
 - Help pages: 164 of 164 (100%)
 - Shown in the language list: yes
 
@@ -113,7 +113,7 @@ en and el); translators change them there, not in a pack.
 | oracle | 100% | 38 / 38 |
 | orbit | 100% | 158 / 158 |
 | pad | 100% | 307 / 307 |
-| passwords | 99% | 630 / 634 (14 in the code) |
+| passwords | 99% | 636 / 640 (14 in the code) |
 | pet | 100% | 106 / 106 |
 | petcare | 100% | 390 / 390 |
 | petworld | 100% | 256 / 256 |
