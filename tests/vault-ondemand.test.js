@@ -245,3 +245,63 @@ test("keep on all devices: the newer list wins, bad entries are dropped", async 
   assert.deepEqual(j(c({ m: 1, f: [PC, PC, "/internal/Notes", "/internal/Drive", "/internal/Drive/PC/../x", 7] }).f), [PC]);
   assert.deepEqual(j(c(null)), { ver: 1, m: 0, f: [] });
 });
+
+// DRV-OPEN (2026-12-12): on Chris's PC "Downloading … .rpp" never ended:
+// the fetch waited for a gap between syncs that never came.
+test("fetch does not wait for a running sync; the books follow after it", async () => {
+  const { db, A } = await seeded();
+  let hold = null, release = null;
+  const orig = db.fetchFor.bind(db);
+  db.fetchFor = (device) => {
+    const f = orig(device);
+    return async (url, opts) => {
+      const h = (opts && opts.headers) || {};
+      const arg = h["Dropbox-API-Arg"] ? JSON.parse(h["Dropbox-API-Arg"]) : null;
+      if (hold && device === "B" && arg && /manifest/.test(arg.path)) await hold;
+      return f(url, opts);
+    };
+  };
+  const B = await vaultDevice(db, "B");
+  await B.sync();
+  await A.write("/internal/Notes/todo.md", "buy milk and eggs");
+  await A.sync();
+  hold = new Promise((ok) => { release = ok; });
+  const running = B.sync();                         // stuck on the manifest
+  const got = await Promise.race([
+    B.vault.fetch(PC + "/report.txt"),
+    new Promise((ok) => setTimeout(() => ok("waited"), 1500))
+  ]);
+  assert.equal(got, PC + "/report.txt", "opened while the sync runs");
+  assert.equal(await B.read(PC + "/report.txt"), "quarterly report");
+  hold = null; release();
+  const r = await running;
+  assert.equal(r.stats.failed, 0);
+  await new Promise((ok) => setTimeout(ok, 50));    // the books run in the gap
+  assert.equal(B.vault.isRemoteOnly(PC + "/report.txt"), false, "no longer cloud-only");
+  assert.equal(await B.read("/internal/Notes/todo.md"), "buy milk and eggs");
+  // From now on an ordinary synced file: A's edit arrives, nothing goes up.
+  await A.write(PC + "/report.txt", "quarterly report v2");
+  await A.sync();
+  const r2 = await B.sync();
+  assert.equal(r2.stats.conflicts, 0);
+  assert.equal(r2.stats.uploaded, 0);
+  assert.equal(await B.read(PC + "/report.txt"), "quarterly report v2");
+});
+
+test("a sync that lists the file while it is fetched asks the disk", async () => {
+  const { db, A } = await seeded();
+  const B = await vaultDevice(db, "B");
+  await B.sync();
+  await A.write("/internal/Notes/todo.md", "v2");
+  await A.sync();
+  const p = B.vault.fetch(PC + "/report.txt");
+  const s = B.sync();                               // starts before the books
+  await p;
+  const r = await s;
+  assert.equal(r.stats.failed, 0);
+  await new Promise((ok) => setTimeout(ok, 50));
+  assert.equal(B.vault.isRemoteOnly(PC + "/report.txt"), false);
+  const r2 = await B.sync();
+  assert.equal(r2.stats.uploaded, 0, "nothing goes up again");
+  assert.equal(B.vault.isRemoteOnly(PC + "/report.txt"), false);
+});

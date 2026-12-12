@@ -372,7 +372,12 @@
     var my = ++renderToken;
     hideMsg();
     $("drv-status").textContent = t("loading");
-    listRows().then(function (rows) {
+    // DRV-LIST: the cloud-only list is read from IndexedDB at start
+    // (VD-ODB); listing before it is read showed the disk alone.
+    var ready = typeof v.odReady === "function"
+      ? Promise.resolve().then(function () { return v.odReady(); }).then(null, function () {})
+      : Promise.resolve();
+    ready.then(listRows).then(function (rows) {
       if (my !== renderToken || !active) return;
       paint(rows);
     });
