@@ -140,6 +140,134 @@
       "undo.blocked":        "Can't undo: \"{name}\" has changed or its place is taken",
       "redo.blocked":        "Can't redo: \"{name}\" has changed or its place is taken",
       "undo.partial":        "Partly undone: \"{name}\" could not go back",
+      "ops.title":           "Operations",
+      "ops.copy":            "Copying",
+      "ops.move":            "Moving",
+      "ops.trash":           "Moving to the Trash",
+      "ops.fetch":           "Downloading from Drive",
+      "hidden.n":            "{n} hidden",
+      "hidden.show":         "Show hidden files",
+      "hidden.hide":         "Hide hidden files",
+      "hidden.on":           "Hidden: shown",
+      "hidden.shown":        "Hidden files are shown",
+      "hidden.hiddenNow":    "Hidden files are hidden",
+      "view.own":            "Own view",
+      "view.how":            "{l}, by {f} {d}",
+      "view.body":           "«{name}» keeps its own view on this device: {how}. Its subfolders use it too, until they get their own.",
+      "view.all":            "Use for all folders",
+      "view.forget":         "Forget for this folder",
+      "filter.title":        "Filter this folder",
+      "filter.placeholder":  "Name or pattern, e.g. *.jpg; IMG_*",
+      "filter.kind":         "Kind",
+      "filter.all":          "All kinds",
+      "filter.folder":       "Folders",
+      "filter.image":        "Pictures",
+      "filter.audio":        "Music and sound",
+      "filter.video":        "Videos",
+      "filter.doc":          "Documents",
+      "filter.archive":      "Archives",
+      "filter.other":        "Other",
+      "filter.selectShown":  "Select shown",
+      "filter.invert":       "Invert selection",
+      "filter.close":        "Close the filter",
+      "filter.count":        "{n} of {t}",
+      "filter.of":           "filter, {t} in the folder",
+      "kb.filter":           "Filter, select by pattern",
+      "tabs.new":            "New tab",
+      "tabs.close":          "Close tab",
+      "tabs.openNew":        "Open in a new tab",
+      "pane.title":          "Second folder",
+      "pane.toggle":         "Second folder beside this one (F3)",
+      "pane.up":             "Up one folder",
+      "pane.close":          "Close the second folder",
+      "pane.copyHere":       "Copy selection here",
+      "pane.moveHere":       "Move selection here",
+      "pane.openHere":       "Open beside",
+      "kb.title":            "Keyboard shortcuts",
+      "kb.move":             "Move between items",
+      "kb.extend":           "Select a range",
+      "kb.toggle":           "Add or remove from the selection",
+      "kb.all":              "Select all",
+      "kb.open":             "Open",
+      "kb.clip":             "Copy, cut, paste here",
+      "kb.trash":            "Move to the Trash",
+      "kb.forever":          "Delete forever",
+      "kb.undo":             "Undo, redo",
+      "kb.up":               "Up one folder",
+      "kb.backFwd":          "Back, forward",
+      "kb.search":           "Search in this folder",
+      "kb.newFolder":        "New folder",
+      "kb.refresh":          "Reload the list",
+      "kb.jump":             "Type a name to jump to it",
+      "kb.esc":              "Close, leave Select mode",
+      "kb.copiedN":          "{n} ready to paste (Ctrl+V)",
+      "kb.cutN":             "{n} cut: Ctrl+V moves them here",
+      "ops.rename":          "Renaming",
+      "batch.menu":          "Rename all\u2026",
+      "batch.title":         "Rename {n} items",
+      "batch.mode":          "Change",
+      "batch.replace":       "Replace text",
+      "batch.add":           "Add text",
+      "batch.number":        "Number them",
+      "batch.case":          "Change case",
+      "batch.find":          "Find",
+      "batch.with":          "Replace with",
+      "batch.matchCase":     "Match case",
+      "batch.text":          "Text",
+      "batch.where":         "Where",
+      "batch.atEnd":         "At the end",
+      "batch.atStart":       "At the start",
+      "batch.tpl":           "Name ({n} = number, {name} = old name)",
+      "batch.tplDefault":    "{name} {n}",
+      "batch.from":          "Start at",
+      "batch.pad":           "Digits",
+      "batch.caseKind":      "Case",
+      "batch.lower":         "lowercase",
+      "batch.upper":         "UPPERCASE",
+      "batch.titleCase":     "Title Case",
+      "batch.keepExt":       "Keep the extension (.jpg, .pdf\u2026)",
+      "batch.bad":           "Name not allowed",
+      "batch.dup":           "Same new name twice",
+      "batch.taken":         "Name already in use",
+      "batch.sum":           "{n} will be renamed",
+      "batch.none":          "Nothing changes yet",
+      "batch.fix":           "{n} names need a change first",
+      "batch.fix1":          "One name needs a change first",
+      "batch.go":            "Rename",
+      "batch.done":          "{n} renamed",
+      "batch.part":          "{n} of {m} renamed; the rest changed meanwhile and stayed",
+      "ops.of":              "{i} of {n}",
+      "ops.files":           "{n} files",
+      "ops.running":         "{n} operations running",
+      "ops.paused":          "paused",
+      "ops.pause":           "Pause",
+      "ops.resume":          "Resume",
+      "ops.cancel":          "Cancel",
+      "ops.doneLine":        "{what}: done",
+      "ops.cancelledLine":   "{what}: cancelled",
+      "ops.none":            "Nothing is running.",
+      "act.info":            "Information",
+      "info.close":          "Close the information",
+      "info.many":           "{n} items selected",
+      "info.kind":           "Kind",
+      "info.folder":         "Folder",
+      "info.file":           "File",
+      "info.fileKind":       "{ext} file",
+      "info.size":           "Size",
+      "info.items":          "{n} items",
+      "info.where":          "Location",
+      "info.modified":       "Modified",
+      "info.tags":           "Tags",
+      "info.sync":           "Sync",
+      "info.cloud":          "Only in the cloud (not on this device yet)",
+      "info.fav":            "Favourite",
+      "info.yes":            "Yes",
+      "info.hash":           "SHA-256",
+      "info.compute":        "Compute",
+      "info.hashing":        "Computing\u2026",
+      "info.copy":           "Copy",
+      "info.copied":         "Copied",
+      "info.tooBig":         "Too big to check here (over 1 GB)",
       "toast.deleted":       "Deleted",
       "toast.deletedMulti":  "{n} items deleted",
       "toast.movedMulti":    "{n} items moved",
@@ -451,6 +579,134 @@
       "undo.blocked":        "Δεν γίνεται αναίρεση: το «{name}» άλλαξε ή η θέση του είναι πιασμένη",
       "redo.blocked":        "Δεν γίνεται επανάληψη: το «{name}» άλλαξε ή η θέση του είναι πιασμένη",
       "undo.partial":        "Αναιρέθηκε εν μέρει: το «{name}» δεν μπόρεσε να γυρίσει",
+      "ops.title":           "Εργασίες",
+      "ops.copy":            "Αντιγραφή",
+      "ops.move":            "Μετακίνηση",
+      "ops.trash":           "Μεταφορά στον Κάδο",
+      "ops.fetch":           "Λήψη από το Drive",
+      "hidden.n":            "{n} κρυφά",
+      "hidden.show":         "Εμφάνιση κρυφών αρχείων",
+      "hidden.hide":         "Απόκρυψη κρυφών αρχείων",
+      "hidden.on":           "Κρυφά: ορατά",
+      "hidden.shown":        "Τα κρυφά αρχεία φαίνονται",
+      "hidden.hiddenNow":    "Τα κρυφά αρχεία κρύφτηκαν",
+      "view.own":            "Δική του προβολή",
+      "view.how":            "{l}, κατά {f} {d}",
+      "view.body":           "Το «{name}» κρατά δική του προβολή σε αυτή τη συσκευή: {how}. Την παίρνουν και οι υποφάκελοί του, μέχρι να αποκτήσουν δική τους.",
+      "view.all":            "Για όλους τους φακέλους",
+      "view.forget":         "Ξέχασέ την για αυτόν τον φάκελο",
+      "filter.title":        "Φίλτρο σε αυτόν τον φάκελο",
+      "filter.placeholder":  "Όνομα ή μοτίβο, π.χ. *.jpg; IMG_*",
+      "filter.kind":         "Είδος",
+      "filter.all":          "Όλα τα είδη",
+      "filter.folder":       "Φάκελοι",
+      "filter.image":        "Εικόνες",
+      "filter.audio":        "Μουσική και ήχος",
+      "filter.video":        "Βίντεο",
+      "filter.doc":          "Έγγραφα",
+      "filter.archive":      "Συμπιεσμένα",
+      "filter.other":        "Άλλα",
+      "filter.selectShown":  "Επιλογή εμφανιζόμενων",
+      "filter.invert":       "Αντιστροφή επιλογής",
+      "filter.close":        "Κλείσιμο φίλτρου",
+      "filter.count":        "{n} από {t}",
+      "filter.of":           "φίλτρο, {t} στον φάκελο",
+      "kb.filter":           "Φίλτρο, επιλογή με μοτίβο",
+      "tabs.new":            "Νέα καρτέλα",
+      "tabs.close":          "Κλείσιμο καρτέλας",
+      "tabs.openNew":        "Άνοιγμα σε νέα καρτέλα",
+      "pane.title":          "Δεύτερος φάκελος",
+      "pane.toggle":         "Δεύτερος φάκελος δίπλα σε αυτόν (F3)",
+      "pane.up":             "Ένας φάκελος πάνω",
+      "pane.close":          "Κλείσιμο του δεύτερου φακέλου",
+      "pane.copyHere":       "Αντιγραφή επιλογής εδώ",
+      "pane.moveHere":       "Μεταφορά επιλογής εδώ",
+      "pane.openHere":       "Άνοιγμα δίπλα",
+      "kb.title":            "Συντομεύσεις πληκτρολογίου",
+      "kb.move":             "Μετακίνηση ανάμεσα στα στοιχεία",
+      "kb.extend":           "Επιλογή περιοχής",
+      "kb.toggle":           "Προσθήκη ή αφαίρεση από την επιλογή",
+      "kb.all":              "Επιλογή όλων",
+      "kb.open":             "Άνοιγμα",
+      "kb.clip":             "Αντιγραφή, αποκοπή, επικόλληση εδώ",
+      "kb.trash":            "Μεταφορά στον Κάδο",
+      "kb.forever":          "Οριστική διαγραφή",
+      "kb.undo":             "Αναίρεση, επανάληψη",
+      "kb.up":               "Ένας φάκελος πάνω",
+      "kb.backFwd":          "Πίσω, μπροστά",
+      "kb.search":           "Αναζήτηση σε αυτόν τον φάκελο",
+      "kb.newFolder":        "Νέος φάκελος",
+      "kb.refresh":          "Ανανέωση της λίστας",
+      "kb.jump":             "Γράψε ένα όνομα για να πας σε αυτό",
+      "kb.esc":              "Κλείσιμο, έξοδος από την Επιλογή",
+      "kb.copiedN":          "{n} έτοιμα για επικόλληση (Ctrl+V)",
+      "kb.cutN":             "Αποκοπή {n}: το Ctrl+V τα μεταφέρει εδώ",
+      "ops.rename":          "Μετονομασία",
+      "batch.menu":          "Μετονομασία όλων\u2026",
+      "batch.title":         "Μετονομασία {n} στοιχείων",
+      "batch.mode":          "Αλλαγή",
+      "batch.replace":       "Αντικατάσταση κειμένου",
+      "batch.add":           "Προσθήκη κειμένου",
+      "batch.number":        "Αρίθμηση",
+      "batch.case":          "Πεζά/κεφαλαία",
+      "batch.find":          "Εύρεση",
+      "batch.with":          "Αντικατάσταση με",
+      "batch.matchCase":     "Ταίριασμα πεζών/κεφαλαίων",
+      "batch.text":          "Κείμενο",
+      "batch.where":         "Πού",
+      "batch.atEnd":         "Στο τέλος",
+      "batch.atStart":       "Στην αρχή",
+      "batch.tpl":           "Όνομα ({n} = αριθμός, {name} = παλιό όνομα)",
+      "batch.tplDefault":    "{name} {n}",
+      "batch.from":          "Αρχή από",
+      "batch.pad":           "Ψηφία",
+      "batch.caseKind":      "Γράμματα",
+      "batch.lower":         "πεζά",
+      "batch.upper":         "ΚΕΦΑΛΑΙΑ",
+      "batch.titleCase":     "Πρώτο Κεφαλαίο",
+      "batch.keepExt":       "Να μείνει η κατάληξη (.jpg, .pdf\u2026)",
+      "batch.bad":           "Μη επιτρεπτό όνομα",
+      "batch.dup":           "Ίδιο νέο όνομα δύο φορές",
+      "batch.taken":         "Το όνομα υπάρχει ήδη",
+      "batch.sum":           "Θα μετονομαστούν {n}",
+      "batch.none":          "Τίποτα δεν αλλάζει ακόμα",
+      "batch.fix":           "{n} ονόματα θέλουν πρώτα αλλαγή",
+      "batch.fix1":          "Ένα όνομα θέλει πρώτα αλλαγή",
+      "batch.go":            "Μετονομασία",
+      "batch.done":          "Μετονομάστηκαν {n}",
+      "batch.part":          "Μετονομάστηκαν {n} από {m}· τα υπόλοιπα άλλαξαν στο μεταξύ και έμειναν",
+      "ops.of":              "{i} από {n}",
+      "ops.files":           "{n} αρχεία",
+      "ops.running":         "{n} εργασίες σε εξέλιξη",
+      "ops.paused":          "σε παύση",
+      "ops.pause":           "Παύση",
+      "ops.resume":          "Συνέχεια",
+      "ops.cancel":          "Ακύρωση",
+      "ops.doneLine":        "{what}: ολοκληρώθηκε",
+      "ops.cancelledLine":   "{what}: ακυρώθηκε",
+      "ops.none":            "Δεν τρέχει τίποτα.",
+      "act.info":            "Πληροφορίες",
+      "info.close":          "Κλείσιμο πληροφοριών",
+      "info.many":           "{n} επιλεγμένα στοιχεία",
+      "info.kind":           "Είδος",
+      "info.folder":         "Φάκελος",
+      "info.file":           "Αρχείο",
+      "info.fileKind":       "Αρχείο {ext}",
+      "info.size":           "Μέγεθος",
+      "info.items":          "{n} στοιχεία",
+      "info.where":          "Θέση",
+      "info.modified":       "Τροποποίηση",
+      "info.tags":           "Ετικέτες",
+      "info.sync":           "Συγχρονισμός",
+      "info.cloud":          "Μόνο στο cloud (δεν έχει κατέβει σε αυτή τη συσκευή)",
+      "info.fav":            "Αγαπημένο",
+      "info.yes":            "Ναι",
+      "info.hash":           "SHA-256",
+      "info.compute":        "Υπολογισμός",
+      "info.hashing":        "Υπολογίζεται\u2026",
+      "info.copy":           "Αντιγραφή",
+      "info.copied":         "Αντιγράφηκε",
+      "info.tooBig":         "Πολύ μεγάλο για έλεγχο εδώ (πάνω από 1 GB)",
       "toast.deleted":       "Διαγράφηκε",
       "toast.deletedMulti":  "Διαγράφηκαν {n} στοιχεία",
       "toast.movedMulti":    "Μετακινήθηκαν {n} στοιχεία",
@@ -1277,7 +1533,10 @@
   // ---------- 4. Navigation + render orchestration ----------
 
   function refresh() {
+    viewSync();
     applyViewChrome();
+    paneSoon();
+    if (tabsList().length > 1) tabsPaint(view === "files" ? cwd : null);
     if (view === "trash") { renderTrashView(); return; }
     if (view === "recent") { renderRecentView(); return; }
     if (view === "tag") { renderTagView(); return; }
@@ -1291,8 +1550,19 @@
     listView(cwd).then(function (entries) {
       if (token !== renderToken) return;      // superseded mid-flight
       var sorted = applySort(entries);
+      hiddenCount = 0;
+      if (!prefs.hidden) sorted = sorted.filter(function (x) { if (!CORE.isHiddenName(x.name)) return true; hiddenCount++; return false; });
+      filtTotal = sorted.length;
+      if (filtActive()) sorted = CORE.filterEntries(sorted, filt);
+      if (filtActive() || hiddenCount) {
+        var shownP = {};
+        sorted.forEach(function (x) { shownP[entryPath(x)] = 1; });
+        for (var sp in selectedPaths) if (!shownP[sp]) delete selectedPaths[sp];   // what the filter or L9 hides is not selected
+      }
       lastEntries = sorted;
       renderEntries(sorted);
+      if (filtActive() && filtTotal) $("empty").hidden = true;
+      filtCount();
       renderStatus(sorted.length);
       renderRecentsMaybe();
       fillStats(sorted, token);
@@ -1407,6 +1677,9 @@
 
   function navigate(path) {
     leavePlaces(null);
+    navHistPush(path);
+    tabNote(path);
+    filtReset();
     view = "files";
     cwd = path;
     if (selectMode) setSelectMode(false);
@@ -1460,10 +1733,12 @@
   }
 
   function updateActionButtons() {
+    infoPaintSoon();
+    paneActs();
     var n = selectionCount();
     var special = view !== "files";
     $("up").disabled = (cwd === ROOT && !special);
-    $("rename").disabled = (n !== 1 || view === "trash");
+    $("rename").disabled = (n < 1 || view === "trash");
     $("delete").disabled = (n === 0);
     $("delete").classList.toggle("danger-arm", n > 0);
     var more = $("more-actions");
@@ -1674,6 +1949,7 @@
       vault: vaultApi,
       fs: FS,
       names: function () { return names; },
+      ops: { start: opStart, step: opStep, end: opEnd },
       onDiskChanged: function () { forceStorageRecalc(); refresh(); },
       onCloudChanged: function () { if (view === "files" && inDrive(cwd)) refresh(); }
     });
@@ -2097,6 +2373,11 @@
       node.classList.remove("drop-target");
       handleDrop(e, path);
     });
+    node.addEventListener("auxclick", function (e) {
+      if (e.button !== 1 || !wideScreen(720)) return;
+      e.preventDefault();
+      tabOpen(path);
+    });
 
     wrap.appendChild(node);
 
@@ -2109,7 +2390,7 @@
       listView(path).then(function (entries) {
         if (token !== renderToken) return;
         // F3: Drive has its own entry in the list, not a second one under Files.
-        var dirs = entries.filter(function (e) { return e.dir && !(path === ROOT && drv() && join(path, e.name) === drv().root()); });
+        var dirs = entries.filter(function (e) { return e.dir && !(path === ROOT && drv() && join(path, e.name) === drv().root()) && (prefs.hidden || !CORE.isHiddenName(e.name)); });
         if (dirs.length === 0) {
           caret.classList.add("empty");
           return;
@@ -2121,7 +2402,7 @@
     } else {
       listView(path).then(function (entries) {
         if (token !== renderToken) return;
-        var hasDirs = entries.some(function (e) { return e.dir; });
+        var hasDirs = entries.some(function (e) { return e.dir && (prefs.hidden || !CORE.isHiddenName(e.name)); });
         if (!hasDirs) caret.classList.add("empty");
       }).catch(function () {});
     }
@@ -2241,6 +2522,7 @@
       prefs.sortField = field;
       prefs.sortAsc = true;
     }
+    viewKeep();
     savePrefs();
     refresh();
     updateSortIndicators();
@@ -2280,7 +2562,9 @@
       // #7 FIX: grid layout — 4 columns: icon(20px) | name(1fr) | size(90px) | date(80px)
       // The .ext badge is removed from desktop rows (mobile hides it anyway)
       li.className = "entry" + (selectedPaths[path] ? " selected" : "") +
-        (e.missing ? " missing" : "") + (e.cloud ? " cloud" : "");
+        (e.missing ? " missing" : "") + (e.cloud ? " cloud" : "") +
+        (clip && clip.cut && clip.paths.indexOf(path) !== -1 ? " cut" : "") +
+        (CORE.isHiddenName(e.name) ? " hidden-item" : "");
       li.dataset.path = path;
       li.dataset.index = String(idx);
       li.tabIndex = 0;
@@ -2361,6 +2645,11 @@
       li.addEventListener("dblclick", function () {
         if (selectMode) return;
         activateEntry(e, path);
+      });
+      li.addEventListener("auxclick", function (ev) {
+        if (ev.button !== 1 || !e.dir || view === "trash" || !wideScreen(720)) return;
+        ev.preventDefault();
+        tabOpen(path);
       });
       attachLongPress(li, path);
 
@@ -2597,6 +2886,8 @@
     $("st-count").textContent = jobText || (sel
       ? tfmt("status.selItems", { n: sel, t: count })
       : (count === 1 ? t("status.oneItem") : tfmt("status.items", { n: count })));
+    if (!jobText && filtActive() && view === "files" && searchQuery === null) $("st-count").textContent += " \u00b7 " + tfmt("filter.of", { t: filtTotal });
+    hiddenChip();
     $("st-path").textContent = statusPath();
   }
 
@@ -2814,20 +3105,28 @@
   function performDelete(paths) {
     if (!paths || !paths.length) return Promise.resolve();
     var ok = 0, fail = 0, chain = Promise.resolve(), binned = [];
+    var op = opStart("trash", paths.length);
     paths.forEach(function (p) {
       chain = chain.then(function () {
+        return opGate(op);
+      }).then(function (go) {
+        if (!go) return null;
+        op.name = baseName(p);
         return dropBoth(p, function (x) {
           return moveToTrash(x).then(function (id) { binned.push({ path: x, id: id }); });
         }).then(function () {
           dropExpandedPrefix(p);
           favDropPath(p);
           ok++;
-        }, function () { fail++; });
+        }, function () { fail++; }).then(function () { opStep(op); });
       });
     });
     return chain.then(function () {
+      opEnd(op);
       if (ok > 0 && anyInDrive(paths)) drv().syncSoon("drive-delete");
-      if (!fail) {
+      if (!ok && !fail) {
+        // cancelled before the first item: nothing to say
+      } else if (!fail) {
         var msg = ok === 1 ? t("trash.moved") : tfmt("trash.movedMulti", { n: ok });
         if (binned.length) undoNote(msg, { k: "trash", items: binned });
         else transientNote(msg);
@@ -3054,9 +3353,14 @@
     dstListChain(dst).then(function (dstNames) {
       var chain = Promise.resolve();
       var moved = 0, skipped = 0, pairs = [];
+      var op = opStart("move", moves.length);
       moves.forEach(function (p) {
         chain = chain.then(function () {
+          return opGate(op);
+        }).then(function (go) {
+          if (!go) return null;
           var name = baseName(p);
+          op.name = name;
           if (dstNames.indexOf(name) !== -1) {
             skipped++;
             return null;
@@ -3072,10 +3376,11 @@
             pairs.push([p, join(dst, name)]);
             moved++;
             dstNames.push(name);
-          }).catch(function () { skipped++; });
+          }).catch(function () { skipped++; }).then(function () { opStep(op); });
         });
       });
       return chain.then(function () {
+        opEnd(op);
         if (moved) {
           undoNote(moved === 1
             ? tfmt("toast.movedSingle", { dst: dst === ROOT ? t("tree.root") : baseName(dst) })
@@ -3110,15 +3415,21 @@
     dstListChain(dst).then(function (dstNames) {
       var chain = Promise.resolve();
       var copied = 0, skipped = 0, pairs = [];
+      var op = opStart("copy", paths.length);
       paths.forEach(function (p) {
         chain = chain.then(function () {
-          var name = uniqueName(baseName(p), dstNames);
-          return copyEntry(p, join(dst, name)).then(function (ok) {
-            if (ok) { copied++; dstNames.push(name); pairs.push([p, join(dst, name)]); }
-          }).catch(function () { skipped++; });
+          return opGate(op).then(function (go) {
+            if (!go) return null;
+            var name = uniqueName(baseName(p), dstNames);
+            op.name = baseName(p);
+            return copyEntry(p, join(dst, name), op).then(function (ok) {
+              if (ok) { copied++; dstNames.push(name); pairs.push([p, join(dst, name)]); }
+            }).catch(function () { skipped++; }).then(function () { opStep(op); });
+          });
         });
       });
       return chain.then(function () {
+        opEnd(op);
         if (copied) {
           undoNote(copied === 1
             ? tfmt("toast.copiedSingle", { dst: dst === ROOT ? t("tree.root") : baseName(dst) })
@@ -3133,20 +3444,26 @@
 
   // Recursive copy — mkdir + replay files. Binary-aware via
   // readFileBlob (Blob path — fidelity preserved for images etc).
-  function copyEntry(src, dst) {
+  function copyEntry(src, dst, op) {
     return FS().stat(src).then(function (st) {
       if (!st || !st.dir) {
-        return copyFileContent(src, dst);
+        if (!op) return copyFileContent(src, dst);
+        return opGate(op).then(function (go) {
+          if (!go) return false;
+          op.name = baseName(src);
+          opsPaintSoon();
+          return copyFileContent(src, dst).then(function (ok) { op.files++; op.bytes += (st && st.size) || 0; return ok; });
+        });
       }
       return FS().mkdir(dst).then(function () {
         return FS().ls(src).then(function (list) {
           var chain = Promise.resolve();
           (list || []).forEach(function (e) {
             chain = chain.then(function () {
-              return copyEntry(join(src, e.name), join(dst, e.name));
+              return copyEntry(join(src, e.name), join(dst, e.name), op);
             });
           });
-          return chain;
+          return chain.then(function () { return true; });   // the folder is there (also when cancelled inside it: undo removes it)
         });
       });
     });
@@ -3197,6 +3514,12 @@
     try { orosPathsRaw = e.dataTransfer.getData("application/x-oros-paths"); }
     catch (ex) {}
 
+    if (paneDrag) {
+      var pd = paneDrag;
+      paneDrag = null;
+      paneDropInto(pd, dstPath, e);
+      return;
+    }
     if (view !== "files" && dstPath === cwd && !(orosPathsRaw && draggingEntryPath)) return;
     if (orosPathsRaw && draggingEntryPath) {
       // #3 FIX: no "dstPath === cwd" requirement anymore — the tree
@@ -3753,6 +4076,1185 @@
     });
   }
 
+  // ---------- L3 Information panel ----------
+  // Beside the list on a computer, a sheet from the bottom on a phone:
+  // the selected item (or the open folder) with its preview, size,
+  // place, dates, tags, sync state and, on request, its SHA-256. On or
+  // off is remembered on this device (prefs.info).
+  var INFO_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>';
+  var infoTimer = null, infoToken = 0, infoUrl = null, HASH_MAX = 1024 * 1024 * 1024;
+  function infoOn() { return !!(prefs && prefs.info); }
+  function infoToggle(on) {
+    prefs.info = on === undefined ? !infoOn() : !!on;
+    savePrefs();
+    infoPaint();
+  }
+  function infoPaintSoon() {
+    if (!infoOn() && !$("info-pane")) return;
+    clearTimeout(infoTimer);
+    infoTimer = setTimeout(infoPaint, 120);
+  }
+  function infoTarget() {
+    var n = selectionCount();
+    if (n > 1) return { many: n };
+    var prim = selectionPrimary();
+    if (prim) {
+      for (var i = 0; i < lastEntries.length; i++) if (entryPath(lastEntries[i]) === prim.path) return { e: lastEntries[i], path: prim.path };
+      return { e: { name: prim.name, dir: prim.dir }, path: prim.path };
+    }
+    if (view !== "files") return null;
+    return { e: { name: cwd === ROOT ? t("tree.root") : baseName(cwd), dir: true }, path: cwd, here: true };
+  }
+  function infoRow(dl, label, value) {
+    var dt = document.createElement("dt");
+    dt.textContent = label;
+    var dd = document.createElement("dd");
+    if (value && value.nodeType) dd.appendChild(value); else dd.textContent = value == null || value === "" ? "\u2014" : String(value);
+    dl.appendChild(dt);
+    dl.appendChild(dd);
+    return dd;
+  }
+  function infoPaint() {
+    var on = infoOn();
+    var btn = $("info-btn");
+    if (btn) { btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.classList.toggle("on", on); }
+    var pane = $("info-pane");
+    if (!on) { if (pane) pane.hidden = true; document.body.classList.remove("info-on"); return; }
+    if (!pane) {
+      pane = document.createElement("aside");
+      pane.id = "info-pane";
+      pane.setAttribute("aria-label", t("act.info"));
+      var split = $("split");
+      if (!split) return;
+      split.appendChild(pane);
+    }
+    pane.hidden = false;
+    document.body.classList.add("info-on");
+    var tok = ++infoToken;
+    if (infoUrl) { try { URL.revokeObjectURL(infoUrl); } catch (x) {} infoUrl = null; }
+    pane.textContent = "";
+    var head = document.createElement("div");
+    head.className = "info-head";
+    var h = document.createElement("h3");
+    var x = document.createElement("button");
+    x.type = "button";
+    x.className = "tool info-close";
+    x.title = t("info.close");
+    x.setAttribute("aria-label", t("info.close"));
+    x.textContent = "\u00d7";
+    x.addEventListener("click", function () { infoToggle(false); });
+    head.appendChild(h);
+    head.appendChild(x);
+    pane.appendChild(head);
+    var tg = infoTarget();
+    if (!tg) { h.textContent = t("act.info"); return; }
+    if (tg.many) {
+      h.textContent = tfmt("info.many", { n: tg.many });
+      // total size of the selected files that this listing knows
+      var sel = {}, tot = 0, nf = 0;
+      selectionPaths().forEach(function (p0) { sel[p0] = 1; });
+      lastEntries.forEach(function (x0) {
+        if (!x0.dir && sel[entryPath(x0)] && typeof x0.size === "number") { tot += x0.size; nf++; }
+      });
+      if (nf) {
+        var dlm = document.createElement("dl");
+        dlm.className = "info-list";
+        infoRow(dlm, t("info.size"), fmtKB(tot));
+        pane.appendChild(dlm);
+      }
+      return;
+    }
+    var e = tg.e, path = tg.path, cloud = !!e.cloud;
+    h.textContent = e.disp || e.name;
+    var box = document.createElement("div");
+    box.className = "info-prev";
+    pane.appendChild(box);
+    var dl = document.createElement("dl");
+    dl.className = "info-list";
+    pane.appendChild(dl);
+    var ext = CORE.extOf(e.name);
+    infoRow(dl, t("info.kind"), e.dir ? t("info.folder") : (ext ? tfmt("info.fileKind", { ext: ext.toUpperCase() }) : t("info.file")));
+    var sizeDd = infoRow(dl, t("info.size"), e.dir ? "\u2026" : (typeof e.size === "number" ? fmtKB(e.size) + (e.size >= 1024 ? " (" + e.size.toLocaleString(LOC) + " B)" : "") : ""));
+    infoRow(dl, t("info.where"), shortenPath(tg.here ? CORE.parentOf(path) || ROOT : CORE.parentOf(path)));
+    var mdd = infoRow(dl, t("info.modified"), e.mtime ? new Date(e.mtime).toLocaleString(LOC) : "");
+    var tgs = [];
+    try { var tm = tags(); tgs = tm && tm.tagsFor ? tm.tagsFor(path).map(function (x2) { return x2.n; }) : []; } catch (x3) { tgs = []; }
+    infoRow(dl, t("info.tags"), tgs.join(", "));
+    var syncText = "";
+    var d = drv();
+    if (cloud) syncText = t("info.cloud");
+    else if (d && typeof d.marks === "function") {
+      var m = d.marks([e], function () { return path; })[path];
+      if (m) syncText = d.t("sm." + m);
+    }
+    if (syncText) infoRow(dl, t("info.sync"), syncText);
+    if (CORE.favIs(favs, path)) infoRow(dl, t("info.fav"), t("info.yes"));
+    if (e.dir) {
+      listView(path).then(function (list) {
+        if (tok === infoToken) sizeDd.textContent = tfmt("info.items", { n: list.length });
+      }, function () { if (tok === infoToken) sizeDd.textContent = "\u2014"; });
+    } else if (!e.mtime && !cloud) {
+      FS().stat(path).then(function (st) {
+        if (tok !== infoToken || !st) return;
+        if (st.mtime) mdd.textContent = new Date(st.mtime).toLocaleString(LOC);
+        if (typeof st.size === "number") sizeDd.textContent = fmtKB(st.size);
+      }, function () {});
+    }
+    if (!e.dir) {
+      var hashDd = infoRow(dl, t("info.hash"), "");
+      hashDd.textContent = "";
+      var hb = document.createElement("button");
+      hb.type = "button";
+      hb.className = "info-hash-btn";
+      hb.textContent = t("info.compute");
+      hb.addEventListener("click", function () { infoHash(path, e, hashDd, tok); });
+      hashDd.appendChild(hb);
+    }
+    var kind = CORE.thumbKind ? CORE.thumbKind(e.name) : "";
+    if (!e.dir && !cloud && kind === "image" && (e.size || 0) <= 8 * 1024 * 1024) {
+      FS().read(path).then(function (blob) {
+        if (tok !== infoToken || !blob) return;
+        infoUrl = URL.createObjectURL(blob);
+        var img = document.createElement("img");
+        img.alt = "";
+        img.src = infoUrl;
+        box.appendChild(img);
+      }, function () {});
+    }
+  }
+  function infoHash(path, e, dd, tok) {
+    if ((e.size || 0) > HASH_MAX) { dd.textContent = t("info.tooBig"); return; }
+    dd.textContent = t("info.hashing");
+    needLocal([path]).then(function (ok) {
+      if (!ok) throw new Error("local");
+      return FS().read(path);
+    }).then(function (blob) {
+      if (!blob) throw new Error("read");
+      if (blob.size > HASH_MAX) throw new Error("big");
+      return blob.arrayBuffer();
+    }).then(function (buf) {
+      return crypto.subtle.digest("SHA-256", buf);
+    }).then(function (dg) {
+      if (tok !== infoToken) return;
+      var hex = Array.prototype.map.call(new Uint8Array(dg), function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join("");
+      dd.textContent = "";
+      var code = document.createElement("code");
+      code.className = "info-hash";
+      code.textContent = hex;
+      var cp = document.createElement("button");
+      cp.type = "button";
+      cp.className = "info-hash-btn";
+      cp.textContent = t("info.copy");
+      cp.addEventListener("click", function () {
+        try { navigator.clipboard.writeText(hex).then(function () { transientNote(t("info.copied")); }, function () {}); } catch (x) {}
+      });
+      dd.appendChild(code);
+      dd.appendChild(cp);
+    }).catch(function (err) {
+      if (tok === infoToken) dd.textContent = err && err.message === "big" ? t("info.tooBig") : t("toast.opFail");
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || !e.altKey || e.ctrlKey || e.metaKey) return;
+    if (typingIn(e.target) || document.querySelector("dialog[open]")) return;
+    e.preventDefault();
+    infoToggle();
+  });
+
+  // ---------- L4 Batch rename ----------
+  // Rename with several items selected: replace text, add text, number
+  // or change case, with a live list of old → new names. Nothing runs
+  // while a name is not allowed, given twice or taken by an item that
+  // stays; a ring of names goes through a temporary name. One Undo.
+  var batchItems = [], batchOthers = {};
+  function batchOpen() {
+    var d = drv();
+    var paths = selectionPaths().filter(function (p) {
+      return !CORE.isTrashPath(p) && !(d && typeof d.isLabelPath === "function" && d.isLabelPath(p));
+    });
+    if (!paths.length) return;
+    var order = {};
+    lastEntries.forEach(function (e, i) { order[entryPath(e)] = i; });
+    paths.sort(function (a, b) {
+      var ia = a in order ? order[a] : 1e9, ib = b in order ? order[b] : 1e9;
+      return ia - ib || (a < b ? -1 : 1);
+    });
+    needLocal(paths).then(function (ok) {
+      if (!ok) return null;
+      refreshKeepSel(paths);
+      var dirs = {};
+      paths.forEach(function (p) { dirs[parentOf(p)] = 1; });
+      var names = {};
+      return Promise.all(Object.keys(dirs).map(function (dir) {
+        return fsList(dir, true).then(function (list) { names[dir] = list; }, function () { names[dir] = []; });
+      })).then(function () {
+        var inSel = {};
+        paths.forEach(function (p) { inSel[p] = 1; });
+        batchItems = paths.map(function (p) {
+          var dir = parentOf(p), nm = baseName(p), isDir = false;
+          (names[dir] || []).forEach(function (e) { if (e.name === nm) isDir = !!e.dir; });
+          return { path: p, dir: dir, name: nm, isDir: isDir };
+        });
+        batchOthers = {};
+        Object.keys(names).forEach(function (dir) {
+          batchOthers[dir] = names[dir].filter(function (e) { return !inSel[join(dir, e.name)]; }).map(function (e) { return e.name; });
+        });
+        batchDialog();
+      });
+    });
+  }
+  function batchField(parent, labelKey, input) {
+    var l = document.createElement("label");
+    l.className = "batch-field";
+    var s = document.createElement("span");
+    s.textContent = t(labelKey);
+    l.appendChild(s);
+    l.appendChild(input);
+    parent.appendChild(l);
+    return input;
+  }
+  function batchInput(type, name, value) {
+    var i = document.createElement(type === "select" ? "select" : "input");
+    if (type !== "select") { i.type = type; i.autocomplete = "off"; i.spellcheck = false; }
+    i.name = name;
+    if (value != null) i.value = value;
+    return i;
+  }
+  function batchSelect(name, keys) {
+    var sel = batchInput("select", name);
+    keys.forEach(function (k) {
+      var o = document.createElement("option");
+      o.value = k[0];
+      o.textContent = t(k[1]);
+      sel.appendChild(o);
+    });
+    return sel;
+  }
+  function batchDialog() {
+    var dlg = $("dlg-batch");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "dlg-batch";
+      dlg.className = "f-dialog";
+      var form = document.createElement("form");
+      form.method = "dialog";
+      form.autocomplete = "off";
+      var h = document.createElement("h3");
+      h.className = "batch-title";
+      form.appendChild(h);
+      var top = document.createElement("div");
+      top.className = "batch-grid";
+      batchField(top, "batch.mode", batchSelect("mode", [["replace", "batch.replace"], ["add", "batch.add"], ["number", "batch.number"], ["case", "batch.case"]]));
+      form.appendChild(top);
+      var panes = {
+        replace: function (g) {
+          batchField(g, "batch.find", batchInput("text", "find", ""));
+          batchField(g, "batch.with", batchInput("text", "repl", ""));
+          var c = batchInput("checkbox", "matchCase");
+          var l = document.createElement("label");
+          l.className = "batch-check";
+          l.appendChild(c);
+          l.appendChild(document.createTextNode(" " + t("batch.matchCase")));
+          g.appendChild(l);
+        },
+        add: function (g) {
+          batchField(g, "batch.text", batchInput("text", "text", ""));
+          batchField(g, "batch.where", batchSelect("where", [["end", "batch.atEnd"], ["start", "batch.atStart"]]));
+        },
+        number: function (g) {
+          batchField(g, "batch.tpl", batchInput("text", "tpl", t("batch.tplDefault")));
+          var st = batchField(g, "batch.from", batchInput("number", "start", "1"));
+          st.min = "0"; st.step = "1";
+          var pd = batchField(g, "batch.pad", batchInput("number", "pad", "2"));
+          pd.min = "1"; pd.max = "9"; pd.step = "1";
+        },
+        "case": function (g) {
+          batchField(g, "batch.caseKind", batchSelect("caseKind", [["lower", "batch.lower"], ["upper", "batch.upper"], ["title", "batch.titleCase"]]));
+        }
+      };
+      Object.keys(panes).forEach(function (k) {
+        var g = document.createElement("div");
+        g.className = "batch-grid batch-pane";
+        g.dataset.mode = k;
+        panes[k](g);
+        form.appendChild(g);
+      });
+      var keep = batchInput("checkbox", "keepExt");
+      keep.checked = true;
+      var kl = document.createElement("label");
+      kl.className = "batch-check";
+      kl.appendChild(keep);
+      kl.appendChild(document.createTextNode(" " + t("batch.keepExt")));
+      form.appendChild(kl);
+      var ul = document.createElement("ul");
+      ul.className = "batch-prev";
+      form.appendChild(ul);
+      var sum = document.createElement("p");
+      sum.className = "batch-sum";
+      sum.setAttribute("aria-live", "polite");
+      form.appendChild(sum);
+      var row = document.createElement("div");
+      row.className = "dlg-row";
+      var cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.textContent = t("dlg.cancel");
+      cancel.addEventListener("click", function () { dlg.close(); });
+      var go = document.createElement("button");
+      go.type = "submit";
+      go.className = "primary batch-go";
+      go.textContent = t("batch.go");
+      row.appendChild(cancel);
+      row.appendChild(go);
+      form.appendChild(row);
+      form.addEventListener("input", batchPaint);
+      form.addEventListener("change", batchPaint);
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var plan = batchPlan();
+        if (!plan.ok || !plan.pairs.length) return;
+        dlg.close();
+        batchRun(plan.pairs);
+      });
+      dlg.appendChild(form);
+      document.body.appendChild(dlg);
+    }
+    dlg.querySelector(".batch-title").textContent = tfmt("batch.title", { n: batchItems.length });
+    batchPaint();
+    if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
+    setTimeout(function () {
+      var m = dlg.querySelector('select[name="mode"]').value;
+      var f = dlg.querySelector('.batch-pane[data-mode="' + m + '"] input');
+      if (f) f.focus();
+    }, 50);
+  }
+  function batchOpts() {
+    var f = $("dlg-batch").querySelector("form");
+    var v = function (n) { var el = f.elements[n]; return el ? (el.type === "checkbox" ? el.checked : el.value) : ""; };
+    return { mode: v("mode"), find: v("find"), repl: v("repl"), matchCase: v("matchCase"), text: v("text"),
+             where: v("where"), tpl: v("tpl"), start: v("start"), pad: v("pad"), caseKind: v("caseKind"), keepExt: v("keepExt") };
+  }
+  function batchPlan() {
+    var o = batchOpts();
+    var nn = batchItems.map(function (it, i) { return CORE.batchName(it.name, it.isDir, o, i); });
+    var st = CORE.batchCheck(batchItems, nn, batchOthers, BAD_CHARS, function (dir, n) {
+      return dir === ROOT && HIDDEN_ROOT.indexOf(n) !== -1;
+    });
+    var pairs = [], bad = 0;
+    st.forEach(function (s, i) {
+      if (s === "ok") pairs.push([batchItems[i].path, join(batchItems[i].dir, nn[i])]);
+      else if (s !== "same") bad++;
+    });
+    return { o: o, names: nn, st: st, pairs: pairs, bad: bad, ok: bad === 0 };
+  }
+  function batchPaint() {
+    var dlg = $("dlg-batch");
+    if (!dlg) return;
+    var plan = batchPlan();
+    dlg.querySelectorAll(".batch-pane").forEach(function (g) { g.hidden = g.dataset.mode !== plan.o.mode; });
+    var ul = dlg.querySelector(".batch-prev");
+    ul.textContent = "";
+    batchItems.forEach(function (it, i) {
+      var li = document.createElement("li");
+      li.className = "batch-" + plan.st[i];
+      var a = document.createElement("span");
+      a.className = "batch-old";
+      a.textContent = it.name;
+      var arrow = document.createElement("span");
+      arrow.className = "batch-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "→";
+      var b = document.createElement("span");
+      b.className = "batch-new";
+      b.textContent = plan.names[i] || "—";
+      li.appendChild(a);
+      li.appendChild(arrow);
+      li.appendChild(b);
+      if (plan.st[i] !== "ok" && plan.st[i] !== "same") {
+        var why = document.createElement("span");
+        why.className = "batch-why";
+        why.textContent = t("batch." + plan.st[i]);
+        li.appendChild(why);
+      }
+      ul.appendChild(li);
+    });
+    var sum = dlg.querySelector(".batch-sum");
+    sum.textContent = plan.bad ? (plan.bad === 1 ? t("batch.fix1") : tfmt("batch.fix", { n: plan.bad }))
+      : plan.pairs.length ? tfmt("batch.sum", { n: plan.pairs.length }) : t("batch.none");
+    sum.classList.toggle("bad", !!plan.bad);
+    dlg.querySelector(".batch-go").disabled = !plan.ok || !plan.pairs.length;
+  }
+  function batchRun(pairs) {
+    var steps = CORE.batchSteps(pairs);
+    var op = opStart("rename", pairs.length);
+    var done = [], temps = {}, failed = false, chain = Promise.resolve(true);
+    steps.forEach(function (sp) {
+      chain = chain.then(function (go) {
+        if (!go || failed) return false;
+        // Pause and Cancel only between whole renames, never inside a ring.
+        var gate = Object.keys(temps).length ? Promise.resolve(true) : opGate(op);
+        return gate.then(function (g) {
+          if (!g) return false;
+          return there(sp[0]).then(function (st) {
+            if (!st) { failed = true; return false; }
+            return relocate(sp[0], sp[1], !!st.dir).then(function () {
+              done.push(sp);
+              if (temps[sp[0]]) delete temps[sp[0]];
+              else if (baseName(sp[1]).indexOf(".oros-rename-") === 0) temps[sp[1]] = 1;
+              else opStep(op, baseName(sp[1]));
+              return true;
+            }, function () { failed = true; return false; });
+          });
+        });
+      });
+    });
+    chain.then(function () {
+      opEnd(op);
+      var n = done.filter(function (sp) { return baseName(sp[1]).indexOf(".oros-rename-") !== 0; }).length;
+      if (done.length) undoNote(failed ? tfmt("batch.part", { n: n, m: pairs.length }) : tfmt("batch.done", { n: n }), { k: "mv", pairs: done });
+      else if (failed) transientNote(t("toast.opFail"));
+      markDirty();
+      clearSelection();
+      refresh();
+    });
+  }
+
+  // ---------- L5 Keyboard ----------
+  // The keys of desktop file managers: arrows/Home/End move (Shift
+  // extends, Ctrl only moves the focus), Ctrl+A, F2, Ctrl+C/X/V,
+  // Backspace or Alt+Up, Alt+Left/Right (also the mouse's back and
+  // forward buttons), Ctrl+F or /, Ctrl+Shift+N, F5, typing a name
+  // jumps to it, ? lists them all. Never while typing, in a dialog or
+  // in the preview.
+  var navBack = [], navFwd = [], navFromHist = false, NAV_MAX = 50;
+  function navHistPush(path) {
+    if (navFromHist) { navFromHist = false; return; }
+    if (view === "files" && cwd && cwd !== path) {
+      navBack.push(cwd);
+      if (navBack.length > NAV_MAX) navBack.shift();
+      navFwd = [];
+    }
+  }
+  function navStep(fwd) {
+    var from = fwd ? navFwd : navBack, to = fwd ? navBack : navFwd;
+    var p = from.pop();
+    if (!p) return;
+    if (view === "files" && cwd) to.push(cwd);
+    navFromHist = true;
+    navigate(p);
+  }
+  var clip = null;   // { cut: bool, paths: [] } — this window only
+  function clipSet(cut) {
+    var paths = selectionPaths().filter(function (p) { return !CORE.isTrashPath(p); });
+    if (!paths.length || view === "trash") return;
+    clip = { cut: !!cut, paths: paths };
+    clipPaint();
+    transientNote(tfmt(cut ? "kb.cutN" : "kb.copiedN", { n: paths.length }));
+  }
+  function clipPaint() {
+    var on = {};
+    if (clip && clip.cut) clip.paths.forEach(function (p) { on[p] = 1; });
+    var rows = $("entries") ? $("entries").querySelectorAll(".entry") : [];
+    for (var i = 0; i < rows.length; i++) rows[i].classList.toggle("cut", !!on[rows[i].dataset.path]);
+  }
+  function clipPaste() {
+    if (!clip || view !== "files") return;
+    var c = clip, dst = cwd;
+    needLocal(c.paths).then(function (ok) {
+      if (!ok) return;
+      if (c.cut) { clip = null; performMove(c.paths, dst); }
+      else performCopy(c.paths, dst);
+    });
+  }
+  function kbRows() { return $("entries") ? Array.prototype.slice.call($("entries").querySelectorAll(".entry")) : []; }
+  function kbCols(rows) {
+    if (prefs.layout !== "grid" || rows.length < 2) return 1;
+    var top = rows[0].offsetTop, n = 0;
+    while (n < rows.length && rows[n].offsetTop === top) n++;
+    return Math.max(1, n);
+  }
+  function kbMove(key, ev) {
+    var rows = kbRows();
+    if (!rows.length) return;
+    var cur = rows.indexOf(document.activeElement);
+    if (cur < 0) {
+      var prim = selectionPrimary();
+      cur = prim ? rows.findIndex(function (r) { return r.dataset.path === prim.path; }) : -1;
+    }
+    var cols = kbCols(rows), n = rows.length, to;
+    if (cur < 0) to = key === "End" || key === "ArrowUp" ? n - 1 : 0;
+    else if (key === "ArrowDown") to = Math.min(n - 1, cur + cols);
+    else if (key === "ArrowUp") to = Math.max(0, cur - cols);
+    else if (key === "ArrowRight") to = Math.min(n - 1, cur + 1);
+    else if (key === "ArrowLeft") to = Math.max(0, cur - 1);
+    else if (key === "Home") to = 0;
+    else if (key === "End") to = n - 1;
+    else if (key === "PageDown") to = Math.min(n - 1, cur + 10 * cols);
+    else if (key === "PageUp") to = Math.max(0, cur - 10 * cols);
+    var li = rows[to];
+    li.focus();
+    try { li.scrollIntoView({ block: "nearest" }); } catch (x) {}
+    if (ev.ctrlKey || ev.metaKey) return;          // focus only; Space toggles
+    var idx = +li.dataset.index;
+    if (ev.shiftKey) {
+      if (anchorIndex < 0) anchorIndex = cur < 0 ? idx : +rows[cur].dataset.index;
+      selectedPaths = {};
+      var a = Math.min(anchorIndex, idx), b = Math.max(anchorIndex, idx);
+      for (var i = a; i <= b; i++) if (lastEntries[i]) selectedPaths[entryPath(lastEntries[i])] = true;
+    } else {
+      selectedPaths = {};
+      selectedPaths[li.dataset.path] = true;
+      anchorIndex = idx;
+    }
+    paintSelection();
+    updateActionButtons();
+  }
+  var kbTyped = "", kbTypedAt = 0;
+  function kbJump(ch) {
+    var now = Date.now();
+    kbTyped = (now - kbTypedAt > 1000 ? "" : kbTyped) + ch;
+    kbTypedAt = now;
+    var want = CORE.fold(kbTyped);
+    var rows = kbRows();
+    for (var i = 0; i < rows.length; i++) {
+      var e = lastEntries[+rows[i].dataset.index];
+      if (!e) continue;
+      if (CORE.fold(e.disp || e.name).indexOf(want) === 0 || CORE.fold(e.name).indexOf(want) === 0) {
+        selectedPaths = {};
+        selectedPaths[rows[i].dataset.path] = true;
+        anchorIndex = +rows[i].dataset.index;
+        rows[i].focus();
+        try { rows[i].scrollIntoView({ block: "nearest" }); } catch (x) {}
+        paintSelection();
+        updateActionButtons();
+        return;
+      }
+    }
+  }
+  var KB_LIST = [
+    ["↑ ↓ ← → · Home · End", "kb.move"], ["Shift + ↑ ↓", "kb.extend"],
+    ["Space", "kb.toggle"], ["Ctrl+A", "kb.all"], ["Enter", "kb.open"], ["Alt+Enter", "act.info"],
+    ["F2", "act.rename"], ["Ctrl+C · Ctrl+X · Ctrl+V", "kb.clip"], ["Delete", "kb.trash"],
+    ["Shift+Delete", "kb.forever"], ["Ctrl+Z · Ctrl+Y", "kb.undo"], ["Backspace · Alt+↑", "kb.up"],
+    ["Alt+← · Alt+→", "kb.backFwd"], ["Ctrl+F · /", "kb.search"], ["Ctrl+Shift+N", "kb.newFolder"],
+    ["F5", "kb.refresh"], ["F3", "pane.title"], ["Ctrl+H", "hidden.show"], ["Ctrl+I \u00b7 Ctrl+S", "kb.filter"], ["Ctrl+Shift+I", "filter.invert"], ["a…z", "kb.jump"], ["Esc", "kb.esc"], ["?", "kb.title"]
+  ];
+  function kbSheet() {
+    var dlg = $("dlg-keys");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "dlg-keys";
+      dlg.className = "f-dialog";
+      var h = document.createElement("h3");
+      h.textContent = t("kb.title");
+      dlg.appendChild(h);
+      var dl = document.createElement("dl");
+      dl.className = "kb-list";
+      KB_LIST.forEach(function (k) {
+        var dt = document.createElement("dt");
+        k[0].split(" · ").forEach(function (part, i) {
+          if (i) dt.appendChild(document.createTextNode(" "));
+          var kbd = document.createElement("kbd");
+          kbd.textContent = part;
+          dt.appendChild(kbd);
+        });
+        var dd = document.createElement("dd");
+        dd.textContent = t(k[1]);
+        dl.appendChild(dt);
+        dl.appendChild(dd);
+      });
+      dlg.appendChild(dl);
+      var row = document.createElement("div");
+      row.className = "dlg-row";
+      var close = document.createElement("button");
+      close.type = "button";
+      close.textContent = t("sync.close");
+      close.addEventListener("click", function () { dlg.close(); });
+      row.appendChild(close);
+      dlg.appendChild(row);
+      document.body.appendChild(dlg);
+    }
+    if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
+    var cb = dlg.querySelector(".dlg-row button");
+    if (cb) cb.focus();
+  }
+  function kbBusy(e) {
+    return typingIn(e.target) || typingIn(document.activeElement) || pvOverlay || !!document.querySelector("dialog[open], #dbx-pv");
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.defaultPrevented || kbBusy(e)) return;
+    var k = e.key || "", ctrl = e.ctrlKey || e.metaKey, lk = k.toLowerCase();
+    var onRow = !!(e.target && e.target.classList && e.target.classList.contains("entry"));
+    var done = function () { e.preventDefault(); };
+    if (ctxMenu && k !== "Escape") return;
+    if (/^(Arrow(Up|Down|Left|Right)|Home|End|PageUp|PageDown)$/.test(k) && !e.altKey) {
+      var ae = document.activeElement;
+      if (!onRow && ae && ae !== document.body && !($("entries") && $("entries").contains(ae))) return;   // the tree and buttons keep their keys
+      if (prefs.layout !== "grid" && (k === "ArrowLeft" || k === "ArrowRight")) return;
+      done(); kbMove(k, e); return;
+    }
+    if (e.altKey && !ctrl && k === "ArrowUp") { done(); $("up").click(); return; }
+    if (e.altKey && !ctrl && (k === "ArrowLeft" || k === "ArrowRight")) { done(); navStep(k === "ArrowRight"); return; }
+    if (k === "Backspace" && !ctrl && !e.altKey) { done(); $("up").click(); return; }
+    if (k === "F2" && !ctrl) { done(); if (!$("rename").disabled) $("rename").click(); return; }
+    if (k === "F5" && !ctrl) { done(); refresh(); return; }
+    if (ctrl && !e.altKey && !e.shiftKey && lk === "a") { done(); lastEntries.forEach(function (x) { selectedPaths[entryPath(x)] = true; }); paintSelection(); updateActionButtons(); return; }
+    if (ctrl && !e.altKey && !e.shiftKey && (lk === "c" || lk === "x")) {
+      if (window.getSelection && String(window.getSelection())) return;   // copying page text
+      done(); clipSet(lk === "x"); return;
+    }
+    if (ctrl && !e.altKey && !e.shiftKey && lk === "v") { done(); clipPaste(); return; }
+    if (ctrl && e.shiftKey && !e.altKey && lk === "n") { done(); if (!$("new-folder").disabled) openNameDialog("folder"); return; }
+    if ((ctrl && !e.altKey && !e.shiftKey && lk === "f") || (k === "/" && !ctrl && !e.altKey)) {
+      var si = $("search-input");
+      if (si) { done(); si.focus(); try { si.select(); } catch (x) {} }
+      return;
+    }
+    if (k === "?" && !ctrl && !e.altKey) { done(); kbSheet(); return; }
+    if (!onRow && !ctrl && !e.altKey && k === "Enter") {
+      var p = selectionPrimary();
+      if (p && selectionCount() === 1) {
+        for (var i = 0; i < lastEntries.length; i++) if (entryPath(lastEntries[i]) === p.path) { done(); activateEntry(lastEntries[i], p.path); return; }
+      }
+      return;
+    }
+    if (!onRow && k === "Delete" && selectionCount() > 0) { done(); openDeleteDialog(e.shiftKey || view === "trash" ? "forever" : "trash"); return; }
+    if (k === "Escape" && clip && clip.cut) { clip = null; clipPaint(); return; }
+    if (!ctrl && !e.altKey && k.length === 1 && k !== " " && /\S/.test(k)) { kbJump(k); }
+  });
+  document.addEventListener("mouseup", function (e) {
+    if (e.button !== 3 && e.button !== 4) return;
+    if (pvOverlay || document.querySelector("dialog[open]")) return;
+    e.preventDefault();
+    navStep(e.button === 4);
+  });
+
+  // ---------- L6 Tabs and a second folder (computer) ----------
+  // Tabs: several folders open, one list shown; each tab remembers its
+  // folder (device-local prefs.tabs / prefs.tab). The strip shows only
+  // with two tabs or more and only on a wide screen. The second folder
+  // (F3 or the toolbar button) lists another folder beside this one:
+  // drag between them (Ctrl copies), or Copy here / Move here for the
+  // selection of the main list.
+  function wideScreen(px) {
+    try { return window.matchMedia("(min-width: " + px + "px)").matches; } catch (e) { return true; }
+  }
+  function folderLabel(p) {
+    if (!p || p === ROOT) return t("tree.root");
+    var d = drv();
+    if (d && typeof d.isLabelPath === "function" && d.isLabelPath(p)) return CORE.nameOf(names, p) || d.defaultName(p);
+    if (d && typeof d.root === "function" && p === d.root()) return "Drive";
+    return baseName(p);
+  }
+  function tabsList() { return prefs && Array.isArray(prefs.tabs) ? prefs.tabs : []; }
+  function tabNote(path) {
+    var tl = tabsList();
+    if (tl.length > 1 && tl[prefs.tab]) { tl[prefs.tab].p = path; savePrefs(); }
+    tabsPaint(path);
+  }
+  function tabOpen(path) {
+    var tl = tabsList();
+    if (tl.length < 2) { prefs.tabs = tl = [{ p: view === "files" ? cwd : ROOT }]; prefs.tab = 0; }
+    tl.push({ p: path });
+    prefs.tab = tl.length - 1;
+    savePrefs();
+    navigate(path);
+  }
+  function tabSwitch(i) {
+    var tl = tabsList();
+    if (!tl[i] || i === prefs.tab) return;
+    prefs.tab = i;
+    savePrefs();
+    var p = tl[i].p || ROOT;
+    there(p).then(function (st) { navigate(st && p.indexOf(ROOT) === 0 ? p : ROOT); });
+  }
+  function tabClose(i) {
+    var tl = tabsList();
+    if (!tl[i]) return;
+    tl.splice(i, 1);
+    var was = prefs.tab;
+    if (tl.length < 2) { prefs.tabs = []; prefs.tab = 0; savePrefs(); tabsPaint(cwd); if (i === was && tl[0]) navigate(tl[0].p); return; }
+    if (i < was || was >= tl.length) prefs.tab = Math.max(0, was - 1);
+    savePrefs();
+    if (i === was) navigate(tl[prefs.tab].p); else tabsPaint(cwd);
+  }
+  function tabsPaint(path) {
+    var tl = tabsList(), host = $("tabs");
+    if (tl.length < 2) { if (host) host.hidden = true; return; }
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "tabs";
+      host.setAttribute("role", "tablist");
+      var split = $("split");
+      if (!split || !split.parentNode) return;
+      split.parentNode.insertBefore(host, split);
+    }
+    host.hidden = false;
+    host.textContent = "";
+    tl.forEach(function (tb, i) {
+      var b = document.createElement("div");
+      b.className = "tab" + (i === prefs.tab ? " on" : "");
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", i === prefs.tab ? "true" : "false");
+      b.tabIndex = 0;
+      var p = i === prefs.tab && path ? path : tb.p;
+      b.title = shortenPath(p);
+      var l = document.createElement("span");
+      l.className = "tab-name";
+      l.textContent = folderLabel(p);
+      var x = document.createElement("button");
+      x.type = "button";
+      x.className = "tab-x";
+      x.textContent = "×";
+      x.title = t("tabs.close");
+      x.setAttribute("aria-label", t("tabs.close") + ": " + l.textContent);
+      x.addEventListener("click", function (ev) { ev.stopPropagation(); tabClose(i); });
+      b.appendChild(l);
+      b.appendChild(x);
+      b.addEventListener("click", function () { tabSwitch(i); });
+      b.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); tabSwitch(i); } });
+      b.addEventListener("auxclick", function (ev) { if (ev.button === 1) { ev.preventDefault(); tabClose(i); } });
+      b.addEventListener("dragover", function (ev) { ev.preventDefault(); });
+      b.addEventListener("drop", function (ev) { ev.preventDefault(); handleDrop(ev, tb.p); });
+      host.appendChild(b);
+    });
+    var plus = document.createElement("button");
+    plus.type = "button";
+    plus.className = "tab-plus";
+    plus.textContent = "+";
+    plus.title = t("tabs.new");
+    plus.setAttribute("aria-label", t("tabs.new"));
+    plus.addEventListener("click", function () { tabOpen(view === "files" ? cwd : ROOT); });
+    host.appendChild(plus);
+  }
+
+  var paneTimer = null, paneToken = 0, paneSel = {}, paneDrag = null;
+  function paneOn() { return !!(prefs && prefs.split && prefs.split.on); }
+  function paneToggle(on) {
+    prefs.split = prefs.split || {};
+    prefs.split.on = on === undefined ? !paneOn() : !!on;
+    if (!prefs.split.p) prefs.split.p = view === "files" ? cwd : ROOT;
+    savePrefs();
+    panePaint();
+  }
+  function paneSoon() {
+    if (!paneOn()) return;
+    clearTimeout(paneTimer);
+    paneTimer = setTimeout(panePaint, 150);
+  }
+  function paneGo(p) {
+    prefs.split.p = p;
+    paneSel = {};
+    savePrefs();
+    panePaint();
+  }
+  function paneIcon(dir) {
+    var NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg");
+    [["width", "15"], ["height", "15"], ["viewBox", "0 0 24 24"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]].forEach(function (a) { sv.setAttribute(a[0], a[1]); });
+    var pa = document.createElementNS(NS, "path");
+    pa.setAttribute("d", dir ? "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" : "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6");
+    sv.appendChild(pa);
+    var g = document.createElement("span");
+    g.className = "glyph " + (dir ? "folder" : "file");
+    g.appendChild(sv);
+    return g;
+  }
+  function paneBtn(cls, text, title, fn) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = cls;
+    b.textContent = text;
+    if (title) { b.title = title; b.setAttribute("aria-label", title); }
+    b.addEventListener("click", fn);
+    return b;
+  }
+  function paneDropInto(paths, dst, ev) {
+    if (!paths.length || !dst) return;
+    needLocal(paths).then(function (ok) {
+      if (!ok) return;
+      if (ev && (ev.ctrlKey || ev.metaKey)) performCopy(paths, dst); else performMove(paths, dst);
+    });
+  }
+  function paneActs() {
+    var pane = $("pane2");
+    if (!pane || pane.hidden) return;
+    var canAct = view === "files" && selectionCount() > 0;
+    pane.querySelector(".p2-copy").disabled = !canAct;
+    pane.querySelector(".p2-move").disabled = !canAct;
+  }
+  function panePaint() {
+    var btn = $("split-btn");
+    var on = paneOn();
+    if (btn) { btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.classList.toggle("on", on); }
+    var pane = $("pane2");
+    if (!on) { if (pane) pane.hidden = true; document.body.classList.remove("pane2-on"); return; }
+    if (!pane) {
+      pane = document.createElement("section");
+      pane.id = "pane2";
+      pane.setAttribute("aria-label", t("pane.title"));
+      var head = document.createElement("div");
+      head.className = "p2-head";
+      head.appendChild(paneBtn("tool p2-up", "↑", t("pane.up"), function () {
+        var p = prefs.split.p;
+        if (p && p !== ROOT) paneGo(parentOf(p) === "/" ? ROOT : parentOf(p));
+      }));
+      var nm = document.createElement("span");
+      nm.className = "p2-path";
+      head.appendChild(nm);
+      head.appendChild(paneBtn("tool p2-x", "×", t("pane.close"), function () { paneToggle(false); }));
+      pane.appendChild(head);
+      var acts = document.createElement("div");
+      acts.className = "p2-acts";
+      acts.appendChild(paneBtn("p2-copy", t("pane.copyHere"), "", function () { paneDropInto(selectionPaths(), prefs.split.p, { ctrlKey: true }); }));
+      acts.appendChild(paneBtn("p2-move", t("pane.moveHere"), "", function () { paneDropInto(selectionPaths(), prefs.split.p, null); }));
+      pane.appendChild(acts);
+      var ul = document.createElement("ul");
+      ul.className = "p2-list";
+      pane.appendChild(ul);
+      pane.addEventListener("dragover", function (ev) { ev.preventDefault(); pane.classList.add("drop-target"); });
+      pane.addEventListener("dragleave", function (ev) { if (!pane.contains(ev.relatedTarget)) pane.classList.remove("drop-target"); });
+      pane.addEventListener("drop", function (ev) {
+        ev.preventDefault();
+        pane.classList.remove("drop-target");
+        if (paneDrag) { paneDrag = null; return; }              // dropped back on itself
+        var target = ev.target.closest && ev.target.closest(".p2-row.dir");
+        var dst = target ? target.dataset.path : prefs.split.p;
+        if (draggingEntryPath) { draggingEntryPath = null; paneDropInto(selectionPaths(), dst, ev); return; }
+        var files = ev.dataTransfer && ev.dataTransfer.files;
+        if (files && files.length) importFilesList(files, dst);
+      });
+      var split = $("split");
+      if (!split) return;
+      split.insertBefore(pane, $("info-pane"));
+    }
+    pane.hidden = false;
+    document.body.classList.add("pane2-on");
+    var path = prefs.split.p || ROOT, tok = ++paneToken;
+    pane.querySelector(".p2-path").textContent = folderLabel(path);
+    pane.querySelector(".p2-path").title = shortenPath(path);
+    pane.querySelector(".p2-up").disabled = path === ROOT;
+    paneActs();
+    listView(path).then(function (list) {
+      if (tok !== paneToken) return;
+      var ul = pane.querySelector(".p2-list");
+      ul.textContent = "";
+      var rows = applySort(list.filter(function (e) { return !(path === ROOT && HIDDEN_ROOT.indexOf(e.name) !== -1) && (prefs.hidden || !CORE.isHiddenName(e.name)); }));
+      if (!rows.length) {
+        var em = document.createElement("li");
+        em.className = "p2-empty";
+        em.textContent = t("empty.title");
+        ul.appendChild(em);
+      }
+      rows.forEach(function (e) {
+        var p = join(path, e.name);
+        var li = document.createElement("li");
+        li.className = "p2-row" + (e.dir ? " dir" : "") + (e.cloud ? " cloud" : "") + (paneSel[p] ? " selected" : "");
+        li.dataset.path = p;
+        li.tabIndex = 0;
+        li.draggable = !e.cloud;
+        li.appendChild(paneIcon(e.dir));
+        var n = document.createElement("span");
+        n.className = "p2-name";
+        n.textContent = e.disp || e.name;
+        li.title = e.name;
+        li.appendChild(n);
+        var sz = document.createElement("span");
+        sz.className = "p2-size";
+        sz.textContent = !e.dir && typeof e.size === "number" ? fmtKB(e.size) : "";
+        li.appendChild(sz);
+        li.addEventListener("click", function (ev) {
+          if (!(ev.ctrlKey || ev.metaKey)) paneSel = {};
+          paneSel[p] = !paneSel[p];
+          var all = ul.querySelectorAll(".p2-row");
+          for (var i = 0; i < all.length; i++) all[i].classList.toggle("selected", !!paneSel[all[i].dataset.path]);
+        });
+        var open = function () {
+          if (e.dir) paneGo(p);
+          else navigate(path);   // a file: show its folder in the main list
+        };
+        li.addEventListener("dblclick", open);
+        li.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); ev.stopPropagation(); open(); } });
+        li.addEventListener("dragstart", function (ev) {
+          if (!paneSel[p]) { paneSel = {}; paneSel[p] = true; li.classList.add("selected"); }
+          paneDrag = Object.keys(paneSel).filter(function (k) { return paneSel[k]; });
+          try { ev.dataTransfer.setData("application/x-oros-pane", "1"); ev.dataTransfer.effectAllowed = "copyMove"; } catch (x) {}
+        });
+        li.addEventListener("dragend", function () { setTimeout(function () { paneDrag = null; }, 0); });
+        ul.appendChild(li);
+      });
+    }, function () {
+      if (tok !== paneToken) return;
+      if (path !== ROOT) paneGo(ROOT);
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "F3" || e.ctrlKey || e.metaKey || e.altKey || kbBusy(e)) return;
+    if (!wideScreen(900)) return;
+    e.preventDefault();
+    paneToggle();
+  });
+
+  // ---------- L7 Filter and select by pattern ----------
+  // A filter bar (funnel button, Ctrl+I, or Ctrl+S to select by
+  // pattern) narrows the open folder to names like "*.jpg; IMG_*" and
+  // to one kind; "Select shown" selects what is left, "Invert" flips
+  // the selection. Only the open folder; a new folder starts unfiltered.
+  var filt = { q: "", kind: "" }, filtTotal = 0, filtTimer = null;
+  function filtActive() { return !!(filt.q || filt.kind) && view === "files" && searchQuery === null; }
+  function filtReset() {
+    filt = { q: "", kind: "" };
+    var fb = $("filter-bar");
+    if (fb) {
+      fb.querySelector("input").value = "";
+      fb.querySelector("select").value = "";
+    }
+    filtPaintBtn();
+  }
+  function filtPaintBtn() {
+    var b = $("filter-btn"), fb = $("filter-bar");
+    if (b) b.setAttribute("aria-pressed", (fb && !fb.hidden) || filt.q || filt.kind ? "true" : "false");
+  }
+  function filtCount() {
+    var fb = $("filter-bar");
+    if (!fb || fb.hidden) return;
+    fb.querySelector(".fb-count").textContent = filtActive() ? tfmt("filter.count", { n: lastEntries.length, t: filtTotal }) : "";
+  }
+  function filtInvert() {
+    var next = {};
+    lastEntries.forEach(function (e) { var p = entryPath(e); if (!selectedPaths[p]) next[p] = true; });
+    selectedPaths = next;
+    paintSelection();
+    updateActionButtons();
+  }
+  function filtSelectShown() {
+    selectedPaths = {};
+    lastEntries.forEach(function (e) { selectedPaths[entryPath(e)] = true; });
+    paintSelection();
+    updateActionButtons();
+  }
+  function filtOpen(focus) {
+    var fb = $("filter-bar");
+    if (!fb) {
+      fb = document.createElement("div");
+      fb.id = "filter-bar";
+      var inp = document.createElement("input");
+      inp.type = "text";
+      inp.autocomplete = "off";
+      inp.spellcheck = false;
+      inp.placeholder = t("filter.placeholder");
+      inp.setAttribute("aria-label", t("filter.title"));
+      var kind = document.createElement("select");
+      kind.setAttribute("aria-label", t("filter.kind"));
+      [["", "filter.all"], ["folder", "filter.folder"], ["image", "filter.image"], ["audio", "filter.audio"], ["video", "filter.video"], ["doc", "filter.doc"], ["archive", "filter.archive"], ["other", "filter.other"]].forEach(function (k) {
+        var o = document.createElement("option");
+        o.value = k[0];
+        o.textContent = t(k[1]);
+        kind.appendChild(o);
+      });
+      var cnt = document.createElement("span");
+      cnt.className = "fb-count";
+      cnt.setAttribute("aria-live", "polite");
+      var selB = document.createElement("button");
+      selB.type = "button";
+      selB.textContent = t("filter.selectShown");
+      selB.addEventListener("click", filtSelectShown);
+      var invB = document.createElement("button");
+      invB.type = "button";
+      invB.textContent = t("filter.invert");
+      invB.addEventListener("click", filtInvert);
+      var x = document.createElement("button");
+      x.type = "button";
+      x.className = "fb-x";
+      x.textContent = "×";
+      x.title = t("filter.close");
+      x.setAttribute("aria-label", t("filter.close"));
+      x.addEventListener("click", filtClose);
+      var apply = function () {
+        filt = { q: inp.value.trim(), kind: kind.value };
+        filtPaintBtn();
+        clearTimeout(filtTimer);
+        filtTimer = setTimeout(refresh, 120);
+      };
+      inp.addEventListener("input", apply);
+      kind.addEventListener("change", apply);
+      inp.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); filtClose(); }
+        else if (ev.key === "Enter") { ev.preventDefault(); filtSelectShown(); }
+      });
+      [inp, kind, cnt, selB, invB, x].forEach(function (el) { fb.appendChild(el); });
+      var sb = $("search-bar");
+      if (sb && sb.parentNode) sb.parentNode.insertBefore(fb, sb.nextSibling);
+      else if ($("split")) $("split").parentNode.insertBefore(fb, $("split"));
+    }
+    fb.hidden = false;
+    filtPaintBtn();
+    filtCount();
+    if (focus !== false) { var i0 = fb.querySelector("input"); i0.focus(); try { i0.select(); } catch (e) {} }
+  }
+  function filtClose() {
+    var fb = $("filter-bar");
+    var was = filtActive();
+    filtReset();
+    if (fb) fb.hidden = true;
+    filtPaintBtn();
+    if (was) refresh();
+    var r = $("entries") && $("entries").querySelector(".entry");
+    if (r) r.focus();
+  }
+  document.addEventListener("keydown", function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || kbBusy(e)) return;
+    var k = (e.key || "").toLowerCase();
+    if (!e.shiftKey && (k === "i" || k === "s")) {
+      if (view !== "files") return;
+      e.preventDefault();
+      filtOpen();
+    } else if (e.shiftKey && k === "i") {
+      e.preventDefault();
+      filtInvert();
+    }
+  });
+
+  // ---------- L8 View per folder ----------
+  // A change of list/grid or of the sort order is kept for the folder
+  // (or place) where it was made, on this device; subfolders take it
+  // too until they have their own. The status bar's «Own view» chip
+  // offers «Use for all folders» and «Forget for this folder».
+  var viewKeyApplied = null;
+  function viewKey() { return view === "files" ? cwd : "@" + view; }
+  function viewNow() { return { l: prefs.layout === "grid" ? "grid" : "list", f: prefs.sortField || "name", a: prefs.sortAsc !== false }; }
+  function viewDef() {
+    if (!prefs.viewDef) prefs.viewDef = viewNow();
+    return prefs.viewDef;
+  }
+  function viewSync() {
+    var k = viewKey();
+    if (k === viewKeyApplied) return;
+    var d = viewDef();
+    viewKeyApplied = k;
+    var v = CORE.viewFor(prefs.views, k, d).v || d;
+    prefs.layout = v.l === "grid" ? "grid" : "list";
+    prefs.sortField = v.f || "name";
+    prefs.sortAsc = v.a !== false;
+    try { paintToggles(); updateSortIndicators(); } catch (e) {}
+    viewChip();
+  }
+  function viewKeep() {
+    viewDef();
+    prefs.views = CORE.viewSet(prefs.views, viewKey(), viewNow(), prefs.viewDef, Date.now());
+    viewKeyApplied = viewKey();
+    viewChip();
+  }
+  function viewCarry(from, to) {
+    if (!prefs.views) return;
+    prefs.views = CORE.viewMove(prefs.views, from, to);
+    savePrefs();
+  }
+  function viewChip() {
+    var host = $("status");
+    if (!host) return;
+    var own = !!(prefs.views && prefs.views[viewKey()]);
+    var chip = $("st-view");
+    document.body.classList.toggle("has-view-chip", own);
+    if (!own) { if (chip) chip.hidden = true; return; }
+    if (!chip) {
+      chip = document.createElement("button");
+      chip.type = "button";
+      chip.id = "st-view";
+      chip.className = "ops-chip view-chip";
+      chip.addEventListener("click", viewDialog);
+      host.insertBefore(chip, $("st-path"));
+    }
+    chip.hidden = false;
+    chip.textContent = t("view.own");
+    chip.title = viewHow(prefs.views[viewKey()]);
+  }
+  function viewHow(v) {
+    return tfmt("view.how", { l: t(v.l === "grid" ? "view.grid" : "view.list"), f: t("col." + (v.f || "name")), d: v.a !== false ? "▲" : "▼" });
+  }
+  function viewDialog() {
+    var dlg = $("dlg-view");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "dlg-view";
+      dlg.className = "f-dialog";
+      var h = document.createElement("h3");
+      h.textContent = t("view.own");
+      var p = document.createElement("p");
+      p.className = "view-body";
+      var row = document.createElement("div");
+      row.className = "dlg-row";
+      var mk = function (key, fn, primary) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = t(key);
+        if (primary) b.className = "primary";
+        b.addEventListener("click", function () { dlg.close(); if (fn) fn(); });
+        row.appendChild(b);
+      };
+      mk("sync.close", null);
+      mk("view.forget", function () {
+        var out = {};
+        Object.keys(prefs.views || {}).forEach(function (k) { if (k !== viewKey()) out[k] = prefs.views[k]; });
+        prefs.views = out;
+        viewKeyApplied = null;
+        savePrefs();
+        refresh();
+      });
+      mk("view.all", function () {
+        prefs.viewDef = viewNow();
+        prefs.views = {};
+        viewKeyApplied = null;
+        savePrefs();
+        refresh();
+      }, true);
+      dlg.appendChild(h);
+      dlg.appendChild(p);
+      dlg.appendChild(row);
+      document.body.appendChild(dlg);
+    }
+    var name = view === "files" ? folderLabel(cwd) : view === "tag" ? tagViewName() : view === "smart" ? smartViewName() : t("tree." + view);
+    dlg.querySelector(".view-body").textContent = tfmt("view.body", { name: name, how: viewHow(viewNow()) });
+    if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
+  }
+
+  // ---------- L9 Hidden files ----------
+  // Names with a leading dot or a trailing ~, and desktop.ini /
+  // Thumbs.db, are hidden in the list, the tree and the second folder
+  // (search still finds them). Ctrl+H or the status bar's «N hidden»
+  // shows them, faded; the choice is kept on this device (prefs.hidden).
+  var hiddenCount = 0;
+  function hiddenToggle(on) {
+    prefs.hidden = on === undefined ? !prefs.hidden : !!on;
+    savePrefs();
+    transientNote(t(prefs.hidden ? "hidden.shown" : "hidden.hiddenNow"));
+    refresh();
+    renderTree();
+  }
+  function hiddenChip() {
+    var host = $("status");
+    if (!host) return;
+    var chip = $("st-hidden");
+    var show = view === "files" && searchQuery === null && (hiddenCount > 0 || prefs.hidden);
+    document.body.classList.toggle("has-hidden-chip", show);
+    if (!show) { if (chip) chip.hidden = true; return; }
+    if (!chip) {
+      chip = document.createElement("button");
+      chip.type = "button";
+      chip.id = "st-hidden";
+      chip.className = "ops-chip hidden-chip";
+      chip.addEventListener("click", function () { hiddenToggle(); });
+      host.insertBefore(chip, $("st-path"));
+    }
+    chip.hidden = false;
+    chip.textContent = prefs.hidden ? t("hidden.on") : tfmt("hidden.n", { n: hiddenCount });
+    chip.title = t(prefs.hidden ? "hidden.hide" : "hidden.show") + " (Ctrl+H)";
+  }
+  document.addEventListener("keydown", function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || kbBusy(e)) return;
+    if ((e.key || "").toLowerCase() !== "h") return;
+    e.preventDefault();
+    hiddenToggle();
+  });
+
   // ---------- L1 Undo / Redo ----------
   // Rename, move, copy, new folder and moving to the Trash can be undone
   // (Ctrl+Z, or Undo on the message) and done again (Ctrl+Y or
@@ -3881,6 +5383,163 @@
     e.preventDefault();
     doUndo(k === "y" || e.shiftKey);
   });
+
+  // ---------- L2 Operations ----------
+  // Copies, moves, moves to the Trash and Drive downloads report here:
+  // a chip in the status bar while one runs longer than a moment, and a
+  // list with progress, Pause/Resume and Cancel. Pause and Cancel take
+  // effect between two files (a file being written is never cut).
+  var ops = [], opSeq = 0, opsPaintTimer = null;
+  var OPS_SHOW_MS = 700, OPS_KEEP_MS = 8000;
+  function opStart(kind, total) {
+    var op = { id: ++opSeq, kind: kind, total: total || 0, done: 0, files: 0, bytes: 0, name: "",
+               state: "run", at: Date.now(), waiters: [], onCancel: null };
+    ops.push(op);
+    setTimeout(opsPaint, OPS_SHOW_MS + 10);
+    return op;
+  }
+  // Before the next item: true = go on, false = cancelled; waits while paused.
+  function opGate(op) {
+    if (!op || op.state === "run") return Promise.resolve(true);
+    if (op.state === "pause") return new Promise(function (res) { op.waiters.push(res); });
+    return Promise.resolve(false);
+  }
+  function opStep(op) { if (op) { op.done++; opsPaintSoon(); } }
+  function opSet(op, st) {
+    if (!op || op.state === "done" || op.state === "cancelled") return;
+    op.state = st;
+    if (st !== "pause") {
+      var w = op.waiters; op.waiters = [];
+      w.forEach(function (f) { f(st === "run"); });
+    }
+    if (st === "cancel" && typeof op.onCancel === "function") { try { op.onCancel(); } catch (e) {} }
+    opsPaint();
+  }
+  function opEnd(op) {
+    if (!op) return;
+    op.state = op.state === "cancel" ? "cancelled" : "done";
+    op.endAt = Date.now();
+    opsPaint();
+    setTimeout(function () { ops = ops.filter(function (x) { return x !== op; }); opsPaint(); }, OPS_KEEP_MS);
+  }
+  function opsVisible() {
+    var now = Date.now();
+    return ops.filter(function (o) { return o.endAt ? o.endAt - o.at >= OPS_SHOW_MS : now - o.at >= OPS_SHOW_MS; });
+  }
+  function opsPaintSoon() {
+    if (opsPaintTimer) return;
+    opsPaintTimer = setTimeout(function () { opsPaintTimer = null; opsPaint(); }, 150);
+  }
+  function opLine(o) {
+    var what = t("ops." + o.kind);
+    if (o.state === "done") return tfmt("ops.doneLine", { what: what });
+    if (o.state === "cancelled" || o.state === "cancel") return tfmt("ops.cancelledLine", { what: what });
+    var line = o.total > 1 ? what + " \u00b7 " + tfmt("ops.of", { i: Math.min(o.done, o.total), n: o.total }) : what;
+    if (o.state === "pause") line += " \u00b7 " + t("ops.paused");
+    return line;
+  }
+  function opsPaint() {
+    var host = document.getElementById("status");
+    if (!host) return;
+    var vis = opsVisible(), live = vis.filter(function (o) { return !o.endAt; });
+    var chip = $("st-ops");
+    if (!vis.length) { if (chip) chip.hidden = true; }
+    else {
+      if (!chip) {
+        chip = document.createElement("button");
+        chip.type = "button";
+        chip.id = "st-ops";
+        chip.className = "ops-chip";
+        chip.addEventListener("click", openOpsList);
+        var sp = host.querySelector(".spacer");
+        host.insertBefore(chip, sp ? sp.nextSibling : null);
+      }
+      chip.hidden = false;
+      chip.classList.toggle("busy", live.length > 0);
+      chip.textContent = live.length === 1 ? opLine(live[0])
+        : live.length > 1 ? tfmt("ops.running", { n: live.length })
+        : opLine(vis[vis.length - 1]);
+    }
+    var dlg = $("dlg-ops");
+    if (dlg && dlg.open) fillOpsList(dlg);
+  }
+  function fillOpsList(dlg) {
+    var ul = dlg.querySelector(".ops-list");
+    ul.textContent = "";
+    var vis = opsVisible();
+    if (!vis.length) {
+      var none = document.createElement("li");
+      none.className = "pend-sub";
+      none.textContent = t("ops.none");
+      ul.appendChild(none);
+      return;
+    }
+    vis.forEach(function (o) {
+      var li = document.createElement("li");
+      li.className = "ops-item";
+      var top = document.createElement("span");
+      top.className = "pend-name";
+      top.textContent = opLine(o);
+      li.appendChild(top);
+      if (!o.endAt) {
+        var bar = document.createElement("progress");
+        bar.className = "ops-bar";
+        if (o.total) { bar.max = o.total; bar.value = o.done; }
+        li.appendChild(bar);
+      }
+      var sub = document.createElement("span");
+      sub.className = "pend-sub";
+      var bits = [];
+      if (o.name && !o.endAt) bits.push(o.name);
+      if (o.files > 1) bits.push(tfmt("ops.files", { n: o.files }));
+      sub.textContent = bits.join(" \u00b7 ");
+      if (bits.length) li.appendChild(sub);
+      if (!o.endAt) {
+        var row = document.createElement("div");
+        row.className = "dlg-row";
+        if (o.kind !== "fetch") {
+          var pz = document.createElement("button");
+          pz.type = "button";
+          pz.textContent = t(o.state === "pause" ? "ops.resume" : "ops.pause");
+          pz.addEventListener("click", function () { opSet(o, o.state === "pause" ? "run" : "pause"); });
+          row.appendChild(pz);
+        }
+        var cx = document.createElement("button");
+        cx.type = "button";
+        cx.textContent = t("ops.cancel");
+        cx.disabled = o.state === "cancel";
+        cx.addEventListener("click", function () { opSet(o, "cancel"); });
+        row.appendChild(cx);
+        li.appendChild(row);
+      }
+      ul.appendChild(li);
+    });
+  }
+  function openOpsList() {
+    var dlg = $("dlg-ops");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "dlg-ops";
+      dlg.className = "f-dialog";
+      var h = document.createElement("h3");
+      h.textContent = t("ops.title");
+      dlg.appendChild(h);
+      var ul = document.createElement("ul");
+      ul.className = "pend-list ops-list";
+      dlg.appendChild(ul);
+      var row = document.createElement("div");
+      row.className = "dlg-row";
+      var close = document.createElement("button");
+      close.type = "button";
+      close.textContent = t("sync.close");
+      close.addEventListener("click", function () { dlg.close(); });
+      row.appendChild(close);
+      dlg.appendChild(row);
+      document.body.appendChild(dlg);
+    }
+    fillOpsList(dlg);
+    if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
+  }
 
   // A toast with one action (the shell's, or this page's own).
   function undoToast(text, fn) {
@@ -4489,7 +6148,14 @@
       });
       ctxMenu.appendChild(b);
     });
+    if (!many && p.dir && view !== "trash" && wideScreen(720)) {
+      ctxMenu.appendChild(mkItem("", "tabs.openNew", function () { tabOpen(p.path); }));
+    }
+    if (!many && p.dir && view !== "trash" && wideScreen(900)) {
+      ctxMenu.appendChild(mkItem("", "pane.openHere", function () { prefs.split = prefs.split || {}; prefs.split.p = p.path; paneToggle(true); }));
+    }
     ctxMenu.appendChild(hr());
+    ctxMenu.appendChild(mkItem(INFO_SVG, "act.info", function () { infoToggle(true); }));
     ctxMenu.appendChild(mkItem("", "menu.copyName", function () {
       copyToClipboard(p, "name");
     }));
@@ -4502,8 +6168,8 @@
       }));
     }
     ctxMenu.appendChild(hr());
-    ctxMenu.appendChild(mkItem(EDIT_SVG, "menu.rename", function () {
-      openNameDialog("rename");
+    ctxMenu.appendChild(mkItem(EDIT_SVG, many ? "batch.menu" : "menu.rename", function () {
+      if (many) batchOpen(); else openNameDialog("rename");
     }));
     ctxMenu.appendChild(mkItem(X_SVG, "menu.delete", function () {
       openDeleteDialog("trash");
@@ -5417,7 +7083,7 @@
     transientNote(t(on ? "fav.added" : "fav.removed"));
     renderSelBar();
   }
-  function favCarry(from, to) { favCommit(CORE.favMove(favs, from, to, Date.now())); expCommit(CORE.expMove(exps, from, to, Date.now())); docsCarry(from, to); photosCarry(from, to); tagsCarry(from, to); }
+  function favCarry(from, to) { favCommit(CORE.favMove(favs, from, to, Date.now())); expCommit(CORE.expMove(exps, from, to, Date.now())); docsCarry(from, to); photosCarry(from, to); tagsCarry(from, to); viewCarry(from, to); }
   function favDropPath(p) { favCommit(CORE.favDrop(favs, p, Date.now())); }
 
   function registerFavSync() {
@@ -6313,6 +7979,7 @@
 
   function setLayout(layout) {
     prefs.layout = layout === "grid" ? "grid" : "list";
+    viewKeep();
     savePrefs();
     paintToggles();
     if (searchQuery === null) refresh();
@@ -6770,6 +8437,26 @@
       });
       bar.appendChild(cont);
 
+      // L7: filter bar
+      var fbtn = document.createElement("button");
+      fbtn.type = "button";
+      fbtn.id = "filter-btn";
+      fbtn.className = "sb-toggle";
+      fbtn.title = t("filter.title") + " (Ctrl+I)";
+      fbtn.setAttribute("aria-label", t("filter.title"));
+      fbtn.setAttribute("aria-pressed", "false");
+      var FNS = "http://www.w3.org/2000/svg", fsv = document.createElementNS(FNS, "svg");
+      [["width", "15"], ["height", "15"], ["viewBox", "0 0 24 24"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]].forEach(function (a) { fsv.setAttribute(a[0], a[1]); });
+      var fpa = document.createElementNS(FNS, "path");
+      fpa.setAttribute("d", "M22 3H2l8 9.46V19l4 2v-8.54L22 3z");
+      fsv.appendChild(fpa);
+      fbtn.appendChild(fsv);
+      fbtn.addEventListener("click", function () {
+        var fb = $("filter-bar");
+        if (fb && !fb.hidden) filtClose(); else filtOpen();
+      });
+      bar.appendChild(fbtn);
+
       // Wave 3: list / grid, per device
       var lay = document.createElement("button");
       lay.type = "button";
@@ -6820,6 +8507,47 @@
       var acts2 = $("actions");
       if (acts2) acts2.appendChild(more);
     }
+    // L3: the information panel (on a phone: in the row menu only).
+    if (!$("info-btn")) {
+      var ib = document.createElement("button");
+      ib.id = "info-btn";
+      ib.className = "tool";
+      ib.type = "button";
+      ib.title = t("act.info");
+      ib.setAttribute("aria-label", t("act.info"));
+      ib.setAttribute("aria-pressed", "false");
+      var NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg");
+      [["width", "16"], ["height", "16"], ["viewBox", "0 0 24 24"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["aria-hidden", "true"]].forEach(function (a) { sv.setAttribute(a[0], a[1]); });
+      var ci = document.createElementNS(NS, "circle");
+      ci.setAttribute("cx", "12"); ci.setAttribute("cy", "12"); ci.setAttribute("r", "10");
+      var pa = document.createElementNS(NS, "path");
+      pa.setAttribute("d", "M12 16v-4M12 8h.01");
+      sv.appendChild(ci); sv.appendChild(pa);
+      ib.appendChild(sv);
+      ib.addEventListener("click", function () { infoToggle(); });
+      var acts4 = $("actions");
+      if (acts4) acts4.insertBefore(ib, $("more-actions"));
+    }
+    if (!$("split-btn")) {
+      var sb2 = document.createElement("button");
+      sb2.id = "split-btn";
+      sb2.className = "tool";
+      sb2.type = "button";
+      sb2.title = t("pane.toggle");
+      sb2.setAttribute("aria-label", t("pane.toggle"));
+      sb2.setAttribute("aria-pressed", "false");
+      var NS2 = "http://www.w3.org/2000/svg", sv2 = document.createElementNS(NS2, "svg");
+      [["width", "16"], ["height", "16"], ["viewBox", "0 0 24 24"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]].forEach(function (a) { sv2.setAttribute(a[0], a[1]); });
+      var rc = document.createElementNS(NS2, "rect");
+      rc.setAttribute("x", "3"); rc.setAttribute("y", "4"); rc.setAttribute("width", "18"); rc.setAttribute("height", "16"); rc.setAttribute("rx", "2");
+      var ln = document.createElementNS(NS2, "path");
+      ln.setAttribute("d", "M12 4v16");
+      sv2.appendChild(rc); sv2.appendChild(ln);
+      sb2.appendChild(sv2);
+      sb2.addEventListener("click", function () { paneToggle(); });
+      var acts5 = $("actions");
+      if (acts5) acts5.insertBefore(sb2, $("info-btn") || $("more-actions"));
+    }
     // F1 DRIVE-ONE: the Drive tools (keep offline, free space, phone)
     // show only inside the Drive folder (drive.js paint).
     if (!$("drv-tools")) {
@@ -6837,7 +8565,7 @@
 
     $("new-folder").addEventListener("click", function () { openNameDialog("folder"); });
     $("new-file").addEventListener("click", function () { openNameDialog("file"); });
-    $("rename").addEventListener("click", function () { openNameDialog("rename"); });
+    $("rename").addEventListener("click", function () { if (selectionCount() > 1) batchOpen(); else openNameDialog("rename"); });
     $("delete").addEventListener("click", function () { openDeleteDialog(); });
 
     // Name dialog
