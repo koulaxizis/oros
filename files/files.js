@@ -140,6 +140,21 @@
       "undo.blocked":        "Can't undo: \"{name}\" has changed or its place is taken",
       "redo.blocked":        "Can't redo: \"{name}\" has changed or its place is taken",
       "undo.partial":        "Partly undone: \"{name}\" could not go back",
+      "ops.title":           "Operations",
+      "ops.copy":            "Copying",
+      "ops.move":            "Moving",
+      "ops.trash":           "Moving to the Trash",
+      "ops.fetch":           "Downloading from Drive",
+      "ops.of":              "{i} of {n}",
+      "ops.files":           "{n} files",
+      "ops.running":         "{n} operations running",
+      "ops.paused":          "paused",
+      "ops.pause":           "Pause",
+      "ops.resume":          "Resume",
+      "ops.cancel":          "Cancel",
+      "ops.doneLine":        "{what}: done",
+      "ops.cancelledLine":   "{what}: cancelled",
+      "ops.none":            "Nothing is running.",
       "toast.deleted":       "Deleted",
       "toast.deletedMulti":  "{n} items deleted",
       "toast.movedMulti":    "{n} items moved",
@@ -451,6 +466,21 @@
       "undo.blocked":        "Δεν γίνεται αναίρεση: το «{name}» άλλαξε ή η θέση του είναι πιασμένη",
       "redo.blocked":        "Δεν γίνεται επανάληψη: το «{name}» άλλαξε ή η θέση του είναι πιασμένη",
       "undo.partial":        "Αναιρέθηκε εν μέρει: το «{name}» δεν μπόρεσε να γυρίσει",
+      "ops.title":           "Εργασίες",
+      "ops.copy":            "Αντιγραφή",
+      "ops.move":            "Μετακίνηση",
+      "ops.trash":           "Μεταφορά στον Κάδο",
+      "ops.fetch":           "Λήψη από το Drive",
+      "ops.of":              "{i} από {n}",
+      "ops.files":           "{n} αρχεία",
+      "ops.running":         "{n} εργασίες σε εξέλιξη",
+      "ops.paused":          "σε παύση",
+      "ops.pause":           "Παύση",
+      "ops.resume":          "Συνέχεια",
+      "ops.cancel":          "Ακύρωση",
+      "ops.doneLine":        "{what}: ολοκληρώθηκε",
+      "ops.cancelledLine":   "{what}: ακυρώθηκε",
+      "ops.none":            "Δεν τρέχει τίποτα.",
       "toast.deleted":       "Διαγράφηκε",
       "toast.deletedMulti":  "Διαγράφηκαν {n} στοιχεία",
       "toast.movedMulti":    "Μετακινήθηκαν {n} στοιχεία",
@@ -1674,6 +1704,7 @@
       vault: vaultApi,
       fs: FS,
       names: function () { return names; },
+      ops: { start: opStart, step: opStep, end: opEnd },
       onDiskChanged: function () { forceStorageRecalc(); refresh(); },
       onCloudChanged: function () { if (view === "files" && inDrive(cwd)) refresh(); }
     });
@@ -2814,20 +2845,28 @@
   function performDelete(paths) {
     if (!paths || !paths.length) return Promise.resolve();
     var ok = 0, fail = 0, chain = Promise.resolve(), binned = [];
+    var op = opStart("trash", paths.length);
     paths.forEach(function (p) {
       chain = chain.then(function () {
+        return opGate(op);
+      }).then(function (go) {
+        if (!go) return null;
+        op.name = baseName(p);
         return dropBoth(p, function (x) {
           return moveToTrash(x).then(function (id) { binned.push({ path: x, id: id }); });
         }).then(function () {
           dropExpandedPrefix(p);
           favDropPath(p);
           ok++;
-        }, function () { fail++; });
+        }, function () { fail++; }).then(function () { opStep(op); });
       });
     });
     return chain.then(function () {
+      opEnd(op);
       if (ok > 0 && anyInDrive(paths)) drv().syncSoon("drive-delete");
-      if (!fail) {
+      if (!ok && !fail) {
+        // cancelled before the first item: nothing to say
+      } else if (!fail) {
         var msg = ok === 1 ? t("trash.moved") : tfmt("trash.movedMulti", { n: ok });
         if (binned.length) undoNote(msg, { k: "trash", items: binned });
         else transientNote(msg);
@@ -3054,9 +3093,14 @@
     dstListChain(dst).then(function (dstNames) {
       var chain = Promise.resolve();
       var moved = 0, skipped = 0, pairs = [];
+      var op = opStart("move", moves.length);
       moves.forEach(function (p) {
         chain = chain.then(function () {
+          return opGate(op);
+        }).then(function (go) {
+          if (!go) return null;
           var name = baseName(p);
+          op.name = name;
           if (dstNames.indexOf(name) !== -1) {
             skipped++;
             return null;
@@ -3072,10 +3116,11 @@
             pairs.push([p, join(dst, name)]);
             moved++;
             dstNames.push(name);
-          }).catch(function () { skipped++; });
+          }).catch(function () { skipped++; }).then(function () { opStep(op); });
         });
       });
       return chain.then(function () {
+        opEnd(op);
         if (moved) {
           undoNote(moved === 1
             ? tfmt("toast.movedSingle", { dst: dst === ROOT ? t("tree.root") : baseName(dst) })
@@ -3110,15 +3155,21 @@
     dstListChain(dst).then(function (dstNames) {
       var chain = Promise.resolve();
       var copied = 0, skipped = 0, pairs = [];
+      var op = opStart("copy", paths.length);
       paths.forEach(function (p) {
         chain = chain.then(function () {
-          var name = uniqueName(baseName(p), dstNames);
-          return copyEntry(p, join(dst, name)).then(function (ok) {
-            if (ok) { copied++; dstNames.push(name); pairs.push([p, join(dst, name)]); }
-          }).catch(function () { skipped++; });
+          return opGate(op).then(function (go) {
+            if (!go) return null;
+            var name = uniqueName(baseName(p), dstNames);
+            op.name = baseName(p);
+            return copyEntry(p, join(dst, name), op).then(function (ok) {
+              if (ok) { copied++; dstNames.push(name); pairs.push([p, join(dst, name)]); }
+            }).catch(function () { skipped++; }).then(function () { opStep(op); });
+          });
         });
       });
       return chain.then(function () {
+        opEnd(op);
         if (copied) {
           undoNote(copied === 1
             ? tfmt("toast.copiedSingle", { dst: dst === ROOT ? t("tree.root") : baseName(dst) })
@@ -3133,20 +3184,26 @@
 
   // Recursive copy — mkdir + replay files. Binary-aware via
   // readFileBlob (Blob path — fidelity preserved for images etc).
-  function copyEntry(src, dst) {
+  function copyEntry(src, dst, op) {
     return FS().stat(src).then(function (st) {
       if (!st || !st.dir) {
-        return copyFileContent(src, dst);
+        if (!op) return copyFileContent(src, dst);
+        return opGate(op).then(function (go) {
+          if (!go) return false;
+          op.name = baseName(src);
+          opsPaintSoon();
+          return copyFileContent(src, dst).then(function (ok) { op.files++; op.bytes += (st && st.size) || 0; return ok; });
+        });
       }
       return FS().mkdir(dst).then(function () {
         return FS().ls(src).then(function (list) {
           var chain = Promise.resolve();
           (list || []).forEach(function (e) {
             chain = chain.then(function () {
-              return copyEntry(join(src, e.name), join(dst, e.name));
+              return copyEntry(join(src, e.name), join(dst, e.name), op);
             });
           });
-          return chain;
+          return chain.then(function () { return true; });   // the folder is there (also when cancelled inside it: undo removes it)
         });
       });
     });
@@ -3881,6 +3938,163 @@
     e.preventDefault();
     doUndo(k === "y" || e.shiftKey);
   });
+
+  // ---------- L2 Operations ----------
+  // Copies, moves, moves to the Trash and Drive downloads report here:
+  // a chip in the status bar while one runs longer than a moment, and a
+  // list with progress, Pause/Resume and Cancel. Pause and Cancel take
+  // effect between two files (a file being written is never cut).
+  var ops = [], opSeq = 0, opsPaintTimer = null;
+  var OPS_SHOW_MS = 700, OPS_KEEP_MS = 8000;
+  function opStart(kind, total) {
+    var op = { id: ++opSeq, kind: kind, total: total || 0, done: 0, files: 0, bytes: 0, name: "",
+               state: "run", at: Date.now(), waiters: [], onCancel: null };
+    ops.push(op);
+    setTimeout(opsPaint, OPS_SHOW_MS + 10);
+    return op;
+  }
+  // Before the next item: true = go on, false = cancelled; waits while paused.
+  function opGate(op) {
+    if (!op || op.state === "run") return Promise.resolve(true);
+    if (op.state === "pause") return new Promise(function (res) { op.waiters.push(res); });
+    return Promise.resolve(false);
+  }
+  function opStep(op) { if (op) { op.done++; opsPaintSoon(); } }
+  function opSet(op, st) {
+    if (!op || op.state === "done" || op.state === "cancelled") return;
+    op.state = st;
+    if (st !== "pause") {
+      var w = op.waiters; op.waiters = [];
+      w.forEach(function (f) { f(st === "run"); });
+    }
+    if (st === "cancel" && typeof op.onCancel === "function") { try { op.onCancel(); } catch (e) {} }
+    opsPaint();
+  }
+  function opEnd(op) {
+    if (!op) return;
+    op.state = op.state === "cancel" ? "cancelled" : "done";
+    op.endAt = Date.now();
+    opsPaint();
+    setTimeout(function () { ops = ops.filter(function (x) { return x !== op; }); opsPaint(); }, OPS_KEEP_MS);
+  }
+  function opsVisible() {
+    var now = Date.now();
+    return ops.filter(function (o) { return o.endAt ? o.endAt - o.at >= OPS_SHOW_MS : now - o.at >= OPS_SHOW_MS; });
+  }
+  function opsPaintSoon() {
+    if (opsPaintTimer) return;
+    opsPaintTimer = setTimeout(function () { opsPaintTimer = null; opsPaint(); }, 150);
+  }
+  function opLine(o) {
+    var what = t("ops." + o.kind);
+    if (o.state === "done") return tfmt("ops.doneLine", { what: what });
+    if (o.state === "cancelled" || o.state === "cancel") return tfmt("ops.cancelledLine", { what: what });
+    var line = o.total > 1 ? what + " \u00b7 " + tfmt("ops.of", { i: Math.min(o.done, o.total), n: o.total }) : what;
+    if (o.state === "pause") line += " \u00b7 " + t("ops.paused");
+    return line;
+  }
+  function opsPaint() {
+    var host = document.getElementById("status");
+    if (!host) return;
+    var vis = opsVisible(), live = vis.filter(function (o) { return !o.endAt; });
+    var chip = $("st-ops");
+    if (!vis.length) { if (chip) chip.hidden = true; }
+    else {
+      if (!chip) {
+        chip = document.createElement("button");
+        chip.type = "button";
+        chip.id = "st-ops";
+        chip.className = "ops-chip";
+        chip.addEventListener("click", openOpsList);
+        var sp = host.querySelector(".spacer");
+        host.insertBefore(chip, sp ? sp.nextSibling : null);
+      }
+      chip.hidden = false;
+      chip.classList.toggle("busy", live.length > 0);
+      chip.textContent = live.length === 1 ? opLine(live[0])
+        : live.length > 1 ? tfmt("ops.running", { n: live.length })
+        : opLine(vis[vis.length - 1]);
+    }
+    var dlg = $("dlg-ops");
+    if (dlg && dlg.open) fillOpsList(dlg);
+  }
+  function fillOpsList(dlg) {
+    var ul = dlg.querySelector(".ops-list");
+    ul.textContent = "";
+    var vis = opsVisible();
+    if (!vis.length) {
+      var none = document.createElement("li");
+      none.className = "pend-sub";
+      none.textContent = t("ops.none");
+      ul.appendChild(none);
+      return;
+    }
+    vis.forEach(function (o) {
+      var li = document.createElement("li");
+      li.className = "ops-item";
+      var top = document.createElement("span");
+      top.className = "pend-name";
+      top.textContent = opLine(o);
+      li.appendChild(top);
+      if (!o.endAt) {
+        var bar = document.createElement("progress");
+        bar.className = "ops-bar";
+        if (o.total) { bar.max = o.total; bar.value = o.done; }
+        li.appendChild(bar);
+      }
+      var sub = document.createElement("span");
+      sub.className = "pend-sub";
+      var bits = [];
+      if (o.name && !o.endAt) bits.push(o.name);
+      if (o.files > 1) bits.push(tfmt("ops.files", { n: o.files }));
+      sub.textContent = bits.join(" \u00b7 ");
+      if (bits.length) li.appendChild(sub);
+      if (!o.endAt) {
+        var row = document.createElement("div");
+        row.className = "dlg-row";
+        if (o.kind !== "fetch") {
+          var pz = document.createElement("button");
+          pz.type = "button";
+          pz.textContent = t(o.state === "pause" ? "ops.resume" : "ops.pause");
+          pz.addEventListener("click", function () { opSet(o, o.state === "pause" ? "run" : "pause"); });
+          row.appendChild(pz);
+        }
+        var cx = document.createElement("button");
+        cx.type = "button";
+        cx.textContent = t("ops.cancel");
+        cx.disabled = o.state === "cancel";
+        cx.addEventListener("click", function () { opSet(o, "cancel"); });
+        row.appendChild(cx);
+        li.appendChild(row);
+      }
+      ul.appendChild(li);
+    });
+  }
+  function openOpsList() {
+    var dlg = $("dlg-ops");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "dlg-ops";
+      dlg.className = "f-dialog";
+      var h = document.createElement("h3");
+      h.textContent = t("ops.title");
+      dlg.appendChild(h);
+      var ul = document.createElement("ul");
+      ul.className = "pend-list ops-list";
+      dlg.appendChild(ul);
+      var row = document.createElement("div");
+      row.className = "dlg-row";
+      var close = document.createElement("button");
+      close.type = "button";
+      close.textContent = t("sync.close");
+      close.addEventListener("click", function () { dlg.close(); });
+      row.appendChild(close);
+      dlg.appendChild(row);
+      document.body.appendChild(dlg);
+    }
+    fillOpsList(dlg);
+    if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
+  }
 
   // A toast with one action (the shell's, or this page's own).
   function undoToast(text, fn) {

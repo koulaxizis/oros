@@ -1596,3 +1596,11 @@ dialog.tag-smart .sf-row label.tag-field { margin: 0; }
 }
 .sf-dir button:hover { background: var(--accent-soft, #33313d); }
 .pv-ai { font-weight: 700; color: var(--accent, currentColor); }
+/* L2 operations: status-bar chip and list */
+.ops-chip { display: inline-flex; align-items: center; gap: 6px; max-width: min(46vw, 320px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-size: 11px; padding: 2px 8px; margin: 0 6px; border: 1px solid var(--border, #2c2b31); border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
+.ops-chip.busy::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; border: 2px solid var(--accent, #6d4aff); border-right-color: transparent; animation: ops-spin 0.9s linear infinite; }
+@keyframes ops-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ops-chip.busy::before { animation: none; } }
+#dlg-ops { min-width: min(380px, calc(100vw - 32px)); }
+.ops-item .ops-bar { width: 100%; height: 8px; margin: 4px 0; accent-color: var(--accent, #6d4aff); }
+.ops-item .dlg-row { justify-content: flex-end; margin-top: 4px; }
