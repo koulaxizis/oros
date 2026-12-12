@@ -2462,6 +2462,8 @@ var PRECACHE_URLS = [
   "passwords/import.js",
   "passwords/otpexport.js",
   "passwords/afindex.js",
+  "passwords/pmdue.js",
+  "passwords/today.js",
   "photolab/batch.js",
   "photolab/batchcore.js",
   "photolab/recipesteps.js",
