@@ -1255,7 +1255,7 @@
       }
     };
 
-    // KB-PUB (10.24.00): another app of this orOS (Publishing ticks a
+    // KB-PUB (10.25.00): another app of this orOS (Publishing ticks a
     // step and moves the card; orOS Gate) wrote the board while it is open
     // here. Take its copy in through the same merge as a sync pull, so this
     // window's next save never puts the old placement back. A merge that

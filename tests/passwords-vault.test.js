@@ -75,7 +75,8 @@ test("create → seal → unlock → open: round trip; wrong password refused; n
   const sealed = await PV.seal(v.session, v.vault, snap, { now: 2000 });
   let slice = PV.withVault(sliceOf(v.kid, v.vault), v.kid, v.vault, sealed.id, sealed.blob);
   const stored = JSON.stringify(slice);
-  ["Bank of Hellas", "hunter2-SECRET", "9876", "bank.example", pw].forEach((s) => assert.ok(!stored.includes(s), s));
+  // every probe holds a character base64 never has, so ciphertext cannot match it by chance
+  ["Bank of Hellas", "hunter2-SECRET", "PIN 9876", "bank.example", pw].forEach((s) => assert.ok(!stored.includes(s), s));
 
   // A second device: unlock from the stored slice alone.
   const again = PV.normSlice(JSON.parse(stored));
@@ -290,7 +291,9 @@ test("source rules: no Math.random, no console output, no innerHTML, only the va
     assert.ok(!/eval\(|new Function/.test(src), f + ": eval");
     const sets = src.match(/localStorage\.setItem\(([^,]+),/g) || [];
     // BIO_KEY (PW-BIO): the vault key wrapped with the phone's secret, this device only
-    sets.forEach((s) => assert.ok(s === "localStorage.setItem(VAULT_KEY," || s === "localStorage.setItem(BIO_KEY,", f + ": " + s));
+    // DUE_KEY (PW-K4): only when turned on, kind + expiry date, this device only
+    // HIBP_KEY (PW-K8): "1" when the breach check is on, this device only
+    sets.forEach((s) => assert.ok(s === "localStorage.setItem(VAULT_KEY," || s === "localStorage.setItem(BIO_KEY," || s === "localStorage.setItem(DUE_KEY," || s === "localStorage.setItem(HIBP_KEY,", f + ": " + s));
     assert.ok(!/sessionStorage|indexedDB/.test(src), f + ": other storage");
   }
 });

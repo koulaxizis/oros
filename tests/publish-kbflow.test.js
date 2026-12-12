@@ -1,4 +1,4 @@
-// KB-PUB (10.24.00): a Publishing title's steps are the Kanban columns of
+// KB-PUB (10.25.00): a Publishing title's steps are the Kanban columns of
 // the Author Portal flow (publish/kbflow.js). Link by name then by ids,
 // done derived from the card's column, tick → next step column, untick →
 // back, the move merges with a concurrent move like any Kanban move, and

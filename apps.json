@@ -1264,6 +1264,7 @@
       "category": "Security",
       "icon": "passwords",
       "url": "passwords/",
+      "today": ["pmdue.js", "today.js"],
       "type": "internal"
     },
     {
