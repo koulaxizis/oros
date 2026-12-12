@@ -610,6 +610,101 @@
     return (pairs || []).slice().reverse().map(function (pr) { return [pr[1], pr[0]]; });
   }
 
+  // ---------- L4 batch rename ----------
+  // The new name of item i of a batch. o.mode: "replace" (o.find →
+  // o.repl, o.matchCase), "add" (o.text at o.where "start"|"end"),
+  // "number" (o.tpl with {n} and {name}, o.start, o.pad digits) or
+  // "case" (o.caseKind "lower"|"upper"|"title"). o.keepExt leaves a
+  // file's extension as it is.
+  function batchName(name, isDir, o, i) {
+    name = String(name);
+    o = o || {};
+    var stem = name, ext = "";
+    if (o.keepExt && !isDir) {
+      var dot = name.lastIndexOf(".");
+      if (dot > 0) { stem = name.slice(0, dot); ext = name.slice(dot); }
+    }
+    var out = stem;
+    if (o.mode === "replace") {
+      if (!o.find) return name;
+      var re = new RegExp(String(o.find).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), o.matchCase ? "g" : "gi");
+      var repl = String(o.repl || "");
+      out = stem.replace(re, function () { return repl; });
+    } else if (o.mode === "add") {
+      out = o.where === "start" ? String(o.text || "") + stem : stem + String(o.text || "");
+    } else if (o.mode === "number") {
+      var n = (parseInt(o.start, 10) || 0) + (i || 0);
+      var pad = Math.max(1, Math.min(9, parseInt(o.pad, 10) || 1));
+      var num = String(Math.abs(n));
+      while (num.length < pad) num = "0" + num;
+      if (n < 0) num = "-" + num;
+      var tpl = String(o.tpl == null || o.tpl === "" ? "{n}" : o.tpl);
+      if (tpl.indexOf("{n}") === -1) tpl += " {n}";
+      out = tpl.replace(/\{name\}/g, function () { return stem; }).replace(/\{n\}/g, num);
+    } else if (o.mode === "case") {
+      if (o.caseKind === "upper") out = stem.toUpperCase();
+      else if (o.caseKind === "title") {
+        out = stem.toLowerCase().replace(/(^|[\s_\-.(\[])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); });
+      } else out = stem.toLowerCase();
+    } else return name;
+    return (out + ext).trim();
+  }
+  // Status of each new name: "same" (unchanged), "bad" (empty, "." or
+  // "..", or a character badRe forbids, or reserved(dir, name)), "dup"
+  // (two items of one folder would get it) or "taken" (an item of the
+  // folder that stays as it is has it); otherwise "ok". Names compare
+  // without case, so a batch never makes two names Windows can't hold.
+  function batchCheck(items, newNames, others, badRe, reserved) {
+    var key = function (dir, n) { return dir + "\n" + String(n).toLowerCase(); };
+    var stay = {}, count = {};
+    Object.keys(others || {}).forEach(function (dir) {
+      (others[dir] || []).forEach(function (n) { stay[key(dir, n)] = 1; });
+    });
+    items.forEach(function (it, i) {
+      if (newNames[i] === it.name) stay[key(it.dir, it.name)] = 1;
+      else { var k = key(it.dir, newNames[i]); count[k] = (count[k] || 0) + 1; }
+    });
+    return items.map(function (it, i) {
+      var nn = newNames[i];
+      if (nn === it.name) return "same";
+      if (!nn || nn === "." || nn === ".." || (badRe && badRe.test(nn)) || (reserved && reserved(it.dir, nn))) return "bad";
+      var k = key(it.dir, nn);
+      if (count[k] > 1) return "dup";
+      if (stay[k] && k !== key(it.dir, it.name)) return "taken";
+      return "ok";
+    });
+  }
+  // The moves for pairs [from, to] (full paths) in an order where each
+  // target is free when its turn comes; a ring (a→b, b→a) goes through
+  // a temporary name first. Steps are [from, to]; undoPairs unwinds them.
+  function batchSteps(pairs) {
+    var low = function (p) { return String(p).toLowerCase(); };
+    var busy = {}, todo = [], steps = [], seq = 0;
+    (pairs || []).forEach(function (pr) { busy[low(pr[0])] = (busy[low(pr[0])] || 0) + 1; todo.push([pr[0], pr[1]]); });
+    while (todo.length) {
+      var moved = false;
+      for (var i = 0; i < todo.length; i++) {
+        var pr = todo[i];
+        if (busy[low(pr[1])] && low(pr[1]) !== low(pr[0])) continue;
+        steps.push([pr[0], pr[1]]);
+        busy[low(pr[0])]--;
+        busy[low(pr[1])] = (busy[low(pr[1])] || 0) + 1;
+        todo.splice(i, 1);
+        i--;
+        moved = true;
+      }
+      if (!moved) {
+        var first = todo[0], cut = first[0].lastIndexOf("/");
+        var tmp = first[0].slice(0, cut + 1) + ".oros-rename-" + Date.now().toString(36) + "-" + (seq++) + "-" + first[0].slice(cut + 1);
+        steps.push([first[0], tmp]);
+        busy[low(first[0])]--;
+        busy[low(tmp)] = 1;
+        first[0] = tmp;
+      }
+    }
+    return steps;
+  }
+
   var api = {
     ROOT: ROOT, TRASH: TRASH, TRASH_DAYS: TRASH_DAYS, DAY: DAY,
     baseName: baseName, parentOf: parentOf, isTrashPath: isTrashPath, safePath: safePath,
@@ -629,7 +724,8 @@
     thumbKind: thumbKind, THUMB_MAX: THUMB_MAX,
     crumbs: crumbs,
     UNDO_MAX: UNDO_MAX, undoNew: undoNew, undoPush: undoPush, undoTake: undoTake, redoTake: redoTake,
-    undoPutBack: undoPutBack, undoPairs: undoPairs
+    undoPutBack: undoPutBack, undoPairs: undoPairs,
+    batchName: batchName, batchCheck: batchCheck, batchSteps: batchSteps
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosFilesCore = api;

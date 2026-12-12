@@ -1620,3 +1620,23 @@ dialog.tag-smart .sf-row label.tag-field { margin: 0; }
 @media (max-width: 719px) {
   #info-pane { position: fixed; left: 0; right: 0; bottom: 0; width: auto; max-height: 60vh; z-index: 30; border-left: 0; border-top: 1px solid var(--border, #2c2b31); border-radius: 12px 12px 0 0; background: var(--panel-bg, #232229); box-shadow: 0 -8px 24px rgba(0,0,0,.35); }
 }
+/* L4 batch rename */
+#dlg-batch { width: min(560px, calc(100vw - 32px)); }
+#dlg-batch form { display: flex; flex-direction: column; gap: 8px; }
+.batch-grid { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
+.batch-grid[hidden] { display: none; }
+.batch-field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--text-dim, #bbb); flex: 1 1 140px; min-width: 0; }
+.batch-field input, .batch-field select { font: inherit; font-size: 13px; padding: 6px 8px; margin-top: 0; min-width: 0; width: 100%; box-sizing: border-box; }
+.batch-field input[type="number"], .batch-field select { background: var(--bg, #17161a); color: var(--text, #eee); border: 1px solid var(--border, #2c2b31); border-radius: 6px; }
+.batch-field input[type="number"] { max-width: 110px; }
+.batch-field input:focus, .batch-field select:focus { border-color: var(--accent, #6d4aff); outline: none; }
+.batch-check { font-size: 13px; display: flex; align-items: center; gap: 4px; }
+.batch-prev { list-style: none; margin: 4px 0 0; padding: 6px 8px; max-height: 38vh; overflow: auto; border: 1px solid var(--border, #2c2b31); border-radius: 6px; font-size: 12px; }
+.batch-prev li { display: flex; flex-wrap: wrap; gap: 2px 6px; padding: 3px 0; min-width: 0; }
+.batch-prev span { min-width: 0; overflow-wrap: anywhere; }
+.batch-old { color: var(--text-dim, #999); }
+.batch-same .batch-new, .batch-same .batch-arrow { opacity: .45; }
+.batch-ok .batch-new { color: var(--text, #eee); font-weight: 600; }
+.batch-bad .batch-new, .batch-dup .batch-new, .batch-taken .batch-new, .batch-why, .batch-sum.bad { color: var(--danger, #ff6b6b); }
+.batch-why { flex-basis: 100%; font-size: 11px; }
+.batch-sum { margin: 0; }

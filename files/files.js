@@ -145,6 +145,40 @@
       "ops.move":            "Moving",
       "ops.trash":           "Moving to the Trash",
       "ops.fetch":           "Downloading from Drive",
+      "ops.rename":          "Renaming",
+      "batch.menu":          "Rename all\u2026",
+      "batch.title":         "Rename {n} items",
+      "batch.mode":          "Change",
+      "batch.replace":       "Replace text",
+      "batch.add":           "Add text",
+      "batch.number":        "Number them",
+      "batch.case":          "Change case",
+      "batch.find":          "Find",
+      "batch.with":          "Replace with",
+      "batch.matchCase":     "Match case",
+      "batch.text":          "Text",
+      "batch.where":         "Where",
+      "batch.atEnd":         "At the end",
+      "batch.atStart":       "At the start",
+      "batch.tpl":           "Name ({n} = number, {name} = old name)",
+      "batch.tplDefault":    "{name} {n}",
+      "batch.from":          "Start at",
+      "batch.pad":           "Digits",
+      "batch.caseKind":      "Case",
+      "batch.lower":         "lowercase",
+      "batch.upper":         "UPPERCASE",
+      "batch.titleCase":     "Title Case",
+      "batch.keepExt":       "Keep the extension (.jpg, .pdf\u2026)",
+      "batch.bad":           "Name not allowed",
+      "batch.dup":           "Same new name twice",
+      "batch.taken":         "Name already in use",
+      "batch.sum":           "{n} will be renamed",
+      "batch.none":          "Nothing changes yet",
+      "batch.fix":           "{n} names need a change first",
+      "batch.fix1":          "One name needs a change first",
+      "batch.go":            "Rename",
+      "batch.done":          "{n} renamed",
+      "batch.part":          "{n} of {m} renamed; the rest changed meanwhile and stayed",
       "ops.of":              "{i} of {n}",
       "ops.files":           "{n} files",
       "ops.running":         "{n} operations running",
@@ -493,6 +527,40 @@
       "ops.move":            "Μετακίνηση",
       "ops.trash":           "Μεταφορά στον Κάδο",
       "ops.fetch":           "Λήψη από το Drive",
+      "ops.rename":          "Μετονομασία",
+      "batch.menu":          "Μετονομασία όλων\u2026",
+      "batch.title":         "Μετονομασία {n} στοιχείων",
+      "batch.mode":          "Αλλαγή",
+      "batch.replace":       "Αντικατάσταση κειμένου",
+      "batch.add":           "Προσθήκη κειμένου",
+      "batch.number":        "Αρίθμηση",
+      "batch.case":          "Πεζά/κεφαλαία",
+      "batch.find":          "Εύρεση",
+      "batch.with":          "Αντικατάσταση με",
+      "batch.matchCase":     "Ταίριασμα πεζών/κεφαλαίων",
+      "batch.text":          "Κείμενο",
+      "batch.where":         "Πού",
+      "batch.atEnd":         "Στο τέλος",
+      "batch.atStart":       "Στην αρχή",
+      "batch.tpl":           "Όνομα ({n} = αριθμός, {name} = παλιό όνομα)",
+      "batch.tplDefault":    "{name} {n}",
+      "batch.from":          "Αρχή από",
+      "batch.pad":           "Ψηφία",
+      "batch.caseKind":      "Γράμματα",
+      "batch.lower":         "πεζά",
+      "batch.upper":         "ΚΕΦΑΛΑΙΑ",
+      "batch.titleCase":     "Πρώτο Κεφαλαίο",
+      "batch.keepExt":       "Να μείνει η κατάληξη (.jpg, .pdf\u2026)",
+      "batch.bad":           "Μη επιτρεπτό όνομα",
+      "batch.dup":           "Ίδιο νέο όνομα δύο φορές",
+      "batch.taken":         "Το όνομα υπάρχει ήδη",
+      "batch.sum":           "Θα μετονομαστούν {n}",
+      "batch.none":          "Τίποτα δεν αλλάζει ακόμα",
+      "batch.fix":           "{n} ονόματα θέλουν πρώτα αλλαγή",
+      "batch.fix1":          "Ένα όνομα θέλει πρώτα αλλαγή",
+      "batch.go":            "Μετονομασία",
+      "batch.done":          "Μετονομάστηκαν {n}",
+      "batch.part":          "Μετονομάστηκαν {n} από {m}· τα υπόλοιπα άλλαξαν στο μεταξύ και έμειναν",
       "ops.of":              "{i} από {n}",
       "ops.files":           "{n} αρχεία",
       "ops.running":         "{n} εργασίες σε εξέλιξη",
@@ -1538,7 +1606,7 @@
     var n = selectionCount();
     var special = view !== "files";
     $("up").disabled = (cwd === ROOT && !special);
-    $("rename").disabled = (n !== 1 || view === "trash");
+    $("rename").disabled = (n < 1 || view === "trash");
     $("delete").disabled = (n === 0);
     $("delete").classList.toggle("danger-arm", n > 0);
     var more = $("more-actions");
@@ -4040,6 +4108,263 @@
     infoToggle();
   });
 
+  // ---------- L4 Batch rename ----------
+  // Rename with several items selected: replace text, add text, number
+  // or change case, with a live list of old → new names. Nothing runs
+  // while a name is not allowed, given twice or taken by an item that
+  // stays; a ring of names goes through a temporary name. One Undo.
+  var batchItems = [], batchOthers = {};
+  function batchOpen() {
+    var d = drv();
+    var paths = selectionPaths().filter(function (p) {
+      return !CORE.isTrashPath(p) && !(d && typeof d.isLabelPath === "function" && d.isLabelPath(p));
+    });
+    if (!paths.length) return;
+    var order = {};
+    lastEntries.forEach(function (e, i) { order[entryPath(e)] = i; });
+    paths.sort(function (a, b) {
+      var ia = a in order ? order[a] : 1e9, ib = b in order ? order[b] : 1e9;
+      return ia - ib || (a < b ? -1 : 1);
+    });
+    needLocal(paths).then(function (ok) {
+      if (!ok) return null;
+      refreshKeepSel(paths);
+      var dirs = {};
+      paths.forEach(function (p) { dirs[parentOf(p)] = 1; });
+      var names = {};
+      return Promise.all(Object.keys(dirs).map(function (dir) {
+        return fsList(dir, true).then(function (list) { names[dir] = list; }, function () { names[dir] = []; });
+      })).then(function () {
+        var inSel = {};
+        paths.forEach(function (p) { inSel[p] = 1; });
+        batchItems = paths.map(function (p) {
+          var dir = parentOf(p), nm = baseName(p), isDir = false;
+          (names[dir] || []).forEach(function (e) { if (e.name === nm) isDir = !!e.dir; });
+          return { path: p, dir: dir, name: nm, isDir: isDir };
+        });
+        batchOthers = {};
+        Object.keys(names).forEach(function (dir) {
+          batchOthers[dir] = names[dir].filter(function (e) { return !inSel[join(dir, e.name)]; }).map(function (e) { return e.name; });
+        });
+        batchDialog();
+      });
+    });
+  }
+  function batchField(parent, labelKey, input) {
+    var l = document.createElement("label");
+    l.className = "batch-field";
+    var s = document.createElement("span");
+    s.textContent = t(labelKey);
+    l.appendChild(s);
+    l.appendChild(input);
+    parent.appendChild(l);
+    return input;
+  }
+  function batchInput(type, name, value) {
+    var i = document.createElement(type === "select" ? "select" : "input");
+    if (type !== "select") { i.type = type; i.autocomplete = "off"; i.spellcheck = false; }
+    i.name = name;
+    if (value != null) i.value = value;
+    return i;
+  }
+  function batchSelect(name, keys) {
+    var sel = batchInput("select", name);
+    keys.forEach(function (k) {
+      var o = document.createElement("option");
+      o.value = k[0];
+      o.textContent = t(k[1]);
+      sel.appendChild(o);
+    });
+    return sel;
+  }
+  function batchDialog() {
+    var dlg = $("dlg-batch");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "dlg-batch";
+      dlg.className = "f-dialog";
+      var form = document.createElement("form");
+      form.method = "dialog";
+      form.autocomplete = "off";
+      var h = document.createElement("h3");
+      h.className = "batch-title";
+      form.appendChild(h);
+      var top = document.createElement("div");
+      top.className = "batch-grid";
+      batchField(top, "batch.mode", batchSelect("mode", [["replace", "batch.replace"], ["add", "batch.add"], ["number", "batch.number"], ["case", "batch.case"]]));
+      form.appendChild(top);
+      var panes = {
+        replace: function (g) {
+          batchField(g, "batch.find", batchInput("text", "find", ""));
+          batchField(g, "batch.with", batchInput("text", "repl", ""));
+          var c = batchInput("checkbox", "matchCase");
+          var l = document.createElement("label");
+          l.className = "batch-check";
+          l.appendChild(c);
+          l.appendChild(document.createTextNode(" " + t("batch.matchCase")));
+          g.appendChild(l);
+        },
+        add: function (g) {
+          batchField(g, "batch.text", batchInput("text", "text", ""));
+          batchField(g, "batch.where", batchSelect("where", [["end", "batch.atEnd"], ["start", "batch.atStart"]]));
+        },
+        number: function (g) {
+          batchField(g, "batch.tpl", batchInput("text", "tpl", t("batch.tplDefault")));
+          var st = batchField(g, "batch.from", batchInput("number", "start", "1"));
+          st.min = "0"; st.step = "1";
+          var pd = batchField(g, "batch.pad", batchInput("number", "pad", "2"));
+          pd.min = "1"; pd.max = "9"; pd.step = "1";
+        },
+        "case": function (g) {
+          batchField(g, "batch.caseKind", batchSelect("caseKind", [["lower", "batch.lower"], ["upper", "batch.upper"], ["title", "batch.titleCase"]]));
+        }
+      };
+      Object.keys(panes).forEach(function (k) {
+        var g = document.createElement("div");
+        g.className = "batch-grid batch-pane";
+        g.dataset.mode = k;
+        panes[k](g);
+        form.appendChild(g);
+      });
+      var keep = batchInput("checkbox", "keepExt");
+      keep.checked = true;
+      var kl = document.createElement("label");
+      kl.className = "batch-check";
+      kl.appendChild(keep);
+      kl.appendChild(document.createTextNode(" " + t("batch.keepExt")));
+      form.appendChild(kl);
+      var ul = document.createElement("ul");
+      ul.className = "batch-prev";
+      form.appendChild(ul);
+      var sum = document.createElement("p");
+      sum.className = "batch-sum";
+      sum.setAttribute("aria-live", "polite");
+      form.appendChild(sum);
+      var row = document.createElement("div");
+      row.className = "dlg-row";
+      var cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.textContent = t("dlg.cancel");
+      cancel.addEventListener("click", function () { dlg.close(); });
+      var go = document.createElement("button");
+      go.type = "submit";
+      go.className = "primary batch-go";
+      go.textContent = t("batch.go");
+      row.appendChild(cancel);
+      row.appendChild(go);
+      form.appendChild(row);
+      form.addEventListener("input", batchPaint);
+      form.addEventListener("change", batchPaint);
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var plan = batchPlan();
+        if (!plan.ok || !plan.pairs.length) return;
+        dlg.close();
+        batchRun(plan.pairs);
+      });
+      dlg.appendChild(form);
+      document.body.appendChild(dlg);
+    }
+    dlg.querySelector(".batch-title").textContent = tfmt("batch.title", { n: batchItems.length });
+    batchPaint();
+    if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
+    setTimeout(function () {
+      var m = dlg.querySelector('select[name="mode"]').value;
+      var f = dlg.querySelector('.batch-pane[data-mode="' + m + '"] input');
+      if (f) f.focus();
+    }, 50);
+  }
+  function batchOpts() {
+    var f = $("dlg-batch").querySelector("form");
+    var v = function (n) { var el = f.elements[n]; return el ? (el.type === "checkbox" ? el.checked : el.value) : ""; };
+    return { mode: v("mode"), find: v("find"), repl: v("repl"), matchCase: v("matchCase"), text: v("text"),
+             where: v("where"), tpl: v("tpl"), start: v("start"), pad: v("pad"), caseKind: v("caseKind"), keepExt: v("keepExt") };
+  }
+  function batchPlan() {
+    var o = batchOpts();
+    var nn = batchItems.map(function (it, i) { return CORE.batchName(it.name, it.isDir, o, i); });
+    var st = CORE.batchCheck(batchItems, nn, batchOthers, BAD_CHARS, function (dir, n) {
+      return dir === ROOT && HIDDEN_ROOT.indexOf(n) !== -1;
+    });
+    var pairs = [], bad = 0;
+    st.forEach(function (s, i) {
+      if (s === "ok") pairs.push([batchItems[i].path, join(batchItems[i].dir, nn[i])]);
+      else if (s !== "same") bad++;
+    });
+    return { o: o, names: nn, st: st, pairs: pairs, bad: bad, ok: bad === 0 };
+  }
+  function batchPaint() {
+    var dlg = $("dlg-batch");
+    if (!dlg) return;
+    var plan = batchPlan();
+    dlg.querySelectorAll(".batch-pane").forEach(function (g) { g.hidden = g.dataset.mode !== plan.o.mode; });
+    var ul = dlg.querySelector(".batch-prev");
+    ul.textContent = "";
+    batchItems.forEach(function (it, i) {
+      var li = document.createElement("li");
+      li.className = "batch-" + plan.st[i];
+      var a = document.createElement("span");
+      a.className = "batch-old";
+      a.textContent = it.name;
+      var arrow = document.createElement("span");
+      arrow.className = "batch-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "→";
+      var b = document.createElement("span");
+      b.className = "batch-new";
+      b.textContent = plan.names[i] || "—";
+      li.appendChild(a);
+      li.appendChild(arrow);
+      li.appendChild(b);
+      if (plan.st[i] !== "ok" && plan.st[i] !== "same") {
+        var why = document.createElement("span");
+        why.className = "batch-why";
+        why.textContent = t("batch." + plan.st[i]);
+        li.appendChild(why);
+      }
+      ul.appendChild(li);
+    });
+    var sum = dlg.querySelector(".batch-sum");
+    sum.textContent = plan.bad ? (plan.bad === 1 ? t("batch.fix1") : tfmt("batch.fix", { n: plan.bad }))
+      : plan.pairs.length ? tfmt("batch.sum", { n: plan.pairs.length }) : t("batch.none");
+    sum.classList.toggle("bad", !!plan.bad);
+    dlg.querySelector(".batch-go").disabled = !plan.ok || !plan.pairs.length;
+  }
+  function batchRun(pairs) {
+    var steps = CORE.batchSteps(pairs);
+    var op = opStart("rename", pairs.length);
+    var done = [], temps = {}, failed = false, chain = Promise.resolve(true);
+    steps.forEach(function (sp) {
+      chain = chain.then(function (go) {
+        if (!go || failed) return false;
+        // Pause and Cancel only between whole renames, never inside a ring.
+        var gate = Object.keys(temps).length ? Promise.resolve(true) : opGate(op);
+        return gate.then(function (g) {
+          if (!g) return false;
+          return there(sp[0]).then(function (st) {
+            if (!st) { failed = true; return false; }
+            return relocate(sp[0], sp[1], !!st.dir).then(function () {
+              done.push(sp);
+              if (temps[sp[0]]) delete temps[sp[0]];
+              else if (baseName(sp[1]).indexOf(".oros-rename-") === 0) temps[sp[1]] = 1;
+              else opStep(op, baseName(sp[1]));
+              return true;
+            }, function () { failed = true; return false; });
+          });
+        });
+      });
+    });
+    chain.then(function () {
+      opEnd(op);
+      var n = done.filter(function (sp) { return baseName(sp[1]).indexOf(".oros-rename-") !== 0; }).length;
+      if (done.length) undoNote(failed ? tfmt("batch.part", { n: n, m: pairs.length }) : tfmt("batch.done", { n: n }), { k: "mv", pairs: done });
+      else if (failed) transientNote(t("toast.opFail"));
+      markDirty();
+      clearSelection();
+      refresh();
+    });
+  }
+
   // ---------- L1 Undo / Redo ----------
   // Rename, move, copy, new folder and moving to the Trash can be undone
   // (Ctrl+Z, or Undo on the message) and done again (Ctrl+Y or
@@ -4947,8 +5272,8 @@
       }));
     }
     ctxMenu.appendChild(hr());
-    ctxMenu.appendChild(mkItem(EDIT_SVG, "menu.rename", function () {
-      openNameDialog("rename");
+    ctxMenu.appendChild(mkItem(EDIT_SVG, many ? "batch.menu" : "menu.rename", function () {
+      if (many) batchOpen(); else openNameDialog("rename");
     }));
     ctxMenu.appendChild(mkItem(X_SVG, "menu.delete", function () {
       openDeleteDialog("trash");
@@ -7303,7 +7628,7 @@
 
     $("new-folder").addEventListener("click", function () { openNameDialog("folder"); });
     $("new-file").addEventListener("click", function () { openNameDialog("file"); });
-    $("rename").addEventListener("click", function () { openNameDialog("rename"); });
+    $("rename").addEventListener("click", function () { if (selectionCount() > 1) batchOpen(); else openNameDialog("rename"); });
     $("delete").addEventListener("click", function () { openDeleteDialog(); });
 
     // Name dialog
