@@ -266,7 +266,7 @@ export const TOOLS = [
   },
   {
     name: "publish_titles",
-    description: "Publishing: the publisher's titles with status, release date, people (authors, translators…), formats with ISBN, price and pages, and the blurb. By title, 500 per page.",
+    description: "Publishing: the publisher's titles with status, release date, people (authors, translators…), formats with ISBN, price and pages, and the blurb. A title linked to a Kanban card (when Kanban may be read too) carries kanban: its board, card, column, steps (the Author Portal step columns, each with done) and now (the current step), or missing when the card is not on the device. By title, 500 per page.",
     inputSchema: {
       type: "object",
       properties: {
