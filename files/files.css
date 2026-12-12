@@ -1676,3 +1676,12 @@ dialog.tag-smart .sf-row label.tag-field { margin: 0; }
 #split-btn.on { color: var(--accent, #6d4aff); }
 @media (max-width: 899px) { #pane2, #split-btn { display: none !important; } }
 @media (max-width: 719px) { #tabs { display: none !important; } }
+/* L7 filter bar */
+#filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 10px 6px; padding: 6px 8px; border: 1px solid var(--border, #2c2b31); border-radius: 8px; font-size: 13px; }
+#filter-bar[hidden] { display: none; }
+#filter-bar input { flex: 1 1 180px; min-width: 0; font: inherit; padding: 5px 8px; border-radius: 6px; background: var(--bg, #17161a); color: var(--text, #eee); border: 1px solid var(--border, #2c2b31); outline: none; }
+#filter-bar input:focus, #filter-bar select:focus { border-color: var(--accent, #6d4aff); }
+#filter-bar select { font: inherit; padding: 5px 6px; border-radius: 6px; background: var(--bg, #17161a); color: var(--text, #eee); border: 1px solid var(--border, #2c2b31); max-width: 100%; }
+#filter-bar button { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; background: var(--panel-bg, #2a2832); border: 1px solid var(--border, #2c2b31); color: inherit; }
+#filter-bar .fb-x { padding: 2px 8px; }
+.fb-count { color: var(--text-dim, #999); font-size: 12px; white-space: nowrap; }

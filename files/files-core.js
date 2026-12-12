@@ -705,6 +705,42 @@
     return steps;
   }
 
+  // ---------- L7 filter ----------
+  // Kind of an item by its extension (for the filter's kind list).
+  var KINDS = {
+    image: ["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "avif", "heic", "heif", "svg", "tif", "tiff", "dng", "cr2", "nef", "arw", "raw"],
+    audio: ["mp3", "wav", "flac", "ogg", "oga", "opus", "m4a", "aac", "aif", "aiff", "wma", "mid", "midi"],
+    video: ["mp4", "mkv", "webm", "mov", "avi", "m4v", "wmv", "mpg", "mpeg", "3gp", "ogv"],
+    doc: ["pdf", "txt", "md", "doc", "docx", "odt", "rtf", "xls", "xlsx", "ods", "csv", "ppt", "pptx", "odp", "epub", "html", "htm", "json", "xml", "rpp"],
+    archive: ["zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "xz", "zst", "iso"]
+  };
+  function kindOf(name, isDir) {
+    if (isDir) return "folder";
+    var ext = extOf(name);
+    for (var k in KINDS) if (KINDS[k].indexOf(ext) !== -1) return k;
+    return "other";
+  }
+  // "*.jpg; IMG_*" style patterns, case- and accent-blind: * any run,
+  // ? one character; a part without them matches anywhere in the name.
+  function globMatch(pattern, name) {
+    var parts = String(pattern || "").split(/[;,]/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (!parts.length) return true;
+    var n = fold(name);
+    return parts.some(function (p) {
+      var fp = fold(p);
+      if (!/[*?]/.test(fp)) return n.indexOf(fp) !== -1;
+      var re = "^" + fp.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[\\s\\S]*").replace(/\?/g, "[\\s\\S]") + "$";
+      return new RegExp(re).test(n);
+    });
+  }
+  function filterEntries(entries, f) {
+    f = f || {};
+    return (entries || []).filter(function (e) {
+      if (f.kind && kindOf(e.name, e.dir) !== f.kind) return false;
+      return globMatch(f.q, e.disp || e.name) || (e.disp && globMatch(f.q, e.name));
+    });
+  }
+
   var api = {
     ROOT: ROOT, TRASH: TRASH, TRASH_DAYS: TRASH_DAYS, DAY: DAY,
     baseName: baseName, parentOf: parentOf, isTrashPath: isTrashPath, safePath: safePath,
@@ -725,7 +761,8 @@
     crumbs: crumbs,
     UNDO_MAX: UNDO_MAX, undoNew: undoNew, undoPush: undoPush, undoTake: undoTake, redoTake: redoTake,
     undoPutBack: undoPutBack, undoPairs: undoPairs,
-    batchName: batchName, batchCheck: batchCheck, batchSteps: batchSteps
+    batchName: batchName, batchCheck: batchCheck, batchSteps: batchSteps,
+    kindOf: kindOf, globMatch: globMatch, filterEntries: filterEntries
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosFilesCore = api;

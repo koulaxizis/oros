@@ -145,6 +145,23 @@
       "ops.move":            "Moving",
       "ops.trash":           "Moving to the Trash",
       "ops.fetch":           "Downloading from Drive",
+      "filter.title":        "Filter this folder",
+      "filter.placeholder":  "Name or pattern, e.g. *.jpg; IMG_*",
+      "filter.kind":         "Kind",
+      "filter.all":          "All kinds",
+      "filter.folder":       "Folders",
+      "filter.image":        "Pictures",
+      "filter.audio":        "Music and sound",
+      "filter.video":        "Videos",
+      "filter.doc":          "Documents",
+      "filter.archive":      "Archives",
+      "filter.other":        "Other",
+      "filter.selectShown":  "Select shown",
+      "filter.invert":       "Invert selection",
+      "filter.close":        "Close the filter",
+      "filter.count":        "{n} of {t}",
+      "filter.of":           "filter, {t} in the folder",
+      "kb.filter":           "Filter, select by pattern",
       "tabs.new":            "New tab",
       "tabs.close":          "Close tab",
       "tabs.openNew":        "Open in a new tab",
@@ -556,6 +573,23 @@
       "ops.move":            "Μετακίνηση",
       "ops.trash":           "Μεταφορά στον Κάδο",
       "ops.fetch":           "Λήψη από το Drive",
+      "filter.title":        "Φίλτρο σε αυτόν τον φάκελο",
+      "filter.placeholder":  "Όνομα ή μοτίβο, π.χ. *.jpg; IMG_*",
+      "filter.kind":         "Είδος",
+      "filter.all":          "Όλα τα είδη",
+      "filter.folder":       "Φάκελοι",
+      "filter.image":        "Εικόνες",
+      "filter.audio":        "Μουσική και ήχος",
+      "filter.video":        "Βίντεο",
+      "filter.doc":          "Έγγραφα",
+      "filter.archive":      "Συμπιεσμένα",
+      "filter.other":        "Άλλα",
+      "filter.selectShown":  "Επιλογή εμφανιζόμενων",
+      "filter.invert":       "Αντιστροφή επιλογής",
+      "filter.close":        "Κλείσιμο φίλτρου",
+      "filter.count":        "{n} από {t}",
+      "filter.of":           "φίλτρο, {t} στον φάκελο",
+      "kb.filter":           "Φίλτρο, επιλογή με μοτίβο",
       "tabs.new":            "Νέα καρτέλα",
       "tabs.close":          "Κλείσιμο καρτέλας",
       "tabs.openNew":        "Άνοιγμα σε νέα καρτέλα",
@@ -1493,8 +1527,17 @@
     listView(cwd).then(function (entries) {
       if (token !== renderToken) return;      // superseded mid-flight
       var sorted = applySort(entries);
+      filtTotal = sorted.length;
+      if (filtActive()) {
+        sorted = CORE.filterEntries(sorted, filt);
+        var shownP = {};
+        sorted.forEach(function (x) { shownP[entryPath(x)] = 1; });
+        for (var sp in selectedPaths) if (!shownP[sp]) delete selectedPaths[sp];   // what the filter hides is not selected
+      }
       lastEntries = sorted;
       renderEntries(sorted);
+      if (filtActive() && filtTotal) $("empty").hidden = true;
+      filtCount();
       renderStatus(sorted.length);
       renderRecentsMaybe();
       fillStats(sorted, token);
@@ -1611,6 +1654,7 @@
     leavePlaces(null);
     navHistPush(path);
     tabNote(path);
+    filtReset();
     view = "files";
     cwd = path;
     if (selectMode) setSelectMode(false);
@@ -2815,6 +2859,7 @@
     $("st-count").textContent = jobText || (sel
       ? tfmt("status.selItems", { n: sel, t: count })
       : (count === 1 ? t("status.oneItem") : tfmt("status.items", { n: count })));
+    if (!jobText && filtActive() && view === "files" && searchQuery === null) $("st-count").textContent += " \u00b7 " + tfmt("filter.of", { t: filtTotal });
     $("st-path").textContent = statusPath();
   }
 
@@ -4563,7 +4608,7 @@
     ["F2", "act.rename"], ["Ctrl+C · Ctrl+X · Ctrl+V", "kb.clip"], ["Delete", "kb.trash"],
     ["Shift+Delete", "kb.forever"], ["Ctrl+Z · Ctrl+Y", "kb.undo"], ["Backspace · Alt+↑", "kb.up"],
     ["Alt+← · Alt+→", "kb.backFwd"], ["Ctrl+F · /", "kb.search"], ["Ctrl+Shift+N", "kb.newFolder"],
-    ["F5", "kb.refresh"], ["F3", "pane.title"], ["a…z", "kb.jump"], ["Esc", "kb.esc"], ["?", "kb.title"]
+    ["F5", "kb.refresh"], ["F3", "pane.title"], ["Ctrl+I \u00b7 Ctrl+S", "kb.filter"], ["Ctrl+Shift+I", "filter.invert"], ["a…z", "kb.jump"], ["Esc", "kb.esc"], ["?", "kb.title"]
   ];
   function kbSheet() {
     var dlg = $("dlg-keys");
@@ -4918,6 +4963,126 @@
     if (!wideScreen(900)) return;
     e.preventDefault();
     paneToggle();
+  });
+
+  // ---------- L7 Filter and select by pattern ----------
+  // A filter bar (funnel button, Ctrl+I, or Ctrl+S to select by
+  // pattern) narrows the open folder to names like "*.jpg; IMG_*" and
+  // to one kind; "Select shown" selects what is left, "Invert" flips
+  // the selection. Only the open folder; a new folder starts unfiltered.
+  var filt = { q: "", kind: "" }, filtTotal = 0, filtTimer = null;
+  function filtActive() { return !!(filt.q || filt.kind) && view === "files" && searchQuery === null; }
+  function filtReset() {
+    filt = { q: "", kind: "" };
+    var fb = $("filter-bar");
+    if (fb) {
+      fb.querySelector("input").value = "";
+      fb.querySelector("select").value = "";
+    }
+    filtPaintBtn();
+  }
+  function filtPaintBtn() {
+    var b = $("filter-btn"), fb = $("filter-bar");
+    if (b) b.setAttribute("aria-pressed", (fb && !fb.hidden) || filt.q || filt.kind ? "true" : "false");
+  }
+  function filtCount() {
+    var fb = $("filter-bar");
+    if (!fb || fb.hidden) return;
+    fb.querySelector(".fb-count").textContent = filtActive() ? tfmt("filter.count", { n: lastEntries.length, t: filtTotal }) : "";
+  }
+  function filtInvert() {
+    var next = {};
+    lastEntries.forEach(function (e) { var p = entryPath(e); if (!selectedPaths[p]) next[p] = true; });
+    selectedPaths = next;
+    paintSelection();
+    updateActionButtons();
+  }
+  function filtSelectShown() {
+    selectedPaths = {};
+    lastEntries.forEach(function (e) { selectedPaths[entryPath(e)] = true; });
+    paintSelection();
+    updateActionButtons();
+  }
+  function filtOpen(focus) {
+    var fb = $("filter-bar");
+    if (!fb) {
+      fb = document.createElement("div");
+      fb.id = "filter-bar";
+      var inp = document.createElement("input");
+      inp.type = "text";
+      inp.autocomplete = "off";
+      inp.spellcheck = false;
+      inp.placeholder = t("filter.placeholder");
+      inp.setAttribute("aria-label", t("filter.title"));
+      var kind = document.createElement("select");
+      kind.setAttribute("aria-label", t("filter.kind"));
+      [["", "filter.all"], ["folder", "filter.folder"], ["image", "filter.image"], ["audio", "filter.audio"], ["video", "filter.video"], ["doc", "filter.doc"], ["archive", "filter.archive"], ["other", "filter.other"]].forEach(function (k) {
+        var o = document.createElement("option");
+        o.value = k[0];
+        o.textContent = t(k[1]);
+        kind.appendChild(o);
+      });
+      var cnt = document.createElement("span");
+      cnt.className = "fb-count";
+      cnt.setAttribute("aria-live", "polite");
+      var selB = document.createElement("button");
+      selB.type = "button";
+      selB.textContent = t("filter.selectShown");
+      selB.addEventListener("click", filtSelectShown);
+      var invB = document.createElement("button");
+      invB.type = "button";
+      invB.textContent = t("filter.invert");
+      invB.addEventListener("click", filtInvert);
+      var x = document.createElement("button");
+      x.type = "button";
+      x.className = "fb-x";
+      x.textContent = "×";
+      x.title = t("filter.close");
+      x.setAttribute("aria-label", t("filter.close"));
+      x.addEventListener("click", filtClose);
+      var apply = function () {
+        filt = { q: inp.value.trim(), kind: kind.value };
+        filtPaintBtn();
+        clearTimeout(filtTimer);
+        filtTimer = setTimeout(refresh, 120);
+      };
+      inp.addEventListener("input", apply);
+      kind.addEventListener("change", apply);
+      inp.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); filtClose(); }
+        else if (ev.key === "Enter") { ev.preventDefault(); filtSelectShown(); }
+      });
+      [inp, kind, cnt, selB, invB, x].forEach(function (el) { fb.appendChild(el); });
+      var sb = $("search-bar");
+      if (sb && sb.parentNode) sb.parentNode.insertBefore(fb, sb.nextSibling);
+      else if ($("split")) $("split").parentNode.insertBefore(fb, $("split"));
+    }
+    fb.hidden = false;
+    filtPaintBtn();
+    filtCount();
+    if (focus !== false) { var i0 = fb.querySelector("input"); i0.focus(); try { i0.select(); } catch (e) {} }
+  }
+  function filtClose() {
+    var fb = $("filter-bar");
+    var was = filtActive();
+    filtReset();
+    if (fb) fb.hidden = true;
+    filtPaintBtn();
+    if (was) refresh();
+    var r = $("entries") && $("entries").querySelector(".entry");
+    if (r) r.focus();
+  }
+  document.addEventListener("keydown", function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || kbBusy(e)) return;
+    var k = (e.key || "").toLowerCase();
+    if (!e.shiftKey && (k === "i" || k === "s")) {
+      if (view !== "files") return;
+      e.preventDefault();
+      filtOpen();
+    } else if (e.shiftKey && k === "i") {
+      e.preventDefault();
+      filtInvert();
+    }
   });
 
   // ---------- L1 Undo / Redo ----------
@@ -8100,6 +8265,26 @@
         if (searchQuery !== null) runSearch(searchQuery);
       });
       bar.appendChild(cont);
+
+      // L7: filter bar
+      var fbtn = document.createElement("button");
+      fbtn.type = "button";
+      fbtn.id = "filter-btn";
+      fbtn.className = "sb-toggle";
+      fbtn.title = t("filter.title") + " (Ctrl+I)";
+      fbtn.setAttribute("aria-label", t("filter.title"));
+      fbtn.setAttribute("aria-pressed", "false");
+      var FNS = "http://www.w3.org/2000/svg", fsv = document.createElementNS(FNS, "svg");
+      [["width", "15"], ["height", "15"], ["viewBox", "0 0 24 24"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]].forEach(function (a) { fsv.setAttribute(a[0], a[1]); });
+      var fpa = document.createElementNS(FNS, "path");
+      fpa.setAttribute("d", "M22 3H2l8 9.46V19l4 2v-8.54L22 3z");
+      fsv.appendChild(fpa);
+      fbtn.appendChild(fsv);
+      fbtn.addEventListener("click", function () {
+        var fb = $("filter-bar");
+        if (fb && !fb.hidden) filtClose(); else filtOpen();
+      });
+      bar.appendChild(fbtn);
 
       // Wave 3: list / grid, per device
       var lay = document.createElement("button");
