@@ -116,6 +116,14 @@
       "chk.title": "Check a code", "chk.ph": "Paste or type any ISBN, ISRC, UPC or EAN",
       "chk.ok": "Valid. ISBN-13 {thirteen}{ten}", "chk.ten": " · ISBN-10 {ten}",
       "chk.uses": "In use: {list}", "chk.free": "Not used by any of your titles.",
+      "kb.title": "Steps from Kanban", "kb.card": "Card: {b} › {c}", "kb.open": "Open in Kanban", "kb.unlink": "Unlink",
+      "kb.unlinkHint": "The steps go back to the release plan, and this title is not linked again by its name.",
+      "kb.link": "Link to the Kanban card", "kb.noCard": "No card with this title's name on a board with Author Portal steps.",
+      "kb.gone": "The linked Kanban card is not on this device: open Kanban once, or the card was deleted.",
+      "kb.hint": "Tick a step and the card moves on to the next step; untick it and the card goes back. Moving the card in Kanban ticks the steps here.",
+      "kb.part": "Part {n}", "kb.cur": "now", "kb.askT": "Move the card?", "kb.ask": "The card moves to “{c}”, and these steps change with it: {s}.",
+      "kb.go": "Move", "kb.moved": "The card moved to “{c}”.", "kb.fail": "Kanban could not save the move. Nothing was changed.",
+      "kb.noModel": "Kanban is not loaded here yet. Try again in a moment.",
       "plan.tr": "Translations (Writer, as this device saw them)", "plan.trRow": "{from} → {to} · {p}% · {d} of {w} words", "plan.trDue": "deadline {d}", "plan.trOpen": "Open",
       "plan.title": "Release plan", "plan.none": "Set the release date, then make the plan: orOS dates every step back from it (manuscript, editing, proofs, cover, ISBN, printer, presentation).",
       "plan.make": "Make the plan", "plan.redate": "Re-date from the release date", "plan.redateHint": "Open steps get new dates from the release date; done steps keep theirs.",
@@ -578,6 +586,14 @@
       "chk.title": "Έλεγχος κωδικού", "chk.ph": "Επικόλλησε ή γράψε οποιοδήποτε ISBN, ISRC, UPC ή EAN",
       "chk.ok": "Σωστό. ISBN-13 {thirteen}{ten}", "chk.ten": " · ISBN-10 {ten}",
       "chk.uses": "Σε χρήση: {list}", "chk.free": "Δεν το έχει κανένας από τους τίτλους σου.",
+      "kb.title": "Βήματα από το Kanban", "kb.card": "Κάρτα: {b} › {c}", "kb.open": "Άνοιγμα στο Kanban", "kb.unlink": "Αποσύνδεση",
+      "kb.unlinkHint": "Τα βήματα γυρίζουν στο πλάνο κυκλοφορίας και ο τίτλος δεν ξανασυνδέεται μόνος του με το όνομά του.",
+      "kb.link": "Σύνδεση με την κάρτα του Kanban", "kb.noCard": "Δεν υπάρχει κάρτα με το όνομα του τίτλου σε πίνακα με βήματα του Author Portal.",
+      "kb.gone": "Η συνδεδεμένη κάρτα του Kanban δεν υπάρχει σε αυτή τη συσκευή: άνοιξε μία φορά το Kanban, ή η κάρτα διαγράφηκε.",
+      "kb.hint": "Τίκαρε ένα βήμα και η κάρτα περνά στο επόμενο· ξετίκαρέ το και η κάρτα γυρίζει πίσω. Όταν μετακινείς την κάρτα στο Kanban, τα βήματα τικάρονται εδώ.",
+      "kb.part": "Μέρος {n}", "kb.cur": "τώρα", "kb.askT": "Να μετακινηθεί η κάρτα;", "kb.ask": "Η κάρτα θα πάει στη στήλη «{c}» και αλλάζουν μαζί της αυτά τα βήματα: {s}.",
+      "kb.go": "Μετακίνηση", "kb.moved": "Η κάρτα πήγε στη στήλη «{c}».", "kb.fail": "Το Kanban δεν μπόρεσε να αποθηκεύσει τη μετακίνηση. Δεν άλλαξε τίποτα.",
+      "kb.noModel": "Το Kanban δεν έχει φορτώσει ακόμη εδώ. Δοκίμασε ξανά σε λίγο.",
       "plan.tr": "Μεταφράσεις (Writer, όπως τις είδε αυτή η συσκευή)", "plan.trRow": "{from} → {to} · {p}% · {d} από {w} λέξεις", "plan.trDue": "προθεσμία {d}", "plan.trOpen": "Άνοιγμα",
       "plan.title": "Πορεία έκδοσης", "plan.none": "Βάλε ημερομηνία κυκλοφορίας και φτιάξε την πορεία: το orOS βάζει ημερομηνίες σε κάθε βήμα μετρώντας ανάποδα (χειρόγραφο, επιμέλεια, διορθώσεις, εξώφυλλο, ISBN, τυπογραφείο, παρουσίαση).",
       "plan.make": "Φτιάξε την πορεία", "plan.redate": "Νέες ημερομηνίες από την κυκλοφορία", "plan.redateHint": "Τα ανοιχτά βήματα παίρνουν νέες ημερομηνίες από την κυκλοφορία· όσα έγιναν κρατούν τις δικές τους.",
@@ -2597,8 +2613,9 @@
     var box = $("ed-plan"), tt = currentTitle();
     if (!box || !tt) return;
     box.textContent = "";
-    box.appendChild(el("h3", "", t("plan.title")));
+    box.appendChild(el("h3", "", t(C.kbLinked(tt) ? "kb.title" : "plan.title")));
     renderTranslations(box, tt);
+    if (C.kbLinked(tt)) { renderKbPlan(box, tt); return; }      // KB-PUB: the steps are the card's columns
     var plan = tt.plan || [];
     if (!plan.length) {
       box.appendChild(el("p", "muted", t(C.isMusic(tt) ? "plan.noneMus" : "plan.none")));
@@ -2645,7 +2662,128 @@
     acts.appendChild(rd);
     acts.appendChild(button(t("plan.add"), "btn small", addStepDialog));
     acts.appendChild(button("✅ " + t("plan.todo"), "btn small", planToTodo));
+    if (tt.kb && tt.kb.x === 1) acts.appendChild(button(t("kb.link"), "btn small", kbRelink));
     box.appendChild(acts);
+  }
+
+  // ---------- 6a'. Steps from Kanban (KB-PUB, Chris 2026-12-12) ----------
+  // A title linked to a Kanban card (t.kb { b, c }, publish/kbflow.js)
+  // shows the board's Author Portal step columns as its steps: done = the
+  // card stands past the step's column. Ticking moves the card to the next
+  // step, unticking moves it back (one Undo); the card's own moves in
+  // Kanban arrive here through the storage event. Titles link by name on
+  // their own (kbAutoLink); Unlink keeps them unlinked (t.kb { x: 1 }).
+  var KB_KEY = "oros-kanban-data", kbRaw = null, kbData = null;
+  function kanbanData() {
+    var raw = null;
+    try { raw = localStorage.getItem(KB_KEY); } catch (e) { raw = null; }
+    if (raw !== kbRaw) {
+      kbRaw = raw;
+      try { kbData = raw ? JSON.parse(raw) : null; } catch (e) { kbData = null; }
+    }
+    return kbData;
+  }
+  function kbAutoLink() {
+    var K = window.OrosPublishKb, kd = kanbanData();
+    if (!K || !kd || !data.titles.length) return false;
+    var add = K.autoLinks(data.titles, kd);
+    if (!add.length) return false;
+    var next = data, now = Date.now();
+    add.forEach(function (a) {
+      var tt = C.find(next, "titles", a.id);
+      if (tt) next = C.put(next, "titles", Object.assign({}, tt, { kb: a.kb }), now);
+    });
+    commit(next, true);
+    return true;
+  }
+  function kbColName(board, id) {
+    var n = "";
+    (board.columns || []).forEach(function (c) { if (c && c.id === id) n = String(c.name || ""); });
+    return n;
+  }
+  function renderKbPlan(box, tt) {
+    var K = window.OrosPublishKb, f = K ? K.flow(kanbanData(), tt.kb) : null;
+    var acts = el("div", "send-row");
+    var un = button(t("kb.unlink"), "btn small", function () { writeTitle({ kb: { x: 1 } }); renderPlan(); });
+    un.title = t("kb.unlinkHint");
+    if (!f) {
+      box.appendChild(el("p", "muted", t("kb.gone")));
+      acts.appendChild(un);
+      box.appendChild(acts);
+      return;
+    }
+    box.appendChild(el("p", "muted small", t("kb.card", { b: f.board.name || "", c: f.col })));
+    var parts = f.steps.length ? f.steps[f.steps.length - 1].part + 1 : 0, part = -1, ul = null;
+    f.steps.forEach(function (st) {
+      if (st.part !== part) {
+        part = st.part;
+        if (parts > 1) box.appendChild(el("h4", "", t("kb.part", { n: part + 1 })));
+        ul = el("ul", "plan-list");
+        box.appendChild(ul);
+      }
+      var li = el("li", "step" + (st.done ? " done" : ""));
+      var cb = input("checkbox", "");
+      cb.checked = st.done;
+      cb.setAttribute("aria-label", st.name);
+      cb.addEventListener("change", function () { kbTick(tt.id, st.col, cb.checked); });
+      li.appendChild(cb);
+      var nm = el("span", "step-name", st.name);
+      if (st.about) nm.title = st.about;
+      li.appendChild(nm);
+      if (st.cur && !st.done) li.appendChild(el("span", "badge", t("kb.cur")));
+      ul.appendChild(li);
+    });
+    box.appendChild(el("p", "muted small", t("kb.hint")));
+    acts.appendChild(button(t("kb.open"), "btn small", function () { openAt("kanban", { board: f.board.id, col: f.board.columns[f.ci].id, card: f.card.id }); }));
+    acts.appendChild(un);
+    box.appendChild(acts);
+  }
+  function kbTick(titleId, colId, on) {
+    var K = window.OrosPublishKb, tt = C.find(data, "titles", titleId);
+    var f = K && tt && C.kbLinked(tt) ? K.flow(kanbanData(), tt.kb) : null;
+    var tg = f ? K.target(f, colId, on) : null;
+    if (!tg) { renderPlan(); return; }
+    var name = kbColName(f.board, tg.to);
+    if (tg.steps.length < 2) { kbMove(tt.kb, tg.to, name, true); return; }
+    var dlg = el("dialog");
+    dlg.appendChild(el("h3", "", t("kb.askT")));
+    dlg.appendChild(el("p", "", t("kb.ask", { c: name, s: tg.steps.join(", ") })));
+    var acts = el("div", "acts"), moved = false;
+    acts.appendChild(button(t("btn.cancel"), "btn", function () { dlg.close(); }));
+    acts.appendChild(button(t("kb.go"), "btn pri", function () { moved = true; dlg.close(); kbMove(tt.kb, tg.to, name, true); }));
+    dlg.appendChild(acts);
+    dlg.addEventListener("close", function () { if (!moved) renderPlan(); });
+    showDialog(dlg);
+  }
+  function kbMove(link, to, name, undoable) {
+    var K = window.OrosPublishKb, M = window.OrosKanbanModel;
+    if (!K || !M) { toast(t("kb.noModel")); renderPlan(); return; }
+    var r = K.move(M, kanbanData(), link, to, Date.now());
+    if (!r) { toast(t("kb.fail")); renderPlan(); return; }
+    try { localStorage.setItem(KB_KEY, JSON.stringify(r.data)); }
+    catch (e) { toast(t("kb.fail")); renderPlan(); return; }      // R30: never silent
+    // SY-AD: Kanban may never have been opened on this device; its data must still sync
+    var api = syncApi();
+    try {
+      if (api && typeof api.adoptKey === "function") api.adoptKey(KB_KEY);
+      else if (api && typeof api.markDirty === "function") api.markDirty();
+    } catch (e) { /* the next change syncs it */ }
+    renderPlan();
+    if (!undoable) return;
+    var back = kbColName(r.data.boards.filter(function (b) { return b.id === link.b; })[0] || { columns: [] }, r.from);
+    toast(t("kb.moved", { c: name }), t("btn.undo"), function () { kbMove(link, r.from, back, false); });
+  }
+  function kbRelink() {
+    var tt = currentTitle();
+    if (!tt) return;
+    var K = window.OrosPublishKb, kd = kanbanData();
+    var cand = Object.assign({}, tt);
+    delete cand.kb;
+    var others = data.titles.filter(function (x) { return x.id !== tt.id; });
+    var hit = K && kd ? K.autoLinks(others.concat([cand]), kd).filter(function (a) { return a.id === tt.id; })[0] : null;
+    if (!hit) { toast(t("kb.noCard")); return; }
+    writeTitle({ kb: hit.kb });
+    renderPlan();
   }
   function patchStep(id, patch) {
     var tt = currentTitle();
@@ -5201,6 +5339,14 @@
     watchPalette();
     render();
     takePending();
+    // KB-PUB: link titles to their Kanban cards, and follow the cards' moves
+    kbAutoLink();
+    window.addEventListener("storage", function (e) {
+      if (e.key !== KB_KEY) return;
+      kbAutoLink();
+      if (view.name === "title") renderPlan();
+      else if (view.name === "list") render();
+    });
   }
   boot();
 })();

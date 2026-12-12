@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.24.00
+- **Publishing and Kanban share a book's steps.** The Kanban columns you marked as steps of the Author Portal are now the steps of the title with the same name in Publishing, in place of its dated release plan. A step is done once the card has passed its column: tick a step in Publishing and the card moves to the next step, untick it and the card goes back, and moving the card in Kanban ticks the steps in Publishing. The Author Portal follows as before.
+- **Kanban open in one window takes in a change made elsewhere at once.** A card moved by Publishing or by orOS Gate while Kanban is open stays where it was put; Kanban's next save no longer puts it back.
+
 ## Version 10.23.04
 - **Rebuilt covers look like the PDF.** When Layout rebuilds a print PDF, lettering drawn between two pictures stays in its place in the stack, pictures that the PDF shows only in part (a cover put together from page pieces) are cropped the same way, and text the PDF hides stays out. A logo far from the text no longer pushes the text out of its frame.
 
