@@ -226,6 +226,13 @@ The disk lives in this browser. When [orOS sync](help:t/sync) is connected and u
 - [[Ctrl+Z]] undoes the last rename, move, copy, new folder or move to the Trash (also `Undo` on the message); [[Ctrl+Y]] or [[Ctrl+Shift+Z]] does it again. This works for the actions of this session. Nothing is overwritten: if an item changed or its old place is taken meanwhile, Files says so and leaves it. An undone copy goes to the Trash.
 - [[Shift+Delete]] deletes the selection forever, after you confirm.
 - [[Esc]] closes the preview, or leaves Select mode.
+- The arrow keys, [[Home]] and [[End]] move through the list (in the grid also left and right); with [[Shift]] they select a range, with [[Ctrl]] they only move the focus so [[Space]] can pick rows one by one. [[Ctrl+A]] selects everything.
+- [[F2]] renames (several selected items: the batch rename). [[Alt+Enter]] shows the information panel.
+- [[Ctrl+C]] or [[Ctrl+X]] and then [[Ctrl+V]] in another folder copy or move the selection there (cut items look faded until then; [[Esc]] forgets the cut). Pasting a copy in the same folder makes "name (1)". This works inside Files only.
+- [[Backspace]] or [[Alt+↑]] goes up one folder; [[Alt+←]] and [[Alt+→]] (or the back and forward buttons of a mouse) go back and forward.
+- [[Ctrl+F]] or [[/]] searches in the folder, [[Ctrl+Shift+N]] makes a new folder (where the browser leaves it to Files), [[F5]] reloads the list.
+- Typing the first letters of a name jumps to it.
+- [[?]] shows all the shortcuts.
 
 ## Tips
 - The toolbar shows how much space your files use, for example "120 KB used". Items in the Trash count too, until it is emptied.

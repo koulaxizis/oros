@@ -226,6 +226,13 @@ Die Disk liegt in diesem Browser. Wenn die [orOS-Synchronisierung](help:t/sync) 
 - [[Ctrl+Z]] macht das letzte Umbenennen, Verschieben, Kopieren, den neuen Ordner oder das Verschieben in den Papierkorb rückgängig (auch `Rückgängig` in der Meldung); [[Ctrl+Y]] oder [[Ctrl+Shift+Z]] wiederholt es. Das gilt für die Aktionen dieser Sitzung. Nichts wird überschrieben: Hat sich ein Element geändert oder ist sein alter Platz inzwischen belegt, sagt Dateien das und lässt es. Eine rückgängig gemachte Kopie kommt in den Papierkorb.
 - [[Shift+Delete]] löscht die Auswahl nach einer Bestätigung endgültig.
 - [[Esc]] schließt die Vorschau oder verlässt den Auswahlmodus.
+- Die Pfeiltasten, [[Home]] und [[End]] bewegen sich durch die Liste (im Raster auch nach links und rechts); mit [[Shift]] wählen sie einen Bereich, mit [[Ctrl]] bewegen sie nur den Fokus, sodass [[Space]] Zeilen einzeln auswählt. [[Ctrl+A]] wählt alles aus.
+- [[F2]] benennt um (mehrere ausgewählt: die Sammelumbenennung). [[Alt+Enter]] zeigt das Informationsfeld.
+- [[Ctrl+C]] oder [[Ctrl+X]] und dann [[Ctrl+V]] in einem anderen Ordner kopieren oder verschieben die Auswahl dorthin (Ausgeschnittenes wirkt bis dahin blass; [[Esc]] vergisst das Ausschneiden). Eine Kopie im selben Ordner wird zu „Name (1)“. Das gilt nur innerhalb von Dateien.
+- [[Backspace]] oder [[Alt+↑]] geht einen Ordner nach oben; [[Alt+←]] und [[Alt+→]] (oder die Zurück- und Vorwärtstasten einer Maus) gehen zurück und vorwärts.
+- [[Ctrl+F]] oder [[/]] sucht im Ordner, [[Ctrl+Shift+N]] legt einen neuen Ordner an (wo der Browser es Dateien überlässt), [[F5]] lädt die Liste neu.
+- Die ersten Buchstaben eines Namens tippen springt zu ihm.
+- [[?]] zeigt alle Tastenkürzel.
 
 ## Tipps
 - Die Symbolleiste zeigt, wie viel Platz deine Dateien belegen, zum Beispiel "120 KB belegt". Elemente im Papierkorb zählen mit, bis er geleert ist.

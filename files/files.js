@@ -145,6 +145,25 @@
       "ops.move":            "Moving",
       "ops.trash":           "Moving to the Trash",
       "ops.fetch":           "Downloading from Drive",
+      "kb.title":            "Keyboard shortcuts",
+      "kb.move":             "Move between items",
+      "kb.extend":           "Select a range",
+      "kb.toggle":           "Add or remove from the selection",
+      "kb.all":              "Select all",
+      "kb.open":             "Open",
+      "kb.clip":             "Copy, cut, paste here",
+      "kb.trash":            "Move to the Trash",
+      "kb.forever":          "Delete forever",
+      "kb.undo":             "Undo, redo",
+      "kb.up":               "Up one folder",
+      "kb.backFwd":          "Back, forward",
+      "kb.search":           "Search in this folder",
+      "kb.newFolder":        "New folder",
+      "kb.refresh":          "Reload the list",
+      "kb.jump":             "Type a name to jump to it",
+      "kb.esc":              "Close, leave Select mode",
+      "kb.copiedN":          "{n} ready to paste (Ctrl+V)",
+      "kb.cutN":             "{n} cut: Ctrl+V moves them here",
       "ops.rename":          "Renaming",
       "batch.menu":          "Rename all\u2026",
       "batch.title":         "Rename {n} items",
@@ -527,6 +546,25 @@
       "ops.move":            "Μετακίνηση",
       "ops.trash":           "Μεταφορά στον Κάδο",
       "ops.fetch":           "Λήψη από το Drive",
+      "kb.title":            "Συντομεύσεις πληκτρολογίου",
+      "kb.move":             "Μετακίνηση ανάμεσα στα στοιχεία",
+      "kb.extend":           "Επιλογή περιοχής",
+      "kb.toggle":           "Προσθήκη ή αφαίρεση από την επιλογή",
+      "kb.all":              "Επιλογή όλων",
+      "kb.open":             "Άνοιγμα",
+      "kb.clip":             "Αντιγραφή, αποκοπή, επικόλληση εδώ",
+      "kb.trash":            "Μεταφορά στον Κάδο",
+      "kb.forever":          "Οριστική διαγραφή",
+      "kb.undo":             "Αναίρεση, επανάληψη",
+      "kb.up":               "Ένας φάκελος πάνω",
+      "kb.backFwd":          "Πίσω, μπροστά",
+      "kb.search":           "Αναζήτηση σε αυτόν τον φάκελο",
+      "kb.newFolder":        "Νέος φάκελος",
+      "kb.refresh":          "Ανανέωση της λίστας",
+      "kb.jump":             "Γράψε ένα όνομα για να πας σε αυτό",
+      "kb.esc":              "Κλείσιμο, έξοδος από την Επιλογή",
+      "kb.copiedN":          "{n} έτοιμα για επικόλληση (Ctrl+V)",
+      "kb.cutN":             "Αποκοπή {n}: το Ctrl+V τα μεταφέρει εδώ",
       "ops.rename":          "Μετονομασία",
       "batch.menu":          "Μετονομασία όλων\u2026",
       "batch.title":         "Μετονομασία {n} στοιχείων",
@@ -1549,6 +1587,7 @@
 
   function navigate(path) {
     leavePlaces(null);
+    navHistPush(path);
     view = "files";
     cwd = path;
     if (selectMode) setSelectMode(false);
@@ -2424,7 +2463,8 @@
       // #7 FIX: grid layout — 4 columns: icon(20px) | name(1fr) | size(90px) | date(80px)
       // The .ext badge is removed from desktop rows (mobile hides it anyway)
       li.className = "entry" + (selectedPaths[path] ? " selected" : "") +
-        (e.missing ? " missing" : "") + (e.cloud ? " cloud" : "");
+        (e.missing ? " missing" : "") + (e.cloud ? " cloud" : "") +
+        (clip && clip.cut && clip.paths.indexOf(path) !== -1 ? " cut" : "");
       li.dataset.path = path;
       li.dataset.index = String(idx);
       li.tabIndex = 0;
@@ -4364,6 +4404,216 @@
       refresh();
     });
   }
+
+  // ---------- L5 Keyboard ----------
+  // The keys of desktop file managers: arrows/Home/End move (Shift
+  // extends, Ctrl only moves the focus), Ctrl+A, F2, Ctrl+C/X/V,
+  // Backspace or Alt+Up, Alt+Left/Right (also the mouse's back and
+  // forward buttons), Ctrl+F or /, Ctrl+Shift+N, F5, typing a name
+  // jumps to it, ? lists them all. Never while typing, in a dialog or
+  // in the preview.
+  var navBack = [], navFwd = [], navFromHist = false, NAV_MAX = 50;
+  function navHistPush(path) {
+    if (navFromHist) { navFromHist = false; return; }
+    if (view === "files" && cwd && cwd !== path) {
+      navBack.push(cwd);
+      if (navBack.length > NAV_MAX) navBack.shift();
+      navFwd = [];
+    }
+  }
+  function navStep(fwd) {
+    var from = fwd ? navFwd : navBack, to = fwd ? navBack : navFwd;
+    var p = from.pop();
+    if (!p) return;
+    if (view === "files" && cwd) to.push(cwd);
+    navFromHist = true;
+    navigate(p);
+  }
+  var clip = null;   // { cut: bool, paths: [] } — this window only
+  function clipSet(cut) {
+    var paths = selectionPaths().filter(function (p) { return !CORE.isTrashPath(p); });
+    if (!paths.length || view === "trash") return;
+    clip = { cut: !!cut, paths: paths };
+    clipPaint();
+    transientNote(tfmt(cut ? "kb.cutN" : "kb.copiedN", { n: paths.length }));
+  }
+  function clipPaint() {
+    var on = {};
+    if (clip && clip.cut) clip.paths.forEach(function (p) { on[p] = 1; });
+    var rows = $("entries") ? $("entries").querySelectorAll(".entry") : [];
+    for (var i = 0; i < rows.length; i++) rows[i].classList.toggle("cut", !!on[rows[i].dataset.path]);
+  }
+  function clipPaste() {
+    if (!clip || view !== "files") return;
+    var c = clip, dst = cwd;
+    needLocal(c.paths).then(function (ok) {
+      if (!ok) return;
+      if (c.cut) { clip = null; performMove(c.paths, dst); }
+      else performCopy(c.paths, dst);
+    });
+  }
+  function kbRows() { return $("entries") ? Array.prototype.slice.call($("entries").querySelectorAll(".entry")) : []; }
+  function kbCols(rows) {
+    if (prefs.layout !== "grid" || rows.length < 2) return 1;
+    var top = rows[0].offsetTop, n = 0;
+    while (n < rows.length && rows[n].offsetTop === top) n++;
+    return Math.max(1, n);
+  }
+  function kbMove(key, ev) {
+    var rows = kbRows();
+    if (!rows.length) return;
+    var cur = rows.indexOf(document.activeElement);
+    if (cur < 0) {
+      var prim = selectionPrimary();
+      cur = prim ? rows.findIndex(function (r) { return r.dataset.path === prim.path; }) : -1;
+    }
+    var cols = kbCols(rows), n = rows.length, to;
+    if (cur < 0) to = key === "End" || key === "ArrowUp" ? n - 1 : 0;
+    else if (key === "ArrowDown") to = Math.min(n - 1, cur + cols);
+    else if (key === "ArrowUp") to = Math.max(0, cur - cols);
+    else if (key === "ArrowRight") to = Math.min(n - 1, cur + 1);
+    else if (key === "ArrowLeft") to = Math.max(0, cur - 1);
+    else if (key === "Home") to = 0;
+    else if (key === "End") to = n - 1;
+    else if (key === "PageDown") to = Math.min(n - 1, cur + 10 * cols);
+    else if (key === "PageUp") to = Math.max(0, cur - 10 * cols);
+    var li = rows[to];
+    li.focus();
+    try { li.scrollIntoView({ block: "nearest" }); } catch (x) {}
+    if (ev.ctrlKey || ev.metaKey) return;          // focus only; Space toggles
+    var idx = +li.dataset.index;
+    if (ev.shiftKey) {
+      if (anchorIndex < 0) anchorIndex = cur < 0 ? idx : +rows[cur].dataset.index;
+      selectedPaths = {};
+      var a = Math.min(anchorIndex, idx), b = Math.max(anchorIndex, idx);
+      for (var i = a; i <= b; i++) if (lastEntries[i]) selectedPaths[entryPath(lastEntries[i])] = true;
+    } else {
+      selectedPaths = {};
+      selectedPaths[li.dataset.path] = true;
+      anchorIndex = idx;
+    }
+    paintSelection();
+    updateActionButtons();
+  }
+  var kbTyped = "", kbTypedAt = 0;
+  function kbJump(ch) {
+    var now = Date.now();
+    kbTyped = (now - kbTypedAt > 1000 ? "" : kbTyped) + ch;
+    kbTypedAt = now;
+    var want = CORE.fold(kbTyped);
+    var rows = kbRows();
+    for (var i = 0; i < rows.length; i++) {
+      var e = lastEntries[+rows[i].dataset.index];
+      if (!e) continue;
+      if (CORE.fold(e.disp || e.name).indexOf(want) === 0 || CORE.fold(e.name).indexOf(want) === 0) {
+        selectedPaths = {};
+        selectedPaths[rows[i].dataset.path] = true;
+        anchorIndex = +rows[i].dataset.index;
+        rows[i].focus();
+        try { rows[i].scrollIntoView({ block: "nearest" }); } catch (x) {}
+        paintSelection();
+        updateActionButtons();
+        return;
+      }
+    }
+  }
+  var KB_LIST = [
+    ["↑ ↓ ← → · Home · End", "kb.move"], ["Shift + ↑ ↓", "kb.extend"],
+    ["Space", "kb.toggle"], ["Ctrl+A", "kb.all"], ["Enter", "kb.open"], ["Alt+Enter", "act.info"],
+    ["F2", "act.rename"], ["Ctrl+C · Ctrl+X · Ctrl+V", "kb.clip"], ["Delete", "kb.trash"],
+    ["Shift+Delete", "kb.forever"], ["Ctrl+Z · Ctrl+Y", "kb.undo"], ["Backspace · Alt+↑", "kb.up"],
+    ["Alt+← · Alt+→", "kb.backFwd"], ["Ctrl+F · /", "kb.search"], ["Ctrl+Shift+N", "kb.newFolder"],
+    ["F5", "kb.refresh"], ["a…z", "kb.jump"], ["Esc", "kb.esc"], ["?", "kb.title"]
+  ];
+  function kbSheet() {
+    var dlg = $("dlg-keys");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "dlg-keys";
+      dlg.className = "f-dialog";
+      var h = document.createElement("h3");
+      h.textContent = t("kb.title");
+      dlg.appendChild(h);
+      var dl = document.createElement("dl");
+      dl.className = "kb-list";
+      KB_LIST.forEach(function (k) {
+        var dt = document.createElement("dt");
+        k[0].split(" · ").forEach(function (part, i) {
+          if (i) dt.appendChild(document.createTextNode(" "));
+          var kbd = document.createElement("kbd");
+          kbd.textContent = part;
+          dt.appendChild(kbd);
+        });
+        var dd = document.createElement("dd");
+        dd.textContent = t(k[1]);
+        dl.appendChild(dt);
+        dl.appendChild(dd);
+      });
+      dlg.appendChild(dl);
+      var row = document.createElement("div");
+      row.className = "dlg-row";
+      var close = document.createElement("button");
+      close.type = "button";
+      close.textContent = t("sync.close");
+      close.addEventListener("click", function () { dlg.close(); });
+      row.appendChild(close);
+      dlg.appendChild(row);
+      document.body.appendChild(dlg);
+    }
+    if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
+    var cb = dlg.querySelector(".dlg-row button");
+    if (cb) cb.focus();
+  }
+  function kbBusy(e) {
+    return typingIn(e.target) || typingIn(document.activeElement) || pvOverlay || !!document.querySelector("dialog[open], #dbx-pv");
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.defaultPrevented || kbBusy(e)) return;
+    var k = e.key || "", ctrl = e.ctrlKey || e.metaKey, lk = k.toLowerCase();
+    var onRow = !!(e.target && e.target.classList && e.target.classList.contains("entry"));
+    var done = function () { e.preventDefault(); };
+    if (ctxMenu && k !== "Escape") return;
+    if (/^(Arrow(Up|Down|Left|Right)|Home|End|PageUp|PageDown)$/.test(k) && !e.altKey) {
+      var ae = document.activeElement;
+      if (!onRow && ae && ae !== document.body && !($("entries") && $("entries").contains(ae))) return;   // the tree and buttons keep their keys
+      if (prefs.layout !== "grid" && (k === "ArrowLeft" || k === "ArrowRight")) return;
+      done(); kbMove(k, e); return;
+    }
+    if (e.altKey && !ctrl && k === "ArrowUp") { done(); $("up").click(); return; }
+    if (e.altKey && !ctrl && (k === "ArrowLeft" || k === "ArrowRight")) { done(); navStep(k === "ArrowRight"); return; }
+    if (k === "Backspace" && !ctrl && !e.altKey) { done(); $("up").click(); return; }
+    if (k === "F2" && !ctrl) { done(); if (!$("rename").disabled) $("rename").click(); return; }
+    if (k === "F5" && !ctrl) { done(); refresh(); return; }
+    if (ctrl && !e.altKey && !e.shiftKey && lk === "a") { done(); lastEntries.forEach(function (x) { selectedPaths[entryPath(x)] = true; }); paintSelection(); updateActionButtons(); return; }
+    if (ctrl && !e.altKey && !e.shiftKey && (lk === "c" || lk === "x")) {
+      if (window.getSelection && String(window.getSelection())) return;   // copying page text
+      done(); clipSet(lk === "x"); return;
+    }
+    if (ctrl && !e.altKey && !e.shiftKey && lk === "v") { done(); clipPaste(); return; }
+    if (ctrl && e.shiftKey && !e.altKey && lk === "n") { done(); if (!$("new-folder").disabled) openNameDialog("folder"); return; }
+    if ((ctrl && !e.altKey && !e.shiftKey && lk === "f") || (k === "/" && !ctrl && !e.altKey)) {
+      var si = $("search-input");
+      if (si) { done(); si.focus(); try { si.select(); } catch (x) {} }
+      return;
+    }
+    if (k === "?" && !ctrl && !e.altKey) { done(); kbSheet(); return; }
+    if (!onRow && !ctrl && !e.altKey && k === "Enter") {
+      var p = selectionPrimary();
+      if (p && selectionCount() === 1) {
+        for (var i = 0; i < lastEntries.length; i++) if (entryPath(lastEntries[i]) === p.path) { done(); activateEntry(lastEntries[i], p.path); return; }
+      }
+      return;
+    }
+    if (!onRow && k === "Delete" && selectionCount() > 0) { done(); openDeleteDialog(e.shiftKey || view === "trash" ? "forever" : "trash"); return; }
+    if (k === "Escape" && clip && clip.cut) { clip = null; clipPaint(); return; }
+    if (!ctrl && !e.altKey && k.length === 1 && k !== " " && /\S/.test(k)) { kbJump(k); }
+  });
+  document.addEventListener("mouseup", function (e) {
+    if (e.button !== 3 && e.button !== 4) return;
+    if (pvOverlay || document.querySelector("dialog[open]")) return;
+    e.preventDefault();
+    navStep(e.button === 4);
+  });
 
   // ---------- L1 Undo / Redo ----------
   // Rename, move, copy, new folder and moving to the Trash can be undone

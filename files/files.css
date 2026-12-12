@@ -1640,3 +1640,11 @@ dialog.tag-smart .sf-row label.tag-field { margin: 0; }
 .batch-bad .batch-new, .batch-dup .batch-new, .batch-taken .batch-new, .batch-why, .batch-sum.bad { color: var(--danger, #ff6b6b); }
 .batch-why { flex-basis: 100%; font-size: 11px; }
 .batch-sum { margin: 0; }
+/* L5 keyboard: cut rows, shortcuts sheet */
+.entry.cut { opacity: .5; }
+#dlg-keys { width: min(520px, calc(100vw - 32px)); }
+.kb-list { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 13px; max-height: 60vh; overflow: auto; }
+.kb-list dt { white-space: nowrap; }
+.kb-list dd { margin: 0; color: var(--text-dim, #bbb); min-width: 0; }
+.kb-list kbd { font: inherit; font-size: 12px; padding: 1px 6px; border: 1px solid var(--border, #2c2b31); border-bottom-width: 2px; border-radius: 4px; background: var(--bg, #17161a); }
+@media (max-width: 480px) { .kb-list { grid-template-columns: 1fr; } .kb-list dt { white-space: normal; margin-top: 6px; } }
