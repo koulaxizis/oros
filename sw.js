@@ -2343,6 +2343,7 @@ var PRECACHE_URLS = [
   "budget/bank.js",
   "budget/bankui.js",
   "budget/bankapi.js",
+  "budget/match.js",
   "budget/banklive.js",
   "budget/bankback.html",
   "budget/bankback.js",

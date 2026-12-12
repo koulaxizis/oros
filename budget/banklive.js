@@ -315,6 +315,7 @@
       else if (!auto && !Object.keys(errs).length) A.showToast(t("gotNone"));
       // CARD-ECHO: a card purchase the account's feed brought again
       if (add.length && typeof A.joinCards === "function") A.joinCards();
+      if (add.length && typeof A.linkAreas === "function") A.linkAreas();   // LINK-1
       A.renderAll();
       return { n: add.length, errs: errs };
     }, function (e) { busy = false; throw e; });

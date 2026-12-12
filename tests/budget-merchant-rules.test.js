@@ -79,7 +79,7 @@ test("wiring: relay tool, queued, newest tools, UI area field, strings", () => {
   assert.deepEqual(t.inputSchema.required, ["rules"]);
   assert.ok(R.NEW_TOOLS.indexOf("budget_rules") >= 0);
   const g = read("gate/gate.js");
-  assert.match(g, /"budget_refresh", "budget_rules"\]/);
+  assert.match(g, /"budget_refresh", "budget_rules"[,\]]/);
   assert.match(g, /"budget_transfer", "budget_rules",/);
   const ui = read("budget/bankui.js");
   assert.match(ui, /dm: arSel \? arSel\.value : ""/);

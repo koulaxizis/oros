@@ -137,7 +137,7 @@ test("undo takes back what it made while unchanged; a client in other use stays"
 });
 
 test("wiring: own write of Invoices, queued with orOS closed, relay names it and its app", () => {
-  assert.deepEqual(G.OWN_WRITES.invoices, ["invoices_record", "invoices_payment"]);   // + INV-PAY
+  assert.deepEqual(G.OWN_WRITES.invoices, ["invoices_record", "invoices_payment", "invoices_received"]);   // + INV-PAY, LINK-5
   assert.ok(G.QUEUED.indexOf("invoices_record") >= 0);
   assert.equal(G.WRITES.invoices, undefined, "Invoices stays an ACT app (change_item, create_items)");
   assert.ok(G.ACT.indexOf("invoices") >= 0);
