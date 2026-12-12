@@ -72,6 +72,7 @@
   var ROOT_RECENTS = 10;         // shown on the main folder
   var SEARCH_PAGE = 100;         // results per "Show more"
   var FAVS_KEY = "oros-files-favs";   // synced slice "files" (Favourites)
+  var NAMES_KEY = "oros-files-names"; // synced slice "files-names" (F2: shown names of Drive folders)
   var EXPS_KEY = "oros-files-exp";    // synced slice "files-exp" (self-deleting files, STRICT-5)
   var SWEEP_KEY = "oros-files-trash-swept";
   var CORE = window.OrosFilesCore;
@@ -1311,7 +1312,7 @@
       var have = {};
       local.forEach(function (e) { have[e.name] = true; });
       cloud.forEach(function (c) { if (!have[c.name]) local.push(c); });
-      return local;
+      return typeof d.decorate === "function" ? d.decorate(path, local).catch(function () { return local; }) : local;
     });
   }
   function inDrive(p) { var d = drv(); return !!(d && d.inDrive(p)); }
@@ -1333,7 +1334,7 @@
   var NEED_LOCAL = { "pv.title": true };
   ["openWith", "dupes", "download", "moveTo", "copyTo", "sendApp", "sendAlbum",
    "toDocs", "toDropbox", "toComputer", "zip", "extract", "convert", "pdfTools",
-   "transfer", "clean", "copyContent", "rename"].forEach(function (k) { NEED_LOCAL["menu." + k] = true; });
+   "transfer", "clean", "copyContent"].forEach(function (k) { NEED_LOCAL["menu." + k] = true; });
   function withLocal(fn) {
     return function () {
       var args = arguments, self = this;
@@ -1622,6 +1623,8 @@
     dv.init({
       toast: transientNote,
       vault: vaultApi,
+      fs: FS,
+      names: function () { return names; },
       onDiskChanged: function () { forceStorageRecalc(); refresh(); },
       onCloudChanged: function () { if (view === "files" && inDrive(cwd)) refresh(); }
     });
@@ -2062,7 +2065,7 @@
           return;
         }
         dirs.forEach(function (d) {
-          kids.appendChild(makeTreeNode(join(path, d.name), d.name, depth + 1, token));
+          kids.appendChild(makeTreeNode(join(path, d.name), d.disp || d.name, depth + 1, token));
         });
       }).catch(function () { /* stale branch — node stays leaf */ });
     } else {
@@ -2247,16 +2250,16 @@
         name.classList.add("two");
         var nm = document.createElement("span");
         nm.className = "en";
-        nm.textContent = e.name;
+        nm.textContent = e.disp || e.name;
         var sb = document.createElement("span");
         sb.className = "esub";
         sb.textContent = e.sub;
         name.appendChild(nm);
         name.appendChild(sb);
       } else {
-        name.textContent = e.name;
+        name.textContent = e.disp || e.name;
       }
-      li.title = e.name;
+      li.title = e.disp ? e.disp + " (" + e.name + ")" : e.name;
       var ex = !e.dir ? CORE.expOf(exps, path) : 0;
       if (ex) {
         var xb = document.createElement("span");
@@ -2274,7 +2277,7 @@
         var cdv = drv();
         if (cdv) {
           var cb = cdv.badge();
-          name.appendChild(cb);
+          (name.querySelector(".en") || name).appendChild(cb);
           li.title = e.name + " \u2014 " + cb.title;
         }
       }
@@ -2510,7 +2513,7 @@
       crumb.type = "button";
       var last = (i === list.length - 2);
       crumb.className = "crumb" + (last ? " current" : "");
-      crumb.textContent = c.name;
+      crumb.textContent = drv() && typeof drv().labelOf === "function" ? drv().labelOf(c.path) : c.name;
       if (!last) crumb.addEventListener("click", function () { navigate(c.path); });
       host.appendChild(crumb);
     });
@@ -2566,7 +2569,48 @@
   }
 
   function openNameDialog(mode) {
+    var primary = selectionPrimary();
+    if (mode === "rename" && !primary) return;
+    var d = drv();
+    // F2: a Drive device or mirrored folder gets a shown name, never a
+    // real rename (orOS Drive on the device finds it by its name).
+    if (mode === "rename" && primary.dir && d && typeof d.isLabelPath === "function" && d.isLabelPath(primary.path)) {
+      openLabelDialog(primary);
+      return;
+    }
+    // F1: a cloud-only file is downloaded before it is renamed.
+    if (mode === "rename" && d && anyInDrive([primary.path])) {
+      needLocal([primary.path]).then(function (ok) { if (ok) { refreshKeepSel([primary.path]); openNameDialogNow(mode); } });
+      return;
+    }
+    openNameDialogNow(mode);
+  }
+  function nameHint(text) {
+    var h = $("name-hint");
+    if (!h && text) {
+      h = document.createElement("p");
+      h.id = "name-hint";
+      h.className = "drv-rm-note";
+      $("name-error").parentNode.insertBefore(h, $("name-error"));
+    }
+    if (h) { h.textContent = text || ""; h.hidden = !text; }
+  }
+  function openLabelDialog(primary) {
+    var d = drv();
+    DIALOG_MODE = "label";
+    labelPath = primary.path;
+    $("name-title").textContent = d.t("lbl.title");
+    $("name-form").querySelector('button[type="submit"]').textContent = t("dlg.save");
+    $("name-input").value = CORE.nameOf(names, primary.path) || d.defaultName(primary.path);
+    nameHint(d.t("lbl.hint", { name: primary.name }));
+    $("name-error").hidden = true;
+    $("dlg-name").showModal();
+    setTimeout(function () { try { $("name-input").select(); } catch (e) {} $("name-input").focus(); }, 50);
+  }
+  var labelPath = null;
+  function openNameDialogNow(mode) {
     DIALOG_MODE = mode;
+    nameHint("");
     var primary = selectionPrimary();
     if (mode === "rename" && !primary) return;
 
@@ -2607,6 +2651,16 @@
 
   function submitNameDialog() {
     var raw = $("name-input").value;
+    if (DIALOG_MODE === "label") {
+      var dl = drv(), lp = labelPath;
+      var v = CORE.cleanLabel(raw);
+      if (dl && lp) {
+        if (v === dl.defaultName(lp)) v = "";       // the usual name: no own name
+        namesCommit(CORE.nameSet(names, lp, v, Date.now()));
+      }
+      $("dlg-name").close();
+      return false;
+    }
     origListChain.then(function (entries) {
       var names = entries.map(function (e) { return e.name; });
       var check = validateName(raw, names);
@@ -5062,6 +5116,42 @@
     }, FAVS_KEY, CORE.mergeFavs);
   }
 
+  // ===== Shown names of Drive folders (F2): synced slice "files-names" =====
+  // A device folder or a folder it mirrors can carry a name of the
+  // person's own (files-core.js nameSet); drive.js shows it. The real
+  // folder is never renamed: orOS Drive finds it by that name.
+  var names = CORE.normNames(null);
+  function namesLoad() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(NAMES_KEY)); } catch (e) { raw = null; }
+    names = CORE.normNames(raw);
+  }
+  function namesCommit(next) {
+    if (JSON.stringify(next) === JSON.stringify(names)) return false;
+    names = next;
+    try { localStorage.setItem(NAMES_KEY, JSON.stringify(names)); }
+    catch (e) { transientNote(t("toast.opFail")); }
+    var api = syncApi();
+    if (api && typeof api.markDirty === "function") api.markDirty();
+    renderTree();
+    refresh();
+    return true;
+  }
+  function registerNamesSync() {
+    var api = syncApi();
+    if (!api || typeof api.registerSlice !== "function") return;
+    api.registerSlice("files-names", function () {
+      return CORE.normNames(names);
+    }, function (incoming) {
+      var next = CORE.normNames(incoming);          // R6: a pull never marks dirty
+      if (JSON.stringify(next) === JSON.stringify(names)) return;
+      names = next;
+      try { localStorage.setItem(NAMES_KEY, JSON.stringify(names)); } catch (e) {}
+      renderTree();
+      refresh();
+    }, NAMES_KEY, CORE.mergeNames);
+  }
+
   // ===== Self-deleting files (STRICT-5): synced slice "files-exp" =====
   // A file may delete itself at a set time: here while Files is open
   // (every minute), by the shell while it is closed. Deleted for good
@@ -6428,7 +6518,7 @@
 
     $("new-folder").addEventListener("click", function () { openNameDialog("folder"); });
     $("new-file").addEventListener("click", function () { openNameDialog("file"); });
-    $("rename").addEventListener("click", withLocal(function () { openNameDialog("rename"); }));
+    $("rename").addEventListener("click", function () { openNameDialog("rename"); });
     $("delete").addEventListener("click", function () { openDeleteDialog(); });
 
     // Name dialog
@@ -6510,6 +6600,7 @@
   function boot() {
     loadPrefs();
     favLoad();
+    namesLoad();
     expLoad();
     applyI18n();
     ensureTreeToggle();
@@ -6535,6 +6626,7 @@
     renderSyncPill();
     watchVault();
     registerFavSync();
+    registerNamesSync();
     registerExpSync();
     setTimeout(expSweep, 1500);
     setInterval(expSweep, 60000);

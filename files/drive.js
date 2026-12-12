@@ -50,6 +50,17 @@
       "phoneGet":   "Get orOS Drive to back up folders of this phone",
       "fetchingN":  "Downloading {i} of {n}…",
       "tools":      "orOS Drive: this folder",
+      "dev.pc":     "Computer ({name})",
+      "dev.phone":  "Phone ({name})",
+      "f.desktop":  "Desktop",
+      "f.documents":"Documents",
+      "f.downloads":"Downloads",
+      "f.music":    "Music",
+      "f.pictures": "Pictures",
+      "f.videos":   "Videos",
+      "f.camera":   "Camera backup",
+      "lbl.title":  "Name in orOS",
+      "lbl.hint":   "The folder itself keeps the name “{name}” on the computer or phone. This name shows only in orOS, on all your devices. Leave it empty for the usual name.",
       "tooMany":    "{n} files here are in the cloud only. Use \u201cKeep on this device\u201d for the folder first.",
       "cloudNote":  "{n} files are only in the cloud: they leave orOS for good (the copies on your computers stay in their trash).",
       "cloudOne":   "1 file is only in the cloud: it leaves orOS for good (the copy on your computer stays in its trash)."
@@ -79,6 +90,17 @@
       "phoneGet":   "Λήψη του orOS Drive για αντίγραφα φακέλων του κινητού",
       "fetchingN":  "Λήψη {i} από {n}…",
       "tools":      "orOS Drive: αυτός ο φάκελος",
+      "dev.pc":     "Υπολογιστής ({name})",
+      "dev.phone":  "Κινητό ({name})",
+      "f.desktop":  "Επιφάνεια εργασίας",
+      "f.documents":"Έγγραφα",
+      "f.downloads":"Λήψεις",
+      "f.music":    "Μουσική",
+      "f.pictures": "Εικόνες",
+      "f.videos":   "Βίντεο",
+      "f.camera":   "Αντίγραφα κάμερας",
+      "lbl.title":  "Όνομα στο orOS",
+      "lbl.hint":   "Ο ίδιος ο φάκελος κρατά το όνομα «{name}» στον υπολογιστή ή στο κινητό. Αυτό το όνομα φαίνεται μόνο στο orOS, σε όλες τις συσκευές σου. Άφησέ το κενό για το συνηθισμένο όνομα.",
       "tooMany":    "{n} αρχεία εδώ είναι μόνο στο cloud. Πάτησε πρώτα «Κράτησέ το σε αυτή τη συσκευή» για τον φάκελο.",
       "cloudNote":  "{n} αρχεία είναι μόνο στο cloud: φεύγουν οριστικά από το orOS (τα αντίγραφα στους υπολογιστές σου μένουν στον κάδο τους).",
       "cloudOne":   "1 αρχείο είναι μόνο στο cloud: φεύγει οριστικά από το orOS (το αντίγραφο στον υπολογιστή σου μένει στον κάδο του)."
@@ -228,6 +250,73 @@
   function syncSoon(reason) {
     var v = vault();
     if (v && typeof v.sync === "function") v.sync(reason || "drive").catch(function () {});
+  }
+
+  // ---------- friendly names (F2 DRIVE-NAMES) ----------
+  // Drive/<device> reads "Computer (ckDesktop)" or "Phone (ckMobile)";
+  // the folders a device mirrors under their usual English names
+  // (Desktop, Documents, ...) read in the user's language. The person
+  // can give any of these folders a name of their own (synced slice
+  // "files-names", Files owns it; ctx.names() is its state). Only the
+  // name shown changes: the folder keeps its real name, because
+  // orOS Drive on the device finds it by that name.
+  var STD = { "Desktop": "f.desktop", "Documents": "f.documents", "Downloads": "f.downloads",
+    "Download": "f.downloads", "Music": "f.music", "Pictures": "f.pictures", "Videos": "f.videos" };
+  var kinds = {};                       // device path → "phone" | "pc"
+  function depth(p) { return inDrive(p) && p !== root ? p.slice(root.length + 1).split("/").length : 0; }
+  function baseOf(p) { return p.slice(p.lastIndexOf("/") + 1); }
+  function userName(p) {
+    var C = window.OrosFilesCore, st = ctx && ctx.names ? ctx.names() : null;
+    return C && st ? C.nameOf(st, p) : "";
+  }
+  // A device or a folder it mirrors: its shown name is a label.
+  function isLabelPath(p) { var d = depth(p); return d === 1 || d === 2; }
+  function defaultName(p) {
+    var d = depth(p), n = baseOf(p);
+    if (d === 1) return t(kinds[p] === "phone" ? "dev.phone" : "dev.pc", { name: n });
+    if (d === 2) {
+      if (/^Camera backup( \d+)?$/.test(n)) return t("f.camera") + n.slice(13);
+      if (STD[n]) return t(STD[n]);
+    }
+    return n;
+  }
+  function labelOf(p) { return isLabelPath(p) ? (userName(p) || defaultName(p)) : baseOf(p); }
+  // A phone is the device whose folder has a Camera backup (orOS Drive
+  // for Android makes it); every other device reads as a computer.
+  function isCamera(n) { return /^Camera backup( \d+)?$/.test(n); }
+  function learnKind(dev, names) {
+    if (names.some(isCamera)) kinds[dev] = "phone";
+    else if (!kinds[dev]) kinds[dev] = "pc";
+  }
+  // Files' rows of `path`, after listView: shown names (e.disp), and the
+  // real name under it when the person chose a name of their own.
+  function decorate(path, entries) {
+    if (!inDrive(path) || depth(path) > 1) return Promise.resolve(entries);
+    var v = vault(), F = ctx && ctx.fs ? ctx.fs() : null;
+    var devs = path === root ? entries.filter(function (e) { return e.dir; }) : [];
+    if (depth(path) === 1) learnKind(path, entries.map(function (e) { return e.name; }));
+    return Promise.all(devs.map(function (e) {
+      var p = root + "/" + e.name, names = [];
+      try {
+        (v ? v.remoteOnly(p) || [] : []).forEach(function (r) {
+          var rest = r && typeof r.path === "string" ? r.path.slice(p.length + 1) : "";
+          if (rest) names.push(rest.split("/")[0]);
+        });
+      } catch (x) {}
+      var disk = F && typeof F.ls === "function"
+        ? Promise.resolve().then(function () { return F.ls(p); }).then(function (l) { return (l || []).map(function (x) { return x.name; }); }, function () { return []; })
+        : Promise.resolve([]);
+      return disk.then(function (dn) { learnKind(p, names.concat(dn)); });
+    })).then(function () {
+      entries.forEach(function (e) {
+        if (!e.dir) return;
+        var p = path + "/" + e.name;
+        var own = userName(p), shown = own || defaultName(p);
+        if (shown !== e.name) e.disp = shown;
+        if (own) e.sub = e.name;
+      });
+      return entries;
+    });
   }
 
   // The cloud mark of a cloud-only row in Files' list.
@@ -401,6 +490,10 @@
     ensureLocal: ensureLocal,
     deleteNote: deleteNote,
     emptyNote: emptyNote,
+    decorate: decorate,
+    labelOf: labelOf,
+    isLabelPath: isLabelPath,
+    defaultName: defaultName,
     cloudCount: cloudCount,
     removeCloud: removeCloud,
     syncSoon: syncSoon,

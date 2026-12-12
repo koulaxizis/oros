@@ -502,6 +502,65 @@
     return out;
   }
 
+  // ---------- Display names (F2 DRIVE-NAMES, synced slice "files-names") ----------
+  // { v:1, items:[{ p, l, m, del? }] } sorted by p: l = the name orOS
+  // shows for the folder p (an orOS Drive device or mirrored folder);
+  // the real folder keeps its name. Same per-item rules as Favourites
+  // (favWinner): bigger m wins, a tie goes to the removal; a reset is
+  // a tomb so another device does not bring the old name back.
+  var NAME_MAX = 80;
+  function cleanLabel(l) {
+    if (typeof l !== "string") return "";
+    l = l.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+    return l.length > NAME_MAX ? l.slice(0, NAME_MAX).trim() : l;
+  }
+  function normNameItem(it) {
+    if (!it || typeof it !== "object" || !safePath(it.p)) return null;
+    var m = typeof it.m === "number" && isFinite(it.m) && it.m > 0 ? Math.floor(it.m) : 0;
+    var o = { p: it.p, m: m };
+    if (it.del === true) { o.del = true; return o; }
+    var l = cleanLabel(it.l);
+    if (!l) return null;
+    o.l = l;
+    return o;
+  }
+  function normNames(raw) {
+    var by = {};
+    var items = raw && typeof raw === "object" && Array.isArray(raw.items) ? raw.items : [];
+    items.forEach(function (it) {
+      var n = normNameItem(it);
+      if (!n) return;
+      by[n.p] = Object.prototype.hasOwnProperty.call(by, n.p) ? favWinner(by[n.p], n) : n;
+    });
+    var live = [], dead = [];
+    Object.keys(by).forEach(function (k) { (by[k].del ? dead : live).push(by[k]); });
+    dead.sort(function (a, b) { return b.m - a.m || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0); });
+    var all = live.concat(dead.slice(0, FAV_TOMBS));
+    all.sort(function (a, b) { return a.p < b.p ? -1 : a.p > b.p ? 1 : 0; });
+    return { v: 1, items: all };
+  }
+  function mergeNames(a, b) {
+    var x = a && Array.isArray(a.items) ? a.items : [];
+    var y = b && Array.isArray(b.items) ? b.items : [];
+    return normNames({ items: x.concat(y) });
+  }
+  function nameOf(state, p) {
+    var items = state && state.items || [];
+    for (var i = 0; i < items.length; i++) if (items[i].p === p) return items[i].del ? "" : items[i].l;
+    return "";
+  }
+  // label "" resets to the default name.
+  function nameSet(state, p, label, now) {
+    if (!safePath(p)) return normNames(state);
+    var items = state && state.items || [], old = null;
+    for (var i = 0; i < items.length; i++) if (items[i].p === p) old = items[i];
+    var l = cleanLabel(label);
+    if (old && !old.del ? old.l === l : !l) return normNames(state);
+    var it = { p: p, m: favStamp(old, now) };
+    if (l) it.l = l; else it.del = true;
+    return normNames({ items: items.filter(function (x) { return x.p !== p; }).concat([it]) });
+  }
+
   // ---------- Thumbnails ----------
   var THUMB_MAX = 20 * 1024 * 1024;
   var THUMB_IMG = ["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "avif"];
@@ -522,6 +581,7 @@
     restoreParent: restoreParent,
     normFavs: normFavs, mergeFavs: mergeFavs, favIs: favIs, favLive: favLive, favSet: favSet,
     favMove: favMove, favDrop: favDrop,
+    normNames: normNames, mergeNames: mergeNames, nameOf: nameOf, nameSet: nameSet, cleanLabel: cleanLabel,
     normExps: normExps, mergeExps: mergeExps, expOf: expOf, expSet: expSet, expMove: expMove, expDue: expDue,
     fold: fold, plainText: plainText, findSnippet: findSnippet, extOf: extOf,
     contentKind: contentKind, looksBinary: looksBinary,
