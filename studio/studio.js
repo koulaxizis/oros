@@ -1704,7 +1704,21 @@
     var fs = fsApi();
     if (!fs) { state[src.id] = "missing"; return Promise.resolve(); }
     state[src.id] = "loading";
-    return Promise.resolve(fs.readBlob(src.path)).then(function (blob) {
+    // DRV-MEDIA (Chris's PC test 2026-12-12): a sound of an orOS Drive
+    // folder that is in the cloud only on this device (a REAPER song's
+    // Media) is downloaded first, as opening it in Files does; it then
+    // stays on the disk like any opened file
+    var fetchCloud = function () {
+      var V = vaultApi();
+      if (!V || typeof V.isRemoteOnly !== "function" || typeof V.fetch !== "function") return Promise.resolve(null);
+      return Promise.resolve(typeof V.odReady === "function" ? V.odReady() : null).catch(function () {}).then(function () {
+        if (!V.isRemoteOnly(src.path)) return null;
+        return Promise.resolve(V.fetch(src.path)).then(function () { return fs.readBlob(src.path); });
+      }).catch(function () { return null; });
+    };
+    return Promise.resolve(fs.readBlob(src.path)).catch(function () { return null; }).then(function (blob) {
+      return blob || fetchCloud();
+    }).then(function (blob) {
       if (!blob) throw { code: "ENOENT" };
       return blob.arrayBuffer();
     }).then(decode).then(function (buf) {
