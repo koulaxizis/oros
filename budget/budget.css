@@ -1161,3 +1161,7 @@ div.ov-acc:hover { background: none; }
 .area-bar { margin: 0 0 8px; }
 .area-bar select { width: 100%; }
 .ov-whole .ov-w-tot .ov-acc-n { font-weight: 700; }
+
+/* PL-INFO: a Ledger record that does not count */
+.tx.info { opacity: .62; }
+.tx.info .tx-amt { text-decoration: line-through; }

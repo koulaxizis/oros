@@ -104,7 +104,9 @@ test("shopCheck: monthly totals of the shop against the records read", () => {
   assert.deepEqual(L.shopCheck([P1, P2, SH, E1, Object.assign({}, E1, { id: "e9", t: 1 })], months), []);
 });
 
-test("bank import: the bank's line for a shop order or cost is already here", () => {
+// PL-INFO (10.20.00, Chris 2026-12-12 «Το Ledger έξω από τα σύνολα"): the
+// bank line is the money; a shop record is never its twin any more.
+test("bank import: the bank's line for a shop order or cost comes in (PL-INFO)", () => {
   const tx = L.plan(budget(), "pl", L.shopRows([P1, P2, SH, E1], TAG, {})).put;
   const items = [
     { d: "2026-12-04", amt: 2426, text: "ΕΜΒΑΣΜΑ ΠΕΛΑΤΗ 812" },        // bank transfer for the order
@@ -112,11 +114,10 @@ test("bank import: the bank's line for a shop order or cost is already here", ()
     { d: "2026-12-20", amt: 2426, text: "ΚΑΠΟΙΟΣ ΑΛΛΟΣ" }               // same amount, too late: new
   ];
   const r = K.plan(items, { ac: "", tx });
-  assert.deepEqual(r.map((x) => [x.st, x.dk || ""]), [["dup", "shop"], ["dup", "shop"], ["new", ""]]);
-  assert.equal(r[0].why, "l-pl-" + TAG + "-o812");
+  assert.deepEqual(r.map((x) => [x.st, x.dk || ""]), [["new", ""], ["new", ""], ["new", ""]]);
 });
 
-test("bank import: a payout of Viva, Stripe or the courier while shop orders are here", () => {
+test("bank import: a payout of Viva, Stripe or the courier is money in the bank (PL-INFO)", () => {
   const tx = L.plan(budget(), "pl", L.shopRows([P1, P2, SH], TAG, {})).put;
   const items = [
     { d: "2026-12-08", amt: 9935, text: "VIVA WALLET PAYOUT 0812" },
@@ -125,7 +126,7 @@ test("bank import: a payout of Viva, Stripe or the courier while shop orders are
     { d: "2026-12-08", amt: -300, text: "VIVA WALLET FEE" }
   ];
   const r = K.plan(items, { ac: "", tx });
-  assert.deepEqual(r.map((x) => [x.st, x.dk || "", x.on]), [["dup", "payout", false], ["dup", "payout", false], ["new", "", true], ["new", "", true]]);
+  assert.deepEqual(r.map((x) => [x.st, x.dk || "", x.on]), [["new", "", true], ["new", "", true], ["new", "", true], ["new", "", true]]);
   // no shop records: a payout is plain income
   assert.equal(K.plan(items.slice(0, 1), { ac: "", tx: [] })[0].st, "new");
   // a payout before any shop order: plain income
@@ -152,7 +153,7 @@ test("areas: imported lines carry their area; another area's line is never the s
     { d: "2026-12-04", amt: 2426, text: "ΕΜΒΑΣΜΑ" }                      // no area: may be the order
   ];
   const r = K.plan(items, { ac: "", tx, areas: AREAS, plArea: "pub" });
-  assert.deepEqual(r.map((x) => [x.st, x.dk || "", x.dm || ""]), [["dup", "payout", "pub"], ["new", "", "snd"], ["dup", "shop", ""]]);
+  assert.deepEqual(r.map((x) => [x.st, x.dk || "", x.dm || ""]), [["new", "", "pub"], ["new", "", "snd"], ["new", "", ""]]);
   const e = K.entries([Object.assign({}, r[1], { on: true })], "", false);
   assert.equal(e[0].dm, "snd");
 });
@@ -168,13 +169,12 @@ test("areas: shop entries get the shop's area when made; per-area month totals",
 // PL-3 (Chris 2026-11-28): bank lines kept BEFORE the shop's records were
 // read are paired with them afterwards (shopTwins), and a bank import for
 // an account adopts a shop record that has no account.
-test("bank import for an account: the shop record without an account is adopted", () => {
+test("bank import for an account: a shop record is no longer adopted (PL-INFO)", () => {
   const tx = L.plan(budget(), "pl", L.shopRows([P1, P2, SH], TAG, {})).put;
   const r = K.plan([{ d: "2026-12-04", amt: 2426, text: "VIVA BUSINESS 812" }], { ac: "acc1", tx });
-  assert.equal(r[0].st, "dup");
-  assert.equal(r[0].dk, "shop");
-  assert.equal(r[0].adopt, 1);
-  assert.deepEqual(K.adopts(r, "acc1"), { ["l-pl-" + TAG + "-o812"]: "acc1" });
+  assert.equal(r[0].st, "new");
+  assert.ok(!r[0].adopt);
+  assert.deepEqual(K.adopts(r, "acc1"), {});
   // already in an account: not moved again
   const inAcc = tx.map((x) => Object.assign({}, x, { ac: "acc2" }));
   assert.ok(!K.plan([{ d: "2026-12-04", amt: 2426, text: "X" }], { ac: "acc1", tx: inAcc })[0].adopt);
