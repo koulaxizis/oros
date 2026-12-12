@@ -1,5 +1,5 @@
 // ============================================================
-// orOS designkit — fonts.js (v1.7.0)
+// orOS designkit — fonts.js (v1.9.0)
 // Font families a Layout document names besides the built-in Noto
 // ones. Owner: Layout.
 //   - "fs_<id>": a Fontsource family (open licences, mostly SIL OFL),
@@ -38,6 +38,15 @@
 // glyph outlines as path commands, for text to outlines.
 // 1.7.0 (LY-PORT-F) adds twins(): match() falls back to the free font
 // with the same widths (Calibri → Carlito, Arial → Liberation Sans…).
+// 1.8.0 (LY-FONTDIR2): info() also gives ps, the PostScript name (name
+// ID 6), the name a PDF calls the font by.
+// 1.9.0 (OTF-CFF, Chris 2026-12-12 «Ναι, μετατροπή στη συσκευή»):
+// toTrueType() turns a font with PostScript (CFF) outlines into a
+// TrueType one on the device (vendor/pdf-lib fontkit reads the
+// outlines, loaded on the first such font only; cubic curves become
+// quadratic within 1/4000 em, contours turn clockwise), and
+// importFile() keeps a .otf that way instead of refusing it (also for
+// Settings › Fonts and Atelier, which kept PostScript outlines as such).
 // Exposes orosDK.fonts (browser) or module.exports (Node: the pure
 // parts).
 // ============================================================
@@ -112,7 +121,7 @@
   // What a TTF says about itself: { family, sub, b, i, fb, fsType,
   // glyf } (family / sub: the typographic names, else the legacy ones).
   function info(buf) {
-    var dv = new DataView(buf), tb = tables(dv), names = nameStrings(dv, tb, [1, 2, 16, 17]);
+    var dv = new DataView(buf), tb = tables(dv), names = nameStrings(dv, tb, [1, 2, 6, 16, 17]);
     Object.keys(names).forEach(function (k) { names[k].s = names[k].s.replace(/[\u0000-\u001F]/g, "").trim(); });
     var fam = (names[16] || names[1] || {}).s || "", sub = (names[17] || names[2] || {}).s || "";
     var b = 0, i = 0, fsType = 0, fb = "serif";
@@ -129,7 +138,7 @@
     }
     if (/sans/i.test(fam)) fb = "sans";
     if (/mono|code|courier/i.test(fam)) fb = "mono";
-    return { family: fam.slice(0, 60), sub: sub.slice(0, 40), b: b, i: i, fb: fb, fsType: fsType, glyf: !!tb.glyf };
+    return { family: fam.slice(0, 60), sub: sub.slice(0, 40), b: b, i: i, fb: fb, fsType: fsType, glyf: !!tb.glyf, ps: ((names[6] || {}).s || "").slice(0, 80) };
   }
 
   // A WOFF (1.0) file → the TTF it packs (zlib through
@@ -410,6 +419,170 @@
     return brotliP;
   }
 
+
+  // ---------- 2b. PostScript (CFF) outlines → TrueType (1.9.0) ----------
+  var kitP = null;
+  function kit() {
+    if (root.fontkit) return Promise.resolve(root.fontkit);
+    if (typeof module !== "undefined" && module.exports && typeof require === "function") return Promise.resolve(require("../vendor/pdf-lib/fontkit.umd.min.js"));
+    if (kitP) return kitP;
+    kitP = new Promise(function (resolve, reject) {
+      var sc = document.createElement("script"), v = root.orosI18n && root.orosI18n.ver;
+      sc.src = "../vendor/pdf-lib/fontkit.umd.min.js" + (v ? "?v=" + encodeURIComponent(v) : "");
+      sc.onload = function () { if (root.fontkit) resolve(root.fontkit); else reject(new Error("fontkit")); };
+      sc.onerror = function () { reject(new Error("fontkit")); };
+      document.head.appendChild(sc);
+    });
+    kitP.then(null, function () { kitP = null; });
+    return kitP;
+  }
+  // one cubic → [[cx, cy, x, y], …] quadratics within tol
+  function cubicToQuads(x0, y0, x1, y1, x2, y2, x3, y3, tol) {
+    var dx = x3 - 3 * x2 + 3 * x1 - x0, dy = y3 - 3 * y2 + 3 * y1 - y0;
+    var err = Math.sqrt(3) / 36 * Math.sqrt(dx * dx + dy * dy);
+    var n = Math.max(1, Math.min(32, Math.ceil(Math.cbrt(err / tol)))), out = [];
+    function at(t) {
+      var u = 1 - t;
+      return [u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3];
+    }
+    function d(t) {   // derivative / 3
+      var u = 1 - t;
+      return [u * u * (x1 - x0) + 2 * u * t * (x2 - x1) + t * t * (x3 - x2), u * u * (y1 - y0) + 2 * u * t * (y2 - y1) + t * t * (y3 - y2)];
+    }
+    for (var i = 0; i < n; i++) {
+      var ta = i / n, tb = (i + 1) / n, h = (tb - ta);
+      var a = at(ta), b = at(tb), da = d(ta), db = d(tb);
+      // the piece as a cubic: c1 = a + h·da, c2 = b − h·db; its best quadratic control
+      var c1x = a[0] + h * da[0], c1y = a[1] + h * da[1], c2x = b[0] - h * db[0], c2y = b[1] - h * db[1];
+      out.push([(3 * (c1x + c2x) - a[0] - b[0]) / 4, (3 * (c1y + c2y) - a[1] - b[1]) / 4, b[0], b[1]]);
+    }
+    return out;
+  }
+  // path commands (fontkit) → contours [[{ x, y, on }]], TrueType order
+  function ttContours(cmds, tol) {
+    var list = [], cur = null, px = 0, py = 0;
+    function end() {
+      if (!cur) return;
+      var pts = cur, f = pts[0], l = pts[pts.length - 1];
+      if (pts.length > 1 && l.on && l.x === f.x && l.y === f.y) pts.pop();
+      var q = [];
+      pts.forEach(function (p) { var b = q[q.length - 1]; if (!b || b.x !== p.x || b.y !== p.y || b.on !== p.on) q.push(p); });
+      if (q.length >= 3) {
+        q.reverse();   // PostScript contours run counter-clockwise, TrueType ones clockwise
+        var k = 0;
+        while (k < q.length && !q[k].on) k++;
+        if (k < q.length) list.push(q.slice(k).concat(q.slice(0, k)));
+      }
+      cur = null;
+    }
+    function pt(x, y, on) { cur.push({ x: Math.round(x), y: Math.round(y), on: on }); }
+    (cmds || []).forEach(function (c) {
+      var a = c.args || [];
+      if (c.command === "moveTo") { end(); cur = []; px = a[0]; py = a[1]; pt(px, py, true); return; }
+      if (!cur) { cur = []; pt(px, py, true); }
+      if (c.command === "lineTo") { px = a[0]; py = a[1]; pt(px, py, true); }
+      else if (c.command === "quadraticCurveTo") { pt(a[0], a[1], false); px = a[2]; py = a[3]; pt(px, py, true); }
+      else if (c.command === "bezierCurveTo") {
+        cubicToQuads(px, py, a[0], a[1], a[2], a[3], a[4], a[5], tol).forEach(function (q) { pt(q[0], q[1], false); pt(q[2], q[3], true); });
+        px = a[4]; py = a[5];
+      } else if (c.command === "closePath") end();
+    });
+    end();
+    return list;
+  }
+  // contours → { bytes (Uint8Array, 4-aligned), box, points }
+  function glyfBytes(cs) {
+    if (!cs.length) return { bytes: new Uint8Array(0), box: null, points: 0 };
+    var all = [].concat.apply([], cs), n = all.length;
+    var box = [Infinity, Infinity, -Infinity, -Infinity];
+    all.forEach(function (p) { box[0] = Math.min(box[0], p.x); box[1] = Math.min(box[1], p.y); box[2] = Math.max(box[2], p.x); box[3] = Math.max(box[3], p.y); });
+    var len = 10 + 2 * cs.length + 2 + n + 4 * n, size = (len + 3) & ~3;
+    var b = new Uint8Array(size), v = new DataView(b.buffer), o = 0;
+    v.setInt16(0, cs.length); v.setInt16(2, box[0]); v.setInt16(4, box[1]); v.setInt16(6, box[2]); v.setInt16(8, box[3]); o = 10;
+    var e = -1;
+    cs.forEach(function (c) { e += c.length; v.setUint16(o, e); o += 2; });
+    v.setUint16(o, 0); o += 2;                                   // no instructions
+    all.forEach(function (p) { b[o++] = p.on ? 1 : 0; });       // flags: two-byte deltas
+    var lx = 0, ly = 0;
+    all.forEach(function (p) { v.setInt16(o, p.x - lx); lx = p.x; o += 2; });
+    all.forEach(function (p) { v.setInt16(o, p.y - ly); ly = p.y; o += 2; });
+    return { bytes: b, box: box, points: n };
+  }
+  function sfntTables(buf) {
+    var v = new DataView(buf), n = v.getUint16(4), out = {};
+    for (var i = 0; i < n; i++) {
+      var r = 12 + 16 * i, tag = String.fromCharCode(v.getUint8(r), v.getUint8(r + 1), v.getUint8(r + 2), v.getUint8(r + 3));
+      var off = v.getUint32(r + 8), len = v.getUint32(r + 12);
+      if (off + len > buf.byteLength) throw new Error("table");
+      out[tag] = new Uint8Array(buf, off, len).slice();
+    }
+    return out;
+  }
+  function sum32(b) {
+    var s = 0, v = new DataView(b.buffer, b.byteOffset, b.byteLength), n = b.byteLength & ~3, i;
+    for (i = 0; i < n; i += 4) s = (s + v.getUint32(i)) >>> 0;
+    if (n < b.byteLength) { var t = 0; for (i = n; i < b.byteLength; i++) t |= b[i] << (24 - 8 * (i - n)); s = (s + (t >>> 0)) >>> 0; }
+    return s;
+  }
+  function writeSfnt(tables) {
+    var tags = Object.keys(tables).sort(), n = tags.length, p = 1, e = 0;
+    while (p * 2 <= n) { p *= 2; e++; }
+    var size = 12 + 16 * n;
+    tags.forEach(function (t) { size += (tables[t].byteLength + 3) & ~3; });
+    var out = new Uint8Array(size), v = new DataView(out.buffer), off = 12 + 16 * n, headAt = -1;
+    v.setUint32(0, 0x00010000); v.setUint16(4, n); v.setUint16(6, p * 16); v.setUint16(8, e); v.setUint16(10, n * 16 - p * 16);
+    tags.forEach(function (t, i) {
+      var b = tables[t], r = 12 + 16 * i;
+      for (var k = 0; k < 4; k++) v.setUint8(r + k, t.charCodeAt(k));
+      v.setUint32(r + 4, sum32(b)); v.setUint32(r + 8, off); v.setUint32(r + 12, b.byteLength);
+      out.set(b, off);
+      if (t === "head") headAt = off;
+      off += (b.byteLength + 3) & ~3;
+    });
+    if (headAt >= 0) v.setUint32(headAt + 8, (0xB1B0AFBA - sum32(out)) >>> 0);
+    return out.buffer;
+  }
+  // A font with CFF outlines → Promise of the same font with TrueType
+  // outlines (ArrayBuffer), or null when it is not one or cannot be.
+  function toTrueType(buf) {
+    var tb;
+    try { tb = sfntTables(buf); } catch (e) { return Promise.resolve(null); }
+    if (!tb["CFF "] || tb.glyf || !tb.head || !tb.maxp || !tb.hhea || !tb.hmtx) return Promise.resolve(null);
+    return kit().then(function (fk) {
+      var font = fk.create(new Uint8Array(buf)), n = font.numGlyphs, upm = font.unitsPerEm || 1000;
+      var tol = Math.max(0.25, upm / 4000), parts = [], locs = [0], at = 0, maxP = 0, maxC = 0;
+      var box = [Infinity, Infinity, -Infinity, -Infinity], xmin = [];
+      for (var g = 0; g < n; g++) {
+        var cs = [];
+        try { cs = ttContours(font.getGlyph(g).path.commands, tol); } catch (e) { cs = []; }
+        var r = glyfBytes(cs);
+        parts.push(r.bytes); at += r.bytes.byteLength; locs.push(at);
+        maxP = Math.max(maxP, r.points); maxC = Math.max(maxC, cs.length);
+        xmin.push(r.box ? r.box[0] : 0);
+        if (r.box) { box[0] = Math.min(box[0], r.box[0]); box[1] = Math.min(box[1], r.box[1]); box[2] = Math.max(box[2], r.box[2]); box[3] = Math.max(box[3], r.box[3]); }
+      }
+      var glyf = new Uint8Array(at), o = 0;
+      parts.forEach(function (b) { glyf.set(b, o); o += b.byteLength; });
+      var loca = new Uint8Array(4 * (n + 1)), lv = new DataView(loca.buffer);
+      locs.forEach(function (x, i) { lv.setUint32(4 * i, x); });
+      var head = tb.head.slice(), hv = new DataView(head.buffer);
+      hv.setUint32(8, 0); hv.setInt16(50, 1);
+      if (box[0] !== Infinity) { hv.setInt16(36, box[0]); hv.setInt16(38, box[1]); hv.setInt16(40, box[2]); hv.setInt16(42, box[3]); }
+      var maxp = new Uint8Array(32), mv = new DataView(maxp.buffer);
+      mv.setUint32(0, 0x00010000); mv.setUint16(4, n); mv.setUint16(6, maxP); mv.setUint16(8, maxC); mv.setUint16(14, 2);
+      // left side bearings = each outline's left edge
+      var hmtx = tb.hmtx.slice(), xv = new DataView(hmtx.buffer), nh = new DataView(tb.hhea.buffer, tb.hhea.byteOffset).getUint16(34);
+      for (var i = 0; i < n; i++) {
+        var pos = i < nh ? 4 * i + 2 : 4 * nh + 2 * (i - nh);
+        if (pos + 2 <= hmtx.byteLength) xv.setInt16(pos, xmin[i]);
+      }
+      var out = {};
+      Object.keys(tb).forEach(function (t) { if (t !== "CFF " && t !== "CFF2" && t !== "VORG" && t !== "DSIG") out[t] = tb[t]; });
+      out.head = head; out.maxp = maxp; out.hmtx = hmtx; out.glyf = glyf; out.loca = loca;
+      return writeSfnt(out);
+    }).then(null, function () { return null; });
+  }
+
   // ---------- 2c. What a font covers, what its licence says (1.1.0) ----------
   // Letter sets: [first, last] code point ranges.
   var SETS = {
@@ -668,6 +841,11 @@
     if (!F) return Promise.resolve({ err: "disk" });
     if (!file || file.size > MAX * 2) return Promise.resolve({ err: "size" });
     return file.arrayBuffer().then(local).then(unwoff).then(function (buf) {
+      // 1.9.0: PostScript outlines become TrueType ones (every app can then use them); a
+      // caller that takes PostScript outlines (opts.cff) keeps the file as it is when that fails
+      if (!buf) return buf;
+      return check(buf).err === "outlines" ? toTrueType(buf).then(function (tt) { return tt || buf; }) : buf;
+    }).then(function (buf) {
       if (!buf) return { err: "type" };
       var c = check(buf, opts);
       if (!c.ok) return { err: c.err };
@@ -1469,7 +1647,9 @@
     // 1.5.0
     overview: overview,
     // 1.6.0
-    outliner: outliner, outlineGlyphs: outlineGlyphs, runGlyphs: runGlyphs, outlineLines: outlineLines
+    outliner: outliner, outlineGlyphs: outlineGlyphs, runGlyphs: runGlyphs, outlineLines: outlineLines,
+    // 1.9.0
+    toTrueType: toTrueType, cubicToQuads: cubicToQuads
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else { root.orosDK = root.orosDK || {}; root.orosDK.fonts = api; }

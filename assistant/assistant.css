@@ -715,6 +715,9 @@ dialog.as-dlg::backdrop { background: rgba(0, 0, 0, 0.5); }
   border-bottom: 1px solid var(--border);
 }
 .perm-all-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.perm-warn { padding: 8px 10px; margin: 6px 0; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent-soft); }
+.perm-warn .dlg-hint { margin: 0; }
+.perm-warn .dlg-actions { margin-top: 8px; }
 .perm-name { font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
 .dlg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .dlg-btn {

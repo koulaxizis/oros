@@ -499,6 +499,7 @@ orosPack("de", "shell", {
  "ln.badgeAria": "{n} offen",
  "ln.desk": "Auf dem Desktop",
  "ln.deskLabel": "Desktop-Verknüpfungen",
+ "ln.homeLabel": "Startbildschirm: das Dock und die Desktop-Verknüpfungen",
  "osk.title": "Bildschirmtastatur",
  "osk.open": "Bildschirmtastatur einblenden",
  "osk.close": "Bildschirmtastatur ausblenden",

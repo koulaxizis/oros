@@ -201,9 +201,29 @@
     if (at < 0) return { stem: n, rest: "" };
     return { stem: n.slice(0, at).trim(), rest: n.slice(at + len).replace(/\)\s*$/, "").trim() };
   }
+  // LY-SETNAME (Chris 2026-12-12, the home grouped every "BODY" and every
+  // "COVER" of different books together): a name made only of part words
+  // names no book, so it joins nothing by name.
+  // i18n-inline-ok: words of document names, data
+  var W_PART = ["booklet", "φυλλαδ", "ενθετ", "insert", "inlay", "front", "inner", "εσωτερ", "print", "final", "bleed", "with", "and", "και", "με", "the", "to", "του", "για", "pdf", "v", "x", "e"];
+  function partOnly(text) {
+    var ws = flat(text).split(/[^0-9a-z\u0370-\u03ff]+/).filter(Boolean), all = W_COVER.concat(W_EBOOK, W_BODY, W_PART);
+    return ws.length > 0 && ws.every(function (w) { return /^\d+$/.test(w) || all.some(function (p) { return w.indexOf(p.replace(/-/g, "")) === 0 || (p.length > 2 && w.indexOf(p) === 0); }); });
+  }
   function stemKey(name) {
     var k = flat(nameParts(name).stem).replace(/[\s.,;:!?'"\u00ab\u00bb\u201c\u201d-]+$/, "");
-    return k.length >= 3 && NO_STEM.indexOf(k) < 0 && !/^(untitled|χωρις τιτλο|unbenannt)( \d+)?$/.test(k) ? k : "";
+    return k.length >= 3 && NO_STEM.indexOf(k) < 0 && !/^(untitled|χωρις τιτλο|unbenannt)( \d+)?$/.test(k) && !partOnly(k) ? k : "";
+  }
+  // LY-SETNAME: the name a rebuilt print PDF's document gets. A file named
+  // only by its part ("BODY.pdf", "Σώμα.pdf") takes its book from its folder,
+  // "<Author> - <Title>" → "<Title> · BODY", so the parts of one book are a set.
+  function docNameFor(path) {
+    var p = String(path || "").replace(/\\/g, "/"), base = p.slice(p.lastIndexOf("/") + 1).replace(/\.[a-z0-9]{2,5}$/i, "").trim();
+    if (!base || !partOnly(base)) return "";
+    var dir = p.slice(0, Math.max(0, p.lastIndexOf("/"))), folder = dir.slice(dir.lastIndexOf("/") + 1).replace(/\s+/g, " ").trim();
+    var cut = folder.lastIndexOf(" - "), title = (cut > 0 ? folder.slice(cut + 3) : folder).trim();
+    if (!title || partOnly(title) || title.length < 3) return "";
+    return (title + " \u00b7 " + base).slice(0, 120);
   }
   function hasWord(text, words) { var f = flat(text); return words.some(function (w) { return f.indexOf(w) >= 0; }); }
   // entries [{ id, name, pages, m, setup { w, h }, ly (info) }] → [{ name, main, folder,
@@ -564,7 +584,7 @@
   }
 
   var api = {
-    info: info, normFolder: normFolder, folderOf: folderOf, setFolder: setFolder, setSet: setSet, setName: setName, nameParts: nameParts, groups: groups,
+    info: info, normFolder: normFolder, folderOf: folderOf, setFolder: setFolder, setSet: setSet, setName: setName, nameParts: nameParts, partOnly: partOnly, docNameFor: docNameFor, groups: groups,
     KINDS: KINDS, MAX: MAX, LANGS: LANGS, norm: norm, defaults: defaults, illustrated: illustrated, stored: stored, list: list, save: save, newId: newId,
     okLang: okLang, lang: lang, setLevel: setLevel, guessLevel: guessLevel, level: level, headings: headings, tocLinks: tocLinks, urlLinks: urlLinks,
     pagesFor: pagesFor, blankPage: blankPage, tocPage: tocPage, pubOf: pubOf, formatOf: formatOf, edition: edition, fold: fold,

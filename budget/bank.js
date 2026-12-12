@@ -668,11 +668,23 @@
   // (amount range in cents, 0 = open), py (rename to), nt (note) }.
   // The matching rule with the longest "contains" text wins (amount-
   // only rules last), then the newest.
+  // MR-1 (10.21.00, «Αλάνθαστο Budget» proposal 4): banks write the same
+  // merchant with Greek or Latin look-alike letters («ΑΒ ΒΑΣΙΛΟΠΟΥΛΟΣ»
+  // with a Latin A, «KΩΤΣΟΒΟΛΟΣ» with a Latin K), so a rule's text also
+  // matches when both read the same with look-alikes made one letter.
+  var LOOK = { "α": "a", "β": "b", "ε": "e", "ζ": "z", "η": "h", "ι": "i", "κ": "k", "μ": "m", "ν": "n", "ο": "o", "ρ": "p", "τ": "t", "υ": "y", "χ": "x" };
+  function glyph(s) { return fold(s).replace(/[αβεζηικμνορτυχ]/g, function (c) { return LOOK[c]; }); }
   function ruleMatches(r, k, a, text) {
     if (!r || r.k !== k || (!r.q && !r.lo && !r.hi)) return false;
     if (r.lo && a < r.lo) return false;
     if (r.hi && a > r.hi) return false;
-    return !r.q || fold(text).indexOf(fold(r.q)) >= 0;
+    return !r.q || fold(text).indexOf(fold(r.q)) >= 0 || glyph(text).indexOf(glyph(r.q)) >= 0;
+  }
+  // MR-1: a rule's area (dm), when it is one of `areas` (or areas unknown)
+  function ruleArea(r, areas) {
+    if (!r || typeof r.dm !== "string" || !r.dm) return "";
+    if (!Array.isArray(areas)) return r.dm;
+    return areas.some(function (x) { return x && x.id === r.dm; }) ? r.dm : "";
   }
   function matchRule(rules, k, a, text) {
     var best = null;
@@ -708,7 +720,7 @@
   // note is rewritten only on an imported entry whose note is still
   // what the import wrote (its own text, maybe renamed by a rule).
   // learn: also the learned category (BK-4) where no rule matches.
-  function rerun(txs, rules, learn) {
+  function rerun(txs, rules, learn, areas) {
     var out = [], map = learn ? learnMap(txs) : null;
     (txs || []).forEach(function (x) {
       if (x.c) return;
@@ -721,6 +733,7 @@
       }
       if (!r) return;
       var ch = { id: x.id, c: r.c, n: x.n };
+      if (!x.dm && ruleArea(r, areas)) ch.dm = ruleArea(r, areas);   // MR-1: an entry without an area takes the rule's
       if (x.ot && (x.n === x.ot || x.n === "")) ch.n = noteFor(x.ot, r);
       out.push(ch);
     });
@@ -801,7 +814,9 @@
       if (row.k === "i" && x.src === "invoices" && dayGap(x.d, row.d) <= 10) { hit = { x: x, dk: "inv" }; return true; }
       // a shop's order paid by bank transfer, or a ledger cost paid from the
       // bank (not a line whose words put it in another area than the shop's)
-      if (x.src === "pl" && dayGap(x.d, row.d) <= 10 && !(row.dm && ctx.plArea && row.dm !== ctx.plArea)) { hit = { x: x, dk: "shop" }; return true; }
+      // PL-INFO (10.20.00, Chris 2026-12-12): the shop's Ledger records
+      // are information, the bank line is the money: never a twin of one
+      if (x.src === "pl") return false;
       if (x.src === "bank" && dayGap(x.d, row.d) <= 4 &&
           (ctx.pp ? !x.pp && PAYPAL_RE.test(fold(x.ot || x.n)) : x.pp === 1 && PAYPAL_RE.test(fold(row.text)))) {
         hit = { x: x, dk: "pp" };
@@ -813,9 +828,8 @@
     // A payment provider's or courier's payout (Viva, Stripe, PayPal, BOX
     // NOW / Allover cash on delivery) while shop records are here: the
     // orders in it are already income, one by one (Production Ledger).
-    if (row.k === "i" && !ctx.pp && !(row.dm && ctx.plArea && row.dm !== ctx.plArea) && PAYOUT_RE.test(fold(row.text)) && (ctx.tx || []).some(function (x) {
-      return x.src === "pl" && x.k === "i" && x.d <= row.d && dayGap(x.d, row.d) <= 31;
-    })) return { x: null, dk: "payout" };
+    // PL-INFO: a payout is money in the bank, counted (the shop's orders
+    // in it are Ledger records, information only)
     if (!ac) return hit;
     (ctx.xfer || []).some(function (x) {
       if (used[x.id] || dayGap(x.d, row.d) > 3) return false;
@@ -891,7 +905,7 @@
       row.rule = r ? r.id : "";
       if (!r && learnt) { row.c = learned(learnt, row.k, row.text); if (row.c) row.learn = 1; }
       row.n = noteFor(row.text, r);
-      var dm = matchArea(ctx.areas, row.text);
+      var dm = ruleArea(r, ctx.areas) || matchArea(ctx.areas, row.text);   // MR-1: the rule's area first
       if (dm) row.dm = dm;
       if (byId[row.id]) { row.st = "same"; row.on = false; used[row.id] = 1; return row; }
       if (("tx:" + row.id) in tombs) { row.st = "gone"; row.on = false; return row; }
@@ -930,10 +944,12 @@
     });
   }
   // Ticked rows → Budget entries (m is stamped by the app).
-  function entries(rows, ac, pp) {
+  // bf (CARD-ECHO): the bank row (live reading) the line was read with.
+  function entries(rows, ac, pp, bf) {
     return rows.filter(function (r) { return r.on && r.id && r.st !== "same" && r.st !== "skip"; }).map(function (r) {
       var x = { id: r.id, d: r.d, a: r.a, k: r.k, c: r.c || "", n: r.n || "", src: "bank" };
       if (ac) x.ac = ac;
+      if (typeof bf === "string" && bf) x.bf = bf;
       if (r.text) x.ot = r.text;
       if (r.fit) x.fit = r.fit;
       if (pp) x.pp = 1;
@@ -1003,6 +1019,139 @@
     });
     return out;
   }
+  // CARD-ECHO (10.15.00, Chris 2026-12-11 card «Συγχώνευση στο orOS»):
+  // a bank whose debit card and account are read as two feeds into one
+  // Budget account (Alpha Bank) books each card purchase twice: the card
+  // feed's line («LAGANO E E · Αγορά») and, 0–6 days later, the
+  // account's echo of it («LΑGΑΝΟ Ε Ε», Greek capitals that look Latin).
+  // The account line counts (the account also carries RF, IRIS and
+  // transfers). cardKey: the text without what follows " · ", folded,
+  // Greek letters that look Latin read as Latin, letters and digits only.
+  var HOMO = { "α": "a", "β": "b", "ε": "e", "ζ": "z", "η": "h", "ι": "i", "κ": "k", "μ": "m", "ν": "n", "ο": "o", "ρ": "p", "τ": "t", "υ": "y", "χ": "x" };
+  function cardKey(text) {
+    var s = String(text || "");
+    var cut = s.indexOf(" · ");
+    if (cut > 0) s = s.slice(0, cut);
+    return fold(s).replace(/[αβεζηικμνορτυχ]/g, function (c) { return HOMO[c]; }).replace(/[^\p{L}\p{N}]+/gu, "");
+  }
+  // Card / account pairs among the live entries: both bank lines (not
+  // PayPal) in the same known Budget account, same kind and amount, the
+  // same cardKey (4+ characters), from two feeds (their bf, the bank row
+  // each was read with, differ; without bf, their bank texts differ:
+  // one feed writes a merchant one way), the account line 0–6 days
+  // after the card line. A card line: one of a card feed (cardFeeds:
+  // { <bank row id>: 1 }), or one with " · " where the same money also
+  // came without it; everything else is an account line, and a group
+  // that tells neither stays apart. Oldest card line first, each with
+  // the earliest account line not yet joined (mg) or used. Never across
+  // accounts. → [{ card, acct }]
+  function cardPairs(txs, accIds, cardFeeds) {
+    var known = {}, cf = cardFeeds || {}, by = {}, out = [];
+    (accIds || []).forEach(function (id) { known[id] = 1; });
+    (txs || []).forEach(function (x) {
+      if (!x || x.src !== "bank" || x.pp === 1 || !x.ac || !known[x.ac] || typeof x.d !== "string") return;
+      var key = cardKey(x.ot || x.n);
+      if (key.length < 4) return;
+      var g = x.ac + "|" + x.k + "|" + x.a + "|" + key;
+      (by[g] = by[g] || []).push(x);
+    });
+    function dot(x) { return String(x.ot || "").indexOf(" · ") > 0; }
+    function ord(p, q) { return p.d < q.d ? -1 : p.d > q.d ? 1 : (p.id < q.id ? -1 : p.id > q.id ? 1 : 0); }
+    function apart(p, q) { return p.bf && q.bf ? p.bf !== q.bf : (p.ot || "") !== (q.ot || ""); }
+    Object.keys(by).sort().forEach(function (g) {
+      var list = by[g].slice().sort(ord);
+      if (list.length < 2) return;
+      var anyCf = list.some(function (x) { return x.bf && cf[x.bf]; });
+      var plain = list.some(function (x) { return !dot(x); });
+      var isCard = function (x) { return anyCf ? !!(x.bf && cf[x.bf]) : dot(x) && plain; };
+      var cards = list.filter(isCard), accts = list.filter(function (x) { return !isCard(x) && (anyCf || !dot(x)); });
+      if (!cards.length || !accts.length) return;
+      var used = {};
+      cards.forEach(function (c) {
+        if (c.mg) return;
+        var t0 = Date.parse(c.d + "T00:00:00Z");
+        accts.some(function (y) {
+          if (used[y.id] || y.mg || !apart(c, y)) return false;
+          var gap = (Date.parse(y.d + "T00:00:00Z") - t0) / 86400000;
+          if (!(gap >= 0 && gap <= 6)) return false;
+          used[y.id] = 1;
+          out.push({ card: c, acct: y });
+          return true;
+        });
+      });
+    });
+    return out;
+  }
+  // Card lines still waiting for the account's echo: bank lines of a
+  // feed whose lines were joined before (an account line's mf) in the
+  // same Budget account, not joined themselves. → { <entry id>: 1 }
+  function cardPending(txs) {
+    var feeds = {}, out = {};
+    (txs || []).forEach(function (x) { if (x && x.mg && x.mf && x.ac) feeds[x.ac + "|" + x.mf] = 1; });
+    (txs || []).forEach(function (x) {
+      if (x && x.src === "bank" && x.bf && !x.mg && feeds[(x.ac || "") + "|" + x.bf]) out[x.id] = 1;
+    });
+    return out;
+  }
+  // FEED-STALE (10.21.00, Chris 2026-12-12 card, «Αλάνθαστο Budget»
+  // proposal 1): a bank-linked account whose feed stopped bringing lines.
+  // For each account with a bank connection (feeds: data.bnk) and at
+  // least one bank line: the day of its last bank line; when that is
+  // STALE_DAYS or more before today while money that should land there
+  // has been seen elsewhere since (an Invoices payment booked to the
+  // account, or a shop order whose payment method names the account or
+  // its bank, e.g. «Viva Wallet» → «Viva Business», paid at least
+  // GRACE_DAYS ago), the account is stale. balance_old: the bank's
+  // balance is dated after the last line but equals Budget's balance on
+  // that line's day (balAt), i.e. it has not moved since: an old number,
+  // not a check. Pure: accs/txs/feeds are the live lists.
+  var STALE_DAYS = 3, GRACE_DAYS = 2;
+  var PM_SKIP = { card: 1, cards: 1, credit: 1, debit: 1, wallet: 1, payment: 1, payments: 1, bank: 1, transfer: 1,
+    business: 1, account: 1, online: 1, direct: 1, gateway: 1, checkout: 1, "καρτα": 1, "πληρωμη": 1, "τραπεζα": 1, "μεταφορα": 1 };
+  function ymdDays(a) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(a || "");
+    return m ? Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) : NaN;
+  }
+  function pmWords(n) {
+    var i = String(n || "").indexOf(" \u00b7 ");
+    if (i < 0) return [];
+    return fold(n.slice(i + 3)).split(/[^a-z0-9α-ω]+/).filter(function (w) { return w.length >= 4 && !PM_SKIP[w]; });
+  }
+  function feedStale(accs, txs, feeds, today, balAt) {
+    var now = ymdDays(today), out = [];
+    if (isNaN(now)) return out;
+    (accs || []).forEach(function (a) {
+      if (!a || typeof a.id !== "string") return;
+      var mine = (feeds || []).filter(function (f) { return f && f.ac === a.id; });
+      if (!mine.length) return;
+      var last = "";
+      (txs || []).forEach(function (x) { if (x && x.ac === a.id && x.src === "bank" && typeof x.d === "string" && x.d > last) last = x.d; });
+      if (!last) return;
+      var days = now - ymdDays(last);
+      if (!(days >= STALE_DAYS)) return;
+      var hay = fold([a.n].concat(mine.map(function (f) { return (f.bk || "") + " " + (f.nm || ""); })).join(" "));
+      var n = 0, amt = 0, first = "";
+      (txs || []).forEach(function (x) {
+        if (!x || x.k !== "i" || typeof x.d !== "string" || x.d <= last || now - ymdDays(x.d) < GRACE_DAYS) return;
+        var hit = false;
+        if (x.src === "invoices") hit = x.ac === a.id;
+        else if (x.src === "pl" && /-o\d+$/.test(x.id || "")) hit = !x.ac && pmWords(x.n).some(function (w) { return hay.indexOf(w) >= 0; });
+        if (!hit) return;
+        n++; amt += x.a || 0;
+        if (!first || x.d < first) first = x.d;
+      });
+      if (!n) return;
+      var o = { ac: a.id, name: String(a.n || a.id), last_line: last, days: days, waiting: n, amount: amt, since: first, balance_old: false };
+      var r = null;
+      mine.forEach(function (f) { if (f.src !== "pp" && typeof f.bb === "number" && typeof f.bd === "string" && (!r || f.bd > r.bd)) r = f; });
+      if (r && r.bd > last && typeof balAt === "function") {
+        var b = balAt(a.id, last);
+        if (typeof b === "number" && b === r.bb) { o.balance_old = true; o.bank_day = r.bd; }
+      }
+      out.push(o);
+    });
+    return out;
+  }
   function counts(rows) {
     var c = { "new": 0, dup: 0, same: 0, gone: 0, skip: 0, on: 0 };
     rows.forEach(function (r) { c[r.st]++; if (r.on) c.on++; });
@@ -1014,8 +1163,8 @@
     detectDec: detectDec, parseMoney: parseMoney, parseDate: parseDate, detectDateOrder: detectDateOrder,
     parseCsv: parseCsv, guessSep: guessSep, findHeader: findHeader, guessMap: guessMap, csvItems: csvItems,
     headerSig: headerSig, parseOfx: parseOfx, parseMt940: parseMt940, paypalMap: paypalMap, paypalItems: paypalItems, revolutMap: revolutMap, revolutItems: revolutItems, parseQif: parseQif, qifDates: qifDates, parseCamt: parseCamt,
-    detectFormat: detectFormat, ruleMatches: ruleMatches, matchRule: matchRule, noteFor: noteFor, rerun: rerun,
-    suggestQ: suggestQ, matchArea: matchArea, merchantKey: merchantKey, learnMap: learnMap, learned: learned, bankId: bankId, similar: similar, plan: plan, entries: entries, adopts: adopts, noAccount: noAccount, shopTwins: shopTwins, counts: counts
+    detectFormat: detectFormat, ruleMatches: ruleMatches, matchRule: matchRule, glyph: glyph, ruleArea: ruleArea, noteFor: noteFor, rerun: rerun,
+    suggestQ: suggestQ, matchArea: matchArea, merchantKey: merchantKey, learnMap: learnMap, learned: learned, bankId: bankId, similar: similar, plan: plan, entries: entries, adopts: adopts, noAccount: noAccount, shopTwins: shopTwins, cardKey: cardKey, cardPairs: cardPairs, cardPending: cardPending, feedStale: feedStale, counts: counts
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosBudgetBank = api;

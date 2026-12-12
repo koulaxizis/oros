@@ -1161,3 +1161,11 @@ div.ov-acc:hover { background: none; }
 .area-bar { margin: 0 0 8px; }
 .area-bar select { width: 100%; }
 .ov-whole .ov-w-tot .ov-acc-n { font-weight: 700; }
+
+/* PL-INFO: a Ledger record that does not count */
+.tx.info { opacity: .62; }
+.tx.info .tx-amt { text-decoration: line-through; }
+/* FEED-STALE (10.21.00): a bank feed that stopped bringing lines */
+.feed-stale { margin: -4px 0 12px; }
+.feed-stale .fs-line { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 6px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--warn, #b7791f); font-size: .9em; line-height: 1.4; }
+.feed-stale .ic { flex: none; color: var(--warn, #b7791f); }

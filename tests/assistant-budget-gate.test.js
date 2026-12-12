@@ -15,9 +15,9 @@ const RT = fs.readFileSync(path.join(ROOT, "assistant/routines.js"), "utf8");
 
 test("the tools are offered only with their switches", () => {
   assert.deepEqual(C.toolsFor({}).map((t) => t.name).filter((n) => /^budget_/.test(n)), []);
-  assert.deepEqual(C.toolsFor({ budget: 1 }).map((t) => t.name), ["budget_add", "budget_change", "budget_delete", "budget_areas", "budget_categories", "budget_transfer", "budget_balances"]);
+  assert.deepEqual(C.toolsFor({ budget: 1 }).map((t) => t.name), ["budget_add", "budget_change", "budget_delete", "budget_areas", "budget_categories", "budget_transfer", "budget_balances", "budget_rules"]);
   assert.deepEqual(C.toolsFor({ bankNow: 1 }).map((t) => t.name), ["budget_refresh"]);
-  assert.deepEqual(Object.values(C.BUDGET_OPS).sort(), ["add", "areas", "bal", "cats", "change", "delete", "xfer"]);
+  assert.deepEqual(Object.values(C.BUDGET_OPS).sort(), ["add", "areas", "bal", "cats", "change", "delete", "rules", "xfer"]);
   for (const t of Object.values(C.TOOL_BUDGET)) assert.ok(t.name === "budget_refresh" || /applies it there; they can undo it/.test(t.description), t.name);
 });
 

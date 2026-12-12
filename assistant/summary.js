@@ -295,9 +295,15 @@
       if (seeds[id] && !(("cat:" + id) in tombs && !c)) return seeds[id];
       return L[lang].uncat;
     }
+    // PL-INFO (10.20.00): a shop Ledger record (src "pl") outside an
+    // account is information, counted nowhere (= budget.js counted)
+    var accLive = {}, infoN = 0;
+    arr(d.acc).forEach(function (a) { if (a && typeof a.id === "string" && !dead("acc", a)) accLive[a.id] = 1; });
+    function info(x) { return x.src === "pl" && !(typeof x.ac === "string" && accLive[x.ac]); }
     var cats = {}, inc = 0, exp = 0;
     arr(d.tx).forEach(function (x) {
       if (!x || typeof x.id !== "string" || dead("tx", x)) return;
+      if (info(x)) { if (typeof x.d === "string" && x.d.slice(0, 7) === month) infoN++; return; }
       if (typeof x.d !== "string" || x.d.slice(0, 7) !== month) return;
       if (typeof x.a !== "number" || !isFinite(x.a)) return;
       var k = x.k === "i" ? "i" : "o", a = Math.abs(Math.round(x.a));
@@ -310,6 +316,7 @@
     });
     out.income = money(inc);
     out.expenses = money(exp);
+    if (infoN) out.ledger_not_counted = infoN;
     out.net = money(inc - exp);
     var list = Object.keys(cats).map(function (k) { return cats[k]; });
     list.sort(function (a, b) { return (a.kind < b.kind ? 1 : a.kind > b.kind ? -1 : 0) || b.total - a.total || (a.name < b.name ? -1 : 1); });
@@ -326,7 +333,7 @@
       var noA = { inc: 0, exp: 0, entries: 0 };
       arr(d.tx).forEach(function (x) {
         if (!x || typeof x.id !== "string" || dead("tx", x) || typeof x.d !== "string" || x.d.slice(0, 7) !== month) return;
-        if (typeof x.a !== "number" || !isFinite(x.a)) return;
+        if (typeof x.a !== "number" || !isFinite(x.a) || info(x)) return;
         var g = typeof x.dm === "string" && ars[x.dm] ? ars[x.dm] : noA, a = Math.abs(Math.round(x.a));
         if (x.k === "i") g.inc += a; else g.exp += a;
         g.entries++;
