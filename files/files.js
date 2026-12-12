@@ -1262,6 +1262,7 @@
       renderStatus(sorted.length);
       renderRecentsMaybe();
       fillStats(sorted, token);
+      driveHandoff(cwd, token);
     }).catch(function (e) {
       if (token !== renderToken) return;
       lastEntries = [];
@@ -1288,6 +1289,30 @@
     renderTree();
     renderCrumbs();
     updateActionButtons();
+  }
+
+  // DRV-LIST (2026-12-12): a folder of /internal/Drive lists only what
+  // is on this device's disk, so the files orOS Drive keeps in the
+  // cloud only (vault.js VD-OD) were missing here: Files › Drive ›
+  // ckDesktop showed Desktop and Documents and not the other mirrored
+  // folders. When the folder has cloud-only files at or under it, the
+  // orOS Drive place (files/drive.js) opens at the same path: it lists
+  // the disk and the cloud together and fetches a file when it opens.
+  function driveHandoff(path, token) {
+    var d = drv(), v = vaultApi();
+    if (!d || typeof d.enter !== "function" || !v || typeof v.remoteOnly !== "function") return;
+    var root = typeof v.driveRoot === "string" ? v.driveRoot : ROOT + "/Drive";
+    if (path !== root && path.indexOf(root + "/") !== 0) return;
+    // The cloud-only list is read from IndexedDB at start (VD-ODB).
+    var ready = typeof v.odReady === "function"
+      ? Promise.resolve().then(function () { return v.odReady(); })
+      : Promise.resolve();
+    ready.then(null, function () {}).then(function () {
+      if (token !== renderToken || view !== "files" || cwd !== path || searchQuery !== null || placeActive()) return;
+      var any = false;
+      try { any = (v.remoteOnly(path) || []).length > 0; } catch (e) { any = false; }
+      if (any) d.enter(path);
+    });
   }
 
   function showDiskDown() {

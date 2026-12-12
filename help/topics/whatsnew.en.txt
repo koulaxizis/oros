@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.23.01
+- **Every orOS Drive folder shows in Files again.** Files › Drive showed only the folders that were already on this device (on your computer: Desktop and Documents); the rest of what orOS Drive mirrors stayed in the cloud and was missing. A Drive folder with files in the cloud now opens in the `orOS Drive` view, which lists everything, with a cloud mark on what is not on this device yet.
+- **Opening a file from the cloud no longer hangs.** Opening a file that orOS Drive keeps in the cloud (in `orOS Drive` or `This computer`) showed «Downloading…» and nothing opened while orOS was syncing a lot. It is now downloaded and opened at once; the sync takes note of it afterwards.
+
 ## Version 10.23.00
 - **Your own result and the whole project's.** Publishing › `Cost & result` has a `View`: `Me personally` counts only what you paid (a co-producer's part of a cost, such as the author's in a co-production, is left out), `Whole project` counts every cost and leaves the creators' shares inside the project, so you see where the project stands as a whole.
 - **What a book really cost, from its first expense.** Publishing › `Cost & result` has a new switch, `With historical costs`: it adds what each book cost before your Production Ledger began (entries marked «Historical»), so the result, the result since the start and the copies still to sell count everything the book cost. A title's section lists those costs by category. Needs Production Ledger 1.4 on the shop.
