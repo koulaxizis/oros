@@ -377,5 +377,7 @@ test("W6: the add-on reads the vault from IndexedDB when the page's localStorage
     assert.match(s, /onupgradeneeded = .*abort\(\)/, f + " never creates the database");
     assert.match(s, /v\.id === mark\.id/, f + " only the record of the mark's id");
   }
-  assert.strictEqual(require("../extension/manifest.json").version, "2.5.0");
+  // 2.5.0 brought this; later versions keep it
+  const v = require("../extension/manifest.json").version.split(".").map(Number);
+  assert.ok(v[0] > 2 || (v[0] === 2 && v[1] >= 5), "add-on 2.5.0 or later");
 });
