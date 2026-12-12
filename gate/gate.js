@@ -4233,6 +4233,9 @@
     var now = Date.now();
     if (now - updAt < UPD_GAP) return;
     updAt = now;
+    // GATE-UPD-BG (Chris 2026-12-12): asked for, so a window that is minimised or in the tray
+    // restarts into the new orOS once no Gate job runs (index.html safeToReload)
+    root.__orosUpdAsked = now;
     var go = deskApp() ? fetch("/__oros/update", { method: "POST", cache: "no-store", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Oros-Gate": "1" }, body: "{}" }).then(null, function () {}) : Promise.resolve();
     go.then(function () {
       swCheck();

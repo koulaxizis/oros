@@ -6,6 +6,10 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 ## Version 10.20.00
 - **The shop's Production Ledger no longer counts twice in Budget.** Lines that Budget reads from the shop's Production Ledger stay in the list, greyed and marked `Ledger, not counted`, so you still see them per title, but they no longer add to income, expenses, charts, area results or limits: your bank, cash and hand-written lines are the money. The filter `From the Ledger, not counted` shows them alone. Bank lines are no longer skipped because the Ledger already had a shop order or a payout.
 
+## Version 10.19.02
+- **Layout groups a book's parts by its title.** Documents named only by their part, such as "BODY" or "COVER", no longer make one set of every book's bodies or covers. A print PDF named only by its part takes its book's title from its folder, so "Author - Title/BODY.pdf" becomes "Title · BODY" and every book is a set of its own.
+- **Updates reach orOS in the background.** When Claude or another of your devices asks orOS to update, a window that is minimised or in the tray now restarts into the new version even with apps open, never while a task through orOS Gate is still running there or changes are not synced yet. On screen it still waits for you.
+
 ## Version 10.19.01
 - **Windows plugins, low latency and REAPER on orOS USB.** Studio's help now explains the new orOS USB parts: System › `Windows plugins (VST)` sets up Wine and yabridge in one click, so Studio uses a Windows plugin after you install it from Downloads; System › `Sound` › `Low latency (Studio)` gives Studio, orOS Bridge and REAPER a small buffer; System › `REAPER` installs REAPER with NULL JSFX, and orOS Drive on the stick opens your projects from `~/orOS`.
 
