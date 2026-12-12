@@ -9,7 +9,7 @@
 // The details sync in the slice "files-docs" (docs-core.js, DOCS v1);
 // the files sync through Vault Drive as always.
 //
-// Nothing is ever deleted by this view: "Remove from Documents"
+// Nothing is ever deleted by this view: "Remove from Archive"
 // forgets the details and keeps the file; a document whose file is
 // gone shows it and can be found again by its SHA-256.
 //
@@ -33,7 +33,7 @@
 
   var STRINGS = {
     en: {
-      "doc.tree":        "Documents",
+      "doc.tree":        "Archive",
       "doc.search":      "Search documents",
       "doc.add":         "Add files",
       "doc.more":        "More",
@@ -53,7 +53,7 @@
       "doc.countOne":    "1 document",
       "doc.none":        "No documents match",
       "doc.intro.title": "Keep your papers in order",
-      "doc.intro.body":  "Receipts, bills, contracts, warranties: give each file a type, tags and dates, and find it again in seconds. Choose files anywhere in Files and pick Add to Documents, or add new ones here. Files stay where they are.",
+      "doc.intro.body":  "Receipts, bills, contracts, warranties: give each file a type, tags and dates, and find it again in seconds. Choose files anywhere in Files and pick Add to Archive, or add new ones here. Files stay where they are.",
       "doc.noDate":      "No date",
       "doc.expiresIn":   "Expires in {n} days",
       "doc.expiresToday":"Expires today",
@@ -84,15 +84,15 @@
       "doc.save":        "Save",
       "doc.cancel":      "Cancel",
       "doc.close":       "Close",
-      "doc.remove":      "Remove from Documents",
+      "doc.remove":      "Remove from Archive",
       "doc.removeMsg":   "Forget the details of “{name}”? The file stays where it is.",
-      "doc.removed":     "Removed from Documents. The file stays.",
+      "doc.removed":     "Removed from the Archive. The file stays.",
       "doc.undo":        "Undo",
       "doc.saved":       "Saved",
-      "doc.added":       "{n} files added to Documents",
-      "doc.addedOne":    "Added to Documents",
-      "doc.already":     "Already in Documents",
-      "doc.full":        "Documents is full ({n}). Remove some first.",
+      "doc.added":       "{n} files added to the Archive",
+      "doc.addedOne":    "Added to the Archive",
+      "doc.already":     "Already in the Archive",
+      "doc.full":        "The Archive is full ({n}). Remove some first.",
       "doc.nearFull":    "{n} documents: the archive holds up to {max}.",
       "doc.addFail":     "Could not add {name}",
       "doc.saveFail":    "Could not save the documents on this device",
@@ -203,10 +203,10 @@
       "doc.ty.ty-cert":      "Certificate",
       "doc.ty.ty-other":     "Other",
       "doc.importDir":       "Imported",
-      "doc.zipName":     "Documents"
+      "doc.zipName":     "Archive"
     },
     el: {
-      "doc.tree":        "Έγγραφα",
+      "doc.tree":        "Αρχειοθήκη",
       "doc.search":      "Αναζήτηση εγγράφων",
       "doc.add":         "Προσθήκη αρχείων",
       "doc.more":        "Περισσότερα",
@@ -226,7 +226,7 @@
       "doc.countOne":    "1 έγγραφο",
       "doc.none":        "Κανένα έγγραφο δεν ταιριάζει",
       "doc.intro.title": "Τα χαρτιά σου σε τάξη",
-      "doc.intro.body":  "Αποδείξεις, λογαριασμοί, συμβάσεις, εγγυήσεις: δώσε σε κάθε αρχείο τύπο, ετικέτες και ημερομηνίες και βρες το ξανά σε δευτερόλεπτα. Διάλεξε αρχεία οπουδήποτε στο Files και πάτησε «Προσθήκη στα Έγγραφα» ή πρόσθεσε νέα εδώ. Τα αρχεία μένουν εκεί που είναι.",
+      "doc.intro.body":  "Αποδείξεις, λογαριασμοί, συμβάσεις, εγγυήσεις: δώσε σε κάθε αρχείο τύπο, ετικέτες και ημερομηνίες και βρες το ξανά σε δευτερόλεπτα. Διάλεξε αρχεία οπουδήποτε στο Files και πάτησε «Προσθήκη στην Αρχειοθήκη» ή πρόσθεσε νέα εδώ. Τα αρχεία μένουν εκεί που είναι.",
       "doc.noDate":      "Χωρίς ημερομηνία",
       "doc.expiresIn":   "Λήγει σε {n} ημέρες",
       "doc.expiresToday":"Λήγει σήμερα",
@@ -257,15 +257,15 @@
       "doc.save":        "Αποθήκευση",
       "doc.cancel":      "Άκυρο",
       "doc.close":       "Κλείσιμο",
-      "doc.remove":      "Αφαίρεση από τα Έγγραφα",
+      "doc.remove":      "Αφαίρεση από την Αρχειοθήκη",
       "doc.removeMsg":   "Να ξεχαστούν τα στοιχεία του «{name}»; Το αρχείο μένει εκεί που είναι.",
-      "doc.removed":     "Αφαιρέθηκε από τα Έγγραφα. Το αρχείο μένει.",
+      "doc.removed":     "Αφαιρέθηκε από την Αρχειοθήκη. Το αρχείο μένει.",
       "doc.undo":        "Αναίρεση",
       "doc.saved":       "Αποθηκεύτηκε",
-      "doc.added":       "{n} αρχεία προστέθηκαν στα Έγγραφα",
-      "doc.addedOne":    "Προστέθηκε στα Έγγραφα",
-      "doc.already":     "Είναι ήδη στα Έγγραφα",
-      "doc.full":        "Τα Έγγραφα γέμισαν ({n}). Αφαίρεσε κάποια πρώτα.",
+      "doc.added":       "{n} αρχεία προστέθηκαν στην Αρχειοθήκη",
+      "doc.addedOne":    "Προστέθηκε στην Αρχειοθήκη",
+      "doc.already":     "Είναι ήδη στην Αρχειοθήκη",
+      "doc.full":        "Η Αρχειοθήκη γέμισε ({n}). Αφαίρεσε κάποια πρώτα.",
       "doc.nearFull":    "{n} έγγραφα: το αρχείο χωράει έως {max}.",
       "doc.addFail":     "Δεν ήταν δυνατή η προσθήκη του {name}",
       "doc.saveFail":    "Δεν ήταν δυνατή η αποθήκευση των εγγράφων σε αυτή τη συσκευή",
@@ -376,7 +376,7 @@
       "doc.ty.ty-cert":      "Πιστοποιητικό",
       "doc.ty.ty-other":     "Άλλο",
       "doc.importDir":       "Εισαγωγή",
-      "doc.zipName":     "Έγγραφα"
+      "doc.zipName":     "Αρχειοθήκη"
     }
   };
   if (window.orosI18n) window.orosI18n.table(STRINGS, "files", LANG);

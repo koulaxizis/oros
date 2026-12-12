@@ -25,7 +25,23 @@ function response(status, body, headers) {
     headers: { get: (k) => (h.has(k.toLowerCase()) ? h.get(k.toLowerCase()) : null) },
     text: async () => buf.toString("utf8"),
     json: async () => JSON.parse(buf.toString("utf8")),
-    arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length)
+    arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length),
+    // DRV-PROG: a stream reader handing the body out in three pieces.
+    body: {
+      getReader() {
+        const n = Math.max(1, Math.ceil(buf.length / 3));
+        let at = 0;
+        return {
+          read: async () => {
+            if (at >= buf.length) return { done: true };
+            const c = new Uint8Array(buf.subarray(at, at + n));
+            at += n;
+            return { done: false, value: c };
+          },
+          cancel() { at = buf.length; }
+        };
+      }
+    }
   };
 }
 

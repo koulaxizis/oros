@@ -1358,45 +1358,53 @@ body.dbx-mode #status { display: none; }
   .gi-dlg { min-width: 0; width: 100%; }
 }
 
-/* ---------- orOS Drive folders, on demand (files/drive.js) ---------- */
+/* ---------- orOS Drive in the plain list (files/drive.js, F1 DRIVE-ONE) ---------- */
 
-#drv-bar, .drv-panel { display: none; }
-body.drv-mode #drv-bar { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
-body.drv-mode .drv-panel {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-}
-body.drv-mode #up,
-body.drv-mode #storage-bar,
-body.drv-mode #crumbs,
-body.drv-mode #bar #actions,
-body.drv-mode #bar > .spacer,
-body.drv-mode #search-bar,
-body.drv-mode #list-wrap,
-body.drv-mode #status { display: none; }
-.drv-tree { border-top: 0; margin-top: 2px; padding-top: 0; }
-.drv-tree .tnode .glyph { color: var(--accent, #6d4aff); }
-.drv-tree .tnode.selected .glyph { color: var(--accent-ink, #fff); }
-.drv-list .entry { grid-template-columns: 8px 22px 1fr 90px 84px 32px; }
-#drv-head { grid-template-columns: 8px 22px 1fr 90px 84px 32px; }
-#drv-head .col-th[data-field="name"] { grid-column: 3; justify-self: start; }
-#drv-head .col-th[data-field="size"] { grid-column: 4; justify-self: end; }
-#drv-head .col-th[data-field="date"] { grid-column: 5; justify-self: end; }
-.drv-cloud .glyph, .drv-cloud .col-size, .drv-cloud .col-date { opacity: .7; }
-.drv-badge { display: inline-flex; vertical-align: -3px; margin-left: 6px; color: var(--text-dim, #999); }
-.drv-bar .tool.on { color: var(--accent, #6d4aff); }
-.drv-list .drv-rm { width: 28px; height: 28px; padding: 0; justify-self: end; opacity: .55; }
-.drv-list .entry:hover .drv-rm, .drv-list .entry:focus-within .drv-rm, .drv-list .drv-rm:focus { opacity: 1; }
-.drv-list .drv-rm:hover { color: var(--danger, #d93025); }
-.drv-rm-note { font-size: 13px; color: var(--text-dim, #888); }
+#tree-root .tree-group { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border, #2c2b31); }
+#tree-root .tree-group > .dbx-tree { border-top: 0; margin-top: 2px; padding-top: 0; }
+.drv-tree .tnode .drv-glyph { color: var(--accent, #6d4aff); }
+.drv-tree .tnode.selected .drv-glyph { color: var(--accent-ink, #fff); }
+#drv-tools { display: inline-flex; align-items: center; gap: 2px; position: relative; }
+#drv-tools .drv-pop { display: contents; }
+#drv-tools .tool.on { color: var(--accent, #6d4aff); }
+#drv-tools .tool[hidden], #drv-more { display: none; }
+#drv-tools .drv-l { display: none; }
 @media (max-width: 720px) {
-  .drv-list .entry, #drv-head { grid-template-columns: 8px 22px 1fr 70px 32px; }
-  .drv-list .drv-rm { opacity: .8; }
-  .drv-list .col-date, #drv-head .col-th[data-field="date"] { display: none; }
+  #drv-more:not([hidden]) { display: inline-flex; }
+  #drv-tools .drv-pop {
+    display: none; position: absolute; right: 0; top: calc(100% + 4px); z-index: 30;
+    flex-direction: column; min-width: 220px; max-width: calc(100vw - 24px); padding: 4px;
+    background: var(--panel-bg, #232229); border: 1px solid var(--border, #2c2b31); border-radius: 10px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .18);
+  }
+  #drv-tools.open .drv-pop { display: flex; }
+  #drv-tools .drv-pop .tool:not([hidden]) { display: flex; width: 100%; justify-content: flex-start; gap: 10px; padding: 8px 10px; height: auto; }
+  #drv-tools .drv-pop .drv-l { display: inline; font-size: 14px; text-align: start; white-space: normal; }
 }
+.entry.cloud .glyph, .entry.cloud .col-size, .entry.cloud .col-date { opacity: .7; }
+.cloud-badge { display: inline-flex; vertical-align: -3px; margin-left: 6px; color: var(--text-dim, #999); flex: none; }
+.drv-rm-note { font-size: 13px; color: var(--text-dim, #888); }
+/* F4 SYNC-MARKS + DRV-PROG */
+.sync-mark { display: inline-flex; vertical-align: -1px; margin-left: 6px; flex: none; color: var(--text-dim, #999); }
+.sync-mark.sm-synced { color: #3aa76d; opacity: .8; }
+.sync-mark.sm-up { color: var(--accent, #6d4aff); }
+.sync-mark.sm-held { color: #d9a400; }
+.sync-mark.sm-conflict { color: var(--danger, #d93025); }
+.sync-pill[role="button"] { cursor: pointer; }
+.sync-pill[role="button"]:hover, .sync-pill[role="button"]:focus-visible { text-decoration: underline; }
+.pend-list { list-style: none; margin: 0 0 8px; padding: 0; max-height: min(50vh, 360px); overflow: auto; }
+.pend-list li { display: flex; flex-direction: column; padding: 6px 0; border-bottom: 1px solid var(--border, #2c2b31); min-width: 0; }
+.pend-name { overflow-wrap: anywhere; }
+.pend-sub { font-size: 12px; color: var(--text-dim, #999); overflow-wrap: anywhere; }
+.drv-dl { min-width: min(360px, calc(100vw - 32px)); }
+.drv-dl-name { overflow-wrap: anywhere; margin: 0 0 8px; }
+.drv-dl-bar { width: 100%; height: 8px; accent-color: var(--accent, #6d4aff); }
+.drv-dl-num { font-size: 12px; color: var(--text-dim, #999); margin: 4px 0 8px; }
+.drv-dl-err { color: var(--danger, #d93025); margin: 0 0 8px; }
+#empty.drv > span, #empty.drv > small { display: none; }
+.drv-intro { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 420px; margin: 0 auto; text-align: center; }
+.drv-intro-ic { color: var(--text-dim, #999); }
+.drv-intro p { margin: 0; color: var(--text-dim, #888); }
 
 /* ---------- This computer (files/computer.js, orOS USB only) ---------- */
 
@@ -1434,7 +1442,9 @@ body.cmp-mode #status { display: none; }
 .cmp-list .col-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmp-list .cmp-place .col-name, .cmp-list .cmp-trash-item .col-name { display: flex; flex-direction: column; white-space: normal; }
 .cmp-sub { font-size: 12px; color: var(--text-dim, #999); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cmp-drive { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; background: var(--surface-2, rgba(127,127,127,.15)); vertical-align: middle; }
+.cmp-drive { display: inline-block; margin-left: 6px; padding: 0 6px; border: 0; border-radius: 8px; background: var(--surface-2, rgba(127,127,127,.15)); color: inherit; font: inherit; vertical-align: middle; cursor: pointer; }
+.cmp-drive:hover, .cmp-drive:focus-visible { background: var(--accent-soft, #2a2832); }
+.cmp-note { padding: 6px 12px; font-size: 12px; color: var(--text-dim, #999); }
 .cmp-note { margin: 0 0 10px; font-size: 13px; line-height: 1.4; }
 .cmp-tools { display: inline-flex; align-items: center; gap: 6px; justify-self: end; }
 .cmp-tools button:not(.tool) { padding: 5px 10px; font-size: 13px; }
