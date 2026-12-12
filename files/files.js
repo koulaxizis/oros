@@ -1330,11 +1330,10 @@
   // F1: commands that read or move the files themselves. Delete,
   // favourites, tags, copy name/path, open folder and expiry work on
   // cloud-only rows as they are.
-  var NEED_LOCAL = {};
-  ["pv.title", "menu.openWith", "menu.dupes", "menu.download", "menu.moveTo",
-   "menu.copyTo", "menu.sendApp", "menu.sendAlbum", "menu.toDocs", "menu.toDropbox",
-   "menu.toComputer", "menu.zip", "menu.extract", "menu.convert", "menu.pdfTools",
-   "menu.transfer", "menu.clean", "menu.copyContent", "menu.rename"].forEach(function (k) { NEED_LOCAL[k] = true; });
+  var NEED_LOCAL = { "pv.title": true };
+  ["openWith", "dupes", "download", "moveTo", "copyTo", "sendApp", "sendAlbum",
+   "toDocs", "toDropbox", "toComputer", "zip", "extract", "convert", "pdfTools",
+   "transfer", "clean", "copyContent", "rename"].forEach(function (k) { NEED_LOCAL["menu." + k] = true; });
   function withLocal(fn) {
     return function () {
       var args = arguments, self = this;
