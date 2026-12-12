@@ -155,6 +155,28 @@
       "ops.doneLine":        "{what}: done",
       "ops.cancelledLine":   "{what}: cancelled",
       "ops.none":            "Nothing is running.",
+      "act.info":            "Information",
+      "info.close":          "Close the information",
+      "info.many":           "{n} items selected",
+      "info.kind":           "Kind",
+      "info.folder":         "Folder",
+      "info.file":           "File",
+      "info.fileKind":       "{ext} file",
+      "info.size":           "Size",
+      "info.items":          "{n} items",
+      "info.where":          "Location",
+      "info.modified":       "Modified",
+      "info.tags":           "Tags",
+      "info.sync":           "Sync",
+      "info.cloud":          "Only in the cloud (not on this device yet)",
+      "info.fav":            "Favourite",
+      "info.yes":            "Yes",
+      "info.hash":           "SHA-256",
+      "info.compute":        "Compute",
+      "info.hashing":        "Computing\u2026",
+      "info.copy":           "Copy",
+      "info.copied":         "Copied",
+      "info.tooBig":         "Too big to check here (over 1 GB)",
       "toast.deleted":       "Deleted",
       "toast.deletedMulti":  "{n} items deleted",
       "toast.movedMulti":    "{n} items moved",
@@ -481,6 +503,28 @@
       "ops.doneLine":        "{what}: ολοκληρώθηκε",
       "ops.cancelledLine":   "{what}: ακυρώθηκε",
       "ops.none":            "Δεν τρέχει τίποτα.",
+      "act.info":            "Πληροφορίες",
+      "info.close":          "Κλείσιμο πληροφοριών",
+      "info.many":           "{n} επιλεγμένα στοιχεία",
+      "info.kind":           "Είδος",
+      "info.folder":         "Φάκελος",
+      "info.file":           "Αρχείο",
+      "info.fileKind":       "Αρχείο {ext}",
+      "info.size":           "Μέγεθος",
+      "info.items":          "{n} στοιχεία",
+      "info.where":          "Θέση",
+      "info.modified":       "Τροποποίηση",
+      "info.tags":           "Ετικέτες",
+      "info.sync":           "Συγχρονισμός",
+      "info.cloud":          "Μόνο στο cloud (δεν έχει κατέβει σε αυτή τη συσκευή)",
+      "info.fav":            "Αγαπημένο",
+      "info.yes":            "Ναι",
+      "info.hash":           "SHA-256",
+      "info.compute":        "Υπολογισμός",
+      "info.hashing":        "Υπολογίζεται\u2026",
+      "info.copy":           "Αντιγραφή",
+      "info.copied":         "Αντιγράφηκε",
+      "info.tooBig":         "Πολύ μεγάλο για έλεγχο εδώ (πάνω από 1 GB)",
       "toast.deleted":       "Διαγράφηκε",
       "toast.deletedMulti":  "Διαγράφηκαν {n} στοιχεία",
       "toast.movedMulti":    "Μετακινήθηκαν {n} στοιχεία",
@@ -1490,6 +1534,7 @@
   }
 
   function updateActionButtons() {
+    infoPaintSoon();
     var n = selectionCount();
     var special = view !== "files";
     $("up").disabled = (cwd === ROOT && !special);
@@ -3810,6 +3855,191 @@
     });
   }
 
+  // ---------- L3 Information panel ----------
+  // Beside the list on a computer, a sheet from the bottom on a phone:
+  // the selected item (or the open folder) with its preview, size,
+  // place, dates, tags, sync state and, on request, its SHA-256. On or
+  // off is remembered on this device (prefs.info).
+  var INFO_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>';
+  var infoTimer = null, infoToken = 0, infoUrl = null, HASH_MAX = 1024 * 1024 * 1024;
+  function infoOn() { return !!(prefs && prefs.info); }
+  function infoToggle(on) {
+    prefs.info = on === undefined ? !infoOn() : !!on;
+    savePrefs();
+    infoPaint();
+  }
+  function infoPaintSoon() {
+    if (!infoOn() && !$("info-pane")) return;
+    clearTimeout(infoTimer);
+    infoTimer = setTimeout(infoPaint, 120);
+  }
+  function infoTarget() {
+    var n = selectionCount();
+    if (n > 1) return { many: n };
+    var prim = selectionPrimary();
+    if (prim) {
+      for (var i = 0; i < lastEntries.length; i++) if (entryPath(lastEntries[i]) === prim.path) return { e: lastEntries[i], path: prim.path };
+      return { e: { name: prim.name, dir: prim.dir }, path: prim.path };
+    }
+    if (view !== "files") return null;
+    return { e: { name: cwd === ROOT ? t("tree.root") : baseName(cwd), dir: true }, path: cwd, here: true };
+  }
+  function infoRow(dl, label, value) {
+    var dt = document.createElement("dt");
+    dt.textContent = label;
+    var dd = document.createElement("dd");
+    if (value && value.nodeType) dd.appendChild(value); else dd.textContent = value == null || value === "" ? "\u2014" : String(value);
+    dl.appendChild(dt);
+    dl.appendChild(dd);
+    return dd;
+  }
+  function infoPaint() {
+    var on = infoOn();
+    var btn = $("info-btn");
+    if (btn) { btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.classList.toggle("on", on); }
+    var pane = $("info-pane");
+    if (!on) { if (pane) pane.hidden = true; document.body.classList.remove("info-on"); return; }
+    if (!pane) {
+      pane = document.createElement("aside");
+      pane.id = "info-pane";
+      pane.setAttribute("aria-label", t("act.info"));
+      var split = $("split");
+      if (!split) return;
+      split.appendChild(pane);
+    }
+    pane.hidden = false;
+    document.body.classList.add("info-on");
+    var tok = ++infoToken;
+    if (infoUrl) { try { URL.revokeObjectURL(infoUrl); } catch (x) {} infoUrl = null; }
+    pane.textContent = "";
+    var head = document.createElement("div");
+    head.className = "info-head";
+    var h = document.createElement("h3");
+    var x = document.createElement("button");
+    x.type = "button";
+    x.className = "tool info-close";
+    x.title = t("info.close");
+    x.setAttribute("aria-label", t("info.close"));
+    x.textContent = "\u00d7";
+    x.addEventListener("click", function () { infoToggle(false); });
+    head.appendChild(h);
+    head.appendChild(x);
+    pane.appendChild(head);
+    var tg = infoTarget();
+    if (!tg) { h.textContent = t("act.info"); return; }
+    if (tg.many) {
+      h.textContent = tfmt("info.many", { n: tg.many });
+      // total size of the selected files that this listing knows
+      var sel = {}, tot = 0, nf = 0;
+      selectionPaths().forEach(function (p0) { sel[p0] = 1; });
+      lastEntries.forEach(function (x0) {
+        if (!x0.dir && sel[entryPath(x0)] && typeof x0.size === "number") { tot += x0.size; nf++; }
+      });
+      if (nf) {
+        var dlm = document.createElement("dl");
+        dlm.className = "info-list";
+        infoRow(dlm, t("info.size"), fmtKB(tot));
+        pane.appendChild(dlm);
+      }
+      return;
+    }
+    var e = tg.e, path = tg.path, cloud = !!e.cloud;
+    h.textContent = e.disp || e.name;
+    var box = document.createElement("div");
+    box.className = "info-prev";
+    pane.appendChild(box);
+    var dl = document.createElement("dl");
+    dl.className = "info-list";
+    pane.appendChild(dl);
+    var ext = CORE.extOf(e.name);
+    infoRow(dl, t("info.kind"), e.dir ? t("info.folder") : (ext ? tfmt("info.fileKind", { ext: ext.toUpperCase() }) : t("info.file")));
+    var sizeDd = infoRow(dl, t("info.size"), e.dir ? "\u2026" : (typeof e.size === "number" ? fmtKB(e.size) + (e.size >= 1024 ? " (" + e.size.toLocaleString(LOC) + " B)" : "") : ""));
+    infoRow(dl, t("info.where"), shortenPath(tg.here ? CORE.parentOf(path) || ROOT : CORE.parentOf(path)));
+    var mdd = infoRow(dl, t("info.modified"), e.mtime ? new Date(e.mtime).toLocaleString(LOC) : "");
+    var tgs = [];
+    try { var tm = tags(); tgs = tm && tm.tagsFor ? tm.tagsFor(path).map(function (x2) { return x2.n; }) : []; } catch (x3) { tgs = []; }
+    infoRow(dl, t("info.tags"), tgs.join(", "));
+    var syncText = "";
+    var d = drv();
+    if (cloud) syncText = t("info.cloud");
+    else if (d && typeof d.marks === "function") {
+      var m = d.marks([e], function () { return path; })[path];
+      if (m) syncText = d.t("sm." + m);
+    }
+    if (syncText) infoRow(dl, t("info.sync"), syncText);
+    if (CORE.favIs(favs, path)) infoRow(dl, t("info.fav"), t("info.yes"));
+    if (e.dir) {
+      listView(path).then(function (list) {
+        if (tok === infoToken) sizeDd.textContent = tfmt("info.items", { n: list.length });
+      }, function () { if (tok === infoToken) sizeDd.textContent = "\u2014"; });
+    } else if (!e.mtime && !cloud) {
+      FS().stat(path).then(function (st) {
+        if (tok !== infoToken || !st) return;
+        if (st.mtime) mdd.textContent = new Date(st.mtime).toLocaleString(LOC);
+        if (typeof st.size === "number") sizeDd.textContent = fmtKB(st.size);
+      }, function () {});
+    }
+    if (!e.dir) {
+      var hashDd = infoRow(dl, t("info.hash"), "");
+      hashDd.textContent = "";
+      var hb = document.createElement("button");
+      hb.type = "button";
+      hb.className = "info-hash-btn";
+      hb.textContent = t("info.compute");
+      hb.addEventListener("click", function () { infoHash(path, e, hashDd, tok); });
+      hashDd.appendChild(hb);
+    }
+    var kind = CORE.thumbKind ? CORE.thumbKind(e.name) : "";
+    if (!e.dir && !cloud && kind === "image" && (e.size || 0) <= 8 * 1024 * 1024) {
+      FS().read(path).then(function (blob) {
+        if (tok !== infoToken || !blob) return;
+        infoUrl = URL.createObjectURL(blob);
+        var img = document.createElement("img");
+        img.alt = "";
+        img.src = infoUrl;
+        box.appendChild(img);
+      }, function () {});
+    }
+  }
+  function infoHash(path, e, dd, tok) {
+    if ((e.size || 0) > HASH_MAX) { dd.textContent = t("info.tooBig"); return; }
+    dd.textContent = t("info.hashing");
+    needLocal([path]).then(function (ok) {
+      if (!ok) throw new Error("local");
+      return FS().read(path);
+    }).then(function (blob) {
+      if (!blob) throw new Error("read");
+      if (blob.size > HASH_MAX) throw new Error("big");
+      return blob.arrayBuffer();
+    }).then(function (buf) {
+      return crypto.subtle.digest("SHA-256", buf);
+    }).then(function (dg) {
+      if (tok !== infoToken) return;
+      var hex = Array.prototype.map.call(new Uint8Array(dg), function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join("");
+      dd.textContent = "";
+      var code = document.createElement("code");
+      code.className = "info-hash";
+      code.textContent = hex;
+      var cp = document.createElement("button");
+      cp.type = "button";
+      cp.className = "info-hash-btn";
+      cp.textContent = t("info.copy");
+      cp.addEventListener("click", function () {
+        try { navigator.clipboard.writeText(hex).then(function () { transientNote(t("info.copied")); }, function () {}); } catch (x) {}
+      });
+      dd.appendChild(code);
+      dd.appendChild(cp);
+    }).catch(function (err) {
+      if (tok === infoToken) dd.textContent = err && err.message === "big" ? t("info.tooBig") : t("toast.opFail");
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || !e.altKey || e.ctrlKey || e.metaKey) return;
+    if (typingIn(e.target) || document.querySelector("dialog[open]")) return;
+    e.preventDefault();
+    infoToggle();
+  });
+
   // ---------- L1 Undo / Redo ----------
   // Rename, move, copy, new folder and moving to the Trash can be undone
   // (Ctrl+Z, or Undo on the message) and done again (Ctrl+Y or
@@ -4704,6 +4934,7 @@
       ctxMenu.appendChild(b);
     });
     ctxMenu.appendChild(hr());
+    ctxMenu.appendChild(mkItem(INFO_SVG, "act.info", function () { infoToggle(true); }));
     ctxMenu.appendChild(mkItem("", "menu.copyName", function () {
       copyToClipboard(p, "name");
     }));
@@ -7033,6 +7264,27 @@
       });
       var acts2 = $("actions");
       if (acts2) acts2.appendChild(more);
+    }
+    // L3: the information panel (on a phone: in the row menu only).
+    if (!$("info-btn")) {
+      var ib = document.createElement("button");
+      ib.id = "info-btn";
+      ib.className = "tool";
+      ib.type = "button";
+      ib.title = t("act.info");
+      ib.setAttribute("aria-label", t("act.info"));
+      ib.setAttribute("aria-pressed", "false");
+      var NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg");
+      [["width", "16"], ["height", "16"], ["viewBox", "0 0 24 24"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["aria-hidden", "true"]].forEach(function (a) { sv.setAttribute(a[0], a[1]); });
+      var ci = document.createElementNS(NS, "circle");
+      ci.setAttribute("cx", "12"); ci.setAttribute("cy", "12"); ci.setAttribute("r", "10");
+      var pa = document.createElementNS(NS, "path");
+      pa.setAttribute("d", "M12 16v-4M12 8h.01");
+      sv.appendChild(ci); sv.appendChild(pa);
+      ib.appendChild(sv);
+      ib.addEventListener("click", function () { infoToggle(); });
+      var acts4 = $("actions");
+      if (acts4) acts4.insertBefore(ib, $("more-actions"));
     }
     // F1 DRIVE-ONE: the Drive tools (keep offline, free space, phone)
     // show only inside the Drive folder (drive.js paint).
