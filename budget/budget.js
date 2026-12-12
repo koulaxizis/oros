@@ -182,7 +182,7 @@
       "xf.twin": "The same money on the other account", "xf.noTwin": "None (not in Budget)",
       "xf.convDone": "The entry is now a transfer", "xf.convDone2": "The two entries are now one transfer",
       "err.same": "Pick two different accounts", "flt.xfer": "Transfers only", "flt.accs": "Accounts", "flt.noAcc": "Without an account",
-      "na.gone": "{n} duplicates removed", "na.moved": "{n} entries moved to an account", "na.joined": "{n} bank lines joined with shop records", "ce.joined": "{n} card purchases read twice joined with the account's lines",
+      "na.gone": "{n} duplicates removed", "na.moved": "{n} entries moved to an account", "na.joined": "{n} bank lines joined with shop records", "flt.pl": "From the Ledger, not counted ({n})", "pl.info": "Ledger, not counted", "ce.joined": "{n} card purchases read twice joined with the account's lines",
       "xf.aria": "Transfer {a} from {f} to {t}, {d}", "col.acc": "Account",
       "exp.sheet": "Open in Spreadsheet", "exp.sheetCap": "Only the first {n} entries fit in one sheet",
       "menu.bank": "Import bank statement", "menu.banks": "Banks (automatic)", "menu.rules": "Rules", "menu.areas": "Areas",
@@ -345,7 +345,7 @@
       "xf.twin": "Τα ίδια χρήματα στον άλλο λογαριασμό", "xf.noTwin": "Καμία (δεν είναι στο Budget)",
       "xf.convDone": "Η εγγραφή έγινε μεταφορά", "xf.convDone2": "Οι δύο εγγραφές έγιναν μία μεταφορά",
       "err.same": "Διάλεξε δύο διαφορετικούς λογαριασμούς", "flt.xfer": "Μόνο μεταφορές", "flt.accs": "Λογαριασμοί", "flt.noAcc": "Χωρίς λογαριασμό",
-      "na.gone": "Σβήστηκαν {n} διπλές", "na.moved": "{n} κινήσεις μπήκαν σε λογαριασμό", "na.joined": "{n} γραμμές τράπεζας ενώθηκαν με εγγραφές καταστήματος", "ce.joined": "{n} αγορές με κάρτα που διαβάστηκαν δύο φορές ενώθηκαν με τις γραμμές του λογαριασμού",
+      "na.gone": "Σβήστηκαν {n} διπλές", "na.moved": "{n} κινήσεις μπήκαν σε λογαριασμό", "na.joined": "{n} γραμμές τράπεζας ενώθηκαν με εγγραφές καταστήματος", "flt.pl": "Από το Ledger, δεν μετράνε ({n})", "pl.info": "Ledger, δεν μετράει", "ce.joined": "{n} αγορές με κάρτα που διαβάστηκαν δύο φορές ενώθηκαν με τις γραμμές του λογαριασμού",
       "xf.aria": "Μεταφορά {a} από {f} προς {t}, {d}", "col.acc": "Λογαριασμός",
       "exp.sheet": "Άνοιγμα στα Λογιστικά φύλλα", "exp.sheetCap": "Χωρούν μόνο οι πρώτες {n} κινήσεις σε ένα φύλλο",
       "menu.bank": "Εισαγωγή κίνησης λογαριασμού", "menu.banks": "Τράπεζες (αυτόματα)", "menu.rules": "Κανόνες", "menu.areas": "Τομείς",
@@ -1374,8 +1374,17 @@
   function viewAreaOn() { return viewArea && findIn(data.area, viewArea) ? viewArea : ""; }
   function viewTx() {
     var v = viewAreaOn();
-    return v ? data.tx.filter(function (x) { return areaOf(x) === v; }) : data.tx;
+    return data.tx.filter(function (x) { return counted(x) && (!v || areaOf(x) === v); });
   }
+  // PL-INFO (10.20.00, Chris 2026-12-12 card «Το Ledger έξω από τα
+  // σύνολα»): the shop's Production Ledger records (src "pl") are for the
+  // per-title views; the bank, cash and typed lines are the money. A
+  // Ledger record counts nowhere (totals, charts, areas, limits, Plan)
+  // unless it is in an account: then it carries a bank line's money (it
+  // took that line's place, PL-3). It stays in the list behind its own
+  // filter, marked «not counted».
+  function counted(x) { return !(x && x.src === "pl" && !(x.ac && findIn(data.acc, x.ac))); }
+  function countedTx(list) { return (list || data.tx).filter(counted); }
   // The category's icon as SVG ("" = none; budget/caticons.js).
   var ICONS = window.OrosBudgetIcons || null;
   function catIcon(id) { var c = id ? catById(id) : null; return c && c.ic && ICONS ? ICONS.svg(c.ic) : ""; }
@@ -1630,6 +1639,8 @@
     add("k:i", t("flt.in"));
     var nIn = inboxCount();
     if (nIn || prev === "inbox") add("inbox", t("flt.inbox", { n: nIn }));
+    var nPl = infoCount();
+    if (nPl || prev === "pl") add("pl", t("flt.pl", { n: nPl }));
     var g1 = el("optgroup"); g1.label = t("cats.out");
     var g2 = el("optgroup"); g2.label = t("cats.in");
     cats().forEach(function (c) {
@@ -1691,8 +1702,12 @@
       });
     } catch (e) { return []; }
   }
-  function noAreaCount() { var n = 0; data.tx.forEach(function (x) { if (!areaOf(x)) n++; }); return n; }
+  function noAreaCount() { var n = 0; data.tx.forEach(function (x) { if (!areaOf(x) && counted(x)) n++; }); return n; }
+  function infoCount() { var n = 0; data.tx.forEach(function (x) { if (!counted(x)) n++; }); return n; }
   function matches(x) {
+    // PL-INFO: Ledger records that do not count only with their filter (or a search)
+    if (filter === "pl") { if (counted(x)) return false; }
+    else if (!query && !counted(x)) return false;
     if (filter === "inbox" && !inInbox(x)) return false;
     if (filter.indexOf("r:") === 0 && areaOf(x) !== filter.slice(2)) return false;
     if (filter.indexOf("k:") === 0 && x.k !== filter.slice(2)) return false;
@@ -1792,7 +1807,7 @@
       }
       if (!x.k && !x.f) { group.appendChild(adjRow(x)); return; }   // AC-2: a correction, not in the day total
       if (!x.k) { group.appendChild(xferRow(x)); return; }   // a transfer: not in the day total
-      if (x.k === "i") dayIn += x.a; else dayOut += x.a;
+      if (counted(x)) { if (x.k === "i") dayIn += x.a; else dayOut += x.a; }   // PL-INFO
       group.appendChild(inbox ? inboxRow(x) : txRow(x));
     });
     flushDay();
@@ -1873,9 +1888,11 @@
     mid.appendChild(el("span", "tx-cat", catName(x.c)));
     var an = accName(x.ac);
     var orig = x.oc && x.oc !== cur() ? money(x.oa, x.oc) : "";
-    var sub = [an, orig, x.n].filter(Boolean).join(" · ");
+    var info = !counted(x);                        // PL-INFO
+    var sub = [info ? t("pl.info") : "", an, orig, x.n].filter(Boolean).join(" · ");
     if (sub) mid.appendChild(el("span", "tx-note", sub));
     b.appendChild(mid);
+    if (info) b.classList.add("info");
     if (x.rc) {
       var rcI = el("span", "tx-rec");
       rcI.innerHTML = UI.clip;
@@ -1899,7 +1916,7 @@
     }
     b.appendChild(el("span", "tx-amt", (x.k === "i" ? "+" : "−") + money(x.a)));
     b.setAttribute("aria-label", t(x.k === "i" ? "k.in" : "k.out") + ", " + catName(x.c) +
-      (an ? ", " + an : "") + (x.n ? ", " + x.n : "") + ", " + money(x.a) + (orig ? " (" + orig + ")" : "") + ", " + dateShort(x.d));
+      (an ? ", " + an : "") + (x.n ? ", " + x.n : "") + ", " + money(x.a) + (orig ? " (" + orig + ")" : "") + ", " + dateShort(x.d) + (info ? ", " + t("pl.info") : ""));
     b.addEventListener("click", function () { txDialog(x.id); });
     li.appendChild(b);
     return li;
@@ -3104,11 +3121,12 @@
   // One write, one Undo.
   function shopTwinPairs() {
     var B = window.OrosBudgetBank;
-    if (!B || !B.shopTwins) return [];
+    if (PL_INFO || !B || !B.shopTwins) return [];
     var ids = data.acc.map(function (a) { return a.id; });
     var pld = data.set.pld && areas().some(function (x) { return x.id === data.set.pld; }) ? data.set.pld : "";
     return B.shopTwins(data.tx, pld, ids);
   }
+  var PL_INFO = true;   // PL-INFO: bank lines are the money; no Ledger record takes a bank line's place
   function fixShopTwins(pairs) {
     var gone = [], moved = [];
     (pairs || []).forEach(function (p) {
@@ -3922,7 +3940,7 @@
       chartWidth: chartWidth, niceStep: niceStep, sv: sv, svText: svText, hit: hit, tableTwin: tableTwin,
       fx: fx, fxNote: fxNote,
       // envelopes and the year count subcategories in their main category
-      rolledData: function () { return Object.assign({}, data, { tx: rolledTx(data.tx) }); }
+      rolledData: function () { return Object.assign({}, data, { tx: rolledTx(countedTx(data.tx)) }); }
     });
   }
 
@@ -3945,7 +3963,7 @@
       viewMk: function () { return viewMk; }, today: function () { return today; }, setTab: setTab, cur: cur,
       totals: function (mk) { var tt = totals(viewTx(), mk); tt.byCat = withKids(tt.byCat, pmNow()); return tt; },
       limitOf: function (id) { var v = viewAreaOn(); return budOf(id === "all" && v ? "all-" + v : id); },
-      limitState: limitState, rolledTx: rolledTx, viewTx: viewTx, catBadge: catBadge,
+      limitState: limitState, rolledTx: rolledTx, viewTx: viewTx, countedTx: function () { return countedTx(data.tx); }, catBadge: catBadge,
       budgets: function () { return BGUI ? BGUI.current() : []; },
       loansCard: LNUI ? function (card) { LNUI.overviewCard(card); } : null,
       icon: function (k) { return UI[k] || ""; }, accDialog: accDialog,
@@ -4070,13 +4088,13 @@
   function checkLimits(ymd, catId, dm) {
     var mk = mkOf(ymd);
     if (mk !== mkOf(today)) return;
-    var tt = totals(data.tx, mk), pm = pmNow();
+    var tt = totals(countedTx(data.tx), mk), pm = pmNow();
     var by = withKids(tt.byCat, pm);
     var list = [[catId, by["o:" + catId] || 0, catName(catId)], ["all", tt.out, t("lim.total")]];
     if (pm[catId]) list.splice(1, 0, [pm[catId], by["o:" + pm[catId]] || 0, catName(pm[catId])]);
     // AR-VIEW: the area's own total limit
     var ar = dm ? findIn(data.area, dm) : null;
-    if (ar) list.push(["all-" + ar.id, totals(data.tx.filter(function (x) { return areaOf(x) === ar.id; }), mk).out, t("lim.areaTotal", { a: ar.n })]);
+    if (ar) list.push(["all-" + ar.id, totals(countedTx(data.tx).filter(function (x) { return areaOf(x) === ar.id; }), mk).out, t("lim.areaTotal", { a: ar.n })]);
     list.forEach(function (z) {
       var lim = z[0] ? budOf(z[0]) : 0;
       if (!lim || z[1] <= lim) return;
