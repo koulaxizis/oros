@@ -3356,7 +3356,8 @@
       params: { type: "object", properties: { from: SPAN.from, to: SPAN.to,
         account: { type: "string", description: "Only this Budget account (its name or id)." },
         bank: { type: "boolean", description: "true: only lines read from a bank, PayPal or a statement file." },
-        offset: OFFSET }, required: ["from", "to"] }
+        offset: OFFSET,
+        rules: { type: "boolean", description: "true: also Budget's import rules (budget_rules changes them)." } }, required: ["from", "to"] }
     },
     invoices: {
       name: "invoice_list",
@@ -3465,6 +3466,23 @@
           remove: { type: "boolean", description: "true removes the category." } }, required: ["name", "kind"] } } },
         required: ["categories"] }
     },
+    // MR-1 (10.21.00): the gate's budget_rules, same name and arguments
+    budget_rules: {
+      name: "budget_rules",
+      description: "Make, change or remove Budget's import rules (Budget › Rules), all or none, at most 50 per call: a bank line whose text contains text (Greek and Latin look-alike letters count as the same), of that kind and within the amounts when given, gets the category and, when given, the area, as it is read from the bank or a statement file. A rule is known by kind + text (+ amounts); an existing one changes, a new one needs its category. budget_lines with rules: true lists them." + BUDGET_SAME,
+      params: { type: "object", properties: {
+        rules: { type: "array", minItems: 1, maxItems: 50, items: { type: "object", properties: {
+          text: { type: "string", description: "Text the bank line contains (at most 60 characters)." },
+          kind: { type: "string", "enum": ["expense", "income"] },
+          category: { type: "string", description: "A category of that kind (name or id from budget_lines)." },
+          area: { type: "string", description: "An area name from budget_lines (areas); \"\" = none." },
+          amount_from: { type: "string", description: "Only lines of at least this amount, e.g. \"10.00\"." },
+          amount_to: { type: "string", description: "Only lines of at most this amount." },
+          rename: { type: "string", description: "The entry's note instead of the bank's text." },
+          note: { type: "string", description: "Added to the entry's note." },
+          remove: { type: "boolean", description: "true removes the rule." } }, required: ["text", "kind"] } } },
+        required: ["rules"] }
+    },
     budget_transfer: {
       name: "budget_transfer",
       description: "Turn one Budget entry (an id from budget_lines) that is really money moved between the owner's own accounts into a transfer, which counts as neither income nor an expense. The entry needs an account; other_account is the other side (an expense goes from the entry's account to it, an income comes from it). other_id: the same money already in Budget as an entry on other_account (opposite kind, same amount, at most 5 days apart); it is replaced by the same transfer. The entries are deleted. Entries from another app or a shop, with receipts or in another currency are refused." + BUDGET_SAME,
@@ -3528,7 +3546,7 @@
       params: { type: "object", properties: {} }
     }
   };
-  var BUDGET_OPS = { budget_add: "add", budget_change: "change", budget_delete: "delete", budget_areas: "areas", budget_categories: "cats", budget_transfer: "xfer", budget_balances: "bal" };
+  var BUDGET_OPS = { budget_add: "add", budget_change: "change", budget_delete: "delete", budget_areas: "areas", budget_categories: "cats", budget_transfer: "xfer", budget_balances: "bal", budget_rules: "rules" };
   // INV-EXT-AS (gate parity, Chris 2026-11-28 card «Ναι, με κάρτα
   // Εφαρμογή»): the gate's invoices_record, same name and arguments as
   // relay/gate.js, run with gate/gate.js's invoicesRecord / invoicesUndo
@@ -5191,7 +5209,7 @@
     if (opts.data && opts.mail) out.push(TOOL_MAIL_LIST, TOOL_MAIL_ATT);   // AS-MAIL
     if (opts.kbCols) out.push(TOOL_KB_COLS, TOOL_KB_BOARD, TOOL_KB_CARD);
     if (opts.budget) out.push(TOOL_BUDGET.budget_add, TOOL_BUDGET.budget_change, TOOL_BUDGET.budget_delete);   // GATE-PAR 2026-12-03
-    if (opts.budget) out.push(TOOL_BUDGET.budget_areas, TOOL_BUDGET.budget_categories, TOOL_BUDGET.budget_transfer, TOOL_BUDGET.budget_balances);   // AH-3
+    if (opts.budget) out.push(TOOL_BUDGET.budget_areas, TOOL_BUDGET.budget_categories, TOOL_BUDGET.budget_transfer, TOOL_BUDGET.budget_balances, TOOL_BUDGET.budget_rules);   // AH-3, MR-1
     if (opts.bankNow) out.push(TOOL_BUDGET.budget_refresh);
     if (opts.invRecord) out.push(TOOL_INV_RECORD);   // INV-EXT-AS
     if (opts.stockGate) out.push(TOOL_STOCK_COUNT, TOOL_STOCK_SYNC);   // GATE-PAR #17

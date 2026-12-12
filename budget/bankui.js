@@ -49,7 +49,8 @@
       tick: "Import {t}",
       curWarn: "This file is in {c}; Budget uses {b}. Rows in {c} are left out.",
       // rules
-      rules: "Rules", rulesHint: "Rules fill in the category of imported entries. When several match, the one with the longest text wins.",
+      rules: "Rules", rulesHint: "Rules fill in the category (and the area, when the rule has one) of imported entries. Greek and Latin look-alike letters count as the same. When several match, the one with the longest text wins.",
+      rule_area: "Area", rule_noArea: "From the area words",
       rulesEmpty: "No rules yet. Make one here, or in an import with “Always do this”.",
       newRule: "New rule", editRule: "Edit rule", apply: "Apply to uncategorised entries",
       applied: "{n} entries categorised", applied1: "1 entry categorised", applied0: "No uncategorised entry matches a rule.",
@@ -104,7 +105,8 @@
       go: "Εισαγωγή {n}", go0: "Εισαγωγή", done: "Εισήχθησαν {n} κινήσεις", doneU: "Εισήχθησαν {n} κινήσεις · {u} χωρίς κατηγορία",
       tick: "Εισαγωγή: {t}",
       curWarn: "Το αρχείο είναι σε {c}· η εφαρμογή χρησιμοποιεί {b}. Οι γραμμές σε {c} μένουν έξω.",
-      rules: "Κανόνες", rulesHint: "Οι κανόνες βάζουν μόνοι τους κατηγορία στις κινήσεις που εισάγεις. Όταν ταιριάζουν πολλοί, κερδίζει αυτός με το μεγαλύτερο κείμενο.",
+      rules: "Κανόνες", rulesHint: "Οι κανόνες βάζουν μόνοι τους κατηγορία (και τομέα, όταν ο κανόνας έχει) στις κινήσεις που εισάγεις. Τα ελληνικά και λατινικά γράμματα που μοιάζουν μετράνε ως ίδια. Όταν ταιριάζουν πολλοί, κερδίζει αυτός με το μεγαλύτερο κείμενο.",
+      rule_area: "Τομέας", rule_noArea: "Από τις λέξεις των τομέων",
       rulesEmpty: "Δεν υπάρχουν κανόνες ακόμα. Φτιάξε έναν εδώ ή σε μια εισαγωγή με «Πάντα έτσι».",
       newRule: "Νέος κανόνας", editRule: "Επεξεργασία κανόνα", apply: "Εφαρμογή στις κινήσεις χωρίς κατηγορία",
       applied: "Μπήκε κατηγορία σε {n} κινήσεις", applied1: "Μπήκε κατηγορία σε 1 κίνηση", applied0: "Καμία κίνηση χωρίς κατηγορία δεν ταιριάζει σε κανόνα.",
@@ -785,7 +787,8 @@
       b.appendChild(A.swatch(A.catCol(r.c)));
       var mid = el("span", "tx-mid");
       mid.appendChild(el("span", "tx-cat", ruleText(r)));
-      mid.appendChild(el("span", "tx-note", "→ " + A.catName(r.c) + [r.py, r.nt].filter(Boolean).map(function (s) { return " · " + s; }).join("")));
+      var ra = r.dm ? (A.areas() || []).filter(function (x) { return x.id === r.dm; })[0] : null;   // MR-1
+      mid.appendChild(el("span", "tx-note", "→ " + A.catName(r.c) + (ra ? " · " + ra.n : "") + [r.py, r.nt].filter(Boolean).map(function (s) { return " · " + s; }).join("")));
       b.appendChild(mid);
       b.addEventListener("click", function () { dlg.close(); ruleDialog(r.id, null, rulesDialog); });
       li.appendChild(b);
@@ -803,7 +806,7 @@
   // Re-run rules (all, or only `only`) on the uncategorised entries.
   function applyAll(only) {
     var D = A.data();
-    var ch = B.rerun(D.tx, only && only.length ? only : D.rule, !(only && only.length));
+    var ch = B.rerun(D.tx, only && only.length ? only : D.rule, !(only && only.length), D.area);
     if (!ch.length) { if (!only || !only.length) A.showToast(t("applied0")); return 0; }
     A.applyChanges(ch, (ch.length === 1 ? t("applied1") : t("applied", { n: ch.length })));
     return ch.length;
@@ -837,6 +840,15 @@
     row.appendChild(A.field(t("hi") + " (" + A.cur() + ")", hi, "bk-rhi"));
     form.appendChild(row);
     form.appendChild(A.field(t("cat"), cat, "bk-rc"));
+    // MR-1: the area its entries get (else the areas' words decide)
+    var arList = A.areas() || [], arSel = null;
+    if (arList.length) {
+      arSel = el("select");
+      var a0 = el("option", "", t("rule_noArea")); a0.value = ""; arSel.appendChild(a0);
+      arList.forEach(function (x) { var o = el("option", "", x.n); o.value = x.id; arSel.appendChild(o); });
+      arSel.value = r && r.dm && arList.some(function (x) { return x.id === r.dm; }) ? r.dm : "";
+      form.appendChild(A.field(t("rule_area"), arSel, "bk-rdm"));
+    }
     var row2 = el("div", "fld-row");
     row2.appendChild(A.field(t("py"), py, "bk-rpy"));
     row2.appendChild(A.field(t("nt"), nt, "bk-rnt"));
@@ -867,7 +879,7 @@
       if (!qq && !a && !b) return bad(t("needQ"), q);
       if (!cat.value) return bad(t("needC"), cat);
       var saved = A.saveRule({ id: r ? r.id : "", k: sw.get(), c: cat.value, q: qq, lo: a, hi: b && a && b < a ? 0 : b,
-                               py: A.normText(py.value, 60), nt: A.normText(nt.value, 80) });
+                               py: A.normText(py.value, 60), nt: A.normText(nt.value, 80), dm: arSel ? arSel.value : "" });
       dlg.close();
       if (!saved) return;
       if (then) then(saved);   // first, so the toast below lands in the dialog that is open then
