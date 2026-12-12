@@ -54,6 +54,23 @@
       "dev.phone":  "Phone ({name})",
       "dev.any":    "Device ({name})",
       "place":      "Drive",
+      "keptToast1": "It will be downloaded and kept on this device",
+      "cloudOnly":  "Leave only in the cloud",
+      "sm.synced":  "Synced",
+      "sm.up":      "Waiting to upload",
+      "sm.held":    "Big file: goes up once it stops changing",
+      "sm.conflict":"Conflict copy: it changed here and elsewhere, both were kept",
+      "dl.title":   "Downloading from Drive",
+      "dl.file":    "{i} of {n}: {name}",
+      "dl.of":      "{got} of {total}",
+      "dl.cancel":  "Cancel",
+      "dl.retry":   "Try again",
+      "dl.close":   "Close",
+      "dl.e.offline":"No connection. Check the internet and try again.",
+      "dl.e.missing":"It is no longer in the cloud (it may have been deleted on another device).",
+      "dl.e.space": "There is not enough space on this device.",
+      "dl.e.check": "It arrived damaged and was not saved.",
+      "dl.e.other": "Try again in a moment.",
       "f.desktop":  "Desktop",
       "f.documents":"Documents",
       "f.downloads":"Downloads",
@@ -96,6 +113,23 @@
       "dev.phone":  "Κινητό ({name})",
       "dev.any":    "Συσκευή ({name})",
       "place":      "Drive",
+      "keptToast1": "Θα κατέβει και θα μείνει σε αυτή τη συσκευή",
+      "cloudOnly":  "Άφησέ το μόνο στο cloud",
+      "sm.synced":  "Συγχρονισμένο",
+      "sm.up":      "Περιμένει να ανέβει",
+      "sm.held":    "Μεγάλο αρχείο: ανεβαίνει όταν σταματήσει να αλλάζει",
+      "sm.conflict":"Αντίγραφο σύγκρουσης: άλλαξε εδώ και αλλού, κρατήθηκαν και τα δύο",
+      "dl.title":   "Λήψη από το Drive",
+      "dl.file":    "{i} από {n}: {name}",
+      "dl.of":      "{got} από {total}",
+      "dl.cancel":  "Άκυρο",
+      "dl.retry":   "Δοκίμασε ξανά",
+      "dl.close":   "Κλείσιμο",
+      "dl.e.offline":"Δεν υπάρχει σύνδεση. Έλεγξε το internet και δοκίμασε ξανά.",
+      "dl.e.missing":"Δεν υπάρχει πια στο cloud (ίσως σβήστηκε σε άλλη συσκευή).",
+      "dl.e.space": "Δεν υπάρχει αρκετός χώρος σε αυτή τη συσκευή.",
+      "dl.e.check": "Έφτασε χαλασμένο και δεν αποθηκεύτηκε.",
+      "dl.e.other": "Δοκίμασε ξανά σε λίγο.",
       "f.desktop":  "Επιφάνεια εργασίας",
       "f.documents":"Έγγραφα",
       "f.downloads":"Λήψεις",
@@ -119,6 +153,14 @@
     return s;
   }
 
+  // F4 SYNC-MARKS: one small mark per row (cloud-only rows have the
+  // cloud badge instead).
+  var MARK = {
+    synced:   '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+    up:       '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+    held:     '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    conflict: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg>'
+  };
   var ICON = {
     cloud:  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 11 4 4 0 0 1 17.5 19z"/></svg>',
     all:    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="1.5"/><path d="M6 18h6"/><rect x="17" y="8" width="5" height="12" rx="1"/></svg>',
@@ -215,7 +257,7 @@
   }
 
   // Cloud-only files at or under each path (a file's own path, or a
-  // folder's files), without duplicates.
+  // folder's files), without duplicates: [{ path, name, s }].
   function cloudUnder(paths) {
     var v = vault(), seen = {}, out = [];
     if (!v) return out;
@@ -227,17 +269,19 @@
         if (!r || typeof r.path !== "string" || seen[r.path]) return;
         if (r.path !== p && r.path.indexOf(p + "/") !== 0) return;
         seen[r.path] = 1;
-        out.push(r.path);
+        out.push({ path: r.path, name: r.path.slice(r.path.lastIndexOf("/") + 1), s: typeof r.s === "number" ? r.s : 0 });
       });
     });
     return out;
   }
 
   // Before a command that reads or moves files: every cloud-only file
-  // it touches is downloaded first (VD-H checked), one at a time, with
-  // the count in Files' status line. Resolves true when all of them
-  // are on this device, false when the command must not run (too many,
-  // or one could not be downloaded; a note says which).
+  // it touches is downloaded first (VD-H checked), one at a time. A
+  // download that takes more than a moment shows a window (F4
+  // DRV-PROG): the name, a bar in MB, Cancel; a failure says why and
+  // offers Try again. Resolves true when all of them are on this
+  // device, false when the command must not run (too many, cancelled,
+  // or one could not be downloaded).
   function ensureLocal(paths, onStep) {
     var v = vault();
     if (!v) return Promise.resolve(true);
@@ -245,19 +289,96 @@
       var todo = cloudUnder(paths);
       if (!todo.length) return true;
       if (todo.length > LOCAL_MAX) { toast(t("tooMany", { n: todo.length })); return false; }
-      var i = 0;
+      return runFetch(v, todo, onStep);
+    });
+  }
+  function mb(n) {
+    n = +n || 0;
+    return n >= 1048576 ? (n / 1048576).toFixed(n >= 104857600 ? 0 : 1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+  }
+  function reasonOf(err) {
+    var m = String(err && (err.name + " " + err.message) || "");
+    if (/quota/i.test(m)) return "dl.e.space";
+    if (/missing vault object|not in the vault|not found/i.test(m)) return "dl.e.missing";
+    if (/hash|checksum|integrity/i.test(m)) return "dl.e.check";
+    if ((typeof navigator !== "undefined" && navigator.onLine === false) || /failed to fetch|network/i.test(m)) return "dl.e.offline";
+    return "dl.e.other";
+  }
+  function runFetch(v, todo, onStep) {
+    return new Promise(function (resolve) {
+      var i = 0, ctrl = null, dlg = null, shown = false, over = false, timer = null;
+      var ui = {};
+      function canDialog() { return typeof document.createElement === "function" && document.body; }
+      function build() {
+        if (dlg || !canDialog()) return;
+        dlg = el("dialog", "f-dialog drv-dl");
+        dlg.id = "drv-dl";
+        ui.title = el("h3", "", t("dl.title"));
+        ui.name = el("p", "drv-dl-name");
+        ui.bar = el("progress", "drv-dl-bar");
+        ui.num = el("p", "drv-dl-num");
+        ui.err = el("p", "drv-dl-err");
+        ui.err.hidden = true;
+        var row = el("div", "dlg-row");
+        ui.retry = el("button", "", t("dl.retry"));
+        ui.retry.type = "button";
+        ui.retry.hidden = true;
+        ui.retry.addEventListener("click", function () { ui.err.hidden = true; ui.retry.hidden = true; ui.cancel.textContent = t("dl.cancel"); next(); });
+        ui.cancel = el("button", "", t("dl.cancel"));
+        ui.cancel.type = "button";
+        ui.cancel.addEventListener("click", function () { stop(); });
+        row.appendChild(ui.retry);
+        row.appendChild(ui.cancel);
+        [ui.title, ui.name, ui.bar, ui.num, ui.err, row].forEach(function (n) { dlg.appendChild(n); });
+        dlg.addEventListener("cancel", function (e) { e.preventDefault(); stop(); });
+        document.body.appendChild(dlg);
+      }
+      function show() {
+        build();
+        if (dlg && !shown) { shown = true; try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
+      }
+      function finish(ok) {
+        if (over) return;
+        over = true;
+        if (timer) clearTimeout(timer);
+        if (onStep) onStep("");
+        if (dlg) { try { dlg.close(); } catch (e) {} dlg.remove(); }
+        dropIdx();
+        resolve(ok);
+      }
+      function stop() { if (ctrl) { try { ctrl.abort(); } catch (e) {} } finish(false); }
+      function paint(got, total) {
+        var r = todo[i], size = total || r.s || 0;
+        var line = todo.length === 1 ? t("fetching", { name: r.name }) : t("fetchingN", { i: i + 1, n: todo.length });
+        if (onStep) onStep(line);
+        if (!dlg) return;
+        ui.name.textContent = todo.length === 1 ? r.name : t("dl.file", { i: i + 1, n: todo.length, name: r.name });
+        if (size) { ui.bar.max = size; ui.bar.value = Math.min(got, size); ui.num.textContent = t("dl.of", { got: mb(got), total: mb(size) }); }
+        else { ui.bar.removeAttribute("value"); ui.num.textContent = got ? mb(got) : ""; }
+      }
       function next() {
-        if (i >= todo.length) { if (onStep) onStep(""); return true; }
-        var p = todo[i];
-        var name = p.slice(p.lastIndexOf("/") + 1);
-        if (onStep) onStep(todo.length === 1 ? t("fetching", { name: name }) : t("fetchingN", { i: i + 1, n: todo.length }));
-        return v.fetch(p).then(function () { dropIdx(); i++; return next(); }, function () {
+        if (over) return;
+        if (i >= todo.length) { finish(true); return; }
+        var r = todo[i];
+        ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        paint(0, 0);
+        v.fetch(r.path, { signal: ctrl ? ctrl.signal : undefined, onProgress: function (got, total) { if (!over) paint(got, total); } }).then(function () {
+          i++;
+          next();
+        }, function (err) {
+          if (over) return;
           if (onStep) onStep("");
-          toast(t("fetchFail", { name: name }));
-          return false;
+          if (!canDialog()) { toast(t("fetchFail", { name: r.name })); finish(false); return; }
+          show();
+          ui.err.textContent = t("fetchFail", { name: r.name }) + ". " + t(reasonOf(err));
+          ui.err.hidden = false;
+          ui.retry.hidden = false;
+          ui.cancel.textContent = t("dl.close");
         });
       }
-      return next();
+      // A quick download needs no window.
+      timer = setTimeout(function () { if (!over) { show(); paint(0, 0); } }, 400);
+      next();
     });
   }
 
@@ -350,6 +471,60 @@
     var g = el("span", "glyph drv-glyph");
     g.innerHTML = ICON.cloud;
     return g;
+  }
+
+  // Sync marks for the rows of one listing: { path: state } with state
+  // "synced" | "up" | "held" | "conflict" | "". Empty without a usable
+  // vault (sync off: no marks at all).
+  var CONFLICT = /\(conflict \d{8}-\d{6}(-\d+)?\)(\.[^.\/]*)?$/;
+  function marks(entries, pathOf) {
+    var raw = ctx && ctx.vault ? (function () { try { return ctx.vault(); } catch (e) { return null; } })() : null;
+    var st = null;
+    try { st = raw && typeof raw.status === "function" ? raw.status() : null; } catch (e) { st = null; }
+    if (!raw || !st || !st.usable || typeof raw.marks !== "function") return {};
+    var paths = [];
+    entries.forEach(function (e) { if (!e.cloud && !e.missing) paths.push(pathOf(e)); });
+    var m;
+    try { m = raw.marks(paths) || {}; } catch (e) { m = {}; }
+    entries.forEach(function (e) {
+      var p = pathOf(e);
+      if (!e.dir && CONFLICT.test(e.name) && m[p] !== "up" && m[p] !== "held") m[p] = "conflict";
+    });
+    return m;
+  }
+  function mark(state) {
+    if (!MARK[state]) return null;
+    var b = el("span", "sync-mark sm-" + state);
+    b.innerHTML = MARK[state];
+    b.title = t("sm." + state);
+    b.setAttribute("aria-label", b.title);
+    return b;
+  }
+
+  // F4: the row menu's Drive choices for one file or folder inside a
+  // device folder: Keep on this device (on/off) and Leave only in the
+  // cloud. → [{ label, run }] (run resolves when done).
+  function menuItems(path) {
+    var v = vault();
+    if (!v || !inDrive(path) || depth(path) < 2) return [];
+    var out = [], kept = typeof v.isKeptOffline === "function" && v.isKeptOffline(path);
+    var inAll = typeof v.isKeptOfflineAll === "function" && v.isKeptOfflineAll(path);
+    if (typeof v.setKeptOffline === "function" && !inAll) {
+      out.push({ label: t(kept ? "unkeep" : "keep"), run: function () {
+        if (v.setKeptOffline(path, !kept) && !kept) toast(t("keptToast1"));
+        return Promise.resolve();
+      } });
+    }
+    var cloudOnly = typeof v.isRemoteOnly === "function" && v.isRemoteOnly(path);
+    if (!kept && !inAll && !cloudOnly && typeof v.evict === "function") {
+      out.push({ label: t("cloudOnly"), run: function () {
+        return v.evict(path).then(function (n) {
+          dropIdx();
+          toast(n === 1 ? t("freedOne") : n ? t("freed", { n: n }) : t("freedNone"));
+        });
+      } });
+    }
+    return out;
   }
 
   // The cloud mark of a cloud-only row in Files' list.
@@ -522,6 +697,9 @@
     inDrive: inDrive,
     rows: rows,
     badge: badge,
+    marks: marks,
+    menuItems: menuItems,
+    mark: mark,
     glyph: glyph,
     ensureLocal: ensureLocal,
     deleteNote: deleteNote,

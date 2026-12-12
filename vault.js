@@ -793,9 +793,9 @@
       });
     };
   }
-  function downloadObject(entry) {
+  function downloadObject(entry, opts) {
     if (entry.v === 1) {                           // LEGACY object
-      return ST().getObject(OBJECTS_PREFIX + entry.h).then(function (buf) {
+      return ST().getObject(OBJECTS_PREFIX + entry.h, opts).then(function (buf) {
         if (!buf) throw new Error("missing vault object");
         return VC().decryptBytes(buf);
       }).then(checkedPlain(entry));
@@ -804,7 +804,7 @@
       if (!k) throw new Error("vault key missing");
       return objectKey(entry.h);
     }).then(function (key) {
-      return ST().getObject(key);
+      return ST().getObject(key, opts);
     }).then(function (buf) {
       if (!buf) throw new Error("missing vault object");
       return openV2(buf);
@@ -1362,7 +1362,10 @@
   // listing it as cloud-only again unseen (VD-ODB), so a sync that
   // ran meanwhile takes it as "remote" (identical) like any file.
   var fetchedLate = {};                            // path → entry written, books not yet done
-  function fetchOnDemand(path) {
+  // opts (DRV-PROG, optional): { onProgress(received, total), signal }
+  // passed to the storage read; a stopped read rejects "aborted" and
+  // writes nothing.
+  function fetchOnDemand(path, opts) {
     return odLoad().then(function () {
       if (fetchedLate[path]) return path;          // on the disk already, books pending
       var entry = odGet()[path];
@@ -1371,7 +1374,8 @@
           throw new Error("not in the vault");
         });
       }
-      return downloadObject(entry).then(function (plain) {
+      return downloadObject(entry, opts).then(function (plain) {
+        if (opts && opts.signal && opts.signal.aborted) throw new Error("aborted");
         return ownWrite(path, new Blob([plain], { type: entry.mime || "application/octet-stream" }));
       }).then(function () {
         fetchedLate[path] = entry;
@@ -2086,6 +2090,26 @@
     // Manual triggers
     sync: sync,
     isQueued: queueHas,
+    // F4 SYNC-MARKS: what waits to go up → [{ path, at, held }] (held =
+    // a big file left until it stops changing, VD-SETTLE).
+    // F4 SYNC-MARKS: one state per path, read once for a whole list:
+    // "up" (waits to go up), "held" (big file, VD-SETTLE), "synced"
+    // (as last synced), "" (not in the vault's books). A folder is
+    // "up" when anything under it waits.
+    marks: function (paths) {
+      var lm = getLocalManifest().files, q = getQueueMap(), qk = Object.keys(q), out = {};
+      (paths || []).forEach(function (p) {
+        if (typeof p !== "string") return;
+        if (Object.prototype.hasOwnProperty.call(q, p)) out[p] = heldSince[p] ? "held" : "up";
+        else if (lm[p]) out[p] = "synced";
+        else out[p] = qk.some(function (k) { return k.indexOf(p + "/") === 0; }) ? "up" : "";
+      });
+      return out;
+    },
+    pending: function () {
+      var m = getQueueMap();
+      return Object.keys(m).map(function (p) { return { path: p, at: +m[p] || 0, held: !!heldSince[p] }; });
+    },
     queueLength: function () { return getQueue().length; },
 
     // Status feedback (shell dot / Files toolbar)

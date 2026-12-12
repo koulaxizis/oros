@@ -38,7 +38,7 @@ function loadDrive(lang, od, disk, names) {
     addEventListener: () => {}, OrosFilesCore: C
   };
   win.window = win; win.parent = win;
-  const sb = { window: win, localStorage: win.localStorage, document: {}, Promise, setTimeout };
+  const sb = { window: win, localStorage: win.localStorage, document: {}, Promise, setTimeout, clearTimeout };
   vm.createContext(sb);
   vm.runInContext(DRIVE, sb);
   const vault = {

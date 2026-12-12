@@ -181,6 +181,15 @@
       "sync.state.off":     "Disk sync unavailable",
       "sync.state.synced":  "Disk synced",
       "sync.state.pending": "Changes pending sync",
+      "sync.waiting":       "{n} files waiting to upload",
+      "sync.waitingOne":    "1 file waiting to upload",
+      "sync.last":          "last sync {time}",
+      "sync.listTitle":     "Waiting to upload",
+      "sync.listHeld":      "big file: goes up once it stops changing",
+      "sync.listNone":      "Nothing is waiting to go up.",
+      "sync.listMore":      "and {n} more",
+      "sync.now":           "Sync now",
+      "sync.close":         "Close",
       "sync.conflictKept":  "A file was changed on two devices — both versions were kept",
       "disk.down":       "The disk is not available right now.",
       "disk.downHint":   "Nothing was changed. Reload orOS and try again.",
@@ -476,6 +485,15 @@
       "sync.state.off":     "Ο συγχρονισμός δίσκου δεν είναι διαθέσιμος",
       "sync.state.synced":  "Ο δίσκος συγχρονίστηκε",
       "sync.state.pending": "Αλλαγές σε αναμονή συγχρονισμού",
+      "sync.waiting":       "{n} αρχεία περιμένουν να ανέβουν",
+      "sync.waitingOne":    "1 αρχείο περιμένει να ανέβει",
+      "sync.last":          "τελευταίος συγχρονισμός {time}",
+      "sync.listTitle":     "Περιμένουν να ανέβουν",
+      "sync.listHeld":      "μεγάλο αρχείο: ανεβαίνει όταν σταματήσει να αλλάζει",
+      "sync.listNone":      "Δεν περιμένει τίποτα να ανέβει.",
+      "sync.listMore":      "και άλλα {n}",
+      "sync.now":           "Συγχρονισμός τώρα",
+      "sync.close":         "Κλείσιμο",
       "sync.conflictKept":  "Ένα αρχείο άλλαξε σε δύο συσκευές — κρατήθηκαν και οι δύο εκδοχές",
       "disk.down":       "Ο δίσκος δεν είναι διαθέσιμος αυτή τη στιγμή.",
       "disk.downHint":   "Δεν άλλαξε τίποτα. Φόρτωσε ξανά το orOS και δοκίμασε πάλι.",
@@ -2238,6 +2256,9 @@
     // #4 FIX: ensure recents section DOM element exists (JS-injected)
     ensureRecentsSection();
 
+    // F4 SYNC-MARKS: one read of the vault's books for the whole list.
+    var sm = view !== "trash" && drv() && typeof drv().marks === "function" ? drv().marks(entries, entryPath) : {};
+
     entries.forEach(function (e, idx) {
       var path = entryPath(e);
       var li = document.createElement("li");
@@ -2298,6 +2319,9 @@
           (name.querySelector(".en") || name).appendChild(cb);
           li.title = e.name + " \u2014 " + cb.title;
         }
+      } else if (sm[path]) {
+        var smk = drv().mark(sm[path]);
+        if (smk) (name.querySelector(".en") || name).appendChild(smk);
       }
       li.appendChild(name);
 
@@ -4302,6 +4326,21 @@
     if (view !== "trash" && !many && !p.dir && !CORE.isTrashPath(p.path)) {
       ctxMenu.appendChild(mkItem(CLOCK_SVG, "exp.menu", function () { expDialog(p); }));
     }
+    // F4: Keep on this device / Leave only in the cloud (Drive rows).
+    var dvm = !many && drv() && typeof drv().menuItems === "function" ? drv().menuItems(p.path) : [];
+    dvm.forEach(function (it) {
+      var b = document.createElement("button");
+      b.type = "button";
+      var l = document.createElement("span");
+      l.className = "cm-label";
+      l.textContent = it.label;
+      b.appendChild(l);
+      b.addEventListener("click", function () {
+        it_remove();
+        it.run().then(function () { forceStorageRecalc(); refresh(); }, function () { transientNote(t("toast.opFail")); });
+      });
+      ctxMenu.appendChild(b);
+    });
     ctxMenu.appendChild(hr());
     ctxMenu.appendChild(mkItem("", "menu.copyName", function () {
       copyToClipboard(p, "name");
@@ -4476,14 +4515,118 @@
     try { s = v ? v.status() : null; } catch (e) { s = null; }
     var state = (!s || !s.usable) ? "off"
               : (s.queued > 0 || s.busy) ? "pending" : "synced";
-    if (pill.dataset.state === state && pill.textContent) return;
+    // F4: numbers instead of "Changes pending sync", and the time of the
+    // last sync; a tap lists what waits.
+    var text = state === "pending" && s.queued > 0
+      ? (s.queued === 1 ? t("sync.waitingOne") : tfmt("sync.waiting", { n: s.queued }))
+      : t("sync.state." + state);
+    if (state !== "off" && s.lastOkAt) {
+      try { text += " \u00b7 " + tfmt("sync.last", { time: new Date(s.lastOkAt).toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" }) }); } catch (e) {}
+    }
+    if (pill.dataset.state === state && pill.dataset.text === text) return;
     pill.dataset.state = state;
+    pill.dataset.text = text;
     pill.title = t("sync.state." + state);
     pill.textContent = "";
     var dot = document.createElement("span");
     dot.className = "sync-dot";
     pill.appendChild(dot);
-    pill.appendChild(document.createTextNode(t("sync.state." + state)));
+    pill.appendChild(document.createTextNode(text));
+    if (state === "off") { pill.removeAttribute("role"); pill.removeAttribute("tabindex"); }
+    else { pill.setAttribute("role", "button"); pill.tabIndex = 0; }
+    if (!pill.dataset.wired) {
+      pill.dataset.wired = "1";
+      pill.addEventListener("click", function () { if (pill.dataset.state !== "off") openPendingList(); });
+      pill.addEventListener("keydown", function (e) {
+        if ((e.key === "Enter" || e.key === " ") && pill.dataset.state !== "off") { e.preventDefault(); openPendingList(); }
+      });
+    }
+  }
+
+  // F4: what waits to go up, by name (vault.pending), with Sync now.
+  function openPendingList() {
+    var v = vaultApi();
+    if (!v) return;
+    var list = [];
+    try { list = typeof v.pending === "function" ? v.pending() : []; } catch (e) { list = []; }
+    list.sort(function (a, b) { return a.path < b.path ? -1 : 1; });
+    var old = $("dlg-pending");
+    if (old) old.remove();
+    var dlg = document.createElement("dialog");
+    dlg.id = "dlg-pending";
+    dlg.className = "f-dialog";
+    var h = document.createElement("h3");
+    h.textContent = t("sync.listTitle");
+    dlg.appendChild(h);
+    if (!list.length) {
+      var none = document.createElement("p");
+      none.textContent = t("sync.listNone");
+      dlg.appendChild(none);
+    } else {
+      var ul = document.createElement("ul");
+      ul.className = "pend-list";
+      list.slice(0, 200).forEach(function (it) {
+        var li = document.createElement("li");
+        var nm = document.createElement("span");
+        nm.className = "pend-name";
+        nm.textContent = baseName(it.path);
+        var sub = document.createElement("span");
+        sub.className = "pend-sub";
+        sub.textContent = shortenPath(CORE.parentOf(it.path)) + (it.held ? " \u00b7 " + t("sync.listHeld") : "");
+        li.appendChild(nm);
+        li.appendChild(sub);
+        ul.appendChild(li);
+      });
+      if (list.length > 200) {
+        var more = document.createElement("li");
+        more.className = "pend-sub";
+        more.textContent = tfmt("sync.listMore", { n: list.length - 200 });
+        ul.appendChild(more);
+      }
+      dlg.appendChild(ul);
+    }
+    var row = document.createElement("div");
+    row.className = "dlg-row";
+    if (list.length && typeof v.sync === "function") {
+      var now = document.createElement("button");
+      now.type = "button";
+      now.textContent = t("sync.now");
+      now.addEventListener("click", function () { v.sync("manual").catch(function () {}); dlg.close(); });
+      row.appendChild(now);
+    }
+    var close = document.createElement("button");
+    close.type = "button";
+    close.textContent = t("sync.close");
+    close.addEventListener("click", function () { dlg.close(); });
+    row.appendChild(close);
+    dlg.appendChild(row);
+    dlg.addEventListener("close", function () { dlg.remove(); });
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  }
+
+  // F4: the marks of the rows shown follow the queue without a new
+  // listing (a save, an upload finishing).
+  var marksTimer = null;
+  function repaintMarksSoon() {
+    if (marksTimer) return;
+    marksTimer = setTimeout(function () {
+      marksTimer = null;
+      var d = drv(), ul = $("entries");
+      if (!d || !ul || view === "trash" || searchQuery !== null || typeof d.marks !== "function") return;
+      var sm = d.marks(lastEntries, entryPath);
+      var rows = ul.querySelectorAll(".entry");
+      for (var i = 0; i < rows.length; i++) {
+        var li = rows[i];
+        if (li.classList.contains("cloud")) continue;
+        var old = li.querySelector(".sync-mark"), st = sm[li.dataset.path] || "";
+        if (old && old.classList.contains("sm-" + st)) continue;
+        if (old) old.remove();
+        var mk = st ? d.mark(st) : null;
+        var nm = li.querySelector(".ename .en") || li.querySelector(".ename");
+        if (mk && nm) nm.appendChild(mk);
+      }
+    }, 600);
   }
 
   var vaultUnsub = null;
@@ -4492,6 +4635,7 @@
     if (!v || typeof v.onStatus !== "function") return;
     vaultUnsub = v.onStatus(function (kind, detail) {
       renderSyncPill();
+      repaintMarksSoon();
       if (kind !== "stats" || !detail) return;
       if (detail.conflicts > 0) transientNote(t("sync.conflictKept"));
       if (detail.downloaded > 0 || detail.deleted > 0 || detail.conflicts > 0) {
