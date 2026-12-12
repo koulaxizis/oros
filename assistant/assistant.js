@@ -13910,6 +13910,8 @@
     j.result = String(res && res.c || "").slice(0, 700);
     return res;
   }
+  // GATE-UPD-BG: the shell asks before an update restart whether a job still runs here
+  try { if (GATE && shell()) shell().__orosGateBusy = function () { return gateJobs.some(function (j) { return j.state === "running"; }); }; } catch (e) {}
   function jobsForModel() {
     var now = Date.now();
     return gateJobs.filter(function (j) { return now - j.started < 3600000; }).map(function (j) {
