@@ -973,7 +973,7 @@
           return null;                                 // the cloud did not move: plain local work, or nothing
         }
         var was = odWas[path];
-        if (!cached && !queued && was && was.h === entry.h && isOnDemand(path)) { od[path] = entry; return null; }
+        if (!cached && !queued && was && was.h === entry.h && !fetchedLate[path] && isOnDemand(path)) { od[path] = entry; return null; }
         // The cloud has a version this device has not seen.
         return localState(path, cached, entry).then(function (state) {
           // VD-OD: a Drive file this device never held stays in the
@@ -1350,9 +1350,22 @@
   // Download one on-demand file onto the disk; from then on it is an
   // ordinary synced file of this device.
   var CLOUD_BLOB_MAX = 200 * 1024 * 1024;           // G-S1: read in memory up to this
+  // DRV-OPEN (2026-12-12): opening a file must not wait for a whole
+  // sync. On a computer that mirrors tens of thousands of files a sync
+  // runs for minutes, and one ends only to let the next begin (pending
+  // changes), so a fetch that waited for a gap between syncs showed
+  // "Downloading…" for ever. Now the object is downloaded and written
+  // at once (the download touches no sync state; the write is this
+  // device's own, never queued), and only the bookkeeping (local
+  // manifest, cloud-only list) waits for a gap. Until it runs the path
+  // is in `fetchedLate`: a pull then asks the disk for it instead of
+  // listing it as cloud-only again unseen (VD-ODB), so a sync that
+  // ran meanwhile takes it as "remote" (identical) like any file.
+  var fetchedLate = {};                            // path → entry written, books not yet done
   function fetchOnDemand(path) {
-    return betweenSyncs(function () {
-      var od = odGet(), entry = od[path];
+    return odLoad().then(function () {
+      if (fetchedLate[path]) return path;          // on the disk already, books pending
+      var entry = odGet()[path];
       if (!entry) {
         return FS().stat(path).then(function () { return path; }, function () {
           throw new Error("not in the vault");
@@ -1361,16 +1374,25 @@
       return downloadObject(entry).then(function (plain) {
         return ownWrite(path, new Blob([plain], { type: entry.mime || "application/octet-stream" }));
       }).then(function () {
-        var lm = getLocalManifest();
-        lm.files[path] = entry;
-        setLocalManifest(lm);
-        var od2 = getOnDemand();
-        delete od2[path];
-        setOnDemand(od2);
+        fetchedLate[path] = entry;
+        // No sync running: the books now, as before. Else in the gap.
+        if (!syncInFlight) fetchedBooks(path, entry);
+        else betweenSyncs(function () { fetchedBooks(path, entry); }).catch(function () {});
         emit("fetched", path);
         return path;
       });
     });
+  }
+  // The file on the disk is `entry` (or an edit of it, queued): that
+  // is its base from now on, and it is no longer cloud-only. A newer
+  // cloud version then arrives as an ordinary update (VD-4).
+  function fetchedBooks(path, entry) {
+    if (fetchedLate[path] !== entry) return;
+    delete fetchedLate[path];
+    var lm = getLocalManifest();
+    if (!lm.files[path]) { lm.files[path] = entry; setLocalManifest(lm); }
+    var od2 = getOnDemand();
+    if (od2[path]) { delete od2[path]; setOnDemand(od2); }
   }
 
   // Free space: Drive files under `folder` that are exactly what was
@@ -2093,6 +2115,7 @@
     remoteOnly: function (prefix) {
       var od = odGet(), out = [];
       Object.keys(od).forEach(function (p) {
+        if (fetchedLate[p]) return;                  // DRV-OPEN: on the disk now
         if (!prefix || under(p, prefix)) {
           var e = od[p];
           out.push({ path: p, h: e.h, s: e.s, m: e.m, mime: e.mime });
@@ -2103,14 +2126,14 @@
     // DRV-FB: resolves once the cloud-only list is read (VD-ODB)
     odReady: function () { return odLoad(); },
     isRemoteOnly: function (path) {
-      return Object.prototype.hasOwnProperty.call(odGet(), path);
+      return !fetchedLate[path] && Object.prototype.hasOwnProperty.call(odGet(), path);
     },
     fetch: fetchOnDemand,
     // GATE-FILES (2026-11-13): a cloud-only file's content, hash-checked
     // (VD-H), in memory only: nothing is written to the disk and the
     // file stays on demand. → Promise<bytes>
     peek: function (path) {
-      var entry = odGet()[path];
+      var entry = fetchedLate[path] ? null : odGet()[path];
       if (!entry) return Promise.reject(new Error("not in the cloud only"));
       return downloadObject(entry);
     },
@@ -2123,7 +2146,7 @@
     // project never sits whole in memory twice.
     // → Promise<Blob | null> (null: not a cloud-only file here)
     cloudBlob: function (path) {
-      var entry = odGet()[path];
+      var entry = fetchedLate[path] ? null : odGet()[path];
       if (!entry) return Promise.resolve(null);
       if ((entry.s || 0) <= CLOUD_BLOB_MAX) {
         return downloadObject(entry).then(function (plain) {
