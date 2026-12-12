@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Studio — effect chain processor "studio-fx-chain" (v1.4.0)
+// orOS Studio — effect chain processor "studio-fx-chain" (v1.5.0)
 // Studio's own AudioWorklet processor for a chain of NULL JSFX effects.
 // It speaks the same messages as NULL JSFX's "null-fx-chain"
 // (nullfx/runtime/null-worklet.js, MIT License, driven through
@@ -39,6 +39,12 @@
 //     tells the page, at most every FLUSH blocks, and only for values
 //     that differ from what the page, a key or automation last set.
 //     An instrument with more output pins plays them all, mixed into its pair.
+//   - learnt state (v1.5.0, STUDIO-NULL-PARITY P2, NULL Bible B27): an
+//     effect with @serialize (FX.serialize: Noise Reduction's profile,
+//     Drum Machine's pattern, Room Tone's room) learns from the audio;
+//     after the page or the effect itself moved one of its sliders (not automation) its state goes
+//     to the page with the next report: message "state" { uid, data }.
+//     "getstate" { uid, req } asks for it now (before a save).
 //   - performance (v1.4.0, PERF-1): message "perf" { on } times every
 //     block with Date.now() (the only clock an AudioWorklet has, 1 ms
 //     steps: the average over many blocks is good, the worst block is
@@ -104,7 +110,7 @@
     var s = m.uid != null ? this.find(m.uid) : null;
     switch (m.type) {
       case "chain": this.setChain(m.chain || []); break;
-      case "slider": if (s) this.setSl(s, m.i, +m.v); break;
+      case "slider": if (s) { this.setSl(s, m.i, +m.v); if (s.FX.serialize) s.stAsk = true; } break;     // Learn on or off: the state may change
       case "bypass": if (s) s.bypass = !!m.on; break;
       case "mix": if (s) s.mix = mixOf(m.v); break;
       case "time": if (m.at >= 0) this.sched.addTime(m); else { if (m.playing === false) this.sched.clear(); this.setTime(m); } break;
@@ -112,6 +118,7 @@
       case "midi": if (Array.isArray(m.ev)) this.sched.addMidi(m.ev); break;
       case "midi-clear": this.sched.midi = []; break;
       case "state": if (s) s.fx.setState(m.data); break;
+      case "getstate": if (s && s.FX.serialize) this.post({ type: "state", uid: s.uid, req: m.req, data: s.fx.getState() }); break;
       case "vars":
         if (s && m.vars) (s.FX.pokes || []).forEach(function (k) { var v = m.vars[k]; if (typeof v === "number" && isFinite(v)) s.fx.inst.setVar(k, v); });
         break;
@@ -227,6 +234,14 @@
         (v || (v = {}))[i] = x;
       }
       if (v) this.post({ type: "sliders", uid: s.uid, v: v });
+      if (v && s.FX.serialize) s.stAsk = true;
+    }
+    // learnt state: a report after its sliders moved (the page compares)
+    for (var k = 0; k < this.slots.length; k++) {
+      var t = this.slots[k];
+      if (!t.stAsk) continue;
+      t.stAsk = false;
+      this.post({ type: "state", uid: t.uid, data: t.fx.getState() });
     }
   };
   // An effect with more output pins than two (NULL Drum Machine 3.0: main + Snare, Hats

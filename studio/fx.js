@@ -306,7 +306,7 @@
         processorOptions: { chain: list, auto: auto, midi: extra && extra.midi || null, times: extra && extra.times || null }
       });
       ch.pdc = 0; ch.waiting = {}; ch.req = 0;
-      ch.onpdc = null; ch.onerror = null; ch.onmissing = null; ch.onsliders = null; ch.onperf = null;
+      ch.onpdc = null; ch.onerror = null; ch.onmissing = null; ch.onsliders = null; ch.onstate = null; ch.onperf = null;
       ch.node.port.onmessage = function (e) {
         var m = e.data || {};
         if (m.type === "pdc") { ch.pdc = m.samples; if (ch.onpdc) ch.onpdc(m.samples); }
@@ -314,6 +314,7 @@
         else if (m.type === "error") { if (ch.onerror) ch.onerror(m); }
         else if (m.type === "missing") { if (ch.onmissing) ch.onmissing(m); }
         else if (m.type === "sliders") { if (ch.onsliders) ch.onsliders(m); }
+        else if (m.type === "state") { if (ch.onstate) ch.onstate(m); }
         else if (m.type === "perf") { if (ch.onperf) ch.onperf(m); }
       };
       return ch;
@@ -372,6 +373,7 @@
         try { ch = makeChain(ctx, chainList(items), map, offline ? extra : null); } catch (e) { return null; }
         ch.onerror = function (m) { host.showToast(t("fx.failed", { name: nameOf(m.id) })); };
         if (!offline) ch.onsliders = function (m) { fromAudio(key, m.uid, m.v, ch); };
+        if (!offline) ch.onstate = function (m) { stateFromAudio(key, m.uid, m.data, ch); };
         rec = { chain: ch, ctx: ctx, files: "" };
         if (!offline) { live[key] = rec; perfWire(key, rec); }
       } else {
@@ -413,6 +415,7 @@
         var ch;
         try { ch = makeChain(ctx, chainList(one), []); } catch (e) { return false; }
         ch.onsliders = function (m) { fromAudio(key, m.uid, m.v, ch); };
+        ch.onstate = function (m) { stateFromAudio(key, m.uid, m.data, ch); };
         sendSliders(ch, one);
         ch.node.connect(out);
         pv = { key: key, ctx: ctx, chain: ch, id: x.id, u: x.u, us: one.map(function (y) { return y.u; }), sig: sig, out: out };
@@ -453,6 +456,20 @@
         if (vw) vw.view.setSlider(g[0], g[1]);
         refreshControl(u, g[0]);
       });
+    }
+    // P2 (STUDIO-NULL-PARITY, NULL Bible B27): what an effect with @serialize
+    // learnt from the audio (Noise Reduction's profile, Room Tone's room)
+    // is kept in the item as .st, like an interface's drawn pattern, so it
+    // is saved with the song and goes to REAPER; only a real change is saved
+    function stateFromAudio(key, u, data, from) {
+      var x = chainOf(key).filter(function (y) { return y.u === u; })[0], FX = x && fxMeta(x.id);
+      if (!FX || !FX.serialize || !data || !data.length) return;
+      var st = Array.prototype.slice.call(data).map(function (v) { return typeof v === "number" && isFinite(v) ? v : 0; });
+      if (x.st && JSON.stringify(x.st) === JSON.stringify(st)) return;
+      update(key, u, function (n) { n.st = st; }, host.burst("fxst" + u, { live: true }));
+      var rec = live[key];
+      if (rec && rec.chain !== from) rec.chain.setState(u, st);
+      if (inPreview(key, u) && pv.chain !== from) pv.chain.setState(u, st);
     }
     // a slider moved while playing
     function liveSlider(key, u, i, v) {
