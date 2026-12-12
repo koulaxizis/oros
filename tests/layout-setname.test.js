@@ -35,3 +35,16 @@ test("a part-named PDF takes its title from the folder", () => {
   assert.equal(g.length, 1);
   assert.equal(g[0].name, "Tale One");
 });
+
+// LY-IDS: several documents by their ids on one question (old builds cleared away)
+const CMD = require(path.join(__dirname, "..", "layout/commands.js"));
+test("designs named takes several ids, comma separated, all known", () => {
+  const data = { docs: [{ id: "doc-aaaa1", name: "BODY", pages: [] }, { id: "doc-bbbb2", name: "BODY", pages: [] }, { id: "doc-cccc3", name: "COVER", pages: [] }] };
+  const r = CMD.targets(data, [], null, "named", "doc-aaaa1, doc-cccc3,doc-aaaa1");
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.docs.map((d) => d.id), ["doc-aaaa1", "doc-cccc3"]);
+  const bad = CMD.targets(data, [], null, "named", "doc-aaaa1,doc-zzzz9");
+  assert.equal(bad.ok, false);
+  assert.match(bad.err, /doc-zzzz9/);
+  assert.equal(CMD.targets(data, [], null, "named", "BODY").ok, false, "a shared name is still never both");
+});

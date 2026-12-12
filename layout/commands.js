@@ -287,7 +287,7 @@
     "a set with several documents (a body, a cover, a spread, an e-book) is listed by app_summary layout, ask which one is meant when two could be):\n" +
     OPS.map(function (op) { return op + ": " + SH.GUIDE.layout.ops[op] + (op === "pages" ? " (fields: n, at end|before|after with page, or before n / after n)" : ""); }).join("\n") +
     "\nrename: the document's name becomes `title`" +
-    "\ndelete: (alone) the targeted documents go to the Trash of orOS Files (restorable there); the owner is always asked on the device first, with each document's name, pages and last change, and nothing goes without their Delete; dry_run shows what would go" +
+    "\ndelete: (alone) the targeted documents go to the Trash of orOS Files (restorable there; designs named with several document ids, comma separated, deletes them on one question); the owner is always asked on the device first, with each document's name, pages and last change, and nothing goes without their Delete; dry_run shows what would go" +
     "\nfolder: the document's folder on Layout's home, `to` \"Books/2026\" (a / makes a folder inside, at most 3 levels; \"\" = the top); a set shows in its main document's folder, so move each document of a set (app_summary layout lists folders and sets); edit_in_app designs folder with name works on every document in that folder" +
     "\njoinset: puts the document in the set of one book with another document, `with` its name or id (a body, its cover or spread, its e-book layout; an edition's Book cover, an alternate layout, a Book or the same Publishing title join a set by themselves); documents named \"<book> · <part>\" (or \" - \", \" (\") are one set by themselves; with \"\" the document leaves its set and stands alone (it joins no set by its name or folder)" +
     "\nsetname: the name of the document's set on Layout's home, `name` (\"\" = the book's name again); target every document of the set (app_summary layout lists sets)" +
@@ -1287,6 +1287,18 @@
       // a name two documents share is never taken as both of them
       var byId = docs.filter(function (d) { return d.id === String(name).trim(); });
       if (byId.length) return { ok: true, docs: [{ id: byId[0].id, name: byId[0].name || "" }] };
+      // LY-IDS (Chris 2026-12-12, old builds of the same books to clear away): several
+      // documents by their ids, comma separated, every one of them known
+      var idl = String(name).split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+      if (idl.length > 1 && idl.every(function (x) { return /^doc-[a-z0-9]{4,40}$/.test(x); })) {
+        var seenI = {}, many = [];
+        for (var ii = 0; ii < idl.length && ii < 60; ii++) {
+          var hit = docs.filter(function (d) { return d.id === idl[ii]; })[0];
+          if (!hit) return { ok: false, err: "no document has the id " + JSON.stringify(idl[ii]) };
+          if (!seenI[hit.id]) { seenI[hit.id] = 1; many.push({ id: hit.id, name: hit.name || "" }); }
+        }
+        return { ok: true, docs: many };
+      }
       list = docs.filter(function (d) { return norm(d.name) === q; });
       if (list.length > 1) {
         return { ok: false, err: list.length + " documents are called " + JSON.stringify(String(name).slice(0, 80)) + " (ids " + list.slice(0, 20).map(function (d) { return d.id; }).join(", ") +

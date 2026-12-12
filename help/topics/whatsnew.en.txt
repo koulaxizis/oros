@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.22.00
+- **.otf fonts work everywhere.** A font with PostScript outlines, as many `.otf` files are, is now turned into a TrueType font on your device when you add it, so Layout embeds it in its PDFs like any other (it was refused before, and Settings › Fonts marked it `Atelier only`). A rebuilt PDF also finds such a font in your font folders, and a font named with a maker's prefix, such as "NF-OneLittleFont", is found as "OneLittleFont". Claude can also clear away several old documents at once through orOS Gate: you are asked once, with all their names, and they go to the Trash of Files.
+
 ## Version 10.21.00
 - **Budget warns when a bank stops bringing lines.** When an account connected to its bank has had no new line for 3 days while payments for it were seen elsewhere (shop orders paid with Viva or PayPal, Invoices payments booked to it), a note above the list says so, with how many and how much. If the bank's balance has not moved since that last line, the note says the balance is old, and Budget no longer matches the account to it.
 - **Rules can set the area too.** A rule in `More › Rules` now has an area as well as a category, and Greek and Latin letters that look the same count as the same (a bank may write «ΑΒ» with Latin letters). Claude can read and change your rules through orOS Gate.
