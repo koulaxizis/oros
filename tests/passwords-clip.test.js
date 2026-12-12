@@ -126,3 +126,11 @@ test("PW-CLIP Android: sensitive flag, own clear, never logs the text", () => {
   assert.ok(!/diag\([^;]*text\b[^;]*\);/.test(c.replace(/never the text/, "")), "diag never gets the text");
   assert.equal((br.match(/o\.put\("clip", true\)/g) || []).length, 2, "state and af-state announce it");
 });
+
+test("PW-CLIP2: leaving the app (auto lock) keeps the app's copy until its own timer; Lock by hand clears it", () => {
+  const pm = read("passwords", "pmapp.js");
+  const body = /function lock\(auto\) \{([\s\S]*?)\n  \}/.exec(pm)[1];
+  assert.match(body, /if \(clip\.pending && clip\.app && auto\) \{[^}]*clip\.pending = false;[^}]*\}\s*else if \(clip\.pending\) clearClip\(true\);/);
+  assert.doesNotMatch(body.split("else if")[0], /clipClear/, "an auto lock never sends clip clear");
+  assert.match(pm, /document\.visibilityState === "hidden" && session && prefs\(\)\.lockHide && !picking\) lock\(true\)/);
+});

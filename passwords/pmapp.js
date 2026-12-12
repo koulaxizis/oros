@@ -1173,7 +1173,12 @@
     view = { mode: "list", id: null, query: "", filter: "all", tag: "", kind: "", screen: "list" };
     clearInterval(totpTimer); totpTimer = null;
     closeDialogs();
-    if (clip.pending) clearClip(true);
+    // PW-CLIP2: leaving the app locks it (lockHide); a copy the app holds
+    // stays until its own CLIP_MS timer clears it, else the password was
+    // gone before it could be pasted in the other app. Lock by hand
+    // still clears it at once.
+    if (clip.pending && clip.app && auto) { clearTimeout(clip.timer); clip.timer = null; clip.pending = false; clip.app = false; }
+    else if (clip.pending) clearClip(true);
     if (root) { clear(root); render(); }
     if (was && auto) toast(t("locked.auto"));
   }

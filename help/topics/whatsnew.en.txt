@@ -4,6 +4,7 @@ The newest changes come first. When orOS updates itself, the update notice opens
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
 ## Version 10.24.00
+- **A copied password can be pasted in another app again.** On Android, leaving Passwords locks it, and that also wiped a password you had just copied, so there was nothing to paste in the browser. The copy now stays for its 30 seconds; Lock by hand still clears it at once.
 - **Passwords keeps more than passwords.** New types for Wi-Fi networks (with a QR code guests scan to join), ID cards, passports, driving licences, health cards, bank accounts, membership cards (the barcode shown at the till), software licences, crypto wallets, SSH keys (make a new Ed25519 key) and types of your own. An identity's documents can be split into entries of their own.
 - **A passport or ID card fills itself.** `Read from the document` reads the two or three code lines at the bottom of a passport or on the back of an ID card from a photo, on your device, and fills the name, number and dates that pass their check.
 - **Expiry dates.** `Expiring` above the list shows the cards and documents that expire within 60 days. If you turn it on in Settings (this device only), Calendar and Today remind you too.
