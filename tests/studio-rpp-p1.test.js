@@ -123,6 +123,17 @@ test("P1: the DPF state of a new effect is the native layout (parameters, then F
   assert.equal(m[1].replace(/\s+/g, ""), glue[4].trim(), "the same bytes REAPER wrote for these values");
 });
 
+test("P1: a fresh Glue Comp has the state REAPER 7.86 wrote on Chris's PC (2026-12-12)", () => {
+  // c30-reaper.rpp: CLAP Glue Comp inserted in REAPER 7.86/win64, defaults
+  const real = "X19kcGZfcGFyYW1ldGVyc19iZWdpbl9fAHRocmVzaG9sZAAtMTAAcmF0aW8AMABhdHRhY2sANAByZWxlYXNlADQAbWFrZXVwADAAbWl4ADEwMABzY19ocGYAMABfX2RwZl9wYXJhbWV0ZXJzX2VuZF9fAP4A";
+  const t = RPP(), o = open(t), c = clone(o.cur), keys = c.tracks.find((x) => x.name === "Keys");
+  keys.fx = [slot("glue_comp", {})];
+  const r = R.patch(t, c, o.link, O);
+  const m = /<CLAP "CLAP: Glue Comp \(NULL JSFX\)"[^\n]*\n\s*CFG 4 0 0 ""\r?\n\s*<STATE\r?\n([\s\S]*?)\r?\n\s*>/.exec(r.text.slice(r.text.indexOf("NAME Keys")));
+  assert.ok(m, "CFG 4 0 0 as REAPER writes for a fresh CLAP plugin");
+  assert.equal(m[1].replace(/\s+/g, ""), real);
+});
+
 test("P1: new effects go after the last one Studio knows; foreign plugins keep their places; order is Studio's", () => {
   const t = RPP(), o = open(t), c = clone(o.cur), dr = c.tracks.find((x) => x.name === "Drums");
   assert.deepEqual(dr.fx.map((x) => x.id), ["glue_comp", "reverb"], "ReaEQ is not a NULL effect");
@@ -145,8 +156,8 @@ test("P1: lanes of new effects and new lanes of linked effects become PARMENV", 
   dr.auto = [{ k: C.fxLaneKey(dr.fx[0].u, 1), p: [[1, -10], [2, -20]] }];
   const r = R.patch(t, c, o.link, O);
   assert.deepEqual(r.report, []);
-  assert.ok(r.text.includes("<PARMENV 0:0 -100 100 0 \"Filter / DJ Filter\""));
-  assert.ok(r.text.includes("<PARMENV 0:0 -40 0 -20 \"Threshold / Glue Comp\""));
+  assert.ok(r.text.includes("<PARMENV 0:0 -100 100 0 \"Filter / DJ Filter / filter\"\r\n"), "named as REAPER names a CLAP lane");
+  assert.ok(r.text.includes("<PARMENV 0:0 -40 0 -20 \"Threshold / Glue Comp / threshold\"\r\n"));
   const back = open(r.text).p;
   assert.deepEqual(back.tracks.find((x) => x.name === "Keys").auto[0].p, [[0, 0], [4, -60]]);
   assert.deepEqual(back.tracks.find((x) => x.name === "Drums").auto[0].p, [[1, -10], [2, -20]]);

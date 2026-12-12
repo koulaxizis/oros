@@ -690,7 +690,7 @@
       bytes.push(0xfe, 0);
       var b64 = b64enc(bytes), st = [];
       for (var q = 0; q < b64.length; q += 128) st.push("    " + b64.slice(q, q + 128));
-      body = ["<CLAP " + tok(cl.reaper) + " " + tok(cl.id) + " \"\"", "  CFG 4 480 380 \"\"", "  <STATE"].concat(st, ["  >", ">"]);
+      body = ["<CLAP " + tok(cl.reaper) + " " + tok(cl.id) + " \"\"", "  CFG 4 0 0 \"\"", "  <STATE"].concat(st, ["  >", ">"]);
     }
     return { head: ["BYPASS " + (slot.on === false ? 1 : 0) + " 0 0"], body: body, tail: ["FLOATPOS 0 0 0 0", "FXID " + fxid, "WAK 0 0"] };
   }
@@ -698,7 +698,7 @@
   function parmEnvText(lane, e, pluginName, form) {
     var lo = typeof e.min === "number" ? e.min : 0, hi = typeof e.max === "number" ? e.max : 1;
     var idx = form === "clap" ? e.param + ":" + e.param : String(e.slider - 1);
-    var L = ["<PARMENV " + idx + " " + numTxt(lo) + " " + numTxt(hi) + " " + numTxt((lo + hi) / 2) + " " + tok((e.name || "") + " / " + pluginName),
+    var L = ["<PARMENV " + idx + " " + numTxt(lo) + " " + numTxt(hi) + " " + numTxt((lo + hi) / 2) + " " + tok((e.name || "") + " / " + pluginName + (form === "clap" && e.symbol ? " / " + e.symbol : "")),
       "  ACT " + (lane.on === false ? 0 : 1) + " -1", "  VIS 1 1 1", "  LANEHEIGHT 0 0", "  ARM 0", "  DEFSHAPE 0 -1 -1"];
     (lane.p || []).forEach(function (q) { L.push("  PT " + fmt(q[0]) + " " + fmt(q[1]) + " 0"); });
     L.push(">");
