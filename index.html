@@ -35,7 +35,7 @@
   <link rel="preload" as="script" href="notifications.js?v=10.19.01">
   <link rel="preload" as="script" href="webpush.js?v=10.19.01">
   <!-- /BOOT-P1 -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-VPHyDFuRJXqfe2q0meITZbVd8yUrQwNq1Ba7/dB0LNY=' 'sha256-+9qPJt1EWAevSXmWy1R+cGgj+/zZJRkMrLjVEFZ4aeU='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https: wss: data: blob: http://localhost:* http://127.0.0.1:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https: blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-VPHyDFuRJXqfe2q0meITZbVd8yUrQwNq1Ba7/dB0LNY=' 'sha256-esDToQxSvtWgUesYZyOXQr+uq4VrlmTD/BrlFspl0cE='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https: wss: data: blob: http://localhost:* http://127.0.0.1:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https: blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="orOS — A static operating system in your browser. Mobile-friendly, works offline, no cookies, no tracking.">
   <title>orOS</title>
@@ -323,7 +323,13 @@
         document.visibilityState === "hidden";
       // RS-1: apps the start reopened by itself, untouched since, do not count
       var rsSafe = typeof window.__orosRsSafe === "function" && window.__orosRsSafe();
-      if (run && run.classList.contains("active") && !soloHidden && !rsSafe) return false;   // an app is open
+      // GATE-UPD-BG (Chris 2026-12-12): an update asked for through orOS Gate (oros_update, or
+      // "Update orOS on my computers") goes ahead with apps open while the window is out of
+      // sight (minimised, in the tray), but never while a Gate job still runs there
+      var gateUpd = document.visibilityState === "hidden" && window.__orosUpdAsked > 0 &&
+        Date.now() - window.__orosUpdAsked < 3600000;
+      if (gateUpd) { try { if (typeof window.__orosGateBusy === "function" && window.__orosGateBusy()) return false; } catch (eb) {} }
+      if (run && run.classList.contains("active") && !soloHidden && !rsSafe && !gateUpd) return false;   // an app is open
       var menu = document.getElementById("app-menu");
       if (menu && menu.classList.contains("open")) return false;      // user is in the menu
       if (document.querySelector("dialog[open]")) return false;        // a dialog is open
