@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 55622 of 55671 (99%)
+- Strings: 55686 of 55735 (99%)
 - Help pages: 164 of 164 (100%)
 - Shown in the language list: yes
 
@@ -16,7 +16,7 @@ en and el); translators change them there, not in a pack.
 
 | App | Translated | Strings |
 |---|---|---|
-| assistant | 99% | 3087 / 3088 |
+| assistant | 99% | 3099 / 3100 |
 | atelier | 100% | 1563 / 1563 |
 | aura | 100% | 84 / 84 |
 | automations | 100% | 337 / 337 |
@@ -28,7 +28,7 @@ en and el); translators change them there, not in a pack.
 | bookmarks | 100% | 235 / 235 |
 | breakout | 100% | 56 / 56 |
 | bubble | 100% | 54 / 54 |
-| budget | 100% | 1191 / 1191 |
+| budget | 100% | 1198 / 1198 |
 | calculator | 100% | 170 / 170 |
 | calendar | 100% | 654 / 654 (49 in the code) |
 | capture | 100% | 67 / 67 |
@@ -82,7 +82,7 @@ en and el); translators change them there, not in a pack.
 | jigsaw | 100% | 90 / 90 |
 | kanban | 97% | 391 / 399 |
 | labels | 100% | 88 / 88 |
-| layout | 100% | 2088 / 2088 |
+| layout | 100% | 2106 / 2106 |
 | library | 100% | 330 / 330 |
 | lighthouse | 100% | 215 / 215 |
 | lightsout | 100% | 52 / 52 |
@@ -113,7 +113,7 @@ en and el); translators change them there, not in a pack.
 | oracle | 100% | 38 / 38 |
 | orbit | 100% | 158 / 158 |
 | pad | 100% | 307 / 307 |
-| passwords | 99% | 620 / 624 (14 in the code) |
+| passwords | 99% | 630 / 634 (14 in the code) |
 | pet | 100% | 106 / 106 |
 | petcare | 100% | 390 / 390 |
 | petworld | 100% | 256 / 256 |
@@ -124,7 +124,7 @@ en and el); translators change them there, not in a pack.
 | pong | 100% | 65 / 65 |
 | prompter | 100% | 334 / 334 |
 | pubdomain | 100% | 120 / 120 |
-| publish | 100% | 828 / 828 |
+| publish | 100% | 838 / 838 |
 | qr | 100% | 249 / 249 |
 | quote | 100% | 236 / 236 |
 | radio | 100% | 138 / 138 |
@@ -139,10 +139,10 @@ en and el); translators change them there, not in a pack.
 | rps | 100% | 60 / 60 |
 | scanpdf | 100% | 558 / 558 |
 | scores | 100% | 147 / 147 |
-| settings | 100% | 2244 / 2244 |
+| settings | 100% | 2250 / 2250 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1896 / 1896 |
+| shell | 100% | 1897 / 1897 |
 | shop | 100% | 102 / 102 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
