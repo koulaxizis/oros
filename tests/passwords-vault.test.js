@@ -75,7 +75,8 @@ test("create → seal → unlock → open: round trip; wrong password refused; n
   const sealed = await PV.seal(v.session, v.vault, snap, { now: 2000 });
   let slice = PV.withVault(sliceOf(v.kid, v.vault), v.kid, v.vault, sealed.id, sealed.blob);
   const stored = JSON.stringify(slice);
-  ["Bank of Hellas", "hunter2-SECRET", "9876", "bank.example", pw].forEach((s) => assert.ok(!stored.includes(s), s));
+  // every probe holds a character base64 never has, so ciphertext cannot match it by chance
+  ["Bank of Hellas", "hunter2-SECRET", "PIN 9876", "bank.example", pw].forEach((s) => assert.ok(!stored.includes(s), s));
 
   // A second device: unlock from the stored slice alone.
   const again = PV.normSlice(JSON.parse(stored));
