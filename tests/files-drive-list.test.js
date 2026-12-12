@@ -59,12 +59,13 @@ function loadDrive(od, opts) {
     },
     sync: (why) => { log.synced.push(why); return Promise.resolve(); }
   };
+  if (vault && opts.extra) Object.assign(vault, opts.extra);
   const win = {
     localStorage: { getItem: () => "en", removeItem: () => {} },
     addEventListener: () => {}
   };
   win.window = win; win.parent = win;
-  const sb = { window: win, localStorage: win.localStorage, document: {}, Promise, setTimeout, clearTimeout };
+  const sb = { window: win, localStorage: win.localStorage, document: {}, Promise, setTimeout, clearTimeout, AbortController };
   vm.createContext(sb);
   vm.runInContext(DRIVE, sb);
   const d = win.OrosFilesDrive;
@@ -174,4 +175,73 @@ test("German has every new Drive string", () => {
   for (const k of ["fetchingN", "tooMany", "cloudNote", "cloudOne", "state.cloud", "keep", "free"]) {
     assert.match(de, new RegExp('"' + k.replace(".", "\\.") + '":'), k);
   }
+});
+
+// F4 SYNC-MARKS: per-row states from the vault, conflict copies, no
+// marks with sync off.
+test("marks come from the vault, conflict copies get their own, none without sync", () => {
+  const P = "/internal/Drive/ckDesktop/Desktop";
+  const rows = [
+    { name: "a.txt" }, { name: "b.txt" }, { name: "c (conflict 20261212-101500).txt" },
+    { name: "cloud.txt", cloud: true }, { name: "Sub", dir: true }
+  ];
+  const asked = [];
+  const extra = {
+    status: () => ({ usable: true }),
+    marks: (paths) => { asked.push(...paths); return { [P + "/a.txt"]: "synced", [P + "/b.txt"]: "up", [P + "/Sub"]: "held" }; }
+  };
+  const { d } = loadDrive(OD, { extra });
+  const m = d.marks(rows, (e) => P + "/" + e.name);
+  assert.equal(m[P + "/a.txt"], "synced");
+  assert.equal(m[P + "/b.txt"], "up");
+  assert.equal(m[P + "/Sub"], "held");
+  assert.equal(m[P + "/c (conflict 20261212-101500).txt"], "conflict");
+  assert.ok(!asked.includes(P + "/cloud.txt"), "cloud rows are not asked about");
+  const off = loadDrive(OD, { extra: Object.assign({}, extra, { status: () => ({ usable: false }) }) }).d;
+  assert.equal(Object.keys(off.marks(rows, (e) => P + "/" + e.name)).length, 0);
+});
+
+test("a failed download names its reason", () => {
+  const sb = { navigator: { onLine: true } };
+  vm.createContext(sb);
+  vm.runInContext(fnSource(DRIVE, "reasonOf") + "; this.f = reasonOf;", sb);
+  assert.equal(sb.f(new Error("missing vault object")), "dl.e.missing");
+  assert.equal(sb.f(new Error("not in the vault")), "dl.e.missing");
+  assert.equal(sb.f(Object.assign(new Error("x"), { name: "QuotaExceededError" })), "dl.e.space");
+  assert.equal(sb.f(new Error("hash mismatch")), "dl.e.check");
+  assert.equal(sb.f(new TypeError("Failed to fetch")), "dl.e.offline");
+  assert.equal(sb.f(new Error("weird")), "dl.e.other");
+  sb.navigator.onLine = false;
+  assert.equal(sb.f(new Error("weird")), "dl.e.offline");
+});
+
+test("a download passes progress and a Cancel signal to the vault", async () => {
+  let opts = null;
+  const extra = { fetch: (p, o) => { opts = o; return Promise.resolve(p); } };
+  const { d } = loadDrive(OD, { extra });
+  assert.equal(await d.ensureLocal(["/internal/Drive/ckDesktop/Videos/v.mp4"]), true);
+  assert.equal(typeof opts.onProgress, "function");
+  assert.ok(opts.signal && typeof opts.signal.aborted === "boolean");
+});
+
+test("the row menu offers Keep and Leave only in the cloud inside a device folder", async () => {
+  const kept = new Set();
+  const evicted = [];
+  const extra = {
+    isKeptOffline: (p) => kept.has(p),
+    isKeptOfflineAll: () => false,
+    setKeptOffline: (p, on) => { if (on) kept.add(p); else kept.delete(p); return true; },
+    isRemoteOnly: () => false,
+    evict: (p) => { evicted.push(p); return Promise.resolve(1); }
+  };
+  const { d } = loadDrive(OD, { extra });
+  const P = "/internal/Drive/ckDesktop/Desktop/x.txt";
+  let items = d.menuItems(P);
+  assert.deepEqual([...items.map((i) => i.label)], ["Keep on this device", "Leave only in the cloud"]);
+  await items[0].run();
+  assert.ok(kept.has(P));
+  items = d.menuItems(P);
+  assert.deepEqual([...items.map((i) => i.label)], ["Stop keeping on this device"], "a kept file is not freed");
+  assert.equal(d.menuItems("/internal/Drive/ckDesktop").length, 0, "not on the device folder itself");
+  assert.equal(d.menuItems("/internal/Documents/x").length, 0, "not outside Drive");
 });

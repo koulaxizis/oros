@@ -2090,8 +2090,6 @@
     // Manual triggers
     sync: sync,
     isQueued: queueHas,
-    // F4 SYNC-MARKS: what waits to go up → [{ path, at, held }] (held =
-    // a big file left until it stops changing, VD-SETTLE).
     // F4 SYNC-MARKS: one state per path, read once for a whole list:
     // "up" (waits to go up), "held" (big file, VD-SETTLE), "synced"
     // (as last synced), "" (not in the vault's books). A folder is
@@ -2106,6 +2104,8 @@
       });
       return out;
     },
+    // F4 SYNC-MARKS: what waits to go up → [{ path, at, held }] (held =
+    // a big file left until it stops changing, VD-SETTLE).
     pending: function () {
       var m = getQueueMap();
       return Object.keys(m).map(function (p) { return { path: p, at: +m[p] || 0, held: !!heldSince[p] }; });
