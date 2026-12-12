@@ -178,7 +178,7 @@ test("the wiring: Layout takes the rebuild and a page, the report goes back to t
   assert.match(read("fileopen.js"), /hand: function \(file\) \{\n\s+return file && typeof file\.size === "number" \? hold\(ownFile\(file\)\) : "";/);
   const as = read("assistant/assistant.js");
   assert.match(as, /p\.__orosOpenAt\("layout", \{ rebuild: \{ pdf: pdf, src: src, folder: ui\.folder \|\| "", thread: ui\.thread === 1 \? 1 : 0, key: ui\.key, chat: c\.id \} \}\)/);
-  assert.match(ly, /LY\.io\.rebuild\(pdf, files\.concat\(r\[2\]\), \{ chat: chat, thread: rq\.thread === 1 \}\)/);
+  assert.match(ly, /LY\.io\.rebuild\(pdf, files\.concat\(r\[2\]\), \{ chat: chat, thread: rq\.thread === 1, name: nm \}\)/);
   assert.match(as, /r\.content = "Layout rebuilt the PDF on the device as a new document, now open in Layout\. Report: " \+ JSON\.stringify\(ui\.rep\);/);
   assert.match(as, /if \(sla\) p\.__orosOpenAt\("layout", \{ rebuild: \{ sla: sla, pdf: pdf, src: src, folder: ui\.folder \|\| "", key: ui\.key, chat: c\.id \} \}\);/);
   assert.match(ly, /return LY\.io\.openSla\(sla, files\.concat\(r\[2\]\)\.filter\(LY\.io\.isPicture\), pdf \|\| null\)\.then\(function \(rep\) \{ back\(rep \|\| \{ failed: 1 \}\); \}\);/);
