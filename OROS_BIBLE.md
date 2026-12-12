@@ -15748,3 +15748,10 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Schema:** none. No new key.
 - **Files:** `vault.js`, `files/files.js`, `files/drive.js`, `tests/files-drive-list.test.js` (new), `tests/vault-ondemand.test.js`, What's new EN/EL, `shell.js`, Bible Part II.
 - **Verified:** full `node --test tests/*.test.js` (the new fetch test fails on the old `vault.js`); Playwright real shell (LANG=C.UTF-8) desktop EN and 390px EL with a stubbed vault whose cloud-only list arrives late: Files › Drive opens the orOS Drive place and ckDesktop lists Desktop, Documents, Downloads, Music, Pictures, Videos (before the fix: the plain view with Desktop and Documents only). Not tested: Chris's PC with the real 125k-file mirror, a real phone, Safari.
+
+### 2026-12-12 — orOS 10.23.04 — Layout: rebuilt covers keep the PDF's order, clips and wraps (LY-ORDER, LY-CLIP, LY-WRAP, #1473)
+- **Why:** Chris 2026-12-12 on 10.23.02: one rebuilt cover still missed its title (drawn between two pictures), another (stitched from page pieces) showed whole pictures misplaced and 17 overset frames («Τι χάλι είναι αυτό;;»).
+- **Changes:** `layout/rebuild.js`: LY-ORDER (a clear ink-cropped layer per picture for the drawings after it, PDF order z 1000 + place; replaces LY-FRONT's z 2000 front layer), LY-CLIP (`paints()` follows clip paths, form and group boxes; clipped pictures cropped or dropped, slug and clipped-away text dropped), form matrices (Float32Array) applied also in `layout/pdfin.js`, LY-WRAP (wrap only when text is within max(18 pt, 3 body sizes)). Decisions in Part IX.
+- **Schema:** none.
+- **Files:** `layout/rebuild.js`, `layout/pdfin.js`, `tests/layout-front.test.js`, What's new EN/EL, `shell.js`, Bible Part IX.
+- **Verified:** full `node --test tests/*.test.js`; Playwright real shell on two real cover PDFs (private): title visible as in the original; stitched cover 0 overset (was 17), pictures in place. Not tested: real phone, Safari, Dropbox.
