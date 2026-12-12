@@ -156,6 +156,41 @@
     return normSnap({ d: d, e: snap.e, v: 1 });
   }
 
+  // ---------- 1b. Trash (PW-K7) ----------
+  // A deleted entry first goes to the trash: it stays in e[] with x.del =
+  // the time (the `x` room older builds keep untouched) and m = that time,
+  // so it travels and merges like any edit (an edit after it wins, as with
+  // tombs). After TRASH_DAYS it becomes a tomb (remove). live() is what
+  // every list, fill, export and reminder uses.
+  var TRASH_DAYS = 30, DAY_MS = 86400000;
+  function trashedAt(e) { return e && e.x && okTime(e.x.del) ? e.x.del : 0; }
+  function live(list) { return (list || []).filter(function (e) { return !trashedAt(e); }); }
+  function trashed(list) {
+    return (list || []).filter(trashedAt).sort(function (a, b) { return trashedAt(b) - trashedAt(a) || (a.id < b.id ? -1 : 1); });
+  }
+  function moveToTrash(snap, id, now) {
+    var cur = snap.e.filter(function (x) { return x.id === id; })[0];
+    if (!cur || trashedAt(cur)) return snap;
+    var t = Math.max(now || Date.now(), cur.m + 1);
+    var e = JSON.parse(JSON.stringify(cur)), x = e.x || {};
+    x.del = t; e.x = x; e.m = t;
+    return upsert(snap, e);
+  }
+  function restore(snap, id, now) {
+    var cur = snap.e.filter(function (x) { return x.id === id; })[0];
+    if (!cur || !trashedAt(cur)) return snap;
+    var e = JSON.parse(JSON.stringify(cur));
+    delete e.x.del;
+    if (!Object.keys(e.x).length) delete e.x;
+    e.m = Math.max(now || Date.now(), cur.m + 1);
+    return upsert(snap, e);
+  }
+  // The ids whose time in the trash is over (to remove for good).
+  function trashDue(snap, now) {
+    var limit = (now || Date.now()) - TRASH_DAYS * DAY_MS;
+    return trashed(snap.e).filter(function (e) { return trashedAt(e) <= limit; }).map(function (e) { return e.id; });
+  }
+
   // A changed password goes to the history (newest first, ≤ 5).
   function withHistory(prev, next, now) {
     if (!prev || !prev.pw || prev.pw === next.pw) return next.hist || (prev && prev.hist) || [];
@@ -327,7 +362,7 @@
       (Array.isArray(it.passwordHistory) ? it.passwordHistory : []).forEach(function (h) {
         if (h && h.password) e.hist.push({ pw: str(h.password, LIM.pw), t: msOf(h.lastUsedDate) || e.m });
       });
-      var K = kinds(), hint = it.type === 3 ? "card" : it.type === 4 ? "identity" : it.type === 2 ? "note" : "";
+      var K = kinds(), hint = it.type === 3 ? "card" : it.type === 4 ? "identity" : it.type === 2 ? "note" : it.type === 5 ? "ssh" : "";
       var list = K && hint ? K.fromLabels(e, hint, function () { return newId(); }) : [e];
       list.forEach(function (x) {
         var n = normEntry(x, now);
@@ -461,7 +496,7 @@
           type: typed.type, reprompt: 0, name: e.title || "-", notes: e.notes || null, favorite: !!e.fav,
           fields: typed.fields, collectionIds: null, revisionDate: iso(e.m), creationDate: iso(e.c), passwordHistory: null
         };
-        ["card", "identity", "secureNote"].forEach(function (k) { if (typed[k]) it[k] = typed[k]; });
+        ["card", "identity", "secureNote", "sshKey"].forEach(function (k) { if (typed[k]) it[k] = typed[k]; });
         return it;
       }
       return {
@@ -524,13 +559,14 @@
   }
 
   var PmCore = {
-    version: "2.0.0", LIM: LIM,
+    version: "2.1.0", LIM: LIM, TRASH_DAYS: TRASH_DAYS,
     newId: newId, normEntry: normEntry, canon: canon, emptySnap: emptySnap, normSnap: normSnap,
     mergeSnap: mergeSnap, upsert: upsert, remove: remove, withHistory: withHistory, blankEntry: blankEntry,
     base32Decode: base32Decode, base32Encode: base32Encode, parseOtp: parseOtp, hotp: hotp, totp: totp,
     fromBitwarden: fromBitwarden, parseCsv: parseCsv, fromCsv: fromCsv, dedupe: dedupe, toBitwarden: toBitwarden,
     fold: fold, matches: matches, allTags: allTags, sortEntries: sortEntries, reused: reused,
-    hostOf: hostOf, safeUrl: safeUrl, normTags: normTags
+    hostOf: hostOf, safeUrl: safeUrl, normTags: normTags,
+    trashedAt: trashedAt, live: live, trashed: trashed, moveToTrash: moveToTrash, restore: restore, trashDue: trashDue
   };
   if (NODE) module.exports = PmCore;
   else root.PmCore = PmCore;

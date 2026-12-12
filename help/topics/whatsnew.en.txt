@@ -3,6 +3,16 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.24.00
+- **A copied password can be pasted in another app again.** On Android, leaving Passwords locks it, and that also wiped a password you had just copied, so there was nothing to paste in the browser. The copy now stays for its 30 seconds; Lock by hand still clears it at once.
+- **Passwords keeps more than passwords.** New types for Wi-Fi networks (with a QR code guests scan to join), ID cards, passports, driving licences, health cards, bank accounts, membership cards (the barcode shown at the till), software licences, crypto wallets, SSH keys (make a new Ed25519 key) and types of your own. An identity's documents can be split into entries of their own.
+- **A passport or ID card fills itself.** `Read from the document` reads the two or three code lines at the bottom of a passport or on the back of an ID card from a photo, on your device, and fills the name, number and dates that pass their check.
+- **Expiry dates.** `Expiring` above the list shows the cards and documents that expire within 60 days. If you turn it on in Settings (this device only), Calendar and Today remind you too.
+- **Photos of cards and documents.** Keep up to 6 photos with an entry (front, back). Each is encrypted on your device with its own key and travels with your files.
+- **Read a card by NFC on Android.** In the orOS app and orOS Passwords, hold a contactless card to the phone: the number and expiry are filled in. Nothing is paid and the security code is never read.
+- **Trash.** A deleted entry waits 30 days in the Trash (⋯ menu), on every device, before it is removed for good.
+- **Security check.** One screen (⋯ menu) shows reused and weak passwords, websites without https, expiring documents and, if you turn on the breach check, passwords found in data breaches (Have I Been Pwned; your passwords never leave the device).
+
 ## Version 10.23.04
 - **Rebuilt covers look like the PDF.** When Layout rebuilds a print PDF, lettering drawn between two pictures stays in its place in the stack, pictures that the PDF shows only in part (a cover put together from page pieces) are cropped the same way, and text the PDF hides stays out. A logo far from the text no longer pushes the text out of its frame.
 
