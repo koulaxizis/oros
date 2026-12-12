@@ -199,7 +199,7 @@
   // ---------- 4. The document ----------
   // src: { w, h, bleed, pages: [{ spans, imgs: [{ x, y, w, h, rot, vis:
   //   [x, y, w, h] | null (the ink of a transparent picture), a, iw, ih,
-  //   nm, original }], bg: { a, iw, ih } | null }] }
+  //   nm, original }], bg: { a, iw, ih } | null, fg: { a, iw, ih } | null (LY-FRONT) }] }
   // opts: { now, name, lang: "el" | "en", words: { word: 1 } (spelt as
   //   in the originals: a hyphen at a line end is dropped when the word
   //   without it is one of them or appears elsewhere in the PDF),
@@ -354,7 +354,9 @@
       imgs.forEach(function (im) {
         var v = vbox(im);
         var beside = lines.filter(function (l) { return l.y - l.size * 0.8 < v.y + v.h && l.y > v.y && (l.x0 >= im.x + im.w || l.x1 <= im.x); });
-        if (beside.length) im.wrapGap = minOf(beside, function (l) { return l.x0 >= im.x + im.w ? l.x0 - (im.x + im.w) : im.x - l.x1; });
+        // LY-WRAP (a cover's logo set its wrap to the text 500 pt away and
+        // pushed every line out of its frame): only text close beside it
+        if (beside.length) { var gap = minOf(beside, function (l) { return l.x0 >= im.x + im.w ? l.x0 - (im.x + im.w) : im.x - l.x1; }); if (gap <= Math.max(18, meas.body * 3)) im.wrapGap = gap; }
       });
       // frames: a line joins the open frame right above it that it
       // overlaps across (so a caption beside the text gets its own
@@ -519,8 +521,18 @@
         // shapes (InDesign's outlines) → the report offers OCR (LY-PORT-O)
         if (!(P.spans || []).some(function (sp) { return sp.t && sp.t.trim(); })) report.drawn.push({ page: pi + 1, id: bgIt.id });
       }
+      // LY-ORDER: pictures and the clear layers of drawings between them in
+      // the PDF's order (1000 + their place), over the page picture, under the text
+      var order = imgs.map(function (im, k) { return { at: im.at != null ? im.at : k, k: k }; })
+        .concat((P.layers || []).map(function (L, j) { return { at: L.at + 0.5, L: L, j: j }; }))
+        .sort(function (a, b) { return a.at - b.at; });
+      var zOf = {};
+      order.forEach(function (o, r) {
+        if (o.L) items.push({ id: M.newId("it"), m: now, t: "img", pg: page.id, x: o.L.x, y: o.L.y, w: o.L.w, h: o.L.h, a: o.L.a, iw: o.L.iw, ih: o.L.ih, fit: "fill", lock: 1, sw: 0, z: 1000 + r, nm: "PDF " + (pi + 1) + " drawing " + (o.j + 1) });
+        else zOf[o.k] = 1000 + r;
+      });
       imgs.forEach(function (im, k) {
-        var it = { id: M.newId("it"), m: now, t: "img", pg: page.id, x: r3(im.x), y: r3(im.y), w: r3(im.w), h: r3(im.h), a: im.a, nm: im.nm || "", iw: im.iw, ih: im.ih, fit: "fill", sw: 0, z: 1000 + k };
+        var it = { id: M.newId("it"), m: now, t: "img", pg: page.id, x: r3(im.x), y: r3(im.y), w: r3(im.w), h: r3(im.h), a: im.a, nm: im.nm || "", iw: im.iw, ih: im.ih, fit: "fill", sw: 0, z: zOf[k] };
         if (im.rot) it.rot = r3(im.rot);
         if (im.wrapGap !== null) { it.wrap = "box"; it.wo = r3(im.wrapGap); }
         items.push(it);
@@ -715,6 +727,8 @@
     }).then(null, function () { return null; });
   }
   function canvas(w, h) { var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+  // any pixel not fully transparent (a clear layer with something on it)
+  function inked(d) { for (var i = 3; i < d.length; i += 16) if (d[i] > 8) return true; return false; }
   function toBlob(cv, type, q) { return new Promise(function (res) { cv.toBlob(res, type, q); }); }
   function decode(file) {
     return new Promise(function (res, rej) {
@@ -814,39 +828,80 @@
   }
 
   // the page drawn at scale k (filter: which operators) → { ctx, data, w, h }
-  function draw(page, k, filter) {
+  function draw(page, k, filter, clear) {
     var vp = page.getViewport({ scale: k }), c = canvas(vp.width, vp.height), x = c.getContext("2d", { willReadFrequently: true });
-    var o = { canvasContext: x, viewport: vp, background: "#ffffff" };
+    var o = { canvasContext: x, viewport: vp, background: clear ? "rgba(0,0,0,0)" : "#ffffff" };
     if (filter) o.operationsFilter = filter;
     return page.render(o).promise.then(function () { return { ctx: x, data: x.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height }; });
   }
   // Every image the page paints, with its matrix (as pdfin.js), and
   // whether a soft mask, a blend mode or a mask group shapes it.
-  function paints(lib, ops) {
-    var O = lib.OPS, st = { m: [1, 0, 0, 1, 0, 0], sm: false, bm: false }, stack = [], groups = [], inMask = 0, res = [];
-    function push() { stack.push({ m: st.m, sm: st.sm, bm: st.bm }); }
+  // LY-CLIP (Chris 2026-12-12, a cover put together from page pieces came
+  // out with whole pictures where the PDF shows only a strip of them): the
+  // clip each one is painted under, from clip paths, form and group boxes,
+  // as a box in the viewport's points (vt = its transform; rect = the clip
+  // is exactly that box). res.texts holds the clip of every text operator.
+  function paints(lib, ops, vt) {
+    var O = lib.OPS, st = { m: [1, 0, 0, 1, 0, 0], sm: false, bm: false, cl: null }, stack = [], groups = [], inMask = 0, res = [], texts = [], pend = false;
+    var TX = {}; [O.showText, O.showSpacedText, O.nextLineShowText, O.nextLineSetSpacingShowText].forEach(function (o) { TX[o] = 1; });
+    function push() { stack.push({ m: st.m, sm: st.sm, bm: st.bm, cl: st.cl }); }
     function pop() { var p = stack.pop(); if (p) st = p; }
+    function set(k, v) { var n = { m: st.m, sm: st.sm, bm: st.bm, cl: st.cl }; n[k] = v; st = n; }
+    function clipBy(m, b, rect) {
+      if (!vt || !b || b.length < 4 || !b.every(isFinite)) return;
+      var t = PI.mulM(vt, m), xs = [], ys = [];
+      [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].forEach(function (q) { xs.push(t[0] * q[0] + t[2] * q[1] + t[4]); ys.push(t[1] * q[0] + t[3] * q[1] + t[5]); });
+      var straight = (Math.abs(t[1]) < 1e-6 && Math.abs(t[2]) < 1e-6) || (Math.abs(t[0]) < 1e-6 && Math.abs(t[3]) < 1e-6);
+      var c = { x0: Math.min.apply(null, xs), y0: Math.min.apply(null, ys), x1: Math.max.apply(null, xs), y1: Math.max.apply(null, ys), rect: !!rect && straight };
+      var o = st.cl;
+      if (o) c = { x0: Math.max(o.x0, c.x0), y0: Math.max(o.y0, c.y0), x1: Math.min(o.x1, c.x1), y1: Math.min(o.y1, c.y1), rect: o.rect && c.rect };
+      set("cl", c);
+    }
+    // a path that is one rectangle: move, three lines, close (PDF.js 5 path data)
+    function isRect(a) {
+      var d = a && a[1] && a[1][0];
+      if (!d || d.length !== 13) return false;
+      return d[0] === 0 && d[3] === 1 && d[6] === 1 && d[9] === 1 && d[12] === 4 &&
+        ((d[1] === d[10] && d[4] === d[7] && d[2] === d[5] && d[8] === d[11]) || (d[1] === d[4] && d[7] === d[10] && d[2] === d[11] && d[5] === d[8]));
+    }
     for (var i = 0; i < ops.fnArray.length && res.length < 200; i++) {
       var fn = ops.fnArray[i], a = ops.argsArray[i];
       if (fn === O.save) push();
       else if (fn === O.restore) pop();
-      else if (fn === O.transform && a) st = { m: PI.mulM(st.m, a), sm: st.sm, bm: st.bm };
-      else if (fn === O.paintFormXObjectBegin) { push(); if (a && Array.isArray(a[0]) && a[0].length === 6) st = { m: PI.mulM(st.m, a[0]), sm: st.sm, bm: st.bm }; }
+      else if (fn === O.transform && a) set("m", PI.mulM(st.m, a));
+      else if (fn === O.paintFormXObjectBegin) {
+        push();
+        if (a && a[0] && a[0].length === 6) set("m", PI.mulM(st.m, a[0]));
+        if (a && a[1] && a[1].length === 4) clipBy(st.m, Array.from(a[1]), true);
+      }
       else if (fn === O.paintFormXObjectEnd) pop();
-      else if (fn === O.beginGroup) { var mk = !!(a && a[0] && a[0].smask); groups.push(mk); if (mk) inMask++; }
-      else if (fn === O.endGroup) { if (groups.pop()) inMask--; }
+      else if (fn === O.beginGroup) {
+        var g = a && a[0], mk = !!(g && g.smask);
+        groups.push({ mk: mk, cl: st.cl }); if (mk) inMask++;
+        if (g && g.bbox && g.bbox.length === 4) clipBy(g.matrix && g.matrix.length === 6 ? PI.mulM(st.m, Array.from(g.matrix)) : st.m, Array.from(g.bbox), true);
+      }
+      else if (fn === O.endGroup) { var gp = groups.pop(); if (gp) { if (gp.mk) inMask--; set("cl", gp.cl); } }
+      else if (fn === O.clip || fn === O.eoClip) pend = true;
+      else if (fn === O.constructPath) { if (pend && a && a[2] && a[2].length === 4) clipBy(st.m, Array.from(a[2]), isRect(a)); pend = false; }
       else if (fn === O.setGState && a && Array.isArray(a[0])) {
         a[0].forEach(function (kv) {
           // (PDF.js turns a soft mask off again right before the image it
           // masks: only the end of the graphics state ends it here)
-          if (kv[0] === "SMask" && kv[1]) st = { m: st.m, sm: true, bm: st.bm };
-          else if (kv[0] === "BM") st = { m: st.m, sm: st.sm, bm: !!kv[1] && kv[1] !== "source-over" };
-          else if ((kv[0] === "ca" || kv[0] === "CA") && kv[1] < 1) st = { m: st.m, sm: st.sm, bm: true };
+          if (kv[0] === "SMask" && kv[1]) set("sm", true);
+          else if (kv[0] === "BM") set("bm", !!kv[1] && kv[1] !== "source-over");
+          else if ((kv[0] === "ca" || kv[0] === "CA") && kv[1] < 1) set("bm", true);
         });
       }
-      else if (fn === O.paintImageXObject && a && typeof a[0] === "string") res.push({ i: i, id: a[0], m: st.m, masked: !!(inMask || st.sm || st.bm) });
-      else if (fn === O.paintInlineImageXObject && a && a[0]) res.push({ i: i, img: a[0], m: st.m, masked: !!(inMask || st.sm || st.bm) });
+      else if (fn === O.paintImageXObject && a && typeof a[0] === "string") res.push({ i: i, id: a[0], m: st.m, masked: !!(inMask || st.sm || st.bm), clip: st.cl });
+      else if (fn === O.paintInlineImageXObject && a && a[0]) res.push({ i: i, img: a[0], m: st.m, masked: !!(inMask || st.sm || st.bm), clip: st.cl });
+      else if (TX[fn]) {
+        // its letters, to find the text pieces it drew (LY-CLIP)
+        var gl = a && (fn === O.showText || fn === O.showSpacedText ? a[0] : a[a.length - 1]), str = "";
+        if (Array.isArray(gl)) gl.forEach(function (g) { if (g && typeof g.unicode === "string") str += g.unicode; });
+        texts.push({ cl: st.cl, s: str.replace(/\s+/g, "") });
+      }
     }
+    res.texts = texts;
     return res;
   }
   // the colour of a piece of text: the pixels its letters changed the
@@ -911,7 +966,10 @@
       lib.GlobalWorkerOptions.workerSrc = "../vendor/pdfjs/pdf.worker.min.js";
       return lib.getDocument({ data: bytes, isEvalSupported: false, enableXfa: false, disableAutoFetch: true, disableStream: true, stopAtErrors: false }).promise.then(function (pdf) {
         var n = Math.min(pdf.numPages, MAX_PAGES), pages = [], chain = Promise.resolve(), W = 0, H = 0, bleed = 0;
-        var TEXT_OPS = {};
+        var TEXT_OPS = {}, PAINT_OPS = {};
+        ["stroke", "closeStroke", "fill", "eoFill", "fillStroke", "eoFillStroke", "closeFillStroke", "closeEOFillStroke", "shadingFill", "paintXObject",
+         "paintImageMaskXObject", "paintImageMaskXObjectGroup", "paintImageXObject", "paintInlineImageXObject", "paintInlineImageXObjectGroup",
+         "paintImageXObjectRepeat", "paintImageMaskXObjectRepeat", "paintSolidColorImageMask", "rawFillPath"].forEach(function (nm) { if (lib.OPS[nm] != null) PAINT_OPS[lib.OPS[nm]] = 1; });
         [lib.OPS.showText, lib.OPS.showSpacedText, lib.OPS.nextLineShowText, lib.OPS.nextLineSetSpacingShowText].forEach(function (o) { TEXT_OPS[o] = 1; });
         for (var k = 1; k <= n; k++) (function (k) {
           chain = chain.then(function () {
@@ -928,8 +986,21 @@
             if (k === 1) { W = trim.w; H = trim.h; bleed = bleedPt; }
             var sc = Math.min(150 / 72, 3500 / Math.max(vp1.width, vp1.height)), vp = page.getViewport({ scale: sc });
             var cw = Math.max(1, Math.round(vp.width)), ch = Math.max(1, Math.round(vp.height));
-            var text, ops, pics = [], out = {}, full, under, bare;
-            var noText = function (i) { return !TEXT_OPS[ops.fnArray[i]]; }, bgOnly = function (i) { return !TEXT_OPS[ops.fnArray[i]] && !out[i]; };
+            var text, ops, pics = [], out = {}, full, under, bare, clipsOfText = [];
+            var noText = function (i) { return !TEXT_OPS[ops.fnArray[i]]; };
+            // LY-FRONT (Chris 2026-12-12, a cover's title drawn as outlines over
+            // its painting was hidden by it), LY-ORDER (the same day: a title
+            // drawn between two pictures still went behind them): the drawings
+            // keep the PDF's order. What comes before the first picture is the
+            // page picture behind everything; what comes after each picture is
+            // a clear layer right above it (and under the next picture)
+            var picAt = [], paintAt = function (i) {
+              var fn = ops.fnArray[i];
+              if (fn === lib.OPS.constructPath) { var a = ops.argsArray[i]; return !(a && a[0] === lib.OPS.endPath); }
+              return !!PAINT_OPS[fn];
+            };
+            var between = function (lo, hi) { return function (i) { return !TEXT_OPS[ops.fnArray[i]] && !out[i] && (!paintAt(i) || (i > lo && i < hi)); }; };
+            var bgOnly = function (i) { return between(-1, picAt.length ? picAt[0] : Infinity)(i); };
             return Promise.all([page.getTextContent(), page.getOperatorList()]).then(function (r) {
               text = r[0]; ops = r[1];
               return draw(page, sc, null);
@@ -938,7 +1009,8 @@
               ops = PI.drawnOps(page, ops);
               // pictures drawn as they are: their own frames; masked or
               // blended ones stay in the page's picture, where they look right
-              pics = paints(lib, ops).map(function (p) {
+              var found = paints(lib, ops, vp1.transform);
+              pics = found.map(function (p) {
                 if (p.masked) return null;
                 var pl = PI.placement(PI.mulM(vp1.transform, p.m));
                 if (pl.w < 6 || pl.h < 6) return null;
@@ -946,13 +1018,71 @@
                 if (pl.x > bl.x + bl.w || pl.x + pl.w < bl.x || pl.y > bl.y + bl.h || pl.y + pl.h < bl.y) return null;
                 var cv = PI.imageCanvas(p.img || PI.getObj(page, p.id));
                 if (!cv) return null;
+                // LY-CLIP: only the part the PDF shows. Clipped away: nothing
+                // to place (the page picture draws it clipped, as it was); cut
+                // by a straight box: that part, cut from the picture; by any
+                // other shape, or turned: it stays in the page picture
+                var c = p.clip;
+                if (c) {
+                  var vx0 = Math.max(pl.x, c.x0), vy0 = Math.max(pl.y, c.y0), vx1 = Math.min(pl.x + pl.w, c.x1), vy1 = Math.min(pl.y + pl.h, c.y1);
+                  if (vx1 - vx0 < 1 || vy1 - vy0 < 1) return null;
+                  if (vx0 - pl.x > 0.5 || vy0 - pl.y > 0.5 || pl.x + pl.w - vx1 > 0.5 || pl.y + pl.h - vy1 > 0.5) {
+                    var t = PI.mulM(vp1.transform, p.m);
+                    if (!c.rect || pl.rot || !(t[0] > 0 && t[3] < 0 && Math.abs(t[1]) < 1e-6 && Math.abs(t[2]) < 1e-6)) return null;
+                    var sx = Math.round((vx0 - pl.x) / pl.w * cv.width), sy = Math.round((vy0 - pl.y) / pl.h * cv.height);
+                    var sw = Math.max(1, Math.round((vx1 - pl.x) / pl.w * cv.width) - sx), sh = Math.max(1, Math.round((vy1 - pl.y) / pl.h * cv.height) - sy);
+                    var cut0 = canvas(sw, sh);
+                    cut0.getContext("2d").drawImage(cv, sx, sy, sw, sh, 0, 0, sw, sh);
+                    cv = cut0;
+                    pl = { x: vx0, y: vy0, w: vx1 - vx0, h: vy1 - vy0, rot: 0 };
+                    if (pl.w < 6 || pl.h < 6) return null;
+                  }
+                }
                 pl.canvas = cv; pl.i = p.i;
                 return pl;
               }).filter(Boolean);
-              pics.forEach(function (p) { out[p.i] = 1; });
+              pics.forEach(function (p) { out[p.i] = 1; picAt.push(p.i); });
+              picAt.sort(function (x, y) { return x - y; });
+              clipsOfText = found.texts || [];
               return draw(page, sc, noText);
             }).then(function (d) {
               under = d.data;
+              // LY-CLIP: text outside the bleed (the slug, the printer's
+              // marks) is not text of the page
+              text = { items: text.items.filter(function (it) {
+                if (!it || !it.transform || typeof it.str !== "string" || !it.str.trim()) return true;
+                var m = lib.Util.transform(vp1.transform, it.transform), sz = Math.hypot(m[2], m[3]), ang = Math.atan2(m[1], m[0]), half = (it.width || 0) / 2;
+                var mx = m[4] + Math.cos(ang) * half + Math.sin(ang) * sz * 0.35, my = m[5] + Math.sin(ang) * half - Math.cos(ang) * sz * 0.35;
+                return mx >= bl.x - 1 && mx <= bl.x + bl.w + 1 && my >= bl.y - 1 && my <= bl.y + bl.h + 1;
+              }), styles: text.styles };
+              // LY-CLIP: text the PDF clips away (a page put together from
+              // pieces of others) is not text of this page. Each text piece
+              // is found in the letters of the operators in order; a piece
+              // whose middle is outside its operator's clip goes
+              if (clipsOfText.some(function (t) { return t.cl; })) {
+                var all = "", at = [];
+                clipsOfText.forEach(function (t, q) { at.push(all.length); all += t.s; });
+                var opAt = function (off) { var lo = 0, hi2 = at.length - 1; while (lo < hi2) { var mid = (lo + hi2 + 1) >> 1; if (at[mid] <= off) lo = mid; else hi2 = mid - 1; } return clipsOfText[lo]; };
+                var ptr = 0;
+                text = { items: text.items.filter(function (it) {
+                  if (!it || !it.transform || typeof it.str !== "string") return true;
+                  var key = it.str.replace(/\s+/g, "");
+                  if (!key) return true;
+                  var idx = all.indexOf(key, ptr);
+                  if (idx < 0 || idx - ptr > 4000) return true;
+                  ptr = idx + key.length;
+                  var c2 = opAt(idx).cl;
+                  if (!c2) return true;
+                  var m = lib.Util.transform(vp1.transform, it.transform), sz = Math.hypot(m[2], m[3]), ang = Math.atan2(m[1], m[0]), half = (it.width || 0) / 2;
+                  var mx = m[4] + Math.cos(ang) * half + Math.sin(ang) * sz * 0.35, my = m[5] + Math.sin(ang) * half - Math.cos(ang) * sz * 0.35;
+                  if (!(mx >= c2.x0 - 1 && mx <= c2.x1 + 1 && my >= c2.y0 - 1 && my <= c2.y1 + 1)) return false;
+                  // and it shows on the page (not covered by what comes later)
+                  var c3 = Math.cos(ang), s3 = Math.sin(ang), xs = [], ys = [];
+                  [[0, 0], [half * 2, 0], [half * 2, sz], [0, sz]].forEach(function (q) { xs.push(m[4] + c3 * q[0] + s3 * q[1]); ys.push(m[5] + s3 * q[0] - c3 * q[1]); });
+                  var bx = [Math.max(c2.x0, Math.min.apply(null, xs)), Math.max(c2.y0, Math.min.apply(null, ys)), Math.min(c2.x1, Math.max.apply(null, xs)), Math.min(c2.y1, Math.max.apply(null, ys))];
+                  return !!textColour(full, under, cw, ch, bx.map(function (v) { return v * sc; }));
+                }), styles: text.styles };
+              }
               return pics.length ? draw(page, sc, bgOnly) : d;
             }).then(function (d) {
               bare = d;
@@ -975,14 +1105,41 @@
                   return toBlob(c, "image/jpeg", 0.9);
                 });
               }
-              return bgP.then(function (bgBlob) { return { spans: spans, bgBlob: bgBlob }; });
+              // LY-ORDER: the drawings after each picture, at print
+              // resolution, on a clear layer cut to their ink (bleed points)
+              var fgP = Promise.resolve([]), hiF = Math.min(300 / 72, 3500 / Math.max(bl.w, bl.h));
+              picAt.forEach(function (lo, j) {
+                var hiI = j + 1 < picAt.length ? picAt[j + 1] : Infinity, any = false;
+                for (var q = lo + 1; q < Math.min(hiI, ops.fnArray.length) && !any; q++) if (!out[q] && !TEXT_OPS[ops.fnArray[q]] && paintAt(q)) any = true;
+                if (!any) return;
+                fgP = fgP.then(function (list) {
+                  return draw(page, hiF, between(lo, hiI), true).then(function (d) {
+                    var img = cut(d, hiF);
+                    if (!img || !inked(img.data)) return list;
+                    var ib = inkOf(img.data, img.width, img.height) || [0, 0, img.width, img.height];
+                    var c = canvas(ib[2] - ib[0], ib[3] - ib[1]);
+                    c.getContext("2d").putImageData(img, -ib[0], -ib[1]);
+                    return toBlob(c, "image/png").then(function (blob) {
+                      if (blob) list.push({ blob: blob, at: lo, x: bl.x + ib[0] / hiF, y: bl.y + ib[1] / hiF, w: (ib[2] - ib[0]) / hiF, h: (ib[3] - ib[1]) / hiF });
+                      return list;
+                    });
+                  }).then(null, function () { return list; });
+                });
+              });
+              return Promise.all([bgP, fgP]).then(function (r2) { return { spans: spans, bgBlob: r2[0], layers: r2[1] }; });
             }).then(function (got) {
               var spans = got.spans, bgBlob = got.bgBlob;
-              var res = { spans: spans, imgs: [], bg: null };
+              var res = { spans: spans, imgs: [], bg: null, layers: [] };
               var pc = bgBlob ? Promise.resolve(bgBlob).then(function (blob) {
                 blob.name = "pdf-page-" + k + ".jpg";
                 return store(blob).then(function (s) { res.bg = { a: s.id, iw: s.w, ih: s.h }; });
               }).then(null, function () {}) : Promise.resolve();
+              (got.layers || []).forEach(function (L, j) {
+                pc = pc.then(function () {
+                  L.blob.name = "pdf-page-" + k + "-layer-" + (j + 1) + ".png";
+                  return store(L.blob).then(function (s) { res.layers.push({ a: s.id, iw: s.w, ih: s.h, at: L.at, x: r3(L.x - trim.x), y: r3(L.y - trim.y), w: r3(L.w), h: r3(L.h) }); });
+                }).then(null, function () {});
+              });
               pics.forEach(function (p, j) {
                 pc = pc.then(function () {
                   var up = p.rot ? upright(p.canvas, p.rot) : null, cv = up || p.canvas;
@@ -996,7 +1153,7 @@
                   return blobP.then(function (blob) {
                     if (!blob) return;
                     return store(blob).then(function (s) {
-                      res.imgs.push({ x: r3(box.x - trim.x), y: r3(box.y - trim.y), w: r3(box.w), h: r3(box.h), rot: box.rot || 0, vis: vis, a: s.id, iw: s.w, ih: s.h,
+                      res.imgs.push({ at: p.i, x: r3(box.x - trim.x), y: r3(box.y - trim.y), w: r3(box.w), h: r3(box.h), rot: box.rot || 0, vis: vis, a: s.id, iw: s.w, ih: s.h,
                                       nm: orig ? String(orig.file.name || "") : blob.name, original: !!orig, gray: !!orig && blob !== orig.file });
                     });
                   });

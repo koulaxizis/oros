@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.22.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.26.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -11321,6 +11321,9 @@
         { name: "MeteoAlarm", url: "https://meteoalarm.org/",
           by: "EUMETNET and the national weather services", lic: { k: "cr.lic.meteoalarm" },
           k: "cr.meteoalarm" },
+        { name: "Have I Been Pwned · Pwned Passwords", url: "https://haveibeenpwned.com/Passwords",
+          by: "Troy Hunt", lic: "CC BY 4.0 (data)",
+          k: "cr.hibp" },
         { name: "NASA GIBS / IMERG", url: "https://nasa-gibs.github.io/gibs-api-docs/",
           by: "NASA ESDIS, GPM IMERG", lic: { k: "cr.lic.nasa-gibs" },
           k: "cr.nasa-gibs" },

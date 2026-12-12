@@ -426,6 +426,7 @@ orosPack("de", "shell", {
  "cr.open-food": "Lebensmittelsuche und Barcodes für Nährwerte (Essensplaner)",
  "cr.open-library": "Buchdetails (Medienregal)",
  "cr.open-meteo": "Wetter, Orte, Luftqualität",
+ "cr.hibp": "Passwörter: Abgleich mit Datenlecks (k-Anonymität, standardmäßig aus)",
  "cr.openpgp-js": "E-Mails signieren und verschlüsseln (Mail)",
  "cr.openstreetmap": "Kartendaten, Standardkacheln und die Ebene der öffentlichen GPS-Spuren (Karten)",
  "cr.openstreetmap-api": "Hinweise, Anmeldung, Ortsbearbeitungen und Hochladen von GPS-Spuren (Karten)",

@@ -53,6 +53,31 @@ fb.setupOS2(sTypoAscender=800, usWinAscent=800, usWinDescent=200, fsType=0)
 fb.setupPost()
 fb.save(os.path.join(HERE, "oros-test-cff.otf"))
 
+# OTF-CFF (fonts.js 1.9.0): a CFF font with curves (an O of four cubics
+# and its counter, a Greek alpha), named with a maker's prefix.
+fb = FontBuilder(1000, isTTF=False)
+fb.setupGlyphOrder([".notdef", "O", "alpha"])
+fb.setupCharacterMap({0x4F: "O", 0x3B1: "alpha"})
+def ring(w, r, cx=300, cy=350, k=0.5523):
+    pen = T2CharStringPen(w, None)
+    for rr, sgn in ((r, 1), (r - 80, -1)):
+        c = rr * k
+        pen.moveTo((cx + rr, cy))
+        pts = [((cx + rr, cy + c * sgn), (cx + c, cy + rr * sgn), (cx, cy + rr * sgn)),
+               ((cx - c, cy + rr * sgn), (cx - rr, cy + c * sgn), (cx - rr, cy)),
+               ((cx - rr, cy - c * sgn), (cx - c, cy - rr * sgn), (cx, cy - rr * sgn)),
+               ((cx + c, cy - rr * sgn), (cx + rr, cy - c * sgn), (cx + rr, cy))]
+        for a, b, e in pts: pen.curveTo(a, b, e)
+        pen.closePath()
+    return pen.getCharString()
+fb.setupCFF("NF-OrosCurve-Regular", {"FullName": "Oros Curve"}, {".notdef": ring(600, 300), "O": ring(600, 300), "alpha": ring(560, 250, 280, 250)}, {})
+fb.setupHorizontalMetrics({".notdef": (600, 0), "O": (600, 0), "alpha": (560, 30)})
+fb.setupHorizontalHeader(ascent=800, descent=-200)
+fb.setupNameTable({"familyName": "Oros Curve", "styleName": "Regular", "psName": "NF-OrosCurve-Regular"})
+fb.setupOS2(sTypoAscender=800, usWinAscent=800, usWinDescent=200, fsType=0)
+fb.setupPost()
+fb.save(os.path.join(HERE, "oros-test-cff-curve.otf"))
+
 # A font collection (.ttc, FM-3): the Noto Serif subset and its Apache
 # twin renamed, as a device's collection files come.
 from fontTools.ttLib import TTCollection

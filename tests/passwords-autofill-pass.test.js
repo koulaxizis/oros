@@ -119,7 +119,7 @@ test("document numbers: in the index only, offered only as a pick by hand", () =
 
   const svc = tw("OrosAutofillService.java"), auth = tw("AfAuthActivity.java"), m = tw("AfMatch.java");
   assert.match(m, /TAX = 23, IBAN = 24, ID_NO = 25, PASSPORT = 26;/);
-  assert.match(svc, /if \(k\.equals\("identity"\) && form\.any\(4\)\) wantDoc = true;/);
+  assert.match(svc, /if \(\(k\.equals\("identity"\) \|\| k\.equals\("doc"\)\) && form\.any\(4\)\) wantDoc = true;/);
   assert.match(svc, /dataset\(form, "", getString\(R\.string\.af_pick_doc\), "", "doc", PICK, n, null, false\)/);
   assert.match(svc, /: kind\.equals\("doc"\) \? AfMatch\.isDoc\(f\.kind\)/);
   assert.match(auth, /if \(getIntent\(\)\.getBooleanExtra\(X_DOC, false\)\) pickDoc\(index\);/);

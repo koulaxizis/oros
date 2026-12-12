@@ -34,6 +34,13 @@ With a release date set, `Make the plan` dates every step back from it: manuscri
 - When you make a new title with a release date, tick `Make the release plan from the release date` and the plan is there from the start. The Assistant can set it up too: "new book Night Sea by Ann Writer, out on 15 March".
 - A book translation in Writer linked to the title (Writer › the translation's `⋯` › `Publishing title…`) shows above the plan: languages, how far it is, its deadline, and `Open` to go to it. It shows what this device last saw. Linking with the translator's name opens the title's `+ Person` filled in as Translator; nothing is added before you press Add.
 
+### Steps from Kanban
+When a Kanban board marks some of its columns as steps of the creator's flow (the Author Portal steps, column `⋯`), a title whose name a card on that board carries links to that card by itself, and its release plan becomes those steps. A step is done once the card has moved past its column, so Kanban and Publishing always agree.
+
+- Tick a step and the card moves on to the next step column; untick it and the card goes back to that step's column. When more than one step changes, you are asked first. `Undo` in the message takes the move back.
+- Moving the card in [Kanban](app:kanban) ticks or unticks the steps here at once, and the Author Portal shows the card's step as before.
+- The link holds when you rename the title or the card. `Unlink` brings back the dated release plan, and the title is not linked again by its name; `Link to the Kanban card` links it again.
+
 ### Review copies and reviews
 In a title, `Review copies and reviews` keeps who got the book: name, outlet, e-mail and the day it went out (names you used before are offered again, with their outlet and address). Three weeks later with no review the copy is marked `follow up`; `Follow up by e-mail` opens Mail with a short, kind note and keeps the day. When a review comes, set the status to `Reviewed` and add its link and a quote: the two newest quotes go into the Newsletter blocks of the title, and `Copy the quotes` puts them all on the clipboard for the shop page or a post.
 
@@ -82,6 +89,10 @@ On a title, the `Cost & result` section shows:
 Creators' shares are what Revenue Splitter pays; shares to the publisher are yours, not a cost (the publisher name in Settings, and `Other names you go by` for other spellings). When Revenue Splitter pays no one for a book and the ledger has no «Creators» cost for it, the royalties are worked out from the title's own terms (`Royalties` section) and the copies sold, the advance counting in full until it is earned.
 
 The `Cost & result` tab lists every title with its copies, income, costs and result, worst first, then the shop's other products and the general expenses no book carries: the last line is the shop's whole result, the same as the ledger's report. Choose the period (since the ledger began, this year, last year); `Read again` reads the shop anew.
+
+`View` chooses whose result you see. `Me personally` (the default) counts what you paid: income, minus the creators' shares, minus each cost except the part a co-producer paid (the author in a co-production, a partner: «Paid by co-producers» in the ledger's entry). `Whole project` counts the project as a whole: every cost, the co-producers' part included, and the creators' shares are not taken off, since they stay inside the project. Both need Production Ledger 1.4 or later for the co-producers' part.
+
+`With historical costs` (Production Ledger 1.4 or later) adds what a book cost before the ledger began: the ledger's entries marked «Historical», whatever their date. They then count in each title's result, its result since the start and the copies still to sell, and a title's section lists them by category under `Historical costs`. Off, the figures are the ledger's report as the site shows it.
 
 The full picture needs Production Ledger 1.1 or later on the shop; with 1.0 only the book's own costs and sales show.
 

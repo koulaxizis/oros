@@ -205,6 +205,10 @@ test("the Assistant: Layout in edit_in_app and read_in_app, its words for the ca
   const ok = C.normEdit({ app: "layout", designs: "named", name: "Book", steps: [{ op: "grey", pages: "odd" }] }, cats);
   assert.deepEqual([ok.ok, ok.app, ok.steps.length], [true, "layout", 1]);
   assert.match(C.normEdit({ app: "layout", steps: [{ op: "remove", what: "photo" }] }, cats).err, /unknown command/);
+  // LY-IDS2: a list of 17 ids is not cut at 120 characters; a long plain name still is
+  const ids = Array.from({ length: 17 }, (_, i) => "doc-" + ("abcdefghijk" + i).slice(-12)).join(",");
+  assert.equal(C.normEdit({ app: "layout", designs: "named", name: ids, steps: [{ op: "delete" }] }, cats).name, ids);
+  assert.equal(C.normEdit({ app: "layout", designs: "named", name: "x".repeat(300), steps: [{ op: "grey" }] }, cats).name.length, 120);
   assert.equal(C.EDIT_APP.layout.what, "documents");
   const a = read("assistant/assistant.js");
   // LY-DISK: the documents are files; the index lists them, the old store is the fallback

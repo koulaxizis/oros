@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Core — ocrkit.js: copy text from a picture (LIVE-TEXT, v1.0.0)
+// orOS Core — ocrkit.js: copy text from a picture (LIVE-TEXT, v1.1.0)
 // ------------------------------------------------------------
 // The shared engine behind the Text button of Files (picture preview
 // and Photos viewer), Screen Capture and Photo Lab. Text recognition
@@ -42,9 +42,10 @@
 //       phone or an e-mail. Without D only the links.
 //   allowed() / allow(): the device-local yes to the engine download,
 //       shared with Documents (FLAG).
-//   read(source, o) -> Promise<{ words, text, w, h }>: source an
+//   read(source, o) -> Promise<{ words, text, w, h, raw? }>: source an
 //       <img>, <canvas>, ImageBitmap or Blob; o { onStep(pct 0-100),
-//       job: { stop } }. Errors carry code "offline" (the engine
+//       job: { stop }, raw (1.1.0: also raw, all the text Tesseract
+//       read, words under MIN_CONF included) }. Errors carry code "offline" (the engine
 //       could not be fetched), "stop" or "ocr".
 //   release(): ends the worker (also after IDLE ms unused).
 //   open(o) -> Promise<controller>: the Text mode over a picture on
@@ -55,7 +56,7 @@
 (function (root) {
   "use strict";
 
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var FLAG = "oros-files-docs-ocr";        // device-local "1": the download was agreed to (Documents' flag)
   var CACHE = "oros-scanpdf-ocr";          // Tesseract's data cache, shared with Scanner & PDF
   var MIN_CONF = 35;                       // words Tesseract is less sure of are noise on photos
@@ -327,7 +328,11 @@
               if (done) return;
               done = true; clearInterval(stopT);
               var d = (r && r.data) || {}, words = wordsOf(d, cv.width, cv.height);
-              res({ words: words, text: textOf(words), w: cv.width, h: cv.height });
+              var out = { words: words, text: textOf(words), w: cv.width, h: cv.height };
+              // o.raw: also Tesseract's whole text, the words of low
+              // confidence too (Passwords reads the <<< lines of a passport)
+              if (o.raw) out.raw = String(d.text || "");
+              res(out);
             }, function (e) {
               if (done) return;
               done = true; clearInterval(stopT);

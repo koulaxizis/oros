@@ -116,6 +116,14 @@
       "chk.title": "Check a code", "chk.ph": "Paste or type any ISBN, ISRC, UPC or EAN",
       "chk.ok": "Valid. ISBN-13 {thirteen}{ten}", "chk.ten": " · ISBN-10 {ten}",
       "chk.uses": "In use: {list}", "chk.free": "Not used by any of your titles.",
+      "kb.title": "Steps from Kanban", "kb.card": "Card: {b} › {c}", "kb.open": "Open in Kanban", "kb.unlink": "Unlink",
+      "kb.unlinkHint": "The steps go back to the release plan, and this title is not linked again by its name.",
+      "kb.link": "Link to the Kanban card", "kb.noCard": "No card with this title's name on a board with Author Portal steps.",
+      "kb.gone": "The linked Kanban card is not on this device: open Kanban once, or the card was deleted.",
+      "kb.hint": "Tick a step and the card moves on to the next step; untick it and the card goes back. Moving the card in Kanban ticks the steps here.",
+      "kb.part": "Part {n}", "kb.cur": "now", "kb.askT": "Move the card?", "kb.ask": "The card moves to “{c}”, and these steps change with it: {s}.",
+      "kb.go": "Move", "kb.moved": "The card moved to “{c}”.", "kb.fail": "Kanban could not save the move. Nothing was changed.",
+      "kb.noModel": "Kanban is not loaded here yet. Try again in a moment.",
       "plan.tr": "Translations (Writer, as this device saw them)", "plan.trRow": "{from} → {to} · {p}% · {d} of {w} words", "plan.trDue": "deadline {d}", "plan.trOpen": "Open",
       "plan.title": "Release plan", "plan.none": "Set the release date, then make the plan: orOS dates every step back from it (manuscript, editing, proofs, cover, ISBN, printer, presentation).",
       "plan.make": "Make the plan", "plan.redate": "Re-date from the release date", "plan.redateHint": "Open steps get new dates from the release date; done steps keep theirs.",
@@ -249,6 +257,12 @@
       "cost.noCosts": "No costs recorded for this book yet.", "cost.who": "Who gets a share",
       "cost.vat": "VAT", "cost.vatOut": "VAT on sales", "cost.vatIn": "VAT on costs", "cost.vatDue": "Difference (owed to the tax office)",
       "cost.vatHint": "VAT is not income or cost: it passes through to the tax office. The result above is without it.",
+      "cost.view": "View", "cost.view.own": "Me personally", "cost.view.total": "Whole project",
+      "cost.cofund": "Paid by co-producers", "cost.cofundOwn": "Of these costs, co-producers paid {v}: not counted as yours.",
+      "cost.totalHint": "Whole project: every cost, the co-producers' part included; creators' shares stay inside the project, so they are not taken off.",
+      "cost.hist": "With historical costs", "cost.histSec": "Historical costs (before the ledger's start)",
+      "cost.histOld": "Historical costs need Production Ledger 1.4 or later on the shop.",
+      "cost.histHint": "Historical costs are the ledger's entries marked «Historical»: what a book cost before the ledger began, whatever their date. With this on they count in the result, the result since the start and the copies still to sell; the ledger's own report on the site leaves them out.",
       "ana.sec": "Title analysis",
       "ana.none": "Title analysis needs Production Ledger 1.3 or later on the shop.",
       "ana.sold": "{n} copies sold, {v} net",
@@ -572,6 +586,14 @@
       "chk.title": "Έλεγχος κωδικού", "chk.ph": "Επικόλλησε ή γράψε οποιοδήποτε ISBN, ISRC, UPC ή EAN",
       "chk.ok": "Σωστό. ISBN-13 {thirteen}{ten}", "chk.ten": " · ISBN-10 {ten}",
       "chk.uses": "Σε χρήση: {list}", "chk.free": "Δεν το έχει κανένας από τους τίτλους σου.",
+      "kb.title": "Βήματα από το Kanban", "kb.card": "Κάρτα: {b} › {c}", "kb.open": "Άνοιγμα στο Kanban", "kb.unlink": "Αποσύνδεση",
+      "kb.unlinkHint": "Τα βήματα γυρίζουν στο πλάνο κυκλοφορίας και ο τίτλος δεν ξανασυνδέεται μόνος του με το όνομά του.",
+      "kb.link": "Σύνδεση με την κάρτα του Kanban", "kb.noCard": "Δεν υπάρχει κάρτα με το όνομα του τίτλου σε πίνακα με βήματα του Author Portal.",
+      "kb.gone": "Η συνδεδεμένη κάρτα του Kanban δεν υπάρχει σε αυτή τη συσκευή: άνοιξε μία φορά το Kanban, ή η κάρτα διαγράφηκε.",
+      "kb.hint": "Τίκαρε ένα βήμα και η κάρτα περνά στο επόμενο· ξετίκαρέ το και η κάρτα γυρίζει πίσω. Όταν μετακινείς την κάρτα στο Kanban, τα βήματα τικάρονται εδώ.",
+      "kb.part": "Μέρος {n}", "kb.cur": "τώρα", "kb.askT": "Να μετακινηθεί η κάρτα;", "kb.ask": "Η κάρτα θα πάει στη στήλη «{c}» και αλλάζουν μαζί της αυτά τα βήματα: {s}.",
+      "kb.go": "Μετακίνηση", "kb.moved": "Η κάρτα πήγε στη στήλη «{c}».", "kb.fail": "Το Kanban δεν μπόρεσε να αποθηκεύσει τη μετακίνηση. Δεν άλλαξε τίποτα.",
+      "kb.noModel": "Το Kanban δεν έχει φορτώσει ακόμη εδώ. Δοκίμασε ξανά σε λίγο.",
       "plan.tr": "Μεταφράσεις (Writer, όπως τις είδε αυτή η συσκευή)", "plan.trRow": "{from} → {to} · {p}% · {d} από {w} λέξεις", "plan.trDue": "προθεσμία {d}", "plan.trOpen": "Άνοιγμα",
       "plan.title": "Πορεία έκδοσης", "plan.none": "Βάλε ημερομηνία κυκλοφορίας και φτιάξε την πορεία: το orOS βάζει ημερομηνίες σε κάθε βήμα μετρώντας ανάποδα (χειρόγραφο, επιμέλεια, διορθώσεις, εξώφυλλο, ISBN, τυπογραφείο, παρουσίαση).",
       "plan.make": "Φτιάξε την πορεία", "plan.redate": "Νέες ημερομηνίες από την κυκλοφορία", "plan.redateHint": "Τα ανοιχτά βήματα παίρνουν νέες ημερομηνίες από την κυκλοφορία· όσα έγιναν κρατούν τις δικές τους.",
@@ -705,6 +727,12 @@
       "cost.noCosts": "Δεν έχουν καταγραφεί ακόμα κόστη για αυτό το βιβλίο.", "cost.who": "Ποιος παίρνει μερίδιο",
       "cost.vat": "ΦΠΑ", "cost.vatOut": "ΦΠΑ πωλήσεων", "cost.vatIn": "ΦΠΑ εξόδων", "cost.vatDue": "Διαφορά (οφείλεται στην εφορία)",
       "cost.vatHint": "Ο ΦΠΑ δεν είναι έσοδο ούτε κόστος: περνά στην εφορία. Το αποτέλεσμα πιο πάνω είναι χωρίς αυτόν.",
+      "cost.view": "Προβολή", "cost.view.own": "Εγώ προσωπικά", "cost.view.total": "Σύνολο έργου",
+      "cost.cofund": "Πλήρωσαν συμπαραγωγοί", "cost.cofundOwn": "Από αυτά τα κόστη οι συμπαραγωγοί πλήρωσαν {v}: δεν μετρούν ως δικά σου.",
+      "cost.totalHint": "Σύνολο έργου: όλα τα κόστη, μαζί με ό,τι πλήρωσαν οι συμπαραγωγοί· τα μερίδια των δημιουργών μένουν μέσα στο έργο, γι' αυτό δεν αφαιρούνται.",
+      "cost.hist": "Με ιστορικά κόστη", "cost.histSec": "Ιστορικά κόστη (πριν από την αρχή του ledger)",
+      "cost.histOld": "Τα ιστορικά κόστη χρειάζονται Production Ledger 1.4 ή νεότερο στο κατάστημα.",
+      "cost.histHint": "Ιστορικά κόστη είναι οι εγγραφές του ledger με την ένδειξη «Ιστορική»: ό,τι κόστισε ένα βιβλίο πριν ξεκινήσει το ledger, όποια κι αν είναι η ημερομηνία τους. Με τον διακόπτη ανοιχτό μετρούν στο αποτέλεσμα, στο αποτέλεσμα από την αρχή και στα αντίτυπα που λείπουν· η αναφορά του ledger στο site τα αφήνει έξω.",
       "ana.sec": "Ανάλυση τίτλου",
       "ana.none": "Η ανάλυση τίτλου θέλει Production Ledger 1.3 ή νεότερο στο κατάστημα.",
       "ana.sold": "{n} αντίτυπα πουλήθηκαν, {v} καθαρά",
@@ -2585,8 +2613,9 @@
     var box = $("ed-plan"), tt = currentTitle();
     if (!box || !tt) return;
     box.textContent = "";
-    box.appendChild(el("h3", "", t("plan.title")));
+    box.appendChild(el("h3", "", t(C.kbLinked(tt) ? "kb.title" : "plan.title")));
     renderTranslations(box, tt);
+    if (C.kbLinked(tt)) { renderKbPlan(box, tt); return; }      // KB-PUB: the steps are the card's columns
     var plan = tt.plan || [];
     if (!plan.length) {
       box.appendChild(el("p", "muted", t(C.isMusic(tt) ? "plan.noneMus" : "plan.none")));
@@ -2633,7 +2662,128 @@
     acts.appendChild(rd);
     acts.appendChild(button(t("plan.add"), "btn small", addStepDialog));
     acts.appendChild(button("✅ " + t("plan.todo"), "btn small", planToTodo));
+    if (tt.kb && tt.kb.x === 1) acts.appendChild(button(t("kb.link"), "btn small", kbRelink));
     box.appendChild(acts);
+  }
+
+  // ---------- 6a'. Steps from Kanban (KB-PUB, Chris 2026-12-12) ----------
+  // A title linked to a Kanban card (t.kb { b, c }, publish/kbflow.js)
+  // shows the board's Author Portal step columns as its steps: done = the
+  // card stands past the step's column. Ticking moves the card to the next
+  // step, unticking moves it back (one Undo); the card's own moves in
+  // Kanban arrive here through the storage event. Titles link by name on
+  // their own (kbAutoLink); Unlink keeps them unlinked (t.kb { x: 1 }).
+  var KB_KEY = "oros-kanban-data", kbRaw = null, kbData = null;
+  function kanbanData() {
+    var raw = null;
+    try { raw = localStorage.getItem(KB_KEY); } catch (e) { raw = null; }
+    if (raw !== kbRaw) {
+      kbRaw = raw;
+      try { kbData = raw ? JSON.parse(raw) : null; } catch (e) { kbData = null; }
+    }
+    return kbData;
+  }
+  function kbAutoLink() {
+    var K = window.OrosPublishKb, kd = kanbanData();
+    if (!K || !kd || !data.titles.length) return false;
+    var add = K.autoLinks(data.titles, kd);
+    if (!add.length) return false;
+    var next = data, now = Date.now();
+    add.forEach(function (a) {
+      var tt = C.find(next, "titles", a.id);
+      if (tt) next = C.put(next, "titles", Object.assign({}, tt, { kb: a.kb }), now);
+    });
+    commit(next, true);
+    return true;
+  }
+  function kbColName(board, id) {
+    var n = "";
+    (board.columns || []).forEach(function (c) { if (c && c.id === id) n = String(c.name || ""); });
+    return n;
+  }
+  function renderKbPlan(box, tt) {
+    var K = window.OrosPublishKb, f = K ? K.flow(kanbanData(), tt.kb) : null;
+    var acts = el("div", "send-row");
+    var un = button(t("kb.unlink"), "btn small", function () { writeTitle({ kb: { x: 1 } }); renderPlan(); });
+    un.title = t("kb.unlinkHint");
+    if (!f) {
+      box.appendChild(el("p", "muted", t("kb.gone")));
+      acts.appendChild(un);
+      box.appendChild(acts);
+      return;
+    }
+    box.appendChild(el("p", "muted small", t("kb.card", { b: f.board.name || "", c: f.col })));
+    var parts = f.steps.length ? f.steps[f.steps.length - 1].part + 1 : 0, part = -1, ul = null;
+    f.steps.forEach(function (st) {
+      if (st.part !== part) {
+        part = st.part;
+        if (parts > 1) box.appendChild(el("h4", "", t("kb.part", { n: part + 1 })));
+        ul = el("ul", "plan-list");
+        box.appendChild(ul);
+      }
+      var li = el("li", "step" + (st.done ? " done" : ""));
+      var cb = input("checkbox", "");
+      cb.checked = st.done;
+      cb.setAttribute("aria-label", st.name);
+      cb.addEventListener("change", function () { kbTick(tt.id, st.col, cb.checked); });
+      li.appendChild(cb);
+      var nm = el("span", "step-name", st.name);
+      if (st.about) nm.title = st.about;
+      li.appendChild(nm);
+      if (st.cur && !st.done) li.appendChild(el("span", "badge", t("kb.cur")));
+      ul.appendChild(li);
+    });
+    box.appendChild(el("p", "muted small", t("kb.hint")));
+    acts.appendChild(button(t("kb.open"), "btn small", function () { openAt("kanban", { board: f.board.id, col: f.board.columns[f.ci].id, card: f.card.id }); }));
+    acts.appendChild(un);
+    box.appendChild(acts);
+  }
+  function kbTick(titleId, colId, on) {
+    var K = window.OrosPublishKb, tt = C.find(data, "titles", titleId);
+    var f = K && tt && C.kbLinked(tt) ? K.flow(kanbanData(), tt.kb) : null;
+    var tg = f ? K.target(f, colId, on) : null;
+    if (!tg) { renderPlan(); return; }
+    var name = kbColName(f.board, tg.to);
+    if (tg.steps.length < 2) { kbMove(tt.kb, tg.to, name, true); return; }
+    var dlg = el("dialog");
+    dlg.appendChild(el("h3", "", t("kb.askT")));
+    dlg.appendChild(el("p", "", t("kb.ask", { c: name, s: tg.steps.join(", ") })));
+    var acts = el("div", "acts"), moved = false;
+    acts.appendChild(button(t("btn.cancel"), "btn", function () { dlg.close(); }));
+    acts.appendChild(button(t("kb.go"), "btn pri", function () { moved = true; dlg.close(); kbMove(tt.kb, tg.to, name, true); }));
+    dlg.appendChild(acts);
+    dlg.addEventListener("close", function () { if (!moved) renderPlan(); });
+    showDialog(dlg);
+  }
+  function kbMove(link, to, name, undoable) {
+    var K = window.OrosPublishKb, M = window.OrosKanbanModel;
+    if (!K || !M) { toast(t("kb.noModel")); renderPlan(); return; }
+    var r = K.move(M, kanbanData(), link, to, Date.now());
+    if (!r) { toast(t("kb.fail")); renderPlan(); return; }
+    try { localStorage.setItem(KB_KEY, JSON.stringify(r.data)); }
+    catch (e) { toast(t("kb.fail")); renderPlan(); return; }      // R30: never silent
+    // SY-AD: Kanban may never have been opened on this device; its data must still sync
+    var api = syncApi();
+    try {
+      if (api && typeof api.adoptKey === "function") api.adoptKey(KB_KEY);
+      else if (api && typeof api.markDirty === "function") api.markDirty();
+    } catch (e) { /* the next change syncs it */ }
+    renderPlan();
+    if (!undoable) return;
+    var back = kbColName(r.data.boards.filter(function (b) { return b.id === link.b; })[0] || { columns: [] }, r.from);
+    toast(t("kb.moved", { c: name }), t("btn.undo"), function () { kbMove(link, r.from, back, false); });
+  }
+  function kbRelink() {
+    var tt = currentTitle();
+    if (!tt) return;
+    var K = window.OrosPublishKb, kd = kanbanData();
+    var cand = Object.assign({}, tt);
+    delete cand.kb;
+    var others = data.titles.filter(function (x) { return x.id !== tt.id; });
+    var hit = K && kd ? K.autoLinks(others.concat([cand]), kd).filter(function (a) { return a.id === tt.id; })[0] : null;
+    if (!hit) { toast(t("kb.noCard")); return; }
+    writeTitle({ kb: hit.kb });
+    renderPlan();
   }
   function patchStep(id, patch) {
     var tt = currentTitle();
@@ -2905,6 +3055,8 @@
   var CO = window.OrosPublishCosts;
   var COST_PERS = ["all", "year", "last"];
   var costPer = "all";
+  var costHist = false;   // «With historical costs» (Production Ledger 1.4+), this opening only
+  var costView = "own";   // «Me personally» | «Whole project» (co-production), this opening only
   function costEmpty(acct) {
     return { acct: acct || "", at: 0, recs: null, start: "", rs: null, rep: null, repErr: "", ana: null, anaErr: "", sku: {}, busy: false,
              err: "", errP: null, rsErr: false, skuErr: false };
@@ -3047,6 +3199,23 @@
     per.disabled = costS.busy || !!costS.repErr;
     per.addEventListener("change", function () { costPeriod(a, per.value); });
     row.appendChild(per);
+    if (costS.rep) {
+      var vw = select(CO.VIEWS.map(function (v) { return [v, t("cost.view." + v)]; }), costView);
+      vw.setAttribute("aria-label", t("cost.view"));
+      vw.disabled = costS.busy;
+      vw.addEventListener("change", function () { costView = vw.value; costRefresh(); });
+      row.appendChild(vw);
+    }
+    if (costS.rep && CO.hasHist(costS.rep)) {
+      var hc = input("checkbox", "");
+      hc.checked = costHist;
+      hc.disabled = costS.busy;
+      hc.addEventListener("change", function () { costHist = hc.checked; costRefresh(); });
+      var hl = el("label", "check");
+      hl.appendChild(hc);
+      hl.appendChild(el("span", "", t("cost.hist")));
+      row.appendChild(hl);
+    }
     var go = button(costS.at ? t("cost.again") : t("cost.read"), "btn small", function () { costRead(a); });
     go.disabled = costS.busy;
     row.appendChild(go);
@@ -3072,6 +3241,9 @@
     if (costS.rsErr && !full) box.appendChild(el("p", "muted small", t("cost.rsErr")));
     if (costS.skuErr) box.appendChild(el("p", "muted small", t("cost.skuErr")));
     box.appendChild(el("p", "muted small", t(full ? "cost.how" : "cost.left")));
+    if (costS.rep && !CO.hasHist(costS.rep)) box.appendChild(el("p", "muted small", t("cost.histOld")));
+    else if (costHist && costS.rep) box.appendChild(el("p", "muted small", t("cost.histHint")));
+    if (costS.rep && costView === "total") box.appendChild(el("p", "muted small", t("cost.totalHint")));
   }
   function sumLine(dl, label, c, cls) {
     var r = el("div", "cost-line" + (cls ? " " + cls : ""));
@@ -3110,7 +3282,7 @@
     if (!a || !costS.recs || costS.acct !== a.id) return;
     var pids = CO.pidsOf(tt, a.id, costS.sku);
     if (!Object.keys(pids).length) { box.appendChild(el("p", "muted", t("cost.noFmt"))); return; }
-    if (costS.rep) costFull(box, CO.titleReport(costS.rep, costS.recs, costS.rs, tt, pids, data.set));
+    if (costS.rep) costFull(box, CO.titleReport(costS.rep, costS.recs, costS.rs, tt, pids, data.set, costHist, costView));
     else costDirect(box, CO.forTitle(costS.recs, pids, costS.rs, data.set));
     anaSec(box, a, tt, pids);
   }
@@ -3125,6 +3297,7 @@
     var bits = [t("cost.span", { from: fmtDate(f.from), to: fmtDate(f.to) })];
     if (costPer !== "all" || f.since !== f.net) bits.push(t("cost.since", { v: cents(f.since) }));
     if (f.be) bits.push(t("cost.be", { n: f.be }));
+    if (f.cofund && f.view === "own") bits.push(t("cost.cofundOwn", { v: cents(f.cofund) }));
     box.appendChild(el("p", "muted small", bits.join(" ")));
 
     box.appendChild(el("h4", "", t("cost.inc")));
@@ -3141,13 +3314,20 @@
     if (f.shared.ship) uo.appendChild(costDetail({ sup: t("cost.shipOut"), a: f.shared.ship }));
     if (f.shared.cons) uo.appendChild(costDetail({ sup: t("cost.cons"), a: f.shared.cons }));
     if (f.shared.fees) uo.appendChild(costDetail({ sup: t("cost.fees"), a: f.shared.fees }));
-    if (f.creators) uo.appendChild(costDetail({ sup: t("cost.creators"), a: f.creators }));
-    if (f.roy) f.roy.lines.forEach(function (r) {
+    if (f.creators && f.view !== "total") uo.appendChild(costDetail({ sup: t("cost.creators"), a: f.creators }));
+    if (f.cofund) uo.appendChild(costDetail({ sup: t("cost.cofund"), a: f.view === "total" ? f.cofund : -f.cofund }));
+    if (f.roy && f.view !== "total") f.roy.lines.forEach(function (r) {
       uo.appendChild(costDetail({ sup: t("cost.roy", { n: r.n, pct: String(r.pct).replace(".", LANG === "en" ? "." : ",") }) + (r.adv > r.earned ? " · " + t("cost.adv") : ""), a: r.a }));
     });
     box.appendChild(uo);
-    if (!f.costs.length && !uo.children.length) box.appendChild(el("p", "muted small", t("cost.noCosts")));
-    if (f.roy) box.appendChild(el("p", "muted small", t("cost.royHint")));
+    if (f.hist && f.hist.costs.length) {
+      box.appendChild(el("h4", "", t("cost.histSec")));
+      var uh = el("ul", "cost-list");
+      f.hist.costs.forEach(function (c) { uh.appendChild(costDetail({ sup: t("cost.cat." + c.cat), a: c.a })); });
+      box.appendChild(uh);
+    }
+    if (!f.costs.length && !uo.children.length && !(f.hist && f.hist.a)) box.appendChild(el("p", "muted small", t("cost.noCosts")));
+    if (f.roy && f.view !== "total") box.appendChild(el("p", "muted small", t("cost.royHint")));
 
     if (f.shares.length) {
       var d = el("details", "cost-cat");
@@ -3492,7 +3672,7 @@
     var head = [["cost.col.t", ""], ["cost.col.n", "num"], ["cost.inc", "num"], ["cost.costs", "num"], ["cost.net", "num"]];
     var rows, foot = [];
     if (costS.rep) {
-      var o = CO.overviewRep(data, a.id, costS.rep, costS.sku);
+      var o = CO.overviewRep(data, a.id, costS.rep, costS.sku, costHist, costView);
       rows = o.rows;
       if (o.other.k) foot.push([t("cost.other", { n: o.other.k }), o.other.n, o.other.inc, o.other.cost, o.other.net]);
       if (o.general) foot.push([t("cost.general"), "", "", o.general, -o.general]);
@@ -5159,6 +5339,14 @@
     watchPalette();
     render();
     takePending();
+    // KB-PUB: link titles to their Kanban cards, and follow the cards' moves
+    kbAutoLink();
+    window.addEventListener("storage", function (e) {
+      if (e.key !== KB_KEY) return;
+      kbAutoLink();
+      if (view.name === "title") renderPlan();
+      else if (view.name === "list") render();
+    });
   }
   boot();
 })();

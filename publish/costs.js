@@ -59,7 +59,26 @@
 //   repSum(rep, pids)            → the report's rows for those products, summed
 //   royEst(title, pids, rep, z)  → { lines, a } royalties from terms, or null
 //   titleReport(rep, recs, rs, title, pids, set) → a title's whole picture
-//   overviewRep(pub, acct, rep, sku) → { rows, other, general, total }
+//   overviewRep(pub, acct, rep, sku, hist) → { rows, other, general, total }
+//
+// Production Ledger 1.4+ adds to the report the historical costs
+// (entries marked «Ιστορική»: before the ledger's start, kept for
+// statistics, outside every total) per product and as general, and each
+// product's net per copy since the start (avg_unit). With «With
+// historical costs» on, titleReport and overviewRep (last argument
+// true) add them: the result, the result since the start and the
+// break-even then count what the book cost before the ledger began.
+//   hasHist(rep)                 → does the report list historical costs
+//   histSum(rep, pids)           → { a, cofund, costs: { cat: cents } } for those products
+// Co-production (same version): a cost may carry the part a co-producer
+// (the author, a partner) paid with their own money (cofund, per product
+// and since the start). Two views (last argument of titleReport and
+// overviewRep, VIEWS):
+//   own    «Me personally»: income − creators' shares − only the costs
+//          the publisher paid (cost − cofund). The default.
+//   total  «Whole project»: income − every cost, co-producers' part
+//          included; creators' shares stay inside the project, so they
+//          are not taken off (nor royalties from terms).
 //
 // Production Ledger 1.3+ (wave P16, «Ανάλυση τίτλου») also answers
 // GET /wc/v3/pl/analysis: per product, copies by sales channel and by
@@ -285,7 +304,8 @@
   // left out), VAT out and in, net, net since the start, break-even.
   // The same figures as the report screen on the site.
   var MONEY = ["retail", "trade", "offsite", "revenue", "vat_out", "vat_in", "creators_rs", "shipping_charged",
-               "shipping_cost", "consumables", "payment_fees", "costs_total", "net"];
+               "shipping_cost", "consumables", "payment_fees", "costs_total", "cofund", "net"];
+  var VIEWS = ["own", "total"];
   function repReq(from, to) {
     var q = [];
     if (DAY_RE.test(from || "")) q.push("from=" + from);
@@ -298,7 +318,7 @@
            DAY_RE.test(j.from || "") && DAY_RE.test(j.to || "");
   }
   function zero() {
-    var z = { units_retail: 0, units_trade: 0, costs: {}, net_since_start: 0, be: null, rows: 0 };
+    var z = { units_retail: 0, units_trade: 0, costs: {}, net_since_start: 0, cofund_since: 0, creators_since: 0, be: null, rows: 0 };
     MONEY.forEach(function (k) { z[k] = 0; });
     return z;
   }
@@ -318,10 +338,63 @@
         });
       }
       z.net_since_start += int(typeof p.net_since_start === "number" ? p.net_since_start : p.net);
+      z.cofund_since += int(typeof p.cofund_since_start === "number" ? p.cofund_since_start : p.cofund);
+      z.creators_since += int(typeof p.creators_since_start === "number" ? p.creators_since_start : p.creators_rs);
       if (typeof p.break_even === "number" && p.break_even > 0) { be += Math.floor(p.break_even); beAny = true; }
     });
     z.be = beAny ? be : null;
     return z;
+  }
+  // ---------- Historical costs (Production Ledger 1.4+) ----------
+  function hasHist(rep) {
+    return !!(rep && rep.historical && typeof rep.historical === "object" && Array.isArray(rep.historical.products));
+  }
+  function histSum(rep, pids) {
+    var z = { a: 0, cofund: 0, costs: {} };
+    (hasHist(rep) ? rep.historical.products : []).forEach(function (p) {
+      if (!p || !pids[p.pid] || !p.costs || typeof p.costs !== "object") return;
+      z.cofund += int(p.cofund);
+      Object.keys(p.costs).forEach(function (c) {
+        var k = CATS.indexOf(c) >= 0 ? c : "general", v = int(p.costs[c]);
+        z.costs[k] = (z.costs[k] || 0) + v;
+        z.a += v;
+      });
+    });
+    return z;
+  }
+  function histGeneral(rep, whole) {
+    var g = hasHist(rep) && rep.historical.general && typeof rep.historical.general === "object" ? rep.historical.general : null;
+    return g ? int(g.total) - (whole ? 0 : int(g.cofund)) : 0;
+  }
+  // The title's net per copy since the start (after creators), its
+  // formats weighted by the copies each sold; null = nothing to go by.
+  // key avg_unit (after creators) or avg_total (before them).
+  function avgUnit(rep, pids, key) {
+    var k = key || "avg_unit", sum = 0, n = 0, any = null;
+    (rep && Array.isArray(rep.products) ? rep.products : []).forEach(function (p) {
+      if (!p || !pids[p.pid] || typeof p[k] !== "number" || !isFinite(p[k])) return;
+      var q = int(p.units_retail) + int(p.units_trade);
+      if (any === null) any = int(p[k]);
+      sum += int(p[k]) * q; n += q;
+    });
+    return n > 0 ? sum / n : any;
+  }
+  // A title's figures in one view: { costA, net, since, be }
+  function viewOf(z, h, royA, incA, view, rep, pids) {
+    var hA = h ? h.a : 0, hC = h ? h.cofund : 0;
+    if (view === "total") {
+      var since = z.net_since_start + z.creators_since - hA;
+      var costA = z.costs_total - z.creators_rs + hA;
+      return { costA: costA, net: incA - costA, since: since, be: beOf(since, avgUnit(rep, pids, "avg_total")) };
+    }
+    var cA = z.costs_total + royA + hA - z.cofund - hC;
+    var s = z.net_since_start - royA - hA + z.cofund_since + hC;
+    var be = hA || z.cofund_since ? beOf(s, avgUnit(rep, pids)) : z.be;
+    return { costA: cA, net: incA - cA, since: s, be: be };
+  }
+  // Copies still to sell to cover a negative result since the start.
+  function beOf(since, avg) {
+    return since < 0 && typeof avg === "number" && avg > 0 ? Math.ceil(-since / avg) : null;
   }
   function inRange(d, from, to) { return !!d && (!from || d >= from) && (!to || d <= to); }
   // Royalties from the title's own terms (Publishing, wave P6), for a
@@ -351,8 +424,9 @@
   }
   // A title's whole picture: the report's figures, with each cost
   // category's entries (supplier, invoice) from the records.
-  function titleReport(rep, recs, rs, title, pids, set) {
+  function titleReport(rep, recs, rs, title, pids, set, withHist, view) {
     var z = repSum(rep, pids);
+    var h = withHist && hasHist(rep) ? histSum(rep, pids) : null;
     var direct = forTitle((recs || []).filter(function (r) {
       return r && typeof r.id === "string" && r.id.charAt(0) === "e" && (r.del || inRange(r.d, rep.from, rep.to));
     }), pids, rs, set);
@@ -366,31 +440,38 @@
     var inc = { sales: { q: z.units_retail, a: z.retail }, trade: { q: z.units_trade, a: z.trade },
                 offsite: { a: z.offsite, rows: direct.inc.offsite.rows }, ship: z.shipping_charged };
     var incA = z.revenue + z.shipping_charged;
-    var costA = z.costs_total + royA;
+    var hA = h ? h.a : 0;
+    var hist = h ? { a: hA, cofund: h.cofund, costs: CATS.filter(function (k) { return h.costs[k]; }).map(function (k) { return { cat: k, a: h.costs[k] }; }) } : null;
+    var vw = view === "total" ? "total" : "own";
+    var v = viewOf(z, h, royA, incA, vw, rep, pids);
     return {
-      any: z.rows > 0, from: rep.from, to: rep.to, start: DAY_RE.test(rep.start || "") ? rep.start : "",
-      inc: inc, incA: incA,
+      view: vw, cofund: z.cofund + (h ? h.cofund : 0),
+      any: z.rows > 0 || hA > 0, from: rep.from, to: rep.to, start: DAY_RE.test(rep.start || "") ? rep.start : "",
+      inc: inc, incA: incA, hist: hist,
       costs: costs, direct: costs.reduce(function (s, c) { return s + c.a; }, 0),
       shared: { ship: z.shipping_cost, cons: z.consumables, fees: z.payment_fees },
       creators: z.creators_rs, shares: direct.shares, rsSince: direct.rsSince, roy: roy,
-      costA: costA,
+      costA: v.costA,
       vat: { out: z.vat_out, "in": z.vat_in, due: z.vat_out - z.vat_in },
-      net: incA - costA, since: z.net_since_start - royA, be: roy ? null : z.be
+      net: v.net, since: v.since, be: vw === "own" && roy ? null : v.be
     };
   }
   // Every title with figures, then the shop's other products and the
   // general expenses, so the last line is the ledger's grand total.
-  function overviewRep(pub, acct, rep, sku) {
-    var out = [], used = {};
+  function overviewRep(pub, acct, rep, sku, withHist, view) {
+    var out = [], used = {}, wh = !!withHist && hasHist(rep), tot = view === "total";
     ((pub && pub.titles) || []).forEach(function (tt) {
       var pids = pidsOf(tt, acct, sku);
       if (!Object.keys(pids).length) return;
       var z = repSum(rep, pids);
-      if (!z.rows) return;
+      var h = wh ? histSum(rep, pids) : null, hA = h ? h.a : 0;
+      if (!z.rows && !hA) return;
       Object.keys(pids).forEach(function (k) { used[k] = true; });
-      var roy = royEst(tt, pids, rep, z), royA = roy ? roy.a : 0;
-      out.push({ id: tt.id, t: tt.t, n: z.units_retail + z.units_trade, inc: z.revenue + z.shipping_charged,
-                 cost: z.costs_total + royA, net: z.net - royA, est: !!roy });
+      var roy = tot ? null : royEst(tt, pids, rep, z), royA = roy ? roy.a : 0;
+      var inc = z.revenue + z.shipping_charged;
+      var v = viewOf(z, h, royA, inc, tot ? "total" : "own", rep, pids);
+      out.push({ id: tt.id, t: tt.t, n: z.units_retail + z.units_trade, inc: inc,
+                 cost: v.costA, net: v.net, est: !!roy, hist: hA });
     });
     out.sort(function (a, b) { return a.net - b.net || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0); });
     var other = { n: 0, inc: 0, cost: 0, net: 0, k: 0 };
@@ -399,10 +480,24 @@
       other.k++;
       other.n += int(p.units_retail) + int(p.units_trade);
       other.inc += int(p.revenue) + int(p.shipping_charged);
-      other.cost += int(p.costs_total);
-      other.net += int(p.net);
+      var oc = tot ? int(p.costs_total) - int(p.creators_rs) : int(p.costs_total) - int(p.cofund);
+      other.cost += oc;
+      other.net += int(p.revenue) + int(p.shipping_charged) - oc;
     });
-    var gen = rep && rep.general && typeof rep.general === "object" ? int(rep.general.total) : 0;
+    if (wh) {
+      var seen = {};
+      (rep && Array.isArray(rep.products) ? rep.products : []).forEach(function (p) { if (p) seen[p.pid] = true; });
+      rep.historical.products.forEach(function (p) {
+        if (!p || used[p.pid]) return;
+        var one = {}; one[p.pid] = 1;
+        var hs = histSum(rep, one), a = tot ? hs.a : hs.a - hs.cofund;
+        if (!hs.a) return;
+        if (!seen[p.pid]) { other.k++; seen[p.pid] = true; }
+        other.cost += a;
+        other.net -= a;
+      });
+    }
+    var gen = (rep && rep.general && typeof rep.general === "object" ? int(rep.general.total) : 0) + (wh ? histGeneral(rep, tot) : 0);
     var titles = out.reduce(function (s, r) { return s + r.net; }, 0);
     return { rows: out, other: other, general: gen, total: titles + other.net - gen };
   }
@@ -569,7 +664,7 @@
     CATS: CATS, recReq: recReq, rsReq: rsReq, repReq: repReq, okEnv: okEnv, okRep: okRep, read: read,
     pidsOf: pidsOf, unknownPids: unknownPids, skuMap: skuMap,
     isOwn: isOwn, forTitle: forTitle, overview: overview,
-    repSum: repSum, royEst: royEst, titleReport: titleReport, overviewRep: overviewRep,
+    repSum: repSum, royEst: royEst, titleReport: titleReport, overviewRep: overviewRep, hasHist: hasHist, histSum: histSum, VIEWS: VIEWS,
     CHANNELS: CHANNELS, DELIVERIES: DELIVERIES, anaReq: anaReq, okAna: okAna, anaSum: anaSum, rates: rates, pkg: pkg,
     rateBody: rateBody, promoBody: promoBody, saleBody: saleBody
   };
