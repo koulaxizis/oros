@@ -170,12 +170,12 @@
   // dir:true, cloud:true }. Files puts its own disk rows first.
   // One index of the whole cloud-only list (folder → its rows), so a
   // folder walk (search, tree) over a Drive of 100k+ files does not scan
-  // the list once per folder. Rebuilt after 3 s, on any vault event,
+  // the list once per folder. Rebuilt after 60 s, on any vault event,
   // and after this module fetched or deleted something.
   var idx = null, idxAt = 0;
   function dropIdx() { idx = null; }
   function index(v) {
-    if (idx && Date.now() - idxAt < 3000) return idx;
+    if (idx && Date.now() - idxAt < 60000) return idx;
     var list;
     try { list = v.remoteOnly(root) || []; } catch (e) { list = []; }
     var map = {};
