@@ -51,12 +51,12 @@ function loadDrive(lang, od, disk, names) {
 }
 
 test("devices read as computer or phone, mirrored folders in the user's language", async () => {
-  const od = ["/internal/Drive/ckMobile/Camera backup/a.jpg", "/internal/Drive/ckDesktop/Music/m.mp3"];
+  const od = ["/internal/Drive/ckMobile/Camera backup/a.jpg", "/internal/Drive/ckDesktop/Music/m.mp3", "/internal/Drive/ckDesktop/Documents/d.pdf", "/internal/Drive/nas/Backups/b.zip"];
   for (const [lang, pc, ph, docs, cam] of [["en", "Computer (ckDesktop)", "Phone (ckMobile)", "Documents", "Camera backup 2"],
                                             ["el", "Υπολογιστής (ckDesktop)", "Κινητό (ckMobile)", "Έγγραφα", "Αντίγραφα κάμερας 2"]]) {
     const d = loadDrive(lang, od, { "/internal/Drive/ckLaptop": ["Camera backup 3"] });
-    const top = await d.decorate("/internal/Drive", [{ name: "ckDesktop", dir: true }, { name: "ckMobile", dir: true }, { name: "ckLaptop", dir: true }, { name: "readme.txt", dir: false }]);
-    assert.deepEqual([...top.map((e) => e.disp || e.name)], [pc, ph, (lang === "en" ? "Phone" : "Κινητό") + " (ckLaptop)", "readme.txt"], lang);
+    const top = await d.decorate("/internal/Drive", [{ name: "ckDesktop", dir: true }, { name: "ckMobile", dir: true }, { name: "ckLaptop", dir: true }, { name: "nas", dir: true }, { name: "readme.txt", dir: false }]);
+    assert.deepEqual([...top.map((e) => e.disp || e.name)], [pc, ph, (lang === "en" ? "Phone" : "Κινητό") + " (ckLaptop)", (lang === "en" ? "Device" : "Συσκευή") + " (nas)", "readme.txt"], lang);
     assert.equal(top[0].sub, undefined, "no second line without a name of one's own");
     const pcRows = await d.decorate("/internal/Drive/ckDesktop", [{ name: "Documents", dir: true }, { name: "Projects", dir: true }]);
     assert.equal(pcRows[0].disp || pcRows[0].name, docs);
@@ -86,7 +86,7 @@ test("Files: rename of a device or mirrored folder sets a shown name; slice wire
   assert.match(fnSrc(FILES, "submitNameDialog"), /DIALOG_MODE === "label"[\s\S]*namesCommit\(CORE\.nameSet/);
   assert.match(fnSrc(FILES, "listView"), /d\.decorate\(path, local\)/);
   const de = fs.readFileSync(path.join(ROOT, "i18n/de/files.js"), "utf8");
-  for (const k of ["dev.pc", "dev.phone", "f.desktop", "f.documents", "f.downloads", "f.music", "f.pictures", "f.videos", "f.camera", "lbl.title", "lbl.hint"]) {
+  for (const k of ["dev.pc", "dev.phone", "dev.any", "f.desktop", "f.documents", "f.downloads", "f.music", "f.pictures", "f.videos", "f.camera", "lbl.title", "lbl.hint"]) {
     assert.match(de, new RegExp('"' + k.replace(".", "\\.") + '":'), k);
   }
 });
@@ -101,3 +101,11 @@ function fnSrc(src, name) {
   }
   throw new Error(name);
 }
+
+test("search walks Drive with its cloud rows and finds the shown names", () => {
+  const src = fnSrc(FILES, "startSearch");
+  assert.match(src, /listView\(d\)/);
+  assert.match(src, /CORE\.fold\(e\.disp\)/);
+  assert.match(src, /else if \(!e\.cloud\) files\.push\(p\)/, "contents only of files on this device");
+  assert.match(fnSrc(FILES, "searchRow"), /m\.cloud[\s\S]*needLocal\(\[m\.path\]\)/);
+});

@@ -52,6 +52,7 @@
       "tools":      "orOS Drive: this folder",
       "dev.pc":     "Computer ({name})",
       "dev.phone":  "Phone ({name})",
+      "dev.any":    "Device ({name})",
       "f.desktop":  "Desktop",
       "f.documents":"Documents",
       "f.downloads":"Downloads",
@@ -92,6 +93,7 @@
       "tools":      "orOS Drive: αυτός ο φάκελος",
       "dev.pc":     "Υπολογιστής ({name})",
       "dev.phone":  "Κινητό ({name})",
+      "dev.any":    "Συσκευή ({name})",
       "f.desktop":  "Επιφάνεια εργασίας",
       "f.documents":"Έγγραφα",
       "f.downloads":"Λήψεις",
@@ -166,22 +168,47 @@
   // Cloud-only rows right under `path`: files { name, path, dir:false,
   // cloud:true, size, mtime } and the folders they imply { name, path,
   // dir:true, cloud:true }. Files puts its own disk rows first.
+  // One index of the whole cloud-only list (folder → its rows), so a
+  // folder walk (search, tree) over a Drive of 100k+ files does not scan
+  // the list once per folder. Rebuilt after 3 s, on any vault event,
+  // and after this module fetched or deleted something.
+  var idx = null, idxAt = 0;
+  function dropIdx() { idx = null; }
+  function index(v) {
+    if (idx && Date.now() - idxAt < 3000) return idx;
+    var list;
+    try { list = v.remoteOnly(root) || []; } catch (e) { list = []; }
+    var map = {};
+    list.forEach(function (r) {
+      if (!r || typeof r.path !== "string" || r.path.indexOf(root + "/") !== 0) return;
+      var parts = r.path.slice(root.length + 1).split("/"), dir = root;
+      for (var i = 0; i < parts.length; i++) {
+        var name = parts[i];
+        if (!name) return;
+        var kids = map[dir] || (map[dir] = {});
+        var last = i === parts.length - 1, p = dir + "/" + name;
+        if (!kids[name]) {
+          kids[name] = last
+            ? { name: name, path: p, dir: false, cloud: true, size: typeof r.s === "number" ? r.s : null, mtime: r.m || null }
+            : { name: name, path: p, dir: true, cloud: true };
+        }
+        dir = p;
+      }
+    });
+    idx = map; idxAt = Date.now();
+    return idx;
+  }
   function rows(path) {
     var v = vault();
     if (!v || !inDrive(path)) return Promise.resolve([]);
     return ready(v).then(function () {
-      var pre = path + "/", out = {}, list;
-      try { list = v.remoteOnly(path) || []; } catch (e) { list = []; }
-      list.forEach(function (r) {
-        if (!r || typeof r.path !== "string" || r.path.indexOf(pre) !== 0) return;
-        var rest = r.path.slice(pre.length), i = rest.indexOf("/");
-        var name = i < 0 ? rest : rest.slice(0, i);
-        if (!name || out[name]) return;
-        out[name] = i < 0
-          ? { name: name, path: r.path, dir: false, cloud: true, size: typeof r.s === "number" ? r.s : null, mtime: r.m || null }
-          : { name: name, path: pre + name, dir: true, cloud: true };
+      var kids = index(v)[path] || {};
+      // Fresh objects: Files marks its rows (disp, sub, cloud) in place.
+      return Object.keys(kids).map(function (k) {
+        var o = {}, r = kids[k];
+        Object.keys(r).forEach(function (f) { o[f] = r[f]; });
+        return o;
       });
-      return Object.keys(out).map(function (k) { return out[k]; });
     });
   }
 
@@ -222,7 +249,7 @@
         var p = todo[i];
         var name = p.slice(p.lastIndexOf("/") + 1);
         if (onStep) onStep(todo.length === 1 ? t("fetching", { name: name }) : t("fetchingN", { i: i + 1, n: todo.length }));
-        return v.fetch(p).then(function () { i++; return next(); }, function () {
+        return v.fetch(p).then(function () { dropIdx(); i++; return next(); }, function () {
           if (onStep) onStep("");
           toast(t("fetchFail", { name: name }));
           return false;
@@ -245,7 +272,7 @@
   function removeCloud(path) {
     var v = vault();
     if (!v || !inDrive(path) || path === root || typeof v.removeRemote !== "function") return Promise.resolve(0);
-    return v.removeRemote(path);
+    return v.removeRemote(path).then(function (n) { dropIdx(); return n; });
   }
   function syncSoon(reason) {
     var v = vault();
@@ -273,7 +300,7 @@
   function isLabelPath(p) { var d = depth(p); return d === 1 || d === 2; }
   function defaultName(p) {
     var d = depth(p), n = baseOf(p);
-    if (d === 1) return t(kinds[p] === "phone" ? "dev.phone" : "dev.pc", { name: n });
+    if (d === 1) return t(kinds[p] === "phone" ? "dev.phone" : kinds[p] === "pc" ? "dev.pc" : "dev.any", { name: n });
     if (d === 2) {
       if (/^Camera backup( \d+)?$/.test(n)) return t("f.camera") + n.slice(13);
       if (STD[n]) return t(STD[n]);
@@ -281,12 +308,14 @@
     return n;
   }
   function labelOf(p) { return isLabelPath(p) ? (userName(p) || defaultName(p)) : baseOf(p); }
-  // A phone is the device whose folder has a Camera backup (orOS Drive
-  // for Android makes it); every other device reads as a computer.
   function isCamera(n) { return /^Camera backup( \d+)?$/.test(n); }
+  // Android grants (DCIM, Download) and the Camera backup say phone;
+  // the desktop folders say computer; anything else stays a device.
+  var PHONE_HINT = /^(Camera backup( \d+)?|DCIM|Download)$/;
+  var PC_HINT = /^(Desktop|Documents|Downloads)$/;
   function learnKind(dev, names) {
-    if (names.some(isCamera)) kinds[dev] = "phone";
-    else if (!kinds[dev]) kinds[dev] = "pc";
+    if (names.some(function (n) { return PHONE_HINT.test(n); })) kinds[dev] = "phone";
+    else if (names.some(function (n) { return PC_HINT.test(n); })) kinds[dev] = "pc";
   }
   // Files' rows of `path`, after listView: shown names (e.disp), and the
   // real name under it when the person chose a name of their own.
@@ -296,13 +325,8 @@
     var devs = path === root ? entries.filter(function (e) { return e.dir; }) : [];
     if (depth(path) === 1) learnKind(path, entries.map(function (e) { return e.name; }));
     return Promise.all(devs.map(function (e) {
-      var p = root + "/" + e.name, names = [];
-      try {
-        (v ? v.remoteOnly(p) || [] : []).forEach(function (r) {
-          var rest = r && typeof r.path === "string" ? r.path.slice(p.length + 1) : "";
-          if (rest) names.push(rest.split("/")[0]);
-        });
-      } catch (x) {}
+      var p = root + "/" + e.name;
+      var names = v ? Object.keys(index(v)[p] || {}) : [];
       var disk = F && typeof F.ls === "function"
         ? Promise.resolve().then(function () { return F.ls(p); }).then(function (l) { return (l || []).map(function (x) { return x.name; }); }, function () { return []; })
         : Promise.resolve([]);
@@ -452,6 +476,7 @@
     if (!v || !inDrive(cwd) || cwd === root || busy) return;
     busy = true;
     v.evict(cwd).then(function (n) {
+      dropIdx();
       busy = false;
       toast(n === 1 ? t("freedOne") : n ? t("freed", { n: n }) : t("freedNone"));
       if (ctx && ctx.onDiskChanged) ctx.onDiskChanged();
@@ -466,6 +491,7 @@
     try { localStorage.removeItem("oros-files-drive-view"); } catch (e) {}
     if (v && typeof v.onStatus === "function") {
       var unsub = v.onStatus(function (kind, detail) {
+        dropIdx();
         // A sync brought new cloud files: Files lists them again.
         if (kind === "stats" && detail && cwd && inDrive(cwd) && ctx.onCloudChanged) ctx.onCloudChanged();
       });

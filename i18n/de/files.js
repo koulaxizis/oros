@@ -246,6 +246,7 @@ orosPack("de", "files", {
  "tools": "orOS Drive: dieser Ordner",
  "dev.pc": "Computer ({name})",
  "dev.phone": "Handy ({name})",
+ "dev.any": "Gerät ({name})",
  "f.desktop": "Desktop",
  "f.documents": "Dokumente",
  "f.downloads": "Downloads",

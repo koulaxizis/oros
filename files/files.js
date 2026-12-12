@@ -3846,13 +3846,17 @@
       if (!live()) return Promise.resolve(false);
       if (!stack.length) return Promise.resolve(true);
       var d = stack.pop();
-      return fsList(d).then(function (entries) {
+      // listView: a Drive folder lists its cloud-only rows too (F1) and
+      // the shown names (F2), so "Μουσική" finds Music.
+      return listView(d).then(function (entries) {
         entries.forEach(function (e) {
           var p = join(d, e.name);
           st.n++;
-          if (CORE.fold(e.name).indexOf(st.fq) !== -1) addHit(st, { name: e.name, dir: !!e.dir, path: p });
+          if (CORE.fold(e.name).indexOf(st.fq) !== -1 || (e.disp && CORE.fold(e.disp).indexOf(st.fq) !== -1)) {
+            addHit(st, { name: e.name, disp: e.disp, dir: !!e.dir, path: p, cloud: !!e.cloud });
+          }
           if (e.dir) stack.push(p);
-          else files.push(p);
+          else if (!e.cloud) files.push(p);           // contents: files on this device only
         });
       }, function () {}).then(function () {
         paintSearchSoon(st);
@@ -4028,7 +4032,8 @@
     li.appendChild(glyph);
     var name = document.createElement("span");
     name.className = "ename";
-    name.textContent = m.name;
+    name.textContent = m.disp || m.name;
+    if (m.cloud && drv()) name.appendChild(drv().badge());
     li.appendChild(name);
     var sub = document.createElement("span");
     sub.className = "subpath";
@@ -4052,6 +4057,10 @@
     }
     function open() {
       if (m.dir) { navigate(m.path); return; }
+      if (m.cloud) {                        // F1: down first, then as usual
+        needLocal([m.path]).then(function (ok) { if (ok) { m.cloud = false; openFileAt(m.path); } });
+        return;
+      }
       openFileAt(m.path);
     }
     li.addEventListener("click", open);
