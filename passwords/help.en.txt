@@ -17,14 +17,25 @@ Press an entry to see it. Passwords and hidden fields show dots until you press 
 
 Search finds words in titles, usernames, websites, tags, notes and fields that are not hidden. The buttons under the search show `Favourites`, `2FA codes`, `Weak` passwords and passwords `Reused` in more than one entry, and the tag list shows one tag.
 
-## Cards, identities, addresses and notes
-`New` asks what you want to keep: a `Login`, a `Payment card`, an `Identity`, an `Address`, a `2FA code` or a `Secure note`. Each has its own form, and the list shows an icon and a short line for each one. `All types` above the list shows one type only.
+## Cards, documents, Wi-Fi and other types
+`New` asks what you want to keep, in groups: `Accounts` (`Login`, `2FA code`, `SSH key`), `Money` (`Payment card`, `Bank account`, `Membership card`, `Crypto wallet`), `Documents` (`Identity`, `ID card`, `Passport`, `Driving licence`, `Health insurance card`), `Home` (`Address`, `Wi-Fi network`) and `Other` (`Secure note`, `Software licence`, `Your own type`). Each has its own form, and the list shows an icon and a short line for each one. `All types` above the list shows one type only.
 - Payment card: cardholder name, card number, expiry date (MM/YY), security code (CVV), PIN, bank and the bank's website. The number is checked (check digit) and its network is shown (Visa, Mastercard and others). The list shows only its last four digits, and `Expires soon` or `Expired` near its expiry date. `Copy in order` copies the number, then the expiry, then the code, then the name, one per press, for a payment form.
-- Identity: title, name, date of birth, email, phone, company, ID card, passport and driving licence with their expiry dates, tax number, social security number and insurance number. Documents that expire soon are marked. `Copy name` copies the whole name.
+- Identity: title, name, date of birth, email, phone, company, tax number, social security number and insurance number. Documents that expire soon are marked. `Copy name` copies the whole name. An identity from before the separate documents may still hold an ID card, passport, driving licence or IBAN: `Split into documents` gives each its own entry (the name and birth date are copied), with `Undo`.
+- ID card, Passport, Driving licence: name, number, date of birth, issue and expiry dates, issuing authority and country; a passport also nationality, place of birth and sex, a licence its categories (AM, A, B…). The list and the entry show `Expires soon` from 60 days before the expiry date.
+- Health insurance card: insured person, social security number (ΑΜΚΑ in Greece), insurer, card number (such as the European Health Insurance Card) and expiry.
+- Bank account: holder, bank, IBAN, BIC, account number, the bank's phone and website.
+- Membership card: a loyalty, library or gym card. `Show at the till` shows its number as a barcode (EAN-13 or Code 128, chosen from the number) or as a QR code, big enough for the shop's scanner.
+- Wi-Fi network: network name, password, security (WPA/WPA2, WPA3, WEP or none) and whether the network is hidden. `Scan a Wi-Fi QR code` reads the QR code of a router or of another phone. `QR code to join` shows a code a guest scans to connect without typing; it carries the password, so close it when they are connected.
+- Software licence: version, licence key, registered email, order number, purchase and expiry dates.
+- Crypto wallet: network, address, recovery phrase and wallet password. The phrase shows dots until you press `Show`.
+- SSH key: private key, public key, fingerprint and passphrase. `Make a new key (Ed25519)` makes a new key on this device; give only the public key to servers. Pasting a public key fills in its fingerprint.
+- Your own type: name the type (for example `Library card`) and add your own fields. The next time, `New` lists it under `Your types` with the same fields, empty.
 - Address: recipient, street, floor, city, postal code, region, country and phone. `Copy address` copies it as lines.
-- Secure note: text that shows dots until you press `Show`, for Wi-Fi passwords, recovery codes or a lock combination.
+- Secure note: text that shows dots until you press `Show`, for recovery codes or a lock combination.
 
-Card numbers, codes, PINs and document numbers are hidden like passwords and leave the clipboard after 30 seconds. None of them ever appears in search results, Today, the Assistant or notifications.
+Card numbers, codes, PINs, document numbers, IBANs, Wi-Fi passwords, recovery phrases and private keys are hidden like passwords and leave the clipboard after 30 seconds. None of them ever appears in search results, Today, the Assistant, Claude or notifications. On an Android phone, autofill offers ID card and passport numbers and IBANs only when you choose them yourself (`Choose a document number from orOS`); Wi-Fi passwords, recovery phrases and keys are never in it.
+
+An older orOS (Portable, Live USB or a phone not yet updated) keeps the new types whole when it syncs, and shows them as logins with their fields until it is updated.
 
 A login made from a card or an identity of another app (fields such as `Number` and `Security code`, or `First name` and `Passport number`) shows `Convert`: it turns the entry into a card or an identity, with `Undo`. An identity with an address gives an identity and an address.
 

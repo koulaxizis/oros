@@ -327,7 +327,7 @@
       (Array.isArray(it.passwordHistory) ? it.passwordHistory : []).forEach(function (h) {
         if (h && h.password) e.hist.push({ pw: str(h.password, LIM.pw), t: msOf(h.lastUsedDate) || e.m });
       });
-      var K = kinds(), hint = it.type === 3 ? "card" : it.type === 4 ? "identity" : it.type === 2 ? "note" : "";
+      var K = kinds(), hint = it.type === 3 ? "card" : it.type === 4 ? "identity" : it.type === 2 ? "note" : it.type === 5 ? "ssh" : "";
       var list = K && hint ? K.fromLabels(e, hint, function () { return newId(); }) : [e];
       list.forEach(function (x) {
         var n = normEntry(x, now);
@@ -461,7 +461,7 @@
           type: typed.type, reprompt: 0, name: e.title || "-", notes: e.notes || null, favorite: !!e.fav,
           fields: typed.fields, collectionIds: null, revisionDate: iso(e.m), creationDate: iso(e.c), passwordHistory: null
         };
-        ["card", "identity", "secureNote"].forEach(function (k) { if (typed[k]) it[k] = typed[k]; });
+        ["card", "identity", "secureNote", "sshKey"].forEach(function (k) { if (typed[k]) it[k] = typed[k]; });
         return it;
       }
       return {

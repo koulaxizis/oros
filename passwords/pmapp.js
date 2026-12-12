@@ -228,9 +228,9 @@
       "k.pickText": "What do you want to keep?",
       "k.loginHint": "A website or app account",
       "k.cardHint": "Credit, debit or prepaid card",
-      "k.identityHint": "Your name, ID card, passport, tax and social security numbers",
+      "k.identityHint": "Your name, contact details, tax and social security numbers",
       "k.addressHint": "Home, work or delivery address",
-      "k.noteHint": "Text that only you can open (Wi-Fi, recovery codes, combinations)",
+      "k.noteHint": "Text that only you can open (recovery codes, combinations)",
       "f.kind": "Type",
       "f.anyKind": "All types",
       "kf.login": "Logins",
@@ -292,6 +292,126 @@
       "e.editKind": "Edit {kind}",
       "e.countryNone": "Choose a country",
       "e.countryOther": "Other (as written)",
+      "k.wifi": "Wi-Fi network",
+      "k.idcard": "ID card",
+      "k.passport": "Passport",
+      "k.license": "Driving licence",
+      "k.health": "Health insurance card",
+      "k.bank": "Bank account",
+      "k.member": "Membership card",
+      "k.software": "Software licence",
+      "k.crypto": "Crypto wallet",
+      "k.ssh": "SSH key",
+      "k.custom": "Your own type",
+      "k.wifiHint": "Network name and password, with a QR code guests can scan",
+      "k.idcardHint": "National identity card",
+      "k.passportHint": "Passport number, dates and issuing country",
+      "k.licenseHint": "Number, categories and expiry",
+      "k.healthHint": "Social security number, insurer, European health card",
+      "k.bankHint": "IBAN, BIC and account number",
+      "k.memberHint": "Loyalty, library or gym card, its barcode shown at the till",
+      "k.softwareHint": "Licence key, version and order",
+      "k.cryptoHint": "Address and recovery phrase",
+      "k.sshHint": "Private and public key, or make a new one",
+      "k.customHint": "Name the type and add your own fields",
+      "kf.wifi": "Wi-Fi networks",
+      "kf.idcard": "ID cards",
+      "kf.passport": "Passports",
+      "kf.license": "Driving licences",
+      "kf.health": "Health cards",
+      "kf.bank": "Bank accounts",
+      "kf.member": "Membership cards",
+      "kf.software": "Software licences",
+      "kf.crypto": "Crypto wallets",
+      "kf.ssh": "SSH keys",
+      "kf.custom": "Your own types",
+      "kg.acc": "Accounts",
+      "kg.pay": "Money",
+      "kg.docs": "Documents",
+      "kg.home": "Home",
+      "kg.other": "Other",
+      "kg.yours": "Your types",
+      "wf.ssid": "Network name (SSID)",
+      "wf.pw": "Wi-Fi password",
+      "wf.sec": "Security",
+      "wf.hidden": "Hidden network",
+      "wf.sec.WPA": "WPA / WPA2",
+      "wf.sec.SAE": "WPA3",
+      "wf.sec.WEP": "WEP (old)",
+      "wf.sec.nopass": "None (open network)",
+      "wf.qr": "QR code to join",
+      "wf.qrTitle": "Join {name}",
+      "wf.qrWarn": "Whoever scans or photographs this code gets the Wi-Fi password. Close it when your guest is connected.",
+      "wf.scan": "Scan a Wi-Fi QR code",
+      "wf.notWifi": "This QR code is not a Wi-Fi network.",
+      "wf.read": "Wi-Fi network read.",
+      "yes": "Yes",
+      "doc.first": "First name",
+      "doc.last": "Last name",
+      "doc.birth": "Date of birth",
+      "doc.issued": "Issue date",
+      "doc.exp": "Expiry date",
+      "doc.auth": "Issued by",
+      "doc.country": "Country",
+      "ic.num": "ID card number",
+      "pp.num": "Passport number",
+      "pp.nat": "Nationality",
+      "pp.place": "Place of birth",
+      "pp.sex": "Sex",
+      "pp.country": "Issuing country",
+      "pp.sex.F": "Female (F)",
+      "pp.sex.M": "Male (M)",
+      "pp.sex.X": "Unspecified (X)",
+      "dl.num": "Licence number",
+      "dl.cats": "Categories (AM, A, B…)",
+      "hc.holder": "Insured person",
+      "hc.num": "Social security number",
+      "hc.insurer": "Insurer",
+      "hc.card": "Card number",
+      "bk.holder": "Account holder",
+      "bk.bank": "Bank",
+      "bk.iban": "IBAN",
+      "bk.bic": "BIC / SWIFT",
+      "bk.acct": "Account number",
+      "bk.phone": "Bank phone",
+      "bk.urls": "Bank website",
+      "mb.holder": "Member name",
+      "mb.num": "Member number",
+      "mb.code": "Code on the card",
+      "mb.code.": "Automatic",
+      "mb.code.qr": "QR code",
+      "mb.code.c128": "Barcode (Code 128)",
+      "mb.code.ean13": "Barcode (EAN-13)",
+      "mb.pin": "PIN",
+      "mb.urls": "Website",
+      "mb.show": "Show at the till",
+      "mb.noCode": "This number cannot be drawn as the chosen code.",
+      "mb.bright": "Turn the screen brightness up if the scanner does not read it.",
+      "sw.ver": "Version",
+      "sw.key": "Licence key",
+      "sw.email": "Registered email",
+      "sw.order": "Order number",
+      "sw.bought": "Purchase date",
+      "sw.urls": "Website",
+      "cw.net": "Network (Bitcoin, Ethereum…)",
+      "cw.addr": "Address",
+      "cw.seed": "Recovery phrase",
+      "cw.pass": "Wallet password",
+      "sh.priv": "Private key",
+      "sh.pub": "Public key",
+      "sh.fp": "Fingerprint",
+      "sh.pass": "Passphrase",
+      "sh.gen": "Make a new key (Ed25519)",
+      "sh.genDone": "New key made. Save to keep it; give only the public key to servers.",
+      "sh.genFail": "This browser cannot make Ed25519 keys.",
+      "sh.replace": "Replace the key in this entry with a new one?",
+      "cu.type": "Type name (e.g. Library card)",
+      "cu.new": "New {type}",
+      "cu.newHint": "With the fields of your last {type}",
+      "id.split": "Split into documents",
+      "id.splitText": "ID card, passport, driving licence and IBAN can each get its own entry with its own dates. The name and birth date are copied; tax, social security and insurance numbers stay here.",
+      "id.splitGo": "Move",
+      "id.splitDone": "{n} documents now have their own entries.",
       "addon": "To fill in and save logins on websites, install the orOS browser add-on (useoros.online/download)."
     },
     el: {
@@ -481,9 +601,9 @@
       "k.pickText": "Τι θέλεις να φυλάξεις;",
       "k.loginHint": "Λογαριασμός σε ιστότοπο ή εφαρμογή",
       "k.cardHint": "Πιστωτική, χρεωστική ή προπληρωμένη κάρτα",
-      "k.identityHint": "Το όνομά σου, ταυτότητα, διαβατήριο, ΑΦΜ και ΑΜΚΑ",
+      "k.identityHint": "Το όνομά σου, στοιχεία επικοινωνίας, ΑΦΜ και ΑΜΚΑ",
       "k.addressHint": "Διεύθυνση σπιτιού, δουλειάς ή παράδοσης",
-      "k.noteHint": "Κείμενο που ανοίγεις μόνο εσύ (Wi-Fi, κωδικοί ανάκτησης, συνδυασμοί)",
+      "k.noteHint": "Κείμενο που ανοίγεις μόνο εσύ (κωδικοί ανάκτησης, συνδυασμοί)",
       "f.kind": "Τύπος",
       "f.anyKind": "Όλοι οι τύποι",
       "kf.login": "Συνδέσεις",
@@ -545,6 +665,126 @@
       "e.editKind": "Επεξεργασία: {kind}",
       "e.countryNone": "Διάλεξε χώρα",
       "e.countryOther": "Άλλη (όπως γράφτηκε)",
+      "k.wifi": "Δίκτυο Wi-Fi",
+      "k.idcard": "Ταυτότητα (ΑΔΤ)",
+      "k.passport": "Διαβατήριο",
+      "k.license": "Δίπλωμα οδήγησης",
+      "k.health": "Κάρτα υγείας",
+      "k.bank": "Τραπεζικός λογαριασμός",
+      "k.member": "Κάρτα μέλους",
+      "k.software": "Άδεια λογισμικού",
+      "k.crypto": "Πορτοφόλι crypto",
+      "k.ssh": "Κλειδί SSH",
+      "k.custom": "Δικό σου είδος",
+      "k.wifiHint": "Όνομα δικτύου και κωδικός, με QR που σκανάρουν οι επισκέπτες",
+      "k.idcardHint": "Αστυνομική ταυτότητα",
+      "k.passportHint": "Αριθμός, ημερομηνίες και χώρα έκδοσης",
+      "k.licenseHint": "Αριθμός, κατηγορίες και λήξη",
+      "k.healthHint": "ΑΜΚΑ, ασφαλιστικός φορέας, ευρωπαϊκή κάρτα υγείας",
+      "k.bankHint": "IBAN, BIC και αριθμός λογαριασμού",
+      "k.memberHint": "Κάρτα πόντων, βιβλιοθήκης ή γυμναστηρίου, με barcode για το ταμείο",
+      "k.softwareHint": "Κλειδί άδειας, έκδοση και παραγγελία",
+      "k.cryptoHint": "Διεύθυνση και φράση ανάκτησης",
+      "k.sshHint": "Ιδιωτικό και δημόσιο κλειδί, ή φτιάξε νέο",
+      "k.customHint": "Δώσε όνομα στο είδος και πρόσθεσε τα δικά σου πεδία",
+      "kf.wifi": "Δίκτυα Wi-Fi",
+      "kf.idcard": "Ταυτότητες (ΑΔΤ)",
+      "kf.passport": "Διαβατήρια",
+      "kf.license": "Διπλώματα οδήγησης",
+      "kf.health": "Κάρτες υγείας",
+      "kf.bank": "Τραπεζικοί λογαριασμοί",
+      "kf.member": "Κάρτες μέλους",
+      "kf.software": "Άδειες λογισμικού",
+      "kf.crypto": "Πορτοφόλια crypto",
+      "kf.ssh": "Κλειδιά SSH",
+      "kf.custom": "Δικά σου είδη",
+      "kg.acc": "Λογαριασμοί",
+      "kg.pay": "Χρήματα",
+      "kg.docs": "Έγγραφα",
+      "kg.home": "Σπίτι",
+      "kg.other": "Άλλα",
+      "kg.yours": "Τα είδη σου",
+      "wf.ssid": "Όνομα δικτύου (SSID)",
+      "wf.pw": "Κωδικός Wi-Fi",
+      "wf.sec": "Ασφάλεια",
+      "wf.hidden": "Κρυφό δίκτυο",
+      "wf.sec.WPA": "WPA / WPA2",
+      "wf.sec.SAE": "WPA3",
+      "wf.sec.WEP": "WEP (παλιό)",
+      "wf.sec.nopass": "Χωρίς (ανοιχτό δίκτυο)",
+      "wf.qr": "QR για σύνδεση",
+      "wf.qrTitle": "Σύνδεση στο {name}",
+      "wf.qrWarn": "Όποιος σκανάρει ή φωτογραφίσει αυτόν τον κωδικό παίρνει τον κωδικό του Wi-Fi. Κλείσ' τον μόλις συνδεθεί ο επισκέπτης σου.",
+      "wf.scan": "Σάρωση QR Wi-Fi",
+      "wf.notWifi": "Αυτός ο κωδικός QR δεν είναι δίκτυο Wi-Fi.",
+      "wf.read": "Το δίκτυο Wi-Fi διαβάστηκε.",
+      "yes": "Ναι",
+      "doc.first": "Όνομα",
+      "doc.last": "Επώνυμο",
+      "doc.birth": "Ημερομηνία γέννησης",
+      "doc.issued": "Ημερομηνία έκδοσης",
+      "doc.exp": "Ημερομηνία λήξης",
+      "doc.auth": "Αρχή έκδοσης",
+      "doc.country": "Χώρα",
+      "ic.num": "Αριθμός ταυτότητας (ΑΔΤ)",
+      "pp.num": "Αριθμός διαβατηρίου",
+      "pp.nat": "Υπηκοότητα",
+      "pp.place": "Τόπος γέννησης",
+      "pp.sex": "Φύλο",
+      "pp.country": "Χώρα έκδοσης",
+      "pp.sex.F": "Γυναίκα (F)",
+      "pp.sex.M": "Άνδρας (M)",
+      "pp.sex.X": "Απροσδιόριστο (X)",
+      "dl.num": "Αριθμός διπλώματος",
+      "dl.cats": "Κατηγορίες (AM, A, B…)",
+      "hc.holder": "Ασφαλισμένος",
+      "hc.num": "ΑΜΚΑ",
+      "hc.insurer": "Ασφαλιστικός φορέας",
+      "hc.card": "Αριθμός κάρτας",
+      "bk.holder": "Δικαιούχος",
+      "bk.bank": "Τράπεζα",
+      "bk.iban": "IBAN",
+      "bk.bic": "BIC / SWIFT",
+      "bk.acct": "Αριθμός λογαριασμού",
+      "bk.phone": "Τηλέφωνο τράπεζας",
+      "bk.urls": "Ιστότοπος τράπεζας",
+      "mb.holder": "Όνομα μέλους",
+      "mb.num": "Αριθμός μέλους",
+      "mb.code": "Κωδικός στην κάρτα",
+      "mb.code.": "Αυτόματα",
+      "mb.code.qr": "Κωδικός QR",
+      "mb.code.c128": "Barcode (Code 128)",
+      "mb.code.ean13": "Barcode (EAN-13)",
+      "mb.pin": "PIN",
+      "mb.urls": "Ιστότοπος",
+      "mb.show": "Δείξε στο ταμείο",
+      "mb.noCode": "Αυτός ο αριθμός δεν σχεδιάζεται με τον κωδικό που διάλεξες.",
+      "mb.bright": "Δυνάμωσε τη φωτεινότητα της οθόνης αν δεν το διαβάζει το μηχάνημα.",
+      "sw.ver": "Έκδοση",
+      "sw.key": "Κλειδί άδειας",
+      "sw.email": "Email εγγραφής",
+      "sw.order": "Αριθμός παραγγελίας",
+      "sw.bought": "Ημερομηνία αγοράς",
+      "sw.urls": "Ιστότοπος",
+      "cw.net": "Δίκτυο (Bitcoin, Ethereum…)",
+      "cw.addr": "Διεύθυνση",
+      "cw.seed": "Φράση ανάκτησης",
+      "cw.pass": "Κωδικός πορτοφολιού",
+      "sh.priv": "Ιδιωτικό κλειδί",
+      "sh.pub": "Δημόσιο κλειδί",
+      "sh.fp": "Αποτύπωμα",
+      "sh.pass": "Φράση πρόσβασης",
+      "sh.gen": "Φτιάξε νέο κλειδί (Ed25519)",
+      "sh.genDone": "Φτιάχτηκε νέο κλειδί. Αποθήκευσε για να μείνει· στους servers δίνεις μόνο το δημόσιο κλειδί.",
+      "sh.genFail": "Αυτός ο browser δεν μπορεί να φτιάξει κλειδιά Ed25519.",
+      "sh.replace": "Να αντικατασταθεί το κλειδί αυτής της εγγραφής με νέο;",
+      "cu.type": "Όνομα είδους (π.χ. Κάρτα βιβλιοθήκης)",
+      "cu.new": "Νέο: {type}",
+      "cu.newHint": "Με τα πεδία του τελευταίου «{type}» σου",
+      "id.split": "Χώρισε σε έγγραφα",
+      "id.splitText": "Ταυτότητα, διαβατήριο, δίπλωμα και IBAN μπορούν να πάρουν το καθένα δική του εγγραφή με δικές του ημερομηνίες. Το όνομα και η ημερομηνία γέννησης αντιγράφονται· ΑΦΜ, ΑΜΚΑ και ΑΜΑ μένουν εδώ.",
+      "id.splitGo": "Μετάφερε",
+      "id.splitDone": "{n} έγγραφα έχουν πια δικές τους εγγραφές.",
       "addon": "Για συμπλήρωση και αποθήκευση λογαριασμών σε ιστότοπους, εγκατάστησε το πρόσθετο orOS για browser (useoros.online/download)."
     }
   };
@@ -1237,7 +1477,7 @@
     opts = opts || {};
     var row = el("div", "pv-field");
     row.appendChild(el("span", "pv-field-label", label));
-    var val = el("span", "pv-field-value" + (opts.mono ? " mono" : ""));
+    var val = el("span", "pv-field-value" + (opts.mono ? " mono" : "") + (opts.pre ? " pre" : ""));
     var shown = !opts.secret;
     function paint() { val.textContent = shown ? value : "••••••••••"; }
     paint();
@@ -1369,8 +1609,19 @@
   // ---------- 7b. Cards, identities, addresses, notes (PW-K1) ----------
   // Typed values live in reserved fields (pmkinds.js); everything is
   // put on the page with textContent only.
-  var KIND_ICON = { card: "💳", identity: "🪪", address: "🏠", otp: "⏱", note: "📝" };
-  var KPRE = { card: "cc", identity: "id", address: "ad" };
+  var KIND_ICON = { card: "💳", identity: "👤", address: "🏠", otp: "⏱", note: "📝", wifi: "📶", idcard: "🪪",
+                    passport: "🛂", license: "🚗", health: "🩺", bank: "🏦", member: "🎫", software: "💿",
+                    crypto: "🪙", ssh: "🔐", custom: "🗂️" };
+  var KPRE = PK.PRE;
+  // The kinds of the New dialog, in groups (PW-K2).
+  var KIND_GROUPS = [
+    ["kg.acc", ["login", "otp", "ssh"]],
+    ["kg.pay", ["card", "bank", "member", "crypto"]],
+    ["kg.docs", ["identity", "idcard", "passport", "license", "health"]],
+    ["kg.home", ["address", "wifi"]],
+    ["kg.other", ["note", "software", "custom"]]
+  ];
+  var DOC_KINDS = ["idcard", "passport", "license"];
   var regionNames = null;
   function countryName(code) {
     if (!code || !/^[A-Z]{2}$/.test(code)) return code || "";
@@ -1379,7 +1630,19 @@
       return regionNames.of(code) || code;
     } catch (e) { return code; }
   }
-  function kLabel(kind, key) { return t(KPRE[kind] + "." + key); }
+  function hasT(key) { return (STRINGS[LANG] || {})[key] !== undefined || STRINGS.en[key] !== undefined; }
+  // A field's name: its own string, else the shared document one
+  // (doc.first, doc.exp…), else the English export name.
+  function kLabel(kind, key) {
+    var k = KPRE[kind] + "." + key;
+    if (hasT(k)) return t(k);
+    if (hasT("doc." + key)) return t("doc." + key);
+    return PK.EN[k] || key;
+  }
+  function optLabel(kind, key, v) {
+    var k = KPRE[kind] + "." + key + "." + v;
+    return hasT(k) ? t(k) : (v || "—");
+  }
   function fmtDay(iso) {
     var d = PK.normDate(iso);
     if (!d) return iso || "";
@@ -1391,13 +1654,7 @@
     } catch (e) { return d; }
   }
   // "expired" | "soon" | "" for the list and the detail view.
-  function typedStatus(e) {
-    var kind = PK.kindOf(e), d = PK.dataOf(e), worst = "";
-    function take(s) { if (s === "expired" || (s === "soon" && worst !== "expired")) worst = s; }
-    if (kind === "card") take(PK.expStatus(d.exp));
-    if (kind === "identity") ["idexp", "passexp", "licexp"].forEach(function (k) { take(PK.dateStatus(d[k])); });
-    return worst;
-  }
+  function typedStatus(e) { return PK.status(e); }
   function statusChip(s) {
     var c = el("span", "pv-flag warnf pv-st", t("st." + s));
     c.setAttribute("data-st", s);
@@ -1430,22 +1687,46 @@
     var d = dialog(t("k.pick"));
     d.body.appendChild(el("p", "hint", t("k.pickText")));
     var list = el("div", "pv-menu pv-kinds");
-    PK.KINDS.forEach(function (k) {
-      var b = btn(null, "pv-menu-item pv-kind", function () {
-        d.close();
-        if (k === "login") openEditor(null);
-        else if (k === "otp") openEditor(null, null, null, "otp");
-        else openTypedEditor(null, k);
-      });
+    function item(k, titleText, subText, go) {
+      var b = btn(null, "pv-menu-item pv-kind", function () { d.close(); go(); });
       b.setAttribute("data-kind", k);
       var ic = el("span", "pv-badge" + (k !== "login" ? " pv-badge-" + k : ""), KIND_ICON[k] || "🔑");
       ic.setAttribute("aria-hidden", "true");
       b.appendChild(ic);
       var tx = el("span", "pv-item-text");
-      tx.appendChild(el("span", "pv-item-title", t("k." + k)));
-      tx.appendChild(el("span", "pv-item-sub", t("k." + k + "Hint")));
+      tx.appendChild(el("span", "pv-item-title", titleText));
+      tx.appendChild(el("span", "pv-item-sub", subText));
       b.appendChild(tx);
       list.appendChild(b);
+      return b;
+    }
+    // "Your types": each type name of your own entries, with the fields
+    // of its newest entry (PW-K2 templates; nothing extra is stored).
+    var tpls = {};
+    entries().forEach(function (e) {
+      if (PK.kindOf(e) !== "custom") return;
+      var name = (PK.dataOf(e).type || "").trim();
+      if (name && (!tpls[name] || e.m > tpls[name].m)) tpls[name] = e;
+    });
+    var tplNames = Object.keys(tpls).sort(function (a, b) { return a.localeCompare(b); });
+    var groups = KIND_GROUPS.slice();
+    if (tplNames.length) groups.push(["kg.yours", null]);
+    groups.forEach(function (g) {
+      list.appendChild(el("h3", "pv-kind-group", t(g[0])));
+      if (!g[1]) {
+        tplNames.forEach(function (name) {
+          item("custom", t("cu.new", { type: name }), t("cu.newHint", { type: name }), function () { openTypedEditor(null, "custom", tpls[name]); })
+            .setAttribute("data-tpl", name);
+        });
+        return;
+      }
+      g[1].forEach(function (k) {
+        item(k, t("k." + k), t("k." + k + "Hint"), function () {
+          if (k === "login") openEditor(null);
+          else if (k === "otp") openEditor(null, null, null, "otp");
+          else openTypedEditor(null, k);
+        });
+      });
     });
     d.body.appendChild(list);
     d.actions(t("d.cancel"));
@@ -1501,7 +1782,7 @@
       opts = opts || {};
       var spec = PK.specOf(kind).filter(function (x) { return x.k === key; })[0] || {};
       var value = opts.value != null ? opts.value : d[key];
-      var r = rowCopy(kLabel(kind, key), value, { secret: !!spec.h, mono: !!spec.h || opts.mono });
+      var r = rowCopy(kLabel(kind, key), value, { secret: !!spec.h, mono: !!spec.h || opts.mono, pre: opts.pre });
       if (opts.status) {
         var s2 = opts.status(d[key]);
         if (s2 === "expired" || s2 === "soon") r.querySelector(".pv-field-label").appendChild(statusChip(s2));
@@ -1545,6 +1826,7 @@
         if (d[p[1]]) row(p[1], { value: fmtDay(d[p[1]]), status: PK.dateStatus });
       });
       ["tax", "ssn", "ins"].forEach(function (k) { row(k); });
+      if (["idno", "pass", "lic", "iban"].some(function (k) { return d[k]; })) card.appendChild(splitBanner(e));
     } else if (kind === "address") {
       var lines = PK.addressLines(d, countryName);
       if (lines.length) {
@@ -1578,6 +1860,7 @@
       nb.appendChild(na);
       card.appendChild(nb);
     }
+    if (PK.K2.indexOf(kind) >= 0) renderK2(card, e, kind, d, row, sub);
     PK.visibleFields(e).forEach(function (f) { card.appendChild(rowCopy(f.n || t("v.fields"), f.v, { secret: !!f.h, mono: !!f.h })); });
     if (e.notes && kind !== "note") {
       var n = el("div", "pv-field pv-notes");
@@ -1592,6 +1875,176 @@
     }
     card.appendChild(el("p", "hint", t("v.modified", { d: fmtDate(e.m) }) + " · " + t("v.created", { d: fmtDate(e.c) })));
     root.appendChild(card);
+  }
+
+
+  // ---------- 7c. The PW-K2 kinds ----------
+  function renderK2(card, e, kind, d, row, sub) {
+    if (kind === "custom" && d.type && sub.firstChild) sub.firstChild.textContent = d.type;
+    var acts = el("div", "pv-row pv-seq");
+    if (kind === "wifi" && d.ssid) acts.appendChild(btn(t("wf.qr"), "act primary", function () { wifiQrDialog(e, d); }));
+    if (kind === "member" && d.num) acts.appendChild(btn(t("mb.show"), "act primary", function () { memberDialog(e, d); }));
+    if (DOC_KINDS.indexOf(kind) >= 0 && (d.first || d.last)) {
+      acts.appendChild(plainCopy(t("v.copyName"), [d.first, d.last].filter(Boolean).join(" ")));
+    }
+    if (acts.firstChild) card.appendChild(acts);
+    if (kind !== "custom") PK.specOf(kind).forEach(function (s) {
+      if (!d[s.k]) return;
+      if (s.t === "date") row(s.k, { value: fmtDay(d[s.k]), status: /exp$/.test(s.k) ? PK.dateStatus : null });
+      else if (s.t === "country") row(s.k, { value: countryName(d[s.k]) });
+      else if (s.t === "opt") row(s.k, { value: optLabel(kind, s.k, d[s.k]) });
+      else if (s.t === "bool") row(s.k, { value: t("yes") });
+      else if (s.t === "multi") row(s.k, { mono: true, pre: true });
+      else row(s.k, { mono: ["num", "iban", "bic", "acct", "addr", "fp", "key"].indexOf(s.k) >= 0 });
+    });
+    if (PK.URL_KINDS.indexOf(kind) >= 0) {
+      e.urls.forEach(function (u) { card.appendChild(rowCopy(kLabel(kind, "urls"), u, { link: PC.safeUrl(u) })); });
+    }
+  }
+
+  // A QR code on a canvas (white quiet zone of 4 modules).
+  function qrCanvas(Q, text, label) {
+    var qr = Q.encode(text, { ecl: "M" });
+    var scale = Math.max(3, Math.floor(260 / (qr.size + 8)));
+    var canvas = el("canvas", "pv-qr-canvas");
+    canvas.width = canvas.height = (qr.size + 8) * scale;
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", label);
+    var cx = canvas.getContext("2d");
+    cx.fillStyle = "#fff"; cx.fillRect(0, 0, canvas.width, canvas.height);
+    cx.fillStyle = "#000";
+    for (var y = 0; y < qr.size; y++) for (var x = 0; x < qr.size; x++) {
+      if (qr.modules[y][x]) cx.fillRect((x + 4) * scale, (y + 4) * scale, scale, scale);
+    }
+    return canvas;
+  }
+  // A linear barcode (modules from PmKinds) with a quiet zone of 10.
+  function barCanvas(modules, label) {
+    var n = modules.length + 20, scale = Math.max(2, Math.min(4, Math.floor(320 / n)));
+    var canvas = el("canvas", "pv-bar-canvas");
+    canvas.width = n * scale; canvas.height = 110;
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", label);
+    var cx = canvas.getContext("2d");
+    cx.fillStyle = "#fff"; cx.fillRect(0, 0, canvas.width, canvas.height);
+    cx.fillStyle = "#000";
+    modules.forEach(function (m, i) { if (m) cx.fillRect((i + 10) * scale, 8, scale, canvas.height - 16); });
+    return canvas;
+  }
+  function wipeCanvas(c) {
+    if (!c) return;
+    var cx = c.getContext("2d"); if (cx) cx.clearRect(0, 0, c.width, c.height);
+    c.width = c.height = 0;
+  }
+  // Wi-Fi: the join QR only after a tap (it carries the password).
+  function wifiQrDialog(e, d) {
+    var name = d.ssid || e.title;
+    var dl = dialog(t("wf.qrTitle", { name: name }));
+    dl.body.appendChild(el("p", "warn", t("wf.qrWarn")));
+    var box = el("div", "pv-qr"); dl.body.appendChild(box);
+    var err = dl.error(), canvas = null;
+    dl.onClose(function () { wipeCanvas(canvas); clear(box); });
+    var go = dl.actions(t("qr.close"), t("qr.go"), function (done) {
+      loadQrEncoder().then(function (Q) {
+        if (!session) return done(true);
+        canvas = qrCanvas(Q, PK.wifiQr(d), t("wf.qrTitle", { name: name }));
+        clear(box); box.appendChild(canvas);
+        box.appendChild(el("p", "pv-big mono", d.ssid));
+        go.hidden = true;
+        done(false);
+      }).catch(function () { err(t("qr.fail")); done(false); });
+    });
+  }
+  // Membership card at the till: its code big, its number under it.
+  function memberDialog(e, d) {
+    var dl = dialog(e.title || t("k.member"));
+    var box = el("div", "pv-qr pv-member-code"); dl.body.appendChild(box);
+    var canvas = null;
+    dl.onClose(function () { wipeCanvas(canvas); clear(box); });
+    function after() {
+      box.appendChild(el("p", "pv-big mono", d.num));
+      dl.body.appendChild(el("p", "hint", t("mb.bright")));
+    }
+    if (d.code === "qr") {
+      loadQrEncoder().then(function (Q) {
+        canvas = qrCanvas(Q, d.num, e.title || t("k.member")); box.appendChild(canvas); after();
+      }).catch(function () { box.appendChild(el("p", "hint err", t("qr.fail"))); after(); });
+    } else {
+      var bc = PK.memberCode(d);
+      if (bc) { canvas = barCanvas(bc.modules, e.title || t("k.member")); box.appendChild(canvas); }
+      else box.appendChild(el("p", "hint err", t("mb.noCode")));
+      after();
+    }
+    dl.actions(t("d.close"));
+  }
+  // An identity's ID card, passport, licence and IBAN → their own
+  // entries (one save, Undo).
+  function splitBanner(e) {
+    var box = el("div", "hint pv-convert");
+    box.appendChild(el("p", "", t("id.splitText")));
+    box.appendChild(btn(t("id.split"), "act small", function () {
+      var keep = JSON.parse(JSON.stringify(e));
+      var r = PK.splitIdentity(e, { idcard: t("k.idcard"), passport: t("k.passport"), license: t("k.license"), bank: t("k.bank") },
+                               function () { return PC.newId(); }, Date.now());
+      if (!r) return;
+      save(function (s) {
+        s = PC.upsert(s, r.person);
+        r.docs.forEach(function (x) { s = PC.upsert(s, x); });
+        return s;
+      }).then(function () {
+        renderOpen();
+        if (app()) app().undoToast(t("id.splitDone", { n: r.docs.length }), t("v.undo"), function () {
+          var t2 = Date.now();
+          save(function (s) {
+            keep.m = Math.max(t2, r.person.m + 1);
+            s = PC.upsert(s, keep);
+            r.docs.forEach(function (x) { s = PC.remove(s, x.id, t2); });
+            return s;
+          });
+        });
+      }, noop);
+    }));
+    return box;
+  }
+  // A new Ed25519 key in OpenSSH form (WebCrypto) → { priv, pub, fp }.
+  function makeSshKey(comment) {
+    var c = window.crypto && window.crypto.subtle, pub, seed;
+    if (!c) return Promise.reject(new Error("no-crypto"));
+    return c.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]).then(function (kp) {
+      return Promise.all([c.exportKey("raw", kp.publicKey), c.exportKey("pkcs8", kp.privateKey)]);
+    }).then(function (r) {
+      pub = new Uint8Array(r[0]);
+      var p8 = new Uint8Array(r[1]);
+      seed = p8.slice(p8.length - 32);
+      p8.fill(0);
+      var chk = new Uint32Array(1); window.crypto.getRandomValues(chk);
+      var k = PK.sshEd25519(pub, seed, comment, chk[0]);
+      seed.fill(0);
+      if (!k) throw new Error("ssh");
+      return c.digest("SHA-256", k.blob).then(function (h) {
+        return { priv: k.priv, pub: k.pub, fp: PK.sshFingerprint(new Uint8Array(h)) };
+      });
+    });
+  }
+  function sshFp(pubLine) {
+    var blob = PK.sshBlob(pubLine);
+    if (!blob || !(window.crypto && window.crypto.subtle)) return Promise.resolve("");
+    return window.crypto.subtle.digest("SHA-256", blob).then(function (h) { return PK.sshFingerprint(new Uint8Array(h)); }, function () { return ""; });
+  }
+  // A text area that hides its text until Show (recovery phrases, keys).
+  function showableArea(ta) {
+    var row = el("div", "pw-row pv-area-row");
+    ta.classList.add("pv-masked");
+    row.appendChild(ta);
+    var b = btn(t("show"), "act small", function () {
+      var on = ta.classList.contains("pv-masked");
+      ta.classList.toggle("pv-masked", !on);
+      b.textContent = t(on ? "hide" : "show");
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    b.setAttribute("aria-pressed", "false");
+    row.appendChild(b);
+    return row;
   }
 
   // One custom field row (name, value, hidden), shared by both editors.
@@ -1626,21 +2079,62 @@
     return sel;
   }
 
-  function openTypedEditor(e, kind) {
+  // tpl (new "custom" entries only): an entry of the same own type
+  // whose type name and field names (not values) the new one takes.
+  function openTypedEditor(e, kind, tpl) {
     clearInterval(totpTimer); totpTimer = null;
     view.mode = "edit";
     clear(root);
     var isNew = !e;
-    var d = e ? PK.dataOf(e) : {};
+    var d = e ? PK.dataOf(e) : tpl ? { type: PK.dataOf(tpl).type || "" } : {};
     var card = el("div", "card pv-edit pv-typed");
     card.setAttribute("data-kind", kind);
     card.appendChild(el("h2", "pv-h", t(isNew ? "e.newKind" : "e.editKind", { kind: t("k." + kind) })));
     var title = textInput("pv-e-title"); title.value = e ? e.title : ""; title.maxLength = PC.LIM.title;
     card.appendChild(labelled(t("e.title"), title));
     var inputs = {};
+    if (kind === "wifi") {
+      var scanRow = el("div", "pv-row");
+      scanRow.appendChild(btn(t("wf.scan"), "act", function () {
+        scanDialog(function (text) {
+          var w = PK.parseWifiQr(text);
+          if (!w) return;
+          inputs.ssid.value = w.ssid; inputs.pw.value = w.pw; inputs.sec.value = w.sec; inputs.hidden.checked = !!w.hidden;
+          if (!title.value) title.value = w.ssid;
+          dirty = true;
+        }, function (text) { return PK.parseWifiQr(text) ? "" : t("wf.notWifi"); }, t("wf.scan"), t("wf.read"));
+      }));
+      card.appendChild(scanRow);
+    }
+    if (kind === "ssh") {
+      var genRow = el("div", "pv-row"), genMsg = el("p", "hint"); genMsg.hidden = true;
+      genRow.appendChild(btn(t("sh.gen"), "act", function () {
+        (inputs.priv.value.trim() ? confirmDialog(t("sh.gen"), t("sh.replace"), t("d.ok")) : Promise.resolve(true)).then(function (y) {
+          if (!y) return;
+          makeSshKey(title.value).then(function (k) {
+            inputs.priv.value = k.priv; inputs.pub.value = k.pub; inputs.fp.value = k.fp;
+            genMsg.className = "hint"; genMsg.textContent = t("sh.genDone"); genMsg.hidden = false; dirty = true;
+          }, function () { genMsg.className = "hint err"; genMsg.textContent = t("sh.genFail"); genMsg.hidden = false; });
+        });
+      }));
+      card.appendChild(genRow); card.appendChild(genMsg);
+    }
     PK.specOf(kind).forEach(function (s) {
       var i, wrap;
       if (s.t === "country") { i = countrySelect(d[s.k] || (isNew && LANG === "el" ? "GR" : "")); wrap = i; }
+      else if (s.t === "opt") {
+        i = el("select", "pv-opt");
+        var opts = s.k === "sec" ? s.o : [""].concat(s.o);
+        opts.forEach(function (v) { var o = el("option", "", optLabel(kind, s.k, v)); o.value = v; i.appendChild(o); });
+        wrap = i;
+      } else if (s.t === "bool") {
+        i = el("input"); i.type = "checkbox"; i.checked = !!d[s.k];
+        wrap = el("label", "pv-check"); wrap.appendChild(i); wrap.appendChild(el("span", "", kLabel(kind, s.k)));
+      } else if (s.t === "multi") {
+        i = el("textarea", "pv-ta mono"); i.rows = 4; i.spellcheck = false;
+        i.setAttribute("autocapitalize", "off"); i.setAttribute("autocomplete", "off");
+        wrap = s.h ? showableArea(i) : i;
+      }
       else if (s.h) { i = secretInput(); wrap = showable(i); }
       else {
         i = textInput();
@@ -1655,8 +2149,10 @@
       var v = d[s.k] || "";
       if (s.t === "exp" && v) v = PK.expShort(v);
       if (s.t === "date") v = PK.normDate(v) || "";
-      if (s.t !== "country") i.value = v;
+      if (s.t === "opt") v = v || (s.k === "sec" ? "WPA" : "");
+      if (s.t !== "country" && s.t !== "bool") i.value = v;
       inputs[s.k] = i;
+      if (s.t === "bool") { card.appendChild(wrap); return; }
       var lab = labelled(kLabel(kind, s.k), wrap);
       card.appendChild(lab);
       if (s.t === "date" && d[s.k] && !PK.normDate(d[s.k])) {
@@ -1687,11 +2183,18 @@
       };
       inputs.exp.addEventListener("change", checkExp);
     }
+    if (kind === "ssh") {
+      // the fingerprint of a pasted public key
+      inputs.pub.addEventListener("change", function () {
+        var was = inputs.pub.value;
+        sshFp(was).then(function (fp) { if (fp && inputs.pub.value === was) inputs.fp.value = fp; });
+      });
+    }
     var urls = null;
-    if (kind === "card") {
+    if (PK.URL_KINDS.indexOf(kind) >= 0) {
       urls = el("textarea", "pv-ta"); urls.id = "pv-e-urls"; urls.rows = 1; urls.value = e ? e.urls.join("\n") : "";
       urls.spellcheck = false; urls.setAttribute("autocapitalize", "off");
-      card.appendChild(labelled(t("cc.urls"), urls));
+      card.appendChild(labelled(kind === "card" ? t("cc.urls") : kLabel(kind, "urls"), urls));
     }
     var notes = el("textarea", "pv-ta" + (kind === "note" ? " mono" : "")); notes.id = "pv-e-notes";
     notes.rows = kind === "note" ? 8 : 3; notes.value = e ? e.notes : ""; notes.maxLength = PC.LIM.notes;
@@ -1710,7 +2213,8 @@
     function addField(f) { fl.appendChild(fieldRow(f, function () { dirty = true; })); }
     // reserved values of another type (a newer orOS) stay as they are
     var kept = e ? PK.userFields(e).filter(function (f) { return PK.isReserved(f.n); }) : [];
-    (e ? PK.visibleFields(e) : []).forEach(addField);
+    (e ? PK.visibleFields(e) : tpl ? PK.visibleFields(tpl).map(function (f) { return { n: f.n, v: "", h: f.h }; }) : []).forEach(addField);
+    if (isNew && !tpl && kind === "custom") addField(null);
     card.appendChild(btn("+ " + t("e.addField"), "link-btn", function () { addField(null); dirty = true; }));
     var favL = el("label", "pv-check");
     var fav = el("input"); fav.type = "checkbox"; fav.checked = !!(e && e.fav);
@@ -1730,7 +2234,13 @@
         expMsg.hidden = false; expMsg.textContent = t("cc.badExp"); inputs.exp.focus(); return;
       }
       var now = Date.now(), data = {};
-      Object.keys(inputs).forEach(function (k) { data[k] = inputs[k].value; });
+      Object.keys(inputs).forEach(function (k) {
+        data[k] = inputs[k].type === "checkbox" ? (inputs[k].checked ? "1" : "") : inputs[k].value;
+      });
+      if (!title.value.trim() && PK.K2.indexOf(kind) >= 0) {
+        // an untitled entry is named after its network, own type or kind
+        title.value = (kind === "wifi" && data.ssid) || (kind === "custom" && data.type) || t("k." + kind);
+      }
       var next = {
         id: e ? e.id : PC.newId(), c: e ? e.c : now, m: Math.max(now, e ? e.m + 1 : 0),
         title: title.value, user: "", pw: "", totp: "", hist: [], notes: notes.value,
@@ -2117,8 +2627,8 @@
   }
   // check(text) → "" when the text is wanted, else the message to show
   // (default: an otpauth://totp/ link for the editor).
-  function scanDialog(onText, check) {
-    var d = dialog(t("scan.title"));
+  function scanDialog(onText, check, titleText, foundText) {
+    var d = dialog(titleText || t("scan.title"));
     var v = el("video", "pv-cam"); v.muted = true; v.setAttribute("playsinline", ""); v.hidden = true;
     d.body.appendChild(v);
     var msg = el("p", "hint"); msg.setAttribute("aria-live", "polite"); d.body.appendChild(msg);
@@ -2135,7 +2645,7 @@
       if (bad) { msg.textContent = bad; return false; }
       stop();
       onText(text);
-      toast(t("scan.found"));
+      toast(foundText || t("scan.found"));
       d.close();
       return true;
     }
