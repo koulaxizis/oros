@@ -782,6 +782,21 @@
     return out;
   }
 
+  // ---------- L9 hidden files ----------
+  // Hidden like on Linux (a leading dot, a trailing ~ backup) plus the
+  // files Windows and macOS leave in synced folders and orOS's own
+  // .oros-lock / .oros-studio-lock files.
+  var HIDDEN_NAMES = ["desktop.ini", "thumbs.db", "ehthumbs.db", "$recycle.bin", "system volume information"];
+  function isHiddenName(name) {
+    name = String(name || "");
+    if (!name) return false;
+    if (name.charAt(0) === "." || name.charAt(name.length - 1) === "~") return true;
+    var low = name.toLowerCase();
+    // orOS's own lock files beside a project (Studio, REAPER bridge)
+    if (/\.oros-(studio-)?lock$/.test(low)) return true;
+    return HIDDEN_NAMES.indexOf(low) !== -1;
+  }
+
   var api = {
     ROOT: ROOT, TRASH: TRASH, TRASH_DAYS: TRASH_DAYS, DAY: DAY,
     baseName: baseName, parentOf: parentOf, isTrashPath: isTrashPath, safePath: safePath,
@@ -804,7 +819,8 @@
     undoPutBack: undoPutBack, undoPairs: undoPairs,
     batchName: batchName, batchCheck: batchCheck, batchSteps: batchSteps,
     kindOf: kindOf, globMatch: globMatch, filterEntries: filterEntries,
-    VIEWS_MAX: VIEWS_MAX, viewFor: viewFor, viewSet: viewSet, viewMove: viewMove
+    VIEWS_MAX: VIEWS_MAX, viewFor: viewFor, viewSet: viewSet, viewMove: viewMove,
+    isHiddenName: isHiddenName
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosFilesCore = api;

@@ -145,6 +145,12 @@
       "ops.move":            "Moving",
       "ops.trash":           "Moving to the Trash",
       "ops.fetch":           "Downloading from Drive",
+      "hidden.n":            "{n} hidden",
+      "hidden.show":         "Show hidden files",
+      "hidden.hide":         "Hide hidden files",
+      "hidden.on":           "Hidden: shown",
+      "hidden.shown":        "Hidden files are shown",
+      "hidden.hiddenNow":    "Hidden files are hidden",
       "view.own":            "Own view",
       "view.how":            "{l}, by {f} {d}",
       "view.body":           "«{name}» keeps its own view on this device: {how}. Its subfolders use it too, until they get their own.",
@@ -578,6 +584,12 @@
       "ops.move":            "Μετακίνηση",
       "ops.trash":           "Μεταφορά στον Κάδο",
       "ops.fetch":           "Λήψη από το Drive",
+      "hidden.n":            "{n} κρυφά",
+      "hidden.show":         "Εμφάνιση κρυφών αρχείων",
+      "hidden.hide":         "Απόκρυψη κρυφών αρχείων",
+      "hidden.on":           "Κρυφά: ορατά",
+      "hidden.shown":        "Τα κρυφά αρχεία φαίνονται",
+      "hidden.hiddenNow":    "Τα κρυφά αρχεία κρύφτηκαν",
       "view.own":            "Δική του προβολή",
       "view.how":            "{l}, κατά {f} {d}",
       "view.body":           "Το «{name}» κρατά δική του προβολή σε αυτή τη συσκευή: {how}. Την παίρνουν και οι υποφάκελοί του, μέχρι να αποκτήσουν δική τους.",
@@ -1538,12 +1550,14 @@
     listView(cwd).then(function (entries) {
       if (token !== renderToken) return;      // superseded mid-flight
       var sorted = applySort(entries);
+      hiddenCount = 0;
+      if (!prefs.hidden) sorted = sorted.filter(function (x) { if (!CORE.isHiddenName(x.name)) return true; hiddenCount++; return false; });
       filtTotal = sorted.length;
-      if (filtActive()) {
-        sorted = CORE.filterEntries(sorted, filt);
+      if (filtActive()) sorted = CORE.filterEntries(sorted, filt);
+      if (filtActive() || hiddenCount) {
         var shownP = {};
         sorted.forEach(function (x) { shownP[entryPath(x)] = 1; });
-        for (var sp in selectedPaths) if (!shownP[sp]) delete selectedPaths[sp];   // what the filter hides is not selected
+        for (var sp in selectedPaths) if (!shownP[sp]) delete selectedPaths[sp];   // what the filter or L9 hides is not selected
       }
       lastEntries = sorted;
       renderEntries(sorted);
@@ -2376,7 +2390,7 @@
       listView(path).then(function (entries) {
         if (token !== renderToken) return;
         // F3: Drive has its own entry in the list, not a second one under Files.
-        var dirs = entries.filter(function (e) { return e.dir && !(path === ROOT && drv() && join(path, e.name) === drv().root()); });
+        var dirs = entries.filter(function (e) { return e.dir && !(path === ROOT && drv() && join(path, e.name) === drv().root()) && (prefs.hidden || !CORE.isHiddenName(e.name)); });
         if (dirs.length === 0) {
           caret.classList.add("empty");
           return;
@@ -2388,7 +2402,7 @@
     } else {
       listView(path).then(function (entries) {
         if (token !== renderToken) return;
-        var hasDirs = entries.some(function (e) { return e.dir; });
+        var hasDirs = entries.some(function (e) { return e.dir && (prefs.hidden || !CORE.isHiddenName(e.name)); });
         if (!hasDirs) caret.classList.add("empty");
       }).catch(function () {});
     }
@@ -2549,7 +2563,8 @@
       // The .ext badge is removed from desktop rows (mobile hides it anyway)
       li.className = "entry" + (selectedPaths[path] ? " selected" : "") +
         (e.missing ? " missing" : "") + (e.cloud ? " cloud" : "") +
-        (clip && clip.cut && clip.paths.indexOf(path) !== -1 ? " cut" : "");
+        (clip && clip.cut && clip.paths.indexOf(path) !== -1 ? " cut" : "") +
+        (CORE.isHiddenName(e.name) ? " hidden-item" : "");
       li.dataset.path = path;
       li.dataset.index = String(idx);
       li.tabIndex = 0;
@@ -2872,6 +2887,7 @@
       ? tfmt("status.selItems", { n: sel, t: count })
       : (count === 1 ? t("status.oneItem") : tfmt("status.items", { n: count })));
     if (!jobText && filtActive() && view === "files" && searchQuery === null) $("st-count").textContent += " \u00b7 " + tfmt("filter.of", { t: filtTotal });
+    hiddenChip();
     $("st-path").textContent = statusPath();
   }
 
@@ -4620,7 +4636,7 @@
     ["F2", "act.rename"], ["Ctrl+C · Ctrl+X · Ctrl+V", "kb.clip"], ["Delete", "kb.trash"],
     ["Shift+Delete", "kb.forever"], ["Ctrl+Z · Ctrl+Y", "kb.undo"], ["Backspace · Alt+↑", "kb.up"],
     ["Alt+← · Alt+→", "kb.backFwd"], ["Ctrl+F · /", "kb.search"], ["Ctrl+Shift+N", "kb.newFolder"],
-    ["F5", "kb.refresh"], ["F3", "pane.title"], ["Ctrl+I \u00b7 Ctrl+S", "kb.filter"], ["Ctrl+Shift+I", "filter.invert"], ["a…z", "kb.jump"], ["Esc", "kb.esc"], ["?", "kb.title"]
+    ["F5", "kb.refresh"], ["F3", "pane.title"], ["Ctrl+H", "hidden.show"], ["Ctrl+I \u00b7 Ctrl+S", "kb.filter"], ["Ctrl+Shift+I", "filter.invert"], ["a…z", "kb.jump"], ["Esc", "kb.esc"], ["?", "kb.title"]
   ];
   function kbSheet() {
     var dlg = $("dlg-keys");
@@ -4921,7 +4937,7 @@
       if (tok !== paneToken) return;
       var ul = pane.querySelector(".p2-list");
       ul.textContent = "";
-      var rows = applySort(list.filter(function (e) { return !(path === ROOT && HIDDEN_ROOT.indexOf(e.name) !== -1); }));
+      var rows = applySort(list.filter(function (e) { return !(path === ROOT && HIDDEN_ROOT.indexOf(e.name) !== -1) && (prefs.hidden || !CORE.isHiddenName(e.name)); }));
       if (!rows.length) {
         var em = document.createElement("li");
         em.className = "p2-empty";
@@ -5199,6 +5215,45 @@
     dlg.querySelector(".view-body").textContent = tfmt("view.body", { name: name, how: viewHow(viewNow()) });
     if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
   }
+
+  // ---------- L9 Hidden files ----------
+  // Names with a leading dot or a trailing ~, and desktop.ini /
+  // Thumbs.db, are hidden in the list, the tree and the second folder
+  // (search still finds them). Ctrl+H or the status bar's «N hidden»
+  // shows them, faded; the choice is kept on this device (prefs.hidden).
+  var hiddenCount = 0;
+  function hiddenToggle(on) {
+    prefs.hidden = on === undefined ? !prefs.hidden : !!on;
+    savePrefs();
+    transientNote(t(prefs.hidden ? "hidden.shown" : "hidden.hiddenNow"));
+    refresh();
+    renderTree();
+  }
+  function hiddenChip() {
+    var host = $("status");
+    if (!host) return;
+    var chip = $("st-hidden");
+    var show = view === "files" && searchQuery === null && (hiddenCount > 0 || prefs.hidden);
+    document.body.classList.toggle("has-hidden-chip", show);
+    if (!show) { if (chip) chip.hidden = true; return; }
+    if (!chip) {
+      chip = document.createElement("button");
+      chip.type = "button";
+      chip.id = "st-hidden";
+      chip.className = "ops-chip hidden-chip";
+      chip.addEventListener("click", function () { hiddenToggle(); });
+      host.insertBefore(chip, $("st-path"));
+    }
+    chip.hidden = false;
+    chip.textContent = prefs.hidden ? t("hidden.on") : tfmt("hidden.n", { n: hiddenCount });
+    chip.title = t(prefs.hidden ? "hidden.hide" : "hidden.show") + " (Ctrl+H)";
+  }
+  document.addEventListener("keydown", function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || kbBusy(e)) return;
+    if ((e.key || "").toLowerCase() !== "h") return;
+    e.preventDefault();
+    hiddenToggle();
+  });
 
   // ---------- L1 Undo / Redo ----------
   // Rename, move, copy, new folder and moving to the Trash can be undone

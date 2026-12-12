@@ -1689,3 +1689,8 @@ dialog.tag-smart .sf-row label.tag-field { margin: 0; }
 .view-chip { flex: none; margin: 0; }
 #st-path { min-width: 0; }
 @media (max-width: 719px) { body.has-view-chip #st-path { display: none; } }
+/* L9 hidden files shown faded; cut rows faded and in italics */
+.entry.hidden-item { opacity: .6; }
+.entry.cut .ename { font-style: italic; }
+.hidden-chip { flex: none; margin: 0; }
+@media (max-width: 719px) { body.has-hidden-chip #st-path { display: none; } }

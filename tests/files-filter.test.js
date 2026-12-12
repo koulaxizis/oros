@@ -42,7 +42,7 @@ test("kinds and the filtered list", () => {
 });
 
 test("wired: refresh filters, selection pruned, keys, reset on navigate, DE strings", () => {
-  assert.match(SRC, /if \(filtActive\(\)\) \{\s*sorted = CORE\.filterEntries\(sorted, filt\);/);
+  assert.match(SRC, /if \(filtActive\(\)\) sorted = CORE\.filterEntries\(sorted, filt\);/);
   assert.match(SRC, /if \(!shownP\[sp\]\) delete selectedPaths\[sp\]/);
   assert.match(SRC, /tabNote\(path\);\s*filtReset\(\);/);
   assert.match(SRC, /!e\.shiftKey && \(k === "i" \|\| k === "s"\)/);
