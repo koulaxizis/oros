@@ -1255,6 +1255,19 @@
       }
     };
 
+    // KB-PUB (10.25.00): another app of this orOS (Publishing ticks a
+    // step and moves the card; orOS Gate) wrote the board while it is open
+    // here. Take its copy in through the same merge as a sync pull, so this
+    // window's next save never puts the old placement back. A merge that
+    // changes nothing writes the same text, which fires no event: no loop.
+    window.addEventListener("storage", function (e) {
+      if (e.key !== STORAGE_KEY || !e.newValue || !state) return;
+      var other = null;
+      try { other = migrate(JSON.parse(e.newValue)); } catch (err) { return; }
+      if (!other || !Array.isArray(other.boards) || !other.boards.length) return;
+      sliceSet(mergeKanbanStates(canonState(state), canonState(other)), { merged: true });
+    });
+
     if (!api || typeof api.registerSlice !== "function") return;
     // v0.6.0: 5ο όρισμα — η multi-board merge συνάρτηση.
     api.registerSlice("kanban", sliceGet, sliceSet,
