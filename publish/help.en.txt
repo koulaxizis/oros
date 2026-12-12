@@ -34,6 +34,13 @@ With a release date set, `Make the plan` dates every step back from it: manuscri
 - When you make a new title with a release date, tick `Make the release plan from the release date` and the plan is there from the start. The Assistant can set it up too: "new book Night Sea by Ann Writer, out on 15 March".
 - A book translation in Writer linked to the title (Writer › the translation's `⋯` › `Publishing title…`) shows above the plan: languages, how far it is, its deadline, and `Open` to go to it. It shows what this device last saw. Linking with the translator's name opens the title's `+ Person` filled in as Translator; nothing is added before you press Add.
 
+### Steps from Kanban
+When a Kanban board marks some of its columns as steps of the creator's flow (the Author Portal steps, column `⋯`), a title whose name a card on that board carries links to that card by itself, and its release plan becomes those steps. A step is done once the card has moved past its column, so Kanban and Publishing always agree.
+
+- Tick a step and the card moves on to the next step column; untick it and the card goes back to that step's column. When more than one step changes, you are asked first. `Undo` in the message takes the move back.
+- Moving the card in [Kanban](app:kanban) ticks or unticks the steps here at once, and the Author Portal shows the card's step as before.
+- The link holds when you rename the title or the card. `Unlink` brings back the dated release plan, and the title is not linked again by its name; `Link to the Kanban card` links it again.
+
 ### Review copies and reviews
 In a title, `Review copies and reviews` keeps who got the book: name, outlet, e-mail and the day it went out (names you used before are offered again, with their outlet and address). Three weeks later with no review the copy is marked `follow up`; `Follow up by e-mail` opens Mail with a short, kind note and keeps the day. When a review comes, set the status to `Reviewed` and add its link and a quote: the two newest quotes go into the Newsletter blocks of the title, and `Copy the quotes` puts them all on the clipboard for the shop page or a post.
 

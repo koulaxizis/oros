@@ -722,6 +722,7 @@ var PRECACHE_URLS = [
   "publish/royalty.js",
   "publish/distro.js",
   "publish/costs.js",
+  "publish/kbflow.js",
   "invoices/today.js",
   "invoices/mydata-ui.js",
   "crm/",
