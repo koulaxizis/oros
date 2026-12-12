@@ -32,7 +32,7 @@ Folders are on the left, the current folder's contents on the right. On a phone,
 - Give any file or folder of the disk coloured tags: right-click it (or select it and open `More actions`) and choose `Tags…`. Tick the tags it should have, or type a new name and press `Add`. With several items selected, a dash means only some of them have that tag; leave it so to keep it that way.
 - Tagged items show small coloured dots after their name. `Tags` in the tree lists every tag with how many items have it; open one to see all of them, wherever they are.
 - The pencil next to a tag (or a right-click on it) renames it, gives it one of twelve colours, or deletes it. Deleting a tag takes it off every item; the files themselves stay as they are.
-- It is one list with `Documents`: a tag made here shows there, and a document's tags are the tags of its file.
+- It is one list with the `Archive`: a tag made here shows there, and a document's tags are the tags of its file.
 - Tags follow a rename or a move made in Files, stay with an item in the `Trash` so a restore brings them back, and are synced to your other devices. A file moved on another device is found again by its content. In `Photos`, the photos show their tags, `Select` › `Tags…` tags many at once, and `⋯` › `Show a tag…` shows only the photos with one tag.
 - The search in the orOS menu, the Assistant and orOS Gate find an item by its tag names too (names only; a private document's tags never show).
 
@@ -40,7 +40,7 @@ Folders are on the left, the current folder's contents on the right. On a phone,
 - A smart folder is a saved search: it always shows the items that fit right now. Nothing is copied or moved, so a file can show in several smart folders and still have one place on the disk.
 - Make one with the `+` next to `Smart folders` in the tree, or finish a search and choose `Save as smart folder…` under the results.
 - It can ask for tags (any of them, or all together), kinds (pictures, videos, sound, documents, PDF, spreadsheets, text, archives, code, folders), when the item changed (last 7 or 30 days, last year, or between two dates), words in the name, a folder to look in, and a size in MB. Every condition you fill in must fit.
-- Smart folders look at names, tags, dates and sizes, not inside files. They cover the disk of orOS, not `This computer` or Dropbox.
+- Smart folders look at names, tags, dates and sizes, not inside files. They cover the disk of orOS, not the `Local disk` or Dropbox.
 - The pencil next to a smart folder (or a right-click on it) changes it or deletes it; deleting it removes only the saved search. Smart folders are synced to your other devices.
 
 ### Remove hidden details
@@ -75,7 +75,7 @@ Folders are on the left, the current folder's contents on the right. On a phone,
 - `Identical folders` come first: folders where every file is the same, byte for byte. The whole folder goes to the Trash at once, and its files are not listed again under `Identical files`.
 - `Same picture or sound, other hidden details` lists JPEG, PNG and WebP pictures and MP3 files whose picture or sound is the same byte for byte while the hidden details differ (camera, date, place, tags). Nothing there is ticked, because the details differ: tick what you do not need. Files only in the cloud are not compared this way.
 - `Photos that look alike…` opens the finder in Photos, for bursts and retakes that are not the same file.
-- In `Dropbox` and in `This computer`, the duplicates button in the bar searches the folder you are in. The Dropbox lists a fingerprint for every file, so nothing is downloaded there. A section `Already on the orOS disk` lists files that the orOS disk holds too, byte for byte; nothing there is ticked, and the orOS disk's copy always stays. Removing in the Dropbox deletes the file there (Dropbox keeps deleted files for a while; restore them on dropbox.com), and only if it did not change since the search; on this computer files go to its own Trash.
+- In `Dropbox` and on the `Local disk`, the duplicates button in the bar searches the folder you are in. The Dropbox lists a fingerprint for every file, so nothing is downloaded there. A section `Already on the orOS disk` lists files that the orOS disk holds too, byte for byte; nothing there is ticked, and the orOS disk's copy always stays. Removing in the Dropbox deletes the file there (Dropbox keeps deleted files for a while; restore them on dropbox.com), and only if it did not change since the search; on this computer files go to its own Trash.
 - Tap a name to preview the file, or the folder button to see it in its folder. `Search again` runs a new search; a second search is quick, because the fingerprints are kept on this device.
 
 ## Import, preview and edit
@@ -87,7 +87,7 @@ Folders are on the left, the current folder's contents on the right. On a phone,
 - In a picture's preview, and in the Photos viewer, press `Text` (the frame with a T; in Photos the round button at the bottom right). orOS reads the text in the picture on this device: the words found are marked on the picture.
 - Drag from one word to another, or draw a box over the text, to select it; a tap selects a line, a second tap its paragraph. Then `Copy`. `Copy all` copies everything, `Text` shows the whole text in a box where you can correct it before copying, and `Send to…` hands it to Notes, To-Do, Writer, Mail and the other apps that take text. On a keyboard, Ctrl+A selects all the words, Ctrl+C copies, Esc closes.
 - Above the buttons, what the text holds that another app can use shows as small buttons: a web address opens in a new tab, a day and time opens a new event in Calendar, an e-mail address a new message in Mail, a phone number calls it (where the device can), and `New contact` opens a new contact in Contacts filled from the text. Nothing is saved until you save it there.
-- The first time, orOS asks before it downloads its text recognition engine (Tesseract, about 7 MB, Greek and English) from its own site; it is the same download as Documents and Scanner & PDF, so one yes is enough. After that it works offline. The picture and its text never leave your device.
+- The first time, orOS asks before it downloads its text recognition engine (Tesseract, about 7 MB, Greek and English) from its own site; it is the same download as the Archive and Scanner & PDF, so one yes is enough. After that it works offline. The picture and its text never leave your device.
 - Printed text reads best. Handwriting, very small or decorative letters and text at a strong angle are often read wrongly; check the text before you use it.
 
 ## Open a file in another app
@@ -140,23 +140,23 @@ The orOS disk is the encrypted place: with orOS sync on, every file on it is enc
 
 > Files go straight between this browser and Dropbox. The connection is kept on this device only and is not synced.
 
-## Documents
-`Documents` in the folder list is an archive of your papers: receipts, bills, contracts, warranties, certificates. Any file can be a document; it stays where it is in Files.
-- Select one or more files, open the menu (right-click or `⋯`) and choose `Add to Documents`. Or open `Documents` and press `+` to add new files from your device: they go to the folder `Documents` › (this year).
+## Archive
+`Archive` in the folder list keeps your papers: receipts, bills, contracts, warranties, certificates. Any file can be a document; it stays where it is in Files.
+- Select one or more files, open the menu (right-click or `⋯`) and choose `Add to Archive`. Or open `Archive` and press `+` to add new files from your device: they go to the folder `Documents` › (this year).
 - Tap a document to fill in its title, type, tags, who it is from, the document date, an amount, when it expires and how long to keep it. `Save` keeps the changes; `Open` shows the file and `Show in folder` takes you to it.
 - Choosing a type suggests a `Keep until` date, for example five years for invoices and tax papers or until it expires for a warranty. It is only a suggestion, not legal advice: change it as you need, or tick `Keep for ever`.
 - The chips at the top show `All`, `Expires soon` (within 30 days), `Can be thrown away` (past its keep-until date) and `No type`; the lists next to them filter by type, tag, sender and year. The search field finds words in titles, notes, types, tags and senders, and in the text of each document once it is read.
 - `Text` in a document: `Read text` reads the words of a PDF, a picture or a text file. Scans and photos need the text recognition engine (English and Greek, about 7 MB): it is downloaded once, after you agree, and runs on this device, so the file never leaves it. `Show text` shows what was read, to copy it.
 - `From the text:` suggests a type, the document date, an amount, an expiry date and a sender you already have. `Fill in` fills only the fields that are empty (and a date that was only the file's own time).
 - `⋯` › `Read the text of all documents` reads the ones not read yet, one after another; the same item stops it. `Read the text of new documents` (on or off for this device) reads each new document by itself.
-- In Scanner & PDF, saving `In Files` with `Also add it to Documents` ticked makes the PDF a document the next time Files runs.
+- In Scanner & PDF, saving `In Files` with `Also add it to the Archive` ticked makes the PDF a document the next time Files runs.
 - Reminders: orOS tells you 30 days and 7 days before a document expires, on the day it expires, and when its `Keep until` date has passed, from 09:00 on this device (`⋯` › `Reminders of dates` sets the hour or turns them off). The same dates show in [Today](app:today) and as `Documents` in [Calendar](app:calendar); a private document (medical, ID, or linked to Health, Cycle or Baby) shows only its type there. Nothing is ever deleted: you decide what to throw away. In [Automations](app:automations), the ready rule `Expiring document to To-Do` turns each reminder into a task.
 - `Link to…` in a document links it to an entry of [Budget](app:budget), an invoice, a vehicle or renewal in [Garage](app:garage), a record in [Health](app:health) or a customer in [CRM](app:crm): pick the app, then the item (type to search). Tap a link to open that item; the item in turn lists its `Documents`, and a tap there brings you back here. A document linked to Health is private, like medical ones.
 - The [Assistant](app:assistant) and orOS Gate (when you let Claude read Files) find your documents through search: they see each document's details (type, date, sender, tags, amount, dates, file) and the first 300 characters of its text, nothing more. Private documents (medical, IDs, or linked to Health, Cycle or Baby) never reach them.
 - `⋯` › `Types, tags and senders` renames or deletes them and adds your own types with their own suggestion. A type can be private: its documents are never shown to the Assistant or to Claude. Medical and ID documents are private from the start.
-- `Remove from Documents` forgets the details only; the file stays. Moving or renaming a file in Files keeps its document. If another app or device moved it, `⋯` › `Find moved files` finds it again by its content.
+- `Remove from Archive` forgets the details only; the file stays. Moving or renaming a file in Files keeps its document. If another app or device moved it, `⋯` › `Find moved files` finds it again by its content.
 - `⋯` › `Export documents (.zip)` saves the documents shown, with their files, a `documents.json` and a `documents.csv` for a spreadsheet. `Import an archive (.zip)` brings such an archive back, on any device: the files go to `Documents` › `Imported` (date).
-> Nothing in Documents deletes a file. The details sync encrypted with orOS sync, the files through the disk as always. The text read from each document is kept as a small hidden file on the disk, so your other devices can search it without reading it again.
+> Nothing in the Archive deletes a file. The details sync encrypted with orOS sync, the files through the disk as always. The text read from each document is kept as a small hidden file on the disk, so your other devices can search it without reading it again.
 
 ## Photos
 `Photos` in the folder list shows every photo and video on the disk by the day it was taken, newest first, like a phone's gallery. The files stay where they are.
@@ -179,8 +179,8 @@ The orOS disk is the encrypted place: with orOS sync on, every file on it is enc
 > The small pictures and the dates are made on this device and stay on it. Only the albums (their names and which photos they hold) and the descriptions you saved sync; the place a photo was taken never leaves your device.
 
 ## orOS Drive
-- `Files › Drive` shows the folders you mirror from your computers and phones with the orOS Drive app, one folder per device. Everything is in one list: files on this device and files that are still only in the cloud.
-- Each device reads as `Computer (its name)` or `Phone (its name)`, and the folders it mirrors under their usual names (Desktop, Documents, Downloads, Music, Pictures, Videos, Camera backup) read in your language. `Rename` on one of these folders gives it a name of your own instead: only the name orOS shows changes, on all your devices, and the folder keeps its real name on the computer or phone (orOS Drive finds it by that name). The real name shows under yours. Leave the name empty to go back to the usual one.
+- `Drive` in the folder list shows the folders you mirror from your computers and phones with the orOS Drive app, one folder per device. Everything is in one list: files on this device and files that are still only in the cloud.
+- Each device reads as `Computer (its name)`, `Phone (its name)` or `Device (its name)`, and the folders it mirrors under their usual names (Desktop, Documents, Downloads, Music, Pictures, Videos, Camera backup) read in your language. `Rename` on one of these folders gives it a name of your own instead: only the name orOS shows changes, on all your devices, and the folder keeps its real name on the computer or phone (orOS Drive finds it by that name). The real name shows under yours. Leave the name empty to go back to the usual one.
 - Files stay in the cloud until you open them, so this device does not fill up. A cloud mark next to a name means the file or folder is not on this device yet.
 - Opening a file downloads it first (the status line at the bottom shows it), and from then on it stays up to date here. Copy, move, rename, zip, send and the other commands download what they need the same way; a folder with more than 300 files only in the cloud asks you to keep it on this device first.
 - The Drive buttons appear in the toolbar when you are inside a Drive folder (on a phone, under the cloud button). `Keep on this device` downloads the whole folder and keeps it. `Free up space` removes the downloaded copies of a folder from this device; nothing is deleted from your other devices or from the cloud. Files you changed here and haven't synced yet always stay.
@@ -190,16 +190,16 @@ The orOS disk is the encrypted place: with orOS sync on, every file on it is enc
 - On Android, orOS Drive is an app of its own (from Koulaxizis Apps or the download page); the phone button in the orOS Android app opens it, or its download. It backs up folders of the phone the same way, in the background every 15 minutes (on Wi-Fi only, unless you change it), keeps files or folders offline (press and hold one), takes files from Share › orOS Drive, and can back up new camera photos and videos to `Drive › (phone name) › Camera backup` (upload only).
 - With orOS Drive signed in and unlocked, the whole orOS disk also appears as «orOS» in the phone's Files app and in every app that opens or saves files. A file downloads when you open it and uploads when the app saves it; if it changed in orOS meanwhile, both versions are kept, and a notification tells you.
 
-## This computer
-On the orOS USB stick, on a computer where orOS is installed from it, in orOS Portable and in the orOS apps for Windows and Linux, `This computer` in the folder list shows the computer's own files: the home folder (Documents, Downloads, Pictures, Music, Videos, Desktop) and its disks. It does not appear in the browser or on macOS.
-- Folders that the orOS Drive app mirrors on this computer carry the `orOS Drive` mark. They are already in orOS, so a file there opens straight in orOS's own apps, with nothing to copy, and what you change goes back to the computer through orOS Drive. A file orOS Drive has not brought in yet (new, still uploading, or over its size limit) shows a preview with a note. This needs orOS for Windows or Linux 0.9.9 or later.
-- orOS Portable asks once on each computer whether to show its files; the orOS apps for Windows and Linux show them from the start. Change it any time in [Settings › System](help:a/settings), `This computer`. The orOS Portable folder itself never shows.
+## Local disk
+On the orOS USB stick, on a computer where orOS is installed from it, in orOS Portable and in the orOS apps for Windows and Linux, `Local disk` in the folder list shows the computer's own files: the home folder (Documents, Downloads, Pictures, Music, Videos, Desktop) and its disks. It does not appear in the browser or on macOS.
+- Folders that the orOS Drive app mirrors on this computer carry the `Also in Drive` mark; tap it to open the same folder in `Drive`. These files are not synced themselves (only Drive is). Mirrored folders are already in orOS, so a file there opens straight in orOS's own apps, with nothing to copy, and what you change goes back to the computer through orOS Drive. A file orOS Drive has not brought in yet (new, still uploading, or over its size limit) shows a preview with a note. This needs orOS for Windows or Linux 0.9.9 or later.
+- orOS Portable asks once on each computer whether to show its files; the orOS apps for Windows and Linux show them from the start. Change it any time in [Settings › System](help:a/settings), `Local disk`. The orOS Portable folder itself never shows.
 - Tap a folder to open it and a file to preview it (pictures, video, sound and text). `⋯` on a row copies it to the orOS disk, renames it or moves it to the Trash.
 - Under `Disks`, tap a USB stick or another disk to open it, and the eject button before you unplug a stick. Windows disks open read-only, so nothing on Windows can be damaged. USB sticks and other disks can be written to.
 - When you plug in a USB stick, a notification says so; `Open` shows it here. Nothing opens by itself.
 - The bin button at the top is the Trash of this computer, separate from the orOS Trash. `Put back` returns an item to its folder; `Delete for good` and `Empty the Trash` free the space.
 - On Windows (orOS Portable and the orOS app), disks are the drive letters, such as `Windows (C:)` and `STICK (E:)`, and all of them can be written to. Windows' own folders (Windows, Program Files, ProgramData) and hidden files do not show. Deleting moves items to the Windows Recycle Bin, and the bin button at the top opens it in File Explorer, where you put things back or empty it. A USB stick has no Recycle Bin, so orOS does not delete there. Before you unplug a stick, use `Safely remove` in Windows' taskbar.
-- To bring files into orOS, choose `Copy to the orOS disk…`. To take files out, select them on the orOS disk and choose `Send to This computer…` (right-click menu or the selection bar). Names that are taken get " (2)"; nothing is overwritten.
+- To bring files into orOS, choose `Copy to the orOS disk…`. To take files out, select them on the orOS disk and choose `Send to Local disk…` (right-click menu or the selection bar). Names that are taken get " (2)"; nothing is overwritten.
 - Every orOS app opens and saves straight on this computer: `Open…` and `Save…` show this computer's folders and disks (Windows disks only for opening). Saving a file you opened from here replaces it in place; if it changed on the computer since you opened it, orOS offers to save your version as a copy and never overwrites the other one. Replacing any other file asks first.
 - The menu of a file or folder also has `Compress to ZIP` (the .zip lands next to it), and a .zip has `Extract here` (into a new folder named after it). A read-only disk cannot take the result.
 > Files on this computer are never synced. Only what you copy to the orOS disk joins orOS sync. On a stick without a persistence partition the home folder is emptied when the computer shuts down.
@@ -209,7 +209,7 @@ The disk lives in this browser. When [orOS sync](help:t/sync) is connected and u
 
 - The pill in the status bar shows `Disk synced`, `Changes pending sync` or `Disk sync unavailable`.
 - If the same file changed on two devices, both versions are kept. The other copy gets "(conflict" plus the date and time in its name.
-- Favourites, Documents and the Trash are synced. Your sort order, list or grid view, the `Contents` switch, last folder, `Recent`, the storage figure and everything in `Photos` stay on this device.
+- Favourites, the Archive and the Trash are synced. Your sort order, list or grid view, the `Contents` switch, last folder, `Recent`, the storage figure and everything in `Photos` stay on this device.
 - orOS [backups](help:t/backup) include the whole disk, Trash included. For a single file, use `Download`.
 
 ## Keyboard shortcuts

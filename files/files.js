@@ -214,7 +214,7 @@
       "menu.moveTo":   "Move to…",
       "menu.copyTo":  "Copy to…",
       "menu.toDropbox": "Send to Dropbox…",
-      "menu.toDocs":    "Add to Documents",
+      "menu.toDocs":    "Add to Archive",
       "menu.tags":      "Tags…",
       "tree.tags":      "Tags",
       "tag.empty":      "No files have this tag yet",
@@ -234,7 +234,7 @@
       "tree.recent":   "Recent",
       "tree.favs":     "Favourites",
       "tree.trash":    "Trash",
-      "tree.docs":     "Documents",
+      "tree.docs":     "Archive",
       "tree.photos":   "Photos",
       "tree.photosFail": "Photos could not be opened. Check the connection and try again.",
       "tree.dupes":    "Duplicates",
@@ -509,7 +509,7 @@
       "menu.moveTo":   "Μετακίνηση σε…",
       "menu.copyTo":   "Αντιγραφή σε…",
       "menu.toDropbox": "Αποστολή στο Dropbox…",
-      "menu.toDocs":    "Προσθήκη στα Έγγραφα",
+      "menu.toDocs":    "Προσθήκη στην Αρχειοθήκη",
       "menu.tags":      "Ετικέτες…",
       "tree.tags":      "Ετικέτες",
       "tag.empty":      "Κανένα αρχείο δεν έχει ακόμα αυτή την ετικέτα",
@@ -529,7 +529,7 @@
       "tree.recent":   "Πρόσφατα",
       "tree.favs":     "Αγαπημένα",
       "tree.trash":    "Κάδος",
-      "tree.docs":     "Έγγραφα",
+      "tree.docs":     "Αρχειοθήκη",
       "tree.photos":   "Φωτογραφίες",
       "tree.photosFail": "Οι Φωτογραφίες δεν άνοιξαν. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",
       "tree.dupes":    "Διπλότυπα",
@@ -1451,18 +1451,35 @@
     var token = renderToken;
     host.innerHTML = "";
     host.appendChild(makeQuickSection());
-    host.appendChild(makeTreeNode(ROOT, t("tree.root"), 0, token));
-    var ph = photos();
-    host.appendChild(ph ? ph.treeNode() : photosStubNode());
-    var dc = docs();
-    host.appendChild(dc ? dc.treeNode() : docsStandIn());
+    // F3 order (Chris 2026-12-12): where files live first (Files, Drive,
+    // Local disk, Dropbox), then the views over them (Photos, Archive,
+    // Duplicates) and the Trash.
+    var g1 = document.createElement("div");
+    g1.className = "tree-group";
+    g1.appendChild(makeTreeNode(ROOT, t("tree.root"), 0, token));
+    var dv = drv();
+    if (dv) {
+      var dnode = makeTreeNode(dv.root(), dv.t("place"), 0, token);
+      dnode.classList.add("drv-tree");
+      var og = dnode.querySelector(".glyph");
+      if (og) og.parentNode.replaceChild(dv.glyph(), og);
+      g1.appendChild(dnode);
+    }
     var pc = cmp();
-    if (pc) host.appendChild(pc.treeNode());
-    var dp = dupes();
-    host.appendChild(dp ? dp.treeNode() : dupesStubNode());
-    host.appendChild(makeSpecialNode("trash", t("tree.trash"), TRASH_SVG));
+    if (pc) g1.appendChild(pc.treeNode());
     var d = dbx();
-    if (d) host.appendChild(d.treeNode());
+    if (d) g1.appendChild(d.treeNode());
+    host.appendChild(g1);
+    var g2 = document.createElement("div");
+    g2.className = "tree-group";
+    var ph = photos();
+    g2.appendChild(ph ? ph.treeNode() : photosStubNode());
+    var dc = docs();
+    g2.appendChild(dc ? dc.treeNode() : docsStandIn());
+    var dp = dupes();
+    g2.appendChild(dp ? dp.treeNode() : dupesStubNode());
+    g2.appendChild(makeSpecialNode("trash", t("tree.trash"), TRASH_SVG));
+    host.appendChild(g2);
   }
 
   // The whole Dropbox (files/dropbox.js): a second place in the tree,
@@ -2059,7 +2076,8 @@
       node.classList.add("open");
       listView(path).then(function (entries) {
         if (token !== renderToken) return;
-        var dirs = entries.filter(function (e) { return e.dir; });
+        // F3: Drive has its own entry in the list, not a second one under Files.
+        var dirs = entries.filter(function (e) { return e.dir && !(path === ROOT && drv() && join(path, e.name) === drv().root()); });
         if (dirs.length === 0) {
           caret.classList.add("empty");
           return;

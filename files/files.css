@@ -1360,6 +1360,10 @@ body.dbx-mode #status { display: none; }
 
 /* ---------- orOS Drive in the plain list (files/drive.js, F1 DRIVE-ONE) ---------- */
 
+#tree-root .tree-group { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border, #2c2b31); }
+#tree-root .tree-group > .dbx-tree { border-top: 0; margin-top: 2px; padding-top: 0; }
+.drv-tree .tnode .drv-glyph { color: var(--accent, #6d4aff); }
+.drv-tree .tnode.selected .drv-glyph { color: var(--accent-ink, #fff); }
 #drv-tools { display: inline-flex; align-items: center; gap: 2px; position: relative; }
 #drv-tools .drv-pop { display: contents; }
 #drv-tools .tool.on { color: var(--accent, #6d4aff); }
@@ -1421,7 +1425,9 @@ body.cmp-mode #status { display: none; }
 .cmp-list .col-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmp-list .cmp-place .col-name, .cmp-list .cmp-trash-item .col-name { display: flex; flex-direction: column; white-space: normal; }
 .cmp-sub { font-size: 12px; color: var(--text-dim, #999); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cmp-drive { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; background: var(--surface-2, rgba(127,127,127,.15)); vertical-align: middle; }
+.cmp-drive { display: inline-block; margin-left: 6px; padding: 0 6px; border: 0; border-radius: 8px; background: var(--surface-2, rgba(127,127,127,.15)); color: inherit; font: inherit; vertical-align: middle; cursor: pointer; }
+.cmp-drive:hover, .cmp-drive:focus-visible { background: var(--accent-soft, #2a2832); }
+.cmp-note { padding: 6px 12px; font-size: 12px; color: var(--text-dim, #999); }
 .cmp-note { margin: 0 0 10px; font-size: 13px; line-height: 1.4; }
 .cmp-tools { display: inline-flex; align-items: center; gap: 6px; justify-self: end; }
 .cmp-tools button:not(.tool) { padding: 5px 10px; font-size: 13px; }

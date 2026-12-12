@@ -53,6 +53,7 @@
       "dev.pc":     "Computer ({name})",
       "dev.phone":  "Phone ({name})",
       "dev.any":    "Device ({name})",
+      "place":      "Drive",
       "f.desktop":  "Desktop",
       "f.documents":"Documents",
       "f.downloads":"Downloads",
@@ -94,6 +95,7 @@
       "dev.pc":     "Υπολογιστής ({name})",
       "dev.phone":  "Κινητό ({name})",
       "dev.any":    "Συσκευή ({name})",
+      "place":      "Drive",
       "f.desktop":  "Επιφάνεια εργασίας",
       "f.documents":"Έγγραφα",
       "f.downloads":"Λήψεις",
@@ -343,6 +345,13 @@
     });
   }
 
+  // The cloud glyph of the Drive entry in Files' folder list (F3).
+  function glyph() {
+    var g = el("span", "glyph drv-glyph");
+    g.innerHTML = ICON.cloud;
+    return g;
+  }
+
   // The cloud mark of a cloud-only row in Files' list.
   function badge() {
     var b = el("span", "cloud-badge");
@@ -513,6 +522,7 @@
     inDrive: inDrive,
     rows: rows,
     badge: badge,
+    glyph: glyph,
     ensureLocal: ensureLocal,
     deleteNote: deleteNote,
     emptyNote: emptyNote,
