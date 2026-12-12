@@ -16,6 +16,9 @@
 //                          RT2 (1.4.0): who has the .rpp open (the lock
 //                          file beside it, Reaper Daemon's heartbeat) and
 //                          the name of a conflict copy
+//   studioLockPath / elsewhere
+//                          RT-LOCK2 (1.6.0): Studio's own lock file, and
+//                          who has the song open from both files
 //   toPackage(text, o)     → { content, report }: the project as an
 //                          `.orosstudio` package content (studio/package.js),
 //                          which StudioPackage.parse turns into a NEW project
@@ -1003,8 +1006,17 @@
   // side closed or crashed) and is ignored.
   var LOCK_EXT = ".oros-lock", LOCK_FRESH = 5 * 60 * 1000, LOCK_BEAT = 60 * 1000;
   function lockPath(path) { return String(path || "") + LOCK_EXT; }
-  function lockText(by, device, name, at, now) {
-    return JSON.stringify({ by: by === "reaper" ? "reaper" : "studio", device: String(device || "").slice(0, 80), name: String(name || "").slice(0, 80), at: at, beat: now }) + "\n";
+  // RT-LOCK2 (1.6.0, Chris's PC test 2026-12-12): each side writes its own
+  // file, so a sync never puts one side's lock over the other's (both wrote
+  // one file, and the device that wrote last won). REAPER (the orOS Studio
+  // script) writes lockPath; Studio writes studioLockPath. Both read both.
+  function studioLockPath(path) { return String(path || "") + ".oros-studio-lock"; }
+  // took (RT-LOCK2): Studio took the song over from REAPER («Take over»),
+  // so the orOS Studio script in REAPER yields even though REAPER opened it first
+  function lockText(by, device, name, at, now, took) {
+    var j = { by: by === "reaper" ? "reaper" : "studio", device: String(device || "").slice(0, 80), name: String(name || "").slice(0, 80), at: at, beat: now };
+    if (took) j.took = 1;
+    return JSON.stringify(j) + "\n";
   }
   // a time as ms: a number (ms, or s when it is below 1e11) or an ISO text
   function msOf(v) {
@@ -1023,8 +1035,24 @@
     // a beat from the future (another clock) counts as fresh for 5 minutes past it
     var fresh = isFinite(beat) && age < LOCK_FRESH && age > -LOCK_FRESH;
     var dev = typeof j.device === "string" ? j.device.slice(0, 80) : "";
-    return { fresh: fresh, mine: by === "studio" && !!me && dev === me, by: by, device: dev,
+    var at = msOf(j.at);
+    return { fresh: fresh, mine: by === "studio" && !!me && dev === me, by: by, device: dev, at: isFinite(at) ? at : null,
              name: typeof j.name === "string" ? j.name.slice(0, 80) : "", age: isFinite(age) ? Math.max(0, age) : null };
+  }
+  // Who else has the .rpp open now → { by, who } or null. rl: the text of
+  // lockPath (REAPER's, or a Studio before 1.6.0), sl: of studioLockPath.
+  // took: { since } when this Studio took the song over at `since` (ms):
+  // the REAPER session it took it from (opened at or before) no longer
+  // counts; a REAPER that opened the song after that does. A REAPER that
+  // had it open before this Studio opened it, and that Studio missed (its
+  // lock had not reached this device yet), counts: REAPER keeps it.
+  function elsewhere(rl, sl, me, now, took) {
+    var r = rl ? lockState(rl, me, now) : null, s = sl ? lockState(sl, me, now) : null;
+    if (r && r.fresh && r.by === "reaper") {
+      if (!(took && took.since && (r.at === null || r.at <= took.since))) return { by: "reaper", who: "REAPER" };
+    }
+    var o = [r, s].filter(function (x) { return x && x.fresh && x.by === "studio" && !x.mine; })[0];
+    return o ? { by: "studio", who: o.name || "" } : null;
   }
   // Reaper Daemon's heartbeat.json { project_name, alive_at, … } (when its
   // bridge folder is an orOS Drive mirrored folder) → fresh when REAPER has
@@ -1063,7 +1091,7 @@
     masterenv: "automation on the master's effects", tempomap: "tempo changes (MIDI follows the first tempo)"
   };
 
-  var api = { VERSION: "1.5.0", paramVal: paramVal, symMap: symMap, lockPath: lockPath, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
+  var api = { VERSION: "1.6.0", paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioRpp = api;
 })(typeof window !== "undefined" ? window : this);

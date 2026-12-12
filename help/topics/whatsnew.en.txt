@@ -8,6 +8,10 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 - **Months close.** On the 5th, Budget closes the previous month when every check is at zero (nothing without a category, no order or invoice without its payment, no stopped bank, no balance difference). You can still change a closed month: the note above the list says how many entries changed since, and `Reopen` opens it again.
 - **Claude can record supplier invoices and close months** through orOS Gate, and read the links and the month checks.
 
+## Version 10.26.01
+- **Studio and REAPER keep their own lock on a song.** Studio now marks a REAPER song it has open in a file of its own, so REAPER's lock is never rewritten and no more conflict copies of it pile up in Drive. Studio checks both locks in the cloud when it opens a song and before it saves; a song open in REAPER opens read-only with `Take over`, and becomes writable again by itself once REAPER closes it. Update `orOS-Studio-lock.lua` from Studio's help.
+- **A song's sounds come down from Drive.** When a song's audio files are still only in orOS Drive, Studio downloads them as it opens the song instead of showing them as missing.
+
 ## Version 10.26.00
 - **Drive is part of Files now.** `Files › Drive` shows in one list the files on this device and the ones still in the cloud (with a cloud mark). Opening, copying or sending a cloud file downloads it first; deleting removes it everywhere.
 - **Friendly names in Drive.** Your devices read as `Computer (name)` or `Phone (name)`, and their usual folders appear in your language. `Rename` gives a Drive folder a name of your own on all your devices; the real folder keeps its name.

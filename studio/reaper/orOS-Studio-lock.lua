@@ -2,7 +2,8 @@
 -- MIT License. https://useoros.online · Part of orOS Studio.
 --
 -- While a project is open in REAPER, this script writes
--- "<project>.rpp.oros-lock" beside the .rpp and refreshes it every minute,
+-- "<project>.rpp.oros-lock" beside the .rpp and refreshes it every minute
+-- (only REAPER writes this file; Studio writes "<project>.rpp.oros-studio-lock"),
 -- so orOS Studio (in the browser, through orOS Drive) opens the song
 -- read-only and never writes into it while you work here. When orOS
 -- Studio has the project open (its own lock is fresh), REAPER tells you
@@ -33,8 +34,11 @@ local function lockOf(s)
   if by ~= "studio" and by ~= "reaper" then return nil end
   local beat = tonumber(s:match('"beat"%s*:%s*([%d%.]+)') or "")
   if beat and beat > 1e11 then beat = beat / 1000 end   -- Studio writes ms
+  local at = tonumber(s:match('"at"%s*:%s*([%d%.]+)') or "")
+  if at and at > 1e11 then at = at / 1000 end
   return { by = by, device = s:match('"device"%s*:%s*"([^"]*)"') or "",
-           name = s:match('"name"%s*:%s*"([^"]*)"') or "", beat = beat }
+           name = s:match('"name"%s*:%s*"([^"]*)"') or "", beat = beat, at = at,
+           took = s:match('"took"%s*:%s*1') ~= nil }
 end
 local function fresh(l) return l and l.beat and math.abs(os.time() - l.beat) < FRESH end
 local function ours(l) return l and l.by == "reaper" and l.device == me end
@@ -50,9 +54,24 @@ local function release(path)
   if ours(l) then os.remove(path .. ".oros-lock") end
 end
 
+-- Studio's lock: its own file "<project>.rpp.oros-studio-lock", or this
+-- file from an older orOS Studio. It counts when Studio opened the song
+-- before REAPER did, or took it over («Take over» in Studio). A Studio that
+-- opened it after REAPER (it had not seen REAPER's lock yet) gives way
+-- by itself, so REAPER keeps the song and says nothing.
+local function studioLock(path)
+  for _, f in ipairs({ ".oros-studio-lock", ".oros-lock" }) do
+    local l = lockOf(readAll(path .. f))
+    if l and fresh(l) and l.by == "studio" then
+      if f == ".oros-lock" or l.took or not l.at or l.at <= (open[path] or os.time()) then return l end
+    end
+  end
+  return nil
+end
+
 local function beat(path)
-  local l = lockOf(readAll(path .. ".oros-lock"))
-  if l and fresh(l) and l.by == "studio" then
+  local l = studioLock(path)
+  if l then
     if not told[path] then
       told[path] = true
       reaper.MB("orOS Studio has " .. path:match("[^\\/]+$") .. " open" .. (l.name ~= "" and (" (" .. l.name .. ")") or "") ..
