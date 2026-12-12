@@ -4647,7 +4647,10 @@
     if (!mod || !EDIT_APP[app]) return bad("app must be one of: " + Object.keys(cats || {}).join(", ") + ".");
     var designs = a.designs === undefined || a.designs === "" ? "open" : String(a.designs);
     if (["open", "named", "folder", "all", "new"].indexOf(designs) < 0) return bad("designs must be open, named, folder, all or new.");
-    var name = squash(a.name || "").slice(0, 120);
+    // LY-IDS2: a comma list of document ids (up to 60, Layout's delete of old builds) keeps
+    // every id; any other name is cut at 120 characters as before
+    var raw = squash(a.name || ""), idList = /^doc-[a-z0-9]{4,40}(\s*,\s*doc-[a-z0-9]{4,40})+$/.test(raw);
+    var name = idList ? raw.slice(0, 2800) : raw.slice(0, 120);
     if ((designs === "named" || designs === "folder") && !name) return bad("give the " + (designs === "folder" ? "folder's" : EDIT_APP[app].noun + "'s") + " name.");
     var chk = mod.check(a.steps);
     if (!chk.ok) return bad(chk.err);
