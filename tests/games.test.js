@@ -396,7 +396,7 @@ test("simon: answers in classic and reverse order; the sequence only grows", () 
   assert.deepEqual([0, 1, 2, 3].map((k) => SI.expectedPad(seq, "r", k)), [1, 3, 0, 2]);
   for (const pads of [4, 6]) {
     let q = [];
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 200; i++) {                                         // 200 draws: a pad missing by chance is ~1e-15
       const next = SI.extend(q, pads);
       assert.equal(next.length, q.length + 1);
       assert.deepEqual(next.slice(0, q.length), q);                         // earlier steps kept
