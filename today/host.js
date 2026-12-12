@@ -189,8 +189,12 @@
   // provider and clean rows as the summary, whatever Today's own
   // on/off says (the Assistant asks with its own permissions).
   // → Promise<[row]> ([] when the app has no provider).
+  // The Assistant and orOS Gate never read Passwords (their NEVER
+  // lists): its expiry rows (PW-K4) stay in Today and the smart bar.
+  var NEVER_AGENDA = { passwords: 1, assistant: 1 };
   function agenda(appId, days) {
     appId = String(appId || "");
+    if (NEVER_AGENDA[appId]) return Promise.resolve([]);
     days = Math.max(1, Math.min(31, Math.floor(Number(days)) || 7));
     var app = null;
     todayApps().forEach(function (a) { if (a.id === appId) app = a; });
@@ -230,7 +234,7 @@
     });
   }
   function agendaApps() {
-    return todayApps().map(function (a) { return a.id; });
+    return todayApps().map(function (a) { return a.id; }).filter(function (id) { return !NEVER_AGENDA[id]; });
   }
 
   function open(appId, target) {

@@ -600,5 +600,9 @@ orosPack("de", "passwords", {
  "mrz.fail": "Das Bild konnte nicht gelesen werden.",
  "mrz.offline": "Die Erkennung konnte nicht heruntergeladen werden. Verbinde dich einmal mit dem Internet und versuche es erneut.",
  "mrz.found": "Daten gelesen und geprüft. Sieh sie dir an und speichere.",
- "mrz.partial": "Daten gelesen, aber einige bestanden ihre Prüfung nicht und wurden ausgelassen. Sieh sie dir an und speichere."
+ "mrz.partial": "Daten gelesen, aber einige bestanden ihre Prüfung nicht und wurden ausgelassen. Sieh sie dir an und speichere.",
+ "set.due": "Ablauf-Erinnerungen in Kalender und Heute",
+ "set.dueHint": "Nur auf diesem Gerät. Passwörter führt dann neben dem Tresor eine Liste, was wann abläuft („Reisepass“, „Zahlungskarte“ und das Datum, nie ein Titel oder eine Nummer), damit Kalender und Heute sie zeigen. Sie ist nicht verschlüsselt und verlässt dieses Gerät nie; der Assistent und Claude lesen sie nie. Ausschalten löscht die Liste.",
+ "set.dueOn": "Kalender und Heute zeigen jetzt die Ablaufdaten.",
+ "f.exp": "Läuft ab"
 });

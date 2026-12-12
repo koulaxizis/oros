@@ -773,7 +773,8 @@
    "app": "passwords",
    "files": [
     "passwords/passwords.js",
-    "passwords/pmapp.js"
+    "passwords/pmapp.js",
+    "passwords/pmdue.js"
    ]
   },
   {

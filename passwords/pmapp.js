@@ -200,6 +200,10 @@
       "set.title": "Lock settings", "set.after": "Lock after this long without use",
       "set.min": "{n} min", "set.hide": "Lock as soon as you leave the app or switch tabs",
       "set.clip": "Copied passwords and codes are cleared from the clipboard after 30 seconds.",
+      "set.due": "Expiry reminders in Calendar and Today",
+      "set.dueHint": "This device only. Passwords then keeps a list next to the vault of what expires and when (\"Passport\", \"Payment card\" and the date, never a title or a number), so Calendar and Today can show it. It is not encrypted and never leaves this device; the Assistant and Claude never read it. Turning it off deletes the list.",
+      "set.dueOn": "Calendar and Today now show the expiry dates.",
+      "f.exp": "Expiring",
       "del.title": "Delete the vault", "del.text": "This deletes every password in the vault, on every device that syncs with this one. Export first if you want to keep them. It cannot be undone.",
       "del.go": "Delete the vault", "del.done": "The vault has been deleted.",
       "c.copied": "Copied. The clipboard clears in 30 seconds.", "c.copiedHidden": "Copied as private: Android shows dots. It clears in 30 seconds.", "c.copiedPlain": "Copied",
@@ -586,6 +590,10 @@
       "set.title": "Ρυθμίσεις κλειδώματος", "set.after": "Κλείδωμα μετά από τόση ώρα χωρίς χρήση",
       "set.min": "{n} λεπτά", "set.hide": "Κλείδωμα μόλις φύγεις από την εφαρμογή ή αλλάξεις καρτέλα",
       "set.clip": "Οι κωδικοί που αντιγράφεις σβήνουν από το πρόχειρο μετά από 30 δευτερόλεπτα.",
+      "set.due": "Υπενθυμίσεις λήξης στο Ημερολόγιο και στο Σήμερα",
+      "set.dueHint": "Μόνο σε αυτή τη συσκευή. Τα Passwords κρατούν τότε, δίπλα στην κρύπτη, μια λίστα με το τι λήγει και πότε («Διαβατήριο», «Κάρτα πληρωμής» και η ημερομηνία, ποτέ τίτλος ή αριθμός), για να τη δείχνουν το Ημερολόγιο και το Σήμερα. Δεν είναι κρυπτογραφημένη και δεν φεύγει ποτέ από τη συσκευή· ο Βοηθός και το Claude δεν τη διαβάζουν ποτέ. Αν το κλείσεις, η λίστα σβήνεται.",
+      "set.dueOn": "Το Ημερολόγιο και το Σήμερα δείχνουν πλέον τις ημερομηνίες λήξης.",
+      "f.exp": "Λήγουν",
       "del.title": "Διαγραφή της κρύπτης", "del.text": "Διαγράφει κάθε κωδικό της κρύπτης, σε κάθε συσκευή που συγχρονίζεται με αυτή. Κάνε πρώτα εξαγωγή αν θέλεις να τους κρατήσεις. Δεν αναιρείται.",
       "del.go": "Διαγραφή της κρύπτης", "del.done": "Η κρύπτη διαγράφηκε.",
       "c.copied": "Αντιγράφηκε. Το πρόχειρο καθαρίζει σε 30 δευτερόλεπτα.", "c.copiedHidden": "Αντιγράφηκε ως ιδιωτικό: το Android δείχνει τελείες. Σβήνει σε 30 δευτερόλεπτα.", "c.copiedPlain": "Αντιγράφηκε",
@@ -961,7 +969,7 @@
 
   function onSliceChanged() {
     if (session && !vaultOf(session.kid)) { lock(); toast(t("del.done")); return; }
-    if (session) { enqueue(settle).then(render, render); return; }
+    if (session) { enqueue(settle).then(function () { render(); dueSoon(); }, render); return; }
     render();
   }
 
@@ -1041,7 +1049,7 @@
         snap = fn(snap);
         return writeSnap();
       });
-    }).then(function () { render(); afSoon(); }, function (e) { toast(errText(e)); render(); throw e; });
+    }).then(function () { render(); afSoon(); dueSoon(); }, function (e) { toast(errText(e)); render(); throw e; });
   }
 
   // ---------- 4. Lock, auto-lock, clipboard ----------
@@ -1258,7 +1266,7 @@
     clear(root);
     root.appendChild(el("p", "hint pv-busy", t("lock.busy")));
     enqueue(settle).then(function () {
-      afSoon();
+      afSoon(); dueSoon();
       if (pending && session) { var p = pending; pending = null; openEditor(null, p.password, p); return; }
       render();
       nextSave();
@@ -1367,7 +1375,7 @@
 
     var chips = el("div", "pv-chips");
     chips.setAttribute("role", "radiogroup");
-    ["all", "fav", "totp", "weak", "reused"].forEach(function (f) {
+    ["all", "fav", "totp", "weak", "reused", "exp"].forEach(function (f) {
       var c = btn(t("f." + f), "chip", function () { view.filter = f; renderList(); syncChips(); });
       c.setAttribute("role", "radio"); c.setAttribute("data-f", f);
       chips.appendChild(c);
@@ -1412,7 +1420,7 @@
     clear(ul);
     var all = entries();
     if (!all.length) { count.textContent = ""; ul.appendChild(el("li", "pv-empty hint", t("list.empty"))); return; }
-    var re = view.filter === "reused" ? PC.reused(all) : null;
+    var re = view.filter === "reused" ? PC.reused(all) : null, now = Date.now();
     var list = PC.sortEntries(all.filter(function (e) {
       if (view.tag && e.tags.indexOf(view.tag) < 0 && !e.tags.some(function (x) { return x.indexOf(view.tag + "/") === 0; })) return false;
       if (view.kind && PK.kindOf(e) !== view.kind) return false;
@@ -1420,8 +1428,13 @@
       if (view.filter === "totp" && !e.totp) return false;
       if (view.filter === "weak" && !isWeak(e)) return false;
       if (re && !re[e.id]) return false;
+      if (view.filter === "exp" && !PK.status(e, now)) return false;
       return PC.matches(e, view.query);
     }));
+    // PW-K4: Expiring, the nearest expiry date first
+    if (view.filter === "exp") list = list.map(function (e) {
+      return { e: e, d: PK.expiries(e).map(function (x) { return x.date; }).sort()[0] || "" };
+    }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }).map(function (x) { return x.e; });
     count.textContent = list.length === 1 ? t("list.count1") : t("list.count", { n: list.length });
     if (!list.length) { ul.appendChild(el("li", "pv-empty hint", t("list.none"))); return; }
     list.forEach(function (e) {
@@ -2702,9 +2715,9 @@
       live = false;
       if (stream) stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) {} });
       stream = null; try { v.srcObject = null; } catch (e) {}
-      v.hidden = true; cam.textContent = t("scan.camera"); snap.hidden = true;
+      v.hidden = true; cam.textContent = t("scan.camera"); snapBtn.hidden = true;
     }
-    function busy(on) { cam.disabled = file.disabled = snap.disabled = on; }
+    function busy(on) { cam.disabled = file.disabled = snapBtn.disabled = on; }
     // a picture (video frame or chosen file) → canvas → text → fields
     function readFrom(src, w, h) {
       if (!w || !h) { msg.textContent = t("mrz.none"); return; }
@@ -2747,10 +2760,10 @@
         picking = false;
         if (!live) { st.getTracks().forEach(function (tr) { tr.stop(); }); return; }
         stream = st; v.srcObject = st; v.hidden = false;
-        return v.play().then(function () { msg.textContent = t("mrz.aim"); snap.hidden = false; });
+        return v.play().then(function () { msg.textContent = t("mrz.aim"); snapBtn.hidden = false; });
       }).catch(function () { picking = false; stop(); msg.textContent = t("scan.denied"); });
     });
-    var snap = btn(t("mrz.snap"), "act primary", function () {
+    var snapBtn = btn(t("mrz.snap"), "act primary", function () {
       if (!live || v.readyState < 2) return;
       var w = v.videoWidth, h = v.videoHeight, cv = document.createElement("canvas");
       cv.width = w; cv.height = h; cv.getContext("2d").drawImage(v, 0, 0, w, h);
@@ -2758,7 +2771,7 @@
       readFrom(cv, w, h);
       cv.width = cv.height = 0;
     });
-    snap.hidden = true;
+    snapBtn.hidden = true;
     var file = btn(t("scan.file"), "act", function () {
       stop();
       pickFile("image/*").then(function (f) {
@@ -2769,7 +2782,7 @@
         img.src = url;
       });
     });
-    row.appendChild(cam); row.appendChild(snap); row.appendChild(file);
+    row.appendChild(cam); row.appendChild(snapBtn); row.appendChild(file);
     function ready() { ask.hidden = true; row.hidden = false; }
     // the engine: the device's one yes first (shared with Files and Scanner & PDF)
     row.hidden = true;
@@ -3251,9 +3264,55 @@
     hl.appendChild(hc); hl.appendChild(el("span", "", t("set.hide")));
     d.body.appendChild(hl);
     d.body.appendChild(el("p", "hint", t("set.clip")));
+    // PW-K4: expiry dates for Calendar and Today, this device only
+    var dl = el("label", "pv-check"), dc = el("input"); dc.type = "checkbox"; dc.checked = dueOn(); dc.id = "pv-set-due";
+    dl.appendChild(dc); dl.appendChild(el("span", "", t("set.due")));
+    d.body.appendChild(dl);
+    d.body.appendChild(el("p", "hint", t("set.dueHint")));
+    dc.addEventListener("change", function () { dueSet(dc.checked); if (dc.checked) toast(t("set.dueOn")); });
     sel.addEventListener("change", function () { if (app()) app().setLockPrefs(parseInt(sel.value, 10), hc.checked ? 1 : 0); });
     hc.addEventListener("change", function () { if (app()) app().setLockPrefs(parseInt(sel.value, 10), hc.checked ? 1 : 0); });
     d.actions(t("d.close"));
+  }
+
+  // ---------- 9a. Expiry reminders in Calendar and Today (PW-K4) ----------
+  // Off by default. On (this device only): while the vault is open,
+  // after unlock, every change and every sync, pmdue.js writes the
+  // device-local oros-passwords-due (entry id, kind, expiry date; never
+  // a title or a number; never a sync slice). Off removes it. The key
+  // being there is the setting.
+  var DUE_KEY = "oros-passwords-due", dueTimer = null, dueLibP = null;
+  function dueOn() { try { return localStorage.getItem(DUE_KEY) !== null; } catch (e) { return false; } }
+  function loadDue() {
+    if (window.OrosPassDue) return Promise.resolve(window.OrosPassDue);
+    if (dueLibP) return dueLibP;
+    dueLibP = new Promise(function (resolve, reject) {
+      var sc = document.createElement("script");
+      sc.src = "pmdue.js";
+      sc.onload = function () { if (window.OrosPassDue) resolve(window.OrosPassDue); else reject(new Error("due")); };
+      sc.onerror = function () { dueLibP = null; sc.remove(); reject(new Error("due")); };
+      document.head.appendChild(sc);
+    });
+    return dueLibP;
+  }
+  function dueWrite() {
+    if (!session || !snap) return Promise.resolve();
+    var list = entries();
+    return loadDue().then(function (D) {
+      if (!session) return;
+      try { localStorage.setItem(DUE_KEY, JSON.stringify(D.rowsOf(list, PK, Date.now()))); } catch (e) {}
+    }, function () {});
+  }
+  function dueSoon() {
+    if (!dueOn()) return;
+    clearTimeout(dueTimer);
+    dueTimer = setTimeout(dueWrite, 1000);
+  }
+  function dueSet(on) {
+    clearTimeout(dueTimer);
+    if (!on) { try { localStorage.removeItem(DUE_KEY); } catch (e) {} return; }
+    try { if (!dueOn()) localStorage.setItem(DUE_KEY, JSON.stringify({ v: 1, at: Date.now(), rows: [] })); } catch (e) {}
+    dueWrite();
   }
 
   // ---------- 9b. Autofill on this phone (PW-AF2) ----------
@@ -3536,7 +3595,7 @@
           var next = PV.withGone(readStored(), k);
           writeStored(next); slice = next; markDirty();
         });
-      }).then(function () { done(true); lock(false); toast(t("del.done")); })
+      }).then(function () { done(true); dueSet(false); lock(false); toast(t("del.done")); })
         .catch(function (e) { err(e && e.message === "wrong-password" ? t("lock.wrong") : errText(e)); done(false); });
     });
     go.classList.add("danger");

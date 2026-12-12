@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 55416 of 55465 (99%)
+- Strings: 55622 of 55671 (99%)
 - Help pages: 164 of 164 (100%)
 - Shown in the language list: yes
 
@@ -30,7 +30,7 @@ en and el); translators change them there, not in a pack.
 | bubble | 100% | 54 / 54 |
 | budget | 100% | 1191 / 1191 |
 | calculator | 100% | 170 / 170 |
-| calendar | 100% | 653 / 653 (49 in the code) |
+| calendar | 100% | 654 / 654 (49 in the code) |
 | capture | 100% | 67 / 67 |
 | caravan | 100% | 170 / 170 |
 | cardkit | 100% | 9 / 9 |
@@ -113,7 +113,7 @@ en and el); translators change them there, not in a pack.
 | oracle | 100% | 38 / 38 |
 | orbit | 100% | 158 / 158 |
 | pad | 100% | 307 / 307 |
-| passwords | 99% | 469 / 473 |
+| passwords | 99% | 620 / 624 (14 in the code) |
 | pet | 100% | 106 / 106 |
 | petcare | 100% | 390 / 390 |
 | petworld | 100% | 256 / 256 |
@@ -142,7 +142,7 @@ en and el); translators change them there, not in a pack.
 | settings | 100% | 2244 / 2244 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1842 / 1842 |
+| shell | 100% | 1896 / 1896 |
 | shop | 100% | 102 / 102 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
