@@ -1771,10 +1771,13 @@
         return bufs[f.path];
       };
       want.forEach(function (nm) {
-        var key = fontKey(nm), k = F.squash(nm), near = 0;
+        // OTF-CFF (Chris 2026-12-12): a maker's prefix in the PDF's name ("NF-OneLittleFont")
+        // also matches the font without it ("OneLittleFont")
+        var bare = /^[A-Za-z]{1,3}[-_]./.test(psName(nm)) ? psName(nm).replace(/^[A-Za-z]{1,3}[-_]/, "") : "";
+        var key = fontKey(nm), k = F.squash(nm), key2 = bare ? fontKey(bare) : "", k2 = bare ? F.squash(bare) : "", near = 0;
         files.forEach(function (f) {
           if (!f.data) {
-            if (!fontNear(key, f.key) || near >= FD_PER_NAME) return;
+            if (!(fontNear(key, f.key) || (key2 && fontNear(key2, f.key))) || near >= FD_PER_NAME) return;
             near++;
             if (!bufs[f.path]) { if (reads >= FD_READS) return; reads++; }
           }
@@ -1786,11 +1789,15 @@
             if (!buf) return null;
             var c = F.check(buf), fam = c.info && c.info.family;
             if (!fam) return null;
-            var byPs = !!c.info.ps && fontKey(c.info.ps) === key;
-            if (F.squash(fam) !== k && !byPs) return null;
-            if (!c.ok) { if (c.err === "outlines") ps[fam] = 1; return null; }
+            var pk = c.info.ps ? fontKey(c.info.ps) : "", byPs = !!pk && (pk === key || (!!key2 && pk === key2));
+            if (F.squash(fam) !== k && !(k2 && F.squash(fam) === k2) && !byPs) return null;
+            if (!c.ok && c.err !== "outlines") return null;
             if (F.squash(fam) !== k) fontAlias[nm] = fam;
-            return F.importFile(new Blob([buf], { type: "font/ttf" })).then(function (r) { if (r && !r.err) added[r.family] = 1; });
+            // OTF-CFF: importFile turns PostScript outlines into TrueType ones (fonts.js 1.9.0)
+            return F.importFile(new Blob([buf], { type: "font/ttf" })).then(function (r) {
+              if (r && !r.err) added[r.family] = 1;
+              else if (c.err === "outlines") ps[fam] = 1;
+            });
           }).then(null, function () { return null; });
         });
       });
