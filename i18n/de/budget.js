@@ -620,6 +620,8 @@ orosPack("de", "budget", {
  "fs.line": "{n}: keine Bankzeile seit {d} ({k} Tage), obwohl seitdem {w} Zahlungen dafür ({a}) gesehen wurden. Lies die Bank erneut oder prüfe ihre Verbindung unter «Banken (automatisch)».",
  "fs.bal": "Der Kontostand der Bank hat sich seit {a} nicht bewegt: er ist alt, keine Prüfung.",
  "pl.info": "Ledger, nicht gezählt",
+ "mc.closed": "Dieser Monat wurde am {d} abgeschlossen.", "mc.since": "{n} Einträge seitdem geändert.", "mc.reopen": "Wieder öffnen", "mc.reopened": "{m} wieder geöffnet", "mc.auto": "{m} abgeschlossen: alle Prüfungen auf null",
+ "lk.paid": "bezahlt {d} ({a})", "lk.none": "noch keine Zahlungszeile", "lk.cod": "Nachnahme, wartet auf den Kurier", "lk.area": "{n} Zeilen haben den Bereich der Rechnung übernommen, die sie bezahlt haben",
  "ce.joined": "{n} doppelt gelesene Kartenkäufe mit den Kontozeilen zusammengeführt",
  "na.moved": "{n} Einträge in ein Konto verschoben",
  "needC": "Wähle eine Kategorie",

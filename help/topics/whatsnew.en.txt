@@ -3,6 +3,11 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.22.00
+- **Budget knows which line paid which invoice and order.** A bank or cash line that paid an invoice of yours (same amount, within 10 days, the client's name in the bank text) is linked to it, and takes the invoice's area when it has none. One receipt for a day's sales can cover several lines that add up to it, and it never counts as new income. Supplier invoices are linked the same way. A shop order shows the line that paid it (Viva, PayPal, bank or cash), and only orders without a payment stay to check; cash on delivery waits for the courier.
+- **Months close.** On the 5th, Budget closes the previous month when every check is at zero (nothing without a category, no order or invoice without its payment, no stopped bank, no balance difference). You can still change a closed month: the note above the list says how many entries changed since, and `Reopen` opens it again.
+- **Claude can record supplier invoices and close months** through orOS Gate, and read the links and the month checks.
+
 ## Version 10.21.00
 - **Budget warns when a bank stops bringing lines.** When an account connected to its bank has had no new line for 3 days while payments for it were seen elsewhere (shop orders paid with Viva or PayPal, Invoices payments booked to it), a note above the list says so, with how many and how much. If the bank's balance has not moved since that last line, the note says the balance is old, and Budget no longer matches the account to it.
 - **Rules can set the area too.** A rule in `More › Rules` now has an area as well as a category, and Greek and Latin letters that look the same count as the same (a bank may write «ΑΒ» with Latin letters). Claude can read and change your rules through orOS Gate.

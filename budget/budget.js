@@ -184,7 +184,7 @@
       "err.same": "Pick two different accounts", "flt.xfer": "Transfers only", "flt.accs": "Accounts", "flt.noAcc": "Without an account",
       "na.gone": "{n} duplicates removed", "na.moved": "{n} entries moved to an account", "na.joined": "{n} bank lines joined with shop records", "flt.pl": "From the Ledger, not counted ({n})",
       "fs.line": "{n}: no bank line since {d} ({k} days), yet {w} payments for it ({a}) were seen since. Read the bank again or check its connection in «Banks (automatic)».",
-      "fs.bal": "Its bank balance has not moved since {a}: it is old, not a check.", "pl.info": "Ledger, not counted", "ce.joined": "{n} card purchases read twice joined with the account's lines",
+      "fs.bal": "Its bank balance has not moved since {a}: it is old, not a check.", "pl.info": "Ledger, not counted", "mc.closed": "This month closed on {d}.", "mc.since": "{n} entries changed since.", "mc.reopen": "Reopen", "mc.reopened": "{m} reopened", "mc.auto": "{m} closed: every check is at zero", "lk.paid": "paid {d} ({a})", "lk.none": "no payment line yet", "lk.cod": "cash on delivery, waits for the courier", "lk.area": "{n} lines took the area of the invoice they paid", "ce.joined": "{n} card purchases read twice joined with the account's lines",
       "xf.aria": "Transfer {a} from {f} to {t}, {d}", "col.acc": "Account",
       "exp.sheet": "Open in Spreadsheet", "exp.sheetCap": "Only the first {n} entries fit in one sheet",
       "menu.bank": "Import bank statement", "menu.banks": "Banks (automatic)", "menu.rules": "Rules", "menu.areas": "Areas",
@@ -349,7 +349,7 @@
       "err.same": "Διάλεξε δύο διαφορετικούς λογαριασμούς", "flt.xfer": "Μόνο μεταφορές", "flt.accs": "Λογαριασμοί", "flt.noAcc": "Χωρίς λογαριασμό",
       "na.gone": "Σβήστηκαν {n} διπλές", "na.moved": "{n} κινήσεις μπήκαν σε λογαριασμό", "na.joined": "{n} γραμμές τράπεζας ενώθηκαν με εγγραφές καταστήματος", "flt.pl": "Από το Ledger, δεν μετράνε ({n})",
       "fs.line": "{n}: καμία γραμμή τράπεζας από {d} ({k} μέρες), ενώ από τότε φάνηκαν {w} πληρωμές γι\u2019 αυτόν ({a}). Διάβασε ξανά την τράπεζα ή έλεγξε τη σύνδεσή της στις «Τράπεζες (αυτόματα)».",
-      "fs.bal": "Το υπόλοιπο της τράπεζας δεν έχει αλλάξει από {a}: είναι παλιό, όχι έλεγχος.", "pl.info": "Ledger, δεν μετράει", "ce.joined": "{n} αγορές με κάρτα που διαβάστηκαν δύο φορές ενώθηκαν με τις γραμμές του λογαριασμού",
+      "fs.bal": "Το υπόλοιπο της τράπεζας δεν έχει αλλάξει από {a}: είναι παλιό, όχι έλεγχος.", "pl.info": "Ledger, δεν μετράει", "mc.closed": "Ο μήνας έκλεισε στις {d}.", "mc.since": "{n} εγγραφές άλλαξαν από τότε.", "mc.reopen": "Άνοιγμα ξανά", "mc.reopened": "Ο μήνας {m} άνοιξε ξανά", "mc.auto": "Ο μήνας {m} έκλεισε: όλοι οι έλεγχοι στο μηδέν", "lk.paid": "πληρώθηκε {d} ({a})", "lk.none": "καμία γραμμή πληρωμής ακόμα", "lk.cod": "αντικαταβολή, περιμένει το courier", "lk.area": "{n} γραμμές πήραν τον τομέα του τιμολογίου που πλήρωσαν", "ce.joined": "{n} αγορές με κάρτα που διαβάστηκαν δύο φορές ενώθηκαν με τις γραμμές του λογαριασμού",
       "xf.aria": "Μεταφορά {a} από {f} προς {t}, {d}", "col.acc": "Λογαριασμός",
       "exp.sheet": "Άνοιγμα στα Λογιστικά φύλλα", "exp.sheetCap": "Χωρούν μόνο οι πρώτες {n} κινήσεις σε ένα φύλλο",
       "menu.bank": "Εισαγωγή κίνησης λογαριασμού", "menu.banks": "Τράπεζες (αυτόματα)", "menu.rules": "Κανόνες", "menu.areas": "Τομείς",
@@ -887,6 +887,17 @@
         typeof x.ac !== "string" || !ID_RE.test(x.ac)) return null;
     return withExtras({ id: x.id, m: x.m, a: x.a, ac: x.ac, d: x.d, n: normText(x.n, NOTE_LEN) }, x);
   }
+  // MC-1 (10.22.00, «Αλάνθαστο Budget» proposal 7): a closed month =
+  // { id "YYYY-MM", m, t (when it closed, ms), i / o / n (its income,
+  // expenses and number of entries then), by ("auto" | "owner" |
+  // "claude") }; reopening tombstones it. Changes after it are allowed
+  // and shown (entries of that month changed after t, totals now ≠ then).
+  var MC_RE = /^\d{4}-(0[1-9]|1[0-2])$/, MC_BY = { auto: 1, owner: 1, claude: 1 };
+  function normMcl(x) {
+    if (!x || typeof x !== "object" || typeof x.id !== "string" || !MC_RE.test(x.id) || !okStamp(x.m) || !okStamp(x.t)) return null;
+    var n = function (v) { return isInt(v) && v >= 0 && v <= MAX_CENTS * 100 ? v : 0; };
+    return withExtras({ id: x.id, m: x.m, by: MC_BY[x.by] ? x.by : "owner", i: n(x.i), n: n(x.n), o: n(x.o), t: x.t }, x);
+  }
   // Envelope assignment (since wave 10) = { id "<yyyymm>-<category id |
   // none>", m, a (signed cents), c (category id, "" = uncategorised),
   // mk "YYYY-MM" }: one per envelope and month (LWW, never summed).
@@ -979,7 +990,8 @@
     { key: "loan", tomb: "loan", norm: normLoan },   // since C5 (loans and debts): after bgt, in name order
     { key: "lpay", tomb: "lpay", norm: normLpay },   // since C5: a loan's repayments
     { key: "adj",  tomb: "adj",  norm: normAdj },    // since AC-2: balance corrections (after the others: an older version's place for it)
-    { key: "area", tomb: "area", norm: normArea }    // since PL-2: areas of life / work (after adj: an older version's place for it)
+    { key: "area", tomb: "area", norm: normArea },   // since PL-2: areas of life / work (after adj: an older version's place for it)
+    { key: "mcl",  tomb: "mcl",  norm: normMcl }     // since MC-1: closed months (after area: an older version's place for it)
   ];
   // Flexible budgets (C3): budget/budgets.js cleans them; without it
   // (tests that load only this file) they ride along like a newer
@@ -1000,10 +1012,10 @@
   // Known prefixes tx/cat/rec; a newer version's collection "<key>"
   // uses the tombstone prefix "<key>:" (2–8 lowercase letters).
   var TOMB_RE = /^[a-z]{2,8}:[a-z0-9-]{1,64}$/;
-  var KNOWN_TOP = { ver: 1, tx: 1, cats: 1, cat: 1, bud: 1, rec: 1, acc: 1, xfer: 1, asg: 1, goal: 1, rule: 1, prof: 1, bnk: 1, bgt: 1, loan: 1, lpay: 1, adj: 1, area: 1, set: 1, tombs: 1 };
+  var KNOWN_TOP = { ver: 1, tx: 1, cats: 1, cat: 1, bud: 1, rec: 1, acc: 1, xfer: 1, asg: 1, goal: 1, rule: 1, prof: 1, bnk: 1, bgt: 1, loan: 1, lpay: 1, adj: 1, area: 1, mcl: 1, set: 1, tombs: 1 };
   var OTHER_RE = /^[a-z]{2,8}$/;
 
-  function emptyData() { return { ver: DATA_VER, tx: [], cats: [], bud: [], rec: [], acc: [], xfer: [], asg: [], goal: [], prof: [], rule: [], bnk: [], bgt: [], loan: [], lpay: [], adj: [], area: [], set: { m: 0, cur: "EUR" }, tombs: {} }; }
+  function emptyData() { return { ver: DATA_VER, tx: [], cats: [], bud: [], rec: [], acc: [], xfer: [], asg: [], goal: [], prof: [], rule: [], bnk: [], bgt: [], loan: [], lpay: [], adj: [], area: [], mcl: [], set: { m: 0, cur: "EUR" }, tombs: {} }; }
 
   function laterOf(a, b) {
     if (!a) return b;
@@ -1613,6 +1625,7 @@
     $("sum-out").parentNode.classList.toggle("on", onList && filter === "k:o");
     renderAccStrip();
     renderStale();
+    renderClosed();
   }
   // FEED-STALE (10.21.00): a bank-linked account whose feed stopped
   // bringing lines while money for it was seen elsewhere (bank.js feedStale).
@@ -1922,7 +1935,15 @@
     var an = accName(x.ac);
     var orig = x.oc && x.oc !== cur() ? money(x.oa, x.oc) : "";
     var info = !counted(x);                        // PL-INFO
-    var sub = [info ? t("pl.info") : "", an, orig, x.n].filter(Boolean).join(" · ");
+    var paid = "";
+    if (info && /-o\d+$/.test(x.id)) {             // LINK-1: the line that paid a shop order
+      var op = orderPays();
+      if (op && Object.prototype.hasOwnProperty.call(op, x.id)) {
+        var pl = op[x.id];
+        paid = pl === "cod" ? t("lk.cod") : pl ? t("lk.paid", { d: dateShort(pl.d), a: accName(pl.ac) || "" }).replace(/ \(\)$/, "") : t("lk.none");
+      }
+    }
+    var sub = [info ? t("pl.info") : "", paid, an, orig, x.n].filter(Boolean).join(" · ");
     if (sub) mid.appendChild(el("span", "tx-note", sub));
     b.appendChild(mid);
     if (info) b.classList.add("info");
@@ -3212,6 +3233,130 @@
     data.tx.forEach(function (x) { if (x && x.mg && typeof x.mf === "string") out[x.mf] = 1; });
     return out;
   }
+  // LINK-1 (10.22.00, «Αλάνθαστο Budget» proposals 2 and 3): which line
+  // paid which shop order (budget/match.js orderPays), kept until the
+  // entries change; and the area of an Invoices document's series given
+  // to the lines that brought its payments, when they have none (Undo).
+  var payMemo = { key: "", v: null };
+  function orderPays() {
+    var M = window.OrosBudgetMatch;
+    if (!M) return null;
+    var mx = 0;
+    data.tx.forEach(function (x) { if (x.m > mx) mx = x.m; });
+    var key = data.tx.length + ":" + mx + ":" + data.acc.length + ":" + (data.bnk || []).length;
+    if (payMemo.key !== key) {
+      var r = M.orderPays(data.tx, data.acc, Array.isArray(data.bnk) ? data.bnk : []), by = {};
+      r.links.forEach(function (l) { by[l.order] = findIn(data.tx, l.line); });
+      r.waiting.forEach(function (w) { by[w.order] = w.cod ? "cod" : null; });
+      payMemo = { key: key, v: by };
+    }
+    return payMemo.v;
+  }
+  function invoicesRaw() {
+    try { var o = JSON.parse(localStorage.getItem("oros-invoices-data") || "null"); return o && typeof o === "object" ? o : null; } catch (e) { return null; }
+  }
+  function linkAreas() {
+    var M = window.OrosBudgetMatch, inv = invoicesRaw();
+    if (!M || !inv || !data.area.length) return 0;
+    var r = M.invoiceLinks(data.tx, inv, { serArea: serAreas() }), was = [];
+    r.links.forEach(function (l) {
+      if (!l.dm || !findIn(data.area, l.dm)) return;
+      l.lines.forEach(function (id) {
+        var x = findIn(data.tx, id);
+        if (!x || x.dm) return;
+        was.push({ id: id, dm: l.dm });
+        x.dm = l.dm;
+        x.m = stamp(x.m);
+      });
+    });
+    if (!was.length) return 0;
+    commit();
+    if (!document.querySelector("dialog[open]")) renderAll();
+    undoToast(t("lk.area", { n: was.length }), function () {
+      was.forEach(function (w) {
+        var x = findIn(data.tx, w.id);
+        if (!x || x.dm !== w.dm) return;
+        delete x.dm;
+        x.m = stamp(x.m);
+      });
+      commit();
+      if (!document.querySelector("dialog[open]")) renderAll();
+    });
+    return was.length;
+  }
+  // MC-1 (10.22.00, «Αλάνθαστο Budget» proposal 7): on the 5th or later,
+  // last month closes by itself when every check is at zero (no entry
+  // without a category, no order or invoice payment without its line, no
+  // stopped bank feed, every bank balance equal to Budget's), unless it
+  // was closed or reopened before. A closed month can still change: the
+  // note above its list says what changed since.
+  function prevMk(mk) { var p = mk.split("-"), y = +p[0], m = +p[1] - 1; if (!m) { y--; m = 12; } return y + "-" + (m < 10 ? "0" : "") + m; }
+  function lastDay(mk) { var p = mk.split("-"); return mk + "-" + ("0" + new Date(Date.UTC(+p[0], +p[1], 0)).getUTCDate()).slice(-2); }
+  function monthChecks(mk) {
+    var M = window.OrosBudgetMatch;
+    if (!M || !M.monthChecks) return null;
+    var end = lastDay(mk), diff = 0;
+    data.acc.forEach(function (a) {
+      var cu = accCurOf(a.id), r = null;
+      (data.bnk || []).forEach(function (x) { if (x && x.src !== "pp" && x.ac === a.id && x.bc === cu && typeof x.bb === "number" && x.bd && (!r || x.bd > r.bd)) r = x; });
+      if (r && r.bd >= end && accBalAt(a.id, r.bd) !== r.bb) diff++;
+    });
+    return M.monthChecks(data.tx, mk, { accs: data.acc, feeds: data.bnk || [], inv: invoicesRaw(), stale: staleFeeds().length, balances: diff });
+  }
+  function closeMonth(mk, by) {
+    var M = window.OrosBudgetMatch;
+    if (!Array.isArray(data.mcl)) data.mcl = [];
+    if (!M || findIn(data.mcl, mk)) return null;
+    var tt = M.monthTotals(data.tx, mk, data.acc);
+    var c = normMcl({ id: mk, m: stamp(data.tombs["mcl:" + mk] || 0), t: Date.now(), i: tt.i, o: tt.o, n: tt.n, by: by });
+    if (!c) return null;
+    untomb("mcl", mk);
+    data.mcl.push(c);
+    commit();
+    return c;
+  }
+  function reopenMonth(mk) {
+    var c = findIn(data.mcl || [], mk);
+    if (!c) return;
+    var copy = JSON.parse(JSON.stringify(c));
+    data.mcl = data.mcl.filter(function (y) { return y.id !== mk; });
+    tombstone("mcl", mk);
+    commit();
+    renderAll();
+    undoToast(t("mc.reopened", { m: monthLabel(mk) }), function () {
+      untomb("mcl", mk);
+      copy.m = stamp(Math.max(copy.m, data.tombs["mcl:" + mk] || 0));
+      if (!findIn(data.mcl, mk)) data.mcl.push(copy);
+      commit();
+      renderAll();
+    });
+  }
+  function autoClose() {
+    if (+today.slice(8, 10) < 5) return null;
+    var mk = prevMk(today.slice(0, 7));
+    if (findIn(data.mcl || [], mk) || ("mcl:" + mk) in data.tombs) return null;
+    if (!data.tx.some(function (x) { return x.d.slice(0, 7) === mk; })) return null;
+    var ck = monthChecks(mk);
+    if (!ck || !ck.ok) return null;
+    var c = closeMonth(mk, "auto");
+    if (!c) return null;
+    if (!document.querySelector("dialog[open]")) renderAll();
+    undoToast(t("mc.auto", { m: monthLabel(mk) }), function () { reopenMonth(mk); });
+    return c;
+  }
+  function renderClosed() {
+    var box = $("month-closed"), M = window.OrosBudgetMatch;
+    if (!box) return;
+    box.innerHTML = "";
+    var c = prefs.tab === "list" && !query ? findIn(data.mcl || [], viewMk) : null;
+    box.hidden = !c || !M;
+    if (box.hidden) return;
+    var ac = M.afterClose(data.tx, c, data.acc);
+    var txt = t("mc.closed", { d: dateShort(new Date(c.t).getFullYear() + "-" + ("0" + (new Date(c.t).getMonth() + 1)).slice(-2) + "-" + ("0" + new Date(c.t).getDate()).slice(-2)) });
+    if (ac.changed.length || !ac.totals_same) txt += " " + t("mc.since", { n: ac.changed.length });
+    box.appendChild(el("span", "", txt));
+    box.appendChild(button(t("mc.reopen"), "", function () { reopenMonth(c.id); }));
+  }
   function joinCards() {
     var B = window.OrosBudgetBank;
     if (!B || !B.cardPairs) return 0;
@@ -3947,7 +4092,7 @@
       showDialog: function (dlg) { document.body.appendChild(dlg); dlg.showModal(); },
       accSelect: accSelect, data: function () { return data; }, cur: cur, dateShort: dateShort,
       pickFile: pickFile, showToast: showToast, addEntries: addEntries, renderAll: renderAll,
-      newId: newId, saveBnk: saveBnk, patchBnk: patchBnk, dropBnk: dropBnk, saveTimes: saveBankTimes, joinCards: joinCards,
+      newId: newId, saveBnk: saveBnk, patchBnk: patchBnk, dropBnk: dropBnk, saveTimes: saveBankTimes, joinCards: joinCards, linkAreas: linkAreas,
       accBalAt: accBalAt, accCur: accCurOf, correct: correctBal, money: money,
       parseAmount: parseAmount, centsToInput: function (c) { return centsToInput(c, LANG); }
     });
@@ -6224,6 +6369,8 @@
     linkSources();
     renderAll();
     joinCards();      // CARD-ECHO: card lines read twice before this version
+    linkAreas();      // LINK-1: lines that brought an invoice's payment take its area
+    autoClose();      // MC-1: last month, when every check is at zero
     if (SHOP) SHOP.auto();
     if (usesFx()) refreshFx(false);
     takeStagedNew();

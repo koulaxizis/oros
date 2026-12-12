@@ -36,6 +36,8 @@ const GATE_ONLY = {
   // INV-EXT (Chris 2026-11-18 card «Νέο εργαλείο στο Gate»)
   // invoices_record: the Assistant has it since INV-EXT-AS (Chris 2026-11-28)
   invoices_payment: { twin: ["change_item"] },     // INV-PAY: change_item action complete on an invoice (amount, date, how)
+  // LINK-5 (Chris 2026-12-12 card «Αλάνθαστο Budget» 5)
+  invoices_received: { why: "LINK-5: supplier invoices that Claude reads from the owner's files outside orOS (the PC folder of expenses); inside orOS the owner adds one in Invoices › Received." },
   // ST-GATE (Chris 2026-12-01 card «Ναι, stock_shop_sync»)
   // stock_count, stock_shop_sync: the Assistant has them since GATE-PAR #17 (Chris 2026-12-11)
   // GATE-FILES F2: the Assistant runs on the device and reads the live disk (files_read); a download link is for a cloud thread with orOS closed

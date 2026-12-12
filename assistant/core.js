@@ -3357,7 +3357,8 @@
         account: { type: "string", description: "Only this Budget account (its name or id)." },
         bank: { type: "boolean", description: "true: only lines read from a bank, PayPal or a statement file." },
         offset: OFFSET,
-        rules: { type: "boolean", description: "true: also Budget's import rules (budget_rules changes them)." } }, required: ["from", "to"] }
+        rules: { type: "boolean", description: "true: also Budget's import rules (budget_rules changes them)." },
+        checks: { type: "boolean", description: "true: also month_checks, for each month of these days what keeps it from closing (budget_month)." } }, required: ["from", "to"] }
     },
     invoices: {
       name: "invoice_list",
@@ -3483,6 +3484,14 @@
           remove: { type: "boolean", description: "true removes the rule." } }, required: ["text", "kind"] } } },
         required: ["rules"] }
     },
+    // MC-1 (10.22.00): the gate's budget_month, same name and arguments
+    budget_month: {
+      name: "budget_month",
+      description: "Close or reopen a month in Budget. Budget closes last month by itself on the 5th when every check is at zero; close one here only when budget_lines with checks: true shows month_checks ok for it. Later changes to a closed month stay possible and budget_lines closed_months shows them." + BUDGET_SAME,
+      params: { type: "object", properties: {
+        month: { type: "string", description: "YYYY-MM, a month that has ended." },
+        action: { type: "string", "enum": ["close", "reopen"] } }, required: ["month", "action"] }
+    },
     budget_transfer: {
       name: "budget_transfer",
       description: "Turn one Budget entry (an id from budget_lines) that is really money moved between the owner's own accounts into a transfer, which counts as neither income nor an expense. The entry needs an account; other_account is the other side (an expense goes from the entry's account to it, an income comes from it). other_id: the same money already in Budget as an entry on other_account (opposite kind, same amount, at most 5 days apart); it is replaced by the same transfer. The entries are deleted. Entries from another app or a shop, with receipts or in another currency are refused." + BUDGET_SAME,
@@ -3546,7 +3555,7 @@
       params: { type: "object", properties: {} }
     }
   };
-  var BUDGET_OPS = { budget_add: "add", budget_change: "change", budget_delete: "delete", budget_areas: "areas", budget_categories: "cats", budget_transfer: "xfer", budget_balances: "bal", budget_rules: "rules" };
+  var BUDGET_OPS = { budget_add: "add", budget_change: "change", budget_delete: "delete", budget_areas: "areas", budget_categories: "cats", budget_transfer: "xfer", budget_balances: "bal", budget_rules: "rules", budget_month: "month" };
   // INV-EXT-AS (gate parity, Chris 2026-11-28 card «Ναι, με κάρτα
   // Εφαρμογή»): the gate's invoices_record, same name and arguments as
   // relay/gate.js, run with gate/gate.js's invoicesRecord / invoicesUndo
@@ -5209,7 +5218,7 @@
     if (opts.data && opts.mail) out.push(TOOL_MAIL_LIST, TOOL_MAIL_ATT);   // AS-MAIL
     if (opts.kbCols) out.push(TOOL_KB_COLS, TOOL_KB_BOARD, TOOL_KB_CARD);
     if (opts.budget) out.push(TOOL_BUDGET.budget_add, TOOL_BUDGET.budget_change, TOOL_BUDGET.budget_delete);   // GATE-PAR 2026-12-03
-    if (opts.budget) out.push(TOOL_BUDGET.budget_areas, TOOL_BUDGET.budget_categories, TOOL_BUDGET.budget_transfer, TOOL_BUDGET.budget_balances, TOOL_BUDGET.budget_rules);   // AH-3, MR-1
+    if (opts.budget) out.push(TOOL_BUDGET.budget_areas, TOOL_BUDGET.budget_categories, TOOL_BUDGET.budget_transfer, TOOL_BUDGET.budget_balances, TOOL_BUDGET.budget_rules, TOOL_BUDGET.budget_month);   // AH-3, MR-1, MC-1
     if (opts.bankNow) out.push(TOOL_BUDGET.budget_refresh);
     if (opts.invRecord) out.push(TOOL_INV_RECORD);   // INV-EXT-AS
     if (opts.stockGate) out.push(TOOL_STOCK_COUNT, TOOL_STOCK_SYNC);   // GATE-PAR #17

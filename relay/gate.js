@@ -217,7 +217,7 @@ export const TOOLS = [
   },
   {
     name: "budget_lines",
-    description: "Budget entries (income and expenses, bank lines included) between two days, oldest first, 500 per page. Amounts are decimal strings in the Budget's main currency. Each line names its area; the answer lists Budget's areas (words, invoice series, shared costs and shares), its stored categories (kind, main category, area), its accounts (balance at the end of `to` in the account's currency, area, last checked day, and the bank's last balance with Budget's on that day and the difference) and possible_duplicates: pairs of expenses among all the days asked that look like one purchase read twice (same amount, 0–4 days apart, different accounts or one without, a shared word in the text) for the owner to confirm before budget_delete. With orOS closed it answers from the copy (about the last 400 days; balances as of the copy's day). A shop Production Ledger record (source pl) that is not in an account has not_counted: true: Budget lists it for the per-title views but it counts in no total, chart, area result or limit (the bank, cash and typed lines are the money). A card purchase that a bank books twice into one account (the card's line, then the account's echo a few days later) is joined by Budget: the account's line stays with joined_card_line (the card line's id), and a card line still waiting for its echo has card_pending: true. An account in accounts with stale has a bank feed that brought no line since stale.last_line (stale.days days) while stale.waiting payments for it (stale.amount, since stale.since) were seen elsewhere (Invoices payments booked to it, shop orders paid with its method); bank.old: true then means the bank's balance has not moved since that line, so it is an old number, not a check.",
+    description: "Budget entries (income and expenses, bank lines included) between two days, oldest first, 500 per page. Amounts are decimal strings in the Budget's main currency. Each line names its area; the answer lists Budget's areas (words, invoice series, shared costs and shares), its stored categories (kind, main category, area), its accounts (balance at the end of `to` in the account's currency, area, last checked day, and the bank's last balance with Budget's on that day and the difference) and possible_duplicates: pairs of expenses among all the days asked that look like one purchase read twice (same amount, 0–4 days apart, different accounts or one without, a shared word in the text) for the owner to confirm before budget_delete. With orOS closed it answers from the copy (about the last 400 days; balances as of the copy's day). A shop Production Ledger record (source pl) that is not in an account has not_counted: true: Budget lists it for the per-title views but it counts in no total, chart, area result or limit (the bank, cash and typed lines are the money). A card purchase that a bank books twice into one account (the card's line, then the account's echo a few days later) is joined by Budget: the account's line stays with joined_card_line (the card line's id), and a card line still waiting for its echo has card_pending: true. An account in accounts with stale has a bank feed that brought no line since stale.last_line (stale.days days) while stale.waiting payments for it (stale.amount, since stale.since) were seen elsewhere (Invoices payments booked to it, shop orders paid with its method); bank.old: true then means the bank's balance has not moved since that line, so it is an old number, not a check. Links (when this device has them): a shop order's line has payment_line (the bank line that paid it) and that bank line shop_orders; a line that brought an Invoices payment has invoices (document numbers; a sales-total receipt may cover several lines). orders_without_payment lists these days' orders no line paid yet (cash_on_delivery: waiting for the courier's lump sum); when Claude may read Invoices, invoice_payments_without_line lists payments recorded in Invoices that no line brought, income_without_invoice the incomes of 50.00 or more that are neither an order's nor an invoice's, and received_payments_without_line the payments of received invoices that no expense line paid (a line that paid one has received_invoices). closed_months lists the closed months among these days (changed_after_close: entries changed since; totals_at_close when the totals differ now).",
     inputSchema: {
       type: "object",
       properties: {
@@ -226,7 +226,8 @@ export const TOOLS = [
         account: { type: "string", description: "Only this Budget account (its name or id)." },
         bank: { type: "boolean", description: "true: only lines read from a bank, PayPal or a statement file." },
         offset: { type: "integer", minimum: 0, description: "Skip this many lines (from next_offset)." },
-        rules: { type: "boolean", description: "true: also Budget's import rules (budget_rules changes them)." }
+        rules: { type: "boolean", description: "true: also Budget's import rules (budget_rules changes them)." },
+        checks: { type: "boolean", description: "true: also month_checks, for each month of these days what keeps it from closing (budget_month)." }
       },
       required: ["from", "to"],
       additionalProperties: false
@@ -235,7 +236,7 @@ export const TOOLS = [
   },
   {
     name: "invoice_list",
-    description: "Invoices: issued documents (invoices, receipts, credit notes, proformas, ones issued elsewhere; drafts left out) between two days with client, totals, paid, balance, status and lines (one issued elsewhere also its area, source, provider_uid, auth_code and mydata_type when recorded); or, with received: true, invoices received from suppliers. Oldest first, 500 per page, amounts as decimal strings.",
+    description: "Invoices: issued documents (invoices, receipts, credit notes, proformas, ones issued elsewhere; drafts left out) between two days with client, totals, paid, balance, status and lines (one issued elsewhere also its area, source, provider_uid, auth_code and mydata_type when recorded; budget_lines: the Budget lines that brought its payments, when Claude may read Budget); or, with received: true, invoices received from suppliers. Oldest first, 500 per page, amounts as decimal strings.",
     inputSchema: {
       type: "object",
       properties: {
@@ -440,6 +441,20 @@ export const TOOLS = [
         } }
       },
       required: ["rules"],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  },
+  {
+    name: "budget_month",
+    description: "Closes or reopens a month in Budget. Budget closes last month by itself on the 5th when every check is at zero; close a month here only when budget_lines with checks: true shows month_checks ok for it (no entry without a category, no shop order or invoice payment without its line, no stopped bank feed, no bank balance difference). A closed month keeps its income, expenses and number of entries of that moment; later changes stay possible and budget_lines closed_months shows them. Same rule as budget_add; with orOS closed it waits and is applied when orOS opens. The owner is notified and can undo it.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        month: { type: "string", description: "YYYY-MM, a month that has ended." },
+        action: { type: "string", enum: ["close", "reopen"] }
+      },
+      required: ["month", "action"],
       additionalProperties: false
     },
     annotations: { readOnlyHint: false, destructiveHint: false }
@@ -711,6 +726,42 @@ export const TOOLS = [
     annotations: { readOnlyHint: false, destructiveHint: false }
   }
   ,
+  {
+    name: "invoices_received",
+    description: "Records invoices RECEIVED from suppliers (expenses, e.g. a printer's invoice) in Invoices' received invoices, at most 100 per call, all or none, as the app's Received form does; never sent anywhere. An invoice whose supplier (or supplier_vat_id) and number Invoices already has is skipped and listed, not refused. Amounts are decimal strings; total, when given, must equal net + vat. area: a Budget area name (budget_lines areas). paid records one payment of the whole total: method, date, and optionally account (a Budget account) and budget_line (the id from budget_lines of the expense line that paid it). It does not add anything to Budget (Budget gets the money from the bank lines). Works when the owner lets Claude change Invoices and has not paused changes; with orOS closed it waits and is applied when orOS opens. The owner is notified and can undo it. invoice_list with received: true lists them.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        invoices: { type: "array", minItems: 1, maxItems: 100, items: {
+          type: "object",
+          properties: {
+            number: { type: "string", description: "The number as printed on the supplier's invoice (at most 40 characters)." },
+            supplier: { type: "string", description: "The supplier's name as on the invoice." },
+            supplier_vat_id: { type: "string", description: "The supplier's VAT number (ΑΦΜ)." },
+            date: { type: "string", description: "Issue date, YYYY-MM-DD." },
+            due: { type: "string", description: "Due date, YYYY-MM-DD." },
+            net: { type: "string", description: "Net amount, e.g. \"433.67\"." },
+            vat: { type: "string", description: "VAT amount, e.g. \"26.02\" (\"0.00\" when none)." },
+            total: { type: "string", description: "Total as printed, checked against net + vat." },
+            currency: { type: "string", description: "3-letter code; EUR when left out." },
+            area: { type: "string", description: "A Budget area name from budget_lines (areas)." },
+            note: { type: "string", description: "A note (at most 2000 characters)." },
+            paid: { type: "object", properties: {
+              method: { type: "string", enum: ["bank", "cash", "card", "iris", "paypal", "other"] },
+              date: { type: "string", description: "Payment day, YYYY-MM-DD; the invoice's date when left out." },
+              account: { type: "string", description: "The Budget account it was paid from (name or id)." },
+              budget_line: { type: "string", description: "The id from budget_lines of the expense line that paid it." }
+            }, required: ["method"], additionalProperties: false }
+          },
+          required: ["number", "supplier", "date", "net", "vat"],
+          additionalProperties: false
+        } }
+      },
+      required: ["invoices"],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  },
   {
     name: "invoices_payment",
     description: "Records payments on documents ALREADY in Invoices (an invoice, a receipt or one issued elsewhere and recorded with invoices_record), at most 50 per call, all or none, as the app's Payment dialog does. document is the number as printed (e.g. \"ΤΠΥ0148\") or the id from invoice_list; no refs are needed. amount left out = all that is still owed; never more than what is owed, never dated after today. A document already paid is skipped and listed, not refused. The payment does not go to Budget by itself (Budget gets the money from the bank lines). Works when the owner lets Claude change Invoices and has not paused changes; with orOS closed it waits and is applied when orOS opens. The owner is notified and can undo it. Returns each payment with the document's balance after it.",
@@ -1969,7 +2020,7 @@ export function cleanDevTools(list) {
 // GL-NEW (Chris 2026-11-23): the newest tools, named in the instructions for a
 // conversation whose tool list is older (newest first, at most 8; a test keeps
 // every name a real tool)
-export const NEW_TOOLS = ["budget_rules", "invoices_record", "invoices_payment", "oros_update", "stock_count", "stock_shop_sync", "studio_stems", "studio_to_midi"];
+export const NEW_TOOLS = ["budget_month", "invoices_received", "budget_rules", "invoices_payment", "stock_count", "stock_shop_sync", "studio_stems", "studio_to_midi"];
 export const INSTRUCTIONS = "orOS Gate reads the owner's orOS (a private, encrypted, local-first workspace) through their own open device, " +
   "and changes Budget, Kanban and the other apps where the owner allows it (the owner is notified of each change and can undo it or pause changes). " +
   "Find items with search_data or app_summary first: each item has a ref, which change_item and the other tools take. " +
@@ -2772,7 +2823,7 @@ export function queueFor(q, now, ver, th) {
 // queued for the phone never showed): the cached older orOS a phone runs
 // before it updates did not know claude_folders_request and dropped it.
 // The orOS a queued change needs at least (verNum), 0 = any.
-const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
+const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102200, budget_month: 102200 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (9.99.00)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
