@@ -1,7 +1,7 @@
 {
   "note": "Size budget of the quality gate (.github/qa/budget.js). The gate fails at precache.bytes + 10 % and at an app's bytes + 20 % (ms is a warning only). Raise a value only for an intended growth: node .github/qa/budget.js [--precache] --update-budget.",
   "precache": {
-    "bytes": 68103594
+    "bytes": 74921644
   },
   "apps": {
     "assistant": {
@@ -137,8 +137,8 @@
       "ms": 132
     },
     "files": {
-      "bytes": 630522,
-      "ms": 100
+      "bytes": 759647,
+      "ms": 75
     },
     "fitness": {
       "bytes": 623615,

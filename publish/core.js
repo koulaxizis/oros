@@ -266,7 +266,7 @@
     if (wid > 0 && okId(raw.wp.a)) out.wp = { a: raw.wp.a, id: wid };
     return out;
   }
-  var TITLE_KEYS = ["id", "m", "t", "sub", "ser", "sn", "st", "rel", "lang", "ppl", "fmts", "blurb", "bio", "kw", "notes", "cov", "plan", "roy", "rc", "eps", "mt"];
+  var TITLE_KEYS = ["id", "m", "t", "sub", "ser", "sn", "st", "rel", "lang", "ppl", "fmts", "blurb", "bio", "kw", "notes", "cov", "plan", "roy", "rc", "eps", "mt", "kb"];
   // Release plan (wave P4): the steps from manuscript to presentation,
   // each with a date counted back from the release date (days).
   var STAGES = ["ms", "ed", "p1", "cov", "p2", "isbn", "p3", "print", "pres",
@@ -651,6 +651,15 @@
       return Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : all;
     });
   }
+  // KB-PUB (Chris 2026-12-12): { b: board id, c: card id } = linked to
+  // that Kanban card (its step columns replace the plan); { x: 1 } =
+  // unlinked by the person, never linked again by name.
+  function cleanKb(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    if (raw.x === 1) return { x: 1 };
+    return okId(raw.b) && okId(raw.c) ? { b: raw.b, c: raw.c } : null;
+  }
+  function kbLinked(t) { return !!(t && t.kb && t.kb.b); }
   function cleanTitle(raw) {
     if (!raw || typeof raw !== "object" || !okId(raw.id)) return null;
     var t = line(raw.t, 200);
@@ -693,6 +702,8 @@
     if (eps.length) out.eps = eps;
     var mt = cleanMt(raw.mt);          // wave M1: a music release
     if (mt) out.mt = mt;
+    var kb = cleanKb(raw.kb);          // KB-PUB: the Kanban card whose step columns are this title's steps
+    if (kb) out.kb = kb;
     // Fields of a later version ride along unchanged (bounded).
     var extra = {}, any = false;
     Object.keys(raw).forEach(function (k) {
@@ -1116,7 +1127,10 @@
   }
   // Where a title stands on a day: steps not done whose date has passed
   // (late), and the next open step.
+  // KB-PUB: a title linked to a Kanban card has its steps there, so its
+  // stored plan counts nowhere (list badges, Calendar, Today).
   function planState(t, today) {
+    if (kbLinked(t)) return { late: [], next: null, done: 0, total: 0 };
     var open = sortPlan((t.plan || []).filter(function (s) { return !s.done && s.d; }));
     return {
       late: open.filter(function (s) { return s.d < today; }),
@@ -1133,7 +1147,7 @@
     ((d && d.titles) || []).forEach(function (t) {
       if (t.st === "oop") return;
       if (t.rel) add(t.rel, { title: t.id, k: "rel", t: t.t });
-      (t.plan || []).forEach(function (s) { if (!s.done && s.d) add(s.d, { title: t.id, k: s.k, n: s.n || "", t: t.t, step: s.id }); });
+      if (!kbLinked(t)) (t.plan || []).forEach(function (s) { if (!s.done && s.d) add(s.d, { title: t.id, k: s.k, n: s.n || "", t: t.t, step: s.id }); });
     });
     // wave P12: planned posts not yet posted, "Post 10:00 · first words…"
     ((d && d.posts) || []).forEach(function (p) {
@@ -1432,7 +1446,7 @@
     coverPath: coverPath, coversInUse: coversInUse, fromPrefill: fromPrefill,
     shopDraft: shopDraft, stockPrefill: stockPrefill, stockPrefillMed: stockPrefillMed, newsBlocks: newsBlocks, pressRelease: pressRelease,
     STAGES: STAGES, STAGE_DAYS: STAGE_DAYS, BOOK_STAGES: BOOK_STAGES, MUSIC_STAGES: MUSIC_STAGES, MUSIC_STAGE_EN: MUSIC_STAGE_EN, MAX_PLAN: MAX_PLAN, addDays: addDays, makePlan: makePlan, sortPlan: sortPlan,
-    planState: planState, byDay: byDay,
+    planState: planState, byDay: byDay, cleanKb: cleanKb, kbLinked: kbLinked,
     ROY_BASES: ROY_BASES, MAX_ROY: MAX_ROY, cleanRoy: cleanRoy, cleanStmt: cleanStmt,
     SUB_ST: SUB_ST, TPL_KEYS: TPL_KEYS, cleanSub: cleanSub, subsLate: subsLate, fillTpl: fillTpl,
     RC_ST: RC_ST, RC_DAYS: RC_DAYS, MAX_RC: MAX_RC, cleanRc: cleanRc, rcDue: rcDue, cleanEps: cleanEps, EPS_RE: EPS_RE, quotes: quotes, pressList: pressList,

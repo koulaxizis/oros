@@ -144,6 +144,10 @@ function build(manifest) {
     <!-- Passwords' fingerprint unlock (PW-BIO) and autofill (PW-AF2):
          BiometricManager and BiometricPrompt throw without it. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Passwords PW-K6: read a contactless card's number and expiry
+         (NfcActivity); phones without NFC still install the app. -->
+    <uses-permission android:name="android.permission.NFC" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
     <!-- PW-AF6: one autofill on the phone. orOS Passwords' AfFeedProvider
          answers only apps signed with our key; the orOS app hands it the
          sealed fill lists (ciphertext only). Both apps define it. -->
@@ -393,6 +397,24 @@ ${aliases}
             </intent-filter>
         </activity>
 
+        <!-- Passwords: read a contactless card (PW-K6, BR-PHONE v15).
+             Opened by the page from a tap ("intent://card?n=…#Intent;scheme=oros-nfc;…");
+             acts only on the request the page announced over the bridge.
+             Reads the number and expiry only (no payment); the orOS app
+             and the single app "orOS Passwords" only. -->
+        <activity android:name=".NfcActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="\${nfcScheme}" />
+            </intent-filter>
+        </activity>
+
         <!-- Reminders the page handed over (Clock alarms, Water, To-Do):
              rings them, and re-arms them when Android forgot them. -->
         <receiver android:name=".ReminderReceiver" android:exported="false">
@@ -561,7 +583,7 @@ const REMOVE_NODES = [["activity", ".AddActivity"], ["activity", ".DiagActivity"
 const AF_NODES = [["service", ".OrosAutofillService"], ["activity", ".AfAuthActivity"], ["activity", ".PermissionActivity"]];
 function soloNodes(id, opt) {
   const pw = BIO_APPS.includes(id) && opt.widget;
-  if (!pw) return REMOVE_NODES.concat([["activity", ".BioActivity"]]);
+  if (!pw) return REMOVE_NODES.concat([["activity", ".BioActivity"], ["activity", ".NfcActivity"]]);
   return REMOVE_NODES.filter((n) => !AF_NODES.some((a) => a[0] === n[0] && a[1] === n[1]));
 }
 // PW-AF6: orOS Passwords defines the feed permission and carries the
@@ -666,7 +688,7 @@ function buildOverlay(id, pkg, m, main, opt) {
      Overlay for the "${id}" flavour (${pkg}), merged over app/src/main. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-${REMOVE_PERMS.concat(BIO_APPS.includes(id) && opt.widget ? [] : ["USE_BIOMETRIC"]).map((p) => `
+${REMOVE_PERMS.concat(BIO_APPS.includes(id) && opt.widget ? [] : ["USE_BIOMETRIC", "NFC"]).map((p) => `
     <uses-permission android:name="android.permission.${p}" tools:node="remove" />`).join("")}
     <uses-permission android:name="\${afFeedPermission}" tools:node="remove" />${feedNodes(id, opt).perm}
 

@@ -292,7 +292,7 @@
       if (fn === O.save) stack.push(m);
       else if (fn === O.restore) m = stack.pop() || [1, 0, 0, 1, 0, 0];
       else if (fn === O.transform && a) m = mulM(m, a);
-      else if (fn === O.paintFormXObjectBegin) { stack.push(m); if (a && Array.isArray(a[0]) && a[0].length === 6) m = mulM(m, a[0]); }
+      else if (fn === O.paintFormXObjectBegin) { stack.push(m); if (a && a[0] && a[0].length === 6) m = mulM(m, a[0]); }
       else if (fn === O.paintFormXObjectEnd) m = stack.pop() || [1, 0, 0, 1, 0, 0];
       else if (fn === O.paintImageXObject && a && typeof a[0] === "string") out.push({ i: i, id: a[0], m: m });
       else if (fn === O.paintInlineImageXObject && a && a[0]) out.push({ i: i, img: a[0], m: m });

@@ -3,9 +3,50 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
-## Version 10.23.00
+## Version 10.27.00
 - **Studio and REAPER, one more step to working on the same song in both.** When you save a REAPER song from Studio, the NULL JSFX effects you added now go into the REAPER file too (as CLAP, or as JSFX when the song already uses them that way), with their automation, the order of the effects, the order of the tracks, folders and sends. Other plugins keep their places. What Studio cannot write yet is still named in the message and stays in Studio. Checked in REAPER 7.86 on Windows: the file opens with every setting in place.
 - **Match the target** also sets the Target of the NULL Maximizer, so its own Learn in REAPER aims at the same loudness.
+
+## Version 10.26.01
+- **Studio and REAPER keep their own lock on a song.** Studio now marks a REAPER song it has open in a file of its own, so REAPER's lock is never rewritten and no more conflict copies of it pile up in Drive. Studio checks both locks in the cloud when it opens a song and before it saves; a song open in REAPER opens read-only with `Take over`, and becomes writable again by itself once REAPER closes it. Update `orOS-Studio-lock.lua` from Studio's help.
+- **A song's sounds come down from Drive.** When a song's audio files are still only in orOS Drive, Studio downloads them as it opens the song instead of showing them as missing.
+
+## Version 10.26.00
+- **Drive is part of Files now.** `Files › Drive` shows in one list the files on this device and the ones still in the cloud (with a cloud mark). Opening, copying or sending a cloud file downloads it first; deleting removes it everywhere.
+- **Friendly names in Drive.** Your devices read as `Computer (name)` or `Phone (name)`, and their usual folders appear in your language. `Rename` gives a Drive folder a name of your own on all your devices; the real folder keeps its name.
+- **A clearer folder list.** It now reads Files, Drive, Local disk, Dropbox, then Photos, Archive, Duplicates, Trash. "This computer" is now `Local disk` (not synced; `Also in Drive` opens a mirrored folder in Drive), and the Documents place is now `Archive`.
+- **You can see where each file stands.** A small mark shows whether a file is synced, waiting to upload, or a conflict copy. The sync pill counts what is waiting and opens the list. A download from Drive shows its progress with `Cancel` and says why it failed, and right-click keeps a Drive file on this device or leaves it only in the cloud.
+
+## Version 10.25.00
+- **Publishing and Kanban share a book's steps.** The Kanban columns you marked as steps of the Author Portal are now the steps of the title with the same name in Publishing, in place of its dated release plan. A step is done once the card has passed its column: tick a step in Publishing and the card moves to the next step, untick it and the card goes back, and moving the card in Kanban ticks the steps in Publishing. The Author Portal follows as before.
+- **Kanban open in one window takes in a change made elsewhere at once.** A card moved by Publishing or by orOS Gate while Kanban is open stays where it was put; Kanban's next save no longer puts it back.
+
+## Version 10.24.00
+- **A copied password can be pasted in another app again.** On Android, leaving Passwords locks it, and that also wiped a password you had just copied, so there was nothing to paste in the browser. The copy now stays for its 30 seconds; Lock by hand still clears it at once.
+- **Passwords keeps more than passwords.** New types for Wi-Fi networks (with a QR code guests scan to join), ID cards, passports, driving licences, health cards, bank accounts, membership cards (the barcode shown at the till), software licences, crypto wallets, SSH keys (make a new Ed25519 key) and types of your own. An identity's documents can be split into entries of their own.
+- **A passport or ID card fills itself.** `Read from the document` reads the two or three code lines at the bottom of a passport or on the back of an ID card from a photo, on your device, and fills the name, number and dates that pass their check.
+- **Expiry dates.** `Expiring` above the list shows the cards and documents that expire within 60 days. If you turn it on in Settings (this device only), Calendar and Today remind you too.
+- **Photos of cards and documents.** Keep up to 6 photos with an entry (front, back). Each is encrypted on your device with its own key and travels with your files.
+- **Read a card by NFC on Android.** In the orOS app and orOS Passwords, hold a contactless card to the phone: the number and expiry are filled in. Nothing is paid and the security code is never read.
+- **Trash.** A deleted entry waits 30 days in the Trash (⋯ menu), on every device, before it is removed for good.
+- **Security check.** One screen (⋯ menu) shows reused and weak passwords, websites without https, expiring documents and, if you turn on the breach check, passwords found in data breaches (Have I Been Pwned; your passwords never leave the device).
+
+## Version 10.23.04
+- **Rebuilt covers look like the PDF.** When Layout rebuilds a print PDF, lettering drawn between two pictures stays in its place in the stack, pictures that the PDF shows only in part (a cover put together from page pieces) are cropped the same way, and text the PDF hides stays out. A logo far from the text no longer pushes the text out of its frame.
+
+## Version 10.23.03
+- **Every orOS Drive folder shows in Files again.** Files › Drive showed only the folders that were already on this device (on your computer: Desktop and Documents); the rest of what orOS Drive mirrors stayed in the cloud and was missing. A Drive folder with files in the cloud now opens in the `orOS Drive` view, which lists everything, with a cloud mark on what is not on this device yet.
+- **Opening a file from the cloud no longer hangs.** Opening a file that orOS Drive keeps in the cloud (in `orOS Drive` or `This computer`) showed «Downloading…» and nothing opened while orOS was syncing a lot. It is now downloaded and opened at once; the sync takes note of it afterwards.
+
+## Version 10.23.02
+- **A rebuilt cover keeps its whole title.** When Layout rebuilds a print PDF, lines and lettering drawn over a picture (a title set as outlines over the cover painting) now stay in front of the picture instead of disappearing behind it.
+
+## Version 10.23.01
+- **The media kit page shows Waymark too.** The combined kit at `useoros.online/media-kit/` holds four projects, orOS, NULL JSFX, Noxpress and Waymark: its previews now show all four, and the download sizes are current (about 83 MB, wallpapers only about 11 MB).
+
+## Version 10.23.00
+- **Your own result and the whole project's.** Publishing › `Cost & result` has a `View`: `Me personally` counts only what you paid (a co-producer's part of a cost, such as the author's in a co-production, is left out), `Whole project` counts every cost and leaves the creators' shares inside the project, so you see where the project stands as a whole.
+- **What a book really cost, from its first expense.** Publishing › `Cost & result` has a new switch, `With historical costs`: it adds what each book cost before your Production Ledger began (entries marked «Historical»), so the result, the result since the start and the copies still to sell count everything the book cost. A title's section lists those costs by category. Needs Production Ledger 1.4 on the shop.
 
 ## Version 10.22.00
 - **.otf fonts work everywhere.** A font with PostScript outlines, as many `.otf` files are, is now turned into a TrueType font on your device when you add it, so Layout embeds it in its PDFs like any other (it was refused before, and Settings › Fonts marked it `Atelier only`). A rebuilt PDF also finds such a font in your font folders, and a font named with a maker's prefix, such as "NF-OneLittleFont", is found as "OneLittleFont". Claude can also clear away several old documents at once through orOS Gate: you are asked once, with all their names, and they go to the Trash of Files.
