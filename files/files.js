@@ -145,6 +145,11 @@
       "ops.move":            "Moving",
       "ops.trash":           "Moving to the Trash",
       "ops.fetch":           "Downloading from Drive",
+      "view.own":            "Own view",
+      "view.how":            "{l}, by {f} {d}",
+      "view.body":           "«{name}» keeps its own view on this device: {how}. Its subfolders use it too, until they get their own.",
+      "view.all":            "Use for all folders",
+      "view.forget":         "Forget for this folder",
       "filter.title":        "Filter this folder",
       "filter.placeholder":  "Name or pattern, e.g. *.jpg; IMG_*",
       "filter.kind":         "Kind",
@@ -573,6 +578,11 @@
       "ops.move":            "Μετακίνηση",
       "ops.trash":           "Μεταφορά στον Κάδο",
       "ops.fetch":           "Λήψη από το Drive",
+      "view.own":            "Δική του προβολή",
+      "view.how":            "{l}, κατά {f} {d}",
+      "view.body":           "Το «{name}» κρατά δική του προβολή σε αυτή τη συσκευή: {how}. Την παίρνουν και οι υποφάκελοί του, μέχρι να αποκτήσουν δική τους.",
+      "view.all":            "Για όλους τους φακέλους",
+      "view.forget":         "Ξέχασέ την για αυτόν τον φάκελο",
       "filter.title":        "Φίλτρο σε αυτόν τον φάκελο",
       "filter.placeholder":  "Όνομα ή μοτίβο, π.χ. *.jpg; IMG_*",
       "filter.kind":         "Είδος",
@@ -1511,6 +1521,7 @@
   // ---------- 4. Navigation + render orchestration ----------
 
   function refresh() {
+    viewSync();
     applyViewChrome();
     paneSoon();
     if (tabsList().length > 1) tabsPaint(view === "files" ? cwd : null);
@@ -2497,6 +2508,7 @@
       prefs.sortField = field;
       prefs.sortAsc = true;
     }
+    viewKeep();
     savePrefs();
     refresh();
     updateSortIndicators();
@@ -5085,6 +5097,109 @@
     }
   });
 
+  // ---------- L8 View per folder ----------
+  // A change of list/grid or of the sort order is kept for the folder
+  // (or place) where it was made, on this device; subfolders take it
+  // too until they have their own. The status bar's «Own view» chip
+  // offers «Use for all folders» and «Forget for this folder».
+  var viewKeyApplied = null;
+  function viewKey() { return view === "files" ? cwd : "@" + view; }
+  function viewNow() { return { l: prefs.layout === "grid" ? "grid" : "list", f: prefs.sortField || "name", a: prefs.sortAsc !== false }; }
+  function viewDef() {
+    if (!prefs.viewDef) prefs.viewDef = viewNow();
+    return prefs.viewDef;
+  }
+  function viewSync() {
+    var k = viewKey();
+    if (k === viewKeyApplied) return;
+    var d = viewDef();
+    viewKeyApplied = k;
+    var v = CORE.viewFor(prefs.views, k, d).v || d;
+    prefs.layout = v.l === "grid" ? "grid" : "list";
+    prefs.sortField = v.f || "name";
+    prefs.sortAsc = v.a !== false;
+    try { paintToggles(); updateSortIndicators(); } catch (e) {}
+    viewChip();
+  }
+  function viewKeep() {
+    viewDef();
+    prefs.views = CORE.viewSet(prefs.views, viewKey(), viewNow(), prefs.viewDef, Date.now());
+    viewKeyApplied = viewKey();
+    viewChip();
+  }
+  function viewCarry(from, to) {
+    if (!prefs.views) return;
+    prefs.views = CORE.viewMove(prefs.views, from, to);
+    savePrefs();
+  }
+  function viewChip() {
+    var host = $("status");
+    if (!host) return;
+    var own = !!(prefs.views && prefs.views[viewKey()]);
+    var chip = $("st-view");
+    document.body.classList.toggle("has-view-chip", own);
+    if (!own) { if (chip) chip.hidden = true; return; }
+    if (!chip) {
+      chip = document.createElement("button");
+      chip.type = "button";
+      chip.id = "st-view";
+      chip.className = "ops-chip view-chip";
+      chip.addEventListener("click", viewDialog);
+      host.insertBefore(chip, $("st-path"));
+    }
+    chip.hidden = false;
+    chip.textContent = t("view.own");
+    chip.title = viewHow(prefs.views[viewKey()]);
+  }
+  function viewHow(v) {
+    return tfmt("view.how", { l: t(v.l === "grid" ? "view.grid" : "view.list"), f: t("col." + (v.f || "name")), d: v.a !== false ? "▲" : "▼" });
+  }
+  function viewDialog() {
+    var dlg = $("dlg-view");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "dlg-view";
+      dlg.className = "f-dialog";
+      var h = document.createElement("h3");
+      h.textContent = t("view.own");
+      var p = document.createElement("p");
+      p.className = "view-body";
+      var row = document.createElement("div");
+      row.className = "dlg-row";
+      var mk = function (key, fn, primary) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = t(key);
+        if (primary) b.className = "primary";
+        b.addEventListener("click", function () { dlg.close(); if (fn) fn(); });
+        row.appendChild(b);
+      };
+      mk("sync.close", null);
+      mk("view.forget", function () {
+        var out = {};
+        Object.keys(prefs.views || {}).forEach(function (k) { if (k !== viewKey()) out[k] = prefs.views[k]; });
+        prefs.views = out;
+        viewKeyApplied = null;
+        savePrefs();
+        refresh();
+      });
+      mk("view.all", function () {
+        prefs.viewDef = viewNow();
+        prefs.views = {};
+        viewKeyApplied = null;
+        savePrefs();
+        refresh();
+      }, true);
+      dlg.appendChild(h);
+      dlg.appendChild(p);
+      dlg.appendChild(row);
+      document.body.appendChild(dlg);
+    }
+    var name = view === "files" ? folderLabel(cwd) : view === "tag" ? tagViewName() : view === "smart" ? smartViewName() : t("tree." + view);
+    dlg.querySelector(".view-body").textContent = tfmt("view.body", { name: name, how: viewHow(viewNow()) });
+    if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
+  }
+
   // ---------- L1 Undo / Redo ----------
   // Rename, move, copy, new folder and moving to the Trash can be undone
   // (Ctrl+Z, or Undo on the message) and done again (Ctrl+Y or
@@ -6913,7 +7028,7 @@
     transientNote(t(on ? "fav.added" : "fav.removed"));
     renderSelBar();
   }
-  function favCarry(from, to) { favCommit(CORE.favMove(favs, from, to, Date.now())); expCommit(CORE.expMove(exps, from, to, Date.now())); docsCarry(from, to); photosCarry(from, to); tagsCarry(from, to); }
+  function favCarry(from, to) { favCommit(CORE.favMove(favs, from, to, Date.now())); expCommit(CORE.expMove(exps, from, to, Date.now())); docsCarry(from, to); photosCarry(from, to); tagsCarry(from, to); viewCarry(from, to); }
   function favDropPath(p) { favCommit(CORE.favDrop(favs, p, Date.now())); }
 
   function registerFavSync() {
@@ -7809,6 +7924,7 @@
 
   function setLayout(layout) {
     prefs.layout = layout === "grid" ? "grid" : "list";
+    viewKeep();
     savePrefs();
     paintToggles();
     if (searchQuery === null) refresh();

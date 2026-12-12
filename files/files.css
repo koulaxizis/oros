@@ -1685,3 +1685,7 @@ dialog.tag-smart .sf-row label.tag-field { margin: 0; }
 #filter-bar button { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; background: var(--panel-bg, #2a2832); border: 1px solid var(--border, #2c2b31); color: inherit; }
 #filter-bar .fb-x { padding: 2px 8px; }
 .fb-count { color: var(--text-dim, #999); font-size: 12px; white-space: nowrap; }
+/* L8 view per folder: the status chip never shrinks; the path gives way */
+.view-chip { flex: none; margin: 0; }
+#st-path { min-width: 0; }
+@media (max-width: 719px) { body.has-view-chip #st-path { display: none; } }

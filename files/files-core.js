@@ -741,6 +741,47 @@
     });
   }
 
+  // ---------- L8 view per folder ----------
+  // views: { key: { l: "list"|"grid", f: "name"|"size"|"date", a: bool, t } }.
+  // A folder without its own view takes the nearest parent's, then the
+  // default. Keys of places ("@recent") never inherit.
+  var VIEWS_MAX = 300;
+  function viewFor(views, key, def) {
+    views = views || {};
+    var k = String(key || "");
+    while (k) {
+      if (views[k]) return { v: views[k], from: k };
+      if (k.charAt(0) === "@") break;
+      var i = k.lastIndexOf("/");
+      if (i <= 0) break;
+      k = k.slice(0, i);
+    }
+    return { v: def, from: "" };
+  }
+  function viewSet(views, key, v, def, now) {
+    var out = {};
+    Object.keys(views || {}).forEach(function (k) { out[k] = views[k]; });
+    delete out[key];
+    var inh = viewFor(out, key, def).v || {};
+    var same = inh.l === v.l && inh.f === v.f && inh.a === v.a;
+    if (!same) out[key] = { l: v.l, f: v.f, a: v.a, t: now || Date.now() };
+    var keys = Object.keys(out);
+    if (keys.length > VIEWS_MAX) {
+      keys.sort(function (x, y) { return (out[x].t || 0) - (out[y].t || 0); });
+      keys.slice(0, keys.length - VIEWS_MAX).forEach(function (k) { delete out[k]; });
+    }
+    return out;
+  }
+  // A folder renamed or moved keeps its views (and its subfolders').
+  function viewMove(views, from, to) {
+    var out = {};
+    Object.keys(views || {}).forEach(function (k) {
+      if (k === from || k.indexOf(from + "/") === 0) out[to + k.slice(from.length)] = views[k];
+      else out[k] = views[k];
+    });
+    return out;
+  }
+
   var api = {
     ROOT: ROOT, TRASH: TRASH, TRASH_DAYS: TRASH_DAYS, DAY: DAY,
     baseName: baseName, parentOf: parentOf, isTrashPath: isTrashPath, safePath: safePath,
@@ -762,7 +803,8 @@
     UNDO_MAX: UNDO_MAX, undoNew: undoNew, undoPush: undoPush, undoTake: undoTake, redoTake: redoTake,
     undoPutBack: undoPutBack, undoPairs: undoPairs,
     batchName: batchName, batchCheck: batchCheck, batchSteps: batchSteps,
-    kindOf: kindOf, globMatch: globMatch, filterEntries: filterEntries
+    kindOf: kindOf, globMatch: globMatch, filterEntries: filterEntries,
+    VIEWS_MAX: VIEWS_MAX, viewFor: viewFor, viewSet: viewSet, viewMove: viewMove
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosFilesCore = api;
