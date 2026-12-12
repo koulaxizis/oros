@@ -614,6 +614,102 @@
   // SHA-256 digest of the blob → "SHA256:…" (as ssh-keygen -l prints it).
   function sshFingerprint(digest) { return "SHA256:" + b64(digest).replace(/=+$/, ""); }
 
+  // ---------- 4f. Machine-readable zone of passports and ID cards (PW-K3) ----------
+  // ICAO 9303 TD1 (ID cards, 3 × 30), TD2 (2 × 36) and TD3 (passports,
+  // 2 × 44), read from the text a photo gave on the device (ocrkit.js).
+  // Only fields whose check digit fits are taken. → { kind: "passport"
+  // | "idcard", data: { last, first, num, nat, birth, sex, exp, country } }
+  // or null.
+  var A3 = ("ABWAW AFGAF AGOAO AIAAI ALAAX ALBAL ANDAD AREAE ARGAR ARMAM ASMAS ATAAQ ATFTF ATGAG AUSAU AUTAT AZEAZ BDIBI BELBE BENBJ BESBQ BFABF BGDBD BGRBG BHRBH BHSBS BIHBA BLMBL BLRBY BLZBZ BMUBM BOLBO BRABR BRBBB BRNBN BTNBT BVTBV BWABW CAFCF CANCA CCKCC CHECH CHLCL CHNCN CIVCI CMRCM CODCD COGCG COKCK COLCO COMKM CPVCV CRICR CUBCU CUWCW CXRCX CYMKY CYPCY CZECZ DEUDE DJIDJ DMADM DNKDK DOMDO DZADZ ECUEC EGYEG ERIER ESHEH ESPES ESTEE ETHET FINFI FJIFJ FLKFK FRAFR FROFO FSMFM GABGA GBRGB GEOGE GGYGG GHAGH GIBGI GINGN GLPGP GMBGM GNBGW GNQGQ GRCGR GRDGD GRLGL GTMGT GUFGF GUMGU GUYGY HKGHK HMDHM HNDHN HRVHR HTIHT HUNHU IDNID IMNIM INDIN IOTIO IRLIE IRNIR IRQIQ ISLIS ISRIL ITAIT JAMJM JEYJE JORJO JPNJP KAZKZ KENKE KGZKG KHMKH KIRKI KNAKN KORKR KWTKW LAOLA LBNLB LBRLR LBYLY LCALC LIELI LKALK LSOLS LTULT LUXLU LVALV MACMO MAFMF MARMA MCOMC MDAMD MDGMG MDVMV MEXMX MHLMH MKDMK MLIML MLTMT MMRMM MNEME MNGMN MNPMP MOZMZ MRTMR MSRMS MTQMQ MUSMU MWIMW MYSMY MYTYT NAMNA NCLNC NERNE NFKNF NGANG NICNI NIUNU NLDNL NORNO NPLNP NRUNR NZLNZ OMNOM PAKPK PANPA PCNPN PERPE PHLPH PLWPW PNGPG POLPL PRIPR PRKKP PRTPT PRYPY PSEPS PYFPF QATQA REURE ROURO RUSRU RWARW SAUSA SDNSD SENSN SGPSG SGSGS SHNSH SJMSJ SLBSB SLESL SLVSV SMRSM SOMSO SPMPM SRBRS SSDSS STPST SURSR SVKSK SVNSI SWESE SWZSZ SXMSX SYCSC SYRSY TCATC TCDTD TGOTG THATH TJKTJ TKLTK TKMTM TLSTL TONTO TTOTT TUNTN TURTR TUVTV TWNTW TZATZ UGAUG UKRUA UMIUM URYUY USAUS UZBUZ VATVA VCTVC VENVE VGBVG VIRVI VNMVN VUTVU WLFWF WSMWS YEMYE ZAFZA ZMBZM ZWEZW").split(" ");
+  var MRZ_CC = { D: "DE", RKS: "XK" };
+  for (var ai = 0; ai < A3.length; ai++) MRZ_CC[A3[ai].slice(0, 3)] = A3[ai].slice(3);
+  function mrzCountry(c) { return MRZ_CC[String(c || "").replace(/<+$/, "")] || ""; }
+  // Greek capitals that look like Latin ones (an OCR that knows Greek).
+  var LOOK = { "Α": "A", "Β": "B", "Ε": "E", "Ζ": "Z", "Η": "H", "Ι": "I", "Κ": "K", "Μ": "M", "Ν": "N", "Ο": "O",
+               "Ρ": "P", "Τ": "T", "Υ": "Y", "Χ": "X", "«": "<", "‹": "<", "≪": "<" };
+  function mrzVal(c) {
+    if (c === "<") return 0;
+    var n = c.charCodeAt(0);
+    if (n >= 48 && n <= 57) return n - 48;
+    if (n >= 65 && n <= 90) return n - 55;
+    return -1;
+  }
+  function mrzCheck(s) {
+    var sum = 0, w = [7, 3, 1];
+    for (var i = 0; i < s.length; i++) { var v = mrzVal(s.charAt(i)); if (v < 0) return -1; sum += v * w[i % 3]; }
+    return sum % 10;
+  }
+  var TO_DIGIT = { O: "0", Q: "0", D: "0", I: "1", L: "1", Z: "2", S: "5", G: "6", B: "8", T: "7" };
+  var TO_LETTER = { "0": "O", "1": "I", "2": "Z", "5": "S", "6": "G", "7": "T", "8": "B" };
+  function digitsOnly(s) { return s.replace(/[A-Z]/g, function (c) { return TO_DIGIT[c] || c; }); }
+  // s with its check digit c fits? (OCR letters in the digit places fixed)
+  function fits(s, c, numeric) {
+    var x = numeric ? digitsOnly(s) : s, d = digitsOnly(c);
+    return /^\d$/.test(d) && mrzCheck(x) === +d ? x : null;
+  }
+  function mrzDate(yymmdd, future, nowMs) {
+    if (!/^\d{6}$/.test(yymmdd || "")) return "";
+    var yy = +yymmdd.slice(0, 2), cy = new Date(nowMs || Date.now()).getUTCFullYear() % 100;
+    var y = future ? 2000 + yy : (yy > cy ? 1900 + yy : 2000 + yy);
+    return normDate(y + "-" + yymmdd.slice(2, 4) + "-" + yymmdd.slice(4, 6));
+  }
+  function mrzNames(s) {
+    // names hold no digits: OCR digits back to the letters they look like
+    // and the filler read as K or L at the end: cut there
+    var p = String(s || "").replace(/[0125678]/g, function (c) { return TO_LETTER[c]; })
+      .replace(/<[<KL]{4,}.*$/, "").replace(/<[<KL]*$/, "").replace(/<+$/, "").split("<<");
+    function w(x) { return (x || "").replace(/<+/g, " ").trim(); }
+    return { last: w(p[0]), first: w(p.slice(1).join(" ")) };
+  }
+  function mrzLines(text) {
+    var out = [];
+    String(text || "").toUpperCase().split(/\r?\n/).forEach(function (ln) {
+      var x = ln.replace(/[ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ«‹≪]/g, function (c) { return LOOK[c]; }).replace(/\s+/g, "")
+        // OCR often reads the < filler as K: a run of them, or one between fillers
+        .replace(/K{3,}/g, function (m) { return m.replace(/K/g, "<"); }).replace(/<K(?=<)/g, "<<");
+      if (x.length >= 28 && /^[A-Z0-9<]+$/.test(x) && x.indexOf("<") >= 0) out.push(x);
+    });
+    return out;
+  }
+  function pad(s, n) { s = s.slice(0, n); while (s.length < n) s += "<"; return s; }
+  function parseMrz(text, nowMs) {
+    var L = mrzLines(text), r = null;
+    for (var i = 0; i < L.length && !r; i++) {
+      if (i + 2 < L.length && Math.abs(L[i].length - 30) <= 2 && Math.abs(L[i + 1].length - 30) <= 2) r = td1(pad(L[i], 30), pad(L[i + 1], 30), pad(L[i + 2], 30), nowMs);
+      if (!r && i + 1 < L.length && L[i].length >= 40) r = td23(pad(L[i], 44), pad(L[i + 1], 44), 44, nowMs);
+      if (!r && i + 1 < L.length && Math.abs(L[i].length - 36) <= 2) r = td23(pad(L[i], 36), pad(L[i + 1], 36), 36, nowMs);
+    }
+    return r;
+  }
+  function result(kind, o, nowMs) {
+    var num = fits(o.num, o.numC, false) || fits(o.num.replace(/O/g, "0"), o.numC, false);
+    var birth = fits(o.birth, o.birthC, true), exp = fits(o.exp, o.expC, true);
+    if (!num && !birth && !exp) return null;
+    var n = mrzNames(o.names), sex = o.sex === "F" || o.sex === "M" ? o.sex : (o.sex === "<" || o.sex === "X" ? "X" : "");
+    var d = { last: n.last, first: n.first };
+    if (num) d.num = num.replace(/<+$/, "");
+    if (mrzCountry(o.nat)) d.nat = mrzCountry(o.nat);
+    if (birth) d.birth = mrzDate(birth, false, nowMs);
+    if (sex) d.sex = sex;
+    if (exp) d.exp = mrzDate(exp, true, nowMs);
+    if (mrzCountry(o.iss)) d.country = mrzCountry(o.iss);
+    if (kind === "idcard") delete d.nat, delete d.sex;
+    Object.keys(d).forEach(function (k) { if (!d[k]) delete d[k]; });
+    return { kind: kind, data: d, checked: { num: !!num, birth: !!birth, exp: !!exp } };
+  }
+  function td1(a, b, c, nowMs) {
+    if (!/^[AIC]/.test(a)) return null;
+    return result("idcard", { iss: a.slice(2, 5), num: a.slice(5, 14), numC: a.charAt(14),
+      birth: b.slice(0, 6), birthC: b.charAt(6), sex: b.charAt(7), exp: b.slice(8, 14), expC: b.charAt(14),
+      nat: b.slice(15, 18), names: c }, nowMs);
+  }
+  function td23(a, b, len, nowMs) {
+    if (!/^[PIAC]/.test(a)) return null;
+    return result(a.charAt(0) === "P" ? "passport" : "idcard", { iss: a.slice(2, 5), names: a.slice(5),
+      num: b.slice(0, 9), numC: b.charAt(9), nat: b.slice(10, 13), birth: b.slice(13, 19), birthC: b.charAt(19),
+      sex: b.charAt(20), exp: b.slice(21, 27), expC: b.charAt(27) }, nowMs);
+  }
+
   // ---------- 5. Labelled fields → types ----------
   // Labels (lower case, spaces collapsed) the importers and older
   // conversions write; → [kind, key].
@@ -811,6 +907,7 @@
     status: status, expiries: expiries, wifiQr: wifiQr, parseWifiQr: parseWifiQr, splitIdentity: splitIdentity,
     code128: code128, ean13: ean13, memberCode: memberCode,
     sshEd25519: sshEd25519, sshBlob: sshBlob, sshFingerprint: sshFingerprint,
+    parseMrz: parseMrz, mrzCheck: mrzCheck,
     isReserved: isReserved, fieldName: fieldName, specOf: specOf, kindOf: kindOf, dataOf: dataOf,
     userFields: userFields, visibleFields: visibleFields, withData: withData, hasContent: hasContent,
     digits: digits, luhn: luhn, brand: brand, last4: last4, groupNum: groupNum, parseExp: parseExp,

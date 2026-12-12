@@ -345,6 +345,19 @@
       "wf.scan": "Scan a Wi-Fi QR code",
       "wf.notWifi": "This QR code is not a Wi-Fi network.",
       "wf.read": "Wi-Fi network read.",
+      "mrz.scan": "Read from the document",
+      "mrz.title": "Read the document's code lines",
+      "mrz.hint": "Photograph the two or three lines of letters and <<< marks: at the bottom of the passport's photo page, on the back of an ID card. Hold it flat, in good light, without glare. The picture is read on this device and is not kept.",
+      "mrz.ask": "Reading needs the text recognition of Files and Scanner & PDF (Greek and English). The first time it downloads the engine once; the picture never leaves this device.",
+      "mrz.yes": "Download and continue",
+      "mrz.aim": "Fill the picture with the code lines, then press Read.",
+      "mrz.snap": "Read",
+      "mrz.reading": "Reading… {p} %",
+      "mrz.none": "No code lines found. Try closer, sharper and without glare.",
+      "mrz.fail": "The picture could not be read.",
+      "mrz.offline": "The recognition engine could not be downloaded. Connect to the internet once and try again.",
+      "mrz.found": "Details read and checked. Look them over, then save.",
+      "mrz.partial": "Details read, but some did not pass their check: those were left out. Look them over, then save.",
       "yes": "Yes",
       "doc.first": "First name",
       "doc.last": "Last name",
@@ -718,6 +731,19 @@
       "wf.scan": "Σάρωση QR Wi-Fi",
       "wf.notWifi": "Αυτός ο κωδικός QR δεν είναι δίκτυο Wi-Fi.",
       "wf.read": "Το δίκτυο Wi-Fi διαβάστηκε.",
+      "mrz.scan": "Ανάγνωση από το έγγραφο",
+      "mrz.title": "Ανάγνωση των γραμμών κωδικού",
+      "mrz.hint": "Φωτογράφισε τις δύο ή τρεις γραμμές με γράμματα και σημάδια <<<: στο κάτω μέρος της σελίδας με τη φωτογραφία στο διαβατήριο, στην πίσω όψη στην ταυτότητα. Κράτησέ το ίσιο, σε καλό φως, χωρίς αντανάκλαση. Η εικόνα διαβάζεται σε αυτή τη συσκευή και δεν κρατιέται.",
+      "mrz.ask": "Η ανάγνωση χρειάζεται την αναγνώριση κειμένου των Αρχείων και του Σαρωτή & PDF (ελληνικά και αγγλικά). Την πρώτη φορά κατεβάζει μία φορά τη μηχανή· η εικόνα δεν φεύγει ποτέ από τη συσκευή.",
+      "mrz.yes": "Λήψη και συνέχεια",
+      "mrz.aim": "Γέμισε την εικόνα με τις γραμμές κωδικού και πάτα Ανάγνωση.",
+      "mrz.snap": "Ανάγνωση",
+      "mrz.reading": "Διαβάζω… {p} %",
+      "mrz.none": "Δεν βρέθηκαν γραμμές κωδικού. Δοκίμασε πιο κοντά, πιο καθαρά και χωρίς αντανάκλαση.",
+      "mrz.fail": "Η εικόνα δεν διαβάστηκε.",
+      "mrz.offline": "Η μηχανή αναγνώρισης δεν κατέβηκε. Συνδέσου μία φορά στο διαδίκτυο και δοκίμασε ξανά.",
+      "mrz.found": "Τα στοιχεία διαβάστηκαν και ελέγχθηκαν. Δες τα και αποθήκευσε.",
+      "mrz.partial": "Τα στοιχεία διαβάστηκαν, αλλά κάποια δεν πέρασαν τον έλεγχο και έμειναν έξω. Δες τα και αποθήκευσε.",
       "yes": "Ναι",
       "doc.first": "Όνομα",
       "doc.last": "Επώνυμο",
@@ -2106,6 +2132,24 @@
       }));
       card.appendChild(scanRow);
     }
+    if (kind === "passport" || kind === "idcard") {
+      // PW-K3: the machine-readable lines read on this device
+      var mrzRow = el("div", "pv-row");
+      mrzRow.appendChild(btn(t("mrz.scan"), "act", function () {
+        mrzDialog(function (r) {
+          Object.keys(r.data).forEach(function (k) {
+            var i = inputs[k];
+            if (!i) return;
+            i.value = r.data[k];
+          });
+          if (!title.value) title.value = t("k." + kind) + (r.data.first ? " · " + r.data.first : "");
+          dirty = true;
+          var c = r.checked;
+          toast(t(c.num && c.birth && c.exp ? "mrz.found" : "mrz.partial"));
+        });
+      }));
+      card.appendChild(mrzRow);
+    }
     if (kind === "ssh") {
       var genRow = el("div", "pv-row"), genMsg = el("p", "hint"); genMsg.hidden = true;
       genRow.appendChild(btn(t("sh.gen"), "act", function () {
@@ -2627,6 +2671,123 @@
   }
   // check(text) → "" when the text is wanted, else the message to show
   // (default: an otpauth://totp/ link for the editor).
+  // ---------- PW-K3: read a passport's or ID card's MRZ on the device ----------
+  // The picture goes to ../ocrkit.js (Tesseract, vendor/tesseract/, the
+  // engine Files and Scanner & PDF download once with the person's yes)
+  // and never leaves the device; it is not kept: the canvas is emptied
+  // and the engine let go after the reading.
+  var ocrP = null;
+  function loadOcr() {
+    if (window.OrosOcr) return Promise.resolve(window.OrosOcr);
+    if (ocrP) return ocrP;
+    ocrP = new Promise(function (resolve, reject) {
+      var sc = document.createElement("script");
+      sc.src = "../ocrkit.js";
+      sc.onload = function () { if (window.OrosOcr && window.OrosOcr.read) resolve(window.OrosOcr); else reject(new Error("ocr")); };
+      sc.onerror = function () { ocrP = null; sc.remove(); reject(new Error("ocr")); };
+      document.head.appendChild(sc);
+    });
+    return ocrP;
+  }
+  function mrzDialog(onData) {
+    var d = dialog(t("mrz.title"));
+    d.body.appendChild(el("p", "hint", t("mrz.hint")));
+    var ask = el("div", "pv-mrz-ask"); ask.hidden = true; d.body.appendChild(ask);
+    var v = el("video", "pv-cam"); v.muted = true; v.setAttribute("playsinline", ""); v.hidden = true;
+    d.body.appendChild(v);
+    var msg = el("p", "hint"); msg.setAttribute("aria-live", "polite"); d.body.appendChild(msg);
+    var row = el("div", "pv-row"); d.body.appendChild(row);
+    var stream = null, live = false, job = null, K = null, closed = false;
+    function stop() {
+      live = false;
+      if (stream) stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) {} });
+      stream = null; try { v.srcObject = null; } catch (e) {}
+      v.hidden = true; cam.textContent = t("scan.camera"); snap.hidden = true;
+    }
+    function busy(on) { cam.disabled = file.disabled = snap.disabled = on; }
+    // a picture (video frame or chosen file) → canvas → text → fields
+    function readFrom(src, w, h) {
+      if (!w || !h) { msg.textContent = t("mrz.none"); return; }
+      var k = Math.min(1, 3000 / Math.max(w, h)), cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+      cv.getContext("2d").drawImage(src, 0, 0, cv.width, cv.height);
+      job = { stop: false }; busy(true);
+      msg.textContent = t("mrz.reading", { p: 0 });
+      function step(p) { if (!closed) msg.textContent = t("mrz.reading", { p: Math.round(p) }); }
+      var got = null;
+      K.read(cv, { raw: true, job: job, onStep: step }).then(function (r) {
+        got = PK.parseMrz((r.raw || "") + "\n" + (r.text || ""));
+        if (got || closed) return;
+        // only the bottom of the picture, larger: the lines are small on a whole page
+        var b = document.createElement("canvas"), y = Math.round(cv.height * 0.55);
+        b.width = cv.width; b.height = cv.height - y;
+        b.getContext("2d").drawImage(cv, 0, y, cv.width, b.height, 0, 0, b.width, b.height);
+        return K.read(b, { raw: true, job: job, onStep: step }).then(function (r2) {
+          got = PK.parseMrz((r2.raw || "") + "\n" + (r2.text || ""));
+          b.width = b.height = 0;
+        });
+      }).then(function () {
+        wipe(); busy(false);
+        if (closed) return;
+        if (!got) { msg.textContent = t("mrz.none"); return; }
+        d.close();
+        onData(got);
+      }, function (e) {
+        wipe(); busy(false);
+        if (closed || (e && e.code === "stop")) return;
+        msg.textContent = t(e && e.code === "offline" ? "mrz.offline" : "mrz.fail");
+      });
+      function wipe() { cv.width = cv.height = 0; job = null; }
+    }
+    var cam = btn(t("scan.camera"), "act", function () {
+      if (live) { stop(); return; }
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { msg.textContent = t("scan.denied"); return; }
+      live = true; cam.textContent = t("scan.stop"); picking = true;
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }).then(function (st) {
+        picking = false;
+        if (!live) { st.getTracks().forEach(function (tr) { tr.stop(); }); return; }
+        stream = st; v.srcObject = st; v.hidden = false;
+        return v.play().then(function () { msg.textContent = t("mrz.aim"); snap.hidden = false; });
+      }).catch(function () { picking = false; stop(); msg.textContent = t("scan.denied"); });
+    });
+    var snap = btn(t("mrz.snap"), "act primary", function () {
+      if (!live || v.readyState < 2) return;
+      var w = v.videoWidth, h = v.videoHeight, cv = document.createElement("canvas");
+      cv.width = w; cv.height = h; cv.getContext("2d").drawImage(v, 0, 0, w, h);
+      stop();
+      readFrom(cv, w, h);
+      cv.width = cv.height = 0;
+    });
+    snap.hidden = true;
+    var file = btn(t("scan.file"), "act", function () {
+      stop();
+      pickFile("image/*").then(function (f) {
+        if (!f) return;
+        var url = URL.createObjectURL(f), img = new Image();
+        img.onload = function () { URL.revokeObjectURL(url); readFrom(img, img.naturalWidth, img.naturalHeight); img.src = ""; };
+        img.onerror = function () { URL.revokeObjectURL(url); msg.textContent = t("mrz.none"); };
+        img.src = url;
+      });
+    });
+    row.appendChild(cam); row.appendChild(snap); row.appendChild(file);
+    function ready() { ask.hidden = true; row.hidden = false; }
+    // the engine: the device's one yes first (shared with Files and Scanner & PDF)
+    row.hidden = true;
+    loadOcr().then(function (k) {
+      K = k;
+      if (K.allowed()) { ready(); return; }
+      ask.hidden = false;
+      ask.appendChild(el("p", "", t("mrz.ask")));
+      ask.appendChild(btn(t("mrz.yes"), "act primary", function () { K.allow(); ready(); }));
+    }, function () { msg.textContent = t("mrz.fail"); });
+    d.onClose(function () {
+      closed = true; stop();
+      if (job) job.stop = true;
+      if (K && K.release) try { K.release(); } catch (e) {}
+    });
+    d.actions(t("d.close"));
+  }
+
   function scanDialog(onText, check, titleText, foundText) {
     var d = dialog(titleText || t("scan.title"));
     var v = el("video", "pv-cam"); v.muted = true; v.setAttribute("playsinline", ""); v.hidden = true;

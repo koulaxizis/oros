@@ -587,5 +587,18 @@ orosPack("de", "passwords", {
  "id.split": "In Dokumente aufteilen",
  "id.splitText": "Ausweis, Pass, Führerschein und IBAN können je einen eigenen Eintrag mit eigenen Daten bekommen. Name und Geburtsdatum werden kopiert; Steuer-, Sozialversicherungs- und Versicherungsnummer bleiben hier.",
  "id.splitGo": "Verschieben",
- "id.splitDone": "{n} Dokumente haben jetzt eigene Einträge."
+ "id.splitDone": "{n} Dokumente haben jetzt eigene Einträge.",
+ "mrz.scan": "Aus dem Dokument lesen",
+ "mrz.title": "Die Codezeilen des Dokuments lesen",
+ "mrz.hint": "Fotografiere die zwei oder drei Zeilen aus Buchstaben und <<<-Zeichen: unten auf der Bildseite des Passes, auf der Rückseite des Ausweises. Halte es flach, bei gutem Licht, ohne Spiegelung. Das Bild wird auf diesem Gerät gelesen und nicht behalten.",
+ "mrz.ask": "Zum Lesen braucht es die Texterkennung von Dateien und Scanner & PDF (Griechisch und Englisch). Beim ersten Mal lädt sie die Erkennung einmal herunter; das Bild verlässt dieses Gerät nie.",
+ "mrz.yes": "Herunterladen und weiter",
+ "mrz.aim": "Fülle das Bild mit den Codezeilen und tippe dann auf Lesen.",
+ "mrz.snap": "Lesen",
+ "mrz.reading": "Lese… {p} %",
+ "mrz.none": "Keine Codezeilen gefunden. Versuche es näher, schärfer und ohne Spiegelung.",
+ "mrz.fail": "Das Bild konnte nicht gelesen werden.",
+ "mrz.offline": "Die Erkennung konnte nicht heruntergeladen werden. Verbinde dich einmal mit dem Internet und versuche es erneut.",
+ "mrz.found": "Daten gelesen und geprüft. Sieh sie dir an und speichere.",
+ "mrz.partial": "Daten gelesen, aber einige bestanden ihre Prüfung nicht und wurden ausgelassen. Sieh sie dir an und speichere."
 });
