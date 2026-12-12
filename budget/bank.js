@@ -801,7 +801,9 @@
       if (row.k === "i" && x.src === "invoices" && dayGap(x.d, row.d) <= 10) { hit = { x: x, dk: "inv" }; return true; }
       // a shop's order paid by bank transfer, or a ledger cost paid from the
       // bank (not a line whose words put it in another area than the shop's)
-      if (x.src === "pl" && dayGap(x.d, row.d) <= 10 && !(row.dm && ctx.plArea && row.dm !== ctx.plArea)) { hit = { x: x, dk: "shop" }; return true; }
+      // PL-INFO (10.20.00, Chris 2026-12-12): the shop's Ledger records
+      // are information, the bank line is the money: never a twin of one
+      if (x.src === "pl") return false;
       if (x.src === "bank" && dayGap(x.d, row.d) <= 4 &&
           (ctx.pp ? !x.pp && PAYPAL_RE.test(fold(x.ot || x.n)) : x.pp === 1 && PAYPAL_RE.test(fold(row.text)))) {
         hit = { x: x, dk: "pp" };
@@ -813,9 +815,8 @@
     // A payment provider's or courier's payout (Viva, Stripe, PayPal, BOX
     // NOW / Allover cash on delivery) while shop records are here: the
     // orders in it are already income, one by one (Production Ledger).
-    if (row.k === "i" && !ctx.pp && !(row.dm && ctx.plArea && row.dm !== ctx.plArea) && PAYOUT_RE.test(fold(row.text)) && (ctx.tx || []).some(function (x) {
-      return x.src === "pl" && x.k === "i" && x.d <= row.d && dayGap(x.d, row.d) <= 31;
-    })) return { x: null, dk: "payout" };
+    // PL-INFO: a payout is money in the bank, counted (the shop's orders
+    // in it are Ledger records, information only)
     if (!ac) return hit;
     (ctx.xfer || []).some(function (x) {
       if (used[x.id] || dayGap(x.d, row.d) > 3) return false;

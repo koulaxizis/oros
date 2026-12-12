@@ -155,6 +155,8 @@
     var page = rows.slice(offset, offset + PAGE).map(function (x) {
       var o = { id: x.id, date: x.d, kind: x.k === "i" ? "income" : "expense", amount: cents(x.a) };
       if (typeof x.mg === "string" && x.mg) o.joined_card_line = x.mg;
+      // PL-INFO (10.20.00): a shop Ledger record outside an account counts nowhere
+      if (x.src === "pl" && !(x.ac && accs[x.ac])) o.not_counted = true;
       if (waitCard[x.id]) o.card_pending = true;
       if (x.c) o.category = cats[x.c] || String(x.c);
       if (x.dm && ars[x.dm]) o.area = ars[x.dm];      // AR-INV: an area that is gone reads as none
