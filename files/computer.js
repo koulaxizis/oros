@@ -37,7 +37,8 @@
 
   var STRINGS = {
     en: {
-      "c.tree":        "This computer",
+      "c.tree":        "Local disk",
+      "c.local":       "This computer's own files. They are not synced; folders marked “Also in Drive” are in Drive too.",
       "c.home":        "Home folder",
       "c.folders":     "Folders",
       "c.disks":       "Disks",
@@ -81,8 +82,8 @@
       "c.continue":    "Continue",
       "c.cancel":      "Cancel",
       "c.ok":          "OK",
-      "c.send":        "Send to This computer…",
-      "c.sendTitle":   "Copy to This computer",
+      "c.send":        "Send to Local disk…",
+      "c.sendTitle":   "Copy to Local disk",
       "c.sendOk":      "Copy here",
       "c.pick":        "Choose a folder",
       "c.failedSome":  "{n} could not be copied",
@@ -90,10 +91,10 @@
       "c.zip":         "Compress to ZIP",
       "c.extract":     "Extract here",
       "c.noPreview":   "No preview for this kind of file. Copy it to the orOS disk to open it in an app.",
-      "c.drive":       "orOS Drive",
-      "c.drivePaused": "orOS Drive (paused)",
+      "c.drive":       "Also in Drive",
+      "c.drivePaused": "Also in Drive (paused)",
       "c.openOros":    "Open in orOS",
-      "c.inDrive":     "orOS Drive",
+      "c.inDrive":     "Open in Drive",
       "c.driveFetch":  "Downloading {name}…",
       "c.driveFail":   "Could not download {name}",
       "c.driveNotYet": "orOS Drive has not brought this file into orOS yet (it is new, still uploading, or bigger than its size limit). It opens straight in orOS once it is there.",
@@ -118,7 +119,7 @@
       "c.e.verify":    "The copy did not match the original; the original was kept",
       "c.e.notempty":  "The folder is not empty",
       "c.e.offline":   "orOS cannot reach the computer's files right now",
-      "c.e.off":       "This computer's files are switched off in Settings › System",
+      "c.e.off":       "The Local disk is switched off in Settings › System",
       "c.e.norecycle": "This drive has no Recycle Bin. Delete it in Windows' File Explorer if you are sure.",
       "c.e.io":        "That did not work: {m}",
       "c.e.name":      "Use a name without “/” that does not start with a dot",
@@ -130,7 +131,8 @@
       "c.f.Desktop":   "Desktop"
     },
     el: {
-      "c.tree":        "Αυτός ο υπολογιστής",
+      "c.tree":        "Τοπικός δίσκος",
+      "c.local":       "Τα αρχεία του ίδιου του υπολογιστή. Δεν συγχρονίζονται· οι φάκελοι με «Και στο Drive» υπάρχουν και στο Drive.",
       "c.home":        "Προσωπικός φάκελος",
       "c.folders":     "Φάκελοι",
       "c.disks":       "Δίσκοι",
@@ -174,8 +176,8 @@
       "c.continue":    "Συνέχεια",
       "c.cancel":      "Άκυρο",
       "c.ok":          "OK",
-      "c.send":        "Αποστολή σε αυτόν τον υπολογιστή…",
-      "c.sendTitle":   "Αντιγραφή σε αυτόν τον υπολογιστή",
+      "c.send":        "Αποστολή στον Τοπικό δίσκο…",
+      "c.sendTitle":   "Αντιγραφή στον Τοπικό δίσκο",
       "c.sendOk":      "Αντιγραφή εδώ",
       "c.pick":        "Διάλεξε φάκελο",
       "c.failedSome":  "{n} δεν αντιγράφηκαν",
@@ -183,10 +185,10 @@
       "c.zip":         "Συμπίεση σε ZIP",
       "c.extract":     "Αποσυμπίεση εδώ",
       "c.noPreview":   "Δεν υπάρχει προεπισκόπηση για αυτό το είδος αρχείου. Αντίγραψέ το στον δίσκο του orOS για να το ανοίξεις σε εφαρμογή.",
-      "c.drive":       "orOS Drive",
-      "c.drivePaused": "orOS Drive (σε παύση)",
+      "c.drive":       "Και στο Drive",
+      "c.drivePaused": "Και στο Drive (σε παύση)",
       "c.openOros":    "Άνοιγμα στο orOS",
-      "c.inDrive":     "orOS Drive",
+      "c.inDrive":     "Άνοιγμα στο Drive",
       "c.driveFetch":  "Λήψη του {name}…",
       "c.driveFail":   "Δεν έγινε λήψη του {name}",
       "c.driveNotYet": "Το orOS Drive δεν έχει φέρει ακόμη αυτό το αρχείο στο orOS (είναι καινούριο, ανεβαίνει ακόμη ή ξεπερνά το όριο μεγέθους του). Μόλις φτάσει, ανοίγει κατευθείαν στο orOS.",
@@ -211,7 +213,7 @@
       "c.e.verify":    "Το αντίγραφο δεν ταίριαξε με το πρωτότυπο· το πρωτότυπο κρατήθηκε",
       "c.e.notempty":  "Ο φάκελος δεν είναι άδειος",
       "c.e.offline":   "Το orOS δεν φτάνει αυτή τη στιγμή στα αρχεία του υπολογιστή",
-      "c.e.off":       "Τα αρχεία αυτού του υπολογιστή είναι κλειστά στις Ρυθμίσεις › Σύστημα",
+      "c.e.off":       "Ο Τοπικός δίσκος είναι κλειστός στις Ρυθμίσεις › Σύστημα",
       "c.e.norecycle": "Αυτός ο δίσκος δεν έχει Κάδο Ανακύκλωσης. Αν είσαι σίγουρος, διάγραψέ το από την Εξερεύνηση αρχείων των Windows.",
       "c.e.io":        "Δεν έγινε: {m}",
       "c.e.name":      "Γράψε όνομα χωρίς «/» που δεν αρχίζει με τελεία",
@@ -419,6 +421,8 @@
       th.appendChild(el("span", "col-th-label", ctx && ctx.t ? ctx.t(c[0]) : c[1]));
       hdr.appendChild(th);
     });
+    // F3: say at the top that these files stay on this computer.
+    panel.appendChild(el("div", "cmp-note", t("c.local")));
     panel.appendChild(hdr);
     var ul = el("ul", "dbx-list cmp-list");
     ul.id = "cmp-entries";
@@ -640,7 +644,16 @@
     var mr = r.dir ? mirrorOf(r.path) : null;
     if (mr && mr.path === mr.mirror.remote) {
       nm.appendChild(document.createTextNode(" "));
-      nm.appendChild(el("span", "cmp-sub cmp-drive", t(mr.mirror.paused ? "c.drivePaused" : "c.drive")));
+      // F3: "Also in Drive" opens the same folder in Files › Drive.
+      var mk = el("button", "cmp-sub cmp-drive", t(mr.mirror.paused ? "c.drivePaused" : "c.drive"));
+      mk.type = "button";
+      mk.title = t("c.inDrive");
+      mk.addEventListener("click", function (e) {
+        e.stopPropagation();
+        leave();
+        if (ctx && ctx.openDrive) ctx.openDrive(mr.path);
+      });
+      nm.appendChild(mk);
     }
     li.appendChild(nm);
     li.appendChild(el("span", "col-size", r.dir ? "-" : fmtKB(r.size)));

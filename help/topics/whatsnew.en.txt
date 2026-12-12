@@ -3,6 +3,16 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.26.00
+- **Drive is part of Files now.** `Files › Drive` shows in one list the files on this device and the ones still in the cloud (with a cloud mark). Opening, copying or sending a cloud file downloads it first; deleting removes it everywhere.
+- **Friendly names in Drive.** Your devices read as `Computer (name)` or `Phone (name)`, and their usual folders appear in your language. `Rename` gives a Drive folder a name of your own on all your devices; the real folder keeps its name.
+- **A clearer folder list.** It now reads Files, Drive, Local disk, Dropbox, then Photos, Archive, Duplicates, Trash. "This computer" is now `Local disk` (not synced; `Also in Drive` opens a mirrored folder in Drive), and the Documents place is now `Archive`.
+- **You can see where each file stands.** A small mark shows whether a file is synced, waiting to upload, or a conflict copy. The sync pill counts what is waiting and opens the list. A download from Drive shows its progress with `Cancel` and says why it failed, and right-click keeps a Drive file on this device or leaves it only in the cloud.
+
+## Version 10.25.00
+- **Publishing and Kanban share a book's steps.** The Kanban columns you marked as steps of the Author Portal are now the steps of the title with the same name in Publishing, in place of its dated release plan. A step is done once the card has passed its column: tick a step in Publishing and the card moves to the next step, untick it and the card goes back, and moving the card in Kanban ticks the steps in Publishing. The Author Portal follows as before.
+- **Kanban open in one window takes in a change made elsewhere at once.** A card moved by Publishing or by orOS Gate while Kanban is open stays where it was put; Kanban's next save no longer puts it back.
+
 ## Version 10.24.00
 - **A copied password can be pasted in another app again.** On Android, leaving Passwords locks it, and that also wiped a password you had just copied, so there was nothing to paste in the browser. The copy now stays for its 30 seconds; Lock by hand still clears it at once.
 - **Passwords keeps more than passwords.** New types for Wi-Fi networks (with a QR code guests scan to join), ID cards, passports, driving licences, health cards, bank accounts, membership cards (the barcode shown at the till), software licences, crypto wallets, SSH keys (make a new Ed25519 key) and types of your own. An identity's documents can be split into entries of their own.
