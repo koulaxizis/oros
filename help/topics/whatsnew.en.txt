@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.19.01
+- **Windows plugins, low latency and REAPER on orOS USB.** Studio's help now explains the new orOS USB parts: System › `Windows plugins (VST)` sets up Wine and yabridge in one click, so Studio uses a Windows plugin after you install it from Downloads; System › `Sound` › `Low latency (Studio)` gives Studio, orOS Bridge and REAPER a small buffer; System › `REAPER` installs REAPER with NULL JSFX, and orOS Drive on the stick opens your projects from `~/orOS`.
+
 ## Version 10.19.00
 - **The Dock on your phone is a home screen.** The apps you put in the Dock now show on a phone as big icons at the start of the desktop, like a phone's home screen, with groups as folders and your desktop shortcuts after them. Press and hold one to move it or remove it: the Dock changes on all your devices, because it is the same list. On a tablet, `Settings › Appearance › Dock › Show the Dock as` picks `Icons on the desktop` or the `Bar`. Computers keep the bar.
 
