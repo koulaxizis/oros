@@ -395,7 +395,7 @@
       c.appendChild(row(t("sb.look"), ls, { forId: ls.id }));
     }
     // The Dock: on, and which edge
-    if (s.dock) {
+    if (s.dock && s.dock.view !== "icons") {        // DOCK-HOME: shown as icons, there is no bar to turn on
       c.appendChild(row(t("k.dock"), switchBtn(!!s.dock.on, "y-dock", function (v) { set("dock:on", v); }, t("k.dock"))));
       if (s.dock.on && s.dock.positions && s.dock.positions.length) {
         c.appendChild(row(t("k.pos"), segmented(s.dock.positions.map(function (k) { return { value: k, label: t("k.pos." + k) }; }),
@@ -617,7 +617,7 @@
     // bars instead of a Dock switch. "One bar at the bottom" turns the
     // Dock on at the bottom and puts the top bar's cards in it (wide
     // screens; elsewhere they stay in the top bar).
-    if (s.dock && typeof s.dock.cards === "boolean") {
+    if (s.dock && typeof s.dock.cards === "boolean" && s.dock.view !== "icons") {   // DOCK-HOME: no bar shown as icons
       var cbar = card(t("k.bars"), "dock");
       var barsNow = s.dock.cards && s.dock.on ? "one" : "two";
       cbar.appendChild(row(t("k.bars"), segmented([{ value: "two", label: t("k.bars.two") }, { value: "one", label: t("k.bars.one") }],
@@ -628,10 +628,19 @@
     if (s.dock) {
       var d = s.dock;
       var c5 = card(t("k.dock"), "dock");
-      c5.appendChild(row(t("k.on"), switchBtn(d.on, "dock:on", function (v) { set("dock:on", v); }, t("k.on"))));
+      // DOCK-HOME (launcher 1.11.0): a tablet picks the bar or icons on the
+      // desktop; a phone always shows icons, so only the bar's rows go.
+      var asIcons = d.view === "icons";
+      if (d.views && d.views.length) {
+        c5.appendChild(row(t("k.view"), segmented(d.views.map(function (k) {
+          return { value: k, label: t("k.view." + k) };
+        }), d.view, "dock:view", function (v) { set("dock:view", v); }, t("k.view")), { stack: true, hint: t("k.view.hint") }));
+      } else if (asIcons) c5.appendChild(el("p", "hint", t("k.view.phone")));
+      if (!asIcons) c5.appendChild(row(t("k.on"), switchBtn(d.on, "dock:on", function (v) { set("dock:on", v); }, t("k.on"))));
       // BADGE-1: counts on the Dock and desktop shortcuts (also with the Dock off)
       if (typeof d.badges === "boolean") c5.appendChild(row(t("k.badges"), switchBtn(d.badges, "dock:badges", function (v) { set("dock:badges", v); }, t("k.badges")), { hint: t("k.badges.hint") }));
-      if (d.on) {
+      if (asIcons && !d.pinned) c5.appendChild(el("p", "hint", t("k.empty")));
+      if (d.on && !asIcons) {
         var sizeRow = row(t("k.size"), null);
         sizeRow.appendChild(segmented(["s", "m", "l"].map(function (k) {
           return { value: k, label: t("k.size." + k) };

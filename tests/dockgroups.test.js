@@ -99,7 +99,7 @@ test("okIds: an alias shows once and never joins the count", () => {
 });
 
 test("wiring: drop on the middle, the menu item, the panel, badges, strings", () => {
-  assert.match(L, /var VER = "1\.10\.0";/);
+  assert.match(L, /var VER = "1\.1\d\.\d+";/);      // 1.10.0 or later
   assert.match(L, /at > lo \+ len \* 0\.28 && at < lo \+ len \* 0\.72/);
   assert.match(L, /item\("grpWith", function \(\) \{ openGroupPick\(id, anchor\); \}\)/);
   assert.match(L, /m\.setAttribute\("role", "dialog"\)/);

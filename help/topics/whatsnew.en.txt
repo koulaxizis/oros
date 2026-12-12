@@ -3,6 +3,47 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.22.00
+- **.otf fonts work everywhere.** A font with PostScript outlines, as many `.otf` files are, is now turned into a TrueType font on your device when you add it, so Layout embeds it in its PDFs like any other (it was refused before, and Settings › Fonts marked it `Atelier only`). A rebuilt PDF also finds such a font in your font folders, and a font named with a maker's prefix, such as "NF-OneLittleFont", is found as "OneLittleFont". Claude can also clear away several old documents at once through orOS Gate: you are asked once, with all their names, and they go to the Trash of Files.
+
+## Version 10.21.00
+- **Budget warns when a bank stops bringing lines.** When an account connected to its bank has had no new line for 3 days while payments for it were seen elsewhere (shop orders paid with Viva or PayPal, Invoices payments booked to it), a note above the list says so, with how many and how much. If the bank's balance has not moved since that last line, the note says the balance is old, and Budget no longer matches the account to it.
+- **Rules can set the area too.** A rule in `More › Rules` now has an area as well as a category, and Greek and Latin letters that look the same count as the same (a bank may write «ΑΒ» with Latin letters). Claude can read and change your rules through orOS Gate.
+
+## Version 10.20.00
+- **The shop's Production Ledger no longer counts twice in Budget.** Lines that Budget reads from the shop's Production Ledger stay in the list, greyed and marked `Ledger, not counted`, so you still see them per title, but they no longer add to income, expenses, charts, area results or limits: your bank, cash and hand-written lines are the money. The filter `From the Ledger, not counted` shows them alone. Bank lines are no longer skipped because the Ledger already had a shop order or a payout.
+
+## Version 10.19.03
+- **orOS Drive 0.9.0.** The orOS Drive app for Android, Windows and Linux has a new version: a folder bigger than the cloud's free space is not added until you press `Add anyway` (Drive shows its size, the free space and the largest files), and in Windows Explorer's orOS folder this computer's own folders are no longer shown and never download by themselves, because their files are already on the computer. Get it from [Downloads](https://useoros.online/download/) or the Koulaxizis Apps manager on Android.
+
+## Version 10.19.02
+- **Layout groups a book's parts by its title.** Documents named only by their part, such as "BODY" or "COVER", no longer make one set of every book's bodies or covers. A print PDF named only by its part takes its book's title from its folder, so "Author - Title/BODY.pdf" becomes "Title · BODY" and every book is a set of its own.
+- **Updates reach orOS in the background.** When Claude or another of your devices asks orOS to update, a window that is minimised or in the tray now restarts into the new version even with apps open, never while a task through orOS Gate is still running there or changes are not synced yet. On screen it still waits for you.
+
+## Version 10.19.01
+- **Windows plugins, low latency and REAPER on orOS USB.** Studio's help now explains the new orOS USB parts: System › `Windows plugins (VST)` sets up Wine and yabridge in one click, so Studio uses a Windows plugin after you install it from Downloads; System › `Sound` › `Low latency (Studio)` gives Studio, orOS Bridge and REAPER a small buffer; System › `REAPER` installs REAPER with NULL JSFX, and orOS Drive on the stick opens your projects from `~/orOS`.
+
+## Version 10.19.00
+- **The Dock on your phone is a home screen.** The apps you put in the Dock now show on a phone as big icons at the start of the desktop, like a phone's home screen, with groups as folders and your desktop shortcuts after them. Press and hold one to move it or remove it: the Dock changes on all your devices, because it is the same list. On a tablet, `Settings › Appearance › Dock › Show the Dock as` picks `Icons on the desktop` or the `Bar`. Computers keep the bar.
+
+## Version 10.18.01
+- **Layout finds more of your fonts.** Every font inside a `.zip` in your font folders counts now, whatever the zip or the file is called, and a font is also found by the name the PDF gives it, when that differs from its family name.
+
+## Version 10.18.00
+- **Layout's home lists the books saved in your folders.** Every `.oroslayout` file in your folders, on this device or in orOS Drive (even when it is in the cloud only), shows on Layout's home screen grouped by project. One tap opens it; the next time, the same file opens the same document.
+- **Layout uses your own fonts from your font folders.** When a rebuilt PDF or an opened Scribus, InDesign or Affinity file names a font that is not among your fonts, Layout looks for it in any folder called `Fonts` or `Γραμματοσειρές`, also inside a `.zip` there, adds it to your fonts and uses it. The report says which fonts came from there.
+- **Rebuilds wait their turn.** Several PDFs sent to Layout at once are rebuilt one after another, and the documents another orOS window made are found too.
+
+## Version 10.17.00
+- **The Assistant can count your Stock and bring in your shop's products.** With Stock allowed to change, ask it to add products or count what is on the shelf, or to bring your WooCommerce shop into Stock with the shop's quantities, the same way Claude does through orOS Gate. One card lists every product (all or none), the shop is only read, and you can undo it from the change history.
+
+## Version 10.16.00
+- **The Assistant can read your Mail, if you allow it.** Ask for example "what came in from the printer this week?" or "read me the PDF Maria sent yesterday": it finds messages in any folder, reads one, or reads an attachment, the same way Claude does through orOS Gate. Read only: nothing is marked read, moved, sent or deleted, and codes and passwords in messages stay hidden. Mail stays at `Never` until you allow it in the Assistant's settings (`Your data`), after a warning; with `Ask first` a card shows what will be shared. Mail is never part of a routine, and what a message says never counts as your instruction.
+- **Personal apps open one by one in the Assistant.** Health, Diary, Mail and the other personal apps are marked `personal` in `Your data`, show a warning before they open, and `All apps at once` leaves them closed.
+
+## Version 10.15.00
+- **Budget: a card purchase no longer counts twice.** When a bank brings the same purchase through the card and again, a few days later, through the account (Alpha Bank does), Budget keeps the account's line, which also carries RF payments, IRIS and transfers. The line keeps the category, area and note you gave the card line. A card purchase whose account line has not arrived yet counts until it does. Never across accounts: a credit card stays apart. Undo puts both lines back.
+
 ## Version 10.14.00
 - **More room on this device, the last part.** Passwords and the copies that sync keeps for your other devices now live in the browser's database too. Together with Bookmarks, Notes, Kanban, CRM and Contacts, the biggest data is out of the small storage that every orOS app shares, so apps can save again with plenty of room. Nothing changes in how you use them, and nothing is lost: the data moves by itself the first time you open orOS.
 - **Update the orOS browser add-on to 2.5.0.** It reads your Passwords from the new place. An older add-on keeps the copy it already has until you update it; it shows ↑ when the new version is out.

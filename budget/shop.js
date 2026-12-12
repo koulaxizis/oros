@@ -16,8 +16,8 @@
 // ("oros-budget-shop-pulled", R30: small, bounded). Reading happens
 // when Budget opens or comes back to the screen, at most every 6
 // hours per shop, and on "Read now". Nothing is ever written to the
-// shop. The bank import then marks the bank's lines for the same
-// money as duplicates (bank.js crossTwin "shop" / "payout").
+// shop. PL-INFO (10.20.00): these records count in no total; the bank
+// import no longer marks bank lines as their duplicates.
 // ============================================================
 (function (root) {
   "use strict";
@@ -32,7 +32,7 @@
   var S = {
     en: {
       "shop.btn": "Shop records", "shop.title": "Shop records",
-      "shop.intro": "Budget keeps your shop's paid orders as income and its costs as expenses, read from Production Ledger (a Noxpress plugin) on the shop. Amounts include VAT; an order counts on the day it was paid. A cancelled or refunded order leaves again by itself. Your own changes here win. When you import a bank statement, its lines for the same money (a bank transfer for an order, a payout from Viva, Stripe, PayPal or the courier) are marked as already here.",
+      "shop.intro": "Budget keeps your shop's paid orders as income and its costs as expenses, read from Production Ledger (a Noxpress plugin) on the shop. Amounts include VAT; an order counts on the day it was paid. A cancelled or refunded order leaves again by itself. Your own changes here win. They are shown to follow each order and title, but they don't count in totals, charts or limits: the money is what your bank, cash and typed lines say.",
       "shop.none": "Connect your WooCommerce shop in Settings › Connected services first.",
       "shop.openSettings": "Open Connected services", "shop.noShell": "Open Budget from the orOS desktop to read shop records.",
       "shop.feeds": "Keep this shop's records here", "shop.catIn": "Category for orders", "shop.catOut": "Category for costs",
@@ -60,7 +60,7 @@
     },
     el: {
       "shop.btn": "Εγγραφές καταστήματος", "shop.title": "Εγγραφές καταστήματος",
-      "shop.intro": "Τα Έσοδα & Έξοδα κρατούν τις πληρωμένες παραγγελίες του καταστήματός σου ως έσοδα και τα κόστη του ως έξοδα, όπως τα γράφει το Production Ledger (πρόσθετο Noxpress) στο κατάστημα. Τα ποσά είναι με ΦΠΑ· μια παραγγελία μετρά τη μέρα που πληρώθηκε. Μια παραγγελία που ακυρώνεται ή επιστρέφεται φεύγει μόνη της. Οι δικές σου αλλαγές εδώ υπερισχύουν. Όταν φέρνεις κίνηση τράπεζας, οι γραμμές της για τα ίδια χρήματα (μεταφορά για μια παραγγελία, εκκαθάριση από Viva, Stripe, PayPal ή courier) σημειώνονται ως ήδη καταχωρημένες.",
+      "shop.intro": "Τα Έσοδα & Έξοδα κρατούν τις πληρωμένες παραγγελίες του καταστήματός σου ως έσοδα και τα κόστη του ως έξοδα, όπως τα γράφει το Production Ledger (πρόσθετο Noxpress) στο κατάστημα. Τα ποσά είναι με ΦΠΑ· μια παραγγελία μετρά τη μέρα που πληρώθηκε. Μια παραγγελία που ακυρώνεται ή επιστρέφεται φεύγει μόνη της. Οι δικές σου αλλαγές εδώ υπερισχύουν. Φαίνονται για να παρακολουθείς κάθε παραγγελία και τίτλο, αλλά δεν μετράνε σε σύνολα, γραφήματα ή όρια: τα χρήματα είναι όσα λένε οι γραμμές της τράπεζας, του ταμείου και όσες γράφεις εσύ.",
       "shop.none": "Σύνδεσε πρώτα το κατάστημα WooCommerce στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες.",
       "shop.openSettings": "Άνοιγμα Συνδεδεμένων υπηρεσιών", "shop.noShell": "Άνοιξε τα Έσοδα & Έξοδα από την επιφάνεια εργασίας του orOS για να διαβαστούν οι εγγραφές του καταστήματος.",
       "shop.feeds": "Κράτα εδώ τις εγγραφές αυτού του καταστήματος", "shop.catIn": "Κατηγορία για παραγγελίες", "shop.catOut": "Κατηγορία για κόστη",
