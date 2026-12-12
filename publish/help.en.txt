@@ -83,6 +83,10 @@ Creators' shares are what Revenue Splitter pays; shares to the publisher are you
 
 The `Cost & result` tab lists every title with its copies, income, costs and result, worst first, then the shop's other products and the general expenses no book carries: the last line is the shop's whole result, the same as the ledger's report. Choose the period (since the ledger began, this year, last year); `Read again` reads the shop anew.
 
+`View` chooses whose result you see. `Me personally` (the default) counts what you paid: income, minus the creators' shares, minus each cost except the part a co-producer paid (the author in a co-production, a partner: «Paid by co-producers» in the ledger's entry). `Whole project` counts the project as a whole: every cost, the co-producers' part included, and the creators' shares are not taken off, since they stay inside the project. Both need Production Ledger 1.4 or later for the co-producers' part.
+
+`With historical costs` (Production Ledger 1.4 or later) adds what a book cost before the ledger began: the ledger's entries marked «Historical», whatever their date. They then count in each title's result, its result since the start and the copies still to sell, and a title's section lists them by category under `Historical costs`. Off, the figures are the ledger's report as the site shows it.
+
 The full picture needs Production Ledger 1.1 or later on the shop; with 1.0 only the book's own costs and sales show.
 
 ## Submissions

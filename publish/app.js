@@ -249,6 +249,12 @@
       "cost.noCosts": "No costs recorded for this book yet.", "cost.who": "Who gets a share",
       "cost.vat": "VAT", "cost.vatOut": "VAT on sales", "cost.vatIn": "VAT on costs", "cost.vatDue": "Difference (owed to the tax office)",
       "cost.vatHint": "VAT is not income or cost: it passes through to the tax office. The result above is without it.",
+      "cost.view": "View", "cost.view.own": "Me personally", "cost.view.total": "Whole project",
+      "cost.cofund": "Paid by co-producers", "cost.cofundOwn": "Of these costs, co-producers paid {v}: not counted as yours.",
+      "cost.totalHint": "Whole project: every cost, the co-producers' part included; creators' shares stay inside the project, so they are not taken off.",
+      "cost.hist": "With historical costs", "cost.histSec": "Historical costs (before the ledger's start)",
+      "cost.histOld": "Historical costs need Production Ledger 1.4 or later on the shop.",
+      "cost.histHint": "Historical costs are the ledger's entries marked «Historical»: what a book cost before the ledger began, whatever their date. With this on they count in the result, the result since the start and the copies still to sell; the ledger's own report on the site leaves them out.",
       "ana.sec": "Title analysis",
       "ana.none": "Title analysis needs Production Ledger 1.3 or later on the shop.",
       "ana.sold": "{n} copies sold, {v} net",
@@ -705,6 +711,12 @@
       "cost.noCosts": "Δεν έχουν καταγραφεί ακόμα κόστη για αυτό το βιβλίο.", "cost.who": "Ποιος παίρνει μερίδιο",
       "cost.vat": "ΦΠΑ", "cost.vatOut": "ΦΠΑ πωλήσεων", "cost.vatIn": "ΦΠΑ εξόδων", "cost.vatDue": "Διαφορά (οφείλεται στην εφορία)",
       "cost.vatHint": "Ο ΦΠΑ δεν είναι έσοδο ούτε κόστος: περνά στην εφορία. Το αποτέλεσμα πιο πάνω είναι χωρίς αυτόν.",
+      "cost.view": "Προβολή", "cost.view.own": "Εγώ προσωπικά", "cost.view.total": "Σύνολο έργου",
+      "cost.cofund": "Πλήρωσαν συμπαραγωγοί", "cost.cofundOwn": "Από αυτά τα κόστη οι συμπαραγωγοί πλήρωσαν {v}: δεν μετρούν ως δικά σου.",
+      "cost.totalHint": "Σύνολο έργου: όλα τα κόστη, μαζί με ό,τι πλήρωσαν οι συμπαραγωγοί· τα μερίδια των δημιουργών μένουν μέσα στο έργο, γι' αυτό δεν αφαιρούνται.",
+      "cost.hist": "Με ιστορικά κόστη", "cost.histSec": "Ιστορικά κόστη (πριν από την αρχή του ledger)",
+      "cost.histOld": "Τα ιστορικά κόστη χρειάζονται Production Ledger 1.4 ή νεότερο στο κατάστημα.",
+      "cost.histHint": "Ιστορικά κόστη είναι οι εγγραφές του ledger με την ένδειξη «Ιστορική»: ό,τι κόστισε ένα βιβλίο πριν ξεκινήσει το ledger, όποια κι αν είναι η ημερομηνία τους. Με τον διακόπτη ανοιχτό μετρούν στο αποτέλεσμα, στο αποτέλεσμα από την αρχή και στα αντίτυπα που λείπουν· η αναφορά του ledger στο site τα αφήνει έξω.",
       "ana.sec": "Ανάλυση τίτλου",
       "ana.none": "Η ανάλυση τίτλου θέλει Production Ledger 1.3 ή νεότερο στο κατάστημα.",
       "ana.sold": "{n} αντίτυπα πουλήθηκαν, {v} καθαρά",
@@ -2905,6 +2917,8 @@
   var CO = window.OrosPublishCosts;
   var COST_PERS = ["all", "year", "last"];
   var costPer = "all";
+  var costHist = false;   // «With historical costs» (Production Ledger 1.4+), this opening only
+  var costView = "own";   // «Me personally» | «Whole project» (co-production), this opening only
   function costEmpty(acct) {
     return { acct: acct || "", at: 0, recs: null, start: "", rs: null, rep: null, repErr: "", ana: null, anaErr: "", sku: {}, busy: false,
              err: "", errP: null, rsErr: false, skuErr: false };
@@ -3047,6 +3061,23 @@
     per.disabled = costS.busy || !!costS.repErr;
     per.addEventListener("change", function () { costPeriod(a, per.value); });
     row.appendChild(per);
+    if (costS.rep) {
+      var vw = select(CO.VIEWS.map(function (v) { return [v, t("cost.view." + v)]; }), costView);
+      vw.setAttribute("aria-label", t("cost.view"));
+      vw.disabled = costS.busy;
+      vw.addEventListener("change", function () { costView = vw.value; costRefresh(); });
+      row.appendChild(vw);
+    }
+    if (costS.rep && CO.hasHist(costS.rep)) {
+      var hc = input("checkbox", "");
+      hc.checked = costHist;
+      hc.disabled = costS.busy;
+      hc.addEventListener("change", function () { costHist = hc.checked; costRefresh(); });
+      var hl = el("label", "check");
+      hl.appendChild(hc);
+      hl.appendChild(el("span", "", t("cost.hist")));
+      row.appendChild(hl);
+    }
     var go = button(costS.at ? t("cost.again") : t("cost.read"), "btn small", function () { costRead(a); });
     go.disabled = costS.busy;
     row.appendChild(go);
@@ -3072,6 +3103,9 @@
     if (costS.rsErr && !full) box.appendChild(el("p", "muted small", t("cost.rsErr")));
     if (costS.skuErr) box.appendChild(el("p", "muted small", t("cost.skuErr")));
     box.appendChild(el("p", "muted small", t(full ? "cost.how" : "cost.left")));
+    if (costS.rep && !CO.hasHist(costS.rep)) box.appendChild(el("p", "muted small", t("cost.histOld")));
+    else if (costHist && costS.rep) box.appendChild(el("p", "muted small", t("cost.histHint")));
+    if (costS.rep && costView === "total") box.appendChild(el("p", "muted small", t("cost.totalHint")));
   }
   function sumLine(dl, label, c, cls) {
     var r = el("div", "cost-line" + (cls ? " " + cls : ""));
@@ -3110,7 +3144,7 @@
     if (!a || !costS.recs || costS.acct !== a.id) return;
     var pids = CO.pidsOf(tt, a.id, costS.sku);
     if (!Object.keys(pids).length) { box.appendChild(el("p", "muted", t("cost.noFmt"))); return; }
-    if (costS.rep) costFull(box, CO.titleReport(costS.rep, costS.recs, costS.rs, tt, pids, data.set));
+    if (costS.rep) costFull(box, CO.titleReport(costS.rep, costS.recs, costS.rs, tt, pids, data.set, costHist, costView));
     else costDirect(box, CO.forTitle(costS.recs, pids, costS.rs, data.set));
     anaSec(box, a, tt, pids);
   }
@@ -3125,6 +3159,7 @@
     var bits = [t("cost.span", { from: fmtDate(f.from), to: fmtDate(f.to) })];
     if (costPer !== "all" || f.since !== f.net) bits.push(t("cost.since", { v: cents(f.since) }));
     if (f.be) bits.push(t("cost.be", { n: f.be }));
+    if (f.cofund && f.view === "own") bits.push(t("cost.cofundOwn", { v: cents(f.cofund) }));
     box.appendChild(el("p", "muted small", bits.join(" ")));
 
     box.appendChild(el("h4", "", t("cost.inc")));
@@ -3141,13 +3176,20 @@
     if (f.shared.ship) uo.appendChild(costDetail({ sup: t("cost.shipOut"), a: f.shared.ship }));
     if (f.shared.cons) uo.appendChild(costDetail({ sup: t("cost.cons"), a: f.shared.cons }));
     if (f.shared.fees) uo.appendChild(costDetail({ sup: t("cost.fees"), a: f.shared.fees }));
-    if (f.creators) uo.appendChild(costDetail({ sup: t("cost.creators"), a: f.creators }));
-    if (f.roy) f.roy.lines.forEach(function (r) {
+    if (f.creators && f.view !== "total") uo.appendChild(costDetail({ sup: t("cost.creators"), a: f.creators }));
+    if (f.cofund) uo.appendChild(costDetail({ sup: t("cost.cofund"), a: f.view === "total" ? f.cofund : -f.cofund }));
+    if (f.roy && f.view !== "total") f.roy.lines.forEach(function (r) {
       uo.appendChild(costDetail({ sup: t("cost.roy", { n: r.n, pct: String(r.pct).replace(".", LANG === "en" ? "." : ",") }) + (r.adv > r.earned ? " · " + t("cost.adv") : ""), a: r.a }));
     });
     box.appendChild(uo);
-    if (!f.costs.length && !uo.children.length) box.appendChild(el("p", "muted small", t("cost.noCosts")));
-    if (f.roy) box.appendChild(el("p", "muted small", t("cost.royHint")));
+    if (f.hist && f.hist.costs.length) {
+      box.appendChild(el("h4", "", t("cost.histSec")));
+      var uh = el("ul", "cost-list");
+      f.hist.costs.forEach(function (c) { uh.appendChild(costDetail({ sup: t("cost.cat." + c.cat), a: c.a })); });
+      box.appendChild(uh);
+    }
+    if (!f.costs.length && !uo.children.length && !(f.hist && f.hist.a)) box.appendChild(el("p", "muted small", t("cost.noCosts")));
+    if (f.roy && f.view !== "total") box.appendChild(el("p", "muted small", t("cost.royHint")));
 
     if (f.shares.length) {
       var d = el("details", "cost-cat");
@@ -3492,7 +3534,7 @@
     var head = [["cost.col.t", ""], ["cost.col.n", "num"], ["cost.inc", "num"], ["cost.costs", "num"], ["cost.net", "num"]];
     var rows, foot = [];
     if (costS.rep) {
-      var o = CO.overviewRep(data, a.id, costS.rep, costS.sku);
+      var o = CO.overviewRep(data, a.id, costS.rep, costS.sku, costHist, costView);
       rows = o.rows;
       if (o.other.k) foot.push([t("cost.other", { n: o.other.k }), o.other.n, o.other.inc, o.other.cost, o.other.net]);
       if (o.general) foot.push([t("cost.general"), "", "", o.general, -o.general]);

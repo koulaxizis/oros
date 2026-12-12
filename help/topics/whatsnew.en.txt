@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.20.00
+- **Your own result and the whole project's.** Publishing › `Cost & result` has a `View`: `Me personally` counts only what you paid (a co-producer's part of a cost, such as the author's in a co-production, is left out), `Whole project` counts every cost and leaves the creators' shares inside the project, so you see where the project stands as a whole.
+- **What a book really cost, from its first expense.** Publishing › `Cost & result` has a new switch, `With historical costs`: it adds what each book cost before your Production Ledger began (entries marked «Historical»), so the result, the result since the start and the copies still to sell count everything the book cost. A title's section lists those costs by category. Needs Production Ledger 1.4 on the shop.
+
 ## Version 10.19.01
 - **Windows plugins, low latency and REAPER on orOS USB.** Studio's help now explains the new orOS USB parts: System › `Windows plugins (VST)` sets up Wine and yabridge in one click, so Studio uses a Windows plugin after you install it from Downloads; System › `Sound` › `Low latency (Studio)` gives Studio, orOS Bridge and REAPER a small buffer; System › `REAPER` installs REAPER with NULL JSFX, and orOS Drive on the stick opens your projects from `~/orOS`.
 
