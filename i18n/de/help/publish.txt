@@ -83,6 +83,10 @@ Die Anteile der Urheber sind das, was Revenue Splitter auszahlt; Anteile an den 
 
 Der Tab `Kosten & Ergebnis` listet jeden Titel mit seinen Exemplaren, Einnahmen, Kosten und dem Ergebnis, das schlechteste zuerst, dann die übrigen Produkte des Shops und die allgemeinen Ausgaben, die kein Buch trägt: Die letzte Zeile ist das ganze Ergebnis des Shops, dasselbe wie im Bericht des Ledgers. Wähle den Zeitraum (seit Beginn des Ledgers, dieses Jahr, letztes Jahr); `Erneut lesen` liest den Shop neu.
 
+`Ansicht` wählt, wessen Ergebnis du siehst. `Ich persönlich` (Standard) zählt, was du bezahlt hast: Einnahmen, minus die Anteile der Urheber, minus jede Kosten außer dem Teil, den ein Koproduzent bezahlt hat (der Autor bei einer Koproduktion, ein Partner). `Ganzes Projekt` zählt das Projekt als Ganzes: alle Kosten, auch der Teil der Koproduzenten, und die Anteile der Urheber werden nicht abgezogen, da sie im Projekt bleiben. Für den Teil der Koproduzenten braucht es Production Ledger 1.4 oder neuer.
+
+`Mit historischen Kosten` (Production Ledger 1.4 oder neuer) fügt hinzu, was ein Buch vor dem Start des Ledgers gekostet hat: die Einträge des Ledgers mit der Markierung «Historisch», egal mit welchem Datum. Dann zählen sie im Ergebnis jedes Titels, im Ergebnis seit dem Start und bei den noch zu verkaufenden Exemplaren, und der Abschnitt eines Titels zeigt sie nach Kategorie unter `Historische Kosten`. Aus, sind die Zahlen der Bericht des Ledgers, wie ihn die Website zeigt.
+
 Das ganze Bild braucht Production Ledger 1.1 oder neuer im Shop; mit 1.0 erscheinen nur die eigenen Kosten und Verkäufe des Buchs.
 
 ## Einsendungen

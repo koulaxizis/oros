@@ -220,3 +220,89 @@ test("report overview: titles, other products and general expenses add up to the
   assert.equal(o.general, 777);
   assert.equal(o.total, REP.grand_total);
 });
+
+// Production Ledger 1.4: historical costs listed apart, net per copy since the start
+const REP_H = Object.assign({}, REP, {
+  products: REP.products.map(p => Object.assign({}, p, { avg_unit: p.pid === 101 ? 425 : p.pid === 202 ? 900 : 500 })),
+  historical: {
+    products: [
+      { pid: 101, title: "Book one", costs: { design: 34000, editing: 1000 }, total: 35000 },
+      { pid: 202, title: "Book two", costs: { printing: 12000, made_up: 500 }, total: 12500 },
+      { pid: 777, title: "Old book", costs: { printing: 3000 }, total: 3000 }
+    ],
+    general: { by_category: { general: 2000 }, total: 2000 },
+    total: 52500
+  }
+});
+
+test("historical costs: counted only when asked, break-even from the net per copy", () => {
+  const d = pub();
+  assert.equal(K.hasHist(REP), false);
+  assert.equal(K.hasHist(REP_H), true);
+  assert.deepEqual(K.histSum(REP_H, { 202: "f2" }), { a: 12500, cofund: 0, costs: { printing: 12000, general: 500 } });
+  // off: the same as the ledger's report
+  const off = K.titleReport(REP_H, RECS, RS, d.titles[0], { 101: "f1" }, d.set, false);
+  assert.equal(off.net, REP.products[0].net);
+  assert.equal(off.hist, null);
+  assert.equal(off.be, 170);
+  // on: 350.00 more cost, the since-start result and the break-even move with it
+  const on = K.titleReport(REP_H, RECS, RS, d.titles[0], { 101: "f1" }, d.set, true);
+  assert.equal(on.costA, 76995 + 35000);
+  assert.equal(on.net, REP.products[0].net - 35000);
+  assert.equal(on.since, -72245 - 35000);
+  assert.equal(on.be, Math.ceil((72245 + 35000) / 425));
+  assert.deepEqual(on.hist.costs, [{ cat: "editing", a: 1000 }, { cat: "design", a: 34000 }]);
+  // a report without the list (ledger 1.3): asking changes nothing
+  assert.equal(K.titleReport(REP, RECS, RS, d.titles[0], { 101: "f1" }, d.set, true).net, REP.products[0].net);
+  // a book with historical costs only still shows
+  const only = { source: "production-ledger", from: "2026-11-07", to: "2026-12-12", products: [], historical: REP_H.historical };
+  const o2 = K.titleReport(only, [], null, d.titles[0], { 101: "f1" }, d.set, true);
+  assert.equal(o2.any, true);
+  assert.equal(o2.net, -35000);
+  assert.equal(o2.be, null);
+});
+
+test("historical costs in the overview: titles, other products and general", () => {
+  const d = pub();
+  const off = K.overviewRep(d, "shop", REP_H, { 202: "9786185321017" });
+  assert.equal(off.total, REP.grand_total);
+  const on = K.overviewRep(d, "shop", REP_H, { 202: "9786185321017" }, true);
+  assert.deepEqual(on.rows.map(r => [r.id, r.cost, r.net, r.hist]), [["t1", 76995 + 35000, -72245 - 35000, 35000], ["t2", 130 + 12500, 770 - 12500, 12500]]);
+  assert.deepEqual(on.other, { n: 3, inc: 1500, cost: 3000, net: 1500 - 3000, k: 2 });
+  assert.equal(on.general, 777 + 2000);
+  assert.equal(on.total, REP.grand_total - 52500);
+});
+
+// Co-production: what a co-producer paid, two views
+test("views: whole project vs me personally, with what the co-producer paid", () => {
+  const d = pub();
+  const rep = JSON.parse(JSON.stringify(REP_H));
+  // book one: 200.00 of its printing paid by the author, 50.00 of the old design too
+  Object.assign(rep.products[0], { cofund: 20000, cofund_since_start: 20000, creators_since_start: 1500, avg_total: 643 });
+  rep.historical.products[0].cofund = 5000;
+  rep.historical.general.cofund = 500;
+  const own = K.titleReport(rep, RECS, RS, d.titles[0], { 101: "f1" }, d.set, true, "own");
+  assert.equal(own.view, "own");
+  assert.equal(own.cofund, 25000);
+  assert.equal(own.costA, 76995 + 35000 - 25000);
+  assert.equal(own.net, 4750 - (76995 + 35000 - 25000));
+  assert.equal(own.since, -72245 - 35000 + 25000);
+  assert.equal(own.be, Math.ceil((72245 + 35000 - 25000) / 425));
+  const tot = K.titleReport(rep, RECS, RS, d.titles[0], { 101: "f1" }, d.set, true, "total");
+  assert.equal(tot.view, "total");
+  // every cost, the creators' 15.00 not taken off
+  assert.equal(tot.costA, 76995 - 1500 + 35000);
+  assert.equal(tot.net, 4750 - (76995 - 1500 + 35000));
+  assert.equal(tot.since, -72245 + 1500 - 35000);
+  assert.equal(tot.be, Math.ceil((72245 - 1500 + 35000) / 643));
+  // without historical costs, own = the ledger's net + what others paid
+  assert.equal(K.titleReport(rep, RECS, RS, d.titles[0], { 101: "f1" }, d.set, false).net, REP.products[0].net + 20000);
+  // the overview follows the view; general historical: own leaves out the co-producer's 5.00
+  const oo = K.overviewRep(d, "shop", rep, { 202: "9786185321017" }, true, "own");
+  assert.equal(oo.rows.find(r => r.id === "t1").net, own.net);
+  assert.equal(oo.general, 777 + 2000 - 500);
+  const ot = K.overviewRep(d, "shop", rep, { 202: "9786185321017" }, true, "total");
+  assert.equal(ot.rows.find(r => r.id === "t1").net, tot.net);
+  assert.equal(ot.general, 777 + 2000);
+  assert.deepEqual(K.VIEWS, ["own", "total"]);
+});
