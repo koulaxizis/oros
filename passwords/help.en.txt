@@ -13,7 +13,7 @@ Press `New` to add an entry: a title, a username, a password, websites (one per 
 
 Next to the password, `Generate` fills in a `Password` or a `Passphrase` made with the options of the Password and Passphrase tabs. On the Password and Passphrase tabs, `Save to vault` starts a new entry with the shown result.
 
-Press an entry to see it. Passwords and hidden fields show dots until you press `Show`. `Copy` copies a value, and `Open` opens a website in a new tab (only `http` and `https` addresses). `Edit` changes the entry, and a password you replace goes to its `Password history` (the last five). `Delete` removes it on every device; `Undo` in the message brings it back.
+Press an entry to see it. Passwords and hidden fields show dots until you press `Show`. `Copy` copies a value, and `Open` opens a website in a new tab (only `http` and `https` addresses). `Edit` changes the entry, and a password you replace goes to its `Password history` (the last five). `Delete` moves it to the trash on every device; `Undo` in the message brings it back. `Trash` (⋯ menu) keeps deleted entries for 30 days: `Restore` brings one back, `Delete now` and `Empty the trash` remove them for good, and after 30 days they go by themselves, with their photos. What is in the trash is left out of search, autofill, reminders and exports.
 
 Search finds words in titles, usernames, websites, tags, notes and fields that are not hidden. The buttons under the search show `Favourites`, `2FA codes`, `Weak` passwords and passwords `Reused` in more than one entry, and the tag list shows one tag.
 
@@ -156,6 +156,11 @@ A passphrase is a few random words from the EFF Diceware lists: easy to remember
 
 ### Real dice
 Choose `Real dice` instead of `This device` if you'd rather trust your own dice. Roll five dice for the large list (four for the short one), type the numbers in order and press `Add word`. `Remove last` and `Start over` fix mistakes.
+
+## Security check
+`Security check` (⋯ menu) shows on one screen what needs attention: passwords found in data breaches (when the breach check is on), passwords used for more than one account, weak passwords, websites saved with `http://` instead of `https://`, and cards and documents that have expired or expire within 60 days. Press an entry to open it and change it.
+
+The breach check is off by default and works on this device only: turn it on in `Settings` (⋯ menu) or on the Security check screen. It uses Have I Been Pwned's Pwned Passwords range service (k-anonymity): each password's SHA-1 fingerprint is made on your device, only its first 5 characters are sent (with padding, so the answer's size gives nothing away), and the list that comes back is compared here. Your passwords never leave the device, and the results are forgotten when the vault locks.
 
 ## Check a password
 On the `Check` tab type or paste a password. You see its strength, the `Time to crack (on average)` for an online attack and for slow and fast offline attacks, and `What makes it weaker`: common passwords, dictionary words, sequences, repeats, keyboard rows, dates and more. `Show` reveals what you typed. The box is wiped when you leave the tab or close the app.

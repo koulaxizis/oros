@@ -378,6 +378,45 @@
       "nf.timeout": "No card was read. Try again and hold the card flat on the back of the phone.",
       "nf.unread": "This card could not be read. Some cards do not share their number over NFC: type it instead.",
       "nf.unavailable": "Reading a card needs the orOS app or orOS Passwords on an Android phone with NFC.",
+      "v.trashConfirm": "Move “{t}” to the trash? It stays there for {n} days on every device; you can restore it from Menu › Trash.",
+      "v.trashed": "Moved to the trash",
+      "m.check": "Security check",
+      "m.trash": "Trash",
+      "tr.title": "Trash",
+      "tr.hint": "Deleted entries wait here for {n} days on every device, then they are removed for good. They are left out of search, autofill and exports.",
+      "tr.empty": "The trash is empty.",
+      "tr.when": "Deleted {d} · removed for good {g}",
+      "tr.restore": "Restore",
+      "tr.restored": "Restored",
+      "tr.now": "Delete now",
+      "tr.nowConfirm": "Delete “{t}” for good? This cannot be undone, on any device.",
+      "tr.emptyAll": "Empty the trash",
+      "tr.emptyConfirm": "Delete all {n} entries in the trash for good? This cannot be undone, on any device.",
+      "tr.gone": "Deleted for good",
+      "set.hibp": "Check passwords against known data breaches (Have I Been Pwned)",
+      "set.hibpHint": "Off by default, this device only. The Security check then asks Have I Been Pwned about each password without sending it: only the first 5 characters of its SHA-1 fingerprint leave the device, and the match is made here.",
+      "ck.title": "Security check",
+      "ck.none": "Nothing here.",
+      "ck.more": "And {n} more.",
+      "ck.sum": "{n} things need your attention.",
+      "ck.allGood": "All good: nothing needs your attention.",
+      "ck.pwned": "Found in data breaches",
+      "ck.pwnedOff": "Off. When it is on, each password is looked up in Have I Been Pwned without being sent (only the first 5 characters of its SHA-1 fingerprint leave this device).",
+      "ck.turnOn": "Turn on and check",
+      "ck.seen": "Seen {n} times in breaches",
+      "ck.unchecked": "{n} passwords could not be checked yet.",
+      "ck.again": "Check again",
+      "ck.reused": "Reused passwords",
+      "ck.weak": "Weak passwords",
+      "ck.http": "Websites without https",
+      "ck.exp": "Expired or expiring soon",
+      "ck.pwnedHint": "These passwords are in lists attackers use. Change them first.",
+      "ck.reusedHint": "One leak opens every account with the same password. Give each its own.",
+      "ck.weakHint": "Easy to guess. Use the generator for a long password or a passphrase.",
+      "ck.httpHint": "The sign-in page is not encrypted. Check whether the site works with https:// and change the address.",
+      "ck.expHint": "Renew them, then change the expiry date here.",
+      "ck.checking": "Checking passwords… {n} of {m}",
+      "ck.offline": "Some passwords could not be checked. Connect to the internet and check again.",
       "yes": "Yes",
       "doc.first": "First name",
       "doc.last": "Last name",
@@ -784,6 +823,45 @@
       "nf.timeout": "Δεν διαβάστηκε κάρτα. Δοκίμασε ξανά και κράτα την κάρτα ακίνητη στην πλάτη του κινητού.",
       "nf.unread": "Αυτή η κάρτα δεν διαβάστηκε. Κάποιες κάρτες δεν δίνουν τον αριθμό τους μέσω NFC: γράψ' τον με το χέρι.",
       "nf.unavailable": "Η ανάγνωση κάρτας θέλει την εφαρμογή orOS ή το orOS Passwords σε κινητό Android με NFC.",
+      "v.trashConfirm": "Μεταφορά του «{t}» στον κάδο; Μένει εκεί {n} ημέρες σε κάθε συσκευή· την επαναφέρεις από Μενού › Κάδος.",
+      "v.trashed": "Μεταφέρθηκε στον κάδο",
+      "m.check": "Έλεγχος ασφάλειας",
+      "m.trash": "Κάδος",
+      "tr.title": "Κάδος",
+      "tr.hint": "Οι διαγραμμένες εγγραφές περιμένουν εδώ {n} ημέρες σε κάθε συσκευή και μετά σβήνονται οριστικά. Δεν εμφανίζονται στην αναζήτηση, στην αυτόματη συμπλήρωση και στις εξαγωγές.",
+      "tr.empty": "Ο κάδος είναι άδειος.",
+      "tr.when": "Διαγράφηκε {d} · οριστικά {g}",
+      "tr.restore": "Επαναφορά",
+      "tr.restored": "Επανήλθε",
+      "tr.now": "Οριστική διαγραφή",
+      "tr.nowConfirm": "Οριστική διαγραφή του «{t}»; Δεν αναιρείται, σε καμία συσκευή.",
+      "tr.emptyAll": "Άδειασμα κάδου",
+      "tr.emptyConfirm": "Οριστική διαγραφή και των {n} εγγραφών του κάδου; Δεν αναιρείται, σε καμία συσκευή.",
+      "tr.gone": "Διαγράφηκε οριστικά",
+      "set.hibp": "Έλεγχος κωδικών σε γνωστές διαρροές (Have I Been Pwned)",
+      "set.hibpHint": "Κλειστό αρχικά, μόνο σε αυτή τη συσκευή. Ο Έλεγχος ασφάλειας ρωτά τότε το Have I Been Pwned για κάθε κωδικό χωρίς να τον στείλει: φεύγουν μόνο οι 5 πρώτοι χαρακτήρες του αποτυπώματος SHA-1 και η σύγκριση γίνεται εδώ.",
+      "ck.title": "Έλεγχος ασφάλειας",
+      "ck.none": "Τίποτα εδώ.",
+      "ck.more": "Και {n} ακόμα.",
+      "ck.sum": "{n} πράγματα θέλουν την προσοχή σου.",
+      "ck.allGood": "Όλα καλά: τίποτα δεν θέλει την προσοχή σου.",
+      "ck.pwned": "Βρέθηκαν σε διαρροές",
+      "ck.pwnedOff": "Κλειστό. Όταν είναι ανοιχτό, κάθε κωδικός αναζητείται στο Have I Been Pwned χωρίς να σταλεί (φεύγουν μόνο οι 5 πρώτοι χαρακτήρες του αποτυπώματος SHA-1).",
+      "ck.turnOn": "Άνοιγμα και έλεγχος",
+      "ck.seen": "Βρέθηκε {n} φορές σε διαρροές",
+      "ck.unchecked": "{n} κωδικοί δεν ελέγχθηκαν ακόμα.",
+      "ck.again": "Νέος έλεγχος",
+      "ck.reused": "Ίδιοι κωδικοί σε πολλούς λογαριασμούς",
+      "ck.weak": "Αδύναμοι κωδικοί",
+      "ck.http": "Ιστότοποι χωρίς https",
+      "ck.exp": "Έληξαν ή λήγουν σύντομα",
+      "ck.pwnedHint": "Αυτοί οι κωδικοί υπάρχουν σε λίστες που χρησιμοποιούν οι επιτιθέμενοι. Άλλαξέ τους πρώτους.",
+      "ck.reusedHint": "Μία διαρροή ανοίγει κάθε λογαριασμό με τον ίδιο κωδικό. Δώσε στον καθένα δικό του.",
+      "ck.weakHint": "Μαντεύονται εύκολα. Φτιάξε με τη γεννήτρια έναν μακρύ κωδικό ή μια φράση.",
+      "ck.httpHint": "Η σελίδα σύνδεσης δεν είναι κρυπτογραφημένη. Δες αν ο ιστότοπος δουλεύει με https:// και άλλαξε τη διεύθυνση.",
+      "ck.expHint": "Ανανέωσέ τα και μετά άλλαξε εδώ την ημερομηνία λήξης.",
+      "ck.checking": "Ελέγχω κωδικούς… {n} από {m}",
+      "ck.offline": "Κάποιοι κωδικοί δεν ελέγχθηκαν. Συνδέσου στο διαδίκτυο και κάνε νέο έλεγχο.",
       "yes": "Ναι",
       "doc.first": "Όνομα",
       "doc.last": "Επώνυμο",
@@ -1001,7 +1079,7 @@
 
   function onSliceChanged() {
     if (session && !vaultOf(session.kid)) { lock(); toast(t("del.done")); return; }
-    if (session) { enqueue(settle).then(function () { render(); dueSoon(); }, render); return; }
+    if (session) { enqueue(settle).then(function () { render(); dueSoon(); trashSweep(); }, render); return; }
     render();
   }
 
@@ -1090,7 +1168,7 @@
 
   function lock(auto) {
     var was = !!session;
-    session = null; snap = null; blobSnaps = {}; badBlobs = {}; weakCache = {}; pending = null;
+    session = null; snap = null; blobSnaps = {}; badBlobs = {}; weakCache = {}; pending = null; pwned = {}; pwnRange = {}; sweptPhotos = false;
     if (was) saveQ = [];         // locked while they waited: the person chose to lock
     view = { mode: "list", id: null, query: "", filter: "all", tag: "", kind: "", screen: "list" };
     clearInterval(totpTimer); totpTimer = null;
@@ -1298,7 +1376,7 @@
     clear(root);
     root.appendChild(el("p", "hint pv-busy", t("lock.busy")));
     enqueue(settle).then(function () {
-      afSoon(); dueSoon();
+      afSoon(); dueSoon(); trashSweep();
       if (pending && session) { var p = pending; pending = null; openEditor(null, p.password, p); return; }
       render();
       nextSave();
@@ -1360,7 +1438,8 @@
   }
 
   // ---------- 6. Open vault ----------
-  function entries() { return snap ? snap.e : []; }
+  // PW-K7: what is in the trash is left out of every list, fill and export.
+  function entries() { return snap ? PC.live(snap.e) : []; }
   function byId(id) { return entries().filter(function (e) { return e.id === id; })[0] || null; }
   function isWeak(e) {
     if (!e.pw) return false;
@@ -1664,14 +1743,13 @@
   }
 
   function deleteEntry(e) {
-    confirmDialog(t("v.delete"), t("v.delConfirm", { t: e.title || t("v.untitled") }), t("d.delete")).then(function (yes) {
+    // PW-K7: to the trash for 30 days (on every device), Undo at once
+    confirmDialog(t("v.delete"), t("v.trashConfirm", { t: e.title || t("v.untitled"), n: PC.TRASH_DAYS }), t("d.delete")).then(function (yes) {
       if (!yes) return;
-      var keep = JSON.parse(JSON.stringify(e));
       view.mode = "list"; view.id = null;
-      save(function (s) { return PC.remove(s, e.id); }).then(function () {
-        if (app()) app().undoToast(t("v.deleted"), t("v.undo"), function () {
-          keep.m = Date.now();
-          save(function (s) { return PC.upsert(s, keep); });
+      save(function (s) { return PC.moveToTrash(s, e.id); }).then(function () {
+        if (app()) app().undoToast(t("v.trashed"), t("v.undo"), function () {
+          save(function (s) { return PC.restore(s, e.id); });
         });
       }, noop);
     });
@@ -3094,7 +3172,8 @@
     var d = dialog(t("open.menu"));
     var list = el("div", "pv-menu");
     list.setAttribute("role", "menu");
-    [["m.import", importDialog], ["m.export", exportDialog], ["m.changePw", changePwDialog],
+    [["m.check", checkDialog], ["m.trash", trashDialog],
+     ["m.import", importDialog], ["m.export", exportDialog], ["m.changePw", changePwDialog],
      ["m.newRk", newRkDialog], ["m.settings", settingsDialog], ["m.delete", deleteVaultDialog],
      ["m.lock", function () { lock(false); toast(t("locked")); }]].concat(phone() ? [["m.autofill", autofillDialog]] : []).concat(bio() ? [["m.bio", bioDialog]] : []).forEach(function (it) {
       var b = btn(t(it[0]), "pv-menu-item" + (it[0] === "m.delete" ? " danger" : ""), function () { d.close(); it[1](); });
@@ -3495,6 +3574,12 @@
     d.body.appendChild(dl);
     d.body.appendChild(el("p", "hint", t("set.dueHint")));
     dc.addEventListener("change", function () { dueSet(dc.checked); if (dc.checked) toast(t("set.dueOn")); });
+    // PW-K8: the breach check, this device only
+    var bl = el("label", "pv-check"), bc = el("input"); bc.type = "checkbox"; bc.checked = hibpOn(); bc.id = "pv-set-hibp";
+    bl.appendChild(bc); bl.appendChild(el("span", "", t("set.hibp")));
+    d.body.appendChild(bl);
+    d.body.appendChild(el("p", "hint", t("set.hibpHint")));
+    bc.addEventListener("change", function () { hibpSet(bc.checked); });
     sel.addEventListener("change", function () { if (app()) app().setLockPrefs(parseInt(sel.value, 10), hc.checked ? 1 : 0); });
     hc.addEventListener("change", function () { if (app()) app().setLockPrefs(parseInt(sel.value, 10), hc.checked ? 1 : 0); });
     d.actions(t("d.close"));
@@ -3538,6 +3623,227 @@
     if (!on) { try { localStorage.removeItem(DUE_KEY); } catch (e) {} return; }
     try { if (!dueOn()) localStorage.setItem(DUE_KEY, JSON.stringify({ v: 1, at: Date.now(), rows: [] })); } catch (e) {}
     dueWrite();
+  }
+
+  // ---------- 9a2. Trash (PW-K7) ----------
+  // A deleted entry waits 30 days in the trash (pmcore moveToTrash: it
+  // syncs like an edit), then becomes a tomb. The sweep runs only after a
+  // settle (the vault merged with the cloud). Its photos' files go with it;
+  // photo files no entry names and that have been on this device for 30
+  // days go too (a file that arrived before its entry stays).
+  var sweptPhotos = false;
+  function trashSweep() {
+    if (!session || !snap) return;
+    var due = PC.trashDue(snap);
+    var files = [];
+    snap.e.forEach(function (e) { if (due.indexOf(e.id) >= 0) PK.photosOf(e).forEach(function (p) { files.push(p.path); }); });
+    var p = due.length ? save(function (s) { due.forEach(function (id) { s = PC.remove(s, id); }); return s; }) : Promise.resolve();
+    p.then(function () {
+      var fs = photoFs();
+      if (!fs) return;
+      files.forEach(function (f) { Promise.resolve().then(function () { return fs.rm(f); }).catch(noop); });
+      if (!sweptPhotos) { sweptPhotos = true; photoGc(fs); }
+    }, noop);
+  }
+  function photoGc(fs) {
+    if (!snap || typeof fs.ls !== "function" || typeof fs.stat !== "function") return;
+    var named = {};
+    snap.e.forEach(function (e) { PK.photosOf(e).forEach(function (p) { named[p.id] = 1; }); });
+    var limit = Date.now() - PC.TRASH_DAYS * 86400000;
+    Promise.resolve().then(function () { return fs.ls(PK.PHOTO_DIR); }).then(function (list) {
+      (list || []).forEach(function (it) {
+        var m = /^([0-9a-f]{16})\.enc$/.exec(it && !it.dir ? it.name : "");
+        if (!m || named[m[1]]) return;
+        var path = PK.PHOTO_DIR + "/" + it.name;
+        fs.stat(path).then(function (st) {
+          if (st && st.mtime && st.mtime < limit && snap && !snap.e.some(function (e) {
+            return PK.photosOf(e).some(function (p) { return p.id === m[1]; });
+          })) return fs.rm(path);
+        }).catch(noop);
+      });
+    }).catch(noop);
+  }
+  function trashDialog() {
+    var d = dialog(t("tr.title"));
+    function draw() {
+      clear(d.body);
+      var list = snap ? PC.trashed(snap.e) : [];
+      d.body.appendChild(el("p", "hint", t("tr.hint", { n: PC.TRASH_DAYS })));
+      if (!list.length) { d.body.appendChild(el("p", "pv-empty hint", t("tr.empty"))); return; }
+      var ul = el("ul", "pv-list pv-trash");
+      list.forEach(function (e) {
+        var li = el("li", "pv-trash-item"), kind = PK.kindOf(e);
+        var txt = el("div", "pv-item-text");
+        txt.appendChild(el("span", "pv-item-title", (KIND_ICON[kind] ? KIND_ICON[kind] + " " : "") + (e.title || PC.hostOf(e) || t("v.untitled"))));
+        txt.appendChild(el("span", "pv-item-sub", t("tr.when", { d: fmtDate(PC.trashedAt(e)), g: fmtDate(PC.trashedAt(e) + PC.TRASH_DAYS * 86400000) })));
+        li.appendChild(txt);
+        var acts = el("div", "pv-row");
+        acts.appendChild(btn(t("tr.restore"), "act", function () {
+          save(function (s) { return PC.restore(s, e.id); }).then(function () { toast(t("tr.restored")); draw(); }, noop);
+        }));
+        acts.appendChild(btn(t("tr.now"), "act danger", function () {
+          confirmDialog(t("tr.now"), t("tr.nowConfirm", { t: e.title || t("v.untitled") }), t("d.delete")).then(function (yes) {
+            if (yes) forget([e]).then(draw, noop);
+          });
+        }));
+        li.appendChild(acts);
+        ul.appendChild(li);
+      });
+      d.body.appendChild(ul);
+      var all = btn(t("tr.emptyAll"), "act danger", function () {
+        confirmDialog(t("tr.emptyAll"), t("tr.emptyConfirm", { n: list.length }), t("d.delete")).then(function (yes) {
+          if (yes) forget(list).then(draw, noop);
+        });
+      });
+      d.body.appendChild(all);
+    }
+    // for good: tombs on every device, the photos' files too
+    function forget(list) {
+      var files = [];
+      list.forEach(function (e) { PK.photosOf(e).forEach(function (p) { files.push(p.path); }); });
+      return save(function (s) { list.forEach(function (e) { s = PC.remove(s, e.id); }); return s; }).then(function () {
+        var fs = photoFs();
+        if (fs) files.forEach(function (f) { Promise.resolve().then(function () { return fs.rm(f); }).catch(noop); });
+        toast(t("tr.gone"));
+      });
+    }
+    draw();
+    d.actions(t("d.close"));
+  }
+
+  // ---------- 9a3. Breach check (PW-K8) ----------
+  // Off by default, this device only (the key being there is the setting).
+  // Have I Been Pwned's range API with k-anonymity: only the first 5 hex
+  // characters of a password's SHA-1 leave the device, with padding; the
+  // match happens here. Results live in memory until Lock.
+  var HIBP_KEY = "oros-passwords-hibp", HIBP_URL = "https://api.pwnedpasswords.com/range/";
+  var pwned = {}, pwnRange = {};
+  function hibpOn() { try { return localStorage.getItem(HIBP_KEY) === "1"; } catch (e) { return false; } }
+  function hibpSet(on) {
+    try { if (on) localStorage.setItem(HIBP_KEY, "1"); else localStorage.removeItem(HIBP_KEY); } catch (e) {}
+    if (!on) { pwned = {}; pwnRange = {}; }
+  }
+  function sha1Hex(text) {
+    return crypto.subtle.digest("SHA-1", new TextEncoder().encode(text)).then(function (b) {
+      return Array.prototype.map.call(new Uint8Array(b), function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join("").toUpperCase();
+    });
+  }
+  function hibpRange(prefix) {
+    if (pwnRange[prefix]) return pwnRange[prefix];
+    var ctl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 15000) : null;
+    var p = fetch(HIBP_URL + prefix, { headers: { "Add-Padding": "true" }, credentials: "omit", referrerPolicy: "no-referrer",
+                                        cache: "no-store", signal: ctl ? ctl.signal : undefined }).then(function (r) {
+      if (!r.ok) throw new Error("hibp");
+      return r.text();
+    }).then(function (txt) {
+      clearTimeout(timer);
+      var map = {};
+      String(txt).split(/\r?\n/).forEach(function (l) {
+        var m = /^([0-9A-F]{35}):(\d+)$/.exec(l.trim());
+        if (m && +m[2] > 0) map[m[1]] = +m[2];
+      });
+      return map;
+    }, function (e) { clearTimeout(timer); delete pwnRange[prefix]; throw e; });
+    pwnRange[prefix] = p;
+    return p;
+  }
+  // → Promise<number of times seen in breaches> (0 = not found)
+  function pwnCount(pw) {
+    return sha1Hex(pw).then(function (h) {
+      return hibpRange(h.slice(0, 5)).then(function (map) { return map[h.slice(5)] || 0; });
+    });
+  }
+  // Every login password once (3 at a time) → pwned[pw] = count
+  function pwnCheckAll(list, onStep) {
+    var pws = [];
+    list.forEach(function (e) { if (e.pw && pwned[e.pw] === undefined && pws.indexOf(e.pw) < 0) pws.push(e.pw); });
+    var i = 0, failed = 0, done = 0;
+    function next() {
+      if (i >= pws.length || !session) return Promise.resolve();
+      var pw = pws[i++];
+      return pwnCount(pw).then(function (n) { pwned[pw] = n; }, function () { failed++; }).then(function () {
+        done++; if (onStep) onStep(done, pws.length);
+        return next();
+      });
+    }
+    return Promise.all([next(), next(), next()]).then(function () { return failed; });
+  }
+
+  // ---------- 9a4. Security check (PW-K9) ----------
+  // One screen with what needs attention: breached (when the check is on),
+  // reused, weak, sites without https, and cards / documents that expire.
+  function checkDialog() {
+    var d = dialog(t("ck.title"));
+    var busy = false;
+    function section(key, list, why) {
+      var box = el("section", "pv-check-sec");
+      var h = el("h3", "pv-check-h", t("ck." + key) + " · " + list.length);
+      box.setAttribute("data-k", key);
+      box.appendChild(h);
+      if (!list.length) { box.appendChild(el("p", "hint", t("ck.none"))); return box; }
+      box.appendChild(el("p", "hint", t("ck." + key + "Hint")));
+      var ul = el("ul", "pv-list");
+      list.slice(0, 50).forEach(function (e) {
+        var li = el("li"), b = btn(null, "pv-item");
+        var txt = el("span", "pv-item-text");
+        txt.appendChild(el("span", "pv-item-title", e.title || PC.hostOf(e) || t("v.untitled")));
+        var sub = why ? why(e) : [e.user, PC.hostOf(e)].filter(Boolean).join(" · ");
+        if (sub) txt.appendChild(el("span", "pv-item-sub", sub));
+        b.appendChild(txt);
+        b.addEventListener("click", function () { d.close(); view.mode = "view"; view.id = e.id; renderOpen(); });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      if (list.length > 50) box.appendChild(el("p", "hint", t("ck.more", { n: list.length - 50 })));
+      return box;
+    }
+    function draw() {
+      clear(d.body);
+      var all = entries(), now = Date.now(), re = PC.reused(all);
+      var logins = all.filter(function (e) { return !!e.pw; });
+      var weak = logins.filter(isWeak);
+      var reused = logins.filter(function (e) { return re[e.id]; });
+      var http = all.filter(function (e) { return e.urls.some(function (u) { return /^http:\/\//i.test(u) && !/^http:\/\/(localhost|127\.|192\.168\.|10\.)/i.test(u); }); });
+      var exp = all.filter(function (e) { return PK.status(e, now); });
+      var on = hibpOn(), breached = on ? logins.filter(function (e) { return pwned[e.pw] > 0; }) : [];
+      var unchecked = on ? logins.filter(function (e) { return pwned[e.pw] === undefined; }).length : 0;
+      var issues = (on ? breached.length : 0) + reused.length + weak.length + http.length + exp.length;
+      var sum = el("p", "pv-check-sum" + (issues ? " warnf" : ""), issues ? t("ck.sum", { n: issues }) : t("ck.allGood"));
+      d.body.appendChild(sum);
+      var bx = el("section", "pv-check-sec"); bx.setAttribute("data-k", "pwned");
+      if (!on) {
+        bx.appendChild(el("h3", "pv-check-h", t("ck.pwned")));
+        bx.appendChild(el("p", "hint", t("ck.pwnedOff")));
+        bx.appendChild(btn(t("ck.turnOn"), "act", function () { hibpSet(true); run(); }));
+        d.body.appendChild(bx);
+      } else {
+        var s0 = section("pwned", breached, function (e) { return t("ck.seen", { n: pwned[e.pw].toLocaleString() }); });
+        if (unchecked) s0.appendChild(el("p", "hint", t("ck.unchecked", { n: unchecked })));
+        if (!busy) s0.appendChild(btn(t("ck.again"), "act", function () { pwned = {}; run(); }));
+        d.body.appendChild(s0);
+      }
+      d.body.appendChild(section("reused", reused));
+      d.body.appendChild(section("weak", weak));
+      d.body.appendChild(section("http", http, function (e) { return e.urls.filter(function (u) { return /^http:\/\//i.test(u); })[0]; }));
+      d.body.appendChild(section("exp", exp, function (e) { return t("st." + PK.status(e, now)); }));
+    }
+    var msg = el("p", "hint pv-check-busy");
+    function run() {
+      if (busy || !hibpOn()) return;
+      busy = true;
+      draw();
+      d.body.insertBefore(msg, d.body.firstChild);
+      msg.textContent = t("ck.checking", { n: 0, m: "…" });
+      pwnCheckAll(entries(), function (n, m) { msg.textContent = t("ck.checking", { n: n, m: m }); }).then(function (failed) {
+        busy = false;
+        draw();
+        if (failed) toast(t("ck.offline"));
+      });
+    }
+    draw();
+    d.actions(t("d.close"));
+    if (hibpOn()) run();
   }
 
   // ---------- 9b. Autofill on this phone (PW-AF2) ----------

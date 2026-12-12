@@ -132,6 +132,7 @@ there are no recorded audio files. Emoji come from the device's own font.
 
 | Service | Operator | Terms / data licence | Used by |
 |---|---|---|---|
+| [Have I Been Pwned · Pwned Passwords](https://haveibeenpwned.com/Passwords) (range API, k-anonymity) | Troy Hunt | Data [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), no key; only the first 5 characters of a password's SHA-1 are sent, with padding | Passwords: breach check in the Security check (off by default, this device only) |
 | [Open-Meteo](https://open-meteo.com/) (forecast, geocoding, air quality) | Open-Meteo.com | Data [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), free for non-commercial use; attribution shown in the Weather app | Weather app, taskbar weather |
 | [MeteoAlarm](https://meteoalarm.org/) (official warnings, legacy Atom + CAP feeds) | EUMETNET and the national weather services | MeteoAlarm terms: attribution to MeteoAlarm / EUMETNET and the issuing service, shown in the Weather app; the national service's own page is the official source | Weather app, Weather warnings notice |
 | [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/) (Global Imagery Browse Services; layer IMERG_Precipitation_Rate_30min, GPM IMERG half-hourly precipitation) | NASA Earth Science Data and Information System (ESDIS); IMERG by NASA GPM | NASA open data, free for any use, no key; attribution "Imagery: NASA GIBS / IMERG" shown on the rain map | Weather app (rain map, only when opened; base map OpenStreetMap tiles) |
