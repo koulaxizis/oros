@@ -270,7 +270,7 @@
               return PV.openBlob(s, id, V.blobs[id]).then(function (o) { snap = PC.mergeSnap(snap, PC.normSnap(o)); }, function () {});
             });
           });
-          return p.then(function () { return { entries: PC.normSnap(snap).e, at: c.at }; });
+          return p.then(function () { return { entries: PC.live(PC.normSnap(snap).e), at: c.at }; });
         });
       });
     });

@@ -82,4 +82,10 @@
     <string name="rec_stop">Beenden</string>
     <string name="rec_saved">Bildschirmaufnahme gespeichert</string>
     <string name="rec_saved_text">In Filme › orOS. Tippe, um sie anzusehen.</string>
+    <string name="nfc_title">Karte lesen</string>
+    <string name="nfc_hold">Halte die Karte flach an die Rückseite des Telefons und lass sie dort. Nur Nummer und Ablaufdatum werden gelesen; es wird nichts bezahlt.</string>
+    <string name="nfc_reading">Lese… halte die Karte still.</string>
+    <string name="nfc_again">Die Karte konnte nicht gelesen werden. Halte sie etwas länger still oder versuche eine andere Stelle.</string>
+    <string name="nfc_not_card">Das ist keine Zahlungskarte.</string>
+    <string name="nfc_cancel">Abbrechen</string>
 </resources>

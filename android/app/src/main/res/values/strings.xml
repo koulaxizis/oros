@@ -84,4 +84,10 @@
     <string name="rec_stop">Stop</string>
     <string name="rec_saved">Screen recording saved</string>
     <string name="rec_saved_text">In Movies › orOS. Tap to watch it.</string>
+    <string name="nfc_title">Read the card</string>
+    <string name="nfc_hold">Hold the card flat against the back of the phone and keep it there. Only its number and expiry date are read; nothing is paid.</string>
+    <string name="nfc_reading">Reading… keep the card still.</string>
+    <string name="nfc_again">The card could not be read. Hold it still a little longer, or try another spot.</string>
+    <string name="nfc_not_card">This is not a payment card.</string>
+    <string name="nfc_cancel">Cancel</string>
 </resources>

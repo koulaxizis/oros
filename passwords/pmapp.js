@@ -200,6 +200,20 @@
       "set.title": "Lock settings", "set.after": "Lock after this long without use",
       "set.min": "{n} min", "set.hide": "Lock as soon as you leave the app or switch tabs",
       "set.clip": "Copied passwords and codes are cleared from the clipboard after 30 seconds.",
+      "set.due": "Expiry reminders in Calendar and Today",
+      "set.dueHint": "This device only. Passwords then keeps a list next to the vault of what expires and when (\"Passport\", \"Payment card\" and the date, never a title or a number), so Calendar and Today can show it. It is not encrypted and never leaves this device; the Assistant and Claude never read it. Turning it off deletes the list.",
+      "set.dueOn": "Calendar and Today now show the expiry dates.",
+      "f.exp": "Expiring",
+      "ph.title": "Photos",
+      "ph.hint": "Front, back or a scan. Each photo is encrypted on this device with its own key, which only this entry holds; the file goes to Files (Passwords › Photos) and travels with your files, unreadable without the vault. Location and camera details are removed.",
+      "ph.add": "Add a photo",
+      "ph.remove": "Remove",
+      "ph.alt": "Photo of the document",
+      "ph.missing": "Not on this device yet: it arrives with your files.",
+      "ph.bad": "This photo could not be opened.",
+      "ph.readFail": "This picture could not be read.",
+      "ph.writeFail": "The photos could not be saved in Files, so nothing was saved.",
+      "ph.show": "Photos ({n})",
       "del.title": "Delete the vault", "del.text": "This deletes every password in the vault, on every device that syncs with this one. Export first if you want to keep them. It cannot be undone.",
       "del.go": "Delete the vault", "del.done": "The vault has been deleted.",
       "c.copied": "Copied. The clipboard clears in 30 seconds.", "c.copiedHidden": "Copied as private: Android shows dots. It clears in 30 seconds.", "c.copiedPlain": "Copied",
@@ -228,9 +242,9 @@
       "k.pickText": "What do you want to keep?",
       "k.loginHint": "A website or app account",
       "k.cardHint": "Credit, debit or prepaid card",
-      "k.identityHint": "Your name, ID card, passport, tax and social security numbers",
+      "k.identityHint": "Your name, contact details, tax and social security numbers",
       "k.addressHint": "Home, work or delivery address",
-      "k.noteHint": "Text that only you can open (Wi-Fi, recovery codes, combinations)",
+      "k.noteHint": "Text that only you can open (recovery codes, combinations)",
       "f.kind": "Type",
       "f.anyKind": "All types",
       "kf.login": "Logins",
@@ -292,6 +306,184 @@
       "e.editKind": "Edit {kind}",
       "e.countryNone": "Choose a country",
       "e.countryOther": "Other (as written)",
+      "k.wifi": "Wi-Fi network",
+      "k.idcard": "ID card",
+      "k.passport": "Passport",
+      "k.license": "Driving licence",
+      "k.health": "Health insurance card",
+      "k.bank": "Bank account",
+      "k.member": "Membership card",
+      "k.software": "Software licence",
+      "k.crypto": "Crypto wallet",
+      "k.ssh": "SSH key",
+      "k.custom": "Your own type",
+      "k.wifiHint": "Network name and password, with a QR code guests can scan",
+      "k.idcardHint": "National identity card",
+      "k.passportHint": "Passport number, dates and issuing country",
+      "k.licenseHint": "Number, categories and expiry",
+      "k.healthHint": "Social security number, insurer, European health card",
+      "k.bankHint": "IBAN, BIC and account number",
+      "k.memberHint": "Loyalty, library or gym card, its barcode shown at the till",
+      "k.softwareHint": "Licence key, version and order",
+      "k.cryptoHint": "Address and recovery phrase",
+      "k.sshHint": "Private and public key, or make a new one",
+      "k.customHint": "Name the type and add your own fields",
+      "kf.wifi": "Wi-Fi networks",
+      "kf.idcard": "ID cards",
+      "kf.passport": "Passports",
+      "kf.license": "Driving licences",
+      "kf.health": "Health cards",
+      "kf.bank": "Bank accounts",
+      "kf.member": "Membership cards",
+      "kf.software": "Software licences",
+      "kf.crypto": "Crypto wallets",
+      "kf.ssh": "SSH keys",
+      "kf.custom": "Your own types",
+      "kg.acc": "Accounts",
+      "kg.pay": "Money",
+      "kg.docs": "Documents",
+      "kg.home": "Home",
+      "kg.other": "Other",
+      "kg.yours": "Your types",
+      "wf.ssid": "Network name (SSID)",
+      "wf.pw": "Wi-Fi password",
+      "wf.sec": "Security",
+      "wf.hidden": "Hidden network",
+      "wf.sec.WPA": "WPA / WPA2",
+      "wf.sec.SAE": "WPA3",
+      "wf.sec.WEP": "WEP (old)",
+      "wf.sec.nopass": "None (open network)",
+      "wf.qr": "QR code to join",
+      "wf.qrTitle": "Join {name}",
+      "wf.qrWarn": "Whoever scans or photographs this code gets the Wi-Fi password. Close it when your guest is connected.",
+      "wf.scan": "Scan a Wi-Fi QR code",
+      "wf.notWifi": "This QR code is not a Wi-Fi network.",
+      "wf.read": "Wi-Fi network read.",
+      "mrz.scan": "Read from the document",
+      "mrz.title": "Read the document's code lines",
+      "mrz.hint": "Photograph the two or three lines of letters and <<< marks: at the bottom of the passport's photo page, on the back of an ID card. Hold it flat, in good light, without glare. The picture is read on this device and is not kept.",
+      "mrz.ask": "Reading needs the text recognition of Files and Scanner & PDF (Greek and English). The first time it downloads the engine once; the picture never leaves this device.",
+      "mrz.yes": "Download and continue",
+      "mrz.aim": "Fill the picture with the code lines, then press Read.",
+      "mrz.snap": "Read",
+      "mrz.reading": "Reading… {p} %",
+      "mrz.none": "No code lines found. Try closer, sharper and without glare.",
+      "mrz.fail": "The picture could not be read.",
+      "mrz.offline": "The recognition engine could not be downloaded. Connect to the internet once and try again.",
+      "mrz.found": "Details read and checked. Look them over, then save.",
+      "mrz.partial": "Details read, but some did not pass their check: those were left out. Look them over, then save.",
+      "nf.read": "Read the card with NFC",
+      "nf.done": "Card number and expiry read. Add the security code yourself: it is never on the chip.",
+      "nf.off": "NFC is off. Turn it on in Android's settings, then try again.",
+      "nf.timeout": "No card was read. Try again and hold the card flat on the back of the phone.",
+      "nf.unread": "This card could not be read. Some cards do not share their number over NFC: type it instead.",
+      "nf.unavailable": "Reading a card needs the orOS app or orOS Passwords on an Android phone with NFC.",
+      "v.trashConfirm": "Move “{t}” to the trash? It stays there for {n} days on every device; you can restore it from Menu › Trash.",
+      "v.trashed": "Moved to the trash",
+      "m.check": "Security check",
+      "m.trash": "Trash",
+      "tr.title": "Trash",
+      "tr.hint": "Deleted entries wait here for {n} days on every device, then they are removed for good. They are left out of search, autofill and exports.",
+      "tr.empty": "The trash is empty.",
+      "tr.when": "Deleted {d} · removed for good {g}",
+      "tr.restore": "Restore",
+      "tr.restored": "Restored",
+      "tr.now": "Delete now",
+      "tr.nowConfirm": "Delete “{t}” for good? This cannot be undone, on any device.",
+      "tr.emptyAll": "Empty the trash",
+      "tr.emptyConfirm": "Delete all {n} entries in the trash for good? This cannot be undone, on any device.",
+      "tr.gone": "Deleted for good",
+      "set.hibp": "Check passwords against known data breaches (Have I Been Pwned)",
+      "set.hibpHint": "Off by default, this device only. The Security check then asks Have I Been Pwned about each password without sending it: only the first 5 characters of its SHA-1 fingerprint leave the device, and the match is made here.",
+      "ck.title": "Security check",
+      "ck.none": "Nothing here.",
+      "ck.more": "And {n} more.",
+      "ck.sum": "{n} things need your attention.",
+      "ck.allGood": "All good: nothing needs your attention.",
+      "ck.pwned": "Found in data breaches",
+      "ck.pwnedOff": "Off. When it is on, each password is looked up in Have I Been Pwned without being sent (only the first 5 characters of its SHA-1 fingerprint leave this device).",
+      "ck.turnOn": "Turn on and check",
+      "ck.seen": "Seen {n} times in breaches",
+      "ck.unchecked": "{n} passwords could not be checked yet.",
+      "ck.again": "Check again",
+      "ck.reused": "Reused passwords",
+      "ck.weak": "Weak passwords",
+      "ck.http": "Websites without https",
+      "ck.exp": "Expired or expiring soon",
+      "ck.pwnedHint": "These passwords are in lists attackers use. Change them first.",
+      "ck.reusedHint": "One leak opens every account with the same password. Give each its own.",
+      "ck.weakHint": "Easy to guess. Use the generator for a long password or a passphrase.",
+      "ck.httpHint": "The sign-in page is not encrypted. Check whether the site works with https:// and change the address.",
+      "ck.expHint": "Renew them, then change the expiry date here.",
+      "ck.checking": "Checking passwords… {n} of {m}",
+      "ck.offline": "Some passwords could not be checked. Connect to the internet and check again.",
+      "yes": "Yes",
+      "doc.first": "First name",
+      "doc.last": "Last name",
+      "doc.birth": "Date of birth",
+      "doc.issued": "Issue date",
+      "doc.exp": "Expiry date",
+      "doc.auth": "Issued by",
+      "doc.country": "Country",
+      "ic.num": "ID card number",
+      "pp.num": "Passport number",
+      "pp.nat": "Nationality",
+      "pp.place": "Place of birth",
+      "pp.sex": "Sex",
+      "pp.country": "Issuing country",
+      "pp.sex.F": "Female (F)",
+      "pp.sex.M": "Male (M)",
+      "pp.sex.X": "Unspecified (X)",
+      "dl.num": "Licence number",
+      "dl.cats": "Categories (AM, A, B…)",
+      "hc.holder": "Insured person",
+      "hc.num": "Social security number",
+      "hc.insurer": "Insurer",
+      "hc.card": "Card number",
+      "bk.holder": "Account holder",
+      "bk.bank": "Bank",
+      "bk.iban": "IBAN",
+      "bk.bic": "BIC / SWIFT",
+      "bk.acct": "Account number",
+      "bk.phone": "Bank phone",
+      "bk.urls": "Bank website",
+      "mb.holder": "Member name",
+      "mb.num": "Member number",
+      "mb.code": "Code on the card",
+      "mb.code.": "Automatic",
+      "mb.code.qr": "QR code",
+      "mb.code.c128": "Barcode (Code 128)",
+      "mb.code.ean13": "Barcode (EAN-13)",
+      "mb.pin": "PIN",
+      "mb.urls": "Website",
+      "mb.show": "Show at the till",
+      "mb.noCode": "This number cannot be drawn as the chosen code.",
+      "mb.bright": "Turn the screen brightness up if the scanner does not read it.",
+      "sw.ver": "Version",
+      "sw.key": "Licence key",
+      "sw.email": "Registered email",
+      "sw.order": "Order number",
+      "sw.bought": "Purchase date",
+      "sw.urls": "Website",
+      "cw.net": "Network (Bitcoin, Ethereum…)",
+      "cw.addr": "Address",
+      "cw.seed": "Recovery phrase",
+      "cw.pass": "Wallet password",
+      "sh.priv": "Private key",
+      "sh.pub": "Public key",
+      "sh.fp": "Fingerprint",
+      "sh.pass": "Passphrase",
+      "sh.gen": "Make a new key (Ed25519)",
+      "sh.genDone": "New key made. Save to keep it; give only the public key to servers.",
+      "sh.genFail": "This browser cannot make Ed25519 keys.",
+      "sh.replace": "Replace the key in this entry with a new one?",
+      "cu.type": "Type name (e.g. Library card)",
+      "cu.new": "New {type}",
+      "cu.newHint": "With the fields of your last {type}",
+      "id.split": "Split into documents",
+      "id.splitText": "ID card, passport, driving licence and IBAN can each get its own entry with its own dates. The name and birth date are copied; tax, social security and insurance numbers stay here.",
+      "id.splitGo": "Move",
+      "id.splitDone": "{n} documents now have their own entries.",
       "addon": "To fill in and save logins on websites, install the orOS browser add-on (useoros.online/download)."
     },
     el: {
@@ -453,6 +645,20 @@
       "set.title": "Ρυθμίσεις κλειδώματος", "set.after": "Κλείδωμα μετά από τόση ώρα χωρίς χρήση",
       "set.min": "{n} λεπτά", "set.hide": "Κλείδωμα μόλις φύγεις από την εφαρμογή ή αλλάξεις καρτέλα",
       "set.clip": "Οι κωδικοί που αντιγράφεις σβήνουν από το πρόχειρο μετά από 30 δευτερόλεπτα.",
+      "set.due": "Υπενθυμίσεις λήξης στο Ημερολόγιο και στο Σήμερα",
+      "set.dueHint": "Μόνο σε αυτή τη συσκευή. Τα Passwords κρατούν τότε, δίπλα στην κρύπτη, μια λίστα με το τι λήγει και πότε («Διαβατήριο», «Κάρτα πληρωμής» και η ημερομηνία, ποτέ τίτλος ή αριθμός), για να τη δείχνουν το Ημερολόγιο και το Σήμερα. Δεν είναι κρυπτογραφημένη και δεν φεύγει ποτέ από τη συσκευή· ο Βοηθός και το Claude δεν τη διαβάζουν ποτέ. Αν το κλείσεις, η λίστα σβήνεται.",
+      "set.dueOn": "Το Ημερολόγιο και το Σήμερα δείχνουν πλέον τις ημερομηνίες λήξης.",
+      "f.exp": "Λήγουν",
+      "ph.title": "Φωτογραφίες",
+      "ph.hint": "Μπροστά, πίσω ή σάρωση. Κάθε φωτογραφία κρυπτογραφείται σε αυτή τη συσκευή με δικό της κλειδί, που το έχει μόνο αυτή η εγγραφή· το αρχείο πηγαίνει στα Αρχεία (Passwords › Photos) και ταξιδεύει με τα αρχεία σου, αδιάβαστο χωρίς την κρύπτη. Η τοποθεσία και τα στοιχεία της κάμερας αφαιρούνται.",
+      "ph.add": "Προσθήκη φωτογραφίας",
+      "ph.remove": "Αφαίρεση",
+      "ph.alt": "Φωτογραφία του εγγράφου",
+      "ph.missing": "Δεν έχει έρθει ακόμα σε αυτή τη συσκευή· έρχεται με τα αρχεία σου.",
+      "ph.bad": "Αυτή η φωτογραφία δεν άνοιξε.",
+      "ph.readFail": "Αυτή η εικόνα δεν διαβάστηκε.",
+      "ph.writeFail": "Οι φωτογραφίες δεν αποθηκεύτηκαν στα Αρχεία, οπότε δεν αποθηκεύτηκε τίποτα.",
+      "ph.show": "Φωτογραφίες ({n})",
       "del.title": "Διαγραφή της κρύπτης", "del.text": "Διαγράφει κάθε κωδικό της κρύπτης, σε κάθε συσκευή που συγχρονίζεται με αυτή. Κάνε πρώτα εξαγωγή αν θέλεις να τους κρατήσεις. Δεν αναιρείται.",
       "del.go": "Διαγραφή της κρύπτης", "del.done": "Η κρύπτη διαγράφηκε.",
       "c.copied": "Αντιγράφηκε. Το πρόχειρο καθαρίζει σε 30 δευτερόλεπτα.", "c.copiedHidden": "Αντιγράφηκε ως ιδιωτικό: το Android δείχνει τελείες. Σβήνει σε 30 δευτερόλεπτα.", "c.copiedPlain": "Αντιγράφηκε",
@@ -481,9 +687,9 @@
       "k.pickText": "Τι θέλεις να φυλάξεις;",
       "k.loginHint": "Λογαριασμός σε ιστότοπο ή εφαρμογή",
       "k.cardHint": "Πιστωτική, χρεωστική ή προπληρωμένη κάρτα",
-      "k.identityHint": "Το όνομά σου, ταυτότητα, διαβατήριο, ΑΦΜ και ΑΜΚΑ",
+      "k.identityHint": "Το όνομά σου, στοιχεία επικοινωνίας, ΑΦΜ και ΑΜΚΑ",
       "k.addressHint": "Διεύθυνση σπιτιού, δουλειάς ή παράδοσης",
-      "k.noteHint": "Κείμενο που ανοίγεις μόνο εσύ (Wi-Fi, κωδικοί ανάκτησης, συνδυασμοί)",
+      "k.noteHint": "Κείμενο που ανοίγεις μόνο εσύ (κωδικοί ανάκτησης, συνδυασμοί)",
       "f.kind": "Τύπος",
       "f.anyKind": "Όλοι οι τύποι",
       "kf.login": "Συνδέσεις",
@@ -545,6 +751,184 @@
       "e.editKind": "Επεξεργασία: {kind}",
       "e.countryNone": "Διάλεξε χώρα",
       "e.countryOther": "Άλλη (όπως γράφτηκε)",
+      "k.wifi": "Δίκτυο Wi-Fi",
+      "k.idcard": "Ταυτότητα (ΑΔΤ)",
+      "k.passport": "Διαβατήριο",
+      "k.license": "Δίπλωμα οδήγησης",
+      "k.health": "Κάρτα υγείας",
+      "k.bank": "Τραπεζικός λογαριασμός",
+      "k.member": "Κάρτα μέλους",
+      "k.software": "Άδεια λογισμικού",
+      "k.crypto": "Πορτοφόλι crypto",
+      "k.ssh": "Κλειδί SSH",
+      "k.custom": "Δικό σου είδος",
+      "k.wifiHint": "Όνομα δικτύου και κωδικός, με QR που σκανάρουν οι επισκέπτες",
+      "k.idcardHint": "Αστυνομική ταυτότητα",
+      "k.passportHint": "Αριθμός, ημερομηνίες και χώρα έκδοσης",
+      "k.licenseHint": "Αριθμός, κατηγορίες και λήξη",
+      "k.healthHint": "ΑΜΚΑ, ασφαλιστικός φορέας, ευρωπαϊκή κάρτα υγείας",
+      "k.bankHint": "IBAN, BIC και αριθμός λογαριασμού",
+      "k.memberHint": "Κάρτα πόντων, βιβλιοθήκης ή γυμναστηρίου, με barcode για το ταμείο",
+      "k.softwareHint": "Κλειδί άδειας, έκδοση και παραγγελία",
+      "k.cryptoHint": "Διεύθυνση και φράση ανάκτησης",
+      "k.sshHint": "Ιδιωτικό και δημόσιο κλειδί, ή φτιάξε νέο",
+      "k.customHint": "Δώσε όνομα στο είδος και πρόσθεσε τα δικά σου πεδία",
+      "kf.wifi": "Δίκτυα Wi-Fi",
+      "kf.idcard": "Ταυτότητες (ΑΔΤ)",
+      "kf.passport": "Διαβατήρια",
+      "kf.license": "Διπλώματα οδήγησης",
+      "kf.health": "Κάρτες υγείας",
+      "kf.bank": "Τραπεζικοί λογαριασμοί",
+      "kf.member": "Κάρτες μέλους",
+      "kf.software": "Άδειες λογισμικού",
+      "kf.crypto": "Πορτοφόλια crypto",
+      "kf.ssh": "Κλειδιά SSH",
+      "kf.custom": "Δικά σου είδη",
+      "kg.acc": "Λογαριασμοί",
+      "kg.pay": "Χρήματα",
+      "kg.docs": "Έγγραφα",
+      "kg.home": "Σπίτι",
+      "kg.other": "Άλλα",
+      "kg.yours": "Τα είδη σου",
+      "wf.ssid": "Όνομα δικτύου (SSID)",
+      "wf.pw": "Κωδικός Wi-Fi",
+      "wf.sec": "Ασφάλεια",
+      "wf.hidden": "Κρυφό δίκτυο",
+      "wf.sec.WPA": "WPA / WPA2",
+      "wf.sec.SAE": "WPA3",
+      "wf.sec.WEP": "WEP (παλιό)",
+      "wf.sec.nopass": "Χωρίς (ανοιχτό δίκτυο)",
+      "wf.qr": "QR για σύνδεση",
+      "wf.qrTitle": "Σύνδεση στο {name}",
+      "wf.qrWarn": "Όποιος σκανάρει ή φωτογραφίσει αυτόν τον κωδικό παίρνει τον κωδικό του Wi-Fi. Κλείσ' τον μόλις συνδεθεί ο επισκέπτης σου.",
+      "wf.scan": "Σάρωση QR Wi-Fi",
+      "wf.notWifi": "Αυτός ο κωδικός QR δεν είναι δίκτυο Wi-Fi.",
+      "wf.read": "Το δίκτυο Wi-Fi διαβάστηκε.",
+      "mrz.scan": "Ανάγνωση από το έγγραφο",
+      "mrz.title": "Ανάγνωση των γραμμών κωδικού",
+      "mrz.hint": "Φωτογράφισε τις δύο ή τρεις γραμμές με γράμματα και σημάδια <<<: στο κάτω μέρος της σελίδας με τη φωτογραφία στο διαβατήριο, στην πίσω όψη στην ταυτότητα. Κράτησέ το ίσιο, σε καλό φως, χωρίς αντανάκλαση. Η εικόνα διαβάζεται σε αυτή τη συσκευή και δεν κρατιέται.",
+      "mrz.ask": "Η ανάγνωση χρειάζεται την αναγνώριση κειμένου των Αρχείων και του Σαρωτή & PDF (ελληνικά και αγγλικά). Την πρώτη φορά κατεβάζει μία φορά τη μηχανή· η εικόνα δεν φεύγει ποτέ από τη συσκευή.",
+      "mrz.yes": "Λήψη και συνέχεια",
+      "mrz.aim": "Γέμισε την εικόνα με τις γραμμές κωδικού και πάτα Ανάγνωση.",
+      "mrz.snap": "Ανάγνωση",
+      "mrz.reading": "Διαβάζω… {p} %",
+      "mrz.none": "Δεν βρέθηκαν γραμμές κωδικού. Δοκίμασε πιο κοντά, πιο καθαρά και χωρίς αντανάκλαση.",
+      "mrz.fail": "Η εικόνα δεν διαβάστηκε.",
+      "mrz.offline": "Η μηχανή αναγνώρισης δεν κατέβηκε. Συνδέσου μία φορά στο διαδίκτυο και δοκίμασε ξανά.",
+      "mrz.found": "Τα στοιχεία διαβάστηκαν και ελέγχθηκαν. Δες τα και αποθήκευσε.",
+      "mrz.partial": "Τα στοιχεία διαβάστηκαν, αλλά κάποια δεν πέρασαν τον έλεγχο και έμειναν έξω. Δες τα και αποθήκευσε.",
+      "nf.read": "Ανάγνωση κάρτας με NFC",
+      "nf.done": "Ο αριθμός και η λήξη διαβάστηκαν. Τον κωδικό ασφαλείας (CVV) γράψ' τον εσύ: δεν υπάρχει ποτέ στο τσιπ.",
+      "nf.off": "Το NFC είναι κλειστό. Άνοιξέ το στις ρυθμίσεις του Android και δοκίμασε ξανά.",
+      "nf.timeout": "Δεν διαβάστηκε κάρτα. Δοκίμασε ξανά και κράτα την κάρτα ακίνητη στην πλάτη του κινητού.",
+      "nf.unread": "Αυτή η κάρτα δεν διαβάστηκε. Κάποιες κάρτες δεν δίνουν τον αριθμό τους μέσω NFC: γράψ' τον με το χέρι.",
+      "nf.unavailable": "Η ανάγνωση κάρτας θέλει την εφαρμογή orOS ή το orOS Passwords σε κινητό Android με NFC.",
+      "v.trashConfirm": "Μεταφορά του «{t}» στον κάδο; Μένει εκεί {n} ημέρες σε κάθε συσκευή· την επαναφέρεις από Μενού › Κάδος.",
+      "v.trashed": "Μεταφέρθηκε στον κάδο",
+      "m.check": "Έλεγχος ασφάλειας",
+      "m.trash": "Κάδος",
+      "tr.title": "Κάδος",
+      "tr.hint": "Οι διαγραμμένες εγγραφές περιμένουν εδώ {n} ημέρες σε κάθε συσκευή και μετά σβήνονται οριστικά. Δεν εμφανίζονται στην αναζήτηση, στην αυτόματη συμπλήρωση και στις εξαγωγές.",
+      "tr.empty": "Ο κάδος είναι άδειος.",
+      "tr.when": "Διαγράφηκε {d} · οριστικά {g}",
+      "tr.restore": "Επαναφορά",
+      "tr.restored": "Επανήλθε",
+      "tr.now": "Οριστική διαγραφή",
+      "tr.nowConfirm": "Οριστική διαγραφή του «{t}»; Δεν αναιρείται, σε καμία συσκευή.",
+      "tr.emptyAll": "Άδειασμα κάδου",
+      "tr.emptyConfirm": "Οριστική διαγραφή και των {n} εγγραφών του κάδου; Δεν αναιρείται, σε καμία συσκευή.",
+      "tr.gone": "Διαγράφηκε οριστικά",
+      "set.hibp": "Έλεγχος κωδικών σε γνωστές διαρροές (Have I Been Pwned)",
+      "set.hibpHint": "Κλειστό αρχικά, μόνο σε αυτή τη συσκευή. Ο Έλεγχος ασφάλειας ρωτά τότε το Have I Been Pwned για κάθε κωδικό χωρίς να τον στείλει: φεύγουν μόνο οι 5 πρώτοι χαρακτήρες του αποτυπώματος SHA-1 και η σύγκριση γίνεται εδώ.",
+      "ck.title": "Έλεγχος ασφάλειας",
+      "ck.none": "Τίποτα εδώ.",
+      "ck.more": "Και {n} ακόμα.",
+      "ck.sum": "{n} πράγματα θέλουν την προσοχή σου.",
+      "ck.allGood": "Όλα καλά: τίποτα δεν θέλει την προσοχή σου.",
+      "ck.pwned": "Βρέθηκαν σε διαρροές",
+      "ck.pwnedOff": "Κλειστό. Όταν είναι ανοιχτό, κάθε κωδικός αναζητείται στο Have I Been Pwned χωρίς να σταλεί (φεύγουν μόνο οι 5 πρώτοι χαρακτήρες του αποτυπώματος SHA-1).",
+      "ck.turnOn": "Άνοιγμα και έλεγχος",
+      "ck.seen": "Βρέθηκε {n} φορές σε διαρροές",
+      "ck.unchecked": "{n} κωδικοί δεν ελέγχθηκαν ακόμα.",
+      "ck.again": "Νέος έλεγχος",
+      "ck.reused": "Ίδιοι κωδικοί σε πολλούς λογαριασμούς",
+      "ck.weak": "Αδύναμοι κωδικοί",
+      "ck.http": "Ιστότοποι χωρίς https",
+      "ck.exp": "Έληξαν ή λήγουν σύντομα",
+      "ck.pwnedHint": "Αυτοί οι κωδικοί υπάρχουν σε λίστες που χρησιμοποιούν οι επιτιθέμενοι. Άλλαξέ τους πρώτους.",
+      "ck.reusedHint": "Μία διαρροή ανοίγει κάθε λογαριασμό με τον ίδιο κωδικό. Δώσε στον καθένα δικό του.",
+      "ck.weakHint": "Μαντεύονται εύκολα. Φτιάξε με τη γεννήτρια έναν μακρύ κωδικό ή μια φράση.",
+      "ck.httpHint": "Η σελίδα σύνδεσης δεν είναι κρυπτογραφημένη. Δες αν ο ιστότοπος δουλεύει με https:// και άλλαξε τη διεύθυνση.",
+      "ck.expHint": "Ανανέωσέ τα και μετά άλλαξε εδώ την ημερομηνία λήξης.",
+      "ck.checking": "Ελέγχω κωδικούς… {n} από {m}",
+      "ck.offline": "Κάποιοι κωδικοί δεν ελέγχθηκαν. Συνδέσου στο διαδίκτυο και κάνε νέο έλεγχο.",
+      "yes": "Ναι",
+      "doc.first": "Όνομα",
+      "doc.last": "Επώνυμο",
+      "doc.birth": "Ημερομηνία γέννησης",
+      "doc.issued": "Ημερομηνία έκδοσης",
+      "doc.exp": "Ημερομηνία λήξης",
+      "doc.auth": "Αρχή έκδοσης",
+      "doc.country": "Χώρα",
+      "ic.num": "Αριθμός ταυτότητας (ΑΔΤ)",
+      "pp.num": "Αριθμός διαβατηρίου",
+      "pp.nat": "Υπηκοότητα",
+      "pp.place": "Τόπος γέννησης",
+      "pp.sex": "Φύλο",
+      "pp.country": "Χώρα έκδοσης",
+      "pp.sex.F": "Γυναίκα (F)",
+      "pp.sex.M": "Άνδρας (M)",
+      "pp.sex.X": "Απροσδιόριστο (X)",
+      "dl.num": "Αριθμός διπλώματος",
+      "dl.cats": "Κατηγορίες (AM, A, B…)",
+      "hc.holder": "Ασφαλισμένος",
+      "hc.num": "ΑΜΚΑ",
+      "hc.insurer": "Ασφαλιστικός φορέας",
+      "hc.card": "Αριθμός κάρτας",
+      "bk.holder": "Δικαιούχος",
+      "bk.bank": "Τράπεζα",
+      "bk.iban": "IBAN",
+      "bk.bic": "BIC / SWIFT",
+      "bk.acct": "Αριθμός λογαριασμού",
+      "bk.phone": "Τηλέφωνο τράπεζας",
+      "bk.urls": "Ιστότοπος τράπεζας",
+      "mb.holder": "Όνομα μέλους",
+      "mb.num": "Αριθμός μέλους",
+      "mb.code": "Κωδικός στην κάρτα",
+      "mb.code.": "Αυτόματα",
+      "mb.code.qr": "Κωδικός QR",
+      "mb.code.c128": "Barcode (Code 128)",
+      "mb.code.ean13": "Barcode (EAN-13)",
+      "mb.pin": "PIN",
+      "mb.urls": "Ιστότοπος",
+      "mb.show": "Δείξε στο ταμείο",
+      "mb.noCode": "Αυτός ο αριθμός δεν σχεδιάζεται με τον κωδικό που διάλεξες.",
+      "mb.bright": "Δυνάμωσε τη φωτεινότητα της οθόνης αν δεν το διαβάζει το μηχάνημα.",
+      "sw.ver": "Έκδοση",
+      "sw.key": "Κλειδί άδειας",
+      "sw.email": "Email εγγραφής",
+      "sw.order": "Αριθμός παραγγελίας",
+      "sw.bought": "Ημερομηνία αγοράς",
+      "sw.urls": "Ιστότοπος",
+      "cw.net": "Δίκτυο (Bitcoin, Ethereum…)",
+      "cw.addr": "Διεύθυνση",
+      "cw.seed": "Φράση ανάκτησης",
+      "cw.pass": "Κωδικός πορτοφολιού",
+      "sh.priv": "Ιδιωτικό κλειδί",
+      "sh.pub": "Δημόσιο κλειδί",
+      "sh.fp": "Αποτύπωμα",
+      "sh.pass": "Φράση πρόσβασης",
+      "sh.gen": "Φτιάξε νέο κλειδί (Ed25519)",
+      "sh.genDone": "Φτιάχτηκε νέο κλειδί. Αποθήκευσε για να μείνει· στους servers δίνεις μόνο το δημόσιο κλειδί.",
+      "sh.genFail": "Αυτός ο browser δεν μπορεί να φτιάξει κλειδιά Ed25519.",
+      "sh.replace": "Να αντικατασταθεί το κλειδί αυτής της εγγραφής με νέο;",
+      "cu.type": "Όνομα είδους (π.χ. Κάρτα βιβλιοθήκης)",
+      "cu.new": "Νέο: {type}",
+      "cu.newHint": "Με τα πεδία του τελευταίου «{type}» σου",
+      "id.split": "Χώρισε σε έγγραφα",
+      "id.splitText": "Ταυτότητα, διαβατήριο, δίπλωμα και IBAN μπορούν να πάρουν το καθένα δική του εγγραφή με δικές του ημερομηνίες. Το όνομα και η ημερομηνία γέννησης αντιγράφονται· ΑΦΜ, ΑΜΚΑ και ΑΜΑ μένουν εδώ.",
+      "id.splitGo": "Μετάφερε",
+      "id.splitDone": "{n} έγγραφα έχουν πια δικές τους εγγραφές.",
       "addon": "Για συμπλήρωση και αποθήκευση λογαριασμών σε ιστότοπους, εγκατάστησε το πρόσθετο orOS για browser (useoros.online/download)."
     }
   };
@@ -695,7 +1079,7 @@
 
   function onSliceChanged() {
     if (session && !vaultOf(session.kid)) { lock(); toast(t("del.done")); return; }
-    if (session) { enqueue(settle).then(render, render); return; }
+    if (session) { enqueue(settle).then(function () { render(); dueSoon(); trashSweep(); }, render); return; }
     render();
   }
 
@@ -775,7 +1159,7 @@
         snap = fn(snap);
         return writeSnap();
       });
-    }).then(function () { render(); afSoon(); }, function (e) { toast(errText(e)); render(); throw e; });
+    }).then(function () { render(); afSoon(); dueSoon(); }, function (e) { toast(errText(e)); render(); throw e; });
   }
 
   // ---------- 4. Lock, auto-lock, clipboard ----------
@@ -784,7 +1168,7 @@
 
   function lock(auto) {
     var was = !!session;
-    session = null; snap = null; blobSnaps = {}; badBlobs = {}; weakCache = {}; pending = null;
+    session = null; snap = null; blobSnaps = {}; badBlobs = {}; weakCache = {}; pending = null; pwned = {}; pwnRange = {}; sweptPhotos = false;
     if (was) saveQ = [];         // locked while they waited: the person chose to lock
     view = { mode: "list", id: null, query: "", filter: "all", tag: "", kind: "", screen: "list" };
     clearInterval(totpTimer); totpTimer = null;
@@ -992,7 +1376,7 @@
     clear(root);
     root.appendChild(el("p", "hint pv-busy", t("lock.busy")));
     enqueue(settle).then(function () {
-      afSoon();
+      afSoon(); dueSoon(); trashSweep();
       if (pending && session) { var p = pending; pending = null; openEditor(null, p.password, p); return; }
       render();
       nextSave();
@@ -1054,7 +1438,8 @@
   }
 
   // ---------- 6. Open vault ----------
-  function entries() { return snap ? snap.e : []; }
+  // PW-K7: what is in the trash is left out of every list, fill and export.
+  function entries() { return snap ? PC.live(snap.e) : []; }
   function byId(id) { return entries().filter(function (e) { return e.id === id; })[0] || null; }
   function isWeak(e) {
     if (!e.pw) return false;
@@ -1101,7 +1486,7 @@
 
     var chips = el("div", "pv-chips");
     chips.setAttribute("role", "radiogroup");
-    ["all", "fav", "totp", "weak", "reused"].forEach(function (f) {
+    ["all", "fav", "totp", "weak", "reused", "exp"].forEach(function (f) {
       var c = btn(t("f." + f), "chip", function () { view.filter = f; renderList(); syncChips(); });
       c.setAttribute("role", "radio"); c.setAttribute("data-f", f);
       chips.appendChild(c);
@@ -1146,7 +1531,7 @@
     clear(ul);
     var all = entries();
     if (!all.length) { count.textContent = ""; ul.appendChild(el("li", "pv-empty hint", t("list.empty"))); return; }
-    var re = view.filter === "reused" ? PC.reused(all) : null;
+    var re = view.filter === "reused" ? PC.reused(all) : null, now = Date.now();
     var list = PC.sortEntries(all.filter(function (e) {
       if (view.tag && e.tags.indexOf(view.tag) < 0 && !e.tags.some(function (x) { return x.indexOf(view.tag + "/") === 0; })) return false;
       if (view.kind && PK.kindOf(e) !== view.kind) return false;
@@ -1154,8 +1539,13 @@
       if (view.filter === "totp" && !e.totp) return false;
       if (view.filter === "weak" && !isWeak(e)) return false;
       if (re && !re[e.id]) return false;
+      if (view.filter === "exp" && !PK.status(e, now)) return false;
       return PC.matches(e, view.query);
     }));
+    // PW-K4: Expiring, the nearest expiry date first
+    if (view.filter === "exp") list = list.map(function (e) {
+      return { e: e, d: PK.expiries(e).map(function (x) { return x.date; }).sort()[0] || "" };
+    }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }).map(function (x) { return x.e; });
     count.textContent = list.length === 1 ? t("list.count1") : t("list.count", { n: list.length });
     if (!list.length) { ul.appendChild(el("li", "pv-empty hint", t("list.none"))); return; }
     list.forEach(function (e) {
@@ -1237,7 +1627,7 @@
     opts = opts || {};
     var row = el("div", "pv-field");
     row.appendChild(el("span", "pv-field-label", label));
-    var val = el("span", "pv-field-value" + (opts.mono ? " mono" : ""));
+    var val = el("span", "pv-field-value" + (opts.mono ? " mono" : "") + (opts.pre ? " pre" : ""));
     var shown = !opts.secret;
     function paint() { val.textContent = shown ? value : "••••••••••"; }
     paint();
@@ -1353,14 +1743,13 @@
   }
 
   function deleteEntry(e) {
-    confirmDialog(t("v.delete"), t("v.delConfirm", { t: e.title || t("v.untitled") }), t("d.delete")).then(function (yes) {
+    // PW-K7: to the trash for 30 days (on every device), Undo at once
+    confirmDialog(t("v.delete"), t("v.trashConfirm", { t: e.title || t("v.untitled"), n: PC.TRASH_DAYS }), t("d.delete")).then(function (yes) {
       if (!yes) return;
-      var keep = JSON.parse(JSON.stringify(e));
       view.mode = "list"; view.id = null;
-      save(function (s) { return PC.remove(s, e.id); }).then(function () {
-        if (app()) app().undoToast(t("v.deleted"), t("v.undo"), function () {
-          keep.m = Date.now();
-          save(function (s) { return PC.upsert(s, keep); });
+      save(function (s) { return PC.moveToTrash(s, e.id); }).then(function () {
+        if (app()) app().undoToast(t("v.trashed"), t("v.undo"), function () {
+          save(function (s) { return PC.restore(s, e.id); });
         });
       }, noop);
     });
@@ -1369,8 +1758,19 @@
   // ---------- 7b. Cards, identities, addresses, notes (PW-K1) ----------
   // Typed values live in reserved fields (pmkinds.js); everything is
   // put on the page with textContent only.
-  var KIND_ICON = { card: "💳", identity: "🪪", address: "🏠", otp: "⏱", note: "📝" };
-  var KPRE = { card: "cc", identity: "id", address: "ad" };
+  var KIND_ICON = { card: "💳", identity: "👤", address: "🏠", otp: "⏱", note: "📝", wifi: "📶", idcard: "🪪",
+                    passport: "🛂", license: "🚗", health: "🩺", bank: "🏦", member: "🎫", software: "💿",
+                    crypto: "🪙", ssh: "🔐", custom: "🗂️" };
+  var KPRE = PK.PRE;
+  // The kinds of the New dialog, in groups (PW-K2).
+  var KIND_GROUPS = [
+    ["kg.acc", ["login", "otp", "ssh"]],
+    ["kg.pay", ["card", "bank", "member", "crypto"]],
+    ["kg.docs", ["identity", "idcard", "passport", "license", "health"]],
+    ["kg.home", ["address", "wifi"]],
+    ["kg.other", ["note", "software", "custom"]]
+  ];
+  var DOC_KINDS = ["idcard", "passport", "license"];
   var regionNames = null;
   function countryName(code) {
     if (!code || !/^[A-Z]{2}$/.test(code)) return code || "";
@@ -1379,7 +1779,19 @@
       return regionNames.of(code) || code;
     } catch (e) { return code; }
   }
-  function kLabel(kind, key) { return t(KPRE[kind] + "." + key); }
+  function hasT(key) { return (STRINGS[LANG] || {})[key] !== undefined || STRINGS.en[key] !== undefined; }
+  // A field's name: its own string, else the shared document one
+  // (doc.first, doc.exp…), else the English export name.
+  function kLabel(kind, key) {
+    var k = KPRE[kind] + "." + key;
+    if (hasT(k)) return t(k);
+    if (hasT("doc." + key)) return t("doc." + key);
+    return PK.EN[k] || key;
+  }
+  function optLabel(kind, key, v) {
+    var k = KPRE[kind] + "." + key + "." + v;
+    return hasT(k) ? t(k) : (v || "—");
+  }
   function fmtDay(iso) {
     var d = PK.normDate(iso);
     if (!d) return iso || "";
@@ -1391,13 +1803,7 @@
     } catch (e) { return d; }
   }
   // "expired" | "soon" | "" for the list and the detail view.
-  function typedStatus(e) {
-    var kind = PK.kindOf(e), d = PK.dataOf(e), worst = "";
-    function take(s) { if (s === "expired" || (s === "soon" && worst !== "expired")) worst = s; }
-    if (kind === "card") take(PK.expStatus(d.exp));
-    if (kind === "identity") ["idexp", "passexp", "licexp"].forEach(function (k) { take(PK.dateStatus(d[k])); });
-    return worst;
-  }
+  function typedStatus(e) { return PK.status(e); }
   function statusChip(s) {
     var c = el("span", "pv-flag warnf pv-st", t("st." + s));
     c.setAttribute("data-st", s);
@@ -1430,22 +1836,46 @@
     var d = dialog(t("k.pick"));
     d.body.appendChild(el("p", "hint", t("k.pickText")));
     var list = el("div", "pv-menu pv-kinds");
-    PK.KINDS.forEach(function (k) {
-      var b = btn(null, "pv-menu-item pv-kind", function () {
-        d.close();
-        if (k === "login") openEditor(null);
-        else if (k === "otp") openEditor(null, null, null, "otp");
-        else openTypedEditor(null, k);
-      });
+    function item(k, titleText, subText, go) {
+      var b = btn(null, "pv-menu-item pv-kind", function () { d.close(); go(); });
       b.setAttribute("data-kind", k);
       var ic = el("span", "pv-badge" + (k !== "login" ? " pv-badge-" + k : ""), KIND_ICON[k] || "🔑");
       ic.setAttribute("aria-hidden", "true");
       b.appendChild(ic);
       var tx = el("span", "pv-item-text");
-      tx.appendChild(el("span", "pv-item-title", t("k." + k)));
-      tx.appendChild(el("span", "pv-item-sub", t("k." + k + "Hint")));
+      tx.appendChild(el("span", "pv-item-title", titleText));
+      tx.appendChild(el("span", "pv-item-sub", subText));
       b.appendChild(tx);
       list.appendChild(b);
+      return b;
+    }
+    // "Your types": each type name of your own entries, with the fields
+    // of its newest entry (PW-K2 templates; nothing extra is stored).
+    var tpls = {};
+    entries().forEach(function (e) {
+      if (PK.kindOf(e) !== "custom") return;
+      var name = (PK.dataOf(e).type || "").trim();
+      if (name && (!tpls[name] || e.m > tpls[name].m)) tpls[name] = e;
+    });
+    var tplNames = Object.keys(tpls).sort(function (a, b) { return a.localeCompare(b); });
+    var groups = KIND_GROUPS.slice();
+    if (tplNames.length) groups.push(["kg.yours", null]);
+    groups.forEach(function (g) {
+      list.appendChild(el("h3", "pv-kind-group", t(g[0])));
+      if (!g[1]) {
+        tplNames.forEach(function (name) {
+          item("custom", t("cu.new", { type: name }), t("cu.newHint", { type: name }), function () { openTypedEditor(null, "custom", tpls[name]); })
+            .setAttribute("data-tpl", name);
+        });
+        return;
+      }
+      g[1].forEach(function (k) {
+        item(k, t("k." + k), t("k." + k + "Hint"), function () {
+          if (k === "login") openEditor(null);
+          else if (k === "otp") openEditor(null, null, null, "otp");
+          else openTypedEditor(null, k);
+        });
+      });
     });
     d.body.appendChild(list);
     d.actions(t("d.cancel"));
@@ -1501,7 +1931,7 @@
       opts = opts || {};
       var spec = PK.specOf(kind).filter(function (x) { return x.k === key; })[0] || {};
       var value = opts.value != null ? opts.value : d[key];
-      var r = rowCopy(kLabel(kind, key), value, { secret: !!spec.h, mono: !!spec.h || opts.mono });
+      var r = rowCopy(kLabel(kind, key), value, { secret: !!spec.h, mono: !!spec.h || opts.mono, pre: opts.pre });
       if (opts.status) {
         var s2 = opts.status(d[key]);
         if (s2 === "expired" || s2 === "soon") r.querySelector(".pv-field-label").appendChild(statusChip(s2));
@@ -1545,6 +1975,7 @@
         if (d[p[1]]) row(p[1], { value: fmtDay(d[p[1]]), status: PK.dateStatus });
       });
       ["tax", "ssn", "ins"].forEach(function (k) { row(k); });
+      if (["idno", "pass", "lic", "iban"].some(function (k) { return d[k]; })) card.appendChild(splitBanner(e));
     } else if (kind === "address") {
       var lines = PK.addressLines(d, countryName);
       if (lines.length) {
@@ -1578,6 +2009,13 @@
       nb.appendChild(na);
       card.appendChild(nb);
     }
+    if (PK.K2.indexOf(kind) >= 0) renderK2(card, e, kind, d, row, sub);
+    var phs = PK.photosOf(e);
+    if (phs.length) {
+      var pr = el("div", "pv-row pv-seq");
+      pr.appendChild(btn(t("ph.show", { n: phs.length }), "act", function () { photoDialog(e); }));
+      card.appendChild(pr);
+    }
     PK.visibleFields(e).forEach(function (f) { card.appendChild(rowCopy(f.n || t("v.fields"), f.v, { secret: !!f.h, mono: !!f.h })); });
     if (e.notes && kind !== "note") {
       var n = el("div", "pv-field pv-notes");
@@ -1592,6 +2030,333 @@
     }
     card.appendChild(el("p", "hint", t("v.modified", { d: fmtDate(e.m) }) + " · " + t("v.created", { d: fmtDate(e.c) })));
     root.appendChild(card);
+  }
+
+
+  // ---------- 7b2. Encrypted photos (PW-K5) ----------
+  // Files under PmKinds.PHOTO_DIR on the orOS disk (window.parent.orosFS),
+  // each sealed with its own AES-256-GCM key kept only in the entry.
+  // Pictures are drawn again (max 2000 px, JPEG): no EXIF, no location.
+  // Decrypted pictures live as blob: URLs only while shown.
+  function photoFs() {
+    try {
+      var f = window.parent && window.parent !== window ? window.parent.orosFS : null;
+      return f && typeof f.writeBlob === "function" && typeof f.readBlob === "function" && typeof f.rm === "function" ? f : null;
+    } catch (e) { return null; }
+  }
+  function u8b64(u8) { var s = ""; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); }
+  function b64u8(b) { var s = atob(b), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  function hexId() {
+    var a = new Uint8Array(8); crypto.getRandomValues(a);
+    return Array.prototype.map.call(a, function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join("");
+  }
+  // a picture file → JPEG bytes without metadata
+  function photoJpeg(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || file.size > 40 * 1024 * 1024) { reject(new Error("big")); return; }
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, 2000 / Math.max(w, h || 1));
+        URL.revokeObjectURL(url);
+        if (!w || !h) { reject(new Error("img")); return; }
+        var cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+        var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+        cx.drawImage(img, 0, 0, cv.width, cv.height);
+        img.onerror = null; img.removeAttribute("src");
+        cv.toBlob(function (b) {
+          wipeCanvas(cv);
+          if (!b) { reject(new Error("img")); return; }
+          b.arrayBuffer().then(function (ab) { resolve(new Uint8Array(ab)); }, reject);
+        }, "image/jpeg", 0.88);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("img")); };
+      img.src = url;
+    });
+  }
+  function photoSeal(bytes) {
+    var id = hexId(), raw = new Uint8Array(32), iv = new Uint8Array(12);
+    crypto.getRandomValues(raw); crypto.getRandomValues(iv);
+    var key = u8b64(raw);
+    return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]).then(function (k) {
+      raw.fill(0);
+      return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: new TextEncoder().encode(id) }, k, bytes);
+    }).then(function (ct) {
+      bytes.fill(0);
+      return { id: id, field: PK.photoField(id, key, "image/jpeg"), blob: new Blob([PK.photoPack(iv, new Uint8Array(ct))], { type: "application/octet-stream" }) };
+    });
+  }
+  // → Promise<Blob> of the picture, or a rejection ("missing" when the
+  // file is not on this device yet, "bad" when it does not open)
+  function photoOpen(p) {
+    var fs = photoFs();
+    if (!fs) return Promise.reject(new Error("missing"));
+    return Promise.resolve().then(function () { return fs.readBlob(p.path); }).then(function (b) {
+      if (!b) throw new Error("missing");
+      return b.arrayBuffer();
+    }, function () { throw new Error("missing"); }).then(function (ab) {
+      var x = PK.photoUnpack(new Uint8Array(ab));
+      if (!x) throw new Error("bad");
+      var raw = b64u8(p.key);
+      return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]).then(function (k) {
+        raw.fill(0);
+        return crypto.subtle.decrypt({ name: "AES-GCM", iv: x.iv, additionalData: new TextEncoder().encode(p.id) }, k, x.ct);
+      });
+    }).then(function (pt) { return new Blob([pt], { type: p.type }); },
+      function (e) { throw new Error(e && e.message === "missing" ? "missing" : "bad"); });
+  }
+  // one picture: from the memory copy of a photo just added, else the file
+  function photoThumb(p, cache, urls, onRemove) {
+    var fig = el("figure", "pv-photo");
+    var box = el("div", "pv-photo-box", "…");
+    fig.appendChild(box);
+    (cache && cache[p.id] ? Promise.resolve(cache[p.id]) : photoOpen(p)).then(function (b) {
+      var u = URL.createObjectURL(b); urls.push(u);
+      var img = el("img"); img.alt = t("ph.alt"); img.src = u; img.decoding = "async";
+      clear(box); box.appendChild(img);
+    }, function (e) { box.textContent = t(e && e.message === "missing" ? "ph.missing" : "ph.bad"); box.classList.add("hint"); });
+    if (onRemove) fig.appendChild(btn(t("ph.remove"), "act small", function () { onRemove(fig); }));
+    return fig;
+  }
+  // the editor's part: → { fields(), write(), afterSave(), cancel() }
+  function photoEditor(card, e, onChange) {
+    var list = e ? PK.photosOf(e).map(function (p) {
+      return { p: p, field: e.fields.filter(function (f) { return f.n === PK.PHOTO_PRE + p.id; })[0] };
+    }) : [];
+    var added = [], removed = [], urls = [], cache = {};
+    card.appendChild(el("h3", "pv-sub", t("ph.title")));
+    card.appendChild(el("p", "hint", t("ph.hint")));
+    var grid = el("div", "pv-photos"); card.appendChild(grid);
+    var msg = el("p", "hint err"); msg.setAttribute("role", "alert"); msg.hidden = true; card.appendChild(msg);
+    var addBtn = btn("+ " + t("ph.add"), "act", function () {
+      if (list.length >= PK.PHOTO_MAX) return;
+      pickFile("image/*").then(function (f) {
+        if (!f) return;
+        msg.hidden = true; addBtn.disabled = true;
+        photoJpeg(f).then(function (bytes) {
+          var shown = new Blob([bytes], { type: "image/jpeg" });
+          return photoSeal(bytes).then(function (x) {
+            cache[x.id] = shown;
+            var it = { p: { id: x.id, path: PK.photoPath(x.id), type: "image/jpeg" }, field: x.field, blob: x.blob };
+            list.push(it); added.push(it); draw(); onChange();
+          });
+        }).catch(function () { msg.textContent = t("ph.readFail"); msg.hidden = false; }).then(function () { addBtn.disabled = false; });
+      });
+    });
+    var addRow = el("div", "pv-row"); addRow.appendChild(addBtn); card.appendChild(addRow);
+    function draw() {
+      urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = [];
+      clear(grid);
+      list.forEach(function (it) {
+        grid.appendChild(photoThumb(it.p, cache, urls, function () {
+          list.splice(list.indexOf(it), 1);
+          var i = added.indexOf(it);
+          if (i >= 0) added.splice(i, 1); else removed.push(it);
+          delete cache[it.p.id];
+          draw(); onChange();
+        }));
+      });
+      addBtn.hidden = list.length >= PK.PHOTO_MAX;
+    }
+    draw();
+    function wipe() { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; cache = {}; }
+    return {
+      fields: function () { return list.map(function (it) { return it.field; }).filter(Boolean); },
+      write: function () {
+        var fs = photoFs();
+        if (!added.length) return Promise.resolve();
+        if (!fs) return Promise.reject(new Error("fs"));
+        return added.reduce(function (pr, it) {
+          return pr.then(function () { return fs.writeBlob(it.p.path, it.blob); });
+        }, Promise.resolve());
+      },
+      afterSave: function () {
+        var fs = photoFs();
+        removed.forEach(function (it) { if (fs) Promise.resolve().then(function () { return fs.rm(it.p.path); }).catch(function () {}); });
+        added = []; removed = []; wipe();
+      },
+      cancel: function () { added = []; removed = []; wipe(); }
+    };
+  }
+  // the entry's photos, opened only on request; nothing kept on close
+  function photoDialog(e) {
+    var d = dialog(t("ph.title"));
+    var grid = el("div", "pv-photos pv-photos-big"); d.body.appendChild(grid);
+    var urls = [];
+    PK.photosOf(e).forEach(function (p) { grid.appendChild(photoThumb(p, null, urls, null)); });
+    d.onClose(function () { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; clear(grid); });
+    d.actions(t("d.close"));
+  }
+  // A deleted entry's files stay for now (Undo, other devices): the
+  // 30-day trash (round 2 item 11) clears files no entry names.
+
+  // ---------- 7c. The PW-K2 kinds ----------
+  function renderK2(card, e, kind, d, row, sub) {
+    if (kind === "custom" && d.type && sub.firstChild) sub.firstChild.textContent = d.type;
+    var acts = el("div", "pv-row pv-seq");
+    if (kind === "wifi" && d.ssid) acts.appendChild(btn(t("wf.qr"), "act primary", function () { wifiQrDialog(e, d); }));
+    if (kind === "member" && d.num) acts.appendChild(btn(t("mb.show"), "act primary", function () { memberDialog(e, d); }));
+    if (DOC_KINDS.indexOf(kind) >= 0 && (d.first || d.last)) {
+      acts.appendChild(plainCopy(t("v.copyName"), [d.first, d.last].filter(Boolean).join(" ")));
+    }
+    if (acts.firstChild) card.appendChild(acts);
+    if (kind !== "custom") PK.specOf(kind).forEach(function (s) {
+      if (!d[s.k]) return;
+      if (s.t === "date") row(s.k, { value: fmtDay(d[s.k]), status: /exp$/.test(s.k) ? PK.dateStatus : null });
+      else if (s.t === "country") row(s.k, { value: countryName(d[s.k]) });
+      else if (s.t === "opt") row(s.k, { value: optLabel(kind, s.k, d[s.k]) });
+      else if (s.t === "bool") row(s.k, { value: t("yes") });
+      else if (s.t === "multi") row(s.k, { mono: true, pre: true });
+      else row(s.k, { mono: ["num", "iban", "bic", "acct", "addr", "fp", "key"].indexOf(s.k) >= 0 });
+    });
+    if (PK.URL_KINDS.indexOf(kind) >= 0) {
+      e.urls.forEach(function (u) { card.appendChild(rowCopy(kLabel(kind, "urls"), u, { link: PC.safeUrl(u) })); });
+    }
+  }
+
+  // A QR code on a canvas (white quiet zone of 4 modules).
+  function qrCanvas(Q, text, label) {
+    var qr = Q.encode(text, { ecl: "M" });
+    var scale = Math.max(3, Math.floor(260 / (qr.size + 8)));
+    var canvas = el("canvas", "pv-qr-canvas");
+    canvas.width = canvas.height = (qr.size + 8) * scale;
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", label);
+    var cx = canvas.getContext("2d");
+    cx.fillStyle = "#fff"; cx.fillRect(0, 0, canvas.width, canvas.height);
+    cx.fillStyle = "#000";
+    for (var y = 0; y < qr.size; y++) for (var x = 0; x < qr.size; x++) {
+      if (qr.modules[y][x]) cx.fillRect((x + 4) * scale, (y + 4) * scale, scale, scale);
+    }
+    return canvas;
+  }
+  // A linear barcode (modules from PmKinds) with a quiet zone of 10.
+  function barCanvas(modules, label) {
+    var n = modules.length + 20, scale = Math.max(2, Math.min(4, Math.floor(320 / n)));
+    var canvas = el("canvas", "pv-bar-canvas");
+    canvas.width = n * scale; canvas.height = 110;
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", label);
+    var cx = canvas.getContext("2d");
+    cx.fillStyle = "#fff"; cx.fillRect(0, 0, canvas.width, canvas.height);
+    cx.fillStyle = "#000";
+    modules.forEach(function (m, i) { if (m) cx.fillRect((i + 10) * scale, 8, scale, canvas.height - 16); });
+    return canvas;
+  }
+  function wipeCanvas(c) {
+    if (!c) return;
+    var cx = c.getContext("2d"); if (cx) cx.clearRect(0, 0, c.width, c.height);
+    c.width = c.height = 0;
+  }
+  // Wi-Fi: the join QR only after a tap (it carries the password).
+  function wifiQrDialog(e, d) {
+    var name = d.ssid || e.title;
+    var dl = dialog(t("wf.qrTitle", { name: name }));
+    dl.body.appendChild(el("p", "warn", t("wf.qrWarn")));
+    var box = el("div", "pv-qr"); dl.body.appendChild(box);
+    var err = dl.error(), canvas = null;
+    dl.onClose(function () { wipeCanvas(canvas); clear(box); });
+    var go = dl.actions(t("qr.close"), t("qr.go"), function (done) {
+      loadQrEncoder().then(function (Q) {
+        if (!session) return done(true);
+        canvas = qrCanvas(Q, PK.wifiQr(d), t("wf.qrTitle", { name: name }));
+        clear(box); box.appendChild(canvas);
+        box.appendChild(el("p", "pv-big mono", d.ssid));
+        go.hidden = true;
+        done(false);
+      }).catch(function () { err(t("qr.fail")); done(false); });
+    });
+  }
+  // Membership card at the till: its code big, its number under it.
+  function memberDialog(e, d) {
+    var dl = dialog(e.title || t("k.member"));
+    var box = el("div", "pv-qr pv-member-code"); dl.body.appendChild(box);
+    var canvas = null;
+    dl.onClose(function () { wipeCanvas(canvas); clear(box); });
+    function after() {
+      box.appendChild(el("p", "pv-big mono", d.num));
+      dl.body.appendChild(el("p", "hint", t("mb.bright")));
+    }
+    if (d.code === "qr") {
+      loadQrEncoder().then(function (Q) {
+        canvas = qrCanvas(Q, d.num, e.title || t("k.member")); box.appendChild(canvas); after();
+      }).catch(function () { box.appendChild(el("p", "hint err", t("qr.fail"))); after(); });
+    } else {
+      var bc = PK.memberCode(d);
+      if (bc) { canvas = barCanvas(bc.modules, e.title || t("k.member")); box.appendChild(canvas); }
+      else box.appendChild(el("p", "hint err", t("mb.noCode")));
+      after();
+    }
+    dl.actions(t("d.close"));
+  }
+  // An identity's ID card, passport, licence and IBAN → their own
+  // entries (one save, Undo).
+  function splitBanner(e) {
+    var box = el("div", "hint pv-convert");
+    box.appendChild(el("p", "", t("id.splitText")));
+    box.appendChild(btn(t("id.split"), "act small", function () {
+      var keep = JSON.parse(JSON.stringify(e));
+      var r = PK.splitIdentity(e, { idcard: t("k.idcard"), passport: t("k.passport"), license: t("k.license"), bank: t("k.bank") },
+                               function () { return PC.newId(); }, Date.now());
+      if (!r) return;
+      save(function (s) {
+        s = PC.upsert(s, r.person);
+        r.docs.forEach(function (x) { s = PC.upsert(s, x); });
+        return s;
+      }).then(function () {
+        renderOpen();
+        if (app()) app().undoToast(t("id.splitDone", { n: r.docs.length }), t("v.undo"), function () {
+          var t2 = Date.now();
+          save(function (s) {
+            keep.m = Math.max(t2, r.person.m + 1);
+            s = PC.upsert(s, keep);
+            r.docs.forEach(function (x) { s = PC.remove(s, x.id, t2); });
+            return s;
+          });
+        });
+      }, noop);
+    }));
+    return box;
+  }
+  // A new Ed25519 key in OpenSSH form (WebCrypto) → { priv, pub, fp }.
+  function makeSshKey(comment) {
+    var c = window.crypto && window.crypto.subtle, pub, seed;
+    if (!c) return Promise.reject(new Error("no-crypto"));
+    return c.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]).then(function (kp) {
+      return Promise.all([c.exportKey("raw", kp.publicKey), c.exportKey("pkcs8", kp.privateKey)]);
+    }).then(function (r) {
+      pub = new Uint8Array(r[0]);
+      var p8 = new Uint8Array(r[1]);
+      seed = p8.slice(p8.length - 32);
+      p8.fill(0);
+      var chk = new Uint32Array(1); window.crypto.getRandomValues(chk);
+      var k = PK.sshEd25519(pub, seed, comment, chk[0]);
+      seed.fill(0);
+      if (!k) throw new Error("ssh");
+      return c.digest("SHA-256", k.blob).then(function (h) {
+        return { priv: k.priv, pub: k.pub, fp: PK.sshFingerprint(new Uint8Array(h)) };
+      });
+    });
+  }
+  function sshFp(pubLine) {
+    var blob = PK.sshBlob(pubLine);
+    if (!blob || !(window.crypto && window.crypto.subtle)) return Promise.resolve("");
+    return window.crypto.subtle.digest("SHA-256", blob).then(function (h) { return PK.sshFingerprint(new Uint8Array(h)); }, function () { return ""; });
+  }
+  // A text area that hides its text until Show (recovery phrases, keys).
+  function showableArea(ta) {
+    var row = el("div", "pw-row pv-area-row");
+    ta.classList.add("pv-masked");
+    row.appendChild(ta);
+    var b = btn(t("show"), "act small", function () {
+      var on = ta.classList.contains("pv-masked");
+      ta.classList.toggle("pv-masked", !on);
+      b.textContent = t(on ? "hide" : "show");
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    b.setAttribute("aria-pressed", "false");
+    row.appendChild(b);
+    return row;
   }
 
   // One custom field row (name, value, hidden), shared by both editors.
@@ -1626,21 +2391,103 @@
     return sel;
   }
 
-  function openTypedEditor(e, kind) {
+  // tpl (new "custom" entries only): an entry of the same own type
+  // whose type name and field names (not values) the new one takes.
+  function openTypedEditor(e, kind, tpl) {
     clearInterval(totpTimer); totpTimer = null;
     view.mode = "edit";
     clear(root);
     var isNew = !e;
-    var d = e ? PK.dataOf(e) : {};
+    var d = e ? PK.dataOf(e) : tpl ? { type: PK.dataOf(tpl).type || "" } : {};
     var card = el("div", "card pv-edit pv-typed");
     card.setAttribute("data-kind", kind);
     card.appendChild(el("h2", "pv-h", t(isNew ? "e.newKind" : "e.editKind", { kind: t("k." + kind) })));
     var title = textInput("pv-e-title"); title.value = e ? e.title : ""; title.maxLength = PC.LIM.title;
     card.appendChild(labelled(t("e.title"), title));
     var inputs = {};
+    if (kind === "wifi") {
+      var scanRow = el("div", "pv-row");
+      scanRow.appendChild(btn(t("wf.scan"), "act", function () {
+        scanDialog(function (text) {
+          var w = PK.parseWifiQr(text);
+          if (!w) return;
+          inputs.ssid.value = w.ssid; inputs.pw.value = w.pw; inputs.sec.value = w.sec; inputs.hidden.checked = !!w.hidden;
+          if (!title.value) title.value = w.ssid;
+          dirty = true;
+        }, function (text) { return PK.parseWifiQr(text) ? "" : t("wf.notWifi"); }, t("wf.scan"), t("wf.read"));
+      }));
+      card.appendChild(scanRow);
+    }
+    if (kind === "passport" || kind === "idcard") {
+      // PW-K3: the machine-readable lines read on this device
+      var mrzRow = el("div", "pv-row");
+      mrzRow.appendChild(btn(t("mrz.scan"), "act", function () {
+        mrzDialog(function (r) {
+          Object.keys(r.data).forEach(function (k) {
+            var i = inputs[k];
+            if (!i) return;
+            i.value = r.data[k];
+          });
+          if (!title.value) title.value = t("k." + kind) + (r.data.first ? " · " + r.data.first : "");
+          dirty = true;
+          var c = r.checked;
+          toast(t(c.num && c.birth && c.exp ? "mrz.found" : "mrz.partial"));
+        });
+      }));
+      card.appendChild(mrzRow);
+    }
+    if (kind === "card" && phone() && phone().nfc && phone().nfc() && phone().nfc() !== "none") {
+      // PW-K6: the number and expiry read from the card's chip in the
+      // Android app (never the CVV: it is not on the chip)
+      var nfcRow = el("div", "pv-row");
+      nfcRow.appendChild(btn(t("nf.read"), "act", function () {
+        var p = phone();
+        if (!p || !p.nfcRead) { toast(t("nf.unavailable")); return; }
+        p.nfcRead().then(function (c) {
+          inputs.num.value = c.num;
+          if (c.exp) inputs.exp.value = c.exp;
+          if (c.name && !inputs.holder.value) inputs.holder.value = c.name;
+          if (!title.value) title.value = PK.BRAND_NAME[PK.brand(c.num)] || t("k.card");
+          dirty = true;
+          toast(t("nf.done"));
+          ["num", "exp"].forEach(function (k) { inputs[k].dispatchEvent(new Event("input")); });
+        }, function (err) {
+          var code = String(err && err.message || "").replace(/^nfc-/, "");
+          if (code === "cancel") return;
+          toast(t(code === "off" ? "nf.off" : code === "timeout" ? "nf.timeout" : code === "unavailable" ? "nf.unavailable" : "nf.unread"));
+        });
+      }));
+      card.appendChild(nfcRow);
+    }
+    if (kind === "ssh") {
+      var genRow = el("div", "pv-row"), genMsg = el("p", "hint"); genMsg.hidden = true;
+      genRow.appendChild(btn(t("sh.gen"), "act", function () {
+        (inputs.priv.value.trim() ? confirmDialog(t("sh.gen"), t("sh.replace"), t("d.ok")) : Promise.resolve(true)).then(function (y) {
+          if (!y) return;
+          makeSshKey(title.value).then(function (k) {
+            inputs.priv.value = k.priv; inputs.pub.value = k.pub; inputs.fp.value = k.fp;
+            genMsg.className = "hint"; genMsg.textContent = t("sh.genDone"); genMsg.hidden = false; dirty = true;
+          }, function () { genMsg.className = "hint err"; genMsg.textContent = t("sh.genFail"); genMsg.hidden = false; });
+        });
+      }));
+      card.appendChild(genRow); card.appendChild(genMsg);
+    }
     PK.specOf(kind).forEach(function (s) {
       var i, wrap;
       if (s.t === "country") { i = countrySelect(d[s.k] || (isNew && LANG === "el" ? "GR" : "")); wrap = i; }
+      else if (s.t === "opt") {
+        i = el("select", "pv-opt");
+        var opts = s.k === "sec" ? s.o : [""].concat(s.o);
+        opts.forEach(function (v) { var o = el("option", "", optLabel(kind, s.k, v)); o.value = v; i.appendChild(o); });
+        wrap = i;
+      } else if (s.t === "bool") {
+        i = el("input"); i.type = "checkbox"; i.checked = !!d[s.k];
+        wrap = el("label", "pv-check"); wrap.appendChild(i); wrap.appendChild(el("span", "", kLabel(kind, s.k)));
+      } else if (s.t === "multi") {
+        i = el("textarea", "pv-ta mono"); i.rows = 4; i.spellcheck = false;
+        i.setAttribute("autocapitalize", "off"); i.setAttribute("autocomplete", "off");
+        wrap = s.h ? showableArea(i) : i;
+      }
       else if (s.h) { i = secretInput(); wrap = showable(i); }
       else {
         i = textInput();
@@ -1655,8 +2502,10 @@
       var v = d[s.k] || "";
       if (s.t === "exp" && v) v = PK.expShort(v);
       if (s.t === "date") v = PK.normDate(v) || "";
-      if (s.t !== "country") i.value = v;
+      if (s.t === "opt") v = v || (s.k === "sec" ? "WPA" : "");
+      if (s.t !== "country" && s.t !== "bool") i.value = v;
       inputs[s.k] = i;
+      if (s.t === "bool") { card.appendChild(wrap); return; }
       var lab = labelled(kLabel(kind, s.k), wrap);
       card.appendChild(lab);
       if (s.t === "date" && d[s.k] && !PK.normDate(d[s.k])) {
@@ -1687,16 +2536,25 @@
       };
       inputs.exp.addEventListener("change", checkExp);
     }
+    if (kind === "ssh") {
+      // the fingerprint of a pasted public key
+      inputs.pub.addEventListener("change", function () {
+        var was = inputs.pub.value;
+        sshFp(was).then(function (fp) { if (fp && inputs.pub.value === was) inputs.fp.value = fp; });
+      });
+    }
     var urls = null;
-    if (kind === "card") {
+    if (PK.URL_KINDS.indexOf(kind) >= 0) {
       urls = el("textarea", "pv-ta"); urls.id = "pv-e-urls"; urls.rows = 1; urls.value = e ? e.urls.join("\n") : "";
       urls.spellcheck = false; urls.setAttribute("autocapitalize", "off");
-      card.appendChild(labelled(t("cc.urls"), urls));
+      card.appendChild(labelled(kind === "card" ? t("cc.urls") : kLabel(kind, "urls"), urls));
     }
     var notes = el("textarea", "pv-ta" + (kind === "note" ? " mono" : "")); notes.id = "pv-e-notes";
     notes.rows = kind === "note" ? 8 : 3; notes.value = e ? e.notes : ""; notes.maxLength = PC.LIM.notes;
     if (kind === "note") { notes.spellcheck = false; notes.setAttribute("autocapitalize", "off"); }
     card.appendChild(labelled(t(kind === "note" ? "note.text" : "e.notes"), notes));
+    // PW-K5: encrypted photos (front, back…), files on the orOS disk
+    var ph = PK.PHOTO_KINDS.indexOf(kind) >= 0 && photoFs() ? photoEditor(card, e, function () { dirty = true; }) : null;
     var tags = textInput("pv-e-tags"); tags.value = e ? e.tags.join(", ") : "";
     var dl = el("datalist"); dl.id = "pv-taglist";
     PC.allTags(entries()).forEach(function (x) { var o = el("option"); o.value = x; dl.appendChild(o); });
@@ -1709,8 +2567,9 @@
     var dirty = false;
     function addField(f) { fl.appendChild(fieldRow(f, function () { dirty = true; })); }
     // reserved values of another type (a newer orOS) stay as they are
-    var kept = e ? PK.userFields(e).filter(function (f) { return PK.isReserved(f.n); }) : [];
-    (e ? PK.visibleFields(e) : []).forEach(addField);
+    var kept = e ? PK.userFields(e).filter(function (f) { return PK.isReserved(f.n) && !(ph && PK.isPhotoField(f.n)); }) : [];
+    (e ? PK.visibleFields(e) : tpl ? PK.visibleFields(tpl).map(function (f) { return { n: f.n, v: "", h: f.h }; }) : []).forEach(addField);
+    if (isNew && !tpl && kind === "custom") addField(null);
     card.appendChild(btn("+ " + t("e.addField"), "link-btn", function () { addField(null); dirty = true; }));
     var favL = el("label", "pv-check");
     var fav = el("input"); fav.type = "checkbox"; fav.checked = !!(e && e.fav);
@@ -1730,18 +2589,28 @@
         expMsg.hidden = false; expMsg.textContent = t("cc.badExp"); inputs.exp.focus(); return;
       }
       var now = Date.now(), data = {};
-      Object.keys(inputs).forEach(function (k) { data[k] = inputs[k].value; });
+      Object.keys(inputs).forEach(function (k) {
+        data[k] = inputs[k].type === "checkbox" ? (inputs[k].checked ? "1" : "") : inputs[k].value;
+      });
+      if (!title.value.trim() && PK.K2.indexOf(kind) >= 0) {
+        // an untitled entry is named after its network, own type or kind
+        title.value = (kind === "wifi" && data.ssid) || (kind === "custom" && data.type) || t("k." + kind);
+      }
       var next = {
         id: e ? e.id : PC.newId(), c: e ? e.c : now, m: Math.max(now, e ? e.m + 1 : 0),
         title: title.value, user: "", pw: "", totp: "", hist: [], notes: notes.value,
         urls: urls ? urls.value.split(/\r?\n/) : [], tags: tags.value.split(","), fav: fav.checked ? 1 : 0, fields: []
       };
       if (e && e.x) next.x = e.x;
-      var own = kept.concat(Array.prototype.map.call(fl.children, function (r) { return r.read(); }));
+      var own = kept.concat(ph ? ph.fields() : []).concat(Array.prototype.map.call(fl.children, function (r) { return r.read(); }));
       var n = PC.normEntry(PK.withData(next, kind, data, own));
-      if (!n || !PK.hasContent(n)) { err.textContent = t("e.empty"); err.hidden = false; return; }
+      if (!n || (!PK.hasContent(n) && !(ph && ph.fields().length))) { err.textContent = t("e.empty"); err.hidden = false; return; }
       saveBtn.disabled = true;
-      save(function (s) { return PC.upsert(s, n); }).then(function () {
+      // the new photo files first: an entry never names a file that is not there
+      (ph ? ph.write() : Promise.resolve()).then(function () {
+        return save(function (s) { return PC.upsert(s, n); });
+      }, function (x) { err.textContent = t("ph.writeFail"); err.hidden = false; throw x; }).then(function () {
+        if (ph) ph.afterSave();
         toast(t("e.saved"));
         view.mode = "view"; view.id = n.id;
         clearForm(); renderOpen();
@@ -1755,6 +2624,7 @@
       Array.prototype.forEach.call(card.querySelectorAll("input, textarea"), function (i) { i.value = ""; });
     }
     function leave() {
+      if (ph) ph.cancel();
       clearForm();
       view.mode = e ? "view" : "list"; view.id = e ? e.id : null;
       renderOpen();
@@ -2117,8 +2987,125 @@
   }
   // check(text) → "" when the text is wanted, else the message to show
   // (default: an otpauth://totp/ link for the editor).
-  function scanDialog(onText, check) {
-    var d = dialog(t("scan.title"));
+  // ---------- PW-K3: read a passport's or ID card's MRZ on the device ----------
+  // The picture goes to ../ocrkit.js (Tesseract, vendor/tesseract/, the
+  // engine Files and Scanner & PDF download once with the person's yes)
+  // and never leaves the device; it is not kept: the canvas is emptied
+  // and the engine let go after the reading.
+  var ocrP = null;
+  function loadOcr() {
+    if (window.OrosOcr) return Promise.resolve(window.OrosOcr);
+    if (ocrP) return ocrP;
+    ocrP = new Promise(function (resolve, reject) {
+      var sc = document.createElement("script");
+      sc.src = "../ocrkit.js";
+      sc.onload = function () { if (window.OrosOcr && window.OrosOcr.read) resolve(window.OrosOcr); else reject(new Error("ocr")); };
+      sc.onerror = function () { ocrP = null; sc.remove(); reject(new Error("ocr")); };
+      document.head.appendChild(sc);
+    });
+    return ocrP;
+  }
+  function mrzDialog(onData) {
+    var d = dialog(t("mrz.title"));
+    d.body.appendChild(el("p", "hint", t("mrz.hint")));
+    var ask = el("div", "pv-mrz-ask"); ask.hidden = true; d.body.appendChild(ask);
+    var v = el("video", "pv-cam"); v.muted = true; v.setAttribute("playsinline", ""); v.hidden = true;
+    d.body.appendChild(v);
+    var msg = el("p", "hint"); msg.setAttribute("aria-live", "polite"); d.body.appendChild(msg);
+    var row = el("div", "pv-row"); d.body.appendChild(row);
+    var stream = null, live = false, job = null, K = null, closed = false;
+    function stop() {
+      live = false;
+      if (stream) stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) {} });
+      stream = null; try { v.srcObject = null; } catch (e) {}
+      v.hidden = true; cam.textContent = t("scan.camera"); snapBtn.hidden = true;
+    }
+    function busy(on) { cam.disabled = file.disabled = snapBtn.disabled = on; }
+    // a picture (video frame or chosen file) → canvas → text → fields
+    function readFrom(src, w, h) {
+      if (!w || !h) { msg.textContent = t("mrz.none"); return; }
+      var k = Math.min(1, 3000 / Math.max(w, h)), cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+      cv.getContext("2d").drawImage(src, 0, 0, cv.width, cv.height);
+      job = { stop: false }; busy(true);
+      msg.textContent = t("mrz.reading", { p: 0 });
+      function step(p) { if (!closed) msg.textContent = t("mrz.reading", { p: Math.round(p) }); }
+      var got = null;
+      K.read(cv, { raw: true, job: job, onStep: step }).then(function (r) {
+        got = PK.parseMrz((r.raw || "") + "\n" + (r.text || ""));
+        if (got || closed) return;
+        // only the bottom of the picture, larger: the lines are small on a whole page
+        var b = document.createElement("canvas"), y = Math.round(cv.height * 0.55);
+        b.width = cv.width; b.height = cv.height - y;
+        b.getContext("2d").drawImage(cv, 0, y, cv.width, b.height, 0, 0, b.width, b.height);
+        return K.read(b, { raw: true, job: job, onStep: step }).then(function (r2) {
+          got = PK.parseMrz((r2.raw || "") + "\n" + (r2.text || ""));
+          b.width = b.height = 0;
+        });
+      }).then(function () {
+        wipe(); busy(false);
+        if (closed) return;
+        if (!got) { msg.textContent = t("mrz.none"); return; }
+        d.close();
+        onData(got);
+      }, function (e) {
+        wipe(); busy(false);
+        if (closed || (e && e.code === "stop")) return;
+        msg.textContent = t(e && e.code === "offline" ? "mrz.offline" : "mrz.fail");
+      });
+      function wipe() { cv.width = cv.height = 0; job = null; }
+    }
+    var cam = btn(t("scan.camera"), "act", function () {
+      if (live) { stop(); return; }
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { msg.textContent = t("scan.denied"); return; }
+      live = true; cam.textContent = t("scan.stop"); picking = true;
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }).then(function (st) {
+        picking = false;
+        if (!live) { st.getTracks().forEach(function (tr) { tr.stop(); }); return; }
+        stream = st; v.srcObject = st; v.hidden = false;
+        return v.play().then(function () { msg.textContent = t("mrz.aim"); snapBtn.hidden = false; });
+      }).catch(function () { picking = false; stop(); msg.textContent = t("scan.denied"); });
+    });
+    var snapBtn = btn(t("mrz.snap"), "act primary", function () {
+      if (!live || v.readyState < 2) return;
+      var w = v.videoWidth, h = v.videoHeight, cv = document.createElement("canvas");
+      cv.width = w; cv.height = h; cv.getContext("2d").drawImage(v, 0, 0, w, h);
+      stop();
+      readFrom(cv, w, h);
+      cv.width = cv.height = 0;
+    });
+    snapBtn.hidden = true;
+    var file = btn(t("scan.file"), "act", function () {
+      stop();
+      pickFile("image/*").then(function (f) {
+        if (!f) return;
+        var url = URL.createObjectURL(f), img = new Image();
+        img.onload = function () { URL.revokeObjectURL(url); readFrom(img, img.naturalWidth, img.naturalHeight); img.src = ""; };
+        img.onerror = function () { URL.revokeObjectURL(url); msg.textContent = t("mrz.none"); };
+        img.src = url;
+      });
+    });
+    row.appendChild(cam); row.appendChild(snapBtn); row.appendChild(file);
+    function ready() { ask.hidden = true; row.hidden = false; }
+    // the engine: the device's one yes first (shared with Files and Scanner & PDF)
+    row.hidden = true;
+    loadOcr().then(function (k) {
+      K = k;
+      if (K.allowed()) { ready(); return; }
+      ask.hidden = false;
+      ask.appendChild(el("p", "", t("mrz.ask")));
+      ask.appendChild(btn(t("mrz.yes"), "act primary", function () { K.allow(); ready(); }));
+    }, function () { msg.textContent = t("mrz.fail"); });
+    d.onClose(function () {
+      closed = true; stop();
+      if (job) job.stop = true;
+      if (K && K.release) try { K.release(); } catch (e) {}
+    });
+    d.actions(t("d.close"));
+  }
+
+  function scanDialog(onText, check, titleText, foundText) {
+    var d = dialog(titleText || t("scan.title"));
     var v = el("video", "pv-cam"); v.muted = true; v.setAttribute("playsinline", ""); v.hidden = true;
     d.body.appendChild(v);
     var msg = el("p", "hint"); msg.setAttribute("aria-live", "polite"); d.body.appendChild(msg);
@@ -2135,7 +3122,7 @@
       if (bad) { msg.textContent = bad; return false; }
       stop();
       onText(text);
-      toast(t("scan.found"));
+      toast(foundText || t("scan.found"));
       d.close();
       return true;
     }
@@ -2185,7 +3172,8 @@
     var d = dialog(t("open.menu"));
     var list = el("div", "pv-menu");
     list.setAttribute("role", "menu");
-    [["m.import", importDialog], ["m.export", exportDialog], ["m.changePw", changePwDialog],
+    [["m.check", checkDialog], ["m.trash", trashDialog],
+     ["m.import", importDialog], ["m.export", exportDialog], ["m.changePw", changePwDialog],
      ["m.newRk", newRkDialog], ["m.settings", settingsDialog], ["m.delete", deleteVaultDialog],
      ["m.lock", function () { lock(false); toast(t("locked")); }]].concat(phone() ? [["m.autofill", autofillDialog]] : []).concat(bio() ? [["m.bio", bioDialog]] : []).forEach(function (it) {
       var b = btn(t(it[0]), "pv-menu-item" + (it[0] === "m.delete" ? " danger" : ""), function () { d.close(); it[1](); });
@@ -2580,9 +3568,282 @@
     hl.appendChild(hc); hl.appendChild(el("span", "", t("set.hide")));
     d.body.appendChild(hl);
     d.body.appendChild(el("p", "hint", t("set.clip")));
+    // PW-K4: expiry dates for Calendar and Today, this device only
+    var dl = el("label", "pv-check"), dc = el("input"); dc.type = "checkbox"; dc.checked = dueOn(); dc.id = "pv-set-due";
+    dl.appendChild(dc); dl.appendChild(el("span", "", t("set.due")));
+    d.body.appendChild(dl);
+    d.body.appendChild(el("p", "hint", t("set.dueHint")));
+    dc.addEventListener("change", function () { dueSet(dc.checked); if (dc.checked) toast(t("set.dueOn")); });
+    // PW-K8: the breach check, this device only
+    var bl = el("label", "pv-check"), bc = el("input"); bc.type = "checkbox"; bc.checked = hibpOn(); bc.id = "pv-set-hibp";
+    bl.appendChild(bc); bl.appendChild(el("span", "", t("set.hibp")));
+    d.body.appendChild(bl);
+    d.body.appendChild(el("p", "hint", t("set.hibpHint")));
+    bc.addEventListener("change", function () { hibpSet(bc.checked); });
     sel.addEventListener("change", function () { if (app()) app().setLockPrefs(parseInt(sel.value, 10), hc.checked ? 1 : 0); });
     hc.addEventListener("change", function () { if (app()) app().setLockPrefs(parseInt(sel.value, 10), hc.checked ? 1 : 0); });
     d.actions(t("d.close"));
+  }
+
+  // ---------- 9a. Expiry reminders in Calendar and Today (PW-K4) ----------
+  // Off by default. On (this device only): while the vault is open,
+  // after unlock, every change and every sync, pmdue.js writes the
+  // device-local oros-passwords-due (entry id, kind, expiry date; never
+  // a title or a number; never a sync slice). Off removes it. The key
+  // being there is the setting.
+  var DUE_KEY = "oros-passwords-due", dueTimer = null, dueLibP = null;
+  function dueOn() { try { return localStorage.getItem(DUE_KEY) !== null; } catch (e) { return false; } }
+  function loadDue() {
+    if (window.OrosPassDue) return Promise.resolve(window.OrosPassDue);
+    if (dueLibP) return dueLibP;
+    dueLibP = new Promise(function (resolve, reject) {
+      var sc = document.createElement("script");
+      sc.src = "pmdue.js";
+      sc.onload = function () { if (window.OrosPassDue) resolve(window.OrosPassDue); else reject(new Error("due")); };
+      sc.onerror = function () { dueLibP = null; sc.remove(); reject(new Error("due")); };
+      document.head.appendChild(sc);
+    });
+    return dueLibP;
+  }
+  function dueWrite() {
+    if (!session || !snap) return Promise.resolve();
+    var list = entries();
+    return loadDue().then(function (D) {
+      if (!session) return;
+      try { localStorage.setItem(DUE_KEY, JSON.stringify(D.rowsOf(list, PK, Date.now()))); } catch (e) {}
+    }, function () {});
+  }
+  function dueSoon() {
+    if (!dueOn()) return;
+    clearTimeout(dueTimer);
+    dueTimer = setTimeout(dueWrite, 1000);
+  }
+  function dueSet(on) {
+    clearTimeout(dueTimer);
+    if (!on) { try { localStorage.removeItem(DUE_KEY); } catch (e) {} return; }
+    try { if (!dueOn()) localStorage.setItem(DUE_KEY, JSON.stringify({ v: 1, at: Date.now(), rows: [] })); } catch (e) {}
+    dueWrite();
+  }
+
+  // ---------- 9a2. Trash (PW-K7) ----------
+  // A deleted entry waits 30 days in the trash (pmcore moveToTrash: it
+  // syncs like an edit), then becomes a tomb. The sweep runs only after a
+  // settle (the vault merged with the cloud). Its photos' files go with it;
+  // photo files no entry names and that have been on this device for 30
+  // days go too (a file that arrived before its entry stays).
+  var sweptPhotos = false;
+  function trashSweep() {
+    if (!session || !snap) return;
+    var due = PC.trashDue(snap);
+    var files = [];
+    snap.e.forEach(function (e) { if (due.indexOf(e.id) >= 0) PK.photosOf(e).forEach(function (p) { files.push(p.path); }); });
+    var p = due.length ? save(function (s) { due.forEach(function (id) { s = PC.remove(s, id); }); return s; }) : Promise.resolve();
+    p.then(function () {
+      var fs = photoFs();
+      if (!fs) return;
+      files.forEach(function (f) { Promise.resolve().then(function () { return fs.rm(f); }).catch(noop); });
+      if (!sweptPhotos) { sweptPhotos = true; photoGc(fs); }
+    }, noop);
+  }
+  function photoGc(fs) {
+    if (!snap || typeof fs.ls !== "function" || typeof fs.stat !== "function") return;
+    var named = {};
+    snap.e.forEach(function (e) { PK.photosOf(e).forEach(function (p) { named[p.id] = 1; }); });
+    var limit = Date.now() - PC.TRASH_DAYS * 86400000;
+    Promise.resolve().then(function () { return fs.ls(PK.PHOTO_DIR); }).then(function (list) {
+      (list || []).forEach(function (it) {
+        var m = /^([0-9a-f]{16})\.enc$/.exec(it && !it.dir ? it.name : "");
+        if (!m || named[m[1]]) return;
+        var path = PK.PHOTO_DIR + "/" + it.name;
+        fs.stat(path).then(function (st) {
+          if (st && st.mtime && st.mtime < limit && snap && !snap.e.some(function (e) {
+            return PK.photosOf(e).some(function (p) { return p.id === m[1]; });
+          })) return fs.rm(path);
+        }).catch(noop);
+      });
+    }).catch(noop);
+  }
+  function trashDialog() {
+    var d = dialog(t("tr.title"));
+    function draw() {
+      clear(d.body);
+      var list = snap ? PC.trashed(snap.e) : [];
+      d.body.appendChild(el("p", "hint", t("tr.hint", { n: PC.TRASH_DAYS })));
+      if (!list.length) { d.body.appendChild(el("p", "pv-empty hint", t("tr.empty"))); return; }
+      var ul = el("ul", "pv-list pv-trash");
+      list.forEach(function (e) {
+        var li = el("li", "pv-trash-item"), kind = PK.kindOf(e);
+        var txt = el("div", "pv-item-text");
+        txt.appendChild(el("span", "pv-item-title", (KIND_ICON[kind] ? KIND_ICON[kind] + " " : "") + (e.title || PC.hostOf(e) || t("v.untitled"))));
+        txt.appendChild(el("span", "pv-item-sub", t("tr.when", { d: fmtDate(PC.trashedAt(e)), g: fmtDate(PC.trashedAt(e) + PC.TRASH_DAYS * 86400000) })));
+        li.appendChild(txt);
+        var acts = el("div", "pv-row");
+        acts.appendChild(btn(t("tr.restore"), "act", function () {
+          save(function (s) { return PC.restore(s, e.id); }).then(function () { toast(t("tr.restored")); draw(); }, noop);
+        }));
+        acts.appendChild(btn(t("tr.now"), "act danger", function () {
+          confirmDialog(t("tr.now"), t("tr.nowConfirm", { t: e.title || t("v.untitled") }), t("d.delete")).then(function (yes) {
+            if (yes) forget([e]).then(draw, noop);
+          });
+        }));
+        li.appendChild(acts);
+        ul.appendChild(li);
+      });
+      d.body.appendChild(ul);
+      var all = btn(t("tr.emptyAll"), "act danger", function () {
+        confirmDialog(t("tr.emptyAll"), t("tr.emptyConfirm", { n: list.length }), t("d.delete")).then(function (yes) {
+          if (yes) forget(list).then(draw, noop);
+        });
+      });
+      d.body.appendChild(all);
+    }
+    // for good: tombs on every device, the photos' files too
+    function forget(list) {
+      var files = [];
+      list.forEach(function (e) { PK.photosOf(e).forEach(function (p) { files.push(p.path); }); });
+      return save(function (s) { list.forEach(function (e) { s = PC.remove(s, e.id); }); return s; }).then(function () {
+        var fs = photoFs();
+        if (fs) files.forEach(function (f) { Promise.resolve().then(function () { return fs.rm(f); }).catch(noop); });
+        toast(t("tr.gone"));
+      });
+    }
+    draw();
+    d.actions(t("d.close"));
+  }
+
+  // ---------- 9a3. Breach check (PW-K8) ----------
+  // Off by default, this device only (the key being there is the setting).
+  // Have I Been Pwned's range API with k-anonymity: only the first 5 hex
+  // characters of a password's SHA-1 leave the device, with padding; the
+  // match happens here. Results live in memory until Lock.
+  var HIBP_KEY = "oros-passwords-hibp", HIBP_URL = "https://api.pwnedpasswords.com/range/";
+  var pwned = {}, pwnRange = {};
+  function hibpOn() { try { return localStorage.getItem(HIBP_KEY) === "1"; } catch (e) { return false; } }
+  function hibpSet(on) {
+    try { if (on) localStorage.setItem(HIBP_KEY, "1"); else localStorage.removeItem(HIBP_KEY); } catch (e) {}
+    if (!on) { pwned = {}; pwnRange = {}; }
+  }
+  function sha1Hex(text) {
+    return crypto.subtle.digest("SHA-1", new TextEncoder().encode(text)).then(function (b) {
+      return Array.prototype.map.call(new Uint8Array(b), function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join("").toUpperCase();
+    });
+  }
+  function hibpRange(prefix) {
+    if (pwnRange[prefix]) return pwnRange[prefix];
+    var ctl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 15000) : null;
+    var p = fetch(HIBP_URL + prefix, { headers: { "Add-Padding": "true" }, credentials: "omit", referrerPolicy: "no-referrer",
+                                        cache: "no-store", signal: ctl ? ctl.signal : undefined }).then(function (r) {
+      if (!r.ok) throw new Error("hibp");
+      return r.text();
+    }).then(function (txt) {
+      clearTimeout(timer);
+      var map = {};
+      String(txt).split(/\r?\n/).forEach(function (l) {
+        var m = /^([0-9A-F]{35}):(\d+)$/.exec(l.trim());
+        if (m && +m[2] > 0) map[m[1]] = +m[2];
+      });
+      return map;
+    }, function (e) { clearTimeout(timer); delete pwnRange[prefix]; throw e; });
+    pwnRange[prefix] = p;
+    return p;
+  }
+  // → Promise<number of times seen in breaches> (0 = not found)
+  function pwnCount(pw) {
+    return sha1Hex(pw).then(function (h) {
+      return hibpRange(h.slice(0, 5)).then(function (map) { return map[h.slice(5)] || 0; });
+    });
+  }
+  // Every login password once (3 at a time) → pwned[pw] = count
+  function pwnCheckAll(list, onStep) {
+    var pws = [];
+    list.forEach(function (e) { if (e.pw && pwned[e.pw] === undefined && pws.indexOf(e.pw) < 0) pws.push(e.pw); });
+    var i = 0, failed = 0, done = 0;
+    function next() {
+      if (i >= pws.length || !session) return Promise.resolve();
+      var pw = pws[i++];
+      return pwnCount(pw).then(function (n) { pwned[pw] = n; }, function () { failed++; }).then(function () {
+        done++; if (onStep) onStep(done, pws.length);
+        return next();
+      });
+    }
+    return Promise.all([next(), next(), next()]).then(function () { return failed; });
+  }
+
+  // ---------- 9a4. Security check (PW-K9) ----------
+  // One screen with what needs attention: breached (when the check is on),
+  // reused, weak, sites without https, and cards / documents that expire.
+  function checkDialog() {
+    var d = dialog(t("ck.title"));
+    var busy = false;
+    function section(key, list, why) {
+      var box = el("section", "pv-check-sec");
+      var h = el("h3", "pv-check-h", t("ck." + key) + " · " + list.length);
+      box.setAttribute("data-k", key);
+      box.appendChild(h);
+      if (!list.length) { box.appendChild(el("p", "hint", t("ck.none"))); return box; }
+      box.appendChild(el("p", "hint", t("ck." + key + "Hint")));
+      var ul = el("ul", "pv-list");
+      list.slice(0, 50).forEach(function (e) {
+        var li = el("li"), b = btn(null, "pv-item");
+        var txt = el("span", "pv-item-text");
+        txt.appendChild(el("span", "pv-item-title", e.title || PC.hostOf(e) || t("v.untitled")));
+        var sub = why ? why(e) : [e.user, PC.hostOf(e)].filter(Boolean).join(" · ");
+        if (sub) txt.appendChild(el("span", "pv-item-sub", sub));
+        b.appendChild(txt);
+        b.addEventListener("click", function () { d.close(); view.mode = "view"; view.id = e.id; renderOpen(); });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      if (list.length > 50) box.appendChild(el("p", "hint", t("ck.more", { n: list.length - 50 })));
+      return box;
+    }
+    function draw() {
+      clear(d.body);
+      var all = entries(), now = Date.now(), re = PC.reused(all);
+      var logins = all.filter(function (e) { return !!e.pw; });
+      var weak = logins.filter(isWeak);
+      var reused = logins.filter(function (e) { return re[e.id]; });
+      var http = all.filter(function (e) { return e.urls.some(function (u) { return /^http:\/\//i.test(u) && !/^http:\/\/(localhost|127\.|192\.168\.|10\.)/i.test(u); }); });
+      var exp = all.filter(function (e) { return PK.status(e, now); });
+      var on = hibpOn(), breached = on ? logins.filter(function (e) { return pwned[e.pw] > 0; }) : [];
+      var unchecked = on ? logins.filter(function (e) { return pwned[e.pw] === undefined; }).length : 0;
+      var issues = (on ? breached.length : 0) + reused.length + weak.length + http.length + exp.length;
+      var sum = el("p", "pv-check-sum" + (issues ? " warnf" : ""), issues ? t("ck.sum", { n: issues }) : t("ck.allGood"));
+      d.body.appendChild(sum);
+      var bx = el("section", "pv-check-sec"); bx.setAttribute("data-k", "pwned");
+      if (!on) {
+        bx.appendChild(el("h3", "pv-check-h", t("ck.pwned")));
+        bx.appendChild(el("p", "hint", t("ck.pwnedOff")));
+        bx.appendChild(btn(t("ck.turnOn"), "act", function () { hibpSet(true); run(); }));
+        d.body.appendChild(bx);
+      } else {
+        var s0 = section("pwned", breached, function (e) { return t("ck.seen", { n: pwned[e.pw].toLocaleString() }); });
+        if (unchecked) s0.appendChild(el("p", "hint", t("ck.unchecked", { n: unchecked })));
+        if (!busy) s0.appendChild(btn(t("ck.again"), "act", function () { pwned = {}; run(); }));
+        d.body.appendChild(s0);
+      }
+      d.body.appendChild(section("reused", reused));
+      d.body.appendChild(section("weak", weak));
+      d.body.appendChild(section("http", http, function (e) { return e.urls.filter(function (u) { return /^http:\/\//i.test(u); })[0]; }));
+      d.body.appendChild(section("exp", exp, function (e) { return t("st." + PK.status(e, now)); }));
+    }
+    var msg = el("p", "hint pv-check-busy");
+    function run() {
+      if (busy || !hibpOn()) return;
+      busy = true;
+      draw();
+      d.body.insertBefore(msg, d.body.firstChild);
+      msg.textContent = t("ck.checking", { n: 0, m: "…" });
+      pwnCheckAll(entries(), function (n, m) { msg.textContent = t("ck.checking", { n: n, m: m }); }).then(function (failed) {
+        busy = false;
+        draw();
+        if (failed) toast(t("ck.offline"));
+      });
+    }
+    draw();
+    d.actions(t("d.close"));
+    if (hibpOn()) run();
   }
 
   // ---------- 9b. Autofill on this phone (PW-AF2) ----------
@@ -2865,7 +4126,7 @@
           var next = PV.withGone(readStored(), k);
           writeStored(next); slice = next; markDirty();
         });
-      }).then(function () { done(true); lock(false); toast(t("del.done")); })
+      }).then(function () { done(true); dueSet(false); lock(false); toast(t("del.done")); })
         .catch(function (e) { err(e && e.message === "wrong-password" ? t("lock.wrong") : errText(e)); done(false); });
     });
     go.classList.add("danger");

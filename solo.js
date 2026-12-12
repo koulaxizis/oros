@@ -1209,9 +1209,10 @@
     // logins to save, and the autofill state. Nothing else either way.
     // v14 (PW-CLIP): Passwords' copies of secrets, marked sensitive by
     // the app ({t:"clip"} and its done/error answers).
+    // v15 (PW-K6): reading a contactless card ({t:"nfc"} want/card/fail).
     var bioPort = null, bioFn = null;
-    var TO_APP = { "pw-bio": 1, "af-keys": 1, "af-index": 1, "af-state": 1, "clip": 1 };
-    var TO_PAGE = { "pw-bio": 1, "af-keys": 1, "af-state": 1, "af-save": 1 };
+    var TO_APP = { "pw-bio": 1, "af-keys": 1, "af-index": 1, "af-state": 1, "clip": 1, "nfc": 1 };
+    var TO_PAGE = { "pw-bio": 1, "af-keys": 1, "af-state": 1, "af-save": 1, "nfc": 1 };
     function bioMsg(raw, toApp) {
       var m = null;
       try { m = JSON.parse(typeof raw === "string" ? raw : ""); } catch (e) { return null; }
@@ -1249,12 +1250,13 @@
           try { bioPort.postMessage(JSON.stringify(m)); return true; } catch (e) { return false; }
         },
         // The intent link must open from this top page (the tap in the
-        // frame counts here too); only the two PW-BIO links and the one
-        // that opens Android's autofill setting.
+        // frame counts here too); only the two PW-BIO links, the one
+        // that opens Android's autofill setting and PW-K6's card reader.
         go: function (url) {
           url = String(url);
           if (/^intent:\/\/(seal|open)\?n=[0-9a-f]{32}#Intent;scheme=oros-bio;package=online\.useoros\.(twa|passwords);end$/.test(url)
-              || /^intent:\/\/autofill#Intent;scheme=oros-permission;package=online\.useoros\.passwords;end$/.test(url)) win.location.href = url;
+              || /^intent:\/\/autofill#Intent;scheme=oros-permission;package=online\.useoros\.passwords;end$/.test(url)
+              || /^intent:\/\/card\?n=[0-9a-f]{32}#Intent;scheme=oros-nfc;package=online\.useoros\.(twa|passwords);end$/.test(url)) win.location.href = url;
         },
         // The newest shell frame listens (a reload registers again).
         listen: function (fn) { bioFn = typeof fn === "function" ? fn : null; }

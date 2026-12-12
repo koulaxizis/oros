@@ -194,6 +194,7 @@
       "lbl.feed.budget": "Budget", "feed.budLoan": "{n}: installment", "feed.budCard": "{n}: card payment due",
       "lbl.feed.shelf": "Media Shelf", "lbl.feed.publish": "Publishing",
       "lbl.feed.docs": "Documents",
+      "lbl.feed.pass": "Expiring cards and documents",
       "lbl.feed.base": "Base",
       "lbl.feed.inv": "Invoices", "feed.inv.due": "{n} due · {a}",
       "feed.garage.exp": "{vehicle}: {what} expires",
@@ -454,6 +455,7 @@
       "lbl.feed.budget": "Προϋπολογισμός", "feed.budLoan": "{n}: δόση", "feed.budCard": "{n}: λήξη πληρωμής κάρτας",
       "lbl.feed.shelf": "Το ράφι μου", "lbl.feed.publish": "Εκδόσεις",
       "lbl.feed.docs": "Έγγραφα",
+      "lbl.feed.pass": "Λήξεις καρτών και εγγράφων",
       "lbl.feed.base": "Βάση",
       "lbl.feed.inv": "Τιμολόγια", "feed.inv.due": "Λήγει το {n} · {a}",
       "feed.garage.exp": "{vehicle}: λήγει {what}",
@@ -1345,6 +1347,7 @@ function transientNote(title, body) {
     { id: "lbl-feed-publish", color: "#b5835a" },  // bronze — Publishing release dates + release-plan steps
     { id: "lbl-feed-inv",    color: "#e5a54b" },   // ochre — Invoices: unpaid documents on their due date
     { id: "lbl-feed-docs",   color: "#a0a8b8" },   // paper grey — Files Documents: expiry + keep-until dates
+    { id: "lbl-feed-pass",   color: "#d4a72c" },   // gold — Passwords expiry dates (only when turned on in Passwords, PW-K4)
     { id: "lbl-feed-base",   color: "#6fa8dc" },   // steel blue — Base: date fields with "Show in Calendar" on
     { id: "lbl-feed-baby",   color: "#f4a3c8" },   // soft pink — Baby milestones, health, monthly age
     { id: "lbl-feed-together", color: "#ef5d8a" }, // rose — Together anniversaries, milestones, moments
@@ -1413,6 +1416,7 @@ function transientNote(title, body) {
     if (l.id === "lbl-feed-publish") return t("lbl.feed.publish");
     if (l.id === "lbl-feed-inv") return t("lbl.feed.inv");
     if (l.id === "lbl-feed-docs") return t("lbl.feed.docs");
+    if (l.id === "lbl-feed-pass") return t("lbl.feed.pass");
     if (l.id === "lbl-feed-base") return t("lbl.feed.base");
     if (l.id === "lbl-feed-fitness") return t("lbl.feed.fitness");
     if (l.id === "lbl-feed-hol") return t("lbl.feed.hol");
@@ -3279,6 +3283,40 @@ function transientNote(title, body) {
     return out;
   }
 
+  // Passwords expiry feed (PW-K4, passwords/pmdue.js, loaded by
+  // index.html). The vault is encrypted: rows exist only when the
+  // person turned on "Expiry reminders in Calendar and Today" in
+  // Passwords, which then keeps the device-local oros-passwords-due
+  // (kind + date, never a title or a number). An all-day row on each
+  // expiry date; never stored; micro-cached ~1s. Click → Passwords.
+  var passCache = { when: 0, rows: null };
+  function passFeedOn(dateStr) {
+    if (!labelVisible("lbl-feed-pass")) return [];
+    var now = Date.now(), D = window.OrosPassDue;
+    if (!D) return [];
+    if (now - passCache.when > 1000) {
+      passCache.rows = null;
+      try {
+        var raw = JSON.parse(localStorage.getItem(D.KEY));
+        if (raw) passCache.rows = D.feedRows(raw, LANG);
+      } catch (e) { passCache.rows = null; }
+      passCache.when = now;
+    }
+    var out = [];
+    (passCache.rows || []).forEach(function (r) {
+      if (r.day !== dateStr) return;
+      out.push({
+        id: "pwd-" + r.key + "-" + dateStr,     // per-render key, never stored
+        title: r.title,
+        labelId: "lbl-feed-pass",
+        start: null,                            // all-day
+        _feed: true,
+        _openAt: { app: "passwords", target: {} }
+      });
+    });
+    return out;
+  }
+
   // Base read-only feed (base/feed.js, loaded by index.html): records
   // of the date fields that have "Show in Calendar" on (off by default,
   // per field). Title "<record> · <field>"; timed fields at their time.
@@ -3728,7 +3766,7 @@ function transientNote(title, body) {
     "lbl-feed-fitness": "fitness", "lbl-feed-plants": "plants", "lbl-feed-chores": "chores",
     "lbl-feed-petcare": "petcare", "lbl-feed-garage": "garage", "lbl-feed-travel": "travel",
     "lbl-feed-meals": "meals", "lbl-feed-budget": "budget", "lbl-feed-shelf": "shelf",
-    "lbl-feed-publish": "publish", "lbl-feed-inv": "invoices", "lbl-feed-docs": "files",
+    "lbl-feed-publish": "publish", "lbl-feed-inv": "invoices", "lbl-feed-docs": "files", "lbl-feed-pass": "passwords",
     "lbl-feed-base": "base", "lbl-feed-baby": "baby", "lbl-feed-together": "together",
     "lbl-feed-time": "timesheet", "lbl-feed-famtree": "familytree", "lbl-feed-crm": "crm",
     "lbl-feed-meds": "health", "lbl-feed-appts": "health", "lbl-feed-sky": "sky"
@@ -3767,6 +3805,7 @@ function transientNote(title, body) {
     .concat(petcareFeedOn(dateStr))
     .concat(garageFeedOn(dateStr))
     .concat(docsFeedOn(dateStr))
+    .concat(passFeedOn(dateStr))
     .concat(baseFeedOn(dateStr))
     .concat(travelFeedOn(dateStr))
     .concat(mealsFeedOn(dateStr))

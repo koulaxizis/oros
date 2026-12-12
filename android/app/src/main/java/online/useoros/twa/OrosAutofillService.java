@@ -316,7 +316,7 @@ public class OrosAutofillService extends AutofillService {
                 else if (AfMatch.names(nameText(e), words)) guess.add(e);
             } else if (k.equals("card") && wantCard) cards.add(e);
             else if ((k.equals("identity") || k.equals("address")) && wantPerson) people.add(e);
-            if (k.equals("identity") && form.any(4)) wantDoc = true;
+            if ((k.equals("identity") || k.equals("doc")) && form.any(4)) wantDoc = true;
         }
         FillResponse.Builder r = new FillResponse.Builder();
         // the last places are "Search" and "Choose a document number"
