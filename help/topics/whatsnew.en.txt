@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.19.00
+- **The Dock on your phone is a home screen.** The apps you put in the Dock now show on a phone as big icons at the start of the desktop, like a phone's home screen, with groups as folders and your desktop shortcuts after them. Press and hold one to move it or remove it: the Dock changes on all your devices, because it is the same list. On a tablet, `Settings › Appearance › Dock › Show the Dock as` picks `Icons on the desktop` or the `Bar`. Computers keep the bar.
+
 ## Version 10.18.01
 - **Layout finds more of your fonts.** Every font inside a `.zip` in your font folders counts now, whatever the zip or the file is called, and a font is also found by the name the PDF gives it, when that differs from its family name.
 
