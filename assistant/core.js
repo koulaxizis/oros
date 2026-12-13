@@ -2244,6 +2244,7 @@
       "habits (every habit: schedule, goal, today done / to do / skipped, streak, best streak, score; ref), scanpdf (signature requests: document, signer, status waiting / signed / declined / revoked / expired, sent, expires, answered; never an e-mail or link), " +
       "transfer (the History: sent and received, files, size, device, path; never the files), whiteboard (every board with how many notes, shapes, arrows, drawings and pictures, and the texts of notes, shapes, frames and arrow labels with a ref; with board only that board). " +
       "automations lists every rule in words (with a ref; on or off) and this device's recent runs: when, which rule, whether it was a time or something that happened, and what came of it (notice shown, notices off, skipped because an app is missing, opened); use it for 'why did this run?' and to suggest a better rule with propose_rule. " +
+      "cards (when list_apps shows it): what the user's smart bar cards say right now (next event, tasks, water, Focus, alarms, bills, birthdays and more), only of the apps you may read; good for 'what do I have today?'. " +
       "The user sees the summary first and may hold it back.",
     params: {
       type: "object",

@@ -4684,6 +4684,21 @@
     setWs("off");
   }
 
+  // CARDS-READ (smart cards 30, Chris 2026-12-13): what the owner's smart
+  // bar cards say now (app_summary app "cards"), only the cards of apps
+  // the owner lets Claude read plus the device's own (battery, storage,
+  // sync, rates); personal cards, the AI and Claude cards never. Only
+  // while orOS is open: the cards are worked out on the device.
+  var CARDS_NOTE = "app_summary with app \"cards\": what the owner's smart bar cards say right now (next event, tasks, water, Focus, alarms, bills, birthdays and more), only for the apps listed here. Only while orOS is open.";
+  function barCards() { try { return root.orosSmartBar && typeof root.orosSmartBar.cards === "function" ? root.orosSmartBar : null; } catch (e) { return null; } }
+  function cardsRun(okIds) {
+    var B = barCards(), list = null;
+    try { list = B ? B.cards(okIds) : null; } catch (e) { list = null; }
+    if (!list) return { ok: false, c: "The smart bar is not showing on the owner's device now (orOS closed or locked, or the bar is off)." };
+    var used = [];
+    list.forEach(function (x) { if (x.app !== "device" && used.indexOf(x.app) < 0) used.push(x.app); });
+    return { ok: true, a: used, k: list.length, c: JSON.stringify({ cards: list, note: list.length ? "The same words the owner sees on the bar now." : "No card of an allowed app has something to say now." }) };
+  }
   function offered() {
     try { return typeof root.orosAssistApps === "function" ? root.orosAssistApps() : []; } catch (e) { return []; }
   }
@@ -4761,6 +4776,7 @@
           }
           return o;
         }),
+        cards: barCards() ? CARDS_NOTE : undefined,   // CARDS-READ
         note: ok.length ? "Find items with search_data or app_summary (each item has a ref), then change them by ref. The owner is notified of each change and can undo it." : "The owner has not allowed any app yet (orOS › Settings › Connected services › orOS Gate)."
       }) });
     }
@@ -4780,7 +4796,7 @@
     var mref = name === "read_item" ? mailRefParse(args.ref) : null;
     if (mref) return mailReadRun(mref, okIds);
     if (name === "mail_attachment") return mailAttRun(args, okIds);   // MAIL-GATE A1
-    var budgetish = name === "app_summary" && (args.app === "budget" || args.app === "stock" || args.app === "kanban" || args.app === "studio" || args.app === "mail");
+    var budgetish = name === "app_summary" && (args.app === "budget" || args.app === "stock" || args.app === "kanban" || args.app === "studio" || args.app === "mail" || args.app === "cards");
     if (ACT_TOOLS.indexOf(name) >= 0 && !budgetish) {
       if ((ACT_WRITE.indexOf(name) >= 0 || name === "do_action" || ACT_OPEN.indexOf(name) >= 0) && !ok.some(function (a) { return p.lv[a.id] === "write" && actable(a.id); })) {
         return Promise.resolve({ ok: false, c: "The owner lets Claude change none of these apps (orOS › Settings › Connected services › orOS Gate: «Claude may also change …» per app)." });
@@ -4853,6 +4869,7 @@
         return { ok: true, a: used, k: items.length, c: JSON.stringify({ query: q, items: items }) };
       });
     }
+    if (name === "app_summary" && args.app === "cards") return Promise.resolve(cardsRun(okIds));   // CARDS-READ
     if (name === "app_summary") {
       var app = String(args.app || "");
       if (!SUMMARY[app]) return Promise.resolve({ ok: false, c: "app must be budget, stock, kanban, studio or mail." });

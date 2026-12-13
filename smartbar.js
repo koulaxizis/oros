@@ -52,18 +52,18 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.16.0";
+  var VER = "1.17.0";
   var KEY = "oros-smartbar";
   var KINDS = ["event", "focus", "tasks", "water", "budget", "sales",
                "habits", "plants", "chores", "timer", "invoices", "trip", "kanban", "meal", "reading", "continue", "ai", "battery", "playing", "screen", "storage", "rates", "mail", "claude", "alarm", "bill", "cloud",
-               "bday", "crm", "shop", "forms", "pets", "garage", "letters", "publish", "baby", "health", "cycle", "feeds", "recent"];
-  var MONEY = { budget: 1, sales: 1, invoices: 1, rates: 1, bill: 1, crm: 1, shop: 1 };
+               "bday", "crm", "shop", "forms", "pets", "garage", "letters", "publish", "baby", "health", "cycle", "feeds", "recent", "pay"];
+  var MONEY = { budget: 1, sales: 1, invoices: 1, rates: 1, bill: 1, crm: 1, shop: 1, pay: 1 };
   // SB5: the cards of other apps live in smartbar-apps.js, loaded the
   // first time one of them is ticked (start-up stays as it was).
   var APPS = { habits: 1, plants: 1, chores: 1, timer: 1, invoices: 1, trip: 1, kanban: 1, meal: 1, reading: 1, screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1,
-               bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1, baby: 1, health: 1, cycle: 1, feeds: 1, recent: 1 };
+               bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1, baby: 1, health: 1, cycle: 1, feeds: 1, recent: 1, pay: 1 };
   // Peek panels painted by smartbar-apps.js (STC-1 Screen time, MAILCARD-1 Mail).
-  var APP_PEEK = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1, storage: 1, baby: 1, recent: 1,
+  var APP_PEEK = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1, storage: 1, baby: 1, recent: 1, pay: 1,
                    // PEEK-AG (wave 2): the cards of other apps' Today rows
                    habits: 1, plants: 1, chores: 1, kanban: 1, invoices: 1, bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1 };
   var LIVE = ["rec", "tmr", "sw"];          // SB-LIVE pills, in this order, before the chips
@@ -201,6 +201,43 @@
     if (left <= 0 || left > 6 * 3600000) return null;   // over, or not a Pomodoro leg
     return { phase: r.phase === "break" ? "break" : "work", left: left };
   }
+  // FOCUS-GOAL (29): today's Focus sessions and the daily goal from Time's
+  // data (pmDays, pmGoal) plus legs the desktop timer saw end while Time
+  // was closed (pmrun.done) → { n, goal } | null without a goal.
+  function focusDay(rawData, rawRun, ymd) {
+    var d = null, r = null;
+    try { d = JSON.parse(rawData); } catch (e) {}
+    try { r = JSON.parse(rawRun); } catch (e) {}
+    var g = d && typeof d.pmGoal === "number" && isFinite(d.pmGoal) ? Math.min(20, Math.floor(d.pmGoal)) : 0;
+    if (g < 1) return null;
+    var n = d.pmDays && typeof d.pmDays === "object" && typeof d.pmDays[ymd] === "number" ? Math.max(0, Math.floor(d.pmDays[ymd])) : 0;
+    if (r && typeof r.done === "number" && r.done >= 1 && r.done < 100) n += Math.floor(r.done);
+    return { n: n, goal: g };
+  }
+  // CARDS-READ (30): what the cards say, for the Gate and the Assistant.
+  // kind → the app whose data it shows ("" = the device itself). Kinds
+  // not listed are never given out: personal ones (baby, health, cycle),
+  // the AI and Claude cards, what plays, screen time, continue.
+  var CARD_APP = { event: "calendar", focus: "time", alarm: "time", tasks: "todo", water: "water", budget: "budget", bill: "budget",
+                   sales: "shop", shop: "shop", habits: "habits", plants: "plants", chores: "chores", timer: "timesheet", invoices: "invoices",
+                   trip: "travel", kanban: "kanban", meal: "meals", reading: "library", mail: "mail", bday: "contacts", crm: "crm",
+                   forms: "forms", pets: "petcare", garage: "garage", letters: "newsletter", publish: "publish", feeds: "feeds",
+                   recent: "files", pay: "budget", battery: "", storage: "", cloud: "", rates: "" };
+  // cards [{ kind, v, l, tip, urgent }] → those whose app is in allowed
+  // (ids), in the same order, each with its app.
+  function cardsFor(cards, allowed) {
+    var ok = {};
+    (Array.isArray(allowed) ? allowed : []).forEach(function (id) { ok[String(id)] = 1; });
+    return (Array.isArray(cards) ? cards : []).filter(function (c) {
+      return c && Object.prototype.hasOwnProperty.call(CARD_APP, c.kind) && (CARD_APP[c.kind] === "" || ok[CARD_APP[c.kind]]);
+    }).map(function (c) {
+      var o = { kind: c.kind, app: CARD_APP[c.kind] || "device", value: String(c.v || "") };
+      if (c.l) o.label = String(c.l);
+      if (c.tip) o.detail = String(c.tip);
+      if (c.urgent) o.urgent = true;
+      return o;
+    });
+  }
   // mm:ss (h:mm:ss over an hour) of a span in ms, counting up to the next second.
   function clock(ms) {
     var s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
@@ -287,7 +324,7 @@
 
   var model = { VER: VER, KEY: KEY, playingOf: playingOf, batteryCard: batteryCard, BAT_LOW: BAT_LOW, peekRows: peekRows, hiLo: hiLo, KINDS: KINDS, MONEY: MONEY, SOON_MIN: SOON_MIN,
                 norm: norm, parse: parse, listOf: listOf, toggle: toggle, step: step, mins: mins,
-                nextEvent: nextEvent, joinLinkOf: joinLinkOf, taskCount: taskCount, focusOf: focusOf, clock: clock,
+                nextEvent: nextEvent, joinLinkOf: joinLinkOf, taskCount: taskCount, focusOf: focusOf, focusDay: focusDay, cardsFor: cardsFor, CARD_APP: CARD_APP, clock: clock,
                 monthSpent: monthSpent, money: money, ymdOf: ymdOf, LOOKS: LOOKS, lookOf: lookOf, APPS: APPS,
                 LIVE: LIVE, liveOf: liveOf, rowOf: rowOf, liveWanted: liveWanted,
                 ZONES: ZONES, ZONE_W: ZONE_W, zoneOf: zoneOf, zonesOf: zonesOf, hiddenToday: hiddenToday,
@@ -978,6 +1015,9 @@
     r.appendChild(el("span", "pk-w pk-mt", clock(s.left)));
     r.appendChild(el("span", "pk-t", t(s.mode === "run" ? (s.phase === "break" ? "sb.focus.break" : "sb.focus.work") : s.mode === "pause" ? "wg.pomo.paused" : "wg.pomo.ready")));
     p.appendChild(r);
+    var day = null;
+    try { day = focusDay(localStorage.getItem("oros-time-data"), localStorage.getItem("oros-time-pmrun"), ymdOf(new Date())); } catch (e) {}
+    if (day) p.appendChild(el("div", "pk-row", t(day.n >= day.goal ? "sb.focus.met" : "sb.focus.goal").replace("{n}", day.n).replace("{g}", day.goal)));
     var row = el("div", "pk-btns");
     var act = function (what) { return function () { call(function () { W.pm.act(what); }); setTimeout(function () { repaintPeek(".pk-btns button"); }, 50); }; };
     row.appendChild(pbtn("pk-act", t(s.mode === "run" ? "wg.pomo.pause" : s.mode === "pause" ? "wg.pomo.resume" : "wg.pomo.start"), act(s.mode === "run" ? "pause" : "start")));
@@ -1278,19 +1318,23 @@
       };
     },
     focus: function (now) {
-      var raw = null;
-      try { raw = localStorage.getItem("oros-time-pmrun"); } catch (e) {}
+      var raw = null, day = null;
+      try { raw = localStorage.getItem("oros-time-pmrun"); day = focusDay(localStorage.getItem("oros-time-data"), raw, ymdOf(new Date(now))); } catch (e) {}
       var f = raw ? focusOf(raw, now) : null, go = function () { if (!peek("focus", chips.focus && chips.focus.btn)) host.open("time"); };
+      var gl = day ? " · " + t("sb.focus.goal").replace("{n}", day.n).replace("{g}", day.goal) : "";
       // FOCUS-SB: a paused leg stays on the bar, so it can be resumed here.
       var pm = !f && raw ? pmState() : null;
       if (pm && pm.mode === "pause") {
         var pl = clock(pm.left);
-        return { v: pl, l: t("wg.pomo.paused"), cls: "", tip: t("sb.focus.tip").replace("{p}", t("wg.pomo.paused")).replace("{r}", pl).replace("{app}", appName("time")), go: go };
+        return { v: pl, l: t("wg.pomo.paused"), cls: "", tip: t("sb.focus.tip").replace("{p}", t("wg.pomo.paused")).replace("{r}", pl).replace("{app}", appName("time")) + gl, go: go };
       }
+      // FOCUS-GOAL: no leg running, a goal set → today's count of the goal
+      if (!f && day) return { v: day.n + "/" + day.goal, l: t("sb.focus.today"), cls: day.n >= day.goal ? "" : "sb-soon",
+                              tip: t("sb.focus.goal").replace("{n}", day.n).replace("{g}", day.goal) + " · " + appName("time"), go: go };
       if (!f) return null;
       var ph = t(f.phase === "break" ? "sb.focus.break" : "sb.focus.work"), left = clock(f.left);
       return { v: left, l: ph, cls: f.phase === "work" ? "sb-soon" : "",
-               tip: t("sb.focus.tip").replace("{p}", ph).replace("{r}", left).replace("{app}", appName("time")), go: go };
+               tip: t("sb.focus.tip").replace("{p}", ph).replace("{r}", left).replace("{app}", appName("time")) + gl, go: go };
     },
     // NOWPLAY-1: only while something plays; the title hides under
     // Sensitive work (the app's name stays).
@@ -1580,6 +1624,17 @@
       return { list: names, look: lookOf(st), looks: LOOKS.slice(), live: liveOf(st), zones: zones, zoneW: ZONE_W,
                island: islandOf(st), islandW: ISLAND_W };
     },
+    // CARD-SETS (smart cards 31): an Automations step shows exactly these
+    // cards (known kinds, in this order) on this device. → false when
+    // none of them is a card.
+    showOnly: function (kinds) {
+      if (!host) return false;
+      var l = [];
+      (Array.isArray(kinds) ? kinds : []).forEach(function (k) { if (KINDS.indexOf(k) !== -1 && l.indexOf(k) === -1) l.push(k); });
+      if (!l.length) return false;
+      save(l);
+      return true;
+    },
     setLive: function (on) {
       if (!host) return;
       save(list(), undefined, !!on);
@@ -1616,6 +1671,22 @@
     // GALLERY-1: what a card would show now, for widgets.js's gallery:
     // its fixed icon and the same text as the chip (null when locked).
     // A card with nothing to say gives v "" and the gallery says so.
+    // CARDS-READ (30): the cards shown now, in the bar's order (a card
+    // folded behind "+N" counts, live pills and cards hidden for today or
+    // by a focus mode do not), only those of the apps in allowed; null
+    // without a bar or behind the screen lock. The same text as the chip,
+    // so Sensitive work and app locks hide the same things.
+    cards: function (allowed) {
+      if (!host || !box || locked()) return null;
+      var shown = [], seen = {};
+      Array.prototype.forEach.call(box.querySelectorAll(".sb-chip[data-sb]"), function (n) {
+        var k = n.getAttribute("data-sb"), c = chips[k];
+        if (!c || c.key === "" || isLive(k) || seen[k]) return;
+        seen[k] = 1;
+        shown.push({ kind: k, v: c.v.textContent, l: c.l.hidden ? "" : c.l.textContent, tip: c.btn.title, urgent: !!urgent[k] });
+      });
+      return cardsFor(shown, allowed);
+    },
     preview: function (kind) {
       if (!host || KINDS.indexOf(kind) === -1 || locked()) return null;
       var s = call(function () { return STATE[kind] ? STATE[kind](Date.now()) : null; }) || null;

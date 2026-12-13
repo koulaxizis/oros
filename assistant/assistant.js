@@ -856,6 +856,7 @@
       "v.ms.true": "yes", "v.ms.false": "no", "v.ss.instock": "in stock", "v.ss.outofstock": "out of stock", "v.ss.onbackorder": "on backorder",
       "shop.moved": "The product changed in the shop while the card was open, so nothing was changed.", "shop.undoMoved": "It was changed again in the shop since, so it was left as it is.", "shop.undoGone": "The product is no longer in the shop.",
       "sum.title": "Share this summary of {app} with {name}?",
+      "cards.name": "Smart bar cards",
       "sum.text": "Worked out on this device. Only these lines are sent, not the entries themselves.",
       "ln.title": "Share {n} rows of {app} with {name}?",
       "ln.text": "Worked out on this device. These rows are sent as they are: dates, amounts, names and notes.",
@@ -1725,6 +1726,7 @@
       "v.ms.true": "ναι", "v.ms.false": "όχι", "v.ss.instock": "σε απόθεμα", "v.ss.outofstock": "εξαντλημένο", "v.ss.onbackorder": "με προπαραγγελία",
       "shop.moved": "Το προϊόν άλλαξε στο κατάστημα όσο ήταν ανοιχτή η κάρτα, οπότε δεν άλλαξε τίποτα.", "shop.undoMoved": "Άλλαξε ξανά στο κατάστημα από τότε, οπότε έμεινε όπως είναι.", "shop.undoGone": "Το προϊόν δεν υπάρχει πια στο κατάστημα.",
       "sum.title": "Να δει το {name} αυτή τη σύνοψη ({app});",
+      "cards.name": "Κάρτες της έξυπνης μπάρας",
       "sum.text": "Υπολογίστηκε σε αυτή τη συσκευή. Στέλνονται μόνο αυτές οι γραμμές, όχι οι ίδιες οι καταχωρήσεις.",
       "ln.title": "Να δει το {name} {n} γραμμές από {app};",
       "ln.text": "Υπολογίστηκε σε αυτή τη συσκευή. Οι γραμμές στέλνονται όπως είναι: ημερομηνίες, ποσά, ονόματα και σημειώσεις.",
@@ -4118,7 +4120,7 @@
           var o = { id: a.id, name: a.name };
           if (sum[a.id]) o.summary = true;
           return o;
-        }) }),
+        }).concat(barCards() ? [{ id: "cards", name: t("cards.name"), summary: true }] : []) }),   // CARDS-READ
         ui: { k: "apps" }
       });
     }
@@ -8932,7 +8934,30 @@
       return own;
     });
   }
+  // CARDS-READ (smart cards 30, Chris 2026-12-13): app_summary app
+  // "cards" = what the smart bar cards say now, only of the apps the user
+  // lets the Assistant read (and the device's own); shown first unless
+  // every app in it is "always" (the Gate gives the same, GATE parity).
+  function barCards() {
+    var p = shell();
+    try { return p && p.orosSmartBar && typeof p.orosSmartBar.cards === "function" ? p.orosSmartBar : null; } catch (e) { return null; }
+  }
+  function cardsSummary(apps) {
+    var B = barCards(), list = null, perm = {};
+    (apps || []).forEach(function (a) { perm[a.id] = a.perm; });
+    try { list = B ? B.cards(Object.keys(perm)) : null; } catch (e) { list = null; }
+    if (!list) return Promise.resolve({ content: "Error: the smart bar is not showing (it is off, or orOS is locked).", err: 1 });
+    var name = t("cards.name");
+    if (!list.length) return Promise.resolve({ content: JSON.stringify({ app: "cards", cards: [], note: "No card of an app you may read has something to say now." }), ui: { k: "sum", app: name } });
+    var always = list.every(function (x) { return x.app === "device" || perm[x.app] === "always"; });
+    var lines = list.map(function (x) { return (x.detail || [x.value, x.label].filter(Boolean).join(" ")); });
+    return (always ? Promise.resolve(true) : askSummary(name, lines)).then(function (ok) {
+      if (!ok) return { content: JSON.stringify({ app: "cards", note: "The user chose not to share this summary." }), ui: { k: "sumNo", app: name } };
+      return { content: JSON.stringify({ app: "cards", app_name: name, cards: list }), ui: { k: "sum", app: name } };
+    });
+  }
   function appSummary(c, args, apps) {
+    if (args && args.app === "cards") return cardsSummary(apps);
     var today = ymdNow();
     var a = S.normArgs(args, today);
     if (!a.ok) return Promise.resolve({ content: "Error: " + a.err, err: 1 });

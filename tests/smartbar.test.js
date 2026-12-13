@@ -67,6 +67,16 @@ test("taskCount: tasks only, plus the late rows folded away", () => {
   assert.strictEqual(M.taskCount(null), 0);
 });
 
+test("FOCUS-GOAL: focusDay reads today's sessions and the goal from Time's data", () => {
+  const d = JSON.stringify({ pmGoal: 4, pmDays: { "2026-12-13": 2, "2026-12-12": 5 } });
+  assert.deepStrictEqual(M.focusDay(d, null, "2026-12-13"), { n: 2, goal: 4 });
+  assert.deepStrictEqual(M.focusDay(d, null, "2026-12-14"), { n: 0, goal: 4 });
+  assert.deepStrictEqual(M.focusDay(d, JSON.stringify({ phase: "break", idle: 1, done: 1 }), "2026-12-13"), { n: 3, goal: 4 });
+  assert.strictEqual(M.focusDay(JSON.stringify({ pmDays: { "2026-12-13": 2 } }), null, "2026-12-13"), null);
+  assert.strictEqual(M.focusDay("{bad", null, "2026-12-13"), null);
+  assert.strictEqual(M.focusDay(null, null, "2026-12-13"), null);
+});
+
 test("focusOf reads the Time app's Pomodoro leg", () => {
   const now = 1700000000000;
   assert.deepStrictEqual(M.focusOf(JSON.stringify({ phase: "work", end: now + 60000 }), now), { phase: "work", left: 60000 });
@@ -159,7 +169,7 @@ test("shell strings for every chip in EN, EL and DE", () => {
     "sb.menu.title", "sb.menu.hide", "sb.menu.hidden", "sb.menu.zl", "sb.menu.zc", "sb.menu.zr", "sb.menu.earlier", "sb.menu.later", "sb.menu.remove", "sb.menu.settings",
     "sb.note.aiNear", "sb.note.aiOver", "sb.note.budNeg", "sb.note.budNegB", "sb.week.out", "sb.week.screen",
     "sb.alarm.inM", "sb.alarm.inH", "sb.alarm.tip", "sb.alarm.next", "sb.alarm.skip", "sb.alarm.off", "sb.alarm.skipL", "sb.alarm.offL", "sb.alarm.skipped", "sb.alarm.undo", "sb.k.recent", "sb.recent.tip", "sb.recent.all", "sb.baby.since", "sb.baby.feed", "sb.baby.feeding", "sb.baby.ago", "sb.baby.asleep", "sb.baby.awake", "sb.baby.qFeed", "sb.baby.qBottle", "sb.baby.qSleep", "sb.baby.qWake", "sb.baby.qDiaper", "sb.join.next", "sb.join.join", "sb.join.joinL", "sb.join.route", "sb.join.routeL", "pk.rainHour", "pk.dryHour", "sb.room.title", "sb.room.most", "sb.room.pet", "sb.room.manage", "sb.mail.read", "sb.mail.readL", "sb.mail.archive", "sb.mail.archiveL", "sb.water.today", "sb.water.add", "sb.week.water", "sb.ag.late", "sb.ag.today", "sb.ag.done", "sb.ag.doneL", "sb.wish.send", "sb.wish.sendL", "sb.wish.bday", "sb.wish.anniv", "sb.wish.bdayS", "sb.wish.annivS", "sb.bill.unnamed", "sb.bill.tip", "sb.bill.more",
-    "sb.cloud.held", "sb.cloud.fail", "sb.cloud.dirty", "sb.cloud.full", "sb.cloud.tip.held", "sb.cloud.tip.fail", "sb.cloud.tip.dirty", "sb.cloud.tip.full", "sb.cloud.mins", "sb.cloud.hrs", "sb.ag.baby", "sb.ag.health", "sb.ag.cycle", "sb.feeds.label", "sb.feeds.one", "sb.feeds.tip", "sb.feeds.newest"]);
+    "sb.cloud.held", "sb.cloud.fail", "sb.cloud.dirty", "sb.cloud.full", "sb.cloud.tip.held", "sb.cloud.tip.fail", "sb.cloud.tip.dirty", "sb.cloud.tip.full", "sb.cloud.mins", "sb.cloud.hrs", "sb.ag.baby", "sb.ag.health", "sb.ag.cycle", "sb.feeds.label", "sb.feeds.one", "sb.feeds.tip", "sb.feeds.newest", "sb.focus.today", "sb.focus.goal", "sb.focus.met"]);
   keys.forEach((k) => {
     assert.strictEqual(tr.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
     assert.ok(de.includes('"' + k + '":'), k + " in DE");
@@ -829,4 +839,70 @@ test("RECENT-1 recentFiles: Files' journal as the overview reads it; hidden unde
   const st = src.slice(src.indexOf("      recent: function (now) {"), src.indexOf("      // BABY-SB: with nothing due today"));
   assert.match(st, /if \(strict\(\) \|\| appLocked\("files"\)\) return null;/);
   assert.match(src, /FILL\.recent = function \(p, kit\) \{\s*if \(strict\(\) \|\| appLocked\("files"\)\) return false;/);
+});
+
+test("CARDS-READ: cardsFor gives only cards of allowed apps and the device's own, never personal ones", () => {
+  const shown = [
+    { kind: "event", v: "14:00", l: "Dentist", tip: "Dentist at 14:00 · Calendar", urgent: true },
+    { kind: "budget", v: "€1,200", l: "+3k −1.8k", tip: "Balance" },
+    { kind: "battery", v: "18%", l: "low", tip: "Battery 18%" },
+    { kind: "baby", v: "2", l: "", tip: "Baby" },
+    { kind: "health", v: "1", tip: "Health" },
+    { kind: "ai", v: "$3/$10", tip: "AI" },
+    { kind: "claude", v: "2", tip: "Claude" },
+    { kind: "playing", v: "Song", tip: "Song" },
+    { kind: "tasks", v: "3", l: "tasks", tip: "3 tasks" }
+  ];
+  const out = M.cardsFor(shown, ["calendar", "todo", "baby", "health", "assistant"]);
+  assert.deepStrictEqual(out.map((c) => c.kind), ["event", "battery", "tasks"]);
+  assert.deepStrictEqual(out[0], { kind: "event", app: "calendar", value: "14:00", label: "Dentist", detail: "Dentist at 14:00 · Calendar", urgent: true });
+  assert.strictEqual(out[1].app, "device");
+  assert.deepStrictEqual(M.cardsFor(shown, []).map((c) => c.kind), ["battery"]);
+  ["baby", "health", "cycle", "ai", "claude", "playing", "screen", "continue"].forEach((k) => assert.ok(!(k in M.CARD_APP), k));
+  M.KINDS.forEach((k) => assert.ok(k in M.CARD_APP || ["baby", "health", "cycle", "ai", "claude", "playing", "screen", "continue"].includes(k), k + " decided"));
+});
+
+test("CARDS-READ: the Gate and the Assistant read the same cards through orosSmartBar.cards", () => {
+  const G = read("gate/gate.js"), A = read("assistant/assistant.js"), C = read("assistant/core.js"), S = read("smartbar.js");
+  assert.match(S, /cards: function \(allowed\) \{\n\s+if \(!host \|\| !box \|\| locked\(\)\) return null;/);
+  assert.match(S, /return cardsFor\(shown, allowed\);/);
+  assert.match(G, /args\.app === "mail" \|\| args\.app === "cards"\);/);
+  assert.match(G, /if \(name === "app_summary" && args\.app === "cards"\) return Promise\.resolve\(cardsRun\(okIds\)\);/);
+  assert.match(G, /B\.cards\(okIds\)/);
+  assert.match(A, /if \(args && args\.app === "cards"\) return cardsSummary\(apps\);/);
+  assert.match(A, /B\.cards\(Object\.keys\(perm\)\)/);
+  assert.match(A, /\(always \? Promise\.resolve\(true\) : askSummary\(name, lines\)\)/);
+  assert.ok(C.includes("cards (when list_apps shows it)"));
+  assert.equal(A.split('"cards.name":').length - 1, 2);
+  assert.ok(read("i18n/de/assistant.js").includes('"cards.name":'));
+});
+
+test("PAY-1 payCard: Budget's charges and Billing's received invoices of the next 7 days in one card, late first", () => {
+  const P = require("../budget/plan.js");
+  const data = { set: { cur: "EUR" }, rec: [
+    { id: "dei", n: "ΔΕΗ", a: 6200, k: "o", f: "m", s: "2026-01-11" }, { id: "net", n: "Internet", a: 3000, k: "o", f: "m", s: "2026-01-14" },
+    { id: "far", n: "Far", a: 100, k: "o", f: "m", s: "2026-01-25" }, { id: "sal", n: "Salary", a: 180000, k: "i", f: "m", s: "2026-01-10" }],
+    tombs: {} };
+  const rows = [
+    { kind: "task", title: "B-12 · Supplier", due: "2026-12-06", text: "Pay €120.00", target: { bill: "b12" } },
+    { kind: "task", title: "INV-3 · Client", due: "2026-12-09", text: "Owes €50.00", target: { invoice: "i3" } },   // money owed to you
+    { kind: "task", title: "B-13 · Far away", due: "2026-12-30", target: { bill: "b13" } }
+  ];
+  const c = A.payCard(data, "2026-12-08", P, rows);
+  assert.deepStrictEqual(c.items.map((i) => [i.src, i.title, i.days]), [["bill", "B-12 · Supplier", -2], ["sub", "ΔΕΗ", 3], ["sub", "Internet", 6]]);
+  assert.strictEqual(c.n, 3);
+  assert.strictEqual(c.late, 1);
+  assert.deepStrictEqual(c.sum, { a: 9200, cur: "EUR" });
+  assert.strictEqual(A.payCard(null, "2026-12-08", P, []), null);
+  assert.strictEqual(A.payCard(data, "2026-12-08", null, null), null);   // no plan, no Billing rows
+  assert.strictEqual(A.payCard({ rec: [] }, "2026-12-08", P, [rows[1]]), null);
+  assert.strictEqual(A.AGENDA.pay[0], "invoices");
+  assert.strictEqual(A.AGENDA.invoices[1], A.AGENDA.pay[1]);   // one Billing fetch serves both cards
+  const S = read("smartbar.js"), SA = read("smartbar-apps.js");
+  assert.match(S, /var MONEY = \{[^}]*pay: 1 \};/);
+  assert.match(SA, /function payNow\(\) \{\n\s+if \(strict\(\)\) return null;/);
+  ["sb.k.pay", "sb.pay.label", "sb.pay.late", "sb.pay.tip", "sb.pay.lateN", "sb.pay.subs", "sb.pay.title"].forEach((k) => {
+    assert.strictEqual(read("translations.js").split('"' + k + '":').length - 1, 2, k);
+    assert.ok(read("i18n/de/shell.js").includes('"' + k + '":'), k + " DE");
+  });
 });
