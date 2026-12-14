@@ -6,6 +6,11 @@
 // (window.parent.orosLinks, the shop's Read key typed on the device),
 // on open and every 15 minutes while the app is on screen; the last
 // read is kept (synced, encrypted) so the app opens offline too.
+// SHOP-BG (GL-SYNC2 W1, 2026-12-14): with the app closed the shell
+// runs it in a hidden frame (?shopbg=1) every 15 minutes while orOS
+// is open (shell.js 10g); it reads every shop due, posts
+// {oros:"shop-bg-done"} and is dropped. A last read older than a day
+// shows a note with the reason.
 // Rules (shop/core.js header): aggregates only, no customer data.
 // Boot order (OROS_BIBLE.md Part VI): load → applyI18n → wire →
 // registerSync → inheritPalette → watchPalette → render → deep link
@@ -40,6 +45,7 @@
       "tab.stores": "Consignments",
       "upd": "Updated {t}",
       "upd.never": "Not read yet",
+      "old": "Last read {t}: more than a day ago. orOS reads the shop by itself every 15 minutes while it is open on a device that has the shop's keys.",
       "reading": "Reading the shop…",
       "none.title": "Connect your shop",
       "none.text": "Shop shows the figures of your own WooCommerce shop: today's orders, this month and this year, best-selling products and stock. Add the shop with a Read key in Settings › Connected services.",
@@ -137,6 +143,7 @@
       "tab.stores": "Παρακαταθήκες",
       "upd": "Ενημέρωση {t}",
       "upd.never": "Δεν έχει διαβαστεί ακόμα",
+      "old": "Τελευταία ανάγνωση {t}: πάνω από μία μέρα. Το orOS διαβάζει το κατάστημα μόνο του κάθε 15 λεπτά όσο είναι ανοιχτό σε συσκευή που έχει τα κλειδιά του.",
       "reading": "Διαβάζω το κατάστημα…",
       "none.title": "Σύνδεσε το κατάστημά σου",
       "none.text": "Το Κατάστημα δείχνει τα νούμερα του δικού σου καταστήματος WooCommerce: τις σημερινές παραγγελίες, τον μήνα και τη χρονιά, τα προϊόντα που πουλάνε και το απόθεμα. Πρόσθεσε το κατάστημα με κλειδί Read στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες.",
@@ -371,7 +378,7 @@
   }
   // every shop whose last read is older than 15 minutes, while on screen
   function readDue() {
-    if (document.visibilityState === "hidden") return;
+    if (document.visibilityState === "hidden" || BG) return;
     if (typeof navigator !== "undefined" && navigator.onLine === false) return;
     var now = Date.now();
     shops().forEach(function (a) {
@@ -382,6 +389,32 @@
     });
   }
   var failAt = {};
+
+  // SHOP-BG: the shell's hidden run (?shopbg=1): every shop whose last
+  // read (on any device, synced) is older than 15 minutes is read once,
+  // one after the other; then the shell is told and drops the frame.
+  // err = the first failure worth knowing about (not a missing key on
+  // this device, not offline: the app says those when it opens).
+  var BG = (function () { try { return /[?&]shopbg=1(&|$)/.test(location.search); } catch (e) { return false; } })();
+  var BG_QUIET = { keys: 1, offline: 1 };
+  function bgRun() {
+    var now = Date.now(), n = 0, err = "", chain = Promise.resolve();
+    if (typeof navigator === "undefined" || navigator.onLine !== false) {
+      shops().forEach(function (a) {
+        if (!C.stale(data.shops[a.id], now)) return;
+        chain = chain.then(function () {
+          return read(a, false).then(function () {
+            var f = fail[a.id];
+            if (!f) n++;
+            else if (!err && !BG_QUIET[f]) err = f;
+          });
+        });
+      });
+    }
+    chain.then(function () {
+      try { window.parent.postMessage({ oros: "shop-bg-done", app: APP_ID, n: n, err: err }, location.origin); } catch (e) { /* standalone */ }
+    });
+  }
 
   // ---------- 5. Screen ----------
   function $(id) { return document.getElementById(id); }
@@ -640,6 +673,7 @@
     $("status").textContent = busy[acct.id] ? t("reading") : e ? t("upd", { t: timeText(e.m) }) : t("upd.never");
     var f = fail[acct.id];
     if (f) note(main, t("err." + (["keys", "auth", "offline", "notfound", "denied", "busy"].indexOf(f) >= 0 ? f : "other")), "warn");
+    if (e && !busy[acct.id] && C.old(e, Date.now())) note(main, t("old", { t: timeText(e.m) }), "warn");
     if (!e) return;
     var tabs = C.tabs(e);
     if (tabs.indexOf(prefs.tab) < 0) prefs.tab = "today";
@@ -690,6 +724,7 @@
   // ---------- 7. Boot ----------
   function boot() {
     load();
+    if (BG) { registerSync(); bgRun(); return; }
     applyI18n();
     wire();
     registerSync();

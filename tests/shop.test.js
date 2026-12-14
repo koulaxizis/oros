@@ -154,3 +154,46 @@ test("search finds products, partners and resellers; Today shows sales, stock an
   assert.equal(rows[2].kind, "task");
   assert.deepEqual(T.collect({ readJSON: () => null }), []);
 });
+
+// ---------- SHOP-BG (GL-SYNC2 W1, 2026-12-14) ----------
+// Shop read the shops only while its window was on screen; the shell
+// now runs it in a hidden frame (shell.js 10g) and the app reads every
+// shop due there (shop/app.js bgRun).
+{
+  const fs = require("fs");
+  const path = require("path");
+  const shell = fs.readFileSync(path.join(__dirname, "..", "shell.js"), "utf8");
+  const app = fs.readFileSync(path.join(__dirname, "..", "shop", "app.js"), "utf8");
+  const i = shell.indexOf("  var SHOPBG_EVERY"), j = shell.indexOf("  function shopBgTick()", i);
+  const k = shell.indexOf("  function shopBgDue("), l = shell.indexOf("\n  }\n", k) + 4;
+  const due = new Function(shell.slice(i, shell.indexOf("\n", i)) + "\n" + shell.slice(k, l) + "\nreturn shopBgDue;")();
+  const M = 60000, now = Date.UTC(2026, 11, 14, 13, 0);
+
+  test("SHOP-BG: due when a connected shop was never read or read 15+ minutes ago (on any device)", () => {
+    assert.ok(i > 0 && j > i && k > 0, "the shell has the SHOP-BG engine");
+    assert.equal(due(null, [], {}, now), false, "no shop connected: nothing");
+    assert.equal(due(null, ["a"], {}, now), true, "never read");
+    assert.equal(due({ shops: { a: { m: now - 5 * M } } }, ["a"], {}, now), false, "read 5 minutes ago (maybe on another device)");
+    assert.equal(due({ shops: { a: { m: now - 15 * M } } }, ["a"], {}, now), true);
+    assert.equal(due({ shops: { a: { m: now - 2 * M }, b: { m: now - 20 * M } } }, ["a", "b"], {}, now), true, "one of two due");
+    assert.equal(due({ shops: { gone: { m: 0 } } }, ["a"], {}, now), true, "a removed shop's old entry does not count");
+  });
+
+  test("SHOP-BG: at most one hidden run per 15 minutes on this device, even when it failed", () => {
+    assert.equal(due(null, ["a"], { at: now - 3 * M, err: "auth" }, now), false);
+    assert.equal(due(null, ["a"], { at: now - 16 * M }, now), true);
+    assert.equal(due(null, ["a"], { at: now + 60 * M }, now), true, "a clock set back does not block it");
+  });
+
+  test("SHOP-BG: wired in the shell and the app; old-read note", () => {
+    assert.match(shell, /tickSafe\("shopBgTick", shopBgTickThrottled\)/);
+    assert.match(shell, /shopBgStop\(app\.id\)/, "opening Shop stops the hidden frame");
+    assert.match(shell, /frameGo\(f, bgUrl\(app, "shopbg=1"\)\)/);
+    assert.match(shell, /if \(appLive\("shop"\)\) return;/, "an open Shop reads itself");
+    assert.match(app, /oros: "shop-bg-done"/);
+    assert.match(app, /if \(BG\) \{ registerSync\(\); bgRun\(\); return; \}/);
+    assert.equal(C.old({ m: now - 25 * 60 * M }, now), true);
+    assert.equal(C.old({ m: now - 23 * 60 * M }, now), false);
+    assert.equal(C.old(null, now), false, "never read: the app says «Not read yet»");
+  });
+}
