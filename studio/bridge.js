@@ -16,6 +16,8 @@
 //     events "levels" {peaks, running, pos, live?} and "audioError".
 //   - a plugin live on the inputs (bridge 0.5.0): liveOpen(o), liveSet(o), liveClose();
 //     an instrument from a MIDI keyboard the bridge reads (0.6.0): midiDevices(), liveOpen({midi}), midiTake()
+//   - the ACE-Step installer (bridge 0.16.0, wave ACE-4): aceCheck(),
+//     aceInstall(onEvent, follow), aceInstallCancel(), aceUninstall()
 //   - ACE-Step on this computer (bridge 0.15.0, Studio wave ACE-2): aceStatus(),
 //     aceRun(job, chans, onEvent) → { chans, meta, job } (the source sent in
 //     ORA1 blocks, onEvent gets aceStart {job} and aceProgress), aceCancel(job)
@@ -248,6 +250,23 @@
 
   // ACE-Step on this computer (bridge 0.15.0): an older bridge answers "unknown op"
   function aceStatus() { return cmd({ op: "aceStatus" }, 10000); }
+  // the ACE-Step installer (bridge 0.16.0, Studio wave ACE-4): an older bridge answers "unknown op"
+  function aceCheck() { return cmd({ op: "aceCheck" }, 20000); }
+  function aceInstallCancel() { return cmd({ op: "aceInstallCancel" }, 10000).then(null, function () {}); }
+  function aceUninstall() { return cmd({ op: "aceUninstall" }, 60000); }
+  // starts the install (follow: only listens to one already running) → resolves
+  // when it is done; rejects with e.code (download, checksum, space, cancelled…)
+  function aceInstall(onEvent, follow) {
+    return new Promise(function (res, rej) {
+      var off = on(function (ev) {
+        if (ev.event === "closed") { off(); rej(fail("closed")); }
+        else if (ev.event === "aceInstallProgress") { if (onEvent) onEvent(ev); }
+        else if (ev.event === "aceInstallDone") { off(); res(); }
+        else if (ev.event === "aceInstallError") { off(); var e = fail(ev.error || "install"); e.code = ev.code || "failed"; rej(e); }
+      });
+      if (!follow) cmd({ op: "aceInstall" }, 10000).then(null, function (e) { off(); e.code = e.message; rej(e); });
+    });
+  }
   function aceCancel(id) { return cmd({ op: "aceCancel", job: id }, 10000).then(null, function () {}); }
   // one job (an ACE-Step job.json entry) with its source [L, R] at 48 kHz (or
   // none) → { chans, meta, job }; rejects with e.code (cancelled, unapproved…)
@@ -305,7 +324,8 @@
     render: render, renderAll: renderAll, on: on,
     devices: devices, audioOpen: audioOpen, audioClose: audioClose, play: play, start: start, stop: stop, take: take,
     liveOpen: liveOpen, liveSet: liveSet, liveClose: liveClose, midiDevices: midiDevices, midiTake: midiTake,
-    aceStatus: aceStatus, aceRun: aceRun, aceCancel: aceCancel, connected: function () { return !!ws && ws.readyState === 1 && authed; },
+    aceStatus: aceStatus, aceRun: aceRun, aceCancel: aceCancel,
+    aceCheck: aceCheck, aceInstall: aceInstall, aceInstallCancel: aceInstallCancel, aceUninstall: aceUninstall, connected: function () { return !!ws && ws.readyState === 1 && authed; },
     forget: function () { keepToken(""); if (ws) ws.close(); }
   };
 })(typeof window !== "undefined" ? window : this);

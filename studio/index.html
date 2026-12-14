@@ -787,6 +787,16 @@
       <button type="button" id="ace-save" class="chip primary" data-i18n="ace.save">Save the job</button>
     </div>
     <p id="ace-br" class="hint small"></p>
+    <div id="ace-inst" hidden>
+      <p id="ace-inst-say" class="hint small"></p>
+      <ul id="ace-inst-warn" class="hint small"></ul>
+      <p id="ace-inst-prog" class="hint small" role="status" aria-live="polite"></p>
+      <div class="dlg-actions">
+        <button type="button" id="ace-inst-go" class="chip primary" data-i18n="ace.in.go" hidden>Install ACE-Step</button>
+        <button type="button" id="ace-inst-stop" class="chip" data-i18n="ace.in.stop" hidden>Cancel</button>
+        <button type="button" id="ace-inst-rm" class="chip" data-i18n="ace.in.rm" hidden>Uninstall ACE-Step</button>
+      </div>
+    </div>
     <h3 data-i18n="ace.inTitle">Results</h3>
     <p class="hint small" data-i18n="ace.inHint"></p>
     <div class="cp-grid">

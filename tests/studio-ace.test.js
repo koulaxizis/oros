@@ -324,3 +324,82 @@ test("ACE-3 Gate: preview, outline ai, assist.js, Studio's host and the Assistan
     assert.ok(de.includes('"' + k + '":'), k + " DE");
   });
 });
+
+// ---------- ACE-4: the installer through orOS Bridge 0.16.0 ----------
+test("ACE-4: bridge.js installs with progress, reports a failure with its code, follows one running", async () => {
+  let mode = "ok";
+  const asked = [];
+  class FakeWS {
+    constructor() { this.readyState = 0; setTimeout(() => { this.readyState = 1; this.onopen(); }, 0); }
+    reply(o) { setTimeout(() => this.onmessage({ data: JSON.stringify(o) }), 0); }
+    send(d) {
+      const m = JSON.parse(d);
+      asked.push(m.op);
+      if (m.op === "auth") return this.reply({ id: m.id, ok: true });
+      if (m.op === "aceCheck") return this.reply({ id: m.id, ok: true, supported: true, warnings: ["ram"], install: { state: "idle" } });
+      if (m.op === "aceInstall") {
+        if (mode === "busy") return this.reply({ id: m.id, ok: false, code: "busy", error: "busy" });
+        this.reply({ id: m.id, ok: true });
+        setTimeout(() => {
+          this.reply({ event: "aceInstallProgress", step: "uv", pct: 100, done: 1, total: 1 });
+          this.reply({ event: "aceInstallProgress", step: "models", pct: 40, done: 4e9, total: 1e10 });
+          this.reply(mode === "ok" ? { event: "aceInstallDone" } : { event: "aceInstallError", code: "checksum", error: "not the reviewed file" });
+        }, 5);
+        return;
+      }
+      if (m.op === "aceInstallCancel" || m.op === "aceUninstall") return this.reply({ id: m.id, ok: true });
+    }
+    close() {}
+  }
+  const saved = { window: global.window, WebSocket: global.WebSocket, localStorage: global.localStorage };
+  global.window = global; global.WebSocket = FakeWS;
+  global.localStorage = { getItem: () => "tok", setItem() {}, removeItem() {} };
+  try {
+    delete require.cache[require.resolve("../studio/bridge.js")];
+    require("../studio/bridge.js");
+    const B = global.StudioBridge;
+    assert.equal(await B.connect(), "ok");
+    assert.deepEqual((await B.aceCheck()).warnings, ["ram"]);
+    const seen = [];
+    await B.aceInstall((ev) => seen.push(ev.step + ":" + ev.pct));
+    assert.deepEqual(seen, ["uv:100", "models:40"]);
+    mode = "bad";
+    await assert.rejects(B.aceInstall(), (e) => e.code === "checksum" && /reviewed/.test(e.message));
+    mode = "busy";
+    await assert.rejects(B.aceInstall(), (e) => e.code === "busy");
+    // follow: only listens, sends nothing
+    const n = asked.length;
+    const p = B.aceInstall(null, true);
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(asked.length, n, "follow sends no aceInstall");
+    mode = "ok";
+    const p2 = B.aceInstall();
+    await Promise.all([p, p2]);
+    await B.aceInstallCancel();
+    await B.aceUninstall();
+    assert.deepEqual(asked.slice(-2), ["aceInstallCancel", "aceUninstall"]);
+  } finally {
+    Object.assign(global, saved);
+    if (saved.window === undefined) delete global.window;
+    delete global.StudioBridge;
+  }
+});
+
+test("ACE-4: the install part of the dialog, its strings in three languages and the help", () => {
+  const html = read("studio/index.html"), st = read("studio/studio.js"), de = read("i18n/de/studio.js"), br = read("studio/bridge.js");
+  ["ace-inst", "ace-inst-say", "ace-inst-warn", "ace-inst-prog", "ace-inst-go", "ace-inst-stop", "ace-inst-rm"].forEach((id) => assert.ok(html.includes('id="' + id + '"'), id));
+  assert.match(br, /aceCheck: aceCheck, aceInstall: aceInstall, aceInstallCancel: aceInstallCancel, aceUninstall: aceUninstall/);
+  assert.match(st, /function aceInstUi\(B\)/);
+  assert.match(st, /if \(!B \|\| ace\.job \|\| ace\.inst\) return;/, "no uninstall while a job or an install runs");
+  assert.doesNotMatch(st.slice(st.indexOf("function aceInstUi("), st.indexOf("function aceInstStop(")), /innerHTML\s*=(?!\s*"";)/, "bridge text only through textContent");
+  const keys = ["what", "pc", "gpu", "nogpu", "sp.gpu", "sp.apple", "sp.cpu", "w.ram", "w.disk", "unsup", "old", "have", "go", "stop", "rm", "rmSure", "rmDone", "rmFail",
+    "starting", "st.uv", "st.python", "st.source", "st.packages", "st.models", "st.check", "pct", "gbOf", "done",
+    "f.download", "f.checksum", "f.space", "f.packages", "f.tools", "f.files", "f.cancelled", "f.busy", "f.unsupported", "f.other"].map((k) => "ace.in." + k);
+  keys.forEach((k) => {
+    assert.equal(st.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
+    assert.ok(de.includes('"' + k + '":'), k + " in DE");
+  });
+  assert.match(read("studio/help.en.txt"), /`Install ACE-Step`/);
+  assert.match(read("studio/help.el.txt"), /`Εγκατάσταση ACE-Step`/);
+  assert.match(read("i18n/de/help/studio.txt"), /`ACE-Step installieren`/);
+});
