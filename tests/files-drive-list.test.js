@@ -162,7 +162,7 @@ test("Files wires the cloud rows: badge, open downloads first, delete both parts
   const render = fnSource(FILES, "renderEntries");
   assert.match(render, /cdv\.badge\(\)/);
   assert.match(render, /draggable = view !== "trash" && !e\.cloud/);
-  assert.match(fnSource(FILES, "performDelete"), /dropBoth\(p, moveToTrash\)/);
+  assert.match(fnSource(FILES, "performDelete"), /dropBoth\(p, function \(x\) \{\s*return moveToTrash\(x\)/);
   assert.match(fnSource(FILES, "dropBoth"), /removeCloud\(p\)/);
   assert.match(fnSource(FILES, "openDeleteDialog"), /deleteNote\(/);
   assert.match(FILES, /NEED_LOCAL\[labelKey\]\) action = withLocal\(action\)/);

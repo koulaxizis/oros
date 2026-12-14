@@ -572,6 +572,231 @@
     return "";
   }
 
+  // L1 UNDO: Files' undo history for this session (memory only). An op
+  // is { k: "mv"|"trash"|"copy"|"mkdir", ... } as files.js records it;
+  // a new action clears what could be redone; at most UNDO_MAX kept.
+  var UNDO_MAX = 30;
+  function undoNew() { return { past: [], future: [] }; }
+  function undoPush(st, op) {
+    if (!st || !op) return st;
+    st.past.push(op);
+    if (st.past.length > UNDO_MAX) st.past.splice(0, st.past.length - UNDO_MAX);
+    st.future = [];
+    return st;
+  }
+  // The op to undo (moved to the redo list), or null.
+  function undoTake(st) {
+    var op = st && st.past.length ? st.past.pop() : null;
+    if (op) st.future.push(op);
+    return op;
+  }
+  function redoTake(st) {
+    var op = st && st.future.length ? st.future.pop() : null;
+    if (op) st.past.push(op);
+    return op;
+  }
+  // An undo that could not run goes back where it was taken from.
+  function undoPutBack(st, op, wasRedo) {
+    if (!st || !op) return st;
+    var from = wasRedo ? st.past : st.future, to = wasRedo ? st.future : st.past;
+    var i = from.lastIndexOf(op);
+    if (i !== -1) from.splice(i, 1);
+    to.push(op);
+    return st;
+  }
+  // The pairs to run backwards: [[to, from], ...] in reverse order, so a
+  // chain of moves (a→b, b→c) unwinds c→b before b→a.
+  function undoPairs(pairs) {
+    return (pairs || []).slice().reverse().map(function (pr) { return [pr[1], pr[0]]; });
+  }
+
+  // ---------- L4 batch rename ----------
+  // The new name of item i of a batch. o.mode: "replace" (o.find →
+  // o.repl, o.matchCase), "add" (o.text at o.where "start"|"end"),
+  // "number" (o.tpl with {n} and {name}, o.start, o.pad digits) or
+  // "case" (o.caseKind "lower"|"upper"|"title"). o.keepExt leaves a
+  // file's extension as it is.
+  function batchName(name, isDir, o, i) {
+    name = String(name);
+    o = o || {};
+    var stem = name, ext = "";
+    if (o.keepExt && !isDir) {
+      var dot = name.lastIndexOf(".");
+      if (dot > 0) { stem = name.slice(0, dot); ext = name.slice(dot); }
+    }
+    var out = stem;
+    if (o.mode === "replace") {
+      if (!o.find) return name;
+      var re = new RegExp(String(o.find).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), o.matchCase ? "g" : "gi");
+      var repl = String(o.repl || "");
+      out = stem.replace(re, function () { return repl; });
+    } else if (o.mode === "add") {
+      out = o.where === "start" ? String(o.text || "") + stem : stem + String(o.text || "");
+    } else if (o.mode === "number") {
+      var n = (parseInt(o.start, 10) || 0) + (i || 0);
+      var pad = Math.max(1, Math.min(9, parseInt(o.pad, 10) || 1));
+      var num = String(Math.abs(n));
+      while (num.length < pad) num = "0" + num;
+      if (n < 0) num = "-" + num;
+      var tpl = String(o.tpl == null || o.tpl === "" ? "{n}" : o.tpl);
+      if (tpl.indexOf("{n}") === -1) tpl += " {n}";
+      out = tpl.replace(/\{name\}/g, function () { return stem; }).replace(/\{n\}/g, num);
+    } else if (o.mode === "case") {
+      if (o.caseKind === "upper") out = stem.toUpperCase();
+      else if (o.caseKind === "title") {
+        out = stem.toLowerCase().replace(/(^|[\s_\-.(\[])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); });
+      } else out = stem.toLowerCase();
+    } else return name;
+    return (out + ext).trim();
+  }
+  // Status of each new name: "same" (unchanged), "bad" (empty, "." or
+  // "..", or a character badRe forbids, or reserved(dir, name)), "dup"
+  // (two items of one folder would get it) or "taken" (an item of the
+  // folder that stays as it is has it); otherwise "ok". Names compare
+  // without case, so a batch never makes two names Windows can't hold.
+  function batchCheck(items, newNames, others, badRe, reserved) {
+    var key = function (dir, n) { return dir + "\n" + String(n).toLowerCase(); };
+    var stay = {}, count = {};
+    Object.keys(others || {}).forEach(function (dir) {
+      (others[dir] || []).forEach(function (n) { stay[key(dir, n)] = 1; });
+    });
+    items.forEach(function (it, i) {
+      if (newNames[i] === it.name) stay[key(it.dir, it.name)] = 1;
+      else { var k = key(it.dir, newNames[i]); count[k] = (count[k] || 0) + 1; }
+    });
+    return items.map(function (it, i) {
+      var nn = newNames[i];
+      if (nn === it.name) return "same";
+      if (!nn || nn === "." || nn === ".." || (badRe && badRe.test(nn)) || (reserved && reserved(it.dir, nn))) return "bad";
+      var k = key(it.dir, nn);
+      if (count[k] > 1) return "dup";
+      if (stay[k] && k !== key(it.dir, it.name)) return "taken";
+      return "ok";
+    });
+  }
+  // The moves for pairs [from, to] (full paths) in an order where each
+  // target is free when its turn comes; a ring (a→b, b→a) goes through
+  // a temporary name first. Steps are [from, to]; undoPairs unwinds them.
+  function batchSteps(pairs) {
+    var low = function (p) { return String(p).toLowerCase(); };
+    var busy = {}, todo = [], steps = [], seq = 0;
+    (pairs || []).forEach(function (pr) { busy[low(pr[0])] = (busy[low(pr[0])] || 0) + 1; todo.push([pr[0], pr[1]]); });
+    while (todo.length) {
+      var moved = false;
+      for (var i = 0; i < todo.length; i++) {
+        var pr = todo[i];
+        if (busy[low(pr[1])] && low(pr[1]) !== low(pr[0])) continue;
+        steps.push([pr[0], pr[1]]);
+        busy[low(pr[0])]--;
+        busy[low(pr[1])] = (busy[low(pr[1])] || 0) + 1;
+        todo.splice(i, 1);
+        i--;
+        moved = true;
+      }
+      if (!moved) {
+        var first = todo[0], cut = first[0].lastIndexOf("/");
+        var tmp = first[0].slice(0, cut + 1) + ".oros-rename-" + Date.now().toString(36) + "-" + (seq++) + "-" + first[0].slice(cut + 1);
+        steps.push([first[0], tmp]);
+        busy[low(first[0])]--;
+        busy[low(tmp)] = 1;
+        first[0] = tmp;
+      }
+    }
+    return steps;
+  }
+
+  // ---------- L7 filter ----------
+  // Kind of an item by its extension (for the filter's kind list).
+  var KINDS = {
+    image: ["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "avif", "heic", "heif", "svg", "tif", "tiff", "dng", "cr2", "nef", "arw", "raw"],
+    audio: ["mp3", "wav", "flac", "ogg", "oga", "opus", "m4a", "aac", "aif", "aiff", "wma", "mid", "midi"],
+    video: ["mp4", "mkv", "webm", "mov", "avi", "m4v", "wmv", "mpg", "mpeg", "3gp", "ogv"],
+    doc: ["pdf", "txt", "md", "doc", "docx", "odt", "rtf", "xls", "xlsx", "ods", "csv", "ppt", "pptx", "odp", "epub", "html", "htm", "json", "xml", "rpp"],
+    archive: ["zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "xz", "zst", "iso"]
+  };
+  function kindOf(name, isDir) {
+    if (isDir) return "folder";
+    var ext = extOf(name);
+    for (var k in KINDS) if (KINDS[k].indexOf(ext) !== -1) return k;
+    return "other";
+  }
+  // "*.jpg; IMG_*" style patterns, case- and accent-blind: * any run,
+  // ? one character; a part without them matches anywhere in the name.
+  function globMatch(pattern, name) {
+    var parts = String(pattern || "").split(/[;,]/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (!parts.length) return true;
+    var n = fold(name);
+    return parts.some(function (p) {
+      var fp = fold(p);
+      if (!/[*?]/.test(fp)) return n.indexOf(fp) !== -1;
+      var re = "^" + fp.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[\\s\\S]*").replace(/\?/g, "[\\s\\S]") + "$";
+      return new RegExp(re).test(n);
+    });
+  }
+  function filterEntries(entries, f) {
+    f = f || {};
+    return (entries || []).filter(function (e) {
+      if (f.kind && kindOf(e.name, e.dir) !== f.kind) return false;
+      return globMatch(f.q, e.disp || e.name) || (e.disp && globMatch(f.q, e.name));
+    });
+  }
+
+  // ---------- L8 view per folder ----------
+  // views: { key: { l: "list"|"grid", f: "name"|"size"|"date", a: bool, t } }.
+  // A folder without its own view takes the nearest parent's, then the
+  // default. Keys of places ("@recent") never inherit.
+  var VIEWS_MAX = 300;
+  function viewFor(views, key, def) {
+    views = views || {};
+    var k = String(key || "");
+    while (k) {
+      if (views[k]) return { v: views[k], from: k };
+      if (k.charAt(0) === "@") break;
+      var i = k.lastIndexOf("/");
+      if (i <= 0) break;
+      k = k.slice(0, i);
+    }
+    return { v: def, from: "" };
+  }
+  function viewSet(views, key, v, def, now) {
+    var out = {};
+    Object.keys(views || {}).forEach(function (k) { out[k] = views[k]; });
+    delete out[key];
+    var inh = viewFor(out, key, def).v || {};
+    var same = inh.l === v.l && inh.f === v.f && inh.a === v.a;
+    if (!same) out[key] = { l: v.l, f: v.f, a: v.a, t: now || Date.now() };
+    var keys = Object.keys(out);
+    if (keys.length > VIEWS_MAX) {
+      keys.sort(function (x, y) { return (out[x].t || 0) - (out[y].t || 0); });
+      keys.slice(0, keys.length - VIEWS_MAX).forEach(function (k) { delete out[k]; });
+    }
+    return out;
+  }
+  // A folder renamed or moved keeps its views (and its subfolders').
+  function viewMove(views, from, to) {
+    var out = {};
+    Object.keys(views || {}).forEach(function (k) {
+      if (k === from || k.indexOf(from + "/") === 0) out[to + k.slice(from.length)] = views[k];
+      else out[k] = views[k];
+    });
+    return out;
+  }
+
+  // ---------- L9 hidden files ----------
+  // Hidden like on Linux (a leading dot, a trailing ~ backup) plus the
+  // files Windows and macOS leave in synced folders and orOS's own
+  // .oros-lock / .oros-studio-lock files.
+  var HIDDEN_NAMES = ["desktop.ini", "thumbs.db", "ehthumbs.db", "$recycle.bin", "system volume information"];
+  function isHiddenName(name) {
+    name = String(name || "");
+    if (!name) return false;
+    if (name.charAt(0) === "." || name.charAt(name.length - 1) === "~") return true;
+    var low = name.toLowerCase();
+    // orOS's own lock files beside a project (Studio, REAPER bridge)
+    if (/\.oros-(studio-)?lock$/.test(low)) return true;
+    return HIDDEN_NAMES.indexOf(low) !== -1;
+  }
+
   var api = {
     ROOT: ROOT, TRASH: TRASH, TRASH_DAYS: TRASH_DAYS, DAY: DAY,
     baseName: baseName, parentOf: parentOf, isTrashPath: isTrashPath, safePath: safePath,
@@ -589,7 +814,13 @@
     crc32: crc32, shouldStore: shouldStore, zipNameFor: zipNameFor, zipBuild: zipBuild,
     zipSafePath: zipSafePath, extractPlan: extractPlan,
     thumbKind: thumbKind, THUMB_MAX: THUMB_MAX,
-    crumbs: crumbs
+    crumbs: crumbs,
+    UNDO_MAX: UNDO_MAX, undoNew: undoNew, undoPush: undoPush, undoTake: undoTake, redoTake: redoTake,
+    undoPutBack: undoPutBack, undoPairs: undoPairs,
+    batchName: batchName, batchCheck: batchCheck, batchSteps: batchSteps,
+    kindOf: kindOf, globMatch: globMatch, filterEntries: filterEntries,
+    VIEWS_MAX: VIEWS_MAX, viewFor: viewFor, viewSet: viewSet, viewMove: viewMove,
+    isHiddenName: isHiddenName
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosFilesCore = api;

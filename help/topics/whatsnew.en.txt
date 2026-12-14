@@ -3,8 +3,24 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
-## Version 10.28.00
+## Version 10.30.00
 - **Claude can work on Layout files in your folders.** The Layout files you keep in your own folders (Layout's home, `In your folders`, such as a book's Layout folder in orOS Drive) now reach orOS Gate: Claude sees them in Layout's list, reads one by its name or path, and changes it. Layout opens the file as its home does, makes the change, and saves it back to the same file. Undo puts the file back as it was.
+- **Card purchases read twice join more often.** When the account's copy of a card purchase is cut short (Alpha writes only the first 20 characters, «ANTHROPIC* CLAUDE SU»), it still joins the card's line, so the purchase counts once.
+
+## Version 10.29.00
+- **Undo in Files.** Ctrl+Z undoes the last rename, move, copy, new folder or move to the Trash (also Undo on the message), and Ctrl+Y does it again. Nothing is ever overwritten: if an item changed meanwhile, Files says so.
+- **See what Files is doing.** A copy, move, move to the Trash or Drive download that takes a while shows in the status bar; click it for the list with progress, Pause and Cancel.
+- **Information panel in Files.** The (i) button, the row menu or Alt+Enter shows the selected item's kind, size, place, date, tags, cloud state and a picture preview; Compute gives its SHA-256.
+- **Rename many files at once.** Select several and press Rename: replace text, add text, number them or change case, with every new name shown first; one Ctrl+Z undoes it all.
+- **Files by keyboard.** Arrows, Shift and Ctrl+A select, F2 renames, Ctrl+C/X/V copy and move between folders, Backspace and Alt+arrows go up, back and forward, typing a name jumps to it; ? lists every shortcut.
+- **Tabs and two folders side by side in Files (computer).** Open folders in tabs (middle click or the row menu), and press F3 for a second folder beside the list: drag between them or copy and move the selection there.
+- **Filter a folder.** The funnel beside the search (Ctrl+I) narrows the open folder to a name, a pattern like *.jpg or a kind; select what is left, or invert the selection (Ctrl+Shift+I).
+- **Each folder keeps its view.** Put Photos in the grid or sort a folder by date, and it opens that way again; subfolders follow until they get their own.
+- **Hidden files stay hidden.** Dot files, desktop.ini, Thumbs.db and the .oros-lock files beside a project no longer crowd folders; Ctrl+H or «N hidden» in the status bar shows them.
+
+## Version 10.28.00
+- **Studio and REAPER, one more step to working on the same song in both.** When you save a REAPER song from Studio, the NULL JSFX effects you added now go into the REAPER file too (as CLAP, or as JSFX when the song already uses them that way), with their automation, the order of the effects, the order of the tracks, folders and sends. Other plugins keep their places. What Studio cannot write yet is still named in the message and stays in Studio. Checked in REAPER 7.86 on Windows: the file opens with every setting in place.
+- **Match the target** also sets the Target of the NULL Maximizer, so its own Learn in REAPER aims at the same loudness.
 
 ## Version 10.27.00
 - **Budget knows which line paid which invoice and order.** A bank or cash line that paid an invoice of yours (same amount, within 10 days, the client's name in the bank text) is linked to it, and takes the invoice's area when it has none. One receipt for a day's sales can cover several lines that add up to it, and it never counts as new income. Supplier invoices are linked the same way. A shop order shows the line that paid it (Viva, PayPal, bank or cash), and only orders without a payment stay to check; cash on delivery waits for the courier.
