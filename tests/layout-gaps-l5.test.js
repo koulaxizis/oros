@@ -101,3 +101,16 @@ test("chat-20261212-7: a queued edit that removes things never runs twice", () =
   assert.match(g, /function editRemoves\(a\) \{[\s\S]{0,200}st\.op === "delpages" \|\| st\.op === "delete" \|\| \(st\.op === "framemod" && !!st\.del\)/);
   assert.match(g, /if \(x\.n === "edit_in_app" && !res\.ok && askLast === "none" && editRemoves\(x\.a\)\) \{[\s\S]{0,300}never run twice[\s\S]{0,300}\}\s*else if \(\(x\.n === "files_delete"/);
 });
+
+test("glr-20261214-lyf120: a name with a folder path keeps up to 1000 characters, a plain name 120", () => {
+  const AC = require(path.join(ROOT, "assistant/core.js"));
+  const cats = { layout: C };
+  const long = "Drive/ckDesktop/" + "Γλαρόλυκοι εκδόσεις/".repeat(6) + "Περιοδικό τεύχος 5";
+  assert.ok(long.length > 121);
+  const e = AC.normEdit({ app: "layout", designs: "folder", name: long, steps: [{ op: "grey", pages: "odd" }] }, cats);
+  assert.equal(e.name, long);
+  const r = AC.normReadApp({ app: "layout", designs: "named", name: long }, cats);
+  assert.equal(r.name, long);
+  assert.equal(AC.normReadApp({ app: "layout", designs: "named", name: "x".repeat(300) }, cats).name.length, 120);
+  assert.equal(AC.normEdit({ app: "layout", designs: "named", name: "/" + "y".repeat(1200), steps: [{ op: "grey" }] }, cats).name.length, 1000);
+});
