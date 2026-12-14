@@ -124,8 +124,33 @@
     for (var i = 0; i < 5; i++) { if (i) out += "01"; out += (par[i] === "L" ? EAN_L : EAN_G)[d[i]]; }
     return out;
   }
+  // ISSN (GL-L5-PDFX, magazines): "1234-5679" → its 8 digits when the
+  // check digit is right, else ""; the EAN-13 is 977 + the first 7
+  // digits + the 2-digit variant (00 normally) + the EAN check digit
+  function issn8(s) {
+    var d = String(s || "").replace(/^\s*issn:?\s*/i, "").replace(/[\s\u2010-\u2015-]/g, "").toUpperCase();
+    if (!/^\d{7}[\dX]$/.test(d)) return "";
+    var sum = 0;
+    for (var i = 0; i < 7; i++) sum += (+d[i]) * (8 - i);
+    var c = (11 - sum % 11) % 11;
+    return (c === 10 ? "X" : String(c)) === d[7] ? d : "";
+  }
+  function issn13(s, variant) {
+    var d = issn8(s), v = variant === undefined || variant === "" ? "00" : String(variant);
+    if (!d || !/^\d{2}$/.test(v)) return "";
+    var d12 = "977" + d.slice(0, 7) + v;
+    return d12 + check13(d12);
+  }
+  // EAN-2 add-on (a magazine's issue number): 20 modules, its parity
+  // from the value mod 4
+  var EAN2_P = ["LL", "LG", "GL", "GG"];
+  function ean2(code) {
+    if (!/^\d{2}$/.test(code || "")) return null;
+    var par = EAN2_P[(+code) % 4];
+    return "01011" + (par[0] === "L" ? EAN_L : EAN_G)[+code[0]] + "01" + (par[1] === "L" ? EAN_L : EAN_G)[+code[1]];
+  }
   function addonPath(code) {
-    var bars = ean5(code);
+    var bars = /^\d{2}$/.test(code || "") ? ean2(code) : ean5(code);
     if (!bars) return "";
     var f4 = function (n) { return String(Math.round(n * 10000) / 10000); }, out = "", N = bars.length;
     for (var i = 0; i < N; i++) {
@@ -302,7 +327,7 @@
   var API = {
     SIZES: SIZES, PAPERS: PAPERS, MM: MM, STR: STR,
     spineMm: spineMm, paper: paper, geometry: geometry, build: build,
-    isbn13: isbn13, ean13: ean13, barsPath: barsPath, ean5: ean5, addonPath: addonPath
+    isbn13: isbn13, ean13: ean13, barsPath: barsPath, ean5: ean5, addonPath: addonPath, issn8: issn8, issn13: issn13, ean2: ean2
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else { root.orosDK = root.orosDK || {}; root.orosDK.cover = API; }

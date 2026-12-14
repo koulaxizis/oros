@@ -240,6 +240,24 @@
       return true;
     } catch (e) { return false; }
   }
+  // LY-LINEART: an image of at most 256 colours (sampled once per
+  // picture, cached on it); big photos stop at the 257th colour
+  function lineArt(img) {
+    if (img.__orosArt !== undefined) return img.__orosArt;
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, r = false;
+    if (w * h > 0 && w * h <= 40e6 && A.fewColours) {
+      try {
+        var cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        var c = cv.getContext("2d");
+        c.drawImage(img, 0, 0);
+        r = A.fewColours(c, w, h);
+        cv.width = cv.height = 1;
+      } catch (e) { r = false; }
+    }
+    try { img.__orosArt = r; } catch (e) {}
+    return r;
+  }
   // The visible part of one image, resampled to `ppi` (never up).
   // flat: on white, as a JPEG (PDF/X-1a holds no transparency, LY-W9).
   // o: { jq JPEG quality 40-100, jpg: an opaque PNG becomes a JPEG }
@@ -251,14 +269,19 @@
       if (!img) return null;
       var k = (img.naturalWidth || img.width) / (it.iw || 1);
       var src = { x: crop.src.x * k, y: crop.src.y * k, w: crop.src.w * k, h: crop.src.h * k };
-      var cw = Math.max(1, Math.round(Math.min(src.w, crop.rect.w / 72 * ppi)));
-      var ch = Math.max(1, Math.round(Math.min(src.h, crop.rect.h / 72 * ppi)));
+      // LY-LINEART (GL-L5-GAPS 26): line art (a PNG of at most 256
+      // colours: a barcode, a logo) keeps its own pixels, never
+      // resampled, never a JPEG; a print RIP keeps its edges sharp
+      var art = /\.png$/.test(it.a) && !o.noArt && lineArt(img);
+      var cw = Math.max(1, Math.round(art ? src.w : Math.min(src.w, crop.rect.w / 72 * ppi)));
+      var ch = Math.max(1, Math.round(art ? src.h : Math.min(src.h, crop.rect.h / 72 * ppi)));
       var cv = document.createElement("canvas");
       cv.width = cw; cv.height = ch;
       // soft edges (LY-W14): the picture carries them as transparency
       var fx = M.itemFx ? M.itemFx(it) : null, fe = fx && fx.fe || 0;
-      var png = (/\.png$/.test(it.a) || fe > 0) && !flat, q = o.jq >= 40 ? o.jq / 100 : flat ? 0.95 : 0.9;
+      var png = (/\.png$/.test(it.a) || fe > 0) && (!flat || art), q = o.jq >= 40 ? o.jq / 100 : flat ? 0.95 : 0.9;
       var cx = cv.getContext("2d");
+      if (art) cx.imageSmoothingEnabled = false;
       if (flat && !fe) { cx.fillStyle = "#fff"; cx.fillRect(0, 0, cw, ch); }
       mirror(cx, crop, cw, ch);
       cx.drawImage(img, src.x, src.y, src.w, src.h, 0, 0, cw, ch);
@@ -271,11 +294,11 @@
         adj = (adj ? adj + "-" : "") + "fe" + fe;
       }
       var was = png;
-      if (png && o.jpg && !fe && opaque(cx, cw, ch)) png = false;
+      if (png && o.jpg && !fe && !art && opaque(cx, cw, ch)) png = false;
       return toBlob(cv, png ? "image/png" : "image/jpeg", q).then(function (b) { return b.arrayBuffer(); }).then(function (ab) {
         return { data: new Uint8Array(ab), fmt: png ? "PNG" : "JPEG", rect: crop.rect, alias: it.id + "-" + ppi + "-" + Math.round(q * 100) + (flat ? "w" : "") + (crop.fh ? "h" : "") + (crop.fv ? "v" : "") + (adj ? "-" + adj : ""),
                  down: cw < Math.round(src.w) - 1, px: [cw, ch], src: [Math.round(src.w), Math.round(src.h)], was: was && !png ? "PNG" : "",
-                 ppiOut: Math.round(cw / (crop.rect.w / 72)) };
+                 ppiOut: Math.round(cw / (crop.rect.w / 72)), art: art ? 1 : 0 };
       });
     });
   }
@@ -378,7 +401,7 @@
       });
       return chain;
     }).then(function () {
-      return fxPictures(doc, pages, opts.layout || (doc === LY.doc && ED.L ? ED.L : null), images, Math.min(opts.ppi || 300, 150));
+      return fxPictures(doc, pages, opts.layout || (doc === LY.doc && ED.L ? ED.L : null), images, Math.min(opts.ppi || 300, opts.rgb ? 150 : 300));   // GL-L5-GAPS 25: a print shadow at 300 ppi; the text above it stays vector
     }).then(function () {
       return opts.cover ? coverPage(JsPDF, doc, opts.cover, opts.ppi || 150, !!opts.tagged) : null;
     }).then(function (first) {
@@ -472,12 +495,19 @@
     }
     exporting = true;
     LY.toast(t("exp.working"));
-    var suffix = prof.k === "ebook" ? "-ebook" : "";
+    var suffix = prof.k === "ebook" ? "-ebook" : "", bad = 0;
     pdfBlob(d, opts).then(function (blob) {
+      // GL-L5-PDFX: a print edition is a PDF/X-4 in the printer's CMYK
+      // (colours and pictures), with its output intent
+      if (prof.k !== "print") return blob;
+      return Promise.all([blob.arrayBuffer(), script("pdfout.js", "LY_PDFOUT")]).then(function (r) {
+        return r[1].pdfx(doc, new Uint8Array(r[0]), { cmyk: true, pics: true });
+      }).then(function (x) { bad = (x.problems || []).length; return new Blob([x.bytes], { type: "application/pdf" }); });
+    }).then(function (blob) {
       return saveBlob(blob, fileName(doc, suffix + ".pdf"), "application/pdf", "PDF", ".pdf");
     }).then(function (ok) {
       exporting = false;
-      if (ok) LY.toast(ed.isbn ? t("out.doneIsbn", { isbn: ed.isbn }) : t("exp.done"));
+      if (ok) LY.toast(bad ? t("exp.x4Bad", { n: bad }) : ed.isbn ? t("out.doneIsbn", { isbn: ed.isbn }) : t("exp.done"));
     }, function (e) {
       exporting = false;
       try { console.error("[orOS] layout: PDF export failed", e); } catch (x) {}

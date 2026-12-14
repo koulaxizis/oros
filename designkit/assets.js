@@ -73,6 +73,20 @@
     return false;
   }
 
+  // LY-LINEART (GL-L5-GAPS 26): line art (a barcode, a logo, a scan of
+  // text: at most 256 colours) stays a lossless PNG; a JPEG would blur
+  // its edges and add noise between the bars
+  function fewColours(ctx, w, h) {
+    try {
+      var data = ctx.getImageData(0, 0, w, h).data, seen = {}, n = 0;
+      for (var i = 0; i < data.length; i += 4) {
+        var k = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
+        if (!seen[k]) { seen[k] = 1; if (++n > 256) return false; }
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+
   function toBlob(cv, type, q) {
     return new Promise(function (resolve, reject) {
       cv.toBlob(function (b) { if (b) resolve(b); else reject(new Error("encode")); }, type, q);
@@ -98,7 +112,7 @@
         var ctx = cv.getContext("2d");
         if (!ctx) throw new Error("encode");
         ctx.drawImage(img, 0, 0, cw, ch);
-        var alpha = hasAlpha(ctx, cw, ch);
+        var alpha = hasAlpha(ctx, cw, ch) || fewColours(ctx, cw, ch);   // LY-LINEART: line art stays PNG
         return toBlob(cv, alpha ? "image/png" : "image/jpeg", 0.92).then(function (b) { return { blob: b, alpha: alpha, cw: cw, ch: ch }; });
       }
       // a canvas too big for this browser fails to draw or encode: once more within SAFE_AREA
@@ -191,6 +205,6 @@
   root.orosDK.assets = {
     FOLDER: FOLDER, MAX_SIDE: MAX_SIDE, FULL_SIDE: FULL_SIDE, FULL_AREA: FULL_AREA, SAFE_AREA: SAFE_AREA, OLD_SIDE: OLD_SIDE, ID_RE: ID_RE, scaleFor: scaleFor,
     importFile: importFile, get: get, load: load, blob: blob, put: put,
-    onChange: onChange, retryMissing: retryMissing, isMissing: isMissing, decode: decode
+    onChange: onChange, retryMissing: retryMissing, isMissing: isMissing, decode: decode, fewColours: fewColours
   };
 })(window);
