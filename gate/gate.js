@@ -857,7 +857,7 @@
       }
       return o.managed === false || p.manage_stock === true;
     });
-    var plan = W.productPlan(S, d, list, v2, { acct: o.acct, now: o.now, today: o.today, setQty: o.setQty !== false, vat: isObj(d.settings) ? d.settings.vat : 24 });
+    var plan = W.productPlan(S, d, list, v2, { acct: o.acct, now: o.now, readAt: o.readAt, today: o.today, setQty: o.setQty !== false, vat: isObj(d.settings) ? d.settings.vat : 24 });
     return { d: d, plan: plan };
   }
   // the brand asked for: an id, or a name the shop's products carry → { id, name } | { err }
@@ -5751,7 +5751,7 @@
       return batch();
     }).then(function () {
       var raw = readStore("oros-stock-data"), t = Date.now();
-      var sp = stockShopPlan(S, W, raw, products, vars, { acct: acct.id, now: t, today: ymd(t), managed: managed, pub: pub, brand: brand.id, setQty: setQty });
+      var sp = stockShopPlan(S, W, raw, products, vars, { acct: acct.id, now: t, readAt: now, today: ymd(t), managed: managed, pub: pub, brand: brand.id, setQty: setQty });
       var pl = sp.plan, st = pl.stats, head = { shop: acct.name, brand: brand.name || "all", products: pl.links.length, added: st.added, updated: st.updated, same: st.same, counted: st.qty };
       if (!pl.items.length && !pl.move) return { ok: true, a: ["stock"], k: 0, c: JSON.stringify(Object.assign(head, { note: "Nothing new: Stock already has these products with the shop's quantities." })) };
       var ap = stockApply(S, sp.d, pl, t, "");
