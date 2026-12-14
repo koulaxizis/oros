@@ -240,6 +240,24 @@
       return true;
     } catch (e) { return false; }
   }
+  // LY-LINEART: an image of at most 256 colours (sampled once per
+  // picture, cached on it); big photos stop at the 257th colour
+  function lineArt(img) {
+    if (img.__orosArt !== undefined) return img.__orosArt;
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, r = false;
+    if (w * h > 0 && w * h <= 40e6 && A.fewColours) {
+      try {
+        var cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        var c = cv.getContext("2d");
+        c.drawImage(img, 0, 0);
+        r = A.fewColours(c, w, h);
+        cv.width = cv.height = 1;
+      } catch (e) { r = false; }
+    }
+    try { img.__orosArt = r; } catch (e) {}
+    return r;
+  }
   // The visible part of one image, resampled to `ppi` (never up).
   // flat: on white, as a JPEG (PDF/X-1a holds no transparency, LY-W9).
   // o: { jq JPEG quality 40-100, jpg: an opaque PNG becomes a JPEG }
@@ -251,14 +269,19 @@
       if (!img) return null;
       var k = (img.naturalWidth || img.width) / (it.iw || 1);
       var src = { x: crop.src.x * k, y: crop.src.y * k, w: crop.src.w * k, h: crop.src.h * k };
-      var cw = Math.max(1, Math.round(Math.min(src.w, crop.rect.w / 72 * ppi)));
-      var ch = Math.max(1, Math.round(Math.min(src.h, crop.rect.h / 72 * ppi)));
+      // LY-LINEART (GL-L5-GAPS 26): line art (a PNG of at most 256
+      // colours: a barcode, a logo) keeps its own pixels, never
+      // resampled, never a JPEG; a print RIP keeps its edges sharp
+      var art = /\.png$/.test(it.a) && !o.noArt && lineArt(img);
+      var cw = Math.max(1, Math.round(art ? src.w : Math.min(src.w, crop.rect.w / 72 * ppi)));
+      var ch = Math.max(1, Math.round(art ? src.h : Math.min(src.h, crop.rect.h / 72 * ppi)));
       var cv = document.createElement("canvas");
       cv.width = cw; cv.height = ch;
       // soft edges (LY-W14): the picture carries them as transparency
       var fx = M.itemFx ? M.itemFx(it) : null, fe = fx && fx.fe || 0;
-      var png = (/\.png$/.test(it.a) || fe > 0) && !flat, q = o.jq >= 40 ? o.jq / 100 : flat ? 0.95 : 0.9;
+      var png = (/\.png$/.test(it.a) || fe > 0) && (!flat || art), q = o.jq >= 40 ? o.jq / 100 : flat ? 0.95 : 0.9;
       var cx = cv.getContext("2d");
+      if (art) cx.imageSmoothingEnabled = false;
       if (flat && !fe) { cx.fillStyle = "#fff"; cx.fillRect(0, 0, cw, ch); }
       mirror(cx, crop, cw, ch);
       cx.drawImage(img, src.x, src.y, src.w, src.h, 0, 0, cw, ch);
@@ -271,11 +294,11 @@
         adj = (adj ? adj + "-" : "") + "fe" + fe;
       }
       var was = png;
-      if (png && o.jpg && !fe && opaque(cx, cw, ch)) png = false;
+      if (png && o.jpg && !fe && !art && opaque(cx, cw, ch)) png = false;
       return toBlob(cv, png ? "image/png" : "image/jpeg", q).then(function (b) { return b.arrayBuffer(); }).then(function (ab) {
         return { data: new Uint8Array(ab), fmt: png ? "PNG" : "JPEG", rect: crop.rect, alias: it.id + "-" + ppi + "-" + Math.round(q * 100) + (flat ? "w" : "") + (crop.fh ? "h" : "") + (crop.fv ? "v" : "") + (adj ? "-" + adj : ""),
                  down: cw < Math.round(src.w) - 1, px: [cw, ch], src: [Math.round(src.w), Math.round(src.h)], was: was && !png ? "PNG" : "",
-                 ppiOut: Math.round(cw / (crop.rect.w / 72)) };
+                 ppiOut: Math.round(cw / (crop.rect.w / 72)), art: art ? 1 : 0 };
       });
     });
   }
@@ -378,13 +401,14 @@
       });
       return chain;
     }).then(function () {
-      return fxPictures(doc, pages, opts.layout || (doc === LY.doc && ED.L ? ED.L : null), images, Math.min(opts.ppi || 300, 150));
+      return fxPictures(doc, pages, opts.layout || (doc === LY.doc && ED.L ? ED.L : null), images, Math.min(opts.ppi || 300, opts.rgb ? 150 : 300));   // GL-L5-GAPS 25: a print shadow at 300 ppi; the text above it stays vector
     }).then(function () {
       return opts.cover ? coverPage(JsPDF, doc, opts.cover, opts.ppi || 150, !!opts.tagged) : null;
     }).then(function (first) {
       var L = opts.layout || (doc === LY.doc && ED.L ? ED.L : LY.R.computeLayout(doc));
       var pdf = P.build(doc, { pages: pages, spreads: !!(opts.spreads && doc.setup.facing), bleed: opts.bleed, marks: opts.marks, title: doc.name, rgb: !!opts.rgb, lang: opts.lang || "", creep: opts.creep || 0, tagged: !!opts.tagged, plain: !!opts.plain },
-        { jsPDF: JsPDF, layout: L, images: images, pdf: first, links: opts.links, outline: opts.outline, role: opts.tagged ? roleFor(doc) : null });
+        { jsPDF: JsPDF, layout: L, images: images, pdf: first, links: opts.links, outline: opts.outline, role: opts.tagged ? roleFor(doc) : null,
+          artifacts: opts.tagged && window.LY_OUT && window.LY_OUT.barcodeItems ? window.LY_OUT.barcodeItems(doc) : null });
       return opts.back ? coverPage(JsPDF, doc, opts.back, opts.ppi || 150, !!opts.tagged, pdf, true) : pdf;
     });
   }
@@ -395,7 +419,8 @@
   // → Promise<{ blob, fw, fh (pt) } | null>
   // L2 (Glarolykoi 2026-12-08): any other document gives its first page
   // (back: its last page) whole; back = the Book cover's back panel.
-  function frontPanel(cd, ppi, maxH, back) {
+  // maxW (LY-COVSZ): also at most maxW px wide (EPUB cover 1600×2400).
+  function frontPanel(cd, ppi, maxH, back, maxW) {
     var g = cd && cd.setup && cd.setup.ext && cd.setup.ext.cover;
     var all = cd ? M.pagesInOrder(cd) : [], page = g || !back ? all[0] : all[all.length - 1];
     if (!page) return Promise.resolve(null);
@@ -405,7 +430,7 @@
     var chain = Promise.resolve();
     imageItems(cd, [page.id]).forEach(function (it) { chain = chain.then(function () { return A.load(it.a); }); });
     return chain.then(function () {
-      var scale = Math.min(maxH ? maxH / fh : ppi / 72, Math.sqrt(16e6 / (cd.setup.w * cd.setup.h)));
+      var scale = Math.min(maxH ? maxH / fh : ppi / 72, maxW ? maxW / fw : Infinity, Math.sqrt(16e6 / (cd.setup.w * cd.setup.h)));
       var full = LY.R.renderPage(cd, page, LY.R.computeLayout(cd), scale, { getImage: A.get, background: "#fff" });
       var cv = document.createElement("canvas");
       cv.width = Math.max(1, Math.round(fw * scale)); cv.height = Math.max(1, Math.round(fh * scale));
@@ -472,12 +497,19 @@
     }
     exporting = true;
     LY.toast(t("exp.working"));
-    var suffix = prof.k === "ebook" ? "-ebook" : "";
+    var suffix = prof.k === "ebook" ? "-ebook" : "", bad = 0;
     pdfBlob(d, opts).then(function (blob) {
+      // GL-L5-PDFX: a print edition is a PDF/X-4 in the printer's CMYK
+      // (colours and pictures), with its output intent
+      if (prof.k !== "print") return blob;
+      return Promise.all([blob.arrayBuffer(), script("pdfout.js", "LY_PDFOUT")]).then(function (r) {
+        return r[1].pdfx(doc, new Uint8Array(r[0]), { cmyk: true, pics: true });
+      }).then(function (x) { bad = (x.problems || []).length; return new Blob([x.bytes], { type: "application/pdf" }); });
+    }).then(function (blob) {
       return saveBlob(blob, fileName(doc, suffix + ".pdf"), "application/pdf", "PDF", ".pdf");
     }).then(function (ok) {
       exporting = false;
-      if (ok) LY.toast(ed.isbn ? t("out.doneIsbn", { isbn: ed.isbn }) : t("exp.done"));
+      if (ok) LY.toast(bad ? t("exp.x4Bad", { n: bad }) : ed.isbn ? t("out.doneIsbn", { isbn: ed.isbn }) : t("exp.done"));
     }, function (e) {
       exporting = false;
       try { console.error("[orOS] layout: PDF export failed", e); } catch (x) {}
@@ -536,18 +568,99 @@
     });
     return chain.then(function () { return out; });
   }
-  // The cover: the front panel of the chosen Book cover (2560 px high),
-  // else the Publishing title's cover picture.
-  function epubCover(prof, pub) {
+  // The cover: the front panel of the chosen Book cover, else (LY-ESET,
+  // inbox chat-20261212-3) the set's Book cover or a document its name
+  // calls the cover, else the Publishing title's cover picture. At most
+  // 1600 × 2400 px (LY-ECOV, chat-20261212-6: e-book stores flag a
+  // cover over 4 megapixels).
+  var COVER_W = 1600, COVER_H = 2400;
+  var COVER_WORDS = /(^|[\s·(-])(εξώφυλλο|εξωφυλλο|cover|umschlag)(?![\p{L}])/iu, BACK_WORDS = /(οπισθόφυλλο|οπισθοφυλλο|back|rückseite)/iu;   // i18n-inline-ok: words matched in document names
+  function setCoverOf(doc) {
+    var g = doc && LY.setOfDoc ? LY.setOfDoc(doc) : null;
+    if (!g) return null;
+    var docs = LY.data().docs.filter(function (x) { return !x.del && x.id !== doc.id && g.docs.some(function (y) { return y.id === x.id && y.role === "cover"; }); });
+    var named = function (x) { var n = LY.docTitle ? LY.docTitle(x) : x.name || ""; return COVER_WORDS.test(n) && !BACK_WORDS.test(n); };
+    var ebook = function (x) { return /e-?book/i.test(LY.docTitle ? LY.docTitle(x) : x.name || ""); };
+    // a Book cover first; among the rest one named the cover, an e-book's first
+    return docs.filter(function (x) { return x.setup && x.setup.ext && x.setup.ext.cover; })[0] ||
+      docs.filter(function (x) { return named(x) && ebook(x); })[0] || docs.filter(named)[0] || null;
+  }
+  function fitCover(data, type) {
+    if (typeof createImageBitmap !== "function") return Promise.resolve({ data: data, type: type });
+    return createImageBitmap(new Blob([data], { type: type })).then(function (bm) {
+      var w = bm.width, h = bm.height, k = Math.min(1, COVER_W / w, COVER_H / h);
+      if (k >= 1) { if (bm.close) bm.close(); return { data: data, type: type, w: w, h: h }; }
+      var cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+      cv.getContext("2d").drawImage(bm, 0, 0, cv.width, cv.height);
+      if (bm.close) bm.close();
+      return toBlob(cv, "image/jpeg", 0.9).then(function (b) { return b.arrayBuffer(); }).then(function (ab) { return { data: new Uint8Array(ab), type: "image/jpeg", w: cv.width, h: cv.height, resized: [w, h] }; });
+    }, function () { return { data: data, type: type }; });
+  }
+  function epubCover(prof, pub, doc) {
     var cd = prof.cover ? LY.data().docs.filter(function (x) { return x.id === prof.cover && !x.del; })[0] : null;
-    if (cd) return frontPanel(cd, 0, 2560).then(function (fp) {
-      return fp ? fp.blob.arrayBuffer().then(function (ab) { return { data: new Uint8Array(ab), type: "image/jpeg", w: fp.w, h: fp.h, from: "layout" }; }) : null;
+    var fromSet = !cd ? setCoverOf(doc) : null;
+    if (cd || fromSet) return frontPanel(cd || fromSet, 0, COVER_H, false, COVER_W).then(function (fp) {
+      return fp ? fp.blob.arrayBuffer().then(function (ab) { return { data: new Uint8Array(ab), type: "image/jpeg", w: fp.w, h: fp.h, from: cd ? "layout" : "set", doc: (cd || fromSet).id }; }) : null;
     });
     var fs = diskFs(), cov = pub && typeof pub.cov === "string" && /^[a-z0-9-]{1,80}\.(jpg|png)$/.test(pub.cov) ? pub.cov : "";
     if (!fs || !cov) return Promise.resolve(null);
     return Promise.resolve(fs.readBlob("/internal/Publishing/Covers/" + cov)).then(function (b) {
-      return b ? b.arrayBuffer().then(function (ab) { return { data: new Uint8Array(ab), type: /\.png$/.test(cov) ? "image/png" : "image/jpeg", from: "publish" }; }) : null;
+      return b ? b.arrayBuffer().then(function (ab) { return fitCover(new Uint8Array(ab), /\.png$/.test(cov) ? "image/png" : "image/jpeg"); }).then(function (c) { c.from = "publish"; return c; }) : null;
     }, function () { return null; });
+  }
+  // LY-ETXT (inbox chat-20261212-3): a reflowable EPUB cannot carry the
+  // text of a picture. Pictures that fill most of a page, or that a text
+  // frame lies over, are read on the device (Greek + English OCR, only
+  // where the owner allowed the engine): a page picture that is mostly
+  // text is an error, a frame over a picture with text a warning (it
+  // comes out as a second, out-of-place paragraph).
+  // → Promise<{ textPics: [{ page, item, letters }], overText: [{ page, item }], ocr: "on" | "off" | "" }>
+  var OCR_MAX = 60;
+  function epubTextPics(d, pages, L) {
+    var none = { textPics: [], overText: [], ocr: "" }, want = {}, order = {};
+    pages.forEach(function (id, i) { want[id] = 1; });
+    M.pagesInOrder(d).forEach(function (p, i) { order[p.id] = i; });
+    var S = d.setup, area = Math.max(1, S.w * S.h), first = M.firstNumber(d);
+    var bc = window.LY_OUT && window.LY_OUT.barcodeItems ? window.LY_OUT.barcodeItems(d) : {};
+    var cand = [];
+    d.items.forEach(function (it) {
+      if (it.t !== "img" || !it.a || it.hide || !want[it.pg] || bc[it.id]) return;
+      var w = Math.min(S.w, it.x + it.w) - Math.max(0, it.x), h = Math.min(S.h, it.y + it.h) - Math.max(0, it.y);
+      var full = w > 0 && h > 0 && w * h >= 0.6 * area;
+      var over = d.items.filter(function (tf) {
+        if (tf.t !== "text" || tf.hide || tf.pg !== it.pg || (tf.z || 0) <= (it.z || 0) || !L || !L.frames[tf.id] || !L.frames[tf.id].lines.length) return false;
+        var ox = Math.min(tf.x + tf.w, it.x + it.w) - Math.max(tf.x, it.x), oy = Math.min(tf.y + tf.h, it.y + it.h) - Math.max(tf.y, it.y);
+        return ox > 0 && oy > 0 && ox * oy >= 0.5 * tf.w * tf.h;
+      });
+      if (full || over.length) cand.push({ it: it, full: full, over: over });
+    });
+    if (!cand.length) return Promise.resolve(none);
+    return script("../ocrkit.js", "OrosOcr").then(function (K) {
+      if (!K.allowed()) return { textPics: [], overText: [], ocr: "off" };
+      var out = { textPics: [], overText: [], ocr: "on" }, chain = Promise.resolve();
+      cand.slice(0, OCR_MAX).forEach(function (c) {
+        chain = chain.then(function () { return A.load(c.it.a); }).then(function (img) {
+          if (!img) return;
+          var crop = P.imageCrop(c.it);
+          if (!crop) return;
+          var k = (img.naturalWidth || img.width) / (c.it.iw || 1);
+          var src = { x: crop.src.x * k, y: crop.src.y * k, w: crop.src.w * k, h: crop.src.h * k };
+          var sc = Math.min(1, 1800 / Math.max(src.w, src.h)), cv = document.createElement("canvas");
+          cv.width = Math.max(1, Math.round(src.w * sc)); cv.height = Math.max(1, Math.round(src.h * sc));
+          var cx = cv.getContext("2d");
+          cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+          mirror(cx, crop, cv.width, cv.height);
+          cx.drawImage(img, src.x, src.y, src.w, src.h, 0, 0, cv.width, cv.height);
+          return K.read(cv, {}).then(function (r) {
+            var letters = (String(r && r.text || "").match(/\p{L}/gu) || []).length, page = String(order[c.it.pg] + first);
+            if (c.full && letters >= 80) out.textPics.push({ page: page, item: c.it.id, letters: letters });
+            else if (c.over.length && letters >= 20) out.overText.push({ page: page, item: c.over[0].id });
+          });
+        }).then(null, function () {});
+      });
+      return chain.then(function () { if (K.release) try { K.release(); } catch (e) {} return out; });
+    }, function () { return none; });
   }
   // The font files of a face (open TrueType parts only).
   function epubFonts(key) {
@@ -582,29 +695,35 @@
       var L = ed.changed ? LY.R.computeLayout(d) : (ED.L || LY.R.computeLayout(d));
       var pages = O.pagesFor(d, prof);
       if (!pages.length) throw new Error("nopages");
+      // LY-ERIGHTS: a CC licence the title's notes name
+      var cc = pub ? window.LY_EPUB.ccOf(pub.notes) : null;
       var meta = pub ? {
         title: pub.t || d.name, sub: pub.sub, ser: pub.ser, sn: pub.sn, lang: O.lang(d, pub), ppl: pub.ppl, isbn: ed.isbn, printIsbn: ed.printIsbn,
-        publisher: data && data.set && data.set.imp, date: /^\d{4}-\d\d-\d\d$/.test(pub.rel || "") ? pub.rel : ymdOf(new Date()), desc: pub.blurb, kw: pub.kw
+        publisher: data && data.set && data.set.imp, date: /^\d{4}-\d\d-\d\d$/.test(pub.rel || "") ? pub.rel : ymdOf(new Date()), desc: pub.blurb, kw: pub.kw,
+        rights: cc ? cc.rights : "", license: cc ? cc.license : ""
       } : { title: d.name, lang: O.lang(d, null), date: ymdOf(new Date()) };
       if (prof.fx) {
-        return Promise.all([epubBackgrounds(d, pages, L, prof), epubCover(prof, pub)]).then(function (r) {
+        return Promise.all([epubBackgrounds(d, pages, L, prof), epubCover(prof, pub, doc)]).then(function (r) {
           return window.LY_EPUB.buildFixed(d, {
             L: L, pages: pages, meta: meta, modified: new Date().toISOString().replace(/\.\d+Z$/, "Z"), mode: prof.fx === 2 ? "image" : "text",
             backgrounds: r[0], cover: r[1], fontFiles: prof.nf ? null : epubFonts, zip: window.AtelierZip, sha1: sha1
           }).then(function (res) {
             return window.LY_EPUBCHECK.check(res.bytes, window.AtelierZip).then(function (chk) {
-              return { bytes: res.bytes, report: res.report, check: chk, name: fileName(doc, ".epub"), ed: ed, pub: pub, cover: r[1] || (r[0][pages[0]] ? { fx: 1, w: Math.round(d.setup.w * (prof.q === "print" ? 300 : 150) / 72), h: Math.round(d.setup.h * (prof.q === "print" ? 300 : 150) / 72) } : null) };
+              return { bytes: res.bytes, report: res.report, check: chk, name: fileName(doc, ".epub"), ed: ed, pub: pub, imp: !!meta.publisher, cover: r[1] || (r[0][pages[0]] ? { fx: 1, w: Math.round(d.setup.w * (prof.q === "print" ? 300 : 150) / 72), h: Math.round(d.setup.h * (prof.q === "print" ? 300 : 150) / 72) } : null) };
             });
           });
         });
       }
-      return Promise.all([epubImages(d, pages, prof.q), epubCover(prof, pub)]).then(function (r) {
+      return Promise.all([epubImages(d, pages, prof.q), epubCover(prof, pub, doc), epubTextPics(d, pages, L)]).then(function (r) {
         return window.LY_EPUB.build(d, {
           L: L, pages: pages, meta: meta, modified: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
-          images: r[0], cover: r[1], fontFiles: prof.nf ? null : epubFonts, pageList: !prof.npl, zip: window.AtelierZip, sha1: sha1
+          images: r[0], cover: r[1], fontFiles: prof.nf ? null : epubFonts, pageList: !prof.npl, zip: window.AtelierZip, sha1: sha1, a11yCert: prof.cert || "",
+          textPics: r[2].textPics.length   // LY-ETXT: pictures of text: no conformance claim
         }).then(function (res) {
+          // LY-ETXT: pictures of text, and text frames over them
+          res.report.textPics = r[2].textPics; res.report.overText = r[2].overText; res.report.ocr = r[2].ocr;
           return window.LY_EPUBCHECK.check(res.bytes, window.AtelierZip).then(function (chk) {
-            return { bytes: res.bytes, report: res.report, check: chk, name: fileName(doc, ".epub"), ed: ed, pub: pub, cover: r[1] };
+            return { bytes: res.bytes, report: res.report, check: chk, name: fileName(doc, ".epub"), ed: ed, pub: pub, cover: r[1], imp: !!meta.publisher };
           });
         });
       });
