@@ -1,5 +1,5 @@
 // ============================================================
-// orOS — launcher.js (favourites: desktop shortcuts + Dock, menu apps, v1.11.0)
+// orOS — launcher.js (favourites: desktop shortcuts + Dock, menu apps, v1.12.0)
 // ------------------------------------------------------------
 // A shell component, like pet.js: it runs IN the shell document,
 // keeps its own storage and registers its own sync slice. shell.js
@@ -51,6 +51,10 @@
 //     icons by default), a computer keeps the bar. Same synced data:
 //     moving or removing one there changes the Dock everywhere.
 //     Pure part: deviceKind / viewFor / homeEntries.
+//   • 1.12.0 (HOME-CARDS, Chris 2026-12-14, smart cards proposal 33):
+//     shown as icons, the home screen keeps #ld-hcards above the icons;
+//     smartbar.js puts its cards there as a strip you swipe
+//     (homeSlot(), event "oros-home-cards" when it comes or goes).
 //
 // Data (synced, slice "launcher", key oros-launcher-data):
 //   { ver:1, items:[{ id, desk, dock, mtime }] }
@@ -77,7 +81,7 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.11.0";
+  var VER = "1.12.0";
   var DATA_KEY = "oros-launcher-data";
   var MENU_KEY = "oros-menu-apps";
   var MAX_ITEMS = 500;
@@ -879,6 +883,10 @@
     ".ld-ic:hover,.ld-ic:focus-visible{background:var(--accent-soft);border-color:var(--border)}",
     // DOCK-HOME: the home screen (a phone; a tablet that chose icons): big icons, 4 to a row at 360 px
     "#ld-desk.ld-home{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px;max-width:none}",
+    // HOME-CARDS: the smart cards strip above the home screen's icons (empty: nothing)
+    "#ld-hcards{padding:calc(10px + var(--ld-st,0px)) 10px 0 calc(10px + var(--ld-sl,0px))}",
+    "#ld-hcards:empty{display:none}",
+    "#ld-hcards:not(:empty)+#ld-desk{padding-top:8px}",
     "@media (min-width:480px){#ld-desk.ld-home{grid-template-columns:repeat(5,minmax(0,1fr))}}",
     "@media (min-width:600px){#ld-desk.ld-home{grid-template-columns:repeat(auto-fill,104px)}}",
     "#ld-desk.ld-home .ld-tile{width:64px;height:64px;border-radius:18px}",
@@ -1509,7 +1517,7 @@
     var home = homeView();
     var entries = home ? homeEntries(load(), shown("dock"), shown("desk"), canonId)
       : shown("desk").map(function (id) { return { app: id, place: "desk" }; });
-    if (!entries.length) { if (grid) grid.remove(); return; }
+    if (!entries.length) { if (grid) grid.remove(); placeHomeCards(home ? desk : null); return; }
     var act = doc.activeElement;
     var focusId = act && act.closest && act.closest("#ld-desk") ? (act.getAttribute("data-app") || act.getAttribute("data-group")) : null;
     if (!grid) {
@@ -1518,6 +1526,7 @@
       grid.setAttribute("role", "list");
       desk.appendChild(grid);
     }
+    placeHomeCards(home ? desk : null);      // HOME-CARDS: above the icons
     grid.classList.toggle("ld-home", home);
     grid.setAttribute("aria-label", tr(home ? "homeLabel" : "deskLabel"));
     grid.lang = root.orosI18n ? root.orosI18n.lang() : ((host.lang && host.lang() === "el") ? "el" : "en");     // hyphenation of long names
@@ -1600,6 +1609,24 @@
     cardsAt = !!bar;
     if (was !== cardsAt) {
       try { doc.dispatchEvent(new CustomEvent("oros-dock-cards")); } catch (e) {}
+    }
+  }
+  // HOME-CARDS: one holder above the home screen's icons, kept across
+  // repaints; smartbar.js fills it and hears "oros-home-cards".
+  var hcardsEl = null, hcardsAt = false;
+  function placeHomeCards(desk) {
+    var was = hcardsAt;
+    if (desk) {
+      if (!hcardsEl) {
+        hcardsEl = doc.createElement("div");
+        hcardsEl.id = "ld-hcards";
+      }
+      var grid = doc.getElementById("ld-desk");
+      if (hcardsEl.parentNode !== desk || (grid && hcardsEl.nextSibling !== grid)) desk.insertBefore(hcardsEl, grid && grid.parentNode === desk ? grid : null);
+    } else if (hcardsEl) hcardsEl.remove();
+    hcardsAt = !!desk;
+    if (was !== hcardsAt) {
+      try { doc.dispatchEvent(new CustomEvent("oros-home-cards")); } catch (e) {}
     }
   }
   function removeDock() {
@@ -2194,6 +2221,8 @@
     badges: function () { return countsNow(); },   // BADGE-1: { appId: n } shown now
     // DOCK-CARDS: the holder at the end of the Dock, or null (top bar)
     cardSlot: function () { return cardsEl && cardsEl.isConnected ? cardsEl : null; },
+    // HOME-CARDS: the holder above the home screen's icons, or null
+    homeSlot: function () { return hcardsEl && hcardsEl.isConnected ? hcardsEl : null; },
     menuRow: menuRow,
     renderSettings: renderSettings,
     prefs: publicPrefs,

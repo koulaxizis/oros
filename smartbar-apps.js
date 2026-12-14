@@ -43,12 +43,14 @@
   // (orosToday.agenda(app, days): the same clean rows as the summary,
   // whatever Today's own on/off says, since the person ticked the card).
   var AGENDA = { habits: ["habits", 1], plants: ["plants", 1], chores: ["chores", 1], timer: ["timesheet", 1],
-                 invoices: ["invoices", 1], trip: ["travel", 31], kanban: ["kanban", 1], meal: ["meals", 1],
+                 invoices: ["invoices", 7], trip: ["travel", 31], kanban: ["kanban", 1], meal: ["meals", 1],
                  reading: ["library", 1],
                  // CARDS-2 (v1.16.0): other apps' Today rows, the next thing first
                  bday: ["contacts", 7], crm: ["crm", 1], shop: ["shop", 1], forms: ["forms", 1], pets: ["petcare", 1],
                  garage: ["garage", 30], letters: ["newsletter", 7], publish: ["publish", 7],
-                 baby: ["baby", 1], health: ["health", 1], cycle: ["cycle", 1] };
+                 baby: ["baby", 1], health: ["health", 1], cycle: ["cycle", 1],
+                 // PAY-1 (smart cards 32): Billing's received invoices to pay, 7 days
+                 pay: ["invoices", 7] };
   // CARDS-2: personal apps: the bar says only how many and opens the app,
   // never a row's words; hidden under Sensitive work (off until ticked).
   var PERSONAL = { baby: 1, health: 1, cycle: 1 };
@@ -344,9 +346,10 @@
   IC.cycle = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16"/></svg>';
   IC.alarm = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1.5M5 4L2.5 6.5M19 4l2.5 2.5"/></svg>';
   IC.bill = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+  IC.pay = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10.5h18M7 15h3"/></svg>';
   IC.cloud = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/><path d="M12 11v3M12 16.5v.01"/></svg>';
   var OWN = { screen: 1, storage: 1, rates: 1, mail: 1, ai: 1, claude: 1, budget: 1, alarm: 1, bill: 1, cloud: 1, feeds: 1, recent: 1 };
-  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1, storage: 1, baby: 1, recent: 1 };
+  var PEEKS = { screen: 1, mail: 1, ai: 1, claude: 1, budget: 1, feeds: 1, alarm: 1, storage: 1, baby: 1, recent: 1, pay: 1 };
   // PEEK-AG (wave 2): the cards of other apps' Today rows open a list of
   // those rows (never the personal ones, which show a count only).
   var AG_PEEK = { habits: 1, plants: 1, chores: 1, kanban: 1, invoices: 1, bday: 1, crm: 1, shop: 1, forms: 1, pets: 1, garage: 1, letters: 1, publish: 1 };
@@ -476,6 +479,40 @@
     var cur = data.set && typeof data.set.cur === "string" && /^[A-Z]{3}$/.test(data.set.cur) ? data.set.cur : "EUR";
     return { id: String(f.x.r.id || ""), n: typeof f.x.r.n === "string" ? f.x.r.n.slice(0, 40) : "", next: f.x.next, days: f.days, a: Math.round(f.x.r.a), cur: cur,
              more: soon.filter(function (o) { return o !== f && o.days <= 7; }).length };
+  }
+  // PAY-1 (smart cards 32, Chris 2026-12-13): what you have to pay in the
+  // next 7 days in one card: Budget's subscriptions and repeating charges
+  // (plan.subscriptions, as billCard) and Billing's received invoices
+  // still to pay (its Today rows with target.bill; late ones too). Money
+  // owed TO you is not a payment and stays out.
+  //   data: Budget's data (or null), plan: OrosBudgetPlan, invRows: Billing's Today rows
+  //   → { n, late, items: [{ src: "sub" | "bill", title, days, a?, cur?, id?, text?, row? }], sum: { a, cur } | null } | null
+  var PAY_DAYS = 7;
+  function payCard(data, today, plan, invRows) {
+    if (!YMD.test(today || "")) return null;
+    var items = [];
+    if (data && typeof data === "object" && Array.isArray(data.rec) && plan && typeof plan.subscriptions === "function") {
+      var subs = null;
+      try { subs = plan.subscriptions({ rec: data.rec, tombs: data.tombs || {} }, today); } catch (e) { subs = null; }
+      var cur = data.set && typeof data.set.cur === "string" && /^[A-Z]{3}$/.test(data.set.cur) ? data.set.cur : "EUR";
+      (subs && Array.isArray(subs.list) ? subs.list : []).forEach(function (x) {
+        if (!x || !x.r || !YMD.test(x.next || "") || typeof x.r.a !== "number" || !isFinite(x.r.a)) return;
+        var d = dayGap(today, x.next);
+        if (d < 0 || d > PAY_DAYS) return;
+        items.push({ src: "sub", id: String(x.r.id || ""), title: typeof x.r.n === "string" ? x.r.n.slice(0, 40) : "", days: d, a: Math.round(Math.abs(x.r.a)), cur: cur });
+      });
+    }
+    (Array.isArray(invRows) ? invRows : []).forEach(function (r) {
+      if (!r || r.kind !== "task" || !r.target || typeof r.target.bill !== "string" || typeof r.title !== "string" || !YMD.test(r.due || "")) return;
+      var d = dayGap(today, r.due);
+      if (d > PAY_DAYS) return;
+      items.push({ src: "bill", title: r.title, days: d, text: typeof r.text === "string" ? r.text : "", row: r });
+    });
+    if (!items.length) return null;
+    items.sort(function (a, b) { return a.days - b.days || (a.title < b.title ? -1 : a.title > b.title ? 1 : 0); });
+    var sum = null;
+    items.forEach(function (i) { if (i.src === "sub") sum = sum ? { a: sum.a + i.a, cur: sum.cur } : { a: i.a, cur: i.cur }; });
+    return { n: items.length, late: items.filter(function (i) { return i.days < 0; }).length, items: items, sum: sum };
   }
   // feedsCard (CARDS-2): unread articles of the feeds you follow, from
   // Reader's device store heads [{ id, feed, date, title }] and its synced
@@ -1034,6 +1071,42 @@
       }
     };
     // RECENT-1 (wave 2, 21): the five newest files, each opening in Files.
+    // PAY-1: the card's data now: Budget's part unless Budget is locked,
+    // Billing's unless Billing is locked; nothing under Sensitive work.
+    function payNow() {
+      if (strict()) return null;
+      var raw = null, c = null;
+      if (!appLocked("budget")) { try { raw = JSON.parse(localStorage.getItem("oros-budget-data") || "null"); } catch (e) {} }
+      if (!appLocked("invoices")) { refreshAgenda("invoices", 7, false); c = ag.invoices; }
+      return call(function () { return payCard(raw, ymdOf(new Date()), root.OrosBudgetPlan || null, c && c.rows); }) || null;
+    }
+    FILL.pay = function (p, kit) {
+      var pc = payNow();
+      if (!pc) return false;
+      var L = locNow(), H = root.orosToday, today = ymdOf(new Date());
+      p.appendChild(kit.el("div", "pk-sec", t("sb.pay.title")));
+      pc.items.slice(0, 7).forEach(function (i) {
+        var row = kit.el("div", "pk-row pk-st");
+        var go = kit.pbtn("pk-lnk", null, function () {
+          kit.close();
+          if (i.src === "sub") call(function () { root.__orosOpenAt("budget", { sub: i.id }); });
+          else if (H && H.open && i.row.target) call(function () { H.open("invoices", i.row.target); });
+          else api.host().open("invoices");
+        }, i.title || t("sb.bill.unnamed"));
+        go.appendChild(kit.el("span", "pk-w", (i.title || t("sb.bill.unnamed")) + " · " + (i.src === "sub" ? api.money(i.a, i.cur, L) : (i.text || appName("invoices")))));
+        var when = i.days < 0 ? t("sb.ag.late") : i.days === 0 ? t("sb.ag.today") : i.days === 1 ? t("sb.trip.tomorrow") : t("sb.trip.in").replace("{n}", i.days);
+        go.appendChild(kit.el("span", "pk-t" + (i.days < 0 ? " pk-late" : ""), when));
+        row.appendChild(go);
+        p.appendChild(row);
+      });
+      if (pc.items.length > 7) p.appendChild(kit.el("div", "pk-empty", t("sb.list.more").replace("{n}", pc.items.length - 7).trim()));
+      if (pc.sum) p.appendChild(kit.el("div", "pk-row", t("sb.pay.subs").replace("{a}", api.money(pc.sum.a, pc.sum.cur, L))));
+      var srcs = {};
+      pc.items.forEach(function (i) { srcs[i.src] = 1; });
+      if (srcs.sub) p.appendChild(kit.pbtn("pk-open", t("pk.open").replace("{app}", appName("budget") || "Budget"), function () { kit.open("budget"); }));
+      if (srcs.bill) p.appendChild(kit.pbtn("pk-open", t("pk.open").replace("{app}", appName("invoices") || "Billing"), function () { kit.open("invoices"); }));
+      return true;
+    };
     FILL.recent = function (p, kit) {
       if (strict() || appLocked("files")) return false;
       var raw = null;
@@ -1430,6 +1503,16 @@
                  tip: t("sb.bill.tip").replace("{n}", name).replace("{a}", amt).replace("{w}", when) + (b.more ? " · " + t("sb.bill.more").replace("{n}", b.more) : "") + " · " + (appName("budget") || "Budget"),
                  go: function () { call(function () { root.__orosOpenAt("budget", { sub: b.id }); }); } };
       },
+      // PAY-1: what to pay in 7 days; a money card (Sensitive work hides it).
+      pay: function () {
+        var p = payNow();
+        if (!p) return null;
+        var L = locNow(), n = numText(p.n, L);
+        var tip = t("sb.pay.tip").replace("{n}", n) + (p.late ? " · " + t("sb.pay.lateN").replace("{n}", numText(p.late, L)) : "") +
+                  (p.sum ? " · " + t("sb.pay.subs").replace("{a}", api.money(p.sum.a, p.sum.cur, L)) : "");
+        return { v: n, l: t(p.late ? "sb.pay.late" : "sb.pay.label"), cls: p.late ? "sb-now" : (p.items[0].days <= 1 ? "sb-soon" : ""), tip: tip,
+                 go: function () { if (!api.peek || !api.peek("pay")) api.host().open(p.items[0].src === "bill" ? "invoices" : "budget"); } };
+      },
       feeds: function () {
         if (appLocked("feeds")) return null;
         var f = feedsNow();
@@ -1487,7 +1570,7 @@
 
   var EXP = { VER: "1.1.0", AGENDA: AGENDA, OWN: OWN, KINDS: Object.keys(AGENDA).concat(Object.keys(OWN)), agendaCard: agendaCard, agendaRows: agendaRows, wishOf: wishOf, wishHref: wishHref, roomRows: roomRows, babyNow: babyNow, recentFiles: recentFiles, AG_PEEK: AG_PEEK, dayGap: dayGap,
               durOf: durOf, screenRows: screenRows, storageOf: storageOf, bytesOf: bytesOf, LOW_PCT: LOW_PCT,
-              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, weekDays: weekDays, alarmCard: alarmCard, alarmsAhead: alarmsAhead, billCard: billCard, cloudCard: cloudCard, feedsCard: feedsCard, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
+              ratePair: ratePair, rateText: rateText, aiSummary: aiSummary, budgetCard: budgetCard, weekDays: weekDays, alarmCard: alarmCard, alarmsAhead: alarmsAhead, billCard: billCard, payCard: payCard, PAY_DAYS: PAY_DAYS, cloudCard: cloudCard, feedsCard: feedsCard, claudeSummary: claudeSummary, CLAUDE_USAGE: CLAUDE_USAGE, compact: compact, usdText: usdText, aiName: aiName, TAVILY_FREE: TAVILY_FREE, mailAccounts: mailAccounts, mailUnread: mailUnread, mailRows: mailRows, make: make };
   if (typeof module !== "undefined" && module.exports) module.exports = EXP;
   root.orosSmartBarApps = EXP;
 })(typeof window !== "undefined" ? window : globalThis);

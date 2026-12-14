@@ -41,6 +41,7 @@ Zwei Schritte geschehen von selbst, ohne Tippen: `Wiedergabe pausieren` hält an
 ### Fokus-Modi
 - `Wenn ein Fokus-Modus beginnt` und `Wenn ein Fokus-Modus endet` folgen den [Fokus-Modi](help:t/notifications), solange orOS auf diesem Gerät offen ist. `{text}` ist der Name des Modus, also wählt `Nur wenn darin steht` mit einem Namen einen Modus.
 - Der Schritt `Fokus-Modus` geschieht ebenfalls von selbst: Er schaltet den gewählten Modus ein (für die eingestellten Minuten oder mit 0 bis du ihn ausschaltest) oder schaltet den laufenden Modus aus. Der Modus gilt dann auf allen deinen Geräten. Er läuft auf einem Gerät höchstens einmal pro Minute, damit zwei Regeln, die gegenseitig ihren Modus starten, nicht endlos kreisen.
+- Der Schritt `Karten der intelligenten Leiste` geschieht ebenfalls von selbst: Er zeigt in der [intelligenten Leiste](help:t/appearance) dieses Geräts nur die Karten, die du ankreuzt, anstelle der in den Einstellungen gewählten. Mit zwei Regeln `Jeden Tag oder an manchen Tagen`, einer am Morgen (etwa Wetter, Wecker, nächster Termin) und einer am Abend (Wasser, Fokus, Bildschirmzeit), wechselt die Leiste mit der Tageszeit.
 
 ## Ordner auf deinem Computer
 Läuft [orOS Bridge](https://github.com/koulaxizis/oros-bridge/releases/latest) (kostenlos, Windows und Linux) auf deinem Computer, kann eine Regel einem Ordner dort folgen, zum Beispiel dem Ordner, in den dein Scanner speichert, oder deinen Downloads.
