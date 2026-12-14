@@ -4109,7 +4109,8 @@
         house: { type: "string", description: "The house style's name, or the path of a house style kept as a .oroslayout file on the orOS disk (/internal/… or Drive/<computer>/…; Layout brings it in once, then it is on every device). Leave out when the user has one house style." },
         title: { type: "string" }, subtitle: { type: "string" }, author: { type: "string" },
         isbn: { type: "string" }, year: { type: "string" }, publisher: { type: "string" },
-        keep_front: { type: "boolean", description: "true to keep the manuscript's own front matter (title page, dedication) before the first chapter. Leave out to use the house style's front pages instead." },
+        keep_front: { type: "boolean", description: "true to keep the manuscript's own front matter (title page, dedication) before the first chapter; the house style's front pages then stay out. Leave out to use the house style's front pages instead." },
+        keep_back: { type: "boolean", description: "true to leave out the house style's back pages (the manuscript brings its own back matter)." },
         answers: { type: "object", description: "The book's questions: only the answers that differ from the series (left out = as in the series).", properties: bookQProps() },
         margins: { type: "object", description: "Margins in mm that differ from the series.", properties: { top: { type: "number" }, bottom: { type: "number" }, inside: { type: "number" }, outside: { type: "number" } } },
         first_page_number: { type: "integer", description: "The first page number, when it differs from the series." },
@@ -4260,7 +4261,7 @@
       }
       var sheet = bookSheet(args, photos.length);
       if (sheet && sheet.err) return { ok: false, err: sheet.err };
-      var r = { ok: true, op: "book", doc: got.f, house: house, meta: meta, keepFront: args.keep_front === true };
+      var r = { ok: true, op: "book", doc: got.f, house: house, meta: meta, keepFront: args.keep_front === true, keepBack: args.keep_back === true };
       if (hf) r.houseFile = hf;
       if (sheet) r.sheet = sheet;
       if (photos.length) r.photos = photos;
@@ -4363,6 +4364,16 @@
     if (rep.rotated) o.rotatedTextInPicture = n(rep.rotated);
     if (rep.fontsMissing) o.fontsMissing = n(rep.fontsMissing);
     if (rep.fontsObfuscated) o.fontsObfuscated = n(rep.fontsObfuscated);
+    // inbox chat-20261212-3/-6: the book's own errors and hints
+    var pages = function (l) { return (Array.isArray(l) ? l : []).map(function (p) { return hsStr(String(p), 12); }).filter(Boolean).slice(0, 50); };
+    if (Array.isArray(rep.fontsLicence) && rep.fontsLicence.length) o.fontsLicenceForbids = rep.fontsLicence.filter(isObj).slice(0, 20).map(function (f) { var x = { font: hsStr(f.name, 80) }; if (f.alt) x.openMatch = hsStr(f.alt, 80); return x; });
+    if (Array.isArray(rep.textPics) && rep.textPics.length) o.picturesOfTextOnPages = pages(rep.textPics);
+    if (Array.isArray(rep.overText) && rep.overText.length) o.textOverPictureWithTextOnPages = pages(rep.overText);
+    if (rep.ocr === "off") o.pictureTextNotChecked = true;
+    if (rep.joined) o.paragraphsJoined = n(rep.joined);
+    if (rep.barcodes) o.barcodeLeftOut = true;
+    if (isObj(rep.suggestFixed)) o.suggestFixedLayout = { fullPagePictures: n(rep.suggestFixed.n), pages: n(rep.suggestFixed.of) };
+    o.conformsTo = rep.conforms === 1;
     if (/^(yes|errors|noFormat|noDisk)$/.test(rep.ready || "")) o.markedReady = rep.ready;
     return outReport(rep, o);
   }
