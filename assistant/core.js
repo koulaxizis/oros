@@ -4673,7 +4673,7 @@
     // LY-IDS2: a comma list of document ids (up to 60, Layout's delete of old builds) keeps
     // every id; any other name is cut at 120 characters as before
     var raw = squash(a.name || ""), idList = /^doc-[a-z0-9]{4,40}(\s*,\s*doc-[a-z0-9]{4,40})+$/.test(raw);
-    var name = idList ? raw.slice(0, 2800) : raw.slice(0, 120);
+    var name = idList ? raw.slice(0, 2800) : raw.slice(0, nameMax(raw));
     if ((designs === "named" || designs === "folder") && !name) return bad("give the " + (designs === "folder" ? "folder's" : EDIT_APP[app].noun + "'s") + " name.");
     var chk = mod.check(a.steps);
     if (!chk.ok) return bad(chk.err);
@@ -4686,12 +4686,15 @@
     if (a.dry_run === true) r.dry = true;
     return r;
   }
+  // glr-20261214-lyf120: a name with a folder path («/», LY-FOLDER) may be
+  // long (deep Drive folders); a plain name is cut at 120 as before
+  function nameMax(raw) { return raw.indexOf("/") >= 0 ? 1000 : 120; }
   function normReadApp(args, cats) {
     var a = isObj(args) ? args : {}, app = String(a.app || "");
     if (!cats || !cats[app] || !EDIT_APP[app]) return bad("app must be one of: " + Object.keys(cats || {}).join(", ") + ".");
     var designs = a.designs === undefined || a.designs === "" ? "open" : String(a.designs);
     if (designs !== "open" && designs !== "named" && !(designs === "style" && app === "atelier")) return bad("designs must be open or named" + (app === "atelier" ? " (or style)" : "") + ".");
-    var name = squash(a.name || "").slice(0, 120);
+    var rawR = squash(a.name || ""), name = rawR.slice(0, nameMax(rawR));
     if (designs === "named" && !name) return bad("give the " + EDIT_APP[app].noun + "'s name.");
     var r = { ok: true, app: app, designs: designs, name: name };
     if (a.full === true) r.full = true;

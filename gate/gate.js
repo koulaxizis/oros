@@ -4176,6 +4176,11 @@
   // GATE-ORDER (A2): one batch after the other, each in the order Claude
   // asked; a files_write sent alone a moment before the edit that uses
   // its file finishes before that edit starts.
+  // an edit_in_app whose steps remove pages, documents or frames
+  function editRemoves(a) {
+    var steps = isObj(a) && Array.isArray(a.steps) ? a.steps : [];
+    return steps.some(function (st) { return isObj(st) && (st.op === "delpages" || st.op === "delete" || (st.op === "framemod" && !!st.del)); });
+  }
   var qRun = Promise.resolve();
   function applyQueue(sock, text, fin) {
     qRun = qRun.then(function () {
@@ -4267,7 +4272,13 @@
               if (res === DECL) return res;
               delete cqBusy[it.id];
               if (res && res.ok && res.u) chgTag(res.u, it.id, at, res.made);   // PEND-1: q, p (items by index), at
-              if ((x.n === "files_delete" || x.n === "local_folders_request" || x.n === "claude_folders_request" || (x.n === "edit_in_app" && !res.ok)) && askLast === "none") { ranDrop(it.id); cqHeld[it.id] = it; throw HELD; }   // asked, nobody answered
+              // GL chat-20261212-7: a queued edit that removes things (delpages,
+              // delete, framemod del) never runs a second time, even when its
+              // question went unanswered: it may have gone through already
+              if (x.n === "edit_in_app" && !res.ok && askLast === "none" && editRemoves(x.a)) {
+                res = { ok: false, c: "Asked on the device and nobody answered. A queued change that removes things is never run twice, so it is not kept: check the document (read_in_app) and send it again if it is still needed." };
+              }
+              else if ((x.n === "files_delete" || x.n === "local_folders_request" || x.n === "claude_folders_request" || (x.n === "edit_in_app" && !res.ok)) && askLast === "none") { ranDrop(it.id); cqHeld[it.id] = it; throw HELD; }   // asked, nobody answered
               delete cqHeld[it.id];
               var entry = { t: Date.now(), n: String(x.n).slice(0, 20), a: (res.a || []).slice(0, 10), k: res.k || 0, ok: res.ok ? 1 : 0, q: 1 };
               if (res.u) entry.u = res.u;
