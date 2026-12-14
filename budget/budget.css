@@ -1169,3 +1169,5 @@ div.ov-acc:hover { background: none; }
 .feed-stale { margin: -4px 0 12px; }
 .feed-stale .fs-line { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 6px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--warn, #b7791f); font-size: .9em; line-height: 1.4; }
 .feed-stale .ic { flex: none; color: var(--warn, #b7791f); }
+/* MC-1 (10.22.00): a closed month */
+.month-closed { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -4px 0 12px; font-size: .9em; color: var(--muted, inherit); }

@@ -885,7 +885,7 @@
       "hist.more": "and {n} more",
       "hist.noMod": "that app's part of the Assistant could not be loaded",
       "hist.kbKept": "the columns were changed since, so they were kept",
-      "bg.add": "New Budget entries", "bg.change": "A Budget entry changes", "bg.delete": "Budget entries deleted", "kb.card": "Card", "kb.subGone": "subtask removed", "bg.areas": "Budget's areas", "bg.cats": "Budget's categories", "bg.rules": "Budget's import rules", "bg.xfer": "An entry becomes a transfer", "bg.bal": "Account balances", "tool.bank": "Budget: new bookings from the banks", "hist.bgKept": "the entries were changed since, so they were kept", "iv.have": "Already in Invoices", "iv.paid": "paid", "hist.ivKept": "the documents were changed since, so they were kept", "st.new": "new", "st.qty": "counted", "hist.stKept": "the products were changed since, so they were kept",
+      "bg.add": "New Budget entries", "bg.change": "A Budget entry changes", "bg.delete": "Budget entries deleted", "kb.card": "Card", "kb.subGone": "subtask removed", "bg.areas": "Budget's areas", "bg.cats": "Budget's categories", "bg.rules": "Budget's import rules", "bg.month": "A month in Budget closes or reopens", "bg.xfer": "An entry becomes a transfer", "bg.bal": "Account balances", "tool.bank": "Budget: new bookings from the banks", "hist.bgKept": "the entries were changed since, so they were kept", "iv.have": "Already in Invoices", "iv.paid": "paid", "hist.ivKept": "the documents were changed since, so they were kept", "st.new": "new", "st.qty": "counted", "hist.stKept": "the products were changed since, so they were kept",
       "hist.noStickies": "Sticky Notes is not running in this orOS window",
       "hist.k.add": "Added in {app}",
       "hist.k.change": "Changed in {app}",
@@ -1754,7 +1754,7 @@
       "hist.more": "και {n} ακόμη",
       "hist.noMod": "δεν φορτώθηκε το κομμάτι του Βοηθού για αυτή την εφαρμογή",
       "hist.kbKept": "οι στήλες άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
-      "bg.add": "Νέες εγγραφές στο Budget", "bg.change": "Αλλάζει μια εγγραφή του Budget", "bg.delete": "Διαγράφονται εγγραφές του Budget", "kb.card": "Κάρτα", "kb.subGone": "η υποεργασία αφαιρείται", "bg.areas": "Οι τομείς του Budget", "bg.cats": "Οι κατηγορίες του Budget", "bg.rules": "Οι κανόνες εισαγωγής του Budget", "bg.xfer": "Μια εγγραφή γίνεται μεταφορά", "bg.bal": "Υπόλοιπα λογαριασμών", "tool.bank": "Budget: νέες κινήσεις από τις τράπεζες", "hist.bgKept": "οι εγγραφές άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "iv.have": "Υπάρχει ήδη στο Invoices", "iv.paid": "εξοφλημένο", "hist.ivKept": "τα παραστατικά άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "st.new": "νέο", "st.qty": "καταμέτρηση", "hist.stKept": "τα προϊόντα άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
+      "bg.add": "Νέες εγγραφές στο Budget", "bg.change": "Αλλάζει μια εγγραφή του Budget", "bg.delete": "Διαγράφονται εγγραφές του Budget", "kb.card": "Κάρτα", "kb.subGone": "η υποεργασία αφαιρείται", "bg.areas": "Οι τομείς του Budget", "bg.cats": "Οι κατηγορίες του Budget", "bg.rules": "Οι κανόνες εισαγωγής του Budget", "bg.month": "Ένας μήνας στο Budget κλείνει ή ανοίγει ξανά", "bg.xfer": "Μια εγγραφή γίνεται μεταφορά", "bg.bal": "Υπόλοιπα λογαριασμών", "tool.bank": "Budget: νέες κινήσεις από τις τράπεζες", "hist.bgKept": "οι εγγραφές άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "iv.have": "Υπάρχει ήδη στο Invoices", "iv.paid": "εξοφλημένο", "hist.ivKept": "τα παραστατικά άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "st.new": "νέο", "st.qty": "καταμέτρηση", "hist.stKept": "τα προϊόντα άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
       "hist.noStickies": "οι Σημειώσεις δεν τρέχουν σε αυτό το παράθυρο του orOS",
       "hist.k.add": "Προσθήκη: {app}",
       "hist.k.change": "Αλλαγή: {app}",
@@ -9001,7 +9001,8 @@
     args = args && typeof args === "object" ? args : {};
     var got = LINE_SRC[id] ? coreOf(LINE_SRC[id][0], LINE_SRC[id][1]) : Promise.resolve(null);
     return got.then(function (X) {
-      var r = id === "budget" ? G.budgetLines(readStore("oros-budget-data"), args)
+      var shM = shell();   // LINK-1 / MC-1: the shop orders' and checks' matcher (budget/match.js), no Invoices here
+      var r = id === "budget" ? G.budgetLines(readStore("oros-budget-data"), args, null, ymdNow(), { M: (shM && shM.OrosBudgetMatch) || null, inv: null })
             : id === "invoices" ? (X ? G.invoiceList(X, readStore("oros-invoices-data"), args, ymdNow()) : null)
             : id === "stock" ? (X ? G.stockItems(X, readStore("oros-stock-data"), args) : null)
             : G.publishTitles(readStore("oros-publish-data"), args);
