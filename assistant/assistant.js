@@ -9186,13 +9186,18 @@
     if (!app) return Promise.resolve({ content: "Error: the user does not let you read this app. They can allow it in the assistant's settings.", err: 1 });
     if (!G) return Promise.resolve({ content: "Error: this list is not available in this orOS window.", err: 1 });
     args = args && typeof args === "object" ? args : {};
-    var got = LINE_SRC[id] ? coreOf(LINE_SRC[id][0], LINE_SRC[id][1]) : Promise.resolve(null);
+    // KB-PUB2 (parity with orOS Gate): a linked title's Kanban steps, when Kanban may be read too
+    var kbOk = id === "publish" && apps.some(function (x) { return x.id === "kanban"; });
+    var got = LINE_SRC[id] ? coreOf(LINE_SRC[id][0], LINE_SRC[id][1])
+            : kbOk ? loadOnce("../crm/rs.js").then(function () { return loadOnce("../publish/kbflow.js"); })
+                .then(function () { return window.OrosPublishKb && window.OrosCrmProd ? window.OrosPublishKb : null; }, function () { return null; })
+            : Promise.resolve(null);
     return got.then(function (X) {
       var shM = shell();   // LINK-1 / MC-1: the shop orders' and checks' matcher (budget/match.js), no Invoices here
       var r = id === "budget" ? G.budgetLines(readStore("oros-budget-data"), args, null, ymdNow(), { M: (shM && shM.OrosBudgetMatch) || null, inv: null })
             : id === "invoices" ? (X ? G.invoiceList(X, readStore("oros-invoices-data"), args, ymdNow()) : null)
             : id === "stock" ? (X ? G.stockItems(X, readStore("oros-stock-data"), args) : null)
-            : G.publishTitles(readStore("oros-publish-data"), args);
+            : G.publishTitles(readStore("oros-publish-data"), args, X ? { K: X, kanban: readStore("oros-kanban-data") } : null);
       if (!r) return { content: "Error: " + app.name + " could not be loaded; try again in a moment.", err: 1 };
       if (!r.ok) return { content: "Error: " + r.err, err: 1 };
       var dd = r.data, rows = dd.lines || dd.documents || dd.items || dd.titles || [];

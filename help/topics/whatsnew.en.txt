@@ -7,6 +7,8 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 - **Studio keeps what a NULL effect learns.** A Noise Reduction noise profile or a Drum Machine pattern made while the song plays is now saved with the song and comes back when you open it again, also on your other devices.
 - **Save to REAPER names it.** When a song linked to REAPER holds something an effect learnt in Studio, the save report says so; what REAPER itself learnt stays in the REAPER project untouched.
 
+## Version 10.32.01
+- **Claude sees each book's Kanban steps.** Through orOS Gate (and the Assistant), Publishing's titles now say which Kanban card they are linked to and which of its steps are done, when you let them read Kanban too.
 ## Version 10.32.00
 - **Claude can work on Layout files in your folders.** The Layout files you keep in your own folders (Layout's home, `In your folders`, such as a book's Layout folder in orOS Drive) now reach orOS Gate: Claude sees them in Layout's list, reads one by its name or path, and changes it. Layout opens the file as its home does, makes the change, and saves it back to the same file. Undo puts the file back as it was.
 - **Card purchases read twice join more often.** When the account's copy of a card purchase is cut short (Alpha writes only the first 20 characters, «ANTHROPIC* CLAUDE SU»), it still joins the card's line, so the purchase counts once.
