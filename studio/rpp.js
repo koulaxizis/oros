@@ -9,6 +9,9 @@
 //                          <BLOCK> children, in order in `items`)
 //   doc(text) / serialize(doc)   RT0 (1.2.0): lossless, serialize(doc(t)) === t;
 //   patch(text, cur, link, o)    RT1 (1.3.0): Studio's changes back into the .rpp;
+//                          1.8.0 (P2): what an effect learnt in Studio
+//                          (@serialize: a noise profile, a pattern) is
+//                          reported as rt.learnt; REAPER's own state stays.
 //                          1.7.0 (P1, orOS-20261208-parity-1): also new NULL
 //                          effects (the project's NULL form, else o.nullForm,
 //                          else CLAP), their PARMENV lanes, new lanes of
@@ -801,6 +804,7 @@
 
     // ---- effects (one chain: pkg slots → the Studio chain) ----
     var fxMetaP = typeof o.fxMeta === "function" ? o.fxMeta : function () { return null; }, formP = nullForm(P, o);
+    var learns = function (id) { var m = fxMetaP(id); return !!(m && (m.serialize || (m.jsfx && m.jsfx.serialize))); };
     function chainPatch(pkgFx, stFx, pkgAuto, stAuto, label, ro, host) {
       var stByU = {}, aOfSu = {}, chain = null;
       (stFx || []).forEach(function (x) { stByU[x.u] = x; });
@@ -843,6 +847,10 @@
             if (!nb) note("rt.fx", label); else { setState(st, nb); w(); }
           }
         }
+        // P2: what the effect learnt in Studio (a noise profile, a pattern) cannot
+        // be written into REAPER's state yet (NULL JSFX's state conversion first);
+        // REAPER's own learnt state stays in the file untouched
+        if (learns(ss.id) && JSON.stringify(ss.st || null) !== JSON.stringify(ps.st || null)) note("rt.learnt", label + ": " + ss.id);
         // its lanes
         Object.keys(at.l).forEach(function (pkKey) {
           var la = at.l[pkKey];
@@ -885,6 +893,7 @@
         if (fG[x.u]) return;
         var meta = fxMetaP(x.id), g = guid(), tx = fxUnitText(x, meta, formP, g);
         if (!tx) { note("rt.newfx", label + ": " + x.id); return; }
+        if (learns(x.id) && x.st && x.st.length) note("rt.learnt", label + ": " + x.id);
         made.push({ x: x, meta: meta, g: g, tx: tx });
       });
       if (made.length && !chain) {
@@ -1318,7 +1327,7 @@
     masterenv: "automation on the master's effects", tempomap: "tempo changes (MIDI follows the first tempo)"
   };
 
-  var api = { VERSION: "1.7.0", paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
+  var api = { VERSION: "1.8.0", paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioRpp = api;
 })(typeof window !== "undefined" ? window : this);

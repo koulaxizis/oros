@@ -127,8 +127,37 @@
   var PRO_ASYNC = { images: 1, bleedfill: 1, thumbs: 1, addfont: 1, placepage: 1, place: 1, combine: 1 };
   // defstyle with a font Layout must look up (the disk, Fontsource)
   function slowStep(st) { return PRO_ASYNC[st.op] || (st.op === "edition" && st.act === "export") || (st.op === "picture" && !!st.path) || ((st.op === "defstyle" || st.op === "masterfield") && st.font && window.LayoutPro && !window.LayoutPro.fontFor({ setup: {} }, st.font)); }
+  // LY-FOLDER (Chris 2026-12-12): rq.files = folder files (Home's «In
+  // your folders») the commands are for. Each is opened as Home opens it
+  // (its document, or the file brought in as one) and, once changed, the
+  // document is saved back to the same file.
+  var FILES_MAX = 20;
+  function withFiles(rq) {
+    var key = rq && typeof rq.key === "string" ? rq.key : "";
+    var paths = rq.files.filter(function (x) { return typeof x === "string" && x; }).slice(0, FILES_MAX);
+    var io = LY.io;
+    if (!io || typeof io.libFor !== "function") { back(key, { failed: 1, why: "gone", notes: ["this Layout cannot open files from the folders"] }); return; }
+    var got = [], bad = [], chain = Promise.resolve();
+    paths.forEach(function (p) {
+      chain = chain.then(function () { return io.libFor(p); }).then(function (id) { if (id) { if (got.indexOf(id) < 0) got.push(id); } else bad.push(p); }, function () { bad.push(p); });
+    });
+    chain.then(function () {
+      if (bad.length) {
+        back(key, { failed: 1, why: "gone", notes: bad.map(function (p) { return "the file could not be opened: " + String(p).replace(/^\/internal\//, "").slice(0, 300); }) });
+        return;
+      }
+      var r2 = {};
+      Object.keys(rq).forEach(function (k) { r2[k] = rq[k]; });
+      r2.files = null;
+      r2.docs = (Array.isArray(rq.docs) ? rq.docs : []).concat(got);
+      r2.wb = got;
+      edit(r2);
+    });
+  }
   function edit(rq) {
     var key = rq && typeof rq.key === "string" ? rq.key : "";
+    if (rq && Array.isArray(rq.files) && rq.files.length) { withFiles(rq); return; }
+    var wbIds = rq && Array.isArray(rq.wb) ? rq.wb : [];
     var chk = C.check(rq && rq.steps);
     // cancel (alone): stops the run that holds Layout
     if (chk.ok && chk.steps[0].op === "cancel") {
@@ -312,11 +341,14 @@
       busy = false;
       run = null;
       snaps.forEach(function (x) { if (x.made && !x.fp) x.fp = fp(LY.findDoc(x.id)); });
+      // LY-FOLDER: the changed documents of folder files go back to their files
+      var wb = snaps.filter(function (x) { return wbIds.indexOf(x.id) >= 0; }).map(function (x) { return x.id; });
       var rec = snaps.length ? { tok: newTok(), at: Date.now(), docs: snaps } : null;
+      if (rec && wb.length) rec.wb = wb;
       // GL-4: the report goes once the change is in the files and the
       // index, so read_in_app right after it reads the new document
       var settled = snaps.length && LY.settled ? LY.settled(20000) : Promise.resolve();
-      return (rec ? put(rec) : Promise.resolve()).then(function () { return settled; }).then(function () {
+      return (rec ? put(rec) : Promise.resolve()).then(function () { return settled; }).then(function () { return saveBack(wb, notes); }).then(function () {
         // the changed document opens, so the user sees what changed
         if (snaps.length === 1 && (!LY.doc || LY.doc.id !== snaps[0].id) && !document.querySelector("dialog[open]")) {
           if (LY.doc) LY.goHome();
@@ -335,6 +367,20 @@
     }
   }
 
+  // → Promise: the documents written back to their folder files, a note each
+  function saveBack(ids, notes) {
+    var chain = Promise.resolve();
+    (ids || []).forEach(function (id) {
+      chain = chain.then(function () {
+        var d = LY.findDoc(id), src = d && d.setup && d.setup.ext ? String(d.setup.ext.src || "") : "";
+        if (!d || !src || !LY.io || typeof LY.io.libSave !== "function") return;
+        return LY.io.libSave(id).then(function (ok) {
+          if (notes.length < 40) notes.push((ok ? "saved back to its file: " : "not saved back to its file (the document has the change): ") + src.replace(/^\/internal\//, "").slice(0, 300));
+        });
+      });
+    });
+    return chain.then(null, function () {});
+  }
   function undo(rq) {
     var key = rq && typeof rq.key === "string" ? rq.key : "", tok = rq && typeof rq.tok === "string" ? rq.tok : "";
     return get(tok).then(function (rec) {
@@ -371,7 +417,8 @@
       rec.docs.forEach(function (s) { if (s.made) { if (LY.dropDoc) LY.dropDoc(s.id); } else LY.restoreDoc(s.before); });
       rec.st = "undone";
       rec.docs = rec.docs.map(function (s) { return { id: s.id }; });   // nothing left to undo: the copies go
-      return put(rec).then(function () {
+      var wbBack = Array.isArray(rec.wb) ? rec.wb : [];
+      return put(rec).then(function () { return wbBack.length && LY.settled ? LY.settled(20000) : null; }).then(function () { return saveBack(wbBack, []); }).then(function () {
         if (!LY.doc) LY.renderHome();
         LY.toast(t("as.undone"));
         back(key, { ok: 1 });

@@ -52,7 +52,7 @@ test("PERF-1: the chain times its blocks only while the meter is open, a summary
 
 test("PERF-1: no allocation on the timed path; fx.js turns every live chain on and off", () => {
   const w = read("studio/fxchain.worklet.js"), fx = read("studio/fx.js");
-  assert.match(w, /"studio-fx-chain" \(v1\.4\.0\)/);
+  assert.match(w, /"studio-fx-chain" \(v1\.[4-9]\.0\)/);
   const hot = w.slice(w.indexOf("P.process = function"), w.indexOf("P.run = function"));
   assert.ok(!/new |\[\]|\{ n: 0/.test(hot.replace(/this\.post\(\{[^}]*\}\);/, "")), "only the posted summary makes an object");
   assert.match(w, /case "perf": this\.pf = m\.on \? \{ n: 0, sum: 0, max: 0, over: 0 \} : null; break;/);

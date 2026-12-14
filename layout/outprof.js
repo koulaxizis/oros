@@ -76,6 +76,10 @@
     // EPUB (E2): nf 1 = no fonts inside (the reader's own), npl 1 = no
     // print page numbers (page-list)
     if (k === "epub") { if (p.nf) o.nf = 1; if (p.npl) o.npl = 1; if (p.fx === 1 || p.fx === 2) o.fx = p.fx; }
+    // LY-ECERT (inbox chat-20261212-6): who checked the EPUB's
+    // accessibility (an Ace by DAISY pass or the owner's own check); only
+    // with it does the EPUB claim EPUB Accessibility 1.1 WCAG 2 AA
+    if (k === "epub" && typeof p.cert === "string") { var ce = p.cert.replace(/[\u0000-\u001f\u007f<>&"]/g, "").replace(/\s+/g, " ").trim().slice(0, 120); if (ce) o.cert = ce; }
     return o;
   }
   // The stored list, cleaned (unknown kinds become print, ≤ 8, unique
@@ -136,7 +140,12 @@
     if (x.alt && typeof x.alt === "object" && typeof x.alt.src === "string" && x.alt.src) o.a = x.alt.src.slice(0, 64);
     if (x.bk && typeof x.bk === "object" && typeof x.bk.id === "string") { o.b = x.bk.id.slice(0, 40); if (typeof x.bk.name === "string" && x.bk.name) o.bn = str(x.bk.name, 120); }
     if (typeof x.pub === "string" && x.pub) o.p = x.pub.slice(0, 64);
-    if (x.set === "-") o.solo = 1;
+    // LY-FOLDER: the folder file it was opened from (Home's library)
+    if (typeof x.src === "string" && x.src) { o.src = x.src.slice(0, 1000); if (Number(x.srcm)) o.srcm = Number(x.srcm); }
+    // LY-HSOLO (inbox chat-20261212-5): a house style stands alone, never
+    // in the set of the book it was learnt from
+    if (x.house && typeof x.house === "object" && Array.isArray(x.house.rules)) { o.solo = 1; delete o.p; delete o.b; delete o.bn; delete o.a; }
+    else if (x.set === "-") o.solo = 1;
     else if (typeof x.set === "string" && x.set && x.set !== (doc && doc.id)) o.s = x.set.slice(0, 64);
     // Chris 2026-12-08: the set's own name, given on Layout's home
     if (typeof x.setn === "string" && x.setn) o.sn = str(x.setn, 120);
@@ -346,6 +355,41 @@
 
   function paraText(para) {
     return (para.runs || []).map(function (r) { return typeof r.t === "string" && !(r.ext && r.ext.del) ? r.t : ""; }).join("").replace(/\s+/g, " ").trim();
+  }
+  // LY-BCOUT (inbox chat-20261212-3): the ISBN barcodes of a document,
+  // which an EPUB and a tagged PDF leave out (the ISBN is in the
+  // metadata and on the copyright page): the bars Layout drew (ext.bc)
+  // with their group or the white box around them and its digits, and
+  // in a rebuilt PDF a picture of bars with a frame of its digits (13
+  // digits, or 13 + a 5-digit price code, "ISBN" in front or not) just
+  // above, below or over it. → { item id: 1 }
+  var BC_DIGITS = /^(isbn[\s:]*)?[\d\s\u2010\u2011\u2013>-]+$/i;
+  function barcodeItems(doc) {
+    var out = {}, items = (doc && doc.items) || [];
+    var near = function (a, b, g) { return a.x < b.x + b.w + g && b.x < a.x + a.w + g && a.y < b.y + b.h + g && b.y < a.y + a.h + g; };
+    var inside = function (a, b) { return a.x >= b.x - 0.5 && a.y >= b.y - 0.5 && a.x + a.w <= b.x + b.w + 0.5 && a.y + a.h <= b.y + b.h + 0.5; };
+    items.forEach(function (bars) {
+      if (!bars.ext || !bars.ext.bc) return;
+      out[bars.id] = 1;
+      var on = items.filter(function (it) { return it.pg === bars.pg; });
+      if (bars.grp) on.forEach(function (it) { if (it.grp === bars.grp) out[it.id] = 1; });
+      var box = on.filter(function (it) { return it.t === "rect" && !it.rot && inside(bars, it); }).sort(function (a, b) { return a.w * a.h - b.w * b.h; })[0];
+      if (box) on.forEach(function (it) { if (it === box || ((it.t === "text" || it.t === "path") && inside(it, box))) out[it.id] = 1; });
+    });
+    var digitsOf = function (it) {
+      var st = it.t === "text" && it.story ? M.story(doc, it.story) : null;
+      if (!st || items.filter(function (x) { return x.story === it.story; }).length !== 1) return "";
+      var t = st.paras.map(paraText).join(" ").trim();
+      if (!t || t.length > 40 || !BC_DIGITS.test(t)) return "";
+      var n = t.replace(/\D/g, "").length;
+      return n === 13 || n === 18 ? t : "";
+    };
+    items.forEach(function (tf) {
+      if (out[tf.id] || !digitsOf(tf)) return;
+      var pic = items.filter(function (it) { return it.pg === tf.pg && it.t === "img" && !it.hide && it.w > it.h * 1.1 && it.h < 150 && near(it, tf, 14); })[0];
+      if (pic) { out[tf.id] = 1; out[pic.id] = 1; }
+    });
+    return out;
   }
   // Page text frames in reading order: by page, then top to bottom,
   // then left to right.
@@ -560,6 +604,11 @@
       if (!printIsbn && x && (x.k === "pb" || x.k === "hb") && /^\d{13}$/.test(x.isbn || "") && x.isbn !== isbn) printIsbn = x.isbn;
     });
     var d = JSON.parse(JSON.stringify(doc)), changed = 0, lineAdded = false;
+    // a book with its own "print edition ISBN" line gets no second one
+    if (printIsbn) {
+      var lbl = printLabel(lang(doc, pub)).trim();
+      lineAdded = d.stories.some(function (st) { return st.paras.some(function (p) { return (p.runs || []).some(function (r) { return typeof r.t === "string" && r.t.indexOf(lbl) >= 0; }); }); });
+    }
     d.stories.forEach(function (st) {
       for (var pi = 0; pi < st.paras.length; pi++) {
         var p = st.paras[pi], printShape = "";
@@ -569,6 +618,12 @@
           if (printIsbn && !printShape) { var mm = t0.match(isbnPattern(printIsbn)); if (mm) printShape = mm[0]; }
           others.forEach(function (o) { t1 = t1.replace(isbnPattern(o), function (m) { return shaped(m, isbn); }); });
           if (isbn) t1 = t1.replace(/\{isbn\}/gi, isbn);
+          // LY-PISBN (inbox chat-20261212-5): a "print edition ISBN" line
+          // (a house colophon's, or one filled with the e-book's own number)
+          // always names the print format's ISBN from Publishing
+          if (printIsbn && isbn && t1.indexOf(printLabel(lang(doc, pub)).trim()) >= 0) {
+            t1 = t1.replace(isbnPattern(isbn), function (m) { return shaped(m, printIsbn); });
+          }
           if (price) t1 = t1.replace(/\{(price|τιμή)\}/gi, price);
           if (t1 !== t0) { r.t = t1; changed++; }
         });
@@ -588,7 +643,7 @@
     KINDS: KINDS, MAX: MAX, LANGS: LANGS, norm: norm, defaults: defaults, illustrated: illustrated, stored: stored, list: list, save: save, newId: newId,
     okLang: okLang, lang: lang, setLevel: setLevel, guessLevel: guessLevel, level: level, headings: headings, tocLinks: tocLinks, urlLinks: urlLinks,
     pagesFor: pagesFor, blankPage: blankPage, tocPage: tocPage, pubOf: pubOf, formatOf: formatOf, edition: edition, fold: fold,
-    framesInOrder: framesInOrder, paraText: paraText
+    framesInOrder: framesInOrder, paraText: paraText, barcodeItems: barcodeItems
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.LY_OUT = api;

@@ -938,7 +938,22 @@
   var MEDS = { dig: "digital", cd: "cd", vin: "vinyl", cas: "cassette", ot: "other" };
   var CRS = { art: "artist", feat: "featured", comp: "composer", lyr: "lyricist", arr: "arranger", prod: "producer", mix: "mixing", mast: "mastering", eng: "engineer", mus: "musician", o: "other" };
   function isrcOut(c) { return typeof c === "string" && /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/.test(c) ? c.slice(0, 2) + "-" + c.slice(2, 5) + "-" + c.slice(5, 7) + "-" + c.slice(7) : ""; }
-  function publishTitles(raw, args) {
+  // KB-PUB2 (Chris 2026-12-12, card «Πρόταση 1»): a title linked to a Kanban
+  // card (t.kb, publish/kbflow.js) carries its steps from the card's board:
+  // kanban { board, card, column, steps: [{ name, done }], now? } or
+  // { missing: true } when the card is not in this device's Kanban. Only
+  // when the owner lets Claude read Kanban too (kbx = { K: OrosPublishKb,
+  // kanban: the Kanban store }); nothing of the board but these names.
+  function titleKb(x, kbx) {
+    if (!kbx || !kbx.K || !isObj(x.kb) || typeof x.kb.b !== "string") return null;
+    var f = kbx.K.flow(kbx.kanban, x.kb);
+    if (!f) return { missing: true };
+    var o = { board: String(f.board.name || ""), card: String(f.card.text || "").slice(0, 200), column: f.col,
+              steps: f.steps.map(function (s) { return { name: s.name, done: s.done }; }) };
+    f.steps.forEach(function (s) { if (s.cur && !s.done) o.now = s.name; });
+    return o;
+  }
+  function publishTitles(raw, args, kbx) {
     if (!isObj(args)) return { ok: false, err: "The arguments must be an object." };
     // PUB-NODATA: no Publishing store on this device is not "no titles"; an empty answer led to a duplicate create
     if (!isObj(raw)) return { ok: false, err: "Publishing has no data on this device (it was not opened here yet), so this is not a list of the owner's titles. Do not create titles from this answer; ask again when orOS with Publishing is open." };
@@ -1015,6 +1030,8 @@
         if (x.blurb) o.blurb = String(x.blurb).slice(0, TEXT_MAX);
         if (x.notes) o.notes = String(x.notes).slice(0, TEXT_MAX);
         if (x.kw) o.keywords = x.kw;
+        var kbo = titleKb(x, kbx);
+        if (kbo) o.kanban = kbo;
         return o;
       });
     var pg = pageOf(rows, args);
@@ -4695,6 +4712,21 @@
     setWs("off");
   }
 
+  // CARDS-READ (smart cards 30, Chris 2026-12-13): what the owner's smart
+  // bar cards say now (app_summary app "cards"), only the cards of apps
+  // the owner lets Claude read plus the device's own (battery, storage,
+  // sync, rates); personal cards, the AI and Claude cards never. Only
+  // while orOS is open: the cards are worked out on the device.
+  var CARDS_NOTE = "app_summary with app \"cards\": what the owner's smart bar cards say right now (next event, tasks, water, Focus, alarms, bills, birthdays and more), only for the apps listed here. Only while orOS is open.";
+  function barCards() { try { return root.orosSmartBar && typeof root.orosSmartBar.cards === "function" ? root.orosSmartBar : null; } catch (e) { return null; } }
+  function cardsRun(okIds) {
+    var B = barCards(), list = null;
+    try { list = B ? B.cards(okIds) : null; } catch (e) { list = null; }
+    if (!list) return { ok: false, c: "The smart bar is not showing on the owner's device now (orOS closed or locked, or the bar is off)." };
+    var used = [];
+    list.forEach(function (x) { if (x.app !== "device" && used.indexOf(x.app) < 0) used.push(x.app); });
+    return { ok: true, a: used, k: list.length, c: JSON.stringify({ cards: list, note: list.length ? "The same words the owner sees on the bar now." : "No card of an allowed app has something to say now." }) };
+  }
   function offered() {
     try { return typeof root.orosAssistApps === "function" ? root.orosAssistApps() : []; } catch (e) { return []; }
   }
@@ -4772,6 +4804,7 @@
           }
           return o;
         }),
+        cards: barCards() ? CARDS_NOTE : undefined,   // CARDS-READ
         note: ok.length ? "Find items with search_data or app_summary (each item has a ref), then change them by ref. The owner is notified of each change and can undo it." : "The owner has not allowed any app yet (orOS › Settings › Connected services › orOS Gate)."
       }) });
     }
@@ -4791,7 +4824,7 @@
     var mref = name === "read_item" ? mailRefParse(args.ref) : null;
     if (mref) return mailReadRun(mref, okIds);
     if (name === "mail_attachment") return mailAttRun(args, okIds);   // MAIL-GATE A1
-    var budgetish = name === "app_summary" && (args.app === "budget" || args.app === "stock" || args.app === "kanban" || args.app === "studio" || args.app === "mail");
+    var budgetish = name === "app_summary" && (args.app === "budget" || args.app === "stock" || args.app === "kanban" || args.app === "studio" || args.app === "mail" || args.app === "cards");
     if (ACT_TOOLS.indexOf(name) >= 0 && !budgetish) {
       if ((ACT_WRITE.indexOf(name) >= 0 || name === "do_action" || ACT_OPEN.indexOf(name) >= 0) && !ok.some(function (a) { return p.lv[a.id] === "write" && actable(a.id); })) {
         return Promise.resolve({ ok: false, c: "The owner lets Claude change none of these apps (orOS › Settings › Connected services › orOS Gate: «Claude may also change …» per app)." });
@@ -4864,6 +4897,7 @@
         return { ok: true, a: used, k: items.length, c: JSON.stringify({ query: q, items: items }) };
       });
     }
+    if (name === "app_summary" && args.app === "cards") return Promise.resolve(cardsRun(okIds));   // CARDS-READ
     if (name === "app_summary") {
       var app = String(args.app || "");
       if (!SUMMARY[app]) return Promise.resolve({ ok: false, c: "app must be budget, stock, kanban, studio or mail." });
@@ -4891,7 +4925,15 @@
         { M: root.OrosBudgetMatch || null, inv: okIds.indexOf("invoices") >= 0 ? readStore("oros-invoices-data") : null });   // LINK-1
       else if (line === "invoices") r = root.OrosInvoicesCore ? invoiceList(root.OrosInvoicesCore, readStore("oros-invoices-data"), args, localDay(), okIds.indexOf("budget") >= 0 ? readStore("oros-budget-data") : null, root.OrosBudgetMatch || null) : null;
       else if (line === "stock") r = root.OrosStockCore ? stockItems(root.OrosStockCore, readStore("oros-stock-data"), args) : null;
-      else r = publishTitles(readStore("oros-publish-data"), args);
+      else if (line === "publish") {
+        // KB-PUB2: the Kanban steps of linked titles, when Kanban may be read too
+        var kbOk = okIds.indexOf("kanban") >= 0;
+        return (kbOk ? publishKb() : Promise.resolve(null)).then(function (K) {
+          var rp = publishTitles(readStore("oros-publish-data"), args, K ? { K: K, kanban: readStore("oros-kanban-data") } : null);
+          if (!rp.ok) return { ok: false, c: rp.err };
+          return { ok: true, a: [line], k: rp.data.titles.length, c: JSON.stringify(rp.data) };
+        });
+      }
       if (!r) return Promise.resolve({ ok: false, c: "This app is not loaded on the device yet; try again in a moment." });
       if (!r.ok) return Promise.resolve({ ok: false, c: r.err });
       var dd = r.data, k = (dd.lines || dd.documents || dd.items || dd.titles || []).length;
@@ -5563,6 +5605,30 @@
       });
     }
     return modelP;
+  }
+  // KB-PUB2: crm/rs.js (part 2, OrosCrmProd) and publish/kbflow.js, loaded
+  // on first use like Kanban's model; null when they cannot load (the titles
+  // then go without their Kanban steps, never an error).
+  var pubKbP = null;
+  function loadScript(src) {
+    return new Promise(function (ok, no) {
+      var s = document.createElement("script");
+      var v = root.orosTodayEnv && root.orosTodayEnv.version ? "?v=" + encodeURIComponent(root.orosTodayEnv.version) : "";
+      s.src = src + v;
+      s.onload = function () { ok(); };
+      s.onerror = function () { no(new Error(src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function publishKb() {
+    if (root.OrosPublishKb && root.OrosCrmProd) return Promise.resolve(root.OrosPublishKb);
+    if (!pubKbP) {
+      pubKbP = (root.OrosCrmProd ? Promise.resolve() : loadScript("crm/rs.js")).then(function () {
+        return root.OrosPublishKb ? null : loadScript("publish/kbflow.js");
+      }).then(function () { return root.OrosPublishKb && root.OrosCrmProd ? root.OrosPublishKb : null; },
+              function () { pubKbP = null; return null; });
+    }
+    return pubKbP;
   }
   function kbId() { return Date.now().toString(36) + randomB64u(6).replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 5); }   // = kanban.js uid
   function devName() {

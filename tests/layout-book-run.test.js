@@ -272,7 +272,7 @@ test("LY-LIST: app_summary layout lists every document with its cover, editions 
   assert.ok(out.documents.every((d) => !Object.keys(d).some((k) => k[0] === "_")), "no inner fields");
   assert.match(S.layoutDocs(null, {}).note, /No Layout documents/);
   const a = require("fs").readFileSync(path.join(ROOT, "assistant/assistant.js"), "utf8");
-  assert.match(a, /if \(a\.app === "layout"\) return diskScan\("layout"\)\.then\(function \(\) \{ return S\.layoutDocs\(idxOf\("layout"\), \{\}\); \}\);/);
+  assert.match(a, /if \(a\.app === "layout"\) return diskScan\("layout"\)\.then\(function \(\) \{ return lyfScan\(\); \}\)\.then\(function \(files\) \{\n\s*var sum = S\.layoutDocs\(idxOf\("layout"\), \{\}\);/);   // LY-FOLDER: then in_folders
   assert.match(require("fs").readFileSync(path.join(ROOT, "layout/layout.js"), "utf8"), /e\.ly = window\.LY_OUT\.info\(d\)/);
 });
 

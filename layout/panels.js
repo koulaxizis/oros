@@ -2227,7 +2227,7 @@
             p.k = v;
             if (v === "print") { p.bleed = 1; p.marks = 0; p.spreads = 0; delete p.cover; p.q = "print"; }
             else { delete p.bleed; delete p.marks; delete p.spreads; p.q = "screen"; }
-            if (v !== "epub") { delete p.nf; delete p.npl; delete p.fx; } else { p.toc = 1; if (O.illustrated(doc)) { p.fx = 1; p.blank = 0; } else p.blank = 1; }
+            if (v !== "epub") { delete p.nf; delete p.npl; delete p.fx; delete p.cert; } else { p.toc = 1; if (O.illustrated(doc)) { p.fx = 1; p.blank = 0; } else p.blank = 1; }
             draw();
           })));
           box.appendChild(g);
@@ -2253,6 +2253,12 @@
             })));
             if (p.fx !== 2) r.appendChild(check(t("ep.fonts"), !p.nf, function (v) { if (v) delete p.nf; else p.nf = 1; }));
             if (!p.fx) r.appendChild(check(t("ep.pageList"), !p.npl, function (v) { if (v) delete p.npl; else p.npl = 1; }));
+            // LY-ECERT: who checked its accessibility (Ace by DAISY or the owner)
+            if (!p.fx) {
+              var ce = el("input", "inp"); ce.type = "text"; ce.maxLength = 120; ce.value = p.cert || ""; ce.placeholder = t("ep.certHint");
+              ce.addEventListener("input", function () { var v = ce.value.trim(); if (v) p.cert = v; else delete p.cert; });
+              box.appendChild(field(t("ep.cert"), ce));
+            }
           }
           box.appendChild(r);
           var drop = el("input", "inp"); drop.type = "text"; drop.placeholder = t("exp.rangeHint"); drop.value = idsRange(doc, p.drop);
@@ -2384,7 +2390,13 @@
   function epubReport(res, prof) {
     var chk = res.check, rep = res.report, doc = LY.doc;
     LY.openDialog(res.only ? t("ep.checkTitle", { name: res.name }) : t("ep.title"), function (body, close) {
-      var errs = chk.errors.length, warns = chk.warnings.length;
+      // LY-EERR (inbox chat-20261212-3/-6): what this book's own rules
+      // call errors count with the file check's
+      var own = !rep ? [] : [].concat(
+        (rep.textPics || []).map(function (x) { return { k: "pic", x: x }; }),
+        rep.noAlt.map(function (x) { return { k: "alt", x: x }; }),
+        rep.fonts.filter(function (f) { return f.why === "licence"; }).map(function (f) { return { k: "font", x: f }; }));
+      var errs = chk.errors.length + own.length, warns = chk.warnings.length;
       body.appendChild(el("p", errs ? "ep-bad" : "pf-ok", errs ? (errs === 1 ? t("ep.errors1") : t("ep.errors", { n: errs })) : warns ? (warns === 1 ? t("ep.okWarn1") : t("ep.okWarn", { n: warns })) : t("ep.ok")));
       body.appendChild(el("p", "hint", t("ep.orosCheck")));
       if (rep) {
@@ -2398,14 +2410,25 @@
       // a book made here: alt text and the cover have their own rows below
       chk.warnings.forEach(function (r) { if (!rep || (r.c !== "no-alt" && r.c !== "no-cover")) epubRow(ul, "warn", epubCode(r)); });
       if (rep) {
-        rep.noAlt.forEach(function (x) {
-          epubRow(ul, "warn", t("ep.noAlt", { n: x.page }), function () { close(); ED.gotoItem(x.item); });
+        own.forEach(function (o) {
+          var x = o.x;
+          if (o.k === "pic") epubRow(ul, "err", t("ep.textPic", { n: x.page }), function () { close(); ED.gotoItem(x.item); });
+          else if (o.k === "alt") epubRow(ul, "err", t("ep.noAlt", { n: x.page }), function () { close(); ED.gotoItem(x.item); });
+          else epubRow(ul, "err", x.alt && x.alt !== "-" ? t("ep.fontClosed", { name: x.name, alt: x.alt }) : t("ep.fontClosedNo", { name: x.name }));
         });
+        (rep.overText || []).forEach(function (x) {
+          epubRow(ul, "warn", t("ep.overText", { n: x.page }), function () { close(); ED.gotoItem(x.item); });
+        });
+        if (rep.ocr === "off") epubRow(ul, "warn", t("ep.ocrOff"));
+        if (rep.suggestFixed) epubRow(ul, "warn", t("ep.suggestFixed", { n: rep.suggestFixed.n, of: rep.suggestFixed.of }));
+        if (rep.joined) epubRow(ul, "ok", t("ep.joined", { n: rep.joined }));
+        if (rep.barcodes) epubRow(ul, "ok", t("ep.barcodes"));
         if (rep.overset) epubRow(ul, "warn", t("ep.overset", { n: rep.overset }));
         if (rep.shapes) epubRow(ul, "ok", t("ep.shapes", { n: rep.shapes }));
         if (rep.rotated) epubRow(ul, "ok", t("ep.rotated", { n: rep.rotated }));
         if (rep.fixed) epubRow(ul, "ok", t("ep.fixedNote"));
         rep.fonts.forEach(function (f) {
+          if (!f.ok && f.why === "licence") return;
           if (!f.ok) epubRow(ul, "warn", t("ep.fontMissing", { name: f.name }));
           else if (f.obf) epubRow(ul, "ok", t("ep.fontObf", { name: f.name }));
         });
@@ -2418,11 +2441,17 @@
         var sl = el("ul", "pf-list ep-list"), info = chk.info;
         var cov = res.cover, big = cov && cov.h ? cov.h >= 1600 && cov.w >= 1000 : !!cov;
         epubRow(sl, cov ? (big ? "ok" : "warn") : "err", cov ? (big ? t("ep.s.cover") : t("ep.s.coverSmall")) : t("ep.s.noCover"));
+        // LY-ECOV: a cover over 4 megapixels was made 1600 × 2400 at most
+        if (cov && cov.resized) epubRow(sl, "ok", t("ep.s.coverFit", { w: cov.w, h: cov.h, ow: cov.resized[0], oh: cov.resized[1] }));
+        if (cov && cov.from === "set") epubRow(sl, "ok", t("ep.s.coverSet"));
         var hasIsbn = /^urn:isbn:/.test(info.uid), badIsbn = !hasIsbn && res.ed && res.ed.isbn && !window.LY_EPUB.isbnOk(res.ed.isbn);
         epubRow(sl, hasIsbn ? "ok" : "warn", hasIsbn ? t("ep.s.isbn") : badIsbn ? t("ep.s.badIsbn") : t("ep.s.noIsbn"));
         epubRow(sl, rep.headings ? "ok" : "warn", rep.headings ? t("ep.s.toc") : t("ep.s.noToc"));
         epubRow(sl, info.lang && info.lang !== "und" ? "ok" : "err", info.lang && info.lang !== "und" ? t("ep.s.lang", { l: info.lang }) : t("ep.s.noLang"));
-        epubRow(sl, rep.noAlt.length ? "warn" : "ok", rep.noAlt.length ? t("ep.s.noA11y", { n: rep.noAlt.length }) : t("ep.s.a11y"));
+        epubRow(sl, rep.noAlt.length ? "err" : "ok", rep.noAlt.length ? t("ep.s.noA11y", { n: rep.noAlt.length }) : t("ep.s.a11y"));
+        // LY-ECERT: the conformance claim only after a real check
+        if (!rep.fixed) epubRow(sl, rep.conforms ? "ok" : "warn", rep.conforms ? t("ep.s.conforms", { who: rep.cert || "" }) : t("ep.s.noConforms"));
+        if (res.pub && !res.imp) epubRow(sl, "warn", t("ep.s.noImp"));
         var pub = res.pub;
         var who = pub && (pub.ppl || []).some(function (x) { return x && x.n; });
         epubRow(sl, pub && who && pub.blurb ? "ok" : "warn", pub ? (who && pub.blurb ? t("ep.s.meta") : t("ep.s.metaPart")) : t("ep.s.noPub"));

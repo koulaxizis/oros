@@ -76,16 +76,22 @@
     iccP.then(null, function () { iccP = null; });
     return iccP;
   }
-  function pdfxLib() {
-    var lib = LY.io.script("../vendor/pdf-lib/pdf-lib.min.js", "PDFLib");
-    var px = window.orosDK && window.orosDK.pdfx ? Promise.resolve(window.orosDK.pdfx) : new Promise(function (res, rej) {
+  // a designkit script once → its orosDK[name]
+  function dk(name) {
+    if (window.orosDK && window.orosDK[name]) return Promise.resolve(window.orosDK[name]);
+    return new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = "../designkit/pdfx.js";
-      s.onload = function () { if (window.orosDK && window.orosDK.pdfx) res(window.orosDK.pdfx); else rej(new Error("pdfx")); };
-      s.onerror = function () { rej(new Error("pdfx")); };
+      s.src = "../designkit/" + name + ".js";
+      s.onload = function () { if (window.orosDK && window.orosDK[name]) res(window.orosDK[name]); else rej(new Error(name)); };
+      s.onerror = function () { rej(new Error(name)); };
       document.head.appendChild(s);
     });
-    return Promise.all([lib, px, profiles()]);
+  }
+  // GL-L5-PDFX: jpegenc writes the CMYK photos of a print PDF as JPEG;
+  // without it they stay lossless Flate (bigger, still right)
+  function pdfxLib() {
+    var lib = LY.io.script("../vendor/pdf-lib/pdf-lib.min.js", "PDFLib");
+    return Promise.all([lib, dk("pdfx"), profiles(), dk("jpegenc").then(null, function () { return null; })]);
   }
 
   // The checks the person sees in Preflight, plus pictures that stop
@@ -131,7 +137,7 @@
 
   // an earlier report without its per-picture lines (room in localStorage)
   function slim(r) { var o = Object.assign({}, r); delete o.pics; delete o.problems; return o; }
-  var busy = false;
+  var busy = 0;   // since when (GL-L5-PDFX: a job that never answered frees it after 11 minutes)
   function make(doc0, q) {
     // E6: an edition (Export › Editions): its copy of the document (its
     // format's ISBN), its pages and its settings
@@ -159,7 +165,14 @@
       if (bd) opts.back = { doc: bd };
     }
     var fontP = LY.T && LY.T.load ? Promise.resolve(LY.T.load(["sans-r"])).then(null, function () {}) : Promise.resolve();
-    var libs = q.preset === "pdfx4" && !ebook ? pdfxLib() : Promise.resolve(null);
+    // GL-L5-PDFX (Γλαρόλυκοι 2026-12-13, Chris waits for it to print): a
+    // print edition is always a PDF/X-4 for the printer, every colour
+    // and picture in the printer's CMYK (the document's own profile,
+    // else Coated FOGRA39) with its output intent; preset pdfx4 does
+    // the same for a document in CMYK (colormode cmyk)
+    var printEd = !!(prof && prof.k === "print"), inCmyk = printEd || isCmyk(doc0);
+    var x4 = !ebook && (q.preset === "pdfx4" || printEd);
+    var libs = x4 && !inCmyk ? pdfxLib() : Promise.resolve(null);
     return Promise.all([fontP, libs]).then(function (r) {
       return LY.io.pdfDoc(doc, opts).then(function (pdf) { return { pdf: pdf, libs: r[1] }; });
     }).then(function (o) {
@@ -172,6 +185,7 @@
       var bytes = tb.bytes;
       // E6: PDF/X-1a, every colour and picture in the printer's CMYK
       if (q.preset === "pdfx1a" && !ebook) return pdfx(doc0, bytes, { x1a: true }).then(function (x) { return Object.assign(base, { bytes: x.bytes, fx: x.problems || [], intent: x.intent, pdfx: "PDF/X-1a" }); });
+      if (x4 && inCmyk) return pdfx(doc0, bytes, { cmyk: true, pics: true }).then(function (x) { return Object.assign(base, { bytes: x.bytes, fx: x.problems || [], intent: x.intent, pdfx: "PDF/X-4", cmyk: { colours: x.cmyk || 0, pictures: x.pictures || 0 } }); });
       if (!o.libs) return Object.assign(base, { bytes: bytes, fx: [] });
       return o.libs[1].make(o.libs[0], bytes, { icc: o.libs[2].icc, srgb: o.libs[2].srgb, title: doc.name || LY.docTitle(doc) })
         .then(function (x) { return Object.assign(base, { bytes: x.bytes, fx: x.problems, intent: x.intent, pdfx: "PDF/X-4" }); });
@@ -277,7 +291,7 @@
   function run(rq, back) {
     var q = norm(rq || {});
     if (!q) { back({ failed: 1, why: "bad" }); return; }
-    if (busy) { back({ failed: 1, why: "busy" }); return; }
+    if (busy && Date.now() - busy < 660000) { back({ failed: 1, why: "busy" }); return; }
     var doc = docFor(q.doc, q.id);
     if (!doc) { LY.toast(t("ep.noDoc")); back({ failed: 1, why: "noDoc" }); return; }
     // E6: an edition by name (print or e-book PDF; an EPUB edition goes to epubout.js)
@@ -293,9 +307,9 @@
       q.prof = prof;
       if (q.preset === "package") q.preset = "pdfx4";
     }
-    busy = true;
+    busy = Date.now();
     if (!LY.doc || LY.doc.id !== doc.id) { if (LY.doc) LY.goHome(); LY.openDoc(doc.id); }
-    var done = function (rep) { busy = false; if (rep && rep.failed) keepLast(doc, Object.assign({ doc: LY.docTitle(doc).slice(0, 120), preset: q.prof ? (q.prof.k === "ebook" ? "ebook" : "print") : q.preset }, rep)); back(rep); };
+    var done = function (rep) { busy = 0; if (rep && rep.failed) keepLast(doc, Object.assign({ doc: LY.docTitle(doc).slice(0, 120), preset: q.prof ? (q.prof.k === "ebook" ? "ebook" : "print") : q.preset }, rep)); back(rep); };
     // after the editor has laid out the document it just opened
     setTimeout(function () {
       if (!LY.doc || LY.doc.id !== doc.id) { done({ failed: 1, why: "noDoc" }); return; }
@@ -323,6 +337,7 @@
             rep.picCount = res.stat.list.length;
           }
           if (res.pdfx) rep.pdfx = res.pdfx;
+          if (res.cmyk) rep.cmyk = res.cmyk;   // GL-L5-PDFX: what went into the printer's CMYK
           if (res.web) rep.web = res.web;   // LY-WEB
           if (res.tagged) rep.tagged = res.tagged;
           if (!path) rep.why = "noDisk";
@@ -364,11 +379,13 @@
     return Promise.all([pdfxLib(), own]).then(function (q) {
       var r = q[0], pr = q[1], x1a = !!o.x1a, opt = { icc: pr ? pr.icc : r[2].icc, srgb: r[2].srgb, title: doc.name || LY.docTitle(doc), cmyk: !!o.cmyk, x1a: x1a };
       if (pr) opt.cond = pr.cond;
-      if (x1a) opt.decode = decodeJpeg;
+      if (x1a || (o.cmyk && o.pics)) { opt.decode = decodeJpeg; opt.pics = !!o.pics; opt.jpeg = r[3]; opt.jpegQ = 90; }
       if ((x1a || o.cmyk) && LY.proof) opt.overprint = LY.proof.opFor(doc);
       return r[1].make(r[0], bytes, opt);
     });
   }
+  // the document is set up for print in CMYK (colormode cmyk)
+  function isCmyk(doc) { return !!(doc && doc.setup && doc.setup.ext && doc.setup.ext.cm === "cmyk"); }
   // a JPEG's pixels → { w, h, data RGBA }
   function decodeJpeg(bytes) {
     var blob = new Blob([bytes], { type: "image/jpeg" });
@@ -387,5 +404,13 @@
       return { w: w, h: h, data: cx.getImageData(0, 0, w, h).data };
     });
   }
-  window.LY_PDFOUT = { run: run, norm: norm, pdfx: pdfx };
+  // GL-L5-PDFX (gap 22): a request that never reached run() (a window
+  // stayed open past LY-QUEUE's 2 minutes, or the turn's 10-minute cap)
+  // is kept as the document's last export too, so read_in_app's
+  // last_export says why instead of nothing
+  function fail(rq, rep) {
+    var q = norm(rq || {}), doc = q ? docFor(q.doc, q.id) : null;
+    if (doc && rep && rep.failed) keepLast(doc, Object.assign({ doc: LY.docTitle(doc).slice(0, 120), preset: q.edition ? "print" : q.preset }, rep));
+  }
+  window.LY_PDFOUT = { run: run, norm: norm, pdfx: pdfx, fail: fail };
 })();
