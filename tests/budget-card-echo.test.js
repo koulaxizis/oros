@@ -115,3 +115,17 @@ test("wiring: boot and every live reading join; bank row on new lines; Gate flag
   assert.equal(L[1].card_pending, true);
   assert.equal(L[0].bf, undefined, "internal fields stay out");
 });
+
+test("CARD-PFX: the account's echo cut at 20 characters still joins its card line (Alpha, 14/12)", () => {
+  const tx = [
+    line("bclaude", "2026-12-12", 18000, "ANTHROPIC* CLAUDE SUB · Πάγιες Εντολές"),
+    line("bclaudeA", "2026-12-14", 18000, "ΑΝΤΗRΟΡΙC* CLΑUDΕ SU"),
+    line("btel", "2026-12-10", 2002, "TELEKOM MOBILE TELCO MPAY · Αγορά"),
+    line("btelA", "2026-12-14", 2002, "ΤΕLΕΚΟΜ ΜΟΒΙLΕ ΤΕLCΟ")
+  ];
+  const p = B.cardPairs(tx, [AC]).map((x) => [x.card.id, x.acct.id]).sort();
+  assert.deepEqual(p, [["bclaude", "bclaudeA"], ["btel", "btelA"]]);
+  // too short a start is no match, and another merchant of the same amount stays apart
+  assert.deepEqual(B.cardPairs([line("b1", "2026-12-01", 500, "CAFE ROMA CENTRAL · Αγορά"), line("b2", "2026-12-02", 500, "CAFE")], [AC]), []);
+  assert.deepEqual(B.cardPairs([line("b1", "2026-12-01", 500, "TELEKOM MOBILE TELCO MPAY · Αγορά"), line("b2", "2026-12-02", 500, "ΣΚΛΑΒΕΝΙΤΗΣ")], [AC]), []);
+});
