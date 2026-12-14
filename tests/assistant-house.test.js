@@ -41,7 +41,7 @@ test("learn_house_style: names, without doubles; none is a refusal", () => {
 
 test("layout_book: the manuscript by name or disk path, the details kept, refusals the model can act on", () => {
   const r = C.normHouse("layout_book", { manuscript: "manuscript", house: "Series", title: " New book ", isbn: "978-618-00-0000-0", colour: "red", keep_front: true }, FILES);
-  assert.deepEqual(r, { ok: true, op: "book", doc: { id: "a9", name: "Manuscript.docx" }, house: "Series", meta: { title: "New book", isbn: "978-618-00-0000-0" }, keepFront: true });
+  assert.deepEqual(r, { ok: true, op: "book", doc: { id: "a9", name: "Manuscript.docx" }, house: "Series", meta: { title: "New book", isbn: "978-618-00-0000-0" }, keepFront: true, keepBack: false });
   assert.deepEqual(C.normHouse("layout_book", { manuscript: "/internal/Books/new.odt" }, []).doc, { path: "/internal/Books/new.odt", name: "new.odt" });
   assert.equal(C.normHouse("layout_book", { manuscript: "Manuscript.docx", keep_front: "yes" }, FILES).keepFront, false);
   assert.match(C.normHouse("layout_book", { manuscript: "cover.jpg" }, FILES).err, /is not a manuscript/);

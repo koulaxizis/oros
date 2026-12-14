@@ -10,7 +10,7 @@
 //   row = { c: code, f: file ("" = the whole book), n: detail }
 // Codes (strings ep.c.<code> in the app): zip, mime, container, opf,
 // xml, meta-title, meta-lang, meta-id, meta-mod, isbn, man-id,
-// man-missing, man-type, man-extra, spine, spine-type, nav, nav-toc,
+// man-missing, man-type, man-extra, spine, spine-type, nav, nav-toc, nav-empty,
 // cover, link, frag, id-dup, svg-prop, remote, script, fxl-vp,
 // enc; warnings: no-cover, no-alt, big-file, big-img, big-book,
 // no-a11y.
@@ -279,6 +279,9 @@
           if (m.path === navPath) {
             var toc = all(x, "nav").filter(function (n) { return /(^|\s)toc(\s|$)/.test(n.attrs["epub:type"] || ""); })[0];
             if (!toc || !all(toc, "li").length) E("nav-toc", m.path);
+            // LY-EPL (inbox chat-20261212-6): an empty list is invalid
+            // (EPUBCheck RSC-005), a page-list's too
+            all(x, "ol").forEach(function (ol) { if (!all(ol, "li").length) E("nav-empty", m.path); });
           }
         });
       });
