@@ -5996,10 +5996,10 @@
   // dialog opens with its job, the next seed, and the result goes into a
   // take lane of that track
   function openAce(again) {
-    if (!ensureProject()) return;
-    if (!fsApi()) { showToast(t("toast.noDisk")); return; }
-    aceLoad().then(function (A) {
-      if (!proj) return;
+    if (!ensureProject()) return Promise.resolve(false);
+    if (!fsApi()) { showToast(t("toast.noDisk")); return Promise.resolve(false); }
+    return aceLoad().then(function (A) {
+      if (!proj) return false;
       cpOpts($("ace-task"), A.TASKS, function (v) { return t("ace.k." + v); });
       cpOpts($("ace-track"), A.TRACKS, function (v) { return t("ace.tr." + v); });
       cpOpts($("ace-lang"), A.LANGS, function (v) { return t("ace.lang." + v); });
@@ -6026,9 +6026,11 @@
       if (ai) { $("ace-cap").value = ai.c || ""; ace.autoCap = ""; aceEst(); }
       $("ace-again").hidden = !ai;
       if (ai) $("ace-again").textContent = t("ace.againHint", { name: trLabel(C.find(data, "tracks", again.tid) || {}) });
-      aceJobs(); aceBridge();
+      aceJobs();
+      var br = aceBridge();
       showDlg("ace-dlg");
-    }).catch(function () { showToast(t("ace.load")); });
+      return br.then(function () { return true; });
+    }).catch(function () { showToast(t("ace.load")); return false; });
   }
   function aceRenderSrc() {
     var box = $("ace-srcs");
@@ -6122,9 +6124,9 @@
       $("ace-br").textContent = t(key);
       if (!ace.job) { $("ace-run").disabled = false; $("ace-cancel").hidden = true; }
     };
-    if (ace.job) return;
+    if (ace.job) return Promise.resolve();
     show(null, "ace.brOff");
-    brLib().then(function (B) {
+    return brLib().then(function (B) {
       return B.connect().then(function (st) {
         if (st !== "ok" || typeof B.aceStatus !== "function") return show(null, "ace.brOff");
         return B.aceStatus().then(function (s) { show(s && s.installed ? B : null, s && s.installed ? "ace.brOn" : "ace.brNo"); },
@@ -6173,13 +6175,16 @@
       return { tr: tr, ln: ln };
     });
   }
+  // → { ok, tid, ln, seed, parts } | { why } (Gate's ace step reads it)
   function aceRunNow() {
     var A = window.StudioAce, B = ace.br;
-    if (!A || !B || !proj || ace.job) return;
+    if (!A || !proj) return Promise.resolve({ why: "error" });
+    if (!B) return Promise.resolve({ why: "nobridge" });
+    if (ace.job) return Promise.resolve({ why: "busy" });
     var j = aceJob();
-    if (j.err) { $("ace-said").textContent = t("ace.err." + j.err, { min: A.MIN_SEC, max: aceMax($("ace-task").value) }); return; }
+    if (j.err) { $("ace-said").textContent = t("ace.err." + j.err, { min: A.MIN_SEC, max: aceMax($("ace-task").value) }); return Promise.resolve({ why: "len_" + j.err }); }
     var task = j.list[0].entry.task_type, ids = aceSrcIds(), only = aceOnly(ids);
-    if (task !== "text2music" && !ids.length) { $("ace-said").textContent = t("ace.noSrc"); return; }
+    if (task !== "text2music" && !ids.length) { $("ace-said").textContent = t("ace.noSrc"); return Promise.resolve({ why: "nosrc" }); }
     var pid = proj.id, to = ace.again, done = [], n = j.list.length;
     ace.job = -1;
     $("ace-run").disabled = true; $("ace-save").disabled = true; $("ace-cancel").hidden = false;
@@ -6203,19 +6208,22 @@
         done.push({ c: x.ctx, name: x.entry.name, chans: r.chans, seed: seed, ai: aceAi(j, x, ids) });
       });
     };
-    j.list.reduce(function (p, x, i) { return p.then(function () { return one(x, i); }); }, Promise.resolve()).then(function () {
+    return j.list.reduce(function (p, x, i) { return p.then(function () { return one(x, i); }); }, Promise.resolve()).then(function () {
       if (!proj || proj.id !== pid) { var e = new Error("moved"); e.code = "moved"; throw e; }
       return acePlace(A, done, to).then(function (r) {
         $("ace-said").textContent = r.ln ? t("ace.doneTake", { n: r.ln, seed: done[0].seed }) : t("ace.done", { seed: done[0].seed });
         $("ace-seed").value = j.list[0].entry.seed + 1;       // the next run is another version
+        return { ok: true, tid: r.tr.id, ln: r.ln, seed: done[0].seed, parts: n, at: done[0].c.at, task: task };
       });
     }).catch(function (e) {
       var code = e && e.code, known = ["cancelled", "unapproved", "noace", "nomodel", "stopped", "nostart", "full", "notinstalled", "moved"];
       if (!code && e && (e.message === "full" || e.message === "gone")) code = e.message === "full" ? "takes" : "moved";
       $("ace-said").textContent = known.concat(["takes"]).indexOf(code) >= 0 ? t("ace.f." + code) : t("ace.f.other", { error: String(e && e.message || "?").slice(0, 160) });
-    }).then(function () {
+      return { why: known.concat(["takes"]).indexOf(code) >= 0 ? code : "other", error: String(e && e.message || "").slice(0, 160) };
+    }).then(function (res) {
       ace.job = 0;
       $("ace-run").disabled = false; $("ace-save").disabled = false; $("ace-cancel").hidden = true;
+      return res;
     });
   }
   // ACE-3: «Another version» of a clip made with ACE here (its source keeps
@@ -6225,15 +6233,64 @@
     var src = c && !C.isMidi(c) && C.find(data, "sources", c.s);
     return src && src.ai ? src.ai : null;
   }
-  function aceAgain() {
-    var c = selClip && C.find(data, "clips", selClip), ai = aceAiOf(c);
-    if (!ai) { showToast(t("ace.againNone")); return false; }
+  // { tid, ai, seed } for «Another version» of clip c (the next seed: the
+  // highest of that track's clips made with the same job, + 1), or null
+  function aceAgainOf(c) {
+    var ai = aceAiOf(c);
+    if (!ai) return null;
     var seed = ai.s;
     C.takesOfTrack(data, c.t).concat(projClips().filter(function (x) { return x.t === c.t; })).forEach(function (x) {
       var o = aceAiOf(x);
       if (o && o.t === ai.t && o.k === ai.k && o.s > seed) seed = o.s;
     });
-    openAce({ tid: c.t, ai: ai, seed: seed + 1 });
+    return { tid: c.t, ai: ai, seed: seed + 1 };
+  }
+  function aceAgain() {
+    var g = aceAgainOf(selClip && C.find(data, "clips", selClip));
+    if (!g) { showToast(t("ace.againNone")); return false; }
+    openAce(g);
+  }
+  // ACE-3 Gate (edit_in_app studio step ace, assist.js): the dialog opens on
+  // the screen with the step's job, runs it through Bridge with its progress
+  // and Stop, and places the sound as Make it now does → aceRunNow's answer
+  function aceGate(st) {
+    if (!proj) return Promise.resolve({ why: "empty" });
+    if (ace.job) return Promise.resolve({ why: "busy" });
+    var again = null;
+    if (st.again) {
+      var c = C.find(data, "clips", st.again);
+      again = c && c.p === proj.id ? aceAgainOf(c) : null;
+      if (!again) return Promise.resolve({ why: "again" });
+    }
+    return openAce(again).then(function (open) {
+      if (!open || !proj) return { why: "error" };
+      var A = window.StudioAce;
+      if (!again) {
+        $("ace-task").value = st.task;
+        if (st.stem) $("ace-track").value = st.stem;
+      }
+      var m = /^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/.exec(st.bars || "");
+      if (m) { $("ace-from").value = +m[1]; $("ace-to").value = +(m[2] || m[1]); }
+      if (st.listen) {
+        ace.src = {};
+        var trs = tracks().filter(function (tr) { return tr.bus !== 1; }), all = tracks();
+        String(st.listen).split(",").forEach(function (q) {
+          q = q.trim().toLowerCase();
+          if (!q) return;
+          var hit = /^\d+$/.test(q) ? all[+q - 1] : all.filter(function (tr) { return tr.id === q || String(tr.name || "").toLowerCase() === q || trLabel(tr).toLowerCase() === q; })[0];
+          if (hit && trs.indexOf(hit) >= 0) ace.src[hit.id] = 1;
+        });
+        aceRenderSrc();
+      }
+      if (!again) aceTaskUi();
+      if (st.caption) { $("ace-cap").value = st.caption; ace.autoCap = ""; }
+      if (st.lyrics != null && st.lyrics !== "") $("ace-lyr").value = st.lyrics;
+      if (st.language && A.LANGS.indexOf(st.language) >= 0) $("ace-lang").value = st.language;
+      if (st.planner) $("ace-lm").checked = st.planner === "on";
+      if (st.seed) $("ace-seed").value = st.seed;
+      aceEst();
+      return aceRunNow();
+    });
   }
   function aceStop() {
     if (ace.job > 0 && ace.br) ace.br.aceCancel(ace.job);
@@ -8399,6 +8456,7 @@
     // create: a file as a new project; rm: files an undone create wrote
     importFile: importPath,
     aiFile: aiFile,          // G-S4: stems / tomidi of an audio file → [{ name, blob }]
+    ace: aceGate,            // ACE-3: Sound with AI through Bridge → { ok, tid, ln, seed, parts } | { why }
     rm: function (paths) {
       var fs = fsApi();
       if (fs && typeof fs.rm === "function") (paths || []).forEach(function (p) { try { Promise.resolve(fs.rm(p)).catch(function () {}); } catch (e) {} });

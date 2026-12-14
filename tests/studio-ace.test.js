@@ -279,3 +279,48 @@ test("ACE-3: Another version in the clip menu, take lanes, strings and help", ()
   assert.match(read("studio/help.el.txt"), /Άλλη εκδοχή \(Ήχος με ΤΝ\)/);
   assert.match(read("i18n/de/help/studio.txt"), /Andere Version \(Klang mit KI\)/);
 });
+
+// ---------- ACE-3: the Gate / Assistant step ace ----------
+const K = require("../studio/commands.js");
+
+test("ACE-3 Gate: ace is checked, alone in its list, with the same names as ace.js", () => {
+  assert.deepEqual(K.ACE_TASKS, A.TASKS);
+  assert.deepEqual(K.ACE_STEMS, A.TRACKS);
+  assert.deepEqual(K.ACE_LANGS, A.LANGS);
+  const ok = K.check([{ op: "ace", task: "lego", stem: "bass", bars: "5-12", listen: "Guitar, 2", seed: 3 }]);
+  assert.ok(ok.ok);
+  assert.equal(ok.steps[0].stem, "bass");
+  assert.match(K.check([{ op: "ace", task: "lego" }]).err, /needs stem/);
+  assert.match(K.check([{ op: "ace", task: "extract", stem: "tuba" }]).err, /not allowed/);
+  assert.match(K.check([{ op: "ace", task: "text2music", bars: "x" }]).err, /bars/);
+  assert.match(K.check([{ op: "ace", task: "repaint", again: "<img>" }]).err, /clip id/);
+  assert.ok(K.check([{ op: "ace", task: "repaint", again: "cabc1234" }]).ok, "again needs no stem");
+  assert.match(K.check([{ op: "ace", task: "text2music", caption: "x" }, { op: "rename", title: "y" }]).err, /only command/);
+  assert.equal(K.CATALOG.ace.kind, "job", "nothing is applied by commands.js: assist.js runs it");
+  assert.ok(K.GUIDE.includes("ace: (ACE-3)"));
+});
+
+test("ACE-3 Gate: preview, outline ai, assist.js, Studio's host and the Assistant's card", () => {
+  const C2 = require("../studio/core.js");
+  let d = C2.emptyData();
+  const p = { id: "pproject1", m: 1, name: "Song", bpm: 92, sig: 4, vol: 1 };
+  d.projects.push(C2.normProject(p));
+  d.tracks.push(C2.normTrack({ id: "ttrack01", m: 1, p: "pproject1", name: "AI Bass", ord: 1 }));
+  d.sources.push(C2.normSource({ id: "ssource1", m: 1, p: "pproject1", name: "lego-bass-s7.wav", path: "/internal/Studio/audio/a.wav", dur: 16, ch: 2, ai: { t: "lego", k: "bass", s: 7, fb: 5, tb: 12 } }));
+  d.clips.push(C2.normClip({ id: "cclip0001", m: 1, p: "pproject1", t: "ttrack01", s: "ssource1", at: 4, off: 0, len: 16 }));
+  const o = K.outline({ id: "pproject1", store: d });
+  assert.deepEqual(o.clips.find((x) => x.id === "cclip0001").ai, { task: "lego", stem: "bass", seed: 7 }, "read_in_app shows ai");
+  const pv = K.preview({ docs: [{ id: "pproject1", store: d }] }, ["pproject1"], K.check([{ op: "ace", task: "lego", stem: "bass" }]).steps);
+  assert.equal(pv.n, 1);
+  assert.match(pv.notes[0], /ace lego bass/);
+  const as = read("studio/assist.js"), js = read("studio/studio.js"), asst = read("assistant/assistant.js"), de = read("i18n/de/assistant.js");
+  assert.match(as, /chk\.steps\[0\]\.op === "ace"\) \{ aceJob\(/);
+  assert.match(as, /H\.ace\(st\)/);
+  assert.match(js, /ace: aceGate,/);
+  assert.match(js, /function aceGate\(st\)/);
+  assert.match(asst, /x\.op === "ace"/, "the Assistant waits long enough for a CPU job");
+  ["ed.op.ace", "ed.f.stem.studio", "ed.f.listen.studio", "ed.f.ace.seed", "ed.v.task.lego", "ed.v.stem.backing_vocals", "ed.v.language.unknown", "ed.v.planner.on"].forEach((k) => {
+    assert.equal(asst.split('"' + k + '":').length - 1, 2, k + " EN + EL");
+    assert.ok(de.includes('"' + k + '":'), k + " DE");
+  });
+});
