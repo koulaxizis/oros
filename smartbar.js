@@ -223,6 +223,15 @@
                    trip: "travel", kanban: "kanban", meal: "meals", reading: "library", mail: "mail", bday: "contacts", crm: "crm",
                    forms: "forms", pets: "petcare", garage: "garage", letters: "newsletter", publish: "publish", feeds: "feeds",
                    recent: "files", pay: "budget", battery: "", storage: "", cloud: "", rates: "" };
+  // HOME-CARDS: the home screen strip's order: the bar's row, only the
+  // cards that have something to say (shown), urgent ones first, each once.
+  function homeOrder(row, shown, urgent) {
+    var seen = {}, on = {};
+    (shown || []).forEach(function (k) { on[k] = 1; });
+    var ks = (row || []).filter(function (k) { if (!on[k] || seen[k]) return false; seen[k] = 1; return true; });
+    var u = urgent || {};
+    return ks.filter(function (k) { return u[k]; }).concat(ks.filter(function (k) { return !u[k]; }));
+  }
   // cards [{ kind, v, l, tip, urgent }] → those whose app is in allowed
   // (ids), in the same order, each with its app.
   function cardsFor(cards, allowed) {
@@ -324,7 +333,7 @@
 
   var model = { VER: VER, KEY: KEY, playingOf: playingOf, batteryCard: batteryCard, BAT_LOW: BAT_LOW, peekRows: peekRows, hiLo: hiLo, KINDS: KINDS, MONEY: MONEY, SOON_MIN: SOON_MIN,
                 norm: norm, parse: parse, listOf: listOf, toggle: toggle, step: step, mins: mins,
-                nextEvent: nextEvent, joinLinkOf: joinLinkOf, taskCount: taskCount, focusOf: focusOf, focusDay: focusDay, cardsFor: cardsFor, CARD_APP: CARD_APP, clock: clock,
+                nextEvent: nextEvent, joinLinkOf: joinLinkOf, taskCount: taskCount, focusOf: focusOf, focusDay: focusDay, cardsFor: cardsFor, homeOrder: homeOrder, CARD_APP: CARD_APP, clock: clock,
                 monthSpent: monthSpent, money: money, ymdOf: ymdOf, LOOKS: LOOKS, lookOf: lookOf, APPS: APPS,
                 LIVE: LIVE, liveOf: liveOf, rowOf: rowOf, liveWanted: liveWanted,
                 ZONES: ZONES, ZONE_W: ZONE_W, zoneOf: zoneOf, zonesOf: zonesOf, hiddenToday: hiddenToday,
@@ -437,6 +446,16 @@
     "  background: var(--accent-soft); -webkit-touch-callout: none; user-select: none; }",
     "#sb-pop.sb-strip > :not(.sb-card) .sb-card { width: 100%; }",
     "#sb-pop.sb-strip .sb-card small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }",
+    // HOME-CARDS (v1.17.0): the strip above the icons of the phone home screen
+    "#sb-home { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;",
+    "  padding: 2px 0 6px; scrollbar-width: none; }",
+    "#sb-home::-webkit-scrollbar { display: none; }",
+    "#sb-home > * { flex: 0 0 auto; width: 44%; max-width: 190px; scroll-snap-align: start; margin: 0 !important; }",
+    "#sb-home .sb-card { flex-direction: column; align-items: flex-start; gap: 6px; min-height: 84px; padding: 10px 12px; box-sizing: border-box;",
+    "  border: 1px solid var(--border); border-radius: 14px; background: color-mix(in srgb, var(--panel-bg) 86%, transparent);",
+    "  -webkit-touch-callout: none; user-select: none; box-shadow: 0 2px 8px var(--shadow); }",
+    "#sb-home > :not(.sb-card) .sb-card { width: 100%; }",
+    "#sb-home .sb-card small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }",
     // PEEK-1: the peek panel (same frame as #sb-pop)
     "#sb-peek { position: fixed; z-index: 1200; top: calc(46px + env(safe-area-inset-top, 0px)); right: 8px; width: 340px;",
     "  max-height: calc(100dvh - 60px - env(safe-area-inset-top, 0px)); overflow: auto; box-sizing: border-box; padding: 10px;",
@@ -668,6 +687,27 @@
     if (more.el.hidden !== !n) more.el.hidden = !n;
     if (!n) closePop();
     else if (pop) fillPop(ks);
+    paintHome();
+  }
+  // One card (the folded panel, the phone home screen): the chip's text,
+  // painted with textContent; the icon is the shell's own static SVG.
+  function makeCard(k, onMenu, onGo) {
+    var c = chips[k], b = doc.createElement("button");
+    b.type = "button";
+    b.className = "sb-card" + (/\bsb-soon\b|\bsb-now\b/.test(c.btn.className) ? " sb-soon" : "");
+    b.setAttribute("data-sb", k);
+    b.innerHTML = icon(k);
+    var box2 = doc.createElement("span"); box2.className = "sb-ct";
+    var val = c.v.textContent + (c.l.textContent && !c.l.hidden ? " " + c.l.textContent : "");
+    var tip = c.btn.title || "";
+    if (tip.indexOf(c.v.textContent) === 0) tip = tip.slice(c.v.textContent.length).replace(/^[\s·:]+/, "");
+    if (c.l.textContent && !c.l.hidden && tip.indexOf(c.l.textContent) === 0) tip = tip.slice(c.l.textContent.length).replace(/^[\s·:]+/, "");   // said once
+    var v = doc.createElement("b"); v.textContent = val;      // textContent: never HTML
+    var l = doc.createElement("small"); l.textContent = tip;
+    box2.appendChild(v); box2.appendChild(l); b.appendChild(box2);
+    var held = menuHook(b, k, onMenu);
+    b.addEventListener("click", function (e) { e.stopPropagation(); if (held()) return; onGo(); });
+    return b;
   }
   function fillPop(ks) {
     var sig = ks.map(function (k) { return k + "\u0001" + chips[k].key + "\u0001" + (chips[k].stop ? 1 : 0); }).join("\u0002");
@@ -677,20 +717,8 @@
     var hadStop = had && /sb-stop/.test(doc.activeElement.className);
     while (pop.firstChild) pop.removeChild(pop.firstChild);
     ks.forEach(function (k) {
-      var c = chips[k], b = doc.createElement("button");
-      b.type = "button";
-      b.className = "sb-card" + (/\bsb-soon\b|\bsb-now\b/.test(c.btn.className) ? " sb-soon" : "");
-      b.setAttribute("data-sb", k);
-      b.innerHTML = icon(k);
-      var box2 = doc.createElement("span"); box2.className = "sb-ct";
-      var val = c.v.textContent + (c.l.textContent && !c.l.hidden ? " " + c.l.textContent : "");
-      var tip = c.btn.title || "";
-      if (tip.indexOf(c.v.textContent) === 0) tip = tip.slice(c.v.textContent.length).replace(/^[\s·:]+/, "");
-      var v = doc.createElement("b"); v.textContent = val;      // textContent: never HTML
-      var l = doc.createElement("small"); l.textContent = tip;
-      box2.appendChild(v); box2.appendChild(l); b.appendChild(box2);
-      var held = menuHook(b, k, function () { closePop(); cardMenu(k, more && more.el); });
-      b.addEventListener("click", function (e) { e.stopPropagation(); if (held()) return; closePop(); go(k); });
+      var c = chips[k];
+      var b = makeCard(k, function () { closePop(); cardMenu(k, more && more.el); }, function () { closePop(); go(k); });
       pop.appendChild(c.stop && live ? live.row(b, k, c, halt) : b);
     });
     var f = had && pop.querySelector((hadStop ? ".sb-stop" : ".sb-card") + '[data-sb="' + had + '"]');
@@ -727,6 +755,41 @@
     doc.removeEventListener("mousedown", onPopDown, true);
     doc.removeEventListener("touchstart", onPopDown, true);
     if (more) { more.el.setAttribute("aria-expanded", "false"); if (focusBtn) more.el.focus(); }
+  }
+
+  // HOME-CARDS (v1.17.0): on the phone home screen (launcher.js DOCK-HOME,
+  // homeSlot) every card that has something to say sits in a strip you
+  // swipe, above the icons. Same cards as the bar: nothing behind the
+  // screen lock, nothing Sensitive work or a card's own rules hide.
+  var homeEl = null;
+  function homeSlot() { return call(function () { return root.orosLauncher.homeSlot(); }) || null; }
+  function homeKinds() {
+    return homeOrder(row(), Object.keys(chips).filter(function (k) { return chips[k].key !== ""; }), urgent);
+  }
+  function paintHome() {
+    var slot = host && box && !locked() ? homeSlot() : null;
+    var ks = slot ? homeKinds() : [];
+    if (!ks.length) { if (homeEl) { homeEl.remove(); homeEl = null; } return; }
+    if (!homeEl) {
+      homeEl = doc.createElement("div");
+      homeEl.id = "sb-home";
+      homeEl.setAttribute("role", "region");
+    }
+    if (homeEl.parentNode !== slot) slot.appendChild(homeEl);
+    homeEl.setAttribute("aria-label", t("sb.more.title"));
+    var sig = ks.map(function (k) { return k + "\u0001" + chips[k].key + "\u0001" + (chips[k].stop ? 1 : 0); }).join("\u0002");
+    if (homeEl.getAttribute("data-sig") === sig) return;
+    homeEl.setAttribute("data-sig", sig);
+    var had = doc.activeElement && homeEl.contains(doc.activeElement) ? doc.activeElement.getAttribute("data-sb") : null;
+    var x = homeEl.scrollLeft;
+    while (homeEl.firstChild) homeEl.removeChild(homeEl.firstChild);
+    ks.forEach(function (k) {
+      var c = chips[k], b = makeCard(k, function () { cardMenu(k, b); }, function () { go(k); });
+      homeEl.appendChild(c.stop && live ? live.row(b, k, c, halt) : b);
+    });
+    homeEl.scrollLeft = x;
+    var f = had && homeEl.querySelector('.sb-card[data-sb="' + had + '"]');
+    if (f) f.focus();
   }
 
   // BAT-1: navigator.getBattery() once, the first time the card is on.
@@ -1197,6 +1260,7 @@
     if (!l.length && !isl.length) {
       closePop();
       if (box) { box.remove(); box = null; chips = {}; more = null; }
+      paintHome();
       call(function () { host.fit(); });
       paintIsland();
       return;
@@ -1514,7 +1578,7 @@
     // lock screen over it).
     var lk = locked();
     if (box.hidden !== lk) { box.hidden = lk; force = true; call(function () { host.fit(); }); }
-    if (lk) { closePop(); closePeek(); return; }
+    if (lk) { closePop(); closePeek(); paintHome(); return; }
     refreshToday(false);
     var now = Date.now(), changed = false, st = stored(), td = ymdOf(new Date(now)), reorder = false;
     if (force || now - focusAt > 5000) { focusAt = now; focusHid = call(function () { return root.orosFocus.cardsHidden(now); }) || []; }
@@ -1583,6 +1647,7 @@
     render();
     if (root.orosToday && root.orosToday.onChange) root.orosToday.onChange(function () { todayAt = 0; if (apps) apps.stale(); refreshToday(true); paint(false); });
     doc.addEventListener("oros-dock-cards", function () { render(); call(function () { host.fit(); }); });
+    doc.addEventListener("oros-home-cards", function () { if (homeEl) homeEl.removeAttribute("data-sig"); paintHome(); });
     // SBZ-1: crossing the zone width moves the chips between the zones.
     var rz = 0;
     root.addEventListener("resize", function () {

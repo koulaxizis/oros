@@ -231,13 +231,13 @@ test("fold: chips that do not fit, and every chip on a phone, go behind one butt
   assert.match(src, /!el\.hidden && !\(more && el === more\.el\)/);
   assert.match(src, /box\.appendChild\(more\.el\);\s+\/\/ always last/);
   // the panel draws chip text through textContent only and closes on Escape and outside taps
-  const fill = src.slice(src.indexOf("function fillPop"), src.indexOf("function onPopKey"));
+  const fill = src.slice(src.indexOf("function makeCard"), src.indexOf("function onPopKey"));
   assert.deepStrictEqual(fill.match(/innerHTML = [^;]+;/g), ["innerHTML = icon(k);"], "only fixed icons go through innerHTML");
   assert.match(fill, /v\.textContent = val;/);
   assert.match(src, /e\.key === "Escape" && pop/);
   assert.match(src, /addEventListener\("touchstart", onPopDown, true\)/);
   // behind the lock nothing unfolds; the desktop bar window has no room for a panel
-  assert.match(src, /if \(lk\) \{ closePop\(\); closePeek\(\); return; \}/);
+  assert.match(src, /if \(lk\) \{ closePop\(\); closePeek\(\); paintHome\(\); return; \}/);
   assert.match(src, /html\.barwin \.sb-chip\.sb-more \{ display: none !important; \}/);
 });
 
@@ -675,7 +675,8 @@ test("STRIP-1: strip class on a phone only, one menu per long press, folded card
   assert.match(src, /#sb-pop\.sb-strip \{ left: 0; right: 0; width: auto; display: flex;/);
   assert.match(src, /scroll-snap-type: x mandatory/);
   assert.match(src, /var once = function \(\) \{ if \(Date\.now\(\) - ran < 800\) return;/);   // long press + contextmenu = one menu
-  assert.match(src, /var held = menuHook\(b, k, function \(\) \{ closePop\(\); cardMenu\(k, more && more\.el\); \}\);/);
+  assert.match(src, /var b = makeCard\(k, function \(\) \{ closePop\(\); cardMenu\(k, more && more\.el\); \}/);
+  assert.match(src, /var held = menuHook\(b, k, onMenu\);/);
   assert.match(src, /if \(isLive\(kind\)\) return function \(\) \{ return false; \};/);
 });
 
@@ -905,4 +906,27 @@ test("PAY-1 payCard: Budget's charges and Billing's received invoices of the nex
     assert.strictEqual(read("translations.js").split('"' + k + '":').length - 1, 2, k);
     assert.ok(read("i18n/de/shell.js").includes('"' + k + '":'), k + " DE");
   });
+});
+
+test("HOME-CARDS: homeOrder keeps the bar's row, only cards with something to say, urgent first, each once", () => {
+  const row = ["events", "pay", "water", "focus", "pay", "battery"];
+  assert.deepStrictEqual(M.homeOrder(row, ["water", "pay", "battery"], {}), ["pay", "water", "battery"]);
+  assert.deepStrictEqual(M.homeOrder(row, ["water", "pay", "battery"], { battery: 1 }), ["battery", "pay", "water"]);
+  assert.deepStrictEqual(M.homeOrder(row, ["mail"], {}), []);                 // not in the row: not on the home screen
+  assert.deepStrictEqual(M.homeOrder(null, null, null), []);
+});
+
+test("HOME-CARDS wiring: launcher's holder, textContent cards, the lock and the event", () => {
+  const S = read("smartbar.js"), Ln = read("launcher.js");
+  assert.match(S, /function homeSlot\(\) \{ return call\(function \(\) \{ return root\.orosLauncher\.homeSlot\(\); \}\) \|\| null; \}/);
+  assert.match(S, /var slot = host && box && !locked\(\) \? homeSlot\(\) : null;/);            // nothing behind the lock
+  assert.match(S, /if \(lk\) \{ closePop\(\); closePeek\(\); paintHome\(\); return; \}/);
+  assert.match(S, /paintHome\(\);\n  \}/);                                                    // every paint (paintMore)
+  assert.match(S, /doc\.addEventListener\("oros-home-cards"/);
+  assert.match(S, /v\.textContent = val;      \/\/ textContent: never HTML/);
+  assert.match(S, /#sb-home \{ display: flex;/);
+  assert.match(Ln, /homeSlot: function \(\) \{ return hcardsEl && hcardsEl\.isConnected \? hcardsEl : null; \}/);
+  assert.match(Ln, /placeHomeCards\(home \? desk : null\);      \/\/ HOME-CARDS: above the icons/);
+  assert.match(Ln, /new CustomEvent\("oros-home-cards"\)/);
+  assert.match(Ln, /#ld-hcards:empty\{display:none\}/);
 });
