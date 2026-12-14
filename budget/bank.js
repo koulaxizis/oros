@@ -1045,6 +1045,7 @@
   // that tells neither stays apart. Oldest card line first, each with
   // the earliest account line not yet joined (mg) or used. Never across
   // accounts. → [{ card, acct }]
+  var CARD_PFX = 10;
   function cardPairs(txs, accIds, cardFeeds) {
     var known = {}, cf = cardFeeds || {}, by = {}, out = [];
     (accIds || []).forEach(function (id) { known[id] = 1; });
@@ -1052,12 +1053,22 @@
       if (!x || x.src !== "bank" || x.pp === 1 || !x.ac || !known[x.ac] || typeof x.d !== "string") return;
       var key = cardKey(x.ot || x.n);
       if (key.length < 4) return;
-      var g = x.ac + "|" + x.k + "|" + x.a + "|" + key;
+      // CARD-PFX (Chris 2026-12-14): the account cuts its text at 20
+      // characters («ΑΝΤΗRΟΡΙC* CLΑUDΕ SU» for «ANTHROPIC* CLAUDE SUB»),
+      // so texts are compared pair by pair (keyOk), not grouped by key
+      var g = x.ac + "|" + x.k + "|" + x.a;
       (by[g] = by[g] || []).push(x);
     });
     function dot(x) { return String(x.ot || "").indexOf(" · ") > 0; }
     function ord(p, q) { return p.d < q.d ? -1 : p.d > q.d ? 1 : (p.id < q.id ? -1 : p.id > q.id ? 1 : 0); }
     function apart(p, q) { return p.bf && q.bf ? p.bf !== q.bf : (p.ot || "") !== (q.ot || ""); }
+    // the same text, or one cut short of the other (at least 10 letters and digits)
+    function keyOk(p, q) {
+      var a = cardKey(p.ot || p.n), b = cardKey(q.ot || q.n);
+      if (a === b) return true;
+      var sh = a.length < b.length ? a : b, lg = sh === a ? b : a;
+      return sh.length >= CARD_PFX && lg.indexOf(sh) === 0;
+    }
     Object.keys(by).sort().forEach(function (g) {
       var list = by[g].slice().sort(ord);
       if (list.length < 2) return;
@@ -1071,7 +1082,7 @@
         if (c.mg) return;
         var t0 = Date.parse(c.d + "T00:00:00Z");
         accts.some(function (y) {
-          if (used[y.id] || y.mg || !apart(c, y)) return false;
+          if (used[y.id] || y.mg || !apart(c, y) || !keyOk(c, y)) return false;
           var gap = (Date.parse(y.d + "T00:00:00Z") - t0) / 86400000;
           if (!(gap >= 0 && gap <= 6)) return false;
           used[y.id] = 1;
