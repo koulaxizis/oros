@@ -27,12 +27,12 @@
 (function (root) {
   "use strict";
 
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var TASKS = ["lego", "extract", "text2music", "repaint"];
   // the stems ACE-Step's lego and extract know (its docs: Available Tracks)
   var TRACKS = ["vocals", "backing_vocals", "drums", "bass", "guitar", "keyboard", "percussion", "strings", "synth", "fx", "brass", "woodwinds"];
   var LANGS = ["el", "en", "de", "unknown"];
-  var MIN_SEC = 10, MAX_SEC = 60, MAX_TEXT_SEC = 240, MAX_CAPTION = 400, MAX_LYRICS = 4000, RATE = 48000;
+  var MIN_SEC = 10, MAX_SEC = 60, MAX_TEXT_SEC = 240, MAX_LONG = 300, MAX_CAPTION = 400, MAX_LYRICS = 4000, RATE = 48000;
   // measured on a Ryzen 7 5700G, CPU only, float32 (design §1): turbo
   // text2music ×3 real time, base lego ×11, the planner (LM) about +60 s,
   // loading the model once about +20 s
@@ -89,7 +89,7 @@
     var cap = str(o.caption, MAX_CAPTION), lyr = str(o.lyrics, MAX_LYRICS);
     if (task !== "extract" && !cap) return { err: "caption" };
     var seed = Math.floor(num(o.seed, 0, 2147483647, 1));
-    var name = safeName(o.name || (task + (track ? "-" + track : "")) ) + "-s" + seed;
+    var name = safeName(o.name || (task + (track ? "-" + track : "")) ) + "-s" + seed + (o.part ? "-p" + (o.part | 0) : "");
     var lang = LANGS.indexOf(o.lang) >= 0 ? o.lang : "unknown";
     var entry = {
       name: name, task_type: task, model: modelOf(task), instruction: instructionOf(task, track),
@@ -105,7 +105,45 @@
     };
     var ctx = { task: task, track: track, at: round3(a), dur: dur, seed: seed };
     if (typeof o.after === "string" && o.after) ctx.after = o.after.slice(0, 40);
+    if (o.grp) { ctx.grp = safeName(o.grp); ctx.xf = round3(num(o.xf, 0, 10, 0)); }
     return { entry: entry, ctx: ctx };
+  }
+  // ACE-3: a stem job longer than MAX_SEC in parts of at most MAX_SEC that
+  // start and end on bar lines (bars: the song times of the bar lines) and
+  // overlap by one bar, crossfaded when they are placed. → [{ a, b }]
+  function split(a, b, bars, max) {
+    max = max || MAX_SEC;
+    if (b - a <= max + 1e-6) return [{ a: a, b: b }];
+    var lines = (bars || []).filter(function (x) { return x > a + 1e-6 && x < b - 1e-6; }).sort(function (x, y) { return x - y; });
+    var n = Math.ceil((b - a) / (max * 0.9)), out = [], s = a, guard = 0;
+    while (s < b - 1e-6 && guard++ < 64) {
+      var want = s + (b - s) / Math.max(1, n - out.length);
+      if (b - s <= max + 1e-6) { out.push({ a: s, b: b }); break; }
+      var e = Math.min(s + max, want), best = -1;
+      lines.forEach(function (x) { if (x <= Math.min(s + max, e + 4) + 1e-6 && x >= s + MIN_SEC + 2) best = Math.abs(x - e) < Math.abs(best - e) || best < 0 ? x : best; });
+      if (best < 0) best = Math.min(s + max, b);            // no bar line there: cut on time
+      if (b - best < MIN_SEC) best = Math.min(s + max, b - MIN_SEC);   // the last part stays long enough
+      out.push({ a: s, b: best });
+      var back = lines.filter(function (x) { return x < best - 1e-6 && x > s + 1e-6; }).pop();
+      var ns = back !== undefined && best - back <= 8 ? back : best - Math.min(2, (best - s) / 4);   // one bar back (2 s without bars)
+      s = ns > s + 1e-6 ? ns : best;
+    }
+    return out;
+  }
+  // the dialog's job(s): one, or the parts of a long stem job → { list } or { err }
+  function plan(o, bars) {
+    var stem = o.task === "lego" || o.task === "extract" || o.task === "repaint";
+    var dur = (+o.b || 0) - (+o.a || 0);
+    if (!stem || dur <= MAX_SEC + 1e-6) { var one = job(o); return one.err ? one : { list: [one] }; }
+    if (dur > MAX_LONG) return { err: "long" };
+    var parts = split(+o.a, +o.b, bars, MAX_SEC), list = [], base = safeName(o.name || (o.task + (o.track ? "-" + o.track : ""))) + "-s" + Math.floor(num(o.seed, 0, 2147483647, 1));
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i], next = parts[i + 1];
+      var j = job(Object.assign({}, o, { a: p.a, b: p.b, part: i + 1, grp: base, xf: next ? p.b - next.a : 0 }));
+      if (j.err) return j;
+      list.push(j);
+    }
+    return { list: list };
   }
   // the files of a job folder (texts; the source audio comes from studio.js)
   function folderFiles(project, made) {
@@ -135,8 +173,10 @@
     Object.keys(o.jobs).slice(0, 64).forEach(function (k) {
       var c = o.jobs[k];
       if (!c || TASKS.indexOf(c.task) < 0 || !(c.dur > 0) || !(c.at >= 0)) return;
-      jobs[safeName(k) === k ? k : safeName(k)] = { task: c.task, track: TRACKS.indexOf(c.track) >= 0 ? c.track : "", at: +c.at, dur: +c.dur,
+      var x = { task: c.task, track: TRACKS.indexOf(c.track) >= 0 ? c.track : "", at: +c.at, dur: +c.dur,
         seed: Math.floor(num(c.seed, 0, 2147483647, 0)), after: typeof c.after === "string" ? c.after.slice(0, 40) : "" };
+      if (typeof c.grp === "string" && c.grp) { x.grp = safeName(c.grp); x.xf = round3(num(c.xf, 0, 10, 0)); }
+      jobs[safeName(k) === k ? k : safeName(k)] = x;
     });
     return { project: o.project && typeof o.project === "object" ? { id: str(o.project.id, 40), name: str(o.project.name, 120) } : {}, jobs: jobs };
   }
@@ -164,7 +204,7 @@
     return { k: "other", by: "ACE-Step 1.5 (" + (engine || "local") + ")", title: task + (track ? " " + track.replace(/_/g, " ") : "") + " · seed " + seed };
   }
 
-  var api = { VERSION: VERSION, TASKS: TASKS, TRACKS: TRACKS, LANGS: LANGS, MIN_SEC: MIN_SEC, MAX_SEC: MAX_SEC, MAX_TEXT_SEC: MAX_TEXT_SEC, RATE: RATE,
+  var api = { VERSION: VERSION, TASKS: TASKS, TRACKS: TRACKS, LANGS: LANGS, MIN_SEC: MIN_SEC, MAX_SEC: MAX_SEC, MAX_TEXT_SEC: MAX_TEXT_SEC, MAX_LONG: MAX_LONG, RATE: RATE, split: split, plan: plan,
               modelOf: modelOf, instructionOf: instructionOf, keyscale: keyscale, caption: caption, safeName: safeName, job: job,
               folderFiles: folderFiles, folderName: folderName, estimate: estimate, readContext: readContext, results: results, lic: lic };
   if (typeof module === "object" && module.exports) module.exports = api;

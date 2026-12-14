@@ -118,6 +118,7 @@
       "cp.style": "Style", "cp.st.groove": "With the kick", "cp.st.root": "Roots", "cp.st.walk": "Walking", "cp.st.pad": "Held", "cp.st.stabs": "Stabs", "cp.st.rhythm": "Rhythm", "cp.st.up": "Up", "cp.st.updown": "Up and down", "cp.st.down": "Down", "cp.st.steps": "Steps", "cp.st.leaps": "Leaps", "cp.st.rock": "Rock", "cp.st.four": "Four on the floor", "cp.st.half": "Half time",
       "cp.from": "From bar", "cp.to": "to bar", "cp.dens": "Density", "cp.reg": "Register", "cp.reg.auto": "Usual", "cp.reg.low": "Low", "cp.reg.mid": "Middle", "cp.reg.high": "High", "cp.go": "Compose", "cp.again": "Another version",
       "ace.title": "Sound with AI", "ace.btn": "Sound with AI…", "ace.hint": "ACE-Step 1.5 makes sound on this computer: a part that fits the song, a part taken out of a mix, a new song or a new take of a passage. Studio saves a job in Files (Studio/ACE); a runner on this computer does it, and you place what it made here. Nothing leaves the device.", "ace.addHint": "A part, a stem or a whole song made with ACE-Step on this computer (optional).", "ace.task": "What", "ace.track": "Instrument", "ace.seed": "Seed", "ace.src": "The audio it listens to", "ace.cap": "Description (in English)", "ace.lyr": "Lyrics (empty: instrumental)", "ace.lang": "Language of the lyrics", "ace.lm": "Planner (LM): needed for sung lyrics, adds about a minute", "ace.save": "Save the job", "ace.inTitle": "Results", "ace.inHint": "When the runner has finished, pick the job and place its sounds: each one goes on a new track at its place in the song (one step of Undo).", "ace.jobs": "Job", "ace.import": "Place the results", "ace.load": "Sound with AI did not load. Try again.", "ace.k.lego": "A new part that fits the song", "ace.k.extract": "Take a part out of the mix", "ace.k.text2music": "A new song from a description", "ace.k.repaint": "A new take of these bars", "ace.tr.vocals": "Vocals", "ace.tr.backing_vocals": "Backing vocals", "ace.tr.drums": "Drums", "ace.tr.bass": "Bass", "ace.tr.guitar": "Guitar", "ace.tr.keyboard": "Keyboard", "ace.tr.percussion": "Percussion", "ace.tr.strings": "Strings", "ace.tr.synth": "Synth", "ace.tr.fx": "Effects", "ace.tr.brass": "Brass", "ace.tr.woodwinds": "Woodwinds", "ace.lang.el": "Greek", "ace.lang.en": "English", "ace.lang.de": "German", "ace.lang.unknown": "Other", "ace.err.task": "Choose what to make.", "ace.err.track": "Choose an instrument.", "ace.err.short": "Choose at least {min} seconds.", "ace.err.long": "At most {max} seconds in one job.", "ace.err.caption": "Write a short description.", "ace.est": "{sec} s of sound, about {min} min on this computer (CPU).", "ace.noSrc": "Choose at least one track for it to listen to.", "ace.saving": "Saving the job…", "ace.saved": "Saved in Files › {path}. Run it on this computer, then place the results.", "ace.saveFail": "The job could not be saved.", "ace.placing": "Placing the results…", "ace.trackName": "AI {what}", "ace.placed": "Placed on new tracks: {n}.", "ace.none": "No results yet in this job.", "ace.left": "Not placed: {list}.", "ace.badJob": "This is not a Studio job folder.",
+      "ace.againHint": "Another version for «{name}»: Make it now puts it in a new take lane of that track, to comp there.", "ace.againNone": "This clip was not made with Sound with AI here.", "ace.part": "Part {i} of {n}", "ace.parts": "({n} parts on bar lines, crossfaded over one bar)", "ace.doneTake": "In take lane {n} (seed {seed}): comp it in the track's takes.", "ace.f.takes": "That track has no free take lane.", "ac.aceAgain": "Another version (Sound with AI)…",
       "ace.run": "Make it now", "ace.cancel": "Stop", "ace.stopping": "Stopping…", "ace.brOn": "ACE-Step runs on this computer through orOS Bridge: Make it now places the sound itself.", "ace.brNo": "orOS Bridge has no ACE-Step on this computer yet: save the job for another runner.", "ace.brOff": "Without orOS Bridge: save the job and run it with any ACE-Step runner on this computer.", "ace.prog": "{stage}: {pct} %", "ace.eta": "(about {min} min left)", "ace.st.render": "Preparing the source", "ace.st.start": "Waiting", "ace.st.load": "Loading the model", "ace.st.lm": "Planning", "ace.st.dit": "Making the sound", "ace.st.decode": "Finishing", "ace.done": "Placed on a new track (seed {seed}).", "ace.f.cancelled": "Stopped. Nothing was placed.", "ace.f.unapproved": "The model code on this computer was not reviewed, so orOS Bridge does not run it.", "ace.f.noace": "ACE-Step cannot be loaded on this computer.", "ace.f.nomodel": "The model this job needs is not installed.", "ace.f.stopped": "The ACE worker stopped (its log: ace/worker.log in orOS Bridge's settings folder).", "ace.f.nostart": "The ACE worker did not start (its log: ace/worker.log in orOS Bridge's settings folder).", "ace.f.full": "orOS Bridge holds too many jobs. Try again in a moment.", "ace.f.notinstalled": "orOS Bridge has no ACE-Step on this computer.", "ace.f.moved": "Another song is open now: the sound was not placed.", "ace.f.other": "It did not work: {error}",
       "cp.done": "Composed on {name}, bars {a}-{b}.", "cp.song": "It follows the chords the other tracks play.", "cp.key": "No other track plays chords there: it follows the key, {key}.", "cp.c": "No key and no chords there: it is in C major (set the song's key with the Key button).", "cp.noBars": "Those bars are not in the song.", "cp.none": "There was nothing to write in those bars.", "cp.load": "The composer did not load. Try again.",
       "mc.op.compose": "Compose a part", "mc.op.part": "Write a part", "mc.a.role": "part", "mc.a.style": "style", "mc.a.density": "density 1-5", "mc.a.register": "register", "mc.a.seed": "version", "mc.a.notes": "notes (pitch:beat:length)", "mc.v.bass": "bass", "mc.v.chords": "chords", "mc.v.arp": "arpeggio", "mc.v.melody": "melody", "mc.v.drums": "drums", "mc.v.low": "low", "mc.v.mid": "middle", "mc.v.high": "high",
@@ -573,6 +574,7 @@
       "cp.style": "Ύφος", "cp.st.groove": "Με το μπάσο τύμπανο", "cp.st.root": "Θεμέλια", "cp.st.walk": "Walking", "cp.st.pad": "Κρατημένες", "cp.st.stabs": "Κοφτές", "cp.st.rhythm": "Ρυθμικές", "cp.st.up": "Ανεβαίνει", "cp.st.updown": "Πάνω-κάτω", "cp.st.down": "Κατεβαίνει", "cp.st.steps": "Βηματικά", "cp.st.leaps": "Με άλματα", "cp.st.rock": "Ροκ", "cp.st.four": "Τέσσερα στο πάτωμα", "cp.st.half": "Μισός χρόνος",
       "cp.from": "Από το μέτρο", "cp.to": "έως το μέτρο", "cp.dens": "Πυκνότητα", "cp.reg": "Περιοχή", "cp.reg.auto": "Η συνηθισμένη", "cp.reg.low": "Χαμηλά", "cp.reg.mid": "Στη μέση", "cp.reg.high": "Ψηλά", "cp.go": "Σύνθεση", "cp.again": "Άλλη εκδοχή",
       "ace.title": "Ήχος με ΤΝ", "ace.btn": "Ήχος με ΤΝ…", "ace.hint": "Το ACE-Step 1.5 φτιάχνει ήχο σε αυτόν τον υπολογιστή: ένα μέρος που ταιριάζει στο τραγούδι, ένα μέρος βγαλμένο από τη μίξη, ένα νέο τραγούδι ή μια νέα εκτέλεση ενός κομματιού. Το Studio αποθηκεύει μια εργασία στα Αρχεία (Studio/ACE)· ένα πρόγραμμα σε αυτόν τον υπολογιστή την κάνει και τοποθετείς εδώ ό,τι έφτιαξε. Τίποτα δεν φεύγει από τη συσκευή.", "ace.addHint": "Ένα μέρος, ένα stem ή ένα ολόκληρο τραγούδι φτιαγμένο με το ACE-Step σε αυτόν τον υπολογιστή (προαιρετικό).", "ace.task": "Τι", "ace.track": "Όργανο", "ace.seed": "Σπόρος", "ace.src": "Ο ήχος που ακούει", "ace.cap": "Περιγραφή (στα αγγλικά)", "ace.lyr": "Στίχοι (κενό: οργανικό)", "ace.lang": "Γλώσσα των στίχων", "ace.lm": "Σχεδιαστής (LM): χρειάζεται για τραγουδισμένους στίχους, προσθέτει περίπου ένα λεπτό", "ace.save": "Αποθήκευση εργασίας", "ace.inTitle": "Αποτελέσματα", "ace.inHint": "Όταν τελειώσει το πρόγραμμα, διάλεξε την εργασία και τοποθέτησε τους ήχους της: ο καθένας μπαίνει σε νέο κανάλι στη θέση του στο τραγούδι (ένα βήμα Αναίρεσης).", "ace.jobs": "Εργασία", "ace.import": "Τοποθέτηση αποτελεσμάτων", "ace.load": "Ο Ήχος με ΤΝ δεν φορτώθηκε. Δοκίμασε ξανά.", "ace.k.lego": "Νέο μέρος που ταιριάζει στο τραγούδι", "ace.k.extract": "Βγάλε ένα μέρος από τη μίξη", "ace.k.text2music": "Νέο τραγούδι από περιγραφή", "ace.k.repaint": "Νέα εκτέλεση αυτών των μέτρων", "ace.tr.vocals": "Φωνή", "ace.tr.backing_vocals": "Δεύτερες φωνές", "ace.tr.drums": "Τύμπανα", "ace.tr.bass": "Μπάσο", "ace.tr.guitar": "Κιθάρα", "ace.tr.keyboard": "Πλήκτρα", "ace.tr.percussion": "Κρουστά", "ace.tr.strings": "Έγχορδα", "ace.tr.synth": "Synth", "ace.tr.fx": "Εφέ", "ace.tr.brass": "Χάλκινα", "ace.tr.woodwinds": "Ξύλινα πνευστά", "ace.lang.el": "Ελληνικά", "ace.lang.en": "Αγγλικά", "ace.lang.de": "Γερμανικά", "ace.lang.unknown": "Άλλη", "ace.err.task": "Διάλεξε τι θα φτιαχτεί.", "ace.err.track": "Διάλεξε όργανο.", "ace.err.short": "Διάλεξε τουλάχιστον {min} δευτερόλεπτα.", "ace.err.long": "Το πολύ {max} δευτερόλεπτα σε μία εργασία.", "ace.err.caption": "Γράψε μια σύντομη περιγραφή.", "ace.est": "{sec} δ. ήχου, περίπου {min} λεπτά σε αυτόν τον υπολογιστή (CPU).", "ace.noSrc": "Διάλεξε τουλάχιστον ένα κανάλι να ακούσει.", "ace.saving": "Αποθήκευση της εργασίας…", "ace.saved": "Αποθηκεύτηκε στα Αρχεία › {path}. Τρέξε την σε αυτόν τον υπολογιστή και μετά τοποθέτησε τα αποτελέσματα.", "ace.saveFail": "Η εργασία δεν αποθηκεύτηκε.", "ace.placing": "Τοποθέτηση των αποτελεσμάτων…", "ace.trackName": "ΤΝ {what}", "ace.placed": "Τοποθετήθηκαν σε νέα κανάλια: {n}.", "ace.none": "Δεν υπάρχουν ακόμα αποτελέσματα σε αυτή την εργασία.", "ace.left": "Δεν τοποθετήθηκαν: {list}.", "ace.badJob": "Αυτός δεν είναι φάκελος εργασίας του Studio.",
+      "ace.againHint": "Άλλη εκδοχή για το «{name}»: το «Φτιάξ' το τώρα» τη βάζει σε νέα λωρίδα take αυτού του καναλιού, για comping εκεί.", "ace.againNone": "Αυτό το clip δεν φτιάχτηκε εδώ με τον Ήχο με ΤΝ.", "ace.part": "Μέρος {i} από {n}", "ace.parts": "({n} μέρη σε αρχές μέτρων, με crossfade ενός μέτρου)", "ace.doneTake": "Στη λωρίδα take {n} (σπόρος {seed}): κάνε comping στα takes του καναλιού.", "ace.f.takes": "Το κανάλι δεν έχει ελεύθερη λωρίδα take.", "ac.aceAgain": "Άλλη εκδοχή (Ήχος με ΤΝ)…",
       "ace.run": "Φτιάξ' το τώρα", "ace.cancel": "Διακοπή", "ace.stopping": "Διακοπή…", "ace.brOn": "Το ACE-Step τρέχει σε αυτόν τον υπολογιστή μέσω του orOS Bridge: το «Φτιάξ' το τώρα» τοποθετεί τον ήχο μόνο του.", "ace.brNo": "Το orOS Bridge δεν έχει ακόμα ACE-Step σε αυτόν τον υπολογιστή: αποθήκευσε την εργασία για άλλο πρόγραμμα.", "ace.brOff": "Χωρίς orOS Bridge: αποθήκευσε την εργασία και τρέξε την με οποιοδήποτε πρόγραμμα ACE-Step σε αυτόν τον υπολογιστή.", "ace.prog": "{stage}: {pct} %", "ace.eta": "(απομένουν περίπου {min} λεπτά)", "ace.st.render": "Ετοιμασία της πηγής", "ace.st.start": "Αναμονή", "ace.st.load": "Φόρτωση του μοντέλου", "ace.st.lm": "Σχεδιασμός", "ace.st.dit": "Δημιουργία του ήχου", "ace.st.decode": "Ολοκλήρωση", "ace.done": "Τοποθετήθηκε σε νέο κανάλι (σπόρος {seed}).", "ace.f.cancelled": "Διακόπηκε. Δεν τοποθετήθηκε τίποτα.", "ace.f.unapproved": "Ο κώδικας του μοντέλου σε αυτόν τον υπολογιστή δεν έχει ελεγχθεί, οπότε το orOS Bridge δεν τον τρέχει.", "ace.f.noace": "Το ACE-Step δεν φορτώνει σε αυτόν τον υπολογιστή.", "ace.f.nomodel": "Το μοντέλο που χρειάζεται η εργασία δεν είναι εγκατεστημένο.", "ace.f.stopped": "Το πρόγραμμα του ACE σταμάτησε (το αρχείο του: ace/worker.log στον φάκελο ρυθμίσεων του orOS Bridge).", "ace.f.nostart": "Το πρόγραμμα του ACE δεν ξεκίνησε (το αρχείο του: ace/worker.log στον φάκελο ρυθμίσεων του orOS Bridge).", "ace.f.full": "Το orOS Bridge έχει πολλές εργασίες. Δοκίμασε ξανά σε λίγο.", "ace.f.notinstalled": "Το orOS Bridge δεν έχει ACE-Step σε αυτόν τον υπολογιστή.", "ace.f.moved": "Είναι ανοιχτό άλλο τραγούδι τώρα: ο ήχος δεν τοποθετήθηκε.", "ace.f.other": "Δεν πέτυχε: {error}",
       "cp.done": "Γράφτηκε στο {name}, μέτρα {a}-{b}.", "cp.song": "Ακολουθεί τις συγχορδίες που παίζουν τα άλλα κανάλια.", "cp.key": "Κανένα άλλο κανάλι δεν παίζει συγχορδίες εκεί: ακολουθεί την τονικότητα, {key}.", "cp.c": "Δεν υπάρχει τονικότητα ούτε συγχορδίες εκεί: είναι σε Ντο μείζονα (όρισε την τονικότητα του τραγουδιού με το κουμπί Τονικότητα).", "cp.noBars": "Αυτά τα μέτρα δεν υπάρχουν στο τραγούδι.", "cp.none": "Δεν υπήρχε τίποτα να γραφτεί σε αυτά τα μέτρα.", "cp.load": "Ο συνθέτης δεν φορτώθηκε. Δοκίμασε ξανά.",
       "mc.op.compose": "Σύνθεση μέρους", "mc.op.part": "Γράψιμο μέρους", "mc.a.role": "μέρος", "mc.a.style": "ύφος", "mc.a.density": "πυκνότητα 1-5", "mc.a.register": "περιοχή", "mc.a.seed": "εκδοχή", "mc.a.notes": "νότες (τονικό ύψος:χτύπος:διάρκεια)", "mc.v.bass": "μπάσο", "mc.v.chords": "συγχορδίες", "mc.v.arp": "αρπέζ", "mc.v.melody": "μελωδία", "mc.v.drums": "ντραμς", "mc.v.low": "χαμηλά", "mc.v.mid": "στη μέση", "mc.v.high": "ψηλά",
@@ -5983,14 +5985,17 @@
   // a runner on this computer (Claude's ace-step skill now, orOS Bridge's
   // ACE worker from ACE-2) does the job.
   var ACE_DIR = "/internal/Studio/ACE";
-  var ace = { src: {}, autoCap: "", br: null, job: 0 };
+  var ace = { src: {}, autoCap: "", br: null, job: 0, again: null };
   function aceLoad() { return lazyScript("ace.js", "StudioAce"); }
   function aceBarSec(bar) {
     var map = tmap(), g = map[0];
     for (var i = 1; i < map.length && map[i].b0 <= bar - 1 + 1e-9; i++) g = map[i];
     return g.t + ((bar - 1) - g.b0) * g.sig * C.beatSec(g.bpm);
   }
-  function openAce() {
+  // again (ACE-3): { tid, ai } = «Another version» of a clip made here: the
+  // dialog opens with its job, the next seed, and the result goes into a
+  // take lane of that track
+  function openAce(again) {
     if (!ensureProject()) return;
     if (!fsApi()) { showToast(t("toast.noDisk")); return; }
     aceLoad().then(function (A) {
@@ -6002,10 +6007,26 @@
       if (proj.loop && proj.loop.on && proj.loop.b > proj.loop.a) ab = [C.barBeatAt(map, proj.loop.a).bar, Math.max(C.barBeatAt(map, proj.loop.a).bar, C.barBeatAt(map, proj.loop.b - 1e-3).bar)];
       $("ace-from").value = ab[0]; $("ace-to").value = ab[1];
       ace.src = {};
+      ace.again = null;
       tracks().forEach(function (tr) { if (!tr.mute && tr.bus !== 1) ace.src[tr.id] = 1; });
       $("ace-cap").value = ""; ace.autoCap = "";
       $("ace-said").textContent = "";
-      aceRenderSrc(); aceTaskUi(); aceJobs(); aceBridge();
+      var ai = again && again.ai;
+      if (ai) {
+        ace.again = { tid: again.tid };
+        $("ace-task").value = ai.t;
+        if (ai.k) $("ace-track").value = ai.k;
+        $("ace-from").value = ai.fb; $("ace-to").value = ai.tb;
+        ace.src = {};
+        (ai.src || []).forEach(function (id) { if (C.find(data, "tracks", id)) ace.src[id] = 1; });
+        $("ace-lyr").value = ai.l || ""; $("ace-lang").value = ai.g || "unknown"; $("ace-lm").checked = ai.lm === 1;
+        $("ace-seed").value = again.seed;
+      }
+      aceRenderSrc(); aceTaskUi();
+      if (ai) { $("ace-cap").value = ai.c || ""; ace.autoCap = ""; aceEst(); }
+      $("ace-again").hidden = !ai;
+      if (ai) $("ace-again").textContent = t("ace.againHint", { name: trLabel(C.find(data, "tracks", again.tid) || {}) });
+      aceJobs(); aceBridge();
       showDlg("ace-dlg");
     }).catch(function () { showToast(t("ace.load")); });
   }
@@ -6031,43 +6052,62 @@
     if (!$("ace-cap").value.trim() || $("ace-cap").value === ace.autoCap) { $("ace-cap").value = task === "extract" ? "" : cap; ace.autoCap = $("ace-cap").value; }
     aceEst();
   }
-  // the dialog's job → { entry, ctx } or { err }
+  // the dialog's job(s) → { list: [{ entry, ctx }], a, b, fb, tb } or { err }:
+  // a stem job longer than a minute goes in parts on bar lines (ACE-3)
   function aceJob() {
     var A = window.StudioAce;
     var a = clamp(Math.round(+$("ace-from").value || 1), 1, 2000), b = clamp(Math.round(+$("ace-to").value || a), a, 2000);
     $("ace-from").value = a; $("ace-to").value = b;
-    var task = $("ace-task").value;
-    return A.job({ task: task, track: $("ace-track").value, a: aceBarSec(a), b: aceBarSec(b + 1), caption: $("ace-cap").value,
+    var bars = [];
+    for (var k = a; k <= b + 1 && bars.length < 2002; k++) bars.push(aceBarSec(k));
+    var p = A.plan({ task: $("ace-task").value, track: $("ace-track").value, a: aceBarSec(a), b: aceBarSec(b + 1), caption: $("ace-cap").value,
       lyrics: $("ace-lyr").value, lang: $("ace-lang").value, lm: $("ace-lm").checked, seed: +$("ace-seed").value,
-      bpm: proj.bpm, key: proj.key, ts: proj.sig, after: selTrack || "" });
+      bpm: proj.bpm, key: proj.key, ts: proj.sig, after: selTrack || "" }, bars);
+    if (p.err) return p;
+    p.fb = a; p.tb = b;
+    return p;
   }
+  function aceMax(task) { var A = window.StudioAce; return task === "text2music" ? A.MAX_TEXT_SEC : task === "lego" || task === "extract" || task === "repaint" ? A.MAX_LONG : A.MAX_SEC; }
   function aceEst() {
     var A = window.StudioAce, j = A && proj ? aceJob() : null;
     if (!j) return;
-    if (j.err) { $("ace-est").textContent = t("ace.err." + j.err, { min: A.MIN_SEC, max: j.err === "long" && $("ace-task").value === "text2music" ? A.MAX_TEXT_SEC : A.MAX_SEC }); return; }
-    var s = A.estimate(j.entry);
-    $("ace-est").textContent = t("ace.est", { sec: Math.round(j.entry.duration), min: Math.max(1, Math.round(s / 60)) });
+    if (j.err) { $("ace-est").textContent = t("ace.err." + j.err, { min: A.MIN_SEC, max: aceMax($("ace-task").value) }); return; }
+    var sec = 0, s = 0;
+    j.list.forEach(function (x) { sec += x.entry.duration; s += A.estimate(x.entry); });
+    s -= (j.list.length - 1) * 20;      // the model loads once
+    $("ace-est").textContent = t("ace.est", { sec: Math.round(sec), min: Math.max(1, Math.round(s / 60)) }) + (j.list.length > 1 ? " " + t("ace.parts", { n: j.list.length }) : "");
+  }
+  // the tracks it listens to, still in the song
+  function aceSrcIds() { return Object.keys(ace.src).filter(function (id) { return C.find(data, "tracks", id); }); }
+  function aceOnly(ids) { var o = {}; ids.forEach(function (id) { o[id] = 1; }); return o; }
+  // what a placed sound remembers (source.ai): enough for «Another version»
+  function aceAi(j, x, ids) {
+    var e = x.entry;
+    return { t: e.task_type, k: x.ctx.track || "", c: e.caption, l: e.lyrics || "", g: e.vocal_language, lm: e.thinking ? 1 : 0,
+             s: e.seed, a: x.ctx.at, d: x.ctx.dur, fb: j.fb, tb: j.tb, src: ids.slice(0, 64) };
   }
   function aceSave() {
     var A = window.StudioAce, fs = fsApi();
     if (!A || !proj || !fs) return;
     var j = aceJob();
-    if (j.err) { $("ace-said").textContent = t("ace.err." + j.err, { min: A.MIN_SEC, max: A.MAX_SEC }); return; }
-    var task = j.entry.task_type, ids = Object.keys(ace.src).filter(function (id) { return C.find(data, "tracks", id); }), only = {};
+    if (j.err) { $("ace-said").textContent = t("ace.err." + j.err, { min: A.MIN_SEC, max: aceMax($("ace-task").value) }); return; }
+    var task = j.list[0].entry.task_type, ids = aceSrcIds(), only = aceOnly(ids);
     if (task !== "text2music" && !ids.length) { $("ace-said").textContent = t("ace.noSrc"); return; }
-    ids.forEach(function (id) { only[id] = 1; });
-    var dir = ACE_DIR + "/" + A.folderName(proj.name), files = A.folderFiles(proj, [j]);
+    var dir = ACE_DIR + "/" + A.folderName(proj.name), files = A.folderFiles(proj, j.list);
     var write = function (name, blob) { return Promise.resolve(fs.writeBlob(dir + "/" + name, blob)); };
     $("ace-save").disabled = true;
     busy(t("ace.saving"));
-    var src = task === "text2music" ? Promise.resolve() : renderMix({ a: j.ctx.at, b: j.ctx.at + j.ctx.dur }, A.RATE, only, false).then(function (chans) {
-      return write(j.entry.src_audio, new Blob([C.wavBytes(chans, A.RATE, 24)], { type: "audio/wav" }));
-    });
+    var src = j.list.reduce(function (p, x) {
+      if (task === "text2music") return p;
+      return p.then(function () { return renderMix({ a: x.ctx.at, b: x.ctx.at + x.ctx.dur }, A.RATE, only, false); }).then(function (chans) {
+        return write(x.entry.src_audio, new Blob([C.wavBytes(chans, A.RATE, 24)], { type: "audio/wav" }));
+      });
+    }, Promise.resolve());
     src.then(function () { return write("job.json", new Blob([files["job.json"]], { type: "application/json" })); })
       .then(function () { return write("context.json", new Blob([files["context.json"]], { type: "application/json" })); })
       .then(function () {
         $("ace-said").textContent = t("ace.saved", { path: dir.replace(/^\/internal\//, "") });
-        $("ace-seed").value = j.entry.seed + 1;       // the next job is another version
+        $("ace-seed").value = j.list[0].entry.seed + 1;       // the next job is another version
         aceJobs(dir.replace(/^.*\//, ""));
       }, function () { $("ace-said").textContent = t("ace.saveFail"); })
       .then(function () { busy(null); $("ace-save").disabled = false; });
@@ -6092,57 +6132,108 @@
       });
     }).catch(function () { show(null, "ace.brOff"); });
   }
-  // a finished sound → a new track at its place, one step of Undo
-  function acePlace(A, c, name, chans, seed) {
+  // finished sounds → clips at their places, one step of Undo: a new track
+  // (parts of one long job on the same one, crossfaded over their shared
+  // bar), or with to = { tid } a new take lane of that track (ACE-3).
+  // items: [{ c (ctx), name, chans, seed, ai? }]
+  function acePlace(A, items, to) {
     var a = audio();
-    if (!a || !chans.length || !chans[0].length) return Promise.reject(new Error("noaudio"));
-    if (tracks().length >= C.MAX_TRACKS) return Promise.reject(new Error("full"));
-    var buf = a.createBuffer(chans.length, chans[0].length, A.RATE), before = snapshot();
-    chans.forEach(function (x, i) { buf.copyToChannel(x, i); });
-    return takeBlob(chans, A.RATE).then(function (tk) {
-      var tr = addTrack(t("ace.trackName", { what: c.track ? t("ace.tr." + c.track) : t("ace.k." + c.task) }));
-      if (!tr) throw new Error("full");
-      return addSource(name + "." + tk.ext, tk.ext, tk.blob, buf, A.lic(c.task, c.track, seed, "local")).then(function (src) {
-        put("clips", C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, s: src.id, at: c.at, off: 0, len: Math.min(buf.duration, c.dur + 2) }));
-        undoStack.push(before); redoStack = [];
-        changed();
+    if (!a || !items.length) return Promise.reject(new Error("noaudio"));
+    var before = snapshot(), tr = null, ln = 0;
+    if (to) {
+      tr = C.find(data, "tracks", to.tid);
+      if (!tr) return Promise.reject(new Error("gone"));
+      var nums = C.laneNums(C.takesOfTrack(data, tr.id));
+      ln = (nums.length ? nums[nums.length - 1] : 0) + 1;
+      if (ln > C.MAX_TAKES) return Promise.reject(new Error("full"));
+    } else if (tracks().length >= C.MAX_TRACKS) return Promise.reject(new Error("full"));
+    var c0 = items[0].c;
+    return items.reduce(function (p, it, i) {
+      return p.then(function () {
+        if (!it.chans.length || !it.chans[0].length) throw new Error("noaudio");
+        var rate = it.rate || A.RATE, buf = a.createBuffer(it.chans.length, it.chans[0].length, rate);
+        it.chans.forEach(function (x, k) { buf.copyToChannel(x, k); });
+        return takeBlob(it.chans, rate).then(function (tk) {
+          if (!tr) tr = addTrack(t("ace.trackName", { what: c0.track ? t("ace.tr." + c0.track) : t("ace.k." + c0.task) }));
+          if (!tr) throw new Error("full");
+          return addSource(it.name + "." + tk.ext, tk.ext, tk.blob, buf, A.lic(it.c.task, it.c.track, it.seed, "local")).then(function (src) {
+            if (it.ai) put("sources", C.normSource(Object.assign({}, src, { ai: Object.assign({}, it.ai, { s: it.seed }) })));
+            var prev = items[i - 1], len = Math.min(buf.duration, it.c.dur + (it.c.xf ? 0 : 2));
+            var clip = { id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, s: src.id, at: it.c.at, off: 0, len: len };
+            if (it.c.xf) clip.fo = it.c.xf;                          // the overlap with the next part
+            if (prev && prev.c.xf) clip.fi = prev.c.xf;
+            if (ln) clip.ln = ln;
+            put("clips", C.normClip(clip));
+          });
+        });
       });
+    }, Promise.resolve()).then(function () {
+      undoStack.push(before); redoStack = [];
+      changed();
+      return { tr: tr, ln: ln };
     });
   }
   function aceRunNow() {
     var A = window.StudioAce, B = ace.br;
     if (!A || !B || !proj || ace.job) return;
     var j = aceJob();
-    if (j.err) { $("ace-said").textContent = t("ace.err." + j.err, { min: A.MIN_SEC, max: A.MAX_SEC }); return; }
-    var task = j.entry.task_type, ids = Object.keys(ace.src).filter(function (id) { return C.find(data, "tracks", id); }), only = {};
+    if (j.err) { $("ace-said").textContent = t("ace.err." + j.err, { min: A.MIN_SEC, max: aceMax($("ace-task").value) }); return; }
+    var task = j.list[0].entry.task_type, ids = aceSrcIds(), only = aceOnly(ids);
     if (task !== "text2music" && !ids.length) { $("ace-said").textContent = t("ace.noSrc"); return; }
-    ids.forEach(function (id) { only[id] = 1; });
-    var pid = proj.id;
+    var pid = proj.id, to = ace.again, done = [], n = j.list.length;
     ace.job = -1;
     $("ace-run").disabled = true; $("ace-save").disabled = true; $("ace-cancel").hidden = false;
-    $("ace-said").textContent = t("ace.prog", { stage: t("ace.st.render"), pct: 0 });
-    var src = task === "text2music" ? Promise.resolve([]) : renderMix({ a: j.ctx.at, b: j.ctx.at + j.ctx.dur }, A.RATE, only, false);
-    src.then(function (chans) {
+    var say = function (i, stage, pct, eta) {
+      $("ace-said").textContent = (n > 1 ? t("ace.part", { i: i + 1, n: n }) + " · " : "") + t("ace.prog", { stage: t("ace.st." + stage), pct: pct }) + eta;
+    };
+    var one = function (x, i) {
       if (ace.job === -2) { var e = new Error("cancelled"); e.code = "cancelled"; throw e; }
-      return B.aceRun(j.entry, chans, function (ev) {
-        if (ev.event === "aceStart") { ace.job = ev.job; return; }
-        var eta = ev.eta_s > 0 ? " " + t("ace.eta", { min: Math.max(1, Math.round(ev.eta_s / 60)) }) : "";
-        $("ace-said").textContent = t("ace.prog", { stage: t("ace.st." + (["start", "load", "lm", "dit", "decode"].indexOf(ev.stage) >= 0 ? ev.stage : "dit")), pct: Math.round(ev.pct) || 0 }) + eta;
+      ace.job = -1;
+      say(i, "render", 0, "");
+      var src = task === "text2music" ? Promise.resolve([]) : renderMix({ a: x.ctx.at, b: x.ctx.at + x.ctx.dur }, A.RATE, only, false);
+      return src.then(function (chans) {
+        if (ace.job === -2) { var e2 = new Error("cancelled"); e2.code = "cancelled"; throw e2; }
+        return B.aceRun(x.entry, chans, function (ev) {
+          if (ev.event === "aceStart") { ace.job = ev.job; return; }
+          var eta = ev.eta_s > 0 ? " " + t("ace.eta", { min: Math.max(1, Math.round(ev.eta_s / 60)) }) : "";
+          say(i, ["start", "load", "lm", "dit", "decode"].indexOf(ev.stage) >= 0 ? ev.stage : "dit", Math.round(ev.pct) || 0, eta);
+        });
+      }).then(function (r) {
+        var seed = r.meta && r.meta.seed >= 0 ? r.meta.seed : x.entry.seed;
+        done.push({ c: x.ctx, name: x.entry.name, chans: r.chans, seed: seed, ai: aceAi(j, x, ids) });
       });
-    }).then(function (r) {
+    };
+    j.list.reduce(function (p, x, i) { return p.then(function () { return one(x, i); }); }, Promise.resolve()).then(function () {
       if (!proj || proj.id !== pid) { var e = new Error("moved"); e.code = "moved"; throw e; }
-      var seed = r.meta && r.meta.seed >= 0 ? r.meta.seed : j.entry.seed;
-      return acePlace(A, j.ctx, j.entry.name, r.chans, seed).then(function () {
-        $("ace-said").textContent = t("ace.done", { seed: seed });
-        $("ace-seed").value = j.entry.seed + 1;       // the next run is another version
+      return acePlace(A, done, to).then(function (r) {
+        $("ace-said").textContent = r.ln ? t("ace.doneTake", { n: r.ln, seed: done[0].seed }) : t("ace.done", { seed: done[0].seed });
+        $("ace-seed").value = j.list[0].entry.seed + 1;       // the next run is another version
       });
     }).catch(function (e) {
       var code = e && e.code, known = ["cancelled", "unapproved", "noace", "nomodel", "stopped", "nostart", "full", "notinstalled", "moved"];
-      $("ace-said").textContent = known.indexOf(code) >= 0 ? t("ace.f." + code) : t("ace.f.other", { error: String(e && e.message || "?").slice(0, 160) });
+      if (!code && e && (e.message === "full" || e.message === "gone")) code = e.message === "full" ? "takes" : "moved";
+      $("ace-said").textContent = known.concat(["takes"]).indexOf(code) >= 0 ? t("ace.f." + code) : t("ace.f.other", { error: String(e && e.message || "?").slice(0, 160) });
     }).then(function () {
       ace.job = 0;
       $("ace-run").disabled = false; $("ace-save").disabled = false; $("ace-cancel").hidden = true;
     });
+  }
+  // ACE-3: «Another version» of a clip made with ACE here (its source keeps
+  // the job): the dialog opens with that job and the next seed; Make it now
+  // puts the result in a new take lane of the clip's track (comp them there).
+  function aceAiOf(c) {
+    var src = c && !C.isMidi(c) && C.find(data, "sources", c.s);
+    return src && src.ai ? src.ai : null;
+  }
+  function aceAgain() {
+    var c = selClip && C.find(data, "clips", selClip), ai = aceAiOf(c);
+    if (!ai) { showToast(t("ace.againNone")); return false; }
+    var seed = ai.s;
+    C.takesOfTrack(data, c.t).concat(projClips().filter(function (x) { return x.t === c.t; })).forEach(function (x) {
+      var o = aceAiOf(x);
+      if (o && o.t === ai.t && o.k === ai.k && o.s > seed) seed = o.s;
+    });
+    openAce({ tid: c.t, ai: ai, seed: seed + 1 });
   }
   function aceStop() {
     if (ace.job > 0 && ace.br) ace.br.aceCancel(ace.job);
@@ -6168,7 +6259,7 @@
     var dir = ACE_DIR + "/" + name, readText = function (p) {
       return Promise.resolve().then(function () { return fs.readBlob(p); }).then(function (b) { return b ? b.text() : null; }, function () { return null; });
     };
-    var ctx, list, before = snapshot(), placed = 0, failed = [];
+    var ctx, placed = 0, failed = [];
     busy(t("ace.placing"));
     readText(dir + "/context.json").then(function (txt) {
       ctx = txt ? A.readContext(txt) : null;
@@ -6176,24 +6267,41 @@
       return Promise.all([readText(dir + "/results/report.json"),
         Promise.resolve().then(function () { return fs.ls(dir + "/results"); }).catch(function () { return []; })]);
     }).then(function (two) {
-      list = A.results(ctx, two[0], (two[1] || []).filter(function (x) { return !x.dir; }).map(function (x) { return x.name; }));
-      return list.reduce(function (p, r) {
+      var list = A.results(ctx, two[0], (two[1] || []).filter(function (x) { return !x.dir; }).map(function (x) { return x.name; }));
+      var groups = [], byGrp = {};
+      list.forEach(function (r) {
+        if (!r.ok) { failed.push(r.name + (r.error && r.error !== "missing" ? " (" + r.error + ")" : "")); return; }
+        var g = ctx.jobs[r.name].grp;
+        if (g && byGrp[g]) { byGrp[g].push(r); return; }
+        var arr = [r];
+        if (g) byGrp[g] = arr;
+        groups.push(arr);
+      });
+      // a long job's parts go on one track only when every part came back
+      groups = groups.filter(function (arr) {
+        var g = ctx.jobs[arr[0].name].grp;
+        if (!g) return true;
+        var all = Object.keys(ctx.jobs).filter(function (k) { return ctx.jobs[k].grp === g; });
+        if (all.length === arr.length) return true;
+        all.forEach(function (k) { if (!arr.some(function (r) { return r.name === k; })) return; failed.push(k); });
+        return false;
+      });
+      return groups.reduce(function (p, arr) {
         return p.then(function () {
-          if (!r.ok) { failed.push(r.name + (r.error && r.error !== "missing" ? " (" + r.error + ")" : "")); return; }
-          if (tracks().length >= C.MAX_TRACKS) { failed.push(r.name); return; }
-          var c = ctx.jobs[r.name], blob;
-          return Promise.resolve(fs.readBlob(dir + "/results/" + r.file)).then(function (b) { blob = b; return b.arrayBuffer(); }).then(decode).then(function (buf) {
-            var tr = addTrack(t("ace.trackName", { what: c.track ? t("ace.tr." + c.track) : t("ace.k." + c.task) }));
-            if (!tr) { failed.push(r.name); return; }
-            return addSource(r.file, C.extOf(r.file, blob.type), blob, buf, A.lic(c.task, c.track, r.seed, "local")).then(function (src) {
-              put("clips", C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, s: src.id, at: c.at, off: 0, len: Math.min(buf.duration, c.dur + 2) }));
-              placed++;
+          var items = [];
+          return arr.reduce(function (q, r) {
+            return q.then(function () {
+              return Promise.resolve(fs.readBlob(dir + "/results/" + r.file)).then(function (b) { return b.arrayBuffer(); }).then(decode).then(function (buf) {
+                var chans = [];
+                for (var k = 0; k < buf.numberOfChannels; k++) chans.push(buf.getChannelData(k));
+                items.push({ c: ctx.jobs[r.name], name: r.name, chans: chans, seed: r.seed, rate: buf.sampleRate });
+              });
             });
-          }).catch(function () { failed.push(r.name); });
+          }, Promise.resolve()).then(function () { return acePlace(A, items, null); }).then(function () { placed += items.length; },
+            function () { arr.forEach(function (r) { failed.push(r.name); }); });
         });
       }, Promise.resolve());
     }).then(function () {
-      if (placed) { undoStack.push(before); redoStack = []; changed(); }
       $("ace-said").textContent = (placed ? t("ace.placed", { n: placed }) : t("ace.none")) + (failed.length ? " " + t("ace.left", { list: failed.slice(0, 4).join(", ") }) : "");
     }, function () { $("ace-said").textContent = t("ace.badJob"); }).then(function () { busy(null); });
   }
@@ -10910,6 +11018,7 @@
       { id: "renderQueue", g: "vw", k: [], run: function () { openRq(); } },
       { id: "views", g: "vw", k: [], run: function () { openViews(); } },
       { id: "spectral", g: "cl", k: [], when: sel, run: function () { return openSpectral(); } },
+      { id: "aceAgain", g: "cl", k: [], when: sel, run: function () { return aceAgain(); } },
       { id: "view1", g: "vw", k: [], run: function () { return viewLoad(0); } },
       { id: "view2", g: "vw", k: [], run: function () { return viewLoad(1); } },
       { id: "view3", g: "vw", k: [], run: function () { return viewLoad(2); } },
@@ -11208,7 +11317,7 @@
   }
 
   // -- the clip menu (right-click, long press, Shift+F10) --
-  var CX_ITEMS = ["props", "cmute", "clock", "reverse", "normalize", "pitchUp", "pitchDown", "rateUp", "rateDown", "rateReset", "smAdd", "smClear", "envVol", "envPitch", "envClear", "spectral",
+  var CX_ITEMS = ["props", "cmute", "clock", "reverse", "normalize", "pitchUp", "pitchDown", "rateUp", "rateDown", "rateReset", "smAdd", "smClear", "envVol", "envPitch", "envClear", "spectral", "aceAgain",
                   "split", "dup", "copy", "cut", "paste", "glue", "group", "ungroup", "roll", "del"];
   function clipMenu(x, y) {
     var c = selClip && C.find(data, "clips", selClip);
@@ -11220,6 +11329,7 @@
       if (midi && (id === "reverse" || id === "normalize" || /^(rate|sm)/.test(id))) return;
       if (id === "smClear" && !selClips().some(function (x) { return x && x.sm; })) return;
       if (midi && (/^env/.test(id) || id === "spectral")) return;
+      if (id === "aceAgain" && !aceAiOf(c)) return;
       if (id === "envClear" && !(prefs.tenv && selClips().some(function (x) { return x && x[envKey()]; }))) return;
       if (!midi && id === "roll") return;
       if (id === "glue" && n < 2) return;

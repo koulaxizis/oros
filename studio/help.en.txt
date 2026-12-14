@@ -364,6 +364,8 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - Pick the bars (the loop when it is on, 10 to 60 seconds; a new song up to 4 minutes), the tracks it listens to (rendered with their effects at 48 kHz) and a short description in English. `Seed` picks the version: each saved job moves it on by one, so saving again gives another version.
 - `Save the job` writes a folder in Files › Studio/ACE (job.json, context.json, the source audio). A runner on this computer does it (orOS Bridge's ACE worker, or Claude's ace-step skill) and writes its sounds into results/. Then pick the job under `Results` and `Place the results`: each sound goes on a new track at its place, one step of Undo, with its credit in Sound info.
 - With orOS Bridge 0.15 or newer and ACE-Step installed for it on this computer, `Make it now` does the job there: it shows the progress, `Stop` ends it, and the sound goes on a new track by itself. Without them the job folder above is the way.
+- A part, a stem or a new take longer than 60 s (up to 5 minutes) is made in parts of up to 60 s that start on bar lines and overlap by one bar; they go on the same track with a crossfade over that bar. Placing waits until every part is back.
+- `Another version (Sound with AI)…` in a clip's menu (only on clips made here) opens the dialog with that clip's settings and the next seed; `Make it now` puts the new version in a new take lane of the same track, so you can comp between the versions in the track's takes.
 - Nothing leaves the device. The time shown is a guess for a computer without a graphics card; the first job also loads the model.
 
 ## Make a native instrument from a plugin

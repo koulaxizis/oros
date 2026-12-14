@@ -222,7 +222,7 @@
     books: keySet(["id", "m", "name", "ch", "open", "close", "spec", "pub", "meta", "rt", "sample"]),
     tracks: keySet(["id", "m", "p", "name", "color", "vol", "pan", "mute", "solo", "ord", "fx", "inst", "smp", "auto", "br", "lv",
                     "bus", "par", "snd", "ph", "w", "rgb", "fn", "fz"]),
-    sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn"]),
+    sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn", "ai"]),
     clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
                    "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk", "sm", "ev", "ep", "sp"])
   };
@@ -1130,6 +1130,23 @@
     });
     return changed ? out : items;
   }
+  // ai (optional, on sources; ACE-3): the ACE-Step job that made this sound,
+  // so «Another version» can run it again: { t task, k track ("" none),
+  // c caption, l lyrics, g language, lm 0|1, s seed, a, d (song seconds),
+  // fb, tb (the bars asked for), src [track ids it listened to] }.
+  var AI_WORD_RE = /^[a-z0-9_]{1,20}$/;
+  function normAi(x) {
+    if (!x || typeof x !== "object" || typeof x.t !== "string" || !AI_WORD_RE.test(x.t)) return null;
+    var o = { t: x.t, k: typeof x.k === "string" && AI_WORD_RE.test(x.k) ? x.k : "",
+              c: typeof x.c === "string" ? x.c.replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, 400) : "",
+              l: typeof x.l === "string" ? x.l.replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ").slice(0, 4000) : "",
+              g: typeof x.g === "string" && /^[a-z]{2,8}$/.test(x.g) ? x.g : "unknown", lm: x.lm === 1 ? 1 : 0,
+              s: isNum(x.s) ? Math.floor(clamp(x.s, 0, 2147483647)) : 0, a: num(x.a, 0, MAX_SEC, 0, 3), d: num(x.d, 0, MAX_SEC, 0, 3),
+              fb: Math.round(num(x.fb, 1, 2000, 1, 0)), tb: Math.round(num(x.tb, 1, 2000, 1, 0)), src: [] };
+    if (o.tb < o.fb) o.tb = o.fb;
+    if (Array.isArray(x.src)) x.src.slice(0, 64).forEach(function (id) { if (okId(id, "t") && o.src.indexOf(id) < 0) o.src.push(id); });
+    return o;
+  }
   function normSource(x) {
     if (!x || typeof x !== "object" || !okId(x.id, "s") || !okM(x.m) || !okId(x.p, "p")) return null;
     if (typeof x.path !== "string" || !SRC_PATH_RE.test(x.path) || x.path.indexOf("/..") >= 0) return null;
@@ -1145,6 +1162,8 @@
     var st = normSt(x.st);
     if (st) o.st = st;
     if (st && st.k === "tuned") { var tn = normTn(x.tn); if (tn.length) o.tn = tn; }
+    var ai = normAi(x.ai);
+    if (ai) o.ai = ai;
     return keepExtras(o, x, KNOWN.sources);
   }
   // The sounds a project's clips play that carry a licence card, in the

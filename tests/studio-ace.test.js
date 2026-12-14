@@ -203,3 +203,79 @@ test("ACE-2: Make it now, Stop, the bridge line and their strings", () => {
     assert.ok(de.includes('"' + k + '":'), k + " in DE");
   });
 });
+
+// ---------- ACE-3: long selections in parts, «Another version» as a take ----------
+const C = require("../studio/core.js");
+
+test("ACE-3: a long stem job is split on bar lines, one bar of overlap, every part 10–60 s", () => {
+  const bar = 2.5, bars = [];
+  for (let x = 0; x < 400; x += bar) bars.push(x);
+  const parts = A.split(10, 160, bars, 60);
+  assert.ok(parts.length >= 3);
+  assert.equal(parts[0].a, 10);
+  assert.equal(parts[parts.length - 1].b, 160);
+  parts.forEach((p, i) => {
+    assert.ok(p.b - p.a <= 60 + 1e-6 && p.b - p.a >= A.MIN_SEC - 1e-6, "part " + i + " length");
+    if (i) {
+      assert.ok(bars.some((x) => Math.abs(x - p.a) < 1e-6), "part " + i + " starts on a bar line");
+      assert.ok(Math.abs(parts[i - 1].b - p.a - bar) < 1e-6, "one bar of overlap");
+    }
+    if (i < parts.length - 1) assert.ok(bars.some((x) => Math.abs(x - p.b) < 1e-6), "part " + i + " ends on a bar line");
+  });
+  assert.deepEqual(A.split(0, 40, bars, 60), [{ a: 0, b: 40 }], "short: one part");
+  const nb = A.split(0, 130, [], 60);
+  assert.ok(nb.length >= 3 && nb.every((p) => p.b - p.a <= 60 + 1e-6));
+  for (let i = 1; i < nb.length; i++) assert.ok(nb[i - 1].b - nb[i].a > 0 && nb[i - 1].b - nb[i].a <= 2 + 1e-6, "2 s overlap without bars");
+});
+
+test("ACE-3: plan names the parts, groups them and gives each its crossfade", () => {
+  const bars = [];
+  for (let x = 0; x < 400; x += 2.5) bars.push(x);
+  const one = A.plan(base, bars);
+  assert.equal(one.list.length, 1);
+  assert.equal(one.list[0].entry.name, "lego-bass-s7");
+  assert.ok(!("grp" in one.list[0].ctx));
+  const p = A.plan(Object.assign({}, base, { a: 10, b: 160 }), bars);
+  assert.ok(!p.err && p.list.length >= 3);
+  p.list.forEach((j, i) => {
+    assert.equal(j.entry.name, "lego-bass-s7-p" + (i + 1));
+    assert.equal(j.entry.src_audio, "src/lego-bass-s7-p" + (i + 1) + ".wav");
+    assert.equal(j.ctx.grp, "lego-bass-s7");
+    if (i < p.list.length - 1) assert.ok(Math.abs(j.ctx.xf - 2.5) < 1e-3, "crossfade over one bar");
+    else assert.equal(j.ctx.xf || 0, 0);
+  });
+  assert.equal(A.plan(Object.assign({}, base, { a: 0, b: 400 }), bars).err, "long");
+  const t = A.plan({ task: "text2music", a: 0, b: 180, caption: "laiko", seed: 1 }, bars);
+  assert.equal(t.list.length, 1, "a new song is never split");
+  const back = A.readContext(JSON.stringify({ v: 1, jobs: { "x-p1": { task: "lego", track: "bass", at: 1, dur: 20, seed: 3, grp: "x", xf: 2.5 } } }));
+  assert.equal(back.jobs["x-p1"].grp, "x");
+  assert.equal(back.jobs["x-p1"].xf, 2.5);
+});
+
+test("ACE-3: source.ai is normalised and written only when set", () => {
+  const S = (x) => Object.assign({ id: "ssource1", m: 5, p: "pproject1", name: "AI Bass", path: "/internal/Studio/audio/a-ssource1.wav", dur: 16, ch: 2 }, x || {});
+  assert.ok(!("ai" in C.normSource(S())));
+  const ai = C.normSource(S({ ai: { t: "lego", k: "bass", c: "warm\u0000 bass", l: "line 1\nline 2\u0007", g: "el", lm: 1, s: 7.9, a: 4, d: 16, fb: 3, tb: 2,
+    src: ["ttrack01", "ttrack01", "bad", "ttrack02"], extra: 1 } })).ai;
+  assert.deepEqual(ai, { t: "lego", k: "bass", c: "warm  bass", l: "line 1\nline 2 ", g: "el", lm: 1, s: 7, a: 4, d: 16, fb: 3, tb: 3, src: ["ttrack01", "ttrack02"] });
+  assert.ok(!("ai" in C.normSource(S({ ai: { t: "<img>" } }))), "unknown task word dropped");
+  assert.equal(C.normSource(S({ ai: { t: "lego", k: "Bass!" } })).ai.k, "");
+  assert.equal(C.normSource(S({ ai: { t: "text2music", g: "x".repeat(20) } })).ai.g, "unknown");
+  assert.equal(C.normSource(S({ ai: { t: "text2music" } })).ai.t, "text2music", "task names with digits");
+});
+
+test("ACE-3: Another version in the clip menu, take lanes, strings and help", () => {
+  const js = read("studio/studio.js"), html = read("studio/index.html"), de = read("i18n/de/studio.js");
+  assert.match(js, /id: "aceAgain", g: "cl"/);
+  assert.match(js, /function aceAgain\(/);
+  assert.match(js, /C\.MAX_TAKES/, "a new take lane never goes past the take limit");
+  assert.match(html, /id="ace-again"/);
+  ["ace.againHint", "ace.againNone", "ace.part", "ace.parts", "ace.doneTake", "ace.f.takes", "ac.aceAgain"].forEach((k) => {
+    const n = js.split('"' + k + '":').length - 1;
+    assert.equal(n, 2, k + " in EN and EL");
+    assert.ok(de.includes('"' + k + '":'), k + " in DE");
+  });
+  assert.match(read("studio/help.en.txt"), /Another version \(Sound with AI\)/);
+  assert.match(read("studio/help.el.txt"), /Άλλη εκδοχή \(Ήχος με ΤΝ\)/);
+  assert.match(read("i18n/de/help/studio.txt"), /Andere Version \(Klang mit KI\)/);
+});
