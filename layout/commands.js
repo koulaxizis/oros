@@ -221,7 +221,8 @@
     from_para: { t: "int", lo: 0, hi: 99999, def: 0 }, to_para: { t: "int", lo: 0, hi: 99999, def: 0 } } };
   CATALOG.versions = { kind: "doc", args: { act: { t: "enum", v: ["list", "compare", "restore"], def: "list" }, version: { t: "str", max: 80 } } };
   // E2 (Chris 2026-11-29): an ISBN barcode (EAN-13, EAN-5 price code)
-  CATALOG.barcode = { kind: "doc", args: { isbn: { t: "str", max: 24 }, price_code: { t: "str", max: 5 }, page: { t: "int", lo: 1, hi: 9999, def: 1 },
+  // LY-ISSN (GL-L5-PDFX): a magazine's ISSN (EAN-13 977…), its issue as the EAN-2 add-on
+  CATALOG.barcode = { kind: "doc", args: { isbn: { t: "str", max: 24 }, price_code: { t: "str", max: 5 }, issn: { t: "str", max: 14 }, issue: { t: "str", max: 2 }, variant: { t: "str", max: 2 }, page: { t: "int", lo: 1, hi: 9999, def: 1 },
     x: MMv(-1, 5000, -1), y: MMv(-1, 5000, -1), w: MMv(0, 120, 0), h: MMv(0, 80, 0) } };
   // E3 (Chris 2026-11-29): shapes with fill, outline, corners, opacity
   // and gradients; framemod outlines and corners on every frame
@@ -395,7 +396,8 @@
     "\nbarcode: an ISBN barcode (EAN-13, vector, black ink, on white, with \"ISBN …\" above and the digits below, its quiet zones inside) on page `page` at x, y mm from the page's top left (-1: 15 mm from the bottom right corner); " +
     "the ISBN comes from the Publishing title the document is linked to (or has its name), else from isbn; never make one up: with neither nothing is placed; isbn must agree with the linked title's; price_code = 5 digits for the EAN-5 add-on beside it (90000 = no price); " +
     "w (or h) in mm scales it: 100% = 37.29 × 30 mm (55.44 mm wide with price_code), never under 80% (80% = 29.83 × 24 mm, the GS1 minimum scanners read); " +
-    "a barcode already on that page is replaced at its place (x, y given = moved): send barcode again for another size, never framemod or group on its parts (it stops being one barcode)" +
+    "a barcode already on that page is replaced at its place (x, y given = moved): send barcode again for another size, never framemod or group on its parts (it stops being one barcode); " +
+    "a magazine: issn (\"1234-5679\", its check digit right) makes the EAN-13 977… with \"ISSN …\" above (the linked title's ISBN is not used), issue = 2 digits for the EAN-2 add-on (the issue number, e.g. 05), variant = the 2-digit price/variant code inside the EAN (default 00)" +
     "\nsetup: the document's language (language: el, en, de, en-GB, grc …; auto = the linked Publishing title's), publishing_title (the Publishing title's name: the book's ISBNs, people and details come from it; none = no link), " +
     "and the bleed per side in mm (bleed_top, bleed_bottom, bleed_inside, bleed_outside; -1 = as it is; read back as bleed_mm)" +
     "\noverprint: state on | off for the colours swatch (names, comma-separated) or the colours (fill, outline, gradient) of the frames `frame`; the PDF overprints by colour, so every object in that colour does (the note names them); " +
@@ -548,9 +550,12 @@
     if (steps.some(function (st) { return st.op === "comment" && st.act !== "add" && !/^c[a-z0-9]{4,16}$/.test(String(st.id || "")); })) return { ok: false, err: "comment reply, resolve and reopen need id (a comment's id from read_in_app)" };
     if (steps.some(function (st) { return st.op === "comment" && (st.act === "add" || st.act === "reply") && !String(st.text || "").trim(); })) return { ok: false, err: "comment add and reply need text" };
     if (steps.some(function (st) { return st.op === "barcode" && st.price_code && !/^\d{5}$/.test(st.price_code); })) return { ok: false, err: "barcode: price_code is 5 digits (EAN-5, e.g. 90000 = no price)" };
+    if (steps.some(function (st) { return st.op === "barcode" && st.issn && !PRO.issnOk(st.issn); })) return { ok: false, err: "barcode: issn is not a valid ISSN (8 digits like 1234-5679, its check digit right)" };
+    if (steps.some(function (st) { return st.op === "barcode" && ((st.issue && !/^\d{2}$/.test(st.issue)) || (st.variant && !/^\d{2}$/.test(st.variant))); })) return { ok: false, err: "barcode: issue and variant are 2 digits (e.g. issue 05, variant 00)" };
+    if (steps.some(function (st) { return st.op === "barcode" && st.issue && !st.issn; })) return { ok: false, err: "barcode: issue goes with issn (a magazine); a book's add-on is price_code" };
     if (steps.some(function (st) { return st.op === "barcode" && st.isbn && !PRO.isbnOk(st.isbn); })) return { ok: false, err: "barcode: isbn is not a valid ISBN (13 digits starting 978 or 979, or an ISBN-10, with its check digit right; hyphens allowed)" };
-    var bcSmall = steps.filter(function (st) { return st.op === "barcode" && ((st.w > 0 && st.w < PRO.BC_MIN * PRO.barcodeW(st.price_code) - 0.005) || (st.h > 0 && st.h < PRO.BC_MIN * 30 - 0.005)); })[0];
-    if (bcSmall) return { ok: false, err: "barcode: at least 80% of its size: w " + (Math.ceil(PRO.BC_MIN * PRO.barcodeW(bcSmall.price_code) * 10) / 10) + " mm and h 24 mm or more (quiet zones included)" };
+    var bcSmall = steps.filter(function (st) { return st.op === "barcode" && ((st.w > 0 && st.w < PRO.BC_MIN * PRO.barcodeW(st.issn ? st.issue : st.price_code) - 0.005) || (st.h > 0 && st.h < PRO.BC_MIN * 30 - 0.005)); })[0];
+    if (bcSmall) return { ok: false, err: "barcode: at least 80% of its size: w " + (Math.ceil(PRO.BC_MIN * PRO.barcodeW(bcSmall.issn ? bcSmall.issue : bcSmall.price_code) * 10) / 10) + " mm and h 24 mm or more (quiet zones included)" };
     // E6
     var lgBad = steps.filter(function (st) { return st.op === "setup" && st.language && st.language !== "auto" && !/^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|\d{3}))?$/.test(st.language); })[0];
     if (lgBad) return { ok: false, err: "setup: language is a language code such as el, en, de, en-GB or grc (auto = the Publishing title's)" };

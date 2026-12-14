@@ -4528,6 +4528,8 @@
               trim_box: box(rep.trim), bleed_box: box(rep.bleedBox) };
     if (rep.intent) o.output_intent = hsStr(rep.intent, 60);
     if (rep.pdfx) o.pdfx = hsStr(rep.pdfx, 20);
+    // GL-L5-PDFX: colours and pictures converted to the printer's CMYK
+    if (isObj(rep.cmyk)) o.cmyk = { colours: Math.floor(n(rep.cmyk.colours)), pictures: Math.floor(n(rep.cmyk.pictures)) };
     // E6: an edition, its ISBN, the package's files
     if (rep.edition) { o.edition = hsStr(rep.edition, 60); o.kind = ["print", "ebook", "epub"].indexOf(rep.kind) >= 0 ? rep.kind : "print"; }
     if (typeof rep.isbn === "string" && /^[0-9X -]{10,17}$/.test(rep.isbn)) o.isbn = rep.isbn;

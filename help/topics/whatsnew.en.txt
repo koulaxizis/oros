@@ -3,6 +3,12 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.30.00
+- **Print PDFs ready for the printer.** Layout's Print PDF edition is now a PDF/X-4 with the printer's colour profile inside: every colour and picture is converted to the printer's CMYK (the document's own profile, else Coated FOGRA39), photos as compact JPEG, barcodes and logos without loss, and text stays text even under a shadow.
+- **Barcodes stay sharp.** Pictures of few colours (a barcode, a logo) are now kept as PNG when you import them. One imported earlier as JPEG is better imported again.
+- **Magazine barcodes.** Claude can put a magazine's ISSN barcode (977…) with the issue number as a 2-digit add-on.
+- **A PDF asked through Claude always reports back.** If a window open in Layout made it wait too long, Claude now sees why instead of nothing.
+
 ## Version 10.29.00
 - **Undo in Files.** Ctrl+Z undoes the last rename, move, copy, new folder or move to the Trash (also Undo on the message), and Ctrl+Y does it again. Nothing is ever overwritten: if an item changed meanwhile, Files says so.
 - **See what Files is doing.** A copy, move, move to the Trash or Drive download that takes a while shows in the status bar; click it for the list with progress, Pause and Cancel.

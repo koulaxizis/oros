@@ -1,5 +1,5 @@
 // ============================================================
-// orOS designkit — pdfx.js (v1.1.0, LY-PRO W1): a print PDF made by
+// orOS designkit — pdfx.js (v1.3.0, LY-PRO W1): a print PDF made by
 // pdf.js (jsPDF) becomes PDF/X-4, with the vendored pdf-lib:
 //   - OutputIntent GTS_PDFX with the print profile embedded
 //     (DestOutputProfile, e.g. ISO Coated v2 = Coated FOGRA39);
@@ -37,6 +37,10 @@
 //   Promise<{ w, h, data RGBA }> reads a JPEG; Flate RGB is read here),
 //   no sRGB profile, PDF 1.4, and transparency reported
 //   ("transparency"), never left in silently.
+// 1.3.0 (GL-L5-PDFX) make(..., { cmyk: true, pics: true, decode }) also
+//   converts every RGB picture to the profile's CMYK in a PDF/X-4
+//   (soft masks stay, transparency is allowed there): the print
+//   edition's file, all in the printer's ink.
 // Pure (no DOM): Node tests run it. Exposes orosDK.pdfx / module.exports.
 // ============================================================
 (function (root) {
@@ -478,24 +482,31 @@
   function numOf(x) { return x && typeof x.asNumber === "function" ? x.asNumber() : NaN; }
   // PDF/X-1a: every RGB picture becomes DeviceCMYK through the profile
   // (one 33³ table); a JPEG is read by decode(), Flate here.
-  function x1aImages(P, doc, conv, decode, problems) {
+  // x4 (1.3.0, GL-L5-PDFX): the same for a PDF/X-4 in CMYK, where a
+  // soft mask may stay (X-4 holds transparency)
+  // enc (1.3.0): { encode(w, h, cmyk, q) } writes a converted photo as a
+  // CMYK JPEG (DCTDecode); line art (a Flate picture of 256 colours or
+  // fewer) stays lossless Flate (GL-L5-PDFX: a barcode never blurs)
+  function x1aImages(P, doc, conv, decode, problems, x4, enc, quality) {
     var ctx = doc.context, N = P.PDFName.of, jobs = [], at = null, n = 0;
+    var KO = x4 ? "rgbImage" : "x1aImage";   // x4: a picture left in sRGB (still valid PDF/X-4)
     function bad(code) { if (!problems.some(function (q) { return q.code === code; })) problems.push({ code: code }); }
     ctx.enumerateIndirectObjects().forEach(function (pair) {
       var ref = pair[0], obj = pair[1], d = obj && obj.dict;
       if (!d || d.get(N("Subtype")) !== N("Image")) return;
-      if (d.get(N("SMask")) || d.get(N("Mask"))) bad("transparency");
+      // a soft mask is itself a DeviceGray image: never converted
+      if (!x4 && (d.get(N("SMask")) || d.get(N("Mask")))) bad("transparency");
       var cs = d.get(N("ColorSpace"));
       if (cs === N("DeviceGray") || cs === N("DeviceCMYK") || d.get(N("ImageMask"))) return;
-      if (cs !== N("DeviceRGB")) { bad("x1aImage"); return; }
+      if (cs !== N("DeviceRGB")) { bad(KO); return; }
       var w = numOf(d.get(N("Width"))), h = numOf(d.get(N("Height"))), bpc = numOf(d.get(N("BitsPerComponent")));
       var f = d.get(N("Filter"));
       if (f instanceof P.PDFArray) f = f.size() === 1 ? f.get(0) : null;
-      if (!(w > 0 && h > 0) || bpc !== 8) { bad("x1aImage"); return; }
+      if (!(w > 0 && h > 0) || bpc !== 8) { bad(KO); return; }
       jobs.push(function () {
-        var px;
+        var px, flate = false;
         if (f === N("DCTDecode")) {
-          if (!decode) { bad("x1aImage"); return Promise.resolve(); }
+          if (!decode) { bad(KO); return Promise.resolve(); }
           px = Promise.resolve(decode(obj.contents, "jpeg")).then(function (im) {
             if (!im || im.w !== w || im.h !== h) return null;
             var rgb = new Uint8Array(w * h * 3), a = im.data;
@@ -503,6 +514,7 @@
             return rgb;
           });
         } else if (!f || f === N("FlateDecode")) {
+          flate = true;
           px = new Promise(function (res) {
             var raw = P.decodePDFRawStream(obj).decode(), dp = d.get(N("DecodeParms"));
             if (dp instanceof P.PDFRef) dp = ctx.lookup(dp);
@@ -513,7 +525,7 @@
           });
         } else px = Promise.resolve(null);
         return px.then(function (rgb) {
-          if (!rgb) { bad("x1aImage"); return; }
+          if (!rgb) { bad(KO); return; }
           at = at || grid(function (r, g, b) { return conv.rgb(r, g, b); }, 4, 33);
           var out = new Uint8Array(w * h * 4), q = [0, 0, 0, 0];
           for (var i = 0, j = 0; i < w * h * 3; i += 3, j += 4) {
@@ -523,12 +535,26 @@
           var nd = { Type: "XObject", Subtype: "Image", Width: w, Height: h, ColorSpace: "DeviceCMYK", BitsPerComponent: 8 };
           var keep = ["SMask", "Mask", "Interpolate", "Intent"];
           keep.forEach(function (k) { var v = d.get(N(k)); if (v) nd[k] = v; });
-          ctx.assign(ref, ctx.flateStream(out, nd));
+          var jpg = null;
+          if (enc && typeof enc.encode === "function" && !(flate && fewColours(rgb, w * h))) {
+            try { jpg = enc.encode(w, h, out, quality || 90); } catch (e) { jpg = null; }
+          }
+          if (jpg && jpg.length) { nd.Filter = "DCTDecode"; ctx.assign(ref, ctx.stream(jpg, nd)); }
+          else ctx.assign(ref, ctx.flateStream(out, nd));
           n++;
-        }, function () { bad("x1aImage"); });
+        }, function () { bad(KO); });
       });
     });
     return jobs.reduce(function (p, job) { return p.then(job); }, Promise.resolve()).then(function () { return n; });
+  }
+  // line art: 256 distinct colours or fewer (stops counting at 257)
+  function fewColours(rgb, n) {
+    var seen = new Set();
+    for (var i = 0; i < n * 3; i += 3) {
+      seen.add((rgb[i] << 16) | (rgb[i + 1] << 8) | rgb[i + 2]);
+      if (seen.size > 256) return false;
+    }
+    return true;
   }
   // what PDF/X-1a cannot hold: soft masks, opacity, blend modes
   function transparencyIn(P, doc) {
@@ -584,7 +610,9 @@
       var conv = opts.cmyk || x1a ? cmyk(opts.icc) : null, changed = conv || opts.overprint ? toCmyk(P, doc, conv, opts.overprint) : 0;
       if ((opts.cmyk || x1a) && !conv) problems.push({ code: "cmykProfile" });
       if (x1a && transparencyIn(P, doc)) problems.push({ code: "transparency" });
-      return (x1a && conv ? x1aImages(P, doc, conv, opts.decode, problems) : Promise.resolve(0)).then(function (pics) {
+      // 1.3.0 (GL-L5-PDFX): pics with cmyk converts the pictures too (PDF/X-4 all CMYK)
+      var allPics = x1a || (opts.cmyk && opts.pics);
+      return (allPics && conv ? x1aImages(P, doc, conv, opts.decode, problems, !x1a, opts.jpeg, opts.jpegQ) : Promise.resolve(0)).then(function (pics) {
       // pictures: DeviceRGB → sRGB; fonts must be embedded
       ctx.enumerateIndirectObjects().forEach(function (pair) {
         var obj = pair[1], dict = obj && obj.dict ? obj.dict : obj;
@@ -640,7 +668,7 @@
         if (x1a && String.fromCharCode(out[0], out[1], out[2], out[3], out[4], out[5], out[6], out[7]) === "%PDF-1.7") out[7] = 0x34;
         var res = { bytes: out, boxes: boxes, problems: problems, intent: cond.info, pdfx: ver };
         if (conv) res.cmyk = changed;
-        if (x1a) res.pictures = pics;
+        if (allPics) res.pictures = pics;
         return res;
       });
       });
