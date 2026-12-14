@@ -170,3 +170,23 @@ test("Assistant and Gate: propose_rule knows the new events and steps", () => {
   assert.match(miss.err, /base/);
   assert.match(A.normRule({ when: { type: "event", event: "kanban.done", app: "passwords" }, steps: [{ do: "notify", text: "x" }] }, all).err, /Passwords/);
 });
+
+test("CARD-SETS: a cards step keeps known-looking kinds, runs on this device and shows exactly those cards", () => {
+  const C = require("../automations/core.js");
+  assert.ok(C.ACTIONS.includes("cards") && C.LOCAL.cards);
+  assert.deepEqual(C.cardKinds(["event", "event", "Weather", "x", "water", 3, "focus"]), ["event", "water", "focus"]);
+  assert.deepEqual(C.cleanAction({ a: "cards", kinds: ["event", "Bad", "water"] }), { a: "cards", kinds: ["event", "water"] });
+  assert.equal(C.cleanAction({ a: "cards", kinds: [] }), null);
+  assert.equal(C.actText({ a: "cards", kinds: ["event", "water"] }, "en"), "show 2 smart bar cards");
+  assert.equal(C.cardKinds(Array.from({ length: 30 }, (_, i) => "k" + String.fromCharCode(97 + (i % 26)) + String.fromCharCode(97 + Math.floor(i / 26)))).length, C.CARDS_MAX);
+  const fs = require("fs"), path = require("path"), R = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+  const H = R("automations/host.js"), S = R("smartbar.js"), A = R("automations/app.js"), D = R("i18n/de/automations.js");
+  assert.match(H, /root\.orosSmartBar\.showOnly\(a\.kinds\)/);
+  assert.match(S, /showOnly: function \(kinds\) \{/);
+  assert.match(S, /if \(KINDS\.indexOf\(k\) !== -1 && l\.indexOf\(k\) === -1\) l\.push\(k\);/);
+  ["a.cards", "x.cards", "h.cards", "h.cardsNone"].forEach((k) => {
+    assert.equal(A.split('"' + k + '":').length - 1, 2, k);
+    assert.ok(D.includes('"' + k + '":'), k + " DE");
+  });
+  ["act.cards", "act.cards1"].forEach((k) => assert.ok(D.includes('"' + k + '":'), k + " DE"));
+});

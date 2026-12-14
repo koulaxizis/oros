@@ -90,7 +90,7 @@ test("wiring: the engine alarm first, then the record; Time follows the record",
   assert.match(w, /if \(!id\) return;/, "an alarm the engine refuses changes nothing");
   const T = read("time/time.js");
   assert.match(T, /if \(ev\.key === PMRUN_KEY\) pmReload\(\);/);
-  assert.match(T, /state\.pmDone \+= Math\.floor\(rt\.done\);/);
+  assert.match(T, /pmCount\(Math\.floor\(rt\.done\)\);/);   // FOCUS-GOAL: counted in all and on its day
   assert.match(T, /JSON\.stringify\(\{ phase: pmPhase, left: pmLeft, paused: 1 \}\)/);
   assert.match(T, /JSON\.stringify\(\{ phase: "break", idle: 1 \}\)/);
   assert.match(T, /pmEnd = pmStart \+ \(pmLeft \|\| pmLen\(\)\);/);

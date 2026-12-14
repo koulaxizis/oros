@@ -2464,6 +2464,7 @@ orosPack("de", "assistant", {
  "stWant": "möchte ich",
  "sum.text": "Auf diesem Gerät zusammengestellt. Nur diese Zeilen werden gesendet, nicht die Einträge selbst.",
  "sum.title": "Diese Zusammenfassung von {app} mit {name} teilen?",
+ "cards.name": "Karten der intelligenten Leiste",
  "sys.install": "Lokale KI installieren",
  "sys.manage": "Lokale KI verwalten",
  "sys.none": "Kostenlose KI, die auf diesem Computer läuft: kein Internet, kein Konto, nichts, was du schreibst, verlässt ihn. Ein Download von einigen GB, danach funktioniert sie offline.",
