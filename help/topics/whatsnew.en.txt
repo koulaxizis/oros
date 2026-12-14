@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.35.02
+- **orOS Drive 0.10.0 for Android.** The orOS Drive app in the Koulaxizis Apps / F-Droid repo moves to 0.10.0. Files that change again and again (like REAPER's lock file) still reach orOS, but at most every two minutes, so they no longer hold up orOS's own sync. It also brings the other Drive 0.9.2–0.10.0 fixes.
+
 ## Version 10.35.01
 - **The Music, Radio and Podcasts switcher stays put.** In Radio and Podcasts the switcher now sits on the left, as in Music, instead of jumping to the middle when you change tab.
 
