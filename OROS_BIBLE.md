@@ -15877,3 +15877,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** `audiotabs.js` `.oat-row` (the switcher's own row above Radio's bar and Podcasts' toolbar) starts at the left edge (`justify-content:flex-start`) instead of centring, so the switcher no longer jumps from the left (Music) to the middle on a tab change.
 - **Files:** `audiotabs.js`, What's new EN/EL, `shell.js`.
 - **Verified:** full `node --test tests/*.test.js`; Playwright Chromium `?standalone` at 1920 and 360 px: the switcher at x=8, y=6 in all three tabs (before: x=846 / x=83 in Radio and Podcasts). Not tested: a real phone, Safari, installed orOS.
+
+### 2026-12-14 — orOS 10.35.02 — Drive APK pin: orOS Drive 0.10.0
+- **Changes:** `.github/oros-drive.env` moves the Drive APK / F-Droid build to oros-drive v0.10.0 (`5fd44a2f`), which carries UP-NOW (#34: a file rewritten between scan and upload goes up as it stands), the Linux offline outbox (#35), CHURN-1 (#38: a small file this Drive sent up less than 2 min ago waits for the rest of it, and a refused manifest write pauses 10–30 s, so a lock rewritten every minute no longer starves orOS's sync on a large manifest), PAIR-D, HIDE-OWN on Linux and PIN-L.
+- **Files:** `.github/oros-drive.env`, What's new EN/EL, `shell.js`.
+- **Verified:** `node --test tests/drive-android.test.js` and the full suite; the pin names the v0.10.0 tag commit. Not tested: the APK on a real phone.
