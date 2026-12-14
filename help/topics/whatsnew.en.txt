@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.35.01
+- **The Music, Radio and Podcasts switcher stays put.** In Radio and Podcasts the switcher now sits on the left, as in Music, instead of jumping to the middle when you change tab.
+
 ## Version 10.35.00
 - **Story frames run in reading order.** Frames of one story that a tool gave the same place in the chain now run page by page, top to bottom, left to right, so text no longer jumps around. The Assistant and Claude can also chain frames in a set order (`chain`) or unlink them (`unlink`).
 - **Widows and orphans per style.** A paragraph style can keep at least 1 to 9 lines together at the top and bottom of a column, and a style can start anywhere even when the style it is based on starts a page.
