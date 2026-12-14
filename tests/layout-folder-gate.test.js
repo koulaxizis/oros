@@ -113,7 +113,8 @@ test("the Assistant finds folder files by name or path and hands them to Layout"
   assert.match(a, /var fr = tg\.ok \? lyfLinked\(n, tg\) : lyfTarget\(n\);/, "edit_in_app: a name Layout's documents do not have is looked for in the folders");
   assert.match(a, /if \(p\.files && p\.files\.length\) rq\.files = p\.files\.slice\(0, 20\);/, "the files go to Layout");
   assert.match(a, /\/internal\/Layout\//, "Layout's own files are not folder files");
-  assert.match(read("assistant/index.html"), /<script src="\.\.\/bundle\.js\?v=[0-9.]+"><\/script>/, "the Assistant reads .oroslayout bundles");
+  assert.match(a, /coreOf\("OrosBundle", "\.\.\/bundle\.js"\)/, "the Assistant reads .oroslayout bundles, loading bundle.js when it needs it");
+  assert.doesNotMatch(read("assistant/index.html"), /bundle\.js/, "not on the Assistant's first open");
   const io = read("layout/io.js");
   assert.match(io, /libFor: libFor, libSave: libSave/);
   assert.match(io, /function srcmOf\(doc\)/, "a file Layout wrote back is not newer than its document");

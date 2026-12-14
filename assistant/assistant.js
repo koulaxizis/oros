@@ -4856,8 +4856,9 @@
     }).then(function (b) {
       if (!b || (typeof b.size === "number" && b.size > 300 * 1024 * 1024)) return null;
       var blob = typeof b.arrayBuffer === "function" ? b : new Blob([b]);
-      return blob.arrayBuffer().then(function (ab) {
-        var u8 = new Uint8Array(ab), B = window.OrosBundle;
+      // bundle.js only when a folder file is read (the Assistant's first-open budget)
+      return Promise.all([blob.arrayBuffer(), coreOf("OrosBundle", "../bundle.js")]).then(function (r0) {
+        var u8 = new Uint8Array(r0[0]), B = r0[1];
         if (B && typeof B.sniff === "function" && B.sniff(u8.subarray(0, 256)) !== null) return B.read(u8, { mime: "application/x-oros-layout" }).then(function (r) { return r && r.content; });
         return JSON.parse(new TextDecoder().decode(u8));
       });
