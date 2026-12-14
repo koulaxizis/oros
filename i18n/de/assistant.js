@@ -1527,6 +1527,7 @@ orosPack("de", "assistant", {
  "ed.v.stems.off": "nein",
  "ed.v.dry.on": "ja",
  "ed.v.dry.off": "nein", "ed.op.stems.studio": "Song in Teile trennen", "ed.op.tomidi.studio": "Klang zu MIDI", "ed.f.stems.from": "Datei", "ed.f.tomidi.from": "Datei", "ed.f.pieces": "Teile", "ed.f.chords": "mehrere Noten zugleich", "ed.f.sens": "Empfindlichkeit", "ed.f.quant": "quantisieren auf 1/", "ed.v.chords.on": "ja", "ed.v.chords.off": "nein",
+ "ed.op.subtitles": "Untertitel aus Sprache", "ed.op.transcribe": "Datei transkribieren", "ed.f.transcribe.from": "Datei", "ed.f.begin": "ab Sekunde", "ed.f.end.montage": "bis Sekunde", "ed.f.model": "Modell", "ed.f.clear.montage": "zuerst die Untertitel dort entfernen", "ed.v.model.tiny": "Whisper tiny (am schnellsten)", "ed.v.model.base": "Whisper base", "ed.v.model.small": "Whisper small (am genauesten)", "ed.v.lang.de": "Deutsch", "ed.v.fmt.srt": "SRT-Untertitel", "ed.v.fmt.vtt": "WebVTT-Untertitel",
  "ed.f.key": "Tonart",
  "ed.f.follow": "folgt dem Tempo",
  "ed.f.reverse": "rückwärts",
