@@ -308,6 +308,10 @@
     return new Promise(function (resolve) {
       var i = 0, ctrl = null, dlg = null, shown = false, over = false, timer = null;
       var ui = {};
+      // L2: the download is one of Files' operations too (list, Cancel).
+      var OPS = ctx && ctx.ops && typeof ctx.ops.start === "function" ? ctx.ops : null;
+      var op = OPS ? OPS.start("fetch", todo.length) : null;
+      if (op) op.onCancel = function () { stop(); };
       function canDialog() { return typeof document.createElement === "function" && document.body; }
       function build() {
         if (dlg || !canDialog()) return;
@@ -340,6 +344,7 @@
       function finish(ok) {
         if (over) return;
         over = true;
+        if (op) { if (!ok && op.state === "run") op.state = "cancel"; OPS.end(op); }
         if (timer) clearTimeout(timer);
         if (onStep) onStep("");
         if (dlg) { try { dlg.close(); } catch (e) {} dlg.remove(); }
@@ -362,8 +367,10 @@
         var r = todo[i];
         ctrl = typeof AbortController === "function" ? new AbortController() : null;
         paint(0, 0);
+        if (op) { op.name = r.name; op.done = i; }
         v.fetch(r.path, { signal: ctrl ? ctrl.signal : undefined, onProgress: function (got, total) { if (!over) paint(got, total); } }).then(function () {
           i++;
+          if (op) { op.files = i; op.bytes += r.s || 0; OPS.step(op); op.done = i; }
           next();
         }, function (err) {
           if (over) return;
