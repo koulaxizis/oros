@@ -69,6 +69,18 @@
     return { m: "GET", path: "/rs/report?date_start=" + to.slice(0, 4) + "-01-01&date_end=" + to };
   }
 
+  // GL-SYNC2 W4: this month's report, and the copies register (RS 1.25+)
+  // for the year; both read with the card, no names in the URL
+  function reqMonth(today) {
+    var to = DAY_RE.test(today || "") ? today : "";
+    if (!to) return null;
+    return { m: "GET", path: "/rs/report?date_start=" + to.slice(0, 8) + "01&date_end=" + to };
+  }
+  function reqCopies(today) {
+    var to = DAY_RE.test(today || "") ? today : "";
+    if (!to) return null;
+    return { m: "GET", path: "/rs/copies?date_start=" + to.slice(0, 4) + "-01-01&date_end=" + to };
+  }
   function isInt(v) { return typeof v === "number" && isFinite(v) && Math.floor(v) === v; }
   function cents(v) { return isInt(v) && Math.abs(v) <= 1e13 ? v : 0; }
   function text(v, max) { return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max) : ""; }
@@ -140,6 +152,34 @@
     });
     out.titles.sort(function (a, b) { return b.share - a.share || b.qty - a.qty || cmp(fold(a.title), fold(b.title)) || a.id - b.id; });
     return out;
+  }
+
+  // /rs/copies → { rows: [{ id, d, pid, title, qty, dir, kind, ben }], truncated } | null
+  var COPY_KINDS = ["promo", "review", "legal", "author_free", "author_buy", "damaged", "return"];
+  function parseCopies(j) {
+    if (!j || typeof j !== "object" || !Array.isArray(j.rows)) return null;
+    var rows = [];
+    j.rows.slice(0, 1000).forEach(function (r) {
+      if (!r || !isInt(r.product_id) || r.product_id <= 0 || !isInt(r.qty) || r.qty <= 0 || r.qty > 1e6) return;
+      rows.push({ id: isInt(r.id) ? r.id : 0, d: DAY_RE.test(r.date || "") ? r.date : "", pid: r.product_id,
+                  title: text(r.title, 200) || "#" + r.product_id, qty: r.qty, dir: r.direction === 1 ? 1 : -1,
+                  kind: COPY_KINDS.indexOf(r.kind) >= 0 ? r.kind : "", ben: text(r.beneficiary, 120) });
+    });
+    return { rows: rows, truncated: j.truncated === true };
+  }
+  // The partner's copies per title: out (left the warehouse), back
+  // (returns), by kind → [{ pid, title, out, back, kinds: { kind: n } }]
+  function copiesOf(cp, names) {
+    var want = {}, by = {}, list = [];
+    (names || []).forEach(function (n) { want[n] = 1; });
+    (cp ? cp.rows : []).forEach(function (r) {
+      if (!want[r.ben]) return;
+      var x = by[r.pid];
+      if (!x) { x = by[r.pid] = { pid: r.pid, title: r.title, out: 0, back: 0, kinds: {} }; list.push(x); }
+      if (r.dir === 1) x.back += r.qty; else x.out += r.qty;
+      if (r.kind) x.kinds[r.kind] = (x.kinds[r.kind] || 0) + r.qty;
+    });
+    return list.sort(function (a, b) { return b.out - a.out || cmp(fold(a.title), fold(b.title)) || a.pid - b.pid; });
   }
 
   function suggest(bal, cust, taken) {
@@ -383,7 +423,7 @@
     return (head + "\n\n" + bio + end).slice(0, 2000);
   }
 
-  var API = { REQ_BAL: REQ_BAL, reqReport: reqReport, parseBal: parseBal, parseRep: parseRep, card: card, suggest: suggest,
+  var API = { REQ_BAL: REQ_BAL, reqReport: reqReport, reqMonth: reqMonth, reqCopies: reqCopies, parseCopies: parseCopies, copiesOf: copiesOf, COPY_KINDS: COPY_KINDS, parseBal: parseBal, parseRep: parseRep, card: card, suggest: suggest,
               REQ_CTR: REQ_CTR, REQ_RQ_NEW: REQ_RQ_NEW, REQ_RQ_OROS: REQ_RQ_OROS, reqPushCtr: reqPushCtr, reqMark: reqMark,
               parseSaved: parseSaved, parseRequests: parseRequests, rqIds: rqIds, importPlan: importPlan, closeList: closeList,
               REQ_PF_NEW: REQ_PF_NEW, REQ_PF_OROS: REQ_PF_OROS, REQ_PF_ALL: REQ_PF_ALL, reqPfMark: reqPfMark, reqPfPhoto: reqPfPhoto, pfReply: pfReply,
