@@ -455,7 +455,11 @@
       o.op = "movepages";
       if (given2(o.page) && !given2(o.pages)) o.pages = String(o.page);
       if (given2(o.dest) && !given2(o.before)) o.before = +o.dest > +o.page ? +o.dest + 1 : +o.dest;
-      delete o.page; delete o.dest;
+      // a page or dest out of range stays, so the check refuses it as
+      // the relay does (GATE-PL11), never dropped silently
+      var okPg = function (v) { var n = +v; return !given2(v) || (isFinite(n) && n % 1 === 0 && n >= 1 && n <= 9999); };
+      if (okPg(o.page)) delete o.page;
+      if (okPg(o.dest)) delete o.dest;
     }
     // create margins "t b i o" (one number = all four, two = t/b and i/o, as CSS)
     if (o.op === "create" && given2(o.margins)) {
