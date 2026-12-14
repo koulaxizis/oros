@@ -359,6 +359,12 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - Pick the `Part` (bass, chords, arpeggio, melody or drums), its `Style`, the bars (the loop when it is on), `Register` and `Density`. `Another version` writes it again on the same track; each is one step of Undo. The result is ordinary notes: change them in the piano roll.
 - The Assistant and Claude through Gate can do the same (`compose`), or write a part note by note (`part`).
 
+## Sound with AI (ACE-Step)
+- Optional. `Sound with AI…` in `Add a track` prepares a job for ACE-Step 1.5, an open music model that runs on this computer: `A new part that fits the song` (pick the instrument; it listens to the tracks you choose), `Take a part out of the mix`, `A new song from a description` (with lyrics or instrumental) or `A new take of these bars`.
+- Pick the bars (the loop when it is on, 10 to 60 seconds; a new song up to 4 minutes), the tracks it listens to (rendered with their effects at 48 kHz) and a short description in English. `Seed` picks the version: each saved job moves it on by one, so saving again gives another version.
+- `Save the job` writes a folder in Files › Studio/ACE (job.json, context.json, the source audio). A runner on this computer does it (orOS Bridge's ACE worker, or Claude's ace-step skill) and writes its sounds into results/. Then pick the job under `Results` and `Place the results`: each sound goes on a new track at its place, one step of Undo, with its credit in Sound info.
+- Nothing leaves the device. The time shown is a guess for a computer without a graphics card; the first job also loads the model.
+
 ## Make a native instrument from a plugin
 - An instrument plugin of this computer that plays through orOS Bridge (a VST3 or CLAP synth or sampler) can become an instrument of Studio: in the track's settings, `Make a native instrument…` has orOS Bridge play it note by note, with the sound you set in its window, and keeps each note as a sample. The new instrument plays in the browser with no bridge and no delay, on every device where your orOS disk is.
 - Pick the `Lowest note` and `Highest note`, `A note every` (fewer semitones sound truer, more save space), the `Velocity layers`, how long each note is held and how long its release rings. The dialog says how many notes, minutes and MB it takes. When it is done the track plays the new instrument and the plugin's slot is switched off; Undo puts the plugin back.

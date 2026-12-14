@@ -1,0 +1,126 @@
+// STUDIO-DAW wave ACE-1 (design Gate Claude/Κοινό/shared/studio-ace-design-2026-12-07.md,
+// Chris 2026-12-14 «Ξεκίνα τα»): Studio writes ACE-Step 1.5 job folders and
+// places what a runner on the computer made. ace.js is pure; the dialog,
+// strings (EN/EL/DE), help and lazy loading are checked here too.
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+const ROOT = path.join(__dirname, "..");
+const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+const A = require("../studio/ace.js");
+
+const base = { task: "lego", track: "bass", a: 4, b: 20, caption: "bass part, 96 BPM", bpm: 96, key: { k: 9, s: "minor" }, ts: 4, seed: 7 };
+
+test("ACE-1: a lego job uses ACE-Step's own field names and the base model", () => {
+  const j = A.job(base);
+  assert.ok(!j.err);
+  const e = j.entry;
+  assert.equal(e.task_type, "lego");
+  assert.equal(e.model, "base");
+  assert.equal(e.instruction, "Generate the bass track based on the audio context:");
+  assert.equal(e.keyscale, "A minor");
+  assert.equal(e.bpm, 96);
+  assert.equal(e.timesignature, "4");
+  assert.equal(e.duration, 16);
+  assert.equal(e.seed, 7);
+  assert.equal(e.name, "lego-bass-s7");
+  assert.equal(e.src_audio, "src/lego-bass-s7.wav");
+  assert.equal(e.instrumental, true);
+  assert.equal(e.lyrics, "");
+  assert.equal(e.repainting_start, 0);
+  assert.equal(e.repainting_end, -1);
+  assert.equal(e.audio_format, "wav");
+  assert.equal(e.thinking, true);
+  assert.deepEqual(j.ctx, { task: "lego", track: "bass", at: 4, dur: 16, seed: 7 });
+  ["task_type", "instruction", "caption", "lyrics", "instrumental", "vocal_language", "bpm", "keyscale", "timesignature",
+    "duration", "seed", "src_audio", "repainting_start", "repainting_end", "thinking", "audio_format"].forEach((k) => assert.ok(k in e, k));
+});
+
+test("ACE-1: extract, text2music and repaint", () => {
+  const x = A.job(Object.assign({}, base, { task: "extract", track: "backing_vocals", caption: "" })).entry;
+  assert.equal(x.instruction, "Extract the backing vocals track from the audio:");
+  assert.equal(x.model, "base");
+  assert.equal(x.thinking, false);
+  const t = A.job({ task: "text2music", a: 0, b: 180, caption: "laiko, bouzouki", lyrics: "στίχοι", lang: "el", seed: 1 }).entry;
+  assert.equal(t.model, "turbo");
+  assert.equal(t.src_audio, null);
+  assert.equal(t.instrumental, false);
+  assert.equal(t.vocal_language, "el");
+  assert.equal(t.lyrics, "στίχοι");
+  const ti = A.job({ task: "text2music", a: 0, b: 30, caption: "ambient", lm: false }).entry;
+  assert.equal(ti.instrumental, true);
+  assert.equal(ti.vocal_language, "unknown");
+  assert.equal(ti.thinking, false);
+  const r = A.job(Object.assign({}, base, { task: "repaint", track: "" })).entry;
+  assert.equal(r.model, "turbo");
+  assert.equal(r.src_audio, "src/repaint-s7.wav");
+});
+
+test("ACE-1: refusals", () => {
+  assert.equal(A.job({}).err, "task");
+  assert.equal(A.job(Object.assign({}, base, { track: "kazoo" })).err, "track");
+  assert.equal(A.job(Object.assign({}, base, { b: 10 })).err, "short");
+  assert.equal(A.job(Object.assign({}, base, { b: 70 })).err, "long");
+  assert.ok(!A.job({ task: "text2music", a: 0, b: 240, caption: "x" }).err, "a song may be 4 minutes");
+  assert.equal(A.job({ task: "text2music", a: 0, b: 241, caption: "x" }).err, "long");
+  assert.equal(A.job(Object.assign({}, base, { caption: "  " })).err, "caption");
+  const ctl = A.job(Object.assign({}, base, { caption: "a\u0000b\u001fc" })).entry;
+  assert.equal(ctl.caption, "abc", "control characters are dropped");
+});
+
+test("ACE-1: folder files, folder name, estimate", () => {
+  const j = A.job(base);
+  const f = A.folderFiles({ id: "p1", name: "Γκρίνια" }, [j]);
+  const job = JSON.parse(f["job.json"]), ctx = JSON.parse(f["context.json"]);
+  assert.equal(job.v, 1);
+  assert.equal(job.jobs[0].name, "lego-bass-s7");
+  assert.deepEqual(ctx.project, { id: "p1", name: "Γκρίνια" });
+  assert.equal(ctx.jobs["lego-bass-s7"].at, 4);
+  assert.match(A.folderName("Γκρίνια και κακό", new Date(2026, 11, 14, 9, 5, 3)), /^γκρινια-και-κακο-20261214-090503$/);
+  assert.equal(A.estimate(j.entry), 16 * 11 + 60 + 20);
+  assert.equal(A.safeName("../../x"), "x");
+});
+
+test("ACE-1: results from the files alone, from report.json, failures named", () => {
+  const ctx = A.readContext(JSON.stringify({ v: 1, project: { id: "p" }, jobs: {
+    "lego-bass-s7": { task: "lego", track: "bass", at: 4, dur: 16, seed: 7 },
+    "lego-drums-s8": { task: "lego", track: "drums", at: 4, dur: 16, seed: 8 },
+    bad: { task: "nope", at: 0, dur: 1 } } }));
+  assert.deepEqual(Object.keys(ctx.jobs), ["lego-bass-s7", "lego-drums-s8"]);
+  assert.equal(A.readContext("{"), null);
+  assert.equal(A.readContext('{"v":2,"jobs":{}}'), null);
+  let r = A.results(ctx, null, ["lego-bass-s7.flac", "notes.txt"]);
+  assert.deepEqual(r.map((x) => [x.name, x.ok, x.file, x.error]), [["lego-bass-s7", true, "lego-bass-s7.flac", ""], ["lego-drums-s8", false, "", "missing"]]);
+  const rep = JSON.stringify({ jobs: [{ name: "lego-bass-s7", file: "out/lego-bass-s7.wav", ok: true, seed: 99 }, { name: "lego-drums-s8", ok: false, error: "out of memory" }] });
+  r = A.results(ctx, rep, ["lego-bass-s7.wav", "lego-drums-s8.wav"]);
+  assert.equal(r[0].file, "lego-bass-s7.wav");
+  assert.equal(r[0].seed, 99);
+  assert.equal(r[1].ok, false, "the report's failure wins over a stray file");
+  assert.equal(r[1].error, "out of memory");
+  r = A.results(ctx, "not json", ["lego-drums-s8.wav"]);
+  assert.equal(r[1].ok, true, "a broken report: the files decide");
+  assert.deepEqual(A.lic("lego", "backing_vocals", 3), { k: "other", by: "ACE-Step 1.5 (local)", title: "lego backing vocals · seed 3" });
+});
+
+test("ACE-1: the dialog, its wiring, lazy loading, strings and help", () => {
+  const html = read("studio/index.html"), st = read("studio/studio.js"), de = read("i18n/de/studio.js");
+  ["ace-dlg", "ace-close", "ace-task", "ace-track", "ace-from", "ace-to", "ace-seed", "ace-srcs", "ace-cap", "ace-lyr", "ace-lang", "ace-lm",
+    "ace-est", "ace-said", "ace-save", "ace-jobs", "ace-import", "add-ace"].forEach((id) => assert.ok(html.includes('id="' + id + '"'), id));
+  assert.ok(!/<script[^>]+ace\.js/.test(html), "ace.js is loaded lazily, never a script tag");
+  assert.match(st, /lazyScript\("ace\.js", "StudioAce"\)/);
+  assert.match(st, /ACE_DIR = "\/internal\/Studio\/ACE"/);
+  const keys = ["ace.title", "ace.btn", "ace.hint", "ace.addHint", "ace.task", "ace.track", "ace.seed", "ace.src", "ace.cap", "ace.lyr", "ace.lang", "ace.lm",
+    "ace.save", "ace.inTitle", "ace.inHint", "ace.jobs", "ace.import", "ace.load", "ace.est", "ace.noSrc", "ace.saving", "ace.saved", "ace.saveFail",
+    "ace.placing", "ace.trackName", "ace.placed", "ace.none", "ace.left", "ace.badJob"]
+    .concat(A.TASKS.map((k) => "ace.k." + k), A.TRACKS.map((k) => "ace.tr." + k), A.LANGS.map((k) => "ace.lang." + k),
+      ["task", "track", "short", "long", "caption"].map((k) => "ace.err." + k));
+  keys.forEach((k) => {
+    assert.equal(st.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
+    assert.ok(de.includes('"' + k + '":'), k + " in DE");
+  });
+  assert.match(read("studio/help.en.txt"), /## Sound with AI \(ACE-Step\)/);
+  assert.match(read("studio/help.el.txt"), /## Ήχος με ΤΝ \(ACE-Step\)/);
+  assert.match(read("i18n/de/help/studio.txt"), /## Klang mit KI \(ACE-Step\)/);
+});
