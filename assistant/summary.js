@@ -1785,6 +1785,7 @@
       if (day) d.last_changed = day;
       if (typeof e.path === "string" && e.path) d.file = e.path.slice(0, 400);
       if (typeof ly.f === "string" && ly.f) d.folder = str(ly.f, 200);   // LY-FOLD
+      if (typeof ly.src === "string" && ly.src) d.from_file = str(ly.src.replace(/^\/internal\//, ""), 400);   // LY-FOLDER
       if (Array.isArray(ly.eds) && ly.eds.length) d.editions = ly.eds.filter(isObj).slice(0, 8).map(function (p) { return { name: str(p.n, 60) || p.k, kind: p.k === "ebook" ? "e-book PDF" : p.k === "epub" ? "EPUB" : "print PDF" }; });
       byId[e.id] = d; d._id = e.id; d._cov = Array.isArray(ly.cov) ? ly.cov.filter(function (c) { return typeof c === "string"; }) : []; d._when = when;
       docs.push(d);

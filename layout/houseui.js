@@ -257,7 +257,8 @@
         body.appendChild(LY.ui.field(t("au.f." + k), inp));
       });
       var keepFront = 0;
-      body.appendChild(LY.ui.check(t("au.keepFront"), 0, function (v) { keepFront = v; }));
+      body.appendChild(LY.ui.check(t("au.keepFront"), 0, function (v) { keepFront = (keepFront & 2) | (v ? 1 : 0); }));
+      body.appendChild(LY.ui.check(t("au.keepBack"), 0, function (v) { keepFront = (keepFront & 1) | (v ? 2 : 0); }));
       var act = el("div", "dlg-actions");
       act.appendChild(el("span", "spacer"));
       act.appendChild(LY.ui.btn(t("btn.cancel"), close));
@@ -274,6 +275,8 @@
   // ask: { sheet, quiet, files, missed } → the book's questions (LY-IN):
   // the dialog first, or (quiet: the Assistant's answers) straight on;
   // files: photos besides the manuscript, missed: photos not received
+  // keepFront: 1 the manuscript's front matter (and no house front pages),
+  // 2 no house back pages (LY-KEEPFB), or both
   function build(house, file, meta, keepFront, done, chat, ask) {
     var fail = function () { LY.toast(t("txt.fail")); if (done) done(null); };
     var A = window.LY_AUTO, m = {};
@@ -281,7 +284,7 @@
     function make(r, sheet, extra) {
       LY.flushStory && LY.flushStory();
       var res = A.build(house, r.list, m, {
-        now: LY.now(), pictures: r.pictures, keepFront: keepFront, name: file.name.replace(/\.[a-z]+$/i, ""),
+        now: LY.now(), pictures: r.pictures, keepFront: keepFront & 1, keepBack: keepFront & 2, name: file.name.replace(/\.[a-z]+$/i, ""),
         sheet: sheet, names: newNames(), tocHead: t("in.n.tocHead"), extra: extra,
         notes: r.notes || [], notesHead: t("in.n.notesHead")
       });
@@ -301,7 +304,7 @@
     LY.io.readDoc(file, null, ask && I ? { pics: 1 } : null).then(function (r) {
       if (!r || !r.list.some(function (p) { return p.runs.length; })) { fail(); return; }
       if (!ask || !I) { make(r, null); return; }
-      var px = I.pictures(r.list), s = A.structure(px.list, { keepFront: keepFront });
+      var px = I.pictures(r.list), s = A.structure(px.list, { keepFront: keepFront & 1 });
       var go = function (sheet, keep, files) {
         if (keep) keepAnswers(house, sheet);
         LY.toast(t("au.working"));
@@ -727,7 +730,7 @@
     // the book's questions (LY-IN): the Assistant's answers over the
     // series'; "All the questions…" shows them first
     var ask = I ? { sheet: overSheet(I.defaults(house), rq.sheet), quiet: rq.all !== 1, files: Array.isArray(photos) ? photos : [], missed: missed > 0 ? missed : 0 } : null;
-    build(house, file, meta, rq.keepFront === 1 ? 1 : 0, function (rep, why) { if (rep) done(rep); else fail(why || "read"); }, chat, ask);
+    build(house, file, meta, (rq.keepFront === 1 ? 1 : 0) | (rq.keepBack === 1 ? 2 : 0), function (rep, why) { if (rep) done(rep); else fail(why || "read"); }, chat, ask);
   }
 
   LY.house = { open: open, auto: function () { autoDlg(); }, hasToc: hasToc, updateToc: updateToc, run: run, hasSheet: hasSheet, sheet: sheetAgain };

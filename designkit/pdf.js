@@ -488,7 +488,9 @@
   //           a link on page pg to page to, both among the pages out),
   //         outline: [{ t, lvl 1-3, to | pg (page id) }] (bookmarks),
   //         role: function (story id, paragraph index) → "P", "H1".."H6",
-  //           "TOCI"... (tagged only; default "P") }
+  //           "TOCI"... (tagged only; default "P"),
+  //         artifacts: { itemId: 1 } (tagged: drawn as artifacts, e.g.
+  //           an ISBN barcode, LY-BCOUT) }
   // Returns the jsPDF document (caller: .output("blob")).
   function build(doc, opts, deps) {
     opts = opts || {}; deps = deps || {};
@@ -496,7 +498,10 @@
     function draw(pdf, it, ox, oy, lines, gstates) {
       var c = clip && clip[it.id];
       if (c) { pdf.saveGraphicsState(); pdf.rect(ox + c.x, oy + c.y, c.w, c.h, null); pdf.clip(); pdf.discardPath(); }
-      drawItem(pdf, doc, it, ox, oy, lines, deps.images || {}, gstates);
+      // LY-BCOUT: deps.artifacts (an ISBN barcode and its digits) is
+      // never content in a tagged PDF
+      if (deps.artifacts && deps.artifacts[it.id]) art(pdf, function () { drawItem(pdf, doc, it, ox, oy, lines, deps.images || {}, gstates); });
+      else drawItem(pdf, doc, it, ox, oy, lines, deps.images || {}, gstates);
       if (c) pdf.restoreGraphicsState();
     }
     var L = deps.layout || R.computeLayout(doc);

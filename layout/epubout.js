@@ -61,7 +61,15 @@
       chapters: rep.chapters || 0, pages: rep.pages || 0, headings: rep.headings || 0, images: rep.images || 0,
       noAlt: (rep.noAlt || []).map(function (x) { return x.page; }).slice(0, 50),
       overset: rep.overset || 0, shapes: rep.shapes || 0, rotated: rep.rotated || 0,
-      fontsMissing: (rep.fonts || []).filter(function (f) { return !f.ok; }).length,
+      fontsMissing: (rep.fonts || []).filter(function (f) { return !f.ok && f.why !== "licence"; }).length,
+      // LY-EFONT: fonts whose licence keeps them out, with an open match
+      fontsLicence: (rep.fonts || []).filter(function (f) { return f.why === "licence"; }).map(function (f) { return { name: String(f.name || "").slice(0, 80), alt: f.alt && f.alt !== "-" ? String(f.alt).slice(0, 80) : "" }; }).slice(0, 20),
+      // LY-ETXT / LY-EJOIN / LY-BCOUT / LY-EFIX / LY-ECERT
+      textPics: (rep.textPics || []).map(function (x) { return x.page; }).slice(0, 50),
+      overText: (rep.overText || []).map(function (x) { return x.page; }).slice(0, 50),
+      ocr: rep.ocr || "", joined: rep.joined || 0, barcodes: rep.barcodes || 0,
+      suggestFixed: rep.suggestFixed ? { n: rep.suggestFixed.n, of: rep.suggestFixed.of } : null,
+      conforms: rep.conforms ? 1 : 0,
       fontsObfuscated: (rep.fonts || []).filter(function (f) { return f.ok && f.obf; }).length,
       errors: codes(chk.errors), warnings: codes(chk.warnings),
       isbn: hasIsbn ? info.uid.slice(9) : "", lang: typeof info.lang === "string" ? info.lang.slice(0, 35) : "",
@@ -87,7 +95,8 @@
       LY.toast(t("ep.working"));
       LY.io.epubOf(LY.doc, prof).then(function (res) {
         return LY.io.previewEpub(Object.assign(res, { quiet: true })).then(function () {
-          var errs = res.check.errors.length, eb = res.pub && res.ed && res.ed.fmt && res.ed.fmt.k === "eb";
+          var r0 = res.report || {}, own = (r0.textPics || []).length + (r0.noAlt || []).length + (r0.fonts || []).filter(function (f) { return f.why === "licence"; }).length;
+          var errs = res.check.errors.length + own, eb = res.pub && res.ed && res.ed.fmt && res.ed.fmt.k === "eb";
           var ready = rq.ready === 1 ? (!res.path ? "noDisk" : errs ? "errors" : !eb ? "noFormat" : "yes") : "";
           LY.panels.epubReport(res, prof);
           var sum = epubSummary(res, prof, LY.doc, ready), d = LY.doc;

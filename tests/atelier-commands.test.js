@@ -341,7 +341,7 @@ test("wiring: Atelier applies and undoes through assist.js; the Assistant's card
   assert.match(as, /indexedDB\.open\(DB, 1\)/);
   assert.ok(idx.indexOf("commands.js") > idx.indexOf("../recipes/core.js") && idx.indexOf("assist.js") > idx.indexOf("recipes.js"));
   const a = read("assistant/assistant.js");
-  assert.match(a, /__orosOpenAt\(p\.app, \{ edit: \{ key: ui\.key, chat: c\.id, docs: /);
+  assert.match(a, /var rq = \{ key: ui\.key, chat: c\.id, docs: [^\n]*\n[^\n]*\n\s*sh\.__orosOpenAt\(p\.app, \{ edit: rq \}\);/);
   assert.match(a, /__orosOpenAt\(mem\.app, \{ editUndo: \{ key: key, tok: mem\.tok \} \}\)/);
   assert.match(a, /if \(mem\.edit\) return editUndo\(mem\.edit\);/);
   assert.match(a, /remember\(uid, \{ edit: \{ app: app, tok: rep\.tok \} \}/);

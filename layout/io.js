@@ -407,7 +407,8 @@
     }).then(function (first) {
       var L = opts.layout || (doc === LY.doc && ED.L ? ED.L : LY.R.computeLayout(doc));
       var pdf = P.build(doc, { pages: pages, spreads: !!(opts.spreads && doc.setup.facing), bleed: opts.bleed, marks: opts.marks, title: doc.name, rgb: !!opts.rgb, lang: opts.lang || "", creep: opts.creep || 0, tagged: !!opts.tagged, plain: !!opts.plain },
-        { jsPDF: JsPDF, layout: L, images: images, pdf: first, links: opts.links, outline: opts.outline, role: opts.tagged ? roleFor(doc) : null });
+        { jsPDF: JsPDF, layout: L, images: images, pdf: first, links: opts.links, outline: opts.outline, role: opts.tagged ? roleFor(doc) : null,
+          artifacts: opts.tagged && window.LY_OUT && window.LY_OUT.barcodeItems ? window.LY_OUT.barcodeItems(doc) : null });
       return opts.back ? coverPage(JsPDF, doc, opts.back, opts.ppi || 150, !!opts.tagged, pdf, true) : pdf;
     });
   }
@@ -418,7 +419,8 @@
   // → Promise<{ blob, fw, fh (pt) } | null>
   // L2 (Glarolykoi 2026-12-08): any other document gives its first page
   // (back: its last page) whole; back = the Book cover's back panel.
-  function frontPanel(cd, ppi, maxH, back) {
+  // maxW (LY-COVSZ): also at most maxW px wide (EPUB cover 1600×2400).
+  function frontPanel(cd, ppi, maxH, back, maxW) {
     var g = cd && cd.setup && cd.setup.ext && cd.setup.ext.cover;
     var all = cd ? M.pagesInOrder(cd) : [], page = g || !back ? all[0] : all[all.length - 1];
     if (!page) return Promise.resolve(null);
@@ -428,7 +430,7 @@
     var chain = Promise.resolve();
     imageItems(cd, [page.id]).forEach(function (it) { chain = chain.then(function () { return A.load(it.a); }); });
     return chain.then(function () {
-      var scale = Math.min(maxH ? maxH / fh : ppi / 72, Math.sqrt(16e6 / (cd.setup.w * cd.setup.h)));
+      var scale = Math.min(maxH ? maxH / fh : ppi / 72, maxW ? maxW / fw : Infinity, Math.sqrt(16e6 / (cd.setup.w * cd.setup.h)));
       var full = LY.R.renderPage(cd, page, LY.R.computeLayout(cd), scale, { getImage: A.get, background: "#fff" });
       var cv = document.createElement("canvas");
       cv.width = Math.max(1, Math.round(fw * scale)); cv.height = Math.max(1, Math.round(fh * scale));
@@ -566,18 +568,99 @@
     });
     return chain.then(function () { return out; });
   }
-  // The cover: the front panel of the chosen Book cover (2560 px high),
-  // else the Publishing title's cover picture.
-  function epubCover(prof, pub) {
+  // The cover: the front panel of the chosen Book cover, else (LY-ESET,
+  // inbox chat-20261212-3) the set's Book cover or a document its name
+  // calls the cover, else the Publishing title's cover picture. At most
+  // 1600 × 2400 px (LY-ECOV, chat-20261212-6: e-book stores flag a
+  // cover over 4 megapixels).
+  var COVER_W = 1600, COVER_H = 2400;
+  var COVER_WORDS = /(^|[\s·(-])(εξώφυλλο|εξωφυλλο|cover|umschlag)(?![\p{L}])/iu, BACK_WORDS = /(οπισθόφυλλο|οπισθοφυλλο|back|rückseite)/iu;   // i18n-inline-ok: words matched in document names
+  function setCoverOf(doc) {
+    var g = doc && LY.setOfDoc ? LY.setOfDoc(doc) : null;
+    if (!g) return null;
+    var docs = LY.data().docs.filter(function (x) { return !x.del && x.id !== doc.id && g.docs.some(function (y) { return y.id === x.id && y.role === "cover"; }); });
+    var named = function (x) { var n = LY.docTitle ? LY.docTitle(x) : x.name || ""; return COVER_WORDS.test(n) && !BACK_WORDS.test(n); };
+    var ebook = function (x) { return /e-?book/i.test(LY.docTitle ? LY.docTitle(x) : x.name || ""); };
+    // a Book cover first; among the rest one named the cover, an e-book's first
+    return docs.filter(function (x) { return x.setup && x.setup.ext && x.setup.ext.cover; })[0] ||
+      docs.filter(function (x) { return named(x) && ebook(x); })[0] || docs.filter(named)[0] || null;
+  }
+  function fitCover(data, type) {
+    if (typeof createImageBitmap !== "function") return Promise.resolve({ data: data, type: type });
+    return createImageBitmap(new Blob([data], { type: type })).then(function (bm) {
+      var w = bm.width, h = bm.height, k = Math.min(1, COVER_W / w, COVER_H / h);
+      if (k >= 1) { if (bm.close) bm.close(); return { data: data, type: type, w: w, h: h }; }
+      var cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+      cv.getContext("2d").drawImage(bm, 0, 0, cv.width, cv.height);
+      if (bm.close) bm.close();
+      return toBlob(cv, "image/jpeg", 0.9).then(function (b) { return b.arrayBuffer(); }).then(function (ab) { return { data: new Uint8Array(ab), type: "image/jpeg", w: cv.width, h: cv.height, resized: [w, h] }; });
+    }, function () { return { data: data, type: type }; });
+  }
+  function epubCover(prof, pub, doc) {
     var cd = prof.cover ? LY.data().docs.filter(function (x) { return x.id === prof.cover && !x.del; })[0] : null;
-    if (cd) return frontPanel(cd, 0, 2560).then(function (fp) {
-      return fp ? fp.blob.arrayBuffer().then(function (ab) { return { data: new Uint8Array(ab), type: "image/jpeg", w: fp.w, h: fp.h, from: "layout" }; }) : null;
+    var fromSet = !cd ? setCoverOf(doc) : null;
+    if (cd || fromSet) return frontPanel(cd || fromSet, 0, COVER_H, false, COVER_W).then(function (fp) {
+      return fp ? fp.blob.arrayBuffer().then(function (ab) { return { data: new Uint8Array(ab), type: "image/jpeg", w: fp.w, h: fp.h, from: cd ? "layout" : "set", doc: (cd || fromSet).id }; }) : null;
     });
     var fs = diskFs(), cov = pub && typeof pub.cov === "string" && /^[a-z0-9-]{1,80}\.(jpg|png)$/.test(pub.cov) ? pub.cov : "";
     if (!fs || !cov) return Promise.resolve(null);
     return Promise.resolve(fs.readBlob("/internal/Publishing/Covers/" + cov)).then(function (b) {
-      return b ? b.arrayBuffer().then(function (ab) { return { data: new Uint8Array(ab), type: /\.png$/.test(cov) ? "image/png" : "image/jpeg", from: "publish" }; }) : null;
+      return b ? b.arrayBuffer().then(function (ab) { return fitCover(new Uint8Array(ab), /\.png$/.test(cov) ? "image/png" : "image/jpeg"); }).then(function (c) { c.from = "publish"; return c; }) : null;
     }, function () { return null; });
+  }
+  // LY-ETXT (inbox chat-20261212-3): a reflowable EPUB cannot carry the
+  // text of a picture. Pictures that fill most of a page, or that a text
+  // frame lies over, are read on the device (Greek + English OCR, only
+  // where the owner allowed the engine): a page picture that is mostly
+  // text is an error, a frame over a picture with text a warning (it
+  // comes out as a second, out-of-place paragraph).
+  // → Promise<{ textPics: [{ page, item, letters }], overText: [{ page, item }], ocr: "on" | "off" | "" }>
+  var OCR_MAX = 60;
+  function epubTextPics(d, pages, L) {
+    var none = { textPics: [], overText: [], ocr: "" }, want = {}, order = {};
+    pages.forEach(function (id, i) { want[id] = 1; });
+    M.pagesInOrder(d).forEach(function (p, i) { order[p.id] = i; });
+    var S = d.setup, area = Math.max(1, S.w * S.h), first = M.firstNumber(d);
+    var bc = window.LY_OUT && window.LY_OUT.barcodeItems ? window.LY_OUT.barcodeItems(d) : {};
+    var cand = [];
+    d.items.forEach(function (it) {
+      if (it.t !== "img" || !it.a || it.hide || !want[it.pg] || bc[it.id]) return;
+      var w = Math.min(S.w, it.x + it.w) - Math.max(0, it.x), h = Math.min(S.h, it.y + it.h) - Math.max(0, it.y);
+      var full = w > 0 && h > 0 && w * h >= 0.6 * area;
+      var over = d.items.filter(function (tf) {
+        if (tf.t !== "text" || tf.hide || tf.pg !== it.pg || (tf.z || 0) <= (it.z || 0) || !L || !L.frames[tf.id] || !L.frames[tf.id].lines.length) return false;
+        var ox = Math.min(tf.x + tf.w, it.x + it.w) - Math.max(tf.x, it.x), oy = Math.min(tf.y + tf.h, it.y + it.h) - Math.max(tf.y, it.y);
+        return ox > 0 && oy > 0 && ox * oy >= 0.5 * tf.w * tf.h;
+      });
+      if (full || over.length) cand.push({ it: it, full: full, over: over });
+    });
+    if (!cand.length) return Promise.resolve(none);
+    return script("../ocrkit.js", "OrosOcr").then(function (K) {
+      if (!K.allowed()) return { textPics: [], overText: [], ocr: "off" };
+      var out = { textPics: [], overText: [], ocr: "on" }, chain = Promise.resolve();
+      cand.slice(0, OCR_MAX).forEach(function (c) {
+        chain = chain.then(function () { return A.load(c.it.a); }).then(function (img) {
+          if (!img) return;
+          var crop = P.imageCrop(c.it);
+          if (!crop) return;
+          var k = (img.naturalWidth || img.width) / (c.it.iw || 1);
+          var src = { x: crop.src.x * k, y: crop.src.y * k, w: crop.src.w * k, h: crop.src.h * k };
+          var sc = Math.min(1, 1800 / Math.max(src.w, src.h)), cv = document.createElement("canvas");
+          cv.width = Math.max(1, Math.round(src.w * sc)); cv.height = Math.max(1, Math.round(src.h * sc));
+          var cx = cv.getContext("2d");
+          cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+          mirror(cx, crop, cv.width, cv.height);
+          cx.drawImage(img, src.x, src.y, src.w, src.h, 0, 0, cv.width, cv.height);
+          return K.read(cv, {}).then(function (r) {
+            var letters = (String(r && r.text || "").match(/\p{L}/gu) || []).length, page = String(order[c.it.pg] + first);
+            if (c.full && letters >= 80) out.textPics.push({ page: page, item: c.it.id, letters: letters });
+            else if (c.over.length && letters >= 20) out.overText.push({ page: page, item: c.over[0].id });
+          });
+        }).then(null, function () {});
+      });
+      return chain.then(function () { if (K.release) try { K.release(); } catch (e) {} return out; });
+    }, function () { return none; });
   }
   // The font files of a face (open TrueType parts only).
   function epubFonts(key) {
@@ -612,29 +695,35 @@
       var L = ed.changed ? LY.R.computeLayout(d) : (ED.L || LY.R.computeLayout(d));
       var pages = O.pagesFor(d, prof);
       if (!pages.length) throw new Error("nopages");
+      // LY-ERIGHTS: a CC licence the title's notes name
+      var cc = pub ? window.LY_EPUB.ccOf(pub.notes) : null;
       var meta = pub ? {
         title: pub.t || d.name, sub: pub.sub, ser: pub.ser, sn: pub.sn, lang: O.lang(d, pub), ppl: pub.ppl, isbn: ed.isbn, printIsbn: ed.printIsbn,
-        publisher: data && data.set && data.set.imp, date: /^\d{4}-\d\d-\d\d$/.test(pub.rel || "") ? pub.rel : ymdOf(new Date()), desc: pub.blurb, kw: pub.kw
+        publisher: data && data.set && data.set.imp, date: /^\d{4}-\d\d-\d\d$/.test(pub.rel || "") ? pub.rel : ymdOf(new Date()), desc: pub.blurb, kw: pub.kw,
+        rights: cc ? cc.rights : "", license: cc ? cc.license : ""
       } : { title: d.name, lang: O.lang(d, null), date: ymdOf(new Date()) };
       if (prof.fx) {
-        return Promise.all([epubBackgrounds(d, pages, L, prof), epubCover(prof, pub)]).then(function (r) {
+        return Promise.all([epubBackgrounds(d, pages, L, prof), epubCover(prof, pub, doc)]).then(function (r) {
           return window.LY_EPUB.buildFixed(d, {
             L: L, pages: pages, meta: meta, modified: new Date().toISOString().replace(/\.\d+Z$/, "Z"), mode: prof.fx === 2 ? "image" : "text",
             backgrounds: r[0], cover: r[1], fontFiles: prof.nf ? null : epubFonts, zip: window.AtelierZip, sha1: sha1
           }).then(function (res) {
             return window.LY_EPUBCHECK.check(res.bytes, window.AtelierZip).then(function (chk) {
-              return { bytes: res.bytes, report: res.report, check: chk, name: fileName(doc, ".epub"), ed: ed, pub: pub, cover: r[1] || (r[0][pages[0]] ? { fx: 1, w: Math.round(d.setup.w * (prof.q === "print" ? 300 : 150) / 72), h: Math.round(d.setup.h * (prof.q === "print" ? 300 : 150) / 72) } : null) };
+              return { bytes: res.bytes, report: res.report, check: chk, name: fileName(doc, ".epub"), ed: ed, pub: pub, imp: !!meta.publisher, cover: r[1] || (r[0][pages[0]] ? { fx: 1, w: Math.round(d.setup.w * (prof.q === "print" ? 300 : 150) / 72), h: Math.round(d.setup.h * (prof.q === "print" ? 300 : 150) / 72) } : null) };
             });
           });
         });
       }
-      return Promise.all([epubImages(d, pages, prof.q), epubCover(prof, pub)]).then(function (r) {
+      return Promise.all([epubImages(d, pages, prof.q), epubCover(prof, pub, doc), epubTextPics(d, pages, L)]).then(function (r) {
         return window.LY_EPUB.build(d, {
           L: L, pages: pages, meta: meta, modified: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
-          images: r[0], cover: r[1], fontFiles: prof.nf ? null : epubFonts, pageList: !prof.npl, zip: window.AtelierZip, sha1: sha1
+          images: r[0], cover: r[1], fontFiles: prof.nf ? null : epubFonts, pageList: !prof.npl, zip: window.AtelierZip, sha1: sha1, a11yCert: prof.cert || "",
+          textPics: r[2].textPics.length   // LY-ETXT: pictures of text: no conformance claim
         }).then(function (res) {
+          // LY-ETXT: pictures of text, and text frames over them
+          res.report.textPics = r[2].textPics; res.report.overText = r[2].overText; res.report.ocr = r[2].ocr;
           return window.LY_EPUBCHECK.check(res.bytes, window.AtelierZip).then(function (chk) {
-            return { bytes: res.bytes, report: res.report, check: chk, name: fileName(doc, ".epub"), ed: ed, pub: pub, cover: r[1] };
+            return { bytes: res.bytes, report: res.report, check: chk, name: fileName(doc, ".epub"), ed: ed, pub: pub, cover: r[1], imp: !!meta.publisher };
           });
         });
       });
@@ -1408,7 +1497,7 @@
     if (!e || typeof e.path !== "string" || libOpening) return Promise.resolve(false);
     var have = libDocOf(e.path);
     if (have) {
-      var was = Number(have.setup.ext.srcm) || 0;
+      var was = srcmOf(have);
       if (!(e.m && was && e.m > was)) { LY.openDoc(have.id); return Promise.resolve(true); }
       return new Promise(function (resolve) {
         LY.openDialog(t("dlib.newerTitle"), function (body, close) {
@@ -1424,6 +1513,54 @@
       });
     }
     return libImport(e);
+  }
+  // LY-FOLDER (Chris 2026-12-12): a document changed through orOS Gate is
+  // saved back to its folder file; the time of that write is kept on this
+  // device (oros-layout-wb, path → mtime), so the file Layout wrote itself
+  // never counts as newer than its document.
+  var WB_KEY = "oros-layout-wb", WB_MAX = 300;
+  function wbMap() {
+    try { var o = JSON.parse(localStorage.getItem(WB_KEY) || "null"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+  }
+  function wbNote(path, m) {
+    var o = wbMap();
+    o[path] = m;
+    var ks = Object.keys(o);
+    if (ks.length > WB_MAX) ks.sort(function (a, b) { return o[a] - o[b]; }).slice(0, ks.length - WB_MAX).forEach(function (k) { delete o[k]; });
+    try { localStorage.setItem(WB_KEY, JSON.stringify(o)); } catch (e) { void e; }
+  }
+  function srcmOf(doc) {
+    var x = doc && doc.setup && doc.setup.ext ? doc.setup.ext : {};
+    return Math.max(Number(x.srcm) || 0, Number(wbMap()[x.src]) || 0);
+  }
+  function libPathOk(path) { return typeof path === "string" && path.length < 1000 && PKG_RE.test(path) && path.indexOf("/..") < 0 && !libSkip(path); }
+  // → Promise<id | null>: the document of a folder file, as Home opens it
+  // (its document when the file is not newer, else the file brought in
+  // as a new document; nothing is asked)
+  function libFor(path) {
+    var fs = diskFs();
+    if (!fs || !libPathOk(path)) return Promise.resolve(null);
+    return Promise.resolve(typeof fs.stat === "function" ? fs.stat(path) : null).then(null, function () { return null; }).then(function (st) {
+      var m = st && typeof st.mtime === "number" ? st.mtime : 0, have = libDocOf(path);
+      if (have && !(m && m > srcmOf(have))) return have.id;
+      if (libOpening) return null;
+      return libImport({ path: path, m: m, cloud: !st }).then(function (ok) { var d = ok ? libDocOf(path) : null; return d ? d.id : null; });
+    });
+  }
+  // → Promise<bool>: the document written back to its folder file
+  function libSave(id) {
+    var d = LY.findDoc(id), fs = diskFs(), src = d && d.setup && d.setup.ext ? d.setup.ext.src : "";
+    if (!d || !fs || typeof fs.write !== "function" || !libPathOk(src)) return Promise.resolve(false);
+    if (d === LY.doc && LY.flushStory) LY.flushStory();
+    return bundleBytes(LY.findDoc(id) || d).then(function (bytes) {
+      return fs.write(src, new Blob([bytes], { type: BUNDLE_MIME }));
+    }).then(function () {
+      return Promise.resolve(typeof fs.stat === "function" ? fs.stat(src) : null).then(null, function () { return null; });
+    }).then(function (st) {
+      wbNote(src, st && typeof st.mtime === "number" ? st.mtime : Date.now());
+      libAt = 0;
+      return true;
+    }, function () { return false; });
   }
   function libImport(e) {
     libOpening = true;
@@ -2505,7 +2642,7 @@
   }
 
   LY.io = {
-    picOut: picOut, fitSize: fitSize, mirror: mirror, relinkPick: relinkPick, ocrPicture: ocrPicture, exportPdf: exportPdf, canSendPdf: canSendPdf, exportProfile: exportProfile, exportEpub: exportEpub, epubOf: epubOf, script: script, saveEpub: saveEpub, previewEpub: previewEpub, checkEpubFile: checkEpubFile, pdfBlob: pdfBlob, pdfDoc: pdfDoc, tagBytes: tagBytes, freePdfPath: freePdfPath, diskFs: diskFs, saveOut: saveOut, PDF_DIR: PDF_DIR, saveBlob: saveBlob, fileName: fileName, exportImage: exportImage, svgOf: svgOf, svgSelection: svgSelection, exportPackage: exportPackage, bundleBytes: bundleBytes, assetIds: assetIds, fontFiles: fontFiles, importPackage: importPackage, houseFromFile: houseFromFile, importFolder: importFolder, portFolder: portFolder, compareDoc: compareDoc, openFile: openFile, importMany: importMany, importDisk: importDisk, packagesIn: packagesIn, diskLibrary: diskLibrary, openFromDisk: openFromDisk, libDocOf: libDocOf,
+    picOut: picOut, fitSize: fitSize, mirror: mirror, relinkPick: relinkPick, ocrPicture: ocrPicture, exportPdf: exportPdf, canSendPdf: canSendPdf, exportProfile: exportProfile, exportEpub: exportEpub, epubOf: epubOf, script: script, saveEpub: saveEpub, previewEpub: previewEpub, checkEpubFile: checkEpubFile, pdfBlob: pdfBlob, pdfDoc: pdfDoc, tagBytes: tagBytes, freePdfPath: freePdfPath, diskFs: diskFs, saveOut: saveOut, PDF_DIR: PDF_DIR, saveBlob: saveBlob, fileName: fileName, exportImage: exportImage, svgOf: svgOf, svgSelection: svgSelection, exportPackage: exportPackage, bundleBytes: bundleBytes, assetIds: assetIds, fontFiles: fontFiles, importPackage: importPackage, houseFromFile: houseFromFile, importFolder: importFolder, portFolder: portFolder, compareDoc: compareDoc, openFile: openFile, importMany: importMany, importDisk: importDisk, packagesIn: packagesIn, diskLibrary: diskLibrary, openFromDisk: openFromDisk, libDocOf: libDocOf, libFor: libFor, libSave: libSave,
     placeImage: placeImage, importText: importText, readDoc: readDoc, TEXT_ACCEPT: TEXT_ACCEPT, openSla: importSla, isPicture: isPicture, placeFromBlob: placeFromBlob, rebuildPdf: rebuildPdf, rebuild: rebuild,
     // for the data merge (mergeui.js)
     adjust: adjust, placePage: placePage, pageImage: pageImage, pageKind: pageKind, wrapProfile: wrapProfile, fillWrapProfiles: fillWrapProfiles, saveBlob: saveBlob, pickFile: pickFile, pickFiles: pickFiles, greyBlob: greyBlob, loadJsPDF: loadJsPDF, fileName: fileName

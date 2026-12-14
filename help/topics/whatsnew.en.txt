@@ -3,6 +3,36 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.35.00
+- **Story frames run in reading order.** Frames of one story that a tool gave the same place in the chain now run page by page, top to bottom, left to right, so text no longer jumps around. The Assistant and Claude can also chain frames in a set order (`chain`) or unlink them (`unlink`).
+- **Widows and orphans per style.** A paragraph style can keep at least 1 to 9 lines together at the top and bottom of a column, and a style can start anywhere even when the style it is based on starts a page.
+- **Nothing is cut silently.** A text longer than a field allows is refused with its length, so you can split it; a change that did nothing is named in the answer, and a style named in the other language (for example Λεζάντα for Caption) changes that style and says so.
+- **Removals are never run twice.** A queued change from Claude that removes pages or frames, and whose question went unanswered, is not run again later; Claude is told to check and send it again.
+- **Long folder paths work.** Claude can read and change a Layout file by a folder path longer than 120 characters.
+
+## Version 10.34.00
+- **A daily Focus goal.** Set `Daily goal` in Time's Pomodoro and the smart bar's Focus card shows how many sessions you did today, for example `2/4`. The count travels to your other devices.
+- **Payments this week.** A new smart bar card lists the subscriptions and repeating charges from Budget and the received invoices from Billing that are due in the next 7 days, late ones first.
+- **Smart cards by time of day.** A new Automations step, `Smart bar cards`, shows exactly the cards you tick on this device, so a morning rule and an evening rule can give you two different sets.
+- **Claude and the Assistant can read your cards.** Through orOS Gate and the Assistant, Claude can read what the smart bar shows now, only for the apps you let it read; personal cards such as Baby, Health and Cycle never go.
+- **Cards on the phone's home screen.** On a phone, the cards that have something to say now sit in a strip above the home screen's icons. Swipe it sideways, tap a card to open its app, or press and hold it for its menu.
+
+## Version 10.33.00
+- **Studio keeps what a NULL effect learns.** A Noise Reduction noise profile or a Drum Machine pattern made while the song plays is now saved with the song and comes back when you open it again, also on your other devices.
+- **Save to REAPER names it.** When a song linked to REAPER holds something an effect learnt in Studio, the save report says so; what REAPER itself learnt stays in the REAPER project untouched.
+
+## Version 10.32.01
+- **Claude sees each book's Kanban steps.** Through orOS Gate (and the Assistant), Publishing's titles now say which Kanban card they are linked to and which of its steps are done, when you let them read Kanban too.
+## Version 10.32.00
+- **Claude can work on Layout files in your folders.** The Layout files you keep in your own folders (Layout's home, `In your folders`, such as a book's Layout folder in orOS Drive) now reach orOS Gate: Claude sees them in Layout's list, reads one by its name or path, and changes it. Layout opens the file as its home does, makes the change, and saves it back to the same file. Undo puts the file back as it was.
+- **Card purchases read twice join more often.** When the account's copy of a card purchase is cut short (Alpha writes only the first 20 characters, «ANTHROPIC* CLAUDE SU»), it still joins the card's line, so the purchase counts once.
+
+## Version 10.31.00
+- **Better e-books from Layout.** A paragraph split across pages is joined again in the EPUB, the colophon's print edition line takes the print ISBN, barcodes stay out of the e-book, and every picture carries its description (a content picture without one is an error in the report).
+- **E-book checks that catch more.** Pages that are pictures of text, fonts whose licence keeps them out of e-books (with an open font of the same size to use instead), a cover too big for the stores, and a suggestion for a fixed layout when most pages are full-page pictures.
+- **Honest accessibility.** The EPUB says only what it really has; it claims EPUB Accessibility conformance only when the edition names who checked it (`Edit editions` › `Accessibility checked by`). The licence comes from the Publishing title's notes.
+- **Book style choices.** A paragraph style's heading level can be set, `Keep the back pages` sits beside `Keep the front pages` in Automatic layout, and the cover document can be named in any way the file list shows it.
+
 ## Version 10.30.00
 - **Print PDFs ready for the printer.** Layout's Print PDF edition is now a PDF/X-4 with the printer's colour profile inside: every colour and picture is converted to the printer's CMYK (the document's own profile, else Coated FOGRA39), photos as compact JPEG, barcodes and logos without loss, and text stays text even under a shadow.
 - **Barcodes stay sharp.** Pictures of few colours (a barcode, a logo) are now kept as PNG when you import them. One imported earlier as JPEG is better imported again.

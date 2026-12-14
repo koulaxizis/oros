@@ -254,6 +254,11 @@
   CATALOG.defstyle.args.grep_cs = { t: "str", max: 60 };
   CATALOG.defstyle.args.grep_clear = { t: "bool", def: 0 };
   CATALOG.defstyle.args.next = { t: "str", max: 60 };
+  CATALOG.defstyle.args.orphans = { t: "int", lo: 0, hi: 9, def: 0 };
+  CATALOG.defstyle.args.widows = { t: "int", lo: 0, hi: 9, def: 0 };
+  // LY-HLVL (inbox chat-20261212-5): the heading level of a paragraph
+  // style (contents, EPUB headings, PDF bookmarks); 0 = not a heading
+  CATALOG.defstyle.args.level = { t: "int", lo: 0, hi: 3, def: -1 };
   // E6 (Chris 2026-11-29): the document's language, Publishing title and
   // bleed per side; overprint by colour; the editions (Export › Editions)
   CATALOG.setup = { kind: "doc", args: { language: { t: "str", max: 20 }, publishing_title: { t: "str", max: 200 },
@@ -261,7 +266,7 @@
   CATALOG.overprint = { kind: "doc", args: { state: { t: "enum", v: ["", "on", "off"], def: "" }, swatch: { t: "str", max: 300 }, frame: { t: "str", max: 400 }, black: OO } };
   CATALOG.edition = { kind: "doc", args: { act: { t: "enum", v: ["list", "set", "remove", "export"], def: "list" }, edition: { t: "str", max: 60 },
     kind: { t: "enum", v: ["", "print", "ebook", "epub"], def: "" }, new_name: { t: "str", max: 60 }, skip_empty: OO, skip_contents: OO, skip_pages: { t: "str", max: 200 },
-    cover_doc: { t: "str", max: 200 }, back_doc: { t: "str", max: 200 }, epub_layout: { t: "enum", v: ["", "reflowable", "fixed", "pictures"], def: "" }, epub_fonts: OO, epub_page_list: OO,
+    cover_doc: { t: "str", max: 200 }, back_doc: { t: "str", max: 200 }, epub_layout: { t: "enum", v: ["", "reflowable", "fixed", "pictures"], def: "" }, epub_fonts: OO, epub_page_list: OO, epub_a11y: { t: "str", max: 120 },
     print_bleed: OO, print_marks: OO, print_spreads: OO, pictures: { t: "enum", v: ["", "print", "screen"], def: "" }, isbn_from: { t: "enum", v: ["", "auto", "pb", "hb", "eb"], def: "" },
     out: { t: "str", max: 1030 },
     // LY-JPEG (Chris 2026-12-07): the pictures' JPEG quality and resolution (0 = the kind's own)
@@ -274,8 +279,12 @@
   CATALOG["delete"] = { kind: "doc", args: {} };
   CATALOG.joinset = { kind: "doc", args: { with: { t: "str", max: 200 } } };
   // Chris 2026-12-08: the set's own name, kept on each of its documents
+  // GL-L5-GAPS 1: a story's frames in the order given (chain), or
+  // frames out of their chain with an empty story of their own (unlink)
+  CATALOG.chain = { kind: "doc", args: { frames: { t: "str", max: 4000, req: 1 } } };
+  CATALOG.unlink = { kind: "doc", args: { frames: { t: "str", max: 4000, req: 1 } } };
   CATALOG.setname = { kind: "doc", args: { name: { t: "str", max: 120 } } };
-  var W3 = ["folder", "joinset", "setname", "delete", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
+  var W3 = ["chain", "unlink", "folder", "joinset", "setname", "delete", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -285,7 +294,9 @@
   // words, a test checks that every op and field is named).
   var GUIDE = "Layout commands (documents are print layouts: books, magazines, brochures; styles and masters by name, e.g. Body text; pages by position, 1 = the first page; null or \"\" leaves a field as it is; " +
     "a change is made at once in the open Layout, there is no Apply step: read it back with read_in_app (pages 12 or 40-48 reads only those pages of a long book; or look at thumbs) before saying it is done; " +
-    "a set with several documents (a body, a cover, a spread, an e-book) is listed by app_summary layout, ask which one is meant when two could be):\n" +
+    "a set with several documents (a body, a cover, a spread, an e-book) is listed by app_summary layout, ask which one is meant when two could be; " +
+    "at most 40 commands a call, and a text field longer than its limit is refused, never cut (text repl up to 20000 characters, a frame's lines up to their own limit): split long text over several calls; " +
+    "a command that changed nothing is named in the result):\n" +
     OPS.map(function (op) { return op + ": " + SH.GUIDE.layout.ops[op] + (op === "pages" ? " (fields: n, at end|before|after with page, or before n / after n)" : ""); }).join("\n") +
     "\nrename: the document's name becomes `title`" +
     "\ndelete: (alone) the targeted documents go to the Trash of orOS Files (restorable there; designs named with several document ids, comma separated, deletes them on one question); the owner is always asked on the device first, with each document's name, pages and last change, and nothing goes without their Delete; dry_run shows what would go" +
@@ -310,8 +321,11 @@
     "bold ital caps under on|off, color (#rrggbb, cmyk(c,m,y,k) in % or a swatch's name such as Black), a nested style: nest_cs a character style for the start of each paragraph up to and including the first nest_to (e.g. \":\" for a speaker; nest_cs none removes it), " +
     "smallcaps on|off (small capitals: lower-case letters drawn as smaller capitals), position sup | sub | normal (superscript, subscript; mostly for character styles, e.g. 1st, H2O), " +
     "grep with grep_cs (paragraph styles: every match of the regular expression grep, flags g and u, gets the character style grep_cs, e.g. grep \"\\\\d+\" grep_cs Numbers; the same grep again replaces its rule, at most 10; grep_clear true removes them all), " +
+    "level (paragraph styles: its heading level 1-3 for the contents, the EPUB's headings and the PDF's bookmarks; 0 = not a heading), " +
     "next (paragraph styles: the style the next paragraph gets when Enter is pressed at the end of one in this style, e.g. a heading's next is Body text; none removes it), " +
-    "keep on = keep with the next paragraph, brk any|col|page|odd|even (start the paragraph there), hyph on|off" +
+    "keep on = keep with the next paragraph, brk any|col|page|odd|even (start the paragraph there; any also undoes a start its base style has), hyph on|off, " +
+    "orphans 1-9 (the fewest lines of a paragraph left at the foot of a column) widows 1-9 (the fewest carried over to the next column), 0 = as it is. " +
+    "A style name in another language than its own (Λεζάντα for Caption) changes that style; the result says so" +
     "\nstyleset: set play makes the styles of a play (lang el|en names): Speaker (character), Cast list heading, Cast list, Act heading (new page), Scene heading, Dialogue (speaker up to \":\" nested), Stage direction, Song; changes no existing style" +
     "\nframe: a new text frame on page `page`: x y w h in mm from the page's top left (-1 = the margins), lines the paragraphs, one per entry (\"[Style name] text\" picks a paragraph style, " +
     "\"{Character style|words}\" a character style; style is the default paragraph style), ncol columns, gut the gutter in mm, ins the inset in mm, va t|m|b vertical alignment (top, middle, bottom), " +
@@ -338,6 +352,9 @@
     "\nplace: the picture file `path` (in Claude's folders on the orOS disk as files_list shows it, or local:<root>/…) as a free picture frame on top of everything on page `page` (1 = the first): " +
     "x y its top-left corner in mm from the page's top-left (-1 = centred; negative down to -(bleed + slug) reaches into the bleed), w h in mm (-1 = from the picture's proportions; both -1 = the width between the margins), " +
     "fit fit (whole picture) | fill (fills the frame) | frame (the frame takes the picture's proportions from w); a logo, a badge or an age mark on a cover; its id is in the frames list (read_in_app), framemod moves it later" +
+    "\nchain: frames = text frame ids in reading order (space or comma separated): they become one story's frames in that order (the first frame's story; its other frames follow), so the text runs through them as listed; " +
+    "a frame holding the only copy of other text is refused. unlink: frames = text frame ids that leave their chain, each with an empty story of its own; the text flows on in the frames left. " +
+    "Frames of one story run in their chain order; frames added without an order run page by page, top to bottom" +
     "\nframemod: the frames `frame` (ids as the document's frames list shows, comma-separated; text or picture) get x y (mm from the page's top left) w h (mm; -1 = as it is), " +
     "stroke (an outline colour, as fill; on text and picture frames too) or nostroke true, sw the outline width in pt (-1 = as it is), corner rounded corners in mm (-1 = as it is; not on lines, ellipses or paths), ncol columns (0 = as it is), gut the gutter and ins the inset in mm (-1 = as it is), va t|m|b, fill (#rrggbb, cmyk(c,m,y,k) or a swatch's name) or nofill true, opacity 0-100 (-1 = as it is), rot degrees around the frame's centre (0 = upright; -999 or empty = as it is); del true removes them " +
     "(x and y may be negative, into the bleed and slug, down to -(bleed + slug) of that edge, e.g. -3 for a picture to the bleed edge; -1 exactly leaves it as it is; w and h up to the trim plus both bleeds); " +
@@ -404,7 +421,7 @@
     "white never overprints; black on | off = 100 % black overprints (on by default); read back: swatches[].overprint and print_checks" +
     "\nedition: the document's editions as Export › Editions shows them (read_in_app lists them under editions): act list answers at once; act set changes edition `edition` (its name, or print, ebook, epub for the first of that kind) " +
     "or makes it when no edition has that name (kind print = Print PDF | ebook = E-book PDF | epub = EPUB needed; at most 8): new_name, skip_empty on|off (leave out empty pages), skip_contents on|off (leave out the contents pages), " +
-    "skip_pages page positions like 1-2,5 (none = none), cover_doc a document's name or id for an e-book's first page (a Book cover gives its front panel, any other document its first page, fitted to the page; none = none), back_doc the same for an e-book PDF's last page (a Book cover gives its back panel, any other document its last page; none = none), epub_layout reflowable | fixed | pictures, epub_fonts on|off, epub_page_list on|off, " +
+    "skip_pages page positions like 1-2,5 (none = none), cover_doc a document's name or id for an e-book's first page (a Book cover gives its front panel, any other document its first page, fitted to the page; none = none), back_doc the same for an e-book PDF's last page (a Book cover gives its back panel, any other document its last page; none = none), epub_layout reflowable | fixed | pictures, epub_fonts on|off, epub_page_list on|off, epub_a11y who checked the EPUB's accessibility (e.g. Ace by DAISY 1.3, or the owner's name; only then does it claim EPUB Accessibility 1.1 WCAG 2 AA; none = none), " +
     "print_bleed, print_marks, print_spreads on|off, pictures print | screen, quality = JPEG quality 40-100 of its pictures (0 = the kind's own: print 90, e-book 85), dpi = its pictures' resolution 72-600 ppi (0 = pictures' own: print 300, screen 150), isbn_from pb | hb | eb (the Publishing format whose ISBN it carries; auto = the usual one); act remove deletes it; " +
     "act export makes that edition's file on the device (a PDF under /internal/Layout/PDF/, an EPUB under /internal/Layout/EPUB/, with its format's ISBN), out = a folder of Claude's for a copy; " +
     "list and export each go alone, as their own edit_in_app call (read_in_app also lists the editions)" +
@@ -438,7 +455,11 @@
       o.op = "movepages";
       if (given2(o.page) && !given2(o.pages)) o.pages = String(o.page);
       if (given2(o.dest) && !given2(o.before)) o.before = +o.dest > +o.page ? +o.dest + 1 : +o.dest;
-      delete o.page; delete o.dest;
+      // a page or dest out of range stays, so the check refuses it as
+      // the relay does (GATE-PL11), never dropped silently
+      var okPg = function (v) { var n = +v; return !given2(v) || (isFinite(n) && n % 1 === 0 && n >= 1 && n <= 9999); };
+      if (okPg(o.page)) delete o.page;
+      if (okPg(o.dest)) delete o.dest;
     }
     // create margins "t b i o" (one number = all four, two = t/b and i/o, as CSS)
     if (o.op === "create" && given2(o.margins)) {
@@ -473,6 +494,13 @@
       if (k === "op" || raw[k] === null || raw[k] === undefined) return;
       var spec = def.args[k];
       if (!spec) { bad.push(k + " is not a field of " + raw.op); return; }
+      // GL-L5-GAPS 12: a text longer than its field is refused, never cut
+      if (spec.t === "str" && typeof raw[k] === "string" && raw[k].length > (spec.max || 500)) { bad.push(k + " is " + raw[k].length + " characters, at most " + (spec.max || 500) + " (nothing was changed; split it)"); return; }
+      if (spec.t === "list" && spec.of && spec.of.t === "str" && Array.isArray(raw[k])) {
+        var longI = raw[k].findIndex(function (x) { return typeof x === "string" && x.length > (spec.of.max || 500); });
+        if (longI >= 0) { bad.push(k + " entry " + (longI + 1) + " is " + raw[k][longI].length + " characters, at most " + (spec.of.max || 500) + " (nothing was changed; split it)"); return; }
+        if (spec.max && raw[k].length > spec.max) { bad.push(k + " has " + raw[k].length + " entries, at most " + spec.max + " (nothing was changed)"); return; }
+      }
       var v = R.arg(spec, raw[k]);
       // Z1 (Chris 2026-11-30): a field's own default is always allowed,
       // also when it lies outside lo..hi ("as it is" sentinels such as
@@ -897,6 +925,7 @@
       if (!env.page) return M.find(doc.items, String(st.frame)) ? 1 : 0;
       return PRO.setPage(doc, String(st.frame), env.page, now) ? 1 : 0;
     }
+    if (st.op === "chain" || st.op === "unlink") return applyChain(doc, st, env, now);
     if (st.op === "framemod") {
       var fmIds = String(st.frame).split(/[\s,]+/).filter(Boolean).slice(0, 200);
       var fmN = PRO.modFrame(doc, fmIds, st, now);
@@ -1067,6 +1096,43 @@
   // master items and guides keep their place from the anchor; pages with
   // a size of their own and their frames stay. → 1 + frames moved, or 0
   function r3(v) { return Math.round(v * 1000) / 1000; }
+  // chain: the text frames named, in that order, become one story's
+  // frames (the first frame's story); a frame leaving another story
+  // that has text and no other frame is refused (its text would have no
+  // place). unlink: each frame named leaves its chain with an empty
+  // story of its own; the text flows on in the frames left.
+  function applyChain(doc, st, env, now) {
+    var ids = String(st.frames).split(/[\s,]+/).filter(Boolean).slice(0, 400), fr = [], miss = [];
+    ids.forEach(function (id) { var it = M.find(doc.items, id); if (it && it.t === "text" && fr.indexOf(it) < 0) fr.push(it); else miss.push(id); });
+    if (miss.length) zNote(env, st.op + ": not text frames of this document: " + miss.slice(0, 10).join(", "));
+    if (!fr.length) return 0;
+    var n = 0;
+    if (st.op === "unlink") {
+      fr.forEach(function (it) {
+        if (!it.story || M.chain(doc, it.story).length < 2) return;
+        var sid = M.newId("st");
+        doc.stories.push({ id: sid, m: now, h: [], paras: [{ ps: "ps-base", runs: [] }] });
+        it.story = sid; it.seq = 1024; M.touch(it, now); n++;
+      });
+      return n;
+    }
+    var sid = fr[0].story, s0 = M.story(doc, sid);
+    if (!s0) { zNote(env, "chain: the first frame has no story"); return 0; }
+    var bad = fr.filter(function (it) {
+      if (it.story === sid) return false;
+      var o = M.story(doc, it.story), others = M.chain(doc, it.story).filter(function (f) { return fr.indexOf(f) < 0; });
+      var hasText = o && (o.paras || []).some(function (p) { return (p.runs || []).some(function (r) { return typeof r.t === "string" ? r.t.trim() : true; }); });
+      return hasText && !others.length;
+    });
+    if (bad.length) { zNote(env, "chain: these frames hold the only copy of other text (unlink it or move it first): " + bad.map(function (it) { return it.id; }).slice(0, 10).join(", ")); return 0; }
+    // the frames named first, in that order; the story's other frames keep their order after them
+    var rest = M.chain(doc, sid).filter(function (f) { return fr.indexOf(f) < 0; });
+    fr.concat(rest).forEach(function (it, k) {
+      var want = (k + 1) * 1024;
+      if (it.story !== sid || it.seq !== want) { it.story = sid; it.seq = want; M.touch(it, now); n++; }
+    });
+    return n;
+  }
   function zNote(env, n) { if (env.notes && env.notes.indexOf(n) < 0) env.notes.push(n); }
   function applyTrim(doc, st, env, now) {
     if (doc.setup.ext && doc.setup.ext.cover) { zNote(env, "trim: this is a cover spread; its spine changes with spine, another trim needs a new cover (create cover)"); return 0; }

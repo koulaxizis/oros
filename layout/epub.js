@@ -38,7 +38,7 @@
     M = require("../designkit/model.js"); T = require("../designkit/text.js"); O = require("./outprof.js");
   } else { M = root.orosDK.model; T = root.orosDK.text; O = root.LY_OUT; }
 
-  var VERSION = "1.1.0";
+  var VERSION = "1.2.0";
   var MAX_IMG = 2400;           // px on the long side (the browser side resizes)
   var XHTML_WARN = 300 * 1024;  // bytes per chapter file before a warning
   var ROLE = { a: "aut", t: "trl", i: "ill", e: "edt", c: "cov", n: "nrt", o: "oth" };
@@ -54,11 +54,49 @@
   // The book's own words (content in the book's language, not the
   // interface's). i18n-inline-ok: text that goes into the e-book
   var WORDS = {
-    el: { toc: "Περιεχόμενα", cover: "Εξώφυλλο", start: "Αρχή", pages: "Σελίδες", landmarks: "Σημεία", summary: "Το βιβλίο έχει πίνακα περιεχομένων με τις επικεφαλίδες του, σωστή σειρά ανάγνωσης και τους αριθμούς σελίδων της έντυπης έκδοσης.", summaryNp: "Το βιβλίο έχει πίνακα περιεχομένων με τις επικεφαλίδες του και σωστή σειρά ανάγνωσης.", summaryFx: "Βιβλίο σταθερής διάταξης: κάθε σελίδα όπως στο έντυπο, με το κείμενό της ως κείμενο, πίνακα περιεχομένων και τους αριθμούς σελίδων του έντυπου.", summaryFxi: "Βιβλίο σταθερής διάταξης: κάθε σελίδα είναι εικόνα της έντυπης σελίδας, με το κείμενό της κρυφό από κάτω για αναζήτηση και ανάγνωση φωναχτά." },
-    de: { toc: "Inhalt", cover: "Umschlag", start: "Beginn", pages: "Seiten", landmarks: "Orientierung", summary: "Das Buch hat ein Inhaltsverzeichnis aus seinen Überschriften, eine richtige Lesereihenfolge und die Seitenzahlen der Druckausgabe.", summaryNp: "Das Buch hat ein Inhaltsverzeichnis aus seinen Überschriften und eine richtige Lesereihenfolge.", summaryFx: "Buch mit festem Layout: jede Seite wie im Druck, ihr Text als Text, mit Inhaltsverzeichnis und den Seitenzahlen der Druckausgabe.", summaryFxi: "Buch mit festem Layout: jede Seite ist ein Bild der Druckseite, ihr Text liegt unsichtbar darunter zum Suchen und Vorlesen." },
-    en: { toc: "Contents", cover: "Cover", start: "Start", pages: "Pages", landmarks: "Landmarks", summary: "The book has a table of contents from its headings, a correct reading order and the page numbers of the print edition.", summaryNp: "The book has a table of contents from its headings and a correct reading order.", summaryFx: "A fixed-layout book: every page as in print, its text as text, with a table of contents and the print edition's page numbers.", summaryFxi: "A fixed-layout book: every page is a picture of the printed page, with its text hidden underneath for search and reading aloud." }
+    el: { toc: "Περιεχόμενα", cover: "Εξώφυλλο", start: "Αρχή", pages: "Σελίδες", landmarks: "Σημεία", has: "Το βιβλίο έχει ", and: " και ", order: "σωστή σειρά ανάγνωσης", tocH: "πίνακα περιεχομένων με τις επικεφαλίδες του", pgs: "τους αριθμούς σελίδων της έντυπης έκδοσης", alts: "περιγραφή σε κάθε εικόνα", summary: "Το βιβλίο έχει πίνακα περιεχομένων με τις επικεφαλίδες του, σωστή σειρά ανάγνωσης και τους αριθμούς σελίδων της έντυπης έκδοσης.", summaryNp: "Το βιβλίο έχει πίνακα περιεχομένων με τις επικεφαλίδες του και σωστή σειρά ανάγνωσης.", summaryFx: "Βιβλίο σταθερής διάταξης: κάθε σελίδα όπως στο έντυπο, με το κείμενό της ως κείμενο, πίνακα περιεχομένων και τους αριθμούς σελίδων του έντυπου.", summaryFxi: "Βιβλίο σταθερής διάταξης: κάθε σελίδα είναι εικόνα της έντυπης σελίδας, με το κείμενό της κρυφό από κάτω για αναζήτηση και ανάγνωση φωναχτά." },
+    de: { toc: "Inhalt", cover: "Umschlag", start: "Beginn", pages: "Seiten", landmarks: "Orientierung", has: "Das Buch hat ", and: " und ", order: "eine richtige Lesereihenfolge", tocH: "ein Inhaltsverzeichnis aus seinen Überschriften", pgs: "die Seitenzahlen der Druckausgabe", alts: "eine Beschreibung zu jedem Bild", summary: "Das Buch hat ein Inhaltsverzeichnis aus seinen Überschriften, eine richtige Lesereihenfolge und die Seitenzahlen der Druckausgabe.", summaryNp: "Das Buch hat ein Inhaltsverzeichnis aus seinen Überschriften und eine richtige Lesereihenfolge.", summaryFx: "Buch mit festem Layout: jede Seite wie im Druck, ihr Text als Text, mit Inhaltsverzeichnis und den Seitenzahlen der Druckausgabe.", summaryFxi: "Buch mit festem Layout: jede Seite ist ein Bild der Druckseite, ihr Text liegt unsichtbar darunter zum Suchen und Vorlesen." },
+    en: { toc: "Contents", cover: "Cover", start: "Start", pages: "Pages", landmarks: "Landmarks", has: "The book has ", and: " and ", order: "a correct reading order", tocH: "a table of contents from its headings", pgs: "the page numbers of the print edition", alts: "a description for every picture", summary: "The book has a table of contents from its headings, a correct reading order and the page numbers of the print edition.", summaryNp: "The book has a table of contents from its headings and a correct reading order.", summaryFx: "A fixed-layout book: every page as in print, its text as text, with a table of contents and the print edition's page numbers.", summaryFxi: "A fixed-layout book: every page is a picture of the printed page, with its text hidden underneath for search and reading aloud." }
   };
   function words(lang) { return WORDS[String(lang || "").split("-")[0]] || WORDS.en; }
+  // LY-EA11Y (inbox chat-20261212-3/-6): the summary says only what the
+  // file really has: "A, B and C."
+  function summaryOf(lang, has) {
+    var W = words(lang), parts = [W.order];
+    if (has.toc) parts.push(W.tocH);
+    if (has.pages) parts.push(W.pgs);
+    if (has.alts) parts.push(W.alts);
+    var last = parts.pop();
+    return W.has + (parts.length ? parts.join(", ") + W.and : "") + last + ".";
+  }
+  // LY-EFONT (inbox chat-20261212-6): fonts whose licence does not let
+  // them travel inside a book (system and commercial families), with an
+  // open family drawn to the same measures or close to it.
+  var CLOSED = [["calibri", "Carlito"], ["cambria", "Caladea"], ["arial narrow", "Liberation Sans Narrow"], ["arial", "Arimo"], ["helvetica", "Arimo"],
+    ["times new roman", "Tinos"], ["courier new", "Cousine"], ["georgia", "Gelasio"], ["verdana", "DejaVu Sans"], ["tahoma", "DejaVu Sans"],
+    ["segoe print", "Caveat"], ["segoe script", "Dancing Script"], ["segoe", "Noto Sans"], ["trebuchet", "Fira Sans"], ["century gothic", "URW Gothic"], ["book antiqua", "TeX Gyre Pagella"], ["palatino", "TeX Gyre Pagella"],
+    ["garamond", "EB Garamond"], ["minion", "Crimson Pro"], ["myriad", "PT Sans"], ["gill sans", "Cabin"], ["futura", "Jost"], ["baskerville", "Libre Baskerville"],
+    ["kozgo", "Noto Sans CJK JP"], ["kozmin", "Noto Serif CJK JP"], ["comic sans", "Comic Neue"], ["consolas", "Inconsolata"], ["candara", "Open Sans"],
+    ["constantia", "Gelasio"], ["corbel", "Open Sans"], ["franklin gothic", "Libre Franklin"], ["impact", "Anton"], ["lucida", "DejaVu Sans"]];
+  // OS/2 fsType: 2 = restricted licence embedding (the font may not travel)
+  function fsTypeOf(b) {
+    try {
+      if (!b || b.length < 12) return -1;
+      var u16 = function (o) { return (b[o] << 8) | b[o + 1]; }, n = u16(4);
+      for (var i = 0; i < n && 12 + i * 16 + 16 <= b.length; i++) {
+        var o = 12 + i * 16;
+        if (String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]) === "OS/2") { var off = ((b[o + 8] << 24) >>> 0) + (b[o + 9] << 16) + (b[o + 10] << 8) + b[o + 11]; return off + 10 <= b.length ? u16(off + 8) : -1; }
+      }
+    } catch (e) { /* not a font file */ }
+    return -1;
+  }
+  // → "" (it may go in) or the open family to use instead ("-": none known)
+  function closedFont(name, data) {
+    var n = String(name || "").toLowerCase().replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+    for (var i = 0; i < CLOSED.length; i++) if (n === CLOSED[i][0] || n.indexOf(CLOSED[i][0] + " ") === 0 || n.replace(/ /g, "").indexOf(CLOSED[i][0].replace(/ /g, "")) === 0) return CLOSED[i][1];
+    var fs = fsTypeOf(data);
+    return fs >= 0 && (fs & 0x000F) === 0x0002 ? "-" : "";
+  }
 
   // ISBN-13 check digit
   function isbnOk(s) {
@@ -68,22 +106,36 @@
     return (10 - sum % 10) % 10 === +s[12];
   }
 
+  // LY-ERIGHTS: a Creative Commons licence named in a Publishing title's
+  // notes ("CC BY-NC-SA 4.0", "CC0") → { rights, license (its deed) } | null
+  function ccOf(text) {
+    var m = /\bCC[\s-]?(0|BY(?:[\s-](?:NC|SA|ND)){0,2})(?:[\s-](\d\.\d))?\b/i.exec(String(text || ""));
+    if (!m) return null;
+    if (m[1] === "0") return { rights: "CC0 1.0", license: "https://creativecommons.org/publicdomain/zero/1.0/" };
+    var kind = m[1].toUpperCase().replace(/\s/g, "-"), v = m[2] || "4.0";
+    return { rights: "CC " + kind + " " + v, license: "https://creativecommons.org/licenses/" + kind.toLowerCase() + "/" + v + "/" };
+  }
+
   // ---------- 1. Reading order ----------
   // [{ k: "p", st, pi (para index), para, page (index), y, breaks:
   //    [{ o, page }] (where a later page starts inside it) }
   //  | { k: "img", it, page, y }]
   function flow(doc, L, pagesOut) {
-    var order = M.pagesInOrder(doc), idx = {}, out = {}, rep = { overset: 0, shapes: 0, dropped: 0 };
+    var order = M.pagesInOrder(doc), idx = {}, out = {}, rep = { overset: 0, shapes: 0, dropped: 0, barcodes: 0 };
+    // LY-BCOUT (inbox chat-20261212-3): ISBN barcodes stay out (the ISBN
+    // is in the metadata and on the copyright page)
+    var bc = O.barcodeItems ? O.barcodeItems(doc) : {};
     order.forEach(function (p, i) { idx[p.id] = i; });
     (pagesOut || order.map(function (p) { return p.id; })).forEach(function (id) { out[id] = 1; });
     var seen = {}, entries = [];
     O.framesInOrder(doc, L).forEach(function (f) {
       var st = M.story(doc, f.it.story);
+      if (bc[f.it.id]) { if (st && !seen[st.id]) { seen[st.id] = 1; rep.barcodes++; } return; }
       if (!st || seen[st.id]) return;
       seen[st.id] = 1;
       if (st.ext && st.ext.hs === "toc") return;
       var frames = doc.items.filter(function (it) { return it.t === "text" && it.story === st.id && idx[it.pg] !== undefined && L.frames[it.id]; })
-        .sort(function (a, b) { return a.seq - b.seq || M.cmpStr(a.id, b.id); });
+        .sort(M.chainCmp(doc));
       var info = {};
       frames.forEach(function (fr) {
         var pg = idx[fr.pg];
@@ -108,6 +160,7 @@
       if (!out[p.id]) return;
       M.itemsOn(doc, p.id).forEach(function (it) {
         if (it.hide) return;
+        if (bc[it.id]) { if (it.t === "img") rep.barcodes++; return; }
         if (it.t === "img" && it.a) imgs.push({ k: "img", it: it, page: i, y: it.y, x: it.x });
         else if (it.t !== "text" && it.t !== "img") rep.shapes++;
       });
@@ -283,6 +336,26 @@
     return esc(s.replace(/\t/g, " ")).replace(/\n/g, "<br/>");
   }
 
+  // LY-EJOIN: a paragraph cut by a page: no end of sentence before, a
+  // lower-case letter after
+  function joinable(a, b) {
+    return !!a && !!b && !/[.!?;:\u2026\u00bb"\u201d)\]\u00b7\u0387]\s*$/.test(a) && /^\p{Ll}/u.test(b);
+  }
+  // LY-EFIX (inbox chat-20261212-3): pages a picture fills (80 % of the
+  // page or more), for "export as fixed layout"
+  function picturePages(doc, pagesOut) {
+    var S = doc.setup, area = Math.max(1, S.w * S.h), n = 0;
+    pagesOut.forEach(function (id) {
+      var full = M.itemsOn(doc, id).some(function (it) {
+        if (it.t !== "img" || !it.a || it.hide) return false;
+        var w = Math.min(S.w, it.x + it.w) - Math.max(0, it.x), h = Math.min(S.h, it.y + it.h) - Math.max(0, it.y);
+        return w > 0 && h > 0 && w * h >= 0.8 * area;
+      });
+      if (full) n++;
+    });
+    return n;
+  }
+
   // ---------- 4. The book ----------
   function uuidOf(hex) {
     var h = hex.slice(0, 32).split("");
@@ -329,7 +402,7 @@
       }
       return s;
     }
-    var ul = false;
+    var ul = false, lastP = null;
     function closeList() { if (ul) { cur.html.push("</ul>"); ul = false; } }
     entries.forEach(function (e, i) {
       if (skip[i]) return;
@@ -340,11 +413,13 @@
         if (!im) return;
         report.images++;
         var x = e.it.ext || {}, alt = x.deco ? "" : (typeof x.alt === "string" ? x.alt : "");
-        // no description: no alt attribute (an empty alt says "decorative")
+        // LY-EALT (inbox chat-20261212-3): the alt attribute is always
+        // there (EPUBCheck wants it); a content picture without a
+        // description is an error in the report
         if (!x.deco && !alt) report.noAlt.push({ item: e.it.id, page: String(e.page + first) });
         var name = "images/" + e.it.id + (im.type === "image/png" ? ".png" : ".jpg");
         var wPct = Math.max(10, Math.min(100, Math.round(e.it.w / Math.max(1, doc.setup.w - 2 * 36) * 100)));
-        var html = marker(e.page) + "<figure class=\"fig\"><img src=\"../" + name + "\"" + (x.deco || alt ? " alt=\"" + esc(alt) + "\"" : "") + (x.deco ? " role=\"presentation\"" : "") + " style=\"width: " + wPct + "%\"/>";
+        var html = marker(e.page) + "<figure class=\"fig\"><img src=\"../" + name + "\" alt=\"" + esc(alt) + "\"" + (x.deco ? " role=\"presentation\"" : "") + " style=\"width: " + wPct + "%\"/>";
         if (e.cap) {
           html += "<figcaption>" + e.cap.map(function (ci) {
             var pe = entries[ci], ps = T.resolvePs(psMap, pe.para.ps);
@@ -397,7 +472,20 @@
         cur.html.push("<li" + aidAttr(para) + ">" + inner + "</li>");
       } else {
         closeList();
+        // LY-EJOIN (inbox chat-20261212-5): a document rebuilt from a print
+        // PDF has a frame per page, so a paragraph that ran on to the next
+        // page came in two; it ends without a full stop and the next page's
+        // first paragraph starts in lower case: one paragraph again
+        var lp = lastP;
+        if (lp && lp.ch === cur && lp.at === cur.html.length - 1 && lp.st !== e.st.id && e.page > lp.page && joinable(lp.text, text) && !(para.ext && para.ext.aid)) {
+          var h0 = cur.html[lp.at].replace(/<\/p>$/, ""), cut = /\p{L}-$/u.test(lp.text) && /-$/.test(h0);
+          cur.html[lp.at] = (cut ? h0.slice(0, -1) : h0 + " ") + inner + "</p>";
+          lastP = { ch: cur, at: lp.at, st: e.st.id, page: e.page, text: (cut ? lp.text.slice(0, -1) : lp.text + " ") + text };
+          report.joined = (report.joined || 0) + 1;
+          return;
+        }
         cur.html.push("<p" + aidAttr(para) + " class=\"" + para.ps + "\">" + inner + "</p>");
+        lastP = { ch: cur, at: cur.html.length - 1, st: e.st.id, page: e.page, text: text };
       }
     });
     closeList();
@@ -421,6 +509,9 @@
     report.chapters = chapters.length;
     report.headings = heads.length;
     report.pages = marks.length;
+    report.barcodes = F.rep.barcodes;
+    var outIds = Object.keys(outSet), full = picturePages(doc, outIds);
+    if (outIds.length >= 2 && full >= Math.max(2, 0.6 * outIds.length)) report.suggestFixed = { n: full, of: outIds.length };
     return { chapters: chapters, heads: heads, marks: marks, base: base, psUsed: psUsed, csUsed: csUsed, keys: keys, report: report, lvl: lvl, psMap: psMap, csMap: csMap };
   }
 
@@ -505,6 +596,9 @@
       md.push("<meta refines=\"#" + id + "\" property=\"role\" scheme=\"marc:relators\">" + role + "</meta>");
     });
     if (meta.publisher) md.push("<dc:publisher>" + esc(meta.publisher) + "</dc:publisher>");
+    // LY-ERIGHTS (inbox chat-20261212-6): the licence from Publishing
+    if (meta.rights) md.push("<dc:rights>" + esc(meta.rights) + "</dc:rights>");
+    if (meta.license && /^https:\/\/creativecommons\.org\/[a-z0-9\/.-]{1,80}$/.test(meta.license)) md.push("<meta property=\"dcterms:license\">" + esc(meta.license) + "</meta>");
     if (meta.date) md.push("<dc:date>" + esc(meta.date) + "</dc:date>");
     if (meta.desc) md.push("<dc:description>" + esc(meta.desc) + "</dc:description>");
     String(meta.kw || "").split(/[,;\n]/).map(function (k) { return k.trim(); }).filter(Boolean).slice(0, 20).forEach(function (k) {
@@ -530,7 +624,10 @@
     a11y.features.forEach(function (f) { md.push("<meta property=\"schema:accessibilityFeature\">" + f + "</meta>"); });
     md.push("<meta property=\"schema:accessibilityHazard\">none</meta>");
     md.push("<meta property=\"schema:accessibilitySummary\">" + esc(a11y.summary) + "</meta>");
-    if (a11y.conforms) md.push("<meta property=\"dcterms:conformsTo\">EPUB Accessibility 1.1 - WCAG 2.1 Level AA</meta>");
+    if (a11y.conforms) {
+      md.push("<meta property=\"dcterms:conformsTo\">EPUB Accessibility 1.1 - WCAG 2.1 Level AA</meta>");
+      if (a11y.cert) md.push("<meta property=\"a11y:certifiedBy\">" + esc(a11y.cert) + "</meta>");
+    }
     if (man.some(function (m) { return m.id === "cover-image"; })) md.push("<meta name=\"cover\" content=\"cover-image\"/>");
     var items = man.map(function (m) {
       return "<item id=\"" + m.id + "\" href=\"" + esc(m.href) + "\" media-type=\"" + m.type + "\"" + (m.props ? " properties=\"" + m.props + "\"" : "") + "/>";
@@ -573,6 +670,9 @@
             var famRow = T.FAMILIES[fam];
             if (!parts || !parts.length) { report.fonts.push({ key: fk, name: famName(fam), ok: 0, why: "missing" }); return; }
             var open = !/^uf_/.test(fam);
+            // LY-EFONT: a font whose licence keeps it out of books stays out
+            var closed = open ? "" : closedFont(famName(fam), parts[0] && parts[0].data);
+            if (closed) { report.fonts.push({ key: fk, name: famName(fam), ok: 0, why: "licence", alt: closed === "-" ? "" : closed }); return; }
             parts.forEach(function (pt, k) {
               var file = "fonts/" + fk + (parts.length > 1 ? "-" + (k + 1) : "") + ".ttf";
               if (faces[file]) return;
@@ -639,16 +739,23 @@
         // in the spine (not in the reading line) so the landmarks may point at it
         spine.splice(cover ? 1 : 0, 0, "nav");
         // accessibility (EPUB Accessibility 1.1)
-        var features = ["tableOfContents", "readingOrder", "displayTransformability"];
+        // LY-EA11Y: what the file really has; conformance only when the
+        // owner says an Ace by DAISY check passed (opts.a11yCert: who
+        // checked) and nothing here says otherwise
+        var features = ["readingOrder", "displayTransformability"];
+        if (c.heads.length) features.unshift("tableOfContents");
         if (c.heads.length) features.push("structuralNavigation");
         if (c.marks.length) features.push("pageNavigation");
         if (anyAlt) features.push("alternativeText");
+        var cert = typeof opts.a11yCert === "string" ? opts.a11yCert.replace(/\s+/g, " ").trim().slice(0, 120) : "";
         var a11y = {
           modes: visual ? ["textual", "visual"] : ["textual"],
           sufficient: !visual || !report.noAlt.length ? ["textual"] : ["textual,visual"],
-          features: features, summary: c.marks.length ? words(lang).summary : words(lang).summaryNp, pageList: !!c.marks.length,
-          conforms: !report.noAlt.length
+          features: features, summary: summaryOf(lang, { toc: !!c.heads.length, pages: !!c.marks.length, alts: visual && !report.noAlt.length }), pageList: !!c.marks.length,
+          conforms: !!cert && !opts.textPics && !report.noAlt.length && !!c.heads.length && !report.fonts.some(function (f) { return f.why === "licence"; }), cert: cert
         };
+        report.conforms = a11y.conforms ? 1 : 0;
+        if (cert) report.cert = cert;
         var modified = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(opts.modified || "") ? opts.modified : new Date().toISOString().replace(/\.\d+Z$/, "Z");
         var pkg = opf(meta, uid, lang, modified, man, spine, a11y);
         var zipFiles = [{ name: "mimetype", data: "application/epub+zip" },
@@ -794,6 +901,9 @@
             var ff = fontFace(fk), fam = ff.fam, parts = opts.fontFiles(fk), famRow = T.FAMILIES[fam];
             if (!parts || !parts.length) { report.fonts.push({ key: fk, name: famName(fam), ok: 0, why: "missing" }); return; }
             var open = !/^uf_/.test(fam);
+            // LY-EFONT: a font whose licence keeps it out of books stays out
+            var closed = open ? "" : closedFont(famName(fam), parts[0] && parts[0].data);
+            if (closed) { report.fonts.push({ key: fk, name: famName(fam), ok: 0, why: "licence", alt: closed === "-" ? "" : closed }); return; }
             parts.forEach(function (pt, k) {
               var file = "fonts/" + fk + (parts.length > 1 ? "-" + (k + 1) : "") + ".ttf";
               if (faces[file]) return;
@@ -877,7 +987,7 @@
     });
   }
 
-  var api = { VERSION: VERSION, MAX_IMG: MAX_IMG, isbnOk: isbnOk, flow: flow, compose: compose, build: build, buildFixed: buildFixed, live: live, tocOl: tocOl, obfuscate: obfuscate, uuidOf: uuidOf, ROLE: ROLE };
+  var api = { VERSION: VERSION, MAX_IMG: MAX_IMG, isbnOk: isbnOk, ccOf: ccOf, closedFont: closedFont, fsTypeOf: fsTypeOf, summaryOf: summaryOf, joinable: joinable, flow: flow, compose: compose, build: build, buildFixed: buildFixed, live: live, tocOl: tocOl, obfuscate: obfuscate, uuidOf: uuidOf, ROLE: ROLE };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.LY_EPUB = api;
 })(typeof window !== "undefined" ? window : this);
