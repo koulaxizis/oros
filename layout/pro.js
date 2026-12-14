@@ -1688,7 +1688,9 @@
   // high with "ISBN …" above and the digits below. Never under 80 %.
   var BC_MOD = 0.33, BC_H = 30, BC_MIN = 0.8, BC_MAX = 2;
   function isbnOk(v) { var CV = coverKit(); return !CV || !!CV.isbn13(v); }
-  function barcodeW(addon) { return (addon ? 11 + 95 + 9 + 48 + 5 : 11 + 95 + 7) * BC_MOD; }
+  function issnOk(v) { var CV = coverKit(); return !CV || !!CV.issn8(v); }
+  // an EAN-2 add-on (a magazine's issue, LY-ISSN) is 20 modules, EAN-5 48
+  function barcodeW(addon) { var n = String(addon || "").length; return (n ? 11 + 95 + 9 + (n === 2 ? 20 : 48) + 5 : 11 + 95 + 7) * BC_MOD; }
   // the ISBN of the Publishing title the document is linked to
   // (setup.ext.pub; else the title with the document's name; print
   // formats first), or ""
@@ -1737,14 +1739,17 @@
     var CV = coverKit(), nid = idf || M.newId;
     env = env || {};
     if (!CV) return { n: 0, note: "noBarcode" };
-    var linked = pubIsbn(doc, env.pub);
-    var lcode = linked ? CV.isbn13(linked) : "", gcode = st.isbn ? CV.isbn13(st.isbn) : "";
-    if (st.isbn && !gcode) return { n: 0, note: "badIsbn" };
+    // LY-ISSN (GL-L5-PDFX, a magazine): ISSN as EAN-13 977…, the issue
+    // number as the EAN-2 add-on; the linked title's ISBN is not used
+    var issn = st.issn ? CV.issn8(st.issn) : "", linked = issn ? "" : pubIsbn(doc, env.pub);
+    if (st.issn && !issn) return { n: 0, note: "badIssn" };
+    var lcode = linked ? CV.isbn13(linked) : "", gcode = issn ? CV.issn13(issn, st.variant || "00") : st.isbn ? CV.isbn13(st.isbn) : "";
+    if (st.isbn && !issn && !gcode) return { n: 0, note: "badIsbn" };
     if (lcode && gcode && lcode !== gcode) return { n: 0, note: "isbnDiffers" };
     var code = lcode || gcode;
     if (!code) return { n: 0, note: "noIsbn" };
-    var add = st.price_code ? String(st.price_code) : "";
-    if (add && !CV.ean5(add)) return { n: 0, note: "badPriceCode" };
+    var add = issn && st.issue ? String(st.issue) : st.price_code ? String(st.price_code) : "";
+    if (add && !(add.length === 2 ? CV.ean2(add) : CV.ean5(add))) return { n: 0, note: issn ? "badIssue" : "badPriceCode" };
     var order = M.pagesInOrder(doc), pg = order[(st.page || 1) - 1];
     if (!pg) return { n: 0, note: "noPage" };
     var W0 = barcodeW(add), sc = st.w > 0 ? st.w / W0 : st.h > 0 ? st.h / BC_H : 1;
@@ -1789,21 +1794,21 @@
     if (/^[\d-]{13,17}$/.test(given) && given.replace(/-/g, "") === code) hy = given;
     var mainW = (11 + 95 + 7) * mod;
     item("rect", x, y, W, H, { fill: paper });
-    text(x, y, mainW, top, "ISBN " + hy, "m");
+    text(x, y, mainW, top, issn ? "ISSN " + issn.slice(0, 4) + "-" + issn.slice(4) : "ISBN " + hy, "m");
     var bx = x + 11 * mod;
-    item("path", bx, y + top, 95 * mod, barsH + guard, { d: CV.barsPath(code, barsH / (barsH + guard)), fill: black, ext: { bc: { isbn: code, add: add, sc: pct } } });
+    item("path", bx, y + top, 95 * mod, barsH + guard, { d: CV.barsPath(code, barsH / (barsH + guard)), fill: black, ext: { bc: issn ? { issn: issn, ean: code, add: add, sc: pct } : { isbn: code, add: add, sc: pct } } });
     // the digits in their places: the first in the left quiet zone, then
     // each half under its bars, between the guard bars
     text(x, y + top + barsH, 11 * mod, digits, code[0], "t");
     text(bx + 3 * mod, y + top + barsH, 42 * mod, digits, code.slice(1, 7), "t");
     text(bx + 50 * mod, y + top + barsH, 42 * mod, digits, code.slice(7), "t");
     if (add) {
-      var ax = bx + 95 * mod + 9 * mod, aw = 48 * mod;
+      var ax = bx + 95 * mod + 9 * mod, aw = (add.length === 2 ? 20 : 48) * mod;
       text(ax - 2 * MM, y + top, aw + 4 * MM, digits, add, "m");
       item("path", ax, y + top + digits, aw, barsH + guard - digits, { d: CV.addonPath(add), fill: black });
     }
     doc.m = Math.max(now, (doc.m || 0) + 1);
-    return { n: made, isbn: code, scale: pct };
+    return issn ? { n: made, issn: issn, ean: code, issue: add, scale: pct } : { n: made, isbn: code, scale: pct };
   }
 
   // ---------- E1 (Chris 2026-11-29): comments, tracked changes, versions ----------
@@ -2253,7 +2258,7 @@
     return out;
   }
 
-  var api = { settleSizes: settleSizes, sameOwnSize: sameOwnSize, setSetup: setSetup, setOverprint: setOverprint, setEdition: setEdition, editionOf: editionOf, editionsOut: editionsOut, printChecksOut: printChecksOut, titleNamed: titleNamed, pageIdsAt: pageIdsAt, addShape: addShape, gradOf: gradOf, lookOf: lookOf, isbnOk: isbnOk, placeBarcode: placeBarcode, pubIsbn: pubIsbn, barcodeW: barcodeW, BC_MIN: BC_MIN, spellWords: spellWords, docDict: docDict, setComment: setComment, commentsOf: commentsOf, settleChanges: settleChanges, restoreInto: restoreInto, versionsList: versionsList, versionPick: versionPick, versionCompare: versionCompare, reviewOut: reviewOut,
+  var api = { settleSizes: settleSizes, sameOwnSize: sameOwnSize, setSetup: setSetup, setOverprint: setOverprint, setEdition: setEdition, editionOf: editionOf, editionsOut: editionsOut, printChecksOut: printChecksOut, titleNamed: titleNamed, pageIdsAt: pageIdsAt, addShape: addShape, gradOf: gradOf, lookOf: lookOf, isbnOk: isbnOk, issnOk: issnOk, placeBarcode: placeBarcode, pubIsbn: pubIsbn, barcodeW: barcodeW, BC_MIN: BC_MIN, spellWords: spellWords, docDict: docDict, setComment: setComment, commentsOf: commentsOf, settleChanges: settleChanges, restoreInto: restoreInto, versionsList: versionsList, versionPick: versionPick, versionCompare: versionCompare, reviewOut: reviewOut,
               ratioLocked: ratioLocked, sizeTyped: sizeTyped, rotSnap: rotSnap, combinePages: combinePages, combinePart: combinePart, pageCopier: pageCopier, coverSpine: coverSpine, setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, setSwatch: setSwatch, inkOf: inkOf, rotOf: rotOf, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
               fullPage: fullPage, bleedTargets: bleedTargets, needPx: needPx, applyFill: applyFill, noBleed: noBleed, outline: outline, PIC: PIC,
               styleNamed: styleNamed, defStyle: defStyle, fontFor: fontFor, fontKey: fontKey, listFont: listFont, swatchFor: swatchFor, playStyles: playStyles, parseParas: parseParas, addFrame: addFrame, modFrame: modFrame, masterField: masterField, setStory: setStory, addTable: addTable, setEffects: setEffects, clearPage: clearPage, housePages: housePages, PLAY: PLAY };

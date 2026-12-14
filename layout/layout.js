@@ -2835,10 +2835,16 @@
     // W1): the named document's PDF (PDF/X-4, print or screen) goes to
     // /internal/Layout/PDF/; numbers, boxes and check codes go back.
     if (tg && tg.pdfOut && typeof tg.pdfOut === "object") {
-      var pdBack = assistBack(tg.pdfOut), pdRq = tg.pdfOut;
+      var pdAsk = assistBack(tg.pdfOut), pdRq = tg.pdfOut, pdRan = false;
+      // GL-L5-PDFX (gap 22): a turn that ends before run() answers (a
+      // window kept open, the 10-minute cap) is kept as last_export too
+      var pdBack = function (rep) {
+        if (rep && rep.failed && !pdRan) LY.io.script("pdfout.js", "LY_PDFOUT").then(function (E) { if (E.fail) E.fail(pdRq, rep); }, function () {});
+        pdAsk(rep);
+      };
       // loaded on first use (layout/pdfout.js); LY-QUEUE: in turn
       outTurn(pdBack, function (back) {
-        LY.io.script("pdfout.js", "LY_PDFOUT").then(function (E) { E.run(pdRq, back); }, function () { toast(t("exp.fail")); back({ failed: 1, why: "error" }); });
+        LY.io.script("pdfout.js", "LY_PDFOUT").then(function (E) { E.run(pdRq, function (rep) { pdRan = true; back(rep); }); }, function () { toast(t("exp.fail")); back({ failed: 1, why: "error" }); });
       });
       return;
     }
