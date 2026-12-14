@@ -68,9 +68,9 @@
   }
   // the frames of each story in thread order
   function threads(doc) {
-    var by = {};
+    var by = {}, cmp = M.chainCmp(doc);
     doc.items.forEach(function (it) { if (it.t === "text" && it.story) (by[it.story] = by[it.story] || []).push(it); });
-    Object.keys(by).forEach(function (k) { by[k].sort(function (a, b) { return a.seq - b.seq || (a.id < b.id ? -1 : 1); }); });
+    Object.keys(by).forEach(function (k) { by[k].sort(cmp); });
     return by;
   }
   // pages, masters, spreads: [{ owner (page or master), pages: [{ p, side, ox }] }]

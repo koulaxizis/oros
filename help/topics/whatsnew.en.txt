@@ -3,6 +3,13 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.35.00
+- **Story frames run in reading order.** Frames of one story that a tool gave the same place in the chain now run page by page, top to bottom, left to right, so text no longer jumps around. The Assistant and Claude can also chain frames in a set order (`chain`) or unlink them (`unlink`).
+- **Widows and orphans per style.** A paragraph style can keep at least 1 to 9 lines together at the top and bottom of a column, and a style can start anywhere even when the style it is based on starts a page.
+- **Nothing is cut silently.** A text longer than a field allows is refused with its length, so you can split it; a change that did nothing is named in the answer, and a style named in the other language (for example Λεζάντα for Caption) changes that style and says so.
+- **Removals are never run twice.** A queued change from Claude that removes pages or frames, and whose question went unanswered, is not run again later; Claude is told to check and send it again.
+- **Long folder paths work.** Claude can read and change a Layout file by a folder path longer than 120 characters.
+
 ## Version 10.34.00
 - **A daily Focus goal.** Set `Daily goal` in Time's Pomodoro and the smart bar's Focus card shows how many sessions you did today, for example `2/4`. The count travels to your other devices.
 - **Payments this week.** A new smart bar card lists the subscriptions and repeating charges from Budget and the received invoices from Billing that are due in the next 7 days, late ones first.
