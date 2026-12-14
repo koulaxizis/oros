@@ -97,7 +97,7 @@
   var SOON_MIN = 10, SOON_MAX = 120;
   var WORD_MAX = 60;
   var SIG_KEY_MAX = 200;
-  var ACTIONS = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "push", "hook", "file", "print", "track", "pause", "sound", "card", "crm", "record", "focus", "routine"];
+  var ACTIONS = ["notify", "todo", "event", "note", "mail", "budget", "open", "timer", "ask", "push", "hook", "file", "print", "track", "pause", "sound", "card", "crm", "record", "focus", "routine", "cards"];
   // SB2: steps this device does by itself, with no tap and no data
   // written anywhere: pause what plays in orOS (music, podcasts, radio,
   // Sound Mixer) and a short chime. Every device the rule runs on does
@@ -105,7 +105,18 @@
   // Focus F4 (D5): focus = turn a focus mode on (mode = its id, min =
   // minutes, 0 = until turned off) or off (mode "off"); the mode then
   // holds on every device (focus D1).
-  var LOCAL = { pause: true, sound: true, focus: true };
+  // CARD-SETS (smart cards 31, Chris 2026-12-13): cards = show these
+  // smart bar cards (kinds, in this order) on this device, e.g. one set
+  // in the morning and another in the evening.
+  var LOCAL = { pause: true, sound: true, focus: true, cards: true };
+  var CARDS_MAX = 20;
+  function cardKinds(v) {
+    var out = [];
+    (Array.isArray(v) ? v : []).forEach(function (k) {
+      if (typeof k === "string" && /^[a-z]{2,12}$/.test(k) && out.indexOf(k) < 0 && out.length < CARDS_MAX) out.push(k);
+    });
+    return out;
+  }
   // AS-RT wave 4 (Chris 2026-11-28): routine = start one of the
   // Assistant's routines. It runs by itself, with no tap, on the ONE
   // device that sent the run's notice (host.js), read-only as every
@@ -293,6 +304,7 @@
       if (fm !== "off" && mn) fo.min = mn;
       return fo;
     }
+    if (a === "cards") { var ck = cardKinds(x.kinds); return ck.length ? { a: a, kinds: ck } : null; }
     if (LOCAL[a]) return { a: a };
     if (a === "routine") {
       if (typeof x.r !== "string" || !RT_ID.test(x.r)) return null;
@@ -631,6 +643,7 @@
       "ev.stock.low": "When a product runs low in Stock", "ev.scanpdf.signed": "When a signature request comes back signed",
       "ev.transfer.received": "When files arrive through Transfer",
       "ev.focus.start": "When a focus mode starts", "ev.focus.end": "When a focus mode ends",
+      "act.cards": "show {n} smart bar cards", "act.cards1": "show 1 smart bar card",
       "act.focus": "turn on the focus mode {mode}", "act.focusMin": "turn on the focus mode {mode} for {n} min", "act.focusOff": "turn the focus mode off",
       "act.card": "add a card to Kanban", "act.crm": "log it in CRM", "act.record": "add a record to Base",
       "tpl.form-answer": "New form answer", "tpl.form-answer.text": "New answer: {text}",
@@ -699,6 +712,7 @@
       "ev.stock.low": "Όταν ένα προϊόν πέφτει στο όριο στο Απόθεμα", "ev.scanpdf.signed": "Όταν ένα αίτημα υπογραφής επιστρέφει υπογεγραμμένο",
       "ev.transfer.received": "Όταν έρχονται αρχεία μέσω Μεταφοράς",
       "ev.focus.start": "Όταν ξεκινά μια λειτουργία συγκέντρωσης", "ev.focus.end": "Όταν τελειώνει μια λειτουργία συγκέντρωσης",
+      "act.cards": "εμφάνιση {n} καρτών στην έξυπνη μπάρα", "act.cards1": "εμφάνιση 1 κάρτας στην έξυπνη μπάρα",
       "act.focus": "άνοιγμα της λειτουργίας συγκέντρωσης {mode}", "act.focusMin": "άνοιγμα της λειτουργίας συγκέντρωσης {mode} για {n} λεπτά", "act.focusOff": "κλείσιμο της λειτουργίας συγκέντρωσης",
       "act.card": "νέα κάρτα στο Kanban", "act.crm": "καταγραφή στο CRM", "act.record": "νέα εγγραφή στη Βάση",
       "tpl.form-answer": "Νέα απάντηση σε φόρμα", "tpl.form-answer.text": "Νέα απάντηση: {text}",
@@ -856,6 +870,7 @@
     if (a.a === "timer") return sub(w(lang, "act.timer"), { n: a.min });
     if (a.a === "track") return a.stop ? w(lang, "act.trackStop") : sub(w(lang, "act.track"), { t: a.title });
     if (a.a === "file") return sub(w(lang, "act.file"), { app: appName ? appName(a.to) : a.to });
+    if (a.a === "cards") return sub(w(lang, (a.kinds || []).length === 1 ? "act.cards1" : "act.cards"), { n: (a.kinds || []).length });
     if (a.a === "focus") {
       if (a.mode === "off") return w(lang, "act.focusOff");
       var mname = focusName(a.mode);
@@ -990,7 +1005,7 @@
     LOCAL: LOCAL, SELF: SELF, GOALS: GOALS, SOON_MIN: SOON_MIN, SOON_MAX: SOON_MAX, amountText: amountText,
     EVENTS: EVENTS.slice(), EVENT_APP: EVENT_APP, bridgeEvent: bridgeEvent, FILE_TO: FILE_TO.slice(), FILE_ACTS: FILE_ACTS, cleanIf: cleanIf, inWindow: inWindow, matches: matches, fold: fold,
     templates: templates, fromTemplate: fromTemplate, ymdOf: ymdOf, from: from, STRINGS: STRINGS,
-    CRM_KINDS: CRM_KINDS.slice(), OVERDUE_DAYS: OVERDUE_DAYS, overdueList: overdueList, FOCUS_MAX_MIN: FOCUS_MAX_MIN
+    CRM_KINDS: CRM_KINDS.slice(), OVERDUE_DAYS: OVERDUE_DAYS, overdueList: overdueList, FOCUS_MAX_MIN: FOCUS_MAX_MIN, cardKinds: cardKinds, CARDS_MAX: CARDS_MAX
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (root) root.OrosAutoCore = API;

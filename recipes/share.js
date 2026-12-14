@@ -36,6 +36,8 @@
   var RATIOS = ["1:1", "4:5", "5:4", "4:3", "3:4", "3:2", "2:3", "16:9", "9:16"];
   var POS = ["tl", "t", "tr", "l", "c", "r", "bl", "b", "br"];
   var TEXT = { find: { t: "str", max: 500, req: 1 }, repl: { t: "str", max: 2000 }, cs: { t: "bool" }, word: { t: "bool" } };
+  // GL-L5-GAPS 12: Layout's text takes a longer replacement
+  var LY_TEXT = { find: TEXT.find, repl: { t: "str", max: 20000 }, cs: TEXT.cs, word: TEXT.word };
   var MM = { t: "num", lo: 0, hi: 500, def: 15, req: 1 };
   var PAGES = { t: "str", max: 60 }, ONOFF = { t: "enum", v: ["", "on", "off"], def: "" }, PT = { t: "num", lo: -1, hi: 1000, def: -1 };
   function slider(lo) { return { t: "int", lo: lo, hi: 100, def: 0 }; }
@@ -56,7 +58,7 @@
       export: { kind: "out", args: { fmt: { t: "enum", v: ["png", "jpg", "pdf"], def: "png" }, scale: { t: "enum", v: [1, 2, 3], def: 1 }, dpi: { t: "enum", v: [150, 300], def: 300 } } }
     },
     layout: {
-      text: { kind: "doc", args: TEXT },
+      text: { kind: "doc", args: LY_TEXT },
       pstyle: { kind: "doc", args: { from: { t: "str", max: 80 }, to: { t: "str", max: 80, req: 1 } } },
       style: { kind: "doc", args: { name: { t: "str", max: 80, req: 1 }, size: { t: "num", lo: 0, hi: 400, def: 0 }, lead: { t: "num", lo: 0, hi: 500, def: 0 },
         font: { t: "enum", v: ["", "serif", "sans", "mono"], def: "" }, align: { t: "enum", v: ["", "l", "c", "r", "j"], def: "" }, track: { t: "num", lo: -500, hi: 2000, def: 0 },

@@ -93,6 +93,7 @@
       "pm.start": "Start", "pm.reset": "Reset", "pm.work": "Work", "pm.break": "Break",
       "pm.phase.work": "Focus", "pm.phase.break": "Break",
       "pm.done": "{n} session(s) completed",
+      "pm.today": "Today {n}", "pm.today.goal": "Today {n} of {g}", "pm.goal": "Daily goal",
       "pm.paused": "Paused on the desktop Focus timer",
       "pm.log": "Log focus in Timesheet", "pm.log.off": "Don't log", "pm.log.none": "No project",
       "pm.log.hint": "Each focus session is added to Timesheet as the task “Pomodoro”. Stopping early logs the minutes you focused.",
@@ -139,6 +140,7 @@
       "pm.start": "Έναρξη", "pm.reset": "Επαναφορά", "pm.work": "Εργασία", "pm.break": "Διάλειμμα",
       "pm.phase.work": "Εστίαση", "pm.phase.break": "Διάλειμμα",
       "pm.done": "{n} ολοκληρωμένες περίοδοι",
+      "pm.today": "Σήμερα {n}", "pm.today.goal": "Σήμερα {n} από {g}", "pm.goal": "Ημερήσιος στόχος",
       "pm.paused": "Σε παύση από το χρονόμετρο Εστίασης της επιφάνειας",
       "pm.log": "Καταγραφή στις Ώρες εργασίας", "pm.log.off": "Χωρίς καταγραφή", "pm.log.none": "Χωρίς έργο",
       "pm.log.hint": "Κάθε περίοδος εστίασης προστίθεται στις Ώρες εργασίας ως εργασία «Pomodoro». Αν σταματήσεις νωρίτερα, γράφονται τα λεπτά που δούλεψες.",
@@ -181,6 +183,7 @@
     ver: 1, style: 0, sound: true,
     zones: [], zonesDeleted: [],
     pmWork: 25, pmBreak: 5, pmDone: 0,
+    pmDays: {}, pmGoal: 0,   // FOCUS-GOAL: sessions per day (14 days) + daily goal
     smtime: 0, convOn: false,
     astro: null,   // written by astro.js — MUST round-trip or it gets wiped
     astroTomb: 0   // deletion stamp — a Clear must survive merges AND saveState
@@ -212,6 +215,26 @@
     };
   }
 
+  // FOCUS-GOAL (smart cards 29, Chris 2026-12-13): Focus sessions per
+  // day, { "YYYY-MM-DD": n }. Merged per day by max (like pmDone), kept
+  // for the 14 newest days counted from the newest day in the map, so
+  // every device prunes the same way whatever its clock says.
+  var PM_DAYS = 14;
+  function pmDaysNorm(m) {
+    var out = {};
+    if (!m || typeof m !== "object" || Array.isArray(m)) return out;
+    Object.keys(m).filter(function (k) {
+      return /^\d{4}-\d{2}-\d{2}$/.test(k) && typeof m[k] === "number" && isFinite(m[k]) && m[k] >= 1;
+    }).sort().reverse().slice(0, PM_DAYS).sort().forEach(function (k) { out[k] = Math.min(999, Math.floor(m[k])); });
+    return out;
+  }
+  function pmDaysMerge(a, b) {
+    var x = pmDaysNorm(a), y = pmDaysNorm(b), all = {};
+    Object.keys(x).concat(Object.keys(y)).forEach(function (k) { all[k] = Math.max(x[k] || 0, y[k] || 0); });
+    return pmDaysNorm(all);
+  }
+  function pmGoalNorm(v) { return (typeof v === "number" && isFinite(v)) ? Math.min(20, Math.max(0, Math.floor(v))) : 0; }
+
   function loadState() {
     try {
       var d = JSON.parse(localStorage.getItem(DATA_KEY));
@@ -223,6 +246,8 @@
         if (typeof d.pmWork === "number") state.pmWork = Math.min(120, Math.max(1, d.pmWork));
         if (typeof d.pmBreak === "number") state.pmBreak = Math.min(60, Math.max(1, d.pmBreak));
         if (typeof d.pmDone === "number") state.pmDone = d.pmDone;
+        state.pmDays = pmDaysNorm(d.pmDays);
+        state.pmGoal = pmGoalNorm(d.pmGoal);
         if (typeof d.smtime === "number" && isFinite(d.smtime)) state.smtime = d.smtime;
         if (typeof d.convOn === "boolean") state.convOn = d.convOn;
         if (typeof d.astroTomb === "number" && isFinite(d.astroTomb)) state.astroTomb = d.astroTomb;
@@ -1754,12 +1779,24 @@
     });
   }
   function pmLen() { return (pmPhase === "work" ? state.pmWork : state.pmBreak) * 60 * 1000; }
+  // FOCUS-GOAL: a finished Focus session counts in all and on its day.
+  function pmToday() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function pmCount(n) {
+    if (!(n >= 1)) return;
+    var k = pmToday(), m = pmDaysNorm(state.pmDays);
+    state.pmDone += n;
+    m[k] = (m[k] || 0) + n;
+    state.pmDays = pmDaysNorm(m);
+  }
   function pmPaint() {
     var left = pmRunning ? Math.max(0, pmEnd - Date.now()) : (pmLeft || pmLen());
     var sec = Math.ceil(left / 1000);
     $("pm-display").textContent = pad(Math.floor(sec / 60)) + ":" + pad(sec % 60);
     $("pm-phase").textContent = t(pmPhase === "work" ? "pm.phase.work" : "pm.phase.break");
-    $("pm-count").textContent = t("pm.done").replace("{n}", state.pmDone);
+    var today = (state.pmDays && state.pmDays[pmToday()]) || 0;
+    $("pm-count").textContent = (state.pmGoal ? t("pm.today.goal").replace("{n}", today).replace("{g}", state.pmGoal)
+      : t("pm.today").replace("{n}", today)) + " · " + t("pm.done").replace("{n}", state.pmDone);
+    if ($("pm-goal") && document.activeElement !== $("pm-goal")) $("pm-goal").value = state.pmGoal || "";
     $("pm-start").textContent = t(pmRunning ? "st.stop" : "pm.start");
     $("pm-paused").hidden = pmRunning || !pmLeft;
   }
@@ -1792,6 +1829,14 @@
     pmPhase = "work";
     pmPaint();
   });
+  // FOCUS-GOAL: sessions a day, empty or 0 = no goal (synced like the lengths)
+  $("pm-goal").addEventListener("change", function () {
+    state.pmGoal = pmGoalNorm(parseInt($("pm-goal").value, 10) || 0);
+    $("pm-goal").value = state.pmGoal || "";
+    state.smtime = Date.now();
+    saveState();
+    pmPaint();
+  });
   ["pm-work", "pm-break"].forEach(function (id) {
     $(id).addEventListener("change", function () {
       state.pmWork  = Math.min(120, Math.max(1, parseInt($("pm-work").value, 10)  || 25));
@@ -1809,7 +1854,7 @@
   function pmWatchdog() {
     if (!pmRunning) return;
     if (pmAlarmId && alarmsApi.list().every(function (a) { return a.id !== pmAlarmId; })) {
-      if (pmPhase === "work") { state.pmDone++; saveState(); }
+      if (pmPhase === "work") { pmCount(1); saveState(); }
       pmPhase = pmPhase === "work" ? "break" : "work";
       pmRunning = false;
       pmAlarmId = null;
@@ -1853,7 +1898,7 @@
     if (!rt || typeof rt !== "object") return;
     // FOCUS-W: Focus legs the desktop timer saw end
     if (typeof rt.done === "number" && rt.done >= 1 && rt.done < 100) {
-      state.pmDone += Math.floor(rt.done);
+      pmCount(Math.floor(rt.done));
       saveState();
       delete rt.done;
       try { localStorage.setItem(PMRUN_KEY, JSON.stringify(rt)); } catch (e) {}
@@ -1885,7 +1930,7 @@
       return;
     }
     // Leg FIRED while the app was closed — count it, advance phase
-    if (rt.phase === "work") { state.pmDone++; saveState(); }
+    if (rt.phase === "work") { pmCount(1); saveState(); }
     pmPhase = rt.phase === "work" ? "break" : "work";
     pmRunning = false;
     pmAlarmId = null;
@@ -2101,8 +2146,8 @@
     var rbs = (typeof rb.smtime === "number" && isFinite(rb.smtime)) ? rb.smtime : 0;
     var pickLocal;
     if (las !== rbs) pickLocal = las > rbs;
-    else pickLocal = JSON.stringify([la.style || 0, la.pmWork || 25, la.pmBreak || 5, la.sound !== false, la.convOn === true]) <=
-                     JSON.stringify([rb.style || 0, rb.pmWork || 25, rb.pmBreak || 5, rb.sound !== false, rb.convOn === true]);
+    else pickLocal = JSON.stringify([la.style || 0, la.pmWork || 25, la.pmBreak || 5, la.sound !== false, la.convOn === true, pmGoalNorm(la.pmGoal)]) <=
+                     JSON.stringify([rb.style || 0, rb.pmWork || 25, rb.pmBreak || 5, rb.sound !== false, rb.convOn === true, pmGoalNorm(rb.pmGoal)]);
 
     var mA = (la.astro && typeof la.astro.lat === "number" && typeof la.astro.lon === "number") ? la.astro : null;
     var mB = (rb.astro && typeof rb.astro.lat === "number" && typeof rb.astro.lon === "number") ? rb.astro : null;
@@ -2125,7 +2170,7 @@
     if (astro && astroTomb > 0 && astroTomb >= (astro.mtime || 0)) astro = null;
     if (astro) astro = { lat: astro.lat, lon: astro.lon, mtime: (typeof astro.mtime === "number" && isFinite(astro.mtime)) ? astro.mtime : 0 };
 
-    return {
+    var out = {
       ver: 1,
       style:  pickLocal ? Math.min(4, la.style || 0) : Math.min(4, rb.style || 0),
       sound:  pickLocal ? (la.sound !== false) : (rb.sound !== false),
@@ -2139,6 +2184,12 @@
       astro: astro,
       astroTomb: astroTomb
     };
+    // FOCUS-GOAL: written only when there is something, so data without
+    // them keeps its exact bytes (TM-1) and older devices see no change.
+    var days = pmDaysMerge(la.pmDays, rb.pmDays), goal = pmGoalNorm(pickLocal ? la.pmGoal : rb.pmGoal);
+    if (Object.keys(days).length) out.pmDays = days;
+    if (goal) out.pmGoal = goal;
+    return out;
   }
 
   // TM-1: ONE canonical form for getter, storage and merge output
@@ -2157,6 +2208,8 @@
     state.pmWork  = Math.min(120, Math.max(1, (typeof data.pmWork === "number") ? data.pmWork : state.pmWork));
     state.pmBreak = Math.min(60,  Math.max(1, (typeof data.pmBreak === "number") ? data.pmBreak : state.pmBreak));
     state.pmDone  = (typeof data.pmDone === "number") ? data.pmDone : state.pmDone;
+    state.pmDays  = pmDaysNorm(data.pmDays);
+    state.pmGoal  = pmGoalNorm(data.pmGoal);
     state.convOn  = (typeof data.convOn === "boolean") ? data.convOn : state.convOn;
     state.astroTomb = (typeof data.astroTomb === "number" && isFinite(data.astroTomb))
       ? data.astroTomb : state.astroTomb;

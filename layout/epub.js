@@ -135,7 +135,7 @@
       seen[st.id] = 1;
       if (st.ext && st.ext.hs === "toc") return;
       var frames = doc.items.filter(function (it) { return it.t === "text" && it.story === st.id && idx[it.pg] !== undefined && L.frames[it.id]; })
-        .sort(function (a, b) { return a.seq - b.seq || M.cmpStr(a.id, b.id); });
+        .sort(M.chainCmp(doc));
       var info = {};
       frames.forEach(function (fr) {
         var pg = idx[fr.pg];
