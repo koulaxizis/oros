@@ -2778,6 +2778,7 @@
       tickSafe("davBgTick", davBgTickThrottled);         // CalDAV W6: background pass for closed apps (15 min)
       tickSafe("bankBgTick", bankBgTickThrottled);       // BK-AT: Budget's banks at the set times (60s throttle)
       tickSafe("shopBgTick", shopBgTickThrottled);       // SHOP-BG: Shop reads the shops every 15 min (60s throttle)
+      tickSafe("stockBgTick", stockBgTickThrottled);     // ST-SYNC: Stock follows the shop's quantities hourly (60s throttle)
       tickSafe("notifTick", notifTickThrottled);         // Wave 1A: notification sweep (60s throttle)
       tickSafe("syncPendingTick", syncPendingTickThrottled); // SY-D3: "changes waiting for a merge" notice (60s throttle)
       tickSafe("wxBriefTick", wxBriefTickThrottled);     // Weather unification: daily morning briefing (60s throttle)
@@ -16749,7 +16750,7 @@
     if (app && app.type === "internal" && !appLockOk(app.id)) { appLockAsk(app, function () { openApp(app, at); }); return; }   // APPLOCK-1
     if (typeof scrWins !== "undefined" && scrElsewhere(app)) return;   // SS1: it lives on the other screen
     if (app && app.id === "assistant" && aiHelper() === "claude") { claudeInstead(""); return; }   // HELPER-1 (desktop, Dock, links)
-    if (app && app.type === "internal") { davBgStop(app.id); bankBgStop(app.id); shopBgStop(app.id); }   // 10e/10f: the background frame of this app goes first
+    if (app && app.type === "internal") { davBgStop(app.id); bankBgStop(app.id); shopBgStop(app.id); stockBgStop(app.id); }   // 10e/10f: the background frame of this app goes first
     var pickMode = mt.pickSide;
     var pick = pickMode && document.getElementById("app-menu").classList.contains("open");
     mt.pickSide = false;
@@ -17102,7 +17103,7 @@
     if (id === "budget" && bankBg) bankBgEnd(null);
   }
 
-  // ---------- 10g. Shop reads the shops in the background (SHOP-BG) ----------
+  // ---------- 10s. Shop reads the shops in the background (SHOP-BG) ----------
   // GL-SYNC2 W1 (Chris 2026-12-14 «Όλες, Π1–Π7»): Shop read the shops
   // only while its window was on screen, so with the app closed nothing
   // came in for weeks. Now, with Shop closed, the shell opens it in a
@@ -17187,6 +17188,88 @@
   });
   function shopBgStop(id) {
     if (id === "shop" && shopBg) shopBgEnd(null);
+  }
+
+  // ---------- 10t. Stock follows the shop's quantities (ST-SYNC) ----------
+  // GL-SYNC2 W2 (shared inbox glarolykoi-20261214-stock1, Chris «Ναι,
+  // στείλε αίτημα» and «Όλες, Π1–Π7»): with Stock closed, at most once
+  // an hour per device while orOS is open, the shell opens Stock in a
+  // hidden frame (?stockbg=1): the shop's paid orders become sales
+  // (ST-AUTO), then the quantities of the products Stock holds from the
+  // shop are read and the shop's taken where they differ
+  // (stock/shop.js sync, links/woo.js syncPlan). With sync connected it
+  // waits for a finished sync round in the last 5 minutes, so it never
+  // counts against a device that has not yet received another device's
+  // movements. The site always wins (Chris 14/12): a sale made only in
+  // orOS goes to the site first («Send to shop»).
+  //   oros-stock-bg  { at, took, err } (device-local)
+  var STOCKBG_EVERY = 3600000, STOCKBG_LIMIT = 180000, STOCKBG_FRESH = 5 * 60000;
+  var stockBg = null, stockBgLastTick = 0, stockSyncDoneAt = 0, stockSyncHooked = false;
+  function stockBgTickThrottled() {
+    var now = Date.now();
+    if (now - stockBgLastTick < 60000) return;
+    stockBgLastTick = now;
+    stockBgTick();
+  }
+  // pure: may this device start a hidden run now? d = oros-stock-data,
+  // n = connected shops, mine = oros-stock-bg, sync = { on, at } (a
+  // connected sync and when its last round finished here)
+  function stockBgDue(d, n, mine, sync, now) {
+    if (!n || !d || !Array.isArray(d.items) || !d.items.length) return false;
+    if (mine && typeof mine.at === "number" && mine.at <= now && now - mine.at < STOCKBG_EVERY) return false;
+    if (sync && sync.on && !(now - (sync.at || 0) < STOCKBG_FRESH)) return false;
+    return true;
+  }
+  function stockBgTick() {
+    var S = window.orosSync;
+    if (!stockSyncHooked && S && typeof S.onAutoSync === "function") {
+      stockSyncHooked = true;
+      S.onAutoSync(function (kind) { if (kind === "done") stockSyncDoneAt = Date.now(); });
+    }
+    if (stockBg || shopBg || SOLO || navigator.onLine === false) return;
+    if (appLive("stock")) return;
+    var app = davBgApp("stock");
+    if (!app) return;
+    var on = false;
+    try { on = !!(S && S.isConnected()); } catch (e) { on = false; }
+    var now = Date.now(), mine = bankBgJson("oros-stock-bg") || {};
+    if (!stockBgDue(bankBgJson("oros-stock-data"), shopBgAccts().length, mine, { on: on, at: stockSyncDoneAt }, now)) return;
+    mine.at = now;
+    try { localStorage.setItem("oros-stock-bg", JSON.stringify(mine)); } catch (e) { return; }
+    var f = bgFrame("stockbg");
+    stockBg = { el: f };
+    stockBg.timer = setTimeout(function () { stockBgEnd(null); }, STOCKBG_LIMIT);
+    document.body.appendChild(f);
+    frameGo(f, bgUrl(app, "stockbg=1"));
+  }
+  function stockBgEnd(r) {
+    if (!stockBg) return;
+    var b = stockBg;
+    stockBg = null;
+    clearTimeout(b.timer);
+    if (r) {
+      var mine = bankBgJson("oros-stock-bg") || {};
+      mine.took = r.took; mine.err = r.err;
+      try { localStorage.setItem("oros-stock-bg", JSON.stringify(mine)); } catch (e) {}
+      var N = window.orosNotifs, title = window.t("app.stock");
+      if (title === "app.stock") title = "Stock";
+      if (N && typeof N.emit === "function") {
+        if (r.err === "auth" || r.err === "notfound") N.emit({ ns: "stock", key: "stocksync:err:" + sysYmd() + ":" + r.err, type: "reminder", title: title,
+          body: window.t("shopbg.err." + r.err), deepLink: "system:open:stock" });
+      }
+    }
+    // Two seconds for Stock's last save to reach sync.js.
+    setTimeout(function () { mtDrop(b.el); }, r ? 2000 : 0);
+  }
+  window.addEventListener("message", function (ev) {
+    var d = ev.data;
+    if (!stockBg || !d || d.oros !== "stock-bg-done" || ev.origin !== location.origin) return;
+    if (ev.source !== stockBg.el.contentWindow || d.app !== "stock") return;
+    function n(v) { return typeof v === "number" && v >= 0 ? Math.min(Math.floor(v), 100000) : 0; }
+    stockBgEnd({ took: n(d.took), err: typeof d.err === "string" && /^[a-z_]{1,24}$/.test(d.err) ? d.err : "" });
+  });
+  function stockBgStop(id) {
+    if (id === "stock" && stockBg) stockBgEnd(null);
   }
 
   // ---------- 10d. Back key (BK-1) ----------

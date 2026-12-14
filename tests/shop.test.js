@@ -157,7 +157,7 @@ test("search finds products, partners and resellers; Today shows sales, stock an
 
 // ---------- SHOP-BG (GL-SYNC2 W1, 2026-12-14) ----------
 // Shop read the shops only while its window was on screen; the shell
-// now runs it in a hidden frame (shell.js 10g) and the app reads every
+// now runs it in a hidden frame (shell.js 10s) and the app reads every
 // shop due there (shop/app.js bgRun).
 {
   const fs = require("fs");

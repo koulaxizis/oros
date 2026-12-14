@@ -8,7 +8,7 @@
 // read is kept (synced, encrypted) so the app opens offline too.
 // SHOP-BG (GL-SYNC2 W1, 2026-12-14): with the app closed the shell
 // runs it in a hidden frame (?shopbg=1) every 15 minutes while orOS
-// is open (shell.js 10g); it reads every shop due, posts
+// is open (shell.js 10s); it reads every shop due, posts
 // {oros:"shop-bg-done"} and is dropped. A last read older than a day
 // shows a note with the reason.
 // Rules (shop/core.js header): aggregates only, no customer data.
