@@ -953,6 +953,185 @@
     f.steps.forEach(function (s) { if (s.cur && !s.done) o.now = s.name; });
     return o;
   }
+  // KB-PORTAL (Γλαρόλυκοι inbox gl-20261214-kbpub-portal-gate, Chris
+  // 2026-12-14 «στείλε οδηγία στο orOS να σου δώσει τις δυνατότητες που
+  // χρειάζεσαι»): what the Author Portal of each shop gets from the
+  // boards (crm/rs.js OrosCrmProd.plan, the same list CRM sends), so
+  // Claude sees it, and it goes without CRM open. env = { kanban, crm,
+  // publish, shops: [{ id, name, site }] (orosLinks.list("woo")), today }.
+  var PORTAL_WHY = {
+    off: "the card is not ticked for the Author Portal (kanban_change_card portal true)",
+    nostep: "the card stands before the board's first step column",
+    noben: "no creator: link a CRM partner with a Revenue Splitter name to the card, or make that partner an author of the Publishing title linked to the card",
+    done: "the card is at a finish step: the creator's bar hides until the card reaches the next part's first step",
+    badid: "the card's or the board's id cannot go to the shop",
+    notitle: "the card has no text",
+    old: "released more than 30 days ago",
+    max: "more than 500 works: the shop takes the first 500"
+  };
+  // the shops at least one CRM partner is linked to (no shop = the first), as CRM's rsShops
+  function portalShops(crm, shops) {
+    var list = Array.isArray(shops) ? shops.filter(function (x) { return isObj(x) && typeof x.id === "string"; }) : [];
+    var first = list[0] ? list[0].id : "", ids = {}, c = isObj(crm) ? crm : {}, tombs = isObj(c.tombs) ? c.tombs : {};
+    var cust = {};
+    (Array.isArray(c.cust) ? c.cust : []).forEach(function (x) { if (isObj(x) && typeof x.id === "string" && !tombs[x.id]) cust[x.id] = 1; });
+    (Array.isArray(c.rsl) ? c.rsl : []).forEach(function (r) { if (isObj(r) && Array.isArray(r.n) && r.n.length && cust[r.id]) ids[r.a || first] = 1; });
+    return list.filter(function (a) { return ids[a.id]; });
+  }
+  // [{ shop, x: plan }] for every shop the portal goes to
+  function portalPlans(P, env) {
+    var e = isObj(env) ? env : {}, crm = isObj(e.crm) ? e.crm : {}, cs = isObj(crm.cset) ? crm.cset : {};
+    var all = Array.isArray(e.shops) ? e.shops : [], first = all[0] && typeof all[0].id === "string" ? all[0].id : "";
+    return portalShops(crm, all).map(function (shop) {
+      return { shop: shop, x: P.plan({ kanban: e.kanban, crm: crm, publish: e.publish, board: cs.pb || "", map: cs.pm || null, chosen: Array.isArray(cs.pc) ? cs.pc : [],
+                                       shopId: shop.id, firstShopId: first, today: e.today }) };
+    });
+  }
+  function portalWhy(w) { return { why: w, about: PORTAL_WHY[w] || w }; }
+  // What the portal shows for one card: { shown, step, at: "i/n", creators } or { shown: false, why, about }
+  function portalCard(P, env, cardId, ticked) {
+    if (!P) return null;
+    var e = isObj(env) ? env : {};
+    if (!P.stepBoards(e.kanban).length) return { shown: false, why: "nosteps", about: "no board has Author Portal step columns yet (kanban_add_columns portal_columns)" };
+    var plans = portalPlans(P, e);
+    if (!plans.length) return { shown: false, why: "noshop", about: "no shop has a CRM partner linked to a Revenue Splitter creator on this device, so nothing goes to an Author Portal" };
+    var x = plans[0].x, at = isObj(x.at) ? x.at[cardId] : null, left = null;
+    (x.left || []).forEach(function (l) { if (!left && l && l.card === cardId) left = l; });
+    if (!at && !left) return Object.assign({ shown: false }, portalWhy(ticked ? "nostep" : "off"));
+    var o = left ? Object.assign({ shown: false }, portalWhy(left.why)) : { shown: true };
+    if (at) {
+      o.step = at.step;
+      o.at = at.i + "/" + at.n;
+      if (Array.isArray(at.who) && at.who.length) o.creators = at.who.slice(0, 10);
+    }
+    o.shop = String(plans[0].shop.name || plans[0].shop.site || "");
+    return o;
+  }
+  // portal_push's dry run: per shop what goes and what stays out
+  function portalReport(P, env, sent) {
+    var flows = {}, out = [];
+    portalPlans(P, env).forEach(function (pl) {
+      var x = pl.x, body = x.body, names = {};
+      (body.flows || []).forEach(function (f) { (f.steps || []).forEach(function (st) { names[f.id + "/" + st.id] = st.name; }); flows[f.id] = 1; });
+      out.push({
+        shop: String(pl.shop.name || pl.shop.site || pl.shop.id),
+        version: body.v,
+        works: (body.works || []).map(function (w) {
+          var o = { title: w.title, creator: w.ben };
+          if (w.step) o.step = names[w.flow + "/" + w.step] || w.step;
+          if (w.phase) o.phase = w.phase;
+          if (w.release) o.release = w.release;
+          return o;
+        }),
+        left: (x.left || []).map(function (l) { return Object.assign({ title: l.t || "" }, portalWhy(l.why)); }),
+        same_as_sent: !!(isObj(sent) && sent[pl.shop.id] === P.sentKey(body))
+      });
+    });
+    return out;
+  }
+
+  // one shop through orosLinks L: → { saved, skipped, n } | throws { code };
+  // the last-sent record is CRM's (oros-crm-prod-sent), so CRM sends it again only when it changes
+  var PD_SENT_KEY = "oros-crm-prod-sent";
+  function pdSent() { try { var j = JSON.parse(localStorage.getItem(PD_SENT_KEY) || "{}"); return isObj(j) ? j : {}; } catch (e) { return {}; } }
+  function portalSend(P, L, shop, x) {
+    var sent = P.sentKey(x.body);
+    var fail = function (code) { var er = new Error(code); er.code = code; return er; };
+    if (!L || typeof L.call !== "function") return Promise.reject(fail("other"));
+    return Promise.resolve(L.call(shop.id, [P.req(x.body)])).then(function (res) {
+      var r = res && res[0], code = L.statusCode(r);
+      if (code && x.body.v === 2 && r && r.status === 400) throw fail("old2");
+      if (code) throw fail(code === "notfound" ? "old" : code);
+      var got = P.parseSaved(r.data);
+      if (!got) throw fail("old");
+      var all = pdSent();
+      all[shop.id] = sent;
+      try { localStorage.setItem(PD_SENT_KEY, JSON.stringify(all)); } catch (e) {}
+      return { saved: got.saved, skipped: got.skipped, n: x.body.works.length };
+    });
+  }
+  function portalKey(L, shop) {
+    if (!L || typeof L.hasRsKey !== "function") return Promise.resolve(false);
+    return Promise.resolve(L.hasRsKey(shop.id)).catch(function () { return false; });
+  }
+  var PD_ERR = { old: "the shop's Revenue Splitter is too old for the Author Portal production list (it needs 1.18.0)",
+                 old2: "the shop's Revenue Splitter is too old for the step flows (it needs 1.21.0)",
+                 auth: "the shop refused the contracts key", offline: "the shop could not be reached (offline?)", other: "the shop answered with an error" };
+  // portal_push for the gate and the Assistant: env (portalEnv), L =
+  // orosLinks → the answer's data { dry_run, shops: [...] }
+  function portalPush(P, env, L, dry) {
+    var plans = portalPlans(P, env), rep = portalReport(P, env, pdSent());
+    return plans.reduce(function (q, pl, i) {
+      return q.then(function () {
+        return portalKey(L, pl.shop).then(function (k) {
+          var o = rep[i];
+          if (!k) { o.status = "nokey"; o.about = "this device has no contracts key for the shop (CRM › Settings › Author Portal), so nothing goes from here"; return; }
+          if (dry) { o.status = o.same_as_sent ? "already sent" : "would send"; return; }
+          return portalSend(P, L, pl.shop, pl.x).then(function (r) {
+            o.status = "sent"; o.saved = r.saved;
+            if (r.skipped.length) o.skipped = r.skipped.slice(0, 50);
+          }, function (e) { o.status = "failed"; o.about = PD_ERR[(e && e.code) || "other"] || PD_ERR.other; });
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      return { dry_run: !!dry, shops: rep,
+               note: dry ? "Nothing was sent. Each work is a card shown to its creator, with its step; left are the ticked cards that do not go and why." : "The list replaces what each shop had; the creators see it in their Author Portal." };
+    });
+  }
+  // the reason nothing can go (no step boards and no CRM board, or no shop), or ""
+  function portalNone(P, env) {
+    var e = isObj(env) ? env : {}, cs = isObj(e.crm) && isObj(e.crm.cset) ? e.crm.cset : {};
+    if (!P.stepBoards(e.kanban).length && !cs.pb) return "No Kanban board has Author Portal step columns (kanban_add_columns portal_columns) and CRM has no production board: nothing goes to an Author Portal.";
+    if (!portalPlans(P, e).length) return "No shop has a CRM partner linked to a Revenue Splitter creator on this device (CRM › a partner › Revenue Splitter), so there is no Author Portal to send to.";
+    return "";
+  }
+  // KB-LINK2 (gl-20261214-kbpub-linking item 3, -portal-gate item 3):
+  // publish_link_kanban links a Publishing title to a Kanban card by hand
+  // (t.kb { b, c }; unlink = { x: 1 }, never linked again by name).
+  // C = OrosPublishCore, K = OrosPublishKb. → { ok, data, undo, out } | { ok: false, err }
+  function pubLink(C, K, raw, kanban, args, now) {
+    if (!isObj(args)) return { ok: false, err: "The arguments must be an object." };
+    if (!isObj(raw) || !Array.isArray(raw.titles)) return { ok: false, err: "Publishing has no data on this device (it was not opened here yet). Nothing was changed." };
+    var d = C.normalize(raw), want = String(args.title == null ? "" : args.title).trim();
+    if (!want) return { ok: false, err: "title is missing: give the title's id or its name." };
+    var live = d.titles.filter(function (t) { return isObj(t) && !(d.tombs && d.tombs[t.id] >= t.m); });
+    var hits = live.filter(function (t) { return t.id === want; });
+    if (!hits.length) hits = live.filter(function (t) { return K.fold(t.t) === K.fold(want); });
+    if (hits.length > 1) return { ok: false, err: hits.length + " titles are called " + JSON.stringify(want) + " (ids " + hits.slice(0, 5).map(function (t) { return t.id; }).join(", ") + "): give the id." };
+    if (!hits.length) return { ok: false, err: "No Publishing title " + JSON.stringify(want) + " (publish_titles lists them)." };
+    var tt = hits[0], prev = isObj(tt.kb) ? JSON.parse(JSON.stringify(tt.kb)) : null, kb;
+    if (args.unlink === true) {
+      if (args.card !== undefined) return { ok: false, err: "Give card or unlink, not both." };
+      kb = { x: 1 };
+    } else {
+      if (args.unlink !== undefined && args.unlink !== false) return { ok: false, err: "unlink must be true or false." };
+      var pk = K.pick(kanban, args.card, args.board);
+      if (pk.err) return { ok: false, err: pk.err + " Nothing was changed." };
+      var other = live.filter(function (t) { return t.id !== tt.id && isObj(t.kb) && t.kb.b === pk.b && t.kb.c === pk.c; })[0];
+      if (other) return { ok: false, err: "The card " + JSON.stringify(pk.card) + " is linked to the title " + JSON.stringify(other.t) + " already (one card, one title): unlink that one first. Nothing was changed." };
+      kb = { b: pk.b, c: pk.c };
+    }
+    var outOf = function (data) {
+      var t1 = C.find(data, "titles", tt.id), o = { title: String(t1.t || ""), id: t1.id };
+      if (!isObj(t1.kb) || t1.kb.x === 1) { o.unlinked = true; o.note = "The title's steps are its release plan again; it is not linked again by its name."; return o; }
+      var f = K.flow(kanban, t1.kb);
+      if (f) o.kanban = { board: String(f.board.name || ""), card: String(f.card.text || "").slice(0, 200), column: f.col, steps: f.steps.map(function (st) { return { name: st.name, done: st.done }; }) };
+      return o;
+    };
+    if (JSON.stringify(prev) === JSON.stringify(kb)) return { ok: true, data: null, out: Object.assign(outOf(d), { unchanged: true }) };
+    var next = C.put(d, "titles", Object.assign({}, tt, { kb: kb }), now), t2 = C.find(next, "titles", tt.id);
+    return { ok: true, data: next, undo: { app: "publish", t: tt.id, m: t2.m, prev: prev }, out: outOf(next) };
+  }
+  // → { ok, data, n, kept } | { ok: false }: back while the title is as the link left it
+  function pubLinkUndo(C, raw, u, now) {
+    if (!isObj(u) || u.app !== "publish" || typeof u.t !== "string" || !isObj(raw)) return { ok: false };
+    var d = C.normalize(raw), t = C.find(d, "titles", u.t);
+    if (!t) return { ok: true, data: d, n: 0, kept: 0 };
+    if (t.m !== u.m) return { ok: true, data: d, n: 0, kept: 1 };
+    var back = Object.assign({}, t);
+    if (isObj(u.prev)) back.kb = u.prev; else delete back.kb;
+    return { ok: true, data: C.put(d, "titles", back, now), n: 1, kept: 0 };
+  }
   function publishTitles(raw, args, kbx) {
     if (!isObj(args)) return { ok: false, err: "The arguments must be an object." };
     // PUB-NODATA: no Publishing store on this device is not "no titles"; an empty answer led to a duplicate create
@@ -2225,7 +2404,8 @@
   }
   function kbSnap(card, col, at) {
     return { col: col.id, at: at, t: card.text || "", n: card.notes || "", d: card.due || null,
-             l: Array.isArray(card.labels) ? card.labels.slice() : [], g: kbPlan(card), e: kbLinkVal(card) };
+             l: Array.isArray(card.labels) ? card.labels.slice() : [], g: kbPlan(card), e: kbLinkVal(card),
+             r: card.ap === 1 || card.ap === 0 ? card.ap : null };   // KB-PORTAL: the Author Portal tick
   }
   // KB-LINK: key and links, group e (model.js linksOf, kept here for older models)
   function kbLinkVal(c) {
@@ -2608,6 +2788,14 @@
         var old = Array.isArray(c0.labels) ? c0.labels : [];
         if (JSON.stringify(v.ids) !== JSON.stringify(old)) { c0.labels = v.ids; groups.push("l"); }
       }
+      // KB-PORTAL (Γλαρόλυκοι inbox gl-20261214-kbpub-portal-gate, Chris 2026-12-14):
+      // portal = the card dialog's «Shown in the creator's Author Portal» (card.ap 1/0, group r)
+      if (args.portal !== undefined) {
+        if (typeof args.portal !== "boolean") return { ok: false, err: "portal must be true or false." };
+        if (typeof M.colAp !== "function") return { ok: false, err: "This orOS is too old for the Author Portal tick; update orOS on the device." };
+        var apv = args.portal ? 1 : 0;
+        if (c0.ap !== apv) { c0.ap = apv; groups.push("r"); }
+      }
       // Subtasks (KB-SUB): add new ones at the end, tick, untick or reword them by id
       // or exact text; KB-SUBDEL (Chris 2026-11-20): remove them by id or exact
       // text (a deletion: the device asks the owner first, kanbanChange). Undo
@@ -2725,6 +2913,7 @@
         if (e.g.indexOf("l") >= 0) { card.labels = s.l.slice(); groups.push("l"); }
         if (e.g.indexOf("g") >= 0 && isObj(s.g)) { kbSetPlan(card, s.g); groups.push("g"); }
         if (e.g.indexOf("e") >= 0) { kbSetLinks(card, isObj(s.e) ? s.e : {}); groups.push("e"); }
+        if (e.g.indexOf("r") >= 0) { if (s.r === 1 || s.r === 0) card.ap = s.r; else delete card.ap; groups.push("r"); }   // KB-PORTAL
         if (e.g.indexOf("p") >= 0) {                        // KB-KEY: an upsert that also moved the card
           var home0 = kbCols(b).filter(function (c) { return c.id === s.col; })[0];
           if (home0 && home0 !== at.col) {
@@ -3014,9 +3203,10 @@
   // Apps whose items Claude may change, and the tools for them.
   // INV-EXT: gate tools for apps that are also in ACT (their other
   // changes go through the Assistant's tools).
-  var OWN_WRITES = { invoices: ["invoices_record", "invoices_payment", "invoices_received"], stock: ["stock_count", "stock_shop_sync"] };   // ST-GATE: stock
+  var OWN_WRITES = { invoices: ["invoices_record", "invoices_payment", "invoices_received"], stock: ["stock_count", "stock_shop_sync"],   // ST-GATE: stock
+                    publish: ["publish_link_kanban"] };   // KB-LINK2
   var WRITES = { budget: ["budget_add", "budget_change", "budget_delete", "budget_areas", "budget_categories", "budget_transfer", "budget_balances", "budget_refresh", "budget_rules", "budget_month"],
-                 kanban: ["kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board"] };
+                 kanban: ["kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board", "portal_push"] };   // KB-PORTAL: portal_push
   // GATE-ACT (2026-11-08): the apps Claude may change with the
   // Assistant's own tools, run in a hidden Assistant frame
   // (assistant.js GATE). = the Assistant's create / change apps, less
@@ -3046,6 +3236,7 @@
                 "invoices_payment",   // INV-PAY
                 "invoices_received",  // LINK-5
                 "stock_count", "stock_shop_sync",   // ST-GATE: the shop is read when orOS opens
+                "publish_link_kanban",   // KB-LINK2
                 "local_folders_request",   // LOCAL-GONE: kept so a queued one is answered (localAsk says it is gone)
                 "claude_folders_request",   // CF-ASK: the same for a folder of the orOS disk
                 // 5.96.00: by refs from the copy's index (kept on the device); never action delete
@@ -3198,21 +3389,21 @@
           undone: "undone", undo: "To undo one: orOS › Settings › Claude (orOS Gate) › Claude's changes.", items: "{n} items",
           tools: { budget_add: "added Budget entries", budget_change: "changed a Budget entry", budget_delete: "deleted Budget entries", budget_areas: "changed Budget's areas", budget_categories: "changed Budget's categories", budget_rules: "changed Budget's import rules", budget_month: "closed or reopened a month in Budget", budget_transfer: "turned a Budget entry into a transfer", budget_balances: "matched Budget's account balances",
                    kanban_add_cards: "added Kanban cards", kanban_move_cards: "moved Kanban cards", kanban_change_card: "changed a Kanban card",
-                   kanban_add_columns: "added, renamed or set up Kanban columns", kanban_add_board: "made a Kanban board", invoices_record: "recorded invoices issued elsewhere", invoices_payment: "recorded payments on invoices", invoices_received: "recorded invoices received from suppliers", stock_count: "added or counted products in Stock", stock_shop_sync: "brought the shop's products and quantities into Stock",
+                   kanban_add_columns: "added, renamed or set up Kanban columns", kanban_add_board: "made a Kanban board", invoices_record: "recorded invoices issued elsewhere", invoices_payment: "recorded payments on invoices", invoices_received: "recorded invoices received from suppliers", stock_count: "added or counted products in Stock", stock_shop_sync: "brought the shop's products and quantities into Stock", publish_link_kanban: "linked a Publishing title to a Kanban card",
                    create_items: "added items in {app}", change_item: "changed items in {app}", link_contact: "linked contacts in {app}",
                    link_items: "linked items in {app}", undo_change: "undid changes in {app}", edit_in_app: "changed documents in {app}", files_write: "wrote files", files_move: "moved files", files_delete: "deleted files" } },
     el: { subject: "orOS: οι αλλαγές του Claude στις {day}", intro: "Ο Claude έκανε σήμερα αυτές τις αλλαγές στο orOS σου ({n}):",
           undone: "αναιρέθηκε", undo: "Για αναίρεση: orOS › Ρυθμίσεις › Claude (orOS Gate) › Αλλαγές του Claude.", items: "{n} στοιχεία",
           tools: { budget_add: "πρόσθεσε εγγραφές στο Budget", budget_change: "άλλαξε μια εγγραφή του Budget", budget_delete: "έσβησε εγγραφές του Budget", budget_areas: "άλλαξε τους τομείς του Budget", budget_categories: "άλλαξε τις κατηγορίες του Budget", budget_rules: "άλλαξε τους κανόνες εισαγωγής του Budget", budget_month: "έκλεισε ή άνοιξε ξανά έναν μήνα στο Budget", budget_transfer: "έκανε μια εγγραφή του Budget μεταφορά", budget_balances: "συμφώνησε τα υπόλοιπα λογαριασμών του Budget",
                    kanban_add_cards: "πρόσθεσε κάρτες στο Kanban", kanban_move_cards: "μετακίνησε κάρτες στο Kanban", kanban_change_card: "άλλαξε μια κάρτα του Kanban",
-                   kanban_add_columns: "πρόσθεσε, μετονόμασε ή ρύθμισε στήλες στο Kanban", kanban_add_board: "έφτιαξε πίνακα στο Kanban", invoices_record: "κατέγραψε παραστατικά που εκδόθηκαν αλλού", invoices_payment: "κατέγραψε πληρωμές τιμολογίων", invoices_received: "κατέγραψε τιμολόγια αγορών", stock_count: "πρόσθεσε ή μέτρησε προϊόντα στο Απόθεμα", stock_shop_sync: "έφερε τα προϊόντα και τις ποσότητες του καταστήματος στο Απόθεμα",
+                   kanban_add_columns: "πρόσθεσε, μετονόμασε ή ρύθμισε στήλες στο Kanban", kanban_add_board: "έφτιαξε πίνακα στο Kanban", invoices_record: "κατέγραψε παραστατικά που εκδόθηκαν αλλού", invoices_payment: "κατέγραψε πληρωμές τιμολογίων", invoices_received: "κατέγραψε τιμολόγια αγορών", stock_count: "πρόσθεσε ή μέτρησε προϊόντα στο Απόθεμα", stock_shop_sync: "έφερε τα προϊόντα και τις ποσότητες του καταστήματος στο Απόθεμα", publish_link_kanban: "συνέδεσε έναν τίτλο του Publishing με κάρτα του Kanban",
                    create_items: "πρόσθεσε εγγραφές ({app})", change_item: "άλλαξε εγγραφές ({app})", link_contact: "συνέδεσε επαφές ({app})",
                    link_items: "συνέδεσε εγγραφές ({app})", undo_change: "αναίρεσε αλλαγές ({app})", edit_in_app: "άλλαξε έγγραφα ({app})", files_write: "έγραψε αρχεία", files_move: "μετακίνησε αρχεία", files_delete: "έσβησε αρχεία" } },
     de: { subject: "orOS: Claudes Änderungen am {day}", intro: "Claude hat heute Folgendes in deinem orOS geändert ({n}):",
           undone: "rückgängig gemacht", undo: "Rückgängig machen: orOS › Einstellungen › Claude (orOS Gate) › Claudes Änderungen.", items: "{n} Einträge",
           tools: { budget_add: "Budget-Einträge hinzugefügt", budget_change: "einen Budget-Eintrag geändert", budget_delete: "Budget-Einträge gelöscht", budget_areas: "die Bereiche im Budget geändert", budget_categories: "die Kategorien im Budget geändert", budget_rules: "die Importregeln im Budget geändert", budget_month: "einen Monat im Budget abgeschlossen oder wieder geöffnet", budget_transfer: "einen Budget-Eintrag in eine Umbuchung verwandelt", budget_balances: "die Kontostände im Budget abgeglichen",
                    kanban_add_cards: "Kanban-Karten hinzugefügt", kanban_move_cards: "Kanban-Karten verschoben", kanban_change_card: "eine Kanban-Karte geändert",
-                   kanban_add_columns: "Kanban-Spalten hinzugefügt, umbenannt oder eingestellt", kanban_add_board: "ein Kanban-Board angelegt", invoices_record: "anderswo ausgestellte Rechnungen erfasst", invoices_payment: "Zahlungen zu Rechnungen erfasst", invoices_received: "Eingangsrechnungen erfasst", stock_count: "Produkte im Lager hinzugefügt oder gezählt", stock_shop_sync: "Produkte und Mengen des Shops ins Lager übernommen",
+                   kanban_add_columns: "Kanban-Spalten hinzugefügt, umbenannt oder eingestellt", kanban_add_board: "ein Kanban-Board angelegt", invoices_record: "anderswo ausgestellte Rechnungen erfasst", invoices_payment: "Zahlungen zu Rechnungen erfasst", invoices_received: "Eingangsrechnungen erfasst", stock_count: "Produkte im Lager hinzugefügt oder gezählt", stock_shop_sync: "Produkte und Mengen des Shops ins Lager übernommen", publish_link_kanban: "einen Publishing-Titel mit einer Kanban-Karte verbunden",
                    create_items: "Einträge hinzugefügt ({app})", change_item: "Einträge geändert ({app})", link_contact: "Kontakte verknüpft ({app})",
                    link_items: "Einträge verknüpft ({app})", undo_change: "Änderungen rückgängig gemacht ({app})", edit_in_app: "Dokumente geändert ({app})", files_write: "Dateien geschrieben", files_move: "Dateien verschoben", files_delete: "Dateien gelöscht" } }
   };
@@ -3441,7 +3632,7 @@
     return out;
   }
   var core = { mailAttArgs: mailAttArgs, mailAttPick: mailAttPick, mailAttBlocked: mailAttBlocked, mailAttFile: mailAttFile, mailArgs: mailArgs, mailMask: mailMask, mailPlainRx: mailPlainRx, mailRef: mailRef, mailRefParse: mailRefParse, mailPick: mailPick, mailRows: mailRows, mailSummary: mailSummary, mailItem: mailItem, MAIL_NOTE: MAIL_NOTE,
-              screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesBills: invoicesBills, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, stockCount: stockCount, stockShopPlan: stockShopPlan, stockBrand: stockBrand, stockApply: stockApply, stockUndo: stockUndo, stockAfter: stockAfter, publishTitles: publishTitles,
+              screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesBills: invoicesBills, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, stockCount: stockCount, stockShopPlan: stockShopPlan, stockBrand: stockBrand, stockApply: stockApply, stockUndo: stockUndo, stockAfter: stockAfter, publishTitles: publishTitles, pubLink: pubLink, pubLinkUndo: pubLinkUndo, portalShops: portalShops, portalPlans: portalPlans, portalCard: portalCard, portalReport: portalReport, portalPush: portalPush, portalNone: portalNone, portalSend: portalSend, PORTAL_WHY: PORTAL_WHY,
                relayOf: relayOf, RELAY: RELAY, isLate: isLate, budgetWrite: budgetWrite, budgetUndo: budgetUndo, canWrite: canWrite,
                kanbanWrite: kanbanWrite, kanbanUndo: kanbanUndo, lvFrom: lvFrom, joinHash: joinHash, chgMerge: chgMerge, seatMerge: seatMerge, seatClean: seatClean,
                stableArgs: stableArgs, digMerge: digMerge, digClean: digClean, digDue: digDue, digText: digText, ymd: ymd,
@@ -4933,6 +5124,8 @@
     if (name === "invoices_received") return invoicesBillsChange(args, p, names, okIds, opt.at);   // LINK-5
     if (name === "stock_count") return stockCountChange(args, p, names, opt.at);         // ST-GATE
     if (name === "stock_shop_sync") return stockShopChange(args, p, names);              // ST-GATE
+    if (name === "portal_push") return portalPushRun(args, p, names, okIds);            // KB-PORTAL
+    if (name === "publish_link_kanban") return pubLinkChange(args, p, names, okIds, opt.at);   // KB-LINK2
     if (name === "local_folders_request") return localAsk(args, p);   // TRAY-2
     if (name === "claude_folders_request") return claudeAsk(args, p);   // CF-ASK
     return Promise.resolve({ ok: false, c: "Unknown tool." });
@@ -5602,6 +5795,85 @@
     }
     return pubKbP;
   }
+  // KB-LINK2: Publishing's core (publish/core.js), loaded on first use
+  var pubCoreP = null;
+  function publishCore() {
+    if (root.OrosPublishCore) return Promise.resolve(root.OrosPublishCore);
+    if (!pubCoreP) pubCoreP = loadScript("publish/core.js").then(function () { return root.OrosPublishCore || null; }, function () { pubCoreP = null; return null; });
+    return pubCoreP;
+  }
+  // KB-PORTAL: the Author Portal from this device (CRM's pushProd, crm/crm.js):
+  // the same list, the same last-sent record (oros-crm-prod-sent), the
+  // shop's contracts key sealed in orosLinks. → env for portalPlans
+  var PD_WAIT = 4000, pdTimer = 0;
+  function portalEnv(kanban) {
+    var L = root.orosLinks, shops = [];
+    try { shops = L && typeof L.list === "function" ? L.list("woo") || [] : []; } catch (e) { shops = []; }
+    return { kanban: kanban || readStore("oros-kanban-data"), crm: readStore("oros-crm-data"), publish: readStore("oros-publish-data"), shops: shops, today: localDay() };
+  }
+  // after a Kanban change or a Publishing link through the gate: like CRM's
+  // prodChanged, only with step boards (or CRM's chosen board), a
+  // contracts key, and a list other than the one this device sent last
+  function portalAuto() {
+    clearTimeout(pdTimer);
+    pdTimer = setTimeout(function () {
+      publishKb().then(function () {
+        var P = root.OrosCrmProd;
+        if (!P || !root.orosLinks) return;
+        var env = portalEnv(), cs = isObj(env.crm) && isObj(env.crm.cset) ? env.crm.cset : {};
+        if (!P.stepBoards(env.kanban).length && !cs.pb) return;
+        var sent = pdSent();
+        return portalPlans(P, env).reduce(function (q, pl) {
+          return q.then(function () {
+            if (sent[pl.shop.id] === P.sentKey(pl.x.body)) return;
+            return portalKey(root.orosLinks, pl.shop).then(function (k) {
+              if (k) return portalSend(P, root.orosLinks, pl.shop, pl.x).catch(function () {});
+            });
+          });
+        }, Promise.resolve());
+      }).catch(function () {});
+    }, PD_WAIT);
+  }
+  // portal_push { dry_run }: what each shop's Author Portal gets; without dry_run it goes now
+  function portalPushRun(args, p, names, okIds) {
+    var now = Date.now(), dry = args.dry_run === true;
+    if (args.dry_run !== undefined && typeof args.dry_run !== "boolean") return Promise.resolve({ ok: false, c: "dry_run must be true or false." });
+    if (okIds.indexOf("kanban") < 0) return Promise.resolve({ ok: false, c: "The owner does not let Claude read Kanban." });
+    if (!dry && !canWrite(p.lv, p.hold, "kanban", now)) return Promise.resolve({ ok: false, c: closedMsg(p, "kanban", names.kanban || "Kanban") });
+    if (!root.orosLinks) return Promise.resolve({ ok: false, c: "This device has no shop connections (orOS › Settings › Integrations). Nothing was sent." });
+    var fail = { ok: false, c: "CRM's Author Portal code could not load on the device; try again in a moment. Nothing was sent." };
+    return publishKb().then(function () {
+      var P = root.OrosCrmProd;
+      if (!P) return fail;
+      var env = portalEnv(), none = portalNone(P, env);
+      if (none) return { ok: true, a: ["kanban"], k: 0, c: JSON.stringify({ shops: [], note: none }) };
+      return portalPush(P, env, root.orosLinks, dry).then(function (d) {
+        var n = 0;
+        d.shops.forEach(function (o) { n += o.works.length; });
+        return { ok: true, a: ["kanban"], k: n, c: JSON.stringify(d) };
+      });
+    }, function () { return fail; });
+  }
+  // publish_link_kanban on this device (Publishing «may change», Kanban readable)
+  function pubLinkChange(args, p, names, okIds, at) {
+    var now = Date.now();
+    if (okIds.indexOf("publish") < 0) return Promise.resolve({ ok: false, c: "The owner does not let Claude read Publishing." });
+    if (okIds.indexOf("kanban") < 0) return Promise.resolve({ ok: false, c: "The owner does not let Claude read Kanban, so no card can be linked." });
+    if (!canWrite(p.lv, p.hold, "publish", now)) return Promise.resolve({ ok: false, c: closedMsg(p, "publish", names.publish || "Publishing") });
+    return Promise.all([publishCore(), publishKb()]).then(function (got) {
+      var C = got[0], K = got[1];
+      if (!C || !K) return { ok: false, c: "Publishing is not loaded on the device yet; try again in a moment. Nothing was changed." };
+      var raw = readStore("oros-publish-data"), r = pubLink(C, K, raw, readStore("oros-kanban-data"), args, now);
+      if (!r.ok) return { ok: false, c: r.err };
+      if (!r.data) return { ok: true, a: ["publish"], k: 0, c: JSON.stringify(r.out) };
+      if (at && lateIn(raw, r.data, at)) return { ok: false, late: 1, c: LATE_TXT };
+      if (!writeJSON("oros-publish-data", r.data)) return { ok: false, c: "orOS could not save the change on the device; nothing was changed." };
+      dirty();
+      var uid = remember("publish", "publish_link_kanban", r.undo, now, 1);
+      portalAuto();                                       // the portal finds the title (release day, products) by the link
+      return { ok: true, a: ["publish"], k: 1, u: uid, c: JSON.stringify(r.out) };
+    }, function () { return { ok: false, c: "Publishing is not loaded on the device yet; try again in a moment. Nothing was changed." }; });
+  }
   function kbId() { return Date.now().toString(36) + randomB64u(6).replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 5); }   // = kanban.js uid
   function devName() {
     var n = "";
@@ -5672,7 +5944,16 @@
       if (Array.isArray(r.updated) && r.updated.length) outK.updated = r.updated;      // KB-KEY: cards found by key and brought up to date
       if (Array.isArray(r.adopted) && r.adopted.length) outK.adopted = r.adopted;    // KB-ADOPT: keyless cards that took their key by text
       var made = kbMade(op, args, r);
-      return { ok: true, a: ["kanban"], k: r.ids.length, u: uid, c: JSON.stringify(outK), made: made.length ? made : undefined };
+      portalAuto();                                       // KB-PORTAL: the Author Portal gets the change without CRM open
+      var res = { ok: true, a: ["kanban"], k: r.ids.length, u: uid, c: JSON.stringify(outK), made: made.length ? made : undefined };
+      if (op !== "change_card" || args.portal === undefined) return res;
+      // KB-PORTAL: which step and creator the portal shows for the card, or why not
+      return publishKb().then(function () {
+        var P = root.OrosCrmProd, fb0 = kbFind(kbBoards(r.data), args.board, "board"), at = P && fb0.x ? kbCardRef(fb0.x, args.card) : null;
+        var pc = at ? portalCard(P, portalEnv(r.data), at.card.id, args.portal === true) : null;
+        if (pc) { outK.portal = pc; res.c = JSON.stringify(outK); }
+        return res;
+      }, function () { return res; });
     }
   }
   // KB-SUBDEL: the texts of the subtasks a kanban_change_card would remove (for the question).
@@ -7096,6 +7377,16 @@
         changed();
         return { ok: true, n: ir.n, kept: ir.kept };
       }
+      if (e.app === "publish" && isObj(e.x) && e.x.app === "publish") {   // KB-LINK2: publish_link_kanban
+        var PC0 = root.OrosPublishCore;
+        if (!PC0) { publishCore().then(changed, function () {}); return { ok: false, later: true }; }
+        var pr0 = pubLinkUndo(PC0, readStore("oros-publish-data"), e.x, Date.now());
+        if (!pr0.ok || !writeJSON("oros-publish-data", pr0.data)) return { ok: false };
+        dirty();
+        if (writeJSON(CHG_KEY, chgMerge(l, [Object.assign({}, e, { done: Date.now() })]))) dirty();
+        changed();
+        return { ok: true, n: pr0.n, kept: pr0.kept };
+      }
       if (e.app === "stock") {                        // ST-GATE: stock_count, stock_shop_sync
         var SC0 = root.OrosStockCore, sr = SC0 ? stockUndo(SC0, readStore("oros-stock-data"), e.x, Date.now()) : { ok: false };
         if (!sr.ok || !writeJSON("oros-stock-data", sr.data)) return { ok: false };
@@ -7234,6 +7525,7 @@
     }
   };
   root.orosGate = api;
+  root.orosPortalAuto = portalAuto;   // KB-PORTAL: the Assistant's Kanban and Publishing changes reach the Author Portal too
 
   /* ---------- Claude's sign-in: ?gate=… (from the relay's /gate/authorize) ---------- */
   function readAsk() {

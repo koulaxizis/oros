@@ -190,7 +190,7 @@ export const TOOLS = [
   },
   {
     name: "app_summary",
-    description: "Worked out on the device. budget: one month's income, expenses, per category; stock: one month's units and amounts sold, per product and place; kanban: every open board with its columns and card counts, late and due today, and the cards with column, due date, labels and subtasks done (with board, only that board, every column with its id); studio: the podcast shows (feed address, episodes, how many have their file) and every episode with show, number, date and whether its file is made (with show, only that show; read only, publishing is always the owner's own tap in Studio). " +
+    description: "Worked out on the device. budget: one month's income, expenses, per category; stock: one month's units and amounts sold, per product and place; kanban: every open board with its columns (portal_step on an Author Portal step column) and card counts, late and due today, and the cards with column, due date, labels and subtasks done (with board, only that board, every column with its id); studio: the podcast shows (feed address, episodes, how many have their file) and every episode with show, number, date and whether its file is made (with show, only that show; read only, publishing is always the owner's own tap in Studio). " +
       "The other apps list_apps marks with app_summary (GATE-ACT): todo (open, late, due today per list; with list every task with a ref), calendar (labels; with month or label the events with a ref), notes (notebooks and pages with refs), bookmarks, contacts (no phone or e-mail), shelf, library, timesheet (hours per project of a month), crm (with partner: everything open with them), meals (recipes, this and next week's plan, pantry near best-before), travel (trips, what is left to pack, the itinerary of trips not over), plants (every plant with its next care days), garage (vehicles with km and this year's costs, renewals and service plans with due day and level), habits (schedule, today, streak, score), scanpdf (signature requests and their status; never an e-mail or link), transfer (the History; never the files), whiteboard (boards and the texts of their notes and shapes; with board only that board), mail (a personal app: unread per account and folder and the newest 20 messages with refs; only while orOS is open), all read only, and for the rest what is late, today and in the next days.",
     inputSchema: {
       type: "object",
@@ -574,7 +574,7 @@ export const TOOLS = [
   },
   {
     name: "kanban_change_card",
-    description: "Changes one card's text, notes, due date (\"\" clears it), plan (start, milestone, depends_on: the Timeline's Gantt) or labels (the full new list of label names; [] clears them), adds subtasks at the end (add_subtasks) ticks, unticks or rewords subtasks by id or exact text (change_subtasks) and removes subtasks by id or exact text (remove_subtasks: a deletion, so it waits for the owner's Delete on a device where orOS is on screen, one question per call with the subtasks' texts; send them all in one call). Read the whole card (notes, subtasks with ids and [x] when done) with read_item on its ref from search_data. Works when the owner lets Claude change Kanban and has not paused changes; otherwise the answer says so. The owner is notified and can undo it from any of their devices.",
+    description: "Changes one card's text, notes, Author Portal tick (portal), due date (\"\" clears it), plan (start, milestone, depends_on: the Timeline's Gantt) or labels (the full new list of label names; [] clears them), adds subtasks at the end (add_subtasks) ticks, unticks or rewords subtasks by id or exact text (change_subtasks) and removes subtasks by id or exact text (remove_subtasks: a deletion, so it waits for the owner's Delete on a device where orOS is on screen, one question per call with the subtasks' texts; send them all in one call). Read the whole card (notes, subtasks with ids and [x] when done) with read_item on its ref from search_data. Works when the owner lets Claude change Kanban and has not paused changes; otherwise the answer says so. The owner is notified and can undo it from any of their devices.",
     inputSchema: {
       type: "object",
       properties: {
@@ -600,7 +600,8 @@ export const TOOLS = [
           required: ["subtask"],
           additionalProperties: false
         } },
-        remove_subtasks: { type: "array", minItems: 1, maxItems: 100, items: { type: "string" }, description: "Subtasks to remove, each by its id or exact text. The owner confirms on the device first and can undo it." }
+        remove_subtasks: { type: "array", minItems: 1, maxItems: 100, items: { type: "string" }, description: "Subtasks to remove, each by its id or exact text. The owner confirms on the device first and can undo it." },
+        portal: { type: "boolean", description: "true: the card is shown in its creator's Author Portal (the card dialog's tick), false: it is not. The answer's portal says at which step and for which creators the portal shows it, or why not (why, about). The shop gets the change on its own a few seconds later; portal_push dry_run shows the whole list." }
       },
       required: ["board", "card"],
       additionalProperties: false
@@ -836,6 +837,34 @@ export const TOOLS = [
     annotations: { readOnlyHint: false, destructiveHint: false }
   }
   ,
+  {
+    name: "publish_link_kanban",
+    description: "Links a Publishing title to a Kanban card on a board with Author Portal step columns, by hand: the title's steps become the card's step columns (publish_titles kanban), and the Author Portal finds the title (its authors, release day and shop products) by the link even when the names differ (e.g. card «… (ψηφιακό βιβλίο)»). unlink true removes the link and keeps the title from being linked again by its name. One card links one title. Works when the owner lets Claude change Publishing and read Kanban and has not paused changes; with orOS closed it waits and is applied when orOS opens. The owner is notified and can undo it.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        title: { type: "string", description: "The title's id or its name (publish_titles)." },
+        card: { type: "string", description: "The card's id, key or name (case, accents and typographic quotes aside)." },
+        board: { type: "string", description: "The board's name or id, when two boards have a card of that name." },
+        unlink: { type: "boolean", description: "true: unlink the title (no card)." }
+      },
+      required: ["title"],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  },
+  {
+    name: "portal_push",
+    description: "The Author Portal production list (what each creator sees of their works in the shop's Revenue Splitter portal): the Kanban cards ticked for the portal (kanban_change_card portal), each at its step on a board with Author Portal step columns, with the creators from CRM. dry_run true shows, per shop, the works that would go (title, creator, step) and the ticked cards that stay out and why, and whether it is what this device sent last; without it the list goes to the shop now (it replaces the shop's list). Changes through orOS Gate send it on their own a few seconds later, so use this to check, or to send after a change made elsewhere. Needs orOS open on a device with the shop's contracts key (CRM › Settings › Author Portal); sending needs the owner's leave to change Kanban.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        dry_run: { type: "boolean", description: "true: only show what would go; nothing is sent." }
+      },
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  },
   {
     name: "files_link",
     description: "A one-time download link (15 minutes, one download) for a file in Claude's folders on the orOS disk, made from the owner's sealed copy of those folders (it works with orOS closed; the answer says of when). Use it for PDFs, images, audio, video and other files a tool answer cannot carry: fetch the link with curl or similar. Paths are as files_list shows them. With orOS open, a file not in the copy gets a link from the open device (through Dropbox, or, when Dropbox can't share it, straight through orOS Gate: download it while orOS stays open); with orOS closed, files not in the copy (too big, media, over the owner's quota) have no link. Links download with POST (curl -fL -X POST -o <name> <url>; a GET only shows a page with a button). A file over 16 MB (up to 2 GB) comes in parts: the answer lists parts, each its own one-time link with its offset, size and (when known) sha256; download every part, join them in order (cat name.part0 name.part1 … > name) and check the whole file's sha256.",
@@ -1143,7 +1172,7 @@ export function mailClosed(name, args) {
 // The device tools whose changes wait in the queue by item refs.
 export const REF_QUEUED = ["change_item", "link_items", "link_contact"];
 // BK-AO: relay change tools that never wait for orOS to open (closedCall refuses them)
-export const LIVE_ONLY = ["budget_refresh", "mail_attachment"];
+export const LIVE_ONLY = ["budget_refresh", "mail_attachment", "portal_push"];   // KB-PORTAL: the portal list is made and sent on a device
 // MAIL-GATE A1 (Mail thread review of #1442): save_to is checked here too,
 // as studio_stems' out (#1430), not only on the device. → "" | why not
 export function mailSaveTo(args) {
@@ -1461,6 +1490,7 @@ export function pendApp(n, a, byRef) {
   if (/^kanban_/.test(n)) return "kanban";
   if (/^invoices_/.test(n)) return "invoices";
   if (n === "stock_count" || n === "stock_shop_sync") return "stock";   // ST-GATE
+  if (n === "publish_link_kanban") return "publish";   // KB-LINK2
   if (/^files_/.test(n)) return "files";
   if (FOLDER_ASKS.indexOf(n) >= 0) return "files";     // FOLDER-WAIT: a folder question is about the owner's files
   if (SCREEN_TOOLS[n]) return SCREEN_TOOLS[n];         // GATE-SCREEN: Layout's own tools…
@@ -1652,7 +1682,8 @@ export function pendSum(n, a) {
     case "kanban_add_board": return "make board " + t(o.name) + (Array.isArray(o.columns) ? " (" + few(o.columns, (c) => t(c && c.name, 30)) + ")" : "");
     case "kanban_add_cards": return "add " + (Array.isArray(o.cards) ? o.cards.length : 0) + " card(s)" + on + ": " + few(o.cards, (c) => t(c && c.text, 40) + (c && c.key ? " [" + t(c.key, 40) + "]" : ""));
     case "kanban_move_cards": return "move " + (Array.isArray(o.moves) ? o.moves.length : 0) + " card(s)" + on + " to " + few(o.moves, (m) => t(m && m.column, 30));
-    case "kanban_change_card": return "change card " + t(o.card, 40) + on;
+    case "kanban_change_card": return "change card " + t(o.card, 40) + on + (typeof o.portal === "boolean" ? (o.portal ? ", show in the Author Portal" : ", hide from the Author Portal") : "");
+    case "publish_link_kanban": return o.unlink === true ? "unlink title " + t(o.title, 60) + " from its Kanban card" : "link title " + t(o.title, 60) + " to card " + t(o.card, 60);   // KB-LINK2
     case "kanban_add_columns": return (Array.isArray(o.columns) || Array.isArray(o.rename_columns) || Array.isArray(o.portal_columns) || !Array.isArray(o.add_labels) ? "columns" : "labels") + on + ": " + [Array.isArray(o.columns) ? "add " + few(o.columns, (c) => t(c && c.name, 30)) : "", Array.isArray(o.rename_columns) ? "rename " + few(o.rename_columns, (c) => t(c && c.column, 30) + " → " + t(c && c.name, 30)) : "", Array.isArray(o.portal_columns) ? "portal steps " + o.portal_columns.length : "",
       // KB-LABSUM (Chris 2026-11-23): the labels it adds or recolours
       Array.isArray(o.add_labels) ? (Array.isArray(o.columns) || Array.isArray(o.rename_columns) || Array.isArray(o.portal_columns) ? "labels " : "") + few(o.add_labels, (l) => { const x = l && typeof l === "object" ? l : { name: l }; return t(x.name, 40) + (typeof x.color === "string" && x.color ? " (" + t(x.color, 10) + ")" : ""); }) : ""].filter(Boolean).join(", ");
@@ -2020,7 +2051,7 @@ export function cleanDevTools(list) {
 // GL-NEW (Chris 2026-11-23): the newest tools, named in the instructions for a
 // conversation whose tool list is older (newest first, at most 8; a test keeps
 // every name a real tool)
-export const NEW_TOOLS = ["budget_month", "invoices_received", "budget_rules", "invoices_payment", "stock_count", "stock_shop_sync", "studio_stems", "studio_to_midi"];
+export const NEW_TOOLS = ["publish_link_kanban", "portal_push", "budget_month", "invoices_received", "budget_rules", "invoices_payment", "stock_count", "stock_shop_sync"];   // KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi left the list of 8
 export const INSTRUCTIONS = "orOS Gate reads the owner's orOS (a private, encrypted, local-first workspace) through their own open device, " +
   "and changes Budget, Kanban and the other apps where the owner allows it (the owner is notified of each change and can undo it or pause changes). " +
   "Find items with search_data or app_summary first: each item has a ref, which change_item and the other tools take. " +
@@ -4207,6 +4238,8 @@ export class GateBox {
       }
       return await this.queueChange(name, args, kRaw, now, qidWant, LF_NOTE, 1);
     }
+    // KB-PORTAL: the portal list is made and sent on a device (CRM's data, the shop's sealed key)
+    if (name === "portal_push") return { ok: false, c: "portal_push needs orOS open on one of the owner's devices (the list is made there and the shop's contracts key is sealed there); it is closed now (the copy of " + when + "). Changes queued meanwhile reach the Author Portal on their own when orOS opens. Nothing was sent." };
     let app = name.split("_")[0];
     if (!Object.prototype.hasOwnProperty.call(READ_ONLY, name) && !TOOLS.some((t) => t.name === name)) {
       const dev = await this.st.get("devtools");
