@@ -4434,6 +4434,9 @@
     if (!C) { document.body.textContent = "Stock: core.js missing"; return; }
     load();
     loadPrefs();
+    // ST-SYNC: the shell's hidden run (?stockbg=1): the shop's paid
+    // orders, then its quantities; then the shell is told and drops the frame
+    if (BG) { registerSync(); bgRun(); return; }
     applyI18n();
     wire();
     registerSync();
@@ -4446,19 +4449,33 @@
     autoShop();
   }
   // ST-AUTO: the shop's new paid orders become sales here (stock/shop.js auto)
-  function autoShop() {
-    if (!shopReady() || typeof window.OrosStockShop.auto !== "function") return;
-    window.OrosStockShop.auto({
-      lang: LANG, core: C, toast: showToast, todayYmd: todayYmd,
+  function shopApi() {
+    return {
+      lang: LANG, core: C, toast: BG ? function () {} : showToast, todayYmd: todayYmd,
       data: function () { return data; },
       byItem: function (id) { return byId("items", id); },
       addMoves: function (list) {
         var now = Date.now();
         list.forEach(function (mv) { mv.m = now; data.moves.push(mv); });
         save();
-        render();
+        if (!BG) render();
       }
-    });
+    };
+  }
+  function autoShop() {
+    if (!shopReady() || typeof window.OrosStockShop.auto !== "function") return null;
+    return window.OrosStockShop.auto(shopApi());
+  }
+  // ST-SYNC (GL-SYNC2 W2): the shell's hidden frame (shell.js 10t)
+  var BG = (function () { try { return /[?&]stockbg=1(&|$)/.test(location.search); } catch (e) { return false; } })();
+  function bgRun() {
+    function done(r) {
+      try { window.parent.postMessage({ oros: "stock-bg-done", app: "stock", took: r && r.took || 0, err: r && r.err || "" }, location.origin); } catch (e) { /* standalone */ }
+    }
+    if (!shopReady() || typeof window.OrosStockShop.sync !== "function") { done(null); return; }
+    Promise.resolve(autoShop()).catch(function () {}).then(function () {
+      return window.OrosStockShop.sync(shopApi());
+    }).then(done, function () { done({ err: "other" }); });
   }
 
   boot();

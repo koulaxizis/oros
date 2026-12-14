@@ -54,7 +54,7 @@
   var ONOFF = { t: "enum", v: ["", "on", "off"], def: "" }, PT = { t: "num", lo: -1, hi: 1000, def: -1 };
   var MM = { t: "num", lo: 0, hi: 500, def: 15, req: 1 };
   var CATALOG = {
-    text: { kind: "doc", args: { find: { t: "str", max: 500, req: 1 }, repl: { t: "str", max: 2000 }, cs: { t: "bool" }, word: { t: "bool" } } },
+    text: { kind: "doc", args: { find: { t: "str", max: 500, req: 1 }, repl: { t: "str", max: 20000 }, cs: { t: "bool" }, word: { t: "bool" } } },
     pstyle: { kind: "doc", args: { from: ID, to: { t: "str", max: 80, req: 1 } } },
     style: { kind: "doc", args: { name: { t: "str", max: 80, req: 1 }, size: { t: "num", lo: 0, hi: 400, def: 0 }, lead: { t: "num", lo: 0, hi: 500, def: 0 },
       font: { t: "enum", v: ["", "serif", "sans", "mono"], def: "" }, align: { t: "enum", v: ["", "l", "c", "r", "j"], def: "" }, track: { t: "num", lo: -500, hi: 2000, def: 0 },
