@@ -133,7 +133,7 @@ function epub(doc, opts) {
   const ed = O.edition(doc, prof, data), d = ed.doc;
   const L = R.computeLayout(d), pub = ed.pub;
   const meta = pub ? { title: pub.t, sub: pub.sub, ser: pub.ser, sn: pub.sn, lang: O.lang(d, pub), ppl: pub.ppl, isbn: ed.isbn, printIsbn: ed.printIsbn,
-    publisher: data && data.set && data.set.imp, date: pub.rel, desc: pub.blurb, kw: pub.kw } : { title: d.name, lang: O.lang(d, null) };
+    publisher: data && data.set && data.set.imp, date: pub.rel, desc: pub.blurb, kw: pub.kw, rights: opts.rights || "", license: opts.license || "" } : { title: d.name, lang: O.lang(d, null) };
   const pages = O.pagesFor(d, prof);
   if (prof.fx) {
     // fixed layout: a plain picture stands for each page's render
@@ -149,7 +149,8 @@ function epub(doc, opts) {
     L, pages, meta, modified: "2026-11-13T08:00:00Z",
     images: opts.images === undefined ? images() : opts.images,
     cover: opts.cover === undefined ? { data: png(160, 256, [240, 240, 230]), type: "image/png", w: 160, h: 256 } : opts.cover,
-    fontFiles: prof.nf ? null : (opts.fontFiles || fontFiles), pageList: !prof.npl, zip: Z, sha1
+    fontFiles: prof.nf ? null : (opts.fontFiles || fontFiles), pageList: !prof.npl, zip: Z, sha1,
+    a11yCert: opts.a11yCert || "", textPics: opts.textPics || 0
   });
 }
 

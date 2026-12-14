@@ -136,6 +136,23 @@
     });
   }
 
+  // The house style's pages before its first body page (front) and
+  // after its last one (back) out, with what lies on them.
+  function dropHousePages(d, front, back) {
+    var order = M.pagesInOrder(d), first = -1, last = -1;
+    order.forEach(function (p, i) { if (p.ext && p.ext.hs === "body") { if (first < 0) first = i; last = i; } });
+    if (first < 0) return d;
+    var gone = {};
+    order.forEach(function (p, i) { if ((front && i < first) || (back && i > last)) gone[p.id] = 1; });
+    if (!Object.keys(gone).length) return d;
+    d.pages = d.pages.filter(function (p) { return !gone[p.id]; });
+    d.items = d.items.filter(function (it) { return !gone[it.pg]; });
+    var used = {};
+    d.items.forEach(function (it) { if (it.story) used[it.story] = 1; });
+    d.stories = d.stories.filter(function (st) { return used[st.id]; });
+    return M.normDoc(d);
+  }
+
   // ---------- 4. Flow ----------
   function frameFor(d, pg, idx) {
     var m = M.margins(d, M.sideOf(d, idx)), s = d.setup;
@@ -542,6 +559,10 @@
     }
     var h = H.houseOf(house);
     var d = M.copyDoc(house, now);
+    // LY-KEEPFB (inbox chat-20261212-5): the manuscript's own front (back)
+    // matter kept means the house style's front (back) pages stay out,
+    // or the book had two colophons, two contents and a sample title page
+    if (opts.keepFront || opts.keepBack) d = dropHousePages(d, !!opts.keepFront, !!opts.keepBack);
     d.name = String(meta.title || opts.name || d.name).slice(0, 120);
     var filled = fillFields(d, meta);
     // a running head whose detail the book does not give stays empty
@@ -600,7 +621,7 @@
     return { doc: d, report: report };
   }
 
-  var api = { FIELDS: FIELDS, build: build, structure: structure, fillFields: fillFields, toc: toc, tocCfg: tocCfg, flow: flow };
+  var api = { FIELDS: FIELDS, build: build, structure: structure, fillFields: fillFields, toc: toc, tocCfg: tocCfg, flow: flow, dropHousePages: dropHousePages };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.LY_AUTO = api;
 })(typeof window !== "undefined" ? window : this);

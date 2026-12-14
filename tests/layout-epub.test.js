@@ -95,7 +95,12 @@ test("metadata from Publishing: the e-book ISBN, people with roles, series, the 
   }
   assert.match(opf, /accessMode">visual</);
   assert.match(opf, /accessModeSufficient">textual</);
-  assert.match(opf, /dcterms:conformsTo">EPUB Accessibility 1.1 - WCAG 2.1 Level AA</);
+  // LY-ECERT (inbox chat-20261212-6): no conformance claim without a check
+  assert.ok(!opf.includes("conformsTo"), "no claim before an Ace pass");
+  const c2 = await B.epub(B.novel(), { a11yCert: "Ace by DAISY 1.3" });
+  const opf2 = (await unzip(c2.bytes)).text("EPUB/package.opf");
+  assert.match(opf2, /dcterms:conformsTo">EPUB Accessibility 1.1 - WCAG 2.1 Level AA<\/meta>\n<meta property="a11y:certifiedBy">Ace by DAISY 1.3</);
+  assert.equal(c2.report.conforms, 1);
   // the colophon: the e-book ISBN in the print one's shape, then the print edition's line
   const col = f.text("EPUB/text/c001.xhtml");
   assert.match(col, /ISBN 978-618-5321-01-7<\/p>\n<p class="ps-base">ISBN έντυπης έκδοσης: 978-618-5321-00-0<\/p>/);
@@ -118,7 +123,10 @@ test("no Publishing title: a stable urn:uuid, the document's language; a picture
   assert.equal(a.report.noAlt[0].item, "it-pic");
   const chk = await C.check(a.bytes, Z);
   assert.deepEqual(codes(chk), []);
-  assert.deepEqual(chk.warnings.map((w) => w.c).sort(), ["no-alt", "no-cover"]);
+  // LY-EALT: the attribute is always there; the missing description is the book's own error
+  const fa = await unzip(a.bytes), html = fa.names.filter((n) => /text\/c\d+\.xhtml$/.test(n)).map((n) => fa.text(n)).join("\n");
+  assert.match(html, /<img src="..\/images\/it-pic.png" alt=""/);
+  assert.deepEqual(chk.warnings.map((w) => w.c).sort(), ["no-cover"]);
 });
 
 test("styles become CSS; no fonts inside on request; no page-list on request", async () => {

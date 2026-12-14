@@ -3,6 +3,12 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.31.00
+- **Better e-books from Layout.** A paragraph split across pages is joined again in the EPUB, the colophon's print edition line takes the print ISBN, barcodes stay out of the e-book, and every picture carries its description (a content picture without one is an error in the report).
+- **E-book checks that catch more.** Pages that are pictures of text, fonts whose licence keeps them out of e-books (with an open font of the same size to use instead), a cover too big for the stores, and a suggestion for a fixed layout when most pages are full-page pictures.
+- **Honest accessibility.** The EPUB says only what it really has; it claims EPUB Accessibility conformance only when the edition names who checked it (`Edit editions` › `Accessibility checked by`). The licence comes from the Publishing title's notes.
+- **Book style choices.** A paragraph style's heading level can be set, `Keep the back pages` sits beside `Keep the front pages` in Automatic layout, and the cover document can be named in any way the file list shows it.
+
 ## Version 10.30.00
 - **Print PDFs ready for the printer.** Layout's Print PDF edition is now a PDF/X-4 with the printer's colour profile inside: every colour and picture is converted to the printer's CMYK (the document's own profile, else Coated FOGRA39), photos as compact JPEG, barcodes and logos without loss, and text stays text even under a shadow.
 - **Barcodes stay sharp.** Pictures of few colours (a barcode, a logo) are now kept as PNG when you import them. One imported earlier as JPEG is better imported again.
