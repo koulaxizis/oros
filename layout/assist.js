@@ -29,6 +29,10 @@
   // ---------- undo data (this device) ----------
   var DB = "oros-layout-assist", KEEP_MS = 30 * 864e5, KEEP_N = 50;
   var dbP = null;
+  // commands that only read or make files: no change is expected of them
+  function READ_ONLY(st) {
+    return st.op === "thumbs" || st.op === "cancel" || (st.op === "edition" && (st.act === "list" || st.act === "export")) || (st.op === "versions" && st.act === "list");
+  }
   function db() {
     if (!dbP) {
       dbP = new Promise(function (resolve, reject) {
@@ -265,7 +269,14 @@
         // GL-3: the steps prepare() skipped (a file it could not read) stay out
         var skipAt = function (i) { return !!(pp.envs && pp.envs[i] && pp.envs[i].skip); };
         var before = JSON.parse(JSON.stringify(cur)), work = JSON.parse(JSON.stringify(cur)), nw = LY.now(), k = 0;
-        steps.forEach(function (st, i) { if (skipAt(i)) return; var e = envAt(i, nw); e.notes = notes; k += C.apply(work, st, e); });
+        // GL-L5-GAPS 27: a command that changed nothing says so (no silent «changed 6» for 7)
+        steps.forEach(function (st, i) {
+          if (skipAt(i)) return;
+          var e = envAt(i, nw); e.notes = notes;
+          var got = C.apply(work, st, e);
+          k += got;
+          if (!got && !READ_ONLY(st)) notes.push("command " + (i + 1) + " (" + st.op + (st.act ? " " + st.act : "") + ") changed nothing");
+        });
         if (!k) return;
         var done = cur === LY.doc
           ? LY.op(function (w, now) { var n = 0; steps.forEach(function (st, i) { if (!skipAt(i)) n += C.apply(w, st, envAt(i, now)); }); return n ? undefined : false; })
