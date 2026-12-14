@@ -221,7 +221,8 @@
     from_para: { t: "int", lo: 0, hi: 99999, def: 0 }, to_para: { t: "int", lo: 0, hi: 99999, def: 0 } } };
   CATALOG.versions = { kind: "doc", args: { act: { t: "enum", v: ["list", "compare", "restore"], def: "list" }, version: { t: "str", max: 80 } } };
   // E2 (Chris 2026-11-29): an ISBN barcode (EAN-13, EAN-5 price code)
-  CATALOG.barcode = { kind: "doc", args: { isbn: { t: "str", max: 24 }, price_code: { t: "str", max: 5 }, page: { t: "int", lo: 1, hi: 9999, def: 1 },
+  // LY-ISSN (GL-L5-PDFX): a magazine's ISSN (EAN-13 977…), its issue as the EAN-2 add-on
+  CATALOG.barcode = { kind: "doc", args: { isbn: { t: "str", max: 24 }, price_code: { t: "str", max: 5 }, issn: { t: "str", max: 14 }, issue: { t: "str", max: 2 }, variant: { t: "str", max: 2 }, page: { t: "int", lo: 1, hi: 9999, def: 1 },
     x: MMv(-1, 5000, -1), y: MMv(-1, 5000, -1), w: MMv(0, 120, 0), h: MMv(0, 80, 0) } };
   // E3 (Chris 2026-11-29): shapes with fill, outline, corners, opacity
   // and gradients; framemod outlines and corners on every frame
@@ -253,6 +254,9 @@
   CATALOG.defstyle.args.grep_cs = { t: "str", max: 60 };
   CATALOG.defstyle.args.grep_clear = { t: "bool", def: 0 };
   CATALOG.defstyle.args.next = { t: "str", max: 60 };
+  // LY-HLVL (inbox chat-20261212-5): the heading level of a paragraph
+  // style (contents, EPUB headings, PDF bookmarks); 0 = not a heading
+  CATALOG.defstyle.args.level = { t: "int", lo: 0, hi: 3, def: -1 };
   // E6 (Chris 2026-11-29): the document's language, Publishing title and
   // bleed per side; overprint by colour; the editions (Export › Editions)
   CATALOG.setup = { kind: "doc", args: { language: { t: "str", max: 20 }, publishing_title: { t: "str", max: 200 },
@@ -260,7 +264,7 @@
   CATALOG.overprint = { kind: "doc", args: { state: { t: "enum", v: ["", "on", "off"], def: "" }, swatch: { t: "str", max: 300 }, frame: { t: "str", max: 400 }, black: OO } };
   CATALOG.edition = { kind: "doc", args: { act: { t: "enum", v: ["list", "set", "remove", "export"], def: "list" }, edition: { t: "str", max: 60 },
     kind: { t: "enum", v: ["", "print", "ebook", "epub"], def: "" }, new_name: { t: "str", max: 60 }, skip_empty: OO, skip_contents: OO, skip_pages: { t: "str", max: 200 },
-    cover_doc: { t: "str", max: 200 }, back_doc: { t: "str", max: 200 }, epub_layout: { t: "enum", v: ["", "reflowable", "fixed", "pictures"], def: "" }, epub_fonts: OO, epub_page_list: OO,
+    cover_doc: { t: "str", max: 200 }, back_doc: { t: "str", max: 200 }, epub_layout: { t: "enum", v: ["", "reflowable", "fixed", "pictures"], def: "" }, epub_fonts: OO, epub_page_list: OO, epub_a11y: { t: "str", max: 120 },
     print_bleed: OO, print_marks: OO, print_spreads: OO, pictures: { t: "enum", v: ["", "print", "screen"], def: "" }, isbn_from: { t: "enum", v: ["", "auto", "pb", "hb", "eb"], def: "" },
     out: { t: "str", max: 1030 },
     // LY-JPEG (Chris 2026-12-07): the pictures' JPEG quality and resolution (0 = the kind's own)
@@ -309,6 +313,7 @@
     "bold ital caps under on|off, color (#rrggbb, cmyk(c,m,y,k) in % or a swatch's name such as Black), a nested style: nest_cs a character style for the start of each paragraph up to and including the first nest_to (e.g. \":\" for a speaker; nest_cs none removes it), " +
     "smallcaps on|off (small capitals: lower-case letters drawn as smaller capitals), position sup | sub | normal (superscript, subscript; mostly for character styles, e.g. 1st, H2O), " +
     "grep with grep_cs (paragraph styles: every match of the regular expression grep, flags g and u, gets the character style grep_cs, e.g. grep \"\\\\d+\" grep_cs Numbers; the same grep again replaces its rule, at most 10; grep_clear true removes them all), " +
+    "level (paragraph styles: its heading level 1-3 for the contents, the EPUB's headings and the PDF's bookmarks; 0 = not a heading), " +
     "next (paragraph styles: the style the next paragraph gets when Enter is pressed at the end of one in this style, e.g. a heading's next is Body text; none removes it), " +
     "keep on = keep with the next paragraph, brk any|col|page|odd|even (start the paragraph there), hyph on|off" +
     "\nstyleset: set play makes the styles of a play (lang el|en names): Speaker (character), Cast list heading, Cast list, Act heading (new page), Scene heading, Dialogue (speaker up to \":\" nested), Stage direction, Song; changes no existing style" +
@@ -395,14 +400,15 @@
     "\nbarcode: an ISBN barcode (EAN-13, vector, black ink, on white, with \"ISBN …\" above and the digits below, its quiet zones inside) on page `page` at x, y mm from the page's top left (-1: 15 mm from the bottom right corner); " +
     "the ISBN comes from the Publishing title the document is linked to (or has its name), else from isbn; never make one up: with neither nothing is placed; isbn must agree with the linked title's; price_code = 5 digits for the EAN-5 add-on beside it (90000 = no price); " +
     "w (or h) in mm scales it: 100% = 37.29 × 30 mm (55.44 mm wide with price_code), never under 80% (80% = 29.83 × 24 mm, the GS1 minimum scanners read); " +
-    "a barcode already on that page is replaced at its place (x, y given = moved): send barcode again for another size, never framemod or group on its parts (it stops being one barcode)" +
+    "a barcode already on that page is replaced at its place (x, y given = moved): send barcode again for another size, never framemod or group on its parts (it stops being one barcode); " +
+    "a magazine: issn (\"1234-5679\", its check digit right) makes the EAN-13 977… with \"ISSN …\" above (the linked title's ISBN is not used), issue = 2 digits for the EAN-2 add-on (the issue number, e.g. 05), variant = the 2-digit price/variant code inside the EAN (default 00)" +
     "\nsetup: the document's language (language: el, en, de, en-GB, grc …; auto = the linked Publishing title's), publishing_title (the Publishing title's name: the book's ISBNs, people and details come from it; none = no link), " +
     "and the bleed per side in mm (bleed_top, bleed_bottom, bleed_inside, bleed_outside; -1 = as it is; read back as bleed_mm)" +
     "\noverprint: state on | off for the colours swatch (names, comma-separated) or the colours (fill, outline, gradient) of the frames `frame`; the PDF overprints by colour, so every object in that colour does (the note names them); " +
     "white never overprints; black on | off = 100 % black overprints (on by default); read back: swatches[].overprint and print_checks" +
     "\nedition: the document's editions as Export › Editions shows them (read_in_app lists them under editions): act list answers at once; act set changes edition `edition` (its name, or print, ebook, epub for the first of that kind) " +
     "or makes it when no edition has that name (kind print = Print PDF | ebook = E-book PDF | epub = EPUB needed; at most 8): new_name, skip_empty on|off (leave out empty pages), skip_contents on|off (leave out the contents pages), " +
-    "skip_pages page positions like 1-2,5 (none = none), cover_doc a document's name or id for an e-book's first page (a Book cover gives its front panel, any other document its first page, fitted to the page; none = none), back_doc the same for an e-book PDF's last page (a Book cover gives its back panel, any other document its last page; none = none), epub_layout reflowable | fixed | pictures, epub_fonts on|off, epub_page_list on|off, " +
+    "skip_pages page positions like 1-2,5 (none = none), cover_doc a document's name or id for an e-book's first page (a Book cover gives its front panel, any other document its first page, fitted to the page; none = none), back_doc the same for an e-book PDF's last page (a Book cover gives its back panel, any other document its last page; none = none), epub_layout reflowable | fixed | pictures, epub_fonts on|off, epub_page_list on|off, epub_a11y who checked the EPUB's accessibility (e.g. Ace by DAISY 1.3, or the owner's name; only then does it claim EPUB Accessibility 1.1 WCAG 2 AA; none = none), " +
     "print_bleed, print_marks, print_spreads on|off, pictures print | screen, quality = JPEG quality 40-100 of its pictures (0 = the kind's own: print 90, e-book 85), dpi = its pictures' resolution 72-600 ppi (0 = pictures' own: print 300, screen 150), isbn_from pb | hb | eb (the Publishing format whose ISBN it carries; auto = the usual one); act remove deletes it; " +
     "act export makes that edition's file on the device (a PDF under /internal/Layout/PDF/, an EPUB under /internal/Layout/EPUB/, with its format's ISBN), out = a folder of Claude's for a copy; " +
     "list and export each go alone, as their own edit_in_app call (read_in_app also lists the editions)" +
@@ -548,9 +554,12 @@
     if (steps.some(function (st) { return st.op === "comment" && st.act !== "add" && !/^c[a-z0-9]{4,16}$/.test(String(st.id || "")); })) return { ok: false, err: "comment reply, resolve and reopen need id (a comment's id from read_in_app)" };
     if (steps.some(function (st) { return st.op === "comment" && (st.act === "add" || st.act === "reply") && !String(st.text || "").trim(); })) return { ok: false, err: "comment add and reply need text" };
     if (steps.some(function (st) { return st.op === "barcode" && st.price_code && !/^\d{5}$/.test(st.price_code); })) return { ok: false, err: "barcode: price_code is 5 digits (EAN-5, e.g. 90000 = no price)" };
+    if (steps.some(function (st) { return st.op === "barcode" && st.issn && !PRO.issnOk(st.issn); })) return { ok: false, err: "barcode: issn is not a valid ISSN (8 digits like 1234-5679, its check digit right)" };
+    if (steps.some(function (st) { return st.op === "barcode" && ((st.issue && !/^\d{2}$/.test(st.issue)) || (st.variant && !/^\d{2}$/.test(st.variant))); })) return { ok: false, err: "barcode: issue and variant are 2 digits (e.g. issue 05, variant 00)" };
+    if (steps.some(function (st) { return st.op === "barcode" && st.issue && !st.issn; })) return { ok: false, err: "barcode: issue goes with issn (a magazine); a book's add-on is price_code" };
     if (steps.some(function (st) { return st.op === "barcode" && st.isbn && !PRO.isbnOk(st.isbn); })) return { ok: false, err: "barcode: isbn is not a valid ISBN (13 digits starting 978 or 979, or an ISBN-10, with its check digit right; hyphens allowed)" };
-    var bcSmall = steps.filter(function (st) { return st.op === "barcode" && ((st.w > 0 && st.w < PRO.BC_MIN * PRO.barcodeW(st.price_code) - 0.005) || (st.h > 0 && st.h < PRO.BC_MIN * 30 - 0.005)); })[0];
-    if (bcSmall) return { ok: false, err: "barcode: at least 80% of its size: w " + (Math.ceil(PRO.BC_MIN * PRO.barcodeW(bcSmall.price_code) * 10) / 10) + " mm and h 24 mm or more (quiet zones included)" };
+    var bcSmall = steps.filter(function (st) { return st.op === "barcode" && ((st.w > 0 && st.w < PRO.BC_MIN * PRO.barcodeW(st.issn ? st.issue : st.price_code) - 0.005) || (st.h > 0 && st.h < PRO.BC_MIN * 30 - 0.005)); })[0];
+    if (bcSmall) return { ok: false, err: "barcode: at least 80% of its size: w " + (Math.ceil(PRO.BC_MIN * PRO.barcodeW(bcSmall.issn ? bcSmall.issue : bcSmall.price_code) * 10) / 10) + " mm and h 24 mm or more (quiet zones included)" };
     // E6
     var lgBad = steps.filter(function (st) { return st.op === "setup" && st.language && st.language !== "auto" && !/^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|\d{3}))?$/.test(st.language); })[0];
     if (lgBad) return { ok: false, err: "setup: language is a language code such as el, en, de, en-GB or grc (auto = the Publishing title's)" };
