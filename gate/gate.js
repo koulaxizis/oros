@@ -929,6 +929,154 @@
     });
   }
 
+  // NL-GROUPS (Γλαρόλυκοι inbox gl-20261214-newsletter-groups, Chris
+  // 2026-12-14): Newsletter's recipient groups are its segments
+  // (Τμήματα): a saved audience of one list, the subscribers with some
+  // tags and/or a language. newsletter_groups without groups lists the
+  // lists, their groups and their tags with how many active subscribers
+  // each has (counts only, never an address); with groups it makes or
+  // changes groups by name (a new one takes the tag of its own name
+  // unless tags are given). Subscribers, deletions and purchase rules
+  // stay in the app. Undo restores each group while unchanged since.
+  var NLG = { groups: 20, name: 120, tag: 40, tags: 20 };
+  var NLG_BUSY = ["sched", "sending", "paused"];
+  function nlLive(a) { return (Array.isArray(a) ? a : []).filter(function (x) { return isObj(x) && !x.del; }); }
+  // the list a call means → { l } | { err }
+  function nlList(d, want, lists) {
+    var ls = nlLive(d.lists), w = xText(want, NLG.name);
+    if (!ls.length) return { err: "Newsletter has no list yet: the owner makes one in the app first. Nothing was changed." };
+    if (!w) {
+      if (ls.length === 1 || !lists) return ls.length === 1 ? { l: ls[0] } : { all: ls };
+      return { err: "Newsletter has " + ls.length + " lists (" + ls.map(function (l) { return l.name; }).join(", ") + "): name one with list. Nothing was changed." };
+    }
+    var hit = ls.filter(function (l) { return l.id === w; })[0] || ls.filter(function (l) { return fold(l.name) === fold(w); })[0];
+    return hit ? { l: hit } : { err: "Newsletter has no list called \"" + w + "\". Its lists: " + ls.map(function (l) { return l.name; }).join(", ") + "." };
+  }
+  function nlActive(C, d, listId) { return C.subsOf(d, listId).filter(function (s) { return C.status(s) === "on"; }); }
+  function nlGroupOut(C, d, l, g, act) {
+    var o = { name: g.name, tags: g.tags.slice(), match: g.match, language: g.lang || "any",
+              active: act.filter(function (s) { return C.segMatch(g, s, l); }).length };
+    if (C.segBuys(g)) o.purchases = "this group also has purchase rules (set in the app)";
+    return o;
+  }
+  function nlListOut(C, d, l) {
+    var act = nlActive(C, d, l.id), per = {};
+    act.forEach(function (s) { s.tags.forEach(function (t) { per[fold(t)] = (per[fold(t)] || 0) + 1; }); });
+    return { id: l.id, name: l.name, active: act.length,
+             groups: C.segsOf(d, l.id).map(function (g) { return nlGroupOut(C, d, l, g, act); }),
+             tags: C.allTags(d, l.id).map(function (t) { return { tag: t, active: per[fold(t)] || 0 }; }) };
+  }
+  // → { ok, data } | { ok: false, err }
+  function nlGroupsRead(C, raw, args) {
+    var a = isObj(args) ? args : {}, d = C.normalize(isObj(raw) ? raw : {});
+    var pick = nlList(d, a.list, false);
+    if (pick.err) return /no list yet/.test(pick.err) ? { ok: true, data: { lists: [], note: "Newsletter has no list yet." } } : { ok: false, err: pick.err };
+    var ls = pick.l ? [pick.l] : pick.all;
+    return { ok: true, data: { lists: ls.map(function (l) { return nlListOut(C, d, l); }),
+                               note: "A group gets the active subscribers of its list with its tags (any or all of them) and its language. Subscribers get tags in Newsletter (by hand or a CSV import's tags column); their addresses are never shown here." } };
+  }
+  // → { ok, data, rows, undo, n } | { ok: false, err }; newId() makes a segment id
+  function nlGroups(C, raw, args, now, newId) {
+    if (!isObj(args)) return { ok: false, err: "The arguments must be an object." };
+    var list = args.groups;
+    if (!Array.isArray(list) || !list.length || list.length > NLG.groups) return { ok: false, err: "groups must be a list of 1 to " + NLG.groups + " groups." };
+    var d = C.normalize(isObj(raw) ? raw : {});
+    var pick = nlList(d, args.list, true);
+    if (pick.err) return { ok: false, err: pick.err };
+    var l = pick.l, mine = C.segsOf(d, l.id), seen = {}, plan = [], made = 0;
+    var busy = {};
+    nlLive(d.issues).forEach(function (x) { if (x.list === l.id && x.seg && NLG_BUSY.indexOf(x.st) >= 0) busy[x.seg] = 1; });
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i], w = "groups[" + i + "]: ";
+      if (!isObj(e)) return { ok: false, err: w + "must be an object." };
+      var name = xText(e.name, NLG.name);
+      if (!name) return { ok: false, err: w + "name is required." };
+      var cur = mine.filter(function (g) { return fold(g.name) === fold(name); })[0] || null;
+      var nn = e.new_name === undefined ? "" : xText(e.new_name, NLG.name);
+      if (e.new_name !== undefined && !nn) return { ok: false, err: w + "new_name must be a name." };
+      if (nn && !cur) return { ok: false, err: w + "there is no group \"" + name + "\" in " + l.name + " to rename; leave new_name out to make it." };
+      var final = nn || (cur ? cur.name : name);
+      if (seen[fold(name)] !== undefined) return { ok: false, err: w + "the same group as groups[" + seen[fold(name)] + "]." };
+      seen[fold(name)] = i;
+      var tags = null;
+      if (e.tags !== undefined) {
+        if (!Array.isArray(e.tags) || !e.tags.length || e.tags.length > NLG.tags || e.tags.some(function (t) { return typeof t !== "string" || !t.trim() || t.trim().length > NLG.tag; })) {
+          return { ok: false, err: w + "tags must be 1 to " + NLG.tags + " tags of at most " + NLG.tag + " characters; leave it out for the tag of the group's own name." };
+        }
+        tags = e.tags.map(function (t) { return xText(t, NLG.tag); });
+      }
+      if (e.match !== undefined && e.match !== "any" && e.match !== "all") return { ok: false, err: w + "match must be any or all." };
+      if (e.language !== undefined && ["any", "en", "el"].indexOf(e.language) < 0) return { ok: false, err: w + "language must be any, en or el." };
+      var base = cur ? JSON.parse(JSON.stringify(cur)) : { id: "", m: 0, list: l.id, name: name, tags: [xText(name, NLG.tag)], match: "any", lang: "" };
+      base.name = final;
+      if (tags) base.tags = tags;
+      if (e.match !== undefined) base.match = e.match;
+      if (e.language !== undefined) base.lang = e.language === "any" ? "" : e.language;
+      plan.push({ i: i, cur: cur, rec: base });
+      if (!cur) made++;
+    }
+    // a name a call gives must not be another group's (here or in this call)
+    var finals = {};
+    for (var j = 0; j < plan.length; j++) {
+      var fk = fold(plan[j].rec.name), own = plan[j].cur ? plan[j].cur.id : "";
+      var other = mine.filter(function (g) { return g.id !== own && fold(g.name) === fk && !plan.some(function (p) { return p.cur && p.cur.id === g.id && fold(p.rec.name) !== fk; }); })[0];
+      if (other || finals[fk] !== undefined) return { ok: false, err: "groups[" + plan[j].i + "]: " + l.name + " would have two groups called \"" + plan[j].rec.name + "\"." };
+      finals[fk] = j;
+    }
+    if (made && nlLive(d.segs).length + made > C.LIM.segs) return { ok: false, err: "Newsletter keeps at most " + C.LIM.segs + " groups (segments) in all; it has " + nlLive(d.segs).length + ". Nothing was changed." };
+    var rows = [], undo = [], recs = {};
+    plan.forEach(function (p) {
+      var rec = p.rec, st;
+      if (p.cur) {
+        var before = C.normSeg(p.cur), after = C.normSeg(rec);
+        if (JSON.stringify(before) === JSON.stringify(after)) st = "same";
+        else {
+          if (busy[p.cur.id]) { st = "busy"; }
+          else { st = "changed"; after.m = stampAfter(now, p.cur.m); recs[after.id] = after; undo.push({ id: after.id, m: after.m, prev: before }); rec = after; }
+        }
+      } else {
+        rec.id = newId("g");
+        rec.m = Math.floor(now);
+        rec = C.normSeg(rec);
+        st = "made";
+        recs[rec.id] = rec;
+        undo.push({ id: rec.id, m: rec.m, prev: null });
+      }
+      rows.push({ i: p.i, st: st, rec: rec });
+    });
+    var bz = rows.filter(function (r) { return r.st === "busy"; })[0];
+    if (bz) return { ok: false, err: "groups[" + bz.i + "]: the group \"" + bz.rec.name + "\" is the audience of an issue that is scheduled or being sent; change it in Newsletter after that issue. Nothing was changed." };
+    if (!undo.length) return { ok: true, data: null, rows: rows, list: l, undo: null, n: 0 };
+    var segs = d.segs.filter(function (g) { return !recs[g.id]; });
+    Object.keys(recs).forEach(function (id) { segs.push(recs[id]); });
+    d.segs = segs;
+    return { ok: true, data: C.normalize(d), rows: rows, list: l, undo: { app: "newsletter", segs: undo }, n: undo.length };
+  }
+  // the answer: each group as it is now, with its active subscribers
+  function nlGroupsAfter(C, data, l, rows) {
+    var act = nlActive(C, data, l.id);
+    return rows.map(function (r) {
+      var g = C.seg(data, r.rec.id) || r.rec;
+      return Object.assign({ status: r.st }, nlGroupOut(C, data, l, g, act));
+    });
+  }
+  // → { ok, data, n, kept } | { ok: false }
+  function nlGroupsUndo(C, raw, u, now) {
+    if (!isObj(u) || u.app !== "newsletter" || !Array.isArray(u.segs) || !isObj(raw)) return { ok: false };
+    var d = C.normalize(raw), n = 0, kept = 0;
+    u.segs.forEach(function (r) {
+      if (!isObj(r) || typeof r.id !== "string") return;
+      var at = -1;
+      for (var i = 0; i < d.segs.length; i++) if (d.segs[i].id === r.id) { at = i; break; }
+      if (at < 0) return;
+      var cur = d.segs[at];
+      if (cur.m !== r.m) { kept++; return; }
+      d.segs[at] = isObj(r.prev) ? Object.assign({}, r.prev, { m: stampAfter(now, cur.m) }) : { id: cur.id, m: stampAfter(now, cur.m), del: 1 };
+      n++;
+    });
+    return { ok: true, data: C.normalize(d), n: n, kept: kept };
+  }
+
   // publish_titles: raw = oros-publish-data (PUBLISH v1, Part IV).
   var TITLE_ST = { idea: "idea", prod: "in production", out: "published", oop: "out of print" };
   var ROLES = { a: "author", t: "translator", i: "illustrator", e: "editor", c: "cover", n: "narrator", o: "other" };
@@ -1082,6 +1230,7 @@
     if (DOCS.indexOf(id) >= 0) t.push("read_in_app");
     if (LINES[id]) t.push(LINES[id]);
     if (id === "mail") t.push("mail_attachment");   // MAIL-GATE A1
+    if (id === "newsletter") t.push("newsletter_groups");   // NL-GROUPS: without groups it only reads
     if (id === "files") t = t.concat(FILE_READ);
     if (id === "layout") t = t.concat(FILE_READ);   // GL-2: its proofs and PDFs, read only
     return t;
@@ -3016,7 +3165,8 @@
   // changes go through the Assistant's tools).
   var OWN_WRITES = { invoices: ["invoices_record", "invoices_payment", "invoices_received"], stock: ["stock_count", "stock_shop_sync"] };   // ST-GATE: stock
   var WRITES = { budget: ["budget_add", "budget_change", "budget_delete", "budget_areas", "budget_categories", "budget_transfer", "budget_balances", "budget_refresh", "budget_rules", "budget_month"],
-                 kanban: ["kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board"] };
+                 kanban: ["kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board"],
+                 newsletter: ["newsletter_groups"] };   // NL-GROUPS: its groups (segments), never subscribers
   // GATE-ACT (2026-11-08): the apps Claude may change with the
   // Assistant's own tools, run in a hidden Assistant frame
   // (assistant.js GATE). = the Assistant's create / change apps, less
@@ -3046,6 +3196,7 @@
                 "invoices_payment",   // INV-PAY
                 "invoices_received",  // LINK-5
                 "stock_count", "stock_shop_sync",   // ST-GATE: the shop is read when orOS opens
+                "newsletter_groups",   // NL-GROUPS
                 "local_folders_request",   // LOCAL-GONE: kept so a queued one is answered (localAsk says it is gone)
                 "claude_folders_request",   // CF-ASK: the same for a folder of the orOS disk
                 // 5.96.00: by refs from the copy's index (kept on the device); never action delete
@@ -3198,21 +3349,21 @@
           undone: "undone", undo: "To undo one: orOS › Settings › Claude (orOS Gate) › Claude's changes.", items: "{n} items",
           tools: { budget_add: "added Budget entries", budget_change: "changed a Budget entry", budget_delete: "deleted Budget entries", budget_areas: "changed Budget's areas", budget_categories: "changed Budget's categories", budget_rules: "changed Budget's import rules", budget_month: "closed or reopened a month in Budget", budget_transfer: "turned a Budget entry into a transfer", budget_balances: "matched Budget's account balances",
                    kanban_add_cards: "added Kanban cards", kanban_move_cards: "moved Kanban cards", kanban_change_card: "changed a Kanban card",
-                   kanban_add_columns: "added, renamed or set up Kanban columns", kanban_add_board: "made a Kanban board", invoices_record: "recorded invoices issued elsewhere", invoices_payment: "recorded payments on invoices", invoices_received: "recorded invoices received from suppliers", stock_count: "added or counted products in Stock", stock_shop_sync: "brought the shop's products and quantities into Stock",
+                   kanban_add_columns: "added, renamed or set up Kanban columns", kanban_add_board: "made a Kanban board", invoices_record: "recorded invoices issued elsewhere", invoices_payment: "recorded payments on invoices", invoices_received: "recorded invoices received from suppliers", stock_count: "added or counted products in Stock", stock_shop_sync: "brought the shop's products and quantities into Stock", newsletter_groups: "made or changed recipient groups in Newsletter",
                    create_items: "added items in {app}", change_item: "changed items in {app}", link_contact: "linked contacts in {app}",
                    link_items: "linked items in {app}", undo_change: "undid changes in {app}", edit_in_app: "changed documents in {app}", files_write: "wrote files", files_move: "moved files", files_delete: "deleted files" } },
     el: { subject: "orOS: οι αλλαγές του Claude στις {day}", intro: "Ο Claude έκανε σήμερα αυτές τις αλλαγές στο orOS σου ({n}):",
           undone: "αναιρέθηκε", undo: "Για αναίρεση: orOS › Ρυθμίσεις › Claude (orOS Gate) › Αλλαγές του Claude.", items: "{n} στοιχεία",
           tools: { budget_add: "πρόσθεσε εγγραφές στο Budget", budget_change: "άλλαξε μια εγγραφή του Budget", budget_delete: "έσβησε εγγραφές του Budget", budget_areas: "άλλαξε τους τομείς του Budget", budget_categories: "άλλαξε τις κατηγορίες του Budget", budget_rules: "άλλαξε τους κανόνες εισαγωγής του Budget", budget_month: "έκλεισε ή άνοιξε ξανά έναν μήνα στο Budget", budget_transfer: "έκανε μια εγγραφή του Budget μεταφορά", budget_balances: "συμφώνησε τα υπόλοιπα λογαριασμών του Budget",
                    kanban_add_cards: "πρόσθεσε κάρτες στο Kanban", kanban_move_cards: "μετακίνησε κάρτες στο Kanban", kanban_change_card: "άλλαξε μια κάρτα του Kanban",
-                   kanban_add_columns: "πρόσθεσε, μετονόμασε ή ρύθμισε στήλες στο Kanban", kanban_add_board: "έφτιαξε πίνακα στο Kanban", invoices_record: "κατέγραψε παραστατικά που εκδόθηκαν αλλού", invoices_payment: "κατέγραψε πληρωμές τιμολογίων", invoices_received: "κατέγραψε τιμολόγια αγορών", stock_count: "πρόσθεσε ή μέτρησε προϊόντα στο Απόθεμα", stock_shop_sync: "έφερε τα προϊόντα και τις ποσότητες του καταστήματος στο Απόθεμα",
+                   kanban_add_columns: "πρόσθεσε, μετονόμασε ή ρύθμισε στήλες στο Kanban", kanban_add_board: "έφτιαξε πίνακα στο Kanban", invoices_record: "κατέγραψε παραστατικά που εκδόθηκαν αλλού", invoices_payment: "κατέγραψε πληρωμές τιμολογίων", invoices_received: "κατέγραψε τιμολόγια αγορών", stock_count: "πρόσθεσε ή μέτρησε προϊόντα στο Απόθεμα", stock_shop_sync: "έφερε τα προϊόντα και τις ποσότητες του καταστήματος στο Απόθεμα", newsletter_groups: "έφτιαξε ή άλλαξε ομάδες παραληπτών στο Newsletter",
                    create_items: "πρόσθεσε εγγραφές ({app})", change_item: "άλλαξε εγγραφές ({app})", link_contact: "συνέδεσε επαφές ({app})",
                    link_items: "συνέδεσε εγγραφές ({app})", undo_change: "αναίρεσε αλλαγές ({app})", edit_in_app: "άλλαξε έγγραφα ({app})", files_write: "έγραψε αρχεία", files_move: "μετακίνησε αρχεία", files_delete: "έσβησε αρχεία" } },
     de: { subject: "orOS: Claudes Änderungen am {day}", intro: "Claude hat heute Folgendes in deinem orOS geändert ({n}):",
           undone: "rückgängig gemacht", undo: "Rückgängig machen: orOS › Einstellungen › Claude (orOS Gate) › Claudes Änderungen.", items: "{n} Einträge",
           tools: { budget_add: "Budget-Einträge hinzugefügt", budget_change: "einen Budget-Eintrag geändert", budget_delete: "Budget-Einträge gelöscht", budget_areas: "die Bereiche im Budget geändert", budget_categories: "die Kategorien im Budget geändert", budget_rules: "die Importregeln im Budget geändert", budget_month: "einen Monat im Budget abgeschlossen oder wieder geöffnet", budget_transfer: "einen Budget-Eintrag in eine Umbuchung verwandelt", budget_balances: "die Kontostände im Budget abgeglichen",
                    kanban_add_cards: "Kanban-Karten hinzugefügt", kanban_move_cards: "Kanban-Karten verschoben", kanban_change_card: "eine Kanban-Karte geändert",
-                   kanban_add_columns: "Kanban-Spalten hinzugefügt, umbenannt oder eingestellt", kanban_add_board: "ein Kanban-Board angelegt", invoices_record: "anderswo ausgestellte Rechnungen erfasst", invoices_payment: "Zahlungen zu Rechnungen erfasst", invoices_received: "Eingangsrechnungen erfasst", stock_count: "Produkte im Lager hinzugefügt oder gezählt", stock_shop_sync: "Produkte und Mengen des Shops ins Lager übernommen",
+                   kanban_add_columns: "Kanban-Spalten hinzugefügt, umbenannt oder eingestellt", kanban_add_board: "ein Kanban-Board angelegt", invoices_record: "anderswo ausgestellte Rechnungen erfasst", invoices_payment: "Zahlungen zu Rechnungen erfasst", invoices_received: "Eingangsrechnungen erfasst", stock_count: "Produkte im Lager hinzugefügt oder gezählt", stock_shop_sync: "Produkte und Mengen des Shops ins Lager übernommen", newsletter_groups: "Empfängergruppen im Newsletter angelegt oder geändert",
                    create_items: "Einträge hinzugefügt ({app})", change_item: "Einträge geändert ({app})", link_contact: "Kontakte verknüpft ({app})",
                    link_items: "Einträge verknüpft ({app})", undo_change: "Änderungen rückgängig gemacht ({app})", edit_in_app: "Dokumente geändert ({app})", files_write: "Dateien geschrieben", files_move: "Dateien verschoben", files_delete: "Dateien gelöscht" } }
   };
@@ -3441,7 +3592,7 @@
     return out;
   }
   var core = { mailAttArgs: mailAttArgs, mailAttPick: mailAttPick, mailAttBlocked: mailAttBlocked, mailAttFile: mailAttFile, mailArgs: mailArgs, mailMask: mailMask, mailPlainRx: mailPlainRx, mailRef: mailRef, mailRefParse: mailRefParse, mailPick: mailPick, mailRows: mailRows, mailSummary: mailSummary, mailItem: mailItem, MAIL_NOTE: MAIL_NOTE,
-              screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesBills: invoicesBills, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, stockCount: stockCount, stockShopPlan: stockShopPlan, stockBrand: stockBrand, stockApply: stockApply, stockUndo: stockUndo, stockAfter: stockAfter, publishTitles: publishTitles,
+              screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesBills: invoicesBills, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, stockCount: stockCount, stockShopPlan: stockShopPlan, stockBrand: stockBrand, stockApply: stockApply, stockUndo: stockUndo, stockAfter: stockAfter, nlGroups: nlGroups, nlGroupsRead: nlGroupsRead, nlGroupsUndo: nlGroupsUndo, nlGroupsAfter: nlGroupsAfter, NLG: NLG, publishTitles: publishTitles,
                relayOf: relayOf, RELAY: RELAY, isLate: isLate, budgetWrite: budgetWrite, budgetUndo: budgetUndo, canWrite: canWrite,
                kanbanWrite: kanbanWrite, kanbanUndo: kanbanUndo, lvFrom: lvFrom, joinHash: joinHash, chgMerge: chgMerge, seatMerge: seatMerge, seatClean: seatClean,
                stableArgs: stableArgs, digMerge: digMerge, digClean: digClean, digDue: digDue, digText: digText, ymd: ymd,
@@ -3982,6 +4133,7 @@
       // budget_lines needs a range: since 6.05.02 the copy keeps its lines
       // of about 400 days (ans.__bgl, bglCopy) and the relay answers any range
       if (LINES[id] && id !== "budget") calls.push([LINES[id], {}]);
+      if (id === "newsletter") calls.push(["newsletter_groups", {}]);   // NL-GROUPS: the groups, read with orOS closed
     });
     // 6.05.02: what Claude changed (the last 30 days), as the default answer
     calls.push(["change_history", { _def: 1 }]);
@@ -4961,6 +5113,7 @@
     if (name === "invoices_received") return invoicesBillsChange(args, p, names, okIds, opt.at);   // LINK-5
     if (name === "stock_count") return stockCountChange(args, p, names, opt.at);         // ST-GATE
     if (name === "stock_shop_sync") return stockShopChange(args, p, names);              // ST-GATE
+    if (name === "newsletter_groups") return nlGroupsChange(args, p, names, okIds, opt.at);   // NL-GROUPS
     if (name === "local_folders_request") return localAsk(args, p);   // TRAY-2
     if (name === "claude_folders_request") return claudeAsk(args, p);   // CF-ASK
     return Promise.resolve({ ok: false, c: "Unknown tool." });
@@ -5508,6 +5661,28 @@
     var uid = stockSave(ap.data, "stock_count", ids.length, ap.undo, now);
     if (!uid) return Promise.resolve({ ok: false, c: "orOS could not save the change on the device; nothing was changed." });
     return Promise.resolve({ ok: true, a: ["stock"], k: ids.length, u: uid, c: JSON.stringify({ added: st.added, updated: st.updated, same: st.same, counted: st.qty, products: stockAfter(S, ap.data, ids) }) });
+  }
+  // NL-GROUPS: newsletter_groups on this device. Without groups it reads
+  // (Newsletter readable); with groups it changes (Newsletter «may change»).
+  function nlGroupsChange(args, p, names, okIds, at) {
+    var now = Date.now(), C = root.OrosNewsletterCore, a0 = isObj(args) ? args : {};
+    if (okIds.indexOf("newsletter") < 0) return Promise.resolve({ ok: false, c: "The owner does not let Claude read Newsletter (orOS › Settings › Connected services › orOS Gate)." });
+    if (!C || typeof C.normSeg !== "function") return Promise.resolve({ ok: false, c: "Newsletter is not loaded on the device yet; try again in a moment. Nothing was changed." });
+    var raw = readStore("oros-newsletter-data");
+    if (a0.groups === undefined) {
+      var rd = nlGroupsRead(C, raw, a0);
+      return Promise.resolve(rd.ok ? { ok: true, a: ["newsletter"], k: rd.data.lists.length, c: JSON.stringify(rd.data) } : { ok: false, c: rd.err });
+    }
+    if (!canWrite(p.lv, p.hold, "newsletter", now)) return Promise.resolve({ ok: false, c: closedMsg(p, "newsletter", names.newsletter || "Newsletter") });
+    var r = nlGroups(C, raw, a0, now, function (pre) { return C.randomId(pre); });
+    if (!r.ok) return Promise.resolve({ ok: false, c: r.err });
+    if (!r.data) return Promise.resolve({ ok: true, a: ["newsletter"], k: 0, c: JSON.stringify({ list: r.list.name, groups: nlGroupsAfter(C, C.normalize(isObj(raw) ? raw : {}), r.list, r.rows), note: "Nothing new: every group is already like this." }) });
+    if (at && lateIn(raw, r.data, at)) return Promise.resolve({ ok: false, late: 1, c: LATE_TXT });
+    if (!writeJSON("oros-newsletter-data", r.data)) return Promise.resolve({ ok: false, c: "orOS could not save the change on the device; nothing was changed." });
+    dirty();
+    var uid = remember("newsletter", "newsletter_groups", r.undo, now, r.n);
+    return Promise.resolve({ ok: true, a: ["newsletter"], k: r.n, u: uid, c: JSON.stringify({ list: r.list.name, groups: nlGroupsAfter(C, r.data, r.list, r.rows),
+      note: "Each group is the active subscribers of the list with its tags; subscribers get tags in Newsletter (by hand or a CSV import's tags column). An issue picks a group as its audience in Newsletter." }) });
   }
   // links/woo.js (the Stock app's shop mapping), loaded on first use
   var wooP = null;
@@ -7123,6 +7298,14 @@
         if (writeJSON(CHG_KEY, chgMerge(l, [Object.assign({}, e, { done: Date.now() })]))) dirty();
         changed();
         return { ok: true, n: ir.n, kept: ir.kept };
+      }
+      if (e.app === "newsletter") {                   // NL-GROUPS: newsletter_groups
+        var NC0 = root.OrosNewsletterCore, nr = NC0 ? nlGroupsUndo(NC0, readStore("oros-newsletter-data"), e.x, Date.now()) : { ok: false };
+        if (!nr.ok || !writeJSON("oros-newsletter-data", nr.data)) return { ok: false };
+        dirty();
+        if (writeJSON(CHG_KEY, chgMerge(l, [Object.assign({}, e, { done: Date.now() })]))) dirty();
+        changed();
+        return { ok: true, n: nr.n, kept: nr.kept };
       }
       if (e.app === "stock") {                        // ST-GATE: stock_count, stock_shop_sync
         var SC0 = root.OrosStockCore, sr = SC0 ? stockUndo(SC0, readStore("oros-stock-data"), e.x, Date.now()) : { ok: false };

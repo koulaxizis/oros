@@ -886,7 +886,7 @@
       "hist.more": "and {n} more",
       "hist.noMod": "that app's part of the Assistant could not be loaded",
       "hist.kbKept": "the columns were changed since, so they were kept",
-      "bg.add": "New Budget entries", "bg.change": "A Budget entry changes", "bg.delete": "Budget entries deleted", "kb.card": "Card", "kb.subGone": "subtask removed", "bg.areas": "Budget's areas", "bg.cats": "Budget's categories", "bg.rules": "Budget's import rules", "bg.month": "A month in Budget closes or reopens", "bg.xfer": "An entry becomes a transfer", "bg.bal": "Account balances", "tool.bank": "Budget: new bookings from the banks", "hist.bgKept": "the entries were changed since, so they were kept", "iv.have": "Already in Invoices", "iv.paid": "paid", "hist.ivKept": "the documents were changed since, so they were kept", "st.new": "new", "st.qty": "counted", "hist.stKept": "the products were changed since, so they were kept",
+      "bg.add": "New Budget entries", "bg.change": "A Budget entry changes", "bg.delete": "Budget entries deleted", "kb.card": "Card", "kb.subGone": "subtask removed", "bg.areas": "Budget's areas", "bg.cats": "Budget's categories", "bg.rules": "Budget's import rules", "bg.month": "A month in Budget closes or reopens", "bg.xfer": "An entry becomes a transfer", "bg.bal": "Account balances", "tool.bank": "Budget: new bookings from the banks", "hist.bgKept": "the entries were changed since, so they were kept", "iv.have": "Already in Invoices", "iv.paid": "paid", "hist.ivKept": "the documents were changed since, so they were kept", "st.new": "new", "st.qty": "counted", "ng.new": "new group", "ng.chg": "changes", "ng.title": "Share Newsletter's groups?", "ng.text": "Their names, tags and how many active subscribers each has; never an address.", "ng.none": "No groups yet.", "hist.stKept": "the products were changed since, so they were kept", "hist.ngKept": "the groups were changed since, so they were kept",
       "hist.noStickies": "Sticky Notes is not running in this orOS window",
       "hist.k.add": "Added in {app}",
       "hist.k.change": "Changed in {app}",
@@ -1756,7 +1756,7 @@
       "hist.more": "και {n} ακόμη",
       "hist.noMod": "δεν φορτώθηκε το κομμάτι του Βοηθού για αυτή την εφαρμογή",
       "hist.kbKept": "οι στήλες άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
-      "bg.add": "Νέες εγγραφές στο Budget", "bg.change": "Αλλάζει μια εγγραφή του Budget", "bg.delete": "Διαγράφονται εγγραφές του Budget", "kb.card": "Κάρτα", "kb.subGone": "η υποεργασία αφαιρείται", "bg.areas": "Οι τομείς του Budget", "bg.cats": "Οι κατηγορίες του Budget", "bg.rules": "Οι κανόνες εισαγωγής του Budget", "bg.month": "Ένας μήνας στο Budget κλείνει ή ανοίγει ξανά", "bg.xfer": "Μια εγγραφή γίνεται μεταφορά", "bg.bal": "Υπόλοιπα λογαριασμών", "tool.bank": "Budget: νέες κινήσεις από τις τράπεζες", "hist.bgKept": "οι εγγραφές άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "iv.have": "Υπάρχει ήδη στο Invoices", "iv.paid": "εξοφλημένο", "hist.ivKept": "τα παραστατικά άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "st.new": "νέο", "st.qty": "καταμέτρηση", "hist.stKept": "τα προϊόντα άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
+      "bg.add": "Νέες εγγραφές στο Budget", "bg.change": "Αλλάζει μια εγγραφή του Budget", "bg.delete": "Διαγράφονται εγγραφές του Budget", "kb.card": "Κάρτα", "kb.subGone": "η υποεργασία αφαιρείται", "bg.areas": "Οι τομείς του Budget", "bg.cats": "Οι κατηγορίες του Budget", "bg.rules": "Οι κανόνες εισαγωγής του Budget", "bg.month": "Ένας μήνας στο Budget κλείνει ή ανοίγει ξανά", "bg.xfer": "Μια εγγραφή γίνεται μεταφορά", "bg.bal": "Υπόλοιπα λογαριασμών", "tool.bank": "Budget: νέες κινήσεις από τις τράπεζες", "hist.bgKept": "οι εγγραφές άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "iv.have": "Υπάρχει ήδη στο Invoices", "iv.paid": "εξοφλημένο", "hist.ivKept": "τα παραστατικά άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "st.new": "νέο", "st.qty": "καταμέτρηση", "ng.new": "νέα ομάδα", "ng.chg": "αλλάζει", "ng.title": "Να δοθούν οι ομάδες του Newsletter;", "ng.text": "Ονόματα, ετικέτες και πόσους ενεργούς συνδρομητές έχει η καθεμία· ποτέ διευθύνσεις.", "ng.none": "Δεν υπάρχουν ομάδες ακόμα.", "hist.stKept": "τα προϊόντα άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "hist.ngKept": "οι ομάδες άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
       "hist.noStickies": "οι Σημειώσεις δεν τρέχουν σε αυτό το παράθυρο του orOS",
       "hist.k.add": "Προσθήκη: {app}",
       "hist.k.change": "Αλλαγή: {app}",
@@ -3829,6 +3829,7 @@
     var plOn = !builtin && partnerLinksOn(crIds, apps);
     var rcApps = builtin || ro || !inFocus("meals") ? [] : recipeApps();
     var nlOn = !builtin && !ro && !!installed().newsletter && inFocus("newsletter");
+    var ngOn = nlOn && ngReady(apps);   // NL-GROUPS: Newsletter readable and the gate's cores here
     var ruOn = !builtin && !ro && !!installed().automations && !!window.OrosAutoCore && inFocus("automations");
     var cvOn = !builtin && !ro && !!installed().layout && inFocus("layout");
     var wmode = ro && !rtCtx.r.web ? "" : webMode(pid);
@@ -3856,7 +3857,7 @@
                                             changes: chgApps.length > 0, creates: crIds, links: lkOn, partnerLinks: plOn, web: !!wmode && wmode !== "native", page: wmode === "native",
                                             actions: acts, history: hiOn,
                                             recipes: rcApps.map(function (a) { return a.id; }), rules: ruOn, newsletter: nlOn, cover: cvOn, openFile: fileOn, edits: edCats, rebuild: rbOn, house: rbOn, epub: rbOn, mockup: !builtin && !!installed().mockups && inFocus("mockups"),
-                                            lines: lineIds(apps), mail: mailOn(apps), kbCols: kbColsOn(chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), stockGate: stOn(chgApps), files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode });
+                                            lines: lineIds(apps), mail: mailOn(apps), kbCols: kbColsOn(chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), stockGate: stOn(chgApps), nlGroups: ngOn, files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode });
     if (ro) tools = tools.filter(function (x) { return !!RT_READ[x.name]; }).concat(builtin ? [] : RT.TOOLS);
     if (lean) tools = C.leanTools(tools, focus);
     var system = C.systemPrompt({
@@ -4136,6 +4137,7 @@
     if (call.name === "invoices_record") return invRecordTool(c, call.args, apps);   // INV-EXT-AS
     if (call.name === "stock_count") return stockCountTool(call.args, apps);   // GATE-PAR #17
     if (call.name === "stock_shop_sync") return stockSyncTool(call.args, apps);   // GATE-PAR #17
+    if (call.name === "newsletter_groups") return nlGroupsTool(call.args, apps);   // NL-GROUPS
     if (call.name === "budget_refresh") return bankNow(apps);
     if (call.name === "propose_entry") return Promise.resolve(proposeEntry(call.args));
     if (call.name === "open_file") return Promise.resolve(proposeOpenFile(c, call.args));
@@ -8502,6 +8504,19 @@
       markAppDirty();
       return Promise.resolve({ ok: true });
     }
+    if (mem.ng) {   // NL-GROUPS: groups of newsletter_groups
+      var GN = gateCore();
+      if (!GN || typeof GN.nlGroupsUndo !== "function") return Promise.resolve(undoFail(t("hist.noMod")));
+      return coreOf("OrosNewsletterCore", "../newsletter/core.js").then(function (NC) {
+        if (!NC) return undoFail(t("hist.noMod"));
+        var rn = GN.nlGroupsUndo(NC, readStore(mem.key), mem.ng, now);
+        if (!rn.ok) return undoFail(t("hist.noMod"));
+        if (!rn.n) return undoFail(t("hist.ngKept"));
+        if (!writeStore(mem.key, rn.data)) return undoFail(t("chg.storage"));
+        markAppDirty();
+        return { ok: true };
+      });
+    }
     if (mem.su) {   // GATE-PAR #17: products of stock_count / stock_shop_sync
       var GS = gateCore();
       if (!GS || typeof GS.stockUndo !== "function") return Promise.resolve(undoFail(t("hist.noMod")));
@@ -9534,6 +9549,54 @@
       var key = "oros-stock-data";
       return stockCard(app, S, key, function () { return G.stockCount(S, readStore(key), args, Date.now(), kbId); }, {}, "Assistant");
     }, function () { return { content: "Error: Stock could not be loaded; try again in a moment. Nothing was changed.", err: 1 }; });
+  }
+  // NL-GROUPS (Chris 2026-12-14): newsletter_groups with the gate's own
+  // nlGroupsRead / nlGroups / nlGroupsUndo. Reading shares only names,
+  // tags and counts (a card first unless Newsletter is "always"); a
+  // change is one all-or-none card, planned again on what is stored.
+  function ngReady(apps) {
+    var G = gateCore();
+    return !!G && typeof G.nlGroups === "function" && !!appOf(apps, "newsletter");
+  }
+  function nlGroupsTool(args, apps) {
+    var G = gateCore(), app = appOf(apps, "newsletter"), key = "oros-newsletter-data";
+    if (!app || !G || typeof G.nlGroups !== "function") return Promise.resolve({ content: "Error: the user does not let the assistant read Newsletter.", err: 1 });
+    var a0 = args && typeof args === "object" && !Array.isArray(args) ? args : {};
+    return coreOf("OrosNewsletterCore", "../newsletter/core.js").then(function (NC) {
+      if (!NC || typeof NC.normSeg !== "function") return { content: "Error: Newsletter could not be loaded; try again in a moment. Nothing was changed.", err: 1 };
+      if (a0.groups === undefined) {
+        var rd = G.nlGroupsRead(NC, readStore(key), a0);
+        if (!rd.ok) return { content: "Error: " + rd.err, err: 1 };
+        var prev = [];
+        rd.data.lists.forEach(function (l) { l.groups.forEach(function (g) { prev.push(l.name + " · " + g.name + " · " + g.active); }); });
+        var okP = app.perm === "always" ? Promise.resolve(true) : askCard(t("ng.title"), t("ng.text"), prev.slice(0, 40).join("\n") || t("ng.none"));
+        return okP.then(function (ok) {
+          if (!ok) return { content: JSON.stringify({ app: "newsletter", note: "The user chose not to share Newsletter's groups." }), ui: { k: "sumNo", app: app.name } };
+          return { content: JSON.stringify(rd.data), ui: { k: "sum", app: app.name } };
+        });
+      }
+      var test = G.nlGroups(NC, readStore(key), a0, Date.now(), function (pre) { return NC.randomId(pre); });
+      if (!test.ok) return { content: "Error: " + test.err, err: 1, ui: { k: "chgErr", app: app.name } };
+      if (!test.data) return { content: JSON.stringify({ list: test.list.name, groups: G.nlGroupsAfter(NC, NC.normalize(readStore(key) || {}), test.list, test.rows), note: "Nothing new: every group is already like this." }) };
+      var rows = test.rows.filter(function (r) { return r.st !== "same"; }).map(function (r) {
+        return { title: String(r.rec.name).slice(0, 80), sub: [t(r.st === "made" ? "ng.new" : "ng.chg"), r.rec.tags.join(", "), r.rec.lang ? r.rec.lang.toUpperCase() : ""].filter(Boolean).join(" · ") };
+      });
+      var base = { k: "create", app: app.name, rows: rows };
+      return askCreate(app.name, rows, false).then(function (ok) {
+        if (!ok || rows.some(function (r, i) { return ok.skip[i]; })) { base.st = "declined"; return { content: JSON.stringify({ note: "The user did not apply it (all or none). Nothing was changed." }), ui: base }; }
+        var now = Date.now(), res = G.nlGroups(NC, readStore(key), a0, now, function (pre) { return NC.randomId(pre); });   // again on what is stored now
+        if (!res.ok) { base.st = "failed"; base.msg = res.err; return { content: "Error: " + res.err, err: 1, ui: base }; }
+        if (!res.data) { base.st = "declined"; return { content: JSON.stringify({ note: "Nothing new: every group is already like this." }), ui: base }; }
+        if (!writeStore(key, res.data)) { base.st = "failed"; base.msg = t("chg.storage"); return { content: "Error: Newsletter could not be saved on the device (storage full?). Nothing was changed.", err: 1, ui: base }; }
+        markAppDirty();
+        var uid = newId();
+        remember(uid, { app: "newsletter", key: key, ng: res.undo }, { kind: "change", act: "edit", app: "newsletter", name: app.name, items: res.rows.map(function (r) { return String(r.rec.name); }).slice(0, 50) });
+        base.st = "done";
+        base.u = uid;
+        base.added = rows.map(function (r, i) { return i; });
+        return { content: JSON.stringify({ list: res.list.name, groups: G.nlGroupsAfter(NC, res.data, res.list, res.rows), note: "The user applied it. They can undo it. Subscribers get the tags in Newsletter; an issue picks a group as its audience there." }), ui: base };
+      });
+    }, function () { return { content: "Error: Newsletter could not be loaded; try again in a moment. Nothing was changed.", err: 1 }; });
   }
   function stFold(x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
   function stockSyncTool(args, apps) {

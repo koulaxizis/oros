@@ -1,0 +1,114 @@
+"use strict";
+// NL-GROUPS (Γλαρόλυκοι inbox gl-20261214-newsletter-groups): in the real
+// shell, list_apps offers Newsletter with newsletter_groups, the tool
+// reads the groups with counts (no address), makes the four groups the
+// owner wants, the Newsletter app sees them, and Claude's change undoes.
+// With Newsletter at read only the change is refused.
+// Real shell in Chromium; the gate socket is faked.
+// Run: node --test tests/
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
+const http = require("http");
+const ROOT = path.join(__dirname, "..");
+
+function chromium() {
+  for (const mod of ["playwright", "/opt/node22/lib/node_modules/playwright"]) {
+    try { const pw = require(mod); const exe = pw.chromium.executablePath(); if (exe && fs.existsSync(exe)) return pw; } catch (e) {}
+  }
+  return null;
+}
+const PW = chromium();
+const MIME = { ".html": "text/html", ".js": "application/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml",
+  ".txt": "text/plain", ".webmanifest": "application/manifest+json", ".woff2": "font/woff2" };
+function serve() {
+  return new Promise((res) => {
+    const srv = http.createServer((req, rsp) => {
+      let p = decodeURIComponent(req.url.split("?")[0]);
+      if (p.endsWith("/")) p += "index.html";
+      const f = path.join(ROOT, p);
+      if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { rsp.writeHead(404); return rsp.end(); }
+      rsp.writeHead(200, { "Content-Type": MIME[path.extname(f)] || "application/octet-stream" });
+      fs.createReadStream(f).pipe(rsp);
+    });
+    srv.listen(0, "127.0.0.1", () => res(srv));
+  });
+}
+const b64u = (b) => Buffer.from(b).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+
+
+
+const NL = { ver: 1, lists: [{ id: "lst1", m: 1, name: "Γλαρόλυκοι", salt: "abcdefghijk" }],
+  subs: [["sa1", ["Πελάτες"]], ["sa2", ["Πελάτες", "Τύπος"]], ["sa3", ["Ομάδα"]], ["sa4", ["Καταστήματα"]]].map(([id, tags]) => ({ id, m: 1, list: "lst1", email: id + "@example.org", tags, at: 1, conf: 2 })) };
+
+async function run(level) {
+  const ID = "GaTeBoX0123456789_-abc", TOK = "T".repeat(43);
+  const srv = await serve();
+  const br = await PW.chromium.launch({ args: ["--no-sandbox"] });
+  try {
+    const ctx = await br.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 800 }, locale: "en-US" });
+    const page = await ctx.newPage();
+    const errs = []; page.on("pageerror", (e) => errs.push(String(e)));
+    const got = []; let sock = null;
+    await page.routeWebSocket(/relay\.test\/gate\/ws/, (ws) => {
+      sock = ws;
+      ws.onMessage((m) => { if (m === "ping" || m === "v0" || m === "v1") return; try { const o = JSON.parse(m); if (o.r) got.push(o); } catch (e) {} });
+      setTimeout(() => ws.send(JSON.stringify({ hi: Date.now() })), 50);
+    });
+    await page.route(/relay\.test/, (r) => r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true,"data":{"ok":true}}' }));
+    await page.addInitScript(([ID, TOK, level, NL]) => {
+      if (sessionStorage.getItem("seeded")) return;
+      sessionStorage.setItem("seeded", "1");
+      localStorage.setItem("oros-gate", JSON.stringify({ on: true, id: ID, tok: TOK, r: "https://relay.test", lv: { newsletter: level }, at: 1, lvd: 1 }));
+      localStorage.setItem("oros-newsletter-data", JSON.stringify(NL));
+    }, [ID, TOK, level, NL]);
+    await page.goto("http://127.0.0.1:" + srv.address().port + "/?standalone");
+    for (let i = 0; i < 40 && !sock; i++) await page.waitForTimeout(250);
+    await page.waitForTimeout(2500);
+    const call = async (n, a) => {
+      const q = (n + "QQQQQQQQQQQQQQQQ").replace(/[^A-Za-z0-9]/g, "Q").slice(0, 16);
+      const before = got.length;
+      sock.send(JSON.stringify({ q: q, n: n, a: a, dl: Date.now() + 25000 }));
+      for (let i = 0; i < 120 && got.length === before; i++) await page.waitForTimeout(250);
+      return got[before] || null;
+    };
+    const apps = await call("list_apps", {});
+    const read = await call("newsletter_groups", {});
+    const make = await call("newsletter_groups", { groups: [{ name: "Πελάτες" }, { name: "Τύπος" }, { name: "Ομάδα" }, { name: "Καταστήματα" }] });
+    const segs = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("oros-newsletter-data")); return window.OrosNewsletterCore.segsOf(window.OrosNewsletterCore.normalize(d), "lst1").map((g) => [g.name, g.tags]); });
+    const undo = await page.evaluate(() => { const G = window.orosGate, c = G.changes().filter((e) => e.app === "newsletter" && e.undo)[0]; return c ? G.undo(c.id) : null; });
+    const after = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("oros-newsletter-data")); return window.OrosNewsletterCore.segsOf(window.OrosNewsletterCore.normalize(d), "lst1").length; });
+    return { apps, read, make, segs, undo, after, errs };
+  } finally { await br.close(); srv.close(); }
+}
+const opt = { skip: PW ? false : "Playwright / Chromium not installed", timeout: 180000 };
+test("Newsletter may change: list_apps offers newsletter_groups; read counts, make four groups, undo", opt, async () => {
+  const r = await run("write");
+  assert.deepEqual(r.errs, []);
+  const a = JSON.parse(r.apps.c).apps.find((x) => x.id === "newsletter");
+  assert.ok(a, "Newsletter is in list_apps");
+  assert.deepEqual(a.tools, ["search_data", "read_item", "newsletter_groups"]);
+  assert.deepEqual(a.change_tools, ["newsletter_groups"]);
+  assert.equal(r.read && r.read.ok, true, JSON.stringify(r.read));
+  const l = JSON.parse(r.read.c).lists[0];
+  assert.equal(l.active, 4);
+  assert.deepEqual(l.groups, []);
+  assert.doesNotMatch(r.read.c, /@example\.org/);
+  assert.equal(r.make && r.make.ok, true, JSON.stringify(r.make));
+  assert.deepEqual(JSON.parse(r.make.c).groups.map((g) => [g.name, g.status, g.active]), [["Πελάτες", "made", 2], ["Τύπος", "made", 1], ["Ομάδα", "made", 1], ["Καταστήματα", "made", 1]]);
+  assert.deepEqual(r.segs.map((g) => g[0] + ":" + g[1].join(",")).sort(), ["Καταστήματα:Καταστήματα", "Ομάδα:Ομάδα", "Πελάτες:Πελάτες", "Τύπος:Τύπος"]);
+  assert.equal(r.undo && r.undo.ok, true, JSON.stringify(r.undo));
+  assert.equal(r.after, 0, "undo took the four groups away");
+});
+test("Newsletter at read only: groups are read, a change is refused", opt, async () => {
+  const r = await run("read");
+  assert.deepEqual(r.errs, []);
+  const a = JSON.parse(r.apps.c).apps.find((x) => x.id === "newsletter");
+  assert.equal(a.change_tools, undefined);
+  assert.equal(r.read && r.read.ok, true, JSON.stringify(r.read));
+  assert.equal(r.make && r.make.ok, false);
+  assert.deepEqual(r.segs, []);
+});
