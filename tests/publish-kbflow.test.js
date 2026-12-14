@@ -122,3 +122,18 @@ test("core: kb is kept clean, and a linked title's plan counts nowhere", () => {
   d = C.put(d, "titles", Object.assign({}, t1, { kb: { x: 1 } }), T0 + 2);
   assert.equal(C.planState(C.find(d, "titles", "t1"), "2026-12-12").late.length, 1);
 });
+
+test("Gate publish_titles: a linked title carries its Kanban steps, only with kbx (KB-PUB2)", () => {
+  const G = require(path.join(__dirname, "..", "gate/gate.js"));
+  const raw = C.put(C.put(C.empty(), "titles", { id: "t1", t: "Η Άμμος", st: "prod", kb: L("k2") }, T0), "titles", { id: "t2", t: "Χαμένη", st: "prod", kb: L("gone") }, T0);
+  const kd = kanban();
+  const plain = G.publishTitles(raw, {});
+  assert.equal(plain.data.titles.find((x) => x.id === "t1").kanban, undefined, "without kbx: no Kanban");
+  const r = G.publishTitles(raw, {}, { K, kanban: kd });
+  const t1 = r.data.titles.find((x) => x.id === "t1"), t2 = r.data.titles.find((x) => x.id === "t2");
+  assert.deepEqual(t1.kanban, { board: "Βιβλία", card: "Κύκλοι", column: "Εσωτερικό",
+    steps: [{ name: "Επιμέλεια", done: true }, { name: "Σελιδοποίηση", done: false }, { name: "Κυκλοφορία", done: false }, { name: "Ηχητικό", done: false }] });
+  assert.deepEqual(t2.kanban, { missing: true });
+  const k1 = K.move(M, kd, L("k2"), "lay", T0 + 1).data;
+  assert.equal(G.publishTitles(raw, {}, { K, kanban: k1 }).data.titles.find((x) => x.id === "t1").kanban.now, "Σελιδοποίηση");
+});
