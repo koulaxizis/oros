@@ -124,3 +124,82 @@ test("ACE-1: the dialog, its wiring, lazy loading, strings and help", () => {
   assert.match(read("studio/help.el.txt"), /## Ήχος με ΤΝ \(ACE-Step\)/);
   assert.match(read("i18n/de/help/studio.txt"), /## Klang mit KI \(ACE-Step\)/);
 });
+
+// ACE-2: bridge.js runs a job through orOS Bridge 0.15.0 (a fake socket that
+// answers as the bridge does: events may come before the answer to aceRun)
+test("ACE-2: bridge.js sends the source in ORA1 blocks, follows progress and reads the sound back", async () => {
+  const sent = [];
+  let sock;
+  class FakeWS {
+    constructor() { sock = this; this.readyState = 0; setTimeout(() => { this.readyState = 1; this.onopen(); }, 0); }
+    reply(o) { setTimeout(() => this.onmessage({ data: JSON.stringify(o) }), 0); }
+    send(d) {
+      if (typeof d !== "string") { sent.push(d); return; }
+      const m = JSON.parse(d);
+      if (m.op === "auth") return this.reply({ id: m.id, ok: true });
+      if (m.op === "aceRun") {
+        assert.equal(m.frames, 70000);
+        assert.equal(m.channels, 2);
+        this.reply({ event: "aceProgress", job: 9, stage: "start", pct: 0 });   // before the answer
+        this.reply({ id: m.id, ok: true, job: 9 });
+        setTimeout(() => {
+          this.reply({ event: "aceProgress", job: 9, stage: "dit", pct: 50, eta_s: 30 });
+          this.reply({ event: "aceProgress", job: 8, stage: "dit", pct: 99 });   // another job: not ours
+          this.reply({ event: "aceDone", job: 9, frames: 3, channels: 2, meta: { seed: 4 } });
+        }, 5);
+        return;
+      }
+      if (m.op === "aceRead") {
+        const b = new ArrayBuffer(20 + 2 * 3 * 4), dv = new DataView(b);
+        new Uint8Array(b).set([79, 82, 65, 49]);
+        dv.setUint32(4, 9, true); dv.setUint32(8, 0, true); dv.setUint32(12, 3, true); dv.setUint16(16, 2, true);
+        new Float32Array(b, 20, 6).set([1, 2, 3, 4, 5, 6]);
+        setTimeout(() => { this.onmessage({ data: b }); this.onmessage({ data: JSON.stringify({ id: m.id, ok: true, frames: 3, channels: 2 }) }); }, 0);
+        return;
+      }
+      if (m.op === "aceForget") return this.reply({ id: m.id, ok: true });
+    }
+    close() {}
+  }
+  const saved = { window: global.window, WebSocket: global.WebSocket, localStorage: global.localStorage };
+  global.window = global; global.WebSocket = FakeWS;
+  global.localStorage = { getItem: () => "tok", setItem() {}, removeItem() {} };
+  try {
+    delete require.cache[require.resolve("../studio/bridge.js")];
+    require("../studio/bridge.js");
+    const B = global.StudioBridge;
+    assert.equal(await B.connect(), "ok");
+    const L = new Float32Array(70000).fill(0.25), R = new Float32Array(70000).fill(-0.5), seen = [];
+    const r = await B.aceRun({ task_type: "lego" }, [L, R], (ev) => seen.push(ev.event + ":" + (ev.stage || "") + ":" + (ev.pct || 0)));
+    assert.deepEqual(seen, ["aceStart::0", "aceProgress:start:0", "aceProgress:dit:50"]);
+    assert.deepEqual(Array.from(r.chans[0]), [1, 2, 3]);
+    assert.deepEqual(Array.from(r.chans[1]), [4, 5, 6]);
+    assert.equal(r.meta.seed, 4);
+    assert.equal(sent.length, 2, "65536 + 4464 frames");
+    const dv = new DataView(sent[1]);
+    assert.equal(String.fromCharCode(...new Uint8Array(sent[1], 0, 4)), "ORA1");
+    assert.equal(dv.getUint32(4, true), 9);
+    assert.equal(dv.getUint32(8, true), 65536);
+    assert.equal(dv.getUint32(12, true), 4464);
+    assert.equal(dv.getUint16(16, true), 2);
+    assert.equal(new Float32Array(sent[1], 20, 4464)[0], 0.25);
+    assert.equal(new Float32Array(sent[1], 20 + 4464 * 4, 4464)[0], -0.5);
+  } finally {
+    Object.assign(global, saved);
+    if (saved.window === undefined) delete global.window;
+    delete global.StudioBridge;
+  }
+});
+
+test("ACE-2: Make it now, Stop, the bridge line and their strings", () => {
+  const html = read("studio/index.html"), st = read("studio/studio.js"), de = read("i18n/de/studio.js"), br = read("studio/bridge.js");
+  ["ace-run", "ace-cancel", "ace-br"].forEach((id) => assert.ok(html.includes('id="' + id + '"'), id));
+  assert.match(br, /aceStatus: aceStatus, aceRun: aceRun, aceCancel: aceCancel/);
+  const keys = ["ace.run", "ace.cancel", "ace.stopping", "ace.brOn", "ace.brNo", "ace.brOff", "ace.prog", "ace.eta", "ace.done"]
+    .concat(["render", "start", "load", "lm", "dit", "decode"].map((k) => "ace.st." + k),
+      ["cancelled", "unapproved", "noace", "nomodel", "stopped", "nostart", "full", "notinstalled", "moved", "other"].map((k) => "ace.f." + k));
+  keys.forEach((k) => {
+    assert.equal(st.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
+    assert.ok(de.includes('"' + k + '":'), k + " in DE");
+  });
+});

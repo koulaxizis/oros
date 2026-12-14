@@ -118,6 +118,7 @@
       "cp.style": "Style", "cp.st.groove": "With the kick", "cp.st.root": "Roots", "cp.st.walk": "Walking", "cp.st.pad": "Held", "cp.st.stabs": "Stabs", "cp.st.rhythm": "Rhythm", "cp.st.up": "Up", "cp.st.updown": "Up and down", "cp.st.down": "Down", "cp.st.steps": "Steps", "cp.st.leaps": "Leaps", "cp.st.rock": "Rock", "cp.st.four": "Four on the floor", "cp.st.half": "Half time",
       "cp.from": "From bar", "cp.to": "to bar", "cp.dens": "Density", "cp.reg": "Register", "cp.reg.auto": "Usual", "cp.reg.low": "Low", "cp.reg.mid": "Middle", "cp.reg.high": "High", "cp.go": "Compose", "cp.again": "Another version",
       "ace.title": "Sound with AI", "ace.btn": "Sound with AI…", "ace.hint": "ACE-Step 1.5 makes sound on this computer: a part that fits the song, a part taken out of a mix, a new song or a new take of a passage. Studio saves a job in Files (Studio/ACE); a runner on this computer does it, and you place what it made here. Nothing leaves the device.", "ace.addHint": "A part, a stem or a whole song made with ACE-Step on this computer (optional).", "ace.task": "What", "ace.track": "Instrument", "ace.seed": "Seed", "ace.src": "The audio it listens to", "ace.cap": "Description (in English)", "ace.lyr": "Lyrics (empty: instrumental)", "ace.lang": "Language of the lyrics", "ace.lm": "Planner (LM): needed for sung lyrics, adds about a minute", "ace.save": "Save the job", "ace.inTitle": "Results", "ace.inHint": "When the runner has finished, pick the job and place its sounds: each one goes on a new track at its place in the song (one step of Undo).", "ace.jobs": "Job", "ace.import": "Place the results", "ace.load": "Sound with AI did not load. Try again.", "ace.k.lego": "A new part that fits the song", "ace.k.extract": "Take a part out of the mix", "ace.k.text2music": "A new song from a description", "ace.k.repaint": "A new take of these bars", "ace.tr.vocals": "Vocals", "ace.tr.backing_vocals": "Backing vocals", "ace.tr.drums": "Drums", "ace.tr.bass": "Bass", "ace.tr.guitar": "Guitar", "ace.tr.keyboard": "Keyboard", "ace.tr.percussion": "Percussion", "ace.tr.strings": "Strings", "ace.tr.synth": "Synth", "ace.tr.fx": "Effects", "ace.tr.brass": "Brass", "ace.tr.woodwinds": "Woodwinds", "ace.lang.el": "Greek", "ace.lang.en": "English", "ace.lang.de": "German", "ace.lang.unknown": "Other", "ace.err.task": "Choose what to make.", "ace.err.track": "Choose an instrument.", "ace.err.short": "Choose at least {min} seconds.", "ace.err.long": "At most {max} seconds in one job.", "ace.err.caption": "Write a short description.", "ace.est": "{sec} s of sound, about {min} min on this computer (CPU).", "ace.noSrc": "Choose at least one track for it to listen to.", "ace.saving": "Saving the job…", "ace.saved": "Saved in Files › {path}. Run it on this computer, then place the results.", "ace.saveFail": "The job could not be saved.", "ace.placing": "Placing the results…", "ace.trackName": "AI {what}", "ace.placed": "Placed on new tracks: {n}.", "ace.none": "No results yet in this job.", "ace.left": "Not placed: {list}.", "ace.badJob": "This is not a Studio job folder.",
+      "ace.run": "Make it now", "ace.cancel": "Stop", "ace.stopping": "Stopping…", "ace.brOn": "ACE-Step runs on this computer through orOS Bridge: Make it now places the sound itself.", "ace.brNo": "orOS Bridge has no ACE-Step on this computer yet: save the job for another runner.", "ace.brOff": "Without orOS Bridge: save the job and run it with any ACE-Step runner on this computer.", "ace.prog": "{stage}: {pct} %", "ace.eta": "(about {min} min left)", "ace.st.render": "Preparing the source", "ace.st.start": "Waiting", "ace.st.load": "Loading the model", "ace.st.lm": "Planning", "ace.st.dit": "Making the sound", "ace.st.decode": "Finishing", "ace.done": "Placed on a new track (seed {seed}).", "ace.f.cancelled": "Stopped. Nothing was placed.", "ace.f.unapproved": "The model code on this computer was not reviewed, so orOS Bridge does not run it.", "ace.f.noace": "ACE-Step cannot be loaded on this computer.", "ace.f.nomodel": "The model this job needs is not installed.", "ace.f.stopped": "The ACE worker stopped (its log: ace/worker.log in orOS Bridge's settings folder).", "ace.f.nostart": "The ACE worker did not start (its log: ace/worker.log in orOS Bridge's settings folder).", "ace.f.full": "orOS Bridge holds too many jobs. Try again in a moment.", "ace.f.notinstalled": "orOS Bridge has no ACE-Step on this computer.", "ace.f.moved": "Another song is open now: the sound was not placed.", "ace.f.other": "It did not work: {error}",
       "cp.done": "Composed on {name}, bars {a}-{b}.", "cp.song": "It follows the chords the other tracks play.", "cp.key": "No other track plays chords there: it follows the key, {key}.", "cp.c": "No key and no chords there: it is in C major (set the song's key with the Key button).", "cp.noBars": "Those bars are not in the song.", "cp.none": "There was nothing to write in those bars.", "cp.load": "The composer did not load. Try again.",
       "mc.op.compose": "Compose a part", "mc.op.part": "Write a part", "mc.a.role": "part", "mc.a.style": "style", "mc.a.density": "density 1-5", "mc.a.register": "register", "mc.a.seed": "version", "mc.a.notes": "notes (pitch:beat:length)", "mc.v.bass": "bass", "mc.v.chords": "chords", "mc.v.arp": "arpeggio", "mc.v.melody": "melody", "mc.v.drums": "drums", "mc.v.low": "low", "mc.v.mid": "middle", "mc.v.high": "high",
       "sa.btn": "Make a native instrument…", "sa.what": "What to sample", "sa.what.cur": "The sound set in its window", "sa.what.all": "Every preset of the plugin", "sa.group": "Presets", "sa.allN": "All ({n})", "sa.noGroup": "Without a group", "sa.finding": "Asking the plugin for its presets…", "sa.none": "{name} shows no presets to other programs. Choose each sound in its window and sample it on its own.", "sa.oldBridge": "Every preset needs orOS Bridge 0.13.0 or newer. Update the bridge on this computer and try again.", "sa.estAll": "{p} presets, {n} notes each: at most {time}, about {size} on your disk. Each preset becomes its own instrument.", "sa.hours": "about {n} h", "sa.mins": "about {n} min", "sa.gb": "{n} GB", "sa.mb": "{n} MB", "sa.cont": "Continue ({k} of {n} done)", "sa.presetAt": "Preset {k} of {n}: {name}", "sa.noteAt": "(note {k} of {n})", "sa.allDone": "{n} instruments made from {name}; they are in your instruments.", "sa.left": "{n} presets made no sound or were refused and were left out.", "sa.paused": "Stopped: {k} of {n} presets are done. Continue picks up with the next one, also after closing Studio.", "sa.title": "Make a native instrument", "sa.hint": "orOS Bridge plays {name} note by note, with the sound you set in its window, and Studio keeps each note as a sample of a new instrument on your orOS disk. It then plays here with no bridge and no delay. The samples are yours, for your own use under the plugin's licence: orOS never shares them.", "sa.name": "Name", "sa.lo": "Lowest note", "sa.hi": "Highest note", "sa.step": "A note every", "sa.step1": "semitone", "sa.stepN": "{n} semitones", "sa.vel": "Velocity layers", "sa.hold": "Hold each note (s)", "sa.tail": "Release time (s)", "sa.est": "{n} notes, about {min} min, about {mb} MB on your disk.", "sa.stop": "Stop", "sa.go": "Sample", "sa.progress": "Sampling note {k} of {n}…", "sa.saving": "Saving the instrument…", "sa.done": "{name} is ready ({n} samples) and plays on this track; the plugin's slot is off. Undo puts the plugin back.", "sa.stopped": "Stopped. Nothing was saved.", "sa.silent": "The plugin made no sound. Choose a sound in its window (Effects › Window), then try again.", "sa.fail": "The sampling did not work. Try again.",
@@ -572,6 +573,7 @@
       "cp.style": "Ύφος", "cp.st.groove": "Με το μπάσο τύμπανο", "cp.st.root": "Θεμέλια", "cp.st.walk": "Walking", "cp.st.pad": "Κρατημένες", "cp.st.stabs": "Κοφτές", "cp.st.rhythm": "Ρυθμικές", "cp.st.up": "Ανεβαίνει", "cp.st.updown": "Πάνω-κάτω", "cp.st.down": "Κατεβαίνει", "cp.st.steps": "Βηματικά", "cp.st.leaps": "Με άλματα", "cp.st.rock": "Ροκ", "cp.st.four": "Τέσσερα στο πάτωμα", "cp.st.half": "Μισός χρόνος",
       "cp.from": "Από το μέτρο", "cp.to": "έως το μέτρο", "cp.dens": "Πυκνότητα", "cp.reg": "Περιοχή", "cp.reg.auto": "Η συνηθισμένη", "cp.reg.low": "Χαμηλά", "cp.reg.mid": "Στη μέση", "cp.reg.high": "Ψηλά", "cp.go": "Σύνθεση", "cp.again": "Άλλη εκδοχή",
       "ace.title": "Ήχος με ΤΝ", "ace.btn": "Ήχος με ΤΝ…", "ace.hint": "Το ACE-Step 1.5 φτιάχνει ήχο σε αυτόν τον υπολογιστή: ένα μέρος που ταιριάζει στο τραγούδι, ένα μέρος βγαλμένο από τη μίξη, ένα νέο τραγούδι ή μια νέα εκτέλεση ενός κομματιού. Το Studio αποθηκεύει μια εργασία στα Αρχεία (Studio/ACE)· ένα πρόγραμμα σε αυτόν τον υπολογιστή την κάνει και τοποθετείς εδώ ό,τι έφτιαξε. Τίποτα δεν φεύγει από τη συσκευή.", "ace.addHint": "Ένα μέρος, ένα stem ή ένα ολόκληρο τραγούδι φτιαγμένο με το ACE-Step σε αυτόν τον υπολογιστή (προαιρετικό).", "ace.task": "Τι", "ace.track": "Όργανο", "ace.seed": "Σπόρος", "ace.src": "Ο ήχος που ακούει", "ace.cap": "Περιγραφή (στα αγγλικά)", "ace.lyr": "Στίχοι (κενό: οργανικό)", "ace.lang": "Γλώσσα των στίχων", "ace.lm": "Σχεδιαστής (LM): χρειάζεται για τραγουδισμένους στίχους, προσθέτει περίπου ένα λεπτό", "ace.save": "Αποθήκευση εργασίας", "ace.inTitle": "Αποτελέσματα", "ace.inHint": "Όταν τελειώσει το πρόγραμμα, διάλεξε την εργασία και τοποθέτησε τους ήχους της: ο καθένας μπαίνει σε νέο κανάλι στη θέση του στο τραγούδι (ένα βήμα Αναίρεσης).", "ace.jobs": "Εργασία", "ace.import": "Τοποθέτηση αποτελεσμάτων", "ace.load": "Ο Ήχος με ΤΝ δεν φορτώθηκε. Δοκίμασε ξανά.", "ace.k.lego": "Νέο μέρος που ταιριάζει στο τραγούδι", "ace.k.extract": "Βγάλε ένα μέρος από τη μίξη", "ace.k.text2music": "Νέο τραγούδι από περιγραφή", "ace.k.repaint": "Νέα εκτέλεση αυτών των μέτρων", "ace.tr.vocals": "Φωνή", "ace.tr.backing_vocals": "Δεύτερες φωνές", "ace.tr.drums": "Τύμπανα", "ace.tr.bass": "Μπάσο", "ace.tr.guitar": "Κιθάρα", "ace.tr.keyboard": "Πλήκτρα", "ace.tr.percussion": "Κρουστά", "ace.tr.strings": "Έγχορδα", "ace.tr.synth": "Synth", "ace.tr.fx": "Εφέ", "ace.tr.brass": "Χάλκινα", "ace.tr.woodwinds": "Ξύλινα πνευστά", "ace.lang.el": "Ελληνικά", "ace.lang.en": "Αγγλικά", "ace.lang.de": "Γερμανικά", "ace.lang.unknown": "Άλλη", "ace.err.task": "Διάλεξε τι θα φτιαχτεί.", "ace.err.track": "Διάλεξε όργανο.", "ace.err.short": "Διάλεξε τουλάχιστον {min} δευτερόλεπτα.", "ace.err.long": "Το πολύ {max} δευτερόλεπτα σε μία εργασία.", "ace.err.caption": "Γράψε μια σύντομη περιγραφή.", "ace.est": "{sec} δ. ήχου, περίπου {min} λεπτά σε αυτόν τον υπολογιστή (CPU).", "ace.noSrc": "Διάλεξε τουλάχιστον ένα κανάλι να ακούσει.", "ace.saving": "Αποθήκευση της εργασίας…", "ace.saved": "Αποθηκεύτηκε στα Αρχεία › {path}. Τρέξε την σε αυτόν τον υπολογιστή και μετά τοποθέτησε τα αποτελέσματα.", "ace.saveFail": "Η εργασία δεν αποθηκεύτηκε.", "ace.placing": "Τοποθέτηση των αποτελεσμάτων…", "ace.trackName": "ΤΝ {what}", "ace.placed": "Τοποθετήθηκαν σε νέα κανάλια: {n}.", "ace.none": "Δεν υπάρχουν ακόμα αποτελέσματα σε αυτή την εργασία.", "ace.left": "Δεν τοποθετήθηκαν: {list}.", "ace.badJob": "Αυτός δεν είναι φάκελος εργασίας του Studio.",
+      "ace.run": "Φτιάξ' το τώρα", "ace.cancel": "Διακοπή", "ace.stopping": "Διακοπή…", "ace.brOn": "Το ACE-Step τρέχει σε αυτόν τον υπολογιστή μέσω του orOS Bridge: το «Φτιάξ' το τώρα» τοποθετεί τον ήχο μόνο του.", "ace.brNo": "Το orOS Bridge δεν έχει ακόμα ACE-Step σε αυτόν τον υπολογιστή: αποθήκευσε την εργασία για άλλο πρόγραμμα.", "ace.brOff": "Χωρίς orOS Bridge: αποθήκευσε την εργασία και τρέξε την με οποιοδήποτε πρόγραμμα ACE-Step σε αυτόν τον υπολογιστή.", "ace.prog": "{stage}: {pct} %", "ace.eta": "(απομένουν περίπου {min} λεπτά)", "ace.st.render": "Ετοιμασία της πηγής", "ace.st.start": "Αναμονή", "ace.st.load": "Φόρτωση του μοντέλου", "ace.st.lm": "Σχεδιασμός", "ace.st.dit": "Δημιουργία του ήχου", "ace.st.decode": "Ολοκλήρωση", "ace.done": "Τοποθετήθηκε σε νέο κανάλι (σπόρος {seed}).", "ace.f.cancelled": "Διακόπηκε. Δεν τοποθετήθηκε τίποτα.", "ace.f.unapproved": "Ο κώδικας του μοντέλου σε αυτόν τον υπολογιστή δεν έχει ελεγχθεί, οπότε το orOS Bridge δεν τον τρέχει.", "ace.f.noace": "Το ACE-Step δεν φορτώνει σε αυτόν τον υπολογιστή.", "ace.f.nomodel": "Το μοντέλο που χρειάζεται η εργασία δεν είναι εγκατεστημένο.", "ace.f.stopped": "Το πρόγραμμα του ACE σταμάτησε (το αρχείο του: ace/worker.log στον φάκελο ρυθμίσεων του orOS Bridge).", "ace.f.nostart": "Το πρόγραμμα του ACE δεν ξεκίνησε (το αρχείο του: ace/worker.log στον φάκελο ρυθμίσεων του orOS Bridge).", "ace.f.full": "Το orOS Bridge έχει πολλές εργασίες. Δοκίμασε ξανά σε λίγο.", "ace.f.notinstalled": "Το orOS Bridge δεν έχει ACE-Step σε αυτόν τον υπολογιστή.", "ace.f.moved": "Είναι ανοιχτό άλλο τραγούδι τώρα: ο ήχος δεν τοποθετήθηκε.", "ace.f.other": "Δεν πέτυχε: {error}",
       "cp.done": "Γράφτηκε στο {name}, μέτρα {a}-{b}.", "cp.song": "Ακολουθεί τις συγχορδίες που παίζουν τα άλλα κανάλια.", "cp.key": "Κανένα άλλο κανάλι δεν παίζει συγχορδίες εκεί: ακολουθεί την τονικότητα, {key}.", "cp.c": "Δεν υπάρχει τονικότητα ούτε συγχορδίες εκεί: είναι σε Ντο μείζονα (όρισε την τονικότητα του τραγουδιού με το κουμπί Τονικότητα).", "cp.noBars": "Αυτά τα μέτρα δεν υπάρχουν στο τραγούδι.", "cp.none": "Δεν υπήρχε τίποτα να γραφτεί σε αυτά τα μέτρα.", "cp.load": "Ο συνθέτης δεν φορτώθηκε. Δοκίμασε ξανά.",
       "mc.op.compose": "Σύνθεση μέρους", "mc.op.part": "Γράψιμο μέρους", "mc.a.role": "μέρος", "mc.a.style": "ύφος", "mc.a.density": "πυκνότητα 1-5", "mc.a.register": "περιοχή", "mc.a.seed": "εκδοχή", "mc.a.notes": "νότες (τονικό ύψος:χτύπος:διάρκεια)", "mc.v.bass": "μπάσο", "mc.v.chords": "συγχορδίες", "mc.v.arp": "αρπέζ", "mc.v.melody": "μελωδία", "mc.v.drums": "ντραμς", "mc.v.low": "χαμηλά", "mc.v.mid": "στη μέση", "mc.v.high": "ψηλά",
       "sa.btn": "Φτιάξε εγγενές όργανο…", "sa.what": "Τι θα δειγματοληφθεί", "sa.what.cur": "Ο ήχος που ρυθμίστηκε στο παράθυρό του", "sa.what.all": "Όλα τα presets του plugin", "sa.group": "Presets", "sa.allN": "Όλα ({n})", "sa.noGroup": "Χωρίς ομάδα", "sa.finding": "Ζητώ από το plugin τα presets του…", "sa.none": "Το {name} δεν δείχνει presets σε άλλα προγράμματα. Διάλεξε κάθε ήχο στο παράθυρό του και δειγματολήψέ τον χωριστά.", "sa.oldBridge": "Για όλα τα presets χρειάζεται orOS Bridge 0.13.0 ή νεότερο. Ενημέρωσε το bridge σε αυτόν τον υπολογιστή και δοκίμασε ξανά.", "sa.estAll": "{p} presets, {n} νότες το καθένα: το πολύ {time}, περίπου {size} στον δίσκο σου. Κάθε preset γίνεται δικό του όργανο.", "sa.hours": "περίπου {n} ώρες", "sa.mins": "περίπου {n} λεπτά", "sa.gb": "{n} GB", "sa.mb": "{n} MB", "sa.cont": "Συνέχεια ({k} από {n} έτοιμα)", "sa.presetAt": "Preset {k} από {n}: {name}", "sa.noteAt": "(νότα {k} από {n})", "sa.allDone": "Έγιναν {n} όργανα από το {name}· είναι στα όργανά σου.", "sa.left": "{n} presets δεν έβγαλαν ήχο ή δεν φορτώθηκαν και παραλείφθηκαν.", "sa.paused": "Σταμάτησε: {k} από {n} presets είναι έτοιμα. Η Συνέχεια ξεκινά από το επόμενο, και αφού κλείσεις το Studio.", "sa.title": "Φτιάξε εγγενές όργανο", "sa.hint": "Το orOS Bridge παίζει το {name} νότα νότα, με τον ήχο που ρύθμισες στο παράθυρό του, και το Studio κρατά κάθε νότα ως sample ενός νέου οργάνου στον δίσκο του orOS σου. Μετά παίζει εδώ χωρίς bridge και χωρίς καθυστέρηση. Τα samples είναι δικά σου, για δική σου χρήση σύμφωνα με την άδεια του plugin: το orOS δεν τα μοιράζεται ποτέ.", "sa.name": "Όνομα", "sa.lo": "Χαμηλότερη νότα", "sa.hi": "Ψηλότερη νότα", "sa.step": "Μία νότα κάθε", "sa.step1": "ημιτόνιο", "sa.stepN": "{n} ημιτόνια", "sa.vel": "Επίπεδα έντασης", "sa.hold": "Διάρκεια νότας (δ)", "sa.tail": "Χρόνος σβησίματος (δ)", "sa.est": "{n} νότες, περίπου {min} λεπτά, περίπου {mb} MB στον δίσκο σου.", "sa.stop": "Διακοπή", "sa.go": "Δειγματοληψία", "sa.progress": "Δειγματοληψία νότας {k} από {n}…", "sa.saving": "Αποθήκευση του οργάνου…", "sa.done": "Το {name} είναι έτοιμο ({n} samples) και παίζει σε αυτό το κανάλι· η θέση του plugin είναι κλειστή. Η Αναίρεση φέρνει πίσω το plugin.", "sa.stopped": "Σταμάτησε. Δεν αποθηκεύτηκε τίποτα.", "sa.silent": "Το plugin δεν έβγαλε ήχο. Διάλεξε έναν ήχο στο παράθυρό του (Εφέ › Παράθυρο) και δοκίμασε ξανά.", "sa.fail": "Η δειγματοληψία δεν πέτυχε. Δοκίμασε ξανά.",
@@ -5981,7 +5983,7 @@
   // a runner on this computer (Claude's ace-step skill now, orOS Bridge's
   // ACE worker from ACE-2) does the job.
   var ACE_DIR = "/internal/Studio/ACE";
-  var ace = { src: {}, autoCap: "" };
+  var ace = { src: {}, autoCap: "", br: null, job: 0 };
   function aceLoad() { return lazyScript("ace.js", "StudioAce"); }
   function aceBarSec(bar) {
     var map = tmap(), g = map[0];
@@ -6003,7 +6005,7 @@
       tracks().forEach(function (tr) { if (!tr.mute && tr.bus !== 1) ace.src[tr.id] = 1; });
       $("ace-cap").value = ""; ace.autoCap = "";
       $("ace-said").textContent = "";
-      aceRenderSrc(); aceTaskUi(); aceJobs();
+      aceRenderSrc(); aceTaskUi(); aceJobs(); aceBridge();
       showDlg("ace-dlg");
     }).catch(function () { showToast(t("ace.load")); });
   }
@@ -6069,6 +6071,83 @@
         aceJobs(dir.replace(/^.*\//, ""));
       }, function () { $("ace-said").textContent = t("ace.saveFail"); })
       .then(function () { busy(null); $("ace-save").disabled = false; });
+  }
+  // ACE-2: orOS Bridge 0.15.0+ with ACE-Step installed runs the job here and
+  // now, with progress and Stop; without it the job folder stays the way.
+  function aceBridge() {
+    var show = function (B, key) {
+      ace.br = B;
+      $("ace-run").hidden = !B;
+      $("ace-save").classList.toggle("primary", !B);
+      $("ace-br").textContent = t(key);
+      if (!ace.job) { $("ace-run").disabled = false; $("ace-cancel").hidden = true; }
+    };
+    if (ace.job) return;
+    show(null, "ace.brOff");
+    brLib().then(function (B) {
+      return B.connect().then(function (st) {
+        if (st !== "ok" || typeof B.aceStatus !== "function") return show(null, "ace.brOff");
+        return B.aceStatus().then(function (s) { show(s && s.installed ? B : null, s && s.installed ? "ace.brOn" : "ace.brNo"); },
+          function () { show(null, "ace.brNo"); });
+      });
+    }).catch(function () { show(null, "ace.brOff"); });
+  }
+  // a finished sound → a new track at its place, one step of Undo
+  function acePlace(A, c, name, chans, seed) {
+    var a = audio();
+    if (!a || !chans.length || !chans[0].length) return Promise.reject(new Error("noaudio"));
+    if (tracks().length >= C.MAX_TRACKS) return Promise.reject(new Error("full"));
+    var buf = a.createBuffer(chans.length, chans[0].length, A.RATE), before = snapshot();
+    chans.forEach(function (x, i) { buf.copyToChannel(x, i); });
+    return takeBlob(chans, A.RATE).then(function (tk) {
+      var tr = addTrack(t("ace.trackName", { what: c.track ? t("ace.tr." + c.track) : t("ace.k." + c.task) }));
+      if (!tr) throw new Error("full");
+      return addSource(name + "." + tk.ext, tk.ext, tk.blob, buf, A.lic(c.task, c.track, seed, "local")).then(function (src) {
+        put("clips", C.normClip({ id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, s: src.id, at: c.at, off: 0, len: Math.min(buf.duration, c.dur + 2) }));
+        undoStack.push(before); redoStack = [];
+        changed();
+      });
+    });
+  }
+  function aceRunNow() {
+    var A = window.StudioAce, B = ace.br;
+    if (!A || !B || !proj || ace.job) return;
+    var j = aceJob();
+    if (j.err) { $("ace-said").textContent = t("ace.err." + j.err, { min: A.MIN_SEC, max: A.MAX_SEC }); return; }
+    var task = j.entry.task_type, ids = Object.keys(ace.src).filter(function (id) { return C.find(data, "tracks", id); }), only = {};
+    if (task !== "text2music" && !ids.length) { $("ace-said").textContent = t("ace.noSrc"); return; }
+    ids.forEach(function (id) { only[id] = 1; });
+    var pid = proj.id;
+    ace.job = -1;
+    $("ace-run").disabled = true; $("ace-save").disabled = true; $("ace-cancel").hidden = false;
+    $("ace-said").textContent = t("ace.prog", { stage: t("ace.st.render"), pct: 0 });
+    var src = task === "text2music" ? Promise.resolve([]) : renderMix({ a: j.ctx.at, b: j.ctx.at + j.ctx.dur }, A.RATE, only, false);
+    src.then(function (chans) {
+      if (ace.job === -2) { var e = new Error("cancelled"); e.code = "cancelled"; throw e; }
+      return B.aceRun(j.entry, chans, function (ev) {
+        if (ev.event === "aceStart") { ace.job = ev.job; return; }
+        var eta = ev.eta_s > 0 ? " " + t("ace.eta", { min: Math.max(1, Math.round(ev.eta_s / 60)) }) : "";
+        $("ace-said").textContent = t("ace.prog", { stage: t("ace.st." + (["start", "load", "lm", "dit", "decode"].indexOf(ev.stage) >= 0 ? ev.stage : "dit")), pct: Math.round(ev.pct) || 0 }) + eta;
+      });
+    }).then(function (r) {
+      if (!proj || proj.id !== pid) { var e = new Error("moved"); e.code = "moved"; throw e; }
+      var seed = r.meta && r.meta.seed >= 0 ? r.meta.seed : j.entry.seed;
+      return acePlace(A, j.ctx, j.entry.name, r.chans, seed).then(function () {
+        $("ace-said").textContent = t("ace.done", { seed: seed });
+        $("ace-seed").value = j.entry.seed + 1;       // the next run is another version
+      });
+    }).catch(function (e) {
+      var code = e && e.code, known = ["cancelled", "unapproved", "noace", "nomodel", "stopped", "nostart", "full", "notinstalled", "moved"];
+      $("ace-said").textContent = known.indexOf(code) >= 0 ? t("ace.f." + code) : t("ace.f.other", { error: String(e && e.message || "?").slice(0, 160) });
+    }).then(function () {
+      ace.job = 0;
+      $("ace-run").disabled = false; $("ace-save").disabled = false; $("ace-cancel").hidden = true;
+    });
+  }
+  function aceStop() {
+    if (ace.job > 0 && ace.br) ace.br.aceCancel(ace.job);
+    else if (ace.job === -1) ace.job = -2;   // still rendering the source: it stops before it is sent
+    $("ace-said").textContent = t("ace.stopping");
   }
   // the job folders, newest first (their names end in the time they were made)
   function aceJobs(pick) {
@@ -12064,6 +12143,8 @@
     ["ace-from", "ace-to", "ace-lm", "ace-lyr"].forEach(function (id) { $(id).addEventListener("input", aceEst); $(id).addEventListener("change", aceEst); });
     $("ace-save").addEventListener("click", aceSave);
     $("ace-import").addEventListener("click", aceImport);
+    $("ace-run").addEventListener("click", aceRunNow);
+    $("ace-cancel").addEventListener("click", aceStop);
     Roll.wire();
     $("track-auto").addEventListener("click", function () { var id = dlgTrack; hideDlg("track-dlg"); prefs.auto[id] = true; savePrefs(); renderRows(); });
     $("export-close").addEventListener("click", function () { hideDlg("export-dlg"); });

@@ -363,6 +363,7 @@ A book is a row of chapters, and every chapter is an ordinary Studio project: tr
 - Optional. `Sound with AI…` in `Add a track` prepares a job for ACE-Step 1.5, an open music model that runs on this computer: `A new part that fits the song` (pick the instrument; it listens to the tracks you choose), `Take a part out of the mix`, `A new song from a description` (with lyrics or instrumental) or `A new take of these bars`.
 - Pick the bars (the loop when it is on, 10 to 60 seconds; a new song up to 4 minutes), the tracks it listens to (rendered with their effects at 48 kHz) and a short description in English. `Seed` picks the version: each saved job moves it on by one, so saving again gives another version.
 - `Save the job` writes a folder in Files › Studio/ACE (job.json, context.json, the source audio). A runner on this computer does it (orOS Bridge's ACE worker, or Claude's ace-step skill) and writes its sounds into results/. Then pick the job under `Results` and `Place the results`: each sound goes on a new track at its place, one step of Undo, with its credit in Sound info.
+- With orOS Bridge 0.15 or newer and ACE-Step installed for it on this computer, `Make it now` does the job there: it shows the progress, `Stop` ends it, and the sound goes on a new track by itself. Without them the job folder above is the way.
 - Nothing leaves the device. The time shown is a guess for a computer without a graphics card; the first job also loads the model.
 
 ## Make a native instrument from a plugin
