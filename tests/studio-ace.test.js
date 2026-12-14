@@ -403,3 +403,65 @@ test("ACE-4: the install part of the dialog, its strings in three languages and 
   assert.match(read("studio/help.el.txt"), /`Εγκατάσταση ACE-Step`/);
   assert.match(read("i18n/de/help/studio.txt"), /`ACE-Step installieren`/);
 });
+
+// ---------- AI-MARK-A: sound made with AI is marked in the file (EU AI Act art. 50(2)) ----------
+const has = (bytes, s) => Buffer.from(bytes).includes(Buffer.from(s, "utf8"));
+test("AI-MARK-A: a WAV carries the XMP in _PMX before the samples, the samples unchanged", () => {
+  const L = new Float32Array([0.5, -0.25, 0]), R = new Float32Array([0, 0.25, -1]);
+  const plain = C.wavBytes([L, R], 48000, 24), gen = C.wavBytes([L, R], 48000, 24, "gen"), edit = C.wavBytes([L, R], 48000, 24, "edit");
+  assert.equal(has(plain, "_PMX"), false, "nothing without AI");
+  const dv = new DataView(gen.buffer);
+  assert.equal(Buffer.from(gen.slice(36, 40)).toString(), "_PMX");
+  const k = dv.getUint32(40, true), at = 44 + k + (k & 1);
+  assert.equal(dv.getUint32(4, true) + 8, gen.length, "the RIFF size counts the chunk");
+  assert.equal(Buffer.from(gen.slice(at, at + 4)).toString(), "data");
+  assert.deepEqual(Buffer.from(gen.slice(at + 8)), Buffer.from(plain.slice(44)), "the same samples");
+  assert.ok(has(gen, "DigitalSourceType=\"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia\""));
+  assert.ok(has(edit, "compositeWithTrainedAlgorithmicMedia"));
+  assert.ok(has(gen, "Made with AI (ACE-Step 1.5)"));
+  // a long mix: the header with the chunk, then the parts' samples
+  const head = C.wavHeader(3, 2, 48000, 24, C.wavAiChunk("edit"));
+  assert.deepEqual(Buffer.concat([head, plain.subarray(44)]), Buffer.from(edit));
+});
+
+test("AI-MARK-A: which mixes hold AI sound, the source flag, the tags for FLAC, Opus and MP3", () => {
+  assert.equal(C.normSource({ id: "ssource1", m: 1, p: "pproject1", path: "/internal/Studio/Audio/a.wav", aig: 1 }).aig, 1);
+  assert.equal(C.normSource({ id: "ssource1", m: 1, p: "pproject1", path: "/internal/Studio/Audio/a.wav", aig: "yes" }).aig, undefined);
+  const dat = { projects: [{ id: "p1" }], tracks: [], clips: [
+      { id: "c1", p: "p1", t: "t1", s: "s1", at: 10, len: 5 },
+      { id: "c2", p: "p1", t: "t2", s: "s2", at: 0, len: 30 },
+      { id: "c3", p: "p1", t: "t3", s: "s3", at: 40, len: 5, mu: 1 }],
+    sources: [{ id: "s1", p: "p1", aig: 1 }, { id: "s2", p: "p1" }, { id: "s3", p: "p1", ai: { t: "lego" } }] };
+  assert.equal(C.aiInMix(dat, "p1", 0, 30), "edit");
+  assert.equal(C.aiInMix(dat, "p1", 16, 30), null, "the AI clip is not in the range");
+  assert.equal(C.aiInMix(dat, "p1", 35, 50), null, "a muted clip is not heard");
+  assert.equal(C.aiInMix(dat, "p1", 0, 30, "t2"), null, "a stem of another track");
+  assert.equal(C.aiInMix(dat, "p1", 0, 30, { t1: 1 }), "edit");
+  assert.equal(C.aiTags(null), null);
+  const tg = C.aiTags("edit");
+  assert.deepEqual(tg.comments[0], "DIGITALSOURCETYPE=http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia");
+  const FL = require("../studio/flac.js"), E = require("../studio/encode.js");
+  const flac = new FL.Encoder([new Float32Array(4096), new Float32Array(4096)], 48000, 16, { title: "x", comments: tg.comments.concat(["bad key=1", "X\u0001=y"]) });
+  while (!flac.step(24)) { /* encode */ }
+  const fb = flac.bytes();
+  assert.ok(has(fb, tg.comments[0]) && has(fb, "COMMENT=Contains parts made with AI"));
+  assert.equal(has(fb, "bad key"), false, "only KEY=value comments");
+  const ogg = E.oggOpus([{ data: new Uint8Array([0xf8, 0xff, 0xfe]), samples: 960 }], { total: 960, title: "x", comments: tg.comments });
+  assert.ok(has(ogg, tg.comments[0]));
+  const mp3 = new E.Mp3Encoder([new Float32Array(2304)], 44100, 128, { title: "x", tags: { title: "x", txxx: tg.id3.txxx, comment: tg.id3.comment } });
+  while (!mp3.step(60)) { /* encode */ }
+  const mb = mp3.bytes();
+  assert.ok(has(mb, "DigitalSourceType") && has(mb, "compositeWithTrainedAlgorithmicMedia") && has(mb, "Contains parts made with AI"));
+});
+
+test("AI-MARK-A: Studio keeps ACE's sound marked and marks every export with it", () => {
+  const st = read("studio/studio.js");
+  assert.match(st, /takeBlob\(it\.chans, rate, "gen"\)/, "the stored sound itself");
+  assert.match(st, /var mark = \{ aig: 1 \}/, "the source is flagged");
+  assert.match(st, /var ai = C\.aiInMix\(data, proj\.id, r\.a, r\.b\), aiT = C\.aiTags\(ai\)/, "export: WAV, FLAC, MP3, Opus");
+  assert.match(st, /C\.wavBytes\(chans, rate, bits, ai\)/);
+  assert.match(st, /C\.wavHeader\(total, 2, rate, bits, mark\)/, "long WAV");
+  assert.match(st, /C\.wavBytes\(chans, rate, prefs\.bits, C\.aiInMix\(data, proj\.id, r\.a, r\.b, id\)\)/, "stems");
+  assert.match(st, /aiId3\(tagsFor\(/, "audiobook chapters");
+  assert.match(read("studio/podcastui.js"), /tags = H\.aiId3\(tags, r\)/, "podcast episodes");
+});

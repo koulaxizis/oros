@@ -222,7 +222,7 @@
     books: keySet(["id", "m", "name", "ch", "open", "close", "spec", "pub", "meta", "rt", "sample"]),
     tracks: keySet(["id", "m", "p", "name", "color", "vol", "pan", "mute", "solo", "ord", "fx", "inst", "smp", "auto", "br", "lv",
                     "bus", "par", "snd", "ph", "w", "rgb", "fn", "fz"]),
-    sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn", "ai"]),
+    sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn", "ai", "aig"]),
     clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
                    "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk", "sm", "ev", "ep", "sp"])
   };
@@ -1164,6 +1164,7 @@
     if (st && st.k === "tuned") { var tn = normTn(x.tn); if (tn.length) o.tn = tn; }
     var ai = normAi(x.ai);
     if (ai) o.ai = ai;
+    if (x.aig === 1) o.aig = 1;                   // AI-MARK-A: the sound was made by a generative AI (ACE-Step)
     return keepExtras(o, x, KNOWN.sources);
   }
   // The sounds a project's clips play that carry a licence card, in the
@@ -2479,24 +2480,75 @@
     return out;
   }
 
-  // ---------- WAV (PCM 16 or 24 bit, 1 or 2 channels) ----------
-  // the 44-byte header of a WAV of n frames (a long mix writes it, then its parts' samples)
-  function wavHeader(n, ch, rate, bits) {
-    bits = bits === 24 ? 24 : 16;
-    var bps = bits / 8, size = n * ch * bps, buf = new Uint8Array(44), dv = new DataView(buf.buffer);
-    function str(off, s) { for (var i = 0; i < s.length; i++) buf[off + i] = s.charCodeAt(i); }
-    str(0, "RIFF"); dv.setUint32(4, 36 + size, true); str(8, "WAVE");
-    str(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true);
-    dv.setUint32(24, rate, true); dv.setUint32(28, rate * ch * bps, true); dv.setUint16(32, ch * bps, true); dv.setUint16(34, bits, true);
-    str(36, "data"); dv.setUint32(40, size, true);
+  // ---------- AI-MARK-A: sound made with AI, marked in the file (EU AI Act art. 50(2)) ----------
+  // As orOS marks AI pictures (imgai.js AI-MARK): the IPTC digital source
+  // type, trainedAlgorithmicMedia for a sound an AI made (ACE-Step's own
+  // result as Studio keeps it) and compositeWithTrainedAlgorithmicMedia for
+  // a mix, stem or export with such a sound in it. WAV: an XMP packet in a
+  // `_PMX` chunk (Adobe's XMP place in RIFF); FLAC and Opus: comments
+  // DIGITALSOURCETYPE and COMMENT; MP3: ID3 TXXX DigitalSourceType and COMM.
+  var AI_DST = "http://cv.iptc.org/newscodes/digitalsourcetype/";
+  var AI_BY = "ACE-Step 1.5";
+  function aiType(ai) { return ai === "gen" ? "trainedAlgorithmicMedia" : "compositeWithTrainedAlgorithmicMedia"; }
+  function aiText(ai) { return (ai === "gen" ? "Made with AI" : "Contains parts made with AI") + " (" + AI_BY + ")"; }
+  function aiXmp(ai) {
+    return '<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>' +
+      '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
+      '<rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/"' +
+      ' xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/"' +
+      ' Iptc4xmpExt:DigitalSourceType="' + AI_DST + aiType(ai) + '" xmp:CreatorTool="orOS Studio">' +
+      '<dc:description><rdf:Alt><rdf:li xml:lang="x-default">' + aiText(ai) + '</rdf:li></rdf:Alt></dc:description>' +
+      '</rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="r"?>';
+  }
+  function wavAiChunk(ai) {
+    var x = unescape(encodeURIComponent(aiXmp(ai))), n = x.length, buf = new Uint8Array(8 + n + (n & 1)), dv = new DataView(buf.buffer);
+    buf.set([95, 80, 77, 88], 0);                       // "_PMX"
+    dv.setUint32(4, n, true);
+    for (var i = 0; i < n; i++) buf[8 + i] = x.charCodeAt(i);
     return buf;
   }
-  function wavBytes(channels, rate, bits) {
+  // tags for the encoders: comments ["KEY=value"] (FLAC, Opus) and ID3 tags (MP3)
+  function aiTags(ai) {
+    if (ai !== "gen" && ai !== "edit") return null;
+    return { comments: ["DIGITALSOURCETYPE=" + AI_DST + aiType(ai), "COMMENT=" + aiText(ai)],
+             id3: { txxx: [{ desc: "DigitalSourceType", value: AI_DST + aiType(ai) }], comment: { text: aiText(ai), lang: "eng" } } };
+  }
+  function isAiSource(s) { return !!s && (s.aig === 1 || !!s.ai); }
+  // "edit" when a clip of an AI sound plays in [a, b) of the project (only:
+  // a track id or a set of them, as renderMix takes), else null
+  function aiInMix(dat, pid, a, b, only) {
+    var inSet = function (tid) { return !only || (typeof only === "string" ? only === tid : !!only[tid]); };
+    var hit = ofProject(dat, "clips", pid).some(function (c) {
+      if (isMidi(c) || c.mu || !inSet(c.t) || c.at >= b || c.at + (c.len || 0) <= a) return false;
+      return isAiSource(find(dat, "sources", c.s));
+    });
+    return hit ? "edit" : null;
+  }
+
+  // ---------- WAV (PCM 16 or 24 bit, 1 or 2 channels) ----------
+  // the 44-byte header of a WAV of n frames (a long mix writes it, then its parts' samples)
+  // mark (wavAiChunk, AI-MARK-A): a chunk between "fmt " and "data", so a
+  // reader finds it at the start; the header is then 44 + its length
+  function wavHeader(n, ch, rate, bits, mark) {
+    bits = bits === 24 ? 24 : 16;
+    var k = mark && mark.length ? mark.length : 0;
+    var bps = bits / 8, size = n * ch * bps, buf = new Uint8Array(44 + k), dv = new DataView(buf.buffer);
+    function str(off, s) { for (var i = 0; i < s.length; i++) buf[off + i] = s.charCodeAt(i); }
+    str(0, "RIFF"); dv.setUint32(4, 36 + k + size, true); str(8, "WAVE");
+    str(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true);
+    dv.setUint32(24, rate, true); dv.setUint32(28, rate * ch * bps, true); dv.setUint16(32, ch * bps, true); dv.setUint16(34, bits, true);
+    if (k) buf.set(mark, 36);
+    str(36 + k, "data"); dv.setUint32(40 + k, size, true);
+    return buf;
+  }
+  // ai ("gen" | "edit", AI-MARK-A): the XMP chunk `_PMX` before the samples
+  function wavBytes(channels, rate, bits, ai) {
     bits = bits === 24 ? 24 : 16;
     var ch = channels.length, n = ch ? channels[0].length : 0, bps = bits / 8;
-    var size = n * ch * bps, buf = new Uint8Array(44 + size), dv = new DataView(buf.buffer);
-    buf.set(wavHeader(n, ch, rate, bits), 0);
-    var o = 44, max = bits === 24 ? 8388607 : 32767;
+    var head = wavHeader(n, ch, rate, bits, ai ? wavAiChunk(ai) : null);
+    var size = n * ch * bps, buf = new Uint8Array(head.length + size), dv = new DataView(buf.buffer);
+    buf.set(head, 0);
+    var o = head.length, max = bits === 24 ? 8388607 : 32767;
     for (var i = 0; i < n; i++) {
       for (var c = 0; c < ch; c++) {
         var v = Math.round(clamp(channels[c][i] || 0, -1, 1) * max);
@@ -2710,7 +2762,7 @@
     clipEnd: clipEnd, projectEnd: projectEnd, moveClip: moveClip, trimStart: trimStart, trimEnd: trimEnd,
     splitClip: splitClip, fadeGainAt: fadeGainAt, exportRange: exportRange,
     LONG_SEC: LONG_SEC, PART_SEC: PART_SEC, PART_PRE: PART_PRE, PART_XF: PART_XF, partPlan: partPlan, joinPart: joinPart,
-    peaks: peaks, wavBytes: wavBytes, wavHeader: wavHeader, fileName: fileName, sourcePath: sourcePath, extOf: extOf,
+    peaks: peaks, wavBytes: wavBytes, wavHeader: wavHeader, wavAiChunk: wavAiChunk, aiXmp: aiXmp, aiTags: aiTags, isAiSource: isAiSource, aiInMix: aiInMix, fileName: fileName, sourcePath: sourcePath, extOf: extOf,
     clipLine: clipLine,
     MAX_FX: MAX_FX, FX_ID_RE: FX_ID_RE, normFx: normFx, BRIDGE_FX: BRIDGE_FX, bridgeSlot: bridgeSlot, POS_STEPS: POS_STEPS,
     sliderFromPos: sliderFromPos, sliderToPos: sliderToPos, sliderStep: sliderStep, fxValue: fxValue, fxFilePath: fxFilePath,

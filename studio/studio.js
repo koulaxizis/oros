@@ -4818,6 +4818,7 @@
       mixParts: function (r, rate, onPart, progress) { return mixParts(r, rate, onPart, progress); },
       mixLen: function (r, rate) { return C.partPlan(r, rate).reduce(function (n, p) { return n + p.len; }, 0); },
       mixRange: function () { return proj ? C.exportRange(proj, projClips()) : null; },
+      aiId3: function (tags, r) { return proj && r ? aiId3(tags, C.aiInMix(data, proj.id, r.a, r.b)) : tags; },
       mixProblem: function () {
         var clips = projClips(), seq = proj && proj.loop.on && tracks().some(function (tr) { return !!nxOf(tr); });
         if (!proj || !(clips.length || seq)) return "export.empty";
@@ -5154,7 +5155,7 @@
         return renderMix(r, rate, id, dry).then(function (chans) {
           var num = ("000" + (k + 1)).slice(-w);
           out.push({ name: C.fileName(num + " " + trLabel(tr) + (dry ? " (dry)" : ""), "wav"),
-                     blob: new Blob([C.wavBytes(chans, rate, prefs.bits)], { type: "audio/wav" }), title: title });
+                     blob: new Blob([C.wavBytes(chans, rate, prefs.bits, C.aiInMix(data, proj.id, r.a, r.b, id))], { type: "audio/wav" }), title: title });
         });
       });
     }, Promise.resolve()).then(function () { return out; });
@@ -6237,11 +6238,13 @@
         if (!it.chans.length || !it.chans[0].length) throw new Error("noaudio");
         var rate = it.rate || A.RATE, buf = a.createBuffer(it.chans.length, it.chans[0].length, rate);
         it.chans.forEach(function (x, k) { buf.copyToChannel(x, k); });
-        return takeBlob(it.chans, rate).then(function (tk) {
+        return takeBlob(it.chans, rate, "gen").then(function (tk) {
           if (!tr) tr = addTrack(t("ace.trackName", { what: c0.track ? t("ace.tr." + c0.track) : t("ace.k." + c0.task) }));
           if (!tr) throw new Error("full");
           return addSource(it.name + "." + tk.ext, tk.ext, tk.blob, buf, A.lic(it.c.task, it.c.track, it.seed, "local")).then(function (src) {
-            if (it.ai) put("sources", C.normSource(Object.assign({}, src, { ai: Object.assign({}, it.ai, { s: it.seed }) })));
+            var mark = { aig: 1 };                                   // AI-MARK-A: made by AI, also in exports
+            if (it.ai) mark.ai = Object.assign({}, it.ai, { s: it.seed });
+            put("sources", C.normSource(Object.assign({}, src, mark)));
             var prev = items[i - 1], len = Math.min(buf.duration, it.c.dur + (it.c.xf ? 0 : 2));
             var clip = { id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, s: src.id, at: it.c.at, off: 0, len: len };
             if (it.c.xf) clip.fo = it.c.xf;                          // the overlap with the next part
@@ -7616,7 +7619,8 @@
     var rate = fmt === "opus" ? 48000 : prefs.rate;
     var fail = function (e) { exportWhy = whyOf(e); exportBusy(false); $("export-status").textContent = ""; showToast(t(e && e.message === "noaudio" ? "toast.noAudio" : "toast.exportFail")); give(null); };
     var title = (proj.name || t("proj.untitled")) + (reg && reg.n ? " " + reg.n : "");
-    if (mixLong(r, rate)) { exportLong(dest, r, fmt, rate, title, give, bits); return; }
+    var ai = C.aiInMix(data, proj.id, r.a, r.b), aiT = C.aiTags(ai);   // AI-MARK-A
+    if (mixLong(r, rate)) { exportLong(dest, r, fmt, rate, title, give, bits, ai); return; }
     $("export-status").textContent = t("export.busy");
     exportBusy(true);
     renderMix(r, rate).then(function (chans) { done(chans); }, fail);
@@ -7634,7 +7638,7 @@
       var pct = function (x) { $("export-status").textContent = t("export.encoding", { n: Math.floor(x * 100) }); };
       if (fmt === "mp3") {
         var enc;
-        try { enc = new E.Mp3Encoder(chans, rate, prefs.kbps, { title: title }); } catch (e) { broke(); return; }
+        try { enc = new E.Mp3Encoder(chans, rate, prefs.kbps, aiT ? { title: title, tags: aiId3({ title: title }, ai) } : { title: title }); } catch (e) { broke(); return; }
         var step = function () {                   // a slice at a time, so the page stays responsive
           try {
             if (enc.step(60)) { finish(enc.bytes(), "audio/mpeg", "mp3", "MP3"); return; }
@@ -7646,14 +7650,14 @@
         setTimeout(step, 0);
       } else if (fmt === "opus") {
         pct(0);
-        E.encodeOpus([new Float32Array(chans[0]), new Float32Array(chans[1])], prefs.okbps, { title: title, onProgress: pct })
+        E.encodeOpus([new Float32Array(chans[0]), new Float32Array(chans[1])], prefs.okbps, { title: title, onProgress: pct, comments: aiT ? aiT.comments : undefined })
           .then(function (bytes) { finish(bytes, "audio/ogg", "opus", "Opus"); }, broke);
       } else if (fmt === "flac") {
         // thelakia-3 (Chris 2026-12-07): lossless at about half a WAV's size
         pct(0);
         flacLoad().then(function (FL) {
           var enc;
-          try { enc = new FL.Encoder(chans, rate, bits, { title: title }); } catch (e) { broke(); return; }
+          try { enc = new FL.Encoder(chans, rate, bits, { title: title, comments: aiT ? aiT.comments : undefined }); } catch (e) { broke(); return; }
           var step = function () {
             try { if (enc.step(24)) { finish(enc.bytes(), "audio/flac", "flac", "FLAC"); return; } } catch (e) { broke(); return; }
             pct(enc.progress());
@@ -7661,14 +7665,14 @@
           };
           setTimeout(step, 0);
         }, broke);
-      } else finish(C.wavBytes(chans, rate, bits), "audio/wav", "wav", "WAV");
+      } else finish(C.wavBytes(chans, rate, bits, ai), "audio/wav", "wav", "WAV");
     };
   }
   // Export of a mix over an hour: rendered in parts, each part encoded as it
   // comes (MP3 through the streaming encoder, WAV as its samples after one
   // header), so the whole mix is never in memory at once. Opus stays for
   // mixes up to an hour (the browser's encoder wants the whole buffer).
-  function exportLong(dest, r, fmt, rate, title, give, bits) {
+  function exportLong(dest, r, fmt, rate, title, give, bits, ai) {
     give = give || function () {};
     bits = bits === 16 || bits === 24 ? bits : prefs.bits;
     if (fmt === "opus") { showToast(t("export.opusLong")); give(null); return; }
@@ -7677,8 +7681,9 @@
     var status = function (s) { $("export-status").textContent = s; };
     exportBusy(true);
     status(t("export.busy"));
-    if (fmt === "mp3") enc = new E.Mp3Encoder(null, rate, prefs.kbps, { title: title, channels: 2, samples: total });
-    else wav.push(C.wavHeader(total, 2, rate, bits));
+    var mark = ai && fmt !== "mp3" ? C.wavAiChunk(ai) : null;           // AI-MARK-A: in the header
+    if (fmt === "mp3") enc = new E.Mp3Encoder(null, rate, prefs.kbps, ai ? { title: title, tags: aiId3({ title: title }, ai), channels: 2, samples: total } : { title: title, channels: 2, samples: total });
+    else wav.push(C.wavHeader(total, 2, rate, bits, mark));
     mixParts(r, rate, function (chans, off, i, n) {
       parts = n;
       if (enc) { enc.push(chans); return drainMp3(enc, function (x) { status(t("export.encoding", { n: Math.floor(x * 100) })); }); }
@@ -10200,18 +10205,28 @@
   function findBook(id) { return C.books(data).filter(function (b) { return b.id === id; })[0] || null; }
   function putBook(b) { var x = C.normBook(Object.assign({}, b)); if (x) { put("books", x); save(); } }
   // a take as FLAC for a book, else WAV as always
-  function takeBlob(chans, rate) {
-    var wav = function () { return { blob: new Blob([C.wavBytes(chans, rate, 24)], { type: "audio/wav" }), ext: "wav" }; };
+  // AI-MARK-A: ID3 tags with the AI mark added (core.js aiTags), or tg as it was
+  function aiId3(tg, ai) {
+    var m = C.aiTags(ai);
+    if (!m) return tg;
+    var o = Object.assign({}, tg || {});
+    o.txxx = (Array.isArray(o.txxx) ? o.txxx : []).concat(m.id3.txxx);
+    if (!o.comment) o.comment = m.id3.comment;
+    return o;
+  }
+  // ai ("gen"): a sound an AI made, kept marked (AI-MARK-A)
+  function takeBlob(chans, rate, ai) {
+    var wav = function () { return { blob: new Blob([C.wavBytes(chans, rate, 24, ai)], { type: "audio/wav" }), ext: "wav" }; };
     if (!proj || !proj.bk) return Promise.resolve(wav());
     // a take is never lost: if flac.js cannot load (offline before it was cached), it is kept as WAV
     return flacLoad().then(function (FL) {
-      return flacBlob(FL, chans, rate, function (x) { busy(t("bk.flac", { n: Math.floor(x * 100) })); }).then(function (blob) { return { blob: blob, ext: "flac" }; });
+      return flacBlob(FL, chans, rate, function (x) { busy(t("bk.flac", { n: Math.floor(x * 100) })); }, ai).then(function (blob) { return { blob: blob, ext: "flac" }; });
     }, wav);
   }
-  function flacBlob(FL, chans, rate, pct) {
+  function flacBlob(FL, chans, rate, pct, ai) {
     return new Promise(function (res, rej) {
-      var enc;
-      try { enc = new FL.Encoder(chans, rate, 24); } catch (e) { rej(e); return; }
+      var enc, m = C.aiTags(ai);
+      try { enc = new FL.Encoder(chans, rate, 24, m ? { comments: m.comments } : undefined); } catch (e) { rej(e); return; }
       var step = function () {
         try { if (enc.step(24)) { res(new Blob([enc.bytes()], { type: "audio/flac" })); return; } } catch (e) { rej(e); return; }
         if (pct) pct(enc.progress());
@@ -10739,7 +10754,7 @@
         var name = C.fileName(pad(i + 1) + " " + (x.p.name || t("proj.untitled")), "mp3");
         return mixPart(BOOK_RATE).then(function (chans) {
           if (!chans) { lines.push(t("bk.emptyPart", { name: x.p.name })); return null; }
-          return encodeMp3(monoOf(chans), kbps, tagsFor(x.p.name || name, (i + 1) + "/" + n)).then(function (bytes) {
+          return encodeMp3(monoOf(chans), kbps, aiId3(tagsFor(x.p.name || name, (i + 1) + "/" + n), proj ? C.aiInMix(data, proj.id, 0, Infinity) : null)).then(function (bytes) {
             return put2(name, bytes, "audio/mpeg").then(function () { return decode(bytes.slice().buffer); });
           }).then(function (buf) {
             total += buf.duration;
@@ -10755,7 +10770,7 @@
         var clips = projClips();
         if (clips.some(function (c) { return !C.isMidi(c) && C.clipEnd(c) > s.a && c.at < s.b && !buffers[c.s]; })) return null;
         return renderMix({ a: s.a, b: s.b }, BOOK_RATE).then(function (chans) {
-          return encodeMp3(monoOf(chans), kbps, tagsFor(meta.title + " (sample)", ""));
+          return encodeMp3(monoOf(chans), kbps, aiId3(tagsFor(meta.title + " (sample)", ""), C.aiInMix(data, s.p, s.a, s.b)));
         }).then(function (bytes) { lines.push("retail-sample.mp3  " + C.fmtTime(s.b - s.a).replace(/\.\d+$/, "")); return put2("retail-sample.mp3", bytes, "audio/mpeg"); });
       });
     }).then(function () {
