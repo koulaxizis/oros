@@ -1497,7 +1497,7 @@
     if (!e || typeof e.path !== "string" || libOpening) return Promise.resolve(false);
     var have = libDocOf(e.path);
     if (have) {
-      var was = Number(have.setup.ext.srcm) || 0;
+      var was = srcmOf(have);
       if (!(e.m && was && e.m > was)) { LY.openDoc(have.id); return Promise.resolve(true); }
       return new Promise(function (resolve) {
         LY.openDialog(t("dlib.newerTitle"), function (body, close) {
@@ -1513,6 +1513,54 @@
       });
     }
     return libImport(e);
+  }
+  // LY-FOLDER (Chris 2026-12-12): a document changed through orOS Gate is
+  // saved back to its folder file; the time of that write is kept on this
+  // device (oros-layout-wb, path → mtime), so the file Layout wrote itself
+  // never counts as newer than its document.
+  var WB_KEY = "oros-layout-wb", WB_MAX = 300;
+  function wbMap() {
+    try { var o = JSON.parse(localStorage.getItem(WB_KEY) || "null"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+  }
+  function wbNote(path, m) {
+    var o = wbMap();
+    o[path] = m;
+    var ks = Object.keys(o);
+    if (ks.length > WB_MAX) ks.sort(function (a, b) { return o[a] - o[b]; }).slice(0, ks.length - WB_MAX).forEach(function (k) { delete o[k]; });
+    try { localStorage.setItem(WB_KEY, JSON.stringify(o)); } catch (e) { void e; }
+  }
+  function srcmOf(doc) {
+    var x = doc && doc.setup && doc.setup.ext ? doc.setup.ext : {};
+    return Math.max(Number(x.srcm) || 0, Number(wbMap()[x.src]) || 0);
+  }
+  function libPathOk(path) { return typeof path === "string" && path.length < 1000 && PKG_RE.test(path) && path.indexOf("/..") < 0 && !libSkip(path); }
+  // → Promise<id | null>: the document of a folder file, as Home opens it
+  // (its document when the file is not newer, else the file brought in
+  // as a new document; nothing is asked)
+  function libFor(path) {
+    var fs = diskFs();
+    if (!fs || !libPathOk(path)) return Promise.resolve(null);
+    return Promise.resolve(typeof fs.stat === "function" ? fs.stat(path) : null).then(null, function () { return null; }).then(function (st) {
+      var m = st && typeof st.mtime === "number" ? st.mtime : 0, have = libDocOf(path);
+      if (have && !(m && m > srcmOf(have))) return have.id;
+      if (libOpening) return null;
+      return libImport({ path: path, m: m, cloud: !st }).then(function (ok) { var d = ok ? libDocOf(path) : null; return d ? d.id : null; });
+    });
+  }
+  // → Promise<bool>: the document written back to its folder file
+  function libSave(id) {
+    var d = LY.findDoc(id), fs = diskFs(), src = d && d.setup && d.setup.ext ? d.setup.ext.src : "";
+    if (!d || !fs || typeof fs.write !== "function" || !libPathOk(src)) return Promise.resolve(false);
+    if (d === LY.doc && LY.flushStory) LY.flushStory();
+    return bundleBytes(LY.findDoc(id) || d).then(function (bytes) {
+      return fs.write(src, new Blob([bytes], { type: BUNDLE_MIME }));
+    }).then(function () {
+      return Promise.resolve(typeof fs.stat === "function" ? fs.stat(src) : null).then(null, function () { return null; });
+    }).then(function (st) {
+      wbNote(src, st && typeof st.mtime === "number" ? st.mtime : Date.now());
+      libAt = 0;
+      return true;
+    }, function () { return false; });
   }
   function libImport(e) {
     libOpening = true;
@@ -2594,7 +2642,7 @@
   }
 
   LY.io = {
-    picOut: picOut, fitSize: fitSize, mirror: mirror, relinkPick: relinkPick, ocrPicture: ocrPicture, exportPdf: exportPdf, canSendPdf: canSendPdf, exportProfile: exportProfile, exportEpub: exportEpub, epubOf: epubOf, script: script, saveEpub: saveEpub, previewEpub: previewEpub, checkEpubFile: checkEpubFile, pdfBlob: pdfBlob, pdfDoc: pdfDoc, tagBytes: tagBytes, freePdfPath: freePdfPath, diskFs: diskFs, saveOut: saveOut, PDF_DIR: PDF_DIR, saveBlob: saveBlob, fileName: fileName, exportImage: exportImage, svgOf: svgOf, svgSelection: svgSelection, exportPackage: exportPackage, bundleBytes: bundleBytes, assetIds: assetIds, fontFiles: fontFiles, importPackage: importPackage, houseFromFile: houseFromFile, importFolder: importFolder, portFolder: portFolder, compareDoc: compareDoc, openFile: openFile, importMany: importMany, importDisk: importDisk, packagesIn: packagesIn, diskLibrary: diskLibrary, openFromDisk: openFromDisk, libDocOf: libDocOf,
+    picOut: picOut, fitSize: fitSize, mirror: mirror, relinkPick: relinkPick, ocrPicture: ocrPicture, exportPdf: exportPdf, canSendPdf: canSendPdf, exportProfile: exportProfile, exportEpub: exportEpub, epubOf: epubOf, script: script, saveEpub: saveEpub, previewEpub: previewEpub, checkEpubFile: checkEpubFile, pdfBlob: pdfBlob, pdfDoc: pdfDoc, tagBytes: tagBytes, freePdfPath: freePdfPath, diskFs: diskFs, saveOut: saveOut, PDF_DIR: PDF_DIR, saveBlob: saveBlob, fileName: fileName, exportImage: exportImage, svgOf: svgOf, svgSelection: svgSelection, exportPackage: exportPackage, bundleBytes: bundleBytes, assetIds: assetIds, fontFiles: fontFiles, importPackage: importPackage, houseFromFile: houseFromFile, importFolder: importFolder, portFolder: portFolder, compareDoc: compareDoc, openFile: openFile, importMany: importMany, importDisk: importDisk, packagesIn: packagesIn, diskLibrary: diskLibrary, openFromDisk: openFromDisk, libDocOf: libDocOf, libFor: libFor, libSave: libSave,
     placeImage: placeImage, importText: importText, readDoc: readDoc, TEXT_ACCEPT: TEXT_ACCEPT, openSla: importSla, isPicture: isPicture, placeFromBlob: placeFromBlob, rebuildPdf: rebuildPdf, rebuild: rebuild,
     // for the data merge (mergeui.js)
     adjust: adjust, placePage: placePage, pageImage: pageImage, pageKind: pageKind, wrapProfile: wrapProfile, fillWrapProfiles: fillWrapProfiles, saveBlob: saveBlob, pickFile: pickFile, pickFiles: pickFiles, greyBlob: greyBlob, loadJsPDF: loadJsPDF, fileName: fileName

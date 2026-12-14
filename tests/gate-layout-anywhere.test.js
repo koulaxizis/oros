@@ -106,7 +106,7 @@ test("GL-3: a timeout still stops the whole run", async () => {
 
 test("GL-3: assist.js leaves skipped steps out and reports them; the gate names them", () => {
   const as = fs.readFileSync(path.join(__dirname, "..", "layout/assist.js"), "utf8");
-  assert.match(as, /if \(skipAt\(i\)\) return; var e = envAt\(i, nw\)/);
+  assert.match(as, /if \(skipAt\(i\)\) return;\s*var e = envAt\(i, nw\)/);
   assert.match(as, /if \(rep\.ok && skippedN\) rep\.skipped = skippedN;/);
   assert.match(src, /out\.skipped_steps = \+rep\.skipped;/);
 });

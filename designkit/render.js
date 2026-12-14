@@ -408,7 +408,7 @@
     // stories in reading order (the page of their first frame, then
     // top to bottom): note numbers run through the document in it
     var sids = Object.keys(stories).map(function (sid) {
-      stories[sid].sort(function (a, b) { return a.seq - b.seq || M.cmpStr(a.id, b.id); });
+      stories[sid].sort(M.chainCmp(doc));
       return sid;
     }).sort(function (a, b) {
       var fa = stories[a][0], fb = stories[b][0];
@@ -474,7 +474,7 @@
       var res0 = {};
       Object.keys(per).forEach(function (sid) {
         var st = M.story(doc, sid);
-        var frames = per[sid].sort(function (a, b) { return a.seq - b.seq || M.cmpStr(a.id, b.id); });
+        var frames = per[sid].sort(M.chainCmp(doc));
         var g = frames.map(function (f) {
           return geom(f, { pageLabel: info[p.id].label, pageCount: pages.length, pg: p.id, no: info[p.id].no, sec: secOf[p.id] }, exclFor(f, [p.ms, p.id], side, p.id));
         });
@@ -708,7 +708,7 @@
       (per[it.story] = per[it.story] || []).push(it);
     });
     Object.keys(per).forEach(function (sid) {
-      var frames = per[sid].sort(function (a, b) { return a.seq - b.seq || M.cmpStr(a.id, b.id); });
+      var frames = per[sid].sort(M.chainCmp(doc));
       var g = frames.map(function (f) {
         var c = { pageLabel: master.pre, pageCount: master.pre + "#" }, tp = pathOf(f);
         if (tp) return { id: f.id, w: tp.wk.len, h: f.h, cols: 1, gut: 0, inset: 0, valign: "t", excl: [], ctx: c, one: true };
