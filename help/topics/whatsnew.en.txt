@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.37.00
+- **Shop, Stock and Publishing follow your WooCommerce shop.** Shop now reads the shop in the background every 15 minutes while orOS is open, not only while its window is on screen, and says so when the last read is more than a day old. Stock follows the shop every hour: it takes the shop's paid orders, then sets each product to the shop's quantity, so a count and an order are never taken off twice; the shop always wins. Publishing has a new «From the shop» button that brings your own titles from the shop (by brand): new prices, sizes, weights and links to accept one by one, and new titles as ideas. Other publishers' books are left out.
+
 ## Version 10.36.00
 - **Newsletter recipient groups from Claude and the Assistant.** Claude (through orOS Gate) and the Assistant can now list your Newsletter groups (segments) with how many active subscribers each has, and make or change groups by name, for example Customers, Press, Team and Stores. A new group takes the subscribers tagged with its own name. They never see an address; you tag subscribers and delete groups in Newsletter. Turn Newsletter on in Settings › Connected services › orOS Gate to let Claude do it. Every change can be undone.
 
