@@ -1117,13 +1117,20 @@
     old: "released more than 30 days ago",
     max: "more than 500 works: the shop takes the first 500"
   };
+  // KB-CREATORS (shared inbox gl-20261215-portal-creators): which creator check failed
+  var PORTAL_MISS = {
+    nopartner: "no CRM partner found: link the partner to the card (its «Cards, notes and files»), or to the author of the Publishing title linked to the card (Publishing person or the partner's link to that name)",
+    noname: "the CRM partner has no Revenue Splitter name: change_item crm rs_beneficiary with the creator's exact name in the shop",
+    othershop: "the CRM partner's Revenue Splitter name is for another shop"
+  };
   // the shops at least one CRM partner is linked to (no shop = the first), as CRM's rsShops
   function portalShops(crm, shops) {
     var list = Array.isArray(shops) ? shops.filter(function (x) { return isObj(x) && typeof x.id === "string"; }) : [];
     var first = list[0] ? list[0].id : "", ids = {}, c = isObj(crm) ? crm : {}, tombs = isObj(c.tombs) ? c.tombs : {};
     var cust = {};
     (Array.isArray(c.cust) ? c.cust : []).forEach(function (x) { if (isObj(x) && typeof x.id === "string" && !tombs[x.id]) cust[x.id] = 1; });
-    (Array.isArray(c.rsl) ? c.rsl : []).forEach(function (r) { if (isObj(r) && Array.isArray(r.n) && r.n.length && cust[r.id]) ids[r.a || first] = 1; });
+    var all = list.map(function (a) { return a.id; });   // KB-CREATORS: a link to a shop no longer there counts for the first
+    (Array.isArray(c.rsl) ? c.rsl : []).forEach(function (r) { if (isObj(r) && Array.isArray(r.n) && r.n.length && cust[r.id]) ids[typeof r.a === "string" && r.a && all.indexOf(r.a) >= 0 ? r.a : first] = 1; });
     return list.filter(function (a) { return ids[a.id]; });
   }
   // [{ shop, x: plan }] for every shop the portal goes to
@@ -1132,10 +1139,18 @@
     var all = Array.isArray(e.shops) ? e.shops : [], first = all[0] && typeof all[0].id === "string" ? all[0].id : "";
     return portalShops(crm, all).map(function (shop) {
       return { shop: shop, x: P.plan({ kanban: e.kanban, crm: crm, publish: e.publish, board: cs.pb || "", map: cs.pm || null, chosen: Array.isArray(cs.pc) ? cs.pc : [],
-                                       shopId: shop.id, firstShopId: first, today: e.today }) };
+                                       shopId: shop.id, firstShopId: first, shopIds: all.map(function (a) { return a.id; }), today: e.today }) };
     });
   }
-  function portalWhy(w) { return { why: w, about: PORTAL_WHY[w] || w }; }
+  function portalWhy(w, l) {
+    var o = { why: w, about: PORTAL_WHY[w] || w };
+    if (isObj(l) && w === "noben" && PORTAL_MISS[l.miss]) {
+      o.check = l.miss;
+      o.about = PORTAL_MISS[l.miss];
+      if (Array.isArray(l.partners) && l.partners.length) o.partners = l.partners.slice(0, 10);
+    }
+    return o;
+  }
   // What the portal shows for one card: { shown, step, at: "i/n", creators } or { shown: false, why, about }
   function portalCard(P, env, cardId, ticked) {
     if (!P) return null;
@@ -1146,7 +1161,7 @@
     var x = plans[0].x, at = isObj(x.at) ? x.at[cardId] : null, left = null;
     (x.left || []).forEach(function (l) { if (!left && l && l.card === cardId) left = l; });
     if (!at && !left) return Object.assign({ shown: false }, portalWhy(ticked ? "nostep" : "off"));
-    var o = left ? Object.assign({ shown: false }, portalWhy(left.why)) : { shown: true };
+    var o = left ? Object.assign({ shown: false }, portalWhy(left.why, left)) : { shown: true };
     if (at) {
       o.step = at.step;
       o.at = at.i + "/" + at.n;
@@ -1171,7 +1186,7 @@
           if (w.release) o.release = w.release;
           return o;
         }),
-        left: (x.left || []).map(function (l) { return Object.assign({ title: l.t || "" }, portalWhy(l.why)); }),
+        left: (x.left || []).map(function (l) { return Object.assign({ title: l.t || "" }, portalWhy(l.why, l)); }),
         same_as_sent: !!(isObj(sent) && sent[pl.shop.id] === P.sentKey(body))
       });
     });

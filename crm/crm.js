@@ -2252,8 +2252,9 @@
   function firstShop() { var l = shops(); return l[0] ? l[0].id : ""; }
   // the shops at least one partner is linked to (no shop = the first)
   function rsShops() {
-    var list = shops(), first = list[0] ? list[0].id : "", ids = {};
-    (data.rsl || []).forEach(function (r) { if (r.n && C.byId(data.cust, r.id)) ids[r.a || first] = 1; });
+    var list = shops(), first = list[0] ? list[0].id : "", ids = {}, all = list.map(function (a) { return a.id; });
+    // KB-CREATORS: a link to a shop no longer in Connected services counts for the first
+    (data.rsl || []).forEach(function (r) { if (r.n && C.byId(data.cust, r.id)) ids[r.a && all.indexOf(r.a) >= 0 ? r.a : first] = 1; });
     return list.filter(function (a) { return ids[a.id]; });
   }
   // RS-CTR: the contracts routes take only the shop's contracts key
@@ -2574,7 +2575,7 @@
     var pub = null;
     try { pub = JSON.parse(localStorage.getItem(PUB_KEY) || "null"); } catch (e) { pub = null; }
     return P.plan({ kanban: kanbanData(), crm: data, publish: pub, board: cs.pb || "", map: cs.pm || null, chosen: cs.pc || [],
-                    shopId: shop ? shop.id : "", firstShopId: firstShop(), today: todayYmd() });
+                    shopId: shop ? shop.id : "", firstShopId: firstShop(), shopIds: shops().map(function (a) { return a.id; }), today: todayYmd() });
   }
   function pushProd(shop) {
     var P = window.OrosCrmProd, L = shopLinks();
