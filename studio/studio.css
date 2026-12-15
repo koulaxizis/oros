@@ -1278,3 +1278,13 @@ dialog .tm-item .ar-row select.ar-move { width: auto; flex: 1 1 140px; min-width
 .fz-tag { margin-left: 4px; font-size: .85em; opacity: .85; }
 .fz-tag.stale { opacity: .45; }
 #rt-btn.warn { border-color: #f6d32d; }
+
+/* STUDIO-TH TH-2: the score check */
+.th-list { list-style: none; margin: 6px 0; padding: 0; max-height: min(50vh, 420px); overflow: auto; }
+.th-list li + li { margin-top: 4px; }
+.th-item { display: block; width: 100%; text-align: start; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border, rgba(127,127,127,.3));
+  background: transparent; color: inherit; font: inherit; cursor: pointer; border-inline-start-width: 4px; }
+.th-item.th-clash { border-inline-start-color: #d9534f; }
+.th-item.th-warn { border-inline-start-color: #e0a030; }
+.th-item.th-info { border-inline-start-color: var(--accent, #6a8caf); }
+.th-item:focus-visible { outline: 2px solid var(--accent, #6a8caf); outline-offset: 1px; }

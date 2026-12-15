@@ -184,3 +184,38 @@ test("wiring: loaded with the commands, credited, helped", () => {
   assert.match(read("studio/help.en.txt"), /## Score check/);
   assert.match(read("studio/help.el.txt"), /## Έλεγχος παρτιτούρας/);
 });
+
+// ---------- TH-2: the check button and the song's dromos ----------
+test("TH-2: the key keeps a dromos; review and compose follow it", () => {
+  assert.deepEqual(S.normKey({ k: 2, s: "minor", d: "hijaz" }), { k: 2, s: "minor", d: "hijaz" });
+  assert.deepEqual(S.normKey({ k: 2, s: "minor", d: "houzam" }), { k: 2, s: "minor" }, "an unknown dromos is dropped");
+  assert.deepEqual(S.DROMOI, TH.D_ORDER);
+  // the project command sets it, the outline shows it
+  const r = run(song(), [{ op: "project", key: "C major hijaz" }]);
+  assert.deepEqual(S.find(r.w.data, "projects", PID).key, { k: 0, s: "major", d: "hijaz" });
+  assert.equal(CMD.outline({ store: r.w.data, id: PID }).key, "C major hijaz");
+  assert.match(CMD.check([{ op: "project", key: "C major houzam" }]).err || "", /D minor hijaz/);
+  // review without a dromos uses the song's
+  const d = song();
+  d.projects[0] = S.normProject(Object.assign({}, d.projects[0], { key: { k: 0, s: "minor", d: "minor" } }));
+  assert.ok(run(d, [{ op: "review" }]).notes.some((x) => /outside natural minor on C/.test(x)));
+});
+
+test("TH-2: Studio's Score check dialog, the menu and piano roll buttons, the dromos in the Key dialog", () => {
+  const js = read("studio/studio.js"), html = read("studio/index.html"), de = read("i18n/de/studio.js");
+  ["th-dlg", "th-title", "th-close", "th-sum", "th-list", "th-guess", "th-again", "pr-check", "key-d", "key-dfind"].forEach((id) => assert.ok(html.includes('id="' + id + '"'), id));
+  const ids = html.match(/id="[^"]+"/g) || [];
+  assert.equal(ids.length, new Set(ids).size, "no id twice");
+  assert.match(js, /if \(isInst\(tr\) && tr\.bus !== 1\) item\(t\("th\.btn"\), "", function \(\) \{ openCheck\(tid\); \}\);/);
+  assert.match(js, /b\.addEventListener\("click", function \(\) \{ seek\(C\.secAtBeat\(map, f\.at\)\); \}\);/);
+  assert.match(js, /el\("button", "th-item th-" \+ f\.sev, TH\.text\(f, lang\)\)/, "findings as text, never HTML");
+  const keys = new Set((js.match(/t\("(th|tu)\.[a-zA-Z]+"/g) || []).map((x) => x.slice(3, -1)).filter((k) => /^th\.|Dromos|dromos/.test(k)));
+  S.DROMOI.forEach((x) => keys.add("dr." + x));
+  ["th.btn", "th.title", "th.again", "th.hint", "tu.dromos", "tu.dromosHint", "tu.findDromos"].forEach((k) => keys.add(k));
+  keys.forEach((k) => {
+    assert.equal(js.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
+    assert.ok(de.includes('"' + k + '":'), k + " in DE");
+  });
+  [["studio/help.en.txt", "Score check"], ["studio/help.el.txt", "Έλεγχος παρτιτούρας"], ["i18n/de/help/studio.txt", "Partiturprüfung"]]
+    .forEach(([f, h]) => { assert.match(read(f), new RegExp("^## " + h + "$", "m"), f); assert.match(read(f), /th\.|Score check…|Έλεγχος παρτιτούρας…|Partiturprüfung…/); });
+});

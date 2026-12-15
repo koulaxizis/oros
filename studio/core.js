@@ -1090,11 +1090,15 @@
     });
     return out.sort(function (a, b) { return a[0] - b[0]; });
   }
-  // The project's key: { k: 0 (C)..11, s: a scale of notes.js }
+  // The project's key: { k: 0 (C)..11, s: a scale of notes.js, d?: a dromos
+  // on the same tonic (TH-2: the score check lists notes outside it) }
   var KEY_SCALES = ["major", "minor", "harm", "dorian", "mixo", "penta", "mpenta", "blues"];
+  var DROMOI = ["major", "minor", "niaventi", "rast", "usak", "hijaz", "hijazkiar", "sabah", "pireotikos", "nikriz"];
   function normKey(x) {
     if (!x || typeof x !== "object" || !isNum(x.k) || x.k !== Math.round(x.k) || x.k < 0 || x.k > 11 || KEY_SCALES.indexOf(x.s) < 0) return null;
-    return { k: x.k, s: x.s };
+    var o = { k: x.k, s: x.s };
+    if (DROMOI.indexOf(x.d) >= 0) o.d = x.d;
+    return o;
   }
   // NULL effects that tune to a key: the key's slider, the scale's slider
   // and the scale's value there (no value: the effect has no such scale)
@@ -2721,7 +2725,7 @@
     // STUDIO-DAW E1
     MAX_TAKES: MAX_TAKES, COMP_XF: COMP_XF, MIN_ROUND: MIN_ROUND, isTake: isTake, laneNums: laneNums, takesOfTrack: takesOfTrack,
     allClipsOfTrack: allClipsOfTrack, cutRange: cutRange, compTake: compTake, loopRounds: loopRounds, compRound: compRound,
-    MAX_TN: MAX_TN, normTn: normTn, KEY_SCALES: KEY_SCALES, normKey: normKey, KEYED_FX: KEYED_FX, keyParams: keyParams, followKey: followKey,
+    MAX_TN: MAX_TN, normTn: normTn, KEY_SCALES: KEY_SCALES, DROMOI: DROMOI, normKey: normKey, KEYED_FX: KEYED_FX, keyParams: keyParams, followKey: followKey,
     // STUDIO-DAW R1/R2
     KEY_RE: KEY_RE, keyCombo: keyCombo, normKeymap: normKeymap, keyTable: keyTable, keysOfAction: keysOfAction,
     navPoint: navPoint, fitZoom: fitZoom, clipboardOf: clipboardOf, pasteClips: pasteClips,

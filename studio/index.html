@@ -666,8 +666,13 @@
       <select id="key-s" data-i18n-aria="tu.keyScale"></select>
     </div>
     <p class="hint small" data-i18n="tu.keyHint"></p>
+    <!-- STUDIO-TH TH-2: a dromos on the key's note -->
+    <label class="field" for="key-d" data-i18n="tu.dromos">Dromos</label>
+    <select id="key-d"></select>
+    <p class="hint small" data-i18n="tu.dromosHint"></p>
     <div class="dlg-actions spread">
       <button type="button" id="key-detect" class="chip" data-i18n="tu.detect">Find the key</button>
+      <button type="button" id="key-dfind" class="chip" data-i18n="tu.findDromos">Find the dromos</button>
       <button type="button" id="key-tuner" class="chip" aria-haspopup="dialog" data-i18n="tu.tuner">Tuner</button>
     </div>
     <p id="key-status" class="hint small" aria-live="polite"></p>
@@ -713,6 +718,22 @@
     <div class="dlg-actions">
       <button type="button" id="tune-cancel" class="chip" data-i18n="btn.cancel">Cancel</button>
       <button type="button" id="tune-apply" class="chip primary" data-i18n="tu.apply">Apply</button>
+    </div>
+  </dialog>
+
+  <!-- STUDIO-TH TH-2: the score check of a track (theory.js) -->
+  <dialog id="th-dlg" class="float" aria-labelledby="th-title">
+    <div class="dlg-head">
+      <h2 id="th-title" data-i18n="th.btn">Score check</h2>
+      <span class="spacer"></span>
+      <button type="button" id="th-close" class="icon-btn"></button>
+    </div>
+    <p class="hint small" data-i18n="th.hint"></p>
+    <p id="th-sum" class="small" role="status" aria-live="polite"></p>
+    <ul id="th-list" class="th-list"></ul>
+    <p id="th-guess" class="hint small"></p>
+    <div class="dlg-actions">
+      <button type="button" id="th-again" class="chip" data-i18n="th.again">Check again</button>
     </div>
   </dialog>
 
@@ -846,6 +867,7 @@
       <button type="button" id="pr-hum" class="chip" data-i18n="pr.hum">Humanize</button>
       <button type="button" id="pr-leg" class="chip" data-i18n="pr.leg">Legato</button>
       <button type="button" id="pr-glue" class="chip" data-i18n="pr.glue">Glue</button>
+      <button type="button" id="pr-check" class="chip" aria-haspopup="dialog" data-i18n="th.btn">Score check…</button>
       <span class="pr-tr" role="group" data-i18n-aria="pr.tr">
         <button type="button" id="pr-tdn12" class="chip small" data-i18n="pr.tdn12" data-i18n-aria="pr.tdn12L">−8ve</button>
         <button type="button" id="pr-tdn" class="chip small" data-i18n="pr.tdn" data-i18n-aria="pr.tdnL">−1</button>

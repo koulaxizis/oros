@@ -108,7 +108,7 @@
       template: { t: "str", max: 80 } } },             // E6: a track template's tracks
     deltrack: { kind: "doc", args: sel(TSEL, {}) },
     project: { kind: "doc", args: { bpm: n(S.MIN_BPM, S.MAX_BPM), sig: i(2, 7), vol: n(S.VOL_MIN, S.VOL_MAX), loop: ONOFF, bars: { t: "str", max: 20 },
-      key: { t: "str", max: 20 } } },                 // D7: "A minor", "Eb major", "none"
+      key: { t: "str", max: 30 } } },                 // D7: "A minor", "Eb major", "none"; TH-2: "D minor hijaz"
     rename: { kind: "doc", args: { title: { t: "str", max: S.MAX_NAME, req: 1 } } },
     // E1: a take lane's stretch into what the track plays
     comp: { kind: "doc", args: sel(TSEL, { take: i(1, S.MAX_TAKES), time: n(0, S.MAX_SEC), end: n(0, S.MAX_SEC), bars: { t: "str", max: 20 } }) },
@@ -158,7 +158,7 @@
     "track: for the picked tracks vol (" + S.VOL_MIN + " to " + S.VOL_MAX + " dB, " + S.VOL_MIN + " = silent), pan (-100 left to 100 right), mute on|off, solo on|off, c (colour, the nearest of Studio's eight), title (new name), after (a track number, name or id, or start: the track moves below it)",
     "addtrack: a new track at the bottom, what audio|midi (an instrument track), title, inst " + INSTS.join("|") + " (the instrument of a midi track), c",
     "deltrack: delete the picked tracks and their clips (needs tracks or what)",
-    "project (D7): key \"<note> <scale>\" (e.g. \"A minor\", \"Eb major\"; scales major, minor, harm, dorian, mixo, penta, mpenta, blues) or \"none\": Pitch Correction and Harmonizer effects still on the old key follow it",
+    "project (D7): key \"<note> <scale>\" (e.g. \"A minor\", \"Eb major\"; scales major, minor, harm, dorian, mixo, penta, mpenta, blues) or \"none\": Pitch Correction and Harmonizer effects still on the old key follow it; a dromos may follow the scale (TH-2: \"D minor hijaz\"; major, minor, niaventi, rast, usak, hijaz, hijazkiar, sabah, pireotikos, nikriz): the score check then lists notes outside it as information",
     "project: bpm (" + S.MIN_BPM + "-" + S.MAX_BPM + ", MIDI clips and audio clips with follow on keep their bars and beats, other audio stays in time), sig (beats in a bar, 2-7), vol (the master, dB), loop on|off, bars (the loop, e.g. \"5-8\" = bars 5 to 8)",
     "rename: the project's name becomes `title`",
     "create: open a .orosstudio file from Claude's folders, or a REAPER project (.rpp) where it lies in an orOS Drive folder (its media are read in place from that folder; the answer's report lists what came in differently), as a NEW project (only as the one command, with designs new): from (its /internal/ path, as files_upload, files_write or files_list gave it), title (the new project's name; the file's own name when empty). Nothing that exists changes, the user can undo it, and nothing is published",
@@ -182,7 +182,7 @@
     "macro: (E6) name (one of the outline's macros): runs that macro's commands on the project, in order (\"@sel\" in them picks nothing here: there is no selection)",
     "compose: (D12) a new MIDI part that follows the song: role bass|chords|arp|melody|drums; style (bass groove|root|walk, chords pad|stabs|rhythm, arp up|updown|down, melody steps|leaps, drums rock|four|half; the first is the default); bars (\"5-12\"; default the loop when it is on, else 1-8); density 1-5 (default 3); register low|mid|high; seed (another number = another version of the same part); title. It follows the project's key, the chords the other MIDI tracks play (or a progression in the key when there are none) and, for a bass, the kick drum's hits. It goes on a new instrument track at the bottom, or on tracks (one existing MIDI track). The answer's notes say what it followed, then the score check of the new part against the song (as review)",
     "part: (D12) a MIDI part you write note by note: bar (where it starts, default 1), notes \"pitch:beat:length[:velocity], …\" (pitch a MIDI number or a name like C4 = 60, F#2, Bb3; beat and length in beats from the start of `bar`, e.g. \"C3:0:1, E3:1:1, G3:2:2:90\"; at most 2000 notes); on a new instrument track (inst, title) or on tracks (one existing MIDI track). The answer's notes carry the score check of the new part against the song (as review)",
-    "review: (TH-1) the score check of the project's MIDI parts; changes nothing. tracks (default all MIDI tracks), bars (\"5-12\", default the whole song); dromos major|minor|niaventi|rast|usak|hijaz|hijazkiar|sabah|pireotikos|nikriz with tonic (C, F#, Bb…; default the project's key) lists notes outside it as information. The answer's notes list up to 8 findings, most serious first (all on lists up to 40), then «… and N more», and which dromos or scale the notes fit: clashes (a minor 2nd or 9th held against each other; on the downbeat = exposed), parallel 5ths/octaves between single lines (a line doubled at the octave on purpose is left out), notes outside the chord that do not resolve by step (passing, neighbour, appoggiatura, suspension, retardation, pedal, anticipation and escape tones are fine), close intervals too low (muddy), notes outside an instrument's range (from the track's name or instrument: bass, guitar, bouzouki, baglamas, violin, voice…), doubled or tiny notes. HOW TO USE IT: after you write or compose parts, fix your own findings (move the note, change the voicing, give the line a step), run review again, and only leave a finding that is deliberate tension, saying why. Houzam and segah need quarter tones: MIDI cannot tell them apart from the others",
+    "review: (TH-1) the score check of the project's MIDI parts; changes nothing. tracks (default all MIDI tracks), bars (\"5-12\", default the whole song); dromos major|minor|niaventi|rast|usak|hijaz|hijazkiar|sabah|pireotikos|nikriz with tonic (C, F#, Bb…; default the project's key) lists notes outside it as information (without dromos: the dromos of the project's key, when it has one). The answer's notes list up to 8 findings, most serious first (all on lists up to 40), then «… and N more», and which dromos or scale the notes fit: clashes (a minor 2nd or 9th held against each other; on the downbeat = exposed), parallel 5ths/octaves between single lines (a line doubled at the octave on purpose is left out), notes outside the chord that do not resolve by step (passing, neighbour, appoggiatura, suspension, retardation, pedal, anticipation and escape tones are fine), close intervals too low (muddy), notes outside an instrument's range (from the track's name or instrument: bass, guitar, bouzouki, baglamas, violin, voice…), doubled or tiny notes. HOW TO USE IT: after you write or compose parts, fix your own findings (move the note, change the voicing, give the line a step), run review again, and only leave a finding that is deliberate tension, saying why. Houzam and segah need quarter tones: MIDI cannot tell them apart from the others",
     "auto: an automation lane of the picked tracks: lane vol | pan | fx:<slot>:<slider> (that effect's slider); points \"seconds=value, …\" (or \"b<bar>=value\" for the start of a bar; vol in dB, pan -100..100, a slider in its units) replace the lane's points; clear on removes the lane; on on|off switches it; at most " + S.MAX_LANES + " lanes and " + S.MAX_PTS + " points"
   ].join("\n") + "\nA project that is a part of an audiobook (opening, chapter or closing credits) is named \"<book> · <part>\" and its outline carries `book` (the book, the part's place, the other parts, the requirements ACX or Storytel, whether it is normalised); the same commands work on it. Checking, normalising and exporting a book are done in Studio's Books window, not by commands.";
 
@@ -195,12 +195,14 @@
   var PARAMS_RX = /^\s*\d{1,2}\s*=\s*-?\d+(\.\d+)?(\s*,\s*\d{1,2}\s*=\s*-?\d+(\.\d+)?)*\s*$/;
   var LANE_RX = /^(vol|pan|fx:\d{1,2}:\d{1,2})$/;
   var POINTS_RX = /^\s*b?\d+(\.\d+)?\s*=\s*-?\d+(\.\d+)?(\s*,\s*b?\d+(\.\d+)?\s*=\s*-?\d+(\.\d+)?)*\s*$/;
-  var KEY_RX = /^\s*(?:(none)|([A-G])\s*(#|b)?\s+(major|minor|harm|dorian|mixo|penta|mpenta|blues))\s*$/i;   // D7
+  var KEY_RX = /^\s*(?:(none)|([A-G])\s*(#|b)?\s+(major|minor|harm|dorian|mixo|penta|mpenta|blues)(?:\s+(major|minor|niaventi|rast|usak|hijaz|hijazkiar|sabah|pireotikos|nikriz))?)\s*$/i;   // D7, TH-2 dromos
   var KEY_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, KEY_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
   function keyOf(txt) {
     var m = KEY_RX.exec(txt);
     if (!m || m[1]) return null;
-    return { k: (KEY_PC[m[2].toUpperCase()] + (m[3] === "#" ? 1 : m[3] === "b" ? 11 : 0)) % 12, s: m[4].toLowerCase() };
+    var o = { k: (KEY_PC[m[2].toUpperCase()] + (m[3] === "#" ? 1 : m[3] === "b" ? 11 : 0)) % 12, s: m[4].toLowerCase() };
+    if (m[5]) o.d = m[5].toLowerCase();
+    return o;
   }
   var IDS_RX = /^[\s,a-z0-9]*$/, BARS_RX = /^\s*(\d{1,4})\s*(?:-\s*(\d{1,4}))?\s*$/;
   // D12: "C3:0:1, E3:1:1:90" → [[pitch, beat, len, vel]] or null
@@ -240,7 +242,7 @@
     Object.keys(def.args).forEach(function (k) { if (def.args[k].req && !given(raw[k])) bad.push(k + " is missing"); });
     if (typeof raw.ids === "string" && !IDS_RX.test(raw.ids)) bad.push("ids must be clip ids from read_in_app, comma separated");
     if (typeof raw.bars === "string" && raw.bars !== "" && !BARS_RX.test(raw.bars)) bad.push("bars must be like \"5-8\"");
-    if (typeof raw.key === "string" && raw.key !== "" && !KEY_RX.test(raw.key)) bad.push("key must be like \"A minor\", \"Eb major\" or \"none\" (scales major, minor, harm, dorian, mixo, penta, mpenta, blues)");
+    if (typeof raw.key === "string" && raw.key !== "" && !KEY_RX.test(raw.key)) bad.push("key must be like \"A minor\", \"Eb major\", \"D minor hijaz\" or \"none\" (scales major, minor, harm, dorian, mixo, penta, mpenta, blues; then a dromos if any)");
     var st = bad.length ? null : R.normStep(raw, wrap(raw.op));
     if (!st) return { err: raw.op + ": " + (bad.join("; ") || "not valid") };
     if (st.op === "remove" && !picks(st)) return { err: "remove: pick the clips with ids, tracks, what or has" };
@@ -412,8 +414,9 @@
     var inp = TH.partsOf(S, w.data, w.pid, o.tracks ? { tracks: o.tracks } : {});
     if (o.focus && !inp.parts.some(function (x) { return x.id === o.focus; })) return;
     if (o.from !== undefined) inp.parts.forEach(function (x) { x.notes = x.notes.filter(function (q) { return q[1] + q[2] > o.from + 1e-6 && q[1] < o.to - 1e-6; }); });
+    var dr = o.dromos || (inp.key && inp.key.d ? { k: inp.key.k, d: inp.key.d } : null);     // TH-2: the song's dromos
     var res = TH.check({ parts: inp.parts, bars: inp.bars, where: inp.where, isBar: inp.isBar, key: inp.key, bpm: inp.bpm, sig: inp.sig,
-      focus: o.focus || null, dromos: o.dromos || null });
+      focus: o.focus || null, dromos: dr });
     var lang = env && env.lang || "en", out = res.findings.length ? TH.lines(res, lang, o.max || 8) : [TH.noneLine(lang)];
     if (o.guess && res.guess && res.guess.fit >= 0.85) out.push(TH.guessLine(res.guess, lang));
     out.forEach(function (x) { note(env, x); });
@@ -985,7 +988,7 @@
     var w = { pid: p.id, data: dat }, trs = tracksOf(w), bar = S.barSec(p.bpm, p.sig), all = [];
     var o = { name: p.name, bpm: p.bpm, sig: p.sig, vol: p.vol, length: r3(S.projectEnd(dat.clips.filter(function (c) { return c.p === p.id; }))), barSecs: r3(bar), tracks: [], clips: [] };
     if (p.loop.on) o.loop = { from: r3(p.loop.a), to: r3(p.loop.b) };
-    if (p.key) o.key = KEY_NAMES[p.key.k] + " " + p.key.s;
+    if (p.key) o.key = KEY_NAMES[p.key.k] + " " + p.key.s + (p.key.d ? " " + p.key.d : "");
     if (p.ref) o.reference = { name: p.ref.name, lufsI: p.ref.i != null ? p.ref.i : null };   // E7: for listening only, never in the mix
     if (p.tm) o.tempoChanges = p.tm.slice(1, 65).map(function (q) { var e = { at: r3(q.t), bpm: q.bpm }; if (q.sig) e.sig = q.sig; return e; });   // D10
     if (p.rg && p.rg.length) o.regions = p.rg.slice(0, 64).map(function (q, k) { return { n: k + 1, name: q.n, from: r3(q.a), to: r3(q.b) }; });

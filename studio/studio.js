@@ -118,7 +118,7 @@
       "cp.style": "Style", "cp.st.groove": "With the kick", "cp.st.root": "Roots", "cp.st.walk": "Walking", "cp.st.pad": "Held", "cp.st.stabs": "Stabs", "cp.st.rhythm": "Rhythm", "cp.st.up": "Up", "cp.st.updown": "Up and down", "cp.st.down": "Down", "cp.st.steps": "Steps", "cp.st.leaps": "Leaps", "cp.st.rock": "Rock", "cp.st.four": "Four on the floor", "cp.st.half": "Half time",
       "cp.from": "From bar", "cp.to": "to bar", "cp.dens": "Density", "cp.reg": "Register", "cp.reg.auto": "Usual", "cp.reg.low": "Low", "cp.reg.mid": "Middle", "cp.reg.high": "High", "cp.go": "Compose", "cp.again": "Another version",
       "cp.done": "Composed on {name}, bars {a}-{b}.", "cp.song": "It follows the chords the other tracks play.", "cp.key": "No other track plays chords there: it follows the key, {key}.", "cp.c": "No key and no chords there: it is in C major (set the song's key with the Key button).", "cp.noBars": "Those bars are not in the song.", "cp.none": "There was nothing to write in those bars.", "cp.load": "The composer did not load. Try again.",
-      "mc.op.compose": "Compose a part", "mc.op.review": "Score check", "mc.a.dromos": "dromos", "mc.a.tonic": "on (C, F#, Bb…)", "mc.a.all": "findings (on = all)", "mc.v.major": "major", "mc.v.minor": "natural minor", "mc.v.niaventi": "niaventi", "mc.v.rast": "rast", "mc.v.usak": "usak / kiourdi", "mc.v.hijaz": "hijaz", "mc.v.hijazkiar": "hijazkiar", "mc.v.sabah": "sabah", "mc.v.pireotikos": "pireotikos", "mc.v.nikriz": "nikriz", "mc.op.part": "Write a part", "mc.a.role": "part", "mc.a.style": "style", "mc.a.density": "density 1-5", "mc.a.register": "register", "mc.a.seed": "version", "mc.a.notes": "notes (pitch:beat:length)", "mc.v.bass": "bass", "mc.v.chords": "chords", "mc.v.arp": "arpeggio", "mc.v.melody": "melody", "mc.v.drums": "drums", "mc.v.low": "low", "mc.v.mid": "middle", "mc.v.high": "high",
+      "mc.op.compose": "Compose a part", "th.btn": "Score check…", "th.title": "Score check: {name}", "th.again": "Check again", "th.none": "Nothing to question in this part.", "th.load": "The score check did not load. Try again.", "th.noMidi": "This track has no notes to check.", "th.hint": "Each line is a question for your ears, not a rule. Pick a line to go to its bar.", "th.count": "{n} things to look at.", "th.count1": "1 thing to look at.", "tu.dromos": "Dromos", "tu.noDromos": "None", "tu.findDromos": "Find the dromos", "tu.dromosFound": "The notes fit {d} on {k} ({pct} %).", "tu.noDromosFound": "There are no instrument notes to read the dromos from.", "tu.dromosHint": "With a dromos, the score check lists notes outside it as information.", "dr.major": "major", "dr.minor": "natural minor", "dr.niaventi": "niaventi (harmonic minor)", "dr.rast": "rast", "dr.usak": "usak / kiourdi", "dr.hijaz": "hijaz", "dr.hijazkiar": "hijazkiar", "dr.sabah": "sabah", "dr.pireotikos": "pireotikos", "dr.nikriz": "nikriz", "mc.op.review": "Score check", "mc.a.dromos": "dromos", "mc.a.tonic": "on (C, F#, Bb…)", "mc.a.all": "findings (on = all)", "mc.v.major": "major", "mc.v.minor": "natural minor", "mc.v.niaventi": "niaventi", "mc.v.rast": "rast", "mc.v.usak": "usak / kiourdi", "mc.v.hijaz": "hijaz", "mc.v.hijazkiar": "hijazkiar", "mc.v.sabah": "sabah", "mc.v.pireotikos": "pireotikos", "mc.v.nikriz": "nikriz", "mc.op.part": "Write a part", "mc.a.role": "part", "mc.a.style": "style", "mc.a.density": "density 1-5", "mc.a.register": "register", "mc.a.seed": "version", "mc.a.notes": "notes (pitch:beat:length)", "mc.v.bass": "bass", "mc.v.chords": "chords", "mc.v.arp": "arpeggio", "mc.v.melody": "melody", "mc.v.drums": "drums", "mc.v.low": "low", "mc.v.mid": "middle", "mc.v.high": "high",
       "sa.btn": "Make a native instrument…", "sa.what": "What to sample", "sa.what.cur": "The sound set in its window", "sa.what.all": "Every preset of the plugin", "sa.group": "Presets", "sa.allN": "All ({n})", "sa.noGroup": "Without a group", "sa.finding": "Asking the plugin for its presets…", "sa.none": "{name} shows no presets to other programs. Choose each sound in its window and sample it on its own.", "sa.oldBridge": "Every preset needs orOS Bridge 0.13.0 or newer. Update the bridge on this computer and try again.", "sa.estAll": "{p} presets, {n} notes each: at most {time}, about {size} on your disk. Each preset becomes its own instrument.", "sa.hours": "about {n} h", "sa.mins": "about {n} min", "sa.gb": "{n} GB", "sa.mb": "{n} MB", "sa.cont": "Continue ({k} of {n} done)", "sa.presetAt": "Preset {k} of {n}: {name}", "sa.noteAt": "(note {k} of {n})", "sa.allDone": "{n} instruments made from {name}; they are in your instruments.", "sa.left": "{n} presets made no sound or were refused and were left out.", "sa.paused": "Stopped: {k} of {n} presets are done. Continue picks up with the next one, also after closing Studio.", "sa.title": "Make a native instrument", "sa.hint": "orOS Bridge plays {name} note by note, with the sound you set in its window, and Studio keeps each note as a sample of a new instrument on your orOS disk. It then plays here with no bridge and no delay. The samples are yours, for your own use under the plugin's licence: orOS never shares them.", "sa.name": "Name", "sa.lo": "Lowest note", "sa.hi": "Highest note", "sa.step": "A note every", "sa.step1": "semitone", "sa.stepN": "{n} semitones", "sa.vel": "Velocity layers", "sa.hold": "Hold each note (s)", "sa.tail": "Release time (s)", "sa.est": "{n} notes, about {min} min, about {mb} MB on your disk.", "sa.stop": "Stop", "sa.go": "Sample", "sa.progress": "Sampling note {k} of {n}…", "sa.saving": "Saving the instrument…", "sa.done": "{name} is ready ({n} samples) and plays on this track; the plugin's slot is off. Undo puts the plugin back.", "sa.stopped": "Stopped. Nothing was saved.", "sa.silent": "The plugin made no sound. Choose a sound in its window (Effects › Window), then try again.", "sa.fail": "The sampling did not work. Try again.",
       "tp.saveTrack": "Save as track template…", "tp.saveProject": "Save as project template…", "tp.name": "Template name", "tp.fromTrack": "From a template",
       "tp.fromProject": "New from a template:", "tp.saved": "Template «{n}» saved.", "tp.added": "Tracks from «{n}» added.", "tp.made": "New project from «{n}».",
@@ -571,7 +571,7 @@
       "cp.style": "Ύφος", "cp.st.groove": "Με το μπάσο τύμπανο", "cp.st.root": "Θεμέλια", "cp.st.walk": "Walking", "cp.st.pad": "Κρατημένες", "cp.st.stabs": "Κοφτές", "cp.st.rhythm": "Ρυθμικές", "cp.st.up": "Ανεβαίνει", "cp.st.updown": "Πάνω-κάτω", "cp.st.down": "Κατεβαίνει", "cp.st.steps": "Βηματικά", "cp.st.leaps": "Με άλματα", "cp.st.rock": "Ροκ", "cp.st.four": "Τέσσερα στο πάτωμα", "cp.st.half": "Μισός χρόνος",
       "cp.from": "Από το μέτρο", "cp.to": "έως το μέτρο", "cp.dens": "Πυκνότητα", "cp.reg": "Περιοχή", "cp.reg.auto": "Η συνηθισμένη", "cp.reg.low": "Χαμηλά", "cp.reg.mid": "Στη μέση", "cp.reg.high": "Ψηλά", "cp.go": "Σύνθεση", "cp.again": "Άλλη εκδοχή",
       "cp.done": "Γράφτηκε στο {name}, μέτρα {a}-{b}.", "cp.song": "Ακολουθεί τις συγχορδίες που παίζουν τα άλλα κανάλια.", "cp.key": "Κανένα άλλο κανάλι δεν παίζει συγχορδίες εκεί: ακολουθεί την τονικότητα, {key}.", "cp.c": "Δεν υπάρχει τονικότητα ούτε συγχορδίες εκεί: είναι σε Ντο μείζονα (όρισε την τονικότητα του τραγουδιού με το κουμπί Τονικότητα).", "cp.noBars": "Αυτά τα μέτρα δεν υπάρχουν στο τραγούδι.", "cp.none": "Δεν υπήρχε τίποτα να γραφτεί σε αυτά τα μέτρα.", "cp.load": "Ο συνθέτης δεν φορτώθηκε. Δοκίμασε ξανά.",
-      "mc.op.compose": "Σύνθεση μέρους", "mc.op.review": "Έλεγχος παρτιτούρας", "mc.a.dromos": "δρόμος", "mc.a.tonic": "στο (C, F#, Bb…)", "mc.a.all": "ευρήματα (on = όλα)", "mc.v.major": "ματζόρε", "mc.v.minor": "φυσικό μινόρε", "mc.v.niaventi": "νιαβέντ", "mc.v.rast": "ραστ", "mc.v.usak": "ουσάκ / κιουρντί", "mc.v.hijaz": "χιτζάζ", "mc.v.hijazkiar": "χιτζαζκιάρ", "mc.v.sabah": "σαμπάχ", "mc.v.pireotikos": "πειραιώτικο", "mc.v.nikriz": "νικρίζ", "mc.op.part": "Γράψιμο μέρους", "mc.a.role": "μέρος", "mc.a.style": "ύφος", "mc.a.density": "πυκνότητα 1-5", "mc.a.register": "περιοχή", "mc.a.seed": "εκδοχή", "mc.a.notes": "νότες (τονικό ύψος:χτύπος:διάρκεια)", "mc.v.bass": "μπάσο", "mc.v.chords": "συγχορδίες", "mc.v.arp": "αρπέζ", "mc.v.melody": "μελωδία", "mc.v.drums": "ντραμς", "mc.v.low": "χαμηλά", "mc.v.mid": "στη μέση", "mc.v.high": "ψηλά",
+      "mc.op.compose": "Σύνθεση μέρους", "th.btn": "Έλεγχος παρτιτούρας…", "th.title": "Έλεγχος παρτιτούρας: {name}", "th.again": "Έλεγχος ξανά", "th.none": "Τίποτα για συζήτηση σε αυτό το μέρος.", "th.load": "Ο έλεγχος παρτιτούρας δεν φορτώθηκε. Δοκίμασε ξανά.", "th.noMidi": "Αυτό το κανάλι δεν έχει νότες για έλεγχο.", "th.hint": "Κάθε γραμμή είναι ερώτηση για τα αυτιά σου, όχι κανόνας. Διάλεξε μια γραμμή για να πας στο μέτρο της.", "th.count": "{n} σημεία να δεις.", "th.count1": "1 σημείο να δεις.", "tu.dromos": "Δρόμος", "tu.noDromos": "Κανένας", "tu.findDromos": "Βρες τον δρόμο", "tu.dromosFound": "Οι νότες ταιριάζουν στο {d} στο {k} ({pct} %).", "tu.noDromosFound": "Δεν υπάρχουν νότες οργάνων για να βρεθεί ο δρόμος.", "tu.dromosHint": "Με δρόμο, ο έλεγχος παρτιτούρας δείχνει τις νότες έξω από αυτόν ως πληροφορία.", "dr.major": "ματζόρε", "dr.minor": "φυσικό μινόρε", "dr.niaventi": "νιαβέντ (αρμονικό μινόρε)", "dr.rast": "ραστ", "dr.usak": "ουσάκ / κιουρντί", "dr.hijaz": "χιτζάζ", "dr.hijazkiar": "χιτζαζκιάρ", "dr.sabah": "σαμπάχ", "dr.pireotikos": "πειραιώτικο", "dr.nikriz": "νικρίζ", "mc.op.review": "Έλεγχος παρτιτούρας", "mc.a.dromos": "δρόμος", "mc.a.tonic": "στο (C, F#, Bb…)", "mc.a.all": "ευρήματα (on = όλα)", "mc.v.major": "ματζόρε", "mc.v.minor": "φυσικό μινόρε", "mc.v.niaventi": "νιαβέντ", "mc.v.rast": "ραστ", "mc.v.usak": "ουσάκ / κιουρντί", "mc.v.hijaz": "χιτζάζ", "mc.v.hijazkiar": "χιτζαζκιάρ", "mc.v.sabah": "σαμπάχ", "mc.v.pireotikos": "πειραιώτικο", "mc.v.nikriz": "νικρίζ", "mc.op.part": "Γράψιμο μέρους", "mc.a.role": "μέρος", "mc.a.style": "ύφος", "mc.a.density": "πυκνότητα 1-5", "mc.a.register": "περιοχή", "mc.a.seed": "εκδοχή", "mc.a.notes": "νότες (τονικό ύψος:χτύπος:διάρκεια)", "mc.v.bass": "μπάσο", "mc.v.chords": "συγχορδίες", "mc.v.arp": "αρπέζ", "mc.v.melody": "μελωδία", "mc.v.drums": "ντραμς", "mc.v.low": "χαμηλά", "mc.v.mid": "στη μέση", "mc.v.high": "ψηλά",
       "sa.btn": "Φτιάξε εγγενές όργανο…", "sa.what": "Τι θα δειγματοληφθεί", "sa.what.cur": "Ο ήχος που ρυθμίστηκε στο παράθυρό του", "sa.what.all": "Όλα τα presets του plugin", "sa.group": "Presets", "sa.allN": "Όλα ({n})", "sa.noGroup": "Χωρίς ομάδα", "sa.finding": "Ζητώ από το plugin τα presets του…", "sa.none": "Το {name} δεν δείχνει presets σε άλλα προγράμματα. Διάλεξε κάθε ήχο στο παράθυρό του και δειγματολήψέ τον χωριστά.", "sa.oldBridge": "Για όλα τα presets χρειάζεται orOS Bridge 0.13.0 ή νεότερο. Ενημέρωσε το bridge σε αυτόν τον υπολογιστή και δοκίμασε ξανά.", "sa.estAll": "{p} presets, {n} νότες το καθένα: το πολύ {time}, περίπου {size} στον δίσκο σου. Κάθε preset γίνεται δικό του όργανο.", "sa.hours": "περίπου {n} ώρες", "sa.mins": "περίπου {n} λεπτά", "sa.gb": "{n} GB", "sa.mb": "{n} MB", "sa.cont": "Συνέχεια ({k} από {n} έτοιμα)", "sa.presetAt": "Preset {k} από {n}: {name}", "sa.noteAt": "(νότα {k} από {n})", "sa.allDone": "Έγιναν {n} όργανα από το {name}· είναι στα όργανά σου.", "sa.left": "{n} presets δεν έβγαλαν ήχο ή δεν φορτώθηκαν και παραλείφθηκαν.", "sa.paused": "Σταμάτησε: {k} από {n} presets είναι έτοιμα. Η Συνέχεια ξεκινά από το επόμενο, και αφού κλείσεις το Studio.", "sa.title": "Φτιάξε εγγενές όργανο", "sa.hint": "Το orOS Bridge παίζει το {name} νότα νότα, με τον ήχο που ρύθμισες στο παράθυρό του, και το Studio κρατά κάθε νότα ως sample ενός νέου οργάνου στον δίσκο του orOS σου. Μετά παίζει εδώ χωρίς bridge και χωρίς καθυστέρηση. Τα samples είναι δικά σου, για δική σου χρήση σύμφωνα με την άδεια του plugin: το orOS δεν τα μοιράζεται ποτέ.", "sa.name": "Όνομα", "sa.lo": "Χαμηλότερη νότα", "sa.hi": "Ψηλότερη νότα", "sa.step": "Μία νότα κάθε", "sa.step1": "ημιτόνιο", "sa.stepN": "{n} ημιτόνια", "sa.vel": "Επίπεδα έντασης", "sa.hold": "Διάρκεια νότας (δ)", "sa.tail": "Χρόνος σβησίματος (δ)", "sa.est": "{n} νότες, περίπου {min} λεπτά, περίπου {mb} MB στον δίσκο σου.", "sa.stop": "Διακοπή", "sa.go": "Δειγματοληψία", "sa.progress": "Δειγματοληψία νότας {k} από {n}…", "sa.saving": "Αποθήκευση του οργάνου…", "sa.done": "Το {name} είναι έτοιμο ({n} samples) και παίζει σε αυτό το κανάλι· η θέση του plugin είναι κλειστή. Η Αναίρεση φέρνει πίσω το plugin.", "sa.stopped": "Σταμάτησε. Δεν αποθηκεύτηκε τίποτα.", "sa.silent": "Το plugin δεν έβγαλε ήχο. Διάλεξε έναν ήχο στο παράθυρό του (Εφέ › Παράθυρο) και δοκίμασε ξανά.", "sa.fail": "Η δειγματοληψία δεν πέτυχε. Δοκίμασε ξανά.",
       "tp.saveTrack": "Αποθήκευση ως πρότυπο καναλιού…", "tp.saveProject": "Αποθήκευση ως πρότυπο project…", "tp.name": "Όνομα προτύπου", "tp.fromTrack": "Από πρότυπο",
       "tp.fromProject": "Νέο από πρότυπο:", "tp.saved": "Το πρότυπο «{n}» αποθηκεύτηκε.", "tp.added": "Προστέθηκαν τα κανάλια του «{n}».", "tp.made": "Νέο project από το «{n}».",
@@ -4886,7 +4886,7 @@
   var SCALE_KEY = { major: "pr.sc.major", minor: "pr.sc.minor", harm: "pr.sc.harm", dorian: "pr.sc.dorian", mixo: "pr.sc.mixo",
                     penta: "pr.sc.penta", mpenta: "pr.sc.mpenta", blues: "pr.sc.blues" };
   var KEY_NOTES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
-  function keyName(k) { return KEY_NOTES[k.k] + " " + t(SCALE_KEY[k.s]); }
+  function keyName(k) { return KEY_NOTES[k.k] + " " + t(SCALE_KEY[k.s]) + (k.d ? " · " + t("dr." + k.d) : ""); }
   var Tune = null;
   function tuneApi() {
     if (Tune) return Promise.resolve(Tune);
@@ -5319,6 +5319,8 @@
       KEY_NOTES.forEach(function (n, i) { var o = el("option", "", n); o.value = String(i); ks.appendChild(o); });
       var none = el("option", "", t("tu.noKeyShort")); none.value = ""; ss.appendChild(none);
       C.KEY_SCALES.forEach(function (x) { var o = el("option", "", t(SCALE_KEY[x])); o.value = x; ss.appendChild(o); });
+      var ds = $("key-d"), dn = el("option", "", t("tu.noDromos")); dn.value = ""; ds.appendChild(dn);     // TH-2
+      C.DROMOI.forEach(function (x) { var o = el("option", "", t("dr." + x)); o.value = x; ds.appendChild(o); });
     }
     renderKey();
     $("key-status").textContent = "";
@@ -5329,10 +5331,11 @@
     $("key-k").value = String(k ? k.k : 0);
     $("key-s").value = k ? k.s : "";
     $("key-k").disabled = !k;
+    $("key-d").value = k && k.d ? k.d : ""; $("key-d").disabled = !k;
   }
   function setKeyFromDlg() {
-    var s = $("key-s").value, k = parseInt($("key-k").value, 10) || 0;
-    setProject({ key: s ? { k: k, s: s } : undefined });
+    var s = $("key-s").value, k = parseInt($("key-k").value, 10) || 0, d = $("key-d").value;
+    setProject({ key: s ? (d ? { k: k, s: s, d: d } : { k: k, s: s }) : undefined });
     renderKey(); renderTransport();
   }
   // the key of the whole song (its first 10 minutes): the mix at 22.05 kHz, its chroma, the best profile
@@ -5972,6 +5975,55 @@
     var tr = C.find(data, "tracks", nc.t);
     var from = env.notes.indexOf("composedSong") >= 0 ? t("cp.song") : env.notes.indexOf("composedKey") >= 0 && proj.key ? t("cp.key", { key: keyName(proj.key) }) : t("cp.c");
     $("cp-said").textContent = t("cp.done", { name: tr ? tr.name : "", a: a, b: b }) + " " + from;
+  }
+  // ---------- STUDIO-TH TH-2: the score check of a track ----------
+  // theory.js (loaded with the commands) checks the track's notes against
+  // the song; each finding is a button that goes to its bar. Read only.
+  var th = { tid: "" };
+  function thLang() { return document.documentElement.lang || "en"; }
+  function openCheck(tid) {
+    var tr = C.find(data, "tracks", tid);
+    if (!tr || !proj) return;
+    th.tid = tid;
+    cmdLoad().then(function () {
+      if (!window.StudioTheory) throw new Error("theory");
+      $("th-title").textContent = t("th.title", { name: trLabel(tr) });
+      thRun();
+      showDlg("th-dlg");
+    }).catch(function () { showToast(t("th.load")); });
+  }
+  function thRun() {
+    var TH = window.StudioTheory, list = $("th-list"), tr = C.find(data, "tracks", th.tid);
+    list.textContent = ""; $("th-guess").textContent = "";
+    if (!TH || !tr || !proj) return;
+    var inp = TH.partsOf(C, data, proj.id);
+    if (!inp.parts.some(function (x) { return x.id === th.tid; })) { $("th-sum").textContent = t("th.noMidi"); return; }
+    var k = proj.key, res = TH.check({ parts: inp.parts, bars: inp.bars, where: inp.where, isBar: inp.isBar, key: k, bpm: inp.bpm, sig: inp.sig,
+      focus: th.tid, dromos: k && k.d ? { k: k.k, d: k.d } : null }), lang = thLang();
+    var n = res.findings.length;
+    $("th-sum").textContent = !n ? t("th.none") : n === 1 ? t("th.count1") : t("th.count", { n: n });
+    var map = tmap();
+    res.findings.slice(0, 200).forEach(function (f) {
+      var li = el("li"), b = el("button", "th-item th-" + f.sev, TH.text(f, lang));
+      b.type = "button";
+      b.addEventListener("click", function () { seek(C.secAtBeat(map, f.at)); });
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+    if (res.guess && res.guess.fit >= 0.85) $("th-guess").textContent = TH.guessLine(res.guess, lang);
+  }
+  // the dromos of the key (key.d) from the instrument notes
+  function findDromos() {
+    cmdLoad().then(function () {
+      var TH = window.StudioTheory;
+      if (!TH || !proj) throw new Error("theory");
+      var inp = TH.partsOf(C, data, proj.id), g = TH.guess(inp.parts, proj.key);
+      if (!g) { $("key-status").textContent = t("tu.noDromosFound"); return; }
+      var k = proj.key || { k: g.k, s: /minor|niaventi|usak|sabah|nikriz/.test(g.d) ? "minor" : "major" };
+      setProject({ key: { k: k.k, s: k.s, d: g.d } });
+      renderKey(); renderTransport();
+      $("key-status").textContent = t("tu.dromosFound", { d: t("dr." + g.d), k: KEY_NOTES[g.k], pct: Math.round(g.fit * 100) });
+    }).catch(function () { $("key-status").textContent = t("th.load"); });
   }
   function tplItem(row, desc, acts) {
     var li = el("li", "row-item tpl-item");
@@ -11076,6 +11128,7 @@
       if (!fzBuf(tr) && fzBufs[tr.fz.path] !== undefined) item(t("fz.again"), "", function () { freezeTrack(tid); });
       item(t("fz.unfreeze"), "", function () { unfreezeTrack(tid); });
     } else if (!C.freezeBlock(tracks(), tr, clipsOf(tid))) item(t("fz.freeze"), "", function () { freezeTrack(tid); });
+    if (isInst(tr) && tr.bus !== 1) item(t("th.btn"), "", function () { openCheck(tid); });          // TH-2
     item(t("trm.del"), "", function () { deleteTrack(tid); }, "danger");
     document.body.appendChild(m);
     placeMenu(m, x, y);
@@ -11661,7 +11714,7 @@
                  ["loop-btn", "loop", "btn.loop"], ["zoom-in", "zin", "btn.zoomIn"], ["zoom-out", "zout", "btn.zoomOut"],
                  ["clip-close", "close", "btn.close"], ["proj-close", "close", "btn.close"], ["track-close", "close", "btn.close"],
                  ["export-close", "close", "btn.close"], ["more-close", "close", "btn.close"], ["fx-close", "close", "btn.close"], ["loud-close", "close", "btn.close"], ["book-close", "close", "btn.close"],
-                 ["add-close", "close", "btn.close"], ["mc-close", "close", "btn.close"], ["act-close", "close", "btn.close"], ["cp-close", "close", "btn.close"], ["as-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
+                 ["add-close", "close", "btn.close"], ["mc-close", "close", "btn.close"], ["act-close", "close", "btn.close"], ["cp-close", "close", "btn.close"], ["th-close", "close", "btn.close"], ["as-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
                  ["tune-close", "close", "btn.close"]];
     icons.forEach(function (x) { $(x[0]).innerHTML = ICON[x[1]]; setLabel($(x[0]), t(x[2])); });
     var sig = $("sig-in");
@@ -12021,6 +12074,11 @@
     $("key-k").addEventListener("change", setKeyFromDlg);
     $("key-s").addEventListener("change", setKeyFromDlg);
     $("key-detect").addEventListener("click", detectKey);
+    $("key-d").addEventListener("change", setKeyFromDlg);                     // TH-2
+    $("key-dfind").addEventListener("click", findDromos);
+    $("th-close").addEventListener("click", function () { hideDlg("th-dlg"); });
+    $("th-again").addEventListener("click", thRun);
+    $("pr-check").addEventListener("click", function () { var c = Roll && C.find(data, "clips", Roll.clipId()); if (c) openCheck(c.t); });
     $("key-tuner").addEventListener("click", function () { hideDlg("key-dlg"); openTuner(prefs.arm || ""); });
     $("key-close").addEventListener("click", function () { hideDlg("key-dlg"); });
     $("track-pc").addEventListener("click", function () { var id = dlgTrack; hideDlg("track-dlg"); addPitchCorrection(id); });
