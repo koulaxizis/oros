@@ -317,6 +317,8 @@ orosPack("de", "calendar", {
  "rem.hour": "{n} Std. vorher",
  "rem.min": "{n} Min. vorher",
  "rem.none": "Keine",
+ "rem.add": "+ Weitere Erinnerung",
+ "rem.more": "Weitere Erinnerung",
  "remind.toast": "Erinnerung",
  "rep.custom": "Benutzerdefiniert…",
  "rep.ends": "Wiederholung endet",
