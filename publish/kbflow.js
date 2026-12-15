@@ -38,6 +38,9 @@
 //   target(f, colId, tick) → { to: column id, steps: [names that change] } | null
 //   move(M, kanban, link, toCol, now) → { data, from: column id } | null
 //       M = OrosKanbanModel (kanban/model.js)
+//   near(a, b) → 2 same name, 1 near (KB-LINK2), 0
+//   candidates(titles, kanban, titleId) → the cards a title may be linked to by hand
+//   pick(kanban, q, board) → { b, c, board, card } | { err }   (by id, key or name)
 // ============================================================
 (function (root) {
   "use strict";
@@ -51,7 +54,9 @@
   function fold(s) {
     var P = prod();
     if (P) return P.fold(s);
-    return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[\u2018\u2019\u201a\u201b\u02bc\u2032\u00b4`]/g, "'").replace(/[\u201c\u201d\u201e\u201f\u00ab\u00bb\u2033]/g, "\"")
+      .replace(/\s+/g, " ").trim();
   }
   function stepBoards(kanban) {
     var P = prod();
@@ -164,7 +169,77 @@
     return { data: M.canonState(d, now), from: src.id };
   }
 
-  var API = { fold: fold, stepBoards: stepBoards, find: find, autoLinks: autoLinks, flow: flow, target: target, move: move, okLink: okLink };
+  // KB-LINK2 (shared inbox gl-20261214-kbpub-linking, Chris 2026-12-14):
+  // a title whose card has another name is linked by hand. near: 2 the
+  // same name, 1 a near one (one name holds the other once a part in
+  // brackets or after a colon is left out, or the same words in another
+  // order), 0 none.
+  function core(s) { return fold(String(s || "").replace(/\([^)]*\)/g, " ").split(/[:\u2013\u2014]/)[0]); }
+  function words(s) { return fold(s).replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean).sort().join(" "); }
+  function near(a, b) {
+    var fa = fold(a), fb = fold(b);
+    if (!fa || !fb) return 0;
+    if (fa === fb) return 2;
+    var ca = core(a), cb = core(b);
+    if (ca.length >= 4 && cb.length >= 4 && (ca.indexOf(cb) >= 0 || cb.indexOf(ca) >= 0)) return 1;
+    return words(a) && words(a) === words(b) ? 1 : 0;
+  }
+  function placed(card) {
+    var fm = isObj(card.fm) ? card.fm : {};
+    return typeof fm.p === "number" ? fm.p : (typeof card.mtime === "number" ? card.mtime : 0);
+  }
+  // candidates(titles, kanban, titleId) → [{ b, c, board, col, text, near, at, taken }]
+  //   every card on a step board; taken = the name of another title linked
+  //   to it ("" when free); near ones first, then the free ones, then the last moved
+  function candidates(titles, kanban, titleId) {
+    var me = null, by = {};
+    (Array.isArray(titles) ? titles : []).forEach(function (t) {
+      if (!isObj(t)) return;
+      if (t.id === titleId) me = t;
+      else if (okLink(t.kb)) by[t.kb.b + "/" + t.kb.c] = String(t.t || "");
+    });
+    var out = [];
+    stepBoards(kanban).forEach(function (b) {
+      b.columns.forEach(function (col) {
+        (isObj(col) && Array.isArray(col.cards) ? col.cards : []).forEach(function (card) {
+          if (!isObj(card) || !ID.test(card.id || "")) return;
+          out.push({ b: b.id, c: card.id, board: String(b.name || ""), col: String(col.name || ""), text: String(card.text || ""),
+                     near: me ? near(me.t, card.text) : 0, at: placed(card), taken: by[b.id + "/" + card.id] || "" });
+        });
+      });
+    });
+    return out.sort(function (x, y) { return y.near - x.near || (x.taken ? 1 : 0) - (y.taken ? 1 : 0) || y.at - x.at || (fold(x.text) < fold(y.text) ? -1 : fold(x.text) > fold(y.text) ? 1 : 0); });
+  }
+  // pick(kanban, q, board) → { b, c, board, card } | { err }: a card on a
+  // step board by its id, its key or its name (case, accents and quotes
+  // aside); board (a name or id) narrows it.
+  function pick(kanban, q, board) {
+    var want = String(q == null ? "" : q).trim(), fb = fold(board || ""), hits = [];
+    if (!want) return { err: "card is missing: give the card's id, key or name." };
+    var boards = stepBoards(kanban).filter(function (b) { return !fb || b.id === board || fold(b.name) === fb; });
+    if (!boards.length) return { err: board ? "No board with Author Portal steps is called " + JSON.stringify(String(board)) + "." : "No Kanban board has Author Portal steps yet (Column settings › Author Portal, or kanban_add_columns portal_columns)." };
+    [function (c) { return c.id === want; }, function (c) { return typeof c.key === "string" && c.key === want; },
+     function (c) { return fold(c.text) === fold(want); }].some(function (test) {
+      boards.forEach(function (b) {
+        b.columns.forEach(function (col) {
+          (isObj(col) && Array.isArray(col.cards) ? col.cards : []).forEach(function (card) {
+            if (isObj(card) && ID.test(card.id || "") && test(card)) hits.push({ b: b.id, c: card.id, board: String(b.name || ""), card: String(card.text || "") });
+          });
+        });
+      });
+      return hits.length > 0;
+    });
+    if (hits.length > 1) return { err: hits.length + " cards are called " + JSON.stringify(want) + " (" + hits.slice(0, 5).map(function (h) { return h.board + " › " + h.c; }).join(", ") + "): give the card's id, or board." };
+    if (!hits.length) {
+      var like = [];
+      boards.forEach(function (b) { b.columns.forEach(function (col) { (isObj(col) && Array.isArray(col.cards) ? col.cards : []).forEach(function (card) { if (isObj(card) && near(want, card.text)) like.push(String(card.text || "")); }); }); });
+      return { err: "No card " + JSON.stringify(want) + " on a board with Author Portal steps." + (like.length ? " Near names: " + like.slice(0, 5).map(function (x) { return JSON.stringify(x); }).join(", ") + "." : "") };
+    }
+    return hits[0];
+  }
+
+  var API = { fold: fold, stepBoards: stepBoards, find: find, autoLinks: autoLinks, flow: flow, target: target, move: move, okLink: okLink,
+              near: near, candidates: candidates, pick: pick };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (root) root.OrosPublishKb = API;
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));
