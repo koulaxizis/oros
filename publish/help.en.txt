@@ -45,6 +45,9 @@ When a Kanban board marks some of its columns as steps of the creator's flow (th
 ### Review copies and reviews
 In a title, `Review copies and reviews` keeps who got the book: name, outlet, e-mail and the day it went out (names you used before are offered again, with their outlet and address). Three weeks later with no review the copy is marked `follow up`; `Follow up by e-mail` opens Mail with a short, kind note and keeps the day. When a review comes, set the status to `Reviewed` and add its link and a quote: the two newest quotes go into the Newsletter blocks of the title, and `Copy the quotes` puts them all on the clipboard for the shop page or a post.
 
+### From the shop
+`From the shop` (above the list of titles) reads the books in your WooCommerce shop and shows what differs from Publishing: the link to the product, price, weight and size, and the back-cover text or the author only where Publishing has none, so what you typed here is never replaced. Tick what to take and press `Take the ticked`; nothing changes before that. Books in the shop with an ISBN Publishing does not know can become new titles (status idea). Other publishers' books stay out: pick your own brand (remembered on this device), and books a book-feed plugin brought in or products without an ISBN as SKU are never listed. Nothing is written to the shop.
+
 ### Send to other apps
 Under `Send to other apps` pick a format (when the title has more than one), then:
 - `Draft in my shop` creates a draft product in your WooCommerce shop, connected with your own keys in [Settings](app:settings) › Connected services: name, SKU (the ISBN), price, back-cover text, weight and size in the shop's own units. If the shop already has a product with that ISBN, orOS links it and creates nothing. You add pictures and categories and publish it in the shop; `Open in the shop` takes you there.

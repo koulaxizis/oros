@@ -150,3 +150,5 @@ legend { padding: 0 4px; font-weight: 700; }
 #pc-folders .path { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
 #pc-folders li button { flex: none; }
 #pc-pair input { width: 8em; }
+/* CARD-SETS (smart cards 31): the cards a step shows */
+.cards-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }

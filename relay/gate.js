@@ -838,6 +838,30 @@ export const TOOLS = [
   }
   ,
   {
+    name: "newsletter_groups",
+    description: "Newsletter's recipient groups (its segments, «Τμήματα»): a group is the active subscribers of one list with some tags (any or all of them) and, if set, one language; an issue picks a group as its audience in Newsletter. Without groups: lists each list with its groups and the tags its subscribers have, each with how many active subscribers it has (counts only, never an address); this works with orOS closed from the copy. With groups: makes the groups that do not exist yet and changes the others, matched by name in the list, at most 20 per call, all or none; a new group takes the tag of its own name (group \"Press\" = subscribers tagged \"Press\") unless tags are given; new_name renames one. Subscribers get their tags in Newsletter (by hand or a CSV import's tags column), never here; deleting a group and purchase rules stay in the app; a group that a scheduled or sending issue uses is not changed. Changes work when the owner lets Claude change Newsletter and has not paused changes; with orOS closed they wait and are applied when orOS opens. The owner is notified and can undo it.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        list: { type: "string", description: "The list's name or id; may be left out when Newsletter has one list." },
+        groups: { type: "array", minItems: 1, maxItems: 20, items: {
+          type: "object",
+          properties: {
+            name: { type: "string", description: "The group's name (at most 120 characters), e.g. \"Customers\"; an existing group of the list by this name is changed." },
+            new_name: { type: "string", description: "Renames the existing group to this." },
+            tags: { type: "array", minItems: 1, maxItems: 20, items: { type: "string" }, description: "The subscriber tags of the group (each at most 40 characters); left out: a new group takes its own name, an existing one keeps its tags." },
+            match: { type: "string", enum: ["any", "all"], description: "any (default): subscribers with any of the tags; all: only those with all of them." },
+            language: { type: "string", enum: ["any", "en", "el"], description: "Only subscribers who read this language (any: everyone)." }
+          },
+          required: ["name"],
+          additionalProperties: false
+        } }
+      },
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  },
+  {
     name: "publish_link_kanban",
     description: "Links a Publishing title to a Kanban card on a board with Author Portal step columns, by hand: the title's steps become the card's step columns (publish_titles kanban), and the Author Portal finds the title (its authors, release day and shop products) by the link even when the names differ (e.g. card «… (ψηφιακό βιβλίο)»). unlink true removes the link and keeps the title from being linked again by its name. One card links one title. Works when the owner lets Claude change Publishing and read Kanban and has not paused changes; with orOS closed it waits and is applied when orOS opens. The owner is notified and can undo it.",
     inputSchema: {
@@ -1490,6 +1514,7 @@ export function pendApp(n, a, byRef) {
   if (/^kanban_/.test(n)) return "kanban";
   if (/^invoices_/.test(n)) return "invoices";
   if (n === "stock_count" || n === "stock_shop_sync") return "stock";   // ST-GATE
+  if (n === "newsletter_groups") return "newsletter";   // NL-GROUPS
   if (n === "publish_link_kanban") return "publish";   // KB-LINK2
   if (/^files_/.test(n)) return "files";
   if (FOLDER_ASKS.indexOf(n) >= 0) return "files";     // FOLDER-WAIT: a folder question is about the owner's files
@@ -2051,7 +2076,7 @@ export function cleanDevTools(list) {
 // GL-NEW (Chris 2026-11-23): the newest tools, named in the instructions for a
 // conversation whose tool list is older (newest first, at most 8; a test keeps
 // every name a real tool)
-export const NEW_TOOLS = ["publish_link_kanban", "portal_push", "budget_month", "invoices_received", "budget_rules", "invoices_payment", "stock_count", "stock_shop_sync"];   // KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi left the list of 8
+export const NEW_TOOLS = ["publish_link_kanban", "portal_push", "newsletter_groups", "budget_month", "invoices_received", "budget_rules", "stock_count", "stock_shop_sync"];   // KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi (12-07) left the list of 8; NL-GROUPS: invoices_payment before them
 export const INSTRUCTIONS = "orOS Gate reads the owner's orOS (a private, encrypted, local-first workspace) through their own open device, " +
   "and changes Budget, Kanban and the other apps where the owner allows it (the owner is notified of each change and can undo it or pause changes). " +
   "Find items with search_data or app_summary first: each item has a ref, which change_item and the other tools take. " +
@@ -2854,7 +2879,7 @@ export function queueFor(q, now, ver, th) {
 // queued for the phone never showed): the cached older orOS a phone runs
 // before it updates did not know claude_folders_request and dropped it.
 // The orOS a queued change needs at least (verNum), 0 = any.
-const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700 };   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
+const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, newsletter_groups: 103600, publish_link_kanban: 103900, portal_push: 103900 };   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (9.99.00)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
@@ -2885,6 +2910,8 @@ export function minVer(name, args) {
   // KB-ADOPT, KB-RECOLOR: an older orOS would add copies or skip the colour without a word
   if (name === "kanban_add_cards" && args && args.adopt_by_text === true) return KB_PREF_MV;
   if (name === "kanban_add_columns" && args && Array.isArray(args.add_labels) && args.add_labels.some((l) => l && typeof l === "object" && l.color)) return KB_PREF_MV;
+  // KB-PORTAL: an older orOS would change the card and skip the portal tick without a word
+  if (name === "kanban_change_card" && args && typeof args.portal === "boolean") return TOOL_MV.portal_push;
   return 0;
 }
 // "8.13.00" → 81300 (0 when it is not a version)
@@ -4188,7 +4215,7 @@ export class GateBox {
       if (typeof o.app === "string" && o.app) return [o.app.toLowerCase().replace(/^(crm|travel|timesheet)_.*$/, "$1")];
       if (Array.isArray(o.apps) && o.apps.length) return o.apps.map((x) => String(x).toLowerCase());
       const m = /^([a-z]+)_/.exec(n);
-      return m && ["budget", "kanban", "invoices", "stock", "publish", "files"].indexOf(m[1]) >= 0 ? [m[1]] : null;
+      return m && ["budget", "kanban", "invoices", "stock", "publish", "files", "newsletter"].indexOf(m[1]) >= 0 ? [m[1]] : null;
     };
     // 5.96.00: search over the copy's index (every allowed item with its ref)
     if (name === "search_data") return closedSearch(cp, args, when, await getPend(), kbListOf(cp) ? await this.queuedKanban(kRaw) : []);
@@ -4206,6 +4233,14 @@ export class GateBox {
     if (name === "change_history" && cp.ans && typeof cp.ans.__hist === "string") {
       const h = closedHist(cp, args, when);
       if (h) return h.ok ? withPend(h, args && typeof args.app === "string" && args.app ? [args.app.toLowerCase()] : null) : h;
+    }
+    // NL-GROUPS: newsletter_groups without groups only reads: from the copy
+    if (name === "newsletter_groups" && !(args && typeof args === "object" && args.groups !== undefined)) {
+      if (!cp.lv || (cp.lv.newsletter !== "read" && cp.lv.newsletter !== "write")) return { ok: false, c: "The owner does not let Claude read Newsletter (as of " + when + ")." };
+      const key = name + " " + stableArgs(args), def = cp.ans[name + " {}"];
+      if (typeof cp.ans[key] === "string") return withPend({ ok: true, c: "[orOS is closed: this is the copy of " + when + "]\n" + cp.ans[key] }, ["newsletter"]);
+      if (typeof def === "string") return withPend({ ok: true, c: "[orOS is closed: this is the copy of " + when + ", every list (pick yours from it)]\n" + def }, ["newsletter"]);
+      return { ok: false, c: "orOS is closed and the copy of " + when + " does not have Newsletter's groups (an older orOS made it). Ask the owner to open orOS." };
     }
     // PEND-1: undo_change takes a waiting change back out of the queue
     if (name === "undo_change") return await this.cancelQueued(await getPend(), args, Date.now(), kRaw);

@@ -222,6 +222,15 @@
       "shop.err.server": "The shop answered with an error.", "shop.err.busy": "The shop asks you to wait a little.",
       "shop.err.keys": "This device doesn't have the shop's keys.", "shop.err.denied": "orOS doesn't allow this call.",
       "shop.err.gone": "This shop was disconnected.", "shop.err.bad": "Something went wrong.",
+      "fs.btn": "From the shop", "fs.title": "From the shop",
+      "fs.what": "orOS reads your shop's books and shows what differs here: link, price, weight, size, and back-cover text or author where Publishing has none. Nothing changes until you tick it and press Take. Other publishers' books (another brand, or brought in by a book feed) and products without an ISBN stay out.",
+      "fs.read": "Read the shop", "fs.reading": "Reading the shop… {n} products", "fs.brand": "Only the brand", "fs.allBrands": "Every brand",
+      "fs.none": "Nothing to take: Publishing already agrees with the shop.", "fs.upd": "Changes to your titles", "fs.add": "Books in the shop that Publishing does not have",
+      "fs.addHint": "Each becomes a new title (status idea) with one format, linked to the product.",
+      "fs.skip": "Left out: {brand} of another brand, {feed} from a book feed, {isbn} without an ISBN.",
+      "fs.k.wp": "Link to product #{now}", "fs.k.price": "Price", "fs.k.wt": "Weight (g)", "fs.k.w": "Width (mm)", "fs.k.h": "Height (mm)", "fs.k.sp": "Spine (mm)",
+      "fs.k.blurb": "Back-cover text (empty here)", "fs.k.by": "Author (none here): {now}",
+      "fs.go": "Take the ticked", "fs.done": "Taken: {n} changes, {a} new titles.", "fs.cur": "The shop sells in {shop}, Publishing in {mine}: prices are left out.",
       "shop.err.unknown": "The shop did not confirm it. The draft may already be there: look in your shop before you try again.",
       "news.btn": "See the book",
       "pr.head": "PRESS RELEASE", "pr.lead": "«{t}» by {a} is out.", "pr.leadNoA": "«{t}» is out.",
@@ -695,6 +704,15 @@
       "shop.err.server": "Το κατάστημα απάντησε με σφάλμα.", "shop.err.busy": "Το κατάστημα ζητά λίγη αναμονή.",
       "shop.err.keys": "Αυτή η συσκευή δεν έχει τα κλειδιά του καταστήματος.", "shop.err.denied": "Το orOS δεν επιτρέπει αυτή την κλήση.",
       "shop.err.gone": "Αυτό το κατάστημα αποσυνδέθηκε.", "shop.err.bad": "Κάτι πήγε στραβά.",
+      "fs.btn": "Από το κατάστημα", "fs.title": "Από το κατάστημα",
+      "fs.what": "Το orOS διαβάζει τα βιβλία του καταστήματός σου και δείχνει τι διαφέρει εδώ: σύνδεση, τιμή, βάρος, διαστάσεις, και κείμενο οπισθόφυλλου ή συγγραφέα όπου οι Εκδόσεις δεν έχουν. Δεν αλλάζει τίποτα μέχρι να το τσεκάρεις και να πατήσεις Πάρ' τα. Βιβλία άλλων εκδοτών (άλλη μάρκα, ή από τροφοδοσία βιβλίων) και προϊόντα χωρίς ISBN μένουν έξω.",
+      "fs.read": "Διάβασε το κατάστημα", "fs.reading": "Διαβάζω το κατάστημα… {n} προϊόντα", "fs.brand": "Μόνο η μάρκα", "fs.allBrands": "Όλες οι μάρκες",
+      "fs.none": "Τίποτα να πάρεις: οι Εκδόσεις συμφωνούν ήδη με το κατάστημα.", "fs.upd": "Αλλαγές στους τίτλους σου", "fs.add": "Βιβλία του καταστήματος που δεν έχουν οι Εκδόσεις",
+      "fs.addHint": "Το καθένα γίνεται νέος τίτλος (κατάσταση ιδέα) με μία μορφή, συνδεδεμένη με το προϊόν.",
+      "fs.skip": "Έμειναν έξω: {brand} άλλης μάρκας, {feed} από τροφοδοσία βιβλίων, {isbn} χωρίς ISBN.",
+      "fs.k.wp": "Σύνδεση με το προϊόν #{now}", "fs.k.price": "Τιμή", "fs.k.wt": "Βάρος (g)", "fs.k.w": "Πλάτος (mm)", "fs.k.h": "Ύψος (mm)", "fs.k.sp": "Ράχη (mm)",
+      "fs.k.blurb": "Κείμενο οπισθόφυλλου (κενό εδώ)", "fs.k.by": "Συγγραφέας (κανείς εδώ): {now}",
+      "fs.go": "Πάρ' τα τσεκαρισμένα", "fs.done": "Πάρθηκαν: {n} αλλαγές, {a} νέοι τίτλοι.", "fs.cur": "Το κατάστημα πουλά σε {shop}, οι Εκδόσεις σε {mine}: οι τιμές μένουν έξω.",
       "shop.err.unknown": "Το κατάστημα δεν το επιβεβαίωσε. Το πρόχειρο ίσως υπάρχει ήδη: κοίτα στο κατάστημά σου πριν ξαναδοκιμάσεις.",
       "news.btn": "Δες το βιβλίο",
       "pr.head": "ΔΕΛΤΙΟ ΤΥΠΟΥ", "pr.lead": "Κυκλοφορεί το «{t}» του/της {a}.", "pr.leadNoA": "Κυκλοφορεί το «{t}».",
@@ -1234,6 +1252,7 @@
       var em = el("div", "empty");
       em.appendChild(el("p", "", t("empty.first")));
       em.appendChild(button(t("empty.first.btn"), "btn pri", newTitleDialog));
+      em.appendChild(button(t("fs.btn"), "btn", fromShopDialog));
       sec.appendChild(em);
       return;
     }
@@ -1245,6 +1264,7 @@
     so.addEventListener("change", function () { prefs.sort = so.value; savePrefs(); renderRows(); });
     tools.appendChild(q);
     tools.appendChild(so);
+    tools.appendChild(button(t("fs.btn"), "btn small", fromShopDialog));
     sec.appendChild(tools);
     var chips = el("div", "chips");
     [""].concat(C.STATUS).forEach(function (st) {
@@ -3095,6 +3115,176 @@
           throw { code: Lk.statusCode(y) || "bad" };
         });
       }).catch(fail);
+    }
+  }
+
+  // ---------- 6c2. From the shop (PB-SHOP, GL-SYNC2 W3) ----------
+  // Reads the shop's simple products (read only) and lists what differs
+  // (core.js fromShop); only the ticked changes are written (applyShop).
+  // The brand chosen per shop is remembered on this device.
+  var FS_KEY = "oros-publish-shopbrand";
+  function fsBrandOf(acct) {
+    try { var v = JSON.parse(localStorage.getItem(FS_KEY) || "{}"); return v && typeof v[acct] === "number" ? v[acct] : -1; }
+    catch (e) { return -1; }
+  }
+  function fsKeepBrand(acct, id) {
+    try { var v = JSON.parse(localStorage.getItem(FS_KEY) || "{}"); if (!v || typeof v !== "object") v = {}; v[acct] = id; localStorage.setItem(FS_KEY, JSON.stringify(v)); }
+    catch (e) { /* not important */ }
+  }
+  function fromShopDialog() {
+    flushEdits();
+    var Lk = links();
+    var accts = Lk ? Lk.list("woo") : [];
+    var dlg = el("dialog", "shop-dlg fs-dlg");
+    dlg.appendChild(el("h3", "", t("fs.title")));
+    var acts = el("div", "acts");
+    if (!accts.length) {
+      dlg.appendChild(el("p", "", t("shop.none")));
+      acts.appendChild(button(t("btn.close"), "btn", function () { dlg.close(); }));
+      acts.appendChild(button(t("shop.connect"), "btn pri", function () { dlg.close(); openAt("settings", "services"); }));
+      dlg.appendChild(acts);
+      showDialog(dlg);
+      return;
+    }
+    var pick = select(accts.map(function (a) { return [a.id, a.name || a.site || a.id]; }), accts[0].id);
+    if (accts.length > 1) dlg.appendChild(field(t("shop.acct"), pick));
+    dlg.appendChild(el("p", "muted", t("fs.what")));
+    var brandWrap = el("div");
+    dlg.appendChild(brandWrap);
+    var msg = el("p", "shop-msg");
+    msg.setAttribute("role", "status");
+    dlg.appendChild(msg);
+    var list = el("div", "fs-list");
+    dlg.appendChild(list);
+    var readB = button(t("fs.read"), "btn pri", read);
+    var goB = button(t("fs.go"), "btn pri", take);
+    goB.hidden = true;
+    acts.appendChild(button(t("btn.close"), "btn", function () { dlg.close(); }));
+    acts.appendChild(readB);
+    acts.appendChild(goB);
+    dlg.appendChild(acts);
+    showDialog(dlg);
+    var got = null;   // { acct, products, sameCur, shopCur, wu, du, plan, boxes }
+    function say(text, bad) { msg.textContent = text; msg.className = "shop-msg" + (bad ? " bad" : ""); }
+    function ok(x) { return x && x.status >= 200 && x.status < 300; }
+    function read() {
+      var acct = pick.value, products = [];
+      readB.disabled = true; goB.hidden = true; list.textContent = ""; brandWrap.textContent = "";
+      say(t("fs.reading", { n: 0 }));
+      function call(reqs) {
+        return Lk.call(acct, reqs).then(function (res) {
+          var c = Lk.statusCode(res[0]);
+          if (c) throw { code: c };
+          return res;
+        });
+      }
+      function pages(page) {
+        var reqs = [];
+        for (var i = 0; i < 3; i++) reqs.push({ m: "GET", path: "/products?per_page=100&page=" + (page + i) + "&orderby=id&order=asc&type=simple" });
+        return call(reqs).then(function (res) {
+          var done = false;
+          res.forEach(function (x) { if (done) return; var l = ok(x) && Array.isArray(x.data) ? x.data : []; products = products.concat(l); if (l.length < 100) done = true; });
+          say(t("fs.reading", { n: products.length }));
+          if (!done && products.length < 5000) return pages(page + 3);
+        });
+      }
+      call([
+        { m: "GET", path: "/data/currencies/current" },
+        { m: "GET", path: "/settings/products/woocommerce_weight_unit" },
+        { m: "GET", path: "/settings/products/woocommerce_dimension_unit" }
+      ]).then(function (res) {
+        var shopCur = res[0].data && typeof res[0].data.code === "string" ? res[0].data.code : "";
+        got = { acct: acct, shopCur: shopCur, sameCur: !shopCur || shopCur === data.set.cur,
+                wu: ok(res[1]) && res[1].data ? String(res[1].data.value || "") : "",
+                du: ok(res[2]) && res[2].data ? String(res[2].data.value || "") : "" };
+        return pages(1);
+      }).then(function () {
+        got.products = products;
+        readB.disabled = false;
+        brands();
+        show();
+      }).catch(function (e) {
+        readB.disabled = false;
+        var k = "shop.err." + ((e && e.code) || "bad");
+        say(t(k) === k ? t("shop.err.bad") : t(k), true);
+      });
+    }
+    // the brands the books carry; the one named like the publisher first
+    function brands() {
+      var by = {}, own = [data.set.imp].concat(String(data.set.own || "").split(",")).map(function (x) { return C.fold(String(x || "").trim()); }).filter(Boolean);
+      got.products.forEach(function (p) {
+        (p && Array.isArray(p.brands) ? p.brands : []).forEach(function (b) {
+          if (!b || typeof b.id !== "number" || !(b.id > 0)) return;
+          if (!by[b.id]) by[b.id] = { id: b.id, name: String(b.name || b.id).slice(0, 80), n: 0 };
+          by[b.id].n++;
+        });
+      });
+      var ls = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.n - a.n; });
+      if (!ls.length) { got.brand = 0; return; }
+      var keep = fsBrandOf(got.acct), mine = ls.filter(function (b) { return own.indexOf(C.fold(b.name)) >= 0; })[0];
+      got.brand = keep === 0 || by[keep] ? keep : mine ? mine.id : 0;
+      var s = select([["0", t("fs.allBrands")]].concat(ls.map(function (b) { return [String(b.id), b.name + " · " + b.n]; })), String(got.brand));
+      s.addEventListener("change", function () { got.brand = Number(s.value) || 0; fsKeepBrand(got.acct, got.brand); show(); });
+      brandWrap.appendChild(field(t("fs.brand"), s));
+    }
+    function show() {
+      list.textContent = "";
+      var plan = C.fromShop(data, got.products, { acct: got.acct, brand: got.brand, sameCur: got.sameCur, wu: got.wu, du: got.du });
+      got.plan = plan; got.boxes = [];
+      var note = t("fs.skip", { brand: plan.skip.brand, feed: plan.skip.feed, isbn: plan.skip.noIsbn });
+      if (!got.sameCur) note += " " + t("fs.cur", { shop: got.shopCur, mine: data.set.cur });
+      say(plan.upd.length || plan.add.length ? note : t("fs.none") + " " + note);
+      function box(label, on, rec) {
+        var c = input("checkbox", "");
+        c.checked = on;
+        var l = el("label", "check");
+        l.appendChild(c);
+        l.appendChild(el("span", "", label));
+        got.boxes.push({ c: c, rec: rec });
+        return l;
+      }
+      function val(k, v) { return k === "price" ? (v ? money(v) : "–") : v ? String(v) : "–"; }
+      if (plan.upd.length) {
+        list.appendChild(el("h4", "", t("fs.upd")));
+        plan.upd.forEach(function (u) {
+          var tt = C.find(data, "titles", u.ti), f = tt && tt.fmts.filter(function (x) { return x.id === u.f; })[0];
+          if (!tt || !f) return;
+          var g = el("div", "fs-row");
+          g.appendChild(el("p", "fs-name", tt.t + (tt.fmts.length > 1 ? " · " + t("fmt." + f.k) : "")));
+          u.ch.forEach(function (c) {
+            var label = c.k === "wp" ? t("fs.k.wp", { now: c.now }) : c.k === "by" ? t("fs.k.by", { now: c.now })
+              : c.k === "blurb" ? t("fs.k.blurb") + ": " + c.now.slice(0, 80) + (c.now.length > 80 ? "…" : "")
+              : t("fs.k." + c.k) + ": " + val(c.k, c.was) + " → " + val(c.k, c.now);
+            g.appendChild(box(label, true, { ti: u.ti, f: u.f, k: c.k }));
+          });
+          list.appendChild(g);
+        });
+      }
+      if (plan.add.length) {
+        list.appendChild(el("h4", "", t("fs.add")));
+        list.appendChild(el("p", "muted", t("fs.addHint")));
+        plan.add.forEach(function (a) {
+          list.appendChild(box(a.name + " · " + C.hyphen(a.isbn) + (a.price ? " · " + money(a.price) : ""), false, { add: a }));
+        });
+      }
+      goB.hidden = !(plan.upd.length || plan.add.length);
+    }
+    function take() {
+      if (!got || !got.plan) return;
+      var picks = {}, adds = [], n = 0;
+      got.boxes.forEach(function (b) {
+        if (!b.c.checked) return;
+        if (b.rec.add) { adds.push(b.rec.add); return; }
+        var key = b.rec.ti + "|" + b.rec.f;
+        (picks[key] = picks[key] || { ti: b.rec.ti, f: b.rec.f, ks: [] }).ks.push(b.rec.k);
+        n++;
+      });
+      flushEdits();
+      var before = data.titles.length;
+      var next = C.applyShop(data, got.plan, Object.keys(picks).map(function (k) { return picks[k]; }), adds, got.acct, C.uid, Date.now());
+      if (next !== data) commit(next);
+      show();
+      say(t("fs.done", { n: n, a: Math.max(0, data.titles.length - before) }));
     }
   }
 

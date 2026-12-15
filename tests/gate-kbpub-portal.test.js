@@ -173,3 +173,12 @@ test("app_summary kanban: step columns say portal_step, ticked cards say portal"
   const list = S.kanbanBoards(kd, { boardsOnly: true });
   assert.deepEqual(list.boards[0].columns[3].portal_step, { step: true, finish: true });
 });
+
+test("a queued link or portal tick waits for an orOS that knows it (TOOL_MV)", async () => {
+  const G = await import(path.join(__dirname, "..", "relay/gate.js"));
+  assert.equal(G.minVer("publish_link_kanban", { title: "a", card: "b" }), 103900);
+  assert.equal(G.minVer("portal_push", {}), 103900);
+  assert.equal(G.minVer("kanban_change_card", { card: "k1", portal: true }), 103900);
+  assert.equal(G.minVer("kanban_change_card", { card: "k1", portal: false }), 103900);
+  assert.equal(G.minVer("kanban_change_card", { card: "k1", title: "x" }), 0);
+});

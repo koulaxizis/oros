@@ -50,6 +50,7 @@ orosPack("de", "shop", {
  "none.btn": "Verbundene Dienste öffnen",
  "none.text": "Shop zeigt die Zahlen deines eigenen WooCommerce-Shops: die heutigen Bestellungen, diesen Monat und dieses Jahr, die meistverkauften Produkte und den Bestand. Füge den Shop mit einem Read-Schlüssel unter Einstellungen › Verbundene Dienste hinzu.",
  "none.title": "Verbinde deinen Shop",
+ "old": "Zuletzt gelesen {t}: vor mehr als einem Tag. orOS liest den Shop von selbst alle 15 Minuten, solange es auf einem Gerät mit den Schlüsseln des Shops offen ist.",
  "p.back": "nachbestellt",
  "p.base": "Die Bestseller dieses Jahres laut WooCommerce. Mit orOS Connect auch Umsatz und Netto pro Produkt.",
  "p.filter": "Produkt suchen",

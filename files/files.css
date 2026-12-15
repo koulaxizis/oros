@@ -1451,6 +1451,12 @@ body.cmp-mode #status { display: none; }
 .cmp-list .cmp-more { width: 28px; height: 28px; padding: 0; justify-self: end; opacity: .6; }
 .cmp-list .entry:hover .cmp-more, .cmp-list .entry:focus-within .cmp-more { opacity: 1; }
 .cmp-list .cmp-place .glyph, .cmp-tree .glyph { display: inline-flex; }
+/* PAIR-D: set orOS Drive up from this orOS (computer.js driveCard) */
+.cmp-list .cmp-drive { display: flex; align-items: center; gap: 12px; margin: 10px 12px 4px; padding: 12px; border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: 10px; list-style: none; }
+.cmp-list .cmp-drive .col-name { display: flex; flex-direction: column; flex: 1; min-width: 0; white-space: normal; }
+.cmp-list .cmp-drive .cmp-sub { white-space: normal; }
+.cmp-list .cmp-drive button { flex: none; }
+@media (max-width: 480px) { .cmp-list .cmp-drive { flex-direction: column; align-items: stretch; } }
 .cmp-sec { padding: 14px 12px 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim, #999); }
 .cmp-none { padding: 6px 12px 12px; font-size: 13px; color: var(--text-dim, #999); }
 .cmp-trash-head { display: flex; justify-content: flex-end; padding: 8px 12px; }

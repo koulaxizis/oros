@@ -2244,6 +2244,7 @@
       "habits (every habit: schedule, goal, today done / to do / skipped, streak, best streak, score; ref), scanpdf (signature requests: document, signer, status waiting / signed / declined / revoked / expired, sent, expires, answered; never an e-mail or link), " +
       "transfer (the History: sent and received, files, size, device, path; never the files), whiteboard (every board with how many notes, shapes, arrows, drawings and pictures, and the texts of notes, shapes, frames and arrow labels with a ref; with board only that board). " +
       "automations lists every rule in words (with a ref; on or off) and this device's recent runs: when, which rule, whether it was a time or something that happened, and what came of it (notice shown, notices off, skipped because an app is missing, opened); use it for 'why did this run?' and to suggest a better rule with propose_rule. " +
+      "cards (when list_apps shows it): what the user's smart bar cards say right now (next event, tasks, water, Focus, alarms, bills, birthdays and more), only of the apps you may read; good for 'what do I have today?'. " +
       "The user sees the summary first and may hold it back.",
     params: {
       type: "object",
@@ -3701,6 +3702,19 @@
     params: {"type":"object","properties":{"brand":{"type":"string","description":"Only the shop's products of this brand (its name or id)."},"only_counted":{"type":"boolean","description":"true (default): only products whose stock the shop counts; false: every sellable product."},"only_published":{"type":"boolean","description":"true (default): drafts and private products stay out."},"quantities":{"type":"boolean","description":"true (default): Stock's quantities become the shop's; false: only the products."},"shop":{"type":"string","description":"Which connected shop (its name or address), when the owner has several."}},"additionalProperties":false}
   };
 
+  // NL-GROUPS (Chris 2026-12-14, Γλαρόλυκοι inbox): the gate's
+  // newsletter_groups, same name and arguments as relay/gate.js, run with
+  // gate/gate.js's nlGroupsRead / nlGroups after the user's yes on a
+  // card; Undo with nlGroupsUndo.
+  var TOOL_NL_GROUPS = {
+    name: "newsletter_groups",
+    description: "Newsletter's recipient groups (its segments): a group is the active subscribers of one list with some tags (any or all of them) and, if set, one language; an issue picks a group as its audience in Newsletter. " +
+      "Without groups: each list with its groups and its subscribers' tags, with how many active subscribers each has (counts only). " +
+      "With groups: makes the groups that do not exist yet and changes the others, matched by name, all or none; a new group takes the tag of its own name unless tags are given; new_name renames one. " +
+      "Subscribers get their tags in Newsletter, never here; deleting a group stays in the app. The user applies it on a card; nothing is saved before that. The card has Undo.",
+    params: {"type": "object", "properties": {"list": {"type": "string", "description": "The list's name or id; may be left out when Newsletter has one list."}, "groups": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"type": "object", "properties": {"name": {"type": "string", "description": "The group's name (at most 120 characters), e.g. \"Customers\"; an existing group of the list by this name is changed."}, "new_name": {"type": "string", "description": "Renames the existing group to this."}, "tags": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"type": "string"}, "description": "The subscriber tags of the group (each at most 40 characters); left out: a new group takes its own name, an existing one keeps its tags."}, "match": {"type": "string", "enum": ["any", "all"], "description": "any (default): subscribers with any of the tags; all: only those with all of them."}, "language": {"type": "string", "enum": ["any", "en", "el"], "description": "Only subscribers who read this language (any: everyone)."}}, "required": ["name"], "additionalProperties": false}}}, "additionalProperties": false}
+  };
+
   // AS-SHOP W1 (Chris 2026-11-23): the user's own WooCommerce shop of
   // Connected services (any shop; assistant/shop.js). shop_find reads,
   // shop_change shows the change card and writes only after Apply.
@@ -4689,7 +4703,7 @@
     // LY-IDS2: a comma list of document ids (up to 60, Layout's delete of old builds) keeps
     // every id; any other name is cut at 120 characters as before
     var raw = squash(a.name || ""), idList = /^doc-[a-z0-9]{4,40}(\s*,\s*doc-[a-z0-9]{4,40})+$/.test(raw);
-    var name = idList ? raw.slice(0, 2800) : raw.slice(0, 120);
+    var name = idList ? raw.slice(0, 2800) : raw.slice(0, nameMax(raw));
     if ((designs === "named" || designs === "folder") && !name) return bad("give the " + (designs === "folder" ? "folder's" : EDIT_APP[app].noun + "'s") + " name.");
     var chk = mod.check(a.steps);
     if (!chk.ok) return bad(chk.err);
@@ -4702,12 +4716,15 @@
     if (a.dry_run === true) r.dry = true;
     return r;
   }
+  // glr-20261214-lyf120: a name with a folder path («/», LY-FOLDER) may be
+  // long (deep Drive folders); a plain name is cut at 120 as before
+  function nameMax(raw) { return raw.indexOf("/") >= 0 ? 1000 : 120; }
   function normReadApp(args, cats) {
     var a = isObj(args) ? args : {}, app = String(a.app || "");
     if (!cats || !cats[app] || !EDIT_APP[app]) return bad("app must be one of: " + Object.keys(cats || {}).join(", ") + ".");
     var designs = a.designs === undefined || a.designs === "" ? "open" : String(a.designs);
     if (designs !== "open" && designs !== "named" && !(designs === "style" && app === "atelier")) return bad("designs must be open or named" + (app === "atelier" ? " (or style)" : "") + ".");
-    var name = squash(a.name || "").slice(0, 120);
+    var rawR = squash(a.name || ""), name = rawR.slice(0, nameMax(rawR));
     if (designs === "named" && !name) return bad("give the " + EDIT_APP[app].noun + "'s name.");
     var r = { ok: true, app: app, designs: designs, name: name };
     if (a.full === true) r.full = true;
@@ -5256,6 +5273,7 @@
     if (opts.bankNow) out.push(TOOL_BUDGET.budget_refresh);
     if (opts.invRecord) out.push(TOOL_INV_RECORD);   // INV-EXT-AS
     if (opts.stockGate) out.push(TOOL_STOCK_COUNT, TOOL_STOCK_SYNC);   // GATE-PAR #17
+    if (opts.nlGroups) out.push(TOOL_NL_GROUPS);   // NL-GROUPS
     if (opts.data && opts.edits && Object.keys(opts.edits).length) out.push(readAppTool(Object.keys(opts.edits)), editTool(opts.edits));
     if (opts.recipes && opts.recipes.length && share()) out.push(recipeTool(opts.recipes));
     if (opts.newsletter) out.push(TOOL_NEWSLETTER, TOOL_NL_CHECK);

@@ -814,7 +814,19 @@
   // Frames of a story, in reading order.
   function chain(doc, storyId) {
     return doc.items.filter(function (it) { return it.t === "text" && it.story === storyId; })
-      .sort(function (a, b) { return a.seq - b.seq || cmpStr(a.id, b.id); });
+      .sort(chainCmp(doc));
+  }
+  // The order of a story's frames: seq, and frames with the same seq
+  // (made by tools that leave it at 0 or 1) in reading order, the page
+  // first, then top to bottom, left to right; never the random ids
+  // alone (GL-L5-GAPS 1: a magazine's text jumped 14, 19, 18, 21…)
+  function chainCmp(doc) {
+    var at = {};
+    (doc && doc.pages ? pagesInOrder(doc) : []).forEach(function (p, i) { at[p.id] = i; });
+    function pos(it) { return at[it.pg] === undefined ? -1 : at[it.pg]; }
+    return function (a, b) {
+      return (a.seq || 0) - (b.seq || 0) || pos(a) - pos(b) || (a.y || 0) - (b.y || 0) || (a.x || 0) - (b.x || 0) || cmpStr(a.id, b.id);
+    };
   }
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
   function owner(doc, id) { return find(doc.pages, id) || find(doc.masters, id); }
@@ -885,7 +897,7 @@
     normSwatch: normSwatch, normPage: normPage, normMaster: normMaster, normGuide: normGuide, normPara: normPara,
     normDoc: normDoc, copyDoc: copyDoc, normData: normData, mergeDoc: mergeDoc, mergeData: mergeData, maxM: maxM,
     newDoc: newDoc, pagesInOrder: pagesInOrder, sideOf: sideOf, firstLeft: firstLeft, bleeds: bleeds, slugOf: slugOf, firstNumber: firstNumber, pageSize: pageSize, creepOf: creepOf, pageLabels: pageLabels, numFmt: numFmt, secOfPage: secOfPage, spreads: spreads, margins: margins,
-    itemsOn: itemsOn, masterItems: masterItems, chain: chain, find: find, owner: owner, byZ: byZ,
+    itemsOn: itemsOn, masterItems: masterItems, chain: chain, chainCmp: chainCmp, find: find, owner: owner, byZ: byZ,
     BLENDS: BLENDS, itemFx: itemFx, fxPad: fxPad,
     swatchColor: swatchColor, tintOf: tintOf, cssColor: cssColor, story: storyOfDoc, docBytes: docBytes,
     COLLECTIONS: COLLECTIONS.map(function (c) { return c[0]; })

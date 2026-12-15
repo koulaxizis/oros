@@ -284,6 +284,11 @@ dialog .fld { margin-bottom: 10px; }
 .shop-dlg { max-width: 460px; }
 .shop-msg { min-height: 1.4em; margin: 8px 0; }
 .shop-msg.bad { color: var(--danger); }
+.fs-dlg { max-width: 560px; }
+.fs-list { max-height: min(50vh, 420px); overflow: auto; overflow-wrap: anywhere; }
+.fs-list h4 { margin: 12px 0 4px; }
+.fs-row { margin: 0 0 10px; }
+.fs-name { font-weight: 600; margin: 0 0 2px; }
 /* Release plan (wave P4) */
 .plan-sum { font-size: 13px; margin-bottom: 8px; color: var(--text-dim); }
 .plan-sum.bad { color: var(--danger); }

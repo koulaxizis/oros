@@ -195,6 +195,9 @@
       if (a.a === "pause" && typeof root.__orosPauseAll === "function") { try { root.__orosPauseAll(); } catch (e) {} }
       if (a.a === "sound") chime();
       if (a.a === "focus") focusStep(a);
+      if (a.a === "cards" && root.orosSmartBar && typeof root.orosSmartBar.showOnly === "function") {   // CARD-SETS
+        try { root.orosSmartBar.showOnly(a.kinds); } catch (e) {}
+      }
     });
   }
   // Focus F4 (D5): turn a focus mode on or off. At most once a minute on
