@@ -15906,3 +15906,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** Part IX «JSFX lane names and the C30 results»: `rpp.js` 1.9.0 names a new PARMENV on a NULL JSFX/GFX effect `"<Name> / <desc: line>"` (GFX `"… GFX"`), as REAPER 7.86 wrote it in the portable test; CLAP lanes unchanged.
 - **Files:** `studio/rpp.js`, tests `studio-rpp-p1`, `studio-rpp`.
 - **Verified:** full `node --test tests/*.test.js`. Not tested: opening the written .rpp in REAPER (the names come from REAPER's own output), Safari, phones.
+
+### 2026-12-15 — orOS 10.38.00 — Files › This computer: set up orOS Drive with this orOS's sign-in (PAIR-D) + Android phones (USB K4)
+- **Changes:** Files › This computer shows a card when the launcher reports orOS Drive installed and not yet mirroring (`drive-app`): «Set up» hands sync.js `pairBundle` to Drive (`drive-setup`, oros-portable `drivesetup.go`, Drive `POST /api/pair`, PAIR-D) with the usual folders (STD-1); a NoFit, another account, locked orOS, no sync or a non-first stick user each get their own line. Phones over MTP (oros-usb `phones.go`, `mtp:<port>`) show as rows marked as a phone.
+- **Files:** `files/computer-core.js`, `files/computer.js`, `files/help.en.txt`, `files/help.el.txt`, `i18n/de/files.js`, test `files-computer`.
+- **Needs:** orOS Drive 0.10.0 and orOS Setup/Portable 0.12.0 / USB beta.14 (all published 2026-12-14).
+- **Verified:** full `node --test tests/*.test.js`. Not tested: a real Drive set up from a real stick, a real phone, Safari.

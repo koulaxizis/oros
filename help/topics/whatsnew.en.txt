@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.38.00
+- **Files › This computer sets up orOS Drive in one click.** On a computer or an orOS USB stick with orOS Drive, a card offers to keep Documents, Pictures, Music, Videos, Downloads and Desktop in orOS with the sign-in this orOS already has: no second sign-in to Dropbox.
+- **Android phones in Files.** On the orOS USB stick, a phone or tablet plugged in over USB (file transfer mode) shows under This computer and opens like a disk.
+
 ## Version 10.37.01
 - **Automation saved to REAPER on NULL JSFX effects is named as REAPER names it.** A lane that Studio writes for a NULL effect in JSFX form now carries exactly the name REAPER gives it, so REAPER keeps it with its effect.
 
