@@ -219,3 +219,76 @@ test("TH-2: Studio's Score check dialog, the menu and piano roll buttons, the dr
   [["studio/help.en.txt", "Score check"], ["studio/help.el.txt", "Έλεγχος παρτιτούρας"], ["i18n/de/help/studio.txt", "Partiturprüfung"]]
     .forEach(([f, h]) => { assert.match(read(f), new RegExp("^## " + h + "$", "m"), f); assert.match(read(f), /th\.|Score check…|Έλεγχος παρτιτούρας…|Partiturprüfung…/); });
 });
+
+// ---------- TH-3: humanize with a feel ----------
+const seq = (vals) => { let i = 0; return () => vals[i++ % vals.length]; };
+test("TH-3: feel moves time and velocity only, within ±25 ms and ±25, and keeps what matters", () => {
+  // 120 bpm: a beat = 0.5 s; a bar of 4 beats = 2 s
+  const notes = [[60, 0, 1, 90], [64, 0.01, 1, 90], [67, 0.5, 0.5, 110], [69, 1, 0.05, 80], [71, 1.25, 0.25, 60], [72, 2, 1, 90]];
+  for (const name of TH.FEEL_NAMES) {
+    for (const r of [0, 1, 0.5]) {
+      const res = TH.feel(notes, [], { feel: name, origin: 0, spb: 0.5, sig: 4, rnd: () => r });
+      assert.equal(res.notes.length, notes.length);
+      const byPitch = (p) => res.notes.find((q) => q[0] === p);
+      notes.forEach((q) => {
+        const o = byPitch(q[0]);
+        assert.equal(o[2], q[2], name + " length kept");
+        assert.ok(Math.abs(o[1] - q[1]) <= 0.025 + 1e-9, name + " time within 25 ms");
+        assert.ok(Math.abs(o[3] - q[3]) <= 25, name + " velocity within 25");
+      });
+      assert.deepEqual(res.notes.map((q) => q[0]).sort(), notes.map((q) => q[0]).sort(), "pitches never change");
+      assert.equal(byPitch(60)[1], 0, "the downbeat keeps its time");
+      assert.equal(byPitch(72)[1], 2, "bar 2's downbeat too");
+      assert.equal(byPitch(69)[1], 1, "a short ornament keeps its time");
+      assert.ok(byPitch(67)[3] >= 110, "an accent is never softer");
+    }
+  }
+  // a chord moves as one: both notes of a chord off the downbeat shift by the same amount
+  const ch = TH.feel([[60, 0.5, 1, 80], [64, 0.51, 1, 80]], [], { feel: "loose", origin: 0, spb: 0.5, sig: 4, rnd: seq([1, 0.5, 0.5]) });
+  // on the beat (0.5) the second note is 10 ms later, the move is the same
+  assert.ok(Math.abs((ch.notes[1][1] - ch.notes[0][1]) - 0.01) < 1e-6, JSON.stringify(ch.notes));
+  // lofi plays late on average; laiko leans on the beats
+  const off = [[60, 0.75, 0.25, 80]], on = [[60, 1, 0.25, 80]];
+  assert.ok(TH.feel(off, [], { feel: "lofi", origin: 0, spb: 0.5, sig: 4, rnd: () => 0.5 }).notes[0][1] > 0.75, "lofi late");
+  assert.ok(TH.feel(on, [], { feel: "laiko", origin: 0, spb: 0.5, sig: 4, rnd: () => 0.5 }).notes[0][3] > 80, "laiko: the beat heavier");
+  assert.ok(TH.feel(off, [], { feel: "laiko", origin: 0, spb: 0.5, sig: 4, rnd: () => 0.5 }).notes[0][3] < 80, "laiko: the off-beat lighter");
+  // a selection: only the picked notes move, and the selection follows them
+  const s = TH.feel([[60, 0.25, 0.5, 80], [62, 0.75, 0.5, 80]], [1], { feel: "loose", origin: 0, spb: 0.5, sig: 4, rnd: () => 1 });
+  assert.deepEqual(s.notes[0], [60, 0.25, 0.5, 80]);
+  assert.deepEqual(s.sel, [1]);
+  // the clip's window start holds
+  assert.ok(TH.feel([[60, 0.25, 0.5, 80]], [], { feel: "loose", origin: 0, spb: 0.5, sig: 4, rnd: () => 0, min: 0.25 }).notes[0][1] >= 0.25);
+});
+
+test("TH-3: the notes command takes a feel; the same command gives the same notes", () => {
+  const a = run(song(), [{ op: "notes", tracks: "Lead", feel: "loose" }]);
+  const b = run(song(), [{ op: "notes", tracks: "Lead", feel: "loose" }]);
+  assert.equal(a.k, 1);
+  const ca = a.w.data.clips.find((c) => c.id === "clead0001"), cb = b.w.data.clips.find((c) => c.id === "clead0001");
+  assert.deepEqual(ca.n, cb.n, "repeatable (a preview and its apply agree)");
+  assert.deepEqual(ca.n.map((q) => q[0]).sort(), [61, 72, 72], "no pitch moves");
+  assert.ok(CMD.check([{ op: "notes", feel: "lofi" }]).ok);
+  assert.match(CMD.check([{ op: "notes", feel: "funk" }]).err || "", /not allowed/);
+  assert.match(CMD.check([{ op: "notes" }]).err || "", /give semis, vel or feel/);
+  assert.match(CMD.GUIDE, /feel \(TH-3, humanize/);
+});
+
+test("TH-3: the piano roll's Humanize follows the Feel picker", () => {
+  const html = read("studio/index.html"), roll = read("studio/roll.js"), js = read("studio/studio.js");
+  assert.ok(html.includes('id="pr-feel"'));
+  assert.match(roll, /TH\.feel\(c2\.n, sel, \{ feel: host\.pref\("prFeel"\)/);
+  assert.match(js, /prFeel: \["tight", "medium", "loose", "lofi", "laiko"\]\.indexOf\(p\.prFeel\) >= 0 \? p\.prFeel : "medium"/);
+  assert.match(js, /theory: function \(\) \{ return cmdLoad\(\)\.then/);
+  const de = read("i18n/de/studio.js");
+  ["pr.feel", "pr.feel.tight", "pr.feel.medium", "pr.feel.loose", "pr.feel.lofi", "pr.feel.laiko"].forEach((k) => {
+    assert.equal(js.split('"' + k + '":').length - 1, 2, k + " EN + EL");
+    assert.ok(de.includes('"' + k + '":'), k + " DE");
+  });
+});
+
+test("TH-1: the Assistant's guide carries the craft notes, short", () => {
+  assert.match(CMD.GUIDE, /\nWriting parts \(TH-1\): voice leading/);
+  assert.match(CMD.GUIDE, /zeibekiko 9\/8 counted 2\+2\+2\+3/);
+  assert.match(CMD.GUIDE, /review again before you call it done\.$/);
+  assert.ok(CMD.GUIDE.length < 16000, "the guide stays small: " + CMD.GUIDE.length);
+});

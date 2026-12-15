@@ -91,7 +91,8 @@
       spectral: { t: "str", max: 2000 },              // R8: spectral edits "from:to:lowHz:highHz:dB, …" (seconds of the file), or off
       fis: oneOf([""].concat(S.FADE_SHAPES)), fos: oneOf([""].concat(S.FADE_SHAPES)) }) },
     split: { kind: "doc", args: sel(CSEL, { time: n(0, S.MAX_SEC), bar: i(1, 2000) }) },
-    notes: { kind: "doc", args: sel(CSEL, { semis: i(-24, 24), vel: i(1, 127) }) },
+    notes: { kind: "doc", args: sel(CSEL, { semis: i(-24, 24), vel: i(1, 127),
+      feel: oneOf(["", "tight", "medium", "loose", "lofi", "laiko"]) }) },   // TH-3: humanize with a feel
     remove: { kind: "doc", args: sel(CSEL, {}) },
     track: { kind: "doc", args: sel(TSEL, { vol: n(S.VOL_MIN, S.VOL_MAX), pan: i(-100, 100), mute: ONOFF, solo: ONOFF, c: { t: "color" },
       title: { t: "str", max: S.MAX_NAME }, after: { t: "str", max: 60 },
@@ -153,7 +154,7 @@
     "clips also with ids (clip ids from read_in_app, comma separated) and has (words in the clip's name); times are seconds from the start, bars count from 1; null or \"\" leaves a field as it is):\n" + [
     "clip: for the picked clips gain (" + S.GAIN_MIN + " to " + S.GAIN_MAX + " dB), fi / fo (fade in / out seconds), time or bar (where the clip starts), secs (its length; audio cannot run past its file)",
     "split: cut the picked clips that run through `time` (or the start of `bar`) in two there",
-    "notes: for the picked MIDI clips semis (move every note up or down, -24 to 24 semitones; not on drum tracks) and vel (every note's velocity 1-127)",
+    "notes: for the picked MIDI clips semis (move every note up or down, -24 to 24 semitones; not on drum tracks) and vel (every note's velocity 1-127) and feel (TH-3, humanize: tight|medium|loose|lofi|laiko; only time and velocity move, never pitch; the downbeat, short ornaments, chords as one and accents over 100 stay; the same command gives the same result)",
     "remove: delete the picked clips (needs ids, tracks, what or has)",
     "track: for the picked tracks vol (" + S.VOL_MIN + " to " + S.VOL_MAX + " dB, " + S.VOL_MIN + " = silent), pan (-100 left to 100 right), mute on|off, solo on|off, c (colour, the nearest of Studio's eight), title (new name), after (a track number, name or id, or start: the track moves below it)",
     "addtrack: a new track at the bottom, what audio|midi (an instrument track), title, inst " + INSTS.join("|") + " (the instrument of a midi track), c",
@@ -184,7 +185,17 @@
     "part: (D12) a MIDI part you write note by note: bar (where it starts, default 1), notes \"pitch:beat:length[:velocity], …\" (pitch a MIDI number or a name like C4 = 60, F#2, Bb3; beat and length in beats from the start of `bar`, e.g. \"C3:0:1, E3:1:1, G3:2:2:90\"; at most 2000 notes); on a new instrument track (inst, title) or on tracks (one existing MIDI track). The answer's notes carry the score check of the new part against the song (as review)",
     "review: (TH-1) the score check of the project's MIDI parts; changes nothing. tracks (default all MIDI tracks), bars (\"5-12\", default the whole song); dromos major|minor|niaventi|rast|usak|hijaz|hijazkiar|sabah|pireotikos|nikriz with tonic (C, F#, Bb…; default the project's key) lists notes outside it as information (without dromos: the dromos of the project's key, when it has one). The answer's notes list up to 8 findings, most serious first (all on lists up to 40), then «… and N more», and which dromos or scale the notes fit: clashes (a minor 2nd or 9th held against each other; on the downbeat = exposed), parallel 5ths/octaves between single lines (a line doubled at the octave on purpose is left out), notes outside the chord that do not resolve by step (passing, neighbour, appoggiatura, suspension, retardation, pedal, anticipation and escape tones are fine), close intervals too low (muddy), notes outside an instrument's range (from the track's name or instrument: bass, guitar, bouzouki, baglamas, violin, voice…), doubled or tiny notes. HOW TO USE IT: after you write or compose parts, fix your own findings (move the note, change the voicing, give the line a step), run review again, and only leave a finding that is deliberate tension, saying why. Houzam and segah need quarter tones: MIDI cannot tell them apart from the others",
     "auto: an automation lane of the picked tracks: lane vol | pan | fx:<slot>:<slider> (that effect's slider); points \"seconds=value, …\" (or \"b<bar>=value\" for the start of a bar; vol in dB, pan -100..100, a slider in its units) replace the lane's points; clear on removes the lane; on on|off switches it; at most " + S.MAX_LANES + " lanes and " + S.MAX_PTS + " points"
-  ].join("\n") + "\nA project that is a part of an audiobook (opening, chapter or closing credits) is named \"<book> · <part>\" and its outline carries `book` (the book, the part's place, the other parts, the requirements ACX or Storytel, whether it is normalised); the same commands work on it. Checking, normalising and exporting a book are done in Studio's Books window, not by commands.";
+  ].join("\n") + "\nA project that is a part of an audiobook (opening, chapter or closing credits) is named \"<book> · <part>\" and its outline carries `book` (the book, the part's place, the other parts, the requirements ACX or Storytel, whether it is normalised); the same commands work on it. Checking, normalising and exporting a book are done in Studio's Books window, not by commands." +
+    // TH-1: a little craft for writing parts (our own words)
+    "\nWriting parts (TH-1): " +
+    "voice leading: keep common tones between chords, move the other voices by the smallest step, contrary motion against the bass; resolve leading tones up and 7ths down by step. " +
+    "Voicings: piano and pads in the middle (C3-C5), close at the top, open at the bottom; guitar-like stabs 3-4 notes; strings spread, no notes doubled a 2nd apart. " +
+    "Low end: below C3 nothing closer than a 5th, below E2 only octaves; the bass owns the root, the kick and bass lock on the strong beats. " +
+    "Humanize by role (notes feel): drums tight (keep the kick and snare on the grid, loosen hats), bass tight or medium, chords medium, pads loose, lead medium; laiko for Greek laika and rebetika, lofi for chill. " +
+    "Greek grooves: chasapiko 2/4 (or 4/4 slow), bass on 1 and 2, chords on the off-beats; zeibekiko 9/8 counted 2+2+2+3 (a Studio bar holds 2-7 even beats: set bpm to the eighth-note pulse and sig 3, so 3 bars make one zeibekiko bar; accents on eighths 1, 3, 5 and 7); kalamatianos 7/8 as 3+2+2, the long beat first (bpm = the eighth-note pulse, sig 7); tsifteteli 4/4 (doum-tek-tek-doum-tek with the last beat busy); syrtos 4/4 or 2/4 with a lilting 3+3+2 inside the bar. " +
+    "Dromoi: name them in project key (\"D minor hijaz\"): hijaz on D = D Eb F# G A Bb C; hijazkiar has a major 7th; usak a flat 2nd; rast a neutral 3rd and 7th (MIDI rounds them); a bouzouki melody leans on the 1st, 4th and 5th and ends falling to the tonic. " +
+    "Sections: intro thin, verse leaves room for the voice (chords lower, no busy lead), chorus wider and higher (add pads or octave doubling), bridge changes one thing (harmony, groove or register), the last chorus adds, the outro takes away. " +
+    "Write a part, read the answer's check, fix what you did not mean (a clash on a downbeat, parallels between lines, a held note against the chord, a note out of range) with part or notes, and review again before you call it done.";
 
   // ---------- 1. Checking ----------
   // a file in the user's orOS disk; no step up or back slash
@@ -249,7 +260,8 @@
     if (st.op === "deltrack" && !given(st.tracks) && !given(st.what)) return { err: "deltrack: pick the tracks with tracks or what" };
     if (st.op === "split" && !given(st.time) && !given(st.bar)) return { err: "split: give time or bar" };
     if (st.op === "clip" && given(st.time) && given(st.bar)) return { err: "clip: give time or bar, not both" };
-    if (st.op === "notes" && !given(st.semis) && !given(st.vel)) return { err: "notes: give semis or vel" };
+    if (st.op === "notes" && !given(st.semis) && !given(st.vel) && !st.feel) return { err: "notes: give semis, vel or feel" };
+    if (st.op === "notes" && st.feel && !TH) return { err: "notes: the feel needs theory.js" };
     if (st.op === "addtrack" && st.inst && st.what !== "midi") return { err: "addtrack: inst is for a midi track" };
     if (st.op === "create" && !FROM_RX.test(st.from)) return { err: "create: from must be an /internal/ path of a .orosstudio or .rpp file (files_upload, files_write or files_list)" };
     if ((st.op === "stems" || st.op === "tomidi") && !AUDIO_RX.test(st.from)) return { err: st.op + ": from must be an /internal/ path of an audio file (wav, mp3, flac, ogg, opus, m4a, aac, aif, webm) in Claude's folders" };
@@ -299,6 +311,18 @@
 
   // ---------- 2. A project copy and picking ----------
   function norm(s) { return String(s || "").toLowerCase().replace(/[\s ]+/g, " ").trim(); }
+  // a repeatable 0..1 source from a string (mulberry32 on an FNV-1a hash)
+  function seeded(str) {
+    var h = 2166136261;
+    for (var k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); }
+    var a = h >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var x = Math.imul(a ^ (a >>> 15), 1 | a);
+      x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    };
+  }
   function note(env, k) { if (env && env.notes && env.notes.indexOf(k) < 0) env.notes.push(k); }
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
   // A project as the commands see it: { pid, data } where data holds
@@ -782,6 +806,11 @@
             return [pitch, q[1], q[2], given(st.vel) ? st.vel : q[3]];
           });
           if (out) note(env, "range");
+          if (st.feel && TH) {                       // TH-3: seeded by the clip, so a preview and its apply agree
+            var p3 = proj(w) || {};
+            nn = TH.feel(nn, [], { feel: st.feel, origin: c.at - (c.off || 0), spb: 60 / (p3.bpm || 120), sig: p3.sig || 4,
+              rnd: seeded(c.id + "|" + st.feel), min: c.off || 0 }).notes;
+          }
           var nc = S.normClip(Object.assign({}, c, { n: nn }));
           if (nc && JSON.stringify(nc) !== JSON.stringify(c)) put(w, "clips", nc, now);
         });

@@ -489,7 +489,51 @@
              bpm: map[0].bpm, sig: map[0].sig };
   }
 
-  var api = { VERSION: "1.0.0", check: check, guess: guess, chordsOf: chordsOf, bestChord: bestChord, lineOf: lineOf, kindOf: kindOf,
+  // ---------- TH-3: humanize with a feel ----------
+  // Moves start times and velocities a little, never pitches. Caps ±25 ms
+  // and ±25 velocity. Kept: the bar's first beat in time, short ornaments
+  // in time, chords and their roll (notes starting within 30 ms move
+  // together), accents over 100 never softer, swing (the moves are small
+  // and centred). laiko: beats a touch heavier, off-beats laid back;
+  // lofi: late and with even velocities.
+  var FEELS = { tight: { t: 0.004, v: 4 }, medium: { t: 0.010, v: 8 }, loose: { t: 0.020, v: 15 },
+    lofi: { t: 0.012, v: 10, late: 0.010, squash: 0.6 }, laiko: { t: 0.007, v: 7, beat: 6, off: -5, lay: 0.006 } };
+  var FEEL_NAMES = ["tight", "medium", "loose", "lofi", "laiko"];
+  // notes: [[pitch, sec, len, vel]] in the clip's own time; sel: indices
+  // (none = all); o: { feel, origin: the project time of the clip's time 0,
+  // spb: seconds a beat, sig: beats a bar, rnd, min: the earliest start }
+  // → { notes (sorted by start, pitch), sel (the same notes) }
+  function feel(notes, sel, o) {
+    o = o || {};
+    var F = FEELS[o.feel] || FEELS.medium, rnd = o.rnd || Math.random, spb = o.spb > 0 ? o.spb : 0.5, sig = o.sig || 4, org = o.origin || 0, min = o.min || 0;
+    var on = {}, all = !sel || !sel.length;
+    (sel || []).forEach(function (i) { on[i] = 1; });
+    var items = notes.map(function (q, i) { return { q: q.slice(), s: all || !!on[i], i: i }; });
+    var picked = items.filter(function (x) { return x.s; }).sort(function (a, b) { return a.q[1] - b.q[1]; });
+    var groupAt = -1, dt = 0;
+    picked.forEach(function (x) {
+      var q = x.q, beat = (org + q[1]) / spb, inBar = ((beat % sig) + sig) % sig, frac = beat - Math.round(beat);
+      var onBeat = Math.abs(frac) < 0.03, downbeat = onBeat && (inBar < 0.03 || inBar > sig - 0.03), ornament = q[2] < spb / 8 - 1e-9;
+      if (groupAt < 0 || q[1] - groupAt > 0.03) {                  // a new chord or note: its own move
+        groupAt = q[1];
+        dt = (rnd() * 2 - 1) * F.t + (F.late || 0) + (F.lay && !onBeat ? F.lay : 0);
+        dt = Math.max(-0.025, Math.min(0.025, dt));
+      }
+      if (!downbeat && !ornament) q[1] = Math.max(min, Math.round((q[1] + dt) * 1e4) / 1e4);
+      var v0 = q[3], v = v0 + (rnd() * 2 - 1) * F.v;
+      if (F.squash) v = 80 + (v - 80) * F.squash;
+      if (F.beat) v += onBeat ? F.beat : F.off;
+      v = Math.max(v0 - 25, Math.min(v0 + 25, v));
+      if (v0 > 100) v = Math.max(v0, v);
+      q[3] = Math.max(1, Math.min(127, Math.round(v)));
+    });
+    items.sort(function (a, b) { return a.q[1] - b.q[1] || a.q[0] - b.q[0] || a.q[2] - b.q[2] || a.q[3] - b.q[3]; });
+    var outSel = [];
+    if (!all) items.forEach(function (x, k) { if (x.s) outSel.push(k); });
+    return { notes: items.map(function (x) { return x.q; }), sel: outSel };
+  }
+
+  var api = { VERSION: "1.0.0", FEELS: FEELS, FEEL_NAMES: FEEL_NAMES, feel: feel, check: check, guess: guess, chordsOf: chordsOf, bestChord: bestChord, lineOf: lineOf, kindOf: kindOf,
               embellishment: embellishment, text: text, lines: lines, guessLine: guessLine, noneLine: noneLine, partsOf: partsOf,
               chordName: chordName, name: name, DROMOI: DROMOI, D_ORDER: D_ORDER, RANGES: RANGES, LOW_LIMIT: LOW_LIMIT, QUAL: QUAL };
   if (typeof module === "object" && module.exports) module.exports = api;
