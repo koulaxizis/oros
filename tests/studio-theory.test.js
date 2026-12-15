@@ -308,6 +308,8 @@ test("TH-4: Greek syllables by the spelling rules, synizesis, the stress; hyphen
   assert.equal(syl("αστράφτει"), "α-στρά*-φτει", "στρ starts a syllable");
   assert.equal(syl("άνθρωπος"), "άν*-θρω-πος", "νθ does not");
   assert.equal(syl("ευχαριστώ"), "ευ-χα-ρι-στώ*");
+  assert.equal(syl("νύχτα"), "νύ*-χτα", "χτ starts a word (χτες)");
+  assert.equal(syl("εχθρός"), "ε-χθρός*");
   assert.equal(syl("hello"), "hel-lo");
   assert.equal(syl("love"), "love", "a silent final e");
   assert.equal(syl("Lie-be"), "Lie-be", "a hyphen keeps the German e");
