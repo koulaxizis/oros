@@ -76,7 +76,7 @@ test("Studio: reads only Claude's folders, shows progress and Stop, Undo takes t
   assert.match(js, /aiFile: aiFile,/);
   assert.match(as, /if \(chk\.ok && \(chk\.steps\[0\]\.op === "stems" \|\| chk\.steps\[0\]\.op === "tomidi"\)\) \{ aiJob\(key, chk\.steps\[0\]\); return; \}/);
   assert.match(as, /var rec = \{ tok: newTok\(\), at: Date\.now\(\), projects: \[\], files: ex\.saved\.slice\(0, 60\) \};/, "Undo removes the saved files");
-  assert.match(ast, /jobEnd\(job, \{ ok: false, c: name \+ " gave no answer in " \+ \(ace \? "3 hours" : long \? "30 minutes" : "2 minutes"\)/, "a job of minutes is waited for");   // ACE-3: hours for Sound with AI
+  assert.match(ast, /jobEnd\(job, \{ ok: false, c: name \+ " gave no answer in " \+ \(long \? "30 minutes" : "2 minutes"\)/, "a job of minutes is waited for");
   // strings
   const de = read("i18n/de/studio.js"), dea = read("i18n/de/assistant.js");
   ["aj.stems", "aj.midi", "aj.hint", "aj.stop", "as.files"].forEach((k) => {

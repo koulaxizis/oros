@@ -25,8 +25,6 @@
    disk opens as a NEW project through Studio's own import (studio.js
    importPath); the report counts it as made, and Undo removes the
    project and the files the import wrote, only while it is unchanged.
-   ace (ACE-3): Sound with AI through orOS Bridge on the open project
-   (studio.js aceGate, the dialog on the screen); Undo puts it back.
    Nothing is ever published from here.
    ============================================================ */
 (function () {
@@ -185,37 +183,6 @@
       });
     }).then(null, function () { busy = false; back(key, { failed: 1, why: "error" }); });
   }
-  // ACE-3: Sound with AI through orOS Bridge on the open project, on the
-  // owner's screen (the dialog with its progress and Stop); Undo puts the
-  // project back as it was (the new track or take lane goes)
-  var ACE_WHY = { nobridge: "orOS Bridge with ACE-Step is not connected on this device (Bridge 0.15 or newer, paired with Studio, with ACE-Step installed for it); without it the owner can save the job in Studio's Sound with AI and run it with another runner",
-                  busy: "Studio is already making a sound with AI", again: "again is not a clip of this project made with Sound with AI", empty: "the project is not open", error: "Studio could not start the job",
-                  len_short: "the bars are shorter than 10 seconds", len_long: "the bars are too long (a part, stem or repaint up to 5 minutes, a song up to 4 minutes)", len_caption: "the caption is empty", nosrc: "listen names no track",
-                  cancelled: "the owner pressed Stop", unapproved: "ACE-Step's model code on this computer is not the reviewed one (approved-hashes.txt), so the worker refused it", noace: "ACE-Step is not installed for orOS Bridge on this computer",
-                  nomodel: "the ACE-Step model it needs is not downloaded on this computer", stopped: "the ACE-Step worker stopped", nostart: "the ACE-Step worker did not start", notinstalled: "ACE-Step is not installed for orOS Bridge on this computer",
-                  full: "the project has as many tracks as it can hold", takes: "that track has no free take lane", moved: "another project was opened meanwhile", other: "ACE-Step failed" };
-  function aceJob(key, st, id) {
-    busy = true;
-    if (H.pid() !== id) H.open(id);
-    var before = null;
-    new Promise(function (ok) { setTimeout(ok, 300); }).then(function () {
-      if (H.pid() !== id) return { why: "moved" };
-      before = K.snapshot(H.data(), id);
-      return H.ace(st);
-    }).then(function (x) {
-      x = x || { why: "error" };
-      if (!x.ok) { busy = false; back(key, { failed: 1, why: x.why, notes: ACE_WHY[x.why] ? [ACE_WHY[x.why] + (x.why === "other" && x.error ? ": " + x.error : "")] : [] }); return; }
-      var rec = { tok: newTok(), at: Date.now(), projects: [{ id: id, before: before }] };
-      rec.fp = fp(stateOf(rec));
-      return put(rec).then(function () {
-        busy = false;
-        var d = H.data(), p = C.find(d, "projects", id), tr = C.find(d, "tracks", x.tid), n = tr ? C.tracksOf(d, id).indexOf(tr) + 1 : 0;
-        var where = (x.ln ? "take lane " + x.ln + " of track " : "a new track ") + n + " \"" + (tr && tr.name || "") + "\" (id " + x.tid + ")";
-        back(key, { ok: 1, n: 1, d: 1, per: [{ name: p ? p.name : "", n: 1 }], cut: 0, notes: ["made with ACE-Step 1.5 (" + x.task + ", seed " + x.seed + (x.parts > 1 ? ", " + x.parts + " parts crossfaded over one bar" : "") + ") and placed on " + where + " at " + Math.round(x.at * 1000) / 1000 + " s"], tok: rec.tok });
-        H.undoToast(t("as.done1", { n: 1 }), function () { undo({ tok: rec.tok }); });
-      });
-    }).then(null, function () { busy = false; back(key, { failed: 1, why: "error" }); });
-  }
   function edit(rq) {
     var key = rq && typeof rq.key === "string" ? rq.key : "";
     var chk = K.check(rq && rq.steps);
@@ -224,7 +191,6 @@
     var ids = rq && Array.isArray(rq.docs) ? rq.docs.filter(function (id) { return typeof id === "string" && C.find(H.data(), "projects", id); }).slice(0, 300) : [];
     var held = busy || H.busy();
     if (chk.ok && ids.length && !held && chk.steps[0].op === "match") { matchJob(key, chk.steps[0], ids[0]); return; }
-    if (chk.ok && ids.length && !held && chk.steps[0].op === "ace") { aceJob(key, chk.steps[0], ids[0]); return; }
     if (!chk.ok || !ids.length || held) {
       H.toast(t("as.bad"));
       back(key, { failed: 1, why: !chk.ok ? "bad" : held ? "busy" : "gone" });
