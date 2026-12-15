@@ -177,7 +177,7 @@ test("part: the answer carries the new part's check against the song", () => {
 test("wiring: loaded with the commands, credited, helped", () => {
   assert.match(read("studio/studio.js"), /load\("theory\.js"\)/);
   assert.match(read("assistant/assistant.js"), /"\.\.\/studio\/theory\.js", "\.\.\/studio\/commands\.js"/);
-  assert.match(read("studio/assist.js"), /lang: document\.documentElement\.lang/);
+  assert.match(read("studio/assist.js"), /lang: \(typeof document !== "undefined" && document\.documentElement && document\.documentElement\.lang\) \|\| "en"/);
   assert.match(read("CREDITS.md"), /owoevan-dev\/music-skill/);
   assert.match(read("shell.js"), /k: "cr\.music-skill"/);
   ["translations.js", "i18n/de/shell.js"].forEach((f) => assert.match(read(f), /"cr\.music-skill":/));

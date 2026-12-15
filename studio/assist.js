@@ -200,7 +200,7 @@
     var notes = [], per = [], perIds = [], total = 0, err = null;
     var rec = { tok: newTok(), at: Date.now(), projects: [] }, next = H.data();
     try {
-      var env = { notes: notes, now: Date.now(), lang: document.documentElement.lang || "en", newId: function (kind) { return C.newId(kind, Math.random); }, fxKnown: H.fxKnown,
+      var env = { notes: notes, now: Date.now(), lang: (typeof document !== "undefined" && document.documentElement && document.documentElement.lang) || "en", newId: function (kind) { return C.newId(kind, Math.random); }, fxKnown: H.fxKnown,
         trackName: function (n, inst) { return inst ? t("snd." + inst) : t("track.default", { n: n }); } };
       ids.forEach(function (id) {
         var w = K.work(next, id), k = 0, was = JSON.stringify(K.snapshot(next, id));

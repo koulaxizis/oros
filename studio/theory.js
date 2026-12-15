@@ -49,6 +49,7 @@
     accordion: [41, 93, 0], soprano: [60, 81, 77], alto: [53, 74, 70], tenor: [48, 69, 65], baritone: [43, 65, 62],
     bassvoice: [40, 64, 60], voice: [40, 81, 0] };
   // Track names (EN, EL, DE) and Studio's instruments → a range above
+  // i18n-inline-ok: Greek instrument words matched in track names (data, no UI text)
   var ALIASES = { "μπουζούκι": "bouzouki", "μπουζουκι": "bouzouki", "μπαγλαμάς": "baglamas", "μπαγλαμας": "baglamas", "κιθάρα": "guitar",
     "κιθαρα": "guitar", "gitarre": "guitar", "μπάσο": "bass", "μπασο": "bass", "bass": "bass", "bass guitar": "bass", "πιάνο": "piano", "πιανο": "piano",
     "klavier": "piano", "epiano": "keys", "rhodes": "keys", "strings": "pad", "έγχορδα": "pad", "εγχορδα": "pad", "streicher": "pad",

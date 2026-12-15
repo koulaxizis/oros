@@ -1116,7 +1116,8 @@
   {
    "app": "studio",
    "files": [
-    "studio/studio.js"
+    "studio/studio.js",
+    "studio/theory.js"
    ]
   },
   {
