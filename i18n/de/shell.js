@@ -251,6 +251,7 @@ orosPack("de", "shell", {
  "cr.listenbrainz": "Top-Künstler, neue Veröffentlichungen, ähnliche Künstler; deine eigenen Hörvorgänge und Playlists mit deinem eigenen Token (Musik)",
  "cr.salamander": "Der Flügel, verkleinert und beim ersten Gebrauch heruntergeladen (Studio)",
  "cr.since-us": "Zusammen: eure gemeinsame Zeit zählen, Meilensteine und Momente",
+ "cr.music-skill": "Studio: welche Fragen die Partiturprüfung stellt (MIT; kein Code übernommen)",
  "cr.ungoogled-chromium": "Der Browser in orOS Portable (vollständige Ausgabe) und in den Installern für Windows und Linux",
  "cr.chromium": "Die Browser-Engine von orOS Portable, den Installern und dem Live-USB",
  "cr.debian": "Das System, auf dem der orOS-Live-USB aufbaut (Linux, GRUB, systemd, NetworkManager, PipeWire, Mesa, Plymouth, Noto-Schriften und mehr)",

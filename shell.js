@@ -11710,7 +11710,10 @@
       items: [
         { name: "Since Us", url: "https://f-droid.org/packages/app.sinceus",
           by: "DerDieDasLian", lic: { k: "cr.lic.ideas" },
-          k: "cr.since-us" }
+          k: "cr.since-us" },
+        { name: "music-skill", url: "https://github.com/owoevan-dev/music-skill",
+          by: "owoevan-dev", lic: { k: "cr.lic.ideas" },
+          k: "cr.music-skill" }
       ]
     }
   ];
