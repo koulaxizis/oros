@@ -117,9 +117,6 @@
       "cp.btn": "Compose a part…", "cp.title": "Compose a part", "cp.hint": "A new instrument track with a part that follows the song: its key, the chords the other instrument tracks play and, for a bass, the kick drum. Change it like any other notes.", "cp.role": "Part", "cp.role.bass": "Bass", "cp.role.chords": "Chords", "cp.role.arp": "Arpeggio", "cp.role.melody": "Melody", "cp.role.drums": "Drums",
       "cp.style": "Style", "cp.st.groove": "With the kick", "cp.st.root": "Roots", "cp.st.walk": "Walking", "cp.st.pad": "Held", "cp.st.stabs": "Stabs", "cp.st.rhythm": "Rhythm", "cp.st.up": "Up", "cp.st.updown": "Up and down", "cp.st.down": "Down", "cp.st.steps": "Steps", "cp.st.leaps": "Leaps", "cp.st.rock": "Rock", "cp.st.four": "Four on the floor", "cp.st.half": "Half time",
       "cp.from": "From bar", "cp.to": "to bar", "cp.dens": "Density", "cp.reg": "Register", "cp.reg.auto": "Usual", "cp.reg.low": "Low", "cp.reg.mid": "Middle", "cp.reg.high": "High", "cp.go": "Compose", "cp.again": "Another version",
-      "ace.title": "Sound with AI", "ace.btn": "Sound with AI…", "ace.hint": "ACE-Step 1.5 makes sound on this computer: a part that fits the song, a part taken out of a mix, a new song or a new take of a passage. Studio saves a job in Files (Studio/ACE); a runner on this computer does it, and you place what it made here. Nothing leaves the device.", "ace.addHint": "A part, a stem or a whole song made with ACE-Step on this computer (optional).", "ace.task": "What", "ace.track": "Instrument", "ace.seed": "Seed", "ace.src": "The audio it listens to", "ace.cap": "Description (in English)", "ace.lyr": "Lyrics (empty: instrumental)", "ace.lang": "Language of the lyrics", "ace.lm": "Planner (LM): needed for sung lyrics, adds about a minute", "ace.save": "Save the job", "ace.inTitle": "Results", "ace.inHint": "When the runner has finished, pick the job and place its sounds: each one goes on a new track at its place in the song (one step of Undo).", "ace.jobs": "Job", "ace.import": "Place the results", "ace.load": "Sound with AI did not load. Try again.", "ace.k.lego": "A new part that fits the song", "ace.k.extract": "Take a part out of the mix", "ace.k.text2music": "A new song from a description", "ace.k.repaint": "A new take of these bars", "ace.tr.vocals": "Vocals", "ace.tr.backing_vocals": "Backing vocals", "ace.tr.drums": "Drums", "ace.tr.bass": "Bass", "ace.tr.guitar": "Guitar", "ace.tr.keyboard": "Keyboard", "ace.tr.percussion": "Percussion", "ace.tr.strings": "Strings", "ace.tr.synth": "Synth", "ace.tr.fx": "Effects", "ace.tr.brass": "Brass", "ace.tr.woodwinds": "Woodwinds", "ace.lang.el": "Greek", "ace.lang.en": "English", "ace.lang.de": "German", "ace.lang.unknown": "Other", "ace.err.task": "Choose what to make.", "ace.err.track": "Choose an instrument.", "ace.err.short": "Choose at least {min} seconds.", "ace.err.long": "At most {max} seconds in one job.", "ace.err.caption": "Write a short description.", "ace.est": "{sec} s of sound, about {min} min on this computer (CPU).", "ace.noSrc": "Choose at least one track for it to listen to.", "ace.saving": "Saving the job…", "ace.saved": "Saved in Files › {path}. Run it on this computer, then place the results.", "ace.saveFail": "The job could not be saved.", "ace.placing": "Placing the results…", "ace.trackName": "AI {what}", "ace.placed": "Placed on new tracks: {n}.", "ace.none": "No results yet in this job.", "ace.left": "Not placed: {list}.", "ace.badJob": "This is not a Studio job folder.",
-      "ace.againHint": "Another version for «{name}»: Make it now puts it in a new take lane of that track, to comp there.", "ace.againNone": "This clip was not made with Sound with AI here.", "ace.part": "Part {i} of {n}", "ace.parts": "({n} parts on bar lines, crossfaded over one bar)", "ace.doneTake": "In take lane {n} (seed {seed}): comp it in the track's takes.", "ace.f.takes": "That track has no free take lane.", "ac.aceAgain": "Another version (Sound with AI)…",
-      "ace.run": "Make it now", "ace.cancel": "Stop", "ace.stopping": "Stopping…", "ace.brOn": "ACE-Step runs on this computer through orOS Bridge: Make it now places the sound itself.", "ace.brNo": "orOS Bridge has no ACE-Step on this computer yet: install it below, or save the job for another runner.", "ace.brOff": "Without orOS Bridge: save the job and run it with any ACE-Step runner on this computer.", "ace.prog": "{stage}: {pct} %", "ace.eta": "(about {min} min left)", "ace.st.render": "Preparing the source", "ace.st.start": "Waiting", "ace.st.load": "Loading the model", "ace.st.lm": "Planning", "ace.st.dit": "Making the sound", "ace.st.decode": "Finishing", "ace.done": "Placed on a new track (seed {seed}).", "ace.f.cancelled": "Stopped. Nothing was placed.", "ace.f.unapproved": "The model code on this computer was not reviewed, so orOS Bridge does not run it.", "ace.f.noace": "ACE-Step cannot be loaded on this computer.", "ace.f.nomodel": "The model this job needs is not installed.", "ace.f.stopped": "The ACE worker stopped (its log: ace/worker.log in orOS Bridge's settings folder).", "ace.f.nostart": "The ACE worker did not start (its log: ace/worker.log in orOS Bridge's settings folder).", "ace.f.full": "orOS Bridge holds too many jobs. Try again in a moment.", "ace.f.notinstalled": "orOS Bridge has no ACE-Step on this computer.", "ace.f.moved": "Another song is open now: the sound was not placed.", "ace.f.other": "It did not work: {error}", "ace.in.what": "Install ACE-Step here: about {gb} GB to download (from GitHub, PyPI and Hugging Face), about {disk} GB of disk in all.", "ace.in.pc": "This computer: {ram} GB of memory, {gpu}. Expected speed: {speed}.", "ace.in.gpu": "{name} with {vram} GB", "ace.in.nogpu": "no NVIDIA card", "ace.in.sp.gpu": "fast (graphics card)", "ace.in.sp.apple": "medium (Apple silicon)", "ace.in.sp.cpu": "slow (processor only, many minutes per job)", "ace.in.w.ram": "Less than the recommended {ram} GB of memory and no NVIDIA card with {vram} GB: you can install it, but jobs will be very slow and long ones may not fit in memory.", "ace.in.w.disk": "Not enough free disk: {free} GB free, about {need} GB needed. You can try, but it stops when the disk is full.", "ace.in.unsup": "orOS Bridge cannot install ACE-Step on this kind of computer.", "ace.in.old": "Update orOS Bridge to 0.16 or newer to install ACE-Step from here.", "ace.in.have": "ACE-Step is installed for orOS Bridge on this computer.", "ace.in.go": "Install ACE-Step", "ace.in.stop": "Cancel", "ace.in.rm": "Uninstall ACE-Step", "ace.in.rmSure": "Remove ACE-Step and its models? Click again", "ace.in.rmDone": "ACE-Step was removed from this computer.", "ace.in.rmFail": "Some files could not be removed. Try again in a moment.", "ace.in.starting": "Starting…", "ace.in.st.uv": "Getting the installer (uv)", "ace.in.st.python": "Getting Python", "ace.in.st.source": "Getting ACE-Step's code", "ace.in.st.packages": "Installing the Python packages (this takes a while)", "ace.in.st.models": "Downloading the models", "ace.in.st.check": "Checking every file", "ace.in.pct": "{pct} %", "ace.in.gbOf": "({done} of {total} GB)", "ace.in.done": "ACE-Step is installed: Make it now runs here.", "ace.in.f.download": "A download failed ({error}). Install again to continue where it stopped.", "ace.in.f.checksum": "A downloaded file is not the reviewed one, so it was not installed ({error}).", "ace.in.f.space": "The disk is full ({error}).", "ace.in.f.packages": "The Python packages could not be installed (its log: ace/install.log in orOS Bridge's settings folder).", "ace.in.f.tools": "It could not start: {error}", "ace.in.f.files": "orOS Bridge could not write its ACE folder.", "ace.in.f.cancelled": "Cancelled. What was downloaded stays for the next try.", "ace.in.f.busy": "An install is already running.", "ace.in.f.unsupported": "orOS Bridge cannot install ACE-Step on this kind of computer.", "ace.in.f.other": "The install did not work: {error}",
       "cp.done": "Composed on {name}, bars {a}-{b}.", "cp.song": "It follows the chords the other tracks play.", "cp.key": "No other track plays chords there: it follows the key, {key}.", "cp.c": "No key and no chords there: it is in C major (set the song's key with the Key button).", "cp.noBars": "Those bars are not in the song.", "cp.none": "There was nothing to write in those bars.", "cp.load": "The composer did not load. Try again.",
       "mc.op.compose": "Compose a part", "mc.op.part": "Write a part", "mc.a.role": "part", "mc.a.style": "style", "mc.a.density": "density 1-5", "mc.a.register": "register", "mc.a.seed": "version", "mc.a.notes": "notes (pitch:beat:length)", "mc.v.bass": "bass", "mc.v.chords": "chords", "mc.v.arp": "arpeggio", "mc.v.melody": "melody", "mc.v.drums": "drums", "mc.v.low": "low", "mc.v.mid": "middle", "mc.v.high": "high",
       "sa.btn": "Make a native instrument…", "sa.what": "What to sample", "sa.what.cur": "The sound set in its window", "sa.what.all": "Every preset of the plugin", "sa.group": "Presets", "sa.allN": "All ({n})", "sa.noGroup": "Without a group", "sa.finding": "Asking the plugin for its presets…", "sa.none": "{name} shows no presets to other programs. Choose each sound in its window and sample it on its own.", "sa.oldBridge": "Every preset needs orOS Bridge 0.13.0 or newer. Update the bridge on this computer and try again.", "sa.estAll": "{p} presets, {n} notes each: at most {time}, about {size} on your disk. Each preset becomes its own instrument.", "sa.hours": "about {n} h", "sa.mins": "about {n} min", "sa.gb": "{n} GB", "sa.mb": "{n} MB", "sa.cont": "Continue ({k} of {n} done)", "sa.presetAt": "Preset {k} of {n}: {name}", "sa.noteAt": "(note {k} of {n})", "sa.allDone": "{n} instruments made from {name}; they are in your instruments.", "sa.left": "{n} presets made no sound or were refused and were left out.", "sa.paused": "Stopped: {k} of {n} presets are done. Continue picks up with the next one, also after closing Studio.", "sa.title": "Make a native instrument", "sa.hint": "orOS Bridge plays {name} note by note, with the sound you set in its window, and Studio keeps each note as a sample of a new instrument on your orOS disk. It then plays here with no bridge and no delay. The samples are yours, for your own use under the plugin's licence: orOS never shares them.", "sa.name": "Name", "sa.lo": "Lowest note", "sa.hi": "Highest note", "sa.step": "A note every", "sa.step1": "semitone", "sa.stepN": "{n} semitones", "sa.vel": "Velocity layers", "sa.hold": "Hold each note (s)", "sa.tail": "Release time (s)", "sa.est": "{n} notes, about {min} min, about {mb} MB on your disk.", "sa.stop": "Stop", "sa.go": "Sample", "sa.progress": "Sampling note {k} of {n}…", "sa.saving": "Saving the instrument…", "sa.done": "{name} is ready ({n} samples) and plays on this track; the plugin's slot is off. Undo puts the plugin back.", "sa.stopped": "Stopped. Nothing was saved.", "sa.silent": "The plugin made no sound. Choose a sound in its window (Effects › Window), then try again.", "sa.fail": "The sampling did not work. Try again.",
@@ -573,9 +570,6 @@
       "cp.btn": "Σύνθεση μέρους…", "cp.title": "Σύνθεση μέρους", "cp.hint": "Νέο κανάλι οργάνου με ένα μέρος που ακολουθεί το τραγούδι: την τονικότητά του, τις συγχορδίες που παίζουν τα άλλα κανάλια οργάνων και, για μπάσο, το μπάσο τύμπανο. Αλλάζει όπως όλες οι νότες.", "cp.role": "Μέρος", "cp.role.bass": "Μπάσο", "cp.role.chords": "Συγχορδίες", "cp.role.arp": "Αρπέζ", "cp.role.melody": "Μελωδία", "cp.role.drums": "Ντραμς",
       "cp.style": "Ύφος", "cp.st.groove": "Με το μπάσο τύμπανο", "cp.st.root": "Θεμέλια", "cp.st.walk": "Walking", "cp.st.pad": "Κρατημένες", "cp.st.stabs": "Κοφτές", "cp.st.rhythm": "Ρυθμικές", "cp.st.up": "Ανεβαίνει", "cp.st.updown": "Πάνω-κάτω", "cp.st.down": "Κατεβαίνει", "cp.st.steps": "Βηματικά", "cp.st.leaps": "Με άλματα", "cp.st.rock": "Ροκ", "cp.st.four": "Τέσσερα στο πάτωμα", "cp.st.half": "Μισός χρόνος",
       "cp.from": "Από το μέτρο", "cp.to": "έως το μέτρο", "cp.dens": "Πυκνότητα", "cp.reg": "Περιοχή", "cp.reg.auto": "Η συνηθισμένη", "cp.reg.low": "Χαμηλά", "cp.reg.mid": "Στη μέση", "cp.reg.high": "Ψηλά", "cp.go": "Σύνθεση", "cp.again": "Άλλη εκδοχή",
-      "ace.title": "Ήχος με ΤΝ", "ace.btn": "Ήχος με ΤΝ…", "ace.hint": "Το ACE-Step 1.5 φτιάχνει ήχο σε αυτόν τον υπολογιστή: ένα μέρος που ταιριάζει στο τραγούδι, ένα μέρος βγαλμένο από τη μίξη, ένα νέο τραγούδι ή μια νέα εκτέλεση ενός κομματιού. Το Studio αποθηκεύει μια εργασία στα Αρχεία (Studio/ACE)· ένα πρόγραμμα σε αυτόν τον υπολογιστή την κάνει και τοποθετείς εδώ ό,τι έφτιαξε. Τίποτα δεν φεύγει από τη συσκευή.", "ace.addHint": "Ένα μέρος, ένα stem ή ένα ολόκληρο τραγούδι φτιαγμένο με το ACE-Step σε αυτόν τον υπολογιστή (προαιρετικό).", "ace.task": "Τι", "ace.track": "Όργανο", "ace.seed": "Σπόρος", "ace.src": "Ο ήχος που ακούει", "ace.cap": "Περιγραφή (στα αγγλικά)", "ace.lyr": "Στίχοι (κενό: οργανικό)", "ace.lang": "Γλώσσα των στίχων", "ace.lm": "Σχεδιαστής (LM): χρειάζεται για τραγουδισμένους στίχους, προσθέτει περίπου ένα λεπτό", "ace.save": "Αποθήκευση εργασίας", "ace.inTitle": "Αποτελέσματα", "ace.inHint": "Όταν τελειώσει το πρόγραμμα, διάλεξε την εργασία και τοποθέτησε τους ήχους της: ο καθένας μπαίνει σε νέο κανάλι στη θέση του στο τραγούδι (ένα βήμα Αναίρεσης).", "ace.jobs": "Εργασία", "ace.import": "Τοποθέτηση αποτελεσμάτων", "ace.load": "Ο Ήχος με ΤΝ δεν φορτώθηκε. Δοκίμασε ξανά.", "ace.k.lego": "Νέο μέρος που ταιριάζει στο τραγούδι", "ace.k.extract": "Βγάλε ένα μέρος από τη μίξη", "ace.k.text2music": "Νέο τραγούδι από περιγραφή", "ace.k.repaint": "Νέα εκτέλεση αυτών των μέτρων", "ace.tr.vocals": "Φωνή", "ace.tr.backing_vocals": "Δεύτερες φωνές", "ace.tr.drums": "Τύμπανα", "ace.tr.bass": "Μπάσο", "ace.tr.guitar": "Κιθάρα", "ace.tr.keyboard": "Πλήκτρα", "ace.tr.percussion": "Κρουστά", "ace.tr.strings": "Έγχορδα", "ace.tr.synth": "Synth", "ace.tr.fx": "Εφέ", "ace.tr.brass": "Χάλκινα", "ace.tr.woodwinds": "Ξύλινα πνευστά", "ace.lang.el": "Ελληνικά", "ace.lang.en": "Αγγλικά", "ace.lang.de": "Γερμανικά", "ace.lang.unknown": "Άλλη", "ace.err.task": "Διάλεξε τι θα φτιαχτεί.", "ace.err.track": "Διάλεξε όργανο.", "ace.err.short": "Διάλεξε τουλάχιστον {min} δευτερόλεπτα.", "ace.err.long": "Το πολύ {max} δευτερόλεπτα σε μία εργασία.", "ace.err.caption": "Γράψε μια σύντομη περιγραφή.", "ace.est": "{sec} δ. ήχου, περίπου {min} λεπτά σε αυτόν τον υπολογιστή (CPU).", "ace.noSrc": "Διάλεξε τουλάχιστον ένα κανάλι να ακούσει.", "ace.saving": "Αποθήκευση της εργασίας…", "ace.saved": "Αποθηκεύτηκε στα Αρχεία › {path}. Τρέξε την σε αυτόν τον υπολογιστή και μετά τοποθέτησε τα αποτελέσματα.", "ace.saveFail": "Η εργασία δεν αποθηκεύτηκε.", "ace.placing": "Τοποθέτηση των αποτελεσμάτων…", "ace.trackName": "ΤΝ {what}", "ace.placed": "Τοποθετήθηκαν σε νέα κανάλια: {n}.", "ace.none": "Δεν υπάρχουν ακόμα αποτελέσματα σε αυτή την εργασία.", "ace.left": "Δεν τοποθετήθηκαν: {list}.", "ace.badJob": "Αυτός δεν είναι φάκελος εργασίας του Studio.",
-      "ace.againHint": "Άλλη εκδοχή για το «{name}»: το «Φτιάξ' το τώρα» τη βάζει σε νέα λωρίδα take αυτού του καναλιού, για comping εκεί.", "ace.againNone": "Αυτό το clip δεν φτιάχτηκε εδώ με τον Ήχο με ΤΝ.", "ace.part": "Μέρος {i} από {n}", "ace.parts": "({n} μέρη σε αρχές μέτρων, με crossfade ενός μέτρου)", "ace.doneTake": "Στη λωρίδα take {n} (σπόρος {seed}): κάνε comping στα takes του καναλιού.", "ace.f.takes": "Το κανάλι δεν έχει ελεύθερη λωρίδα take.", "ac.aceAgain": "Άλλη εκδοχή (Ήχος με ΤΝ)…",
-      "ace.run": "Φτιάξ' το τώρα", "ace.cancel": "Διακοπή", "ace.stopping": "Διακοπή…", "ace.brOn": "Το ACE-Step τρέχει σε αυτόν τον υπολογιστή μέσω του orOS Bridge: το «Φτιάξ' το τώρα» τοποθετεί τον ήχο μόνο του.", "ace.brNo": "Το orOS Bridge δεν έχει ακόμα ACE-Step σε αυτόν τον υπολογιστή: εγκατέστησέ το παρακάτω ή αποθήκευσε την εργασία για άλλο πρόγραμμα.", "ace.brOff": "Χωρίς orOS Bridge: αποθήκευσε την εργασία και τρέξε την με οποιοδήποτε πρόγραμμα ACE-Step σε αυτόν τον υπολογιστή.", "ace.prog": "{stage}: {pct} %", "ace.eta": "(απομένουν περίπου {min} λεπτά)", "ace.st.render": "Ετοιμασία της πηγής", "ace.st.start": "Αναμονή", "ace.st.load": "Φόρτωση του μοντέλου", "ace.st.lm": "Σχεδιασμός", "ace.st.dit": "Δημιουργία του ήχου", "ace.st.decode": "Ολοκλήρωση", "ace.done": "Τοποθετήθηκε σε νέο κανάλι (σπόρος {seed}).", "ace.f.cancelled": "Διακόπηκε. Δεν τοποθετήθηκε τίποτα.", "ace.f.unapproved": "Ο κώδικας του μοντέλου σε αυτόν τον υπολογιστή δεν έχει ελεγχθεί, οπότε το orOS Bridge δεν τον τρέχει.", "ace.f.noace": "Το ACE-Step δεν φορτώνει σε αυτόν τον υπολογιστή.", "ace.f.nomodel": "Το μοντέλο που χρειάζεται η εργασία δεν είναι εγκατεστημένο.", "ace.f.stopped": "Το πρόγραμμα του ACE σταμάτησε (το αρχείο του: ace/worker.log στον φάκελο ρυθμίσεων του orOS Bridge).", "ace.f.nostart": "Το πρόγραμμα του ACE δεν ξεκίνησε (το αρχείο του: ace/worker.log στον φάκελο ρυθμίσεων του orOS Bridge).", "ace.f.full": "Το orOS Bridge έχει πολλές εργασίες. Δοκίμασε ξανά σε λίγο.", "ace.f.notinstalled": "Το orOS Bridge δεν έχει ACE-Step σε αυτόν τον υπολογιστή.", "ace.f.moved": "Είναι ανοιχτό άλλο τραγούδι τώρα: ο ήχος δεν τοποθετήθηκε.", "ace.f.other": "Δεν πέτυχε: {error}", "ace.in.what": "Εγκατάσταση του ACE-Step εδώ: περίπου {gb} GB λήψη (από GitHub, PyPI και Hugging Face), περίπου {disk} GB στον δίσκο συνολικά.", "ace.in.pc": "Αυτός ο υπολογιστής: {ram} GB μνήμη, {gpu}. Αναμενόμενη ταχύτητα: {speed}.", "ace.in.gpu": "{name} με {vram} GB", "ace.in.nogpu": "χωρίς κάρτα NVIDIA", "ace.in.sp.gpu": "γρήγορη (κάρτα γραφικών)", "ace.in.sp.apple": "μέτρια (Apple silicon)", "ace.in.sp.cpu": "αργή (μόνο επεξεργαστής, πολλά λεπτά ανά εργασία)", "ace.in.w.ram": "Λιγότερη από τη συνιστώμενη μνήμη των {ram} GB και καμία κάρτα NVIDIA με {vram} GB: μπορείς να το εγκαταστήσεις, αλλά οι εργασίες θα είναι πολύ αργές και οι μεγάλες ίσως να μη χωρούν στη μνήμη.", "ace.in.w.disk": "Δεν υπάρχει αρκετός ελεύθερος χώρος: {free} GB ελεύθερα, χρειάζονται περίπου {need} GB. Μπορείς να δοκιμάσεις, αλλά θα σταματήσει όταν γεμίσει ο δίσκος.", "ace.in.unsup": "Το orOS Bridge δεν μπορεί να εγκαταστήσει το ACE-Step σε αυτό το είδος υπολογιστή.", "ace.in.old": "Ενημέρωσε το orOS Bridge στην 0.16 ή νεότερη για να εγκαταστήσεις το ACE-Step από εδώ.", "ace.in.have": "Το ACE-Step είναι εγκατεστημένο για το orOS Bridge σε αυτόν τον υπολογιστή.", "ace.in.go": "Εγκατάσταση ACE-Step", "ace.in.stop": "Ακύρωση", "ace.in.rm": "Απεγκατάσταση ACE-Step", "ace.in.rmSure": "Αφαίρεση του ACE-Step και των μοντέλων του; Πάτα ξανά", "ace.in.rmDone": "Το ACE-Step αφαιρέθηκε από αυτόν τον υπολογιστή.", "ace.in.rmFail": "Κάποια αρχεία δεν αφαιρέθηκαν. Δοκίμασε ξανά σε λίγο.", "ace.in.starting": "Ξεκινά…", "ace.in.st.uv": "Λήψη του εγκαταστάτη (uv)", "ace.in.st.python": "Λήψη της Python", "ace.in.st.source": "Λήψη του κώδικα του ACE-Step", "ace.in.st.packages": "Εγκατάσταση των πακέτων Python (θέλει λίγη ώρα)", "ace.in.st.models": "Λήψη των μοντέλων", "ace.in.st.check": "Έλεγχος κάθε αρχείου", "ace.in.pct": "{pct} %", "ace.in.gbOf": "({done} από {total} GB)", "ace.in.done": "Το ACE-Step εγκαταστάθηκε: το «Φτιάξ' το τώρα» τρέχει εδώ.", "ace.in.f.download": "Μια λήψη απέτυχε ({error}). Ξαναπάτα Εγκατάσταση για να συνεχίσει από εκεί που σταμάτησε.", "ace.in.f.checksum": "Ένα αρχείο που κατέβηκε δεν είναι αυτό που ελέγχθηκε, οπότε δεν εγκαταστάθηκε ({error}).", "ace.in.f.space": "Ο δίσκος γέμισε ({error}).", "ace.in.f.packages": "Τα πακέτα Python δεν εγκαταστάθηκαν (το αρχείο του: ace/install.log στον φάκελο ρυθμίσεων του orOS Bridge).", "ace.in.f.tools": "Δεν μπόρεσε να ξεκινήσει: {error}", "ace.in.f.files": "Το orOS Bridge δεν μπόρεσε να γράψει τον φάκελο του ACE.", "ace.in.f.cancelled": "Ακυρώθηκε. Ό,τι κατέβηκε μένει για την επόμενη φορά.", "ace.in.f.busy": "Μια εγκατάσταση τρέχει ήδη.", "ace.in.f.unsupported": "Το orOS Bridge δεν μπορεί να εγκαταστήσει το ACE-Step σε αυτό το είδος υπολογιστή.", "ace.in.f.other": "Η εγκατάσταση δεν πέτυχε: {error}",
       "cp.done": "Γράφτηκε στο {name}, μέτρα {a}-{b}.", "cp.song": "Ακολουθεί τις συγχορδίες που παίζουν τα άλλα κανάλια.", "cp.key": "Κανένα άλλο κανάλι δεν παίζει συγχορδίες εκεί: ακολουθεί την τονικότητα, {key}.", "cp.c": "Δεν υπάρχει τονικότητα ούτε συγχορδίες εκεί: είναι σε Ντο μείζονα (όρισε την τονικότητα του τραγουδιού με το κουμπί Τονικότητα).", "cp.noBars": "Αυτά τα μέτρα δεν υπάρχουν στο τραγούδι.", "cp.none": "Δεν υπήρχε τίποτα να γραφτεί σε αυτά τα μέτρα.", "cp.load": "Ο συνθέτης δεν φορτώθηκε. Δοκίμασε ξανά.",
       "mc.op.compose": "Σύνθεση μέρους", "mc.op.part": "Γράψιμο μέρους", "mc.a.role": "μέρος", "mc.a.style": "ύφος", "mc.a.density": "πυκνότητα 1-5", "mc.a.register": "περιοχή", "mc.a.seed": "εκδοχή", "mc.a.notes": "νότες (τονικό ύψος:χτύπος:διάρκεια)", "mc.v.bass": "μπάσο", "mc.v.chords": "συγχορδίες", "mc.v.arp": "αρπέζ", "mc.v.melody": "μελωδία", "mc.v.drums": "ντραμς", "mc.v.low": "χαμηλά", "mc.v.mid": "στη μέση", "mc.v.high": "ψηλά",
       "sa.btn": "Φτιάξε εγγενές όργανο…", "sa.what": "Τι θα δειγματοληφθεί", "sa.what.cur": "Ο ήχος που ρυθμίστηκε στο παράθυρό του", "sa.what.all": "Όλα τα presets του plugin", "sa.group": "Presets", "sa.allN": "Όλα ({n})", "sa.noGroup": "Χωρίς ομάδα", "sa.finding": "Ζητώ από το plugin τα presets του…", "sa.none": "Το {name} δεν δείχνει presets σε άλλα προγράμματα. Διάλεξε κάθε ήχο στο παράθυρό του και δειγματολήψέ τον χωριστά.", "sa.oldBridge": "Για όλα τα presets χρειάζεται orOS Bridge 0.13.0 ή νεότερο. Ενημέρωσε το bridge σε αυτόν τον υπολογιστή και δοκίμασε ξανά.", "sa.estAll": "{p} presets, {n} νότες το καθένα: το πολύ {time}, περίπου {size} στον δίσκο σου. Κάθε preset γίνεται δικό του όργανο.", "sa.hours": "περίπου {n} ώρες", "sa.mins": "περίπου {n} λεπτά", "sa.gb": "{n} GB", "sa.mb": "{n} MB", "sa.cont": "Συνέχεια ({k} από {n} έτοιμα)", "sa.presetAt": "Preset {k} από {n}: {name}", "sa.noteAt": "(νότα {k} από {n})", "sa.allDone": "Έγιναν {n} όργανα από το {name}· είναι στα όργανά σου.", "sa.left": "{n} presets δεν έβγαλαν ήχο ή δεν φορτώθηκαν και παραλείφθηκαν.", "sa.paused": "Σταμάτησε: {k} από {n} presets είναι έτοιμα. Η Συνέχεια ξεκινά από το επόμενο, και αφού κλείσεις το Studio.", "sa.title": "Φτιάξε εγγενές όργανο", "sa.hint": "Το orOS Bridge παίζει το {name} νότα νότα, με τον ήχο που ρύθμισες στο παράθυρό του, και το Studio κρατά κάθε νότα ως sample ενός νέου οργάνου στον δίσκο του orOS σου. Μετά παίζει εδώ χωρίς bridge και χωρίς καθυστέρηση. Τα samples είναι δικά σου, για δική σου χρήση σύμφωνα με την άδεια του plugin: το orOS δεν τα μοιράζεται ποτέ.", "sa.name": "Όνομα", "sa.lo": "Χαμηλότερη νότα", "sa.hi": "Ψηλότερη νότα", "sa.step": "Μία νότα κάθε", "sa.step1": "ημιτόνιο", "sa.stepN": "{n} ημιτόνια", "sa.vel": "Επίπεδα έντασης", "sa.hold": "Διάρκεια νότας (δ)", "sa.tail": "Χρόνος σβησίματος (δ)", "sa.est": "{n} νότες, περίπου {min} λεπτά, περίπου {mb} MB στον δίσκο σου.", "sa.stop": "Διακοπή", "sa.go": "Δειγματοληψία", "sa.progress": "Δειγματοληψία νότας {k} από {n}…", "sa.saving": "Αποθήκευση του οργάνου…", "sa.done": "Το {name} είναι έτοιμο ({n} samples) και παίζει σε αυτό το κανάλι· η θέση του plugin είναι κλειστή. Η Αναίρεση φέρνει πίσω το plugin.", "sa.stopped": "Σταμάτησε. Δεν αποθηκεύτηκε τίποτα.", "sa.silent": "Το plugin δεν έβγαλε ήχο. Διάλεξε έναν ήχο στο παράθυρό του (Εφέ › Παράθυρο) και δοκίμασε ξανά.", "sa.fail": "Η δειγματοληψία δεν πέτυχε. Δοκίμασε ξανά.",
@@ -2936,11 +2930,9 @@
     if (!b || !(offline ? brOut && brOut[tr.id] : BL && BL.active(tr.id))) return null;
     return tr.fx.slice(b.k + 1);
   }
-  // only: one track id (a stem), or { id: 1 } for a set of tracks heard together (ACE-1's source)
-  function isOnly(id, only) { return typeof only === "object" ? !!only[id] : id === only; }
   function buildTracks(a, out, nodes, offline, extraFor, only, dry, brOut) {
     var trs = dry ? dryTracks() : tracks(), sr = a.sampleRate, lat = {}, rt = C.routing(trs);
-    var aud = C.audibleIn(only ? trs.map(function (x) { return Object.assign({}, x, { solo: isOnly(x.id, only), mute: isOnly(x.id, only) ? false : x.mute }); }) : trs, rt);
+    var aud = C.audibleIn(only ? trs.map(function (x) { return Object.assign({}, x, { solo: x.id === only, mute: x.id === only ? false : x.mute }); }) : trs, rt);
     trs.forEach(function (tr) { lat[tr.id] = !dry && fzBuf(tr) ? 0 : FX.isReady(a, [tr.fx]) ? FX.chainLatency(tr.fx, sr) : 0; });   // FRZ-1: the frozen sound has its delay cut already
     var pl = C.paths(trs, rt, lat), max = pl.max;
     // D0 folders: a track plays into its folder's input (the folder's
@@ -4822,7 +4814,6 @@
       mixParts: function (r, rate, onPart, progress) { return mixParts(r, rate, onPart, progress); },
       mixLen: function (r, rate) { return C.partPlan(r, rate).reduce(function (n, p) { return n + p.len; }, 0); },
       mixRange: function () { return proj ? C.exportRange(proj, projClips()) : null; },
-      aiId3: function (tags, r) { return proj && r ? aiId3(tags, C.aiInMix(data, proj.id, r.a, r.b)) : tags; },
       mixProblem: function () {
         var clips = projClips(), seq = proj && proj.loop.on && tracks().some(function (tr) { return !!nxOf(tr); });
         if (!proj || !(clips.length || seq)) return "export.empty";
@@ -5159,7 +5150,7 @@
         return renderMix(r, rate, id, dry).then(function (chans) {
           var num = ("000" + (k + 1)).slice(-w);
           out.push({ name: C.fileName(num + " " + trLabel(tr) + (dry ? " (dry)" : ""), "wav"),
-                     blob: new Blob([C.wavBytes(chans, rate, prefs.bits, C.aiInMix(data, proj.id, r.a, r.b, id))], { type: "audio/wav" }), title: title });
+                     blob: new Blob([C.wavBytes(chans, rate, prefs.bits)], { type: "audio/wav" }), title: title });
         });
       });
     }, Promise.resolve()).then(function () { return out; });
@@ -5982,475 +5973,6 @@
     var from = env.notes.indexOf("composedSong") >= 0 ? t("cp.song") : env.notes.indexOf("composedKey") >= 0 && proj.key ? t("cp.key", { key: keyName(proj.key) }) : t("cp.c");
     $("cp-said").textContent = t("cp.done", { name: tr ? tr.name : "", a: a, b: b }) + " " + from;
   }
-  // ---------- STUDIO-DAW D12 paths 2-3, wave ACE-1: sound with AI ----------
-  // ace.js writes an ACE-Step job folder under /internal/Studio/ACE/ (the
-  // job, where its result goes back, and the source audio it listens to,
-  // rendered here at 48 kHz) and reads back the runner's results/, placing
-  // each sound as a new track, one step of Undo. Nothing leaves the device:
-  // a runner on this computer (Claude's ace-step skill now, orOS Bridge's
-  // ACE worker from ACE-2) does the job.
-  var ACE_DIR = "/internal/Studio/ACE";
-  var ace = { src: {}, autoCap: "", br: null, job: 0, again: null, inst: false, rmArm: 0, instMsg: "" };
-  function aceLoad() { return lazyScript("ace.js", "StudioAce"); }
-  function aceBarSec(bar) {
-    var map = tmap(), g = map[0];
-    for (var i = 1; i < map.length && map[i].b0 <= bar - 1 + 1e-9; i++) g = map[i];
-    return g.t + ((bar - 1) - g.b0) * g.sig * C.beatSec(g.bpm);
-  }
-  // again (ACE-3): { tid, ai } = «Another version» of a clip made here: the
-  // dialog opens with its job, the next seed, and the result goes into a
-  // take lane of that track
-  function openAce(again) {
-    if (!ensureProject()) return Promise.resolve(false);
-    if (!fsApi()) { showToast(t("toast.noDisk")); return Promise.resolve(false); }
-    return aceLoad().then(function (A) {
-      if (!proj) return false;
-      cpOpts($("ace-task"), A.TASKS, function (v) { return t("ace.k." + v); });
-      cpOpts($("ace-track"), A.TRACKS, function (v) { return t("ace.tr." + v); });
-      cpOpts($("ace-lang"), A.LANGS, function (v) { return t("ace.lang." + v); });
-      var map = tmap(), ab = [1, 8];
-      if (proj.loop && proj.loop.on && proj.loop.b > proj.loop.a) ab = [C.barBeatAt(map, proj.loop.a).bar, Math.max(C.barBeatAt(map, proj.loop.a).bar, C.barBeatAt(map, proj.loop.b - 1e-3).bar)];
-      $("ace-from").value = ab[0]; $("ace-to").value = ab[1];
-      ace.src = {};
-      ace.again = null;
-      tracks().forEach(function (tr) { if (!tr.mute && tr.bus !== 1) ace.src[tr.id] = 1; });
-      $("ace-cap").value = ""; ace.autoCap = "";
-      $("ace-said").textContent = "";
-      var ai = again && again.ai;
-      if (ai) {
-        ace.again = { tid: again.tid };
-        $("ace-task").value = ai.t;
-        if (ai.k) $("ace-track").value = ai.k;
-        $("ace-from").value = ai.fb; $("ace-to").value = ai.tb;
-        ace.src = {};
-        (ai.src || []).forEach(function (id) { if (C.find(data, "tracks", id)) ace.src[id] = 1; });
-        $("ace-lyr").value = ai.l || ""; $("ace-lang").value = ai.g || "unknown"; $("ace-lm").checked = ai.lm === 1;
-        $("ace-seed").value = again.seed;
-      }
-      aceRenderSrc(); aceTaskUi();
-      if (ai) { $("ace-cap").value = ai.c || ""; ace.autoCap = ""; aceEst(); }
-      $("ace-again").hidden = !ai;
-      if (ai) $("ace-again").textContent = t("ace.againHint", { name: trLabel(C.find(data, "tracks", again.tid) || {}) });
-      aceJobs();
-      var br = aceBridge();
-      showDlg("ace-dlg");
-      return br.then(function () { return true; });
-    }).catch(function () { showToast(t("ace.load")); return false; });
-  }
-  function aceRenderSrc() {
-    var box = $("ace-srcs");
-    box.innerHTML = "";
-    tracks().forEach(function (tr) {
-      if (tr.bus === 1) return;
-      var b = el("button", "chip small", trLabel(tr));
-      b.type = "button";
-      b.setAttribute("aria-pressed", ace.src[tr.id] ? "true" : "false");
-      b.addEventListener("click", function () { if (ace.src[tr.id]) delete ace.src[tr.id]; else ace.src[tr.id] = 1; b.setAttribute("aria-pressed", ace.src[tr.id] ? "true" : "false"); aceEst(); });
-      box.appendChild(b);
-    });
-  }
-  function aceTaskUi() {
-    var A = window.StudioAce, task = $("ace-task").value, stem = task === "lego" || task === "extract";
-    $("ace-track").hidden = $("ace-track-l").hidden = !stem;
-    $("ace-lyr-sec").hidden = task !== "text2music";
-    $("ace-src-sec").hidden = task === "text2music";
-    $("ace-lm-row").hidden = !(task === "text2music" || task === "lego");
-    var cap = A ? A.caption({ track: stem ? $("ace-track").value : "", bpm: proj && proj.bpm, key: proj && proj.key, task: task }) : "";
-    if (!$("ace-cap").value.trim() || $("ace-cap").value === ace.autoCap) { $("ace-cap").value = task === "extract" ? "" : cap; ace.autoCap = $("ace-cap").value; }
-    aceEst();
-  }
-  // the dialog's job(s) → { list: [{ entry, ctx }], a, b, fb, tb } or { err }:
-  // a stem job longer than a minute goes in parts on bar lines (ACE-3)
-  function aceJob() {
-    var A = window.StudioAce;
-    var a = clamp(Math.round(+$("ace-from").value || 1), 1, 2000), b = clamp(Math.round(+$("ace-to").value || a), a, 2000);
-    $("ace-from").value = a; $("ace-to").value = b;
-    var bars = [];
-    for (var k = a; k <= b + 1 && bars.length < 2002; k++) bars.push(aceBarSec(k));
-    var p = A.plan({ task: $("ace-task").value, track: $("ace-track").value, a: aceBarSec(a), b: aceBarSec(b + 1), caption: $("ace-cap").value,
-      lyrics: $("ace-lyr").value, lang: $("ace-lang").value, lm: $("ace-lm").checked, seed: +$("ace-seed").value,
-      bpm: proj.bpm, key: proj.key, ts: proj.sig, after: selTrack || "" }, bars);
-    if (p.err) return p;
-    p.fb = a; p.tb = b;
-    return p;
-  }
-  function aceMax(task) { var A = window.StudioAce; return task === "text2music" ? A.MAX_TEXT_SEC : task === "lego" || task === "extract" || task === "repaint" ? A.MAX_LONG : A.MAX_SEC; }
-  function aceEst() {
-    var A = window.StudioAce, j = A && proj ? aceJob() : null;
-    if (!j) return;
-    if (j.err) { $("ace-est").textContent = t("ace.err." + j.err, { min: A.MIN_SEC, max: aceMax($("ace-task").value) }); return; }
-    var sec = 0, s = 0;
-    j.list.forEach(function (x) { sec += x.entry.duration; s += A.estimate(x.entry); });
-    s -= (j.list.length - 1) * 20;      // the model loads once
-    $("ace-est").textContent = t("ace.est", { sec: Math.round(sec), min: Math.max(1, Math.round(s / 60)) }) + (j.list.length > 1 ? " " + t("ace.parts", { n: j.list.length }) : "");
-  }
-  // the tracks it listens to, still in the song
-  function aceSrcIds() { return Object.keys(ace.src).filter(function (id) { return C.find(data, "tracks", id); }); }
-  function aceOnly(ids) { var o = {}; ids.forEach(function (id) { o[id] = 1; }); return o; }
-  // what a placed sound remembers (source.ai): enough for «Another version»
-  function aceAi(j, x, ids) {
-    var e = x.entry;
-    return { t: e.task_type, k: x.ctx.track || "", c: e.caption, l: e.lyrics || "", g: e.vocal_language, lm: e.thinking ? 1 : 0,
-             s: e.seed, a: x.ctx.at, d: x.ctx.dur, fb: j.fb, tb: j.tb, src: ids.slice(0, 64) };
-  }
-  function aceSave() {
-    var A = window.StudioAce, fs = fsApi();
-    if (!A || !proj || !fs) return;
-    var j = aceJob();
-    if (j.err) { $("ace-said").textContent = t("ace.err." + j.err, { min: A.MIN_SEC, max: aceMax($("ace-task").value) }); return; }
-    var task = j.list[0].entry.task_type, ids = aceSrcIds(), only = aceOnly(ids);
-    if (task !== "text2music" && !ids.length) { $("ace-said").textContent = t("ace.noSrc"); return; }
-    var dir = ACE_DIR + "/" + A.folderName(proj.name), files = A.folderFiles(proj, j.list);
-    var write = function (name, blob) { return Promise.resolve(fs.writeBlob(dir + "/" + name, blob)); };
-    $("ace-save").disabled = true;
-    busy(t("ace.saving"));
-    var src = j.list.reduce(function (p, x) {
-      if (task === "text2music") return p;
-      return p.then(function () { return renderMix({ a: x.ctx.at, b: x.ctx.at + x.ctx.dur }, A.RATE, only, false); }).then(function (chans) {
-        return write(x.entry.src_audio, new Blob([C.wavBytes(chans, A.RATE, 24)], { type: "audio/wav" }));
-      });
-    }, Promise.resolve());
-    src.then(function () { return write("job.json", new Blob([files["job.json"]], { type: "application/json" })); })
-      .then(function () { return write("context.json", new Blob([files["context.json"]], { type: "application/json" })); })
-      .then(function () {
-        $("ace-said").textContent = t("ace.saved", { path: dir.replace(/^\/internal\//, "") });
-        $("ace-seed").value = j.list[0].entry.seed + 1;       // the next job is another version
-        aceJobs(dir.replace(/^.*\//, ""));
-      }, function () { $("ace-said").textContent = t("ace.saveFail"); })
-      .then(function () { busy(null); $("ace-save").disabled = false; });
-  }
-  // ACE-2: orOS Bridge 0.15.0+ with ACE-Step installed runs the job here and
-  // now, with progress and Stop; without it the job folder stays the way.
-  function aceBridge() {
-    var show = function (B, key) {
-      ace.br = B;
-      $("ace-run").hidden = !B;
-      $("ace-save").classList.toggle("primary", !B);
-      $("ace-br").textContent = t(key);
-      if (key === "ace.brOff") $("ace-inst").hidden = true;
-      if (!ace.job) { $("ace-run").disabled = false; $("ace-cancel").hidden = true; }
-    };
-    if (ace.job) return Promise.resolve();
-    show(null, "ace.brOff");
-    return brLib().then(function (B) {
-      return B.connect().then(function (st) {
-        if (st !== "ok" || typeof B.aceStatus !== "function") return show(null, "ace.brOff");
-        return B.aceStatus().then(function (s) {
-          show(s && s.installed ? B : null, s && s.installed ? "ace.brOn" : "ace.brNo");
-          return aceInstUi(B);
-        }, function () { show(null, "ace.brNo"); });
-      });
-    }).catch(function () { show(null, "ace.brOff"); });
-  }
-  // ACE-4, the installer (bridge 0.16.0): what this computer has, Install with
-  // progress and Cancel, Uninstall. Below the recommended hardware it warns
-  // and still allows (Chris 2026-12-07); an older bridge says to update it.
-  var ACE_IN_STEPS = ["uv", "python", "source", "packages", "models", "check"];
-  var ACE_IN_FAILS = ["download", "checksum", "space", "packages", "tools", "files", "cancelled", "busy", "unsupported"];
-  function aceInstFail(code, error) {
-    return ACE_IN_FAILS.indexOf(code) >= 0 ? t("ace.in.f." + code, { error: error || "" }) : t("ace.in.f.other", { error: error || code || "" });
-  }
-  function aceInstShow(go, stop, rm) {
-    $("ace-inst-go").hidden = !go; $("ace-inst-stop").hidden = !stop; $("ace-inst-rm").hidden = !rm;
-    $("ace-inst-rm").textContent = t("ace.in.rm"); ace.rmArm = 0;
-  }
-  function aceInstUi(B) {
-    var box = $("ace-inst");
-    ace.instB = B;
-    if (typeof B.aceCheck !== "function") { box.hidden = true; return Promise.resolve(); }
-    return B.aceCheck().then(function (c) {
-      box.hidden = false;
-      var run = !!(c.install && c.install.state === "running"), warn = $("ace-inst-warn"), n = c.needs || {};
-      warn.innerHTML = "";
-      if (c.installed) $("ace-inst-say").textContent = t("ace.in.have");
-      else if (!c.supported) $("ace-inst-say").textContent = t("ace.in.unsup");
-      else {
-        var gpu = c.gpu ? t("ace.in.gpu", { name: String(c.gpu.name).slice(0, 80), vram: c.gpu.vramGB }) : t("ace.in.nogpu");
-        var sp = ["gpu", "apple", "cpu"].indexOf(c.speed) >= 0 ? c.speed : "cpu";
-        $("ace-inst-say").textContent = t("ace.in.what", { gb: c.downloadGB, disk: n.diskGB }) + " " +
-          t("ace.in.pc", { ram: c.ramGB, gpu: gpu, speed: t("ace.in.sp." + sp) });
-        (c.warnings || []).forEach(function (w) {
-          if (w === "ram" || w === "disk") warn.appendChild(el("li", "", t("ace.in.w." + w, { ram: n.ramGB, vram: n.vramGB, free: c.diskFreeGB, need: n.diskGB })));
-        });
-      }
-      if (ace.inst) { /* its own progress */ }
-      else if (ace.instMsg) { $("ace-inst-prog").textContent = ace.instMsg; ace.instMsg = ""; }
-      else $("ace-inst-prog").textContent = c.install && c.install.state === "failed" ? aceInstFail(c.install.code, c.install.error) : "";
-      aceInstShow(!c.installed && c.supported && !run, run, c.installed && !run);
-      if (run) aceInstGo(B, true);
-    }, function () {
-      box.hidden = false;
-      $("ace-inst-say").textContent = t("ace.in.old");
-      $("ace-inst-warn").innerHTML = ""; $("ace-inst-prog").textContent = "";
-      aceInstShow(false, false, false);
-    });
-  }
-  function aceInstGo(B, follow) {
-    B = B || ace.instB;
-    if (ace.inst || !B) return;
-    ace.inst = true; ace.instB = B;
-    aceInstShow(false, true, false);
-    $("ace-inst-stop").disabled = false;
-    $("ace-inst-prog").textContent = t("ace.in.starting");
-    B.aceInstall(function (ev) {
-      if (ACE_IN_STEPS.indexOf(ev.step) < 0) return;
-      var pct = typeof ev.pct === "number" ? " " + t("ace.in.pct", { pct: Math.floor(ev.pct) }) : "";
-      var gb = pct && ev.total > 1e8 ? " " + t("ace.in.gbOf", { done: (ev.done / 1e9).toFixed(1), total: (ev.total / 1e9).toFixed(1) }) : "";
-      $("ace-inst-prog").textContent = t("ace.in.st." + ev.step) + pct + gb;
-    }, follow).then(function () {
-      ace.inst = false;
-      ace.instMsg = t("ace.in.done");
-      return aceBridge();
-    }, function (e) {
-      ace.inst = false;
-      ace.instMsg = aceInstFail(e && e.code, e && e.message);
-      return aceBridge();
-    });
-  }
-  function aceInstStop() {
-    if (!ace.inst || !ace.instB) return;
-    $("ace-inst-stop").disabled = true;
-    ace.instB.aceInstallCancel();
-  }
-  function aceInstRemove() {
-    var B = ace.instB || ace.br, now = Date.now();
-    if (!B || ace.job || ace.inst) return;
-    if (!ace.rmArm || now - ace.rmArm > 6000) { ace.rmArm = now; $("ace-inst-rm").textContent = t("ace.in.rmSure"); return; }
-    ace.rmArm = 0;
-    $("ace-inst-rm").disabled = true;
-    B.aceUninstall().then(function () { ace.instMsg = t("ace.in.rmDone"); }, function () { ace.instMsg = t("ace.in.rmFail"); })
-      .then(function () { $("ace-inst-rm").disabled = false; return aceBridge(); });
-  }
-  // finished sounds → clips at their places, one step of Undo: a new track
-  // (parts of one long job on the same one, crossfaded over their shared
-  // bar), or with to = { tid } a new take lane of that track (ACE-3).
-  // items: [{ c (ctx), name, chans, seed, ai? }]
-  function acePlace(A, items, to) {
-    var a = audio();
-    if (!a || !items.length) return Promise.reject(new Error("noaudio"));
-    var before = snapshot(), tr = null, ln = 0;
-    if (to) {
-      tr = C.find(data, "tracks", to.tid);
-      if (!tr) return Promise.reject(new Error("gone"));
-      var nums = C.laneNums(C.takesOfTrack(data, tr.id));
-      ln = (nums.length ? nums[nums.length - 1] : 0) + 1;
-      if (ln > C.MAX_TAKES) return Promise.reject(new Error("full"));
-    } else if (tracks().length >= C.MAX_TRACKS) return Promise.reject(new Error("full"));
-    var c0 = items[0].c;
-    return items.reduce(function (p, it, i) {
-      return p.then(function () {
-        if (!it.chans.length || !it.chans[0].length) throw new Error("noaudio");
-        var rate = it.rate || A.RATE, buf = a.createBuffer(it.chans.length, it.chans[0].length, rate);
-        it.chans.forEach(function (x, k) { buf.copyToChannel(x, k); });
-        return takeBlob(it.chans, rate, "gen").then(function (tk) {
-          if (!tr) tr = addTrack(t("ace.trackName", { what: c0.track ? t("ace.tr." + c0.track) : t("ace.k." + c0.task) }));
-          if (!tr) throw new Error("full");
-          return addSource(it.name + "." + tk.ext, tk.ext, tk.blob, buf, A.lic(it.c.task, it.c.track, it.seed, "local")).then(function (src) {
-            var mark = { aig: 1 };                                   // AI-MARK-A: made by AI, also in exports
-            if (it.ai) mark.ai = Object.assign({}, it.ai, { s: it.seed });
-            put("sources", C.normSource(Object.assign({}, src, mark)));
-            var prev = items[i - 1], len = Math.min(buf.duration, it.c.dur + (it.c.xf ? 0 : 2));
-            var clip = { id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, s: src.id, at: it.c.at, off: 0, len: len };
-            if (it.c.xf) clip.fo = it.c.xf;                          // the overlap with the next part
-            if (prev && prev.c.xf) clip.fi = prev.c.xf;
-            if (ln) clip.ln = ln;
-            put("clips", C.normClip(clip));
-          });
-        });
-      });
-    }, Promise.resolve()).then(function () {
-      undoStack.push(before); redoStack = [];
-      changed();
-      return { tr: tr, ln: ln };
-    });
-  }
-  // → { ok, tid, ln, seed, parts } | { why } (Gate's ace step reads it)
-  function aceRunNow() {
-    var A = window.StudioAce, B = ace.br;
-    if (!A || !proj) return Promise.resolve({ why: "error" });
-    if (!B) return Promise.resolve({ why: "nobridge" });
-    if (ace.job) return Promise.resolve({ why: "busy" });
-    var j = aceJob();
-    if (j.err) { $("ace-said").textContent = t("ace.err." + j.err, { min: A.MIN_SEC, max: aceMax($("ace-task").value) }); return Promise.resolve({ why: "len_" + j.err }); }
-    var task = j.list[0].entry.task_type, ids = aceSrcIds(), only = aceOnly(ids);
-    if (task !== "text2music" && !ids.length) { $("ace-said").textContent = t("ace.noSrc"); return Promise.resolve({ why: "nosrc" }); }
-    var pid = proj.id, to = ace.again, done = [], n = j.list.length;
-    ace.job = -1;
-    $("ace-run").disabled = true; $("ace-save").disabled = true; $("ace-cancel").hidden = false;
-    var say = function (i, stage, pct, eta) {
-      $("ace-said").textContent = (n > 1 ? t("ace.part", { i: i + 1, n: n }) + " · " : "") + t("ace.prog", { stage: t("ace.st." + stage), pct: pct }) + eta;
-    };
-    var one = function (x, i) {
-      if (ace.job === -2) { var e = new Error("cancelled"); e.code = "cancelled"; throw e; }
-      ace.job = -1;
-      say(i, "render", 0, "");
-      var src = task === "text2music" ? Promise.resolve([]) : renderMix({ a: x.ctx.at, b: x.ctx.at + x.ctx.dur }, A.RATE, only, false);
-      return src.then(function (chans) {
-        if (ace.job === -2) { var e2 = new Error("cancelled"); e2.code = "cancelled"; throw e2; }
-        return B.aceRun(x.entry, chans, function (ev) {
-          if (ev.event === "aceStart") { ace.job = ev.job; return; }
-          var eta = ev.eta_s > 0 ? " " + t("ace.eta", { min: Math.max(1, Math.round(ev.eta_s / 60)) }) : "";
-          say(i, ["start", "load", "lm", "dit", "decode"].indexOf(ev.stage) >= 0 ? ev.stage : "dit", Math.round(ev.pct) || 0, eta);
-        });
-      }).then(function (r) {
-        var seed = r.meta && r.meta.seed >= 0 ? r.meta.seed : x.entry.seed;
-        done.push({ c: x.ctx, name: x.entry.name, chans: r.chans, seed: seed, ai: aceAi(j, x, ids) });
-      });
-    };
-    return j.list.reduce(function (p, x, i) { return p.then(function () { return one(x, i); }); }, Promise.resolve()).then(function () {
-      if (!proj || proj.id !== pid) { var e = new Error("moved"); e.code = "moved"; throw e; }
-      return acePlace(A, done, to).then(function (r) {
-        $("ace-said").textContent = r.ln ? t("ace.doneTake", { n: r.ln, seed: done[0].seed }) : t("ace.done", { seed: done[0].seed });
-        $("ace-seed").value = j.list[0].entry.seed + 1;       // the next run is another version
-        return { ok: true, tid: r.tr.id, ln: r.ln, seed: done[0].seed, parts: n, at: done[0].c.at, task: task };
-      });
-    }).catch(function (e) {
-      var code = e && e.code, known = ["cancelled", "unapproved", "noace", "nomodel", "stopped", "nostart", "full", "notinstalled", "moved"];
-      if (!code && e && (e.message === "full" || e.message === "gone")) code = e.message === "full" ? "takes" : "moved";
-      $("ace-said").textContent = known.concat(["takes"]).indexOf(code) >= 0 ? t("ace.f." + code) : t("ace.f.other", { error: String(e && e.message || "?").slice(0, 160) });
-      return { why: known.concat(["takes"]).indexOf(code) >= 0 ? code : "other", error: String(e && e.message || "").slice(0, 160) };
-    }).then(function (res) {
-      ace.job = 0;
-      $("ace-run").disabled = false; $("ace-save").disabled = false; $("ace-cancel").hidden = true;
-      return res;
-    });
-  }
-  // ACE-3: «Another version» of a clip made with ACE here (its source keeps
-  // the job): the dialog opens with that job and the next seed; Make it now
-  // puts the result in a new take lane of the clip's track (comp them there).
-  function aceAiOf(c) {
-    var src = c && !C.isMidi(c) && C.find(data, "sources", c.s);
-    return src && src.ai ? src.ai : null;
-  }
-  // { tid, ai, seed } for «Another version» of clip c (the next seed: the
-  // highest of that track's clips made with the same job, + 1), or null
-  function aceAgainOf(c) {
-    var ai = aceAiOf(c);
-    if (!ai) return null;
-    var seed = ai.s;
-    C.takesOfTrack(data, c.t).concat(projClips().filter(function (x) { return x.t === c.t; })).forEach(function (x) {
-      var o = aceAiOf(x);
-      if (o && o.t === ai.t && o.k === ai.k && o.s > seed) seed = o.s;
-    });
-    return { tid: c.t, ai: ai, seed: seed + 1 };
-  }
-  function aceAgain() {
-    var g = aceAgainOf(selClip && C.find(data, "clips", selClip));
-    if (!g) { showToast(t("ace.againNone")); return false; }
-    openAce(g);
-  }
-  // ACE-3 Gate (edit_in_app studio step ace, assist.js): the dialog opens on
-  // the screen with the step's job, runs it through Bridge with its progress
-  // and Stop, and places the sound as Make it now does → aceRunNow's answer
-  function aceGate(st) {
-    if (!proj) return Promise.resolve({ why: "empty" });
-    if (ace.job) return Promise.resolve({ why: "busy" });
-    var again = null;
-    if (st.again) {
-      var c = C.find(data, "clips", st.again);
-      again = c && c.p === proj.id ? aceAgainOf(c) : null;
-      if (!again) return Promise.resolve({ why: "again" });
-    }
-    return openAce(again).then(function (open) {
-      if (!open || !proj) return { why: "error" };
-      var A = window.StudioAce;
-      if (!again) {
-        $("ace-task").value = st.task;
-        if (st.stem) $("ace-track").value = st.stem;
-      }
-      var m = /^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/.exec(st.bars || "");
-      if (m) { $("ace-from").value = +m[1]; $("ace-to").value = +(m[2] || m[1]); }
-      if (st.listen) {
-        ace.src = {};
-        var trs = tracks().filter(function (tr) { return tr.bus !== 1; }), all = tracks();
-        String(st.listen).split(",").forEach(function (q) {
-          q = q.trim().toLowerCase();
-          if (!q) return;
-          var hit = /^\d+$/.test(q) ? all[+q - 1] : all.filter(function (tr) { return tr.id === q || String(tr.name || "").toLowerCase() === q || trLabel(tr).toLowerCase() === q; })[0];
-          if (hit && trs.indexOf(hit) >= 0) ace.src[hit.id] = 1;
-        });
-        aceRenderSrc();
-      }
-      if (!again) aceTaskUi();
-      if (st.caption) { $("ace-cap").value = st.caption; ace.autoCap = ""; }
-      if (st.lyrics != null && st.lyrics !== "") $("ace-lyr").value = st.lyrics;
-      if (st.language && A.LANGS.indexOf(st.language) >= 0) $("ace-lang").value = st.language;
-      if (st.planner) $("ace-lm").checked = st.planner === "on";
-      if (st.seed) $("ace-seed").value = st.seed;
-      aceEst();
-      return aceRunNow();
-    });
-  }
-  function aceStop() {
-    if (ace.job > 0 && ace.br) ace.br.aceCancel(ace.job);
-    else if (ace.job === -1) ace.job = -2;   // still rendering the source: it stops before it is sent
-    $("ace-said").textContent = t("ace.stopping");
-  }
-  // the job folders, newest first (their names end in the time they were made)
-  function aceJobs(pick) {
-    var fs = fsApi(), sel = $("ace-jobs");
-    if (!fs || typeof fs.ls !== "function") return;
-    Promise.resolve().then(function () { return fs.ls(ACE_DIR); }).catch(function () { return []; }).then(function (list) {
-      var dirs = (list || []).filter(function (x) { return x.dir; }).map(function (x) { return x.name; })
-        .sort(function (x, y) { var a = x.slice(-15), b = y.slice(-15); return a < b ? 1 : a > b ? -1 : 0; }).slice(0, 50);
-      sel.innerHTML = "";
-      dirs.forEach(function (n) { var o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o); });
-      if (pick && dirs.indexOf(pick) >= 0) sel.value = pick;
-      $("ace-import").disabled = !dirs.length;
-    });
-  }
-  function aceImport() {
-    var A = window.StudioAce, fs = fsApi(), name = $("ace-jobs").value;
-    if (!A || !fs || !proj || !name) return;
-    var dir = ACE_DIR + "/" + name, readText = function (p) {
-      return Promise.resolve().then(function () { return fs.readBlob(p); }).then(function (b) { return b ? b.text() : null; }, function () { return null; });
-    };
-    var ctx, placed = 0, failed = [];
-    busy(t("ace.placing"));
-    readText(dir + "/context.json").then(function (txt) {
-      ctx = txt ? A.readContext(txt) : null;
-      if (!ctx) throw new Error("ctx");
-      return Promise.all([readText(dir + "/results/report.json"),
-        Promise.resolve().then(function () { return fs.ls(dir + "/results"); }).catch(function () { return []; })]);
-    }).then(function (two) {
-      var list = A.results(ctx, two[0], (two[1] || []).filter(function (x) { return !x.dir; }).map(function (x) { return x.name; }));
-      var groups = [], byGrp = {};
-      list.forEach(function (r) {
-        if (!r.ok) { failed.push(r.name + (r.error && r.error !== "missing" ? " (" + r.error + ")" : "")); return; }
-        var g = ctx.jobs[r.name].grp;
-        if (g && byGrp[g]) { byGrp[g].push(r); return; }
-        var arr = [r];
-        if (g) byGrp[g] = arr;
-        groups.push(arr);
-      });
-      // a long job's parts go on one track only when every part came back
-      groups = groups.filter(function (arr) {
-        var g = ctx.jobs[arr[0].name].grp;
-        if (!g) return true;
-        var all = Object.keys(ctx.jobs).filter(function (k) { return ctx.jobs[k].grp === g; });
-        if (all.length === arr.length) return true;
-        all.forEach(function (k) { if (!arr.some(function (r) { return r.name === k; })) return; failed.push(k); });
-        return false;
-      });
-      return groups.reduce(function (p, arr) {
-        return p.then(function () {
-          var items = [];
-          return arr.reduce(function (q, r) {
-            return q.then(function () {
-              return Promise.resolve(fs.readBlob(dir + "/results/" + r.file)).then(function (b) { return b.arrayBuffer(); }).then(decode).then(function (buf) {
-                var chans = [];
-                for (var k = 0; k < buf.numberOfChannels; k++) chans.push(buf.getChannelData(k));
-                items.push({ c: ctx.jobs[r.name], name: r.name, chans: chans, seed: r.seed, rate: buf.sampleRate });
-              });
-            });
-          }, Promise.resolve()).then(function () { return acePlace(A, items, null); }).then(function () { placed += items.length; },
-            function () { arr.forEach(function (r) { failed.push(r.name); }); });
-        });
-      }, Promise.resolve());
-    }).then(function () {
-      $("ace-said").textContent = (placed ? t("ace.placed", { n: placed }) : t("ace.none")) + (failed.length ? " " + t("ace.left", { list: failed.slice(0, 4).join(", ") }) : "");
-    }, function () { $("ace-said").textContent = t("ace.badJob"); }).then(function () { busy(null); });
-  }
   function tplItem(row, desc, acts) {
     var li = el("li", "row-item tpl-item");
     var box = el("span", "row-open");
@@ -7184,7 +6706,7 @@
   // the export: every live slot rendered over r (null when there are none)
   function blRender(r, rate, only) {
     var trs = tracks(), rt = C.routing(trs);       // only the slots this render hears (as buildTracks)
-    var aud = C.audibleIn(only ? trs.map(function (x) { return Object.assign({}, x, { solo: isOnly(x.id, only), mute: isOnly(x.id, only) ? false : x.mute }); }) : trs, rt);
+    var aud = C.audibleIn(only ? trs.map(function (x) { return Object.assign({}, x, { solo: x.id === only, mute: x.id === only ? false : x.mute }); }) : trs, rt);
     var want = function (tr) { return !!aud[tr.id]; };
     if (!trs.some(function (tr) { return !!C.bridgeSlot(tr.fx) && want(tr); })) return Promise.resolve(null);
     var failed = [], bridged = false;
@@ -7623,8 +7145,7 @@
     var rate = fmt === "opus" ? 48000 : prefs.rate;
     var fail = function (e) { exportWhy = whyOf(e); exportBusy(false); $("export-status").textContent = ""; showToast(t(e && e.message === "noaudio" ? "toast.noAudio" : "toast.exportFail")); give(null); };
     var title = (proj.name || t("proj.untitled")) + (reg && reg.n ? " " + reg.n : "");
-    var ai = C.aiInMix(data, proj.id, r.a, r.b), aiT = C.aiTags(ai);   // AI-MARK-A
-    if (mixLong(r, rate)) { exportLong(dest, r, fmt, rate, title, give, bits, ai); return; }
+    if (mixLong(r, rate)) { exportLong(dest, r, fmt, rate, title, give, bits); return; }
     $("export-status").textContent = t("export.busy");
     exportBusy(true);
     renderMix(r, rate).then(function (chans) { done(chans); }, fail);
@@ -7642,7 +7163,7 @@
       var pct = function (x) { $("export-status").textContent = t("export.encoding", { n: Math.floor(x * 100) }); };
       if (fmt === "mp3") {
         var enc;
-        try { enc = new E.Mp3Encoder(chans, rate, prefs.kbps, aiT ? { title: title, tags: aiId3({ title: title }, ai) } : { title: title }); } catch (e) { broke(); return; }
+        try { enc = new E.Mp3Encoder(chans, rate, prefs.kbps, { title: title }); } catch (e) { broke(); return; }
         var step = function () {                   // a slice at a time, so the page stays responsive
           try {
             if (enc.step(60)) { finish(enc.bytes(), "audio/mpeg", "mp3", "MP3"); return; }
@@ -7654,14 +7175,14 @@
         setTimeout(step, 0);
       } else if (fmt === "opus") {
         pct(0);
-        E.encodeOpus([new Float32Array(chans[0]), new Float32Array(chans[1])], prefs.okbps, { title: title, onProgress: pct, comments: aiT ? aiT.comments : undefined })
+        E.encodeOpus([new Float32Array(chans[0]), new Float32Array(chans[1])], prefs.okbps, { title: title, onProgress: pct })
           .then(function (bytes) { finish(bytes, "audio/ogg", "opus", "Opus"); }, broke);
       } else if (fmt === "flac") {
         // thelakia-3 (Chris 2026-12-07): lossless at about half a WAV's size
         pct(0);
         flacLoad().then(function (FL) {
           var enc;
-          try { enc = new FL.Encoder(chans, rate, bits, { title: title, comments: aiT ? aiT.comments : undefined }); } catch (e) { broke(); return; }
+          try { enc = new FL.Encoder(chans, rate, bits, { title: title }); } catch (e) { broke(); return; }
           var step = function () {
             try { if (enc.step(24)) { finish(enc.bytes(), "audio/flac", "flac", "FLAC"); return; } } catch (e) { broke(); return; }
             pct(enc.progress());
@@ -7669,14 +7190,14 @@
           };
           setTimeout(step, 0);
         }, broke);
-      } else finish(C.wavBytes(chans, rate, bits, ai), "audio/wav", "wav", "WAV");
+      } else finish(C.wavBytes(chans, rate, bits), "audio/wav", "wav", "WAV");
     };
   }
   // Export of a mix over an hour: rendered in parts, each part encoded as it
   // comes (MP3 through the streaming encoder, WAV as its samples after one
   // header), so the whole mix is never in memory at once. Opus stays for
   // mixes up to an hour (the browser's encoder wants the whole buffer).
-  function exportLong(dest, r, fmt, rate, title, give, bits, ai) {
+  function exportLong(dest, r, fmt, rate, title, give, bits) {
     give = give || function () {};
     bits = bits === 16 || bits === 24 ? bits : prefs.bits;
     if (fmt === "opus") { showToast(t("export.opusLong")); give(null); return; }
@@ -7685,9 +7206,8 @@
     var status = function (s) { $("export-status").textContent = s; };
     exportBusy(true);
     status(t("export.busy"));
-    var mark = ai && fmt !== "mp3" ? C.wavAiChunk(ai) : null;           // AI-MARK-A: in the header
-    if (fmt === "mp3") enc = new E.Mp3Encoder(null, rate, prefs.kbps, ai ? { title: title, tags: aiId3({ title: title }, ai), channels: 2, samples: total } : { title: title, channels: 2, samples: total });
-    else wav.push(C.wavHeader(total, 2, rate, bits, mark));
+    if (fmt === "mp3") enc = new E.Mp3Encoder(null, rate, prefs.kbps, { title: title, channels: 2, samples: total });
+    else wav.push(C.wavHeader(total, 2, rate, bits));
     mixParts(r, rate, function (chans, off, i, n) {
       parts = n;
       if (enc) { enc.push(chans); return drainMp3(enc, function (x) { status(t("export.encoding", { n: Math.floor(x * 100) })); }); }
@@ -8547,7 +8067,6 @@
     // create: a file as a new project; rm: files an undone create wrote
     importFile: importPath,
     aiFile: aiFile,          // G-S4: stems / tomidi of an audio file → [{ name, blob }]
-    ace: aceGate,            // ACE-3: Sound with AI through Bridge → { ok, tid, ln, seed, parts } | { why }
     rm: function (paths) {
       var fs = fsApi();
       if (fs && typeof fs.rm === "function") (paths || []).forEach(function (p) { try { Promise.resolve(fs.rm(p)).catch(function () {}); } catch (e) {} });
@@ -10209,28 +9728,18 @@
   function findBook(id) { return C.books(data).filter(function (b) { return b.id === id; })[0] || null; }
   function putBook(b) { var x = C.normBook(Object.assign({}, b)); if (x) { put("books", x); save(); } }
   // a take as FLAC for a book, else WAV as always
-  // AI-MARK-A: ID3 tags with the AI mark added (core.js aiTags), or tg as it was
-  function aiId3(tg, ai) {
-    var m = C.aiTags(ai);
-    if (!m) return tg;
-    var o = Object.assign({}, tg || {});
-    o.txxx = (Array.isArray(o.txxx) ? o.txxx : []).concat(m.id3.txxx);
-    if (!o.comment) o.comment = m.id3.comment;
-    return o;
-  }
-  // ai ("gen"): a sound an AI made, kept marked (AI-MARK-A)
-  function takeBlob(chans, rate, ai) {
-    var wav = function () { return { blob: new Blob([C.wavBytes(chans, rate, 24, ai)], { type: "audio/wav" }), ext: "wav" }; };
+  function takeBlob(chans, rate) {
+    var wav = function () { return { blob: new Blob([C.wavBytes(chans, rate, 24)], { type: "audio/wav" }), ext: "wav" }; };
     if (!proj || !proj.bk) return Promise.resolve(wav());
     // a take is never lost: if flac.js cannot load (offline before it was cached), it is kept as WAV
     return flacLoad().then(function (FL) {
-      return flacBlob(FL, chans, rate, function (x) { busy(t("bk.flac", { n: Math.floor(x * 100) })); }, ai).then(function (blob) { return { blob: blob, ext: "flac" }; });
+      return flacBlob(FL, chans, rate, function (x) { busy(t("bk.flac", { n: Math.floor(x * 100) })); }).then(function (blob) { return { blob: blob, ext: "flac" }; });
     }, wav);
   }
-  function flacBlob(FL, chans, rate, pct, ai) {
+  function flacBlob(FL, chans, rate, pct) {
     return new Promise(function (res, rej) {
-      var enc, m = C.aiTags(ai);
-      try { enc = new FL.Encoder(chans, rate, 24, m ? { comments: m.comments } : undefined); } catch (e) { rej(e); return; }
+      var enc;
+      try { enc = new FL.Encoder(chans, rate, 24); } catch (e) { rej(e); return; }
       var step = function () {
         try { if (enc.step(24)) { res(new Blob([enc.bytes()], { type: "audio/flac" })); return; } } catch (e) { rej(e); return; }
         if (pct) pct(enc.progress());
@@ -10758,7 +10267,7 @@
         var name = C.fileName(pad(i + 1) + " " + (x.p.name || t("proj.untitled")), "mp3");
         return mixPart(BOOK_RATE).then(function (chans) {
           if (!chans) { lines.push(t("bk.emptyPart", { name: x.p.name })); return null; }
-          return encodeMp3(monoOf(chans), kbps, aiId3(tagsFor(x.p.name || name, (i + 1) + "/" + n), proj ? C.aiInMix(data, proj.id, 0, Infinity) : null)).then(function (bytes) {
+          return encodeMp3(monoOf(chans), kbps, tagsFor(x.p.name || name, (i + 1) + "/" + n)).then(function (bytes) {
             return put2(name, bytes, "audio/mpeg").then(function () { return decode(bytes.slice().buffer); });
           }).then(function (buf) {
             total += buf.duration;
@@ -10774,7 +10283,7 @@
         var clips = projClips();
         if (clips.some(function (c) { return !C.isMidi(c) && C.clipEnd(c) > s.a && c.at < s.b && !buffers[c.s]; })) return null;
         return renderMix({ a: s.a, b: s.b }, BOOK_RATE).then(function (chans) {
-          return encodeMp3(monoOf(chans), kbps, aiId3(tagsFor(meta.title + " (sample)", ""), C.aiInMix(data, s.p, s.a, s.b)));
+          return encodeMp3(monoOf(chans), kbps, tagsFor(meta.title + " (sample)", ""));
         }).then(function (bytes) { lines.push("retail-sample.mp3  " + C.fmtTime(s.b - s.a).replace(/\.\d+$/, "")); return put2("retail-sample.mp3", bytes, "audio/mpeg"); });
       });
     }).then(function () {
@@ -11177,7 +10686,6 @@
       { id: "renderQueue", g: "vw", k: [], run: function () { openRq(); } },
       { id: "views", g: "vw", k: [], run: function () { openViews(); } },
       { id: "spectral", g: "cl", k: [], when: sel, run: function () { return openSpectral(); } },
-      { id: "aceAgain", g: "cl", k: [], when: sel, run: function () { return aceAgain(); } },
       { id: "view1", g: "vw", k: [], run: function () { return viewLoad(0); } },
       { id: "view2", g: "vw", k: [], run: function () { return viewLoad(1); } },
       { id: "view3", g: "vw", k: [], run: function () { return viewLoad(2); } },
@@ -11476,7 +10984,7 @@
   }
 
   // -- the clip menu (right-click, long press, Shift+F10) --
-  var CX_ITEMS = ["props", "cmute", "clock", "reverse", "normalize", "pitchUp", "pitchDown", "rateUp", "rateDown", "rateReset", "smAdd", "smClear", "envVol", "envPitch", "envClear", "spectral", "aceAgain",
+  var CX_ITEMS = ["props", "cmute", "clock", "reverse", "normalize", "pitchUp", "pitchDown", "rateUp", "rateDown", "rateReset", "smAdd", "smClear", "envVol", "envPitch", "envClear", "spectral",
                   "split", "dup", "copy", "cut", "paste", "glue", "group", "ungroup", "roll", "del"];
   function clipMenu(x, y) {
     var c = selClip && C.find(data, "clips", selClip);
@@ -11488,7 +10996,6 @@
       if (midi && (id === "reverse" || id === "normalize" || /^(rate|sm)/.test(id))) return;
       if (id === "smClear" && !selClips().some(function (x) { return x && x.sm; })) return;
       if (midi && (/^env/.test(id) || id === "spectral")) return;
-      if (id === "aceAgain" && !aceAiOf(c)) return;
       if (id === "envClear" && !(prefs.tenv && selClips().some(function (x) { return x && x[envKey()]; }))) return;
       if (!midi && id === "roll") return;
       if (id === "glue" && n < 2) return;
@@ -12153,7 +11660,7 @@
                  ["loop-btn", "loop", "btn.loop"], ["zoom-in", "zin", "btn.zoomIn"], ["zoom-out", "zout", "btn.zoomOut"],
                  ["clip-close", "close", "btn.close"], ["proj-close", "close", "btn.close"], ["track-close", "close", "btn.close"],
                  ["export-close", "close", "btn.close"], ["more-close", "close", "btn.close"], ["fx-close", "close", "btn.close"], ["loud-close", "close", "btn.close"], ["book-close", "close", "btn.close"],
-                 ["add-close", "close", "btn.close"], ["mc-close", "close", "btn.close"], ["act-close", "close", "btn.close"], ["cp-close", "close", "btn.close"], ["ace-close", "close", "btn.close"], ["as-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
+                 ["add-close", "close", "btn.close"], ["mc-close", "close", "btn.close"], ["act-close", "close", "btn.close"], ["cp-close", "close", "btn.close"], ["as-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
                  ["tune-close", "close", "btn.close"]];
     icons.forEach(function (x) { $(x[0]).innerHTML = ICON[x[1]]; setLabel($(x[0]), t(x[2])); });
     var sig = $("sig-in");
@@ -12404,19 +11911,6 @@
     $("cp-dens").addEventListener("input", function () { $("cp-dens-out").textContent = $("cp-dens").value; });
     $("cp-go").addEventListener("click", function () { cpRun(false); });
     $("cp-again").addEventListener("click", function () { cpRun(true); });
-    // ACE-1: sound with AI
-    $("add-ace").addEventListener("click", function () { hideDlg("add-dlg"); openAce(); });
-    $("ace-close").addEventListener("click", function () { hideDlg("ace-dlg"); });
-    $("ace-task").addEventListener("change", aceTaskUi);
-    $("ace-track").addEventListener("change", aceTaskUi);
-    ["ace-from", "ace-to", "ace-lm", "ace-lyr"].forEach(function (id) { $(id).addEventListener("input", aceEst); $(id).addEventListener("change", aceEst); });
-    $("ace-save").addEventListener("click", aceSave);
-    $("ace-import").addEventListener("click", aceImport);
-    $("ace-run").addEventListener("click", aceRunNow);
-    $("ace-cancel").addEventListener("click", aceStop);
-    $("ace-inst-go").addEventListener("click", function () { aceInstGo(null, false); });
-    $("ace-inst-stop").addEventListener("click", aceInstStop);
-    $("ace-inst-rm").addEventListener("click", aceInstRemove);
     Roll.wire();
     $("track-auto").addEventListener("click", function () { var id = dlgTrack; hideDlg("track-dlg"); prefs.auto[id] = true; savePrefs(); renderRows(); });
     $("export-close").addEventListener("click", function () { hideDlg("export-dlg"); });

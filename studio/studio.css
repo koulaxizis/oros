@@ -1278,8 +1278,3 @@ dialog .tm-item .ar-row select.ar-move { width: auto; flex: 1 1 140px; min-width
 .fz-tag { margin-left: 4px; font-size: .85em; opacity: .85; }
 .fz-tag.stale { opacity: .45; }
 #rt-btn.warn { border-color: #f6d32d; }
-/* STUDIO-DAW ACE-1: sound with AI (ace.js) */
-#ace-dlg textarea { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; }
-.ace-src { border: 1px solid var(--line, rgba(127,127,127,.3)); border-radius: 8px; margin: 8px 0; padding: 4px 8px 8px; min-width: 0; }
-.ace-src legend { padding: 0 4px; font-size: .9em; }
-.ace-src .chips { flex-wrap: wrap; }

@@ -80,9 +80,6 @@
   // kind: "doc" (the command edits a project) | "new" (create: a new
   // project from a file, Studio's own .orosstudio import; Gate's
   // studio_import is this command)
-  var ACE_TASKS = ["lego", "extract", "text2music", "repaint"];
-  var ACE_STEMS = ["vocals", "backing_vocals", "drums", "bass", "guitar", "keyboard", "percussion", "strings", "synth", "fx", "brass", "woodwinds"];
-  var ACE_LANGS = ["el", "en", "de", "unknown"];
   var CATALOG = {
     clip: { kind: "doc", args: sel(CSEL, { gain: n(S.GAIN_MIN, S.GAIN_MAX), fi: n(0, 60), fo: n(0, 60), time: n(0, S.MAX_SEC), bar: i(1, 2000), secs: n(S.MIN_LEN, S.MAX_SEC),
       // G-S3: audio clips' playrate, pitch, loop, reverse; pan and fade shapes for every clip
@@ -141,13 +138,7 @@
     // LD-MATCH: the master's NULL Maximizer set so the mix reaches a
     // loudness target, mixed and measured on the device (assist.js)
     match: { kind: "job", args: { target: { t: "enum", v: ["spotify", "apple", "youtube", "podcast", "ebu", "custom"], req: 1 },
-      lufs: n(S.LT_I[0], S.LT_I[1]), tp: n(S.LT_TP[0], S.LT_TP[1]) } },
-    // ACE-3: Sound with AI (ACE-Step 1.5) on this computer through orOS
-    // Bridge, on the owner's screen with progress and Stop (assist.js →
-    // studio.js aceGate); the names are studio/ace.js's TASKS/TRACKS/LANGS
-    ace: { kind: "job", args: { task: { t: "enum", v: ACE_TASKS, req: 1 }, stem: oneOf([""].concat(ACE_STEMS)), bars: { t: "str", max: 20 },
-      listen: { t: "str", max: 400 }, caption: { t: "str", max: 400 }, lyrics: { t: "str", max: 4000 }, language: oneOf([""].concat(ACE_LANGS)),
-      planner: ONOFF, seed: i(1, 2147483647), again: { t: "str", max: 40 } } }
+      lufs: n(S.LT_I[0], S.LT_I[1]), tp: n(S.LT_TP[0], S.LT_TP[1]) } }
   };
   var ORDER = Object.keys(CATALOG);
   var MAX_STEPS = 40;
@@ -173,7 +164,6 @@
     "export (D10): stems on (every track and folder as its own file, all the same length, through its folders and the master, so they add up to the mix; sends go to their own stems) or tracks (only those tracks, each its own file), dry on (without effects: only the instruments play the MIDI), region (a region's name or number from the outline: only that stretch); without stems and tracks one file of the mix",
     "measure: measure the project's mix on the device (the same range as export) and save the numbers as \"<project> measure.json\" into `out` (read it with files_read): integrated, short-term and momentary loudness (LUFS), loudness range (LU), true and sample peak, RMS, crest, noise floor, DC, head and tail silence, 1/3-octave band levels (dBFS, 20 Hz-20 kHz), stereo correlation and width; each on also measures every track alone through the master; the answer's notes carry the mix's main numbers; changes nothing",
     "match: (LD-MATCH) bring the open project's mix to a loudness target with the NULL Maximizer at the end of the master, on the device: target spotify (-14 LUFS) | apple (-16) | youtube (-14) | podcast (-16) | ebu (-23), all with a -1 dBTP true peak, or custom with lufs (-24 to -6) and tp (the true peak limit, -3 to -0.1); the last Maximizer that is on is used (one is added at the end of the master when there is none); its Ceiling goes to the true peak with True Peak on, then its Input Gain moves (-12 to +12 dB) and the mix is measured again, up to 6 passes, until it is within 0.1 LU; Learn is left as it was; the answer's notes give the loudness, the true peak and the Input Gain; only as the one command of its list, for one project; one undo step",
-    "ace: (ACE-3) Sound with AI: ACE-Step 1.5 makes audio on the owner's computer through orOS Bridge (0.15 or newer, with ACE-Step installed for it; nothing leaves the computer). task lego (a new part that fits the song; stem = the instrument: vocals|backing_vocals|drums|bass|guitar|keyboard|percussion|strings|synth|fx|brass|woodwinds; it listens to listen), extract (takes stem out of the mix of listen), text2music (a new song from caption, lyrics with [verse]/[chorus] tags or none for instrumental, language el|en|de|unknown) or repaint (a new take of those bars of listen); bars \"5-12\" (default the loop when it is on, else 1-8; 10 s to 60 s per job, a part, stem or repaint up to 5 minutes goes in parts on bar lines crossfaded over one bar, text2music up to 4 minutes); listen = the tracks it hears (names, numbers or ids, comma separated; default every unmuted track); caption (English; default from the song's key and tempo); planner on|off (ACE's LM, needed for sung lyrics, about a minute more); seed (another number = another version); again = the id of a clip made with Sound with AI: another version of it with the next seed, into a new take lane of its track (its own settings unless given). The sound goes on a new track (with its credit in Sound info) as one undo step; on a CPU it takes minutes (about 11 times the length for a new part, 3 times for a song). The answer's notes say where it went. Only as the one command of its list, for one project; read_in_app's clips show ai (task, stem, seed) for sounds made this way",
     "clip (more): rate (playrate " + S.MIN_RATE + "-" + S.MAX_RATE + ", audio), keeppitch on|off (with rate), semis (pitch shift -24 to 24, audio), loop on|off (the file repeats to fill the clip), reverse on|off (audio), pan (-100 to 100), fis / fos (fade shapes " + S.FADE_SHAPES.join("|") + ")",
     "clip (D9): formants on|off (with semis, keeps a voice natural), follow on|off (an audio clip keeps its bars and beats when the tempo changes; it turns keeppitch on)",
     "clip (R8): spectral \"from:to:lowHz:highHz:dB, …\" (seconds of the clip's file, 20-24000 Hz, -60..12 dB, at most 32) turns a rectangle of time and frequency down or up, or off; audio clips only",
@@ -276,9 +266,6 @@
     if (st.op === "part" && !partNotes(st.notes)) return { err: "part: notes must be like \"C3:0:1, E3:1:1, G3:2:2:90\" (pitch:beat:length[:velocity], at most 2000)" };
     if ((st.op === "compose" || st.op === "part") && given(st.tracks) && String(st.tracks).indexOf(",") >= 0) return { err: st.op + ": tracks names one track" };
     if (st.op === "part" && st.inst && given(st.tracks)) return { err: "part: inst is for a new track" };
-    if (st.op === "ace" && (st.task === "lego" || st.task === "extract") && !given(st.stem) && !given(st.again)) return { err: "ace: " + st.task + " needs stem (the instrument)" };
-    if (st.op === "ace" && given(st.bars) && !BARS_RX.test(st.bars)) return { err: "ace: bars must be like \"5-12\"" };
-    if (st.op === "ace" && given(st.again) && !/^c[a-z0-9]{6,20}$/.test(st.again)) return { err: "ace: again must be a clip id from read_in_app" };
     if (st.op === "project" && !given(st.bpm) && !given(st.sig) && !given(st.vol) && !st.loop && !given(st.bars) && !given(st.key)) return { err: "project: give bpm, sig, vol, loop, bars or key" };
     return { step: st };
   }
@@ -296,7 +283,6 @@
     if (steps.length > 1 && steps.some(function (st) { return st.op === "create"; })) return { ok: false, err: "create is the only command of its list (change the new project with a second edit_in_app)" };
     if (steps.length > 1 && steps.some(function (st) { return NEW_OPS[st.op]; })) return { ok: false, err: "stems and tomidi are the only command of their list" };
     if (steps.length > 1 && steps.some(function (st) { return st.op === "match"; })) return { ok: false, err: "match is the only command of its list" };
-    if (steps.length > 1 && steps.some(function (st) { return st.op === "ace"; })) return { ok: false, err: "ace is the only command of its list" };
     if (steps[0].op === "match" && steps[0].target === "custom" && (steps[0].lufs == null || steps[0].tp == null)) return { ok: false, err: "command 1 target custom needs lufs and tp" };
     return { ok: true, steps: steps };
   }
@@ -900,15 +886,6 @@
     if (steps.length && steps[0].op === "create") { out.made = 1; return out; }
     // G-S4: files only, made on the device
     if (steps.length && (steps[0].op === "stems" || steps[0].op === "tomidi")) { out.files = steps[0].op === "stems" ? steps[0].pieces || 4 : 2; return out; }
-    // ACE-3: a new track (or take lane), made on the device
-    if (steps.length && steps[0].op === "ace") {
-      ids.slice(0, 1).forEach(function (id) {
-        if (!recs[id]) return;
-        out.n = 1; out.d = 1; out.per.push({ id: id, name: proj(work(recs[id], id)).name, n: 1 });
-      });
-      out.notes.push("ace " + steps[0].task + (steps[0].stem ? " " + steps[0].stem : ""));
-      return out;
-    }
     // LD-MATCH: the open project's Maximizer, set on the device
     if (steps.length && steps[0].op === "match") {
       var g = matchGoal(steps[0]);
@@ -1019,8 +996,6 @@
       if (c.lp) e.loop = true;
       if (c.rv) e.reverse = true;
       if (c.mu) e.muted = true;                       // R1
-      var aiSrc = !S.isMidi(c) && S.find(dat, "sources", c.s);   // ACE-3: made with Sound with AI
-      if (aiSrc && aiSrc.ai) e.ai = { task: aiSrc.ai.t, stem: aiSrc.ai.k || undefined, seed: aiSrc.ai.s };
       if (c.lk) e.locked = true;
       // R4, R5: stretch markers and take envelopes, as seconds from the clip's start
       var envOut = function (env) { return env.map(function (m) { return [Math.round((m[0] - c.off) / S.clipRate(c) * 1000) / 1000, m[1]].join(":"); }).join(", "); };
@@ -1075,7 +1050,7 @@
     return out;
   }
   var api = {
-    CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS, INSTS: INSTS, ACE_TASKS: ACE_TASKS, ACE_STEMS: ACE_STEMS, ACE_LANGS: ACE_LANGS,
+    CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS, INSTS: INSTS,
     FROM_RX: FROM_RX, AUDIO_RX: AUDIO_RX, NEW_OPS: NEW_OPS, matchGoal: matchGoal, check: check, work: work, apply: apply, snapshot: snapshot, restore: restore,
     view: view, targets: targets, preview: preview, outline: outline, exportPlan: exportPlan
   };
