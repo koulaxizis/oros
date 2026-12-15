@@ -3360,8 +3360,12 @@
     var lat = buildTracks(a, masterGain, trackNodes, false);
     lat += routeMaster(a, masterGain, analyser, false, trackNodes);
     fxLat = lat / a.sampleRate;
-    FX.prune(tracks().map(function (tr) { return tr.id; }).concat(["master"])
-      .concat(projClips().filter(function (c) { return c.fx && c.fx.length; }).map(function (c) { return "k" + c.id; })));
+    // PERF-V (Chris's PC test 2026-12-14): a frozen track's chains (its own
+    // and its clips' take effects) go too, or they kept running unheard
+    var fzIds = {};
+    tracks().forEach(function (tr) { if (fzBuf(tr)) fzIds[tr.id] = 1; });
+    FX.prune(tracks().filter(function (tr) { return !fzIds[tr.id]; }).map(function (tr) { return tr.id; }).concat(["master"])
+      .concat(projClips().filter(function (c) { return c.fx && c.fx.length && !fzIds[c.t]; }).map(function (c) { return "k" + c.id; })));
     var loop = !opts.noLoop && proj.loop.on && fromSec < proj.loop.b ? proj.loop : null;
     var end = loop ? loop.b : Math.max(songLen(), opts.open ? C.MAX_SEC : 0);
     if (!loop && fromSec >= end) { if (opts.open) end = C.MAX_SEC; else fromSec = 0; }

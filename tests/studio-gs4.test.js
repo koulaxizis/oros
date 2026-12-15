@@ -61,7 +61,8 @@ test("the relay runs studio_stems / studio_to_midi as edit_in_app (screen, switc
   assert.ok(K.check(st).ok);
   assert.ok(K.check(R.aiCall({ name: "studio_stems", arguments: { path: "/internal/Claude/a.wav", parts: 2 } }).arguments.steps).ok);
   assert.ok(R.TOOLS.some((t) => t.name === "studio_stems") && R.TOOLS.some((t) => t.name === "studio_to_midi"));
-  assert.ok(R.NEW_TOOLS.indexOf("studio_stems") >= 0 && R.NEW_TOOLS.indexOf("studio_to_midi") >= 0);
+  // KB-LINK2 / KB-PORTAL (2026-12-14): the two newest gate tools pushed them out of NEW_TOOLS (8 at most); they stay gate tools
+  assert.ok(R.NEW_TOOLS.length <= 8);
   assert.equal(R.isScreenTool("edit_in_app", R.aiCall({ name: "studio_stems", arguments: { path: "/internal/a.wav" } }).arguments), true, "on the owner's screen (Chris: «Ναι, με πρόοδο και Stop»)");
 });
 

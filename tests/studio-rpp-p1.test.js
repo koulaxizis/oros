@@ -163,6 +163,20 @@ test("P1: lanes of new effects and new lanes of linked effects become PARMENV", 
   assert.deepEqual(back.tracks.find((x) => x.name === "Drums").auto[0].p, [[1, -10], [2, -20]]);
 });
 
+test("C30: JSFX lanes are named after the plugin's desc: line, as REAPER 7.86 names them", () => {
+  const t = RPP({ js: true }), o = open(t), c = clone(o.cur), dr = c.tracks.find((x) => x.name === "Drums"), keys = c.tracks.find((x) => x.name === "Keys");
+  const nf = slot("dj_filter", {});
+  keys.fx = [nf];
+  keys.auto = [{ k: C.fxLaneKey(nf.u, 1), p: [[0, 0], [4, -60]] }];
+  dr.auto = [{ k: C.fxLaneKey(dr.fx[0].u, 1), p: [[1, -10], [2, -20]] }];
+  const r = R.patch(t, c, o.link, O);
+  assert.deepEqual(r.report, []);
+  assert.match(r.text, /<PARMENV 0 -100 100 0 "Filter \/ NULL DJ Filter"\r\n/);
+  assert.match(r.text, /<PARMENV 0 -40 0 -20 "Threshold \/ NULL Glue Comp"\r\n/);
+  const back = open(r.text).p;
+  assert.deepEqual(back.tracks.find((x) => x.name === "Keys").auto[0].p, [[0, 0], [4, -60]]);
+});
+
 test("P1: a project whose NULL effects are JSFX gets JSFX; a new track and the master get a chain", () => {
   const t = RPP({ js: true }), o = open(t), c = clone(o.cur);
   const nt = { id: C.newId("t", Math.random), m: 1, p: c.project.id, name: "Bus", color: c.tracks[0].color, vol: 0, pan: 0, mute: false, solo: false, ord: 9, fx: [slot("saturation", { "1": 3 })] };

@@ -245,14 +245,16 @@
     function picked() { return W.shopFilter(cache.products.products, cache.filt); }
     function makePlan(setQty) {
       return W.productPlan(api.core, api.data(), picked(), cache.products.vars,
-        { acct: cache.acct, now: Date.now(), today: api.todayYmd(), setQty: setQty, vat: api.data().settings.vat });
+        { acct: cache.acct, now: Date.now(), readAt: cache.products.at, today: api.todayYmd(), setQty: setQty, vat: api.data().settings.vat });
     }
     function drawProducts(pane) {
       var status = el("p", "hint");
       status.setAttribute("aria-live", "polite");
       var getBtn = button(t("get"), cache.products ? "" : "primary", function () {
         getBtn.disabled = true;
+        var readAt = Date.now();   // ST-SYNC: orders paid before this are in the shop's quantities
         readAll(status).then(function (r) {
+          r.at = readAt;
           cache.products = r;
           draw();
         }, function (e) {
@@ -353,6 +355,7 @@
       if (target === have) return;
       api.applyPlan({ items: [], cats: [], sups: [], units: [], links: [], stats: {},
         move: { id: api.newId(), m: Date.now(), d: api.todayYmd(), t: "count", ref: t("countRef"), sup: "", note: "",
+                src: W.shopCountSrc(cache.acct, cache.products && cache.products.at || Date.now()),
                 lines: [{ i: r.item.id, q: target - have, n: target }] } });
       api.toast(t("took"));
       draw();
@@ -472,7 +475,7 @@
   function autoId(acct, orderId) { return ("wo" + fnv(String(acct)) + "x" + Number(orderId).toString(36)).slice(0, 40); }
   // pure: the movements for these orders → { moves, skipped }
   function autoMoves(S, data, acct, orders, today, code) {
-    var moves = [], skipped = 0;
+    var moves = [], skipped = 0, counted = W.shopCountTimes(data, acct);
     (orders || []).forEach(function (o) {
       if (!o || !(o.id > 0) || (o.st !== "processing" && o.st !== "completed")) return;
       var src = "woo:" + acct + "-" + o.id;
@@ -481,6 +484,9 @@
       if ((data.tombs && data.tombs[id]) || (data.moves || []).some(function (x) { return x.id === id; })) return;
       var out = W.outRequest(o, acct, code);
       var r = S.outRequest(data, out.req, today);
+      // ST-SYNC: a product whose shop quantity was taken after this
+      // order was paid already has the order inside that count
+      if (r && o.paid > 0) r.lines = r.lines.filter(function (l) { return !(counted[l.i] >= o.paid); });
       if (!r || !r.lines.length) { skipped++; return; }
       var mv = S.normMove({ id: id, m: 1, d: r.d, t: "out", ref: r.ref, src: r.src,
         lines: r.lines.map(function (l) { var x = { i: l.i, q: -Math.abs(l.q) }; if (l.p !== undefined) x.p = l.p; return x; }) });
@@ -535,5 +541,76 @@
     });
   }
 
-  window.OrosStockShop = { available: available, open: open, auto: auto, autoMoves: autoMoves, autoId: autoId };
+  // ---------- ST-SYNC (GL-SYNC2 W2, stock1 item 1, 2026-12-14) ----------
+  // After the paid orders (auto above), the quantities of the products
+  // Stock holds from each shop are read and the shop's taken where they
+  // differ (links/woo.js syncPlan: one count movement, src wooq; the site
+  // always wins, Chris 14/12). Runs in the shell's
+  // hidden Stock frame (?stockbg=1, shell.js 10t), at most once an hour
+  // per device. Nothing is written to the shop.
+  //   oros-stock-sync  { <account>: { t: ms, took } } (device-local)
+  var SYNC_KEY = "oros-stock-sync", SYNC_EVERY = 3600000;
+  function syncState() {
+    try { var v = JSON.parse(localStorage.getItem(SYNC_KEY) || "{}"); return v && typeof v === "object" ? v : {}; }
+    catch (e) { return {}; }
+  }
+  // api: data, addMoves, todayYmd, core → Promise<{ took, err }>
+  function sync(api, force) {
+    var Lk = links();
+    if (!Lk || !W || !L || typeof api.addMoves !== "function") return Promise.resolve({ took: 0, err: "" });
+    var st = syncState(), now = Date.now(), chain = Promise.resolve(), took = 0, err = "";
+    (Lk.list("woo") || []).forEach(function (a) {
+      if (!a || !a.id || a.d === 1) return;
+      var s = st[a.id] && typeof st[a.id] === "object" ? st[a.id] : {};
+      if (!force && now - (+s.t || 0) < SYNC_EVERY && (+s.t || 0) <= now) return;
+      if (!(api.data().items || []).length) return;
+      chain = chain.then(function () {
+        return Lk.hasKeys(a.id).then(function (ok) {
+          if (!ok) return;
+          var readAt = Date.now(), products = [], vars = {};
+          function call(reqs) {
+            return Lk.call(a.id, reqs).then(function (res) {
+              res.forEach(function (x) { var c = Lk.statusCode(x); if (c) throw { code: c }; });
+              return res.map(function (x) { return x.data; });
+            });
+          }
+          function pages(page) {
+            var reqs = [];
+            for (var i = 0; i < 3; i++) reqs.push({ m: "GET", path: "/products?per_page=100&page=" + (page + i) + "&orderby=id&order=asc" });
+            return call(reqs).then(function (got) {
+              var done = false;
+              got.forEach(function (x) { if (done) return; var l = Array.isArray(x) ? x : []; products = products.concat(l); if (l.length < 100) done = true; });
+              if (!done && products.length < 5000) return pages(page + 3);
+            });
+          }
+          return pages(1).then(function () {
+            var ids = products.filter(function (p) { return p && p.type === "variable" && typeof p.id === "number"; }).map(function (p) { return p.id; }).slice(0, 200);
+            function batch() {
+              if (!ids.length) return Promise.resolve();
+              var part = ids.splice(0, 5);
+              return call(part.map(function (id) { return { m: "GET", path: "/products/" + id + "/variations?per_page=100" }; })).then(function (res) {
+                part.forEach(function (id, i) { vars[id] = Array.isArray(res[i]) ? res[i] : []; });
+                return batch();
+              });
+            }
+            return batch();
+          }).then(function () {
+            var plan = W.syncPlan(api.core, api.data(), a.id, products, vars, { now: Date.now(), readAt: readAt, today: api.todayYmd() });
+            // another device wrote this hour's movement already: the next hour corrects any remainder
+            if (plan.move && !(api.data().moves || []).some(function (x) { return x.id === plan.move.id; })) {
+              var mv = api.core.normMove(plan.move);
+              if (mv) { api.addMoves([mv]); took += plan.took; }
+            }
+            st[a.id] = { t: now, took: plan.took };
+            try { localStorage.setItem(SYNC_KEY, JSON.stringify(st)); } catch (e) { /* next time */ }
+          });
+        }).catch(function (e) {
+          if (!err) err = e && e.code ? String(e.code).slice(0, 24) : "other";
+        });
+      });
+    });
+    return chain.then(function () { return { took: took, err: err }; });
+  }
+
+  window.OrosStockShop = { available: available, open: open, auto: auto, autoMoves: autoMoves, autoId: autoId, sync: sync };
 })();
