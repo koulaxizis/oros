@@ -340,6 +340,9 @@
   }
   // is the entry due for a new read?
   function stale(e, now) { return !e || now - e.m >= PULL_MS; }
+  // SHOP-BG: a last read older than a day (the app says so)
+  var OLD_MS = 24 * 60 * 60 * 1000;
+  function old(e, now) { return !!e && now - e.m >= OLD_MS; }
   // does the shop's figure need the extras plugin? → the areas missing
   function missing(e) {
     if (!e || !e.x) return AREAS.slice();
@@ -355,7 +358,7 @@
     cents: cents, name: name, dayOf: dayOf,
     reqs: reqs, parseSales: parseSales, parseTop: parseTop, parseDigest: parseDigest, fromAnswers: fromAnswers,
     empty: empty, normalize: normalize, serialize: serialize, merge: merge, put: put,
-    period: period, products: products, partners: partners, stores: stores, tabs: tabs, stale: stale, missing: missing, fold: fold
+    period: period, products: products, partners: partners, stores: stores, tabs: tabs, stale: stale, old: old, OLD_MS: OLD_MS, missing: missing, fold: fold
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosShopCore = api;

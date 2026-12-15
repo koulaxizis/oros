@@ -283,6 +283,38 @@ test("time slice: a city rides on the zone; old zones keep their bytes; merge sy
   assert.equal(JSON.stringify(M.canonTime(once)), JSON.stringify(once));
 });
 
+test("FOCUS-GOAL: sessions per day merge by max, 14 days kept, the goal rides with the prefs, old bytes kept", () => {
+  const M = timeMerge();
+  // data without the new fields keeps its exact bytes (TM-1)
+  const old = { pmWork: 25, pmBreak: 5, pmDone: 3, smtime: 7 };
+  const oc = JSON.stringify(M.canonTime(old));
+  assert.ok(!oc.includes("pmDays") && !oc.includes("pmGoal"), oc);
+  const a = { pmDone: 5, smtime: 10, pmGoal: 4, pmDays: { "2026-12-13": 3, "2026-12-12": 2 } };
+  const b = { pmDone: 4, smtime: 5, pmGoal: 2, pmDays: { "2026-12-13": 1, "2026-12-11": 6, bad: 3, "2026-12-10": 0 } };
+  const ab = M.mergeTime(a, b), ba = M.mergeTime(b, a);
+  assert.equal(JSON.stringify(ab), JSON.stringify(ba));
+  assert.deepEqual(ab.pmDays, { "2026-12-11": 6, "2026-12-12": 2, "2026-12-13": 3 });
+  assert.equal(ab.pmGoal, 4);                              // newer prefs win
+  assert.equal(M.mergeTime(a, { smtime: 20 }).pmGoal, undefined);   // goal cleared later
+  // only the 14 newest days stay, counted from the newest day itself
+  const many = {};
+  for (let d = 1; d <= 20; d++) many["2026-11-" + String(d).padStart(2, "0")] = d;
+  const kept = Object.keys(M.canonTime({ pmDays: many }).pmDays);
+  assert.equal(kept.length, 14);
+  assert.equal(kept[0], "2026-11-07");
+  assert.equal(M.canonTime({ pmGoal: 99 }).pmGoal, 20);
+  const once = M.canonTime(ab);
+  assert.equal(JSON.stringify(M.canonTime(once)), JSON.stringify(once));
+});
+
+test("FOCUS-GOAL: every finished Focus session goes through pmCount, the page has the goal field", () => {
+  const T = read("time/time.js"), H = read("time/index.html");
+  assert.equal((T.match(/state\.pmDone\+\+;|state\.pmDone \+= Math/g) || []).length, 0);
+  assert.equal((T.match(/pmCount\(/g) || []).length, 4);   // definition + 3 callers
+  assert.ok(H.includes('id="pm-goal"') && H.includes('placeholder="–"'));
+  assert.equal(T.split('"pm.today.goal":').length - 1, 2);
+});
+
 // ---------------------------------------------------------------
 // Shell: kitchen-timer alarms stay on this device
 // ---------------------------------------------------------------

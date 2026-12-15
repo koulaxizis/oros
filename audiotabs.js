@@ -107,7 +107,7 @@
       ".oat button:hover{color:var(--text,var(--fg,#e8e6e3))}" +
       ".oat button[aria-current=page]{background:var(--accent-soft,rgba(212,175,55,.2));color:var(--accent,#d4af37)}" +
       ".oat button:focus-visible{outline:2px solid var(--accent,#d4af37);outline-offset:1px}" +
-      ".oat-row{flex:0 0 auto;display:flex;justify-content:center;padding:6px 8px 0}" +
+      ".oat-row{flex:0 0 auto;display:flex;justify-content:flex-start;padding:6px 8px 0}" +
       ".oat-set{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 12px}" +
       ".oat-set>span{font-size:12px;opacity:.75}.oat-set .oat{max-width:100%}" +
       "@media (max-width:420px){.oat button{font-size:13px;padding:0 10px}}";
@@ -414,7 +414,9 @@
 
   // The switcher goes in by itself: in place of the app's name in
   // Music's toolbar; as a row of its own above Radio's bar and above
-  // Podcasts' toolbar (its three buttons leave no room at 360 px).
+  // Podcasts' toolbar (its three buttons leave no room at 360 px). The
+  // row starts at the left edge like Music's, so the switcher keeps its
+  // place when the tab changes (AT-LEFT).
   function auto() {
     var p = page();
     if (p === "radio") mount(document.querySelector("#rx-app .rx-bar"), "before");

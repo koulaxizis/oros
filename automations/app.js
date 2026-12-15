@@ -75,7 +75,7 @@
       "conf.del": "Delete this rule?",
       "a.file": "Open the file in an app", "a.print": "Print the file",
       "x.fileTo": "Open in", "x.printHint": "It prints on the computer the file arrived on, with that computer's printer.",
-      "a.pause": "Pause sounds", "ev.soonPick": "Some minutes before an event of my day", "a.sound": "Play a sound", "a.focus": "Focus mode", "x.focusMode": "Mode", "x.focusOff": "Off", "x.focusMin": "Minutes (0 = until turned off)", "h.focus": "Runs on this device with no tap; the mode then holds on every device.", "f.min": "Minutes before", "f.amount": "Amount",
+      "a.pause": "Pause sounds", "ev.soonPick": "Some minutes before an event of my day", "a.sound": "Play a sound", "a.focus": "Focus mode", "a.cards": "Smart bar cards", "x.cards": "Show only these cards in the top bar:", "h.cards": "Happens by itself on this device; it replaces the cards ticked in Settings › Appearance › Smart bar. Make one rule for the morning and one for the evening.", "h.cardsNone": "Open Automations inside orOS to pick the cards.", "x.focusMode": "Mode", "x.focusOff": "Off", "x.focusMin": "Minutes (0 = until turned off)", "h.focus": "Runs on this device with no tap; the mode then holds on every device.", "f.min": "Minutes before", "f.amount": "Amount",
       "h.local": "Happens by itself on every device the rule runs on, without a tap.", "btn.now": "Try it", "run.local": "{step}: done by itself",
       "x.fileHint": "The file opens there and nothing is saved until you save it.",
       "a.card": "Add a card to Kanban", "a.crm": "Log it in CRM", "a.record": "Add a record to Base",
@@ -154,7 +154,7 @@
       "conf.del": "Διαγραφή αυτού του κανόνα;",
       "a.file": "Άνοιγμα του αρχείου σε εφαρμογή", "a.print": "Εκτύπωση του αρχείου",
       "x.fileTo": "Άνοιγμα στο", "x.printHint": "Εκτυπώνεται στον υπολογιστή όπου ήρθε το αρχείο, με τον εκτυπωτή του.",
-      "a.pause": "Παύση ήχων", "ev.soonPick": "Λίγα λεπτά πριν από ένα ραντεβού της ημέρας μου", "a.sound": "Ένας ήχος", "a.focus": "Λειτουργία συγκέντρωσης", "x.focusMode": "Λειτουργία", "x.focusOff": "Κλειστή", "x.focusMin": "Λεπτά (0 = μέχρι να την κλείσεις)", "h.focus": "Γίνεται σε αυτή τη συσκευή χωρίς πάτημα· η λειτουργία ισχύει μετά σε όλες τις συσκευές.", "f.min": "Λεπτά πριν", "f.amount": "Ποσό",
+      "a.pause": "Παύση ήχων", "ev.soonPick": "Λίγα λεπτά πριν από ένα ραντεβού της ημέρας μου", "a.sound": "Ένας ήχος", "a.focus": "Λειτουργία συγκέντρωσης", "a.cards": "Κάρτες της έξυπνης μπάρας", "x.cards": "Δείξε στη γραμμή μόνο αυτές τις κάρτες:", "h.cards": "Γίνεται μόνο του σε αυτή τη συσκευή· αντικαθιστά τις κάρτες που έχεις επιλέξει στις Ρυθμίσεις › Εμφάνιση › Έξυπνη μπάρα. Φτιάξε έναν κανόνα για το πρωί και έναν για το βράδυ.", "h.cardsNone": "Άνοιξε τους Αυτοματισμούς μέσα στο orOS για να διαλέξεις κάρτες.", "x.focusMode": "Λειτουργία", "x.focusOff": "Κλειστή", "x.focusMin": "Λεπτά (0 = μέχρι να την κλείσεις)", "h.focus": "Γίνεται σε αυτή τη συσκευή χωρίς πάτημα· η λειτουργία ισχύει μετά σε όλες τις συσκευές.", "f.min": "Λεπτά πριν", "f.amount": "Ποσό",
       "h.local": "Γίνεται μόνο του σε κάθε συσκευή όπου τρέχει ο κανόνας, χωρίς πάτημα.", "btn.now": "Δοκιμή", "run.local": "{step}: έγινε μόνο του",
       "x.fileHint": "Το αρχείο ανοίγει εκεί και δεν αποθηκεύεται τίποτα πριν το αποθηκεύσεις εσύ.",
       "a.card": "Νέα κάρτα στο Kanban", "a.crm": "Καταγραφή στο CRM", "a.record": "Νέα εγγραφή στη Βάση",
@@ -628,6 +628,26 @@
         inp = field(minBox, t("x.focusMin"), textIn(a.min || 0, 0, "number")); inp.min = "0"; inp.max = String(C.FOCUS_MAX_MIN);
         inp.addEventListener("input", function (ev) { a.min = Math.max(0, Math.floor(+ev.target.value) || 0); });
         li.appendChild(el("p", "hint", t("h.focus")));
+      } else if (a.a === "cards") {           // CARD-SETS (smart cards 31)
+        var SB = null, kl = [];
+        try { SB = window.parent && window.parent !== window ? window.parent.orosSmartBar : null; } catch (e) { SB = null; }
+        try { kl = SB && typeof SB.snapshot === "function" ? (SB.snapshot() || {}).list || [] : []; } catch (e) { kl = []; }
+        if (!Array.isArray(a.kinds)) a.kinds = kl.filter(function (k) { return k.on; }).map(function (k) { return k.id; });
+        var box = el("div", "cards-pick");
+        kl.forEach(function (k) {
+          var lb = el("label", "wdbox"), cb = el("input");
+          cb.type = "checkbox"; cb.checked = a.kinds.indexOf(k.id) >= 0;
+          cb.addEventListener("change", function () {
+            var i = a.kinds.indexOf(k.id);
+            if (cb.checked && i < 0) a.kinds.push(k.id);
+            if (!cb.checked && i >= 0) a.kinds.splice(i, 1);
+          });
+          lb.appendChild(cb); lb.appendChild(el("span", "", k.name));
+          box.appendChild(lb);
+        });
+        li.appendChild(el("p", "", t("x.cards")));
+        li.appendChild(box);
+        li.appendChild(el("p", "hint", t(kl.length ? "h.cards" : "h.cardsNone")));
       } else if (C.LOCAL[a.a]) {
         li.appendChild(el("p", "hint", t("h.local")));
       } else if (C.OUT[a.a]) {
