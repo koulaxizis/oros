@@ -1094,7 +1094,10 @@ dialog .pr-tools2 select { width: auto; }
 .tune-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 6px; flex-shrink: 0; }
 .tune-sl { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--text-dim); }
 .tune-sl input { width: 110px; }
-#tune-scroll { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.tune-sl input[type=checkbox] { width: auto; margin: 0; }
+#tune-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+#tune-ph { position: absolute; top: 0; left: 0; width: 0; border-left: 1px dashed var(--text-dim); pointer-events: none; }
+#tune-ph.on { border-left: 2px solid var(--accent); }
 #tune-cv { display: block; touch-action: none; }
 #tune-cv:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 #tune-dlg .hint { margin: 4px 0; flex-shrink: 0; }
@@ -1109,6 +1112,7 @@ dialog .pr-tools2 select { width: auto; }
 .mx-btns .ms.tu { font-size: 0.85rem; }
 @media (max-width: 600px) {
   .tune-sl input { width: 80px; }
+  .tune-sl input[type=checkbox] { width: auto; }
 }
 dialog#tuner-dlg.float { position: fixed; inset: auto 12px 12px auto; margin: 0; width: min(340px, calc(100vw - 24px)); z-index: 30; box-shadow: var(--shadow); }
 

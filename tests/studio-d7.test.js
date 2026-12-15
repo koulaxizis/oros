@@ -131,3 +131,13 @@ test("Claude sets the key: tuning effects follow, the outline names it", () => {
   const w2 = run([{ op: "project", key: "none" }], w.data);
   assert.ok(!("key" in C.find(w2.data, "projects", PID)));
 });
+
+test("TU: the Tune view zooms, shows a playhead and plays a moved note (Chris 2026-12-15)", () => {
+  const html = read("studio/index.html"), tu = read("studio/tune.js"), st = read("studio/studio.js");
+  ["tune-zin", "tune-zout", "tune-hear", "tune-ph"].forEach(function (id) { assert.ok(html.includes('id="' + id + '"'), id); });
+  assert.match(tu, /function zoom\(f, pitch, px, py\)/);
+  assert.match(tu, /function hearSoon\(/);
+  assert.match(tu, /host\.pref\("tuneHear"\) !== 0/);
+  assert.match(st, /tuneHear: p\.tuneHear === 0 \? 0 : 1/);
+  ["tu.zin", "tu.zout", "tu.hear"].forEach(function (k) { assert.equal((st.match(new RegExp('"' + k.replace(".", "\\.") + '"', "g")) || []).length, 2, k + " EN + EL"); });
+});

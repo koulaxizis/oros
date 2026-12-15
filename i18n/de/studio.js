@@ -1618,7 +1618,7 @@ orosPack("de", "studio", {
  "it.ft": "Dem Tempo folgen",
  "tu.btn": "Stimmen…",
  "tu.title": "Stimmen: {name}",
- "tu.play": "Abspielen",
+ "tu.zin": "Vergrößern", "tu.zout": "Verkleinern", "tu.hear": "Beim Ziehen anhören", "tu.play": "Abspielen",
  "tu.stop": "Stopp",
  "tu.snap": "An die Tonart anpassen",
  "tu.reset": "Zurücksetzen",

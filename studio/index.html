@@ -709,10 +709,13 @@
       <button type="button" id="tune-reset" class="chip" data-i18n="tu.reset">Reset</button>
       <label class="tune-sl"><span data-i18n="tu.drift">Drift</span> <input type="range" id="tune-drift" min="0" max="100" step="1"></label>
       <label class="tune-sl"><span data-i18n="tu.vib">Vibrato</span> <input type="range" id="tune-vib" min="0" max="200" step="1"></label>
+      <label class="tune-sl"><input type="checkbox" id="tune-hear" checked> <span data-i18n="tu.hear">Hear while dragging</span></label>
+      <button type="button" id="tune-zout" class="chip" data-i18n-aria="tu.zout">−</button>
+      <button type="button" id="tune-zin" class="chip" data-i18n-aria="tu.zin">+</button>
       <span id="tune-key" class="hint small"></span>
     </div>
     <p id="tune-status" class="hint small" aria-live="polite" hidden></p>
-    <div id="tune-scroll"><canvas id="tune-cv" tabindex="0" data-i18n-aria="tu.grid"></canvas></div>
+    <div id="tune-scroll"><canvas id="tune-cv" tabindex="0" data-i18n-aria="tu.grid"></canvas><div id="tune-ph" aria-hidden="true" hidden></div></div>
     <p id="tune-sel" class="hint small" aria-live="polite"></p>
     <p class="hint small" data-i18n="tu.how"></p>
     <div class="dlg-actions">
