@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.40.00
+- **Sound with AI in Studio.** Studio can make new parts for your song with ACE-Step 1.5 on your own computer through orOS Bridge 0.16: pick a range, say what you want, and `Make it now` places the result as a new track, with progress and Stop. Long parts are made in pieces that meet on the bar, `Another version` adds a new take, and Claude or the Assistant can ask for a part through the Gate (one Undo). It is optional: nothing is downloaded until you press `Install ACE-Step` in the dialog, which shows what your computer has, warns on slower machines and never blocks them, and can remove everything again.
+- **Sound made with AI says so inside the file.** Exports, stems, audiobook chapters and podcast episodes that contain a part made with AI carry a mark in the file (WAV, FLAC, Opus and MP3), as the EU AI Act asks. The privacy page explains it.
+
 ## Version 10.39.01
 - **Frozen tracks in Studio stop using the processor.** A frozen track plays its frozen audio, and its effects (and its clips' own effects) no longer keep running unheard in the background, so the performance meter drops when you freeze a heavy track.
 
