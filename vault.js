@@ -1333,7 +1333,10 @@
     });
   }
 
-  var lastError = null, lastOkAt = 0;
+  // GATE-FRESH (2026-12-15): lastOkStartAt = when the last pass that ended
+  // well STARTED: a pass that started after a moment has read the cloud
+  // after it (lastOkAt alone could be a pass that pulled before it).
+  var lastError = null, lastOkAt = 0, lastOkStartAt = 0;
   var idle = Promise.resolve();                    // settles when no sync runs
 
   // VD-OD: fetch / evict run between syncs, never inside one (both
@@ -1503,6 +1506,7 @@
     if (syncInFlight) return Promise.reject(new Error("vault busy"));
     if (!usable())    return Promise.resolve({ ok: true, skipped: true });
     syncInFlight = true;
+    var passStart = Date.now();
     emit("start", reason);
     var release;
     idle = new Promise(function (r) { release = r; });
@@ -1598,6 +1602,7 @@
         release();
         lastError = null;
         lastOkAt = Date.now();
+        lastOkStartAt = passStart;
         // A conflict that has been pushed is over: forget the markers
         // of paths that are no longer queued.
         try {
@@ -2084,7 +2089,7 @@
     // FILES-V: for the Files pill.
     status: function () {
       return { usable: usable(), queued: getQueue().length, busy: syncInFlight,
-               lastError: lastError, lastOkAt: lastOkAt };
+               lastError: lastError, lastOkAt: lastOkAt, lastOkStartAt: lastOkStartAt };
     },
 
     // Manual triggers
