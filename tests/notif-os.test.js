@@ -57,11 +57,16 @@ test("NOTIF-OS: notices go to the tray when nobody looks, private apps without t
     const errs = []; page.on("pageerror", (e) => errs.push(String(e)));
     const posts = [];
     let deskOk = true;
+    // Only the notices this test fires count (by their tag, or the title of
+    // one without a tag): the shell's own (the weekly suggestion, and
+    // others now and then) may reach the tray in between (CI health
+    // ci-health#18, about 1 run in 5).
+    const mine = new Set(["tag:old"]);
     await page.route(/\/__oros\/notify/, (r) => {
       const q = r.request();
       if (q.method() === "GET") return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: deskOk }) });
       const b = JSON.parse(q.postData());
-      if (b.app !== "discover") posts.push({ body: b, hdr: q.headers() });   // the shell's own weekly suggestion may come too
+      if (b.tag ? mine.has("tag:" + b.tag) : mine.has("title:" + b.title)) posts.push({ body: b, hdr: q.headers() });
       return r.fulfill({ status: deskOk ? 204 : 503, body: "" });
     });
     await page.addInitScript(() => {
@@ -75,7 +80,10 @@ test("NOTIF-OS: notices go to the tray when nobody looks, private apps without t
     await page.goto("http://127.0.0.1:47800/?standalone");
     await ready(page);
     await page.waitForFunction(() => window.orosNotifs.desk().ok === true, null, { timeout: 10000 });
-    const fire = (it) => page.evaluate((it) => window.orosNotifs.fireToast(Object.assign({ id: "n" + Math.random() }, it), false), it);
+    const fire = (it) => {
+      mine.add(it.dedupKey ? "tag:" + it.dedupKey : "title:" + it.title);
+      return page.evaluate((it) => window.orosNotifs.fireToast(Object.assign({ id: "n" + Math.random() }, it), false), it);
+    };
     const settle = () => page.waitForTimeout(300);
 
     // 1) nobody looks: to the tray, with the app and the tag
