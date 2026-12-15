@@ -886,7 +886,7 @@
       "hist.more": "and {n} more",
       "hist.noMod": "that app's part of the Assistant could not be loaded",
       "hist.kbKept": "the columns were changed since, so they were kept",
-      "bg.add": "New Budget entries", "bg.change": "A Budget entry changes", "bg.delete": "Budget entries deleted", "kb.card": "Card", "kb.subGone": "subtask removed", "bg.areas": "Budget's areas", "bg.cats": "Budget's categories", "bg.rules": "Budget's import rules", "bg.month": "A month in Budget closes or reopens", "bg.xfer": "An entry becomes a transfer", "bg.bal": "Account balances", "tool.bank": "Budget: new bookings from the banks", "hist.bgKept": "the entries were changed since, so they were kept", "iv.have": "Already in Invoices", "iv.paid": "paid", "hist.ivKept": "the documents were changed since, so they were kept", "st.new": "new", "st.qty": "counted", "ng.list": "new list", "ng.new": "new group", "ng.chg": "changes", "ng.title": "Share Newsletter's groups?", "ng.text": "Their names, tags and how many active subscribers each has; never an address.", "ng.none": "No groups yet.", "hist.stKept": "the products were changed since, so they were kept", "hist.ngKept": "the groups were changed since, so they were kept", "pl.link": "linked to the Kanban card “{c}”", "pl.unlink": "unlinked from its Kanban card", "hist.plKept": "the title was changed since, so it was kept", "pp.shop": "Author Portal · {s}", "pp.works": "{n} works", "pp.left": "{n} cards stay out",
+      "bg.add": "New Budget entries", "bg.change": "A Budget entry changes", "bg.delete": "Budget entries deleted", "kb.card": "Card", "kb.subGone": "subtask removed", "bg.areas": "Budget's areas", "bg.cats": "Budget's categories", "bg.rules": "Budget's import rules", "bg.month": "A month in Budget closes or reopens", "bg.xfer": "An entry becomes a transfer", "bg.bal": "Account balances", "tool.bank": "Budget: new bookings from the banks", "hist.bgKept": "the entries were changed since, so they were kept", "iv.have": "Already in Invoices", "iv.paid": "paid", "hist.ivKept": "the documents were changed since, so they were kept", "st.new": "new", "st.qty": "counted", "ng.list": "new list", "ns.sum": "add {a} ({w} must confirm) · keep out {l} · already there or left before {d}", "ng.new": "new group", "ng.chg": "changes", "ng.title": "Share Newsletter's groups?", "ng.text": "Their names, tags and how many active subscribers each has; never an address.", "ng.none": "No groups yet.", "hist.stKept": "the products were changed since, so they were kept", "hist.ngKept": "the groups were changed since, so they were kept", "pl.link": "linked to the Kanban card “{c}”", "pl.unlink": "unlinked from its Kanban card", "hist.plKept": "the title was changed since, so it was kept", "pp.shop": "Author Portal · {s}", "pp.works": "{n} works", "pp.left": "{n} cards stay out",
       "hist.noStickies": "Sticky Notes is not running in this orOS window",
       "hist.k.add": "Added in {app}",
       "hist.k.change": "Changed in {app}",
@@ -1756,7 +1756,7 @@
       "hist.more": "και {n} ακόμη",
       "hist.noMod": "δεν φορτώθηκε το κομμάτι του Βοηθού για αυτή την εφαρμογή",
       "hist.kbKept": "οι στήλες άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
-      "bg.add": "Νέες εγγραφές στο Budget", "bg.change": "Αλλάζει μια εγγραφή του Budget", "bg.delete": "Διαγράφονται εγγραφές του Budget", "kb.card": "Κάρτα", "kb.subGone": "η υποεργασία αφαιρείται", "bg.areas": "Οι τομείς του Budget", "bg.cats": "Οι κατηγορίες του Budget", "bg.rules": "Οι κανόνες εισαγωγής του Budget", "bg.month": "Ένας μήνας στο Budget κλείνει ή ανοίγει ξανά", "bg.xfer": "Μια εγγραφή γίνεται μεταφορά", "bg.bal": "Υπόλοιπα λογαριασμών", "tool.bank": "Budget: νέες κινήσεις από τις τράπεζες", "hist.bgKept": "οι εγγραφές άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "iv.have": "Υπάρχει ήδη στο Invoices", "iv.paid": "εξοφλημένο", "hist.ivKept": "τα παραστατικά άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "st.new": "νέο", "st.qty": "καταμέτρηση", "ng.list": "νέα λίστα", "ng.new": "νέα ομάδα", "ng.chg": "αλλάζει", "ng.title": "Να δοθούν οι ομάδες του Newsletter;", "ng.text": "Ονόματα, ετικέτες και πόσους ενεργούς συνδρομητές έχει η καθεμία· ποτέ διευθύνσεις.", "ng.none": "Δεν υπάρχουν ομάδες ακόμα.", "hist.stKept": "τα προϊόντα άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "hist.ngKept": "οι ομάδες άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "pl.link": "συνδέεται με την κάρτα «{c}» του Kanban", "pl.unlink": "αποσυνδέεται από την κάρτα του Kanban", "hist.plKept": "ο τίτλος άλλαξε στο μεταξύ, οπότε έμεινε όπως είναι", "pp.shop": "Author Portal · {s}", "pp.works": "{n} έργα", "pp.left": "{n} κάρτες μένουν έξω",
+      "bg.add": "Νέες εγγραφές στο Budget", "bg.change": "Αλλάζει μια εγγραφή του Budget", "bg.delete": "Διαγράφονται εγγραφές του Budget", "kb.card": "Κάρτα", "kb.subGone": "η υποεργασία αφαιρείται", "bg.areas": "Οι τομείς του Budget", "bg.cats": "Οι κατηγορίες του Budget", "bg.rules": "Οι κανόνες εισαγωγής του Budget", "bg.month": "Ένας μήνας στο Budget κλείνει ή ανοίγει ξανά", "bg.xfer": "Μια εγγραφή γίνεται μεταφορά", "bg.bal": "Υπόλοιπα λογαριασμών", "tool.bank": "Budget: νέες κινήσεις από τις τράπεζες", "hist.bgKept": "οι εγγραφές άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "iv.have": "Υπάρχει ήδη στο Invoices", "iv.paid": "εξοφλημένο", "hist.ivKept": "τα παραστατικά άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "st.new": "νέο", "st.qty": "καταμέτρηση", "ng.list": "νέα λίστα", "ns.sum": "προσθήκη {a} ({w} θα επιβεβαιώσουν) · αποκλεισμός {l} · ήδη εκεί ή έφυγαν παλιότερα {d}", "ng.new": "νέα ομάδα", "ng.chg": "αλλάζει", "ng.title": "Να δοθούν οι ομάδες του Newsletter;", "ng.text": "Ονόματα, ετικέτες και πόσους ενεργούς συνδρομητές έχει η καθεμία· ποτέ διευθύνσεις.", "ng.none": "Δεν υπάρχουν ομάδες ακόμα.", "hist.stKept": "τα προϊόντα άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "hist.ngKept": "οι ομάδες άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "pl.link": "συνδέεται με την κάρτα «{c}» του Kanban", "pl.unlink": "αποσυνδέεται από την κάρτα του Kanban", "hist.plKept": "ο τίτλος άλλαξε στο μεταξύ, οπότε έμεινε όπως είναι", "pp.shop": "Author Portal · {s}", "pp.works": "{n} έργα", "pp.left": "{n} κάρτες μένουν έξω",
       "hist.noStickies": "οι Σημειώσεις δεν τρέχουν σε αυτό το παράθυρο του orOS",
       "hist.k.add": "Προσθήκη: {app}",
       "hist.k.change": "Αλλαγή: {app}",
@@ -4140,6 +4140,7 @@
     if (call.name === "stock_count") return stockCountTool(call.args, apps);   // GATE-PAR #17
     if (call.name === "stock_shop_sync") return stockSyncTool(call.args, apps);   // GATE-PAR #17
     if (call.name === "newsletter_groups") return nlGroupsTool(call.args, apps);   // NL-GROUPS
+    if (call.name === "newsletter_subscribers") return nlSubsTool(call.args, apps);   // NL-SUBS
     if (call.name === "budget_refresh") return bankNow(apps);
     if (call.name === "propose_entry") return Promise.resolve(proposeEntry(call.args));
     if (call.name === "open_file") return Promise.resolve(proposeOpenFile(c, call.args));
@@ -9692,6 +9693,40 @@
         base.u = uid;
         base.added = rows.map(function (r, i) { return i; });
         var ans = G.nlAnswer(NC, res);
+        ans.note = "The user applied it. They can undo it. " + ans.note;
+        return { content: JSON.stringify(ans), ui: base };
+      });
+    }, function () { return { content: "Error: Newsletter could not be loaded; try again in a moment. Nothing was changed.", err: 1 }; });
+  }
+  // NL-SUBS (Chris 2026-12-15): newsletter_subscribers with the gate's
+  // nlSubs; one all-or-none card with the counts (never an address),
+  // planned again on what is stored after Apply; Undo with nlGroupsUndo.
+  function nlSubsTool(args, apps) {
+    var G = gateCore(), app = appOf(apps, "newsletter"), key = "oros-newsletter-data";
+    if (!app || !G || typeof G.nlSubs !== "function") return Promise.resolve({ content: "Error: the user does not let the assistant change Newsletter.", err: 1 });
+    var a0 = args && typeof args === "object" && !Array.isArray(args) ? args : {};
+    return coreOf("OrosNewsletterCore", "../newsletter/core.js").then(function (NC) {
+      if (!NC || typeof NC.planImport !== "function") return { content: "Error: Newsletter could not be loaded; try again in a moment. Nothing was changed.", err: 1 };
+      var test = G.nlSubs(NC, readStore(key), a0, Date.now());
+      if (!test.ok) return { content: "Error: " + test.err, err: 1, ui: { k: "chgErr", app: app.name } };
+      if (!test.data) return { content: JSON.stringify(G.nlSubsAnswer(test)) };
+      var c = test.counts;
+      var rows = [{ title: String(test.list.name).slice(0, 80), sub: t("ns.sum", { a: c.added, w: c.waiting_to_confirm, l: c.marked_left + c.kept_out_for_good, d: c.already_on_list + c.left_earlier_not_added_again + c.deleted_for_good_not_added }) }];
+      var base = { k: "create", app: app.name, rows: rows };
+      return askCreate(app.name, rows, false).then(function (ok) {
+        if (!ok || ok.skip[0]) { base.st = "declined"; return { content: JSON.stringify({ note: "The user did not apply it. Nothing was changed." }), ui: base }; }
+        var now = Date.now(), res = G.nlSubs(NC, readStore(key), a0, now);   // again on what is stored now
+        if (!res.ok) { base.st = "failed"; base.msg = res.err; return { content: "Error: " + res.err, err: 1, ui: base }; }
+        if (!res.data) { base.st = "declined"; return { content: JSON.stringify(G.nlSubsAnswer(res)), ui: base }; }
+        if (!writeStore(key, res.data)) { base.st = "failed"; base.msg = t("chg.storage"); return { content: "Error: Newsletter could not be saved on the device (storage full?). Nothing was changed.", err: 1, ui: base }; }
+        markAppDirty();
+        try { var Rn = window.parent && window.parent.orosNewsletterRunner; if (res.counts.waiting_to_confirm && Rn && typeof Rn.kick === "function") Rn.kick(); } catch (e) {}
+        var uid = newId();
+        remember(uid, { app: "newsletter", key: key, ng: res.undo }, { kind: "change", act: "edit", app: "newsletter", name: app.name, items: [String(res.list.name)] });
+        base.st = "done";
+        base.u = uid;
+        base.added = [0];
+        var ans = G.nlSubsAnswer(res);
         ans.note = "The user applied it. They can undo it. " + ans.note;
         return { content: JSON.stringify(ans), ui: base };
       });
