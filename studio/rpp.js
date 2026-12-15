@@ -12,6 +12,8 @@
 //                          1.8.0 (P2): what an effect learnt in Studio
 //                          (@serialize: a noise profile, a pattern) is
 //                          reported as rt.learnt; REAPER's own state stays.
+//                          1.9.0 (C30): a JSFX lane is named after the
+//                          plugin's desc: line, as REAPER names it.
 //                          1.7.0 (P1, orOS-20261208-parity-1): also new NULL
 //                          effects (the project's NULL form, else o.nullForm,
 //                          else CLAP), their PARMENV lanes, new lanes of
@@ -700,6 +702,14 @@
     }
     return { head: ["BYPASS " + (slot.on === false ? 1 : 0) + " 0 0"], body: body, tail: ["FLOATPOS 0 0 0 0", "FXID " + fxid, "WAK 0 0"] };
   }
+  // the plugin name REAPER puts after " / " in a lane's name: a CLAP gets
+  // the plugin's name, a JSFX its desc: line, the GFX form with " GFX"
+  // (seen in REAPER 7.86: "Ratio / NULL Glue Comp", "Ratio / NULL Glue Comp GFX")
+  function laneOwner(meta, id, form, gfx) {
+    var js = (meta && meta.jsfx) || {};
+    if (form === "js" && js.desc) return js.desc + (gfx ? " GFX" : "");
+    return (meta && meta.name) || id || "";
+  }
   // a lane of a NULL effect as a PARMENV block (straight lines: shape 0)
   function parmEnvText(lane, e, pluginName, form) {
     var lo = typeof e.min === "number" ? e.min : 0, hi = typeof e.max === "number" ? e.max : 1;
@@ -907,7 +917,7 @@
       }
       made.forEach(function (m) {
         var items = frag(chain, m.tx.head.concat(m.tx.body, m.tx.tail)), plug = items.filter(function (q) { return !Array.isArray(q); })[0];
-        var pName = (m.meta && m.meta.name) || m.x.id;
+        var pName = laneOwner(m.meta, m.x.id, formP === "clap" ? "clap" : "js", formP === "gfx");
         (stAuto || []).forEach(function (l) {
           var f = C.laneFx(l.k);
           if (!f || f.u !== m.x.u) return;
@@ -929,7 +939,7 @@
         var fm = a.kind === "CLAP" || a.kind === "CLAPi" ? "clap" : a.kind === "JS" ? "js" : "";
         var meta = fxMetaP((stByU[f.u] || {}).id), e = laneMeta(meta, f.i);
         if (!fm || !e || (fm === "clap" && typeof e.param !== "number")) { note("rt.lane", label); return; }
-        var env = frag(a.chain, parmEnvText(l, e, (meta && meta.name) || (stByU[f.u] || {}).id || "", fm))[0];
+        var env = frag(a.chain, parmEnvText(l, e, laneOwner(meta, (stByU[f.u] || {}).id, fm, fm === "js" && /_gfx\.jsfx$/i.test((a.n.args || [])[0] || "")), fm))[0];
         var ci = a.chain.items.slice(); ci.splice(ci.indexOf(a.n) + 1, 0, env); setItems(a.chain, ci);
         seenF[l.k] = true; w();
       });
@@ -1327,7 +1337,7 @@
     masterenv: "automation on the master's effects", tempomap: "tempo changes (MIDI follows the first tempo)"
   };
 
-  var api = { VERSION: "1.8.0", paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
+  var api = { VERSION: "1.9.0", paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioRpp = api;
 })(typeof window !== "undefined" ? window : this);
