@@ -8168,6 +8168,7 @@
       };
       assistP = (window.orosRecipes ? Promise.resolve() : load("../recipes/core.js"))
         .then(function () { return window.StudioCompose ? null : load("compose.js"); })     // D12: the commands' composer
+        .then(function () { return window.StudioTheory ? null : load("theory.js"); })       // TH-1: the commands' score check
         .then(function () { return load("commands.js"); }).then(function () { return load("assist.js"); }).then(function () {
           if (!window.StudioAssist) throw new Error("assist");
           return window.StudioAssist;

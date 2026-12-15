@@ -38,6 +38,7 @@
   var R = node ? require("../recipes/core.js") : root.orosRecipes;
   var S = node ? require("./core.js") : root.StudioCore;
   var CP = node ? require("./compose.js") : root.StudioCompose;     // D12: compose a part (optional)
+  var TH = node ? require("./theory.js") : root.StudioTheory;       // TH-1: the score check (optional)
   if (!R || !S) return;
 
   var INSTS = ["piano", "epiano", "organ", "strings", "lead", "bass", "drums"];   // midi.js ORDER
@@ -122,6 +123,9 @@
       title: { t: "str", max: S.MAX_NAME }, tracks: TSEL.tracks } },
     part: { kind: "doc", args: { bar: i(1, 2000), notes: { t: "str", max: 8000, req: 1 }, inst: oneOf([""].concat(INSTS)),
       title: { t: "str", max: S.MAX_NAME }, tracks: TSEL.tracks } },
+    // TH-1: the score check: reads the MIDI parts, changes nothing
+    review: { kind: "doc", args: { tracks: TSEL.tracks, bars: { t: "str", max: 20 }, dromos: oneOf(["", "major", "minor", "niaventi", "rast", "usak", "hijaz", "hijazkiar", "sabah", "pireotikos", "nikriz"]),
+      tonic: { t: "str", max: 2 }, all: ONOFF } },
     create: { kind: "new", args: { from: { t: "str", max: 500, req: 1 }, title: { t: "str", max: S.MAX_NAME } } },
     // G-S4 (inbox chat-20261207-7): an audio file of Claude's folders into
     // stems, or into MIDI notes, on the device; the files go into out
@@ -176,8 +180,9 @@
     "section: (E4) the arranger: region (a region's name or number from the outline's regions) is a section of the song; act duplicate (a copy right after it), delete (taken out with its music, the song closes up), move or copy with before (another region's name or number, or end): every track's clips, take lanes and automation, the tempo changes and the regions move together",
     "addtrack (E6): template (a track template's name, as the outline's trackTemplates lists it): its tracks (a folder with its tracks, their effects, sends among them, instruments) go in at the bottom; title, what, inst and c are then not used",
     "macro: (E6) name (one of the outline's macros): runs that macro's commands on the project, in order (\"@sel\" in them picks nothing here: there is no selection)",
-    "compose: (D12) a new MIDI part that follows the song: role bass|chords|arp|melody|drums; style (bass groove|root|walk, chords pad|stabs|rhythm, arp up|updown|down, melody steps|leaps, drums rock|four|half; the first is the default); bars (\"5-12\"; default the loop when it is on, else 1-8); density 1-5 (default 3); register low|mid|high; seed (another number = another version of the same part); title. It follows the project's key, the chords the other MIDI tracks play (or a progression in the key when there are none) and, for a bass, the kick drum's hits. It goes on a new instrument track at the bottom, or on tracks (one existing MIDI track). The answer's notes say what it followed",
-    "part: (D12) a MIDI part you write note by note: bar (where it starts, default 1), notes \"pitch:beat:length[:velocity], …\" (pitch a MIDI number or a name like C4 = 60, F#2, Bb3; beat and length in beats from the start of `bar`, e.g. \"C3:0:1, E3:1:1, G3:2:2:90\"; at most 2000 notes); on a new instrument track (inst, title) or on tracks (one existing MIDI track)",
+    "compose: (D12) a new MIDI part that follows the song: role bass|chords|arp|melody|drums; style (bass groove|root|walk, chords pad|stabs|rhythm, arp up|updown|down, melody steps|leaps, drums rock|four|half; the first is the default); bars (\"5-12\"; default the loop when it is on, else 1-8); density 1-5 (default 3); register low|mid|high; seed (another number = another version of the same part); title. It follows the project's key, the chords the other MIDI tracks play (or a progression in the key when there are none) and, for a bass, the kick drum's hits. It goes on a new instrument track at the bottom, or on tracks (one existing MIDI track). The answer's notes say what it followed, then the score check of the new part against the song (as review)",
+    "part: (D12) a MIDI part you write note by note: bar (where it starts, default 1), notes \"pitch:beat:length[:velocity], …\" (pitch a MIDI number or a name like C4 = 60, F#2, Bb3; beat and length in beats from the start of `bar`, e.g. \"C3:0:1, E3:1:1, G3:2:2:90\"; at most 2000 notes); on a new instrument track (inst, title) or on tracks (one existing MIDI track). The answer's notes carry the score check of the new part against the song (as review)",
+    "review: (TH-1) the score check of the project's MIDI parts; changes nothing. tracks (default all MIDI tracks), bars (\"5-12\", default the whole song); dromos major|minor|niaventi|rast|usak|hijaz|hijazkiar|sabah|pireotikos|nikriz with tonic (C, F#, Bb…; default the project's key) lists notes outside it as information. The answer's notes list up to 8 findings, most serious first (all on lists up to 40), then «… and N more», and which dromos or scale the notes fit: clashes (a minor 2nd or 9th held against each other; on the downbeat = exposed), parallel 5ths/octaves between single lines (a line doubled at the octave on purpose is left out), notes outside the chord that do not resolve by step (passing, neighbour, appoggiatura, suspension, retardation, pedal, anticipation and escape tones are fine), close intervals too low (muddy), notes outside an instrument's range (from the track's name or instrument: bass, guitar, bouzouki, baglamas, violin, voice…), doubled or tiny notes. HOW TO USE IT: after you write or compose parts, fix your own findings (move the note, change the voicing, give the line a step), run review again, and only leave a finding that is deliberate tension, saying why. Houzam and segah need quarter tones: MIDI cannot tell them apart from the others",
     "auto: an automation lane of the picked tracks: lane vol | pan | fx:<slot>:<slider> (that effect's slider); points \"seconds=value, …\" (or \"b<bar>=value\" for the start of a bar; vol in dB, pan -100..100, a slider in its units) replace the lane's points; clear on removes the lane; on on|off switches it; at most " + S.MAX_LANES + " lanes and " + S.MAX_PTS + " points"
   ].join("\n") + "\nA project that is a part of an audiobook (opening, chapter or closing credits) is named \"<book> · <part>\" and its outline carries `book` (the book, the part's place, the other parts, the requirements ACX or Storytel, whether it is normalised); the same commands work on it. Checking, normalising and exporting a book are done in Studio's Books window, not by commands.";
 
@@ -266,6 +271,9 @@
     if (st.op === "part" && !partNotes(st.notes)) return { err: "part: notes must be like \"C3:0:1, E3:1:1, G3:2:2:90\" (pitch:beat:length[:velocity], at most 2000)" };
     if ((st.op === "compose" || st.op === "part") && given(st.tracks) && String(st.tracks).indexOf(",") >= 0) return { err: st.op + ": tracks names one track" };
     if (st.op === "part" && st.inst && given(st.tracks)) return { err: "part: inst is for a new track" };
+    if (st.op === "review" && given(st.bars) && !BARS_RX.test(st.bars)) return { err: "review: bars must be like \"5-12\"" };
+    if (st.op === "review" && st.tonic && !/^[A-G][#b]?$/.test(st.tonic)) return { err: "review: tonic is a note name like D, F# or Bb" };
+    if (st.op === "review" && st.tonic && !st.dromos) return { err: "review: tonic goes with dromos" };
     if (st.op === "project" && !given(st.bpm) && !given(st.sig) && !given(st.vol) && !st.loop && !given(st.bars) && !given(st.key)) return { err: "project: give bpm, sig, vol, loop, bars or key" };
     return { step: st };
   }
@@ -365,6 +373,12 @@
     });
     return out;
   }
+  // TH-1: the beat a bar starts on, with the tempo map's time signatures
+  function barBeat(map, bar) {
+    var b0 = bar - 1, g = map[0];
+    for (var i = 1; i < map.length && map[i].b0 <= b0 + 1e-9; i++) g = map[i];
+    return g.beat + (b0 - g.b0) * g.sig;
+  }
   function barAt(p, bar) { return (bar - 1) * S.barSec(p.bpm, p.sig); }
   function nearestColor(c) {
     function rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
@@ -389,6 +403,20 @@
     for (k in b) all[k] = 1;
     for (k in all) if (a[k] !== b[k]) c++;
     return c;
+  }
+
+  // TH-1: the score check into the answer's notes, in the user's language
+  // (env.lang). focus: only what involves that track (a new part).
+  function review(w, env, o) {
+    if (!TH) { note(env, "noTheory"); return; }
+    var inp = TH.partsOf(S, w.data, w.pid, o.tracks ? { tracks: o.tracks } : {});
+    if (o.focus && !inp.parts.some(function (x) { return x.id === o.focus; })) return;
+    if (o.from !== undefined) inp.parts.forEach(function (x) { x.notes = x.notes.filter(function (q) { return q[1] + q[2] > o.from + 1e-6 && q[1] < o.to - 1e-6; }); });
+    var res = TH.check({ parts: inp.parts, bars: inp.bars, where: inp.where, isBar: inp.isBar, key: inp.key, bpm: inp.bpm, sig: inp.sig,
+      focus: o.focus || null, dromos: o.dromos || null });
+    var lang = env && env.lang || "en", out = res.findings.length ? TH.lines(res, lang, o.max || 8) : [TH.noneLine(lang)];
+    if (o.guess && res.guess && res.guess.fit >= 0.85) out.push(TH.guessLine(res.guess, lang));
+    out.forEach(function (x) { note(env, x); });
   }
 
   // ---------- 3. Applying ----------
@@ -597,7 +625,23 @@
       var clip3 = S.normClip({ id: fresh("c"), m: 0, p: w.pid, t: tid3, at: cf.at, off: 0, len: cf.len, gain: 0, fi: 0, fo: 0, n: cf.n, name: st.title || undefined });
       if (!clip3) { note(env, "noNotes"); return done(); }
       put(w, "clips", clip3, now);
+      review(w, env, { tracks: null, focus: tid3, from: from3, to: to3 });
       return done();
+    }
+    if (st.op === "review") {                                      // TH-1
+      var rt = given(st.tracks) ? pickTracks(w, st, env).map(function (x) { return x.id; }) : null, rb = null, map4 = S.tempoMap(p);
+      if (rt && !rt.length) { note(env, "noTracks"); return 0; }
+      if (given(st.bars)) {
+        var bm4 = BARS_RX.exec(st.bars), x1 = Math.min(+bm4[1], bm4[2] ? +bm4[2] : +bm4[1]), x2 = Math.max(+bm4[1], bm4[2] ? +bm4[2] : +bm4[1]);
+        rb = [barBeat(map4, x1), barBeat(map4, x2 + 1)];
+      }
+      var dr = null;
+      if (st.dromos) {
+        var tn = st.tonic ? (KEY_PC[st.tonic.charAt(0)] + (st.tonic.charAt(1) === "#" ? 1 : st.tonic.charAt(1) === "b" ? 11 : 0)) % 12 : p.key ? p.key.k : 0;
+        dr = { k: tn, d: st.dromos };
+      }
+      review(w, env, { tracks: rt, from: rb ? rb[0] : undefined, to: rb ? rb[1] : undefined, dromos: dr, max: st.all === "on" ? 40 : 8, guess: true });
+      return 0;
     }
     if (st.op === "macro") {                                       // E6
       var mb = S.tplBody(tplBy(w, "macro", st.name));
