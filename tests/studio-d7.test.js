@@ -141,3 +141,13 @@ test("TU: the Tune view zooms, shows a playhead and plays a moved note (Chris 20
   assert.match(st, /tuneHear: p\.tuneHear === 0 \? 0 : 1/);
   ["tu.zin", "tu.zout", "tu.hear"].forEach(function (k) { assert.equal((st.match(new RegExp('"' + k.replace(".", "\\.") + '"', "g")) || []).length, 2, k + " EN + EL"); });
 });
+
+test("TU: the REAPER audition script is a toggle that writes nothing", () => {
+  const lua = read("studio/reaper/orOS-Tune-Audition.lua");
+  assert.match(lua, /MIT License/);
+  assert.match(lua, /reaper\.MIDI_GetHash\(/);
+  assert.match(lua, /SetToggleCommandState/);
+  assert.match(lua, /reaper\.atexit\(/);
+  assert.doesNotMatch(lua, /io\.open|os\.remove|Undo_BeginBlock|Main_SaveProject|SetExtState|MIDI_SetNote/, "no file, undo, setting or note writes");
+  ["studio/help.en.txt", "studio/help.el.txt", "i18n/de/help/studio.txt"].forEach(function (f) { assert.match(read(f), /useoros\.online\/studio\/reaper\/orOS-Tune-Audition\.lua/, f); });
+});
