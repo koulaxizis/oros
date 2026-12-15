@@ -456,8 +456,12 @@
   var MAX_WORKS = 500, DONE_DAYS = 30, NOTE_MAX = 1000, TITLE_MAX = 200;
   var RS_ID = /^[A-Za-z0-9_-]{1,64}$/, YMD = /^\d{4}-\d{2}-\d{2}$/;
 
+  // KB-LINK2 (Γλαρόλυκοι inbox gl-20261214-kbpub-linking): typographic
+  // apostrophes and quotes fold to the plain ones, so «Επ' αυτού» and
+  // "Επ’ αυτού" are one name (Word and phones type the curly ones)
   function fold(s) {
     return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[\u2018\u2019\u201a\u201b\u02bc\u2032\u00b4`]/g, "'").replace(/[\u201c\u201d\u201e\u201f\u00ab\u00bb\u2033]/g, "\"")
       .replace(/ς/g, "σ").replace(/\s+/g, " ").trim();   // i18n-inline-ok: Greek final sigma folds to σ
   }
   // Chris's table (2026-11-13), by column name
@@ -541,11 +545,18 @@
     return "";
   }
 
-  // the Publishing title with this name (the one with a release day first)
-  function titleOf(publish, name) {
-    var f = fold(name), hit = null;
-    (isObj(publish) && Array.isArray(publish.titles) ? publish.titles : []).forEach(function (t) {
+  // the Publishing title of a card: the one linked to it (t.kb { b, c },
+  // KB-PUB; KB-LINK2: also when the names differ), else the one with its
+  // name that is not linked to another card (the one with a release day first)
+  function titleOf(publish, name, board, card) {
+    var f = fold(name), hit = null, list = isObj(publish) && Array.isArray(publish.titles) ? publish.titles : [];
+    if (board && card) {
+      list.forEach(function (t) { if (!hit && isObj(t) && isObj(t.kb) && t.kb.b === board.id && t.kb.c === card.id) hit = t; });
+      if (hit) return hit;
+    }
+    list.forEach(function (t) {
       if (!isObj(t) || fold(t.t) !== f) return;
+      if (board && card && isObj(t.kb) && typeof t.kb.b === "string" && !(t.kb.b === board.id && t.kb.c === card.id)) return;
       if (!hit || (!hit.rel && t.rel) || (!!hit.rel === !!t.rel && String(t.id) < String(hit.id))) hit = t;
     });
     return hit;
@@ -562,7 +573,7 @@
       });
     });
     if (!Object.keys(custs).length) {
-      var t = titleOf(publish, card.text);
+      var t = titleOf(publish, card.text, board, card);
       (t && Array.isArray(t.ppl) ? t.ppl : []).forEach(function (p) {
         if (p && p.r === "a" && typeof p.crm === "string" && p.crm) custs[p.crm] = 1;
       });
@@ -656,7 +667,7 @@
           if (!fid) { out.left.push({ card: card.id, t: title, why: "badid" }); return; }
           flows[fid] = fl.steps.slice(seg.from, seg.to + 1);
           var since = sinceOf(card, dayOf) || today;
-          var t = titleOf(o.publish, card.text), release = t && YMD.test(t.rel || "") ? t.rel : "";
+          var t = titleOf(o.publish, card.text, board, card), release = t && YMD.test(t.rel || "") ? t.rel : "";
           if (!title) { out.left.push({ card: card.id, t: "", why: "notitle" }); return; }
           if (typeof card.id !== "string" || !RS_ID.test(card.id) || card.id.length > 60) { out.left.push({ card: card.id, t: title, why: "badid" }); return; }
           var names = creators(o.crm, o.publish, board, card, o.shopId, o.firstShopId);
@@ -700,7 +711,7 @@
         if (!isObj(card) || !pick[card.id]) return;     // only the cards chosen in CRM
         var title = clean(card.text, TITLE_MAX);
         var since = sinceOf(card, dayOf) || today;
-        var t = titleOf(o.publish, card.text), release = t && YMD.test(t.rel || "") ? t.rel : "";
+        var t = titleOf(o.publish, card.text, board, card), release = t && YMD.test(t.rel || "") ? t.rel : "";
         if (ph === 7) {
           var ref = dayNum(release || since);
           if (!(tdy - ref <= DONE_DAYS)) { out.left.push({ card: card.id, t: title, why: "old" }); return; }   // released over 30 days ago

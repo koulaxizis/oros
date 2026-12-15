@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.39.00
+- **Publishing links titles to Kanban cards by hand.** «Link to a Kanban card…» opens a list of the cards on your step boards, near names first, for a title whose card has another name. Titles and cards now also match when one uses ’ and the other ' (or « » and " ").
+- **Claude and the Assistant can run the Author Portal.** They can show a Kanban card in the creator's Author Portal, link a title to its card, and send the portal lists to your shop (with a dry run first). orOS sends changed lists on its own a few seconds after such a change, without opening CRM.
+
 ## Version 10.38.00
 - **Files › This computer sets up orOS Drive in one click.** On a computer or an orOS USB stick with orOS Drive, a card offers to keep Documents, Pictures, Music, Videos, Downloads and Desktop in orOS with the sign-in this orOS already has: no second sign-in to Dropbox.
 - **Android phones in Files.** On the orOS USB stick, a phone or tablet plugged in over USB (file transfer mode) shows under This computer and opens like a disk.

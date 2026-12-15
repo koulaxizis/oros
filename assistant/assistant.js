@@ -886,7 +886,7 @@
       "hist.more": "and {n} more",
       "hist.noMod": "that app's part of the Assistant could not be loaded",
       "hist.kbKept": "the columns were changed since, so they were kept",
-      "bg.add": "New Budget entries", "bg.change": "A Budget entry changes", "bg.delete": "Budget entries deleted", "kb.card": "Card", "kb.subGone": "subtask removed", "bg.areas": "Budget's areas", "bg.cats": "Budget's categories", "bg.rules": "Budget's import rules", "bg.month": "A month in Budget closes or reopens", "bg.xfer": "An entry becomes a transfer", "bg.bal": "Account balances", "tool.bank": "Budget: new bookings from the banks", "hist.bgKept": "the entries were changed since, so they were kept", "iv.have": "Already in Invoices", "iv.paid": "paid", "hist.ivKept": "the documents were changed since, so they were kept", "st.new": "new", "st.qty": "counted", "ng.new": "new group", "ng.chg": "changes", "ng.title": "Share Newsletter's groups?", "ng.text": "Their names, tags and how many active subscribers each has; never an address.", "ng.none": "No groups yet.", "hist.stKept": "the products were changed since, so they were kept", "hist.ngKept": "the groups were changed since, so they were kept",
+      "bg.add": "New Budget entries", "bg.change": "A Budget entry changes", "bg.delete": "Budget entries deleted", "kb.card": "Card", "kb.subGone": "subtask removed", "bg.areas": "Budget's areas", "bg.cats": "Budget's categories", "bg.rules": "Budget's import rules", "bg.month": "A month in Budget closes or reopens", "bg.xfer": "An entry becomes a transfer", "bg.bal": "Account balances", "tool.bank": "Budget: new bookings from the banks", "hist.bgKept": "the entries were changed since, so they were kept", "iv.have": "Already in Invoices", "iv.paid": "paid", "hist.ivKept": "the documents were changed since, so they were kept", "st.new": "new", "st.qty": "counted", "ng.new": "new group", "ng.chg": "changes", "ng.title": "Share Newsletter's groups?", "ng.text": "Their names, tags and how many active subscribers each has; never an address.", "ng.none": "No groups yet.", "hist.stKept": "the products were changed since, so they were kept", "hist.ngKept": "the groups were changed since, so they were kept", "pl.link": "linked to the Kanban card “{c}”", "pl.unlink": "unlinked from its Kanban card", "hist.plKept": "the title was changed since, so it was kept", "pp.shop": "Author Portal · {s}", "pp.works": "{n} works", "pp.left": "{n} cards stay out",
       "hist.noStickies": "Sticky Notes is not running in this orOS window",
       "hist.k.add": "Added in {app}",
       "hist.k.change": "Changed in {app}",
@@ -1756,7 +1756,7 @@
       "hist.more": "και {n} ακόμη",
       "hist.noMod": "δεν φορτώθηκε το κομμάτι του Βοηθού για αυτή την εφαρμογή",
       "hist.kbKept": "οι στήλες άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
-      "bg.add": "Νέες εγγραφές στο Budget", "bg.change": "Αλλάζει μια εγγραφή του Budget", "bg.delete": "Διαγράφονται εγγραφές του Budget", "kb.card": "Κάρτα", "kb.subGone": "η υποεργασία αφαιρείται", "bg.areas": "Οι τομείς του Budget", "bg.cats": "Οι κατηγορίες του Budget", "bg.rules": "Οι κανόνες εισαγωγής του Budget", "bg.month": "Ένας μήνας στο Budget κλείνει ή ανοίγει ξανά", "bg.xfer": "Μια εγγραφή γίνεται μεταφορά", "bg.bal": "Υπόλοιπα λογαριασμών", "tool.bank": "Budget: νέες κινήσεις από τις τράπεζες", "hist.bgKept": "οι εγγραφές άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "iv.have": "Υπάρχει ήδη στο Invoices", "iv.paid": "εξοφλημένο", "hist.ivKept": "τα παραστατικά άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "st.new": "νέο", "st.qty": "καταμέτρηση", "ng.new": "νέα ομάδα", "ng.chg": "αλλάζει", "ng.title": "Να δοθούν οι ομάδες του Newsletter;", "ng.text": "Ονόματα, ετικέτες και πόσους ενεργούς συνδρομητές έχει η καθεμία· ποτέ διευθύνσεις.", "ng.none": "Δεν υπάρχουν ομάδες ακόμα.", "hist.stKept": "τα προϊόντα άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "hist.ngKept": "οι ομάδες άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι",
+      "bg.add": "Νέες εγγραφές στο Budget", "bg.change": "Αλλάζει μια εγγραφή του Budget", "bg.delete": "Διαγράφονται εγγραφές του Budget", "kb.card": "Κάρτα", "kb.subGone": "η υποεργασία αφαιρείται", "bg.areas": "Οι τομείς του Budget", "bg.cats": "Οι κατηγορίες του Budget", "bg.rules": "Οι κανόνες εισαγωγής του Budget", "bg.month": "Ένας μήνας στο Budget κλείνει ή ανοίγει ξανά", "bg.xfer": "Μια εγγραφή γίνεται μεταφορά", "bg.bal": "Υπόλοιπα λογαριασμών", "tool.bank": "Budget: νέες κινήσεις από τις τράπεζες", "hist.bgKept": "οι εγγραφές άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "iv.have": "Υπάρχει ήδη στο Invoices", "iv.paid": "εξοφλημένο", "hist.ivKept": "τα παραστατικά άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "st.new": "νέο", "st.qty": "καταμέτρηση", "ng.new": "νέα ομάδα", "ng.chg": "αλλάζει", "ng.title": "Να δοθούν οι ομάδες του Newsletter;", "ng.text": "Ονόματα, ετικέτες και πόσους ενεργούς συνδρομητές έχει η καθεμία· ποτέ διευθύνσεις.", "ng.none": "Δεν υπάρχουν ομάδες ακόμα.", "hist.stKept": "τα προϊόντα άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "hist.ngKept": "οι ομάδες άλλαξαν στο μεταξύ, οπότε έμειναν όπως είναι", "pl.link": "συνδέεται με την κάρτα «{c}» του Kanban", "pl.unlink": "αποσυνδέεται από την κάρτα του Kanban", "hist.plKept": "ο τίτλος άλλαξε στο μεταξύ, οπότε έμεινε όπως είναι", "pp.shop": "Author Portal · {s}", "pp.works": "{n} έργα", "pp.left": "{n} κάρτες μένουν έξω",
       "hist.noStickies": "οι Σημειώσεις δεν τρέχουν σε αυτό το παράθυρο του orOS",
       "hist.k.add": "Προσθήκη: {app}",
       "hist.k.change": "Αλλαγή: {app}",
@@ -3857,7 +3857,7 @@
                                             changes: chgApps.length > 0, creates: crIds, links: lkOn, partnerLinks: plOn, web: !!wmode && wmode !== "native", page: wmode === "native",
                                             actions: acts, history: hiOn,
                                             recipes: rcApps.map(function (a) { return a.id; }), rules: ruOn, newsletter: nlOn, cover: cvOn, openFile: fileOn, edits: edCats, rebuild: rbOn, house: rbOn, epub: rbOn, mockup: !builtin && !!installed().mockups && inFocus("mockups"),
-                                            lines: lineIds(apps), mail: mailOn(apps), kbCols: kbColsOn(chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), stockGate: stOn(chgApps), nlGroups: ngOn, files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode });
+                                            lines: lineIds(apps), mail: mailOn(apps), kbCols: kbColsOn(chgApps), pubLink: pubLinkOn(apps, chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), stockGate: stOn(chgApps), nlGroups: ngOn, files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode });
     if (ro) tools = tools.filter(function (x) { return !!RT_READ[x.name]; }).concat(builtin ? [] : RT.TOOLS);
     if (lean) tools = C.leanTools(tools, focus);
     var system = C.systemPrompt({
@@ -4133,6 +4133,8 @@
     if (call.name === "kanban_add_columns") return kanbanColumns(c, call.args, apps);
     if (call.name === "kanban_add_board") return kanbanColumns(c, call.args, apps, "add_board");   // KB-BOARD
     if (call.name === "kanban_change_card") return kanbanCard(c, call.args, apps);   // GATE-PAR 2026-12-03
+    if (call.name === "portal_push") return portalPushTool(call.args, apps);          // KB-PORTAL
+    if (call.name === "publish_link_kanban") return pubLinkTool(call.args, apps);     // KB-LINK2
     if (C.BUDGET_OPS[call.name]) return budgetTool(c, call.name, call.args, apps);   // AH-3
     if (call.name === "invoices_record") return invRecordTool(c, call.args, apps);   // INV-EXT-AS
     if (call.name === "stock_count") return stockCountTool(call.args, apps);   // GATE-PAR #17
@@ -8504,6 +8506,20 @@
       markAppDirty();
       return Promise.resolve({ ok: true });
     }
+    if (mem.pl) {   // KB-LINK2: a title's link of publish_link_kanban
+      var GP = gateCore();
+      if (!GP || typeof GP.pubLinkUndo !== "function") return Promise.resolve(undoFail(t("hist.noMod")));
+      return coreOf("OrosPublishCore", "../publish/core.js").then(function (PC) {
+        if (!PC) return undoFail(t("hist.noMod"));
+        var rp = GP.pubLinkUndo(PC, readStore(mem.key), mem.pl, now);
+        if (!rp.ok) return undoFail(t("hist.noMod"));
+        if (!rp.n) return undoFail(t("hist.plKept"));
+        if (!writeStore(mem.key, rp.data)) return undoFail(t("chg.storage"));
+        markAppDirty();
+        portalAuto();
+        return { ok: true };
+      });
+    }
     if (mem.ng) {   // NL-GROUPS: groups of newsletter_groups
       var GN = gateCore();
       if (!GN || typeof GN.nlGroupsUndo !== "function") return Promise.resolve(undoFail(t("hist.noMod")));
@@ -9383,6 +9399,85 @@
     return !!gateCore() && chgApps.some(function (a) { return a.id === "kanban"; });
   }
   function kbId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }   // = kanban.js uid
+  // KB-PORTAL / KB-LINK2 (parity with orOS Gate, Γλαρόλυκοι inbox
+  // gl-20261214-kbpub-portal-gate): crm/rs.js (OrosCrmProd) and
+  // publish/kbflow.js load in this frame, as for publish_titles (KB-PUB2).
+  function portalCore() {
+    return loadOnce("../crm/rs.js").then(function () { return window.OrosCrmProd || null; }, function () { return null; });
+  }
+  function pubKb() {
+    return portalCore().then(function (P) { return P ? loadOnce("../publish/kbflow.js").then(function () { return window.OrosPublishKb || null; }) : null; }, function () { return null; });
+  }
+  function portalEnv(kanban) {
+    var L = shopLinks(), shops = [];
+    try { shops = L ? L.list("woo") || [] : []; } catch (e) { shops = []; }
+    return { kanban: kanban || readStore("oros-kanban-data"), crm: readStore("oros-crm-data"), publish: readStore("oros-publish-data"), shops: shops, today: ymdNow() };
+  }
+  // the shell sends the portal list a few seconds after a change, as after the gate's (gate.js portalAuto)
+  function portalAuto() { var p = shell(); try { if (p && typeof p.orosPortalAuto === "function") p.orosPortalAuto(); } catch (e) {} }
+  function pubLinkOn(apps, chgApps) {
+    var G = gateCore();
+    return !!G && typeof G.pubLink === "function" && chgApps.some(function (a) { return a.id === "publish"; }) && apps.some(function (a) { return a.id === "kanban"; });
+  }
+  function portalPushTool(args, apps) {
+    var G = gateCore(), L = shopLinks(), kb = null;
+    changeApps(apps).forEach(function (x) { if (x.id === "kanban") kb = x; });
+    if (!kb || !G || typeof G.portalPush !== "function") return Promise.resolve({ content: "Error: the user does not let the assistant change Kanban.", err: 1 });
+    args = args && typeof args === "object" && !Array.isArray(args) ? args : {};
+    if (args.dry_run !== undefined && typeof args.dry_run !== "boolean") return Promise.resolve({ content: "Error: dry_run must be true or false.", err: 1 });
+    if (!L) return Promise.resolve({ content: "Error: this orOS window cannot reach the shop (Connected services is not loaded). Nothing was sent.", err: 1 });
+    var dry = args.dry_run === true;
+    return portalCore().then(function (P) {
+      if (!P) return { content: "Error: CRM's Author Portal code could not load; try again in a moment. Nothing was sent.", err: 1 };
+      var env = portalEnv(), none = G.portalNone(P, env);
+      if (none) return { content: JSON.stringify({ shops: [], note: none }) };
+      if (dry) return G.portalPush(P, env, L, true).then(function (d) { return { content: JSON.stringify(d) }; });
+      return G.portalPush(P, env, L, true).then(function (d0) {
+        var rows = d0.shops.map(function (o) { return { title: t("pp.shop", { s: o.shop }), sub: t("pp.works", { n: o.works.length }) + (o.left.length ? " · " + t("pp.left", { n: o.left.length }) : "") }; });
+        var base = { k: "create", app: kb.name, rows: rows };
+        return askCreate(kb.name, rows, false).then(function (ok) {
+          if (!ok || rows.some(function (r, i) { return ok.skip[i]; })) { base.st = "declined"; return { content: JSON.stringify({ sent: false, note: "The user did not send it. Nothing was sent." }), ui: base }; }
+          return G.portalPush(P, portalEnv(), L, false).then(function (d) {
+            base.st = "done";
+            base.added = rows.map(function (r, i) { return i; });
+            return { content: JSON.stringify(d), ui: base };
+          });
+        });
+      });
+    }, function () { return { content: "Error: CRM's Author Portal code could not load; try again in a moment. Nothing was sent.", err: 1 }; });
+  }
+  function pubLinkTool(args, apps) {
+    var G = gateCore(), app = null;
+    changeApps(apps).forEach(function (x) { if (x.id === "publish") app = x; });
+    if (!app || !G || typeof G.pubLink !== "function") return Promise.resolve({ content: "Error: the user does not let the assistant change Publishing.", err: 1 });
+    if (!apps.some(function (a) { return a.id === "kanban"; })) return Promise.resolve({ content: "Error: the user does not let the assistant read Kanban, so no card can be linked.", err: 1 });
+    args = args && typeof args === "object" && !Array.isArray(args) ? args : {};
+    var key = "oros-publish-data";
+    return Promise.all([coreOf("OrosPublishCore", "../publish/core.js"), pubKb()]).then(function (m) {
+      var PC = m[0], K = m[1];
+      if (!PC || !K) return { content: "Error: Publishing could not be loaded; try again in a moment. Nothing was changed.", err: 1 };
+      var test = G.pubLink(PC, K, readStore(key), readStore("oros-kanban-data"), args, Date.now());
+      if (!test.ok) return { content: "Error: " + test.err, err: 1, ui: { k: "chgErr", app: app.name } };
+      if (!test.data) return { content: JSON.stringify(test.out) };
+      var o = test.out, rows = [{ title: String(o.title || "").slice(0, 80), sub: o.unlinked ? t("pl.unlink") : t("pl.link", { c: o.kanban ? o.kanban.card : String(args.card || "") }) }];
+      var base = { k: "create", app: app.name, rows: rows };
+      return askCreate(app.name, rows, false).then(function (ok) {
+        if (!ok || ok.skip[0]) { base.st = "declined"; return { content: JSON.stringify({ done: false, note: "The user did not apply it. Nothing was changed." }), ui: base }; }
+        var res = G.pubLink(PC, K, readStore(key), readStore("oros-kanban-data"), args, Date.now());   // again on what is stored now
+        if (!res.ok) { base.st = "failed"; base.msg = res.err; return { content: "Error: " + res.err, err: 1, ui: base }; }
+        if (!res.data) { base.st = "done"; return { content: JSON.stringify(res.out), ui: base }; }
+        if (!writeStore(key, res.data)) { base.st = "failed"; base.msg = t("chg.storage"); return { content: "Error: Publishing could not be saved on the device (storage full?). Nothing was changed.", err: 1, ui: base }; }
+        markAppDirty();
+        portalAuto();
+        var uid = newId();
+        remember(uid, { app: "publish", key: key, pl: res.undo }, { kind: "change", act: "edit", app: "publish", name: app.name, items: [String(res.out.title || "")] });
+        base.st = "done";
+        base.u = uid;
+        base.added = [0];
+        return { content: JSON.stringify(Object.assign({}, res.out, { note: "The user applied it. They can undo it." })), ui: base };
+      });
+    }, function () { return { content: "Error: Publishing could not be loaded; try again in a moment. Nothing was changed.", err: 1 }; });
+  }
   // AH-3 (Gate parity, Chris 2026-11-28): Budget's areas, categories,
   // transfers and balances with the gate's own budgetWrite, after the
   // user's yes on a card; budget_refresh = Budget's Update now.
@@ -9697,12 +9792,20 @@
         if (!res.ok) { base.st = "failed"; base.msg = res.err; return { content: "Error: " + res.err + " Nothing was saved.", err: 1, ui: base }; }
         if (!writeStore(key, res.data)) { base.st = "failed"; base.msg = t("chg.storage"); return { content: "Error: Kanban could not be saved on the device (storage full?). Nothing was saved.", err: 1, ui: base }; }
         markAppDirty();
+        portalAuto();   // KB-PORTAL
         var uid = newId();
         remember(uid, { app: "kanban", key: key, kb: res.undo }, { kind: "change", act: "edit", app: "kanban", name: app.name, items: [t("kb.card") + " · " + String(args.card || "")] });
         base.st = "done";
         base.u = uid;
         base.added = rows.map(function (r, i) { return i; });
-        return { content: JSON.stringify({ app: "kanban", done: res.text, ids: res.ids, note: "The user applied it. They can undo it." }), ui: base };
+        var out = { app: "kanban", done: res.text, ids: res.ids, note: "The user applied it. They can undo it." };
+        if (args.portal === undefined) return { content: JSON.stringify(out), ui: base };
+        // KB-PORTAL: which step and creators the portal shows for the card, or why not (as the gate answers)
+        return portalCore().then(function (P) {
+          var pc = P && typeof G.portalCard === "function" ? G.portalCard(P, portalEnv(res.data), res.ids[0], args.portal === true) : null;
+          if (pc) out.portal = pc;
+          return { content: JSON.stringify(out), ui: base };
+        }, function () { return { content: JSON.stringify(out), ui: base }; });
       });
     }, function () { return { content: "Error: Kanban could not be loaded; try again in a moment.", err: 1 }; });
   }
