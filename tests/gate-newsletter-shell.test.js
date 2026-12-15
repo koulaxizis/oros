@@ -44,7 +44,9 @@ const b64u = (b) => Buffer.from(b).toString("base64").replace(/\+/g, "-").replac
 const NL = { ver: 1, lists: [{ id: "lst1", m: 1, name: "Γλαρόλυκοι", salt: "abcdefghijk" }],
   subs: [["sa1", ["Πελάτες"]], ["sa2", ["Πελάτες", "Τύπος"]], ["sa3", ["Ομάδα"]], ["sa4", ["Καταστήματα"]]].map(([id, tags]) => ({ id, m: 1, list: "lst1", email: id + "@example.org", tags, at: 1, conf: 2 })) };
 
-async function run(level) {
+async function run(level, seed, makeArgs) {
+  seed = seed || NL;
+  makeArgs = makeArgs || { groups: [{ name: "Πελάτες" }, { name: "Τύπος" }, { name: "Ομάδα" }, { name: "Καταστήματα" }] };
   const ID = "GaTeBoX0123456789_-abc", TOK = "T".repeat(43);
   const srv = await serve();
   const br = await PW.chromium.launch({ args: ["--no-sandbox"] });
@@ -64,7 +66,7 @@ async function run(level) {
       sessionStorage.setItem("seeded", "1");
       localStorage.setItem("oros-gate", JSON.stringify({ on: true, id: ID, tok: TOK, r: "https://relay.test", lv: { newsletter: level }, at: 1, lvd: 1 }));
       localStorage.setItem("oros-newsletter-data", JSON.stringify(NL));
-    }, [ID, TOK, level, NL]);
+    }, [ID, TOK, level, seed]);
     await page.goto("http://127.0.0.1:" + srv.address().port + "/?standalone");
     for (let i = 0; i < 40 && !sock; i++) await page.waitForTimeout(250);
     await page.waitForTimeout(2500);
@@ -77,11 +79,14 @@ async function run(level) {
     };
     const apps = await call("list_apps", {});
     const read = await call("newsletter_groups", {});
-    const make = await call("newsletter_groups", { groups: [{ name: "Πελάτες" }, { name: "Τύπος" }, { name: "Ομάδα" }, { name: "Καταστήματα" }] });
-    const segs = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("oros-newsletter-data")); return window.OrosNewsletterCore.segsOf(window.OrosNewsletterCore.normalize(d), "lst1").map((g) => [g.name, g.tags]); });
+    const make = await call("newsletter_groups", makeArgs);
+    const lid = await page.evaluate(() => { const d = window.OrosNewsletterCore.normalize(JSON.parse(localStorage.getItem("oros-newsletter-data"))); const l = d.lists.filter((x) => !x.del)[0]; return l ? l.id : ""; });
+    const lists = await page.evaluate(() => window.OrosNewsletterCore.normalize(JSON.parse(localStorage.getItem("oros-newsletter-data"))).lists.filter((x) => !x.del).map((l) => [l.name, l.from, l.lang, l.addr]));
+    const segs = await page.evaluate((lid) => { const d = JSON.parse(localStorage.getItem("oros-newsletter-data")); return window.OrosNewsletterCore.segsOf(window.OrosNewsletterCore.normalize(d), lid).map((g) => [g.name, g.tags]); }, lid);
     const undo = await page.evaluate(() => { const G = window.orosGate, c = G.changes().filter((e) => e.app === "newsletter" && e.undo)[0]; return c ? G.undo(c.id) : null; });
-    const after = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("oros-newsletter-data")); return window.OrosNewsletterCore.segsOf(window.OrosNewsletterCore.normalize(d), "lst1").length; });
-    return { apps, read, make, segs, undo, after, errs };
+    const after = await page.evaluate((lid) => { const d = JSON.parse(localStorage.getItem("oros-newsletter-data")); return window.OrosNewsletterCore.segsOf(window.OrosNewsletterCore.normalize(d), lid).length; }, lid);
+    const listsAfter = await page.evaluate(() => window.OrosNewsletterCore.normalize(JSON.parse(localStorage.getItem("oros-newsletter-data"))).lists.filter((x) => !x.del).length);
+    return { apps, read, make, lists, segs, undo, after, listsAfter, errs };
   } finally { await br.close(); srv.close(); }
 }
 const opt = { skip: PW ? false : "Playwright / Chromium not installed", timeout: 180000 };
@@ -111,4 +116,20 @@ test("Newsletter at read only: groups are read, a change is refused", opt, async
   assert.equal(r.read && r.read.ok, true, JSON.stringify(r.read));
   assert.equal(r.make && r.make.ok, false);
   assert.deepEqual(r.segs, []);
+});
+
+// NL-LIST: Newsletter without a list: new_list makes it with the four groups; undo takes both away
+test("Newsletter without a list: new_list makes the list and four groups, undo takes them away", opt, async () => {
+  const r = await run("write", { ver: 1 }, { list: "Γλαρόλυκοι", new_list: { from: "news@example.org", from_name: "Γλαρόλυκοι", address: "Οδός 1, 10000 Αθήνα", language: "el" },
+    groups: [{ name: "Πελάτες" }, { name: "Τύπος" }, { name: "Ομάδα" }, { name: "Καταστήματα" }] });
+  assert.deepEqual(r.errs, []);
+  assert.equal(r.read && r.read.ok, true, JSON.stringify(r.read));
+  assert.deepEqual(JSON.parse(r.read.c).lists, []);
+  assert.equal(r.make && r.make.ok, true, JSON.stringify(r.make));
+  const m = JSON.parse(r.make.c);
+  assert.equal(m.list_made.name, "Γλαρόλυκοι");
+  assert.deepEqual(r.lists, [["Γλαρόλυκοι", "news@example.org", "el", "Οδός 1, 10000 Αθήνα"]]);
+  assert.equal(r.segs.length, 4);
+  assert.equal(r.undo && r.undo.ok, true, JSON.stringify(r.undo));
+  assert.equal(r.listsAfter, 0, "undo took the empty list away too");
 });

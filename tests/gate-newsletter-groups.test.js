@@ -132,3 +132,64 @@ test("wiring: Newsletter may be changed, list_apps offers the tool, queued close
   assert.match(as, /call\.name === "newsletter_groups"\) return nlGroupsTool/);
   assert.match(as, /if \(mem\.ng\)/);
 });
+
+// NL-LIST (Γλαρόλυκοι inbox gl-20261215-newsletter-list): new_list makes
+// the list when Newsletter has none by that name, then its groups.
+test("new_list: makes the list and its groups in one call; the same name again uses it as it is", () => {
+  const nl = { from: "news@example.org", from_name: "Γλαρόλυκοι", address: "Οδός 1, 10000 Αθήνα", language: "el" };
+  const r = G.nlGroups(C, {}, { list: "Γλαρόλυκοι", new_list: nl, groups: [{ name: "Πελάτες" }, { name: "Τύπος" }, { name: "Ομάδα" }, { name: "Καταστήματα" }] }, NOW, newId);
+  assert.equal(r.ok, true, r.err);
+  assert.equal(r.listMade, true);
+  assert.equal(r.n, 5);
+  const l = C.normalize(r.data).lists[0];
+  assert.deepEqual([l.name, l.from, l.fromName, l.lang, l.addr, l.chan], ["Γλαρόλυκοι", "news@example.org", "Γλαρόλυκοι", "el", "Οδός 1, 10000 Αθήνα", ""]);
+  assert.match(l.salt, /^[a-z0-9]{8,32}$/);
+  assert.equal(C.segsOf(r.data, l.id).length, 4);
+  const ans = G.nlAnswer(C, r);
+  assert.equal(ans.list_made.name, "Γλαρόλυκοι");
+  assert.match(ans.list_made.sending_account, /none yet/);
+  // the only sending account is taken
+  const one = G.nlGroups(C, { chans: [{ id: "chan1", m: 1, name: "Mail", kind: "mail" }] }, { new_list: Object.assign({ name: "Λίστα" }, nl) }, NOW, newId);
+  assert.equal(one.ok, true, one.err);
+  assert.equal(C.normalize(one.data).lists[0].chan, "chan1");
+  assert.deepEqual(one.rows, []);
+  // again: the list is there, used as it is (its sender is not changed)
+  const again = G.nlGroups(C, r.data, { list: "γλαρολυκοι", new_list: { from: "other@example.org", address: "Άλλη" }, groups: [{ name: "Πελάτες" }] }, NOW + 1, newId);
+  assert.equal(again.ok, true, again.err);
+  assert.equal(again.data, null);
+  assert.equal(again.listMade, false);
+  const more = G.nlGroups(C, r.data, { list: "Γλαρόλυκοι", new_list: nl, groups: [{ name: "Συνεργάτες" }] }, NOW + 1, newId);
+  assert.equal(more.n, 1);
+  assert.equal(C.normalize(more.data).lists.length, 1);
+  assert.equal(C.normalize(more.data).lists[0].from, "news@example.org");
+});
+
+test("new_list refusals and undo", () => {
+  const bad = (args, re, raw) => { const r = G.nlGroups(C, raw || {}, args, NOW, newId); assert.equal(r.ok, false, JSON.stringify(r)); assert.match(r.err, re); };
+  bad({ new_list: "x" }, /new_list must be an object/);
+  bad({ new_list: { from: "a@example.org", address: "Α" } }, /name the list/);
+  bad({ list: "Α", new_list: { name: "Β", from: "a@example.org", address: "Α" } }, /two lists/);
+  bad({ list: "Α", new_list: { from: "no", address: "Α" } }, /from must be/);
+  bad({ list: "Α", new_list: { from: "a@example.org" } }, /postal address/);
+  bad({ list: "Α", new_list: { from: "a@example.org", address: "Α", language: "de" } }, /language must be en or el/);
+  bad({ list: "Α", new_list: { from: "a@example.org", address: "Α", reply_to: "x" } }, /reply_to/);
+  bad({ list: "Α", new_list: { from: "a@example.org", address: "Α" }, groups: [] }, /1 to 20/);
+  // undo: the list and its groups go while it is unused
+  const r = G.nlGroups(C, {}, { list: "Α", new_list: { from: "a@example.org", address: "Α" }, groups: [{ name: "Πελάτες" }] }, NOW, newId);
+  const u = G.nlGroupsUndo(C, r.data, r.undo, NOW + 1000);
+  assert.equal(u.ok, true);
+  assert.equal(u.n, 2);
+  assert.equal(C.normalize(u.data).lists.filter((l) => !l.del).length, 0);
+  // a subscriber joined meanwhile: the list stays, the group still goes
+  const lid = r.list.id, d2 = JSON.parse(JSON.stringify(r.data));
+  d2.subs = [{ id: "sz1", m: NOW + 5, list: lid, email: "z@example.org", tags: [], at: 1, conf: 2 }];
+  const u2 = G.nlGroupsUndo(C, d2, r.undo, NOW + 1000);
+  assert.equal(u2.n, 1);
+  assert.equal(u2.kept, 1);
+  assert.equal(C.normalize(u2.data).lists.filter((l) => !l.del).length, 1);
+  // relay: new_list is a change, waits for an orOS that knows it, schema = Assistant's
+  assert.ok(R.minVer("newsletter_groups", { new_list: {} }) > R.minVer("newsletter_groups", {}));
+  const rt = R.TOOLS.find((t) => t.name === "newsletter_groups");
+  assert.deepEqual(rt.inputSchema.properties.new_list.required, ["from", "address"]);
+  assert.match(read("relay/gate.js"), /args\.groups !== undefined \|\| args\.new_list !== undefined/);
+});

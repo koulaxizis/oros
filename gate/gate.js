@@ -938,13 +938,19 @@
   // changes groups by name (a new one takes the tag of its own name
   // unless tags are given). Subscribers, deletions and purchase rules
   // stay in the app. Undo restores each group while unchanged since.
+  // NL-LIST (Γλαρόλυκοι inbox gl-20261215-newsletter-list): new_list
+  // makes the list the groups belong to when Newsletter has none by that
+  // name (its sender, postal address and language given; the only
+  // sending account when there is one), undone with the groups while it
+  // has no subscriber or issue; a list of that name already there is
+  // used as it is.
   var NLG = { groups: 20, name: 120, tag: 40, tags: 20 };
   var NLG_BUSY = ["sched", "sending", "paused"];
   function nlLive(a) { return (Array.isArray(a) ? a : []).filter(function (x) { return isObj(x) && !x.del; }); }
   // the list a call means → { l } | { err }
   function nlList(d, want, lists) {
     var ls = nlLive(d.lists), w = xText(want, NLG.name);
-    if (!ls.length) return { err: "Newsletter has no list yet: the owner makes one in the app first. Nothing was changed." };
+    if (!ls.length) return { err: "Newsletter has no list yet: make it with new_list (its sender and postal address) or the owner makes one in the app. Nothing was changed." };
     if (!w) {
       if (ls.length === 1 || !lists) return ls.length === 1 ? { l: ls[0] } : { all: ls };
       return { err: "Newsletter has " + ls.length + " lists (" + ls.map(function (l) { return l.name; }).join(", ") + "): name one with list. Nothing was changed." };
@@ -975,15 +981,39 @@
     return { ok: true, data: { lists: ls.map(function (l) { return nlListOut(C, d, l); }),
                                note: "A group gets the active subscribers of its list with its tags (any or all of them) and its language. Subscribers get tags in Newsletter (by hand or a CSV import's tags column); their addresses are never shown here." } };
   }
+  // NL-LIST: new_list → { l, rec (a new list's record) } | { err }
+  function nlNewList(C, d, args, now, newId) {
+    var nl = args.new_list, name = xText(nl.name !== undefined ? nl.name : args.list, NLG.name);
+    if (!name) return { err: "new_list: name the list (new_list.name or list)." };
+    if (args.list !== undefined && nl.name !== undefined && fold(xText(args.list, NLG.name)) !== fold(name)) return { err: "new_list: list and new_list.name name two lists; give one name." };
+    var ls = nlLive(d.lists), hit = ls.filter(function (l) { return fold(l.name) === fold(name); })[0];
+    if (hit) return { l: hit, rec: null };
+    var from = typeof nl.from === "string" ? C.normEmail(nl.from) : "";
+    if (!from) return { err: "new_list: from must be the sender's e-mail address (the address the issues come from). Nothing was changed." };
+    var addr = typeof nl.address === "string" ? nl.address.trim() : "";
+    if (!addr || addr.length > C.LIM.addr) return { err: "new_list: address must be the sender's postal address (shown at the foot of every issue, the law asks for it), at most " + C.LIM.addr + " characters. Nothing was changed." };
+    if (nl.reply_to !== undefined && !C.normEmail(String(nl.reply_to))) return { err: "new_list: reply_to must be an e-mail address." };
+    if (nl.language !== undefined && nl.language !== "en" && nl.language !== "el") return { err: "new_list: language must be en or el." };
+    if (nl.why !== undefined && (typeof nl.why !== "string" || nl.why.length > C.LIM.why)) return { err: "new_list: why must be a text of at most " + C.LIM.why + " characters." };
+    if (ls.length >= C.LIM.lists) return { err: "Newsletter keeps at most " + C.LIM.lists + " lists. Nothing was changed." };
+    var chans = nlLive(d.chans);
+    var rec = C.normList({ id: newId("l"), m: Math.floor(now), name: name, chan: chans.length === 1 ? chans[0].id : "",
+                           from: from, fromName: xText(nl.from_name, NLG.name), reply: nl.reply_to ? String(nl.reply_to) : "",
+                           lang: nl.language === "el" ? "el" : "en", addr: addr, why: typeof nl.why === "string" ? nl.why : "",
+                           salt: C.randomId("", null) });
+    return { l: rec, rec: rec };
+  }
   // → { ok, data, rows, undo, n } | { ok: false, err }; newId() makes a segment id
   function nlGroups(C, raw, args, now, newId) {
     if (!isObj(args)) return { ok: false, err: "The arguments must be an object." };
     var list = args.groups;
-    if (!Array.isArray(list) || !list.length || list.length > NLG.groups) return { ok: false, err: "groups must be a list of 1 to " + NLG.groups + " groups." };
+    if (args.new_list !== undefined && !isObj(args.new_list)) return { ok: false, err: "new_list must be an object." };
+    if (list === undefined && args.new_list !== undefined) list = [];
+    else if (!Array.isArray(list) || !list.length || list.length > NLG.groups) return { ok: false, err: "groups must be a list of 1 to " + NLG.groups + " groups." };
     var d = C.normalize(isObj(raw) ? raw : {});
-    var pick = nlList(d, args.list, true);
+    var pick = args.new_list !== undefined ? nlNewList(C, d, args, now, newId) : nlList(d, args.list, true);
     if (pick.err) return { ok: false, err: pick.err };
-    var l = pick.l, mine = C.segsOf(d, l.id), seen = {}, plan = [], made = 0;
+    var l = pick.l, newL = pick.rec || null, mine = newL ? [] : C.segsOf(d, l.id), seen = {}, plan = [], made = 0;
     var busy = {};
     nlLive(d.issues).forEach(function (x) { if (x.list === l.id && x.seg && NLG_BUSY.indexOf(x.st) >= 0) busy[x.seg] = 1; });
     for (var i = 0; i < list.length; i++) {
@@ -1046,11 +1076,14 @@
     });
     var bz = rows.filter(function (r) { return r.st === "busy"; })[0];
     if (bz) return { ok: false, err: "groups[" + bz.i + "]: the group \"" + bz.rec.name + "\" is the audience of an issue that is scheduled or being sent; change it in Newsletter after that issue. Nothing was changed." };
-    if (!undo.length) return { ok: true, data: null, rows: rows, list: l, undo: null, n: 0 };
+    if (!undo.length && !newL) return { ok: true, data: null, rows: rows, list: l, undo: null, n: 0, listMade: false };
+    if (newL) d.lists = d.lists.concat([newL]);
     var segs = d.segs.filter(function (g) { return !recs[g.id]; });
     Object.keys(recs).forEach(function (id) { segs.push(recs[id]); });
     d.segs = segs;
-    return { ok: true, data: C.normalize(d), rows: rows, list: l, undo: { app: "newsletter", segs: undo }, n: undo.length };
+    var u = { app: "newsletter", segs: undo };
+    if (newL) u.lists = [{ id: newL.id, m: newL.m }];
+    return { ok: true, data: C.normalize(d), rows: rows, list: l, undo: u, n: undo.length + (newL ? 1 : 0), listMade: !!newL };
   }
   // the answer: each group as it is now, with its active subscribers
   function nlGroupsAfter(C, data, l, rows) {
@@ -1063,6 +1096,24 @@
   // → { ok, data, n, kept } | { ok: false }
   function nlGroupsUndo(C, raw, u, now) {
     if (!isObj(u) || u.app !== "newsletter" || !Array.isArray(u.segs) || !isObj(raw)) return { ok: false };
+    var r0 = nlGroupsUndoSegs(C, raw, u, now);
+    if (!Array.isArray(u.lists)) return r0;
+    // NL-LIST: a list it made goes too, unless it has been changed or has
+    // subscribers or issues (or groups that stay) since
+    var d = r0.data, n = r0.n, kept = r0.kept;
+    u.lists.forEach(function (r) {
+      if (!isObj(r) || typeof r.id !== "string") return;
+      var at = -1;
+      for (var i = 0; i < d.lists.length; i++) if (d.lists[i].id === r.id) { at = i; break; }
+      if (at < 0 || d.lists[at].del) return;
+      var cur = d.lists[at], used = nlLive(d.subs).some(function (x) { return x.list === r.id; }) || nlLive(d.issues).some(function (x) { return x.list === r.id; }) || nlLive(d.segs).some(function (x) { return x.list === r.id; });
+      if (cur.m !== r.m || used) { kept++; return; }
+      d.lists[at] = { id: cur.id, m: stampAfter(now, cur.m), del: 1 };
+      n++;
+    });
+    return { ok: true, data: C.normalize(d), n: n, kept: kept };
+  }
+  function nlGroupsUndoSegs(C, raw, u, now) {
     var d = C.normalize(raw), n = 0, kept = 0;
     u.segs.forEach(function (r) {
       if (!isObj(r) || typeof r.id !== "string") return;
@@ -3783,7 +3834,7 @@
     return out;
   }
   var core = { mailAttArgs: mailAttArgs, mailAttPick: mailAttPick, mailAttBlocked: mailAttBlocked, mailAttFile: mailAttFile, mailArgs: mailArgs, mailMask: mailMask, mailPlainRx: mailPlainRx, mailRef: mailRef, mailRefParse: mailRefParse, mailPick: mailPick, mailRows: mailRows, mailSummary: mailSummary, mailItem: mailItem, MAIL_NOTE: MAIL_NOTE,
-              screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesBills: invoicesBills, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, stockCount: stockCount, stockShopPlan: stockShopPlan, stockBrand: stockBrand, stockApply: stockApply, stockUndo: stockUndo, stockAfter: stockAfter, nlGroups: nlGroups, nlGroupsRead: nlGroupsRead, nlGroupsUndo: nlGroupsUndo, nlGroupsAfter: nlGroupsAfter, NLG: NLG, publishTitles: publishTitles, pubLink: pubLink, pubLinkUndo: pubLinkUndo, portalShops: portalShops, portalPlans: portalPlans, portalCard: portalCard, portalReport: portalReport, portalPush: portalPush, portalNone: portalNone, portalSend: portalSend, PORTAL_WHY: PORTAL_WHY,
+              screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesBills: invoicesBills, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, stockCount: stockCount, stockShopPlan: stockShopPlan, stockBrand: stockBrand, stockApply: stockApply, stockUndo: stockUndo, stockAfter: stockAfter, nlGroups: nlGroups, nlGroupsRead: nlGroupsRead, nlGroupsUndo: nlGroupsUndo, nlGroupsAfter: nlGroupsAfter, nlAnswer: nlAnswer, NLG: NLG, publishTitles: publishTitles, pubLink: pubLink, pubLinkUndo: pubLinkUndo, portalShops: portalShops, portalPlans: portalPlans, portalCard: portalCard, portalReport: portalReport, portalPush: portalPush, portalNone: portalNone, portalSend: portalSend, PORTAL_WHY: PORTAL_WHY,
                relayOf: relayOf, RELAY: RELAY, isLate: isLate, budgetWrite: budgetWrite, budgetUndo: budgetUndo, canWrite: canWrite,
                kanbanWrite: kanbanWrite, kanbanUndo: kanbanUndo, lvFrom: lvFrom, joinHash: joinHash, chgMerge: chgMerge, seatMerge: seatMerge, seatClean: seatClean,
                stableArgs: stableArgs, digMerge: digMerge, digClean: digClean, digDue: digDue, digText: digText, ymd: ymd,
@@ -5862,20 +5913,30 @@
     if (okIds.indexOf("newsletter") < 0) return Promise.resolve({ ok: false, c: "The owner does not let Claude read Newsletter (orOS › Settings › Connected services › orOS Gate)." });
     if (!C || typeof C.normSeg !== "function") return Promise.resolve({ ok: false, c: "Newsletter is not loaded on the device yet; try again in a moment. Nothing was changed." });
     var raw = readStore("oros-newsletter-data");
-    if (a0.groups === undefined) {
+    if (a0.groups === undefined && a0.new_list === undefined) {
       var rd = nlGroupsRead(C, raw, a0);
       return Promise.resolve(rd.ok ? { ok: true, a: ["newsletter"], k: rd.data.lists.length, c: JSON.stringify(rd.data) } : { ok: false, c: rd.err });
     }
     if (!canWrite(p.lv, p.hold, "newsletter", now)) return Promise.resolve({ ok: false, c: closedMsg(p, "newsletter", names.newsletter || "Newsletter") });
     var r = nlGroups(C, raw, a0, now, function (pre) { return C.randomId(pre); });
     if (!r.ok) return Promise.resolve({ ok: false, c: r.err });
-    if (!r.data) return Promise.resolve({ ok: true, a: ["newsletter"], k: 0, c: JSON.stringify({ list: r.list.name, groups: nlGroupsAfter(C, C.normalize(isObj(raw) ? raw : {}), r.list, r.rows), note: "Nothing new: every group is already like this." }) });
+    if (!r.data) return Promise.resolve({ ok: true, a: ["newsletter"], k: 0, c: JSON.stringify({ list: r.list.name, groups: nlGroupsAfter(C, C.normalize(isObj(raw) ? raw : {}), r.list, r.rows), note: a0.new_list !== undefined ? "The list \"" + r.list.name + "\" was already there and is used as it is; nothing new." : "Nothing new: every group is already like this." }) });
     if (at && lateIn(raw, r.data, at)) return Promise.resolve({ ok: false, late: 1, c: LATE_TXT });
     if (!writeJSON("oros-newsletter-data", r.data)) return Promise.resolve({ ok: false, c: "orOS could not save the change on the device; nothing was changed." });
     dirty();
     var uid = remember("newsletter", "newsletter_groups", r.undo, now, r.n);
-    return Promise.resolve({ ok: true, a: ["newsletter"], k: r.n, u: uid, c: JSON.stringify({ list: r.list.name, groups: nlGroupsAfter(C, r.data, r.list, r.rows),
-      note: "Each group is the active subscribers of the list with its tags; subscribers get tags in Newsletter (by hand or a CSV import's tags column). An issue picks a group as its audience in Newsletter." }) });
+    return Promise.resolve({ ok: true, a: ["newsletter"], k: r.n, u: uid, c: JSON.stringify(nlAnswer(C, r)) });
+  }
+  // the answer of a change (gate and Assistant)
+  function nlAnswer(C, r) {
+    var o = { list: r.list.name, groups: nlGroupsAfter(C, r.data, r.list, r.rows),
+              note: "Each group is the active subscribers of the list with its tags; subscribers get tags in Newsletter (by hand or a CSV import's tags column). An issue picks a group as its audience in Newsletter." };
+    if (r.listMade) {
+      var l = C.list(r.data, r.list.id) || r.list;
+      o.list_made = { name: l.name, from: l.from, language: l.lang, sending_account: l.chan ? "set (the only one)" : "none yet: the owner picks it in Newsletter (list settings)" };
+      o.note += " The new list is empty; the owner turns on one-click unsubscribe from its card in Newsletter (offered there).";
+    }
+    return o;
   }
   // links/woo.js (the Stock app's shop mapping), loaded on first use
   var wooP = null;

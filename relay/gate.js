@@ -839,11 +839,23 @@ export const TOOLS = [
   ,
   {
     name: "newsletter_groups",
-    description: "Newsletter's recipient groups (its segments, «Τμήματα»): a group is the active subscribers of one list with some tags (any or all of them) and, if set, one language; an issue picks a group as its audience in Newsletter. Without groups: lists each list with its groups and the tags its subscribers have, each with how many active subscribers it has (counts only, never an address); this works with orOS closed from the copy. With groups: makes the groups that do not exist yet and changes the others, matched by name in the list, at most 20 per call, all or none; a new group takes the tag of its own name (group \"Press\" = subscribers tagged \"Press\") unless tags are given; new_name renames one. Subscribers get their tags in Newsletter (by hand or a CSV import's tags column), never here; deleting a group and purchase rules stay in the app; a group that a scheduled or sending issue uses is not changed. Changes work when the owner lets Claude change Newsletter and has not paused changes; with orOS closed they wait and are applied when orOS opens. The owner is notified and can undo it.",
+    description: "Newsletter's recipient groups (its segments, «Τμήματα»): a group is the active subscribers of one list with some tags (any or all of them) and, if set, one language; an issue picks a group as its audience in Newsletter. Without groups: lists each list with its groups and the tags its subscribers have, each with how many active subscribers it has (counts only, never an address); this works with orOS closed from the copy. With groups: makes the groups that do not exist yet and changes the others, matched by name in the list, at most 20 per call, all or none; a new group takes the tag of its own name (group \"Press\" = subscribers tagged \"Press\") unless tags are given; new_name renames one. new_list makes the list first when Newsletter has no list of that name (a list already there by that name is used as it is): give its sender address, postal address and language; it gets the only sending account when there is one (else the owner picks it in Newsletter), and undo removes it while it has no subscribers or issues. Subscribers get their tags in Newsletter (by hand or a CSV import's tags column), never here; deleting a group and purchase rules stay in the app; a group that a scheduled or sending issue uses is not changed. Changes work when the owner lets Claude change Newsletter and has not paused changes; with orOS closed they wait and are applied when orOS opens. The owner is notified and can undo it.",
     inputSchema: {
       type: "object",
       properties: {
         list: { type: "string", description: "The list's name or id; may be left out when Newsletter has one list." },
+        new_list: { type: "object", description: "Makes the list (named here or by list) when Newsletter has none by that name; groups may then be left out.",
+          properties: {
+            name: { type: "string", description: "The list's name (at most 120 characters), when list does not give it." },
+            from: { type: "string", description: "The sender's e-mail address (the From of every issue)." },
+            from_name: { type: "string", description: "The sender's name shown with it." },
+            reply_to: { type: "string", description: "Where replies go, when not to from." },
+            language: { type: "string", enum: ["en", "el"], description: "The list's language (default en)." },
+            address: { type: "string", description: "The sender's postal address, at the foot of every issue (the law asks for it)." },
+            why: { type: "string", description: "Why people get it (\"You signed up at …\"), at the foot of every issue." }
+          },
+          required: ["from", "address"],
+          additionalProperties: false },
         groups: { type: "array", minItems: 1, maxItems: 20, items: {
           type: "object",
           properties: {
@@ -2893,7 +2905,11 @@ export function kbRefsIn(v, out) {
 }
 function hasPref(v) { return typeof v === "string" ? KB_PREF.test(v.trim()) : Array.isArray(v) ? v.some(hasPref) : v && typeof v === "object" ? Object.keys(v).some((k) => hasPref(v[k])) : false; }
 const PL_AI_OPS = ["generate", "nobg", "fill", "expand", "upscale", "image", "create"];
+// NL-LIST: newsletter_groups with new_list; an older orOS would ignore it
+// (and answer "no list yet" or a read), so the call waits for one that knows it
+export const NL_LIST_MV = 104100;
 export function minVer(name, args) {
+  if (name === "newsletter_groups" && args && typeof args === "object" && args.new_list !== undefined) return NL_LIST_MV;
   if (Object.prototype.hasOwnProperty.call(TOOL_MV, name)) return TOOL_MV[name];
   if (name === "edit_in_app" && args && typeof args === "object") {
     const app = typeof args.app === "string" ? args.app.toLowerCase() : "";
@@ -4235,7 +4251,7 @@ export class GateBox {
       if (h) return h.ok ? withPend(h, args && typeof args.app === "string" && args.app ? [args.app.toLowerCase()] : null) : h;
     }
     // NL-GROUPS: newsletter_groups without groups only reads: from the copy
-    if (name === "newsletter_groups" && !(args && typeof args === "object" && args.groups !== undefined)) {
+    if (name === "newsletter_groups" && !(args && typeof args === "object" && (args.groups !== undefined || args.new_list !== undefined))) {
       if (!cp.lv || (cp.lv.newsletter !== "read" && cp.lv.newsletter !== "write")) return { ok: false, c: "The owner does not let Claude read Newsletter (as of " + when + ")." };
       const key = name + " " + stableArgs(args), def = cp.ans[name + " {}"];
       if (typeof cp.ans[key] === "string") return withPend({ ok: true, c: "[orOS is closed: this is the copy of " + when + "]\n" + cp.ans[key] }, ["newsletter"]);
