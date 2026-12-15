@@ -1228,7 +1228,7 @@
       return q.then(function () {
         return portalKey(L, pl.shop).then(function (k) {
           var o = rep[i];
-          if (!k) { o.status = "nokey"; o.about = "this device has no contracts key for the shop (CRM › Settings › Author Portal), so nothing goes from here"; return; }
+          if (!k) { o.status = "nokey"; o.about = "this device has no contracts key for the shop (Settings › Connected services › the shop › Contracts key), so nothing goes from here"; return; }
           if (dry) { o.status = o.same_as_sent ? "already sent" : "would send"; return; }
           return portalSend(P, L, pl.shop, pl.x).then(function (r) {
             o.status = "sent"; o.saved = r.saved;
