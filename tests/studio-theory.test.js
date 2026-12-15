@@ -313,7 +313,7 @@ test("TH-4: Greek syllables by the spelling rules, synizesis, the stress; hyphen
   assert.equal(syl("Lie-be"), "Lie-be", "a hyphen keeps the German e");
   // a word with no vowel leans on the next; _ holds
   assert.deepEqual(TH.smfLyrics([[60, 0, 1], [62, 1, 1], [64, 2, 1], [65, 3, 1], [67, 4, 1]], "Σ’ αγαπώ _\nκαρ-διά"),
-    [[0, "Σ’ α-"], [1, "γα-"], [2, "πώ"], [4, "/καρ-"]]);
+    [[0, "Σ’ α-"], [1, "γα-"], [2, "πώ"], [4, "/καρ-"], [4, "διά"]], "a syllable with no note goes at the last note");
 });
 
 test("TH-4: the prosody check: a weak syllable on a stronger beat, syllables without notes", () => {

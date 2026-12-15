@@ -454,16 +454,20 @@
     return { map: map, extra: Math.max(0, toks.length - on.length), toks: toks };
   }
   // the syllables as karaoke lyric events: [[at, "syl-"]] ("-" when the
-  // word goes on, "/" before the first syllable of a new line)
+  // word goes on, "/" before the first syllable of a new line); syllables
+  // that have no note go at the last note, so the words are never lost
   function smfLyrics(notes, textIn, gap) {
-    var out = [], lastLine = 0;
-    lyricMap(notes, textIn, gap).map.forEach(function (m) {
-      var tk = m.tok;
-      if (!tk || tk.hold) return;
+    var out = [], lastLine = 0, r = lyricMap(notes, textIn, gap), lastAt = 0;
+    var put = function (at, tk) {
       var pre = out.length && tk.k === 0 && tk.line !== lastLine ? "/" : "";
       lastLine = tk.line;
-      out.push([m.at, pre + tk.t + (tk.k < tk.n - 1 ? "-" : "")]);
+      out.push([at, pre + tk.t + (tk.k < tk.n - 1 ? "-" : "")]);
+    };
+    r.map.forEach(function (m) {
+      lastAt = m.at;
+      if (m.tok && !m.tok.hold) put(m.at, m.tok);
     });
+    r.toks.slice(r.map.length).forEach(function (tk) { if (!tk.hold) put(lastAt, tk); });
     return out;
   }
   // the weight of a beat: the bar's first 4, the middle of an even bar 3,
