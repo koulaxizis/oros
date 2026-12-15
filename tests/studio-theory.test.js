@@ -269,7 +269,7 @@ test("TH-3: the notes command takes a feel; the same command gives the same note
   assert.deepEqual(ca.n.map((q) => q[0]).sort(), [61, 72, 72], "no pitch moves");
   assert.ok(CMD.check([{ op: "notes", feel: "lofi" }]).ok);
   assert.match(CMD.check([{ op: "notes", feel: "funk" }]).err || "", /not allowed/);
-  assert.match(CMD.check([{ op: "notes" }]).err || "", /give semis, vel or feel/);
+  assert.match(CMD.check([{ op: "notes" }]).err || "", /give semis, vel, feel or lyrics/);
   assert.match(CMD.GUIDE, /feel \(TH-3, humanize/);
 });
 
@@ -291,4 +291,85 @@ test("TH-1: the Assistant's guide carries the craft notes, short", () => {
   assert.match(CMD.GUIDE, /zeibekiko 9\/8 counted 2\+2\+2\+3/);
   assert.match(CMD.GUIDE, /review again before you call it done\.$/);
   assert.ok(CMD.GUIDE.length < 16000, "the guide stays small: " + CMD.GUIDE.length);
+});
+
+// ---------- TH-4: lyrics and Greek prosody ----------
+test("TH-4: Greek syllables by the spelling rules, synizesis, the stress; hyphens for other languages", () => {
+  const syl = (w) => TH.syllables(w).map((s) => s.t + (s.s ? "*" : "")).join("-");
+  assert.equal(syl("καρδιά"), "καρ-διά*");
+  assert.equal(syl("μια"), "μια");
+  assert.equal(syl("ποιος"), "ποιος");
+  assert.equal(syl("γεια"), "γεια");
+  assert.equal(syl("παιδιά"), "παι-διά*");
+  assert.equal(syl("ρολόι"), "ρο-λό*-ι", "a stressed first vowel breaks the digraph");
+  assert.equal(syl("Αϊδίνι"), "Α-ϊ-δί*-νι", "the diaeresis breaks it");
+  assert.equal(syl("Μαρία"), "Μα-ρί*-α", "a stressed ι is no synizesis");
+  assert.equal(syl("δι-ά"), "δι-ά*", "the hyphen splits");
+  assert.equal(syl("αστράφτει"), "α-στρά*-φτει", "στρ starts a syllable");
+  assert.equal(syl("άνθρωπος"), "άν*-θρω-πος", "νθ does not");
+  assert.equal(syl("ευχαριστώ"), "ευ-χα-ρι-στώ*");
+  assert.equal(syl("hello"), "hel-lo");
+  assert.equal(syl("love"), "love", "a silent final e");
+  assert.equal(syl("Lie-be"), "Lie-be", "a hyphen keeps the German e");
+  // a word with no vowel leans on the next; _ holds
+  assert.deepEqual(TH.smfLyrics([[60, 0, 1], [62, 1, 1], [64, 2, 1], [65, 3, 1], [67, 4, 1]], "Σ’ αγαπώ _\nκαρ-διά"),
+    [[0, "Σ’ α-"], [1, "γα-"], [2, "πώ"], [4, "/καρ-"]]);
+});
+
+test("TH-4: the prosody check: a weak syllable on a stronger beat, syllables without notes", () => {
+  const notes = [[67, 0, 1, 90], [69, 1.5, 0.5, 90], [67, 2, 2, 90]];
+  const r = TH.check({ parts: [part("v", "Φωνή", "lead", notes)], lyrics: [{ id: "v", notes, text: "α-γά-πη" }], chords: [], lang: "el" });
+  const y = ids(r, "Y");
+  assert.equal(y.length, 1);
+  assert.equal(y[0].text, "Μέτρο 1, χτύπος 1: το «αγάπη» στο «Φωνή» βάζει την άτονη συλλαβή «α» σε πιο δυνατό χρόνο από την τονισμένη «γά»");
+  // the stress on the downbeat: nothing to say
+  const ok = [[67, 0.5, 0.5, 90], [69, 2, 1, 90], [67, 3, 1, 90]];
+  assert.equal(ids(TH.check({ parts: [part("v", "Voice", "lead", ok)], lyrics: [{ id: "v", notes: ok, text: "αγάπη" }], chords: [] }), "Y").length, 0);
+  // more syllables than notes, and notes without syllables
+  const two = [[60, 0, 1, 90], [62, 1, 1, 90]];
+  const c = TH.check({ parts: [part("v", "Voice", "lead", two)], lyrics: [{ id: "v", notes: two, text: "καλημέρα σου" }], chords: [], lang: "en" });
+  assert.equal(ids(c, "Yc")[0].text, "«Voice»: 3 syllables of the lyrics have no note");
+  const n = TH.check({ parts: [part("v", "Voice", "lead", two)], lyrics: [{ id: "v", notes: two, text: "μια" }], chords: [], lang: "de" });
+  assert.equal(ids(n, "Yn")[0].sev, "info");
+  assert.match(ids(n, "Yn")[0].text, /1 Note hat keine Silbe/);
+});
+
+test("TH-4: lyrics live on the MIDI clip, travel through MIDI files and the notes command", () => {
+  const c = S.normClip({ id: "cvox00001", m: 1, p: PID, t: "tlead0001", at: 0, off: 0, len: 4, gain: 0, fi: 0, fo: 0, n: [[60, 0, 1, 90]], ly: "Σ αγαπώ  \r\nκαρ-διά\u0007" });
+  assert.equal(c.ly, "Σ αγαπώ\nκαρ-διά");
+  assert.equal(S.normClip(Object.assign({}, c, { ly: "" })).ly, undefined);
+  const parts = S.splitClip(Object.assign({}, c, { n: [[60, 0, 1, 90], [62, 2, 1, 90]] }), 1.5, "cvox00002");
+  assert.equal(parts[0].ly, c.ly); assert.equal(parts[1].ly, undefined, "the lyrics stay with the first part");
+  const N = require(path.join(ROOT, "studio/notes.js"));
+  const bytes = N.writeSmf({ bpm: 120, sig: 4, name: "x", tracks: [{ name: "Voice", ch: 0, prog: 0, notes: [[60, 0, 1, 90], [62, 1, 1, 90], [64, 2, 2, 90]],
+    lyrics: [[0, "καρ-"], [1, "διά"], [2, "/μου"]] }] }, 0);
+  assert.equal(N.readSmf(bytes).tracks[0].ly, "καρ-διά\nμου");
+  // the command sets them and answers with the prosody check; "-" clears
+  const d = song();
+  d.clips.find((x) => x.id === "clead0001").n = [[72, 0, 1, 90], [74, 1.5, 0.5, 90], [72, 2, 2, 90]];
+  const r = run(d, [{ op: "notes", tracks: "Lead", lyrics: "α-γά-πη" }], { lang: "en" });
+  assert.equal(r.k, 1);
+  assert.equal(r.w.data.clips.find((x) => x.id === "clead0001").ly, "α-γά-πη");
+  assert.ok(r.notes.some((x) => /«αγάπη» in «Lead» sings the weak syllable «α»/.test(x)), r.notes.join("\n"));
+  const r2 = run(r.w.data, [{ op: "notes", tracks: "Lead", lyrics: "-" }]);
+  assert.equal(r2.w.data.clips.find((x) => x.id === "clead0001").ly, undefined);
+  assert.match(CMD.GUIDE, /lyrics \(TH-4/);
+  // the outline shows them
+  const o = JSON.stringify(CMD.outline({ store: r.w.data, id: PID }));
+  assert.ok(o.includes("α-γά-πη"));
+});
+
+test("TH-4: the Lyrics dialog, the syllables on the notes, the dromos's deciding degree", () => {
+  const html = read("studio/index.html"), js = read("studio/studio.js"), roll = read("studio/roll.js"), de = read("i18n/de/studio.js");
+  ["ly-dlg", "ly-title", "ly-close", "ly-text", "ly-sum", "ly-check", "ly-save", "pr-lyrics"].forEach((id) => assert.ok(html.includes('id="' + id + '"'), id));
+  ["ly.btn", "ly.title", "ly.label", "ly.hint", "ly.sum", "ly.check", "ly.save", "ly.saved", "ly.cleared", "rt.r.lyrics"].forEach((k) => {
+    assert.equal(js.split('"' + k + '":').length - 1, 2, k + " EN + EL");
+    assert.ok(de.includes('"' + k + '":'), k + " DE");
+  });
+  assert.match(roll, /d\.appendChild\(el\("span", "pr-ly", sy\)\)/, "the syllable through textContent");
+  assert.match(js, /part\.lyrics = smfLy\(c, c\.at\);/);
+  const n = [[62, 0, 1], [63, 1, 1], [66, 2, 1], [67, 3, 1], [69, 4, 1], [70, 5, 1], [72, 6, 1], [74, 7, 2]].map((q) => q.concat(90));
+  const g = TH.guess([part("a", "Lead", "lead", n)], null);
+  assert.deepEqual([g.d, g.deg, g.vs], ["hijaz", 3, "usak"]);
+  assert.equal(TH.guessLine(g, "en"), "The notes fit hijaz on D (100 %). The 3rd degree tells it from usak / kiourdi.");
 });

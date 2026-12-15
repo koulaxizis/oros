@@ -1159,6 +1159,7 @@
           }
         }
       }
+      if (!same(sc.ly, pcl.ly)) note("rt.lyrics", label);    // TH-4: lyrics stay in Studio (Export MIDI carries them)
       ["fx", "ev", "ep", "sm", "lp", "rv", "sp"].forEach(function (k) {
         if (k === "fx" ? !same((sc.fx || []).map(function (x) { return [x.id, x.on, x.s]; }), (pcl.fx || []).map(function (x) { return [x.id, x.on, x.s]; })) : !same(sc[k], pcl[k])) note("rt.clip", label + " (" + k + ")");
       });
@@ -1173,6 +1174,7 @@
         "  FADEIN " + (FI_CODE[sc.fis || "lin"] || 0) + " " + fmt(sc.fi || 0) + " 0 1 0 0 0", "  FADEOUT " + (FO_CODE[sc.fos || "lin"] || 0) + " " + fmt(sc.fo || 0) + " 0 1 0 0 0",
         "  MUTE " + (sc.mu ? 1 : 0) + " 0", "  SEL 0", "  IGUID " + g];
       if (Array.isArray(sc.n)) {
+        if (sc.ly) note("rt.lyrics", sc.name || "MIDI");
         Ls.push("  NAME " + tok(sc.name || "MIDI"), "  VOLPAN 1 " + fmt((sc.pan || 0) / 100) + " " + fmt(dbLin(sc.gain || 0)) + " -1", "  SOFFS " + fmt(sc.off || 0), "  PLAYRATE 1 1 0 -1 0 0.0025", "  CHANMODE 0", "  GUID " + g2,
                 "  <SOURCE MIDI", "    HASDATA 1 960 QN");
         midiLines(sc.n, sc.cc, 960, beat, (sc.off || 0) + sc.len, 0).forEach(function (v) { Ls.push("    " + v.join(" ")); });

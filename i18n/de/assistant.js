@@ -632,6 +632,7 @@ orosPack("de", "assistant", {
  "ed.f.valign": "vertikal",
  "ed.f.vel": "Anschlagstärke",
  "ed.f.feel": "Gefühl",
+ "ed.f.lyrics": "Liedtext",
  "ed.v.feel.tight": "straff",
  "ed.v.feel.medium": "mittel",
  "ed.v.feel.loose": "locker",

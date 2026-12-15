@@ -142,6 +142,15 @@
   function cmpStr(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
   function round(n, d) { var f = Math.pow(10, d); return Math.round(n * f) / f; }
   function num(v, a, b, def, d) { return isNum(v) ? round(clamp(v, a, b), d) : def; }
+  // TH-4: lyrics: lines kept, other control characters gone, at most
+  // MAX_LYRICS characters and 400 lines, spaces at line ends trimmed
+  var MAX_LYRICS = 6000;
+  function normLyrics(s) {
+    if (typeof s !== "string") return "";
+    var t = s.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ").split("\n").slice(0, 400)
+      .map(function (l) { return l.replace(/[ \u00a0]+/g, " ").replace(/\s+$/, ""); }).join("\n").replace(/^\n+|\n+$/g, "");
+    return t.slice(0, MAX_LYRICS);
+  }
   function clipLine(s, n) {
     return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
   }
@@ -224,7 +233,7 @@
                     "bus", "par", "snd", "ph", "w", "rgb", "fn", "fz"]),
     sources: keySet(["id", "m", "p", "name", "path", "dur", "ch", "lic", "st", "tn"]),
     clips: keySet(["id", "m", "p", "t", "s", "at", "off", "len", "gain", "fi", "fo", "name", "n",
-                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk", "sm", "ev", "ep", "sp"])
+                   "r", "pp", "st", "lp", "rv", "pan", "fis", "fos", "fx", "grp", "cc", "fm", "ft", "ln", "mu", "lk", "sm", "ev", "ep", "sp", "ly"])
   };
   var TOP_KEYS = keySet(["ver", "projects", "tracks", "sources", "clips", "tombs", "books", "tpl"]);
   // A row of a list this version does not know, or null.
@@ -1260,6 +1269,8 @@
       o.n = normNotes(x.n);
       var cc = normCc(x.cc);
       if (cc.length) o.cc = cc;
+      var ly = normLyrics(x.ly);                    // STUDIO-TH TH-4: the clip's lyrics, a syllable per note onset
+      if (ly) o.ly = ly;
     }
     // STUDIO-DAW D0
     if (!midi) {
@@ -1626,6 +1637,7 @@
     var d = at - c.at;
     var left = Object.assign({}, c, { len: round(d, 6), fo: 0 });
     var right = Object.assign({}, c, { id: newId, at: round(at, 6), off: round(c.off + d * (isMidi(c) ? 1 : clipRate(c)), 6), len: round(c.len - d, 6), fi: 0 });
+    delete right.ly;                                             // TH-4: the lyrics stay with the first part
     left.fi = Math.min(left.fi, left.len);
     right.fo = Math.min(right.fo, right.len);
     if (isMidi(c)) {                                             // each half keeps the notes that start in it
@@ -2702,7 +2714,7 @@
     MAX_LANES: MAX_LANES, MAX_PTS: MAX_PTS, laneRange: laneRange, fxLaneKey: fxLaneKey, laneFx: laneFx,
     normAuto: normAuto, autoValueAt: autoValueAt, autoEvents: autoEvents, activeLane: activeLane, setLane: setLane,
     keysOf: keysOf, keyLoops: keyLoops, keyPlan: keyPlan, fxGroups: fxGroups, groupLatency: groupLatency, arrange: arrange, sectionSlots: sectionSlots, TR_PRE: TR_PRE, splitAtTimes: splitAtTimes, quantizeSlices: quantizeSlices, drumClip: drumClip, KM_ATTACK: KM_ATTACK, KM_RELEASE: KM_RELEASE,
-    MAX_NOTES: MAX_NOTES, MIN_NOTE: MIN_NOTE, INST_RE: INST_RE, SMP_RE: SMP_RE, cmpNote: cmpNote, normNotes: normNotes,
+    MAX_NOTES: MAX_NOTES, MAX_LYRICS: MAX_LYRICS, normLyrics: normLyrics, MIN_NOTE: MIN_NOTE, INST_RE: INST_RE, SMP_RE: SMP_RE, cmpNote: cmpNote, normNotes: normNotes,
     isMidi: isMidi, retimeClip: retimeClip, followsTempo: followsTempo, clipNotes: clipNotes, toRtttl: toRtttl,
     LICENCES: LICENCES, normLic: normLic, credits: credits, STEMS: STEMS, normSt: normSt,
     // STUDIO-DAW D0

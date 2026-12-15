@@ -80,7 +80,7 @@ test("check: unknown commands, fields and values go back to the model; removals 
   assert.match(CMD.check([{ op: "deltrack" }]).err, /pick the tracks/);
   assert.match(CMD.check([{ op: "split", tracks: "1" }]).err, /give time or bar/);
   assert.match(CMD.check([{ op: "clip", time: 1, bar: 2 }]).err, /time or bar, not both/);
-  assert.match(CMD.check([{ op: "notes" }]).err, /give semis, vel or feel/);
+  assert.match(CMD.check([{ op: "notes" }]).err, /give semis, vel, feel or lyrics/);
   assert.match(CMD.check([{ op: "addtrack", inst: "bass" }]).err, /inst is for a midi track/);
   assert.match(CMD.check([{ op: "clip", ids: "C1!" }]).err, /clip ids from read_in_app/);
   assert.match(CMD.check([{ op: "rename" }]).err, /title is missing/);

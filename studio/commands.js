@@ -92,7 +92,8 @@
       fis: oneOf([""].concat(S.FADE_SHAPES)), fos: oneOf([""].concat(S.FADE_SHAPES)) }) },
     split: { kind: "doc", args: sel(CSEL, { time: n(0, S.MAX_SEC), bar: i(1, 2000) }) },
     notes: { kind: "doc", args: sel(CSEL, { semis: i(-24, 24), vel: i(1, 127),
-      feel: oneOf(["", "tight", "medium", "loose", "lofi", "laiko"]) }) },   // TH-3: humanize with a feel
+      feel: oneOf(["", "tight", "medium", "loose", "lofi", "laiko"]),       // TH-3: humanize with a feel
+      lyrics: { t: "str", max: S.MAX_LYRICS } }) },                        // TH-4: the clip's lyrics ("-" clears them)
     remove: { kind: "doc", args: sel(CSEL, {}) },
     track: { kind: "doc", args: sel(TSEL, { vol: n(S.VOL_MIN, S.VOL_MAX), pan: i(-100, 100), mute: ONOFF, solo: ONOFF, c: { t: "color" },
       title: { t: "str", max: S.MAX_NAME }, after: { t: "str", max: 60 },
@@ -154,7 +155,7 @@
     "clips also with ids (clip ids from read_in_app, comma separated) and has (words in the clip's name); times are seconds from the start, bars count from 1; null or \"\" leaves a field as it is):\n" + [
     "clip: for the picked clips gain (" + S.GAIN_MIN + " to " + S.GAIN_MAX + " dB), fi / fo (fade in / out seconds), time or bar (where the clip starts), secs (its length; audio cannot run past its file)",
     "split: cut the picked clips that run through `time` (or the start of `bar`) in two there",
-    "notes: for the picked MIDI clips semis (move every note up or down, -24 to 24 semitones; not on drum tracks) and vel (every note's velocity 1-127) and feel (TH-3, humanize: tight|medium|loose|lofi|laiko; only time and velocity move, never pitch; the downbeat, short ornaments, chords as one and accents over 100 stay; the same command gives the same result)",
+    "notes: for the picked MIDI clips semis (move every note up or down, -24 to 24 semitones; not on drum tracks) and vel (every note's velocity 1-127) and feel (TH-3, humanize: tight|medium|loose|lofi|laiko; only time and velocity move, never pitch; the downbeat, short ornaments, chords as one and accents over 100 stay; the same command gives the same result) and lyrics (TH-4: the clip's lyrics, sung one syllable per note onset in time order; lines on new lines (\\n); Greek words split into syllables by themselves (synizesis by default, so Greek kardia sings as kar-dia and mia as one syllable; a hyphen forces a split: di-a), other languages need hyphens between syllables (Lie-be, beau-ti-ful); \"_\" holds the previous syllable over one more note; \"-\" alone clears them; the answer gives review's prosody findings: Greek stress on a weaker beat than an unstressed syllable, syllables without notes)",
     "remove: delete the picked clips (needs ids, tracks, what or has)",
     "track: for the picked tracks vol (" + S.VOL_MIN + " to " + S.VOL_MAX + " dB, " + S.VOL_MIN + " = silent), pan (-100 left to 100 right), mute on|off, solo on|off, c (colour, the nearest of Studio's eight), title (new name), after (a track number, name or id, or start: the track moves below it)",
     "addtrack: a new track at the bottom, what audio|midi (an instrument track), title, inst " + INSTS.join("|") + " (the instrument of a midi track), c",
@@ -260,7 +261,7 @@
     if (st.op === "deltrack" && !given(st.tracks) && !given(st.what)) return { err: "deltrack: pick the tracks with tracks or what" };
     if (st.op === "split" && !given(st.time) && !given(st.bar)) return { err: "split: give time or bar" };
     if (st.op === "clip" && given(st.time) && given(st.bar)) return { err: "clip: give time or bar, not both" };
-    if (st.op === "notes" && !given(st.semis) && !given(st.vel) && !st.feel) return { err: "notes: give semis, vel or feel" };
+    if (st.op === "notes" && !given(st.semis) && !given(st.vel) && !st.feel && !given(st.lyrics)) return { err: "notes: give semis, vel, feel or lyrics" };
     if (st.op === "notes" && st.feel && !TH) return { err: "notes: the feel needs theory.js" };
     if (st.op === "addtrack" && st.inst && st.what !== "midi") return { err: "addtrack: inst is for a midi track" };
     if (st.op === "create" && !FROM_RX.test(st.from)) return { err: "create: from must be an /internal/ path of a .orosstudio or .rpp file (files_upload, files_write or files_list)" };
@@ -439,7 +440,7 @@
     if (o.focus && !inp.parts.some(function (x) { return x.id === o.focus; })) return;
     if (o.from !== undefined) inp.parts.forEach(function (x) { x.notes = x.notes.filter(function (q) { return q[1] + q[2] > o.from + 1e-6 && q[1] < o.to - 1e-6; }); });
     var dr = o.dromos || (inp.key && inp.key.d ? { k: inp.key.k, d: inp.key.d } : null);     // TH-2: the song's dromos
-    var res = TH.check({ parts: inp.parts, bars: inp.bars, where: inp.where, isBar: inp.isBar, key: inp.key, bpm: inp.bpm, sig: inp.sig,
+    var res = TH.check({ parts: inp.parts, lyrics: inp.lyrics, bars: inp.bars, where: inp.where, isBar: inp.isBar, key: inp.key, bpm: inp.bpm, sig: inp.sig,
       focus: o.focus || null, dromos: dr });
     var lang = env && env.lang || "en", out = res.findings.length ? TH.lines(res, lang, o.max || 8) : [TH.noneLine(lang)];
     if (o.guess && res.guess && res.guess.fit >= 0.85) out.push(TH.guessLine(res.guess, lang));
@@ -795,6 +796,7 @@
         return done();
       }
       case "notes":
+        var lyT = [];                                // TH-4: tracks whose lyrics were set
         list.forEach(function (c) {
           if (!S.isMidi(c)) return;
           var tr = S.find(w.data, "tracks", c.t), shift = given(st.semis) ? st.semis : 0;
@@ -811,10 +813,15 @@
             nn = TH.feel(nn, [], { feel: st.feel, origin: c.at - (c.off || 0), spb: 60 / (p3.bpm || 120), sig: p3.sig || 4,
               rnd: seeded(c.id + "|" + st.feel), min: c.off || 0 }).notes;
           }
-          var nc = S.normClip(Object.assign({}, c, { n: nn }));
+          var nx = Object.assign({}, c, { n: nn });
+          if (given(st.lyrics)) { if (st.lyrics === "-") delete nx.ly; else nx.ly = st.lyrics; }   // TH-4
+          var nc = S.normClip(nx);
           if (nc && JSON.stringify(nc) !== JSON.stringify(c)) put(w, "clips", nc, now);
+          if (given(st.lyrics) && nc && nc.ly && lyT.indexOf(c.t) < 0) lyT.push(c.t);
         });
-        return done();
+        var res4 = done();
+        lyT.slice(0, 4).forEach(function (tid) { review(w, env, { focus: tid }); });   // TH-4: the prosody check of the new lyrics
+        return res4;
       case "clip":
         list.forEach(function (c) {
           var x = Object.assign({}, c), src = c.s ? S.find(w.data, "sources", c.s) : null, dur = src ? src.dur : 0;
@@ -1084,6 +1091,7 @@
       if (c.fos) e.fos = c.fos;
       if (c.fx) e.effects = c.fx.map(fxOut);
       if (c.cc) e.controllers = c.cc.length;
+      if (c.ly) e.lyrics = c.ly;                      // TH-4
       if (S.isMidi(c) && c.n.length) {
         var lo = 127, hi = 0;
         c.n.forEach(function (q) { lo = Math.min(lo, q[0]); hi = Math.max(hi, q[0]); });

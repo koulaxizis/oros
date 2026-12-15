@@ -645,6 +645,11 @@ dialog #pr-grid-sel { width: auto; }
 .pr-note::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 5px; background: rgba(255, 255, 255, 0.28); cursor: ew-resize; }
 .pr-note.sel { opacity: 1; outline: 2px solid var(--text); outline-offset: 0; z-index: 1; }
 .pr-note.out { opacity: 0.3; }
+/* STUDIO-TH TH-4: the syllable a note sings, above it */
+.pr-note.has-ly { overflow: visible; }
+.pr-ly { position: absolute; left: 0; bottom: 100%; padding: 0 2px; font-size: 10px; line-height: 12px; color: #fff; background: rgba(0, 0, 0, 0.6); border-radius: 3px; white-space: nowrap; pointer-events: none; }
+.ly-field { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.ly-field textarea { width: 100%; min-height: 9em; font: inherit; resize: vertical; box-sizing: border-box; }
 .pr-nl { display: block; padding-left: 3px; font-size: 9px; line-height: 12px; color: #fff; text-shadow: 0 0 2px #000; white-space: nowrap; pointer-events: none; }
 .pr-out { position: absolute; top: 0; bottom: 0; background: rgba(0, 0, 0, 0.22); pointer-events: none; }
 .pr-ph { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--text); pointer-events: none; z-index: 2; will-change: transform; }

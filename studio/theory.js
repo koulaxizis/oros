@@ -323,7 +323,7 @@
     });
     if (sum < 1) return null;
     var tonics = key && key.k >= 0 ? [pc(key.k)] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-    var best = null;
+    var best = null, all = [];
     tonics.forEach(function (t) {
       D_ORDER.forEach(function (d) {
         var set = DROMOI[d].map(function (x) { return pc(t + x); }), fit = 0;
@@ -332,9 +332,174 @@
         // the tonic sounding, and the line ending on it, tell apart modes of one set
         var s = fit + (w[t] / sum) * 0.25 + (last === t ? 0.05 : 0) - D_ORDER.indexOf(d) * 1e-4;
         if (!best || s > best.s + 1e-9) best = { k: t, d: d, fit: Math.round(fit * 100) / 100, s: s };
+        all.push({ k: t, d: d, s: s });
       });
     });
-    return best ? { k: best.k, d: best.d, fit: best.fit } : null;
+    if (!best) return null;
+    // TH-2: the degree that tells it from the nearest dromos on the same
+    // tonic (hijaz or hijazkiar: the 7th), the one the notes lean on most
+    var near = all.filter(function (x) { return x.k === best.k && x.d !== best.d; }).sort(function (a, b) { return b.s - a.s; })[0], by = null;
+    if (near) DROMOI[best.d].forEach(function (x, i) {
+      var p0 = pc(best.k + x);
+      if (DROMOI[near.d].indexOf(x) < 0 && w[p0] > 0 && (!by || w[p0] > by.w)) by = { deg: i + 1, w: w[p0], vs: near.d };
+    });
+    var g = { k: best.k, d: best.d, fit: best.fit };
+    if (by) { g.deg = by.deg; g.vs = by.vs; }
+    return g;
+  }
+
+  // ---------- TH-4: lyrics and Greek prosody ----------
+  // Greek syllables by the spelling rules (no dictionary): one syllable per
+  // vowel nucleus; αι ει οι ου υι αυ ευ ηυ are one nucleus unless the first
+  // vowel carries the stress mark or the second a diaeresis; an unstressed
+  // ι or υ sound before another vowel joins it (synizesis: μια, ποιος,
+  // καρ-διά); a hyphen always splits (δι-ά). Latin words: one syllable per
+  // vowel group (a final silent e of English left out). The stress of a
+  // Greek word is the syllable with the mark.
+  var GR_V = "αεηιουωάέήίόύώϊϋΐΰ", GR_ACC = "άέήίόύώΐΰ", GR_DIA = "ϊϋΐΰ";
+  var GR_BASE = { "ά": "α", "έ": "ε", "ή": "η", "ί": "ι", "ό": "ο", "ύ": "υ", "ώ": "ω", "ϊ": "ι", "ϋ": "υ", "ΐ": "ι", "ΰ": "υ", "ς": "σ" };
+  var GR_DI = { "αι": 1, "ει": 1, "οι": 1, "ου": 1, "υι": 1, "αυ": 1, "ευ": 1, "ηυ": 1 };
+  var GR_ON = ("βγ βδ βλ βρ γδ γκ γλ γν γρ δρ θλ θν θρ κλ κν κρ κτ μν μπ ντ πλ πν πρ πτ σβ σγ σθ σκ σλ σμ σν σπ στ σφ σχ τζ τμ τρ τσ φθ φλ φρ φτ χθ χλ χν χρ " +
+    "σκλ σκρ σπλ σπρ στρ σφρ σχρ μπρ ντρ γκρ").split(" ");
+  var LAT_V = "aeiouyäöüàâéèêëîïôûùáíóú";
+  function grBase(ch) { return GR_BASE[ch] || ch; }
+  function isGreek(w) { return /[Ͱ-Ͽἀ-῿]/.test(w); }
+  // one chunk (no hyphen) → [{ t: text, s: stressed }]
+  function sylChunk(w) {
+    var greek = isGreek(w), V = greek ? GR_V : LAT_V, ch = w.split(""), lo = w.toLowerCase().split("");
+    var nuc = [];                                     // [start, end) of each nucleus
+    for (var i = 0; i < lo.length; i++) {
+      if (V.indexOf(lo[i]) < 0) continue;
+      var a = i, e = i + 1;
+      if (greek) {
+        for (;;) {
+          var prev = lo[e - 1], nx = lo[e];
+          if (nx === undefined || V.indexOf(nx) < 0) break;
+          var pair = grBase(prev) + grBase(nx), prevAcc = GR_ACC.indexOf(prev) >= 0, nxDia = GR_DIA.indexOf(nx) >= 0;
+          if (e - a === 1 && GR_DI[pair] && !prevAcc && !nxDia) { e++; continue; }                // a digraph
+          var iSound = !prevAcc && GR_DIA.indexOf(prev) < 0 && (grBase(prev) === "ι" || grBase(prev) === "υ") &&
+            !(e - a === 2 && "αεηο".indexOf(grBase(lo[a])) >= 0 && grBase(prev) === "υ");   // αυ, ευ, ηυ, ου are not an ι sound
+          if (iSound && !nxDia && e - a <= 2) { e++; continue; }                                    // synizesis
+          break;
+        }
+      } else while (e < lo.length && V.indexOf(lo[e]) >= 0) e++;
+      nuc.push([a, e]);
+      i = e - 1;
+    }
+    if (!greek && nuc.length > 1) {                    // English: a final silent e
+      var last = nuc[nuc.length - 1];
+      if (last[1] - last[0] === 1 && lo[last[0]] === "e" && last[1] === lo.length && !/le$/.test(lo.join(""))) nuc.pop();
+    }
+    if (!nuc.length) return [];
+    var cuts = [0];
+    for (var k = 1; k < nuc.length; k++) {
+      var c0 = nuc[k - 1][1], c1 = nuc[k][0], n = c1 - c0, take = 0;
+      if (n === 1) take = 1;
+      else if (n > 1) {
+        if (greek) {
+          var cons = lo.slice(c0, c1).map(grBase).join("");
+          for (var m = Math.min(3, n); m >= 2 && !take; m--) if (GR_ON.indexOf(cons.slice(n - m)) >= 0) take = m;
+          if (!take) take = 1;
+        } else take = 1;
+      }
+      cuts.push(c1 - take);
+    }
+    cuts.push(ch.length);
+    return cuts.slice(0, -1).map(function (s, k) {
+      var t = ch.slice(s, cuts[k + 1]).join("");
+      return { t: t, s: greek && t.toLowerCase().split("").some(function (x) { return GR_ACC.indexOf(x) >= 0; }) };
+    });
+  }
+  // a word as written (hyphens split) → its syllables, the word, Greek or not
+  function syllables(word) {
+    var clean = String(word || "").normalize("NFC").replace(/[^\p{L}\p{M}\-]/gu, "");
+    var out = [];
+    clean.split("-").forEach(function (p) { if (p) sylChunk(p).forEach(function (s) { out.push(s); }); });
+    return out;
+  }
+  // lyrics text → tokens: { t, s (stressed), w (word index), word, k (syllable in word), n (syllables in word), gr, line } or { hold: 1 } for "_"
+  function lyricTokens(textIn) {
+    var toks = [], wi = 0, pend = "";
+    String(textIn || "").split("\n").forEach(function (ln, li) {
+      ln.split(/\s+/).forEach(function (wd) {
+        if (!wd) return;
+        if (/^_+$/.test(wd)) { for (var h = 0; h < wd.length && toks.length < 20000; h++) toks.push({ hold: 1, line: li }); return; }
+        var sy = syllables(wd), word = wd.replace(/[^\p{L}\p{M}'’\-]/gu, "").replace(/-/g, ""), gr = isGreek(wd);
+        if (!sy.length) { if (word) pend += word + " "; return; }   // a word with no vowel (σ’) leans on the next one
+        if (pend) { sy[0] = { t: pend + sy[0].t, s: sy[0].s }; pend = ""; }
+        sy.forEach(function (s, k) { if (toks.length < 20000) toks.push({ t: s.t, s: s.s, w: wi, word: word, k: k, n: sy.length, gr: gr, line: li }); });
+        wi++;
+      });
+    });
+    return toks;
+  }
+  // the onsets of notes (sorted by start; starts within 30 ms are one onset)
+  function onsetsOf(notes, gap) {
+    var out = [];
+    notes.slice().sort(function (a, b) { return a[1] - b[1] || b[0] - a[0]; }).forEach(function (q) {
+      var o = out[out.length - 1];
+      if (o && q[1] - o.at <= gap) { o.len = Math.max(o.len, q[2]); if (q[0] > o.top) { o.top = q[0]; o.topAt = q[1]; } return; }
+      out.push({ at: q[1], len: q[2], top: q[0], topAt: q[1] });
+    });
+    return out;
+  }
+  // which syllable each note onset sings: [{ at, len, tok }] (tok null when none)
+  function lyricMap(notes, textIn, gap) {
+    var on = onsetsOf(notes, gap === undefined ? 0.06 : gap), toks = lyricTokens(textIn), last = null;
+    var map = on.map(function (o, i) {
+      var tk = toks[i] || null;
+      if (tk && tk.hold) tk = last ? { hold: 1, of: last } : null; else if (tk) last = tk;
+      return { at: o.at, len: o.len, top: o.top, topAt: o.topAt, tok: tk };
+    });
+    return { map: map, extra: Math.max(0, toks.length - on.length), toks: toks };
+  }
+  // the syllables as karaoke lyric events: [[at, "syl-"]] ("-" when the
+  // word goes on, "/" before the first syllable of a new line)
+  function smfLyrics(notes, textIn, gap) {
+    var out = [], lastLine = 0;
+    lyricMap(notes, textIn, gap).map.forEach(function (m) {
+      var tk = m.tok;
+      if (!tk || tk.hold) return;
+      var pre = out.length && tk.k === 0 && tk.line !== lastLine ? "/" : "";
+      lastLine = tk.line;
+      out.push([m.at, pre + tk.t + (tk.k < tk.n - 1 ? "-" : "")]);
+    });
+    return out;
+  }
+  // the weight of a beat: the bar's first 4, the middle of an even bar 3,
+  // a beat 2, the half beat 1, else 0; a note a beat long or more +0.5
+  function weightAt(b, len, where, sig) {
+    var x = where(b).beat - 1, f = x - Math.round(x), w;
+    if (Math.abs(x) < 0.03) w = 4;
+    else if (sig % 2 === 0 && Math.abs(x - sig / 2) < 0.03) w = 3;
+    else if (Math.abs(f) < 0.03) w = 2;
+    else if (Math.abs(Math.abs(f) - 0.5) < 0.03) w = 1;
+    else w = 0;
+    return w + (len >= 1 - 1e-6 ? 0.5 : 0);
+  }
+  // lyr: [{ id, notes: [[pitch, beat, lenBeats]], text }]
+  function checkLyrics(lyr, where, sig, bpm) {
+    var out = [], gap = 0.03 * (bpm || 120) / 60;     // 30 ms in beats
+    (lyr || []).forEach(function (L) {
+      var r = lyricMap(L.notes, L.text, gap), byWord = {};
+      r.map.forEach(function (m) {
+        if (!m.tok || m.tok.hold) return;
+        (byWord[m.tok.w] = byWord[m.tok.w] || []).push({ m: m, w: weightAt(m.at, m.len, where, sig) });
+      });
+      Object.keys(byWord).forEach(function (k) {
+        var list = byWord[k], t0 = list[0].m.tok;
+        if (!t0.gr || t0.n < 2 || list.length !== t0.n) return;
+        var st = list.filter(function (x) { return x.m.tok.s; })[0];
+        if (!st) return;
+        var worst = null;
+        list.forEach(function (x) { if (!x.m.tok.s && x.w > st.w + 1 && (!worst || x.w > worst.w)) worst = x; });
+        if (worst) out.push({ id: "Y", sev: "warn", at: worst.m.at, parts: [L.id], word: t0.word, weak: "«" + worst.m.tok.t + "»", strong: "«" + st.m.tok.t + "»" });
+      });
+      var none = r.map.filter(function (m) { return !m.tok; });
+      if (r.extra) out.push({ id: "Yc", sev: "warn", at: r.map.length ? r.map[r.map.length - 1].at : 0, parts: [L.id], n: r.extra });
+      else if (none.length && r.toks.length) out.push({ id: "Yn", sev: "info", at: none[0].at, parts: [L.id], n: none.length });
+    });
+    return out;
   }
 
   function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
@@ -366,7 +531,8 @@
     }
     var ctx = { parts: parts, chords: chords, allow: allow, isBar: isBar, bpm: bpm, dromos: o.dromos || null };
     var par = checkParallels(ctx), nct = checkNonChord(ctx);
-    var findings = [].concat(checkClashes(ctx), par.found, nct.found, checkLow(ctx), checkRanges(ctx), checkHygiene(ctx), checkDromos(ctx));
+    var findings = [].concat(checkClashes(ctx), par.found, nct.found, checkLow(ctx), checkRanges(ctx), checkHygiene(ctx), checkDromos(ctx),
+      checkLyrics(o.lyrics, where, sig, bpm));             // TH-4
     if (o.focus) findings = findings.filter(function (f) { return f.parts.indexOf(o.focus) >= 0; });
     var names = {};
     parts.forEach(function (pt) { names[pt.id] = pt.name || pt.id; });
@@ -390,8 +556,11 @@
       D: "{parts}: {n} notes outside {dromos} on {root} (information, e.g. {note})",
       R1: "{parts}: 1 note outside the usual range ({lo}–{hi})", H1: "{parts}: 1 doubled or overlapping note of one pitch", Hs1: "{parts}: 1 note shorter than 5 ms",
       D1: "{parts}: 1 note outside {dromos} on {root} (information: {note})",
+      Y: "«{word}» {in} {parts} sings the weak syllable {weak} on a stronger beat than its stress {strong}",
+      Yc: "{parts}: {n} syllables of the lyrics have no note", Yc1: "{parts}: 1 syllable of the lyrics has no note",
+      Yn: "{parts}: {n} notes from here have no syllable (information)", Yn1: "{parts}: 1 note has no syllable (information)",
       more: "… and {n} more", none: "The score check found nothing to question.",
-      guess: "The notes fit {dromos} on {root} ({pct} %).", and: " and ", in1: "in", in2: "in",
+      guess: "The notes fit {dromos} on {root} ({pct} %).", deg: "The {deg} degree tells it from {other}.", ord: ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th"], and: " and ", in1: "in", in2: "in",
       d: { major: "major", minor: "natural minor", niaventi: "niaventi (harmonic minor)", rast: "rast", usak: "usak / kiourdi", hijaz: "hijaz",
         hijazkiar: "hijazkiar", sabah: "sabah", pireotikos: "pireotikos", nikriz: "nikriz" } },
     el: { at: "Μέτρο {bar}, χτύπος {beat}: ", C: "τα {lo} και {hi} τρίβονται ({iv}) ανάμεσα σε {parts}", Cx: ", στο πρώτο χτύπο",
@@ -404,8 +573,11 @@
       D: "{parts}: {n} νότες έξω από τον δρόμο {dromos} στο {root} (πληροφορία, π.χ. {note})",
       R1: "{parts}: 1 νότα έξω από τη συνηθισμένη έκταση ({lo}–{hi})", H1: "{parts}: 1 διπλή ή επικαλυπτόμενη νότα ίδιου τόνου", Hs1: "{parts}: 1 νότα μικρότερη από 5 ms",
       D1: "{parts}: 1 νότα έξω από τον δρόμο {dromos} στο {root} (πληροφορία: {note})",
+      Y: "το «{word}» {in} {parts} βάζει την άτονη συλλαβή {weak} σε πιο δυνατό χρόνο από την τονισμένη {strong}",
+      Yc: "{parts}: {n} συλλαβές των στίχων δεν έχουν νότα", Yc1: "{parts}: 1 συλλαβή των στίχων δεν έχει νότα",
+      Yn: "{parts}: {n} νότες από εδώ δεν έχουν συλλαβή (πληροφορία)", Yn1: "{parts}: 1 νότα δεν έχει συλλαβή (πληροφορία)",
       more: "… και {n} ακόμη", none: "Ο έλεγχος παρτιτούρας δεν βρήκε κάτι για συζήτηση.",
-      guess: "Οι νότες ταιριάζουν στο {dromos} στο {root} ({pct} %).", and: " και ", in1: "στο", in2: "στα",
+      guess: "Οι νότες ταιριάζουν στο {dromos} στο {root} ({pct} %).", deg: "Η {deg} βαθμίδα τον ξεχωρίζει από το {other}.", ord: ["1η", "2η", "3η", "4η", "5η", "6η", "7η"], and: " και ", in1: "στο", in2: "στα",
       d: { major: "ματζόρε", minor: "φυσικό μινόρε", niaventi: "νιαβέντ (αρμονικό μινόρε)", rast: "ραστ", usak: "ουσάκ / κιουρντί", hijaz: "χιτζάζ",
         hijazkiar: "χιτζαζκιάρ", sabah: "σαμπάχ", pireotikos: "πειραιώτικο", nikriz: "νικρίζ" } },
     de: { at: "Takt {bar}, Schlag {beat}: ", C: "{lo} und {hi} reiben sich ({iv}) zwischen {parts}", Cx: ", auf der Eins",
@@ -418,8 +590,11 @@
       D: "{parts}: {n} Noten außerhalb von {dromos} auf {root} (zur Info, z. B. {note})",
       R1: "{parts}: 1 Note außerhalb des üblichen Umfangs ({lo}–{hi})", H1: "{parts}: 1 doppelte oder überlappende Note gleicher Höhe", Hs1: "{parts}: 1 Note kürzer als 5 ms",
       D1: "{parts}: 1 Note außerhalb von {dromos} auf {root} (zur Info: {note})",
+      Y: "«{word}» {in} {parts} singt die unbetonte Silbe {weak} auf einer stärkeren Zählzeit als die Betonung {strong}",
+      Yc: "{parts}: {n} Silben des Textes haben keine Note", Yc1: "{parts}: 1 Silbe des Textes hat keine Note",
+      Yn: "{parts}: {n} Noten ab hier haben keine Silbe (zur Info)", Yn1: "{parts}: 1 Note hat keine Silbe (zur Info)",
       more: "… und {n} weitere", none: "Die Partiturprüfung hat nichts zu fragen gefunden.",
-      guess: "Die Noten passen zu {dromos} auf {root} ({pct} %).", and: " und ", in1: "in", in2: "in",
+      guess: "Die Noten passen zu {dromos} auf {root} ({pct} %).", deg: "Die {deg} Stufe unterscheidet es von {other}.", ord: ["1.", "2.", "3.", "4.", "5.", "6.", "7."], and: " und ", in1: "in", in2: "in",
       d: { major: "Dur", minor: "natürliches Moll", niaventi: "Niaventi (harmonisches Moll)", rast: "Rast", usak: "Usak / Kiourdi", hijaz: "Hijaz",
         hijazkiar: "Hijazkiar", sabah: "Sabah", pireotikos: "Pireotikos", nikriz: "Nikriz" } }
   };
@@ -436,7 +611,7 @@
     else if (f.id === "N") { v.left = fill(f.left === "end" ? L.Lend : f.left === "leap" ? L.Lleap : L.Lstep, v); s = fill(L.N, v); }
     else if (f.id === "D") { v.dromos = L.d[f.dromos] || f.dromos; s = fill(L[one], v); }
     else s = fill(L[one], v);
-    return f.id === "R" || f.id === "Rt" || f.id === "H" || f.id === "Hs" || f.id === "D" ? s : fill(L.at, v) + s;
+    return f.id === "R" || f.id === "Rt" || f.id === "H" || f.id === "Hs" || f.id === "D" || f.id === "Yc" ? s : fill(L.at, v) + s;
   }
   // The findings as lines: the first `max`, then «… and N more».
   function lines(res, lang, max) {
@@ -447,7 +622,12 @@
   function guessLine(g, lang) {
     if (!g) return "";
     var L = T[langOf(lang)];
-    return fill(L.guess, { dromos: L.d[g.d] || g.d, root: PCN[g.k], pct: Math.round(g.fit * 100) });
+    var s = fill(L.guess, { dromos: L.d[g.d] || g.d, root: PCN[g.k], pct: Math.round(g.fit * 100) });
+    return g.deg ? s + " " + degLine(g, lang) : s;
+  }
+  function degLine(g, lang) {
+    var L = T[langOf(lang)];
+    return g && g.deg ? fill(L.deg, { deg: L.ord[g.deg - 1], other: L.d[g.vs] || g.vs }) : "";
   }
   function noneLine(lang) { return T[langOf(lang)].none; }
 
@@ -457,19 +637,22 @@
   // opts: { tracks: [ids] (only these), from, to (beats) }
   function partsOf(S, data, pid, opts) {
     opts = opts || {};
-    var p = S.find(data, "projects", pid), map = S.tempoMap(p), parts = [], end = 0;
+    var p = S.find(data, "projects", pid), map = S.tempoMap(p), parts = [], end = 0, lyrics = [];
     S.tracksOf(data, pid).forEach(function (tr) {
       if (tr.bus === 1 || tr.mute) return;
       if (opts.tracks && opts.tracks.indexOf(tr.id) < 0) return;
       var notes = [];
       S.clipsOfTrack(data, tr.id).forEach(function (c) {
         if (!S.isMidi(c)) return;
+        var own = [];
         S.clipNotes(c, 0, Infinity).forEach(function (q) {
-          var b = S.beatAtSec(map, q.s), e = S.beatAtSec(map, q.end);
+          var b = S.beatAtSec(map, q.s), e = S.beatAtSec(map, q.end), nq = [q.p, Math.round(b * 1e4) / 1e4, Math.round((e - b) * 1e4) / 1e4, q.v];
+          own.push(nq);                                   // TH-4: the lyrics follow all the clip's notes
           if (opts.from !== undefined && (b < opts.from - 1e-6 || b >= opts.to - 1e-6)) return;
-          notes.push([q.p, Math.round(b * 1e4) / 1e4, Math.round((e - b) * 1e4) / 1e4, q.v]);
+          notes.push(nq);
           end = Math.max(end, e);
         });
+        if (c.ly && own.length) lyrics.push({ id: tr.id, clip: c.id, notes: own, text: c.ly });
       });
       if (notes.length) parts.push({ id: tr.id, name: tr.name || "", inst: tr.inst || "", notes: notes });
     });
@@ -485,7 +668,7 @@
       var w = S.barBeatAt(map, S.secAtBeat(map, b));
       return { bar: w.bar, beat: Math.round((w.beat + w.frac) * 100) / 100 };
     }
-    return { parts: parts, bars: bars, where: where, isBar: function (b) { return S.beatIsBar(map, b); }, key: p && p.key ? p.key : null,
+    return { parts: parts, lyrics: lyrics, bars: bars, where: where, isBar: function (b) { return S.beatIsBar(map, b); }, key: p && p.key ? p.key : null,
              bpm: map[0].bpm, sig: map[0].sig };
   }
 
@@ -533,8 +716,8 @@
     return { notes: items.map(function (x) { return x.q; }), sel: outSel };
   }
 
-  var api = { VERSION: "1.0.0", FEELS: FEELS, FEEL_NAMES: FEEL_NAMES, feel: feel, check: check, guess: guess, chordsOf: chordsOf, bestChord: bestChord, lineOf: lineOf, kindOf: kindOf,
-              embellishment: embellishment, text: text, lines: lines, guessLine: guessLine, noneLine: noneLine, partsOf: partsOf,
+  var api = { VERSION: "1.0.0", syllables: syllables, lyricTokens: lyricTokens, lyricMap: lyricMap, smfLyrics: smfLyrics, FEELS: FEELS, FEEL_NAMES: FEEL_NAMES, feel: feel, check: check, guess: guess, chordsOf: chordsOf, bestChord: bestChord, lineOf: lineOf, kindOf: kindOf,
+              embellishment: embellishment, text: text, lines: lines, guessLine: guessLine, degLine: degLine, noneLine: noneLine, partsOf: partsOf,
               chordName: chordName, name: name, DROMOI: DROMOI, D_ORDER: D_ORDER, RANGES: RANGES, LOW_LIMIT: LOW_LIMIT, QUAL: QUAL };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioTheory = api;

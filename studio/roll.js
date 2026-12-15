@@ -251,7 +251,7 @@
       out.style.width = Math.max(0, w - c.len * z) + "px";
       var on = {};
       sel.forEach(function (i) { on[i] = true; });
-      var frag = document.createDocumentFragment(), bb = C.beatSec(bpm());
+      var frag = document.createDocumentFragment(), bb = C.beatSec(bpm()), sung = lyricsOf(c);
       c.n.forEach(function (q, i) {
         if (q[1] < c.off - 1e-9) return;                        // trimmed away at the clip's start
         var d = el("div", "pr-note" + (on[i] ? " sel" : "") + (q[1] >= c.off + c.len ? " out" : ""));
@@ -266,6 +266,8 @@
         var bpos = C.barBeat(origin(c) + q[1], bpm(), sig());
         d.setAttribute("aria-label", t("pr.note", { name: noteName(c, q[0]), bar: bpos.bar, beat: bpos.beat, len: host.numTxt(q[2] / bb, 2), v: q[3] }));
         if (q[2] * z > 34 && rh >= 16) d.appendChild(el("span", "pr-nl", noteName(c, q[0])));
+        var sy = sung && sung[q[1] + "|" + q[0]];
+        if (sy) { d.classList.add("has-ly"); d.appendChild(el("span", "pr-ly", sy)); d.setAttribute("aria-label", d.getAttribute("aria-label") + " · " + sy); }
         frag.appendChild(d);
       });
       gr.appendChild(frag);
@@ -274,6 +276,22 @@
       sc.hidden = !stepOn;
       sc.style.left = ((stepAt - c.off) * z) + "px";
       tick(host.position());
+    }
+    // STUDIO-TH TH-4: the syllable each note sings ("start|pitch" → text);
+    // theory.js loads on demand, then the roll draws again
+    var lyWait = false;
+    function lyricsOf(c) {
+      if (!c.ly) return null;
+      var TH = typeof window !== "undefined" && window.StudioTheory;
+      if (!TH) {
+        if (!lyWait && host.theory) { lyWait = true; host.theory().then(function () { lyWait = false; renderSoon(); }, function () { lyWait = false; }); }
+        return null;
+      }
+      var out = {};
+      TH.lyricMap(c.n.filter(function (q) { return q[1] >= c.off - 1e-9 && q[1] < c.off + c.len - 1e-9; }), c.ly, 0.03).map.forEach(function (m) {
+        if (m.tok) out[m.topAt + "|" + m.top] = m.tok.hold ? "_" : m.tok.t;
+      });
+      return out;
     }
     // the other clips' notes, under this clip's (STUDIO-DAW D5)
     function ghosts(c, gr, w, z, rh) {

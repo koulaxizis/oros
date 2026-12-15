@@ -722,6 +722,22 @@
   </dialog>
 
   <!-- STUDIO-TH TH-2: the score check of a track (theory.js) -->
+  <!-- STUDIO-TH TH-4: the clip's lyrics -->
+  <dialog id="ly-dlg" class="float" aria-labelledby="ly-title">
+    <div class="dlg-head">
+      <h2 id="ly-title" data-i18n="ly.btn">Lyrics</h2>
+      <span class="spacer"></span>
+      <button type="button" id="ly-close" class="icon-btn"></button>
+    </div>
+    <p class="hint small" data-i18n="ly.hint"></p>
+    <label class="kb-field ly-field"><span data-i18n="ly.label">Lyrics</span><textarea id="ly-text" rows="8" maxlength="6000" spellcheck="true" autocomplete="off"></textarea></label>
+    <p id="ly-sum" class="small" role="status" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button type="button" id="ly-check" class="chip" data-i18n="ly.check">Check prosody</button>
+      <button type="button" id="ly-save" class="chip primary" data-i18n="ly.save">Save</button>
+    </div>
+  </dialog>
+
   <dialog id="th-dlg" class="float" aria-labelledby="th-title">
     <div class="dlg-head">
       <h2 id="th-title" data-i18n="th.btn">Score check</h2>
@@ -869,6 +885,7 @@
       <button type="button" id="pr-leg" class="chip" data-i18n="pr.leg">Legato</button>
       <button type="button" id="pr-glue" class="chip" data-i18n="pr.glue">Glue</button>
       <button type="button" id="pr-check" class="chip" aria-haspopup="dialog" data-i18n="th.btn">Score check…</button>
+      <button type="button" id="pr-lyrics" class="chip" aria-haspopup="dialog" data-i18n="ly.btn">Lyrics…</button>
       <span class="pr-tr" role="group" data-i18n-aria="pr.tr">
         <button type="button" id="pr-tdn12" class="chip small" data-i18n="pr.tdn12" data-i18n-aria="pr.tdn12L">−8ve</button>
         <button type="button" id="pr-tdn" class="chip small" data-i18n="pr.tdn" data-i18n-aria="pr.tdnL">−1</button>

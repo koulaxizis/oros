@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 56144 of 56190 (99%)
+- Strings: 56163 of 56209 (99%)
 - Help pages: 164 of 164 (100%)
 - Shown in the language list: yes
 
@@ -16,7 +16,7 @@ en and el); translators change them there, not in a pack.
 
 | App | Translated | Strings |
 |---|---|---|
-| assistant | 99% | 3147 / 3148 |
+| assistant | 99% | 3148 / 3149 |
 | atelier | 100% | 1563 / 1563 |
 | aura | 100% | 84 / 84 |
 | automations | 100% | 343 / 343 |
@@ -160,7 +160,7 @@ en and el); translators change them there, not in a pack.
 | stickies | 100% | 125 / 125 |
 | stock | 100% | 813 / 813 |
 | storage | 100% | 179 / 179 |
-| studio | 100% | 2045 / 2045 (28 in the code) |
+| studio | 100% | 2063 / 2063 (35 in the code) |
 | sudoku | 100% | 139 / 139 |
 | television | 100% | 234 / 234 |
 | tetris | 100% | 60 / 60 |
