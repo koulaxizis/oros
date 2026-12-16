@@ -4666,7 +4666,7 @@
         type: "object",
         properties: {
           app: { type: "string", "enum": apps },
-          designs: { type: "string", "enum": ["open", "named", "folder", "all", "new"], description: "Which documents: open (the one open in the app, the default), named (by name), folder (every design in the Atelier folder `name`), all, or new (a new Atelier design: the first command is create). For Photo Lab the documents are pictures (projects), for Slides presentations, for Writer texts, for Spreadsheet the workbook's sheets, for Montage video projects, for Studio song projects, for Whiteboard boards, for Mind map maps, for Mockups book mockups: open, named or all (Photo Lab and Mockups also new, with create first)." },
+          designs: { type: "string", "enum": ["open", "named", "folder", "all", "new"], description: "Which documents: open (the one open in the app, the default without a name), named (by name; the default when a name is given), folder (every design in the Atelier folder `name`), all, or new (a new Atelier design: the first command is create). For Photo Lab the documents are pictures (projects), for Slides presentations, for Writer texts, for Spreadsheet the workbook's sheets, for Montage video projects, for Studio song projects, for Whiteboard boards, for Mind map maps, for Mockups book mockups: open, named or all (Photo Lab and Mockups also new, with create first)." },
           name: { type: "string", description: "designs named or folder: the design's or the folder's name." },
           steps: { type: "array", description: "The commands in order, at most 40.", items: { type: "object", properties: editFields(cats), required: ["op"] } },
           dry_run: { type: "boolean", description: "Only through orOS Gate: say what the commands would change (per document, with notes) without changing anything. With every orOS closed it checks the commands, fields, values, documents' names and files against the owner's encrypted copy (counts come only with orOS open); every edit_in_app is checked that way before it waits for orOS." }
@@ -4684,10 +4684,11 @@
         type: "object",
         properties: {
           app: { type: "string", "enum": apps.slice().sort() },
-          designs: { type: "string", "enum": ["open", "named", "style"], description: "open (the one open in the app, the default) or named. Atelier only: style reads the user's own style (fonts by role, sizes, colours, alignment of their designs, worked out on their device) for one kind of design named in `name` (square, 4:5, 9:16, 16:9, A portrait, bookmark, banner) or, without a name, every kind; use it before making a new design in their style." },
+          designs: { type: "string", "enum": ["open", "named", "style"], description: "open (the one open in the app, the default without a name) or named (the default when a name is given). Atelier only: style reads the user's own style (fonts by role, sizes, colours, alignment of their designs, worked out on their device) for one kind of design named in `name` (square, 4:5, 9:16, 16:9, A portrait, bookmark, banner) or, without a name, every kind; use it before making a new design in their style." },
           name: { type: "string", description: "designs named: the document's name; designs style: the kind of design." },
           full: { type: "boolean", description: "Layout: whole paragraphs (not cut at 400 characters, for proofreading) and the preflight Layout last found, without an export." },
           pages: { type: "string", description: "Layout: only these pages, a position or a range like 12 or 40-48 (1 = the first page): page_list, frames, groups and the stories that run through them (whole), with nothing cut by the size limits of a long book. Default: the whole document." },
+          commands: { type: "boolean", description: "Only through orOS Gate: false leaves out the command guide (commands) that comes with the answer, for a second read of the same app; the default is true." },
           spelling: { type: "boolean", description: "Layout: also check the spelling (Greek and English dictionaries on the device, the document's own dictionary counts): spelling.words lists each flagged word with its language, count, places (story, paragraph) and suggestions." }
         },
         required: ["app"]
@@ -4698,7 +4699,8 @@
   function normEdit(args, cats) {
     var a = isObj(args) ? args : {}, app = String(a.app || ""), mod = cats && cats[app];
     if (!mod || !EDIT_APP[app]) return bad("app must be one of: " + Object.keys(cats || {}).join(", ") + ".");
-    var designs = a.designs === undefined || a.designs === "" ? "open" : String(a.designs);
+    // GL-L5-GAPS 9: a name without designs means that document (named), never the open one
+    var designs = a.designs === undefined || a.designs === "" ? (squash(a.name || "") ? "named" : "open") : String(a.designs);
     if (["open", "named", "folder", "all", "new"].indexOf(designs) < 0) return bad("designs must be open, named, folder, all or new.");
     // LY-IDS2: a comma list of document ids (up to 60, Layout's delete of old builds) keeps
     // every id; any other name is cut at 120 characters as before
@@ -4722,13 +4724,15 @@
   function normReadApp(args, cats) {
     var a = isObj(args) ? args : {}, app = String(a.app || "");
     if (!cats || !cats[app] || !EDIT_APP[app]) return bad("app must be one of: " + Object.keys(cats || {}).join(", ") + ".");
-    var designs = a.designs === undefined || a.designs === "" ? "open" : String(a.designs);
+    var designs = a.designs === undefined || a.designs === "" ? (squash(a.name || "") ? "named" : "open") : String(a.designs);
     if (designs !== "open" && designs !== "named" && !(designs === "style" && app === "atelier")) return bad("designs must be open or named" + (app === "atelier" ? " (or style)" : "") + ".");
     var rawR = squash(a.name || ""), name = rawR.slice(0, nameMax(rawR));
     if (designs === "named" && !name) return bad("give the " + EDIT_APP[app].noun + "'s name.");
     var r = { ok: true, app: app, designs: designs, name: name };
     if (a.full === true) r.full = true;
     if (a.spelling === true && app === "layout") r.spelling = true;
+    // GL-L5-GAPS 7/18: commands false leaves the command guide out of the answer
+    if (a.commands === false) r.noCmds = true;
     // LY-PAGEREAD (Chris 2026-12-07): some pages only, for a long book
     if (a.pages !== undefined && a.pages !== null && a.pages !== "") {
       if (app !== "layout") return bad("pages works only with app layout.");

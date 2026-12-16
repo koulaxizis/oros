@@ -4993,6 +4993,15 @@
   }
   // The preflight Layout's editor last found for a document (layout/
   // editor.js keeps it on this device), with whether it changed since.
+  // GL-L5-GAPS 19/21: where Layout last laid the text and anchored
+  // pictures on this device (oros-layout-pf pm), only while the document
+  // is unchanged since
+  function livePagesOf(doc) {
+    var all = readStore("oros-layout-pf"), r = all && typeof all === "object" ? all[doc.id] : null;
+    if (!r || !r.pm || typeof r.pm !== "object") return { none: "Layout has not laid this document out on this device yet; open it in Layout and read it again to see each paragraph's page." };
+    if (r.m !== doc.m) return { none: "The document changed after Layout last laid it out on this device; open it in Layout and read it again to see each paragraph's page." };
+    return { s: r.pm.s || {}, a: r.pm.a || {} };
+  }
   function livePfOf(doc) {
     var all = readStore("oros-layout-pf"), r = all && typeof all === "object" ? all[doc.id] : null;
     if (!r || !Array.isArray(r.list)) return { note: "Layout has not checked this document on this device yet; open it in Layout (or export it) and read it again." };
@@ -5086,7 +5095,7 @@
   }
   function readInAppOut(c, n, cats, apps, doc, spelling) {
     var mod = cats[n.app], src = editSource(n.app), app = appOf(apps, n.app);
-    var o = n.app === "layout" ? mod.outline(doc, null, { lastExport: lastPdfOf(doc.id), full: n.full, livePf: livePfOf(doc), pub: readStore("oros-publish-data"), docs: (src.full && src.full.docs) || [], spelling: spelling || undefined, pageRange: n.pages || undefined })
+    var o = n.app === "layout" ? mod.outline(doc, null, { lastExport: lastPdfOf(doc.id), full: n.full, livePf: livePfOf(doc), livePages: livePagesOf(doc), pub: readStore("oros-publish-data"), docs: (src.full && src.full.docs) || [], spelling: spelling || undefined, pageRange: n.pages || undefined })
       : mod.outline(doc, EDIT_SRC[n.app].style ? readStore(EDIT_SRC[n.app].style) : null);
     // WR-CAT T2: Writer's book translations (progress, as this device last saw it)
     if (n.app === "writer" && o && typeof mod.translations === "function") {
@@ -5104,7 +5113,10 @@
       if (!ok) return { content: JSON.stringify({ note: "The user chose not to share this " + C.EDIT_APP[n.app].noun + "." }), ui: { k: "readNo", title: title } };
       var res = { app: n.app, design: o };
       // orOS Gate: the commands for this app come here (core.js GATE_EDIT_GUIDE)
-      if (GATE && gateCtx && gateCtx.write.some(function (a) { return a.id === n.app; }) && mod.GUIDE) res.commands = String(mod.GUIDE);
+      if (GATE && gateCtx && gateCtx.write.some(function (a) { return a.id === n.app; }) && mod.GUIDE) {
+        if (n.noCmds) res.commands_note = "The command guide was left out (commands false); read again without it to get it.";
+        else res.commands = String(mod.GUIDE);
+      }
       return { content: JSON.stringify(res), ui: { k: "read", title: title } };
     });
   }
