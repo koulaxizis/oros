@@ -464,8 +464,12 @@
 //   boardByName(kanban, name) → board | null (not archived, not a template)
 //   columnPhases(board, map) → [{ id, name, phase (0 = none yet), own (1-7 | 0 | -1 not named) }]
 //   noteOf(notes) → the text for the creator ("" when none)
-//   plan({ kanban, crm, publish, board, map, chosen: [card id], shopId, firstShopId, today, dayOf })
-//     → { body: { v, sent, works }, left: [{ card, t, why noben|badid|notitle|old|max }], board }
+//   plan({ kanban, crm, publish, board, map, chosen: [card id], shopId, firstShopId, shopIds, today, dayOf })
+//     → { body: { v, sent, works }, left: [{ card, t, why noben|badid|notitle|old|max, miss?, partners? }], board }
+//     shopIds: every shop id in Connected services (a creator linked to a
+//     shop no longer there counts for the first); a noben card says why
+//     (miss nopartner|noname|othershop) and which partners were found
+//   rsShopOf(rsl row, shopIds, firstShopId) → the shop id the row counts for
 //   req(body) → the request; parseSaved(json) → { saved, skipped: [{ id, why }] } | null
 //
 // v2 (AP-FLOW, Chris 2026-11-21, Revenue Splitter 1.21.0): the steps are
@@ -602,8 +606,31 @@
     return hit;
   }
 
-  // the Revenue Splitter names of the card's creators, sorted
-  function creators(crm, publish, board, card, shopId, firstShopId) {
+  // The CRM's own key for a Publishing person linked by name (crm/core.js
+  // pubKey: the partner's "pub:" link, crm/links.js pubTitles)
+  function pubKeyOf(name) {
+    var t = typeof name === "string" ? name.replace(/\r\n?/g, "\n").replace(/[\u0000-\u001F\u007F\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim() : "";
+    if (t.length > 120) t = t.slice(0, 120).trim();
+    var f = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\u03c2/g, "\u03c3").replace(/\s+/g, " ").trim().slice(0, 80).trim();
+    return f ? "pub:" + f : "";
+  }
+  // the shop a CRM rsl row names: its own shop when that shop is still in
+  // Connected services, else the first (KB-CREATORS, shared inbox
+  // gl-20261215-portal-creators: a shop added again gets a new id, and a
+  // link to the old id would leave every creator out)
+  function rsShopOf(r, shopIds, firstShopId) {
+    var a = r && typeof r.a === "string" ? r.a : "";
+    if (a && Array.isArray(shopIds) && shopIds.length && shopIds.indexOf(a) < 0) a = "";
+    return a || firstShopId || "";
+  }
+  // the Revenue Splitter names of the card's creators, sorted. The
+  // creators are the CRM partners linked to the card (a partner's
+  // «Cards, notes and files»), else the authors of the Publishing title
+  // linked to the card: by the person's CRM id, or by the partner's link
+  // to that name (KB-CREATORS). diag (optional) gets { miss, partners }:
+  // miss "nopartner" (no partner found), "noname" (partners without a
+  // Revenue Splitter name), "othershop" (names only for another shop).
+  function creators(crm, publish, board, card, shopId, firstShopId, shopIds, diag) {
     var custs = {}, tombs = (crm && crm.tombs) || {};
     (crm && Array.isArray(crm.ix) ? crm.ix : []).forEach(function (row) {
       (row && Array.isArray(row.it) ? row.it : []).forEach(function (it) {
@@ -613,20 +640,36 @@
       });
     });
     if (!Object.keys(custs).length) {
-      var t = titleOf(publish, card.text, board, card);
+      var t = titleOf(publish, card.text, board, card), keys = {};
       (t && Array.isArray(t.ppl) ? t.ppl : []).forEach(function (p) {
-        if (p && p.r === "a" && typeof p.crm === "string" && p.crm) custs[p.crm] = 1;
+        if (!p || p.r !== "a") return;
+        if (typeof p.crm === "string" && p.crm) custs[p.crm] = 1;
+        else { var k = pubKeyOf(p.n); if (k) keys[k] = 1; }
       });
+      if (Object.keys(keys).length) {
+        (crm && Array.isArray(crm.pt) ? crm.pt : []).forEach(function (row) {
+          if (row && typeof row.id === "string" && Array.isArray(row.ln) && row.ln.some(function (k) { return keys[k] === 1; })) custs[row.id] = 1;
+        });
+      }
     }
-    var names = {};
+    var names = {}, partners = [], named = 0;
     Object.keys(custs).forEach(function (id) {
-      if (tombs[id] || !byId(crm && crm.cust, id)) return;
+      var c = byId(crm && crm.cust, id);
+      if (tombs[id] || !c) return;
+      partners.push(clean(c.alias ? c.name + " (" + c.alias + ")" : c.name, 120));
       var r = byId(crm.rsl, id);
-      if (!r || !Array.isArray(r.n) || !r.n.length || (r.a || firstShopId || "") !== shopId) return;
+      if (!r || !Array.isArray(r.n) || !r.n.length) return;
+      named++;
+      if (rsShopOf(r, shopIds, firstShopId) !== shopId) return;
       var n = clean(r.n[0], 200);
       if (n) names[n] = 1;
     });
-    return Object.keys(names).sort();
+    var out = Object.keys(names).sort();
+    if (diag && !out.length) {
+      diag.miss = !partners.length ? "nopartner" : (named ? "othershop" : "noname");
+      diag.partners = partners.filter(Boolean).sort().slice(0, 10);
+    }
+    return out;
   }
 
   function localDay(ms) {
@@ -710,9 +753,9 @@
           var t = titleOf(o.publish, card.text, board, card), release = t && YMD.test(t.rel || "") ? t.rel : "";
           if (!title) { out.left.push({ card: card.id, t: "", why: "notitle" }); return; }
           if (typeof card.id !== "string" || !RS_ID.test(card.id) || card.id.length > 60) { out.left.push({ card: card.id, t: title, why: "badid" }); return; }
-          var names = creators(o.crm, o.publish, board, card, o.shopId, o.firstShopId);
+          var dg = {}, names = creators(o.crm, o.publish, board, card, o.shopId, o.firstShopId, o.shopIds, dg);
           out.at[card.id].who = names;
-          if (!names.length) { out.left.push({ card: card.id, t: title, why: "noben" }); return; }
+          if (!names.length) { out.left.push({ card: card.id, t: title, why: "noben", miss: dg.miss, partners: dg.partners }); return; }
           var note = noteOf(card.notes), products = productsOf(t, o.shopId, o.firstShopId);
           names.forEach(function (n, i) {
             works.push({ id: names.length > 1 ? card.id + "-" + (i + 1) : card.id, ben: n, title: title, flow: fid, step: step.id,
@@ -758,8 +801,8 @@
         }
         if (!title) { out.left.push({ card: card.id, t: "", why: "notitle" }); return; }
         if (typeof card.id !== "string" || !RS_ID.test(card.id) || card.id.length > 60) { out.left.push({ card: card.id, t: title, why: "badid" }); return; }
-        var names = creators(o.crm, o.publish, board, card, o.shopId, o.firstShopId);
-        if (!names.length) { out.left.push({ card: card.id, t: title, why: "noben" }); return; }
+        var dg = {}, names = creators(o.crm, o.publish, board, card, o.shopId, o.firstShopId, o.shopIds, dg);
+        if (!names.length) { out.left.push({ card: card.id, t: title, why: "noben", miss: dg.miss, partners: dg.partners }); return; }
         var note = noteOf(card.notes);
         names.forEach(function (n, i) {
           works.push({ id: names.length > 1 ? card.id + "-" + (i + 1) : card.id, ben: n, title: title, phase: ph,
@@ -791,7 +834,7 @@
 
   var API = { DEFAULT_MAP: DEFAULT_MAP, parseSaved: parseSaved, req: req, WHY: WHY, fold: fold, boardByName: boardByName, columnPhases: columnPhases,
               noteOf: noteOf, plan: plan, MAX_WORKS: MAX_WORKS, DONE_DAYS: DONE_DAYS,
-              stepBoards: stepBoards, flowOf: flowOf, sentKey: sentKey, isStep: isStep };
+              stepBoards: stepBoards, flowOf: flowOf, sentKey: sentKey, isStep: isStep, rsShopOf: rsShopOf, pubKeyOf: pubKeyOf };
   // lives in rs.js (one precached file): under Node it is require("crm/rs.js").prod
   if (typeof module !== "undefined" && module.exports) module.exports.prod = API;
   if (root) root.OrosCrmProd = API;
