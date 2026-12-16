@@ -241,6 +241,10 @@
     out.contracts = C.contractsOf ? C.contractsOf(data, c.id, today).slice(0, 10).map(function (k) {
       return { title: k.t, from: k.from || "", to: k.to || "", state: C.ctrState(k, today, C.cxOf ? C.cxOf(data, k.id) : null) };
     }) : [];
+    // KB-CREATORS: the partner's Revenue Splitter names (crm rsl), the
+    // creator the Author Portal and royalties go by; shop "" = the first shop
+    var rs = C.rsOf ? C.rsOf(data, c) : null;
+    out.rs_names = rs ? rs.n.map(function (n) { return { name: n, shop: rs.a || "" }; }) : [];
     if (!x) return out;
     out.owes_you = units(x.money["in"], function (v) { return v.open; });
     out.owes_you_overdue = units(x.money["in"], function (v) { return v.overdue; });

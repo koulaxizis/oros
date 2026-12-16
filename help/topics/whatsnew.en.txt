@@ -3,6 +3,14 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.41.00
+- **Royalty copies on the partner card.** For an author with a Revenue Splitter share, the CRM card now shows this month's share and the copies by kind (sold, given, author copies, returns).
+- **Consignments are places in Stock.** Each Trade Accounts consignment (books given to a bookstore) becomes a place in Stock with what was given, sold and returned. The shop's quantities leave those copies out, and a consignment's settlement order is never taken off twice.
+- **The shop's dates in Calendar.** Events and pre-order release dates from your shop (orOS Connect 1.6) show in Calendar as a read-only «Shop» calendar.
+
+## Version 10.40.01
+- **The Author Portal finds more authors.** A Publishing author linked to a CRM partner by name now counts, and a shop you no longer have counts as your first shop. When Claude or the Assistant tries a push, every card that stays out says why (no partner, no name in Revenue Splitter, another shop) and what to check.
+
 ## Version 10.40.00
 - **Sound with AI in Studio.** Studio can make new parts for your song with ACE-Step 1.5 on your own computer through orOS Bridge 0.16: pick a range, say what you want, and `Make it now` places the result as a new track, with progress and Stop. Long parts are made in pieces that meet on the bar, `Another version` adds a new take, and Claude or the Assistant can ask for a part through the Gate (one Undo). It is optional: nothing is downloaded until you press `Install ACE-Step` in the dialog, which shows what your computer has, warns on slower machines and never blocks them, and can remove everything again.
 - **Sound made with AI says so inside the file.** Exports, stems, audiobook chapters and podcast episodes that contain a part made with AI carry a mark in the file (WAV, FLAC, Opus and MP3), as the EU AI Act asks. The privacy page explains it.
