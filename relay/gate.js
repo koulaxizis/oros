@@ -879,7 +879,7 @@ export const TOOLS = [
   },
   {
     name: "portal_push",
-    description: "The Author Portal production list (what each creator sees of their works in the shop's Revenue Splitter portal): the Kanban cards ticked for the portal (kanban_change_card portal), each at its step on a board with Author Portal step columns, with the creators from CRM. dry_run true shows, per shop, the works that would go (title, creator, step) and the ticked cards that stay out and why, and whether it is what this device sent last; without it the list goes to the shop now (it replaces the shop's list). Changes through orOS Gate send it on their own a few seconds later, so use this to check, or to send after a change made elsewhere. Needs orOS open on a device with the shop's contracts key (CRM › Settings › Author Portal); sending needs the owner's leave to change Kanban.",
+    description: "The Author Portal production list (what each creator sees of their works in the shop's Revenue Splitter portal): the Kanban cards ticked for the portal (kanban_change_card portal), each at its step on a board with Author Portal step columns, with the creators from CRM. dry_run true shows, per shop, the works that would go (title, creator, step) and the ticked cards that stay out and why, and whether it is what this device sent last; without it the list goes to the shop now (it replaces the shop's list). Changes through orOS Gate send it on their own a few seconds later, so use this to check, or to send after a change made elsewhere. Needs orOS open on a device with the shop's contracts key (Settings › Connected services › the shop › Contracts key); sending needs the owner's leave to change Kanban.",
     inputSchema: {
       type: "object",
       properties: {
