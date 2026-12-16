@@ -1373,6 +1373,134 @@
     if (desc) b.description = desc;
     return b;
   }
+  // ---------- From the shop (PB-SHOP, GL-SYNC2 W3, 2026-12-14) ----------
+  // The shop's products as proposed changes to Publishing: never
+  // applied here, the person ticks what to take. Only the publisher's
+  // own books: products of the chosen brand (0 = every brand), never one
+  // a book-feed plugin brought in (another publisher's title: a meta key
+  // in FEED_META), never without an ISBN as SKU (merchandise). A product
+  // is matched to a format by its link (wp) first, then by ISBN.
+  // Proposed for a matched format: the link, the price (same currency
+  // only), weight and size (the shop's units); for its title the back
+  // cover text and the author ONLY when Publishing has none, so text
+  // typed in orOS is never overwritten. An ISBN Publishing does not know
+  // is proposed as a new title (status idea, one format).
+  // o = { acct, brand, sameCur, wu, du }
+  // → { upd: [{ ti, f, pid, name, ch: [{ k, was, now }] }],
+  //     add: [{ pid, name, isbn, k, price, wt, w, h, sp, blurb, by }],
+  //     skip: { feed, brand, noIsbn } }
+  var FEED_META = ["_bkf_source"];
+  function shopText(h) {
+    var s = String(h == null ? "" : h).slice(0, 40000)
+      .replace(/<\s*(script|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+      .replace(/<\s*br\s*\/?>/gi, "\n").replace(/<\s*\/\s*(p|div|h[1-6]|li)\s*>/gi, "\n\n")
+      .replace(/<[^>]*>/g, "")
+      .replace(/&nbsp;/g, " ").replace(/&#0*39;|&#x0*27;|&apos;/gi, "'").replace(/&quot;/g, '"')
+      .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#8211;/g, "–").replace(/&#8212;/g, "—")
+      .replace(/&#8216;|&#8217;/g, "’").replace(/&#8220;|&#8221;/g, "”").replace(/&hellip;|&#8230;/g, "…").replace(/&amp;/g, "&");
+    return s.split(/\n\s*\n/).map(function (x) { return x.replace(/[ \t\r\f\v]+/g, " ").replace(/ *\n */g, "\n").trim(); })
+      .filter(Boolean).join("\n\n").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").slice(0, 8000);
+  }
+  function shopNum(v, f, max, dp) {
+    var n = parseFloat(typeof v === "number" ? String(v) : String(v == null ? "" : v).replace(",", "."));
+    if (!isFinite(n) || !(n > 0)) return 0;
+    n = n * f;
+    if (!(n < max)) return 0;
+    var k = Math.pow(10, dp);
+    return Math.round(n * k) / k;
+  }
+  function fromShop(d, products, o) {
+    o = o || {};
+    var brand = typeof o.brand === "number" && o.brand > 0 ? o.brand : 0;
+    var wu = WEIGHT_G[o.wu] || 0, du = LEN_MM[o.du] || 0;
+    var byLink = {}, byIsbn = {}, titles = (d && d.titles) || [];
+    titles.forEach(function (tt) {
+      (tt.fmts || []).forEach(function (f) {
+        if (f.wp && f.wp.a === o.acct) byLink[f.wp.id] = { tt: tt, f: f };
+        if (f.isbn && !byIsbn[f.isbn]) byIsbn[f.isbn] = { tt: tt, f: f };
+      });
+    });
+    var out = { upd: [], add: [], skip: { feed: 0, brand: 0, noIsbn: 0 } }, seen = {}, touched = {}, taken = used(d || {});
+    (Array.isArray(products) ? products : []).forEach(function (p) {
+      if (!p || typeof p !== "object" || !(typeof p.id === "number" && p.id > 0 && p.id < 1e12) || seen[p.id]) return;
+      seen[p.id] = true;
+      if (p.status === "trash" || p.type === "variable" || p.type === "grouped" || p.type === "external") return;
+      if (Array.isArray(p.meta_data) && p.meta_data.some(function (m) { return m && FEED_META.indexOf(m.key) >= 0; })) { out.skip.feed++; return; }
+      if (brand && !(Array.isArray(p.brands) && p.brands.some(function (b) { return b && b.id === brand; }))) { out.skip.brand++; return; }
+      var pi = parseIsbn(typeof p.sku === "string" ? p.sku : "");
+      var hit = byLink[p.id] || (pi.ok ? byIsbn[pi.isbn] : null);
+      if (!pi.ok && !hit) { out.skip.noIsbn++; return; }
+      var virt = p.virtual === true || p.downloadable === true;
+      var price = o.sameCur ? shopNum(p.regular_price, 1, 1e6, 2) : 0;
+      var dm = p.dimensions && typeof p.dimensions === "object" ? p.dimensions : {};
+      var wt = !virt && wu ? shopNum(p.weight, wu, 100000, 0) : 0;
+      var h = !virt && du ? shopNum(dm.length, du, 2000, 1) : 0;
+      var w = !virt && du ? shopNum(dm.width, du, 2000, 1) : 0;
+      var sp = !virt && du ? shopNum(dm.height, du, 500, 1) : 0;
+      var blurb = shopText(p.description) || shopText(p.short_description);
+      var name = line(shopText(p.name).replace(/\n+/g, " "), 200);
+      var by = [];
+      (Array.isArray(p.attributes) ? p.attributes : []).forEach(function (a) {
+        if (!a || !/author|συγγραφ|autor/i.test(String(a.name || "") + " " + String(a.slug || ""))) return;
+        (Array.isArray(a.options) ? a.options : []).forEach(function (n) { var x = line(shopText(n), 120); if (x && by.length < 6) by.push(x); });
+      });
+      if (!hit) {
+        if (taken[pi.isbn]) return;      // marked as used outside Publishing
+        out.add.push({ pid: p.id, name: name, isbn: pi.isbn, k: virt ? "eb" : "pb", price: price, wt: wt, w: w, h: h, sp: sp, blurb: blurb, by: by });
+        return;
+      }
+      if (touched[hit.f.id]) return;     // two products for one format: the first one only
+      touched[hit.f.id] = true;
+      var f = hit.f, tt = hit.tt, ch = [];
+      if (!f.wp || f.wp.a !== o.acct || f.wp.id !== p.id) ch.push({ k: "wp", was: f.wp ? f.wp.id : 0, now: p.id });
+      if (price && price !== f.price) ch.push({ k: "price", was: f.price || 0, now: price });
+      if (wt && wt !== f.wt) ch.push({ k: "wt", was: f.wt || 0, now: wt });
+      if (w && w !== f.w) ch.push({ k: "w", was: f.w || 0, now: w });
+      if (h && h !== f.h) ch.push({ k: "h", was: f.h || 0, now: h });
+      if (sp && sp !== f.sp) ch.push({ k: "sp", was: f.sp || 0, now: sp });
+      if (blurb && !String(tt.blurb || "").trim()) ch.push({ k: "blurb", was: "", now: blurb });
+      if (by.length && !(tt.ppl || []).length) ch.push({ k: "by", was: "", now: by.join(", ") });
+      if (ch.length) out.upd.push({ ti: tt.id, f: f.id, pid: p.id, name: name, ch: ch });
+    });
+    return out;
+  }
+  // Applies the ticked changes: picks = [{ ti, f, ks: [k…] }] for
+  // updates, adds = rows of fromShop().add. Text already in a title is
+  // checked again here (it may have been typed since the shop was read).
+  function applyShop(d, plan, picks, adds, acct, uidFn, now) {
+    var next = d;
+    (picks || []).forEach(function (pk) {
+      var u = (plan.upd || []).filter(function (x) { return x.ti === pk.ti && x.f === pk.f; })[0];
+      var tt = find(next, "titles", pk.ti);
+      if (!u || !tt) return;
+      var row = Object.assign({}, tt), fmts = (tt.fmts || []).slice(), any = false;
+      var fi = fmts.map(function (x) { return x.id; }).indexOf(pk.f);
+      u.ch.forEach(function (c) {
+        if ((pk.ks || []).indexOf(c.k) < 0) return;
+        if (c.k === "blurb") { if (!String(row.blurb || "").trim()) { row.blurb = c.now; any = true; } return; }
+        if (c.k === "by") { if (!(row.ppl || []).length) { row.ppl = c.now.split(", ").map(function (n) { return { r: "a", n: n }; }); any = true; } return; }
+        if (fi < 0) return;
+        var f = Object.assign({}, fmts[fi]);
+        if (c.k === "wp") f.wp = { a: acct, id: c.now };
+        else f[c.k] = c.now;
+        fmts[fi] = f;
+        any = true;
+      });
+      if (!any) return;
+      row.fmts = fmts;
+      next = put(next, "titles", row, now);
+    });
+    (adds || []).forEach(function (a) {
+      if (!a || !a.isbn || used(next)[a.isbn]) return;
+      var f = { id: uidFn(), k: a.k === "eb" ? "eb" : "pb", isbn: a.isbn, wp: { a: acct, id: a.pid } };
+      ["price", "wt", "w", "h", "sp"].forEach(function (k) { if (a[k]) f[k] = a[k]; });
+      var row = { id: uidFn(), t: a.name || a.isbn, st: "idea", ppl: (a.by || []).map(function (n) { return { r: "a", n: n }; }), fmts: [f] };
+      if (a.blurb) row.blurb = a.blurb;
+      next = put(next, "titles", row, now);
+    });
+    return next;
+  }
+
   // A Stock item prefill ({ newItem } deep link): price in cents.
   function stockPrefill(t, f, label) {
     var p = { name: line(t.t + (label ? " (" + label + ")" : ""), 120), note: authors(t).join(", ") };
@@ -1444,7 +1572,7 @@
     used: used, clashes: clashes, nextFree: nextFree, blockUsage: blockUsage,
     fold: fold, authors: authors, list: list, gaps: gaps, okYmd: okYmd, num: num,
     coverPath: coverPath, coversInUse: coversInUse, fromPrefill: fromPrefill,
-    shopDraft: shopDraft, stockPrefill: stockPrefill, stockPrefillMed: stockPrefillMed, newsBlocks: newsBlocks, pressRelease: pressRelease,
+    shopDraft: shopDraft, FEED_META: FEED_META, shopText: shopText, fromShop: fromShop, applyShop: applyShop, stockPrefill: stockPrefill, stockPrefillMed: stockPrefillMed, newsBlocks: newsBlocks, pressRelease: pressRelease,
     STAGES: STAGES, STAGE_DAYS: STAGE_DAYS, BOOK_STAGES: BOOK_STAGES, MUSIC_STAGES: MUSIC_STAGES, MUSIC_STAGE_EN: MUSIC_STAGE_EN, MAX_PLAN: MAX_PLAN, addDays: addDays, makePlan: makePlan, sortPlan: sortPlan,
     planState: planState, byDay: byDay, cleanKb: cleanKb, kbLinked: kbLinked,
     ROY_BASES: ROY_BASES, MAX_ROY: MAX_ROY, cleanRoy: cleanRoy, cleanStmt: cleanStmt,

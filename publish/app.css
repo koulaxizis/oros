@@ -284,6 +284,11 @@ dialog .fld { margin-bottom: 10px; }
 .shop-dlg { max-width: 460px; }
 .shop-msg { min-height: 1.4em; margin: 8px 0; }
 .shop-msg.bad { color: var(--danger); }
+.fs-dlg { max-width: 560px; }
+.fs-list { max-height: min(50vh, 420px); overflow: auto; overflow-wrap: anywhere; }
+.fs-list h4 { margin: 12px 0 4px; }
+.fs-row { margin: 0 0 10px; }
+.fs-name { font-weight: 600; margin: 0 0 2px; }
 /* Release plan (wave P4) */
 .plan-sum { font-size: 13px; margin-bottom: 8px; color: var(--text-dim); }
 .plan-sum.bad { color: var(--danger); }
@@ -398,3 +403,11 @@ details.trk[open] > summary { margin-bottom: 8px; }
 .person.share > .pct { flex: 0 0 76px; }
 .person.share > .narrow { flex: 1 1 96px; }
 .person.share > .icon-btn { flex: 0 0 40px; }
+
+/* KB-LINK2: the picker of Kanban cards for a title */
+.kb-pick-list { list-style: none; display: grid; gap: 4px; max-height: min(50vh, 420px); overflow-y: auto; margin: 4px 0; padding: 0; }
+.kb-pick-row { display: grid; gap: 2px; width: 100%; text-align: start; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: inherit; cursor: pointer; min-height: 44px; }
+.kb-pick-row.near { border-color: var(--accent); }
+.kb-pick-row:disabled { opacity: 0.6; cursor: default; }
+.kb-pick-row:not(:disabled):hover, .kb-pick-row:focus-visible { background: var(--accent-soft); }
+.kb-pick-name { font-weight: 600; overflow-wrap: anywhere; }

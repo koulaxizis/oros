@@ -92,8 +92,7 @@ test("wiring: queued, gate tool with version 9.50.00, notice words, Assistant tw
   assert.deepEqual(t.inputSchema.properties.payments.items.required, ["document", "method"]);
   assert.equal(R.pendApp("invoices_payment", {}), "invoices");
   assert.equal(R.minVer("invoices_payment", {}), 95000);
-  // INV-PAY (9.50.00) left the "added lately" list for MT-ASR transcribe (the list holds 8); it stays a gate tool
-  assert.ok(R.TOOLS.some((x) => x.name === "invoices_payment"));
+  assert.ok(R.INSTRUCTIONS.indexOf("gate_tools shows it") >= 0, "it left NEW_TOOLS (NL-GROUPS, the list keeps 8); gate_tools still lists it");
   const src = fs.readFileSync(path.join(__dirname, "../gate/gate.js"), "utf8");
   assert.match(src, /if \(name === "invoices_payment"\) return invoicesPayChange\(/);
   assert.equal((src.match(/invoices_payment: "/g) || []).length, 3, "the notice in EN, EL and DE");

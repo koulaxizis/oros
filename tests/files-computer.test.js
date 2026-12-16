@@ -374,3 +374,48 @@ test("This computer offers Compress to ZIP and Extract here through Files' own Z
     assert.equal((pc.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k + " in EN and EL");
   }
 });
+
+// ---------- Phones and orOS Drive from this orOS (orOS USB K4, PAIR-D, 2026-12-14) ----------
+test("an Android phone in This computer has no size and says it is a phone", () => {
+  const rows = C.diskRows([{ path: "mtp:1-2", label: "Pixel 8", model: "Google", fstype: "mtp", usb: true, phone: true }], []);
+  assert.equal(rows[0].phone, true);
+  assert.equal(rows[0].dev, "mtp:1-2");
+  assert.ok(!C.diskRows([{ path: "/dev/sdb1", fstype: "vfat", size: 8e9 }], [])[0].phone);
+  const pc = fs.readFileSync(path.join(__dirname, "..", "files", "computer.js"), "utf8");
+  assert.match(pc, /d\.phone \? \[t\("c\.phone"\)/);
+});
+
+test("orOS Drive is offered only when it is here, this user may, and it mirrors nothing yet", () => {
+  assert.equal(C.driveOffer(null), false);
+  assert.equal(C.driveOffer({ installed: false }), false);
+  assert.equal(C.driveOffer({ installed: true, owner: true }), true);
+  assert.equal(C.driveOffer({ installed: true, owner: false }), false);
+  assert.equal(C.driveOffer({ installed: true, owner: true, running: true, signedIn: true, unlocked: false, folders: 3 }), true);
+  assert.equal(C.driveOffer({ installed: true, owner: true, running: true, signedIn: true, unlocked: true, folders: 0 }), true);
+  assert.equal(C.driveOffer({ installed: true, owner: true, running: true, signedIn: true, unlocked: true, folders: 6 }), false);
+});
+
+test("Set up hands sync's pair bundle to the launcher only, with the usual folders", async () => {
+  const calls = [];
+  const fetchFn = (url, init) => {
+    calls.push({ url, init });
+    return Promise.resolve({ ok: true, status: 200, headers: { get: () => "application/json" },
+      json: () => Promise.resolve({ signedIn: true, standard: { added: ["/home/oros/Documents"] } }),
+      text: () => Promise.resolve('{"signedIn":true,"standard":{"added":["/home/oros/Documents"]}}') });
+  };
+  const api = C.client(fetchFn);
+  const r = await api.driveSetup({ v: 1, p: "dropbox", r: "tok-12345678", pw: "pass phrase" }, true);
+  assert.equal(r.signedIn, true);
+  assert.equal(calls[0].url, "/__oros/fs/drive-setup");
+  assert.equal(calls[0].init.method, "POST");
+  assert.equal(calls[0].init.credentials, "same-origin");
+  assert.equal(calls[0].init.headers["X-Oros-FS"], "1");
+  assert.deepEqual(JSON.parse(calls[0].init.body), { bundle: { v: 1, p: "dropbox", r: "tok-12345678", pw: "pass phrase" }, standard: true });
+  const pc = fs.readFileSync(path.join(__dirname, "..", "files", "computer.js"), "utf8");
+  assert.match(pc, /S\.pairBundle\(\)\.then\(function \(bundle\) \{\s*return api\.driveSetup\(bundle, true\);/);
+  const de = fs.readFileSync(path.join(__dirname, "..", "i18n", "de", "files.js"), "utf8");
+  for (const k of ["c.phone", "c.dTitle", "c.dSub", "c.dSet", "c.dWorking", "c.dDone", "c.dDoneNone", "c.dNoFit", "c.dSyncFirst", "c.dLocked", "c.dOther", "c.dOwner", "c.dOld"]) {
+    assert.equal((pc.match(new RegExp('"' + k.replace(".", "\\.") + '":', "g")) || []).length, 2, k + " in EN and EL");
+    assert.ok(de.includes('"' + k + '":'), "de " + k);
+  }
+});

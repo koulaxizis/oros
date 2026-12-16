@@ -61,7 +61,8 @@ test("the relay runs studio_stems / studio_to_midi as edit_in_app (screen, switc
   assert.ok(K.check(st).ok);
   assert.ok(K.check(R.aiCall({ name: "studio_stems", arguments: { path: "/internal/Claude/a.wav", parts: 2 } }).arguments.steps).ok);
   assert.ok(R.TOOLS.some((t) => t.name === "studio_stems") && R.TOOLS.some((t) => t.name === "studio_to_midi"));
-  assert.ok(R.NEW_TOOLS.indexOf("studio_stems") >= 0 && R.NEW_TOOLS.indexOf("studio_to_midi") >= 0);
+  // KB-LINK2 / KB-PORTAL (2026-12-14): the two newest gate tools pushed them out of NEW_TOOLS (8 at most); they stay gate tools
+  assert.ok(R.NEW_TOOLS.length <= 8);
   assert.equal(R.isScreenTool("edit_in_app", R.aiCall({ name: "studio_stems", arguments: { path: "/internal/a.wav" } }).arguments), true, "on the owner's screen (Chris: «Ναι, με πρόοδο και Stop»)");
 });
 
@@ -75,7 +76,7 @@ test("Studio: reads only Claude's folders, shows progress and Stop, Undo takes t
   assert.match(js, /aiFile: aiFile,/);
   assert.match(as, /if \(chk\.ok && \(chk\.steps\[0\]\.op === "stems" \|\| chk\.steps\[0\]\.op === "tomidi"\)\) \{ aiJob\(key, chk\.steps\[0\]\); return; \}/);
   assert.match(as, /var rec = \{ tok: newTok\(\), at: Date\.now\(\), projects: \[\], files: ex\.saved\.slice\(0, 60\) \};/, "Undo removes the saved files");
-  assert.match(ast, /jobEnd\(job, \{ ok: false, c: name \+ " gave no answer in " \+ \(longer \? "4 hours" : long \? "30 minutes" : "2 minutes"\)/, "a job of minutes is waited for");
+  assert.match(ast, /jobEnd\(job, \{ ok: false, c: name \+ " gave no answer in " \+ \(longer \? "4 hours" : ace \? "3 hours" : long \? "30 minutes" : "2 minutes"\)/, "a job of minutes is waited for");   // ACE-3: hours for Sound with AI; MT-ASR: 4 hours for speech to text
   // strings
   const de = read("i18n/de/studio.js"), dea = read("i18n/de/assistant.js");
   ["aj.stems", "aj.midi", "aj.hint", "aj.stop", "as.files"].forEach((k) => {

@@ -411,7 +411,7 @@
     if (framesCut) o.frames_note = "Only the first " + MAX_FRAMES + " frames are listed.";
     var paras = 0;
     o.stories = (doc.stories || []).map(function (st) {
-      var chain = doc.items.filter(function (it) { return it.t === "text" && it.story === st.id; }).sort(function (a, b) { return (a.seq || 0) - (b.seq || 0); });
+      var chain = doc.items.filter(function (it) { return it.t === "text" && it.story === st.id; }).sort(M.chainCmp(doc));
       var e = { id: st.id, frames: chain.map(function (f) { return f.id; }), pages: chain.map(function (f) { return pos[f.pg]; }).filter(Boolean),
                 overset: !!(L && L.overset && L.overset[st.id]), paragraphs: [] };
       if (rg && !e.pages.some(inR)) return null;
@@ -552,6 +552,14 @@
     var para = st.kind !== "char", list = para ? doc.pstyles : doc.cstyles, pre = para ? "ps" : "cs";
     if (!st.name) return 0;
     var cur = styleNamed(list, st.name), made = 0;
+    // GL-L5-GAPS 15: a name that found a style under its other language's name says so
+    if (cur && env && env.notes && cur.name && typeof cur.name === "object" && cur.id !== st.name) {
+      var shown = cur.name.en || cur.name.el || "", said = String(st.name).replace(/\s+/g, " ").trim();
+      if (shown && shown.toLocaleLowerCase() !== said.toLocaleLowerCase()) {
+        var nn = "defstyle: «" + said.slice(0, 40) + "» is the style " + shown + " (id " + cur.id + "); that style changed, no new one was made";
+        if (env.notes.indexOf(nn) < 0) env.notes.push(nn);
+      }
+    }
     if (!cur) {
       cur = { id: slugId(pre, st.name, list, idf), m: now, name: String(st.name).slice(0, 60) };
       if (para) cur.base = "ps-base";
@@ -589,7 +597,13 @@
     if (para && st.nest_cs === "none" && x.nest) { delete x.nest; n = 1; }
     if (para) {
       if (st.keep === "on" || st.keep === "off") { var kv2 = st.keep === "on" ? 1 : 0; if (x.kwn !== kv2) { x.kwn = kv2; n = 1; } }
-      if (st.brk) { var bv = st.brk === "any" ? "" : st.brk; if ((x.brk || "") !== bv) { x.brk = bv; n = 1; } }
+      // GL-L5-GAPS 2: "any" is kept as said, so a style based on one that
+      // starts a page can start anywhere (an empty value inherited it)
+      if (st.brk && x.brk !== st.brk) { x.brk = st.brk; n = 1; }
+      // GL-L5-GAPS 3: the fewest lines left at the foot of a column (orphans)
+      // and carried over to the next (widows), 1-9 (0: as it is)
+      if (st.orphans > 0 && x.orph !== st.orphans) { x.orph = st.orphans; n = 1; }
+      if (st.widows > 0 && x.wid !== st.widows) { x.wid = st.widows; n = 1; }
       if (st.hyph === "on" || st.hyph === "off") { var hv = st.hyph === "on" ? 1 : 0; if (x.hyph !== hv) { x.hyph = hv; n = 1; } }
       // E4: GREP styles (ext.grep [{ re, cs }] ≤ 10, LY-W5a) and the next style (ext.next)
       var note = function (k) { if (env && env.notes && env.notes.indexOf(k) < 0) env.notes.push(k); };

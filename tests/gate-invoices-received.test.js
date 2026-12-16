@@ -76,6 +76,6 @@ test("wiring: relay tool, queued, newest, own writes", () => {
   const t = R.TOOLS.find((x) => x.name === "invoices_received");
   assert.ok(t);
   assert.deepEqual(t.inputSchema.properties.invoices.items.required, ["number", "supplier", "date", "net", "vat"]);
-  assert.ok(R.NEW_TOOLS.indexOf("invoices_received") >= 0);
+  assert.ok(R.INSTRUCTIONS.indexOf("gate_tools shows it") >= 0, "it left NEW_TOOLS (MT-ASR transcribe, the list keeps 8); gate_tools still lists it");
   assert.ok(R.minVer("invoices_received", {}) >= 102200);
 });

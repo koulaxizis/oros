@@ -4,7 +4,7 @@ Shop shows the figures of your own WooCommerce shop inside orOS: today's orders,
 ## Getting started
 1. In your WordPress admin, open WooCommerce › Settings › Advanced › REST API and make a key with `Read` permission for a user who manages the shop.
 2. In orOS, open [Settings](app:settings) › `Connected services`, add WooCommerce with your shop's address and type the two keys there. They stay on this device, encrypted.
-3. Open Shop. It reads the shop at once, then every 15 minutes while it is on screen. `Refresh` reads it again now.
+3. Open Shop. It reads the shop at once, then every 15 minutes, also while Shop is closed, as long as orOS is open on a device with the shop's keys. `Refresh` reads it again now. If the last read is more than a day old, Shop says so at the top.
 
 With more than one shop, pick one at the top.
 
