@@ -4,7 +4,7 @@ Shop zeigt in orOS die Zahlen deines eigenen WooCommerce-Shops: die heutigen Bes
 ## Erste Schritte
 1. Öffne im WordPress-Admin WooCommerce › Einstellungen › Erweitert › REST-API und erstelle einen Schlüssel mit der Berechtigung `Read` für einen Nutzer, der den Shop verwaltet.
 2. Öffne in orOS [Einstellungen](app:settings) › `Verbundene Dienste`, füge WooCommerce mit der Adresse deines Shops hinzu und gib dort die beiden Schlüssel ein. Sie bleiben verschlüsselt auf diesem Gerät.
-3. Öffne Shop. Es liest den Shop sofort und danach alle 15 Minuten, solange es auf dem Bildschirm ist. `Aktualisieren` liest ihn jetzt erneut.
+3. Öffne Shop. Es liest den Shop sofort und danach alle 15 Minuten, auch wenn Shop geschlossen ist, solange orOS auf einem Gerät mit den Schlüsseln des Shops offen ist. `Aktualisieren` liest ihn jetzt erneut. Ist die letzte Lesung älter als einen Tag, sagt Shop es oben.
 
 Hast du mehr als einen Shop, wähle oben einen aus.
 

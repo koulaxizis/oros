@@ -516,6 +516,20 @@
   // in order (up to MAX_COLS_ONE) with its id: the orOS Gate reads a
   // per-book workflow from it (pilot #2, 2026-11-07).
   var MAX_BOARDS = 60, MAX_COLS = 30, MAX_COLS_ONE = 300;
+  // KB-PORTAL (shared inbox gl-20261214-kbpub-portal-gate): a column
+  // that is a step of the Author Portal flow (col.ap, AP-FLOW) says so:
+  // { finish?, name? (what the author sees when it is not the column's
+  // name) }; a card says portal true/false when it is ticked or unticked
+  // for the creator's Author Portal (card.ap).
+  function portalStep(c) {
+    var ap = isObj(c.ap) ? c.ap : null;
+    if (!ap || ap.on !== 1) return null;
+    var o = { step: true };
+    if (ap.e === 1) o.finish = true;
+    var n = str(ap.n, 80);
+    if (n && n !== str(c.name, 80)) o.name = n;
+    return o;
+  }
   function kanbanBoards(raw, opts) {
     opts = opts || {};
     var d = isObj(raw) ? raw : {}, today = opts.today || "";
@@ -552,7 +566,7 @@
       cols.forEach(function (c, ci) {
         var last = ci === cols.length - 1 && cols.length > 1;
         var cr = { name: str(c.name, 60) || "—", cards: 0 };
-        if (want && b === want) cr.id = c.id;
+        if (want && b === want) { cr.id = c.id; var ps = portalStep(c); if (ps) cr.portal_step = ps; }   // KB-PORTAL
         arr(c.cards).forEach(function (k) {
           if (!isObj(k) || typeof k.id !== "string") return;
           cr.cards++;
@@ -571,6 +585,7 @@
           if (typeof k.key === "string" && k.key) it.key = str(k.key, 120);                                   // KB-KEY
           var lk = arr(k.links).filter(function (l) { return isObj(l) && typeof l.u === "string"; });
           if (lk.length) it.links = lk.slice(0, 10).map(function (l) { return str(l.u, 2000); });          // KB-LINK
+          if (k.ap === 1 || k.ap === 0) it.portal = k.ap === 1;   // KB-PORTAL: ticked (or not) for the creator's Author Portal
           it.target = { board: b.id, col: c.id, card: k.id };   // → a ref (assistant.js)
           items.push(it);
         });
@@ -609,7 +624,9 @@
         if (!isObj(c) || typeof c.id !== "string") return;
         var n = arr(c.cards).filter(function (k) { return isObj(k) && typeof k.id === "string"; }).length;
         row.cards += n;
-        row.columns.push({ name: str(c.name, 60) || "—", id: c.id, cards: n });
+        var bc = { name: str(c.name, 60) || "—", id: c.id, cards: n }, bps = portalStep(c);
+        if (bps) bc.portal_step = bps;   // KB-PORTAL
+        row.columns.push(bc);
       });
       if (row.columns.length > MAX_COLS_ONE) { row.more_columns = row.columns.length - MAX_COLS_ONE; row.columns = row.columns.slice(0, MAX_COLS_ONE); }
       var del = isObj(b.deleted) ? b.deleted : {};
