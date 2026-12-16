@@ -124,7 +124,7 @@ test("wiring: Newsletter may be changed, list_apps offers the tool, queued close
   const rt = R.TOOLS.find((t) => t.name === "newsletter_groups");
   assert.ok(rt);
   assert.equal(R.pendApp("newsletter_groups", {}), "newsletter");
-  assert.equal(R.NEW_TOOLS[0], "newsletter_groups");
+  assert.ok(R.NEW_TOOLS.indexOf("newsletter_groups") >= 0);   // KB-LINK2 / KB-PORTAL came later
   assert.ok(R.minVer("newsletter_groups", {}) > 102700);
   const at = A.toolsFor({ nlGroups: 1 }).find((t) => t.name === "newsletter_groups");
   assert.deepEqual(at.params, rt.inputSchema);

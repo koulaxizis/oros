@@ -131,3 +131,12 @@ test("PERF-1 + FRZ-1: strings in EN, EL and DE, help in all three", () => {
   assert.match(read("studio/help.el.txt"), /## Μετρητής απόδοσης και Πάγωμα/);
   assert.match(read("i18n/de/help/studio.txt"), /## Leistungsanzeige und Einfrieren/);
 });
+
+test("PERF-V (Chris's PC test 2026-12-14): a frozen track's chains are dropped, not left running unheard", () => {
+  const s = read("studio/studio.js");
+  const at = s.indexOf("FX.prune(");
+  const near = s.slice(at - 400, at + 400);
+  assert.match(near, /tracks\(\)\.forEach\(function \(tr\) \{ if \(fzBuf\(tr\)\) fzIds\[tr\.id\] = 1; \}\);/);
+  assert.match(near, /tracks\(\)\.filter\(function \(tr\) \{ return !fzIds\[tr\.id\]; \}\)/, "the track's own chain");
+  assert.match(near, /c\.fx && c\.fx\.length && !fzIds\[c\.t\]/, "its clips' take effects");
+});

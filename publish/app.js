@@ -118,7 +118,10 @@
       "chk.uses": "In use: {list}", "chk.free": "Not used by any of your titles.",
       "kb.title": "Steps from Kanban", "kb.card": "Card: {b} › {c}", "kb.open": "Open in Kanban", "kb.unlink": "Unlink",
       "kb.unlinkHint": "The steps go back to the release plan, and this title is not linked again by its name.",
-      "kb.link": "Link to the Kanban card", "kb.noCard": "No card with this title's name on a board with Author Portal steps.",
+      "kb.link": "Link to a Kanban card…", "kb.noCard": "No board with Author Portal steps has cards yet.",
+      "kb.pickT": "Link to a Kanban card", "kb.pickHint": "The card's steps become the steps of “{t}”. Cards with a name like the title's come first.",
+      "kb.pickFind": "Find a card", "kb.pickNear": "similar name", "kb.pickTaken": "Linked to “{t}”", "kb.pickNone": "No card matches.",
+      "kb.pickMore": "{n} more: type to narrow the list.", "kb.linked": "Linked to the card “{c}”.",
       "kb.gone": "The linked Kanban card is not on this device: open Kanban once, or the card was deleted.",
       "kb.hint": "Tick a step and the card moves on to the next step; untick it and the card goes back. Moving the card in Kanban ticks the steps here.",
       "kb.part": "Part {n}", "kb.cur": "now", "kb.askT": "Move the card?", "kb.ask": "The card moves to “{c}”, and these steps change with it: {s}.",
@@ -597,7 +600,10 @@
       "chk.uses": "Σε χρήση: {list}", "chk.free": "Δεν το έχει κανένας από τους τίτλους σου.",
       "kb.title": "Βήματα από το Kanban", "kb.card": "Κάρτα: {b} › {c}", "kb.open": "Άνοιγμα στο Kanban", "kb.unlink": "Αποσύνδεση",
       "kb.unlinkHint": "Τα βήματα γυρίζουν στο πλάνο κυκλοφορίας και ο τίτλος δεν ξανασυνδέεται μόνος του με το όνομά του.",
-      "kb.link": "Σύνδεση με την κάρτα του Kanban", "kb.noCard": "Δεν υπάρχει κάρτα με το όνομα του τίτλου σε πίνακα με βήματα του Author Portal.",
+      "kb.link": "Σύνδεση με κάρτα του Kanban…", "kb.noCard": "Κανένας πίνακας με βήματα του Author Portal δεν έχει ακόμη κάρτες.",
+      "kb.pickT": "Σύνδεση με κάρτα του Kanban", "kb.pickHint": "Τα βήματα της κάρτας γίνονται βήματα του «{t}». Πρώτα έρχονται οι κάρτες με όνομα σαν του τίτλου.",
+      "kb.pickFind": "Αναζήτηση κάρτας", "kb.pickNear": "παρόμοιο όνομα", "kb.pickTaken": "Συνδεδεμένη με το «{t}»", "kb.pickNone": "Καμία κάρτα δεν ταιριάζει.",
+      "kb.pickMore": "Άλλες {n}: γράψε για να στενέψει η λίστα.", "kb.linked": "Συνδέθηκε με την κάρτα «{c}».",
       "kb.gone": "Η συνδεδεμένη κάρτα του Kanban δεν υπάρχει σε αυτή τη συσκευή: άνοιξε μία φορά το Kanban, ή η κάρτα διαγράφηκε.",
       "kb.hint": "Τίκαρε ένα βήμα και η κάρτα περνά στο επόμενο· ξετίκαρέ το και η κάρτα γυρίζει πίσω. Όταν μετακινείς την κάρτα στο Kanban, τα βήματα τικάρονται εδώ.",
       "kb.part": "Μέρος {n}", "kb.cur": "τώρα", "kb.askT": "Να μετακινηθεί η κάρτα;", "kb.ask": "Η κάρτα θα πάει στη στήλη «{c}» και αλλάζουν μαζί της αυτά τα βήματα: {s}.",
@@ -2643,6 +2649,8 @@
       mk.disabled = !tt.rel;
       box.appendChild(mk);
       if (!tt.rel) box.appendChild(el("p", "muted small", t("plan.noRel")));
+      var lk0 = kbLinkButton();
+      if (lk0) { var ar0 = el("div", "send-row"); ar0.appendChild(lk0); box.appendChild(ar0); }
       return;
     }
     var today = todayYmd(), ps = C.planState(tt, today);
@@ -2682,7 +2690,8 @@
     acts.appendChild(rd);
     acts.appendChild(button(t("plan.add"), "btn small", addStepDialog));
     acts.appendChild(button("✅ " + t("plan.todo"), "btn small", planToTodo));
-    if (tt.kb && tt.kb.x === 1) acts.appendChild(button(t("kb.link"), "btn small", kbRelink));
+    var lk = kbLinkButton();   // KB-LINK2
+    if (lk) acts.appendChild(lk);
     box.appendChild(acts);
   }
 
@@ -2793,17 +2802,62 @@
     var back = kbColName(r.data.boards.filter(function (b) { return b.id === link.b; })[0] || { columns: [] }, r.from);
     toast(t("kb.moved", { c: name }), t("btn.undo"), function () { kbMove(link, r.from, back, false); });
   }
-  function kbRelink() {
-    var tt = currentTitle();
-    if (!tt) return;
+  // KB-LINK2 (Γλαρόλυκοι inbox gl-20261214-kbpub-linking, Chris 2026-12-14):
+  // the cards of the boards with Author Portal steps, near names first, then
+  // the last moved; a search narrows them. A card another title holds says
+  // which and cannot be picked (one card, one title).
+  var KB_PICK_MAX = 60;
+  // every title without a card: the button, when a board has Author Portal steps
+  function kbLinkButton() {
     var K = window.OrosPublishKb, kd = kanbanData();
-    var cand = Object.assign({}, tt);
-    delete cand.kb;
-    var others = data.titles.filter(function (x) { return x.id !== tt.id; });
-    var hit = K && kd ? K.autoLinks(others.concat([cand]), kd).filter(function (a) { return a.id === tt.id; })[0] : null;
-    if (!hit) { toast(t("kb.noCard")); return; }
-    writeTitle({ kb: hit.kb });
-    renderPlan();
+    if (!K || typeof K.candidates !== "function" || !kd || !K.stepBoards(kd).length) return null;
+    return button(t("kb.link"), "btn small", kbPickDialog);
+  }
+  function kbPickDialog() {
+    var tt = currentTitle(), K = window.OrosPublishKb, kd = kanbanData();
+    if (!tt || !K || !kd) return;
+    var all = K.candidates(data.titles, kd, tt.id);
+    if (!all.length) { toast(t("kb.noCard")); return; }
+    var dlg = el("dialog", "kb-pick");
+    dlg.setAttribute("aria-labelledby", "kb-pick-h");
+    var h = el("h3", "", t("kb.pickT"));
+    h.id = "kb-pick-h";
+    dlg.appendChild(h);
+    dlg.appendChild(el("p", "muted small", t("kb.pickHint", { t: tt.t || "" })));
+    var q = input("search", "", { maxlength: "120", autocomplete: "off" });
+    dlg.appendChild(field(t("kb.pickFind"), q));
+    var ul = el("ul", "kb-pick-list");
+    dlg.appendChild(ul);
+    var more = el("p", "muted small", "");
+    dlg.appendChild(more);
+    function draw() {
+      ul.textContent = "";
+      var f = K.fold(q.value), list = f ? all.filter(function (x) { return K.fold(x.text).indexOf(f) >= 0 || K.fold(x.board + " " + x.col).indexOf(f) >= 0; }) : all;
+      list.slice(0, KB_PICK_MAX).forEach(function (x) {
+        var li = el("li", "");
+        var b = button("", "kb-pick-row" + (x.near ? " near" : ""), function () {
+          if (x.taken) return;
+          dlg.close();
+          writeTitle({ kb: { b: x.b, c: x.c } });
+          renderPlan();
+          toast(t("kb.linked", { c: x.text }));
+        });
+        b.appendChild(el("span", "kb-pick-name", x.text || "—"));
+        b.appendChild(el("span", "muted small", x.board + " › " + x.col + (x.near ? " · " + t("kb.pickNear") : "")));
+        if (x.taken) { b.disabled = true; b.appendChild(el("span", "muted small", t("kb.pickTaken", { t: x.taken }))); }
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      if (!list.length) ul.appendChild(el("li", "muted", t("kb.pickNone")));
+      more.textContent = list.length > KB_PICK_MAX ? t("kb.pickMore", { n: list.length - KB_PICK_MAX }) : "";
+    }
+    q.addEventListener("input", draw);
+    var acts = el("div", "acts");
+    acts.appendChild(button(t("btn.cancel"), "btn", function () { dlg.close(); }));
+    dlg.appendChild(acts);
+    showDialog(dlg);
+    draw();
+    q.focus();
   }
   function patchStep(id, patch) {
     var tt = currentTitle();

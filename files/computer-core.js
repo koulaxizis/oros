@@ -165,7 +165,7 @@
     return (volumes || []).map(function (v) {
       var mountName = v.mount ? baseName(v.mount) : "";
       var m = mountName ? byName[mountName] : null;
-      return {
+      var row = {
         dev: v.path,
         name: v.label || v.model || String(v.path || "").replace("/dev/", ""),
         model: v.model || "",
@@ -176,6 +176,8 @@
         free: m ? m.free : 0,
         readonly: !!(v.readonly || (m && m.readonly))
       };
+      if (v.phone) row.phone = true;      // an Android phone over USB (oros-usb phones.go)
+      return row;
     });
   }
 
@@ -280,6 +282,17 @@
       drive: function () {
         return call("GET", "drive").then(function (j) { return driveMirrors(j && j.folders); }, function () { return []; });
       },
+      // PAIR-D: orOS Drive on this computer (launcher drivesetup.go).
+      // { installed, running, signedIn, unlocked, folders, owner }; an
+      // older launcher answers 404, which reads as no Drive.
+      driveApp: function () {
+        return call("GET", "drive-app").catch(function () { return { installed: false }; });
+      },
+      // Hands this orOS's sign-in (sync.js pairBundle) to orOS Drive;
+      // standard: also its usual folders. → Drive's answer.
+      driveSetup: function (bundle, standard) {
+        return call("POST", "drive-setup", "", JSON.stringify({ bundle: bundle, standard: !!standard }), { "Content-Type": "application/json" });
+      },
       // { state: "on" | "off" | "ask", fixed } (fixed: orOS USB, always on).
       consent: function () { return call("GET", "consent"); },
       setConsent: function (on) {
@@ -316,6 +329,13 @@
     return null;
   }
 
+  // PAIR-D: offer to set orOS Drive up from this orOS when it is on this
+  // computer, this orOS user may, and it is not mirroring anything yet
+  // (not signed in, locked, or no folders).
+  function driveOffer(app) {
+    return !!(app && app.installed && app.owner !== false && !(app.signedIn && app.unlocked && app.folders > 0));
+  }
+
   // Is this a Windows computer (roots.os)? Its Trash is the Recycle Bin.
   function isWindows(roots) { return !!(roots && roots.os === "windows"); }
 
@@ -328,6 +348,7 @@
     PREFIX: PREFIX,
     API: API,
     HOME_FOLDERS: HOME_FOLDERS,
+    driveOffer: driveOffer,
     isComputerPath: isComputerPath,
     toApi: toApi,
     fromApi: fromApi,

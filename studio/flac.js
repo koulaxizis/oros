@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Studio — FLAC encoder (v1.0.0, Studio wave A2)
+// orOS Studio — FLAC encoder (v1.1.0, Studio wave A2; 1.1.0 opts.comments, AI-MARK-A)
 // Pure code, no DOM. Lossless: the decoded samples are the very same
 // integers that went in (tests/studio-flac.test.js decodes them again).
 // What it writes (FLAC format, RFC 9639):
@@ -362,6 +362,10 @@
     [["TITLE", opts.title], ["ARTIST", opts.artist], ["ALBUM", opts.album], ["COMMENT", opts.comment]].forEach(function (x) {
       if (typeof x[1] === "string" && x[1].trim()) list.push(u8(x[0] + "=" + x[1].replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 400)));
     });
+    // v1.1.0 (AI-MARK-A): more comments, "KEY=value" (core.js aiTags)
+    (Array.isArray(opts.comments) ? opts.comments.slice(0, 16) : []).forEach(function (c) {
+      if (typeof c === "string" && /^[A-Z][A-Z0-9_]{0,31}=./.test(c)) list.push(u8(c.replace(/[\u0000-\u001f]/g, " ").slice(0, 400)));
+    });
     var out = le(vendor.length).concat(vendor, le(list.length));
     list.forEach(function (c) { out = out.concat(le(c.length), c); });
     return out;
@@ -392,7 +396,7 @@
     return e.bytes();
   }
 
-  var api = { VERSION: "1.0.0", Encoder: Encoder, encode: encode, quantise: quantise, BLOCK: BLOCK,
+  var api = { VERSION: "1.1.0", Encoder: Encoder, encode: encode, quantise: quantise, BLOCK: BLOCK,
               _test: { fixedResidual: fixedResidual, crc8: crc8, crc16: crc16, Md5: Md5 } };
   root.StudioFlac = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

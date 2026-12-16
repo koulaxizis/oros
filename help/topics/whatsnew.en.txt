@@ -3,6 +3,24 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.40.00
+- **Sound with AI in Studio.** Studio can make new parts for your song with ACE-Step 1.5 on your own computer through orOS Bridge 0.16: pick a range, say what you want, and `Make it now` places the result as a new track, with progress and Stop. Long parts are made in pieces that meet on the bar, `Another version` adds a new take, and Claude or the Assistant can ask for a part through the Gate (one Undo). It is optional: nothing is downloaded until you press `Install ACE-Step` in the dialog, which shows what your computer has, warns on slower machines and never blocks them, and can remove everything again.
+- **Sound made with AI says so inside the file.** Exports, stems, audiobook chapters and podcast episodes that contain a part made with AI carry a mark in the file (WAV, FLAC, Opus and MP3), as the EU AI Act asks. The privacy page explains it.
+
+## Version 10.39.01
+- **Frozen tracks in Studio stop using the processor.** A frozen track plays its frozen audio, and its effects (and its clips' own effects) no longer keep running unheard in the background, so the performance meter drops when you freeze a heavy track.
+
+## Version 10.39.00
+- **Publishing links titles to Kanban cards by hand.** «Link to a Kanban card…» opens a list of the cards on your step boards, near names first, for a title whose card has another name. Titles and cards now also match when one uses ’ and the other ' (or « » and " ").
+- **Claude and the Assistant can run the Author Portal.** They can show a Kanban card in the creator's Author Portal, link a title to its card, and send the portal lists to your shop (with a dry run first). orOS sends changed lists on its own a few seconds after such a change, without opening CRM.
+
+## Version 10.38.00
+- **Files › This computer sets up orOS Drive in one click.** On a computer or an orOS USB stick with orOS Drive, a card offers to keep Documents, Pictures, Music, Videos, Downloads and Desktop in orOS with the sign-in this orOS already has: no second sign-in to Dropbox.
+- **Android phones in Files.** On the orOS USB stick, a phone or tablet plugged in over USB (file transfer mode) shows under This computer and opens like a disk.
+
+## Version 10.37.01
+- **Automation saved to REAPER on NULL JSFX effects is named as REAPER names it.** A lane that Studio writes for a NULL effect in JSFX form now carries exactly the name REAPER gives it, so REAPER keeps it with its effect.
+
 ## Version 10.37.00
 - **Shop, Stock and Publishing follow your WooCommerce shop.** Shop now reads the shop in the background every 15 minutes while orOS is open, not only while its window is on screen, and says so when the last read is more than a day old. Stock follows the shop every hour: it takes the shop's paid orders, then sets each product to the shop's quantity, so a count and an order are never taken off twice; the shop always wins. Publishing has a new «From the shop» button that brings your own titles from the shop (by brand): new prices, sizes, weights and links to accept one by one, and new titles as ideas. Other publishers' books are left out.
 
