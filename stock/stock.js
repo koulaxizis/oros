@@ -4459,6 +4459,19 @@
         list.forEach(function (mv) { mv.m = now; data.moves.push(mv); });
         save();
         if (!BG) render();
+      },
+      // ST-CONS: rows by id (whs, cons, moves), the newer stamp wins
+      putRows: function (list, rows) {
+        if (["whs", "cons", "moves"].indexOf(list) < 0 || !rows.length) return;
+        if (!Array.isArray(data[list])) data[list] = [];
+        rows.forEach(function (r) {
+          var at = -1;
+          data[list].forEach(function (x, i) { if (x.id === r.id) at = i; });
+          var row = Object.assign({}, r, { m: Math.max(Date.now(), at >= 0 ? (data[list][at].m || 0) + 1 : 0) });
+          if (at >= 0) data[list][at] = row; else data[list].push(row);
+        });
+        save();
+        if (!BG) render();
       }
     };
   }
@@ -4473,7 +4486,9 @@
       try { window.parent.postMessage({ oros: "stock-bg-done", app: "stock", took: r && r.took || 0, err: r && r.err || "" }, location.origin); } catch (e) { /* standalone */ }
     }
     if (!shopReady() || typeof window.OrosStockShop.sync !== "function") { done(null); return; }
-    Promise.resolve(autoShop()).catch(function () {}).then(function () {
+    // ST-CONS first: a consignment's settlement order is then never also a shop sale
+    var consign = typeof window.OrosStockShop.consign === "function" ? window.OrosStockShop.consign(shopApi()) : null;
+    Promise.resolve(consign).catch(function () {}).then(function () { return autoShop(); }).catch(function () {}).then(function () {
       return window.OrosStockShop.sync(shopApi());
     }).then(done, function () { done({ err: "other" }); });
   }

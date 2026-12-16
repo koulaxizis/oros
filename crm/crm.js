@@ -133,6 +133,11 @@
       "rs.reading": "Reading from {shop}…",
       "rs.owed": "Still to pay out: {v}",
       "rs.parts": "Sales share {s} · other income {i} · paid {p}",
+      "rs.month": "This month: beneficiary's share {v}",
+      "rs.copies": "Copies this year (Revenue Splitter register): {n} titles", "rs.noCopies": "No copies in the register this year.",
+      "rs.cpOut": "{n} out", "rs.cpBack": "{n} back",
+      "rs.ck.promo": "promotion", "rs.ck.review": "review", "rs.ck.legal": "legal deposit", "rs.ck.author_free": "author, free",
+      "rs.ck.author_buy": "author, bought", "rs.ck.damaged": "damaged", "rs.ck.return": "returned",
       "rs.year": "This year: {n} titles sold · beneficiary's share {v}",
       "rs.noTitles": "None of the titles sold this year.",
       "rs.sold": "sold {q}",
@@ -471,6 +476,11 @@
       "rs.reading": "Ανάγνωση από {shop}…",
       "rs.owed": "Υπόλοιπο προς πληρωμή: {v}",
       "rs.parts": "Μερίδιο πωλήσεων {s} · άλλα έσοδα {i} · πληρώθηκαν {p}",
+      "rs.month": "Αυτόν τον μήνα: μερίδιο δικαιούχου {v}",
+      "rs.copies": "Αντίτυπα φέτος (μητρώο του Revenue Splitter): {n} τίτλοι", "rs.noCopies": "Κανένα αντίτυπο στο μητρώο φέτος.",
+      "rs.cpOut": "{n} βγήκαν", "rs.cpBack": "{n} επέστρεψαν",
+      "rs.ck.promo": "προώθηση", "rs.ck.review": "κριτική", "rs.ck.legal": "νόμιμη κατάθεση", "rs.ck.author_free": "δημιουργός, δωρεάν",
+      "rs.ck.author_buy": "δημιουργός, αγορά", "rs.ck.damaged": "φθαρμένα", "rs.ck.return": "επιστροφή",
       "rs.year": "Φέτος: {n} τίτλοι με πωλήσεις · μερίδιο δικαιούχου {v}",
       "rs.noTitles": "Κανένας από τους τίτλους δεν πουλήθηκε φέτος.",
       "rs.sold": "πωλήσεις {q}",
@@ -1390,12 +1400,16 @@
     var RS = window.OrosCrmRs, L = shopLinks(), hit = rsCache[acctId];
     if (hit && !force && Date.now() - hit.at < RS_TTL) return hit.p;
     if (!RS || !L) return Promise.reject(rsErr("other"));
-    var p = Promise.resolve(L.call(acctId, [RS.REQ_BAL, RS.reqReport(todayYmd())])).then(function (res) {
-      var b = res && res[0], r = res && res[1], code = L.statusCode(b);
+    var day = todayYmd();
+    var p = Promise.resolve(L.call(acctId, [RS.REQ_BAL, RS.reqReport(day), RS.reqMonth(day), RS.reqCopies(day)])).then(function (res) {
+      var b = res && res[0], r = res && res[1], mo = res && res[2], cp = res && res[3], code = L.statusCode(b);
       if (code) throw rsErr(code);
       var bal = RS.parseBal(b.data);
       if (!bal) throw rsErr("notfound");
-      return { bal: bal, rep: r && !L.statusCode(r) ? RS.parseRep(r.data) : null };
+      // GL-SYNC2 W4: this month, and the copies register (Revenue Splitter 1.25+; older: none)
+      return { bal: bal, rep: r && !L.statusCode(r) ? RS.parseRep(r.data) : null,
+               mon: mo && !L.statusCode(mo) ? RS.parseRep(mo.data) : null,
+               cp: cp && !L.statusCode(cp) ? RS.parseCopies(cp.data) : null };
     });
     rsCache[acctId] = { at: Date.now(), p: p };
     p.catch(function () { if (rsCache[acctId] && rsCache[acctId].p === p) delete rsCache[acctId]; });
@@ -1516,6 +1530,16 @@
             row(r.title, bits.join(" · "), r.stock !== null ? r.stock <= 0 : r.status === "outofstock");
           });
           if (x.titles.length > 12) body.appendChild(el("p", "hint", t("rs.more", { n: x.titles.length - 12 })));
+        }
+        if (got.mon) body.appendChild(el("p", "hint", t("rs.month", { v: curMoney(RS.card(null, got.mon, link.n).share, cur) })));
+        if (got.cp) {
+          var cps = RS.copiesOf(got.cp, link.n);
+          body.appendChild(el("p", "hint", cps.length ? t("rs.copies", { n: cps.length }) : t("rs.noCopies")));
+          cps.slice(0, 12).forEach(function (r) {
+            var bits = Object.keys(r.kinds).map(function (k) { return t("rs.ck." + k) + " " + r.kinds[k]; });
+            row(r.title, t("rs.cpOut", { n: r.out }) + (r.back ? " · " + t("rs.cpBack", { n: r.back }) : "") + (bits.length ? " · " + bits.join(", ") : ""));
+          });
+          if (cps.length > 12) body.appendChild(el("p", "hint", t("rs.more", { n: cps.length - 12 })));
         }
         body.appendChild(el("p", "hint", t("rs.src", { shop: shop.name, names: link.n.join(", ") })));
       }, function (e) {
