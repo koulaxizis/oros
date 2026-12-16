@@ -121,7 +121,8 @@
   // The shop's products as a Stock import plan. Matching an existing
   // product: the id made for this shop product (imported before), then
   // the SKU, then the name (folded, like the CSV import). New products
-  // get extId ids (R16). opts: { acct, now, today, setQty, vat }.
+  // get extId ids (R16). opts: { acct, now, readAt?, today, setQty, vat }
+  // (readAt: when the shop's quantities were read, for ST-SYNC).
   // setQty: one stock count movement (ref "WooCommerce") brings each
   // managed product to the shop's quantity.
   function productPlan(S, data, products, variations, opts) {
@@ -181,7 +182,7 @@
       lines = lines.map(function (l) { return { i: l.i, q: l.n - (q[l.i] || 0), n: l.n }; })
         .filter(function (l) { return l.q !== 0 || true; });
       res.move = { id: L.extId("woo", o.acct, "count", String(now)), m: now, d: o.today, t: "count",
-                   ref: "WooCommerce", sup: "", note: "", lines: lines.slice(0, 500) };
+                   ref: "WooCommerce", sup: "", note: "", src: shopCountSrc(o.acct, isInt(o.readAt) && o.readAt > 0 ? o.readAt : now), lines: lines.slice(0, 500) };
     }
     return res;
   }
@@ -220,6 +221,67 @@
       country: /^[A-Z]{2}$/.test(b.country || "") ? b.country : ""
     };
   }
+  // ST-SYNC (GL-SYNC2 W2, 2026-12-14): a count that takes the shop's
+  // quantities carries src "wooq:<account>-<read time, base 36>". The
+  // shop's number already holds every order paid before that read, so
+  // the order import never takes such an order off again for those
+  // products (it was taken off twice: the count, then the import).
+  function shopCountSrc(acct, t) { return "wooq:" + acct + "-" + Math.max(0, Math.floor(t)).toString(36); }
+  // data (Stock's) → { <item id>: the latest shop-count read time (ms) }
+  // for this account; voided counts do not count
+  function shopCountTimes(data, acct) {
+    var out = dict(), pre = "wooq:" + acct + "-";
+    ((data && data.moves) || []).forEach(function (x) {
+      if (!x || x.v === 1 || x.t !== "count" || typeof x.src !== "string" || x.src.indexOf(pre) !== 0) return;
+      var t = parseInt(x.src.slice(pre.length), 36);
+      if (!(t > 0)) return;
+      (x.lines || []).forEach(function (l) { if (l && typeof l.i === "string" && !(out[l.i] >= t)) out[l.i] = t; });
+    });
+    return out;
+  }
+  // ST-SYNC (stock1 item 1): Stock follows the shop's quantities by
+  // itself (Chris 01/12: the site is the only source of stock; 14/12
+  // «Πρώτα ενημερώνεις το glarolykoi.net, μετά το στοκ»). The products
+  // of this shop that Stock already holds (its link id from an import)
+  // and whose stock the shop counts are compared after the paid orders
+  // were imported; where they differ, ONE count movement takes the
+  // shop's quantity (src wooq, so those orders never go off again).
+  // The site always wins (Chris 14/12, card on sales made only in orOS,
+  // e.g. a fair till): a movement made in orOS itself and not yet on
+  // the site is overwritten too; the person puts it on the site first
+  // («Send to shop»). The movement's id is the same on every
+  // device for the same hour (extId), so two devices doing it at once
+  // write one movement; the next hour corrects any remainder.
+  // → { move | null, took, checked }
+  function syncPlan(S, data, acct, products, variations, o) {
+    var opt = o || {}, now = isInt(opt.now) ? opt.now : Date.now(), readAt = isInt(opt.readAt) && opt.readAt > 0 ? opt.readAt : now;
+    var q = S.qtyMap(data), items = dict();
+    ((data && data.items) || []).forEach(function (it) { items[it.id] = it; });
+    var lines = [], checked = 0, seen = dict();
+    sellables(products, variations).forEach(function (r) {
+      var key = r.pid + ":" + r.vid;
+      if (seen[key] || !r.managed) return;
+      seen[key] = true;
+      var it = items[L.extId("woo", acct, "p", key)];
+      if (!it || it.od === 1 || it.arch) return;
+      checked++;
+      var mine = q[it.id] || 0, shop = Math.max(0, r.q);
+      if (mine === shop) return;
+      lines.push({ i: it.id, q: shop - mine, n: shop });
+    });
+    var res = { move: null, took: lines.length, checked: checked };
+    if (lines.length) {
+      res.move = { id: L.extId("woo", acct, "sync", String(Math.floor(readAt / 3600000))), m: now, d: opt.today, t: "count",
+                   ref: "WooCommerce", sup: "", note: "", src: shopCountSrc(acct, readAt), lines: lines.slice(0, 500) };
+    }
+    return res;
+  }
+  // "2026-12-14T09:04:00" (the shop's GMT time) → ms, 0 when missing
+  function gmtMs(v) {
+    if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(v)) return 0;
+    var t = Date.parse(v + "Z");
+    return isFinite(t) && t > 0 ? t : 0;
+  }
   function normOrder(o) {
     if (!o || typeof o !== "object" || !wooId(o.id)) return null;
     var bill = party(o.billing), lines = [];
@@ -246,6 +308,7 @@
       id: o.id, no: plain(String(o.number || o.id), 30), st: st,
       d: ymdOfIso(o.date_created) || ymdOfIso(o.date_created_gmt),
       at: typeof o.date_created === "string" ? o.date_created.slice(0, 16).replace("T", " ") : "",
+      paid: gmtMs(o.date_paid_gmt) || gmtMs(o.date_created_gmt),   // ST-SYNC: when the shop took the stock (ms, 0 = unknown)
       cur: cur, total: total === null ? 0 : total, tax: cents(o.total_tax) || 0,
       ship: ship, shipName: shipName.filter(Boolean).join(", "), shipTax: cents(o.shipping_tax) || 0,
       pay: plain(o.payment_method_title, 80), note: plain(o.customer_note, 500),
@@ -349,7 +412,7 @@
 
   var api = {
     plain: plain, cents: cents, sellables: sellables, productPlan: productPlan, compare: compare,
-    stockReq: stockReq, normOrder: normOrder, outRequest: outRequest, invoicePrefill: invoicePrefill,
+    stockReq: stockReq, normOrder: normOrder, shopCountSrc: shopCountSrc, shopCountTimes: shopCountTimes, syncPlan: syncPlan, outRequest: outRequest, invoicePrefill: invoicePrefill,
     budgetPrefill: budgetPrefill, crmLog: crmLog, vatOf: vatOf, shopFilter: shopFilter, shopBrands: shopBrands
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

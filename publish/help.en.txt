@@ -35,14 +35,18 @@ With a release date set, `Make the plan` dates every step back from it: manuscri
 - A book translation in Writer linked to the title (Writer › the translation's `⋯` › `Publishing title…`) shows above the plan: languages, how far it is, its deadline, and `Open` to go to it. It shows what this device last saw. Linking with the translator's name opens the title's `+ Person` filled in as Translator; nothing is added before you press Add.
 
 ### Steps from Kanban
-When a Kanban board marks some of its columns as steps of the creator's flow (the Author Portal steps, column `⋯`), a title whose name a card on that board carries links to that card by itself, and its release plan becomes those steps. A step is done once the card has moved past its column, so Kanban and Publishing always agree.
+When a Kanban board marks some of its columns as steps of the creator's flow (the Author Portal steps, column `⋯`), a title whose name a card on that board carries links to that card by itself, and its release plan becomes those steps. Typographic apostrophes and quotes count as plain ones, so «Επ' αυτού» finds the card “Επ’ αυτού”. A step is done once the card has moved past its column, so Kanban and Publishing always agree.
 
 - Tick a step and the card moves on to the next step column; untick it and the card goes back to that step's column. When more than one step changes, you are asked first. `Undo` in the message takes the move back.
 - Moving the card in [Kanban](app:kanban) ticks or unticks the steps here at once, and the Author Portal shows the card's step as before.
-- The link holds when you rename the title or the card. `Unlink` brings back the dated release plan, and the title is not linked again by its name; `Link to the Kanban card` links it again.
+- The link holds when you rename the title or the card. `Unlink` brings back the dated release plan, and the title is not linked again by its name.
+- `Link to a Kanban card…` on a title without a card lists the cards of the boards with steps, with a search. Cards with a name like the title's come first (for example “… (e-book)” or the same words in another order); a card already linked to another title shows which one and cannot be picked. The Author Portal then finds this title (its authors, release date and shop products) through the link, even when the names differ.
 
 ### Review copies and reviews
 In a title, `Review copies and reviews` keeps who got the book: name, outlet, e-mail and the day it went out (names you used before are offered again, with their outlet and address). Three weeks later with no review the copy is marked `follow up`; `Follow up by e-mail` opens Mail with a short, kind note and keeps the day. When a review comes, set the status to `Reviewed` and add its link and a quote: the two newest quotes go into the Newsletter blocks of the title, and `Copy the quotes` puts them all on the clipboard for the shop page or a post.
+
+### From the shop
+`From the shop` (above the list of titles) reads the books in your WooCommerce shop and shows what differs from Publishing: the link to the product, price, weight and size, and the back-cover text or the author only where Publishing has none, so what you typed here is never replaced. Tick what to take and press `Take the ticked`; nothing changes before that. Books in the shop with an ISBN Publishing does not know can become new titles (status idea). Other publishers' books stay out: pick your own brand (remembered on this device), and books a book-feed plugin brought in or products without an ISBN as SKU are never listed. Nothing is written to the shop.
 
 ### Send to other apps
 Under `Send to other apps` pick a format (when the title has more than one), then:

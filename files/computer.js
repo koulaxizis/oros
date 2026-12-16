@@ -123,6 +123,19 @@
       "c.e.norecycle": "This drive has no Recycle Bin. Delete it in Windows' File Explorer if you are sure.",
       "c.e.io":        "That did not work: {m}",
       "c.e.name":      "Use a name without “/” that does not start with a dot",
+      "c.phone":       "Phone or tablet",
+      "c.dTitle":      "Keep this computer's folders in orOS",
+      "c.dSub":        "orOS Drive mirrors Documents, Pictures, Music, Videos, Downloads and Desktop into orOS, with the sign-in this orOS already has.",
+      "c.dSet":        "Set up",
+      "c.dWorking":    "Setting up orOS Drive…",
+      "c.dDone":       "orOS Drive mirrors {n} folders into orOS now",
+      "c.dDoneNone":   "orOS Drive is signed in and unlocked",
+      "c.dNoFit":      "orOS Drive is signed in, but these folders are bigger than the free space in your cloud. Choose them in orOS Drive's settings.",
+      "c.dSyncFirst":  "Turn on sync in Settings › Sync first: orOS Drive uses the same sign-in.",
+      "c.dLocked":     "Unlock orOS with your sync passphrase first.",
+      "c.dOther":      "orOS Drive on this computer is signed in to another account. Sign it out in its settings first.",
+      "c.dOwner":      "Only the stick's first user can set up orOS Drive.",
+      "c.dOld":        "Update orOS Drive on this computer first.",
       "c.f.Documents": "Documents",
       "c.f.Downloads": "Downloads",
       "c.f.Pictures":  "Pictures",
@@ -217,6 +230,19 @@
       "c.e.norecycle": "Αυτός ο δίσκος δεν έχει Κάδο Ανακύκλωσης. Αν είσαι σίγουρος, διάγραψέ το από την Εξερεύνηση αρχείων των Windows.",
       "c.e.io":        "Δεν έγινε: {m}",
       "c.e.name":      "Γράψε όνομα χωρίς «/» που δεν αρχίζει με τελεία",
+      "c.phone":       "Κινητό ή tablet",
+      "c.dTitle":      "Κράτα τους φακέλους αυτού του υπολογιστή στο orOS",
+      "c.dSub":        "Το orOS Drive καθρεφτίζει τα Έγγραφα, τις Εικόνες, τη Μουσική, τα Βίντεο, τις Λήψεις και την Επιφάνεια εργασίας στο orOS, με τη σύνδεση που έχει ήδη αυτό το orOS.",
+      "c.dSet":        "Ρύθμιση",
+      "c.dWorking":    "Ρύθμιση του orOS Drive…",
+      "c.dDone":       "Το orOS Drive καθρεφτίζει τώρα {n} φακέλους στο orOS",
+      "c.dDoneNone":   "Το orOS Drive συνδέθηκε και ξεκλείδωσε",
+      "c.dNoFit":      "Το orOS Drive συνδέθηκε, αλλά οι φάκελοι είναι μεγαλύτεροι από τον ελεύθερο χώρο στο cloud σου. Διάλεξέ τους στις ρυθμίσεις του orOS Drive.",
+      "c.dSyncFirst":  "Άνοιξε πρώτα τον συγχρονισμό στις Ρυθμίσεις › Συγχρονισμός: το orOS Drive χρησιμοποιεί την ίδια σύνδεση.",
+      "c.dLocked":     "Ξεκλείδωσε πρώτα το orOS με το συνθηματικό συγχρονισμού.",
+      "c.dOther":      "Το orOS Drive αυτού του υπολογιστή είναι συνδεδεμένο σε άλλο λογαριασμό. Αποσύνδεσέ το πρώτα από τις ρυθμίσεις του.",
+      "c.dOwner":      "Μόνο ο πρώτος χρήστης του stick ρυθμίζει το orOS Drive.",
+      "c.dOld":        "Ενημέρωσε πρώτα το orOS Drive σε αυτόν τον υπολογιστή.",
       "c.f.Documents": "Έγγραφα",
       "c.f.Downloads": "Λήψεις",
       "c.f.Pictures":  "Εικόνες",
@@ -525,11 +551,14 @@
     return Promise.all([
       api.roots(),
       api.list(PREFIX + "/home").catch(function () { return []; }),
-      api.disks().catch(function () { return []; })
+      api.disks().catch(function () { return []; }),
+      api.driveApp ? api.driveApp() : Promise.resolve(null)
     ]).then(function (res) {
       var roots = res[0] || {}, home = res[1], vols = res[2];
       win = C.isWindows(roots);
-      var rows = [section(t("c.folders"))];
+      var rows = [];
+      if (C.driveOffer(res[3]) && syncApi()) rows.push(driveCard());
+      rows.push(section(t("c.folders")));
       var homeSub = roots.home && roots.home.total ? t("c.free", { n: fmtKB(roots.home.free) }) : "";
       rows.push(placeRow(ICON.home, t("c.home"), homeSub, function () { go(PREFIX + "/home"); }));
       var have = {};
@@ -545,9 +574,10 @@
         rows.push(none);
       }
       disks.forEach(function (d) {
-        var sub = [d.usb ? t("c.usb") : t("c.internal"), fmtKB(d.size), d.fstype.toUpperCase(),
-                   d.path && d.free ? t("c.free", { n: fmtKB(d.free) }) : "", d.readonly ? t("c.readonly") : ""]
-          .filter(Boolean).join(" · ");
+        var sub = d.phone ? [t("c.phone"), d.model].filter(Boolean).join(" · ")   // no size over MTP
+          : [d.usb ? t("c.usb") : t("c.internal"), fmtKB(d.size), d.fstype.toUpperCase(),
+             d.path && d.free ? t("c.free", { n: fmtKB(d.free) }) : "", d.readonly ? t("c.readonly") : ""]
+            .filter(Boolean).join(" · ");
         var extra = [];
         if (d.path && !win) {             // Windows: "Safely remove" in its taskbar
           extra.push(btn("tool cmp-eject", ICON.eject, t("c.eject") + " " + d.name, function (e) { e.stopPropagation(); eject(d); }));
@@ -556,6 +586,59 @@
       });
       status("");
       return rows;
+    });
+  }
+
+  // ---------- orOS Drive from this orOS (PAIR-D) ----------
+  // orOS Drive on this computer takes this orOS's own sign-in and
+  // passphrase (sync.js pairBundle, as "Add a browser" gives a new
+  // browser) through the launcher, and mirrors the usual folders: no
+  // second sign-in. The bundle goes only to the launcher's same-origin
+  // API; nothing of it is shown or kept here.
+  function syncApi() {
+    try {
+      var p = window.parent && window.parent !== window ? window.parent.orosSync : null;
+      return p || window.orosSync || null;
+    } catch (e) { return window.orosSync || null; }
+  }
+  function driveCard() {
+    var li = el("li", "cmp-drive");
+    var txt = el("span", "ename col-name");
+    txt.appendChild(el("span", "", t("c.dTitle")));
+    txt.appendChild(el("span", "cmp-sub", t("c.dSub")));
+    li.appendChild(txt);
+    var b = el("button", "primary", t("c.dSet"));
+    b.type = "button";
+    b.addEventListener("click", function (e) { e.stopPropagation(); setUpDrive(b); });
+    li.appendChild(b);
+    return li;
+  }
+  function setUpDrive(b) {
+    var S = syncApi();
+    if (!S || typeof S.pairBundle !== "function" || !S.isConnected()) { toast(t("c.dSyncFirst")); return; }
+    if (typeof S.hasPassphrase === "function" && !S.hasPassphrase()) { toast(t("c.dLocked")); return; }
+    if (busy) return;
+    busy = true;
+    b.disabled = true;
+    status(t("c.dWorking"));
+    S.pairBundle().then(function (bundle) {
+      return api.driveSetup(bundle, true);
+    }).then(function (r) {
+      busy = false;
+      status("");
+      var added = r && r.standard && r.standard.added ? r.standard.added.length : 0;
+      if (r && r.fit) toast(t("c.dNoFit"));
+      else toast(added ? t("c.dDone", { n: added }) : t("c.dDoneNone"));
+      load();
+    }, function (e) {
+      busy = false;
+      b.disabled = false;
+      status("");
+      var m = String((e && (e.code || e.message)) || "");
+      var key = m === "pair-locked" ? "c.dLocked" : m === "pair-other" ? "c.dOther" : m === "owner" ? "c.dOwner"
+        : m === "nodrive" || m === "notfound" ? "c.dOld" : null;
+      if (key) toast(t(key));
+      else toast(t("c.e.io", { m: (e && e.message) || m }));
     });
   }
 
