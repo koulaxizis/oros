@@ -475,9 +475,11 @@
   function autoId(acct, orderId) { return ("wo" + fnv(String(acct)) + "x" + Number(orderId).toString(36)).slice(0, 40); }
   // pure: the movements for these orders → { moves, skipped }
   function autoMoves(S, data, acct, orders, today, code) {
-    var moves = [], skipped = 0, counted = W.shopCountTimes(data, acct);
+    var moves = [], skipped = 0, counted = W.shopCountTimes(data, acct), tra = W.traOrders ? W.traOrders(data, acct) : {};
     (orders || []).forEach(function (o) {
       if (!o || !(o.id > 0) || (o.st !== "processing" && o.st !== "completed")) return;
+      // ST-CONS: a consignment's settlement order is a sale at the bookshop, already in Stock
+      if (tra[o.id]) return;
       var src = "woo:" + acct + "-" + o.id;
       if (S.srcUses(data, src) > 0) return;
       var id = autoId(acct, o.id);
@@ -539,6 +541,49 @@
       if (total) api.toast(tt("autoDone", total));
       return total;
     });
+  }
+
+  // ---------- ST-CONS (GL-SYNC2 W5, 2026-12-14) ----------
+  // The shop's consignments (Trade Accounts 1.13+) as Stock places
+  // (links/woo.js traPlan). Runs before the order import in the hidden
+  // Stock frame, so a settlement order is known before it could be
+  // taken as a shop sale. A shop without Trade Accounts answers 404:
+  // nothing changes. api.putRows(list, rows) writes whs / cons / moves
+  // by id (LWW, stamped now).
+  function consign(api) {
+    var Lk = links();
+    if (!Lk || !W || !L || typeof W.traPlan !== "function" || typeof api.putRows !== "function") return Promise.resolve({ n: 0, err: "" });
+    var chain = Promise.resolve(), n = 0, err = "";
+    (Lk.list("woo") || []).forEach(function (a) {
+      if (!a || !a.id || a.d === 1) return;
+      chain = chain.then(function () {
+        if (!(api.data().items || []).length) return;
+        return Lk.hasKeys(a.id).then(function (ok) {
+          if (!ok) return;
+          return Lk.call(a.id, [{ m: "GET", path: "/tra/consignments?state=all" }]).then(function (res) {
+            var x = res && res[0], c = Lk.statusCode(x);
+            if (c === "notfound") return;            // no Trade Accounts: nothing to follow
+            if (c) throw { code: c };
+            var list = x && x.data && Array.isArray(x.data.consignments) ? x.data.consignments : null;
+            if (!list) return;
+            var plan = W.traPlan(api.core, api.data(), a.id, list, { today: api.todayYmd() });
+            // a settlement order already taken as a shop sale: that sale goes
+            var voids = [];
+            Object.keys(plan.orders).forEach(function (oid) {
+              var id = autoId(a.id, +oid), mv = (api.data().moves || []).filter(function (m) { return m.id === id && m.v !== 1; })[0];
+              if (mv) voids.push(Object.assign({}, mv, { v: 1 }));
+            });
+            if (plan.whs.length) api.putRows("whs", plan.whs);
+            if (plan.cons.length) api.putRows("cons", plan.cons);
+            if (plan.moves.length || voids.length) api.putRows("moves", plan.moves.concat(voids));
+            n += plan.moves.length;
+          });
+        }).catch(function (e) {
+          if (!err) err = e && e.code ? String(e.code).slice(0, 24) : "other";
+        });
+      });
+    });
+    return chain.then(function () { return { n: n, err: err }; });
   }
 
   // ---------- ST-SYNC (GL-SYNC2 W2, stock1 item 1, 2026-12-14) ----------
@@ -612,5 +657,5 @@
     return chain.then(function () { return { took: took, err: err }; });
   }
 
-  window.OrosStockShop = { available: available, open: open, auto: auto, autoMoves: autoMoves, autoId: autoId, sync: sync };
+  window.OrosStockShop = { available: available, open: open, auto: auto, autoMoves: autoMoves, autoId: autoId, sync: sync, consign: consign };
 })();

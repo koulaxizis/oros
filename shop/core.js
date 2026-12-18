@@ -170,6 +170,41 @@
     return { asOf: ymd(x.as_of), rows: order.map(function (id) { return by[id]; }).slice(0, MAX_STORES) };
   }
 
+  // GL-SYNC2 W6: orOS Connect 1.6's «dates» area (Pre-Orders + Events):
+  // events { i, n, s "YYYY-MM-DDTHH:MM" local to the site, e, v venue,
+  // c city, o online } and pre-orders { id, n, r release, pe end of
+  // pre-order, st preorder|tba|released }, for Calendar. No addresses,
+  // no links: Calendar opens Shop.
+  var MAX_EV = 70, MAX_PRE = 200, DTL = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/;
+  function dt(v) { var m = typeof v === "string" ? DTL.exec(v) : null; return m ? m[1] + "T" + m[2] : ""; }
+  function nEv(r) {
+    if (!isObj(r)) return null;
+    var n = name(r.n !== undefined ? r.n : r.title), s = r.s !== undefined ? dt(r.s) : dt(r.start);
+    if (!n || !s) return null;
+    var v = isObj(r.venue) ? r.venue : {};
+    return { i: int(r.i !== undefined ? r.i : r.id), n: n, s: s, e: r.e !== undefined ? dt(r.e) : dt(r.end),
+             v: name(r.v !== undefined ? r.v : v.name, 80), c: name(r.c !== undefined ? r.c : v.city, 60), o: (r.o === 1 || r.online === true) ? 1 : 0 };
+  }
+  function nPre(r) {
+    if (!isObj(r)) return null;
+    var n = name(r.n !== undefined ? r.n : r.title), st = r.st !== undefined ? r.st : r.state;
+    if (!n || ["preorder", "tba", "released"].indexOf(st) < 0) return null;
+    return { id: int(r.id !== undefined ? r.id : r.product_id), n: n, r: ymd(r.r !== undefined ? r.r : r.release), pe: ymd(r.pe !== undefined ? r.pe : r.preorder_end), st: st };
+  }
+  function pDates(v) {
+    if (!isObj(v)) return null;
+    var ev = [], seen = {};
+    [v.upcoming, v.past].forEach(function (b) {
+      (isObj(b) && Array.isArray(b.events) ? b.events : []).forEach(function (r) {
+        var e = nEv(r);
+        if (e && !seen[e.i + "|" + e.s]) { seen[e.i + "|" + e.s] = 1; ev.push(e); }
+      });
+    });
+    var pre = (isObj(v.preorders) && Array.isArray(v.preorders.products) ? v.preorders.products : []).map(nPre).filter(Boolean);
+    if (!ev.length && !pre.length) return null;
+    return { ev: ev.slice(0, MAX_EV), pre: pre.slice(0, MAX_PRE) };
+  }
+
   // the digest → x (or null when it is not one)
   function parseDigest(d, today) {
     if (!isObj(d) || !isObj(d.areas)) return null;
@@ -189,6 +224,8 @@
       if (r) { out[k === "bookstores" ? "stores" : k] = r; out.on.push(k); }
     });
     if (isObj(d.errors)) Object.keys(d.errors).sort().forEach(function (k) { if (AREAS.indexOf(k) >= 0) out.err[k] = code(d.errors[k]); });
+    var dd = isObj(a.dates) ? pDates(a.dates) : null;
+    if (dd) out.dates = dd;
     return out;
   }
 
@@ -270,7 +307,12 @@
                    val: int(s.val), col: int(s.col), owed: int(s.owed), od: int(s.od), due: ymd(s.due), t: int(s.t) };
         }).filter(function (s) { return s.n; }).slice(0, MAX_STORES) };
       }
-      out.x = pick(nx, ["on", "err", "sales", "titles", "stock", "splits", "costs", "stores"]);
+      if (isObj(x.dates)) {
+        var dv = { ev: (Array.isArray(x.dates.ev) ? x.dates.ev : []).map(nEv).filter(Boolean).slice(0, MAX_EV),
+                   pre: (Array.isArray(x.dates.pre) ? x.dates.pre : []).map(nPre).filter(Boolean).slice(0, MAX_PRE) };
+        if (dv.ev.length || dv.pre.length) nx.dates = dv;
+      }
+      out.x = pick(nx, ["on", "err", "sales", "titles", "stock", "splits", "costs", "stores", "dates"]);
     }
     return out;
   }
@@ -358,7 +400,7 @@
     cents: cents, name: name, dayOf: dayOf,
     reqs: reqs, parseSales: parseSales, parseTop: parseTop, parseDigest: parseDigest, fromAnswers: fromAnswers,
     empty: empty, normalize: normalize, serialize: serialize, merge: merge, put: put,
-    period: period, products: products, partners: partners, stores: stores, tabs: tabs, stale: stale, old: old, OLD_MS: OLD_MS, missing: missing, fold: fold
+    period: period, pDates: pDates, products: products, partners: partners, stores: stores, tabs: tabs, stale: stale, old: old, OLD_MS: OLD_MS, missing: missing, fold: fold
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosShopCore = api;

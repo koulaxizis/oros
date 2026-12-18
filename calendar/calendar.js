@@ -192,7 +192,8 @@
       "lbl.feed.meals": "Meals",
       "feed.meals.b": "Breakfast", "feed.meals.l": "Lunch", "feed.meals.d": "Dinner", "feed.meals.s": "Snack", "feed.meals.x": "Extra",
       "lbl.feed.budget": "Budget", "feed.budLoan": "{n}: installment", "feed.budCard": "{n}: card payment due",
-      "lbl.feed.shelf": "Media Shelf", "lbl.feed.publish": "Publishing",
+      "lbl.feed.shelf": "Media Shelf", "lbl.feed.publish": "Publishing", "lbl.feed.shop": "Shop events",
+      "shop.rel": "Out: {t}", "shop.pe": "Pre-orders end: {t}", "shop.online": "online",
       "lbl.feed.docs": "Documents",
       "lbl.feed.pass": "Expiring cards and documents",
       "lbl.feed.base": "Base",
@@ -455,7 +456,8 @@
       "lbl.feed.meals": "Γεύματα",
       "feed.meals.b": "Πρωινό", "feed.meals.l": "Μεσημεριανό", "feed.meals.d": "Βραδινό", "feed.meals.s": "Σνακ", "feed.meals.x": "Άλλο",
       "lbl.feed.budget": "Προϋπολογισμός", "feed.budLoan": "{n}: δόση", "feed.budCard": "{n}: λήξη πληρωμής κάρτας",
-      "lbl.feed.shelf": "Το ράφι μου", "lbl.feed.publish": "Εκδόσεις",
+      "lbl.feed.shelf": "Το ράφι μου", "lbl.feed.publish": "Εκδόσεις", "lbl.feed.shop": "Εκδηλώσεις καταστήματος",
+      "shop.rel": "Κυκλοφορεί: {t}", "shop.pe": "Λήγουν οι προπαραγγελίες: {t}", "shop.online": "διαδικτυακά",
       "lbl.feed.docs": "Έγγραφα",
       "lbl.feed.pass": "Λήξεις καρτών και εγγράφων",
       "lbl.feed.base": "Βάση",
@@ -1349,6 +1351,7 @@ function transientNote(title, body) {
     { id: "lbl-feed-budget", color: "#2bb673" },   // emerald — Budget recurring entries (distinct from the lime greens)
     { id: "lbl-feed-shelf",  color: "#d16ba5" },   // berry — Media Shelf finishes + wishlist release dates
     { id: "lbl-feed-publish", color: "#b5835a" },  // bronze — Publishing release dates + release-plan steps
+    { id: "lbl-feed-shop",   color: "#cf8e6d" },   // terracotta — the shop's events + pre-order dates (orOS Connect «dates», GL-SYNC2 W6)
     { id: "lbl-feed-inv",    color: "#e5a54b" },   // ochre — Invoices: unpaid documents on their due date
     { id: "lbl-feed-docs",   color: "#a0a8b8" },   // paper grey — Files Documents: expiry + keep-until dates
     { id: "lbl-feed-pass",   color: "#d4a72c" },   // gold — Passwords expiry dates (only when turned on in Passwords, PW-K4)
@@ -1418,6 +1421,7 @@ function transientNote(title, body) {
     if (l.id === "lbl-feed-together") return t("lbl.feed.together");
     if (l.id === "lbl-feed-shelf") return t("lbl.feed.shelf");
     if (l.id === "lbl-feed-publish") return t("lbl.feed.publish");
+    if (l.id === "lbl-feed-shop") return t("lbl.feed.shop");
     if (l.id === "lbl-feed-inv") return t("lbl.feed.inv");
     if (l.id === "lbl-feed-docs") return t("lbl.feed.docs");
     if (l.id === "lbl-feed-pass") return t("lbl.feed.pass");
@@ -3603,6 +3607,58 @@ function transientNote(title, body) {
     });
   }
 
+  // Shop read-only feed (GL-SYNC2 W6): what the Shop app last read from
+  // each shop's orOS Connect «dates» area (shop/core.js pDates): the
+  // shop's events at their time, and for pre-orders the release day and
+  // the last day of pre-orders. Kept in step by Shop's reads (every 15
+  // minutes while orOS is open, SHOP-BG); nothing is stored here, the
+  // chip hides them. Click → Shop.
+  var SHOP_DATA_KEY = "oros-shop-data";
+  var shopCache = { when: 0, days: null };
+  function shopDays() {
+    var now = Date.now();
+    if (now - shopCache.when > 1000) {
+      var days = {};
+      function add(d, row) { if (/^\d{4}-\d{2}-\d{2}$/.test(d)) (days[d] = days[d] || []).push(row); }
+      try {
+        var d = JSON.parse(localStorage.getItem(SHOP_DATA_KEY));
+        var shops = d && typeof d === "object" && d.shops && typeof d.shops === "object" ? d.shops : {};
+        Object.keys(shops).sort().forEach(function (k) {
+          var x = shops[k] && shops[k].x && shops[k].x.dates;
+          if (!x || typeof x !== "object") return;
+          (Array.isArray(x.ev) ? x.ev : []).slice(0, 70).forEach(function (e) {
+            if (!e || typeof e.n !== "string" || typeof e.s !== "string") return;
+            var where = [typeof e.v === "string" ? e.v : "", typeof e.c === "string" ? e.c : "", e.o === 1 ? t("shop.online") : ""].filter(Boolean).join(", ");
+            add(e.s.slice(0, 10), { k: "ev", key: k + "-" + e.i, title: String(e.n).slice(0, 200) + (where ? " · " + where.slice(0, 120) : ""), time: e.s.slice(11, 16) });
+          });
+          (Array.isArray(x.pre) ? x.pre : []).slice(0, 200).forEach(function (p) {
+            if (!p || typeof p.n !== "string" || p.st === "released") return;
+            if (p.r) add(p.r, { k: "rel", key: k + "-r" + p.id, title: t("shop.rel").replace("{t}", String(p.n).slice(0, 200)), time: "" });
+            if (p.pe && p.pe !== p.r) add(p.pe, { k: "pe", key: k + "-p" + p.id, title: t("shop.pe").replace("{t}", String(p.n).slice(0, 200)), time: "" });
+          });
+        });
+      } catch (e) { days = {}; }
+      shopCache.days = days;
+      shopCache.when = now;
+    }
+    return shopCache.days;
+  }
+  function shopFeedOn(dateStr) {
+    if (!labelVisible("lbl-feed-shop")) return [];
+    var days = shopDays();
+    if (!days || !days[dateStr]) return [];
+    return days[dateStr].map(function (r) {
+      return {
+        id: "shop-" + r.k + "-" + r.key + "-" + dateStr,   // per-render key, never stored
+        title: r.title,
+        labelId: "lbl-feed-shop",
+        start: /^\d{2}:\d{2}$/.test(r.time) ? r.time : null,
+        _feed: true,
+        _openAt: { app: "shop" }
+      };
+    });
+  }
+
   // Invoices read-only feed (invoices/core.js dueOn, loaded by
   // index.html: the same rule as the app, Today and the reminder).
   // Issued invoices, receipts and records with money still owed, on
@@ -3784,7 +3840,7 @@ function transientNote(title, body) {
     "lbl-feed-fitness": "fitness", "lbl-feed-plants": "plants", "lbl-feed-chores": "chores",
     "lbl-feed-petcare": "petcare", "lbl-feed-garage": "garage", "lbl-feed-travel": "travel",
     "lbl-feed-meals": "meals", "lbl-feed-budget": "budget", "lbl-feed-shelf": "shelf",
-    "lbl-feed-publish": "publish", "lbl-feed-inv": "invoices", "lbl-feed-docs": "files", "lbl-feed-pass": "passwords",
+    "lbl-feed-publish": "publish", "lbl-feed-shop": "shop", "lbl-feed-inv": "invoices", "lbl-feed-docs": "files", "lbl-feed-pass": "passwords",
     "lbl-feed-base": "base", "lbl-feed-baby": "baby", "lbl-feed-together": "together",
     "lbl-feed-time": "timesheet", "lbl-feed-famtree": "familytree", "lbl-feed-crm": "crm",
     "lbl-feed-meds": "health", "lbl-feed-appts": "health", "lbl-feed-sky": "sky"
@@ -3830,6 +3886,7 @@ function transientNote(title, body) {
     .concat(budgetFeedOn(dateStr))
     .concat(shelfFeedOn(dateStr))
     .concat(publishFeedOn(dateStr))
+    .concat(shopFeedOn(dateStr))
     .concat(invoicesFeedOn(dateStr))
     .concat(babyFeedOn(dateStr))
     .concat(togetherFeedOn(dateStr))
