@@ -3857,7 +3857,7 @@
                                             changes: chgApps.length > 0, creates: crIds, links: lkOn, partnerLinks: plOn, web: !!wmode && wmode !== "native", page: wmode === "native",
                                             actions: acts, history: hiOn,
                                             recipes: rcApps.map(function (a) { return a.id; }), rules: ruOn, newsletter: nlOn, cover: cvOn, openFile: fileOn, edits: edCats, rebuild: rbOn, house: rbOn, epub: rbOn, mockup: !builtin && !!installed().mockups && inFocus("mockups"),
-                                            lines: lineIds(apps), mail: mailOn(apps), kbCols: kbColsOn(chgApps), pubLink: pubLinkOn(apps, chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), stockGate: stOn(chgApps), nlGroups: ngOn, files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode });
+                                            lines: lineIds(apps), mail: mailOn(apps), kbCols: kbColsOn(chgApps), pubLink: pubLinkOn(apps, chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), invReceived: ivbOn(chgApps), stockGate: stOn(chgApps), nlGroups: ngOn, files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode });
     if (ro) tools = tools.filter(function (x) { return !!RT_READ[x.name]; }).concat(builtin ? [] : RT.TOOLS);
     if (lean) tools = C.leanTools(tools, focus);
     var system = C.systemPrompt({
@@ -4137,6 +4137,7 @@
     if (call.name === "publish_link_kanban") return pubLinkTool(call.args, apps);     // KB-LINK2
     if (C.BUDGET_OPS[call.name]) return budgetTool(c, call.name, call.args, apps);   // AH-3
     if (call.name === "invoices_record") return invRecordTool(c, call.args, apps);   // INV-EXT-AS
+    if (call.name === "invoices_received") return invReceivedTool(call.args, apps);   // GATE-PAR #18
     if (call.name === "stock_count") return stockCountTool(call.args, apps);   // GATE-PAR #17
     if (call.name === "stock_shop_sync") return stockSyncTool(call.args, apps);   // GATE-PAR #17
     if (call.name === "newsletter_groups") return nlGroupsTool(call.args, apps);   // NL-GROUPS
@@ -8547,7 +8548,7 @@
         return { ok: true };
       });
     }
-    if (mem.iv) {   // INV-EXT-AS: documents of invRecordTool
+    if (mem.iv) {   // INV-EXT-AS: documents of invRecordTool; GATE-PAR #18: supplier invoices of invReceivedTool
       var GI = gateCore();
       if (!GI || typeof GI.invoicesUndo !== "function") return Promise.resolve(undoFail(t("hist.noMod")));
       return coreOf("OrosInvoicesCore", "../invoices/core.js").then(function (IC) {
@@ -9585,6 +9586,56 @@
         markAppDirty();
         var uid = newId();
         remember(uid, { app: "invoices", key: key, iv: res.undo }, { kind: "add", app: "invoices", name: app.name, items: ids.map(function (o) { return o.number; }) });
+        base.st = "done";
+        base.u = uid;
+        base.added = ids.map(function (o) { return o.i; });
+        return { content: JSON.stringify({ app: "invoices", recorded: ids, skipped: skipped, left_out: left, note: "The user applied it. They can undo it." }), ui: base };
+      });
+    }, function () { return { content: "Error: Invoices could not be loaded; try again in a moment. Nothing was recorded.", err: 1 }; });
+  }
+  // GATE-PAR #18 (Chris 2026-12-18 card «Ναι, με κάρτα Εφαρμογή»):
+  // invoices_received (LINK-5) with the gate's own invoicesBills, as
+  // invRecordTool: one card row per supplier invoice (those Invoices has
+  // already shown greyed), the ticked ones checked again on what is
+  // stored after the user's yes; undone with invoicesUndo (mem.iv).
+  function ivbOn(chgApps) {
+    return !!gateCore() && typeof gateCore().invoicesBills === "function" && typeof gateCore().invoicesUndo === "function" && chgApps.some(function (a) { return a.id === "invoices"; });
+  }
+  function invReceivedTool(args, apps) {
+    var G = gateCore(), app = null;
+    changeApps(apps).forEach(function (x) { if (x.id === "invoices") app = x; });
+    if (!app || !G || typeof G.invoicesBills !== "function") return Promise.resolve({ content: "Error: the user does not let the assistant change Invoices.", err: 1 });
+    args = args && typeof args === "object" && !Array.isArray(args) ? args : {};
+    var key = "oros-invoices-data", bgRead = readableApps().some(function (a) { return a.id === "budget"; });
+    return coreOf("OrosInvoicesCore", "../invoices/core.js").then(function (IC) {
+      if (!IC) return { content: "Error: Invoices could not be loaded; try again in a moment. Nothing was recorded.", err: 1 };
+      function run(a) { return G.invoicesBills(IC, readStore(key), bgRead ? readStore("oros-budget-data") : null, a, Date.now()); }
+      var test = run(args);
+      if (!test.ok) return { content: "Error: " + test.err + " Nothing was recorded.", err: 1, ui: { k: "chgErr", app: app.name } };
+      if (!test.data) return { content: JSON.stringify({ recorded: [], skipped: test.skipped, note: "Nothing new: every invoice is in Invoices already." }) };
+      var list = args.invoices, why = {};
+      test.skipped.forEach(function (k) { why[k.i] = k; });
+      var rows = list.map(function (e, i) {
+        var row = { title: String(e.supplier || "") + " · " + String(e.number || ""), sub: [e.date, e.net + " + " + e.vat + " " + (e.currency || "EUR"), e.paid ? t("iv.paid") : ""].filter(Boolean).join(" · ").slice(0, 300) };
+        if (why[i]) { row.same = 1; row.sub = t("iv.have"); }
+        return row;
+      });
+      var base = { k: "create", app: app.name, rows: rows };
+      return askCreate(app.name, rows, false).then(function (ok) {
+        if (!ok) { base.st = "declined"; return { content: JSON.stringify({ recorded: [], note: "The user did not record them. Nothing was changed." }), ui: base }; }
+        var pick = [], at = [];
+        list.forEach(function (e, i) { if (!ok.skip[i]) { pick.push(e); at.push(i); } });
+        if (!pick.length) { base.st = "declined"; return { content: JSON.stringify({ recorded: [], note: "The user left every invoice out. Nothing was changed." }), ui: base }; }
+        var res = run({ invoices: pick });   // again on what is stored now
+        if (!res.ok) { base.st = "failed"; base.msg = res.err; return { content: "Error: " + res.err + " Nothing was recorded.", err: 1, ui: base }; }
+        var back = function (o) { return Object.assign({}, o, { i: at[o.i] }); };
+        var ids = res.ids.map(back), skipped = test.skipped.concat(res.skipped.map(back)), left = [];
+        list.forEach(function (e, i) { if (ok.skip[i] && !why[i]) left.push({ i: i, number: String(e.number || ""), supplier: String(e.supplier || "") }); });
+        if (!res.data) { base.st = "declined"; return { content: JSON.stringify({ recorded: [], skipped: skipped, left_out: left, note: "Nothing new: every invoice is in Invoices already." }), ui: base }; }
+        if (!writeStore(key, res.data)) { base.st = "failed"; base.msg = t("chg.storage"); return { content: "Error: Invoices could not be saved on the device (storage full?). Nothing was recorded.", err: 1, ui: base }; }
+        markAppDirty();
+        var uid = newId();
+        remember(uid, { app: "invoices", key: key, iv: res.undo }, { kind: "add", app: "invoices", name: app.name, items: ids.map(function (o) { return o.supplier + " " + o.number; }) });
         base.st = "done";
         base.u = uid;
         base.added = ids.map(function (o) { return o.i; });
