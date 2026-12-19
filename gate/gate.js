@@ -4469,28 +4469,50 @@
   // queued, and it runs here once the pass has ended (staleLater), or on
   // the device that takes it first. An append on a copy days old was sent
   // up as local work, over the newer cloud version.
-  var PAGE_T0 = Date.now(), VAULT_WAIT_MS = 60000, STALE_LOOK_MS = 5000, STALE_GIVE_UP_MS = 30 * 60000;
-  function vaultState() {
+  // GATE-FRESH (2026-12-15): "fresh" means a pass that STARTED after the
+  // change came (lastOkStartAt), not one since the page started: on
+  // 2026-12-15 a Windows orOS just updated to the newest version (the box
+  // asks the newest device first) took a LIVE append for all nine inbox
+  // files before its first pass; its copies were two days old, the append
+  // made them local work and they went up over the newer cloud versions.
+  // Live appends and edits now wait for such a pass too (LIVE_WAIT_MS,
+  // inside the box's 25 s), and without one nothing is written.
+  var PAGE_T0 = Date.now(), VAULT_WAIT_MS = 60000, LIVE_WAIT_MS = 15000, STALE_LOOK_MS = 5000, STALE_GIVE_UP_MS = 30 * 60000;
+  function isAddEdit(n, a) {
+    var m = n === "files_write" && isObj(a) ? a.mode : "";
+    return m === "append" || m === "edit";
+  }
+  function vaultState(since) {
     var st = null;
     try { st = root.orosVault && typeof root.orosVault.status === "function" ? root.orosVault.status() : null; } catch (e) { st = null; }
-    if (!st || !st.usable || (st.lastOkAt || 0) > PAGE_T0) return "fresh";
+    if (!st || !st.usable) return "fresh";
+    since = since || PAGE_T0;
+    if (typeof st.lastOkStartAt === "number" ? st.lastOkStartAt >= since : (st.lastOkAt || 0) > since) return "fresh";
     return st;
   }
-  function vaultFresh(x) {
-    var m = isObj(x) && x.n === "files_write" && isObj(x.a) ? x.a.mode : "";
-    if (m !== "append" && m !== "edit") return Promise.resolve(true);
-    var until = Date.now() + VAULT_WAIT_MS;
+  // true once this device read the cloud after `since` (now by default),
+  // false after `ms` without one; asks for a pass whenever none runs.
+  function vaultSince(since, ms) {
+    var until = Date.now() + ms;
     return new Promise(function (done) {
       (function look() {
-        var st = vaultState();
+        var st = vaultState(since);
         if (st === "fresh") { done(true); return; }
         if (Date.now() >= until) { done(false); return; }
-        if (typeof root.orosVault.sync === "function" && !st.busy) { try { root.orosVault.sync(); } catch (e) {} }
-        setTimeout(look, 2000);
+        if (!st.busy) vaultKick();
+        setTimeout(look, 1000);
       })();
     });
   }
-  var staleIt = {}, staleT = null, staleUntil = 0;
+  function vaultKick() {
+    try { var p = root.orosVault && typeof root.orosVault.sync === "function" ? root.orosVault.sync("gate") : null; if (p && typeof p.catch === "function") p.catch(function () {}); } catch (e) {}
+  }
+  function vaultFresh(x) {
+    if (!isObj(x) || !isAddEdit(x.n, x.a)) return Promise.resolve(true);
+    return vaultSince(Date.now(), VAULT_WAIT_MS);
+  }
+  var STALE_TXT = "Nothing was written: this orOS has not finished reading orOS Drive yet (it was just opened or updated), so its copy of the file may be old and the text would go up over newer text from other devices. Try again in a minute.";
+  var staleIt = {}, staleT = null, staleUntil = 0, staleFrom = 0;
   // The claim goes back, the change stays queued, and it runs here after the pass.
   function staleKeep(sock, it, mine) {
     ranDrop(it.id); delete mine[it.id];
@@ -4501,15 +4523,19 @@
   function staleLater(it) {
     staleIt[it.id] = it;
     staleUntil = Date.now() + STALE_GIVE_UP_MS;
+    staleFrom = staleFrom || Date.now();
     if (staleT) return;
     (function look() {
       staleT = null;
       var ids = Object.keys(staleIt);
       if (!ids.length) return;
-      if (Date.now() > staleUntil) { staleIt = {}; return; }   // the box sends them again on the next socket
-      if (vaultState() !== "fresh" || !ws || ws.readyState !== 1) { staleT = setTimeout(look, STALE_LOOK_MS); return; }
+      if (Date.now() > staleUntil) { staleIt = {}; staleFrom = 0; return; }   // the box sends them again on the next socket
+      if (vaultState(staleFrom) !== "fresh" || !ws || ws.readyState !== 1) {
+        var vs = vaultState(staleFrom); if (vs !== "fresh" && !vs.busy) vaultKick();
+        staleT = setTimeout(look, STALE_LOOK_MS); return;
+      }
       var items = ids.map(function (id) { return staleIt[id]; });
-      staleIt = {};
+      staleIt = {}; staleFrom = 0;
       applyQueue(ws, JSON.stringify({ cq: items }));
     })();
   }
@@ -7345,7 +7371,11 @@
     askLast = "";
     var meta = q.n === "__tools" || q.n === "__flink" || q.n === "__fpre";
     if (!meta) liveBusy[q.q] = 1;
-    run(q.n, q.a).then(function (res) {
+    // GATE-FRESH: a live append/edit runs on the file as the cloud has it
+    var fresh = isAddEdit(q.n, q.a) ? vaultSince(Date.now(), LIVE_WAIT_MS) : Promise.resolve(true);
+    fresh.then(function (ok) {
+      return ok ? run(q.n, q.a) : { ok: false, c: STALE_TXT };
+    }).then(function (res) {
       delete liveBusy[q.q];
       if (res && res.ok && !meta) { ranAdd(q.q); ranSet(q.q, whoTag(qOutcome(res)), 300); }
       // GX-4: what Claude just wrote or exported is in the files copy within
