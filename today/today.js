@@ -103,6 +103,7 @@
       "e.remove": "Remove {w}", "e.add": "Add a widget", "e.addOne": "Add {w}",
       "e.reset": "Back to the standard layout", "e.all": "Every widget is on the screen.",
       "e.hint": "Drag a widget by its handle, or use the arrows. The layout is kept on this device only.",
+      "e.rename": "Name of {w}", "e.font": "Text size of {w}: {s}. Change", "e.min": "Minimised", "e.grp": "Group of {w}", "fz.-1": "Smaller", "fz.0": "Normal", "fz.1": "Larger", "fz.2": "Largest", "fz.all": "Text size (all widgets)", "v.show": "Show {w}", "g.none": "No group", "g.new": "New group…", "g.def": "Group {n}", "g.name": "Group name", "g.remove": "Remove the group {g} (its widgets stay)", "g.up": "Move the group {g} up", "g.down": "Move the group {g} down", "g.count": "{n} widgets", "g.count1": "1 widget", "g.hint": "Groups and names are kept on this device only.",
       "e.moved": "{w}: place {n} of {m}", "e.removed": "{w} removed", "e.added": "{w} added",
       noWidgets: "No widgets on the screen. Press Customise to add some.",
       "none.habits": "No habits left for today", "none.todos": "No to-dos due in the next days",
@@ -236,6 +237,7 @@
       "e.remove": "Αφαίρεση: {w}", "e.add": "Προσθήκη γραφικού στοιχείου", "e.addOne": "Προσθήκη: {w}",
       "e.reset": "Επαναφορά της αρχικής διάταξης", "e.all": "Όλα τα γραφικά στοιχεία είναι ήδη στην οθόνη.",
       "e.hint": "Σύρε ένα στοιχείο από τη λαβή του ή χρησιμοποίησε τα βέλη. Η διάταξη μένει μόνο σε αυτή τη συσκευή.",
+      "e.rename": "Όνομα: {w}", "e.font": "Μέγεθος γραμμάτων ({w}): {s}. Αλλαγή", "e.min": "Ελαχιστοποιημένο", "e.grp": "Ομάδα: {w}", "fz.-1": "Μικρότερα", "fz.0": "Κανονικά", "fz.1": "Μεγαλύτερα", "fz.2": "Πολύ μεγάλα", "fz.all": "Μέγεθος γραμμάτων (όλα τα στοιχεία)", "v.show": "Εμφάνιση: {w}", "g.none": "Χωρίς ομάδα", "g.new": "Νέα ομάδα…", "g.def": "Ομάδα {n}", "g.name": "Όνομα ομάδας", "g.remove": "Αφαίρεση της ομάδας «{g}» (τα στοιχεία της μένουν)", "g.up": "Η ομάδα «{g}» πάνω", "g.down": "Η ομάδα «{g}» κάτω", "g.count": "{n} στοιχεία", "g.count1": "1 στοιχείο", "g.hint": "Οι ομάδες και τα ονόματα μένουν μόνο σε αυτή τη συσκευή.",
       "e.moved": "{w}: θέση {n} από {m}", "e.removed": "Αφαιρέθηκε: {w}", "e.added": "Προστέθηκε: {w}",
       noWidgets: "Δεν υπάρχουν γραφικά στοιχεία στην οθόνη. Πάτησε Προσαρμογή για να προσθέσεις.",
       "none.habits": "Δεν μένουν συνήθειες για σήμερα", "none.todos": "Καμία εργασία τις επόμενες μέρες",
@@ -583,11 +585,24 @@
     if (!editing) { var ev = eveningCard(res); if (ev) main.appendChild(ev); }
     var cols = el("div", editing ? "editing" : "");
     cols.id = "cols";
-    layout.items.forEach(function (it, i) {
-      var node = editing ? editCard(it, i) : widget(it, parts, res, !due && emptyAt === it.id, soon);
+    // Groups and windows (Πίνακας W2a): a group's heading stands
+    // before its widgets; a minimised group shows the heading only.
+    var k = 0;
+    function put(node) {
       if (!node) return;
-      node.setAttribute("data-i", String(i));
+      node.setAttribute("data-i", String(k++));
       cols.appendChild(node);
+    }
+    var at = 0;
+    L.blocks(layout).forEach(function (b) {
+      var list = b.item ? [b.item] : b.items;
+      if (b.group) put(editing ? groupEdit(b.group, b.items.length) : groupHead(b.group, b.items.length));
+      list.forEach(function (it) {
+        var i = at++;
+        if (editing) { put(editCard(it, i)); return; }
+        if (b.group && b.group.min) return;
+        put(win(widget(it, parts, res, !due && emptyAt === it.id, soon), it));
+      });
     });
     if (!layout.items.length) cols.appendChild(el("div", "empty wide", t("noWidgets")));
     main.appendChild(cols);
@@ -1192,8 +1207,174 @@
       if (n) n.focus();
     }, 0);
   }
+  // ---------- Windows and groups (Πίνακας W2a) ----------
+  function shownName(it) { return it.name || wName(it.id); }
+  function groupName(g) {
+    var gs = L.groups(layout), n = 1;
+    gs.forEach(function (x, i) { if (x.id === g.id) n = i + 1; });
+    return g.name || t("g.def", { n: n });
+  }
+  // A widget as drawn, with the person's name, text size and
+  // minimised state.
+  function win(node, it) {
+    if (!node) return null;
+    if (it.min) {
+      var box = shellOf(it);
+      box.className += " w-min";
+      var b = el("button", "w-min-btn");
+      b.type = "button";
+      b.setAttribute("aria-expanded", "false");
+      b.setAttribute("aria-label", t("v.show", { w: shownName(it) }));
+      var ch = el("span", "chev", "\u25BE");     // ▾, turned by the CSS
+      ch.setAttribute("aria-hidden", "true");
+      b.appendChild(ch);
+      b.appendChild(el("span", "", shownName(it)));
+      b.addEventListener("click", function () {
+        setLayout(L.setMin(layout, it.id, false));
+        render();
+        focusLater(it.id, "group-head");
+      });
+      box.appendChild(b);
+      return box;
+    }
+    var z = L.zoom(layout, it);
+    if (z !== 1) node.style.zoom = String(z);
+    if (it.name) {
+      var gh = node.querySelector(".group-head > span:nth-child(2)");
+      if (gh) gh.textContent = it.name;
+      else node.insertBefore(el("div", "w-title", it.name), node.firstChild);
+    }
+    return node;
+  }
+  function countText(n) { return n === 1 ? t("g.count1") : t("g.count", { n: n }); }
+  function groupHead(g, n) {
+    var box = el("section", "w w-grp size-F");
+    box.setAttribute("data-g", g.id);
+    var b = el("button", "grp-head");
+    b.type = "button";
+    b.setAttribute("aria-expanded", g.min ? "false" : "true");
+    var ch = el("span", "chev", "\u25BE");       // ▾, turned by the CSS
+    ch.setAttribute("aria-hidden", "true");
+    b.appendChild(ch);
+    b.appendChild(el("span", "grp-name", groupName(g)));
+    b.appendChild(el("span", "count", countText(n)));
+    b.addEventListener("click", function () {
+      setLayout(L.setGroupMin(layout, g.id, !g.min));
+      render();
+      var h = document.querySelector('.w-grp[data-g="' + g.id + '"] .grp-head');
+      if (h) h.focus();
+    });
+    box.appendChild(b);
+    var z = L.zoom(layout, null);
+    if (z !== 1) box.style.zoom = String(z);
+    return box;
+  }
+  function smallCheck(label, value, onChange) {
+    var lab = el("label", "e-check");
+    var box = el("input");
+    box.type = "checkbox";
+    box.checked = !!value;
+    box.addEventListener("change", function () { onChange(box.checked); });
+    lab.appendChild(box);
+    lab.appendChild(document.createTextNode(" " + label));
+    return lab;
+  }
+  function nameInput(cls, value, ph, label, onSave) {
+    var inp = el("input", "e-in " + cls);
+    inp.type = "text";
+    inp.value = value || "";
+    inp.placeholder = ph;
+    inp.maxLength = 60;
+    inp.setAttribute("aria-label", label);
+    inp.addEventListener("change", function () { onSave(inp.value); });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") inp.blur(); });
+    return inp;
+  }
+  function groupEdit(g, n) {
+    var box = el("section", "w w-grp size-F edit-grp");
+    box.setAttribute("data-g", g.id);
+    var bar = el("div", "e-bar");
+    var nm = groupName(g);
+    var bs = L.blocks(layout), k = -1;
+    bs.forEach(function (b, i) { if (b.group && b.group.id === g.id) k = i; });
+    var inp = nameInput("grp-in", g.name, t("g.def", { n: L.groups(layout).indexOf(L.group(layout, g.id)) + 1 }), t("g.name"), function (v) {
+      setLayout(L.renameGroup(layout, g.id, v));
+    });
+    bar.appendChild(inp);
+    bar.appendChild(el("span", "count", countText(n)));
+    var tools = el("span", "e-tools");
+    var up = iconButton("gup", SVG.up, t("g.up", { g: nm }), function () {
+      setLayout(L.moveGroup(layout, g.id, -1));
+      render();
+      focusGroup(g.id, "gup");
+    });
+    up.disabled = k <= 0;
+    var dn = iconButton("gdown", SVG.down, t("g.down", { g: nm }), function () {
+      setLayout(L.moveGroup(layout, g.id, 1));
+      render();
+      focusGroup(g.id, "gdown");
+    });
+    dn.disabled = k < 0 || k >= bs.length - 1;
+    tools.appendChild(up);
+    tools.appendChild(dn);
+    tools.appendChild(iconButton("gremove", SVG.x, t("g.remove", { g: nm }), function () {
+      setLayout(L.removeGroup(layout, g.id));
+      render();
+      var first = document.querySelector("#cols .handle");
+      if (first) first.focus();
+    }));
+    bar.appendChild(tools);
+    box.appendChild(bar);
+    var more = el("div", "e-more");
+    more.appendChild(smallCheck(t("e.min"), g.min, function (on) { setLayout(L.setGroupMin(layout, g.id, on)); }));
+    box.appendChild(more);
+    return box;
+  }
+  function focusGroup(gid, cls) {
+    setTimeout(function () {
+      var n = document.querySelector('.w-grp[data-g="' + gid + '"] .' + cls);
+      if (!n || n.disabled) n = document.querySelector('.w-grp[data-g="' + gid + '"] .grp-in');
+      if (n) n.focus();
+    }, 0);
+  }
+  // Name, text size, minimised and group of one widget (edit mode).
+  function windowTools(it) {
+    var more = el("div", "e-more");
+    var nm = shownName(it);
+    more.appendChild(nameInput("name-in", it.name, wName(it.id), t("e.rename", { w: wName(it.id) }), function (v) {
+      setLayout(L.setName(layout, it.id, v));
+      var cur = L.norm(layout).items.filter(function (x) { return x.id === it.id; })[0];
+      var s = document.querySelector('.w[data-id="' + it.id + '"] .e-name strong');
+      if (s && cur) s.textContent = shownName(cur);
+    }));
+    var fz = el("button", "e-btn font", "A " + t("fz." + (it.f || 0)));
+    fz.type = "button";
+    fz.setAttribute("aria-label", t("e.font", { w: nm, s: t("fz." + (it.f || 0)) }));
+    fz.addEventListener("click", function () {
+      setLayout(L.setFont(layout, it.id, L.nextFont(it.f || 0)));
+      render();
+      focusLater(it.id, "font");
+    });
+    more.appendChild(fz);
+    more.appendChild(smallCheck(t("e.min"), it.min, function (on) { setLayout(L.setMin(layout, it.id, on)); }));
+    var sel = el("select", "e-in grp");
+    sel.setAttribute("aria-label", t("e.grp", { w: nm }));
+    function opt(v, label) { var o = el("option", "", label); o.value = v; sel.appendChild(o); }
+    opt("", t("g.none"));
+    L.groups(layout).forEach(function (g) { opt(g.id, groupName(g)); });
+    if (L.groups(layout).length < L.GROUPS_MAX) opt("+", t("g.new"));
+    sel.value = it.g || "";
+    sel.addEventListener("change", function () {
+      if (sel.value === "+") setLayout(L.newGroup(layout, it.id, "").layout);
+      else setLayout(L.setGroup(layout, it.id, sel.value));
+      render();
+      focusLater(it.id, "grp");
+    });
+    more.appendChild(sel);
+    return more;
+  }
   function editCard(it, i) {
-    var w = L.WIDGETS[it.id], name = wName(it.id), count = layout.items.length;
+    var w = L.WIDGETS[it.id], name = shownName(it), count = layout.items.length;
     var box = shellOf(it);
     box.className += " edit-card";
     var bar = el("div", "e-bar");
@@ -1211,14 +1392,14 @@
       say(t("e.moved", { w: name, n: i, m: count }));
       focusLater(it.id, "up");
     });
-    up.disabled = i === 0;
+    up.disabled = JSON.stringify(L.moveId(layout, it.id, -1).items) === JSON.stringify(L.norm(layout).items);
     var dn = iconButton("down", SVG.down, t("e.down", { w: name }), function () {
       setLayout(L.moveId(layout, it.id, 1));
       render();
       say(t("e.moved", { w: name, n: i + 2, m: count }));
       focusLater(it.id, "down");
     });
-    dn.disabled = i === count - 1;
+    dn.disabled = JSON.stringify(L.moveId(layout, it.id, 1).items) === JSON.stringify(L.norm(layout).items);
     tools.appendChild(up);
     tools.appendChild(dn);
     if (w.sizes.length > 1) {
@@ -1242,6 +1423,8 @@
     }));
     bar.appendChild(tools);
     box.appendChild(bar);
+    box.appendChild(windowTools(it));
+    if (it.g) box.className += " in-grp";
     return box;
   }
   // Profiles (Πίνακας W1b, Π9): one tap sets this device's layout;
@@ -1282,6 +1465,20 @@
   function addPanel() {
     var box = el("section", "add-panel");
     box.appendChild(profilesBox());
+    var fl = el("label", "e-font-all");
+    fl.appendChild(document.createTextNode(t("fz.all") + " "));
+    var fs = el("select", "e-in font-all");
+    L.FONTS.forEach(function (f) { var o = el("option", "", t("fz." + f)); o.value = String(f); fs.appendChild(o); });
+    fs.value = String(layout.font || 0);
+    fs.addEventListener("change", function () {
+      setLayout(L.setGlobalFont(layout, +fs.value));
+      render();
+      var n = document.querySelector(".font-all");
+      if (n) n.focus();
+    });
+    fl.appendChild(fs);
+    box.appendChild(fl);
+    box.appendChild(el("p", "hint", t("g.hint")));
     box.appendChild(el("h2", "", t("e.add")));
     box.appendChild(el("p", "hint", t("e.hint")));
     var hid = L.hidden(layout);

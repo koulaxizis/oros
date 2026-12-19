@@ -75,8 +75,40 @@
 
   function has(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
   function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
-  function copy(items) { return items.map(function (x) { return { id: x.id, size: x.size }; }); }
+  // Windows (Πίνακας W2a): an item may also carry name (the person's
+  // own title), min (minimised to its title bar), f (text size step)
+  // and g (the group it is in); a layout may carry groups and font
+  // (the text size step of every widget). All optional: a layout
+  // without them is the one W1 wrote.
+  function copyItem(x) {
+    var o = { id: x.id, size: x.size };
+    if (x.name) o.name = x.name;
+    if (x.min) o.min = true;
+    if (x.f) o.f = x.f;
+    if (x.g) o.g = x.g;
+    return o;
+  }
+  function copy(items) { return items.map(copyItem); }
   function defaults() { return { v: VER, items: copy(DEFAULT) }; }
+
+  // Text size steps: -1 smaller, 0 normal, 1 larger, 2 largest (a
+  // zoom of 1 + 0.15 per step; the widget and the global step add up,
+  // kept between 0.7 and 1.6).
+  var FONTS = [-1, 0, 1, 2];
+  var NAME_MAX = 40, GROUPS_MAX = 20;
+  var CTRL = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g;
+  function cleanName(v) {
+    if (typeof v !== "string") return "";
+    var s = v.replace(CTRL, " ").replace(/\s+/g, " ").trim();
+    var cps = Array.from(s);
+    return cps.length > NAME_MAX ? cps.slice(0, NAME_MAX).join("").trim() : s;
+  }
+  function fontOf(v) { return FONTS.indexOf(v) >= 0 ? v : 0; }
+  function zoom(l, item) {
+    var z = 1 + 0.15 * (fontOf(l && l.font) + fontOf(item && item.f));
+    return Math.round(Math.max(0.7, Math.min(1.6, z)) * 100) / 100;
+  }
+  function nextFont(v) { return FONTS[(FONTS.indexOf(fontOf(v)) + 1) % FONTS.length]; }
 
   // Anything stored (or nothing) → a valid layout. Unknown widgets
   // (a newer version's) and doubles are dropped, a size a widget does
@@ -93,19 +125,56 @@
       var sz = isObj(x) ? x.size : null;
       if (!(raw.v >= 3) && has(OLD_SIZE, sz)) sz = OLD_SIZE[sz];
       var size = w.sizes.indexOf(sz) >= 0 ? sz : w.def;
-      items.push({ id: id, size: size });
+      var it = { id: id, size: size };
+      if (isObj(x)) {
+        var nm = cleanName(x.name);
+        if (nm) it.name = nm;
+        if (x.min === true) it.min = true;
+        if (fontOf(x.f)) it.f = x.f;
+        if (typeof x.g === "string") it.g = x.g;
+      }
+      items.push(it);
     });
     if (!(raw.v >= 2) && !seen.attn && raw.items.length) {
       var at = 0;
       items.forEach(function (x, i) { if (x.id === "top") at = i + 1; });
       items.splice(at, 0, { id: "attn", size: WIDGETS.attn.def });
     }
-    return { v: VER, items: items };
+    var out = { v: VER, items: items };
+    if (fontOf(raw.font)) out.font = raw.font;
+    // Groups: known ids only, each used by an item; members stand
+    // together where the first of them stands.
+    var gs = [], gseen = {};
+    (Array.isArray(raw.groups) ? raw.groups : []).forEach(function (g) {
+      if (!isObj(g) || typeof g.id !== "string" || !/^g[0-9]{1,4}$/.test(g.id) || gseen[g.id] || gs.length >= GROUPS_MAX) return;
+      gseen[g.id] = 1;
+      var o = { id: g.id, name: cleanName(g.name) };
+      if (g.min === true) o.min = true;
+      gs.push(o);
+    });
+    var used = {};
+    items.forEach(function (x) { if (x.g && gseen[x.g]) used[x.g] = 1; else delete x.g; });
+    gs = gs.filter(function (g) { return used[g.id]; });
+    if (gs.length) {
+      var placed = {}, list = [];
+      items.forEach(function (x) {
+        if (!x.g) { list.push(x); return; }
+        if (placed[x.g]) return;
+        placed[x.g] = 1;
+        items.forEach(function (y) { if (y.g === x.g) list.push(y); });
+      });
+      out.items = list;
+      out.groups = gs;
+    }
+    return out;
   }
   function parse(text) {
     try { return norm(JSON.parse(text)); } catch (e) { return defaults(); }
   }
-  function isDefault(l) { return JSON.stringify(norm(l).items) === JSON.stringify(DEFAULT); }
+  function isDefault(l) {
+    var n = norm(l);
+    return !n.font && !n.groups && JSON.stringify(n.items) === JSON.stringify(DEFAULT);
+  }
   function ids(l) { return norm(l).items.map(function (x) { return x.id; }); }
   function hidden(l) {
     var on = {};
@@ -123,9 +192,33 @@
     items.splice(to, 0, x);
     return n;
   }
+  // One step up or down. Inside a group a widget moves among the
+  // group's widgets; outside, it steps over a whole group (W2a).
   function moveId(l, id, delta) {
     var n = norm(l), i = ids(n).indexOf(id);
-    return i < 0 ? n : move(n, i, i + delta);
+    if (i < 0) return n;
+    var x = n.items[i];
+    if (x.g) {
+      var j = i + (delta < 0 ? -1 : 1);
+      if (j < 0 || j >= n.items.length || n.items[j].g !== x.g) return n;
+      return move(n, i, j);
+    }
+    return moveBlock(n, function (b) { return b.item && b.item.id === id; }, delta);
+  }
+  function moveGroup(l, gid, delta) {
+    return moveBlock(norm(l), function (b) { return b.group && b.group.id === gid; }, delta);
+  }
+  function moveBlock(n, isIt, delta) {
+    var bs = blocks(n), k = -1;
+    bs.forEach(function (b, i) { if (isIt(b)) k = i; });
+    var j = k + (delta < 0 ? -1 : 1);
+    if (k < 0 || j < 0 || j >= bs.length) return n;
+    var b = bs.splice(k, 1)[0];
+    bs.splice(j, 0, b);
+    var items = [];
+    bs.forEach(function (b) { if (b.item) items.push(b.item); else b.items.forEach(function (y) { items.push(y); }); });
+    n.items = items;
+    return norm(n);
   }
   // The order of ids as dragged on the screen; ids it misses keep
   // their place at the end (nothing is lost to a bad drop).
@@ -136,7 +229,8 @@
       if (has(by, id)) { out.push(by[id]); delete by[id]; }
     });
     n.items.forEach(function (x) { if (has(by, x.id)) out.push(x); });
-    return { v: VER, items: out };
+    n.items = out;
+    return norm(n);
   }
   function add(l, id, at) {
     var n = norm(l);
@@ -158,6 +252,89 @@
     });
     return n;
   }
+  // ---------- Windows (Πίνακας W2a) ----------
+  function each(l, id, fn) {
+    var n = norm(l);
+    n.items.forEach(function (x) { if (x.id === id) fn(x); });
+    return norm(n);
+  }
+  function setName(l, id, name) {
+    return each(l, id, function (x) {
+      var nm = cleanName(name);
+      if (nm) x.name = nm; else delete x.name;
+    });
+  }
+  function setMin(l, id, on) {
+    return each(l, id, function (x) { if (on) x.min = true; else delete x.min; });
+  }
+  function setFont(l, id, f) {
+    return each(l, id, function (x) { if (fontOf(f)) x.f = f; else delete x.f; });
+  }
+  function setGlobalFont(l, f) {
+    var n = norm(l);
+    if (fontOf(f)) n.font = f; else delete n.font;
+    return n;
+  }
+  function groups(l) { return norm(l).groups || []; }
+  function group(l, gid) { return groups(l).filter(function (g) { return g.id === gid; })[0] || null; }
+  // A new group with this widget in it → { layout, id }.
+  function newGroup(l, id, name) {
+    var n = norm(l), gs = n.groups || [], k = 1;
+    if (gs.length >= GROUPS_MAX || ids(n).indexOf(id) < 0) return { layout: n, id: "" };
+    var taken = {};
+    gs.forEach(function (g) { taken[g.id] = 1; });
+    while (taken["g" + k]) k++;
+    var gid = "g" + k;
+    n.groups = gs.concat([{ id: gid, name: cleanName(name) }]);
+    n.items.forEach(function (x) { if (x.id === id) x.g = gid; });
+    return { layout: norm(n), id: gid };
+  }
+  // Into a group ("" = none): the widget joins the end of the group.
+  function setGroup(l, id, gid) {
+    var n = norm(l), it = null;
+    n.items = n.items.filter(function (x) { if (x.id === id) { it = x; return false; } return true; });
+    if (!it) return n;
+    if (gid && (n.groups || []).some(function (g) { return g.id === gid; })) {
+      it.g = gid;
+      var at = -1;
+      n.items.forEach(function (x, i) { if (x.g === gid) at = i; });
+      n.items.splice(at < 0 ? n.items.length : at + 1, 0, it);
+    } else {
+      delete it.g;
+      n.items.push(it);
+    }
+    return norm(n);
+  }
+  function renameGroup(l, gid, name) {
+    var n = norm(l);
+    (n.groups || []).forEach(function (g) { if (g.id === gid) g.name = cleanName(name); });
+    return n;
+  }
+  function setGroupMin(l, gid, on) {
+    var n = norm(l);
+    (n.groups || []).forEach(function (g) { if (g.id === gid) { if (on) g.min = true; else delete g.min; } });
+    return n;
+  }
+  // The group goes; its widgets stay where they are.
+  function removeGroup(l, gid) {
+    var n = norm(l);
+    n.items.forEach(function (x) { if (x.g === gid) delete x.g; });
+    return norm(n);
+  }
+  // The screen in order: { group, items } runs and single { item }s.
+  function blocks(l) {
+    var n = norm(l), out = [], by = {};
+    (n.groups || []).forEach(function (g) { by[g.id] = g; });
+    n.items.forEach(function (x) {
+      var prev = out[out.length - 1];
+      if (x.g && by[x.g]) {
+        if (prev && prev.group && prev.group.id === x.g) prev.items.push(x);
+        else out.push({ group: by[x.g], items: [x] });
+      } else out.push({ item: x });
+    });
+    return out;
+  }
+
   function profile(name) {
     return has(PROFILES, name) ? { v: VER, items: fromIds(PROFILES[name]) } : defaults();
   }
@@ -295,6 +472,10 @@
     PROFILES: PROFILES, PROFILE_ORDER: PROFILE_ORDER, profile: profile, profileOf: profileOf,
     defaults: defaults, norm: norm, parse: parse, isDefault: isDefault, ids: ids, hidden: hidden,
     move: move, moveId: moveId, reorder: reorder, add: add, remove: remove, setSize: setSize, nextSize: nextSize,
+    FONTS: FONTS, NAME_MAX: NAME_MAX, GROUPS_MAX: GROUPS_MAX, cleanName: cleanName, zoom: zoom, nextFont: nextFont,
+    setName: setName, setMin: setMin, setFont: setFont, setGlobalFont: setGlobalFont,
+    groups: groups, group: group, newGroup: newGroup, setGroup: setGroup, renameGroup: renameGroup,
+    setGroupMin: setGroupMin, removeGroup: removeGroup, blocks: blocks, moveGroup: moveGroup,
     distribute: distribute, FOLD_AT: FOLD_AT, isNameday: isNameday, fold: fold, stack: stack
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
