@@ -103,8 +103,9 @@
 
   /* ---------- rows ---------- */
   // Calendar reminders (shell calRemTick rules): events with remindMin
-  // > 0, each occurrence's start minus remindMin, dedupKey
-  // "calendar:rem:<id>:<ymd>", link "calendar:<id>:<ymd>".
+  // > 0, each occurrence's start minus each reminder (remindMin, then
+  // remindMore), dedupKey "calendar:rem:<id>:<ymd>" (the first one) or
+  // "calendar:rem:<id>:<ymd>:<minutes>", link "calendar:<id>:<ymd>".
   function calendarRows(data, OCC, now, end, lang) {
     var rows = [];
     if (!data || !Array.isArray(data.events) || !OCC || typeof OCC.instancesBetween !== "function") return rows;
@@ -126,17 +127,24 @@
     data.events.forEach(function (ev) {
       if (!ev || typeof ev !== "object" || typeof ev.id !== "string" || ev.deleted ||
           typeof ev.remindMin !== "number" || !isFinite(ev.remindMin) || ev.remindMin <= 0) return;
-      var lead = ev.remindMin * 60000;
-      try {
-        // occurrences (the shell's key uses inst.occ) that start inside [now, end + lead]
-        OCC.instancesBetween(ev, ymd(now - 86400000), ymd(end + lead + 86400000), function (inst) {
-          var ts = startOf(ev, inst.occ), rem = ts - lead;
-          if (rem > now && rem <= end) rows.push({ id: "calendar:rem:" + ev.id + ":" + inst.occ, at: rem, kind: "note", ns: "calendar",
-                                     title: String(ev.title || noTitle).slice(0, 120),
-                                     body: when(ts), link: "calendar:" + ev.id + ":" + inst.occ });
-          return true;
-        });
-      } catch (e) {}
+      // GL-CAL-YEARLY: every reminder of the event (remindMin first,
+      // then remindMore), each with the shell's key for it.
+      var leads = typeof OCC.leadsOf === "function" ? OCC.leadsOf(ev) : [ev.remindMin];
+      leads.forEach(function (min) {
+        var lead = min * 60000;
+        var key = typeof OCC.remKey === "function" ? function (occ) { return OCC.remKey(ev, occ, min); }
+                                                   : function (occ) { return "rem:" + ev.id + ":" + occ; };
+        try {
+          // occurrences (the shell's key uses inst.occ) that start inside [now, end + lead]
+          OCC.instancesBetween(ev, ymd(now - 86400000), ymd(end + lead + 86400000), function (inst) {
+            var ts = startOf(ev, inst.occ), rem = ts - lead;
+            if (rem > now && rem <= end) rows.push({ id: "calendar:" + key(inst.occ), at: rem, kind: "note", ns: "calendar",
+                                       title: String(ev.title || noTitle).slice(0, 120),
+                                       body: when(ts), link: "calendar:" + ev.id + ":" + inst.occ });
+            return true;
+          });
+        } catch (e) {}
+      });
     });
     return rows;
   }

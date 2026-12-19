@@ -438,7 +438,7 @@
     r.exdates = ex.sort();
     return r;
   }
-  var REMIND_IN = [5, 15, 30, 60, 1440, 4320, 7200];
+  var REMIND_IN = [5, 15, 30, 60, 1440, 4320, 7200, 10080, 20160, 43200];
   function remindIn(m) {
     if (typeof m !== "number" || m < 0) return null;
     var best = REMIND_IN[0];

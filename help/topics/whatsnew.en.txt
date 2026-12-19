@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.42.00
+- **Repeating events and longer reminders, also through Claude and the Assistant.** A reminder can now come 7, 14 or 30 days before an event, and an event can have up to five reminders: use «+ Another reminder» in the event window. Claude (through orOS Gate) and the Assistant can make an event repeat every day, week, month or year, until a date or for a number of times, stop a repeat, and set its reminders. Shared household events keep one reminder.
+- **Birthdays in a contact's details.** When Claude or the Assistant reads a contact, it now sees the contact's birthdays and anniversaries, and an event's repeat and reminders.
+
 ## Version 10.41.01
 - **A page that shows what orOS is.** [useoros.online/welcome](https://useoros.online/welcome/) presents every form of orOS in English, Greek and German: in the browser, as an app, on Android, Windows, Linux and Mac, Portable, the Live USB that starts a PC as a full Linux-based system, Drive, Bridge and the side tools. [useoros.online/os](https://useoros.online/os/) always opens orOS itself.
 
