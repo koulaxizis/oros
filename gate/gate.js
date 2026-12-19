@@ -3915,7 +3915,23 @@
       if (liveStale()) { retry = 0; clearTimeout(retryTimer); connect(); } else watchOther();
     }, OTHER_MS);
   }
-  function setWs(s) { if (wsState !== s) { wsState = s; changed(); } }
+  // GATE-ALIVE (Γλαρόλυκοι inbox 2026-12-19, Chris: orOS open in the tray
+  // on 18/12 yet Claude got the closed copy for 3+ hours): the box had no
+  // socket of this device, while the device never noticed. A socket can
+  // look open here and be dead (a network change or a sleep that broke
+  // the connection without a close), or hang while it opens; the ping was
+  // sent into it and nothing renewed it. Now: rxAt is the last message
+  // from the box (its "pong" too): no word for DEAD_MS and the socket is
+  // renewed; one that does not open within CONNECT_MS is dropped; the
+  // worker keeps ticking while the gate is on, socket or not, so a retry
+  // a throttled page timer let slip still comes; downAt is when the link
+  // went down, which the desktop app's tray shows (gate-beat).
+  var rxAt = 0, wsAt = 0, downAt = 0, retryDue = 0, DEAD_MS = PING_MS * 1.5, CONNECT_MS = 20000;
+  function setWs(s) {
+    if (s === "on") downAt = 0;
+    else if (!downAt && pref().on) downAt = Date.now();
+    if (wsState !== s) { wsState = s; changed(); beatSoon(); }
+  }
   // GATE-AWAKE (Chris 2026-11-19 «Τα εγκρίνω και τα 3»): an orOS tab in
   // the background keeps answering. (1) The ping ticks in a small worker:
   // a hidden page's own timers are throttled to once a minute or less
@@ -3926,10 +3942,38 @@
   // discards for memory, nor a phone's: those still fall back to the
   // copy and the queue. The background host needs neither (its browser
   // runs with throttling off).
-  var tickW = null, tickFn = null, tickBad = false, awakeEnd = null;
+  var tickW = null, tickFn = null, tickBad = false, awakeEnd = null, tickOn = false;
+  // GATE-ALIVE: one tick for both: the open socket's ping, else the watch
+  function tickRun() { if (tickFn) tickFn(); else watch(); }
   function pingStart(fn) {
     pingStop();
     tickFn = fn;
+    tickEnsure();
+  }
+  // GATE-ALIVE: the desktop app's tray (orOS Portable/installed, launcher
+  // gatebeat.go) says when Claude cannot reach this orOS: every page with
+  // the Gate on tells it the link's state each tick and on every change,
+  // and says bye as it goes. A page that froze stops telling, and the
+  // tray says that too. Only the state: no data, no gate id.
+  var beatAt = 0, beatT = null, beatNo = false;
+  function beat(now, bye) {
+    if (beatNo || !deskApp()) return;
+    now = now || Date.now();
+    if (!bye && now - beatAt < 10000) return;
+    beatAt = now;
+    var p = pref(), bg = typeof HOST !== "undefined" && !!HOST && HOST.ok && HOST.kind === "bg";
+    var body = JSON.stringify({ tab: TAB, on: !!p.on && !bye, conn: wsState, down: downAt, bg: bg });
+    try {
+      fetch("/__oros/gate-beat", { method: "POST", cache: "no-store", credentials: "same-origin", keepalive: !!bye,
+        headers: { "Content-Type": "application/json", "X-Oros-Gate": "1" }, body: body })
+        .then(function (r) { if (r.status === 404 || r.status === 405) beatNo = true; }, function () {});   // an older launcher
+    } catch (e) {}
+  }
+  function beatSoon() { clearTimeout(beatT); beatT = setTimeout(function () { beatAt = 0; beat(); }, 1500); }
+  try { root.addEventListener("pagehide", function () { if (pref().on) beat(0, true); }); } catch (e) {}
+  function tickEnsure() {
+    if (tickOn) return;
+    tickOn = true;
     // GATE-NOW (Chris 2026-11-29): the background host ticks in the worker too (its page timers were late)
     if (!tickBad && typeof Worker === "function" && typeof Blob === "function" && typeof URL !== "undefined" && URL.createObjectURL) {
       try {
@@ -3937,18 +3981,38 @@
           var u = URL.createObjectURL(new Blob(["var t=0;onmessage=function(e){clearInterval(t);t=e.data>0?setInterval(function(){postMessage(0)},e.data):0;};"], { type: "text/javascript" }));
           tickW = new Worker(u);
           URL.revokeObjectURL(u);
-          tickW.onmessage = function () { if (tickFn) tickFn(); };
-          tickW.onerror = function () { tickBad = true; try { tickW.terminate(); } catch (e) {} tickW = null; if (tickFn) { var f = tickFn; pingTimer = setInterval(f, PING_MS); } };
+          tickW.onmessage = function () { tickRun(); };
+          tickW.onerror = function () { tickBad = true; try { tickW.terminate(); } catch (e) {} tickW = null; if (tickOn) { clearInterval(pingTimer); pingTimer = setInterval(tickRun, PING_MS); } };
         }
         tickW.postMessage(PING_MS);
         return;
       } catch (e) { tickBad = true; tickW = null; }
     }
-    pingTimer = setInterval(fn, PING_MS);
+    pingTimer = setInterval(tickRun, PING_MS);
   }
-  function pingStop() {
-    clearInterval(pingTimer); pingTimer = null; tickFn = null;
+  // the socket's ping stops; the watch goes on ticking while the gate is on
+  function pingStop() { tickFn = null; }
+  function tickOff() {
+    tickFn = null; tickOn = false;
+    clearInterval(pingTimer); pingTimer = null;
     if (tickW) { try { tickW.postMessage(0); } catch (e) {} }
+  }
+  // GATE-ALIVE: the watch, every PING_MS while no socket is open
+  function watch() {
+    var now = Date.now();
+    beat(now);
+    if (!pref().on) { tickOff(); return; }
+    if (ws) {
+      if (ws.readyState === 0 && now - wsAt > CONNECT_MS) {   // the opening hangs
+        var s = ws; ws = null;
+        try { s.close(); } catch (e) {}
+        schedule();
+      }
+      return;
+    }
+    // a retry whose page timer came late (a hidden window, a frozen page)
+    if (wsState === "connecting" && retryDue && now > retryDue + 5000) { clearTimeout(retryTimer); connect(); return; }
+    if (wsState === "other" && liveStale(now)) { retry = 0; clearTimeout(retryTimer); connect(); }
   }
   function awakeOn() {
     if (awakeEnd || HOST.bg) return;
@@ -3969,7 +4033,10 @@
     if (helperRead().v === "assistant") { helperApply(); return; }   // HELPER-1: the Gate goes off here
     if (isObj(p.lv) && p.lv.kanban === "write") kanbanModel().then(null, function () {});   // Undo needs it at hand
     clearTimeout(retryTimer);
+    retryDue = 0;
     setWs("connecting");
+    wsAt = Date.now();
+    tickEnsure();
     var sock;
     try { sock = new WebSocket(relay().replace(/^https:/, "wss:") + "/gate/ws/" + p.id, ["gt1", "t." + p.tok]); }
     catch (e) { schedule(); return; }
@@ -3981,6 +4048,7 @@
       // backoff starts over only after the socket stayed open a while
       clearTimeout(openTimer);
       openTimer = setTimeout(function () { if (ws === sock) retry = 0; }, OPEN_OK_MS);
+      rxAt = Date.now();
       setWs("on");
       liveStamp();
       sendVis(sock);
@@ -3996,11 +4064,14 @@
         var gap = Date.now() - pingAt;
         pingAt = Date.now();
         if (gap > PING_MS * 2.5) { renew(); return; }   // the page was frozen: the box counts this socket asleep
+        if (pingAt - rxAt > DEAD_MS) { renew(); return; }   // GATE-ALIVE: no pong since the last ping but one: dead, though it says open
+        beat(pingAt);
         try { sock.send("ping"); } catch (e) {}
         liveStamp();
       });
     };
     sock.onmessage = function (ev) {
+      if (ws === sock) rxAt = Date.now();           // GATE-ALIVE: any word from the box, its pong too
       if (typeof ev.data !== "string" || ev.data === "pong") return;
       if (ev.data.indexOf('{"hi"') === 0) { onHi(ev.data); return; }
       if (ev.data.indexOf('{"clmr"') === 0) { onClaim(ev.data); return; }   // GATE-ONCE
@@ -5063,9 +5134,12 @@
     retry = Math.min(retry + 1, 6);
     clearTimeout(retryTimer);
     retryTimer = setTimeout(connect, [2, 4, 8, 15, 30, 60][retry - 1] * 1000);
+    retryDue = Date.now() + [2, 4, 8, 15, 30, 60][retry - 1] * 1000;
+    tickEnsure();
   }
   function drop() {
-    clearTimeout(retryTimer); pingStop(); awakeOff();
+    clearTimeout(retryTimer); tickOff(); awakeOff(); retryDue = 0;
+    beat(0, true); downAt = 0;
     if (ws) { var s = ws; ws = null; try { s.close(1000, "off"); } catch (e) {} }
     setWs("off");
   }
@@ -7730,7 +7804,14 @@
         changed();
       });
     },
-    reconnect: function () { if (!ws) { retry = 0; connect(); } },
+    // GATE-ALIVE: a socket that says open but has not heard the box for
+    // DEAD_MS is renewed (the network came back, the screen came on)
+    reconnect: function (force) {
+      if (!ws) { retry = 0; connect(); return; }
+      if (force || ws.readyState !== 1 || Date.now() - rxAt > DEAD_MS) renew();
+    },
+    // GATE-ALIVE: the link's health: conn as state() says, since when it is down, the last word from the box
+    alive: function () { return { on: !!pref().on, conn: wsState, down: downAt, rx: rxAt }; },
     // AS-MAIL (Chris 2026-12-11, parity card «Ναι, μόνο ανάγνωση, με
     // συναίνεση»): the Assistant reads Mail with the gate's own mail_list,
     // read_item and mail_attachment, read only. The Assistant checks its
@@ -7871,7 +7952,7 @@
         clearInterval(digTimer);
         digTimer = setInterval(digCheck, 10 * 60000);
         setTimeout(function () { if (pref().on) makeSeat(); }, 3000);
-        root.addEventListener("online", function () { api.reconnect(); });
+        root.addEventListener("online", function () { api.reconnect(true); });
       });
       return;
     }
@@ -7917,7 +7998,7 @@
     })(0);
     setTimeout(function () { if (pref().on) makeSeat(); else whenUnlocked(function () { sit(false); }); }, 3000);
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { api.reconnect(); setTimeout(waitingAsk, 1500); } else copySoon(0); });   // GATE-INBOX: the list again on screen
-    root.addEventListener("online", function () { api.reconnect(); });
+    root.addEventListener("online", function () { api.reconnect(true); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
