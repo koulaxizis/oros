@@ -1006,6 +1006,8 @@ var PRECACHE_URLS = [
   "designkit/text.js",
   "designkit/table.js",
   "designkit/fonts.js",
+  "os/",
+  "os/index.html",
   "help/",
   "help/index.html",
   "help/search.js",
