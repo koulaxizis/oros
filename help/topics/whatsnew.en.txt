@@ -12,6 +12,9 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 - **Keep awake for long jobs.** Keep awake now also works with orOS behind other windows, and keeps the computer awake by itself while Studio renders, Photo Lab runs a batch or Files syncs for long.
 - **What takes space.** Files › Space shows what takes room, folder by folder, and on orOS USB and Portable frees space by cleaning temporary files, thumbnails, the Recycle Bin and caches.
 
+## Version 10.41.01
+- **A page that shows what orOS is.** [useoros.online/welcome](https://useoros.online/welcome/) presents every form of orOS in English, Greek and German: in the browser, as an app, on Android, Windows, Linux and Mac, Portable, the Live USB that starts a PC as a full Linux-based system, Drive, Bridge and the side tools. [useoros.online/os](https://useoros.online/os/) always opens orOS itself.
+
 ## Version 10.41.00
 - **Royalty copies on the partner card.** For an author with a Revenue Splitter share, the CRM card now shows this month's share and the copies by kind (sold, given, author copies, returns).
 - **Consignments are places in Stock.** Each Trade Accounts consignment (books given to a bookstore) becomes a place in Stock with what was given, sold and returned. The shop's quantities leave those copies out, and a consignment's settlement order is never taken off twice.
