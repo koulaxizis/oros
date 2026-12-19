@@ -198,17 +198,7 @@
     var sec = el("section", "plan-sec yp");
     var head = el("div", "sec-head");
     head.appendChild(el("h2", "sub-h", t("yp", { y: year })));
-    var nav = el("span", "yr-nav");
-    [[-1, "yPrev", A.icon("left")], [1, "yNext", A.icon("right")]].forEach(function (z) {
-      var b = el("button", "icon-btn");
-      b.type = "button";
-      b.innerHTML = z[2];
-      b.setAttribute("aria-label", t(z[1]));
-      b.title = t(z[1]);
-      b.addEventListener("click", function () { A.setMonth(A.mkAdd(A.viewMk(), 12 * z[0])); });
-      nav.appendChild(b);
-    });
-    head.appendChild(nav);
+    head.appendChild(yearNav());
     sec.appendChild(head);
     box.appendChild(sec);
     var st = yearState(year), ars = areaList();
@@ -815,11 +805,8 @@
   }
 
   // ---------- Reports (Charts tab) ----------
-  function renderYear(box) {
-    box.innerHTML = "";
-    var year = A.viewMk().slice(0, 4);
-    var head = el("div", "sec-head");
-    head.appendChild(el("h2", "", t("year", { y: year })));
+  // Previous / next year (the viewed month ± 12): Charts and the year plan.
+  function yearNav() {
     var nav = el("span", "yr-nav");
     [[-1, "yPrev", A.icon("left")], [1, "yNext", A.icon("right")]].forEach(function (z) {
       var b = el("button", "icon-btn");
@@ -830,7 +817,14 @@
       b.addEventListener("click", function () { A.setMonth(A.mkAdd(A.viewMk(), 12 * z[0])); });
       nav.appendChild(b);
     });
-    head.appendChild(nav);
+    return nav;
+  }
+  function renderYear(box) {
+    box.innerHTML = "";
+    var year = A.viewMk().slice(0, 4);
+    var head = el("div", "sec-head");
+    head.appendChild(el("h2", "", t("year", { y: year })));
+    head.appendChild(yearNav());
     box.appendChild(head);
     var live = liveExpenseCats().map(function (c) { return c.id; });
     var rep = P.yearReport(DR(), year, live);
