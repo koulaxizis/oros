@@ -3,6 +3,42 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.45.00
+- **Claude sees which page each paragraph lands on.** When Claude reads a Layout document that was last laid out on this device, each paragraph says the page it starts on, and pictures set inside the text count on the page where they actually land.
+- **A document's name is enough.** When Claude names a document, the change goes to that document, never to the one open in Layout.
+- **Page pictures name their page.** Page pictures from Claude are named by position and printed page number, for example `page-013 (p15).png`; at most 60 are made at once, and the answer names the pages left for another round.
+- **Shorter reads.** Claude can read a document again without the long command guide.
+
+## Version 10.44.00
+- **Subtitles and transcripts from speech, also through Claude and the Assistant.** Montage can now turn the speech of a project, or of a sound or video file, into text on the computer itself (Whisper tiny, base or small; Greek, English, German or automatic), for talks of up to 3 hours, ten minutes at a time. Claude (through orOS Gate, the new tool «transcribe») and the Assistant can add subtitles to a part of a project, first removing the old ones there, or write a file's transcript as .srt, .vtt and .json next to it in Claude's folders. Export now also makes .srt, .vtt and .json subtitles. A long job shows its progress with Cancel, and Undo takes the subtitles or files away.
+
+## Version 10.43.01
+- **orOS Drive 0.10.1 for Android.** The orOS Drive app in the Koulaxizis Apps / F-Droid repo moves to 0.10.1. When many files wait to go up, Drive now sends deletions and the smallest files first, across all folders, and makes room for new changes every three minutes, so one big folder no longer holds up a small file in another (like REAPER's lock file).
+
+## Version 10.43.00
+- **Repeating events and longer reminders, also through Claude and the Assistant.** A reminder can now come 7, 14 or 30 days before an event, and an event can have up to five reminders: use «+ Another reminder» in the event window. Claude (through orOS Gate) and the Assistant can make an event repeat every day, week, month or year, until a date or for a number of times, stop a repeat, and set its reminders. Shared household events keep one reminder.
+- **Birthdays in a contact's details.** When Claude or the Assistant reads a contact, it now sees the contact's birthdays and anniversaries, and an event's repeat and reminders.
+
+## Version 10.42.00
+- **Check a download's checksum.** Paste the checksum a site gives (MD5, SHA-1, SHA-256 or SHA-512) into Files' information panel, and Files says whether the file matches, also over 1 GB.
+- **Rename photos by the day they were taken.** Rename all has a Date mode (2026-12-19_134501.jpg).
+- **Make pictures smaller.** Right-click › Make smaller… makes a lighter copy for mail and the web, without hidden details.
+- **Breaks.** Settings › Screen time › Breaks can remind you to rest your eyes (20-20-20) and to stand up; off at first.
+- **Shut down later.** On orOS USB and Portable, Quick settings › Power › Later… shuts down, restarts or sleeps the computer when you choose, also with orOS closed.
+- **Keep awake for long jobs.** Keep awake now also works with orOS behind other windows, and keeps the computer awake by itself while Studio renders, Photo Lab runs a batch or Files syncs for long.
+- **What takes space.** Files › Space shows what takes room, folder by folder, and on orOS USB and Portable frees space by cleaning temporary files, thumbnails, the Recycle Bin and caches.
+
+## Version 10.41.01
+- **A page that shows what orOS is.** [useoros.online/welcome](https://useoros.online/welcome/) presents every form of orOS in English, Greek and German: in the browser, as an app, on Android, Windows, Linux and Mac, Portable, the Live USB that starts a PC as a full Linux-based system, Drive, Bridge and the side tools. [useoros.online/os](https://useoros.online/os/) always opens orOS itself.
+
+## Version 10.41.00
+- **Royalty copies on the partner card.** For an author with a Revenue Splitter share, the CRM card now shows this month's share and the copies by kind (sold, given, author copies, returns).
+- **Consignments are places in Stock.** Each Trade Accounts consignment (books given to a bookstore) becomes a place in Stock with what was given, sold and returned. The shop's quantities leave those copies out, and a consignment's settlement order is never taken off twice.
+- **The shop's dates in Calendar.** Events and pre-order release dates from your shop (orOS Connect 1.6) show in Calendar as a read-only «Shop» calendar.
+
+## Version 10.40.01
+- **The Author Portal finds more authors.** A Publishing author linked to a CRM partner by name now counts, and a shop you no longer have counts as your first shop. When Claude or the Assistant tries a push, every card that stays out says why (no partner, no name in Revenue Splitter, another shop) and what to check.
+
 ## Version 10.40.00
 - **Sound with AI in Studio.** Studio can make new parts for your song with ACE-Step 1.5 on your own computer through orOS Bridge 0.16: pick a range, say what you want, and `Make it now` places the result as a new track, with progress and Stop. Long parts are made in pieces that meet on the bar, `Another version` adds a new take, and Claude or the Assistant can ask for a part through the Gate (one Undo). It is optional: nothing is downloaded until you press `Install ACE-Step` in the dialog, which shows what your computer has, warns on slower machines and never blocks them, and can remove everything again.
 - **Sound made with AI says so inside the file.** Exports, stems, audiobook chapters and podcast episodes that contain a part made with AI carry a mark in the file (WAV, FLAC, Opus and MP3), as the EU AI Act asks. The privacy page explains it.

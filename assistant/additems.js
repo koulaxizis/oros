@@ -79,7 +79,7 @@
   var DEAL_STAGES = ["new", "contact", "proposal", "nego", "won", "lost"];
   var CRM_VAL_MAX = 99999999999;
   var CRM_LIMITS = { deals: 5000, acts: 20000, fups: 10000, ctr: 5000 };
-  var REMIND = [5, 15, 30, 60, 1440, 4320, 7200];                       // calendar.js REMIND_PRESETS
+  var REMIND = [5, 15, 30, 60, 1440, 4320, 7200, 10080, 20160, 43200];                       // calendar.js REMIND_PRESETS
   var MAX_CENTS = 100000000000;                                         // budget.js MAX_CENTS
   var BUDGET_CATS = {
     o: { groceries: "o-groc", "eating-out": "o-eat", bills: "o-bills", home: "o-home", transport: "o-trans",
@@ -115,6 +115,20 @@
 
   var CTRL = /[\u0000-\u0008\u000b-\u001f\u007f\u2028\u2029]/g;
   function has(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+  // calendar/occur.js (repeats): this page's, the shell's, or in node.
+  function occ() {
+    if (root && root.OrosCalOccur) return root.OrosCalOccur;
+    try { if (root && root.parent && root.parent !== root && root.parent.OrosCalOccur) return root.parent.OrosCalOccur; } catch (e) {}
+    if (typeof module !== "undefined" && typeof require === "function") { try { return require("../calendar/occur.js"); } catch (e2) {} }
+    return null;
+  }
+  // A repeat as the cards show it: "yearly", "weekly/2 until 2027-01-01",
+  // "yearly ×6" (assistant.js repText).
+  function repCode(r) {
+    var O = occ(), v = O && typeof O.repeatView === "function" ? O.repeatView(r) : null;
+    if (!v) return "";
+    return v.freq + (v.every ? "/" + v.every : "") + (v.count ? " ×" + v.count : v.until ? " until " + v.until : "");
+  }
   function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
   function clone(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
   function one(v) { return typeof v === "string" ? v.replace(CTRL, " ").replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim() : ""; }
@@ -258,11 +272,33 @@
     var lb = has(x, "label") && x.label ? x.label : (Array.isArray(x.labels) && x.labels.length ? x.labels[0] : "");
     if (Array.isArray(x.labels) && x.labels.length > 1) return { err: w + "an event has one label only." };
     o.label = one(typeof lb === "string" ? lb : "");
-    o.remind = null;
+    // GL-CAL-YEARLY: one reminder or several (occur.js splitLeads: the
+    // shortest is remindMin, the rest remindMore), and a repeat.
+    var mins = [];
     if (has(x, "reminder") && x.reminder !== null && x.reminder !== undefined && x.reminder !== "") {
       var mi = +x.reminder;
       if (REMIND.indexOf(mi) < 0) return { err: w + "reminder must be minutes before: " + REMIND.join(", ") + "." };
-      o.remind = mi;
+      mins.push(mi);
+    }
+    if (has(x, "reminders") && x.reminders !== null && x.reminders !== undefined) {
+      if (!Array.isArray(x.reminders) || x.reminders.length > 5) return { err: w + "reminders must be a list of at most 5 numbers of minutes before." };
+      for (var ri = 0; ri < x.reminders.length; ri++) {
+        var rv = +x.reminders[ri];
+        if (REMIND.indexOf(rv) < 0) return { err: w + "reminders: each must be minutes before: " + REMIND.join(", ") + "." };
+        if (mins.indexOf(rv) < 0) mins.push(rv);
+      }
+      if (mins.length > 5) return { err: w + "an event has at most 5 reminders." };
+    }
+    mins.sort(function (a, b) { return a - b; });
+    o.remind = mins.length ? mins[0] : null;
+    o.remindMore = mins.length > 1 ? mins.slice(1) : null;
+    o.recur = null;
+    if (has(x, "repeat") && x.repeat !== null && x.repeat !== undefined && x.repeat !== "") {
+      var O = occ();
+      if (!O || typeof O.fromRepeat !== "function") return { err: w + "repeat can't be set right now (Calendar's rules did not load); add the event without it and ask the user to set the repeat in Calendar." };
+      var rp = O.fromRepeat(x.repeat, o.date);
+      if (rp.err) return { err: w + rp.err };
+      o.recur = rp.recur;
     }
     return { o: o, key: o.date + "|" + o.start + "|" + fold(o.title) };
   }
@@ -704,7 +740,8 @@
       if (o.start) f.push(["start", o.end ? o.start + "–" + o.end : o.start]);
       if (o.location) f.push(["location", o.location]);
       if (x.labelName) f.push(["label", x.labelName]);
-      if (o.remind) f.push(["reminder", o.remind]);
+      if (o.recur) f.push(["repeat", repCode(o.recur)]);
+      if (o.remind) f.push(["reminders", [o.remind].concat(o.remindMore || []).join(",")]);
       if (o.note) f.push(["note", preview(o.note, 200)]);
       if (o.key) f.push(["key", o.key]);
       if (o.links) f.push(["links", o.links.map(function (l) { return l.u; }).join(" · ")]);
@@ -719,10 +756,11 @@
     (Array.isArray(d.deleted) ? d.deleted : []).forEach(function (x) { if (isObj(x)) taken[x.id] = 1; });
     items.forEach(function (o, i) {
       if (skip && skip[i]) return;
-      // calendar.js sanitizeEvent key order; one-off events only
+      // calendar.js sanitizeEvent key order (GL-CAL-YEARLY: a repeat too)
       var ev = { id: uid(now, taken), date: o.date, dateEnd: o.dateEnd || null, start: o.start || null, end: o.end || null,
-                 title: o.title, note: o.note, location: o.location, labelId: r.res[i].labelId, recur: null,
+                 title: o.title, note: o.note, location: o.location, labelId: r.res[i].labelId, recur: o.recur ? clone(o.recur) : null,
                  remindMin: o.remind, mtime: s };
+      if (o.remindMore) ev.remindMore = o.remindMore.slice();    // GL-CAL-YEARLY: after everything, only when set
       d.events.push(ev);
       made.push({ i: i, id: ev.id, title: ev.title, target: { id: ev.id, date: ev.date } });
       undo.items.push({ id: ev.id, m: s });
@@ -1411,7 +1449,7 @@
   var helpers = {
     has: has, isObj: isObj, clone: clone, one: one, para: para, cmpStr: cmpStr, bad: bad, stampAfter: stampAfter,
     fold: fold, realDate: realDate, hm: hm, sortedObj: sortedObj, uid: uid, text1: text1, textN: textN, dateOf: dateOf,
-    names: names, pick: pick, missing: missing, preview: preview, money: money
+    names: names, pick: pick, missing: missing, preview: preview, money: money, occ: occ, repCode: repCode
   };
 
   var api = {

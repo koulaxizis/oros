@@ -5,8 +5,8 @@
   },
   "apps": {
     "assistant": {
-      "bytes": 2931643,
-      "ms": 220
+      "bytes": 2937437,
+      "ms": 379
     },
     "atelier": {
       "bytes": 2955373,
@@ -53,8 +53,8 @@
       "ms": 93
     },
     "calendar": {
-      "bytes": 1676287,
-      "ms": 115
+      "bytes": 2024928,
+      "ms": 323
     },
     "caravan": {
       "bytes": 314264,
@@ -453,8 +453,8 @@
       "ms": 34
     },
     "stock": {
-      "bytes": 802815,
-      "ms": 60
+      "bytes": 963457,
+      "ms": 127
     },
     "storage": {
       "bytes": 412671,
@@ -493,8 +493,8 @@
       "ms": 91
     },
     "today": {
-      "bytes": 638273,
-      "ms": 63
+      "bytes": 767894,
+      "ms": 67
     },
     "todo": {
       "bytes": 738736,

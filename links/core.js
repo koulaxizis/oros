@@ -558,7 +558,7 @@
       DT = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$/,
       WORDS = /^[a-z][a-z,-]{0,80}$/, ORDERBY = /^(date|id|modified|title)$/, ORD = /^(asc|desc)$/;
   // orOS Connect's digest areas (= class-data.php areas()), comma separated
-  var OC_AREAS = /^(sales|titles|stock|splits|costs|bookstores)(,(sales|titles|stock|splits|costs|bookstores)){0,5}$/;
+  var OC_AREAS = /^(sales|titles|stock|splits|costs|bookstores|dates)(,(sales|titles|stock|splits|costs|bookstores|dates)){0,6}$/;
   var DAY = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/, UID = /^[A-F0-9]{40}$/, MARK = /^[0-9]{1,20}$/,
       SERIES = /^[A-Za-z0-9._-]{1,50}$/, AA = /^[0-9]{1,15}$/, ITYPE = /^[0-9]{1,2}\.[0-9]$/;
   // The document types orOS issues through an invoicing provider.
@@ -958,6 +958,10 @@
       // partner card W6: Revenue Splitter 1.11+ (noxpress), read only
       ["GET", /^\/rs\/balances$/, null, null],
       ["GET", /^\/rs\/report$/, { date_start: DAY, date_end: DAY }, null],
+      // GL-SYNC2: Revenue Splitter 1.25's copies register (no name in the
+      // URL: the card picks its own) and Trade Accounts 1.13's consignments
+      ["GET", /^\/rs\/copies$/, { date_start: DAY, date_end: DAY }, null],
+      ["GET", /^\/tra\/consignments$/, { state: /^(all|open|overdue|closed)$/ }, null],
       // RS-CTR: Revenue Splitter 1.14+ contracts (the whole list, sent
       // again on every change) and the Author Portal's renewal requests
       // (read, then marked "oros" / "closed"). Names never go into a URL.
