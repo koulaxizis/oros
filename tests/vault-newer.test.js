@@ -121,3 +121,14 @@ test("without a known write time the local file stays at its path (as before)", 
   await B.vault.sync("hide");
   assert.equal(await textOf(B, P), "v1");
 });
+
+test("GATE-FRESH: status names when the last good pass started", async () => {
+  const db = new BinDropbox();
+  const A = await vaultDevice(db, "A");
+  assert.equal(A.vault.status().lastOkStartAt, 0);
+  const t = Date.now();
+  await A.write(P, "v1");
+  await A.vault.sync("hide");
+  const st = A.vault.status();
+  assert.ok(st.lastOkStartAt >= t && st.lastOkStartAt <= st.lastOkAt);
+});
