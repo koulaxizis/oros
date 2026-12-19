@@ -81,6 +81,13 @@ Folders are on the left, the current folder's contents on the right. On a phone,
 - In `Dropbox` and on the `Local disk`, the duplicates button in the bar searches the folder you are in. The Dropbox lists a fingerprint for every file, so nothing is downloaded there. A section `Already on the orOS disk` lists files that the orOS disk holds too, byte for byte; nothing there is ticked, and the orOS disk's copy always stays. Removing in the Dropbox deletes the file there (Dropbox keeps deleted files for a while; restore them on dropbox.com), and only if it did not change since the search; on this computer files go to its own Trash.
 - Tap a name to preview the file, or the folder button to see it in its folder. `Search again` runs a new search; a second search is quick, because the fingerprints are kept on this device.
 
+## Space
+`Space` in the folder tree shows what takes room on the orOS disk. To look at one folder, right-click it (or select it and use `⋯`) and choose `What takes space here`; on the `Local disk` the space button in the bar does the same for the folder you are in.
+
+- The sizes are added up once (`Stop` keeps what was added so far). Each level lists its folders and files as bars, biggest first; tap a folder to go into it and `Up` to come back. `The biggest files here` follow.
+- Each row has `Show in folder`, `Find duplicates here` (folders) and `Move to Trash`, which asks first; you can restore from the Trash for 30 days (on the `Local disk`, from the computer's own Trash).
+- On orOS USB, orOS Portable and installed orOS, `Free up space on this computer` lists what the computer can clean: `Temporary files` older than a day, `Thumbnails`, the `Recycle Bin` (Windows) or `Trash`, `Crash reports` older than a week (Windows), `Graphics caches` older than a week and the `Browser cache` of Edge, Chrome, Chromium and Firefox (only while that browser is closed). `Check sizes` first, tick what should go and press `Clean selected`; it asks once more. The Recycle Bin or Trash is emptied only when ticked, and those files cannot be restored. Your own folders, other drives and browser profiles are never touched, and files in use are skipped.
+
 ## Import, preview and edit
 - Tap `Import files` to pick one or more files, or drop files from your computer onto the list. If a file with the same name already exists, choose `Overwrite` or `Keep both`.
 - Open a file to preview it. Images (PNG, JPG, GIF, WebP, BMP, ICO, AVIF) are shown as pictures. Markdown files are shown formatted, with a `Source` button for the raw text. A picture whose details say an AI made or changed it shows `Made with AI` next to its name.

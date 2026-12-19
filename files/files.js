@@ -401,6 +401,9 @@
       "tree.dupes":    "Duplicates",
       "tree.dupesFail": "Duplicates could not be opened. Check the connection and try again.",
       "menu.dupes":    "Find duplicates here",
+      "tree.space":    "Space",
+      "tree.spaceFail": "Space could not be opened. Check the connection and try again.",
+      "menu.space":    "What takes space here",
       "fav.add":       "Add to Favourites",
       "fav.remove":    "Remove from Favourites",
       "fav.added":     "Added to Favourites",
@@ -879,6 +882,9 @@
       "tree.dupes":    "Διπλότυπα",
       "tree.dupesFail": "Τα Διπλότυπα δεν άνοιξαν. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",
       "menu.dupes":    "Εύρεση διπλότυπων εδώ",
+      "tree.space":    "Χώρος",
+      "tree.spaceFail": "Ο Χώρος δεν άνοιξε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",
+      "menu.space":    "Τι πιάνει χώρο εδώ",
       "fav.add":       "Προσθήκη στα Αγαπημένα",
       "fav.remove":    "Αφαίρεση από τα Αγαπημένα",
       "fav.added":     "Προστέθηκε στα Αγαπημένα",
@@ -1098,6 +1104,7 @@
   var SMART_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v3"/><path d="M3 7v10a2 2 0 0 0 2 2h6"/><circle cx="17" cy="16" r="3"/><path d="M21 20l-1.8-1.8"/></svg>';
   var PLUS_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   var DOCS_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>';
+  var SPACE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>';
   var DUPES_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h11"/></svg>';
   var PHOTO_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
   var TRASH_SVG =
@@ -2033,6 +2040,8 @@
     g2.appendChild(dc ? dc.treeNode() : docsStandIn());
     var dp = dupes();
     g2.appendChild(dp ? dp.treeNode() : dupesStubNode());
+    var spc = space();
+    g2.appendChild(spc ? spc.treeNode() : spaceStubNode());
     g2.appendChild(makeSpecialNode("trash", t("tree.trash"), TRASH_SVG));
     host.appendChild(g2);
   }
@@ -2074,10 +2083,16 @@
     var d = window.OrosFilesDupes;
     return (d && typeof d.treeNode === "function") ? d : null;
   }
+  // Space (files/space.js, space-core.js, SPACE-1): what takes room on
+  // the disk or This computer, and Free up space; loaded on first use.
+  function space() {
+    var d = window.OrosFilesSpace;
+    return (d && typeof d.treeNode === "function") ? d : null;
+  }
   // Places shown instead of the disk. Each module has treeNode(),
   // isActive() and leave(); a new place (Photos, …) adds its global
   // name here and calls ctx.onEnter (= leavePlaces(itself)) on enter.
-  var PLACE_GLOBALS = ["OrosFilesDropbox", "OrosFilesComputer", "OrosFilesDocs", "OrosFilesPhotos", "OrosFilesDupes"];
+  var PLACE_GLOBALS = ["OrosFilesDropbox", "OrosFilesComputer", "OrosFilesDocs", "OrosFilesPhotos", "OrosFilesDupes", "OrosFilesSpace"];
   function places() {
     var out = [];
     PLACE_GLOBALS.forEach(function (g) {
@@ -2239,6 +2254,7 @@
       zipExtract: zipExtract,
       zipOpen: zipOpen,
       findDupes: openDupes,
+      findSpace: openSpace,
       // DRIVE-OPEN: files of folders orOS Drive mirrors open from orOS
       vault: vaultApi,
       openFile: openFileAt,
@@ -2551,6 +2567,85 @@
         return C2.contentHash(bytes, function (b) { return crypto.subtle.digest("SHA-256", b); });
       },
       photosAlike: function () { loadPhotos().then(function (ph) { if (ph && ph.findAlike) ph.findAlike(); }, function () {}); },
+      trash: function (p) {
+        return moveToTrash(p).then(function () { favDropPath(p); markDirty(); });
+      },
+      onDiskChanged: forceStorageRecalc
+    });
+  }
+
+  // space.css, space-core.js and space.js load the first time Space
+  // opens (never at boot), like Duplicates.
+  var SPACE_SCRIPTS = ["space-core.js", "space.js"];
+  var spaceLoading = null;
+  function loadSpace() {
+    if (space()) return Promise.resolve(space());
+    if (!spaceLoading) {
+      var ver = "?v=" + encodeURIComponent(SCRIPT_V);
+      var css = document.getElementById("space-css") ? Promise.resolve() : new Promise(function (res) {
+        var l = document.createElement("link");
+        l.id = "space-css";
+        l.rel = "stylesheet";
+        l.href = "space.css" + ver;
+        l.onload = l.onerror = function () { res(); };
+        document.head.appendChild(l);
+      });
+      spaceLoading = SPACE_SCRIPTS.reduce(function (p, src) {
+        return p.then(function () {
+          return new Promise(function (res, rej) {
+            var sc = document.createElement("script");
+            sc.src = src + ver;
+            sc.onload = res;
+            sc.onerror = function () { sc.remove(); rej(new Error(src)); };
+            document.head.appendChild(sc);
+          });
+        });
+      }, css).then(function () {
+        if (!space()) throw new Error("space");
+        initSpace();
+        return space();
+      });
+      spaceLoading.then(null, function () {
+        spaceLoading = null;
+        transientNote(t("tree.spaceFail"));
+      });
+    }
+    return spaceLoading;
+  }
+  function spaceStubNode() {
+    var wrap = document.createElement("div");
+    wrap.className = "dbx-tree dp-tree sp-tree";
+    var node = makeSpecialNode("space", t("tree.space"), SPACE_SVG, function () { openSpace(ROOT); });
+    node.classList.remove("special", "selected");
+    wrap.appendChild(node);
+    return wrap;
+  }
+  // What takes space in the whole disk (ROOT), a folder of it, or a
+  // folder of This computer (place "computer").
+  function openSpace(folder, place) {
+    loadSpace().then(function (d) { if (d) d.enter(folder || ROOT, place); }, function () {});
+  }
+  function initSpace() {
+    var sp = space();
+    if (!sp) return;
+    sp.init({
+      root: ROOT,
+      toast: transientNote,
+      closeDrawer: closeTreeDrawer,
+      onEnter: function () {
+        leavePlaces(space());
+        view = "files"; setSelectMode(false); clearSelection();
+      },
+      afterEnter: renderTree,
+      fs: FS,
+      openFile: openFileAt,
+      openFolder: function (p) { navigate(p); },
+      findDupes: openDupes,
+      isTrash: function (p) { return CORE.isTrashPath(p); },
+      source: function (place) {
+        var m = place === "computer" ? cmp() : null;
+        return m && typeof m.dupesSource === "function" ? m.dupesSource() : null;
+      },
       trash: function (p) {
         return moveToTrash(p).then(function () { favDropPath(p); markDirty(); });
       },
@@ -6511,6 +6606,7 @@
     }
     if (p.dir && !many && view !== "trash" && !CORE.isTrashPath(p.path) && p.path.indexOf(ROOT + "/") === 0) {
       ctxMenu.appendChild(mkItem(DUPES_SVG, "menu.dupes", function () { openDupes(p.path); }));
+      ctxMenu.appendChild(mkItem(SPACE_SVG, "menu.space", function () { openSpace(p.path); }));
     }
     if (!many) {
       var faved = CORE.favIs(favs, p.path);
