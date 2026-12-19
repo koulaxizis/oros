@@ -58,7 +58,7 @@
   function loc() { return window.orosI18n ? window.orosI18n.locale(LANG) : (LANG === "el" ? "el-GR" : "en-GB"); }
   var I18N = {
     en: {
-      app: "Today", refresh: "Refresh", settings: "Settings", close: "Close",
+      app: "Dashboard", refresh: "Refresh", settings: "Settings", close: "Close",
       "cont.title": "Continue from your other devices", "cont.go": "Continue", "cont.hide": "Hide",
       "disc.title": "Suggestion of the week", "disc.game": "A game you have not played yet.",
       "disc.app": "An app you have not opened yet.", "disc.open": "Open", "disc.try": "Try it",
@@ -77,7 +77,7 @@
       noShell: "Open Today inside orOS to see your day.",
       ask: "Ask the Assistant about this", done: "Done (opens the app)", asked: "Opened in the Assistant. Nothing is sent until you press Send.",
       brief: "Briefing from the Assistant (sends today's summary to your AI service; you see the Ask first apps before)",
-      "s.title": "Today settings",
+      "s.title": "Dashboard settings",
       "s.on": "Daily summary", "s.onHint": "One notice a day when something is late or due today.",
       "s.hour": "From", "s.hourHint": "The notice comes on the first open of orOS after this time.",
       "s.absorb": "Quiet the morning reminders the summary covers",
@@ -98,7 +98,8 @@
       "d.todos": "To-Do tasks: late, today and the next days",
       "d.together": "Your days together, from Together",
       "e.move": "Drag to move: {w}", "e.up": "Move up: {w}", "e.down": "Move down: {w}",
-      "e.small": "Small", "e.wide": "Wide", "e.size": "Size of {w}: {s}. Change",
+      "e.size": "Size of {w}: {s}. Change",
+      "e.S": "Small", "e.M": "Medium", "e.L": "Large", "e.F": "Full width", "p.title": "Profiles", "p.hint": "Start from a ready screen, then add or remove what you like. Only this device changes.", "p.all": "Everything", "p.freelancer": "Freelancer", "p.shop": "Small e-shop", "p.creator": "Creator / artist", "p.student": "Student", "p.home": "Home / family", "p.set": "Profile {p} set", "p.undo": "Undo",
       "e.remove": "Remove {w}", "e.add": "Add a widget", "e.addOne": "Add {w}",
       "e.reset": "Back to the standard layout", "e.all": "Every widget is on the screen.",
       "e.hint": "Drag a widget by its handle, or use the arrows. The layout is kept on this device only.",
@@ -122,10 +123,75 @@
       "ag.none": "Nothing with a time today", "ag.m": "{m} min", "ag.h": "{h} h", "ag.hm": "{h} h {m} min",
       "eve.title": "Tomorrow", "eve.none": "Nothing planned for tomorrow yet.", "eve.first": "Tomorrow starts at {t}.",
       "s.eve": "Tomorrow in the evening", "s.eveHint": "From this hour Today shows tomorrow on top, so you can get ready tonight.",
-      "s.eveOff": "Off", "wk.line": "Next 7 days: {l}"
+      "s.eveOff": "Off", "wk.line": "Next 7 days: {l}",
+      // Πίνακας W1a: «Προσοχή» + feed files (today/attn.js)
+      "w.attn": "Attention",
+      "d.attn": "What needs you, from every app and feed: now, soon, deadlines, good to know",
+      "w.feeds": "Feed files",
+      "d.feeds": "A folder of feed files that routines, sites or other apps write",
+      "a.now": "Now",
+      "a.soon": "Soon",
+      "a.deadline": "Deadline",
+      "a.fyi": "Good to know",
+      "a.menu": "More",
+      "a.menuOf": "More: {t}",
+      "a.why": "Why do I see this?",
+      "a.tomorrow": "Hide until tomorrow",
+      "a.monday": "Until Monday",
+      "a.known": "I know",
+      "a.notMe": "Not interested: {s}",
+      "a.hidTomorrow": "Hidden until tomorrow",
+      "a.hidMonday": "Hidden until Monday",
+      "a.hidKnown": "Hidden until it changes",
+      "a.muted": "{s} will not show here. Settings brings it back.",
+      "a.dueToday": "Due today",
+      "a.dueSoon": "In the next days",
+      "a.hideAmounts": "Hide amounts",
+      "a.showAmounts": "Show amounts",
+      "a.none": "Nothing needs you now.",
+      "a.foldShow": "{n} more for now",
+      "a.foldHide": "Fewer",
+      "a.hidden": "{n} hidden",
+      "a.off": "{n} in areas you turned off",
+      "a.showAll": "Show them again",
+      "f.folder": "Folder in Files",
+      "f.save": "Save",
+      "f.hint": "One JSON file per producer (orOS feed, version 1). Empty = no folder.",
+      "f.bad": "That folder path is not valid.",
+      "f.none": "Choose a folder of feed files, for example the one your routines write to.",
+      "f.reads": "Reads {p}",
+      "f.noDisk": "The orOS disk is not reachable on this device.",
+      "f.missing": "That folder is not on this device yet.",
+      "f.empty": "No feed files in that folder yet.",
+      "f.stale": "Not updated since {w}",
+      "f.fresh": "Updated {w}",
+      "f.items": "{n} items",
+      "f.unread": "Not read",
+      "f.eSize": "over 512 KB",
+      "f.eJson": "not valid JSON",
+      "f.eShape": "not a feed (version, producer, updated, items)",
+      "f.eVersion": "needs a newer orOS",
+      "f.eProducer": "the producer name is not valid",
+      "f.eUpdated": "the update time is missing or has no time zone",
+      "f.eRead": "could not be read",
+      "f.change": "Change folder",
+      "s.attn": "Attention",
+      "s.hideHint": "Amounts show as ••• (for screens others can see).",
+      "s.areasHint": "Areas shown in Attention. Health, family and personal start off.",
+      "s.mutedN": "Not shown: {l}",
+      "ar.work": "Work",
+      "ar.money": "Money",
+      "ar.shop": "Shop",
+      "ar.home": "Home",
+      "ar.health": "Health",
+      "ar.family": "Family",
+      "ar.travel": "Travel",
+      "ar.learning": "Learning",
+      "ar.system": "System",
+      "ar.personal": "Personal"
     },
     el: {
-      app: "Σήμερα", refresh: "Ανανέωση", settings: "Ρυθμίσεις", close: "Κλείσιμο",
+      app: "Πίνακας", refresh: "Ανανέωση", settings: "Ρυθμίσεις", close: "Κλείσιμο",
       "cont.title": "Συνέχισε από τις άλλες συσκευές σου", "cont.go": "Συνέχισε", "cont.hide": "Απόκρυψη",
       "disc.title": "Πρόταση της εβδομάδας", "disc.game": "Ένα παιχνίδι που δεν έχεις παίξει ακόμα.",
       "disc.app": "Μια εφαρμογή που δεν έχεις ανοίξει ακόμα.", "disc.open": "Άνοιγμα", "disc.try": "Δοκίμασέ το",
@@ -144,7 +210,7 @@
       noShell: "Άνοιξε το «Σήμερα» μέσα από το orOS για να δεις τη μέρα σου.",
       ask: "Ρώτα τον Βοηθό γι' αυτό", done: "Έγινε (ανοίγει την εφαρμογή)", asked: "Άνοιξε στον Βοηθό. Τίποτα δεν στέλνεται πριν πατήσεις Αποστολή.",
       brief: "Ενημέρωση ημέρας από τον Βοηθό (στέλνει τη σύνοψη της ημέρας στην υπηρεσία AI σου· τις εφαρμογές «Ρώτα πρώτα» τις βλέπεις πριν)",
-      "s.title": "Ρυθμίσεις «Σήμερα»",
+      "s.title": "Ρυθμίσεις Πίνακα",
       "s.on": "Ημερήσια σύνοψη", "s.onHint": "Μία ειδοποίηση τη μέρα, όταν κάτι έχει καθυστερήσει ή λήγει σήμερα.",
       "s.hour": "Από", "s.hourHint": "Η ειδοποίηση έρχεται στο πρώτο άνοιγμα του orOS μετά από αυτή την ώρα.",
       "s.absorb": "Σίγαση των πρωινών υπενθυμίσεων που καλύπτει η σύνοψη",
@@ -165,7 +231,8 @@
       "d.todos": "Εργασίες: εκπρόθεσμες, σήμερα και τις επόμενες μέρες",
       "d.together": "Οι μέρες σας μαζί, από το Μαζί",
       "e.move": "Σύρε για μετακίνηση: {w}", "e.up": "Πάνω: {w}", "e.down": "Κάτω: {w}",
-      "e.small": "Μικρό", "e.wide": "Φαρδύ", "e.size": "Μέγεθος ({w}): {s}. Αλλαγή",
+      "e.size": "Μέγεθος ({w}): {s}. Αλλαγή",
+      "e.S": "Μικρό", "e.M": "Μεσαίο", "e.L": "Μεγάλο", "e.F": "Όλο το πλάτος", "p.title": "Προφίλ", "p.hint": "Ξεκίνα από μια έτοιμη οθόνη και πρόσθεσε ή βγάλε ό,τι θέλεις. Αλλάζει μόνο αυτή η συσκευή.", "p.all": "Όλα", "p.freelancer": "Ελεύθερος επαγγελματίας", "p.shop": "Μικρό e-shop", "p.creator": "Δημιουργός / καλλιτέχνης", "p.student": "Φοιτητής", "p.home": "Σπίτι / οικογένεια", "p.set": "Ορίστηκε το προφίλ «{p}»", "p.undo": "Αναίρεση",
       "e.remove": "Αφαίρεση: {w}", "e.add": "Προσθήκη γραφικού στοιχείου", "e.addOne": "Προσθήκη: {w}",
       "e.reset": "Επαναφορά της αρχικής διάταξης", "e.all": "Όλα τα γραφικά στοιχεία είναι ήδη στην οθόνη.",
       "e.hint": "Σύρε ένα στοιχείο από τη λαβή του ή χρησιμοποίησε τα βέλη. Η διάταξη μένει μόνο σε αυτή τη συσκευή.",
@@ -189,7 +256,71 @@
       "ag.none": "Τίποτα με ώρα σήμερα", "ag.m": "{m} λεπ.", "ag.h": "{h} ώρ.", "ag.hm": "{h} ώρ. {m} λεπ.",
       "eve.title": "Αύριο", "eve.none": "Τίποτα προγραμματισμένο για αύριο ακόμα.", "eve.first": "Αύριο ξεκινάς στις {t}.",
       "s.eve": "Το αύριο από το βράδυ", "s.eveHint": "Από αυτή την ώρα το Σήμερα δείχνει πρώτα το αύριο, για να ετοιμαστείς από απόψε.",
-      "s.eveOff": "Κλειστό", "wk.line": "Επόμενες 7 μέρες: {l}"
+      "s.eveOff": "Κλειστό", "wk.line": "Επόμενες 7 μέρες: {l}",
+      "w.attn": "Προσοχή",
+      "d.attn": "Ό,τι σε χρειάζεται, από κάθε εφαρμογή και ροή: τώρα, σύντομα, προθεσμίες, για να ξέρεις",
+      "w.feeds": "Αρχεία ροής",
+      "d.feeds": "Ένας φάκελος με αρχεία ροής που γράφουν ρουτίνες, sites ή άλλες εφαρμογές",
+      "a.now": "Τώρα",
+      "a.soon": "Σύντομα",
+      "a.deadline": "Προθεσμία",
+      "a.fyi": "Για να ξέρεις",
+      "a.menu": "Περισσότερα",
+      "a.menuOf": "Περισσότερα: {t}",
+      "a.why": "Γιατί το βλέπω;",
+      "a.tomorrow": "Κρύψε ως αύριο",
+      "a.monday": "Ως τη Δευτέρα",
+      "a.known": "Το ξέρω",
+      "a.notMe": "Δεν με ενδιαφέρει: {s}",
+      "a.hidTomorrow": "Κρύφτηκε ως αύριο",
+      "a.hidMonday": "Κρύφτηκε ως τη Δευτέρα",
+      "a.hidKnown": "Κρύφτηκε μέχρι να αλλάξει",
+      "a.muted": "Το «{s}» δεν θα φαίνεται εδώ. Το επαναφέρεις από τις Ρυθμίσεις.",
+      "a.dueToday": "Λήγει σήμερα",
+      "a.dueSoon": "Τις επόμενες μέρες",
+      "a.hideAmounts": "Κρύψε τα ποσά",
+      "a.showAmounts": "Δείξε τα ποσά",
+      "a.none": "Τίποτα δεν σε χρειάζεται τώρα.",
+      "a.foldShow": "Άλλα {n} για τώρα",
+      "a.foldHide": "Λιγότερα",
+      "a.hidden": "{n} κρυμμένα",
+      "a.off": "{n} σε περιοχές που έκλεισες",
+      "a.showAll": "Εμφάνιση ξανά",
+      "f.folder": "Φάκελος στα Αρχεία",
+      "f.save": "Αποθήκευση",
+      "f.hint": "Ένα αρχείο JSON ανά παραγωγό (ροή orOS, έκδοση 1). Κενό = χωρίς φάκελο.",
+      "f.bad": "Η διαδρομή του φακέλου δεν είναι έγκυρη.",
+      "f.none": "Διάλεξε έναν φάκελο με αρχεία ροής, για παράδειγμα εκεί που γράφουν οι ρουτίνες σου.",
+      "f.reads": "Διαβάζει: {p}",
+      "f.noDisk": "Ο δίσκος του orOS δεν είναι διαθέσιμος σε αυτή τη συσκευή.",
+      "f.missing": "Ο φάκελος δεν υπάρχει ακόμα σε αυτή τη συσκευή.",
+      "f.empty": "Δεν υπάρχουν ακόμα αρχεία ροής στον φάκελο.",
+      "f.stale": "Χωρίς ενημέρωση από {w}",
+      "f.fresh": "Ενημερώθηκε {w}",
+      "f.items": "{n} στοιχεία",
+      "f.unread": "Δεν διαβάστηκε",
+      "f.eSize": "πάνω από 512 KB",
+      "f.eJson": "μη έγκυρο JSON",
+      "f.eShape": "δεν είναι ροή (version, producer, updated, items)",
+      "f.eVersion": "θέλει νεότερο orOS",
+      "f.eProducer": "το όνομα του παραγωγού δεν είναι έγκυρο",
+      "f.eUpdated": "λείπει η ώρα ενημέρωσης ή δεν έχει ζώνη ώρας",
+      "f.eRead": "δεν μπόρεσε να διαβαστεί",
+      "f.change": "Αλλαγή φακέλου",
+      "s.attn": "Προσοχή",
+      "s.hideHint": "Τα ποσά φαίνονται ως ••• (για οθόνες που βλέπουν κι άλλοι).",
+      "s.areasHint": "Περιοχές που φαίνονται στην Προσοχή. Υγεία, οικογένεια και προσωπικά ξεκινούν κλειστά.",
+      "s.mutedN": "Δεν φαίνονται: {l}",
+      "ar.work": "Δουλειά",
+      "ar.money": "Οικονομικά",
+      "ar.shop": "Κατάστημα",
+      "ar.home": "Σπίτι",
+      "ar.health": "Υγεία",
+      "ar.family": "Οικογένεια",
+      "ar.travel": "Ταξίδια",
+      "ar.learning": "Μάθηση",
+      "ar.system": "Σύστημα",
+      "ar.personal": "Προσωπικά"
     }
   };
   if (window.orosI18n) window.orosI18n.table(I18N, "today", LANG);
@@ -382,6 +513,9 @@
       assist = assistState(res);
       weekAhead(res);
       $("brief-btn").hidden = !canBrief();
+      if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
+        window.OrosTodayAttn.refreshFeeds(false, function () { if (last && !document.querySelector(".w.dragging")) render(); });
+      }
       if (document.querySelector(".w.dragging")) return;     // the drop renders
       render();
     }, function () {});
@@ -478,7 +612,7 @@
     cols.textContent = "";
     nodes.forEach(function (n) { cols.appendChild(n); });
     if (!WIDE || !WIDE.matches) return;
-    function one(n) { return n.classList.contains("size-small"); }
+    function one(n) { return n.classList.contains("size-M"); }
     var hs = nodes.map(function (n) { return n.offsetHeight + GAP; });
     for (var i = 0; i < nodes.length;) {
       var j = i;
@@ -519,6 +653,11 @@
     if (id === "tips") return tipsWidget(it, res);
     if (id === "agenda") return agendaWidget(it, res);
     if (id === "clock") return clockTile(it);
+    if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
+      var AT = window.OrosTodayAttn;
+      if (!AT) return null;
+      return id === "attn" ? AT.widget(it, attnCtx()) : AT.feedsWidget(it, attnCtx());
+    }
     if (id === "weather" || id === "water" || id === "together") return appTile(it, list.length ? list[0].rows : []);
     if (id === "overdue" || id === "today") {
       if (!list.length) {
@@ -542,6 +681,28 @@
     }
     // habits, events, todos: the card stays even when it has nothing
     return group(it, t("w." + id), headParts(list), "", res.today, t("none." + id));
+  }
+
+  // What today/attn.js draws with (Πίνακας W1a).
+  function checkRow(label, hint, value, onChange) {
+    var row = el("div", "set-row");
+    var lab = el("label");
+    var box = el("input");
+    box.type = "checkbox";
+    box.checked = !!value;
+    var uid = "c" + Math.random().toString(36).slice(2, 8);
+    box.id = uid;
+    lab.htmlFor = uid;
+    lab.appendChild(document.createTextNode(label));
+    if (hint) lab.appendChild(el("span", "hint", hint));
+    box.addEventListener("change", function () { onChange(box.checked); });
+    row.appendChild(lab);
+    row.appendChild(box);
+    return row;
+  }
+  function attnCtx() {
+    return { t: t, el: el, shellOf: shellOf, iconFor: iconFor, host: host, toast: toast, locale: loc,
+             check: checkRow, res: last, render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
   }
 
   function topLines(rows, it) {
@@ -708,7 +869,7 @@
     var tm = A.addDays(res.today, 1);
     var day = (res.groups.soon || []).filter(function (d) { return d.day === tm; })[0];
     var rows = day ? day.rows : [];
-    var it = { id: "soon", size: "wide" };
+    var it = { id: "soon", size: "F" };
     var box = group(it, t("eve.title"), [{ head: "", rows: rows, more: day ? day.more : {} }], "eve", res.today, t("eve.none"));
     box.className = box.className.replace("w-soon", "w-eve");
     // the first thing YOU do tomorrow (a moonrise is not a start)
@@ -740,10 +901,10 @@
     box.className += " tile";
     box.appendChild(el("div", "tile-label", t("w.clock")));
     var tm = el("div", "clock-time");
-    if (it.size === "wide") tm.setAttribute("data-sec", "1");
+    if (it.size === "L" || it.size === "F") tm.setAttribute("data-sec", "1");
     box.appendChild(tm);
     var dt = el("div", "clock-date");
-    if (it.size === "wide") dt.setAttribute("data-long", "1");
+    if (it.size === "L" || it.size === "F") dt.setAttribute("data-long", "1");
     box.appendChild(dt);
     return box;
   }
@@ -1061,7 +1222,7 @@
     tools.appendChild(up);
     tools.appendChild(dn);
     if (w.sizes.length > 1) {
-      var cur = t(it.size === "wide" ? "e.wide" : "e.small");
+      var cur = t("e." + it.size);
       var sz = el("button", "e-btn size", cur);
       sz.type = "button";
       sz.setAttribute("aria-label", t("e.size", { w: name, s: cur }));
@@ -1083,8 +1244,44 @@
     box.appendChild(bar);
     return box;
   }
+  // Profiles (Πίνακας W1b, Π9): one tap sets this device's layout;
+  // Undo brings back the layout from before.
+  var beforeProfile = null;
+  function profilesBox() {
+    var box = el("div", "profiles");
+    box.appendChild(el("h2", "", t("p.title")));
+    box.appendChild(el("p", "hint", t("p.hint")));
+    var cur = L.profileOf(layout);
+    var row = el("div", "det-acts");
+    L.PROFILE_ORDER.forEach(function (name) {
+      var b = el("button", "det-act prof-btn", t("p." + name));
+      b.type = "button";
+      b.setAttribute("aria-pressed", cur === name ? "true" : "false");
+      b.addEventListener("click", function () {
+        if (L.profileOf(layout) === name) return;
+        beforeProfile = L.norm(layout);
+        setLayout(L.profile(name));
+        render();
+        say(t("p.set", { p: t("p." + name) }));
+      });
+      row.appendChild(b);
+    });
+    if (beforeProfile) {
+      var u = el("button", "det-act quiet", t("p.undo"));
+      u.type = "button";
+      u.addEventListener("click", function () {
+        setLayout(beforeProfile);
+        beforeProfile = null;
+        render();
+      });
+      row.appendChild(u);
+    }
+    box.appendChild(row);
+    return box;
+  }
   function addPanel() {
     var box = el("section", "add-panel");
+    box.appendChild(profilesBox());
     box.appendChild(el("h2", "", t("e.add")));
     box.appendChild(el("p", "hint", t("e.hint")));
     var hid = L.hidden(layout);
@@ -1327,6 +1524,7 @@
       }
       body.appendChild(tr);
     }
+    if (window.OrosTodayAttn && last) window.OrosTodayAttn.settings(body, attnCtx());
     body.appendChild(el("div", "set-sub", t("s.apps")));
     var apps = last ? last.apps : [];
     if (!apps.length) body.appendChild(el("div", "set-row", t("s.none")));
@@ -1403,7 +1601,10 @@
     setEditing(false);
     $("set-title").textContent = t("s.title");
     $("set-close").textContent = t("close");
-    $("refresh-btn").addEventListener("click", refresh);
+    $("refresh-btn").addEventListener("click", function () {
+      if (window.OrosTodayAttn) window.OrosTodayAttn.refreshFeeds(true, function () { if (last) render(); });
+      refresh();
+    });
     $("set-btn").addEventListener("click", settingsDialog);
     $("edit-btn").addEventListener("click", function () { setEditing(!editing); });
     inheritPalette();
@@ -1423,6 +1624,9 @@
       if (!A) return;
       var d = A.ymdOf(new Date());
       if (d !== lastDay) { lastDay = d; oldDay = ""; refresh(); }
+      else if (window.OrosTodayAttn && !document.hidden && L.ids(layout).indexOf("feeds") >= 0) {
+        window.OrosTodayAttn.refreshFeeds(false, function () { if (last && !document.querySelector(".w.dragging, dialog[open]")) render(); });
+      }
     }, 30000);
     takeTarget(tg);
   }
