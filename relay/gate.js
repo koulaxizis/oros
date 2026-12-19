@@ -2957,7 +2957,7 @@ export function queueFor(q, now, ver, th) {
 // queued for the phone never showed): the cached older orOS a phone runs
 // before it updates did not know claude_folders_request and dropped it.
 // The orOS a queued change needs at least (verNum), 0 = any.
-const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, newsletter_groups: 103600, newsletter_subscribers: 104100, publish_link_kanban: 103900, portal_push: 103900 };   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
+const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, newsletter_groups: 103600, newsletter_subscribers: 104800, publish_link_kanban: 103900, portal_push: 103900 };   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (9.99.00)
 export const MT_ASR_MV = 104400;               // MT-ASR: the orOS that knows Montage's subtitles / transcribe / srt export (10.44.00)
@@ -2974,7 +2974,7 @@ function hasPref(v) { return typeof v === "string" ? KB_PREF.test(v.trim()) : Ar
 const PL_AI_OPS = ["generate", "nobg", "fill", "expand", "upscale", "image", "create"];
 // NL-LIST: newsletter_groups with new_list; an older orOS would ignore it
 // (and answer "no list yet" or a read), so the call waits for one that knows it
-export const NL_LIST_MV = 104100;
+export const NL_LIST_MV = 104800;
 export function minVer(name, args) {
   if (name === "newsletter_groups" && args && typeof args === "object" && args.new_list !== undefined) return NL_LIST_MV;
   if (Object.prototype.hasOwnProperty.call(TOOL_MV, name)) return TOOL_MV[name];
