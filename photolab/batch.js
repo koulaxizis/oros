@@ -466,6 +466,9 @@
       line.textContent = t("batch.progress", { i: Math.min(i + 1, list.length), n: list.length });
       name.textContent = list[i] ? list[i].name : "";
     }
+    // P5: the batch keeps the computer awake (Quick settings › Keep awake)
+    var awake = function () {};
+    try { var Q = window.parent !== window && window.parent.orosQS; if (Q && typeof Q.job === "function") awake = Q.job("photolab", window); } catch (e) {}
     var start = cfg.dest === "disk"
       ? fs.ls(folder).then(function (en) { (en || []).forEach(function (e) { taken[String(e.name).toLowerCase()] = 1; }); }, function () {})
       : Promise.resolve();
@@ -510,6 +513,7 @@
       }).then(function () { return one(i + 1); });
     }
     start.then(function () { return one(0); }).then(function () {
+      awake();
       prog.close("ok");
       finish(cfg, list.length, ok, fails, zip, folder, stop);
     });
