@@ -1049,7 +1049,7 @@
     var base = String(name || "montage").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60) || "montage";
     return base + "." + (EXTS.indexOf(ext) >= 0 ? ext : "mp4");
   }
-  var EXTS = ["mp4", "webm", "png", "gif", "m4a", "ogg", "wav", "srt"];
+  var EXTS = ["mp4", "webm", "png", "gif", "m4a", "ogg", "wav", "srt", "vtt", "transcript.json"];
 
   // ---------- Colour looks: .cube 3D LUT files ----------
   // parseCube(text) → { n, data: Float32Array(n³·3) } (red fastest, then
@@ -1132,14 +1132,39 @@
     function pad(v, n) { v = String(v); while (v.length < n) v = "0" + v; return v; }
     return pad(h, 2) + ":" + pad(m, 2) + ":" + pad(s, 2) + "," + pad(ms % 1000, 3);
   }
-  // The text clips of the Text row (tt) as an SRT file, in time order.
-  function toSrt(p) {
-    var n = 0;
+  // The text clips of the Text row (tt) as cues, in time order.
+  function subCues(p) {
     return trackItems(p, "tt").filter(function (it) { return it.text.t.trim(); }).map(function (it) {
+      return { start: r3(it.at), end: r3(it.at + it.d), text: it.text.t.replace(/\n{2,}/g, "\n").trim() };
+    });
+  }
+  // MT-ASR: cues ([{ start, end, text }], seconds) as subtitle files.
+  // The text of a cue never holds an empty line (it would end the cue).
+  function cueText(c) { return String(c && c.text || "").replace(/\r\n?/g, "\n").replace(/\n{2,}/g, "\n").trim(); }
+  function cuesSrt(cues) {
+    var n = 0;
+    return (cues || []).filter(function (c) { return cueText(c); }).map(function (c) {
       n++;
-      return n + "\n" + srtTime(it.at) + " --> " + srtTime(it.at + it.d) + "\n" + it.text.t.replace(/\n{2,}/g, "\n").trim() + "\n";
+      return n + "\n" + srtTime(c.start) + " --> " + srtTime(c.end) + "\n" + cueText(c) + "\n";
     }).join("\n");
   }
+  // WebVTT: "." before the milliseconds, and "-->" never in a cue's text
+  function cuesVtt(cues) {
+    var body = (cues || []).filter(function (c) { return cueText(c); }).map(function (c) {
+      return srtTime(c.start).replace(",", ".") + " --> " + srtTime(c.end).replace(",", ".") + "\n" +
+        cueText(c).replace(/-->/g, "->").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "\n";
+    });
+    return "WEBVTT\n\n" + body.join("\n");
+  }
+  // the transcript as JSON: { v: 1, ...meta, cues: [{ start, end, text }] }
+  function cuesJson(cues, meta) {
+    var o = { v: 1 };
+    Object.keys(meta || {}).forEach(function (k) { if (k !== "v" && k !== "cues" && meta[k] !== undefined && meta[k] !== null && meta[k] !== "") o[k] = meta[k]; });
+    o.cues = (cues || []).filter(function (c) { return cueText(c); }).map(function (c) { return { start: r3(c.start), end: r3(c.end), text: cueText(c) }; });
+    return JSON.stringify(o, null, 1);
+  }
+  // The text clips of the Text row (tt) as an SRT file, in time order.
+  function toSrt(p) { return cuesSrt(subCues(p)); }
   // Cues → text clips on the Text row in the subtitle style (bottom
   // band, outlined), all in one edit; newIds supplies one id per cue.
   function addSubtitles(data, pid, cues, now, newIds) {
@@ -1155,6 +1180,33 @@
       }, id);
       if (it) p.items[id] = it;
     });
+    return merge(d, null);
+  }
+
+  // MT-ASR (SPEECH-LONG): long sound is written piece by piece; each
+  // piece is read `over` seconds past its `len` so a phrase at its end is
+  // not cut. Given the speech windows found in a piece (seconds from its
+  // start; null = no speech detector), which to write and where the next
+  // piece starts: after the last phrase kept, never before start + len.
+  //   → { spans: [...] | null, next, cut (null spans: samples to keep, s) }
+  function speechPiece(spans, start, last, end, len) {
+    if (last) return { spans: spans, next: end, cut: 0 };
+    if (!spans) return { spans: null, next: start + len, cut: len };
+    var keep = spans.filter(function (w) { return w.start < len; }), next = start + len;
+    if (keep.length) next = Math.max(next, start + keep[keep.length - 1].end);
+    return { spans: keep, next: r3(next), cut: 0 };
+  }
+
+  // MT-ASR: the text clips of the Text row that overlap [a, b]
+  function subsIn(p, a, b) {
+    return p ? trackItems(p, "tt").filter(function (it) { return it.k === "title" && it.at < b && it.at + it.d > a; }).map(function (it) { return it.id; }) : [];
+  }
+  // ...removed in one edit (Make subtitles with clear: the old ones go first)
+  function clearSubs(data, pid, a, b, now) {
+    var ids = subsIn(data.projects[pid], a, b);
+    if (!ids.length) return data;
+    var d = clone(data), p = d.projects[pid];
+    ids.forEach(function (iid) { p.tombs[iid] = tick(p.items[iid].m, now); delete p.items[iid]; });
     return merge(d, null);
   }
 
@@ -1279,7 +1331,7 @@
     projectList: projectList, fmtTime: fmtTime, exportName: exportName,
     kfAt: kfAt, kfSet: kfSet, kfSplit: kfSplit, kfProps: kfProps, MAX_KEYS: MAX_KEYS,
     parseCube: parseCube, lutPixels: lutPixels, srcTime: srcTime,
-    parseSrt: parseSrt, toSrt: toSrt, addSubtitles: addSubtitles, setTexts: setTexts, freezeAt: freezeAt, SUB_BOX: SUB_BOX, DUCK_RAMP: DUCK_RAMP,
+    parseSrt: parseSrt, toSrt: toSrt, subCues: subCues, cuesSrt: cuesSrt, cuesVtt: cuesVtt, cuesJson: cuesJson, addSubtitles: addSubtitles, subsIn: subsIn, clearSubs: clearSubs, speechPiece: speechPiece, setTexts: setTexts, freezeAt: freezeAt, SUB_BOX: SUB_BOX, DUCK_RAMP: DUCK_RAMP,
     hasRamp: hasRamp, fwdPos: fwdPos, fwdLocal: fwdLocal, rateAt: rateAt, srAt: srAt, srSet: srSet, rampPreset: rampPreset,
     RAMPS: Object.keys(RAMPS), SR_MIN: SR_MIN, SR_MAX: SR_MAX, MAX_SR: MAX_SR, srcPieces: srcPieces, trimSrc: trimSrc,
     chromaKey: chromaKey, ckParams: ckParams, fcAt: fcAt, fcSet: fcSet, MAX_FC: MAX_FC, mediaTime: mediaTime, uvOf: uvOf, shownPoint: shownPoint

@@ -49,6 +49,10 @@
 // orOS goes out of sight), added to what is stored, so two windows
 // never overwrite each other's time; no change, no write.
 // Pure logic is unit-tested in node (tests/screentime.test.js).
+//
+// Breaks (BRK-1, Soffitta P7, Chris 2026-12-19): eyes (20-20-20) and
+// stand-up reminders from time in use, off by default, timer in
+// device/breaks-core.js (loaded on demand), key "oros-breaks"; section 5.
 // ============================================================
 (function (root) {
   "use strict";
@@ -399,6 +403,7 @@
     if (Date.now() - lastFlush >= FLUSH) flush();
     checkLimit();
     checkBed();
+    checkBreaks();
   }
 
   // ---------- 3. Daily limits (S2) ----------
@@ -592,6 +597,165 @@
              grey: n.active && b.skip !== n.key, focus: !!focusApi() };
   }
 
+  // ---------- 5. Breaks (BRK-1, Soffitta P7) ----------
+  // Eyes (20-20-20) and stand-up reminders from time in use, counting
+  // on or off, both off by default. The timer is device/breaks-core.js
+  // (OrosBreaks, shared with Soffitta), loaded only once a reminder is
+  // on, so start-up carries nothing. Device-local key "oros-breaks"
+  // (never synced, never in a backup). A reminder is a small card at
+  // the bottom that takes no focus and blocks nothing; it waits while
+  // orOS is quiet: a focus mode or Do Not Disturb, a game in front, a
+  // full screen (a game, a video, a presentation), a call.
+  var BRK_KEY = "oros-breaks";
+  var SELF_V = (function () {
+    try { var s = doc && doc.currentScript && doc.currentScript.src; var m = /[?&]v=([^&#]+)/.exec(s || ""); return m ? m[1] : ""; }
+    catch (e) { return ""; }
+  })();
+  var brkP = null, brkCard = null, brkKind = "", brkCount = 0, brkTimer = 0;
+  function brkRaw() {
+    try { var v = JSON.parse(localStorage.getItem(BRK_KEY) || "null"); return v && typeof v === "object" ? v : {}; }
+    catch (e) { return {}; }
+  }
+  function brkWrite(st) { try { localStorage.setItem(BRK_KEY, JSON.stringify(st)); } catch (e) {} }
+  function brkCore() {
+    if (root.OrosBreaks) return Promise.resolve(root.OrosBreaks);
+    if (!brkP) {
+      brkP = new Promise(function (ok, fail) {
+        var sc = doc.createElement("script");
+        sc.src = "device/breaks-core.js" + (SELF_V ? "?v=" + SELF_V : "");
+        sc.onload = function () { if (root.OrosBreaks) ok(root.OrosBreaks); else fail(new Error("breaks")); };
+        sc.onerror = function () { sc.remove(); fail(new Error("breaks")); };
+        doc.head.appendChild(sc);
+      });
+      brkP.catch(function () { brkP = null; });
+    }
+    return brkP;
+  }
+  function brkQuietNow() {
+    var fs = false, F = null;
+    try { fs = !!(doc.fullscreenElement || doc.webkitFullscreenElement); } catch (e) {}
+    try { F = call("focus", null); } catch (e) {}
+    var focusOn = false;
+    try { focusOn = !!(F && typeof F.active === "function" && F.active(Date.now())); } catch (e) {}
+    return { hidden: doc.visibilityState !== "visible", locked: !!call("locked", false), focus: focusOn,
+             game: !!call("game", false), fullscreen: fs, call: !!call("inCall", false) };
+  }
+  function checkBreaks() {
+    if (!host) return;
+    var raw = brkRaw();
+    if (raw.eyes !== true && raw.stand !== true) { brkHide(); return; }
+    var B = root.OrosBreaks;
+    if (!B) { brkCore().then(checkBreaks, function () {}); return; }
+    var now = Date.now();
+    var use = B.inUse({ visible: doc.visibilityState === "visible", locked: !!call("locked", false), focused: focused(), idle: now - lastInput });
+    var st = B.step(raw, now, use);
+    if (use) brkWrite(st);
+    var q = B.quiet(brkQuietNow());
+    if (q) { brkHide(); return; }
+    if (brkCard && brkCard.isConnected) return;     // one at a time; it stays until answered
+    var d = B.due(st);
+    if (d) brkShow(d, st);
+  }
+  function brkAnswer(what) {
+    var kind = brkKind;
+    brkHide();
+    if (!kind || !root.OrosBreaks) return;
+    var st = root.OrosBreaks.answer(brkRaw(), kind, what);
+    st.at = Date.now();
+    brkWrite(st);
+  }
+  function brkHide() {
+    if (brkTimer) { clearInterval(brkTimer); brkTimer = 0; }
+    if (brkCard && brkCard.parentNode) brkCard.parentNode.removeChild(brkCard);
+    brkCard = null; brkKind = "";
+  }
+  var BRK_CSS =
+    "#oros-brk{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;" +
+    "width:min(420px,calc(100vw - 24px));box-sizing:border-box;border:1px solid var(--border,#322d20);border-radius:16px;padding:14px 16px;" +
+    "background:var(--panel-bg,#1d1a13);color:var(--text,#f0ead9);box-shadow:0 12px 36px var(--shadow,rgba(0,0,0,.5));font:inherit}" +
+    "#oros-brk h2{margin:0 0 4px;font-size:16px}" +
+    "#oros-brk p{margin:0;line-height:1.4;font-size:14px;color:var(--text-dim,#a89f8a)}" +
+    "#oros-brk .brk-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}" +
+    "#oros-brk button{min-height:40px;border-radius:10px;border:1px solid var(--border,#322d20);background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer;padding:6px 12px;flex:1 1 auto}" +
+    "#oros-brk button.brk-main{background:var(--accent,#d4af37);border-color:var(--accent,#d4af37);color:var(--accent-ink,#14120d)}" +
+    "#oros-brk button:focus-visible{outline:2px solid var(--accent,#d4af37);outline-offset:2px}" +
+    "@media (prefers-reduced-motion:no-preference){#oros-brk{animation:oros-brk-in .25s ease-out}}" +
+    "@keyframes oros-brk-in{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}";
+  var brkCssDone = false;
+  function brkBtn(cls, label, fn) {
+    var b = doc.createElement("button");
+    b.type = "button";
+    if (cls) b.className = cls;
+    b.textContent = label;
+    b.addEventListener("click", fn);
+    return b;
+  }
+  function brkShow(kind, st) {
+    if (!doc.body) return;
+    if (!brkCssDone) {
+      var css = doc.createElement("style");
+      css.textContent = BRK_CSS;
+      doc.head.appendChild(css);
+      brkCssDone = true;
+    }
+    brkHide();
+    brkKind = kind;
+    var c = doc.createElement("section");
+    c.id = "oros-brk";
+    c.setAttribute("role", "status");
+    c.setAttribute("aria-labelledby", "oros-brk-t");
+    var h = doc.createElement("h2");
+    h.id = "oros-brk-t";
+    var p = doc.createElement("p");
+    var acts = doc.createElement("div");
+    acts.className = "brk-acts";
+    if (kind === "eyes") {
+      h.textContent = tr("brk.eyes.title");
+      p.textContent = tr("brk.eyes.body");
+      var go = brkBtn("brk-main", tr("brk.eyes.start"), function () {
+        // 20 seconds counted down on the card, then it goes by itself.
+        brkCount = root.OrosBreaks.EYES_LOOK;
+        while (acts.firstChild) acts.removeChild(acts.firstChild);
+        acts.appendChild(brkBtn("", tr("brk.stop"), function () { brkAnswer("done"); }));
+        var paint = function () { h.textContent = tr("brk.eyes.left", { s: brkCount }); };
+        paint();
+        brkTimer = setInterval(function () {
+          brkCount--;
+          if (brkCount <= 0) { brkAnswer("done"); return; }
+          paint();
+        }, 1000);
+      });
+      acts.appendChild(go);
+    } else {
+      h.textContent = tr("brk.stand.title");
+      p.textContent = tr("brk.stand.body", { time: dur(st.every * 60) });
+      acts.appendChild(brkBtn("brk-main", tr("brk.done"), function () { brkAnswer("done"); }));
+    }
+    acts.appendChild(brkBtn("", tr("brk.later"), function () { brkAnswer("later"); }));
+    acts.appendChild(brkBtn("", tr("brk.skip"), function () { brkAnswer("skip"); }));
+    c.appendChild(h);
+    c.appendChild(p);
+    c.appendChild(acts);
+    doc.body.appendChild(c);
+    brkCard = c;
+  }
+  // Settings: { eyes, stand, every }; done(snapshot) once it is saved.
+  function setBreaks(patch, done) {
+    brkCore().then(function (B) {
+      var st = B.set(brkRaw(), patch);
+      st.at = Date.now();
+      brkWrite(st);
+      if (!B.on(st)) brkHide();
+      if (typeof done === "function") done(breaksSnapshot());
+    }, function () { if (typeof done === "function") done(null); });
+  }
+  function breaksSnapshot() {
+    var raw = brkRaw(), B = root.OrosBreaks;
+    var st = B ? B.clean(raw) : { eyes: raw.eyes === true, stand: raw.stand === true, every: [30, 45, 60].indexOf(raw.every) !== -1 ? raw.every : 45 };
+    return { eyes: st.eyes, stand: st.stand, every: st.every, choices: B ? B.STAND.slice() : [30, 45, 60],
+             left: B ? B.left(st) : { eyes: -1, stand: -1 } };
+  }
+
   // Apps past today's limit, for the menu's hourglass (cached 5 s).
   var overAt = 0, overSet = {};
   function over(id) {
@@ -640,7 +804,8 @@
     var used = {}, limitNames = {};
     Object.keys(p.limits).forEach(function (id) { used[id] = Math.floor(usedToday(p, id)); limitNames[id] = name(id); });
     return { on: p.on, today: t, days: days, has: Object.keys(p.days).length > 0, keep: KEEP_DAYS,
-             limits: p.limits, used: used, limitNames: limitNames, choices: LIMITS.slice(), noLimit: NO_LIMIT.slice(), bed: bedSnapshot() };
+             limits: p.limits, used: used, limitNames: limitNames, choices: LIMITS.slice(), noLimit: NO_LIMIT.slice(), bed: bedSnapshot(),
+             breaks: breaksSnapshot() };
   }
 
   // The Screen time bar card (STC-1, smartbar-apps.js): today's total
@@ -691,6 +856,7 @@
     root.addEventListener("focus", poke);
     root.addEventListener("storage", function (e) { if (e.key === KEY) onCache.at = 0; });
     checkBed();     // a night already running greys the screen from the start
+    checkBreaks();
   }
 
   root.orosScreenTime = {
@@ -707,6 +873,8 @@
     overKey: overKey,
     bed: bedSnapshot,
     setBed: setBed,
-    bedSkip: function (on) { bedSkip(!!on); }
+    bedSkip: function (on) { bedSkip(!!on); },
+    breaks: breaksSnapshot,
+    setBreaks: setBreaks
   };
 })(typeof window !== "undefined" ? window : globalThis);

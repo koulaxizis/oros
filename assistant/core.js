@@ -2325,7 +2325,7 @@
       "from an attached list, form or business cards, each with their own phone, address…), pass changes " +
       "instead: one card, the user can untick rows. Apps and actions: " +
       "todo (complete, reopen, reschedule: date, update: title / date / note / labels / priority, move: list = another list, delete) · " +
-      "calendar (reschedule: date / start / end, update: title / date / start / end / location / label / note, move: label = the calendar it goes to, delete) · " +
+      "calendar (reschedule: date / start / end, update: title / date / start / end / location / label / note / repeat / reminders, move: label = the calendar it goes to, delete) · " +
       "budget (reschedule: date, update: amount / date / category / note, delete) · " +
       "bookmarks (update: title / note / labels = tags, move: folder = another folder, delete) · " +
       "contacts (update: title = name / nickname / org / job_title / phone, email, website = add one, or with " +
@@ -2377,6 +2377,11 @@
         date: { type: "string", description: "New date YYYY-MM-DD (task due date, event day, entry date)." },
         start: { type: "string", description: "calendar, crm follow-up: new start time HH:MM (24h)." },
         end: { type: "string", description: "calendar: new end time HH:MM (24h)." },
+        repeat: { type: "object", description: "calendar: the event's new repeat from its day (replaces the old one; days already taken out of a series stay out): freq daily, weekly, monthly or yearly; every = every N; until (YYYY-MM-DD) or count (times in all); freq none = it no longer repeats.",
+                  properties: { freq: { type: "string", "enum": ["daily", "weekly", "monthly", "yearly", "none"] }, every: { type: "integer", minimum: 1, maximum: 999 },
+                                until: { type: "string" }, count: { type: "integer", minimum: 1, maximum: 9999 } }, required: ["freq"] },
+        reminders: { type: "array", maxItems: 5, items: { type: "integer", "enum": [5, 15, 30, 60, 1440, 4320, 7200, 10080, 20160, 43200] },
+                     description: "calendar: the event's whole new list of reminders, minutes before each (replaces; [] = none; 10080 = 7 days, 20160 = 14 days, 43200 = 30 days)." },
         location: { type: "string", description: "calendar: new location; stock: where the product is kept." },
         label: { type: "string", description: "One label's name: calendar sets THE event's label; todo, kanban, contacts, bookmarks, feeds ADD it to the item's labels. \"none\" takes the label(s) off. Only labels the user has (search results show them); bookmarks tags are free words." },
         labels: { type: "array", items: { type: "string" }, description: "todo, kanban, contacts, bookmarks, feeds, flashcards (tags): the item's whole new list of label names (replaces the old list; [] = none)." },
@@ -2646,7 +2651,12 @@
     ["start", ["calendar", "crm_activity", "crm_followup", "timesheet", "travel_plan", "stickies", "fitness"], { type: "string", description: "HH:MM (24h). calendar: start time, leave out for all day; crm_*: the time, if said; timesheet, fitness: when it started (required); travel_plan: departure or start; stickies: the reminder's time." }],
     ["end", ["calendar", "timesheet", "travel_plan"], { type: "string", description: "End time HH:MM (timesheet: on the same day; else give minutes)." }],
     ["location", ["calendar", "travel_plan", "plants"], { type: "string", description: "calendar, travel_plan: where. plants: the room." }],
-    ["reminder", ["calendar"], { type: "integer", "enum": [5, 15, 30, 60, 1440, 4320, 7200], description: "calendar: remind this many minutes before." }],
+    ["reminder", ["calendar"], { type: "integer", "enum": [5, 15, 30, 60, 1440, 4320, 7200, 10080, 20160, 43200], description: "calendar: remind this many minutes before (10080 = 7 days, 20160 = 14 days, 43200 = 30 days)." }],
+    // GL-CAL-YEARLY (2026-12-15): several reminders and a repeat
+    ["reminders", ["calendar"], { type: "array", maxItems: 5, items: { type: "integer", "enum": [5, 15, 30, 60, 1440, 4320, 7200, 10080, 20160, 43200] }, description: "calendar: several reminders, minutes before each (at most 5, e.g. [20160, 10080, 1440] = 14 days, 7 days and 1 day before); instead of or with reminder." }],
+    ["repeat", ["calendar"], { type: "object", description: "calendar: the event repeats from date: freq daily, weekly, monthly or yearly (a birthday or a name day: yearly); every = every N (default 1); end with until (YYYY-MM-DD, the last day it may fall on) or count (how many times in all); neither = for ever.",
+               properties: { freq: { type: "string", "enum": ["daily", "weekly", "monthly", "yearly"] }, every: { type: "integer", minimum: 1, maximum: 999 },
+                             until: { type: "string" }, count: { type: "integer", minimum: 1, maximum: 9999 } }, required: ["freq"] }],
     ["list", ["todo"], { type: "string", description: "todo: the list's name (default the open list; a new list is made when none has the name)." }],
     ["priority", ["todo"], { type: "integer", "enum": [1, 2, 3, 4], description: "todo: 1 = P1, most urgent." }],
     ["subtasks", ["todo", "kanban"], { type: "array", items: { type: "string" }, description: "todo, kanban: steps of the task or card." }],
