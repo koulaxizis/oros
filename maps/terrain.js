@@ -316,13 +316,16 @@
       });
   }
   // offline.js: an updated map keeps its terrain; a deleted one takes it along
+  var prevMoved = H.packMoved, prevRemoved = H.packRemoved;   // discover.js keeps place details the same way
   H.packMoved = function (from, to) {
+    if (prevMoved) prevMoved(from, to);
     var k = keptFor(from);
     if (!k) return;
     k.meta.owner = to;
     saveMeta(k).catch(function () {});
   };
   H.packRemoved = function (id) {
+    if (prevRemoved) prevRemoved(id);
     var k = keptFor(id);
     if (k) removeKept(k);
   };

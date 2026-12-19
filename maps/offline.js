@@ -75,6 +75,8 @@
       "off.full": "Download stopped: the device storage is full.",
       "off.storage": "Packs use {u}. Free on this device: about {f}.", "off.storage.u": "Packs use {u}.",
       "off.persist.no": "The browser may remove offline maps if the device runs out of space.",
+      "off.autoup": "Update maps by themselves when there is newer data (not on mobile data)", "off.newer": "Newer map data: {d}",
+      "off.autostart": "Updating offline maps with newer data",
       "off.layer": "Offline map (downloaded)", "off.auto": "You're offline: showing your downloaded map",
       "off.back": "Back online: showing the online map again",
       "off.src": "Map source (advanced)", "off.src.hint": "Leave empty for the newest Protomaps build of OpenStreetMap. Or the address of your own PMTiles file (vector tiles, Protomaps layout).",
@@ -118,6 +120,8 @@
       "off.full": "Η λήψη σταμάτησε: ο χώρος της συσκευής γέμισε.",
       "off.storage": "Τα πακέτα πιάνουν {u}. Ελεύθερα στη συσκευή: περίπου {f}.", "off.storage.u": "Τα πακέτα πιάνουν {u}.",
       "off.persist.no": "Ο περιηγητής μπορεί να σβήσει τους χάρτες εκτός σύνδεσης αν γεμίσει ο χώρος της συσκευής.",
+      "off.autoup": "Ενημέρωση των χαρτών μόνοι τους όταν υπάρχουν νεότερα δεδομένα (όχι με δεδομένα κινητής)", "off.newer": "Νεότερα δεδομένα χάρτη: {d}",
+      "off.autostart": "Ενημερώνονται οι χάρτες εκτός σύνδεσης με νεότερα δεδομένα",
       "off.layer": "Χάρτης εκτός σύνδεσης (λήψη)", "off.auto": "Είσαι εκτός σύνδεσης: εμφανίζεται ο χάρτης που κατέβασες",
       "off.back": "Ξανά σε σύνδεση: εμφανίζεται πάλι ο online χάρτης",
       "off.src": "Πηγή χάρτη (για προχωρημένους)", "off.src.hint": "Άφησέ το κενό για την πιο πρόσφατη έκδοση Protomaps του OpenStreetMap. Ή γράψε τη διεύθυνση δικού σου αρχείου PMTiles (διανυσματικά πλακίδια, διάταξη Protomaps).",
@@ -889,7 +893,29 @@
     autoPrev = "";
     packs.forEach(function (p) { p.netPaused = false; });
     setTimeout(nextQueued, 1500);
+    setTimeout(autoUpdate, 5000);
   });
+
+  // ---------- updates by themselves (maps transit wave T8) ----------
+  // With the setting on, at most once a day, on a connection that is not
+  // mobile data: every ready pack whose data is 30+ days older than the
+  // newest build is downloaded again (one at a time, the old one stays
+  // until the new one is ready). Packs from an own source are left alone.
+  var newest = "";
+  function staleOf(m) { return OC.staleBuild(m.build, newest, 30) && !packs.some(function (x) { return x.meta.replaces === m.id; }); }
+  function autoUpdate() {
+    var pr = readPrefs();
+    if (!pr.auto || !online() || job || pr.src || !OC.quietNet(navigator.connection)) return;
+    if (pr.autoAt && Date.now() - pr.autoAt < 86400000) return;
+    sourceUrl().then(function (s) {
+      newest = s.build || "";
+      var p2 = readPrefs(); p2.autoAt = Date.now(); writePrefs(p2);
+      var stale = packs.filter(function (p) { return p.meta.state === "ready" && staleOf(p.meta); });
+      if (!stale.length) return;
+      toast(t("autostart"));
+      stale.forEach(function (p) { updatePack(p); });
+    }, function () {});
+  }
 
   // ---------- the sheet ----------
   var sheet = null, isOpen = false, listBox = null, storeBox = null, newBox = null, rows = {};
@@ -983,6 +1009,18 @@
     body.appendChild(listBox);
     storeBox = el("p", "osm-small off-store", "");
     body.appendChild(storeBox);
+    var autoLab = el("label", "off-autoup");
+    var autoCb = el("input", "");
+    autoCb.type = "checkbox"; autoCb.checked = !!readPrefs().auto;
+    autoCb.addEventListener("change", function () {
+      var p = readPrefs(); if (autoCb.checked) p.auto = 1; else delete p.auto;
+      delete p.autoAt; writePrefs(p);
+      if (autoCb.checked) autoUpdate();
+    });
+    autoLab.appendChild(autoCb);
+    autoLab.appendChild(el("span", "", t("autoup")));
+    body.appendChild(autoLab);
+    if (online() && !readPrefs().src) sourceUrl().then(function (s) { if (s.build && s.build !== newest) { newest = s.build; renderList(); } }, function () {});
     body.appendChild(el("h4", "off-h", t("new")));
     newBox = el("div", "off-new");
     body.appendChild(newBox);
@@ -1021,6 +1059,7 @@
       row.appendChild(top);
       row.appendChild(el("div", "osm-row-s", t("meta", { size: size(m.bytes), z: m.maxz, date: fmtDate(m.created) }) +
         (m.build ? " · " + t("data", { d: fmtBuild(m.build) }) : "")));
+      if (m.state === "ready" && staleOf(m)) row.appendChild(el("div", "osm-row-s off-newer", t("newer", { d: fmtBuild(newest) })));
       var bar = el("div", "off-bar"), fill = el("span", "");
       bar.appendChild(fill);
       row.appendChild(bar);
@@ -1265,7 +1304,7 @@
       if (resume && online()) {
         startJob(resume, true);
         toast(t("resumed", { n: resume.meta.name }));
-      }
+      } else setTimeout(autoUpdate, 8000);
     });
   }
 
@@ -1274,7 +1313,8 @@
     open: openSheet, close: closeSheet, packs: function () { return packs; }, job: function () { return job; },
     reload: function () { return loadPacks().then(function () { afterChange(); return packs; }); },
     check: checkSize, download: download, pause: pauseJob, draft: function () { return draft; },
-    search: function (q) { return H.offlineSearch(q, null, 8); }, layer: layer
+    search: function (q) { return H.offlineSearch(q, null, 8); }, layer: layer,
+    autoUpdate: function () { return autoUpdate(); }, newest: function () { return newest; }
   };
   boot();
 })();

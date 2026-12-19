@@ -280,3 +280,17 @@ test("wiring: scripts load in order, host hooks, help and Bible", () => {
   assert.ok(/MAPS OFFLINE PACKS|offline-core\.js/.test(read("OROS_BIBLE.md")));
   assert.ok(/maps-packs/.test(read("shell.js")), "the factory reset removes the packs");
 });
+
+// Maps transit wave T8: pack updates by themselves, only when stale and not on mobile data
+test("pack updates: stale builds and quiet connections", () => {
+  assert.equal(OC.staleBuild("20261101", "20261201"), true);
+  assert.equal(OC.staleBuild("20261110", "20261201"), false);
+  assert.equal(OC.staleBuild("20261110", "20261201", 7), true);
+  assert.equal(OC.staleBuild("", "20261201"), false, "own source: never");
+  assert.equal(OC.staleBuild("2026-11-01", "20261201"), false);
+  assert.equal(OC.quietNet(undefined), true);
+  assert.equal(OC.quietNet({ type: "wifi" }), true);
+  assert.equal(OC.quietNet({ type: "cellular" }), false);
+  assert.equal(OC.quietNet({ saveData: true, type: "wifi" }), false);
+  assert.equal(OC.quietNet({ effectiveType: "slow-2g" }), false);
+});

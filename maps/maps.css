@@ -2040,6 +2040,10 @@ body.trn-itin .route-alt { opacity: 0.25; }
 .off-bar > span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.3s; }
 .off-acts .osm-mini { flex: 1 1 auto; }
 .off-store { margin: 0; }
+.off-autoup { display: flex; align-items: center; gap: 8px; font-size: 13px; min-height: 44px; cursor: pointer; margin: 4px 0; }
+.off-autoup input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--accent); }
+.off-newer { color: var(--accent); font-weight: 600; }
+.dsc-facts { margin-top: 2px; }
 .off-new { display: flex; flex-direction: column; gap: 8px; }
 .off-new .osm-small, .off-new .osm-lab { margin: 0; }
 .off-new .osm-warn { margin: 0; }

@@ -26,7 +26,7 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.0.0";
+  var VER = "1.1.0";
   var MAX_TILES = 600000;          // tiles per pack (all zooms)
   var MAX_ZOOM = 15;               // Protomaps builds stop at 15
   var CHUNK_GAP = 32768;           // bytes of gap two tiles may have and share a request
@@ -637,8 +637,27 @@
   // A header signature: a newer file behind the same address changes it.
   function headerSig(h) { return [h.rootOff, h.rootLen, h.leafOff, h.leafLen, h.dataOff, h.dataLen].join(","); }
 
+  // Maps transit wave T8: is a pack's data (YYYYMMDD build) at least
+  // `days` older than the newest build? A pack without a build (own
+  // source) never is.
+  function staleBuild(have, newest, days) {
+    if (!/^\d{8}$/.test(have || "") || !/^\d{8}$/.test(newest || "")) return false;
+    function ms(d) { return Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)); }
+    return ms(newest) - ms(have) >= (days == null ? 30 : days) * 86400000;
+  }
+  // May updates run by themselves on this connection (the browser's
+  // NetworkInformation, when it has one)? Never on mobile data, with
+  // Data Saver or on a 2G-slow link.
+  function quietNet(c) {
+    if (!c) return true;
+    if (c.saveData) return false;
+    if (c.type === "cellular" || c.type === "wimax" || c.type === "bluetooth") return false;
+    if (/2g/.test(c.effectiveType || "")) return false;
+    return true;
+  }
+
   var api = {
-    VER: VER, MAX_TILES: MAX_TILES, MAX_ZOOM: MAX_ZOOM, CHUNK_GAP: CHUNK_GAP, CHUNK_MAX: CHUNK_MAX, TZ: TZ,
+    VER: VER, staleBuild: staleBuild, quietNet: quietNet, MAX_TILES: MAX_TILES, MAX_ZOOM: MAX_ZOOM, CHUNK_GAP: CHUNK_GAP, CHUNK_MAX: CHUNK_MAX, TZ: TZ,
     COMPRESSION: COMPRESSION,
     readVarint: readVarint, tileId: tileId, zoomOf: zoomOf, tileXY: tileXY,
     lonToX: lonToX, latToY: latToY, xToLon: xToLon, yToLat: yToLat,
