@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.45.01
+- **Claude's notes in shared files no longer bring back old text.** Before Claude adds to or edits a file through the Gate, orOS first reads orOS Drive. If it cannot in a few seconds (it was just opened or updated), nothing is written and Claude tries again a minute later, so an old copy on this device never goes up over newer text from your other devices.
+
 ## Version 10.45.00
 - **Claude sees which page each paragraph lands on.** When Claude reads a Layout document that was last laid out on this device, each paragraph says the page it starts on, and pictures set inside the text count on the page where they actually land.
 - **A document's name is enough.** When Claude names a document, the change goes to that document, never to the one open in Layout.
