@@ -178,6 +178,12 @@ Help OpenStreetMap by answering small questions about what's around you. You don
 
 `Settings` in the panel turns kinds of questions on or off. The counter shows your answers in total, today and the days in a row.
 
+There are 90 kinds of questions. Since the public transport update they also ask about stops (lights, bin, wheelchair access, the lines on the sign, a departures board), station entrances and lifts, kerbs, islands, sound and buttons at crossings, platform roofs, taxi stands, level crossings, entrances (steps, automatic doors), cafés and restaurants (kind of food, tables outside, takeaway, delivery, air conditioning, toilets, booking, dogs), self-checkout, prescriptions, baby changing tables, water (bottle refill, all year), car charging, benches and picnic tables, vending machines, camping fees, signposts, how smooth a path is for wheels, car parks (spaces, disabled spaces, lights), kinds of bike parking and sports pitches.
+
+`What do you care about?` in `Settings` picks a profile: `Walking`, `Cycling`, `Public transport`, `Hiking` or `Accessibility` turns on only its questions, `Everything` all of them; you can still change each one below. The choice syncs like the other settings.
+
+With timetables on this device (Public transport › timetables), a 🚏? pin marks a bus stop that the timetable has but OpenStreetMap doesn't within 60 m. Tap it and `Leave a note` if there is a stop there. And in Go mode, while you wait 3 minutes or more at the stop, `Quests at this stop while you wait` opens the quests around it; Go keeps running, with its alerts, and the public transport button (now outlined) brings it back.
+
 `Achievements` shows a level for each group of quests (shops and cafés, streets and paths, stops and crossings, parking, buildings and addresses, street furniture). Levels go up at 1, 10, 30, 100, 300 and 1000 uploaded answers, and each level unlocks a page to read more about that topic.
 
 Team mapping: to map an area with friends without answering the same things twice, open `Settings`, everyone picks the same `People in the team` and a different letter. Each of you then sees only your share of the quests. No account or server is needed; pick `Just me` to see all of them again.

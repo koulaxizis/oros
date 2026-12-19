@@ -102,6 +102,7 @@
       "trn.go.walk": "Walk to {s}", "trn.go.walk.end": "Walk to {s}",
       "trn.go.wait": "Wait for {l} → {h}", "trn.go.dep": "leaves in {m} min ({t})", "trn.go.dep.now": "leaves now ({t})",
       "trn.go.board": "It is coming: get ready to board.",
+      "trn.go.quests": "Quests at this stop while you wait",
       "trn.go.ride": "{l} → {h}", "trn.go.left1": "1 stop to go", "trn.go.leftN": "{n} stops to go",
       "trn.go.offat": "get off at {s} ({t})",
       "trn.go.near": "Next stop is yours: {s}", "trn.go.off": "Get off now: {s}",
@@ -235,6 +236,7 @@
       "trn.go.walk": "Περπάτα προς {s}", "trn.go.walk.end": "Περπάτα προς {s}",
       "trn.go.wait": "Περίμενε το {l} → {h}", "trn.go.dep": "φεύγει σε {m} λεπ. ({t})", "trn.go.dep.now": "φεύγει τώρα ({t})",
       "trn.go.board": "Έρχεται: ετοιμάσου να ανέβεις.",
+      "trn.go.quests": "Ερωτήσεις της στάσης όσο περιμένεις",
       "trn.go.ride": "{l} → {h}", "trn.go.left1": "1 στάση ακόμα", "trn.go.leftN": "{n} στάσεις ακόμα",
       "trn.go.offat": "κατέβα στη στάση {s} ({t})",
       "trn.go.near": "Η επόμενη στάση είναι η δική σου: {s}", "trn.go.off": "Κατέβα τώρα: {s}",
@@ -1602,6 +1604,7 @@
     goSt = null;
     goLayer.clearLayers(); goDot = null;
     map.removeLayer(goLayer);
+    if (modeBtn) modeBtn.classList.remove("going");
     if (!keepView) go({ v: "plan" });
   }
   function goVis() { if (goSt && document.visibilityState === "visible") { goLock(true); goTick(true); } }
@@ -1732,6 +1735,15 @@
       }
       if (cw) line("trn-go-catch " + cw, t("go.catch." + cw, { l: l.line || X.emojiOf(l.mode), t: X.hhmm(lw != null ? lw : l.t0) }));
       if (g.alert === "board" || (lw != null && lw - now <= 120000)) line("trn-go-alert", t("go.board"));
+      // T9: quests at the stop while you wait (Go keeps running behind them)
+      var waitMs = (lw != null ? lw : l.t0) - now;
+      if (waitMs >= 180000 && (g.m == null || g.m <= 80) && window.__orosMapsQuests && window.__orosMapsQuests.setMode) {
+        var qb = button("🧩 " + t("go.quests"), "osm-mini trn-go-quests", function () {
+          map.setView([l.from.lat, l.from.lon], 18);
+          window.__orosMapsQuests.setMode(true);
+        });
+        card.appendChild(qb);
+      }
     } else {
       line("trn-go-big", X.emojiOf(l.mode) + " " + t("go.ride", { l: l.line || "", h: l.headsign || l.to.name }));
       line("trn-go-sub", (g.left === 1 ? t("go.left1") : t("go.leftN", { n: g.left })) + " · " + t("go.offat", { s: l.to.name, t: X.hhmm(l.t1) }));
@@ -1997,15 +2009,17 @@
 
   // ---------- mode ----------
   window.addEventListener("oros-maps-mode", function (e) {
-    if (modeOn && e.detail !== "transit") setMode(false);
+    if (modeOn && e.detail !== "transit") setMode(false, true);
   });
-  function setMode(on) {
+  // keepGo (T9): another sheet opened (quests while you wait): Go keeps
+  // running with its alerts and its layer, and comes back with the button.
+  function setMode(on, keepGo) {
     if (on && !modeOn) {
       try { window.dispatchEvent(new CustomEvent("oros-maps-mode", { detail: "transit" })); } catch (e) {}
     }
     modeOn = !!on;
     document.body.classList.toggle("osm-mode", modeOn);
-    if (modeBtn) { modeBtn.classList.toggle("on", modeOn); modeBtn.setAttribute("aria-pressed", modeOn ? "true" : "false"); }
+    if (modeBtn) { modeBtn.classList.toggle("on", modeOn); modeBtn.classList.toggle("going", !modeOn && !!goSt); modeBtn.setAttribute("aria-pressed", modeOn ? "true" : "false"); }
     if (modeOn) {
       itinLayer.addTo(map); stopsLayer.addTo(map); liveLayer.addTo(map);
       panel.hidden = false;
@@ -2023,14 +2037,15 @@
       paintItin(null);
       map.removeLayer(itinLayer); map.removeLayer(stopsLayer); map.removeLayer(liveLayer);
       stopsLayer.clearLayers(); stopsBox = null; clearLive();
-      liveTimers(false); boardTimerOn(false); leaveTick(false); goStop(true);
+      liveTimers(false); boardTimerOn(false); leaveTick(false);
+      if (!keepGo) goStop(true);
       busLayer.clearLayers(); map.removeLayer(busLayer);
       shareLayer.clearLayers(); map.removeLayer(shareLayer);
       isoLayer.clearLayers(); map.removeLayer(isoLayer); iso.on = false;
       placesEdit = false;
       planSeq++; boardSeq++;
       plan.busy = false; board.busy = false;
-      view = { v: "plan" };
+      if (!(keepGo && goSt)) view = { v: "plan" };
       panel.hidden = true;
       document.body.classList.toggle("osm-mode", document.querySelectorAll(".osm-sheet:not([hidden])").length > 0);
     }
@@ -2099,6 +2114,17 @@
   window.__orosMapsTransit = {
     open: openWith, close: function () { setMode(false); }, setMode: setMode,
     board: openBoard, boardNear: boardNear, search: search,
+    // T9 (quests): bus stops of the timetables on this device around a point
+    packStops: function (lat, lon, radius) {
+      return pkLoad().then(function () {
+        var out = [];
+        pkOpenList().forEach(function (P) {
+          if (!/-bus$/.test(P.id || "")) return;
+          PK.nearStops(P, lat, lon, 400, Math.min(1500, radius || 500)).forEach(function (st) { out.push({ id: st.id, name: st.name, lat: st.lat, lon: st.lon, pack: P.id }); });
+        });
+        return out;
+      }, function () { return []; });
+    },
     state: function () {
       var gs = goStep();
       return { on: modeOn, view: view.v, from: from, to: to, its: plan.its.length, err: plan.err,

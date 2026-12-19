@@ -85,7 +85,7 @@ test("Overpass asks for the H7 quests only when they are on", () => {
   assert.match(all, /"highway"="path"\]\[!"sac_scale"\]/);
   assert.match(all, /"natural"="spring"/);
   assert.match(all, /"amenity"="shelter"\]\[!"shelter_type"\]/);
-  const off = Q.overpassQuery(39, 21, 40, 22, H7);
+  const off = Q.overpassQuery(39, 21, 40, 22, H7.concat(["water_seasonal"]));   // T9 also asks springs
   assert.ok(!/sac_scale|natural"="spring|shelter_type/.test(off), off);
 });
 

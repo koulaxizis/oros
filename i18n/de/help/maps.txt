@@ -178,6 +178,12 @@ Hilf OpenStreetMap, indem du kleine Fragen zu deiner Umgebung beantwortest. Du m
 
 `Einstellungen` im Bereich schaltet Arten von Fragen ein oder aus. Der Zähler zeigt deine Antworten insgesamt, heute und die Tage in Folge.
 
+Es gibt 90 Arten von Fragen. Seit dem Update für den öffentlichen Verkehr fragen sie auch nach Haltestellen (Licht, Mülleimer, Rollstuhlzugang, die Linien auf dem Schild, eine Abfahrtsanzeige), Bahnhofseingängen und Aufzügen, Bordsteinen, Mittelinseln, Ton und Taster an Ampeln, Bahnsteigdächern, Taxiständen, Bahnübergängen, Eingängen (Stufen, automatische Türen), Cafés und Restaurants (Art des Essens, Tische draußen, zum Mitnehmen, Lieferung, Klimaanlage, Toiletten, Reservierung, Hunde), Selbstbedienungskassen, Rezepten, Wickeltischen, Wasser (Flasche auffüllen, das ganze Jahr), Ladesäulen, Bänken und Picknicktischen, Automaten, Campinggebühren, Wegweisern, wie glatt ein Weg für Räder ist, Parkplätzen (Plätze, Behindertenplätze, Licht), Arten von Radabstellanlagen und Sportplätzen.
+
+`Was ist dir wichtig?` in den `Einstellungen` wählt ein Profil: `Zu Fuß`, `Rad`, `Öffentlicher Verkehr`, `Wandern` oder `Barrierefreiheit` schaltet nur seine Fragen ein, `Alles` alle; unten kannst du jede noch einzeln ändern. Die Wahl wird wie die anderen Einstellungen synchronisiert.
+
+Mit Fahrplänen auf diesem Gerät (Öffentlicher Verkehr › Fahrpläne) markiert eine 🚏?-Nadel eine Bushaltestelle, die der Fahrplan hat, OpenStreetMap aber nicht im Umkreis von 60 m. Tippe darauf und auf `Hinweis hinterlassen`, wenn dort eine Haltestelle ist. Und im Modus „Los“ öffnet `Fragen an dieser Haltestelle, während du wartest` die Fragen ringsum, wenn du 3 Minuten oder länger wartest; „Los“ läuft weiter, mit seinen Hinweisen, und die ÖV-Taste (jetzt umrandet) holt es zurück.
+
 `Erfolge` zeigt eine Stufe für jede Gruppe von Fragen (Geschäfte und Cafés, Straßen und Wege, Haltestellen und Übergänge, Parken, Gebäude und Adressen, Stadtmobiliar). Die Stufen steigen bei 1, 10, 30, 100, 300 und 1000 hochgeladenen Antworten, und jede Stufe schaltet eine Seite frei, um mehr über das Thema zu lesen.
 
 Team-Kartierung: um ein Gebiet mit Freunden zu kartieren, ohne dasselbe doppelt zu beantworten, öffnet ihr `Einstellungen`, und alle wählen dieselben `Personen im Team` und einen anderen Buchstaben. Jede Person sieht dann nur ihren Teil der Fragen. Weder Konto noch Server sind nötig; wähle `Nur ich`, um wieder alle zu sehen.
