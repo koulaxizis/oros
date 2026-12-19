@@ -161,7 +161,11 @@
       var okP = p.prof.every(function (q) { return q && Array.isArray(q.d) && q.d.length === p.s.length && (!q.a || q.a.length === p.s.length); });
       if (!okS || !okP) return;
       var k = pats.length;
-      pats.push({ r: p.r, h: str(p.h), dir: p.dir === 0 || p.dir === 1 ? p.dir : null, s: p.s, prof: p.prof,
+      // no headsign, or one naming where the trip starts (some feeds do):
+      // the last stop says where it goes
+      var h = str(p.h);
+      if (!h || normName2(h) === normName2(stops.name[p.s[0]])) h = str(stops.name[p.s[p.s.length - 1]]);
+      pats.push({ r: p.r, h: h, dir: p.dir === 0 || p.dir === 1 ? p.dir : null, s: p.s, prof: p.prof,
         ts: p.t.s, tv: p.t.v, tp: p.t.p, tid: arr(p.t.id, nt) || [] });
       p.s.forEach(function (sx, pos) { (at[sx] || (at[sx] = [])).push(k, pos); });
     });
@@ -322,7 +326,7 @@
   var API = {
     VER: VER, FORMAT: FORMAT, SITE: SITE, MANIFEST: SITE + "manifest.json",
     normManifest: normManifest, open: open, departures: departures, nearStops: nearStops, linesAt: linesAt,
-    tripStops: tripStops, matchStop: matchStop, stopIndex: stopIndex, covers: covers, isEstimate: isEstimate,
+    tripStops: tripStops, matchStop: matchStop, lineOf: lineOf, stopIndex: stopIndex, covers: covers, isEstimate: isEstimate,
     modeOfType: modeOfType, serviceZero: serviceZero, localYmd: localYmd, tzOffset: tzOffset
   };
   if (typeof module === "object" && module.exports) module.exports = API;

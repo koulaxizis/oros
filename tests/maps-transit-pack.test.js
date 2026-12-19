@@ -154,6 +154,15 @@ test("linesAt and tripStops", () => {
   assert.deepEqual(P.tripStops(pk, 9, 0, 20261218), []);
 });
 
+test("open: a headsign naming the first stop becomes the last stop", () => {
+  const j = samplePack();
+  j.patterns[0].h = "ΣΥΝΤΑΓΜΑ";
+  j.patterns[1].h = "";
+  const pk = P.open(j);
+  assert.equal(pk.pats[0].h, "Κεραμεικός");
+  assert.equal(pk.pats[1].h, "Σύνταγμα");
+});
+
 test("modeOfType: basic and extended route types", () => {
   assert.equal(P.modeOfType(0), "TRAM");
   assert.equal(P.modeOfType(1), "SUBWAY");

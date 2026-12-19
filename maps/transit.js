@@ -86,6 +86,10 @@
       "trn.near.walk": "{m} min",
       "trn.src.sched": "timetable",
       "trn.src.note": "Times marked live come from the operator now; the others come from the timetable.",
+      "trn.it.dev": "From the timetable on this device",
+      "trn.it.est": "Estimate: the official timetable does not cover this day yet",
+      "trn.it.dev.long": "Planned on this device from the official timetable; no live data. Check the boards on the way.",
+      "trn.it.est.long": "An estimate planned on this device: the official timetable does not cover this day yet, so it repeats its last week.",
       "trn.pk.title": "Timetables without internet",
       "trn.pk.intro": "Download a city's timetables once and its stop boards work without a connection. They come from the official open data and are updated every night.",
       "trn.pk.get": "Download ({s})",
@@ -170,6 +174,10 @@
       "trn.near.walk": "{m} λεπ.",
       "trn.src.sched": "πρόγραμμα",
       "trn.src.note": "Οι ώρες με το σήμα «ζωντανά» έρχονται τώρα από τον φορέα· οι άλλες από το πρόγραμμα δρομολογίων.",
+      "trn.it.dev": "Από το πρόγραμμα στη συσκευή",
+      "trn.it.est": "Εκτίμηση: το επίσημο πρόγραμμα δεν καλύπτει ακόμα αυτή τη μέρα",
+      "trn.it.dev.long": "Σχεδιάστηκε σε αυτή τη συσκευή από το επίσημο πρόγραμμα· χωρίς ζωντανά δεδομένα. Κοίτα τους πίνακες στη διαδρομή.",
+      "trn.it.est.long": "Εκτίμηση από αυτή τη συσκευή: το επίσημο πρόγραμμα δεν καλύπτει ακόμα αυτή τη μέρα, οπότε επαναλαμβάνει την τελευταία του εβδομάδα.",
       "trn.pk.title": "Δρομολόγια χωρίς ίντερνετ",
       "trn.pk.intro": "Κατέβασε μία φορά τα δρομολόγια μιας πόλης και οι πίνακες των στάσεων δουλεύουν και χωρίς σύνδεση. Έρχονται από τα επίσημα ανοιχτά δεδομένα και ενημερώνονται κάθε νύχτα.",
       "trn.pk.get": "Λήψη ({s})",
@@ -427,9 +435,65 @@
       cb({ me: true, lat: pos[0], lon: pos[1], name: t("me") });
     });
   }
+  // ---------- trips planned on this device (transit wave T3) ----------
+  // RAPTOR over the packs on this device (transit-raptor.js): offline it
+  // is the only answer; online its trips join Transitous's when they add
+  // something (Athens, while Transitous has no timetable there).
+  var RT = window.OrosTransitRaptor, rnet = null, rnetKey = "", RT_OPTS = null;
+  function rtOpts() {
+    if (RT_OPTS || !PK || !RT) return RT_OPTS;
+    RT_OPTS = {
+      zero: PK.serviceZero, localYmd: PK.localYmd,
+      lineOf: function (P, r) {
+        var l = PK.lineOf(P, r);
+        l.g = X.groupOf(l.mode);
+        if (l.color) l.textColor = X.textOn(l.color, l.textColor);
+        return l;
+      },
+      estOf: function (P, idx) { return !!((P.est[idx >> 3] >> (idx & 7)) & 1); }
+    };
+    return RT_OPTS;
+  }
+  function localNet() {
+    var list = pkOpenList();
+    if (!RT || !list.length) return null;
+    var key = list.map(function (P) { return P.id + ":" + (P.meta && P.meta.sha256 || ""); }).sort().join(",");
+    if (key !== rnetKey) { rnet = RT.network(list); rnetKey = key; }
+    return rnet;
+  }
+  function pkStopId(pl) {
+    if (!pl || !pl.pk) return "";
+    var P = pk.open[pl.pk.id];
+    if (!P) return "";
+    var id = P.stops.id[pl.pk.i];
+    return P.id === "athens-bus" ? "gr-Athens-Bus_" + id : "pk:" + P.id + ":" + id;
+  }
+  function localPlan(f, tt, atMs) {
+    if (!rtOpts() || !pkSupported()) return Promise.resolve([]);
+    return pkLoad().then(function () {
+      var N = localNet();
+      if (!N) return [];
+      var its = RT.plan(N, f, tt, atMs, rtOpts());
+      its.forEach(function (it) {
+        it.legs.forEach(function (l) { if (l.transit) { l.from.stopId = pkStopId(l.from); l.to.stopId = pkStopId(l.to); } });
+      });
+      return its;
+    }).catch(function () { return []; });
+  }
+  // Transitous first; a device trip only when it is not the same ride.
+  function mergeIts(remote, local) {
+    function sig(it) { return it.legs.filter(function (l) { return l.transit; }).map(function (l) { return l.line; }).join(">"); }
+    var hasDirect = remote.some(function (it) { return it.direct; });
+    var add = local.filter(function (it) {
+      if (it.direct) return !hasDirect && !remote.length;
+      return !remote.some(function (r) { return sig(r) === sig(it) && Math.abs(r.t0 - it.t0) < 180000; });
+    });
+    var all = remote.concat(add);
+    all.sort(function (a, b) { return (a.direct ? 1 : 0) - (b.direct ? 1 : 0) || a.t1 - b.t1 || a.t0 - b.t0; });
+    return all;
+  }
   function search(cursor) {
     if (!from || !to) { plan.err = t("need"); render(); return; }
-    if (!online()) { plan.err = t("offline"); render(); return; }
     var my = ++planSeq;
     plan.busy = true; plan.err = ""; plan.asked = true;
     if (!cursor) { plan.its = []; paintItin(null); }
@@ -441,21 +505,37 @@
         if (my !== planSeq) return;
         if (!tt) { plan.busy = false; plan.err = t("noloc"); render(); return; }
         var time = when === "now" ? null : whenAt;
-        api(function (v) {
+        // the device plans "leave at" only; first page only
+        var local = cursor || when === "arrive" ? Promise.resolve([]) : localPlan(f, tt, time || Date.now());
+        if (!online()) {
+          local.then(function (its) {
+            if (my !== planSeq) return;
+            plan.busy = false;
+            plan.at = { from: f, to: tt };
+            plan.its = its; plan.prev = ""; plan.next = "";
+            plan.err = its.length ? "" : t("offline");
+            render();
+          });
+          return;
+        }
+        var remote = api(function (v) {
           return X.planUrl(BASE, v, { from: f, to: tt, time: time, arriveBy: when === "arrive", cursor: cursor || "", lang: LANG });
-        }).then(function (j) {
+        });
+        Promise.all([remote.then(function (j) { return { ok: true, p: X.normPlan(j) }; }, function (e) { return { ok: false, e: e }; }), local]).then(function (r) {
           if (my !== planSeq) return;
-          var p = X.normPlan(j);
+          var res = r[0], mine = r[1];
           plan.busy = false;
           plan.at = { from: f, to: tt };         // resolved points (share link)
-          plan.its = p.its;
+          if (!res.ok) {
+            plan.its = mine; plan.prev = ""; plan.next = "";
+            plan.err = mine.length ? "" : errText(res.e);
+            render();
+            return;
+          }
+          var p = res.p;
+          plan.its = cursor ? p.its : mergeIts(p.its, mine);
           plan.prev = p.prev; plan.next = p.next;
-          if (!p.its.length) { plan.err = t("none"); staleCheck(my, f, tt); }
-          render();
-        }, function (e) {
-          if (my !== planSeq) return;
-          plan.busy = false;
-          plan.err = errText(e);
+          if (!plan.its.length) { plan.err = t("none"); staleCheck(my, f, tt); }
           render();
         });
       });
@@ -988,6 +1068,7 @@
         }
         if (it.cancelled) meta.push(t("cancelled"));
         li.appendChild(el("div", "osm-row-s", meta.join(" · ")));
+        if (it.src === "device") li.appendChild(el("div", "osm-small trn-it-dev" + (it.est ? " est" : ""), t(it.est ? "it.est" : "it.dev")));
         function openIt() { go({ v: "itin", i: i }); paintItin(it, true); }
         li.addEventListener("click", openIt);
         li.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openIt(); } });
@@ -1027,6 +1108,7 @@
     var body = el("div", "osm-body trn-body");
     body.appendChild(el("p", "osm-small", (it.direct ? t("walk.only") : transfersText(it.transfers)) +
       (it.walk ? " · " + t("walkm", { m: fmtM(it.walk) }) : "")));
+    if (it.src === "device") body.appendChild(el("p", "osm-small trn-it-dev" + (it.est ? " est" : ""), t(it.est ? "it.est.long" : "it.dev.long")));
     var ol = el("ol", "trn-legs");
     it.legs.forEach(function (l) {
       var li = el("li", "trn-leg-row" + (l.transit ? " transit" : " walk") + (l.cancelled ? " cancelled" : ""));
@@ -1046,7 +1128,7 @@
         if (l.headsign) hd.appendChild(el("span", "trn-leg-hs", t("towards", { h: l.headsign })));
         main.appendChild(hd);
         var st = button(l.from.name + (l.from.track ? " · " + t("track", { t: l.from.track }) : ""), "trn-stopbtn", function () {
-          if (l.from.stopId) openBoard(l.from.stopId, l.from.name);
+          if (l.from.stopId) openBoard(l.from.stopId, l.from.name, l.from.pk ? l.from : null);
         });
         st.disabled = !l.from.stopId;
         main.appendChild(st);

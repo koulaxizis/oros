@@ -1775,6 +1775,8 @@ body.trn-itin .route-alt { opacity: 0.25; }
 .trn-pk-i b { overflow-wrap: anywhere; }
 .trn-pk-est { color: #b7791f; }
 .trn-pk-err { color: var(--danger); }
+.trn-it-dev { margin-top: 2px; color: var(--text-dim); }
+.trn-it-dev.est { color: #b7791f; }
 .trn-board { gap: 0; }
 .trn-oasa { margin: 4px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
 .trn-oasa-h { margin: 6px 0 2px; font-size: 13px; font-weight: 800; }
