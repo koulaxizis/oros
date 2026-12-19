@@ -117,7 +117,7 @@
   var MIN_RATE     = 0.25, MAX_RATE = 4;
   var FX_ID_RE     = /^[a-z0-9_]{1,40}$/;
   var BR_ID_RE     = /^(vst3|clap):[\x21-\x7e]{1,200}$/;   // a plugin on orOS Bridge (bridge.js)
-  var MAX_FX_STATE = 4096;         // numbers a plugin's own state may hold (fx item .st)
+  var MAX_FX_STATE = 8192;         // numbers a plugin's own state may hold (fx item .st; P2 part 2: Room Tone 4104, Sampler 4099)
   var FXU_RE       = /^f[a-z0-9]{6,20}$/;
   var BRIDGE_FX    = "bridge";         // D8: the chain slot of an orOS Bridge plugin (fx item .br)
   var BR_PLUGIN_RE = /^(vst3|clap):[\x21-\x7e]{1,200}$/;
@@ -218,7 +218,7 @@
   }
   function keySet(list) { var o = {}; list.forEach(function (k) { o[k] = 1; }); return o; }
   var KNOWN = {
-    projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind", "tm", "rg", "fn", "key", "ref", "rpp", "lt"]),
+    projects: keySet(["id", "m", "name", "bpm", "sig", "vol", "loop", "fx", "bk", "kind", "tm", "rg", "fn", "key", "ref", "rpp", "lt", "tu"]),
     books: keySet(["id", "m", "name", "ch", "open", "close", "spec", "pub", "meta", "rt", "sample"]),
     tracks: keySet(["id", "m", "p", "name", "color", "vol", "pan", "mute", "solo", "ord", "fx", "inst", "smp", "auto", "br", "lv",
                     "bus", "par", "snd", "ph", "w", "rgb", "fn", "fz"]),
@@ -261,7 +261,9 @@
       if (hasF) o.f = f;
       // st: what the plugin saves beyond its sliders (@serialize: an instrument's own pattern)
       if (Array.isArray(x.st) && x.st.length && x.st.length <= MAX_FX_STATE && x.st.every(isNum)) {
-        o.st = x.st.map(function (v) { return round(clamp(v, -1e9, 1e9), 6); });
+        // 9 significant digits (P2 part 2): a learnt noise profile holds tiny
+        // values that 6 decimals would zero; float32 (REAPER) needs 9
+        o.st = x.st.map(function (v) { var r = +clamp(v, -1e9, 1e9).toPrecision(9); return r === 0 ? 0 : r; });
       }
       if (typeof x.sc === "string" && TRACK_RE.test(x.sc)) o.sc = x.sc;
       // STUDIO-DAW E3: pl = 1 runs beside the slot before it (same input, outputs
@@ -718,6 +720,8 @@
     if (rl) o.rpp = rl;
     var lt = normLt(x.lt);                          // LD-MATCH
     if (lt) o.lt = lt;
+    var tu = normTunings(x.tu);                     // TUN-SONG
+    if (tu) o.tu = tu;
     return keepExtras(o, x, KNOWN.projects);
   }
   // ---------- RPP-RT wave RT1: the REAPER project a song is linked to ----------
@@ -754,6 +758,94 @@
     if (!x || typeof x !== "object" || !isNum(x.i) || !isNum(x.tp)) return null;
     return { i: round(clamp(x.i, LT_I[0], LT_I[1]), 1), tp: round(clamp(x.tp, LT_TP[0], LT_TP[1]), 1) };
   }
+  // ---------- TUN-SONG: the song's own tunings (NULL JSFX 4.5 User 1-8) ----------
+  // tu (optional, on projects): { "1".."8": Scala text } for the Tuning
+  // slider's User 1-8 of NULL's pitched instruments (null-jsfx B39 P7).
+  // REAPER reads them from Data/null_jsfx_tuning/user-0N.txt; Studio hands
+  // the same text to the web runtime under that name (file_string). The
+  // text is kept short: the comment lines (!) go, the lines after the 12th
+  // pitch go (the reader stops there), so the plugin reads the same 12
+  // values. scalaParse mirrors the JSFX reader (tun_num, tun_user) line for
+  // line: a file it would play as Equal is refused here.
+  var TUN_SLOTS = 8, TUN_LINE = 120, TUN_DESC = 200, TUN_MAX = 2048, TUN_IN_MAX = 64 * 1024;
+  function tunNum(ln) {
+    var i = 0, n = ln.length, c = n > 0 ? ln.charCodeAt(0) : 0, sg = 1, x = 0, dot = false, den = 0, d = 0, fi = 0, fk = 0;
+    var at = function (j) { return j < n ? ln.charCodeAt(j) : 0; };
+    while (i < n && (c === 32 || c === 9)) { i++; c = at(i); }
+    if (c === 45) { sg = -1; i++; c = at(i); }
+    while (i < n && c >= 48 && c <= 57) { x = x * 10 + c - 48; d++; i++; c = at(i); }
+    if (c === 46) {
+      dot = true; i++; c = at(i);
+      while (i < n && c >= 48 && c <= 57) { fi = fi * 10 + c - 48; fk++; i++; c = at(i); }
+      x += fi / Math.pow(10, fk);
+    } else if (c === 47 && d > 0) {
+      i++; c = at(i);
+      while (i < n && c >= 48 && c <= 57) { den = den * 10 + c - 48; i++; c = at(i); }
+    }
+    return d > 0 || dot ? { x: x * sg, dot: dot, den: den } : null;
+  }
+  // text → { ok, desc, cents: [12] (key 0..11 off equal, 0 first), text (short) }
+  // or { ok: false, why: "notes" | "bad" | "big" }
+  function scalaParse(text) {
+    if (typeof text !== "string" || text.length > TUN_IN_MAX) return { ok: false, why: "big" };
+    var lines = text.replace(/\r\n?/g, "\n").split("\n");
+    if (lines.length && lines[lines.length - 1] === "" && /\n$/.test(text.replace(/\r\n?/g, "\n"))) lines.pop();
+    var st = 0, cnt = 0, j = 0, ok = true, w = 0, desc = "", keep = [], u = [], k;
+    for (k = 0; k < lines.length && w < 1000 && j < 12; k++) {
+      var ln = lines[k];
+      w++;
+      if (ln.charCodeAt(0) === 33) continue;                       // ! comment
+      if (st === 0) { st = 1; desc = ln; keep.push(ln.slice(0, TUN_DESC)); continue; }
+      var q = tunNum(ln);
+      if (st === 1) { if (q) cnt = q.x; else ok = false; st = 2; keep.push(ln.slice(0, TUN_LINE)); continue; }
+      if (q && (q.dot || (q.x > 0 && q.den >= 0))) {
+        u.push((q.dot ? q.x : 1200 * Math.log(q.x / (q.den > 0 ? q.den : 1)) / Math.log(2)) - 100 * (j + 1));
+      } else ok = false;
+      keep.push(ln.slice(0, TUN_LINE));
+      j++;
+    }
+    if (!ok || cnt !== 12 || j !== 12) return { ok: false, why: ok && st === 2 && cnt !== 12 ? "notes" : "bad" };
+    var out = keep.join("\n") + "\n";
+    if (out.length > TUN_MAX) return { ok: false, why: "big" };
+    var cents = [0];
+    for (k = 0; k < 11; k++) cents.push(Math.round(u[k] * 1e6) / 1e6);
+    return { ok: true, desc: desc.trim().slice(0, 80), cents: cents, text: out };
+  }
+  function normTunings(x) {
+    if (!isPlain(x)) return null;
+    var o = {}, n = 0;
+    for (var s = 1; s <= TUN_SLOTS; s++) {
+      var v = x[String(s)];
+      if (typeof v !== "string") continue;
+      var r = scalaParse(v);
+      if (r.ok) { o[String(s)] = r.text; n++; }
+    }
+    return n ? o : null;
+  }
+  function tuningPath(slot) { return "null_jsfx_tuning/user-0" + (slot | 0) + ".txt"; }
+  // the files a NULL instrument opens (file_open of tuningPath), for the
+  // web runtime: { "null_jsfx_tuning/user-0N.txt": { channels: 0, srate: 0, data: [], text } }
+  function tuningFiles(tu) {
+    var o = null;
+    if (!isPlain(tu)) return null;
+    for (var s = 1; s <= TUN_SLOTS; s++) {
+      var v = tu[String(s)];
+      if (typeof v === "string") (o || (o = {}))[tuningPath(s)] = { channels: 0, srate: 0, data: [], text: v };
+    }
+    return o;
+  }
+  // a NULL instrument's Tuning slider with User slots, or null
+  function tuningSlider(FX) {
+    var l = FX && FX.sliders ? FX.sliders.filter(function (sl) { return sl.name === "Tuning" && sl.enums && sl.enums.indexOf("User 1") >= 0; }) : [];
+    return l[0] || null;
+  }
+  // the User slot (1-8) a Tuning value chooses, or 0
+  function tuningSlot(sl, v) {
+    if (!sl || !sl.enums) return 0;
+    var k = Math.round(v - sl.min), u = sl.enums.indexOf("User 1");
+    return u >= 0 && k >= u && k < u + TUN_SLOTS ? k - u + 1 : 0;
+  }
+
   // One pass of «Match the target»: the NULL Maximizer's Input Gain moves
   // by the miss, clamped to its range (-12..+12 dB) and rounded to 0.1 dB.
   // → { gain, done, end: "" | "hi" (it needs more than +12) | "lo", fail }
@@ -2743,6 +2835,7 @@
     normFz: normFz, freezeSig: freezeSig, freezeBlock: freezeBlock,
     DATA_VER: DATA_VER, MAX_PROJECTS: MAX_PROJECTS, MAX_CHAPTERS: MAX_CHAPTERS, MAX_BOOKS: MAX_BOOKS,
     normBook: normBook, bookParts: bookParts, books: books, songCount: songCount, chapterCount: chapterCount,
+    normTunings: normTunings, scalaParse: scalaParse, tuningFiles: tuningFiles, tuningPath: tuningPath, tuningSlider: tuningSlider, tuningSlot: tuningSlot, TUN_SLOTS: TUN_SLOTS,
     normLt: normLt, matchStep: matchStep, matchCeil: matchCeil, MATCH_PASSES: MATCH_PASSES, MATCH_TOL: MATCH_TOL, LT_I: LT_I, LT_TP: LT_TP,
     normRef: normRef, refGainDb: refGainDb, tonalBalance: tonalBalance, refAt: refAt,
     TPL_KINDS: TPL_KINDS, MAX_TPL: MAX_TPL, MAX_TPL_D: MAX_TPL_D, normTpl: normTpl, tplList: tplList, tplBody: tplBody, tplRow: tplRow,
