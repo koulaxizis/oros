@@ -839,11 +839,23 @@ export const TOOLS = [
   ,
   {
     name: "newsletter_groups",
-    description: "Newsletter's recipient groups (its segments, «Τμήματα»): a group is the active subscribers of one list with some tags (any or all of them) and, if set, one language; an issue picks a group as its audience in Newsletter. Without groups: lists each list with its groups and the tags its subscribers have, each with how many active subscribers it has (counts only, never an address); this works with orOS closed from the copy. With groups: makes the groups that do not exist yet and changes the others, matched by name in the list, at most 20 per call, all or none; a new group takes the tag of its own name (group \"Press\" = subscribers tagged \"Press\") unless tags are given; new_name renames one. Subscribers get their tags in Newsletter (by hand or a CSV import's tags column), never here; deleting a group and purchase rules stay in the app; a group that a scheduled or sending issue uses is not changed. Changes work when the owner lets Claude change Newsletter and has not paused changes; with orOS closed they wait and are applied when orOS opens. The owner is notified and can undo it.",
+    description: "Newsletter's recipient groups (its segments, «Τμήματα»): a group is the active subscribers of one list with some tags (any or all of them) and, if set, one language; an issue picks a group as its audience in Newsletter. Without groups: lists each list with its groups and the tags its subscribers have, each with how many active subscribers it has (counts only, never an address); this works with orOS closed from the copy. With groups: makes the groups that do not exist yet and changes the others, matched by name in the list, at most 20 per call, all or none; a new group takes the tag of its own name (group \"Press\" = subscribers tagged \"Press\") unless tags are given; new_name renames one. new_list makes the list first when Newsletter has no list of that name (a list already there by that name is used as it is): give its sender address, postal address and language; it gets the only sending account when there is one (else the owner picks it in Newsletter), and undo removes it while it has no subscribers or issues. Subscribers get their tags in Newsletter (by hand or a CSV import's tags column), never here; deleting a group and purchase rules stay in the app; a group that a scheduled or sending issue uses is not changed. Changes work when the owner lets Claude change Newsletter and has not paused changes; with orOS closed they wait and are applied when orOS opens. The owner is notified and can undo it.",
     inputSchema: {
       type: "object",
       properties: {
         list: { type: "string", description: "The list's name or id; may be left out when Newsletter has one list." },
+        new_list: { type: "object", description: "Makes the list (named here or by list) when Newsletter has none by that name; groups may then be left out.",
+          properties: {
+            name: { type: "string", maxLength: 120, description: "The list's name (at most 120 characters), when list does not give it." },
+            from: { type: "string", maxLength: 254, description: "The sender's e-mail address (the From of every issue)." },
+            from_name: { type: "string", maxLength: 120, description: "The sender's name shown with it." },
+            reply_to: { type: "string", maxLength: 254, description: "Where replies go, when not to from." },
+            language: { type: "string", enum: ["en", "el"], description: "The list's language (default en)." },
+            address: { type: "string", maxLength: 600, description: "The sender's postal address, at the foot of every issue (the law asks for it)." },
+            why: { type: "string", maxLength: 1000, description: "Why people get it (\"You signed up at …\"), at the foot of every issue." }
+          },
+          required: ["from", "address"],
+          additionalProperties: false },
         groups: { type: "array", minItems: 1, maxItems: 20, items: {
           type: "object",
           properties: {
@@ -857,6 +869,35 @@ export const TOOLS = [
           additionalProperties: false
         } }
       },
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  },
+  {
+    name: "newsletter_subscribers",
+    description: "Adds people to a Newsletter list (e.g. moving a list from MailerLite), through Newsletter's own import rules: someone already on the list is kept as they are; someone who unsubscribed, bounced or was deleted for good is never added again; a person given with status off, bounce or spam is not added: one on the list now is marked left and anyone else is kept out for good (a fingerprint only), so an unsubscribed address can never be resubscribed. basis optin (double opt-in): Newsletter sends each new person an e-mail to confirm and they get issues only after they confirm; consent or customer: they already agreed elsewhere, with consent_note saying where and when. The answer gives counts only, never an address. At most 1000 people per call. Works when the owner lets Claude change Newsletter, has not paused changes and orOS is open (never queued: addresses are not kept waiting). The owner is notified and can undo it.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        list: { type: "string", description: "The list's name or id; may be left out when Newsletter has one list." },
+        people: { type: "array", minItems: 1, maxItems: 1000, items: {
+          type: "object",
+          properties: {
+            email: { type: "string", maxLength: 254, description: "The person's e-mail address." },
+            name: { type: "string", maxLength: 120, description: "Their name, if known." },
+            tags: { type: "array", maxItems: 20, items: { type: "string", maxLength: 40 }, description: "Their tags (groups pick subscribers by tag), e.g. [\"Πελάτες\"]." },
+            language: { type: "string", enum: ["en", "el"], description: "The language they read." },
+            status: { type: "string", enum: ["on", "off", "bounce", "spam"], description: "Their status on the other platform: on (default), off = unsubscribed, bounce, spam; anything but on is never added." }
+          },
+          required: ["email"],
+          additionalProperties: false
+        } },
+        basis: { type: "string", enum: ["optin", "consent", "customer"], description: "optin: they get an e-mail to confirm, double opt-in; consent: they already agreed (e.g. confirmed on another platform); customer: your customers." },
+        consent_note: { type: "string", maxLength: 120, description: "Required with consent or customer: where and when they agreed, e.g. \"MailerLite group Customers, confirmed, export 2026-12-15\"." },
+        source: { type: "string", enum: ["manual", "platform", "shop", "csv", "form"], description: "Where they come from (platform: another newsletter platform)." },
+        tags: { type: "array", maxItems: 20, items: { type: "string", maxLength: 40 }, description: "Tags added to everyone in this call." }
+      },
+      required: ["people", "basis"],
       additionalProperties: false
     },
     annotations: { readOnlyHint: false, destructiveHint: false }
@@ -1233,7 +1274,7 @@ export function mailClosed(name, args) {
 // The device tools whose changes wait in the queue by item refs.
 export const REF_QUEUED = ["change_item", "link_items", "link_contact"];
 // BK-AO: relay change tools that never wait for orOS to open (closedCall refuses them)
-export const LIVE_ONLY = ["budget_refresh", "mail_attachment", "portal_push"];   // KB-PORTAL: the portal list is made and sent on a device
+export const LIVE_ONLY = ["budget_refresh", "mail_attachment", "portal_push", "newsletter_subscribers"];   // NL-SUBS: subscriber addresses never wait at the relay   // KB-PORTAL: the portal list is made and sent on a device
 // MAIL-GATE A1 (Mail thread review of #1442): save_to is checked here too,
 // as studio_stems' out (#1430), not only on the device. → "" | why not
 export function mailSaveTo(args) {
@@ -1551,7 +1592,7 @@ export function pendApp(n, a, byRef) {
   if (/^kanban_/.test(n)) return "kanban";
   if (/^invoices_/.test(n)) return "invoices";
   if (n === "stock_count" || n === "stock_shop_sync") return "stock";   // ST-GATE
-  if (n === "newsletter_groups") return "newsletter";   // NL-GROUPS
+  if (n === "newsletter_groups" || n === "newsletter_subscribers") return "newsletter";   // NL-GROUPS, NL-SUBS
   if (n === "publish_link_kanban") return "publish";   // KB-LINK2
   if (/^files_/.test(n)) return "files";
   if (FOLDER_ASKS.indexOf(n) >= 0) return "files";     // FOLDER-WAIT: a folder question is about the owner's files
@@ -2113,7 +2154,7 @@ export function cleanDevTools(list) {
 // GL-NEW (Chris 2026-11-23): the newest tools, named in the instructions for a
 // conversation whose tool list is older (newest first, at most 8; a test keeps
 // every name a real tool)
-export const NEW_TOOLS = ["transcribe", "publish_link_kanban", "portal_push", "newsletter_groups", "budget_month", "budget_rules", "stock_count", "stock_shop_sync"];   // MT-ASR: transcribe pushed invoices_received (9.x) out of the list of 8; KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi (12-07) before it; NL-GROUPS: invoices_payment before them
+export const NEW_TOOLS = ["newsletter_subscribers", "transcribe", "publish_link_kanban", "portal_push", "newsletter_groups", "budget_month", "budget_rules", "stock_count"];   // NL-SUBS pushed stock_shop_sync out;   // MT-ASR: transcribe pushed invoices_received (9.x) out of the list of 8; KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi (12-07) before it; NL-GROUPS: invoices_payment before them
 export const INSTRUCTIONS = "orOS Gate reads the owner's orOS (a private, encrypted, local-first workspace) through their own open device, " +
   "and changes Budget, Kanban and the other apps where the owner allows it (the owner is notified of each change and can undo it or pause changes). " +
   "Find items with search_data or app_summary first: each item has a ref, which change_item and the other tools take. " +
@@ -2916,7 +2957,7 @@ export function queueFor(q, now, ver, th) {
 // queued for the phone never showed): the cached older orOS a phone runs
 // before it updates did not know claude_folders_request and dropped it.
 // The orOS a queued change needs at least (verNum), 0 = any.
-const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, newsletter_groups: 103600, publish_link_kanban: 103900, portal_push: 103900 };   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
+const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, newsletter_groups: 103600, newsletter_subscribers: 104800, publish_link_kanban: 103900, portal_push: 103900 };   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (9.99.00)
 export const MT_ASR_MV = 104400;               // MT-ASR: the orOS that knows Montage's subtitles / transcribe / srt export (10.44.00)
@@ -2931,7 +2972,11 @@ export function kbRefsIn(v, out) {
 }
 function hasPref(v) { return typeof v === "string" ? KB_PREF.test(v.trim()) : Array.isArray(v) ? v.some(hasPref) : v && typeof v === "object" ? Object.keys(v).some((k) => hasPref(v[k])) : false; }
 const PL_AI_OPS = ["generate", "nobg", "fill", "expand", "upscale", "image", "create"];
+// NL-LIST: newsletter_groups with new_list; an older orOS would ignore it
+// (and answer "no list yet" or a read), so the call waits for one that knows it
+export const NL_LIST_MV = 104800;
 export function minVer(name, args) {
+  if (name === "newsletter_groups" && args && typeof args === "object" && args.new_list !== undefined) return NL_LIST_MV;
   if (Object.prototype.hasOwnProperty.call(TOOL_MV, name)) return TOOL_MV[name];
   if (name === "edit_in_app" && args && typeof args === "object") {
     const app = typeof args.app === "string" ? args.app.toLowerCase() : "";
@@ -4275,7 +4320,7 @@ export class GateBox {
       if (h) return h.ok ? withPend(h, args && typeof args.app === "string" && args.app ? [args.app.toLowerCase()] : null) : h;
     }
     // NL-GROUPS: newsletter_groups without groups only reads: from the copy
-    if (name === "newsletter_groups" && !(args && typeof args === "object" && args.groups !== undefined)) {
+    if (name === "newsletter_groups" && !(args && typeof args === "object" && (args.groups !== undefined || args.new_list !== undefined))) {
       if (!cp.lv || (cp.lv.newsletter !== "read" && cp.lv.newsletter !== "write")) return { ok: false, c: "The owner does not let Claude read Newsletter (as of " + when + ")." };
       const key = name + " " + stableArgs(args), def = cp.ans[name + " {}"];
       if (typeof cp.ans[key] === "string") return withPend({ ok: true, c: "[orOS is closed: this is the copy of " + when + "]\n" + cp.ans[key] }, ["newsletter"]);
