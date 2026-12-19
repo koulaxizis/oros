@@ -6670,6 +6670,28 @@
     for (var i = 0; i < state.apps.length; i++) if (state.apps[i].id === id) return true;
     return false;
   }
+  // SC-3: the Software Center of orOS USB / Portable (oros-usb SC-2).
+  function softCenterHere() {
+    return document.documentElement.getAttribute("data-oros-sys-soft") === "1";
+  }
+  function openSoftCenter() {
+    closeMenu();
+    document.dispatchEvent(new CustomEvent("oros-soft", { detail: "open" }));
+  }
+  // Its "Try orOS's own first" opens an orOS app by id (event
+  // "oros-app-open"); only an app this orOS lists, the normal way.
+  document.documentElement.setAttribute("data-oros-app-open", "1");
+  document.addEventListener("oros-app-open", function (e) {
+    var id = String((e && e.detail) || "");
+    if (!/^[a-z][a-z0-9]{1,31}$/.test(id) || !hasApp(id)) return;
+    openAppById(id);
+  });
+  // The extension says it is there after orOS drew its menu.
+  try {
+    new MutationObserver(function () {
+      if (document.getElementById("app-menu")) renderMenu();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-sys-soft"] });
+  } catch (e) {}
   // HELPER-1 (Settings › Connected services, synced through gate/gate.js):
   // "both" | "assistant" | "claude". With "claude" the Assistant leaves
   // the menu and every way into it opens Claude instead.
@@ -7639,7 +7661,18 @@
         catAll[c] = (catAll[c] || 0) + 1;
         (cats[c] = cats[c] || []).push(app);
       });
+      // SC-3 (Software Center, oros-usb SC-2): orOS USB and Portable put
+      // the programs that are not orOS itself in a window of the System
+      // extension; while it says so (data-oros-sys-soft) the System
+      // category lists it, and its row opens it (event "oros-soft").
+      // Not an app: no star, no Dock, nothing in apps.json.
+      if (softCenterHere()) {
+        (cats.system = cats.system || []).push({ id: "softcenter", _soft: true, name: "Software Center", category: "System", icon: "shop" });
+        if (!catRaw.system) catRaw.system = "System";
+        catAll.system = (catAll.system || 0) + 1;
+      }
       function appLabelOf(app) {
+        if (app._soft) return window.t("menu.softCenter");
         var nameKey = "app." + app.id;
         var tName = window.t(nameKey);
         return (tName === nameKey) ? app.name : tName;   // #4: translated name, fallback to apps.json
@@ -7671,7 +7704,7 @@
             // Search words (apps.json "words" + app.<id>.words): an app is
             // also found by what people call what it does (Lyric Sync =
             // songbook, chords, setlist).
-            var wk = "app." + app.id + ".words", tw = window.t(wk);
+            var wk = app._soft ? "menu.softCenter.words" : "app." + app.id + ".words", tw = window.t(wk);
             return [appLabelOf(app), app.name, app.id, cl, app.words || "", tw === wk ? "" : tw].some(function (f) {
               return menuFold(f).indexOf(q) !== -1;
             });
@@ -7745,7 +7778,7 @@
           var btn = document.createElement("button");
           btn.className = "menu-item" + (mtActive() && appLive(app.id) ? " mt-open" : "");
           btn.setAttribute("data-app", app.id);
-          if (!firstMatch && q) firstMatch = app;
+          if (!firstMatch && q && !app._soft) firstMatch = app;
           var label = app._alias ? app._aliasLabel : appLabelOf(app);
           if (ICONS[app.icon]) {
             btn.innerHTML =
@@ -7762,6 +7795,11 @@
             stO.title = window.t("st.over");
             stO.setAttribute("aria-label", window.t("st.over"));
             btn.appendChild(stO);
+          }
+          if (app._soft) {
+            btn.addEventListener("click", openSoftCenter);
+            catList.appendChild(btn);
+            return;
           }
           btn.addEventListener("click", function () { openApp(app); });
           // Favourites (launcher.js): the star at the end of the row.

@@ -214,6 +214,8 @@ orosPack("de", "shell", {
  "category.security": "Sicherheit",
  "category.sound": "Ton",
  "category.system": "System",
+ "menu.softCenter": "Software-Center",
+ "menu.softCenter.words": "Programme installieren Laden Spiele Treiber steam reaper tor",
  "category.video": "Video",
  "cmd.copied": "Kopiert: {text}",
  "cmd.copiedSecret": "Passwort kopiert. Füge es dort ein, wo du es brauchst.",
