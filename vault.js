@@ -62,6 +62,20 @@
   var CHURN_KEY      = "oros-vault-churn";        // device-local: { since, f: { path: [uploads, bytes] } }
   var CHURN_MAX      = 40;
   var MAX_SYNC_TRIES = 2;                         // conflict retry budget
+  // VD-BIG (2026-12-19, orOS USB live test): after every engine cycle the
+  // vault looks at the manifest, and a computer whose orOS Drive is
+  // uploading moves it every minute. A manifest that lists a computer's
+  // mirror (Chris's Documents: 84k files) costs ~500 MB of memory to
+  // fetch, open and apply; once a minute it pushed the page past
+  // Chromium's 8 GiB limit and the tab died. When the last manifest was
+  // big and this device has nothing to send, the engine's look waits
+  // BIG_GAP_MS after the last full read (a timer catches up then). Every
+  // other reason (boot, visible, online, local edits, manual) reads at
+  // once, so nothing local waits and nothing is lost; only other
+  // devices' changes show up to BIG_GAP_MS later here.
+  var BIG_MANIFEST   = 2 * 1024 * 1024;           // bytes of the encrypted manifest
+  var BIG_GAP_MS     = 5 * 60 * 1000;
+  var BIG_REASONS    = { engine: true };
   // VD-OD: files under DRIVE_ROOT (folders mirrored from computers and
   // phones by the orOS Drive app) stay in the cloud until opened, so a
   // phone's browser does not fill up with a desktop's folders.
@@ -72,6 +86,9 @@
 
   // ---------- Internal state ----------
   var syncInFlight   = false;
+  var lastPullBytes  = 0;                         // VD-BIG: size of the last manifest read
+  var lastPullAt     = 0;
+  var bigTimer       = null;
   var debounceTimer  = null;
   var listeners      = [];                        // status subscribers
 
@@ -771,6 +788,8 @@
       }
       return ST().getObject(MANIFEST_KEY).then(function (buf) {
         if (!buf) return { rev: null, manifest: emptyManifest() };
+        lastPullBytes = buf.byteLength || 0;
+        lastPullAt = Date.now();
         return openManifest(buf).then(function (m) {
           try { localStorage.removeItem(ABSENT_KEY); } catch (e) {}
           return { rev: rev, manifest: m };
@@ -1499,9 +1518,26 @@
   }
 
   // ---------- Full sync (pull → apply → push-if-queued) ----------
+  // VD-BIG: the engine's look at a big manifest waits for its turn.
+  function bigWait(reason) {
+    if (!BIG_REASONS[reason] || lastPullBytes < BIG_MANIFEST || getQueue().length) return 0;
+    var left = lastPullAt + BIG_GAP_MS - Date.now();
+    return left > 0 ? left : 0;
+  }
+  function armBig(ms) {
+    if (bigTimer) return;
+    bigTimer = setTimeout(function () {
+      bigTimer = null;
+      if (!usable()) return;
+      if (syncInFlight) { armBig(5000); return; }
+      sync("late").catch(function () {});
+    }, ms + 1000);
+  }
   function sync(reason) {
     if (syncInFlight) return Promise.reject(new Error("vault busy"));
     if (!usable())    return Promise.resolve({ ok: true, skipped: true });
+    var wait = bigWait(reason);
+    if (wait) { armBig(wait); return Promise.resolve({ ok: true, skipped: true, later: wait }); }
     syncInFlight = true;
     emit("start", reason);
     var release;
@@ -2214,6 +2250,7 @@
     // VD-SETTLE: how big a file waits, and for how long.
     settleBytes: SETTLE_BYTES,
     settleMs: SETTLE_MS,
+    bigGapMs: BIG_GAP_MS,
     settleMaxMs: SETTLE_MAX_MS
   };
 
