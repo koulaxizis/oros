@@ -1777,6 +1777,22 @@ body.trn-itin .route-alt { opacity: 0.25; }
 .trn-pk-err { color: var(--danger); }
 .trn-it-dev { margin-top: 2px; color: var(--text-dim); }
 .trn-it-dev.est { color: #b7791f; }
+/* Transit T4: Home / Work, other ways, leave in */
+.trn-places { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0 6px; }
+.trn-place.unset { opacity: .7; }
+.trn-place-ed { margin-left: auto; }
+.trn-places-ed { border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+.trn-place-row { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: baseline; margin-bottom: 8px; }
+.trn-place-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-dim); }
+.trn-place-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.trn-place-acts select { max-width: 100%; min-width: 0; flex: 1 1 140px; }
+.trn-cmp { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.trn-cmp-i { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border, rgba(127,127,127,.35)); background: transparent; color: inherit; cursor: pointer; white-space: nowrap; }
+.trn-cmp-i.pt { cursor: default; font-weight: 600; }
+.trn-cmp-note { margin-top: 2px; }
+.trn-leave { font-size: 12px; font-weight: 600; margin: 2px 0; color: var(--text-dim); }
+.trn-leave.now, .trn-leave.soon { color: #2f855a; }
+.trn-leave.gone { color: #c53030; }
 .trn-board { gap: 0; }
 .trn-oasa { margin: 4px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
 .trn-oasa-h { margin: 6px 0 2px; font-size: 13px; font-weight: 800; }

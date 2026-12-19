@@ -4224,6 +4224,22 @@
         });
       }
       startRouteTo(place);
+    },
+    // Transit T4: the same trip on foot, by bike or by car (the
+    // comparison row of the public transport planner).
+    routeBetween: function (f, to, profile) {
+      if (!to || !isFinite(to.lat) || !isFinite(to.lon)) return;
+      if (profile && ROUTER_BASE[profile] && profile !== routeProfile) {
+        routeProfile = profile;
+        ["car", "bike", "foot"].forEach(function (k) {
+          $("rp-" + k).classList.toggle("active", k === profile);
+        });
+      }
+      routeFrom = f && !f.me && isFinite(f.lat) && isFinite(f.lon) ?
+        { lat: f.lat, lon: f.lon, name: String(f.name || ""), sub: "" } : meSlot(null);
+      routeTo = { lat: to.lat, lon: to.lon, name: String(to.name || ""), sub: "" };
+      routeVias = [];
+      planChanged();
     }
   };
 

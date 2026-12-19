@@ -86,6 +86,24 @@
       "trn.near.walk": "{m} min",
       "trn.src.sched": "timetable",
       "trn.src.note": "Times marked live come from the operator now; the others come from the timetable.",
+      "trn.home": "Home", "trn.work": "Work",
+      "trn.place.edit": "Change Home and Work",
+      "trn.place.unset": "not set",
+      "trn.place.to": "The destination",
+      "trn.place.saved": "From saved places…",
+      "trn.place.clear": "Remove",
+      "trn.place.note": "Home and Work stay on this device only.",
+      "trn.place.done": "{p} saved on this device.",
+      "trn.place.need": "Set {p} first.",
+      "trn.place.pick": "Tap the map where {p} is.",
+      "trn.cmp": "Other ways",
+      "trn.cmp.foot": "On foot", "trn.cmp.bike": "By bike", "trn.cmp.car": "By car",
+      "trn.cmp.pt": "Public transport",
+      "trn.cmp.note": "≈ an estimate from the distance. Tap one for its route on the map.",
+      "trn.leave.now": "Leave now",
+      "trn.leave.in": "Leave in {m} min",
+      "trn.leave.at": "Leave at {t}",
+      "trn.leave.gone": "Missed, {m} min ago",
       "trn.it.dev": "From the timetable on this device",
       "trn.it.est": "Estimate: the official timetable does not cover this day yet",
       "trn.it.dev.long": "Planned on this device from the official timetable; no live data. Check the boards on the way.",
@@ -174,6 +192,24 @@
       "trn.near.walk": "{m} λεπ.",
       "trn.src.sched": "πρόγραμμα",
       "trn.src.note": "Οι ώρες με το σήμα «ζωντανά» έρχονται τώρα από τον φορέα· οι άλλες από το πρόγραμμα δρομολογίων.",
+      "trn.home": "Σπίτι", "trn.work": "Δουλειά",
+      "trn.place.edit": "Αλλαγή Σπιτιού και Δουλειάς",
+      "trn.place.unset": "δεν έχει οριστεί",
+      "trn.place.to": "Ο προορισμός",
+      "trn.place.saved": "Από τα αποθηκευμένα μέρη…",
+      "trn.place.clear": "Αφαίρεση",
+      "trn.place.note": "Το Σπίτι και η Δουλειά μένουν μόνο σε αυτή τη συσκευή.",
+      "trn.place.done": "{p}: αποθηκεύτηκε σε αυτή τη συσκευή.",
+      "trn.place.need": "Όρισε πρώτα: {p}.",
+      "trn.place.pick": "Πάτησε στον χάρτη εκεί που είναι: {p}.",
+      "trn.cmp": "Άλλοι τρόποι",
+      "trn.cmp.foot": "Με τα πόδια", "trn.cmp.bike": "Με ποδήλατο", "trn.cmp.car": "Με αυτοκίνητο",
+      "trn.cmp.pt": "Με ΜΜΜ",
+      "trn.cmp.note": "≈ εκτίμηση από την απόσταση. Πάτα έναν τρόπο για τη διαδρομή του στον χάρτη.",
+      "trn.leave.now": "Φύγε τώρα",
+      "trn.leave.in": "Φύγε σε {m} λεπ.",
+      "trn.leave.at": "Φύγε στις {t}",
+      "trn.leave.gone": "Χάθηκε, πριν από {m} λεπ.",
       "trn.it.dev": "Από το πρόγραμμα στη συσκευή",
       "trn.it.est": "Εκτίμηση: το επίσημο πρόγραμμα δεν καλύπτει ακόμα αυτή τη μέρα",
       "trn.it.dev.long": "Σχεδιάστηκε σε αυτή τη συσκευή από το επίσημο πρόγραμμα· χωρίς ζωντανά δεδομένα. Κοίτα τους πίνακες στη διαδρομή.",
@@ -284,7 +320,8 @@
   var view = { v: "plan" };
   var from = null, to = null;      // { lat, lon, name, me? }
   var when = "now", whenAt = null;
-  var picking = "";                // "" | "from" | "to"
+  var picking = "";                // "" | "from" | "to" | "home" | "work"
+  var placesEdit = false, leaveTimer = null;
   var plan = { its: [], prev: "", next: "", busy: false, err: "", asked: false, at: null };
   var planSeq = 0;
   var board = { id: "", name: "", rows: [], busy: false, err: "", next: "", at: 0, oasa: null,
@@ -1006,11 +1043,149 @@
     if (from && to) search("");
   }
 
+  // ---------- T4: Home / Work, other ways, leave in ----------
+  function setSaved(k, p) {
+    prefs[k] = p ? X.normSaved(p) : null;
+    writePrefs();
+    if (p) {
+      toast(t("place.done", { p: t(k) }));
+      if (!p.name && H.reverseName) {
+        var q = prefs[k];
+        H.reverseName(q, function () { prefs[k] = X.normSaved(q); writePrefs(); render(); });
+      }
+    }
+    render();
+  }
+  function hereOf(p) {
+    if (!p) return null;
+    if (!p.me) return [p.lat, p.lon];
+    var me = H.knownPos ? H.knownPos() : null;
+    return me && isFinite(me[0]) && isFinite(me[1]) ? me : null;
+  }
+  function goSaved(k) {
+    var s = prefs[k];
+    if (!s) { placesEdit = true; toast(t("place.need", { p: t(k) })); render(); return; }
+    var here = hereOf(from);
+    // already there: the trip goes from here to the other one
+    if (here && X.distM(here[0], here[1], s.lat, s.lon) < 150) {
+      var o = prefs[k === "home" ? "work" : "home"];
+      if (o) { from = { lat: s.lat, lon: s.lon, name: s.name || t(k) }; to = { lat: o.lat, lon: o.lon, name: o.name || t(k === "home" ? "work" : "home") }; changed(); return; }
+    }
+    if (!from || (to && !to.me && X.distM(to.lat, to.lon, s.lat, s.lon) < 1)) from = { me: true, name: t("me") };
+    to = { lat: s.lat, lon: s.lon, name: s.name || t(k) };
+    picking = ""; changed();
+  }
+  function renderPlaces(body) {
+    var row = el("div", "trn-places");
+    ["home", "work"].forEach(function (k) {
+      var b = button((k === "home" ? "🏠 " : "💼 ") + t(k), "osm-mini trn-place" + (prefs[k] ? "" : " unset"), function () { goSaved(k); });
+      b.id = "trn-go-" + k;
+      if (prefs[k] && prefs[k].name) b.title = prefs[k].name;
+      row.appendChild(b);
+    });
+    var ed = iconBtn('<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>', t("place.edit"), "trn-place-ed" + (placesEdit ? " on" : ""), function () { placesEdit = !placesEdit; render(); });
+    ed.setAttribute("aria-expanded", placesEdit ? "true" : "false");
+    row.appendChild(ed);
+    body.appendChild(row);
+    if (!placesEdit) return;
+    var box = el("div", "trn-places-ed");
+    var saved = H.places ? (H.places() || []).slice(0, 300) : [];
+    ["home", "work"].forEach(function (k) {
+      var r = el("div", "trn-place-row");
+      r.id = "trn-ed-" + k;
+      r.appendChild(el("b", "", t(k)));
+      r.appendChild(el("span", "trn-place-v", picking === k ? t("picking") : prefs[k] ? (prefs[k].name || prefs[k].lat.toFixed(5) + ", " + prefs[k].lon.toFixed(5)) : t("place.unset")));
+      var acts = el("div", "trn-place-acts");
+      if (to && !to.me) acts.appendChild(button(t("place.to"), "osm-mini trn-set-to", function () { setSaved(k, { lat: to.lat, lon: to.lon, name: to.name }); }));
+      acts.appendChild(button(t("me"), "osm-mini trn-set-me", function () {
+        H.locate(function (me) { if (!me) { toast(t("noloc")); return; } setSaved(k, { lat: me[0], lon: me[1], name: "" }); });
+      }));
+      acts.appendChild(button(t("pick"), "osm-mini trn-set-pick" + (picking === k ? " on" : ""), function () {
+        picking = picking === k ? "" : k;
+        if (picking) toast(t("place.pick", { p: t(k) }));
+        render();
+      }));
+      if (saved.length) {
+        var sel = el("select", "osm-in trn-set-saved");
+        sel.setAttribute("aria-label", t("place.saved"));
+        var o0 = el("option", "", t("place.saved")); o0.value = ""; sel.appendChild(o0);
+        saved.forEach(function (pl, i) { var o = el("option", "", pl.name || "?"); o.value = String(i); sel.appendChild(o); });
+        sel.addEventListener("change", function () { var pl = saved[+sel.value]; if (pl) setSaved(k, pl); });
+        acts.appendChild(sel);
+      }
+      if (prefs[k]) acts.appendChild(button(t("place.clear"), "osm-mini trn-set-clear", function () { setSaved(k, null); }));
+      r.appendChild(acts);
+      box.appendChild(r);
+    });
+    box.appendChild(el("p", "osm-small", t("place.note")));
+    body.appendChild(box);
+  }
+  function renderCompare(body) {
+    var a = hereOf(from), b = hereOf(to);
+    if (!a || !b) return;
+    var list = X.compareModes(X.distM(a[0], a[1], b[0], b[1]));
+    if (!list.length) return;
+    var box = el("div", "trn-cmp");
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", t("cmp"));
+    var best = plan.its.filter(function (it) { return !it.direct && !it.cancelled; })
+      .reduce(function (m, it) { return !m || it.dur < m.dur ? it : m; }, null);
+    if (best) {
+      var ride = best.legs.filter(function (l) { return l.transit; })[0];
+      var pt = el("span", "trn-cmp-i pt", (ride ? X.emojiOf(ride.mode) : "🚌") + " " + Math.round(best.dur / 60) + " " + t("min"));
+      pt.title = t("cmp.pt");
+      box.appendChild(pt);
+    }
+    var EMO = { foot: "🚶", bike: "🚲", car: "🚗" };
+    list.forEach(function (c) {
+      var btn = button(EMO[c.mode] + " ≈ " + c.min + " " + t("min"), "trn-cmp-i", function () {
+        if (!H.routeBetween) return;
+        var f = from, tt = to.me ? { lat: b[0], lon: b[1], name: t("me") } : to;
+        setMode(false);
+        H.routeBetween(f, tt, c.mode);
+      });
+      btn.setAttribute("data-mode", c.mode);
+      btn.title = t("cmp." + c.mode);
+      btn.setAttribute("aria-label", t("cmp." + c.mode) + " ≈ " + c.min + " " + t("min"));
+      box.appendChild(btn);
+    });
+    body.appendChild(box);
+    body.appendChild(el("p", "osm-small trn-cmp-note", t("cmp.note")));
+  }
+  function leaveText(t0) {
+    var v = X.leaveIn(t0, Date.now());
+    if (!v) return { s: "", c: "" };
+    if (v.state === "gone") return { s: t("leave.gone", { m: v.min }), c: "gone" };
+    if (v.state === "now") return { s: t("leave.now"), c: "now" };
+    if (v.min >= 60) return { s: t("leave.at", { t: X.hhmm(t0) }), c: "later" };
+    return { s: t("leave.in", { m: v.min }), c: v.state };
+  }
+  function leaveTag(t0) {
+    var v = leaveText(t0);
+    var e = el("div", "trn-leave " + v.c, v.s);
+    e.setAttribute("data-t0", String(t0));
+    return e;
+  }
+  // Every 20 s the "leave in" lines count down in place (no re-render,
+  // so a focused row or the scroll stays where it is).
+  function leaveTick(on) {
+    clearInterval(leaveTimer); leaveTimer = null;
+    if (!on) return;
+    leaveTimer = setInterval(function () {
+      if (!modeOn || !panel) return;
+      Array.prototype.forEach.call(panel.querySelectorAll(".trn-leave[data-t0]"), function (e) {
+        var v = leaveText(+e.getAttribute("data-t0"));
+        e.textContent = v.s; e.className = "trn-leave " + v.c;
+      });
+    }, 20000);
+  }
+
   function renderPlan() {
     panel.appendChild(header(t("title")));
     var body = el("div", "osm-body trn-body");
     body.appendChild(pointRow("from"));
     body.appendChild(pointRow("to"));
+    renderPlaces(body);
     var w = el("div", "trn-when");
     w.appendChild(iconBtn(ICON_SWAP, t("swap"), "trn-swap", function () { var x = from; from = to; to = x; changed(); }));
     var sel = el("select", "osm-in trn-when-sel");
@@ -1040,6 +1215,7 @@
 
     if (plan.err) body.appendChild(el("p", "osm-hint trn-msg", plan.err));
     else if (!from || !to) body.appendChild(el("p", "osm-hint trn-msg", t("need")));
+    renderCompare(body);
 
     if (plan.its.length) {
       if (plan.prev) body.appendChild(button(t("earlier"), "osm-mini trn-more", function () { search(plan.prev); }));
@@ -1052,6 +1228,7 @@
         top.appendChild(el("b", "", X.hhmm(it.t0) + " → " + X.hhmm(it.t1)));
         top.appendChild(el("span", "trn-it-dur", fmtDur(it.dur)));
         li.appendChild(top);
+        li.appendChild(leaveTag(it.t0));
         var chips = el("div", "trn-chips");
         it.legs.forEach(function (l) {
           if (l.transit) chips.appendChild(badge(l));
@@ -1109,6 +1286,7 @@
     body.appendChild(el("p", "osm-small", (it.direct ? t("walk.only") : transfersText(it.transfers)) +
       (it.walk ? " · " + t("walkm", { m: fmtM(it.walk) }) : "")));
     if (it.src === "device") body.appendChild(el("p", "osm-small trn-it-dev" + (it.est ? " est" : ""), t(it.est ? "it.est.long" : "it.dev.long")));
+    body.appendChild(leaveTag(it.t0));
     var ol = el("ol", "trn-legs");
     it.legs.forEach(function (l) {
       var li = el("li", "trn-leg-row" + (l.transit ? " transit" : " walk") + (l.cancelled ? " cancelled" : ""));
@@ -1380,6 +1558,7 @@
   map.on("click", function (e) {
     if (!modeOn || !picking || !e || !e.latlng) return;
     var p = { lat: e.latlng.lat, lon: e.latlng.lng, name: "" };
+    if (picking === "home" || picking === "work") { var k = picking; picking = ""; setSaved(k, p); return; }
     if (picking === "from") from = p; else to = p;
     picking = "";
     nameLater(p);
@@ -1413,6 +1592,7 @@
       if (!from) from = { me: true, name: t("me") };
       loadStops();
       liveTimers(!!prefs.live);
+      leaveTick(true);
       if (prefs.live) loadLive(true);
       // the device's timetables, and tonight's builds when online
       pkLoad().then(function () { return pkManifest(false); }).then(function () { if (modeOn) render(); });
@@ -1422,7 +1602,8 @@
       paintItin(null);
       map.removeLayer(itinLayer); map.removeLayer(stopsLayer); map.removeLayer(liveLayer);
       stopsLayer.clearLayers(); stopsBox = null; clearLive();
-      liveTimers(false); boardTimerOn(false);
+      liveTimers(false); boardTimerOn(false); leaveTick(false);
+      placesEdit = false;
       planSeq++; boardSeq++;
       plan.busy = false; board.busy = false;
       view = { v: "plan" };

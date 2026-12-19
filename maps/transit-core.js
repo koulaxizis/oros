@@ -24,13 +24,15 @@
 //     to a stop against a departure: ok / run / miss), the stops near a
 //     point with their walking minutes, and where a departure time
 //     comes from (live or the timetable).
+//   - Since 1.4.0 (T4): Home / Work in the device-local prefs, the
+//     same trip on foot, by bike and by car (estimates), and "leave in".
 //
 // API: window.OrosMapsTransit (module.exports in Node).
 // ============================================================
 (function (root) {
   "use strict";
 
-  var VER = "1.3.0";
+  var VER = "1.4.0";
   var BASE = "https://api.transitous.org/api/";
   var API_VERSIONS = ["v6", "v5"];
   var SOURCES_URL = "https://transitous.org/sources/";
@@ -377,10 +379,15 @@
     var d = new Date(t);
     return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
   }
-  // Device-local preferences (never synced): { stops, live }
+  // Device-local preferences (never synced): { stops, live, home, work }
+  //   home / work: { lat, lon, name } or null (T4: one tap to go home)
+  function normSaved(p) {
+    if (!p || typeof p !== "object" || !okLat(p.lat) || !okLon(p.lon)) return null;
+    return { lat: Math.round(p.lat * 1e6) / 1e6, lon: Math.round(p.lon * 1e6) / 1e6, name: str(p.name, 120) };
+  }
   function normPrefs(p) {
     p = p && typeof p === "object" ? p : {};
-    return { stops: p.stops === 0 ? 0 : 1, live: p.live ? 1 : 0 };
+    return { stops: p.stops === 0 ? 0 : 1, live: p.live ? 1 : 0, home: normSaved(p.home), work: normSaved(p.work) };
   }
 
   // ---------- out ----------
@@ -470,6 +477,27 @@
     if (spare >= CATCH_RUN) return "run";
     return "miss";
   }
+  // T4: the other ways to make the same trip, from the distance as the
+  // crow flies (an estimate, shown with "≈"; the planner's route has
+  // the real one). City speeds: walk 4.5 km/h, bike 15, car 25 with
+  // traffic and parking. → [{ mode, min }] or [] (unknown / too far).
+  var COMPARE = [["foot", 75, 8000], ["bike", 250, 30000], ["car", 420, 300000]];
+  function compareModes(m) {
+    if (typeof m !== "number" || !isFinite(m) || m < 0) return [];
+    return COMPARE.filter(function (c) { return m <= c[2]; }).map(function (c) {
+      return { mode: c[0], min: Math.max(1, Math.ceil(m * DETOUR / c[1]) + (c[0] === "car" ? 3 : 0)) };
+    });
+  }
+  // T4: when to leave for a trip that starts at t0.
+  //   → { state: "gone" | "now" | "soon" | "later", min } (min ≥ 0)
+  //   "now" = within the next minute, "soon" = within 15 minutes.
+  function leaveIn(t0, nowMs) {
+    if (typeof t0 !== "number" || !isFinite(t0) || typeof nowMs !== "number" || !isFinite(nowMs)) return null;
+    var min = (t0 - nowMs) / 60000;
+    if (min < -1) return { state: "gone", min: Math.round(-min) };
+    if (min < 1) return { state: "now", min: 0 };
+    return { state: min <= 15 ? "soon" : "later", min: Math.floor(min) };
+  }
   // The stops near a point, nearest on foot first: [{ s, m, walk }].
   function stopsByWalk(stops, lat, lon, k) {
     if (!Array.isArray(stops) || !okLat(lat) || !okLon(lon)) return [];
@@ -536,7 +564,7 @@
     MODES: MODES, GROUP_COLOR: GROUP_COLOR, TIME_MODES: TIME_MODES,
     modeOf: modeOf, groupOf: groupOf, emojiOf: emojiOf, textOn: textOn, color: color,
     nearestStops: nearestStops, staleVerdict: staleVerdict,
-    distM: distM, walkMin: walkMin, catchVerdict: catchVerdict, stopsByWalk: stopsByWalk, timeSource: timeSource,
+    distM: distM, walkMin: walkMin, compareModes: compareModes, leaveIn: leaveIn, normSaved: normSaved, catchVerdict: catchVerdict, stopsByWalk: stopsByWalk, timeSource: timeSource,
     oasaStop: oasaStop, normOasaRoutes: normOasaRoutes, normOasaArrivals: normOasaArrivals,
     planUrl: planUrl, stoptimesUrl: stoptimesUrl, stopsUrl: stopsUrl, tripsUrl: tripsUrl,
     tripsPrecision: tripsPrecision,

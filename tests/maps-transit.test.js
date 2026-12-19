@@ -163,8 +163,8 @@ test("local time input round trip; prefs", () => {
   assert.equal(X.toLocalInput(t), "2026-10-13T09:05");
   assert.equal(X.hhmm(t), "09:05");
   assert.equal(X.fromLocalInput("2026-10-13 09:05"), null);
-  assert.deepEqual(X.normPrefs(null), { stops: 1, live: 0 });
-  assert.deepEqual(X.normPrefs({ stops: 0, live: 1, x: 2 }), { stops: 0, live: 1 });
+  assert.deepEqual(X.normPrefs(null), { stops: 1, live: 0, home: null, work: null });
+  assert.deepEqual(X.normPrefs({ stops: 0, live: 1, x: 2 }), { stops: 0, live: 1, home: null, work: null });
 });
 
 test("itinText and itinTrack (Save as track, GPX round trip)", () => {
@@ -276,4 +276,39 @@ test("timeSource: live rows (Transitous rt, OASA) vs the timetable", () => {
   assert.equal(X.timeSource({ live: true }), "live");
   assert.equal(X.timeSource({ rt: false }), "sched");
   assert.equal(X.timeSource(null), "sched");
+});
+
+// ---------- T4: Home / Work, other ways, leave in ----------
+test("normPrefs keeps Home and Work only as clean points", () => {
+  assert.deepEqual(X.normPrefs(null), { stops: 1, live: 0, home: null, work: null });
+  const p = X.normPrefs({ home: { lat: 37.98381234567, lon: 23.7275, name: "Σπίτι <b>", x: 1 }, work: { lat: 99, lon: 0 } });
+  assert.deepEqual(p.home, { lat: 37.983812, lon: 23.7275, name: "Σπίτι <b>" });
+  assert.equal(p.work, null);
+  assert.equal(X.normSaved({ lat: "37", lon: 23 }), null);
+  assert.equal(X.normSaved({ lat: 37, lon: 23, name: "x".repeat(500) }).name.length, 120);
+});
+
+test("compareModes: walk, bike and car estimates, too far drops a mode", () => {
+  const m = X.compareModes(3000);
+  assert.deepEqual(m.map((c) => c.mode), ["foot", "bike", "car"]);
+  assert.equal(m[0].min, Math.ceil(3000 * 1.3 / 75));
+  assert.ok(m[0].min > m[1].min && m[1].min > m[2].min - 3);
+  assert.deepEqual(X.compareModes(20000).map((c) => c.mode), ["bike", "car"]);
+  assert.deepEqual(X.compareModes(50000).map((c) => c.mode), ["car"]);
+  assert.deepEqual(X.compareModes(NaN), []);
+  assert.deepEqual(X.compareModes(-1), []);
+  assert.ok(X.compareModes(0).every((c) => c.min >= 1));
+});
+
+test("leaveIn: gone, now, soon, later", () => {
+  const now = Date.UTC(2026, 11, 19, 10, 0);
+  const at = (m) => now + m * 60000;
+  assert.deepEqual(X.leaveIn(at(-5), now), { state: "gone", min: 5 });
+  assert.deepEqual(X.leaveIn(at(-0.5), now), { state: "now", min: 0 });
+  assert.deepEqual(X.leaveIn(at(0.9), now), { state: "now", min: 0 });
+  assert.deepEqual(X.leaveIn(at(7.8), now), { state: "soon", min: 7 });
+  assert.deepEqual(X.leaveIn(at(15), now), { state: "soon", min: 15 });
+  assert.deepEqual(X.leaveIn(at(42), now), { state: "later", min: 42 });
+  assert.equal(X.leaveIn(NaN, now), null);
+  assert.equal(X.leaveIn(at(3), "x"), null);
 });
