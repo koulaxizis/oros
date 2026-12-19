@@ -1529,6 +1529,8 @@ orosPack("de", "shell", {
  "qs.awake.until": "Bis {t}",
  "qs.awake.untiltomorrow": "Bis morgen {t}",
  "qs.awake.turnoff": "Ausschalten",
+ "qs.awake.jobs": "Während eine lange Aufgabe läuft",
+ "qs.awake.job": "Für eine lange Aufgabe",
  "qs.saver": "Energiesparen",
  "qs.saver.auto": "Von selbst an: Akku schwach",
  "emo.title": "Emoji",

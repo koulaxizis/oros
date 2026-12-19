@@ -67,6 +67,19 @@
 //     Wake Lock while orOS is on screen (re-requested when it comes
 //     back) and sets <html data-oros-awake="1">; the orOS USB system
 //     extension pauses the screen blanking and sleep while it is set.
+//   • In the background (P5, Soffitta tool 6, Chris 2026-12-19 «Ναι,
+//     με μακριές εργασίες»): the System extension's ping carries it to
+//     the launcher (orOS Portable, installed orOS), which holds the
+//     computer awake with orOS hidden too, and lets go when it ends or
+//     orOS quits. While a long job runs (Keep awake › While a long job
+//     runs, "oros-awake-jobs", on unless "off"): apps call
+//     orosQS.job(name, window) → release(); while one runs
+//     <html data-oros-awake-job="1"> keeps the computer (not the screen)
+//     awake through the extension, and the browser's Screen Wake Lock
+//     where there is no extension. A job ends at release (it lingers
+//     JOB_LINGER, so a render in parts does not flicker), when its
+//     window closes, or after JOB_MAX. Studio renders, Photo Lab's
+//     batch and a Files sync still running after 30 s use it.
 //   • Energy saver ("oros-saver": "on", or "off-low" = turned off on a
 //     low battery, until the next charge) also turns on by itself under
 //     20 % battery while not charging, and off again on the charger.
@@ -182,13 +195,22 @@
     if (raw && isFinite(n) && n > now) return { on: true, until: n };
     return { on: false, until: 0 };
   }
-  // The second line of the Keep awake button.
-  function awakeSub(a, now, fmtTime, t) {
-    if (!a || !a.on) return "";
+  // The second line of the Keep awake button (job: a long job holds it).
+  function awakeSub(a, now, fmtTime, t, job) {
+    if (!a || !a.on) return job ? t("qs.awake.job") : "";
     if (!a.until) return t("qs.awake.untiloff");
     var d = new Date(a.until), n = new Date(now);
     var same = d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
     return t(same ? "qs.awake.until" : "qs.awake.untiltomorrow").replace("{t}", fmtTime(d));
+  }
+  // P5: the long jobs still running at now (each { until, win }): one
+  // past its time or whose window has closed is dropped.
+  function jobsLive(list, now) {
+    return (list || []).filter(function (j) {
+      if (!j || !(j.until > now)) return false;
+      if (!j.win) return true;
+      try { return !j.win.closed; } catch (e) { return false; }
+    });
   }
   // Low battery, the rule seasonal.js and the wallpapers always used.
   function lowBattery(b) {
@@ -223,7 +245,7 @@
 
   var model = { VER: VER, recSub: recSub, dndUntil: dndUntil, dndSub: dndSub, syncKey: syncKey,
                 batteryShown: batteryShown, batteryPct: batteryPct, batteryAttr: batteryAttr, bigOn: bigOn, onAccent: onAccent, nightSub: nightSub,
-                awakeUntil: awakeUntil, awakeState: awakeState, awakeSub: awakeSub, lowBattery: lowBattery,
+                awakeUntil: awakeUntil, awakeState: awakeState, awakeSub: awakeSub, jobsLive: jobsLive, lowBattery: lowBattery,
                 saverState: saverState, saverToggle: saverToggle, saverStored: saverStored, bedSub: bedSub };
   if (typeof module !== "undefined" && module.exports) module.exports = model;
   if (typeof document === "undefined") return;
@@ -297,6 +319,8 @@
     "  border: none; border-radius: 10px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }",
     ".qs-menu-item:hover, .qs-menu-item:focus-visible { background: rgba(127,127,127,.18); outline: none; }",
     ".qs-menu-item svg { width: 18px; height: 18px; flex: none; }",
+    ".qs-menu-item[role=switch]::after { content: ''; margin-left: auto; flex: none; width: 18px; text-align: center; font-weight: 700; }",
+    ".qs-menu-item[aria-checked=true]::after { content: '\\2713'; }",
     ".qs-menu-item.on { background: var(--accent); color: var(--qs-on, var(--accent-ink, #fff)); font-weight: 700; }",
     ".qs-later { display: flex; flex-direction: column; gap: 8px; }",
     ".qs-later[hidden] { display: none; }",
@@ -457,7 +481,9 @@
   }
 
   // ---------- 3b. Power: Keep awake + Energy saver ----------
-  var AWAKE_KEY = "oros-awake", SAVER_KEY = "oros-saver";
+  var AWAKE_KEY = "oros-awake", SAVER_KEY = "oros-saver", JOBS_KEY = "oros-awake-jobs";
+  // P5 long jobs: at most JOB_MAX each, JOB_LINGER after release.
+  var JOB_MAX = 12 * 3600 * 1000, JOB_LINGER = 15000, jobList = [];
   var wakeSentinel = null, wakeAsking = false, powerKey = "";
   function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
   function lsSet(k, v) { try { if (v) localStorage.setItem(k, String(v)); else localStorage.removeItem(k); } catch (e) {} }
@@ -469,9 +495,29 @@
     return !!(navigator.wakeLock && typeof navigator.wakeLock.request === "function") ||
       doc.documentElement.getAttribute("data-oros-qs-sys") === "1";
   }
+  function jobsOn() { return lsGet(JOBS_KEY) !== "off"; }
+  function jobOn(now) { jobList = jobsLive(jobList, now || Date.now()); return jobsOn() && jobList.length > 0; }
+  // An app's long job: holds until the returned function is called.
+  function job(name, win) {
+    var j = { name: String(name || "").slice(0, 40), win: win || null, until: Date.now() + JOB_MAX }, done = false;
+    jobList.push(j);
+    applyPower();
+    return function () {
+      if (done) return;
+      done = true;
+      j.until = Math.min(j.until, Date.now() + JOB_LINGER);
+      setTimeout(applyPower, JOB_LINGER + 50);
+    };
+  }
+  function setJobs(on) { lsSet(JOBS_KEY, on ? "" : "off"); applyPower(); paintBtn(); if (panel) paint(); }
   function setAwake(v) { lsSet(AWAKE_KEY, v || ""); applyPower(); paintBtn(); if (panel) paint(); }
   function toggleSaver() { lsSet(SAVER_KEY, saverToggle(lsGet(SAVER_KEY), bat())); applyPower(); paintBtn(); if (panel) paint(); }
 
+  // The screen lock: Keep awake, or a long job where no extension holds
+  // the computer (only the screen lock keeps a browser's computer up).
+  function wantScreen() {
+    return awake().on || (jobOn() && doc.documentElement.getAttribute("data-oros-qs-sys") !== "1");
+  }
   function holdScreen(on) {
     var W = navigator.wakeLock;
     if (!on || doc.hidden) {
@@ -483,7 +529,7 @@
     try {
       W.request("screen").then(function (s) {
         wakeAsking = false;
-        if (!awake().on || doc.hidden) { s.release().catch(function () {}); return; }
+        if (!wantScreen() || doc.hidden) { s.release().catch(function () {}); return; }
         wakeSentinel = s;
         s.addEventListener("release", function () { if (wakeSentinel === s) wakeSentinel = null; });
       }, function () { wakeAsking = false; });
@@ -499,11 +545,13 @@
     if (!a.on && lsGet(AWAKE_KEY)) lsSet(AWAKE_KEY, "");
     de.setAttribute("data-oros-saver", sv.on ? "1" : "0");
     if (a.on) de.setAttribute("data-oros-awake", "1"); else de.removeAttribute("data-oros-awake");
-    holdScreen(a.on);
-    var key = (sv.on ? "s" : "") + (a.on ? "a" : "");
+    var jb = !a.on && jobOn();
+    if (jb) de.setAttribute("data-oros-awake-job", "1"); else de.removeAttribute("data-oros-awake-job");
+    holdScreen(wantScreen());
+    var key = (sv.on ? "s" : "") + (a.on ? "a" : "") + (jb ? "j" : "");
     if (key !== powerKey) {
       powerKey = key;
-      try { doc.dispatchEvent(new CustomEvent("oros-power", { detail: { saver: sv.on, awake: a.on } })); } catch (e) {}
+      try { doc.dispatchEvent(new CustomEvent("oros-power", { detail: { saver: sv.on, awake: a.on, job: jb } })); } catch (e) {}
     }
   }
 
@@ -794,6 +842,10 @@
     });
     parts.awakeOff = menuItem("", t("qs.awake.turnoff"), function () { setAwake(""); setSub(""); });
     parts.awakeMenu.appendChild(parts.awakeOff);
+    // P5: a switch, not a choice: the menu stays open.
+    parts.awakeJobs = menuItem("", t("qs.awake.jobs"), function () { setJobs(!jobsOn()); });
+    parts.awakeJobs.setAttribute("role", "switch");
+    parts.awakeMenu.appendChild(parts.awakeJobs);
     panel.appendChild(parts.awakeMenu);
 
     parts.gateMenu = el("div", "qs-menu");
@@ -904,10 +956,11 @@
     parts.dndOff.hidden = !(d && d.on);
     var aw = awake(), ok = awakeOk();
     parts.awake.box.hidden = !ok;
-    if (ok) setPill(parts.awake, t("qs.awake"), awakeSub(aw, now, fmtTime, t), aw.on, true);
+    if (ok) setPill(parts.awake, t("qs.awake"), awakeSub(aw, now, fmtTime, t, jobOn(now)), aw.on, true);
     parts.awakeMenu.hidden = sub !== "awake" || !ok;
     if (parts.awake.more) parts.awake.more.setAttribute("aria-expanded", sub === "awake" ? "true" : "false");
     parts.awakeOff.hidden = !aw.on;
+    parts.awakeJobs.setAttribute("aria-checked", jobsOn() ? "true" : "false");
     var canShot = typeof host.shot === "function";
     parts.shot.box.hidden = !canShot;
     if (canShot) setPill(parts.shot, t("qs.shot"), "", false, false);
@@ -1239,7 +1292,7 @@
     doc.addEventListener("visibilitychange", function () { applyPower(); });
     // Another orOS tab on this device changed a switch.
     root.addEventListener("storage", function (e) {
-      if (e.key === AWAKE_KEY || e.key === SAVER_KEY) { applyPower(); paintBtn(); if (panel) paint(); }
+      if (e.key === AWAKE_KEY || e.key === SAVER_KEY || e.key === JOBS_KEY) { applyPower(); paintBtn(); if (panel) paint(); }
     });
     paWatch();
     root.addEventListener("online", function () { paintBtn(); if (panel) paint(); });
@@ -1261,7 +1314,9 @@
     toggle: toggle,
     isOpen: isOpen,
     // Power (1.3.0): what the desktop's moving parts and the USB read.
-    power: function () { var a = awake(), s = saver(); return { awake: a.on, awakeUntil: a.until, saver: s.on, saverAuto: s.auto }; },
+    power: function () { var a = awake(), s = saver(); return { awake: a.on, awakeUntil: a.until, saver: s.on, saverAuto: s.auto, job: !a.on && jobOn() }; },
+    // P5: a long job keeps the computer awake until release() (see Power).
+    job: job,
     // The shell calls this after a language change.
     refresh: function () {
       paintBtn();
