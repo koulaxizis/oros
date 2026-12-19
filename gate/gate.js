@@ -4642,9 +4642,42 @@
   function vaultKick() {
     try { var p = root.orosVault && typeof root.orosVault.sync === "function" ? root.orosVault.sync("gate") : null; if (p && typeof p.catch === "function") p.catch(function () {}); } catch (e) {}
   }
+  // GATE-PATH (2026-12-19): first ask whether this one file is as the cloud
+  // has it (vault.js pathFresh: one metadata call, at most one manifest
+  // read): a whole pass on a computer's big Drive does not fit in a live
+  // call, and waiting for one refused every live append. Only a file the
+  // cloud changed since this device took it waits for the pass (asked for
+  // at once). true / false; never longer than `ms`.
+  function fileFresh(a, ms) {
+    var V = null;
+    try { V = root.orosVault; } catch (e) {}
+    if (!V || typeof V.pathFresh !== "function") return Promise.resolve(false);
+    return new Promise(function (done) {
+      var t = setTimeout(function () { done(false); }, ms);
+      var cf = typeof claudeFiles === "function" ? claudeFiles() : Promise.resolve(root.OrosClaudeFiles);
+      cf.then(function (F) {
+        var p = F && typeof F.normPath === "function" ? F.normPath(isObj(a) ? a.path : "") : null;
+        if (p === null) return "stale";
+        if (!p) return "fresh";                     // not a path: files_write refuses it itself
+        return V.pathFresh(p);
+      }).then(function (r) { return r; }, function () { return "stale"; }).then(function (r) {
+        clearTimeout(t);
+        if (r !== "fresh") vaultKick();
+        done(r === "fresh");
+      });
+    });
+  }
+  // fresh for an append/edit: the file is as the cloud has it, or a pass
+  // that started after `t0` ended, within `ms` in all
+  function addEditFresh(a, t0, ms) {
+    return fileFresh(a, ms).then(function (ok) {
+      return ok || vaultSince(t0, Math.max(0, ms - (Date.now() - t0)));
+    });
+  }
   function vaultFresh(x) {
     if (!isObj(x) || !isAddEdit(x.n, x.a)) return Promise.resolve(true);
-    return vaultSince(Date.now(), VAULT_WAIT_MS);
+    var t0 = Date.now();
+    return addEditFresh(x.a, t0, VAULT_WAIT_MS);
   }
   var STALE_TXT = "Nothing was written: this orOS has not finished reading orOS Drive yet (it was just opened or updated), so its copy of the file may be old and the text would go up over newer text from other devices. Try again in a minute.";
   var staleIt = {}, staleT = null, staleUntil = 0, staleFrom = 0;
@@ -7535,7 +7568,7 @@
     var meta = q.n === "__tools" || q.n === "__flink" || q.n === "__fpre";
     if (!meta) liveBusy[q.q] = 1;
     // GATE-FRESH: a live append/edit runs on the file as the cloud has it
-    var fresh = isAddEdit(q.n, q.a) ? vaultSince(Date.now(), LIVE_WAIT_MS) : Promise.resolve(true);
+    var fresh = isAddEdit(q.n, q.a) ? addEditFresh(q.a, Date.now(), LIVE_WAIT_MS) : Promise.resolve(true);
     fresh.then(function (ok) {
       return ok ? run(q.n, q.a) : { ok: false, c: STALE_TXT };
     }).then(function (res) {

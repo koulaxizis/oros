@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.48.01
+- **Claude's notes go into shared files again while orOS is open.** Since 10.45.01, a computer with a big orOS Drive refused every note Claude added to a file while orOS was open, because reading all of orOS Drive took longer than the few seconds a note may wait. orOS now checks only that one file: when it is the same as in orOS Drive, the note is written at once; only a file that changed on another device waits for orOS Drive.
+
 ## Version 10.48.00
 - **Claude can set up your Newsletter list and bring your subscribers.** Through the Gate (and the Assistant), Claude can make a list when Newsletter has none, with its sender, postal address and language, together with its recipient groups. It can also add people to a list, for example when you move it from MailerLite, by Newsletter's own import rules: someone who unsubscribed or was deleted is never added again, and people who must confirm get the confirmation e-mail. Claude sees only counts, never addresses, and you can undo it from the notice.
 
