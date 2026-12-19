@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.44.00
+- **Subtitles and transcripts from speech, also through Claude and the Assistant.** Montage can now turn the speech of a project, or of a sound or video file, into text on the computer itself (Whisper tiny, base or small; Greek, English, German or automatic), for talks of up to 3 hours, ten minutes at a time. Claude (through orOS Gate, the new tool «transcribe») and the Assistant can add subtitles to a part of a project, first removing the old ones there, or write a file's transcript as .srt, .vtt and .json next to it in Claude's folders. Export now also makes .srt, .vtt and .json subtitles. A long job shows its progress with Cancel, and Undo takes the subtitles or files away.
+
 ## Version 10.43.01
 - **orOS Drive 0.10.1 for Android.** The orOS Drive app in the Koulaxizis Apps / F-Droid repo moves to 0.10.1. When many files wait to go up, Drive now sends deletions and the smallest files first, across all folders, and makes room for new changes every three minutes, so one big folder no longer holds up a small file in another (like REAPER's lock file).
 
