@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.43.00
+- **Repeating events and longer reminders, also through Claude and the Assistant.** A reminder can now come 7, 14 or 30 days before an event, and an event can have up to five reminders: use «+ Another reminder» in the event window. Claude (through orOS Gate) and the Assistant can make an event repeat every day, week, month or year, until a date or for a number of times, stop a repeat, and set its reminders. Shared household events keep one reminder.
+- **Birthdays in a contact's details.** When Claude or the Assistant reads a contact, it now sees the contact's birthdays and anniversaries, and an event's repeat and reminders.
+
 ## Version 10.42.00
 - **Check a download's checksum.** Paste the checksum a site gives (MD5, SHA-1, SHA-256 or SHA-512) into Files' information panel, and Files says whether the file matches, also over 1 GB.
 - **Rename photos by the day they were taken.** Rename all has a Date mode (2026-12-19_134501.jpg).
