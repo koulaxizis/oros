@@ -1,5 +1,5 @@
-# Today
-Today gathers what your apps have for you today in one place: what is late, what is due today and what is coming up in the next three days. Every morning it can also leave one notice in the bell.
+# Dashboard
+The Dashboard (until December 2026 called Today) is your first screen. It gathers what your apps have for you today in one place: what is late, what is due today and what is coming up in the next three days. Every morning it can also leave one notice in the bell.
 
 ## Getting started
 Open Today from the menu or with [[Ctrl+Alt+Shift+Y]]. At the top you see the date and short lines such as the weather, who celebrates a name day, a running timer, how much water you've drunk, today's meals from [Meal Planner](app:meals) or how many unread e-mails wait in [Mail](app:mail). Tap or click one to open its app.
@@ -49,7 +49,7 @@ Under `Coming up`, one line counts what each app has in the next 7 days, for exa
 ## Widgets
 Make Today your own screen, like the widgets on a phone's home screen. Press the `Customise` button (the four squares) at the top:
 - Drag a widget by its handle (the six dots) to move it, with the mouse or a finger. The up and down arrows move it one place too, handy on a touch screen or with the keyboard.
-- `Small` / `Wide` changes its size. Two small cards such as the clock and the water share a row even on a phone; small lists sit side by side on a wide screen.
+- The size button goes through `Small`, `Medium`, `Large` and `Full width` (see Profiles and sizes below).
 - The cross removes a widget. `Add a widget` lists the ones that are not on the screen.
 - `Back to the standard layout` brings back the four sections Today always had.
 Press the tick to finish.
@@ -117,6 +117,10 @@ Your Today settings sync between your devices through [orOS sync](help:t/sync). 
 In the orOS app for Android, long-press the home screen, choose `Widgets` and add `orOS Today`. It shows what is late, today's events and tasks and the next days, as Today does. Tap it to open Today. Its buttons add a task, a glass of water or a note. There is also a small `orOS quick add` widget with just the buttons.
 
 The widget fills in while orOS is open, and keeps up on its own when orOS is closed: tasks whose day passed show as late, and events that are over leave. Open orOS now and then so it learns about new things.
+
+## Profiles and sizes
+- In `Customise`, `Profiles` sets the whole screen in one tap: `Everything` (every widget, the start), `Freelancer`, `Small e-shop`, `Creator / artist`, `Student`, `Home / family`. Then add or remove what you like; `Undo` brings back the screen you had.
+- Each widget has four sizes on a 12-column grid: `Small` (a quarter), `Medium` (half), `Large` (three quarters) and `Full width`. On a phone every widget takes the whole width, and two small tiles share a row.
 
 ## Attention and feed files
 - `Attention` gathers what needs you from every app (late tasks and those due today are `Now`, the next days `Soon`) and from feed files: `Now`, `Soon`, `Deadline`, `Good to know`. At most 7 `Now` items show open; the rest wait under one button.

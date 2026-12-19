@@ -92,13 +92,17 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   overflow-y: auto;
   padding: 12px 12px 32px;
 }
-/* Widgets (wave 48): a two-column grid at every width. Tiles (clock,
-   weather, water) share a row when small, even on a phone; lists are
-   full width until 900 px, then a small list takes one column. */
-#cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+/* Widgets (Πίνακας W1b): a 12-column grid. S = 3 columns, M = 6,
+   L = 9, F = 12 from 900 px; from 600 px S and M take half a row; on
+   a phone one column, two S or M tiles (clock, weather, water) share a
+   row. */
+#cols { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; align-items: start; grid-auto-flow: row dense; }
 #cols > * { grid-column: 1 / -1; min-width: 0; }
-#cols > .w.kind-tile.size-small { grid-column: auto; }
+#cols > .w.kind-tile.size-S, #cols > .w.kind-tile.size-M { grid-column: span 6; }
 #cols > .empty.wide { grid-column: 1 / -1; }
+@media (min-width: 600px) {
+  #cols > .w.size-S:not(.edit-card), #cols > .w.size-M:not(.edit-card) { grid-column: span 6; }
+}
 .w-top .top { margin-bottom: 0; }
 .w.empty-w .empty { padding: 20px 12px; }
 .tile {
@@ -125,10 +129,10 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .tile-label .ico { margin-top: 0; width: 16px; height: 16px; }
 .tile-label .ico svg { width: 16px; height: 16px; }
 .tile-main { font-size: 1.05rem; font-weight: 700; overflow-wrap: anywhere; }
-.size-wide .tile-main { font-size: 1.25rem; }
+.size-L .tile-main, .size-F .tile-main { font-size: 1.25rem; }
 .tile-sub { font-size: 0.85rem; color: var(--text-dim); overflow-wrap: anywhere; }
 .clock-time { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.size-wide .clock-time { font-size: 2.6rem; }
+.size-L .clock-time, .size-F .clock-time { font-size: 2.6rem; }
 .clock-date { font-size: 0.88rem; color: var(--text-dim); }
 
 /* Customise */
@@ -399,8 +403,10 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 /* ---------- 6. Wide screens + reduced motion ---------- */
 @media (min-width: 900px) {
   #main { padding: 16px 20px 40px; }
-  #cols > .w.kind-list.size-small:not(.edit-card) { grid-column: auto; }
-  #cols > .w.size-small.edit-card { grid-column: auto; }
+  #cols > .w.size-S { grid-column: span 3; }
+  #cols > .w.size-M { grid-column: span 6; }
+  #cols > .w.size-L { grid-column: span 9; }
+  #cols > .w.size-F { grid-column: 1 / -1; }
   /* Masonry (wave 49, today.js flow): two stacks, no gaps */
   .mason { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
   .mcol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -478,3 +484,8 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .attn-folder label { width: 100%; font-size: 0.85rem; color: var(--text-dim); }
 .attn-folder input { flex: 1 1 180px; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-bg); color: var(--text); font: inherit; }
 .attn-folder .hint { width: 100%; font-size: 0.78rem; color: var(--text-dim); }
+
+/* Profiles (Πίνακας W1b) */
+.profiles { margin-bottom: 14px; }
+.profiles h2 { font-size: 1rem; margin-bottom: 4px; }
+.prof-btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }

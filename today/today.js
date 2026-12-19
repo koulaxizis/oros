@@ -58,7 +58,7 @@
   function loc() { return window.orosI18n ? window.orosI18n.locale(LANG) : (LANG === "el" ? "el-GR" : "en-GB"); }
   var I18N = {
     en: {
-      app: "Today", refresh: "Refresh", settings: "Settings", close: "Close",
+      app: "Dashboard", refresh: "Refresh", settings: "Settings", close: "Close",
       "cont.title": "Continue from your other devices", "cont.go": "Continue", "cont.hide": "Hide",
       "disc.title": "Suggestion of the week", "disc.game": "A game you have not played yet.",
       "disc.app": "An app you have not opened yet.", "disc.open": "Open", "disc.try": "Try it",
@@ -77,7 +77,7 @@
       noShell: "Open Today inside orOS to see your day.",
       ask: "Ask the Assistant about this", done: "Done (opens the app)", asked: "Opened in the Assistant. Nothing is sent until you press Send.",
       brief: "Briefing from the Assistant (sends today's summary to your AI service; you see the Ask first apps before)",
-      "s.title": "Today settings",
+      "s.title": "Dashboard settings",
       "s.on": "Daily summary", "s.onHint": "One notice a day when something is late or due today.",
       "s.hour": "From", "s.hourHint": "The notice comes on the first open of orOS after this time.",
       "s.absorb": "Quiet the morning reminders the summary covers",
@@ -98,7 +98,8 @@
       "d.todos": "To-Do tasks: late, today and the next days",
       "d.together": "Your days together, from Together",
       "e.move": "Drag to move: {w}", "e.up": "Move up: {w}", "e.down": "Move down: {w}",
-      "e.small": "Small", "e.wide": "Wide", "e.size": "Size of {w}: {s}. Change",
+      "e.size": "Size of {w}: {s}. Change",
+      "e.S": "Small", "e.M": "Medium", "e.L": "Large", "e.F": "Full width", "p.title": "Profiles", "p.hint": "Start from a ready screen, then add or remove what you like. Only this device changes.", "p.all": "Everything", "p.freelancer": "Freelancer", "p.shop": "Small e-shop", "p.creator": "Creator / artist", "p.student": "Student", "p.home": "Home / family", "p.set": "Profile {p} set", "p.undo": "Undo",
       "e.remove": "Remove {w}", "e.add": "Add a widget", "e.addOne": "Add {w}",
       "e.reset": "Back to the standard layout", "e.all": "Every widget is on the screen.",
       "e.hint": "Drag a widget by its handle, or use the arrows. The layout is kept on this device only.",
@@ -190,7 +191,7 @@
       "ar.personal": "Personal"
     },
     el: {
-      app: "Σήμερα", refresh: "Ανανέωση", settings: "Ρυθμίσεις", close: "Κλείσιμο",
+      app: "Πίνακας", refresh: "Ανανέωση", settings: "Ρυθμίσεις", close: "Κλείσιμο",
       "cont.title": "Συνέχισε από τις άλλες συσκευές σου", "cont.go": "Συνέχισε", "cont.hide": "Απόκρυψη",
       "disc.title": "Πρόταση της εβδομάδας", "disc.game": "Ένα παιχνίδι που δεν έχεις παίξει ακόμα.",
       "disc.app": "Μια εφαρμογή που δεν έχεις ανοίξει ακόμα.", "disc.open": "Άνοιγμα", "disc.try": "Δοκίμασέ το",
@@ -209,7 +210,7 @@
       noShell: "Άνοιξε το «Σήμερα» μέσα από το orOS για να δεις τη μέρα σου.",
       ask: "Ρώτα τον Βοηθό γι' αυτό", done: "Έγινε (ανοίγει την εφαρμογή)", asked: "Άνοιξε στον Βοηθό. Τίποτα δεν στέλνεται πριν πατήσεις Αποστολή.",
       brief: "Ενημέρωση ημέρας από τον Βοηθό (στέλνει τη σύνοψη της ημέρας στην υπηρεσία AI σου· τις εφαρμογές «Ρώτα πρώτα» τις βλέπεις πριν)",
-      "s.title": "Ρυθμίσεις «Σήμερα»",
+      "s.title": "Ρυθμίσεις Πίνακα",
       "s.on": "Ημερήσια σύνοψη", "s.onHint": "Μία ειδοποίηση τη μέρα, όταν κάτι έχει καθυστερήσει ή λήγει σήμερα.",
       "s.hour": "Από", "s.hourHint": "Η ειδοποίηση έρχεται στο πρώτο άνοιγμα του orOS μετά από αυτή την ώρα.",
       "s.absorb": "Σίγαση των πρωινών υπενθυμίσεων που καλύπτει η σύνοψη",
@@ -230,7 +231,8 @@
       "d.todos": "Εργασίες: εκπρόθεσμες, σήμερα και τις επόμενες μέρες",
       "d.together": "Οι μέρες σας μαζί, από το Μαζί",
       "e.move": "Σύρε για μετακίνηση: {w}", "e.up": "Πάνω: {w}", "e.down": "Κάτω: {w}",
-      "e.small": "Μικρό", "e.wide": "Φαρδύ", "e.size": "Μέγεθος ({w}): {s}. Αλλαγή",
+      "e.size": "Μέγεθος ({w}): {s}. Αλλαγή",
+      "e.S": "Μικρό", "e.M": "Μεσαίο", "e.L": "Μεγάλο", "e.F": "Όλο το πλάτος", "p.title": "Προφίλ", "p.hint": "Ξεκίνα από μια έτοιμη οθόνη και πρόσθεσε ή βγάλε ό,τι θέλεις. Αλλάζει μόνο αυτή η συσκευή.", "p.all": "Όλα", "p.freelancer": "Ελεύθερος επαγγελματίας", "p.shop": "Μικρό e-shop", "p.creator": "Δημιουργός / καλλιτέχνης", "p.student": "Φοιτητής", "p.home": "Σπίτι / οικογένεια", "p.set": "Ορίστηκε το προφίλ «{p}»", "p.undo": "Αναίρεση",
       "e.remove": "Αφαίρεση: {w}", "e.add": "Προσθήκη γραφικού στοιχείου", "e.addOne": "Προσθήκη: {w}",
       "e.reset": "Επαναφορά της αρχικής διάταξης", "e.all": "Όλα τα γραφικά στοιχεία είναι ήδη στην οθόνη.",
       "e.hint": "Σύρε ένα στοιχείο από τη λαβή του ή χρησιμοποίησε τα βέλη. Η διάταξη μένει μόνο σε αυτή τη συσκευή.",
@@ -610,7 +612,7 @@
     cols.textContent = "";
     nodes.forEach(function (n) { cols.appendChild(n); });
     if (!WIDE || !WIDE.matches) return;
-    function one(n) { return n.classList.contains("size-small"); }
+    function one(n) { return n.classList.contains("size-M"); }
     var hs = nodes.map(function (n) { return n.offsetHeight + GAP; });
     for (var i = 0; i < nodes.length;) {
       var j = i;
@@ -867,7 +869,7 @@
     var tm = A.addDays(res.today, 1);
     var day = (res.groups.soon || []).filter(function (d) { return d.day === tm; })[0];
     var rows = day ? day.rows : [];
-    var it = { id: "soon", size: "wide" };
+    var it = { id: "soon", size: "F" };
     var box = group(it, t("eve.title"), [{ head: "", rows: rows, more: day ? day.more : {} }], "eve", res.today, t("eve.none"));
     box.className = box.className.replace("w-soon", "w-eve");
     // the first thing YOU do tomorrow (a moonrise is not a start)
@@ -899,10 +901,10 @@
     box.className += " tile";
     box.appendChild(el("div", "tile-label", t("w.clock")));
     var tm = el("div", "clock-time");
-    if (it.size === "wide") tm.setAttribute("data-sec", "1");
+    if (it.size === "L" || it.size === "F") tm.setAttribute("data-sec", "1");
     box.appendChild(tm);
     var dt = el("div", "clock-date");
-    if (it.size === "wide") dt.setAttribute("data-long", "1");
+    if (it.size === "L" || it.size === "F") dt.setAttribute("data-long", "1");
     box.appendChild(dt);
     return box;
   }
@@ -1220,7 +1222,7 @@
     tools.appendChild(up);
     tools.appendChild(dn);
     if (w.sizes.length > 1) {
-      var cur = t(it.size === "wide" ? "e.wide" : "e.small");
+      var cur = t("e." + it.size);
       var sz = el("button", "e-btn size", cur);
       sz.type = "button";
       sz.setAttribute("aria-label", t("e.size", { w: name, s: cur }));
@@ -1242,8 +1244,44 @@
     box.appendChild(bar);
     return box;
   }
+  // Profiles (Πίνακας W1b, Π9): one tap sets this device's layout;
+  // Undo brings back the layout from before.
+  var beforeProfile = null;
+  function profilesBox() {
+    var box = el("div", "profiles");
+    box.appendChild(el("h2", "", t("p.title")));
+    box.appendChild(el("p", "hint", t("p.hint")));
+    var cur = L.profileOf(layout);
+    var row = el("div", "det-acts");
+    L.PROFILE_ORDER.forEach(function (name) {
+      var b = el("button", "det-act prof-btn", t("p." + name));
+      b.type = "button";
+      b.setAttribute("aria-pressed", cur === name ? "true" : "false");
+      b.addEventListener("click", function () {
+        if (L.profileOf(layout) === name) return;
+        beforeProfile = L.norm(layout);
+        setLayout(L.profile(name));
+        render();
+        say(t("p.set", { p: t("p." + name) }));
+      });
+      row.appendChild(b);
+    });
+    if (beforeProfile) {
+      var u = el("button", "det-act quiet", t("p.undo"));
+      u.type = "button";
+      u.addEventListener("click", function () {
+        setLayout(beforeProfile);
+        beforeProfile = null;
+        render();
+      });
+      row.appendChild(u);
+    }
+    box.appendChild(row);
+    return box;
+  }
   function addPanel() {
     var box = el("section", "add-panel");
+    box.appendChild(profilesBox());
     box.appendChild(el("h2", "", t("e.add")));
     box.appendChild(el("p", "hint", t("e.hint")));
     var hid = L.hidden(layout);
