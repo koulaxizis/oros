@@ -451,17 +451,17 @@ export const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        year: { type: "integer", description: "Reading: the year, e.g. 2027." },
-        area: { type: "string", description: "Reading: only this area (name from budget_lines areas; \"\" = entries without an area)." },
+        year: { type: "integer", minimum: 1900, maximum: 2199, description: "Reading: the year, e.g. 2027." },
+        area: { type: "string", maxLength: 120, description: "Reading: only this area (name from budget_lines areas; \"\" = entries without an area)." },
         categories: { type: "boolean", description: "Reading: also by_category, each planned category's plan and actual per month." },
         cells: { type: "array", minItems: 1, maxItems: 200, items: {
           type: "object",
           properties: {
-            month: { type: "string", description: "YYYY-MM." },
+            month: { type: "string", pattern: "^\\d{4}-\\d{2}$", description: "YYYY-MM." },
             kind: { type: "string", enum: ["income", "expense"] },
-            area: { type: "string", description: "An area name from budget_lines (areas); \"\" or left out = entries without an area." },
-            category: { type: "string", description: "A main category of that kind (name or id from budget_lines); left out = the whole kind of the area." },
-            amount: { type: "string", description: "The planned amount, 0 or more, e.g. \"2400\" or \"350.50\"." },
+            area: { type: "string", maxLength: 120, description: "An area name from budget_lines (areas); \"\" or left out = entries without an area." },
+            category: { type: "string", maxLength: 120, description: "A main category of that kind (name or id from budget_lines); left out = the whole kind of the area." },
+            amount: { type: "string", maxLength: 20, description: "The planned amount, 0 or more, e.g. \"2400\" or \"350.50\"." },
             remove: { type: "boolean", description: "true: take this cell away (amount not needed)." }
           },
           required: ["month", "kind"],

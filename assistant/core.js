@@ -3499,15 +3499,15 @@
       name: "budget_plan",
       description: "Budget › Plan › Year plan: the year's planned income and expenses per month, per area and kind, optionally per main category, beside the actual amounts. Without cells it reads a year (the stored cells, each month's and area's plan, actual and result; by_category with categories: true). With cells it sets them, all or none, at most 200: month, kind, area (\"\" or left out = entries without an area), optionally category, and amount (0 or more; remove: true takes the cell away). The plan of a month, area and kind is its whole-kind cell when set, else the sum of its category cells. When cells are given:" + BUDGET_SAME,
       params: { type: "object", properties: {
-        year: { type: "integer", description: "Reading: the year, e.g. 2027." },
-        area: { type: "string", description: "Reading: only this area (\"\" = entries without an area)." },
+        year: { type: "integer", minimum: 1900, maximum: 2199, description: "Reading: the year, e.g. 2027." },
+        area: { type: "string", maxLength: 120, description: "Reading: only this area (\"\" = entries without an area)." },
         categories: { type: "boolean", description: "Reading: also by_category." },
         cells: { type: "array", minItems: 1, maxItems: 200, items: { type: "object", properties: {
-          month: { type: "string", description: "YYYY-MM." },
+          month: { type: "string", pattern: "^\\d{4}-\\d{2}$", description: "YYYY-MM." },
           kind: { type: "string", "enum": ["income", "expense"] },
-          area: { type: "string", description: "An area name from budget_lines (areas); \"\" = entries without an area." },
-          category: { type: "string", description: "A main category of that kind; left out = the whole kind of the area." },
-          amount: { type: "string", description: "The planned amount, 0 or more, e.g. \"2400\"." },
+          area: { type: "string", maxLength: 120, description: "An area name from budget_lines (areas); \"\" = entries without an area." },
+          category: { type: "string", maxLength: 120, description: "A main category of that kind; left out = the whole kind of the area." },
+          amount: { type: "string", maxLength: 20, description: "The planned amount, 0 or more, e.g. \"2400\"." },
           remove: { type: "boolean", description: "true takes this cell away." } }, required: ["month", "kind"] } } } }
     },
     budget_transfer: {
