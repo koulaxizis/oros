@@ -163,8 +163,8 @@ test("local time input round trip; prefs", () => {
   assert.equal(X.toLocalInput(t), "2026-10-13T09:05");
   assert.equal(X.hhmm(t), "09:05");
   assert.equal(X.fromLocalInput("2026-10-13 09:05"), null);
-  assert.deepEqual(X.normPrefs(null), { stops: 1, live: 0, home: null, work: null });
-  assert.deepEqual(X.normPrefs({ stops: 0, live: 1, x: 2 }), { stops: 0, live: 1, home: null, work: null });
+  assert.deepEqual(X.normPrefs(null), { stops: 1, live: 0, share: 0, home: null, work: null });
+  assert.deepEqual(X.normPrefs({ stops: 0, live: 1, x: 2 }), { stops: 0, live: 1, share: 0, home: null, work: null });
 });
 
 test("itinText and itinTrack (Save as track, GPX round trip)", () => {
@@ -280,7 +280,7 @@ test("timeSource: live rows (Transitous rt, OASA) vs the timetable", () => {
 
 // ---------- T4: Home / Work, other ways, leave in ----------
 test("normPrefs keeps Home and Work only as clean points", () => {
-  assert.deepEqual(X.normPrefs(null), { stops: 1, live: 0, home: null, work: null });
+  assert.deepEqual(X.normPrefs(null), { stops: 1, live: 0, share: 0, home: null, work: null });
   const p = X.normPrefs({ home: { lat: 37.98381234567, lon: 23.7275, name: "Σπίτι <b>", x: 1 }, work: { lat: 99, lon: 0 } });
   assert.deepEqual(p.home, { lat: 37.983812, lon: 23.7275, name: "Σπίτι <b>" });
   assert.equal(p.work, null);
@@ -430,4 +430,24 @@ test("oasaLiveFor: the live minutes of the line the ride takes", () => {
   assert.equal(X.oasaLiveFor(rows, "Β5".replace("Β", "B"), now + 5 * 60000, now), 6);
   assert.equal(X.oasaLiveFor(rows, "550", now, now), null);
   assert.equal(X.oasaLiveFor([], "040", now, now), null);
+});
+
+test("GBFS: systems in view, discovery, free vehicles, stations", () => {
+  assert.deepEqual(X.gbfsIn([37.95, 23.70, 38.0, 23.76]).map((g) => g.id), ["dott-athens"]);
+  assert.deepEqual(X.gbfsIn([37.90, 23.70, 37.92, 23.72]).map((g) => g.id), ["dott-athens", "nextbike-alimos"]);
+  assert.deepEqual(X.gbfsIn([40.6, 22.9, 40.7, 23.0]), []);
+  const disc = { data: { en: { feeds: [{ name: "free_bike_status", url: "https://x.example/f.json" }, { name: "system_information", url: "https://x.example/s.json" },
+    { name: "station_status", url: "javascript:alert(1)" }, { name: "vehicle_types", url: "https://x.example/t.json" }] } } };
+  assert.deepEqual(X.gbfsFeeds(disc, "el"), { free_bike_status: "https://x.example/f.json", vehicle_types: "https://x.example/t.json" });
+  assert.deepEqual(X.gbfsFeeds({ data: { feeds: [{ name: "vehicle_status", url: "https://x.example/v.json" }] } }), { vehicle_status: "https://x.example/v.json" });
+  const kinds = X.gbfsKinds({ data: { vehicle_types: [{ vehicle_type_id: "s", form_factor: "scooter_standing" }, { vehicle_type_id: "b", form_factor: "bicycle" }] } });
+  const free = X.normGbfsFree({ data: { bikes: [
+    { lat: 37.97, lon: 23.73, vehicle_type_id: "s", current_range_meters: 12400 },
+    { lat: 37.98, lon: 23.74, vehicle_type_id: "b" },
+    { lat: 37.98, lon: 23.74, is_reserved: true }, { lat: "x", lon: 1 }] } }, kinds);
+  assert.deepEqual(free, [{ lat: 37.97, lon: 23.73, kind: "scooter", km: 12 }, { lat: 37.98, lon: 23.74, kind: "bike", km: null }]);
+  const st = X.normGbfsStations({ data: { stations: [{ station_id: "1", lat: 37.91, lon: 23.71, name: "Μαρίνα" }, { station_id: "2", lat: 37.92, lon: 23.72, name: [{ text: "Πλατεία", language: "el" }] }, { station_id: "3", lat: 37.93, lon: 23.73, name: "Off" }] } },
+    { data: { stations: [{ station_id: "1", num_bikes_available: 4, num_docks_available: 6, is_renting: true }, { station_id: "2", num_vehicles_available: 0 }, { station_id: "3", is_renting: false, num_bikes_available: 3 }] } });
+  assert.deepEqual(st, [{ lat: 37.91, lon: 23.71, name: "Μαρίνα", bikes: 4, docks: 6 }, { lat: 37.92, lon: 23.72, name: "Πλατεία", bikes: 0, docks: null }]);
+  assert.deepEqual(X.normGbfsFree(null), []);
 });

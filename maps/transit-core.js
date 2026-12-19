@@ -32,13 +32,15 @@
 //   - Since 1.6.0 (T6): OASA bus positions (normOasaVehicles), the
 //     vehicle of each live arrival, and the live minutes of a ride in
 //     Go mode (oasaLiveFor).
+//   - Since 1.7.0 (T6): shared bikes and scooters from open GBFS feeds
+//     (gbfsFeeds, normGbfsFree, normGbfsStations).
 //
 // API: window.OrosMapsTransit (module.exports in Node).
 // ============================================================
 (function (root) {
   "use strict";
 
-  var VER = "1.6.0";
+  var VER = "1.7.0";
   var BASE = "https://api.transitous.org/api/";
   var API_VERSIONS = ["v6", "v5"];
   var SOURCES_URL = "https://transitous.org/sources/";
@@ -393,7 +395,7 @@
   }
   function normPrefs(p) {
     p = p && typeof p === "object" ? p : {};
-    return { stops: p.stops === 0 ? 0 : 1, live: p.live ? 1 : 0, home: normSaved(p.home), work: normSaved(p.work) };
+    return { stops: p.stops === 0 ? 0 : 1, live: p.live ? 1 : 0, share: p.share ? 1 : 0, home: normSaved(p.home), work: normSaved(p.work) };
   }
 
   // ---------- out ----------
@@ -733,6 +735,71 @@
     return null;
   }
 
+  // ---------- T6: shared bikes and scooters (GBFS 2.x) ----------
+  // The open systems in Greece (Mobility Database), each with the box
+  // it serves: asked only while the map shows that box.
+  var GBFS = [
+    { id: "dott-athens", name: "Dott", url: "https://gbfs.api.ridedott.com/public/v2/athens/gbfs.json", box: [37.85, 23.55, 38.10, 23.90] },
+    { id: "nextbike-alimos", name: "nextbike Alimos", url: "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_gv/gbfs.json", box: [37.89, 23.69, 37.94, 23.75] }
+  ];
+  function gbfsIn(bounds) {   // bounds [s, w, n, e]
+    if (!Array.isArray(bounds) || bounds.length !== 4) return [];
+    return GBFS.filter(function (g) { return !(g.box[2] < bounds[0] || g.box[0] > bounds[2] || g.box[3] < bounds[1] || g.box[1] > bounds[3]); });
+  }
+  // The discovery file → { name: https url } of the feeds we read.
+  function gbfsFeeds(j, lang) {
+    var d = j && j.data, out = {};
+    if (!d || typeof d !== "object") return out;
+    var list = Array.isArray(d.feeds) ? d.feeds : null;
+    if (!list) { var k = d[lang] || d.en || d[Object.keys(d)[0]]; list = k && Array.isArray(k.feeds) ? k.feeds : []; }
+    list.slice(0, 40).forEach(function (f) {
+      if (!f || typeof f.name !== "string" || typeof f.url !== "string" || !/^https:\/\/[^\s]+$/.test(f.url)) return;
+      if (["free_bike_status", "vehicle_status", "station_information", "station_status", "vehicle_types"].indexOf(f.name) >= 0) out[f.name] = f.url;
+    });
+    return out;
+  }
+  function gbfsKinds(types) {
+    var out = {};
+    var l = types && types.data && Array.isArray(types.data.vehicle_types) ? types.data.vehicle_types : [];
+    l.slice(0, 50).forEach(function (t) {
+      if (!t || typeof t.vehicle_type_id !== "string") return;
+      out[t.vehicle_type_id] = t.form_factor === "scooter" || t.form_factor === "scooter_standing" || t.form_factor === "scooter_seated" ? "scooter" : "bike";
+    });
+    return out;
+  }
+  // Free-floating vehicles → [{ lat, lon, kind, km }] (kind bike | scooter;
+  // km: range left when the feed says), reserved or disabled ones left out.
+  function normGbfsFree(j, kinds) {
+    var d = j && j.data, l = d && (Array.isArray(d.bikes) ? d.bikes : Array.isArray(d.vehicles) ? d.vehicles : null);
+    if (!l) return [];
+    kinds = kinds || {};
+    var out = [];
+    l.slice(0, 3000).forEach(function (b) {
+      if (!b || !okLat(b.lat) || !okLon(b.lon) || b.is_reserved === true || b.is_disabled === true || b.is_reserved === 1 || b.is_disabled === 1) return;
+      var km = typeof b.current_range_meters === "number" && isFinite(b.current_range_meters) ? Math.round(b.current_range_meters / 1000) : null;
+      out.push({ lat: b.lat, lon: b.lon, kind: kinds[b.vehicle_type_id] || "bike", km: km });
+    });
+    return out;
+  }
+  // Docks → [{ lat, lon, name, bikes, docks }] (renting stations only).
+  function normGbfsStations(info, status) {
+    var a = info && info.data && Array.isArray(info.data.stations) ? info.data.stations : [];
+    var b = status && status.data && Array.isArray(status.data.stations) ? status.data.stations : [];
+    var st = {};
+    b.slice(0, 3000).forEach(function (x) { if (x && typeof x.station_id === "string") st[x.station_id] = x; });
+    var out = [];
+    a.slice(0, 3000).forEach(function (x) {
+      if (!x || typeof x.station_id !== "string" || !okLat(x.lat) || !okLon(x.lon)) return;
+      var s2 = st[x.station_id];
+      if (!s2 || s2.is_renting === false || s2.is_renting === 0) return;
+      var nb = Number(s2.num_bikes_available != null ? s2.num_bikes_available : s2.num_vehicles_available);
+      var nd = Number(s2.num_docks_available);
+      var nm = typeof x.name === "string" ? x.name : Array.isArray(x.name) && x.name[0] ? x.name[0].text : "";
+      out.push({ lat: x.lat, lon: x.lon, name: str(nm, 80), bikes: isFinite(nb) && nb >= 0 ? Math.min(nb, 999) : 0, docks: isFinite(nd) && nd >= 0 ? Math.min(nd, 999) : null });
+    });
+    return out;
+  }
+
   var API = {
     VER: VER, BASE: BASE, API_VERSIONS: API_VERSIONS, SOURCES_URL: SOURCES_URL,
     MODES: MODES, GROUP_COLOR: GROUP_COLOR, TIME_MODES: TIME_MODES,
@@ -740,6 +807,7 @@
     nearestStops: nearestStops, staleVerdict: staleVerdict,
     distM: distM, walkMin: walkMin, compareModes: compareModes, leaveIn: leaveIn, normSaved: normSaved,
     normOasaVehicles: normOasaVehicles, athensOffsetMin: athensOffsetMin, oasaLiveFor: oasaLiveFor,
+    GBFS: GBFS, gbfsIn: gbfsIn, gbfsFeeds: gbfsFeeds, gbfsKinds: gbfsKinds, normGbfsFree: normGbfsFree, normGbfsStations: normGbfsStations,
     goStep: goStep, normExits: normExits, bestExit: bestExit, exitsQuery: exitsQuery, normTrip: normTrip, tripOf: tripOf, catchVerdict: catchVerdict, stopsByWalk: stopsByWalk, timeSource: timeSource,
     oasaStop: oasaStop, normOasaRoutes: normOasaRoutes, normOasaArrivals: normOasaArrivals,
     planUrl: planUrl, stoptimesUrl: stoptimesUrl, stopsUrl: stopsUrl, tripsUrl: tripsUrl,

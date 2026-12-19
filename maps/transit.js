@@ -86,6 +86,11 @@
       "trn.near.walk": "{m} min",
       "trn.src.sched": "timetable",
       "trn.src.note": "Times marked live come from the operator now; the others come from the timetable.",
+      "trn.show.share": "Shared bikes and scooters",
+      "trn.share.hint": "From the operators' open data (GBFS), in Athens for now. Zoom in to see them.",
+      "trn.share.bike": "Shared bike", "trn.share.scooter": "Shared scooter", "trn.share.km": "{n} km range",
+      "trn.share.st": "{s}: {b} bikes, {d} free docks", "trn.share.st.nod": "{s}: {b} bikes",
+      "trn.credit.share": "Shared vehicles: {by} (GBFS)",
       "trn.bus.show": "Show this bus on the map",
       "trn.bus.here": "{l}: here {a} ago (OASA)", "trn.bus.none": "OASA does not say where this bus is right now.",
       "trn.go.live": "live: in {m} min", "trn.go.live.now": "live: now",
@@ -210,6 +215,11 @@
       "trn.near.walk": "{m} λεπ.",
       "trn.src.sched": "πρόγραμμα",
       "trn.src.note": "Οι ώρες με το σήμα «ζωντανά» έρχονται τώρα από τον φορέα· οι άλλες από το πρόγραμμα δρομολογίων.",
+      "trn.show.share": "Κοινόχρηστα ποδήλατα και πατίνια",
+      "trn.share.hint": "Από τα ανοιχτά δεδομένα των εταιρειών (GBFS), προς το παρόν στην Αθήνα. Κάνε ζουμ για να τα δεις.",
+      "trn.share.bike": "Κοινόχρηστο ποδήλατο", "trn.share.scooter": "Κοινόχρηστο πατίνι", "trn.share.km": "αυτονομία {n} km",
+      "trn.share.st": "{s}: {b} ποδήλατα, {d} ελεύθερες θέσεις", "trn.share.st.nod": "{s}: {b} ποδήλατα",
+      "trn.credit.share": "Κοινόχρηστα οχήματα: {by} (GBFS)",
       "trn.bus.show": "Δείξε αυτό το λεωφορείο στον χάρτη",
       "trn.bus.here": "{l}: εδώ πριν από {a} (ΟΑΣΑ)", "trn.bus.none": "Ο ΟΑΣΑ δεν λέει αυτή τη στιγμή πού είναι αυτό το λεωφορείο.",
       "trn.go.live": "ζωντανά: σε {m} λεπ.", "trn.go.live.now": "ζωντανά: τώρα",
@@ -763,6 +773,57 @@
       if (my !== boardSeq || !board.oasa) return;
       board.oasa.busy = false; board.oasa.err = true; board.oasa.done = true;
       render();
+    });
+  }
+  // T6: shared bikes and scooters (open GBFS), zoom ≥ 15, every 60 s at most.
+  var shareLayer = L.layerGroup(), SHARE_ZOOM = 15, shareCache = {};
+  function boundsArr() { var b = map.getBounds(); return [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()]; }
+  function getJson(u) { return fetch(u, { headers: { Accept: "application/json" } }).then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); }); }
+  function shareSystem(g) {
+    var c = shareCache[g.id];
+    if (c && (c.busy || Date.now() - c.at < 60000)) return c.busy || Promise.resolve(c);
+    var p = (c && c.feeds ? Promise.resolve(c.feeds) : getJson(g.url).then(function (j) { return X.gbfsFeeds(j, LANG); }))
+      .then(function (f) {
+        var free = f.free_bike_status || f.vehicle_status;
+        return Promise.all([
+          free ? getJson(free).catch(function () { return null; }) : null,
+          f.vehicle_types ? (c && c.kinds ? c.kinds : getJson(f.vehicle_types).then(X.gbfsKinds).catch(function () { return {}; })) : {},
+          f.station_information && f.station_status ? Promise.all([getJson(f.station_information), getJson(f.station_status)]).catch(function () { return null; }) : null
+        ]).then(function (r) {
+          var kinds = r[1] || {};
+          shareCache[g.id] = { at: Date.now(), feeds: f, kinds: kinds, free: X.normGbfsFree(r[0], kinds), st: r[2] ? X.normGbfsStations(r[2][0], r[2][1]) : [] };
+          return shareCache[g.id];
+        });
+      }).catch(function () { shareCache[g.id] = { at: Date.now(), feeds: c && c.feeds, free: [], st: [] }; return shareCache[g.id]; });
+    shareCache[g.id] = { at: c ? c.at : 0, busy: p, feeds: c && c.feeds, kinds: c && c.kinds };
+    return p;
+  }
+  function loadShare() {
+    if (!modeOn || !prefs.share) return;
+    shareLayer.addTo(map);
+    if (map.getZoom() < SHARE_ZOOM || !online()) { shareLayer.clearLayers(); return; }
+    var bb = boundsArr();
+    Promise.all(X.gbfsIn(bb).map(shareSystem)).then(function (all) {
+      if (!modeOn || !prefs.share) return;
+      shareLayer.clearLayers();
+      var lb = map.getBounds(), n = 0;
+      all.forEach(function (c) {
+        (c.free || []).forEach(function (v) {
+          if (n > 400 || !lb.contains([v.lat, v.lon])) return;
+          n++;
+          var m = L.circleMarker([v.lat, v.lon], { radius: 6, weight: 2, color: "#fff", fillOpacity: 0.95, fillColor: v.kind === "scooter" ? "#805ad5" : "#2f855a" });
+          m.bindTooltip(t("share." + v.kind) + (v.km != null ? " · " + t("share.km", { n: v.km }) : ""));
+          m.addTo(shareLayer);
+        });
+        (c.st || []).forEach(function (s2) {
+          if (n > 400 || !lb.contains([s2.lat, s2.lon])) return;
+          n++;
+          var h = el("span", "trn-share-st" + (s2.bikes ? "" : " empty"), String(s2.bikes));
+          var m = L.marker([s2.lat, s2.lon], { icon: L.divIcon({ className: "trn-share-i", html: h, iconSize: null, iconAnchor: [11, 11] }), keyboard: false });
+          m.bindTooltip(s2.docks != null ? t("share.st", { s: s2.name, b: s2.bikes, d: s2.docks }) : t("share.st.nod", { s: s2.name, b: s2.bikes }));
+          m.addTo(shareLayer);
+        });
+      });
     });
   }
   // T6: where an arriving bus is now (OASA getBusLocation, its route).
@@ -1332,6 +1393,16 @@
       render();
     }, "trn-live-cb"));
     if (prefs.live) tg.appendChild(el("p", "osm-small", map.getZoom() < LIVE_ZOOM ? t("zoom.live") : t("live.hint")));
+    tg.appendChild(check(t("show.share"), prefs.share, function (on) {
+      prefs.share = on ? 1 : 0; writePrefs();
+      if (on) loadShare(); else shareLayer.clearLayers();
+      render();
+    }, "trn-share-cb"));
+    if (prefs.share) {
+      tg.appendChild(el("p", "osm-small", t("share.hint")));
+      var sys = X.gbfsIn(boundsArr()).map(function (g) { return g.name; });
+      if (sys.length) tg.appendChild(el("p", "osm-small trn-credit", t("credit.share", { by: sys.join(", ") })));
+    }
     body.appendChild(tg);
     renderPacks(body);
     body.appendChild(el("p", "osm-small", t("beta")));
@@ -1871,6 +1942,7 @@
       liveTimers(!!prefs.live);
       leaveTick(true);
       if (prefs.live) loadLive(true);
+      if (prefs.share) loadShare();
       // the device's timetables, and tonight's builds when online
       pkLoad().then(function () { return pkManifest(false); }).then(function () { if (modeOn) render(); });
       render();
@@ -1881,6 +1953,7 @@
       stopsLayer.clearLayers(); stopsBox = null; clearLive();
       liveTimers(false); boardTimerOn(false); leaveTick(false); goStop(true);
       busLayer.clearLayers(); map.removeLayer(busLayer);
+      shareLayer.clearLayers(); map.removeLayer(shareLayer);
       placesEdit = false;
       planSeq++; boardSeq++;
       plan.busy = false; board.busy = false;
@@ -1906,6 +1979,7 @@
     clearTimeout(moveTimer);
     moveTimer = setTimeout(function () {
       loadStops();
+      if (prefs.share) loadShare();
       if (prefs.live) { loadLive(true); if (view.v === "plan") render(); }
     }, 400);
   });
