@@ -2210,3 +2210,23 @@ body.trn-itin .route-alt { opacity: 0.25; }
 .ofr-chip { color: var(--accent); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
 @media (pointer: coarse) and (max-width: 400px) { .ofr-chip { font-size: 11px; line-height: 1.2; } }
 .ofr-box .odr-note { margin-bottom: 6px; }
+
+/* T10: my timetables (tt.js) */
+.trn-tt-list { margin: 6px 0; }
+.trn-tt-i { padding: 8px 0; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px; }
+.trn-tt-i:last-child { border-bottom: 0; }
+.trn-tt-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.trn-tt-top b, .trn-tt-ends, .trn-tt-note { overflow-wrap: anywhere; }
+.trn-tt-src { color: var(--text-dim); }
+.trn-tt-src.est { color: #b7791f; }
+.trn-tt .trn-row { flex-wrap: wrap; justify-content: flex-start; }
+.trn-tt-dlg { max-height: calc(100vh - 32px); overflow-y: auto; }
+.trn-tt-form { display: flex; flex-direction: column; gap: 8px; }
+.trn-tt-f { display: flex; flex-direction: column; gap: 3px; }
+.trn-tt-f .osm-in { width: 100%; box-sizing: border-box; }
+.trn-tt-days { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.trn-tt-day { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; }
+.trn-tt-here.on { border-color: var(--accent); color: var(--accent); }
+.trn-tt-secs { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.trn-tt-sec { text-align: left; width: 100%; }
+.trn-tt-st .osm-mini { margin-top: 4px; }

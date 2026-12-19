@@ -305,7 +305,7 @@
     }
   };
   if (window.orosI18n) window.orosI18n.table(STR, "maps", LANG);
-  function loc() { return window.orosI18n ? window.orosI18n.locale(LANG) : (loc()); }
+  function loc() { return window.orosI18n ? window.orosI18n.locale(LANG) : LANG; }
   // Decimal comma (Greek, German…): what the language's locale writes.
   function comma() { if (LANG === "el") return true; if (LANG === "en") return false; try { return (1.5).toLocaleString(loc()).indexOf(",") >= 0; } catch (e) { return false; } }
   function t(k, vars) {
@@ -958,7 +958,12 @@
     function fromPacks() {
       return pkLoad().then(function () {
         var near = pkNear(lat, lon, 4);
-        if (!near.length) { toast(t(online() ? "near.none" : "offline")); return; }
+        if (!near.length) {
+          // T10: no stop here, but one of my timetables leaves near (tt.js)
+          if (H.trnNoStop && H.trnNoStop(lat, lon)) return;
+          toast(t(online() ? "near.none" : "offline"));
+          return;
+        }
         openBoard(near[0].s.id, near[0].s.name, near[0].s, near);
       });
     }
@@ -1478,10 +1483,15 @@
       if (sys.length) tg.appendChild(el("p", "osm-small trn-credit", t("credit.share", { by: sys.join(", ") })));
     }
     body.appendChild(tg);
+    // T10: my timetables (maps/tt.js) and other sections
+    hooks("trnPlan", body, null);
     renderPacks(body);
     body.appendChild(el("p", "osm-small", t("beta")));
     credit(body);
     panel.appendChild(body);
+  }
+  function hooks(name, body, ctx) {
+    (H[name] || []).forEach(function (fn) { try { fn(body, ctx); } catch (e) {} });
   }
   function check(label, on, fn, id) {
     var lab = el("label", "trn-check");
@@ -1878,6 +1888,7 @@
       body.appendChild(el("p", "osm-small trn-pknote", t(online() ? "src.pack" : "offline.pack", { p: pkName(board.srcPack) })));
       pkCredit(body, board.srcPack);
     }
+    hooks("trnBoard", body, board.lat != null ? { lat: board.lat, lon: board.lon, walk: board.walk } : null);
     credit(body);
     if (board.oasa) body.appendChild(el("p", "osm-small trn-credit", t("credit.oasa")));
     panel.appendChild(body);
@@ -2113,6 +2124,7 @@
 
   window.__orosMapsTransit = {
     open: openWith, close: function () { setMode(false); }, setMode: setMode,
+    refresh: function () { render(); },
     board: openBoard, boardNear: boardNear, search: search,
     // T9 (quests): bus stops of the timetables on this device around a point
     packStops: function (lat, lon, radius) {
