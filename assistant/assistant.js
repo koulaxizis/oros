@@ -3857,7 +3857,7 @@
                                             changes: chgApps.length > 0, creates: crIds, links: lkOn, partnerLinks: plOn, web: !!wmode && wmode !== "native", page: wmode === "native",
                                             actions: acts, history: hiOn,
                                             recipes: rcApps.map(function (a) { return a.id; }), rules: ruOn, newsletter: nlOn, cover: cvOn, openFile: fileOn, edits: edCats, rebuild: rbOn, house: rbOn, epub: rbOn, mockup: !builtin && !!installed().mockups && inFocus("mockups"),
-                                            lines: lineIds(apps), mail: mailOn(apps), kbCols: kbColsOn(chgApps), pubLink: pubLinkOn(apps, chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), stockGate: stOn(chgApps), nlGroups: ngOn, files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode });
+                                            lines: lineIds(apps), mail: mailOn(apps), kbCols: kbColsOn(chgApps), pubLink: pubLinkOn(apps, chgApps), budget: bgOn(chgApps), bankNow: bnOn(chgApps), invRecord: ivOn(chgApps), stockGate: stOn(chgApps), nlGroups: ngOn, files: cfOn(apps, chgApps), fonts: !data.set.chat && !ro, music: true, github: ghOn, printful: pfOn, mailerlite: mlOn, buffer: bfOn, siteBridge: sbTools, calc: true, check: !builtin && !!wmode });
     if (ro) tools = tools.filter(function (x) { return !!RT_READ[x.name]; }).concat(builtin ? [] : RT.TOOLS);
     if (lean) tools = C.leanTools(tools, focus);
     var system = C.systemPrompt({
@@ -4127,6 +4127,7 @@
     }
     if (call.name === "app_summary") return appSummary(c, call.args, apps);
     if (call.name === "list_fonts") return listFonts(call.args);
+    if (call.name === "music_rhythms") return musicRhythms(call.args);   // MUSIC-RHY
     if (LINE_APPS[call.name]) return lineTool(c, call.name, call.args, apps);
     if (call.name === "mail_list") return mailListTool(c, call.args, apps);          // AS-MAIL
     if (call.name === "mail_attachment") return mailAttTool(c, call.args, apps);
@@ -8869,6 +8870,21 @@
       card.appendChild(acts);
     }
     host.appendChild(card);
+  }
+
+  // ---------- music_rhythms (MUSIC-RHY) ----------
+  // NULL JSFX's rhythm reference, studio/nullfx/rhythms.json (the nullfx
+  // sync copies it from null-jsfx tools/, from NULL JSFX 4.5): read the
+  // first time, kept for the page's life; core.js rhythmsAnswer chooses.
+  var rhyData = null;
+  function musicRhythms(args) {
+    var got = rhyData ? Promise.resolve(rhyData) : fetch("../studio/nullfx/rhythms.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; });
+    return got.then(function (j) {
+      if (!j) return { content: "Error: NULL JSFX's rhythm reference is not in this orOS yet (it comes with the NULL JSFX 4.5 effects in Studio), or orOS is offline.", err: 1 };
+      rhyData = j;
+      var a = C.rhythmsAnswer(j, args);
+      return a.err ? { content: "Error: " + a.err, err: 1 } : { content: a.text };
+    });
   }
 
   // ---------- list_fonts (FM-7) ----------
@@ -14198,7 +14214,7 @@
     var wr = ga.write.filter(function (a) { return a.id !== "files"; });
     var on = wr.length > 0, rd = {}, have = installed();
     ga.read.forEach(function (a) { if (have[a.id]) rd[a.id] = 1; });
-    var tools = C.toolsFor({ data: ga.read.length > 0, summary: summaryIds(ga.read).length > 0, fonts: ga.read.length > 0,
+    var tools = C.toolsFor({ data: ga.read.length > 0, summary: summaryIds(ga.read).length > 0, fonts: ga.read.length > 0, music: true,
                              changes: chg.length > 0, creates: crIds,
                              links: crIds.indexOf("crm") >= 0 && crIds.indexOf("contacts") >= 0,
                              partnerLinks: partnerLinksOn(crIds, wr), history: ga.write.length > 0,
