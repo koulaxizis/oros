@@ -118,6 +118,13 @@
       "c.e.inside":    "A folder cannot go into itself",
       "c.e.verify":    "The copy did not match the original; the original was kept",
       "c.e.notempty":  "The folder is not empty",
+      "c.bt":          "Send to a phone (Bluetooth)",
+      "c.btPick":      "Send to which device?",
+      "c.btNone":      "No paired phone. Pair it first in the System panel › Bluetooth.",
+      "c.btSending":   "Sending “{name}” to {d}. Accept it on the phone.",
+      "c.btDone":      "“{name}” reached {d}",
+      "c.btFail":      "“{name}” did not reach {d}: {m}",
+      "c.btError":     "Could not send “{name}”: {m}",
       "c.e.offline":   "orOS cannot reach the computer's files right now",
       "c.e.off":       "The Local disk is switched off in Settings › System",
       "c.e.norecycle": "This drive has no Recycle Bin. Delete it in Windows' File Explorer if you are sure.",
@@ -225,6 +232,13 @@
       "c.e.inside":    "Ένας φάκελος δεν μπορεί να μπει μέσα στον εαυτό του",
       "c.e.verify":    "Το αντίγραφο δεν ταίριαξε με το πρωτότυπο· το πρωτότυπο κρατήθηκε",
       "c.e.notempty":  "Ο φάκελος δεν είναι άδειος",
+      "c.bt":          "Αποστολή σε κινητό (Bluetooth)",
+      "c.btPick":      "Σε ποια συσκευή να σταλεί;",
+      "c.btNone":      "Δεν υπάρχει συζευγμένο κινητό. Κάνε πρώτα σύζευξη από τον πίνακα Συστήματος › Bluetooth.",
+      "c.btSending":   "Στέλνεται το «{name}» στο {d}. Αποδέξου το στο κινητό.",
+      "c.btDone":      "Το «{name}» έφτασε στο {d}",
+      "c.btFail":      "Το «{name}» δεν έφτασε στο {d}: {m}",
+      "c.btError":     "Δεν στάλθηκε το «{name}»: {m}",
       "c.e.offline":   "Το orOS δεν φτάνει αυτή τη στιγμή στα αρχεία του υπολογιστή",
       "c.e.off":       "Ο Τοπικός δίσκος είναι κλειστός στις Ρυθμίσεις › Σύστημα",
       "c.e.norecycle": "Αυτός ο δίσκος δεν έχει Κάδο Ανακύκλωσης. Αν είσαι σίγουρος, διάγραψέ το από την Εξερεύνηση αρχείων των Windows.",
@@ -793,6 +807,7 @@
       list.splice(1, 0, { label: t("c.zip"), value: "zip" });
       if (!r.dir && /\.zip$/i.test(r.name)) list.splice(1, 0, { label: t("c.extract"), value: "extract" });
     }
+    if (!r.dir && btOn) list.splice(list.length - 2, 0, { label: t("c.bt"), value: "bt" });
     if (!r.dir) list.unshift({ label: t("c.preview"), value: "preview" });
     dialog(r.name, null, list, "cmp-acts").then(function (v) {
       if (v === "oros") { if (r.dir) { leave(); if (ctx && ctx.openDrive) ctx.openDrive(m.path); } else openInOros(r, m); }
@@ -802,7 +817,50 @@
       else if (v === "disk") copyToDisk([r]);
       else if (v === "rename") rename(r);
       else if (v === "trash") remove(r);
+      else if (v === "bt") sendToPhone(r);
     });
+  }
+
+  // ---------- Bluetooth (BT-FILES, orOS USB) ----------
+  // A file of this computer goes to a paired phone through the launcher
+  // (op btsend → oros-system, obexd); the phone's person accepts it there.
+  // btOn: the launcher has the call (GET bluetooth answered once).
+  var btOn = false;
+  function btProbe() {
+    api.bluetooth().then(function () { btOn = true; }, function () { btOn = false; });
+  }
+  function sendToPhone(r) {
+    api.bluetooth().then(function (st) {
+      var devs = (st && st.devices) || [];
+      if (!devs.length) { toast(t("c.btNone")); return null; }
+      if (devs.length === 1) return devs[0];
+      var btns = devs.map(function (d) { return { label: String(d.name || d.mac), value: d }; });
+      btns.push({ label: t("c.cancel"), value: null });
+      return dialog(t("c.btPick"), null, btns, "cmp-acts");
+    }).then(function (d) {
+      if (!d) return;
+      var name = String(d.name || d.mac);
+      return api.op({ op: "btsend", path: r.path, dev: String(d.mac) }).then(function (res) {
+        toast(t("c.btSending", { name: r.name, d: name }));
+        watchSend(res && res.id, r.name, name);
+      });
+    }).catch(function (e) {
+      toast(t("c.btError", { name: r.name, m: (e && (e.message || e.code)) || "" }));
+    });
+  }
+  function watchSend(id, file, dev) {
+    if (!id) return;
+    var tries = 0;
+    var timer = setInterval(function () {
+      if (++tries > 400) { clearInterval(timer); return; }   // 10 minutes
+      api.bluetooth().then(function (st) {
+        var s = ((st && st.sends) || []).filter(function (x) { return x && x.id === id; })[0];
+        if (!s || (s.status !== "done" && s.status !== "failed")) return;
+        clearInterval(timer);
+        if (s.status === "done") toast(t("c.btDone", { name: file, d: dev }));
+        else toast(t("c.btFail", { name: file, d: dev, m: String(s.error || "") }));
+      }, function () {});
+    }, 1500);
   }
 
   // ---------- preview ----------
@@ -1217,6 +1275,7 @@
       available = ok;
       if (!ok) return;
       api.roots().then(function (r) { win = C.isWindows(r); if (active) load(); }, function () {});
+      btProbe();
       if (ctx.onAvailable) ctx.onAvailable();
       var view = readView();
       if (pendingAt) enter(pendingAt);

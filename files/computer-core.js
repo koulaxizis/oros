@@ -22,8 +22,8 @@
 //
 // Contract (oros-portable launcher/computerfs.go, README "Computer
 // files"): GET roots | list?path= | stat?path= | raw?path= (Range) |
-// trash | disks; PUT raw?path=[&replace=1][&ifmtime=ms]; POST op
-// {op: mkdir|rename|copy|move|trash|restore|purge|mount|unmount|recyclebin,
+// trash | disks | bluetooth; PUT raw?path=[&replace=1][&ifmtime=ms]; POST op
+// {op: mkdir|rename|copy|move|trash|restore|purge|mount|unmount|recyclebin|btsend,
 // path, to, root, id, dev}; GET consent {state, fixed}, POST consent
 // {on}. Errors: {error: code, message}.
 // ============================================================
@@ -277,6 +277,9 @@
         });
       },
       disks: function () { return call("GET", "disks"); },
+      // BT-FILES (orOS USB): { devices: [{ mac, name, connected }], sends:
+      // [{ id, name, device, size, sent, status, error }] }; 404 elsewhere.
+      bluetooth: function () { return call("GET", "bluetooth"); },
       // DRIVE-OPEN: { folders: [{ path, remote, paused }] }; an older
       // launcher answers 404, which reads as none.
       drive: function () {
