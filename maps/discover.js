@@ -57,7 +57,7 @@
       "dsc.s.opens": "Closed · opens {t}", "dsc.s.unknown": "Hours unknown",
       "dsc.go": "Go here", "dsc.save": "Save", "dsc.saved": "Saved to Saved places", "dsc.hours": "Opening hours",
       "dsc.site": "Website", "dsc.call": "Call",
-      "dsc.w.read": "Read on Wikipedia", "dsc.w.n": "{n} articles within {d}",
+      "dsc.w.read": "Read on Wikipedia", "dsc.w.readv": "Read the travel guide", "dsc.w.pt": "By public transport", "dsc.w.n": "{n} articles within {d}",
       "dsc.p.zoom": "Zoom in closer to see photos.", "dsc.p.n": "{n} photos in view", "dsc.p.open": "Open in Panoramax",
       "dsc.p.by": "By {b}", "dsc.p.look": "Photo looking {dir}", "dsc.unnamed": "No name",
       "dsc.dir.0": "north", "dsc.dir.1": "north-east", "dsc.dir.2": "east", "dsc.dir.3": "south-east",
@@ -92,7 +92,7 @@
       "dsc.s.opens": "Κλειστό · ανοίγει {t}", "dsc.s.unknown": "Άγνωστο ωράριο",
       "dsc.go": "Πήγαινε εδώ", "dsc.save": "Αποθήκευση", "dsc.saved": "Αποθηκεύτηκε στις Αποθηκευμένες τοποθεσίες", "dsc.hours": "Ωράριο",
       "dsc.site": "Ιστότοπος", "dsc.call": "Κλήση",
-      "dsc.w.read": "Διάβασε στη Wikipedia", "dsc.w.n": "{n} άρθρα σε {d}",
+      "dsc.w.read": "Διάβασε στη Wikipedia", "dsc.w.readv": "Διάβασε τον ταξιδιωτικό οδηγό", "dsc.w.pt": "Με ΜΜΜ", "dsc.w.n": "{n} άρθρα σε {d}",
       "dsc.p.zoom": "Μεγέθυνε τον χάρτη για να δεις φωτογραφίες.", "dsc.p.n": "{n} φωτογραφίες στην οθόνη", "dsc.p.open": "Άνοιγμα στο Panoramax",
       "dsc.p.by": "Από {b}", "dsc.p.look": "Φωτογραφία προς {dir}", "dsc.unnamed": "Χωρίς όνομα",
       "dsc.dir.0": "βορρά", "dsc.dir.1": "βορειοανατολικά", "dsc.dir.2": "ανατολή", "dsc.dir.3": "νοτιοανατολικά",
@@ -183,7 +183,7 @@
 
   // ---------- device-local prefs ----------
   var TABS = ["places", "wiki", "photos"], EXT = {}, wantTab = "";
-  var prefs = { tab: "places", cat: "restaurant", open: 0 };
+  var prefs = { tab: "places", cat: "restaurant", open: 0, voy: 0 };
   try {
     var pr = JSON.parse(localStorage.getItem(PREFS_KEY) || "null");
     if (pr && typeof pr === "object") {
@@ -191,6 +191,7 @@
       else if (/^[a-z]{1,20}$/.test(pr.tab || "")) wantTab = pr.tab;   // a tab a later module adds
       if (DC.catById(pr.cat)) prefs.cat = pr.cat;
       prefs.open = pr.open ? 1 : 0;
+      prefs.voy = pr.voy ? 1 : 0;
     }
   } catch (e) {}
   function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} }
@@ -250,7 +251,14 @@
       var b = map.getBounds();
       req = fetch(DC.photosUrl(b.getSouth(), b.getWest(), b.getNorth(), b.getEast(), 150)).then(json).then(function (j) { return DC.parsePhotos(j); });
     } else if (tab === "wiki") {
-      req = fetch(DC.wikiUrl(LANG, c.lat, c.lon, Math.min(10000, r))).then(json).then(function (j) { return DC.parseWiki(j, LANG, c); });
+      // Wikipedia or (T7) Wikivoyage; a Wikivoyage with nothing here in
+      // the app language asks the English one
+      var site = prefs.voy ? "wikivoyage" : "wikipedia";
+      req = fetch(DC.wikiUrl(LANG, c.lat, c.lon, Math.min(10000, r), site)).then(json).then(function (j) { return DC.parseWiki(j, LANG, c, site); })
+        .then(function (items) {
+          if (items.length || site !== "wikivoyage" || LANG === "en") return items;
+          return fetch(DC.wikiUrl("en", c.lat, c.lon, Math.min(10000, r), site)).then(json).then(function (j) { return DC.parseWiki(j, "en", c, site); });
+        });
     } else {
       var cat = prefs.cat;
       req = fetch(OVERPASS, {
@@ -373,9 +381,10 @@
     if (x.thumb) { var im = el("img", "dsc-thumb"); im.src = x.thumb; im.alt = ""; im.loading = "lazy"; w.appendChild(im); }
     w.appendChild(el("b", "", x.title));
     if (x.desc) w.appendChild(el("div", "dsc-pop-s", x.desc));
-    w.appendChild(link(t("w.read"), x.url));
+    w.appendChild(link(/wikivoyage\.org\//.test(x.url) ? t("w.readv") : t("w.read"), x.url));
     var act = el("div", "pop-actions");
     act.appendChild(button(t("go"), "", function () { map.closePopup(); setMode(false); if (H.routeTo) H.routeTo({ lat: x.lat, lon: x.lon, name: x.title }); }));
+    if (H.openTransit) act.appendChild(button(t("w.pt"), "dsc-pt", function () { map.closePopup(); setMode(false); H.openTransit({ me: true }, { lat: x.lat, lon: x.lon, name: x.title }); }));
     w.appendChild(act);
     return w;
   }
@@ -488,6 +497,19 @@
   }
   function renderWiki(body) {
     var cur = res.wiki;
+    // T7: Wikipedia or Wikivoyage (travel guides)
+    var sw = el("div", "dsc-wsrc");
+    sw.setAttribute("role", "group");
+    [["0", "Wikipedia"], ["1", "Wikivoyage"]].forEach(function (o) {
+      var b = button(o[1], "osm-mini dsc-wsrc-b" + (String(prefs.voy) === o[0] ? " on" : ""), function () {
+        if (String(prefs.voy) === o[0]) return;
+        prefs.voy = +o[0]; savePrefs(); res.wiki = null; load();
+      });
+      b.setAttribute("aria-pressed", String(prefs.voy) === o[0] ? "true" : "false");
+      b.setAttribute("data-voy", o[0]);
+      sw.appendChild(b);
+    });
+    body.appendChild(sw);
     if (!statusLine(body, cur ? t("w.n", { n: cur.items.length, d: fmtDist(cur.r) }) : "") || !cur) return;
     if (!cur.items.length) { body.appendChild(el("p", "osm-hint dsc-none", t("none"))); return; }
     var ul = el("ul", "osm-list dsc-list");

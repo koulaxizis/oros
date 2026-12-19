@@ -121,3 +121,11 @@ test("wiring: scripts, precache, mode button, no innerHTML with service text", (
   assert.ok(!/innerHTML = (?!ICON;|'<svg)/.test(dj), "innerHTML only for fixed icons");
   assert.match(dj, /rel = "noopener noreferrer"/);
 });
+
+test("Wikivoyage (transit T7): same API, its own languages and links", () => {
+  assert.ok(DC.wikiUrl("el", 37.97, 23.72, 5000, "wikivoyage").startsWith("https://el.wikivoyage.org/w/api.php?"));
+  assert.ok(DC.wikiUrl("hu", 37.97, 23.72, 5000, "wikivoyage").startsWith("https://en.wikivoyage.org/"), "no Hungarian Wikivoyage: English");
+  assert.ok(DC.wikiUrl("hu", 37.97, 23.72, 5000).startsWith("https://hu.wikipedia.org/"));
+  const w = DC.parseWiki({ query: { pages: [{ pageid: 7, title: "Πλάκα", coordinates: [{ lat: 37.97, lon: 23.73 }] }] } }, "el", null, "wikivoyage");
+  assert.equal(w[0].url, "https://el.wikivoyage.org/wiki/" + encodeURIComponent("Πλάκα"));
+});

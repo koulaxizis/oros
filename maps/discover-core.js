@@ -283,17 +283,21 @@
   // The app language's Wikipedia (el, de…); a language not listed asks English.
   var WIKI_LANGS = ["en", "el", "de", "fr", "es", "it", "pt", "nl", "pl", "ru", "uk", "tr", "sv", "cs", "ro", "hu",
     "fi", "da", "no", "bg", "sr", "hr", "sq", "ja", "zh", "ko", "ar", "he", "fa", "hi"];
-  function wikiLang(lang) { return WIKI_LANGS.indexOf(lang) >= 0 ? lang : "en"; }
-  function wikiUrl(lang, lat, lon, radius) {
-    var l = wikiLang(lang);
+  // Transit T7: Wikivoyage (travel guides) on the same API, in the
+  // languages it has.
+  var VOY_LANGS = ["en", "de", "el", "fr", "it", "es", "nl", "pl", "ru", "uk", "pt", "sv", "fi", "zh", "ja", "he", "fa", "tr", "vi"];
+  function wikiLang(lang, site) { var L2 = site === "wikivoyage" ? VOY_LANGS : WIKI_LANGS; return L2.indexOf(lang) >= 0 ? lang : "en"; }
+  function wikiSite(site) { return site === "wikivoyage" ? "wikivoyage" : "wikipedia"; }
+  function wikiUrl(lang, lat, lon, radius, site) {
+    var l = wikiLang(lang, site);
     var r = Math.max(10, Math.min(10000, Math.round(radius || 5000)));
-    return "https://" + l + ".wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*" +
+    return "https://" + l + "." + wikiSite(site) + ".org/w/api.php?action=query&format=json&formatversion=2&origin=*" +
       "&generator=geosearch&ggscoord=" + r6(lat) + "%7C" + r6(lon) + "&ggsradius=" + r + "&ggslimit=50" +
       "&prop=coordinates%7Cpageimages%7Cdescription&piprop=thumbnail&pithumbsize=160&pilimit=50";
   }
-  function parseWiki(json, lang, from) {
+  function parseWiki(json, lang, from, site) {
     var pages = json && json.query && Array.isArray(json.query.pages) ? json.query.pages : [];
-    var l = wikiLang(lang), out = [];
+    var l = wikiLang(lang, site), out = [];
     pages.forEach(function (p) {
       if (!p || typeof p.title !== "string" || !Array.isArray(p.coordinates) || !p.coordinates[0]) return;
       var c = p.coordinates[0];
@@ -303,7 +307,7 @@
       out.push({
         id: "w" + (p.pageid || p.title), title: clean(p.title, 200), desc: clean(p.description || "", 200),
         lat: c.lat, lon: c.lon, thumb: th,
-        url: "https://" + l + ".wikipedia.org/wiki/" + encodeURIComponent(p.title.replace(/ /g, "_")),
+        url: "https://" + l + "." + wikiSite(site) + ".org/wiki/" + encodeURIComponent(p.title.replace(/ /g, "_")),
         d: from ? Math.round(dist(from, { lat: c.lat, lon: c.lon })) : 0
       });
     });

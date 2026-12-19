@@ -119,6 +119,8 @@ orosPack("de", "maps", {
  "dsc.unnamed": "Ohne Namen",
  "dsc.w.n": "{n} Artikel im Umkreis von {d}",
  "dsc.w.read": "Auf Wikipedia lesen",
+ "dsc.w.readv": "Den Reiseführer lesen",
+ "dsc.w.pt": "Mit Bus und Bahn",
  "ed.bench": "Sitzbank",
  "ed.bicycle_parking": "Fahrradstellplatz",
  "ed.bollard": "Poller",

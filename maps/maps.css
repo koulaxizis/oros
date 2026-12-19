@@ -2005,6 +2005,8 @@ body.trn-itin .route-alt { opacity: 0.25; }
 .dsc-ico.open { border-color: #4a9d5b; }
 .dsc-ico.closed { border-color: #d9534f; }
 .dsc-ico.wiki { font: 700 14px/1 Georgia, serif; }
+.dsc-wsrc { display: flex; gap: 6px; margin: 0 0 8px; }
+.dsc-wsrc-b.on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
 .dsc-st.open { color: #4a9d5b; font-weight: 700; }
 .dsc-st.closed { color: #d9534f; font-weight: 700; }
 .dsc-wthumb { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; flex-shrink: 0; background: var(--border); }
