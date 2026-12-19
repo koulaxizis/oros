@@ -1652,6 +1652,7 @@ dialog.tag-smart .sf-row label.tag-field { margin: 0; }
 .batch-bad .batch-new, .batch-dup .batch-new, .batch-taken .batch-new, .batch-why, .batch-sum.bad { color: var(--danger, #ff6b6b); }
 .batch-why { flex-basis: 100%; font-size: 11px; }
 .batch-sum { margin: 0; }
+.batch-hint { grid-column: 1 / -1; margin: 0; font-size: 12px; opacity: .75; }
 /* L5 keyboard: cut rows, shortcuts sheet */
 .entry.cut { opacity: .5; }
 #dlg-keys { width: min(520px, calc(100vw - 32px)); }

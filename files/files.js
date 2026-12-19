@@ -210,6 +210,15 @@
       "batch.add":           "Add text",
       "batch.number":        "Number them",
       "batch.case":          "Change case",
+      "batch.date":          "Date",
+      "batch.dateWhere":     "Put the date",
+      "batch.dateStart":     "Before the name",
+      "batch.dateOnly":      "Instead of the name",
+      "batch.dateFmt":       "Format",
+      "batch.dateTime":      "Date and time",
+      "batch.dateDay":       "Date only",
+      "batch.dateSrc":       "The date a photo was taken, else a date in its name, else the date it was changed (2026-12-19_134501). Folders keep their names.",
+      "batch.dateReading":   "Reading dates\u2026 {n} of {m}",
       "batch.find":          "Find",
       "batch.with":          "Replace with",
       "batch.matchCase":     "Match case",
@@ -430,6 +439,7 @@
       "menu.pdfTools": "Open in Scanner & PDF",
       "menu.transfer": "Send with Transfer…",
       "menu.clean": "Remove hidden details",
+      "menu.shrink": "Make smaller\u2026",
       "exp.menu": "Delete itself…",
       "exp.title": "Delete this file by itself",
       "exp.hint": "On every device, the first time orOS runs after this time. It is deleted for good, not put in the Trash.",
@@ -445,6 +455,27 @@
       "exp.left.d": "Deletes itself in {n} d",
       "exp.left.h": "Deletes itself in {n} h",
       "exp.left.m": "Deletes itself in {n} min",
+      "shrink.title": "Make {n} pictures smaller",
+      "shrink.long": "Longest side",
+      "shrink.l1280": "1280 px (messages)",
+      "shrink.l1920": "1920 px (screens)",
+      "shrink.l2560": "2560 px (large)",
+      "shrink.lKeep": "Keep the size",
+      "shrink.fmt": "Save as",
+      "shrink.jpg": "JPG (photos)",
+      "shrink.webp": "WebP (smaller)",
+      "shrink.png": "PNG (drawings, no loss)",
+      "shrink.q": "Quality (40\u201395)",
+      "shrink.under": "Under (MB)",
+      "shrink.underNone": "no limit",
+      "shrink.strip": "Remove location and camera details",
+      "shrink.note": "New files \u201cname (small).jpg\u201d go next to the originals, which stay as they are.",
+      "shrink.noteOther": "New files go next to the originals, which stay as they are. WebP and PNG keep no location or camera details.",
+      "shrink.go": "Make smaller",
+      "shrink.working": "Making pictures smaller\u2026 {n} of {t}",
+      "shrink.done": "{n} made smaller: {a} \u2192 {b}.",
+      "shrink.failed": "{n} could not be made smaller (not a picture this browser can open, or over {mb} MB).",
+      "shrink.over": "{n} still over the size you asked for, at the smallest step.",
       "clean.title": "Hidden details removed",
       "clean.working": "Removing hidden details… {n} of {t}",
       "clean.saved": "Saved as “{name}”. The original is unchanged.",
@@ -657,6 +688,15 @@
       "batch.add":           "Προσθήκη κειμένου",
       "batch.number":        "Αρίθμηση",
       "batch.case":          "Πεζά/κεφαλαία",
+      "batch.date":          "Ημερομηνία",
+      "batch.dateWhere":     "Η ημερομηνία μπαίνει",
+      "batch.dateStart":     "Πριν το όνομα",
+      "batch.dateOnly":      "Αντί για το όνομα",
+      "batch.dateFmt":       "Μορφή",
+      "batch.dateTime":      "Μέρα και ώρα",
+      "batch.dateDay":       "Μόνο μέρα",
+      "batch.dateSrc":       "Η μέρα λήψης της φωτογραφίας, αλλιώς μια ημερομηνία στο όνομά της, αλλιώς η μέρα που άλλαξε (2026-12-19_134501). Οι φάκελοι κρατούν το όνομά τους.",
+      "batch.dateReading":   "Διαβάζονται οι ημερομηνίες\u2026 {n} από {m}",
       "batch.find":          "Εύρεση",
       "batch.with":          "Αντικατάσταση με",
       "batch.matchCase":     "Ταίριασμα πεζών/κεφαλαίων",
@@ -877,6 +917,7 @@
       "menu.pdfTools": "Άνοιγμα στο Σαρωτής & PDF",
       "menu.transfer": "Αποστολή με Μεταφορά…",
       "menu.clean": "Αφαίρεση κρυφών στοιχείων",
+      "menu.shrink": "Κάνε τες μικρότερες\u2026",
       "exp.menu": "Αυτοκαταστροφή…",
       "exp.title": "Το αρχείο να σβηστεί μόνο του",
       "exp.hint": "Σε κάθε συσκευή, την πρώτη φορά που τρέχει το orOS μετά από αυτή την ώρα. Σβήνεται οριστικά, δεν μπαίνει στον Κάδο.",
@@ -892,6 +933,27 @@
       "exp.left.d": "Σβήνεται σε {n} μ.",
       "exp.left.h": "Σβήνεται σε {n} ώ.",
       "exp.left.m": "Σβήνεται σε {n} λεπ.",
+      "shrink.title": "Μικρότερες {n} εικόνες",
+      "shrink.long": "Μεγαλύτερη πλευρά",
+      "shrink.l1280": "1280 px (μηνύματα)",
+      "shrink.l1920": "1920 px (οθόνες)",
+      "shrink.l2560": "2560 px (μεγάλες)",
+      "shrink.lKeep": "Ίδιο μέγεθος",
+      "shrink.fmt": "Αποθήκευση ως",
+      "shrink.jpg": "JPG (φωτογραφίες)",
+      "shrink.webp": "WebP (μικρότερο)",
+      "shrink.png": "PNG (σχέδια, χωρίς απώλεια)",
+      "shrink.q": "Ποιότητα (40\u201395)",
+      "shrink.under": "Κάτω από (MB)",
+      "shrink.underNone": "χωρίς όριο",
+      "shrink.strip": "Αφαίρεση τοποθεσίας και στοιχείων κάμερας",
+      "shrink.note": "Τα νέα αρχεία «όνομα (small).jpg» μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι.",
+      "shrink.noteOther": "Τα νέα αρχεία μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι. Τα WebP και PNG δεν κρατούν τοποθεσία ή στοιχεία κάμερας.",
+      "shrink.go": "Κάνε τες μικρότερες",
+      "shrink.working": "Μικραίνουν οι εικόνες\u2026 {n} από {t}",
+      "shrink.done": "{n} έγιναν μικρότερες: {a} \u2192 {b}.",
+      "shrink.failed": "{n} δεν έγιναν μικρότερες (δεν ανοίγει σε αυτόν τον browser ή είναι πάνω από {mb} MB).",
+      "shrink.over": "{n} ακόμα πάνω από το μέγεθος που ζήτησες, στο μικρότερο βήμα.",
       "clean.title": "Τα κρυφά στοιχεία αφαιρέθηκαν",
       "clean.working": "Αφαιρώ κρυφά στοιχεία… {n} από {t}",
       "clean.saved": "Αποθηκεύτηκε ως «{name}». Το αρχικό δεν άλλαξε.",
@@ -1444,6 +1506,176 @@
       }, Promise.resolve());
     }).then(function () { cleanReport(results); }, function () { transientNote(t("toast.opFail")); })
       .then(function () { cleanBusy = false; setJob(""); io.refresh(); });
+  }
+  // ---------- «Make smaller» (SHRINK-1, Soffitta tool 9 = P8) ----------
+  // Selected pictures → a small dialog (long side, format, quality, an
+  // optional «under X MB», remove location and camera details) → new
+  // files "name (small).jpg" next to the originals, never over them.
+  // The browser draws each picture upright (createImageBitmap) on a
+  // canvas and encodes it; shrink-core.js holds the pure part.
+  var SHRINK_MAX_MB = 200, shrinkBusy = false;
+  function shrinkPaths() {
+    var dirs = {};
+    lastEntries.forEach(function (e) { if (e.dir) dirs[entryPath(e)] = true; });
+    return selectionPaths().filter(function (p) {
+      return !dirs[p] && !CORE.isTrashPath(p) && /\.(jpe?g|jfif|png|webp|gif|bmp|avif)$/i.test(baseName(p));
+    });
+  }
+  function shrinkPrefs() {
+    var d = prefs && prefs.shrink || {};
+    return { long: [1280, 1920, 2560, 0].indexOf(d.long) >= 0 ? d.long : 1920, fmt: ["jpg", "webp", "png"].indexOf(d.fmt) >= 0 ? d.fmt : "jpg",
+             q: d.q >= 40 && d.q <= 95 ? d.q : 82, under: d.under > 0 ? d.under : "", strip: d.strip !== false };
+  }
+  function shrinkDialog() {
+    var paths = shrinkPaths();
+    if (!paths.length) return;
+    if (shrinkBusy) { transientNote(t("zip.busy")); return; }
+    var old = $("dlg-shrink");
+    if (old) old.remove();
+    var pr = shrinkPrefs();
+    var dlg = document.createElement("dialog");
+    dlg.id = "dlg-shrink";
+    dlg.className = "f-dialog";
+    var form = document.createElement("form");
+    form.method = "dialog";
+    var h = document.createElement("h3");
+    h.textContent = tfmt("shrink.title", { n: paths.length });
+    form.appendChild(h);
+    var grid = document.createElement("div");
+    grid.className = "batch-grid";
+    var long = batchField(grid, "shrink.long", batchSelect("long", [["1280", "shrink.l1280"], ["1920", "shrink.l1920"], ["2560", "shrink.l2560"], ["0", "shrink.lKeep"]]));
+    long.value = String(pr.long);
+    var fmt = batchField(grid, "shrink.fmt", batchSelect("fmt", [["jpg", "shrink.jpg"], ["webp", "shrink.webp"], ["png", "shrink.png"]]));
+    fmt.value = pr.fmt;
+    var q = batchField(grid, "shrink.q", batchInput("number", "q", String(pr.q)));
+    q.min = "40"; q.max = "95"; q.step = "1";
+    var under = batchField(grid, "shrink.under", batchInput("number", "under", String(pr.under)));
+    under.min = "0.05"; under.step = "0.05"; under.placeholder = t("shrink.underNone");
+    form.appendChild(grid);
+    var strip = batchInput("checkbox", "strip");
+    strip.checked = pr.strip;
+    var sl = document.createElement("label");
+    sl.className = "batch-check";
+    sl.appendChild(strip);
+    sl.appendChild(document.createTextNode(" " + t("shrink.strip")));
+    form.appendChild(sl);
+    var note = document.createElement("p");
+    note.className = "batch-hint";
+    form.appendChild(note);
+    function paint() {
+      var png = fmt.value === "png";
+      q.disabled = png;
+      under.disabled = png;
+      strip.disabled = fmt.value !== "jpg";
+      note.textContent = t(fmt.value === "jpg" ? "shrink.note" : "shrink.noteOther");
+    }
+    form.addEventListener("change", paint);
+    paint();
+    var row = document.createElement("div");
+    row.className = "dlg-row";
+    var cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = t("dlg.cancel");
+    cancel.addEventListener("click", function () { dlg.close(); });
+    var go = document.createElement("button");
+    go.type = "submit";
+    go.className = "primary";
+    go.textContent = t("shrink.go");
+    row.appendChild(cancel);
+    row.appendChild(go);
+    form.appendChild(row);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var o = { long: parseInt(long.value, 10) || 0, fmt: fmt.value, q: Math.max(40, Math.min(95, parseInt(q.value, 10) || 82)),
+                under: parseFloat(under.value) > 0 ? parseFloat(under.value) : "", strip: fmt.value !== "jpg" || strip.checked };
+      prefs.shrink = { long: o.long, fmt: o.fmt, q: o.q, under: o.under, strip: o.strip };
+      savePrefs();
+      dlg.close();
+      shrinkRun(paths, o);
+    });
+    dlg.appendChild(form);
+    dlg.addEventListener("close", function () { dlg.remove(); });
+    document.body.appendChild(dlg);
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
+  }
+  function shrinkEncode(bmp, w, h, o, try1) {
+    var cw = Math.max(1, Math.round(w * try1.scale)), ch = Math.max(1, Math.round(h * try1.scale));
+    var c = document.createElement("canvas");
+    c.width = cw; c.height = ch;
+    var g = c.getContext("2d");
+    if (o.fmt === "jpg") { g.fillStyle = "#ffffff"; g.fillRect(0, 0, cw, ch); }
+    g.imageSmoothingQuality = "high";
+    g.drawImage(bmp, 0, 0, cw, ch);
+    return new Promise(function (res, rej) {
+      c.toBlob(function (b) {
+        c.width = c.height = 0;
+        if (b) res(b); else rej(new Error("encode"));
+      }, window.OrosShrink.MIME[o.fmt], o.fmt === "png" ? undefined : try1.q / 100);
+    });
+  }
+  function shrinkOne(path, o, io) {
+    var S = window.OrosShrink, name = baseName(path);
+    return io.stat(path).then(function (st) {
+      if (st && st.size > SHRINK_MAX_MB * 1048576) return { name: name, err: "big" };
+      return io.read(path).then(function (blob) {
+        var before = blob.size;
+        return blob.arrayBuffer().then(function (buf) {
+          var src = new Uint8Array(buf);
+          var seg = !o.strip && o.fmt === "jpg" ? S.upright(S.exifApp1(src)) : null;
+          return createImageBitmap(new Blob([src])).then(function (bmp) {
+            var size = S.fit(bmp.width, bmp.height, o.long);
+            var tries = o.fmt === "png" ? [{ q: 100, scale: 1 }] : S.ladder(o.q, o.under ? o.under * 1048576 : 0);
+            var limit = o.under ? o.under * 1048576 : Infinity, i = 0, last = null;
+            function next() {
+              return shrinkEncode(bmp, size.w, size.h, o, tries[i]).then(function (b) {
+                last = b;
+                if (b.size <= limit || ++i >= tries.length) return b;
+                return next();
+              });
+            }
+            return next().then(function (b) {
+              try { bmp.close(); } catch (x) {}
+              return b.arrayBuffer().then(function (ab) {
+                var out = new Uint8Array(ab);
+                if (seg) out = S.withExif(out, seg);
+                var parent = io.parent(path);
+                return io.list(parent).then(function (list) {
+                  var nm = uniqueName(S.outName(name, o.fmt), list.map(function (e) { return e.name; }));
+                  var dst = join(parent, nm);
+                  return io.write(dst, new Blob([out], { type: S.MIME[o.fmt] })).then(function () {
+                    io.done(dst);
+                    return { name: name, out: nm, before: before, after: out.length, over: out.length > limit };
+                  });
+                });
+              });
+            });
+          });
+        });
+      });
+    }).catch(function () { return { name: name, err: "fail" }; });
+  }
+  function shrinkRun(paths, o) {
+    var io = DISK_IO, results = [];
+    shrinkBusy = true;
+    setJob(tfmt("shrink.working", { n: 0, t: paths.length }));
+    cleanScript("shrink-core.js", function () { return !!window.OrosShrink; }).then(function () {
+      return paths.reduce(function (ch, p, i) {
+        return ch.then(function () { return shrinkOne(p, o, io); }).then(function (r) {
+          results.push(r);
+          setJob(tfmt("shrink.working", { n: i + 1, t: paths.length }));
+        });
+      }, Promise.resolve());
+    }).then(function () {
+      var ok = results.filter(function (r) { return !r.err; });
+      var b = 0, a = 0;
+      ok.forEach(function (r) { b += r.before; a += r.after; });
+      var msg = ok.length ? tfmt("shrink.done", { n: ok.length, a: fmtKB(b), b: fmtKB(a) }) : "";
+      var bad = results.length - ok.length, over = ok.filter(function (r) { return r.over; }).length;
+      if (bad) msg += (msg ? " " : "") + tfmt("shrink.failed", { n: bad, mb: SHRINK_MAX_MB });
+      if (over) msg += (msg ? " " : "") + tfmt("shrink.over", { n: over });
+      transientNote(msg || t("toast.opFail"));
+    }, function () { transientNote(t("toast.opFail")); })
+      .then(function () { shrinkBusy = false; setJob(""); io.refresh(); });
   }
   function cleanReport(results) {
     var old = document.getElementById("dlg-clean");
@@ -4410,6 +4642,54 @@
   // while a name is not allowed, given twice or taken by an item that
   // stays; a ring of names goes through a temporary name. One Undo.
   var batchItems = [], batchOthers = {};
+  // DATE-1 (Soffitta tool 7, P6): the date of each item for the "date"
+  // mode, read once per dialog: the photo's EXIF date, else a date in
+  // its name (IMG_20261219_134501.jpg), else the modified time
+  // (photos-core.js pickDate; only the first 128 KB of a picture are
+  // read). Folders keep their names.
+  var batchDates = null, batchDatesTok = 0, batchDatesDone = 0;
+  function batchLoadDates() {
+    if (batchDates) return;
+    var tok = ++batchDatesTok, items = batchItems.slice();
+    batchDates = new Array(items.length);
+    batchDatesDone = 0;
+    cleanScript("photos-core.js", function () { return !!window.OrosPhotosCore; }).then(function () {
+      var PH = window.OrosPhotosCore, next = 0;
+      function one(i) {
+        var it = items[i];
+        if (it.isDir) return Promise.resolve(0);
+        // a listing may not carry the time: ask the file itself
+        var when = it.mtime ? Promise.resolve(it.mtime) : FS().stat(it.path).then(function (st) { return (st && st.mtime) || 0; }, function () { return 0; });
+        return when.then(function (mt) {
+          it.mtime = typeof mt === "number" ? mt : (new Date(mt).getTime() || 0);
+          var tz = new Date(it.mtime || Date.now()).getTimezoneOffset();
+          var head = PH.kindOf(it.name) === "image"
+            ? FS().read(it.path).then(function (blob) { return blob ? blob.slice(0, 128 * 1024).arrayBuffer() : null; })
+                .then(function (buf) { return buf ? PH.readExif(new Uint8Array(buf)) : null; }, function () { return null; })
+            : Promise.resolve(null);
+          return head.then(function (exif) {
+            return PH.pickDate({ exif: exif, name: it.name, mtime: it.mtime, tz: tz }).t || 0;
+          });
+        });
+      }
+      function worker() {
+        if (tok !== batchDatesTok || next >= items.length) return Promise.resolve();
+        var i = next++;
+        return one(i).then(function (t) {
+          if (tok !== batchDatesTok) return;
+          batchDates[i] = t;
+          batchDatesDone++;
+          if (batchDatesDone % 10 === 0 || batchDatesDone === items.length) batchPaint();
+        }, function () { batchDates[i] = 0; batchDatesDone++; }).then(worker);
+      }
+      return Promise.all([worker(), worker(), worker(), worker()]);
+    }).then(function () { if (tok === batchDatesTok) batchPaint(); }, function () {
+      if (tok !== batchDatesTok) return;
+      batchDates = batchItems.map(function (it) { return it.isDir ? 0 : Math.max(0, (it.mtime || 0) - new Date(it.mtime || 0).getTimezoneOffset() * 60000); });
+      batchDatesDone = batchItems.length;
+      batchPaint();
+    });
+  }
   function batchOpen() {
     var d = drv();
     var paths = selectionPaths().filter(function (p) {
@@ -4434,11 +4714,13 @@
         var inSel = {};
         paths.forEach(function (p) { inSel[p] = 1; });
         batchItems = paths.map(function (p) {
-          var dir = parentOf(p), nm = baseName(p), isDir = false;
-          (names[dir] || []).forEach(function (e) { if (e.name === nm) isDir = !!e.dir; });
-          return { path: p, dir: dir, name: nm, isDir: isDir };
+          var dir = parentOf(p), nm = baseName(p), isDir = false, mtime = 0;
+          (names[dir] || []).forEach(function (e) { if (e.name === nm) { isDir = !!e.dir; mtime = e.mtime || 0; } });
+          return { path: p, dir: dir, name: nm, isDir: isDir, mtime: mtime };
         });
         batchOthers = {};
+        batchDates = null;
+        batchDatesTok++;
         Object.keys(names).forEach(function (dir) {
           batchOthers[dir] = names[dir].filter(function (e) { return !inSel[join(dir, e.name)]; }).map(function (e) { return e.name; });
         });
@@ -4487,7 +4769,7 @@
       form.appendChild(h);
       var top = document.createElement("div");
       top.className = "batch-grid";
-      batchField(top, "batch.mode", batchSelect("mode", [["replace", "batch.replace"], ["add", "batch.add"], ["number", "batch.number"], ["case", "batch.case"]]));
+      batchField(top, "batch.mode", batchSelect("mode", [["replace", "batch.replace"], ["add", "batch.add"], ["number", "batch.number"], ["date", "batch.date"], ["case", "batch.case"]]));
       form.appendChild(top);
       var panes = {
         replace: function (g) {
@@ -4510,6 +4792,14 @@
           st.min = "0"; st.step = "1";
           var pd = batchField(g, "batch.pad", batchInput("number", "pad", "2"));
           pd.min = "1"; pd.max = "9"; pd.step = "1";
+        },
+        date: function (g) {
+          batchField(g, "batch.dateWhere", batchSelect("dateWhere", [["start", "batch.dateStart"], ["only", "batch.dateOnly"]]));
+          batchField(g, "batch.dateFmt", batchSelect("dateFmt", [["datetime", "batch.dateTime"], ["date", "batch.dateDay"]]));
+          var hint = document.createElement("p");
+          hint.className = "batch-hint";
+          hint.textContent = t("batch.dateSrc");
+          g.appendChild(hint);
         },
         "case": function (g) {
           batchField(g, "batch.caseKind", batchSelect("caseKind", [["lower", "batch.lower"], ["upper", "batch.upper"], ["title", "batch.titleCase"]]));
@@ -4574,10 +4864,16 @@
     var f = $("dlg-batch").querySelector("form");
     var v = function (n) { var el = f.elements[n]; return el ? (el.type === "checkbox" ? el.checked : el.value) : ""; };
     return { mode: v("mode"), find: v("find"), repl: v("repl"), matchCase: v("matchCase"), text: v("text"),
-             where: v("where"), tpl: v("tpl"), start: v("start"), pad: v("pad"), caseKind: v("caseKind"), keepExt: v("keepExt") };
+             where: v("where"), tpl: v("tpl"), start: v("start"), pad: v("pad"), caseKind: v("caseKind"), keepExt: v("keepExt"),
+             dateWhere: v("dateWhere"), dateFmt: v("dateFmt") };
   }
   function batchPlan() {
     var o = batchOpts();
+    if (o.mode === "date") {
+      batchLoadDates();
+      o.dates = batchDates || [];
+      o.dateSeq = CORE.dateSeq(batchItems, o.dates, o.dateFmt);
+    }
     var nn = batchItems.map(function (it, i) { return CORE.batchName(it.name, it.isDir, o, i); });
     var st = CORE.batchCheck(batchItems, nn, batchOthers, BAD_CHARS, function (dir, n) {
       return dir === ROOT && HIDDEN_ROOT.indexOf(n) !== -1;
@@ -4587,7 +4883,8 @@
       if (s === "ok") pairs.push([batchItems[i].path, join(batchItems[i].dir, nn[i])]);
       else if (s !== "same") bad++;
     });
-    return { o: o, names: nn, st: st, pairs: pairs, bad: bad, ok: bad === 0 };
+    var reading = o.mode === "date" && batchDatesDone < batchItems.length;
+    return { o: o, names: nn, st: st, pairs: pairs, bad: bad, ok: bad === 0 && !reading, reading: reading };
   }
   function batchPaint() {
     var dlg = $("dlg-batch");
@@ -4621,7 +4918,8 @@
       ul.appendChild(li);
     });
     var sum = dlg.querySelector(".batch-sum");
-    sum.textContent = plan.bad ? (plan.bad === 1 ? t("batch.fix1") : tfmt("batch.fix", { n: plan.bad }))
+    sum.textContent = plan.reading ? tfmt("batch.dateReading", { n: batchDatesDone, m: batchItems.length })
+      : plan.bad ? (plan.bad === 1 ? t("batch.fix1") : tfmt("batch.fix", { n: plan.bad }))
       : plan.pairs.length ? tfmt("batch.sum", { n: plan.pairs.length }) : t("batch.none");
     sum.classList.toggle("bad", !!plan.bad);
     dlg.querySelector(".batch-go").disabled = !plan.ok || !plan.pairs.length;
@@ -6272,6 +6570,9 @@
     }
     if (view !== "trash" && cleanPaths().length) {
       ctxMenu.appendChild(mkItem(CLEAN_SVG, "menu.clean", cleanSelection));
+    }
+    if (view !== "trash" && shrinkPaths().length) {
+      ctxMenu.appendChild(mkItem("", "menu.shrink", shrinkDialog));
     }
     if (view !== "trash" && !many && !p.dir && !CORE.isTrashPath(p.path)) {
       ctxMenu.appendChild(mkItem(CLOCK_SVG, "exp.menu", function () { expDialog(p); }));
