@@ -3493,6 +3493,23 @@
         month: { type: "string", description: "YYYY-MM, a month that has ended." },
         action: { type: "string", "enum": ["close", "reopen"] } }, required: ["month", "action"] }
     },
+    // YP-1: the gate's budget_plan, same name and arguments (without cells it
+    // only reads, no card)
+    budget_plan: {
+      name: "budget_plan",
+      description: "Budget › Plan › Year plan: the year's planned income and expenses per month, per area and kind, optionally per main category, beside the actual amounts. Without cells it reads a year (the stored cells, each month's and area's plan, actual and result; by_category with categories: true). With cells it sets them, all or none, at most 200: month, kind, area (\"\" or left out = entries without an area), optionally category, and amount (0 or more; remove: true takes the cell away). The plan of a month, area and kind is its whole-kind cell when set, else the sum of its category cells. When cells are given:" + BUDGET_SAME,
+      params: { type: "object", properties: {
+        year: { type: "integer", description: "Reading: the year, e.g. 2027." },
+        area: { type: "string", description: "Reading: only this area (\"\" = entries without an area)." },
+        categories: { type: "boolean", description: "Reading: also by_category." },
+        cells: { type: "array", minItems: 1, maxItems: 200, items: { type: "object", properties: {
+          month: { type: "string", description: "YYYY-MM." },
+          kind: { type: "string", "enum": ["income", "expense"] },
+          area: { type: "string", description: "An area name from budget_lines (areas); \"\" = entries without an area." },
+          category: { type: "string", description: "A main category of that kind; left out = the whole kind of the area." },
+          amount: { type: "string", description: "The planned amount, 0 or more, e.g. \"2400\"." },
+          remove: { type: "boolean", description: "true takes this cell away." } }, required: ["month", "kind"] } } } }
+    },
     budget_transfer: {
       name: "budget_transfer",
       description: "Turn one Budget entry (an id from budget_lines) that is really money moved between the owner's own accounts into a transfer, which counts as neither income nor an expense. The entry needs an account; other_account is the other side (an expense goes from the entry's account to it, an income comes from it). other_id: the same money already in Budget as an entry on other_account (opposite kind, same amount, at most 5 days apart); it is replaced by the same transfer. The entries are deleted. Entries from another app or a shop, with receipts or in another currency are refused." + BUDGET_SAME,
@@ -3556,7 +3573,7 @@
       params: { type: "object", properties: {} }
     }
   };
-  var BUDGET_OPS = { budget_add: "add", budget_change: "change", budget_delete: "delete", budget_areas: "areas", budget_categories: "cats", budget_transfer: "xfer", budget_balances: "bal", budget_rules: "rules", budget_month: "month" };
+  var BUDGET_OPS = { budget_add: "add", budget_change: "change", budget_delete: "delete", budget_areas: "areas", budget_categories: "cats", budget_transfer: "xfer", budget_balances: "bal", budget_rules: "rules", budget_month: "month", budget_plan: "plan" };
   // INV-EXT-AS (gate parity, Chris 2026-11-28 card «Ναι, με κάρτα
   // Εφαρμογή»): the gate's invoices_record, same name and arguments as
   // relay/gate.js, run with gate/gate.js's invoicesRecord / invoicesUndo
@@ -5269,7 +5286,7 @@
     if (opts.kbCols) out.push(TOOL_KB_COLS, TOOL_KB_BOARD, TOOL_KB_CARD, TOOL_PORTAL_PUSH);   // KB-PORTAL: portal_push
     if (opts.pubLink) out.push(TOOL_PUB_LINK);   // KB-LINK2
     if (opts.budget) out.push(TOOL_BUDGET.budget_add, TOOL_BUDGET.budget_change, TOOL_BUDGET.budget_delete);   // GATE-PAR 2026-12-03
-    if (opts.budget) out.push(TOOL_BUDGET.budget_areas, TOOL_BUDGET.budget_categories, TOOL_BUDGET.budget_transfer, TOOL_BUDGET.budget_balances, TOOL_BUDGET.budget_rules, TOOL_BUDGET.budget_month);   // AH-3, MR-1, MC-1
+    if (opts.budget) out.push(TOOL_BUDGET.budget_areas, TOOL_BUDGET.budget_categories, TOOL_BUDGET.budget_transfer, TOOL_BUDGET.budget_balances, TOOL_BUDGET.budget_rules, TOOL_BUDGET.budget_month, TOOL_BUDGET.budget_plan);   // AH-3, MR-1, MC-1, YP-1
     if (opts.bankNow) out.push(TOOL_BUDGET.budget_refresh);
     if (opts.invRecord) out.push(TOOL_INV_RECORD);   // INV-EXT-AS
     if (opts.stockGate) out.push(TOOL_STOCK_COUNT, TOOL_STOCK_SYNC);   // GATE-PAR #17

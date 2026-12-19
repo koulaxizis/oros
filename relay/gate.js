@@ -446,6 +446,33 @@ export const TOOLS = [
     annotations: { readOnlyHint: false, destructiveHint: false }
   },
   {
+    name: "budget_plan",
+    description: "Budget › Plan › Year plan: the year's planned income and expenses per month, per area and kind (income/expense), optionally per main category, beside the actual amounts. Without cells it reads a year: the stored cells, each month's and each area's plan and actual (and result = income − expense), by_category with categories: true; with orOS closed it answers from the copy (this year and next year). With cells it sets them, all or none, at most 200 per call: one cell = month, kind, area (\"\" or left out = entries without an area), optionally category, and amount (0 or more, in Budget's main currency; remove: true takes the cell away). The plan of a month, area and kind is its whole-kind cell (no category) when set, else the sum of its category cells. It is the same plan the owner fills by hand in Budget › Plan. Same rule as budget_add; with orOS closed it waits and is applied when orOS opens. The owner is notified and can undo it.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        year: { type: "integer", description: "Reading: the year, e.g. 2027." },
+        area: { type: "string", description: "Reading: only this area (name from budget_lines areas; \"\" = entries without an area)." },
+        categories: { type: "boolean", description: "Reading: also by_category, each planned category's plan and actual per month." },
+        cells: { type: "array", minItems: 1, maxItems: 200, items: {
+          type: "object",
+          properties: {
+            month: { type: "string", description: "YYYY-MM." },
+            kind: { type: "string", enum: ["income", "expense"] },
+            area: { type: "string", description: "An area name from budget_lines (areas); \"\" or left out = entries without an area." },
+            category: { type: "string", description: "A main category of that kind (name or id from budget_lines); left out = the whole kind of the area." },
+            amount: { type: "string", description: "The planned amount, 0 or more, e.g. \"2400\" or \"350.50\"." },
+            remove: { type: "boolean", description: "true: take this cell away (amount not needed)." }
+          },
+          required: ["month", "kind"],
+          additionalProperties: false
+        } }
+      },
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  },
+  {
     name: "budget_month",
     description: "Closes or reopens a month in Budget. Budget closes last month by itself on the 5th when every check is at zero; close a month here only when budget_lines with checks: true shows month_checks ok for it (no entry without a category, no shop order or invoice payment without its line, no stopped bank feed, no bank balance difference). A closed month keeps its income, expenses and number of entries of that moment; later changes stay possible and budget_lines closed_months shows them. Same rule as budget_add; with orOS closed it waits and is applied when orOS opens. The owner is notified and can undo it.",
     inputSchema: {
@@ -2076,7 +2103,7 @@ export function cleanDevTools(list) {
 // GL-NEW (Chris 2026-11-23): the newest tools, named in the instructions for a
 // conversation whose tool list is older (newest first, at most 8; a test keeps
 // every name a real tool)
-export const NEW_TOOLS = ["publish_link_kanban", "portal_push", "newsletter_groups", "budget_month", "invoices_received", "budget_rules", "stock_count", "stock_shop_sync"];   // KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi (12-07) left the list of 8; NL-GROUPS: invoices_payment before them
+export const NEW_TOOLS = ["budget_plan", "publish_link_kanban", "portal_push", "newsletter_groups", "budget_month", "invoices_received", "budget_rules", "stock_count"];   // KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi (12-07) left the list of 8; NL-GROUPS: invoices_payment before them; YP-1: stock_shop_sync
 export const INSTRUCTIONS = "orOS Gate reads the owner's orOS (a private, encrypted, local-first workspace) through their own open device, " +
   "and changes Budget, Kanban and the other apps where the owner allows it (the owner is notified of each change and can undo it or pause changes). " +
   "Find items with search_data or app_summary first: each item has a ref, which change_item and the other tools take. " +
@@ -2879,7 +2906,7 @@ export function queueFor(q, now, ver, th) {
 // queued for the phone never showed): the cached older orOS a phone runs
 // before it updates did not know claude_folders_request and dropped it.
 // The orOS a queued change needs at least (verNum), 0 = any.
-const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, newsletter_groups: 103600, publish_link_kanban: 103900, portal_push: 103900 };   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
+const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, budget_plan: 104200, newsletter_groups: 103600, publish_link_kanban: 103900, portal_push: 103900 };   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (9.99.00)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
@@ -4233,6 +4260,15 @@ export class GateBox {
     if (name === "change_history" && cp.ans && typeof cp.ans.__hist === "string") {
       const h = closedHist(cp, args, when);
       if (h) return h.ok ? withPend(h, args && typeof args.app === "string" && args.app ? [args.app.toLowerCase()] : null) : h;
+    }
+    // YP-1: budget_plan without cells only reads: from the copy (this year and next)
+    if (name === "budget_plan" && !(args && typeof args === "object" && args.cells !== undefined)) {
+      if (!cp.lv || (cp.lv.budget !== "read" && cp.lv.budget !== "write")) return { ok: false, c: "The owner does not let Claude read Budget (as of " + when + ")." };
+      const key = name + " " + stableArgs(args);
+      if (typeof cp.ans[key] === "string") return withPend({ ok: true, c: "[orOS is closed: this is the copy of " + when + "]\n" + cp.ans[key] }, ["budget"]);
+      const yr = args && typeof args === "object" ? args.year : undefined, whole = cp.ans[name + " " + stableArgs({ year: Number(yr) })];
+      if (typeof whole === "string") return withPend({ ok: true, c: "[orOS is closed: this is the copy of " + when + ", the whole year (every area, no by_category); ask again with orOS open for the rest]\n" + whole }, ["budget"]);
+      return { ok: false, c: "orOS is closed and the copy of " + when + " has the plan of " + (cp.ans[name + " " + stableArgs({ year: new Date(cp.at).getFullYear() })] ? "this year and next year only" : "no year (an older orOS made it)") + ". Ask the owner to open orOS." };
     }
     // NL-GROUPS: newsletter_groups without groups only reads: from the copy
     if (name === "newsletter_groups" && !(args && typeof args === "object" && args.groups !== undefined)) {

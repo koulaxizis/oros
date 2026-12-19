@@ -50,7 +50,15 @@
       yOther: "Other", yPrev: "Previous year", yNext: "Next year", yCat: "Category",
       nw: "Net worth", nwNone: "Add accounts (More › Accounts) to see your net worth: the sum of their balances at the end of each month.",
       nwNow: "Today {a}", piLine: "Passive income, last 12 months: {a} ({m} a month), {p} % of your expenses.", piNoOut: "Passive income, last 12 months: {a} ({m} a month).", nwMiss: "{n} account(s) left out: no exchange rate yet.",
-      nwFx: "Other currencies at today's rates."
+      nwFx: "Other currencies at today's rates.",
+      // year plan (YP-1)
+      yp: "Year plan {y}", ypIntro: "Plan the year: what you expect to earn and spend each month, per area. Each month shows the plan beside what really came in and went out.",
+      ypArea: "Area", ypAll: "All areas", ypNoArea: "Without an area", ypPick: "Pick an area to change its plan.",
+      ypIn: "Income", ypOut: "Expenses", ypRes: "Result", ypReal: "Actual",
+      ypLine: "plan {p} · actual {a}", ypNone: "no plan",
+      ypDlg: "Plan: {m}", ypHint: "Leave a field empty to remove its plan.", ypRest: "Also for the rest of {y}",
+      ypCats: "From {n} categories: {a}. A total here takes their place.", ypSaved: "Plan saved",
+      ypOld: "Deleted area"
     },
     el: {
       env: "Φάκελοι", envIntro: "Προϋπολογισμός μηδενικής βάσης: κάθε ευρώ αποκτά δουλειά. Κάθε μήνα μοιράζεις όσα μπήκαν στις κατηγορίες εξόδων· ό,τι περισσεύει σε έναν φάκελο, ή ό,τι ξοδεύτηκε παραπάνω, περνά στον επόμενο μήνα.",
@@ -82,7 +90,14 @@
       yOther: "Υπόλοιπες", yPrev: "Προηγούμενο έτος", yNext: "Επόμενο έτος", yCat: "Κατηγορία",
       nw: "Καθαρή περιουσία", nwNone: "Πρόσθεσε λογαριασμούς (Περισσότερα › Λογαριασμοί) για να δεις την καθαρή σου περιουσία: το άθροισμα των υπολοίπων τους στο τέλος κάθε μήνα.",
       nwNow: "Σήμερα {a}", piLine: "Παθητικό εισόδημα, τελευταίοι 12 μήνες: {a} ({m} τον μήνα), {p} % των εξόδων σου.", piNoOut: "Παθητικό εισόδημα, τελευταίοι 12 μήνες: {a} ({m} τον μήνα).", nwMiss: "{n} λογαριασμοί έμειναν έξω: δεν υπάρχει ακόμα ισοτιμία.",
-      nwFx: "Τα άλλα νομίσματα με τις σημερινές ισοτιμίες."
+      nwFx: "Τα άλλα νομίσματα με τις σημερινές ισοτιμίες.",
+      yp: "Ετήσιο πλάνο {y}", ypIntro: "Σχέδιο για τη χρονιά: πόσα περιμένεις να βγάλεις και να ξοδέψεις κάθε μήνα, ανά τομέα. Κάθε μήνας δείχνει το πλάνο δίπλα σε όσα πραγματικά μπήκαν και βγήκαν.",
+      ypArea: "Τομέας", ypAll: "Όλοι οι τομείς", ypNoArea: "Χωρίς τομέα", ypPick: "Διάλεξε τομέα για να αλλάξεις το πλάνο του.",
+      ypIn: "Έσοδα", ypOut: "Έξοδα", ypRes: "Αποτέλεσμα", ypReal: "Πραγματικά",
+      ypLine: "πλάνο {p} · πραγματικά {a}", ypNone: "χωρίς πλάνο",
+      ypDlg: "Πλάνο: {m}", ypHint: "Άφησε ένα πεδίο κενό για να αφαιρέσεις το πλάνο του.", ypRest: "Και για τους υπόλοιπους μήνες του {y}",
+      ypCats: "Από {n} κατηγορίες: {a}. Ένα σύνολο εδώ παίρνει τη θέση τους.", ypSaved: "Το πλάνο αποθηκεύτηκε",
+      ypOld: "Τομέας που διαγράφηκε"
     }
   };
   var MAX_GOALS = 30;
@@ -160,8 +175,190 @@
 
   function renderPlan(box) {
     box.innerHTML = "";
+    renderYearPlan(box);
     renderEnvelopes(box);
     renderGoals(box);
+  }
+
+  // ---------- Year plan (YP-1; Gate budget_plan writes the same cells) ----------
+  var ypArea = "*";   // "*" all areas, "" without an area, else an area id
+  function plnCells() { return (D().pln || []).filter(function (x) { return !(("pln:" + x.id) in D().tombs) || D().tombs["pln:" + x.id] < x.m; }); }
+  function areaList() { return A.areas ? A.areas() : []; }
+  function areaLabel(id) {
+    if (!id) return t("ypNoArea");
+    var a = A.findIn(D().area || [], id);
+    return a ? a.n : t("ypOld");
+  }
+  function yearState(year) {
+    var ids = areaList().map(function (a) { return a.id; });
+    return P.yearPlan(plnCells(), DR().tx, year, A.areaOf || null, ids);
+  }
+  function renderYearPlan(box) {
+    var year = A.viewMk().slice(0, 4);
+    var sec = el("section", "plan-sec yp");
+    var head = el("div", "sec-head");
+    head.appendChild(el("h2", "sub-h", t("yp", { y: year })));
+    var nav = el("span", "yr-nav");
+    [[-1, "yPrev", A.icon("left")], [1, "yNext", A.icon("right")]].forEach(function (z) {
+      var b = el("button", "icon-btn");
+      b.type = "button";
+      b.innerHTML = z[2];
+      b.setAttribute("aria-label", t(z[1]));
+      b.title = t(z[1]);
+      b.addEventListener("click", function () { A.setMonth(A.mkAdd(A.viewMk(), 12 * z[0])); });
+      nav.appendChild(b);
+    });
+    head.appendChild(nav);
+    sec.appendChild(head);
+    box.appendChild(sec);
+    var st = yearState(year), ars = areaList();
+    var anyPlan = st.i.p || st.o.p || plnCells().some(function (x) { return x.mk.slice(0, 4) === year; });
+    if (!anyPlan) sec.appendChild(el("p", "hint", t("ypIntro")));
+    // area picker (only with areas or a plan without one)
+    var hasNone = st.areas.some(function (r) { return r.ar === "" ; });
+    if (ars.length) {
+      if (ypArea !== "*" && ypArea !== "" && !A.findIn(D().area || [], ypArea)) ypArea = "*";
+      var sel = el("select");
+      opt(sel, "*", t("ypAll"));
+      ars.forEach(function (a) { opt(sel, a.id, a.n); });
+      opt(sel, "", t("ypNoArea"));
+      st.areas.forEach(function (r) { if (r.ar && !A.findIn(D().area || [], r.ar)) opt(sel, r.ar, t("ypOld")); });
+      sel.value = ypArea;
+      sel.addEventListener("change", function () { ypArea = sel.value; A.renderAll(); });
+      var fw = el("div", "yp-area");
+      fw.appendChild(A.field(t("ypArea"), sel, "bd-yp-area"));
+      sec.appendChild(fw);
+    } else ypArea = hasNone || !ars.length ? "" : "*";
+    var row = ypArea === "*" ? null : (st.areas.filter(function (r) { return r.ar === ypArea; })[0] || null);
+    function at(j, k) {
+      if (ypArea === "*") return st.months[j][k];
+      return row ? row.months[j][k] : { p: 0, a: 0, set: false };
+    }
+    var tot = ypArea === "*" ? st : (row || { i: { p: 0, a: 0 }, o: { p: 0, a: 0 } });
+    // the year: plan and actual
+    var sum = el("div", "sum yp-sum");
+    [["ypIn", tot.i.p, tot.i.a], ["ypOut", tot.o.p, tot.o.a], ["ypRes", tot.i.p - tot.o.p, tot.i.a - tot.o.a]].forEach(function (z) {
+      var tile = el("div", "tile");
+      tile.appendChild(el("span", "tile-k", t(z[0])));
+      tile.appendChild(el("span", "tile-v", A.money(z[1])));
+      tile.appendChild(el("span", "tile-s", t("ypReal") + " " + A.money(z[2])));
+      sum.appendChild(tile);
+    });
+    sec.appendChild(sum);
+    var ul = el("ul", "env-list yp-list");
+    for (var j = 0; j < 12; j++) (function (j) {
+      var mk = year + "-" + (j < 9 ? "0" : "") + (j + 1), ci = at(j, "i"), co = at(j, "o");
+      var li = el("li");
+      var b = el("button", "tx env yp-m");
+      b.type = "button";
+      var mid = el("span", "tx-mid");
+      mid.appendChild(el("span", "tx-cat", A.monthLabel(mk)));
+      function line(k, c) { return t(k) + ": " + (ypArea === "*" || c.set || c.p ? t("ypLine", { p: A.money(c.p), a: A.money(c.a) }) : t("ypNone") + " · " + t("ypReal").toLowerCase() + " " + A.money(c.a)); }
+      mid.appendChild(el("span", "tx-note", line("ypIn", ci)));
+      mid.appendChild(el("span", "tx-note", line("ypOut", co)));
+      b.appendChild(mid);
+      var right = el("span", "env-av");
+      var rp = ci.p - co.p, ra = ci.a - co.a;
+      right.appendChild(el("span", "env-av-v" + (rp < 0 ? " neg" : rp === 0 ? " zero" : ""), A.money(rp)));
+      right.appendChild(el("span", "env-av-s", t("ypReal") + " " + A.money(ra)));
+      b.appendChild(right);
+      b.setAttribute("aria-label", A.monthLabel(mk) + ". " + line("ypIn", ci) + ". " + line("ypOut", co) + ". " + t("ypRes") + " " + A.money(rp) + ", " + t("ypReal").toLowerCase() + " " + A.money(ra));
+      if (ypArea === "*" && ars.length) b.addEventListener("click", function () { A.showToast(t("ypPick")); });
+      else b.addEventListener("click", function () { ypDialog(mk, ypArea); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    })(j);
+    sec.appendChild(ul);
+  }
+  function plnFind(mk, k, ar, c) { return A.findIn(D().pln || [], P.plnId(mk, k, ar, c)); }
+  // The area's whole-kind cells of these months: [{ mk, k, a | null }].
+  function setPlan(list, text) {
+    var d = D(), before = [];
+    if (!Array.isArray(d.pln)) d.pln = [];
+    list.forEach(function (ch) {
+      var id = P.plnId(ch.mk, ch.k, ch.ar, ""), g = A.findIn(d.pln, id);
+      if (g && (("pln:" + id) in d.tombs) && d.tombs["pln:" + id] >= g.m) g = null;
+      var was = g ? g.a : null;
+      if (was === ch.a) return;
+      before.push({ id: id, ch: ch, was: was });
+      if (ch.a === null) { d.pln = d.pln.filter(function (x) { return x.id !== id; }); A.tombstone("pln", id); return; }
+      if (g) { g.a = ch.a; g.m = A.stamp(g.m); }
+      else { var m = A.stamp(d.tombs["pln:" + id] || 0); A.untomb("pln", id); d.pln = d.pln.filter(function (x) { return x.id !== id; }); d.pln.push({ id: id, m: m, a: ch.a, ar: ch.ar, c: "", k: ch.k, mk: ch.mk }); }
+    });
+    if (!before.length) return false;
+    A.commit();
+    A.renderAll();
+    if (text) A.undoToast(text, function () {
+      var d2 = D();
+      before.forEach(function (b) {
+        var g = A.findIn(d2.pln || [], b.id), now = g ? g.a : null;
+        if (now !== b.ch.a) return;   // changed again since
+        if (b.was === null) { d2.pln = d2.pln.filter(function (x) { return x.id !== b.id; }); A.tombstone("pln", b.id); }
+        else if (g) { g.a = b.was; g.m = A.stamp(g.m); }
+        else { var m = A.stamp(d2.tombs["pln:" + b.id] || 0); A.untomb("pln", b.id); d2.pln.push({ id: b.id, m: m, a: b.was, ar: b.ch.ar, c: "", k: b.ch.k, mk: b.ch.mk }); }
+      });
+      A.commit();
+      A.renderAll();
+    });
+    return true;
+  }
+  function ypDialog(mk, ar) {
+    var dlg = A.makeDialog("bd-yp", t("ypDlg", { m: A.monthLabel(mk) }));
+    if (areaList().length) dlg.appendChild(el("div", "dlg-sub", areaLabel(ar)));
+    var form = el("form"), ins = {};
+    ["i", "o"].forEach(function (k) {
+      var g = plnFind(mk, k, ar, "");
+      if (g && (("pln:" + g.id) in D().tombs) && D().tombs["pln:" + g.id] >= g.m) g = null;
+      var amt = el("input");
+      amt.inputMode = "decimal";
+      amt.autocomplete = "off";
+      amt.className = "amt-in";
+      amt.value = g ? A.centsToInput(g.a) : "";
+      amt.placeholder = A.zeroAmt();
+      form.appendChild(A.field(t(k === "i" ? "ypIn" : "ypOut") + " (" + A.cur() + ")", amt, "bd-yp-" + k));
+      var cs = plnCells().filter(function (x) { return x.mk === mk && x.k === k && (x.ar || "") === ar && x.c; });
+      if (cs.length) form.appendChild(el("p", "hint", t("ypCats", { n: cs.length, a: A.money(cs.reduce(function (s0, x) { return s0 + x.a; }, 0)) })));
+      ins[k] = amt;
+    });
+    form.appendChild(el("p", "hint", t("ypHint")));
+    var rest = null;
+    if (mk.slice(5) !== "12") {
+      var rw = el("label", "ar-chk");
+      rest = el("input");
+      rest.type = "checkbox";
+      rw.appendChild(rest);
+      rw.appendChild(el("span", "", t("ypRest", { y: mk.slice(0, 4) })));
+      form.appendChild(rw);
+    }
+    var err = A.errLine();
+    form.appendChild(err);
+    var acts = el("div", "dlg-actions");
+    acts.appendChild(A.button(A.tt("dlg.cancel"), "", function () { dlg.close(); }));
+    var ok = A.button(A.tt("dlg.save"), "primary", null);
+    ok.type = "submit";
+    acts.appendChild(ok);
+    form.appendChild(acts);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var vals = {}, bad = null;
+      ["i", "o"].forEach(function (k) {
+        var s0 = ins[k].value.trim();
+        if (!s0) { vals[k] = null; return; }
+        var v = /^0+([.,]0*)?$/.test(s0) ? 0 : A.parseAmount(s0);
+        if (v === null || v < 0) bad = bad || ins[k];
+        vals[k] = v;
+      });
+      if (bad) { A.showErr(err, A.tt("err.amount"), bad); return; }
+      var months = [mk];
+      if (rest && rest.checked) for (var m = +mk.slice(5) + 1; m <= 12; m++) months.push(mk.slice(0, 4) + "-" + (m < 10 ? "0" : "") + m);
+      var list = [];
+      months.forEach(function (x) { ["i", "o"].forEach(function (k) { list.push({ mk: x, k: k, ar: ar, a: vals[k] }); }); });
+      dlg.close();
+      setPlan(list, t("ypSaved"));
+    });
+    dlg.appendChild(form);
+    A.showDialog(dlg);
+    ins.i.focus();
   }
 
   function renderEnvelopes(box) {
@@ -756,6 +953,7 @@
 
   root.OrosBudgetPlanUI = {
     init: function (api) { A = api; },
+    setPlan: function (list, text) { return setPlan(list, text); },
     renderPlan: function (box) { if (A) renderPlan(box); },
     renderRecHead: function (box, view, onView) { if (A) renderRecHead(box, view, onView); },
     renderSubs: function (box) { if (A) renderSubs(box); },
