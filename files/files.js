@@ -262,12 +262,19 @@
       "info.cloud":          "Only in the cloud (not on this device yet)",
       "info.fav":            "Favourite",
       "info.yes":            "Yes",
-      "info.hash":           "SHA-256",
+      "info.hash":           "Checksum",
       "info.compute":        "Compute",
       "info.hashing":        "Computing\u2026",
       "info.copy":           "Copy",
       "info.copied":         "Copied",
-      "info.tooBig":         "Too big to check here (over 1 GB)",
+      "info.bigNote":        "Over 1 GB: checked in parts, it takes a while",
+      "info.stop":           "Stop",
+      "info.hashingPct":     "Computing\u2026 {p} %",
+      "info.cmp":            "Compare with a checksum",
+      "info.cmpPh":          "Paste a checksum to compare\u2026",
+      "info.cmpUnknown":     "Not a checksum Files knows (MD5, SHA-1, SHA-256 or SHA-512)",
+      "info.cmpSame":        "Matches ({a}): this is the same file",
+      "info.cmpDiff":        "Does not match ({a}): this is not the same file",
       "toast.deleted":       "Deleted",
       "toast.deletedMulti":  "{n} items deleted",
       "toast.movedMulti":    "{n} items moved",
@@ -369,6 +376,7 @@
       "smart.emptyHint":"Edit it with the pencil next to its name in the tree.",
       "search.saveSmart": "Save as smart folder…",
       "menu.toComputer": "Send to This computer…",
+      "menu.checksum": "Checksum\u2026",
       "menu.copyName": "Copy name",
       "menu.copyPath": "Copy path",
       "menu.copyContent": "Copy content",
@@ -701,12 +709,19 @@
       "info.cloud":          "Μόνο στο cloud (δεν έχει κατέβει σε αυτή τη συσκευή)",
       "info.fav":            "Αγαπημένο",
       "info.yes":            "Ναι",
-      "info.hash":           "SHA-256",
+      "info.hash":           "Checksum",
       "info.compute":        "Υπολογισμός",
       "info.hashing":        "Υπολογίζεται\u2026",
       "info.copy":           "Αντιγραφή",
       "info.copied":         "Αντιγράφηκε",
-      "info.tooBig":         "Πολύ μεγάλο για έλεγχο εδώ (πάνω από 1 GB)",
+      "info.bigNote":        "Πάνω από 1 GB: ελέγχεται σε κομμάτια, θέλει λίγη ώρα",
+      "info.stop":           "Διακοπή",
+      "info.hashingPct":     "Υπολογίζεται\u2026 {p} %",
+      "info.cmp":            "Σύγκριση με checksum",
+      "info.cmpPh":          "Επικόλλησε checksum για σύγκριση\u2026",
+      "info.cmpUnknown":     "Δεν είναι checksum που ξέρουν τα Αρχεία (MD5, SHA-1, SHA-256 ή SHA-512)",
+      "info.cmpSame":        "Ταιριάζει ({a}): είναι το ίδιο αρχείο",
+      "info.cmpDiff":        "Δεν ταιριάζει ({a}): δεν είναι το ίδιο αρχείο",
       "toast.deleted":       "Διαγράφηκε",
       "toast.deletedMulti":  "Διαγράφηκαν {n} στοιχεία",
       "toast.movedMulti":    "Μετακινήθηκαν {n} στοιχεία",
@@ -808,6 +823,7 @@
       "smart.emptyHint":"Άλλαξέ τον με το μολύβι δίπλα στο όνομά του στο δέντρο.",
       "search.saveSmart": "Αποθήκευση ως έξυπνος φάκελος…",
       "menu.toComputer": "Αποστολή σε αυτόν τον υπολογιστή…",
+      "menu.checksum": "Checksum\u2026",
       "menu.copyName": "Αντιγραφή ονόματος",
       "menu.copyPath": "Αντιγραφή διαδρομής",
       "menu.copyContent": "Αντιγραφή περιεχομένου",
@@ -4202,13 +4218,7 @@
     }
     if (!e.dir) {
       var hashDd = infoRow(dl, t("info.hash"), "");
-      hashDd.textContent = "";
-      var hb = document.createElement("button");
-      hb.type = "button";
-      hb.className = "info-hash-btn";
-      hb.textContent = t("info.compute");
-      hb.addEventListener("click", function () { infoHash(path, e, hashDd, tok); });
-      hashDd.appendChild(hb);
+      infoHashRow(path, e, hashDd, tok);
     }
     var kind = CORE.thumbKind ? CORE.thumbKind(e.name) : "";
     if (!e.dir && !cloud && kind === "image" && (e.size || 0) <= 8 * 1024 * 1024) {
@@ -4222,38 +4232,171 @@
       }, function () {});
     }
   }
-  function infoHash(path, e, dd, tok) {
-    if ((e.size || 0) > HASH_MAX) { dd.textContent = t("info.tooBig"); return; }
-    dd.textContent = t("info.hashing");
-    needLocal([path]).then(function (ok) {
+  // ---------- Checksum (HASH-1, hash-core.js) ----------
+  // In the information panel: Compute shows the SHA-256; «Compare
+  // with…» takes a pasted checksum, picks MD5 / SHA-1 / SHA-256 /
+  // SHA-512 by its length and says whether the file matches. Up to
+  // HASH_MAX the browser's own SHA (crypto.subtle) is used; MD5 and
+  // bigger files go through hash-core.js in 8 MB parts, with progress
+  // and Stop. Results are kept for the open item only (hashMemo).
+  var hashMemo = { key: "", sums: {} }, hashJob = null, HASH_PART = 8 * 1024 * 1024;
+  function hashCore() {
+    return cleanScript("hash-core.js", function () { return !!window.OrosHashCore; }).then(function () { return window.OrosHashCore; });
+  }
+  function hexOf(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join("");
+  }
+  // The checksum of a file: Promise of hex. job = { stop, onProgress }.
+  function hashFile(path, e, algo, job) {
+    var key = path + "\n" + (e.size || 0) + "\n" + (e.mtime || "");
+    if (hashMemo.key !== key) hashMemo = { key: key, sums: {} };
+    if (hashMemo.sums[algo]) return Promise.resolve(hashMemo.sums[algo]);
+    var SUBTLE = { sha1: "SHA-1", sha256: "SHA-256", sha512: "SHA-512" };
+    return needLocal([path]).then(function (ok) {
       if (!ok) throw new Error("local");
       return FS().read(path);
     }).then(function (blob) {
       if (!blob) throw new Error("read");
-      if (blob.size > HASH_MAX) throw new Error("big");
-      return blob.arrayBuffer();
-    }).then(function (buf) {
-      return crypto.subtle.digest("SHA-256", buf);
-    }).then(function (dg) {
-      if (tok !== infoToken) return;
-      var hex = Array.prototype.map.call(new Uint8Array(dg), function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join("");
-      dd.textContent = "";
+      if (SUBTLE[algo] && blob.size <= HASH_MAX && window.crypto && crypto.subtle) {
+        return blob.arrayBuffer().then(function (buf) {
+          if (job.stop) throw new Error("stop");
+          return crypto.subtle.digest(SUBTLE[algo], buf);
+        }).then(hexOf);
+      }
+      return hashCore().then(function (H) {
+        var h = H.create(algo), at = 0, size = blob.size;
+        function next() {
+          if (job.stop) return Promise.reject(new Error("stop"));
+          if (at >= size) return h.hex();
+          var end = Math.min(size, at + HASH_PART);
+          return blob.slice(at, end).arrayBuffer().then(function (buf) {
+            h.update(new Uint8Array(buf));
+            at = end;
+            if (job.onProgress) job.onProgress(size ? at / size : 1);
+            return new Promise(function (res) { setTimeout(res, 0); }).then(next);
+          });
+        }
+        return next();
+      });
+    }).then(function (hex) {
+      if (hashMemo.key === key) hashMemo.sums[algo] = hex;
+      return hex;
+    });
+  }
+  function hashButton(label, fn) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "info-hash-btn";
+    b.textContent = label;
+    b.addEventListener("click", fn);
+    return b;
+  }
+  function infoHashRow(path, e, dd, tok) {
+    dd.textContent = "";
+    var out = document.createElement("div");
+    out.className = "info-hash-out";
+    var cmp = document.createElement("input");
+    cmp.type = "text";
+    cmp.className = "info-hash-cmp";
+    cmp.id = "info-hash-cmp";
+    cmp.spellcheck = false;
+    cmp.autocomplete = "off";
+    cmp.placeholder = t("info.cmpPh");
+    cmp.setAttribute("aria-label", t("info.cmp"));
+    var verdict = document.createElement("div");
+    verdict.className = "info-hash-verdict";
+    verdict.setAttribute("role", "status");
+    dd.appendChild(out);
+    dd.appendChild(cmp);
+    dd.appendChild(verdict);
+    function live() { return tok === infoToken; }
+    function stopJob() { if (hashJob) { hashJob.stop = true; hashJob = null; } }
+    // run(algo, into): computes, showing progress and Stop in `into`
+    function run(algo, into, done) {
+      stopJob();
+      var job = hashJob = { stop: false };
+      into.textContent = "";
+      var msg = document.createElement("span");
+      msg.textContent = t("info.hashing");
+      into.appendChild(msg);
+      into.appendChild(document.createTextNode(" "));
+      into.appendChild(hashButton(t("info.stop"), function () { stopJob(); into.textContent = ""; if (done) done(null, "stop"); }));
+      job.onProgress = function (f) {
+        if (live() && !job.stop) msg.textContent = t("info.hashingPct").replace("{p}", String(Math.floor(f * 100)));
+      };
+      hashFile(path, e, algo, job).then(function (hex) {
+        if (!live() || job.stop) return;
+        if (hashJob === job) hashJob = null;
+        done(hex);
+      }, function (err) {
+        if (!live() || job.stop) return;
+        if (hashJob === job) hashJob = null;
+        done(null, err && err.message);
+      });
+    }
+    function showSum(algo, hex) {
+      out.textContent = "";
+      var lab = document.createElement("span");
+      lab.className = "info-hash-algo";
+      lab.textContent = (window.OrosHashCore ? window.OrosHashCore.LABELS[algo] : algo.toUpperCase());
       var code = document.createElement("code");
       code.className = "info-hash";
       code.textContent = hex;
-      var cp = document.createElement("button");
-      cp.type = "button";
-      cp.className = "info-hash-btn";
-      cp.textContent = t("info.copy");
-      cp.addEventListener("click", function () {
+      out.appendChild(lab);
+      out.appendChild(code);
+      out.appendChild(hashButton(t("info.copy"), function () {
         try { navigator.clipboard.writeText(hex).then(function () { transientNote(t("info.copied")); }, function () {}); } catch (x) {}
+      }));
+    }
+    function computeShown() {
+      run("sha256", out, function (hex, err) {
+        if (hex) { hashCore().then(function () { if (live()) showSum("sha256", hex); }, function () { showSum("sha256", hex); }); return; }
+        if (err === "stop") { idle(); return; }
+        out.textContent = t("toast.opFail");
       });
-      dd.appendChild(code);
-      dd.appendChild(cp);
-    }).catch(function (err) {
-      if (tok === infoToken) dd.textContent = err && err.message === "big" ? t("info.tooBig") : t("toast.opFail");
+    }
+    function idle() {
+      out.textContent = "";
+      out.appendChild(hashButton(t("info.compute"), computeShown));
+    }
+    var cmpTimer = null;
+    function compare() {
+      var text = cmp.value;
+      verdict.textContent = "";
+      verdict.className = "info-hash-verdict";
+      if (!text.trim()) return;
+      hashCore().then(function (H) {
+        if (!live() || cmp.value !== text) return;
+        var want = H.detect(text);
+        if (!want) { verdict.textContent = t("info.cmpUnknown"); return; }
+        run(want.algo, verdict, function (hex, err) {
+          if (cmp.value !== text) return;
+          if (!hex) { verdict.textContent = err === "stop" ? "" : t("toast.opFail"); return; }
+          var ok = H.same(hex, want.hex);
+          verdict.className = "info-hash-verdict " + (ok ? "ok" : "bad");
+          verdict.textContent = (ok ? "\u2713 " + t("info.cmpSame") : "\u2717 " + t("info.cmpDiff")).replace("{a}", H.LABELS[want.algo]);
+          if (want.algo === "sha256" || !out.querySelector("code")) showSum(want.algo, hex);
+        });
+      }, function () { if (live()) verdict.textContent = t("toast.opFail"); });
+    }
+    cmp.addEventListener("input", function () {
+      clearTimeout(cmpTimer);
+      cmpTimer = setTimeout(compare, 250);
     });
+    if ((e.size || 0) > HASH_MAX) {
+      var note = document.createElement("div");
+      note.className = "info-hash-note";
+      note.textContent = t("info.bigNote");
+      dd.insertBefore(note, cmp);
+    }
+    idle();
+    if (hashAuto === path) {
+      hashAuto = "";
+      computeShown();
+      setTimeout(function () { if (live()) try { cmp.focus(); } catch (x) {} }, 0);
+    }
   }
+  var hashAuto = "";
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Enter" || !e.altKey || e.ctrlKey || e.metaKey) return;
     if (typingIn(e.target) || document.querySelector("dialog[open]")) return;
@@ -6156,6 +6299,12 @@
     }
     ctxMenu.appendChild(hr());
     ctxMenu.appendChild(mkItem(INFO_SVG, "act.info", function () { infoToggle(true); }));
+    if (!many && !p.dir && view !== "trash") {
+      ctxMenu.appendChild(mkItem("", "menu.checksum", function () {
+        hashAuto = p.path;
+        if (infoOn()) infoPaint(); else infoToggle(true);
+      }));
+    }
     ctxMenu.appendChild(mkItem("", "menu.copyName", function () {
       copyToClipboard(p, "name");
     }));
