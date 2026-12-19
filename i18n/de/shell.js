@@ -177,7 +177,7 @@ orosPack("de", "shell", {
  "app.time": "Zeit",
  "app.timesheet": "Zeiterfassung",
  "app.automations": "Automatisierungen",
- "app.today": "Heute",
+ "app.today": "Übersicht",
  "app.todo": "Aufgaben",
  "app.travel": "Reisen",
  "app.trees": "Baumzeichner",

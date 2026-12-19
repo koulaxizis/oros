@@ -2563,6 +2563,8 @@ var PRECACHE_URLS = [
   "time/clock-core.js",
   "today/layout.js",
   "today/tips.js",
+  "today/signal.js",
+  "today/attn.js",
   "today/dayline.js",
   "todo/model.js",
   "todo/vtodo.js",

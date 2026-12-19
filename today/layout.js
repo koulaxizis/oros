@@ -30,33 +30,48 @@
 (function (root) {
   "use strict";
 
-  var VER = 1;
-  // kind: "list" (rows; full width on narrow screens whatever its
-  // size) or "tile" (a compact card; two small tiles share a row
-  // even on a phone).
+  // v2 (Πίνακας W1a): «Προσοχή» joins every layout once, under the
+  // top lines; a layout saved as v2 keeps the person's choice.
+  // v3 (Πίνακας W1b): sizes on a 12-column grid, S (3 columns),
+  // M (6), L (9), F (12, full width); a saved "small" becomes M and
+  // "wide" F. Phones: one column (two S/M tiles share a row).
+  var VER = 3;
+  var SIZES = ["S", "M", "L", "F"];
+  var OLD_SIZE = { small: "M", wide: "F" };
+  // kind: "list" (rows) or "tile" (a compact card).
+  var ALL = SIZES;
   var WIDGETS = {
-    top:     { kind: "list", sizes: ["wide"], def: "wide" },
-    tips:    { kind: "list", sizes: ["small", "wide"], def: "wide" },        // T2 (BR-TODAY-16)
-    agenda:  { kind: "list", sizes: ["small", "wide"], def: "wide" },        // T3 (BR-TODAY-17)
-    overdue: { kind: "list", sizes: ["small", "wide"], def: "small" },
-    today:   { kind: "list", sizes: ["small", "wide"], def: "small" },
-    soon:    { kind: "list", sizes: ["small", "wide"], def: "small" },
-    clock:   { kind: "tile", sizes: ["small", "wide"], def: "small" },
-    weather: { kind: "tile", sizes: ["small", "wide"], def: "small", app: "weather" },
-    water:   { kind: "tile", sizes: ["small", "wide"], def: "small", app: "water" },
-    habits:  { kind: "list", sizes: ["small", "wide"], def: "small", app: "habits" },
-    events:  { kind: "list", sizes: ["small", "wide"], def: "wide", app: "calendar" },
-    todos:   { kind: "list", sizes: ["small", "wide"], def: "small", app: "todo" },
-    together: { kind: "tile", sizes: ["small", "wide"], def: "small", app: "together" }
+    top:     { kind: "list", sizes: ["F"], def: "F" },
+    tips:    { kind: "list", sizes: ALL, def: "F" },        // T2 (BR-TODAY-16)
+    agenda:  { kind: "list", sizes: ALL, def: "M" },        // T3 (BR-TODAY-17)
+    overdue: { kind: "list", sizes: ALL, def: "M" },
+    today:   { kind: "list", sizes: ALL, def: "M" },
+    soon:    { kind: "list", sizes: ALL, def: "M" },
+    clock:   { kind: "tile", sizes: ALL, def: "S" },
+    weather: { kind: "tile", sizes: ALL, def: "S", app: "weather" },
+    water:   { kind: "tile", sizes: ALL, def: "S", app: "water" },
+    habits:  { kind: "list", sizes: ALL, def: "M", app: "habits" },
+    events:  { kind: "list", sizes: ALL, def: "M", app: "calendar" },
+    todos:   { kind: "list", sizes: ALL, def: "M", app: "todo" },
+    together: { kind: "tile", sizes: ALL, def: "S", app: "together" },
+    attn:    { kind: "list", sizes: ALL, def: "F" },        // Πίνακας W1a «Προσοχή» (PIN-SIG)
+    feeds:   { kind: "list", sizes: ALL, def: "M" }         // Πίνακας W1a feed folder (PIN-FEED)
   };
-  var ORDER = ["top", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together"];
-  var DEFAULT = [
-    { id: "top", size: "wide" },
-    { id: "tips", size: "wide" },
-    { id: "overdue", size: "small" },
-    { id: "today", size: "small" },
-    { id: "soon", size: "small" }
-  ];
+  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds"];
+  // Profiles (Π9): «Όλα» opens every widget (Together, a personal app,
+  // only by choice); the starter profiles are a smaller first screen.
+  // A profile only replaces this device's layout (Undo in the app).
+  var PROFILES = {
+    all:        ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "feeds"],
+    freelancer: ["top", "attn", "agenda", "overdue", "today", "soon", "events", "todos", "clock", "feeds"],
+    shop:       ["top", "attn", "overdue", "today", "soon", "feeds", "events", "todos", "clock"],
+    creator:    ["top", "attn", "tips", "agenda", "today", "soon", "events", "todos", "habits"],
+    student:    ["top", "attn", "agenda", "overdue", "today", "soon", "todos", "events", "habits", "clock"],
+    home:       ["top", "attn", "tips", "weather", "water", "clock", "today", "soon", "habits", "events"]
+  };
+  var PROFILE_ORDER = ["all", "freelancer", "shop", "creator", "student", "home"];
+  function fromIds(list) { return list.map(function (id) { return { id: id, size: WIDGETS[id].def }; }); }
+  var DEFAULT = fromIds(PROFILES.all);
 
   function has(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
   function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
@@ -75,9 +90,16 @@
       if (typeof id !== "string" || !has(WIDGETS, id) || seen[id]) return;
       seen[id] = 1;
       var w = WIDGETS[id];
-      var size = isObj(x) && w.sizes.indexOf(x.size) >= 0 ? x.size : w.def;
+      var sz = isObj(x) ? x.size : null;
+      if (!(raw.v >= 3) && has(OLD_SIZE, sz)) sz = OLD_SIZE[sz];
+      var size = w.sizes.indexOf(sz) >= 0 ? sz : w.def;
       items.push({ id: id, size: size });
     });
+    if (!(raw.v >= 2) && !seen.attn && raw.items.length) {
+      var at = 0;
+      items.forEach(function (x, i) { if (x.id === "top") at = i + 1; });
+      items.splice(at, 0, { id: "attn", size: WIDGETS.attn.def });
+    }
     return { v: VER, items: items };
   }
   function parse(text) {
@@ -135,6 +157,15 @@
       if (x.id === id && WIDGETS[id].sizes.indexOf(size) >= 0) x.size = size;
     });
     return n;
+  }
+  function profile(name) {
+    return has(PROFILES, name) ? { v: VER, items: fromIds(PROFILES[name]) } : defaults();
+  }
+  // Which profile this layout is exactly (ids in order, default sizes), or "".
+  function profileOf(l) {
+    var n = JSON.stringify(norm(l).items);
+    for (var i = 0; i < PROFILE_ORDER.length; i++) if (JSON.stringify(fromIds(PROFILES[PROFILE_ORDER[i]])) === n) return PROFILE_ORDER[i];
+    return "";
   }
   function nextSize(id, size) {
     var s = has(WIDGETS, id) ? WIDGETS[id].sizes : [];
@@ -260,7 +291,8 @@
   }
 
   var api = {
-    VER: VER, WIDGETS: WIDGETS, ORDER: ORDER, DEFAULT: DEFAULT,
+    VER: VER, WIDGETS: WIDGETS, ORDER: ORDER, DEFAULT: DEFAULT, SIZES: SIZES,
+    PROFILES: PROFILES, PROFILE_ORDER: PROFILE_ORDER, profile: profile, profileOf: profileOf,
     defaults: defaults, norm: norm, parse: parse, isDefault: isDefault, ids: ids, hidden: hidden,
     move: move, moveId: moveId, reorder: reorder, add: add, remove: remove, setSize: setSize, nextSize: nextSize,
     distribute: distribute, FOLD_AT: FOLD_AT, isNameday: isNameday, fold: fold, stack: stack
