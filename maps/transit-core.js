@@ -26,13 +26,16 @@
 //     comes from (live or the timetable).
 //   - Since 1.4.0 (T4): Home / Work in the device-local prefs, the
 //     same trip on foot, by bike and by car (estimates), and "leave in".
+//   - Since 1.5.0 (T5): Go mode (goStep: which leg, walk / wait / ride,
+//     stops left, "get off at the next stop" / "get off now"), the best
+//     station exit toward where you go next, the trip pinned to Today.
 //
 // API: window.OrosMapsTransit (module.exports in Node).
 // ============================================================
 (function (root) {
   "use strict";
 
-  var VER = "1.4.0";
+  var VER = "1.5.0";
   var BASE = "https://api.transitous.org/api/";
   var API_VERSIONS = ["v6", "v5"];
   var SOURCES_URL = "https://transitous.org/sources/";
@@ -498,6 +501,129 @@
     if (min < 1) return { state: "now", min: 0 };
     return { state: min <= 15 ? "soon" : "later", min: Math.floor(min) };
   }
+  // ---------- T5: Go mode ----------
+  //   it: a normalized itinerary; pos: [lat, lon] or null; nowMs.
+  //   → { i, phase, leg, next, m, left, alert, catch }
+  //     phase: "walk" | "wait" | "ride" | "done"
+  //     m: metres to the leg's end (walk, ride) or to the boarding stop
+  //        (wait), null without a position
+  //     left: stops to the one to get off at (ride; 1 = the next one)
+  //     alert: "" | "board" (it leaves in ≤ 2 min) | "near" (get off at
+  //            the next stop) | "off" (get off now)
+  //     catch: the walk to the next ride against its departure (walk):
+  //            "ok" | "run" | "miss" | ""
+  // Time decides the leg; the position moves it on (already at the
+  // boarding stop, already off at the stop) and counts the stops.
+  var GO = { AT_M: 80, OFF_M: 250, NEAR_STOP_M: 500, BOARD_MS: 120000 };
+  function legEnd(l) { return l && l.to && okLat(l.to.lat) ? [l.to.lat, l.to.lon] : null; }
+  function goStep(it, pos, nowMs) {
+    if (!it || !Array.isArray(it.legs) || !it.legs.length || typeof nowMs !== "number" || !isFinite(nowMs)) return null;
+    var legs = it.legs, hasPos = Array.isArray(pos) && okLat(pos[0]) && okLon(pos[1]);
+    function dTo(p) { return hasPos && p ? distM(pos[0], pos[1], p[0], p[1]) : null; }
+    var last = legs[legs.length - 1], dEnd = dTo(legEnd(last));
+    if ((dEnd != null && dEnd <= GO.AT_M && nowMs >= it.t0) || nowMs > it.t1 + 15 * 60000) {
+      return { i: legs.length, phase: "done", leg: null, next: null, m: dEnd, left: null, alert: "", "catch": "" };
+    }
+    var i = 0;
+    while (i < legs.length - 1 && nowMs >= legs[i].t1) i++;
+    // a walk that is over in place: already at the stop of the next ride
+    if (!legs[i].transit && i < legs.length - 1 && legs[i + 1].transit) {
+      var b = legs[i + 1].from, db = b && okLat(b.lat) ? dTo([b.lat, b.lon]) : null;
+      if (db != null && db <= GO.AT_M) i++;
+    }
+    // a ride that is over in place: off at its stop before its time
+    if (legs[i].transit && i < legs.length - 1) {
+      var de = dTo(legEnd(legs[i]));
+      if (de != null && de <= GO.AT_M && nowMs >= legs[i].t1 - 90000) i++;
+    }
+    var l = legs[i], nx = null, k;
+    for (k = i + 1; k < legs.length; k++) if (legs[k].transit) { nx = legs[k]; break; }
+    var out = { i: i, phase: "walk", leg: l, next: nx, m: null, left: null, alert: "", "catch": "" };
+    if (!l.transit) {
+      out.m = dTo(legEnd(l));
+      if (nx && out.m != null) out["catch"] = catchVerdict(nx.t0, nowMs, walkMin(out.m));
+      return out;
+    }
+    if (nowMs < l.t0) {
+      out.phase = "wait";
+      out.m = l.from && okLat(l.from.lat) ? dTo([l.from.lat, l.from.lon]) : null;
+      // still on the way to the stop: can the walk make it?
+      if (out.m != null && out.m > GO.AT_M) out["catch"] = catchVerdict(l.t0, nowMs, walkMin(out.m));
+      if (l.t0 - nowMs <= GO.BOARD_MS) out.alert = "board";
+      return out;
+    }
+    out.phase = "ride";
+    out.m = dTo(legEnd(l));
+    var stops = (Array.isArray(l.stops) ? l.stops : []).concat([l.to]);
+    var left = null;
+    if (hasPos) {
+      var best = -1, bd = Infinity;
+      stops.forEach(function (st, j) {
+        if (!st || !okLat(st.lat)) return;
+        var d = distM(pos[0], pos[1], st.lat, st.lon);
+        if (d < bd) { bd = d; best = j; }
+      });
+      if (best >= 0 && bd <= GO.NEAR_STOP_M) {
+        // between two stops the nearer one may be behind: the next one
+        // ahead is the one whose time has not passed
+        // at a stop: the next one is the first ahead; between two, the
+        // nearer one may be behind (its time has passed)
+        var tb = stops[best].arr || stops[best].dep;
+        var behind = bd <= GO.AT_M * 1.5 || (tb && tb < nowMs - 30000);
+        left = stops.length - best - (behind && best < stops.length - 1 ? 1 : 0);
+      }
+    }
+    if (left == null) {
+      left = stops.filter(function (st) { var tt = st && (st.arr || st.dep); return !tt || tt > nowMs; }).length;
+      if (left < 1) left = 1;
+    }
+    out.left = Math.max(1, left);
+    if ((out.m != null && out.m <= GO.OFF_M) || (out.m == null && l.t1 - nowMs <= 60000)) out.alert = "off";
+    else if (out.left <= 1 || (out.m == null && l.t1 - nowMs <= 180000)) out.alert = "near";
+    return out;
+  }
+  // The station exits (OSM railway=subway_entrance /
+  // train_station_entrance, Overpass "out" JSON) as clean rows, and the
+  // best one: nearest to where the person goes next.
+  //   → [{ lat, lon, name, ref, wheel }] (wheel: "yes" | "no" | "limited" | "")
+  function normExits(json) {
+    var els = json && Array.isArray(json.elements) ? json.elements : [];
+    return els.filter(function (e) { return e && e.type === "node" && okLat(e.lat) && okLon(e.lon) && e.tags; }).slice(0, 60).map(function (e) {
+      var w = str(e.tags.wheelchair, 10);
+      return { lat: e.lat, lon: e.lon, name: str(e.tags.name, 80), ref: str(e.tags.ref, 12),
+        wheel: ["yes", "no", "limited"].indexOf(w) >= 0 ? w : "" };
+    });
+  }
+  function bestExit(exits, toward) {
+    if (!Array.isArray(exits) || !exits.length || !toward || !okLat(toward[0])) return null;
+    var best = null, bd = Infinity;
+    exits.forEach(function (x) { var d = distM(x.lat, x.lon, toward[0], toward[1]); if (d < bd) { bd = d; best = x; } });
+    return best;
+  }
+  function exitsQuery(lat, lon) {
+    if (!okLat(lat) || !okLon(lon)) return "";
+    return "[out:json][timeout:20];node(around:300," + lat.toFixed(6) + "," + lon.toFixed(6) +
+      ")[railway~\"^(subway_entrance|train_station_entrance)$\"];out 60;";
+  }
+  // The trip pinned to Today (device-local "oros-maps-trip"): a clean
+  // copy or null. Kept until an hour after its arrival.
+  function normTrip(p, nowMs) {
+    if (!p || typeof p !== "object" || p.v !== 1) return null;
+    if (typeof p.t0 !== "number" || typeof p.t1 !== "number" || !isFinite(p.t0) || !isFinite(p.t1) || p.t1 < p.t0) return null;
+    if (typeof nowMs === "number" && p.t1 + 3600000 < nowMs) return null;
+    function pt(x) { return x && okLat(x.lat) && okLon(x.lon) ? { lat: x.lat, lon: x.lon, name: str(x.name, 120) } : null; }
+    var f = pt(p.from), to = pt(p.to);
+    if (!to) return null;
+    return { v: 1, t0: p.t0, t1: p.t1, from: f, to: to, line: str(p.line, 40), mode: str(p.mode, 20), board: str(p.board, 120), bt: typeof p.bt === "number" && isFinite(p.bt) ? p.bt : p.t0 };
+  }
+  function tripOf(it) {
+    if (!it || !Array.isArray(it.legs) || !it.legs.length) return null;
+    var a = it.legs[0].from, b = it.legs[it.legs.length - 1].to;
+    var ride = it.legs.filter(function (l) { return l.transit; })[0];
+    return normTrip({ v: 1, t0: it.t0, t1: it.t1, from: a, to: b, line: ride ? ride.line : "", mode: ride ? ride.mode : "",
+      board: ride ? ride.from.name : "", bt: ride ? ride.t0 : it.t0 });
+  }
+
   // The stops near a point, nearest on foot first: [{ s, m, walk }].
   function stopsByWalk(stops, lat, lon, k) {
     if (!Array.isArray(stops) || !okLat(lat) || !okLon(lon)) return [];
@@ -564,7 +690,8 @@
     MODES: MODES, GROUP_COLOR: GROUP_COLOR, TIME_MODES: TIME_MODES,
     modeOf: modeOf, groupOf: groupOf, emojiOf: emojiOf, textOn: textOn, color: color,
     nearestStops: nearestStops, staleVerdict: staleVerdict,
-    distM: distM, walkMin: walkMin, compareModes: compareModes, leaveIn: leaveIn, normSaved: normSaved, catchVerdict: catchVerdict, stopsByWalk: stopsByWalk, timeSource: timeSource,
+    distM: distM, walkMin: walkMin, compareModes: compareModes, leaveIn: leaveIn, normSaved: normSaved,
+    goStep: goStep, normExits: normExits, bestExit: bestExit, exitsQuery: exitsQuery, normTrip: normTrip, tripOf: tripOf, catchVerdict: catchVerdict, stopsByWalk: stopsByWalk, timeSource: timeSource,
     oasaStop: oasaStop, normOasaRoutes: normOasaRoutes, normOasaArrivals: normOasaArrivals,
     planUrl: planUrl, stoptimesUrl: stoptimesUrl, stopsUrl: stopsUrl, tripsUrl: tripsUrl,
     tripsPrecision: tripsPrecision,

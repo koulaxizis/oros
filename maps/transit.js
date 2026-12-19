@@ -86,6 +86,21 @@
       "trn.near.walk": "{m} min",
       "trn.src.sched": "timetable",
       "trn.src.note": "Times marked live come from the operator now; the others come from the timetable.",
+      "trn.go": "Go", "trn.go.title": "On the way", "trn.go.arr": "arrive {t}",
+      "trn.go.walk": "Walk to {s}", "trn.go.walk.end": "Walk to {s}",
+      "trn.go.wait": "Wait for {l} → {h}", "trn.go.dep": "leaves in {m} min ({t})", "trn.go.dep.now": "leaves now ({t})",
+      "trn.go.board": "It is coming: get ready to board.",
+      "trn.go.ride": "{l} → {h}", "trn.go.left1": "1 stop to go", "trn.go.leftN": "{n} stops to go",
+      "trn.go.offat": "get off at {s} ({t})",
+      "trn.go.near": "Next stop is yours: {s}", "trn.go.off": "Get off now: {s}",
+      "trn.go.catch.ok": "You make the {l} at {t}", "trn.go.catch.run": "Hurry for the {l} at {t}", "trn.go.catch.miss": "You will likely miss the {l} at {t}",
+      "trn.go.done": "You have arrived.",
+      "trn.go.exit": "Best exit: {x}", "trn.go.exit.n": "exit {r}", "trn.go.exit.step": "step-free",
+      "trn.go.then": "Then",
+      "trn.go.stop": "Stop",
+      "trn.go.note": "Keep orOS open: the screen stays on while you go. Alerts come as a vibration and in your device's own voice. Times are from the trip you chose; check the boards on the way.",
+      "trn.go.nopos": "No position yet: going by the clock.",
+      "trn.pin": "Pin to Today", "trn.unpin": "Remove from Today", "trn.pin.done": "The trip is in Today and its widget.",
       "trn.home": "Home", "trn.work": "Work",
       "trn.place.edit": "Change Home and Work",
       "trn.place.unset": "not set",
@@ -192,6 +207,21 @@
       "trn.near.walk": "{m} λεπ.",
       "trn.src.sched": "πρόγραμμα",
       "trn.src.note": "Οι ώρες με το σήμα «ζωντανά» έρχονται τώρα από τον φορέα· οι άλλες από το πρόγραμμα δρομολογίων.",
+      "trn.go": "Πάμε", "trn.go.title": "Καθ' οδόν", "trn.go.arr": "άφιξη {t}",
+      "trn.go.walk": "Περπάτα προς {s}", "trn.go.walk.end": "Περπάτα προς {s}",
+      "trn.go.wait": "Περίμενε το {l} → {h}", "trn.go.dep": "φεύγει σε {m} λεπ. ({t})", "trn.go.dep.now": "φεύγει τώρα ({t})",
+      "trn.go.board": "Έρχεται: ετοιμάσου να ανέβεις.",
+      "trn.go.ride": "{l} → {h}", "trn.go.left1": "1 στάση ακόμα", "trn.go.leftN": "{n} στάσεις ακόμα",
+      "trn.go.offat": "κατέβα στη στάση {s} ({t})",
+      "trn.go.near": "Η επόμενη στάση είναι η δική σου: {s}", "trn.go.off": "Κατέβα τώρα: {s}",
+      "trn.go.catch.ok": "Προλαβαίνεις το {l} των {t}", "trn.go.catch.run": "Βιάσου για το {l} των {t}", "trn.go.catch.miss": "Μάλλον δεν προλαβαίνεις το {l} των {t}",
+      "trn.go.done": "Έφτασες.",
+      "trn.go.exit": "Καλύτερη έξοδος: {x}", "trn.go.exit.n": "έξοδος {r}", "trn.go.exit.step": "χωρίς σκαλιά",
+      "trn.go.then": "Μετά",
+      "trn.go.stop": "Τέλος",
+      "trn.go.note": "Κράτα το orOS ανοιχτό: η οθόνη μένει αναμμένη όσο πηγαίνεις. Οι ειδοποιήσεις έρχονται με δόνηση και με τη φωνή της συσκευής σου. Οι ώρες είναι της διαδρομής που διάλεξες· κοίτα και τους πίνακες στη διαδρομή.",
+      "trn.go.nopos": "Δεν υπάρχει ακόμα θέση: πάμε με το ρολόι.",
+      "trn.pin": "Καρφίτσωμα στο Σήμερα", "trn.unpin": "Αφαίρεση από το Σήμερα", "trn.pin.done": "Η διαδρομή είναι στο Σήμερα και στο widget του.",
       "trn.home": "Σπίτι", "trn.work": "Δουλειά",
       "trn.place.edit": "Αλλαγή Σπιτιού και Δουλειάς",
       "trn.place.unset": "δεν έχει οριστεί",
@@ -322,6 +352,9 @@
   var when = "now", whenAt = null;
   var picking = "";                // "" | "from" | "to" | "home" | "work"
   var placesEdit = false, leaveTimer = null;
+  var TRIP_KEY = "oros-maps-trip";       // the trip pinned to Today (device-local)
+  var goSt = null;                       // Go mode: { it, pos, watch, timer, sig, said, lock }
+  var goLayer = L.layerGroup(), goDot = null, exitCache = {};
   var plan = { its: [], prev: "", next: "", busy: false, err: "", asked: false, at: null };
   var planSeq = 0;
   var board = { id: "", name: "", rows: [], busy: false, err: "", next: "", at: 0, oasa: null,
@@ -973,7 +1006,8 @@
   function go(r) {
     view = r;
     boardTimerOn(r.v === "stop");
-    if (r.v !== "itin" && r.v !== "trip") paintItin(null);
+    if (r.v !== "go" && goSt) goStop(true);
+    if (r.v !== "itin" && r.v !== "trip" && r.v !== "go") paintItin(null);
     if (r.v === "trip") itinLayer.clearLayers();
     render();
   }
@@ -983,6 +1017,7 @@
     if (view.v === "itin" && plan.its[view.i]) renderItin(plan.its[view.i]);
     else if (view.v === "stop") renderBoard();
     else if (view.v === "trip" && board.hit) renderTrip();
+    else if (view.v === "go" && goSt) renderGo();
     else { view = { v: "plan" }; renderPlan(); }
     setH();
   }
@@ -1336,12 +1371,187 @@
     body.appendChild(ol);
 
     var row = el("div", "osm-actions");
+    var gb = button("▶ " + t("go"), "osm-btn primary trn-go", function () { var i = view.i; goStart(it); view.i = i; });
+    row.appendChild(gb);
+    var pinned = pinnedTrip(), mine = pinned && pinned.t0 === it.t0 && pinned.t1 === it.t1;
+    row.appendChild(button(mine ? t("unpin") : t("pin"), "osm-btn trn-pin", function () { pinTrip(mine ? null : it); render(); }));
     row.appendChild(button(t("share"), "osm-btn trn-share", function () { shareItin(it); }));
     row.appendChild(button(t("save"), "osm-btn trn-save", function () { saveItin(it); }));
     body.appendChild(row);
     credit(body);
     panel.appendChild(body);
   }
+  // ---------- T5: Go mode ----------
+  function pinnedTrip() {
+    try { return X.normTrip(JSON.parse(localStorage.getItem(TRIP_KEY) || "null"), Date.now()); } catch (e) { return null; }
+  }
+  function pinTrip(it) {
+    var tr = it ? X.tripOf(it) : null;
+    if (tr && from && to) {   // the names the person sees
+      if (tr.from) tr.from.name = placeName(from);
+      tr.to.name = placeName(to);
+    }
+    try {
+      if (tr) localStorage.setItem(TRIP_KEY, JSON.stringify(tr)); else localStorage.removeItem(TRIP_KEY);
+    } catch (e) { toast(H.storeFull || t("err")); return; }
+    if (tr) toast(t("pin.done"));   // Today and its widgets read it at their next build
+  }
+  function goStart(it) {
+    goStop(true);
+    goSt = { it: it, pos: H.knownPos ? H.knownPos() : null, watch: null, timer: null, sig: "", said: {}, lock: null };
+    goLayer.addTo(map);
+    pinTrip(it);
+    if ("geolocation" in navigator) {
+      try {
+        goSt.watch = navigator.geolocation.watchPosition(function (p) {
+          if (!goSt) return;
+          goSt.pos = [p.coords.latitude, p.coords.longitude];
+          goTick();
+        }, function () {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+      } catch (e) { goSt.watch = null; }
+    }
+    goSt.timer = setInterval(goTick, 10000);
+    goLock(true);
+    document.addEventListener("visibilitychange", goVis);
+    view = { v: "go" };
+    paintItin(it, false);
+    goTick(true);
+  }
+  function goStop(keepView) {
+    if (!goSt) return;
+    if (goSt.watch != null) try { navigator.geolocation.clearWatch(goSt.watch); } catch (e) {}
+    clearInterval(goSt.timer);
+    goLock(false);
+    document.removeEventListener("visibilitychange", goVis);
+    goSt = null;
+    goLayer.clearLayers(); goDot = null;
+    map.removeLayer(goLayer);
+    if (!keepView) go({ v: "plan" });
+  }
+  function goVis() { if (goSt && document.visibilityState === "visible") { goLock(true); goTick(true); } }
+  // The screen stays on while going (released when Go ends).
+  function goLock(on) {
+    if (!goSt) return;
+    if (!on) { if (goSt.lock) { try { goSt.lock.release(); } catch (e) {} goSt.lock = null; } return; }
+    if (goSt.lock || !navigator.wakeLock || !navigator.wakeLock.request) return;
+    var st = goSt;
+    navigator.wakeLock.request("screen").then(function (l) {
+      if (goSt !== st) { try { l.release(); } catch (e) {} return; }
+      st.lock = l;
+      l.addEventListener("release", function () { if (st.lock === l) st.lock = null; });
+    }).catch(function () {});
+  }
+  function goStep() { return goSt ? X.goStep(goSt.it, goSt.pos, Date.now()) : null; }
+  function goTick(force) {
+    if (!goSt || !modeOn) return;
+    var g = goStep();
+    if (!g) return;
+    if (goSt.pos) {
+      var ll = [goSt.pos[0], goSt.pos[1]];
+      if (!goDot) goDot = L.circleMarker(ll, { radius: 7, color: "#fff", weight: 2, fillColor: "#2b6cb0", fillOpacity: 1 }).addTo(goLayer);
+      else goDot.setLatLng(ll);
+    }
+    // the alerts: once each, as vibration, voice and a toast
+    var key = g.phase === "done" ? "done" : g.alert ? g.alert + ":" + g.i : "";
+    if (key && !goSt.said[key]) {
+      goSt.said[key] = 1;
+      var msg = goAlertText(g);
+      if (msg) {
+        try { if (navigator.vibrate) navigator.vibrate(g.alert === "off" ? [300, 120, 300, 120, 300] : [200, 100, 200]); } catch (e) {}
+        if (H.say) H.say(msg);
+        toast(msg);
+      }
+    }
+    if (g.phase === "ride" || g.phase === "wait") goExits(g);
+    var sig = [g.phase, g.i, g.left, g.alert, g["catch"], g.m == null ? "" : Math.round(g.m / 50),
+      g.leg && g.leg.t0 ? Math.ceil((g.leg.t0 - Date.now()) / 60000) : "", goSt.pos ? 1 : 0].join("|");
+    if ((force || sig !== goSt.sig) && view.v === "go") { goSt.sig = sig; render(); }
+  }
+  function goAlertText(g) {
+    if (g.phase === "done") return t("go.done");
+    if (g.alert === "board") return t("go.board");
+    if (g.alert === "near") return t("go.near", { s: g.leg.to.name });
+    if (g.alert === "off") return t("go.off", { s: g.leg.to.name });
+    return "";
+  }
+  function isRail(mode) { return /SUBWAY|METRO|RAIL|TRAIN|TRAM|LIGHT|FUNICULAR/.test(String(mode || "")); }
+  // Where the person goes after getting off this ride.
+  function goToward(g) {
+    var legs = goSt.it.legs, n = legs[g.i + 1];
+    var p = n ? n.to : legs[legs.length - 1].to;
+    return p && isFinite(p.lat) ? [p.lat, p.lon] : null;
+  }
+  function goExits(g) {
+    var l = g.leg;
+    if (!l || !l.transit || !isRail(l.mode) || !online()) return;
+    var key = l.to.lat.toFixed(4) + "," + l.to.lon.toFixed(4);
+    if (exitCache[key]) return;
+    var q = X.exitsQuery(l.to.lat, l.to.lon);
+    if (!q) return;
+    exitCache[key] = "busy";
+    fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(q),
+      headers: { "Content-Type": "application/x-www-form-urlencoded" } })
+      .then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); })
+      .then(function (j) { exitCache[key] = X.normExits(j); if (goSt) { goSt.sig = ""; goTick(); } })
+      .catch(function () { delete exitCache[key]; });
+  }
+  function goExitOf(g) {
+    var l = g.leg;
+    if (!l || !l.transit) return null;
+    var list = exitCache[l.to.lat.toFixed(4) + "," + l.to.lon.toFixed(4)];
+    return Array.isArray(list) ? X.bestExit(list, goToward(g)) : null;
+  }
+  function renderGo() {
+    var it = goSt.it, g = goStep();
+    panel.appendChild(header(t("go.title") + " · " + t("go.arr", { t: X.hhmm(it.t1) }), function () { goStop(true); go({ v: "itin", i: view.i != null ? view.i : 0 }); }));
+    var body = el("div", "osm-body trn-body trn-go-body");
+    var card = el("div", "trn-go-card " + (g ? g.phase + (g.alert ? " " + g.alert : "") : ""));
+    card.setAttribute("role", "status");
+    card.setAttribute("aria-live", "polite");
+    var now = Date.now(), l = g && g.leg;
+    function line(cls, text) { if (text) card.appendChild(el("div", cls, text)); }
+    if (!g || g.phase === "done") line("trn-go-big", t("go.done"));
+    else if (g.phase === "walk") {
+      line("trn-go-big", "🚶 " + t("go.walk", { s: l.to.name || placeName(to) }));
+      if (g.m != null) line("trn-go-sub", fmtM(g.m) + " · " + X.walkMin(g.m) + " " + t("min"));
+      if (g["catch"]) line("trn-go-catch " + g["catch"], t("go.catch." + g["catch"], { l: g.next.line || X.emojiOf(g.next.mode), t: X.hhmm(g.next.t0) }));
+    } else if (g.phase === "wait") {
+      line("trn-go-big", X.emojiOf(l.mode) + " " + t("go.wait", { l: l.line || "", h: l.headsign || l.to.name }));
+      var mins = Math.ceil((l.t0 - now) / 60000);
+      line("trn-go-sub", (mins <= 0 ? t("go.dep.now", { t: X.hhmm(l.t0) }) : t("go.dep", { m: mins, t: X.hhmm(l.t0) })) +
+        " · " + l.from.name + (l.from.track ? " · " + t("track", { t: l.from.track }) : ""));
+      if (g["catch"]) line("trn-go-catch " + g["catch"], t("go.catch." + g["catch"], { l: l.line || X.emojiOf(l.mode), t: X.hhmm(l.t0) }));
+      if (g.alert === "board") line("trn-go-alert", t("go.board"));
+    } else {
+      line("trn-go-big", X.emojiOf(l.mode) + " " + t("go.ride", { l: l.line || "", h: l.headsign || l.to.name }));
+      line("trn-go-sub", (g.left === 1 ? t("go.left1") : t("go.leftN", { n: g.left })) + " · " + t("go.offat", { s: l.to.name, t: X.hhmm(l.t1) }));
+      if (g.alert) line("trn-go-alert", goAlertText(g));
+    }
+    var ex = g && (g.phase === "ride" || g.phase === "wait") ? goExitOf(g) : null;
+    if (ex) {
+      var nm = [ex.ref ? t("go.exit.n", { r: ex.ref }) : "", ex.name].filter(Boolean).join(" · ") || "🚪";
+      line("trn-go-exit", "🚪 " + t("go.exit", { x: nm }) + (ex.wheel === "yes" ? " · ♿ " + t("go.exit.step") : ""));
+    }
+    body.appendChild(card);
+    if (!goSt.pos) body.appendChild(el("p", "osm-small", t("go.nopos")));
+    // the rest of the trip
+    var rest = it.legs.slice(g ? g.i + 1 : it.legs.length);
+    if (rest.length) {
+      body.appendChild(el("h4", "trn-go-then", t("go.then")));
+      var ul = el("ul", "trn-go-rest");
+      rest.forEach(function (x) {
+        ul.appendChild(el("li", "", X.hhmm(x.t0) + " " + X.emojiOf(x.mode) + " " +
+          (x.transit ? (x.line || "") + " → " + (x.headsign || x.to.name) + " · " + x.from.name : t("go.walk", { s: x.to.name || placeName(to) }))));
+      });
+      body.appendChild(ul);
+    }
+    var row = el("div", "osm-actions");
+    row.appendChild(button(t("go.stop"), "osm-btn trn-go-stop", function () { goStop(false); }));
+    body.appendChild(row);
+    body.appendChild(el("p", "osm-small", t("go.note")));
+    panel.appendChild(body);
+  }
+
   function itinName(it) {
     return (from ? placeName(from) : "") + " → " + (to ? placeName(to) : "") + " " + X.hhmm(it.t0);
   }
@@ -1602,7 +1812,7 @@
       paintItin(null);
       map.removeLayer(itinLayer); map.removeLayer(stopsLayer); map.removeLayer(liveLayer);
       stopsLayer.clearLayers(); stopsBox = null; clearLive();
-      liveTimers(false); boardTimerOn(false); leaveTick(false);
+      liveTimers(false); boardTimerOn(false); leaveTick(false); goStop(true);
       placesEdit = false;
       planSeq++; boardSeq++;
       plan.busy = false; board.busy = false;
@@ -1661,6 +1871,13 @@
       });
     }
     H.openTransit = openWith;
+    // Today's trip row (maps/today.js): { transit: { from, to } }
+    var prevOpenAt = window.__orosOpenAt;
+    window.__orosOpenAt = function (target) {
+      if (target && target.transit && typeof target.transit === "object") { openWith(target.transit.from, target.transit.to); return; }
+      if (typeof prevOpenAt === "function") prevOpenAt(target);
+    };
+    if (H.pendingTarget && H.pendingTarget.transit) { var pt = H.pendingTarget; H.pendingTarget = null; openWith(pt.transit.from, pt.transit.to); }
     if (H.pendingTransit) { var p = H.pendingTransit; H.pendingTransit = null; openWith(p.from, p.to); }
   }
 
@@ -1668,7 +1885,9 @@
     open: openWith, close: function () { setMode(false); }, setMode: setMode,
     board: openBoard, boardNear: boardNear, search: search,
     state: function () {
+      var gs = goStep();
       return { on: modeOn, view: view.v, from: from, to: to, its: plan.its.length, err: plan.err,
+        go: gs ? { phase: gs.phase, i: gs.i, left: gs.left, alert: gs.alert, catch: gs["catch"] } : null,
         board: board.rows.length, oasa: board.oasa ? board.oasa.rows.length : -1, stops: stopsLayer.getLayers().length, live: liveLayer.getLayers().length, ver: X.API_VERSIONS[verIdx] };
     }
   };

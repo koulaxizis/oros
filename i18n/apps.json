@@ -603,6 +603,7 @@
     "maps/quests-core.js",
     "maps/quests.js",
     "maps/search.js",
+    "maps/today.js",
     "maps/tools-core.js",
     "maps/tools.js",
     "maps/tracks.js",

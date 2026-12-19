@@ -4225,6 +4225,9 @@
       }
       startRouteTo(place);
     },
+    // Transit T5 (Go mode): a short alert in the device's own voice
+    // (never an online one; false when muted or there is none).
+    say: function (text) { return speak(String(text || ""), true); },
     // Transit T4: the same trip on foot, by bike or by car (the
     // comparison row of the public transport planner).
     routeBetween: function (f, to, profile) {

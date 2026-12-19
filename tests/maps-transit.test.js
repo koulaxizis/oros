@@ -312,3 +312,98 @@ test("leaveIn: gone, now, soon, later", () => {
   assert.equal(X.leaveIn(NaN, now), null);
   assert.equal(X.leaveIn(at(3), "x"), null);
 });
+
+// ---------- T5: Go mode ----------
+function goIt() {
+  const T = Date.UTC(2026, 11, 19, 10, 0), m = (n) => T + n * 60000;
+  const A = { name: "Home", lat: 37.9700, lon: 23.7300 };
+  const S1 = { name: "Σύνταγμα", lat: 37.9757, lon: 23.7353, dep: m(6) };
+  const mid = [{ name: "Πανεπιστήμιο", lat: 37.9800, lon: 23.7330, arr: m(8), dep: m(8) },
+               { name: "Ομόνοια", lat: 37.9840, lon: 23.7280, arr: m(10), dep: m(10) }];
+  const S2 = { name: "Βικτώρια", lat: 37.9930, lon: 23.7300, arr: m(13) };
+  const B = { name: "Office", lat: 37.9950, lon: 23.7320 };
+  return { T, m, A, S1, S2, B, it: { t0: m(0), t1: m(16), legs: [
+    { transit: false, mode: "WALK", t0: m(0), t1: m(5), from: A, to: S1, stops: [] },
+    { transit: true, mode: "SUBWAY", line: "M1", t0: m(6), t1: m(13), from: S1, to: S2, stops: mid },
+    { transit: false, mode: "WALK", t0: m(13), t1: m(16), from: S2, to: B, stops: [] }] } };
+}
+test("goStep: walk, at the stop, wait, ride, near, off, done", () => {
+  const { m, A, S1, S2, B, it } = goIt();
+  let g = X.goStep(it, [A.lat, A.lon], m(1));
+  assert.equal(g.phase, "walk"); assert.equal(g.i, 0); assert.ok(g.m > 600 && g.m < 900);
+  assert.equal(g.next.line, "M1");
+  assert.ok(["ok", "run", "miss"].includes(g.catch));
+  const late = X.goStep(it, [37.9701, 23.7301], m(5.9));
+  assert.equal(late.phase, "wait"); assert.equal(late.catch, "miss", "far from the stop with 6 s left");
+  g = X.goStep(it, [S1.lat, S1.lon], m(2));
+  assert.equal(g.phase, "wait", "already at the stop: waiting"); assert.equal(g.i, 1);
+  assert.equal(g.alert, "");
+  assert.equal(X.goStep(it, [S1.lat, S1.lon], m(4.5)).alert, "board");
+  g = X.goStep(it, [37.9802, 23.7331], m(8));
+  assert.equal(g.phase, "ride"); assert.equal(g.left, 2, "at Πανεπιστήμιο: Ομόνοια and Βικτώρια to go");
+  assert.equal(X.goStep(it, [37.9820, 23.7305], m(9)).left, 2, "between two stops, the next one ahead");
+  g = X.goStep(it, [37.9841, 23.7281], m(10.2));
+  assert.equal(g.left, 1); assert.equal(g.alert, "near");
+  g = X.goStep(it, [37.9915, 23.7300], m(12.5));
+  assert.equal(g.alert, "off");
+  g = X.goStep(it, [S2.lat, S2.lon], m(12.8));
+  assert.equal(g.phase, "walk", "off early at the stop: the last walk"); assert.equal(g.i, 2);
+  assert.equal(X.goStep(it, [B.lat, B.lon], m(15)).phase, "done");
+  assert.equal(X.goStep(it, null, m(40)).phase, "done", "long after the arrival");
+});
+test("goStep without a position goes by the clock", () => {
+  const { m, it } = goIt();
+  assert.equal(X.goStep(it, null, m(2)).phase, "walk");
+  assert.equal(X.goStep(it, null, m(5.5)).phase, "wait");
+  const r = X.goStep(it, null, m(9));
+  assert.equal(r.phase, "ride"); assert.equal(r.left, 2); assert.equal(r.m, null); assert.equal(r.alert, "");
+  assert.equal(X.goStep(it, null, m(11)).alert, "near");
+  assert.equal(X.goStep(it, null, m(12.5)).alert, "off");
+  assert.equal(X.goStep(null, null, m(1)), null);
+  assert.equal(X.goStep(it, null, NaN), null);
+});
+test("station exits: clean rows, the one toward the destination, the query", () => {
+  const ex = X.normExits({ elements: [
+    { type: "node", lat: 37.9755, lon: 23.7340, tags: { railway: "subway_entrance", name: "Αμαλίας", ref: "A", wheelchair: "yes" } },
+    { type: "node", lat: 37.9762, lon: 23.7360, tags: { railway: "subway_entrance", name: "<b>Ερμού</b>", wheelchair: "maybe" } },
+    { type: "way", tags: {} }, { type: "node", lat: 99, lon: 0, tags: {} }] });
+  assert.equal(ex.length, 2);
+  assert.deepEqual(ex[0], { lat: 37.9755, lon: 23.734, name: "Αμαλίας", ref: "A", wheel: "yes" });
+  assert.equal(ex[1].wheel, "");
+  assert.equal(X.bestExit(ex, [37.9770, 23.7370]).name, "<b>Ερμού</b>");
+  assert.equal(X.bestExit([], [37, 23]), null);
+  assert.match(X.exitsQuery(37.9757, 23.7353), /around:300,37\.975700,23\.735300\).*subway_entrance\|train_station_entrance/);
+  assert.equal(X.exitsQuery(NaN, 1), "");
+});
+test("the pinned trip: from an itinerary, clean, gone an hour after", () => {
+  const { m, it } = goIt();
+  const tr = X.tripOf(it);
+  assert.equal(tr.line, "M1"); assert.equal(tr.board, "Σύνταγμα"); assert.equal(tr.bt, m(6));
+  assert.equal(tr.to.name, "Office");
+  assert.deepEqual(X.normTrip(JSON.parse(JSON.stringify(tr)), m(20)), tr);
+  assert.equal(X.normTrip(tr, m(16 + 61)), null);
+  assert.equal(X.normTrip({ v: 2, t0: 1, t1: 2, to: tr.to }), null);
+  assert.equal(X.normTrip({ v: 1, t0: 5, t1: 2, to: tr.to }), null);
+});
+
+test("Today provider: the pinned trip as one row, plain under Sensitive work", () => {
+  const { m, it } = goIt();
+  const P = require("../maps/today.js");
+  const tr = X.tripOf(it);
+  const store = { "oros-maps-trip": tr };
+  const ctx = (o) => Object.assign({ now: m(1), lang: "el", readJSON: (k) => store[k] || null }, o);
+  globalThis.OrosMapsTransit = X;
+  let rows = P.collect(ctx({}));
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].kind, "event");
+  assert.match(rows[0].title, /Φύγε για Office/);
+  assert.match(rows[0].text, /M1 στις \d\d:\d\d από Σύνταγμα · άφιξη/);
+  assert.equal(rows[0].target.transit.to.name, "Office");
+  assert.ok(JSON.stringify(rows[0].target).length < 500);
+  rows = P.collect(ctx({ strict: true }));
+  assert.equal(rows[0].title, "Μια διαδρομή"); assert.equal(rows[0].target, undefined);
+  assert.doesNotMatch(rows[0].text, /Σύνταγμα/);
+  assert.deepEqual(P.collect(ctx({ now: m(16 + 61) })), [], "gone an hour after the arrival");
+  store["oros-maps-trip"] = { v: 1, t0: "x" };
+  assert.deepEqual(P.collect(ctx({})), []);
+});
