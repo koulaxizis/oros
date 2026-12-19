@@ -1195,7 +1195,7 @@
           render();
         });
         lab.appendChild(cb);
-        lab.appendChild(el("span", null, id === "system" ? "orOS" : id === "discover" ? t("n.discover") : appName(id)));
+        lab.appendChild(el("span", null, id === "system" ? "orOS" : id === "discover" ? t("n.discover") : id === "programs" ? t("n.programs") : appName(id)));
         list.appendChild(lab);
       });
       c4.appendChild(list);
@@ -1345,7 +1345,7 @@
           render();
         });
         lab.appendChild(cb);
-        lab.appendChild(el("span", null, id === "system" ? "orOS" : id === "discover" ? t("n.discover") : appName(id)));
+        lab.appendChild(el("span", null, id === "system" ? "orOS" : id === "discover" ? t("n.discover") : id === "programs" ? t("n.programs") : appName(id)));
         list.appendChild(lab);
       });
       allowRow.appendChild(list);
@@ -1423,7 +1423,7 @@
           render();
         });
         lab.appendChild(cb);
-        lab.appendChild(el("span", null, id === "discover" ? t("n.discover") : appName(id)));
+        lab.appendChild(el("span", null, id === "discover" ? t("n.discover") : id === "programs" ? t("n.programs") : appName(id)));
         al.appendChild(lab);
       });
       ar.appendChild(al);
