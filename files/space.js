@@ -456,7 +456,7 @@
     var again = el("button", "tool");
     again.type = "button";
     again.id = "sp-again";
-    again.innerHTML = ICON.again;
+    setIcon(again, ICON.again);
     again.title = t("sp.again");
     again.setAttribute("aria-label", t("sp.again"));
     again.addEventListener("click", addUp);
@@ -500,7 +500,7 @@
     if (at !== base && (state.phase === "done" || state.phase === "stopped")) {
       var up = el("button", "sp-up");
       up.type = "button";
-      up.innerHTML = ICON.up;
+      setIcon(up, ICON.up);
       up.appendChild(document.createTextNode(" " + t("sp.up")));
       up.addEventListener("click", function () { at = dirName(at) || base; if (at.length < base.length) at = base; state.limit = PAGE; paint(); });
       m.appendChild(up);
@@ -514,10 +514,16 @@
       m.appendChild(b);
     }
   }
+  // The icons are fixed SVG markup of this file (ICON); they are parsed
+  // as nodes, never written as HTML from a value (SH-10).
+  function setIcon(node, svg) {
+    node.textContent = "";
+    node.appendChild(document.createRange().createContextualFragment(svg));
+  }
   function actBtn(icon, label, name, fn, cls) {
     var b = el("button", "tool sp-act" + (cls ? " " + cls : ""));
     b.type = "button";
-    b.innerHTML = icon;
+    setIcon(b, icon);
     b.title = label;
     b.setAttribute("aria-label", label + ": " + name);
     b.addEventListener("click", fn);
@@ -532,7 +538,7 @@
     }
     var head = el("span", "sp-head");
     var g = el("span", "sp-glyph");
-    g.innerHTML = r.dir ? ICON.folder : ICON.file;
+    setIcon(g, r.dir ? ICON.folder : ICON.file);
     head.appendChild(g);
     head.appendChild(el("span", "sp-name", r.name));
     head.appendChild(el("span", "sp-size", fmtBytes(r.bytes)));
@@ -601,7 +607,7 @@
     node.setAttribute("role", "button");
     node.appendChild(el("span", "caret empty"));
     var g = el("span", "glyph");
-    g.innerHTML = ICON.space;
+    setIcon(g, ICON.space);
     node.appendChild(g);
     node.appendChild(el("span", "tname", t("sp.tree")));
     function open() {
