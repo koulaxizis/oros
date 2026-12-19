@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.40.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.47.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -13924,9 +13924,10 @@
   var CALREM_DATA_KEY  = "oros-calendar-data";
   var CALREM_FIRED_KEY = "oros-cal-reminders-fired";
   var CALREM_FIRED_MAX = 500;
-  // Longest preset = 7200 min (5 days); +3-day tail so a reminder
-  // that came due while the tab slept still catches up on open.
-  var CALREM_STOP_MS   = (7200 + 3 * 1440) * 60000;
+  // Longest preset = 43200 min (30 days, GL-CAL-YEARLY; 7200 before);
+  // +3-day tail so a reminder that came due while the tab slept still
+  // catches up on open.
+  var CALREM_STOP_MS   = (43200 + 3 * 1440) * 60000;
 
   function calRemFiredRead() {
     try {
@@ -13987,15 +13988,26 @@
     var due = null;          // earliest due wins — no flood
     var firedArr = null;     // lazy: read the log once, only if needed
 
+    function isFired(k) {
+      if (firedArr === null) firedArr = calRemFiredRead();
+      return firedArr.indexOf(k) !== -1;
+    }
+    var OCC = window.OrosCalOccur;
     function check(ev, remindMin, ts, occYmd) {
       if (ts < now) return;                      // already started — skip
+      // Several reminders (GL-CAL-YEARLY, occur.js 2.1.0): the latest
+      // one already due counts; the older due ones are claimed with it.
+      if (OCC && typeof OCC.dueReminder === "function") {
+        var r = OCC.dueReminder(ev, occYmd, ts, now, isFired);
+        if (r && (!due || r.remTs < due.remTs)) {
+          due = { ev: ev, remTs: r.remTs, startTs: ts, remKey: r.key, claim: r.claim };
+        }
+        return;
+      }
       var remTs = ts - remindMin * 60000;
       if (remTs > now) return;                   // not due yet
       var remKey = "rem:" + ev.id + ":" + occYmd;
-      if (firedArr === null) firedArr = calRemFiredRead();
-      for (var f = 0; f < firedArr.length; f++) {
-        if (firedArr[f] === remKey) return;
-      }
+      if (isFired(remKey)) return;
       if (!due || remTs < due.remTs) {
         due = { ev: ev, remTs: remTs, startTs: ts, remKey: remKey };
       }
@@ -14023,7 +14035,7 @@
     }
 
     if (due) {
-      calRemFiredAdd(due.remKey);   // mutate BEFORE notify — no double-fire
+      (due.claim || [due.remKey]).forEach(function (k) { if (k === due.remKey || !isFired(k)) calRemFiredAdd(k); });   // mutate BEFORE notify — no double-fire
       // Wave 1B: the reminder flows through the unified notification
       // system — inbox history + badge + styled toast + per-app
       // toggle + quiet hours. calRemNotify (bespoke overlay + web
@@ -15280,6 +15292,7 @@
       case "screentime":      if (window.orosScreenTime) { window.orosScreenTime.setOn(!!value); settingsNotify(); } return;   // ST-1
       case "screentimeClear": if (window.orosScreenTime) { window.orosScreenTime.clear(); settingsNotify(); } return;
       case "screentimeBed":     if (window.orosScreenTime && window.orosScreenTime.setBed) { window.orosScreenTime.setBed(value); settingsNotify(); } return;   // S3: { on, from, to, days, sleep } (any of them)
+      case "screentimeBreaks":  if (window.orosScreenTime && window.orosScreenTime.setBreaks) { window.orosScreenTime.setBreaks(value, function () { settingsNotify(); }); } return;   // BRK-1: { eyes, stand, every }
       case "screentimeBedSkip": if (window.orosScreenTime && window.orosScreenTime.bedSkip) { window.orosScreenTime.bedSkip(!!value); settingsNotify(); } return;   // S3: Not tonight
       case "screentimeLimit":   // S2: { id, min } (0 = no limit)
         if (window.orosScreenTime && window.orosScreenTime.setLimit && value && typeof value === "object") {
@@ -20623,7 +20636,13 @@
       grey: function (on, fadeMs) {
         if (window.orosA11y && window.orosA11y.overlayFilter) window.orosA11y.overlayFilter("bedtime", on ? "grey" : null, { fadeMs: fadeMs });
       },
-      focus: function () { return window.orosFocus || null; }
+      focus: function () { return window.orosFocus || null; },
+      // BRK-1: breaks wait while a game is in front (or Game mode holds the screen)
+      game: function () {
+        var a = state.running;
+        if (a && a.category === "Games") return true;
+        try { return !!(window.__orosGameQuiet && window.__orosGameQuiet()); } catch (e) { return false; }
+      }
     });
   });
   // Desktop widgets (widgets.js, a shell component like launcher.js):

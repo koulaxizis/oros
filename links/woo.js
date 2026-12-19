@@ -257,6 +257,8 @@
     var opt = o || {}, now = isInt(opt.now) ? opt.now : Date.now(), readAt = isInt(opt.readAt) && opt.readAt > 0 ? opt.readAt : now;
     var q = S.qtyMap(data), items = dict();
     ((data && data.items) || []).forEach(function (it) { items[it.id] = it; });
+    // ST-CONS: copies at the shop's consignment bookshops are not in the shop's quantity
+    var tw = traWhs(data, acct), byWh = Object.keys(tw).length && typeof S.whQty === "function" ? S.whQty(data) : null;
     var lines = [], checked = 0, seen = dict();
     sellables(products, variations).forEach(function (r) {
       var key = r.pid + ":" + r.vid;
@@ -266,6 +268,7 @@
       if (!it || it.od === 1 || it.arch) return;
       checked++;
       var mine = q[it.id] || 0, shop = Math.max(0, r.q);
+      if (byWh && byWh[it.id]) Object.keys(tw).forEach(function (w) { mine -= byWh[it.id][w] || 0; });
       if (mine === shop) return;
       lines.push({ i: it.id, q: shop - mine, n: shop });
     });
@@ -275,6 +278,97 @@
                    ref: "WooCommerce", sup: "", note: "", src: shopCountSrc(acct, readAt), lines: lines.slice(0, 500) };
     }
     return res;
+  }
+  // ST-CONS (GL-SYNC2 W5, Chris «Όλες, Π1–Π7»): the shop's consignments
+  // (Trade Accounts 1.13+, GET /tra/consignments?state=all) as Stock
+  // places. One warehouse per consignment account (a bookshop), marked
+  // as a consignment place; per consignment line three movements with
+  // the same id on every device, rewritten when the shop's numbers
+  // change (LWW by m): «given» = a transfer from the main warehouse,
+  // «sold» = a sale in that warehouse (src tra:, the settlement orders
+  // in ref), «returned» = a transfer back. A number that falls to 0
+  // voids its movement. Only products Stock holds from this shop (their
+  // import id). The shop's quantity of a product leaves out what is at
+  // the bookshops, so ST-SYNC compares it with Stock less those places
+  // (traWhs). A settlement order is never also a shop sale: its ST-AUTO
+  // movement is voided here and autoMoves leaves it out (traOrders).
+  // → { moves: [move], whs: [wh], cons: [cons], orders: { id: true } }
+  function traSrc(acct, cid) { return "tra:" + acct + "-" + cid; }
+  function traWh(acct, aid) { return L.extId("woo", acct, "tra", String(aid)); }
+  function traPlan(S, data, acct, consignments, o) {
+    var opt = o || {}, today = typeof opt.today === "string" ? opt.today : "";
+    var items = dict(), have = dict(), whs = dict(), out = { moves: [], whs: [], cons: [], orders: dict() };
+    ((data && data.items) || []).forEach(function (it) { items[it.id] = it; });
+    ((data && data.moves) || []).forEach(function (x) { if (x && x.id) have[x.id] = x; });
+    ((data && data.whs) || []).forEach(function (w) { if (w && w.id) whs[w.id] = w; });
+    var cons = dict();
+    ((data && data.cons) || []).forEach(function (c) { if (c && c.id) cons[c.id] = c; });
+    function ymd(v) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""; }
+    function n(v) { return isInt(v) && v >= 0 && v < 1e6 ? v : 0; }
+    // the same movement as before, or a new one; null when nothing changed
+    function want(id, mv) {
+      var old = have[id];
+      if (!mv) {
+        if (old && old.v !== 1) out.moves.push(Object.assign({}, old, { v: 1 }));
+        return;
+      }
+      mv.id = id;
+      var x = S.normMove(Object.assign({ m: 1 }, mv));
+      if (!x) return;
+      if (old && old.v !== 1 && old.t === x.t && old.d === x.d && (old.w || "") === (x.w || "") && (old.w2 || "") === (x.w2 || "") &&
+          old.ref === x.ref && JSON.stringify(old.lines) === JSON.stringify(x.lines)) return;
+      out.moves.push(x);
+    }
+    (Array.isArray(consignments) ? consignments : []).slice(0, 2000).forEach(function (c) {
+      if (!c || typeof c !== "object" || !isInt(c.id) || !(c.id > 0) || !c.account || !isInt(c.account.id) || !(c.account.id > 0)) return;
+      var wid0 = traWh(acct, c.account.id);
+      if (data && data.tombs && data.tombs[wid0]) return;    // a place the person deleted stays deleted
+      var wid = wid0, name = plain(String(c.account.name || "")).slice(0, 80) || ("#" + c.account.id);
+      if (!whs[wid] || whs[wid].arch === 1 || whs[wid].name !== name) {
+        if (!whs[wid] || whs[wid].name !== name) { whs[wid] = { id: wid, m: 1, name: name, arch: 0 }; out.whs.push(whs[wid]); }
+      }
+      if (!cons[wid]) { cons[wid] = { id: wid, m: 1, on: 1, disc: 0, every: 0, who: name }; out.cons.push(cons[wid]); }
+      var given = ymd(c.given) || today, closed = ymd(c.closed);
+      var ords = (Array.isArray(c.orders) ? c.orders : []).filter(function (x) { return x && isInt(x.id) && x.id > 0 && x.cancelled !== true; });
+      ords.forEach(function (x) { out.orders[x.id] = true; });
+      var soldDay = closed || ords.map(function (x) { return ymd(x.date); }).filter(Boolean).sort().pop() || today;
+      var ref = ords.map(function (x) { return "#" + x.id; }).join(" ").slice(0, 60);
+      var src = traSrc(acct, c.id);
+      (Array.isArray(c.lines) ? c.lines : []).slice(0, 300).forEach(function (l) {
+        if (!l || !isInt(l.product) || !(l.product > 0)) return;
+        var it = items[L.extId("woo", acct, "p", l.product + ":0")];
+        if (!it || it.od === 1) return;
+        var key = c.id + ":" + l.product, g = n(l.given), sd = n(l.sold), r = n(l.returned);
+        var price = cents(l.price);
+        want(L.extId("woo", acct, "trag", key), g ? { d: given, t: "xfer", w2: wid, ref: "", note: "", src: src, lines: [{ i: it.id, q: g * 1000 }] } : null);
+        var sl = { i: it.id, q: -sd * 1000 };
+        if (price > 0) sl.p = price;
+        want(L.extId("woo", acct, "tras", key), sd ? { d: soldDay, t: "out", w: wid, ref: ref, note: "", src: src, lines: [sl] } : null);
+        want(L.extId("woo", acct, "trar", key), r ? { d: closed || today, t: "xfer", w: wid, ref: "", note: "", src: src, lines: [{ i: it.id, q: r * 1000 }] } : null);
+      });
+    });
+    return out;
+  }
+  // The warehouses of this shop's consignments in Stock (from their
+  // movements, so every device knows them without reading the shop)
+  // → { whId: true }
+  function traWhs(data, acct) {
+    var pre = "tra:" + acct + "-", w = dict();
+    ((data && data.moves) || []).forEach(function (x) {
+      if (!x || x.v === 1 || typeof x.src !== "string" || x.src.indexOf(pre) !== 0) return;
+      if (x.t === "xfer" && x.w2) w[x.w2] = true;
+      if (x.w) w[x.w] = true;
+    });
+    return w;
+  }
+  // The settlement orders of this shop's consignments → { orderId: true }
+  function traOrders(data, acct) {
+    var pre = "tra:" + acct + "-", o = dict();
+    ((data && data.moves) || []).forEach(function (x) {
+      if (!x || x.v === 1 || x.t !== "out" || typeof x.src !== "string" || x.src.indexOf(pre) !== 0) return;
+      String(x.ref || "").replace(/#(\d{1,12})/g, function (m, d) { o[+d] = true; return m; });
+    });
+    return o;
   }
   // "2026-12-14T09:04:00" (the shop's GMT time) → ms, 0 when missing
   function gmtMs(v) {
@@ -412,7 +506,7 @@
 
   var api = {
     plain: plain, cents: cents, sellables: sellables, productPlan: productPlan, compare: compare,
-    stockReq: stockReq, normOrder: normOrder, shopCountSrc: shopCountSrc, shopCountTimes: shopCountTimes, syncPlan: syncPlan, outRequest: outRequest, invoicePrefill: invoicePrefill,
+    stockReq: stockReq, normOrder: normOrder, shopCountSrc: shopCountSrc, shopCountTimes: shopCountTimes, syncPlan: syncPlan, traPlan: traPlan, traWhs: traWhs, traOrders: traOrders, traSrc: traSrc, traWh: traWh, outRequest: outRequest, invoicePrefill: invoicePrefill,
     budgetPrefill: budgetPrefill, crmLog: crmLog, vatOf: vatOf, shopFilter: shopFilter, shopBrands: shopBrands
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
