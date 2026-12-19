@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.43.01
+- **orOS Drive 0.10.1 for Android.** The orOS Drive app in the Koulaxizis Apps / F-Droid repo moves to 0.10.1. When many files wait to go up, Drive now sends deletions and the smallest files first, across all folders, and makes room for new changes every three minutes, so one big folder no longer holds up a small file in another (like REAPER's lock file).
+
 ## Version 10.43.00
 - **Repeating events and longer reminders, also through Claude and the Assistant.** A reminder can now come 7, 14 or 30 days before an event, and an event can have up to five reminders: use «+ Another reminder» in the event window. Claude (through orOS Gate) and the Assistant can make an event repeat every day, week, month or year, until a date or for a number of times, stop a repeat, and set its reminders. Shared household events keep one reminder.
 - **Birthdays in a contact's details.** When Claude or the Assistant reads a contact, it now sees the contact's birthdays and anniversaries, and an event's repeat and reminders.
