@@ -721,6 +721,7 @@ orosPack("de", "assistant", {
  "ed.note.noTracks": "In manchen Projekten passte keine Spur.",
  "ed.note.openFail": "Ein Bild ließ sich nicht öffnen.",
  "ed.note.photoBg": "Seiten mit einem Foto als Hintergrund behalten es.",
+ "ed.note.noPicture": "Ein Bild konnte nicht gelesen werden und wurde weggelassen.",
  "ed.note.ramp": "Clips mit Tempokurve haben ihre Länge behalten; ändere sie in Montage.",
  "ed.note.range": "Manche Noten erreichten den Rand des MIDI-Bereichs und blieben dort.",
  "ed.note.screenBleed": "Beschnitt gibt es nur bei Druckdesigns (in mm).",
