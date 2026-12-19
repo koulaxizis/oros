@@ -86,6 +86,9 @@
       "trn.near.walk": "{m} min",
       "trn.src.sched": "timetable",
       "trn.src.note": "Times marked live come from the operator now; the others come from the timetable.",
+      "trn.bus.show": "Show this bus on the map",
+      "trn.bus.here": "{l}: here {a} ago (OASA)", "trn.bus.none": "OASA does not say where this bus is right now.",
+      "trn.go.live": "live: in {m} min", "trn.go.live.now": "live: now",
       "trn.go": "Go", "trn.go.title": "On the way", "trn.go.arr": "arrive {t}",
       "trn.go.walk": "Walk to {s}", "trn.go.walk.end": "Walk to {s}",
       "trn.go.wait": "Wait for {l} → {h}", "trn.go.dep": "leaves in {m} min ({t})", "trn.go.dep.now": "leaves now ({t})",
@@ -207,6 +210,9 @@
       "trn.near.walk": "{m} λεπ.",
       "trn.src.sched": "πρόγραμμα",
       "trn.src.note": "Οι ώρες με το σήμα «ζωντανά» έρχονται τώρα από τον φορέα· οι άλλες από το πρόγραμμα δρομολογίων.",
+      "trn.bus.show": "Δείξε αυτό το λεωφορείο στον χάρτη",
+      "trn.bus.here": "{l}: εδώ πριν από {a} (ΟΑΣΑ)", "trn.bus.none": "Ο ΟΑΣΑ δεν λέει αυτή τη στιγμή πού είναι αυτό το λεωφορείο.",
+      "trn.go.live": "ζωντανά: σε {m} λεπ.", "trn.go.live.now": "ζωντανά: τώρα",
       "trn.go": "Πάμε", "trn.go.title": "Καθ' οδόν", "trn.go.arr": "άφιξη {t}",
       "trn.go.walk": "Περπάτα προς {s}", "trn.go.walk.end": "Περπάτα προς {s}",
       "trn.go.wait": "Περίμενε το {l} → {h}", "trn.go.dep": "φεύγει σε {m} λεπ. ({t})", "trn.go.dep.now": "φεύγει τώρα ({t})",
@@ -759,6 +765,26 @@
       render();
     });
   }
+  // T6: where an arriving bus is now (OASA getBusLocation, its route).
+  var busLayer = L.layerGroup();
+  function showBus(r) {
+    oasa("getBusLocation", r.route).then(function (j) {
+      var vs = X.normOasaVehicles(j, Date.now());
+      var v = vs.filter(function (x) { return r.veh && x.veh === r.veh; })[0];
+      busLayer.clearLayers();
+      if (!v) { toast(t("bus.none")); return; }
+      busLayer.addTo(map);
+      var ago = v.at ? Math.max(0, Math.round((Date.now() - v.at) / 1000)) : null;
+      var lab = t("bus.here", { l: r.line || t("oasa.bus"), a: ago == null ? "?" : ago < 60 ? ago + " s" : Math.round(ago / 60) + " " + t("min") });
+      var mk = L.marker([v.lat, v.lon], { icon: vehicleIcon({ g: "bus", mode: "BUS", name: r.line || "", rt: true }), keyboard: false });
+      mk.bindTooltip(lab, { direction: "top" });
+      mk.addTo(busLayer);
+      var pts = [[v.lat, v.lon]];
+      if (board.lat != null) pts.push([board.lat, board.lon]);
+      if (pts.length > 1) map.fitBounds(pts, { padding: [40, 40], maxZoom: 16 }); else map.panTo(pts[0]);
+      toast(lab);
+    }, function () { toast(t("oasa.err")); });
+  }
   function renderOasa(body) {
     var o = board.oasa;
     if (!o) return;
@@ -769,7 +795,14 @@
     else if (o.done && !o.rows.length) box.appendChild(el("p", "osm-hint trn-msg", t("oasa.none")));
     var ul = el("ul", "osm-list trn-board trn-oasa-list");
     o.rows.forEach(function (r) {
-      var li = el("li", "trn-dep");
+      var li = el("li", "trn-dep" + (r.route ? " tap" : ""));
+      if (r.route) {
+        li.tabIndex = 0;
+        li.setAttribute("role", "button");
+        li.title = t("bus.show");
+        li.addEventListener("click", function () { showBus(r); });
+        li.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showBus(r); } });
+      }
       var tm = el("span", "trn-dep-t");
       tm.appendChild(el("b", "", r.min < 1 ? t("oasa.now") : t("oasa.min", { n: r.min })));
       tm.appendChild(el("span", "trn-rt", t("live")));
@@ -1463,9 +1496,35 @@
       }
     }
     if (g.phase === "ride" || g.phase === "wait") goExits(g);
+    if (g.phase === "wait" || (g.phase === "walk" && g.next)) goLive(g.phase === "wait" ? g.leg : g.next);
     var sig = [g.phase, g.i, g.left, g.alert, g["catch"], g.m == null ? "" : Math.round(g.m / 50),
       g.leg && g.leg.t0 ? Math.ceil((g.leg.t0 - Date.now()) / 60000) : "", goSt.pos ? 1 : 0].join("|");
     if ((force || sig !== goSt.sig) && view.v === "go") { goSt.sig = sig; render(); }
+  }
+  // T6: live minutes of the next bus ride from its stop's OASA
+  // arrivals (Athens buses and trolleys), every 30 s at most.
+  function goLive(l) {
+    if (!goSt || !l || !l.transit || !online()) return;
+    var code = X.oasaStop(l.from && l.from.stopId);
+    if (!code) return;
+    var k = code + "|" + l.t0;
+    if (goSt.live && goSt.live.k === k && Date.now() - goSt.live.at < 30000) return;
+    var st = goSt;
+    st.live = { k: k, at: Date.now(), min: st.live && st.live.k === k ? st.live.min : null, got: st.live && st.live.k === k ? st.live.got : 0 };
+    var routes = oasaRoutes[code] ? Promise.resolve(oasaRoutes[code]) :
+      oasa("getRoutesForStop", code).then(function (j) { return (oasaRoutes[code] = X.normOasaRoutes(j, LANG)); }, function () { return {}; });
+    Promise.all([oasa("getStopArrivals", code), routes]).then(function (r) {
+      if (goSt !== st || !st.live || st.live.k !== k) return;
+      st.live.min = X.oasaLiveFor(X.normOasaArrivals(r[0], r[1]), l.line, l.t0, Date.now());
+      st.live.got = Date.now();
+      st.sig = ""; goTick();
+    }, function () {});
+  }
+  // The departure Go counts with: live when OASA knows it.
+  function goDep(l) {
+    var lv = goSt && goSt.live;
+    if (lv && lv.min != null && lv.k.split("|")[1] === String(l.t0) && Date.now() - lv.got < 120000) return lv.got + lv.min * 60000;
+    return null;
   }
   function goAlertText(g) {
     if (g.phase === "done") return t("go.done");
@@ -1514,14 +1573,22 @@
     else if (g.phase === "walk") {
       line("trn-go-big", "🚶 " + t("go.walk", { s: l.to.name || placeName(to) }));
       if (g.m != null) line("trn-go-sub", fmtM(g.m) + " · " + X.walkMin(g.m) + " " + t("min"));
-      if (g["catch"]) line("trn-go-catch " + g["catch"], t("go.catch." + g["catch"], { l: g.next.line || X.emojiOf(g.next.mode), t: X.hhmm(g.next.t0) }));
+      var ld = g.next ? goDep(g.next) : null, cv = g["catch"];
+      if (ld != null && g.m != null) cv = X.catchVerdict(ld, now, X.walkMin(g.m));
+      if (cv) line("trn-go-catch " + cv, t("go.catch." + cv, { l: g.next.line || X.emojiOf(g.next.mode), t: X.hhmm(ld != null ? ld : g.next.t0) }));
+      if (ld != null) line("trn-go-live", Math.round((ld - now) / 60000) < 1 ? t("go.live.now") : t("go.live", { m: Math.round((ld - now) / 60000) }));
     } else if (g.phase === "wait") {
       line("trn-go-big", X.emojiOf(l.mode) + " " + t("go.wait", { l: l.line || "", h: l.headsign || l.to.name }));
       var mins = Math.ceil((l.t0 - now) / 60000);
       line("trn-go-sub", (mins <= 0 ? t("go.dep.now", { t: X.hhmm(l.t0) }) : t("go.dep", { m: mins, t: X.hhmm(l.t0) })) +
         " · " + l.from.name + (l.from.track ? " · " + t("track", { t: l.from.track }) : ""));
-      if (g["catch"]) line("trn-go-catch " + g["catch"], t("go.catch." + g["catch"], { l: l.line || X.emojiOf(l.mode), t: X.hhmm(l.t0) }));
-      if (g.alert === "board") line("trn-go-alert", t("go.board"));
+      var lw = goDep(l), cw = g["catch"];
+      if (lw != null) {
+        line("trn-go-live", Math.round((lw - now) / 60000) < 1 ? t("go.live.now") : t("go.live", { m: Math.round((lw - now) / 60000) }));
+        if (g.m != null && g.m > 80) cw = X.catchVerdict(lw, now, X.walkMin(g.m));
+      }
+      if (cw) line("trn-go-catch " + cw, t("go.catch." + cw, { l: l.line || X.emojiOf(l.mode), t: X.hhmm(lw != null ? lw : l.t0) }));
+      if (g.alert === "board" || (lw != null && lw - now <= 120000)) line("trn-go-alert", t("go.board"));
     } else {
       line("trn-go-big", X.emojiOf(l.mode) + " " + t("go.ride", { l: l.line || "", h: l.headsign || l.to.name }));
       line("trn-go-sub", (g.left === 1 ? t("go.left1") : t("go.leftN", { n: g.left })) + " · " + t("go.offat", { s: l.to.name, t: X.hhmm(l.t1) }));
@@ -1813,6 +1880,7 @@
       map.removeLayer(itinLayer); map.removeLayer(stopsLayer); map.removeLayer(liveLayer);
       stopsLayer.clearLayers(); stopsBox = null; clearLive();
       liveTimers(false); boardTimerOn(false); leaveTick(false); goStop(true);
+      busLayer.clearLayers(); map.removeLayer(busLayer);
       placesEdit = false;
       planSeq++; boardSeq++;
       plan.busy = false; board.busy = false;

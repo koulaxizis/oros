@@ -407,3 +407,27 @@ test("Today provider: the pinned trip as one row, plain under Sensitive work", (
   store["oros-maps-trip"] = { v: 1, t0: "x" };
   assert.deepEqual(P.collect(ctx({})), []);
 });
+
+// ---------- T6: live OASA buses ----------
+test("OASA arrivals keep their vehicle; bus positions are clean and fresh", () => {
+  const a = X.normOasaArrivals([{ route_code: "2045", veh_code: "30512", btime2: "4" }, { route_code: "2045", veh_code: "x", btime2: "9" }], { 2045: { line: "040", descr: "Πειραιάς" } });
+  assert.equal(a[0].veh, "30512"); assert.equal(a[1].veh, "");
+  const now = Date.UTC(2026, 11, 19, 10, 0, 0);   // 12:00 in Athens (EET)
+  const v = X.normOasaVehicles([
+    { VEH_NO: "30512", CS_DATE: "2026-12-19 11:58:30", CS_LAT: "37.9757", CS_LNG: "23.7353", ROUTE_CODE: "2045" },
+    { VEH_NO: "30513", CS_DATE: "2026-12-19 11:30:00", CS_LAT: "37.97", CS_LNG: "23.73" },
+    { VEH_NO: "1", CS_LAT: "48.1", CS_LNG: "11.5" }, null, "x"], now);
+  assert.equal(v.length, 1);
+  assert.deepEqual(v[0], { veh: "30512", lat: 37.9757, lon: 23.7353, at: now - 90000 });
+  assert.equal(X.athensOffsetMin(Date.UTC(2026, 6, 1)), 180);
+  assert.equal(X.athensOffsetMin(Date.UTC(2026, 11, 1)), 120);
+  assert.deepEqual(X.normOasaVehicles(null, now), []);
+});
+test("oasaLiveFor: the live minutes of the line the ride takes", () => {
+  const now = 1e12, rows = [{ min: 2, line: "040" }, { min: 6, line: "B5" }, { min: 14, line: "040" }];
+  assert.equal(X.oasaLiveFor(rows, "040", now + 3 * 60000, now), 2);
+  assert.equal(X.oasaLiveFor(rows, "040", now + 15 * 60000, now), 14, "the 2-min bus is an earlier one");
+  assert.equal(X.oasaLiveFor(rows, "Β5".replace("Β", "B"), now + 5 * 60000, now), 6);
+  assert.equal(X.oasaLiveFor(rows, "550", now, now), null);
+  assert.equal(X.oasaLiveFor([], "040", now, now), null);
+});

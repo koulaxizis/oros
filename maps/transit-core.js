@@ -29,13 +29,16 @@
 //   - Since 1.5.0 (T5): Go mode (goStep: which leg, walk / wait / ride,
 //     stops left, "get off at the next stop" / "get off now"), the best
 //     station exit toward where you go next, the trip pinned to Today.
+//   - Since 1.6.0 (T6): OASA bus positions (normOasaVehicles), the
+//     vehicle of each live arrival, and the live minutes of a ride in
+//     Go mode (oasaLiveFor).
 //
 // API: window.OrosMapsTransit (module.exports in Node).
 // ============================================================
 (function (root) {
   "use strict";
 
-  var VER = "1.5.0";
+  var VER = "1.6.0";
   var BASE = "https://api.transitous.org/api/";
   var API_VERSIONS = ["v6", "v5"];
   var SOURCES_URL = "https://transitous.org/sources/";
@@ -669,7 +672,7 @@
     });
     return out;
   }
-  //   → [{ min, line, descr, route }] soonest first
+  //   → [{ min, line, descr, route, veh }] soonest first
   function normOasaArrivals(j, routes) {
     if (!Array.isArray(j)) return [];
     routes = routes || {};
@@ -679,10 +682,55 @@
       var code = pick(a, ["route_code", "RouteCode"]), min = parseInt(pick(a, ["btime2"]), 10);
       if (!/^\d{1,10}$/.test(code) || !isFinite(min) || min < 0 || min > 300) return;
       var r = routes[code] || {};
-      out.push({ min: min, line: r.line || "", descr: r.descr || "", route: code });
+      var veh = pick(a, ["veh_code", "VEH_NO"]);
+      out.push({ min: min, line: r.line || "", descr: r.descr || "", route: code, veh: /^\d{1,10}$/.test(veh) ? veh : "" });
     });
     out.sort(function (a, b) { return a.min - b.min; });
     return out.slice(0, 20);
+  }
+
+  // OASA getBusLocation: where the buses of one route are now.
+  //   → [{ veh, lat, lon, at }] (at: ms of the fix, or null); fixes
+  //   older than 10 minutes, or far outside Attica, are left out.
+  function normOasaVehicles(j, nowMs) {
+    if (!Array.isArray(j)) return [];
+    var out = [];
+    j.slice(0, 200).forEach(function (v) {
+      if (!v || typeof v !== "object") return;
+      var lat = parseFloat(pick(v, ["CS_LAT", "cs_lat"])), lon = parseFloat(pick(v, ["CS_LNG", "cs_lng"]));
+      if (!okLat(lat) || !okLon(lon) || lat < 37.3 || lat > 38.6 || lon < 22.9 || lon > 24.4) return;
+      var veh = pick(v, ["VEH_NO", "veh_no"]);
+      var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(pick(v, ["CS_DATE", "cs_date"]));
+      var at = null;
+      if (m) {
+        // Athens wall time → UTC (EET/EEST from the date itself)
+        var guess = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+        at = guess - athensOffsetMin(guess) * 60000;
+      }
+      if (at != null && typeof nowMs === "number" && nowMs - at > 600000) return;
+      out.push({ veh: /^\d{1,10}$/.test(veh) ? veh : "", lat: lat, lon: lon, at: at });
+    });
+    return out;
+  }
+  // Minutes east of UTC in Athens at that moment (EU rule: EEST from
+  // the last Sunday of March 01:00 UTC to the last Sunday of October).
+  function athensOffsetMin(ms) {
+    var y = new Date(ms).getUTCFullYear();
+    function lastSun(mo) { var d = new Date(Date.UTC(y, mo + 1, 0, 1)); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); return d.getTime(); }
+    return ms >= lastSun(2) && ms < lastSun(9) ? 180 : 120;
+  }
+  // Go mode: the live arrival of this ride at its boarding stop, from
+  // the stop's OASA arrivals: same line, the first one that is not
+  // more than 5 minutes before the timetable says (or any, if the
+  // line is not known). → minutes or null
+  function oasaLiveFor(rows, line, schedMs, nowMs) {
+    if (!Array.isArray(rows) || !rows.length) return null;
+    var want = String(line || "").replace(/\s+/g, "").toUpperCase();
+    var mine = rows.filter(function (r) { return r && isFinite(r.min) && (!want || String(r.line || "").replace(/\s+/g, "").toUpperCase() === want); });
+    if (!mine.length) return null;
+    var lim = typeof schedMs === "number" && isFinite(schedMs) && typeof nowMs === "number" ? (schedMs - nowMs) / 60000 - 5 : -Infinity;
+    for (var i = 0; i < mine.length; i++) if (mine[i].min >= lim) return mine[i].min;
+    return null;
   }
 
   var API = {
@@ -691,6 +739,7 @@
     modeOf: modeOf, groupOf: groupOf, emojiOf: emojiOf, textOn: textOn, color: color,
     nearestStops: nearestStops, staleVerdict: staleVerdict,
     distM: distM, walkMin: walkMin, compareModes: compareModes, leaveIn: leaveIn, normSaved: normSaved,
+    normOasaVehicles: normOasaVehicles, athensOffsetMin: athensOffsetMin, oasaLiveFor: oasaLiveFor,
     goStep: goStep, normExits: normExits, bestExit: bestExit, exitsQuery: exitsQuery, normTrip: normTrip, tripOf: tripOf, catchVerdict: catchVerdict, stopsByWalk: stopsByWalk, timeSource: timeSource,
     oasaStop: oasaStop, normOasaRoutes: normOasaRoutes, normOasaArrivals: normOasaArrivals,
     planUrl: planUrl, stoptimesUrl: stoptimesUrl, stopsUrl: stopsUrl, tripsUrl: tripsUrl,
