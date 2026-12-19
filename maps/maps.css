@@ -1757,6 +1757,24 @@ body.trn-itin .route-alt { opacity: 0.25; }
 .trn-near-b.on { border-color: var(--accent); color: var(--accent); }
 .trn-near-w { font-weight: 400; opacity: .8; white-space: nowrap; }
 .trn-srcnote { margin-top: 8px; }
+/* T2: timetables on this device, lines at a stop, one trip */
+.trn-src.est { color: #b7791f; font-style: italic; }
+.trn-dep-pk { cursor: pointer; }
+.trn-dep-pk:focus-visible, .trn-line-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.trn-pknote { margin-top: 6px; }
+.trn-lines-b { margin-top: 8px; }
+.trn-lines { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.trn-line-b { display: flex; gap: 8px; align-items: center; width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; min-height: 40px; }
+.trn-line-b .trn-dep-h { overflow-wrap: anywhere; }
+.trn-trip-s { display: flex; gap: 10px; align-items: baseline; cursor: pointer; }
+.trn-trip-s.here { font-weight: 700; color: var(--accent); }
+.trn-trip-s .trn-dep-t { min-width: 3.2em; }
+.trn-pk { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.trn-pk-h { margin: 0 0 4px; font-size: 14px; }
+.trn-pk-i { display: flex; flex-direction: column; gap: 2px; align-items: stretch; }
+.trn-pk-i b { overflow-wrap: anywhere; }
+.trn-pk-est { color: #b7791f; }
+.trn-pk-err { color: var(--danger); }
 .trn-board { gap: 0; }
 .trn-oasa { margin: 4px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
 .trn-oasa-h { margin: 6px 0 2px; font-size: 13px; font-weight: 800; }

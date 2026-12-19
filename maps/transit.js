@@ -54,7 +54,7 @@
       "trn.stale": "The timetables Transitous has for this area are out of date: the stops here show no departures at all. Search again once Transitous refreshes them.",
       "trn.err": "The public transport service did not answer. Try again in a while.",
       "trn.err.net": "Public transport could not be reached from here. Check your connection.",
-      "trn.offline": "You are offline. Public transport needs a connection.",
+      "trn.offline": "You are offline. Trip planning needs a connection; stop boards work offline with a city's timetables on this device.",
       "trn.earlier": "Earlier", "trn.later": "Later",
       "trn.min": "min", "trn.h": "h",
       "trn.transfers0": "Direct", "trn.transfers1": "1 change", "trn.transfersN": "{n} changes",
@@ -86,6 +86,26 @@
       "trn.near.walk": "{m} min",
       "trn.src.sched": "timetable",
       "trn.src.note": "Times marked live come from the operator now; the others come from the timetable.",
+      "trn.pk.title": "Timetables without internet",
+      "trn.pk.intro": "Download a city's timetables once and its stop boards work without a connection. They come from the official open data and are updated every night.",
+      "trn.pk.get": "Download ({s})",
+      "trn.pk.upd": "Update ({s})",
+      "trn.pk.del": "Remove",
+      "trn.pk.have": "On this device · timetable until {d}",
+      "trn.pk.busy": "Downloading…",
+      "trn.pk.fail": "The download failed. Try again later.",
+      "trn.pk.bad": "The file did not match its checksum and was not kept.",
+      "trn.pk.est": "The official timetable ended on {d}; later days repeat its last week and are marked as an estimate.",
+      "trn.pk.none": "The list of timetables needs a connection once.",
+      "trn.pk.empty": "No timetables are available right now.",
+      "trn.pk.nostore": "This browser cannot keep timetables for use without internet.",
+      "trn.src.est": "estimate",
+      "trn.src.pack": "Times from the timetable on this device ({p}).",
+      "trn.offline.pack": "Offline: times from the timetable on this device ({p}).",
+      "trn.credit.pack": "Timetable: {by}",
+      "trn.lines": "Lines here ({n})",
+      "trn.trip.sched": "Times from the timetable. Tap a stop to see it on the map.",
+      "trn.trip.est": "Estimated times: the official timetable does not cover this day yet. Tap a stop to see it on the map.",
       "trn.show.stops": "Show stops on the map (zoom in)",
       "trn.show.live": "Show live vehicles",
       "trn.live.hint": "Vehicles move by their timetable and live data where the operator publishes it.",
@@ -118,7 +138,7 @@
       "trn.stale": "Τα δρομολόγια που έχει το Transitous για αυτή την περιοχή δεν είναι ενημερωμένα: οι στάσεις εδώ δεν δείχνουν καμία αναχώρηση. Ξαναψάξε όταν το Transitous τα ανανεώσει.",
       "trn.err": "Η υπηρεσία ΜΜΜ δεν απάντησε. Δοκίμασε ξανά σε λίγο.",
       "trn.err.net": "Η υπηρεσία ΜΜΜ δεν είναι προσβάσιμη από εδώ. Έλεγξε τη σύνδεσή σου.",
-      "trn.offline": "Δεν έχεις σύνδεση. Τα ΜΜΜ χρειάζονται σύνδεση.",
+      "trn.offline": "Δεν έχεις σύνδεση. Η αναζήτηση διαδρομών θέλει σύνδεση· οι πίνακες στάσεων δουλεύουν και χωρίς, με τα δρομολόγια μιας πόλης στη συσκευή.",
       "trn.earlier": "Νωρίτερα", "trn.later": "Αργότερα",
       "trn.min": "λεπ.", "trn.h": "ώ.",
       "trn.transfers0": "Απευθείας", "trn.transfers1": "1 μετεπιβίβαση", "trn.transfersN": "{n} μετεπιβιβάσεις",
@@ -150,6 +170,26 @@
       "trn.near.walk": "{m} λεπ.",
       "trn.src.sched": "πρόγραμμα",
       "trn.src.note": "Οι ώρες με το σήμα «ζωντανά» έρχονται τώρα από τον φορέα· οι άλλες από το πρόγραμμα δρομολογίων.",
+      "trn.pk.title": "Δρομολόγια χωρίς ίντερνετ",
+      "trn.pk.intro": "Κατέβασε μία φορά τα δρομολόγια μιας πόλης και οι πίνακες των στάσεων δουλεύουν και χωρίς σύνδεση. Έρχονται από τα επίσημα ανοιχτά δεδομένα και ενημερώνονται κάθε νύχτα.",
+      "trn.pk.get": "Λήψη ({s})",
+      "trn.pk.upd": "Ενημέρωση ({s})",
+      "trn.pk.del": "Αφαίρεση",
+      "trn.pk.have": "Στη συσκευή · πρόγραμμα έως {d}",
+      "trn.pk.busy": "Λήψη…",
+      "trn.pk.fail": "Η λήψη απέτυχε. Δοκίμασε αργότερα.",
+      "trn.pk.bad": "Το αρχείο δεν ταίριαζε με το αποτύπωμά του και δεν κρατήθηκε.",
+      "trn.pk.est": "Το επίσημο πρόγραμμα τελείωσε στις {d}· οι επόμενες μέρες επαναλαμβάνουν την τελευταία του εβδομάδα και σημειώνονται ως εκτίμηση.",
+      "trn.pk.none": "Η λίστα με τα δρομολόγια θέλει σύνδεση μία φορά.",
+      "trn.pk.empty": "Δεν υπάρχουν διαθέσιμα δρομολόγια αυτή τη στιγμή.",
+      "trn.pk.nostore": "Αυτός ο browser δεν μπορεί να κρατήσει δρομολόγια για χρήση χωρίς ίντερνετ.",
+      "trn.src.est": "εκτίμηση",
+      "trn.src.pack": "Ώρες από το πρόγραμμα στη συσκευή ({p}).",
+      "trn.offline.pack": "Χωρίς σύνδεση: ώρες από το πρόγραμμα στη συσκευή ({p}).",
+      "trn.credit.pack": "Πρόγραμμα: {by}",
+      "trn.lines": "Γραμμές εδώ ({n})",
+      "trn.trip.sched": "Ώρες από το πρόγραμμα. Πάτα μια στάση για να τη δεις στον χάρτη.",
+      "trn.trip.est": "Εκτιμώμενες ώρες: το επίσημο πρόγραμμα δεν καλύπτει ακόμα αυτή τη μέρα. Πάτα μια στάση για να τη δεις στον χάρτη.",
       "trn.show.stops": "Στάσεις στον χάρτη (με ζουμ)",
       "trn.show.live": "Οχήματα σε πραγματικό χρόνο",
       "trn.live.hint": "Τα οχήματα κινούνται με βάση τα δρομολόγια και τα ζωντανά δεδομένα, όπου ο φορέας τα δημοσιεύει.",
@@ -240,7 +280,7 @@
   var plan = { its: [], prev: "", next: "", busy: false, err: "", asked: false, at: null };
   var planSeq = 0;
   var board = { id: "", name: "", rows: [], busy: false, err: "", next: "", at: 0, oasa: null,
-    lat: null, lon: null, walk: null, near: [] };
+    lat: null, lon: null, walk: null, near: [], pk: null, src: "", srcPack: null, lines: [], hit: null, showLines: false };
   var boardSeq = 0, boardTimer = null;
 
   // ---------- layers ----------
@@ -286,8 +326,27 @@
     if (map.getZoom() < STOPS_ZOOM) { stopsLayer.clearLayers(); stopsBox = null; return; }
     var b = map.getBounds();
     if (stopsBox && stopsBox.contains(b)) return;
-    if (!online()) return;
     var bb = b.pad(0.25), my = ++stopsSeq;
+    if (!online()) {
+      // offline: the stops of the packs on this device
+      pkLoad().then(function () {
+        if (my !== stopsSeq || !modeOn) return;
+        var c = bb.getCenter(), r = Math.min(3000, c.distanceTo(bb.getNorthEast()));
+        stopsBox = bb;
+        stopsLayer.clearLayers();
+        pkOpenList().forEach(function (P) {
+          PK.nearStops(P, c.lat, c.lng, 300, r).forEach(function (s) {
+            var pos = { lat: s.lat, lon: s.lon, pk: { id: P.id, i: s.i } };
+            var id = P.id === "athens-bus" ? "gr-Athens-Bus_" + s.id : "pk:" + P.id + ":" + s.id;
+            var mk = L.circleMarker([s.lat, s.lon], { radius: 5, color: "#2c6fbb", weight: 2, fillColor: "#fff", fillOpacity: 1, className: "trn-map-stop" });
+            mk.bindTooltip(s.name || "", { direction: "top" });
+            mk.on("click", function () { openBoard(id, s.name, pos); });
+            stopsLayer.addLayer(mk);
+          });
+        });
+      });
+      return;
+    }
     var box = { s: bb.getSouth(), w: bb.getWest(), n: bb.getNorth(), e: bb.getEast() };
     api(function (v) { return X.stopsUrl(BASE, v, box, LANG); }).then(function (j) {
       if (my !== stopsSeq || !modeOn) return;
@@ -432,7 +491,9 @@
     if (!modeOn) setMode(true);
     board = { id: id, name: name || "", rows: [], busy: false, err: "", next: "", at: 0, oasa: null,
       lat: pos && isFinite(pos.lat) ? pos.lat : null, lon: pos && isFinite(pos.lon) ? pos.lon : null,
-      walk: null, near: Array.isArray(near) ? near : [] };
+      walk: null, near: Array.isArray(near) ? near : [],
+      pk: pos && pos.pk && /^[a-z0-9-]{1,40}$/.test(pos.pk.id) ? { id: pos.pk.id, i: pos.pk.i } : null,
+      src: "", srcPack: null, lines: [], hit: null, showLines: false };
     walkToBoard(H.knownPos ? H.knownPos() : null);
     go({ v: "stop" });
     loadBoard(false);
@@ -456,30 +517,61 @@
   }
   function loadBoard(more) {
     if (!board.id) return;
-    if (!online()) { board.err = t("offline"); render(); return; }
     var my = ++boardSeq;
+    // Offline, or a stop from a pack: the timetable on this device.
+    if (!online() || board.pk) {
+      board.busy = true; board.err = "";
+      render();
+      if (online() && !more) loadOasa(my);
+      pkLoad().then(function () {
+        if (my !== boardSeq) return;
+        board.busy = false;
+        if (!boardFromPack()) { board.rows = []; board.err = t(online() ? "board.empty" : "offline"); }
+        render();
+      });
+      return;
+    }
     board.busy = true; board.err = "";
     render();
     if (!more) loadOasa(my);
+    // No departures or no answer from Transitous: the device's timetable,
+    // when a pack has this stop (Athens, while its feed there is stale).
+    function fallback(err) {
+      return pkLoad().then(function () {
+        if (my !== boardSeq) return;
+        board.busy = false;
+        if (boardFromPack()) board.err = "";
+        else if (err) board.err = errText(err);
+        render();
+      });
+    }
     api(function (v) { return X.stoptimesUrl(BASE, v, { stopId: board.id, n: 20, cursor: more ? board.next : "", lang: LANG }); })
       .then(function (j) {
         if (my !== boardSeq) return;
         var s = X.normStopTimes(j);
-        board.busy = false;
         if (s.place && s.place.name) board.name = s.place.name;
         if (s.place && board.lat == null) {
           board.lat = s.place.lat; board.lon = s.place.lon;
           walkToBoard(H.knownPos ? H.knownPos() : null);
         }
+        if (!more && !s.rows.length) { board.rows = []; board.next = ""; return fallback(null); }
+        board.busy = false;
+        board.src = "";
         board.rows = more ? board.rows.concat(s.rows) : s.rows;
         board.next = s.next;
         board.at = Date.now();
+        // the lines through the stop still come from a pack when one has it
+        pkLoad().then(function () {
+          if (my !== boardSeq) return;
+          var hit = pkMatch();
+          board.lines = hit ? PK.linesAt(hit.P, hit.i) : [];
+          board.hit = hit;
+          render();
+        });
         render();
       }, function (e) {
         if (my !== boardSeq) return;
-        board.busy = false;
-        board.err = errText(e);
-        render();
+        fallback(e);
       });
   }
   // ---------- OASA live arrivals (Athens buses, through the relay) ----------
@@ -548,16 +640,195 @@
   }
   // The nearest stop to a point (map/stops around it), then its board.
   function boardNear(lat, lon) {
-    if (!online()) { toast(t("offline")); return; }
+    function fromPacks() {
+      return pkLoad().then(function () {
+        var near = pkNear(lat, lon, 4);
+        if (!near.length) { toast(t(online() ? "near.none" : "offline")); return; }
+        openBoard(near[0].s.id, near[0].s.name, near[0].s, near);
+      });
+    }
+    if (!online()) { fromPacks(); return; }
     var d = 0.004;
     api(function (v) { return X.stopsUrl(BASE, v, { s: lat - d, w: lon - d * 1.3, n: lat + d, e: lon + d * 1.3 }, LANG); })
       .then(function (j) {
         // The nearest on foot first; the next ones stay on the board so
         // the person can pick the stop that suits the line they want.
         var near = X.stopsByWalk(X.normStops(j), lat, lon, 4);
-        if (!near.length) { toast(t("near.none")); return; }
+        if (!near.length) { fromPacks(); return; }
         openBoard(near[0].s.id, near[0].s.name, near[0].s, near);
-      }, function (e) { toast(errText(e)); });
+      }, function () { fromPacks(); });
+  }
+
+  // ---------- timetables on this device (transit wave T2) ----------
+  // orOS transit packs (koulaxizis/oros-transit, built every night from
+  // the official GTFS) live in OPFS "transit-packs" with their list in
+  // have.json there; nothing goes into localStorage. A pack is kept only
+  // when its SHA-256 matches the manifest and it opens cleanly.
+  var PK = window.OrosTransitPack;
+  var PK_DIR = "transit-packs", PK_CHECK_MS = 12 * 3600000;
+  // Transitous feed names → pack ids (their stop ids are the GTFS ones)
+  var PK_FEEDS = { "Athens-Bus": "athens-bus", "Athens-Rail": "athens-rail", "Thessaloniki-OSETH": "thessaloniki-bus" };
+  var pk = { list: null, built: "", have: {}, open: {}, busy: {}, err: {}, checked: 0, ready: null, loading: false };
+  function pkSupported() {
+    return !!(PK && navigator.storage && typeof navigator.storage.getDirectory === "function" &&
+      typeof FileSystemFileHandle !== "undefined" && typeof FileSystemFileHandle.prototype.createWritable === "function" &&
+      window.crypto && crypto.subtle);
+  }
+  var pkRootP = null;
+  function pkRoot() {
+    if (!pkRootP) pkRootP = navigator.storage.getDirectory().then(function (r) { return r.getDirectoryHandle(PK_DIR, { create: true }); });
+    return pkRootP;
+  }
+  function pkWrite(name, data) {
+    return pkRoot().then(function (dir) {
+      return dir.getFileHandle(name, { create: true }).then(function (fh) {
+        return fh.createWritable().then(function (w) {
+          return w.write(data).then(function () { return w.close(); }, function (e) { try { w.abort(); } catch (e2) {} throw e; });
+        });
+      });
+    });
+  }
+  function pkRead(name) {
+    return pkRoot().then(function (dir) { return dir.getFileHandle(name); }).then(function (fh) { return fh.getFile(); }).then(function (f) { return f.text(); });
+  }
+  function pkSaveHave() { return pkWrite("have.json", JSON.stringify({ v: 1, have: pk.have })); }
+  function hex(buf) {
+    var u = new Uint8Array(buf), s = "";
+    for (var i = 0; i < u.length; i++) s += (u[i] < 16 ? "0" : "") + u[i].toString(16);
+    return s;
+  }
+  // Opens the packs kept on this device (once per session).
+  function pkLoad() {
+    if (pk.ready) return pk.ready;
+    if (!pkSupported()) { pk.ready = Promise.resolve(); return pk.ready; }
+    // the last list, so the packs site is asked at most twice a day
+    var last = pkRead("manifest.json").then(function (txt) {
+      var j = JSON.parse(txt);
+      if (j && j.v === 1 && Array.isArray(j.list) && +j.at > 0) {
+        pk.list = PK.normManifest(j.m).packs; pk.built = j.m && j.m.built || ""; pk.checked = Math.min(+j.at, Date.now());
+      }
+    }).catch(function () {});
+    pk.ready = last.then(function () { return pkRead("have.json"); }).then(function (txt) {
+      var j = JSON.parse(txt);
+      if (!j || j.v !== 1 || !j.have || typeof j.have !== "object") return;
+      Object.keys(j.have).forEach(function (id) { if (/^[a-z0-9-]{1,40}$/.test(id)) pk.have[id] = j.have[id]; });
+      return Promise.all(Object.keys(pk.have).map(function (id) {
+        return pkRead(id + ".json").then(function (body) {
+          pk.open[id] = PK.open(JSON.parse(body), pk.have[id]);
+        }, function () { delete pk.have[id]; });
+      }));
+    }).catch(function () { /* nothing kept yet */ });
+    return pk.ready;
+  }
+  function pkOpenList() { return Object.keys(pk.open).map(function (id) { return pk.open[id]; }); }
+  function pkManifest(force) {
+    if (!pkSupported() || !online()) return Promise.resolve();
+    if (!force && pk.list && pk.checked && Date.now() - pk.checked < PK_CHECK_MS) return Promise.resolve();
+    return fetch(PK.MANIFEST, { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error("http");
+      return r.json();
+    }).then(function (j) {
+      var m = PK.normManifest(j);
+      pk.list = m.packs; pk.built = m.built; pk.checked = Date.now();
+      pkWrite("manifest.json", JSON.stringify({ v: 1, at: pk.checked, list: [], m: j })).catch(function () {});
+      // a kept pack with a newer build is fetched again, quietly
+      m.packs.forEach(function (e) {
+        var h = pk.have[e.id];
+        if (h && h.sha256 !== e.sha256 && !pk.busy[e.id]) pkGet(e, true);
+      });
+    }, function () { if (!pk.list) pk.list = []; });
+  }
+  function pkGet(e, quiet) {
+    pk.busy[e.id] = true; pk.err[e.id] = "";
+    if (!quiet) render();
+    return fetch(e.url, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("http");
+      return r.arrayBuffer();
+    }).then(function (buf) {
+      if (buf.byteLength !== e.bytes) throw new Error("bad");
+      return crypto.subtle.digest("SHA-256", buf).then(function (d) {
+        if (hex(d) !== e.sha256) throw new Error("bad");
+        var txt = new TextDecoder().decode(buf);
+        var P = PK.open(JSON.parse(txt), e);
+        return pkWrite(e.id + ".json", buf).then(function () {
+          pk.open[e.id] = P;
+          pk.have[e.id] = { sha256: e.sha256, bytes: e.bytes, built: e.built, valid: e.valid, estDays: e.estDays,
+            name: e.name, area: e.area, licence: e.licence, page: e.page };
+          return pkSaveHave();
+        });
+      });
+    }).then(function () {
+      pk.busy[e.id] = false;
+      render();
+    }, function (err) {
+      pk.busy[e.id] = false;
+      pk.err[e.id] = err && err.message === "bad" ? t("pk.bad") : t("pk.fail");
+      render();
+    });
+  }
+  function pkDel(id) {
+    delete pk.open[id]; delete pk.have[id];
+    pkRoot().then(function (dir) { return dir.removeEntry(id + ".json"); }).catch(function () {});
+    pkSaveHave().catch(function () {});
+    render();
+  }
+  function pkName(o) { var n = (o && o.name) || {}; return n[LANG] || n.en || n.el || ""; }
+  function fmtYmd(n) {
+    if (!n) return "";
+    var d = new Date(Math.floor(n / 10000), Math.floor(n / 100) % 100 - 1, n % 100, 12);
+    try { return d.toLocaleDateString(loc(), { day: "numeric", month: "short" }); } catch (e) { return d.toDateString(); }
+  }
+  function fmtSize(b) {
+    if (b < 1048576) return Math.max(1, Math.round(b / 1024)) + " KB";
+    return (b / 1048576).toFixed(b < 10485760 ? 1 : 0).replace(".", comma() ? "," : ".") + " MB";
+  }
+  // The pack stop for the open board: the one it was opened from, else
+  // the nearest at the same place (or with the same name) in any pack.
+  function pkMatch() {
+    if (board.pk && pk.open[board.pk.id]) return { P: pk.open[board.pk.id], i: board.pk.i };
+    var m0 = /^gr-([A-Za-z-]+)_(.{1,60})$/.exec(board.id || ""), fid = m0 && PK_FEEDS[m0[1]];
+    if (fid && pk.open[fid]) {
+      var ix = PK.stopIndex(pk.open[fid], m0[2]);
+      if (ix >= 0) return { P: pk.open[fid], i: ix };
+    }
+    if (board.lat == null) return null;
+    var list = pkOpenList();
+    for (var k = 0; k < list.length; k++) {
+      var m = PK.matchStop(list[k], board.name, board.lat, board.lon);
+      if (m) return { P: list[k], i: m.i };
+    }
+    return null;
+  }
+  function pkRows(hit) {
+    return PK.departures(hit.P, hit.i, Date.now(), { n: 20, hours: 6 }).map(function (r) {
+      r.g = X.groupOf(r.mode);
+      if (r.color) r.textColor = X.textOn(r.color, r.textColor);
+      return r;
+    });
+  }
+  // The board from the device's timetable; true when a pack has the stop.
+  function boardFromPack() {
+    var hit = pkMatch();
+    if (!hit) return false;
+    board.rows = pkRows(hit);
+    board.src = "pack";
+    board.srcPack = hit.P.meta;
+    board.lines = PK.linesAt(hit.P, hit.i);
+    board.hit = hit;
+    board.next = "";
+    board.at = Date.now();
+    if (!board.name) board.name = hit.P.stops.name[hit.i];
+    return true;
+  }
+  function pkNear(lat, lon, k) {
+    var out = [];
+    pkOpenList().forEach(function (P) {
+      PK.nearStops(P, lat, lon, k, 800).forEach(function (s) {
+        // Athens bus stops keep the Transitous id, so OASA's live arrivals still come
+        out.push({ id: P.id === "athens-bus" ? "gr-Athens-Bus_" + s.id : "pk:" + P.id + ":" + s.id, name: s.name, lat: s.lat, lon: s.lon, pk: { id: P.id, i: s.i } });
+      });
+    });
+    return X.stopsByWalk(out, lat, lon, k);
   }
 
   // ---------- panel ----------
@@ -585,7 +856,8 @@
   function go(r) {
     view = r;
     boardTimerOn(r.v === "stop");
-    if (r.v !== "itin") paintItin(null);
+    if (r.v !== "itin" && r.v !== "trip") paintItin(null);
+    if (r.v === "trip") itinLayer.clearLayers();
     render();
   }
   function render() {
@@ -593,6 +865,7 @@
     panel.textContent = "";
     if (view.v === "itin" && plan.its[view.i]) renderItin(plan.its[view.i]);
     else if (view.v === "stop") renderBoard();
+    else if (view.v === "trip" && board.hit) renderTrip();
     else { view = { v: "plan" }; renderPlan(); }
     setH();
   }
@@ -734,6 +1007,7 @@
     }, "trn-live-cb"));
     if (prefs.live) tg.appendChild(el("p", "osm-small", map.getZoom() < LIVE_ZOOM ? t("zoom.live") : t("live.hint")));
     body.appendChild(tg);
+    renderPacks(body);
     body.appendChild(el("p", "osm-small", t("beta")));
     credit(body);
     panel.appendChild(body);
@@ -872,8 +1146,16 @@
         var d = X.delayMin(r.t, r.sched);
         tm.appendChild(el("span", "trn-rt" + (d > 0 ? " late" : ""), d ? delayText(d) : t("live")));
       }
-      else tm.appendChild(el("span", "trn-src", t("src.sched")));
+      else tm.appendChild(el("span", "trn-src" + (r.src === "est" ? " est" : ""), t(r.src === "est" ? "src.est" : "src.sched")));
       li.appendChild(tm);
+      if (r.pat != null && board.hit) {
+        li.classList.add("trn-dep-pk");
+        li.tabIndex = 0;
+        li.setAttribute("role", "button");
+        var openT = function () { openTrip(r.pat, r.trip, r.day); };
+        li.addEventListener("click", openT);
+        li.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openT(); } });
+      }
       li.appendChild(badge(r));
       var hs = el("span", "trn-dep-h", r.headsign || "");
       li.appendChild(hs);
@@ -884,10 +1166,132 @@
     });
     body.appendChild(ul);
     if (board.next && board.rows.length) body.appendChild(button(t("later"), "osm-mini trn-more", function () { loadBoard(true); }));
+    if (board.lines.length && board.hit) {
+      var lb = button(t("lines", { n: board.lines.length }), "osm-mini trn-lines-b", function () { board.showLines = !board.showLines; render(); });
+      lb.setAttribute("aria-expanded", board.showLines ? "true" : "false");
+      body.appendChild(lb);
+      if (board.showLines) {
+        var lw = el("div", "trn-lines");
+        board.lines.forEach(function (l) {
+          var b = button("", "trn-line-b", function () { openLine(l.pat); });
+          b.appendChild(badge({ g: X.groupOf(l.mode), mode: l.mode, line: l.line, color: l.color, textColor: X.textOn(l.color, l.textColor) }));
+          b.appendChild(el("span", "trn-dep-h", l.headsign || ""));
+          lw.appendChild(b);
+        });
+        body.appendChild(lw);
+      }
+    }
     if (board.rows.length || (board.oasa && board.oasa.rows.length)) body.appendChild(el("p", "osm-small trn-srcnote", t("src.note")));
+    if (board.src === "pack" && board.srcPack) {
+      body.appendChild(el("p", "osm-small trn-pknote", t(online() ? "src.pack" : "offline.pack", { p: pkName(board.srcPack) })));
+      pkCredit(body, board.srcPack);
+    }
     credit(body);
     if (board.oasa) body.appendChild(el("p", "osm-small trn-credit", t("credit.oasa")));
     panel.appendChild(body);
+  }
+
+  // ---------- a trip and the packs list (T2) ----------
+  function pkCredit(body, meta) {
+    var l = meta && meta.licence;
+    if (!l || !l.by) return;
+    var p = el("p", "osm-small trn-credit");
+    p.appendChild(document.createTextNode(t("credit.pack", { by: l.by }) + " · "));
+    if (/^https:\/\//.test(l.url || "")) {
+      var a = el("a", "", l.id || "");
+      a.href = l.url; a.target = "_blank"; a.rel = "noopener";
+      p.appendChild(a);
+    } else p.appendChild(document.createTextNode(l.id || ""));
+    body.appendChild(p);
+  }
+  function openTrip(pat, trip, day) {
+    if (!board.hit) return;
+    go({ v: "trip", pat: pat, trip: trip, day: day });
+  }
+  // A line from the stop: its next trip from here (or its first today).
+  function openLine(pat) {
+    var hit = board.hit;
+    if (!hit) return;
+    var next = PK.departures(hit.P, hit.i, Date.now(), { n: 400, hours: 24 }).filter(function (r) { return r.pat === pat; })[0];
+    if (next) openTrip(pat, next.trip, next.day);
+    else openTrip(pat, 0, PK.localYmd(Date.now()));
+  }
+  function renderTrip() {
+    var hit = board.hit, P = hit && hit.P, p = P && P.pats[view.pat];
+    if (!p) { go({ v: "stop" }); return; }
+    var L0 = PK.linesAt(P, p.s[0]).filter(function (l) { return l.pat === view.pat; })[0] ||
+      { line: P.routes.short[p.r] || "", mode: PK.modeOfType(P.routes.type[p.r]), color: "", textColor: "" };
+    var stops = PK.tripStops(P, view.pat, view.trip, view.day);
+    panel.appendChild(header((L0.line ? L0.line + " · " : "") + (p.h || ""), function () { go({ v: "stop" }); }));
+    var body = el("div", "osm-body trn-body");
+    var est = PK.isEstimate(P, stops.length ? stops[0].t : Date.now());
+    body.appendChild(el("p", "osm-small trn-trip-src", t(est ? "trip.est" : "trip.sched")));
+    var ul = el("ol", "osm-list trn-trip");
+    var here = PK.stopIndex(P, P.stops.id[hit.i]);
+    var kids = (P.kids[here] || []).concat([here]);
+    stops.forEach(function (s) {
+      var li = el("li", "trn-trip-s" + (kids.indexOf(s.i) >= 0 ? " here" : ""));
+      li.appendChild(el("b", "trn-dep-t", X.hhmm(s.t)));
+      li.appendChild(el("span", "trn-dep-h", s.name));
+      if (kids.indexOf(s.i) >= 0) li.setAttribute("aria-current", "true");
+      li.addEventListener("click", function () { map.setView([s.lat, s.lon], Math.max(map.getZoom(), 16)); });
+      ul.appendChild(li);
+    });
+    body.appendChild(ul);
+    pkCredit(body, P.meta);
+    panel.appendChild(body);
+    // the trip on the map (stop to stop: packs carry no shapes yet)
+    itinLayer.clearLayers();
+    var pts = stops.map(function (s) { return [s.lat, s.lon]; });
+    if (pts.length > 1) {
+      var col = "#" + (L0.color || X.GROUP_COLOR[X.groupOf(L0.mode)] || "6d4aff");
+      itinLayer.addLayer(L.polyline(pts, { color: "#ffffff", weight: 8, opacity: 0.9, lineCap: "round" }));
+      itinLayer.addLayer(L.polyline(pts, { color: col, weight: 5, opacity: 1, lineCap: "round", className: "trn-leg trn-trip-line" }));
+      stops.forEach(function (s) {
+        itinLayer.addLayer(L.circleMarker([s.lat, s.lon], { radius: 4, color: col, weight: 2, fillColor: "#fff", fillOpacity: 1, className: "trn-stop-dot" })
+          .bindTooltip(s.name || "", { direction: "top" }));
+      });
+      if (!view.fitted) { view.fitted = true; fitTo(L.latLngBounds(pts), 16); }
+    }
+  }
+  function renderPacks(body) {
+    var box = el("div", "trn-pk");
+    box.appendChild(el("h4", "trn-pk-h", t("pk.title")));
+    if (!pkSupported()) {
+      box.appendChild(el("p", "osm-small", t("pk.nostore")));
+      body.appendChild(box);
+      return;
+    }
+    box.appendChild(el("p", "osm-small", t("pk.intro")));
+    var list = pk.list ? pk.list.slice() : [];
+    Object.keys(pk.have).forEach(function (id) {
+      if (!list.some(function (e) { return e.id === id; })) list.push(Object.assign({ id: id, gone: !!pk.list }, pk.have[id]));
+    });
+    if (!list.length) {
+      box.appendChild(el("p", "osm-small", t(online() ? (pk.list ? "pk.empty" : "finding") : "pk.none")));
+      body.appendChild(box);
+      return;
+    }
+    var today = PK.localYmd(Date.now());
+    var ul = el("ul", "osm-list trn-pk-list");
+    list.forEach(function (e) {
+      var h = pk.have[e.id], li = el("li", "trn-pk-i");
+      li.appendChild(el("b", "", pkName(e) || e.id));
+      var info = h ? t("pk.have", { d: fmtYmd(h.valid && h.valid.to) }) : fmtSize(e.bytes || 0);
+      li.appendChild(el("span", "osm-small trn-pk-meta", info));
+      var v = (h || e).valid || {};
+      if (v.to && v.to < today) li.appendChild(el("span", "osm-small trn-pk-est", t("pk.est", { d: fmtYmd(v.to) })));
+      if (pk.err[e.id]) li.appendChild(el("span", "osm-small trn-pk-err", pk.err[e.id]));
+      var row = el("div", "trn-row");
+      if (pk.busy[e.id]) row.appendChild(el("span", "osm-small", t("pk.busy")));
+      else if (!h && !e.gone && e.url) row.appendChild(button(t("pk.get", { s: fmtSize(e.bytes) }), "osm-mini primary trn-pk-get", function () { pkGet(e, false); }));
+      else if (h && e.url && h.sha256 !== e.sha256) row.appendChild(button(t("pk.upd", { s: fmtSize(e.bytes) }), "osm-mini trn-pk-upd", function () { pkGet(e, false); }));
+      if (h && !pk.busy[e.id]) row.appendChild(button(t("pk.del"), "osm-mini trn-pk-del", function () { pkDel(e.id); }));
+      li.appendChild(row);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    body.appendChild(box);
   }
 
   // ---------- map picks ----------
@@ -928,6 +1332,8 @@
       loadStops();
       liveTimers(!!prefs.live);
       if (prefs.live) loadLive(true);
+      // the device's timetables, and tonight's builds when online
+      pkLoad().then(function () { return pkManifest(false); }).then(function () { if (modeOn) render(); });
       render();
     } else {
       picking = "";
