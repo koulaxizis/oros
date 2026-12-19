@@ -14,8 +14,8 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const L = require("../today/layout.js");
 
-test("norm: the default is the layout Today always had, with the Tips of the day (T2) under the top lines", () => {
-  assert.deepEqual(L.defaults().items.map((x) => x.id), ["top", "tips", "overdue", "today", "soon"]);
+test("norm: the default is the layout Today always had, with «Προσοχή» (Πίνακας W1a) and the Tips of the day (T2) under the top lines", () => {
+  assert.deepEqual(L.defaults().items.map((x) => x.id), ["top", "attn", "tips", "overdue", "today", "soon"]);
   assert.deepEqual(L.norm(null), L.defaults());
   assert.deepEqual(L.norm({}), L.defaults());
   assert.deepEqual(L.norm({ items: "x" }), L.defaults());
@@ -26,15 +26,15 @@ test("norm: the default is the layout Today always had, with the Tips of the day
 test("norm: unknown widgets, doubles and bad sizes are cleaned; an empty screen is kept", () => {
   const n = L.norm({ v: 7, items: [{ id: "clock", size: "huge" }, "todos", { id: "todos", size: "wide" },
                                    { id: "radar" }, { id: "__proto__" }, { id: "top", size: "small" }, null, 5] });
-  assert.deepEqual(n, { v: 1, items: [{ id: "clock", size: "small" }, { id: "todos", size: "small" }, { id: "top", size: "wide" }] });
+  assert.deepEqual(n, { v: 2, items: [{ id: "clock", size: "small" }, { id: "todos", size: "small" }, { id: "top", size: "wide" }] });
   assert.deepEqual(L.norm({ items: [] }).items, []);
-  assert.deepEqual(L.parse(JSON.stringify({ v: 1, items: [{ id: "events", size: "small" }] })).items, [{ id: "events", size: "small" }]);
+  assert.deepEqual(L.parse(JSON.stringify({ v: 2, items: [{ id: "events", size: "small" }] })).items, [{ id: "events", size: "small" }]);
   // every widget has a valid default size
   L.ORDER.forEach((id) => assert.ok(L.WIDGETS[id].sizes.includes(L.WIDGETS[id].def), id));
 });
 
 test("editing: move, move by id, reorder (lossless), add, remove, size", () => {
-  let l = L.norm({ items: ["top", "overdue", "today", "soon"] });     // the layout before T2
+  let l = L.norm({ v: 2, items: ["top", "overdue", "today", "soon"] });     // the layout before T2
   l = L.move(l, 3, 0);
   assert.deepEqual(L.ids(l), ["soon", "top", "overdue", "today"]);
   assert.deepEqual(L.ids(L.move(l, 0, 99)), ["top", "overdue", "today", "soon"]);
@@ -47,7 +47,7 @@ test("editing: move, move by id, reorder (lossless), add, remove, size", () => {
   l = L.add(l, "weather", 0);
   l = L.add(l, "nope");
   assert.deepEqual(L.ids(l), ["weather", "soon", "top", "overdue", "today", "clock"]);
-  assert.deepEqual(L.hidden(l), ["tips", "agenda", "water", "habits", "events", "todos", "together"]);
+  assert.deepEqual(L.hidden(l), ["attn", "tips", "agenda", "water", "habits", "events", "todos", "together", "feeds"]);
   l = L.remove(l, "top");
   assert.ok(!L.ids(l).includes("top"));
   l = L.setSize(l, "clock", "wide");
@@ -60,6 +60,14 @@ test("editing: move, move by id, reorder (lossless), add, remove, size", () => {
   const d = L.defaults(), before = JSON.stringify(d);
   L.move(d, 0, 2); L.add(d, "todos"); L.remove(d, "top"); L.setSize(d, "today", "wide");
   assert.equal(JSON.stringify(d), before);
+});
+
+test("v2 (Πίνακας W1a): a layout saved before gets «Προσοχή» once, under the top lines; after that the person's choice stays", () => {
+  assert.deepEqual(L.ids(L.norm({ v: 1, items: ["clock", "top", "today"] })), ["clock", "top", "attn", "today"]);
+  assert.deepEqual(L.ids(L.norm({ v: 1, items: ["today", "soon"] })), ["attn", "today", "soon"]);
+  assert.deepEqual(L.ids(L.norm({ v: 1, items: ["attn", "today"] })), ["attn", "today"]);
+  assert.deepEqual(L.ids(L.norm({ v: 2, items: ["today"] })), ["today"]);               // removed on purpose: stays removed
+  assert.deepEqual(L.ids(L.parse(JSON.stringify(L.remove(L.defaults(), "attn")))).includes("attn"), false);
 });
 
 function groups() {

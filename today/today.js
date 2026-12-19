@@ -122,7 +122,72 @@
       "ag.none": "Nothing with a time today", "ag.m": "{m} min", "ag.h": "{h} h", "ag.hm": "{h} h {m} min",
       "eve.title": "Tomorrow", "eve.none": "Nothing planned for tomorrow yet.", "eve.first": "Tomorrow starts at {t}.",
       "s.eve": "Tomorrow in the evening", "s.eveHint": "From this hour Today shows tomorrow on top, so you can get ready tonight.",
-      "s.eveOff": "Off", "wk.line": "Next 7 days: {l}"
+      "s.eveOff": "Off", "wk.line": "Next 7 days: {l}",
+      // Πίνακας W1a: «Προσοχή» + feed files (today/attn.js)
+      "w.attn": "Attention",
+      "d.attn": "What needs you, from every app and feed: now, soon, deadlines, good to know",
+      "w.feeds": "Feed files",
+      "d.feeds": "A folder of feed files that routines, sites or other apps write",
+      "a.now": "Now",
+      "a.soon": "Soon",
+      "a.deadline": "Deadline",
+      "a.fyi": "Good to know",
+      "a.menu": "More",
+      "a.menuOf": "More: {t}",
+      "a.why": "Why do I see this?",
+      "a.tomorrow": "Hide until tomorrow",
+      "a.monday": "Until Monday",
+      "a.known": "I know",
+      "a.notMe": "Not interested: {s}",
+      "a.hidTomorrow": "Hidden until tomorrow",
+      "a.hidMonday": "Hidden until Monday",
+      "a.hidKnown": "Hidden until it changes",
+      "a.muted": "{s} will not show here. Settings brings it back.",
+      "a.dueToday": "Due today",
+      "a.dueSoon": "In the next days",
+      "a.hideAmounts": "Hide amounts",
+      "a.showAmounts": "Show amounts",
+      "a.none": "Nothing needs you now.",
+      "a.foldShow": "{n} more for now",
+      "a.foldHide": "Fewer",
+      "a.hidden": "{n} hidden",
+      "a.off": "{n} in areas you turned off",
+      "a.showAll": "Show them again",
+      "f.folder": "Folder in Files",
+      "f.save": "Save",
+      "f.hint": "One JSON file per producer (orOS feed, version 1). Empty = no folder.",
+      "f.bad": "That folder path is not valid.",
+      "f.none": "Choose a folder of feed files, for example the one your routines write to.",
+      "f.reads": "Reads {p}",
+      "f.noDisk": "The orOS disk is not reachable on this device.",
+      "f.missing": "That folder is not on this device yet.",
+      "f.empty": "No feed files in that folder yet.",
+      "f.stale": "Not updated since {w}",
+      "f.fresh": "Updated {w}",
+      "f.items": "{n} items",
+      "f.unread": "Not read",
+      "f.eSize": "over 512 KB",
+      "f.eJson": "not valid JSON",
+      "f.eShape": "not a feed (version, producer, updated, items)",
+      "f.eVersion": "needs a newer orOS",
+      "f.eProducer": "the producer name is not valid",
+      "f.eUpdated": "the update time is missing or has no time zone",
+      "f.eRead": "could not be read",
+      "f.change": "Change folder",
+      "s.attn": "Attention",
+      "s.hideHint": "Amounts show as ••• (for screens others can see).",
+      "s.areasHint": "Areas shown in Attention. Health, family and personal start off.",
+      "s.mutedN": "Not shown: {l}",
+      "ar.work": "Work",
+      "ar.money": "Money",
+      "ar.shop": "Shop",
+      "ar.home": "Home",
+      "ar.health": "Health",
+      "ar.family": "Family",
+      "ar.travel": "Travel",
+      "ar.learning": "Learning",
+      "ar.system": "System",
+      "ar.personal": "Personal"
     },
     el: {
       app: "Σήμερα", refresh: "Ανανέωση", settings: "Ρυθμίσεις", close: "Κλείσιμο",
@@ -189,7 +254,71 @@
       "ag.none": "Τίποτα με ώρα σήμερα", "ag.m": "{m} λεπ.", "ag.h": "{h} ώρ.", "ag.hm": "{h} ώρ. {m} λεπ.",
       "eve.title": "Αύριο", "eve.none": "Τίποτα προγραμματισμένο για αύριο ακόμα.", "eve.first": "Αύριο ξεκινάς στις {t}.",
       "s.eve": "Το αύριο από το βράδυ", "s.eveHint": "Από αυτή την ώρα το Σήμερα δείχνει πρώτα το αύριο, για να ετοιμαστείς από απόψε.",
-      "s.eveOff": "Κλειστό", "wk.line": "Επόμενες 7 μέρες: {l}"
+      "s.eveOff": "Κλειστό", "wk.line": "Επόμενες 7 μέρες: {l}",
+      "w.attn": "Προσοχή",
+      "d.attn": "Ό,τι σε χρειάζεται, από κάθε εφαρμογή και ροή: τώρα, σύντομα, προθεσμίες, για να ξέρεις",
+      "w.feeds": "Αρχεία ροής",
+      "d.feeds": "Ένας φάκελος με αρχεία ροής που γράφουν ρουτίνες, sites ή άλλες εφαρμογές",
+      "a.now": "Τώρα",
+      "a.soon": "Σύντομα",
+      "a.deadline": "Προθεσμία",
+      "a.fyi": "Για να ξέρεις",
+      "a.menu": "Περισσότερα",
+      "a.menuOf": "Περισσότερα: {t}",
+      "a.why": "Γιατί το βλέπω;",
+      "a.tomorrow": "Κρύψε ως αύριο",
+      "a.monday": "Ως τη Δευτέρα",
+      "a.known": "Το ξέρω",
+      "a.notMe": "Δεν με ενδιαφέρει: {s}",
+      "a.hidTomorrow": "Κρύφτηκε ως αύριο",
+      "a.hidMonday": "Κρύφτηκε ως τη Δευτέρα",
+      "a.hidKnown": "Κρύφτηκε μέχρι να αλλάξει",
+      "a.muted": "Το «{s}» δεν θα φαίνεται εδώ. Το επαναφέρεις από τις Ρυθμίσεις.",
+      "a.dueToday": "Λήγει σήμερα",
+      "a.dueSoon": "Τις επόμενες μέρες",
+      "a.hideAmounts": "Κρύψε τα ποσά",
+      "a.showAmounts": "Δείξε τα ποσά",
+      "a.none": "Τίποτα δεν σε χρειάζεται τώρα.",
+      "a.foldShow": "Άλλα {n} για τώρα",
+      "a.foldHide": "Λιγότερα",
+      "a.hidden": "{n} κρυμμένα",
+      "a.off": "{n} σε περιοχές που έκλεισες",
+      "a.showAll": "Εμφάνιση ξανά",
+      "f.folder": "Φάκελος στα Αρχεία",
+      "f.save": "Αποθήκευση",
+      "f.hint": "Ένα αρχείο JSON ανά παραγωγό (ροή orOS, έκδοση 1). Κενό = χωρίς φάκελο.",
+      "f.bad": "Η διαδρομή του φακέλου δεν είναι έγκυρη.",
+      "f.none": "Διάλεξε έναν φάκελο με αρχεία ροής, για παράδειγμα εκεί που γράφουν οι ρουτίνες σου.",
+      "f.reads": "Διαβάζει: {p}",
+      "f.noDisk": "Ο δίσκος του orOS δεν είναι διαθέσιμος σε αυτή τη συσκευή.",
+      "f.missing": "Ο φάκελος δεν υπάρχει ακόμα σε αυτή τη συσκευή.",
+      "f.empty": "Δεν υπάρχουν ακόμα αρχεία ροής στον φάκελο.",
+      "f.stale": "Χωρίς ενημέρωση από {w}",
+      "f.fresh": "Ενημερώθηκε {w}",
+      "f.items": "{n} στοιχεία",
+      "f.unread": "Δεν διαβάστηκε",
+      "f.eSize": "πάνω από 512 KB",
+      "f.eJson": "μη έγκυρο JSON",
+      "f.eShape": "δεν είναι ροή (version, producer, updated, items)",
+      "f.eVersion": "θέλει νεότερο orOS",
+      "f.eProducer": "το όνομα του παραγωγού δεν είναι έγκυρο",
+      "f.eUpdated": "λείπει η ώρα ενημέρωσης ή δεν έχει ζώνη ώρας",
+      "f.eRead": "δεν μπόρεσε να διαβαστεί",
+      "f.change": "Αλλαγή φακέλου",
+      "s.attn": "Προσοχή",
+      "s.hideHint": "Τα ποσά φαίνονται ως ••• (για οθόνες που βλέπουν κι άλλοι).",
+      "s.areasHint": "Περιοχές που φαίνονται στην Προσοχή. Υγεία, οικογένεια και προσωπικά ξεκινούν κλειστά.",
+      "s.mutedN": "Δεν φαίνονται: {l}",
+      "ar.work": "Δουλειά",
+      "ar.money": "Οικονομικά",
+      "ar.shop": "Κατάστημα",
+      "ar.home": "Σπίτι",
+      "ar.health": "Υγεία",
+      "ar.family": "Οικογένεια",
+      "ar.travel": "Ταξίδια",
+      "ar.learning": "Μάθηση",
+      "ar.system": "Σύστημα",
+      "ar.personal": "Προσωπικά"
     }
   };
   if (window.orosI18n) window.orosI18n.table(I18N, "today", LANG);
@@ -382,6 +511,9 @@
       assist = assistState(res);
       weekAhead(res);
       $("brief-btn").hidden = !canBrief();
+      if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
+        window.OrosTodayAttn.refreshFeeds(false, function () { if (last && !document.querySelector(".w.dragging")) render(); });
+      }
       if (document.querySelector(".w.dragging")) return;     // the drop renders
       render();
     }, function () {});
@@ -519,6 +651,11 @@
     if (id === "tips") return tipsWidget(it, res);
     if (id === "agenda") return agendaWidget(it, res);
     if (id === "clock") return clockTile(it);
+    if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
+      var AT = window.OrosTodayAttn;
+      if (!AT) return null;
+      return id === "attn" ? AT.widget(it, attnCtx()) : AT.feedsWidget(it, attnCtx());
+    }
     if (id === "weather" || id === "water" || id === "together") return appTile(it, list.length ? list[0].rows : []);
     if (id === "overdue" || id === "today") {
       if (!list.length) {
@@ -542,6 +679,28 @@
     }
     // habits, events, todos: the card stays even when it has nothing
     return group(it, t("w." + id), headParts(list), "", res.today, t("none." + id));
+  }
+
+  // What today/attn.js draws with (Πίνακας W1a).
+  function checkRow(label, hint, value, onChange) {
+    var row = el("div", "set-row");
+    var lab = el("label");
+    var box = el("input");
+    box.type = "checkbox";
+    box.checked = !!value;
+    var uid = "c" + Math.random().toString(36).slice(2, 8);
+    box.id = uid;
+    lab.htmlFor = uid;
+    lab.appendChild(document.createTextNode(label));
+    if (hint) lab.appendChild(el("span", "hint", hint));
+    box.addEventListener("change", function () { onChange(box.checked); });
+    row.appendChild(lab);
+    row.appendChild(box);
+    return row;
+  }
+  function attnCtx() {
+    return { t: t, el: el, shellOf: shellOf, iconFor: iconFor, host: host, toast: toast, locale: loc,
+             check: checkRow, res: last, render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
   }
 
   function topLines(rows, it) {
@@ -1327,6 +1486,7 @@
       }
       body.appendChild(tr);
     }
+    if (window.OrosTodayAttn && last) window.OrosTodayAttn.settings(body, attnCtx());
     body.appendChild(el("div", "set-sub", t("s.apps")));
     var apps = last ? last.apps : [];
     if (!apps.length) body.appendChild(el("div", "set-row", t("s.none")));
@@ -1403,7 +1563,10 @@
     setEditing(false);
     $("set-title").textContent = t("s.title");
     $("set-close").textContent = t("close");
-    $("refresh-btn").addEventListener("click", refresh);
+    $("refresh-btn").addEventListener("click", function () {
+      if (window.OrosTodayAttn) window.OrosTodayAttn.refreshFeeds(true, function () { if (last) render(); });
+      refresh();
+    });
     $("set-btn").addEventListener("click", settingsDialog);
     $("edit-btn").addEventListener("click", function () { setEditing(!editing); });
     inheritPalette();
@@ -1423,6 +1586,9 @@
       if (!A) return;
       var d = A.ymdOf(new Date());
       if (d !== lastDay) { lastDay = d; oldDay = ""; refresh(); }
+      else if (window.OrosTodayAttn && !document.hidden && L.ids(layout).indexOf("feeds") >= 0) {
+        window.OrosTodayAttn.refreshFeeds(false, function () { if (last && !document.querySelector(".w.dragging, dialog[open]")) render(); });
+      }
     }, 30000);
     takeTarget(tg);
   }

@@ -30,7 +30,9 @@
 (function (root) {
   "use strict";
 
-  var VER = 1;
+  // v2 (Πίνακας W1a): «Προσοχή» joins every layout once, under the
+  // top lines; a layout saved as v2 keeps the person's choice.
+  var VER = 2;
   // kind: "list" (rows; full width on narrow screens whatever its
   // size) or "tile" (a compact card; two small tiles share a row
   // even on a phone).
@@ -47,11 +49,14 @@
     habits:  { kind: "list", sizes: ["small", "wide"], def: "small", app: "habits" },
     events:  { kind: "list", sizes: ["small", "wide"], def: "wide", app: "calendar" },
     todos:   { kind: "list", sizes: ["small", "wide"], def: "small", app: "todo" },
-    together: { kind: "tile", sizes: ["small", "wide"], def: "small", app: "together" }
+    together: { kind: "tile", sizes: ["small", "wide"], def: "small", app: "together" },
+    attn:    { kind: "list", sizes: ["small", "wide"], def: "wide" },        // Πίνακας W1a «Προσοχή» (PIN-SIG)
+    feeds:   { kind: "list", sizes: ["small", "wide"], def: "small" }        // Πίνακας W1a feed folder (PIN-FEED)
   };
-  var ORDER = ["top", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together"];
+  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds"];
   var DEFAULT = [
     { id: "top", size: "wide" },
+    { id: "attn", size: "wide" },
     { id: "tips", size: "wide" },
     { id: "overdue", size: "small" },
     { id: "today", size: "small" },
@@ -78,6 +83,11 @@
       var size = isObj(x) && w.sizes.indexOf(x.size) >= 0 ? x.size : w.def;
       items.push({ id: id, size: size });
     });
+    if (!(raw.v >= 2) && !seen.attn && raw.items.length) {
+      var at = 0;
+      items.forEach(function (x, i) { if (x.id === "top") at = i + 1; });
+      items.splice(at, 0, { id: "attn", size: WIDGETS.attn.def });
+    }
     return { v: VER, items: items };
   }
   function parse(text) {

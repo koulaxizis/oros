@@ -118,6 +118,13 @@ In the orOS app for Android, long-press the home screen, choose `Widgets` and ad
 
 The widget fills in while orOS is open, and keeps up on its own when orOS is closed: tasks whose day passed show as late, and events that are over leave. Open orOS now and then so it learns about new things.
 
+## Attention and feed files
+- `Attention` gathers what needs you from every app (late tasks and those due today are `Now`, the next days `Soon`) and from feed files: `Now`, `Soon`, `Deadline`, `Good to know`. At most 7 `Now` items show open; the rest wait under one button.
+- The `⋯` button of a line tells why it shows and lets you hide it until tomorrow, until Monday, or until it changes (`I know`), or stop a source (`Not interested`). `Show them again` brings everything back.
+- `Hide amounts` shows money as ••• when others can see your screen. In Settings you choose the areas Attention shows; health, family and personal start off.
+- `Feed files` reads a folder of the orOS disk where routines, sites or other apps write one JSON file each (the orOS feed format, version 1). Each file shows when it was last updated; one that is old or cannot be read says so.
+- Your choices here stay on this device.
+
 ## Keyboard shortcuts
 - [[Ctrl+Alt+Shift+Y]] opens Today from anywhere in orOS.
 

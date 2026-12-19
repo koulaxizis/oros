@@ -448,3 +448,33 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .w-eve { margin-bottom: 12px; border-color: var(--accent); }
 .eve-first { border-top: 0; color: var(--text); }
 .more.week { font-size: 0.82rem; }
+
+/* ---------- Πίνακας W1a: «Προσοχή» + feed files (today/attn.js) ---------- */
+.attn-head { cursor: default; flex-wrap: wrap; }
+.attn-head .attn-sp { flex: 1; }
+.attn-head .count { margin-left: 0; }
+.attn-head .attn-hide { font-size: 0.8rem; padding: 3px 10px; }
+.attn-head .attn-hide[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.attn-lv { display: flex; align-items: center; gap: 6px; }
+.attn-lv::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); flex: none; }
+.attn-lv.lv-now::before { background: var(--danger); }
+.attn-lv.lv-soon::before { background: var(--accent); }
+.attn-lv.lv-deadline::before { background: #e0a35a; }
+.attn-row.lv-now .r-title { font-weight: 700; }
+.attn-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft); flex: none; }
+.attn-row .open[disabled] { cursor: default; }
+.attn-row .open[disabled]:hover { background: transparent; }
+.attn-more { font-weight: 700; letter-spacing: 1px; }
+.attn-more[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); }
+.attn-why { overflow-wrap: anywhere; color: var(--text-dim); }
+.attn-why strong { color: var(--text); }
+.attn-fold { padding: 2px 0 6px; }
+.attn-fold > .det-act { margin: 0 0 6px 6px; }
+.attn-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.attn-path { overflow-wrap: anywhere; }
+.feed-txt { display: flex; flex-direction: column; padding: 6px 8px; min-width: 0; }
+.feed-txt .r-meta.late { color: var(--danger); }
+.attn-folder { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 6px; }
+.attn-folder label { width: 100%; font-size: 0.85rem; color: var(--text-dim); }
+.attn-folder input { flex: 1 1 180px; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-bg); color: var(--text); font: inherit; }
+.attn-folder .hint { width: 100%; font-size: 0.78rem; color: var(--text-dim); }
