@@ -16,12 +16,14 @@
 //                     with walking links up to 300 m between their stops
 //   plan(net, from, to, atMs, opts) → [itinerary]
 //
+// Since 1.1.0 (T7): reach() — every stop reachable within a time from
+// a point (the isochrone, "how far in 30 minutes").
 // API: window.OrosTransitRaptor (module.exports in Node).
 // ============================================================
 (function (root) {
   "use strict";
 
-  var VER = "1.0.0";
+  var VER = "1.1.0";
   var WALK_M_MIN = 75, DETOUR = 1.3;     // as transit-core walkMin
   var LINK_M = 300, ACCESS_M = 1000, CHANGE_S = 60, MAX_ROUNDS = 5;
   var DAY_S = 86400;
@@ -329,7 +331,65 @@
       rt: false, cancelled: false, direct: false, src: "device", est: est };
   }
 
-  var API = { VER: VER, network: network, plan: plan, near: near, walkS: walkS };
+  // ---------- T7: how far in N minutes ----------
+  // → [{ lat, lon, left }] the stops reached by maxS seconds after atMs
+  // (left: seconds still to walk from there), the start point first.
+  function reach(net, from, atMs, maxS, opts) {
+    opts = opts || {};
+    var K = Math.min(opts.rounds || MAX_ROUNDS, 8), acc = opts.accessM || ACCESS_M;
+    var ymd = opts.localYmd(atMs), zero = opts.zero(ymd), y0 = prevYmd(ymd), zeroY = opts.zero(y0);
+    var t0 = Math.round((atMs - zero) / 1000), lim = t0 + maxS;
+    var days = [
+      { shift: 0, idx: net.packs.map(function (P) { return dayIdx(P, ymd); }) },
+      { shift: Math.round((zeroY - zero) / 1000), idx: net.packs.map(function (P) { return dayIdx(P, y0); }) }
+    ];
+    var n = net.n, INF = 1e12, best = new Float64Array(n).fill(INF), prev = new Float64Array(n).fill(INF), first = new Uint8Array(n);
+    var marked = new Uint8Array(n), list = [];
+    near(net, from.lat, from.lon, Math.min(acc, maxS * WALK_M_MIN / 60 / DETOUR)).forEach(function (a) {
+      var t = t0 + a.w;
+      if (t <= lim && t < best[a.s]) { best[a.s] = prev[a.s] = t; first[a.s] = 1; }
+      if (!marked[a.s]) { marked[a.s] = 1; list.push(a.s); }
+    });
+    for (var k = 1; k <= K && list.length; k++) {
+      var cur = new Float64Array(prev), q = {};
+      list.forEach(function (s) {
+        var sr = net.stopRoutes[s];
+        if (!sr) return;
+        for (var j = 0; j < sr.length; j += 2) if (q[sr[j]] == null || sr[j + 1] < q[sr[j]]) q[sr[j]] = sr[j + 1];
+      });
+      for (var j2 = 0; j2 < list.length; j2++) marked[list[j2]] = 0;
+      list = [];
+      Object.keys(q).forEach(function (key) {
+        var r = net.R[+key], trip = null;
+        for (var pos = q[key]; pos < r.stops.length; pos++) {
+          var s2 = r.stops[pos];
+          if (trip) {
+            var arr = arrAt(r, trip.k, pos, trip.shift);
+            if (arr <= lim && arr < best[s2]) { cur[s2] = best[s2] = arr; if (!marked[s2]) { marked[s2] = 1; list.push(s2); } }
+          }
+          var ready = prev[s2] + (k > 1 && !first[s2] ? CHANGE_S : 0);
+          if (prev[s2] < INF && pos < r.stops.length - 1 && (!trip || ready <= depAt(r, trip.k, pos, trip.shift))) {
+            var e = earliest(r, pos, ready, days);
+            if (e && e.dep <= lim && (!trip || e.dep < depAt(r, trip.k, pos, trip.shift))) trip = e;
+          }
+        }
+      });
+      list.slice().forEach(function (a2) {
+        var ln = net.links[a2];
+        if (!ln) return;
+        for (var x = 0; x < ln.length; x += 3) {
+          var b2 = ln[x], tb = cur[a2] + ln[x + 1];
+          if (tb <= lim && tb < best[b2]) { cur[b2] = best[b2] = tb; if (!marked[b2]) { marked[b2] = 1; list.push(b2); } }
+        }
+      });
+      prev = cur;
+    }
+    var out = [{ lat: from.lat, lon: from.lon, left: maxS }];
+    for (var s = 0; s < n; s++) if (best[s] < INF && !first[s]) out.push({ lat: net.S.lat[s], lon: net.S.lon[s], left: lim - best[s] });
+    return out;
+  }
+
+  var API = { VER: VER, network: network, plan: plan, reach: reach, near: near, walkS: walkS };
   if (typeof module === "object" && module.exports) module.exports = API;
   else root.OrosTransitRaptor = API;
 })(typeof window !== "undefined" ? window : this);

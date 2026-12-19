@@ -111,3 +111,18 @@ test("speed: a city-sized network answers fast", () => {
   console.log("raptor speed: network " + built + " ms, query " + q + " ms");
   assert.ok(built < 2000 && q < 1500, "network " + built + " ms, query " + q + " ms");
 });
+
+test("reach: how far in N minutes (T7 isochrone)", () => {
+  const at = ath(2026, 12, 18, 8, 3), from = near(37.9690, 23.7005, "Σπίτι");
+  const r30 = R.reach(net(), from, at, 30 * 60, opts);
+  const names = (list) => list.map((x) => x.lat + "," + x.lon);
+  assert.deepEqual(r30[0], { lat: 37.969, lon: 23.7005, left: 1800 }, "the start first");
+  // 08:10 bus → Γάμμα 08:20 (+walk 120 m) → metro 08:25 → Έψιλον 08:31 = 28 min
+  assert.ok(names(r30).includes("38.01,23.72"), "Έψιλον in 30 min");
+  const e = r30.find((x) => x.lat === 38.01);
+  assert.ok(e.left > 0 && e.left <= 3 * 60, "little time left at Έψιλον: " + e.left);
+  const r15 = R.reach(net(), from, at, 15 * 60, opts);
+  assert.ok(names(r15).includes("37.98,23.7") && !names(r15).includes("37.99,23.7"), "15 min: Βήτα, not yet Γάμμα");
+  assert.ok(r15.every((x) => x.left >= 0 && x.left <= 900));
+  assert.equal(R.reach(net(), near(40.6, 22.9), at, 1800, opts).length, 1, "far from every stop: only the start");
+});

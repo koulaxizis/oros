@@ -163,8 +163,8 @@ test("local time input round trip; prefs", () => {
   assert.equal(X.toLocalInput(t), "2026-10-13T09:05");
   assert.equal(X.hhmm(t), "09:05");
   assert.equal(X.fromLocalInput("2026-10-13 09:05"), null);
-  assert.deepEqual(X.normPrefs(null), { stops: 1, live: 0, share: 0, home: null, work: null });
-  assert.deepEqual(X.normPrefs({ stops: 0, live: 1, x: 2 }), { stops: 0, live: 1, share: 0, home: null, work: null });
+  assert.deepEqual(X.normPrefs(null), { stops: 1, live: 0, share: 0, step: 0, home: null, work: null });
+  assert.deepEqual(X.normPrefs({ stops: 0, live: 1, x: 2 }), { stops: 0, live: 1, share: 0, step: 0, home: null, work: null });
 });
 
 test("itinText and itinTrack (Save as track, GPX round trip)", () => {
@@ -280,7 +280,7 @@ test("timeSource: live rows (Transitous rt, OASA) vs the timetable", () => {
 
 // ---------- T4: Home / Work, other ways, leave in ----------
 test("normPrefs keeps Home and Work only as clean points", () => {
-  assert.deepEqual(X.normPrefs(null), { stops: 1, live: 0, share: 0, home: null, work: null });
+  assert.deepEqual(X.normPrefs(null), { stops: 1, live: 0, share: 0, step: 0, home: null, work: null });
   const p = X.normPrefs({ home: { lat: 37.98381234567, lon: 23.7275, name: "Σπίτι <b>", x: 1 }, work: { lat: 99, lon: 0 } });
   assert.deepEqual(p.home, { lat: 37.983812, lon: 23.7275, name: "Σπίτι <b>" });
   assert.equal(p.work, null);
@@ -450,4 +450,15 @@ test("GBFS: systems in view, discovery, free vehicles, stations", () => {
     { data: { stations: [{ station_id: "1", num_bikes_available: 4, num_docks_available: 6, is_renting: true }, { station_id: "2", num_vehicles_available: 0 }, { station_id: "3", is_renting: false, num_bikes_available: 3 }] } });
   assert.deepEqual(st, [{ lat: 37.91, lon: 23.71, name: "Μαρίνα", bikes: 4, docks: 6 }, { lat: 37.92, lon: 23.72, name: "Πλατεία", bikes: 0, docks: null }]);
   assert.deepEqual(X.normGbfsFree(null), []);
+});
+
+test("T7: step-free trips and exits", () => {
+  const u = X.planUrl(X.BASE, "v5", { from: { lat: 37.97, lon: 23.73 }, to: { lat: 37.99, lon: 23.73 }, stepFree: true });
+  assert.match(u, /&pedestrianProfile=WHEELCHAIR/);
+  assert.doesNotMatch(X.planUrl(X.BASE, "v5", { from: { lat: 37.97, lon: 23.73 }, to: { lat: 37.99, lon: 23.73 } }), /pedestrianProfile/);
+  assert.equal(X.normPrefs({ step: 1 }).step, 1);
+  const ex = [{ lat: 37.9930, lon: 23.7300, name: "Near", wheel: "" }, { lat: 37.9900, lon: 23.7300, name: "Lift", wheel: "yes" }];
+  assert.equal(X.bestExit(ex, [37.9931, 23.73]).name, "Near");
+  assert.equal(X.bestExit(ex, [37.9931, 23.73], true).name, "Lift");
+  assert.equal(X.bestExit([ex[0]], [37.9931, 23.73], true).name, "Near", "no step-free exit known: the nearest");
 });

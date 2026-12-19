@@ -86,6 +86,10 @@
       "trn.near.walk": "{m} min",
       "trn.src.sched": "timetable",
       "trn.src.note": "Times marked live come from the operator now; the others come from the timetable.",
+      "trn.step": "Step-free trips", "trn.step.unknown": "Steps not known at some stops",
+      "trn.iso.go": "How far can I go?", "trn.iso.min": "Time", "trn.iso.opt": "in {m} min", "trn.iso.clear": "Clear",
+      "trn.iso.note": "The shaded area is where you can be in {m} min from \u201cFrom\u201d, with the timetables on this device and walking ({n} stops reached). Live delays are not counted.",
+      "trn.iso.nopk": "This needs the timetables on this device: download a city's below.",
       "trn.show.share": "Shared bikes and scooters",
       "trn.share.hint": "From the operators' open data (GBFS), in Athens for now. Zoom in to see them.",
       "trn.share.bike": "Shared bike", "trn.share.scooter": "Shared scooter", "trn.share.km": "{n} km range",
@@ -215,6 +219,10 @@
       "trn.near.walk": "{m} λεπ.",
       "trn.src.sched": "πρόγραμμα",
       "trn.src.note": "Οι ώρες με το σήμα «ζωντανά» έρχονται τώρα από τον φορέα· οι άλλες από το πρόγραμμα δρομολογίων.",
+      "trn.step": "Διαδρομές χωρίς σκαλιά", "trn.step.unknown": "Δεν είναι γνωστό αν έχουν σκαλιά κάποιες στάσεις",
+      "trn.iso.go": "Πόσο μακριά φτάνω;", "trn.iso.min": "Χρόνος", "trn.iso.opt": "σε {m} λεπ.", "trn.iso.clear": "Καθαρισμός",
+      "trn.iso.note": "Η σκιασμένη περιοχή είναι όπου μπορείς να βρεθείς σε {m} λεπ. από το «Από», με τα δρομολόγια της συσκευής και περπάτημα ({n} στάσεις). Οι ζωντανές καθυστερήσεις δεν μετράνε.",
+      "trn.iso.nopk": "Χρειάζονται τα δρομολόγια στη συσκευή: κατέβασε μιας πόλης παρακάτω.",
       "trn.show.share": "Κοινόχρηστα ποδήλατα και πατίνια",
       "trn.share.hint": "Από τα ανοιχτά δεδομένα των εταιρειών (GBFS), προς το παρόν στην Αθήνα. Κάνε ζουμ για να τα δεις.",
       "trn.share.bike": "Κοινόχρηστο ποδήλατο", "trn.share.scooter": "Κοινόχρηστο πατίνι", "trn.share.km": "αυτονομία {n} km",
@@ -563,6 +571,16 @@
       its.forEach(function (it) {
         it.legs.forEach(function (l) { if (l.transit) { l.from.stopId = pkStopId(l.from); l.to.stopId = pkStopId(l.to); } });
       });
+      // T7 step-free: the packs' wheelchair_boarding (1 yes, 2 no, 0 not known)
+      if (prefs.step) its = its.filter(function (it) {
+        var w = it.legs.filter(function (l) { return l.transit; }).reduce(function (a, l) {
+          [l.from, l.to].forEach(function (p) { var P = p.pk && pk.open[p.pk.id], v = P && P.stops.wheel ? P.stops.wheel[p.pk.i] : 0; a.push(v || 0); });
+          return a;
+        }, []);
+        if (w.indexOf(2) >= 0) return false;
+        it.sfUnknown = w.indexOf(0) >= 0;
+        return true;
+      });
       return its;
     }).catch(function () { return []; });
   }
@@ -605,7 +623,7 @@
           return;
         }
         var remote = api(function (v) {
-          return X.planUrl(BASE, v, { from: f, to: tt, time: time, arriveBy: when === "arrive", cursor: cursor || "", lang: LANG });
+          return X.planUrl(BASE, v, { from: f, to: tt, time: time, arriveBy: when === "arrive", cursor: cursor || "", lang: LANG, stepFree: !!prefs.step });
         });
         Promise.all([remote.then(function (j) { return { ok: true, p: X.normPlan(j) }; }, function (e) { return { ok: false, e: e }; }), local]).then(function (r) {
           if (my !== planSeq) return;
@@ -775,6 +793,57 @@
       render();
     });
   }
+  // T7: how far in N minutes from "From" (the packs on this device).
+  var isoLayer = L.layerGroup(), isoRender = null, iso = { min: 30, n: 0, on: false, busy: false };
+  function isoRun() {
+    var f = from && from.me ? ((H.knownPos ? H.knownPos() : null) || iso.at || null) : from ? [from.lat, from.lon] : null;
+    iso.at = null;
+    if (!f) {
+      if (from && from.me && H.locate) { H.locate(function (me) { if (me) { iso.at = me; isoRun(); } else toast(t("noloc")); }); return; }
+      toast(t("need")); return;
+    }
+    if (!rtOpts() || !pkSupported()) { toast(t("iso.nopk")); return; }
+    iso.busy = true; render();
+    pkLoad().then(function () {
+      var N = localNet();
+      iso.busy = false;
+      if (!N) { toast(t("iso.nopk")); render(); return; }
+      var at = when !== "now" && whenAt ? whenAt : Date.now();
+      var pts = RT.reach(N, { lat: f[0], lon: f[1] }, at, iso.min * 60, rtOpts());
+      isoLayer.clearLayers();
+      // one flat shade: opaque circles on a pane that is see-through as a whole
+      if (!isoRender) {
+        if (!map.getPane("trnIso")) { var pn = map.createPane("trnIso"); pn.style.opacity = "0.28"; pn.style.zIndex = "350"; pn.style.pointerEvents = "none"; }
+        isoRender = L.canvas({ padding: 0.3, pane: "trnIso" });
+      }
+      isoLayer.addTo(map);
+      var b = L.latLngBounds([]);
+      pts.forEach(function (p) {
+        var r = Math.min(p.left, 15 * 60) / 60 * 75 / 1.3;   // the walk left from there (≤ 15 min)
+        if (r < 40) return;
+        var c = L.circle([p.lat, p.lon], { radius: r, renderer: isoRender, pane: "trnIso", stroke: false, fillColor: "#6d4aff", fillOpacity: 1, interactive: false });
+        c.addTo(isoLayer);
+        b.extend(c.getBounds());
+      });
+      iso.n = pts.length - 1; iso.on = true;
+      if (b.isValid()) fitTo(b, 15);
+      render();
+    }).catch(function () { iso.busy = false; render(); });
+  }
+  function isoClear() { isoLayer.clearLayers(); map.removeLayer(isoLayer); iso.on = false; iso.n = 0; render(); }
+  function renderIso(body) {
+    var row = el("div", "trn-iso");
+    var sel = el("select", "osm-in trn-iso-min");
+    sel.setAttribute("aria-label", t("iso.min"));
+    [15, 30, 45, 60].forEach(function (m) { var o = el("option", "", t("iso.opt", { m: m })); o.value = String(m); o.selected = m === iso.min; sel.appendChild(o); });
+    sel.addEventListener("change", function () { iso.min = +sel.value || 30; if (iso.on) isoRun(); });
+    var b = button(iso.busy ? t("finding") : t("iso.go"), "osm-mini trn-iso-go", isoRun);
+    b.disabled = iso.busy;
+    row.appendChild(b); row.appendChild(sel);
+    if (iso.on) row.appendChild(button(t("iso.clear"), "osm-mini trn-iso-clear", isoClear));
+    body.appendChild(row);
+    if (iso.on) body.appendChild(el("p", "osm-small trn-iso-note", t("iso.note", { n: iso.n, m: iso.min })));
+  }
   // T6: shared bikes and scooters (open GBFS), zoom ≥ 15, every 60 s at most.
   var shareLayer = L.layerGroup(), SHARE_ZOOM = 15, shareCache = {};
   function boundsArr() { var b = map.getBounds(); return [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()]; }
@@ -842,7 +911,7 @@
       mk.addTo(busLayer);
       var pts = [[v.lat, v.lon]];
       if (board.lat != null) pts.push([board.lat, board.lon]);
-      if (pts.length > 1) map.fitBounds(pts, { padding: [40, 40], maxZoom: 16 }); else map.panTo(pts[0]);
+      if (pts.length > 1) fitTo(L.latLngBounds(pts), 16); else map.panTo(pts[0]);
       toast(lab);
     }, function () { toast(t("oasa.err")); });
   }
@@ -1375,6 +1444,7 @@
         if (it.cancelled) meta.push(t("cancelled"));
         li.appendChild(el("div", "osm-row-s", meta.join(" · ")));
         if (it.src === "device") li.appendChild(el("div", "osm-small trn-it-dev" + (it.est ? " est" : ""), t(it.est ? "it.est" : "it.dev")));
+        if (prefs.step && it.sfUnknown) li.appendChild(el("div", "osm-small trn-it-dev est", t("step.unknown")));
         function openIt() { go({ v: "itin", i: i }); paintItin(it, true); }
         li.addEventListener("click", openIt);
         li.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openIt(); } });
@@ -1384,7 +1454,9 @@
       if (plan.next) body.appendChild(button(t("later"), "osm-mini trn-more", function () { search(plan.next); }));
     }
 
+    renderIso(body);
     var tg = el("div", "trn-toggles");
+    tg.appendChild(check("♿ " + t("step"), prefs.step, function (on) { prefs.step = on ? 1 : 0; writePrefs(); changed(); }, "trn-step-cb"));
     tg.appendChild(check(t("show.stops"), prefs.stops, function (on) { prefs.stops = on ? 1 : 0; writePrefs(); loadStops(); }, "trn-stops-cb"));
     tg.appendChild(check(t("show.live"), prefs.live, function (on) {
       prefs.live = on ? 1 : 0; writePrefs();
@@ -1629,7 +1701,7 @@
     var l = g.leg;
     if (!l || !l.transit) return null;
     var list = exitCache[l.to.lat.toFixed(4) + "," + l.to.lon.toFixed(4)];
-    return Array.isArray(list) ? X.bestExit(list, goToward(g)) : null;
+    return Array.isArray(list) ? X.bestExit(list, goToward(g), !!prefs.step) : null;
   }
   function renderGo() {
     var it = goSt.it, g = goStep();
@@ -1954,6 +2026,7 @@
       liveTimers(false); boardTimerOn(false); leaveTick(false); goStop(true);
       busLayer.clearLayers(); map.removeLayer(busLayer);
       shareLayer.clearLayers(); map.removeLayer(shareLayer);
+      isoLayer.clearLayers(); map.removeLayer(isoLayer); iso.on = false;
       placesEdit = false;
       planSeq++; boardSeq++;
       plan.busy = false; board.busy = false;
@@ -2029,6 +2102,7 @@
     state: function () {
       var gs = goStep();
       return { on: modeOn, view: view.v, from: from, to: to, its: plan.its.length, err: plan.err,
+        iso: iso.on ? iso.n : -1,
         go: gs ? { phase: gs.phase, i: gs.i, left: gs.left, alert: gs.alert, catch: gs["catch"] } : null,
         board: board.rows.length, oasa: board.oasa ? board.oasa.rows.length : -1, stops: stopsLayer.getLayers().length, live: liveLayer.getLayers().length, ver: X.API_VERSIONS[verIdx] };
     }

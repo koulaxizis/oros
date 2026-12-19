@@ -34,13 +34,15 @@
 //     Go mode (oasaLiveFor).
 //   - Since 1.7.0 (T6): shared bikes and scooters from open GBFS feeds
 //     (gbfsFeeds, normGbfsFree, normGbfsStations).
+//   - Since 1.8.0 (T7): step-free trips (planUrl wheelchair), the
+//     step-free pref, the exit choice that prefers step-free ones.
 //
 // API: window.OrosMapsTransit (module.exports in Node).
 // ============================================================
 (function (root) {
   "use strict";
 
-  var VER = "1.7.0";
+  var VER = "1.8.0";
   var BASE = "https://api.transitous.org/api/";
   var API_VERSIONS = ["v6", "v5"];
   var SOURCES_URL = "https://transitous.org/sources/";
@@ -122,6 +124,7 @@
     var c = cur(opt.cursor);
     if (c) q += "&pageCursor=" + enc(c);
     if (opt.lang) q += "&language=" + enc(opt.lang);
+    if (opt.stepFree) q += "&pedestrianProfile=WHEELCHAIR";
     return base + ver + "/plan?" + q;
   }
   //   opt: { stopId, time (ms|null), n, cursor, lang }
@@ -395,7 +398,7 @@
   }
   function normPrefs(p) {
     p = p && typeof p === "object" ? p : {};
-    return { stops: p.stops === 0 ? 0 : 1, live: p.live ? 1 : 0, share: p.share ? 1 : 0, home: normSaved(p.home), work: normSaved(p.work) };
+    return { stops: p.stops === 0 ? 0 : 1, live: p.live ? 1 : 0, share: p.share ? 1 : 0, step: p.step ? 1 : 0, home: normSaved(p.home), work: normSaved(p.work) };
   }
 
   // ---------- out ----------
@@ -599,8 +602,12 @@
         wheel: ["yes", "no", "limited"].indexOf(w) >= 0 ? w : "" };
     });
   }
-  function bestExit(exits, toward) {
+  function bestExit(exits, toward, stepFree) {
     if (!Array.isArray(exits) || !exits.length || !toward || !okLat(toward[0])) return null;
+    if (stepFree) {
+      var sf = exits.filter(function (x) { return x.wheel === "yes"; });
+      if (sf.length) exits = sf;
+    }
     var best = null, bd = Infinity;
     exits.forEach(function (x) { var d = distM(x.lat, x.lon, toward[0], toward[1]); if (d < bd) { bd = d; best = x; } });
     return best;

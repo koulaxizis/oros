@@ -1808,6 +1808,8 @@ body.trn-itin .route-alt { opacity: 0.25; }
 .trn-share-i { background: none; border: 0; }
 .trn-share-st { display: inline-block; min-width: 22px; height: 22px; line-height: 18px; padding: 0 4px; border-radius: 6px; border: 2px solid #fff; background: #2f855a; color: #fff; font: 700 12px/18px system-ui, sans-serif; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
 .trn-share-st.empty { background: #718096; }
+.trn-iso { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 8px 0 2px; }
+.trn-iso-min { width: auto; flex: 0 1 auto; min-width: 0; }
 .trn-oasa-list .trn-dep.tap:hover, .trn-oasa-list .trn-dep.tap:focus-visible { background: var(--accent-soft); }
 .trn-go-then { margin: 6px 0 4px; font-size: 13px; color: var(--text-dim); font-weight: 600; }
 .trn-go-rest { list-style: none; margin: 0 0 8px; padding: 0; font-size: 13px; }
