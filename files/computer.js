@@ -125,6 +125,7 @@
       "c.btDone":      "“{name}” reached {d}",
       "c.btFail":      "“{name}” did not reach {d}: {m}",
       "c.btError":     "Could not send “{name}”: {m}",
+      "c.btBig":       "“{name}” is over 1 GB, too big for Bluetooth. Copy it with Drive or a USB cable instead.",
       "c.e.offline":   "orOS cannot reach the computer's files right now",
       "c.e.off":       "The Local disk is switched off in Settings › System",
       "c.e.norecycle": "This drive has no Recycle Bin. Delete it in Windows' File Explorer if you are sure.",
@@ -239,6 +240,7 @@
       "c.btDone":      "Το «{name}» έφτασε στο {d}",
       "c.btFail":      "Το «{name}» δεν έφτασε στο {d}: {m}",
       "c.btError":     "Δεν στάλθηκε το «{name}»: {m}",
+      "c.btBig":       "Το «{name}» ξεπερνά το 1 GB, είναι πολύ μεγάλο για Bluetooth. Πέρασέ το με το Drive ή με καλώδιο USB.",
       "c.e.offline":   "Το orOS δεν φτάνει αυτή τη στιγμή στα αρχεία του υπολογιστή",
       "c.e.off":       "Ο Τοπικός δίσκος είναι κλειστός στις Ρυθμίσεις › Σύστημα",
       "c.e.norecycle": "Αυτός ο δίσκος δεν έχει Κάδο Ανακύκλωσης. Αν είσαι σίγουρος, διάγραψέ το από την Εξερεύνηση αρχείων των Windows.",
@@ -829,15 +831,48 @@
   function btProbe() {
     api.bluetooth().then(function () { btOn = true; }, function () { btOn = false; });
   }
-  function sendToPhone(r) {
-    api.bluetooth().then(function (st) {
+  function pickPhone() {
+    return api.bluetooth().then(function (st) {
       var devs = (st && st.devices) || [];
       if (!devs.length) { toast(t("c.btNone")); return null; }
       if (devs.length === 1) return devs[0];
       var btns = devs.map(function (d) { return { label: String(d.name || d.mac), value: d }; });
       btns.push({ label: t("c.cancel"), value: null });
       return dialog(t("c.btPick"), null, btns, "cmp-acts");
-    }).then(function (d) {
+    });
+  }
+  // Files of the orOS disk (from Files' menu): each one is handed to the
+  // launcher as a copy that lives only for its send; folders are skipped.
+  var BT_MAX = 1024 * 1048576;
+  function phoneFrom(paths) {
+    var fs = disk();
+    if (!btOn || !fs || !paths || !paths.length) return Promise.resolve();
+    return pickPhone().then(function (d) {
+      if (!d) return;
+      var dev = String(d.mac), dn = String(d.name || d.mac);
+      var chain = Promise.resolve();
+      paths.slice(0, 20).forEach(function (p) {
+        var name = C.baseName(p);
+        chain = chain.then(function () {
+          return fs.stat(p).then(function (st) {
+            if (!st || st.dir) return;
+            if (st.size > BT_MAX) { toast(t("c.btBig", { name: name })); return; }
+            return fs.read(p).then(function (b) {
+              return api.btPut(dev, name, b instanceof Blob ? b : new Blob([b]));
+            }).then(function (res) {
+              toast(t("c.btSending", { name: name, d: dn }));
+              watchSend(res && res.id, name, dn);
+            });
+          }).catch(function (e) {
+            toast(t("c.btError", { name: name, m: (e && (e.message || e.code)) || "" }));
+          });
+        });
+      });
+      return chain;
+    });
+  }
+  function sendToPhone(r) {
+    pickPhone().then(function (d) {
       if (!d) return;
       var name = String(d.name || d.mac);
       return api.op({ op: "btsend", path: r.path, dev: String(d.mac) }).then(function (res) {
@@ -1338,6 +1373,9 @@
     exportFrom: exportFrom,
     isActive: function () { return active; },
     isAvailable: function () { return available; },
+    // BT-FILES: the launcher sends over Bluetooth (orOS USB).
+    canPhone: function () { return available && btOn; },
+    phoneFrom: phoneFrom,
     icon: ICON.pc
   };
 })();
