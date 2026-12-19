@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.49.00
+- **Dashboard windows and groups.** Give a widget your own name, make its text bigger or smaller, minimise it to its title, and put widgets in groups with a heading you can rename, move, minimise or remove. One text size for every widget too. Small tiles take a quarter of a wide screen again.
+
 ## Version 10.48.01
 - **Claude's notes go into shared files again while orOS is open.** Since 10.45.01, a computer with a big orOS Drive refused every note Claude added to a file while orOS was open, because reading all of orOS Drive took longer than the few seconds a note may wait. orOS now checks only that one file: when it is the same as in orOS Drive, the note is written at once; only a file that changed on another device waits for orOS Drive.
 
