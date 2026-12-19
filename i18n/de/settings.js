@@ -1189,6 +1189,7 @@ orosPack("de", "settings", {
  "w.hotcorners": "aktive Ecken Ecke Maus Übersicht Schnelleinstellungen Mitteilungen Schreibtisch",
  "n.apps": "Welche Apps benachrichtigen dürfen",
  "n.discover": "Wöchentlicher App-Vorschlag",
+ "n.programs": "Programme auf diesem Computer",
  "n.duration": "Bleibt sichtbar",
  "n.enabled": "Benachrichtigungen",
  "n.from": "Von",

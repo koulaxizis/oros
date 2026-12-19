@@ -421,6 +421,7 @@
       "menu.convert":  "Convert to orOS",
       "menu.pdfTools": "Open in Scanner & PDF",
       "menu.transfer": "Send with Transfer…",
+      "menu.phone": "Send to a phone (Bluetooth)",
       "menu.clean": "Remove hidden details",
       "exp.menu": "Delete itself…",
       "exp.title": "Delete this file by itself",
@@ -860,6 +861,7 @@
       "menu.convert":  "Μετατροπή σε orOS",
       "menu.pdfTools": "Άνοιγμα στο Σαρωτής & PDF",
       "menu.transfer": "Αποστολή με Μεταφορά…",
+      "menu.phone": "Αποστολή σε κινητό (Bluetooth)",
       "menu.clean": "Αφαίρεση κρυφών στοιχείων",
       "exp.menu": "Αυτοκαταστροφή…",
       "exp.title": "Το αρχείο να σβηστεί μόνο του",
@@ -1038,6 +1040,9 @@
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>';
   var PDFTOOLS_SVG =
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
+  // Bluetooth rune (BT-FILES)
+  var BT_SVG =
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>';
   var TRANSFER_SVG =
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4"/><path d="M20 16H6l4 4"/></svg>';
   var UNZIP_SVG =
@@ -1963,6 +1968,13 @@
   }
 
   // Copies of the selection into a folder of this computer.
+  // BT-FILES: the selected files of the disk to a paired phone (orOS USB;
+  // computer.js phoneFrom, folders are skipped there).
+  function sendToPhone() {
+    var pc = cmp(), paths = selectionPaths().filter(function (x) { return !CORE.isTrashPath(x); });
+    if (!pc || typeof pc.phoneFrom !== "function" || !paths.length || view === "trash") return;
+    pc.phoneFrom(paths);
+  }
   function sendToComputer() {
     var pc = cmp(), paths = selectionPaths();
     if (!pc || !pc.isAvailable() || !paths.length || view === "trash") return;
@@ -6126,6 +6138,9 @@
     }
     if (view !== "trash" && transferPaths().length) {
       ctxMenu.appendChild(mkItem(TRANSFER_SVG, "menu.transfer", sendWithTransfer));
+    }
+    if (view !== "trash" && !p.dir && cmp() && typeof cmp().canPhone === "function" && cmp().canPhone() && !CORE.isTrashPath(p.path)) {
+      ctxMenu.appendChild(mkItem(BT_SVG, "menu.phone", sendToPhone));
     }
     if (view !== "trash" && cleanPaths().length) {
       ctxMenu.appendChild(mkItem(CLEAN_SVG, "menu.clean", cleanSelection));
