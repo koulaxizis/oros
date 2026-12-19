@@ -117,7 +117,7 @@
   var MIN_RATE     = 0.25, MAX_RATE = 4;
   var FX_ID_RE     = /^[a-z0-9_]{1,40}$/;
   var BR_ID_RE     = /^(vst3|clap):[\x21-\x7e]{1,200}$/;   // a plugin on orOS Bridge (bridge.js)
-  var MAX_FX_STATE = 4096;         // numbers a plugin's own state may hold (fx item .st)
+  var MAX_FX_STATE = 8192;         // numbers a plugin's own state may hold (fx item .st; P2 part 2: Room Tone 4104, Sampler 4099)
   var FXU_RE       = /^f[a-z0-9]{6,20}$/;
   var BRIDGE_FX    = "bridge";         // D8: the chain slot of an orOS Bridge plugin (fx item .br)
   var BR_PLUGIN_RE = /^(vst3|clap):[\x21-\x7e]{1,200}$/;
@@ -261,7 +261,9 @@
       if (hasF) o.f = f;
       // st: what the plugin saves beyond its sliders (@serialize: an instrument's own pattern)
       if (Array.isArray(x.st) && x.st.length && x.st.length <= MAX_FX_STATE && x.st.every(isNum)) {
-        o.st = x.st.map(function (v) { return round(clamp(v, -1e9, 1e9), 6); });
+        // 9 significant digits (P2 part 2): a learnt noise profile holds tiny
+        // values that 6 decimals would zero; float32 (REAPER) needs 9
+        o.st = x.st.map(function (v) { var r = +clamp(v, -1e9, 1e9).toPrecision(9); return r === 0 ? 0 : r; });
       }
       if (typeof x.sc === "string" && TRACK_RE.test(x.sc)) o.sc = x.sc;
       // STUDIO-DAW E3: pl = 1 runs beside the slot before it (same input, outputs

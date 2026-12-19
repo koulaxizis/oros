@@ -8078,8 +8078,25 @@
     return Promise.resolve(FX.loadCatalog()).catch(function () { return null; }).then(function () {
       return Promise.all(Object.keys(ids).filter(rppKnown).map(function (id) {
         return Promise.resolve(FX.meta(id)).catch(function () { return null; });
-      }).concat([rppParamsLoad()]));
+      }).concat([rppParamsLoad(), rppStateLoad()]));
     });
+  }
+  // P2 part 2 (orOS-20261208-parity-1, null-jsfx 4.4): NULL JSFX's state
+  // conversion (nullfx/runtime/null-state.js, NULLState) carries what an
+  // effect learnt between Studio and a CLAP in REAPER; without it (offline,
+  // an older bundle) Save to REAPER reports rt.learnt as before
+  var rppStateP = null;
+  function rppStateLoad() {
+    if (window.NULLState) return Promise.resolve(window.NULLState);
+    if (rppStateP) return rppStateP;
+    rppStateP = new Promise(function (res) {
+      var sc = document.createElement("script");
+      sc.src = "nullfx/runtime/null-state.js?v=" + VER;
+      sc.onload = function () { res(window.NULLState || null); };
+      sc.onerror = function () { rppStateP = null; res(null); };
+      document.head.appendChild(sc);
+    });
+    return rppStateP;
   }
   // FX-MAP (inbox nulljsfx-20261206-1): NULL JSFX's parameter map
   // (nullfx/fx/params.json, null-jsfx web/STATE_FORMATS.md): a CLAP or
@@ -8116,14 +8133,14 @@
       var out;
       try {
         out = R.toPackage(text, { base: base, name: title || name.replace(/\.rpp$/i, ""),
-                                  fxMeta: rppMeta });
+                                  fxMeta: rppMeta, nullState: window.NULLState || null });
       } catch (e) { busy(null); showToast(t("rpp.bad", { name: name })); return { err: "notrpp" }; }
       return addOros({ content: out.content, media: {}, meta: {} }, name, title).then(function (r) {
         if (r.err) return r;
         r.report = out.report.map(function (x) { return { k: x.k, n: x.n, x: x.x, what: R.REPORT_EN[x.k] || x.k }; });
         r.counts = out.counts;
         rppShowLanes(r.pid, out.shown);
-        var linked = path ? rppLinkNew(r, text, path, R, { base: base, name: title || name.replace(/\.rpp$/i, ""), fxMeta: rppMeta }) : false;
+        var linked = path ? rppLinkNew(r, text, path, R, { base: base, name: title || name.replace(/\.rpp$/i, ""), fxMeta: rppMeta, nullState: window.NULLState || null }) : false;
         r.linked = linked;
         showToast((linked ? t("rt.linked") + " " : "") + t("rpp.opened", { name: r.name, t: out.counts.tracks, c: out.counts.clips }) + (out.report.length ? " " + t("rpp.diff", { list: out.report.slice(0, 4).map(function (x) { return t("rpp.r." + x.k) + (x.n > 1 ? " (" + x.n + ")" : ""); }).join("; ") + (out.report.length > 4 ? "; …" : "") }) : ""));
         if (out.report.length) try { console.info("[orOS] studio: REAPER import\n" + rppReportText(out.report)); } catch (e) {}
@@ -8232,7 +8249,7 @@
       var p = C.find(data, "projects", pid);
       var cur = { project: p, tracks: C.ofProject(data, "tracks", pid), clips: C.ofProject(data, "clips", pid), sources: C.ofProject(data, "sources", pid) };
       return R.patch(text, cur, link, { base: link.path.replace(/\/[^\/]*$/, ""), name: p.name, SP: window.StudioPackage,
-                                        fxMeta: rppMeta,
+                                        fxMeta: rppMeta, nullState: window.NULLState || null,
                                         guid: function () { return rppGuid(); } });
     };
     // RT2 (D4): REAPER changed the file since Studio read it: Studio's
