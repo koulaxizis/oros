@@ -415,6 +415,7 @@
           var oldName = old.meta.name;
           p.meta.replaces = "";
           saveMeta(p);
+          if (H.packMoved) H.packMoved(old.meta.id, p.meta.id);   // T8: its terrain goes with it
           removePack(old, true);
           toast(t("updated", { n: oldName }));
         } else toast(t("done", { n: p.meta.name }));
@@ -456,6 +457,7 @@
     if (job && job.id === p.meta.id) { job.deleted = true; pauseJob(); job = null; }
     packs = packs.filter(function (x) { return x !== p; });
     delete progress[p.meta.id];
+    if (H.packRemoved) H.packRemoved(p.meta.id);                 // T8: and its terrain
     return rootDir().then(function (root) { return root.removeEntry(p.meta.id, { recursive: true }); })
       .catch(function () {})
       .then(function () { if (!quiet) toast(t("deleted")); afterChange(); });
@@ -1025,6 +1027,7 @@
       var acts = el("div", "osm-actions off-acts");
       var active = job && job.id === m.id;
       if (m.state === "ready") {
+        (H.packActs || []).forEach(function (fn) { var b = fn(m); if (b) acts.appendChild(b); });   // T8 terrain
         acts.appendChild(button(t("show"), "osm-mini", function () {
           map.fitBounds([[m.bbox[1], m.bbox[0]], [m.bbox[3], m.bbox[2]]]);
           if (H.setBase) H.setBase("offline");
