@@ -3,6 +3,12 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.45.00
+- **Claude sees which page each paragraph lands on.** When Claude reads a Layout document that was last laid out on this device, each paragraph says the page it starts on, and pictures set inside the text count on the page where they actually land.
+- **A document's name is enough.** When Claude names a document, the change goes to that document, never to the one open in Layout.
+- **Page pictures name their page.** Page pictures from Claude are named by position and printed page number, for example `page-013 (p15).png`; at most 60 are made at once, and the answer names the pages left for another round.
+- **Shorter reads.** Claude can read a document again without the long command guide.
+
 ## Version 10.44.00
 - **Subtitles and transcripts from speech, also through Claude and the Assistant.** Montage can now turn the speech of a project, or of a sound or video file, into text on the computer itself (Whisper tiny, base or small; Greek, English, German or automatic), for talks of up to 3 hours, ten minutes at a time. Claude (through orOS Gate, the new tool «transcribe») and the Assistant can add subtitles to a part of a project, first removing the old ones there, or write a file's transcript as .srt, .vtt and .json next to it in Claude's folders. Export now also makes .srt, .vtt and .json subtitles. A long job shows its progress with Cancel, and Undo takes the subtitles or files away.
 
