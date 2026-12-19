@@ -879,7 +879,7 @@ export const TOOLS = [
   },
   {
     name: "portal_push",
-    description: "The Author Portal production list (what each creator sees of their works in the shop's Revenue Splitter portal): the Kanban cards ticked for the portal (kanban_change_card portal), each at its step on a board with Author Portal step columns, with the creators from CRM. dry_run true shows, per shop, the works that would go (title, creator, step) and the ticked cards that stay out and why, and whether it is what this device sent last; without it the list goes to the shop now (it replaces the shop's list). Changes through orOS Gate send it on their own a few seconds later, so use this to check, or to send after a change made elsewhere. Needs orOS open on a device with the shop's contracts key (CRM › Settings › Author Portal); sending needs the owner's leave to change Kanban.",
+    description: "The Author Portal production list (what each creator sees of their works in the shop's Revenue Splitter portal): the Kanban cards ticked for the portal (kanban_change_card portal), each at its step on a board with Author Portal step columns, with the creators from CRM. dry_run true shows, per shop, the works that would go (title, creator, step) and the ticked cards that stay out and why, and whether it is what this device sent last; without it the list goes to the shop now (it replaces the shop's list). Changes through orOS Gate send it on their own a few seconds later, so use this to check, or to send after a change made elsewhere. Needs orOS open on a device with the shop's contracts key (Settings › Connected services › the shop › Contracts key); sending needs the owner's leave to change Kanban.",
     inputSchema: {
       type: "object",
       properties: {
@@ -1000,6 +1000,28 @@ export const TOOLS = [
     },
     annotations: { readOnlyHint: false, destructiveHint: false }
   },
+  // MT-ASR (inbox glarolykoi-20261214-montage-asr, Chris's card
+  // 2026-12-14 «Προχώρα, όλο το σχέδιο»): Montage's own Whisper on an
+  // audio or video file of Claude's folders, as edit_in_app's transcribe
+  // (aiCall below): screen, switch, notice, job and Undo are its own.
+  {
+    name: "transcribe",
+    description: "Writes what is said in an audio or video file of Claude's folders on the orOS disk (wav, mp3, m4a, aac, flac, ogg, opus, webm, mp4, mov, m4v or mkv, at most 3 hours; begin and end take a stretch of it) as text with times, on the owner's device with Montage's Whisper (the same as Montage's Make subtitles): \"<name>.srt\", \"<name>.vtt\" and \"<name>.transcript.json\" ({v, source, lang, model, from, to, cues: [{start, end, text}]}, seconds) are written into out. Times are per phrase (1-7 s), not per word; the text needs proofreading (names, quiet speech). Nothing is uploaded anywhere. Montage opens on the owner's screen with its progress and a Cancel button; it takes minutes, up to about the sound's length or more on a computer without a graphics card (model base is faster than small), and the first time it downloads the model once (base about 77 MB, small about 250 MB). Needs the owner's switches for Montage and Files (may change). The call waits a moment, then answers that it is working (job id): change_history lists the job under edit_jobs as running, done (with saved_files) or error (with the reason). For subtitles on a Montage project use edit_in_app's subtitles. With orOS closed it waits for an orOS on a screen. Undo removes the files.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        path: { type: "string", description: "The audio or video file on the orOS disk, as files_list or files_write gave it (an /internal/ path in Claude's folders)." },
+        model: { type: "string", "enum": ["tiny", "base", "small"], description: "small: the most exact (default where the device has a graphics card for it); base: faster (the default otherwise); tiny: the fastest, least exact." },
+        lang: { type: "string", "enum": ["el", "en", "de", "auto"], description: "The language spoken; default the device's speaking language; auto finds it." },
+        begin: { type: "number", minimum: 0, description: "Only from this second of the file (default the start)." },
+        end: { type: "number", minimum: 0, description: "Only up to this second (default the end)." },
+        out: { type: "string", description: "The folder of Claude's folders for the files, e.g. \"Claude/Γλαρόλυκοι/reel\" (made when missing); default the file's own folder." }
+      },
+      required: ["path"],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false }
+  },
   {
     name: "montage_import",
     description: "Opens a .orosmontage project file from Claude's folders on the orOS disk in Montage as a NEW video project (its clips, titles and media), the same as the owner's Import. First bring the file in with files_upload and files_write (or write it with files_write), best into Montage/Projects, the folder of Claude's folders made for Montage, then pass its path. With orOS closed the file and the call are checked against the copy before the call waits. Nothing that exists changes; the owner is notified and can undo it (undo_change, or Undo in Montage), like every edit_in_app change, and it needs the owner's write switch for Montage. It never publishes or exports anything; that stays the owner's own button. It runs where orOS is on screen (or on the owner's computer in the tray), and waits like edit_in_app when nobody is.",
@@ -1106,21 +1128,36 @@ export function importCall(p) {
 // G-S4: studio_stems / studio_to_midi → edit_in_app's stems / tomidi,
 // which Studio checks again (an audio file of Claude's folders, out one
 // of them). → the call to run, { err }, or null for any other tool.
-export const AI_TOOLS = { studio_stems: "stems", studio_to_midi: "tomidi" };
+// MT-ASR: transcribe → Montage's edit_in_app transcribe (an audio or video file).
+export const AI_TOOLS = { studio_stems: "stems", studio_to_midi: "tomidi", transcribe: "transcribe" };
+const AI_APP = { transcribe: "montage" };   // the others are Studio's
 const AUDIO_EXT = [".wav", ".mp3", ".flac", ".ogg", ".oga", ".opus", ".m4a", ".aac", ".aif", ".aiff", ".webm"];
+const MEDIA_EXT = [".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg", ".oga", ".opus", ".webm", ".mp4", ".mov", ".m4v", ".mkv"];   // = montage/commands.js MEDIA_RX
 export function aiCall(p) {
   const op = p && Object.prototype.hasOwnProperty.call(AI_TOOLS, p.name) ? AI_TOOLS[p.name] : "";
   if (!op) return null;
   const a = p.arguments && typeof p.arguments === "object" && !Array.isArray(p.arguments) ? p.arguments : {};
   const path = typeof a.path === "string" ? a.path.trim() : "", low = path.toLowerCase();
   const badPath = (x) => x.split("/").some((y) => y === "." || y === ".." || y.charAt(0) === ".") || /[\\\u0000-\u001f\u007f]/.test(x);
-  if (!path || path.length > 500 || path.indexOf("/internal/") !== 0 || !AUDIO_EXT.some((e) => low.endsWith(e)) || badPath(path) || IMG_NEVER_RE.test(path)) {
-    return { err: p.name + " needs path: an audio file's /internal/ path in Claude's folders on the orOS disk (" + AUDIO_EXT.join(" ") + "; files_list gives it). Nothing was started." };
+  const exts = op === "transcribe" ? MEDIA_EXT : AUDIO_EXT;
+  if (!path || path.length > 500 || path.indexOf("/internal/") !== 0 || !exts.some((e) => low.endsWith(e)) || badPath(path) || IMG_NEVER_RE.test(path)) {
+    return { err: p.name + " needs path: " + (op === "transcribe" ? "an audio or video file's" : "an audio file's") + " /internal/ path in Claude's folders on the orOS disk (" + exts.join(" ") + "; files_list gives it). Nothing was started." };
   }
   let out = a.out === undefined ? path.slice(0, path.lastIndexOf("/")) : a.out;
   if (typeof out !== "string" || !out.trim() || out.length > 1000 || /^local:/i.test(out.trim()) || badPath(out.trim()) || IMG_NEVER_RE.test(out.trim())) return { err: p.name + "'s out must be a folder of Claude's folders on the orOS disk. Nothing was started." };
   const step = { op: op, from: path, out: out.trim() };
-  if (op === "stems") {
+  if (op === "transcribe") {
+    if (a.model !== undefined && ["tiny", "base", "small"].indexOf(a.model) < 0) return { err: "transcribe's model must be tiny, base or small. Nothing was started." };
+    if (a.model) step.model = a.model;
+    if (a.lang !== undefined && ["el", "en", "de", "auto"].indexOf(a.lang) < 0) return { err: "transcribe's lang must be el, en, de or auto. Nothing was started." };
+    if (a.lang) step.lang = a.lang;
+    for (const k of ["begin", "end"]) {
+      if (a[k] === undefined) continue;
+      if (!(typeof a[k] === "number" && a[k] >= 0 && a[k] <= 57600)) return { err: "transcribe's " + k + " must be seconds, 0 to 57600. Nothing was started." };
+      step[k] = a[k];
+    }
+    if (step.begin !== undefined && step.end !== undefined && !(step.end - step.begin > 0.2)) return { err: "transcribe's end must come after begin. Nothing was started." };
+  } else if (op === "stems") {
     if (a.parts !== undefined && a.parts !== 4 && a.parts !== 2) return { err: "studio_stems' parts must be 4 or 2. Nothing was started." };
     if (a.parts === 2) step.pieces = 2;
   } else {
@@ -1133,7 +1170,7 @@ export function aiCall(p) {
     if (a.bpm !== undefined && !(typeof a.bpm === "number" && a.bpm >= 30 && a.bpm <= 300)) return { err: "studio_to_midi's bpm must be 30 to 300. Nothing was started." };
     if (a.bpm !== undefined) step.bpm = a.bpm;
   }
-  return { name: "edit_in_app", arguments: { app: "studio", designs: "new", steps: [step] } };
+  return { name: "edit_in_app", arguments: { app: AI_APP[p.name] || "studio", designs: "new", steps: [step] } };
 }
 export const META_TOOLS = ["gate_tools", "gate_call"];
 // GL-5: gate_tools' answer from the list as it is now
@@ -2076,7 +2113,7 @@ export function cleanDevTools(list) {
 // GL-NEW (Chris 2026-11-23): the newest tools, named in the instructions for a
 // conversation whose tool list is older (newest first, at most 8; a test keeps
 // every name a real tool)
-export const NEW_TOOLS = ["publish_link_kanban", "portal_push", "newsletter_groups", "budget_month", "invoices_received", "budget_rules", "stock_count", "stock_shop_sync"];   // KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi (12-07) left the list of 8; NL-GROUPS: invoices_payment before them
+export const NEW_TOOLS = ["transcribe", "publish_link_kanban", "portal_push", "newsletter_groups", "budget_month", "budget_rules", "stock_count", "stock_shop_sync"];   // MT-ASR: transcribe pushed invoices_received (9.x) out of the list of 8; KB-LINK2 / KB-PORTAL: studio_stems and studio_to_midi (12-07) before it; NL-GROUPS: invoices_payment before them
 export const INSTRUCTIONS = "orOS Gate reads the owner's orOS (a private, encrypted, local-first workspace) through their own open device, " +
   "and changes Budget, Kanban and the other apps where the owner allows it (the owner is notified of each change and can undo it or pause changes). " +
   "Find items with search_data or app_summary first: each item has a ref, which change_item and the other tools take. " +
@@ -2882,6 +2919,7 @@ export function queueFor(q, now, ver, th) {
 const TOOL_MV = { claude_folders_request: 84500, local_folders_request: 81100, mockup_render: 85600, invoices_payment: 95000, stock_count: 98400, stock_shop_sync: 98400, budget_rules: 102100, invoices_received: 102700, budget_month: 102700, newsletter_groups: 103600, publish_link_kanban: 103900, portal_push: 103900 };   // KB-LINK2 / KB-PORTAL: 10.39.00   // NL-GROUPS: 10.36.00   // GATE-PL10: 8.56.00; INV-PAY: 9.50.00; ST-GATE: 9.84.00
 export const APPEND_MV = 98100;                // GATE-APPEND: the orOS that knows files_write append/edit (9.81.00)
 export const STUDIO_AI_MV = 99900;             // G-S4: the orOS that knows Studio's stems/tomidi steps (9.99.00)
+export const MT_ASR_MV = 104400;               // MT-ASR: the orOS that knows Montage's subtitles / transcribe / srt export (10.44.00)
 export const KB_PREF_MV = 89200;               // KB-PREF: the orOS that maps Kanban p- refs (set at stamp)
 // KB-PREF: every p- ref in a Kanban call's arguments (board, column, after, card)
 export function kbRefsIn(v, out) {
@@ -2901,6 +2939,8 @@ export function minVer(name, args) {
     if (app === "photolab" && Array.isArray(args.steps) && args.steps.some((x) => x && PL_AI_OPS.indexOf(x.op) >= 0)) return 84600;
     // G-S4: an older orOS refuses these ops, so a queued job waits for one that knows them
     if (app === "studio" && Array.isArray(args.steps) && args.steps.some((x) => x && (x.op === "stems" || x.op === "tomidi"))) return STUDIO_AI_MV;
+    // MT-ASR: the same for Montage's speech to text and its subtitle files
+    if (app === "montage" && Array.isArray(args.steps) && args.steps.some((x) => x && (x.op === "subtitles" || x.op === "transcribe" || (x.op === "export" && ["srt", "vtt", "json"].indexOf(x.fmt) >= 0)))) return MT_ASR_MV;
   }
   // TS-GATE (8.55.00): a Timesheet project; an older orOS does not know the kind
   if (name === "create_items" && args && typeof args === "object" && String(args.app || "").toLowerCase() === "timesheet_project") return 85500;
@@ -4730,7 +4770,7 @@ export class GateBox {
       return jsonRes(200, rpcOk(id, toolText(n ? "Asked " + n + " open orOS to update now. The orOS desktop app on a computer downloads the newest orOS and switches to it within a few minutes (its launcher 0.9.5 or newer); every orOS reloads by itself when the new version is in. Nothing in the owner's data changes. Check with list_apps in about five minutes." : "No orOS is open right now, so none could be asked. An orOS updates itself when it next starts.", !n)));
     }
     // ST-IMP: studio_import / montage_import run as edit_in_app's create
-    const imp = importCall(p) || aiCall(p);   // G-S4: studio_stems / studio_to_midi too
+    const imp = importCall(p) || aiCall(p);   // G-S4: studio_stems / studio_to_midi too; MT-ASR transcribe
     if (imp && imp.err) return jsonRes(200, rpcOk(id, toolText(imp.err, true)));
     if (imp) p = imp;
     if (TOOL_NAMES.indexOf(p.name) < 0 && !(await this.devTools(false)).some((t) => t.name === p.name)) {

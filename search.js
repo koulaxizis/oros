@@ -189,6 +189,12 @@
       when: when,
       target: h.target === undefined ? null : h.target
     };
+    // GL-CAL-YEARLY: details read_item hands over as they are (a
+    // calendar event's repeat and reminders, a contact's dates); never
+    // shown in the menu. Plain JSON, small.
+    if (h.more && typeof h.more === "object" && !Array.isArray(h.more)) {
+      try { var mj = JSON.stringify(h.more); if (mj.length <= 4000) out.more = JSON.parse(mj); } catch (e) {}
+    }
     // The item's label names, for the Assistant's label filter (AS-LBL).
     if (Array.isArray(h.labels)) {
       out.labels = h.labels.filter(function (x) { return typeof x === "string" && x.trim(); })

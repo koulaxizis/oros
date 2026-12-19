@@ -1117,13 +1117,20 @@
     old: "released more than 30 days ago",
     max: "more than 500 works: the shop takes the first 500"
   };
+  // KB-CREATORS (shared inbox gl-20261215-portal-creators): which creator check failed
+  var PORTAL_MISS = {
+    nopartner: "no CRM partner found: link the partner to the card (its «Cards, notes and files»), or to the author of the Publishing title linked to the card (Publishing person or the partner's link to that name)",
+    noname: "the CRM partner has no Revenue Splitter name: change_item crm rs_beneficiary with the creator's exact name in the shop",
+    othershop: "the CRM partner's Revenue Splitter name is for another shop"
+  };
   // the shops at least one CRM partner is linked to (no shop = the first), as CRM's rsShops
   function portalShops(crm, shops) {
     var list = Array.isArray(shops) ? shops.filter(function (x) { return isObj(x) && typeof x.id === "string"; }) : [];
     var first = list[0] ? list[0].id : "", ids = {}, c = isObj(crm) ? crm : {}, tombs = isObj(c.tombs) ? c.tombs : {};
     var cust = {};
     (Array.isArray(c.cust) ? c.cust : []).forEach(function (x) { if (isObj(x) && typeof x.id === "string" && !tombs[x.id]) cust[x.id] = 1; });
-    (Array.isArray(c.rsl) ? c.rsl : []).forEach(function (r) { if (isObj(r) && Array.isArray(r.n) && r.n.length && cust[r.id]) ids[r.a || first] = 1; });
+    var all = list.map(function (a) { return a.id; });   // KB-CREATORS: a link to a shop no longer there counts for the first
+    (Array.isArray(c.rsl) ? c.rsl : []).forEach(function (r) { if (isObj(r) && Array.isArray(r.n) && r.n.length && cust[r.id]) ids[typeof r.a === "string" && r.a && all.indexOf(r.a) >= 0 ? r.a : first] = 1; });
     return list.filter(function (a) { return ids[a.id]; });
   }
   // [{ shop, x: plan }] for every shop the portal goes to
@@ -1132,10 +1139,18 @@
     var all = Array.isArray(e.shops) ? e.shops : [], first = all[0] && typeof all[0].id === "string" ? all[0].id : "";
     return portalShops(crm, all).map(function (shop) {
       return { shop: shop, x: P.plan({ kanban: e.kanban, crm: crm, publish: e.publish, board: cs.pb || "", map: cs.pm || null, chosen: Array.isArray(cs.pc) ? cs.pc : [],
-                                       shopId: shop.id, firstShopId: first, today: e.today }) };
+                                       shopId: shop.id, firstShopId: first, shopIds: all.map(function (a) { return a.id; }), today: e.today }) };
     });
   }
-  function portalWhy(w) { return { why: w, about: PORTAL_WHY[w] || w }; }
+  function portalWhy(w, l) {
+    var o = { why: w, about: PORTAL_WHY[w] || w };
+    if (isObj(l) && w === "noben" && PORTAL_MISS[l.miss]) {
+      o.check = l.miss;
+      o.about = PORTAL_MISS[l.miss];
+      if (Array.isArray(l.partners) && l.partners.length) o.partners = l.partners.slice(0, 10);
+    }
+    return o;
+  }
   // What the portal shows for one card: { shown, step, at: "i/n", creators } or { shown: false, why, about }
   function portalCard(P, env, cardId, ticked) {
     if (!P) return null;
@@ -1146,7 +1161,7 @@
     var x = plans[0].x, at = isObj(x.at) ? x.at[cardId] : null, left = null;
     (x.left || []).forEach(function (l) { if (!left && l && l.card === cardId) left = l; });
     if (!at && !left) return Object.assign({ shown: false }, portalWhy(ticked ? "nostep" : "off"));
-    var o = left ? Object.assign({ shown: false }, portalWhy(left.why)) : { shown: true };
+    var o = left ? Object.assign({ shown: false }, portalWhy(left.why, left)) : { shown: true };
     if (at) {
       o.step = at.step;
       o.at = at.i + "/" + at.n;
@@ -1171,7 +1186,7 @@
           if (w.release) o.release = w.release;
           return o;
         }),
-        left: (x.left || []).map(function (l) { return Object.assign({ title: l.t || "" }, portalWhy(l.why)); }),
+        left: (x.left || []).map(function (l) { return Object.assign({ title: l.t || "" }, portalWhy(l.why, l)); }),
         same_as_sent: !!(isObj(sent) && sent[pl.shop.id] === P.sentKey(body))
       });
     });
@@ -1213,7 +1228,7 @@
       return q.then(function () {
         return portalKey(L, pl.shop).then(function (k) {
           var o = rep[i];
-          if (!k) { o.status = "nokey"; o.about = "this device has no contracts key for the shop (CRM › Settings › Author Portal), so nothing goes from here"; return; }
+          if (!k) { o.status = "nokey"; o.about = "this device has no contracts key for the shop (Settings › Connected services › the shop › Contracts key), so nothing goes from here"; return; }
           if (dry) { o.status = o.same_as_sent ? "already sent" : "would send"; return; }
           return portalSend(P, L, pl.shop, pl.x).then(function (r) {
             o.status = "sent"; o.saved = r.saved;
@@ -4454,28 +4469,50 @@
   // queued, and it runs here once the pass has ended (staleLater), or on
   // the device that takes it first. An append on a copy days old was sent
   // up as local work, over the newer cloud version.
-  var PAGE_T0 = Date.now(), VAULT_WAIT_MS = 60000, STALE_LOOK_MS = 5000, STALE_GIVE_UP_MS = 30 * 60000;
-  function vaultState() {
+  // GATE-FRESH (2026-12-15): "fresh" means a pass that STARTED after the
+  // change came (lastOkStartAt), not one since the page started: on
+  // 2026-12-15 a Windows orOS just updated to the newest version (the box
+  // asks the newest device first) took a LIVE append for all nine inbox
+  // files before its first pass; its copies were two days old, the append
+  // made them local work and they went up over the newer cloud versions.
+  // Live appends and edits now wait for such a pass too (LIVE_WAIT_MS,
+  // inside the box's 25 s), and without one nothing is written.
+  var PAGE_T0 = Date.now(), VAULT_WAIT_MS = 60000, LIVE_WAIT_MS = 15000, STALE_LOOK_MS = 5000, STALE_GIVE_UP_MS = 30 * 60000;
+  function isAddEdit(n, a) {
+    var m = n === "files_write" && isObj(a) ? a.mode : "";
+    return m === "append" || m === "edit";
+  }
+  function vaultState(since) {
     var st = null;
     try { st = root.orosVault && typeof root.orosVault.status === "function" ? root.orosVault.status() : null; } catch (e) { st = null; }
-    if (!st || !st.usable || (st.lastOkAt || 0) > PAGE_T0) return "fresh";
+    if (!st || !st.usable) return "fresh";
+    since = since || PAGE_T0;
+    if (typeof st.lastOkStartAt === "number" ? st.lastOkStartAt >= since : (st.lastOkAt || 0) > since) return "fresh";
     return st;
   }
-  function vaultFresh(x) {
-    var m = isObj(x) && x.n === "files_write" && isObj(x.a) ? x.a.mode : "";
-    if (m !== "append" && m !== "edit") return Promise.resolve(true);
-    var until = Date.now() + VAULT_WAIT_MS;
+  // true once this device read the cloud after `since` (now by default),
+  // false after `ms` without one; asks for a pass whenever none runs.
+  function vaultSince(since, ms) {
+    var until = Date.now() + ms;
     return new Promise(function (done) {
       (function look() {
-        var st = vaultState();
+        var st = vaultState(since);
         if (st === "fresh") { done(true); return; }
         if (Date.now() >= until) { done(false); return; }
-        if (typeof root.orosVault.sync === "function" && !st.busy) { try { root.orosVault.sync(); } catch (e) {} }
-        setTimeout(look, 2000);
+        if (!st.busy) vaultKick();
+        setTimeout(look, 1000);
       })();
     });
   }
-  var staleIt = {}, staleT = null, staleUntil = 0;
+  function vaultKick() {
+    try { var p = root.orosVault && typeof root.orosVault.sync === "function" ? root.orosVault.sync("gate") : null; if (p && typeof p.catch === "function") p.catch(function () {}); } catch (e) {}
+  }
+  function vaultFresh(x) {
+    if (!isObj(x) || !isAddEdit(x.n, x.a)) return Promise.resolve(true);
+    return vaultSince(Date.now(), VAULT_WAIT_MS);
+  }
+  var STALE_TXT = "Nothing was written: this orOS has not finished reading orOS Drive yet (it was just opened or updated), so its copy of the file may be old and the text would go up over newer text from other devices. Try again in a minute.";
+  var staleIt = {}, staleT = null, staleUntil = 0, staleFrom = 0;
   // The claim goes back, the change stays queued, and it runs here after the pass.
   function staleKeep(sock, it, mine) {
     ranDrop(it.id); delete mine[it.id];
@@ -4486,15 +4523,19 @@
   function staleLater(it) {
     staleIt[it.id] = it;
     staleUntil = Date.now() + STALE_GIVE_UP_MS;
+    staleFrom = staleFrom || Date.now();
     if (staleT) return;
     (function look() {
       staleT = null;
       var ids = Object.keys(staleIt);
       if (!ids.length) return;
-      if (Date.now() > staleUntil) { staleIt = {}; return; }   // the box sends them again on the next socket
-      if (vaultState() !== "fresh" || !ws || ws.readyState !== 1) { staleT = setTimeout(look, STALE_LOOK_MS); return; }
+      if (Date.now() > staleUntil) { staleIt = {}; staleFrom = 0; return; }   // the box sends them again on the next socket
+      if (vaultState(staleFrom) !== "fresh" || !ws || ws.readyState !== 1) {
+        var vs = vaultState(staleFrom); if (vs !== "fresh" && !vs.busy) vaultKick();
+        staleT = setTimeout(look, STALE_LOOK_MS); return;
+      }
       var items = ids.map(function (id) { return staleIt[id]; });
-      staleIt = {};
+      staleIt = {}; staleFrom = 0;
       applyQueue(ws, JSON.stringify({ cq: items }));
     })();
   }
@@ -7330,7 +7371,11 @@
     askLast = "";
     var meta = q.n === "__tools" || q.n === "__flink" || q.n === "__fpre";
     if (!meta) liveBusy[q.q] = 1;
-    run(q.n, q.a).then(function (res) {
+    // GATE-FRESH: a live append/edit runs on the file as the cloud has it
+    var fresh = isAddEdit(q.n, q.a) ? vaultSince(Date.now(), LIVE_WAIT_MS) : Promise.resolve(true);
+    fresh.then(function (ok) {
+      return ok ? run(q.n, q.a) : { ok: false, c: STALE_TXT };
+    }).then(function (res) {
       delete liveBusy[q.q];
       if (res && res.ok && !meta) { ranAdd(q.q); ranSet(q.q, whoTag(qOutcome(res)), 300); }
       // GX-4: what Claude just wrote or exported is in the files copy within

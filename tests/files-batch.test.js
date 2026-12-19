@@ -67,3 +67,36 @@ test("wired: Rename with several items, row menu, one Undo, DE strings", () => {
   assert.ok(keys.length >= 30);
   for (const k of new Set(keys.concat(["ops.rename"]))) assert.ok(de.includes('"' + k + '"'), k);
 });
+
+// DATE-1 (Soffitta tool 7, orOS P6, Chris 2026-12-19): the date mode.
+test("date mode: before the name or instead of it, -2 for the same second", () => {
+  const t = Date.UTC(2026, 11, 19, 13, 45, 1);   // wall clock: 13:45:01
+  assert.equal(C.dateStamp(t), "2026-12-19_134501");
+  assert.equal(C.dateStamp(t, "date"), "2026-12-19");
+  assert.equal(C.dateStamp(0), "");
+  assert.equal(C.dateStamp(NaN), "");
+  const items = [{ dir: "/p", name: "IMG_1.JPG" }, { dir: "/p", name: "IMG_2.JPG" }, { dir: "/q", name: "c.jpg" }, { dir: "/p", name: "Sub" }];
+  const dates = [t, t, t, 0];
+  const seq = C.dateSeq(items, dates, "datetime");
+  assert.deepEqual(seq, [1, 2, 1, 0], "counted per folder");
+  const only = { mode: "date", dates, dateSeq: seq, dateWhere: "only", dateFmt: "datetime", keepExt: true };
+  assert.equal(C.batchName("IMG_1.JPG", false, only, 0), "2026-12-19_134501.JPG");
+  assert.equal(C.batchName("IMG_2.JPG", false, only, 1), "2026-12-19_134501-2.JPG");
+  assert.equal(C.batchName("c.jpg", false, only, 2), "2026-12-19_134501.jpg");
+  assert.equal(C.batchName("Sub", true, only, 3), "Sub", "no date: the name stays");
+  const start = { mode: "date", dates, dateWhere: "start", dateFmt: "date", keepExt: true };
+  assert.equal(C.batchName("Holiday.jpg", false, start, 0), "2026-12-19 Holiday.jpg");
+  assert.equal(C.batchName("x.jpg", false, { mode: "date", dateWhere: "only" }, 0), "x.jpg", "dates not read yet");
+  // a whole batch with the same day and "only": every name differs
+  const day = C.dateSeq(items.slice(0, 2), [t, t + 1000], "date");
+  assert.deepEqual(day, [1, 2]);
+});
+
+test("date mode is wired: photos-core pickDate, 128 KB head, waits while reading", () => {
+  assert.match(SRC, /\["date", "batch\.date"\]/);
+  const load = SRC.slice(SRC.indexOf("function batchLoadDates()"), SRC.indexOf("function batchOpen()"));
+  assert.match(load, /PH\.pickDate\(\{ exif: exif, name: it\.name, mtime: it\.mtime, tz: tz \}\)/);
+  assert.match(load, /blob\.slice\(0, 128 \* 1024\)/);
+  assert.match(load, /if \(it\.isDir\) return Promise\.resolve\(0\)/);
+  assert.match(SRC, /ok: bad === 0 && !reading/, "Rename waits until every date is read");
+});

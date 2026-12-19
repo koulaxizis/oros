@@ -614,8 +614,11 @@
   // The new name of item i of a batch. o.mode: "replace" (o.find →
   // o.repl, o.matchCase), "add" (o.text at o.where "start"|"end"),
   // "number" (o.tpl with {n} and {name}, o.start, o.pad digits) or
-  // "case" (o.caseKind "lower"|"upper"|"title"). o.keepExt leaves a
-  // file's extension as it is.
+  // "case" (o.caseKind "lower"|"upper"|"title") or "date" (DATE-1:
+  // o.dates[i] = the item's wall-clock ms, o.dateFmt "date"|"datetime",
+  // o.dateWhere "start" (date + " " + old name) or "only" (the date,
+  // with o.dateSeq[i] > 1 as "-2", "-3"…); no date = the name stays).
+  // o.keepExt leaves a file's extension as it is.
   function batchName(name, isDir, o, i) {
     name = String(name);
     o = o || {};
@@ -646,8 +649,36 @@
       else if (o.caseKind === "title") {
         out = stem.toLowerCase().replace(/(^|[\s_\-.(\[])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); });
       } else out = stem.toLowerCase();
+    } else if (o.mode === "date") {
+      var ds = o.dates ? dateStamp(o.dates[i], o.dateFmt) : "";
+      if (!ds) return name;
+      if (o.dateWhere === "only") out = ds + (o.dateSeq && o.dateSeq[i] > 1 ? "-" + o.dateSeq[i] : "");
+      else out = ds + " " + stem;
     } else return name;
     return (out + ext).trim();
+  }
+  // Wall-clock ms (the UTC fields hold the camera's time, as in
+  // photos-core.js) → "2026-12-19" ("date") or "2026-12-19_134501"
+  // ("datetime"); "" for no date.
+  function dateStamp(t, fmt) {
+    if (typeof t !== "number" || !isFinite(t) || t <= 0) return "";
+    var d = new Date(t);
+    var p2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    var s = d.getUTCFullYear() + "-" + p2(d.getUTCMonth() + 1) + "-" + p2(d.getUTCDate());
+    if (fmt !== "date") s += "_" + p2(d.getUTCHours()) + p2(d.getUTCMinutes()) + p2(d.getUTCSeconds());
+    return s;
+  }
+  // For "only": the place of each item among those of its folder with
+  // the same date stamp (1, 2, 3… in list order; 0 = no date).
+  function dateSeq(items, dates, fmt) {
+    var seen = {};
+    return items.map(function (it, i) {
+      var ds = dateStamp(dates[i], fmt);
+      if (!ds) return 0;
+      var k = it.dir + "\n" + ds;
+      seen[k] = (seen[k] || 0) + 1;
+      return seen[k];
+    });
   }
   // Status of each new name: "same" (unchanged), "bad" (empty, "." or
   // "..", or a character badRe forbids, or reserved(dir, name)), "dup"
@@ -817,7 +848,7 @@
     crumbs: crumbs,
     UNDO_MAX: UNDO_MAX, undoNew: undoNew, undoPush: undoPush, undoTake: undoTake, redoTake: redoTake,
     undoPutBack: undoPutBack, undoPairs: undoPairs,
-    batchName: batchName, batchCheck: batchCheck, batchSteps: batchSteps,
+    batchName: batchName, batchCheck: batchCheck, batchSteps: batchSteps, dateStamp: dateStamp, dateSeq: dateSeq,
     kindOf: kindOf, globMatch: globMatch, filterEntries: filterEntries,
     VIEWS_MAX: VIEWS_MAX, viewFor: viewFor, viewSet: viewSet, viewMove: viewMove,
     isHiddenName: isHiddenName
