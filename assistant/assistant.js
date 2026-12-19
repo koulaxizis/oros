@@ -706,7 +706,9 @@
       "entry.hint.place": "Opens {app} at this place; save it there if it is the right one.",
       "f.org": "Organisation", "f.phone": "Phone", "f.email": "E-mail", "f.address": "Address", "f.birthday": "Birthday",
       "f.company": "Company", "f.vat": "VAT no.", "f.board": "Board", "f.column": "Column",
-      "f.perWeek": "Times a week", "f.days": "Days", "f.target": "Target", "f.unit": "Unit", "f.reminder": "Reminder",
+      "f.perWeek": "Times a week", "f.days": "Days", "f.target": "Target", "f.unit": "Unit", "f.reminder": "Reminder", "f.reminders": "Reminders", "f.repeat": "Repeats",
+      "v.rep.daily": "Every day", "v.rep.weekly": "Every week", "v.rep.monthly": "Every month", "v.rep.yearly": "Every year", "v.rep.custom": "Custom repeat",
+      "v.rep.step": "every {n}", "v.rep.until": "until {d}", "v.rep.count": "{n} times", "v.rem.min": "{n} min", "v.rem.h": "{n} h", "v.rem.d": "{n} days", "v.rem.before": "{l} before",
       "f.activity": "Activity", "f.minutes": "Minutes", "f.distance": "Distance (km)", "f.vehicle": "Vehicle",
       "f.km": "Odometer (km)", "f.cost": "Cost", "f.shop": "Shop", "f.species": "Species", "f.room": "Room",
       "f.waterDays": "Water every (days)", "f.record": "Record", "f.pet": "Pet", "f.nextDue": "Next due", "f.vet": "Vet",
@@ -1576,7 +1578,9 @@
       "entry.hint.place": "Ανοίγει: {app} σε αυτό το μέρος· αποθήκευσέ το εκεί αν είναι το σωστό.",
       "f.org": "Οργανισμός", "f.phone": "Τηλέφωνο", "f.email": "E-mail", "f.address": "Διεύθυνση", "f.birthday": "Γενέθλια",
       "f.company": "Εταιρεία", "f.vat": "ΑΦΜ", "f.board": "Πίνακας", "f.column": "Στήλη",
-      "f.perWeek": "Φορές την εβδομάδα", "f.days": "Ημέρες", "f.target": "Στόχος", "f.unit": "Μονάδα", "f.reminder": "Υπενθύμιση",
+      "f.perWeek": "Φορές την εβδομάδα", "f.days": "Ημέρες", "f.target": "Στόχος", "f.unit": "Μονάδα", "f.reminder": "Υπενθύμιση", "f.reminders": "Υπενθυμίσεις", "f.repeat": "Επανάληψη",
+      "v.rep.daily": "Κάθε μέρα", "v.rep.weekly": "Κάθε εβδομάδα", "v.rep.monthly": "Κάθε μήνα", "v.rep.yearly": "Κάθε χρόνο", "v.rep.custom": "Προσαρμοσμένη επανάληψη",
+      "v.rep.step": "ανά {n}", "v.rep.until": "έως {d}", "v.rep.count": "{n} φορές", "v.rem.min": "{n} λεπτά", "v.rem.h": "{n} ώρες", "v.rem.d": "{n} ημέρες", "v.rem.before": "{l} πριν",
       "f.activity": "Δραστηριότητα", "f.minutes": "Λεπτά", "f.distance": "Απόσταση (km)", "f.vehicle": "Όχημα",
       "f.km": "Χιλιόμετρα", "f.cost": "Κόστος", "f.shop": "Συνεργείο", "f.species": "Είδος φυτού", "f.room": "Δωμάτιο",
       "f.waterDays": "Πότισμα κάθε (μέρες)", "f.record": "Εγγραφή", "f.pet": "Κατοικίδιο", "f.nextDue": "Επόμενη φορά", "f.vet": "Κτηνίατρος",
@@ -5673,6 +5677,9 @@
         if (!ok) return { content: JSON.stringify({ ref: ref, note: "The user chose not to share the full text." }), ui: { k: "readNo", title: r.title } };
         var out = { ref: ref, app: app.name, title: hit.title, text: text };
         if (hit.when) out.date = C.ymd(hit.when);
+        // GL-CAL-YEARLY: the provider's details (a calendar event's repeat
+        // and reminders in minutes before, a contact's dates)
+        if (hit.more && typeof hit.more === "object" && !Array.isArray(hit.more)) out.details = hit.more;
         if (cut) out.note = "The text was cut at " + READ_MAX + " characters.";
         return { content: JSON.stringify(out), ui: { k: "read", title: r.title } };
       });
@@ -7737,6 +7744,8 @@
     if (f === "status" && STRINGS.en["st." + v] !== undefined) return t("st." + v);
     if (f === "status" && /^inv:/.test(v) && STRINGS.en["inv." + v.slice(4)] !== undefined) return t("inv." + v.slice(4));
     if (v === "" || v === undefined) return t("v.empty");
+    if (f === "repeat") return repText(v);          // GL-CAL-YEARLY
+    if (f === "reminders") return remText(v);
     if (f === "category" && /^cat:/.test(v)) return t(v.replace(/^cat:/, "cat."));
     if (f === "stage" && /^stg:/.test(v) && STRINGS.en["cr.v." + v.replace(":", ".")] !== undefined) return t("cr.v." + v.replace(":", "."));
     if (f === "roles") return String(v).split(",").map(function (r) { return STRINGS.en["cr.v.role." + r] !== undefined ? t("cr.v.role." + r) : r; }).join(", ");
@@ -11477,7 +11486,28 @@
 
   // A card field's value as the user reads it: ready ids → words.
   var VAL_KEYS = { kind: 1, record: 1, media: 1 };
+  // GL-CAL-YEARLY: a calendar event's repeat ("yearly", "weekly/2 until
+  // 2027-01-01", "yearly ×6": additems.js / edits.js repCode) and its
+  // reminders ("20160,1440", minutes before) in words.
+  function repText(v) {
+    var m = /^(daily|weekly|monthly|yearly)(?:\/(\d+))?(?: ×(\d+)| until (\d{4}-\d{2}-\d{2}))?$/.exec(String(v || ""));
+    if (!m) return String(v || "") === "custom" ? t("v.rep.custom") : String(v || "");
+    var out = t("v.rep." + m[1]);
+    if (m[2]) out += " · " + t("v.rep.step", { n: m[2] });
+    if (m[3]) out += " · " + t("v.rep.count", { n: m[3] });
+    if (m[4]) out += " · " + t("v.rep.until", { d: m[4] });
+    return out;
+  }
+  function remText(v) {
+    var mins = String(v || "").split(",").map(Number).filter(function (n) { return n > 0; });
+    if (!mins.length) return String(v || "");
+    return t("v.rem.before", { l: mins.map(function (n) {
+      return n % 1440 === 0 ? t("v.rem.d", { n: n / 1440 }) : n % 60 === 0 ? t("v.rem.h", { n: n / 60 }) : t("v.rem.min", { n: n });
+    }).join(", ") });
+  }
   function fieldValue(k, v) {
+    if (k === "repeat") return repText(v);
+    if (k === "reminders") return remText(v);
     if (k === "category") return t("cat." + v);
     if (k === "days") return String(v).split(",").map(function (d) { return t("wd." + d); }).join(", ");
     if (k === "status" && STRINGS.en["st." + v] !== undefined) return t("st." + v);

@@ -1499,6 +1499,23 @@
   }
 
   // ---------- Full sync (pull → apply → push-if-queued) ----------
+  // P5: a sync still running after LONG_SYNC keeps the computer awake
+  // until it ends (Quick settings › Keep awake › While a long job runs).
+  var LONG_SYNC = 30000;
+  function longSync() {
+    var stop = null;
+    var t = setTimeout(function () {
+      try {
+        var Q = typeof window !== "undefined" && window.orosQS;
+        if (Q && typeof Q.job === "function") stop = Q.job("files-sync");
+      } catch (e) {}
+    }, LONG_SYNC);
+    if (t && typeof t.unref === "function") t.unref();
+    return function () {
+      clearTimeout(t);
+      if (stop) { var s = stop; stop = null; try { s(); } catch (e) {} }
+    };
+  }
   function sync(reason) {
     if (syncInFlight) return Promise.reject(new Error("vault busy"));
     if (!usable())    return Promise.resolve({ ok: true, skipped: true });
@@ -1506,6 +1523,9 @@
     emit("start", reason);
     var release;
     idle = new Promise(function (r) { release = r; });
+    var awakeEnd = longSync();
+    var idleRelease = release;
+    release = function () { awakeEnd(); idleRelease(); };
 
     var stats = { downloaded: 0, uploaded: 0, deleted: 0, kept: 0, failed: 0, conflicts: 0 };
     var tries = 0;
