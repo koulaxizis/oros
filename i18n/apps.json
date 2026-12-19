@@ -360,6 +360,7 @@
     "files/photo-caption.js",
     "files/photo-search.js",
     "files/photos.js",
+    "files/space.js",
     "files/tags.js"
    ]
   },

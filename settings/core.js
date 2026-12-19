@@ -198,6 +198,7 @@
     ["screentime-week", "screentime", "st.week", null, "st.on"],
     ["screentime-limits", "screentime", "st.limits", null, "st.on"],
     ["screentime-bed", "screentime", "st.bed", null, "st.on"],
+    ["screentime-breaks", "screentime", "st.brk"],
     ["screentime-clear", "screentime", "st.clear", null, "st.on"]
   ];
   // STRUCT-6: rows of a folded section live on the section that took it
@@ -2003,6 +2004,7 @@
       "st.clear": "Clear history",
       "st.limits": "Daily limits",
       "st.bed": "Bedtime",
+      "st.brk": "Breaks",
       "st.wait": "Screen time starts a few seconds after orOS. Open this section again in a moment.",
       "st.loading": "Loading screen time…",
       "st.link": "Screen time: time in each app",
@@ -2010,7 +2012,8 @@
       "w.screentime-week": "screen time week days chart history",
       "w.screentime-clear": "screen time clear delete history erase",
       "w.screentime-limits": "screen time limit daily limit break reminder time limit",
-      "w.screentime-bed": "bedtime sleep night grey greyscale gray wind down not tonight"
+      "w.screentime-bed": "bedtime sleep night grey greyscale gray wind down not tonight",
+      "w.screentime-breaks": "break reminder breaks eyes 20-20-20 eye strain rest stand up stretch move sitting posture"
     },
     el: {
       "app": "Ρυθμίσεις", "back": "Πίσω", "sections": "Ενότητες ρυθμίσεων",
@@ -3798,6 +3801,7 @@
       "st.clear": "Σβήσε το ιστορικό",
       "st.limits": "Όρια ανά ημέρα",
       "st.bed": "Ώρα για ύπνο",
+      "st.brk": "Διαλείμματα",
       "st.wait": "Ο χρόνος οθόνης ξεκινά λίγα δευτερόλεπτα μετά το orOS. Άνοιξε ξανά την ενότητα σε λίγο.",
       "st.loading": "Φορτώνω τον χρόνο οθόνης…",
       "st.link": "Χρόνος οθόνης: χρόνος σε κάθε εφαρμογή",
@@ -3805,7 +3809,8 @@
       "w.screentime-week": "χρόνος οθόνης εβδομάδα ημέρες γράφημα ιστορικό",
       "w.screentime-clear": "χρόνος οθόνης σβήσιμο διαγραφή ιστορικό",
       "w.screentime-limits": "χρόνος οθόνης όριο ημερήσιο όριο διάλειμμα υπενθύμιση",
-      "w.screentime-bed": "ύπνος ώρα για ύπνο νύχτα γκρι ασπρόμαυρο όχι απόψε"
+      "w.screentime-bed": "ύπνος ώρα για ύπνο νύχτα γκρι ασπρόμαυρο όχι απόψε",
+      "w.screentime-breaks": "υπενθύμιση διαλείμματος διάλειμμα διαλείμματα μάτια 20-20-20 κούραση ματιών ξεκούραση σήκωμα όρθιος τέντωμα κίνηση καθιστικό break reminder"
     }
   };
 

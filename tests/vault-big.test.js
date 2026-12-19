@@ -141,7 +141,7 @@ test("a big manifest: a burst of saves goes up as one, a minute after the last w
   await B.write("/internal/three.txt", "3");
   assert.ok((await B.ctx.orosVault.sync("debounce")).skipped);
   assert.equal(manifestUploads(db, "B"), ups);
-  assert.ok(B.timers.some((t) => t.ms > 1000 && t.ms <= B.vault.bigPushGapMs + 1000), "a later sync is armed");
+  assert.ok(B.timers.some((t) => t.ms > B.vault.bigPushGapMs / 2 && t.ms <= B.vault.bigPushGapMs + 1000), "a later sync is armed");
 
   shiftClock(B, B.vault.bigPushGapMs + 1000);
   assert.ok(!(await B.ctx.orosVault.sync("debounce")).skipped);

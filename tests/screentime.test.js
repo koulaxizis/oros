@@ -412,7 +412,7 @@ test("privacy: device-local only, never in sync, backups, Assistant, Gate, Today
   });
   // In the shell only the attach, note() and the Settings bridge use it.
   const uses = SHELL.match(/orosScreenTime/g) || [];
-  assert.ok(uses.length >= 4 && uses.length <= 30, "shell uses: " + uses.length);
+  assert.ok(uses.length >= 4 && uses.length <= 32, "shell uses: " + uses.length);   // +2: the BRK-1 Breaks bridge
   assert.doesNotMatch(SHELL, /oros-screentime/);
   assert.equal(C.scopeOf("screentime"), "device");
 });

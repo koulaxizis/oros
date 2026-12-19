@@ -54,6 +54,7 @@
       "c.up":          "Go to parent folder",
       "c.refresh":     "Refresh",
       "c.dupes":       "Find duplicates here",
+      "c.space":       "What takes space here",
       "c.newFolder":   "New folder",
       "c.newFolderName": "New folder",
       "c.trash":       "Trash of this computer",
@@ -169,6 +170,7 @@
       "c.up":          "Στον γονικό φάκελο",
       "c.refresh":     "Ανανέωση",
       "c.dupes":       "Εύρεση διπλότυπων εδώ",
+      "c.space":       "Τι πιάνει χώρο εδώ",
       "c.newFolder":   "Νέος φάκελος",
       "c.newFolderName": "Νέος φάκελος",
       "c.trash":       "Κάδος αυτού του υπολογιστή",
@@ -448,6 +450,10 @@
     // the home folder (all disks at once would be too much).
     if (ctx && ctx.findDupes) bar.appendChild(btn("tool", '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h11"/></svg>', t("c.dupes"), function () {
       ctx.findDupes(cwd === PREFIX || trashMode ? PREFIX + "/home" : cwd, "computer");
+    }));
+    // Files › Space over this folder (SPACE-1), the home folder at the top.
+    if (ctx && ctx.findSpace) bar.appendChild(btn("tool", '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>', t("c.space"), function () {
+      ctx.findSpace(cwd === PREFIX || trashMode ? PREFIX + "/home" : cwd, "computer");
     }));
     var host = $("bar");
     if (host) host.appendChild(bar);
