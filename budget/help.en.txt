@@ -61,6 +61,9 @@ Crypto on Coinbase or Binance: `Quantities from Coinbase or Binance` reads the e
 
 A home, a car or anything of value with no market price: pick `Home, car or other valuable`, type its `Value` and the day of that value (from a valuation, ads for similar ones, or what you paid) and, if you like, its `Change a year` (about −15 for a car, +2 to +5 for a home). Budget moves the value on from that day by itself and counts it in your net worth today; update it whenever you know better.
 
+## Year plan
+At the top of the `Plan` tab, `Year plan` holds what you expect to earn and spend in each month of the year, per area: a slow summer, a busy December. The arrows change the year. Pick an area under `Area` and tap a month to type its `Income` and `Expenses`; `Also for the rest of` the year fills the months after it too, and an empty field removes that plan. `All areas` adds the areas up. Each month shows its plan beside what really came in and went out (`Actual`), and the result; the tiles on top do the same for the whole year. Entries count in the area they belong to; without areas, everything is one plan. Claude can read and fill the same plan through orOS Gate (`budget_plan`), also per category; a month's plan is then its total, or the sum of its categories when no total is set. You are notified and can undo it.
+
 ## Envelopes
 Envelope budgeting (zero-based, as in YNAB) is optional. Open the `Plan` tab and press `Start envelope budgeting`. From then on:
 - `To be assigned` is the money that has no job yet: what your accounts held when you started, plus the income since, minus what you have assigned. Give it out until it reads 0.
@@ -114,7 +117,7 @@ An income category can count as passive income: press `Passive` beside it in `Ca
 `Currency` sets the main currency, the one every total is in (see Currencies). Changing it doesn't convert the amounts already there.
 
 ## Sync and backup
-Entries, accounts, transfers, categories, limits, envelopes, savings goals, recurring entries and their reminders, rules, bank profiles and the currency sync through [orOS sync](help:t/sync). The open tab, your CSV choice and the reminder hour stay on this device. Receipt files travel with Vault Drive.
+Entries, accounts, transfers, categories, limits, the year plan, envelopes, savings goals, recurring entries and their reminders, rules, bank profiles and the currency sync through [orOS sync](help:t/sync). The open tab, your CSV choice and the reminder hour stay on this device. Receipt files travel with Vault Drive.
 
 From the `More` menu:
 - `Export`: pick a period (`This month`, `This year`, `Last year` or `Everything`) and save as `CSV`, `Excel` or `PDF report`. For CSV, choose Greek Excel or other apps, such as the orOS [Spreadsheet](app:spreadsheet). `Open in Spreadsheet` opens the entries and a summary straight in [Spreadsheet](app:spreadsheet).
