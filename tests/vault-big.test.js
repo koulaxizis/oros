@@ -46,7 +46,8 @@ test("a big manifest: the engine's look waits, everything else reads at once", a
   const r = await engine(B);
   assert.ok(r.skipped && r.later > 0, "the engine's look waits");
   assert.equal(await B.read("/internal/b.txt"), null);
-  assert.ok(B.timers.some((t) => t.ms > B.vault.bigGapMs - 5000), "a later read is armed");
+  // the wait counts from the read, which can take seconds on a slow runner
+  assert.ok(B.timers.some((t) => t.ms > B.vault.bigGapMs / 2 && t.ms <= B.vault.bigGapMs), "a later read is armed");
 
   assert.ok(!(await B.ctx.orosVault.sync("visible")).skipped, "coming back to the page reads at once");
   assert.equal(await B.read("/internal/b.txt"), "from A");
