@@ -226,7 +226,7 @@
       foldBtn.appendChild(foldList);
     }
     section("now", r.now, foldBtn);
-    ["soon", "deadline", "fyi"].forEach(function (lv) {
+    if (!ctx.focus) ["soon", "deadline", "fyi"].forEach(function (lv) {
       section(lv, r.rest.filter(function (s) { return s.level === lv; }));
     });
     if (r.hidden || r.off) {

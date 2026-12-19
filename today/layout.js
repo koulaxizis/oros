@@ -350,6 +350,157 @@
     return s[(s.indexOf(size) + 1) % s.length];
   }
 
+  // ---------- Saved layouts and modes (Πίνακας W2b) ----------
+  // Device-local like the layout ("oros-today-sets"):
+  //   { v: 1, saved: [{ id: "s<n>", name, l }],          ≤ SAVED_MAX
+  //     mode: "" | MODES[i],                             the mode now on
+  //     screens: { base | <mode>: layout },              each mode keeps its own screen
+  //     theme: { <mode>: "light" | "dark" },             orOS theme when the mode starts
+  //     auto: [{ mode, days: [0-6], from: "HH:MM", to: "HH:MM" }],  ≤ AUTO_MAX
+  //     tap: { mode, day: "YYYY-MM-DD" },                a tap holds for that day
+  //     chips: true }                                    mode buttons on the screen
+  var MODES = ["work", "home", "travel", "focus"];
+  var SAVED_MAX = 12, AUTO_MAX = 12, IMPORT_MAX = 262144;
+  var HM = /^([01][0-9]|2[0-3]):[0-5][0-9]$/, DAY = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+  function isMode(m) { return MODES.indexOf(m) >= 0; }
+  function normSets(raw) {
+    raw = isObj(raw) ? raw : {};
+    var out = { v: 1, saved: [], mode: isMode(raw.mode) ? raw.mode : "", screens: {}, theme: {}, auto: [] };
+    var seen = {};
+    (Array.isArray(raw.saved) ? raw.saved : []).forEach(function (x) {
+      if (!isObj(x) || typeof x.id !== "string" || !/^s[0-9]{1,4}$/.test(x.id) || seen[x.id] || out.saved.length >= SAVED_MAX) return;
+      var nm = cleanName(x.name);
+      if (!nm || !isObj(x.l)) return;
+      seen[x.id] = 1;
+      out.saved.push({ id: x.id, name: nm, l: norm(x.l) });
+    });
+    var sc = isObj(raw.screens) ? raw.screens : {};
+    ["base"].concat(MODES).forEach(function (k) { if (isObj(sc[k])) out.screens[k] = norm(sc[k]); });
+    var th = isObj(raw.theme) ? raw.theme : {};
+    MODES.forEach(function (m) { if (th[m] === "light" || th[m] === "dark") out.theme[m] = th[m]; });
+    (Array.isArray(raw.auto) ? raw.auto : []).forEach(function (r) {
+      if (!isObj(r) || !isMode(r.mode) || !HM.test(r.from) || !HM.test(r.to) || r.from === r.to || out.auto.length >= AUTO_MAX) return;
+      var days = (Array.isArray(r.days) ? r.days : []).filter(function (d, i, a) { return d === (d | 0) && d >= 0 && d <= 6 && a.indexOf(d) === i; }).sort();
+      if (!days.length) return;
+      out.auto.push({ mode: r.mode, days: days, from: r.from, to: r.to });
+    });
+    if (isObj(raw.tap) && (isMode(raw.tap.mode) || raw.tap.mode === "") && DAY.test(raw.tap.day)) out.tap = { mode: raw.tap.mode, day: raw.tap.day };
+    if (raw.chips === true) out.chips = true;
+    return out;
+  }
+  function nextId(list, p) {
+    var taken = {}, k = 1;
+    list.forEach(function (x) { taken[x.id] = 1; });
+    while (taken[p + k]) k++;
+    return p + k;
+  }
+  // Save a layout under a name; the same name (any case) is replaced.
+  function saveAs(sets, name, l) {
+    var n = normSets(sets), nm = cleanName(name);
+    if (!nm) return n;
+    var low = nm.toLowerCase(), hit = null;
+    n.saved.forEach(function (x) { if (x.name.toLowerCase() === low) hit = x; });
+    if (hit) { hit.name = nm; hit.l = norm(l); return n; }
+    if (n.saved.length >= SAVED_MAX) return n;
+    n.saved.push({ id: nextId(n.saved, "s"), name: nm, l: norm(l) });
+    return n;
+  }
+  function dropSaved(sets, id) {
+    var n = normSets(sets);
+    n.saved = n.saved.filter(function (x) { return x.id !== id; });
+    return n;
+  }
+  function savedLayout(sets, id) {
+    var x = normSets(sets).saved.filter(function (y) { return y.id === id; })[0];
+    return x ? x.l : null;
+  }
+  // A file to keep or move to another device (never code: data only).
+  function exportSets(sets, current) {
+    var n = normSets(sets);
+    return { format: "oros-dashboard-layouts", v: 1, current: norm(current), saved: n.saved.map(function (x) { return { name: x.name, l: x.l }; }) };
+  }
+  // A file read back → { saved: [{ name, l }] } or { err }. Names that
+  // are there already are replaced by saveAs; nothing else changes.
+  function parseImport(text) {
+    if (typeof text !== "string" || text.length > IMPORT_MAX) return { err: "size" };
+    var j;
+    try { j = JSON.parse(text.replace(/^\uFEFF/, "")); } catch (e) { return { err: "json" }; }
+    if (!isObj(j) || j.format !== "oros-dashboard-layouts" || j.v !== 1) return { err: "shape" };
+    var out = [];
+    (Array.isArray(j.saved) ? j.saved : []).forEach(function (x) {
+      var nm = isObj(x) ? cleanName(x.name) : "";
+      if (nm && isObj(x.l) && out.length < SAVED_MAX) out.push({ name: nm, l: norm(x.l) });
+    });
+    if (isObj(j.current)) out.push({ name: "", l: norm(j.current) });
+    return out.length ? { saved: out } : { err: "empty" };
+  }
+  function importInto(sets, list, importedName) {
+    var n = normSets(sets);
+    (list || []).forEach(function (x) { n = saveAs(n, x.name || importedName, x.l); });
+    return n;
+  }
+  function hmMin(s) { return +s.slice(0, 2) * 60 + +s.slice(3, 5); }
+  // The mode a schedule asks for at this moment ("" = none). A rule
+  // that ends after midnight (from > to) runs into the next morning,
+  // counted from the day it started.
+  function autoMode(sets, now) {
+    var n = normSets(sets), d = now.getDay(), m = now.getHours() * 60 + now.getMinutes();
+    for (var i = 0; i < n.auto.length; i++) {
+      var r = n.auto[i], f = hmMin(r.from), t = hmMin(r.to);
+      if (f < t) { if (r.days.indexOf(d) >= 0 && m >= f && m < t) return r.mode; }
+      else if ((r.days.indexOf(d) >= 0 && m >= f) || (r.days.indexOf((d + 6) % 7) >= 0 && m < t)) return r.mode;
+    }
+    return "";
+  }
+  function ymdOf(now) {
+    return now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
+  }
+  // What should be on now: today's tap wins over the schedule.
+  function modeAt(sets, now) {
+    var n = normSets(sets);
+    if (n.tap && n.tap.day === ymdOf(now)) return n.tap.mode;
+    return autoMode(n, now);
+  }
+  function tap(sets, mode, now) {
+    var n = normSets(sets);
+    if (mode === null) delete n.tap;                       // back to the schedule
+    else n.tap = { mode: isMode(mode) ? mode : "", day: ymdOf(now) };
+    return n;
+  }
+  // From the mode on to another: the screen now goes to the old mode's
+  // place, the new mode's screen comes back (a mode seen for the first
+  // time starts from the screen now) → { sets, layout }.
+  function switchMode(sets, current, to) {
+    var n = normSets(sets), from = n.mode || "base";
+    to = isMode(to) ? to : "";
+    var cur = norm(current);
+    n.screens[from] = cur;
+    var next = n.screens[to || "base"] || cur;
+    n.mode = to;
+    return { sets: n, layout: norm(next) };
+  }
+  function setTheme(sets, mode, theme) {
+    var n = normSets(sets);
+    if (!isMode(mode)) return n;
+    if (theme === "light" || theme === "dark") n.theme[mode] = theme; else delete n.theme[mode];
+    return n;
+  }
+  function addAuto(sets, rule) {
+    var n = normSets(sets);
+    n.auto.push(rule);
+    return normSets(n);
+  }
+  function dropAuto(sets, i) {
+    var n = normSets(sets);
+    n.auto.splice(i, 1);
+    return n;
+  }
+  function setChips(sets, on) {
+    var n = normSets(sets);
+    if (on) n.chips = true; else delete n.chips;
+    return n;
+  }
+
   // ---------- Rows → widgets ----------
   // g = the summary's groups (today/agg.js trim(): info, overdue,
   // overdueMore, today, todayMore, soon [{ day, rows, more }]).
@@ -476,6 +627,10 @@
     setName: setName, setMin: setMin, setFont: setFont, setGlobalFont: setGlobalFont,
     groups: groups, group: group, newGroup: newGroup, setGroup: setGroup, renameGroup: renameGroup,
     setGroupMin: setGroupMin, removeGroup: removeGroup, blocks: blocks, moveGroup: moveGroup,
+    MODES: MODES, SAVED_MAX: SAVED_MAX, AUTO_MAX: AUTO_MAX, normSets: normSets, saveAs: saveAs, dropSaved: dropSaved,
+    savedLayout: savedLayout, exportSets: exportSets, parseImport: parseImport, importInto: importInto,
+    autoMode: autoMode, modeAt: modeAt, tap: tap, switchMode: switchMode, setTheme: setTheme,
+    addAuto: addAuto, dropAuto: dropAuto, setChips: setChips,
     distribute: distribute, FOLD_AT: FOLD_AT, isNameday: isNameday, fold: fold, stack: stack
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
