@@ -7,6 +7,9 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 - **Today is now the Dashboard.** The app keeps everything it showed and gets a 12-column grid with four tile sizes (S, M, L, full width) and ready-made profiles (Everything, Freelancer, Small e-shop, Creator, Student, Home), with Undo. Every widget is on to start.
 - **New Attention widget.** It gathers what needs you from every app and from feed files in a folder of your orOS disk: now, soon, deadlines and good to know. Each item says why you see it and can wait until tomorrow or Monday, be marked "I know", or have its source muted. "Hide amounts" hides money for screen sharing. Settings choose which areas show; personal, health and family stay off until you turn them on.
 
+## Version 10.46.00
+- **Claude puts pictures into your Atelier designs.** Through the Gate, Claude can place a picture from its folders on the orOS disk, with a shape such as a circle, a drop shadow or a soft glow, and blur. A page background can now be a radial gradient (a glow from the centre) or a picture, blurred if you like. Claude can also have a new picture's background removed: that happens only on your device, when orOS runs, never in the cloud.
+
 ## Version 10.45.01
 - **Claude's notes in shared files no longer bring back old text.** Before Claude adds to or edits a file through the Gate, orOS first reads orOS Drive. If it cannot in a few seconds (it was just opened or updated), nothing is written and Claude tries again a minute later, so an old copy on this device never goes up over newer text from your other devices.
 
