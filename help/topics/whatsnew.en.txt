@@ -3,9 +3,18 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
-## Version 10.42.00
+## Version 10.43.00
 - **Repeating events and longer reminders, also through Claude and the Assistant.** A reminder can now come 7, 14 or 30 days before an event, and an event can have up to five reminders: use «+ Another reminder» in the event window. Claude (through orOS Gate) and the Assistant can make an event repeat every day, week, month or year, until a date or for a number of times, stop a repeat, and set its reminders. Shared household events keep one reminder.
 - **Birthdays in a contact's details.** When Claude or the Assistant reads a contact, it now sees the contact's birthdays and anniversaries, and an event's repeat and reminders.
+
+## Version 10.42.00
+- **Check a download's checksum.** Paste the checksum a site gives (MD5, SHA-1, SHA-256 or SHA-512) into Files' information panel, and Files says whether the file matches, also over 1 GB.
+- **Rename photos by the day they were taken.** Rename all has a Date mode (2026-12-19_134501.jpg).
+- **Make pictures smaller.** Right-click › Make smaller… makes a lighter copy for mail and the web, without hidden details.
+- **Breaks.** Settings › Screen time › Breaks can remind you to rest your eyes (20-20-20) and to stand up; off at first.
+- **Shut down later.** On orOS USB and Portable, Quick settings › Power › Later… shuts down, restarts or sleeps the computer when you choose, also with orOS closed.
+- **Keep awake for long jobs.** Keep awake now also works with orOS behind other windows, and keeps the computer awake by itself while Studio renders, Photo Lab runs a batch or Files syncs for long.
+- **What takes space.** Files › Space shows what takes room, folder by folder, and on orOS USB and Portable frees space by cleaning temporary files, thumbnails, the Recycle Bin and caches.
 
 ## Version 10.41.01
 - **A page that shows what orOS is.** [useoros.online/welcome](https://useoros.online/welcome/) presents every form of orOS in English, Greek and German: in the browser, as an app, on Android, Windows, Linux and Mac, Portable, the Live USB that starts a PC as a full Linux-based system, Drive, Bridge and the side tools. [useoros.online/os](https://useoros.online/os/) always opens orOS itself.
