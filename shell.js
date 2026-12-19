@@ -5241,6 +5241,22 @@
   // background re-render (sync, install prompt) never wipes it.
   var menuQuery = "";
   // Case- and accent-insensitive ("ημερολογιο" finds "Ημερολόγιο").
+  // SOFFITTA-LINK: words of the Soffitta tools orOS does not carry
+  // (EN, EL, DE); "web" ones only where orOS has no part of its own.
+  var SOFFITTA_WORDS = {
+    autoclick: { web: false, w: "auto-clicker autoclicker auto clicker mouse clicker αυτόματο κλικ autoklicker" },
+    shutdown: { web: true, w: "shutdown timer χρονοδιακόπτης τερματισμού herunterfahren timer" },
+    clean: { web: true, w: "junk cleaner cleanup καθαριστής σκουπιδιών bereiniger" }
+  };
+  function menuSoffitta(q) {
+    var sys = document.documentElement.getAttribute("data-oros-qs-sys") === "1";
+    return Object.keys(SOFFITTA_WORDS).filter(function (k) {
+      var d = SOFFITTA_WORDS[k];
+      if (d.web && sys) return false;
+      return menuFold(d.w).indexOf(q) !== -1;
+    });
+  }
+
   function menuFold(s) {
     s = String(s || "").toLowerCase();
     try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {}
@@ -7693,7 +7709,23 @@
           row._aliasLabel = old + " → " + appLabelOf(host);
           (cats[c] = cats[c] || []).push(row);
         });
-        if (!Object.keys(cats).length) {
+        // SOFFITTA-LINK (P3, Chris 2026-12-19): tools orOS leaves to the
+        // Soffitta desktop apps are found by their names and point to
+        // soffitta.site. The auto-clicker always (never in orOS); the
+        // shutdown timer and junk cleaner only where the System extension
+        // is absent (on orOS USB/Portable they live in Quick settings and
+        // Files › Space).
+        var softHits = q.length < 4 ? [] : menuSoffitta(q);
+        softHits.forEach(function (k) {
+          var a = document.createElement("a");
+          a.className = "menu-item menu-soffitta";
+          a.href = "https://soffitta.site/";
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = window.t("menu.soffitta").replace("{t}", window.t("menu.soffitta." + k));
+          appsHost.appendChild(a);
+        });
+        if (!Object.keys(cats).length && !softHits.length) {
           var none = document.createElement("div");
           none.className = "menu-empty menu-search-none";
           none.textContent = window.t("menu.search.none");
@@ -11775,6 +11807,14 @@
 
   // Our own line in the footer (text nodes + fixed links, no innerHTML).
   function wireOwnCredits(ov) {
+    // SOFFITTA-LINK: the maker's other free projects (Chris 2026-12-19).
+    var more = ov.querySelector("#sc-more");
+    if (more) {
+      window.t("sc.info.more").split(/(\{s\})/).forEach(function (part) {
+        if (part === "{s}") more.appendChild(creditLink("https://soffitta.site/", "Soffitta"));
+        else if (part) more.appendChild(document.createTextNode(part));
+      });
+    }
     var cred = ov.querySelector("#sc-cred");
     if (!cred) return;
     // One sentence with three links: "own.cred" = "Designed with <3 by
@@ -11838,6 +11878,7 @@
           '<div class="sc-cred" id="sc-disc">' + escapeHtml(window.t("sc.info.disclaimer")) +
           ' <a href="privacy.html' + (window.orosLang === "el" ? "?lang=el#disclaimer-el" : "?lang=en#disclaimer") +
           '" target="_blank" rel="noopener">' + escapeHtml(window.t("sc.info.disclaimer.more")) + '</a></div>' +
+          '<div class="sc-cred" id="sc-more"></div>' +
           '<div class="sc-cred" id="sc-cred"></div></div>' +
       '</div>';
 
