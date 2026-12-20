@@ -251,7 +251,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 1,
-   "bytes": 37188
+   "bytes": 42032
   },
   {
    "id": "riser",
@@ -489,7 +489,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 9,
-   "bytes": 64241
+   "bytes": 69167
   },
   {
    "id": "click_repair",
@@ -685,7 +685,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 17,
-   "bytes": 86113
+   "bytes": 91031
   },
   {
    "id": "flanger",
@@ -699,7 +699,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 9,
-   "bytes": 64976
+   "bytes": 69848
   },
   {
    "id": "gate",
@@ -741,7 +741,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 12,
-   "bytes": 63740
+   "bytes": 63746
   },
   {
    "id": "limiter",
@@ -769,7 +769,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 7,
-   "bytes": 52700
+   "bytes": 52706
   },
   {
    "id": "master_eq",
@@ -937,7 +937,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 9,
-   "bytes": 72020
+   "bytes": 76925
   },
   {
    "id": "pitch_shifter",
@@ -1077,7 +1077,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 25,
-   "bytes": 83353
+   "bytes": 88249
   },
   {
    "id": "stereo_width",
@@ -1189,7 +1189,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 7,
-   "bytes": 56952
+   "bytes": 61825
   },
   {
    "id": "vibrato",
@@ -1217,7 +1217,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 25,
-   "bytes": 94905
+   "bytes": 99833
   },
   {
    "id": "wah",
@@ -1231,7 +1231,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 11,
-   "bytes": 63670
+   "bytes": 68482
   },
   {
    "id": "ambi_binaural",
@@ -1248,6 +1248,20 @@
    "bytes": 91424
   },
   {
+   "id": "ambi_decoder",
+   "name": "Ambi Decoder",
+   "category": "Advanced",
+   "tags": "ambisonics ambix foa first order decoder allrad speakers surround stereo quad 5.1 7.1 7.1.4 atmos bed immersive spatial max-re gui",
+   "gfx": [
+    480,
+    374
+   ],
+   "ins": 4,
+   "outs": 12,
+   "sliders": 5,
+   "bytes": 73240
+  },
+  {
    "id": "ambi_encoder",
    "name": "Ambi Encoder",
    "category": "Advanced",
@@ -1260,6 +1274,34 @@
    "outs": 4,
    "sliders": 6,
    "bytes": 55769
+  },
+  {
+   "id": "ambi_mic",
+   "name": "Ambi Mic",
+   "category": "Advanced",
+   "tags": "ambisonics ambix foa first order a-format b-format tetrahedral microphone soundfield converter 360 vr field recording immersive spatial gui",
+   "gfx": [
+    480,
+    344
+   ],
+   "ins": 4,
+   "outs": 4,
+   "sliders": 3,
+   "bytes": 52025
+  },
+  {
+   "id": "ambi_rotator",
+   "name": "Ambi Rotator",
+   "category": "Advanced",
+   "tags": "ambisonics ambix fuma foa first order rotator rotate yaw pitch roll head tracking mirror format converter 360 vr immersive spatial gui",
+   "gfx": [
+    480,
+    410
+   ],
+   "ins": 4,
+   "outs": 4,
+   "sliders": 7,
+   "bytes": 55326
   },
   {
    "id": "amp_simulator",
@@ -1385,7 +1427,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 8,
-   "bytes": 69427
+   "bytes": 69430
   },
   {
    "id": "downmix_check",
@@ -1400,6 +1442,20 @@
    "outs": 12,
    "sliders": 8,
    "bytes": 61124
+  },
+  {
+   "id": "feedback_finder",
+   "name": "Feedback Finder",
+   "category": "Advanced",
+   "tags": "feedback finder ring out ringing frequencies live sound analyzer analyser fft notch geq peq howl speech conference monitor wedge meter gui",
+   "gfx": [
+    640,
+    560
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 8,
+   "bytes": 89676
   },
   {
    "id": "formant_filter",
@@ -1469,7 +1525,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 6,
-   "bytes": 54410
+   "bytes": 59338
   },
   {
    "id": "harmonizer",
@@ -1482,8 +1538,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 18,
-   "bytes": 110453
+   "sliders": 19,
+   "bytes": 114762
   },
   {
    "id": "key_detect",
@@ -1567,7 +1623,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 11,
-   "bytes": 86661
+   "bytes": 86665
   },
   {
    "id": "null_test",
@@ -1636,8 +1692,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 10,
-   "bytes": 80474
+   "sliders": 12,
+   "bytes": 86717
   },
   {
    "id": "reference",
@@ -1749,7 +1805,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 10,
-   "bytes": 74693
+   "bytes": 79722
   },
   {
    "id": "spectral_blur",
@@ -1778,6 +1834,20 @@
    "outs": 2,
    "sliders": 10,
    "bytes": 67246
+  },
+  {
+   "id": "spectral_edit",
+   "name": "Spectral Edit",
+   "category": "Advanced",
+   "tags": "spectral edit spectrogram repair fft remove noise cough squeak take fx item rectangle oros studio gui",
+   "gfx": [
+    480,
+    394
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 5,
+   "bytes": 74884
   },
   {
    "id": "spectral_freeze",
@@ -1833,7 +1903,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 29,
-   "bytes": 113575
+   "bytes": 118533
   },
   {
    "id": "stereo_scope",
@@ -1903,7 +1973,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 30,
-   "bytes": 111294
+   "bytes": 116220
   },
   {
    "id": "transient_split",
@@ -2000,8 +2070,8 @@
    ],
    "ins": 4,
    "outs": 2,
-   "sliders": 26,
-   "bytes": 163167
+   "sliders": 28,
+   "bytes": 172632
   },
   {
    "id": "assisted_deesser",
@@ -2015,7 +2085,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 19,
-   "bytes": 143930
+   "bytes": 145084
   },
   {
    "id": "assisted_delay",
@@ -2028,8 +2098,8 @@
    ],
    "ins": 4,
    "outs": 2,
-   "sliders": 24,
-   "bytes": 166535
+   "sliders": 26,
+   "bytes": 175929
   },
   {
    "id": "assisted_eq",
@@ -2042,8 +2112,8 @@
    ],
    "ins": 4,
    "outs": 2,
-   "sliders": 38,
-   "bytes": 268100
+   "sliders": 40,
+   "bytes": 277783
   },
   {
    "id": "assisted_gate",
@@ -2057,7 +2127,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 19,
-   "bytes": 138631
+   "bytes": 139773
   },
   {
    "id": "assisted_limiter",
@@ -2070,8 +2140,22 @@
    ],
    "ins": 4,
    "outs": 2,
-   "sliders": 21,
-   "bytes": 127407
+   "sliders": 23,
+   "bytes": 136254
+  },
+  {
+   "id": "assisted_monitor_correction",
+   "name": "Assisted Monitor Correction",
+   "category": "Assisted",
+   "tags": "monitor correction room correction speaker calibration measurement sweep microphone assisted learn assistant eq equalizer studio monitors listening position gui",
+   "gfx": [
+    480,
+    430
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 60,
+   "bytes": 121672
   },
   {
    "id": "assisted_reverb",
@@ -2084,8 +2168,8 @@
    ],
    "ins": 4,
    "outs": 2,
-   "sliders": 24,
-   "bytes": 183227
+   "sliders": 26,
+   "bytes": 192737
   },
   {
    "id": "assisted_saturation",
@@ -2099,7 +2183,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 20,
-   "bytes": 131750
+   "bytes": 132891
   },
   {
    "id": "assisted_width",
@@ -2112,8 +2196,8 @@
    ],
    "ins": 4,
    "outs": 2,
-   "sliders": 25,
-   "bytes": 142632
+   "sliders": 27,
+   "bytes": 151650
   }
  ],
  "instruments": [
@@ -2128,8 +2212,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 19,
-   "bytes": 97526
+   "sliders": 24,
+   "bytes": 135159
   },
   {
    "id": "choir",
@@ -2142,8 +2226,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 15,
-   "bytes": 108579
+   "sliders": 17,
+   "bytes": 123248
   },
   {
    "id": "drum_kit",
@@ -2171,7 +2255,7 @@
    "ins": 0,
    "outs": 8,
    "sliders": 64,
-   "bytes": 218442
+   "bytes": 262152
   },
   {
    "id": "fm",
@@ -2184,8 +2268,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 39,
-   "bytes": 261451
+   "sliders": 41,
+   "bytes": 276338
   },
   {
    "id": "granular",
@@ -2199,7 +2283,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 14,
-   "bytes": 84429
+   "bytes": 84432
   },
   {
    "id": "keys",
@@ -2212,8 +2296,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 14,
-   "bytes": 110206
+   "sliders": 16,
+   "bytes": 125561
   },
   {
    "id": "kick",
@@ -2240,8 +2324,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 11,
-   "bytes": 89010
+   "sliders": 15,
+   "bytes": 112256
   },
   {
    "id": "modal_piano",
@@ -2254,8 +2338,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 10,
-   "bytes": 89079
+   "sliders": 12,
+   "bytes": 104442
   },
   {
    "id": "music_box",
@@ -2268,8 +2352,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 9,
-   "bytes": 83295
+   "sliders": 13,
+   "bytes": 110199
   },
   {
    "id": "organ",
@@ -2282,8 +2366,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 21,
-   "bytes": 114304
+   "sliders": 25,
+   "bytes": 138732
   },
   {
    "id": "percussion",
@@ -2292,12 +2376,12 @@
    "tags": "instrument percussion latin hand drums conga bongo shaker tambourine cowbell claves guiro cabasa triangle groove synth midi gui",
    "gfx": [
     640,
-    494
+    554
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 52,
-   "bytes": 182090
+   "sliders": 62,
+   "bytes": 312738
   },
   {
    "id": "pluck",
@@ -2310,22 +2394,22 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 15,
-   "bytes": 117796
+   "sliders": 17,
+   "bytes": 150004
   },
   {
    "id": "sample_keys",
    "name": "Sample Keys",
    "category": "Instruments",
-   "tags": "instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba strings horn flute sax organ voice recorded velocity layers round robin sustain pedal expression mod wheel polyphonic midi gui",
+   "tags": "instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba strings horn flute sax organ voice recorded velocity layers round robin sustain pedal expression mod wheel polyphonic midi sfz gui",
    "gfx": [
     640,
     420
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 11,
-   "bytes": 104179
+   "sliders": 17,
+   "bytes": 169254
   },
   {
    "id": "sampler",
@@ -2338,8 +2422,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 23,
-   "bytes": 118054
+   "sliders": 25,
+   "bytes": 136533
   },
   {
    "id": "string_ensemble",
@@ -2352,8 +2436,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 9,
-   "bytes": 74150
+   "sliders": 13,
+   "bytes": 96580
   },
   {
    "id": "synth",
@@ -2366,8 +2450,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 48,
-   "bytes": 263065
+   "sliders": 50,
+   "bytes": 286247
   },
   {
    "id": "wind",
@@ -2376,12 +2460,12 @@
    "tags": "instrument wind woodwind brass flute clarinet saxophone sax trumpet physical model waveguide breath controller mono synth midi gui",
    "gfx": [
     560,
-    416
+    502
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 12,
-   "bytes": 83766
+   "sliders": 22,
+   "bytes": 139083
   }
  ],
  "midi": [
@@ -2397,7 +2481,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 24,
-   "bytes": 112052
+   "bytes": 117083
   },
   {
    "id": "beat_gen",
@@ -2411,7 +2495,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 43,
-   "bytes": 111789
+   "bytes": 116737
   },
   {
    "id": "chords",
@@ -2424,8 +2508,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 16,
-   "bytes": 119039
+   "sliders": 17,
+   "bytes": 128403
   },
   {
    "id": "drum_trigger",
@@ -2453,7 +2537,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 11,
-   "bytes": 56473
+   "bytes": 61385
   },
   {
    "id": "humanize",
@@ -2467,7 +2551,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 5,
-   "bytes": 63173
+   "bytes": 68095
   },
   {
    "id": "midi_lfo",
@@ -2481,7 +2565,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 12,
-   "bytes": 67434
+   "bytes": 72316
   },
   {
    "id": "midi_monitor",
@@ -2550,8 +2634,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 16,
-   "bytes": 94688
+   "sliders": 19,
+   "bytes": 125491
   },
   {
    "id": "scale",
@@ -2564,8 +2648,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 5,
-   "bytes": 72331
+   "sliders": 6,
+   "bytes": 76826
   },
   {
    "id": "strum",
@@ -2578,8 +2662,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 8,
-   "bytes": 64381
+   "sliders": 9,
+   "bytes": 73565
   }
  ]
 }
