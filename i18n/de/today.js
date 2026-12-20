@@ -454,5 +454,20 @@ orosPack("de", "today", {
  "d.titles": "Die meistverkauften Titel deines Shops in diesem Jahr und die Bestellungen des Monats, aus Shop",
  "ti.month": "Diesen Monat: {o} Bestellungen {g}",
  "ti.q": "{q} verkauft",
- "ti.aria": "Beste Titel des Jahres"
+ "ti.aria": "Beste Titel des Jahres",
+ "st.title": "Richte deine Übersicht ein",
+ "st.step": "Schritt {n} von 3",
+ "st.q1": "Was machst du hauptsächlich?",
+ "st.h1": "Wähle das Nächstliegende: die Übersicht startet mit seinen Karten. Alles lässt sich später unter Anpassen ändern.",
+ "st.q2": "Welche Apps soll sie zeigen?",
+ "st.h2": "Entferne die Haken bei Apps, die du hier nicht willst. Private Apps bleiben draußen, außer du fügst sie in den Einstellungen hinzu.",
+ "st.q3": "Einfach oder vollständig?",
+ "st.h3": "Einfach zeigt nur, was dich braucht, heute und die nächsten Tage; vollständig alle Karten, die Reiter und die Diagramme.",
+ "st.simple": "Einfach",
+ "st.full": "Vollständig",
+ "st.skip": "Überspringen",
+ "st.back": "Zurück",
+ "st.next": "Weiter",
+ "st.done": "Fertig",
+ "st.ready": "Deine Übersicht ist bereit."
 });

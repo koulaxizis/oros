@@ -133,6 +133,7 @@
       "s.eveOff": "Off", "wk.line": "Next 7 days: {l}",
       // Πίνακας W1a: «Προσοχή» + feed files (today/attn.js)
       "w.attn": "Needs you",
+      "st.title": "Set up your Dashboard", "st.step": "Step {n} of 3", "st.q1": "What do you mostly do?", "st.h1": "Pick the closest one: the Dashboard starts from its cards. You can change everything later in Customise.", "st.q2": "Which apps should it show?", "st.h2": "Untick the apps you do not want here. Private apps stay out unless you add them in Settings.", "st.q3": "Simple or full?", "st.h3": "Simple shows only what needs you, today and the next days; full shows every card, the tabs and the charts.", "st.simple": "Simple", "st.full": "Full", "st.skip": "Skip", "st.back": "Back", "st.next": "Next", "st.done": "Done", "st.ready": "Your Dashboard is ready.",
       "ab.what": "What is this?", "ab.whatOf": "What is {w}?",
       "sv.more": "Show the full Dashboard", "sv.on": "Simple view", "sv.onHint": "A short Dashboard: the command bar, the five most urgent lines and today. Customise and the tabs come with the full Dashboard.", "sv.off": "Full Dashboard. Simple view is in Settings (the gear button).", "a.cutN": "{n} more: show all",
       "tab.bar": "Show", "tab.all": "Everything", "tab.money": "Money", "tab.work": "Work", "tab.shop": "Shop & publishing", "tab.life": "Home & me", "tab.empty": "Nothing here right now.", "tab.n": "{t}, {n} need you",
@@ -324,6 +325,7 @@
       "s.eve": "Το αύριο από το βράδυ", "s.eveHint": "Από αυτή την ώρα το Σήμερα δείχνει πρώτα το αύριο, για να ετοιμαστείς από απόψε.",
       "s.eveOff": "Κλειστό", "wk.line": "Επόμενες 7 μέρες: {l}",
       "w.attn": "Χρειάζονται εσένα",
+      "st.title": "Στήσε τον Πίνακά σου", "st.step": "Βήμα {n} από 3", "st.q1": "Τι κάνεις κυρίως;", "st.h1": "Διάλεξε το πιο κοντινό: ο Πίνακας ξεκινά από τις κάρτες του. Όλα αλλάζουν αργότερα από την Προσαρμογή.", "st.q2": "Ποιες εφαρμογές να δείχνει;", "st.h2": "Ξετσέκαρε όσες δεν θέλεις εδώ. Οι προσωπικές εφαρμογές μένουν έξω, εκτός αν τις προσθέσεις από τις Ρυθμίσεις.", "st.q3": "Απλός ή πλήρης;", "st.h3": "Ο απλός δείχνει μόνο ό,τι σε χρειάζεται, το σήμερα και τις επόμενες μέρες· ο πλήρης όλες τις κάρτες, τις καρτέλες και τα γραφήματα.", "st.simple": "Απλός", "st.full": "Πλήρης", "st.skip": "Παράλειψη", "st.back": "Πίσω", "st.next": "Επόμενο", "st.done": "Τέλος", "st.ready": "Ο Πίνακάς σου είναι έτοιμος.",
       "ab.what": "Τι είναι αυτό;", "ab.whatOf": "Τι είναι το «{w}»;",
       "sv.more": "Δείξε όλο τον Πίνακα", "sv.on": "Απλή προβολή", "sv.onHint": "Ένας σύντομος Πίνακας: η γραμμή εντολών, οι πέντε πιο επείγουσες γραμμές και το σήμερα. Η Προσαρμογή και οι καρτέλες έρχονται με τον πλήρη Πίνακα.", "sv.off": "Πλήρης Πίνακας. Η απλή προβολή είναι στις Ρυθμίσεις (το γρανάζι).", "a.cutN": "Άλλες {n}: δείξε όλες",
       "tab.bar": "Προβολή", "tab.all": "Όλα", "tab.money": "Χρήματα", "tab.work": "Δουλειά", "tab.shop": "Κατάστημα & Εκδόσεις", "tab.life": "Σπίτι & εγώ", "tab.empty": "Τίποτα εδώ αυτή τη στιγμή.", "tab.n": "{t}, {n} σε χρειάζονται",
@@ -638,6 +640,11 @@
   // the Dashboard for the first time (none of its keys yet), off for
   // everyone who already uses it; Settings switches it.
   var SIMPLE_KEY = "oros-today-simple";
+  // First run (Πίνακας W25, BR-TODAY-42): "1" = the three-step card is
+  // still to do on this device; "done" afterwards (or skipped).
+  var START_KEY = "oros-today-start";
+  function startOn() { try { return localStorage.getItem(START_KEY) === "1"; } catch (e) { return false; } }
+  function startDone() { try { localStorage.setItem(START_KEY, "done"); } catch (e) {} delete ui.start; saveUi(); }
   var SIMPLE_IDS = ["cmd", "attn", "overdue", "today", "soon"];
   var simple = (function () {
     try {
@@ -651,6 +658,7 @@
         used = !!a && (a.hide || a.folder || ["s", "mute", "areas"].some(function (k) { return a[k] && Object.keys(a[k]).length; }) || (Array.isArray(a.urls) && a.urls.length));
       } catch (e) {}
       localStorage.setItem(SIMPLE_KEY, used ? "0" : "1");
+      if (!used) localStorage.setItem(START_KEY, "1");   // W25: the first-run card
       return !used;
     } catch (e) { return false; }
   })();
@@ -840,9 +848,12 @@
       main.appendChild(el("div", "note", t("oldNote", { d: dateLong(oldDay) })));
     }
     if (set && !set.on.v) main.appendChild(el("div", "note", t("off")));
-    var cc = contCard();
+    var sc = !editing && startOn() ? startCard(res) : null;
+    if (sc) main.appendChild(sc);
+    // The first-run card stands alone: no Continue or suggestion beside it.
+    var cc = sc ? null : contCard();
     if (cc) main.appendChild(cc);
-    var dc = discCard();
+    var dc = sc ? null : discCard();
     if (dc) main.appendChild(dc);
     var mb = modeBar();
     if (mb) main.appendChild(mb);
@@ -903,6 +914,83 @@
     paintClocks();
     flow();
     main.scrollTop = keepScroll;
+  }
+
+  // ---------- Πίνακας W25: first run in three steps ----------
+  function startCard(res) {
+    var step = ui.start === 2 || ui.start === 3 ? ui.start : 1;
+    var box = el("section", "start-card");
+    box.setAttribute("aria-label", t("st.title"));
+    var head = el("div", "start-head");
+    head.appendChild(el("span", "start-kicker", t("st.step", { n: step })));
+    head.appendChild(el("h2", "start-q", t("st.q" + step)));
+    box.appendChild(head);
+    function go(n) { ui.start = n; saveUi(); render(); setTimeout(function () { var q = document.querySelector(".start-card .start-q"); if (q) { q.tabIndex = -1; q.focus(); } }, 0); }
+    var row = el("div", "start-body");
+    if (step === 1) {
+      row.appendChild(el("p", "hint", t("st.h1")));
+      var chips = el("div", "det-acts");
+      var cur = L.profileOf(layout);
+      L.PROFILE_ORDER.forEach(function (name) {
+        var b = el("button", "det-act prof-btn", t("p." + name));
+        b.type = "button";
+        b.setAttribute("aria-pressed", cur === name ? "true" : "false");
+        b.addEventListener("click", function () { setLayout(L.profile(name)); go(2); });
+        chips.appendChild(b);
+      });
+      row.appendChild(chips);
+    } else if (step === 2) {
+      row.appendChild(el("p", "hint", t("st.h2")));
+      var H = host(), list = el("div", "start-apps");
+      (res.apps || []).filter(function (a) { return !a.sensitive; }).forEach(function (a) {
+        var lab = el("label", "start-app");
+        var c = el("input");
+        c.type = "checkbox";
+        c.checked = a.on !== false;
+        c.addEventListener("change", function () { if (H && !H.setSetting("app", c.checked, a.id)) toast(t("s.fail")); });
+        lab.appendChild(c);
+        lab.appendChild(document.createTextNode(" " + a.name));
+        list.appendChild(lab);
+      });
+      if (!list.childNodes.length) list.appendChild(el("p", "hint", t("s.none")));
+      row.appendChild(list);
+    } else {
+      row.appendChild(el("p", "hint", t("st.h3")));
+      var opts = el("div", "det-acts");
+      [["simple", true], ["full", false]].forEach(function (o) {
+        var b = el("button", "det-act", t("st." + o[0]));
+        b.type = "button";
+        b.setAttribute("aria-pressed", simple === o[1] ? "true" : "false");
+        b.addEventListener("click", function () { setSimple(o[1]); render(); });
+        opts.appendChild(b);
+      });
+      row.appendChild(opts);
+    }
+    box.appendChild(row);
+    var foot = el("div", "start-foot");
+    var skip = el("button", "txt-btn quiet", t("st.skip"));
+    skip.type = "button";
+    skip.addEventListener("click", function () { startDone(); render(); });
+    foot.appendChild(skip);
+    var sp = el("span", "attn-sp");
+    foot.appendChild(sp);
+    if (step > 1) {
+      var back = el("button", "txt-btn", t("st.back"));
+      back.type = "button";
+      back.addEventListener("click", function () { go(step - 1); });
+      foot.appendChild(back);
+    }
+    var next = el("button", "txt-btn primary", step === 3 ? t("st.done") : t("st.next"));
+    next.type = "button";
+    next.addEventListener("click", function () {
+      if (step < 3) { go(step + 1); return; }
+      startDone();
+      refresh();
+      toast(t("st.ready"));
+    });
+    foot.appendChild(next);
+    box.appendChild(foot);
+    return box;
   }
 
   function cmdFirst(b) {
