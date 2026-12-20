@@ -1333,8 +1333,49 @@
     });
   }
 
-  var lastError = null, lastOkAt = 0;
+  // GATE-FRESH (2026-12-15): lastOkStartAt = when the last pass that ended
+  // well STARTED: a pass that started after a moment has read the cloud
+  // after it (lastOkAt alone could be a pass that pulled before it).
+  var lastError = null, lastOkAt = 0, lastOkStartAt = 0;
   var idle = Promise.resolve();                    // settles when no sync runs
+
+  // GATE-PATH (2026-12-19): is this device's copy of ONE file the version
+  // the cloud holds now? A Gate append or edit (GATE-FRESH) waited for a
+  // whole pass that started after the call, and on a computer with a big
+  // orOS Drive (about 84,000 files) a pass does not fit in a live call:
+  // every live append was refused. One file needs far less: "fresh" when
+  // the cloud did not move since this device applied all of it (`getRev`,
+  // one metadata call), or when the cloud's entry for the path has the
+  // hash this device's books have (neither side has it = a new file).
+  // Anything else ("stale": the cloud has a version this device has not
+  // taken, or its books lost the file) waits for a pass as before. Reads
+  // only: nothing is written, the manifest read is kept per revision.
+  var pathMan = null;                              // { rev, files } of the last manifest read here
+  function pathFresh(path) {
+    if (!usable()) return Promise.resolve("fresh");
+    if (typeof path !== "string" || !under(path, ROOT_PATH)) return Promise.resolve("stale");
+    return odLoad().then(function () {
+      var mine = getLocalManifest().files[path] || null;
+      return ST().getRevision(MANIFEST_KEY).then(function (rev) {
+        if (rev === null) return "fresh";          // no manifest in the cloud: nothing newer there (VD-1)
+        if (rev === getRev()) return "fresh";      // the cloud did not move since this device applied it
+        var got = pathMan && pathMan.rev === rev ? Promise.resolve(pathMan.files)
+          : ST().getObject(MANIFEST_KEY).then(function (buf) {
+              if (!buf) return {};
+              return openManifest(buf).then(function (m) {
+                pathMan = { rev: rev, files: (m && m.files) || {} };
+                return pathMan.files;
+              });
+            });
+        return got.then(function (cf) {
+          var c = Object.prototype.hasOwnProperty.call(cf, path) ? cf[path] : null;
+          var cl = c && typeof c.h === "string" ? c : null;
+          if (!cl && !mine) return "fresh";        // neither side has it: a new file
+          return cl && mine && cl.h === mine.h ? "fresh" : "stale";
+        });
+      });
+    });
+  }
 
   // VD-OD: fetch / evict run between syncs, never inside one (both
   // change the local manifest that a running sync holds in memory).
@@ -1520,6 +1561,7 @@
     if (syncInFlight) return Promise.reject(new Error("vault busy"));
     if (!usable())    return Promise.resolve({ ok: true, skipped: true });
     syncInFlight = true;
+    var passStart = Date.now();
     emit("start", reason);
     var release;
     idle = new Promise(function (r) { release = r; });
@@ -1618,6 +1660,7 @@
         release();
         lastError = null;
         lastOkAt = Date.now();
+        lastOkStartAt = passStart;
         // A conflict that has been pushed is over: forget the markers
         // of paths that are no longer queued.
         try {
@@ -2104,11 +2147,12 @@
     // FILES-V: for the Files pill.
     status: function () {
       return { usable: usable(), queued: getQueue().length, busy: syncInFlight,
-               lastError: lastError, lastOkAt: lastOkAt };
+               lastError: lastError, lastOkAt: lastOkAt, lastOkStartAt: lastOkStartAt };
     },
 
     // Manual triggers
     sync: sync,
+    pathFresh: pathFresh,
     isQueued: queueHas,
     // F4 SYNC-MARKS: one state per path, read once for a whole list:
     // "up" (waits to go up), "held" (big file, VD-SETTLE), "synced"

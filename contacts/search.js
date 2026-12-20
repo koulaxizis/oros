@@ -34,6 +34,22 @@
     return (W[lang] || W.en)["name.unnamed"];
   }
 
+  // GL-CAL-YEARLY (side note): for read_item, the contact's dates
+  // (birthday, anniversary, other) as Contacts shows them: date is
+  // YYYY-MM-DD, or --MM-DD without a year.
+  var DAY_RE = /^\d{2}-\d{2}$/;
+  function moreOf(c) {
+    var ev = [];
+    (Array.isArray(c.events) ? c.events : []).forEach(function (x) {
+      if (!x || typeof x !== "object" || typeof x.day !== "string" || !DAY_RE.test(x.day)) return;
+      var y = typeof x.year === "number" && x.year >= 1000 && x.year <= 9999 ? String(x.year) : "";
+      var o = { type: ["birthday", "anniversary"].indexOf(x.type) >= 0 ? x.type : "other", date: (y || "-") + "-" + x.day };
+      if (str(x.label)) o.label = str(x.label).slice(0, 40);
+      ev.push(o);
+    });
+    return ev.length ? { events: ev.slice(0, 20) } : null;
+  }
+
   var PROVIDER = {
     id: "contacts",
     keys: [KEY],
@@ -62,7 +78,8 @@
           title: name,
           text: parts.filter(Boolean).join(" · "),
           target: c.id,
-          labels: labels
+          labels: labels,
+          more: moreOf(c)
         });
       });
       return out;

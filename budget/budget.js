@@ -6298,6 +6298,12 @@
     }
     // BUD-FIND: { list: "o" | "i" | "all", mk?: "YYYY-MM" } (the smart bar's
     // Budget card): that month's expenses, income or all entries.
+    // Πίνακας W6: { list: "inbox" } → the bank entries without a category.
+    if (!rec && !tx && x.list === "inbox") {
+      Array.prototype.forEach.call(document.querySelectorAll("dialog[open]"), function (d) { d.close(); });
+      showFilter("inbox");
+      return;
+    }
     if (!rec && !tx && (x.list === "o" || x.list === "i" || x.list === "all")) {
       Array.prototype.forEach.call(document.querySelectorAll("dialog[open]"), function (d) { d.close(); });
       if (typeof x.mk === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(x.mk)) viewMk = x.mk;
