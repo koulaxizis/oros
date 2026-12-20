@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.51.01
+- **The Downloads page follows new releases sooner.** The versions of orOS Portable and Setup, orOS USB and orOS Drive on the Downloads page are now checked with every orOS update as well, not only a few times a day.
+
 ## Version 10.51.00
 - **Dashboard and your sites.** A shop with orOS Connect can send lines for Attention and its own widgets (figures, lists, alerts), which orOS draws itself; add them in Customise under From your sites. Feed files also read feeds from an https address, every 5 to 60 minutes. Opening the Dashboard and Refresh bring a fresh read of the shop.
 - **Ask the Dashboard.** A question about your day, the briefing, a new evening briefing and a weekly review, all through the Assistant with your own AI service; and Read my day aloud with this device's voices.
