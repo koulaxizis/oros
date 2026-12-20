@@ -37,7 +37,10 @@
       }
       var ms = C.dayTotals(data, ctx.today, ctx.today, ctx.now)[ctx.today] || 0;
       var goal = data.prefs && data.prefs.goal ? data.prefs.goal * 60000 : 0;
-      if (ms > 0 || goal) {
+      // Πίνακας item 10 (BR-TODAY-53): on a Saturday or Sunday with
+      // nothing tracked there is no "Tracked today: 0:00" line.
+      var wd = new Date(ctx.today + "T12:00:00").getDay(), off = wd === 0 || wd === 6;
+      if (ms > 0 || (goal && !off)) {
         out.push({ id: "day", kind: "info", target: { day: ctx.today },
                    title: goal ? w.goal.replace("{d}", C.fmtDur(ms)).replace("{g}", C.fmtDur(goal)) : w.day.replace("{d}", C.fmtDur(ms)) });
       }

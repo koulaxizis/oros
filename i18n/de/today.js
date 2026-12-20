@@ -497,6 +497,7 @@ orosPack("de", "today", {
  "sw.done": "Erledigt",
  "ag.moreN": "{n} weitere zeigen",
  "f.settings": "Quellen in den Einstellungen",
+ "tg.day": "Der Tag",
  "cs.maybe": "Möglich: {l}.",
  "cs.mIn": "+{a} abzurechnen",
  "cs.mOut": "−{a} an Urheber geschuldet",
