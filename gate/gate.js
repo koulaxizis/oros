@@ -1560,6 +1560,7 @@
     if (LINES[id]) t.push(LINES[id]);
     if (id === "mail") t.push("mail_attachment");   // MAIL-GATE A1
     if (id === "newsletter") t.push("newsletter_groups", "newsletter_subscribers");   // NL-GROUPS: without groups it only reads; NL-SUBS adds people
+    if (id === "budget") t.push("budget_plan");   // YP-1: without cells it only reads
     if (id === "files") t = t.concat(FILE_READ);
     if (id === "layout") t = t.concat(FILE_READ);   // GL-2: its proofs and PDFs, read only
     return t;
@@ -2047,6 +2048,177 @@
     var changed = Object.keys(undo.ua).length;
     return { done: changed + " rule" + (changed === 1 ? "" : "s") + " changed. They fill in new bank lines from now on; lines already in Budget keep theirs.", n: changed };
   }
+  // YP-1 (Γλαρόλυκοι inbox gl-20261219-budget-plan, Chris card 2026-12-18
+  // «Ναι, ανά μήνα με εποχικότητα»): budget_plan — Budget › Plan › Year
+  // plan, the year's planned income and expenses per month, area and kind,
+  // optionally per (main) category. Cells as budget.js normPln (keys id, m,
+  // a, ar, c, k, mk; id = plnIdG, the same as plan.js plnId). The plan of
+  // a month, area and kind is its whole-kind cell, else the sum of its
+  // category cells (plan.js yearPlan). Without cells it reads; with cells
+  // it sets them, all or none. → read { ok, data } | write { err } / { done, n }.
+  var PLAN_CALL = 200, PLAN_YEAR = /^(19|20|21)\d\d$/, PLAN_AMT = /^\d{1,12}(\.\d{1,2})?$/;
+  function plnIdG(mk, k, ar, c) {
+    var s = (ar || "") + "/" + (c || ""), h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return mk.replace("-", "") + k + "-" + h.toString(36);
+  }
+  function plnLive(d) {
+    var tombs = isObj(d.tombs) ? d.tombs : {};
+    return (Array.isArray(d.pln) ? d.pln : []).filter(function (x) {
+      return isObj(x) && typeof x.id === "string" && MC_RE.test(String(x.mk)) && (x.k === "i" || x.k === "o") &&
+        typeof x.a === "number" && !deadIn(tombs, "pln", x);
+    });
+  }
+  function planAmt(v) {
+    var s = typeof v === "number" ? String(v) : String(v == null ? "" : v).trim().replace(",", ".");
+    if (!PLAN_AMT.test(s)) return null;
+    var c = Math.round(parseFloat(s) * 100);
+    return c >= 0 && c <= MAX_CENTS ? c : null;
+  }
+  var PLAN_MODEL = "Budget › Plan › Year plan: for each month, area (\"\" = entries without an area) and kind, an optional whole-kind amount and optional amounts per main category. The plan of a month, area and kind is its whole-kind amount when set, else the sum of its category amounts. actual = the counted entries of that month (transfers and Ledger-only shop records left out; subcategories count in their main category).";
+  function planRead(raw, args) {
+    var a0 = isObj(args) ? args : {};
+    var y = String(a0.year == null ? "" : a0.year);
+    if (!PLAN_YEAR.test(y)) return { ok: false, err: "year must be a year, e.g. 2027." };
+    var d = isObj(raw) ? raw : {}, tombs = isObj(d.tombs) ? d.tombs : {};
+    var ix = bgIndex(d), arName = {}, catName = {}, mainOf = {};
+    ix.areas.forEach(function (a) { arName[a.id] = a.n; });
+    ix.cats.forEach(function (c) { catName[c.id] = c.n; if (c.p) mainOf[c.id] = c.p; });
+    function catShow(c) { return catName[c] || (SEED_CATS[c] ? SEED_CATS[c][0] : c); }
+    function arShow(ar) { return ar ? (arName[ar] || ar) : ""; }
+    var only = null;
+    if (a0.area !== undefined && a0.area !== null) {
+      if (a0.area === "") only = "";
+      else {
+        var fa = findIn(ix.areas, a0.area);
+        if (!fa) return { ok: false, err: ix.areas.length ? "no area \"" + String(a0.area).slice(0, 60) + "\". Areas: " + ix.areas.map(function (a) { return a.n; }).join(", ") : "Budget has no areas yet." };
+        only = fa.id;
+      }
+    }
+    var cells = plnLive(d).filter(function (x) { return x.mk.slice(0, 4) === y && (only === null || (x.ar || "") === only); });
+    var accL = {};
+    (Array.isArray(d.acc) ? d.acc : []).forEach(function (a) { if (isObj(a) && typeof a.id === "string" && !deadIn(tombs, "acc", a)) accL[a.id] = 1; });
+    var txs = (Array.isArray(d.tx) ? d.tx : []).filter(function (x) {
+      return isObj(x) && !deadIn(tombs, "tx", x) && typeof x.d === "string" && x.d.slice(0, 4) === y && (x.k === "i" || x.k === "o") &&
+        !(x.src === "pl" && !(x.ac && accL[x.ac]));
+    });
+    function areaOfTx(x) { return typeof x.dm === "string" && arName[x.dm] ? x.dm : ""; }
+    if (only !== null) txs = txs.filter(function (x) { return areaOfTx(x) === only; });
+    // per area: months[12] × kind { p, a, set, all }
+    var byAr = {}, order = [];
+    function row(ar) {
+      if (!byAr[ar]) {
+        var ms = [];
+        for (var j = 0; j < 12; j++) ms.push({ i: { p: 0, a: 0, set: false, all: false }, o: { p: 0, a: 0, set: false, all: false } });
+        byAr[ar] = ms; order.push(ar);
+      }
+      return byAr[ar];
+    }
+    if (only === null) ix.areas.forEach(function (a) { row(a.id); }); else row(only);
+    cells.forEach(function (x) {
+      var cl = row(x.ar || "")[+x.mk.slice(5, 7) - 1][x.k];
+      if (!x.c) { cl.all = true; cl.p = x.a; } else if (!cl.all) cl.p += x.a;
+      cl.set = true;
+    });
+    txs.forEach(function (x) { row(areaOfTx(x))[+x.d.slice(5, 7) - 1][x.k].a += x.a || 0; });
+    function pa(o) { return { plan: cents(o.p), actual: cents(o.a) }; }
+    function res(i, o) { return { plan: cents(i.p - o.p), actual: cents(i.a - o.a) }; }
+    var mt = [], tot = { i: { p: 0, a: 0 }, o: { p: 0, a: 0 } }, j;
+    for (j = 0; j < 12; j++) mt.push({ i: { p: 0, a: 0 }, o: { p: 0, a: 0 } });
+    var byArea = order.map(function (ar) {
+      var at = { i: { p: 0, a: 0 }, o: { p: 0, a: 0 } };
+      var months = byAr[ar].map(function (m, k) {
+        ["i", "o"].forEach(function (kd) { at[kd].p += m[kd].p; at[kd].a += m[kd].a; mt[k][kd].p += m[kd].p; mt[k][kd].a += m[kd].a; tot[kd].p += m[kd].p; tot[kd].a += m[kd].a; });
+        var o = { month: y + "-" + ("0" + (k + 1)).slice(-2), income: pa(m.i), expense: pa(m.o), result: res(m.i, m.o) };
+        if (!m.i.set) o.income.planned = false;
+        if (!m.o.set) o.expense.planned = false;
+        return o;
+      });
+      return { area: arShow(ar), income: pa(at.i), expense: pa(at.o), result: res(at.i, at.o), months: months };
+    });
+    var out = {
+      year: +y, currency: isObj(d.set) && typeof d.set.cur === "string" && /^[A-Z]{3}$/.test(d.set.cur) ? d.set.cur : "EUR", model: PLAN_MODEL,
+      areas: ix.areas.map(function (a) { return a.n; }),
+      cells: cells.slice().sort(function (p1, p2) { return p1.mk < p2.mk ? -1 : p1.mk > p2.mk ? 1 : p1.ar < p2.ar ? -1 : p1.ar > p2.ar ? 1 : p1.k < p2.k ? -1 : p1.k > p2.k ? 1 : p1.c < p2.c ? -1 : p1.c > p2.c ? 1 : 0; })
+        .map(function (x) { var o = { month: x.mk, area: arShow(x.ar), kind: x.k === "i" ? "income" : "expense", amount: cents(x.a) }; if (x.c) o.category = catShow(x.c); return o; }),
+      total: { income: pa(tot.i), expense: pa(tot.o), result: res(tot.i, tot.o) },
+      months: mt.map(function (m, k) { return { month: y + "-" + ("0" + (k + 1)).slice(-2), income: pa(m.i), expense: pa(m.o), result: res(m.i, m.o) }; }),
+      by_area: byArea
+    };
+    if (only !== null) out.area = arShow(only);
+    if (a0.categories === true) {   // each category with a plan: its plan and actual per month
+      var byC = {};
+      cells.forEach(function (x) {
+        if (!x.c) return;
+        var key = (x.ar || "") + "|" + x.k + "|" + x.c;
+        if (!byC[key]) byC[key] = { ar: x.ar || "", k: x.k, c: x.c, p: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], a: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
+        byC[key].p[+x.mk.slice(5, 7) - 1] = x.a;
+      });
+      txs.forEach(function (x) {
+        var c = mainOf[x.c] || x.c, key = areaOfTx(x) + "|" + x.k + "|" + c;
+        if (byC[key]) byC[key].a[+x.d.slice(5, 7) - 1] += x.a || 0;
+      });
+      out.by_category = Object.keys(byC).sort().map(function (key) {
+        var b = byC[key];
+        return { area: arShow(b.ar), kind: b.k === "i" ? "income" : "expense", category: catShow(b.c),
+          months: b.p.map(function (p, k) { return { month: y + "-" + ("0" + (k + 1)).slice(-2), plan: cents(p), actual: cents(b.a[k]) }; }) };
+      });
+    }
+    return { ok: true, data: out };
+  }
+  function planWrite(d, args, now, undo) {
+    var list = args.cells;
+    if (!Array.isArray(list) || !list.length || list.length > PLAN_CALL) return { err: "cells must be a list of 1 to " + PLAN_CALL + " cells." };
+    if (!Array.isArray(d.pln)) d.pln = [];
+    var ix = bgIndex(d), seen = {}, plan = [], i;
+    for (i = 0; i < list.length; i++) {
+      var e = list[i], w = "cells[" + i + "]: ";
+      if (!isObj(e)) return { err: w + "must be an object." };
+      var mk = String(e.month == null ? "" : e.month);
+      if (!MC_RE.test(mk)) return { err: w + "month must be YYYY-MM." };
+      if (e.kind !== "expense" && e.kind !== "income") return { err: w + "kind must be expense or income." };
+      var k = e.kind === "income" ? "i" : "o", ar = "";
+      if (e.area !== undefined && e.area !== null && e.area !== "") {
+        var fa = findIn(ix.areas, e.area);
+        if (!fa) return { err: w + (ix.areas.length ? "no area \"" + String(e.area).slice(0, 60) + "\". Areas: " + ix.areas.map(function (a) { return a.n; }).join(", ") + " (\"\" = entries without an area)" : "Budget has no areas yet (budget_areas makes them); leave area out.") };
+        ar = fa.id;
+      }
+      var c = "";
+      if (e.category !== undefined && e.category !== null && e.category !== "") {
+        c = catOf(ix, e.category, k);
+        if (!c) return { err: w + "no " + e.kind + " category \"" + String(e.category).slice(0, 60) + "\". Categories: " + catList(ix, k) };
+        var cs = ix.cats.filter(function (q) { return q.id === c; })[0];
+        if (cs && cs.p) return { err: w + "\"" + cs.n + "\" is a subcategory; plan its main category (its entries count there)." };
+      }
+      var a = null;
+      if (e.remove !== true) {
+        a = planAmt(e.amount);
+        if (a === null) return { err: w + "amount must be an amount of 0 or more with at most 2 decimals, e.g. \"2400\" or \"350.50\" (remove: true takes a cell away)." };
+      }
+      var id = plnIdG(mk, k, ar, c);
+      if (seen[id]) return { err: w + "the same cell as cells[" + (seen[id] - 1) + "] (month, area, kind and category)." };
+      seen[id] = i + 1;
+      plan.push({ id: id, mk: mk, k: k, ar: ar, c: c, a: a });
+    }
+    plan.forEach(function (q) {
+      var cur = d.pln.filter(function (x) { return isObj(x) && x.id === q.id && !deadIn(d.tombs, "pln", x); })[0] || null;
+      if (q.a === null) {
+        if (!cur) return;
+        undo.p[q.id] = clone(cur); undo.pa[q.id] = null;
+        d.pln = d.pln.filter(function (x) { return !(isObj(x) && x.id === q.id); });
+        d.tombs["pln:" + q.id] = stampAfter(now, Math.max(d.tombs["pln:" + q.id] || 0, cur.m || 0));
+        return;
+      }
+      if (cur && cur.a === q.a) return;
+      var nx = { id: q.id, m: stampAfter(now, cur ? cur.m : (d.tombs["pln:" + q.id] || 0)), a: q.a, ar: q.ar, c: q.c, k: q.k, mk: q.mk };
+      undo.p[q.id] = cur ? clone(cur) : null; undo.pa[q.id] = nx.m;
+      delete d.tombs["pln:" + q.id];
+      d.pln = d.pln.filter(function (x) { return !(isObj(x) && x.id === q.id); }).concat([nx]);
+    });
+    d.pln.sort(function (p1, p2) { return p1.id < p2.id ? -1 : p1.id > p2.id ? 1 : 0; });
+    var n = Object.keys(undo.pa).length, gone = Object.keys(undo.pa).filter(function (id) { return undo.pa[id] === null; }).length;
+    return { done: (n - gone) + " plan cell" + (n - gone === 1 ? "" : "s") + " set" + (gone ? ", " + gone + " removed" : "") + "; budget_plan with the year reads the plan beside the actual amounts.", n: n };
+  }
   // AR-XF (6.02.00): budget_transfer — an entry that is money moved
   // between the owner's own accounts becomes a transfer (budget.js
   // normXfer: { id, m, d, a, f, t, n }), with its other side on the other
@@ -2395,6 +2567,16 @@
       d.tombs["mcl:" + mkA] = stampAfter(now, Math.max(d.tombs["mcl:" + mkA] || 0, curC.m || 0));
       return { ok: true, data: d, undo: undo, ids: [mkA], text: mkA + " reopened." };
     }
+    if (op === "plan") {    // YP-1
+      undo.p = {}; undo.pa = {};
+      var pr = planWrite(d, args, now, undo);
+      if (pr.err) return { ok: false, err: pr.err };
+      if (!pr.n) return { ok: false, err: "Nothing would change: the plan already looks like that." };
+      var t3 = {};
+      Object.keys(d.tombs).sort().forEach(function (k) { t3[k] = d.tombs[k]; });
+      d.tombs = t3;
+      return { ok: true, data: d, undo: undo, ids: Object.keys(undo.pa).sort(), text: pr.done };
+    }
     if (op === "rules") {   // MR-1
       undo.u = {}; undo.ua = {};
       var rr = rulesWrite(d, args, now, newId, undo);
@@ -2530,6 +2712,7 @@
     coll("cats", "cat", u.c, u.ca);
     coll("rule", "rule", u.u, u.ua);   // MR-1
     coll("mcl", "mcl", u.k, u.ka);     // MC-1
+    coll("pln", "pln", u.p, u.pa);     // YP-1
     coll("xfer", "xfer", u.x, u.xa);
     coll("adj", "adj", u.j, u.ja);
     coll("acc", "acc", u.ac, u.aca);
@@ -3565,7 +3748,7 @@
   // changes go through the Assistant's tools).
   var OWN_WRITES = { invoices: ["invoices_record", "invoices_payment", "invoices_received"], stock: ["stock_count", "stock_shop_sync"],   // ST-GATE: stock
                     publish: ["publish_link_kanban"] };   // KB-LINK2
-  var WRITES = { budget: ["budget_add", "budget_change", "budget_delete", "budget_areas", "budget_categories", "budget_transfer", "budget_balances", "budget_refresh", "budget_rules", "budget_month"],
+  var WRITES = { budget: ["budget_add", "budget_change", "budget_delete", "budget_areas", "budget_categories", "budget_transfer", "budget_balances", "budget_refresh", "budget_rules", "budget_month", "budget_plan"],
                  kanban: ["kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board", "portal_push"],   // KB-PORTAL: portal_push
                  newsletter: ["newsletter_groups", "newsletter_subscribers"] };   // NL-GROUPS: its groups (segments); NL-SUBS: adding subscribers (never shown back)
   // GATE-ACT (2026-11-08): the apps Claude may change with the
@@ -3592,7 +3775,7 @@
   // closedCall): its own change tools less budget_delete and
   // budget_transfer (it deletes entries too), and
   // create_items. applyQueue runs nothing else (defence in depth).
-  var QUEUED = ["budget_add", "budget_change", "budget_areas", "budget_categories", "budget_balances", "budget_delete", "budget_transfer", "budget_rules", "budget_month", "kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board", "create_items",
+  var QUEUED = ["budget_add", "budget_change", "budget_areas", "budget_categories", "budget_balances", "budget_delete", "budget_transfer", "budget_rules", "budget_month", "budget_plan", "kanban_add_cards", "kanban_move_cards", "kanban_change_card", "kanban_add_columns", "kanban_add_board", "create_items",
                 "invoices_record",   // INV-EXT
                 "invoices_payment",   // INV-PAY
                 "invoices_received",  // LINK-5
@@ -3749,21 +3932,21 @@
   var DIG_TXT = {
     en: { subject: "orOS: Claude's changes on {day}", intro: "Claude changed these in your orOS today ({n}):",
           undone: "undone", undo: "To undo one: orOS › Settings › Claude (orOS Gate) › Claude's changes.", items: "{n} items",
-          tools: { budget_add: "added Budget entries", budget_change: "changed a Budget entry", budget_delete: "deleted Budget entries", budget_areas: "changed Budget's areas", budget_categories: "changed Budget's categories", budget_rules: "changed Budget's import rules", budget_month: "closed or reopened a month in Budget", budget_transfer: "turned a Budget entry into a transfer", budget_balances: "matched Budget's account balances",
+          tools: { budget_add: "added Budget entries", budget_change: "changed a Budget entry", budget_delete: "deleted Budget entries", budget_areas: "changed Budget's areas", budget_categories: "changed Budget's categories", budget_rules: "changed Budget's import rules", budget_month: "closed or reopened a month in Budget", budget_plan: "changed Budget's year plan", budget_transfer: "turned a Budget entry into a transfer", budget_balances: "matched Budget's account balances",
                    kanban_add_cards: "added Kanban cards", kanban_move_cards: "moved Kanban cards", kanban_change_card: "changed a Kanban card",
                    kanban_add_columns: "added, renamed or set up Kanban columns", kanban_add_board: "made a Kanban board", invoices_record: "recorded invoices issued elsewhere", invoices_payment: "recorded payments on invoices", invoices_received: "recorded invoices received from suppliers", stock_count: "added or counted products in Stock", stock_shop_sync: "brought the shop's products and quantities into Stock", newsletter_groups: "made or changed recipient groups in Newsletter", newsletter_subscribers: "added subscribers to Newsletter", publish_link_kanban: "linked a Publishing title to a Kanban card",
                    create_items: "added items in {app}", change_item: "changed items in {app}", link_contact: "linked contacts in {app}",
                    link_items: "linked items in {app}", undo_change: "undid changes in {app}", edit_in_app: "changed documents in {app}", files_write: "wrote files", files_move: "moved files", files_delete: "deleted files" } },
     el: { subject: "orOS: οι αλλαγές του Claude στις {day}", intro: "Ο Claude έκανε σήμερα αυτές τις αλλαγές στο orOS σου ({n}):",
           undone: "αναιρέθηκε", undo: "Για αναίρεση: orOS › Ρυθμίσεις › Claude (orOS Gate) › Αλλαγές του Claude.", items: "{n} στοιχεία",
-          tools: { budget_add: "πρόσθεσε εγγραφές στο Budget", budget_change: "άλλαξε μια εγγραφή του Budget", budget_delete: "έσβησε εγγραφές του Budget", budget_areas: "άλλαξε τους τομείς του Budget", budget_categories: "άλλαξε τις κατηγορίες του Budget", budget_rules: "άλλαξε τους κανόνες εισαγωγής του Budget", budget_month: "έκλεισε ή άνοιξε ξανά έναν μήνα στο Budget", budget_transfer: "έκανε μια εγγραφή του Budget μεταφορά", budget_balances: "συμφώνησε τα υπόλοιπα λογαριασμών του Budget",
+          tools: { budget_add: "πρόσθεσε εγγραφές στο Budget", budget_change: "άλλαξε μια εγγραφή του Budget", budget_delete: "έσβησε εγγραφές του Budget", budget_areas: "άλλαξε τους τομείς του Budget", budget_categories: "άλλαξε τις κατηγορίες του Budget", budget_rules: "άλλαξε τους κανόνες εισαγωγής του Budget", budget_month: "έκλεισε ή άνοιξε ξανά έναν μήνα στο Budget", budget_plan: "άλλαξε το ετήσιο πλάνο του Budget", budget_transfer: "έκανε μια εγγραφή του Budget μεταφορά", budget_balances: "συμφώνησε τα υπόλοιπα λογαριασμών του Budget",
                    kanban_add_cards: "πρόσθεσε κάρτες στο Kanban", kanban_move_cards: "μετακίνησε κάρτες στο Kanban", kanban_change_card: "άλλαξε μια κάρτα του Kanban",
                    kanban_add_columns: "πρόσθεσε, μετονόμασε ή ρύθμισε στήλες στο Kanban", kanban_add_board: "έφτιαξε πίνακα στο Kanban", invoices_record: "κατέγραψε παραστατικά που εκδόθηκαν αλλού", invoices_payment: "κατέγραψε πληρωμές τιμολογίων", invoices_received: "κατέγραψε τιμολόγια αγορών", stock_count: "πρόσθεσε ή μέτρησε προϊόντα στο Απόθεμα", stock_shop_sync: "έφερε τα προϊόντα και τις ποσότητες του καταστήματος στο Απόθεμα", newsletter_groups: "έφτιαξε ή άλλαξε ομάδες παραληπτών στο Newsletter", newsletter_subscribers: "πρόσθεσε συνδρομητές στο Newsletter", publish_link_kanban: "συνέδεσε έναν τίτλο του Publishing με κάρτα του Kanban",
                    create_items: "πρόσθεσε εγγραφές ({app})", change_item: "άλλαξε εγγραφές ({app})", link_contact: "συνέδεσε επαφές ({app})",
                    link_items: "συνέδεσε εγγραφές ({app})", undo_change: "αναίρεσε αλλαγές ({app})", edit_in_app: "άλλαξε έγγραφα ({app})", files_write: "έγραψε αρχεία", files_move: "μετακίνησε αρχεία", files_delete: "έσβησε αρχεία" } },
     de: { subject: "orOS: Claudes Änderungen am {day}", intro: "Claude hat heute Folgendes in deinem orOS geändert ({n}):",
           undone: "rückgängig gemacht", undo: "Rückgängig machen: orOS › Einstellungen › Claude (orOS Gate) › Claudes Änderungen.", items: "{n} Einträge",
-          tools: { budget_add: "Budget-Einträge hinzugefügt", budget_change: "einen Budget-Eintrag geändert", budget_delete: "Budget-Einträge gelöscht", budget_areas: "die Bereiche im Budget geändert", budget_categories: "die Kategorien im Budget geändert", budget_rules: "die Importregeln im Budget geändert", budget_month: "einen Monat im Budget abgeschlossen oder wieder geöffnet", budget_transfer: "einen Budget-Eintrag in eine Umbuchung verwandelt", budget_balances: "die Kontostände im Budget abgeglichen",
+          tools: { budget_add: "Budget-Einträge hinzugefügt", budget_change: "einen Budget-Eintrag geändert", budget_delete: "Budget-Einträge gelöscht", budget_areas: "die Bereiche im Budget geändert", budget_categories: "die Kategorien im Budget geändert", budget_rules: "die Importregeln im Budget geändert", budget_month: "einen Monat im Budget abgeschlossen oder wieder geöffnet", budget_plan: "den Jahresplan im Budget geändert", budget_transfer: "einen Budget-Eintrag in eine Umbuchung verwandelt", budget_balances: "die Kontostände im Budget abgeglichen",
                    kanban_add_cards: "Kanban-Karten hinzugefügt", kanban_move_cards: "Kanban-Karten verschoben", kanban_change_card: "eine Kanban-Karte geändert",
                    kanban_add_columns: "Kanban-Spalten hinzugefügt, umbenannt oder eingestellt", kanban_add_board: "ein Kanban-Board angelegt", invoices_record: "anderswo ausgestellte Rechnungen erfasst", invoices_payment: "Zahlungen zu Rechnungen erfasst", invoices_received: "Eingangsrechnungen erfasst", stock_count: "Produkte im Lager hinzugefügt oder gezählt", stock_shop_sync: "Produkte und Mengen des Shops ins Lager übernommen", newsletter_groups: "Empfängergruppen im Newsletter angelegt oder geändert", newsletter_subscribers: "Abonnenten zum Newsletter hinzugefügt", publish_link_kanban: "einen Publishing-Titel mit einer Kanban-Karte verbunden",
                    create_items: "Einträge hinzugefügt ({app})", change_item: "Einträge geändert ({app})", link_contact: "Kontakte verknüpft ({app})",
@@ -3995,7 +4178,7 @@
   }
   var core = { mailAttArgs: mailAttArgs, mailAttPick: mailAttPick, mailAttBlocked: mailAttBlocked, mailAttFile: mailAttFile, mailAttArch: mailAttArch, mailZipPath: mailZipPath, mailZipPlan: mailZipPlan, MAIL_ZIP_WHY: MAIL_ZIP_WHY, MAIL_ATT_MAX: MAIL_ATT_MAX, MAIL_ZIP_TOTAL: MAIL_ZIP_TOTAL, mailArgs: mailArgs, mailMask: mailMask, mailPlainRx: mailPlainRx, mailRef: mailRef, mailRefParse: mailRefParse, mailPick: mailPick, mailRows: mailRows, mailSummary: mailSummary, mailItem: mailItem, MAIL_NOTE: MAIL_NOTE,
               screenTool: screenTool, SCREEN_HELD: SCREEN_HELD, BACK_OK: BACK_OK, delCount: delCount, refsOf: refsOf, delWhat: delWhat, NEVER: NEVER, SENSITIVE: SENSITIVE, sensitive: sensitive, HELPERS: HELPERS, helperClean: helperClean, helperMerge: helperMerge, budgetLines: budgetLines, bankNowText: bankNowText, BANK_GAP: BANK_GAP, accBals: accBals, dupPairs: dupPairs, bglCopy: bglCopy, invoiceList: invoiceList, invoicesRecord: invoicesRecord, invoicesBills: invoicesBills, invoicesUndo: invoicesUndo, invoicesPay: invoicesPay, OWN_WRITES: OWN_WRITES, stockItems: stockItems, stockCount: stockCount, stockShopPlan: stockShopPlan, stockBrand: stockBrand, stockApply: stockApply, stockUndo: stockUndo, stockAfter: stockAfter, nlGroups: nlGroups, nlGroupsRead: nlGroupsRead, nlGroupsUndo: nlGroupsUndo, nlGroupsAfter: nlGroupsAfter, nlAnswer: nlAnswer, nlSubs: nlSubs, nlSubsAnswer: nlSubsAnswer, NLS: NLS, NLG: NLG, publishTitles: publishTitles, pubLink: pubLink, pubLinkUndo: pubLinkUndo, portalShops: portalShops, portalPlans: portalPlans, portalCard: portalCard, portalReport: portalReport, portalPush: portalPush, portalNone: portalNone, portalSend: portalSend, PORTAL_WHY: PORTAL_WHY,
-               relayOf: relayOf, RELAY: RELAY, isLate: isLate, budgetWrite: budgetWrite, budgetUndo: budgetUndo, canWrite: canWrite,
+               relayOf: relayOf, RELAY: RELAY, isLate: isLate, budgetWrite: budgetWrite, budgetUndo: budgetUndo, planRead: planRead, plnIdG: plnIdG, PLAN_CALL: PLAN_CALL, canWrite: canWrite,
                kanbanWrite: kanbanWrite, kanbanUndo: kanbanUndo, lvFrom: lvFrom, joinHash: joinHash, chgMerge: chgMerge, seatMerge: seatMerge, seatClean: seatClean,
                stableArgs: stableArgs, digMerge: digMerge, digClean: digClean, digDue: digDue, digText: digText, ymd: ymd,
                WRITES: WRITES, ACT: ACT, DOCS: DOCS, QUEUED: QUEUED, actable: actable, ACT_TOOLS: ACT_TOOLS, ACT_OPEN: ACT_OPEN, ACT_WRITE: ACT_WRITE, writable: writable, ASK_OVER: ASK_OVER, packHits: packHits, allowed: allowed, toolsOf: toolsOf,
@@ -4536,6 +4719,10 @@
       // of about 400 days (ans.__bgl, bglCopy) and the relay answers any range
       if (LINES[id] && id !== "budget") calls.push([LINES[id], {}]);
       if (id === "newsletter") calls.push(["newsletter_groups", {}]);   // NL-GROUPS: the groups, read with orOS closed
+      if (id === "budget") {   // YP-1: this year's and next year's plan, read with orOS closed
+        calls.push(["budget_plan", { year: d.getFullYear() }]);
+        calls.push(["budget_plan", { year: d.getFullYear() + 1 }]);
+      }
     });
     // 6.05.02: what Claude changed (the last 30 days), as the default answer
     calls.push(["change_history", { _def: 1 }]);
@@ -5582,7 +5769,13 @@
         return Object.assign({ a: ["budget"], k: r && typeof r.n === "number" ? r.n : 0 }, bankNowText(r, Date.now()));
       }, function () { return { ok: false, c: "The bank update failed on the device. Nothing was read." }; });
     }
-    var op = { budget_add: "add", budget_change: "change", budget_delete: "delete", budget_areas: "areas", budget_categories: "cats", budget_transfer: "xfer", budget_balances: "bal", budget_rules: "rules", budget_month: "month" }[name];
+    var op = { budget_add: "add", budget_change: "change", budget_delete: "delete", budget_areas: "areas", budget_categories: "cats", budget_transfer: "xfer", budget_balances: "bal", budget_rules: "rules", budget_month: "month", budget_plan: "plan" }[name];
+    // YP-1: budget_plan without cells only reads (Budget readable)
+    if (op === "plan" && !(isObj(args) && args.cells !== undefined)) {
+      if (okIds.indexOf("budget") < 0) return Promise.resolve({ ok: false, c: "The owner does not let Claude read Budget." });
+      var rp = planRead(readStore("oros-budget-data"), args);
+      return Promise.resolve(rp.ok ? { ok: true, a: ["budget"], k: rp.data.cells.length, c: JSON.stringify(rp.data) } : { ok: false, c: rp.err });
+    }
     if (op) return change(op, args, p, names, opt.at);
     var kop = { kanban_add_cards: "add_cards", kanban_move_cards: "move_cards", kanban_change_card: "change_card", kanban_add_columns: "add_columns", kanban_add_board: "add_board" }[name];
     if (kop) return kanbanChange(kop, args, p, names, opt.at);
@@ -6119,7 +6312,7 @@
       if (at && lateIn(bd, r.data, at)) return { ok: false, late: 1, c: LATE_TXT };
       if (!writeJSON("oros-budget-data", r.data)) return { ok: false, c: "orOS could not save the change on the device; nothing was changed." };
       try { if (root.orosSync && typeof root.orosSync.markDirty === "function") root.orosSync.markDirty(); } catch (e) {}
-      var uid = remember("budget", { cats: "budget_categories", xfer: "budget_transfer", bal: "budget_balances", rules: "budget_rules", month: "budget_month" }[op] || "budget_" + op, r.undo, now, r.ids.length);
+      var uid = remember("budget", { cats: "budget_categories", xfer: "budget_transfer", bal: "budget_balances", rules: "budget_rules", month: "budget_month", plan: "budget_plan" }[op] || "budget_" + op, r.undo, now, r.ids.length);
       return { ok: true, a: ["budget"], k: r.ids.length, u: uid, c: JSON.stringify({ done: r.text, ids: r.ids }) };
     });
   }

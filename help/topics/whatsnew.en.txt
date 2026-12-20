@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.62.00
+- **A year plan in Budget.** Budget › Plan now starts with a Year plan: for each month, how much you expect to earn and spend, per area (or for everything without an area), next to what really came in and went out. Pick an area, tap a month to set it, and tick "Also for the rest of the year" to fill the months after it in one go. The envelopes stay below it as before.
+- **Claude and the Assistant can fill the plan.** Through orOS Gate (budget_plan) and the Assistant, a whole year can be read or entered at once (up to 200 cells, all or none), per month, area, income or expense and, if you like, per category. You are notified and can undo it, as with other Budget changes.
+
 ## Version 10.61.00
 - **What an effect learnt goes to REAPER and back.** Noise Reduction's noise profile, Drum Machine's pattern and the other things a NULL JSFX effect learns in Studio are now written into a linked REAPER project by Save to REAPER, and come back into Studio when you open it from REAPER (JSFX and CLAP).
 - **Your own tunings per song.** NULL JSFX instruments with Tuning (from NULL JSFX 4.5) play your own Scala tunings on User 1 to User 8: load a file under the Tuning control. Each song keeps its own files, Save to REAPER writes them beside the project, and the orOS Studio script in REAPER puts them where REAPER reads them.
