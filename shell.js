@@ -20381,6 +20381,8 @@
       },
       a11y: { get: a11ySnapshot, set: a11ySetUser },
       media: qsMedia,
+      // QS-PICK-1: "{c} copied" after Pick a colour.
+      toast: function (kind, msg) { scToast(kind === "ok" ? "" : kind, msg); },
       // QS-SHOT-1: the menu search and a screenshot (not in a single app).
       search: SOLO ? null : function (text) { ovToMenu(String(text || "").slice(0, 200)); },
       shot: SOLO ? null : function (kind) { if (hasApp("capture")) shotTake(kind === "region" ? "region" : "screen"); },
