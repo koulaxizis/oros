@@ -119,6 +119,36 @@
         else moves.push({ d: b.due, a: -bal, t: (b.num || "—") + (ctx.strict ? "" : " · " + b.sup.name), app: "invoices" });
       });
       return { moves: moves, late: late };
+    },
+    // Πίνακας W26 (BR-TODAY-40): what is owed to you (open documents,
+    // by how late) and what you owe (open bills), in one currency
+    // (ctx.cur, else the one with the most open). Read-only; no names
+    // under Sensitive work.
+    stats: function (ctx) {
+      var C = root.OrosInvoicesCore;
+      if (!C) return null;
+      var data = C.parse(ctx.readRaw(C.STORAGE_KEY));
+      if (!data) return null;
+      var rows = C.dueRows(data, ctx.today, "9999-12-31").filter(function (r) { return r.bal > 0 && r.cur; });
+      var per = {};
+      rows.forEach(function (r) { per[r.cur] = (per[r.cur] || 0) + r.bal; });
+      var cur = ctx.cur && per[ctx.cur] ? ctx.cur : Object.keys(per).sort(function (a, b) { return per[b] - per[a]; })[0] || ctx.cur || "EUR";
+      var age = { due: 0, a: 0, b: 0, c: 0 }, who = {}, n = 0, owed = 0;
+      rows.forEach(function (r) {
+        if (r.cur !== cur) return;
+        n++; owed += r.bal;
+        var late = r.due && r.due < ctx.today ? ctx.diff(r.due, ctx.today) : 0;
+        if (late <= 0) age.due += r.bal; else if (late <= 30) age.a += r.bal; else if (late <= 60) age.b += r.bal; else age.c += r.bal;
+        if (!ctx.strict && r.who) who[r.who] = (who[r.who] || 0) + r.bal;
+      });
+      var top = Object.keys(who).sort(function (a, b) { return who[b] - who[a]; }).slice(0, 3).map(function (k) { return { who: k, bal: who[k] }; });
+      var iowe = 0, bills = 0;
+      if (typeof C.billBalance === "function") C.live(data.bills || []).forEach(function (b) {
+        if (b.cur !== cur) return;
+        var v = C.billBalance(data, b);
+        if (v > 0) { iowe += v; bills++; }
+      });
+      return { cur: cur, owed: owed, n: n, age: age, top: top, iowe: iowe, bills: bills, other: Object.keys(per).length > 1 };
     }
   };
 

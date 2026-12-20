@@ -132,6 +132,41 @@
         due.forEach(function (d) { moves.push({ d: d.next, a: -d.a, t: String(d.n || ""), app: "budget" }); });
       }
       return { cur: cur, start: start, other: other, moves: moves };
+    },
+    // Πίνακας W26 (BR-TODAY-40): the balance and the income and expenses
+    // of the last 12 months as Budget counts them (match.js monthTotals:
+    // a Ledger record outside an account counts nowhere). Read-only.
+    stats: function (ctx) {
+      var raw = ctx.readJSON(KEY);
+      if (!raw || typeof raw !== "object") return null;
+      var P = root.OrosBudgetPlan;
+      var cur = raw.set && typeof raw.set.cur === "string" && /^[A-Z]{3}$/.test(raw.set.cur) ? raw.set.cur : "EUR";
+      var bal = null, acc = {};
+      (Array.isArray(raw.acc) ? raw.acc : []).forEach(function (a) { if (a && typeof a.id === "string") acc[a.id] = 1; });
+      if (P && typeof P.balancesFx === "function" && Array.isArray(raw.acc) && raw.acc.length) {
+        var b = {}, sum = 0, any = false;
+        try { b = P.balancesFx(raw, ctx.today, cur, null); } catch (e) { b = {}; }
+        raw.acc.forEach(function (a) {
+          if (!a || typeof b[a.id] !== "number" || (a.cur && a.cur !== cur)) return;
+          sum += b[a.id]; any = true;
+        });
+        if (any) bal = sum;
+      }
+      var y = +ctx.today.slice(0, 4), m = +ctx.today.slice(5, 7), months = [], idx = {};
+      for (var i = 11; i >= 0; i--) {
+        var mm = m - i, yy = y;
+        while (mm < 1) { mm += 12; yy--; }
+        var mk = yy + "-" + (mm < 10 ? "0" : "") + mm;
+        idx[mk] = months.length;
+        months.push({ mk: mk, i: 0, o: 0 });
+      }
+      (Array.isArray(raw.tx) ? raw.tx : []).forEach(function (x) {
+        if (!x || typeof x.d !== "string" || typeof x.a !== "number" || x.d > ctx.today) return;
+        var k = idx[x.d.slice(0, 7)];
+        if (k === undefined || (x.src === "pl" && !(x.ac && acc[x.ac]))) return;
+        if (x.k === "i") months[k].i += x.a; else if (x.k === "o") months[k].o += x.a;
+      });
+      return { cur: cur, bal: bal, months: months };
     }
   };
 

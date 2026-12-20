@@ -283,6 +283,32 @@
                late: iv ? iv.late : { in: 0, out: 0 }, today: today };
     });
   }
+  // Πίνακας W26 (BR-TODAY-40): the figures of the number row and the
+  // charts, from the Budget, Billing and Shop providers' stats(ctx)
+  // (read-only), when they are on in the summary. Never under
+  // Sensitive work. → Promise<null | { strict: true } | { budget?, invoices?, shop? }>
+  var STATS_APPS = ["budget", "invoices", "shop"];
+  function stats() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var apps = todayApps().filter(function (a) { return STATS_APPS.indexOf(a.id) >= 0 && A.appOn(data, a.id); });
+    if (!apps.length) return Promise.resolve(null);
+    if (strictOn()) return Promise.resolve({ strict: true });
+    return Promise.all(apps.map(function (a) { return loadApp(a, version); })).then(function () {
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
+                  addDays: A.addDays, diff: A.diff, strict: false };
+      var out = {}, any = false;
+      ["budget", "invoices", "shop"].forEach(function (id) {
+        if (!apps.some(function (a) { return a.id === id; })) return;
+        var p = provider(id), r = null;
+        if (p && typeof p.stats === "function") { try { r = p.stats(ctx); } catch (x) { r = null; } }
+        if (id === "budget" && r && r.cur) ctx.cur = r.cur;
+        if (r) { out[id] = r; any = true; }
+      });
+      return any ? out : null;
+    });
+  }
   function agendaApps() {
     return todayApps().map(function (a) { return a.id; }).filter(function (id) { return !NEVER_AGENDA[id]; });
   }
@@ -604,6 +630,7 @@
     attn: attn,
     setAttn: setAttn,
     cash: cash,
+    stats: stats,
     board: board,
     aiUse: aiUse,
     askText: A.askText

@@ -8,7 +8,7 @@ const css = fs.readFileSync(path.join(__dirname, "..", "today", "today.css"), "u
 
 test("the command bar, then Attention, come first outside Customise", () => {
   assert.match(js, /sort\(function \(a, b\) \{ return editing \? 0 : cmdFirst\(b\) - cmdFirst\(a\); \}\)/);
-  assert.match(js, /id === "cmd" \? 2 : id === "attn" \? 1 : 0/);
+  assert.match(js, /id === "cmd" \? 3 : id === "attn" \? 2 : id === "kpi" \? 1 : 0/);
 });
 
 test("Continue and the suggestion are slim lines", () => {

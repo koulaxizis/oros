@@ -196,6 +196,10 @@
       "cs.none": "Nothing comes or goes in the next {n} days", "cs.strict": "Hidden during Sensitive work",
       "cs.wait": "Working out…", "cs.hint": "A forecast only: nothing is booked. Tap to open Budget.", "cs.chart": "Balance day by day", "cs.open": "Open",
       // Πίνακας W12: AI use
+      "w.kpi": "Your numbers", "d.kpi": "Balance, this month's money in and out, what you are owed and the month's orders, from Budget, Billing and Shop",
+      "k.bal": "Balance", "k.in": "In this month", "k.out": "Out this month", "k.owed": "Owed to you", "k.owedLate": "{m} late", "k.owedNone": "nothing late",
+      "k.orders": "Orders this month", "k.wait": "{n} waiting", "k.prev": "last month {m}", "k.open": "{k}: {v}. Open {app}",
+      "k.strict": "Hidden during Sensitive work", "k.none": "Budget, Billing and Shop fill this row as you use them.",
       "w.ai": "AI use · this month", "d.ai": "What the Assistant used on your own AI keys this month, and Claude's requests through orOS Gate today",
       "ai.open": "Open", "ai.est": "estimate from list prices", "ai.tok": "{n} tokens", "ai.near": "80% of your limit used", "ai.over": "Your limit is used up",
       "ai.web": "{n} web searches by the service", "ai.tav": "Tavily searches {n} of {max} free", "ai.none": "The Assistant has used no AI service this month",
@@ -372,6 +376,10 @@
       "cs.other": "{n} λογαριασμοί σε άλλο νόμισμα μένουν έξω", "cs.noAcc": "Κανένας λογαριασμός στα Έσοδα & Έξοδα: μόνο τι μπαίνει και τι βγαίνει",
       "cs.none": "Τίποτα δεν μπαίνει ούτε βγαίνει τις επόμενες {n} μέρες", "cs.strict": "Κρυμμένο όσο είναι ενεργή η Ευαίσθητη δουλειά",
       "cs.wait": "Υπολογίζεται…", "cs.hint": "Μόνο πρόβλεψη: τίποτα δεν καταχωρείται. Πάτα για τα Έσοδα & Έξοδα.", "cs.chart": "Υπόλοιπο μέρα με τη μέρα", "cs.open": "Άνοιγμα",
+      "w.kpi": "Τα νούμερά σου", "d.kpi": "Υπόλοιπο, έσοδα και έξοδα του μήνα, τι σου χρωστάνε και οι παραγγελίες του μήνα, από τα Έσοδα & Έξοδα, την Τιμολόγηση και το Κατάστημα",
+      "k.bal": "Υπόλοιπο", "k.in": "Έσοδα μήνα", "k.out": "Έξοδα μήνα", "k.owed": "Σου χρωστάνε", "k.owedLate": "{m} καθυστερούν", "k.owedNone": "τίποτα σε καθυστέρηση",
+      "k.orders": "Παραγγελίες μήνα", "k.wait": "{n} σε αναμονή", "k.prev": "προηγ. μήνας {m}", "k.open": "{k}: {v}. Άνοιγμα: {app}",
+      "k.strict": "Κρυφά όσο είναι ενεργή η Ευαίσθητη εργασία", "k.none": "Τα Έσοδα & Έξοδα, η Τιμολόγηση και το Κατάστημα γεμίζουν αυτή τη σειρά καθώς τα χρησιμοποιείς.",
       "w.ai": "Χρήση AI · αυτόν τον μήνα", "d.ai": "Τι χρησιμοποίησε ο Βοηθός με τα δικά σου κλειδιά AI αυτόν τον μήνα, και τα αιτήματα του Claude μέσω του orOS Gate σήμερα",
       "ai.open": "Άνοιγμα", "ai.est": "εκτίμηση από τις τιμές καταλόγου", "ai.tok": "{n} tokens", "ai.near": "Χρησιμοποιήθηκε το 80% του ορίου σου", "ai.over": "Το όριό σου εξαντλήθηκε",
       "ai.web": "{n} αναζητήσεις στο διαδίκτυο από την υπηρεσία", "ai.tav": "Αναζητήσεις Tavily {n} από {max} δωρεάν", "ai.none": "Ο Βοηθός δεν χρησιμοποίησε υπηρεσία AI αυτόν τον μήνα",
@@ -572,6 +580,17 @@
     try { var raw = localStorage.getItem(LAYOUT_KEY); return raw ? L.parse(raw) : L.defaults(); }
     catch (e) { return L.defaults(); }
   })();
+  // Πίνακας W26: the number row joins a saved layout once on this device.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-kpi")) return;
+      localStorage.setItem("oros-today-kpi", "1");
+      if (localStorage.getItem(LAYOUT_KEY) && L.ids(layout).indexOf("kpi") < 0) {
+        layout = L.withKpi(layout);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
   function setLayout(next) {
     layout = L.norm(next);
     try {
@@ -733,6 +752,7 @@
       assist = assistState(res);
       weekAhead(res);
       cashLoad(res);
+      statsLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -823,8 +843,9 @@
       cols.appendChild(node);
     }
     var at = 0, shown = 0;
-    // W15: outside Customise the command bar, then «Προσοχή» (each on
-    // its own, not in a group) come first under the title (stable sort).
+    // W15: outside Customise the command bar, then «Προσοχή» and (W26)
+    // the number row (each on its own, not in a group) come first under
+    // the title (stable sort).
     L.blocks(layout).sort(function (a, b) { return editing ? 0 : cmdFirst(b) - cmdFirst(a); }).forEach(function (b) {
       var list = b.item ? [b.item] : b.items;
       if (b.group) put(editing ? groupEdit(b.group, b.items.length) : groupHead(b.group, b.items.length));
@@ -859,7 +880,7 @@
 
   function cmdFirst(b) {
     var id = b.item ? b.item.id : "";
-    return id === "cmd" ? 2 : id === "attn" ? 1 : 0;
+    return id === "cmd" ? 3 : id === "attn" ? 2 : id === "kpi" ? 1 : 0;
   }
 
   // Masonry (wave 49): from 900 px a run of one-column widgets is two
@@ -922,6 +943,7 @@
     if (id === "cmd") return cmdWidget(it);
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
+    if (id === "kpi") return kpiWidget(it, res);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -2308,6 +2330,65 @@
   // out by today/cash.js from what Budget and Billing give the shell
   // (orosToday.cash). Read-only: a tap opens Budget. "Hide amounts"
   // (the Attention widget's switch) shows •••.
+  // ---------- Πίνακας W26: the number row (BR-TODAY-40) ----------
+  var statsRes = null, statsSeq = 0;
+  function statsLoad(res) {
+    var H = host(), my = ++statsSeq;
+    if (!H || typeof H.stats !== "function" || L.ids(layout).indexOf("kpi") < 0) return;
+    H.stats().then(function (o) {
+      if (my !== statsSeq) return;
+      var was = JSON.stringify(statsRes);
+      statsRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(statsRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function kpiTiles(v) {
+    var out = [], b = v.budget, iv = v.invoices, sh = v.shop;
+    if (b && b.cur) {
+      var ms = b.months || [], cur = ms[ms.length - 1], prev = ms[ms.length - 2];
+      if (typeof b.bal === "number") out.push({ k: "k.bal", v: cashMoney(b.bal, b.cur), app: "budget", tab: "money", neg: b.bal < 0 });
+      if (cur) {
+        out.push({ k: "k.in", v: cashMoney(cur.i, b.cur), sub: prev ? t("k.prev", { m: cashMoney(prev.i, b.cur) }) : "", app: "budget", tab: "money" });
+        out.push({ k: "k.out", v: cashMoney(cur.o, b.cur), sub: prev ? t("k.prev", { m: cashMoney(prev.o, b.cur) }) : "", app: "budget", tab: "money" });
+      }
+    }
+    if (iv && iv.cur && (iv.n || iv.bills)) {
+      var late = (iv.age ? iv.age.a + iv.age.b + iv.age.c : 0);
+      out.push({ k: "k.owed", v: cashMoney(iv.owed, iv.cur), sub: late > 0 ? t("k.owedLate", { m: cashMoney(late, iv.cur) }) : t("k.owedNone"), app: "invoices", tab: "money", warn: late > 0 });
+    }
+    if (sh && Array.isArray(sh.shops)) {
+      var o = 0, pe = 0, any = false;
+      sh.shops.forEach(function (x) { if (x.month) { any = true; o += x.month.o; pe += x.month.pe; } });
+      if (any) out.push({ k: "k.orders", v: String(o), sub: pe ? t("k.wait", { n: pe }) : "", app: "shop", tab: "shop", warn: pe > 0 });
+    }
+    return out;
+  }
+  function kpiWidget(it, res) {
+    var r = statsRes && statsRes.today === res.today ? statsRes.v : undefined;
+    if (r === null && !editing) return null;
+    var box = shellOf(it);
+    box.className += " tile kpi-w";
+    box.setAttribute("aria-label", t("w.kpi"));
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r === null) { box.appendChild(el("div", "more", t("k.none"))); return box; }
+    if (r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
+    var tab = lens(), list = kpiTiles(r).filter(function (x) { return tab === "all" || x.tab === tab; });
+    if (!list.length) return editing ? box : null;
+    var row = el("div", "kpi-row");
+    list.forEach(function (x) {
+      var b = el("button", "kpi" + (x.warn ? " warn" : "") + (x.neg ? " neg" : ""));
+      b.type = "button";
+      b.appendChild(el("span", "kpi-k", t(x.k)));
+      b.appendChild(el("span", "kpi-v", x.v));
+      if (x.sub) b.appendChild(el("span", "kpi-s", x.sub));
+      b.setAttribute("aria-label", t("k.open", { k: t(x.k), v: x.v + (x.sub ? " (" + x.sub + ")" : ""), app: appInfo(x.app).name }));
+      b.addEventListener("click", function () { if (editing) return; var H = host(); if (H) H.open(x.app); });
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+    return box;
+  }
+
   var CASH_DAYS = 30, cashRes = null, cashSeq = 0;
   function cashLoad(res) {
     var H = host(), my = ++cashSeq;

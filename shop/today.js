@@ -59,6 +59,32 @@
         });
       });
       return out;
+    },
+    // Πίνακας W26 (BR-TODAY-40): each shop's month (orders, gross,
+    // waiting), its best titles of the year and what it owes its
+    // creators, from the last read. Read-only.
+    stats: function (ctx) {
+      var d = ctx.readJSON(KEY);
+      if (!isObj(d) || !isObj(d.shops)) return null;
+      var shops = [];
+      Object.keys(d.shops).sort().forEach(function (a) {
+        var e = d.shops[a];
+        if (!isObj(e) || !(Number(e.m) > 0)) return;
+        var x = isObj(e.x) ? e.x : {}, s = isObj(x.sales) ? x.sales : {};
+        var mo = isObj(s.month) ? s.month : null;
+        var o = { a: a, cur: typeof e.cur === "string" ? e.cur : "", at: Number(e.m) };
+        if (mo) o.month = { o: Number(mo.o) || 0, g: Number(mo.g) || 0, pe: Number(mo.pe) || 0 };
+        if (isObj(x.titles) && Array.isArray(x.titles.rows)) {
+          o.titles = x.titles.rows.slice(0, 8).map(function (r) { return { n: String(r.n || ""), q: Number(r.q) || 0, s: Number(r.s) || 0 }; });
+        }
+        if (isObj(x.splits) && Array.isArray(x.splits.rows)) {
+          var rem = 0;
+          x.splits.rows.forEach(function (r) { if (r && Number(r.rem) > 0) rem += Number(r.rem); });
+          o.owe = rem;
+        }
+        shops.push(o);
+      });
+      return shops.length ? { shops: shops } : null;
     }
     // no open(): Today falls back to __orosOpenAt("shop", target)
   };

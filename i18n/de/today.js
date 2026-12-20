@@ -417,5 +417,19 @@ orosPack("de", "today", {
  "sv.on": "Einfache Ansicht",
  "sv.onHint": "Eine kurze Übersicht: die Befehlsleiste, die fünf dringendsten Zeilen und heute. Anpassen und die Reiter gibt es in der ganzen Übersicht.",
  "sv.off": "Ganze Übersicht. Die einfache Ansicht findest du in den Einstellungen (Zahnrad).",
- "a.cutN": "{n} weitere: alle zeigen"
+ "a.cutN": "{n} weitere: alle zeigen",
+ "w.kpi": "Deine Zahlen",
+ "d.kpi": "Kontostand, Einnahmen und Ausgaben des Monats, was man dir schuldet und die Bestellungen des Monats, aus Budget, Rechnungen und Shop",
+ "k.bal": "Kontostand",
+ "k.in": "Einnahmen (Monat)",
+ "k.out": "Ausgaben (Monat)",
+ "k.owed": "Man schuldet dir",
+ "k.owedLate": "{m} überfällig",
+ "k.owedNone": "nichts überfällig",
+ "k.orders": "Bestellungen (Monat)",
+ "k.wait": "{n} warten",
+ "k.prev": "Vormonat {m}",
+ "k.open": "{k}: {v}. {app} öffnen",
+ "k.strict": "Während sensibler Arbeit verborgen",
+ "k.none": "Budget, Rechnungen und Shop füllen diese Zeile, sobald du sie nutzt."
 });
