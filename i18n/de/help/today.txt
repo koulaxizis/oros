@@ -136,6 +136,7 @@ Das Widget füllt sich, während orOS offen ist, und bleibt von selbst aktuell, 
 - Tasten (wenn du nicht tippst): [[J]] und [[K]] gehen zur nächsten oder vorigen Zeile, [[Enter]] öffnet sie, [[X]] auf einer Zeile von Braucht dich heißt „Weiß ich“ (verborgen, bis sich etwas ändert), [[S]] verbirgt sie bis morgen, [[/]] geht zur Befehlsleiste und [[?]] zeigt diese Liste.
 - Die erste Zeile der Übersicht sagt deinen Tag in einem Satz: wie viel dich jetzt braucht, wie viel überfällig ist und, wenn die Kassenprognose auf der Übersicht ist, den niedrigsten Kontostand der nächsten Tage.
 - Auf einem Touchscreen wischst du eine Zeile von Braucht dich: nach rechts markiert eine Aufgabe als erledigt (ihre App hakt sie ab) oder, bei allem anderen, „Weiß ich“; nach links verbirgt sie bis morgen. Ein kurzes Wischen springt zurück und tut nichts.
+- Braucht dich ist der eine Ort für deine Aufgaben: eine Aufgabe, die dort steht, erscheint nicht noch einmal unter Überfällig, Heute oder Demnächst (Termine, Gewohnheiten und die Aufgaben eines geschlossenen Bereichs bleiben dort). Die Abendkarte für morgen kommt nach der Befehlsleiste und Braucht dich.
 
 ## Frag die Übersicht
 - `Frag die Übersicht` nimmt eine Frage zu deinem Tag. Sie geht mit den Zusammenfassungen deiner Apps an den Assistenten und deinen eigenen KI-Dienst; zuerst siehst du die Apps mit „Erst fragen“, Apps mit „Nie“ werden nicht gelesen.

@@ -877,7 +877,10 @@
       (parts[id] || []).forEach(function (p) { if (p.late || p.today) due += p.rows.length; else if (p.day) soon += p.rows.length; });
     });
     var emptyAt = on.indexOf("today") >= 0 ? "today" : on.indexOf("overdue") >= 0 ? "overdue" : "";
-    if (!editing) { var ev = eveningCard(res); if (ev) main.appendChild(ev); }
+    parts = withoutCovered(parts, on);
+    // The evening card (tomorrow) follows the command bar, Needs you and
+    // the number row (item 8: the command bar always comes first).
+    var ev = editing ? null : eveningCard(res);
     var cols = el("div", editing ? "editing" : "");
     cols.id = "cols";
     // Groups and windows (Πίνακας W2a): a group's heading stands
@@ -893,6 +896,7 @@
     // the number row (each on its own, not in a group) come first under
     // the title (stable sort).
     L.blocks(layout).sort(function (a, b) { return editing ? 0 : cmdFirst(b) - cmdFirst(a); }).forEach(function (b) {
+      if (ev && !cmdFirst(b)) { put(ev); ev = null; }
       var list = b.item ? [b.item] : b.items;
       if (b.group) put(editing ? groupEdit(b.group, b.items.length) : groupHead(b.group, b.items.length));
       list.forEach(function (it) {
@@ -906,6 +910,7 @@
         put(win(node, it));
       });
     });
+    if (ev) put(ev);
     if (!layout.items.length) cols.appendChild(el("div", "empty wide", t("noWidgets")));
     main.appendChild(cols);
     // flow() keeps only the widgets in #cols, so this line goes after it.
@@ -922,6 +927,39 @@
     paintClocks();
     flow();
     main.scrollTop = keepScroll;
+  }
+
+  // ---------- Πίνακας 11 + 14: Needs you is the one place ----------
+  // When «Χρειάζονται εσένα» is on the board (and in this tab), the
+  // tasks it holds leave Overdue, Today and Coming up; events, habits and
+  // what it does not hold stay. Customise shows everything.
+  var DEDUPE_IDS = ["overdue", "today", "soon"];
+  var covNow = null;                       // this render's covered tasks, or null
+  function uncovered(rows) {
+    if (!covNow) return rows;
+    return rows.filter(function (r) {
+      if (r.kind !== "task") return true;
+      var rid = String(r.id == null ? "" : r.id).replace(/[^A-Za-z0-9._:-]/g, "_").slice(0, 60);
+      return !covNow[r.app + ":" + rid];
+    });
+  }
+  function withoutCovered(parts, on) {
+    var A = window.OrosTodayAttn;
+    covNow = null;
+    if (editing || on.indexOf("attn") < 0 || !L.inTab("attn", lens()) || !A || typeof A.covered !== "function") return parts;
+    covNow = A.covered(attnCtx());
+    var out = {};
+    Object.keys(parts).forEach(function (id) {
+      if (DEDUPE_IDS.indexOf(id) < 0) { out[id] = parts[id]; return; }
+      out[id] = (parts[id] || []).map(function (p) {
+        var rows = uncovered(p.rows);
+        var q = {};
+        Object.keys(p).forEach(function (k) { q[k] = p[k]; });
+        q.rows = rows;
+        return q;
+      }).filter(function (p) { return p.rows.length; });
+    });
+    return out;
   }
 
   // ---------- Πίνακας W20: the day in one sentence ----------
@@ -1384,7 +1422,7 @@
     if (!D.evening(Date.now(), eve)) return null;
     var tm = A.addDays(res.today, 1);
     var day = (res.groups.soon || []).filter(function (d) { return d.day === tm; })[0];
-    var rows = day ? day.rows : [];
+    var rows = uncovered(day ? day.rows : []);
     var it = { id: "soon", size: "F" };
     var box = group(it, t("eve.title"), [{ head: "", rows: rows, more: day ? day.more : {} }], "eve", res.today, t("eve.none"));
     box.className = box.className.replace("w-soon", "w-eve");

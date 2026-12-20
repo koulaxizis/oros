@@ -417,6 +417,22 @@
     return S.rank([own].concat(feedItems(ctx)), S.prune(load(), res.today), res.today).now.length;
   }
 
+  // Πίνακας 11 + 14 (BR-TODAY-49): the orOS tasks this tab's Needs you
+  // holds (snoozed ones too: they were dealt with here), so Overdue,
+  // Today and Coming up leave them out. A closed area or a muted source
+  // is not covered: those tasks stay in their lists.
+  function covered(ctx) {
+    var res = ctx.res, out = {};
+    if (!res || !S) return out;
+    var st = S.normState(load());
+    inTab(ctx, [S.fromRows(res, { late1: "", lateN: "", today: "", soon: "", open: "" })])[0].forEach(function (s) {
+      if (s.area && !S.areaOn(st, s.area)) return;
+      if (st.mute[s.source]) return;
+      out[s.id] = 1;
+    });
+    return out;
+  }
+
   // W18: names of the sources (sites, feed files, web addresses) whose
   // last read is older than a day, each with its time.
   function staleSources(ctx) {
@@ -766,7 +782,7 @@
   window.OrosTodayAttn = {
     widget: widget, feedsWidget: feedsWidget, settings: settings, rows: rows, counts: counts,
     refreshFeeds: refreshFeeds, refreshUrls: refreshUrls, state: function () { return S.normState(state); },
-    nowCount: nowCount,
+    nowCount: nowCount, covered: covered,
     keyAct: function (k, which) { var a = keyActs[k]; if (!a || !a[which]) return false; a[which](); return true; }
   };
 })();
