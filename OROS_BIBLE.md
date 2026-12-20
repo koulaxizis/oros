@@ -16162,6 +16162,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** transit-core.js 1.3.0 (`distM`, `walkMin`, `stopsByWalk`, `catchVerdict`); the stop board shows minutes on foot (`How far is it on foot?` asks for the location once), the other stops around it, `You'll make it` / `Hurry` / `Too late` per departure (also OASA live arrivals), and a live / timetable label per time. Help EN/EL/DE. No new script, no relay change.
 - **Shared files:** What's new EN/EL; `shell.js`.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.58.00; Playwright Chromium (LANG=C.UTF-8, `?standalone`, 360 px) transit e2e. Not tested: real phone, Safari, live Transitous/OASA from the container (mocked).
+
 ### 2026-12-20 — orOS 10.60.00 — Software Center in the menu on orOS USB and Portable (SC-3, #1513)
 - **Why:** Chris 2026-12-18: the extra programs crowd the System menu and are hard to find; card 22:48Z a curated center (only ours), «Προχώρα» 2026-12-19 (Part IX SC-1..SC-3). Companion oros-usb #70 (SC-1 catalog shelves + orOS apps, SC-2 the center window; merged).
 - **Changes:** while `<html data-oros-sys-soft="1">` the menu's System category lists **Software Center** (`menu.softCenter` EN/EL/DE, search words; a row, not an app) and its click sends `oros-soft` `open`; the shell sets `data-oros-app-open="1"` and opens a listed app on `oros-app-open` (the center's "Try orOS's own first"). No new script, no relay change.
