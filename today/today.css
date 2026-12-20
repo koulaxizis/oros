@@ -487,6 +487,26 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .attn-folder input { flex: 1 1 180px; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-bg); color: var(--text); font: inherit; }
 .attn-folder .hint { width: 100%; font-size: 0.78rem; color: var(--text-dim); }
 
+.attn-folder select { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-bg); color: var(--text); font: inherit; max-width: 100%; }
+.attn-urls { border-top: 1px solid var(--border); margin-top: 4px; }
+.attn-urls .row .ask { flex: none; }
+
+/* ---------- Πίνακας W3: a site's widgets (today/ext.js) ---------- */
+.x-w .group-head { cursor: default; }
+.x-w .group-head .x-site { font-weight: 500; background: transparent; color: var(--text-dim); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%; }
+.x-stats { list-style: none; margin: 0; padding: 4px 6px 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.x-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft); }
+.x-label { font-size: 0.8rem; color: var(--text-dim); overflow-wrap: anywhere; }
+.x-value { font-size: 1.35rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.x-delta { font-size: 0.8rem; font-weight: 600; }
+.x-delta.up { color: var(--accent); }
+.x-delta.down { color: var(--danger); }
+.x-hint { font-size: 0.75rem; color: var(--text-dim); overflow-wrap: anywhere; }
+.x-w > .det-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 4px 12px 10px; }
+.x-foot .more { flex: 1 1 auto; padding: 0; }
+.x-w .row .open[disabled] { cursor: default; }
+.x-w .row .open[disabled]:hover { background: transparent; }
+
 /* Profiles (Πίνακας W1b) */
 .profiles { margin-bottom: 14px; }
 .profiles h2 { font-size: 1rem; margin-bottom: 4px; }

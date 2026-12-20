@@ -177,6 +177,16 @@
       "f.eUpdated": "the update time is missing or has no time zone",
       "f.eRead": "could not be read",
       "f.change": "Change folder",
+      // Πίνακας W3: sites' widgets (today/ext.js), feeds from a web address (today/attn.js)
+      "x.sites": "From your sites", "x.sitesHint": "Widgets your shops and sites offer through orOS Connect. They send data only: orOS draws them itself.",
+      "x.fromSite": "From {s}", "x.d": "A widget from {s}, drawn by orOS from its data", "x.newer": "Needs a newer orOS",
+      "x.gone": "{s} no longer offers this widget. You can remove it in Customise.", "x.waiting": "Nothing from {s} yet: it comes with the shop's next read.",
+      "x.missing": "The plugin behind this widget is not on {s} yet.", "x.openShop": "Open Shop", "x.open": "Open",
+      "x.more": "{n} more on the site", "x.empty": "Nothing here right now.", "x.old": "Last update {w}",
+      "u.title": "From a web address", "u.none": "No web addresses yet.", "u.addr": "Web address", "u.every": "Read every", "u.min": "every {n} min",
+      "u.add": "Add", "u.hint": "An https address that answers with an orOS feed (version 1). The site must allow orOS to read it (CORS); no cookies are sent.",
+      "u.bad": "Only https addresses.", "u.full": "Up to 10 web addresses: remove one first.", "u.added": "Added: {u}", "u.del": "Remove {u}",
+      "u.wait": "Not read yet", "u.eNet": "could not be reached (offline, or the site does not let orOS read it)", "u.eHttp": "the site answered {c}",
       "s.attn": "Attention",
       "s.hideHint": "Amounts show as ••• (for screens others can see).",
       "s.areasHint": "Areas shown in Attention. Health, family and personal start off.",
@@ -311,6 +321,15 @@
       "f.eUpdated": "λείπει η ώρα ενημέρωσης ή δεν έχει ζώνη ώρας",
       "f.eRead": "δεν μπόρεσε να διαβαστεί",
       "f.change": "Αλλαγή φακέλου",
+      "x.sites": "Από τα sites σου", "x.sitesHint": "Γραφικά στοιχεία που προσφέρουν τα καταστήματα και τα sites σου μέσω του orOS Connect. Στέλνουν μόνο δεδομένα: το orOS τα σχεδιάζει μόνο του.",
+      "x.fromSite": "Από το {s}", "x.d": "Γραφικό στοιχείο από το {s}, που το σχεδιάζει το orOS από τα δεδομένα του", "x.newer": "Θέλει νεότερο orOS",
+      "x.gone": "Το {s} δεν προσφέρει πια αυτό το γραφικό στοιχείο. Μπορείς να το αφαιρέσεις στην Προσαρμογή.", "x.waiting": "Τίποτα ακόμη από το {s}: έρχεται με την επόμενη ανάγνωση του καταστήματος.",
+      "x.missing": "Το πρόσθετο πίσω από αυτό το γραφικό στοιχείο δεν υπάρχει ακόμη στο {s}.", "x.openShop": "Άνοιγμα Καταστήματος", "x.open": "Άνοιγμα",
+      "x.more": "{n} ακόμη στο site", "x.empty": "Τίποτα εδώ αυτή τη στιγμή.", "x.old": "Τελευταία ενημέρωση {w}",
+      "u.title": "Από διεύθυνση στο διαδίκτυο", "u.none": "Καμία διεύθυνση ακόμη.", "u.addr": "Διεύθυνση", "u.every": "Ανάγνωση κάθε", "u.min": "κάθε {n} λεπτά",
+      "u.add": "Προσθήκη", "u.hint": "Μια διεύθυνση https που απαντά με ροή orOS (έκδοση 1). Το site πρέπει να επιτρέπει στο orOS να τη διαβάσει (CORS)· δεν στέλνονται cookies.",
+      "u.bad": "Μόνο διευθύνσεις https.", "u.full": "Έως 10 διευθύνσεις: αφαίρεσε πρώτα μία.", "u.added": "Προστέθηκε: {u}", "u.del": "Αφαίρεση {u}",
+      "u.wait": "Δεν διαβάστηκε ακόμη", "u.eNet": "δεν ήταν προσβάσιμη (χωρίς σύνδεση, ή το site δεν αφήνει το orOS να τη διαβάσει)", "u.eHttp": "το site απάντησε {c}",
       "s.attn": "Προσοχή",
       "s.hideHint": "Τα ποσά φαίνονται ως ••• (για οθόνες που βλέπουν κι άλλοι).",
       "s.areasHint": "Περιοχές που φαίνονται στην Προσοχή. Υγεία, οικογένεια και προσωπικά ξεκινούν κλειστά.",
@@ -568,7 +587,10 @@
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
         window.OrosTodayAttn.refreshFeeds(false, function () { if (last && !document.querySelector(".w.dragging")) render(); });
+        window.OrosTodayAttn.refreshUrls(false, function () { if (last && !document.querySelector(".w.dragging")) render(); });
       }
+      if (window.OrosTodayExt && !document.hidden) window.OrosTodayExt.ask(false);   // Πίνακας W3: a read 5+ minutes old
+
       if (document.querySelector(".w.dragging")) return;     // the drop renders
       render();
     }, function () {});
@@ -633,7 +655,7 @@
     // "Nothing for today": nothing late or due today in any widget.
     var due = 0, soon = 0;
     on.forEach(function (id) {
-      parts[id].forEach(function (p) { if (p.late || p.today) due += p.rows.length; else if (p.day) soon += p.rows.length; });
+      (parts[id] || []).forEach(function (p) { if (p.late || p.today) due += p.rows.length; else if (p.day) soon += p.rows.length; });
     });
     var emptyAt = on.indexOf("today") >= 0 ? "today" : on.indexOf("overdue") >= 0 ? "overdue" : "";
     if (!editing) { var ev = eveningCard(res); if (ev) main.appendChild(ev); }
@@ -702,8 +724,8 @@
   }
 
   function shellOf(it) {
-    var w = L.WIDGETS[it.id];
-    var box = el("section", "w w-" + it.id + " kind-" + w.kind + " size-" + it.size);
+    var w = L.spec(it.id);
+    var box = el("section", "w " + (w.ext ? "w-ext" : "w-" + it.id) + " kind-" + w.kind + " size-" + it.size);
     box.setAttribute("data-id", it.id);
     return box;
   }
@@ -722,6 +744,7 @@
     if (id === "tips") return sets.mode === "focus" ? null : tipsWidget(it, res);
     if (id === "agenda") return agendaWidget(it, res);
     if (id === "clock") return clockTile(it);
+    if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
       if (!AT) return null;
@@ -1238,7 +1261,8 @@
   var detSeq = 0;
 
   // ---------- 2b. Customise (wave 48) ----------
-  function wName(id) { return t("w." + id); }
+  function wName(id) { return L.isExt(id) ? (window.OrosTodayExt ? window.OrosTodayExt.name(id, attnCtx()) : id) : t("w." + id); }
+  function wDesc(id) { var x = L.isExt(id) && window.OrosSignal ? window.OrosSignal.parseExtId(id) : null; return x ? t("x.d", { s: x.producer }) : t("d." + id); }
   function iconButton(cls, svg, label, onClick) {
     var b = el("button", "e-btn " + cls);
     b.type = "button";
@@ -1428,7 +1452,9 @@
     return more;
   }
   function editCard(it, i) {
-    var w = L.WIDGETS[it.id], name = shownName(it), count = layout.items.length;
+    var w = L.spec(it.id), name = shownName(it), count = layout.items.length;
+    var xs = w.ext && window.OrosTodayExt ? window.OrosTodayExt.sizes(it.id) : null;   // a site widget's own sizes (W3)
+    var sizeList = xs || w.sizes;
     var box = shellOf(it);
     box.className += " edit-card";
     var bar = el("div", "e-bar");
@@ -1437,7 +1463,7 @@
     bar.appendChild(h);
     var txt = el("span", "e-name");
     txt.appendChild(el("strong", "", name));
-    txt.appendChild(el("span", "e-desc", t("d." + it.id)));
+    txt.appendChild(el("span", "e-desc", wDesc(it.id)));
     bar.appendChild(txt);
     var tools = el("span", "e-tools");
     var up = iconButton("up", SVG.up, t("e.up", { w: name }), function () {
@@ -1456,13 +1482,13 @@
     dn.disabled = JSON.stringify(L.moveId(layout, it.id, 1).items) === JSON.stringify(L.norm(layout).items);
     tools.appendChild(up);
     tools.appendChild(dn);
-    if (w.sizes.length > 1) {
+    if (sizeList.length > 1) {
       var cur = t("e." + it.size);
       var sz = el("button", "e-btn size", cur);
       sz.type = "button";
       sz.setAttribute("aria-label", t("e.size", { w: name, s: cur }));
       sz.addEventListener("click", function () {
-        setLayout(L.setSize(layout, it.id, L.nextSize(it.id, it.size)));
+        setLayout(L.setSize(layout, it.id, L.nextSize(it.id, it.size, xs)));
         render();
         focusLater(it.id, "size");
       });
@@ -1709,6 +1735,43 @@
     }
     return box;
   }
+  function plusIcon() {
+    var ic = el("span", "ico");
+    ic.innerHTML = SVG.plus;                     // the app's own static icon
+    return ic;
+  }
+  // Πίνακας W3: the widgets the sites offer (orOS Connect, today/ext.js).
+  function extCatalogue(box) {
+    var E = window.OrosTodayExt;
+    var list = E ? E.catalogue(attnCtx()) : [];
+    if (!list.length) return;
+    var on = {};
+    L.ids(layout).forEach(function (id) { on[id] = 1; });
+    box.appendChild(el("h3", "", t("x.sites")));
+    box.appendChild(el("p", "hint", t("x.sitesHint")));
+    var ul = el("ul", "add-list");
+    list.forEach(function (w) {
+      var li = el("li");
+      var b = el("button", "add-btn");
+      b.type = "button";
+      b.appendChild(plusIcon());
+      var tx = el("span", "txt");
+      tx.appendChild(el("strong", "", w.name));
+      tx.appendChild(el("span", "e-desc", w.newer ? t("x.newer") : t("x.fromSite", { s: w.site })));
+      b.appendChild(tx);
+      b.setAttribute("aria-label", t("e.addOne", { w: w.name }));
+      if (on[w.id] || w.newer) b.disabled = true;
+      b.addEventListener("click", function () {
+        setLayout(L.add(layout, w.id, undefined, w.size));
+        render();
+        say(t("e.added", { w: w.name }));
+        focusLater(w.id, "handle");
+      });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  }
   function addPanel() {
     var box = el("section", "add-panel");
     box.appendChild(profilesBox());
@@ -1736,9 +1799,7 @@
       var li = el("li");
       var b = el("button", "add-btn");
       b.type = "button";
-      var ic = el("span", "ico");
-      ic.innerHTML = SVG.plus;                   // the app's own static icon
-      b.appendChild(ic);
+      b.appendChild(plusIcon());
       var tx = el("span", "txt");
       tx.appendChild(el("strong", "", wName(id)));
       tx.appendChild(el("span", "e-desc", t("d." + id)));
@@ -1758,6 +1819,7 @@
       ul.appendChild(li);
     });
     box.appendChild(ul);
+    extCatalogue(box);
     var reset = el("button", "txt-btn", t("e.reset"));
     reset.type = "button";
     reset.disabled = L.isDefault(layout);
@@ -2049,7 +2111,11 @@
     $("set-title").textContent = t("s.title");
     $("set-close").textContent = t("close");
     $("refresh-btn").addEventListener("click", function () {
-      if (window.OrosTodayAttn) window.OrosTodayAttn.refreshFeeds(true, function () { if (last) render(); });
+      if (window.OrosTodayAttn) {
+        window.OrosTodayAttn.refreshFeeds(true, function () { if (last) render(); });
+        window.OrosTodayAttn.refreshUrls(true, function () { if (last) render(); });
+      }
+      if (window.OrosTodayExt) window.OrosTodayExt.ask(true);     // Πίνακας W3 (PIN-REF): fresh=1
       refresh();
     });
     $("set-btn").addEventListener("click", settingsDialog);
@@ -2073,8 +2139,10 @@
       var d = A.ymdOf(new Date());
       if (checkMode() && last) render();               // Πίνακας W2b: the schedule's mode
       if (d !== lastDay) { lastDay = d; oldDay = ""; refresh(); }
-      else if (window.OrosTodayAttn && !document.hidden && L.ids(layout).indexOf("feeds") >= 0) {
-        window.OrosTodayAttn.refreshFeeds(false, function () { if (last && !document.querySelector(".w.dragging, dialog[open]")) render(); });
+      else if (window.OrosTodayAttn && !document.hidden) {
+        var on = L.ids(layout), quiet = function () { if (last && !document.querySelector(".w.dragging, dialog[open]")) render(); };
+        if (on.indexOf("feeds") >= 0) window.OrosTodayAttn.refreshFeeds(false, quiet);
+        if (on.indexOf("feeds") >= 0 || on.indexOf("attn") >= 0) window.OrosTodayAttn.refreshUrls(false, quiet);
       }
     }, 30000);
     takeTarget(tg);

@@ -16,6 +16,11 @@
 //   - the feed folder is read from the orOS disk (parent orosFS):
 //     <folder>/*.json, one file per producer, at most 50 files, each
 //     at most 512 KB, when Πίνακας opens and every 5 minutes after
+//   - W3: feeds from a web address (https, the person's choice, at
+//     most 10): read with fetch (no cookies, no referrer, the
+//     browser's cache revalidates with ETag), every 5/15/30/60
+//     minutes while Πίνακας shows, kept in memory only; and the
+//     sites' attention lists (today/ext.js, orOS Connect digest)
 // Exposed as window.OrosTodayAttn.
 // ============================================================
 (function () {
@@ -76,8 +81,50 @@
     }, function () { feeds.busy = null; return false; });
     return feeds.busy;
   }
-  function feedItems() {
-    return feeds.list.filter(function (x) { return x.feed && x.feed.ok; }).map(function (x) { return x.feed.items; });
+  // ---------- Feeds from a web address (W3) ----------
+  var web = {};                        // url → { at, feed | err, code, busy }
+  var WEB_TIMEOUT_MS = 20000;
+  function readUrl(u) {
+    var ctl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, WEB_TIMEOUT_MS) : 0;
+    return fetch(u, { credentials: "omit", cache: "no-cache", redirect: "follow", referrerPolicy: "no-referrer", mode: "cors",
+                      headers: { Accept: "application/json" }, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) {
+        if (!r.ok) return { ok: false, err: "http", code: r.status };
+        if (r.url && !S.normFeedUrl(r.url)) return { ok: false, err: "http", code: 0 };
+        var len = Number(r.headers.get("content-length"));
+        if (len > S.FEED_MAX_BYTES) return { ok: false, err: "size" };
+        return r.text().then(function (txt) { return S.parseFeed(String(txt || "")); });
+      })
+      .then(function (f) { clearTimeout(timer); return f; }, function () { clearTimeout(timer); return { ok: false, err: "net" }; });
+  }
+  // force: Refresh (each address at most once a minute).
+  function refreshUrls(force, onDone) {
+    if (typeof fetch !== "function") return Promise.resolve(false);
+    var now = Date.now(), jobs = [];
+    var keep = {};
+    state.urls.forEach(function (x) {
+      keep[x.u] = 1;
+      var w = web[x.u] || {};
+      if (w.busy) return;
+      var due = force ? !(w.at > 0) || now - w.at >= 60000 : S.urlDue(w.at, x.e, now);
+      if (!due) return;
+      w.busy = true;
+      web[x.u] = w;
+      jobs.push(readUrl(x.u).then(function (f) {
+        web[x.u] = { at: Date.now(), feed: f.ok ? f : (w.feed || null), err: f.ok ? "" : f.err, code: f.code || 0 };
+      }));
+    });
+    Object.keys(web).forEach(function (u) { if (!keep[u]) delete web[u]; });
+    if (!jobs.length) return Promise.resolve(false);
+    return Promise.all(jobs).then(function () { if (onDone) onDone(); return true; });
+  }
+  function feedItems(ctx) {
+    var out = feeds.list.filter(function (x) { return x.feed && x.feed.ok; }).map(function (x) { return x.feed.items; });
+    state.urls.forEach(function (x) { var w = web[x.u]; if (w && w.feed && w.feed.ok) out.push(w.feed.items); });
+    var E = window.OrosTodayExt;
+    if (E && ctx) { try { out = out.concat(E.signals(ctx)); } catch (e) {} }
+    return out;
   }
 
   // ---------- Formatting ----------
@@ -184,7 +231,7 @@
       soon: ctx.t("a.dueSoon"), open: ctx.t("act.open")
     });
     state = S.prune(state, today);
-    var r = S.rank([own].concat(feedItems()), state, today);
+    var r = S.rank([own].concat(feedItems(ctx)), state, today);
     var box = ctx.shellOf(it);
     box.className += " group attn";
     var head = ctx.el("div", "group-head attn-head");
@@ -248,6 +295,19 @@
     return box;
   }
 
+  // A site's «signals» widget (W3): its items with the same snoozes,
+  // «ξέρω» and mutes as «Προσοχή» (one key), most urgent first.
+  function rows(ctx, list) {
+    var today = ctx.res ? ctx.res.today : "";
+    state = S.prune(state, today);
+    var r = S.rank([list], state, today);
+    var all = r.now.concat(r.folded, r.rest);
+    if (!all.length) return null;
+    var ul = ctx.el("ul", "rows");
+    all.forEach(function (s) { ul.appendChild(itemEl(ctx, s, today)); });
+    return ul;
+  }
+
   // ---------- Feed folder widget ----------
   var ERR = { size: "f.eSize", json: "f.eJson", shape: "f.eShape", version: "f.eVersion", producer: "f.eProducer", updated: "f.eUpdated", read: "f.eRead" };
   function folderForm(ctx, onSaved) {
@@ -280,6 +340,83 @@
     });
     return form;
   }
+  function urlSection(ctx) {
+    var sec = ctx.el("div", "attn-urls");
+    sec.appendChild(ctx.el("div", "day-head", ctx.t("u.title")));
+    var now = Date.now();
+    if (!state.urls.length) sec.appendChild(ctx.el("div", "more", ctx.t("u.none")));
+    var ul = ctx.el("ul", "rows");
+    state.urls.forEach(function (x) {
+      var w = web[x.u] || {};
+      var li = ctx.el("li", "row");
+      var tx = ctx.el("div", "txt feed-txt");
+      var f = w.feed && w.feed.ok ? w.feed : null;
+      tx.appendChild(ctx.el("span", "r-title", f ? f.name : x.u));
+      var bits = [];
+      if (f) {
+        var st = S.stale(f, now, "url");
+        bits.push(ctx.t(st ? "f.stale" : "f.fresh", { w: when(ctx, f.updated) }), ctx.t("f.items", { n: f.items.length }));
+      }
+      if (w.err) bits.push(ctx.t("f.unread") + ": " + (w.err === "net" ? ctx.t("u.eNet") : w.err === "http" ? ctx.t("u.eHttp", { c: w.code || "?" }) : ctx.t(ERR[w.err] || "f.eShape")));
+      else if (!f) bits.push(ctx.t("u.wait"));
+      bits.push(ctx.t("u.min", { n: x.e }));
+      var late = w.err || (f && S.stale(f, now, "url"));
+      tx.appendChild(ctx.el("span", "r-meta" + (late ? " late" : ""), bits.join(" · ")));
+      if (f) tx.appendChild(ctx.el("span", "r-meta attn-path", x.u));
+      li.appendChild(tx);
+      var del = button(ctx, "ask", "×", function () {
+        state = S.dropUrl(state, x.u);
+        save(state);
+        delete web[x.u];
+        ctx.render();
+      });
+      del.setAttribute("aria-label", ctx.t("u.del", { u: x.u }));
+      del.title = ctx.t("u.del", { u: x.u });
+      li.appendChild(del);
+      ul.appendChild(li);
+    });
+    sec.appendChild(ul);
+    var form = ctx.el("form", "attn-folder attn-url");
+    var uid = "au" + Math.random().toString(36).slice(2, 8);
+    var lab = ctx.el("label", "", ctx.t("u.addr"));
+    lab.htmlFor = uid;
+    var inp = ctx.el("input");
+    inp.id = uid;
+    inp.type = "url";
+    inp.placeholder = "https://…/attention.json";
+    inp.setAttribute("autocomplete", "off");
+    inp.setAttribute("spellcheck", "false");
+    var sel = ctx.el("select");
+    sel.setAttribute("aria-label", ctx.t("u.every"));
+    S.URL_EVERY.forEach(function (m) {
+      var o = ctx.el("option", "", ctx.t("u.min", { n: m }));
+      o.value = String(m);
+      if (m === 15) o.selected = true;
+      sel.appendChild(o);
+    });
+    var ok = ctx.el("button", "det-act", ctx.t("u.add"));
+    ok.type = "submit";
+    form.appendChild(lab);
+    form.appendChild(inp);
+    form.appendChild(sel);
+    form.appendChild(ok);
+    form.appendChild(ctx.el("span", "hint", ctx.t("u.hint")));
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var u = S.normFeedUrl(inp.value);
+      if (!u) { ctx.toast(ctx.t("u.bad")); return; }
+      var known = state.urls.some(function (x) { return x.u === u; });
+      if (!known && state.urls.length >= S.URLS_MAX) { ctx.toast(ctx.t("u.full")); return; }
+      state = S.setUrl(state, u, +sel.value);
+      save(state);
+      ctx.toast(ctx.t("u.added", { u: u }));
+      delete web[u];
+      refreshUrls(false, ctx.render);
+      ctx.render();
+    });
+    sec.appendChild(form);
+    return sec;
+  }
   function feedsWidget(it, ctx) {
     var box = ctx.shellOf(it);
     box.className += " group feeds";
@@ -289,6 +426,7 @@
     if (!state.folder) {
       box.appendChild(ctx.el("div", "more", ctx.t("f.none")));
       box.appendChild(folderForm(ctx));
+      box.appendChild(urlSection(ctx));
       return box;
     }
     var line = ctx.el("div", "more attn-path", ctx.t("f.reads", { p: state.folder }));
@@ -319,6 +457,7 @@
       acts.replaceWith(folderForm(ctx));
     }));
     box.appendChild(acts);
+    box.appendChild(urlSection(ctx));
     return box;
   }
 
@@ -345,10 +484,11 @@
       body.appendChild(row);
     }
     body.appendChild(folderForm(ctx));
+    body.appendChild(urlSection(ctx));
   }
 
   window.OrosTodayAttn = {
-    widget: widget, feedsWidget: feedsWidget, settings: settings,
-    refreshFeeds: refreshFeeds, state: function () { return S.normState(state); }
+    widget: widget, feedsWidget: feedsWidget, settings: settings, rows: rows,
+    refreshFeeds: refreshFeeds, refreshUrls: refreshUrls, state: function () { return S.normState(state); }
   };
 })();

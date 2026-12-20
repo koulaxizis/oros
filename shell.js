@@ -17164,13 +17164,33 @@
     var ids = shopBgAccts().map(function (a) { return a.id; });
     var now = Date.now(), mine = bankBgJson("oros-shop-bg") || {};
     if (!shopBgDue(bankBgJson("oros-shop-data"), ids, mine, now)) return;
-    try { localStorage.setItem("oros-shop-bg", JSON.stringify({ at: now, err: typeof mine.err === "string" ? mine.err : "" })); } catch (e) { return; }
+    shopBgStart(app, now, mine, "shopbg=1");
+  }
+  function shopBgStart(app, now, mine, query) {
+    try { localStorage.setItem("oros-shop-bg", JSON.stringify({ at: now, err: typeof mine.err === "string" ? mine.err : "" })); } catch (e) { return false; }
     var f = bgFrame("shopbg");
     shopBg = { el: f };
     shopBg.timer = setTimeout(function () { shopBgEnd(null); }, SHOPBG_LIMIT);
     document.body.appendChild(f);
-    frameGo(f, bgUrl(app, "shopbg=1"));
+    frameGo(f, bgUrl(app, query));
+    return true;
   }
+  // Πίνακας W3 (PIN-REF): the Dashboard asks for a read when it opens
+  // (a shop's last read 5+ minutes old) and on its Refresh (fresh: 1+
+  // minute old, the shop skips its kept answer); at most one hidden
+  // run a minute per device, never while Shop is open (it reads itself).
+  window.orosShopBgNow = function (o) {
+    var fresh = !!(o && o.fresh === true), age = fresh ? 60000 : 5 * 60000;
+    if (shopBg || SOLO || navigator.onLine === false || appLive("shop")) return false;
+    var app = davBgApp("shop");
+    if (!app) return false;
+    var ids = shopBgAccts().map(function (a) { return a.id; });
+    var now = Date.now(), mine = bankBgJson("oros-shop-bg") || {};
+    if (typeof mine.at === "number" && mine.at <= now && now - mine.at < 60000) return false;
+    var d = bankBgJson("oros-shop-data"), shops = d && d.shops && typeof d.shops === "object" ? d.shops : {};
+    if (!ids.some(function (id) { var e = shops[id]; return !e || typeof e.m !== "number" || now - e.m >= age; })) return false;
+    return shopBgStart(app, now, mine, "shopbg=1&age=" + (age / 1000) + (fresh ? "&fresh=1" : ""));
+  };
   function shopBgEnd(r) {
     if (!shopBg) return;
     var b = shopBg;

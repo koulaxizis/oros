@@ -146,6 +146,12 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - `Feed files` reads a folder of the orOS disk where routines, sites or other apps write one JSON file each (the orOS feed format, version 1). Each file shows when it was last updated; one that is old or cannot be read says so.
 - Your choices here stay on this device.
 
+## From your sites and the web
+- A shop or site with orOS Connect can send the Dashboard two things: lines for `Attention` (for example low stock or an order waiting) and its own widgets. They come with Shop's reads of that shop, every 15 minutes while orOS is open, when the Dashboard opens (a read older than 5 minutes) and when you tap Refresh.
+- `Customise` lists a site's widgets under `From your sites`; add the ones you want and size them like any other. A site sends data only: figures, lists and lines that orOS draws itself, never its own page or code. A widget whose plugin is not on the site yet says so; one that needs a newer orOS waits.
+- `Feed files` also reads feeds from a web address: add an https address that answers with an orOS feed and choose how often (every 5, 15, 30 or 60 minutes). No cookies are sent; the site must allow orOS to read it. A feed that could not be read says why, and its last good copy stays until it can.
+- Nothing from a site shows while Shop is locked or switched off in the Dashboard's settings.
+
 ## Keyboard shortcuts
 - [[Ctrl+Alt+Shift+Y]] opens Today from anywhere in orOS.
 

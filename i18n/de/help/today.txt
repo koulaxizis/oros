@@ -118,6 +118,12 @@ Drück in der orOS-App für Android lange auf den Startbildschirm, wähle `Widge
 
 Das Widget füllt sich, während orOS offen ist, und bleibt von selbst aktuell, wenn orOS geschlossen ist: Aufgaben, deren Tag vorbei ist, erscheinen als überfällig, und vorbeigegangene Termine verschwinden. Öffne orOS ab und zu, damit es von neuen Dingen erfährt.
 
+## Von deinen Websites und aus dem Web
+- Ein Shop oder eine Website mit orOS Connect kann der Übersicht zwei Dinge schicken: Zeilen für `Achtung` (zum Beispiel niedriger Bestand oder eine wartende Bestellung) und eigene Widgets. Sie kommen mit den Abrufen von Shop, alle 15 Minuten, solange orOS offen ist, beim Öffnen der Übersicht (ein Abruf älter als 5 Minuten) und mit Aktualisieren.
+- `Anpassen` zeigt die Widgets einer Website unter `Von deinen Websites`. Eine Website sendet nur Daten, die orOS selbst zeichnet, nie eigene Seiten oder Code.
+- `Feed-Dateien` liest auch Feeds von einer https-Adresse, alle 5, 15, 30 oder 60 Minuten. Es werden keine Cookies gesendet; die Website muss orOS das Lesen erlauben.
+- Solange Shop gesperrt oder in den Einstellungen der Übersicht ausgeschaltet ist, erscheint nichts von einer Website.
+
 ## Tastenkürzel
 - [[Ctrl+Alt+Shift+Y]] öffnet Heute von überall in orOS.
 
