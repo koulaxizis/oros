@@ -3,6 +3,11 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.61.00
+- **What an effect learnt goes to REAPER and back.** Noise Reduction's noise profile, Drum Machine's pattern and the other things a NULL JSFX effect learns in Studio are now written into a linked REAPER project by Save to REAPER, and come back into Studio when you open it from REAPER (JSFX and CLAP).
+- **Your own tunings per song.** NULL JSFX instruments with Tuning (from NULL JSFX 4.5) play your own Scala tunings on User 1 to User 8: load a file under the Tuning control. Each song keeps its own files, Save to REAPER writes them beside the project, and the orOS Studio script in REAPER puts them where REAPER reads them.
+- **Rhythms and bands in the Assistant.** Ask the Assistant (and Claude through orOS Gate) about a rhythm, a meter or a band style: it answers from NULL JSFX's rhythm reference, with the drum, bass and strum parts (beta, check them by ear).
+
 ## Version 10.60.00
 - **Software Center on orOS USB and orOS Portable.** The programs that are not orOS itself (Steam and the other game stores, REAPER, Windows plugins, local AI, Claude, Tor Browser, add-ons, developer mode) now have their own Software Center, with shelves and cards, instead of filling the System menu. Open it from the menu (System › Software Center) or from the System menu. When an orOS app does the same job, the Software Center shows it first with Open. For example, REAPER shows Studio first.
 
