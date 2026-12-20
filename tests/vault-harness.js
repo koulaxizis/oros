@@ -25,6 +25,7 @@ function response(status, body, headers) {
     headers: { get: (k) => (h.has(k.toLowerCase()) ? h.get(k.toLowerCase()) : null) },
     text: async () => buf.toString("utf8"),
     json: async () => JSON.parse(buf.toString("utf8")),
+    clone: () => response(status, buf, headers),
     arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length),
     // DRV-PROG: a stream reader handing the body out in three pieces.
     body: {
