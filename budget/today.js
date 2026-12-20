@@ -11,13 +11,14 @@
 // in the horizon (RM-1, budget/loans.js).
 // Budget is a sensitive app: in the summary by default, it can be
 // switched off in the Today settings. Opens that recurring entry
-// (__orosOpenAt: { rec }).
+// (__orosOpenAt: { rec }). Πίνακας W6: bank entries without a category,
+// one row with «Sort» ({ list: "inbox" }).
 // ============================================================
 (function (root) {
   "use strict";
   var KEY = "oros-budget-data";
-  var KIND = { en: { o: "Expense", i: "Income", loan: "Loan installment", card: "Card payment due" },
-               el: { o: "Έξοδο", i: "Έσοδο", loan: "Δόση δανείου", card: "Πληρωμή κάρτας" } };
+  var KIND = { en: { o: "Expense", i: "Income", loan: "Loan installment", card: "Card payment due", inbox: "{n} bank entries to sort" },
+               el: { o: "Έξοδο", i: "Έσοδο", loan: "Δόση δανείου", card: "Πληρωμή κάρτας", inbox: "{n} κινήσεις τράπεζας για ταξινόμηση" } };
 
   // orosI18n (the shell's ../i18n.js): a pack language included.
   function i18n() { return typeof window !== "undefined" && window.orosI18n; }
@@ -70,7 +71,67 @@
           });
         });
       }
+      // Πίνακας W6: bank or imported entries still without a category
+      // (Budget's own inbox), one row with «Sort» → that list.
+      var tombs = raw.tombs && typeof raw.tombs === "object" ? raw.tombs : {};
+      var inbox = (Array.isArray(raw.tx) ? raw.tx : []).filter(function (x) {
+        return x && (x.src === "bank" || x.src === "imp") && !x.c && typeof x.id === "string" &&
+          !Object.prototype.hasOwnProperty.call(tombs, "tx:" + x.id);
+      }).length;
+      if (inbox) {
+        out.push({
+          id: "inbox", due: ctx.today, kind: "task",
+          title: (KIND[lang].inbox || KIND.en.inbox).replace("{n}", String(inbox)),
+          target: { list: "inbox" },
+          acts: [{ k: "sort", target: { list: "inbox" } }]
+        });
+      }
       return out;
+    },
+    // Πίνακας W9 (BR-TODAY-30): the cash of the next days. Read-only:
+    // today's balance of the accounts in the main currency (budget/plan.js
+    // balancesFx, the same the app shows; other currencies left out and
+    // counted), the recurring entries from tomorrow (today's may be
+    // booked already) and each loan's next installment.
+    cash: function (ctx, days) {
+      var raw = ctx.readJSON(KEY);
+      if (!raw || typeof raw !== "object") return null;
+      var F = root.OrosBudgetFeed, P = root.OrosBudgetPlan, L = root.OrosBudgetLoans;
+      var cur = raw.set && typeof raw.set.cur === "string" && /^[A-Z]{3}$/.test(raw.set.cur) ? raw.set.cur : "EUR";
+      var start = null, other = 0, moves = [];
+      if (P && typeof P.balancesFx === "function" && Array.isArray(raw.acc) && raw.acc.length) {
+        var bal = {}, sum = 0, any = false;
+        try { bal = P.balancesFx(raw, ctx.today, cur, null); } catch (e) { bal = {}; }
+        raw.acc.forEach(function (a) {
+          if (!a || typeof bal[a.id] !== "number") return;
+          if (a.cur && a.cur !== cur) { other++; return; }
+          sum += bal[a.id]; any = true;
+        });
+        if (any) start = sum;
+      }
+      if (start !== null && Array.isArray(raw.tx)) {   // entries already written with a later day
+        var last = ctx.addDays(ctx.today, days), mainAcc = {};
+        raw.acc.forEach(function (a) { if (a && (!a.cur || a.cur === cur)) mainAcc[a.id] = 1; });
+        raw.tx.forEach(function (x) {
+          if (!x || !mainAcc[x.ac] || typeof x.d !== "string" || x.d <= ctx.today || x.d > last || typeof x.a !== "number") return;
+          var v = x.oc && x.oc === cur && typeof x.oa === "number" ? x.oa : x.a;
+          moves.push({ d: x.d, a: x.k === "i" ? v : -v, t: typeof x.n === "string" ? x.n : "", app: "budget" });
+        });
+      }
+      if (F && Array.isArray(raw.rec) && raw.rec.length) {
+        for (var i = 1; i <= days; i++) {
+          var day = ctx.addDays(ctx.today, i);
+          F.rowsOn(raw, day, ctx.today, ctx.lang || "en").forEach(function (r) {
+            moves.push({ d: day, a: r.k === "o" ? -r.a : r.a, t: r.name || "", app: "budget" });
+          });
+        }
+      }
+      if (L && typeof L.remindersDue === "function") {
+        var due = [];
+        try { due = L.remindersDue(raw, ctx.today, P, days); } catch (e) { due = []; }
+        due.forEach(function (d) { moves.push({ d: d.next, a: -d.a, t: String(d.n || ""), app: "budget" }); });
+      }
+      return { cur: cur, start: start, other: other, moves: moves };
     }
   };
 

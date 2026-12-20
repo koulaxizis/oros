@@ -405,7 +405,9 @@
 
   // Sound: windows of WIN seconds, each mixed offline and handed to the
   // encoder in order (so the timestamps run on without gaps).
-  async function mixSound(p, sound, lib, asrc, length, cancelled, progress) {
+  // from (MT-ASR): the mix starts that many seconds into the timeline
+  async function mixSound(p, sound, lib, asrc, length, cancelled, progress, from) {
+    from = from > 0 ? from : 0;
     var C = root.MontageCore, M = MB();
     var tracks = {};
     function track(id) {
@@ -420,9 +422,9 @@
       }
       return tracks[id];
     }
-    for (var w0 = 0; w0 < length - 1e-6; w0 += WIN) {
+    for (var w0 = from; w0 < from + length - 1e-6; w0 += WIN) {
       if (cancelled()) return;
-      var wl = Math.min(WIN, length - w0);
+      var wl = Math.min(WIN, from + length - w0);
       var ctx = new OfflineAudioContext(2, Math.max(1, Math.round(wl * SR)), SR);
       for (var i = 0; i < sound.length; i++) {
         var seg = sound[i];
@@ -459,23 +461,41 @@
       }
       var mixed = await ctx.startRendering();
       await asrc.add(mixed);
-      if (progress) progress(Math.min(0.99, (w0 + wl) / length));
+      if (progress) progress(Math.min(0.99, (w0 + wl - from) / length));
     }
   }
 
   // The project's sound for speech to text: the same mix as an export,
   // folded to mono and brought down to 16 kHz window by window (so a
   // long project never holds its 48 kHz mix whole).
-  //   opts = { project, file, cancelled, progress, mainOnly } → Float32Array at 16 kHz
-  var SPEECH_MAX_SEC = 30 * 60;
+  //   opts = { project, file, cancelled, progress, mainOnly,
+  //            from, to (MT-ASR: seconds of the timeline, at most
+  //            SPEECH_MAX_SEC of them a call), only ({ clip id: 1 }: the
+  //            sound of those clips alone) } → Float32Array at 16 kHz
+  //   or, for a file without a project (MT-ASR transcribe):
+  //   opts = { blob, from, to, cancelled, progress }
+  // The caller asks for long sound piece by piece (montage.js
+  // speechCues, up to LONG_MAX_SEC).
+  var SPEECH_MAX_SEC = 30 * 60, LONG_MAX_SEC = 3 * 3600;
   async function speech16k(opts) {
-    var C = root.MontageCore, p = opts.project;
+    var C = root.MontageCore, p = opts.project, fileOf = opts.file, full, sound;
     var cancelled = opts.cancelled || function () { return false; };
-    var total = Math.min(C.duration(p), SPEECH_MAX_SEC), sound = C.soundPlan(p);
-    // DICT-1 Remove silences: only the main row (music would hide the pauses)
-    if (opts.mainOnly) sound = sound.filter(function (s) { var it = p.items[s.id]; return it && it.tr === "main"; });
+    if (opts.blob) {
+      var blob = opts.blob;
+      full = await mediaLength(blob);
+      fileOf = function () { return blob; };
+      sound = [{ id: "f", src: "f", start: 0, dur: full, "in": 0, sp: 1, vol: 1, fi: 0, fo: 0 }];
+    } else {
+      full = C.duration(p);
+      sound = C.soundPlan(p);
+      // DICT-1 Remove silences: only the main row (music would hide the pauses)
+      if (opts.mainOnly) sound = sound.filter(function (s) { var it = p.items[s.id]; return it && it.tr === "main"; });
+      if (opts.only) sound = sound.filter(function (s) { return opts.only[s.id]; });
+    }
+    var a = Math.min(Math.max(0, +opts.from || 0), full);
+    var b = Math.min(full, opts.to > a ? +opts.to : full, a + SPEECH_MAX_SEC), total = Math.max(0, b - a);
     var out = new Float32Array(Math.ceil(total * 16000) + 16000), n = 0;
-    var lib = new Library(opts.file);
+    var lib = new Library(fileOf);
     var sink = {
       add: function (ab) {
         var len = ab.length, mono = new Float32Array(len), chs = ab.numberOfChannels;
@@ -487,14 +507,27 @@
       }
     };
     try {
-      await mixSound(p, sound, lib, sink, Math.max(0.1, total), cancelled, opts.progress);
+      await mixSound(p, sound, lib, sink, Math.max(0.1, total), cancelled, opts.progress, a);
     } finally {
       lib.close();
     }
     if (cancelled()) throw new Error("cancelled");
     return out.subarray(0, n);
   }
+  // MT-ASR: how long the sound of a file is, in seconds (0 = no sound
+  // this device can decode)
+  async function mediaLength(blob) {
+    var M = MB(), inp = new M.Input({ source: new M.BlobSource(blob), formats: M.ALL_FORMATS });
+    try {
+      var at = await inp.getPrimaryAudioTrack();
+      if (!at || !(await at.canDecode())) return 0;
+      var d = await at.computeDuration();
+      return d > 0 ? d : 0;
+    } finally {
+      if (inp.dispose) inp.dispose();
+    }
+  }
 
-  var api = { pickFormat: pickFormat, pickSoundFormat: pickSoundFormat, run: run, still: still, speech16k: speech16k, SPEECH_MAX_SEC: SPEECH_MAX_SEC, WIN: WIN, GIF_MAX_SEC: GIF_MAX_SEC, GifWriter: GifWriter };
+  var api = { pickFormat: pickFormat, pickSoundFormat: pickSoundFormat, run: run, still: still, speech16k: speech16k, mediaLength: mediaLength, SPEECH_MAX_SEC: SPEECH_MAX_SEC, LONG_MAX_SEC: LONG_MAX_SEC, WIN: WIN, GIF_MAX_SEC: GIF_MAX_SEC, GifWriter: GifWriter };
   root.MontageExport = api;
 })(typeof window !== "undefined" ? window : this);

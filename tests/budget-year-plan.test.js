@@ -146,7 +146,7 @@ test("wiring: gate lists, queue, relay tool and closed copy, Assistant twin", ()
   assert.deepEqual(t.inputSchema.properties.cells.items.required, ["month", "kind"]);
   assert.equal(t.annotations.readOnlyHint, false);
   assert.equal(R.pendApp("budget_plan", {}), "budget");
-  assert.ok(R.minVer("budget_plan", {}) > 104100);
+  assert.equal(R.minVer("budget_plan", {}), 106200);   // 10.62.00
   assert.ok(R.NEW_TOOLS.indexOf("budget_plan") >= 0);
   assert.match(read("relay/gate.js"), /if \(name === "budget_plan" && !\(args && typeof args === "object" && args\.cells !== undefined\)\)/);
   const at = C.toolsFor({ budget: 1 }).find((x) => x.name === "budget_plan");

@@ -188,7 +188,8 @@ test("search finds products, partners and resellers; Today shows sales, stock an
   test("SHOP-BG: wired in the shell and the app; old-read note", () => {
     assert.match(shell, /tickSafe\("shopBgTick", shopBgTickThrottled\)/);
     assert.match(shell, /shopBgStop\(app\.id\)/, "opening Shop stops the hidden frame");
-    assert.match(shell, /frameGo\(f, bgUrl\(app, "shopbg=1"\)\)/);
+    assert.match(shell, /shopBgStart\(app, now, mine, "shopbg=1"\)/);
+    assert.match(shell, /frameGo\(f, bgUrl\(app, query\)\)/);
     assert.match(shell, /if \(appLive\("shop"\)\) return;/, "an open Shop reads itself");
     assert.match(app, /oros: "shop-bg-done"/);
     assert.match(app, /if \(BG\) \{ registerSync\(\); bgRun\(\); return; \}/);

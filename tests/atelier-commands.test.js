@@ -106,7 +106,7 @@ test("check: unknown commands, fields and values go back to the model; remove ne
   assert.match(CMD.check([{ op: "settext" }]).err, /text is missing/);
   assert.match(CMD.check([{ op: "remove" }]).err, /pick the elements/);
   assert.match(CMD.check([{ op: "align", rel: "page" }]).err, /give edge or dist/);
-  assert.match(CMD.check([{ op: "bg", pages: "odd" }]).err, /give fill or grad/);
+  assert.match(CMD.check([{ op: "bg", pages: "odd" }]).err, /give fill, grad/);
   assert.match(CMD.check(new Array(41).fill({ op: "rename", title: "x" })).err, /at most 40/);
   const ok = CMD.check([{ op: "photo", what: "photo", flt: "mono", pages: "2-4, 6" }, { op: "remove", what: "shape" }]);
   assert.ok(ok.ok);
@@ -462,4 +462,141 @@ test("AC2 Assistant: designs new goes with create; sizes is an array of objects 
   assert.deepEqual(sizes.items.required, ["w", "h"]);
   assert.equal(props.steps.items.properties.scale.type, "number");
   assert.equal(props.steps.items.properties.anim.type, "string");
+});
+
+// ---------- AT-PIC (Chris 2026-12-15, Γλαρόλυκοι birthday templates) ----------
+const PF = require(path.join(ROOT, "atelier/photofx.js"));
+const PIC = { a: "c".repeat(64) + ".png", iw: 1000, ih: 500, nm: "cover.png" };
+function envPics(notes) {
+  const e = env(notes);
+  e.addItem = AX.addItem;
+  e.pics = { "Claude/Γλαρόλυκοι/cover.png": PIC };
+  e.added = [];
+  return e;
+}
+function runE(d, list, e) {
+  const w = clone(d);
+  let n = 0;
+  steps(list).forEach((st) => { n += CMD.apply(w, st, e); });
+  return { doc: M.normDoc(w), n };
+}
+
+test("AT-PIC: the shadow defaults are photofx.js's", () => {
+  CMD.SHADOWS.forEach((t) => {
+    const d = Object.assign({}, PF.DEF.sh[t]);
+    delete d.t;
+    assert.deepEqual(CMD.SH_DEF[t], d);
+  });
+  assert.deepEqual(CMD.SHADOWS, PF.SH_T);
+});
+
+test("AT-PIC: add photo places a picture with its proportions, mask, glow and cutout", () => {
+  const { d, p1 } = poster();
+  const notes = [], e = envPics(notes);
+  const r = runE(d, [{ op: "add", what: "photo", path: "Claude/Γλαρόλυκοι/cover.png", w: 400, x: 100, y: 120, shape: "circle", shadow_kind: "glow", shadow_c: "#FFCC00", blur: 20, cutout: true }], e);
+  assert.equal(r.n, 1);
+  const it = r.doc.items.find((x) => x.a === PIC.a);
+  assert.ok(it);
+  assert.equal(it.pg, p1);
+  assert.deepEqual([it.x, it.y, it.w, it.h], [100, 120, 400, 200]);
+  assert.equal(it.ax.k, "photo");
+  assert.equal(it.ax.shp, "circle");
+  assert.equal(it.ax.adj.blur, 20);
+  assert.equal(it.nm, "cover.png");
+  const pf = PF.of(it);
+  assert.deepEqual(pf.sh, { t: "glow", c: "#ffcc00", op: 80, bl: 10, d: 0, ang: 0 });
+  assert.equal(e.added.length, 1);
+  assert.equal(e.added[0].cut, true);
+  assert.equal(e.added[0].it.a, PIC.a);
+  // neither w nor h: at most 60% of the page, centred
+  const r2 = runE(d, [{ op: "add", what: "photo", path: "Claude/Γλαρόλυκοι/cover.png" }], envPics());
+  const it2 = r2.doc.items.find((x) => x.a === PIC.a);
+  assert.equal(it2.w, 648);
+  assert.equal(it2.h, 324);
+  assert.equal(it2.x, (1080 - 648) / 2);
+});
+
+test("AT-PIC: a picture that was not read is left out with a note; the preview counts it", () => {
+  const { d } = poster();
+  const notes = [];
+  const r = runE(d, [{ op: "add", what: "photo", path: "Claude/x/missing.jpg" }], envPics(notes));
+  assert.equal(r.n, 0);
+  assert.deepEqual(notes, ["noPicture"]);
+  // no env.pics: the Assistant's preview counts one change
+  assert.equal(run(d, [{ op: "add", what: "photo", path: "Claude/x/missing.jpg" }]).n, 1);
+  assert.match(CMD.check([{ op: "add", what: "photo" }]).err, /needs path/);
+  assert.match(CMD.check([{ op: "add", what: "photo", path: "a/b.pdf" }]).err, /picture file/);
+  assert.match(CMD.check([{ op: "add", what: "text", text: "x", path: "a/b.png" }]).err, /for what photo/);
+  assert.match(CMD.check([{ op: "bg", path: "a/b.docx" }]).err, /picture file/);
+});
+
+test("AT-PIC: photo shadow_kind drop, change, none", () => {
+  const { d, ids } = poster();
+  let r = run(d, [{ op: "photo", ids: ids.photo, shadow_kind: "drop", shadow_op: 60, shadow_ang: 90 }]);
+  assert.deepEqual(PF.of(item(r.doc, ids.photo)).sh, { t: "drop", c: "#000000", op: 60, bl: 6, d: 3, ang: 90 });
+  r = run(r.doc, [{ op: "photo", ids: ids.photo, shadow_c: "#112233" }]);
+  assert.equal(PF.of(item(r.doc, ids.photo)).sh.c, "#112233");
+  assert.equal(PF.of(item(r.doc, ids.photo)).sh.op, 60);
+  const again = run(r.doc, [{ op: "photo", ids: ids.photo, shadow_c: "#112233" }]);
+  assert.equal(again.n, 0);
+  r = run(r.doc, [{ op: "photo", ids: ids.photo, shadow_kind: "none" }]);
+  assert.equal(PF.of(item(r.doc, ids.photo)), null);
+  assert.equal(item(r.doc, ids.photo).ext, undefined);
+  // recolor follows the shadow
+  r = run(d, [{ op: "photo", ids: ids.photo, shadow_kind: "glow", shadow_c: "#ff0000" }, { op: "recolor", from: "#ff0000", to: "#00ff00" }]);
+  assert.equal(PF.of(item(r.doc, ids.photo)).sh.c, "#00ff00");
+});
+
+test("AT-PIC: bg radial gradient (gtype, cx, cy), back to linear; colors radial on a shape", () => {
+  const { d, p1, ids } = poster();
+  let r = run(d, [{ op: "bg", pages: "1", fill: "#7a1020", grad: "#1a0508", gtype: "radial", cy: 40 }]);
+  const bg = r.doc.items.find((x) => x.pg === p1 && x.ax.bg);
+  const g = AX.gradOf(bg);
+  assert.equal(g.r, 1);
+  assert.deepEqual(g.c, [0.5, 0.4]);
+  assert.deepEqual(g.st, [[0, "#7a1020"], [1, "#1a0508"]]);
+  assert.equal(CMD.outline(r.doc).pages[0].background, "radial gradient #7a1020 → #1a0508");
+  // a new end colour keeps it radial and its centre
+  r = run(r.doc, [{ op: "bg", pages: "1", grad: "#000000" }]);
+  const g2 = AX.gradOf(r.doc.items.find((x) => x.pg === p1 && x.ax.bg));
+  assert.equal(g2.r, 1);
+  assert.deepEqual(g2.c, [0.5, 0.4]);
+  r = run(r.doc, [{ op: "bg", pages: "1", gtype: "linear" }]);
+  assert.equal(AX.gradOf(r.doc.items.find((x) => x.pg === p1 && x.ax.bg)), null);
+  r = run(d, [{ op: "colors", ids: ids.shape, fill: "#ffffff", grad: "#ff0000", gtype: "radial" }]);
+  assert.equal(AX.gradOf(item(r.doc, ids.shape)).r, 1);
+  assert.match(CMD.outline(r.doc).pages[0].elements.find((e) => e.id === ids.shape).gradient, /^radial /);
+});
+
+test("AT-PIC: bg path puts a picture behind the page, blurred; blur alone changes it", () => {
+  const { d, p1, p2 } = poster();
+  const e = envPics();
+  let r = runE(d, [{ op: "bg", pages: "1", path: "Claude/Γλαρόλυκοι/cover.png", blur: 40 }], e);
+  assert.equal(r.n, 1);
+  const bgs = r.doc.items.filter((x) => x.pg === p1 && x.ax.bg);
+  assert.equal(bgs.length, 1);
+  const b = bgs[0];
+  assert.equal(b.ax.k, "photo");
+  assert.equal(b.a, PIC.a);
+  assert.deepEqual([b.x, b.y, b.w, b.h, b.fit, b.lock], [0, 0, 1080, 1350, "fill", 1]);
+  assert.equal(b.ax.adj.blur, 40);
+  assert.equal(CMD.outline(r.doc).pages[0].background, "photo cover.png (blur 40)");
+  assert.ok(r.doc.items.some((x) => x.pg === p2 && x.ax.bg && x.ax.k === "shape"), "page 2 keeps its colour");
+  // blur alone on a picture background; fill on it is left out with a note
+  const notes = [];
+  r = runE(r.doc, [{ op: "bg", pages: "1", blur: 10 }, { op: "bg", pages: "1", fill: "#ffffff" }], envPics(notes));
+  assert.equal(r.n, 1);
+  assert.equal(r.doc.items.find((x) => x.pg === p1 && x.ax.bg).ax.adj.blur, 10);
+  assert.deepEqual(notes, ["photoBg"]);
+});
+
+test("AT-PIC: Atelier reads the pictures from Claude's folders only, then cuts the new photos", () => {
+  const src = read("atelier/assist.js");
+  assert.match(src, /function loadPics\(steps\)/);
+  assert.match(src, /orosGate;[^\n]*folders\(\)/);
+  assert.match(src, /not inside one of Claude's folders/);
+  assert.match(src, /orosVault\.peek/);
+  assert.match(src, /e\.added\.forEach\(function \(x\) \{ if \(x\.cut\) cj0\.push/);
+  const pics = src.slice(src.indexOf("// ---------- AT-PIC"), src.indexOf("function sizeName"));
+  assert.doesNotMatch(pics, /\.write\(|\.rm\(|\.mv\(|\.del/);
 });

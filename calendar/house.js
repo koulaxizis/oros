@@ -31,7 +31,7 @@
   var FIELDS = ["date", "dateEnd", "start", "end", "title", "note", "location", "recur", "tz"];
   var YMD = /^\d{4}-\d{2}-\d{2}$/, HM = /^\d{2}:\d{2}$/, COLOR = /^#[0-9a-f]{6}$/;
   var ID_RE = /^[A-Za-z0-9_:-]{1,72}$/;
-  var REMIND = [5, 15, 30, 60, 1440, 4320, 7200];
+  var REMIND = [5, 15, 30, 60, 1440, 4320, 7200, 10080, 20160, 43200];
   // calendar.js VALID_COLORS: a label of another colour would not load
   var COLORS = ["#d4af37", "#a78bfa", "#7aa2f7", "#9ece6a", "#e06c75", "#ff9e64", "#4ec9b0", "#f28fb6", "#c8a96e"];
 

@@ -20,13 +20,17 @@
 //     its departure and arrival times (Transitous live map style).
 //   - itinText / itinTrack: an itinerary as text (sharing) and as a
 //     track (tracks-core shape) for "Save as track".
+//   - Since 1.3.0 (transit wave T0): "can I make it?" (walking minutes
+//     to a stop against a departure: ok / run / miss), the stops near a
+//     point with their walking minutes, and where a departure time
+//     comes from (live or the timetable).
 //
 // API: window.OrosMapsTransit (module.exports in Node).
 // ============================================================
 (function (root) {
   "use strict";
 
-  var VER = "1.2.0";
+  var VER = "1.3.0";
   var BASE = "https://api.transitous.org/api/";
   var API_VERSIONS = ["v6", "v5"];
   var SOURCES_URL = "https://transitous.org/sources/";
@@ -439,6 +443,50 @@
     return counts.every(function (n) { return n === 0; });
   }
 
+  // ---------- Can I make it? (transit wave T0) ----------
+  // Walking minutes on foot to a stop: straight line × 1.3 (streets are
+  // not straight) at 75 m a minute (4.5 km/h), never under a minute.
+  var WALK_M_MIN = 75, DETOUR = 1.3;
+  var CATCH_OK = 2, CATCH_RUN = -0.5;   // spare minutes: ≥ 2 ok, ≥ −0.5 run, else miss
+  function distM(aLat, aLon, bLat, bLon) {
+    if (!okLat(aLat) || !okLon(aLon) || !okLat(bLat) || !okLon(bLon)) return null;
+    var R = 6371000, r = Math.PI / 180;
+    var dLat = (bLat - aLat) * r, dLon = (bLon - aLon) * r;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function walkMin(m) {
+    if (typeof m !== "number" || !isFinite(m) || m < 0 || m > 50000) return null;
+    return Math.max(1, Math.ceil(m * DETOUR / WALK_M_MIN));
+  }
+  //   depMs: when the vehicle leaves the stop; walk: minutes on foot.
+  //   → "ok" | "run" | "miss" | "" (not known)
+  function catchVerdict(depMs, nowMs, walk) {
+    if (typeof depMs !== "number" || !isFinite(depMs) || typeof nowMs !== "number" || !isFinite(nowMs)) return "";
+    if (typeof walk !== "number" || !isFinite(walk) || walk < 0) return "";
+    var spare = (depMs - nowMs) / 60000 - walk;
+    if (spare >= CATCH_OK) return "ok";
+    if (spare >= CATCH_RUN) return "run";
+    return "miss";
+  }
+  // The stops near a point, nearest on foot first: [{ s, m, walk }].
+  function stopsByWalk(stops, lat, lon, k) {
+    if (!Array.isArray(stops) || !okLat(lat) || !okLon(lon)) return [];
+    var seen = {};
+    return stops.filter(function (s) {
+      if (!s || !s.id || !okLat(s.lat) || !okLon(s.lon) || seen[s.id]) return false;
+      seen[s.id] = 1; return true;
+    }).map(function (s) {
+      var m = distM(lat, lon, s.lat, s.lon);
+      return { s: s, m: Math.round(m), walk: walkMin(m) };
+    }).sort(function (a, b) { return a.m - b.m; })
+      .slice(0, Math.max(0, Math.min(8, k || 3)));
+  }
+  // Where a departure time comes from: "live" (the operator's live
+  // data) or "sched" (the timetable).
+  function timeSource(row) { return row && (row.rt === true || row.live === true) ? "live" : "sched"; }
+
   // ---------- OASA Telematics (live bus arrivals in Athens) ----------
   // Transitous names Athens bus stops "gr-Athens-Bus_<code>", the
   // same code OASA uses (zero-padded to 6 digits). The answers come
@@ -488,6 +536,7 @@
     MODES: MODES, GROUP_COLOR: GROUP_COLOR, TIME_MODES: TIME_MODES,
     modeOf: modeOf, groupOf: groupOf, emojiOf: emojiOf, textOn: textOn, color: color,
     nearestStops: nearestStops, staleVerdict: staleVerdict,
+    distM: distM, walkMin: walkMin, catchVerdict: catchVerdict, stopsByWalk: stopsByWalk, timeSource: timeSource,
     oasaStop: oasaStop, normOasaRoutes: normOasaRoutes, normOasaArrivals: normOasaArrivals,
     planUrl: planUrl, stoptimesUrl: stoptimesUrl, stopsUrl: stopsUrl, tripsUrl: tripsUrl,
     tripsPrecision: tripsPrecision,

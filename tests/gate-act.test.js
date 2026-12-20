@@ -41,7 +41,7 @@ test("gate tools: only the gate's set, no card or press in any text", () => {
                    "timesheet", "meals", "stickies", "habits", "plants", "petcare", "garage", "travel_plan", "travel_pack"];
   const full = C.toolsFor({ data: true, summary: true, entries: true, changes: true, creates, links: true, partnerLinks: true,
                             history: true, actions: ["timer"], web: true, rebuild: true, house: true, epub: true, recipes: ["layout"], newsletter: true, cover: true, rules: true,
-                            edits: { writer: { CATALOG: [] }, slides: { CATALOG: [] } }, files: "write", fonts: true, mockup: true });
+                            edits: { writer: { CATALOG: [] }, slides: { CATALOG: [] } }, files: "write", fonts: true, mockup: true, music: true });
   const g = C.gateTools(full);
   assert.deepEqual(g.map((t) => t.name).sort(), C.GATE_TOOLS.slice().sort());
   assert.deepEqual(C.GATE_TOOLS, G.ACT_TOOLS, "gate.js and core.js name the same tools");
@@ -50,7 +50,7 @@ test("gate tools: only the gate's set, no card or press in any text", () => {
   assert.deepEqual(bad, []);
   g.forEach((t) => {
     assert.equal(t.inputSchema.type, "object", t.name);
-    assert.equal(t.annotations.readOnlyHint, ["search_data", "read_item", "app_summary", "list_fonts", "read_in_app", "change_history", "files_list", "files_read", "file_hash"].indexOf(t.name) >= 0, t.name);
+    assert.equal(t.annotations.readOnlyHint, ["search_data", "read_item", "app_summary", "list_fonts", "read_in_app", "change_history", "files_list", "files_read", "file_hash", "music_rhythms"].indexOf(t.name) >= 0, t.name);
   });
   assert.match(g.find((t) => t.name === "change_item").description, /paused/);
   assert.match(g.find((t) => t.name === "create_items").description, /paused/);
@@ -136,7 +136,7 @@ test("closed orOS: the device runs only the changes the relay may queue", () => 
   // every relay change waits, budget_delete and budget_transfer too
   // (ST-IMP: studio_import / montage_import are edit_in_app by the time anything waits; G-S4: studio_stems / studio_to_midi too)
   const relayWrites = R.TOOLS.filter((t) => !(t.annotations && t.annotations.readOnlyHint === true) && R.LIVE_ONLY.indexOf(t.name) < 0 && R.META_TOOLS.indexOf(t.name) < 0 && !R.IMPORT_TOOLS[t.name] && !R.AI_TOOLS[t.name]).map((t) => t.name);
-  assert.deepEqual(R.LIVE_ONLY, ["budget_refresh", "mail_attachment", "portal_push"], "BK-AO: a bank read needs the device's key, never queued; MAIL-GATE A1: Mail only with orOS open; KB-PORTAL: the portal list is sent from a device");
+  assert.deepEqual(R.LIVE_ONLY, ["budget_refresh", "mail_attachment", "portal_push", "newsletter_subscribers"], "BK-AO: a bank read needs the device's key, never queued; MAIL-GATE A1: Mail only with orOS open; KB-PORTAL: the portal list is sent from a device; NL-SUBS: addresses never wait at the relay");
   assert.ok(G.QUEUED.indexOf("budget_refresh") < 0);
   assert.deepEqual(G.QUEUED.slice().sort(), relayWrites.concat(["create_items"], R.REF_QUEUED, Object.keys(R.FILE_CHANGE), Object.keys(R.SCREEN_TOOLS), ["local_folders_request"]).sort(), "5.96.00: changes and links by ref too; F3: Claude's folders; GATE-SCREEN: the screen tools; LOCAL-GONE: a waiting local_folders_request is still answered");
   assert.ok(G.QUEUED.indexOf("budget_delete") >= 0 && G.QUEUED.indexOf("budget_transfer") >= 0);

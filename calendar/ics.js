@@ -15,8 +15,9 @@
 //   them converted). UTC, floating and this device's own zone end up
 //   as plain local times; an unknown zone name is read as floating.
 //   SUMMARY/DESCRIPTION/LOCATION, CATEGORIES (first one, matched to a
-//   label by name by the app), the first VALARM that equals a
-//   Calendar reminder preset, STATUS:CANCELLED skipped.
+//   label by name by the app), every VALARM that equals a Calendar
+//   reminder preset (the shortest = remindMin, the others remindMore,
+//   GL-CAL-YEARLY), STATUS:CANCELLED skipped.
 //   RRULE → the Calendar's recurrence through OrosCalOccur.fromRrule
 //   (every N days/weeks/months/years, weekly on several days,
 //   monthly / yearly by day or "Nth / last weekday", UNTIL or COUNT).
@@ -38,7 +39,7 @@
     (typeof module !== "undefined" && typeof require === "function" ? require("./occur.js") : null);
 
   var MAX_EVENTS = 5000;
-  var REMIND_PRESETS = [5, 15, 30, 60, 1440, 4320, 7200];
+  var REMIND_PRESETS = [5, 15, 30, 60, 1440, 4320, 7200, 10080, 20160, 43200];
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function ymd(y, m, d) { return y + "-" + pad(m + 1) + "-" + pad(d); }
@@ -319,8 +320,17 @@
           }
         }
       }
-      for (var a = 0; a < b.alarms.length && ev.remindMin === null; a++) {
-        ev.remindMin = alarmMinutes(b.alarms[a]);
+      // Every VALARM that equals a preset (GL-CAL-YEARLY): the
+      // shortest is remindMin, the others remindMore (OCC.splitLeads).
+      var mins = [];
+      for (var a = 0; a < b.alarms.length; a++) {
+        var am = alarmMinutes(b.alarms[a]);
+        if (am !== null) mins.push(am);
+      }
+      if (mins.length) {
+        var sl = OCC && typeof OCC.splitLeads === "function" ? OCC.splitLeads(mins) : { remindMin: mins[0], remindMore: null };
+        ev.remindMin = sl.remindMin;
+        if (sl.remindMore) ev.remindMore = sl.remindMore;
       }
 
       var uidRaw = P.UID ? P.UID.value.trim() : "";
@@ -444,11 +454,18 @@
     var cat = e.labelId && typeof opts.label === "function" ? opts.label(e.labelId) : null;
     if (cat != null) L.push("CATEGORIES:" + icsEsc(cat));
     if (typeof e.remindMin === "number" && e.remindMin > 0) {
-      L.push("BEGIN:VALARM");
-      L.push("ACTION:DISPLAY");
-      L.push("TRIGGER:-PT" + e.remindMin + "M");
-      L.push("DESCRIPTION:" + icsEsc(e.title || untitled));
-      L.push("END:VALARM");
+      // remindMin first, then remindMore (GL-CAL-YEARLY): one VALARM each
+      var leads = [e.remindMin];
+      (Array.isArray(e.remindMore) ? e.remindMore : []).forEach(function (v) {
+        if (REMIND_PRESETS.indexOf(v) !== -1 && leads.indexOf(v) === -1) leads.push(v);
+      });
+      leads.forEach(function (min) {
+        L.push("BEGIN:VALARM");
+        L.push("ACTION:DISPLAY");
+        L.push("TRIGGER:-PT" + min + "M");
+        L.push("DESCRIPTION:" + icsEsc(e.title || untitled));
+        L.push("END:VALARM");
+      });
     }
     L.push("END:VEVENT");
     return L;

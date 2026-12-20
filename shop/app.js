@@ -397,13 +397,19 @@
   // this device, not offline: the app says those when it opens).
   var BG = (function () { try { return /[?&]shopbg=1(&|$)/.test(location.search); } catch (e) { return false; } })();
   var BG_QUIET = { keys: 1, offline: 1 };
+  // Πίνακας W3: the Dashboard's ask (shell orosShopBgNow) sets age (s,
+  // 60–900: a last read this old is read again) and fresh=1 (Refresh).
+  function bgParam(k) { try { var m = new RegExp("[?&]" + k + "=([0-9]{1,4})(&|$)").exec(location.search); return m ? +m[1] : 0; } catch (e) { return 0; } }
+  var BG_AGE = bgParam("age") >= 60 && bgParam("age") <= 900 ? bgParam("age") * 1000 : C.PULL_MS;
+  var BG_FRESH = bgParam("fresh") === 1;
   function bgRun() {
     var now = Date.now(), n = 0, err = "", chain = Promise.resolve();
     if (typeof navigator === "undefined" || navigator.onLine !== false) {
       shops().forEach(function (a) {
-        if (!C.stale(data.shops[a.id], now)) return;
+        var e = data.shops[a.id];
+        if (e && now - e.m < BG_AGE) return;
         chain = chain.then(function () {
-          return read(a, false).then(function () {
+          return read(a, BG_FRESH).then(function () {
             var f = fail[a.id];
             if (!f) n++;
             else if (!err && !BG_QUIET[f]) err = f;

@@ -5,8 +5,9 @@
     <string name="channel_alarms">Wecker</string>
     <string name="calendar_feeds_name">orOS-Feeds</string>
     <string name="add_failed">orOS konnte nicht lesen, was geteilt wurde.</string>
-    <string name="widget_today">orOS Heute</string>
-    <string name="widget_today_desc">Deine nächsten Termine und Aufgaben, mit Schnell-Hinzufügen</string>
+    <string name="widget_today">orOS Übersicht</string>
+    <string name="widget_today_desc">Deine Übersicht: was dich jetzt braucht, deine nächsten Termine und Aufgaben, mit Schnell-Hinzufügen</string>
+    <string name="widget_now">JETZT %d</string>
     <string name="widget_quick">orOS Schnell hinzufügen</string>
     <string name="widget_quick_desc">Der Assistent, ein Befehl, eine Aufgabe, ein Glas Wasser oder eine Notiz</string>
     <string name="widget_ask">Den Assistenten fragen</string>

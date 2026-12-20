@@ -263,12 +263,14 @@
     // (an effect with key pins, or any effect whose slider follows the key: km)
     // par: runs beside the slot before it (both in the same group, E3)
     function chainList(items) {
-      var n = 0, g = groupOf(items), prev = null;
+      var n = 0, g = groupOf(items), prev = null, p = host.proj(), tf = p && p.tu ? C.tuningFiles(p.tu) : null;
       return active(items).map(function (x) {
         var FX = fxMeta(x.id), sl = FX && x.km ? FX.sliders.filter(function (q) { return q.i === x.km.i && !q.path; })[0] : null;
         var it = { uid: x.u, id: x.id, sliders: sliders(FX || { sliders: [] }, x, false), bypass: false,
                    key: x.sc && (hasKey(x.id) || sl) ? ++n : 0, mix: x.wd != null ? x.wd / 100 : 1 };
         if (x.st) it.state = x.st;
+        // TUN-SONG: an instrument with User tunings opens the song's Scala texts
+        if (tf && C.tuningSlider(FX)) it.files = tf;
         if (prev && g[prev.u] === g[x.u]) it.par = true;
         if (sl && it.key) it.km = { i: sl.i, d: x.km.d, a: x.km.a, r: x.km.r, min: sl.min, max: sl.max, inc: sl.inc || 0 };
         prev = x;
@@ -935,6 +937,7 @@
         sel.value = String(Math.round(v));
         sel.addEventListener("change", function () { setSlider(key, x.u, sl.i, parseFloat(sel.value)); });
         row.appendChild(sel);
+        if (C.tuningSlider(fxMeta(x.id)) === sl) row.appendChild(tuningEl(sl, v));    // TUN-SONG
       } else {
         var r = el("input", "");
         r.type = "range"; r.id = id; r.min = "0"; r.max = String(C.POS_STEPS); r.step = "1";
@@ -947,6 +950,54 @@
         row.appendChild(r);
       }
       return row;
+    }
+    // TUN-SONG: Tuning on User 1-8 plays the song's Scala file of that slot
+    // (project.tu, core.js scalaParse; REAPER: Data/null_jsfx_tuning)
+    function tuningEl(sl, v) {
+      var box = el("div", "fx-tun"), slot = C.tuningSlot(sl, v);
+      box.setAttribute("data-slot", String(slot));
+      box.hidden = !slot;
+      if (!slot) return box;
+      var p = host.proj(), txt = p && p.tu ? p.tu[String(slot)] : null, r = txt ? C.scalaParse(txt) : null;
+      box.appendChild(el("output", "", r && r.ok ? t("fx.tunHas", { n: slot, name: r.desc || ("User " + slot) }) : t("fx.tunNone", { n: slot })));
+      var b = el("button", "chip", t("fx.tunLoad"));
+      b.type = "button";
+      b.addEventListener("click", function () { pickTuning(slot); });
+      box.appendChild(b);
+      if (txt) {
+        var d = el("button", "chip", t("fx.tunDrop"));
+        d.type = "button";
+        d.addEventListener("click", function () { setTuning(slot, null); });
+        box.appendChild(d);
+      }
+      return box;
+    }
+    function setTuning(slot, text) {
+      var p = host.proj();
+      if (!p || !host.setTunings) return;
+      var tu = Object.assign({}, p.tu || {});
+      if (text) tu[String(slot)] = text; else delete tu[String(slot)];
+      host.setTunings(Object.keys(tu).length ? tu : null);
+      // the chains playing now take the new texts (the instruments run @init again)
+      Object.keys(live).forEach(function (k) { try { live[k].chain.setChain(chainList(chainOf(k))); } catch (e) { /* gone */ } });
+      if (pv) {
+        var its = chainOf(pv.key), ins = instrumentOf(its);
+        if (ins) try { pv.chain.setChain(chainList(midiOf(its).concat([ins]))); } catch (e) { /* gone */ }
+      }
+      render();
+    }
+    function pickTuning(slot) {
+      host.pickFiles(".scl,.txt,text/plain", false).then(function (files) {
+        var f = files && files[0];
+        if (!f) return;
+        if (f.size > 64 * 1024) { host.showToast(t("fx.tunBad", { name: f.name })); return; }
+        return f.text().then(function (txt) {
+          var r = C.scalaParse(txt);
+          if (!r.ok) { host.showToast(t(r.why === "notes" ? "fx.tun12" : "fx.tunBad", { name: f.name })); return; }
+          setTuning(slot, r.text);
+          host.showToast(t("fx.tunSet", { n: slot, name: r.desc || f.name }));
+        });
+      }).catch(function () { host.showToast(t("fx.tunBad", { name: "" })); });
     }
     function rowOf(u, i) { return document.querySelector('#fx-list [data-u="' + u + '"] .fx-row[data-i="' + i + '"]'); }
     function itemOf(u) { return chainOf(openKey).filter(function (x) { return x.u === u; })[0]; }
@@ -962,6 +1013,13 @@
       var v = C.fxValue(x, sl), out = row.querySelector("output"), r = row.querySelector("input[type=range]");
       if (out) out.textContent = valueText(sl, v);
       if (r) r.setAttribute("aria-valuetext", valueText(sl, v));
+      var tb = row.querySelector(".fx-tun");
+      if (tb && String(C.tuningSlot(sl, v)) !== tb.getAttribute("data-slot")) {
+        row.replaceChild(tuningEl(sl, v), tb);
+        // moved on the plugin's own panel to a User slot the song has no file for: say where it goes
+        var ns = C.tuningSlot(sl, v), pj = host.proj();
+        if (ns && !(pj && pj.tu && pj.tu[String(ns)])) host.showToast(t("fx.tunNone", { n: ns }) + " " + t("fx.tunWhere"));
+      }
     }
     // the interface moved a slider: move its control too
     function refreshControl(u, i) {

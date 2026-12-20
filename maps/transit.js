@@ -79,6 +79,13 @@
       "trn.oasa.err": "Live arrivals are not available right now.",
       "trn.oasa.bus": "Bus",
       "trn.credit.oasa": "Live arrivals: OASA Telematics",
+      "trn.walk.here": "{m} min on foot from you",
+      "trn.howfar": "How far is it on foot?",
+      "trn.catch.ok": "You'll make it", "trn.catch.run": "Hurry", "trn.catch.miss": "Too late",
+      "trn.near.other": "Stops around here (minutes on foot from you)", "trn.near.other0": "Stops around here",
+      "trn.near.walk": "{m} min",
+      "trn.src.sched": "timetable",
+      "trn.src.note": "Times marked live come from the operator now; the others come from the timetable.",
       "trn.show.stops": "Show stops on the map (zoom in)",
       "trn.show.live": "Show live vehicles",
       "trn.live.hint": "Vehicles move by their timetable and live data where the operator publishes it.",
@@ -86,7 +93,7 @@
       "trn.zoom.live": "Zoom out a little to see vehicles.",
       "trn.credit": "Timetables: Transitous and its open data sources",
       "trn.credit.osm": "Map data © OpenStreetMap contributors",
-      "trn.beta": "Coverage depends on open timetables: city buses in Thessaloniki, Hellenic Train, and much of Europe. Athens is listed, but its timetables at Transitous are out of date for now.",
+      "trn.beta": "Coverage depends on open timetables: city buses in Thessaloniki, Hellenic Train, and much of Europe. In Athens, OASA sometimes publishes its timetable late: trust the live OASA arrivals at bus stops first.",
       "trn.ctx.to": "Public transport to here",
       "trn.ctx.board": "Departures nearby",
       "trn.near.none": "No stop found close to this point.",
@@ -136,6 +143,13 @@
       "trn.oasa.err": "Οι ζωντανές αφίξεις δεν είναι διαθέσιμες αυτή τη στιγμή.",
       "trn.oasa.bus": "Λεωφορείο",
       "trn.credit.oasa": "Ζωντανές αφίξεις: ΟΑΣΑ Telematics",
+      "trn.walk.here": "{m} λεπ. με τα πόδια από εσένα",
+      "trn.howfar": "Πόσο απέχω με τα πόδια;",
+      "trn.catch.ok": "Προλαβαίνεις", "trn.catch.run": "Τρέξε", "trn.catch.miss": "Δεν προλαβαίνεις",
+      "trn.near.other": "Στάσεις εδώ γύρω (λεπτά με τα πόδια από εσένα)", "trn.near.other0": "Στάσεις εδώ γύρω",
+      "trn.near.walk": "{m} λεπ.",
+      "trn.src.sched": "πρόγραμμα",
+      "trn.src.note": "Οι ώρες με το σήμα «ζωντανά» έρχονται τώρα από τον φορέα· οι άλλες από το πρόγραμμα δρομολογίων.",
       "trn.show.stops": "Στάσεις στον χάρτη (με ζουμ)",
       "trn.show.live": "Οχήματα σε πραγματικό χρόνο",
       "trn.live.hint": "Τα οχήματα κινούνται με βάση τα δρομολόγια και τα ζωντανά δεδομένα, όπου ο φορέας τα δημοσιεύει.",
@@ -143,7 +157,7 @@
       "trn.zoom.live": "Απομάκρυνε λίγο τον χάρτη για να δεις οχήματα.",
       "trn.credit": "Δρομολόγια: Transitous και οι ανοιχτές πηγές του",
       "trn.credit.osm": "Δεδομένα χάρτη © OpenStreetMap contributors",
-      "trn.beta": "Η κάλυψη εξαρτάται από ανοιχτά δρομολόγια: αστικά λεωφορεία στη Θεσσαλονίκη, Hellenic Train και μεγάλο μέρος της Ευρώπης. Η Αθήνα υπάρχει, αλλά τα δρομολόγιά της στο Transitous δεν είναι ενημερωμένα προς το παρόν.",
+      "trn.beta": "Η κάλυψη εξαρτάται από ανοιχτά δρομολόγια: αστικά λεωφορεία στη Θεσσαλονίκη, Hellenic Train και μεγάλο μέρος της Ευρώπης. Στην Αθήνα ο ΟΑΣΑ δημοσιεύει μερικές φορές το πρόγραμμα αργά: στις στάσεις λεωφορείων εμπιστέψου πρώτα τις ζωντανές αφίξεις του ΟΑΣΑ.",
       "trn.ctx.to": "Με ΜΜΜ ως εδώ",
       "trn.ctx.board": "Αναχωρήσεις κοντά",
       "trn.near.none": "Δεν βρέθηκε στάση κοντά σε αυτό το σημείο.",
@@ -225,7 +239,8 @@
   var picking = "";                // "" | "from" | "to"
   var plan = { its: [], prev: "", next: "", busy: false, err: "", asked: false, at: null };
   var planSeq = 0;
-  var board = { id: "", name: "", rows: [], busy: false, err: "", next: "", at: 0, oasa: null };
+  var board = { id: "", name: "", rows: [], busy: false, err: "", next: "", at: 0, oasa: null,
+    lat: null, lon: null, walk: null, near: [] };
   var boardSeq = 0, boardTimer = null;
 
   // ---------- layers ----------
@@ -281,7 +296,7 @@
       X.normStops(j).forEach(function (s) {
         var mk = L.circleMarker([s.lat, s.lon], { radius: 5, color: "#2c6fbb", weight: 2, fillColor: "#fff", fillOpacity: 1, className: "trn-map-stop" });
         mk.bindTooltip(s.name || "", { direction: "top" });
-        mk.on("click", function () { openBoard(s.id, s.name); });
+        mk.on("click", function () { openBoard(s.id, s.name, s); });
         stopsLayer.addLayer(mk);
       });
     }, function () { /* stops are an extra: stay quiet */ });
@@ -411,11 +426,33 @@
   }
 
   // ---------- departures ----------
-  function openBoard(id, name) {
+  // pos: the stop's place when known; near: the other stops near the
+  // person ([{ s, m, walk }], from boardNear), to pick another one.
+  function openBoard(id, name, pos, near) {
     if (!modeOn) setMode(true);
-    board = { id: id, name: name || "", rows: [], busy: false, err: "", next: "", at: 0, oasa: null };
+    board = { id: id, name: name || "", rows: [], busy: false, err: "", next: "", at: 0, oasa: null,
+      lat: pos && isFinite(pos.lat) ? pos.lat : null, lon: pos && isFinite(pos.lon) ? pos.lon : null,
+      walk: null, near: Array.isArray(near) ? near : [] };
+    walkToBoard(H.knownPos ? H.knownPos() : null);
     go({ v: "stop" });
     loadBoard(false);
+  }
+  // "Can I make it?": minutes on foot from the person to this stop.
+  function walkToBoard(me) {
+    if (!me || board.lat == null) return;
+    board.walk = X.walkMin(X.distM(me[0], me[1], board.lat, board.lon));
+  }
+  function askWalk() {
+    H.locate(function (me) {
+      if (!me) { toast(t("noloc")); return; }
+      walkToBoard(me);
+      render();
+    });
+  }
+  function catchBadge(depMs) {
+    if (board.walk == null) return null;
+    var v = X.catchVerdict(depMs, Date.now(), board.walk);
+    return v ? el("span", "trn-catch " + v, t("catch." + v)) : null;
   }
   function loadBoard(more) {
     if (!board.id) return;
@@ -430,6 +467,10 @@
         var s = X.normStopTimes(j);
         board.busy = false;
         if (s.place && s.place.name) board.name = s.place.name;
+        if (s.place && board.lat == null) {
+          board.lat = s.place.lat; board.lon = s.place.lon;
+          walkToBoard(H.knownPos ? H.knownPos() : null);
+        }
         board.rows = more ? board.rows.concat(s.rows) : s.rows;
         board.next = s.next;
         board.at = Date.now();
@@ -493,6 +534,8 @@
       li.appendChild(tm);
       li.appendChild(badge({ g: "bus", mode: "BUS", line: r.line || t("oasa.bus") }));
       li.appendChild(el("span", "trn-dep-h", r.descr || ""));
+      var cb = catchBadge(Date.now() + r.min * 60000);
+      if (cb) li.appendChild(cb);
       ul.appendChild(li);
     });
     box.appendChild(ul);
@@ -509,13 +552,11 @@
     var d = 0.004;
     api(function (v) { return X.stopsUrl(BASE, v, { s: lat - d, w: lon - d * 1.3, n: lat + d, e: lon + d * 1.3 }, LANG); })
       .then(function (j) {
-        var best = null, bd = Infinity;
-        X.normStops(j).forEach(function (s) {
-          var dd = map.distance([lat, lon], [s.lat, s.lon]);
-          if (dd < bd) { bd = dd; best = s; }
-        });
-        if (!best) { toast(t("near.none")); return; }
-        openBoard(best.id, best.name);
+        // The nearest on foot first; the next ones stay on the board so
+        // the person can pick the stop that suits the line they want.
+        var near = X.stopsByWalk(X.normStops(j), lat, lon, 4);
+        if (!near.length) { toast(t("near.none")); return; }
+        openBoard(near[0].s.id, near[0].s.name, near[0].s, near);
       }, function (e) { toast(errText(e)); });
   }
 
@@ -798,6 +839,25 @@
     top.appendChild(el("span", "osm-small", board.at ? t("board.updated", { t: X.hhmm(board.at) }) : ""));
     top.appendChild(button(t("board.refresh"), "osm-mini trn-refresh", function () { loadBoard(false); }));
     body.appendChild(top);
+    if (board.walk != null) body.appendChild(el("p", "osm-small trn-walkhere", t("walk.here", { m: board.walk })));
+    else if (board.lat != null && H.locate) body.appendChild(button(t("howfar"), "osm-mini trn-howfar", askWalk));
+    if (board.near.length > 1) {
+      // Minutes on foot from the person, only when where they are is known.
+      var me = H.knownPos ? H.knownPos() : null;
+      var nb = el("div", "trn-near");
+      nb.appendChild(el("span", "osm-small trn-near-h", t(me ? "near.other" : "near.other0")));
+      board.near.forEach(function (n) {
+        var w = me ? X.walkMin(X.distM(me[0], me[1], n.s.lat, n.s.lon)) : null;
+        var on = n.s.id === board.id;
+        var b = button(n.s.name || n.s.id, "osm-mini trn-near-b" + (on ? " on" : ""), function () {
+          if (!on) openBoard(n.s.id, n.s.name, n.s, board.near);
+        });
+        if (w != null) b.appendChild(el("span", "trn-near-w", t("near.walk", { m: w })));
+        if (on) b.setAttribute("aria-current", "true");
+        nb.appendChild(b);
+      });
+      body.appendChild(nb);
+    }
     renderOasa(body);
     var liveOnly = board.oasa && board.oasa.rows.length;
     if (board.err) { if (!liveOnly) body.appendChild(el("p", "osm-hint trn-msg", board.err)); }
@@ -812,16 +872,19 @@
         var d = X.delayMin(r.t, r.sched);
         tm.appendChild(el("span", "trn-rt" + (d > 0 ? " late" : ""), d ? delayText(d) : t("live")));
       }
+      else tm.appendChild(el("span", "trn-src", t("src.sched")));
       li.appendChild(tm);
       li.appendChild(badge(r));
       var hs = el("span", "trn-dep-h", r.headsign || "");
       li.appendChild(hs);
-      if (r.track) li.appendChild(el("span", "trn-dep-tr", r.track));
       if (r.cancelled) li.appendChild(el("span", "trn-cancel", t("cancelled")));
+      else { var cb = catchBadge(r.t); if (cb) li.appendChild(cb); }
+      if (r.track) li.appendChild(el("span", "trn-dep-tr", r.track));
       ul.appendChild(li);
     });
     body.appendChild(ul);
     if (board.next && board.rows.length) body.appendChild(button(t("later"), "osm-mini trn-more", function () { loadBoard(true); }));
+    if (board.rows.length || (board.oasa && board.oasa.rows.length)) body.appendChild(el("p", "osm-small trn-srcnote", t("src.note")));
     credit(body);
     if (board.oasa) body.appendChild(el("p", "osm-small trn-credit", t("credit.oasa")));
     panel.appendChild(body);

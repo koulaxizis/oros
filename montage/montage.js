@@ -158,6 +158,7 @@
       "asr.working": "Writing subtitles… {p}%", "asr.none": "No speech was found in the sound.",
       "asr.fail": "Could not make subtitles.", "asr.net": "Could not download the speech model. Check the connection and try again.",
       "asr.long": "Only the first {m} minutes are listened to.",
+      "asr.file": "Transcribing {name}", "as.files": "{n} files saved for the Assistant.",
       "frz.working": "Freezing the frame…", "frz.fail": "Could not read this frame.",
       "set.duck": "Lower the music when someone speaks",
       "set.duckHint": "While anything plays on the Voice row, the Music row gets quieter, then comes back.",
@@ -321,6 +322,7 @@
       "asr.working": "Γράφω υπότιτλους… {p}%", "asr.none": "Δεν βρέθηκε ομιλία στον ήχο.",
       "asr.fail": "Δεν έγιναν υπότιτλοι.", "asr.net": "Δεν κατέβηκε το μοντέλο ομιλίας. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",
       "asr.long": "Ακούγονται μόνο τα πρώτα {m} λεπτά.",
+      "asr.file": "Απομαγνητοφώνηση: {name}", "as.files": "Αποθηκεύτηκαν {n} αρχεία για τον Βοηθό.",
       "frz.working": "Παγώνω το καρέ…", "frz.fail": "Δεν διαβάστηκε αυτό το καρέ.",
       "set.duck": "Χαμήλωνε τη μουσική όταν μιλάει κάποιος",
       "set.duckHint": "Όσο παίζει κάτι στη γραμμή Φωνή, η γραμμή Μουσική χαμηλώνει και μετά ξαναδυναμώνει.",
@@ -1721,47 +1723,134 @@
     if (player && player.playing()) player.pause();
     var stop = false, ctl = typeof AbortController === "function" ? new AbortController() : null;
     var cancel = function () { stop = true; if (ctl) ctl.abort(); };
-    var cancelled = function () { return stop; };
-    var long = C.duration(p) > MX.SPEECH_MAX_SEC;
+    var long = C.duration(p) > MX.LONG_MAX_SEC;
     busy(t("asr.mixing", { p: 0 }), 0, cancel);
-    MX.speech16k({
-      project: p, file: MM.get, cancelled: cancelled,
-      progress: function (q) { busy(t("asr.mixing", { p: Math.round(q * 100) }), q, cancel); }
-    }).then(function (samples) {
-      // DICT-1: only where someone speaks (Whisper invents words in
-      // silence); without the detector, everything as before.
-      return loadVad().then(function (VAD) {
-        return VAD.speech(samples, { cancelled: cancelled, signal: ctl ? ctl.signal : undefined,
-          progress: function (q) { busy(t("sil.listen", { p: Math.round(q * 100) }), q, cancel); } });
-      }).then(function (sp) { return VADW.windows(sp); }, function (e) {
-        if (stop) throw e;
-        return null;
-      }).then(function (spans) { return { samples: samples, spans: spans }; });
-    }).then(function (x) {
-      var samples = x.samples;
-      return MontageASR.run(samples, {
-        spans: x.spans || undefined,
-        lang: lang, cancelled: cancelled, signal: ctl ? ctl.signal : undefined,
-        progress: function (q, stage) {
-          busy(t(stage === "download" ? "asr.download" : "asr.working", { p: Math.round(q * 100) }), q, cancel);
-        }
-      });
+    var at = pid;
+    speechCues({
+      project: p, to: Math.min(C.duration(p), MX.LONG_MAX_SEC), lang: lang,
+      cancelled: function () { return stop; }, signal: ctl ? ctl.signal : undefined,
+      status: function (key, q) { busy(t(key, { p: Math.round(q * 100) }), q, cancel); }
     }).then(function (r) {
       busy(null);
-      if (stop || !cur()) return;
+      if (stop || !cur() || pid !== at) return;
       var cues = r.cues || [];
       if (!cues.length) { showToast(t("asr.none")); return; }
       var before = Object.keys(cur().items).length;
       if (commit(C.addSubtitles(data, pid, cues, Date.now(), cues.map(function () { return uid(); })))) {
-        showToast(t("sub.added", { n: Object.keys(cur().items).length - before }) + (long ? " · " + t("asr.long", { m: Math.round(MX.SPEECH_MAX_SEC / 60) }) : ""));
+        showToast(t("sub.added", { n: Object.keys(cur().items).length - before }) + (long ? " · " + t("asr.long", { m: Math.round(MX.LONG_MAX_SEC / 60) }) : ""));
         setTime(cues[0].start);
       }
     }, function (e) {
       busy(null);
       if (stop) return;
-      showToast(e && /^http|fetch|network/i.test(String(e.message || e)) ? t("asr.net") : t("asr.fail"));
+      showToast(e && e.code === "nosound" ? t("asr.none") : e && e.code === "download" ? t("asr.net") : t("asr.fail"));
     });
   }
+  // ---------- MT-ASR: speech → cues, piece by piece ----------
+  // SPEECH-LONG: the sound is mixed, listened to (Silero VAD) and written
+  // (Whisper) in pieces of PIECE_SEC, each read PIECE_OVER further so a
+  // phrase at its end is not cut: the next piece starts after the last
+  // phrase this one kept. Memory stays at one piece (about 40 MB), so
+  // talks up to MX.LONG_MAX_SEC (3 hours) fit. Used by Make subtitles and
+  // by the Gate's subtitles and transcribe (assist.js).
+  //   o = { project, only? ({ clip id: 1 }), blob? (a file instead of a
+  //         project), from, to (seconds), lang, model, cancelled(), signal,
+  //         status(text key, 0..1) }
+  //   → Promise<{ cues: [{ start, end, text }], lang, from, to }>, or a
+  //   rejection with a code: nosound, toolong, notaudio, cancelled,
+  //   download, error
+  var PIECE_SEC = 600, PIECE_OVER = 30, PCM_MAX_BYTES = 400 * 1024 * 1024;
+  function asrErr(code) { var e = new Error(code); e.code = code; return e; }
+  function r3(v) { return Math.round(v * 1000) / 1000; }
+  // a file the video library cannot read (no WebCodecs decoder for it)
+  // is decoded whole by the browser instead, at 16 kHz mono
+  function decode16k(blob) {
+    if (blob.size > PCM_MAX_BYTES) return Promise.reject(asrErr("notaudio"));
+    var Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!Ctx) return Promise.reject(asrErr("notaudio"));
+    return blob.arrayBuffer().then(function (buf) { return new Ctx(1, 16000, 16000).decodeAudioData(buf); }).then(function (ab) {
+      var len = ab.length, chs = ab.numberOfChannels, mono = chs === 1 ? ab.getChannelData(0) : new Float32Array(len);
+      if (chs > 1) for (var c = 0; c < chs; c++) { var d = ab.getChannelData(c); for (var i = 0; i < len; i++) mono[i] += d[i] / chs; }
+      return mono;
+    }, function () { throw asrErr("notaudio"); });
+  }
+  function speechCues(o) {
+    var cancelled = o.cancelled || function () { return false; }, status = o.status || function () {};
+    var src = o.blob ? MX.mediaLength(o.blob).then(function (d) {
+      if (d > 0) return { full: d };
+      return decode16k(o.blob).then(function (pcm) { return { full: pcm.length / 16000, pcm: pcm }; });
+    }, function () {
+      return decode16k(o.blob).then(function (pcm) { return { full: pcm.length / 16000, pcm: pcm }; });
+    }) : Promise.resolve({ full: C.duration(o.project) });
+    return src.then(function (x) {
+      var full = x.full, pcm = x.pcm || null;
+      var a = Math.min(Math.max(0, +o.from || 0), full), b = Math.min(full, o.to > a ? +o.to : full);
+      if (!(b - a > 0.2)) throw asrErr(o.blob && !full ? "notaudio" : "nosound");
+      if (b - a > MX.LONG_MAX_SEC + 0.5) throw asrErr("toolong");
+      var cues = [], lang = o.lang || "auto", at = a;
+      var frac = function (v) { return Math.max(0, Math.min(0.99, (v - a) / (b - a))); };
+      var piece = function () {
+        if (cancelled()) throw asrErr("cancelled");
+        if (at >= b - 0.2) return { cues: cues, lang: lang, from: r3(a), to: r3(b) };
+        var start = at, end = Math.min(b, at + PIECE_SEC + PIECE_OVER), last = end >= b - 1e-6, span = end - start;
+        var mixed = pcm ? Promise.resolve(pcm.subarray(Math.floor(start * 16000), Math.ceil(end * 16000)))
+          : MX.speech16k({ project: o.project, only: o.only, blob: o.blob, file: MM.get, from: start, to: end, cancelled: cancelled,
+              progress: function (q) { status("asr.mixing", frac(start + q * span)); } });
+        return mixed.then(function (samples) {
+          if (cancelled()) throw asrErr("cancelled");
+          return loadVad().then(function (VAD) {
+            return VAD.speech(samples, { cancelled: cancelled, signal: o.signal,
+              progress: function (q) { status("sil.listen", frac(start + q * span)); } });
+          }).then(function (sp) { return VADW.windows(sp); }, function () {
+            if (cancelled()) throw asrErr("cancelled");
+            return null;   // no detector: the piece is written whole, as before DICT-1
+          }).then(function (spans) {
+            var pc = C.speechPiece(spans, start, last, b, PIECE_SEC), next = pc.next;
+            spans = pc.spans;
+            if (pc.cut) samples = samples.subarray(0, Math.round(pc.cut * 16000));
+            if (spans && !spans.length) { at = next; return piece(); }   // nobody speaks in this piece
+            return MontageASR.run(samples, {
+              spans: spans || undefined, lang: lang, model: o.model, cancelled: cancelled, signal: o.signal,
+              progress: function (q, stage) { status(stage === "download" ? "asr.download" : "asr.working", stage === "download" ? q : frac(start + q * span)); }
+            }).then(function (r) {
+              (r && r.cues || []).forEach(function (c) {
+                if (c && c.text && c.end > c.start) cues.push({ start: r3(c.start + start), end: r3(c.end + start), text: c.text });
+              });
+              if (lang === "auto" && r && r.lang) lang = r.lang;   // the next pieces keep the language found
+              at = next;
+              return piece();
+            });
+          });
+        });
+      };
+      return piece();
+    }).then(null, function (e) {
+      if (cancelled()) throw asrErr("cancelled");
+      var code = e && e.code;
+      if (["nosound", "toolong", "notaudio", "cancelled"].indexOf(code) >= 0) throw e;
+      throw asrErr(e && /^http|fetch|network|download/i.test(String(e.message || e)) ? "download" : "error");
+    });
+  }
+  // the Gate's jobs show on the screen with Stop, and keep the screen on
+  var asrJob = null;
+  function asrRun(o, title) {
+    if (asrJob || exportBusyNow) return Promise.reject(asrErr("busy"));
+    if (player && player.playing()) player.pause();
+    var stop = false, ctl = typeof AbortController === "function" ? new AbortController() : null, lock = null;
+    var cancel = function () { stop = true; if (ctl) ctl.abort(); };
+    try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (l) { lock = l; }, function () {}); } catch (e) {}
+    var head = title ? title + " · " : "";
+    busy(head + t("asr.mixing", { p: 0 }), 0, cancel);
+    asrJob = (window.MontageASR ? Promise.resolve(o.model || MontageASR.pick()) : Promise.reject(asrErr("error"))).then(function (model) {
+      return speechCues(Object.assign({}, o, {
+        model: model, lang: o.lang || MontageASR.speakLang(LANG), cancelled: function () { return stop; }, signal: ctl ? ctl.signal : undefined,
+        status: function (key, q) { busy(head + t(key, { p: Math.round(q * 100) }), q, cancel); }
+      })).then(function (r) { r.model = model; return r; });
+    });
+    var end = function () { asrJob = null; busy(null); try { if (lock) lock.release(); } catch (e) {} };
+    return asrJob.then(function (r) { end(); return r; }, function (e) { end(); throw e; });
+  }
+
   // ---------- DICT-1: Remove silences ----------
   // Silero VAD (vad.js, loaded when first needed) finds where someone
   // speaks in the main row's sound; the pauses of at least prefs.sil
@@ -2694,6 +2783,7 @@
     // GX-3: the open project made as Export makes it (what video | sound |
     // gif, the size of Export's last choice) → { name, blob } | null
     exportAs: function (what) {
+      if (what === "srt" || what === "vtt" || what === "json") return Promise.resolve(window.MontageAssistHost.subsFile(what));   // MT-ASR
       var p = cur(), sound = what === "sound", gif = what === "gif";
       if (!p || !Object.keys(p.items).length || exportBusyNow) return Promise.resolve(null);
       if (sound && !C.soundPlan(p).length) return Promise.resolve(null);
@@ -2710,6 +2800,53 @@
           cancelled: function () { return exportCancel; }
         }).then(function (r) { busy(null); return { name: C.exportName(p.name, r.ext), blob: r.blob }; }, function () { busy(null); return null; });
       }).then(function (x) { exportBusyNow = false; return x; }, function () { exportBusyNow = false; return null; });
+    },
+    // MT-ASR (Gate edit_in_app subtitles): speech on the open project
+    // (o = { project, only, from, to, lang, model }) → Promise<{ cues,
+    // lang, from, to, model }> | a rejection with a code (speechCues)
+    speech: function (o) { return asrRun(o, ""); },
+    // MT-ASR (Gate transcribe): an audio or video file of Claude's folders
+    // → Promise<{ files: [{ name, blob }] ×3 (srt, vtt, json), cues, lang,
+    // model, from, to }> | a rejection with a code: outside, notAllowed,
+    // nofile, cloud, notaudio, toolong, nosound, busy, cancelled, download, error
+    transcribe: function (st) {
+      var G = null, F = fsApi(), cloudErr = false, name = String(st.from).replace(/^.*\//, "");
+      try { G = window.parent && window.parent !== window ? window.parent.orosGate : null; } catch (e) { G = null; }
+      if (asrJob || exportBusyNow) return Promise.reject(asrErr("busy"));
+      return Promise.resolve(G && typeof G.readOk === "function" ? G.readOk(st.from) : "gateOff").then(function (why) {
+        if (why) throw asrErr(why === "outside" ? "outside" : "notAllowed");   // only a file of Claude's folders
+        if (!F) throw asrErr("nofile");
+        return Promise.resolve().then(function () { return F.read(st.from); }).then(function (b) { return b || null; }, function () { return null; });
+      }).then(function (b) {
+        return b || cloudBlob(st.from).catch(function () { cloudErr = true; return null; });
+      }).then(function (b) {
+        if (!b) throw asrErr(cloudErr ? "cloud" : "nofile");
+        return asrRun({ blob: b, from: st.begin, to: st.end, lang: st.lang, model: st.model }, t("asr.file", { name: name }));
+      }).then(function (r) {
+        var base = name.replace(/\.[a-z0-9]{1,5}$/i, "");
+        var meta = { source: name, lang: r.lang, model: r.model, from: r.from, to: r.to };
+        r.files = [
+          { name: C.exportName(base, "srt"), blob: new Blob([C.cuesSrt(r.cues)], { type: "application/x-subrip" }) },
+          { name: C.exportName(base, "vtt"), blob: new Blob([C.cuesVtt(r.cues)], { type: "text/vtt" }) },
+          { name: C.exportName(base, "transcript.json"), blob: new Blob([C.cuesJson(r.cues, meta)], { type: "application/json" }) }
+        ];
+        return r;
+      });
+    },
+    // the project's subtitles as a file (export fmt srt | vtt | json)
+    subsFile: function (fmt) {
+      var p = cur();
+      if (!p) return null;
+      var cues = C.subCues(p);
+      if (!cues.length) return null;
+      var txt = fmt === "vtt" ? C.cuesVtt(cues) : fmt === "json" ? C.cuesJson(cues, { project: p.name }) : C.cuesSrt(cues);
+      var ext = fmt === "json" ? "transcript.json" : fmt;
+      return { name: C.exportName(p.name, ext), blob: new Blob([txt], { type: fmt === "vtt" ? "text/vtt" : fmt === "json" ? "application/json" : "application/x-subrip" }) };
+    },
+    // files an undone transcribe saved leave the disk
+    rm: function (paths) {
+      var F = fsApi();
+      if (F && typeof F.rm === "function") (paths || []).forEach(function (p) { try { Promise.resolve(F.rm(p)).catch(function () {}); } catch (e) {} });
     },
     // next = the whole data; withUndo = the open project changed (one
     // step of Montage's own Undo).
