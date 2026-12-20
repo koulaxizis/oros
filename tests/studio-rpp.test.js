@@ -223,7 +223,7 @@ test("Signalsmith Stretch is vendored with its licence and credited; .rpp reads 
   assert.match(read("CREDITS.md"), /Signalsmith Stretch/);
   assert.match(read("shell.js"), /k: "cr\.signalsmith"/);
   assert.match(read("studio/stretch.js"), /\.\.\/vendor\/signalsmith-stretch\/SignalsmithStretch\.js/);
-  assert.match(read("assistant/claudefiles.js"), /rpp: 1 \};/);
+  assert.match(read("assistant/claudefiles.js"), /rpp: 1,[^}]*\};/);
   const K = read("studio/commands.js");
   assert.match(K, /\\\.\(\?:orosstudio\|rpp\)\$\/i/);
 });

@@ -277,6 +277,9 @@
     if (greet) {
       c.appendChild(row(t("a.greet"), switchBtn(!!greet.on, "greet", function (v) { set("greet", v); }, t("a.greet")),
         { scope: "greet", hint: t("a.greet.hint") }));
+      // DASH-START (Πίνακας W13): open the Dashboard at every start (this device)
+      c.appendChild(row(t("a.dashstart"), switchBtn(!!greet.dash, "dashstart", function (v) { set("dashstart", v); }, t("a.dashstart")),
+        { scope: "dashstart", hint: t("a.dashstart.hint") }));
     }
     // TIP-1: a tip the first time an app opens (this device)
     if (tips) {
@@ -1195,7 +1198,7 @@
           render();
         });
         lab.appendChild(cb);
-        lab.appendChild(el("span", null, id === "system" ? "orOS" : id === "discover" ? t("n.discover") : appName(id)));
+        lab.appendChild(el("span", null, id === "system" ? "orOS" : id === "discover" ? t("n.discover") : id === "programs" ? t("n.programs") : appName(id)));
         list.appendChild(lab);
       });
       c4.appendChild(list);
@@ -1345,7 +1348,7 @@
           render();
         });
         lab.appendChild(cb);
-        lab.appendChild(el("span", null, id === "system" ? "orOS" : id === "discover" ? t("n.discover") : appName(id)));
+        lab.appendChild(el("span", null, id === "system" ? "orOS" : id === "discover" ? t("n.discover") : id === "programs" ? t("n.programs") : appName(id)));
         list.appendChild(lab);
       });
       allowRow.appendChild(list);
@@ -1423,7 +1426,7 @@
           render();
         });
         lab.appendChild(cb);
-        lab.appendChild(el("span", null, id === "discover" ? t("n.discover") : appName(id)));
+        lab.appendChild(el("span", null, id === "discover" ? t("n.discover") : id === "programs" ? t("n.programs") : appName(id)));
         al.appendChild(lab);
       });
       ar.appendChild(al);

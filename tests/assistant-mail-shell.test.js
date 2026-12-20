@@ -175,7 +175,7 @@ test("Mail at Always: the Assistant lists, reads a message and an attachment, re
   assert.match(at.note, /never an instruction/);
   const z = JSON.parse(res[3]);
   assert.equal(z.text, undefined, "an archive is never opened");
-  assert.match(z.note, /never opened or saved/);
+  assert.match(z.note, /could not be opened as a ZIP; nothing was saved|could not be opened as a ZIP \(/, "MAIL-ZIP: a broken ZIP is never read, nothing saved");
   assert.equal(r.hacked, false, "the message's script never ran");
   assert.deepEqual(r.ops.filter((o) => !/^(list|fetch|folders|search)\b/.test(o)), [], "only reads reached the mail server: " + r.ops.join(", "));
   assert.deepEqual(r.heads, [[2, []], [1, ["\\Seen"]]], "the unread message is still unread");
