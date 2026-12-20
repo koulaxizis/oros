@@ -277,6 +277,9 @@
     if (greet) {
       c.appendChild(row(t("a.greet"), switchBtn(!!greet.on, "greet", function (v) { set("greet", v); }, t("a.greet")),
         { scope: "greet", hint: t("a.greet.hint") }));
+      // DASH-START (Πίνακας W13): open the Dashboard at every start (this device)
+      c.appendChild(row(t("a.dashstart"), switchBtn(!!greet.dash, "dashstart", function (v) { set("dashstart", v); }, t("a.dashstart")),
+        { scope: "dashstart", hint: t("a.dashstart.hint") }));
     }
     // TIP-1: a tip the first time an app opens (this device)
     if (tips) {

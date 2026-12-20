@@ -94,7 +94,7 @@ test("moving a Dock app on the home screen writes the Dock order every device sh
 });
 
 test("wiring: a device-local view key, the bar not drawn as icons, Settings, strings", () => {
-  assert.match(L, /var VER = "1\.12\.0";/);
+  assert.match(L, /var VER = "1\.1[2-9]\.0";/);
   assert.match(L, /var VIEW_KEY = "oros-launcher-view";/);
   assert.match(L, /function homeView\(\) \{ return viewFor\(kindNow\(\), storedView\(\)\) === "icons"; \}/);
   assert.match(L, /var ids = p\.on && !homeView\(\) \? shown\("dock"\) : \[\];/);

@@ -148,7 +148,7 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - The `⋯` button of a line tells why it shows and lets you hide it until tomorrow, until Monday, or until it changes (`I know`), or stop a source (`Not interested`). `Show them again` brings everything back.
 - `Hide amounts` shows money as ••• when others can see your screen. In Settings you choose the areas Attention shows; health, family and personal start off.
 - `Feed files` reads a folder of the orOS disk where routines, sites or other apps write one JSON file each (the orOS feed format, version 1). Each file shows when it was last updated; one that is old or cannot be read says so.
-- What you hide (until tomorrow, until Monday, `I know`) and the sources you stop follow you to your other devices through orOS sync. The areas, `Hide amounts`, the feed folder and web feeds stay on this device.
+- What you hide (until tomorrow, until Monday, `I know`) and the sources you stop follow you to your other devices through orOS sync, and so does the feed folder (set it once on any device). The areas, `Hide amounts` and web feeds stay on this device.
 
 ## From your sites and the web
 - A shop or site with orOS Connect can send the Dashboard two things: lines for `Attention` (for example low stock or an order waiting) and its own widgets. They come with Shop's reads of that shop, every 15 minutes while orOS is open, when the Dashboard opens (a read older than 5 minutes) and when you tap Refresh.
@@ -184,6 +184,8 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - In `Attention`, what has been late for two weeks or more moves to `Forgotten`, folded under one button: finish it, move it or let it go.
 
 ## Everywhere in orOS
+- To see it at every start, turn on `Open the Dashboard when orOS starts` in [Settings › Appearance](app:settings) (only on that device; it waits while something else opens).
+- On a new device the Dashboard is the first icon of the Dock (and of the phone's home screen); remove it or move it like any other icon.
 - The Dashboard is the first item of the desktop's right-click menu (a long press on touch).
 - On Android, the `orOS Dashboard` widget shows the `NOW` count on the home screen. Android phones have no lock-screen widgets, so nothing of yours shows there.
 - [Assistant](app:assistant) and Claude through orOS Gate can read the whole Dashboard as it is now (`Now`, late, today, the next days and the 30-day cash), only from the apps you let them read, and only while orOS is open. The Assistant shows you what it would read first, unless every app in it is set to `Always`. With `Hide amounts` on, the cash goes without amounts.
