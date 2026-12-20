@@ -9,8 +9,17 @@
 // apps). The Preview never copies, imports or changes the file, and
 // nothing from a file ever runs.
 //
-// V1: video and sound.
-//   kind(name)            "video" | "audio" | "" (other waves add more)
+// V1: video and sound.  V2: pictures.
+//   kind(name)            "video" | "audio" | "image" | "" (later waves add more)
+//   imageWay(name)        how a picture is shown: "native" (the browser,
+//                         SVG too, in an <img> where no script runs),
+//                         "heic" (libheif in heic-worker.js), "tiff"
+//                         (decodeTiff below), "raw" (Photo Lab's raw.js),
+//                         "psd" (Photo Lab's psd.js, the merged picture)
+//   decodeTiff(bytes)     → Promise<{ w, h, data RGBA }> (baseline TIFF:
+//                         none, PackBits, LZW, Deflate; strips or tiles;
+//                         1/8/16-bit grey, RGB(A), palette, CMYK)
+//   imageView(opts)       the picture viewer (DOM): see below
 //   subsFor(name, names)  the subtitle files next to a video:
 //                         movie.srt, movie.vtt, movie.el.srt … →
 //                         [{ name, lang }] (same stem, best first)
@@ -29,6 +38,12 @@
 
   var VIDEO = ["mp4", "m4v", "webm", "mov", "mkv", "ogv", "avi", "wmv", "flv", "3gp", "3g2", "m2ts", "mpg", "mpeg", "vob", "asf"];
   var AUDIO = ["mp3", "m4a", "m4b", "aac", "ogg", "oga", "opus", "flac", "wav", "wave", "weba", "wma", "aif", "aiff", "amr", "ac3", "mka"];
+  var IMAGE = ["png", "jpg", "jpeg", "jfif", "pjpeg", "gif", "webp", "bmp", "ico", "cur", "avif", "apng", "svg"];
+  var HEIC = ["heic", "heif", "hif"];
+  var TIFF = ["tif", "tiff"];
+  var RAW = ["dng", "cr2", "cr3", "crw", "nef", "nrw", "arw", "srf", "sr2", "orf", "raf", "rw2", "rwl", "pef", "srw", "x3f", "3fr", "fff", "iiq", "erf", "kdc", "dcr", "mrw", "mos", "mef"];
+  var PSD = ["psd", "psb"];
+  var PICTURES = IMAGE.concat(HEIC, TIFF, RAW, PSD);
   var SUB_EXT = ["vtt", "srt"];
   var SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
@@ -45,7 +60,175 @@
     if (!x) return "";
     if (VIDEO.indexOf(x) !== -1) return "video";
     if (AUDIO.indexOf(x) !== -1) return "audio";
+    if (PICTURES.indexOf(x) !== -1) return "image";
     return "";
+  }
+  function imageWay(name) {
+    var x = extOf(name);
+    if (IMAGE.indexOf(x) !== -1) return "native";
+    if (HEIC.indexOf(x) !== -1) return "heic";
+    if (TIFF.indexOf(x) !== -1) return "tiff";
+    if (RAW.indexOf(x) !== -1) return "raw";
+    if (PSD.indexOf(x) !== -1) return "psd";
+    return "";
+  }
+  // The pictures of a folder in name order, and where name is in it.
+  function gallery(names, name) {
+    var list = (names || []).filter(function (n) { return kind(n) === "image"; }).slice().sort(cmpNames);
+    return { list: list, at: list.indexOf(name) };
+  }
+
+  // ---------- TIFF (baseline, no JPEG-in-TIFF) ----------
+  // Every offset and count is checked against the file; at most
+  // maxPixels (default 100 MP) are allocated. Rejects Error("tiff"),
+  // "tiff-big" or "tiff-kind" (a compression or layout not read here).
+  function decodeTiff(bytes, maxPixels) {
+    return new Promise(function (ok) { ok(); }).then(function () {
+      var b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+      if (b.length < 8) throw new Error("tiff");
+      var le = b[0] === 0x49 && b[1] === 0x49;
+      if (!le && !(b[0] === 0x4d && b[1] === 0x4d)) throw new Error("tiff");
+      function u16(o) { if (o + 2 > b.length) throw new Error("tiff"); return le ? b[o] | (b[o + 1] << 8) : (b[o] << 8) | b[o + 1]; }
+      function u32(o) {
+        if (o + 4 > b.length) throw new Error("tiff");
+        return le ? (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16)) + b[o + 3] * 16777216 : b[o] * 16777216 + ((b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]);
+      }
+      if (u16(2) !== 42) throw new Error("tiff");
+      var off = u32(4), n = u16(off), tags = {};
+      if (n > 1000) throw new Error("tiff");
+      var SZ = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 16: 8 };
+      for (var k = 0; k < n; k++) {
+        var e = off + 2 + k * 12, tag = u16(e), type = u16(e + 2), cnt = u32(e + 4), sz = SZ[type];
+        if (!sz || cnt > 1e7) continue;
+        var at = sz * cnt <= 4 ? e + 8 : u32(e + 8);
+        if (at + sz * cnt > b.length) continue;
+        var vals = [];
+        for (var i = 0; i < cnt && i < 1e6; i++) {
+          var o = at + i * sz;
+          vals.push(type === 3 || type === 8 ? u16(o) : type === 4 || type === 9 ? u32(o) : type === 16 ? u32(le ? o : o + 4) : b[o]);
+        }
+        tags[tag] = vals;
+      }
+      function one(t, d) { return tags[t] && tags[t].length ? tags[t][0] : d; }
+      var w = one(256, 0), h = one(257, 0);
+      if (!w || !h) throw new Error("tiff");
+      if (w * h > (maxPixels || 100e6)) throw new Error("tiff-big");
+      var spp = one(277, 1), bps = one(258, 1), comp = one(259, 1), photo = one(262, spp >= 3 ? 2 : 1);
+      var planar = one(284, 1), pred = one(317, 1), fmt = one(339, 1);
+      if (planar !== 1 && spp > 1) throw new Error("tiff-kind");
+      if ([1, 8, 16].indexOf(bps) === -1 || fmt === 3) throw new Error("tiff-kind");
+      if ([1, 5, 8, 32946, 32773].indexOf(comp) === -1) throw new Error("tiff-kind");
+      if (bps === 1 && spp !== 1) throw new Error("tiff-kind");
+      var tiled = !!tags[324], tw = tiled ? one(322, 0) : w, th = tiled ? one(323, 0) : Math.min(h, one(278, h) || h);
+      var offs = tiled ? tags[324] : tags[273], cnts = tiled ? tags[325] : tags[279];
+      if (!offs || !offs.length || !tw || !th) throw new Error("tiff");
+      var bpp = bps === 1 ? 0 : spp * bps / 8;
+      var rowBytes = bps === 1 ? Math.ceil(tw / 8) : tw * bpp;
+      var out = new Uint8ClampedArray(w * h * 4);
+      var across = tiled ? Math.ceil(w / tw) : 1;
+      var map = tags[320], extra = (tags[338] || []).length;
+      var chunks = offs.map(function (o2, i) {
+        var c = cnts && cnts[i] != null ? cnts[i] : b.length - o2;
+        if (o2 + c > b.length) c = Math.max(0, b.length - o2);
+        return b.subarray(o2, o2 + c);
+      });
+      return chunks.reduce(function (p, raw, ci) {
+        return p.then(function () {
+          return unpack(raw, comp, rowBytes * th).then(function (d) {
+            if (pred === 2) unpredict(d, rowBytes, th, bps === 16 ? spp * 2 : spp, bps === 16, le);
+            var x0 = tiled ? (ci % across) * tw : 0, y0 = tiled ? Math.floor(ci / across) * th : ci * th;
+            for (var y = 0; y < th && y0 + y < h; y++) {
+              var r = y * rowBytes;
+              for (var x = 0; x < tw && x0 + x < w; x++) {
+                var q = ((y0 + y) * w + x0 + x) * 4, R, G, B, A = 255;
+                if (bps === 1) {
+                  var bit = (d[r + (x >> 3)] >> (7 - (x & 7))) & 1;
+                  R = G = B = (photo === 0 ? !bit : bit) ? 255 : 0;
+                } else {
+                  var s0 = r + x * bpp;
+                  var v = function (c) { return bps === 16 ? (le ? d[s0 + c * 2 + 1] : d[s0 + c * 2]) : d[s0 + c]; };
+                  if (photo === 3 && map) {
+                    var ix = bps === 16 ? (le ? d[s0] | (d[s0 + 1] << 8) : (d[s0] << 8) | d[s0 + 1]) : d[s0], nc = map.length / 3;
+                    R = map[ix] >> 8; G = map[nc + ix] >> 8; B = map[2 * nc + ix] >> 8;
+                  } else if (photo === 5 && spp >= 4) {
+                    var K = 255 - v(3);
+                    R = (255 - v(0)) * K / 255; G = (255 - v(1)) * K / 255; B = (255 - v(2)) * K / 255;
+                  } else if (spp >= 3) {
+                    R = v(0); G = v(1); B = v(2);
+                    if (spp >= 4 && extra) A = v(3);
+                  } else {
+                    R = G = B = photo === 0 ? 255 - v(0) : v(0);
+                    if (spp === 2 && extra) A = v(1);
+                  }
+                }
+                out[q] = R; out[q + 1] = G; out[q + 2] = B; out[q + 3] = A;
+              }
+            }
+          });
+        });
+      }, Promise.resolve()).then(function () { return { w: w, h: h, data: out }; });
+    });
+  }
+  function unpack(raw, comp, want) {
+    if (comp === 1) return Promise.resolve(raw);
+    if (comp === 32773) return Promise.resolve(packBits(raw, want));
+    if (comp === 5) return Promise.resolve(lzw(raw, want));
+    if (typeof DecompressionStream !== "function") return Promise.reject(new Error("tiff-kind"));
+    var ds = new DecompressionStream("deflate");
+    var blob = new Blob([raw]);
+    return new Response(blob.stream().pipeThrough(ds)).arrayBuffer().then(function (ab) { return new Uint8Array(ab); });
+  }
+  function packBits(src, want) {
+    var out = new Uint8Array(want), o = 0, i = 0;
+    while (i < src.length && o < want) {
+      var n = src[i++];
+      if (n < 128) { for (var k = 0; k <= n && i < src.length && o < want; k++) out[o++] = src[i++]; }
+      else if (n > 128) { var v = src[i++]; for (var j = 0; j < 257 - n && o < want; j++) out[o++] = v; }
+    }
+    return out;
+  }
+  // TIFF LZW: MSB first, 9–12 bits, Clear 256, EOI 257, early change.
+  function lzw(src, want) {
+    var out = new Uint8Array(want), o = 0;
+    var dict = [], width = 9, pos = 0, total = src.length * 8, prev = null;
+    function reset() { dict = []; for (var i = 0; i < 256; i++) dict[i] = [i]; dict[256] = null; dict[257] = null; width = 9; }
+    function read() {
+      if (pos + width > total) return 257;
+      var v = 0;
+      for (var i = 0; i < width; i++) { v = (v << 1) | ((src[(pos + i) >> 3] >> (7 - ((pos + i) & 7))) & 1); }
+      pos += width;
+      return v;
+    }
+    reset();
+    for (;;) {
+      var c = read();
+      if (c === 257) break;
+      if (c === 256) { reset(); prev = null; continue; }
+      var entry;
+      if (c < dict.length && dict[c]) entry = dict[c];
+      else if (prev && c === dict.length) entry = prev.concat(prev[0]);
+      else break;
+      for (var k = 0; k < entry.length && o < want; k++) out[o++] = entry[k];
+      if (prev) dict.push(prev.concat(entry[0]));
+      prev = entry;
+      if (dict.length + 1 >= (1 << width) && width < 12) width++;
+      if (o >= want) break;
+    }
+    return out;
+  }
+  function unpredict(d, rowBytes, rows, step, wide, le) {
+    for (var y = 0; y < rows; y++) {
+      var r = y * rowBytes;
+      if (!wide) { for (var i = step; i < rowBytes; i++) d[r + i] = (d[r + i] + d[r + i - step]) & 255; }
+      else {
+        for (var j = step; j + 1 < rowBytes; j += 2) {
+          var a = le ? d[r + j] | (d[r + j + 1] << 8) : (d[r + j] << 8) | d[r + j + 1];
+          var p = le ? d[r + j - step] | (d[r + j - step + 1] << 8) : (d[r + j - step] << 8) | d[r + j - step + 1];
+          var v = (a + p) & 0xffff;
+          if (le) { d[r + j] = v & 255; d[r + j + 1] = v >> 8; } else { d[r + j] = v >> 8; d[r + j + 1] = v & 255; }
+        }
+      }
+    }
   }
 
   // Subtitles next to a video: "<stem>.srt" first, then "<stem>.<lang>.srt"
@@ -445,8 +628,316 @@
     };
   }
 
+  // ---------- the picture viewer (DOM) ----------
+  // opts:
+  //   t(k, v)      the Files strings ("vw.*")
+  //   list, at     the folder's pictures (gallery()) and where to start
+  //   load(name)   → Promise<{ url }>: the picture as the browser shows
+  //                it (the host turns HEIC, TIFF, RAW and PSD into a PNG
+  //                or JPEG first); rejects with an Error whose .msg, when
+  //                set, is what the stage says
+  //   shown(name, pic)  a picture is on the stage
+  //   info(name, { w, h }) → Promise<[[label, value]]> (the details)
+  // Zoom with the wheel, pinch, + / − or a double click (fit ↔ 100 %),
+  // drag to move a zoomed picture, swipe or ← / → for the next one,
+  // R turns the view (never the file).
+  // → { el, img(), name(), key(e) → true when handled, reset(), go(i), destroy() }
+  function imageView(o) {
+    var d = root.document, t = o.t;
+    var list = o.list && o.list.length ? o.list : [o.name];
+    var at = o.at >= 0 && o.at < list.length ? o.at : 0;
+    var box = d.createElement("div");
+    box.className = "vw vw-image";
+    var stage = d.createElement("div");
+    stage.className = "vw-stage";
+    var img = d.createElement("img");
+    img.className = "pv-img";
+    img.alt = "";
+    img.draggable = false;
+    img.style.visibility = "hidden";
+    var msg = d.createElement("div");
+    msg.className = "pv-msg vw-imsg";
+    stage.appendChild(img);
+    stage.appendChild(msg);
+    box.appendChild(stage);
+
+    var SVG = {
+      zin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>',
+      zout: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>',
+      rl: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
+      rr: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>',
+      info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+      full: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>',
+      left: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+      right: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>'
+    };
+    function button(label, svg, fn, cls, parent) {
+      var b = d.createElement("button");
+      b.type = "button";
+      b.className = cls || "pv-btn vw-b";
+      b.title = label;
+      b.setAttribute("aria-label", label);
+      b.innerHTML = svg;
+      b.addEventListener("click", function (e) { e.stopPropagation(); fn(); });
+      parent.appendChild(b);
+      return b;
+    }
+    var many = list.length > 1, prevB = null, nextB = null;
+    if (many) {
+      prevB = button(t("vw.prevPic"), SVG.left, function () { go(at - 1); }, "vw-nav vw-nav-l", stage);
+      nextB = button(t("vw.nextPic"), SVG.right, function () { go(at + 1); }, "vw-nav vw-nav-r", stage);
+    }
+
+    var bar = d.createElement("div");
+    bar.className = "vw-bar";
+    button(t("vw.zoomOut"), SVG.zout, function () { zoomBy(1 / 1.25); }, "", bar);
+    var zl = d.createElement("button");
+    zl.type = "button";
+    zl.className = "pv-btn vw-b vw-zl";
+    zl.title = t("vw.fitTip");
+    zl.setAttribute("aria-label", t("vw.fitTip"));
+    zl.addEventListener("click", function () { toggleZoom(0, 0); });
+    bar.appendChild(zl);
+    button(t("vw.zoomIn"), SVG.zin, function () { zoomBy(1.25); }, "", bar);
+    button(t("vw.rotL"), SVG.rl, function () { turn(-90); }, "", bar);
+    button(t("vw.rotR"), SVG.rr, function () { turn(90); }, "", bar);
+    var count = d.createElement("span");
+    count.className = "vw-time vw-count";
+    bar.appendChild(count);
+    var infoB = button(t("vw.details"), SVG.info, function () { infoOpen = !infoOpen; paintInfo(); }, "", bar);
+    if (box.requestFullscreen) button(t("vw.full"), SVG.full, function () {
+      if (d.fullscreenElement) d.exitFullscreen().catch(function () {}); else box.requestFullscreen().catch(function () {});
+    }, "", bar);
+    box.appendChild(bar);
+    var infoEl = d.createElement("dl");
+    infoEl.className = "vw-info";
+    infoEl.hidden = true;
+    box.appendChild(infoEl);
+
+    // ---- zoom, move, turn ----
+    var nw = 0, nh = 0, s = 1, x = 0, y = 0, r = 0, seq = 0, destroyed = false, infoOpen = false;
+    function sw() { return stage.clientWidth || 1; }
+    function sh() { return stage.clientHeight || 1; }
+    function rw() { return r % 180 ? nh : nw; }
+    function rh() { return r % 180 ? nw : nh; }
+    function fitS() { return nw && nh ? Math.min(1, sw() / rw(), sh() / rh()) : 1; }
+    function minS() { return Math.max(0.01, Math.min(fitS(), 1) / 4); }
+    var MAX_S = 16;
+    function fitted() { return Math.abs(s - fitS()) < 1e-3; }
+    function clampXY() {
+      var mx = Math.max(0, (rw() * s - sw()) / 2), my = Math.max(0, (rh() * s - sh()) / 2);
+      x = Math.max(-mx, Math.min(mx, x));
+      y = Math.max(-my, Math.min(my, y));
+    }
+    function apply() {
+      img.style.transform = "translate(" + x + "px," + y + "px) rotate(" + r + "deg) scale(" + s + ")";
+      img.style.imageRendering = s >= 3 ? "pixelated" : "";
+      zl.textContent = Math.round(s * 100) + "%";
+      stage.classList.toggle("vw-pan", !fitted() && (rw() * s > sw() + 1 || rh() * s > sh() + 1));
+    }
+    function fit() { s = fitS(); x = 0; y = 0; apply(); }
+    // Zoom to z keeping the point (px, py) from the stage's middle still.
+    function zoomTo(z, px, py) {
+      if (!nw) return;
+      z = Math.max(minS(), Math.min(MAX_S, z));
+      px = px || 0; py = py || 0;
+      x = px - (px - x) * z / s;
+      y = py - (py - y) * z / s;
+      s = z;
+      clampXY();
+      apply();
+    }
+    function zoomBy(f, px, py) { zoomTo(s * f, px, py); }
+    function toggleZoom(px, py) {
+      var f = fitS();
+      if (fitted()) zoomTo(f < 1 ? 1 : Math.min(MAX_S, f * 2), px, py); else fit();
+    }
+    function turn(deg) { r = (r + deg + 360) % 360; fit(); }
+    function rel(e) {
+      var b = stage.getBoundingClientRect();
+      return { x: e.clientX - b.left - b.width / 2, y: e.clientY - b.top - b.height / 2 };
+    }
+
+    stage.addEventListener("wheel", function (e) {
+      if (!nw) return;
+      e.preventDefault();
+      var p = rel(e), dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      zoomBy(Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.002)), p.x, p.y);
+    }, { passive: false });
+
+    // pointers: one moves a zoomed picture (or swipes), two pinch
+    var pts = {}, pinch = null, drag = null, lastTap = null;
+    function ptList() { return Object.keys(pts).map(function (k) { return pts[k]; }); }
+    stage.addEventListener("pointerdown", function (e) {
+      if (e.target.closest && e.target.closest(".vw-nav")) return;
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      try { stage.setPointerCapture(e.pointerId); } catch (er) {}
+      var l = ptList();
+      if (l.length === 2) {
+        drag = null;
+        var a = l[0], b = l[1];
+        pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: s };
+      } else if (l.length === 1) {
+        drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false };
+      }
+    });
+    stage.addEventListener("pointermove", function (e) {
+      if (!pts[e.pointerId]) return;
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var l = ptList();
+      if (pinch && l.length >= 2) {
+        var a = l[0], b = l[1], mid = rel({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 });
+        zoomTo(pinch.s * Math.hypot(a.x - b.x, a.y - b.y) / pinch.dist, mid.x, mid.y);
+        return;
+      }
+      if (!drag) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      drag.x = e.clientX; drag.y = e.clientY;
+      if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 8) drag.moved = true;
+      if (stage.classList.contains("vw-pan")) { x += dx; y += dy; clampXY(); apply(); }
+    });
+    function up(e) {
+      if (!pts[e.pointerId]) return;
+      delete pts[e.pointerId];
+      if (pinch) { if (ptList().length < 2) pinch = null; drag = null; return; }
+      var g = drag;
+      drag = null;
+      if (!g || e.type === "pointercancel") return;
+      var tx = e.clientX - g.x0, ty = e.clientY - g.y0;
+      if (g.moved) {
+        // a swipe turns the page when the picture is not zoomed in
+        if (!stage.classList.contains("vw-pan") && Math.abs(tx) > 60 && Math.abs(tx) > Math.abs(ty) * 1.5) go(at + (tx < 0 ? 1 : -1));
+        lastTap = null;
+        return;
+      }
+      var now = Date.now();
+      if (lastTap && now - lastTap.t < 350 && Math.abs(lastTap.x - e.clientX) < 30 && Math.abs(lastTap.y - e.clientY) < 30) {
+        lastTap = null;
+        var p = rel(e);
+        toggleZoom(p.x, p.y);
+      } else lastTap = { t: now, x: e.clientX, y: e.clientY };
+    }
+    stage.addEventListener("pointerup", up);
+    stage.addEventListener("pointercancel", up);
+
+    var ro = typeof root.ResizeObserver === "function" ? new root.ResizeObserver(function () {
+      if (!nw) return;
+      if (fitted() || s < fitS()) fit(); else { clampXY(); apply(); }
+    }) : null;
+    if (ro) ro.observe(stage);
+
+    // ---- the pictures ----
+    function paintNav() {
+      count.textContent = many ? (at + 1) + " / " + list.length : "";
+      if (prevB) prevB.disabled = at <= 0;
+      if (nextB) nextB.disabled = at >= list.length - 1;
+    }
+    function paintInfo() {
+      infoB.classList.toggle("on", infoOpen);
+      infoEl.hidden = !infoOpen;
+      if (!infoOpen || !o.info) return;
+      var mine = seq, name = list[at];
+      infoEl.textContent = "";
+      o.info(name, { w: nw, h: nh }).then(function (rows) {
+        if (destroyed || mine !== seq) return;
+        infoEl.textContent = "";
+        (rows || []).forEach(function (row) {
+          if (!row || row[1] == null || row[1] === "") return;
+          var dt = d.createElement("dt"), dd = d.createElement("dd");
+          dt.textContent = row[0];
+          dd.textContent = String(row[1]);
+          infoEl.appendChild(dt);
+          infoEl.appendChild(dd);
+        });
+      }, function () {});
+    }
+    function say(text) {
+      msg.textContent = text || "";
+      msg.hidden = !text;
+    }
+    function show() {
+      var mine = ++seq, name = list[at];
+      nw = 0; nh = 0; r = 0;
+      img.style.visibility = "hidden";
+      stage.classList.remove("vw-pan");
+      paintNav();
+      say(t("status.loading"));
+      o.load(name).then(function (pic) {
+        if (destroyed || mine !== seq) return;
+        img.onload = function () {
+          if (destroyed || mine !== seq) return;
+          // an SVG without a size: a size that fits the stage
+          nw = img.naturalWidth || Math.max(300, sw());
+          nh = img.naturalHeight || Math.max(200, sh());
+          img.style.width = nw + "px";
+          img.style.height = nh + "px";
+          img.style.marginLeft = -nw / 2 + "px";
+          img.style.marginTop = -nh / 2 + "px";
+          fit();
+          say("");
+          img.style.visibility = "";
+          if (o.shown) o.shown(name, pic);
+          paintInfo();
+        };
+        img.onerror = function () {
+          if (destroyed || mine !== seq) return;
+          say(t("vw.imgFail"));
+        };
+        img.src = pic.url;
+      }, function (e) {
+        if (destroyed || mine !== seq) return;
+        img.removeAttribute("src");
+        say((e && e.msg) || t("vw.imgFail"));
+        if (o.shown) o.shown(name, null);
+      });
+    }
+    function go(i) {
+      if (i < 0 || i >= list.length || i === at) return;
+      at = i;
+      show();
+    }
+    show();
+
+    function key(e) {
+      var tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return false;
+      if (e.ctrlKey || e.metaKey || e.altKey) return false;
+      var k = e.key;
+      if (k === "ArrowLeft" || k === "PageUp") { go(at - 1); return true; }
+      if (k === "ArrowRight" || k === "PageDown") { go(at + 1); return true; }
+      if (k === "Home") { go(0); return true; }
+      if (k === "End") { go(list.length - 1); return true; }
+      if (k === "+" || k === "=") { zoomBy(1.25); return true; }
+      if (k === "-" || k === "_") { zoomBy(1 / 1.25); return true; }
+      if (k === "0") { fit(); return true; }
+      if (k === "1") { zoomTo(1); return true; }
+      if (k === "r") { turn(90); return true; }
+      if (k === "R") { turn(-90); return true; }
+      if (k === "i" || k === "I") { infoOpen = !infoOpen; paintInfo(); return true; }
+      return false;
+    }
+
+    return {
+      el: box,
+      img: function () { return img; },
+      name: function () { return list[at]; },
+      key: key,
+      go: go,
+      reset: function () { r = 0; if (nw) fit(); },
+      destroy: function () {
+        destroyed = true;
+        if (ro) ro.disconnect();
+        img.onload = img.onerror = null;
+        img.removeAttribute("src");
+        if (box.parentNode) box.parentNode.removeChild(box);
+      }
+    };
+  }
+
   var api = {
-    VIDEO: VIDEO, AUDIO: AUDIO, SPEEDS: SPEEDS,
+    VIDEO: VIDEO, AUDIO: AUDIO, PICTURES: PICTURES, SPEEDS: SPEEDS,
+    imageWay: imageWay, gallery: gallery, decodeTiff: decodeTiff, imageView: imageView,
     extOf: extOf, kind: kind, subsFor: subsFor, decodeSubs: decodeSubs, toVtt: toVtt,
     playlist: playlist, clock: clock, player: player
   };

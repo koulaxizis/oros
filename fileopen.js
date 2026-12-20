@@ -263,7 +263,8 @@
   // this list equal to viewer.js.
   var VIEW = {
     video: [".mp4", ".m4v", ".webm", ".mov", ".mkv", ".ogv", ".avi", ".wmv", ".flv", ".3gp", ".3g2", ".m2ts", ".mpg", ".mpeg", ".vob", ".asf"],
-    audio: [".mp3", ".m4a", ".m4b", ".aac", ".ogg", ".oga", ".opus", ".flac", ".wav", ".wave", ".weba", ".wma", ".aif", ".aiff", ".amr", ".ac3", ".mka"]
+    audio: [".mp3", ".m4a", ".m4b", ".aac", ".ogg", ".oga", ".opus", ".flac", ".wav", ".wave", ".weba", ".wma", ".aif", ".aiff", ".amr", ".ac3", ".mka"],
+    image: [".png", ".jpg", ".jpeg", ".jfif", ".pjpeg", ".gif", ".webp", ".bmp", ".ico", ".cur", ".avif", ".apng", ".svg", ".heic", ".heif", ".hif", ".tif", ".tiff", ".dng", ".cr2", ".cr3", ".crw", ".nef", ".nrw", ".arw", ".srf", ".sr2", ".orf", ".raf", ".rw2", ".rwl", ".pef", ".srw", ".x3f", ".3fr", ".fff", ".iiq", ".erf", ".kdc", ".dcr", ".mrw", ".mos", ".mef", ".psd", ".psb"]
   };
   function viewKind(ext) {
     ext = String(ext || "").toLowerCase();

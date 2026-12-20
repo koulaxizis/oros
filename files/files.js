@@ -398,6 +398,24 @@
       "vw.copied": "Made “{name}”",
       "vw.copyFail": "orOS can't read this format either. Download it, or open it with another app.",
       "vw.copyStopped": "Stopped. Nothing was saved.",
+      "vw.prevPic": "Previous picture",
+      "vw.nextPic": "Next picture",
+      "vw.zoomIn": "Zoom in (+)",
+      "vw.zoomOut": "Zoom out (−)",
+      "vw.fitTip": "Whole picture or actual size (double click)",
+      "vw.rotL": "Turn left (Shift+R)",
+      "vw.rotR": "Turn right (R). The file stays as it is.",
+      "vw.details": "Details (I)",
+      "vw.imgFail": "This picture couldn't be shown. Download it, or open it with another app.",
+      "vw.imgBig": "This picture is too big to show here ({size}). Download it, or open it with another app.",
+      "vw.imgHuge": "This picture has too many pixels to show here. Download it, or open it with another app.",
+      "vw.iSize": "Size",
+      "vw.iFile": "File",
+      "vw.iType": "Type",
+      "vw.iFolder": "Folder",
+      "vw.iCamera": "Camera",
+      "vw.iTaken": "Taken",
+      "vw.iPlace": "Place",
       "menu.open":     "Open / Enter folder",
       "menu.download": "Download",
       "menu.moveTo":   "Move to…",
@@ -909,6 +927,24 @@
       "vw.copied": "Δημιουργήθηκε το «{name}»",
       "vw.copyFail": "Ούτε το orOS διαβάζει αυτή τη μορφή. Κατέβασέ το ή άνοιξέ το με άλλη εφαρμογή.",
       "vw.copyStopped": "Σταμάτησε. Δεν αποθηκεύτηκε τίποτα.",
+      "vw.prevPic": "Προηγούμενη εικόνα",
+      "vw.nextPic": "Επόμενη εικόνα",
+      "vw.zoomIn": "Μεγέθυνση (+)",
+      "vw.zoomOut": "Σμίκρυνση (−)",
+      "vw.fitTip": "Ολόκληρη η εικόνα ή πραγματικό μέγεθος (διπλό κλικ)",
+      "vw.rotL": "Στροφή αριστερά (Shift+R)",
+      "vw.rotR": "Στροφή δεξιά (R). Το αρχείο μένει όπως είναι.",
+      "vw.details": "Στοιχεία (I)",
+      "vw.imgFail": "Αυτή η εικόνα δεν εμφανίζεται. Κατέβασέ τη ή άνοιξέ τη με άλλη εφαρμογή.",
+      "vw.imgBig": "Η εικόνα είναι πολύ μεγάλη για προβολή εδώ ({size}). Κατέβασέ τη ή άνοιξέ τη με άλλη εφαρμογή.",
+      "vw.imgHuge": "Η εικόνα έχει πάρα πολλά pixel για προβολή εδώ. Κατέβασέ τη ή άνοιξέ τη με άλλη εφαρμογή.",
+      "vw.iSize": "Διαστάσεις",
+      "vw.iFile": "Αρχείο",
+      "vw.iType": "Τύπος",
+      "vw.iFolder": "Φάκελος",
+      "vw.iCamera": "Κάμερα",
+      "vw.iTaken": "Λήψη",
+      "vw.iPlace": "Τοποθεσία",
       "menu.open":     "Άνοιγμα / είσοδος στον φάκελο",
       "menu.download": "Λήψη",
       "menu.moveTo":   "Μετακίνηση σε…",
@@ -6236,7 +6272,9 @@
     var map = {
       png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg",
       gif: "image/gif", webp: "image/webp", bmp: "image/bmp",
-      ico: "image/x-icon", avif: "image/avif",
+      ico: "image/x-icon", avif: "image/avif", svg: "image/svg+xml",
+      jfif: "image/jpeg", pjpeg: "image/jpeg", apng: "image/apng", cur: "image/x-icon",
+      heic: "image/heic", heif: "image/heif", hif: "image/heif", tif: "image/tiff", tiff: "image/tiff",
       pdf: "application/pdf", zip: "application/zip"
     };
     return map[ext] || "application/octet-stream";
@@ -7157,6 +7195,7 @@
     pvDiscardUntil = 0;
     pvTextOff();
     vwClose(force === true);
+    picStop();
     pvRevokeAll();
     pvOverlay.remove();
     pvOverlay = null;
@@ -7166,6 +7205,7 @@
   function pvOnKey(e) {
     if (e.key === "Escape") { e.preventDefault(); closePreview(); return; }
     if (vw.player && vw.inOverlay && vw.player.key(e)) e.preventDefault();
+    else if (pic.view && pic.view.key(e)) e.preventDefault();
   }
 
   // ---------- OPEN-ALL V1: the video and sound player ----------
@@ -7468,6 +7508,223 @@
     });
   }
 
+  // ---------- OPEN-ALL V2: pictures ----------
+  // files/viewer.js shows them (zoom, move, turn the view, the folder's
+  // other pictures, details); this part reads the file and turns what
+  // the browser can't show (HEIC, TIFF, RAW, PSD) into a PNG or JPEG in
+  // memory. The file itself is never changed or copied.
+  var PIC_MAX = 200 * 1024 * 1024;     // bigger: Download / Open with…
+  var PIC_PIXELS = 100e6;              // most pixels a decoder may allocate
+  var pic = { view: null, path: "", size: 0, url: "" };
+  function picStop() {
+    if (pic.view) pic.view.destroy();
+    if (pic.url) { try { URL.revokeObjectURL(pic.url); } catch (e) {} }
+    pic.view = null; pic.path = ""; pic.url = ""; pic.size = 0;
+  }
+  function picErr(text) { var e = new Error("pic"); e.msg = text; return e; }
+  function picUrl(blob) {
+    var u = URL.createObjectURL(blob);
+    pvActiveUrls.push(u);                // FG5: revoked in pvRevokeAll()
+    return u;
+  }
+  // Pixels → a picture the <img> shows: JPEG when nothing is see-through
+  // (much faster to make than a PNG of a camera photo), else PNG.
+  function picFromCanvas(c, alpha) {
+    return new Promise(function (res, rej) {
+      c.toBlob(function (b) {
+        c.width = c.height = 0;
+        if (b) res(b); else rej(picErr(t("vw.imgFail")));
+      }, alpha ? "image/png" : "image/jpeg", 0.95);
+    });
+  }
+  function picFromRgba(im) {
+    var w = im.w, h = im.h, data = im.data;
+    if (!w || !h || !data || data.length < w * h * 4) return Promise.reject(picErr(t("vw.imgFail")));
+    var alpha = false;
+    for (var i = 3; i < w * h * 4; i += 4) if (data[i] !== 255) { alpha = true; break; }
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    var px = new Uint8ClampedArray(data.buffer, data.byteOffset, w * h * 4);
+    c.getContext("2d").putImageData(new ImageData(px, w, h), 0, 0);
+    return picFromCanvas(c, alpha);
+  }
+  // Safari shows HEIC and TIFF itself: try the browser first.
+  function picNative(blob) {
+    var u = URL.createObjectURL(blob), im = new Image();
+    im.src = u;
+    return (im.decode ? im.decode() : Promise.reject(new Error("decode"))).then(function () {
+      if (!im.naturalWidth) throw new Error("decode");
+      pvActiveUrls.push(u);
+      return u;
+    }, function (e) { URL.revokeObjectURL(u); throw e; });
+  }
+  // libheif in its own worker (heic-worker.js), closed after each photo.
+  function picHeic(blob) {
+    return blob.arrayBuffer().then(function (buf) {
+      return new Promise(function (res, rej) {
+        var w;
+        try { w = new Worker("heic-worker.js" + (SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : "")); }
+        catch (e) { rej(picErr(t("vw.imgFail"))); return; }
+        var tm = setTimeout(function () { w.terminate(); rej(picErr(t("vw.imgFail"))); }, 120000);
+        w.onmessage = function (ev) {
+          clearTimeout(tm); w.terminate();
+          var m = ev.data || {};
+          if (m.ok) res({ w: m.w, h: m.h, data: new Uint8Array(m.data) });
+          else rej(picErr(t(m.e === "big" ? "vw.imgHuge" : "vw.imgFail")));
+        };
+        w.onerror = function () { clearTimeout(tm); w.terminate(); rej(picErr(t("vw.imgFail"))); };
+        w.postMessage({ bytes: buf, max: PIC_PIXELS }, [buf]);
+      });
+    });
+  }
+  function picRaw(blob) {
+    var v = SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : "";
+    return cleanScript("../photolab/raw.js" + v, function () { return !!(window.PhotoLab && window.PhotoLab.raw && window.PhotoLab.raw.decode); }).then(function () {
+      // half size: a quarter of the memory, still bigger than the screen
+      return window.PhotoLab.raw.decode(blob, { half: true });
+    }).then(function (r) {
+      return r.canvas ? picFromCanvas(r.canvas, false) : picFromRgba(r.img);
+    });
+  }
+  function picPsd(blob) {
+    var v = SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : "";
+    return cleanScript("../photolab/psdinfo.js" + v, function () { return !!(window.PhotoLab && window.PhotoLab.psdInfo); }).then(function () {
+      return cleanScript("../photolab/psd.js" + v, function () { return !!(window.PhotoLab && window.PhotoLab.psd); });
+    }).then(function () {
+      return blob.arrayBuffer();
+    }).then(function (buf) {
+      return window.PhotoLab.psd.read(new Uint8Array(buf), { maxPixels: PIC_PIXELS });
+    }).then(function (doc) {
+      if (doc.merged) return picFromRgba(doc.merged);
+      // no merged picture saved: the visible picture layers, one on another
+      var c = document.createElement("canvas");
+      c.width = doc.w; c.height = doc.h;
+      var g = c.getContext("2d");
+      (doc.layers || []).forEach(function (ly) {
+        if (!ly.img || ly.vis === false || ly.k === "adj") return;
+        var grp = typeof ly.g === "number" && doc.groups ? doc.groups[ly.g] : null;
+        if (grp && grp.vis === false) return;
+        var lc = document.createElement("canvas");
+        lc.width = ly.img.w; lc.height = ly.img.h;
+        lc.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(ly.img.data.buffer, ly.img.data.byteOffset, ly.img.w * ly.img.h * 4), ly.img.w, ly.img.h), 0, 0);
+        g.globalAlpha = typeof ly.op === "number" ? Math.max(0, Math.min(1, ly.op > 1 ? ly.op / 255 : ly.op)) : 1;
+        g.drawImage(lc, ly.x || 0, ly.y || 0);
+      });
+      return picFromCanvas(c, true);
+    }, function (e) {
+      throw picErr(t(e && e.message === "psd-big" ? "vw.imgHuge" : "vw.imgFail"));
+    });
+  }
+  function picLoad(path, name) {
+    var V = window.OrosViewer, way = V.imageWay(name);
+    return FS().stat(path).then(function (st) {
+      var size = (st && (st.size || st.bytes)) || 0;
+      if (size > PIC_MAX) throw picErr(tfmt("vw.imgBig", { size: fmtKB(size) }));
+      return FS().read(path).then(function (data) { return { size: size, data: data }; });
+    }).then(function (r) {
+      var raw = vwBlob(r.data, name);
+      if (!raw) throw picErr(t("vw.imgFail"));
+      // the type the browser needs (an SVG shows only as image/svg+xml)
+      var blob = new Blob([raw], { type: mimeForExt(extOf(name)) });
+      var done = function (url) { return { url: url, blob: raw, size: r.size || raw.size }; };
+      if (way === "native") return done(picUrl(blob));
+      if (way === "heic" || way === "tiff") {
+        return picNative(blob).then(done, function () {
+          var job = way === "heic" ? picHeic(raw) : raw.arrayBuffer().then(function (b) {
+            return V.decodeTiff(new Uint8Array(b), PIC_PIXELS).catch(function (e) {
+              throw picErr(t(e && e.message === "tiff-big" ? "vw.imgHuge" : "vw.imgFail"));
+            });
+          });
+          return job.then(function (im) { return picFromRgba(im); }).then(function (b) { return done(picUrl(b)); });
+        });
+      }
+      if (way === "raw") return picRaw(raw).then(function (b) { return done(picUrl(b)); });
+      if (way === "psd") return picPsd(raw).then(function (b) { return done(picUrl(b)); });
+      throw picErr(t("vw.imgFail"));
+    }).then(null, function (e) {
+      throw e && e.msg ? e : picErr(t("vw.imgFail"));
+    });
+  }
+  // The details: size, file, type and what the camera wrote (EXIF).
+  function picInfo(path, name, dims, blob) {
+    var rows = [
+      [t("vw.iSize"), dims.w && dims.h ? dims.w + " × " + dims.h + " px" : ""],
+      [t("vw.iFile"), pic.size ? fmtKB(pic.size) : ""],
+      [t("vw.iType"), (extOf(name) || "").toUpperCase()],
+      [t("vw.iFolder"), displayPath(parentOf(path))]
+    ];
+    if (!blob) return Promise.resolve(rows);
+    return cleanScript("photos-core.js" + (SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : ""), function () { return !!window.OrosPhotosCore; }).then(function () {
+      var PH = window.OrosPhotosCore;
+      return blob.slice(0, PH.HEAD_BYTES).arrayBuffer().then(function (ab) {
+        var ex = PH.readExif(new Uint8Array(ab));
+        if (!ex) return rows;
+        var cam = [ex.make, ex.model].filter(Boolean).join(" ");
+        if (ex.make && ex.model && ex.model.toLowerCase().indexOf(ex.make.toLowerCase()) === 0) cam = ex.model;
+        rows.push([t("vw.iCamera"), cam]);
+        var ms = ex.date ? PH.exifDate(ex.date) : 0;
+        if (ms) rows.push([t("vw.iTaken"), new Date(ms).toLocaleString(LOC, { timeZone: "UTC", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })]);
+        if (typeof ex.lat === "number" && typeof ex.lon === "number" && PH.validGps(ex.lat, ex.lon)) {
+          rows.push([t("vw.iPlace"), ex.lat.toFixed(5) + ", " + ex.lon.toFixed(5)]);
+        }
+        return rows;
+      });
+    }).then(null, function () { return rows; });
+  }
+  // The Preview's title follows the picture on the stage.
+  function pvRetitle(path, size) {
+    var info = pvOverlay && pvOverlay.querySelector(".pv-info");
+    if (!info) return;
+    var st = info.querySelector("strong"), meta = info.querySelector(".pv-meta");
+    if (st) st.textContent = baseName(path);
+    if (meta) meta.textContent = parentOf(path) + (size ? " · " + fmtKB(size) : "");
+  }
+  function renderPicturePreview(path, name) {
+    picStop();
+    var dir = parentOf(path), V = window.OrosViewer;
+    vwNames(dir).then(function (names) {
+      var body = $("pv-body");
+      if (!body || !pvOverlay) return;
+      var g = V.gallery(names, name);
+      if (g.at === -1 || g.list.length > 5000) g = { list: [name], at: 0 };
+      body.textContent = "";
+      body.classList.add("vw-body");
+      var first = true;
+      pic.path = path;
+      pic.view = V.imageView({
+        t: t, name: name, list: g.list, at: g.at,
+        load: function (nm) {
+          var p = join(dir, nm);
+          pic.path = p;
+          return picLoad(p, nm);
+        },
+        shown: function (nm, r) {
+          var p = join(dir, nm);
+          pic.path = p;
+          pic.size = r ? r.size : 0;
+          if (pic.url && (!r || pic.url !== r.url)) { try { URL.revokeObjectURL(pic.url); } catch (e) {} }
+          pic.url = r ? r.url : "";
+          pvTextOff();
+          if (!first) {
+            pvRetitle(p, pic.size);
+            var acts = $("pv-actions"), ob = $("pv-open");
+            if (ob) ob.remove();
+            if (acts) acts.dataset.hasOpen = "";
+            injectOpenButton(p, nm);
+            recentsTouch(p);
+          }
+          first = false;
+          var tb = $("pv-text");
+          if (tb) tb.hidden = !r;
+          if (r) { injectTextButton(p, nm); showAILabel(r.blob); }
+          pic.blob = r ? r.blob : null;
+        },
+        info: function (nm, dims) { return picInfo(join(dir, nm), nm, dims, pic.blob); }
+      });
+      body.appendChild(pic.view.el);
+    });
+  }
+
   function openPreview(path) {
     var name = baseName(path);
 
@@ -7481,6 +7738,14 @@
         buildPreviewShell(path, name, size, mtime);
         injectOpenButton(path, name);
         renderMediaPreview(path, name, vk, size);
+        return;
+      }
+      // OPEN-ALL V2: every picture (HEIC, TIFF, RAW, PSD and SVG too),
+      // up to PIC_MAX, with the folder's other pictures.
+      if (vk === "image") {
+        buildPreviewShell(path, name, size, mtime);
+        injectOpenButton(path, name);
+        renderPicturePreview(path, name);
         return;
       }
       // Pre-gate: reject extremely large images before loading blob
@@ -7497,8 +7762,6 @@
 
       if (CORE.extOf(name) === "zip") {
         renderZipPreview(path);
-      } else if (isImageExt(name)) {
-        renderImagePreview(path);
       } else {
         // Gate: do not read text files larger than the preview cap
         if (size > PV_TEXT_LIMIT) {
@@ -7748,11 +8011,14 @@
     b.addEventListener("click", function () {
       if (pvText) { pvTextOff(); return; }
       var img = $("pv-body") && $("pv-body").querySelector("img.pv-img");
-      if (!img) return;
+      if (!img || !img.getAttribute("src")) return;
+      // OPEN-ALL V2: the picture on the stage, upright and whole
+      var key = pic.view ? pic.path : path, title = pic.view ? baseName(pic.path) : name;
+      if (pic.view) pic.view.reset();
       b.classList.add("on");
       ocrKit().then(function (K) {
         if (!pvOverlay || !img.isConnected) return null;
-        return K.open({ el: img, key: path, title: name, onClose: function () { pvText = null; b.classList.remove("on"); } });
+        return K.open({ el: img, key: key, title: title, onClose: function () { pvText = null; b.classList.remove("on"); } });
       }).then(function (c) { if (c) pvText = c; else b.classList.remove("on"); }, function () {
         b.classList.remove("on");
         transientNote(t("pv.textFail"));
@@ -7881,33 +8147,6 @@
     setTimeout(function () { ta.focus(); }, 50);
   }
 
-  function renderImagePreview(path) {
-    pvBodySet('<div class="pv-loading">' + escapeHtml(t("status.loading")) + "</div>");
-    FS().read(path).then(function (data) {
-      var blob;
-      // The Blob comes from the shell's realm (window.parent.orosFS), so
-      // `instanceof Blob` is false inside the app frame: check the tag.
-      var tag = Object.prototype.toString.call(data);
-      if (tag === "[object Blob]" || tag === "[object File]") {
-        blob = data;
-      } else if (tag === "[object ArrayBuffer]") {
-        blob = new Blob([data]);
-      } else if (data && typeof data.length === "number" && !(typeof data === "string")) {
-        blob = new Blob([new Uint8Array(data)]);
-      } else if (typeof data === "string") {
-        blob = bs64ToBlob(data);
-      }
-      if (!blob) throw new Error("unreadable");
-      var url = URL.createObjectURL(blob);
-      pvActiveUrls.push(url);              // FG5: revoked in pvRevokeAll()
-      pvBodySet('<img class="pv-img" alt="" src="' + url + '">');
-      injectTextButton(path, name);
-      showAILabel(blob);
-    }).catch(function () {
-      pvBodySet('<div class="pv-msg">' + escapeHtml(t("pv.imageFail")) + "</div>");
-    });
-  }
-
   // AI-MARK: a picture whose XMP (IPTC digital source type) or C2PA
   // manifest says an AI made or changed it gets a "Made with AI" label.
   function looksAI(bytes) {
@@ -7933,15 +8172,6 @@
       meta.appendChild(document.createTextNode(" · "));
       meta.appendChild(tag);
     }).catch(function () {});
-  }
-
-  function bs64ToBlob(b64) {
-    try {
-      var bin = window.atob(b64);
-      var bytes = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new Blob([bytes]);
-    } catch (e) { return null; }
   }
 
   function escapeHtml(s) {

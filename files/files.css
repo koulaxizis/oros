@@ -1756,3 +1756,38 @@ dialog.tag-smart .sf-row label.tag-field { margin: 0; }
 }
 .vw-video .vw-time { display: none; }
 body:has(#vw-dock) #list-wrap { padding-bottom: 72px; }
+
+/* OPEN-ALL V2: pictures (files/viewer.js imageView) */
+.vw-image { max-width: none; flex: 1; height: 100%; }
+.vw-stage { position: relative; flex: 1; min-height: 240px; height: calc(100vh - 150px); overflow: hidden; border-radius: 8px;
+  background: repeating-conic-gradient(rgba(127,127,127,.14) 0% 25%, transparent 0% 50%) 50% / 20px 20px, var(--panel-bg, #1e1d22);
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: zoom-in; }
+.vw-stage.vw-pan { cursor: grab; }
+.vw-stage.vw-pan:active { cursor: grabbing; }
+.vw-stage .pv-img { position: absolute; left: 50%; top: 50%; margin: 0; max-width: none; max-height: none; border-radius: 0;
+  transform-origin: 50% 50%; will-change: transform; }
+.vw-stage .vw-imsg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 20px; margin: 0; }
+.vw-stage .vw-imsg[hidden] { display: none; }
+.vw-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 40px; height: 56px; display: flex;
+  align-items: center; justify-content: center; border: 0; border-radius: 8px; color: #fff; background: rgba(0,0,0,.42); cursor: pointer; }
+.vw-nav:hover { background: rgba(0,0,0,.62); }
+.vw-nav:disabled { opacity: 0; pointer-events: none; }
+.vw-nav-l { left: 8px; }
+.vw-nav-r { right: 8px; }
+.vw-zl { min-width: 58px; justify-content: center; font-variant-numeric: tabular-nums; }
+.vw-image .vw-count { display: inline; }
+.vw-info { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; padding: 10px 12px; font-size: 13px;
+  border-radius: 8px; background: var(--panel-bg, #2a2832); border: 1px solid var(--border, #2c2b31); }
+.vw-info[hidden] { display: none; }
+.vw-info dt { color: var(--text-dim, #999); }
+.vw-info dd { margin: 0; overflow-wrap: anywhere; }
+.vw-image:fullscreen { background: #000; padding: 8px; }
+.vw-image:fullscreen .vw-stage { height: auto; }
+@media (max-width: 520px) {
+  .vw-stage { height: calc(100vh - 190px); }
+  .vw-nav { width: 34px; height: 48px; }
+  .vw-image .vw-bar { gap: 4px; flex-wrap: nowrap; }
+  .vw-image .vw-bar .pv-btn { padding: 6px 7px; }
+  .vw-image .vw-zl { min-width: 48px; }
+}

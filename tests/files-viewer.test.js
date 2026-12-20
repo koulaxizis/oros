@@ -1,5 +1,6 @@
-// OPEN-ALL V1: Files' Preview plays video and sound (files/viewer.js),
-// the editors stay under "Open with…" unless chosen in Settings.
+// OPEN-ALL: Files' Preview plays video and sound (V1) and shows every
+// picture (V2) through files/viewer.js; the editors stay under
+// "Open with…" unless chosen in Settings.
 "use strict";
 
 const test = require("node:test");
@@ -27,6 +28,7 @@ test("kind: video and sound by extension, case does not matter", () => {
 test("fileopen's Preview types are viewer.js's", () => {
   assert.deepEqual(F.VIEW.video, V.VIDEO.map((x) => "." + x));
   assert.deepEqual(F.VIEW.audio, V.AUDIO.map((x) => "." + x));
+  assert.deepEqual(F.VIEW.image, V.PICTURES.map((x) => "." + x));
   V.VIDEO.forEach((x) => assert.equal(F.viewKind("." + x), "video"));
   V.AUDIO.forEach((x) => assert.equal(F.viewKind("." + x), "audio"));
 });
@@ -38,7 +40,10 @@ test("a saved 'view' or Music choice survives, 'view' only where a Preview exist
   assert.deepEqual(F.choose("a.mp4", { map: { ".mp4": "view" } }), { app: "montage", ext: ".mp4" });
 });
 
-test("Settings rows: videos with Montage, sounds with Music", () => {
+test("Settings rows: videos with Montage, sounds with Music, pictures with Photo Lab", () => {
+  const img = F.viewGroups().find((g) => g.kind === "image");
+  assert.ok(img && img.apps.indexOf("photolab") !== -1 && img.exts.indexOf(".psd") !== -1);
+
   const g = F.viewGroups();
   const vid = g.find((x) => x.kind === "video"), aud = g.find((x) => x.kind === "audio");
   assert.ok(vid.exts.includes(".mp4") && vid.apps.includes("montage"));
@@ -103,7 +108,7 @@ test("Files: video and sound open the Preview, an app only when chosen", () => {
 test("every vw.* string has EN, EL and DE", () => {
   const src = read("files/files.js");
   const used = new Set();
-  (read("files/viewer.js") + src).replace(/t\("(vw\.[a-zA-Z.]*[a-zA-Z])"/g, (m, k) => used.add(k));
+  (read("files/viewer.js") + src).replace(/"(vw\.[a-zA-Z.]*[a-zA-Z])"/g, (m, k) => used.add(k));
   ["vw.repeat.off", "vw.repeat.all", "vw.repeat.one"].forEach((k) => used.add(k));
   const de = read("i18n/de/files.js");
   const enBlock = src.slice(src.indexOf("en: {"), src.indexOf("el: {"));
@@ -113,4 +118,122 @@ test("every vw.* string has EN, EL and DE", () => {
     assert.ok(elBlock.includes('"' + k + '":'), "el " + k);
     assert.ok(de.includes('"' + k + '":'), "de " + k);
   });
+});
+
+// ---------- V2: pictures ----------
+test("pictures: kind, how each is shown, the folder's gallery", () => {
+  ["a.jpg", "B.PNG", "c.webp", "d.svg", "e.heic", "f.HEIF", "g.tif", "h.tiff", "i.CR2", "j.dng", "k.nef", "l.psd", "m.avif", "n.gif"]
+    .forEach((n) => assert.equal(V.kind(n), "image", n));
+  assert.equal(V.imageWay("x.JPG"), "native");
+  assert.equal(V.imageWay("x.svg"), "native");
+  assert.equal(V.imageWay("IMG_0001.HEIC"), "heic");
+  assert.equal(V.imageWay("scan.tif"), "tiff");
+  assert.equal(V.imageWay("DSC1.ARW"), "raw");
+  assert.equal(V.imageWay("art.psb"), "psd");
+  assert.equal(V.imageWay("doc.pdf"), "");
+  const g = V.gallery(["img10.jpg", "notes.txt", "img2.jpg", "song.mp3", "img1.heic"], "img10.jpg");
+  assert.deepEqual(g.list, ["img1.heic", "img2.jpg", "img10.jpg"]);
+  assert.equal(g.at, 2);
+  assert.equal(V.gallery(["a.jpg"], "b.jpg").at, -1);
+});
+
+// A baseline TIFF writer for the tests (uncompressed / PackBits strips).
+function tiff(w, h, spp, bits, px, opts) {
+  opts = opts || {};
+  const entries = [];
+  const add = (tag, type, vals) => entries.push({ tag, type, vals: [].concat(vals) });
+  const le = !opts.be;
+  const strip = opts.packbits ? packBits(px) : px;
+  add(256, 3, w); add(257, 3, h);
+  add(258, 3, Array(spp).fill(bits));
+  add(259, 3, opts.packbits ? 32773 : 1);
+  add(262, 3, opts.photometric != null ? opts.photometric : spp >= 3 ? 2 : 1);
+  add(273, 4, 0); // strip offset, set below
+  add(277, 3, spp); add(278, 3, h); add(279, 4, strip.length);
+  if (spp === 4) add(338, 3, 2);
+  const size = { 3: 2, 4: 4 };
+  let extraAt = 8 + 2 + entries.length * 12 + 4;
+  const extra = [];
+  entries.forEach((e) => { const n = e.vals.length * size[e.type]; if (n > 4) { e.off = extraAt + extra.length; for (let i = 0; i < n; i++) extra.push(0); } });
+  const dataAt = extraAt + extra.length;
+  entries.find((e) => e.tag === 273).vals = [dataAt];
+  const buf = Buffer.alloc(dataAt + strip.length);
+  const u16 = (o, v) => (le ? buf.writeUInt16LE(v, o) : buf.writeUInt16BE(v, o));
+  const u32 = (o, v) => (le ? buf.writeUInt32LE(v, o) : buf.writeUInt32BE(v, o));
+  buf.write(le ? "II" : "MM", 0, "latin1"); u16(2, 42); u32(4, 8); u16(8, entries.length);
+  entries.forEach((e, i) => {
+    const o = 10 + i * 12;
+    u16(o, e.tag); u16(o + 2, e.type); u32(o + 4, e.vals.length);
+    const at = e.off != null ? e.off : o + 8;
+    if (e.off != null) u32(o + 8, e.off);
+    e.vals.forEach((v, j) => (e.type === 3 ? u16(at + j * 2, v) : u32(at + j * 4, v)));
+  });
+  Buffer.from(strip).copy(buf, dataAt);
+  return new Uint8Array(buf);
+}
+function packBits(src) {
+  const out = [];
+  for (let i = 0; i < src.length; i += 128) {
+    const n = Math.min(128, src.length - i);
+    out.push(n - 1);
+    for (let j = 0; j < n; j++) out.push(src[i + j]);
+  }
+  return Uint8Array.from(out);
+}
+
+test("decodeTiff: RGB, RGBA, grey, 16-bit, big-endian, PackBits", async () => {
+  let r = await V.decodeTiff(tiff(2, 1, 3, 8, [255, 0, 0, 0, 0, 255]));
+  assert.deepEqual([r.w, r.h, ...r.data], [2, 1, 255, 0, 0, 255, 0, 0, 255, 255]);
+  r = await V.decodeTiff(tiff(1, 1, 4, 8, [10, 20, 30, 40]));
+  assert.deepEqual([...r.data], [10, 20, 30, 40]);
+  r = await V.decodeTiff(tiff(2, 1, 1, 8, [0, 200], { be: true }));
+  assert.deepEqual([...r.data], [0, 0, 0, 255, 200, 200, 200, 255]);
+  r = await V.decodeTiff(tiff(1, 1, 1, 8, [0], { photometric: 0 }));
+  assert.deepEqual([...r.data], [255, 255, 255, 255], "white is zero");
+  r = await V.decodeTiff(tiff(1, 1, 1, 16, [0xff, 0x80]));
+  assert.equal(r.data[0], 0x80, "16-bit little-endian: the high byte");
+  r = await V.decodeTiff(tiff(3, 1, 3, 8, [1, 2, 3, 4, 5, 6, 7, 8, 9], { packbits: true }));
+  assert.deepEqual([...r.data], [1, 2, 3, 255, 4, 5, 6, 255, 7, 8, 9, 255]);
+});
+
+test("decodeTiff: LZW and Deflate with the horizontal predictor (ImageMagick files)", async () => {
+  // 5 × 3 RGB, LZW, predictor 2: red, green at the top left, blue at the bottom right
+  const lzw = Buffer.from("SUkqACwAAACAP9/gCCAAAgCBQSEwiBwWHQ6BRGGw+KRWIRKJxaKweDwSAgAQAAABAwABAAAABQAAAAEBAwABAAAAAwAAAAIBAwADAAAA8gAAAAMBAwABAAAABQAAAAYBAwABAAAAAgAAAAoBAwABAAAAAQAAABEBBAABAAAACAAAABIBAwABAAAAAQAAABUBAwABAAAAAwAAABYBAwABAAAAAwAAABcBBAABAAAAIwAAABwBAwABAAAAAQAAACkBAwACAAAAAAABAD0BAwABAAAAAgAAAD4BBQACAAAAKAEAAD8BBQAGAAAA+AAAAAAAAAAQABAAEACF61EAAACAAMP1qAAAAAACzcxMAAAAAAHNzEwAAACAAM3MTAAAAAACj8L1AAAAABA3GqAAAAAAAiuHCgAAACAA", "base64");
+  let r = await V.decodeTiff(new Uint8Array(lzw));
+  assert.equal(r.w, 5); assert.equal(r.h, 3);
+  assert.deepEqual([...r.data.slice(0, 12)], [255, 0, 0, 255, 0, 255, 0, 255, 255, 255, 255, 255]);
+  assert.deepEqual([...r.data.slice(-4)], [0, 0, 255, 255]);
+  // 4 × 4 grey ramp, Deflate, predictor 2
+  const z = Buffer.from("SUkqABwAAAB42mNgYGAIBeJVQPwfiAENWAH/AA4AAAEDAAEAAAAEAAAAAQEDAAEAAAAEAAAAAgEDAAEAAAAIAAAAAwEDAAEAAAAIAAAABgEDAAEAAAABAAAACgEDAAEAAAABAAAAEQEEAAEAAAAIAAAAEgEDAAEAAAABAAAAFQEDAAEAAAABAAAAFgEDAAEAAAAEAAAAFwEEAAEAAAATAAAAHAEDAAEAAAABAAAAKQEDAAIAAAAAAAEAPQEDAAEAAAACAAAAAAAAAA==", "base64");
+  r = await V.decodeTiff(new Uint8Array(z));
+  assert.equal(r.w, 4);
+  assert.deepEqual([...r.data.slice(0, 4)], [0, 0, 0, 255]);
+  assert.deepEqual([...r.data.slice(-4)], [255, 255, 255, 255]);
+});
+
+test("decodeTiff: damaged or too big files are refused, never over-allocated", async () => {
+  await assert.rejects(V.decodeTiff(new Uint8Array([1, 2, 3])), /tiff/);
+  await assert.rejects(V.decodeTiff(new Uint8Array(Buffer.from("not a tiff at all"))), /tiff/);
+  const t = tiff(2, 1, 3, 8, [1, 2, 3, 4, 5, 6]);
+  await assert.rejects(V.decodeTiff(t, 1), /tiff-big/);
+  // a cut file shows what it has (the rest black), as browsers do
+  const cut = await V.decodeTiff(t.slice(0, t.length - 3));
+  assert.deepEqual([...cut.data], [1, 2, 3, 255, 0, 0, 0, 255]);
+  const bad = t.slice(); bad[4] = 250; // first IFD outside the file
+  await assert.rejects(V.decodeTiff(bad), /tiff/);
+});
+
+test("Files: every picture opens the picture Preview, HEIC through its worker", () => {
+  const src = read("files/files.js");
+  assert.match(src, /if \(vk === "image"\) \{[\s\S]{0,200}renderPicturePreview\(path, name\)/);
+  assert.ok(!/function renderImagePreview/.test(src), "the old 10 MB picture preview is gone");
+  assert.match(src, /new Worker\("heic-worker\.js"/);
+  assert.match(src, /svg: "image\/svg\+xml"/, "an SVG shows in an <img> (no script runs there)");
+  const w = read("files/heic-worker.js");
+  assert.match(w, /importScripts\("\.\.\/vendor\/libheif\/libheif\.js"\)/);
+  assert.ok(fs.existsSync(path.join(ROOT, "vendor/libheif/libheif.wasm")));
+  assert.ok(fs.existsSync(path.join(ROOT, "vendor/libheif/LICENSE")));
+  // credited (rule 9)
+  assert.match(read("CREDITS.md"), /libheif/);
+  assert.match(read("shell.js"), /k: "cr\.libheif"/);
 });

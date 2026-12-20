@@ -337,6 +337,7 @@ orosPack("de", "settings", {
  "f.view.preview": "Vorschau in Dateien",
  "f.kind.video": "Videos",
  "f.kind.audio": "Töne und Musik",
+ "f.kind.image": "Bilder",
  "f.choose": "Standard-App je Dateityp",
  "f.choose.hint": "Diese Typen öffnen sich in mehr als einer App. Dateien und die Dateien, die du von deinem Gerät öffnest, nutzen die App, die du hier wählst; bei „Jedes Mal fragen“ siehst du die Auswahl, und wenn du dort „Immer“ anhakst, wird es hier gespeichert. Deine Wahl gilt auf all deinen Geräten.",
  "f.how": "orOS zum Standard machen",
