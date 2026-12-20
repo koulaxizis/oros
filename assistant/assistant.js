@@ -246,7 +246,7 @@
       "vo.recAuto": "Listening… it stops by itself when you stop talking (or tap the microphone).",
       "set.voice": "Voice input","set.voiceNone": "Not downloaded yet: the microphone button asks the first time.",
       "set.voiceHas": "Downloaded: {name}.", "set.voiceRm": "Remove the speech model", "set.voiceHint": "The text appears in the message box for you to check; nothing is sent by itself. Montage, Lyric Sync and Notes use the small model too, so removing it removes it there as well.",
-      "brief.msg": "Briefing for {date}", "brief.title": "Share with {name} for the briefing?",
+      "brief.msg": "Briefing for {date}", "brief.msgEve": "Evening briefing for {date}", "brief.msgWeek": "Weekly review for {date}", "brief.msgPlan": "Day plan: {date}", "brief.msgMeet": "Ready for the next meeting ({date})", "brief.title": "Share with {name} for the briefing?",
       "brief.text": "orOS worked these out on this device. Untick what {name} should not see. Only these lines go out, not the entries themselves.",
       "brief.no": "Without these", "brief.shared": "Shared for the briefing: {apps}", "brief.heldOut": "Held back: {apps}",
       "brief.none": "Nothing for a briefing: your apps have nothing for today or this week.",
@@ -858,7 +858,7 @@
       "v.ms.true": "yes", "v.ms.false": "no", "v.ss.instock": "in stock", "v.ss.outofstock": "out of stock", "v.ss.onbackorder": "on backorder",
       "shop.moved": "The product changed in the shop while the card was open, so nothing was changed.", "shop.undoMoved": "It was changed again in the shop since, so it was left as it is.", "shop.undoGone": "The product is no longer in the shop.",
       "sum.title": "Share this summary of {app} with {name}?",
-      "cards.name": "Smart bar cards",
+      "cards.name": "Smart bar cards", "dash.name": "Dashboard", "dash.counts": "{l} late, {t} today",
       "sum.text": "Worked out on this device. Only these lines are sent, not the entries themselves.",
       "ln.title": "Share {n} rows of {app} with {name}?",
       "ln.text": "Worked out on this device. These rows are sent as they are: dates, amounts, names and notes.",
@@ -1114,7 +1114,7 @@
       "vo.recAuto": "Ακούω… σταματώ μόνος μου όταν σταματήσεις να μιλάς (ή πάτα το μικρόφωνο).",
       "set.voice": "Φωνητική εισαγωγή","set.voiceNone": "Δεν έχει κατέβει ακόμη: το κουμπί του μικροφώνου ρωτά την πρώτη φορά.",
       "set.voiceHas": "Έχει κατέβει: {name}.", "set.voiceRm": "Αφαίρεση του μοντέλου ομιλίας", "set.voiceHint": "Το κείμενο εμφανίζεται στο πλαίσιο μηνύματος για να το ελέγξεις· τίποτα δεν στέλνεται μόνο του. Το μικρό μοντέλο το χρησιμοποιούν και το Montage, το Lyric Sync και οι Σημειώσεις, οπότε αν το αφαιρέσεις φεύγει και από εκεί.",
-      "brief.msg": "Ενημέρωση για {date}", "brief.title": "Κοινοποίηση στο {name} για την ενημέρωση;",
+      "brief.msg": "Ενημέρωση για {date}", "brief.msgEve": "Βραδινή ενημέρωση για {date}", "brief.msgWeek": "Εβδομαδιαία ανασκόπηση για {date}", "brief.msgPlan": "Πλάνο ημέρας: {date}", "brief.msgMeet": "Προετοιμασία για την επόμενη συνάντηση ({date})", "brief.title": "Κοινοποίηση στο {name} για την ενημέρωση;",
       "brief.text": "Το orOS τα υπολόγισε σε αυτή τη συσκευή. Ξετσέκαρε ό,τι δεν πρέπει να δει το {name}. Φεύγουν μόνο αυτές οι γραμμές, όχι οι ίδιες οι εγγραφές.",
       "brief.no": "Χωρίς αυτά", "brief.shared": "Κοινοποιήθηκαν για την ενημέρωση: {apps}", "brief.heldOut": "Κρατήθηκαν: {apps}",
       "brief.none": "Τίποτα για ενημέρωση: οι εφαρμογές σου δεν έχουν κάτι για σήμερα ή αυτή την εβδομάδα.",
@@ -1730,7 +1730,7 @@
       "v.ms.true": "ναι", "v.ms.false": "όχι", "v.ss.instock": "σε απόθεμα", "v.ss.outofstock": "εξαντλημένο", "v.ss.onbackorder": "με προπαραγγελία",
       "shop.moved": "Το προϊόν άλλαξε στο κατάστημα όσο ήταν ανοιχτή η κάρτα, οπότε δεν άλλαξε τίποτα.", "shop.undoMoved": "Άλλαξε ξανά στο κατάστημα από τότε, οπότε έμεινε όπως είναι.", "shop.undoGone": "Το προϊόν δεν υπάρχει πια στο κατάστημα.",
       "sum.title": "Να δει το {name} αυτή τη σύνοψη ({app});",
-      "cards.name": "Κάρτες της έξυπνης μπάρας",
+      "cards.name": "Κάρτες της έξυπνης μπάρας", "dash.name": "Πίνακας", "dash.counts": "{l} εκπρόθεσμα, {t} για σήμερα",
       "sum.text": "Υπολογίστηκε σε αυτή τη συσκευή. Στέλνονται μόνο αυτές οι γραμμές, όχι οι ίδιες οι καταχωρήσεις.",
       "ln.title": "Να δει το {name} {n} γραμμές από {app};",
       "ln.text": "Υπολογίστηκε σε αυτή τη συσκευή. Οι γραμμές στέλνονται όπως είναι: ημερομηνίες, ποσά, ονόματα και σημειώσεις.",
@@ -4125,7 +4125,8 @@
           var o = { id: a.id, name: a.name };
           if (sum[a.id]) o.summary = true;
           return o;
-        }).concat(barCards() ? [{ id: "cards", name: t("cards.name"), summary: true }] : []) }),   // CARDS-READ
+        }).concat(barCards() ? [{ id: "cards", name: t("cards.name"), summary: true }] : [])
+          .concat(dashHost() ? [{ id: "dashboard", name: t("dash.name"), summary: true }] : []) }),   // CARDS-READ, DASH-READ
         ui: { k: "apps" }
       });
     }
@@ -9196,8 +9197,33 @@
       return { content: JSON.stringify({ app: "cards", app_name: name, cards: list }), ui: { k: "sum", app: name } };
     });
   }
+  // DASH-READ (Πίνακας W11, BR-TODAY-32): app_summary app "dashboard" =
+  // the whole Dashboard now (the shell's orosToday.board), only rows of
+  // the apps the user lets the Assistant read; shown first unless every
+  // app in it is "always" (the Gate gives the same, GATE parity).
+  function dashHost() {
+    var p = shell();
+    try { return p && p.orosToday && typeof p.orosToday.board === "function" ? p.orosToday : null; } catch (e) { return null; }
+  }
+  function dashSummary(apps) {
+    var T = dashHost(), perm = {};
+    (apps || []).forEach(function (a) { perm[a.id] = a.perm; });
+    if (!T) return Promise.resolve({ content: "Error: the Dashboard is not available (orOS is locked or too old).", err: 1 });
+    var name = t("dash.name");
+    return Promise.resolve(T.board(Object.keys(perm))).then(function (out) {
+      var used = Array.isArray(out.apps) ? out.apps : [];
+      var always = used.every(function (id) { return perm[id] === "always"; });
+      var lines = (out.now || []).slice(0, 8).map(function (x) { return x.title; });
+      lines.push(t("dash.counts", { l: (out.late || []).length, t: (out.today || []).length }));
+      return (always ? Promise.resolve(true) : askSummary(name, lines)).then(function (ok) {
+        if (!ok) return { content: JSON.stringify({ app: "dashboard", note: "The user chose not to share this summary." }), ui: { k: "sumNo", app: name } };
+        return { content: JSON.stringify(Object.assign({ app: "dashboard", app_name: name }, out)), ui: { k: "sum", app: name } };
+      });
+    }, function () { return { content: "Error: the Dashboard could not be read.", err: 1 }; });
+  }
   function appSummary(c, args, apps) {
     if (args && args.app === "cards") return cardsSummary(apps);
+    if (args && args.app === "dashboard") return dashSummary(apps);
     var today = ymdNow();
     var a = S.normArgs(args, today);
     if (!a.ok) return Promise.resolve({ content: "Error: " + a.err, err: 1 });
@@ -10050,16 +10076,20 @@
     try { return new Date().toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long" }); }
     catch (e) { return ymdNow(); }
   }
-  function startBriefing() {
+  function startBriefing(o) {
+    o = o || {};
+    var kind = C.briefKind(o.kind), q = kind === "ask" ? C.briefQ(o.q) : "";
+    if (kind === "ask" && !q) kind = "day";
     if (busy || attBusy || document.querySelector("dialog[open]")) return;
     if (!ready()) { settingsDialog(); return; }
     if (!briefCan()) { showToast(t("brief.cant")); return; }
     var apps = readableApps(), byId = {};
     apps.forEach(function (a) { byId[a.id] = a; });
-    var plan = C.briefPlan(summaryIds(apps));
+    var plan = C.briefPlan(summaryIds(apps), kind);
     if (!plan.length) { showToast(t("brief.noApps")); return; }
     var today = ymdNow();
-    var c = { id: newId(), m: Date.now(), title: C.chatTitle(t("brief.msg", { date: briefDate() })), msgs: [], refs: {}, refN: 0 };
+    var label = kind === "ask" ? q : t(kind === "evening" ? "brief.msgEve" : kind === "week" ? "brief.msgWeek" : kind === "plan" ? "brief.msgPlan" : kind === "meet" ? "brief.msgMeet" : "brief.msg", { date: briefDate() });
+    var c = { id: newId(), m: Date.now(), title: C.chatTitle(label), msgs: [], refs: {}, refN: 0 };
     var prev = chat;
     chat = c;
     busy = { abort: null, live: "", consent: null, chat: c };
@@ -10101,8 +10131,10 @@
         s.app_name = x.app.name;
         return s;
       });
-      c.msgs.push({ r: "user", text: t("brief.msg", { date: briefDate() }),
-                    brief: { date: today, apps: r.shared.map(function (x) { return x.app.name; }), held: r.held, data: data2 } });
+      var bf = { date: today, apps: r.shared.map(function (x) { return x.app.name; }), held: r.held, data: data2 };
+      if (kind !== "day") bf.kind = kind;
+      if (q) bf.q = q;
+      c.msgs.push({ r: "user", text: label, brief: bf });
       chats.unshift(c);
       prefs.open = c.id;
       savePrefs();
@@ -13375,7 +13407,9 @@
   // { chat: id } (the mini window's "Open in the Assistant") shows that
   // stored conversation. A dialog open or an answer running → ignored.
   function openTarget(tg) {
-    if (tg && tg.brief === 1 && !busy && !document.querySelector("dialog[open]")) { startBriefing(); return true; }
+    // Πίνακας W4a: { brief: 1, kind: "evening" | "week" | "ask", q } (the
+    // Dashboard's buttons and «Ρώτα τον Πίνακα», the user's own tap).
+    if (tg && tg.brief === 1 && !busy && !document.querySelector("dialog[open]")) { startBriefing({ kind: tg.kind, q: tg.q }); return true; }
     // { listen: 1 } (the single app's "Speak" shortcut, SOLO-AS W2): a
     // new conversation with the microphone on; the text waits in the box.
     if (tg && tg.listen === 1 && !busy && !document.querySelector("dialog[open]")) { newChat(); voTap(); return true; }

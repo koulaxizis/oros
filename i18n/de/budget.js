@@ -1197,5 +1197,6 @@ orosPack("de", "budget", {
  "learn.yes": "Immer für „{q}“",
  "learn.done": "Ab jetzt geht „{q}“ nach {c}",
  "loan": "Kreditrate",
- "card": "Kartenzahlung fällig"
+ "card": "Kartenzahlung fällig",
+ "inbox": "{n} Bankbuchungen zum Einordnen"
 });
