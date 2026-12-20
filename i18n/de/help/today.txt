@@ -124,6 +124,10 @@ Das Widget füllt sich, während orOS offen ist, und bleibt von selbst aktuell, 
 - `Feed-Dateien` liest auch Feeds von einer https-Adresse, alle 5, 15, 30 oder 60 Minuten. Es werden keine Cookies gesendet; die Website muss orOS das Lesen erlauben.
 - Solange Shop gesperrt oder in den Einstellungen der Übersicht ausgeschaltet ist, erscheint nichts von einer Website.
 
+## Dein Tag Stunde für Stunde
+- `Dein Tag` beginnt mit einem Balken von 08:00 bis 22:00: was belegt ist, was frei ist, und eine Linie für jetzt.
+- Aufgaben ohne Uhrzeit kommen in eine freie Zeit: zieh eine darauf (Computer) oder tippe auf `Hier einplanen` und wähle sie. Der Kalender öffnet einen neuen, ausgefüllten Termin für diese Stunde; speichere ihn dort. Die Aufgabe selbst bleibt in ihrer App, wie sie ist.
+
 ## Befehl oder Suche
 - Das Feld oben in der Übersicht ist die Befehlsleiste von orOS: Tippe, und sie öffnet sich mit deinem Text. Sie sucht in allen Apps, fügt eine Aufgabe oder einen Termin hinzu („Zahnarzt morgen 10“), öffnet eine App oder führt einen Befehl aus, ohne KI. [[Ctrl+Alt+Shift+K]] öffnet dieselbe Leiste von überall.
 

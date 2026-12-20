@@ -122,6 +122,8 @@
       "s.tips": "Tips of the day", "s.tipsN": "{n} kinds of tip are off on this device.", "s.tipsN1": "One kind of tip is off on this device.", "s.tipsNone": "Every kind of tip is on.",
       "s.tipsOn": "Show muted tips again", "s.tipsDone": "Every kind of tip is on again.",
       "w.agenda": "Your day", "d.agenda": "Today's times in order, with the free stretches between them",
+      "ag.plan": "Plan here", "ag.planAt": "Plan a task at {f}", "ag.drag": "Drag a task onto a free stretch, or tap Plan here:",
+      "ag.from": "Planned from the Dashboard ({a})",
       "ag.free": "Free {f}–{t} ({d})", "ag.fit": "{n} tasks without a time could go here", "ag.fit1": "a task without a time could go here",
       "ag.none": "Nothing with a time today", "ag.m": "{m} min", "ag.h": "{h} h", "ag.hm": "{h} h {m} min",
       "eve.title": "Tomorrow", "eve.none": "Nothing planned for tomorrow yet.", "eve.first": "Tomorrow starts at {t}.",
@@ -283,6 +285,8 @@
       "s.tips": "Συμβουλές της ημέρας", "s.tipsN": "{n} είδη συμβουλών είναι κλειστά σε αυτή τη συσκευή.", "s.tipsN1": "Ένα είδος συμβουλής είναι κλειστό σε αυτή τη συσκευή.", "s.tipsNone": "Όλα τα είδη συμβουλών είναι ανοιχτά.",
       "s.tipsOn": "Εμφάνιση ξανά των κλειστών συμβουλών", "s.tipsDone": "Όλα τα είδη συμβουλών άνοιξαν ξανά.",
       "w.agenda": "Η μέρα σου", "d.agenda": "Οι σημερινές ώρες με τη σειρά, με τα ελεύθερα διαστήματα ανάμεσα",
+      "ag.plan": "Βάλ' το εδώ", "ag.planAt": "Βάλε μια εργασία στις {f}", "ag.drag": "Σύρε μια εργασία σε ένα κενό ή πάτα «Βάλ' το εδώ»:",
+      "ag.from": "Από τον Πίνακα ({a})",
       "ag.free": "Ελεύθερα {f}–{t} ({d})", "ag.fit": "{n} εργασίες χωρίς ώρα χωράνε εδώ", "ag.fit1": "μια εργασία χωρίς ώρα χωράει εδώ",
       "ag.none": "Τίποτα με ώρα σήμερα", "ag.m": "{m} λεπ.", "ag.h": "{h} ώρ.", "ag.hm": "{h} ώρ. {m} λεπ.",
       "eve.title": "Αύριο", "eve.none": "Τίποτα προγραμματισμένο για αύριο ακόμα.", "eve.first": "Αύριο ξεκινάς στις {t}.",
@@ -957,6 +961,23 @@
     var head = el("div", "group-head static");
     head.appendChild(el("span", "", t("w.agenda")));
     box.appendChild(head);
+    // Πίνακας W8: the day at a glance (08:00–22:00), busy and free.
+    if (sh.items.length || sh.gaps.length) box.appendChild(dayStrip(D.strip(sh, Date.now())));
+    var todo = D.unplaced(res.groups), canPlan = todo.length > 0 && calNew();
+    // Tasks with no time, as chips to drag onto a free stretch.
+    if (canPlan && sh.gaps.length) {
+      var chips = el("div", "plan-chips");
+      chips.appendChild(el("span", "hint", t("ag.drag")));
+      todo.forEach(function (r, i) {
+        var c = el("span", "plan-chip", r.title);
+        c.draggable = true;
+        c.addEventListener("dragstart", function (e) {
+          try { e.dataTransfer.setData("text/x-oros-plan", String(i)); e.dataTransfer.effectAllowed = "copy"; } catch (x) {}
+        });
+        chips.appendChild(c);
+      });
+      box.appendChild(chips);
+    }
     var ul = el("ul", "rows");
     var gi = 0, said = false;
     function gapEl(g) {
@@ -967,6 +988,7 @@
       if (!said && sh.fit && g.min >= 60) { lab += " · " + (sh.fit === 1 ? t("ag.fit1") : t("ag.fit", { n: sh.fit })); said = true; }
       tx.appendChild(el("span", "gap-label", lab));
       li.appendChild(tx);
+      if (canPlan) planGap(li, g, todo, res.today);
       return li;
     }
     sh.items.forEach(function (x) {
@@ -977,6 +999,67 @@
     if (!ul.children.length) ul.appendChild(el("li", "more", t("ag.none")));
     box.appendChild(ul);
     return box;
+  }
+  // Πίνακας W8 (BR-TODAY-29): a task goes into a free stretch as a
+  // Calendar event the person saves in Calendar (the New event window,
+  // filled); the task itself stays as it is in its app.
+  function calNew() { var p = parentWin(); try { return p && typeof p.__orosOpenCalendarNew === "function" && appInfo("calendar") ? p : null; } catch (e) { return null; } }
+  function planIn(g, r, today) {
+    var D = window.OrosTodayDay, p = calNew(), s = D && D.slot(g);
+    if (!p || !s) return;
+    p.__orosOpenCalendarNew({ date: today, start: s.start, end: s.end, title: String(r.title).slice(0, 80),
+      note: t("ag.from", { a: appInfo(r.app).name || r.app }).slice(0, 500) });
+  }
+  function planGap(li, g, todo, today) {
+    var b = el("button", "det-act plan-here", t("ag.plan"));
+    b.type = "button";
+    b.setAttribute("aria-label", t("ag.planAt", { f: g.from }));
+    b.setAttribute("aria-expanded", "false");
+    var menu = el("div", "plan-menu");
+    menu.hidden = true;
+    todo.forEach(function (r) {
+      var o = el("button", "det-act", r.title);
+      o.type = "button";
+      o.addEventListener("click", function () { menu.hidden = true; b.setAttribute("aria-expanded", "false"); planIn(g, r, today); });
+      menu.appendChild(o);
+    });
+    b.addEventListener("click", function () {
+      menu.hidden = !menu.hidden;
+      b.setAttribute("aria-expanded", menu.hidden ? "false" : "true");
+    });
+    li.appendChild(b);
+    li.appendChild(menu);
+    li.addEventListener("dragover", function (e) {
+      var ty = e.dataTransfer && e.dataTransfer.types;
+      if (ty && Array.prototype.indexOf.call(ty, "text/x-oros-plan") >= 0) { e.preventDefault(); li.classList.add("drop"); }
+    });
+    li.addEventListener("dragleave", function () { li.classList.remove("drop"); });
+    li.addEventListener("drop", function (e) {
+      li.classList.remove("drop");
+      var i = -1;
+      try { i = parseInt(e.dataTransfer.getData("text/x-oros-plan"), 10); } catch (x) {}
+      if (!(i >= 0 && i < todo.length)) return;
+      e.preventDefault();
+      planIn(g, todo[i], today);
+    });
+  }
+  function dayStrip(st) {
+    var w = el("div", "day-strip");
+    w.setAttribute("aria-hidden", "true");          // the list below says the same
+    var bar = el("div", "ds-bar");
+    st.parts.forEach(function (p) {
+      var s = el("span", "ds-" + p.k);
+      s.style.left = p.left + "%";
+      s.style.width = p.width + "%";
+      s.title = p.from + "–" + p.to;
+      bar.appendChild(s);
+    });
+    if (st.now !== null) { var n = el("span", "ds-now"); n.style.left = st.now + "%"; bar.appendChild(n); }
+    w.appendChild(bar);
+    var hrs = el("div", "ds-hours");
+    st.hours.forEach(function (h) { var x = el("span", "", h.h); x.style.left = h.left + "%"; hrs.appendChild(x); });
+    w.appendChild(hrs);
+    return w;
   }
   function dur(m) {
     var h = Math.floor(m / 60), r = m % 60;

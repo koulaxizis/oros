@@ -1,5 +1,9 @@
 orosPack("de", "today", {
  "w.agenda": "Dein Tag",
+ "ag.plan": "Hier einplanen",
+ "ag.planAt": "Eine Aufgabe um {f} einplanen",
+ "ag.drag": "Zieh eine Aufgabe in eine freie Zeit oder tippe auf Hier einplanen:",
+ "ag.from": "Aus der Übersicht eingeplant ({a})",
  "d.agenda": "Die heutigen Uhrzeiten der Reihe nach, mit den freien Zeiten dazwischen",
  "ag.free": "Frei {f}–{t} ({d})",
  "ag.fit": "{n} Aufgaben ohne Uhrzeit passen hierher",

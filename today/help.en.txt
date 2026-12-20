@@ -152,6 +152,10 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - `Feed files` also reads feeds from a web address: add an https address that answers with an orOS feed and choose how often (every 5, 15, 30 or 60 minutes). No cookies are sent; the site must allow orOS to read it. A feed that could not be read says why, and its last good copy stays until it can.
 - Nothing from a site shows while Shop is locked or switched off in the Dashboard's settings.
 
+## Your day, hour by hour
+- `Your day` starts with a bar from 08:00 to 22:00: what is booked, what is free, and a line for now.
+- Tasks with no time can go into a free stretch: drag one onto it (computer), or tap `Plan here` and pick it. Calendar opens a new event for that hour, filled in; save it there. The task itself stays as it is in its app.
+
 ## Command or search
 - The field at the top of the Dashboard is orOS's command bar: type and it opens with what you typed. It searches all your apps, adds a task or an event ("dentist tomorrow 10", "spent 12€ coffee"), opens an app or runs a command, with no AI. [[Ctrl+Alt+Shift+K]] opens the same bar from anywhere.
 
