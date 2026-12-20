@@ -9,8 +9,10 @@
 // apps). The Preview never copies, imports or changes the file, and
 // nothing from a file ever runs.
 //
-// V1: video and sound.  V2: pictures.
-//   kind(name)            "video" | "audio" | "image" | "" (later waves add more)
+// V1: video and sound.  V2: pictures.  V3: documents.
+//   kind(name)            "video" | "audio" | "image" | "book" | "document"
+//                         | "sheet" | "slides" | "" (V3: documents)
+//   decodeText(bytes, lang)  = decodeSubs: UTF-8, else the old code page
 //   imageWay(name)        how a picture is shown: "native" (the browser,
 //                         SVG too, in an <img> where no script runs),
 //                         "heic" (libheif in heic-worker.js), "tiff"
@@ -44,6 +46,12 @@
   var RAW = ["dng", "cr2", "cr3", "crw", "nef", "nrw", "arw", "srf", "sr2", "orf", "raf", "rw2", "rwl", "pef", "srw", "x3f", "3fr", "fff", "iiq", "erf", "kdc", "dcr", "mrw", "mos", "mef"];
   var PSD = ["psd", "psb"];
   var PICTURES = IMAGE.concat(HEIC, TIFF, RAW, PSD);
+  // V3: documents. Books and PDF read in Library without being added
+  // (its preview); the others show read-only in Files (files/docview.js).
+  var BOOK = ["pdf", "epub", "fb2", "cbz", "cbr"];
+  var DOCUMENT = ["docx", "odt", "rtf"];
+  var SHEET = ["xlsx", "xlsm", "xls", "ods", "csv", "tsv"];
+  var DECK = ["pptx", "odp"];
   var SUB_EXT = ["vtt", "srt"];
   var SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
@@ -61,6 +69,10 @@
     if (VIDEO.indexOf(x) !== -1) return "video";
     if (AUDIO.indexOf(x) !== -1) return "audio";
     if (PICTURES.indexOf(x) !== -1) return "image";
+    if (BOOK.indexOf(x) !== -1 || /\.fb2\.zip$/i.test(String(name))) return "book";
+    if (DOCUMENT.indexOf(x) !== -1) return "document";
+    if (SHEET.indexOf(x) !== -1) return "sheet";
+    if (DECK.indexOf(x) !== -1) return "slides";
     return "";
   }
   function imageWay(name) {
@@ -937,6 +949,7 @@
 
   var api = {
     VIDEO: VIDEO, AUDIO: AUDIO, PICTURES: PICTURES, SPEEDS: SPEEDS,
+    BOOK: BOOK, DOCUMENT: DOCUMENT, SHEET: SHEET, DECK: DECK, decodeText: decodeSubs,
     imageWay: imageWay, gallery: gallery, decodeTiff: decodeTiff, imageView: imageView,
     extOf: extOf, kind: kind, subsFor: subsFor, decodeSubs: decodeSubs, toVtt: toVtt,
     playlist: playlist, clock: clock, player: player

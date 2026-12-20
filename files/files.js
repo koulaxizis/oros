@@ -416,6 +416,21 @@
       "vw.iCamera": "Camera",
       "vw.iTaken": "Taken",
       "vw.iPlace": "Place",
+      "dv.big": "This document is too big to show here ({size}). Download it, or open it with another app.",
+      "dv.fail": "This document couldn't be shown. Download it, or open it with another app.",
+      "dv.emptySheet": "This sheet is empty.",
+      "dv.more": "Showing the first {rows} rows and {cols} columns. Open it in Spreadsheet for the rest.",
+      "dv.noSlides": "This presentation has no slides.",
+      "dv.slide": "Slide {n} of {of}",
+      "dv.hidden": "hidden",
+      "dv.chart": "Chart (not shown)",
+      "dv.table": "Table (not shown)",
+      "dv.diagram": "SmartArt (not shown)",
+      "dv.media": "Video or sound (not shown)",
+      "dv.object": "Embedded object (not shown)",
+      "dv.source": "Source",
+      "dv.asPage": "As a page",
+      "dv.noWrap": "One line each",
       "menu.open":     "Open / Enter folder",
       "menu.download": "Download",
       "menu.moveTo":   "Move to…",
@@ -945,6 +960,21 @@
       "vw.iCamera": "Κάμερα",
       "vw.iTaken": "Λήψη",
       "vw.iPlace": "Τοποθεσία",
+      "dv.big": "Το έγγραφο είναι πολύ μεγάλο για προβολή εδώ ({size}). Κατέβασέ το ή άνοιξέ το με άλλη εφαρμογή.",
+      "dv.fail": "Αυτό το έγγραφο δεν εμφανίζεται. Κατέβασέ το ή άνοιξέ το με άλλη εφαρμογή.",
+      "dv.emptySheet": "Αυτό το φύλλο είναι κενό.",
+      "dv.more": "Φαίνονται οι πρώτες {rows} γραμμές και {cols} στήλες. Άνοιξέ το στα Υπολογιστικά φύλλα για τις υπόλοιπες.",
+      "dv.noSlides": "Αυτή η παρουσίαση δεν έχει διαφάνειες.",
+      "dv.slide": "Διαφάνεια {n} από {of}",
+      "dv.hidden": "κρυφή",
+      "dv.chart": "Γράφημα (δεν εμφανίζεται)",
+      "dv.table": "Πίνακας (δεν εμφανίζεται)",
+      "dv.diagram": "SmartArt (δεν εμφανίζεται)",
+      "dv.media": "Βίντεο ή ήχος (δεν εμφανίζεται)",
+      "dv.object": "Ενσωματωμένο αντικείμενο (δεν εμφανίζεται)",
+      "dv.source": "Κώδικας",
+      "dv.asPage": "Ως σελίδα",
+      "dv.noWrap": "Μία γραμμή η καθεμία",
       "menu.open":     "Άνοιγμα / είσοδος στον φάκελο",
       "menu.download": "Λήψη",
       "menu.moveTo":   "Μετακίνηση σε…",
@@ -1167,7 +1197,12 @@
 
   // Extension → category for entry-type badges
   var TEXT_EXTS = ["txt","md","json","js","css","html","htm","xml","csv",
-                   "yml","yaml","svg","ini","cfg","conf","log","ts","py"];
+                   "yml","yaml","svg","ini","cfg","conf","log","ts","py",
+                   // OPEN-ALL V3: more plain-text kinds read in the Preview
+                   "xhtml","markdown","text","tsv","srt","vtt","lrc","m3u","m3u8","pls","cue","nfo",
+                   "sh","bash","zsh","bat","cmd","ps1","c","h","cpp","hpp","cc","cs","java","kt",
+                   "go","rs","rb","php","pl","lua","sql","toml","properties","mjs","cjs","jsx","tsx",
+                   "scss","less","tex","bib","diff","patch","gitignore","editorconfig","plist","po"];
 
   var FOLDER_SVG =
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
@@ -1240,7 +1275,7 @@
   var LIVETEXT_SVG =
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M8 8h8M12 8v8"/></svg>';
   var IMG_EXTS = ["png","jpg","jpeg","gif","webp","bmp","ico","avif"];
-  var PV_TEXT_LIMIT = 512 * 1024;      // 512 KB text preview cap
+  var PV_TEXT_LIMIT = 5 * 1024 * 1024;  // text preview cap (OPEN-ALL V3: was 512 KB)
 
   function isImageExt(name) {
     var dot = name.lastIndexOf(".");
@@ -7725,6 +7760,113 @@
     });
   }
 
+  // ---------- OPEN-ALL V3: documents ----------
+  // Books and PDF: Library reads them without adding them (its
+  // preview, "Add to Library" keeps one). Word, OpenDocument and RTF,
+  // sheets and presentations show read-only in the Preview through the
+  // apps' own readers (files/docview.js draws them). Nothing is saved.
+  var DOC_MAX = 100 * 1024 * 1024;
+  function sv() { return SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : ""; }
+  function openBookPreview(path) {
+    if (path.indexOf(ROOT + "/") !== 0) return false;
+    recentsTouch(path);
+    try { window.parent.__orosOpenAt("library", { preview: { path: path } }); return true; } catch (e) { return false; }
+  }
+  function dvLoad(kind) {
+    var v = sv(), has = function (k, k2) { return function () { return !!(window[k] && (!k2 || window[k][k2])); }; };
+    var chain = cleanScript("docview.js" + v, has("OrosDocView"));
+    // the apps' own readers, in the order their pages load them
+    var deps = kind === "document" ? [["../bundle.js", "OrosBundle"], ["../writer/track.js", "WriterTrack"], ["../writer/io.js", "WriterIO"]]
+      : kind === "sheet" ? [["../vendor/xlsx.full.min.js", "XLSX"], ["../spreadsheet/sheetimport.js", "OrosSheetImport"]]
+      : [["../designkit/model.js", "orosDK", "model"], ["../designkit/text.js", "orosDK", "text"], ["../slides/core.js", "OrosSlidesCore"],
+         ["../slides/dk.js", "OrosSlidesDK"], ["../slides/pptx.js", "OrosSlidesPPTX"], ["../slides/odp.js", "OrosOdp"]];
+    deps.forEach(function (dp) {
+      chain = chain.then(function () { return cleanScript(dp[0] + (/vendor\//.test(dp[0]) ? "" : v), has(dp[1], dp[2])); });
+    });
+    return chain;
+  }
+  function dvSheetRows(XLSX, ws) {
+    if (!ws || !ws["!ref"]) return [];
+    var r = XLSX.utils.decode_range(ws["!ref"]);
+    r.e.r = Math.min(r.e.r, r.s.r + 2000);
+    r.e.c = Math.min(r.e.c, r.s.c + 200);
+    return XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "", blankrows: true, range: r });
+  }
+  function renderDocPreview(path, name, kind, size) {
+    var ext = extOf(name);
+    if (size > DOC_MAX) {
+      pvBodySet('<div class="pv-msg">' + escapeHtml(tfmt("dv.big", { size: fmtKB(size) })) + "</div>");
+      return;
+    }
+    pvBodySet('<div class="pv-loading">' + escapeHtml(t("status.loading")) + "</div>");
+    var o = { t: tfmt, lang: LANG, title: name };
+    Promise.all([dvLoad(kind), FS().read(path)]).then(function (r) {
+      var blob = vwBlob(r[1], name);
+      if (!blob) throw new Error("read");
+      return blob.arrayBuffer();
+    }).then(function (ab) {
+      // the bytes in this page's own ArrayBuffer (the shell's one fails
+      // SheetJS's instanceof checks: an .ods was read as text)
+      var buf = new Uint8Array(ab).slice().buffer;
+      var DV = window.OrosDocView;
+      if (kind === "document") {
+        var IO = window.WriterIO;
+        var parsed = ext === "rtf" ? Promise.resolve(IO.parseTextOf(window.OrosViewer.decodeText(new Uint8Array(buf), LANG), "rtf")) : IO.parseZipBuf(buf, ext);
+        return parsed.then(function (payload) {
+          var body = $("pv-body");
+          if (!body || !pvOverlay) return;
+          var prep = IO.prepareImport(payload || {});
+          body.textContent = "";
+          body.classList.add("dv-body");
+          DV.word(body, prep, o);
+        });
+      }
+      if (kind === "sheet") {
+        var SI = window.OrosSheetImport, XLSX = window.XLSX, book = [];
+        if (ext === "csv" || ext === "tsv") {
+          book.push({ name: name, rows: SI.csvParse(SI.sniffDecode(buf), { rowsCap: 2001, colsCap: 201 }) });
+        } else {
+          var wb = SI.readWorkbook(XLSX, buf);
+          (wb.SheetNames || []).slice(0, 100).forEach(function (sn) { book.push({ name: sn, rows: dvSheetRows(XLSX, wb.Sheets[sn]) }); });
+        }
+        var bd = $("pv-body");
+        if (!bd || !pvOverlay) return;
+        bd.textContent = "";
+        bd.classList.add("dv-body");
+        DV.sheet(bd, book, o);
+        return;
+      }
+      // presentations: Slides' own readers, drawn slide by slide
+      var zip = window.AtelierZip.open(new Uint8Array(buf));
+      var X = window.OrosSlidesPPTX;
+      var labels = { chart: t("dv.chart"), table: t("dv.table"), diagram: t("dv.diagram"), media: t("dv.media"), object: t("dv.object") };
+      var odp = ext === "odp" || (window.OrosOdp.isOdp && window.OrosOdp.isOdp(zip));
+      return (odp ? window.OrosOdp.read(zip, { labels: labels }) : X.read(zip, { labels: labels })).then(function (plan) {
+        var bs = $("pv-body");
+        if (!bs || !pvOverlay) return;
+        bs.textContent = "";
+        bs.classList.add("dv-body");
+        var urls = {};
+        o.W = window.OrosSlidesCore.widthOf(plan.as);
+        o.pic = function (p) {
+          if (urls[p]) return urls[p];
+          var get = typeof plan.get === "function" ? plan.get(p) : zip.bytes(p, X.MAX_MEDIA);
+          urls[p] = get.then(function (b) {
+            if (!b) return "";
+            var u = URL.createObjectURL(new Blob([b], { type: X.mediaType(p) || "" }));
+            pvActiveUrls.push(u);
+            return u;
+          });
+          return urls[p];
+        };
+        DV.deck(bs, plan, o);
+      });
+    }).then(null, function () {
+      if (!pvOverlay) return;
+      pvBodySet('<div class="pv-msg">' + escapeHtml(t("dv.fail")) + "</div>");
+    });
+  }
+
   function openPreview(path) {
     var name = baseName(path);
 
@@ -7746,6 +7888,15 @@
         buildPreviewShell(path, name, size, mtime);
         injectOpenButton(path, name);
         renderPicturePreview(path, name);
+        return;
+      }
+      // OPEN-ALL V3: books and PDF in Library (not added), the other
+      // documents read-only here
+      if (vk === "book" && openBookPreview(path)) return;
+      if (vk === "document" || vk === "sheet" || vk === "slides") {
+        buildPreviewShell(path, name, size, mtime);
+        injectOpenButton(path, name);
+        renderDocPreview(path, name, vk, size);
         return;
       }
       // Pre-gate: reject extremely large images before loading blob
@@ -7839,8 +7990,17 @@
 
   function renderTextPreview(path) {
     pvBodySet('<div class="pv-loading">' + escapeHtml(t("status.loading")) + "</div>");
-    FS().readText(path).then(function (text) {
-      var str = String(text !== undefined ? text : "");
+    // OPEN-ALL V3: bytes, decoded as UTF-8 or else the old Windows code
+    // page (a Greek .txt from an old PC reads right), up to 5 MB
+    FS().read(path).then(function (data) {
+      var blob = vwBlob(data, baseName(path));
+      if (!blob) throw new Error("read");
+      return blob.arrayBuffer();
+    }).then(function (buf) {
+      var V = window.OrosViewer;
+      var bytes = new Uint8Array(buf);
+      if (looksBinary(bytes)) throw new Error("binary");
+      var str = V ? V.decodeText(bytes, LANG) : new TextDecoder().decode(bytes);
       var name = baseName(path);
 
       if (str.length > PV_TEXT_LIMIT) {
@@ -7853,19 +8013,80 @@
 
       var ext = extOf(name);
       var html;
-      if (ext === "json") {
+      if (ext === "json" && str.length <= 1024 * 1024) {
         html = renderJsonPretty(str);
       } else if (ext === "md" || ext === "markdown") {
         html = mdToHtml(str);
         injectMdToggle(path, name, str);
+      } else if (ext === "html" || ext === "htm" || ext === "xhtml") {
+        // as a page in a sandboxed frame (no script, no network), or the source
+        cleanScript("docview.js" + sv(), function () { return !!window.OrosDocView; }).then(function () {
+          if (!pvOverlay) return;
+          pvPage(str, name);
+          injectPageToggle(name, str);
+        }, function () { pvBodySet("<pre>" + escapeHtml(str) + "</pre>"); });
+        injectEditButton(path, name);
+        return;
       } else {
         html = "<pre>" + escapeHtml(str) + "</pre>";
+        injectWrapToggle();
       }
       pvBodySet(html);
       injectEditButton(path, name);
     }).catch(function () {
       pvBodySet('<div class="pv-msg">' + escapeHtml(t("pv.binary")) + "</div>");
     });
+  }
+  // NUL bytes in the first 8 KB (not UTF-16, which decodeText reads)
+  function looksBinary(b) {
+    if (b.length >= 2 && ((b[0] === 0xFF && b[1] === 0xFE) || (b[0] === 0xFE && b[1] === 0xFF))) return false;
+    for (var i = 0, n = Math.min(b.length, 8192); i < n; i++) if (b[i] === 0) return true;
+    return false;
+  }
+  function pvPage(str, name) {
+    var body = $("pv-body");
+    if (!body) return;
+    body.textContent = "";
+    body.classList.add("dv-body");
+    window.OrosDocView.page(body, str, { title: name });
+  }
+  function injectPageToggle(name, src) {
+    var acts = $("pv-actions");
+    if (!acts || acts.dataset.hasPage) return;
+    acts.dataset.hasPage = "1";
+    var raw = false;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "pv-btn";
+    b.innerHTML = MD_SVG + "<span></span>";
+    b.querySelector("span").textContent = t("dv.source");
+    b.addEventListener("click", function () {
+      raw = !raw;
+      var body = $("pv-body");
+      if (raw) { if (body) body.classList.remove("dv-body"); pvBodySet("<pre>" + escapeHtml(src) + "</pre>"); }
+      else pvPage(src, name);
+      b.querySelector("span").textContent = t(raw ? "dv.asPage" : "dv.source");
+    });
+    acts.appendChild(b);
+  }
+  // Long lines: wrapped (the default) or one line each, scrolled sideways
+  function injectWrapToggle() {
+    var acts = $("pv-actions");
+    if (!acts || acts.dataset.hasWrap) return;
+    acts.dataset.hasWrap = "1";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "pv-btn";
+    b.textContent = t("dv.noWrap");
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function () {
+      var pre = $("pv-body") && $("pv-body").querySelector("pre");
+      if (!pre) return;
+      var off = pre.classList.toggle("pv-nowrap");
+      b.classList.toggle("on", off);
+      b.setAttribute("aria-pressed", off ? "true" : "false");
+    });
+    acts.appendChild(b);
   }
 
   function renderJsonPretty(str) {

@@ -29,13 +29,17 @@ test("fileopen's Preview types are viewer.js's", () => {
   assert.deepEqual(F.VIEW.video, V.VIDEO.map((x) => "." + x));
   assert.deepEqual(F.VIEW.audio, V.AUDIO.map((x) => "." + x));
   assert.deepEqual(F.VIEW.image, V.PICTURES.map((x) => "." + x));
+  assert.deepEqual(F.VIEW.book, V.BOOK.map((x) => "." + x));
+  assert.deepEqual(F.VIEW.document, V.DOCUMENT.map((x) => "." + x));
+  assert.deepEqual(F.VIEW.sheet, V.SHEET.map((x) => "." + x));
+  assert.deepEqual(F.VIEW.slides, V.DECK.map((x) => "." + x));
   V.VIDEO.forEach((x) => assert.equal(F.viewKind("." + x), "video"));
   V.AUDIO.forEach((x) => assert.equal(F.viewKind("." + x), "audio"));
 });
 
 test("a saved 'view' or Music choice survives, 'view' only where a Preview exists", () => {
-  const p = F.normPrefs({ map: { ".mp4": "view", ".mp3": "music", ".txt": "view", ".mov": "montage", ".flac": "montage", ".pdf": "view" } });
-  assert.deepEqual(p.map, { ".mp4": "view", ".mp3": "music", ".mov": "montage" });
+  const p = F.normPrefs({ map: { ".mp4": "view", ".mp3": "music", ".txt": "view", ".mov": "montage", ".flac": "montage", ".pdf": "view", ".orosdoc": "view" } });
+  assert.deepEqual(p.map, { ".mp4": "view", ".mp3": "music", ".mov": "montage", ".pdf": "view" });
   // a file from the system never goes to "view": the first app takes it
   assert.deepEqual(F.choose("a.mp4", { map: { ".mp4": "view" } }), { app: "montage", ext: ".mp4" });
 });
@@ -105,10 +109,10 @@ test("Files: video and sound open the Preview, an app only when chosen", () => {
   sets.forEach((x) => assert.match(x, /innerHTML\s*=\s*(SVG\.[a-z]+|svg|'<svg[^']*');$/, x));
 });
 
-test("every vw.* string has EN, EL and DE", () => {
+test("every vw.* and dv.* string has EN, EL and DE", () => {
   const src = read("files/files.js");
   const used = new Set();
-  (read("files/viewer.js") + src).replace(/"(vw\.[a-zA-Z.]*[a-zA-Z])"/g, (m, k) => used.add(k));
+  (read("files/viewer.js") + read("files/docview.js") + src).replace(/"((?:vw|dv)\.[a-zA-Z.]*[a-zA-Z])"/g, (m, k) => used.add(k));
   ["vw.repeat.off", "vw.repeat.all", "vw.repeat.one"].forEach((k) => used.add(k));
   const de = read("i18n/de/files.js");
   const enBlock = src.slice(src.indexOf("en: {"), src.indexOf("el: {"));
@@ -236,4 +240,65 @@ test("Files: every picture opens the picture Preview, HEIC through its worker", 
   // credited (rule 9)
   assert.match(read("CREDITS.md"), /libheif/);
   assert.match(read("shell.js"), /k: "cr\.libheif"/);
+});
+
+// ---------- V3: documents ----------
+test("documents: books, text documents, sheets and presentations", () => {
+  assert.equal(V.kind("Book.EPUB"), "book");
+  assert.equal(V.kind("scan.pdf"), "book");
+  assert.equal(V.kind("tale.fb2.zip"), "book");
+  assert.equal(V.kind("comic.cbr"), "book");
+  assert.equal(V.kind("letter.docx"), "document");
+  assert.equal(V.kind("letter.odt"), "document");
+  assert.equal(V.kind("old.rtf"), "document");
+  assert.equal(V.kind("money.xlsx"), "sheet");
+  assert.equal(V.kind("money.ods"), "sheet");
+  assert.equal(V.kind("list.csv"), "sheet");
+  assert.equal(V.kind("talk.pptx"), "slides");
+  assert.equal(V.kind("talk.odp"), "slides");
+  assert.equal(V.kind("archive.zip"), "");
+  assert.equal(V.kind("old.doc"), "", "Word 97 is not read here (yet)");
+  const groups = F.viewGroups().map((g) => g.kind);
+  ["book", "document", "sheet", "slides"].forEach((k) => assert.ok(groups.indexOf(k) !== -1, k));
+});
+
+test("decodeText: a Greek .txt from an old PC reads right", () => {
+  const cp = Buffer.from([0xc5, 0xeb, 0xeb, 0xe7, 0xed, 0xe9, 0xea, 0xdc]); // «Ελληνικά» in Windows-1253
+  assert.equal(V.decodeText(new Uint8Array(cp), "el"), "Ελληνικά");
+  assert.equal(V.decodeText(new Uint8Array(Buffer.from("καλημέρα", "utf8")), "en"), "καλημέρα");
+});
+
+test("docview: the shown part of a sheet", () => {
+  const DV = require(path.join(ROOT, "files/docview.js"));
+  const g = DV.grid([["a", "", ""], ["b", "c", ""], [""]], { rows: 2, cols: 10 });
+  assert.equal(g.rows.length, 2);
+  assert.equal(g.cols, 2, "trailing empty columns cut");
+  assert.equal(g.more, true);
+  assert.equal(DV.grid([], {}).cols, 0);
+  assert.match(DV.CSP, /default-src 'none'/);
+  assert.ok(!/script-src/.test(DV.CSP), "no script source at all");
+});
+
+test("docview: text in through textContent, frames sandboxed with no script", () => {
+  const src = read("files/docview.js");
+  assert.ok(!/innerHTML|outerHTML\s*=|insertAdjacentHTML|document\.write/.test(src.replace(/doc\.documentElement\.outerHTML/, "")));
+  assert.match(src, /setAttribute\("sandbox", ""\)/);
+  assert.ok(!/allow-scripts|allow-same-origin/.test(src.replace(/\/\/.*$/gm, "")));
+  // the HTML page: scripts, frames, forms and links taken out
+  assert.match(src, /var DROP = "script,noscript,iframe,frame/);
+});
+
+test("Files: books open in Library without being added; other documents read-only here", () => {
+  const src = read("files/files.js");
+  assert.match(src, /if \(vk === "book" && openBookPreview\(path\)\) return;/);
+  assert.match(src, /__orosOpenAt\("library", \{ preview: \{ path: path \} \}\)/);
+  assert.match(src, /renderDocPreview\(path, name, vk, size\)/);
+  // Slides' reader needs designkit's model and text (else text boxes vanish)
+  assert.match(src, /"\.\.\/designkit\/model\.js"[\s\S]{0,200}"\.\.\/slides\/dk\.js"[\s\S]{0,80}"\.\.\/slides\/pptx\.js"/);
+  const lib = read("library/app.js");
+  const re = new RegExp(lib.match(/var PREVIEW_RE = \/(.+)\/;/)[1]);
+  assert.ok(re.test("/internal/Docs/report.pdf"));
+  assert.ok(re.test("/internal/Layout/EPUB/book.epub"));
+  assert.ok(!re.test("/other/x.pdf"));
+  assert.match(lib, /PREVIEW_RE\.test\(pv\.path\) && !\/\\\/\\\.\\\.\?\(\\\/\|\$\)\/\.test\(pv\.path\)/, "dot segments refused");
 });
