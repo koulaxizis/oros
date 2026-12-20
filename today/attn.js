@@ -257,6 +257,61 @@
     (g.soon || []).forEach(function (d) { (d && d.rows || []).forEach(one); });
     return map;
   }
+  // Πίνακας W21 (BR-TODAY-48): the tasks Today can tick (the app does it,
+  // through its own receiver), by the same key as rowActs.
+  function doneFrom(res) {
+    var map = {}, g = res && res.groups || {};
+    function one(r) {
+      if (!r || !r.done || r.kind !== "task" || typeof r.app !== "string") return;
+      var rid = String(r.id == null ? "" : r.id).replace(/[^A-Za-z0-9._:-]/g, "_").slice(0, 60);
+      if (rid) map[r.app + ":" + rid] = { app: r.app, done: r.done };
+    }
+    (g.overdue || []).forEach(one);
+    (g.today || []).forEach(one);
+    return map;
+  }
+  var rowDone = {};
+  // W21: on a touch screen a line swipes: right = done (a task Today can
+  // tick) or «Το ξέρω», left = «Αύριο». Past SWIPE_PX it acts; less springs
+  // back. Mouse and pen are left alone; the page still scrolls up and down.
+  var SWIPE_PX = 80;
+  function swipe(li, onRight, onLeft, labels) {
+    var x0 = 0, y0 = 0, dx = 0, on = false, moved = false, id = null, swiped = 0;
+    // the click that follows a swipe does not open the line
+    li.addEventListener("click", function (ev) { if (Date.now() - swiped < 500) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+    function reset() { li.style.transform = ""; li.classList.remove("swiping", "sw-r", "sw-l"); li.removeAttribute("data-swipe"); on = false; id = null; }
+    li.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "touch" || e.target.closest(".attn-det, .attn-more, .attn-act")) return;
+      x0 = e.clientX; y0 = e.clientY; dx = 0; on = true; moved = false; id = e.pointerId;
+    });
+    li.addEventListener("pointermove", function (e) {
+      if (!on || e.pointerId !== id) return;
+      var mx = e.clientX - x0, my = e.clientY - y0;
+      if (!moved) {
+        if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { reset(); return; }   // a scroll
+        if (Math.abs(mx) < 10) return;
+        moved = true;
+        try { li.setPointerCapture(id); } catch (err) {}
+        li.classList.add("swiping");
+      }
+      dx = mx;
+      li.style.transform = "translateX(" + Math.max(-140, Math.min(140, dx)) + "px)";
+      li.classList.toggle("sw-r", dx > 0);
+      li.classList.toggle("sw-l", dx < 0);
+      li.setAttribute("data-swipe", dx > 0 ? labels.r : labels.l);
+    });
+    function end(e) {
+      if (!on || (e && e.pointerId !== id)) return;
+      var d = dx, was = moved;
+      reset();
+      if (!was) return;
+      swiped = Date.now();
+      if (d >= SWIPE_PX) onRight();
+      else if (d <= -SWIPE_PX) onLeft();
+    }
+    li.addEventListener("pointerup", end);
+    li.addEventListener("pointercancel", function () { reset(); });
+  }
   function runAct(ctx, a) {
     var H = ctx.host();
     if (H && typeof H.act === "function") H.act(a);
@@ -312,6 +367,12 @@
       x: function () { done(S.snooze(state, s, "change", today), ctx.t("a.hidKnown")); },
       s: function () { done(S.snooze(state, s, "tomorrow", today), ctx.t("a.hidTomorrow")); }
     };
+    var tick = s.producer === "oros" ? rowDone[s.id] : null;
+    swipe(li, function () {
+      var H = ctx.host();
+      if (tick && H && typeof H.done === "function") H.done(tick.app, tick.done);
+      else keyActs[s.key].x();
+    }, function () { keyActs[s.key].s(); }, { r: ctx.t(tick ? "sw.done" : "a.known"), l: ctx.t("a.tomorrow") });
     acts.appendChild(button(ctx, "det-act", ctx.t("a.tomorrow"), function () { done(S.snooze(state, s, "tomorrow", today), ctx.t("a.hidTomorrow")); }));
     acts.appendChild(button(ctx, "det-act", ctx.t("a.monday"), function () { done(S.snooze(state, s, "monday", today), ctx.t("a.hidMonday")); }));
     acts.appendChild(button(ctx, "det-act", ctx.t("a.known"), function () { done(S.snooze(state, s, "change", today), ctx.t("a.hidKnown")); }));
@@ -380,6 +441,7 @@
     state = S.prune(load(), today);
     rowActs = actsFrom(res);
     keyActs = {};
+    rowDone = doneFrom(res);
     var r = S.rank(inTab(ctx, [own].concat(feedItems(ctx))), state, today);
     var box = ctx.shellOf(it);
     box.className += " group attn";

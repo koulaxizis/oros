@@ -135,6 +135,7 @@ Das Widget füllt sich, während orOS offen ist, und bleibt von selbst aktuell, 
 - Daten von einer Website oder einem Feed werden blasser, wenn sie älter als eine Stunde sind, mit der Zeit des letzten Lesens und Aktualisieren. Älter als einen Tag sagt die Karte es in Rot, und Braucht dich nennt die Quellen, von denen nichts kam („Alte Daten von: …“), mit einem Aktualisieren.
 - Tasten (wenn du nicht tippst): [[J]] und [[K]] gehen zur nächsten oder vorigen Zeile, [[Enter]] öffnet sie, [[X]] auf einer Zeile von Braucht dich heißt „Weiß ich“ (verborgen, bis sich etwas ändert), [[S]] verbirgt sie bis morgen, [[/]] geht zur Befehlsleiste und [[?]] zeigt diese Liste.
 - Die erste Zeile der Übersicht sagt deinen Tag in einem Satz: wie viel dich jetzt braucht, wie viel überfällig ist und, wenn die Kassenprognose auf der Übersicht ist, den niedrigsten Kontostand der nächsten Tage.
+- Auf einem Touchscreen wischst du eine Zeile von Braucht dich: nach rechts markiert eine Aufgabe als erledigt (ihre App hakt sie ab) oder, bei allem anderen, „Weiß ich“; nach links verbirgt sie bis morgen. Ein kurzes Wischen springt zurück und tut nichts.
 
 ## Frag die Übersicht
 - `Frag die Übersicht` nimmt eine Frage zu deinem Tag. Sie geht mit den Zusammenfassungen deiner Apps an den Assistenten und deinen eigenen KI-Dienst; zuerst siehst du die Apps mit „Erst fragen“, Apps mit „Nie“ werden nicht gelesen.
