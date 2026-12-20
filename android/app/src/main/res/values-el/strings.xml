@@ -5,8 +5,9 @@
     <string name="channel_alarms">Ξυπνητήρια</string>
     <string name="calendar_feeds_name">orOS ροές</string>
     <string name="add_failed">Το orOS δεν μπόρεσε να διαβάσει ό,τι στάλθηκε.</string>
-    <string name="widget_today">orOS Σήμερα</string>
-    <string name="widget_today_desc">Τα επόμενα γεγονότα και οι εργασίες σου, με κουμπιά γρήγορης προσθήκης</string>
+    <string name="widget_today">orOS Πίνακας</string>
+    <string name="widget_today_desc">Ο Πίνακάς σου: ό,τι σε θέλει τώρα, τα επόμενα γεγονότα και οι εργασίες σου, με κουμπιά γρήγορης προσθήκης</string>
+    <string name="widget_now">ΤΩΡΑ %d</string>
     <string name="widget_quick">orOS γρήγορη προσθήκη</string>
     <string name="widget_quick_desc">Βοηθός, εντολή, εργασία, ποτήρι νερό ή σημείωση</string>
     <string name="widget_ask">Ρώτα τον Βοηθό</string>

@@ -402,8 +402,102 @@
     // `eve` (T3) is kept only once it was set, so a slice written
     // before T3 keeps its exact bytes (no upload for a new default).
     var eve = normField(raw.eve, isEve, DEFAULT_EVE);
-    if (eve.m > 0) out = { ver: out.ver, on: out.on, hour: out.hour, absorb: out.absorb, eve: eve, apps: apps };
+    // `att` / `mute` (W5, Π26, BR-TODAY-26): the Dashboard's snoozes,
+    // «ξέρω» and muted sources follow the person to every device; kept
+    // only once one exists, so older slices keep their exact bytes.
+    var att = normMap(raw.att, ATT_MAX, 200, attEntry);
+    var mute = normMap(raw.mute, MUTE_MAX, 80, function (v) { return v === 1 ? 1 : null; });
+    if (eve.m > 0 || Object.keys(att).length || Object.keys(mute).length) {
+      var o = { ver: out.ver, on: out.on, hour: out.hour, absorb: out.absorb };
+      if (eve.m > 0) o.eve = eve;
+      if (Object.keys(att).length) o.att = att;
+      if (Object.keys(mute).length) o.mute = mute;
+      o.apps = apps;
+      out = o;
+    }
     return out;
+  }
+  // ---------- Attention state that follows the person (W5) ----------
+  // att:  { key: { v: {u?, g?, d?} | 0, m } }   0 = taken back
+  // mute: { source: { v: 1 | 0, m } }
+  // Each key on its own: newest m wins (as the fields above).
+  var ATT_MAX = 300, MUTE_MAX = 200, ATT_DAYS = 60;
+  var ATT_YMD = /^\d{4}-\d{2}-\d{2}$/;
+  function attEntry(e) {
+    if (!isObj(e)) return null;
+    var x = {};
+    if (typeof e.d === "string" && ATT_YMD.test(e.d)) x.d = e.d;
+    if (typeof e.g === "string" && e.g.length <= 600) x.g = e.g;
+    if (typeof e.u === "string" && ATT_YMD.test(e.u)) x.u = e.u;
+    return x.u || x.g ? x : null;
+  }
+  function normMap(raw, max, klen, val) {
+    if (!isObj(raw)) return {};
+    var list = [];
+    Object.keys(raw).forEach(function (k) {
+      var f = raw[k];
+      if (!k || k.length > klen || !isObj(f)) return;
+      var v = f.v === 0 ? 0 : val(f.v);
+      if (v === null) return;
+      list.push({ k: k, v: v, m: okStamp(f.m) });
+    });
+    list.sort(function (a, b) { return b.m - a.m || cmpStr(a.k, b.k); });
+    var out = {};
+    list.slice(0, max).sort(function (a, b) { return cmpStr(a.k, b.k); })
+      .forEach(function (x) { out[x.k] = { v: x.v, m: x.m }; });
+    return out;
+  }
+  function mergeMap(a, b) {
+    var out = {};
+    Object.keys(a || {}).concat(Object.keys(b || {})).forEach(function (k) {
+      if (has(out, k)) return;
+      var x = a && a[k], y = b && b[k];
+      var w = x && y ? better(x, y) : (x || y);
+      out[k] = { v: w.v, m: w.m };
+    });
+    return out;
+  }
+  // The live state → { s: { key: entry }, mute: { source: 1 } }.
+  function attnOf(data) {
+    var d = normData(data), s = {}, mute = {};
+    Object.keys(d.att || {}).forEach(function (k) { if (d.att[k].v) s[k] = d.att[k].v; });
+    Object.keys(d.mute || {}).forEach(function (k) { if (d.mute[k].v === 1) mute[k] = 1; });
+    return { s: s, mute: mute };
+  }
+  // The Dashboard's whole new state → only the keys that changed are
+  // stamped. A snooze that ended is left as it is (it hides nothing),
+  // so no device keeps writing it away. Entries older than ATT_DAYS go
+  // with the next real change only (no upload of its own).
+  function setAttn(data, s, mute, now) {
+    var d = normData(data), m = Math.max(okStamp(now), 1), today = ymdOf(new Date(m)), lim = m - ATT_DAYS * 86400000;
+    var att = mergeMap(d.att, {}), mu = mergeMap(d.mute, {}), changed = false;
+    s = isObj(s) ? s : {}; mute = isObj(mute) ? mute : {};
+    function stamp(cur) { return cur ? Math.max(m, cur.m + 1) : m; }
+    Object.keys(s).forEach(function (k) {
+      var e = k.length <= 200 ? attEntry(s[k]) : null, cur = att[k];
+      if (!e || (cur && cur.v && JSON.stringify(cur.v) === JSON.stringify(e))) return;
+      att[k] = { v: e, m: stamp(cur) }; changed = true;
+    });
+    Object.keys(att).forEach(function (k) {
+      var cur = att[k];
+      if (!cur.v || (has(s, k) && attEntry(s[k])) || (cur.v.u && cur.v.u <= today) || cur.m < lim) return;
+      att[k] = { v: 0, m: stamp(cur) }; changed = true;
+    });
+    Object.keys(mute).forEach(function (k) {
+      var cur = mu[k];
+      if (!mute[k] || k.length > 80 || (cur && cur.v === 1)) return;
+      mu[k] = { v: 1, m: stamp(cur) }; changed = true;
+    });
+    Object.keys(mu).forEach(function (k) {
+      var cur = mu[k];
+      if (cur.v !== 1 || mute[k]) return;
+      mu[k] = { v: 0, m: stamp(cur) }; changed = true;
+    });
+    if (!changed) return d;
+    Object.keys(att).forEach(function (k) { if (att[k].m < lim) delete att[k]; });
+    Object.keys(mu).forEach(function (k) { if (mu[k].v === 0 && mu[k].m < lim) delete mu[k]; });
+    d.att = att; d.mute = mu;
+    return normData(d);
   }
   function better(a, b) {
     if (a.m !== b.m) return a.m > b.m ? a : b;
@@ -421,7 +515,8 @@
     function pick(n) { var w = better(a[n], b[n]); return { v: w.v, m: w.m }; }
     var none = { v: DEFAULT_EVE, m: 0 };
     return normData({ ver: DATA_VER, on: pick("on"), hour: pick("hour"), absorb: pick("absorb"),
-                      eve: better(a.eve || none, b.eve || none), apps: apps });
+                      eve: better(a.eve || none, b.eve || none), att: mergeMap(a.att, b.att),
+                      mute: mergeMap(a.mute, b.mute), apps: apps });
   }
   // One real change, stamped at the change (R27). Same value → same data.
   function setField(data, name, value, now, appId) {
@@ -504,7 +599,7 @@
     ymdOf: ymdOf, isYmd: isYmd, addDays: addDays, diff: diff,
     ACTS: ACTS, cleanRow: cleanRow, cleanAct: cleanAct, collectFacts: collectFacts, group: group, trim: trim, counts: counts, worthNotice: worthNotice,
     noticeText: noticeText, run: run,
-    normData: normData, merge: merge, setField: setField, eveOf: eveOf, appOn: appOn, appOnDefault: appOnDefault,
+    normData: normData, merge: merge, setField: setField, attnOf: attnOf, setAttn: setAttn, ATT_MAX: ATT_MAX, eveOf: eveOf, appOn: appOn, appOnDefault: appOnDefault,
     decide: decide, settled: settled, askText: askText, todayFiles: todayFiles
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

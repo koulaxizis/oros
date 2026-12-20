@@ -74,6 +74,18 @@
     changed("settings");
     return true;
   }
+  // The Dashboard's snoozes, «ξέρω» and mutes (W5, BR-TODAY-26): kept
+  // in this synced slice so they follow the person to every device.
+  function attn() { return A.attnOf(read()); }
+  function setAttn(st, mute) {
+    var cur = read();
+    var next = A.setAttn(cur, st, mute, Date.now());
+    if (JSON.stringify(next) === JSON.stringify(cur)) return true;
+    if (!write(next)) return false;
+    var s = S();
+    if (s && typeof s.markDirty === "function") s.markDirty();
+    return true;                                // the Dashboard draws itself
+  }
   function registerSlice() {
     var s = S();
     if (!s || typeof s.registerSlice !== "function") { setTimeout(registerSlice, 100); return; }
@@ -374,6 +386,8 @@
     onChange: onChange,
     settings: function () { return read(); },
     setSetting: setSetting,
+    attn: attn,
+    setAttn: setAttn,
     askText: A.askText
   };
   registerSlice();

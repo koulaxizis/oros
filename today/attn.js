@@ -11,8 +11,10 @@
 //   - an outside link opens in a new tab with noopener,noreferrer;
 //     an orOS row opens its app (host.open), nothing is written
 //   - device-local state "oros-today-attn" (R10, never synced):
-//     snoozes / «ξέρω», muted sources, privacy areas, «Κρύψε τα
-//     ποσά», the feed folder
+//     privacy areas, «Κρύψε τα ποσά», the feed folder, web feeds;
+//     W5: snoozes / «ξέρω» and muted sources live in the shell's
+//     synced "today" slice (host.attn / host.setAttn, BR-TODAY-26)
+//     and follow the person to every device
 //   - the feed folder is read from the orOS disk (parent orosFS):
 //     <folder>/*.json, one file per producer, at most 50 files, each
 //     at most 512 KB, when Πίνακας opens and every 5 minutes after
@@ -36,11 +38,49 @@
   function parentWin() {
     try { return (window.parent && window.parent !== window) ? window.parent : null; } catch (e) { return null; }
   }
-  function load() {
+  // Snoozes, «ξέρω» and mutes live in the shell's synced "today" slice
+  // (W5, BR-TODAY-26), so they follow the person to every device; the
+  // rest (areas, privacy, feed folder, web feeds) stays on this device.
+  // The first time, what this device had is handed over once.
+  var MOVED_KEY = "oros-today-attn-moved";
+  function hostAttn() {
+    var p = parentWin();
+    try { var h = p && p.orosToday; return h && typeof h.attn === "function" && typeof h.setAttn === "function" ? h : null; } catch (e) { return null; }
+  }
+  function readLocal() {
     try { return S.normState(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return S.normState(null); }
   }
-  function save(st) {
+  function writeLocal(st) {
     try { localStorage.setItem(KEY, JSON.stringify(S.normState(st))); return true; } catch (e) { return false; }
+  }
+  function load() {
+    var st = readLocal(), H = hostAttn();
+    if (!H) return st;
+    try {
+      var a = H.attn();
+      if (localStorage.getItem(MOVED_KEY) !== "1") {
+        var s = {}, mute = {};
+        Object.keys(a.s).forEach(function (k) { s[k] = a.s[k]; });
+        Object.keys(st.s).forEach(function (k) { if (!s[k]) s[k] = st.s[k]; });
+        Object.keys(a.mute).concat(Object.keys(st.mute)).forEach(function (k) { mute[k] = 1; });
+        if (H.setAttn(s, mute)) {
+          st.s = {}; st.mute = {};
+          if (writeLocal(st)) localStorage.setItem(MOVED_KEY, "1");
+          a = H.attn();
+        }
+      }
+      st.s = a.s; st.mute = a.mute;
+      return S.normState(st);
+    } catch (e) { return st; }
+  }
+  function save(st) {
+    var n = S.normState(st), H = hostAttn();
+    if (!H || localStorage.getItem(MOVED_KEY) !== "1") return writeLocal(n);
+    var ok = false;
+    try { ok = H.setAttn(n.s, n.mute); } catch (e) {}
+    var local = S.normState(n);
+    local.s = {}; local.mute = {};
+    return writeLocal(local) && ok;
   }
   var state = load();
   var shownOpen = {};                    // session: which item's «Γιατί» is open
@@ -230,7 +270,7 @@
       late1: ctx.t("late1"), lateN: ctx.t("lateN", { n: "{n}" }), today: ctx.t("a.dueToday"),
       soon: ctx.t("a.dueSoon"), open: ctx.t("act.open")
     });
-    state = S.prune(state, today);
+    state = S.prune(load(), today);
     var r = S.rank([own].concat(feedItems(ctx)), state, today);
     var box = ctx.shellOf(it);
     box.className += " group attn";
@@ -316,7 +356,7 @@
   // «ξέρω» and mutes as «Προσοχή» (one key), most urgent first.
   function rows(ctx, list) {
     var today = ctx.res ? ctx.res.today : "";
-    state = S.prune(state, today);
+    state = S.prune(load(), today);
     var r = S.rank([list], state, today);
     var all = r.now.concat(r.folded, r.rest, r.forgotten);
     if (!all.length) return null;

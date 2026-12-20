@@ -22,7 +22,8 @@
 //   - state: device-local { v: 1, s: { key: { u: "YYYY-MM-DD" | "",
 //     g: sig } }, mute: { source: 1 }, areas: { area: 0|1 },
 //     hide: 0|1, folder: "", urls: [{ u, e }] } (the app keeps it in localStorage
-//     "oros-today-attn", R10)
+//     "oros-today-attn", R10; since W5 its s and mute are kept in the
+//     synced "today" slice, today/agg.js setAttn)
 //   - W3: normWidgets(decl, producer) (PIN-WG, a site's widgets as
 //     data), siteProducer(site), extId / parseExtId (the Dashboard's
 //     "x:<site>:<widget>" ids), feeds from a web address (urls in
