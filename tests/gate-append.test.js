@@ -131,7 +131,7 @@ test("relay: closed append/edit are checked without the copy's version, and only
 // ended within the wait is no longer applied to this device's old copy.
 test("gate: a queued append/edit is not applied to an old copy; it stays queued and runs after the pass", () => {
   const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "gate", "gate.js"), "utf8");
-  const fresh = src.slice(src.indexOf("function vaultFresh("), src.indexOf("var staleIt"));
+  const fresh = src.slice(src.indexOf("function vaultSince("), src.indexOf("var STALE_TXT"));
   assert.match(fresh, /Date\.now\(\) >= until\) \{ done\(false\); return; \}/, "the wait ends as not fresh");
   assert.doesNotMatch(fresh, /Date\.now\(\) >= until\) \{ done\(\); return; \}/, "never as if fresh");
   const call = src.slice(src.indexOf("return vaultFresh(x).then("), src.indexOf("return run(x.n, x.a, { at: at, q: 1 });"));
@@ -140,6 +140,84 @@ test("gate: a queued append/edit is not applied to an old copy; it stays queued 
   assert.match(keep, /clm: it\.id, rel: 1/, "the claim goes back");
   assert.match(keep, /staleLater\(it\);\s*throw KEEP;/, "kept queued, retried here after the pass");
   const later = src.slice(src.indexOf("function staleLater("), src.indexOf("function queueSettled("));
-  assert.match(later, /vaultState\(\) !== "fresh"/);
+  assert.match(later, /vaultState\(staleFrom\) !== "fresh"/);
   assert.match(later, /applyQueue\(ws, JSON\.stringify\(\{ cq: items \}\)\)/);
+});
+
+// GATE-FRESH (2026-12-15): fresh = a Drive pass that STARTED after the
+// change came; live appends/edits wait for one too, and without one
+// nothing is written (a just-updated orOS, asked first as the newest,
+// appended to nine inbox files on two-day-old copies).
+function freshKit(status, pathFresh) {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "gate", "gate.js"), "utf8");
+  const head = src.slice(src.indexOf("  var PAGE_T0 = Date.now()"), src.indexOf("  var STALE_TXT"));
+  const syncs = [];
+  const root = { orosVault: { status: () => status.now, sync: (r) => { syncs.push(r); return Promise.resolve(); } },
+    OrosClaudeFiles: { normPath: (p) => (p ? "/internal/" + p : "") } };
+  if (pathFresh) root.orosVault.pathFresh = pathFresh;
+  const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+  const kit = new Function("root", "isObj", head + "; return { vaultState, vaultSince, vaultFresh, isAddEdit, fileFresh, addEditFresh, PAGE_T0 };")(root, isObj);
+  return Object.assign(kit, { syncs });
+}
+test("gate fresh: only a pass that started after the change counts; an older pass, even one ending later, does not", () => {
+  const st = { now: { usable: true, busy: false, lastOkAt: 2000, lastOkStartAt: 1000 } };
+  const K = freshKit(st);
+  assert.equal(K.vaultState(1000), "fresh");
+  assert.notEqual(K.vaultState(1500), "fresh", "the pass started before the change: its pull may be older");
+  st.now = { usable: false };
+  assert.equal(K.vaultState(1500), "fresh", "no usable Drive: nothing to wait for");
+  st.now = { usable: true, lastOkAt: 2000 };              // an older vault.js without lastOkStartAt
+  assert.equal(K.vaultState(1500), "fresh");
+  assert.notEqual(K.vaultState(2500), "fresh");
+  assert.equal(K.isAddEdit("files_write", { mode: "append" }), true);
+  assert.equal(K.isAddEdit("files_write", { mode: "replace" }), false, "replace keeps its version check");
+});
+test("gate fresh: the wait asks for a pass, ends true once one started after the change, false when none comes", async () => {
+  const st = { now: { usable: true, busy: false, lastOkAt: 1, lastOkStartAt: 1 } };
+  const K = freshKit(st);
+  assert.equal(await K.vaultSince(Date.now(), 0), false, "no pass since: not fresh, nothing written");
+  assert.ok(K.syncs.length === 0 || K.syncs.every((r) => r === "gate"));
+  const t = Date.now();
+  const p = K.vaultSince(t, 5000);
+  st.now = { usable: true, busy: false, lastOkAt: t + 10, lastOkStartAt: t + 1 };
+  assert.equal(await p, true);
+  assert.equal(await K.vaultFresh({ n: "files_write", a: { mode: "replace" } }), true, "replace does not wait");
+});
+test("gate fresh: a LIVE append/edit waits for the pass and writes nothing without it", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "gate", "gate.js"), "utf8");
+  const call = src.slice(src.indexOf("function callRun("), src.indexOf("/* ---------- API for Settings"));
+  assert.match(call, /isAddEdit\(q\.n, q\.a\) \? addEditFresh\(q\.a, Date\.now\(\), LIVE_WAIT_MS\)/);
+  assert.match(call, /ok \? run\(q\.n, q\.a\) : \{ ok: false, c: STALE_TXT \}/);
+  assert.match(src, /LIVE_WAIT_MS = 15000/, "inside the box's 25 s for a live call");
+});
+
+// GATE-PATH (2026-12-19): on a computer with a big orOS Drive a whole pass
+// did not fit in a live call and every live append was refused; one file
+// that is as the cloud has it needs no pass.
+test("gate path: a file as the cloud has it is written at once, without a pass", async () => {
+  const st = { now: { usable: true, busy: true, lastOkAt: 1, lastOkStartAt: 1 } };   // a long pass runs
+  const asked = [];
+  const K = freshKit(st, (p) => { asked.push(p); return Promise.resolve("fresh"); });
+  const t0 = Date.now();
+  assert.equal(await K.addEditFresh({ path: "Claude/Κοινό/inbox/orOS.md", mode: "append" }, t0, 15000), true);
+  assert.ok(Date.now() - t0 < 1000, "no wait for the pass");
+  assert.deepEqual(asked, ["/internal/Claude/Κοινό/inbox/orOS.md"]);
+  assert.equal(K.syncs.length, 0, "no pass asked for");
+  assert.equal(await K.vaultFresh({ n: "files_write", a: { path: "Claude/x.md", mode: "edit" } }), true, "queued ones too");
+});
+test("gate path: a file the cloud changed waits for a pass (asked for at once), and nothing is written without one", async () => {
+  const st = { now: { usable: true, busy: false, lastOkAt: 1, lastOkStartAt: 1 } };
+  const K = freshKit(st, () => Promise.resolve("stale"));
+  assert.equal(await K.addEditFresh({ path: "Claude/a.md", mode: "append" }, Date.now(), 0), false);
+  assert.ok(K.syncs.includes("gate"), "the pass is asked for");
+  const t0 = Date.now();
+  const p = K.addEditFresh({ path: "Claude/a.md", mode: "append" }, t0, 5000);
+  setTimeout(() => { st.now = { usable: true, busy: false, lastOkAt: Date.now(), lastOkStartAt: t0 + 1 }; }, 50);
+  assert.equal(await p, true, "a pass that started after the call ends: fresh");
+  const slow = freshKit(st, () => new Promise(() => {}));        // never answers
+  assert.equal(await slow.fileFresh({ path: "Claude/a.md" }, 30), false, "bounded by the time left");
+  const old = freshKit(st);                                        // an older vault.js without pathFresh
+  assert.equal(await old.fileFresh({ path: "Claude/a.md" }, 30), false, "older vault: the pass decides, as before");
+  const err = freshKit(st, () => Promise.reject(new Error("offline")));
+  assert.equal(await err.fileFresh({ path: "Claude/a.md" }, 1000), false, "an error is never fresh");
 });

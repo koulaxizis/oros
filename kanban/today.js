@@ -43,7 +43,9 @@
           title: typeof x.card.text === "string" ? x.card.text : "",
           text: where(x),
           kind: "task",
-          target: { board: x.board.id, col: x.col.id, card: x.card.id }
+          target: { board: x.board.id, col: x.col.id, card: x.card.id },
+          // Πίνακας W6: to the next column, with Undo in Kanban
+          acts: [{ k: "next", target: { board: x.board.id, col: x.col.id, card: x.card.id, next: 1 } }]
         };
       }).concat(starts);
     },

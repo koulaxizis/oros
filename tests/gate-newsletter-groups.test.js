@@ -113,7 +113,7 @@ test("undo: new groups go, changed ones come back, each only while unchanged sin
 });
 
 test("wiring: Newsletter may be changed, list_apps offers the tool, queued closed, notice words, relay schema = Assistant's", () => {
-  assert.deepEqual(G.WRITES.newsletter, ["newsletter_groups"]);
+  assert.deepEqual(G.WRITES.newsletter, ["newsletter_groups", "newsletter_subscribers"]);
   assert.equal(G.writable("newsletter"), true);
   assert.ok(G.toolsOf("newsletter").indexOf("newsletter_groups") >= 0);
   assert.ok(G.QUEUED.indexOf("newsletter_groups") >= 0);
@@ -131,4 +131,126 @@ test("wiring: Newsletter may be changed, list_apps offers the tool, queued close
   const as = read("assistant/assistant.js");
   assert.match(as, /call\.name === "newsletter_groups"\) return nlGroupsTool/);
   assert.match(as, /if \(mem\.ng\)/);
+});
+
+// NL-LIST (Γλαρόλυκοι inbox gl-20261215-newsletter-list): new_list makes
+// the list when Newsletter has none by that name, then its groups.
+test("new_list: makes the list and its groups in one call; the same name again uses it as it is", () => {
+  const nl = { from: "news@example.org", from_name: "Γλαρόλυκοι", address: "Οδός 1, 10000 Αθήνα", language: "el" };
+  const r = G.nlGroups(C, {}, { list: "Γλαρόλυκοι", new_list: nl, groups: [{ name: "Πελάτες" }, { name: "Τύπος" }, { name: "Ομάδα" }, { name: "Καταστήματα" }] }, NOW, newId);
+  assert.equal(r.ok, true, r.err);
+  assert.equal(r.listMade, true);
+  assert.equal(r.n, 5);
+  const l = C.normalize(r.data).lists[0];
+  assert.deepEqual([l.name, l.from, l.fromName, l.lang, l.addr, l.chan], ["Γλαρόλυκοι", "news@example.org", "Γλαρόλυκοι", "el", "Οδός 1, 10000 Αθήνα", ""]);
+  assert.match(l.salt, /^[a-z0-9]{8,32}$/);
+  assert.equal(C.segsOf(r.data, l.id).length, 4);
+  const ans = G.nlAnswer(C, r);
+  assert.equal(ans.list_made.name, "Γλαρόλυκοι");
+  assert.match(ans.list_made.sending_account, /none yet/);
+  // the only sending account is taken
+  const one = G.nlGroups(C, { chans: [{ id: "chan1", m: 1, name: "Mail", kind: "mail" }] }, { new_list: Object.assign({ name: "Λίστα" }, nl) }, NOW, newId);
+  assert.equal(one.ok, true, one.err);
+  assert.equal(C.normalize(one.data).lists[0].chan, "chan1");
+  assert.deepEqual(one.rows, []);
+  // again: the list is there, used as it is (its sender is not changed)
+  const again = G.nlGroups(C, r.data, { list: "γλαρολυκοι", new_list: { from: "other@example.org", address: "Άλλη" }, groups: [{ name: "Πελάτες" }] }, NOW + 1, newId);
+  assert.equal(again.ok, true, again.err);
+  assert.equal(again.data, null);
+  assert.equal(again.listMade, false);
+  const more = G.nlGroups(C, r.data, { list: "Γλαρόλυκοι", new_list: nl, groups: [{ name: "Συνεργάτες" }] }, NOW + 1, newId);
+  assert.equal(more.n, 1);
+  assert.equal(C.normalize(more.data).lists.length, 1);
+  assert.equal(C.normalize(more.data).lists[0].from, "news@example.org");
+});
+
+test("new_list refusals and undo", () => {
+  const bad = (args, re, raw) => { const r = G.nlGroups(C, raw || {}, args, NOW, newId); assert.equal(r.ok, false, JSON.stringify(r)); assert.match(r.err, re); };
+  bad({ new_list: "x" }, /new_list must be an object/);
+  bad({ new_list: { from: "a@example.org", address: "Α" } }, /name the list/);
+  bad({ list: "Α", new_list: { name: "Β", from: "a@example.org", address: "Α" } }, /two lists/);
+  bad({ list: "Α", new_list: { from: "no", address: "Α" } }, /from must be/);
+  bad({ list: "Α", new_list: { from: "a@example.org" } }, /postal address/);
+  bad({ list: "Α", new_list: { from: "a@example.org", address: "Α", language: "de" } }, /language must be en or el/);
+  bad({ list: "Α", new_list: { from: "a@example.org", address: "Α", reply_to: "x" } }, /reply_to/);
+  bad({ list: "Α", new_list: { from: "a@example.org", address: "Α" }, groups: [] }, /1 to 20/);
+  // undo: the list and its groups go while it is unused
+  const r = G.nlGroups(C, {}, { list: "Α", new_list: { from: "a@example.org", address: "Α" }, groups: [{ name: "Πελάτες" }] }, NOW, newId);
+  const u = G.nlGroupsUndo(C, r.data, r.undo, NOW + 1000);
+  assert.equal(u.ok, true);
+  assert.equal(u.n, 2);
+  assert.equal(C.normalize(u.data).lists.filter((l) => !l.del).length, 0);
+  // a subscriber joined meanwhile: the list stays, the group still goes
+  const lid = r.list.id, d2 = JSON.parse(JSON.stringify(r.data));
+  d2.subs = [{ id: "sz1", m: NOW + 5, list: lid, email: "z@example.org", tags: [], at: 1, conf: 2 }];
+  const u2 = G.nlGroupsUndo(C, d2, r.undo, NOW + 1000);
+  assert.equal(u2.n, 1);
+  assert.equal(u2.kept, 1);
+  assert.equal(C.normalize(u2.data).lists.filter((l) => !l.del).length, 1);
+  // relay: new_list is a change, waits for an orOS that knows it, schema = Assistant's
+  assert.ok(R.minVer("newsletter_groups", { new_list: {} }) > R.minVer("newsletter_groups", {}));
+  const rt = R.TOOLS.find((t) => t.name === "newsletter_groups");
+  assert.deepEqual(rt.inputSchema.properties.new_list.required, ["from", "address"]);
+  assert.match(read("relay/gate.js"), /args\.groups !== undefined \|\| args\.new_list !== undefined/);
+});
+
+// NL-SUBS (Chris 2026-12-15 «Ναι σε όλα»): newsletter_subscribers adds
+// people through Newsletter's import rules, counts only, undoable.
+// real subscriber ids (as Newsletter makes them: from the list and the address)
+function realData() {
+  const d = JSON.parse(JSON.stringify(data()));
+  d.subs.forEach((x) => { x.id = C.subId("lst1", x.email); });
+  return C.normalize(d);
+}
+test("newsletter_subscribers: adds with tags, never brings back who left, keeps unsubscribed out for good; counts only", () => {
+  const d = realData();
+  const r = G.nlSubs(C, d, { basis: "consent", consent_note: "MailerLite group Customers, confirmed", source: "platform", tags: ["MailerLite"], people: [
+    { email: "new1@example.org", name: "Νέος", tags: ["Πελάτες"], language: "el" },
+    { email: "SA1@example.org" },                          // already on the list
+    { email: "sa4@example.org" },                          // unsubscribed earlier: never again
+    { email: "gone@example.org", status: "off" },          // unsubscribed on MailerLite: kept out for good
+    { email: "sa3@example.org", status: "off" },           // on the list now, unsubscribed there: marked left
+    { email: "not-an-address" }
+  ] }, NOW);
+  assert.equal(r.ok, true, r.err);
+  assert.deepEqual(r.counts, { added: 1, waiting_to_confirm: 0, marked_left: 1, kept_out_for_good: 1, already_on_list: 1, left_earlier_not_added_again: 1, deleted_for_good_not_added: 0, over_limit: 0, not_an_address: 1 });
+  const s = C.normalize(r.data).subs.find((x) => x.email === "new1@example.org");
+  assert.deepEqual([s.tags.sort(), s.lang, s.basis, s.src, s.cn, C.status(s)], [["MailerLite", "Πελάτες"].sort(), "el", "consent", "platform", "MailerLite group Customers, confirmed", "on"]);
+  assert.equal(C.status(C.normalize(r.data).subs.find((x) => x.email === "sa3@example.org")), "off");
+  assert.doesNotMatch(JSON.stringify(G.nlSubsAnswer(r)), /@/);
+  assert.doesNotMatch(JSON.stringify(r.undo), /@/, "the undo record holds ids and times only");
+  // the fingerprint keeps "gone" out of any later call
+  const again = G.nlSubs(C, r.data, { basis: "optin", people: [{ email: "gone@example.org" }] }, NOW + 1);
+  assert.equal(again.data, null);
+  assert.equal(again.counts.deleted_for_good_not_added, 1);
+  // optin: waits to confirm (double opt-in)
+  const oi = G.nlSubs(C, d, { basis: "optin", people: [{ email: "x@example.org" }] }, NOW);
+  assert.equal(oi.counts.waiting_to_confirm, 1);
+  assert.equal(C.status(C.normalize(oi.data).subs.find((x) => x.email === "x@example.org")), "pend");
+  // undo: the added go, the one marked left comes back
+  const u = G.nlGroupsUndo(C, r.data, r.undo, NOW + 1000);
+  assert.equal(u.ok, true);
+  assert.equal(u.n, 2);
+  const ud = C.normalize(u.data);
+  assert.equal(ud.subs.filter((x) => !x.del && x.email === "new1@example.org").length, 0);
+  assert.equal(C.status(ud.subs.find((x) => x.email === "sa3@example.org")), "on");
+});
+
+test("newsletter_subscribers refusals and wiring", () => {
+  const d = data();
+  const bad = (args, re) => { const r = G.nlSubs(C, d, args, NOW); assert.equal(r.ok, false); assert.match(r.err, re); };
+  bad({ basis: "optin", people: [] }, /1 to 1000/);
+  bad({ people: [{ email: "a@example.org" }] }, /basis must be/);
+  bad({ basis: "consent", people: [{ email: "a@example.org" }] }, /consent_note is required/);
+  bad({ basis: "optin", people: [{ email: "a@example.org", status: "maybe" }] }, /status must be/);
+  bad({ basis: "optin", source: "x", people: [{ email: "a@example.org" }] }, /source must be/);
+  assert.match(G.nlSubs(C, {}, { basis: "optin", people: [{ email: "a@example.org" }] }, NOW).err, /no list yet/);
+  assert.deepEqual(G.WRITES.newsletter, ["newsletter_groups", "newsletter_subscribers"]);
+  assert.ok(G.toolsOf("newsletter").indexOf("newsletter_subscribers") >= 0);
+  assert.ok(G.QUEUED.indexOf("newsletter_subscribers") < 0, "addresses are never kept waiting");
+  const rt = R.TOOLS.find((t) => t.name === "newsletter_subscribers");
+  assert.equal(R.pendApp("newsletter_subscribers", {}), "newsletter");
+  const at = A.toolsFor({ nlGroups: 1 }).find((t) => t.name === "newsletter_subscribers");
+  assert.deepEqual(at.params, rt.inputSchema);
+  assert.match(read("assistant/assistant.js"), /call\.name === "newsletter_subscribers"\) return nlSubsTool/);
 });

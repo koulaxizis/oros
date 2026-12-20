@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Billing (Invoices) — Today provider (v1.3.0)
+// orOS Billing (Invoices) — Today provider (v1.4.0)
 // Loaded by the shell (today/host.js) through apps.json "today"
 // (after invoices/core.js). Read-only: reads oros-invoices-data,
 // never writes. Which documents are due is invoices/core.js
@@ -10,6 +10,8 @@
 // whose recurring draft is ready give one line each. Opens the
 // document (generic deep link { invoice }) or Invoices itself.
 // 1.2.0 (BR-TODAY-15): a tip on a document past its due day.
+// 1.4.0 (Πίνακας W6): «Paid» on each row opens the payment dialog,
+// filled with what is still owed; nothing is saved before Save.
 // 1.3.0 (app merge 7): the quotes are Billing's Quotes tab, so the
 // rows the Quote app gave (quote/today.js: sent or accepted quotes
 // whose due day passed or comes within the summary's days, from
@@ -70,7 +72,8 @@
           id: r.id, due: r.due, kind: "task",
           title: (r.num || r.id) + (r.who ? " · " + r.who : ""),
           text: w.owes.replace("{a}", money(r.bal, r.cur, ctx.lang)),
-          target: { invoice: r.id }
+          target: { invoice: r.id },
+          acts: [{ k: "paid", target: { invoice: r.id, pay: 1 } }]   // W6: the payment dialog, filled
         }, r.due && r.due < ctx.today, w["tdy.tipOwed"]));
       });
       // received invoices (wave 7) still to pay whose due day passed or
@@ -82,7 +85,8 @@
         if (bal <= 0) return;
         out.push(tipped({ id: "bill-" + b.id, due: b.due, kind: "task",
                    title: (b.num || "—") + " · " + b.sup.name, text: w.billPay.replace("{a}", money(bal, b.cur, ctx.lang)),
-                   target: { bill: b.id } }, b.due < ctx.today, w["tdy.tipBill"]));
+                   target: { bill: b.id },
+                   acts: [{ k: "paid", target: { bill: b.id, pay: 1 } }] }, b.due < ctx.today, w["tdy.tipBill"]));
       });
       var seen = {};
       C.recurringDue(data, ctx.today).forEach(function (x) {
@@ -92,6 +96,29 @@
                    title: w.rec.replace("{n}", x.tpl.name), target: { recurring: 1 } });
       });
       return out.concat(quotes);
+    },
+    // Πίνακας W9 (BR-TODAY-30): what is owed to you and what you owe in
+    // the next days, in the Budget's main currency (ctx.cur); past their
+    // day = late, summed but not counted on a day. Read-only.
+    cash: function (ctx, days) {
+      var C = root.OrosInvoicesCore;
+      if (!C) return null;
+      var data = C.parse(ctx.readRaw(C.STORAGE_KEY));
+      if (!data) return null;
+      var cur = ctx.cur || "EUR", last = ctx.addDays(ctx.today, days), moves = [], late = { in: 0, out: 0 };
+      C.dueRows(data, ctx.today, last).forEach(function (r) {
+        if (r.cur !== cur || !(r.bal > 0)) return;
+        if (r.due < ctx.today) late.in += r.bal;
+        else moves.push({ d: r.due, a: r.bal, t: (r.num || r.id) + (r.who && !ctx.strict ? " · " + r.who : ""), app: "invoices" });
+      });
+      if (typeof C.billBalance === "function") C.live(data.bills || []).forEach(function (b) {
+        if (!b.due || b.due > last || b.cur !== cur) return;
+        var bal = C.billBalance(data, b);
+        if (!(bal > 0)) return;
+        if (b.due < ctx.today) late.out += bal;
+        else moves.push({ d: b.due, a: -bal, t: (b.num || "—") + (ctx.strict ? "" : " · " + b.sup.name), app: "invoices" });
+      });
+      return { moves: moves, late: late };
     }
   };
 

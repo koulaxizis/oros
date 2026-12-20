@@ -102,7 +102,8 @@ test("Calendar: time span, note, Directions to the place, tips; a name day offer
   let rows = await rowsOf(P.calendar, ctx(store, today, "en", morning));
   const ev = (id) => rows.find((r) => r.id.startsWith("ev:" + id + ":"));
   assert.deepEqual(ev("e1").more, ["18:00–19:00", "Bring the card"]);
-  assert.deepEqual(ev("e1").acts, [{ k: "route", app: "maps", target: { routeTo: { query: "Center", name: "Dentist" } }, via: "at" }]);
+  assert.deepEqual(ev("e1").acts, [{ k: "route", app: "maps", target: { routeTo: { query: "Center", name: "Dentist" } }, via: "at" },
+    { k: "postpone", app: "calendar", target: { postpone: { ev: "e1", date: "2026-11-08" } }, via: "at" }], "W6: an own event that does not repeat: A day later");
   assert.match(ev("e1").tip, /18:00 at Center/);
   assert.match(ev("e2").tip, /early \(07:30\)/);
   assert.equal(ev("e3").more.length, 1);

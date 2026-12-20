@@ -304,7 +304,6 @@
       coverBytes(s).then(function (cover) {
         var e = { p: p, ep: ep, mk: mk };
         var tags = P.id3Tags(s, e, { dur: dur, intro: t("pod.intro"), untitled: t("pod.untitledEp"), cover: cover, lang3: LANG3[s.lang.slice(0, 2)] || "", tool: "orOS Studio" });
-        if (E.id3v24 && typeof H.aiId3 === "function") tags = H.aiId3(tags, r);   // AI-MARK-A
         var opts = E.id3v24 ? { title: tags.title, tags: tags } : { title: tags.title };
         enc = new E.Mp3Encoder(null, rate, ep.kbps, Object.assign(opts, { channels: ep.ch === 1 ? 1 : 2, samples: total }));
         var drain = function () {

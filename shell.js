@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.41.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.53.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -6918,6 +6918,8 @@
     opts = opts || {};
     cmdModule().then(function () {
       closeMenu();
+      var caret = typeof text === "function";
+      if (caret) text = cmdClean(text);
       window.orosCmdBar.open({
         lang: function () { return langBase(); },
         parse: cmdParse,
@@ -6933,6 +6935,7 @@
         data: cmdData,
         today: opts.today && hasApp("today") ? cmdTodayRows : null,
         full: !!opts.full,
+        caret: caret,
         closed: opts.closed || null
       }, text);
     }, function () {
@@ -6940,7 +6943,16 @@
     });
   }
   // The Android widget's command button (phone.js, ?phone-quick=cmd).
-  window.__orosOpenCmdBar = function () { openCmdBar(); };
+  // Πίνακας W7: the Dashboard's field hands over what was typed.
+  // text may be a function read when the bar opens (the bar loads on
+  // first use), so what is typed meanwhile is not lost.
+  function cmdClean(text) {
+    if (typeof text === "function") { try { text = text(); } catch (e) { text = ""; } }
+    return typeof text === "string" ? text.replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trimStart().slice(0, 300) : undefined;
+  }
+  window.__orosOpenCmdBar = function (text) {
+    openCmdBar(typeof text === "function" ? text : cmdClean(text));
+  };
 
   // Quick window (QW, 4.x): "#quick[=text]" opens the bar at once (the
   // manifest shortcut, the phone's shortcut, tile and widget);
@@ -11734,7 +11746,10 @@
       items: [
         { name: "Since Us", url: "https://f-droid.org/packages/app.sinceus",
           by: "DerDieDasLian", lic: { k: "cr.lic.ideas" },
-          k: "cr.since-us" }
+          k: "cr.since-us" },
+        { name: "music-skill", url: "https://github.com/owoevan-dev/music-skill",
+          by: "owoevan-dev", lic: { k: "cr.lic.ideas" },
+          k: "cr.music-skill" }
       ]
     }
   ];
@@ -13948,9 +13963,10 @@
   var CALREM_DATA_KEY  = "oros-calendar-data";
   var CALREM_FIRED_KEY = "oros-cal-reminders-fired";
   var CALREM_FIRED_MAX = 500;
-  // Longest preset = 7200 min (5 days); +3-day tail so a reminder
-  // that came due while the tab slept still catches up on open.
-  var CALREM_STOP_MS   = (7200 + 3 * 1440) * 60000;
+  // Longest preset = 43200 min (30 days, GL-CAL-YEARLY; 7200 before);
+  // +3-day tail so a reminder that came due while the tab slept still
+  // catches up on open.
+  var CALREM_STOP_MS   = (43200 + 3 * 1440) * 60000;
 
   function calRemFiredRead() {
     try {
@@ -14011,15 +14027,26 @@
     var due = null;          // earliest due wins — no flood
     var firedArr = null;     // lazy: read the log once, only if needed
 
+    function isFired(k) {
+      if (firedArr === null) firedArr = calRemFiredRead();
+      return firedArr.indexOf(k) !== -1;
+    }
+    var OCC = window.OrosCalOccur;
     function check(ev, remindMin, ts, occYmd) {
       if (ts < now) return;                      // already started — skip
+      // Several reminders (GL-CAL-YEARLY, occur.js 2.1.0): the latest
+      // one already due counts; the older due ones are claimed with it.
+      if (OCC && typeof OCC.dueReminder === "function") {
+        var r = OCC.dueReminder(ev, occYmd, ts, now, isFired);
+        if (r && (!due || r.remTs < due.remTs)) {
+          due = { ev: ev, remTs: r.remTs, startTs: ts, remKey: r.key, claim: r.claim };
+        }
+        return;
+      }
       var remTs = ts - remindMin * 60000;
       if (remTs > now) return;                   // not due yet
       var remKey = "rem:" + ev.id + ":" + occYmd;
-      if (firedArr === null) firedArr = calRemFiredRead();
-      for (var f = 0; f < firedArr.length; f++) {
-        if (firedArr[f] === remKey) return;
-      }
+      if (isFired(remKey)) return;
       if (!due || remTs < due.remTs) {
         due = { ev: ev, remTs: remTs, startTs: ts, remKey: remKey };
       }
@@ -14047,7 +14074,7 @@
     }
 
     if (due) {
-      calRemFiredAdd(due.remKey);   // mutate BEFORE notify — no double-fire
+      (due.claim || [due.remKey]).forEach(function (k) { if (k === due.remKey || !isFired(k)) calRemFiredAdd(k); });   // mutate BEFORE notify — no double-fire
       // Wave 1B: the reminder flows through the unified notification
       // system — inbox history + badge + styled toast + per-app
       // toggle + quiet hours. calRemNotify (bespoke overlay + web
@@ -15304,6 +15331,7 @@
       case "screentime":      if (window.orosScreenTime) { window.orosScreenTime.setOn(!!value); settingsNotify(); } return;   // ST-1
       case "screentimeClear": if (window.orosScreenTime) { window.orosScreenTime.clear(); settingsNotify(); } return;
       case "screentimeBed":     if (window.orosScreenTime && window.orosScreenTime.setBed) { window.orosScreenTime.setBed(value); settingsNotify(); } return;   // S3: { on, from, to, days, sleep } (any of them)
+      case "screentimeBreaks":  if (window.orosScreenTime && window.orosScreenTime.setBreaks) { window.orosScreenTime.setBreaks(value, function () { settingsNotify(); }); } return;   // BRK-1: { eyes, stand, every }
       case "screentimeBedSkip": if (window.orosScreenTime && window.orosScreenTime.bedSkip) { window.orosScreenTime.bedSkip(!!value); settingsNotify(); } return;   // S3: Not tonight
       case "screentimeLimit":   // S2: { id, min } (0 = no limit)
         if (window.orosScreenTime && window.orosScreenTime.setLimit && value && typeof value === "object") {
@@ -17175,13 +17203,33 @@
     var ids = shopBgAccts().map(function (a) { return a.id; });
     var now = Date.now(), mine = bankBgJson("oros-shop-bg") || {};
     if (!shopBgDue(bankBgJson("oros-shop-data"), ids, mine, now)) return;
-    try { localStorage.setItem("oros-shop-bg", JSON.stringify({ at: now, err: typeof mine.err === "string" ? mine.err : "" })); } catch (e) { return; }
+    shopBgStart(app, now, mine, "shopbg=1");
+  }
+  function shopBgStart(app, now, mine, query) {
+    try { localStorage.setItem("oros-shop-bg", JSON.stringify({ at: now, err: typeof mine.err === "string" ? mine.err : "" })); } catch (e) { return false; }
     var f = bgFrame("shopbg");
     shopBg = { el: f };
     shopBg.timer = setTimeout(function () { shopBgEnd(null); }, SHOPBG_LIMIT);
     document.body.appendChild(f);
-    frameGo(f, bgUrl(app, "shopbg=1"));
+    frameGo(f, bgUrl(app, query));
+    return true;
   }
+  // Πίνακας W3 (PIN-REF): the Dashboard asks for a read when it opens
+  // (a shop's last read 5+ minutes old) and on its Refresh (fresh: 1+
+  // minute old, the shop skips its kept answer); at most one hidden
+  // run a minute per device, never while Shop is open (it reads itself).
+  window.orosShopBgNow = function (o) {
+    var fresh = !!(o && o.fresh === true), age = fresh ? 60000 : 5 * 60000;
+    if (shopBg || SOLO || navigator.onLine === false || appLive("shop")) return false;
+    var app = davBgApp("shop");
+    if (!app) return false;
+    var ids = shopBgAccts().map(function (a) { return a.id; });
+    var now = Date.now(), mine = bankBgJson("oros-shop-bg") || {};
+    if (typeof mine.at === "number" && mine.at <= now && now - mine.at < 60000) return false;
+    var d = bankBgJson("oros-shop-data"), shops = d && d.shops && typeof d.shops === "object" ? d.shops : {};
+    if (!ids.some(function (id) { var e = shops[id]; return !e || typeof e.m !== "number" || now - e.m >= age; })) return false;
+    return shopBgStart(app, now, mine, "shopbg=1&age=" + (age / 1000) + (fresh ? "&fresh=1" : ""));
+  };
   function shopBgEnd(r) {
     if (!shopBg) return;
     var b = shopBg;
@@ -20647,7 +20695,13 @@
       grey: function (on, fadeMs) {
         if (window.orosA11y && window.orosA11y.overlayFilter) window.orosA11y.overlayFilter("bedtime", on ? "grey" : null, { fadeMs: fadeMs });
       },
-      focus: function () { return window.orosFocus || null; }
+      focus: function () { return window.orosFocus || null; },
+      // BRK-1: breaks wait while a game is in front (or Game mode holds the screen)
+      game: function () {
+        var a = state.running;
+        if (a && a.category === "Games") return true;
+        try { return !!(window.__orosGameQuiet && window.__orosGameQuiet()); } catch (e) { return false; }
+      }
     });
   });
   // Desktop widgets (widgets.js, a shell component like launcher.js):

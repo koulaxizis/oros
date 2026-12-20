@@ -8,8 +8,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Studio · orOS</title>
 
-  <link rel="stylesheet" href="../fonts.css?v=10.41.00">
-  <link rel="stylesheet" href="studio.css?v=10.41.00">
+  <link rel="stylesheet" href="../fonts.css?v=10.52.00">
+  <link rel="stylesheet" href="studio.css?v=10.52.00">
 
 </head>
 <body>
@@ -666,8 +666,13 @@
       <select id="key-s" data-i18n-aria="tu.keyScale"></select>
     </div>
     <p class="hint small" data-i18n="tu.keyHint"></p>
+    <!-- STUDIO-TH TH-2: a dromos on the key's note -->
+    <label class="field" for="key-d" data-i18n="tu.dromos">Dromos</label>
+    <select id="key-d"></select>
+    <p class="hint small" data-i18n="tu.dromosHint"></p>
     <div class="dlg-actions spread">
       <button type="button" id="key-detect" class="chip" data-i18n="tu.detect">Find the key</button>
+      <button type="button" id="key-dfind" class="chip" data-i18n="tu.findDromos">Find the dromos</button>
       <button type="button" id="key-tuner" class="chip" aria-haspopup="dialog" data-i18n="tu.tuner">Tuner</button>
     </div>
     <p id="key-status" class="hint small" aria-live="polite"></p>
@@ -704,15 +709,50 @@
       <button type="button" id="tune-reset" class="chip" data-i18n="tu.reset">Reset</button>
       <label class="tune-sl"><span data-i18n="tu.drift">Drift</span> <input type="range" id="tune-drift" min="0" max="100" step="1"></label>
       <label class="tune-sl"><span data-i18n="tu.vib">Vibrato</span> <input type="range" id="tune-vib" min="0" max="200" step="1"></label>
+      <label class="tune-sl"><input type="checkbox" id="tune-hear" checked> <span data-i18n="tu.hear">Hear while dragging</span></label>
+      <button type="button" id="tune-zout" class="chip" data-i18n-aria="tu.zout">−</button>
+      <button type="button" id="tune-zin" class="chip" data-i18n-aria="tu.zin">+</button>
       <span id="tune-key" class="hint small"></span>
     </div>
     <p id="tune-status" class="hint small" aria-live="polite" hidden></p>
-    <div id="tune-scroll"><canvas id="tune-cv" tabindex="0" data-i18n-aria="tu.grid"></canvas></div>
+    <div id="tune-scroll"><canvas id="tune-cv" tabindex="0" data-i18n-aria="tu.grid"></canvas><div id="tune-ph" aria-hidden="true" hidden></div></div>
     <p id="tune-sel" class="hint small" aria-live="polite"></p>
     <p class="hint small" data-i18n="tu.how"></p>
     <div class="dlg-actions">
       <button type="button" id="tune-cancel" class="chip" data-i18n="btn.cancel">Cancel</button>
       <button type="button" id="tune-apply" class="chip primary" data-i18n="tu.apply">Apply</button>
+    </div>
+  </dialog>
+
+  <!-- STUDIO-TH TH-2: the score check of a track (theory.js) -->
+  <!-- STUDIO-TH TH-4: the clip's lyrics -->
+  <dialog id="ly-dlg" class="float" aria-labelledby="ly-title">
+    <div class="dlg-head">
+      <h2 id="ly-title" data-i18n="ly.btn">Lyrics</h2>
+      <span class="spacer"></span>
+      <button type="button" id="ly-close" class="icon-btn"></button>
+    </div>
+    <p class="hint small" data-i18n="ly.hint"></p>
+    <label class="kb-field ly-field"><span data-i18n="ly.label">Lyrics</span><textarea id="ly-text" rows="8" maxlength="6000" spellcheck="true" autocomplete="off"></textarea></label>
+    <p id="ly-sum" class="small" role="status" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button type="button" id="ly-check" class="chip" data-i18n="ly.check">Check prosody</button>
+      <button type="button" id="ly-save" class="chip primary" data-i18n="ly.save">Save</button>
+    </div>
+  </dialog>
+
+  <dialog id="th-dlg" class="float" aria-labelledby="th-title">
+    <div class="dlg-head">
+      <h2 id="th-title" data-i18n="th.btn">Score check</h2>
+      <span class="spacer"></span>
+      <button type="button" id="th-close" class="icon-btn"></button>
+    </div>
+    <p class="hint small" data-i18n="th.hint"></p>
+    <p id="th-sum" class="small" role="status" aria-live="polite"></p>
+    <ul id="th-list" class="th-list"></ul>
+    <p id="th-guess" class="hint small"></p>
+    <div class="dlg-actions">
+      <button type="button" id="th-again" class="chip" data-i18n="th.again">Check again</button>
     </div>
   </dialog>
 
@@ -742,69 +782,6 @@
     <div class="dlg-actions">
       <button type="button" id="cp-again" class="chip" data-i18n="cp.again" disabled>Another version</button>
       <button type="button" id="cp-go" class="chip primary" data-i18n="cp.go">Compose</button>
-    </div>
-  </dialog>
-
-  <!-- STUDIO-DAW D12 paths 2-3, wave ACE-1: sound made with AI as an ACE-Step job folder (ace.js) -->
-  <dialog id="ace-dlg" aria-labelledby="ace-title">
-    <div class="dlg-head">
-      <h2 id="ace-title" data-i18n="ace.title">Sound with AI</h2>
-      <span class="spacer"></span>
-      <button type="button" id="ace-close" class="icon-btn"></button>
-    </div>
-    <p class="hint small" data-i18n="ace.hint"></p>
-    <p id="ace-again" class="hint small" role="status" hidden></p>
-    <div class="cp-grid">
-      <label class="field" for="ace-task" data-i18n="ace.task">What</label>
-      <select id="ace-task"></select>
-      <label class="field" for="ace-track" id="ace-track-l" data-i18n="ace.track">Instrument</label>
-      <select id="ace-track"></select>
-      <label class="field" for="ace-from" data-i18n="cp.from">From bar</label>
-      <input type="number" id="ace-from" min="1" max="2000" step="1" value="1" inputmode="numeric">
-      <label class="field" for="ace-to" data-i18n="cp.to">to bar</label>
-      <input type="number" id="ace-to" min="1" max="2000" step="1" value="8" inputmode="numeric">
-      <label class="field" for="ace-seed" data-i18n="ace.seed">Seed</label>
-      <input type="number" id="ace-seed" min="0" max="2147483647" step="1" value="1" inputmode="numeric">
-    </div>
-    <fieldset id="ace-src-sec" class="ace-src">
-      <legend data-i18n="ace.src">The audio it listens to</legend>
-      <div id="ace-srcs" class="chips"></div>
-    </fieldset>
-    <label class="field" for="ace-cap" data-i18n="ace.cap">Description (in English)</label>
-    <textarea id="ace-cap" rows="2" maxlength="400"></textarea>
-    <div id="ace-lyr-sec" hidden>
-      <label class="field" for="ace-lyr" data-i18n="ace.lyr">Lyrics (empty: instrumental)</label>
-      <textarea id="ace-lyr" rows="4" maxlength="4000"></textarea>
-      <label class="field" for="ace-lang" data-i18n="ace.lang">Language of the lyrics</label>
-      <select id="ace-lang"></select>
-    </div>
-    <label class="cb-line" id="ace-lm-row"><input type="checkbox" id="ace-lm" checked> <span data-i18n="ace.lm">Planner (LM): needed for sung lyrics, adds about a minute</span></label>
-    <p id="ace-est" class="hint small"></p>
-    <p id="ace-said" class="hint small" role="status" aria-live="polite"></p>
-    <div class="dlg-actions">
-      <button type="button" id="ace-run" class="chip primary" data-i18n="ace.run" hidden>Make it now</button>
-      <button type="button" id="ace-cancel" class="chip" data-i18n="ace.cancel" hidden>Stop</button>
-      <button type="button" id="ace-save" class="chip primary" data-i18n="ace.save">Save the job</button>
-    </div>
-    <p id="ace-br" class="hint small"></p>
-    <div id="ace-inst" hidden>
-      <p id="ace-inst-say" class="hint small"></p>
-      <ul id="ace-inst-warn" class="hint small"></ul>
-      <p id="ace-inst-prog" class="hint small" role="status" aria-live="polite"></p>
-      <div class="dlg-actions">
-        <button type="button" id="ace-inst-go" class="chip primary" data-i18n="ace.in.go" hidden>Install ACE-Step</button>
-        <button type="button" id="ace-inst-stop" class="chip" data-i18n="ace.in.stop" hidden>Cancel</button>
-        <button type="button" id="ace-inst-rm" class="chip" data-i18n="ace.in.rm" hidden>Uninstall ACE-Step</button>
-      </div>
-    </div>
-    <h3 data-i18n="ace.inTitle">Results</h3>
-    <p class="hint small" data-i18n="ace.inHint"></p>
-    <div class="cp-grid">
-      <label class="field" for="ace-jobs" data-i18n="ace.jobs">Job</label>
-      <select id="ace-jobs"></select>
-    </div>
-    <div class="dlg-actions">
-      <button type="button" id="ace-import" class="chip" data-i18n="ace.import">Place the results</button>
     </div>
   </dialog>
 
@@ -864,9 +841,6 @@
     <h3 data-i18n="cp.title">Compose a part</h3>
     <p class="hint small" data-i18n="cp.hint"></p>
     <div class="chips"><button type="button" id="add-compose" class="chip" data-i18n="cp.btn">Compose a part…</button></div>
-    <h3 data-i18n="ace.title">Sound with AI</h3>
-    <p class="hint small" data-i18n="ace.addHint"></p>
-    <div class="chips"><button type="button" id="add-ace" class="chip" data-i18n="ace.btn">Sound with AI…</button></div>
     <div id="add-tpl-sec" hidden>
       <h3 data-i18n="tp.fromTrack">From a template</h3>
       <div id="add-tpls" class="chips"></div>
@@ -909,9 +883,12 @@
     <div id="pr-tools2" class="pr-tools pr-tools2" role="toolbar" data-i18n-aria="pr.more">
       <label class="kb-field"><span data-i18n="pr.qs">Strength %</span><input type="number" id="pr-qs" min="0" max="100" step="5" inputmode="numeric"></label>
       <label class="kb-field"><span data-i18n="pr.sw">Swing %</span><input type="number" id="pr-sw" min="0" max="100" step="5" inputmode="numeric"></label>
+      <label class="kb-field"><span data-i18n="pr.feel">Feel</span><select id="pr-feel"></select></label>
       <button type="button" id="pr-hum" class="chip" data-i18n="pr.hum">Humanize</button>
       <button type="button" id="pr-leg" class="chip" data-i18n="pr.leg">Legato</button>
       <button type="button" id="pr-glue" class="chip" data-i18n="pr.glue">Glue</button>
+      <button type="button" id="pr-check" class="chip" aria-haspopup="dialog" data-i18n="th.btn">Score check…</button>
+      <button type="button" id="pr-lyrics" class="chip" aria-haspopup="dialog" data-i18n="ly.btn">Lyrics…</button>
       <span class="pr-tr" role="group" data-i18n-aria="pr.tr">
         <button type="button" id="pr-tdn12" class="chip small" data-i18n="pr.tdn12" data-i18n-aria="pr.tdn12L">−8ve</button>
         <button type="button" id="pr-tdn" class="chip small" data-i18n="pr.tdn" data-i18n-aria="pr.tdnL">−1</button>
@@ -1616,34 +1593,34 @@
   </dialog>
 
   <!-- effects runtime (NULL JSFX) and the Effects dialog; before core.js -->
-  <script src="../i18n.js?v=10.41.00" data-app="studio"></script>
-  <script src="nullfx/runtime/eel-rt.js?v=10.41.00"></script>
-  <script src="nullfx/runtime/null-fx.js?v=10.41.00"></script>
-  <script src="nullfx/runtime/null-gfx.js?v=10.41.00"></script>
-  <script src="nullfx/runtime/null-node.js?v=10.41.00"></script>
-  <script src="../qr/qr-encode.js?v=10.41.00"></script>
-  <script src="remote.js?v=10.41.00"></script>
-  <script src="fx.js?v=10.41.00"></script>
-  <script src="encode.js?v=10.41.00"></script>
-  <script src="meter.js?v=10.41.00"></script>
-  <script src="podcast.js?v=10.41.00"></script>
-  <script src="ghpages.js?v=10.41.00"></script>
-  <script src="podcastui.js?v=10.41.00"></script>
-  <script src="midi.js?v=10.41.00"></script>
-  <script src="sfz.js?v=10.41.00"></script>
-  <script src="sounds.js?v=10.41.00"></script>
-  <script src="notes.js?v=10.41.00"></script>
-  <script src="loops.js?v=10.41.00"></script>
-  <script src="roll.js?v=10.41.00"></script>
+  <script src="../i18n.js?v=10.52.00" data-app="studio"></script>
+  <script src="nullfx/runtime/eel-rt.js?v=10.52.00"></script>
+  <script src="nullfx/runtime/null-fx.js?v=10.52.00"></script>
+  <script src="nullfx/runtime/null-gfx.js?v=10.52.00"></script>
+  <script src="nullfx/runtime/null-node.js?v=10.52.00"></script>
+  <script src="../qr/qr-encode.js?v=10.52.00"></script>
+  <script src="remote.js?v=10.52.00"></script>
+  <script src="fx.js?v=10.52.00"></script>
+  <script src="encode.js?v=10.52.00"></script>
+  <script src="meter.js?v=10.52.00"></script>
+  <script src="podcast.js?v=10.52.00"></script>
+  <script src="ghpages.js?v=10.52.00"></script>
+  <script src="podcastui.js?v=10.52.00"></script>
+  <script src="midi.js?v=10.52.00"></script>
+  <script src="sfz.js?v=10.52.00"></script>
+  <script src="sounds.js?v=10.52.00"></script>
+  <script src="notes.js?v=10.52.00"></script>
+  <script src="loops.js?v=10.52.00"></script>
+  <script src="roll.js?v=10.52.00"></script>
 
   <div id="live" class="sr-only" aria-live="polite"></div>
   <div id="toast" role="status"></div>
 
-  <script src="core.js?v=10.41.00"></script>
-  <script src="../bundle.js?v=10.41.00"></script>
-  <script src="package.js?v=10.41.00"></script>
-  <script src="studio.js?v=10.41.00"></script>
+  <script src="core.js?v=10.52.00"></script>
+  <script src="../bundle.js?v=10.52.00"></script>
+  <script src="package.js?v=10.52.00"></script>
+  <script src="studio.js?v=10.52.00"></script>
 
-  <script src="../pickers.js?v=10.41.00" defer></script>
+  <script src="../pickers.js?v=10.52.00" defer></script>
 </body>
 </html>

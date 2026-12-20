@@ -4,9 +4,16 @@ name: Downloads page versions
 # orOS Drive publish a release, download/index.html follows by itself:
 # tools/download-versions.js swaps the links, version labels and sizes
 # for the latest release's (only files that release carries) and this
-# job commits the page to main. Runs every 3 hours and by hand.
+# job commits the page to main. Runs on every push to main, every 3
+# hours and by hand. GitHub drops many scheduled runs (about 1.5 a day
+# came instead of 8, CI health ci-health#14) and a companion release
+# cannot start a workflow here without a token of its own, so the
+# pushes to main (several a day) carry most updates; a run that finds
+# nothing new changes nothing.
 
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: "17 */3 * * *"
   workflow_dispatch:
