@@ -3501,10 +3501,12 @@
   // inflating, never trusted from the archive's header).
   var MAIL_ARCH = /\.(zip|zipx|rar|7z|tar|gz|tgz|bz2|tbz|xz|txz|zst|cab|arj|lz|lzh|lzma|ace)$/i;
   var MAIL_ZIP_NEVER = /\.(exe|msi|msix|msixbundle|msp|mst|appx|appxbundle|bat|cmd|com|scr|pif|cpl|dll|sys|drv|ocx|ps1|psm1|psd1|vbs|vbe|js|jse|mjs|cjs|wsf|wsh|ws|hta|jar|class|apk|aab|xapk|sh|bash|zsh|csh|ksh|command|run|bin|elf|so|dylib|app|dmg|pkg|deb|rpm|appimage|snap|flatpak|iso|img|vhd|vhdx|vmdk|lnk|url|webloc|desktop|reg|inf|scf|msc|chm|hlp|gadget|application|appref-ms|settingcontent-ms|library-ms|diagcab|py|pyw|pyc|rb|pl|php|lua|swf|docm|dotm|xlsm|xltm|xlam|pptm|potm|ppam|sldm)$/i;
+  var MAIL_ZIP_DIR_NEVER = /^(\/?internal\/)?(mail|passwords|assistant)(\/|$)/i;   // = relay IMG_NEVER_RE, checked again after the join
   var MAIL_ZIP_N = 200, MAIL_ZIP_TOTAL = 100 * 1024 * 1024;
   function mailAttArch(name) { return MAIL_ARCH.test(String(name || "").trim()); }
   // An entry's path made safe inside the target folder; "" = it would leave it
   function mailZipPath(name) {
+    if (/[\u0000-\u001f\u007f]/.test(String(name || "")) || /^[\/\\]/.test(String(name || ""))) return "";   // Mail thread review: NUL/control characters, absolute paths
     var segs = String(name || "").replace(/\\/g, "/").split("/"), out = [];
     for (var i = 0; i < segs.length; i++) {
       var s = segs[i].trim();
@@ -6003,6 +6005,7 @@
         return say("The archive's file list only; nothing in it was opened. extract: true saves these files into Claude's folders (save_to), skip leaves more out by name (* matches within a folder name, ** across folders).");
       }
       var dir = a.to ? a.folder : a.folder + "/" + mailAttFile(String(head.attachment || "archive").replace(/\.zip$/i, ""), g.x.m.date);
+      if (MAIL_ZIP_DIR_NEVER.test(dir)) return { ok: false, c: "save_to must be a folder of Claude's folders on the orOS disk. Nothing was saved." };
       var saved = [], ids = [], total = 0;
       return plan.take.reduce(function (pr, e) {
         return pr.then(function () {

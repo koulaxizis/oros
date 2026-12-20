@@ -9451,6 +9451,7 @@
         return say("The archive's file list only; nothing in it was opened. extract: true saves these files (a card each), skip leaves more out by name.");
       }
       var dir = a.to ? a.folder : a.folder + "/" + G.mailAttFile(name.replace(/\.zip$/i, ""), (head.message || {}).date);
+      if (/^(\/?internal\/)?(mail|passwords|assistant)(\/|$)/i.test(dir)) return { content: "Error: save_to must be a folder you may write on the orOS disk. Nothing was saved.", err: 1 };
       var saved = [], total = 0;
       return plan.take.reduce(function (pr, e) {
         return pr.then(function () {

@@ -282,9 +282,9 @@ test("MAIL-ZIP: arguments, archives, safe paths inside the folder, what stays ou
   ["a.pdf", "zip", "x.exe", "a.zip.exe"].forEach((n) => assert.equal(G.mailAttArch(n), false, n));
   // paths: never out of the folder
   assert.equal(G.mailZipPath("WSDL/AllOver.wsdl"), "WSDL/AllOver.wsdl");
-  assert.equal(G.mailZipPath("/abs/./y.xsd"), "abs/y.xsd");
+  assert.equal(G.mailZipPath("abs/./y.xsd"), "abs/y.xsd");
   assert.equal(G.mailZipPath("a\\b\\c.txt"), "a/b/c.txt");
-  ["../x.txt", "a/../../x", "a\\..\\x", "C:/Windows/x.dll", "c:", "", "/", "...", new Array(14).fill("d").join("/") + "/f"].forEach((n) => assert.equal(G.mailZipPath(n), "", n));
+  ["../x.txt", "/abs/y.xsd", "\\abs\\y.xsd", "a\u0000b.txt", "a/b\nc.txt", "a/../../x", "a\\..\\x", "C:/Windows/x.dll", "c:", "", "/", "...", new Array(14).fill("d").join("/") + "/f"].forEach((n) => assert.equal(G.mailZipPath(n), "", n));
   assert.equal(G.mailZipPath(".htaccess"), "htaccess", "no hidden names");
   assert.equal(G.mailZipPath("x.exe. "), "x.exe", "Windows' trailing dots and spaces go");
   assert.equal(G.mailZipPath('q?:*"<>|.pdf'), "q_.pdf");
@@ -308,6 +308,7 @@ test("MAIL-ZIP: arguments, archives, safe paths inside the folder, what stays ou
   assert.match(g, /Z\.blob\(e\.name, Math\.min\(MAIL_ATT_MAX, MAIL_ZIP_TOTAL - total\)\)/);
   assert.match(g, /AF\.run\("files_write", \{ path: path, blob: b, mode: "create" \}\)/);
   assert.match(g, /if \(g\.arch && \(a\.extract \|\| !a\.save\)\) \{\s*if \(!\/\\\.zip\$\/i\.test/, "only a ZIP is opened");
+  assert.match(g, /if \(MAIL_ZIP_DIR_NEVER\.test\(dir\)\) return \{ ok: false/, "Mail thread review: checked again after the join");
   Object.keys(G.MAIL_ZIP_WHY).forEach((k) => assert.ok(G.MAIL_ZIP_WHY[k].length > 5, k));
   const as = src("assistant/assistant.js");
   assert.match(as, /unzip: gateUnzip,/);
