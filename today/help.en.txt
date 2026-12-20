@@ -184,6 +184,8 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - In `Attention`, what has been late for two weeks or more moves to `Forgotten`, folded under one button: finish it, move it or let it go.
 
 ## Everywhere in orOS
+- To see it at every start, turn on `Open the Dashboard when orOS starts` in [Settings › Appearance](app:settings) (only on that device; it waits while something else opens).
+- On a new device the Dashboard is the first icon of the Dock (and of the phone's home screen); remove it or move it like any other icon.
 - The Dashboard is the first item of the desktop's right-click menu (a long press on touch).
 - On Android, the `orOS Dashboard` widget shows the `NOW` count on the home screen. Android phones have no lock-screen widgets, so nothing of yours shows there.
 - [Assistant](app:assistant) and Claude through orOS Gate can read the whole Dashboard as it is now (`Now`, late, today, the next days and the 30-day cash), only from the apps you let them read, and only while orOS is open. The Assistant shows you what it would read first, unless every app in it is set to `Always`. With `Hide amounts` on, the cash goes without amounts.

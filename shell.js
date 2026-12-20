@@ -15202,7 +15202,7 @@
       wxdesk: (!SOLO && window.orosWxDesk) ? window.orosWxDesk.snapshot() : null,   // WX-DESK-1
       wpaccent: wpAccSnapshot(),                                                     // WPACC-1, this device
       me: { name: meName(), max: ME_MAX },
-      greet: SOLO ? null : { on: greetOn() },
+      greet: SOLO ? null : { on: greetOn(), dash: dashStartOn() },   // DASH-START: this device
       tips: SOLO ? null : { on: !!tipsRead().on },
       zoom: SOLO ? null : { on: zoomOn(), feel: feelNow(), feels: ["calm", "lively", "bouncy"] },   // ZOOM-1 + FEEL-1 (this device)
       osk: settingsOsk(),
@@ -15328,6 +15328,7 @@
       case "uiFont":       uifSetUser(value); return;
       case "me:name":      meSetName(value); return;
       case "greet":        greetSetUser(!!value); return;
+      case "dashstart":    dashStartSet(!!value); return;   // DASH-START
       case "tips":         tipsSetUser(!!value); return;
       case "zoom":         zoomSetUser(!!value); return;   // ZOOM-1
       case "feel":         feelSetUser(String(value || "")); return;   // FEEL-1
@@ -18906,7 +18907,40 @@
   }
   function greetStart() {
     if (SOLO) return;
-    lateWhen(function () { setTimeout(greetMaybe, 700); });
+    lateWhen(function () { setTimeout(dashMaybe, 500); setTimeout(greetMaybe, 700); });
+  }
+  // DASH-START (Πίνακας W13, Chris 2026-12-20): "Open the Dashboard when
+  // orOS starts", off until turned on, this device only (oros-greet
+  // .dash). Same quiet rules as the greeting: never on a new person's
+  // first start or the tour, over an app, a link, a share or the
+  // profiles screen; it waits for the unlock. The Dashboard opening ends
+  // the greeting.
+  var dashTries = 0;
+  function dashStartOn() { return !!greetRead().dash; }
+  function dashStartSet(on) {
+    var g = greetRead();
+    if (on) g.dash = 1; else delete g.dash;
+    greetWrite(g);
+    settingsNotify();
+  }
+  function dashMaybe() {
+    if (SOLO || !dashStartOn() || !hasApp("today")) return;
+    var tour = false, first = false;
+    try { tour = localStorage.getItem(TOUR_KEY) === "1"; first = localStorage.getItem(VERSION_KEY) === null; } catch (e) { return; }
+    if (tour || first || tourBox || profilesBusy) return;
+    if (state.running || late.open) return;
+    var L = window.orosLock;
+    if (L && L.isLocked && L.isLocked()) {
+      if (L.onChange) {
+        var off = L.onChange(function () { if (!L.isLocked()) { off(); setTimeout(dashMaybe, 300); } });
+      }
+      return;
+    }
+    if (document.getElementById("oro-splash") || document.hidden || document.readyState !== "complete") {
+      if (++dashTries < 20) setTimeout(dashMaybe, 500);
+      return;
+    }
+    openAppById("today");
   }
   function greetMaybe() {
     if (SOLO || greetBox) return;
