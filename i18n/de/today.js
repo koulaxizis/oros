@@ -410,5 +410,10 @@ orosPack("de", "today", {
  "tab.shop": "Shop & Verlag",
  "tab.life": "Zuhause & ich",
  "tab.empty": "Hier gerade nichts.",
- "tab.n": "{t}, {n} brauchen dich"
+ "tab.n": "{t}, {n} brauchen dich",
+ "sv.more": "Die ganze Übersicht zeigen",
+ "sv.on": "Einfache Ansicht",
+ "sv.onHint": "Eine kurze Übersicht: die Befehlsleiste, die fünf dringendsten Zeilen und heute. Anpassen und die Reiter gibt es in der ganzen Übersicht.",
+ "sv.off": "Ganze Übersicht. Die einfache Ansicht findest du in den Einstellungen (Zahnrad).",
+ "a.cutN": "{n} weitere: alle zeigen"
 });

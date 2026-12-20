@@ -364,7 +364,19 @@
     head.appendChild(hide);
     box.appendChild(head);
     if (!r.total) box.appendChild(ctx.el("div", "more", ctx.t("a.none")));
+    // Πίνακας W23 (BR-TODAY-38): the simple view lists at most ctx.max
+    // lines, the most urgent first, then one button for the rest.
+    var budget = ctx.max > 0 ? ctx.max : Infinity, cut = 0;
+    function cap(list) {
+      if (budget === Infinity) return list;
+      var keep = list.slice(0, Math.max(0, budget));
+      cut += list.length - keep.length;
+      budget -= keep.length;
+      return keep;
+    }
     function section(level, list, extra) {
+      list = cap(list);
+      if (budget !== Infinity) extra = null;
       if (!list.length && !extra) return;
       box.appendChild(ctx.el("div", "day-head attn-lv lv-" + level, ctx.t(LEVEL_HEAD[level])));
       var ul = ctx.el("ul", "rows");
@@ -392,8 +404,16 @@
     if (!ctx.focus) ["soon", "deadline", "fyi"].forEach(function (lv) {
       section(lv, r.rest.filter(function (s) { return s.level === lv; }));
     });
+    if (budget !== Infinity) {
+      cut += r.folded.length + r.forgotten.length;
+      if (cut && typeof ctx.showAll === "function") {
+        var mw = ctx.el("div", "attn-fold attn-cut");
+        mw.appendChild(button(ctx, "det-act", ctx.t("a.cutN", { n: cut }), function () { ctx.showAll(); }));
+        box.appendChild(mw);
+      }
+    }
     // «Ξεχασμένα» (W4b): folded under one button, after the rest.
-    if (r.forgotten.length && !ctx.focus) {
+    if (r.forgotten.length && !ctx.focus && budget === Infinity) {
       box.appendChild(ctx.el("div", "day-head attn-lv lv-forgot", ctx.t("a.forgot")));
       var fl = ctx.el("ul", "rows");
       r.forgotten.forEach(function (s) { fl.appendChild(itemEl(ctx, s, today)); });

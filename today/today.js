@@ -133,6 +133,7 @@
       "s.eveOff": "Off", "wk.line": "Next 7 days: {l}",
       // Πίνακας W1a: «Προσοχή» + feed files (today/attn.js)
       "w.attn": "Attention",
+      "sv.more": "Show the full Dashboard", "sv.on": "Simple view", "sv.onHint": "A short Dashboard: the command bar, the five most urgent lines and today. Customise and the tabs come with the full Dashboard.", "sv.off": "Full Dashboard. Simple view is in Settings (the gear button).", "a.cutN": "{n} more: show all",
       "tab.bar": "Show", "tab.all": "Everything", "tab.money": "Money", "tab.work": "Work", "tab.shop": "Shop & publishing", "tab.life": "Home & me", "tab.empty": "Nothing here right now.", "tab.n": "{t}, {n} need you",
       "d.attn": "What needs you, from every app and feed: now, soon, deadlines, good to know",
       "w.feeds": "Feed files",
@@ -310,6 +311,7 @@
       "s.eve": "Το αύριο από το βράδυ", "s.eveHint": "Από αυτή την ώρα το Σήμερα δείχνει πρώτα το αύριο, για να ετοιμαστείς από απόψε.",
       "s.eveOff": "Κλειστό", "wk.line": "Επόμενες 7 μέρες: {l}",
       "w.attn": "Προσοχή",
+      "sv.more": "Δείξε όλο τον Πίνακα", "sv.on": "Απλή προβολή", "sv.onHint": "Ένας σύντομος Πίνακας: η γραμμή εντολών, οι πέντε πιο επείγουσες γραμμές και το σήμερα. Η Προσαρμογή και οι καρτέλες έρχονται με τον πλήρη Πίνακα.", "sv.off": "Πλήρης Πίνακας. Η απλή προβολή είναι στις Ρυθμίσεις (το γρανάζι).", "a.cutN": "Άλλες {n}: δείξε όλες",
       "tab.bar": "Προβολή", "tab.all": "Όλα", "tab.money": "Χρήματα", "tab.work": "Δουλειά", "tab.shop": "Κατάστημα & Εκδόσεις", "tab.life": "Σπίτι & εγώ", "tab.empty": "Τίποτα εδώ αυτή τη στιγμή.", "tab.n": "{t}, {n} σε χρειάζονται",
       "d.attn": "Ό,τι σε χρειάζεται, από κάθε εφαρμογή και ροή: τώρα, σύντομα, προθεσμίες, για να ξέρεις",
       "w.feeds": "Αρχεία ροής",
@@ -583,6 +585,31 @@
     tab = L.normTab(id);
     try { if (tab === "all") localStorage.removeItem(TAB_KEY); else localStorage.setItem(TAB_KEY, tab); } catch (e) {}
   }
+  // Simple view (Πίνακας W23, BR-TODAY-38): on for a device that opens
+  // the Dashboard for the first time (none of its keys yet), off for
+  // everyone who already uses it; Settings switches it.
+  var SIMPLE_KEY = "oros-today-simple";
+  var SIMPLE_IDS = ["cmd", "attn", "overdue", "today", "soon"];
+  var simple = (function () {
+    try {
+      var v = localStorage.getItem(SIMPLE_KEY);
+      if (v === "1" || v === "0") return v === "1";
+      // Attention writes its (empty) state as the Dashboard loads, so
+      // only a state with something in it counts as use.
+      var used = ["oros-today-layout", "oros-today-sets", "oros-today-tab", "oros-today-tips"].some(function (k) { return localStorage.getItem(k) !== null; });
+      if (!used) try {
+        var a = JSON.parse(localStorage.getItem("oros-today-attn") || "null");
+        used = !!a && (a.hide || a.folder || ["s", "mute", "areas"].some(function (k) { return a[k] && Object.keys(a[k]).length; }) || (Array.isArray(a.urls) && a.urls.length));
+      } catch (e) {}
+      localStorage.setItem(SIMPLE_KEY, used ? "0" : "1");
+      return !used;
+    } catch (e) { return false; }
+  })();
+  function setSimple(on) {
+    simple = !!on;
+    try { localStorage.setItem(SIMPLE_KEY, simple ? "1" : "0"); } catch (e) {}
+  }
+  function isSimple() { return simple && !editing && sets.mode !== "focus"; }
   function lens() { return editing || sets.mode === "focus" ? "all" : tab; }
   function areaOf(app) {
     var S = window.OrosSignal, m = S && S.APP_AREA;
@@ -592,7 +619,7 @@
     setTimeout(function () { var n = document.querySelector('.tabs .tab[aria-selected="true"]'); if (n) n.focus(); }, 0);
   }
   function tabBar() {
-    if (editing || sets.mode === "focus") return null;
+    if (editing || sets.mode === "focus" || isSimple()) return null;
     var AT = window.OrosTodayAttn, counts = null;
     try { counts = AT && typeof AT.counts === "function" ? AT.counts(attnCtx()) : null; } catch (e) { counts = null; }
     var bar = el("div", "tabs");
@@ -803,6 +830,7 @@
         if (editing) { put(editCard(it, i)); return; }
         if (b.group && b.group.min) return;
         if (!L.inTab(it.id, lens())) return;
+        if (isSimple() && SIMPLE_IDS.indexOf(it.id) < 0) return;
         var node = widget(it, parts, res, !due && emptyAt === it.id && lens() === "all", soon);
         if (node && it.id !== "cmd" && it.id !== "ask") shown++;
         put(win(node, it));
@@ -812,6 +840,14 @@
     main.appendChild(cols);
     // flow() keeps only the widgets in #cols, so this line goes after it.
     if (layout.items.length && !editing && lens() !== "all" && !shown) main.appendChild(el("div", "empty tab-empty", t("tab.empty")));
+    if (isSimple()) {
+      var more = el("div", "simple-more");
+      var mb2 = el("button", "txt-btn", t("sv.more"));
+      mb2.type = "button";
+      mb2.addEventListener("click", function () { setSimple(false); render(); toast(t("sv.off")); });
+      more.appendChild(mb2);
+      main.appendChild(more);
+    }
     if (editing) main.appendChild(addPanel());
     paintClocks();
     flow();
@@ -933,7 +969,8 @@
   }
   function attnCtx() {
     return { t: t, el: el, shellOf: shellOf, iconFor: iconFor, host: host, toast: toast, locale: loc,
-             check: checkRow, res: last, focus: sets.mode === "focus", tab: lens(), inTab: L.areaInTab, render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
+             check: checkRow, res: last, focus: sets.mode === "focus", tab: lens(), inTab: L.areaInTab, max: isSimple() ? 5 : 0,
+             showAll: function () { setSimple(false); if (last) render(); }, render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
   }
 
   function topLines(rows, it) {
@@ -2543,6 +2580,7 @@
       row.appendChild(box);
       return row;
     }
+    body.appendChild(check(t("sv.on"), t("sv.onHint"), simple, function (v) { setSimple(v); if (last) render(); }));
     body.appendChild(check(t("s.on"), t("s.onHint"), s.on.v, function (v) { save("on", v); }));
     var hr = el("div", "set-row");
     var hl = el("label");

@@ -673,3 +673,8 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
   .tabs .tab { min-height: 40px; padding: 4px 12px; }
   body.has-tabs #main { padding-bottom: 72px; }
 }
+
+/* ---------- Πίνακας W23: simple view (BR-TODAY-38) ---------- */
+.simple-more { display: flex; justify-content: center; padding: 8px 0 4px; }
+.simple-more .txt-btn { min-height: 40px; padding: 6px 18px; }
+.attn-cut { padding: 6px 0 8px; }
