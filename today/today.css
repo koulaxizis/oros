@@ -92,13 +92,17 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   overflow-y: auto;
   padding: 12px 12px 32px;
 }
-/* Widgets (wave 48): a two-column grid at every width. Tiles (clock,
-   weather, water) share a row when small, even on a phone; lists are
-   full width until 900 px, then a small list takes one column. */
-#cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+/* Widgets (Πίνακας W1b): a 12-column grid. S = 3 columns, M = 6,
+   L = 9, F = 12 from 900 px; from 600 px S and M take half a row; on
+   a phone one column, two S or M tiles (clock, weather, water) share a
+   row. */
+#cols { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; align-items: start; grid-auto-flow: row dense; }
 #cols > * { grid-column: 1 / -1; min-width: 0; }
-#cols > .w.kind-tile.size-small { grid-column: auto; }
+#cols > .w.kind-tile.size-S, #cols > .w.kind-tile.size-M { grid-column: span 6; }
 #cols > .empty.wide { grid-column: 1 / -1; }
+@media (min-width: 600px) {
+  #cols > .w.size-S:not(.edit-card), #cols > .w.size-M:not(.edit-card) { grid-column: span 6; }
+}
 .w-top .top { margin-bottom: 0; }
 .w.empty-w .empty { padding: 20px 12px; }
 .tile {
@@ -125,10 +129,10 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .tile-label .ico { margin-top: 0; width: 16px; height: 16px; }
 .tile-label .ico svg { width: 16px; height: 16px; }
 .tile-main { font-size: 1.05rem; font-weight: 700; overflow-wrap: anywhere; }
-.size-wide .tile-main { font-size: 1.25rem; }
+.size-L .tile-main, .size-F .tile-main { font-size: 1.25rem; }
 .tile-sub { font-size: 0.85rem; color: var(--text-dim); overflow-wrap: anywhere; }
 .clock-time { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.size-wide .clock-time { font-size: 2.6rem; }
+.size-L .clock-time, .size-F .clock-time { font-size: 2.6rem; }
 .clock-date { font-size: 0.88rem; color: var(--text-dim); }
 
 /* Customise */
@@ -399,8 +403,12 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 /* ---------- 6. Wide screens + reduced motion ---------- */
 @media (min-width: 900px) {
   #main { padding: 16px 20px 40px; }
-  #cols > .w.kind-list.size-small:not(.edit-card) { grid-column: auto; }
-  #cols > .w.size-small.edit-card { grid-column: auto; }
+  /* :not(.edit-card) matches the weight of the 600 px rule above,
+     which would otherwise keep S at half a row. */
+  #cols > .w.size-S:not(.edit-card) { grid-column: span 3; }
+  #cols > .w.size-M:not(.edit-card) { grid-column: span 6; }
+  #cols > .w.size-L:not(.edit-card) { grid-column: span 9; }
+  #cols > .w.size-F:not(.edit-card) { grid-column: 1 / -1; }
   /* Masonry (wave 49, today.js flow): two stacks, no gaps */
   .mason { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
   .mcol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -448,3 +456,87 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .w-eve { margin-bottom: 12px; border-color: var(--accent); }
 .eve-first { border-top: 0; color: var(--text); }
 .more.week { font-size: 0.82rem; }
+
+/* ---------- Πίνακας W1a: «Προσοχή» + feed files (today/attn.js) ---------- */
+.attn-head { cursor: default; flex-wrap: wrap; }
+.attn-head .attn-sp { flex: 1; }
+.attn-head .count { margin-left: 0; }
+.attn-head .attn-hide { font-size: 0.8rem; padding: 3px 10px; }
+.attn-head .attn-hide[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.attn-lv { display: flex; align-items: center; gap: 6px; }
+.attn-lv::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); flex: none; }
+.attn-lv.lv-now::before { background: var(--danger); }
+.attn-lv.lv-soon::before { background: var(--accent); }
+.attn-lv.lv-deadline::before { background: #e0a35a; }
+.attn-row.lv-now .r-title { font-weight: 700; }
+.attn-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft); flex: none; }
+.attn-row .open[disabled] { cursor: default; }
+.attn-row .open[disabled]:hover { background: transparent; }
+.attn-more { font-weight: 700; letter-spacing: 1px; }
+.attn-more[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); }
+.attn-why { overflow-wrap: anywhere; color: var(--text-dim); }
+.attn-why strong { color: var(--text); }
+.attn-fold { padding: 2px 0 6px; }
+.attn-fold > .det-act { margin: 0 0 6px 6px; }
+.attn-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.attn-path { overflow-wrap: anywhere; }
+.feed-txt { display: flex; flex-direction: column; padding: 6px 8px; min-width: 0; }
+.feed-txt .r-meta.late { color: var(--danger); }
+.attn-folder { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 6px; }
+.attn-folder label { width: 100%; font-size: 0.85rem; color: var(--text-dim); }
+.attn-folder input { flex: 1 1 180px; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-bg); color: var(--text); font: inherit; }
+.attn-folder .hint { width: 100%; font-size: 0.78rem; color: var(--text-dim); }
+
+/* Profiles (Πίνακας W1b) */
+.profiles { margin-bottom: 14px; }
+.profiles h2 { font-size: 1rem; margin-bottom: 4px; }
+.prof-btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+/* Windows and groups (Πίνακας W2a) */
+.w-title { font-size: 0.78rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 4px 2px; overflow-wrap: anywhere; }
+.w-min-btn, .grp-head {
+  width: 100%; display: flex; align-items: center; gap: 8px; min-height: 44px;
+  padding: 8px 12px; text-align: start; font-weight: 700; color: inherit;
+  background: var(--panel-bg); border: 1px solid var(--border); border-radius: 14px;
+}
+.w-min-btn span:nth-child(2), .grp-name { min-width: 0; overflow-wrap: anywhere; }
+.w-min-btn:hover, .w-min-btn:focus-visible, .grp-head:hover, .grp-head:focus-visible { background: var(--accent-soft); }
+.w-min-btn .chev, .grp-head .chev { display: inline-flex; color: var(--text-dim); transition: transform 0.15s; }
+.w-min-btn .chev, .grp-head[aria-expanded="false"] .chev { transform: rotate(-90deg); }
+.grp-head { background: transparent; border: 0; border-bottom: 2px solid var(--border); border-radius: 0; padding-left: 4px; font-size: 1rem; }
+.grp-head .count, .edit-grp .count { margin-left: auto; font-size: 0.8rem; font-weight: 600; color: var(--text-dim); flex: none; }
+.edit-grp { background: var(--accent-soft); border: 1px solid var(--border); border-radius: 14px; }
+.edit-grp .grp-in { flex: 1; font-weight: 700; }
+.edit-card.in-grp { margin-left: 14px; border-left: 3px solid var(--accent); }
+.e-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 8px 8px 52px; }
+.e-in {
+  min-height: 36px; padding: 4px 8px; min-width: 0;
+  background: var(--bg, transparent); border: 1px solid var(--border); border-radius: 8px;
+}
+.e-in.name-in { flex: 1 1 160px; }
+.e-in.grp { flex: 0 1 auto; max-width: 100%; }
+.e-btn.font { padding: 0 8px; border-color: var(--border); font-size: 0.8rem; font-weight: 700; }
+.e-check { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85rem; min-height: 36px; }
+.e-font-all { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 4px; font-weight: 600; }
+@media (max-width: 480px) {
+  .e-more { padding-left: 8px; }
+  .edit-card.in-grp { margin-left: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w-min-btn .chev, .grp-head .chev { transition: none; }
+}
+
+/* Layouts and modes (Πίνακας W2b) */
+.modes { margin: 0 0 12px; }
+.mode-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 700; }
+.sets { margin: 0 0 16px; }
+.sets h3 { font-size: 0.95rem; margin: 14px 0 6px; }
+.set-list { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.set-item { display: flex; align-items: center; gap: 8px; padding: 2px 0 2px 8px; border: 1px solid var(--border); border-radius: 10px; }
+.set-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.set-row-in, .set-rule { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
+.set-in { flex: 1 1 180px; }
+.set-days { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.set-time { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85rem; }
+.set-themes { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.set-theme { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.85rem; }

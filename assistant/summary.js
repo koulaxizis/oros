@@ -72,6 +72,13 @@
               scanpdf: "signatures", transfer: "history", whiteboard: "boards",
               layout: "documents" };   // LY-LIST   // AS-STRUCT; studio: STUDIO-POD P4; base: BASE-1 B4b
 
+  // calendar/occur.js: this page's, the shell's, or in node.
+  function calOcc() {
+    if (root && root.OrosCalOccur) return root.OrosCalOccur;
+    try { if (root && root.parent && root.parent !== root && root.parent.OrosCalOccur) return root.parent.OrosCalOccur; } catch (e) {}
+    if (typeof module !== "undefined" && typeof require === "function") { try { return require("../calendar/occur.js"); } catch (e2) {} }
+    return null;
+  }
   function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
   function arr(a) { return Array.isArray(a) ? a : []; }
   function str(v, max) { return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max || 120) : ""; }
@@ -241,6 +248,10 @@
     out.contracts = C.contractsOf ? C.contractsOf(data, c.id, today).slice(0, 10).map(function (k) {
       return { title: k.t, from: k.from || "", to: k.to || "", state: C.ctrState(k, today, C.cxOf ? C.cxOf(data, k.id) : null) };
     }) : [];
+    // KB-CREATORS: the partner's Revenue Splitter names (crm rsl), the
+    // creator the Author Portal and royalties go by; shop "" = the first shop
+    var rs = C.rsOf ? C.rsOf(data, c) : null;
+    out.rs_names = rs ? rs.n.map(function (n) { return { name: n, shop: rs.a || "" }; }) : [];
     if (!x) return out;
     out.owes_you = units(x.money["in"], function (v) { return v.open; });
     out.owes_you_overdue = units(x.money["in"], function (v) { return v.overdue; });
@@ -1058,7 +1069,15 @@
       it.label = l ? l.name : "";
       if (str(e.location, 150)) it.location = str(e.location, 150);
       if (str(e.note, 240)) it.note = str(e.note, 240);
-      if (rep) it.repeats = true;
+      if (rep) {
+        it.repeats = true;
+        // GL-CAL-YEARLY: how it repeats, in words (occur.js repeatView)
+        var O = calOcc(), rv = O && typeof O.repeatView === "function" ? O.repeatView(e.recur) : null;
+        if (rv) it.repeat = rv;
+      }
+      if (typeof e.remindMin === "number" && e.remindMin > 0) {
+        it.reminders = [e.remindMin].concat(Array.isArray(e.remindMore) ? e.remindMore.filter(function (v) { return typeof v === "number" && v > 0 && v !== e.remindMin; }) : []);
+      }
       it.target = { id: e.id, date: e.date };       // → a ref (assistant.js)
       items.push(it);
     });

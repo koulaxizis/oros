@@ -25,6 +25,7 @@
     "calculator": "online.useoros.calculator",
     "time": "online.useoros.time",
     "weather": "online.useoros.weather",
+    "today": "online.useoros.dashboard",
     "maps": "online.useoros.maps",
     "feeds": "online.useoros.reader",
     "mail": "online.useoros.mail",

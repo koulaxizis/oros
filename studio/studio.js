@@ -7043,9 +7043,19 @@
   // falls back to the built-in sound.
   // D10: dry (stems without effects) plays every chain as dryFx and no
   // take or master effects.
+  // P5: a render keeps the computer awake (Quick settings › Keep awake ›
+  // While a long job runs); the shell lets go a little after the last part.
+  function awakeJob() {
+    try { var Q = window.parent !== window && window.parent.orosQS; if (Q && typeof Q.job === "function") return Q.job("studio", window); } catch (e) {}
+    return function () {};
+  }
   function renderMix(r, rate, only, dry) {
     var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OAC) return Promise.reject(new Error("noaudio"));
+    var done = awakeJob();
+    return renderMixRun(r, rate, only, dry).then(function (x) { done(); return x; }, function (e) { done(); throw e; });
+  }
+  function renderMixRun(r, rate, only, dry) {
     var clips = projClips(), oc, chains = dry ? dryTracks().map(function (tr) { return tr.fx; }) : fxChains(), skip = 0, len = Math.ceil((r.b - r.a) * rate), brOut = null;
     return FX.preparePage(chains).then(function () { return ensureStretch(true); }).then(function () {
       return dry ? null : blRender(r, rate, only).then(function (x) { brOut = x; });    // D8: your plugins, through orOS Bridge

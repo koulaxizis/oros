@@ -149,7 +149,7 @@ const DRAFT_BODY = {
   virtual: "bool", manage_stock: "bool"
 };
 // orOS Connect's digest areas (= links/core.js OC_AREAS)
-const OC_AREAS = /^(sales|titles|stock|splits|costs|bookstores)(,(sales|titles|stock|splits|costs|bookstores)){0,5}$/;
+const OC_AREAS = /^(sales|titles|stock|splits|costs|bookstores|dates)(,(sales|titles|stock|splits|costs|bookstores|dates)){0,6}$/;
 const VAT_RE = /^[0-9]{9}$/, DAY = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/, UID = /^[A-F0-9]{40}$/, MARK = /^[0-9]{1,20}$/,
       SERIES = /^[A-Za-z0-9._-]{1,50}$/, AA = /^[0-9]{1,15}$/, ITYPE = /^[0-9]{1,2}\.[0-9]$/;
 const TOL_TYPES = ["1.1", "1.2", "1.3", "2.1", "2.2", "2.3", "5.1", "5.2", "11.1", "11.2", "11.4"];
@@ -438,6 +438,10 @@ export const PLATFORMS = {
       // partner card W6: Revenue Splitter 1.11+ (noxpress), read only
       ["GET", /^\/rs\/balances$/, null, null],
       ["GET", /^\/rs\/report$/, { date_start: DAY, date_end: DAY }, null],
+      // GL-SYNC2: Revenue Splitter 1.25's copies register (no name in the
+      // URL: the card picks its own) and Trade Accounts 1.13's consignments
+      ["GET", /^\/rs\/copies$/, { date_start: DAY, date_end: DAY }, null],
+      ["GET", /^\/tra\/consignments$/, { state: /^(all|open|overdue|closed)$/ }, null],
       // RS-CTR: Revenue Splitter 1.14+ contracts and renewal requests
       ["GET", /^\/rs\/contracts$/, null, null],
       ["POST", /^\/rs\/contracts$/, null, { v: "rsv", sent: "rsday", contracts: "rsctrs" }, "rsc"],
