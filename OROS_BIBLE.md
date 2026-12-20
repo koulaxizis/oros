@@ -16143,3 +16143,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** What's new EN/EL; `shell.js`.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.57.01; Playwright Chromium (LANG=C.UTF-8, `?standalone`, 360 px) Info › Credits in EN/EL/DE. Not tested: real phone, Safari, a real release run.
 
+### 2026-12-20 — orOS 10.58.00 — The Assistant records invoices received from suppliers, like Claude through the Gate (AS-GATE-RECEIVED, GATE-PAR #18, #1510)
+- **Why:** parity routine run of 2026-12-17, gap gate-parity#18; Chris 2026-12-18 22:31Z card «Ναι, με κάρτα Εφαρμογή».
+- **Changes:** AS-GATE-RECEIVED (Part II, next to INV-EXT-AS): `core.TOOL_INV_RECEIVED` (switch `invReceived`, params = relay `inputSchema`), `invReceivedTool` runs gate.js `invoicesBills` with one card row per supplier invoice (each can be left out, known ones greyed), again on what is stored after Apply; undo with gate.js `invoicesUndo`; never in routines; Budget areas/accounts/lines only when Budget may be read. `invoices_received` left GATE_ONLY. Help EN/EL «Invoices received from suppliers». No relay change.
+- **Shared files:** What's new EN/EL; `shell.js`.
+- **Verified:** full `node --test tests/*.test.js` after merging main 10.57.02; Playwright Chromium (LANG=C.UTF-8, `?standalone`, 360 px) Assistant loads with the tool. Not tested: a real AI provider calling it, real phone, Safari.
