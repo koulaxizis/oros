@@ -135,6 +135,7 @@
       "w.attn": "Needs you",
       "st.title": "Set up your Dashboard", "st.step": "Step {n} of 3", "st.q1": "What do you mostly do?", "st.h1": "Pick the closest one: the Dashboard starts from its cards. You can change everything later in Customise.", "st.q2": "Which apps should it show?", "st.h2": "Untick the apps you do not want here. Private apps stay out unless you add them in Settings.", "st.q3": "Simple or full?", "st.h3": "Simple shows only what needs you, today and the next days; full shows every card, the tabs and the charts.", "st.simple": "Simple", "st.full": "Full", "st.skip": "Skip", "st.back": "Back", "st.next": "Next", "st.done": "Done", "st.ready": "Your Dashboard is ready.",
       "sg.gen": "General", "sg.src": "Sources", "sg.notes": "Notices", "sg.find": "Find a setting", "sg.none": "No setting matches.",
+      "ky.title": "Keys", "ky.jk": "Next / previous line", "ky.enter": "Open the line", "ky.x": "I know (hide it until it changes)", "ky.s": "Tomorrow (hide it until tomorrow)", "ky.slash": "The command bar", "ky.q": "This list",
       "ab.what": "What is this?", "ab.whatOf": "What is {w}?",
       "sv.more": "Show the full Dashboard", "sv.on": "Simple view", "sv.onHint": "A short Dashboard: the command bar, the five most urgent lines and today. Customise and the tabs come with the full Dashboard.", "sv.off": "Full Dashboard. Simple view is in Settings (the gear button).", "a.cutN": "{n} more: show all",
       "tab.bar": "Show", "tab.all": "Everything", "tab.money": "Money", "tab.work": "Work", "tab.shop": "Shop & publishing", "tab.life": "Home & me", "tab.empty": "Nothing here right now.", "tab.n": "{t}, {n} need you",
@@ -328,6 +329,7 @@
       "w.attn": "Χρειάζονται εσένα",
       "st.title": "Στήσε τον Πίνακά σου", "st.step": "Βήμα {n} από 3", "st.q1": "Τι κάνεις κυρίως;", "st.h1": "Διάλεξε το πιο κοντινό: ο Πίνακας ξεκινά από τις κάρτες του. Όλα αλλάζουν αργότερα από την Προσαρμογή.", "st.q2": "Ποιες εφαρμογές να δείχνει;", "st.h2": "Ξετσέκαρε όσες δεν θέλεις εδώ. Οι προσωπικές εφαρμογές μένουν έξω, εκτός αν τις προσθέσεις από τις Ρυθμίσεις.", "st.q3": "Απλός ή πλήρης;", "st.h3": "Ο απλός δείχνει μόνο ό,τι σε χρειάζεται, το σήμερα και τις επόμενες μέρες· ο πλήρης όλες τις κάρτες, τις καρτέλες και τα γραφήματα.", "st.simple": "Απλός", "st.full": "Πλήρης", "st.skip": "Παράλειψη", "st.back": "Πίσω", "st.next": "Επόμενο", "st.done": "Τέλος", "st.ready": "Ο Πίνακάς σου είναι έτοιμος.",
       "sg.gen": "Γενικά", "sg.src": "Πηγές", "sg.notes": "Ειδοποιήσεις", "sg.find": "Βρες μια ρύθμιση", "sg.none": "Καμία ρύθμιση δεν ταιριάζει.",
+      "ky.title": "Πλήκτρα", "ky.jk": "Επόμενη / προηγούμενη γραμμή", "ky.enter": "Άνοιγμα της γραμμής", "ky.x": "Το ξέρω (κρύβεται μέχρι να αλλάξει)", "ky.s": "Αύριο (κρύβεται ως αύριο)", "ky.slash": "Η γραμμή εντολών", "ky.q": "Αυτή η λίστα",
       "ab.what": "Τι είναι αυτό;", "ab.whatOf": "Τι είναι το «{w}»;",
       "sv.more": "Δείξε όλο τον Πίνακα", "sv.on": "Απλή προβολή", "sv.onHint": "Ένας σύντομος Πίνακας: η γραμμή εντολών, οι πέντε πιο επείγουσες γραμμές και το σήμερα. Η Προσαρμογή και οι καρτέλες έρχονται με τον πλήρη Πίνακα.", "sv.off": "Πλήρης Πίνακας. Η απλή προβολή είναι στις Ρυθμίσεις (το γρανάζι).", "a.cutN": "Άλλες {n}: δείξε όλες",
       "tab.bar": "Προβολή", "tab.all": "Όλα", "tab.money": "Χρήματα", "tab.work": "Δουλειά", "tab.shop": "Κατάστημα & Εκδόσεις", "tab.life": "Σπίτι & εγώ", "tab.empty": "Τίποτα εδώ αυτή τη στιγμή.", "tab.n": "{t}, {n} σε χρειάζονται",
@@ -3147,6 +3149,77 @@
   }
 
   // ---------- 5. Keyboard (Contract Β) + palette ----------
+  // Πίνακας W19 (BR-TODAY-46): single keys while nothing is being typed
+  // and no dialog is open: j / k next / previous line, x «Το ξέρω» and
+  // s «Αύριο» on a line of Needs you, / the command bar, ? the list of
+  // keys. Enter opens the line (it is a button).
+  var KEYS = ["j", "k", "x", "s", "/", "?"];
+  function typing(t0) {
+    return !!t0 && (t0.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t0.tagName));
+  }
+  function lineBtns() {
+    return Array.prototype.filter.call(document.querySelectorAll("#main .row > button.open"), function (b) {
+      return b.offsetParent !== null;
+    });
+  }
+  function keysDialog() {
+    var d = document.getElementById("keys-dlg");
+    if (!d) {
+      d = el("dialog", "keys-dlg");
+      d.id = "keys-dlg";
+      d.setAttribute("aria-labelledby", "keys-title");
+      document.body.appendChild(d);
+    }
+    d.textContent = "";
+    var h = el("h2", "", t("ky.title"));
+    h.id = "keys-title";
+    d.appendChild(h);
+    var dl = el("dl", "keys-list");
+    [["J / K", "ky.jk"], ["Enter", "ky.enter"], ["X", "ky.x"], ["S", "ky.s"], ["/", "ky.slash"], ["?", "ky.q"]].forEach(function (r) {
+      var dt = el("dt");
+      dt.appendChild(el("kbd", "", r[0]));
+      dl.appendChild(dt);
+      dl.appendChild(el("dd", "", t(r[1])));
+    });
+    d.appendChild(dl);
+    var c = el("button", "txt-btn primary", t("close"));
+    c.type = "button";
+    c.addEventListener("click", function () { d.close(); });
+    var f = el("div", "keys-foot");
+    f.appendChild(c);
+    d.appendChild(f);
+    d.showModal();
+  }
+  function wireKeys() {
+    document.addEventListener("keydown", function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      if (KEYS.indexOf(e.key) < 0 || typing(e.target) || document.querySelector("dialog[open]") || editing) return;
+      if (e.key === "?") { e.preventDefault(); keysDialog(); return; }
+      if (e.key === "/") {
+        var inp = document.querySelector(".cmd-form input");
+        if (inp) { e.preventDefault(); inp.focus(); }
+        return;
+      }
+      var list = lineBtns(), at = list.indexOf(document.activeElement);
+      if (e.key === "j" || e.key === "k") {
+        if (!list.length) return;
+        e.preventDefault();
+        var n = at < 0 ? (e.key === "j" ? 0 : list.length - 1) : Math.max(0, Math.min(list.length - 1, at + (e.key === "j" ? 1 : -1)));
+        list[n].focus();
+        list[n].scrollIntoView({ block: "nearest" });
+        return;
+      }
+      var li = document.activeElement && document.activeElement.closest ? document.activeElement.closest(".attn-row") : null;
+      var A = window.OrosTodayAttn;
+      if (!li || !A || typeof A.keyAct !== "function") return;
+      e.preventDefault();
+      if (A.keyAct(li.getAttribute("data-k"), e.key)) {
+        // the list was drawn again: the focus goes to the line now in its place
+        setTimeout(function () { var l2 = lineBtns(); if (l2.length) l2[Math.min(at, l2.length - 1)].focus(); }, 0);
+      }
+    });
+  }
+
   function wireKeyboard() {
     document.addEventListener("keydown", function (e) {
       if (!(e.ctrlKey || e.metaKey) || !e.altKey || !e.shiftKey) return;
@@ -3223,6 +3296,7 @@
     inheritPalette();
     watchPalette();
     wireKeyboard();
+    wireKeys();
     var tg = null, p = parentWin();
     try { if (p && typeof p.__orosTakeTarget === "function") tg = p.__orosTakeTarget("today"); } catch (e) {}
     var H = host();

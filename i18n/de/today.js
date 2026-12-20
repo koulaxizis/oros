@@ -480,5 +480,12 @@ orosPack("de", "today", {
  "sg.src": "Quellen",
  "sg.notes": "Mitteilungen",
  "sg.find": "Einstellung suchen",
- "sg.none": "Keine Einstellung passt."
+ "sg.none": "Keine Einstellung passt.",
+ "ky.title": "Tasten",
+ "ky.jk": "Nächste / vorige Zeile",
+ "ky.enter": "Die Zeile öffnen",
+ "ky.x": "Weiß ich (verborgen, bis sich etwas ändert)",
+ "ky.s": "Morgen (bis morgen verborgen)",
+ "ky.slash": "Die Befehlsleiste",
+ "ky.q": "Diese Liste"
 });

@@ -242,6 +242,9 @@
   // app offers (agg.js ACTS, already cleaned): the first is a button on
   // the line, all of them in «⋯». Each app does the work itself.
   var rowActs = {};
+  // Πίνακας W19 (BR-TODAY-46): the keys x (known) and s (tomorrow) of
+  // each line drawn, by its key.
+  var keyActs = {};
   function actsFrom(res) {
     var map = {}, g = res && res.groups || {};
     function one(r) {
@@ -304,6 +307,11 @@
     if (s.action && s.action.kind !== "app") acts.appendChild(button(ctx, "det-act", s.action.label, function () { openItem(ctx, s); }));
     acts0.forEach(function (a) { acts.appendChild(button(ctx, "det-act", ctx.t("act." + a.k), function () { runAct(ctx, a); })); });
     function done(st, msg) { state = st; if (!save(state)) ctx.toast(ctx.t("s.fail")); else ctx.toast(msg); ctx.render(); }
+    li.setAttribute("data-k", s.key);
+    keyActs[s.key] = {
+      x: function () { done(S.snooze(state, s, "change", today), ctx.t("a.hidKnown")); },
+      s: function () { done(S.snooze(state, s, "tomorrow", today), ctx.t("a.hidTomorrow")); }
+    };
     acts.appendChild(button(ctx, "det-act", ctx.t("a.tomorrow"), function () { done(S.snooze(state, s, "tomorrow", today), ctx.t("a.hidTomorrow")); }));
     acts.appendChild(button(ctx, "det-act", ctx.t("a.monday"), function () { done(S.snooze(state, s, "monday", today), ctx.t("a.hidMonday")); }));
     acts.appendChild(button(ctx, "det-act", ctx.t("a.known"), function () { done(S.snooze(state, s, "change", today), ctx.t("a.hidKnown")); }));
@@ -362,6 +370,7 @@
     });
     state = S.prune(load(), today);
     rowActs = actsFrom(res);
+    keyActs = {};
     var r = S.rank(inTab(ctx, [own].concat(feedItems(ctx))), state, today);
     var box = ctx.shellOf(it);
     box.className += " group attn";
@@ -685,6 +694,7 @@
 
   window.OrosTodayAttn = {
     widget: widget, feedsWidget: feedsWidget, settings: settings, rows: rows, counts: counts,
-    refreshFeeds: refreshFeeds, refreshUrls: refreshUrls, state: function () { return S.normState(state); }
+    refreshFeeds: refreshFeeds, refreshUrls: refreshUrls, state: function () { return S.normState(state); },
+    keyAct: function (k, which) { var a = keyActs[k]; if (!a || !a[which]) return false; a[which](); return true; }
   };
 })();
