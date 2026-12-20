@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.62.01
+- **First visits start with what orOS is.** Someone who opens useoros.online for the first time in a browser tab now sees [the welcome page](https://useoros.online/welcome/), with every form of orOS and an Open orOS button. Nothing changes for you: a browser that already uses orOS, an installed orOS, the apps and every link still open orOS directly, and [useoros.online/os](https://useoros.online/os/) always does.
+
 ## Version 10.62.00
 - **A year plan in Budget.** Budget › Plan now starts with a Year plan: for each month, how much you expect to earn and spend, per area (or for everything without an area), next to what really came in and went out. Pick an area, tap a month to set it, and tick "Also for the rest of the year" to fill the months after it in one go. The envelopes stay below it as before.
 - **Claude and the Assistant can fill the plan.** Through orOS Gate (budget_plan) and the Assistant, a whole year can be read or entered at once (up to 200 cells, all or none), per month, area, income or expense and, if you like, per category. You are notified and can undo it, as with other Budget changes.
