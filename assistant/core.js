@@ -3675,6 +3675,46 @@
     }
   };
 
+  // GATE-PAR #18 (Chris 2026-12-18 card «Ναι, με κάρτα Εφαρμογή»): the
+  // gate's invoices_received (LINK-5), same name and arguments as
+  // relay/gate.js, run with gate/gate.js's invoicesBills / invoicesUndo
+  // after the user's yes on a card (each invoice can be left out there).
+  var TOOL_INV_RECEIVED = {
+    name: "invoices_received",
+    description: "Records invoices RECEIVED from suppliers (expenses, e.g. a printer's invoice) in Invoices' received invoices, at most 100 per call, checked all or none, as the app's Received form does; never sent anywhere. Use it for supplier invoices the user gives you or that you read (a mail attachment, a file). An invoice whose supplier (or supplier_vat_id) and number Invoices already has is skipped and listed, not refused. Amounts are decimal strings; total, when given, must equal net + vat. area: a Budget area name, and paid.account / paid.budget_line, only when the user lets you read Budget (budget_lines). paid records one payment of the whole total. It does not add anything to Budget (Budget gets the money from the bank lines). The user sees every invoice on a card, may leave some out and applies it there; they can undo it. invoice_list with received: true lists them. Returns the new ids and the skipped ones.",
+    params: {
+      type: "object",
+      properties: {
+        invoices: { type: "array", minItems: 1, maxItems: 100, items: {
+          type: "object",
+          properties: {
+            number: { type: "string", description: "The number as printed on the supplier's invoice (at most 40 characters)." },
+            supplier: { type: "string", description: "The supplier's name as on the invoice." },
+            supplier_vat_id: { type: "string", description: "The supplier's VAT number (ΑΦΜ)." },
+            date: { type: "string", description: "Issue date, YYYY-MM-DD." },
+            due: { type: "string", description: "Due date, YYYY-MM-DD." },
+            net: { type: "string", description: "Net amount, e.g. \"433.67\"." },
+            vat: { type: "string", description: "VAT amount, e.g. \"26.02\" (\"0.00\" when none)." },
+            total: { type: "string", description: "Total as printed, checked against net + vat." },
+            currency: { type: "string", description: "3-letter code; EUR when left out." },
+            area: { type: "string", description: "A Budget area name from budget_lines (areas)." },
+            note: { type: "string", description: "A note (at most 2000 characters)." },
+            paid: { type: "object", properties: {
+              method: { type: "string", enum: ["bank", "cash", "card", "iris", "paypal", "other"] },
+              date: { type: "string", description: "Payment day, YYYY-MM-DD; the invoice's date when left out." },
+              account: { type: "string", description: "The Budget account it was paid from (name or id)." },
+              budget_line: { type: "string", description: "The id from budget_lines of the expense line that paid it." }
+            }, required: ["method"], additionalProperties: false }
+          },
+          required: ["number", "supplier", "date", "net", "vat"],
+          additionalProperties: false
+        } }
+      },
+      required: ["invoices"],
+      additionalProperties: false
+    }
+  };
+
   var TOOL_KB_COLS = {
     name: "kanban_add_columns",
     description: "Add columns to a Kanban board (at most 20 per call), at the end or after a given column, and rename columns " +
@@ -5348,6 +5388,7 @@
     if (opts.budget) out.push(TOOL_BUDGET.budget_areas, TOOL_BUDGET.budget_categories, TOOL_BUDGET.budget_transfer, TOOL_BUDGET.budget_balances, TOOL_BUDGET.budget_rules, TOOL_BUDGET.budget_month);   // AH-3, MR-1, MC-1
     if (opts.bankNow) out.push(TOOL_BUDGET.budget_refresh);
     if (opts.invRecord) out.push(TOOL_INV_RECORD);   // INV-EXT-AS
+    if (opts.invReceived) out.push(TOOL_INV_RECEIVED);   // GATE-PAR #18
     if (opts.stockGate) out.push(TOOL_STOCK_COUNT, TOOL_STOCK_SYNC);   // GATE-PAR #17
     if (opts.nlGroups) out.push(TOOL_NL_GROUPS, TOOL_NL_SUBS);   // NL-GROUPS
     if (opts.data && opts.edits && Object.keys(opts.edits).length) out.push(readAppTool(Object.keys(opts.edits)), editTool(opts.edits));
@@ -7048,7 +7089,7 @@
     labelHit: labelHit, filterLabel: filterLabel, isNoLabel: isNoLabel, WIDE: WIDE, LABEL_WIDE: LABEL_WIDE,
     parseMd: parseMd, parseInline: parseInline, linkKind: linkKind,
     systemPrompt: systemPrompt, chatTitle: chatTitle, monthKey: monthKey, PRICES: PRICES, estCost: estCost, orBalance: orBalance,
-    toolsFor: toolsFor, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_STOCK_COUNT: TOOL_STOCK_COUNT, TOOL_STOCK_SYNC: TOOL_STOCK_SYNC, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dnsAllowed: dnsAllowed, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_MAIL_LIST: TOOL_MAIL_LIST, TOOL_MAIL_ATT: TOOL_MAIL_ATT, MAIL_DATA: MAIL_DATA, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, TOOL_KB_CARD: TOOL_KB_CARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
+    toolsFor: toolsFor, TOOL_MAILERLITE: TOOL_MAILERLITE, TOOL_BUFFER: TOOL_BUFFER, bfAccountReq: bfAccountReq, bfChannelsReq: bfChannelsReq, bfDraftReq: bfDraftReq, bfShape: bfShape, mlReq: mlReq, mlShape: mlShape, TOOL_BUDGET: TOOL_BUDGET, BUDGET_OPS: BUDGET_OPS, TOOL_INV_RECORD: TOOL_INV_RECORD, TOOL_INV_RECEIVED: TOOL_INV_RECEIVED, TOOL_STOCK_COUNT: TOOL_STOCK_COUNT, TOOL_STOCK_SYNC: TOOL_STOCK_SYNC, TOOL_SHOP_ORDERS: TOOL_SHOP_ORDERS, TOOL_SHOP_ORDER_CHANGE: TOOL_SHOP_ORDER_CHANGE, TOOL_SHOP_SALES: TOOL_SHOP_SALES, TOOL_SHOP_COUPONS: TOOL_SHOP_COUPONS, TOOL_SHOP_COUPON_CREATE: TOOL_SHOP_COUPON_CREATE, TOOL_SHOP_NEW_PRODUCT: TOOL_SHOP_NEW_PRODUCT, TOOL_SHOP_TEXT: TOOL_SHOP_TEXT, TOOL_WEB_CHECK: TOOL_WEB_CHECK, WCHK_WHAT: WCHK_WHAT, dnsName: dnsName, dnsAllowed: dnsAllowed, dohUrl: dohUrl, dohShape: dohShape, sitemapUrl: sitemapUrl, sitemapParse: sitemapParse, calc: calc, TOOL_CALC: TOOL_CALC, TOOL_HASH: TOOL_HASH, ghReq: ghReq, ghShape: ghShape, pfReq: pfReq, pfShape: pfShape, SBR_ORIGIN: SBR_ORIGIN, SBR_CLIENT: SBR_CLIENT, SBR_REDIRECT: SBR_REDIRECT, sbrHub: sbrHub, sbrAsm: sbrAsm, sbrAuthUrl: sbrAuthUrl, sbrReadTools: sbrReadTools, sbrText: sbrText, b64url: b64url, PF_WHAT: PF_WHAT, TOOL_PRINTFUL: TOOL_PRINTFUL, GH_WHAT: GH_WHAT, TOOL_GITHUB: TOOL_GITHUB, GATE_OPEN: GATE_OPEN, TOOL_LINE: TOOL_LINE, TOOL_MAIL_LIST: TOOL_MAIL_LIST, TOOL_MAIL_ATT: TOOL_MAIL_ATT, MAIL_DATA: MAIL_DATA, TOOL_KB_COLS: TOOL_KB_COLS, TOOL_KB_BOARD: TOOL_KB_BOARD, TOOL_KB_CARD: TOOL_KB_CARD, gateTools: gateTools, GATE_TOOLS: GATE_TOOLS, GATE_BAD: GATE_BAD, browserPrompts: browserPrompts, INV_CURRENCIES: INV_CURRENCIES, ENTRY_KINDS: ENTRY_KINDS, normEntry: normEntry, entryKinds: entryKinds,
     DO_KINDS: DO_KINDS, normAction: normAction, HIST_DAYS: HIST_DAYS, HIST_MAX: HIST_MAX, histEntry: histEntry, histPrune: histPrune, histQuery: histQuery, histForModel: histForModel, undoPick: undoPick, UNDO_MAX: UNDO_MAX, canUndo: canUndo,
     CHAT_DIR: CHAT_DIR, chatPath: chatPath, chatFile: chatFile, parseChatFile: parseChatFile,
     normChat: normChat, mergeChat: mergeChat, msgSig: msgSig,
