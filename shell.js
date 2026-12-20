@@ -6918,6 +6918,8 @@
     opts = opts || {};
     cmdModule().then(function () {
       closeMenu();
+      var caret = typeof text === "function";
+      if (caret) text = cmdClean(text);
       window.orosCmdBar.open({
         lang: function () { return langBase(); },
         parse: cmdParse,
@@ -6933,6 +6935,7 @@
         data: cmdData,
         today: opts.today && hasApp("today") ? cmdTodayRows : null,
         full: !!opts.full,
+        caret: caret,
         closed: opts.closed || null
       }, text);
     }, function () {
@@ -6940,7 +6943,16 @@
     });
   }
   // The Android widget's command button (phone.js, ?phone-quick=cmd).
-  window.__orosOpenCmdBar = function () { openCmdBar(); };
+  // Πίνακας W7: the Dashboard's field hands over what was typed.
+  // text may be a function read when the bar opens (the bar loads on
+  // first use), so what is typed meanwhile is not lost.
+  function cmdClean(text) {
+    if (typeof text === "function") { try { text = text(); } catch (e) { text = ""; } }
+    return typeof text === "string" ? text.replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trimStart().slice(0, 300) : undefined;
+  }
+  window.__orosOpenCmdBar = function (text) {
+    openCmdBar(typeof text === "function" ? text : cmdClean(text));
+  };
 
   // Quick window (QW, 4.x): "#quick[=text]" opens the bar at once (the
   // manifest shortcut, the phone's shortcut, tile and widget);

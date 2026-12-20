@@ -124,6 +124,9 @@ Das Widget füllt sich, während orOS offen ist, und bleibt von selbst aktuell, 
 - `Feed-Dateien` liest auch Feeds von einer https-Adresse, alle 5, 15, 30 oder 60 Minuten. Es werden keine Cookies gesendet; die Website muss orOS das Lesen erlauben.
 - Solange Shop gesperrt oder in den Einstellungen der Übersicht ausgeschaltet ist, erscheint nichts von einer Website.
 
+## Befehl oder Suche
+- Das Feld oben in der Übersicht ist die Befehlsleiste von orOS: Tippe, und sie öffnet sich mit deinem Text. Sie sucht in allen Apps, fügt eine Aufgabe oder einen Termin hinzu („Zahnarzt morgen 10“), öffnet eine App oder führt einen Befehl aus, ohne KI. [[Ctrl+Alt+Shift+K]] öffnet dieselbe Leiste von überall.
+
 ## Frag die Übersicht
 - `Frag die Übersicht` nimmt eine Frage zu deinem Tag. Sie geht mit den Zusammenfassungen deiner Apps an den Assistenten und deinen eigenen KI-Dienst; zuerst siehst du die Apps mit „Erst fragen“, Apps mit „Nie“ werden nicht gelesen.
 - Die Knöpfe starten `Briefing`, `Abend-Briefing` (zuerst morgen, höchstens fünf Zeilen) und `Wochenrückblick`.

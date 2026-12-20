@@ -178,6 +178,9 @@
       "f.eUpdated": "the update time is missing or has no time zone",
       "f.eRead": "could not be read",
       "f.change": "Change folder",
+      // Πίνακας W7: the command bar
+      "w.cmd": "Command or search", "d.cmd": "Search all your apps, add a task or an event, or run a command, without AI",
+      "c.ph": "Search, add or run… e.g. dentist tomorrow 10", "c.hint": "Also from anywhere: Ctrl+Alt+Shift+K",
       // Πίνακας W4a: «Ρώτα τον Πίνακα»
       "w.ask": "Ask the Dashboard", "d.ask": "A question about your day, briefings and your day read aloud, through the Assistant",
       "k.label": "Your question", "k.ph": "What should I do first today?", "k.go": "Ask",
@@ -335,6 +338,8 @@
       "f.eUpdated": "λείπει η ώρα ενημέρωσης ή δεν έχει ζώνη ώρας",
       "f.eRead": "δεν μπόρεσε να διαβαστεί",
       "f.change": "Αλλαγή φακέλου",
+      "w.cmd": "Εντολή ή αναζήτηση", "d.cmd": "Αναζήτηση σε όλες τις εφαρμογές σου, προσθήκη εργασίας ή γεγονότος, ή μια εντολή, χωρίς AI",
+      "c.ph": "Ψάξε, πρόσθεσε ή τρέξε… π.χ. οδοντίατρος αύριο 10", "c.hint": "Και από οπουδήποτε: Ctrl+Alt+Shift+K",
       "w.ask": "Ρώτα τον Πίνακα", "d.ask": "Μια ερώτηση για τη μέρα σου, ενημερώσεις και η μέρα σου φωναχτά, μέσω του Βοηθού",
       "k.label": "Η ερώτησή σου", "k.ph": "Τι να κάνω πρώτα σήμερα;", "k.go": "Ρώτα",
       "k.day": "Ενημέρωση ημέρας", "k.eve": "Βραδινή ενημέρωση", "k.week": "Εβδομαδιαία ανασκόπηση", "k.read": "Διάβασέ μου τη μέρα",
@@ -770,6 +775,7 @@
     if (id === "agenda") return agendaWidget(it, res);
     if (id === "clock") return clockTile(it);
     if (id === "ask") return askWidget(it, res);
+    if (id === "cmd") return cmdWidget(it);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -1993,6 +1999,54 @@
     if (!R || typeof R.read !== "function" || typeof R.isOn !== "function" || !R.isOn()) { toast(t("k.readOff")); return; }
     if (R.active()) { R.stop(); return; }
     R.read({ text: speakLines(res).join("\n"), lang: LANG, app: "today" });
+  }
+  // Πίνακας W7: the shell's command bar (commands/bar.js), opened from a
+  // field on the Dashboard with what was typed: the same commands,
+  // quick add, app list and search of your data, no second engine.
+  function cmdBar() {
+    var p = parentWin();
+    try {
+      var so = p && p.orosSolo, solo = !!(so && so.has && so.has(so.id));     // the single Dashboard app has no bar
+      return p && !solo && typeof p.__orosOpenCmdBar === "function" ? p : null;
+    } catch (e) { return null; }
+  }
+  function cmdWidget(it) {
+    if (!cmdBar() && !editing) return null;
+    var box = shellOf(it);
+    box.className += " group cmd-w";
+    var form = el("form", "cmd-form");
+    var uid = "cm" + Math.random().toString(36).slice(2, 8);
+    var lab = el("label", "sr-only", t("w.cmd"));
+    lab.htmlFor = uid;
+    var inp = el("input");
+    inp.id = uid;
+    inp.type = "search";
+    inp.maxLength = 300;
+    inp.placeholder = t("c.ph");
+    inp.title = t("c.hint");
+    inp.setAttribute("autocomplete", "off");
+    inp.setAttribute("enterkeyhint", "go");
+    form.appendChild(lab);
+    form.appendChild(inp);
+    // The first character hands over: the bar (loaded on first use)
+    // reads the field when it opens, so nothing typed meanwhile is lost.
+    var handed = false;
+    function hand() {
+      var p = cmdBar();
+      if (!p || editing || handed) return;
+      handed = true;
+      p.__orosOpenCmdBar(function () {
+        var q = inp.value.replace(/\s+/g, " ").slice(0, 300);
+        inp.value = "";
+        inp.blur();
+        handed = false;
+        return q;
+      });
+    }
+    inp.addEventListener("input", function () { if (inp.value.trim()) hand(); });
+    form.addEventListener("submit", function (e) { e.preventDefault(); hand(); });
+    box.appendChild(form);
+    return box;
   }
   function askWidget(it, res) {
     if (!canBrief() && !editing) return null;
