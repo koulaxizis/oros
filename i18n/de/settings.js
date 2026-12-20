@@ -1,6 +1,8 @@
 orosPack("de", "settings", {
  "a.dark": "Dunkel",
  "a.greet": "Begrüßung beim Start",
+ "a.dashstart": "Übersicht beim Start öffnen",
+ "a.dashstart.hint": "Dein Tag auf einem Bildschirm bei jedem Start, außer etwas anderes öffnet sich. Nur auf diesem Gerät.",
  "a.greet.hint": "Einmal am Tag, beim ersten Start: Guten Morgen, das Datum und was Heute bereithält. Nur auf diesem Gerät.",
  "a.icons": "Symbole",
  "a.icons.classic": "Klassisch",
@@ -1890,6 +1892,7 @@ orosPack("de", "settings", {
  "w.gate": "claude ki mcp gate tor connector anthropic lesen zugriff",
  "w.gate-wait": "claude gate freigaben freigeben fragen wartend ausstehend ordner löschungen",
  "w.greet": "begrüßung guten morgen willkommen start hallo",
+ "w.dashstart": "übersicht heute start öffnen mein tag",
  "w.hc": "gesundheit schritte schlaf android",
  "w.icons": "icons symbolpaket kacheln aussehen",
  "w.import": "wiederherstellen laden sicherung datei",
