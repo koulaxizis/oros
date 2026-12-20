@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.60.00
+- **Software Center on orOS USB and orOS Portable.** The programs that are not orOS itself (Steam and the other game stores, REAPER, Windows plugins, local AI, Claude, Tor Browser, add-ons, developer mode) now have their own Software Center, with shelves and cards, instead of filling the System menu. Open it from the menu (System › Software Center) or from the System menu. When an orOS app does the same job, the Software Center shows it first with Open. For example, REAPER shows Studio first.
+
 ## Version 10.59.00
 - **Public transport: which stop, and can I make it.** In Maps › Public transport, a stop's departures board now says how many minutes on foot the stop is from you and lists the other stops around it, so you can pick the closest one. Each departure says `You'll make it`, `Hurry` or `Too late` from your walk and the time it leaves, also for the live OASA arrivals at Athens bus stops, and every time is marked live or from the timetable.
 
