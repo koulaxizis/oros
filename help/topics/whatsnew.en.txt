@@ -3,6 +3,11 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.57.00
+- **Files keeps its memory with big Drive folders.** With a computer's folders in Drive (tens of thousands of files) every sync downloaded and rewrote the whole list of files, and on orOS USB the page ran out of memory and froze. Now the list in hand is used while nothing changed in the cloud, a burst of saves goes up in one write a minute later, and the automatic look waits five minutes after a big read. Your changes stay queued on the device until they are up; Sync now, coming back to orOS and going online still sync at once.
+- **Programs' notifications on orOS USB.** Programs on the computer (Steam, Proton Mail Bridge and other Flatpak programs) show their notifications in orOS's notification centre; Settings › Notifications has a switch for them.
+- **Send a file to a phone over Bluetooth (orOS USB).** In Files, a file's menu on the Local disk and on the orOS disk has `Send to a phone (Bluetooth)`; the phone must be paired. Files a phone sends wait for your Accept and go to Downloads.
+
 ## Version 10.56.00
 - **The Dashboard's feed folder on every device.** Set the folder of feed files once, on any device, and the Dashboard uses it on all of them.
 
