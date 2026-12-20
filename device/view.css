@@ -119,3 +119,6 @@
 .dv .dv-run-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dv .dv-run-sub { font-size: 12.5px; color: var(--text-dim); }
 .dv .dv-run-x { margin-top: 0; flex: 0 0 auto; }
+/* Computer card (Q3): Copy all and Save as .txt side by side. */
+.dv .dv-row-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.dv .dv-card[hidden] { display: none; }
