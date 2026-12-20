@@ -417,6 +417,15 @@
     return { v: def, m: 0 };
   }
   function isBool(v) { return v === true || v === false; }
+  // `feed` (W14, BR-TODAY-35): the Dashboard's feed folder in orOS Files,
+  // synced so it is set once for every device; "" = none. Same rule as
+  // OrosSignal.normFolder: no leading /, no . or .. parts, ≤ 300 chars.
+  function isFeed(v) {
+    if (typeof v !== "string") return false;
+    if (v === "") return true;
+    return v.length <= 300 && !/[\u0000-\u001f\u007f\\]/.test(v) && v.charAt(0) !== "/" &&
+      v.split("/").every(function (x) { return x && x !== "." && x !== ".." && x.trim() === x; });
+  }
   // Evening view (T3, BR-TODAY-17): from this hour the summary shows
   // tomorrow on top; 0 = off.
   var DEFAULT_EVE = 19, MIN_EVE = 15, MAX_EVE = 23;
@@ -449,16 +458,18 @@
     // tomorrow at the evening hour (default off). Kept once set.
     var names = normField(raw.names, isBool, true);
     var night = normField(raw.night, isBool, false);
+    var feed = normField(raw.feed, isFeed, "");
     // `att` / `mute` (W5, Π26, BR-TODAY-26): the Dashboard's snoozes,
     // «ξέρω» and muted sources follow the person to every device; kept
     // only once one exists, so older slices keep their exact bytes.
     var att = normMap(raw.att, ATT_MAX, 200, attEntry);
     var mute = normMap(raw.mute, MUTE_MAX, 80, function (v) { return v === 1 ? 1 : null; });
-    if (eve.m > 0 || names.m > 0 || night.m > 0 || Object.keys(att).length || Object.keys(mute).length) {
+    if (eve.m > 0 || names.m > 0 || night.m > 0 || feed.m > 0 || Object.keys(att).length || Object.keys(mute).length) {
       var o = { ver: out.ver, on: out.on, hour: out.hour, absorb: out.absorb };
       if (eve.m > 0) o.eve = eve;
       if (names.m > 0) o.names = names;
       if (night.m > 0) o.night = night;
+      if (feed.m > 0) o.feed = feed;
       if (Object.keys(att).length) o.att = att;
       if (Object.keys(mute).length) o.mute = mute;
       o.apps = apps;
@@ -562,10 +573,10 @@
       apps[id] = { v: w.v, m: w.m };
     });
     function pick(n) { var w = better(a[n], b[n]); return { v: w.v, m: w.m }; }
-    var none = { v: DEFAULT_EVE, m: 0 }, yes = { v: true, m: 0 }, no = { v: false, m: 0 };
+    var none = { v: DEFAULT_EVE, m: 0 }, yes = { v: true, m: 0 }, no = { v: false, m: 0 }, empty = { v: "", m: 0 };
     return normData({ ver: DATA_VER, on: pick("on"), hour: pick("hour"), absorb: pick("absorb"),
                       eve: better(a.eve || none, b.eve || none), names: better(a.names || yes, b.names || yes),
-                      night: better(a.night || no, b.night || no), att: mergeMap(a.att, b.att),
+                      night: better(a.night || no, b.night || no), feed: better(a.feed || empty, b.feed || empty), att: mergeMap(a.att, b.att),
                       mute: mergeMap(a.mute, b.mute), apps: apps });
   }
   // One real change, stamped at the change (R27). Same value → same data.
@@ -579,7 +590,8 @@
       d.apps[appId] = { v: value, m: cur ? Math.max(m, cur.m + 1) : m };
       return normData(d);
     }
-    var check = name === "hour" ? isHour : name === "eve" ? isEve : isBool;
+    var check = name === "hour" ? isHour : name === "eve" ? isEve : name === "feed" ? isFeed : isBool;
+    if (name === "feed" && !has(d, "feed")) d.feed = { v: "", m: 0 };
     if (name === "eve" && !has(d, "eve")) d.eve = { v: DEFAULT_EVE, m: 0 };
     if (name === "names" && !has(d, "names")) d.names = { v: true, m: 0 };
     if (name === "night" && !has(d, "night")) d.night = { v: false, m: 0 };
@@ -591,6 +603,8 @@
   // W10: "Name the first three" (default on), the evening notice (default off).
   function namesOf(data) { var d = normData(data); return d.names ? d.names.v : true; }
   function nightOf(data) { var d = normData(data); return d.night ? d.night.v : false; }
+  // W14: the synced feed folder, or null while no device has set one.
+  function feedOf(data) { var d = normData(data); return d.feed ? d.feed.v : null; }
   function eveOf(data) {
     var d = normData(data);
     return d.eve ? d.eve.v : DEFAULT_EVE;
@@ -653,7 +667,7 @@
     SYNC_WAIT_MS: SYNC_WAIT_MS, DEFAULT_OFF: DEFAULT_OFF, DEFAULT_EVE: DEFAULT_EVE, MIN_EVE: MIN_EVE, MAX_EVE: MAX_EVE, DATA_VER: DATA_VER, ID_RE: ID_RE,
     ymdOf: ymdOf, isYmd: isYmd, addDays: addDays, diff: diff,
     ACTS: ACTS, cleanRow: cleanRow, cleanAct: cleanAct, collectFacts: collectFacts, group: group, trim: trim, counts: counts, worthNotice: worthNotice,
-    namesOf: namesOf, nightOf: nightOf, noticeText: noticeText, tomorrowRows: tomorrowRows, eveText: eveText, NOTICE_NAMES: NOTICE_NAMES, run: run,
+    namesOf: namesOf, nightOf: nightOf, feedOf: feedOf, noticeText: noticeText, tomorrowRows: tomorrowRows, eveText: eveText, NOTICE_NAMES: NOTICE_NAMES, run: run,
     normData: normData, merge: merge, setField: setField, attnOf: attnOf, setAttn: setAttn, ATT_MAX: ATT_MAX, eveOf: eveOf, appOn: appOn, appOnDefault: appOnDefault,
     decide: decide, settled: settled, askText: askText, todayFiles: todayFiles
   };
