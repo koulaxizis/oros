@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.50.00
+- **Dashboard layouts and modes.** Save screens by name and carry them to another device. Work, Home, Travel and Focus each keep their own screen, change with a tap or on a schedule, and can switch orOS to light or dark. Focus shows only what needs you now.
+- **The Dashboard on its own.** It can be installed as an app of its own, and as an Android app.
+
 ## Version 10.49.00
 - **Dashboard windows and groups.** Give a widget your own name, make its text bigger or smaller, minimise it to its title, and put widgets in groups with a heading you can rename, move, minimise or remove. One text size for every widget too. Small tiles take a quarter of a wide screen again.
 

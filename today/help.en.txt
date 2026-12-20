@@ -128,6 +128,17 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - `Text size (all widgets)` makes every widget bigger or smaller; a widget's own size adds to it.
 - Names, groups and sizes are kept on this device only, like the rest of the layout.
 
+## Layouts and modes
+- `Customise › Layouts and modes`: `Save this screen` keeps the layout under a name (up to 12); `Use` puts one back (`Undo` under Profiles brings back the screen before). `Export` writes them all to a file, `Import` reads such a file on another device: only layouts come in, nothing else.
+- Modes `Work`, `Home`, `Travel` and `Focus` each keep their own screen: what you change in one mode stays in it; a mode used for the first time starts from the screen you have then. `Focus` shows only what needs you now (no Tips, Attention only `Now`).
+- Turn on `Mode buttons on the Dashboard` to switch with one tap; a tap holds for the rest of the day. `By schedule` goes back to the schedule.
+- `Schedule`: a mode on chosen days between two times (a time past midnight runs into the next morning). The Dashboard looks every half minute while it is open.
+- Each mode can switch the whole orOS to the light or dark theme when it starts.
+- Everything here stays on this device. Places as a trigger are not offered: orOS does not follow where you are.
+
+## On its own (an app of its own)
+- `orOS Dashboard` can be installed by itself like the other single apps (Settings › Single apps, or the download page), with a `Customise` shortcut. On Android it is also an APK.
+
 ## Attention and feed files
 - `Attention` gathers what needs you from every app (late tasks and those due today are `Now`, the next days `Soon`) and from feed files: `Now`, `Soon`, `Deadline`, `Good to know`. At most 7 `Now` items show open; the rest wait under one button.
 - The `⋯` button of a line tells why it shows and lets you hide it until tomorrow, until Monday, or until it changes (`I know`), or stop a source (`Not interested`). `Show them again` brings everything back.
