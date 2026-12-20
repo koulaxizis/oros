@@ -3,6 +3,13 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.53.00
+- **Score check in Studio.** A track's menu and the piano roll's `Score check` list, most serious first, what a player would question in a part: clashing notes, parallel fifths and octaves, notes outside the key or dromos, leaps, ranges, and the chords; each finding takes you to its bar. The Assistant and Claude can run it too, and check the notes they write.
+- **Greek dromoi.** The key can also be a dromos (rast, ousak, hijaz, hijazkiar, sabah, pireotiko, nikriz…), and `Find the dromos` suggests one from the melody, with the note that tells it apart from its neighbour.
+- **Humanize with a feel.** The piano roll's Humanize takes a feel: tight, medium, loose, lo-fi or laïko.
+- **Lyrics on MIDI clips.** `Lyrics…` in the piano roll puts the words on the notes, split into syllables the Greek way (νύ-χτα, μια, καρ-διά), and checks the prosody: a stressed syllable on a weak beat, syllables without a note. Lyrics travel in MIDI files and in Save to REAPER, as REAPER's own lyric events.
+- **Tuning by ear.** The Tune window zooms (`−` `+`, Ctrl + wheel), shows a playhead you can place, and plays a note as soon as you move it. A small script, in the help, does the same in REAPER.
+
 ## Version 10.52.00
 - **Sound with AI has left Studio.** Making new parts with ACE-Step through orOS Bridge, and the AI mark that came with it, are gone; orOS Bridge 0.17 no longer installs ACE-Step. The Assistant still helps in Studio as before: writing parts, notes, effects, sends and automation.
 

@@ -666,8 +666,13 @@
       <select id="key-s" data-i18n-aria="tu.keyScale"></select>
     </div>
     <p class="hint small" data-i18n="tu.keyHint"></p>
+    <!-- STUDIO-TH TH-2: a dromos on the key's note -->
+    <label class="field" for="key-d" data-i18n="tu.dromos">Dromos</label>
+    <select id="key-d"></select>
+    <p class="hint small" data-i18n="tu.dromosHint"></p>
     <div class="dlg-actions spread">
       <button type="button" id="key-detect" class="chip" data-i18n="tu.detect">Find the key</button>
+      <button type="button" id="key-dfind" class="chip" data-i18n="tu.findDromos">Find the dromos</button>
       <button type="button" id="key-tuner" class="chip" aria-haspopup="dialog" data-i18n="tu.tuner">Tuner</button>
     </div>
     <p id="key-status" class="hint small" aria-live="polite"></p>
@@ -704,15 +709,50 @@
       <button type="button" id="tune-reset" class="chip" data-i18n="tu.reset">Reset</button>
       <label class="tune-sl"><span data-i18n="tu.drift">Drift</span> <input type="range" id="tune-drift" min="0" max="100" step="1"></label>
       <label class="tune-sl"><span data-i18n="tu.vib">Vibrato</span> <input type="range" id="tune-vib" min="0" max="200" step="1"></label>
+      <label class="tune-sl"><input type="checkbox" id="tune-hear" checked> <span data-i18n="tu.hear">Hear while dragging</span></label>
+      <button type="button" id="tune-zout" class="chip" data-i18n-aria="tu.zout">−</button>
+      <button type="button" id="tune-zin" class="chip" data-i18n-aria="tu.zin">+</button>
       <span id="tune-key" class="hint small"></span>
     </div>
     <p id="tune-status" class="hint small" aria-live="polite" hidden></p>
-    <div id="tune-scroll"><canvas id="tune-cv" tabindex="0" data-i18n-aria="tu.grid"></canvas></div>
+    <div id="tune-scroll"><canvas id="tune-cv" tabindex="0" data-i18n-aria="tu.grid"></canvas><div id="tune-ph" aria-hidden="true" hidden></div></div>
     <p id="tune-sel" class="hint small" aria-live="polite"></p>
     <p class="hint small" data-i18n="tu.how"></p>
     <div class="dlg-actions">
       <button type="button" id="tune-cancel" class="chip" data-i18n="btn.cancel">Cancel</button>
       <button type="button" id="tune-apply" class="chip primary" data-i18n="tu.apply">Apply</button>
+    </div>
+  </dialog>
+
+  <!-- STUDIO-TH TH-2: the score check of a track (theory.js) -->
+  <!-- STUDIO-TH TH-4: the clip's lyrics -->
+  <dialog id="ly-dlg" class="float" aria-labelledby="ly-title">
+    <div class="dlg-head">
+      <h2 id="ly-title" data-i18n="ly.btn">Lyrics</h2>
+      <span class="spacer"></span>
+      <button type="button" id="ly-close" class="icon-btn"></button>
+    </div>
+    <p class="hint small" data-i18n="ly.hint"></p>
+    <label class="kb-field ly-field"><span data-i18n="ly.label">Lyrics</span><textarea id="ly-text" rows="8" maxlength="6000" spellcheck="true" autocomplete="off"></textarea></label>
+    <p id="ly-sum" class="small" role="status" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button type="button" id="ly-check" class="chip" data-i18n="ly.check">Check prosody</button>
+      <button type="button" id="ly-save" class="chip primary" data-i18n="ly.save">Save</button>
+    </div>
+  </dialog>
+
+  <dialog id="th-dlg" class="float" aria-labelledby="th-title">
+    <div class="dlg-head">
+      <h2 id="th-title" data-i18n="th.btn">Score check</h2>
+      <span class="spacer"></span>
+      <button type="button" id="th-close" class="icon-btn"></button>
+    </div>
+    <p class="hint small" data-i18n="th.hint"></p>
+    <p id="th-sum" class="small" role="status" aria-live="polite"></p>
+    <ul id="th-list" class="th-list"></ul>
+    <p id="th-guess" class="hint small"></p>
+    <div class="dlg-actions">
+      <button type="button" id="th-again" class="chip" data-i18n="th.again">Check again</button>
     </div>
   </dialog>
 
@@ -843,9 +883,12 @@
     <div id="pr-tools2" class="pr-tools pr-tools2" role="toolbar" data-i18n-aria="pr.more">
       <label class="kb-field"><span data-i18n="pr.qs">Strength %</span><input type="number" id="pr-qs" min="0" max="100" step="5" inputmode="numeric"></label>
       <label class="kb-field"><span data-i18n="pr.sw">Swing %</span><input type="number" id="pr-sw" min="0" max="100" step="5" inputmode="numeric"></label>
+      <label class="kb-field"><span data-i18n="pr.feel">Feel</span><select id="pr-feel"></select></label>
       <button type="button" id="pr-hum" class="chip" data-i18n="pr.hum">Humanize</button>
       <button type="button" id="pr-leg" class="chip" data-i18n="pr.leg">Legato</button>
       <button type="button" id="pr-glue" class="chip" data-i18n="pr.glue">Glue</button>
+      <button type="button" id="pr-check" class="chip" aria-haspopup="dialog" data-i18n="th.btn">Score check…</button>
+      <button type="button" id="pr-lyrics" class="chip" aria-haspopup="dialog" data-i18n="ly.btn">Lyrics…</button>
       <span class="pr-tr" role="group" data-i18n-aria="pr.tr">
         <button type="button" id="pr-tdn12" class="chip small" data-i18n="pr.tdn12" data-i18n-aria="pr.tdn12L">−8ve</button>
         <button type="button" id="pr-tdn" class="chip small" data-i18n="pr.tdn" data-i18n-aria="pr.tdnL">−1</button>

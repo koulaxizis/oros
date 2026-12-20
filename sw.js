@@ -2560,6 +2560,7 @@ var PRECACHE_URLS = [
   "studio/sf2.js",
   "studio/transient.js",
   "studio/compose.js",
+  "studio/theory.js",
   "studio/autosample.js",
   "television/core.js",
   "television/vod.js",
