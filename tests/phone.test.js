@@ -360,9 +360,12 @@ test("widgetData: the Today summary in plain rows for the home-screen widget", (
       { d: "2026-10-14", tm: "09:30", t: "Dentist", a: "Calendar", k: "event" },
       { d: "", tm: "", t: "Daily walk", a: "To-Do", k: "task" },
       { d: "2026-10-15", tm: "", t: "Trip", a: "Calendar", k: "event" }
-    ]
+    ],
+    now: 2
   }, "late first, a row with no day of its own keeps no day, rows without a title are dropped");
-  assert.deepEqual(P.widgetData(null), { day: "", info: "", rows: [] });
+  assert.deepEqual(P.widgetData(null), { day: "", info: "", rows: [], now: 0 });
+  assert.equal(P.widgetData({ today: "2026-10-14", groups: { overdue: [{ title: "a" }], overdueMore: 4, today: [{ title: "b", kind: "event" }], todayMore: 2 } }).now, 7,
+    "«ΤΩΡΑ» = late + due today (events left out), the rows past the cut counted");
   const many = { today: "2026-10-14", apps: [], groups: { today: Array.from({ length: 50 }, (_, i) => ({ title: "t" + i })) } };
   assert.equal(P.widgetData(many).rows.length, 30, "at most 30 rows");
 });

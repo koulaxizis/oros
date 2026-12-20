@@ -125,11 +125,90 @@
       back(key, { failed: 1, why: "error" });
     });
   }
+  // ---------- MT-ASR: subtitles and transcribe (Gate) ----------
+  // why a job failed, for the model (English)
+  var ASR_WHY = { outside: "the file is not in Claude's folders on the orOS disk (ask for its folder with claude_folders_request)", notAllowed: "the owner lets Claude read no files (Files is off in orOS Gate)",
+                  nofile: WHY.nofile, cloud: WHY.cloud, notaudio: "the file has no sound this device can decode", toolong: "more than 3 hours of sound at a time: give start and end",
+                  nosound: "there is no sound to listen to there (no video or sound clip with sound in that stretch)", busy: "Montage was busy (an export or another transcription is running); try again when it is done",
+                  cancelled: "the owner pressed Cancel", download: "the speech model could not be downloaded (offline?)", error: "the speech recognition did not run on this device",
+                  gone: "the project is gone", one: "subtitles works on one project (designs open or named)" };
+  function asrFail(key, code) {
+    busy = false;
+    code = ASR_WHY[code] ? code : "error";
+    back(key, { failed: 1, why: code, notes: [ASR_WHY[code]] });
+  }
+  function hms(v) { var s = Math.round(v), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; s %= 60; return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (s < 10 ? "0" : "") + s; }
+  function heard(r, n) {
+    return n + " lines of speech from " + hms(r.from) + " to " + hms(r.to) + " (language " + r.lang + ", Whisper " + r.model + "); times are per phrase; proofread the text (names and quiet speech can come out wrong)";
+  }
+  // subtitles: speech on one project → titles on its text row, one Undo
+  function subsJob(key, st, id) {
+    busy = true;
+    if (H.pid() !== id) H.open(id);
+    var rg = K.speechRange(H.data().projects[id], st);
+    if (rg.err) { asrFail(key, rg.err); return; }
+    Promise.resolve(H.speech({ project: H.data().projects[id], only: rg.only, from: rg.from, to: rg.to, lang: st.lang, model: st.model })).then(function (r) {
+      var q = H.data().projects[id];
+      if (!q) { asrFail(key, "gone"); return; }
+      var now = Date.now(), next = H.data(), removed = 0, before = JSON.parse(JSON.stringify(q));
+      if (st.clear === "on") { removed = C.subsIn(q, r.from, r.to).length; next = C.clearSubs(next, id, r.from, r.to, now); }
+      var n0 = Object.keys(next.projects[id].items).length;
+      next = C.addSubtitles(next, id, r.cues, now, r.cues.map(function () { return H.uid(); }));
+      var added = Object.keys(next.projects[id].items).length - n0, notes = [heard(r, r.cues.length)];
+      if (added < r.cues.length) notes.push("only " + added + " of " + r.cues.length + " lines fitted: the project holds at most " + C.MAX_ITEMS + " clips");
+      if (removed) notes.push(removed + " earlier titles in that stretch were removed (clear on)");
+      if (!added && !removed) {
+        busy = false;
+        back(key, { ok: 1, n: 0, d: 0, per: [], cut: 0, notes: [r.cues.length ? notes[0] : "no speech was heard between " + hms(r.from) + " and " + hms(r.to)], tok: "" });
+        H.toast(t("asr.none"));
+        return;
+      }
+      H.set(next, H.pid() === id);
+      var rec = { tok: newTok(), at: Date.now(), projects: [{ id: id, before: before }] };
+      rec.fp = fp(stateOf(rec));
+      return put(rec).then(function () {
+        busy = false;
+        back(key, { ok: 1, n: added + removed, d: 1, per: [{ name: next.projects[id].name, n: added + removed }], cut: 0, notes: notes, tok: rec.tok });
+        H.undoToast(t("sub.added", { n: added }), function () { undo({ tok: rec.tok }); });
+      });
+    }).then(null, function (e) { asrFail(key, e && e.code); });
+  }
+  // transcribe: a file of Claude's folders → srt, vtt, json in out; Undo
+  // removes those files
+  function transcribeJob(key, st) {
+    busy = true;
+    Promise.resolve(H.transcribe(st)).then(function (r) {
+      return window.orosRecipes.runOuts([""], [{ op: "export", out: st.out }], function () { return r.files; }).then(function (ex) {
+        var rep = { ok: 1, n: 0, d: 0, per: [], cut: 0, files: (ex.saved || []).length, notes: [r.cues.length ? heard(r, r.cues.length) : "no speech was heard in the file; the files are empty"], tok: "" };
+        window.orosRecipes.outRep(rep, ex);
+        if (!(ex.saved || []).length) { busy = false; back(key, rep); return; }
+        var rec = { tok: newTok(), at: Date.now(), projects: [], files: ex.saved.slice(0, 10) };
+        rec.fp = fp(stateOf(rec));
+        return put(rec).then(function () {
+          busy = false;
+          rep.tok = rec.tok;
+          back(key, rep);
+          H.toast(t("as.files", { n: ex.saved.length }));
+        });
+      });
+    }).then(null, function (e) { asrFail(key, e && e.code); });
+  }
+
   function edit(rq) {
     var key = rq && typeof rq.key === "string" ? rq.key : "";
     var chk = K.check(rq && rq.steps);
     if (chk.ok && chk.steps[0].op === "create") { create(key, chk.steps[0]); return; }
+    if (chk.ok && chk.steps[0].op === "transcribe") {
+      if (busy) { H.toast(t("as.bad")); back(key, { failed: 1, why: "busy", notes: [ASR_WHY.busy] }); return; }
+      transcribeJob(key, chk.steps[0]);
+      return;
+    }
     var ids = rq && Array.isArray(rq.docs) ? rq.docs.filter(function (id) { return typeof id === "string" && H.data().projects[id]; }).slice(0, 300) : [];
+    if (chk.ok && chk.steps[0].op === "subtitles" && ids.length && !busy) {
+      if (ids.length > 1) { back(key, { failed: 1, why: "one", notes: [ASR_WHY.one] }); return; }
+      subsJob(key, chk.steps[0], ids[0]);
+      return;
+    }
     if (!chk.ok || !ids.length || busy) {
       H.toast(t("as.bad"));
       back(key, { failed: 1, why: !chk.ok ? "bad" : busy ? "busy" : "gone" });
@@ -193,9 +272,11 @@
         next = x.made ? C.delProject(next, x.id, now) : C.restoreProject(next, x.id, x.before, now);
         if (x.id === H.pid() && !x.made) open = true;
       });
-      H.set(next, open);
+      if (rec.projects.length) H.set(next, open);
+      /* MT-ASR: the files a transcribe saved leave the disk */
+      if (rec.files && rec.files.length && !rec.projects.length && H.rm) H.rm(rec.files);
       rec.st = "undone";
-      rec.projects = [];   /* nothing left to undo: the copies go */
+      rec.projects = []; rec.files = [];   /* nothing left to undo: the copies go */
       return put(rec).then(function () {
         H.toast(t("as.undone"));
         back(key, { ok: 1 });

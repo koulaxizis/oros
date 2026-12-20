@@ -223,7 +223,7 @@ test("K3 the Android widgets' command button opens the bar", () => {
   const ph = read("phone.js"), w = read("android/app/src/main/java/online/useoros/twa/Widgets.java");
   assert.match(ph, /cmd: \["", null\]/);
   assert.match(ph, /root\.__orosOpenCmdBar\(\)/);
-  assert.match(read("shell.js"), /window\.__orosOpenCmdBar = function \(\) \{ openCmdBar\(\); \}/);
+  assert.match(read("shell.js"), /window\.__orosOpenCmdBar = function \(text\) \{\s*openCmdBar\(typeof text === "function" \? text : cmdClean\(text\)\);/, "no text = the empty bar, as before (Πίνακας W7 hands text)");
   assert.match(w, /R\.id\.w_cmd, open\(c, "cmd"\)/);
   for (const l of ["widget_quick", "widget_today"]) {
     assert.match(read("android/app/src/main/res/layout/" + l + ".xml"), /@\+id\/w_cmd"[^>]*contentDescription="@string\/widget_cmd"/);

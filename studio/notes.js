@@ -202,7 +202,7 @@
     for (var t = 0; t < ntr && t < 256 && pos + 8 <= bytes.length; t++) {
       var id = tag(), len = u32(), end = Math.min(bytes.length, pos + len);
       if (id !== "MTrk") { pos = end; t--; if (pos >= bytes.length) break; continue; }
-      var tick = 0, status = 0, tr = { name: "", ev: [], prog: {} }, count = 0;
+      var tick = 0, status = 0, tr = { name: "", ev: [], prog: {}, ly: [] }, count = 0;
       while (pos < end) {
         if (++count > 400000) throw smfError("size");
         tick += vlq();
@@ -217,6 +217,7 @@
           if (type === 0x51 && ml === 3 && !smpte) tempos.push([tick, (bytes[at] << 16) | (bytes[at + 1] << 8) | bytes[at + 2]]);
           else if (type === 0x58 && ml >= 2 && !sig) sig = [bytes[at], Math.pow(2, bytes[at + 1])];
           else if ((type === 0x03 || type === 0x04) && !tr.name) tr.name = text(bytes, at, ml);
+          else if (type === 0x05 && tr.ly.length < MAX_NOTES) tr.ly.push(utf8(bytes, at, Math.min(ml, 64)));   // TH-4: a lyric syllable
           else if (type === 0x2f) { pos = end; break; }
           status = 0;                                     // meta and sysex cancel running status
         } else if (status === 0xf0 || status === 0xf7) {
@@ -261,8 +262,36 @@
         var notes = byCh[ch].sort(cmpNote).slice(0, MAX_NOTES);
         if (notes.length) parts.push({ name: tr.name, ch: +ch, prog: tr.prog[ch] != null ? tr.prog[ch] : null, notes: notes });
       });
+      var lt = lyricsText(tr.ly), first = parts.filter(function (p) { return p.name === tr.name; }).pop();
+      if (lt && parts.length) (first || parts[parts.length - 1]).ly = lt;
     });
     return { format: format, ppq: ppq, bpm: clamp(bpm, 30, 300), sig: sig, name: name, tracks: parts };
+  }
+  // TH-4: UTF-8 text (a lone Latin-1 byte reads as itself)
+  function utf8(bytes, at, n) {
+    var s = "";
+    for (var i = at; i < at + n; i++) {
+      var c = bytes[i], k = c >= 0xf0 ? 3 : c >= 0xe0 ? 2 : c >= 0xc0 ? 1 : 0, v = k === 3 ? c & 7 : k === 2 ? c & 15 : k === 1 ? c & 31 : c;
+      if (k && i + k < at + n && [1, 2, 3].slice(0, k).every(function (j) { return (bytes[i + j] & 0xc0) === 0x80; })) {
+        for (var j = 1; j <= k; j++) v = (v << 6) | (bytes[i + j] & 0x3f);
+        i += k;
+      } else v = c;
+      s += v >= 32 && v !== 127 ? String.fromCodePoint(v) : " ";
+    }
+    return s;
+  }
+  // karaoke syllables → lyrics text: "-" at the end joins the next syllable
+  // (kept as Studio's split mark), "/" or "\\" at the start begins a line
+  function lyricsText(list) {
+    var out = "";
+    (list || []).forEach(function (raw) {
+      var x = String(raw), nl = /^\s*[\/\\]/.test(x);
+      x = x.replace(/^\s*[\/\\]/, "").trim();
+      if (!x) return;
+      if (out) out += nl ? "\n" : /-$/.test(out) ? "" : " ";
+      out += x;
+    });
+    return out.slice(0, 6000);
   }
   function text(bytes, at, n) {
     var s = "";
@@ -288,6 +317,17 @@
       String(s || "").slice(0, 40).split("").forEach(function (c) { var n = c.charCodeAt(0); out.push(n >= 32 && n < 127 ? n : 63); });
       return out;
     }
+    function utf8Bytes(str) {
+      var out = [];
+      Array.from(str).forEach(function (ch) {
+        var c = ch.codePointAt(0);
+        if (c < 0x80) out.push(c);
+        else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+        else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+        else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      });
+      return out;
+    }
     function metaHead(name) {
       var us = Math.round(60000000 / bpm), ev = [];
       if (name) { var nb = ascii(name); ev.push([0, 0, [0xff, 0x03].concat(vlqBytes(nb.length), nb)]); }
@@ -299,6 +339,10 @@
       var ev = [], ch = clamp(p.ch | 0, 0, 15);
       if (p.name && type === 1) { var nb = ascii(p.name); ev.push([0, 0, [0xff, 0x03].concat(vlqBytes(nb.length), nb)]); }
       if (ch !== 9 && isNum(p.prog)) ev.push([0, 1, [0xc0 | ch, clamp(p.prog | 0, 0, 127)]]);
+      (p.lyrics || []).forEach(function (y) {           // TH-4: [beat, syllable] as lyric events
+        var tb = utf8Bytes(String(y[1]).slice(0, 64));
+        if (tb.length) ev.push([Math.round(y[0] * PPQ), 0, [0xff, 0x05].concat(vlqBytes(tb.length), tb)]);
+      });
       p.notes.forEach(function (q) {
         var a = Math.round(q[1] * PPQ), b = Math.max(a + 1, Math.round((q[1] + q[2]) * PPQ));
         ev.push([a, 3, [0x90 | ch, q[0] & 127, clamp(q[3] | 0, 1, 127)]]);

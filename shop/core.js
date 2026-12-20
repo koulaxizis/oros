@@ -21,7 +21,9 @@
 //   { a, m (ms, read at), cur, base: { today, month, year, top },
 //     xs ("" = extras read, or why not: "missing" | "auth" | "error"),
 //     x: { on: [areas], err: { area: code }, sales, titles, stock,
-//          splits, costs, stores } | null }
+//          splits, costs, stores, dates, site (the site's host name),
+//          att ([signal], Πίνακας W3), wg (widget declaration,
+//          PIN-WG) } | null }
 // Money is in cents (integers). One entry per shop, the newer read
 // wins whole (merge: higher m, then the larger JSON), so
 // merge(A,B) === merge(B,A) (R5) and get() is canonical (R26).
@@ -37,6 +39,25 @@
   var CUR = /^[A-Z]{3}$/;
   var MAX_TITLES = 300, MAX_STOCK = 100, MAX_PARTNERS = 200, MAX_STORES = 200, MAX_COST_ROWS = 300, MAX_TOP = 50;
   var PULL_MS = 15 * 60 * 1000;   // while the app is open
+  // Πίνακας W3 (PIN-WG): the digest areas "attention" (signals) and
+  // "widgets" (a declaration drawn by the Dashboard) are kept as the
+  // contract cleans them (today/signal.js, OrosSignal); without it
+  // they are left out. Not in AREAS: they open no tab here.
+  var PIN_AREAS = ["attention", "widgets"];
+  var ATT_MAX = 60;
+  var SIG = (function () {
+    if (root && root.OrosSignal) return root.OrosSignal;
+    try { return typeof require === "function" ? require("../today/signal.js") : null; } catch (e) { return null; }
+  })();
+  function isErrArea(k) { return AREAS.indexOf(k) >= 0 || PIN_AREAS.indexOf(k) >= 0; }
+  // the site's address → its producer id (host name) for the Dashboard
+  function siteOf(v) { return SIG && typeof v === "string" ? SIG.siteProducer(v) : ""; }
+  function pinAtt(list, site) {
+    if (!SIG || !site || !Array.isArray(list)) return null;
+    var l = SIG.cleanList(list, { id: site, name: site }, false).slice(0, ATT_MAX).map(SIG.signalOut);
+    return l.length ? l : null;
+  }
+  function pinWg(w, site) { return SIG && site ? SIG.normWidgets(w, { id: site, name: site }) : null; }
 
   function isObj(o) { return !!o && typeof o === "object" && !Array.isArray(o); }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -223,9 +244,16 @@
       else if (k === "bookstores") r = pStores(v.now, today);
       if (r) { out[k === "bookstores" ? "stores" : k] = r; out.on.push(k); }
     });
-    if (isObj(d.errors)) Object.keys(d.errors).sort().forEach(function (k) { if (AREAS.indexOf(k) >= 0) out.err[k] = code(d.errors[k]); });
+    if (isObj(d.errors)) Object.keys(d.errors).sort().forEach(function (k) { if (isErrArea(k)) out.err[k] = code(d.errors[k]); });
     var dd = isObj(a.dates) ? pDates(a.dates) : null;
     if (dd) out.dates = dd;
+    var site = siteOf(d.site);
+    if (site) {
+      out.site = site;
+      var att = pinAtt(a.attention, site), wg = pinWg(a.widgets, site);
+      if (att) out.att = att;
+      if (wg) out.wg = wg;
+    }
     return out;
   }
 
@@ -272,7 +300,7 @@
     };
     if (isObj(e.x)) {
       var x = e.x, nx = { on: Array.isArray(x.on) ? AREAS.filter(function (k) { return x.on.indexOf(k) >= 0; }) : [], err: {} };
-      if (isObj(x.err)) Object.keys(x.err).sort().forEach(function (k) { if (AREAS.indexOf(k) >= 0) nx.err[k] = code(x.err[k]); });
+      if (isObj(x.err)) Object.keys(x.err).sort().forEach(function (k) { if (isErrArea(k)) nx.err[k] = code(x.err[k]); });
       if (isObj(x.sales)) {
         nx.sales = {};
         ["today", "month", "year"].forEach(function (k) {
@@ -312,7 +340,14 @@
                    pre: (Array.isArray(x.dates.pre) ? x.dates.pre : []).map(nPre).filter(Boolean).slice(0, MAX_PRE) };
         if (dv.ev.length || dv.pre.length) nx.dates = dv;
       }
-      out.x = pick(nx, ["on", "err", "sales", "titles", "stock", "splits", "costs", "stores", "dates"]);
+      var site = typeof x.site === "string" && SIG && /^[a-z0-9][a-z0-9.-]{0,62}$/.test(x.site) ? x.site : "";
+      if (site) {
+        nx.site = site;
+        var att = pinAtt(x.att, site), wg = pinWg(x.wg, site);
+        if (att) nx.att = att;
+        if (wg) nx.wg = wg;
+      }
+      out.x = pick(nx, ["on", "err", "sales", "titles", "stock", "splits", "costs", "stores", "dates", "site", "att", "wg"]);
     }
     return out;
   }
@@ -396,7 +431,7 @@
   function fold(s) { return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/ς/g, "σ"); }
 
   var api = {
-    VER: VER, KEY: KEY, AREAS: AREAS, PULL_MS: PULL_MS,
+    VER: VER, KEY: KEY, AREAS: AREAS, PIN_AREAS: PIN_AREAS, PULL_MS: PULL_MS,
     cents: cents, name: name, dayOf: dayOf,
     reqs: reqs, parseSales: parseSales, parseTop: parseTop, parseDigest: parseDigest, fromAnswers: fromAnswers,
     empty: empty, normalize: normalize, serialize: serialize, merge: merge, put: put,

@@ -313,6 +313,8 @@
       "ev.cont": "Day {a} of {b}",
       "ev.field.remind": "Reminder",
       "rem.none": "None",
+      "rem.add": "+ Another reminder",
+      "rem.more": "Another reminder",
       "rem.min": "{n} min before",
       "rem.hour": "{n} h before",
       "rem.day": "{n} day(s) before",
@@ -575,6 +577,8 @@
       "ev.cont": "Ημέρα {a} από {b}",
       "ev.field.remind": "Υπενθύμιση",
       "rem.none": "Καμία",
+      "rem.add": "+ Ακόμη μία υπενθύμιση",
+      "rem.more": "Ακόμη μία υπενθύμιση",
       "rem.min": "{n} λεπτά πριν",
       "rem.hour": "{n} ώρες πριν",
       "rem.day": "{n} μέρες πριν",
@@ -1307,7 +1311,7 @@ function transientNote(title, body) {
   // Declared HERE (moved up from §3b in v0.3): sanitizeEvent runs
   // at load and at merge time, so the presets must be initialized
   // before any sanitizer ever touches an event.
-  var REMIND_PRESETS = [5, 15, 30, 60, 1440, 4320, 7200];
+  var REMIND_PRESETS = [5, 15, 30, 60, 1440, 4320, 7200, 10080, 20160, 43200];
 
   // Fixed label palette — deterministic across devices (stored
   // verbatim inside the synced blob; theme-independent by design).
@@ -1547,7 +1551,21 @@ function transientNote(title, body) {
     // Time zone (wave 5): only on timed events, LAST key and left out
     // when unset, so older events keep their exact bytes.
     if (start && validTzName(e.tz)) out.tz = e.tz;
+    // More reminders (GL-CAL-YEARLY): after everything, only when set.
+    var more = remindMoreOf(e.remindMore, remindMin);
+    if (more) out.remindMore = more;
     return out;
+  }
+  // remindMore as every device stores it (occur.js normRemindMore,
+  // same rule inline so a stale occur.js never drops it).
+  function remindMoreOf(a, first) {
+    if (OCC && typeof OCC.normRemindMore === "function") return OCC.normRemindMore(a, first);
+    if (!Array.isArray(a) || REMIND_PRESETS.indexOf(first) === -1) return null;
+    var out = [];
+    a.forEach(function (v) { if (REMIND_PRESETS.indexOf(v) !== -1 && v !== first && out.indexOf(v) === -1) out.push(v); });
+    out.sort(function (x, y) { return x - y; });
+    out = out.slice(0, 4);
+    return out.length ? out : null;
   }
   // Wave 8: a subscribed calendar { id, url, name, color, mtime }
   // (calendar/subs.js). Same colour list as the labels.
@@ -5710,6 +5728,63 @@ function transientNote(title, body) {
     var v = parseInt(sel.value, 10);
     return REMIND_PRESETS.indexOf(v) !== -1 ? v : null;
   }
+  // GL-CAL-YEARLY: the first reminder and the ones under it, as
+  // { remindMin, remindMore } (the shortest first: occur.js splitLeads).
+  function dlgReadLeads() {
+    var all = [], first = dlgReadRemind();
+    if (first) all.push(first);
+    var box = $("ev-remind-more");
+    if (box && !isHh(dlgLabelId)) {
+      Array.prototype.forEach.call(box.querySelectorAll("select"), function (sel) {
+        var v = parseInt(sel.value, 10);
+        if (REMIND_PRESETS.indexOf(v) !== -1) all.push(v);
+      });
+    }
+    return OCC.splitLeads(all);
+  }
+  function remFillSelect(sel) {
+    var none = document.createElement("option");
+    none.value = "";
+    none.textContent = t("rem.none");
+    sel.appendChild(none);
+    REMIND_PRESETS.forEach(function (m) {
+      var o = document.createElement("option");
+      o.value = String(m);
+      o.textContent = remLabel(m);
+      sel.appendChild(o);
+    });
+  }
+  // A calendar shared with the household keeps one reminder per
+  // device (house.js): no more reminders there.
+  function remAddSync() {
+    var box = $("ev-remind-more"), add = $("ev-remind-add");
+    if (!box || !add) return;
+    var hh = isHh(dlgLabelId);
+    box.hidden = hh;
+    add.hidden = hh || box.children.length >= 4;
+  }
+  // One more reminder select; None takes it away again.
+  function remAddMore(val) {
+    var box = $("ev-remind-more");
+    if (!box || box.children.length >= 4) return null;
+    var sel = document.createElement("select");
+    sel.setAttribute("aria-label", t("rem.more"));
+    remFillSelect(sel);
+    sel.value = val ? String(val) : "";
+    sel.addEventListener("change", function () {
+      if (!sel.value) { sel.remove(); remAddSync(); }
+    });
+    box.appendChild(sel);
+    remAddSync();
+    return sel;
+  }
+  function remSetMore(list) {
+    var box = $("ev-remind-more");
+    if (!box) return;
+    while (box.firstChild) box.removeChild(box.firstChild);
+    (Array.isArray(list) ? list : []).forEach(function (v) { if (REMIND_PRESETS.indexOf(v) !== -1) remAddMore(v); });
+    remAddSync();
+  }
 
   function remLabel(min) {
     if (min >= 1440) return t("rem.day").replace("{n}", String(Math.round(min / 1440)));
@@ -5778,17 +5853,13 @@ function transientNote(title, body) {
     });
   }
   if ($("ev-remind")) {
-    var remSel = $("ev-remind");
-    var noneOpt = document.createElement("option");
-    noneOpt.value = "";
-    noneOpt.textContent = t("rem.none");
-    remSel.appendChild(noneOpt);
-    REMIND_PRESETS.forEach(function (m) {
-      var o = document.createElement("option");
-      o.value = String(m);
-      o.textContent = remLabel(m);
-      remSel.appendChild(o);
-    });
+    remFillSelect($("ev-remind"));
+    if ($("ev-remind-add")) {
+      $("ev-remind-add").addEventListener("click", function () {
+        var sel = remAddMore("");
+        if (sel) sel.focus();
+      });
+    }
   }
   if ($("ev-repeat") && $("ev-rep-unit")) {
     ["D", "W", "M", "Y"].forEach(function (u) {
@@ -5885,6 +5956,7 @@ function transientNote(title, body) {
   }
 
   function renderDlgLabels() {
+    remAddSync();
     var row = $("ev-label-row");
     row.textContent = "";
     var mk = function (id, name, color) {
@@ -6147,6 +6219,7 @@ function transientNote(title, body) {
     if (remSel) {
       remSel.value = (existing && existing.remindMin) ? String(existing.remindMin) : "";
     }
+    remSetMore(existing && existing.remindMin ? existing.remindMore : null);
 
     dlgLabelId = existing ? existing.labelId : null;
     renderDlgLabels();
@@ -6251,7 +6324,7 @@ function transientNote(title, body) {
 
     var location = $("ev-location").value.trim().slice(0, 150);
     var note = $("ev-note").value.trim().slice(0, 500);
-    var remindMin = dlgReadRemind();
+    var leads = dlgReadLeads(), remindMin = leads.remindMin;
     function build(id, rec, day) {
       var span = dateEnd ? OCC.dayNum(dateEnd) - OCC.dayNum(date) : 0;
       var o = {
@@ -6260,6 +6333,7 @@ function transientNote(title, body) {
         recur: rec, remindMin: remindMin, mtime: Date.now()
       };
       if (tz) o.tz = tz;
+      if (leads.remindMore) o.remindMore = leads.remindMore;
       return sanitizeEvent(o);
     }
 
@@ -7104,6 +7178,7 @@ function transientNote(title, body) {
   function sameEvent(a, b) {
     var ka = ["date", "dateEnd", "start", "end", "title", "note", "location", "labelId", "remindMin", "tz"];
     for (var i = 0; i < ka.length; i++) if (a[ka[i]] !== b[ka[i]]) return false;
+    if (JSON.stringify(a.remindMore || null) !== JSON.stringify(b.remindMore || null)) return false;
     return JSON.stringify(a.recur) === JSON.stringify(b.recur);
   }
   function importIcsText(text, name) {
@@ -7127,7 +7202,7 @@ function transientNote(title, body) {
       var ev = sanitizeEvent({
         id: pe.id, date: pe.date, dateEnd: pe.dateEnd, start: pe.start, end: pe.end,
         title: pe.title, note: pe.note, location: pe.location, labelId: lid,
-        recur: pe.recur, remindMin: pe.remindMin, tz: pe.tz || null, mtime: 0
+        recur: pe.recur, remindMin: pe.remindMin, remindMore: pe.remindMore, tz: pe.tz || null, mtime: 0
       });
       if (!ev) return;
       var cur = byId[ev.id];
@@ -7376,7 +7451,7 @@ function transientNote(title, body) {
       var ev = sanitizeEvent({
         id: pe.id, date: pe.date, dateEnd: pe.dateEnd, start: pe.start, end: pe.end,
         title: pe.title, note: pe.note, location: pe.location, labelId: lblOf[x.cal.id] || null,
-        recur: pe.recur, remindMin: pe.remindMin, tz: pe.tz || null, mtime: now
+        recur: pe.recur, remindMin: pe.remindMin, remindMore: pe.remindMore, tz: pe.tz || null, mtime: now
       });
       if (!ev) return;
       state.events.push(ev);
@@ -7517,6 +7592,14 @@ function transientNote(title, body) {
   // Anything else just opens the app.
   window.__orosOpenAt = function (target) {
     if (target && target.openFile) { if (recFile) recFile.openTarget(target.openFile); return; }
+    // Πίνακας W6: { postpone: { ev, date } } → that event's window with
+    // its day one later (a span keeps its length); saved only on Save.
+    var pp = target && typeof target === "object" ? target.postpone : null;
+    if (pp && typeof pp === "object" && typeof pp.ev === "string" && typeof pp.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(pp.date)) {
+      postponeWant = pp.date;
+      __orosCalendarOpen(pp.ev, pp.date);
+      return;
+    }
     var f = target && typeof target === "object" ? target.importIcs : null;
     if (f && typeof f === "object" && typeof f.text === "string") {
       importIcsText(f.text, typeof f.name === "string" ? f.name : "");
@@ -7666,6 +7749,7 @@ function transientNote(title, body) {
   // DL_BRIDGE contract (shell sends __orosOpenCalendar(evId, ymd)).
   // The DL_BRIDGE wraps this as a 2-arg call for backward-compat
   // with the shell's generic routing pattern.
+  var postponeWant = "";
   function __orosCalendarOpen(evId, ymd) {
     // CA2: the shell's live path calls __calDeepLink({ id, date }) —
     // an OBJECT payload — while the staged/boot path calls this with
@@ -7698,9 +7782,18 @@ function transientNote(title, body) {
 
     // Paint settle first (mirrors the checkReminders boot sweep
     // timing — dialogs need the paints finished before showModal).
+    var later = postponeWant === ymd && !validRecur(ev.recur);
+    postponeWant = "";
     setTimeout(function () {
       if (validRecur(ev.recur)) showSerChooser(ev, ymd);
-      else openDlg(ev);
+      else {
+        openDlg(ev);
+        if (later && $("ev-date")) {                 // Πίνακας W6
+          var span = OCC.spanOf(ev);
+          $("ev-date").value = dAdd(ev.date, 1);
+          if ($("ev-date-end")) $("ev-date-end").value = span ? dAdd(ev.date, 1 + span) : "";
+        }
+      }
     }, 60);
   }
   // The shell's live-path contract (verified in shell.js): it calls
@@ -9139,7 +9232,7 @@ function transientNote(title, body) {
   // Wave 1B — start-moment label for emitted reminders (mirrors
   // the shell engine's calRemWhen: "20 Sep · 09:30", locale-aware).
   function remStartLabel(due) {
-    var startTs = due.remTs + due.ev.remindMin * 60000;
+    var startTs = due.remTs + (due.lead || due.ev.remindMin) * 60000;
     var lc = loc();
     var d = new Date(startTs);
     return d.toLocaleDateString(lc, { day: "2-digit", month: "short" }) +
@@ -9169,23 +9262,25 @@ function transientNote(title, body) {
     } catch (e2) { fired = []; }
 
     var due = null;   // earliest due wins — same doctrine as the shell
-    // Walk horizon: today + 8 days. Largest preset is 5 days, so no
-    // occurrence beyond it can have an open reminder window — and
-    // ascending order lets us STOP the walk there (perf + correctness).
+    // Walk horizon: today + 33 days. The largest preset is 30 days
+    // (GL-CAL-YEARLY; 5 before), so no occurrence beyond it can have
+    // an open reminder window — and ascending order lets us STOP the
+    // walk there (perf + correctness).
     var hz = new Date();
-    hz.setDate(hz.getDate() + 8);
+    hz.setDate(hz.getDate() + 33);
     var horizonYmd = ymd(hz.getFullYear(), hz.getMonth(), hz.getDate());
+    function isFired(k) { return fired.indexOf(k) !== -1; }
     state.events.forEach(function (e) {
       if (typeof e.remindMin !== "number" || e.remindMin <= 0) return;
 
+      // Several reminders (GL-CAL-YEARLY): occur.js dueReminder picks
+      // the latest one already due; the older due ones are claimed
+      // with it, so they never come afterwards.
       function check(ts, occYmd) {
-        if (ts < now) return;                       // already started
-        var remTs = ts - e.remindMin * 60000;
-        if (remTs > now) return;                    // not due yet
-        var remKey = "rem:" + e.id + ":" + occYmd;
-        if (fired.indexOf(remKey) !== -1) return;
-        if (!due || remTs < due.remTs) {
-          due = { remTs: remTs, ev: e, remKey: remKey };
+        var r = OCC.dueReminder(e, occYmd, ts, now, isFired);
+        if (!r) return;
+        if (!due || r.remTs < due.remTs) {
+          due = { remTs: r.remTs, ev: e, remKey: r.key, lead: r.lead, claim: r.claim };
         }
       }
 
@@ -9204,7 +9299,7 @@ function transientNote(title, body) {
     if (!due) return;
     // Claim BEFORE notifying — whichever engine claims first, the
     // other must stay silent one tick later.
-    fired.push(due.remKey);
+    (due.claim || [due.remKey]).forEach(function (k) { if (fired.indexOf(k) === -1) fired.push(k); });
     try {
       localStorage.setItem(REM_FIRED_KEY,
         JSON.stringify(fired.slice(-500)));
@@ -9285,6 +9380,8 @@ function transientNote(title, body) {
       mtime: e.mtime
     };
     if (start && validTzName(e.tz)) out.tz = e.tz;   // last key, only when set
+    var more2 = remindMoreOf(e.remindMore, remindMin);
+    if (more2) out.remindMore = more2;               // GL-CAL-YEARLY, after tz
     return out;
   }
   function mergeSanitizeTomb(d) {

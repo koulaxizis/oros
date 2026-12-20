@@ -360,6 +360,7 @@
     "files/photo-caption.js",
     "files/photo-search.js",
     "files/photos.js",
+    "files/space.js",
     "files/tags.js"
    ]
   },
@@ -1116,7 +1117,8 @@
   {
    "app": "studio",
    "files": [
-    "studio/studio.js"
+    "studio/studio.js",
+    "studio/theory.js"
    ]
   },
   {
