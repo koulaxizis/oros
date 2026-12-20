@@ -14,6 +14,11 @@ const H = require("../chores/house.js");
 const C = require("../household/core.js");
 
 const TODAY = "2026-10-24";
+// The wheel keeps marks of whole recent months by the clock
+// (chores/core.js pruneBeforeYmd): the clock stands on TODAY, or the
+// marks of October 2026 fall out once that is far enough back
+// (CI health ci-health#12, from November 2027).
+Date.now = () => Date.parse(TODAY + "T12:00:00Z");
 function data(more) {
   return Object.assign({
     ver: 1,

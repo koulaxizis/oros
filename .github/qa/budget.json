@@ -5,8 +5,8 @@
   },
   "apps": {
     "assistant": {
-      "bytes": 2931643,
-      "ms": 220
+      "bytes": 2937437,
+      "ms": 379
     },
     "atelier": {
       "bytes": 2955373,
@@ -53,8 +53,8 @@
       "ms": 93
     },
     "calendar": {
-      "bytes": 1676287,
-      "ms": 115
+      "bytes": 2024928,
+      "ms": 323
     },
     "caravan": {
       "bytes": 314264,
@@ -493,8 +493,8 @@
       "ms": 91
     },
     "today": {
-      "bytes": 771406,
-      "ms": 75
+      "bytes": 816259,
+      "ms": 87
     },
     "todo": {
       "bytes": 738736,

@@ -92,13 +92,17 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   overflow-y: auto;
   padding: 12px 12px 32px;
 }
-/* Widgets (wave 48): a two-column grid at every width. Tiles (clock,
-   weather, water) share a row when small, even on a phone; lists are
-   full width until 900 px, then a small list takes one column. */
-#cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+/* Widgets (Πίνακας W1b): a 12-column grid. S = 3 columns, M = 6,
+   L = 9, F = 12 from 900 px; from 600 px S and M take half a row; on
+   a phone one column, two S or M tiles (clock, weather, water) share a
+   row. */
+#cols { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; align-items: start; grid-auto-flow: row dense; }
 #cols > * { grid-column: 1 / -1; min-width: 0; }
-#cols > .w.kind-tile.size-small { grid-column: auto; }
+#cols > .w.kind-tile.size-S, #cols > .w.kind-tile.size-M { grid-column: span 6; }
 #cols > .empty.wide { grid-column: 1 / -1; }
+@media (min-width: 600px) {
+  #cols > .w.size-S:not(.edit-card), #cols > .w.size-M:not(.edit-card) { grid-column: span 6; }
+}
 .w-top .top { margin-bottom: 0; }
 .w.empty-w .empty { padding: 20px 12px; }
 .tile {
@@ -125,10 +129,10 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .tile-label .ico { margin-top: 0; width: 16px; height: 16px; }
 .tile-label .ico svg { width: 16px; height: 16px; }
 .tile-main { font-size: 1.05rem; font-weight: 700; overflow-wrap: anywhere; }
-.size-wide .tile-main { font-size: 1.25rem; }
+.size-L .tile-main, .size-F .tile-main { font-size: 1.25rem; }
 .tile-sub { font-size: 0.85rem; color: var(--text-dim); overflow-wrap: anywhere; }
 .clock-time { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.size-wide .clock-time { font-size: 2.6rem; }
+.size-L .clock-time, .size-F .clock-time { font-size: 2.6rem; }
 .clock-date { font-size: 0.88rem; color: var(--text-dim); }
 
 /* Customise */
@@ -399,8 +403,12 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 /* ---------- 6. Wide screens + reduced motion ---------- */
 @media (min-width: 900px) {
   #main { padding: 16px 20px 40px; }
-  #cols > .w.kind-list.size-small:not(.edit-card) { grid-column: auto; }
-  #cols > .w.size-small.edit-card { grid-column: auto; }
+  /* :not(.edit-card) matches the weight of the 600 px rule above,
+     which would otherwise keep S at half a row. */
+  #cols > .w.size-S:not(.edit-card) { grid-column: span 3; }
+  #cols > .w.size-M:not(.edit-card) { grid-column: span 6; }
+  #cols > .w.size-L:not(.edit-card) { grid-column: span 9; }
+  #cols > .w.size-F:not(.edit-card) { grid-column: 1 / -1; }
   /* Masonry (wave 49, today.js flow): two stacks, no gaps */
   .mason { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
   .mcol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -448,3 +456,174 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .w-eve { margin-bottom: 12px; border-color: var(--accent); }
 .eve-first { border-top: 0; color: var(--text); }
 .more.week { font-size: 0.82rem; }
+
+/* ---------- Πίνακας W1a: «Προσοχή» + feed files (today/attn.js) ---------- */
+.attn-head { cursor: default; flex-wrap: wrap; }
+.attn-head .attn-sp { flex: 1; }
+.attn-head .count { margin-left: 0; }
+.attn-head .attn-hide { font-size: 0.8rem; padding: 3px 10px; }
+.attn-head .attn-hide[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.attn-lv { display: flex; align-items: center; gap: 6px; }
+.attn-lv::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); flex: none; }
+.attn-lv.lv-now::before { background: var(--danger); }
+.attn-lv.lv-soon::before { background: var(--accent); }
+.attn-lv.lv-deadline::before { background: #e0a35a; }
+.attn-lv.lv-forgot::before { background: var(--border); }
+.attn-row.lv-now .r-title { font-weight: 700; }
+.attn-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft); flex: none; }
+.attn-row .open[disabled] { cursor: default; }
+.attn-row .open[disabled]:hover { background: transparent; }
+.attn-more { font-weight: 700; letter-spacing: 1px; }
+.attn-more[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); }
+.attn-row .attn-act { flex: none; align-self: center; margin: 0 4px; height: auto; min-height: 32px; padding: 2px 10px; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attn-why { overflow-wrap: anywhere; color: var(--text-dim); }
+.attn-why strong { color: var(--text); }
+.attn-fold { padding: 2px 0 6px; }
+.attn-fold > .det-act { margin: 0 0 6px 6px; }
+.attn-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.attn-path { overflow-wrap: anywhere; }
+.feed-txt { display: flex; flex-direction: column; padding: 6px 8px; min-width: 0; }
+.feed-txt .r-meta.late { color: var(--danger); }
+.attn-folder { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 6px; }
+.attn-folder label { width: 100%; font-size: 0.85rem; color: var(--text-dim); }
+.attn-folder input { flex: 1 1 180px; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-bg); color: var(--text); font: inherit; }
+.attn-folder .hint { width: 100%; font-size: 0.78rem; color: var(--text-dim); }
+
+.attn-folder select { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-bg); color: var(--text); font: inherit; max-width: 100%; }
+.attn-urls { border-top: 1px solid var(--border); margin-top: 4px; }
+.attn-urls .row .ask { flex: none; }
+
+/* ---------- Πίνακας W3: a site's widgets (today/ext.js) ---------- */
+.x-w .group-head { cursor: default; }
+.x-w .group-head .x-site { font-weight: 500; background: transparent; color: var(--text-dim); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%; }
+.x-stats { list-style: none; margin: 0; padding: 4px 6px 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.x-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft); }
+.x-label { font-size: 0.8rem; color: var(--text-dim); overflow-wrap: anywhere; }
+.x-value { font-size: 1.35rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.x-delta { font-size: 0.8rem; font-weight: 600; }
+.x-delta.up { color: var(--accent); }
+.x-delta.down { color: var(--danger); }
+.x-hint { font-size: 0.75rem; color: var(--text-dim); overflow-wrap: anywhere; }
+.x-w > .det-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 4px 12px 10px; }
+.x-foot .more { flex: 1 1 auto; padding: 0; }
+.x-w .row .open[disabled] { cursor: default; }
+.x-w .row .open[disabled]:hover { background: transparent; }
+
+/* ---------- Πίνακας W4a: «Ρώτα τον Πίνακα» ---------- */
+.ask-form { display: flex; gap: 8px; padding: 4px 12px 8px; }
+.ask-form input { flex: 1 1 auto; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-bg); color: var(--text); font: inherit; }
+.cmd-form { padding: 10px 12px; }
+.cmd-form input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 14px; border-radius: 22px; border: 1px solid var(--border); background: var(--panel-bg); color: var(--text); font: inherit; font-size: 16px; }
+.cmd-form input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ask-w > .ask-acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 8px; }
+.ask-acts .ask-now { color: var(--accent); border-color: var(--accent); }
+.ask-hint { font-size: 0.78rem; }
+
+/* ---------- Πίνακας W9: cash of the next 30 days ---------- */
+.cash-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px 0; }
+.cash-head .tile-label { padding: 0; }
+.cash-open { flex: 0 0 auto; }
+.cash-body { padding: 4px 12px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cash-big { font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+.cash-arrow { color: var(--text-dim); font-weight: 400; }
+.cash-end.neg, .cash-warn, .cash-next .out .cash-a { color: var(--danger); }
+.cash-warn { font-weight: 700; }
+.cash-io { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.9rem; }
+.cash-in { color: var(--text); }
+.cash-out { color: var(--text-dim); }
+.cash-chart { display: block; width: 100%; height: 48px; }
+.cash-line { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.cash-line.neg { stroke: var(--danger); }
+.cash-zero { stroke: var(--text-dim); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.cash-next { list-style: none; margin: 2px 0 0; padding: 0; font-size: 0.86rem; }
+.cash-next li { display: flex; gap: 8px; align-items: baseline; padding: 2px 0; min-width: 0; }
+.cash-d { flex: 0 0 auto; color: var(--text-dim); }
+.cash-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cash-a { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.cash-w .more { padding: 0; }
+
+/* Profiles (Πίνακας W1b) */
+.profiles { margin-bottom: 14px; }
+.profiles h2 { font-size: 1rem; margin-bottom: 4px; }
+.prof-btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+/* Windows and groups (Πίνακας W2a) */
+.w-title { font-size: 0.78rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 4px 2px; overflow-wrap: anywhere; }
+.w-min-btn, .grp-head {
+  width: 100%; display: flex; align-items: center; gap: 8px; min-height: 44px;
+  padding: 8px 12px; text-align: start; font-weight: 700; color: inherit;
+  background: var(--panel-bg); border: 1px solid var(--border); border-radius: 14px;
+}
+.w-min-btn span:nth-child(2), .grp-name { min-width: 0; overflow-wrap: anywhere; }
+.w-min-btn:hover, .w-min-btn:focus-visible, .grp-head:hover, .grp-head:focus-visible { background: var(--accent-soft); }
+.w-min-btn .chev, .grp-head .chev { display: inline-flex; color: var(--text-dim); transition: transform 0.15s; }
+.w-min-btn .chev, .grp-head[aria-expanded="false"] .chev { transform: rotate(-90deg); }
+.grp-head { background: transparent; border: 0; border-bottom: 2px solid var(--border); border-radius: 0; padding-left: 4px; font-size: 1rem; }
+.grp-head .count, .edit-grp .count { margin-left: auto; font-size: 0.8rem; font-weight: 600; color: var(--text-dim); flex: none; }
+.edit-grp { background: var(--accent-soft); border: 1px solid var(--border); border-radius: 14px; }
+.edit-grp .grp-in { flex: 1; font-weight: 700; }
+.edit-card.in-grp { margin-left: 14px; border-left: 3px solid var(--accent); }
+.e-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 8px 8px 52px; }
+.e-in {
+  min-height: 36px; padding: 4px 8px; min-width: 0;
+  background: var(--bg, transparent); border: 1px solid var(--border); border-radius: 8px;
+}
+.e-in.name-in { flex: 1 1 160px; }
+.e-in.grp { flex: 0 1 auto; max-width: 100%; }
+.e-btn.font { padding: 0 8px; border-color: var(--border); font-size: 0.8rem; font-weight: 700; }
+.e-check { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85rem; min-height: 36px; }
+.e-font-all { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 4px; font-weight: 600; }
+@media (max-width: 480px) {
+  .e-more { padding-left: 8px; }
+  .edit-card.in-grp { margin-left: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w-min-btn .chev, .grp-head .chev { transition: none; }
+}
+
+/* Layouts and modes (Πίνακας W2b) */
+.modes { margin: 0 0 12px; }
+.mode-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 700; }
+.sets { margin: 0 0 16px; }
+.sets h3 { font-size: 0.95rem; margin: 14px 0 6px; }
+.set-list { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.set-item { display: flex; align-items: center; gap: 8px; padding: 2px 0 2px 8px; border: 1px solid var(--border); border-radius: 10px; }
+.set-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.set-row-in, .set-rule { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
+.set-in { flex: 1 1 180px; }
+.set-days { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.set-time { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85rem; }
+.set-themes { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.set-theme { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.85rem; }
+/* Πίνακας W8: the day at a glance and planning into a free stretch */
+.day-strip { padding: 6px 12px 2px; }
+.ds-bar { position: relative; height: 12px; border-radius: 6px; background: var(--border); overflow: hidden; }
+.ds-bar span { position: absolute; top: 0; bottom: 0; }
+.ds-busy { background: var(--accent); }
+.ds-free { background: var(--accent-soft); }
+.ds-now { width: 2px; margin-left: -1px; background: var(--text); }
+.ds-hours { position: relative; height: 16px; font-size: 0.7rem; color: var(--text-dim); }
+.ds-hours span { position: absolute; transform: translateX(-50%); }
+.ds-hours span:first-child { transform: none; }
+.ds-hours span:last-child { transform: translateX(-100%); }
+.plan-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 12px; align-items: center; }
+.plan-chip { padding: 4px 10px; border-radius: 99px; border: 1px dashed var(--accent); font-size: 0.85rem; cursor: grab; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row.gap { flex-wrap: wrap; }
+.row.gap .plan-here { margin-left: auto; min-height: 32px; }
+.row.gap.drop { outline: 2px dashed var(--accent); outline-offset: -2px; }
+.plan-menu { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0 2px; }
+.plan-menu .det-act { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-menu[hidden] { display: none; }
+@media (pointer: coarse) { .plan-chips { display: none; } }
+
+/* ---------- Πίνακας W12: AI use ---------- */
+.ai-bar { height: 6px; border-radius: 3px; background: var(--accent-soft); overflow: hidden; }
+.ai-bar span { display: block; height: 100%; background: var(--accent); }
+.ai-bar span.near { background: var(--accent-hover); }
+.ai-bar span.over { background: var(--danger); }
+.ai-body .det-act { align-self: flex-start; }
+.ai-limits { color: var(--accent); text-decoration: underline; }
+.ai-line { font-size: 0.86rem; color: var(--text-dim); overflow-wrap: anywhere; }
+.ai-provs li { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
+.ai-provs .cash-t { flex: 0 1 auto; }
+.ai-provs .cash-a { flex: 0 1 auto; min-width: 0; white-space: normal; color: var(--text-dim); }

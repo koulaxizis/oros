@@ -54,6 +54,9 @@
           s.fx.setSlider(m.i, +m.v);
         }
         break;
+      // the files of filename:N lines (Drum Kit's kits): { N: { channels, srate, data } }; the
+      // effect runs @init again and reads them
+      case "files": if (s && m.files) s.fx.setFiles(m.files); break;
       case "peek": if (s) this.peek(s, m.req); break;
       case "getstate": this.post({ type: "state", uid: m.uid, req: m.req, data: s ? s.fx.getState() : null }); break;
     }

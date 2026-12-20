@@ -1,5 +1,5 @@
 // orOS Studio P2 part 2 (STUDIO-NULL-PARITY, NULL JSFX nulljsfx-20261215-nullstate,
-// rpp.js 1.10.0): what an effect learnt (@serialize: a noise profile, a pattern)
+// rpp.js 1.11.0): what an effect learnt (@serialize: a noise profile, a pattern)
 // travels both ways between Studio and REAPER. A JSFX keeps it in <JS_SER>
 // (float32 LE, seen in REAPER 7.86, C30 forms); a CLAP keeps it as DPF state
 // keys, which NULL JSFX's NULLState (null-jsfx 4.4 web/runtime/null-state.js)
@@ -193,7 +193,7 @@ test("P2.2: Studio loads NULLState lazily and hands it to rpp.js on open, link a
   assert.match(js, /sc\.src = "nullfx\/runtime\/null-state\.js\?v=" \+ VER;/);
   assert.match(js, /concat\(\[rppParamsLoad\(\), rppStateLoad\(\)\]\)/);
   assert.equal((js.match(/nullState: window\.NULLState \|\| null/g) || []).length, 3);
-  assert.equal(R.VERSION, "1.10.0");
+  assert.equal(R.VERSION, "1.11.0");
 });
 
 // the real conversion, once the NULL JSFX 4.4 bundle is in studio/nullfx

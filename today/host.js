@@ -74,6 +74,18 @@
     changed("settings");
     return true;
   }
+  // The Dashboard's snoozes, «ξέρω» and mutes (W5, BR-TODAY-26): kept
+  // in this synced slice so they follow the person to every device.
+  function attn() { return A.attnOf(read()); }
+  function setAttn(st, mute) {
+    var cur = read();
+    var next = A.setAttn(cur, st, mute, Date.now());
+    if (JSON.stringify(next) === JSON.stringify(cur)) return true;
+    if (!write(next)) return false;
+    var s = S();
+    if (s && typeof s.markDirty === "function") s.markDirty();
+    return true;                                // the Dashboard draws itself
+  }
   function registerSlice() {
     var s = S();
     if (!s || typeof s.registerSlice !== "function") { setTimeout(registerSlice, 100); return; }
@@ -91,12 +103,18 @@
   function readLocal() {
     try {
       var o = JSON.parse(localStorage.getItem(LOCAL_KEY));
-      if (o && typeof o === "object" && A.isYmd(o.last)) return { last: o.last, sent: o.sent === true };
+      if (o && typeof o === "object") {
+        var eve = A.isYmd(o.eve) ? o.eve : "";            // W10: the day the evening notice was decided
+        if (A.isYmd(o.last)) return eve ? { last: o.last, sent: o.sent === true, eve: eve } : { last: o.last, sent: o.sent === true };
+        if (eve) return { last: "", sent: false, eve: eve };
+      }
     } catch (e) {}
     return { last: "", sent: false };
   }
   function writeLocal(o) {
-    try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ last: o.last, sent: !!o.sent })); } catch (e) {}
+    var v = { last: o.last || "", sent: !!o.sent };
+    if (A.isYmd(o.eve)) v.eve = o.eve;
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(v)); } catch (e) {}
   }
 
   function changed(why) {
@@ -233,6 +251,38 @@
       return apps.filter(function (a) { return n[a.id]; }).map(function (a) { return { id: a.id, name: a.name, n: n[a.id] }; });
     });
   }
+  // Πίνακας W9 (BR-TODAY-30): the inputs of the cash forecast, from the
+  // Budget and Billing providers' cash(ctx, days) (read-only), when
+  // they are switched on in the summary. Never under Sensitive work.
+  // → Promise<null | { strict: true } | { cur, start, other, moves, late }>
+  // only (W11): the app ids the reader may read; others are left out.
+  function cash(days, only) {
+    days = Math.max(7, Math.min(90, Math.floor(Number(days)) || 30));
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var apps = todayApps().filter(function (a) {
+      return (a.id === "budget" || a.id === "invoices") && A.appOn(data, a.id) && (!Array.isArray(only) || only.indexOf(a.id) >= 0);
+    });
+    if (!apps.length) return Promise.resolve(null);
+    if (strictOn()) return Promise.resolve({ strict: true });
+    return Promise.all(apps.map(function (a) { return loadApp(a, version); })).then(function () {
+      var ctx = { today: today, horizon: days, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
+                  addDays: A.addDays, diff: A.diff, strict: false };
+      function ask(id) {
+        var on = apps.some(function (a) { return a.id === id; }), p = on ? provider(id) : null;
+        if (!p || typeof p.cash !== "function") return null;
+        try { return p.cash(ctx, days); } catch (x) { return null; }
+      }
+      var b = ask("budget");
+      ctx.cur = b && b.cur ? b.cur : "EUR";
+      var iv = ask("invoices");
+      if (!b && !iv) return null;
+      return { cur: ctx.cur, start: b ? b.start : null, other: b ? b.other : 0,
+               moves: (b && b.moves || []).concat(iv && iv.moves || []),
+               late: iv ? iv.late : { in: 0, out: 0 }, today: today };
+    });
+  }
   function agendaApps() {
     return todayApps().map(function (a) { return a.id; }).filter(function (id) { return !NEVER_AGENDA[id]; });
   }
@@ -296,26 +346,96 @@
     var N = root.orosNotifs;
     if (!(N && typeof N.emit === "function")) return;
     var data = read(), local = readLocal(), now = Date.now();
+    eveTick(N, data, local, now);
     var step = A.decide({
       on: data.on.v, hour: data.hour.v, now: now, last: local.last,
       settled: isSettled(now), emptyAt: emptyAt, syncAt: sync.at
     });
     if (step !== "build") return;
     building = build(true).then(function (res) {
-      building = null;
       if (res.today !== A.ymdOf(new Date())) return;      // midnight passed while building
       if (!A.worthNotice(res.counts)) { emptyAt = Date.now(); return; }
-      var txt = A.noticeText(res.counts, fullLang());
-      var id = N.emit({
-        ns: "today",
-        key: "day-" + res.today,
-        type: "reminder",
-        title: txt.title,
-        body: txt.body,
-        deepLink: "today:" + res.today
+      return firstNames(res, data).then(function (names) {
+        var txt = A.noticeText(res.counts, fullLang(), names);
+        var id = N.emit({
+          ns: "today",
+          key: "day-" + res.today,
+          type: "reminder",
+          title: txt.title,
+          body: txt.body,
+          deepLink: "today:" + res.today
+        });
+        writeLocal({ last: res.today, sent: !!id || inboxHas("today:day-" + res.today), eve: readLocal().eve });
       });
-      writeLocal({ last: res.today, sent: !!id || inboxHas("today:day-" + res.today) });
-    }, function () { building = null; emptyAt = Date.now(); });
+    }).then(function () { building = null; }, function () { building = null; emptyAt = Date.now(); });
+  }
+
+  // ---------- W10 (BR-TODAY-31): names in the notices ----------
+  // The first three of «ΤΩΡΑ» (today/signal.js, loaded on first need
+  // from the precache), with the Dashboard's synced snoozes and mutes
+  // and this device's privacy areas. Never a sensitive app's row (an
+  // app kept out of search), never under Sensitive work, never with
+  // "Name the first three" off. → Promise<[title]>
+  function signals() {
+    if (root.OrosSignal) return Promise.resolve(root.OrosSignal);
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    return loadOne("today/signal.js" + (version ? "?v=" + encodeURIComponent(version) : "")).then(function () { return root.OrosSignal || null; });
+  }
+  function attnStateFor(Sg) {
+    var loc = readJSON("oros-today-attn"), sy = attn();
+    loc = loc && typeof loc === "object" ? loc : {};
+    return Sg.normState({ areas: loc.areas, s: sy.s, mute: sy.mute });
+  }
+  function hiddenApps(res) {
+    var off = {};
+    (res.apps || []).forEach(function (a) { if (a.sensitive) off[a.id] = 1; });
+    return off;
+  }
+  function firstNames(res, data) {
+    if (!A.namesOf(data) || strictOn()) return Promise.resolve([]);
+    return signals().then(function (Sg) {
+      if (!Sg) return [];
+      var off = hiddenApps(res), plain = {}, g = res.groups || {};
+      // The row's own title (a signal's title also carries its detail line).
+      (g.overdue || []).concat(g.today || []).forEach(function (r) {
+        if (r && r.app) plain[r.app + ":" + String(r.id == null ? "" : r.id).replace(/[^A-Za-z0-9._:-]/g, "_").slice(0, 60)] = r.title;
+      });
+      var r = Sg.rank([Sg.fromRows(res, {})], attnStateFor(Sg), res.today);
+      return r.now.filter(function (x) { return x.app && !off[x.app]; }).slice(0, A.NOTICE_NAMES).map(function (x) { return plain[x.id] || x.title; });
+    }, function () { return []; });
+  }
+  function eveNames(res, rows, data) {
+    if (!A.namesOf(data) || strictOn()) return Promise.resolve([]);
+    return signals().then(function (Sg) {
+      if (!Sg) return [];
+      var off = hiddenApps(res), st = attnStateFor(Sg), names = {};
+      (res.apps || []).forEach(function (a) { names[a.id] = a.name; });
+      return rows.filter(function (r) {
+        return r.app && !off[r.app] && Sg.areaOn(st, Sg.APP_AREA[r.app]) && !st.mute[names[r.app] || r.app];
+      }).slice(0, A.NOTICE_NAMES).map(function (r) { return r.title + (r.time ? " " + r.time : ""); });
+    }, function () { return []; });
+  }
+  // The evening notice: off by default (Settings of the Dashboard),
+  // once a day from the evening hour (0 = no evening view, no notice),
+  // only when something is on tomorrow. ns "today", key "eve-<ymd>".
+  var eveBusy = false;
+  function eveTick(N, data, local, now) {
+    var hour = A.eveOf(data), today = A.ymdOf(new Date(now));
+    if (eveBusy || !data.on.v || !A.nightOf(data) || !hour || local.eve === today) return;
+    if (new Date(now).getHours() < hour || !isSettled(now)) return;
+    eveBusy = true;
+    build(true).then(function (res) {
+      if (res.today !== A.ymdOf(new Date())) { eveBusy = false; return; }
+      var rows = A.tomorrowRows(res);
+      return eveNames(res, rows, data).then(function (names) {
+        eveBusy = false;
+        var txt = A.eveText(rows, fullLang(), names), cur = readLocal();
+        if (txt) N.emit({ ns: "today", key: "eve-" + res.today, type: "reminder", title: txt.title, body: txt.body,
+                          deepLink: "today:" + A.addDays(res.today, 1) });
+        writeLocal({ last: cur.last, sent: cur.sent, eve: res.today });
+      });
+    }).then(null, function () { eveBusy = false; });
   }
 
   // The manual unlock pulls directly (no auto-sync event): the shell
@@ -359,6 +479,113 @@
     };
   }
 
+  // ---------- W11 (BR-TODAY-32): the whole Dashboard for a reader ----------
+  // app_summary "dashboard" (orOS Gate and the Assistant): what the
+  // Dashboard shows now, only rows of the apps in `ids` (the apps that
+  // reader may read): «ΤΩΡΑ» ranked as the Dashboard ranks it (snoozes,
+  // mutes, privacy areas), what is late, today, the next days, and the
+  // 30-day cash when Budget or Billing may be read. The Dashboard's
+  // Hide amounts leaves the cash amounts out. Read only, only while orOS
+  // is open (never from the closed copy). → Promise<object>
+  var BOARD_NOW = 10, BOARD_ROWS = 40, BOARD_DAY = 15;
+  function boardRow(r) {
+    var o = { app: r.app, kind: r.kind, title: r.title };
+    if (r.text) o.text = r.text;
+    if (r.time) o.time = r.time;
+    if (r.end) o.end = r.end;
+    if (r.due) o.due = r.due;
+    return o;
+  }
+  function cashCalc() {
+    if (root.OrosTodayCash) return Promise.resolve(root.OrosTodayCash);
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    return loadOne("today/cash.js" + (version ? "?v=" + encodeURIComponent(version) : "")).then(function () { return root.OrosTodayCash || null; });
+  }
+  function board(ids) {
+    var allow = {};
+    (Array.isArray(ids) ? ids : []).forEach(function (id) { if (typeof id === "string") allow[id] = 1; });
+    return build(false).then(function (res) {
+      var g = res.groups || {};
+      function keep(r) { return r && allow[r.app]; }
+      var late = (g.overdue || []).filter(keep), today = (g.today || []).filter(keep);
+      var soon = (g.soon || []).map(function (d) { return { day: d.day, rows: (d.rows || []).filter(keep) }; })
+        .filter(function (d) { return d.rows.length; });
+      var mine = { today: res.today, apps: res.apps, groups: { overdue: late, today: today, soon: soon } };
+      var plain = {};
+      late.concat(today).forEach(function (r) {
+        plain[r.app + ":" + String(r.id == null ? "" : r.id).replace(/[^A-Za-z0-9._:-]/g, "_").slice(0, 60)] = r.title;
+      });
+      var loc = readJSON("oros-today-attn"), hide = !!(loc && typeof loc === "object" && loc.hide);
+      var wantCash = allow.budget || allow.invoices;
+      return Promise.all([
+        signals().then(null, function () { return null; }),
+        wantCash ? cash(30, Object.keys(allow)) : Promise.resolve(null),
+        wantCash ? cashCalc().then(null, function () { return null; }) : Promise.resolve(null)
+      ]).then(function (all) {
+        var Sg = all[0], cin = all[1], C = all[2], out = { day: res.today };
+        if (Sg) {
+          var r = Sg.rank([Sg.fromRows(mine, { late1: "1 day late", lateN: "{n} days late", today: "due today", soon: "coming up" })], attnStateFor(Sg), res.today);
+          out.now = r.now.concat(r.folded).slice(0, BOARD_NOW).map(function (x) {
+            var o = { app: x.app, title: plain[x.id] || x.title };
+            if (x.why) o.why = x.why;
+            if (x.due) o.due = x.due;
+            return o;
+          });
+          if (r.forgotten.length) out.forgotten = r.forgotten.length;
+          if (r.hidden) out.snoozed_or_muted = r.hidden;
+        }
+        out.late = late.slice(0, BOARD_ROWS).map(boardRow);
+        out.today = today.slice(0, BOARD_ROWS).map(boardRow);
+        out.next_days = soon.map(function (d) { return { day: d.day, items: d.rows.slice(0, BOARD_DAY).map(boardRow) }; });
+        if (cin && cin.strict) out.cash = "hidden during Sensitive work";
+        else if (cin && C) {
+          var f = C.forecast(cin, res.today, 30);
+          if (f && hide) out.cash = { hidden_amounts: true, below_zero_on: f.neg || undefined, moves: f.next.length };
+          else if (f) out.cash = { currency: f.cur, now: f.known ? f.start / 100 : undefined, in_30_days: f.end / 100, lowest: f.low.a / 100,
+            lowest_on: f.low.d, below_zero_on: f.neg || undefined, money_in: f.ins / 100, money_out: f.outs / 100,
+            late_owed_to_owner: f.late.in / 100, late_to_pay: f.late.out / 100,
+            next: f.next.map(function (m) { return { day: m.d, amount: m.a / 100, what: m.t, app: m.app }; }) };
+        }
+        var used = {};
+        late.concat(today).forEach(function (r) { used[r.app] = 1; });
+        soon.forEach(function (d) { d.rows.forEach(function (r) { used[r.app] = 1; }); });
+        if (out.cash && typeof out.cash === "object") { if (allow.budget) used.budget = 1; if (cin && cin.moves && cin.moves.some(function (m) { return m.app === "invoices"; })) used.invoices = 1; }
+        out.apps = Object.keys(used).sort();
+        out.note = "What the owner's Dashboard shows now (only apps you may read): now = what needs them first, in the Dashboard's order. Read only.";
+        return out;
+      });
+    });
+  }
+
+  // ---------- W12 (BR-TODAY-33): AI use for the Dashboard ----------
+  // The smart bar's own AI-BAL and CLAUDE-CARD figures (smartbar-apps.js
+  // aiSummary / claudeSummary, loaded from the precache on first need):
+  // the Assistant's use this month on the person's own keys (nothing
+  // while the Assistant is locked) and Claude's requests through orOS
+  // Gate today. Money is left out under Sensitive work. Device-local,
+  // read only. → Promise<null | { ai, claude, money, usage }>
+  function aiUse() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var P = root.orosSmartBarApps;
+    var p = P ? Promise.resolve(P) : loadOne("smartbar-apps.js" + (version ? "?v=" + encodeURIComponent(version) : "")).then(function () { return root.orosSmartBarApps || null; });
+    return p.then(function (B) {
+      if (!B || typeof B.aiSummary !== "function") return null;
+      var now = Date.now(), d = new Date(now), locked = false;
+      try { locked = !!(root.orosLock && root.orosLock.apps && root.orosLock.apps.state("assistant")); } catch (x) { locked = false; }
+      var ai = locked ? null : B.aiSummary(readJSON("oros-assistant-prefs"), A.ymdOf(d).slice(0, 7), now);
+      var wait = 0;
+      try { wait = root.orosGate && typeof root.orosGate.waiting === "function" ? root.orosGate.waiting().length : 0; } catch (x) { wait = 0; }
+      var cl = typeof B.claudeSummary === "function" ? B.claudeSummary(readJSON("oros-gate"), readJSON("oros-gate-log"), readJSON("oros-gate-changes"), wait,
+        new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) : null;
+      if (!ai && !cl) return null;
+      return { ai: ai, claude: cl, money: !strictOn(), usage: B.CLAUDE_USAGE || "", free: B.TAVILY_FREE || 1000,
+               names: ai ? ai.provs.map(function (x) { return typeof B.aiName === "function" ? B.aiName(x.pid) : x.pid; }) : [],
+               bname: ai && ai.bal && typeof B.aiName === "function" ? B.aiName(ai.bal.pid) : "" };
+    }, function () { return null; });
+  }
+
   root.orosToday = {
     VERSION: "1.0.0",
     build: build,
@@ -374,6 +601,11 @@
     onChange: onChange,
     settings: function () { return read(); },
     setSetting: setSetting,
+    attn: attn,
+    setAttn: setAttn,
+    cash: cash,
+    board: board,
+    aiUse: aiUse,
     askText: A.askText
   };
   registerSlice();

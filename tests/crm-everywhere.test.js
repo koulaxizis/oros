@@ -109,7 +109,8 @@ test("Invoices Today: a received invoice to pay shows on its due day, a paid one
   try {
     const ctx = { today: TODAY, horizon: 3, now: NOW, lang: "en", readRaw: () => JSON.stringify(d), addDays: C.addDays };
     const row = P.collect(ctx).find((r) => r.id === "bill-bil0001");
-    assert.deepEqual(row, { id: "bill-bil0001", due: "2026-10-27", kind: "task", title: "Τ-7 · Alpha Books", text: "To pay: €50.00", target: { bill: "bil0001" } });
+    assert.deepEqual(row, { id: "bill-bil0001", due: "2026-10-27", kind: "task", title: "Τ-7 · Alpha Books", text: "To pay: €50.00", target: { bill: "bil0001" },
+      acts: [{ k: "paid", target: { bill: "bil0001", pay: 1 } }] });
     d.bpays = [{ id: "bpy0001", m: 2, bill: "bil0001", date: "2026-10-20", amt: 5000, how: "bank", note: "" }];
     assert.equal(P.collect(ctx).some((r) => r.id === "bill-bil0001"), false);
   } finally {

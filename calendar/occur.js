@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Calendar — occurrences of the Calendar's own events (v2.0.0)
+// orOS Calendar — occurrences of the Calendar's own events (v2.1.0)
 // ONE truth for "which days does this event fall on", shared by the
 // Calendar (calendar.js views), the shell's reminder engine
 // (shell.js calRemEachOccurrence), the Today summary (calendar/
@@ -48,6 +48,11 @@
 //   eventsOn(data, ymd)      stored events (oros-calendar-data) on that
 //                            day, tombstones out, timed first by start
 //   toRrule(e, opts) · fromRrule(rule, startYmd, opts)
+//   REMIND · remindOk(v) · normRemindMore(a, first) · splitLeads(a)
+//   leadsOf(e) · remKey(e, occ, lead) · dueReminder(e, occ, ts, now,
+//   fired)                   reminders (2.1.0, GL-CAL-YEARLY)
+//   fromRepeat(rep, date, keep) · repeatView(r)   repeat in words
+//                            (Gate / Assistant create_items, change_item)
 //   tzValid(tz) · deviceZone() · wallToMs(ymd, hm, tz) ·
 //   msToWall(ms, tz) · zoneOf(e)
 // Exposes window.OrosCalOccur and, under Node, module.exports.
@@ -225,6 +230,127 @@
       }
     }
     if (out.byday && N > 1 && isInt(r.wkst, 0, 6) && r.wkst !== 1) out.wkst = r.wkst;
+    return out;
+  }
+
+  /* ---------- reminders (2.1.0, GL-CAL-YEARLY 2026-12-15) ---------- */
+  // The Calendar's reminder presets, minutes before the start. The
+  // copies in calendar.js (REMIND_PRESETS), ics.js, dav.js, house.js,
+  // package.js, phone.js and assistant/additems.js keep this list
+  // (tests/calendar-remind.test.js checks them).
+  var REMIND = [5, 15, 30, 60, 1440, 4320, 7200, 10080, 20160, 43200];
+  var MAX_REMIND_MORE = 4;
+  function remindOk(v) { return REMIND.indexOf(v) !== -1; }
+  // An event's further reminders (remindMore, after remindMin): presets
+  // only, never remindMin again, no repeats, shortest first, at most
+  // MAX_REMIND_MORE; null when there are none or remindMin is unset.
+  // Deterministic, so every device stores the same bytes.
+  function normRemindMore(a, first) {
+    if (!Array.isArray(a) || !remindOk(first)) return null;
+    var out = [];
+    a.forEach(function (v) { if (remindOk(v) && v !== first && out.indexOf(v) < 0) out.push(v); });
+    out.sort(function (x, y) { return x - y; });
+    out = out.slice(0, MAX_REMIND_MORE);
+    return out.length ? out : null;
+  }
+  // A writer's list of reminders → { remindMin, remindMore }: the
+  // shortest goes first (an older build keeps only remindMin and knows
+  // only the short presets), the rest after it.
+  function splitLeads(a) {
+    var all = [];
+    (Array.isArray(a) ? a : []).forEach(function (v) { if (remindOk(v) && all.indexOf(v) < 0) all.push(v); });
+    all.sort(function (x, y) { return x - y; });
+    all = all.slice(0, MAX_REMIND_MORE + 1);
+    return { remindMin: all.length ? all[0] : null, remindMore: all.length > 1 ? all.slice(1) : null };
+  }
+  // Every reminder of an event, minutes before: remindMin first.
+  function leadsOf(e) {
+    if (!e || typeof e.remindMin !== "number" || !isFinite(e.remindMin) || e.remindMin <= 0) return [];
+    var out = [e.remindMin];
+    (Array.isArray(e.remindMore) ? e.remindMore : []).forEach(function (v) {
+      if (typeof v === "number" && isFinite(v) && v > 0 && out.indexOf(v) < 0) out.push(v);
+    });
+    return out;
+  }
+  // The "already fired" key of one reminder of one occurrence: the
+  // first reminder keeps the old key, so nothing fires twice after an
+  // update.
+  function remKey(e, occ, lead) {
+    return "rem:" + e.id + ":" + occ + (lead === e.remindMin ? "" : ":" + lead);
+  }
+  // The reminder of one occurrence (start ts) to show at `now`, or
+  // null. Of the reminders already due, only the latest one counts:
+  // after a sleep, the 14-days one never comes after the 7-days one.
+  // fired(key) → bool. → { lead, key, remTs, claim: [every due key] }
+  function dueReminder(e, occ, ts, now, fired) {
+    if (!(ts >= now)) return null;                 // already started
+    var best = null, keys = [];
+    leadsOf(e).forEach(function (lead) {
+      var at = ts - lead * 60000;
+      if (at > now) return;                        // not due yet
+      var k = remKey(e, occ, lead);
+      keys.push(k);
+      if (!best || lead < best.lead) best = { lead: lead, key: k, remTs: at };
+    });
+    if (!best || fired(best.key)) return null;
+    best.claim = keys;
+    return best;
+  }
+
+  /* ---------- repeat in words (2.1.0, GL-CAL-YEARLY) ---------- */
+  // What the Gate and the Assistant say (create_items / change_item
+  // `repeat`) ↔ the stored recur. rep: "yearly" | "monthly" | "weekly"
+  // | "daily" | { freq, every?, until?, count? } | null / "" / "none"
+  // (no repeat). → { recur } | { err }. Exdates of an earlier series
+  // may be handed over in keep (kept on/after date).
+  var REP_IN = { daily: "D", weekly: "W", monthly: "M", yearly: "Y", day: "D", week: "W", month: "M", year: "Y",
+                 annually: "Y", d: "D", w: "W", m: "M", y: "Y" };
+  var REP_OUT = { D: "daily", W: "weekly", M: "monthly", Y: "yearly" };
+  function fromRepeat(rep, date, keep) {
+    if (rep === null || rep === undefined || rep === "" || rep === false ||
+        (typeof rep === "string" && /^(none|never|no|off)$/i.test(rep.trim()))) return { recur: null };
+    var o = typeof rep === "string" ? { freq: rep } : rep;
+    if (o && typeof o === "object" && typeof o.freq === "string" && /^(none|never|no|off)$/i.test(o.freq.trim())) return { recur: null };
+    if (!o || typeof o !== "object" || Array.isArray(o)) {
+      return { err: "repeat must be daily, weekly, monthly or yearly, or { freq, every, until, count }, or \"none\"." };
+    }
+    var f = REP_IN[String(o.freq == null ? "" : o.freq).trim().toLowerCase()];
+    if (!f) return { err: "repeat.freq must be daily, weekly, monthly or yearly." };
+    if (typeof date !== "string" || !YMD_RE.test(date)) return { err: "the event has no date to repeat from." };
+    var every = 1;
+    if (o.every !== undefined && o.every !== null && o.every !== "") {
+      every = +o.every;
+      if (!isInt(every, 1, MAX_EVERY)) return { err: "repeat.every must be a whole number from 1 to " + MAX_EVERY + "." };
+    }
+    var until = null, count = 0;
+    if (o.until !== undefined && o.until !== null && o.until !== "") {
+      until = String(o.until).trim();
+      if (!YMD_RE.test(until) || fromDayNum(dayNum(until)) !== until) return { err: "repeat.until must be a real date as YYYY-MM-DD." };
+      if (until < date) return { err: "repeat.until is before the event's day." };
+    }
+    if (o.count !== undefined && o.count !== null && o.count !== "") {
+      count = +o.count;
+      if (!isInt(count, 1, MAX_COUNT)) return { err: "repeat.count must be a whole number from 1 to " + MAX_COUNT + "." };
+      if (until) return { err: "give repeat.until or repeat.count, not both." };
+    }
+    var r = { freq: f, interval: (f === "W" && every === 2) ? 2 : 1, until: until,
+              exdates: (Array.isArray(keep) ? keep : []).filter(function (x) { return typeof x === "string" && x >= date; }) };
+    if (every > 1 && !(f === "W" && every === 2)) r.every = every;
+    if (count) r.count = count;
+    return { recur: normRecur(r, date) };
+  }
+  // A stored recur in words, for reading: { freq, every?, weekdays?,
+  // nth?, until?, count?, skipped? } | null.
+  function repeatView(r) {
+    if (!validRecur(r)) return null;
+    var out = { freq: REP_OUT[r.freq] };
+    var n = everyOf(r);
+    if (n > 1) out.every = n;
+    if (r.freq === "W" && Array.isArray(r.byday) && r.byday.length) out.weekdays = r.byday.map(function (d) { return WD[d]; });
+    if ((r.freq === "M" || r.freq === "Y") && posOk(r.pos) && isInt(r.wday, 0, 6)) out.nth = (r.pos === -1 ? "last " : r.pos + " ") + WD[r.wday];
+    if (isInt(r.count, 1, MAX_COUNT)) out.count = r.count;
+    if (typeof r.until === "string" && YMD_RE.test(r.until)) out.until = r.until;
+    if (Array.isArray(r.exdates) && r.exdates.length) out.skipped = r.exdates.length;
     return out;
   }
 
@@ -516,7 +642,10 @@
     instancesBetween: instancesBetween, occursOn: occursOn, startTs: startTs, eventsOn: eventsOn,
     toRrule: toRrule, fromRrule: fromRrule, nthWeekday: nthWeekday, posOf: posOf,
     tzValid: tzValid, deviceZone: deviceZone, wallToMs: wallToMs, msToWall: msToWall, zoneOf: zoneOf,
-    addDays: addDays, dayNum: dayNum, wdOf: wdOf, spanOf: spanOf
+    addDays: addDays, dayNum: dayNum, wdOf: wdOf, spanOf: spanOf,
+    REMIND: REMIND, MAX_REMIND_MORE: MAX_REMIND_MORE, remindOk: remindOk, normRemindMore: normRemindMore,
+    splitLeads: splitLeads, leadsOf: leadsOf, remKey: remKey, dueReminder: dueReminder,
+    fromRepeat: fromRepeat, repeatView: repeatView
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root && root.document) root.OrosCalOccur = api;

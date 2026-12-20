@@ -41,7 +41,14 @@
       "st.bed.now": "Bedtime now, until {t}.",
       "st.bed.next": "Next: {day} at {t}.",
       "st.bed.skipped": "Off tonight.",
-      "st.bed.noDays": "Pick at least one evening."
+      "st.bed.noDays": "Pick at least one evening.",
+      "st.brk.hint": "Reminders from the time you use the screen, not the clock. Time away counts as a break: a minute rests the eyes, five minutes count as standing up. They wait during a focus mode, Do Not Disturb, a game, full screen and calls. Only on this device.",
+      "st.brk.eyes": "Rest your eyes (20-20-20)",
+      "st.brk.eyes.hint": "Every 20 minutes: look at something about 6 metres away for 20 seconds.",
+      "st.brk.stand": "Stand up",
+      "st.brk.stand.hint": "Stand up, stretch and walk a little.",
+      "st.brk.every": "Every",
+      "st.brk.next": "Next in {m} min of use."
     },
     el: {
       "st.hint": "Μετράει την εφαρμογή που είναι μπροστά, όσο το orOS φαίνεται, είναι ξεκλείδωτο και το χρησιμοποιείς (ή παίζει ήχος ή βίντεο). Μένει σε αυτή τη συσκευή: δεν συγχρονίζεται, δεν μπαίνει σε αντίγραφο ασφαλείας και δεν το βλέπουν ποτέ ο Βοηθός ή το orOS Gate. Κρατιέται 4 εβδομάδες.",
@@ -71,7 +78,14 @@
       "st.bed.now": "Ώρα για ύπνο τώρα, έως τις {t}.",
       "st.bed.next": "Επόμενη: {day} στις {t}.",
       "st.bed.skipped": "Όχι απόψε.",
-      "st.bed.noDays": "Διάλεξε τουλάχιστον ένα βράδυ."
+      "st.bed.noDays": "Διάλεξε τουλάχιστον ένα βράδυ.",
+      "st.brk.hint": "Υπενθυμίσεις από τον χρόνο που χρησιμοποιείς την οθόνη, όχι από το ρολόι. Ο χρόνος μακριά μετράει ως διάλειμμα: ένα λεπτό ξεκουράζει τα μάτια, πέντε λεπτά μετράνε για σήκωμα. Περιμένουν όσο τρέχει λειτουργία εστίασης, Μην ενοχλείτε, παιχνίδι, πλήρης οθόνη ή κλήση. Μόνο σε αυτή τη συσκευή.",
+      "st.brk.eyes": "Ξεκούρασε τα μάτια (20-20-20)",
+      "st.brk.eyes.hint": "Κάθε 20 λεπτά: κοίτα κάτι περίπου 6 μέτρα μακριά για 20 δευτερόλεπτα.",
+      "st.brk.stand": "Σηκώσου λίγο",
+      "st.brk.stand.hint": "Σηκώσου, τεντώσου και περπάτα λίγο.",
+      "st.brk.every": "Κάθε",
+      "st.brk.next": "Επόμενη σε {m} λεπ. χρήσης."
     }
   };
   var C0 = window.SettingsCore;
@@ -110,8 +124,9 @@
       { scope: "screentime", hint: t("st.hint") }));
     if (!st.on && st.has) c1.appendChild(el("p", "hint", t("st.offKept")));
     host.appendChild(c1);
-    if (!st.on && !st.has) {           // bedtime works with counting off too
+    if (!st.on && !st.has) {           // bedtime and breaks work with counting off too
       if (st.bed && select && button) stBedCard(host, st.bed);
+      if (st.breaks && select) stBreaksCard(host, st.breaks);
       return;
     }
 
@@ -203,6 +218,8 @@
     // S3: bedtime (its own schedule on this device). Older shells send
     // no `bed`: no card.
     if (st.bed && select && button) stBedCard(host, st.bed);
+    // BRK-1: breaks (eyes, stand up). Older shells send no `breaks`: no card.
+    if (st.breaks && select) stBreaksCard(host, st.breaks);
 
     if (st.has) {
       var c4 = card(null);
@@ -262,6 +279,23 @@
         c.appendChild(actions(button(t(b.skipped ? "st.bed.unskip" : "st.bed.skip"), b.skipped ? "st.bed.unskip" : "st.bed.skip",
           function () { set("screentimeBedSkip", !b.skipped); })));
       }
+    }
+    host.appendChild(c);
+  }
+
+  // BRK-1 (Soffitta P7): eyes 20-20-20 and stand up, from time in use,
+  // off by default, this device only.
+  function stBreaksCard(host, b) {
+    var c = card(t("st.brk"), "screentime");
+    c.appendChild(el("p", "hint", t("st.brk.hint")));
+    c.appendChild(row(t("st.brk.eyes"), switchBtn(b.eyes, "screentime-brk-eyes", function (v) { set("screentimeBreaks", { eyes: v }); }, t("st.brk.eyes")),
+      { hint: b.eyes && b.left && b.left.eyes >= 0 ? t("st.brk.next", { m: b.left.eyes }) : t("st.brk.eyes.hint") }));
+    c.appendChild(row(t("st.brk.stand"), switchBtn(b.stand, "screentime-brk-stand", function (v) { set("screentimeBreaks", { stand: v }); }, t("st.brk.stand")),
+      { hint: b.stand && b.left && b.left.stand >= 0 ? t("st.brk.next", { m: b.left.stand }) : t("st.brk.stand.hint") }));
+    if (b.stand) {
+      var opts = (b.choices || [30, 45, 60]).map(function (m) { return { value: String(m), label: C.stDur(LANG, m * 60) }; });
+      var sel = select(opts, String(b.every), "st-brk-every", function (v) { set("screentimeBreaks", { every: Number(v) }); });
+      c.appendChild(row(t("st.brk.every"), sel, { forId: sel.id }));
     }
     host.appendChild(c);
   }

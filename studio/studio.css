@@ -645,6 +645,11 @@ dialog #pr-grid-sel { width: auto; }
 .pr-note::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 5px; background: rgba(255, 255, 255, 0.28); cursor: ew-resize; }
 .pr-note.sel { opacity: 1; outline: 2px solid var(--text); outline-offset: 0; z-index: 1; }
 .pr-note.out { opacity: 0.3; }
+/* STUDIO-TH TH-4: the syllable a note sings, above it */
+.pr-note.has-ly { overflow: visible; }
+.pr-ly { position: absolute; left: 0; bottom: 100%; padding: 0 2px; font-size: 10px; line-height: 12px; color: #fff; background: rgba(0, 0, 0, 0.6); border-radius: 3px; white-space: nowrap; pointer-events: none; }
+.ly-field { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.ly-field textarea { width: 100%; min-height: 9em; font: inherit; resize: vertical; box-sizing: border-box; }
 .pr-nl { display: block; padding-left: 3px; font-size: 9px; line-height: 12px; color: #fff; text-shadow: 0 0 2px #000; white-space: nowrap; pointer-events: none; }
 .pr-out { position: absolute; top: 0; bottom: 0; background: rgba(0, 0, 0, 0.22); pointer-events: none; }
 .pr-ph { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--text); pointer-events: none; z-index: 2; will-change: transform; }
@@ -1089,7 +1094,10 @@ dialog .pr-tools2 select { width: auto; }
 .tune-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 6px; flex-shrink: 0; }
 .tune-sl { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--text-dim); }
 .tune-sl input { width: 110px; }
-#tune-scroll { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.tune-sl input[type=checkbox] { width: auto; margin: 0; }
+#tune-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+#tune-ph { position: absolute; top: 0; left: 0; width: 0; border-left: 1px dashed var(--text-dim); pointer-events: none; }
+#tune-ph.on { border-left: 2px solid var(--accent); }
 #tune-cv { display: block; touch-action: none; }
 #tune-cv:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 #tune-dlg .hint { margin: 4px 0; flex-shrink: 0; }
@@ -1104,6 +1112,7 @@ dialog .pr-tools2 select { width: auto; }
 .mx-btns .ms.tu { font-size: 0.85rem; }
 @media (max-width: 600px) {
   .tune-sl input { width: 80px; }
+  .tune-sl input[type=checkbox] { width: auto; }
 }
 dialog#tuner-dlg.float { position: fixed; inset: auto 12px 12px auto; margin: 0; width: min(340px, calc(100vw - 24px)); z-index: 30; box-shadow: var(--shadow); }
 
@@ -1278,11 +1287,16 @@ dialog .tm-item .ar-row select.ar-move { width: auto; flex: 1 1 140px; min-width
 .fz-tag { margin-left: 4px; font-size: .85em; opacity: .85; }
 .fz-tag.stale { opacity: .45; }
 #rt-btn.warn { border-color: #f6d32d; }
-/* STUDIO-DAW ACE-1: sound with AI (ace.js) */
-#ace-dlg textarea { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; }
-.ace-src { border: 1px solid var(--line, rgba(127,127,127,.3)); border-radius: 8px; margin: 8px 0; padding: 4px 8px 8px; min-width: 0; }
-.ace-src legend { padding: 0 4px; font-size: .9em; }
-.ace-src .chips { flex-wrap: wrap; }
+
+/* STUDIO-TH TH-2: the score check */
+.th-list { list-style: none; margin: 6px 0; padding: 0; max-height: min(50vh, 420px); overflow: auto; }
+.th-list li + li { margin-top: 4px; }
+.th-item { display: block; width: 100%; text-align: start; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border, rgba(127,127,127,.3));
+  background: transparent; color: inherit; font: inherit; cursor: pointer; border-inline-start-width: 4px; }
+.th-item.th-clash { border-inline-start-color: #d9534f; }
+.th-item.th-warn { border-inline-start-color: #e0a030; }
+.th-item.th-info { border-inline-start-color: var(--accent, #6a8caf); }
+.th-item:focus-visible { outline: 2px solid var(--accent, #6a8caf); outline-offset: 1px; }
 /* TUN-SONG: the song's Scala file under a NULL instrument's Tuning (User 1-8) */
 .fx-tun { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
 .fx-tun output { flex: 1 1 100%; font-size: .85em; opacity: .85; overflow-wrap: anywhere; }

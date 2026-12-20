@@ -182,13 +182,24 @@
     segs.forEach(function (s) { cur += "/" + s; var p = cur; chain = chain.then(function () { return Promise.resolve(F.mkdir(p)).then(null, function () {}); }); });
     return chain;
   }
+  var THUMBS_MAX = 60;
   function thumbs(doc, st) {
     var F = fs();
     if (!F) return Promise.reject({ why: "noDisk" });
     var order = M.pagesInOrder(doc), test = S.pageTest(st.pages), want = {};
     order.forEach(function (p, i) { if (test(i + 1)) want[p.id] = 1; });
     var groups = (st.spreads && doc.setup.facing ? M.spreads(doc) : order.map(function (p) { return [p]; }))
-      .map(function (g) { return g.filter(function (p) { return want[p.id]; }); }).filter(function (g) { return g.length; }).slice(0, 60);
+      .map(function (g) { return g.filter(function (p) { return want[p.id]; }); }).filter(function (g) { return g.length; });
+    // GL-L5-GAPS 23: 60 pictures a command; the rest is named, never dropped silently
+    var cut = null;
+    if (groups.length > THUMBS_MAX) {
+      var rest = groups.slice(THUMBS_MAX), posOf = function (p) { return order.indexOf(p) + 1; };
+      cut = { from: posOf(rest[0][0]), to: posOf(rest[rest.length - 1][rest[rest.length - 1].length - 1]), n: rest.length };
+      groups = groups.slice(0, THUMBS_MAX);
+    }
+    // GL-L5-GAPS 11: file names give the position and the printed page number (page-013 (p15))
+    var labels = {};
+    (M.pageLabels ? M.pageLabels(doc) : []).forEach(function (l) { labels[l.id] = String(l.label).replace(/[^A-Za-z0-9\u0370-\u03ff]/g, ""); });
     var L = LY.R.computeLayout(doc), scale = st.dpi / 72, dir = PROOF_DIR + "/" + safeName(doc.name) + "/" + stampNow(), saved = [];
     // pictures first, so every page draws them
     var pre = Promise.resolve();
@@ -211,6 +222,8 @@
             x0 += sz[k].w;
           });
           var nums = g.map(function (p) { return ("00" + (order.indexOf(p) + 1)).slice(-3); }).join("-");
+          var folios = g.map(function (p) { return labels[p.id] || ""; }).filter(Boolean);
+          if (folios.length) nums += " (p" + folios.join("-") + ")";
           return new Promise(function (ok, no) { cv.toBlob(function (b) { if (b) ok(b); else no({ why: "encode" }); }, "image/png"); }).then(function (blob) {
             var path = dir + "/page-" + nums + ".png";
             return Promise.resolve(F.write(path, blob)).then(function () {
@@ -233,7 +246,7 @@
         });
       });
       return chain;
-    }).then(function () { return saved; });
+    }).then(function () { if (cut) saved.cut = cut; return saved; });
   }
 
   // ---------- the batch ----------
@@ -406,7 +419,10 @@
         }
         if (st.op === "thumbs") {
           TICK = ctl && ctl.tick ? function () { ctl.tick(); } : null;
-          return thumbs(scratch, st).then(function (list) { TICK = null; saved = saved.concat(list); }, function (e) { TICK = null; throw e; });
+          return thumbs(scratch, st).then(function (list) {
+            TICK = null; saved = saved.concat(list);
+            if (list.cut) notes.push("thumbs: at most " + THUMBS_MAX + " pictures a command; positions " + list.cut.from + "-" + list.cut.to + " (" + list.cut.n + " more) were not made: send another thumbs with pages " + list.cut.from + "-" + list.cut.to);
+          }, function (e) { TICK = null; throw e; });
         }
       }).then(function (r) { return r === "skip" ? r : null; }, function (e) { skip(i, st, e); return "skip"; }).then(function (r) {
         if (r === "skip" || envs[i].skip) return;

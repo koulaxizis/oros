@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https: wss: data: blob: http://localhost:* http://127.0.0.1:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https: blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- WELCOME-1 (Chris 2026-12-14, "front door" stage 1): what orOS is and
+       every form it comes in. Versions and files live on /download/ (kept
+       current by DL-VER), so this page names no version numbers. -->
+  <meta name="description" content="orOS is a free, open operating system: in your browser, as an app on your phone and computer, on a USB stick, or as a full Linux-based system that boots from USB. Over 140 apps, offline, encrypted sync with your own cloud, no account with any company.">
+  <title>orOS: a free operating system, in your browser and on your computer</title>
+  <link rel="canonical" href="https://useoros.online/welcome/">
+  <!-- Link previews (Open Graph + Twitter/X card); image: icons/og-image.png, 1200x630 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="orOS">
+  <meta property="og:title" content="orOS: a free operating system, in your browser and on your computer">
+  <meta property="og:description" content="orOS is a free, open operating system: in your browser, as an app on your phone and computer, on a USB stick, or as a full Linux-based system that boots from USB. Over 140 apps, offline, encrypted sync with your own cloud, no account with any company.">
+  <meta property="og:url" content="https://useoros.online/welcome/">
+  <meta property="og:image" content="https://useoros.online/icons/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="orOS: the desktop with the app menu open, the clock, calendar and Today widgets">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="el_GR">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="orOS: a free operating system, in your browser and on your computer">
+  <meta name="twitter:description" content="orOS is a free, open operating system: in your browser, as an app on your phone and computer, on a USB stick, or as a full Linux-based system that boots from USB. Over 140 apps, offline, encrypted sync with your own cloud, no account with any company.">
+  <meta name="twitter:image" content="https://useoros.online/icons/og-image.png">
+  <meta name="twitter:image:alt" content="orOS: the desktop with the app menu open, the clock, calendar and Today widgets">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <style>
+    :root { --bg: #14120d; --panel: #1d1a14; --text: #f0ead9; --dim: #b9b09a; --accent: #d4af37; --border: #3a3428; --test: #8fb3e0; }
+    @media (prefers-color-scheme: light) {
+      :root { --bg: #faf7ef; --panel: #ffffff; --text: #241f14; --dim: #5d5544; --accent: #8a6d12; --border: #e2dac6; --test: #2c5f99; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 48px; }
+    header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; color: var(--text); text-decoration: none; }
+    .brand img { width: 40px; height: 40px; }
+    .lang { display: flex; gap: 6px; flex-wrap: wrap; }
+    .lang button { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+      font: inherit; font-size: 14px; padding: 6px 12px; cursor: pointer; min-height: 36px; }
+    .lang button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: center; margin: 28px 0 8px; }
+    .hero h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.15; margin: 0 0 12px; }
+    .hero p { color: var(--dim); font-size: 18px; margin: 0 0 18px; }
+    .hero img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); display: block; }
+    .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 18px; border-radius: 10px;
+      background: var(--accent); color: var(--bg); font-weight: 700; text-decoration: none; }
+    .btn.soft { background: transparent; color: var(--accent); border: 1px solid var(--accent); font-weight: 600; }
+    .btn:focus-visible, .lang button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    h2 { font-size: 24px; margin: 40px 0 6px; }
+    .lede { color: var(--dim); margin: 0 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .card h3 { font-size: 18px; margin: 0; color: var(--accent); }
+    .card p { margin: 0; }
+    .card a.more { margin-top: auto; padding-top: 6px; color: var(--accent); font-weight: 600; }
+    .usb { border: 2px solid var(--accent); padding: 22px; margin: 24px 0 0; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+    .usb h2 { margin-top: 0; color: var(--accent); }
+    .usb ul { margin: 8px 0 14px; padding-left: 20px; }
+    .badge { font-size: 12px; font-weight: 600; border: 1px solid var(--test); color: var(--test); border-radius: 999px; padding: 1px 9px; margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+    .points { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px 18px; }
+    .points li { padding-left: 22px; position: relative; }
+    .points li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+    .dim { color: var(--dim); font-size: 14px; }
+    a { color: var(--accent); }
+    .cta.end { margin-top: 20px; }
+    footer { color: var(--dim); font-size: 14px; margin-top: 40px; text-align: center; }
+    [hidden] { display: none !important; }
+    @media (max-width: 720px) { .hero { grid-template-columns: 1fr; } .hero img { order: 2; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="brand" href="/welcome/"><img src="/icon.svg" alt="">orOS</a>
+    <div class="lang" role="group" aria-label="Language / Γλώσσα / Sprache">
+      <button type="button" data-l="en" aria-pressed="true">English</button>
+      <button type="button" data-l="el" aria-pressed="false">Ελληνικά</button>
+      <button type="button" data-l="de" aria-pressed="false">Deutsch</button>
+    </div>
+  </header>
+
+  <article lang="en" id="en" data-title="orOS: a free operating system, in your browser and on your computer">
+    <section class="hero">
+      <div>
+        <h1>A free operating system that goes where you go</h1>
+        <p>orOS is a complete workspace with over 140 apps: office, mail, calendar, photos, music, a studio for sound and video, design, games and more. It runs in your browser, as an app on your phone and computer, from a USB stick, or as its own Linux-based system. No account with any company, works offline, and your data is encrypted with a key only you have.</p>
+        <div class="cta">
+          <a class="btn" href="/os/">Open orOS in the browser</a>
+          <a class="btn soft" href="/download/">All downloads</a>
+        </div>
+      </div>
+      <img src="/icons/og-image.png" width="1200" height="630" alt="The orOS desktop with the app menu open, the clock, calendar and Today widgets">
+    </section>
+
+    <section class="card usb" id="usb">
+      <h2>orOS Live USB: a whole computer system on a stick <span class="badge">Beta</span></h2>
+      <p>Write one file to a USB stick and start any PC from it. orOS boots as a complete Linux-based operating system, with no Windows needed and nothing installed on the computer, unless you choose to install it.</p>
+      <ul>
+        <li>Wi-Fi, sound, Bluetooth, printers, screen brightness and battery from one System button</li>
+        <li>A normal browser window for the rest of the internet, and games with Steam, Heroic, itch and Lutris</li>
+        <li>An AI assistant that runs on the computer itself, without internet</li>
+        <li>Your plugins in orOS Studio through orOS Bridge, monthly system updates, Secure Boot</li>
+        <li>Your data stays on the stick when you give it a persistent part, or install orOS on the computer in a few clicks</li>
+      </ul>
+      <div class="cta"><a class="btn" href="/download/#live-usb">Get the Live USB</a></div>
+    </section>
+
+    <h2>One orOS, every device</h2>
+    <p class="lede">The same apps and the same data everywhere. Pick what suits each device; they all sync with each other through your own cloud.</p>
+    <div class="grid">
+      <section class="card"><h3>In the browser</h3><p>Open useoros.online and start. Nothing to download, and after the first visit it works offline.</p><a class="more" href="/os/">Open orOS</a></section>
+      <section class="card"><h3>As an app</h3><p>In Chrome, Edge or Brave choose <b>Install orOS</b>; on iPhone and iPad, Share › Add to Home Screen. orOS gets its own window and icon and opens your files.</p><a class="more" href="/download/">How to install</a></section>
+      <section class="card"><h3>Android</h3><p><b>Koulaxizis Apps</b> installs and updates the orOS app, single apps such as Notes or Calendar, and orOS Drive, all in one place.</p><a class="more" href="/download/#koulaxizis-apps">Android apps</a></section>
+      <section class="card"><h3>Windows, Linux and Mac</h3><p>An installer with its own private browser (no Google), which keeps itself up to date and brings orOS Drive and orOS Bridge along. A Mac app too.</p><a class="more" href="/download/">Downloads</a></section>
+      <section class="card"><h3>orOS Portable</h3><p>orOS on a USB stick that runs on any Windows or Linux PC, with or without internet. Your data stays on the stick.</p><a class="more" href="/download/">Downloads</a></section>
+      <section class="card"><h3>orOS Drive <span class="badge">Beta</span></h3><p>Your computer's or phone's folders in your encrypted orOS Vault, both ways, and the whole orOS disk as a folder in Explorer or on Linux.</p><a class="more" href="/download/#drive">orOS Drive</a></section>
+      <section class="card"><h3>orOS Bridge <span class="badge">Beta</span></h3><p>The VST3 and CLAP plugins on your computer, and your sound card, inside orOS Studio.</p><a class="more" href="/download/#bridge">orOS Bridge</a></section>
+      <section class="card"><h3>Side tools</h3><p>The orOS browser add-on (send pages and files to orOS), single apps you can install on their own, and the free <a href="https://nulljsfx.tech/">NULL JSFX</a> effects that orOS Studio uses.</p><a class="more" href="/download/#addon">Add-on and single apps</a></section>
+    </div>
+
+    <h2>Why orOS</h2>
+    <ul class="points">
+      <li>Free forever, open source under the MIT licence. No ads, no Premium, nothing locked.</li>
+      <li>No account with us or any company. Sync goes through your own Dropbox, Nextcloud or WebDAV.</li>
+      <li>Encrypted before it leaves your device, with a passphrase only you know.</li>
+      <li>Works offline. No cookies, no tracking.</li>
+      <li>In English, Greek and German.</li>
+      <li>Imports from the apps you use today, so you can move over at your own pace.</li>
+    </ul>
+    <div class="cta end">
+      <a class="btn" href="/os/">Open orOS</a>
+      <a class="btn soft" href="/help/">Help and guide</a>
+      <a class="btn soft" href="https://github.com/koulaxizis/oros">Source code</a>
+    </div>
+    <footer>orOS is made by one person and stays free: <a href="/support/">ways to support it</a> · <a href="/privacy.html">Privacy</a> · <a href="/media-kit/">Media kit</a></footer>
+  </article>
+
+  <article lang="el" id="el" data-title="orOS: ένα δωρεάν λειτουργικό σύστημα, στον browser και στον υπολογιστή σου" hidden>
+    <section class="hero">
+      <div>
+        <h1>Ένα δωρεάν λειτουργικό σύστημα που πάει όπου πας</h1>
+        <p>Το orOS είναι ένας πλήρης χώρος εργασίας με πάνω από 140 εφαρμογές: γραφείο, mail, ημερολόγιο, φωτογραφίες, μουσική, στούντιο για ήχο και βίντεο, σχέδιο, παιχνίδια και πολλά ακόμα. Τρέχει στον browser, ως εφαρμογή στο κινητό και στον υπολογιστή, από ένα USB stick ή ως δικό του σύστημα βασισμένο στο Linux. Χωρίς λογαριασμό σε καμία εταιρεία, δουλεύει χωρίς internet και τα δεδομένα σου κρυπτογραφούνται με κλειδί που έχεις μόνο εσύ.</p>
+        <div class="cta">
+          <a class="btn" href="/os/">Άνοιξε το orOS στον browser</a>
+          <a class="btn soft" href="/download/?lang=el">Όλες οι λήψεις</a>
+        </div>
+      </div>
+      <img src="/icons/og-image.png" width="1200" height="630" alt="Η επιφάνεια εργασίας του orOS με ανοιχτό το μενού εφαρμογών, το ρολόι, το ημερολόγιο και το Σήμερα">
+    </section>
+
+    <section class="card usb" id="usb-el">
+      <h2>orOS Live USB: ολόκληρο σύστημα υπολογιστή σε ένα stick <span class="badge">Beta</span></h2>
+      <p>Γράψε ένα αρχείο σε USB stick και ξεκίνα οποιονδήποτε υπολογιστή από αυτό. Το orOS ανοίγει ως πλήρες λειτουργικό σύστημα βασισμένο στο Linux, χωρίς να χρειάζονται Windows και χωρίς να εγκατασταθεί τίποτα στον υπολογιστή, εκτός αν το διαλέξεις εσύ.</p>
+      <ul>
+        <li>Wi-Fi, ήχος, Bluetooth, εκτυπωτές, φωτεινότητα οθόνης και μπαταρία από ένα κουμπί Σύστημα</li>
+        <li>Κανονικό παράθυρο browser για το υπόλοιπο internet, και παιχνίδια με Steam, Heroic, itch και Lutris</li>
+        <li>Βοηθός AI που τρέχει στον ίδιο τον υπολογιστή, χωρίς internet</li>
+        <li>Τα plugins σου στο orOS Studio μέσω του orOS Bridge, μηνιαίες ενημερώσεις συστήματος, Secure Boot</li>
+        <li>Τα δεδομένα σου μένουν στο stick όταν του δώσεις μόνιμο χώρο, ή εγκατέστησε το orOS στον υπολογιστή με λίγα κλικ</li>
+      </ul>
+      <div class="cta"><a class="btn" href="/download/?lang=el#live-usb-el">Κατέβασε το Live USB</a></div>
+    </section>
+
+    <h2>Ένα orOS, σε κάθε συσκευή</h2>
+    <p class="lede">Οι ίδιες εφαρμογές και τα ίδια δεδομένα παντού. Διάλεξε ό,τι ταιριάζει σε κάθε συσκευή· όλες συγχρονίζονται μεταξύ τους μέσα από το δικό σου cloud.</p>
+    <div class="grid">
+      <section class="card"><h3>Στον browser</h3><p>Άνοιξε το useoros.online και ξεκίνα. Δεν κατεβάζεις τίποτα, και μετά την πρώτη επίσκεψη δουλεύει και χωρίς internet.</p><a class="more" href="/os/">Άνοιξε το orOS</a></section>
+      <section class="card"><h3>Ως εφαρμογή</h3><p>Σε Chrome, Edge ή Brave διάλεξε <b>Εγκατάσταση orOS</b>· σε iPhone και iPad, Κοινοποίηση › Προσθήκη στην οθόνη Αφετηρίας. Το orOS παίρνει δικό του παράθυρο και εικονίδιο και ανοίγει τα αρχεία σου.</p><a class="more" href="/download/?lang=el">Πώς εγκαθίσταται</a></section>
+      <section class="card"><h3>Android</h3><p>Οι <b>Εφαρμογές Koulaxizis</b> εγκαθιστούν και ενημερώνουν την εφαρμογή orOS, μεμονωμένες εφαρμογές όπως οι Σημειώσεις ή το Ημερολόγιο, και το orOS Drive, όλα από ένα σημείο.</p><a class="more" href="/download/?lang=el#koulaxizis-apps-el">Εφαρμογές Android</a></section>
+      <section class="card"><h3>Windows, Linux και Mac</h3><p>Εγκατάσταση με δικό της ιδιωτικό browser (χωρίς Google), που ενημερώνεται μόνη της και φέρνει μαζί το orOS Drive και το orOS Bridge. Υπάρχει και εφαρμογή για Mac.</p><a class="more" href="/download/?lang=el">Λήψεις</a></section>
+      <section class="card"><h3>orOS Portable</h3><p>Το orOS σε USB stick που τρέχει σε οποιονδήποτε υπολογιστή με Windows ή Linux, με ή χωρίς internet. Τα δεδομένα σου μένουν στο stick.</p><a class="more" href="/download/?lang=el">Λήψεις</a></section>
+      <section class="card"><h3>orOS Drive <span class="badge">Beta</span></h3><p>Οι φάκελοι του υπολογιστή ή του κινητού σου στο κρυπτογραφημένο Vault του orOS, προς τις δύο μεριές, και όλος ο δίσκος του orOS ως φάκελος στην Εξερεύνηση ή στο Linux.</p><a class="more" href="/download/?lang=el#drive-el">orOS Drive</a></section>
+      <section class="card"><h3>orOS Bridge <span class="badge">Beta</span></h3><p>Τα VST3 και CLAP plugins του υπολογιστή σου και η κάρτα ήχου σου, μέσα στο orOS Studio.</p><a class="more" href="/download/?lang=el#bridge-el">orOS Bridge</a></section>
+      <section class="card"><h3>Συνοδευτικά εργαλεία</h3><p>Το πρόσθετο browser του orOS (στέλνεις σελίδες και αρχεία στο orOS), μεμονωμένες εφαρμογές που εγκαθίστανται μόνες τους, και τα δωρεάν εφέ <a href="https://nulljsfx.tech/">NULL JSFX</a> που χρησιμοποιεί το orOS Studio.</p><a class="more" href="/download/?lang=el#addon-el">Πρόσθετο και μεμονωμένες εφαρμογές</a></section>
+    </div>
+
+    <h2>Γιατί orOS</h2>
+    <ul class="points">
+      <li>Δωρεάν για πάντα, ανοιχτός κώδικας με άδεια MIT. Χωρίς διαφημίσεις, χωρίς Premium, τίποτα κλειδωμένο.</li>
+      <li>Χωρίς λογαριασμό σε εμάς ή σε οποιαδήποτε εταιρεία. Ο συγχρονισμός περνά από το δικό σου Dropbox, Nextcloud ή WebDAV.</li>
+      <li>Κρυπτογραφημένα πριν φύγουν από τη συσκευή σου, με φράση που ξέρεις μόνο εσύ.</li>
+      <li>Δουλεύει χωρίς internet. Χωρίς cookies, χωρίς παρακολούθηση.</li>
+      <li>Στα Ελληνικά, στα Αγγλικά και στα Γερμανικά.</li>
+      <li>Εισάγει από τις εφαρμογές που χρησιμοποιείς σήμερα, για να περάσεις με τον δικό σου ρυθμό.</li>
+    </ul>
+    <div class="cta end">
+      <a class="btn" href="/os/">Άνοιξε το orOS</a>
+      <a class="btn soft" href="/help/">Βοήθεια και οδηγός</a>
+      <a class="btn soft" href="https://github.com/koulaxizis/oros">Πηγαίος κώδικας</a>
+    </div>
+    <footer>Το orOS το φτιάχνει ένας άνθρωπος και μένει δωρεάν: <a href="/support/?lang=el">τρόποι στήριξης</a> · <a href="/privacy.html">Απόρρητο</a> · <a href="/media-kit/">Υλικό για τον Τύπο</a></footer>
+  </article>
+
+  <article lang="de" id="de" data-title="orOS: ein freies Betriebssystem, im Browser und auf deinem Computer" hidden>
+    <section class="hero">
+      <div>
+        <h1>Ein freies Betriebssystem, das mitkommt, wohin du gehst</h1>
+        <p>orOS ist ein vollständiger Arbeitsplatz mit über 140 Apps: Büro, Mail, Kalender, Fotos, Musik, ein Studio für Ton und Video, Design, Spiele und mehr. Es läuft im Browser, als App auf Handy und Computer, von einem USB-Stick oder als eigenes Linux-basiertes System. Kein Konto bei irgendeiner Firma, funktioniert offline, und deine Daten sind mit einem Schlüssel verschlüsselt, den nur du hast.</p>
+        <div class="cta">
+          <a class="btn" href="/os/">orOS im Browser öffnen</a>
+          <a class="btn soft" href="/download/">Alle Downloads</a>
+        </div>
+      </div>
+      <img src="/icons/og-image.png" width="1200" height="630" alt="Der orOS-Desktop mit offenem App-Menü, Uhr, Kalender und Heute-Widgets">
+    </section>
+
+    <section class="card usb" id="usb-de">
+      <h2>orOS Live USB: ein ganzes Computersystem auf einem Stick <span class="badge">Beta</span></h2>
+      <p>Schreib eine Datei auf einen USB-Stick und starte jeden PC davon. orOS startet als vollständiges Linux-basiertes Betriebssystem, ohne Windows und ohne etwas auf dem Computer zu installieren, außer du willst es.</p>
+      <ul>
+        <li>WLAN, Ton, Bluetooth, Drucker, Bildschirmhelligkeit und Akku über eine System-Taste</li>
+        <li>Ein normales Browserfenster für das übrige Internet, und Spiele mit Steam, Heroic, itch und Lutris</li>
+        <li>Ein KI-Assistent, der auf dem Computer selbst läuft, ohne Internet</li>
+        <li>Deine Plugins in orOS Studio über orOS Bridge, monatliche Systemupdates, Secure Boot</li>
+        <li>Deine Daten bleiben auf dem Stick, wenn du ihm einen festen Bereich gibst, oder installiere orOS mit wenigen Klicks auf dem Computer</li>
+      </ul>
+      <div class="cta"><a class="btn" href="/download/#live-usb">Live USB herunterladen</a></div>
+    </section>
+
+    <h2>Ein orOS, jedes Gerät</h2>
+    <p class="lede">Dieselben Apps und dieselben Daten überall. Wähle, was zu jedem Gerät passt; alle synchronisieren sich über deine eigene Cloud.</p>
+    <div class="grid">
+      <section class="card"><h3>Im Browser</h3><p>Öffne useoros.online und leg los. Nichts herunterzuladen, und nach dem ersten Besuch funktioniert es offline.</p><a class="more" href="/os/">orOS öffnen</a></section>
+      <section class="card"><h3>Als App</h3><p>In Chrome, Edge oder Brave <b>orOS installieren</b> wählen; auf iPhone und iPad Teilen › Zum Home-Bildschirm. orOS bekommt ein eigenes Fenster und Symbol und öffnet deine Dateien.</p><a class="more" href="/download/">So wird installiert</a></section>
+      <section class="card"><h3>Android</h3><p><b>Koulaxizis Apps</b> installiert und aktualisiert die orOS-App, einzelne Apps wie Notizen oder Kalender und orOS Drive, alles an einem Ort.</p><a class="more" href="/download/#koulaxizis-apps">Android-Apps</a></section>
+      <section class="card"><h3>Windows, Linux und Mac</h3><p>Ein Installer mit eigenem privaten Browser (ohne Google), der sich selbst aktuell hält und orOS Drive und orOS Bridge mitbringt. Auch als Mac-App.</p><a class="more" href="/download/">Downloads</a></section>
+      <section class="card"><h3>orOS Portable</h3><p>orOS auf einem USB-Stick, der auf jedem Windows- oder Linux-PC läuft, mit oder ohne Internet. Deine Daten bleiben auf dem Stick.</p><a class="more" href="/download/">Downloads</a></section>
+      <section class="card"><h3>orOS Drive <span class="badge">Beta</span></h3><p>Die Ordner deines Computers oder Handys in deinem verschlüsselten orOS-Tresor, in beide Richtungen, und die ganze orOS-Festplatte als Ordner im Explorer oder unter Linux.</p><a class="more" href="/download/#drive">orOS Drive</a></section>
+      <section class="card"><h3>orOS Bridge <span class="badge">Beta</span></h3><p>Die VST3- und CLAP-Plugins auf deinem Computer und deine Soundkarte, direkt in orOS Studio.</p><a class="more" href="/download/#bridge">orOS Bridge</a></section>
+      <section class="card"><h3>Zusatzwerkzeuge</h3><p>Das orOS-Browser-Add-on (Seiten und Dateien an orOS senden), einzelne Apps zum eigenen Installieren und die freien <a href="https://nulljsfx.tech/">NULL JSFX</a>-Effekte, die orOS Studio nutzt.</p><a class="more" href="/download/#addon">Add-on und einzelne Apps</a></section>
+    </div>
+
+    <h2>Warum orOS</h2>
+    <ul class="points">
+      <li>Für immer kostenlos, Open Source unter der MIT-Lizenz. Keine Werbung, kein Premium, nichts gesperrt.</li>
+      <li>Kein Konto bei uns oder irgendeiner Firma. Die Synchronisation läuft über dein eigenes Dropbox, Nextcloud oder WebDAV.</li>
+      <li>Verschlüsselt, bevor es dein Gerät verlässt, mit einer Passphrase, die nur du kennst.</li>
+      <li>Funktioniert offline. Keine Cookies, kein Tracking.</li>
+      <li>Auf Deutsch, Englisch und Griechisch.</li>
+      <li>Importiert aus den Apps, die du heute nutzt, damit du in deinem Tempo umziehen kannst.</li>
+    </ul>
+    <div class="cta end">
+      <a class="btn" href="/os/">orOS öffnen</a>
+      <a class="btn soft" href="/help/">Hilfe und Anleitung</a>
+      <a class="btn soft" href="https://github.com/koulaxizis/oros">Quellcode</a>
+    </div>
+    <footer>orOS wird von einer Person gemacht und bleibt kostenlos: <a href="/support/">Wege, es zu unterstützen</a> · <a href="/privacy.html">Datenschutz</a> · <a href="/media-kit/">Pressematerial</a></footer>
+  </article>
+</main>
+<script src="/welcome/welcome.js"></script>
+<script src="../pickers.js?v=10.59.00" defer></script>
+</body>
+</html>

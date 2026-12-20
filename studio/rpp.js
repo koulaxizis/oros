@@ -14,7 +14,7 @@
 //                          reported as rt.learnt; REAPER's own state stays.
 //                          1.9.0 (C30): a JSFX lane is named after the
 //                          plugin's desc: line, as REAPER names it.
-//                          1.10.0 (P2 part 2): the learnt state goes both
+//                          1.11.0 (P2 part 2): the learnt state goes both
 //                          ways: a JSFX's <JS_SER> (@serialize, float32)
 //                          and a CLAP's DPF state keys through NULL JSFX's
 //                          NULLState (o.nullState); rt.learnt only where it
@@ -204,6 +204,53 @@
       if (bits >= 8) { bits -= 8; out.push((buf >> bits) & 255); }
     }
     return out;
+  }
+  // TH-4: UTF-8 both ways, and a lyric text event (FF 05) of a <X block
+  function utf8Bytes(str) {
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.codePointAt(i);
+      if (c > 0xffff) i++;
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | c >> 6, 0x80 | c & 63);
+      else if (c < 0x10000) out.push(0xe0 | c >> 12, 0x80 | c >> 6 & 63, 0x80 | c & 63);
+      else out.push(0xf0 | c >> 18, 0x80 | c >> 12 & 63, 0x80 | c >> 6 & 63, 0x80 | c & 63);
+    }
+    return out;
+  }
+  function utf8Str(b) {
+    var s = "";
+    for (var i = 0; i < b.length; i++) {
+      var c = b[i], k = c >= 0xf0 ? 3 : c >= 0xe0 ? 2 : c >= 0xc0 ? 1 : 0, v = k === 3 ? c & 7 : k === 2 ? c & 15 : k === 1 ? c & 31 : c;
+      var ok = k && i + k < b.length;
+      for (var j = 1; ok && j <= k; j++) if ((b[i + j] & 0xc0) !== 0x80) ok = false;
+      if (ok) { for (j = 1; j <= k; j++) v = (v << 6) | (b[i + j] & 63); i += k; } else if (k) v = 0xfffd;
+      s += v >= 32 && v !== 127 ? String.fromCodePoint(v) : " ";
+    }
+    return s;
+  }
+  // a <X block's text if it is a lyric event, else null
+  function xLyric(x) {
+    var b = b64bytes(x.lines.map(function (l) { return l.raw !== undefined ? l.raw : l.join(""); }).join(""));
+    return b.length >= 2 && b[0] === 0xff && b[1] === 0x05 ? utf8Str(b.slice(2)) : null;
+  }
+  // the lyric events of a MIDI source, in order
+  function lyricEvents(src) {
+    var out = [];
+    src.kids.forEach(function (x) { if (x.tag === "X" || x.tag === "x") { var y = xLyric(x); if (y !== null) out.push(y); } });
+    return out;
+  }
+  // syllables as karaoke files hold them ("kar-" goes on, "/" a new line) → the clip's lyrics (notes.js lyricsText)
+  function lyricsText(list) {
+    var out = "";
+    list.forEach(function (raw) {
+      var x = String(raw), nl = /^\s*[\/\\]/.test(x);
+      x = x.replace(/^\s*[\/\\]/, "").trim();
+      if (!x) return;
+      if (out) out += nl ? "\n" : /-$/.test(out) ? "" : " ";
+      out += x;
+    });
+    return C.normLyrics ? C.normLyrics(out) : out.slice(0, 6000);
   }
   // "__dpf_parameters_begin__\0sym\0value\0…__dpf_parameters_end__\0" → [{ sym, v }]
   function dpfParams(b64) {
@@ -429,9 +476,18 @@
 
     // ---- MIDI ----
     // ccOut (STUDIO-DAW D5) gets the controller moves: [t, ctl, v] (C.clipCc's)
-    function midiNotes(src, off, len, loop, ccOut) {
+    function midiNotes(src, off, len, loop, ccOut, lyOut) {
       var hd = line(src, "HASDATA"), ppq = hd ? num(hd[2], 960) : 960, tick = 0, on = {}, notes = [], cc = [];
-      src.lines.forEach(function (l) {
+      // TH-4: every event in order, <X blocks too (their delta moves the time on); lyric events (FF 05) to lyOut
+      src.items.forEach(function (l) {
+        if (!Array.isArray(l)) {
+          if (l.tag !== "X" && l.tag !== "x") return;
+          tick += num(l.args[0], 0);
+          var ly = xLyric(l);
+          if (ly !== null && lyOut) lyOut.push(ly);
+          return;
+        }
+        if (l[0] === "X" || l[0] === "x") { tick += num(l[1], 0); return; }
         if (l[0] !== "E" && l[0] !== "e") return;
         tick += num(l[1], 0);
         var st = parseInt(l[2], 16), d1 = parseInt(l[3], 16), d2 = parseInt(l[4], 16), t = tick / ppq * beat, ty = st & 0xf0;
@@ -504,9 +560,10 @@
       var name = (tl("NAME") || line(item, "NAME") || [])[1];
       if (src.tag === "SOURCE" && src.args[0] === "MIDI") {
         c.name = String(name || "MIDI").slice(0, 80);
-        var ccs = [];
-        c.n = midiNotes(src, off, len, loop, ccs);
+        var ccs = [], lys = [];
+        c.n = midiNotes(src, off, len, loop, ccs, lys);
         if (ccs.length) c.cc = ccs;
+        if (lys.length) { var ly = lyricsText(lys); if (ly) c.ly = ly; }
         if (c.n.length >= C.MAX_NOTES) note("notes", name);
         return c;
       }
@@ -854,8 +911,15 @@
     }
   }
   // MIDI events of a clip's notes and controllers, in ticks (ppq a quarter)
-  function midiLines(notes, cc, ppq, beat, endT, ch) {
+  // texts (TH-4): [[seconds, syllable]] as lyric events; a row of those
+  // is ["X", delta, "0", "0", "0", "5", text] with .b64 its data, a <X block
+  function midiText(v) { return v.b64 ? ["<X " + v.slice(1, 6).join(" ") + " " + tok(v[6]), "  " + v.b64, ">"] : [v.join(" ")]; }
+  function midiLines(notes, cc, ppq, beat, endT, ch, texts) {
     var ev = [], tk = function (t) { return Math.max(0, Math.round(t / beat * ppq)); };
+    (texts || []).forEach(function (y) {
+      var x = String(y[1]).replace(/[\r\n\t]+/g, " ").replace(/`/g, "'").slice(0, 200);
+      if (x) ev.push({ t: tk(y[0]), o: 0.25, x: x });
+    });
     (notes || []).forEach(function (n) {
       ev.push({ t: tk(n[1]), o: 1, b: [0x90 | ch, n[0], Math.max(1, Math.min(127, Math.round(n[3])))] });
       ev.push({ t: tk(n[1] + n[2]), o: 0, b: [0x80 | ch, n[0], 0] });
@@ -867,7 +931,11 @@
     });
     ev.sort(function (a, b) { return a.t - b.t || a.o - b.o; });
     var out = [], last = 0, hx = function (x) { return ("0" + x.toString(16)).slice(-2); };
-    ev.forEach(function (e) { out.push(["E", String(e.t - last), hx(e.b[0]), hx(e.b[1]), hx(e.b[2])]); last = e.t; });
+    ev.forEach(function (e) {
+      if (e.x !== undefined) { var r = ["X", String(e.t - last), "0", "0", "0", "5", e.x]; r.b64 = b64enc([0xff, 0x05].concat(utf8Bytes(e.x))); out.push(r); }
+      else out.push(["E", String(e.t - last), hx(e.b[0]), hx(e.b[1]), hx(e.b[2])]);
+      last = e.t;
+    });
     var end = Math.max(last, tk(endT));
     out.push(["E", String(end - last), hx(0xB0 | ch), "7b", "00"]);
     return out;
@@ -1259,21 +1327,37 @@
         else if (!to) note("rt.clip", label);
       }
       if (Array.isArray(pcl.n) || Array.isArray(sc.n)) {
-        if (!same(sc.n, pcl.n) || !same(sc.cc, pcl.cc)) {
+        var lyCh = !same(sc.ly || "", pcl.ly || "");
+        if (!same(sc.n, pcl.n) || !same(sc.cc, pcl.cc) || lyCh) {
           var src = null;
           a.part.forEach(function (x) { if (!Array.isArray(x) && x.tag === "SOURCE") src = x; });
           var pooled = src && line(src, "POOLEDEVTS"), pid = pooled ? pooled[1] : "", shared = pid && text.split(pid).length > 2;
-          var hasX = src && (src.lines.some(function (l) { return l[0] === "X" || l[0] === "x"; }) || src.kids.length);
+          // TH-4: lyric events (<X with FF 05) are written again with the notes; any other <X (or X line) stays REAPER's
+          var xs = src ? src.kids.filter(function (x) { return x.tag === "X" || x.tag === "x"; }) : [];
+          var lyX = xs.filter(function (x) { return xLyric(x) !== null; });
+          var hasX = src && (src.lines.some(function (l) { return l[0] === "X" || l[0] === "x"; }) || src.kids.length > lyX.length);
           var evs = src ? src.lines.filter(function (l) { return l[0] === "E" || l[0] === "e"; }) : [];
-          if (!src || a.loop || shared || hasX || !evs.length) note("rt.midi", label);
+          var texts = sc.ly && Array.isArray(sc.n) ? (o.lyrics ? o.lyrics(sc) : null) : [];
+          var onlyLy = lyCh && same(sc.n, pcl.n) && same(sc.cc, pcl.cc);
+          if (!src || a.loop || shared || hasX || !evs.length) note(onlyLy ? "rt.lyrics" : "rt.midi", label);
+          else if (!texts) note("rt.lyrics", label);
+          else if (onlyLy && same(lyricEvents(src), midiLines([], [], num((line(src, "HASDATA") || [])[2], 960), beat, 0, 0, texts).filter(function (v) { return v.b64; }).map(function (v) { return v[6]; }))) { /* the file already sings these words */ }
           else {
-            var hd = line(src, "HASDATA"), ppq = hd ? num(hd[2], 960) : 960, first = evs[0], pos = src.items.indexOf(first);
-            var chn = 0;
+            var hd = line(src, "HASDATA"), ppq = hd ? num(hd[2], 960) : 960, first = evs[0];
+            var pos = Math.min.apply(null, evs.concat(lyX).map(function (x) { return src.items.indexOf(x); }));
+            var chn = 0, ind = /^\s*/.exec(first.src)[0];
             evs.some(function (l) { var s0 = parseInt(l[2], 16); if ((s0 & 0xf0) === 0x90) { chn = s0 & 15; return true; } return false; });
             evs.forEach(function (l) { dropItem(src, l); });
-            midiLines(sc.n, sc.cc, ppq, beat, sc.off + sc.len, chn).forEach(function (vals, k) {
-              var tk = vals.slice(); tk.raw = vals.join(" "); tk.src = /^\s*/.exec(first.src)[0] + tk.raw; tk.eol = first.eol; tk.lead = [];
-              src.items.splice(pos + k, 0, tk); src.lines.push(tk);
+            lyX.forEach(function (x) { dropItem(src, x); });
+            var k = 0;
+            midiLines(sc.n, sc.cc, ppq, beat, sc.off + sc.len, chn, texts).forEach(function (vals) {
+              if (vals.b64) {
+                var nodes = doc(midiText(vals).map(function (l) { return ind + l; }).join(first.eol || "\n") + (first.eol || "\n")).root.kids;
+                nodes.forEach(function (nd) { src.items.splice(pos + k++, 0, nd); src.kids.push(nd); });
+                return;
+              }
+              var tk = vals.slice(); tk.raw = vals.join(" "); tk.src = ind + tk.raw; tk.eol = first.eol; tk.lead = [];
+              src.items.splice(pos + k++, 0, tk); src.lines.push(tk);
             });
             w();
           }
@@ -1293,9 +1377,11 @@
         "  FADEIN " + (FI_CODE[sc.fis || "lin"] || 0) + " " + fmt(sc.fi || 0) + " 0 1 0 0 0", "  FADEOUT " + (FO_CODE[sc.fos || "lin"] || 0) + " " + fmt(sc.fo || 0) + " 0 1 0 0 0",
         "  MUTE " + (sc.mu ? 1 : 0) + " 0", "  SEL 0", "  IGUID " + g];
       if (Array.isArray(sc.n)) {
+        var txs = sc.ly ? (o.lyrics ? o.lyrics(sc) : null) : [];
+        if (!txs) { note("rt.lyrics", sc.name || "MIDI"); txs = []; }
         Ls.push("  NAME " + tok(sc.name || "MIDI"), "  VOLPAN 1 " + fmt((sc.pan || 0) / 100) + " " + fmt(dbLin(sc.gain || 0)) + " -1", "  SOFFS " + fmt(sc.off || 0), "  PLAYRATE 1 1 0 -1 0 0.0025", "  CHANMODE 0", "  GUID " + g2,
                 "  <SOURCE MIDI", "    HASDATA 1 960 QN");
-        midiLines(sc.n, sc.cc, 960, beat, (sc.off || 0) + sc.len, 0).forEach(function (v) { Ls.push("    " + v.join(" ")); });
+        midiLines(sc.n, sc.cc, 960, beat, (sc.off || 0) + sc.len, 0, txs).forEach(function (v) { midiText(v).forEach(function (l) { Ls.push("    " + l); }); });
         Ls.push("  >", ">");
       } else {
         var s = sS[sc.s], path = s ? (s.drive || s.path || "") : "", ext = (/\.([a-z0-9]+)$/i.exec(path) || [])[1];
@@ -1457,7 +1543,7 @@
     masterenv: "automation on the master's effects", tempomap: "tempo changes (MIDI follows the first tempo)"
   };
 
-  var api = { VERSION: "1.10.0", dpfState: dpfState, dpfStateWrite: dpfStateWrite, serRead: serRead, serText: serText, paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
+  var api = { VERSION: "1.11.0", dpfState: dpfState, dpfStateWrite: dpfStateWrite, serRead: serRead, serText: serText, paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioRpp = api;
 })(typeof window !== "undefined" ? window : this);
