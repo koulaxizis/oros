@@ -119,7 +119,7 @@ Drück in der orOS-App für Android lange auf den Startbildschirm, wähle `Widge
 Das Widget füllt sich, während orOS offen ist, und bleibt von selbst aktuell, wenn orOS geschlossen ist: Aufgaben, deren Tag vorbei ist, erscheinen als überfällig, und vorbeigegangene Termine verschwinden. Öffne orOS ab und zu, damit es von neuen Dingen erfährt.
 
 ## Von deinen Websites und aus dem Web
-- Ein Shop oder eine Website mit orOS Connect kann der Übersicht zwei Dinge schicken: Zeilen für `Achtung` (zum Beispiel niedriger Bestand oder eine wartende Bestellung) und eigene Widgets. Sie kommen mit den Abrufen von Shop, alle 15 Minuten, solange orOS offen ist, beim Öffnen der Übersicht (ein Abruf älter als 5 Minuten) und mit Aktualisieren.
+- Ein Shop oder eine Website mit orOS Connect kann der Übersicht zwei Dinge schicken: Zeilen für `Braucht dich` (zum Beispiel niedriger Bestand oder eine wartende Bestellung) und eigene Widgets. Sie kommen mit den Abrufen von Shop, alle 15 Minuten, solange orOS offen ist, beim Öffnen der Übersicht (ein Abruf älter als 5 Minuten) und mit Aktualisieren.
 - `Anpassen` zeigt die Widgets einer Website unter `Von deinen Websites`. Eine Website sendet nur Daten, die orOS selbst zeichnet, nie eigene Seiten oder Code.
 - `Feed-Dateien` liest auch Feeds von einer https-Adresse, alle 5, 15, 30 oder 60 Minuten. Es werden keine Cookies gesendet; die Website muss orOS das Lesen erlauben.
 - Solange Shop gesperrt oder in den Einstellungen der Übersicht ausgeschaltet ist, erscheint nichts von einer Website.
@@ -135,9 +135,9 @@ Das Widget füllt sich, während orOS offen ist, und bleibt von selbst aktuell, 
 - `Frag die Übersicht` nimmt eine Frage zu deinem Tag. Sie geht mit den Zusammenfassungen deiner Apps an den Assistenten und deinen eigenen KI-Dienst; zuerst siehst du die Apps mit „Erst fragen“, Apps mit „Nie“ werden nicht gelesen.
 - Die Knöpfe starten `Briefing`, `Abend-Briefing` (zuerst morgen, höchstens fünf Zeilen) und `Wochenrückblick`.
 - `Plane meinen Tag` plant den Rest des Tages in den freien Zeiten; `Nächstes Treffen` bereitet eine kurze Karte für dein nächstes Treffen vor; `Notieren` gibt deinen Text an den Assistenten, der ihn nach Rückfrage in die richtige App legt.
-- Zeilen in `Achtung` tragen die Aktion ihrer App: `Bezahlt` (Abrechnung öffnet die Zahlung mit dem offenen Betrag), `Nächste Spalte` (Kanban schiebt die Karte weiter, mit Rückgängig), `Einen Tag später` (Kalender öffnet den Termin einen Tag später), `Einordnen` (Bankbuchungen im Budget ohne Kategorie), `Abhaken` (Gewohnheiten), `Morgen` (Aufgaben). Die erste ist ein Knopf in der Zeile, die anderen sind unter `⋯`. Vor dem Speichern fragt ein Fenster, oder die App bietet Rückgängig.
-- In `Achtung` landet, was seit zwei Wochen oder länger überfällig ist, unter `Vergessen`.
-- Was du in `Achtung` ausblendest (bis morgen, bis Montag, `Weiß ich`) und die Quellen, die du stoppst, folgen dir über die orOS-Synchronisierung auf deine anderen Geräte. Bereiche, `Beträge ausblenden`, der Feed-Ordner und Web-Feeds bleiben auf diesem Gerät.
+- Zeilen in `Braucht dich` tragen die Aktion ihrer App: `Bezahlt` (Abrechnung öffnet die Zahlung mit dem offenen Betrag), `Nächste Spalte` (Kanban schiebt die Karte weiter, mit Rückgängig), `Einen Tag später` (Kalender öffnet den Termin einen Tag später), `Einordnen` (Bankbuchungen im Budget ohne Kategorie), `Abhaken` (Gewohnheiten), `Morgen` (Aufgaben). Die erste ist ein Knopf in der Zeile, die anderen sind unter `⋯`. Vor dem Speichern fragt ein Fenster, oder die App bietet Rückgängig.
+- In `Braucht dich` landet, was seit zwei Wochen oder länger überfällig ist, unter `Vergessen`.
+- Was du in `Braucht dich` ausblendest (bis morgen, bis Montag, `Weiß ich`) und die Quellen, die du stoppst, folgen dir über die orOS-Synchronisierung auf deine anderen Geräte. Bereiche, `Beträge ausblenden`, der Feed-Ordner und Web-Feeds bleiben auf diesem Gerät.
 - `Lies mir meinen Tag vor` liest fünf kurze Zeilen mit den Stimmen dieses Geräts (Vorlesen in Einstellungen › Bedienungshilfen muss an sein). Nichts verlässt das Gerät, Beträge werden nicht gelesen.
 
 ## Überall in orOS

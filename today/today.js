@@ -132,11 +132,12 @@
       "s.eve": "Tomorrow in the evening", "s.eveHint": "From this hour Today shows tomorrow on top, so you can get ready tonight.",
       "s.eveOff": "Off", "wk.line": "Next 7 days: {l}",
       // Πίνακας W1a: «Προσοχή» + feed files (today/attn.js)
-      "w.attn": "Attention",
+      "w.attn": "Needs you",
+      "ab.what": "What is this?", "ab.whatOf": "What is {w}?",
       "sv.more": "Show the full Dashboard", "sv.on": "Simple view", "sv.onHint": "A short Dashboard: the command bar, the five most urgent lines and today. Customise and the tabs come with the full Dashboard.", "sv.off": "Full Dashboard. Simple view is in Settings (the gear button).", "a.cutN": "{n} more: show all",
       "tab.bar": "Show", "tab.all": "Everything", "tab.money": "Money", "tab.work": "Work", "tab.shop": "Shop & publishing", "tab.life": "Home & me", "tab.empty": "Nothing here right now.", "tab.n": "{t}, {n} need you",
       "d.attn": "What needs you, from every app and feed: now, soon, deadlines, good to know",
-      "w.feeds": "Feed files",
+      "w.feeds": "From other programs",
       "d.feeds": "A folder of feed files that routines, sites or other apps write",
       "a.now": "Now",
       "a.soon": "Soon",
@@ -221,9 +222,9 @@
       "u.add": "Add", "u.hint": "An https address that answers with an orOS feed (version 1). The site must allow orOS to read it (CORS); no cookies are sent.",
       "u.bad": "Only https addresses.", "u.full": "Up to 10 web addresses: remove one first.", "u.added": "Added: {u}", "u.del": "Remove {u}",
       "u.wait": "Not read yet", "u.eNet": "could not be reached (offline, or the site does not let orOS read it)", "u.eHttp": "the site answered {c}",
-      "s.attn": "Attention",
+      "s.attn": "Needs you",
       "s.hideHint": "Amounts show as ••• (for screens others can see).",
-      "s.areasHint": "Areas shown in Attention. Health, family and personal start off.",
+      "s.areasHint": "Areas shown in Needs you. Health, family and personal start off.",
       "s.mutedN": "Not shown: {l}",
       "ar.work": "Work",
       "ar.money": "Money",
@@ -310,11 +311,12 @@
       "eve.title": "Αύριο", "eve.none": "Τίποτα προγραμματισμένο για αύριο ακόμα.", "eve.first": "Αύριο ξεκινάς στις {t}.",
       "s.eve": "Το αύριο από το βράδυ", "s.eveHint": "Από αυτή την ώρα το Σήμερα δείχνει πρώτα το αύριο, για να ετοιμαστείς από απόψε.",
       "s.eveOff": "Κλειστό", "wk.line": "Επόμενες 7 μέρες: {l}",
-      "w.attn": "Προσοχή",
+      "w.attn": "Χρειάζονται εσένα",
+      "ab.what": "Τι είναι αυτό;", "ab.whatOf": "Τι είναι το «{w}»;",
       "sv.more": "Δείξε όλο τον Πίνακα", "sv.on": "Απλή προβολή", "sv.onHint": "Ένας σύντομος Πίνακας: η γραμμή εντολών, οι πέντε πιο επείγουσες γραμμές και το σήμερα. Η Προσαρμογή και οι καρτέλες έρχονται με τον πλήρη Πίνακα.", "sv.off": "Πλήρης Πίνακας. Η απλή προβολή είναι στις Ρυθμίσεις (το γρανάζι).", "a.cutN": "Άλλες {n}: δείξε όλες",
       "tab.bar": "Προβολή", "tab.all": "Όλα", "tab.money": "Χρήματα", "tab.work": "Δουλειά", "tab.shop": "Κατάστημα & Εκδόσεις", "tab.life": "Σπίτι & εγώ", "tab.empty": "Τίποτα εδώ αυτή τη στιγμή.", "tab.n": "{t}, {n} σε χρειάζονται",
       "d.attn": "Ό,τι σε χρειάζεται, από κάθε εφαρμογή και ροή: τώρα, σύντομα, προθεσμίες, για να ξέρεις",
-      "w.feeds": "Αρχεία ροής",
+      "w.feeds": "Από άλλα προγράμματα",
       "d.feeds": "Ένας φάκελος με αρχεία ροής που γράφουν ρουτίνες, sites ή άλλες εφαρμογές",
       "a.now": "Τώρα",
       "a.soon": "Σύντομα",
@@ -394,9 +396,9 @@
       "u.add": "Προσθήκη", "u.hint": "Μια διεύθυνση https που απαντά με ροή orOS (έκδοση 1). Το site πρέπει να επιτρέπει στο orOS να τη διαβάσει (CORS)· δεν στέλνονται cookies.",
       "u.bad": "Μόνο διευθύνσεις https.", "u.full": "Έως 10 διευθύνσεις: αφαίρεσε πρώτα μία.", "u.added": "Προστέθηκε: {u}", "u.del": "Αφαίρεση {u}",
       "u.wait": "Δεν διαβάστηκε ακόμη", "u.eNet": "δεν ήταν προσβάσιμη (χωρίς σύνδεση, ή το site δεν αφήνει το orOS να τη διαβάσει)", "u.eHttp": "το site απάντησε {c}",
-      "s.attn": "Προσοχή",
+      "s.attn": "Χρειάζονται εσένα",
       "s.hideHint": "Τα ποσά φαίνονται ως ••• (για οθόνες που βλέπουν κι άλλοι).",
-      "s.areasHint": "Περιοχές που φαίνονται στην Προσοχή. Υγεία, οικογένεια και προσωπικά ξεκινούν κλειστά.",
+      "s.areasHint": "Περιοχές που φαίνονται στο «Χρειάζονται εσένα». Υγεία, οικογένεια και προσωπικά ξεκινούν κλειστά.",
       "s.mutedN": "Δεν φαίνονται: {l}",
       "ar.work": "Δουλειά",
       "ar.money": "Οικονομικά",
@@ -439,6 +441,7 @@
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     // details + suggested actions (BR-TODAY-15)
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5v.01"/></svg>',
     tip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
     route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.4-6-10.5a6 6 0 0 1 12 0C18 15.6 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>',
     contact: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
@@ -1572,12 +1575,45 @@
     }
     var z = L.zoom(layout, it);
     if (z !== 1) node.style.zoom = String(z);
+    about(node, it);
     if (it.name) {
       var gh = node.querySelector(".group-head > span:nth-child(2)");
       if (gh) gh.textContent = it.name;
       else node.insertBefore(el("div", "w-title", it.name), node.firstChild);
     }
     return node;
+  }
+  // Πίνακας W24 (BR-TODAY-39): every card says what it is. An ⓘ by
+  // its title opens one plain sentence under it (wDesc); text only.
+  function about(node, it) {
+    if (it.id === "cmd") return;
+    var head = node.querySelector(".group-head, .tips-head, .cash-head, .ai-head");
+    var text = wDesc(it.id);
+    if (!head || !text || text === "d." + it.id) return;
+    var b = el("button", "about-btn");
+    b.type = "button";
+    b.innerHTML = SVG.info;               // static icon, never data
+    b.title = t("ab.what");
+    b.setAttribute("aria-label", t("ab.whatOf", { w: shownName(it) }));
+    b.setAttribute("aria-expanded", "false");
+    var p = el("p", "w-about", text);
+    p.hidden = true;
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      p.hidden = !p.hidden;
+      b.setAttribute("aria-expanded", p.hidden ? "false" : "true");
+    });
+    if (head.tagName === "BUTTON") {          // a fold button: the ⓘ goes beside it
+      var row = el("div", "head-row");
+      head.parentNode.insertBefore(row, head);
+      row.appendChild(head);
+      row.appendChild(b);
+      row.parentNode.insertBefore(p, row.nextSibling);
+      return;
+    }
+    var firstBtn = head.querySelector(":scope > button");
+    head.insertBefore(b, firstBtn);
+    head.parentNode.insertBefore(p, head.nextSibling);
   }
   function countText(n) { return n === 1 ? t("g.count1") : t("g.count", { n: n }); }
   function groupHead(g, n) {
