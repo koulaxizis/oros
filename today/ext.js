@@ -236,7 +236,7 @@
       var ul = A && typeof A.rows === "function" ? A.rows(ctx, S.cleanList(d.items, p, false)) : null;
       if (ul) { box.appendChild(ul); shown = true; }
     }
-    if (!shown) box.appendChild(ctx.el("div", "more", ctx.t("x.empty")));
+    if (!shown) box.appendChild(ctx.el("div", "more w-none", ctx.t("x.empty")));
     var foot = [];
     if (d && d.more) foot.push(ctx.t("x.more", { n: d.more }));
     // W18: an old read is dimmed, with its time and Refresh; over a day it warns

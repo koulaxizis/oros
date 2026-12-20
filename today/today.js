@@ -135,7 +135,7 @@
       "w.attn": "Needs you",
       "st.title": "Set up your Dashboard", "st.step": "Step {n} of 3", "st.q1": "What do you mostly do?", "st.h1": "Pick the closest one: the Dashboard starts from its cards. You can change everything later in Customise.", "st.q2": "Which apps should it show?", "st.h2": "Untick the apps you do not want here. Private apps stay out unless you add them in Settings.", "st.q3": "Simple or full?", "st.h3": "Simple shows only what needs you, today and the next days; full shows every card, the tabs and the charts.", "st.simple": "Simple", "st.full": "Full", "st.skip": "Skip", "st.back": "Back", "st.next": "Next", "st.done": "Done", "st.ready": "Your Dashboard is ready.",
       "sg.gen": "General", "sg.src": "Sources", "sg.notes": "Notices", "sg.find": "Find a setting", "sg.none": "No setting matches.",
-      "hl.now0": "Nothing needs you now", "hl.now1": "One thing needs you now", "hl.nowN": "{n} things need you now", "hl.late1": "1 late", "hl.lateN": "{n} late", "hl.low": "lowest cash {a} ({d})", "sw.done": "Done",
+      "hl.now0": "Nothing needs you now", "hl.now1": "One thing needs you now", "hl.nowN": "{n} things need you now", "hl.late1": "1 late", "hl.lateN": "{n} late", "hl.low": "lowest cash {a} ({d})", "sw.done": "Done", "ag.moreN": "Show {n} more",
       "ky.title": "Keys", "ky.jk": "Next / previous line", "ky.enter": "Open the line", "ky.x": "I know (hide it until it changes)", "ky.s": "Tomorrow (hide it until tomorrow)", "ky.slash": "The command bar", "ky.q": "This list",
       "ab.what": "What is this?", "ab.whatOf": "What is {w}?",
       "sv.more": "Show the full Dashboard", "sv.on": "Simple view", "sv.onHint": "A short Dashboard: the command bar, the five most urgent lines and today. Customise and the tabs come with the full Dashboard.", "sv.off": "Full Dashboard. Simple view is in Settings (the gear button).", "a.cutN": "{n} more: show all",
@@ -330,7 +330,7 @@
       "w.attn": "Χρειάζονται εσένα",
       "st.title": "Στήσε τον Πίνακά σου", "st.step": "Βήμα {n} από 3", "st.q1": "Τι κάνεις κυρίως;", "st.h1": "Διάλεξε το πιο κοντινό: ο Πίνακας ξεκινά από τις κάρτες του. Όλα αλλάζουν αργότερα από την Προσαρμογή.", "st.q2": "Ποιες εφαρμογές να δείχνει;", "st.h2": "Ξετσέκαρε όσες δεν θέλεις εδώ. Οι προσωπικές εφαρμογές μένουν έξω, εκτός αν τις προσθέσεις από τις Ρυθμίσεις.", "st.q3": "Απλός ή πλήρης;", "st.h3": "Ο απλός δείχνει μόνο ό,τι σε χρειάζεται, το σήμερα και τις επόμενες μέρες· ο πλήρης όλες τις κάρτες, τις καρτέλες και τα γραφήματα.", "st.simple": "Απλός", "st.full": "Πλήρης", "st.skip": "Παράλειψη", "st.back": "Πίσω", "st.next": "Επόμενο", "st.done": "Τέλος", "st.ready": "Ο Πίνακάς σου είναι έτοιμος.",
       "sg.gen": "Γενικά", "sg.src": "Πηγές", "sg.notes": "Ειδοποιήσεις", "sg.find": "Βρες μια ρύθμιση", "sg.none": "Καμία ρύθμιση δεν ταιριάζει.",
-      "hl.now0": "Τίποτα δεν σε χρειάζεται τώρα", "hl.now1": "Ένα πράγμα σε χρειάζεται τώρα", "hl.nowN": "{n} πράγματα σε χρειάζονται τώρα", "hl.late1": "1 εκπρόθεσμο", "hl.lateN": "{n} εκπρόθεσμα", "hl.low": "χαμηλότερο ταμείο {a} ({d})", "sw.done": "Έγινε",
+      "hl.now0": "Τίποτα δεν σε χρειάζεται τώρα", "hl.now1": "Ένα πράγμα σε χρειάζεται τώρα", "hl.nowN": "{n} πράγματα σε χρειάζονται τώρα", "hl.late1": "1 εκπρόθεσμο", "hl.lateN": "{n} εκπρόθεσμα", "hl.low": "χαμηλότερο ταμείο {a} ({d})", "sw.done": "Έγινε", "ag.moreN": "Δείξε ακόμη {n}",
       "ky.title": "Πλήκτρα", "ky.jk": "Επόμενη / προηγούμενη γραμμή", "ky.enter": "Άνοιγμα της γραμμής", "ky.x": "Το ξέρω (κρύβεται μέχρι να αλλάξει)", "ky.s": "Αύριο (κρύβεται ως αύριο)", "ky.slash": "Η γραμμή εντολών", "ky.q": "Αυτή η λίστα",
       "ab.what": "Τι είναι αυτό;", "ab.whatOf": "Τι είναι το «{w}»;",
       "sv.more": "Δείξε όλο τον Πίνακα", "sv.on": "Απλή προβολή", "sv.onHint": "Ένας σύντομος Πίνακας: η γραμμή εντολών, οι πέντε πιο επείγουσες γραμμές και το σήμερα. Η Προσαρμογή και οι καρτέλες έρχονται με τον πλήρη Πίνακα.", "sv.off": "Πλήρης Πίνακας. Η απλή προβολή είναι στις Ρυθμίσεις (το γρανάζι).", "a.cutN": "Άλλες {n}: δείξε όλες",
@@ -891,7 +891,7 @@
       node.setAttribute("data-i", String(k++));
       cols.appendChild(node);
     }
-    var at = 0, shown = 0;
+    var at = 0, shown = 0, empties = [];
     // W15: outside Customise the command bar, then «Προσοχή» and (W26)
     // the number row (each on its own, not in a group) come first under
     // the title (stable sort).
@@ -907,10 +907,19 @@
         if (isSimple() && SIMPLE_IDS.indexOf(it.id) < 0) return;
         var node = widget(it, parts, res, !due && emptyAt === it.id && lens() === "all", soon);
         if (node && it.id !== "cmd" && it.id !== "ask") shown++;
+        // Πίνακας item 16 (BR-TODAY-50): a card with nothing in it folds
+        // to its title and one dim line, after the cards that have
+        // something (a group keeps its own order).
+        if (node && !b.group && EMPTY_OK.indexOf(it.id) < 0 && node.querySelector(".w-none")) {
+          node.classList.add("is-empty");
+          empties.push([node, it]);
+          return;
+        }
         put(win(node, it));
       });
     });
     if (ev) put(ev);
+    empties.forEach(function (x) { put(win(x[0], x[1])); });
     if (!layout.items.length) cols.appendChild(el("div", "empty wide", t("noWidgets")));
     main.appendChild(cols);
     // flow() keeps only the widgets in #cols, so this line goes after it.
@@ -933,7 +942,10 @@
   // When «Χρειάζονται εσένα» is on the board (and in this tab), the
   // tasks it holds leave Overdue, Today and Coming up; events, habits and
   // what it does not hold stay. Customise shows everything.
-  var DEDUPE_IDS = ["overdue", "today", "soon"];
+  var DEDUPE_IDS = ["overdue", "today", "soon", "todos"];
+  // Cards that stay where they are even when empty (the empty day line
+  // lives in Today; the command bar and Needs you lead the board).
+  var EMPTY_OK = ["cmd", "attn", "today"];
   var covNow = null;                       // this render's covered tasks, or null
   function uncovered(rows) {
     if (!covNow) return rows;
@@ -1299,6 +1311,7 @@
   // ---------- 2a2. The shape of the day (T3, BR-TODAY-17) ----------
   // "Your day": today's times in order with the free stretches between
   // them (today/dayline.js); a suggestion only, nothing is moved.
+  var PLAN_APPS = ["todo", "kanban"], CHIPS_MAX = 3;
   function agendaWidget(it, res) {
     var D = window.OrosTodayDay;
     if (!D) return null;
@@ -1310,12 +1323,22 @@
     box.appendChild(head);
     // Πίνακας W8: the day at a glance (08:00–22:00), busy and free.
     if (sh.items.length || sh.gaps.length) box.appendChild(dayStrip(D.strip(sh, Date.now())));
-    var todo = D.unplaced(res.groups), canPlan = todo.length > 0 && calNew();
+    // Πίνακας item 15 (BR-TODAY-50): only to-dos and cards (To-Do,
+    // Kanban), the first CHIPS_MAX on one line, then «+N» for the rest.
+    var todo = D.unplaced(res.groups).filter(function (r) { return PLAN_APPS.indexOf(r.app) >= 0; }), canPlan = todo.length > 0 && calNew();
     // Tasks with no time, as chips to drag onto a free stretch.
     if (canPlan && sh.gaps.length) {
-      var chips = el("div", "plan-chips");
+      var chips = el("div", "plan-chips one-line");
       chips.appendChild(el("span", "hint", t("ag.drag")));
       todo.forEach(function (r, i) {
+        if (i === CHIPS_MAX && !ui.allChips) {
+          var mb = el("button", "plan-chip plan-more", "+" + (todo.length - CHIPS_MAX));
+          mb.type = "button";
+          mb.setAttribute("aria-label", t("ag.moreN", { n: todo.length - CHIPS_MAX }));
+          mb.addEventListener("click", function () { ui.allChips = true; render(); });
+          chips.appendChild(mb);
+        }
+        if (i >= CHIPS_MAX && !ui.allChips) return;
         var c = el("span", "plan-chip", r.title);
         c.draggable = true;
         c.addEventListener("dragstart", function (e) {
@@ -1343,7 +1366,7 @@
       ul.appendChild(rowEl(x.row, false, res.today));
     });
     while (gi < sh.gaps.length) ul.appendChild(gapEl(sh.gaps[gi++]));
-    if (!ul.children.length) ul.appendChild(el("li", "more", t("ag.none")));
+    if (!ul.children.length) ul.appendChild(el("li", "more w-none", t("ag.none")));
     box.appendChild(ul);
     return box;
   }
@@ -1501,7 +1524,7 @@
         if (r.text) b.appendChild(el("span", "tile-sub", r.text));
       });
     } else {
-      b.appendChild(el("span", "tile-sub", t("none." + it.id)));
+      b.appendChild(el("span", "tile-sub w-none", t("none." + it.id)));
     }
     b.addEventListener("click", function () {
       var H = host();
@@ -1544,7 +1567,7 @@
     box.appendChild(head);
     var body = el("div");
     body.hidden = !open;
-    if (!parts.length && none) body.appendChild(el("div", "more", none));
+    if (!parts.length && none) body.appendChild(el("div", "more w-none", none));
     parts.forEach(function (p) {
       if (p.head) body.appendChild(el("div", "day-head", p.head));
       var ul = el("ul", "rows");
@@ -2685,7 +2708,7 @@
         });
         box.appendChild(ul);
       }
-    } else if (iv) box.appendChild(el("div", "more", t("ow.nothing")));
+    } else if (iv) box.appendChild(el("div", "more w-none", t("ow.nothing")));
     var bits = [];
     if (iv && iv.bills) bits.push(t("ow.bills", { a: cashMoney(iv.iowe, iv.cur), n: iv.bills }));
     (r.shop && r.shop.shops || []).forEach(function (x) { if (x.owe > 0) bits.push(t("ow.creators", { a: cashMoney(x.owe, x.cur || (iv && iv.cur) || "EUR"), s: x.a })); });
@@ -2937,7 +2960,7 @@
       }
       if (a.ws) body.appendChild(el("div", "ai-line", t("ai.web", { n: a.ws })));
       if (a.tav) body.appendChild(el("div", "ai-line", t("ai.tav", { n: a.tav, max: o.free })));
-    } else body.appendChild(el("div", "ai-line", t("ai.none")));
+    } else body.appendChild(el("div", "ai-line w-none", t("ai.none")));
     var c = o.claude;
     if (c) {
       var cl = el("div", c.wait ? "cash-warn" : "ai-line", c.wait ? t("ai.wait", { n: c.wait }) : t("ai.gate", { n: c.calls, c: c.changes }));

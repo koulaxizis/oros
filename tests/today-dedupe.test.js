@@ -13,7 +13,7 @@ test("Needs you names the tasks it holds; closed areas and muted sources are not
 });
 
 test("Overdue, Today and Coming up drop covered tasks only, never in Customise", () => {
-  assert.match(js, /var DEDUPE_IDS = \["overdue", "today", "soon"\];/);
+  assert.match(js, /var DEDUPE_IDS = \["overdue", "today", "soon"(, "todos")?\];/);
   assert.match(js, /if \(editing \|\| on\.indexOf\("attn"\) < 0 \|\| !L\.inTab\("attn", lens\(\)\)/);
   assert.match(js, /if \(r\.kind !== "task"\) return true;/);
   assert.match(js, /\}\)\.filter\(function \(p\) \{ return p\.rows\.length; \}\);/);

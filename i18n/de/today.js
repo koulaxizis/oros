@@ -494,5 +494,6 @@ orosPack("de", "today", {
  "hl.late1": "1 überfällig",
  "hl.lateN": "{n} überfällig",
  "hl.low": "niedrigster Kontostand {a} ({d})",
- "sw.done": "Erledigt"
+ "sw.done": "Erledigt",
+ "ag.moreN": "{n} weitere zeigen"
 });
