@@ -858,7 +858,7 @@
       "v.ms.true": "yes", "v.ms.false": "no", "v.ss.instock": "in stock", "v.ss.outofstock": "out of stock", "v.ss.onbackorder": "on backorder",
       "shop.moved": "The product changed in the shop while the card was open, so nothing was changed.", "shop.undoMoved": "It was changed again in the shop since, so it was left as it is.", "shop.undoGone": "The product is no longer in the shop.",
       "sum.title": "Share this summary of {app} with {name}?",
-      "cards.name": "Smart bar cards",
+      "cards.name": "Smart bar cards", "dash.name": "Dashboard", "dash.counts": "{l} late, {t} today",
       "sum.text": "Worked out on this device. Only these lines are sent, not the entries themselves.",
       "ln.title": "Share {n} rows of {app} with {name}?",
       "ln.text": "Worked out on this device. These rows are sent as they are: dates, amounts, names and notes.",
@@ -1730,7 +1730,7 @@
       "v.ms.true": "ναι", "v.ms.false": "όχι", "v.ss.instock": "σε απόθεμα", "v.ss.outofstock": "εξαντλημένο", "v.ss.onbackorder": "με προπαραγγελία",
       "shop.moved": "Το προϊόν άλλαξε στο κατάστημα όσο ήταν ανοιχτή η κάρτα, οπότε δεν άλλαξε τίποτα.", "shop.undoMoved": "Άλλαξε ξανά στο κατάστημα από τότε, οπότε έμεινε όπως είναι.", "shop.undoGone": "Το προϊόν δεν υπάρχει πια στο κατάστημα.",
       "sum.title": "Να δει το {name} αυτή τη σύνοψη ({app});",
-      "cards.name": "Κάρτες της έξυπνης μπάρας",
+      "cards.name": "Κάρτες της έξυπνης μπάρας", "dash.name": "Πίνακας", "dash.counts": "{l} εκπρόθεσμα, {t} για σήμερα",
       "sum.text": "Υπολογίστηκε σε αυτή τη συσκευή. Στέλνονται μόνο αυτές οι γραμμές, όχι οι ίδιες οι καταχωρήσεις.",
       "ln.title": "Να δει το {name} {n} γραμμές από {app};",
       "ln.text": "Υπολογίστηκε σε αυτή τη συσκευή. Οι γραμμές στέλνονται όπως είναι: ημερομηνίες, ποσά, ονόματα και σημειώσεις.",
@@ -4125,7 +4125,8 @@
           var o = { id: a.id, name: a.name };
           if (sum[a.id]) o.summary = true;
           return o;
-        }).concat(barCards() ? [{ id: "cards", name: t("cards.name"), summary: true }] : []) }),   // CARDS-READ
+        }).concat(barCards() ? [{ id: "cards", name: t("cards.name"), summary: true }] : [])
+          .concat(dashHost() ? [{ id: "dashboard", name: t("dash.name"), summary: true }] : []) }),   // CARDS-READ, DASH-READ
         ui: { k: "apps" }
       });
     }
@@ -9197,8 +9198,33 @@
       return { content: JSON.stringify({ app: "cards", app_name: name, cards: list }), ui: { k: "sum", app: name } };
     });
   }
+  // DASH-READ (Πίνακας W11, BR-TODAY-32): app_summary app "dashboard" =
+  // the whole Dashboard now (the shell's orosToday.board), only rows of
+  // the apps the user lets the Assistant read; shown first unless every
+  // app in it is "always" (the Gate gives the same, GATE parity).
+  function dashHost() {
+    var p = shell();
+    try { return p && p.orosToday && typeof p.orosToday.board === "function" ? p.orosToday : null; } catch (e) { return null; }
+  }
+  function dashSummary(apps) {
+    var T = dashHost(), perm = {};
+    (apps || []).forEach(function (a) { perm[a.id] = a.perm; });
+    if (!T) return Promise.resolve({ content: "Error: the Dashboard is not available (orOS is locked or too old).", err: 1 });
+    var name = t("dash.name");
+    return Promise.resolve(T.board(Object.keys(perm))).then(function (out) {
+      var used = Array.isArray(out.apps) ? out.apps : [];
+      var always = used.every(function (id) { return perm[id] === "always"; });
+      var lines = (out.now || []).slice(0, 8).map(function (x) { return x.title; });
+      lines.push(t("dash.counts", { l: (out.late || []).length, t: (out.today || []).length }));
+      return (always ? Promise.resolve(true) : askSummary(name, lines)).then(function (ok) {
+        if (!ok) return { content: JSON.stringify({ app: "dashboard", note: "The user chose not to share this summary." }), ui: { k: "sumNo", app: name } };
+        return { content: JSON.stringify(Object.assign({ app: "dashboard", app_name: name }, out)), ui: { k: "sum", app: name } };
+      });
+    }, function () { return { content: "Error: the Dashboard could not be read.", err: 1 }; });
+  }
   function appSummary(c, args, apps) {
     if (args && args.app === "cards") return cardsSummary(apps);
+    if (args && args.app === "dashboard") return dashSummary(apps);
     var today = ymdNow();
     var a = S.normArgs(args, today);
     if (!a.ok) return Promise.resolve({ content: "Error: " + a.err, err: 1 });

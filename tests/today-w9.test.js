@@ -98,8 +98,8 @@ test("Billing's cash: owed to you in, bills out, past their day = late; names dr
 
 test("the shell: only with Budget or Billing on, nothing under Sensitive work", () => {
   const h = read("today/host.js");
-  assert.match(h, /function cash\(days\)/);
-  assert.match(h, /a\.id === "budget" \|\| a\.id === "invoices"\) && A\.appOn\(data, a\.id\)/);
+  assert.match(h, /function cash\(days, only\)/);
+  assert.match(h, /a\.id === "budget" \|\| a\.id === "invoices"\) && A\.appOn\(data, a\.id\) && \(!Array\.isArray\(only\)/);
   assert.match(h, /if \(!apps\.length\) return Promise\.resolve\(null\);\s*if \(strictOn\(\)\) return Promise\.resolve\(\{ strict: true \}\);/);
   assert.match(h, /cash: cash,/);
   assert.match(read("today/index.html"), /<script src="cash\.js\?v=[^"]+"><\/script>/);

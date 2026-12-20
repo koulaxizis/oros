@@ -255,12 +255,15 @@
   // Budget and Billing providers' cash(ctx, days) (read-only), when
   // they are switched on in the summary. Never under Sensitive work.
   // → Promise<null | { strict: true } | { cur, start, other, moves, late }>
-  function cash(days) {
+  // only (W11): the app ids the reader may read; others are left out.
+  function cash(days, only) {
     days = Math.max(7, Math.min(90, Math.floor(Number(days)) || 30));
     var e = env(), version = "";
     try { version = e ? e.version : ""; } catch (x) {}
     var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
-    var apps = todayApps().filter(function (a) { return (a.id === "budget" || a.id === "invoices") && A.appOn(data, a.id); });
+    var apps = todayApps().filter(function (a) {
+      return (a.id === "budget" || a.id === "invoices") && A.appOn(data, a.id) && (!Array.isArray(only) || only.indexOf(a.id) >= 0);
+    });
     if (!apps.length) return Promise.resolve(null);
     if (strictOn()) return Promise.resolve({ strict: true });
     return Promise.all(apps.map(function (a) { return loadApp(a, version); })).then(function () {
@@ -476,6 +479,85 @@
     };
   }
 
+  // ---------- W11 (BR-TODAY-32): the whole Dashboard for a reader ----------
+  // app_summary "dashboard" (orOS Gate and the Assistant): what the
+  // Dashboard shows now, only rows of the apps in `ids` (the apps that
+  // reader may read): «ΤΩΡΑ» ranked as the Dashboard ranks it (snoozes,
+  // mutes, privacy areas), what is late, today, the next days, and the
+  // 30-day cash when Budget or Billing may be read. The Dashboard's
+  // Hide amounts leaves the cash amounts out. Read only, only while orOS
+  // is open (never from the closed copy). → Promise<object>
+  var BOARD_NOW = 10, BOARD_ROWS = 40, BOARD_DAY = 15;
+  function boardRow(r) {
+    var o = { app: r.app, kind: r.kind, title: r.title };
+    if (r.text) o.text = r.text;
+    if (r.time) o.time = r.time;
+    if (r.end) o.end = r.end;
+    if (r.due) o.due = r.due;
+    return o;
+  }
+  function cashCalc() {
+    if (root.OrosTodayCash) return Promise.resolve(root.OrosTodayCash);
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    return loadOne("today/cash.js" + (version ? "?v=" + encodeURIComponent(version) : "")).then(function () { return root.OrosTodayCash || null; });
+  }
+  function board(ids) {
+    var allow = {};
+    (Array.isArray(ids) ? ids : []).forEach(function (id) { if (typeof id === "string") allow[id] = 1; });
+    return build(false).then(function (res) {
+      var g = res.groups || {};
+      function keep(r) { return r && allow[r.app]; }
+      var late = (g.overdue || []).filter(keep), today = (g.today || []).filter(keep);
+      var soon = (g.soon || []).map(function (d) { return { day: d.day, rows: (d.rows || []).filter(keep) }; })
+        .filter(function (d) { return d.rows.length; });
+      var mine = { today: res.today, apps: res.apps, groups: { overdue: late, today: today, soon: soon } };
+      var plain = {};
+      late.concat(today).forEach(function (r) {
+        plain[r.app + ":" + String(r.id == null ? "" : r.id).replace(/[^A-Za-z0-9._:-]/g, "_").slice(0, 60)] = r.title;
+      });
+      var loc = readJSON("oros-today-attn"), hide = !!(loc && typeof loc === "object" && loc.hide);
+      var wantCash = allow.budget || allow.invoices;
+      return Promise.all([
+        signals().then(null, function () { return null; }),
+        wantCash ? cash(30, Object.keys(allow)) : Promise.resolve(null),
+        wantCash ? cashCalc().then(null, function () { return null; }) : Promise.resolve(null)
+      ]).then(function (all) {
+        var Sg = all[0], cin = all[1], C = all[2], out = { day: res.today };
+        if (Sg) {
+          var r = Sg.rank([Sg.fromRows(mine, { late1: "1 day late", lateN: "{n} days late", today: "due today", soon: "coming up" })], attnStateFor(Sg), res.today);
+          out.now = r.now.concat(r.folded).slice(0, BOARD_NOW).map(function (x) {
+            var o = { app: x.app, title: plain[x.id] || x.title };
+            if (x.why) o.why = x.why;
+            if (x.due) o.due = x.due;
+            return o;
+          });
+          if (r.forgotten.length) out.forgotten = r.forgotten.length;
+          if (r.hidden) out.snoozed_or_muted = r.hidden;
+        }
+        out.late = late.slice(0, BOARD_ROWS).map(boardRow);
+        out.today = today.slice(0, BOARD_ROWS).map(boardRow);
+        out.next_days = soon.map(function (d) { return { day: d.day, items: d.rows.slice(0, BOARD_DAY).map(boardRow) }; });
+        if (cin && cin.strict) out.cash = "hidden during Sensitive work";
+        else if (cin && C) {
+          var f = C.forecast(cin, res.today, 30);
+          if (f && hide) out.cash = { hidden_amounts: true, below_zero_on: f.neg || undefined, moves: f.next.length };
+          else if (f) out.cash = { currency: f.cur, now: f.known ? f.start / 100 : undefined, in_30_days: f.end / 100, lowest: f.low.a / 100,
+            lowest_on: f.low.d, below_zero_on: f.neg || undefined, money_in: f.ins / 100, money_out: f.outs / 100,
+            late_owed_to_owner: f.late.in / 100, late_to_pay: f.late.out / 100,
+            next: f.next.map(function (m) { return { day: m.d, amount: m.a / 100, what: m.t, app: m.app }; }) };
+        }
+        var used = {};
+        late.concat(today).forEach(function (r) { used[r.app] = 1; });
+        soon.forEach(function (d) { d.rows.forEach(function (r) { used[r.app] = 1; }); });
+        if (out.cash && typeof out.cash === "object") { if (allow.budget) used.budget = 1; if (cin && cin.moves && cin.moves.some(function (m) { return m.app === "invoices"; })) used.invoices = 1; }
+        out.apps = Object.keys(used).sort();
+        out.note = "What the owner's Dashboard shows now (only apps you may read): now = what needs them first, in the Dashboard's order. Read only.";
+        return out;
+      });
+    });
+  }
+
   root.orosToday = {
     VERSION: "1.0.0",
     build: build,
@@ -494,6 +576,7 @@
     attn: attn,
     setAttn: setAttn,
     cash: cash,
+    board: board,
     askText: A.askText
   };
   registerSlice();
