@@ -809,8 +809,9 @@
       });
     });
     if (!layout.items.length) cols.appendChild(el("div", "empty wide", t("noWidgets")));
-    else if (!editing && lens() !== "all" && !shown) cols.appendChild(el("div", "empty wide tab-empty", t("tab.empty")));
     main.appendChild(cols);
+    // flow() keeps only the widgets in #cols, so this line goes after it.
+    if (layout.items.length && !editing && lens() !== "all" && !shown) main.appendChild(el("div", "empty tab-empty", t("tab.empty")));
     if (editing) main.appendChild(addPanel());
     paintClocks();
     flow();
