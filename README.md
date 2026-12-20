@@ -2,7 +2,8 @@
 
 **A static operating system in your browser.** Live at
 [useoros.online](https://useoros.online). Every way to get it is on
-[useoros.online/download](https://useoros.online/download/).
+[useoros.online/download](https://useoros.online/download/), and what orOS is, in one page, on
+[useoros.online/welcome](https://useoros.online/welcome/).
 
 orOS is a desktop in a web page: a menu, a taskbar, notifications, a
 universal search (`Ctrl+K`) and 140 apps, from notes, calendar, writer,
@@ -17,7 +18,7 @@ browser.
 All of it is free (see [Free forever](#free-forever)), and none of it goes
 through an app store.
 
-- **In the browser:** open [useoros.online](https://useoros.online). Chrome,
+- **In the browser:** open [useoros.online/os](https://useoros.online/os/). Chrome,
   Edge and Brave can install it as an app with its own window.
 - **Windows and Linux installers** (v0.2.0): a Windows setup
   (`orOS-Setup-<version>.exe`), an AppImage and a `.deb`, plus Scoop (`scoop bucket add oros https://github.com/koulaxizis/oros-portable`,

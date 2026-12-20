@@ -87,6 +87,12 @@
     renew:   "at",     // CRM 1.10: { ctr, do: "renew" } (a dialog in CRM, nothing changed before OK)
     putoff:  "at",     // CRM 1.10: { ctr, do: "post" } (the same)
     email:   "at",     // CRM 1.10: { ctr, do: "mail" } (a draft in Mail, never sent)
+    // Πίνακας W6 (BR-TODAY-27): the work done from the Dashboard, each by
+    // its own app (a dialog to confirm, or a change with Undo)
+    paid:    "at",     // Billing: { invoice, pay: 1 } | { bill, pay: 1 } (the payment dialog, filled; saved on Save)
+    next:    "at",     // Kanban: { board, col, card, next: 1 } (to the next column, with Undo)
+    postpone:"at",     // Calendar: { postpone: { ev, date } } (the event window a day later; saved on Save)
+    sort:    "at",     // Budget: { list: "inbox" } (the bank entries still without a category)
     open:    "open"    // any app: its own item, like the row's title
   };
   var MORE_MAX = 3, MORE_LEN = 120, TIP_LEN = 200, ACTS_MAX = 3;
@@ -256,17 +262,22 @@
   // stay silent (the tab still shows them).
   function worthNotice(c) { return c.overdue + c.today > 0; }
 
-  // Numbers only: a toast can show over another window, so no text of
-  // any app (sensitive or not) goes into the notice.
+  // Numbers, and since W10 (Chris 2026-12-20) the first three names of
+  // «ΤΩΡΑ» unless the person turns "Name the first three" off. A toast
+  // can show over another window, so the shell never names a sensitive
+  // app's row, a closed privacy area, a muted source, or anything under
+  // Sensitive work.
   // One table for the notice and the Assistant line (pack "today";
   // the keys are "n."-prefixed so they never clash with today.js's).
   var NOTE = {
     en: { "n.title": "Today", "n.over": "{n} overdue", "n.over1": "1 overdue", "n.today": "{n} today",
           "n.today1": "1 today", "n.soon": "{n} coming up", "n.soon1": "1 coming up",
-          "n.ask": "From my Today summary ({d}): {a} · {t}" },
+          "n.ask": "From my Today summary ({d}): {a} · {t}",
+          "n.first": "First: {l}", "n.eve": "Tomorrow", "n.tmr": "{n} tomorrow", "n.tmr1": "1 tomorrow", "n.from": "from {t}" },
     el: { "n.title": "Σήμερα", "n.over": "{n} εκπρόθεσμα", "n.over1": "1 εκπρόθεσμο", "n.today": "{n} για σήμερα",
           "n.today1": "1 για σήμερα", "n.soon": "{n} έρχονται", "n.soon1": "1 έρχεται",
-          "n.ask": "Από τη σύνοψη «Σήμερα» ({d}): {a} · {t}" }
+          "n.ask": "Από τη σύνοψη «Σήμερα» ({d}): {a} · {t}",
+          "n.first": "Πρώτα: {l}", "n.eve": "Αύριο", "n.tmr": "{n} για αύριο", "n.tmr1": "1 για αύριο", "n.from": "από τις {t}" }
   };
   // A pack language (German…): English + the today pack. In the shell
   // the pack is fetched on first need; until it is in, English.
@@ -282,13 +293,44 @@
     }
     return tab;
   }
-  function noticeText(c, lang) {
+  // names (W10, BR-TODAY-31): the first three of «ΤΩΡΑ», only when
+  // the person keeps "Name the first three" on; the shell passes none
+  // from a sensitive app, a closed privacy area, a muted source or
+  // under Sensitive work.
+  var NOTICE_NAMES = 3, NAME_LEN = 60;
+  function shortName(t) {
+    t = str(t, 400).replace(/\s+/g, " ").trim();
+    return t.length > NAME_LEN ? t.slice(0, NAME_LEN - 1).trim() + "…" : t;
+  }
+  function nameLine(w, names) {
+    var l = (Array.isArray(names) ? names : []).map(shortName).filter(Boolean).slice(0, NOTICE_NAMES);
+    return l.length ? " — " + w["n.first"].replace("{l}", l.join(" · ")) : "";
+  }
+  function noticeText(c, lang, names) {
     var w = words(lang), parts = [];
     function one(n, k) { if (n) parts.push(n === 1 ? w["n." + k + "1"] : w["n." + k].replace("{n}", n)); }
     one(c.overdue, "over");
     one(c.today, "today");
     one(c.soon, "soon");
-    return { title: w["n.title"], body: parts.join(" · ") };
+    return { title: w["n.title"], body: parts.join(" · ") + nameLine(w, names) };
+  }
+  // The evening notice (W10): tomorrow's rows (events and tasks) from a
+  // built summary, timed ones first. → [row]
+  function tomorrowRows(res) {
+    if (!res || !isYmd(res.today) || !res.groups) return [];
+    var day = addDays(res.today, 1), out = [];
+    (res.groups.soon || []).forEach(function (d) { if (d && d.day === day) out = out.concat(d.rows || []); });
+    return out.filter(function (r) { return r && r.kind !== "info"; });
+  }
+  // rows = tomorrowRows(res); names = their titles the shell allows.
+  // → null (nothing tomorrow) | { title, body }
+  function eveText(rows, lang, names) {
+    rows = Array.isArray(rows) ? rows : [];
+    if (!rows.length) return null;
+    var w = words(lang), n = rows.length, first = "";
+    rows.forEach(function (r) { if (!first && r.time && /^\d{2}:\d{2}$/.test(r.time)) first = r.time; });
+    var body = (n === 1 ? w["n.tmr1"] : w["n.tmr"].replace("{n}", n)) + (first ? ", " + w["n.from"].replace("{t}", first) : "");
+    return { title: w["n.eve"], body: body + nameLine(w, names) };
   }
 
   // ---------- 4. Running providers ----------
@@ -375,6 +417,15 @@
     return { v: def, m: 0 };
   }
   function isBool(v) { return v === true || v === false; }
+  // `feed` (W14, BR-TODAY-35): the Dashboard's feed folder in orOS Files,
+  // synced so it is set once for every device; "" = none. Same rule as
+  // OrosSignal.normFolder: no leading /, no . or .. parts, ≤ 300 chars.
+  function isFeed(v) {
+    if (typeof v !== "string") return false;
+    if (v === "") return true;
+    return v.length <= 300 && !/[\u0000-\u001f\u007f\\]/.test(v) && v.charAt(0) !== "/" &&
+      v.split("/").every(function (x) { return x && x !== "." && x !== ".." && x.trim() === x; });
+  }
   // Evening view (T3, BR-TODAY-17): from this hour the summary shows
   // tomorrow on top; 0 = off.
   var DEFAULT_EVE = 19, MIN_EVE = 15, MAX_EVE = 23;
@@ -402,8 +453,111 @@
     // `eve` (T3) is kept only once it was set, so a slice written
     // before T3 keeps its exact bytes (no upload for a new default).
     var eve = normField(raw.eve, isEve, DEFAULT_EVE);
-    if (eve.m > 0) out = { ver: out.ver, on: out.on, hour: out.hour, absorb: out.absorb, eve: eve, apps: apps };
+    // `names` / `night` (W10, BR-TODAY-31): the morning notice names
+    // the first three of «ΤΩΡΑ» (default on); an evening notice about
+    // tomorrow at the evening hour (default off). Kept once set.
+    var names = normField(raw.names, isBool, true);
+    var night = normField(raw.night, isBool, false);
+    var feed = normField(raw.feed, isFeed, "");
+    // `att` / `mute` (W5, Π26, BR-TODAY-26): the Dashboard's snoozes,
+    // «ξέρω» and muted sources follow the person to every device; kept
+    // only once one exists, so older slices keep their exact bytes.
+    var att = normMap(raw.att, ATT_MAX, 200, attEntry);
+    var mute = normMap(raw.mute, MUTE_MAX, 80, function (v) { return v === 1 ? 1 : null; });
+    if (eve.m > 0 || names.m > 0 || night.m > 0 || feed.m > 0 || Object.keys(att).length || Object.keys(mute).length) {
+      var o = { ver: out.ver, on: out.on, hour: out.hour, absorb: out.absorb };
+      if (eve.m > 0) o.eve = eve;
+      if (names.m > 0) o.names = names;
+      if (night.m > 0) o.night = night;
+      if (feed.m > 0) o.feed = feed;
+      if (Object.keys(att).length) o.att = att;
+      if (Object.keys(mute).length) o.mute = mute;
+      o.apps = apps;
+      out = o;
+    }
     return out;
+  }
+  // ---------- Attention state that follows the person (W5) ----------
+  // att:  { key: { v: {u?, g?, d?} | 0, m } }   0 = taken back
+  // mute: { source: { v: 1 | 0, m } }
+  // Each key on its own: newest m wins (as the fields above).
+  var ATT_MAX = 300, MUTE_MAX = 200, ATT_DAYS = 60;
+  var ATT_YMD = /^\d{4}-\d{2}-\d{2}$/;
+  function attEntry(e) {
+    if (!isObj(e)) return null;
+    var x = {};
+    if (typeof e.d === "string" && ATT_YMD.test(e.d)) x.d = e.d;
+    if (typeof e.g === "string" && e.g.length <= 600) x.g = e.g;
+    if (typeof e.u === "string" && ATT_YMD.test(e.u)) x.u = e.u;
+    return x.u || x.g ? x : null;
+  }
+  function normMap(raw, max, klen, val) {
+    if (!isObj(raw)) return {};
+    var list = [];
+    Object.keys(raw).forEach(function (k) {
+      var f = raw[k];
+      if (!k || k.length > klen || !isObj(f)) return;
+      var v = f.v === 0 ? 0 : val(f.v);
+      if (v === null) return;
+      list.push({ k: k, v: v, m: okStamp(f.m) });
+    });
+    list.sort(function (a, b) { return b.m - a.m || cmpStr(a.k, b.k); });
+    var out = {};
+    list.slice(0, max).sort(function (a, b) { return cmpStr(a.k, b.k); })
+      .forEach(function (x) { out[x.k] = { v: x.v, m: x.m }; });
+    return out;
+  }
+  function mergeMap(a, b) {
+    var out = {};
+    Object.keys(a || {}).concat(Object.keys(b || {})).forEach(function (k) {
+      if (has(out, k)) return;
+      var x = a && a[k], y = b && b[k];
+      var w = x && y ? better(x, y) : (x || y);
+      out[k] = { v: w.v, m: w.m };
+    });
+    return out;
+  }
+  // The live state → { s: { key: entry }, mute: { source: 1 } }.
+  function attnOf(data) {
+    var d = normData(data), s = {}, mute = {};
+    Object.keys(d.att || {}).forEach(function (k) { if (d.att[k].v) s[k] = d.att[k].v; });
+    Object.keys(d.mute || {}).forEach(function (k) { if (d.mute[k].v === 1) mute[k] = 1; });
+    return { s: s, mute: mute };
+  }
+  // The Dashboard's whole new state → only the keys that changed are
+  // stamped. A snooze that ended is left as it is (it hides nothing),
+  // so no device keeps writing it away. Entries older than ATT_DAYS go
+  // with the next real change only (no upload of its own).
+  function setAttn(data, s, mute, now) {
+    var d = normData(data), m = Math.max(okStamp(now), 1), today = ymdOf(new Date(m)), lim = m - ATT_DAYS * 86400000;
+    var att = mergeMap(d.att, {}), mu = mergeMap(d.mute, {}), changed = false;
+    s = isObj(s) ? s : {}; mute = isObj(mute) ? mute : {};
+    function stamp(cur) { return cur ? Math.max(m, cur.m + 1) : m; }
+    Object.keys(s).forEach(function (k) {
+      var e = k.length <= 200 ? attEntry(s[k]) : null, cur = att[k];
+      if (!e || (cur && cur.v && JSON.stringify(cur.v) === JSON.stringify(e))) return;
+      att[k] = { v: e, m: stamp(cur) }; changed = true;
+    });
+    Object.keys(att).forEach(function (k) {
+      var cur = att[k];
+      if (!cur.v || (has(s, k) && attEntry(s[k])) || (cur.v.u && cur.v.u <= today) || cur.m < lim) return;
+      att[k] = { v: 0, m: stamp(cur) }; changed = true;
+    });
+    Object.keys(mute).forEach(function (k) {
+      var cur = mu[k];
+      if (!mute[k] || k.length > 80 || (cur && cur.v === 1)) return;
+      mu[k] = { v: 1, m: stamp(cur) }; changed = true;
+    });
+    Object.keys(mu).forEach(function (k) {
+      var cur = mu[k];
+      if (cur.v !== 1 || mute[k]) return;
+      mu[k] = { v: 0, m: stamp(cur) }; changed = true;
+    });
+    if (!changed) return d;
+    Object.keys(att).forEach(function (k) { if (att[k].m < lim) delete att[k]; });
+    Object.keys(mu).forEach(function (k) { if (mu[k].v === 0 && mu[k].m < lim) delete mu[k]; });
+    d.att = att; d.mute = mu;
+    return normData(d);
   }
   function better(a, b) {
     if (a.m !== b.m) return a.m > b.m ? a : b;
@@ -419,9 +573,11 @@
       apps[id] = { v: w.v, m: w.m };
     });
     function pick(n) { var w = better(a[n], b[n]); return { v: w.v, m: w.m }; }
-    var none = { v: DEFAULT_EVE, m: 0 };
+    var none = { v: DEFAULT_EVE, m: 0 }, yes = { v: true, m: 0 }, no = { v: false, m: 0 }, empty = { v: "", m: 0 };
     return normData({ ver: DATA_VER, on: pick("on"), hour: pick("hour"), absorb: pick("absorb"),
-                      eve: better(a.eve || none, b.eve || none), apps: apps });
+                      eve: better(a.eve || none, b.eve || none), names: better(a.names || yes, b.names || yes),
+                      night: better(a.night || no, b.night || no), feed: better(a.feed || empty, b.feed || empty), att: mergeMap(a.att, b.att),
+                      mute: mergeMap(a.mute, b.mute), apps: apps });
   }
   // One real change, stamped at the change (R27). Same value → same data.
   function setField(data, name, value, now, appId) {
@@ -434,13 +590,21 @@
       d.apps[appId] = { v: value, m: cur ? Math.max(m, cur.m + 1) : m };
       return normData(d);
     }
-    var check = name === "hour" ? isHour : name === "eve" ? isEve : isBool;
+    var check = name === "hour" ? isHour : name === "eve" ? isEve : name === "feed" ? isFeed : isBool;
+    if (name === "feed" && !has(d, "feed")) d.feed = { v: "", m: 0 };
     if (name === "eve" && !has(d, "eve")) d.eve = { v: DEFAULT_EVE, m: 0 };
+    if (name === "names" && !has(d, "names")) d.names = { v: true, m: 0 };
+    if (name === "night" && !has(d, "night")) d.night = { v: false, m: 0 };
     if (!has(d, name) || name === "ver" || name === "apps" || !check(value)) return normData(d);
     if (d[name].v === value) return normData(d);
     d[name] = { v: value, m: Math.max(m, d[name].m + 1) };
     return normData(d);
   }
+  // W10: "Name the first three" (default on), the evening notice (default off).
+  function namesOf(data) { var d = normData(data); return d.names ? d.names.v : true; }
+  function nightOf(data) { var d = normData(data); return d.night ? d.night.v : false; }
+  // W14: the synced feed folder, or null while no device has set one.
+  function feedOf(data) { var d = normData(data); return d.feed ? d.feed.v : null; }
   function eveOf(data) {
     var d = normData(data);
     return d.eve ? d.eve.v : DEFAULT_EVE;
@@ -503,8 +667,8 @@
     SYNC_WAIT_MS: SYNC_WAIT_MS, DEFAULT_OFF: DEFAULT_OFF, DEFAULT_EVE: DEFAULT_EVE, MIN_EVE: MIN_EVE, MAX_EVE: MAX_EVE, DATA_VER: DATA_VER, ID_RE: ID_RE,
     ymdOf: ymdOf, isYmd: isYmd, addDays: addDays, diff: diff,
     ACTS: ACTS, cleanRow: cleanRow, cleanAct: cleanAct, collectFacts: collectFacts, group: group, trim: trim, counts: counts, worthNotice: worthNotice,
-    noticeText: noticeText, run: run,
-    normData: normData, merge: merge, setField: setField, eveOf: eveOf, appOn: appOn, appOnDefault: appOnDefault,
+    namesOf: namesOf, nightOf: nightOf, feedOf: feedOf, noticeText: noticeText, tomorrowRows: tomorrowRows, eveText: eveText, NOTICE_NAMES: NOTICE_NAMES, run: run,
+    normData: normData, merge: merge, setField: setField, attnOf: attnOf, setAttn: setAttn, ATT_MAX: ATT_MAX, eveOf: eveOf, appOn: appOn, appOnDefault: appOnDefault,
     decide: decide, settled: settled, askText: askText, todayFiles: todayFiles
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

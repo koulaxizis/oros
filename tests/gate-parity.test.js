@@ -46,6 +46,8 @@ const GATE_ONLY = {
   // G-S4 (inbox chat-20261207-7): the relay runs them as edit_in_app's stems / tomidi
   studio_stems: { twin: ["edit_in_app"] },
   studio_to_midi: { twin: ["edit_in_app"] },
+  // MT-ASR (inbox glarolykoi-20261214-montage-asr): the relay runs it as edit_in_app's Montage transcribe
+  transcribe: { twin: ["edit_in_app"] },
   montage_import: { twin: ["edit_in_app"] },
   photolab_import: { twin: ["edit_in_app"] },
   // mail_list / mail_attachment: the Assistant has them since AS-MAIL (Chris 2026-12-11, parity gap #16)

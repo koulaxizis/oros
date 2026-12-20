@@ -2,7 +2,7 @@
 
 Written by `node .github/i18n/coverage.js`; do not edit by hand.
 
-- Strings: 55732 of 55781 (99%)
+- Strings: 56163 of 56209 (99%)
 - Help pages: 164 of 164 (100%)
 - Shown in the language list: yes
 
@@ -16,10 +16,10 @@ en and el); translators change them there, not in a pack.
 
 | App | Translated | Strings |
 |---|---|---|
-| assistant | 99% | 3099 / 3100 |
+| assistant | 99% | 3148 / 3149 |
 | atelier | 100% | 1563 / 1563 |
 | aura | 100% | 84 / 84 |
-| automations | 100% | 337 / 337 |
+| automations | 100% | 343 / 343 |
 | baby | 100% | 341 / 341 |
 | backgammon | 100% | 92 / 92 |
 | banner | 100% | 284 / 284 |
@@ -28,7 +28,7 @@ en and el); translators change them there, not in a pack.
 | bookmarks | 100% | 235 / 235 |
 | breakout | 100% | 56 / 56 |
 | bubble | 100% | 54 / 54 |
-| budget | 100% | 1198 / 1198 |
+| budget | 100% | 1207 / 1207 |
 | calculator | 100% | 170 / 170 |
 | calendar | 100% | 654 / 654 (49 in the code) |
 | capture | 100% | 67 / 67 |
@@ -61,7 +61,7 @@ en and el); translators change them there, not in a pack.
 | feeds | 100% | 329 / 329 |
 | fieldwarden | 100% | 330 / 330 |
 | fileopen | 100% | 6 / 6 |
-| files | 99% | 1010 / 1018 (25 in the code) |
+| files | 99% | 1193 / 1198 (25 in the code) |
 | fitness | 100% | 445 / 445 |
 | flashcards | 100% | 263 / 263 |
 | flow | 100% | 75 / 75 |
@@ -82,7 +82,7 @@ en and el); translators change them there, not in a pack.
 | jigsaw | 100% | 90 / 90 |
 | kanban | 97% | 391 / 399 |
 | labels | 100% | 88 / 88 |
-| layout | 100% | 2106 / 2106 |
+| layout | 100% | 2123 / 2123 |
 | library | 100% | 330 / 330 |
 | lighthouse | 100% | 215 / 215 |
 | lightsout | 100% | 52 / 52 |
@@ -124,7 +124,7 @@ en and el); translators change them there, not in a pack.
 | pong | 100% | 65 / 65 |
 | prompter | 100% | 334 / 334 |
 | pubdomain | 100% | 120 / 120 |
-| publish | 100% | 838 / 838 |
+| publish | 100% | 886 / 886 |
 | qr | 100% | 249 / 249 |
 | quote | 100% | 236 / 236 |
 | radio | 100% | 138 / 138 |
@@ -142,8 +142,8 @@ en and el); translators change them there, not in a pack.
 | settings | 100% | 2250 / 2250 |
 | share | 100% | 242 / 242 |
 | shelf | 100% | 291 / 291 |
-| shell | 100% | 1898 / 1898 |
-| shop | 100% | 102 / 102 |
+| shell | 100% | 1912 / 1912 |
+| shop | 100% | 103 / 103 |
 | signature | 100% | 219 / 219 |
 | simon | 100% | 53 / 53 |
 | sky | 100% | 375 / 375 |
@@ -160,13 +160,13 @@ en and el); translators change them there, not in a pack.
 | stickies | 100% | 125 / 125 |
 | stock | 100% | 813 / 813 |
 | storage | 100% | 179 / 179 |
-| studio | 100% | 1962 / 1962 |
+| studio | 100% | 2063 / 2063 (35 in the code) |
 | sudoku | 100% | 139 / 139 |
 | television | 100% | 234 / 234 |
 | tetris | 100% | 60 / 60 |
 | texttools | 100% | 432 / 432 |
 | tictactoe | 100% | 54 / 54 |
-| time | 100% | 411 / 411 |
+| time | 100% | 414 / 414 |
 | timesheet | 100% | 382 / 382 |
 | today | 100% | 158 / 158 |
 | todo | 100% | 320 / 320 |
@@ -195,6 +195,19 @@ en and el); translators change them there, not in a pack.
 These show English until fixed (usually the English text changed).
 
 - de/clockwork: ms.full must keep the placeholders {g}
+- de/files: unknown key rm.btn
+- de/files: unknown key rm.cancel
+- de/files: unknown key rm.cloudNote
+- de/files: unknown key rm.cloudOne
+- de/files: unknown key rm.confirm
+- de/files: unknown key rm.done
+- de/files: unknown key rm.fail
+- de/files: unknown key rm.fileMsg
+- de/files: unknown key rm.folderMsg
+- de/files: unknown key rm.note
+- de/files: unknown key rm.title
+- de/files: unknown key state.here
+- de/files: unknown key tree
 - de/help/clockwork.txt: links or key caps differ from clockwork/help.en.txt
 - de/help/layout.txt: links or key caps differ from layout/help.en.txt
 - de/help/radio.txt: links or key caps differ from radio/help.en.txt

@@ -1,5 +1,5 @@
 // ============================================================
-// orOS — launcher.js (favourites: desktop shortcuts + Dock, menu apps, v1.12.0)
+// orOS — launcher.js (favourites: desktop shortcuts + Dock, menu apps, v1.13.0)
 // ------------------------------------------------------------
 // A shell component, like pet.js: it runs IN the shell document,
 // keeps its own storage and registers its own sync slice. shell.js
@@ -55,6 +55,8 @@
 //     shown as icons, the home screen keeps #ld-hcards above the icons;
 //     smartbar.js puts its cards there as a strip you swipe
 //     (homeSlot(), event "oros-home-cards" when it comes or goes).
+//   • 1.13.0 (DASH-DOCK, Πίνακας W13, Chris 2026-12-20): a device with
+//     no launcher data starts with the Dashboard first in the Dock.
 //
 // Data (synced, slice "launcher", key oros-launcher-data):
 //   { ver:1, items:[{ id, desk, dock, mtime }] }
@@ -75,14 +77,19 @@
 // Merge: union by id; per id the higher mtime wins, a tie goes to the
 //   greater canonical JSON. Items sorted by id, fixed field order
 //   (R26). A fresh device stores nothing until the first real change.
+// DASH-DOCK (Πίνακας W13, Chris 2026-12-20): with nothing stored yet,
+//   the Dock starts with the Dashboard ("today") first, in memory only
+//   (mtime 0, never sent by itself): a new person finds it there, and a
+//   person whose launcher data arrives by sync gets their own Dock.
 // Pure logic (normalize, merge, pin, move, list) is unit-tested in
 // node (tests/launcher.test.js).
 // ============================================================
 (function (root) {
   "use strict";
 
-  var VER = "1.12.0";
+  var VER = "1.13.0";
   var DATA_KEY = "oros-launcher-data";
+  var FRESH = { items: [{ id: "today", desk: null, dock: 0, mtime: 0 }] };   // DASH-DOCK
   var MENU_KEY = "oros-menu-apps";
   var MAX_ITEMS = 500;
   var ID_RE = /^[a-z0-9][a-z0-9_-]{0,47}$/;
@@ -660,6 +667,8 @@
         try { root.localStorage.setItem(DATA_KEY + "-broken", raw); } catch (e2) {}
       }
     }
+    // DASH-DOCK: nothing stored at all = the Dashboard first in the Dock.
+    if (!raw) parsed = FRESH;
     cache = normalize(parsed);
     return cache;
   }

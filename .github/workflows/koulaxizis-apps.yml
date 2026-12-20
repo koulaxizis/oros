@@ -132,5 +132,7 @@ jobs:
           if ! gh release view koulaxizis-apps -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create koulaxizis-apps -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "Koulaxizis Apps $ver" --notes "$notes"
           fi
-          gh release upload koulaxizis-apps "$f" -R "$GITHUB_REPOSITORY" --clobber
+          # A .sha256 beside the APK: sha256sum -c koulaxizis-apps.apk.sha256
+          (cd "$RUNNER_TEMP" && sha256sum koulaxizis-apps.apk > koulaxizis-apps.apk.sha256)
+          gh release upload koulaxizis-apps "$f" "$f.sha256" -R "$GITHUB_REPOSITORY" --clobber
           gh release edit koulaxizis-apps -R "$GITHUB_REPOSITORY" --title "Koulaxizis Apps $ver" --notes "$notes"
