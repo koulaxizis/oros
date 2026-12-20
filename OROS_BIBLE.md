@@ -16136,3 +16136,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** `.github/oros-drive.env` moves the Drive APK / F-Droid build to oros-drive v0.11.1 (`32cbb777`), released with the companion round of 2026-12-20 (Chris «νέες εκδόσεις παντού απόψε»): 0.11.0 brings Back up to a disk (BACKUP-1, #45, Windows/Linux only), Dropbox accounts told apart by `account_id` (ACCT-1, #44) and Open orOS → `/os/` (#40); 0.11.1 has the settings page say to open it again after the app restarted, instead of a "forbidden" error (#47). Same round: orOS Drive 0.11.0/0.11.1, Setup/Portable/Mac 0.13.0, USB beta.15.
 - **Files:** `.github/oros-drive.env`, What's new EN/EL, `shell.js`.
 - **Verified:** `node --test tests/drive-android.test.js` and the full suite; the pin names the v0.11.1 tag commit. Not tested: the APK on a real phone.
+
+### 2026-12-20 — orOS 10.57.02 — Credits for eight online services + .sha256 beside APK/add-on downloads (CREDITS-SVC, #1509)
+- **Changes:** CREDITS.md, `CREDIT_GROUPS` `cr.g.online` (EN/EL/DE) and the Part VIII register list Cloudflare DNS over HTTPS (`cr.cloudflare-doh`), Canva Connect API (`cr.canva-connect`), NASA Image and Video Library (`cr.nasa-images`), Sepia Search (`cr.sepia-search`), Free-TV/IPTV (`cr.free-tv`), Buffer API (`cr.buffer-api`), Printful API (`cr.printful-api`) and Toggl/Clockify/Harvest/Kimai (`cr.time-trackers`) (external-services check findings 1-8). `android.yml`, `koulaxizis-apps.yml` and `addon.yml` upload `<file>.sha256` beside each release asset (distribution finding 4; the USB ISO part is oros-usb #69, merged).
+- **Shared files:** What's new EN/EL; `shell.js`.
+- **Verified:** full `node --test tests/*.test.js` after merging main 10.57.01; Playwright Chromium (LANG=C.UTF-8, `?standalone`, 360 px) Info › Credits in EN/EL/DE. Not tested: real phone, Safari, a real release run.
+

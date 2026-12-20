@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.57.01";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.57.02";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -11479,6 +11479,15 @@
         { name: "iptv-org", url: "https://github.com/iptv-org/iptv",
           by: "iptv-org contributors", lic: "Unlicense (public domain)",
           k: "cr.iptv-org" },
+        { name: "Free-TV/IPTV", url: "https://github.com/Free-TV/IPTV",
+          by: "Free-TV contributors", lic: { k: "cr.lic.free-tv" },
+          k: "cr.free-tv" },
+        { name: "NASA Image and Video Library", url: "https://images.nasa.gov/",
+          by: "NASA", lic: { k: "cr.lic.nasa-images" },
+          k: "cr.nasa-images" },
+        { name: "Sepia Search (PeerTube)", url: "https://sepiasearch.org/",
+          by: "Framasoft; each video by its uploader", lic: { k: "cr.lic.sepia-search" },
+          k: "cr.sepia-search" },
         { name: "Wikidata", url: "https://www.wikidata.org/",
           by: "Wikidata editors, Wikimedia Foundation", lic: "CC0 (data)",
           k: "cr.wikidata" },
@@ -11623,6 +11632,18 @@
         { name: "Raindrop.io API", url: "https://developer.raindrop.io/",
           by: "Raindrop.io; your own account", lic: { k: "cr.lic.invoice-ninja" },
           k: "cr.raindrop-io" },
+        { name: "Toggl Track, Clockify, Harvest, Kimai", url: "https://engineering.toggl.com/docs/",
+          by: "Each provider; your own account", lic: { k: "cr.lic.todoist-api" },
+          k: "cr.time-trackers" },
+        { name: "Buffer API", url: "https://developers.buffer.com/",
+          by: "Buffer, Inc.; your own account", lic: { k: "cr.lic.anthropic-openai" },
+          k: "cr.buffer-api" },
+        { name: "Printful API", url: "https://developers.printful.com/docs/",
+          by: "Printful, Inc.; your own store", lic: { k: "cr.lic.invoice-ninja" },
+          k: "cr.printful-api" },
+        { name: "Canva Connect API", url: "https://www.canva.dev/docs/connect/",
+          by: "Canva Pty Ltd; your own account", lic: { k: "cr.lic.canva-connect" },
+          k: "cr.canva-connect" },
         { name: "Lichess API", url: "https://lichess.org/api",
           by: "Lichess.org (open source, AGPL-3.0); your own account", lic: { k: "cr.lic.lichess-api" },
           k: "cr.lichess-api" },
@@ -11650,6 +11671,9 @@
         { name: "timologisi.online", url: "https://www.timologisi.online/",
           by: "Novus Conceptus; your own account", lic: { k: "cr.lic.timologisi-online" },
           k: "cr.timologisi-online" },
+        { name: "Cloudflare DNS over HTTPS (1.1.1.1)", url: "https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/",
+          by: "Cloudflare, Inc.", lic: { k: "cr.lic.cloudflare-doh" },
+          k: "cr.cloudflare-doh" },
         { name: "Dropbox", url: "https://www.dropbox.com/",
           by: "Dropbox, Inc.", lic: { k: "cr.lic.gpodder-net" },
           k: "cr.dropbox" },
