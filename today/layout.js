@@ -55,7 +55,8 @@
     todos:   { kind: "list", sizes: ALL, def: "M", app: "todo" },
     together: { kind: "tile", sizes: ALL, def: "S", app: "together" },
     attn:    { kind: "list", sizes: ALL, def: "F" },        // Πίνακας W1a «Προσοχή» (PIN-SIG)
-    feeds:   { kind: "list", sizes: ALL, def: "M" }         // Πίνακας W1a feed folder (PIN-FEED)
+    feeds:   { kind: "list", sizes: ALL, def: "M" },        // Πίνακας W1a feed folder (PIN-FEED)
+    ask:     { kind: "tile", sizes: ALL, def: "F" }   // Πίνακας W4a «Ρώτα τον Πίνακα» (Π3)
   };
   // Πίνακας W3 (PIN-WG): a site's widget (orOS Connect digest
   // "widgets") is "x:<site host>:<widget id>"; orOS draws it from its
@@ -67,12 +68,12 @@
   var EXT_SPEC = { kind: "list", sizes: ALL, def: "M", ext: true };
   function isExt(id) { return typeof id === "string" && EXT_RE.test(id); }
   function spec(id) { return Object.prototype.hasOwnProperty.call(WIDGETS, id) ? WIDGETS[id] : isExt(id) ? EXT_SPEC : null; }
-  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds"];
+  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask"];
   // Profiles (Π9): «Όλα» opens every widget (Together, a personal app,
   // only by choice); the starter profiles are a smaller first screen.
   // A profile only replaces this device's layout (Undo in the app).
   var PROFILES = {
-    all:        ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "feeds"],
+    all:        ["top", "attn", "ask", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "feeds"],
     freelancer: ["top", "attn", "agenda", "overdue", "today", "soon", "events", "todos", "clock", "feeds"],
     shop:       ["top", "attn", "overdue", "today", "soon", "feeds", "events", "todos", "clock"],
     creator:    ["top", "attn", "tips", "agenda", "today", "soon", "events", "todos", "habits"],

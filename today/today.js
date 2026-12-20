@@ -177,6 +177,15 @@
       "f.eUpdated": "the update time is missing or has no time zone",
       "f.eRead": "could not be read",
       "f.change": "Change folder",
+      // Πίνακας W4a: «Ρώτα τον Πίνακα»
+      "w.ask": "Ask the Dashboard", "d.ask": "A question about your day, briefings and your day read aloud, through the Assistant",
+      "k.label": "Your question", "k.ph": "What should I do first today?", "k.go": "Ask",
+      "k.day": "Briefing", "k.eve": "Evening briefing", "k.week": "Weekly review", "k.read": "Read my day aloud",
+      "k.hint": "Questions and briefings go through the Assistant with your own AI service; you see the Ask first apps before anything is sent. Reading aloud stays on this device.",
+      "k.readOff": "Turn on Read aloud in Settings › Accessibility to hear your day.",
+      "k.l1": "Today is {d}.", "k.late0": "Nothing is late.", "k.late1": "One thing is late.", "k.lateN": "{n} things are late.",
+      "k.today0": "Nothing else is due today.", "k.today1": "One thing for today.", "k.todayN": "{n} things for today.", "k.first": "First: {t} at {h}.",
+      "k.soon": "{n} more in the next days.",
       // Πίνακας W3: sites' widgets (today/ext.js), feeds from a web address (today/attn.js)
       "x.sites": "From your sites", "x.sitesHint": "Widgets your shops and sites offer through orOS Connect. They send data only: orOS draws them itself.",
       "x.fromSite": "From {s}", "x.d": "A widget from {s}, drawn by orOS from its data", "x.newer": "Needs a newer orOS",
@@ -321,6 +330,14 @@
       "f.eUpdated": "λείπει η ώρα ενημέρωσης ή δεν έχει ζώνη ώρας",
       "f.eRead": "δεν μπόρεσε να διαβαστεί",
       "f.change": "Αλλαγή φακέλου",
+      "w.ask": "Ρώτα τον Πίνακα", "d.ask": "Μια ερώτηση για τη μέρα σου, ενημερώσεις και η μέρα σου φωναχτά, μέσω του Βοηθού",
+      "k.label": "Η ερώτησή σου", "k.ph": "Τι να κάνω πρώτα σήμερα;", "k.go": "Ρώτα",
+      "k.day": "Ενημέρωση ημέρας", "k.eve": "Βραδινή ενημέρωση", "k.week": "Εβδομαδιαία ανασκόπηση", "k.read": "Διάβασέ μου τη μέρα",
+      "k.hint": "Οι ερωτήσεις και οι ενημερώσεις περνούν από τον Βοηθό με τη δική σου υπηρεσία AI· βλέπεις τις εφαρμογές «Ρώτα πρώτα» πριν σταλεί οτιδήποτε. Η ανάγνωση μένει σε αυτή τη συσκευή.",
+      "k.readOff": "Άνοιξε την Ανάγνωση φωναχτά στις Ρυθμίσεις › Προσβασιμότητα για να ακούσεις τη μέρα σου.",
+      "k.l1": "Σήμερα είναι {d}.", "k.late0": "Τίποτα δεν είναι εκπρόθεσμο.", "k.late1": "Ένα πράγμα είναι εκπρόθεσμο.", "k.lateN": "{n} πράγματα είναι εκπρόθεσμα.",
+      "k.today0": "Τίποτε άλλο για σήμερα.", "k.today1": "Ένα πράγμα για σήμερα.", "k.todayN": "{n} πράγματα για σήμερα.", "k.first": "Πρώτο: {t} στις {h}.",
+      "k.soon": "{n} ακόμη τις επόμενες μέρες.",
       "x.sites": "Από τα sites σου", "x.sitesHint": "Γραφικά στοιχεία που προσφέρουν τα καταστήματα και τα sites σου μέσω του orOS Connect. Στέλνουν μόνο δεδομένα: το orOS τα σχεδιάζει μόνο του.",
       "x.fromSite": "Από το {s}", "x.d": "Γραφικό στοιχείο από το {s}, που το σχεδιάζει το orOS από τα δεδομένα του", "x.newer": "Θέλει νεότερο orOS",
       "x.gone": "Το {s} δεν προσφέρει πια αυτό το γραφικό στοιχείο. Μπορείς να το αφαιρέσεις στην Προσαρμογή.", "x.waiting": "Τίποτα ακόμη από το {s}: έρχεται με την επόμενη ανάγνωση του καταστήματος.",
@@ -744,6 +761,7 @@
     if (id === "tips") return sets.mode === "focus" ? null : tipsWidget(it, res);
     if (id === "agenda") return agendaWidget(it, res);
     if (id === "clock") return clockTile(it);
+    if (id === "ask") return askWidget(it, res);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -1930,10 +1948,90 @@
     var pv = assist.C.PROVIDERS[assist.data.set.prov];
     return !!pv && !assist.data.set.chat;
   }
-  function briefing() {
+  function briefing(kind, q) {
     var p = parentWin();
     if (!canBrief() || !p || typeof p.__orosOpenAt !== "function") return;
-    p.__orosOpenAt("assistant", { brief: 1 });
+    var tg = { brief: 1 };
+    if (kind === "evening" || kind === "week" || kind === "ask") tg.kind = kind;
+    if (kind === "ask") tg.q = q;
+    p.__orosOpenAt("assistant", tg);
+  }
+
+  // ---------- 3b. «Ρώτα τον Πίνακα» (Πίνακας W4a, Π2 Π3 Π21) ----------
+  // A question box and three briefings, all through the Assistant
+  // (the person's own AI service and key; its "Ask first" card comes
+  // first, "Never" apps are not read). Read aloud is local: five lines
+  // worked out here, read by the shell's Read aloud with this
+  // device's own voices (rule 30); no amounts are read.
+  var ASK_MAX = 500;
+  function speakLines(res) {
+    var g = res.groups || {}, out = [];
+    out.push(t("k.l1", { d: dateLong(res.today) }));
+    var late = (g.overdue || []).length;
+    out.push(late ? t(late === 1 ? "k.late1" : "k.lateN", { n: late }) : t("k.late0"));
+    var tod = (g.today || []).filter(function (r) { return r.kind !== "info"; });
+    var first = tod.filter(function (r) { return r.time; })[0];
+    out.push(tod.length ? t(tod.length === 1 ? "k.today1" : "k.todayN", { n: tod.length }) + (first ? " " + t("k.first", { t: first.title, h: first.time }) : "") : t("k.today0"));
+    var soon = 0;
+    (g.soon || []).forEach(function (d) { soon += (d.rows || []).length; });
+    if (soon) out.push(t("k.soon", { n: soon }));
+    var info = (g.info || []).filter(function (r) { return r.app === "weather"; })[0];
+    if (info) out.push(info.title + (info.text ? ", " + info.text : "") + ".");
+    return out.slice(0, 5);
+  }
+  function readAloud(res) {
+    var p = parentWin(), R = null;
+    try { R = p && p.orosRead; } catch (e) { R = null; }
+    if (!R || typeof R.read !== "function" || typeof R.isOn !== "function" || !R.isOn()) { toast(t("k.readOff")); return; }
+    if (R.active()) { R.stop(); return; }
+    R.read({ text: speakLines(res).join("\n"), lang: LANG, app: "today" });
+  }
+  function askWidget(it, res) {
+    if (!canBrief() && !editing) return null;
+    var box = shellOf(it);
+    box.className += " group ask-w";
+    var head = el("div", "group-head static");
+    head.appendChild(el("span", "", t("w.ask")));
+    box.appendChild(head);
+    var form = el("form", "ask-form");
+    var uid = "ak" + Math.random().toString(36).slice(2, 8);
+    var lab = el("label", "sr-only", t("k.label"));
+    lab.htmlFor = uid;
+    var inp = el("input");
+    inp.id = uid;
+    inp.type = "text";
+    inp.maxLength = ASK_MAX;
+    inp.placeholder = t("k.ph");
+    inp.setAttribute("autocomplete", "off");
+    var go = el("button", "det-act ask-go", t("k.go"));
+    go.type = "submit";
+    form.appendChild(lab);
+    form.appendChild(inp);
+    form.appendChild(go);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var q = inp.value.trim();
+      if (!q) { inp.focus(); return; }
+      briefing("ask", q);
+      inp.value = "";
+    });
+    box.appendChild(form);
+    var acts = el("div", "det-acts ask-acts");
+    var sunday = new Date().getDay() === 0;
+    var evening = !!document.querySelector(".w-eve");
+    [["day", "k.day"], ["evening", "k.eve"], ["week", "k.week"]].forEach(function (x) {
+      var b = el("button", "det-act" + ((x[0] === "week" && sunday) || (x[0] === "evening" && evening) ? " ask-now" : ""), t(x[1]));
+      b.type = "button";
+      b.addEventListener("click", function () { briefing(x[0]); });
+      acts.appendChild(b);
+    });
+    var rd = el("button", "det-act ask-read", t("k.read"));
+    rd.type = "button";
+    rd.addEventListener("click", function () { readAloud(res); });
+    acts.appendChild(rd);
+    box.appendChild(acts);
+    box.appendChild(el("div", "more ask-hint", t("k.hint")));
+    return box;
   }
   function askAssistant(r, info) {
     var H = host(), p = parentWin();
@@ -2104,7 +2202,7 @@
       b.title = label;
     }
     iconBtn("brief-btn", SVG.brief, t("brief"));
-    $("brief-btn").addEventListener("click", briefing);
+    $("brief-btn").addEventListener("click", function () { briefing(); });
     iconBtn("refresh-btn", SVG.refresh, t("refresh"));
     iconBtn("set-btn", SVG.gear, t("settings"));
     setEditing(false);

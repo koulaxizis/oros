@@ -507,6 +507,13 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .x-w .row .open[disabled] { cursor: default; }
 .x-w .row .open[disabled]:hover { background: transparent; }
 
+/* ---------- Πίνακας W4a: «Ρώτα τον Πίνακα» ---------- */
+.ask-form { display: flex; gap: 8px; padding: 4px 12px 8px; }
+.ask-form input { flex: 1 1 auto; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-bg); color: var(--text); font: inherit; }
+.ask-w > .ask-acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 8px; }
+.ask-acts .ask-now { color: var(--accent); border-color: var(--accent); }
+.ask-hint { font-size: 0.78rem; }
+
 /* Profiles (Πίνακας W1b) */
 .profiles { margin-bottom: 14px; }
 .profiles h2 { font-size: 1rem; margin-bottom: 4px; }

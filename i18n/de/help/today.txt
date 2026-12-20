@@ -124,6 +124,11 @@ Das Widget füllt sich, während orOS offen ist, und bleibt von selbst aktuell, 
 - `Feed-Dateien` liest auch Feeds von einer https-Adresse, alle 5, 15, 30 oder 60 Minuten. Es werden keine Cookies gesendet; die Website muss orOS das Lesen erlauben.
 - Solange Shop gesperrt oder in den Einstellungen der Übersicht ausgeschaltet ist, erscheint nichts von einer Website.
 
+## Frag die Übersicht
+- `Frag die Übersicht` nimmt eine Frage zu deinem Tag. Sie geht mit den Zusammenfassungen deiner Apps an den Assistenten und deinen eigenen KI-Dienst; zuerst siehst du die Apps mit „Erst fragen“, Apps mit „Nie“ werden nicht gelesen.
+- Die Knöpfe starten `Briefing`, `Abend-Briefing` (zuerst morgen, höchstens fünf Zeilen) und `Wochenrückblick`.
+- `Lies mir meinen Tag vor` liest fünf kurze Zeilen mit den Stimmen dieses Geräts (Vorlesen in Einstellungen › Bedienungshilfen muss an sein). Nichts verlässt das Gerät, Beträge werden nicht gelesen.
+
 ## Tastenkürzel
 - [[Ctrl+Alt+Shift+Y]] öffnet Heute von überall in orOS.
 

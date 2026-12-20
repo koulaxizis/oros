@@ -152,6 +152,12 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - `Feed files` also reads feeds from a web address: add an https address that answers with an orOS feed and choose how often (every 5, 15, 30 or 60 minutes). No cookies are sent; the site must allow orOS to read it. A feed that could not be read says why, and its last good copy stays until it can.
 - Nothing from a site shows while Shop is locked or switched off in the Dashboard's settings.
 
+## Ask the Dashboard
+- `Ask the Dashboard` takes a question about your day ("What should I do first today?"). It goes to the Assistant with your own AI service, together with the summaries of your apps, and the answer opens there. As with every briefing, the Assistant first shows the apps set to `Ask first`; apps set to `Never` are not read.
+- Its buttons start the `Briefing`, the `Evening briefing` (tomorrow first, in at most five lines) and the `Weekly review` (what is still late and the next seven days). On Sundays the weekly review is marked; in the evening, the evening briefing.
+- `Read my day aloud` reads five short lines about today with this device's own voices (Read aloud in Settings › Accessibility must be on). Nothing leaves the device and no amounts are read.
+- The card shows only when the Assistant is set up with a service that can read your data.
+
 ## Keyboard shortcuts
 - [[Ctrl+Alt+Shift+Y]] opens Today from anywhere in orOS.
 

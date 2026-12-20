@@ -246,7 +246,7 @@
       "vo.recAuto": "Listening… it stops by itself when you stop talking (or tap the microphone).",
       "set.voice": "Voice input","set.voiceNone": "Not downloaded yet: the microphone button asks the first time.",
       "set.voiceHas": "Downloaded: {name}.", "set.voiceRm": "Remove the speech model", "set.voiceHint": "The text appears in the message box for you to check; nothing is sent by itself. Montage, Lyric Sync and Notes use the small model too, so removing it removes it there as well.",
-      "brief.msg": "Briefing for {date}", "brief.title": "Share with {name} for the briefing?",
+      "brief.msg": "Briefing for {date}", "brief.msgEve": "Evening briefing for {date}", "brief.msgWeek": "Weekly review for {date}", "brief.title": "Share with {name} for the briefing?",
       "brief.text": "orOS worked these out on this device. Untick what {name} should not see. Only these lines go out, not the entries themselves.",
       "brief.no": "Without these", "brief.shared": "Shared for the briefing: {apps}", "brief.heldOut": "Held back: {apps}",
       "brief.none": "Nothing for a briefing: your apps have nothing for today or this week.",
@@ -1114,7 +1114,7 @@
       "vo.recAuto": "Ακούω… σταματώ μόνος μου όταν σταματήσεις να μιλάς (ή πάτα το μικρόφωνο).",
       "set.voice": "Φωνητική εισαγωγή","set.voiceNone": "Δεν έχει κατέβει ακόμη: το κουμπί του μικροφώνου ρωτά την πρώτη φορά.",
       "set.voiceHas": "Έχει κατέβει: {name}.", "set.voiceRm": "Αφαίρεση του μοντέλου ομιλίας", "set.voiceHint": "Το κείμενο εμφανίζεται στο πλαίσιο μηνύματος για να το ελέγξεις· τίποτα δεν στέλνεται μόνο του. Το μικρό μοντέλο το χρησιμοποιούν και το Montage, το Lyric Sync και οι Σημειώσεις, οπότε αν το αφαιρέσεις φεύγει και από εκεί.",
-      "brief.msg": "Ενημέρωση για {date}", "brief.title": "Κοινοποίηση στο {name} για την ενημέρωση;",
+      "brief.msg": "Ενημέρωση για {date}", "brief.msgEve": "Βραδινή ενημέρωση για {date}", "brief.msgWeek": "Εβδομαδιαία ανασκόπηση για {date}", "brief.title": "Κοινοποίηση στο {name} για την ενημέρωση;",
       "brief.text": "Το orOS τα υπολόγισε σε αυτή τη συσκευή. Ξετσέκαρε ό,τι δεν πρέπει να δει το {name}. Φεύγουν μόνο αυτές οι γραμμές, όχι οι ίδιες οι εγγραφές.",
       "brief.no": "Χωρίς αυτά", "brief.shared": "Κοινοποιήθηκαν για την ενημέρωση: {apps}", "brief.heldOut": "Κρατήθηκαν: {apps}",
       "brief.none": "Τίποτα για ενημέρωση: οι εφαρμογές σου δεν έχουν κάτι για σήμερα ή αυτή την εβδομάδα.",
@@ -10051,16 +10051,20 @@
     try { return new Date().toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long" }); }
     catch (e) { return ymdNow(); }
   }
-  function startBriefing() {
+  function startBriefing(o) {
+    o = o || {};
+    var kind = C.briefKind(o.kind), q = kind === "ask" ? C.briefQ(o.q) : "";
+    if (kind === "ask" && !q) kind = "day";
     if (busy || attBusy || document.querySelector("dialog[open]")) return;
     if (!ready()) { settingsDialog(); return; }
     if (!briefCan()) { showToast(t("brief.cant")); return; }
     var apps = readableApps(), byId = {};
     apps.forEach(function (a) { byId[a.id] = a; });
-    var plan = C.briefPlan(summaryIds(apps));
+    var plan = C.briefPlan(summaryIds(apps), kind);
     if (!plan.length) { showToast(t("brief.noApps")); return; }
     var today = ymdNow();
-    var c = { id: newId(), m: Date.now(), title: C.chatTitle(t("brief.msg", { date: briefDate() })), msgs: [], refs: {}, refN: 0 };
+    var label = kind === "ask" ? q : t(kind === "evening" ? "brief.msgEve" : kind === "week" ? "brief.msgWeek" : "brief.msg", { date: briefDate() });
+    var c = { id: newId(), m: Date.now(), title: C.chatTitle(label), msgs: [], refs: {}, refN: 0 };
     var prev = chat;
     chat = c;
     busy = { abort: null, live: "", consent: null, chat: c };
@@ -10102,8 +10106,10 @@
         s.app_name = x.app.name;
         return s;
       });
-      c.msgs.push({ r: "user", text: t("brief.msg", { date: briefDate() }),
-                    brief: { date: today, apps: r.shared.map(function (x) { return x.app.name; }), held: r.held, data: data2 } });
+      var bf = { date: today, apps: r.shared.map(function (x) { return x.app.name; }), held: r.held, data: data2 };
+      if (kind !== "day") bf.kind = kind;
+      if (q) bf.q = q;
+      c.msgs.push({ r: "user", text: label, brief: bf });
       chats.unshift(c);
       prefs.open = c.id;
       savePrefs();
@@ -13376,7 +13382,9 @@
   // { chat: id } (the mini window's "Open in the Assistant") shows that
   // stored conversation. A dialog open or an answer running → ignored.
   function openTarget(tg) {
-    if (tg && tg.brief === 1 && !busy && !document.querySelector("dialog[open]")) { startBriefing(); return true; }
+    // Πίνακας W4a: { brief: 1, kind: "evening" | "week" | "ask", q } (the
+    // Dashboard's buttons and «Ρώτα τον Πίνακα», the user's own tap).
+    if (tg && tg.brief === 1 && !busy && !document.querySelector("dialog[open]")) { startBriefing({ kind: tg.kind, q: tg.q }); return true; }
     // { listen: 1 } (the single app's "Speak" shortcut, SOLO-AS W2): a
     // new conversation with the microphone on; the text waits in the box.
     if (tg && tg.listen === 1 && !busy && !document.querySelector("dialog[open]")) { newChat(); voTap(); return true; }

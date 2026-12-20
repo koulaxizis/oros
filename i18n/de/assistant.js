@@ -70,6 +70,8 @@ orosPack("de", "assistant", {
  "brief.heldOut": "Zurückgehalten: {apps}",
  "brief.hint": "Die Termine von heute, was überfällig ist, Geburtstage dieser Woche und die Ausgaben dieses Monats in einer Antwort. Es wird nur gesendet, wenn du darauf drückst.",
  "brief.msg": "Briefing für {date}",
+ "brief.msgEve": "Abend-Briefing für {date}",
+ "brief.msgWeek": "Wochenrückblick für {date}",
  "brief.no": "Ohne diese",
  "brief.noApps": "Erlaube zuerst einige Apps unter Einstellungen → Deine Daten.",
  "brief.none": "Nichts für ein Briefing: Deine Apps haben nichts für heute oder diese Woche.",
