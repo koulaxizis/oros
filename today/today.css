@@ -819,3 +819,11 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .w.is-empty { opacity: 0.8; }
 .w.is-empty .w-none { font-size: 0.85rem; color: var(--text-dim); }
 .w.is-empty .group-head { padding-bottom: 2px; }
+
+/* Πίνακας item 18 (BR-TODAY-52): lines of one source under one line */
+.attn-src { display: block; padding: 0; }
+.attn-src > .attn-src-btn { width: 100%; }
+.attn-chev { width: 20px; flex: none; text-align: center; color: var(--text-dim); }
+.attn-src-list { margin: 0 0 0 16px; border-left: 2px solid var(--border); }
+.attn-src-list[hidden] { display: none; }
+.feeds > .det-acts { padding: 4px 12px 10px; margin-top: 0; }

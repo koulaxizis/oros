@@ -79,10 +79,12 @@
   // Profiles (Π9): «Όλα» opens every widget (Together, a personal app,
   // only by choice); the starter profiles are a smaller first screen.
   // A profile only replaces this device's layout (Undo in the app).
+  // Πίνακας item 20 (BR-TODAY-52): no clock in the default and the work
+  // profiles (the top bar has the time); Customise adds it back.
   var PROFILES = {
-    all:        ["top", "cmd", "attn", "kpi", "ask", "tips", "agenda", "overdue", "today", "soon", "flow", "owed", "titles", "clock", "weather", "water", "habits", "events", "todos", "feeds", "cash", "ai"],
-    freelancer: ["top", "attn", "kpi", "agenda", "overdue", "today", "soon", "flow", "owed", "cash", "events", "todos", "clock", "feeds"],
-    shop:       ["top", "attn", "kpi", "overdue", "today", "soon", "titles", "flow", "owed", "cash", "feeds", "events", "todos", "clock"],
+    all:        ["top", "cmd", "attn", "kpi", "ask", "tips", "agenda", "overdue", "today", "soon", "flow", "owed", "titles", "weather", "water", "habits", "events", "todos", "feeds", "cash", "ai"],
+    freelancer: ["top", "attn", "kpi", "agenda", "overdue", "today", "soon", "flow", "owed", "cash", "events", "todos", "feeds"],
+    shop:       ["top", "attn", "kpi", "overdue", "today", "soon", "titles", "flow", "owed", "cash", "feeds", "events", "todos"],
     creator:    ["top", "attn", "tips", "agenda", "today", "soon", "events", "todos", "habits"],
     student:    ["top", "attn", "agenda", "overdue", "today", "soon", "todos", "events", "habits", "clock"],
     home:       ["top", "attn", "tips", "weather", "water", "clock", "today", "soon", "habits", "events"]

@@ -17,7 +17,8 @@ const L = require("../today/layout.js");
 test("norm: the default is the profile «Όλα» (Πίνακας W1b): every widget but Together, a personal app", () => {
   assert.deepEqual(L.defaults().items.map((x) => x.id), L.PROFILES.all);
   assert.ok(!L.PROFILES.all.includes("together"));
-  assert.deepEqual(L.ORDER.filter((id) => !L.PROFILES.all.includes(id)), ["together"]);
+  // item 20 (BR-TODAY-52): the clock is left out of the default too
+  assert.deepEqual(L.ORDER.filter((id) => !L.PROFILES.all.includes(id)), ["clock", "together"]);
   assert.deepEqual(L.norm(null), L.defaults());
   assert.deepEqual(L.norm({}), L.defaults());
   assert.deepEqual(L.norm({ items: "x" }), L.defaults());
@@ -183,7 +184,7 @@ test("stack: each card to the shorter column, ties left, order kept", () => {
 
 // Πίνακας W2a: windows (name, minimised, text size) and groups.
 test("W2a windows: a name is cleaned and cut, minimised and text size are kept, a W1 layout is unchanged", () => {
-  let l = L.defaults();
+  let l = L.add(L.defaults(), "clock");
   l = L.setName(l, "clock", "  Office\u0000 \u202eclock  ");
   l = L.setName(l, "water", "x".repeat(80));
   l = L.setMin(l, "habits", true);
@@ -200,7 +201,7 @@ test("W2a windows: a name is cleaned and cut, minimised and text size are kept, 
   assert.deepEqual(L.parse(JSON.stringify(l)), l);
   // back again → the plain W1 items
   l = L.setName(L.setName(L.setMin(L.setFont(l, "clock", 0), "habits", false), "clock", ""), "water", "   ");
-  assert.equal(L.isDefault(l), true);
+  assert.deepEqual(l, L.add(L.defaults(), "clock"));
   // a W1 (v3) layout reads the same
   const w1 = { v: 3, items: [{ id: "top", size: "F" }, { id: "clock", size: "S" }] };
   assert.deepEqual(L.norm(w1), w1);
@@ -219,12 +220,12 @@ test("W2a text size: widget and global steps add up, capped; nextFont cycles", (
 
 test("W2a groups: new, join, rename, minimise, move, remove; members stand together", () => {
   let l = L.defaults();
-  const r = L.newGroup(l, "clock", "  Work  ");
+  const r = L.newGroup(l, "weather", "  Work  ");
   assert.equal(r.id, "g1");
   l = L.setGroup(r.layout, "todos", "g1");
   const bl = L.blocks(l);
   const g = bl.find((b) => b.group);
-  assert.deepEqual(g.items.map((x) => x.id), ["clock", "todos"]);
+  assert.deepEqual(g.items.map((x) => x.id), ["weather", "todos"]);
   assert.equal(g.group.name, "Work");
   // a stored layout with members apart is put together at the first one
   const apart = { v: 3, groups: [{ id: "g1", name: "A" }], items: [{ id: "top", size: "F", g: "g1" }, { id: "clock", size: "S" }, { id: "water", size: "S", g: "g1" }] };
@@ -234,20 +235,20 @@ test("W2a groups: new, join, rename, minimise, move, remove; members stand toget
   assert.deepEqual(bad.groups, [{ id: "g3", name: "<b>" }]);
   assert.equal("g" in bad.items[0], false);
   // moving: outside a group a widget steps over the whole group
-  const before = L.ids(l), gi = before.indexOf("clock");
+  const before = L.ids(l), gi = before.indexOf("weather");
   const outside = before[gi + 2];
   l = L.moveId(l, outside, -1);
-  assert.deepEqual(L.ids(l).slice(gi, gi + 3), [outside, "clock", "todos"]);
+  assert.deepEqual(L.ids(l).slice(gi, gi + 3), [outside, "weather", "todos"]);
   // inside a group only among its own
-  assert.deepEqual(L.ids(L.moveId(l, "clock", -1)), L.ids(l));
-  assert.deepEqual(L.ids(L.moveId(l, "todos", -1)).slice(gi + 1, gi + 3), ["todos", "clock"]);
+  assert.deepEqual(L.ids(L.moveId(l, "weather", -1)), L.ids(l));
+  assert.deepEqual(L.ids(L.moveId(l, "todos", -1)).slice(gi + 1, gi + 3), ["todos", "weather"]);
   // the group itself moves as one block
   l = L.moveGroup(l, "g1", -1);
-  assert.deepEqual(L.ids(l).slice(gi, gi + 3), ["clock", "todos", outside]);
+  assert.deepEqual(L.ids(l).slice(gi, gi + 3), ["weather", "todos", outside]);
   l = L.setGroupMin(L.renameGroup(l, "g1", "Office"), "g1", true);
   assert.deepEqual(L.groups(l), [{ id: "g1", name: "Office", min: true }]);
   // the last member leaving ends the group; removing keeps the widgets
-  const left = L.setGroup(L.setGroup(l, "clock", ""), "todos", "");
+  const left = L.setGroup(L.setGroup(l, "weather", ""), "todos", "");
   assert.equal(left.groups, undefined);
   const gone = L.removeGroup(l, "g1");
   assert.equal(gone.groups, undefined);
@@ -257,7 +258,7 @@ test("W2a groups: new, join, rename, minimise, move, remove; members stand toget
 });
 
 test("W2a: no more than GROUPS_MAX groups; drawing stays text only", () => {
-  let l = L.defaults();
+  let l = L.add(L.defaults(), "clock");
   L.ORDER.slice(0, L.GROUPS_MAX + 2).forEach((id) => { l = L.newGroup(l, id, id).layout; });
   assert.equal(L.groups(l).length, Math.min(L.GROUPS_MAX, L.ids(l).length));
   const src = fs.readFileSync(path.join(ROOT, "today/today.js"), "utf8");
@@ -272,9 +273,9 @@ test("W2a: no more than GROUPS_MAX groups; drawing stays text only", () => {
 // Πίνακας W2b: saved layouts, export/import, modes and their schedule.
 test("W2b saved layouts: save by name (same name replaces), at most SAVED_MAX, export and import as data only", () => {
   let s = L.normSets(null);
-  const a = L.remove(L.defaults(), "clock");
+  const a = L.remove(L.add(L.defaults(), "clock"), "clock");
   s = L.saveAs(s, " Morning ", a);
-  s = L.saveAs(s, "morning", L.defaults());              // same name, any case: replaced
+  s = L.saveAs(s, "morning", L.add(L.defaults(), "clock"));   // same name, any case: replaced
   assert.equal(s.saved.length, 1);
   assert.equal(s.saved[0].name, "morning");
   assert.ok(L.ids(L.savedLayout(s, s.saved[0].id)).includes("clock"));
@@ -318,7 +319,7 @@ test("W2b modes: schedule (also past midnight), today's tap wins, each mode keep
   s = L.tap(s, null, at("2026-12-21T10:00:00"));
   assert.equal(s.tap, undefined);
   // screens
-  let cur = L.defaults();
+  let cur = L.add(L.defaults(), "clock");
   let r = L.switchMode(s, cur, "work");
   assert.deepEqual(r.layout, L.norm(cur));                         // first time: from the screen now
   r = L.switchMode(r.sets, L.remove(r.layout, "clock"), "home");   // Work without the clock

@@ -135,7 +135,7 @@
       "w.attn": "Needs you",
       "st.title": "Set up your Dashboard", "st.step": "Step {n} of 3", "st.q1": "What do you mostly do?", "st.h1": "Pick the closest one: the Dashboard starts from its cards. You can change everything later in Customise.", "st.q2": "Which apps should it show?", "st.h2": "Untick the apps you do not want here. Private apps stay out unless you add them in Settings.", "st.q3": "Simple or full?", "st.h3": "Simple shows only what needs you, today and the next days; full shows every card, the tabs and the charts.", "st.simple": "Simple", "st.full": "Full", "st.skip": "Skip", "st.back": "Back", "st.next": "Next", "st.done": "Done", "st.ready": "Your Dashboard is ready.",
       "sg.gen": "General", "sg.src": "Sources", "sg.notes": "Notices", "sg.find": "Find a setting", "sg.none": "No setting matches.",
-      "hl.now0": "Nothing needs you now", "hl.now1": "One thing needs you now", "hl.nowN": "{n} things need you now", "hl.late1": "1 late", "hl.lateN": "{n} late", "hl.low": "lowest cash {a} ({d})", "sw.done": "Done", "ag.moreN": "Show {n} more", "cs.maybe": "Possible: {l}.", "cs.mIn": "+{a} to invoice", "cs.mOut": "−{a} owed to creators", "cs.mEnd": "With them: {a} at the end.",
+      "hl.now0": "Nothing needs you now", "hl.now1": "One thing needs you now", "hl.nowN": "{n} things need you now", "hl.late1": "1 late", "hl.lateN": "{n} late", "hl.low": "lowest cash {a} ({d})", "sw.done": "Done", "ag.moreN": "Show {n} more", "f.settings": "Sources in Settings", "cs.maybe": "Possible: {l}.", "cs.mIn": "+{a} to invoice", "cs.mOut": "−{a} owed to creators", "cs.mEnd": "With them: {a} at the end.",
       "ky.title": "Keys", "ky.jk": "Next / previous line", "ky.enter": "Open the line", "ky.x": "I know (hide it until it changes)", "ky.s": "Tomorrow (hide it until tomorrow)", "ky.slash": "The command bar", "ky.q": "This list",
       "ab.what": "What is this?", "ab.whatOf": "What is {w}?",
       "sv.more": "Show the full Dashboard", "sv.on": "Simple view", "sv.onHint": "A short Dashboard: the command bar, the five most urgent lines and today. Customise and the tabs come with the full Dashboard.", "sv.off": "Full Dashboard. Simple view is in Settings (the gear button).", "a.cutN": "{n} more: show all",
@@ -330,7 +330,7 @@
       "w.attn": "Χρειάζονται εσένα",
       "st.title": "Στήσε τον Πίνακά σου", "st.step": "Βήμα {n} από 3", "st.q1": "Τι κάνεις κυρίως;", "st.h1": "Διάλεξε το πιο κοντινό: ο Πίνακας ξεκινά από τις κάρτες του. Όλα αλλάζουν αργότερα από την Προσαρμογή.", "st.q2": "Ποιες εφαρμογές να δείχνει;", "st.h2": "Ξετσέκαρε όσες δεν θέλεις εδώ. Οι προσωπικές εφαρμογές μένουν έξω, εκτός αν τις προσθέσεις από τις Ρυθμίσεις.", "st.q3": "Απλός ή πλήρης;", "st.h3": "Ο απλός δείχνει μόνο ό,τι σε χρειάζεται, το σήμερα και τις επόμενες μέρες· ο πλήρης όλες τις κάρτες, τις καρτέλες και τα γραφήματα.", "st.simple": "Απλός", "st.full": "Πλήρης", "st.skip": "Παράλειψη", "st.back": "Πίσω", "st.next": "Επόμενο", "st.done": "Τέλος", "st.ready": "Ο Πίνακάς σου είναι έτοιμος.",
       "sg.gen": "Γενικά", "sg.src": "Πηγές", "sg.notes": "Ειδοποιήσεις", "sg.find": "Βρες μια ρύθμιση", "sg.none": "Καμία ρύθμιση δεν ταιριάζει.",
-      "hl.now0": "Τίποτα δεν σε χρειάζεται τώρα", "hl.now1": "Ένα πράγμα σε χρειάζεται τώρα", "hl.nowN": "{n} πράγματα σε χρειάζονται τώρα", "hl.late1": "1 εκπρόθεσμο", "hl.lateN": "{n} εκπρόθεσμα", "hl.low": "χαμηλότερο ταμείο {a} ({d})", "sw.done": "Έγινε", "ag.moreN": "Δείξε ακόμη {n}", "cs.maybe": "Πιθανά: {l}.", "cs.mIn": "+{a} προς τιμολόγηση", "cs.mOut": "−{a} οφειλές σε δημιουργούς", "cs.mEnd": "Μαζί τους: {a} στο τέλος.",
+      "hl.now0": "Τίποτα δεν σε χρειάζεται τώρα", "hl.now1": "Ένα πράγμα σε χρειάζεται τώρα", "hl.nowN": "{n} πράγματα σε χρειάζονται τώρα", "hl.late1": "1 εκπρόθεσμο", "hl.lateN": "{n} εκπρόθεσμα", "hl.low": "χαμηλότερο ταμείο {a} ({d})", "sw.done": "Έγινε", "ag.moreN": "Δείξε ακόμη {n}", "f.settings": "Πηγές στις Ρυθμίσεις", "cs.maybe": "Πιθανά: {l}.", "cs.mIn": "+{a} προς τιμολόγηση", "cs.mOut": "−{a} οφειλές σε δημιουργούς", "cs.mEnd": "Μαζί τους: {a} στο τέλος.",
       "ky.title": "Πλήκτρα", "ky.jk": "Επόμενη / προηγούμενη γραμμή", "ky.enter": "Άνοιγμα της γραμμής", "ky.x": "Το ξέρω (κρύβεται μέχρι να αλλάξει)", "ky.s": "Αύριο (κρύβεται ως αύριο)", "ky.slash": "Η γραμμή εντολών", "ky.q": "Αυτή η λίστα",
       "ab.what": "Τι είναι αυτό;", "ab.whatOf": "Τι είναι το «{w}»;",
       "sv.more": "Δείξε όλο τον Πίνακα", "sv.on": "Απλή προβολή", "sv.onHint": "Ένας σύντομος Πίνακας: η γραμμή εντολών, οι πέντε πιο επείγουσες γραμμές και το σήμερα. Η Προσαρμογή και οι καρτέλες έρχονται με τον πλήρη Πίνακα.", "sv.off": "Πλήρης Πίνακας. Η απλή προβολή είναι στις Ρυθμίσεις (το γρανάζι).", "a.cutN": "Άλλες {n}: δείξε όλες",
@@ -1080,6 +1080,34 @@
   // customising, the widgets stay in the plain grid in their order.
   var WIDE = window.matchMedia ? window.matchMedia("(min-width: 900px)") : null;
   var GAP = 12;
+  // Πίνακας item 21 (BR-TODAY-52): a row that ends before the right
+  // edge gets its last card widened to the edge, so no hole is left
+  // (from 600 px; one card at a time, top to bottom).
+  function fillRows(cols) {
+    if (!cols || editing || cols.clientWidth < 560) return;
+    var gap = parseFloat(getComputedStyle(cols).columnGap) || GAP, W = cols.clientWidth;
+    var colW = (W - 11 * gap) / 12, left0 = cols.getBoundingClientRect().left;
+    for (var pass = 0; pass < 40; pass++) {
+      var rows = {}, kids = [].slice.call(cols.children);
+      kids.forEach(function (n) {
+        if (!n.offsetHeight) return;
+        var r = n.getBoundingClientRect(), top = Math.round(r.top);
+        var x = { n: n, l: r.left - left0, r: r.right - left0 };
+        if (!rows[top] || rows[top].r < x.r) rows[top] = x;
+      });
+      var tops = Object.keys(rows).map(Number).sort(function (a, b) { return a - b; }), fixed = false;
+      for (var k = 0; k < tops.length; k++) {
+        var last = rows[tops[k]];
+        if (W - last.r < colW / 2) continue;
+        var span = Math.round((W - last.l + gap) / (colW + gap));
+        if (span < 1 || last.n.style.gridColumn === "span " + span) continue;
+        last.n.style.gridColumn = "span " + span;
+        fixed = true;
+        break;
+      }
+      if (!fixed) return;
+    }
+  }
   function flow() {
     var cols = $("cols");
     if (!cols || editing) return;
@@ -1087,8 +1115,8 @@
     nodes.sort(function (a, b) { return +a.getAttribute("data-i") - +b.getAttribute("data-i"); });
     if (!nodes.length) return;
     cols.textContent = "";
-    nodes.forEach(function (n) { cols.appendChild(n); });
-    if (!WIDE || !WIDE.matches) return;
+    nodes.forEach(function (n) { n.style.gridColumn = ""; cols.appendChild(n); });
+    if (!WIDE || !WIDE.matches) { fillRows(cols); return; }
     function one(n) { return n.classList.contains("size-M"); }
     var hs = nodes.map(function (n) { return n.offsetHeight + GAP; });
     for (var i = 0; i < nodes.length;) {
@@ -1103,7 +1131,9 @@
       }
       i = j > i ? j : i + 1;
     }
+    fillRows(cols);
   }
+
   if (WIDE) {
     if (WIDE.addEventListener) WIDE.addEventListener("change", flow);
     else if (WIDE.addListener) WIDE.addListener(flow);
@@ -1189,7 +1219,8 @@
   function attnCtx() {
     return { t: t, el: el, shellOf: shellOf, iconFor: iconFor, host: host, toast: toast, locale: loc,
              check: checkRow, res: last, focus: sets.mode === "focus", tab: lens(), inTab: L.areaInTab, max: isSimple() ? 5 : 0,
-             showAll: function () { setSimple(false); if (last) render(); }, render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
+             showAll: function () { setSimple(false); if (last) render(); },
+             openSources: function () { setTab = "src"; settingsDialog(); }, render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
   }
 
   function topLines(rows, it) {

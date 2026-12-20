@@ -316,6 +316,34 @@
     var H = ctx.host();
     if (H && typeof H.act === "function") H.act(a);
   }
+  var GROUP_MIN = 3, openSrc = {};       // session: which source groups are open
+  function srcGroup(ctx, level, src, items, today) {
+    var li = ctx.el("li", "row attn-src");
+    var k = level + "|" + src, open = !!openSrc[k];
+    var b = ctx.el("button", "open attn-src-btn");
+    b.type = "button";
+    b.setAttribute("aria-expanded", open ? "true" : "false");
+    var chev = ctx.el("span", "attn-chev", open ? "▾" : "▸");
+    chev.setAttribute("aria-hidden", "true");
+    b.appendChild(chev);
+    var tx = ctx.el("span", "txt");
+    tx.appendChild(ctx.el("span", "r-title", src + " · " + items.length));
+    tx.appendChild(ctx.el("span", "r-meta", items[0].title));
+    b.appendChild(tx);
+    li.appendChild(b);
+    var inner = ctx.el("ul", "rows attn-src-list");
+    inner.hidden = !open;
+    items.forEach(function (s) { inner.appendChild(itemEl(ctx, s, today)); });
+    li.appendChild(inner);
+    b.addEventListener("click", function () {
+      var o = inner.hidden;
+      inner.hidden = !o;
+      if (o) openSrc[k] = 1; else delete openSrc[k];
+      b.setAttribute("aria-expanded", o ? "true" : "false");
+      chev.textContent = o ? "▾" : "▸";
+    });
+    return li;
+  }
   function itemEl(ctx, s, today) {
     var li = ctx.el("li", "row attn-row lv-" + s.level);
     var b = ctx.el("button", "open");
@@ -491,7 +519,17 @@
       if (!list.length && !extra) return;
       box.appendChild(ctx.el("div", "day-head attn-lv lv-" + level, ctx.t(LEVEL_HEAD[level])));
       var ul = ctx.el("ul", "rows");
-      list.forEach(function (s) { ul.appendChild(itemEl(ctx, s, today)); });
+      // Πίνακας item 18 (BR-TODAY-52): GROUP_MIN or more lines from one
+      // source fold under one line «Waymark · 6» at the first one's place.
+      // orOS's own tasks stay one per line (each is something to do).
+      var per = {}, done = {};
+      list.forEach(function (s) { if (s.producer !== "oros") per[s.source] = (per[s.source] || 0) + 1; });
+      list.forEach(function (s) {
+        if (s.producer === "oros" || per[s.source] < GROUP_MIN) { ul.appendChild(itemEl(ctx, s, today)); return; }
+        if (done[s.source]) return;
+        done[s.source] = 1;
+        ul.appendChild(srcGroup(ctx, level, s.source, list.filter(function (x) { return x.source === s.source; }), today));
+      });
       box.appendChild(ul);
       if (extra) box.appendChild(extra);
     }
@@ -615,7 +653,8 @@
     });
     return form;
   }
-  function urlSection(ctx) {
+  // noForm (item 19): the card lists the addresses; adding is in Settings.
+  function urlSection(ctx, noForm) {
     var sec = ctx.el("div", "attn-urls");
     sec.appendChild(ctx.el("div", "day-head", ctx.t("u.title")));
     var now = Date.now();
@@ -651,6 +690,7 @@
       ul.appendChild(li);
     });
     sec.appendChild(ul);
+    if (noForm) return sec;
     var form = ctx.el("form", "attn-folder attn-url");
     var uid = "au" + Math.random().toString(36).slice(2, 8);
     var lab = ctx.el("label", "", ctx.t("u.addr"));
@@ -699,10 +739,17 @@
     head.appendChild(ctx.el("span", "", ctx.t("w.feeds")));
     box.appendChild(head);
     followFolder();
+    // Πίνακας item 19 (BR-TODAY-52): the folder and the web addresses are
+    // set in Settings › Sources; the card only shows what it reads.
+    function toSettings() {
+      var a = ctx.el("div", "det-acts");
+      if (typeof ctx.openSources === "function") a.appendChild(button(ctx, "det-act", ctx.t("f.settings"), function () { ctx.openSources(); }));
+      return a;
+    }
     if (!state.folder) {
       box.appendChild(ctx.el("div", "more", ctx.t("f.none")));
-      box.appendChild(folderForm(ctx));
-      box.appendChild(urlSection(ctx));
+      if (state.urls.length) box.appendChild(urlSection(ctx, true));
+      box.appendChild(toSettings());
       return box;
     }
     var line = ctx.el("div", "more attn-path", ctx.t("f.reads", { p: state.folder }));
@@ -728,12 +775,8 @@
       ul.appendChild(li);
     });
     box.appendChild(ul);
-    var acts = ctx.el("div", "det-acts");
-    acts.appendChild(button(ctx, "det-act", ctx.t("f.change"), function () {
-      acts.replaceWith(folderForm(ctx));
-    }));
-    box.appendChild(acts);
-    box.appendChild(urlSection(ctx));
+    if (state.urls.length) box.appendChild(urlSection(ctx, true));
+    box.appendChild(toSettings());
     return box;
   }
 

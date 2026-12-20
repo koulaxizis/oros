@@ -496,6 +496,7 @@ orosPack("de", "today", {
  "hl.low": "niedrigster Kontostand {a} ({d})",
  "sw.done": "Erledigt",
  "ag.moreN": "{n} weitere zeigen",
+ "f.settings": "Quellen in den Einstellungen",
  "cs.maybe": "Möglich: {l}.",
  "cs.mIn": "+{a} abzurechnen",
  "cs.mOut": "−{a} an Urheber geschuldet",
