@@ -227,3 +227,53 @@ test("OASA: stop code and live arrivals (strict copies)", () => {
   assert.deepEqual(X.normOasaArrivals(null, routes), [], "null = no bus right now");
   assert.equal(X.normOasaArrivals(Array.from({ length: 50 }, () => ({ route_code: "1", btime2: "3" }))).length, 20);
 });
+
+// ---------- Transit wave T0: can I make it? ----------
+test("walkMin: straight line × 1.3 at 75 m/min, at least 1, bad input → null", () => {
+  assert.equal(X.walkMin(0), 1);
+  assert.equal(X.walkMin(400), 7);
+  assert.equal(X.walkMin(750), 13);
+  assert.equal(X.walkMin(-1), null);
+  assert.equal(X.walkMin(NaN), null);
+  assert.equal(X.walkMin("400"), null);
+  assert.equal(X.walkMin(60000), null);
+});
+
+test("distM: about 111 km for one degree of latitude; bad points → null", () => {
+  const d = X.distM(37, 23, 38, 23);
+  assert.ok(Math.abs(d - 111195) < 50);
+  assert.equal(X.distM(91, 0, 0, 0), null);
+});
+
+test("catchVerdict: ok with 2 spare minutes, run near zero, miss after", () => {
+  const now = Date.UTC(2026, 11, 18, 20, 0);
+  const at = (min) => now + min * 60000;
+  assert.equal(X.catchVerdict(at(10), now, 8), "ok");
+  assert.equal(X.catchVerdict(at(9), now, 8), "run");
+  assert.equal(X.catchVerdict(at(7.6), now, 8), "run");
+  assert.equal(X.catchVerdict(at(7), now, 8), "miss");
+  assert.equal(X.catchVerdict(at(5), now, null), "");
+  assert.equal(X.catchVerdict(NaN, now, 3), "");
+});
+
+test("stopsByWalk: nearest first, walking minutes, no duplicates or bad stops, at most k", () => {
+  const stops = [
+    { id: "far", name: "Far", lat: 37.99, lon: 23.72 },
+    { id: "near", name: "Near", lat: 37.9705, lon: 23.72 },
+    { id: "near", name: "Near again", lat: 37.9705, lon: 23.72 },
+    { id: "bad", name: "Bad", lat: 99, lon: 23.72 },
+    { id: "mid", name: "Mid", lat: 37.975, lon: 23.72 }
+  ];
+  const r = X.stopsByWalk(stops, 37.97, 23.72, 2);
+  assert.deepEqual(r.map((x) => x.s.id), ["near", "mid"]);
+  assert.equal(r[0].walk, 1);
+  assert.ok(r[1].m > 500 && r[1].m < 600);
+  assert.deepEqual(X.stopsByWalk(stops, 999, 0, 2), []);
+});
+
+test("timeSource: live rows (Transitous rt, OASA) vs the timetable", () => {
+  assert.equal(X.timeSource({ rt: true }), "live");
+  assert.equal(X.timeSource({ live: true }), "live");
+  assert.equal(X.timeSource({ rt: false }), "sched");
+  assert.equal(X.timeSource(null), "sched");
+});
