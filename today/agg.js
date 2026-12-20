@@ -87,6 +87,12 @@
     renew:   "at",     // CRM 1.10: { ctr, do: "renew" } (a dialog in CRM, nothing changed before OK)
     putoff:  "at",     // CRM 1.10: { ctr, do: "post" } (the same)
     email:   "at",     // CRM 1.10: { ctr, do: "mail" } (a draft in Mail, never sent)
+    // Πίνακας W6 (BR-TODAY-27): the work done from the Dashboard, each by
+    // its own app (a dialog to confirm, or a change with Undo)
+    paid:    "at",     // Billing: { invoice, pay: 1 } | { bill, pay: 1 } (the payment dialog, filled; saved on Save)
+    next:    "at",     // Kanban: { board, col, card, next: 1 } (to the next column, with Undo)
+    postpone:"at",     // Calendar: { postpone: { ev, date } } (the event window a day later; saved on Save)
+    sort:    "at",     // Budget: { list: "inbox" } (the bank entries still without a category)
     open:    "open"    // any app: its own item, like the row's title
   };
   var MORE_MAX = 3, MORE_LEN = 120, TIP_LEN = 200, ACTS_MAX = 3;

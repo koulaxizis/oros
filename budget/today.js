@@ -11,13 +11,14 @@
 // in the horizon (RM-1, budget/loans.js).
 // Budget is a sensitive app: in the summary by default, it can be
 // switched off in the Today settings. Opens that recurring entry
-// (__orosOpenAt: { rec }).
+// (__orosOpenAt: { rec }). Πίνακας W6: bank entries without a category,
+// one row with «Sort» ({ list: "inbox" }).
 // ============================================================
 (function (root) {
   "use strict";
   var KEY = "oros-budget-data";
-  var KIND = { en: { o: "Expense", i: "Income", loan: "Loan installment", card: "Card payment due" },
-               el: { o: "Έξοδο", i: "Έσοδο", loan: "Δόση δανείου", card: "Πληρωμή κάρτας" } };
+  var KIND = { en: { o: "Expense", i: "Income", loan: "Loan installment", card: "Card payment due", inbox: "{n} bank entries to sort" },
+               el: { o: "Έξοδο", i: "Έσοδο", loan: "Δόση δανείου", card: "Πληρωμή κάρτας", inbox: "{n} κινήσεις τράπεζας για ταξινόμηση" } };
 
   // orosI18n (the shell's ../i18n.js): a pack language included.
   function i18n() { return typeof window !== "undefined" && window.orosI18n; }
@@ -68,6 +69,21 @@
             kind: "event",
             target: {}
           });
+        });
+      }
+      // Πίνακας W6: bank or imported entries still without a category
+      // (Budget's own inbox), one row with «Sort» → that list.
+      var tombs = raw.tombs && typeof raw.tombs === "object" ? raw.tombs : {};
+      var inbox = (Array.isArray(raw.tx) ? raw.tx : []).filter(function (x) {
+        return x && (x.src === "bank" || x.src === "imp") && !x.c && typeof x.id === "string" &&
+          !Object.prototype.hasOwnProperty.call(tombs, "tx:" + x.id);
+      }).length;
+      if (inbox) {
+        out.push({
+          id: "inbox", due: ctx.today, kind: "task",
+          title: (KIND[lang].inbox || KIND.en.inbox).replace("{n}", String(inbox)),
+          target: { list: "inbox" },
+          acts: [{ k: "sort", target: { list: "inbox" } }]
         });
       }
       return out;

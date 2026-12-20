@@ -159,6 +159,7 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - The card shows only when the Assistant is set up with a service that can read your data.
 - `Plan my day` asks for a plan of the rest of today in the free stretches between your events; `Next meeting` prepares a short card for your next meeting with other people (what is open with them, points to raise).
 - `Note it` hands what you typed to the Assistant to put in the right app (a task, an event, a note, an expense). Its cards ask before anything is added.
+- Lines in `Attention` carry their app's own action: `Paid` (Billing opens the payment, filled with what is owed), `Next column` (Kanban moves the card on, with Undo), `A day later` (Calendar opens the event a day on), `Sort` (Budget's bank entries without a category), `Tick it` (Habits), `Tomorrow` (To-Do). The first is a button on the line, the rest are in `⋯`. A window asks before anything is saved, or the app offers Undo.
 - In `Attention`, what has been late for two weeks or more moves to `Forgotten`, folded under one button: finish it, move it or let it go.
 
 ## Everywhere in orOS

@@ -1,5 +1,5 @@
 // ============================================================
-// orOS Billing (Invoices) — Today provider (v1.3.0)
+// orOS Billing (Invoices) — Today provider (v1.4.0)
 // Loaded by the shell (today/host.js) through apps.json "today"
 // (after invoices/core.js). Read-only: reads oros-invoices-data,
 // never writes. Which documents are due is invoices/core.js
@@ -10,6 +10,8 @@
 // whose recurring draft is ready give one line each. Opens the
 // document (generic deep link { invoice }) or Invoices itself.
 // 1.2.0 (BR-TODAY-15): a tip on a document past its due day.
+// 1.4.0 (Πίνακας W6): «Paid» on each row opens the payment dialog,
+// filled with what is still owed; nothing is saved before Save.
 // 1.3.0 (app merge 7): the quotes are Billing's Quotes tab, so the
 // rows the Quote app gave (quote/today.js: sent or accepted quotes
 // whose due day passed or comes within the summary's days, from
@@ -70,7 +72,8 @@
           id: r.id, due: r.due, kind: "task",
           title: (r.num || r.id) + (r.who ? " · " + r.who : ""),
           text: w.owes.replace("{a}", money(r.bal, r.cur, ctx.lang)),
-          target: { invoice: r.id }
+          target: { invoice: r.id },
+          acts: [{ k: "paid", target: { invoice: r.id, pay: 1 } }]   // W6: the payment dialog, filled
         }, r.due && r.due < ctx.today, w["tdy.tipOwed"]));
       });
       // received invoices (wave 7) still to pay whose due day passed or
@@ -82,7 +85,8 @@
         if (bal <= 0) return;
         out.push(tipped({ id: "bill-" + b.id, due: b.due, kind: "task",
                    title: (b.num || "—") + " · " + b.sup.name, text: w.billPay.replace("{a}", money(bal, b.cur, ctx.lang)),
-                   target: { bill: b.id } }, b.due < ctx.today, w["tdy.tipBill"]));
+                   target: { bill: b.id },
+                   acts: [{ k: "paid", target: { bill: b.id, pay: 1 } }] }, b.due < ctx.today, w["tdy.tipBill"]));
       });
       var seen = {};
       C.recurringDue(data, ctx.today).forEach(function (x) {

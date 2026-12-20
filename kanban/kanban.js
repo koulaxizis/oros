@@ -7208,12 +7208,26 @@
     if (tg.asNew) { newCardFrom(tg.asNew); return; }
     if (tg.addCards) { addCardsDialog(tg.addCards); return; }
     if (tg.quickAdd === true) { quickAddFirst(); return; }
+    if (tg.next === 1 && typeof tg.board === "string" && typeof tg.card === "string") { nextColumnOf(tg); return; }
     if (typeof tg.board === "string" && typeof tg.col === "string" && typeof tg.card === "string") {
       window.__orosKanbanOpen(tg);
       return;
     }
     // CONT-1: { board } alone (Continue from another device) → that board
     if (typeof tg.board === "string" && !tg.col && !tg.card && boardById(tg.board)) switchBoard(tg.board);
+  }
+  // Πίνακας W6: { board, col, card, next: 1 } → the card moves to the
+  // column after the one it is in now, as the card menu does (one
+  // Undo step); the last column or a card gone does nothing.
+  function nextColumnOf(tg) {
+    var bd = boardByIdIn(state.boards, tg.board);
+    if (!bd || bd.archived) return;
+    if (state.activeBoardId !== tg.board) switchBoard(tg.board);
+    var board = currentBoard();
+    var f = board && T.findCard(board, tg.card);
+    if (!f) return;
+    var i = board.columns.indexOf(f.col), dest = i >= 0 ? board.columns[i + 1] : null;
+    if (dest) moveCardWithUndo(tg.card, dest.id);
   }
   window.__orosOpenAt = openSearchTarget;
 

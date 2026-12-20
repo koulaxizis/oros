@@ -210,6 +210,26 @@
   }
 
   // ---------- «Προσοχή» ----------
+  // Πίνακας W6 (BR-TODAY-27): orOS's own rows carry the actions their
+  // app offers (agg.js ACTS, already cleaned): the first is a button on
+  // the line, all of them in «⋯». Each app does the work itself.
+  var rowActs = {};
+  function actsFrom(res) {
+    var map = {}, g = res && res.groups || {};
+    function one(r) {
+      if (!r || !Array.isArray(r.acts) || !r.acts.length || typeof r.app !== "string") return;
+      var rid = String(r.id == null ? "" : r.id).replace(/[^A-Za-z0-9._:-]/g, "_").slice(0, 60);
+      if (rid) map[r.app + ":" + rid] = r.acts.filter(function (a) { return a && a.k !== "open"; });
+    }
+    (g.overdue || []).forEach(one);
+    (g.today || []).forEach(one);
+    (g.soon || []).forEach(function (d) { (d && d.rows || []).forEach(one); });
+    return map;
+  }
+  function runAct(ctx, a) {
+    var H = ctx.host();
+    if (H && typeof H.act === "function") H.act(a);
+  }
   function itemEl(ctx, s, today) {
     var li = ctx.el("li", "row attn-row lv-" + s.level);
     var b = ctx.el("button", "open");
@@ -230,6 +250,12 @@
     if (canOpen) b.addEventListener("click", function () { openItem(ctx, s); });
     else b.disabled = true;
     li.appendChild(b);
+    var acts0 = s.producer === "oros" && rowActs[s.id] ? rowActs[s.id] : [];
+    if (acts0.length) {
+      var qa = button(ctx, "top-act attn-act", ctx.t("act." + acts0[0].k), function () { runAct(ctx, acts0[0]); });
+      qa.setAttribute("aria-label", ctx.t("act." + acts0[0].k) + ": " + s.title);
+      li.appendChild(qa);
+    }
     var more = ctx.el("button", "ask attn-more");
     more.type = "button";
     more.textContent = "⋯";
@@ -248,6 +274,7 @@
     }
     var acts = ctx.el("div", "det-acts");
     if (s.action && s.action.kind !== "app") acts.appendChild(button(ctx, "det-act", s.action.label, function () { openItem(ctx, s); }));
+    acts0.forEach(function (a) { acts.appendChild(button(ctx, "det-act", ctx.t("act." + a.k), function () { runAct(ctx, a); })); });
     function done(st, msg) { state = st; if (!save(state)) ctx.toast(ctx.t("s.fail")); else ctx.toast(msg); ctx.render(); }
     acts.appendChild(button(ctx, "det-act", ctx.t("a.tomorrow"), function () { done(S.snooze(state, s, "tomorrow", today), ctx.t("a.hidTomorrow")); }));
     acts.appendChild(button(ctx, "det-act", ctx.t("a.monday"), function () { done(S.snooze(state, s, "monday", today), ctx.t("a.hidMonday")); }));
@@ -271,6 +298,7 @@
       soon: ctx.t("a.dueSoon"), open: ctx.t("act.open")
     });
     state = S.prune(load(), today);
+    rowActs = actsFrom(res);
     var r = S.rank([own].concat(feedItems(ctx)), state, today);
     var box = ctx.shellOf(it);
     box.className += " group attn";
