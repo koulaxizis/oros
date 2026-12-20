@@ -310,6 +310,30 @@
     if (LY.doc && ED.L) ED.pf = R.preflight(LY.doc, ED.L, { isMissing: LY.A.isMissing, conv: LY.proof ? LY.proof.conv() : null });
     ED.render(); updateStatus();
   };
+  // GL-L5-GAPS 19/21: where the text and the anchored pictures landed in
+  // the last layout, for Claude's read: per story the page (position)
+  // each paragraph starts on, kept short as [paragraph, page] whenever
+  // the page changes; per anchored object its page
+  function pageMap(doc, L, pos) {
+    if (!L || !L.frames) return null;
+    var s = {}, a = {}, n = 0;
+    (doc.stories || []).forEach(function (st) {
+      var chain = doc.items.filter(function (it) { return it.t === "text" && it.story === st.id; }).sort(M.chainCmp(doc));
+      var runs = [], lastP = -1, lastPos = 0;
+      chain.forEach(function (f) {
+        var fr = L.frames[f.id], at = pos[f.pg];
+        if (!fr || !at) return;
+        (fr.lines || []).forEach(function (ln) {
+          if (ln.fn || !(ln.p > lastP)) return;
+          lastP = ln.p;
+          if (at !== lastPos) { runs.push([ln.p, at]); lastPos = at; n++; }
+        });
+      });
+      if (runs.length) s[st.id] = runs;
+    });
+    Object.keys(L.anchored || {}).forEach(function (id) { var x = L.anchored[id]; if (x && pos[x.pg]) a[id] = pos[x.pg]; });
+    return n > 4000 ? null : { s: s, a: a };
+  }
   function keepPf() {
     clearTimeout(pfTimer);
     pfTimer = setTimeout(function () {
@@ -317,10 +341,12 @@
       if (!doc || !Array.isArray(ED.pf) || ED.master) return;
       var pos = {};
       M.pagesInOrder(doc).forEach(function (p, i) { pos[p.id] = i + 1; });
+      var pm = pageMap(doc, ED.L, pos);
       var list = ED.pf.slice(0, 200).map(function (x) { var o = { severity: x.sev, problem: x.code }; if (x.id) o.frame = x.id; if (pos[x.pg]) o.page = pos[x.pg]; if (x.chars) o.chars = String(x.chars).slice(0, 60); if (x.n) o.value = x.n; if (x.m) o.limit = x.m; return o; });
       try {
         var all = JSON.parse(localStorage.getItem("oros-layout-pf") || "{}") || {};
         all[doc.id] = { at: Date.now(), m: doc.m, n: ED.pf.length, list: list };
+        if (pm) all[doc.id].pm = pm;
         var ids = Object.keys(all).sort(function (a, b) { return (all[b].at || 0) - (all[a].at || 0); });
         ids.slice(30).forEach(function (k) { delete all[k]; });
         localStorage.setItem("oros-layout-pf", JSON.stringify(all));

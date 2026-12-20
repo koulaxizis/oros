@@ -105,7 +105,8 @@ In `Project settings` you can switch on `Sync this project's media`. Montage the
 
 ## The Assistant
 Ask the Assistant to change your video projects in words, such as "2026 instead of 2025 in the titles", "make the titles bigger and yellow", "play the first clip twice as fast", "a black and white look for every video", "a wipe between all clips", "add a title card at the end saying Thank you" or "make it 9:16". It shows the changes on a card first; `Apply` makes them here and opens the project. `Undo` on the message here, or on the Assistant's card, puts the project back as long as it wasn't changed since. See the Assistant's help for everything it can do.
-- Claude, through orOS Gate, can also open a `.orosmontage` file it made as a new project (when Montage has `May change` on in Settings › orOS Gate). You get a notice and `Undo` takes the new project away again. Claude never exports or publishes anything.
+- Claude, through orOS Gate, can also open a `.orosmontage` file it made as a new project (when Montage has `May change` on in Settings › orOS Gate). You get a notice and `Undo` takes the new project away again. Claude never publishes anything.
+- Claude can also make subtitles from speech in a project (the same as `Make subtitles`, for a stretch or the clips it picks, and with the larger Whisper models), save the subtitles as an SRT, WebVTT or JSON file into its folders, and write down what is said in a sound or video file of its folders (an `.srt`, a `.vtt` and a `.transcript.json` next to each other). Montage shows the work on your screen with its progress and `Cancel`; the sound never leaves the device. `Undo` takes the subtitles away again, or deletes the files.
 
 ## Tips
 > The preview and the export use the same picture recipe, so what you see while editing is what you get in the file.
@@ -121,4 +122,4 @@ Ask the Assistant to change your video projects in words, such as "2026 instead 
 - A speed curve has up to 20 points. As with a single speed, the sound changes pitch with the speed.
 - `Reduce noise` is for steady noise. It cannot remove music, other voices or sudden sounds.
 - `Auto reframe` follows faces only where the browser can find them (some versions of Chrome); elsewhere it follows motion, which can wander on busy shots. Set those keys by hand.
-- `Make subtitles` listens to the first 30 minutes of a project and uses Whisper's smallest model, so check the lines: names, quiet speech, speech over loud music and Greek come out wrong more often than clear English.
+- `Make subtitles` listens to the first 3 hours of a project, ten minutes at a time, and uses Whisper's smallest model, so check the lines: names, quiet speech, speech over loud music and Greek come out wrong more often than clear English.

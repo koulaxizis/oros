@@ -121,3 +121,51 @@ test("without a known write time the local file stays at its path (as before)", 
   await B.vault.sync("hide");
   assert.equal(await textOf(B, P), "v1");
 });
+
+test("GATE-FRESH: status names when the last good pass started", async () => {
+  const db = new BinDropbox();
+  const A = await vaultDevice(db, "A");
+  assert.equal(A.vault.status().lastOkStartAt, 0);
+  const t = Date.now();
+  await A.write(P, "v1");
+  await A.vault.sync("hide");
+  const st = A.vault.status();
+  assert.ok(st.lastOkStartAt >= t && st.lastOkStartAt <= st.lastOkAt);
+});
+
+// GATE-PATH (2026-12-19): one file's freshness without a whole pass. A
+// whole pass on a computer's big Drive did not fit in a live Gate call,
+// so every live append was refused.
+test("GATE-PATH: a file is fresh when the cloud did not move or holds the same version; stale when the cloud has a newer one", async () => {
+  const db = new BinDropbox();
+  const A = await vaultDevice(db, "A");
+  const B = await vaultDevice(db, "B");
+  const Q = "/internal/Claude/Κοινό/inbox/NULL JSFX.md";
+  await A.write(P, "v1");
+  await A.write(Q, "q1");
+  await A.vault.sync("hide");
+  await B.sync();
+  assert.equal(await B.vault.pathFresh(P), "fresh", "the cloud did not move since B applied it");
+  await A.write(Q, "q1\nq2");                           // another file moves the cloud
+  await A.vault.sync("hide");
+  assert.equal(await B.vault.pathFresh(P), "fresh", "the cloud moved, but not this file");
+  assert.equal(await B.vault.pathFresh(Q), "stale", "the cloud has a version of this file B has not taken");
+  assert.equal(await B.vault.pathFresh("/internal/Claude/Κοινό/inbox/New.md"), "fresh", "a new file on neither side");
+  await B.sync();
+  assert.equal(await B.vault.pathFresh(Q), "fresh", "after the pass B holds it");
+  assert.equal(await B.read(Q), "q1\nq2");
+});
+
+test("GATE-PATH: a device that lost its books of a file never counts its old copy as fresh", async () => {
+  const db = new BinDropbox();
+  const A = await vaultDevice(db, "A");
+  const B = await vaultDevice(db, "B");
+  await A.write(P, "v1");
+  await A.vault.sync("hide");
+  await B.sync();
+  loseBase(B);
+  await A.write(P, "v1\nv2");
+  await A.vault.sync("hide");
+  assert.equal(await B.vault.pathFresh(P), "stale");
+  assert.equal(await B.vault.pathFresh("/elsewhere/x.md"), "stale", "outside the orOS disk: no answer, the pass decides");
+});

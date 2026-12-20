@@ -82,6 +82,22 @@
     return out;
   }
 
+  // GL-CAL-YEARLY: for read_item (the Gate, the Assistant): how it
+  // repeats (from its first day) and every reminder (minutes before).
+  function moreOf(e) {
+    var o = {};
+    if (typeof e.dateEnd === "string" && YMD.test(e.dateEnd) && e.dateEnd > e.date) o.date_end = e.dateEnd;
+    var OCC = root && root.OrosCalOccur;
+    var rv = OCC && typeof OCC.repeatView === "function" ? OCC.repeatView(e.recur) : null;
+    if (rv) { rv.from = e.date; o.repeat = rv; }
+    if (typeof e.remindMin === "number" && e.remindMin > 0) {
+      o.reminders = [e.remindMin].concat((Array.isArray(e.remindMore) ? e.remindMore : []).filter(function (v) {
+        return typeof v === "number" && v > 0 && v !== e.remindMin;
+      }));
+    }
+    return Object.keys(o).length ? o : null;
+  }
+
   var PROVIDER = {
     id: "calendar",
     keys: [KEY, HH_KEY],
@@ -108,7 +124,8 @@
                  str(e.location), str(e.note)].filter(Boolean).join(" · "),
           when: new Date(+p[0], +p[1] - 1, +p[2], +hm[0], +hm[1]).getTime(),
           target: { id: e.id, date: day },
-          labels: typeof e.labelId === "string" && lbl[e.labelId] ? [lbl[e.labelId]] : []
+          labels: typeof e.labelId === "string" && lbl[e.labelId] ? [lbl[e.labelId]] : [],
+          more: moreOf(e)
         });
       });
       return out;

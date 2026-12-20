@@ -105,7 +105,8 @@ In den `Projekteinstellungen` kannst du `Medien dieses Projekts synchronisieren`
 
 ## Der Assistent
 Bitte den Assistenten, deine Videoprojekte mit Worten zu ändern, etwa „2026 statt 2025 in den Titeln“, „die Titel größer und gelb“, „den ersten Clip doppelt so schnell“, „Schwarzweiß für jedes Video“, „Wischen zwischen allen Clips“, „am Ende eine Titelkarte mit Danke“ oder „mach es 9:16“. Er zeigt die Änderungen zuerst auf einer Karte; `Anwenden` macht sie hier und öffnet das Projekt. `Rückgängig` in der Meldung hier oder auf der Karte des Assistenten stellt das Projekt wieder her, solange es seitdem nicht geändert wurde. In der Hilfe des Assistenten steht alles, was er kann.
-- Claude kann über orOS Gate auch eine selbst erstellte `.orosmontage`-Datei als neues Projekt öffnen (wenn bei Montage in Einstellungen › orOS Gate `Darf ändern` an ist). Du bekommst einen Hinweis, und `Rückgängig` entfernt das neue Projekt wieder. Claude exportiert oder veröffentlicht nie etwas.
+- Claude kann über orOS Gate auch eine selbst erstellte `.orosmontage`-Datei als neues Projekt öffnen (wenn bei Montage in Einstellungen › orOS Gate `Darf ändern` an ist). Du bekommst einen Hinweis, und `Rückgängig` entfernt das neue Projekt wieder. Claude veröffentlicht nie etwas.
+- Claude kann auch Untertitel aus der Sprache eines Projekts machen (wie `Untertitel erstellen`, für einen Abschnitt oder die Clips, die es auswählt, und mit den größeren Whisper-Modellen), die Untertitel als SRT-, WebVTT- oder JSON-Datei in seinen Ordnern speichern und aufschreiben, was in einer Ton- oder Videodatei seiner Ordner gesagt wird (eine `.srt`, eine `.vtt` und eine `.transcript.json` nebeneinander). Montage zeigt die Arbeit auf deinem Bildschirm mit Fortschritt und `Abbrechen`; der Ton verlässt das Gerät nie. `Rückgängig` entfernt die Untertitel wieder oder löscht die Dateien.
 
 ## Tipps
 > Vorschau und Export nutzen dasselbe Bildrezept, also bekommst du in der Datei, was du beim Bearbeiten siehst.
@@ -121,4 +122,4 @@ Bitte den Assistenten, deine Videoprojekte mit Worten zu ändern, etwa „2026 s
 - Eine Tempokurve hat bis zu 20 Punkte. Wie bei einem einzelnen Tempo ändert sich die Tonhöhe mit dem Tempo.
 - `Entrauschen` ist für gleichmäßiges Rauschen. Es kann keine Musik, andere Stimmen oder plötzliche Geräusche entfernen.
 - `Auto-Reframe` folgt Gesichtern nur, wo der Browser sie finden kann (manche Chrome-Versionen); sonst folgt es der Bewegung, die bei unruhigen Aufnahmen abschweifen kann. Setz diese Keyframes dann von Hand.
-- `Untertitel erstellen` hört die ersten 30 Minuten eines Projekts an und nutzt das kleinste Whisper-Modell, also prüfe die Zeilen: Namen, leise Sprache, Sprache über lauter Musik und Griechisch kommen häufiger falsch heraus als klares Englisch.
+- `Untertitel erstellen` hört die ersten 3 Stunden eines Projekts an, zehn Minuten auf einmal, und nutzt das kleinste Whisper-Modell, also prüfe die Zeilen: Namen, leise Sprache, Sprache über lauter Musik und Griechisch kommen häufiger falsch heraus als klares Englisch.

@@ -37,7 +37,7 @@
 
   var ICS = (root && root.OrosIcs) || (typeof require === "function" ? require("./ics.js") : null);
   var OCC = (root && root.OrosCalOccur) || (typeof require === "function" ? require("./occur.js") : null);
-  var REMIND = [5, 15, 30, 60, 1440, 4320, 7200];
+  var REMIND = [5, 15, 30, 60, 1440, 4320, 7200, 10080, 20160, 43200];
   var OWNED = { DTSTART: 1, DTEND: 1, DURATION: 1, SUMMARY: 1, DESCRIPTION: 1, LOCATION: 1, RRULE: 1, EXDATE: 1,
                 DTSTAMP: 1, "LAST-MODIFIED": 1, SEQUENCE: 1 };
   var WRITE = { DTSTART: 1, DTEND: 1, SUMMARY: 1, DESCRIPTION: 1, LOCATION: 1, RRULE: 1, EXDATE: 1 };
@@ -96,14 +96,24 @@
     var dateEnd = typeof e.dateEnd === "string" && YMD.test(e.dateEnd) && e.dateEnd >= e.date ? e.dateEnd : null;
     if (start && end && end < start && !(dateEnd && dateEnd > e.date)) end = null;
     var tz = start && typeof e.tz === "string" && e.tz && e.tz !== zone ? e.tz : null;
-    return {
+    var rm = REMIND.indexOf(e.remindMin) !== -1 ? e.remindMin : null;
+    var out = {
       date: e.date, dateEnd: dateEnd, start: start, end: end,
       title: String(e.title || "").slice(0, 80), note: String(e.note || "").slice(0, 500),
       location: String(e.location || "").slice(0, 150),
       recur: (OCC.normRecur(e.recur, e.date) || null),
-      remindMin: REMIND.indexOf(e.remindMin) !== -1 ? e.remindMin : null,
+      remindMin: rm,
       tz: tz
     };
+    // GL-CAL-YEARLY: only when set, so the hash of every older event
+    // stays what it was (no PUT of unchanged events after the update).
+    var more = typeof OCC.normRemindMore === "function" ? OCC.normRemindMore(e.remindMore, rm) : null;
+    if (more) out.remindMore = more;
+    return out;
+  }
+  // Every reminder of a projected event, remindMin first.
+  function leadsOfProj(p) {
+    return p.remindMin === null ? [] : [p.remindMin].concat(p.remindMore || []);
   }
 
   // Lines longer than 75 octets are folded (RFC 5545 3.1).
@@ -148,6 +158,7 @@
         var ev = { id: e.id, date: e.date, dateEnd: e.dateEnd, start: e.start, end: e.end, title: e.title,
                    note: e.note, location: e.location, recur: e.recur, remindMin: e.remindMin };
         if (e.tz) ev.tz = e.tz;
+        if (e.remindMore) ev.remindMore = e.remindMore;
         if (!main && masters.length && e.id === mid) main = ev;
         else extras.push(ev);
       });
@@ -186,7 +197,7 @@
                "UID:" + ICS.esc(e.id) + "@oros.calendar", "DTSTAMP:" + utcStamp(now()),
                "LAST-MODIFIED:" + utcStamp(now())];
       L = L.concat(ownLines(e));
-      if (REMIND.indexOf(e.remindMin) !== -1) L = L.concat(alarmLines(e.remindMin, e));
+      leadsOfProj(proj(e, zone)).forEach(function (min) { L = L.concat(alarmLines(min, e)); });
       L.push("END:VEVENT", "END:VCALENDAR");
       return L.map(fold).join("\r\n") + "\r\n";
     }
@@ -200,11 +211,16 @@
       if (!old || old.gone || old.ro) return null;
       var seqP = first(b, "SEQUENCE");
       var seq = seqP && /^\d+$/.test(seqP.value.trim()) ? +seqP.value.trim() + 1 : 1;
-      var newRem = REMIND.indexOf(e.remindMin) !== -1 ? e.remindMin : null;
-      var dropAlarm = -1;
-      if (newRem !== old.main.remindMin && old.main.remindMin !== null) {
-        for (var a = 0; a < b.alarms.length; a++) {
-          if (ICS.alarmMinutes(b.alarms[a].lines) !== null) { dropAlarm = a; break; }
+      // The server's other alarms stay; when orOS's reminders changed
+      // (GL-CAL-YEARLY: remindMin and remindMore), the alarms they were
+      // made from go and the new ones are added.
+      var newLeads = leadsOfProj(proj(e, zone)), oldLeads = leadsOfProj(proj(old.main, zone));
+      var remChanged = JSON.stringify(newLeads.slice().sort()) !== JSON.stringify(oldLeads.slice().sort());
+      var dropSet = {}, left = oldLeads.slice();
+      if (remChanged) {
+        for (var a = 0; a < b.alarms.length && left.length; a++) {
+          var am = ICS.alarmMinutes(b.alarms[a].lines), li = am === null ? -1 : left.indexOf(am);
+          if (li !== -1) { dropSet[a] = 1; left.splice(li, 1); }
         }
       }
       var out = [], depth = 0, alarmIx = -1, skipping = false;
@@ -215,14 +231,14 @@
         if (i === b.end) {
           out.push("DTSTAMP:" + utcStamp(now()), "LAST-MODIFIED:" + utcStamp(now()), "SEQUENCE:" + seq);
           out = out.concat(ownLines(e));
-          if (newRem !== old.main.remindMin && newRem !== null) out = out.concat(alarmLines(newRem, e));
+          if (remChanged) newLeads.forEach(function (min) { out = out.concat(alarmLines(min, e)); });
           out.push(ln);
           continue;
         }
         var u = ln.toUpperCase();
         if (u.indexOf("BEGIN:") === 0) {
           depth++;
-          if (depth === 1 && u === "BEGIN:VALARM") { alarmIx++; skipping = alarmIx === dropAlarm; }
+          if (depth === 1 && u === "BEGIN:VALARM") { alarmIx++; skipping = !!dropSet[alarmIx]; }
           if (!skipping) out.push(ln);
           continue;
         }
