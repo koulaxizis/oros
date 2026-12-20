@@ -16131,3 +16131,8 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** `notifications.js` `onDeskNotify` (ns `programs`, `KNOWN_APPS`), Settings switch name EN/EL/DE; `files/computer-core.js` `bluetooth()`/`btPut()`, `files/computer.js` send to a phone, `files/files.js` menu item, help EN/EL/DE; `vault.js` `bigWait`/`armBig`, `cloudCache`/`revOfPut`, `bigGapMs`/`bigPushGapMs` exports.
 - **Shared files:** What's new EN/EL; `shell.js` APP_VERSION.
 - **Verified:** full `node --test tests/*.test.js` after merging main; Playwright Chromium (LANG=C.UTF-8) Files with a fake launcher (Local disk and orOS disk menu items, PUT url and body, "arrived" toast). Not tested: a real stick (needs the USB release), Safari, a real phone over Dropbox.
+
+### 2026-12-20 — orOS 10.57.01 — Drive APK pin: orOS Drive 0.11.1 (#1539)
+- **Changes:** `.github/oros-drive.env` moves the Drive APK / F-Droid build to oros-drive v0.11.1 (`32cbb777`), released with the companion round of 2026-12-20 (Chris «νέες εκδόσεις παντού απόψε»): 0.11.0 brings Back up to a disk (BACKUP-1, #45, Windows/Linux only), Dropbox accounts told apart by `account_id` (ACCT-1, #44) and Open orOS → `/os/` (#40); 0.11.1 has the settings page say to open it again after the app restarted, instead of a "forbidden" error (#47). Same round: orOS Drive 0.11.0/0.11.1, Setup/Portable/Mac 0.13.0, USB beta.15.
+- **Files:** `.github/oros-drive.env`, What's new EN/EL, `shell.js`.
+- **Verified:** `node --test tests/drive-android.test.js` and the full suite; the pin names the v0.11.1 tag commit. Not tested: the APK on a real phone.
