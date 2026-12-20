@@ -49,8 +49,12 @@
         if (un.length && amt > 0) {
           var cur = data.prefs && data.prefs.cur || "EUR";
           var what = [bms > 0 ? C.fmtDur(bms) : "", amt > 0 ? C.fmtMoney(amt, cur, ctx.lang) : ""].filter(Boolean).join(" · ");
+          // W17 (BR-TODAY-44): one client → "Invoice" opens Billing's new
+          // invoice for that client, filled (nothing saved before Save);
+          // several → "See the list" opens the To invoice tab.
           out.push({ id: "bill", kind: "info", target: { tab: "bill" }, title: w.bill.replace("{d}", what),
-                     text: un.length === 1 ? w.bill1 : w.billN.replace("{n}", un.length) });
+                     text: un.length === 1 ? w.bill1 : w.billN.replace("{n}", un.length),
+                     acts: [un.length === 1 ? { k: "invoice", target: { tab: "bill", invoice: String(un[0].cid || "") } } : { k: "list", target: { tab: "bill" } }] });
         }
       }
       return out;

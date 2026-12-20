@@ -82,7 +82,7 @@
     needs.slice(0, 3 - more.length).forEach(function (r) {
       more.push(r.ctr.t + " · " + tr(lang, r.st === "ended" ? "td.ctrGone" : "td.ctrEnd", { d: dmy(r.ctr.to, lang) }));
     });
-    return [{ id: "ctrs", due: null, title: tr(lang, "td.ctr", { n: needs.length }), text: "", kind: "info", target: { ctrs: "needs" }, more: more }];
+    return [{ id: "ctrs", due: null, title: tr(lang, "td.ctr", { n: needs.length }), text: "", kind: "info", target: { ctrs: "needs" }, more: more, acts: [{ k: "list", target: { ctrs: "needs" } }] }];
   }
   function ctrActs(data, f) {
     var k = null;

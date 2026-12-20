@@ -53,6 +53,8 @@ orosPack("de", "today", {
  "act.next": "Nächste Spalte",
  "act.postpone": "Einen Tag später",
  "act.sort": "Einordnen",
+ "act.invoice": "Rechnung stellen",
+ "act.list": "Liste ansehen",
  "act.sip": "+1 Glas",
  "act.open": "Öffnen",
  "act.renew": "Verlängern",

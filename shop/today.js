@@ -49,7 +49,8 @@
           }
         }
         if (isObj(x.stock) && Number(x.stock.oc) > 0) {
-          out.push({ id: "out-" + a, due: null, kind: "info", title: tr(ctx.lang, "out", { n: x.stock.oc }), target: { shop: a, view: "today" } });
+          out.push({ id: "out-" + a, due: null, kind: "info", title: tr(ctx.lang, "out", { n: x.stock.oc }), target: { shop: a, view: "today" },
+                     acts: [{ k: "list", target: { shop: a, view: "today" } }] });
         }
         (isObj(x.stores) && Array.isArray(x.stores.rows) ? x.stores.rows : []).forEach(function (r) {
           if (!isObj(r) || !r.n || !r.due || !(Number(r.open) > 0) || r.due > last) return;
