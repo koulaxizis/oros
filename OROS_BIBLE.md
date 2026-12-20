@@ -16102,6 +16102,11 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Shared files:** sw.js precache drops `studio/ace.js`; What's new EN/EL; `shell.js`.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.51.01. Not tested: real phone, Safari.
 
+### 2026-12-20 — orOS 10.53.01 — Credits for eight online services + .sha256 beside APK/add-on downloads (CREDITS-SVC, #1509)
+- **Changes:** CREDITS.md, `CREDIT_GROUPS` `cr.g.online` (EN/EL/DE) and the Part VIII register list Cloudflare DNS over HTTPS (`cr.cloudflare-doh`), Canva Connect API (`cr.canva-connect`), NASA Image and Video Library (`cr.nasa-images`), Sepia Search (`cr.sepia-search`), Free-TV/IPTV (`cr.free-tv`), Buffer API (`cr.buffer-api`), Printful API (`cr.printful-api`) and Toggl/Clockify/Harvest/Kimai (`cr.time-trackers`) (external-services check findings 1-8). `android.yml`, `koulaxizis-apps.yml` and `addon.yml` upload `<file>.sha256` beside each release asset (distribution finding 4; the USB ISO part is oros-usb #69, merged).
+- **Shared files:** What's new EN/EL; `shell.js`.
+- **Verified:** full `node --test tests/*.test.js` after merging main 10.53.00; Playwright Chromium (LANG=C.UTF-8, `?standalone`, 360 px) Info › Credits in EN/EL/DE. Not tested: real phone, Safari, a real release run.
+
 ### 2026-12-20 — orOS 10.53.00 — Studio score check, dromoi, feels, lyrics, tuning by ear (STUDIO-TH TH-1…TH-4 + TU, #1504)
 - **Changes:** `studio/theory.js` StudioTheory (checks C/P/N/L/R/H/D, dromos guess with `deg`/`vs`, feels, Greek syllables and prosody Y/Yc/Yn, `smfLyrics`); Gate/Assistant `review` op, `notes` `feel`/`lyrics`, checks after compose/part; Score check dialog, key `d` dromos + Find the dromos, #pr-feel, clip `ly` + Lyrics dialog; MIDI FF 05 lyrics; rpp.js 1.10.0 lyric `<X … 5>` events (verified in REAPER 7); package.js `ly`; Tune view zoom/playhead/hear while dragging (pref `tuneHear`); `studio/reaper/orOS-Tune-Audition.lua` (tested in Chris's REAPER 7.86). Bible IX entries TH-1…TH-4, TU.
 - **Shared files:** sw.js precache adds `studio/theory.js`; What's new EN/EL; `shell.js`.

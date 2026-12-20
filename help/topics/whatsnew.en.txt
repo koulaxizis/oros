@@ -3,6 +3,10 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.53.01
+- **Credits brought up to date.** Info › Credits & licences now also lists eight online services orOS already used: Cloudflare's DNS over HTTPS (Newsletter's sender check), the Canva Connect API (Atelier › Import from Canva), NASA's Image and Video Library and Sepia Search (PeerTube) for free films in Television, the Free-TV list behind the free-to-air badge, Buffer and Printful for the Assistant, and the Toggl, Clockify, Harvest and Kimai imports in Timesheet.
+- **Checksums for every download.** The Android apps, Koulaxizis Apps and the browser add-on now have a `.sha256` file beside each download, like orOS Portable, so you can check a file before you install it: `sha256sum -c oros.apk.sha256`.
+
 ## Version 10.53.00
 - **Score check in Studio.** A track's menu and the piano roll's `Score check` list, most serious first, what a player would question in a part: clashing notes, parallel fifths and octaves, notes outside the key or dromos, leaps, ranges, and the chords; each finding takes you to its bar. The Assistant and Claude can run it too, and check the notes they write.
 - **Greek dromoi.** The key can also be a dromos (rast, ousak, hijaz, hijazkiar, sabah, pireotiko, nikriz…), and `Find the dromos` suggests one from the melody, with the note that tells it apart from its neighbour.
