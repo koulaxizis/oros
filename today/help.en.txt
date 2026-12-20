@@ -171,7 +171,7 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - Local models never count. Nothing shows while the Assistant is locked. Amounts hide with `Hide amounts` and while Sensitive work is on (tokens stay).
 
 ## Command or search
-- The field at the top of the Dashboard is orOS's command bar: type and it opens with what you typed. It searches all your apps, adds a task or an event ("dentist tomorrow 10", "spent 12€ coffee"), opens an app or runs a command, with no AI. [[Ctrl+Alt+Shift+K]] opens the same bar from anywhere.
+- The field at the top of the Dashboard is orOS's command bar: type and it opens with what you typed. It searches all your apps, adds a task or an event ("dentist tomorrow 10", "spent 12€ coffee"), opens an app or runs a command, with no AI. [[Ctrl+Alt+Shift+K]] opens the same bar from anywhere. Outside Customise the command bar and Attention always come first, and "Continue" and the suggestion of the week are one slim line each.
 
 ## Ask the Dashboard
 - `Ask the Dashboard` takes a question about your day ("What should I do first today?"). It goes to the Assistant with your own AI service, together with the summaries of your apps, and the answer opens there. As with every briefing, the Assistant first shows the apps set to `Ask first`; apps set to `Never` are not read.

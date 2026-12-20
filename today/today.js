@@ -454,8 +454,10 @@
   function discCard() {
     if (!disc || editing) return null;
     var D = discHost(), d = disc;
-    var box = el("section", "disc");
+    // W15: one slim line (the description is the line's tooltip).
+    var box = el("section", "disc slim");
     box.setAttribute("aria-label", t("disc.title"));
+    box.title = d.opened ? t("disc.opened") : (d.line || t(d.game ? "disc.game" : "disc.app"));
     var head = el("div", "disc-head");
     head.appendChild(iconFor(d.id));
     var txt = el("div", "disc-txt");
@@ -505,8 +507,9 @@
       U.onChange(function () { try { if (last && document.body) render(); } catch (e) {} });   // a pull while Today is open
     }
     if (!it) return null;
-    var box = el("section", "disc cont");
+    var box = el("section", "disc cont slim");
     box.setAttribute("aria-label", t("cont.title"));
+    box.title = it.line || "";
     var head = el("div", "disc-head");
     head.appendChild(iconFor(it.app));
     var txt = el("div", "disc-txt");
@@ -732,7 +735,9 @@
       cols.appendChild(node);
     }
     var at = 0;
-    L.blocks(layout).forEach(function (b) {
+    // W15: outside Customise the command bar, then «Προσοχή» (each on
+    // its own, not in a group) come first under the title (stable sort).
+    L.blocks(layout).sort(function (a, b) { return editing ? 0 : cmdFirst(b) - cmdFirst(a); }).forEach(function (b) {
       var list = b.item ? [b.item] : b.items;
       if (b.group) put(editing ? groupEdit(b.group, b.items.length) : groupHead(b.group, b.items.length));
       list.forEach(function (it) {
@@ -748,6 +753,11 @@
     paintClocks();
     flow();
     main.scrollTop = keepScroll;
+  }
+
+  function cmdFirst(b) {
+    var id = b.item ? b.item.id : "";
+    return id === "cmd" ? 2 : id === "attn" ? 1 : 0;
   }
 
   // Masonry (wave 49): from 900 px a run of one-column widgets is two
