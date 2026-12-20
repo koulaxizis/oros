@@ -7,7 +7,10 @@
  * smaller or larger, or snap notes to the project's key. Apply renders the
  * clip's sound with TD-PSOLA into a new file (the original stays on the
  * disk, and the edits stay with the new file, so the notes can be moved
- * again later); Play hears the edits first.
+ * again later); Play hears the edits first, from the cursor (a click on
+ * an empty spot), with a line that follows the sound. The view zooms
+ * (− / + and Ctrl+wheel in time, Ctrl+Shift+wheel in pitch), and a dragged
+ * note is heard on its own at its new pitch as soon as it moves (TU-HEAR).
  *
  * The tuner: the note, cents and Hz of an input or of a track as it plays.
  *
@@ -46,8 +49,10 @@
         if (!buf) { host.showToast(t("tu.noSound")); return; }
         var sr = buf.sampleRate, rate = c.r || 1, whole = c.lp === 1 || c.rv === 1;
         var a = whole ? 0 : Math.max(0, Math.floor((c.off - 0.25) * sr)), b = whole ? buf.length : Math.min(buf.length, Math.ceil((c.off + c.len * rate + 0.25) * sr));
-        V = { c: c, src: orig, tuned: src !== orig ? src : null, buf: buf, a: a, b: b, tr: null, notes: [], eds: [], sel: {}, drag: null };
+        V = { c: c, src: orig, tuned: src !== orig ? src : null, buf: buf, a: a, b: b, tr: null, notes: [], eds: [], sel: {}, drag: null, zx: 1, zy: 1, from: a / sr };
         $("tune-title").textContent = t("tu.title", { name: host.clipName(c) });
+        $("tune-hear").checked = host.pref("tuneHear") !== 0;
+        $("tune-zin").title = t("tu.zin"); $("tune-zout").title = t("tu.zout");
         $("tune-key").textContent = keyText();
         $("tune-status").textContent = t("tu.reading");
         $("tune-status").hidden = false;
@@ -62,12 +67,12 @@
           $("tune-status").hidden = !!m.notes.length;
           $("tune-status").textContent = m.notes.length ? "" : t("tu.none");
           enable(true);
-          fit(); draw(); say();
+          fit(); draw(); say(); head();
         });
       }).then(null, function () { $("tune-status").textContent = t("tu.fail"); });
     }
-    function enable(on) { ["tune-play", "tune-snap", "tune-reset", "tune-drift", "tune-vib", "tune-apply"].forEach(function (id) { $(id).disabled = !on; }); }
-    function close() { stopPreview(); V = null; host.hideDlg("tune-dlg"); }
+    function enable(on) { ["tune-play", "tune-snap", "tune-reset", "tune-drift", "tune-vib", "tune-apply", "tune-zin", "tune-zout"].forEach(function (id) { $(id).disabled = !on; }); }
+    function close() { stopPreview(); stopHear(); V = null; host.hideDlg("tune-dlg"); }
     function edOf(i) { return V.eds[i] || [D.secOf(V.tr, V.notes[i].a), D.secOf(V.tr, V.notes[i].b), 0, 0, 100]; }
     function setEd(i, fn) { var e = edOf(i).slice(); fn(e); V.eds[i] = e; }
     function selList() { var s = Object.keys(V.sel).map(Number).filter(function (i) { return V.sel[i]; }); return s.length ? s : V.notes.map(function (x, i) { return i; }); }
@@ -81,11 +86,23 @@
     }
     function fit() {
       var sc = $("tune-scroll"), cv = $("tune-cv"), dur = (V.b - V.a) / V.buf.sampleRate, r = range();
-      PX = Math.max(40, Math.min(600, (sc.clientWidth - 48) / Math.max(dur, 0.5)));
-      ROW = Math.max(10, Math.min(18, (sc.clientHeight - 8) / (r[1] - r[0] + 1)));
+      PX = Math.max(40, Math.min(600, (sc.clientWidth - 48) / Math.max(dur, 0.5))) * V.zx;
+      ROW = Math.max(10, Math.min(28, (sc.clientHeight - 8) / (r[1] - r[0] + 1))) * V.zy;
       V.view = { lo: r[0], hi: r[1] };
       var w = Math.ceil(40 + dur * PX), h = Math.ceil((r[1] - r[0] + 1) * ROW), dpr = root.devicePixelRatio || 1;
       cv.style.width = w + "px"; cv.style.height = h + "px"; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    }
+    // TU-ZOOM: × f in time (or pitch), keeping the point under px (or the middle) where it is
+    var ZX = [1, 32], ZY = [1, 4];
+    function zoom(f, pitch, px, py) {
+      if (!V || !V.tr) return;
+      var sc = $("tune-scroll"), lim = pitch ? ZY : ZX, k = pitch ? "zy" : "zx", z = Math.max(lim[0], Math.min(lim[1], V[k] * f));
+      if (z === V[k]) return;
+      var ax = px === undefined ? sc.clientWidth / 2 : px, ay = py === undefined ? sc.clientHeight / 2 : py;
+      var sec = (sc.scrollLeft + ax - 40) / PX, row = (sc.scrollTop + ay) / ROW;
+      V[k] = z; fit(); draw();
+      if (pitch) sc.scrollTop = row * ROW - ay; else sc.scrollLeft = sec * PX + 40 - ax;
+      head();
     }
     function xOf(sec) { return 40 + (sec - V.a / V.buf.sampleRate) * PX; }
     function yOf(m) { return (V.view.hi - m + 0.5) * ROW; }
@@ -130,6 +147,20 @@
       }
       g.stroke();
     }
+    // the line: where Play is (while it plays) or starts (the cursor)
+    function head() {
+      var ph = $("tune-ph");
+      if (!ph || !V || !V.tr) { if (ph) ph.hidden = true; return; }
+      var sec = preview ? preview.from + (host.audio().currentTime - preview.t0) : V.from;
+      ph.hidden = false;
+      ph.style.left = Math.round(xOf(sec)) + "px";
+      ph.style.height = $("tune-cv").style.height;
+      ph.classList.toggle("on", !!preview);
+      if (preview) {                                   // keep it in view
+        var sc = $("tune-scroll"), x = xOf(sec);
+        if (x > sc.scrollLeft + sc.clientWidth - 30 || x < sc.scrollLeft) sc.scrollLeft = x - 60;
+      }
+    }
     function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
     function noteAt(px, py) {
       for (var i = 0; i < V.notes.length; i++) {
@@ -168,10 +199,15 @@
         if (!V || !V.tr) return;
         cv.focus();
         var r = cv.getBoundingClientRect(), i = noteAt(e.clientX - r.left, e.clientY - r.top);
-        if (i < 0) { if (!e.shiftKey) { V.sel = {}; draw(); say(); } return; }
+        if (i < 0) {                                   // an empty spot: the cursor goes there
+          if (!e.shiftKey) { V.sel = {}; draw(); say(); }
+          V.from = Math.max(V.a / V.buf.sampleRate, Math.min(V.b / V.buf.sampleRate, V.a / V.buf.sampleRate + (e.clientX - r.left - 40) / PX));
+          if (preview) { stopPreview(); play(); } else head();
+          return;
+        }
         if (e.shiftKey || e.ctrlKey || e.metaKey) V.sel[i] = !V.sel[i];
         else if (!V.sel[i]) { V.sel = {}; V.sel[i] = true; }
-        V.drag = { y: e.clientY, base: selList().map(function (j) { return [j, edOf(j)[2]]; }) };
+        V.drag = { y: e.clientY, i: i, last: edOf(i)[2], base: selList().map(function (j) { return [j, edOf(j)[2]]; }) };
         try { cv.setPointerCapture(e.pointerId); } catch (err) {}
         draw(); say();
       });
@@ -181,8 +217,19 @@
         if (!e.altKey) d = Math.round(d / 100) * 100; else d = Math.round(d);
         V.drag.base.forEach(function (x) { setEd(x[0], function (ed) { ed[2] = Math.max(-2400, Math.min(2400, x[1] + d)); }); });
         draw(); say();
+        var now = edOf(V.drag.i)[2];                    // TU-HEAR: it moved, so hear it there
+        if (now !== V.drag.last) { V.drag.last = now; hearSoon(V.drag.i); }
       });
       cv.addEventListener("pointerup", function () { if (V) V.drag = null; });
+      $("tune-scroll").addEventListener("wheel", function (e) {
+        if (!(e.ctrlKey || e.metaKey) || !V || !V.tr) return;
+        e.preventDefault();
+        var r = $("tune-scroll").getBoundingClientRect();
+        zoom(e.deltaY < 0 ? 1.25 : 0.8, e.shiftKey, e.clientX - r.left, e.clientY - r.top);
+      }, { passive: false });
+      $("tune-zin").addEventListener("click", function () { zoom(1.5); });
+      $("tune-zout").addEventListener("click", function () { zoom(1 / 1.5); });
+      $("tune-hear").addEventListener("change", function () { host.pref("tuneHear", $("tune-hear").checked ? 1 : 0); if (!$("tune-hear").checked) stopHear(); });
       cv.addEventListener("keydown", function (e) {
         if (!V || !V.tr || !V.notes.length) return;
         var s = Object.keys(V.sel).filter(function (i) { return V.sel[i]; }).map(Number), i = s.length ? s[s.length - 1] : -1;
@@ -198,8 +245,12 @@
           e.preventDefault();
           if (!s.length) return;
           moveSel((e.key === "ArrowUp" ? 1 : -1) * (e.shiftKey ? 10 : 100));
+          hearSoon(i);
         } else if (e.key === "s" || e.key === "S") { e.preventDefault(); snap(); }
         else if (e.key === "0") { e.preventDefault(); if (s.length) moveSel(0, true); }
+        else if (e.key === "+" || e.key === "=") { e.preventDefault(); zoom(1.5); }
+        else if (e.key === "-") { e.preventDefault(); zoom(1 / 1.5); }
+        else if (e.key === " ") { e.preventDefault(); if (preview) stopPreview(); else play(); }
         else if ((e.ctrlKey || e.metaKey) && e.key === "a") { e.preventDefault(); V.sel = {}; V.notes.forEach(function (x, k) { V.sel[k] = true; }); draw(); say(); }
         else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
       });
@@ -212,7 +263,7 @@
       $("tune-cancel").addEventListener("click", close);
       $("tune-apply").addEventListener("click", apply);
       $("tune-dlg").addEventListener("cancel", function (e) { e.preventDefault(); close(); });
-      root.addEventListener("resize", function () { if (V && V.tr && $("tune-dlg").open) { fit(); draw(); } });
+      root.addEventListener("resize", function () { if (V && V.tr && $("tune-dlg").open) { fit(); draw(); head(); } });
     }
     function edits() { return V.eds.filter(function (e) { return e && !(e[2] === 0 && e[3] === 0 && e[4] === 100); }); }
     function render() { return job({ type: "render", chans: chansOf(V.buf), sr: V.buf.sampleRate, a: V.a, b: V.b, eds: edits() }); }
@@ -227,14 +278,48 @@
         if (V !== cv) return;
         var sr = V.buf.sampleRate, n = V.b - V.a, b = ctx.createBuffer(m.chans.length, n, sr);
         m.chans.forEach(function (c, i) { b.copyToChannel(c.subarray(V.a, V.b), i); });
+        stopHear();
         var s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.onended = function () { if (preview === s) stopPreview(); };
-        s.start(); preview = s;
+        var at = Math.max(0, Math.min(n / sr - 0.05, V.from - V.a / sr));
+        if (at >= n / sr - 0.1) at = 0;
+        s.start(0, at); preview = s; s.from = V.a / sr + at; s.t0 = ctx.currentTime;
         $("tune-play").textContent = t("tu.stop");
+        (function follow() { if (preview !== s) return; head(); requestAnimationFrame(follow); })();
       }, function () { $("tune-play").disabled = false; host.showToast(t("tu.fail")); });
     }
     function stopPreview() {
       if (preview) { try { preview.stop(); } catch (e) {} preview = null; }
       if ($("tune-play")) $("tune-play").textContent = t("tu.play");
+      head();
+    }
+    // TU-HEAR: one note at its new pitch, alone, with a little sound around it
+    var hearing = null, hearT = 0, hearSeq = 0;
+    function hearOn() { var x = $("tune-hear"); return !!(x && x.checked); }
+    function hearSoon(i) {
+      if (!hearOn() || preview || !V || !V.tr) return;
+      clearTimeout(hearT);
+      hearT = setTimeout(function () { hear(i); }, 90);
+    }
+    function stopHear() { clearTimeout(hearT); if (hearing) { try { hearing.stop(); } catch (e) {} hearing = null; } }
+    function hear(i) {
+      var ctx = host.audio(), cv = V, my = ++hearSeq;
+      if (!ctx || !V || !V.notes[i]) return;
+      var sr = V.buf.sampleRate, bl = V.notes[i], s0 = D.secOf(V.tr, bl.a), s1 = D.secOf(V.tr, bl.b);
+      var a = Math.max(0, Math.floor((s0 - 0.12) * sr)), b = Math.min(V.buf.length, Math.ceil((Math.min(s1, s0 + 2.5) + 0.12) * sr)), off = a / sr;
+      var chans = []; for (var c = 0; c < V.buf.numberOfChannels; c++) chans.push(V.buf.getChannelData(c).slice(a, b));
+      var eds = edits().map(function (e) { var x = e.slice(); x[0] -= off; x[1] -= off; return x; });
+      job({ type: "render", chans: chans, sr: sr, a: 0, b: b - a, eds: eds }, chans.map(function (x) { return x.buffer; })).then(function (m) {
+        if (V !== cv || my !== hearSeq || preview) return;
+        stopHear();
+        var n = b - a, buf = ctx.createBuffer(m.chans.length, n, sr), f = Math.min(n >> 2, Math.round(0.012 * sr));
+        m.chans.forEach(function (ch, k) {
+          for (var j = 0; j < f; j++) { var g = j / f; ch[j] *= g; ch[n - 1 - j] *= g; }   // no clicks at the edges
+          buf.copyToChannel(ch, k);
+        });
+        var s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination);
+        s.onended = function () { if (hearing === s) hearing = null; };
+        s.start(); hearing = s;
+      }, function () {});
     }
     function apply() {
       if (!V || !V.tr) return;

@@ -72,7 +72,7 @@ test("the composer: every role and style, seeded, in the bars, chords from the s
 test("compose: a new track and clip in the song's bars, following its chords and kick", () => {
   const r = run(song(), [{ op: "compose", role: "bass", bars: "1-4" }], { partName: (role) => "P:" + role });
   assert.equal(r.k, 2);
-  assert.deepEqual(r.notes, ["composedSong"]);
+  assert.deepEqual(r.notes, ["composedSong", "The score check found nothing to question."], "TH-1: the new part's score check follows");
   assert.equal(r.track.inst, "bass"); assert.equal(r.track.name, "P:bass");
   assert.equal(r.clip.t, r.track.id); assert.equal(r.clip.at, 0); assert.equal(r.clip.len, 8);
   assert.ok(r.clip.n.some((q) => q[1] === 1.25), "the groove bass plays with the kick at 1.25 s");
@@ -82,9 +82,9 @@ test("compose: a new track and clip in the song's bars, following its chords and
   assert.equal(l.clip.at, 4); assert.equal(l.clip.len, 4); assert.equal(l.track.inst, "epiano");
   // onto an existing MIDI track: that track's own notes are not its context
   const m = run(song(), [{ op: "compose", role: "melody", tracks: "Keys" }]);
-  assert.equal(m.track, undefined); assert.equal(m.clip.t, "tkeys0001"); assert.deepEqual(m.notes, ["composedKey"]);
+  assert.equal(m.track, undefined); assert.equal(m.clip.t, "tkeys0001"); assert.equal(m.notes[0], "composedKey");
   const c = run(song({ key: undefined }), [{ op: "compose", role: "arp", tracks: "keys" }]);
-  assert.deepEqual(c.notes, ["composedC"]);
+  assert.equal(c.notes[0], "composedC");
   // under a tempo change the notes land on the bars
   const tm = run(song({ tm: [{ t: 0, bpm: 120 }, { t: 4, bpm: 60, sig: 4 }] }), [{ op: "compose", role: "drums", style: "four", bars: "3" }]);
   assert.equal(tm.clip.at, 4); assert.equal(tm.clip.len, 4, "bar 3 at 60 bpm lasts 4 s");
@@ -125,12 +125,12 @@ test("part: the model's own notes, by name or number, from a bar", () => {
 
 test("the browser loads the composer before the commands (Studio, Assistant) and both run without Node", () => {
   const js = read("studio/studio.js");
-  assert.match(js, /return window\.StudioCompose \? null : load\("compose\.js"\); \}\)\s+\/\/ D12[^\n]*\n\s+\.then\(function \(\) \{ return load\("commands\.js"\); \}\)/);
-  assert.match(read("assistant/assistant.js"), /studio: \["\.\.\/studio\/core\.js", "\.\.\/studio\/compose\.js", "\.\.\/studio\/commands\.js"\]/);
+  assert.match(js, /return window\.StudioCompose \? null : load\("compose\.js"\); \}\)\s+\/\/ D12[^\n]*\n\s+\.then\(function \(\) \{ return window\.StudioTheory \? null : load\("theory\.js"\); \}\)\s+\/\/ TH-1[^\n]*\n\s+\.then\(function \(\) \{ return load\("commands\.js"\); \}\)/);
+  assert.match(read("assistant/assistant.js"), /studio: \["\.\.\/studio\/core\.js", "\.\.\/studio\/compose\.js", "\.\.\/studio\/theory\.js", "\.\.\/studio\/commands\.js"\]/);
   const ctx = { window: {}, console };
   ctx.window.window = ctx.window;
   vm.createContext(ctx);
-  ["recipes/core.js", "studio/core.js", "studio/compose.js", "studio/commands.js"].forEach((x) => vm.runInContext(read(x), ctx, { filename: x }));
+  ["recipes/core.js", "studio/core.js", "studio/compose.js", "studio/theory.js", "studio/commands.js"].forEach((x) => vm.runInContext(read(x), ctx, { filename: x }));
   const K = ctx.window.StudioCommands, w = K.work(song(), PID), env = { notes: [], now: 5 };
   assert.ok(ctx.window.StudioCompose && ctx.window.StudioCompose.VERSION);
   assert.equal(K.apply(w, K.check([{ op: "compose", role: "drums" }]).steps[0], env), 2);

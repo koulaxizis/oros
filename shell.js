@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.51.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.53.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -11722,7 +11722,10 @@
       items: [
         { name: "Since Us", url: "https://f-droid.org/packages/app.sinceus",
           by: "DerDieDasLian", lic: { k: "cr.lic.ideas" },
-          k: "cr.since-us" }
+          k: "cr.since-us" },
+        { name: "music-skill", url: "https://github.com/owoevan-dev/music-skill",
+          by: "owoevan-dev", lic: { k: "cr.lic.ideas" },
+          k: "cr.music-skill" }
       ]
     }
   ];
