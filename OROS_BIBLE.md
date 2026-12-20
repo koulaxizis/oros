@@ -16113,7 +16113,7 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Files:** `shell.js`, `launcher.js`, `settings/core.js`, `settings/settings.js`, `i18n/de/settings.js`, `today/help.en.txt`, `today/help.el.txt`, tests `today-w13`, `dock-home`, `greet-start`, What's new EN/EL, `OROS_BIBLE.md`.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.53.00; Playwright Chromium (LANG=C.UTF-8): desktop EL with the setting on opens the Dashboard at start and the Dock shows it with no launcher data stored; phone 390 px EL with it off opens nothing; the switch shows in Settings › Appearance. Not tested: real phone, Safari, a second device's sync.
 
-### 2026-12-20 — orOS 10.55.00 — Πίνακας W14: the feed folder on every device (BR-TODAY-35, #<PR>)
+### 2026-12-20 — orOS 10.55.00 — Πίνακας W14: the feed folder on every device (BR-TODAY-35, #1540)
 - **Changes:** synced slice "today" field `feed` (`today/agg.js` isFeed/feedOf, setField, merge); `today/attn.js` followFolder (synced folder wins, one-time hand-over of a device's own folder, saving writes the slice); hint EN/EL/DE, help EN/EL. No relay change, no new script.
 - **Files:** `today/agg.js`, `today/attn.js`, `today/today.js`, `i18n/de/today.js`, `today/help.en.txt`, `today/help.el.txt`, tests `today-w14`, What's new EN/EL, `shell.js`, `OROS_BIBLE.md`.
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.54.00; Playwright Chromium (LANG=C.UTF-8) desktop EL: a device with only the synced folder reads and shows it and keeps its copy; a device with only its own older folder hands it to the synced slice. Not tested: real two-device sync, phone, Safari.
