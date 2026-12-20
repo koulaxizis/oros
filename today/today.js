@@ -200,6 +200,14 @@
       "k.bal": "Balance", "k.in": "In this month", "k.out": "Out this month", "k.owed": "Owed to you", "k.owedLate": "{m} late", "k.owedNone": "nothing late",
       "k.orders": "Orders this month", "k.wait": "{n} waiting", "k.prev": "last month {m}", "k.open": "{k}: {v}. Open {app}",
       "k.strict": "Hidden during Sensitive work", "k.none": "Budget, Billing and Shop fill this row as you use them.",
+      "w.flow": "Money in and out", "d.flow": "Your money in and out month by month, from Budget, with this month against your average",
+      "fl.in": "In", "fl.out": "Out", "fl.net": "This month {a}", "fl.avg": "Average of the last {n} months: in {i}, out {o}",
+      "fl.aria": "This month in {i}, out {o}; average in {ai}, out {ao}",
+      "w.owed": "Owed to you · you owe", "d.owed": "What clients owe you, by how late, and the bills and creators' shares you still have to pay, from Billing and Shop",
+      "ow.total": "{a} from {n} documents", "ow.due": "Not due yet", "ow.a": "1–30 days late", "ow.b": "31–60 days late", "ow.c": "Over 60 days late",
+      "ow.nothing": "Nobody owes you anything.", "ow.iowe": "You owe:", "ow.bills": "bills {a} ({n})", "ow.creators": "creators {a} ({s})",
+      "w.titles": "Best titles", "d.titles": "Your shop's best titles this year and this month's orders, from Shop",
+      "ti.month": "This month: {o} orders {g}", "ti.q": "{q} sold", "ti.aria": "Best titles of the year",
       "w.ai": "AI use · this month", "d.ai": "What the Assistant used on your own AI keys this month, and Claude's requests through orOS Gate today",
       "ai.open": "Open", "ai.est": "estimate from list prices", "ai.tok": "{n} tokens", "ai.near": "80% of your limit used", "ai.over": "Your limit is used up",
       "ai.web": "{n} web searches by the service", "ai.tav": "Tavily searches {n} of {max} free", "ai.none": "The Assistant has used no AI service this month",
@@ -380,6 +388,14 @@
       "k.bal": "Υπόλοιπο", "k.in": "Έσοδα μήνα", "k.out": "Έξοδα μήνα", "k.owed": "Σου χρωστάνε", "k.owedLate": "{m} καθυστερούν", "k.owedNone": "τίποτα σε καθυστέρηση",
       "k.orders": "Παραγγελίες μήνα", "k.wait": "{n} σε αναμονή", "k.prev": "προηγ. μήνας {m}", "k.open": "{k}: {v}. Άνοιγμα: {app}",
       "k.strict": "Κρυφά όσο είναι ενεργή η Ευαίσθητη εργασία", "k.none": "Τα Έσοδα & Έξοδα, η Τιμολόγηση και το Κατάστημα γεμίζουν αυτή τη σειρά καθώς τα χρησιμοποιείς.",
+      "w.flow": "Έσοδα και έξοδα", "d.flow": "Τα έσοδα και τα έξοδά σου μήνα με τον μήνα, από τα Έσοδα & Έξοδα, με τον τρέχοντα μήνα δίπλα στον μέσο όρο",
+      "fl.in": "Έσοδα", "fl.out": "Έξοδα", "fl.net": "Αυτόν τον μήνα {a}", "fl.avg": "Μέσος όρος των τελευταίων {n} μηνών: έσοδα {i}, έξοδα {o}",
+      "fl.aria": "Αυτόν τον μήνα έσοδα {i}, έξοδα {o}· μέσος όρος έσοδα {ai}, έξοδα {ao}",
+      "w.owed": "Σου χρωστάνε · χρωστάς", "d.owed": "Τι σου χρωστάνε οι πελάτες, ανάλογα με την καθυστέρηση, και οι λογαριασμοί και τα μερίδια δημιουργών που έχεις να πληρώσεις, από την Τιμολόγηση και το Κατάστημα",
+      "ow.total": "{a} από {n} παραστατικά", "ow.due": "Δεν έληξαν", "ow.a": "1–30 μέρες καθυστέρηση", "ow.b": "31–60 μέρες καθυστέρηση", "ow.c": "Πάνω από 60 μέρες",
+      "ow.nothing": "Κανείς δεν σου χρωστάει.", "ow.iowe": "Χρωστάς:", "ow.bills": "λογαριασμοί {a} ({n})", "ow.creators": "δημιουργοί {a} ({s})",
+      "w.titles": "Κορυφαίοι τίτλοι", "d.titles": "Οι τίτλοι του καταστήματός σου με τις περισσότερες πωλήσεις φέτος και οι παραγγελίες του μήνα, από το Κατάστημα",
+      "ti.month": "Αυτόν τον μήνα: {o} παραγγελίες {g}", "ti.q": "{q} πωλήσεις", "ti.aria": "Κορυφαίοι τίτλοι της χρονιάς",
       "w.ai": "Χρήση AI · αυτόν τον μήνα", "d.ai": "Τι χρησιμοποίησε ο Βοηθός με τα δικά σου κλειδιά AI αυτόν τον μήνα, και τα αιτήματα του Claude μέσω του orOS Gate σήμερα",
       "ai.open": "Άνοιγμα", "ai.est": "εκτίμηση από τις τιμές καταλόγου", "ai.tok": "{n} tokens", "ai.near": "Χρησιμοποιήθηκε το 80% του ορίου σου", "ai.over": "Το όριό σου εξαντλήθηκε",
       "ai.web": "{n} αναζητήσεις στο διαδίκτυο από την υπηρεσία", "ai.tav": "Αναζητήσεις Tavily {n} από {max} δωρεάν", "ai.none": "Ο Βοηθός δεν χρησιμοποίησε υπηρεσία AI αυτόν τον μήνα",
@@ -587,6 +603,17 @@
       localStorage.setItem("oros-today-kpi", "1");
       if (localStorage.getItem(LAYOUT_KEY) && L.ids(layout).indexOf("kpi") < 0) {
         layout = L.withKpi(layout);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας W27: the charts join a saved layout once on this device.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-charts")) return;
+      localStorage.setItem("oros-today-charts", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["flow", "owed", "titles"], ["kpi", "attn", "top"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -944,6 +971,9 @@
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
     if (id === "kpi") return kpiWidget(it, res);
+    if (id === "flow") return flowWidget(it, res);
+    if (id === "owed") return owedWidget(it, res);
+    if (id === "titles") return titlesWidget(it, res);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -2334,7 +2364,8 @@
   var statsRes = null, statsSeq = 0;
   function statsLoad(res) {
     var H = host(), my = ++statsSeq;
-    if (!H || typeof H.stats !== "function" || L.ids(layout).indexOf("kpi") < 0) return;
+    var on = L.ids(layout);
+    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles"].some(function (id) { return on.indexOf(id) >= 0; })) return;
     H.stats().then(function (o) {
       if (my !== statsSeq) return;
       var was = JSON.stringify(statsRes);
@@ -2389,6 +2420,156 @@
     return box;
   }
 
+  // ---------- Πίνακας W27: charts (BR-TODAY-41) ----------
+  // SVG built node by node (never markup); amounts as text beside the
+  // bars, so Hide amounts (cashMoney) covers them; bars are relative.
+  var NS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs) {
+    var n = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, String(attrs[k])); });
+    return n;
+  }
+  function statsOf(res) { return statsRes && statsRes.today === res.today ? statsRes.v : undefined; }
+  function chartShell(it, cls, title, app) {
+    var box = shellOf(it);
+    box.className += " tile chart-w " + cls;
+    var head = el("div", "cash-head");
+    head.appendChild(el("div", "tile-label", title));
+    if (app) {
+      var open = el("button", "det-act cash-open", t("cs.open"));
+      open.type = "button";
+      open.addEventListener("click", function (e) { e.stopPropagation(); if (!editing) { var H = host(); if (H) H.open(app); } });
+      head.appendChild(open);
+    }
+    box.appendChild(head);
+    return box;
+  }
+  // A state (waiting, Sensitive work, nothing) as one line, or null.
+  function chartState(box, r, need) {
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r && r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
+    if (!r || !need(r)) return editing ? (box.appendChild(el("div", "more", t("k.none"))), box) : null;
+    return false;
+  }
+  function monthShort(mk) {
+    try { return new Date(Date.UTC(+mk.slice(0, 4), +mk.slice(5, 7) - 1, 15)).toLocaleDateString(loc(), { month: "short", timeZone: "UTC" }); }
+    catch (e) { return mk.slice(5, 7); }
+  }
+  function flowWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "flow-w", t("w.flow"), "budget");
+    var st = chartState(box, r, function (v) { return v.budget && Array.isArray(v.budget.months) && v.budget.months.some(function (m) { return m.i || m.o; }); });
+    if (st !== false) return st;
+    var b = r.budget, cur = b.cur, ms = b.months.slice(it.size === "M" ? -6 : -12), n = ms.length;
+    var hi = 1;
+    ms.forEach(function (m) { hi = Math.max(hi, m.i, m.o); });
+    var W = 600, Hh = 170, top = 8, base = 140, slot = W / n, bw = Math.max(4, slot * 0.32);
+    var past = ms.slice(0, -1).filter(function (m) { return m.i || m.o; });
+    var avgI = past.length ? past.reduce(function (a, m) { return a + m.i; }, 0) / past.length : 0;
+    var avgO = past.length ? past.reduce(function (a, m) { return a + m.o; }, 0) / past.length : 0;
+    var now = ms[n - 1];
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + Hh, class: "flow-chart", role: "img",
+      "aria-label": t("fl.aria", { i: cashMoney(now.i, cur), o: cashMoney(now.o, cur), ai: cashMoney(Math.round(avgI), cur), ao: cashMoney(Math.round(avgO), cur) }) });
+    function h(v) { return (base - top) * v / hi; }
+    ms.forEach(function (m, i) {
+      var x = i * slot + slot / 2;
+      var gi = svgEl("rect", { x: (x - bw - 1).toFixed(1), y: (base - h(m.i)).toFixed(1), width: bw.toFixed(1), height: Math.max(0, h(m.i)).toFixed(1), rx: 2, class: "bar-in" + (i === n - 1 ? " now" : "") });
+      var go = svgEl("rect", { x: (x + 1).toFixed(1), y: (base - h(m.o)).toFixed(1), width: bw.toFixed(1), height: Math.max(0, h(m.o)).toFixed(1), rx: 2, class: "bar-out" + (i === n - 1 ? " now" : "") });
+      var tip = monthShort(m.mk) + ": " + t("fl.in") + " " + cashMoney(m.i, cur) + " · " + t("fl.out") + " " + cashMoney(m.o, cur);
+      [gi, go].forEach(function (r0) { var tt = svgEl("title"); tt.textContent = tip; r0.appendChild(tt); svg.appendChild(r0); });
+      var lab = svgEl("text", { x: x.toFixed(1), y: Hh - 10, "text-anchor": "middle", class: "bar-lab" + (i === n - 1 ? " now" : "") });
+      lab.textContent = monthShort(m.mk);
+      svg.appendChild(lab);
+    });
+    if (avgO) svg.appendChild(svgEl("line", { x1: 0, x2: W, y1: (base - h(avgO)).toFixed(1), y2: (base - h(avgO)).toFixed(1), class: "avg-out" }));
+    svg.appendChild(svgEl("line", { x1: 0, x2: W, y1: base, y2: base, class: "bar-base" }));
+    box.appendChild(svg);
+    var leg = el("div", "chart-leg");
+    var a = el("span", "leg in"); a.appendChild(el("i")); a.appendChild(document.createTextNode(t("fl.in") + " " + cashMoney(now.i, cur))); leg.appendChild(a);
+    var o = el("span", "leg out"); o.appendChild(el("i")); o.appendChild(document.createTextNode(t("fl.out") + " " + cashMoney(now.o, cur))); leg.appendChild(o);
+    var net = now.i - now.o;
+    leg.appendChild(el("span", "leg net" + (net < 0 ? " neg" : ""), t("fl.net", { a: (net > 0 ? "+" : "") + cashMoney(net, cur) })));
+    box.appendChild(leg);
+    if (past.length) box.appendChild(el("div", "more", t("fl.avg", { i: cashMoney(Math.round(avgI), cur), o: cashMoney(Math.round(avgO), cur), n: past.length })));
+    return box;
+  }
+  function owedWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "owed-w", t("w.owed"), "invoices");
+    var st = chartState(box, r, function (v) {
+      var iv = v.invoices, owe = (v.shop && v.shop.shops || []).some(function (x) { return x.owe > 0; });
+      return (iv && (iv.n || iv.bills)) || owe;
+    });
+    if (st !== false) return st;
+    var iv = r.invoices;
+    if (iv && iv.n) {
+      var cur = iv.cur, ag = iv.age, tot = iv.owed || 1;
+      box.appendChild(el("div", "owed-big", t("ow.total", { a: cashMoney(iv.owed, cur), n: iv.n })));
+      var bar = el("div", "age-bar");
+      bar.setAttribute("role", "img");
+      var parts = [["due", ag.due], ["a", ag.a], ["b", ag.b], ["c", ag.c]];
+      bar.setAttribute("aria-label", parts.filter(function (p) { return p[1] > 0; }).map(function (p) { return t("ow." + p[0]) + " " + cashMoney(p[1], cur); }).join(", "));
+      parts.forEach(function (p) {
+        if (!(p[1] > 0)) return;
+        var seg = el("span", "age " + p[0]);
+        seg.style.width = (p[1] / tot * 100).toFixed(2) + "%";
+        seg.title = t("ow." + p[0]) + ": " + cashMoney(p[1], cur);
+        bar.appendChild(seg);
+      });
+      box.appendChild(bar);
+      var leg = el("div", "chart-leg");
+      parts.forEach(function (p) {
+        if (!(p[1] > 0)) return;
+        var l = el("span", "leg age-" + p[0]); l.appendChild(el("i")); l.appendChild(document.createTextNode(t("ow." + p[0]) + " " + cashMoney(p[1], cur))); leg.appendChild(l);
+      });
+      box.appendChild(leg);
+      if (iv.top && iv.top.length && it.size !== "S") {
+        var ul = el("ul", "cash-next");
+        iv.top.forEach(function (x) {
+          var li = el("li", "in");
+          li.appendChild(el("span", "cash-t", x.who));
+          li.appendChild(el("span", "cash-a", cashMoney(x.bal, cur)));
+          ul.appendChild(li);
+        });
+        box.appendChild(ul);
+      }
+    } else if (iv) box.appendChild(el("div", "more", t("ow.nothing")));
+    var bits = [];
+    if (iv && iv.bills) bits.push(t("ow.bills", { a: cashMoney(iv.iowe, iv.cur), n: iv.bills }));
+    (r.shop && r.shop.shops || []).forEach(function (x) { if (x.owe > 0) bits.push(t("ow.creators", { a: cashMoney(x.owe, x.cur || (iv && iv.cur) || "EUR"), s: x.a })); });
+    if (bits.length) box.appendChild(el("div", "owe-line", t("ow.iowe") + " " + bits.join(" · ")));
+    return box;
+  }
+  function titlesWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "titles-w", t("w.titles"), "shop");
+    var st = chartState(box, r, function (v) { return v.shop && (v.shop.shops || []).some(function (x) { return (x.titles && x.titles.length) || x.month; }); });
+    if (st !== false) return st;
+    r.shop.shops.forEach(function (x) {
+      if (!(x.titles && x.titles.length) && !x.month) return;
+      if (r.shop.shops.length > 1) box.appendChild(el("div", "day-head", x.a));
+      if (x.month) box.appendChild(el("div", "more", t("ti.month", { o: x.month.o, g: x.cur ? cashMoney(x.month.g, x.cur) : "" }) + (x.month.pe ? " · " + t("k.wait", { n: x.month.pe }) : "")));
+      if (!(x.titles && x.titles.length)) return;
+      var hi = 1;
+      x.titles.forEach(function (r0) { hi = Math.max(hi, r0.q); });
+      var ul = el("ul", "hbars");
+      ul.setAttribute("aria-label", t("ti.aria"));
+      x.titles.slice(0, it.size === "M" || it.size === "S" ? 5 : 8).forEach(function (r0) {
+        var li = el("li", "hbar");
+        li.appendChild(el("span", "hb-n", r0.n));
+        var track = el("span", "hb-track");
+        var fill = el("span", "hb-fill");
+        fill.style.width = Math.max(2, r0.q / hi * 100).toFixed(1) + "%";
+        track.appendChild(fill);
+        li.appendChild(track);
+        li.appendChild(el("span", "hb-v", t("ti.q", { q: r0.q }) + (x.cur ? " · " + cashMoney(r0.s, x.cur) : "")));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    });
+    return box;
+  }
+
   var CASH_DAYS = 30, cashRes = null, cashSeq = 0;
   function cashLoad(res) {
     var H = host(), my = ++cashSeq;
@@ -2438,6 +2619,17 @@
     path.setAttribute("d", d);
     path.setAttribute("class", "cash-line" + (f.neg ? " neg" : ""));
     svg.appendChild(path);
+    // W27 (proposal 28): the lowest day is marked on the curve.
+    var li = -1;
+    pts.forEach(function (p, i) { if (li < 0 && p.d === f.low.d && p.a === f.low.a) li = i; });
+    if (li >= 0 && f.low.a < (pts[0] ? pts[0].a : 0)) {
+      var dot = document.createElementNS(NS, "circle");
+      dot.setAttribute("cx", (n > 1 ? li / (n - 1) * W : 0).toFixed(1));
+      dot.setAttribute("cy", y(f.low.a).toFixed(1));
+      dot.setAttribute("r", "3");
+      dot.setAttribute("class", "cash-low");
+      svg.appendChild(dot);
+    }
     return svg;
   }
   function cashWidget(it, res) {

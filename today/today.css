@@ -708,3 +708,40 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .kpi.warn .kpi-s { color: #e0a35a; }
 .kpi.neg .kpi-v { color: var(--danger); }
 @media (max-width: 600px) { .kpi-row { grid-template-columns: 1fr 1fr; } .kpi-v { font-size: 1.2rem; } }
+
+/* ---------- Πίνακας W27: charts (BR-TODAY-41) ---------- */
+.chart-w { padding: 10px 12px; }
+.flow-chart { display: block; width: 100%; height: auto; max-height: 220px; margin: 4px 0; }
+.flow-chart .bar-in { fill: var(--accent); opacity: 0.55; }
+.flow-chart .bar-out { fill: var(--danger); opacity: 0.5; }
+.flow-chart .now { opacity: 1; }
+.flow-chart .bar-base { stroke: var(--border); stroke-width: 1; }
+.flow-chart .avg-out { stroke: var(--danger); stroke-width: 1; stroke-dasharray: 4 4; opacity: 0.7; }
+.flow-chart .bar-lab { fill: var(--text-dim); font-size: 13px; }
+.flow-chart .bar-lab.now { fill: var(--text); font-weight: 700; }
+.chart-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.85rem; margin: 4px 0; }
+.chart-leg .leg { display: inline-flex; align-items: center; gap: 6px; }
+.chart-leg .leg i { width: 10px; height: 10px; border-radius: 2px; background: var(--text-dim); display: inline-block; }
+.chart-leg .leg.in i { background: var(--accent); }
+.chart-leg .leg.out i { background: var(--danger); }
+.chart-leg .leg.net { font-weight: 700; }
+.chart-leg .leg.neg { color: var(--danger); }
+.owed-big { font-size: 1.3rem; font-weight: 700; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+.age-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--border); }
+.age-bar .age { display: block; height: 100%; }
+.age-bar .age.due, .chart-leg .age-due i { background: var(--text-dim); }
+.age-bar .age.a, .chart-leg .age-a i { background: #e0a35a; }
+.age-bar .age.b, .chart-leg .age-b i { background: #e07b5a; }
+.age-bar .age.c, .chart-leg .age-c i { background: var(--danger); }
+.owe-line { margin-top: 8px; font-size: 0.88rem; overflow-wrap: anywhere; }
+.hbars { list-style: none; display: grid; gap: 6px; margin: 6px 0 2px; }
+.hbar { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(60px, 1fr) auto; align-items: center; gap: 8px; font-size: 0.88rem; }
+.hb-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-track { height: 10px; border-radius: 5px; background: var(--border); overflow: hidden; }
+.hb-fill { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
+.hb-v { color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 600px) { .hbar { grid-template-columns: minmax(0, 1fr) 60px; } .hb-v { grid-column: 1 / -1; } }
+/* A chart needs the whole width of a phone. */
+@media (max-width: 599px) { #cols > .w.chart-w.kind-tile { grid-column: 1 / -1; } }
+.cash-chart .cash-low { fill: var(--danger); stroke: none; }
+.w-cash.size-L .cash-chart, .w-cash.size-F .cash-chart { height: 80px; }
