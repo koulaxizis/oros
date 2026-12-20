@@ -5279,6 +5279,21 @@
     list.forEach(function (x) { if (x.app !== "device" && used.indexOf(x.app) < 0) used.push(x.app); });
     return { ok: true, a: used, k: list.length, c: JSON.stringify({ cards: list, note: list.length ? "The same words the owner sees on the bar now." : "No card of an allowed app has something to say now." }) };
   }
+  // DASH-READ (Πίνακας W11, Chris 2026-12-20, BR-TODAY-32): app_summary
+  // app "dashboard" = the owner's Dashboard as it is now (today/host.js
+  // board), only rows of the apps the owner lets Claude read. Only while
+  // orOS is open: it is worked out on the device, never in the copy.
+  var DASH_NOTE = "app_summary with app \"dashboard\": the owner's Dashboard as it is now (what needs them first, late, today, the next days, the 30-day cash), only rows of the apps listed here. Only while orOS is open.";
+  function dashHost() { try { return root.orosToday && typeof root.orosToday.board === "function" ? root.orosToday : null; } catch (e) { return null; } }
+  function dashRun(okIds) {
+    var T = dashHost();
+    if (!T) return Promise.resolve({ ok: false, c: "The Dashboard is not available on the owner's device now (orOS closed, locked or too old)." });
+    return Promise.resolve(T.board(okIds)).then(function (out) {
+      var n = (out.late || []).length + (out.today || []).length;
+      (out.next_days || []).forEach(function (d) { n += d.items.length; });
+      return { ok: true, a: Array.isArray(out.apps) ? out.apps.filter(function (id) { return okIds.indexOf(id) >= 0; }) : [], k: n, c: JSON.stringify(out) };
+    }, function () { return { ok: false, c: "The Dashboard could not be read on the device; try again in a moment." }; });
+  }
   function offered() {
     try { return typeof root.orosAssistApps === "function" ? root.orosAssistApps() : []; } catch (e) { return []; }
   }
@@ -5357,6 +5372,7 @@
           return o;
         }),
         cards: barCards() ? CARDS_NOTE : undefined,   // CARDS-READ
+        dashboard: dashHost() && ok.length ? DASH_NOTE : undefined,   // DASH-READ
         note: ok.length ? "Find items with search_data or app_summary (each item has a ref), then change them by ref. The owner is notified of each change and can undo it." : "The owner has not allowed any app yet (orOS › Settings › Connected services › orOS Gate)."
       }) });
     }
@@ -5376,7 +5392,7 @@
     var mref = name === "read_item" ? mailRefParse(args.ref) : null;
     if (mref) return mailReadRun(mref, okIds);
     if (name === "mail_attachment") return mailAttRun(args, okIds);   // MAIL-GATE A1
-    var budgetish = name === "app_summary" && (args.app === "budget" || args.app === "stock" || args.app === "kanban" || args.app === "studio" || args.app === "mail" || args.app === "cards");
+    var budgetish = name === "app_summary" && (args.app === "budget" || args.app === "stock" || args.app === "kanban" || args.app === "studio" || args.app === "mail" || args.app === "cards" || args.app === "dashboard");
     if (ACT_TOOLS.indexOf(name) >= 0 && !budgetish) {
       if ((ACT_WRITE.indexOf(name) >= 0 || name === "do_action" || ACT_OPEN.indexOf(name) >= 0) && !ok.some(function (a) { return p.lv[a.id] === "write" && actable(a.id); })) {
         return Promise.resolve({ ok: false, c: "The owner lets Claude change none of these apps (orOS › Settings › Connected services › orOS Gate: «Claude may also change …» per app)." });
@@ -5450,6 +5466,7 @@
       });
     }
     if (name === "app_summary" && args.app === "cards") return Promise.resolve(cardsRun(okIds));   // CARDS-READ
+    if (name === "app_summary" && args.app === "dashboard") return dashRun(okIds);                  // DASH-READ
     if (name === "app_summary") {
       var app = String(args.app || "");
       if (!SUMMARY[app]) return Promise.resolve({ ok: false, c: "app must be budget, stock, kanban, studio or mail." });

@@ -3,6 +3,35 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.53.00
+- **Score check in Studio.** A track's menu and the piano roll's `Score check` list, most serious first, what a player would question in a part: clashing notes, parallel fifths and octaves, notes outside the key or dromos, leaps, ranges, and the chords; each finding takes you to its bar. The Assistant and Claude can run it too, and check the notes they write.
+- **Greek dromoi.** The key can also be a dromos (rast, ousak, hijaz, hijazkiar, sabah, pireotiko, nikriz…), and `Find the dromos` suggests one from the melody, with the note that tells it apart from its neighbour.
+- **Humanize with a feel.** The piano roll's Humanize takes a feel: tight, medium, loose, lo-fi or laïko.
+- **Lyrics on MIDI clips.** `Lyrics…` in the piano roll puts the words on the notes, split into syllables the Greek way (νύ-χτα, μια, καρ-διά), and checks the prosody: a stressed syllable on a weak beat, syllables without a note. Lyrics travel in MIDI files and in Save to REAPER, as REAPER's own lyric events.
+- **Tuning by ear.** The Tune window zooms (`−` `+`, Ctrl + wheel), shows a playhead you can place, and plays a note as soon as you move it. A small script, in the help, does the same in REAPER.
+
+## Version 10.52.00
+- **Sound with AI has left Studio.** Making new parts with ACE-Step through orOS Bridge, and the AI mark that came with it, are gone; orOS Bridge 0.17 no longer installs ACE-Step. The Assistant still helps in Studio as before: writing parts, notes, effects, sends and automation.
+
+## Version 10.51.01
+- **The Downloads page follows new releases sooner.** The versions of orOS Portable and Setup, orOS USB and orOS Drive on the Downloads page are now checked with every orOS update as well, not only a few times a day.
+
+## Version 10.51.00
+- **Dashboard and your sites.** A shop with orOS Connect can send lines for Attention and its own widgets (figures, lists, alerts), which orOS draws itself; add them in Customise under From your sites. Feed files also read feeds from an https address, every 5 to 60 minutes. Opening the Dashboard and Refresh bring a fresh read of the shop.
+- **Ask the Dashboard.** A question about your day, the briefing, a new evening briefing and a weekly review, all through the Assistant with your own AI service; and Read my day aloud with this device's voices.
+- **Plan my day, Next meeting and Note it.** The Assistant puts what you type in the right app, asking first. What has been late for two weeks moves to Forgotten in Attention.
+- **The Dashboard everywhere.** What you hide in Attention follows you to your other devices; the Android widget is now orOS Dashboard with a NOW count; the Dashboard is the first item of the desktop's right-click menu.
+- **Do it from the Dashboard.** Paid, Next column, A day later and Sort right on the lines of Attention; each app asks or offers Undo.
+- **The command bar at the top of the Dashboard.** Search everything, add a task or an event, or run a command.
+- **Your day hour by hour.** A bar of what is booked and free, and tasks dragged or planned into a free stretch become a Calendar event.
+- **Cash for the next 30 days.** Today's balance, where it will be, the lowest day and the next payments, from Budget and Billing.
+- **Morning and evening notices.** The morning notice now names the first three things of Now, and an evening notice about tomorrow can be turned on in the Dashboard's settings.
+- **Claude reads your Dashboard.** Claude through orOS Gate and the Assistant can read your whole Dashboard, only from the apps you allow.
+- **AI use on the Dashboard.** What the Assistant used on your own keys this month, and Claude's requests through orOS Gate today.
+
+## Version 10.50.01
+- **Ten new Studio effects from NULL JSFX 4.3.** Drum Kit, Sample Keys and Master EQ; Assisted De-Esser, Gate, Limiter, Saturation and Width; and Ambi Encoder with Ambi Binaural, to place sound around you and hear it on headphones. The other NULL effects get the fixes of 4.3.
+
 ## Version 10.50.00
 - **Dashboard layouts and modes.** Save screens by name and carry them to another device. Work, Home, Travel and Focus each keep their own screen, change with a tap or on a schedule, and can switch orOS to light or dark. Focus shows only what needs you now.
 - **The Dashboard on its own.** It can be installed as an app of its own, and as an Android app.
@@ -61,10 +90,6 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 
 ## Version 10.40.01
 - **The Author Portal finds more authors.** A Publishing author linked to a CRM partner by name now counts, and a shop you no longer have counts as your first shop. When Claude or the Assistant tries a push, every card that stays out says why (no partner, no name in Revenue Splitter, another shop) and what to check.
-
-## Version 10.40.00
-- **Sound with AI in Studio.** Studio can make new parts for your song with ACE-Step 1.5 on your own computer through orOS Bridge 0.16: pick a range, say what you want, and `Make it now` places the result as a new track, with progress and Stop. Long parts are made in pieces that meet on the bar, `Another version` adds a new take, and Claude or the Assistant can ask for a part through the Gate (one Undo). It is optional: nothing is downloaded until you press `Install ACE-Step` in the dialog, which shows what your computer has, warns on slower machines and never blocks them, and can remove everything again.
-- **Sound made with AI says so inside the file.** Exports, stems, audiobook chapters and podcast episodes that contain a part made with AI carry a mark in the file (WAV, FLAC, Opus and MP3), as the EU AI Act asks. The privacy page explains it.
 
 ## Version 10.39.01
 - **Frozen tracks in Studio stop using the processor.** A frozen track plays its frozen audio, and its effects (and its clips' own effects) no longer keep running unheard in the background, so the performance meter drops when you freeze a heavy track.

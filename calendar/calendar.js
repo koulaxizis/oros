@@ -7592,6 +7592,14 @@ function transientNote(title, body) {
   // Anything else just opens the app.
   window.__orosOpenAt = function (target) {
     if (target && target.openFile) { if (recFile) recFile.openTarget(target.openFile); return; }
+    // Πίνακας W6: { postpone: { ev, date } } → that event's window with
+    // its day one later (a span keeps its length); saved only on Save.
+    var pp = target && typeof target === "object" ? target.postpone : null;
+    if (pp && typeof pp === "object" && typeof pp.ev === "string" && typeof pp.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(pp.date)) {
+      postponeWant = pp.date;
+      __orosCalendarOpen(pp.ev, pp.date);
+      return;
+    }
     var f = target && typeof target === "object" ? target.importIcs : null;
     if (f && typeof f === "object" && typeof f.text === "string") {
       importIcsText(f.text, typeof f.name === "string" ? f.name : "");
@@ -7741,6 +7749,7 @@ function transientNote(title, body) {
   // DL_BRIDGE contract (shell sends __orosOpenCalendar(evId, ymd)).
   // The DL_BRIDGE wraps this as a 2-arg call for backward-compat
   // with the shell's generic routing pattern.
+  var postponeWant = "";
   function __orosCalendarOpen(evId, ymd) {
     // CA2: the shell's live path calls __calDeepLink({ id, date }) —
     // an OBJECT payload — while the staged/boot path calls this with
@@ -7773,9 +7782,18 @@ function transientNote(title, body) {
 
     // Paint settle first (mirrors the checkReminders boot sweep
     // timing — dialogs need the paints finished before showModal).
+    var later = postponeWant === ymd && !validRecur(ev.recur);
+    postponeWant = "";
     setTimeout(function () {
       if (validRecur(ev.recur)) showSerChooser(ev, ymd);
-      else openDlg(ev);
+      else {
+        openDlg(ev);
+        if (later && $("ev-date")) {                 // Πίνακας W6
+          var span = OCC.spanOf(ev);
+          $("ev-date").value = dAdd(ev.date, 1);
+          if ($("ev-date-end")) $("ev-date-end").value = span ? dAdd(ev.date, 1 + span) : "";
+        }
+      }
     }, 60);
   }
   // The shell's live-path contract (verified in shell.js): it calls

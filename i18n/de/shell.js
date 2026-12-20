@@ -939,7 +939,7 @@ orosPack("de", "shell", {
  "scr.back": "{app} ist zurück auf diesem Bildschirm.",
  "sc.desc.quickask": "Den Assistenten in einem kleinen Fenster fragen",
  "sc.desc.timer": "Timer der Zeiterfassung starten / stoppen",
- "sc.desc.today": "Heute öffnen, die Übersicht deines Tages",
+ "sc.desc.today": "Die Übersicht öffnen, dein Tag auf einem Bildschirm",
  "sc.desc.updates": "Nach Updates suchen",
  "sc.desc.usbdisplay": "Bildschirme wechseln: erweitern, duplizieren oder nur einer (orOS USB)",
  "sc.desc.usbreader": "Bildschirmleser an / aus (orOS USB)",
