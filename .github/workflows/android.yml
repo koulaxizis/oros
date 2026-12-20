@@ -258,6 +258,9 @@ jobs:
           if ! gh release view android-apks >/dev/null 2>&1; then
             gh release create android-apks --target "$GITHUB_SHA" --prerelease --latest=false --title "orOS Android apps" --notes "$notes"
           fi
-          gh release upload android-apks "$RUNNER_TEMP"/apks/*.apk --clobber
+          # A .sha256 beside every APK (same as orOS Portable), so a
+          # download can be checked: sha256sum -c oros.apk.sha256
+          (cd "$RUNNER_TEMP/apks" && for a in *.apk; do sha256sum "$a" > "$a.sha256"; done)
+          gh release upload android-apks "$RUNNER_TEMP"/apks/*.apk "$RUNNER_TEMP"/apks/*.apk.sha256 --clobber
           gh release edit android-apks --title "orOS Android apps $ver" --notes "$notes"
           ls -l "$RUNNER_TEMP/apks"

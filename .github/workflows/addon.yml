@@ -72,5 +72,8 @@ jobs:
           if ! gh release view browser-addon >/dev/null 2>&1; then
             gh release create browser-addon --target "$GITHUB_SHA" --prerelease --latest=false --title "orOS browser add-on" --notes "$notes"
           fi
-          gh release upload browser-addon "$RUNNER_TEMP/out/oros-addon.zip" "$RUNNER_TEMP/out/oros-addon-firefox.zip" --clobber
+          # A .sha256 beside each zip: sha256sum -c oros-addon.zip.sha256
+          (cd "$RUNNER_TEMP/out" && for z in oros-addon.zip oros-addon-firefox.zip; do sha256sum "$z" > "$z.sha256"; done)
+          gh release upload browser-addon "$RUNNER_TEMP/out/oros-addon.zip" "$RUNNER_TEMP/out/oros-addon-firefox.zip" \
+            "$RUNNER_TEMP/out/oros-addon.zip.sha256" "$RUNNER_TEMP/out/oros-addon-firefox.zip.sha256" --clobber
           gh release edit browser-addon --title "orOS browser add-on $ADDON_VERSION" --notes "$notes"

@@ -11,6 +11,12 @@
 //     into one. A suggestion only: nothing is moved.
 //   - evening(now, eve) → true from the evening hour (Today settings,
 //     0 = off) to midnight: the summary then shows tomorrow on top.
+//   - Πίνακας W8 (BR-TODAY-29): strip(shape, now) → the day 08:00–22:00
+//     as busy / free parts in percent and where now is; unplaced(groups)
+//     → the late and today's tasks with no time (late first, at most
+//     PLACE_MAX); slot(gap) → { start, end } of an hour (less when the
+//     stretch is shorter) at its start, for a Calendar event the person
+//     saves in Calendar.
 // Exposed as window.OrosTodayDay (module.exports in node).
 // ============================================================
 (function (root) {
@@ -53,12 +59,50 @@
     };
   }
 
+  var PLACE_MAX = 8, SLOT_MIN = 60;
+  function pct(m) { return Math.round((Math.max(DAY_FROM, Math.min(DAY_TO, m)) - DAY_FROM) * 1000 / (DAY_TO - DAY_FROM)) / 10; }
+  function strip(sh, now) {
+    var parts = [];
+    ((sh && sh.items) || []).forEach(function (it) {
+      var a = mins(it.from), b = mins(it.to);
+      if (a === null || b === null || b <= DAY_FROM || a >= DAY_TO) return;
+      parts.push({ k: "busy", left: pct(a), width: Math.max(0.5, pct(b) - pct(a)), from: it.from, to: it.to });
+    });
+    ((sh && sh.gaps) || []).forEach(function (g) {
+      var a = mins(g.from), b = mins(g.to);
+      if (a === null || b === null) return;
+      parts.push({ k: "free", left: pct(a), width: Math.max(0.5, pct(b) - pct(a)), from: g.from, to: g.to });
+    });
+    parts.sort(function (x, y) { return x.left - y.left; });
+    var d = new Date(typeof now === "number" ? now : Date.now()), nm = d.getHours() * 60 + d.getMinutes();
+    return { parts: parts, now: nm >= DAY_FROM && nm <= DAY_TO ? pct(nm) : null,
+             hours: [8, 10, 12, 14, 16, 18, 20, 22].map(function (h) { return { h: pad(h), left: pct(h * 60) }; }) };
+  }
+  function unplaced(groups) {
+    var g = groups && typeof groups === "object" ? groups : {};
+    var out = [], seen = {};
+    (Array.isArray(g.overdue) ? g.overdue : []).concat(Array.isArray(g.today) ? g.today : []).forEach(function (r) {
+      if (!r || r.kind !== "task" || r.time || typeof r.title !== "string" || !r.title.trim()) return;
+      var k = r.app + "|" + r.id;
+      if (seen[k] || out.length >= PLACE_MAX) return;
+      seen[k] = 1;
+      out.push(r);
+    });
+    return out;
+  }
+  function slot(gap) {
+    var a = mins(gap && gap.from), b = mins(gap && gap.to);
+    if (a === null || b === null || b <= a) return null;
+    return { start: hm(a), end: hm(Math.min(b, a + SLOT_MIN)) };
+  }
+
   function evening(now, eve) {
     if (typeof eve !== "number" || !eve) return false;
     return new Date(typeof now === "number" ? now : Date.now()).getHours() >= eve;
   }
 
-  var api = { DAY_FROM: DAY_FROM, DAY_TO: DAY_TO, MIN_GAP: MIN_GAP, shape: shape, evening: evening };
+  var api = { DAY_FROM: DAY_FROM, DAY_TO: DAY_TO, MIN_GAP: MIN_GAP, PLACE_MAX: PLACE_MAX, shape: shape, evening: evening,
+              strip: strip, unplaced: unplaced, slot: slot };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root && root.document) root.OrosTodayDay = api;
 })(typeof window !== "undefined" ? window : globalThis);

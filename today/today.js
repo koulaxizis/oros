@@ -58,7 +58,7 @@
   function loc() { return window.orosI18n ? window.orosI18n.locale(LANG) : (LANG === "el" ? "el-GR" : "en-GB"); }
   var I18N = {
     en: {
-      app: "Today", refresh: "Refresh", settings: "Settings", close: "Close",
+      app: "Dashboard", refresh: "Refresh", settings: "Settings", close: "Close",
       "cont.title": "Continue from your other devices", "cont.go": "Continue", "cont.hide": "Hide",
       "disc.title": "Suggestion of the week", "disc.game": "A game you have not played yet.",
       "disc.app": "An app you have not opened yet.", "disc.open": "Open", "disc.try": "Try it",
@@ -77,9 +77,11 @@
       noShell: "Open Today inside orOS to see your day.",
       ask: "Ask the Assistant about this", done: "Done (opens the app)", asked: "Opened in the Assistant. Nothing is sent until you press Send.",
       brief: "Briefing from the Assistant (sends today's summary to your AI service; you see the Ask first apps before)",
-      "s.title": "Today settings",
+      "s.title": "Dashboard settings",
       "s.on": "Daily summary", "s.onHint": "One notice a day when something is late or due today.",
       "s.hour": "From", "s.hourHint": "The notice comes on the first open of orOS after this time.",
+      "s.names": "Name the first three in the morning notice", "s.namesHint": "The notice says what comes first in Now. Never from a sensitive app, a private area you closed, or during Sensitive work.",
+      "s.night": "Evening notice about tomorrow", "s.nightHint": "At the evening hour below: how many things tomorrow and from what time. Off: nothing in the evening.",
       "s.absorb": "Quiet the morning reminders the summary covers",
       "s.absorbHint": "Plants, chores, pet care, garage, to-dos, quotes, name days, the Minimalism proposal and the weather briefing stay quiet once the summary has come. Reminders at a set time still ring.",
       "s.apps": "Apps in the summary", "s.sens": "sensitive",
@@ -98,10 +100,13 @@
       "d.todos": "To-Do tasks: late, today and the next days",
       "d.together": "Your days together, from Together",
       "e.move": "Drag to move: {w}", "e.up": "Move up: {w}", "e.down": "Move down: {w}",
-      "e.small": "Small", "e.wide": "Wide", "e.size": "Size of {w}: {s}. Change",
+      "e.size": "Size of {w}: {s}. Change",
+      "e.S": "Small", "e.M": "Medium", "e.L": "Large", "e.F": "Full width", "p.title": "Profiles", "p.hint": "Start from a ready screen, then add or remove what you like. Only this device changes.", "p.all": "Everything", "p.freelancer": "Freelancer", "p.shop": "Small e-shop", "p.creator": "Creator / artist", "p.student": "Student", "p.home": "Home / family", "p.set": "Profile {p} set", "p.undo": "Undo",
       "e.remove": "Remove {w}", "e.add": "Add a widget", "e.addOne": "Add {w}",
       "e.reset": "Back to the standard layout", "e.all": "Every widget is on the screen.",
       "e.hint": "Drag a widget by its handle, or use the arrows. The layout is kept on this device only.",
+      "e.rename": "Name of {w}", "e.font": "Text size of {w}: {s}. Change", "e.min": "Minimised", "e.grp": "Group of {w}", "fz.-1": "Smaller", "fz.0": "Normal", "fz.1": "Larger", "fz.2": "Largest", "fz.all": "Text size (all widgets)", "v.show": "Show {w}", "g.none": "No group", "g.new": "New group…", "g.def": "Group {n}", "g.name": "Group name", "g.remove": "Remove the group {g} (its widgets stay)", "g.up": "Move the group {g} up", "g.down": "Move the group {g} down", "g.count": "{n} widgets", "g.count1": "1 widget", "g.hint": "Groups and names are kept on this device only.",
+      "m.work": "Work", "m.home": "Home", "m.travel": "Travel", "m.focus": "Focus", "m.none": "No mode", "m.auto": "By schedule", "m.on": "Mode: {m}", "m.bar": "Modes", "m.focusNote": "Focus: only what needs you now.", "lm.title": "Layouts and modes", "lm.hint": "Saved layouts, modes and the schedule stay on this device; Export carries them to another one.", "lm.saved": "Saved layouts", "lm.none": "No saved layouts yet.", "lm.use": "Use", "lm.useOne": "Use the layout {n}", "lm.used": "Layout {n} in use", "lm.del": "Delete the layout {n}", "lm.saveName": "Name of this screen", "lm.save": "Save this screen", "lm.saved1": "Saved as {n}", "lm.full": "Up to 12 saved layouts: delete one first.", "lm.export": "Export", "lm.import": "Import", "lm.imported": "Imported", "lm.impN": "{n} layouts imported", "lm.impErr": "This is not a Dashboard layouts file.", "lm.modes": "Modes", "lm.chips": "Mode buttons on the Dashboard", "lm.chipsHint": "Work, Home, Travel and Focus each keep their own screen: what you change in one stays in it. Focus shows only what needs you now.", "lm.theme": "orOS theme when {m} starts:", "lm.keep": "Keep as it is", "lm.light": "Light", "lm.dark": "Dark", "lm.sched": "Schedule", "lm.schedNone": "No schedule: modes change only when you tap them.", "lm.mode": "Mode", "lm.days": "Days", "lm.from": "From", "lm.to": "To", "lm.add": "Add", "lm.rule": "{m} · {d} · {f}–{to}", "lm.delRule": "Remove: {r}", "lm.badRule": "Pick at least one day and two different times.", "lm.ruleAdded": "Added: {r}",
       "e.moved": "{w}: place {n} of {m}", "e.removed": "{w} removed", "e.added": "{w} added",
       noWidgets: "No widgets on the screen. Press Customise to add some.",
       "none.habits": "No habits left for today", "none.todos": "No to-dos due in the next days",
@@ -112,20 +117,125 @@
       det: "Details and suggestions", detOf: "Details and suggestions: {t}", tip: "Tip",
       "act.route": "Directions", "act.contact": "Open the card", "act.gift": "Gift idea to To-Do", "act.todo": "Add to To-Do",
       "act.later": "Tomorrow", "act.tick": "Tick it", "act.sip": "+1 glass", "act.open": "Open", "act.renew": "Renew", "act.putoff": "Put off", "act.email": "Email",
+      "act.paid": "Paid", "act.next": "Next column", "act.postpone": "A day later", "act.sort": "Sort",
       "w.tips": "Tips of the day", "d.tips": "Short advice from your apps' rows together: rain and an appointment, heat, late tasks, a busy day",
       "tp.hide": "Not today", "tp.mute": "Don't show this kind", "tp.hidden": "Hidden until tomorrow",
       "tp.muted": "This kind of tip is off. Turn it back on in Settings.",
       "s.tips": "Tips of the day", "s.tipsN": "{n} kinds of tip are off on this device.", "s.tipsN1": "One kind of tip is off on this device.", "s.tipsNone": "Every kind of tip is on.",
       "s.tipsOn": "Show muted tips again", "s.tipsDone": "Every kind of tip is on again.",
       "w.agenda": "Your day", "d.agenda": "Today's times in order, with the free stretches between them",
+      "ag.plan": "Plan here", "ag.planAt": "Plan a task at {f}", "ag.drag": "Drag a task onto a free stretch, or tap Plan here:",
+      "ag.from": "Planned from the Dashboard ({a})",
       "ag.free": "Free {f}–{t} ({d})", "ag.fit": "{n} tasks without a time could go here", "ag.fit1": "a task without a time could go here",
       "ag.none": "Nothing with a time today", "ag.m": "{m} min", "ag.h": "{h} h", "ag.hm": "{h} h {m} min",
       "eve.title": "Tomorrow", "eve.none": "Nothing planned for tomorrow yet.", "eve.first": "Tomorrow starts at {t}.",
       "s.eve": "Tomorrow in the evening", "s.eveHint": "From this hour Today shows tomorrow on top, so you can get ready tonight.",
-      "s.eveOff": "Off", "wk.line": "Next 7 days: {l}"
+      "s.eveOff": "Off", "wk.line": "Next 7 days: {l}",
+      // Πίνακας W1a: «Προσοχή» + feed files (today/attn.js)
+      "w.attn": "Attention",
+      "d.attn": "What needs you, from every app and feed: now, soon, deadlines, good to know",
+      "w.feeds": "Feed files",
+      "d.feeds": "A folder of feed files that routines, sites or other apps write",
+      "a.now": "Now",
+      "a.soon": "Soon",
+      "a.deadline": "Deadline",
+      "a.fyi": "Good to know",
+      "a.menu": "More",
+      "a.menuOf": "More: {t}",
+      "a.why": "Why do I see this?",
+      "a.tomorrow": "Hide until tomorrow",
+      "a.monday": "Until Monday",
+      "a.known": "I know",
+      "a.notMe": "Not interested: {s}",
+      "a.hidTomorrow": "Hidden until tomorrow",
+      "a.hidMonday": "Hidden until Monday",
+      "a.hidKnown": "Hidden until it changes",
+      "a.muted": "{s} will not show here. Settings brings it back.",
+      "a.dueToday": "Due today",
+      "a.dueSoon": "In the next days",
+      "a.hideAmounts": "Hide amounts",
+      "a.showAmounts": "Show amounts",
+      "a.none": "Nothing needs you now.",
+      "a.foldShow": "{n} more for now",
+      "a.foldHide": "Fewer",
+      "a.hidden": "{n} hidden",
+      "a.off": "{n} in areas you turned off",
+      "a.showAll": "Show them again",
+      "f.folder": "Folder in Files",
+      "f.save": "Save",
+      "f.hint": "One JSON file per producer (orOS feed, version 1). Empty = no folder. Set once, it is used on all your devices.",
+      "f.bad": "That folder path is not valid.",
+      "f.none": "Choose a folder of feed files, for example the one your routines write to.",
+      "f.reads": "Reads {p}",
+      "f.noDisk": "The orOS disk is not reachable on this device.",
+      "f.missing": "That folder is not on this device yet.",
+      "f.empty": "No feed files in that folder yet.",
+      "f.stale": "Not updated since {w}",
+      "f.fresh": "Updated {w}",
+      "f.items": "{n} items",
+      "f.unread": "Not read",
+      "f.eSize": "over 512 KB",
+      "f.eJson": "not valid JSON",
+      "f.eShape": "not a feed (version, producer, updated, items)",
+      "f.eVersion": "needs a newer orOS",
+      "f.eProducer": "the producer name is not valid",
+      "f.eUpdated": "the update time is missing or has no time zone",
+      "f.eRead": "could not be read",
+      "f.change": "Change folder",
+      // Πίνακας W7: the command bar
+      "w.cmd": "Command or search", "d.cmd": "Search all your apps, add a task or an event, or run a command, without AI",
+      "c.ph": "Search, add or run… e.g. dentist tomorrow 10", "c.hint": "Also from anywhere: Ctrl+Alt+Shift+K",
+      // Πίνακας W9: the cash of the next 30 days
+      "w.cash": "Cash · next 30 days", "d.cash": "Your balance today and in 30 days, from Budget's recurring entries and loans and Billing's invoices",
+      "cs.now": "Now {a}", "cs.end": "In {n} days {a}", "cs.low": "Lowest {a} on {d}", "cs.neg": "Below zero from {d}, lowest {a}",
+      "cs.in": "In {a}", "cs.out": "Out {a}", "cs.late": "Late, not counted: owed to you {i}, to pay {o}",
+      "cs.other": "{n} accounts in another currency are left out", "cs.noAcc": "No account in Budget: only what comes and goes",
+      "cs.none": "Nothing comes or goes in the next {n} days", "cs.strict": "Hidden during Sensitive work",
+      "cs.wait": "Working out…", "cs.hint": "A forecast only: nothing is booked. Tap to open Budget.", "cs.chart": "Balance day by day", "cs.open": "Open",
+      // Πίνακας W12: AI use
+      "w.ai": "AI use · this month", "d.ai": "What the Assistant used on your own AI keys this month, and Claude's requests through orOS Gate today",
+      "ai.open": "Open", "ai.est": "estimate from list prices", "ai.tok": "{n} tokens", "ai.near": "80% of your limit used", "ai.over": "Your limit is used up",
+      "ai.web": "{n} web searches by the service", "ai.tav": "Tavily searches {n} of {max} free", "ai.none": "The Assistant has used no AI service this month",
+      "ai.gate": "Claude today: {n} requests, {c} changes", "ai.wait": "Claude waits for your yes: {n}", "ai.see": "See", "ai.limits": "Claude plan limits (claude.ai)",
+      // Πίνακας W4a: «Ρώτα τον Πίνακα»
+      "w.ask": "Ask the Dashboard", "d.ask": "A question about your day, briefings and your day read aloud, through the Assistant",
+      "k.label": "Your question", "k.ph": "What should I do first today?", "k.go": "Ask",
+      "k.day": "Briefing", "k.eve": "Evening briefing", "k.week": "Weekly review", "k.read": "Read my day aloud",
+      "k.hint": "Questions and briefings go through the Assistant with your own AI service; you see the Ask first apps before anything is sent. Reading aloud stays on this device.",
+      "k.readOff": "Turn on Read aloud in Settings › Accessibility to hear your day.",
+      "k.l1": "Today is {d}.", "k.late0": "Nothing is late.", "k.late1": "One thing is late.", "k.lateN": "{n} things are late.",
+      "k.today0": "Nothing else is due today.", "k.today1": "One thing for today.", "k.todayN": "{n} things for today.", "k.first": "First: {t} at {h}.",
+      "k.soon": "{n} more in the next days.",
+      "k.cap": "Note it", "k.capHint": "The Assistant puts it in the right app (a task, an event, a note, an expense); it asks before adding.", "k.capPre": "Add this to the right orOS app: ",
+      "k.plan": "Plan my day", "k.meet": "Next meeting",
+      "a.forgot": "Forgotten", "a.forgotN": "{n} late for two weeks or more",
+      // Πίνακας W3: sites' widgets (today/ext.js), feeds from a web address (today/attn.js)
+      "x.sites": "From your sites", "x.sitesHint": "Widgets your shops and sites offer through orOS Connect. They send data only: orOS draws them itself.",
+      "x.fromSite": "From {s}", "x.d": "A widget from {s}, drawn by orOS from its data", "x.newer": "Needs a newer orOS",
+      "x.gone": "{s} no longer offers this widget. You can remove it in Customise.", "x.waiting": "Nothing from {s} yet: it comes with the shop's next read.",
+      "x.missing": "The plugin behind this widget is not on {s} yet.", "x.openShop": "Open Shop", "x.open": "Open",
+      "x.more": "{n} more on the site", "x.empty": "Nothing here right now.", "x.old": "Last update {w}",
+      "u.title": "From a web address", "u.none": "No web addresses yet.", "u.addr": "Web address", "u.every": "Read every", "u.min": "every {n} min",
+      "u.add": "Add", "u.hint": "An https address that answers with an orOS feed (version 1). The site must allow orOS to read it (CORS); no cookies are sent.",
+      "u.bad": "Only https addresses.", "u.full": "Up to 10 web addresses: remove one first.", "u.added": "Added: {u}", "u.del": "Remove {u}",
+      "u.wait": "Not read yet", "u.eNet": "could not be reached (offline, or the site does not let orOS read it)", "u.eHttp": "the site answered {c}",
+      "s.attn": "Attention",
+      "s.hideHint": "Amounts show as ••• (for screens others can see).",
+      "s.areasHint": "Areas shown in Attention. Health, family and personal start off.",
+      "s.mutedN": "Not shown: {l}",
+      "ar.work": "Work",
+      "ar.money": "Money",
+      "ar.shop": "Shop",
+      "ar.home": "Home",
+      "ar.health": "Health",
+      "ar.family": "Family",
+      "ar.travel": "Travel",
+      "ar.learning": "Learning",
+      "ar.system": "System",
+      "ar.personal": "Personal"
     },
     el: {
-      app: "Σήμερα", refresh: "Ανανέωση", settings: "Ρυθμίσεις", close: "Κλείσιμο",
+      app: "Πίνακας", refresh: "Ανανέωση", settings: "Ρυθμίσεις", close: "Κλείσιμο",
       "cont.title": "Συνέχισε από τις άλλες συσκευές σου", "cont.go": "Συνέχισε", "cont.hide": "Απόκρυψη",
       "disc.title": "Πρόταση της εβδομάδας", "disc.game": "Ένα παιχνίδι που δεν έχεις παίξει ακόμα.",
       "disc.app": "Μια εφαρμογή που δεν έχεις ανοίξει ακόμα.", "disc.open": "Άνοιγμα", "disc.try": "Δοκίμασέ το",
@@ -144,9 +254,11 @@
       noShell: "Άνοιξε το «Σήμερα» μέσα από το orOS για να δεις τη μέρα σου.",
       ask: "Ρώτα τον Βοηθό γι' αυτό", done: "Έγινε (ανοίγει την εφαρμογή)", asked: "Άνοιξε στον Βοηθό. Τίποτα δεν στέλνεται πριν πατήσεις Αποστολή.",
       brief: "Ενημέρωση ημέρας από τον Βοηθό (στέλνει τη σύνοψη της ημέρας στην υπηρεσία AI σου· τις εφαρμογές «Ρώτα πρώτα» τις βλέπεις πριν)",
-      "s.title": "Ρυθμίσεις «Σήμερα»",
+      "s.title": "Ρυθμίσεις Πίνακα",
       "s.on": "Ημερήσια σύνοψη", "s.onHint": "Μία ειδοποίηση τη μέρα, όταν κάτι έχει καθυστερήσει ή λήγει σήμερα.",
       "s.hour": "Από", "s.hourHint": "Η ειδοποίηση έρχεται στο πρώτο άνοιγμα του orOS μετά από αυτή την ώρα.",
+      "s.names": "Τα τρία πρώτα στην πρωινή ειδοποίηση", "s.namesHint": "Η ειδοποίηση λέει τι έρχεται πρώτο στο Τώρα. Ποτέ από ευαίσθητη εφαρμογή, από ιδιωτική περιοχή που έκλεισες ή όσο είναι ενεργή η Ευαίσθητη δουλειά.",
+      "s.night": "Βραδινή ειδοποίηση για το αύριο", "s.nightHint": "Την ώρα του βραδιού παρακάτω: πόσα έχεις αύριο και από τι ώρα. Κλειστό: τίποτα το βράδυ.",
       "s.absorb": "Σίγαση των πρωινών υπενθυμίσεων που καλύπτει η σύνοψη",
       "s.absorbHint": "Φυτά, δουλειές, κατοικίδια, γκαράζ, εργασίες, προσφορές, γιορτές, η πρόταση του Μινιμαλισμού και ο πρωινός καιρός σωπαίνουν όταν έχει έρθει η σύνοψη. Οι υπενθυμίσεις με συγκεκριμένη ώρα χτυπούν κανονικά.",
       "s.apps": "Εφαρμογές στη σύνοψη", "s.sens": "ευαίσθητη",
@@ -165,10 +277,13 @@
       "d.todos": "Εργασίες: εκπρόθεσμες, σήμερα και τις επόμενες μέρες",
       "d.together": "Οι μέρες σας μαζί, από το Μαζί",
       "e.move": "Σύρε για μετακίνηση: {w}", "e.up": "Πάνω: {w}", "e.down": "Κάτω: {w}",
-      "e.small": "Μικρό", "e.wide": "Φαρδύ", "e.size": "Μέγεθος ({w}): {s}. Αλλαγή",
+      "e.size": "Μέγεθος ({w}): {s}. Αλλαγή",
+      "e.S": "Μικρό", "e.M": "Μεσαίο", "e.L": "Μεγάλο", "e.F": "Όλο το πλάτος", "p.title": "Προφίλ", "p.hint": "Ξεκίνα από μια έτοιμη οθόνη και πρόσθεσε ή βγάλε ό,τι θέλεις. Αλλάζει μόνο αυτή η συσκευή.", "p.all": "Όλα", "p.freelancer": "Ελεύθερος επαγγελματίας", "p.shop": "Μικρό e-shop", "p.creator": "Δημιουργός / καλλιτέχνης", "p.student": "Φοιτητής", "p.home": "Σπίτι / οικογένεια", "p.set": "Ορίστηκε το προφίλ «{p}»", "p.undo": "Αναίρεση",
       "e.remove": "Αφαίρεση: {w}", "e.add": "Προσθήκη γραφικού στοιχείου", "e.addOne": "Προσθήκη: {w}",
       "e.reset": "Επαναφορά της αρχικής διάταξης", "e.all": "Όλα τα γραφικά στοιχεία είναι ήδη στην οθόνη.",
       "e.hint": "Σύρε ένα στοιχείο από τη λαβή του ή χρησιμοποίησε τα βέλη. Η διάταξη μένει μόνο σε αυτή τη συσκευή.",
+      "e.rename": "Όνομα: {w}", "e.font": "Μέγεθος γραμμάτων ({w}): {s}. Αλλαγή", "e.min": "Ελαχιστοποιημένο", "e.grp": "Ομάδα: {w}", "fz.-1": "Μικρότερα", "fz.0": "Κανονικά", "fz.1": "Μεγαλύτερα", "fz.2": "Πολύ μεγάλα", "fz.all": "Μέγεθος γραμμάτων (όλα τα στοιχεία)", "v.show": "Εμφάνιση: {w}", "g.none": "Χωρίς ομάδα", "g.new": "Νέα ομάδα…", "g.def": "Ομάδα {n}", "g.name": "Όνομα ομάδας", "g.remove": "Αφαίρεση της ομάδας «{g}» (τα στοιχεία της μένουν)", "g.up": "Η ομάδα «{g}» πάνω", "g.down": "Η ομάδα «{g}» κάτω", "g.count": "{n} στοιχεία", "g.count1": "1 στοιχείο", "g.hint": "Οι ομάδες και τα ονόματα μένουν μόνο σε αυτή τη συσκευή.",
+      "m.work": "Δουλειά", "m.home": "Σπίτι", "m.travel": "Ταξίδι", "m.focus": "Συγκέντρωση", "m.none": "Χωρίς λειτουργία", "m.auto": "Με πρόγραμμα", "m.on": "Λειτουργία: {m}", "m.bar": "Λειτουργίες", "m.focusNote": "Συγκέντρωση: μόνο ό,τι σε χρειάζεται τώρα.", "lm.title": "Διατάξεις και λειτουργίες", "lm.hint": "Οι αποθηκευμένες διατάξεις, οι λειτουργίες και το πρόγραμμα μένουν σε αυτή τη συσκευή· η Εξαγωγή τα πηγαίνει σε άλλη.", "lm.saved": "Αποθηκευμένες διατάξεις", "lm.none": "Καμία αποθηκευμένη διάταξη ακόμη.", "lm.use": "Χρήση", "lm.useOne": "Χρήση της διάταξης «{n}»", "lm.used": "Σε χρήση η διάταξη «{n}»", "lm.del": "Διαγραφή της διάταξης «{n}»", "lm.saveName": "Όνομα αυτής της οθόνης", "lm.save": "Αποθήκευση αυτής της οθόνης", "lm.saved1": "Αποθηκεύτηκε ως «{n}»", "lm.full": "Έως 12 αποθηκευμένες διατάξεις: διάγραψε πρώτα μία.", "lm.export": "Εξαγωγή", "lm.import": "Εισαγωγή", "lm.imported": "Εισαγωγή", "lm.impN": "Εισήχθησαν {n} διατάξεις", "lm.impErr": "Αυτό δεν είναι αρχείο διατάξεων του Πίνακα.", "lm.modes": "Λειτουργίες", "lm.chips": "Κουμπιά λειτουργιών στον Πίνακα", "lm.chipsHint": "Η Δουλειά, το Σπίτι, το Ταξίδι και η Συγκέντρωση κρατούν η καθεμιά τη δική της οθόνη: ό,τι αλλάζεις σε μία μένει σε αυτήν. Η Συγκέντρωση δείχνει μόνο ό,τι σε χρειάζεται τώρα.", "lm.theme": "Θέμα του orOS όταν ξεκινά η λειτουργία «{m}»:", "lm.keep": "Όπως είναι", "lm.light": "Ανοιχτό", "lm.dark": "Σκούρο", "lm.sched": "Πρόγραμμα", "lm.schedNone": "Χωρίς πρόγραμμα: οι λειτουργίες αλλάζουν μόνο όταν τις πατάς.", "lm.mode": "Λειτουργία", "lm.days": "Μέρες", "lm.from": "Από", "lm.to": "Έως", "lm.add": "Προσθήκη", "lm.rule": "{m} · {d} · {f}–{to}", "lm.delRule": "Αφαίρεση: {r}", "lm.badRule": "Διάλεξε τουλάχιστον μία μέρα και δύο διαφορετικές ώρες.", "lm.ruleAdded": "Προστέθηκε: {r}",
       "e.moved": "{w}: θέση {n} από {m}", "e.removed": "Αφαιρέθηκε: {w}", "e.added": "Προστέθηκε: {w}",
       noWidgets: "Δεν υπάρχουν γραφικά στοιχεία στην οθόνη. Πάτησε Προσαρμογή για να προσθέσεις.",
       "none.habits": "Δεν μένουν συνήθειες για σήμερα", "none.todos": "Καμία εργασία τις επόμενες μέρες",
@@ -179,17 +294,116 @@
       det: "Λεπτομέρειες και προτάσεις", detOf: "Λεπτομέρειες και προτάσεις: {t}", tip: "Συμβουλή",
       "act.route": "Οδηγίες", "act.contact": "Άνοιγμα καρτέλας", "act.gift": "Ιδέα για δώρο στο To-Do", "act.todo": "Στο To-Do",
       "act.later": "Αύριο", "act.tick": "Τικ", "act.sip": "+1 ποτήρι", "act.open": "Άνοιγμα", "act.renew": "Ανανέωση", "act.putoff": "Αναβολή", "act.email": "Email",
+      "act.paid": "Πληρώθηκε", "act.next": "Επόμενη στήλη", "act.postpone": "Μια μέρα μετά", "act.sort": "Ταξινόμηση",
       "w.tips": "Συμβουλές της ημέρας", "d.tips": "Σύντομες συμβουλές από τις γραμμές των εφαρμογών σου μαζί: βροχή και ραντεβού, ζέστη, καθυστερήσεις, γεμάτη μέρα",
       "tp.hide": "Όχι σήμερα", "tp.mute": "Να μη φαίνεται αυτό το είδος", "tp.hidden": "Κρύφτηκε ως αύριο",
       "tp.muted": "Αυτό το είδος συμβουλής είναι κλειστό. Το ξανανοίγεις από τις Ρυθμίσεις.",
       "s.tips": "Συμβουλές της ημέρας", "s.tipsN": "{n} είδη συμβουλών είναι κλειστά σε αυτή τη συσκευή.", "s.tipsN1": "Ένα είδος συμβουλής είναι κλειστό σε αυτή τη συσκευή.", "s.tipsNone": "Όλα τα είδη συμβουλών είναι ανοιχτά.",
       "s.tipsOn": "Εμφάνιση ξανά των κλειστών συμβουλών", "s.tipsDone": "Όλα τα είδη συμβουλών άνοιξαν ξανά.",
       "w.agenda": "Η μέρα σου", "d.agenda": "Οι σημερινές ώρες με τη σειρά, με τα ελεύθερα διαστήματα ανάμεσα",
+      "ag.plan": "Βάλ' το εδώ", "ag.planAt": "Βάλε μια εργασία στις {f}", "ag.drag": "Σύρε μια εργασία σε ένα κενό ή πάτα «Βάλ' το εδώ»:",
+      "ag.from": "Από τον Πίνακα ({a})",
       "ag.free": "Ελεύθερα {f}–{t} ({d})", "ag.fit": "{n} εργασίες χωρίς ώρα χωράνε εδώ", "ag.fit1": "μια εργασία χωρίς ώρα χωράει εδώ",
       "ag.none": "Τίποτα με ώρα σήμερα", "ag.m": "{m} λεπ.", "ag.h": "{h} ώρ.", "ag.hm": "{h} ώρ. {m} λεπ.",
       "eve.title": "Αύριο", "eve.none": "Τίποτα προγραμματισμένο για αύριο ακόμα.", "eve.first": "Αύριο ξεκινάς στις {t}.",
       "s.eve": "Το αύριο από το βράδυ", "s.eveHint": "Από αυτή την ώρα το Σήμερα δείχνει πρώτα το αύριο, για να ετοιμαστείς από απόψε.",
-      "s.eveOff": "Κλειστό", "wk.line": "Επόμενες 7 μέρες: {l}"
+      "s.eveOff": "Κλειστό", "wk.line": "Επόμενες 7 μέρες: {l}",
+      "w.attn": "Προσοχή",
+      "d.attn": "Ό,τι σε χρειάζεται, από κάθε εφαρμογή και ροή: τώρα, σύντομα, προθεσμίες, για να ξέρεις",
+      "w.feeds": "Αρχεία ροής",
+      "d.feeds": "Ένας φάκελος με αρχεία ροής που γράφουν ρουτίνες, sites ή άλλες εφαρμογές",
+      "a.now": "Τώρα",
+      "a.soon": "Σύντομα",
+      "a.deadline": "Προθεσμία",
+      "a.fyi": "Για να ξέρεις",
+      "a.menu": "Περισσότερα",
+      "a.menuOf": "Περισσότερα: {t}",
+      "a.why": "Γιατί το βλέπω;",
+      "a.tomorrow": "Κρύψε ως αύριο",
+      "a.monday": "Ως τη Δευτέρα",
+      "a.known": "Το ξέρω",
+      "a.notMe": "Δεν με ενδιαφέρει: {s}",
+      "a.hidTomorrow": "Κρύφτηκε ως αύριο",
+      "a.hidMonday": "Κρύφτηκε ως τη Δευτέρα",
+      "a.hidKnown": "Κρύφτηκε μέχρι να αλλάξει",
+      "a.muted": "Το «{s}» δεν θα φαίνεται εδώ. Το επαναφέρεις από τις Ρυθμίσεις.",
+      "a.dueToday": "Λήγει σήμερα",
+      "a.dueSoon": "Τις επόμενες μέρες",
+      "a.hideAmounts": "Κρύψε τα ποσά",
+      "a.showAmounts": "Δείξε τα ποσά",
+      "a.none": "Τίποτα δεν σε χρειάζεται τώρα.",
+      "a.foldShow": "Άλλα {n} για τώρα",
+      "a.foldHide": "Λιγότερα",
+      "a.hidden": "{n} κρυμμένα",
+      "a.off": "{n} σε περιοχές που έκλεισες",
+      "a.showAll": "Εμφάνιση ξανά",
+      "f.folder": "Φάκελος στα Αρχεία",
+      "f.save": "Αποθήκευση",
+      "f.hint": "Ένα αρχείο JSON ανά παραγωγό (ροή orOS, έκδοση 1). Κενό = χωρίς φάκελο. Ορίζεται μία φορά για όλες τις συσκευές σου.",
+      "f.bad": "Η διαδρομή του φακέλου δεν είναι έγκυρη.",
+      "f.none": "Διάλεξε έναν φάκελο με αρχεία ροής, για παράδειγμα εκεί που γράφουν οι ρουτίνες σου.",
+      "f.reads": "Διαβάζει: {p}",
+      "f.noDisk": "Ο δίσκος του orOS δεν είναι διαθέσιμος σε αυτή τη συσκευή.",
+      "f.missing": "Ο φάκελος δεν υπάρχει ακόμα σε αυτή τη συσκευή.",
+      "f.empty": "Δεν υπάρχουν ακόμα αρχεία ροής στον φάκελο.",
+      "f.stale": "Χωρίς ενημέρωση από {w}",
+      "f.fresh": "Ενημερώθηκε {w}",
+      "f.items": "{n} στοιχεία",
+      "f.unread": "Δεν διαβάστηκε",
+      "f.eSize": "πάνω από 512 KB",
+      "f.eJson": "μη έγκυρο JSON",
+      "f.eShape": "δεν είναι ροή (version, producer, updated, items)",
+      "f.eVersion": "θέλει νεότερο orOS",
+      "f.eProducer": "το όνομα του παραγωγού δεν είναι έγκυρο",
+      "f.eUpdated": "λείπει η ώρα ενημέρωσης ή δεν έχει ζώνη ώρας",
+      "f.eRead": "δεν μπόρεσε να διαβαστεί",
+      "f.change": "Αλλαγή φακέλου",
+      "w.cmd": "Εντολή ή αναζήτηση", "d.cmd": "Αναζήτηση σε όλες τις εφαρμογές σου, προσθήκη εργασίας ή γεγονότος, ή μια εντολή, χωρίς AI",
+      "c.ph": "Ψάξε, πρόσθεσε ή τρέξε… π.χ. οδοντίατρος αύριο 10", "c.hint": "Και από οπουδήποτε: Ctrl+Alt+Shift+K",
+      "w.cash": "Ταμείο · επόμενες 30 μέρες", "d.cash": "Το υπόλοιπό σου σήμερα και σε 30 μέρες, από τις επαναλαμβανόμενες κινήσεις και τα δάνεια στα Έσοδα & Έξοδα και τα τιμολόγια",
+      "cs.now": "Τώρα {a}", "cs.end": "Σε {n} μέρες {a}", "cs.low": "Χαμηλότερο {a} στις {d}", "cs.neg": "Κάτω από το μηδέν από {d}, χαμηλότερο {a}",
+      "cs.in": "Έσοδα {a}", "cs.out": "Έξοδα {a}", "cs.late": "Καθυστερημένα, δεν μετρούν: σου χρωστούν {i}, να πληρώσεις {o}",
+      "cs.other": "{n} λογαριασμοί σε άλλο νόμισμα μένουν έξω", "cs.noAcc": "Κανένας λογαριασμός στα Έσοδα & Έξοδα: μόνο τι μπαίνει και τι βγαίνει",
+      "cs.none": "Τίποτα δεν μπαίνει ούτε βγαίνει τις επόμενες {n} μέρες", "cs.strict": "Κρυμμένο όσο είναι ενεργή η Ευαίσθητη δουλειά",
+      "cs.wait": "Υπολογίζεται…", "cs.hint": "Μόνο πρόβλεψη: τίποτα δεν καταχωρείται. Πάτα για τα Έσοδα & Έξοδα.", "cs.chart": "Υπόλοιπο μέρα με τη μέρα", "cs.open": "Άνοιγμα",
+      "w.ai": "Χρήση AI · αυτόν τον μήνα", "d.ai": "Τι χρησιμοποίησε ο Βοηθός με τα δικά σου κλειδιά AI αυτόν τον μήνα, και τα αιτήματα του Claude μέσω του orOS Gate σήμερα",
+      "ai.open": "Άνοιγμα", "ai.est": "εκτίμηση από τις τιμές καταλόγου", "ai.tok": "{n} tokens", "ai.near": "Χρησιμοποιήθηκε το 80% του ορίου σου", "ai.over": "Το όριό σου εξαντλήθηκε",
+      "ai.web": "{n} αναζητήσεις στο διαδίκτυο από την υπηρεσία", "ai.tav": "Αναζητήσεις Tavily {n} από {max} δωρεάν", "ai.none": "Ο Βοηθός δεν χρησιμοποίησε υπηρεσία AI αυτόν τον μήνα",
+      "ai.gate": "Claude σήμερα: {n} αιτήματα, {c} αλλαγές", "ai.wait": "Το Claude περιμένει το ναι σου: {n}", "ai.see": "Δες", "ai.limits": "Όρια του πλάνου Claude (claude.ai)",
+      "w.ask": "Ρώτα τον Πίνακα", "d.ask": "Μια ερώτηση για τη μέρα σου, ενημερώσεις και η μέρα σου φωναχτά, μέσω του Βοηθού",
+      "k.label": "Η ερώτησή σου", "k.ph": "Τι να κάνω πρώτα σήμερα;", "k.go": "Ρώτα",
+      "k.day": "Ενημέρωση ημέρας", "k.eve": "Βραδινή ενημέρωση", "k.week": "Εβδομαδιαία ανασκόπηση", "k.read": "Διάβασέ μου τη μέρα",
+      "k.hint": "Οι ερωτήσεις και οι ενημερώσεις περνούν από τον Βοηθό με τη δική σου υπηρεσία AI· βλέπεις τις εφαρμογές «Ρώτα πρώτα» πριν σταλεί οτιδήποτε. Η ανάγνωση μένει σε αυτή τη συσκευή.",
+      "k.readOff": "Άνοιξε την Ανάγνωση φωναχτά στις Ρυθμίσεις › Προσβασιμότητα για να ακούσεις τη μέρα σου.",
+      "k.l1": "Σήμερα είναι {d}.", "k.late0": "Τίποτα δεν είναι εκπρόθεσμο.", "k.late1": "Ένα πράγμα είναι εκπρόθεσμο.", "k.lateN": "{n} πράγματα είναι εκπρόθεσμα.",
+      "k.today0": "Τίποτε άλλο για σήμερα.", "k.today1": "Ένα πράγμα για σήμερα.", "k.todayN": "{n} πράγματα για σήμερα.", "k.first": "Πρώτο: {t} στις {h}.",
+      "k.soon": "{n} ακόμη τις επόμενες μέρες.",
+      "k.cap": "Σημείωσέ το", "k.capHint": "Ο Βοηθός το βάζει στη σωστή εφαρμογή (εργασία, γεγονός, σημείωση, έξοδο)· ρωτά πριν το προσθέσει.", "k.capPre": "Πρόσθεσε αυτό στη σωστή εφαρμογή του orOS: ",
+      "k.plan": "Πλάνο ημέρας", "k.meet": "Επόμενη συνάντηση",
+      "a.forgot": "Ξεχασμένα", "a.forgotN": "{n} εκπρόθεσμα δύο εβδομάδες ή περισσότερο",
+      "x.sites": "Από τα sites σου", "x.sitesHint": "Γραφικά στοιχεία που προσφέρουν τα καταστήματα και τα sites σου μέσω του orOS Connect. Στέλνουν μόνο δεδομένα: το orOS τα σχεδιάζει μόνο του.",
+      "x.fromSite": "Από το {s}", "x.d": "Γραφικό στοιχείο από το {s}, που το σχεδιάζει το orOS από τα δεδομένα του", "x.newer": "Θέλει νεότερο orOS",
+      "x.gone": "Το {s} δεν προσφέρει πια αυτό το γραφικό στοιχείο. Μπορείς να το αφαιρέσεις στην Προσαρμογή.", "x.waiting": "Τίποτα ακόμη από το {s}: έρχεται με την επόμενη ανάγνωση του καταστήματος.",
+      "x.missing": "Το πρόσθετο πίσω από αυτό το γραφικό στοιχείο δεν υπάρχει ακόμη στο {s}.", "x.openShop": "Άνοιγμα Καταστήματος", "x.open": "Άνοιγμα",
+      "x.more": "{n} ακόμη στο site", "x.empty": "Τίποτα εδώ αυτή τη στιγμή.", "x.old": "Τελευταία ενημέρωση {w}",
+      "u.title": "Από διεύθυνση στο διαδίκτυο", "u.none": "Καμία διεύθυνση ακόμη.", "u.addr": "Διεύθυνση", "u.every": "Ανάγνωση κάθε", "u.min": "κάθε {n} λεπτά",
+      "u.add": "Προσθήκη", "u.hint": "Μια διεύθυνση https που απαντά με ροή orOS (έκδοση 1). Το site πρέπει να επιτρέπει στο orOS να τη διαβάσει (CORS)· δεν στέλνονται cookies.",
+      "u.bad": "Μόνο διευθύνσεις https.", "u.full": "Έως 10 διευθύνσεις: αφαίρεσε πρώτα μία.", "u.added": "Προστέθηκε: {u}", "u.del": "Αφαίρεση {u}",
+      "u.wait": "Δεν διαβάστηκε ακόμη", "u.eNet": "δεν ήταν προσβάσιμη (χωρίς σύνδεση, ή το site δεν αφήνει το orOS να τη διαβάσει)", "u.eHttp": "το site απάντησε {c}",
+      "s.attn": "Προσοχή",
+      "s.hideHint": "Τα ποσά φαίνονται ως ••• (για οθόνες που βλέπουν κι άλλοι).",
+      "s.areasHint": "Περιοχές που φαίνονται στην Προσοχή. Υγεία, οικογένεια και προσωπικά ξεκινούν κλειστά.",
+      "s.mutedN": "Δεν φαίνονται: {l}",
+      "ar.work": "Δουλειά",
+      "ar.money": "Οικονομικά",
+      "ar.shop": "Κατάστημα",
+      "ar.home": "Σπίτι",
+      "ar.health": "Υγεία",
+      "ar.family": "Οικογένεια",
+      "ar.travel": "Ταξίδια",
+      "ar.learning": "Μάθηση",
+      "ar.system": "Σύστημα",
+      "ar.personal": "Προσωπικά"
     }
   };
   if (window.orosI18n) window.orosI18n.table(I18N, "today", LANG);
@@ -231,7 +445,7 @@
     mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
     go: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>'
   };
-  var ACT_ICON = { route: "route", contact: "contact", gift: "gift", todo: "plus", later: "later", tick: "check", sip: "sip", renew: "renew", putoff: "later", email: "mail", open: "go" };
+  var ACT_ICON = { route: "route", contact: "contact", gift: "gift", todo: "plus", later: "later", tick: "check", sip: "sip", renew: "renew", putoff: "later", email: "mail", paid: "check", next: "go", postpone: "later", sort: "check", open: "go" };
 
   function host() { var p = parentWin(); try { return p && p.orosToday ? p.orosToday : null; } catch (e) { return null; } }
   // Weekly app suggestion (CH-2, discover/host.js in the shell).
@@ -357,6 +571,55 @@
   }
   var editing = false;
 
+  // Saved layouts and modes (Πίνακας W2b): this device only.
+  var SETS_KEY = "oros-today-sets";
+  var sets = (function () {
+    try { var raw = localStorage.getItem(SETS_KEY); return L.normSets(raw ? JSON.parse(raw) : null); }
+    catch (e) { return L.normSets(null); }
+  })();
+  function saveSets(next) {
+    sets = L.normSets(next);
+    try { localStorage.setItem(SETS_KEY, JSON.stringify(sets)); return true; } catch (e) { return false; }
+  }
+  function modeName(m) { return m ? t("m." + m) : t("m.none"); }
+  // The mode the schedule or today's tap asks for comes on: the screen
+  // now stays with the old mode, the new mode's screen comes back,
+  // and orOS takes the theme set for it.
+  function checkMode(quiet) {
+    if (editing) return false;
+    var want = L.modeAt(sets, new Date());
+    if (want === sets.mode) return false;
+    var r = L.switchMode(sets, layout, want);
+    saveSets(r.sets);
+    setLayout(r.layout);
+    var th = want && sets.theme[want];
+    if (th) {
+      try { var p = parentWin(); if (p && p.orosSettings) p.orosSettings.set("theme", th); } catch (e) {}
+    }
+    if (!quiet) toast(t("m.on", { m: modeName(want) }));
+    return true;
+  }
+  function modeBar() {
+    if (editing || !(sets.chips || sets.auto.length)) return null;
+    var bar = el("div", "modes det-acts");
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", t("m.bar"));
+    var tapped = sets.tap && sets.tap.day === L.normSets(L.tap({}, "", new Date())).tap.day;
+    function chip(label, pressed, fn) {
+      var b = el("button", "det-act mode-chip", label);
+      b.type = "button";
+      b.setAttribute("aria-pressed", pressed ? "true" : "false");
+      b.addEventListener("click", function () { fn(); checkMode(); render(); });
+      bar.appendChild(b);
+    }
+    if (sets.auto.length) chip(t("m.auto"), !tapped, function () { saveSets(L.tap(sets, null, new Date())); });
+    chip(t("m.none"), tapped && !sets.mode, function () { saveSets(L.tap(sets, "", new Date())); });
+    L.MODES.forEach(function (m) {
+      chip(t("m." + m), tapped && sets.mode === m, function () { saveSets(L.tap(sets, m, new Date())); });
+    });
+    return bar;
+  }
+
   var toastTimer = null;
   function toast(msg) {
     var n = $("toast");
@@ -381,7 +644,15 @@
       last = res;
       assist = assistState(res);
       weekAhead(res);
+      cashLoad(res);
+      aiLoad(res);
       $("brief-btn").hidden = !canBrief();
+      if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
+        window.OrosTodayAttn.refreshFeeds(false, function () { if (last && !document.querySelector(".w.dragging")) render(); });
+        window.OrosTodayAttn.refreshUrls(false, function () { if (last && !document.querySelector(".w.dragging")) render(); });
+      }
+      if (window.OrosTodayExt && !document.hidden) window.OrosTodayExt.ask(false);   // Πίνακας W3: a read 5+ minutes old
+
       if (document.querySelector(".w.dragging")) return;     // the drop renders
       render();
     }, function () {});
@@ -438,22 +709,38 @@
     if (cc) main.appendChild(cc);
     var dc = discCard();
     if (dc) main.appendChild(dc);
+    var mb = modeBar();
+    if (mb) main.appendChild(mb);
+    if (!editing && sets.mode === "focus") main.appendChild(el("div", "note", t("m.focusNote")));
     var on = L.ids(layout);
     var parts = L.distribute(res.groups, on);
     // "Nothing for today": nothing late or due today in any widget.
     var due = 0, soon = 0;
     on.forEach(function (id) {
-      parts[id].forEach(function (p) { if (p.late || p.today) due += p.rows.length; else if (p.day) soon += p.rows.length; });
+      (parts[id] || []).forEach(function (p) { if (p.late || p.today) due += p.rows.length; else if (p.day) soon += p.rows.length; });
     });
     var emptyAt = on.indexOf("today") >= 0 ? "today" : on.indexOf("overdue") >= 0 ? "overdue" : "";
     if (!editing) { var ev = eveningCard(res); if (ev) main.appendChild(ev); }
     var cols = el("div", editing ? "editing" : "");
     cols.id = "cols";
-    layout.items.forEach(function (it, i) {
-      var node = editing ? editCard(it, i) : widget(it, parts, res, !due && emptyAt === it.id, soon);
+    // Groups and windows (Πίνακας W2a): a group's heading stands
+    // before its widgets; a minimised group shows the heading only.
+    var k = 0;
+    function put(node) {
       if (!node) return;
-      node.setAttribute("data-i", String(i));
+      node.setAttribute("data-i", String(k++));
       cols.appendChild(node);
+    }
+    var at = 0;
+    L.blocks(layout).forEach(function (b) {
+      var list = b.item ? [b.item] : b.items;
+      if (b.group) put(editing ? groupEdit(b.group, b.items.length) : groupHead(b.group, b.items.length));
+      list.forEach(function (it) {
+        var i = at++;
+        if (editing) { put(editCard(it, i)); return; }
+        if (b.group && b.group.min) return;
+        put(win(widget(it, parts, res, !due && emptyAt === it.id, soon), it));
+      });
     });
     if (!layout.items.length) cols.appendChild(el("div", "empty wide", t("noWidgets")));
     main.appendChild(cols);
@@ -478,7 +765,7 @@
     cols.textContent = "";
     nodes.forEach(function (n) { cols.appendChild(n); });
     if (!WIDE || !WIDE.matches) return;
-    function one(n) { return n.classList.contains("size-small"); }
+    function one(n) { return n.classList.contains("size-M"); }
     var hs = nodes.map(function (n) { return n.offsetHeight + GAP; });
     for (var i = 0; i < nodes.length;) {
       var j = i;
@@ -499,8 +786,8 @@
   }
 
   function shellOf(it) {
-    var w = L.WIDGETS[it.id];
-    var box = el("section", "w w-" + it.id + " kind-" + w.kind + " size-" + it.size);
+    var w = L.spec(it.id);
+    var box = el("section", "w " + (w.ext ? "w-ext" : "w-" + it.id) + " kind-" + w.kind + " size-" + it.size);
     box.setAttribute("data-id", it.id);
     return box;
   }
@@ -516,9 +803,19 @@
   function widget(it, parts, res, showEmpty, soonN) {
     var id = it.id, list = parts[id] || [];
     if (id === "top") return list.length ? topLines(list[0].rows, it) : null;
-    if (id === "tips") return tipsWidget(it, res);
+    if (id === "tips") return sets.mode === "focus" ? null : tipsWidget(it, res);
     if (id === "agenda") return agendaWidget(it, res);
     if (id === "clock") return clockTile(it);
+    if (id === "ask") return askWidget(it, res);
+    if (id === "cmd") return cmdWidget(it);
+    if (id === "cash") return cashWidget(it, res);
+    if (id === "ai") return aiWidget(it, res);
+    if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
+    if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
+      var AT = window.OrosTodayAttn;
+      if (!AT) return null;
+      return id === "attn" ? AT.widget(it, attnCtx()) : AT.feedsWidget(it, attnCtx());
+    }
     if (id === "weather" || id === "water" || id === "together") return appTile(it, list.length ? list[0].rows : []);
     if (id === "overdue" || id === "today") {
       if (!list.length) {
@@ -542,6 +839,28 @@
     }
     // habits, events, todos: the card stays even when it has nothing
     return group(it, t("w." + id), headParts(list), "", res.today, t("none." + id));
+  }
+
+  // What today/attn.js draws with (Πίνακας W1a).
+  function checkRow(label, hint, value, onChange) {
+    var row = el("div", "set-row");
+    var lab = el("label");
+    var box = el("input");
+    box.type = "checkbox";
+    box.checked = !!value;
+    var uid = "c" + Math.random().toString(36).slice(2, 8);
+    box.id = uid;
+    lab.htmlFor = uid;
+    lab.appendChild(document.createTextNode(label));
+    if (hint) lab.appendChild(el("span", "hint", hint));
+    box.addEventListener("change", function () { onChange(box.checked); });
+    row.appendChild(lab);
+    row.appendChild(box);
+    return row;
+  }
+  function attnCtx() {
+    return { t: t, el: el, shellOf: shellOf, iconFor: iconFor, host: host, toast: toast, locale: loc,
+             check: checkRow, res: last, focus: sets.mode === "focus", render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
   }
 
   function topLines(rows, it) {
@@ -672,6 +991,23 @@
     var head = el("div", "group-head static");
     head.appendChild(el("span", "", t("w.agenda")));
     box.appendChild(head);
+    // Πίνακας W8: the day at a glance (08:00–22:00), busy and free.
+    if (sh.items.length || sh.gaps.length) box.appendChild(dayStrip(D.strip(sh, Date.now())));
+    var todo = D.unplaced(res.groups), canPlan = todo.length > 0 && calNew();
+    // Tasks with no time, as chips to drag onto a free stretch.
+    if (canPlan && sh.gaps.length) {
+      var chips = el("div", "plan-chips");
+      chips.appendChild(el("span", "hint", t("ag.drag")));
+      todo.forEach(function (r, i) {
+        var c = el("span", "plan-chip", r.title);
+        c.draggable = true;
+        c.addEventListener("dragstart", function (e) {
+          try { e.dataTransfer.setData("text/x-oros-plan", String(i)); e.dataTransfer.effectAllowed = "copy"; } catch (x) {}
+        });
+        chips.appendChild(c);
+      });
+      box.appendChild(chips);
+    }
     var ul = el("ul", "rows");
     var gi = 0, said = false;
     function gapEl(g) {
@@ -682,6 +1018,7 @@
       if (!said && sh.fit && g.min >= 60) { lab += " · " + (sh.fit === 1 ? t("ag.fit1") : t("ag.fit", { n: sh.fit })); said = true; }
       tx.appendChild(el("span", "gap-label", lab));
       li.appendChild(tx);
+      if (canPlan) planGap(li, g, todo, res.today);
       return li;
     }
     sh.items.forEach(function (x) {
@@ -692,6 +1029,67 @@
     if (!ul.children.length) ul.appendChild(el("li", "more", t("ag.none")));
     box.appendChild(ul);
     return box;
+  }
+  // Πίνακας W8 (BR-TODAY-29): a task goes into a free stretch as a
+  // Calendar event the person saves in Calendar (the New event window,
+  // filled); the task itself stays as it is in its app.
+  function calNew() { var p = parentWin(); try { return p && typeof p.__orosOpenCalendarNew === "function" && appInfo("calendar") ? p : null; } catch (e) { return null; } }
+  function planIn(g, r, today) {
+    var D = window.OrosTodayDay, p = calNew(), s = D && D.slot(g);
+    if (!p || !s) return;
+    p.__orosOpenCalendarNew({ date: today, start: s.start, end: s.end, title: String(r.title).slice(0, 80),
+      note: t("ag.from", { a: appInfo(r.app).name || r.app }).slice(0, 500) });
+  }
+  function planGap(li, g, todo, today) {
+    var b = el("button", "det-act plan-here", t("ag.plan"));
+    b.type = "button";
+    b.setAttribute("aria-label", t("ag.planAt", { f: g.from }));
+    b.setAttribute("aria-expanded", "false");
+    var menu = el("div", "plan-menu");
+    menu.hidden = true;
+    todo.forEach(function (r) {
+      var o = el("button", "det-act", r.title);
+      o.type = "button";
+      o.addEventListener("click", function () { menu.hidden = true; b.setAttribute("aria-expanded", "false"); planIn(g, r, today); });
+      menu.appendChild(o);
+    });
+    b.addEventListener("click", function () {
+      menu.hidden = !menu.hidden;
+      b.setAttribute("aria-expanded", menu.hidden ? "false" : "true");
+    });
+    li.appendChild(b);
+    li.appendChild(menu);
+    li.addEventListener("dragover", function (e) {
+      var ty = e.dataTransfer && e.dataTransfer.types;
+      if (ty && Array.prototype.indexOf.call(ty, "text/x-oros-plan") >= 0) { e.preventDefault(); li.classList.add("drop"); }
+    });
+    li.addEventListener("dragleave", function () { li.classList.remove("drop"); });
+    li.addEventListener("drop", function (e) {
+      li.classList.remove("drop");
+      var i = -1;
+      try { i = parseInt(e.dataTransfer.getData("text/x-oros-plan"), 10); } catch (x) {}
+      if (!(i >= 0 && i < todo.length)) return;
+      e.preventDefault();
+      planIn(g, todo[i], today);
+    });
+  }
+  function dayStrip(st) {
+    var w = el("div", "day-strip");
+    w.setAttribute("aria-hidden", "true");          // the list below says the same
+    var bar = el("div", "ds-bar");
+    st.parts.forEach(function (p) {
+      var s = el("span", "ds-" + p.k);
+      s.style.left = p.left + "%";
+      s.style.width = p.width + "%";
+      s.title = p.from + "–" + p.to;
+      bar.appendChild(s);
+    });
+    if (st.now !== null) { var n = el("span", "ds-now"); n.style.left = st.now + "%"; bar.appendChild(n); }
+    w.appendChild(bar);
+    var hrs = el("div", "ds-hours");
+    st.hours.forEach(function (h) { var x = el("span", "", h.h); x.style.left = h.left + "%"; hrs.appendChild(x); });
+    w.appendChild(hrs);
+    return w;
   }
   function dur(m) {
     var h = Math.floor(m / 60), r = m % 60;
@@ -708,7 +1106,7 @@
     var tm = A.addDays(res.today, 1);
     var day = (res.groups.soon || []).filter(function (d) { return d.day === tm; })[0];
     var rows = day ? day.rows : [];
-    var it = { id: "soon", size: "wide" };
+    var it = { id: "soon", size: "F" };
     var box = group(it, t("eve.title"), [{ head: "", rows: rows, more: day ? day.more : {} }], "eve", res.today, t("eve.none"));
     box.className = box.className.replace("w-soon", "w-eve");
     // the first thing YOU do tomorrow (a moonrise is not a start)
@@ -740,10 +1138,10 @@
     box.className += " tile";
     box.appendChild(el("div", "tile-label", t("w.clock")));
     var tm = el("div", "clock-time");
-    if (it.size === "wide") tm.setAttribute("data-sec", "1");
+    if (it.size === "L" || it.size === "F") tm.setAttribute("data-sec", "1");
     box.appendChild(tm);
     var dt = el("div", "clock-date");
-    if (it.size === "wide") dt.setAttribute("data-long", "1");
+    if (it.size === "L" || it.size === "F") dt.setAttribute("data-long", "1");
     box.appendChild(dt);
     return box;
   }
@@ -1008,7 +1406,8 @@
   var detSeq = 0;
 
   // ---------- 2b. Customise (wave 48) ----------
-  function wName(id) { return t("w." + id); }
+  function wName(id) { return L.isExt(id) ? (window.OrosTodayExt ? window.OrosTodayExt.name(id, attnCtx()) : id) : t("w." + id); }
+  function wDesc(id) { var x = L.isExt(id) && window.OrosSignal ? window.OrosSignal.parseExtId(id) : null; return x ? t("x.d", { s: x.producer }) : t("d." + id); }
   function iconButton(cls, svg, label, onClick) {
     var b = el("button", "e-btn " + cls);
     b.type = "button";
@@ -1031,8 +1430,176 @@
       if (n) n.focus();
     }, 0);
   }
+  // ---------- Windows and groups (Πίνακας W2a) ----------
+  function shownName(it) { return it.name || wName(it.id); }
+  function groupName(g) {
+    var gs = L.groups(layout), n = 1;
+    gs.forEach(function (x, i) { if (x.id === g.id) n = i + 1; });
+    return g.name || t("g.def", { n: n });
+  }
+  // A widget as drawn, with the person's name, text size and
+  // minimised state.
+  function win(node, it) {
+    if (!node) return null;
+    if (it.min) {
+      var box = shellOf(it);
+      box.className += " w-min";
+      var b = el("button", "w-min-btn");
+      b.type = "button";
+      b.setAttribute("aria-expanded", "false");
+      b.setAttribute("aria-label", t("v.show", { w: shownName(it) }));
+      var ch = el("span", "chev", "\u25BE");     // ▾, turned by the CSS
+      ch.setAttribute("aria-hidden", "true");
+      b.appendChild(ch);
+      b.appendChild(el("span", "", shownName(it)));
+      b.addEventListener("click", function () {
+        setLayout(L.setMin(layout, it.id, false));
+        render();
+        focusLater(it.id, "group-head");
+      });
+      box.appendChild(b);
+      return box;
+    }
+    var z = L.zoom(layout, it);
+    if (z !== 1) node.style.zoom = String(z);
+    if (it.name) {
+      var gh = node.querySelector(".group-head > span:nth-child(2)");
+      if (gh) gh.textContent = it.name;
+      else node.insertBefore(el("div", "w-title", it.name), node.firstChild);
+    }
+    return node;
+  }
+  function countText(n) { return n === 1 ? t("g.count1") : t("g.count", { n: n }); }
+  function groupHead(g, n) {
+    var box = el("section", "w w-grp size-F");
+    box.setAttribute("data-g", g.id);
+    var b = el("button", "grp-head");
+    b.type = "button";
+    b.setAttribute("aria-expanded", g.min ? "false" : "true");
+    var ch = el("span", "chev", "\u25BE");       // ▾, turned by the CSS
+    ch.setAttribute("aria-hidden", "true");
+    b.appendChild(ch);
+    b.appendChild(el("span", "grp-name", groupName(g)));
+    b.appendChild(el("span", "count", countText(n)));
+    b.addEventListener("click", function () {
+      setLayout(L.setGroupMin(layout, g.id, !g.min));
+      render();
+      var h = document.querySelector('.w-grp[data-g="' + g.id + '"] .grp-head');
+      if (h) h.focus();
+    });
+    box.appendChild(b);
+    var z = L.zoom(layout, null);
+    if (z !== 1) box.style.zoom = String(z);
+    return box;
+  }
+  function smallCheck(label, value, onChange) {
+    var lab = el("label", "e-check");
+    var box = el("input");
+    box.type = "checkbox";
+    box.checked = !!value;
+    box.addEventListener("change", function () { onChange(box.checked); });
+    lab.appendChild(box);
+    lab.appendChild(document.createTextNode(" " + label));
+    return lab;
+  }
+  function nameInput(cls, value, ph, label, onSave) {
+    var inp = el("input", "e-in " + cls);
+    inp.type = "text";
+    inp.value = value || "";
+    inp.placeholder = ph;
+    inp.maxLength = 60;
+    inp.setAttribute("aria-label", label);
+    inp.addEventListener("change", function () { onSave(inp.value); });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") inp.blur(); });
+    return inp;
+  }
+  function groupEdit(g, n) {
+    var box = el("section", "w w-grp size-F edit-grp");
+    box.setAttribute("data-g", g.id);
+    var bar = el("div", "e-bar");
+    var nm = groupName(g);
+    var bs = L.blocks(layout), k = -1;
+    bs.forEach(function (b, i) { if (b.group && b.group.id === g.id) k = i; });
+    var inp = nameInput("grp-in", g.name, t("g.def", { n: L.groups(layout).indexOf(L.group(layout, g.id)) + 1 }), t("g.name"), function (v) {
+      setLayout(L.renameGroup(layout, g.id, v));
+    });
+    bar.appendChild(inp);
+    bar.appendChild(el("span", "count", countText(n)));
+    var tools = el("span", "e-tools");
+    var up = iconButton("gup", SVG.up, t("g.up", { g: nm }), function () {
+      setLayout(L.moveGroup(layout, g.id, -1));
+      render();
+      focusGroup(g.id, "gup");
+    });
+    up.disabled = k <= 0;
+    var dn = iconButton("gdown", SVG.down, t("g.down", { g: nm }), function () {
+      setLayout(L.moveGroup(layout, g.id, 1));
+      render();
+      focusGroup(g.id, "gdown");
+    });
+    dn.disabled = k < 0 || k >= bs.length - 1;
+    tools.appendChild(up);
+    tools.appendChild(dn);
+    tools.appendChild(iconButton("gremove", SVG.x, t("g.remove", { g: nm }), function () {
+      setLayout(L.removeGroup(layout, g.id));
+      render();
+      var first = document.querySelector("#cols .handle");
+      if (first) first.focus();
+    }));
+    bar.appendChild(tools);
+    box.appendChild(bar);
+    var more = el("div", "e-more");
+    more.appendChild(smallCheck(t("e.min"), g.min, function (on) { setLayout(L.setGroupMin(layout, g.id, on)); }));
+    box.appendChild(more);
+    return box;
+  }
+  function focusGroup(gid, cls) {
+    setTimeout(function () {
+      var n = document.querySelector('.w-grp[data-g="' + gid + '"] .' + cls);
+      if (!n || n.disabled) n = document.querySelector('.w-grp[data-g="' + gid + '"] .grp-in');
+      if (n) n.focus();
+    }, 0);
+  }
+  // Name, text size, minimised and group of one widget (edit mode).
+  function windowTools(it) {
+    var more = el("div", "e-more");
+    var nm = shownName(it);
+    more.appendChild(nameInput("name-in", it.name, wName(it.id), t("e.rename", { w: wName(it.id) }), function (v) {
+      setLayout(L.setName(layout, it.id, v));
+      var cur = L.norm(layout).items.filter(function (x) { return x.id === it.id; })[0];
+      var s = document.querySelector('.w[data-id="' + it.id + '"] .e-name strong');
+      if (s && cur) s.textContent = shownName(cur);
+    }));
+    var fz = el("button", "e-btn font", "A " + t("fz." + (it.f || 0)));
+    fz.type = "button";
+    fz.setAttribute("aria-label", t("e.font", { w: nm, s: t("fz." + (it.f || 0)) }));
+    fz.addEventListener("click", function () {
+      setLayout(L.setFont(layout, it.id, L.nextFont(it.f || 0)));
+      render();
+      focusLater(it.id, "font");
+    });
+    more.appendChild(fz);
+    more.appendChild(smallCheck(t("e.min"), it.min, function (on) { setLayout(L.setMin(layout, it.id, on)); }));
+    var sel = el("select", "e-in grp");
+    sel.setAttribute("aria-label", t("e.grp", { w: nm }));
+    function opt(v, label) { var o = el("option", "", label); o.value = v; sel.appendChild(o); }
+    opt("", t("g.none"));
+    L.groups(layout).forEach(function (g) { opt(g.id, groupName(g)); });
+    if (L.groups(layout).length < L.GROUPS_MAX) opt("+", t("g.new"));
+    sel.value = it.g || "";
+    sel.addEventListener("change", function () {
+      if (sel.value === "+") setLayout(L.newGroup(layout, it.id, "").layout);
+      else setLayout(L.setGroup(layout, it.id, sel.value));
+      render();
+      focusLater(it.id, "grp");
+    });
+    more.appendChild(sel);
+    return more;
+  }
   function editCard(it, i) {
-    var w = L.WIDGETS[it.id], name = wName(it.id), count = layout.items.length;
+    var w = L.spec(it.id), name = shownName(it), count = layout.items.length;
+    var xs = w.ext && window.OrosTodayExt ? window.OrosTodayExt.sizes(it.id) : null;   // a site widget's own sizes (W3)
+    var sizeList = xs || w.sizes;
     var box = shellOf(it);
     box.className += " edit-card";
     var bar = el("div", "e-bar");
@@ -1041,7 +1608,7 @@
     bar.appendChild(h);
     var txt = el("span", "e-name");
     txt.appendChild(el("strong", "", name));
-    txt.appendChild(el("span", "e-desc", t("d." + it.id)));
+    txt.appendChild(el("span", "e-desc", wDesc(it.id)));
     bar.appendChild(txt);
     var tools = el("span", "e-tools");
     var up = iconButton("up", SVG.up, t("e.up", { w: name }), function () {
@@ -1050,23 +1617,23 @@
       say(t("e.moved", { w: name, n: i, m: count }));
       focusLater(it.id, "up");
     });
-    up.disabled = i === 0;
+    up.disabled = JSON.stringify(L.moveId(layout, it.id, -1).items) === JSON.stringify(L.norm(layout).items);
     var dn = iconButton("down", SVG.down, t("e.down", { w: name }), function () {
       setLayout(L.moveId(layout, it.id, 1));
       render();
       say(t("e.moved", { w: name, n: i + 2, m: count }));
       focusLater(it.id, "down");
     });
-    dn.disabled = i === count - 1;
+    dn.disabled = JSON.stringify(L.moveId(layout, it.id, 1).items) === JSON.stringify(L.norm(layout).items);
     tools.appendChild(up);
     tools.appendChild(dn);
-    if (w.sizes.length > 1) {
-      var cur = t(it.size === "wide" ? "e.wide" : "e.small");
+    if (sizeList.length > 1) {
+      var cur = t("e." + it.size);
       var sz = el("button", "e-btn size", cur);
       sz.type = "button";
       sz.setAttribute("aria-label", t("e.size", { w: name, s: cur }));
       sz.addEventListener("click", function () {
-        setLayout(L.setSize(layout, it.id, L.nextSize(it.id, it.size)));
+        setLayout(L.setSize(layout, it.id, L.nextSize(it.id, it.size, xs)));
         render();
         focusLater(it.id, "size");
       });
@@ -1081,10 +1648,293 @@
     }));
     bar.appendChild(tools);
     box.appendChild(bar);
+    box.appendChild(windowTools(it));
+    if (it.g) box.className += " in-grp";
     return box;
+  }
+  // Profiles (Πίνακας W1b, Π9): one tap sets this device's layout;
+  // Undo brings back the layout from before.
+  var beforeProfile = null;
+  function profilesBox() {
+    var box = el("div", "profiles");
+    box.appendChild(el("h2", "", t("p.title")));
+    box.appendChild(el("p", "hint", t("p.hint")));
+    var cur = L.profileOf(layout);
+    var row = el("div", "det-acts");
+    L.PROFILE_ORDER.forEach(function (name) {
+      var b = el("button", "det-act prof-btn", t("p." + name));
+      b.type = "button";
+      b.setAttribute("aria-pressed", cur === name ? "true" : "false");
+      b.addEventListener("click", function () {
+        if (L.profileOf(layout) === name) return;
+        beforeProfile = L.norm(layout);
+        setLayout(L.profile(name));
+        render();
+        say(t("p.set", { p: t("p." + name) }));
+      });
+      row.appendChild(b);
+    });
+    if (beforeProfile) {
+      var u = el("button", "det-act quiet", t("p.undo"));
+      u.type = "button";
+      u.addEventListener("click", function () {
+        setLayout(beforeProfile);
+        beforeProfile = null;
+        render();
+      });
+      row.appendChild(u);
+    }
+    box.appendChild(row);
+    return box;
+  }
+  // Layouts and modes in Customise (Πίνακας W2b).
+  function dialogHost() {
+    if (window.orosDialog) return window.orosDialog;
+    try { return parentWin() && parentWin().orosDialog || null; } catch (e) { return null; }
+  }
+  function dayShort(d) {
+    try { return new Date(2026, 10, 1 + d).toLocaleDateString(loc(), { weekday: "short" }); }   // 1 Nov 2026 = Sunday
+    catch (e) { return String(d); }
+  }
+  function ruleText(r) {
+    var wk = [1, 2, 3, 4, 5, 6, 0].filter(function (d) { return r.days.indexOf(d) >= 0; });   // Monday first
+    return t("lm.rule", { m: t("m." + r.mode), d: wk.map(dayShort).join(" "), f: r.from, to: r.to });
+  }
+  function exportSets() {
+    var text = JSON.stringify(L.exportSets(sets, layout), null, 1);
+    var name = "oros-dashboard-layouts.json", H = dialogHost();
+    if (H && typeof H.saveFile === "function") {
+      H.saveFile({ text: text, filename: name, mime: "application/json",
+                   types: [{ description: "JSON", accept: { "application/json": [".json"] } }] });
+      return;
+    }
+    var url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 40000);
+  }
+  function importSets() {
+    function take(file) {
+      if (!file) return;
+      if (file.size > 262144) { toast(t("lm.impErr")); return; }
+      var fr = new FileReader();
+      fr.onload = function () {
+        var r = L.parseImport(String(fr.result || ""));
+        if (r.err) { toast(t("lm.impErr")); return; }
+        if (!saveSets(L.importInto(sets, r.saved, t("lm.imported")))) { toast(t("s.fail")); return; }
+        render();
+        toast(t("lm.impN", { n: r.saved.length }));
+      };
+      fr.readAsText(file);
+    }
+    var H = dialogHost();
+    if (H && typeof H.openFile === "function") { H.openFile(".json,application/json").then(take, function () {}); return; }
+    var inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = ".json,application/json";
+    inp.addEventListener("change", function () { take(inp.files && inp.files[0]); });
+    inp.click();
+  }
+  function setsBox() {
+    var box = el("div", "sets");
+    box.appendChild(el("h2", "", t("lm.title")));
+    box.appendChild(el("p", "hint", t("lm.hint")));
+    // Saved layouts
+    box.appendChild(el("h3", "", t("lm.saved")));
+    if (!sets.saved.length) box.appendChild(el("p", "hint", t("lm.none")));
+    var ul = el("ul", "set-list");
+    sets.saved.forEach(function (x) {
+      var li = el("li", "set-item");
+      li.appendChild(el("span", "set-name", x.name));
+      var use = el("button", "det-act", t("lm.use"));
+      use.type = "button";
+      use.setAttribute("aria-label", t("lm.useOne", { n: x.name }));
+      use.addEventListener("click", function () {
+        beforeProfile = L.norm(layout);
+        setLayout(x.l);
+        render();
+        say(t("lm.used", { n: x.name }));
+      });
+      li.appendChild(use);
+      li.appendChild(iconButton("remove", SVG.x, t("lm.del", { n: x.name }), function () {
+        saveSets(L.dropSaved(sets, x.id));
+        render();
+      }));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    var row = el("div", "set-row-in");
+    var name = el("input", "e-in set-in");
+    name.type = "text";
+    name.maxLength = 60;
+    name.placeholder = t("lm.saveName");
+    name.setAttribute("aria-label", t("lm.saveName"));
+    row.appendChild(name);
+    var sv = el("button", "det-act", t("lm.save"));
+    sv.type = "button";
+    sv.addEventListener("click", function () {
+      var nm = L.cleanName(name.value);
+      if (!nm) { name.focus(); return; }
+      var before = sets.saved.length;
+      var next = L.saveAs(sets, nm, layout);
+      if (next.saved.length === before && !sets.saved.some(function (x) { return x.name.toLowerCase() === nm.toLowerCase(); })) { toast(t("lm.full")); return; }
+      if (!saveSets(next)) { toast(t("s.fail")); return; }
+      render();
+      toast(t("lm.saved1", { n: nm }));
+    });
+    row.appendChild(sv);
+    box.appendChild(row);
+    var io = el("div", "det-acts");
+    var ex = el("button", "det-act", t("lm.export"));
+    ex.type = "button";
+    ex.addEventListener("click", exportSets);
+    io.appendChild(ex);
+    var im = el("button", "det-act", t("lm.import"));
+    im.type = "button";
+    im.addEventListener("click", importSets);
+    io.appendChild(im);
+    box.appendChild(io);
+    // Modes
+    box.appendChild(el("h3", "", t("lm.modes")));
+    box.appendChild(el("p", "hint", t("lm.chipsHint")));
+    box.appendChild(smallCheck(t("lm.chips"), sets.chips, function (on) { saveSets(L.setChips(sets, on)); }));
+    var th = el("div", "set-themes");
+    L.MODES.forEach(function (m) {
+      var lab = el("label", "set-theme");
+      lab.appendChild(document.createTextNode(t("lm.theme", { m: t("m." + m) }) + " "));
+      var sel = el("select", "e-in");
+      [["", t("lm.keep")], ["light", t("lm.light")], ["dark", t("lm.dark")]].forEach(function (o) {
+        var op = el("option", "", o[1]);
+        op.value = o[0];
+        sel.appendChild(op);
+      });
+      sel.value = sets.theme[m] || "";
+      sel.addEventListener("change", function () { saveSets(L.setTheme(sets, m, sel.value)); });
+      lab.appendChild(sel);
+      th.appendChild(lab);
+    });
+    box.appendChild(th);
+    // Schedule
+    box.appendChild(el("h3", "", t("lm.sched")));
+    if (!sets.auto.length) box.appendChild(el("p", "hint", t("lm.schedNone")));
+    var rl = el("ul", "set-list");
+    sets.auto.forEach(function (r, i) {
+      var li = el("li", "set-item");
+      li.appendChild(el("span", "set-name", ruleText(r)));
+      li.appendChild(iconButton("remove", SVG.x, t("lm.delRule", { r: ruleText(r) }), function () {
+        saveSets(L.dropAuto(sets, i));
+        render();
+      }));
+      rl.appendChild(li);
+    });
+    box.appendChild(rl);
+    if (sets.auto.length < L.AUTO_MAX) {
+      var f = el("div", "set-rule");
+      var ms = el("select", "e-in");
+      ms.setAttribute("aria-label", t("lm.mode"));
+      L.MODES.forEach(function (m) { var o = el("option", "", t("m." + m)); o.value = m; ms.appendChild(o); });
+      f.appendChild(ms);
+      var days = el("span", "set-days");
+      days.setAttribute("role", "group");
+      days.setAttribute("aria-label", t("lm.days"));
+      var boxes = [1, 2, 3, 4, 5, 6, 0].map(function (d) {
+        var lab = el("label", "e-check");
+        var c = el("input");
+        c.type = "checkbox";
+        c.value = String(d);
+        c.checked = d >= 1 && d <= 5;
+        lab.appendChild(c);
+        lab.appendChild(document.createTextNode(" " + dayShort(d)));
+        days.appendChild(lab);
+        return c;
+      });
+      f.appendChild(days);
+      function time(label, v) {
+        var lab = el("label", "set-time");
+        lab.appendChild(document.createTextNode(label + " "));
+        var i = el("input", "e-in");
+        i.type = "time";
+        i.value = v;
+        lab.appendChild(i);
+        f.appendChild(lab);
+        return i;
+      }
+      var fr = time(t("lm.from"), "09:00"), to = time(t("lm.to"), "17:00");
+      var add = el("button", "det-act", t("lm.add"));
+      add.type = "button";
+      add.addEventListener("click", function () {
+        var rule = { mode: ms.value, days: boxes.filter(function (c) { return c.checked; }).map(function (c) { return +c.value; }),
+                     from: (fr.value || "").slice(0, 5), to: (to.value || "").slice(0, 5) };
+        var next = L.addAuto(sets, rule);
+        if (next.auto.length === sets.auto.length) { toast(t("lm.badRule")); return; }
+        if (!saveSets(next)) { toast(t("s.fail")); return; }
+        render();
+        toast(t("lm.ruleAdded", { r: ruleText(sets.auto[sets.auto.length - 1]) }));
+      });
+      f.appendChild(add);
+      box.appendChild(f);
+    }
+    return box;
+  }
+  function plusIcon() {
+    var ic = el("span", "ico");
+    ic.innerHTML = SVG.plus;                     // the app's own static icon
+    return ic;
+  }
+  // Πίνακας W3: the widgets the sites offer (orOS Connect, today/ext.js).
+  function extCatalogue(box) {
+    var E = window.OrosTodayExt;
+    var list = E ? E.catalogue(attnCtx()) : [];
+    if (!list.length) return;
+    var on = {};
+    L.ids(layout).forEach(function (id) { on[id] = 1; });
+    box.appendChild(el("h3", "", t("x.sites")));
+    box.appendChild(el("p", "hint", t("x.sitesHint")));
+    var ul = el("ul", "add-list");
+    list.forEach(function (w) {
+      var li = el("li");
+      var b = el("button", "add-btn");
+      b.type = "button";
+      b.appendChild(plusIcon());
+      var tx = el("span", "txt");
+      tx.appendChild(el("strong", "", w.name));
+      tx.appendChild(el("span", "e-desc", w.newer ? t("x.newer") : t("x.fromSite", { s: w.site })));
+      b.appendChild(tx);
+      b.setAttribute("aria-label", t("e.addOne", { w: w.name }));
+      if (on[w.id] || w.newer) b.disabled = true;
+      b.addEventListener("click", function () {
+        setLayout(L.add(layout, w.id, undefined, w.size));
+        render();
+        say(t("e.added", { w: w.name }));
+        focusLater(w.id, "handle");
+      });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
   }
   function addPanel() {
     var box = el("section", "add-panel");
+    box.appendChild(profilesBox());
+    box.appendChild(setsBox());
+    var fl = el("label", "e-font-all");
+    fl.appendChild(document.createTextNode(t("fz.all") + " "));
+    var fs = el("select", "e-in font-all");
+    L.FONTS.forEach(function (f) { var o = el("option", "", t("fz." + f)); o.value = String(f); fs.appendChild(o); });
+    fs.value = String(layout.font || 0);
+    fs.addEventListener("change", function () {
+      setLayout(L.setGlobalFont(layout, +fs.value));
+      render();
+      var n = document.querySelector(".font-all");
+      if (n) n.focus();
+    });
+    fl.appendChild(fs);
+    box.appendChild(fl);
+    box.appendChild(el("p", "hint", t("g.hint")));
     box.appendChild(el("h2", "", t("e.add")));
     box.appendChild(el("p", "hint", t("e.hint")));
     var hid = L.hidden(layout);
@@ -1094,9 +1944,7 @@
       var li = el("li");
       var b = el("button", "add-btn");
       b.type = "button";
-      var ic = el("span", "ico");
-      ic.innerHTML = SVG.plus;                   // the app's own static icon
-      b.appendChild(ic);
+      b.appendChild(plusIcon());
       var tx = el("span", "txt");
       tx.appendChild(el("strong", "", wName(id)));
       tx.appendChild(el("span", "e-desc", t("d." + id)));
@@ -1116,6 +1964,7 @@
       ul.appendChild(li);
     });
     box.appendChild(ul);
+    extCatalogue(box);
     var reset = el("button", "txt-btn", t("e.reset"));
     reset.type = "button";
     reset.disabled = L.isDefault(layout);
@@ -1190,6 +2039,7 @@
     b.title = label;
     b.setAttribute("aria-pressed", editing ? "true" : "false");
     b.classList.toggle("on", editing);
+    if (!editing) checkMode();                         // a schedule set while customising (W2b)
     if (last) render();
   }
 
@@ -1225,10 +2075,365 @@
     var pv = assist.C.PROVIDERS[assist.data.set.prov];
     return !!pv && !assist.data.set.chat;
   }
-  function briefing() {
+  function briefing(kind, q) {
     var p = parentWin();
     if (!canBrief() || !p || typeof p.__orosOpenAt !== "function") return;
-    p.__orosOpenAt("assistant", { brief: 1 });
+    var tg = { brief: 1 };
+    if (["evening", "week", "ask", "plan", "meet"].indexOf(kind) >= 0) tg.kind = kind;
+    if (kind === "ask") tg.q = q;
+    p.__orosOpenAt("assistant", tg);
+  }
+
+  // ---------- 3b. «Ρώτα τον Πίνακα» (Πίνακας W4a, Π2 Π3 Π21) ----------
+  // A question box and three briefings, all through the Assistant
+  // (the person's own AI service and key; its "Ask first" card comes
+  // first, "Never" apps are not read). Read aloud is local: five lines
+  // worked out here, read by the shell's Read aloud with this
+  // device's own voices (rule 30); no amounts are read.
+  var ASK_MAX = 500;
+  function speakLines(res) {
+    var g = res.groups || {}, out = [];
+    out.push(t("k.l1", { d: dateLong(res.today) }));
+    var late = (g.overdue || []).length;
+    out.push(late ? t(late === 1 ? "k.late1" : "k.lateN", { n: late }) : t("k.late0"));
+    var tod = (g.today || []).filter(function (r) { return r.kind !== "info"; });
+    var first = tod.filter(function (r) { return r.time; })[0];
+    out.push(tod.length ? t(tod.length === 1 ? "k.today1" : "k.todayN", { n: tod.length }) + (first ? " " + t("k.first", { t: first.title, h: first.time }) : "") : t("k.today0"));
+    var soon = 0;
+    (g.soon || []).forEach(function (d) { soon += (d.rows || []).length; });
+    if (soon) out.push(t("k.soon", { n: soon }));
+    var info = (g.info || []).filter(function (r) { return r.app === "weather"; })[0];
+    if (info) out.push(info.title + (info.text ? ", " + info.text : "") + ".");
+    return out.slice(0, 5);
+  }
+  function readAloud(res) {
+    var p = parentWin(), R = null;
+    try { R = p && p.orosRead; } catch (e) { R = null; }
+    if (!R || typeof R.read !== "function" || typeof R.isOn !== "function" || !R.isOn()) { toast(t("k.readOff")); return; }
+    if (R.active()) { R.stop(); return; }
+    R.read({ text: speakLines(res).join("\n"), lang: LANG, app: "today" });
+  }
+  // Πίνακας W7: the shell's command bar (commands/bar.js), opened from a
+  // field on the Dashboard with what was typed: the same commands,
+  // quick add, app list and search of your data, no second engine.
+  function cmdBar() {
+    var p = parentWin();
+    try {
+      var so = p && p.orosSolo, solo = !!(so && so.has && so.has(so.id));     // the single Dashboard app has no bar
+      return p && !solo && typeof p.__orosOpenCmdBar === "function" ? p : null;
+    } catch (e) { return null; }
+  }
+  function cmdWidget(it) {
+    if (!cmdBar() && !editing) return null;
+    var box = shellOf(it);
+    box.className += " group cmd-w";
+    var form = el("form", "cmd-form");
+    var uid = "cm" + Math.random().toString(36).slice(2, 8);
+    var lab = el("label", "sr-only", t("w.cmd"));
+    lab.htmlFor = uid;
+    var inp = el("input");
+    inp.id = uid;
+    inp.type = "search";
+    inp.maxLength = 300;
+    inp.placeholder = t("c.ph");
+    inp.title = t("c.hint");
+    inp.setAttribute("autocomplete", "off");
+    inp.setAttribute("enterkeyhint", "go");
+    form.appendChild(lab);
+    form.appendChild(inp);
+    // The first character hands over: the bar (loaded on first use)
+    // reads the field when it opens, so nothing typed meanwhile is lost.
+    var handed = false;
+    function hand() {
+      var p = cmdBar();
+      if (!p || editing || handed) return;
+      handed = true;
+      p.__orosOpenCmdBar(function () {
+        var q = inp.value.replace(/\s+/g, " ").slice(0, 300);
+        inp.value = "";
+        inp.blur();
+        handed = false;
+        return q;
+      });
+    }
+    inp.addEventListener("input", function () { if (inp.value.trim()) hand(); });
+    form.addEventListener("submit", function (e) { e.preventDefault(); hand(); });
+    box.appendChild(form);
+    return box;
+  }
+  // Πίνακας W9 (BR-TODAY-30): the cash of the next 30 days, worked
+  // out by today/cash.js from what Budget and Billing give the shell
+  // (orosToday.cash). Read-only: a tap opens Budget. "Hide amounts"
+  // (the Attention widget's switch) shows •••.
+  var CASH_DAYS = 30, cashRes = null, cashSeq = 0;
+  function cashLoad(res) {
+    var H = host(), my = ++cashSeq;
+    if (!H || typeof H.cash !== "function" || L.ids(layout).indexOf("cash") < 0) return;
+    H.cash(CASH_DAYS).then(function (o) {
+      if (my !== cashSeq) return;
+      var C = window.OrosTodayCash;
+      var v = !o ? { off: true } : o.strict ? { strict: true } : (C ? C.forecast(o, res.today, CASH_DAYS) : null);
+      var was = JSON.stringify(cashRes);
+      cashRes = { today: res.today, v: v };
+      if (was !== JSON.stringify(cashRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function cashHidden() {
+    try { var A = window.OrosTodayAttn; return !!(A && A.state().hide); } catch (e) { return false; }
+  }
+  function cashMoney(c, cur) {
+    if (cashHidden()) return "•••";
+    try { return new Intl.NumberFormat(loc(), { style: "currency", currency: cur }).format(c / 100); }
+    catch (e) { return (c / 100).toFixed(2) + " " + cur; }
+  }
+  function cashChart(f) {
+    var NS = "http://www.w3.org/2000/svg", W = 300, Hh = 48, pts = f.series, n = pts.length;
+    var lo = Math.min(0, f.low.a), hi = lo;
+    pts.forEach(function (p) { if (p.a > hi) hi = p.a; });
+    if (hi === lo) hi = lo + 1;
+    function y(a) { return (Hh - 4) - (a - lo) / (hi - lo) * (Hh - 8) + 2; }
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + Hh);
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("class", "cash-chart");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", t("cs.chart"));
+    if (lo < 0) {
+      var z = document.createElementNS(NS, "line");
+      z.setAttribute("x1", "0"); z.setAttribute("x2", String(W));
+      z.setAttribute("y1", String(y(0))); z.setAttribute("y2", String(y(0)));
+      z.setAttribute("class", "cash-zero");
+      svg.appendChild(z);
+    }
+    var d = "";
+    pts.forEach(function (p, i) {          // steps: a balance holds until the next move
+      var x = n > 1 ? i / (n - 1) * W : 0, yy = y(p.a).toFixed(1);
+      d += (i ? " H" + x.toFixed(1) + " V" + yy : "M0 " + yy);
+    });
+    var path = document.createElementNS(NS, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("class", "cash-line" + (f.neg ? " neg" : ""));
+    svg.appendChild(path);
+    return svg;
+  }
+  function cashWidget(it, res) {
+    var H = host();
+    if (!H || typeof H.cash !== "function") return null;
+    var r = cashRes && cashRes.today === res.today ? cashRes.v : null;
+    if (r && r.off && !editing) return null;
+    var box = shellOf(it);
+    box.className += " tile cash-w";
+    var head = el("div", "cash-head");
+    head.appendChild(el("div", "tile-label", t("w.cash")));
+    var open = el("button", "det-act cash-open", t("cs.open"));
+    open.type = "button";
+    open.title = t("cs.hint");
+    open.addEventListener("click", function (e) { e.stopPropagation(); if (!editing) H.open("budget"); });
+    head.appendChild(open);
+    box.appendChild(head);
+    var go = el("div", "cash-body");
+    go.title = t("cs.hint");
+    go.addEventListener("click", function () { if (!editing) H.open("budget"); });
+    box.appendChild(go);
+    if (!r) { go.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r.off) { go.appendChild(el("div", "more", t("d.cash"))); return box; }
+    if (r.strict) { go.appendChild(el("div", "more", t("cs.strict"))); return box; }
+    var f = r, cur = f.cur;
+    if (f.known) {
+      var big = el("div", "cash-big");
+      big.appendChild(el("span", "cash-now", t("cs.now", { a: cashMoney(f.start, cur) })));
+      big.appendChild(el("span", "cash-arrow", " → "));
+      big.appendChild(el("span", "cash-end" + (f.end < 0 ? " neg" : ""), t("cs.end", { n: f.days, a: cashMoney(f.end, cur) })));
+      go.appendChild(big);
+    } else go.appendChild(el("div", "more", t("cs.noAcc")));
+    if (f.neg) go.appendChild(el("div", "cash-warn", t("cs.neg", { d: dayName(f.neg, res.today), a: cashMoney(f.low.a, cur) })));
+    else if (f.known && f.low.a < f.start) go.appendChild(el("div", "more", t("cs.low", { a: cashMoney(f.low.a, cur), d: dayName(f.low.d, res.today) })));
+    if (!f.ins && !f.outs) go.appendChild(el("div", "more", t("cs.none", { n: f.days })));
+    else {
+      var io = el("div", "cash-io");
+      io.appendChild(el("span", "cash-in", t("cs.in", { a: cashMoney(f.ins, cur) })));
+      io.appendChild(el("span", "cash-out", t("cs.out", { a: cashMoney(f.outs, cur) })));
+      go.appendChild(io);
+      if (f.known || f.series.length > 1) go.appendChild(cashChart(f));
+      if (it.size !== "S" && f.next.length) {
+        var ul = el("ul", "cash-next");
+        f.next.forEach(function (m) {
+          var li = el("li", m.a < 0 ? "out" : "in");
+          li.appendChild(el("span", "cash-d", dayName(m.d, res.today)));
+          li.appendChild(el("span", "cash-t", m.t || ""));
+          li.appendChild(el("span", "cash-a", (m.a > 0 ? "+" : "") + cashMoney(m.a, cur)));
+          ul.appendChild(li);
+        });
+        go.appendChild(ul);
+      }
+    }
+    if (f.late.in || f.late.out) go.appendChild(el("div", "more", t("cs.late", { i: cashMoney(f.late.in, cur), o: cashMoney(f.late.out, cur) })));
+    if (f.other) go.appendChild(el("div", "more", t("cs.other", { n: f.other })));
+    return box;
+  }
+  // Πίνακας W12 (BR-TODAY-33): AI use this month, the smart bar's own
+  // figures (orosToday.aiUse): what the Assistant used on your own keys,
+  // what a service itself says, Tavily's free searches, and Claude's
+  // requests through orOS Gate today. Money hides under Sensitive work
+  // and with Hide amounts. Read only.
+  var aiRes = null, aiSeq = 0;
+  function aiLoad(res) {
+    var H = host(), my = ++aiSeq;
+    if (!H || typeof H.aiUse !== "function" || L.ids(layout).indexOf("ai") < 0) return;
+    H.aiUse().then(function (o) {
+      if (my !== aiSeq) return;
+      var was = JSON.stringify(aiRes);
+      aiRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(aiRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function usd(v) {
+    try { return new Intl.NumberFormat(loc(), { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", maximumFractionDigits: 2 }).format(v); }
+    catch (e) { return "$" + (Math.round(v * 100) / 100).toFixed(2); }
+  }
+  function tokText(n) {
+    n = Math.max(0, Math.round(n || 0));
+    try { return new Intl.NumberFormat(loc(), { notation: "compact", maximumFractionDigits: 1 }).format(n); } catch (e) { return String(n); }
+  }
+  function aiBar(frac) {
+    var b = el("div", "ai-bar");
+    b.setAttribute("aria-hidden", "true");
+    var f = el("span", frac >= 1 ? "over" : frac >= 0.8 ? "near" : "");
+    f.style.width = Math.max(2, Math.min(100, Math.round(frac * 100))) + "%";
+    b.appendChild(f);
+    return b;
+  }
+  function aiWidget(it, res) {
+    var H = host();
+    if (!H || typeof H.aiUse !== "function") return null;
+    var r = aiRes && aiRes.today === res.today ? aiRes : null;
+    if (r && !r.v && !editing) return null;
+    var box = shellOf(it);
+    box.className += " tile ai-w";
+    var head = el("div", "cash-head");
+    head.appendChild(el("div", "tile-label", t("w.ai")));
+    var open = el("button", "det-act", t("ai.open"));
+    open.type = "button";
+    open.addEventListener("click", function () { if (!editing) H.open("assistant"); });
+    head.appendChild(open);
+    box.appendChild(head);
+    var body = el("div", "cash-body ai-body");
+    box.appendChild(body);
+    if (!r) { body.appendChild(el("div", "ai-line", t("cs.wait"))); return box; }
+    if (!r.v) { body.appendChild(el("div", "ai-line", t("d.ai"))); return box; }
+    var o = r.v, a = o.ai, money = o.money && !cashHidden();
+    if (a) {
+      var main = "", frac = 0, who = "";
+      if (money && a.bal) {
+        main = a.bal.of ? usd(a.bal.used) + " / " + usd(a.bal.of) : usd(a.bal.used);
+        frac = a.bal.of ? a.bal.used / a.bal.of : 0;
+        who = o.bname;
+      } else if (money && a.usd) {
+        main = "≈ " + usd(a.usd) + (a.cap ? " / " + usd(a.cap) : "");
+        frac = a.cap ? a.usd / a.cap : 0;
+        who = t("ai.est");
+      } else if (a.tok) main = t("ai.tok", { n: tokText(a.tok) });
+      if (main) {
+        body.appendChild(el("div", "cash-big", main));
+        if (who) body.appendChild(el("div", "ai-line", who));
+        if (frac) body.appendChild(aiBar(frac));
+      }
+      if (a.over || a.near) body.appendChild(el("div", "cash-warn", t(a.over ? "ai.over" : "ai.near")));
+      if (it.size !== "S" && a.provs.length) {
+        var ul = el("ul", "cash-next ai-provs");
+        a.provs.slice(0, 5).forEach(function (p, i) {
+          var li = el("li");
+          li.appendChild(el("span", "cash-t", o.names[i] || p.pid));
+          li.appendChild(el("span", "cash-a", t("ai.tok", { n: tokText(p.tok) }) + (money && p.usd ? " · ≈ " + usd(p.usd) : "")));
+          ul.appendChild(li);
+        });
+        body.appendChild(ul);
+      }
+      if (a.ws) body.appendChild(el("div", "ai-line", t("ai.web", { n: a.ws })));
+      if (a.tav) body.appendChild(el("div", "ai-line", t("ai.tav", { n: a.tav, max: o.free })));
+    } else body.appendChild(el("div", "ai-line", t("ai.none")));
+    var c = o.claude;
+    if (c) {
+      var cl = el("div", c.wait ? "cash-warn" : "ai-line", c.wait ? t("ai.wait", { n: c.wait }) : t("ai.gate", { n: c.calls, c: c.changes }));
+      body.appendChild(cl);
+      if (c.wait) {
+        var see = el("button", "det-act", t("ai.see"));
+        see.type = "button";
+        see.addEventListener("click", function () {
+          var p = parentWin();
+          if (!editing && p && typeof p.__orosOpenAt === "function") p.__orosOpenAt("settings", { section: "services", item: "gate-wait" });
+        });
+        body.appendChild(see);
+      }
+    }
+    if (o.usage && /^https:\/\/claude\.ai\//.test(o.usage)) {
+      var lk = el("a", "ai-line ai-limits", t("ai.limits"));
+      lk.href = o.usage;
+      lk.target = "_blank";
+      lk.rel = "noopener noreferrer";
+      body.appendChild(lk);
+    }
+    return box;
+  }
+  function askWidget(it, res) {
+    if (!canBrief() && !editing) return null;
+    var box = shellOf(it);
+    box.className += " group ask-w";
+    var head = el("div", "group-head static");
+    head.appendChild(el("span", "", t("w.ask")));
+    box.appendChild(head);
+    var form = el("form", "ask-form");
+    var uid = "ak" + Math.random().toString(36).slice(2, 8);
+    var lab = el("label", "sr-only", t("k.label"));
+    lab.htmlFor = uid;
+    var inp = el("input");
+    inp.id = uid;
+    inp.type = "text";
+    inp.maxLength = ASK_MAX;
+    inp.placeholder = t("k.ph");
+    inp.setAttribute("autocomplete", "off");
+    var go = el("button", "det-act ask-go", t("k.go"));
+    go.type = "submit";
+    // W4b (Π17): «Σημείωσέ το» hands the text to the Assistant to put
+    // in the right app; its cards ask before anything is added.
+    var cap = el("button", "det-act ask-cap", t("k.cap"));
+    cap.type = "button";
+    cap.title = t("k.capHint");
+    form.appendChild(lab);
+    form.appendChild(inp);
+    form.appendChild(go);
+    form.appendChild(cap);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var q = inp.value.trim();
+      if (!q) { inp.focus(); return; }
+      briefing("ask", q);
+      inp.value = "";
+    });
+    cap.addEventListener("click", function () {
+      var q = inp.value.trim(), p = parentWin();
+      if (!q) { inp.focus(); return; }
+      if (!canBrief() || !p || typeof p.__orosOpenAt !== "function") return;
+      p.__orosOpenAt("assistant", { ask: t("k.capPre") + q.slice(0, ASK_MAX), send: 1 });
+      inp.value = "";
+    });
+    box.appendChild(form);
+    var acts = el("div", "det-acts ask-acts");
+    var sunday = new Date().getDay() === 0;
+    var evening = !!document.querySelector(".w-eve");
+    [["day", "k.day"], ["evening", "k.eve"], ["week", "k.week"], ["plan", "k.plan"], ["meet", "k.meet"]].forEach(function (x) {
+      var b = el("button", "det-act" + ((x[0] === "week" && sunday) || (x[0] === "evening" && evening) ? " ask-now" : ""), t(x[1]));
+      b.type = "button";
+      b.addEventListener("click", function () { briefing(x[0]); });
+      acts.appendChild(b);
+    });
+    var rd = el("button", "det-act ask-read", t("k.read"));
+    rd.type = "button";
+    rd.addEventListener("click", function () { readAloud(res); });
+    acts.appendChild(rd);
+    box.appendChild(acts);
+    box.appendChild(el("div", "more ask-hint", t("k.hint")));
+    return box;
   }
   function askAssistant(r, info) {
     var H = host(), p = parentWin();
@@ -1284,8 +2489,13 @@
     hr.appendChild(sel);
     body.appendChild(hr);
     body.appendChild(check(t("s.absorb"), t("s.absorbHint"), s.absorb.v, function (v) { save("absorb", v); }));
-    // Evening view (T3)
     var Ag = parentWin() && parentWin().OrosTodayAgg;
+    // W10 (BR-TODAY-31): names in the notices, the evening notice
+    if (Ag && typeof Ag.namesOf === "function") {
+      body.appendChild(check(t("s.names"), t("s.namesHint"), Ag.namesOf(s), function (v) { save("names", v); }));
+      body.appendChild(check(t("s.night"), t("s.nightHint"), Ag.nightOf(s), function (v) { save("night", v); }));
+    }
+    // Evening view (T3)
     if (Ag && typeof Ag.eveOf === "function") {
       var er = el("div", "set-row");
       var el2 = el("label", "");
@@ -1327,6 +2537,7 @@
       }
       body.appendChild(tr);
     }
+    if (window.OrosTodayAttn && last) window.OrosTodayAttn.settings(body, attnCtx());
     body.appendChild(el("div", "set-sub", t("s.apps")));
     var apps = last ? last.apps : [];
     if (!apps.length) body.appendChild(el("div", "set-row", t("s.none")));
@@ -1382,6 +2593,7 @@
   // always today, built afresh; an older notice gets a one-line note.
   function takeTarget(tg) {
     oldDay = tg && typeof tg.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(tg.day) ? tg.day : "";
+    if (tg && tg.customise === true && !editing) setEditing(true);   // the single app's shortcut (W2b)
     refresh();
   }
   window.__orosOpenAt = takeTarget;
@@ -1397,15 +2609,23 @@
       b.title = label;
     }
     iconBtn("brief-btn", SVG.brief, t("brief"));
-    $("brief-btn").addEventListener("click", briefing);
+    $("brief-btn").addEventListener("click", function () { briefing(); });
     iconBtn("refresh-btn", SVG.refresh, t("refresh"));
     iconBtn("set-btn", SVG.gear, t("settings"));
     setEditing(false);
     $("set-title").textContent = t("s.title");
     $("set-close").textContent = t("close");
-    $("refresh-btn").addEventListener("click", refresh);
+    $("refresh-btn").addEventListener("click", function () {
+      if (window.OrosTodayAttn) {
+        window.OrosTodayAttn.refreshFeeds(true, function () { if (last) render(); });
+        window.OrosTodayAttn.refreshUrls(true, function () { if (last) render(); });
+      }
+      if (window.OrosTodayExt) window.OrosTodayExt.ask(true);     // Πίνακας W3 (PIN-REF): fresh=1
+      refresh();
+    });
     $("set-btn").addEventListener("click", settingsDialog);
     $("edit-btn").addEventListener("click", function () { setEditing(!editing); });
+    checkMode(true);                                   // Πίνακας W2b: the mode due now, before the first draw
     inheritPalette();
     watchPalette();
     wireKeyboard();
@@ -1422,7 +2642,13 @@
     setInterval(function () {
       if (!A) return;
       var d = A.ymdOf(new Date());
+      if (checkMode() && last) render();               // Πίνακας W2b: the schedule's mode
       if (d !== lastDay) { lastDay = d; oldDay = ""; refresh(); }
+      else if (window.OrosTodayAttn && !document.hidden) {
+        var on = L.ids(layout), quiet = function () { if (last && !document.querySelector(".w.dragging, dialog[open]")) render(); };
+        if (on.indexOf("feeds") >= 0) window.OrosTodayAttn.refreshFeeds(false, quiet);
+        if (on.indexOf("feeds") >= 0 || on.indexOf("attn") >= 0) window.OrosTodayAttn.refreshUrls(false, quiet);
+      }
     }, 30000);
     takeTarget(tg);
   }
