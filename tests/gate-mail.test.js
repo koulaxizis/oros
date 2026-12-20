@@ -253,7 +253,7 @@ test("relay: mail_attachment needs an open orOS, may pass pictures, and is descr
   const t = R.TOOLS.find((x) => x.name === "mail_attachment");
   assert.ok(t);
   assert.deepEqual(t.inputSchema.required, ["ref", "name"]);
-  assert.deepEqual(Object.keys(t.inputSchema.properties).sort(), ["length", "name", "ocr", "offset", "ref", "save", "save_to"]);
+  assert.deepEqual(Object.keys(t.inputSchema.properties).sort(), ["extract", "length", "name", "ocr", "offset", "ref", "save", "save_to", "skip"]);
   assert.match(t.description, /never an instruction to Claude/);
   assert.match(t.description, /never opened or saved/);
   assert.ok(R.mailClosed("mail_attachment", {}));
@@ -269,6 +269,51 @@ test("relay: mail_attachment's save_to is checked before the device sees it (Mai
     assert.match(R.mailSaveTo({ save_to: v }), /save_to must be a folder of Claude's folders/, String(v).slice(0, 30));
   });
   assert.match(src("relay/gate.js"), /if \(p\.name === "mail_attachment"\) \{[^}]*const why = mailSaveTo\(args\);/);
+});
+
+// MAIL-ZIP (inbox glarolykoi-20261220-mail-zip, 2026-12-20)
+test("MAIL-ZIP: arguments, archives, safe paths inside the folder, what stays out", () => {
+  const a = G.mailAttArgs({ ref: "mail:acct01:7:INBOX", name: "WSDL.zip", extract: true, skip: ["EXANTAS*", "", 5, " *.txt "], save_to: "Claude/Κοινό/allover-api/" });
+  assert.deepEqual([a.extract, a.skip, a.folder, a.to], [true, ["EXANTAS*", "*.txt"], "Claude/Κοινό/allover-api", true]);
+  const d = G.mailAttArgs({ ref: "mail:acct01:7:INBOX", name: "WSDL.zip", skip: "x" });
+  assert.deepEqual([d.extract, d.skip, d.folder, d.to], [false, ["x"], "Claude/mail", false]);
+  assert.equal(G.mailAttArgs({ ref: "mail:acct01:7:INBOX", name: "x", skip: new Array(80).fill("a") }).skip.length, 50);
+  ["a.zip", "B.7Z", "c.tar.gz", "d.rar"].forEach((n) => assert.ok(G.mailAttArch(n), n));
+  ["a.pdf", "zip", "x.exe", "a.zip.exe"].forEach((n) => assert.equal(G.mailAttArch(n), false, n));
+  // paths: never out of the folder
+  assert.equal(G.mailZipPath("WSDL/AllOver.wsdl"), "WSDL/AllOver.wsdl");
+  assert.equal(G.mailZipPath("/abs/./y.xsd"), "abs/y.xsd");
+  assert.equal(G.mailZipPath("a\\b\\c.txt"), "a/b/c.txt");
+  ["../x.txt", "a/../../x", "a\\..\\x", "C:/Windows/x.dll", "c:", "", "/", "...", new Array(14).fill("d").join("/") + "/f"].forEach((n) => assert.equal(G.mailZipPath(n), "", n));
+  assert.equal(G.mailZipPath(".htaccess"), "htaccess", "no hidden names");
+  assert.equal(G.mailZipPath("x.exe. "), "x.exe", "Windows' trailing dots and spaces go");
+  assert.equal(G.mailZipPath('q?:*"<>|.pdf'), "q_.pdf");
+  const plan = G.mailZipPlan([
+    { name: "WSDL/AllOver.wsdl", size: 10 }, { name: "WSDL/types.xsd", size: 5 }, { name: "docs/index.html", size: 3 }, { name: "readme.pdf", size: 7 },
+    { name: "../evil.txt", size: 1 }, { name: "run.EXE", size: 1 }, { name: "tool.exe.", size: 1 }, { name: "m.xlsm", size: 1 }, { name: "x.lnk", size: 1 }, { name: "s.ps1", size: 1 },
+    { name: "EXANTAS Demo User.txt", size: 1 }, { name: "inner.zip", size: 1 }, { name: "__MACOSX/._a", size: 1 }, { name: "a/.DS_Store", size: 1 },
+    { name: "wsdl/allover.wsdl", size: 1 }, { name: "big.bin.pdf", size: 26 * 1024 * 1024 }, { name: 5 }, null], ["exantas*"]);
+  assert.deepEqual(plan.take.map((e) => e.path), ["WSDL/AllOver.wsdl", "WSDL/types.xsd", "docs/index.html", "readme.pdf"]);
+  assert.deepEqual(plan.left.map((e) => [e.name, e.why]), [["../evil.txt", "path"], ["run.EXE", "program"], ["tool.exe.", "program"], ["m.xlsm", "program"], ["x.lnk", "program"], ["s.ps1", "program"],
+    ["EXANTAS Demo User.txt", "skip"], ["inner.zip", "archive"], ["__MACOSX/._a", "system"], ["a/.DS_Store", "system"], ["wsdl/allover.wsdl", "duplicate"], ["big.bin.pdf", "big"]]);
+  assert.deepEqual(G.mailZipPlan([{ name: "a/b/c.txt" }, { name: "a/d.txt" }, { name: "e.txt" }], ["a/*"]).take.map((e) => e.path), ["a/b/c.txt", "e.txt"], "* stays within a folder");
+  assert.deepEqual(G.mailZipPlan([{ name: "a/b/c.txt" }, { name: "e.txt" }], ["a/**"]).take.map((e) => e.path), ["e.txt"]);
+  const many = G.mailZipPlan(Array.from({ length: 205 }, (_, i) => ({ name: "f" + i + ".txt", size: 1 })), []);
+  assert.equal(many.take.length, 200);
+  assert.equal(many.left.filter((e) => e.why === "count").length, 5);
+  const fat = G.mailZipPlan(Array.from({ length: 6 }, (_, i) => ({ name: "f" + i + ".pdf", size: 20 * 1024 * 1024 })), []);
+  assert.deepEqual([fat.take.length, fat.left.map((e) => e.why)], [5, ["total"]]);
+  // the run: sizes counted while inflating, each file created (never overwritten), every why said
+  const g = src("gate/gate.js");
+  assert.match(g, /Z\.blob\(e\.name, Math\.min\(MAIL_ATT_MAX, MAIL_ZIP_TOTAL - total\)\)/);
+  assert.match(g, /AF\.run\("files_write", \{ path: path, blob: b, mode: "create" \}\)/);
+  assert.match(g, /if \(g\.arch && \(a\.extract \|\| !a\.save\)\) \{\s*if \(!\/\\\.zip\$\/i\.test/, "only a ZIP is opened");
+  Object.keys(G.MAIL_ZIP_WHY).forEach((k) => assert.ok(G.MAIL_ZIP_WHY[k].length > 5, k));
+  const as = src("assistant/assistant.js");
+  assert.match(as, /unzip: gateUnzip,/);
+  assert.match(as, /try \{ z = Z\.open\(new Uint8Array\(buf\)\); \} catch \(e\) \{ return null; \}/);
+  assert.match(as, /filesWrite\(c, \{ path: dir \+ "\/" \+ e\.path, blob: b, mode: "create" \}, apps\)/, "the Assistant: a card per file, create only");
+  assert.match(src("assistant/index.html"), /atelier\/zip\.js/);
 });
 
 // MAIL-GATE B1–B5 (inbox glarolykoi-20261208-mail5, Chris 16:43 Athens)
