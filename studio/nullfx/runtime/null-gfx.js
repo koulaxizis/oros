@@ -258,6 +258,8 @@
   // ---------------------------------------------------------------- input (not yet) -----
   Gfx.prototype.getchar = function () { return 0; };
   Gfx.prototype.showmenu = function () { return 0; };
+  // no files are dropped on the page (Sampler's GFX reads a dropped file's path in REAPER)
+  Gfx.prototype.getdropfile = function () { return 0; };
   Gfx.prototype.setcursor = function () { return 0; };
   Gfx.prototype.muladdrect = function () { return 0; };
 

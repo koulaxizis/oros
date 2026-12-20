@@ -17,7 +17,7 @@
       sliderAutomate: function (mask) { owner.changed |= mask; if (owner.onAutomate) owner.onAutomate(mask); return 0; },
       sliderShow: function (mask) { return mask; },
       // files: owner.files[handle] = { channels, srate, data: Float64Array (interleaved), pos }
-      fileOpen: function (h) { return owner.openFile(h); },
+      fileOpen: function (h, sl) { return owner.openFile(h, sl); },
       fileClose: function (h) { if (owner.open[h]) delete owner.open[h]; return 0; },
       fileAvail: function (h) {
         if (h === 0 && owner.ser) return owner.ser.write ? -1 : owner.ser.data.length - owner.ser.pos; // as in REAPER's @serialize
@@ -45,6 +45,15 @@
         var f = owner.open[h];
         if (!f || f.pos >= f.data.length) return cur;
         return f.data[f.pos++];
+      },
+      // a line of a text file (with its newline), into string d; 0 at the end
+      fileString: function (S, h, d) {
+        var f = owner.open[h];
+        if (!f || f.text == null || f.tpos >= f.text.length) return 0;
+        var e = f.text.indexOf("\n", f.tpos), t = f.text.slice(f.tpos, e < 0 ? f.text.length : e + 1);
+        f.tpos += t.length;
+        S.put(d, t);
+        return t.length;
       },
       riffCh: 0, riffSr: 0,
       // MIDI of the current block: midiRecv() moves the next event into mo (offset), m1..m3
@@ -106,21 +115,37 @@
     this.inst.setSlider(i, v);
     this.mustSlider = true;
   };
-  // file sliders: the value is an index into the folder's file list; the host resolves it
-  Effect.prototype.openFile = function (h) {
+  // files of filename:N lines (FX.filenames, Drum Kit's kits): files[N], handed over by the
+  // host like a file slider's, as { channels, srate, data } (audio, file_riff/file_mem) or
+  // { channels: 0, srate: 0, data } with the numbers of a text file (file_var: one number per
+  // line or comma, see parseNumbers). setFiles() adds them and runs @init again, so the effect
+  // reads them as REAPER does when it loads (a kit chosen before its files came is read now).
+  Effect.prototype.setFiles = function (files) {
+    for (var k in files) this.files[k] = files[k];
+    this.mustInit = true;
+  };
+  // file sliders: the value is an index into the folder's file list; the host resolves it and
+  // hands the file over as files["slider" + N]. file_open(sliderN) passes N (sl) and opens that
+  // file; file_open("path") or file_open(#str) opens files[path] (a path the host knows, e.g.
+  // Sample Keys' "null_jsfx_keys/studio/audio/x.wav", byte for byte as the string holds it);
+  // file_open(N) the filename:N line's files[N]
+  Effect.prototype.openFile = function (h, sl) {
     var key = this.inst.str ? this.inst.str.get(h) : "";
-    var src = this.files[key] || this.files[h];
-    if (!src) {
-      // a slider number (file_open(sliderN)) picks the file chosen on that slider
+    var src = sl ? this.files["slider" + sl] : null;
+    if (!src && !sl) src = this.files[key] || this.files[h];
+    if (!src && !sl && !key && !(this.FX.filenames && this.FX.filenames[h] != null)) {
+      // a slider's value passed on (h = slider1; file_open(h)) picks the file chosen on the
+      // first file slider; never a missing filename:N file or a path
       var s = this.FX.sliders.filter(function (x) { return x.path; })[0];
       src = s ? this.files["slider" + s.i] : null;
     }
     if (!src) return -1;
     var handle = this.nextHandle++;
-    this.open[handle] = { channels: src.channels, srate: src.srate, data: src.data, pos: 0 };
+    this.open[handle] = { channels: src.channels, srate: src.srate, data: src.data || [], pos: 0, text: src.text, tpos: 0 };
     return handle;
   };
-  // tempo, playing, position (s), beat position, ts num/denom
+  // tempo (quarter notes per minute), playing, position (s), beat position (REAPER's beat_position:
+  // the time signature's beats, eighths in 9/8), ts num/denom
   Effect.prototype.setTime = function (t) {
     // REAPER re-runs @init at transport start, unless @init set ext_noinit
     if (t.playing && !this.playing && !this.inst.getHost("ext_noinit")) this.mustInit = true;
@@ -217,7 +242,18 @@
     return { midi: out, time: time };
   };
 
-  var API = { Effect: Effect, NO_GFX: NO_GFX, Sched: Sched };
+  // the numbers of a text file as the JSFX engine's file_var reads them: one number per line or
+  // comma, at the start of its part ('.' as the decimal point), parts without one skipped
+  function parseNumbers(text) {
+    var out = [], parts = String(text).split(/[\n,]/);
+    for (var i = 0; i < parts.length; i++) {
+      var m = /^\s*[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?/.exec(parts[i]);
+      if (m) out.push(parseFloat(m[0]));
+    }
+    return Float64Array.from(out);
+  }
+
+  var API = { Effect: Effect, NO_GFX: NO_GFX, Sched: Sched, parseNumbers: parseNumbers };
   g.NULLFXHost = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;
 })(typeof globalThis !== "undefined" ? globalThis : this);

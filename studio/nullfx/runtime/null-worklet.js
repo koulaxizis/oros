@@ -54,6 +54,9 @@
           s.fx.setSlider(m.i, +m.v);
         }
         break;
+      // the files of filename:N lines (Drum Kit's kits): { N: { channels, srate, data } }; the
+      // effect runs @init again and reads them
+      case "files": if (s && m.files) s.fx.setFiles(m.files); break;
       case "peek": if (s) this.peek(s, m.req); break;
       case "getstate": this.post({ type: "state", uid: m.uid, req: m.req, data: s ? s.fx.getState() : null }); break;
     }
@@ -102,12 +105,21 @@
     return { uid: it.uid, id: it.id, FX: FX, fx: fx, bypass: false, ins: ins };
   };
 
+  // beat_position as REAPER gives it: the tempo counts quarter notes, the beat position counts the
+  // time signature's beats (eighths in 9/8 or 7/8); the effects turn it back into quarter notes
+  // with ts_denom. In x/4 it is the quarter-note position itself.
+  function beatOf(T) {
+    var q = T.position * T.tempo / 60;
+    return T.denom !== 4 ? q * T.denom / 4 : q;
+  }
+
   NullFxChain.prototype.setTime = function (t) {
     var T = this.time;
     if (t.tempo > 0) T.tempo = +t.tempo;
     if (t.num > 0) T.num = +t.num;
     if (t.denom > 0) T.denom = +t.denom;
-    if (t.position != null) { T.position = +t.position; T.beat = T.position * T.tempo / 60; }
+    if (t.position != null) T.position = +t.position;
+    T.beat = beatOf(T);
     if (t.playing != null) T.playing = !!t.playing;
     this.timeDirty = true;
   };
@@ -165,7 +177,7 @@
       }
     }
     this.timeDirty = false;
-    if (T.playing) { T.position += n / sampleRate; T.beat = T.position * T.tempo / 60; }
+    if (T.playing) { T.position += n / sampleRate; T.beat = beatOf(T); }
     if (out[0]) out[0].set(n === BLOCK ? a0 : a0.subarray(0, n));
     if (out[1]) out[1].set(n === BLOCK ? a1 : a1.subarray(0, n));
     for (i = 2; i < out.length; i++) out[i].fill(0);
