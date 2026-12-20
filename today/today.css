@@ -403,10 +403,12 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 /* ---------- 6. Wide screens + reduced motion ---------- */
 @media (min-width: 900px) {
   #main { padding: 16px 20px 40px; }
-  #cols > .w.size-S { grid-column: span 3; }
-  #cols > .w.size-M { grid-column: span 6; }
-  #cols > .w.size-L { grid-column: span 9; }
-  #cols > .w.size-F { grid-column: 1 / -1; }
+  /* :not(.edit-card) matches the weight of the 600 px rule above,
+     which would otherwise keep S at half a row. */
+  #cols > .w.size-S:not(.edit-card) { grid-column: span 3; }
+  #cols > .w.size-M:not(.edit-card) { grid-column: span 6; }
+  #cols > .w.size-L:not(.edit-card) { grid-column: span 9; }
+  #cols > .w.size-F:not(.edit-card) { grid-column: 1 / -1; }
   /* Masonry (wave 49, today.js flow): two stacks, no gaps */
   .mason { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
   .mcol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -489,3 +491,37 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .profiles { margin-bottom: 14px; }
 .profiles h2 { font-size: 1rem; margin-bottom: 4px; }
 .prof-btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+/* Windows and groups (Πίνακας W2a) */
+.w-title { font-size: 0.78rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 4px 2px; overflow-wrap: anywhere; }
+.w-min-btn, .grp-head {
+  width: 100%; display: flex; align-items: center; gap: 8px; min-height: 44px;
+  padding: 8px 12px; text-align: start; font-weight: 700; color: inherit;
+  background: var(--panel-bg); border: 1px solid var(--border); border-radius: 14px;
+}
+.w-min-btn span:nth-child(2), .grp-name { min-width: 0; overflow-wrap: anywhere; }
+.w-min-btn:hover, .w-min-btn:focus-visible, .grp-head:hover, .grp-head:focus-visible { background: var(--accent-soft); }
+.w-min-btn .chev, .grp-head .chev { display: inline-flex; color: var(--text-dim); transition: transform 0.15s; }
+.w-min-btn .chev, .grp-head[aria-expanded="false"] .chev { transform: rotate(-90deg); }
+.grp-head { background: transparent; border: 0; border-bottom: 2px solid var(--border); border-radius: 0; padding-left: 4px; font-size: 1rem; }
+.grp-head .count, .edit-grp .count { margin-left: auto; font-size: 0.8rem; font-weight: 600; color: var(--text-dim); flex: none; }
+.edit-grp { background: var(--accent-soft); border: 1px solid var(--border); border-radius: 14px; }
+.edit-grp .grp-in { flex: 1; font-weight: 700; }
+.edit-card.in-grp { margin-left: 14px; border-left: 3px solid var(--accent); }
+.e-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 8px 8px 52px; }
+.e-in {
+  min-height: 36px; padding: 4px 8px; min-width: 0;
+  background: var(--bg, transparent); border: 1px solid var(--border); border-radius: 8px;
+}
+.e-in.name-in { flex: 1 1 160px; }
+.e-in.grp { flex: 0 1 auto; max-width: 100%; }
+.e-btn.font { padding: 0 8px; border-color: var(--border); font-size: 0.8rem; font-weight: 700; }
+.e-check { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85rem; min-height: 36px; }
+.e-font-all { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 4px; font-weight: 600; }
+@media (max-width: 480px) {
+  .e-more { padding-left: 8px; }
+  .edit-card.in-grp { margin-left: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w-min-btn .chev, .grp-head .chev { transition: none; }
+}

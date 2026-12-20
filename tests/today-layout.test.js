@@ -180,3 +180,91 @@ test("stack: each card to the shorter column, ties left, order kept", () => {
   assert.deepEqual(L.stack([]), []);
   assert.deepEqual(L.stack([NaN, -3, 10]), [0, 0, 0]);                 // no height counts as 0
 });
+
+// Πίνακας W2a: windows (name, minimised, text size) and groups.
+test("W2a windows: a name is cleaned and cut, minimised and text size are kept, a W1 layout is unchanged", () => {
+  let l = L.defaults();
+  l = L.setName(l, "clock", "  Office\u0000 \u202eclock  ");
+  l = L.setName(l, "water", "x".repeat(80));
+  l = L.setMin(l, "habits", true);
+  l = L.setFont(l, "clock", 2);
+  l = L.setFont(l, "water", 7);                                   // not a step: back to normal
+  const it = (id) => l.items.find((x) => x.id === id);
+  assert.equal(it("clock").name, "Office clock");
+  assert.equal(Array.from(it("water").name).length, L.NAME_MAX);
+  assert.equal(it("habits").min, true);
+  assert.equal(it("clock").f, 2);
+  assert.equal("f" in it("water"), false);
+  assert.equal(L.isDefault(l), false);
+  // round trip through storage
+  assert.deepEqual(L.parse(JSON.stringify(l)), l);
+  // back again → the plain W1 items
+  l = L.setName(L.setName(L.setMin(L.setFont(l, "clock", 0), "habits", false), "clock", ""), "water", "   ");
+  assert.equal(L.isDefault(l), true);
+  // a W1 (v3) layout reads the same
+  const w1 = { v: 3, items: [{ id: "top", size: "F" }, { id: "clock", size: "S" }] };
+  assert.deepEqual(L.norm(w1), w1);
+});
+
+test("W2a text size: widget and global steps add up, capped; nextFont cycles", () => {
+  let l = L.setGlobalFont(L.defaults(), 2);
+  assert.equal(L.zoom(l, { f: 2 }), 1.6);
+  assert.equal(L.zoom(L.setGlobalFont(l, -1), { f: -1 }), 0.7);
+  assert.equal(L.zoom(L.defaults(), {}), 1);
+  assert.equal(L.zoom(l, null), 1.3);
+  assert.deepEqual([0, 1, 2, -1].map(L.nextFont), [1, 2, -1, 0]);
+  assert.equal(L.norm({ v: 3, items: [], font: "big" }).font, undefined);
+  assert.equal(L.isDefault(l), false);
+});
+
+test("W2a groups: new, join, rename, minimise, move, remove; members stand together", () => {
+  let l = L.defaults();
+  const r = L.newGroup(l, "clock", "  Work  ");
+  assert.equal(r.id, "g1");
+  l = L.setGroup(r.layout, "todos", "g1");
+  const bl = L.blocks(l);
+  const g = bl.find((b) => b.group);
+  assert.deepEqual(g.items.map((x) => x.id), ["clock", "todos"]);
+  assert.equal(g.group.name, "Work");
+  // a stored layout with members apart is put together at the first one
+  const apart = { v: 3, groups: [{ id: "g1", name: "A" }], items: [{ id: "top", size: "F", g: "g1" }, { id: "clock", size: "S" }, { id: "water", size: "S", g: "g1" }] };
+  assert.deepEqual(L.ids(apart), ["top", "water", "clock"]);
+  // unknown group, bad id, empty group → dropped
+  const bad = L.norm({ v: 3, groups: [{ id: "x" }, { id: "g2" }, { id: "g3", name: "<b>" }], items: [{ id: "top", size: "F", g: "g9" }, { id: "clock", size: "S", g: "g3" }] });
+  assert.deepEqual(bad.groups, [{ id: "g3", name: "<b>" }]);
+  assert.equal("g" in bad.items[0], false);
+  // moving: outside a group a widget steps over the whole group
+  const before = L.ids(l), gi = before.indexOf("clock");
+  const outside = before[gi + 2];
+  l = L.moveId(l, outside, -1);
+  assert.deepEqual(L.ids(l).slice(gi, gi + 3), [outside, "clock", "todos"]);
+  // inside a group only among its own
+  assert.deepEqual(L.ids(L.moveId(l, "clock", -1)), L.ids(l));
+  assert.deepEqual(L.ids(L.moveId(l, "todos", -1)).slice(gi + 1, gi + 3), ["todos", "clock"]);
+  // the group itself moves as one block
+  l = L.moveGroup(l, "g1", -1);
+  assert.deepEqual(L.ids(l).slice(gi, gi + 3), ["clock", "todos", outside]);
+  l = L.setGroupMin(L.renameGroup(l, "g1", "Office"), "g1", true);
+  assert.deepEqual(L.groups(l), [{ id: "g1", name: "Office", min: true }]);
+  // the last member leaving ends the group; removing keeps the widgets
+  const left = L.setGroup(L.setGroup(l, "clock", ""), "todos", "");
+  assert.equal(left.groups, undefined);
+  const gone = L.removeGroup(l, "g1");
+  assert.equal(gone.groups, undefined);
+  assert.equal(L.ids(gone).length, L.ids(l).length);
+  // a profile clears groups and names
+  assert.equal(L.profile("home").groups, undefined);
+});
+
+test("W2a: no more than GROUPS_MAX groups; drawing stays text only", () => {
+  let l = L.defaults();
+  L.ORDER.slice(0, L.GROUPS_MAX + 2).forEach((id) => { l = L.newGroup(l, id, id).layout; });
+  assert.equal(L.groups(l).length, Math.min(L.GROUPS_MAX, L.ids(l).length));
+  const src = fs.readFileSync(path.join(ROOT, "today/today.js"), "utf8");
+  assert.match(src, /el\("span", "grp-name", groupName\(g\)\)/);
+  assert.match(src, /el\("div", "w-title", it\.name\)/);
+  ["e.rename", "fz.all", "g.new", "g.remove", "v.show"].forEach((k) => {
+    assert.ok(src.split('"' + k + '"').length >= 3, k + " in EN and EL");
+    assert.ok(fs.readFileSync(path.join(ROOT, "i18n/de/today.js"), "utf8").indexOf('"' + k + '"') > 0, k + " in DE");
+  });
+});

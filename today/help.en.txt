@@ -122,6 +122,12 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - In `Customise`, `Profiles` sets the whole screen in one tap: `Everything` (every widget, the start), `Freelancer`, `Small e-shop`, `Creator / artist`, `Student`, `Home / family`. Then add or remove what you like; `Undo` brings back the screen you had.
 - Each widget has four sizes on a 12-column grid: `Small` (a quarter), `Medium` (half), `Large` (three quarters) and `Full width`. On a phone every widget takes the whole width, and two small tiles share a row.
 
+## Windows and groups
+- In `Customise`, under each widget: a name of your own (empty = its usual name), a text size button (`Smaller`, `Normal`, `Larger`, `Largest`), `Minimised` (only its title shows; tap it to open it again) and a group.
+- `New group…` makes a group with that widget in it; choose the same group for other widgets. A group has a heading you can rename, move up or down as one, minimise to its heading, or remove (its widgets stay). Tap a group's heading on the Dashboard to close or open it.
+- `Text size (all widgets)` makes every widget bigger or smaller; a widget's own size adds to it.
+- Names, groups and sizes are kept on this device only, like the rest of the layout.
+
 ## Attention and feed files
 - `Attention` gathers what needs you from every app (late tasks and those due today are `Now`, the next days `Soon`) and from feed files: `Now`, `Soon`, `Deadline`, `Good to know`. At most 7 `Now` items show open; the rest wait under one button.
 - The `⋯` button of a line tells why it shows and lets you hide it until tomorrow, until Monday, or until it changes (`I know`), or stop a source (`Not interested`). `Show them again` brings everything back.
