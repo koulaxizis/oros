@@ -80,6 +80,8 @@
       "s.title": "Dashboard settings",
       "s.on": "Daily summary", "s.onHint": "One notice a day when something is late or due today.",
       "s.hour": "From", "s.hourHint": "The notice comes on the first open of orOS after this time.",
+      "s.names": "Name the first three in the morning notice", "s.namesHint": "The notice says what comes first in Now. Never from a sensitive app, a private area you closed, or during Sensitive work.",
+      "s.night": "Evening notice about tomorrow", "s.nightHint": "At the evening hour below: how many things tomorrow and from what time. Off: nothing in the evening.",
       "s.absorb": "Quiet the morning reminders the summary covers",
       "s.absorbHint": "Plants, chores, pet care, garage, to-dos, quotes, name days, the Minimalism proposal and the weather briefing stay quiet once the summary has come. Reminders at a set time still ring.",
       "s.apps": "Apps in the summary", "s.sens": "sensitive",
@@ -250,6 +252,8 @@
       "s.title": "Ρυθμίσεις Πίνακα",
       "s.on": "Ημερήσια σύνοψη", "s.onHint": "Μία ειδοποίηση τη μέρα, όταν κάτι έχει καθυστερήσει ή λήγει σήμερα.",
       "s.hour": "Από", "s.hourHint": "Η ειδοποίηση έρχεται στο πρώτο άνοιγμα του orOS μετά από αυτή την ώρα.",
+      "s.names": "Τα τρία πρώτα στην πρωινή ειδοποίηση", "s.namesHint": "Η ειδοποίηση λέει τι έρχεται πρώτο στο Τώρα. Ποτέ από ευαίσθητη εφαρμογή, από ιδιωτική περιοχή που έκλεισες ή όσο είναι ενεργή η Ευαίσθητη δουλειά.",
+      "s.night": "Βραδινή ειδοποίηση για το αύριο", "s.nightHint": "Την ώρα του βραδιού παρακάτω: πόσα έχεις αύριο και από τι ώρα. Κλειστό: τίποτα το βράδυ.",
       "s.absorb": "Σίγαση των πρωινών υπενθυμίσεων που καλύπτει η σύνοψη",
       "s.absorbHint": "Φυτά, δουλειές, κατοικίδια, γκαράζ, εργασίες, προσφορές, γιορτές, η πρόταση του Μινιμαλισμού και ο πρωινός καιρός σωπαίνουν όταν έχει έρθει η σύνοψη. Οι υπενθυμίσεις με συγκεκριμένη ώρα χτυπούν κανονικά.",
       "s.apps": "Εφαρμογές στη σύνοψη", "s.sens": "ευαίσθητη",
@@ -2370,8 +2374,13 @@
     hr.appendChild(sel);
     body.appendChild(hr);
     body.appendChild(check(t("s.absorb"), t("s.absorbHint"), s.absorb.v, function (v) { save("absorb", v); }));
-    // Evening view (T3)
     var Ag = parentWin() && parentWin().OrosTodayAgg;
+    // W10 (BR-TODAY-31): names in the notices, the evening notice
+    if (Ag && typeof Ag.namesOf === "function") {
+      body.appendChild(check(t("s.names"), t("s.namesHint"), Ag.namesOf(s), function (v) { save("names", v); }));
+      body.appendChild(check(t("s.night"), t("s.nightHint"), Ag.nightOf(s), function (v) { save("night", v); }));
+    }
+    // Evening view (T3)
     if (Ag && typeof Ag.eveOf === "function") {
       var er = el("div", "set-row");
       var el2 = el("label", "");

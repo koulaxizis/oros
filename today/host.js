@@ -103,12 +103,18 @@
   function readLocal() {
     try {
       var o = JSON.parse(localStorage.getItem(LOCAL_KEY));
-      if (o && typeof o === "object" && A.isYmd(o.last)) return { last: o.last, sent: o.sent === true };
+      if (o && typeof o === "object") {
+        var eve = A.isYmd(o.eve) ? o.eve : "";            // W10: the day the evening notice was decided
+        if (A.isYmd(o.last)) return eve ? { last: o.last, sent: o.sent === true, eve: eve } : { last: o.last, sent: o.sent === true };
+        if (eve) return { last: "", sent: false, eve: eve };
+      }
     } catch (e) {}
     return { last: "", sent: false };
   }
   function writeLocal(o) {
-    try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ last: o.last, sent: !!o.sent })); } catch (e) {}
+    var v = { last: o.last || "", sent: !!o.sent };
+    if (A.isYmd(o.eve)) v.eve = o.eve;
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(v)); } catch (e) {}
   }
 
   function changed(why) {
@@ -337,26 +343,96 @@
     var N = root.orosNotifs;
     if (!(N && typeof N.emit === "function")) return;
     var data = read(), local = readLocal(), now = Date.now();
+    eveTick(N, data, local, now);
     var step = A.decide({
       on: data.on.v, hour: data.hour.v, now: now, last: local.last,
       settled: isSettled(now), emptyAt: emptyAt, syncAt: sync.at
     });
     if (step !== "build") return;
     building = build(true).then(function (res) {
-      building = null;
       if (res.today !== A.ymdOf(new Date())) return;      // midnight passed while building
       if (!A.worthNotice(res.counts)) { emptyAt = Date.now(); return; }
-      var txt = A.noticeText(res.counts, fullLang());
-      var id = N.emit({
-        ns: "today",
-        key: "day-" + res.today,
-        type: "reminder",
-        title: txt.title,
-        body: txt.body,
-        deepLink: "today:" + res.today
+      return firstNames(res, data).then(function (names) {
+        var txt = A.noticeText(res.counts, fullLang(), names);
+        var id = N.emit({
+          ns: "today",
+          key: "day-" + res.today,
+          type: "reminder",
+          title: txt.title,
+          body: txt.body,
+          deepLink: "today:" + res.today
+        });
+        writeLocal({ last: res.today, sent: !!id || inboxHas("today:day-" + res.today), eve: readLocal().eve });
       });
-      writeLocal({ last: res.today, sent: !!id || inboxHas("today:day-" + res.today) });
-    }, function () { building = null; emptyAt = Date.now(); });
+    }).then(function () { building = null; }, function () { building = null; emptyAt = Date.now(); });
+  }
+
+  // ---------- W10 (BR-TODAY-31): names in the notices ----------
+  // The first three of «ΤΩΡΑ» (today/signal.js, loaded on first need
+  // from the precache), with the Dashboard's synced snoozes and mutes
+  // and this device's privacy areas. Never a sensitive app's row (an
+  // app kept out of search), never under Sensitive work, never with
+  // "Name the first three" off. → Promise<[title]>
+  function signals() {
+    if (root.OrosSignal) return Promise.resolve(root.OrosSignal);
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    return loadOne("today/signal.js" + (version ? "?v=" + encodeURIComponent(version) : "")).then(function () { return root.OrosSignal || null; });
+  }
+  function attnStateFor(Sg) {
+    var loc = readJSON("oros-today-attn"), sy = attn();
+    loc = loc && typeof loc === "object" ? loc : {};
+    return Sg.normState({ areas: loc.areas, s: sy.s, mute: sy.mute });
+  }
+  function hiddenApps(res) {
+    var off = {};
+    (res.apps || []).forEach(function (a) { if (a.sensitive) off[a.id] = 1; });
+    return off;
+  }
+  function firstNames(res, data) {
+    if (!A.namesOf(data) || strictOn()) return Promise.resolve([]);
+    return signals().then(function (Sg) {
+      if (!Sg) return [];
+      var off = hiddenApps(res), plain = {}, g = res.groups || {};
+      // The row's own title (a signal's title also carries its detail line).
+      (g.overdue || []).concat(g.today || []).forEach(function (r) {
+        if (r && r.app) plain[r.app + ":" + String(r.id == null ? "" : r.id).replace(/[^A-Za-z0-9._:-]/g, "_").slice(0, 60)] = r.title;
+      });
+      var r = Sg.rank([Sg.fromRows(res, {})], attnStateFor(Sg), res.today);
+      return r.now.filter(function (x) { return x.app && !off[x.app]; }).slice(0, A.NOTICE_NAMES).map(function (x) { return plain[x.id] || x.title; });
+    }, function () { return []; });
+  }
+  function eveNames(res, rows, data) {
+    if (!A.namesOf(data) || strictOn()) return Promise.resolve([]);
+    return signals().then(function (Sg) {
+      if (!Sg) return [];
+      var off = hiddenApps(res), st = attnStateFor(Sg), names = {};
+      (res.apps || []).forEach(function (a) { names[a.id] = a.name; });
+      return rows.filter(function (r) {
+        return r.app && !off[r.app] && Sg.areaOn(st, Sg.APP_AREA[r.app]) && !st.mute[names[r.app] || r.app];
+      }).slice(0, A.NOTICE_NAMES).map(function (r) { return r.title + (r.time ? " " + r.time : ""); });
+    }, function () { return []; });
+  }
+  // The evening notice: off by default (Settings of the Dashboard),
+  // once a day from the evening hour (0 = no evening view, no notice),
+  // only when something is on tomorrow. ns "today", key "eve-<ymd>".
+  var eveBusy = false;
+  function eveTick(N, data, local, now) {
+    var hour = A.eveOf(data), today = A.ymdOf(new Date(now));
+    if (eveBusy || !data.on.v || !A.nightOf(data) || !hour || local.eve === today) return;
+    if (new Date(now).getHours() < hour || !isSettled(now)) return;
+    eveBusy = true;
+    build(true).then(function (res) {
+      if (res.today !== A.ymdOf(new Date())) { eveBusy = false; return; }
+      var rows = A.tomorrowRows(res);
+      return eveNames(res, rows, data).then(function (names) {
+        eveBusy = false;
+        var txt = A.eveText(rows, fullLang(), names), cur = readLocal();
+        if (txt) N.emit({ ns: "today", key: "eve-" + res.today, type: "reminder", title: txt.title, body: txt.body,
+                          deepLink: "today:" + A.addDays(res.today, 1) });
+        writeLocal({ last: cur.last, sent: cur.sent, eve: res.today });
+      });
+    }).then(null, function () { eveBusy = false; });
   }
 
   // The manual unlock pulls directly (no auto-sync event): the shell
