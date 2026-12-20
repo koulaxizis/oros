@@ -3,6 +3,19 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.51.00
+- **Dashboard and your sites.** A shop with orOS Connect can send lines for Attention and its own widgets (figures, lists, alerts), which orOS draws itself; add them in Customise under From your sites. Feed files also read feeds from an https address, every 5 to 60 minutes. Opening the Dashboard and Refresh bring a fresh read of the shop.
+- **Ask the Dashboard.** A question about your day, the briefing, a new evening briefing and a weekly review, all through the Assistant with your own AI service; and Read my day aloud with this device's voices.
+- **Plan my day, Next meeting and Note it.** The Assistant puts what you type in the right app, asking first. What has been late for two weeks moves to Forgotten in Attention.
+- **The Dashboard everywhere.** What you hide in Attention follows you to your other devices; the Android widget is now orOS Dashboard with a NOW count; the Dashboard is the first item of the desktop's right-click menu.
+- **Do it from the Dashboard.** Paid, Next column, A day later and Sort right on the lines of Attention; each app asks or offers Undo.
+- **The command bar at the top of the Dashboard.** Search everything, add a task or an event, or run a command.
+- **Your day hour by hour.** A bar of what is booked and free, and tasks dragged or planned into a free stretch become a Calendar event.
+- **Cash for the next 30 days.** Today's balance, where it will be, the lowest day and the next payments, from Budget and Billing.
+- **Morning and evening notices.** The morning notice now names the first three things of Now, and an evening notice about tomorrow can be turned on in the Dashboard's settings.
+- **Claude reads your Dashboard.** Claude through orOS Gate and the Assistant can read your whole Dashboard, only from the apps you allow.
+- **AI use on the Dashboard.** What the Assistant used on your own keys this month, and Claude's requests through orOS Gate today.
+
 ## Version 10.50.01
 - **Ten new Studio effects from NULL JSFX 4.3.** Drum Kit, Sample Keys and Master EQ; Assisted De-Esser, Gate, Limiter, Saturation and Width; and Ambi Encoder with Ambi Binaural, to place sound around you and hear it on headphones. The other NULL effects get the fixes of 4.3.
 

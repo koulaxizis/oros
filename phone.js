@@ -1005,7 +1005,13 @@
     (g.today || []).forEach(function (r) { add(r, r.due); });
     (g.soon || []).forEach(function (d) { (d && d.rows || []).forEach(function (r) { add(r, d.day); }); });
     var info = (g.info || [])[0];
-    return { day: typeof today === "string" ? today : "", info: info ? str(info.title, 120) : "", rows: rows };
+    // W5 (BR-TODAY-26): the Dashboard's «ΤΩΡΑ» count for the widget's
+    // head = late + due today, the rows past the summary's cut included.
+    function len(a) { return Array.isArray(a) ? a.length : 0; }
+    function more(n) { return typeof n === "number" && n > 0 && n % 1 === 0 ? n : 0; }
+    var now = Math.min(999, len(g.overdue) + more(g.overdueMore) +
+      (g.today || []).filter(function (r) { return r && r.kind !== "event"; }).length + more(g.todayMore));
+    return { day: typeof today === "string" ? today : "", info: info ? str(info.title, 120) : "", rows: rows, now: now };
   }
 
   // Calendar and To-Do widgets (v7): the same provider rows Today and

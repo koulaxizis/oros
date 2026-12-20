@@ -55,16 +55,30 @@
     todos:   { kind: "list", sizes: ALL, def: "M", app: "todo" },
     together: { kind: "tile", sizes: ALL, def: "S", app: "together" },
     attn:    { kind: "list", sizes: ALL, def: "F" },        // Πίνακας W1a «Προσοχή» (PIN-SIG)
-    feeds:   { kind: "list", sizes: ALL, def: "M" }         // Πίνακας W1a feed folder (PIN-FEED)
+    feeds:   { kind: "list", sizes: ALL, def: "M" },        // Πίνακας W1a feed folder (PIN-FEED)
+    ask:     { kind: "tile", sizes: ALL, def: "F" },  // Πίνακας W4a «Ρώτα τον Πίνακα» (Π3)
+    cmd:     { kind: "tile", sizes: ALL, def: "F" },  // Πίνακας W7: the command bar inside the Dashboard
+    cash:    { kind: "tile", sizes: ALL, def: "L" },  // Πίνακας W9: the cash of the next 30 days (today/cash.js)
+    ai:      { kind: "tile", sizes: ALL, def: "M" }   // Πίνακας W12: AI use this month (smartbar-apps.js AI-BAL)
   };
-  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds"];
+  // Πίνακας W3 (PIN-WG): a site's widget (orOS Connect digest
+  // "widgets") is "x:<site host>:<widget id>"; orOS draws it from its
+  // data (today/ext.js). The sizes it offers come with its
+  // declaration; the layout accepts every size and keeps at most
+  // EXT_MAX of them.
+  var EXT_RE = /^x:[a-z0-9][a-z0-9.-]{0,62}:[a-z0-9][a-z0-9-]{0,39}$/;
+  var EXT_MAX = 24;
+  var EXT_SPEC = { kind: "list", sizes: ALL, def: "M", ext: true };
+  function isExt(id) { return typeof id === "string" && EXT_RE.test(id); }
+  function spec(id) { return Object.prototype.hasOwnProperty.call(WIDGETS, id) ? WIDGETS[id] : isExt(id) ? EXT_SPEC : null; }
+  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai"];
   // Profiles (Π9): «Όλα» opens every widget (Together, a personal app,
   // only by choice); the starter profiles are a smaller first screen.
   // A profile only replaces this device's layout (Undo in the app).
   var PROFILES = {
-    all:        ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "feeds"],
-    freelancer: ["top", "attn", "agenda", "overdue", "today", "soon", "events", "todos", "clock", "feeds"],
-    shop:       ["top", "attn", "overdue", "today", "soon", "feeds", "events", "todos", "clock"],
+    all:        ["top", "cmd", "attn", "ask", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "feeds", "cash", "ai"],
+    freelancer: ["top", "attn", "agenda", "overdue", "today", "soon", "cash", "events", "todos", "clock", "feeds"],
+    shop:       ["top", "attn", "overdue", "today", "soon", "cash", "feeds", "events", "todos", "clock"],
     creator:    ["top", "attn", "tips", "agenda", "today", "soon", "events", "todos", "habits"],
     student:    ["top", "attn", "agenda", "overdue", "today", "soon", "todos", "events", "habits", "clock"],
     home:       ["top", "attn", "tips", "weather", "water", "clock", "today", "soon", "habits", "events"]
@@ -116,12 +130,13 @@
   // default; an empty list is kept (the user removed everything).
   function norm(raw) {
     if (!isObj(raw) || !Array.isArray(raw.items)) return defaults();
-    var seen = {}, items = [];
+    var seen = {}, items = [], nExt = 0;
     raw.items.forEach(function (x) {
       var id = isObj(x) ? x.id : x;
-      if (typeof id !== "string" || !has(WIDGETS, id) || seen[id]) return;
+      var w = spec(id);
+      if (!w || seen[id] || (w.ext && nExt >= EXT_MAX)) return;
       seen[id] = 1;
-      var w = WIDGETS[id];
+      if (w.ext) nExt++;
       var sz = isObj(x) ? x.size : null;
       if (!(raw.v >= 3) && has(OLD_SIZE, sz)) sz = OLD_SIZE[sz];
       var size = w.sizes.indexOf(sz) >= 0 ? sz : w.def;
@@ -232,13 +247,14 @@
     n.items = out;
     return norm(n);
   }
-  function add(l, id, at) {
-    var n = norm(l);
-    if (!has(WIDGETS, id) || ids(n).indexOf(id) >= 0) return n;
-    var x = { id: id, size: WIDGETS[id].def };
+  // size: a site widget's own first size (its declaration's).
+  function add(l, id, at, size) {
+    var n = norm(l), w = spec(id);
+    if (!w || ids(n).indexOf(id) >= 0) return n;
+    var x = { id: id, size: w.ext && SIZES.indexOf(size) >= 0 ? size : w.def };
     if (typeof at === "number" && at >= 0 && at < n.items.length) n.items.splice(at, 0, x);
     else n.items.push(x);
-    return n;
+    return norm(n);
   }
   function remove(l, id) {
     var n = norm(l);
@@ -248,7 +264,7 @@
   function setSize(l, id, size) {
     var n = norm(l);
     n.items.forEach(function (x) {
-      if (x.id === id && WIDGETS[id].sizes.indexOf(size) >= 0) x.size = size;
+      if (x.id === id && spec(id).sizes.indexOf(size) >= 0) x.size = size;
     });
     return n;
   }
@@ -344,8 +360,9 @@
     for (var i = 0; i < PROFILE_ORDER.length; i++) if (JSON.stringify(fromIds(PROFILES[PROFILE_ORDER[i]])) === n) return PROFILE_ORDER[i];
     return "";
   }
-  function nextSize(id, size) {
-    var s = has(WIDGETS, id) ? WIDGETS[id].sizes : [];
+  // sizes: a site widget's declared sizes (else every size).
+  function nextSize(id, size, sizes) {
+    var w = spec(id), s = !w ? [] : w.ext && Array.isArray(sizes) && sizes.length ? SIZES.filter(function (x) { return sizes.indexOf(x) >= 0; }) : w.sizes;
     if (s.length < 2) return size;
     return s[(s.indexOf(size) + 1) % s.length];
   }
@@ -619,7 +636,7 @@
   }
 
   var api = {
-    VER: VER, WIDGETS: WIDGETS, ORDER: ORDER, DEFAULT: DEFAULT, SIZES: SIZES,
+    VER: VER, WIDGETS: WIDGETS, ORDER: ORDER, EXT_MAX: EXT_MAX, isExt: isExt, spec: spec, DEFAULT: DEFAULT, SIZES: SIZES,
     PROFILES: PROFILES, PROFILE_ORDER: PROFILE_ORDER, profile: profile, profileOf: profileOf,
     defaults: defaults, norm: norm, parse: parse, isDefault: isDefault, ids: ids, hidden: hidden,
     move: move, moveId: moveId, reorder: reorder, add: add, remove: remove, setSize: setSize, nextSize: nextSize,

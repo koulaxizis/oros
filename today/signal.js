@@ -21,8 +21,13 @@
 //     items open (the rest folded), de-duplicated by key
 //   - state: device-local { v: 1, s: { key: { u: "YYYY-MM-DD" | "",
 //     g: sig } }, mute: { source: 1 }, areas: { area: 0|1 },
-//     hide: 0|1, folder: "" } (the app keeps it in localStorage
-//     "oros-today-attn", R10)
+//     hide: 0|1, folder: "", urls: [{ u, e }] } (the app keeps it in localStorage
+//     "oros-today-attn", R10; since W5 its s and mute are kept in the
+//     synced "today" slice, today/agg.js setAttn)
+//   - W3: normWidgets(decl, producer) (PIN-WG, a site's widgets as
+//     data), siteProducer(site), extId / parseExtId (the Dashboard's
+//     "x:<site>:<widget>" ids), feeds from a web address (urls in
+//     the state, urlDue)
 // Exposed as window.OrosSignal (module.exports in node).
 // ============================================================
 (function (root) {
@@ -35,6 +40,7 @@
   // Personal sources are off until the person turns them on (spec §7).
   var AREAS_OFF = { personal: 1, health: 1, family: 1 };
   var NOW_MAX = 7;                 // «ΤΩΡΑ» items shown open (Π16)
+  var FORGOT_DAYS = 14;            // «Ξεχασμένα»: late this many days (Π19)
   var MAX_ITEMS = 200;             // per producer
   var LEN = { id: 80, title: 120, source: 40, label: 32, why: 200, link: 500, name: 40 };
   var FEED_MAX_BYTES = 512 * 1024;
@@ -166,6 +172,7 @@
     var why = plain(x.why, LEN.why);
     if (why) s.why = why;
     if (own && typeof x.app === "string" && APP_ID_RE.test(x.app)) s.app = x.app;
+    if (own && typeof x.late === "number" && x.late >= 1 && x.late < 100000) s.late = Math.floor(x.late);
     return s;
   }
 
@@ -226,6 +233,132 @@
     return !isNaN(t) && now - t > lim * 1000;
   }
 
+  // ---------- Widget declarations (PIN-WG, Πίνακας W3) ----------
+  // A site's (orOS Connect digest area "widgets") declaration → the
+  // same shape, cleaned, or null: { version: 1, list: [{ id, name:
+  // { en, el?, de? }, template, sizes, size, area?, link? }], data:
+  // { <id>: data } }. Data only: orOS draws it with its own templates.
+  // A template orOS does not know stays in the list (the catalogue
+  // says «needs a newer orOS») without data. Clean(clean(x)) = clean(x).
+  var TEMPLATES = ["stat", "list", "signals"];
+  var WG_SIZES = ["S", "M", "L", "F"];
+  var WG_MAX = 12, STAT_MAX = 6, ROWS_MAX = 20, WG_SIG_MAX = 30;
+  var WG_ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
+  var TPL_RE = /^[a-z][a-z0-9-]{0,30}$/;
+  function wgName(v) {
+    if (typeof v === "string") v = { en: v };
+    if (!isObj(v)) return null;
+    var o = {};
+    ["en", "el", "de"].forEach(function (k) { var s = plain(v[k], LEN.name); if (s) o[k] = s; });
+    if (!o.en) o.en = o.el || o.de;
+    return o.en ? o : null;
+  }
+  function wgData(template, d, producer) {
+    if (!isObj(d)) return null;
+    if (d.source_missing === true) return { source_missing: true };
+    if (template === "stat") {
+      var items = (Array.isArray(d.items) ? d.items : []).map(function (x) {
+        if (!isObj(x)) return null;
+        var label = plain(x.label, LEN.name);
+        var value = typeof x.value === "number" && isFinite(x.value) && Math.abs(x.value) < 1e12 ? x.value : plain(x.value, 24);
+        if (!label || value === "") return null;
+        var o = { label: label, value: value };
+        if (typeof value === "number" && typeof x.currency === "string" && CUR_RE.test(x.currency)) o.currency = x.currency;
+        var unit = plain(x.unit, 12);
+        if (unit) o.unit = unit;
+        if (typeof x.delta === "number" && isFinite(x.delta) && Math.abs(x.delta) < 1e6) o.delta = Math.round(x.delta * 10) / 10;
+        var hint = plain(x.hint, 60);
+        if (hint) o.hint = hint;
+        return o;
+      }).filter(Boolean).slice(0, STAT_MAX);
+      return { items: items };
+    }
+    if (template === "list") {
+      var rows = (Array.isArray(d.rows) ? d.rows : []).map(function (x) {
+        if (!isObj(x)) return null;
+        var title = plain(x.title, LEN.title);
+        if (!title) return null;
+        var o = { title: title };
+        var text = plain(x.text, LEN.why);
+        if (text) o.text = text;
+        var amt = normAmount(x.amount);
+        if (amt) o.amount = amt;
+        var due = normDue(x.due);
+        if (due) o.due = due;
+        var link = normUrl(x.link);
+        if (link) o.link = link;
+        return o;
+      }).filter(Boolean).slice(0, ROWS_MAX);
+      var out = { rows: rows };
+      if (typeof d.more === "number" && d.more >= 1 && d.more < 1e9) out.more = Math.floor(d.more);
+      return out;
+    }
+    if (template === "signals") {
+      return { items: cleanList(d.items, producer, false).slice(0, WG_SIG_MAX).map(signalOut) };
+    }
+    return null;
+  }
+  // A clean signal as the producer would send it (no key / producer:
+  // those come from where it is kept), so cleaning it again is the same.
+  function signalOut(s) {
+    var o = { id: s.id, title: s.title, level: s.level };
+    ["due", "source", "area", "amount", "link", "action", "why"].forEach(function (k) { if (s[k] !== undefined) o[k] = s[k]; });
+    return o;
+  }
+  function normWidgets(w, producer) {
+    if (!isObj(w) || typeof w.version !== "number" || w.version !== 1 || !Array.isArray(w.list)) return null;
+    var p = isObj(producer) ? producer : {};
+    if (typeof p.id !== "string" || !PRODUCER_RE.test(p.id)) return null;
+    var list = [], data = {}, seen = {}, dd = isObj(w.data) ? w.data : {};
+    w.list.forEach(function (x) {
+      if (!isObj(x) || list.length >= WG_MAX) return;
+      if (typeof x.id !== "string" || !WG_ID_RE.test(x.id) || seen[x.id]) return;
+      if (typeof x.template !== "string" || !TPL_RE.test(x.template)) return;
+      var name = wgName(x.name);
+      if (!name) return;
+      var sizes = WG_SIZES.filter(function (s) { return Array.isArray(x.sizes) && x.sizes.indexOf(s) >= 0; });
+      if (!sizes.length) sizes = ["M"];
+      var o = { id: x.id, name: name, template: x.template, sizes: sizes, size: sizes.indexOf(x.size) >= 0 ? x.size : sizes[0] };
+      if (typeof x.area === "string" && AREAS.indexOf(x.area) >= 0) o.area = x.area;
+      var link = normUrl(x.link);
+      if (link) o.link = link;
+      seen[x.id] = 1;
+      list.push(o);
+      if (TEMPLATES.indexOf(x.template) >= 0 && has(dd, x.id)) {
+        var v = wgData(x.template, dd[x.id], { id: p.id, name: p.name });
+        if (v) data[x.id] = v;
+      }
+    });
+    return list.length ? { version: 1, list: list, data: data } : null;
+  }
+  // A site's address → its producer id (the host name), or "".
+  function siteProducer(site) {
+    var u = normUrl(site);
+    if (!u) return "";
+    var h = new URL(u).hostname.toLowerCase().replace(/^www\./, "");
+    return PRODUCER_RE.test(h) ? h : "";
+  }
+  // The Dashboard's id of a site widget: "x:<producer>:<widget id>".
+  var EXT_RE = /^x:([a-z0-9][a-z0-9.-]{0,62}):([a-z0-9][a-z0-9-]{0,39})$/;
+  function extId(producer, wid) { var s = "x:" + producer + ":" + wid; return EXT_RE.test(s) ? s : ""; }
+  function parseExtId(id) {
+    var m = typeof id === "string" ? EXT_RE.exec(id) : null;
+    return m ? { producer: m[1], id: m[2] } : null;
+  }
+
+  // ---------- Feeds from a web address (PIN-FEED / PIN-REF) ----------
+  // The person adds an https address; orOS reads it every 5/15/30/60
+  // minutes while Πίνακας shows (15 by default), never sooner.
+  var URL_EVERY = [5, 15, 30, 60], URLS_MAX = 10;
+  function normFeedUrl(v) {
+    var u = normUrl(typeof v === "string" ? v.trim() : v);
+    return u && /^https:/.test(u) ? u : "";
+  }
+  function urlDue(lastAt, every, now) {
+    var m = URL_EVERY.indexOf(every) >= 0 ? every : 15;
+    return !(lastAt > 0) || lastAt > now || now - lastAt >= m * 60000;
+  }
+
   // ---------- Local rules: orOS apps → signals ----------
   // res = the Today summary (today/agg.js build): { today, groups:
   // { overdue, today, soon: [{ day, rows }] }, apps: [{ id, name }] }.
@@ -240,7 +373,7 @@
     tr = isObj(tr) ? tr : {};
     function T(k, n) { var s = typeof tr[k] === "string" ? tr[k] : k; return s.split("{n}").join(String(n)); }
     var out = [];
-    function one(r, level, why) {
+    function one(r, level, why, late) {
       if (!r || r.kind !== "task" || typeof r.app !== "string" || !APP_ID_RE.test(r.app)) return;
       var rid = String(r.id == null ? "" : r.id).replace(/[^A-Za-z0-9._:-]/g, "_").slice(0, 60);
       if (!rid) return;
@@ -254,13 +387,14 @@
         app: r.app,
         action: { label: tr.open || "Open", kind: "app", app: r.app, target: r.target === undefined ? null : r.target }
       };
+      if (late) item.late = late;
       if (has(APP_AREA, r.app)) item.area = APP_AREA[r.app];
       var s = norm(item, { id: "oros", name: "orOS" }, true);
       if (s) out.push(s);
     }
     (g.overdue || []).forEach(function (r) {
       var n = r.due && res.today ? Math.max(1, Math.round((Date.parse(res.today + "T00:00:00Z") - Date.parse(r.due + "T00:00:00Z")) / 86400000)) : 1;
-      one(r, "now", n === 1 ? T("late1", 1) : T("lateN", n));
+      one(r, "now", n === 1 ? T("late1", 1) : T("lateN", n), n);
     });
     (g.today || []).forEach(function (r) { one(r, "now", T("today", 0)); });
     (g.soon || []).forEach(function (d) {
@@ -285,6 +419,13 @@
     if (isObj(o.mute)) Object.keys(o.mute).slice(0, 300).forEach(function (k) { if (k.length <= 80 && o.mute[k]) st.mute[k] = 1; });
     if (isObj(o.areas)) AREAS.forEach(function (a) { if (has(o.areas, a)) st.areas[a] = o.areas[a] ? 1 : 0; });
     if (typeof o.folder === "string") st.folder = normFolder(o.folder);
+    var useen = {};
+    st.urls = (Array.isArray(o.urls) ? o.urls : []).map(function (x) {
+      var u = isObj(x) ? normFeedUrl(x.u) : "";
+      if (!u || useen[u]) return null;
+      useen[u] = 1;
+      return { u: u, e: URL_EVERY.indexOf(x.e) >= 0 ? x.e : 15 };
+    }).filter(Boolean).slice(0, URLS_MAX);
     return st;
   }
   function areaOn(st, a) {
@@ -330,6 +471,16 @@
     return s;
   }
   function setFolder(st, p) { var n = normState(st); n.folder = normFolder(p); return n; }
+  // Feeds from a web address: add (or change how often), remove.
+  function setUrl(st, u, every) {
+    var n = normState(st), v = normFeedUrl(u);
+    if (!v) return n;
+    var e = URL_EVERY.indexOf(every) >= 0 ? every : 15, found = false;
+    n.urls.forEach(function (x) { if (x.u === v) { x.e = e; found = true; } });
+    if (!found && n.urls.length < URLS_MAX) n.urls.push({ u: v, e: e });
+    return n;
+  }
+  function dropUrl(st, u) { var n = normState(st); n.urls = n.urls.filter(function (x) { return x.u !== u; }); return n; }
   // Forget snoozes that ended, and any older than STATE_DAYS.
   function prune(st, today) {
     var n = normState(st), lim = addDay(today, -STATE_DAYS);
@@ -357,9 +508,12 @@
       });
     });
     all.sort(byUrgency);
-    var now = all.filter(function (s) { return s.level === "now"; });
+    // «Ξεχασμένα» (Π19, W4b): orOS's own rows late FORGOT_DAYS or more
+    // leave «ΤΩΡΑ» for a folded list of their own.
+    var forgotten = all.filter(function (s) { return s.level === "now" && s.late >= FORGOT_DAYS; });
+    var now = all.filter(function (s) { return s.level === "now" && !(s.late >= FORGOT_DAYS); });
     return {
-      now: now.slice(0, NOW_MAX), folded: now.slice(NOW_MAX),
+      now: now.slice(0, NOW_MAX), folded: now.slice(NOW_MAX), forgotten: forgotten,
       rest: all.filter(function (s) { return s.level !== "now"; }),
       hidden: hidden, off: off, total: all.length
     };
@@ -367,13 +521,16 @@
 
   var api = {
     VERSION: VERSION, LEVELS: LEVELS, AREAS: AREAS, AREAS_OFF: AREAS_OFF, APP_AREA: APP_AREA,
-    NOW_MAX: NOW_MAX, MAX_ITEMS: MAX_ITEMS, LEN: LEN, FEED_MAX_BYTES: FEED_MAX_BYTES,
+    NOW_MAX: NOW_MAX, FORGOT_DAYS: FORGOT_DAYS, MAX_ITEMS: MAX_ITEMS, LEN: LEN, FEED_MAX_BYTES: FEED_MAX_BYTES,
     STALE_FILE_S: STALE_FILE_S, STALE_URL_S: STALE_URL_S,
     plain: plain, normDue: normDue, dueDay: dueDay, normAmount: normAmount, normUrl: normUrl,
     norm: norm, sig: sig, cleanList: cleanList, parseFeed: parseFeed, stale: stale, fromRows: fromRows,
     normState: normState, areaOn: areaOn, snooze: snooze, unsnooze: unsnooze, mute: mute,
     setArea: setArea, setHide: setHide, normFolder: normFolder, setFolder: setFolder, prune: prune,
-    nextMonday: nextMonday, rank: rank
+    nextMonday: nextMonday, rank: rank,
+    TEMPLATES: TEMPLATES, WG_MAX: WG_MAX, normWidgets: normWidgets, siteProducer: siteProducer,
+    extId: extId, parseExtId: parseExtId, signalOut: signalOut,
+    URL_EVERY: URL_EVERY, URLS_MAX: URLS_MAX, normFeedUrl: normFeedUrl, urlDue: urlDue, setUrl: setUrl, dropUrl: dropUrl
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root && root.document) root.OrosSignal = api;

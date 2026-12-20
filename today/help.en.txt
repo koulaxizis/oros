@@ -86,7 +86,11 @@ A row shows in one place only: with the `To-dos` widget on the screen, To-Do tas
 - While [Sensitive work](help:t/sensitive) is on, Scanner & PDF, Transfer and Base give plain lines ("A transfer arrived", "Base record") without the names of documents, people, files or records.
 
 ## The daily notice
-On your first open of orOS each day after the start time (06:00 unless you change it), Today leaves one notice in the bell when something is late or due today. It only shows numbers, for example "2 overdue · 1 today", never the names of your tasks. Opening it brings you here.
+On your first open of orOS each day after the start time (06:00 unless you change it), Today leaves one notice in the bell when something is late or due today. It shows the numbers, for example "2 overdue · 1 today", and then the first three things of `Now`, for example "First: Call the printer · Send the invoice". Opening it brings you here.
+
+The names follow your choices in `Attention`: nothing you snoozed or muted, nothing from a private area you closed, never a row of a sensitive app (one kept out of search), and nothing while Sensitive work is on. To keep only the numbers, turn off `Name the first three in the morning notice` in the Dashboard's settings.
+
+`Evening notice about tomorrow` (off until you turn it on) leaves a second notice at the hour set in `Tomorrow in the evening`, when something is on tomorrow: how many things and from what time, for example "3 tomorrow, from 09:30", with the first three names as above.
 
 The notice comes once a day, even with several devices: they all see the same one. When sync is on, it waits until your data has synced, so it never announces yesterday's state. On a day with nothing late or due, no notice comes.
 
@@ -114,7 +118,7 @@ Open them with the gear button:
 Your Today settings sync between your devices through [orOS sync](help:t/sync). Today stores nothing else: every row is read from the app it belongs to, at the moment you look. Which groups you folded stays in this tab only. Your widget layout stays on this device only, so a phone and a computer can each have their own; it is not synced.
 
 ## On the Android home screen
-In the orOS app for Android, long-press the home screen, choose `Widgets` and add `orOS Today`. It shows what is late, today's events and tasks and the next days, as Today does. Tap it to open Today. Its buttons add a task, a glass of water or a note. There is also a small `orOS quick add` widget with just the buttons.
+In the orOS app for Android, long-press the home screen, choose `Widgets` and add `orOS Dashboard`. Its head counts what needs you now (`NOW 3`: late, and due today), then it shows what is late, today's events and tasks and the next days, as Today does. Tap it to open Today. Its buttons add a task, a glass of water or a note. There is also a small `orOS quick add` widget with just the buttons.
 
 The widget fills in while orOS is open, and keeps up on its own when orOS is closed: tasks whose day passed show as late, and events that are over leave. Open orOS now and then so it learns about new things.
 
@@ -144,7 +148,45 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - The `⋯` button of a line tells why it shows and lets you hide it until tomorrow, until Monday, or until it changes (`I know`), or stop a source (`Not interested`). `Show them again` brings everything back.
 - `Hide amounts` shows money as ••• when others can see your screen. In Settings you choose the areas Attention shows; health, family and personal start off.
 - `Feed files` reads a folder of the orOS disk where routines, sites or other apps write one JSON file each (the orOS feed format, version 1). Each file shows when it was last updated; one that is old or cannot be read says so.
-- Your choices here stay on this device.
+- What you hide (until tomorrow, until Monday, `I know`) and the sources you stop follow you to your other devices through orOS sync. The areas, `Hide amounts`, the feed folder and web feeds stay on this device.
+
+## From your sites and the web
+- A shop or site with orOS Connect can send the Dashboard two things: lines for `Attention` (for example low stock or an order waiting) and its own widgets. They come with Shop's reads of that shop, every 15 minutes while orOS is open, when the Dashboard opens (a read older than 5 minutes) and when you tap Refresh.
+- `Customise` lists a site's widgets under `From your sites`; add the ones you want and size them like any other. A site sends data only: figures, lists and lines that orOS draws itself, never its own page or code. A widget whose plugin is not on the site yet says so; one that needs a newer orOS waits.
+- `Feed files` also reads feeds from a web address: add an https address that answers with an orOS feed and choose how often (every 5, 15, 30 or 60 minutes). No cookies are sent; the site must allow orOS to read it. A feed that could not be read says why, and its last good copy stays until it can.
+- Nothing from a site shows while Shop is locked or switched off in the Dashboard's settings.
+
+## Your day, hour by hour
+- `Your day` starts with a bar from 08:00 to 22:00: what is booked, what is free, and a line for now.
+- Tasks with no time can go into a free stretch: drag one onto it (computer), or tap `Plan here` and pick it. Calendar opens a new event for that hour, filled in; save it there. The task itself stays as it is in its app.
+
+## Cash of the next 30 days
+- `Cash · next 30 days` (in the Everything, Freelancer and Small e-shop profiles, or add it with `Add a widget`) shows your balance today, in [Budget](app:budget)'s accounts in its main currency, and what it will be in 30 days: Budget's recurring entries from tomorrow, entries you already wrote with a later day, each loan's next installment, and [Billing](app:invoices)'s invoices owed to you and received ones you have to pay, on their due days.
+- It says the lowest point and its day, or the day the balance would go below zero, the money in and out, a line of the balance day by day and the next five moves. Invoices already past their due day are summed apart, not counted on a day. Accounts in another currency are left out and counted.
+- A forecast only: nothing is booked. Tap it to open Budget. `Hide amounts` (in `Attention`) also hides these amounts, and nothing shows while Sensitive work is on.
+
+## AI use
+- `AI use · this month` (in Everything, or add it with `Add a widget`) shows the same figures as the AI card of the smart bar: what the [Assistant](app:assistant) used on your own AI keys this month (what a service itself says, such as OpenRouter's balance, else an estimate from list prices against your own monthly budget, else tokens), each service's tokens, web searches, and Tavily's free searches.
+- Under it, Claude's requests and changes through orOS Gate today; when Claude waits for your yes, `See` opens the list. `Claude plan limits` opens claude.ai, the only place that shows them.
+- Local models never count. Nothing shows while the Assistant is locked. Amounts hide with `Hide amounts` and while Sensitive work is on (tokens stay).
+
+## Command or search
+- The field at the top of the Dashboard is orOS's command bar: type and it opens with what you typed. It searches all your apps, adds a task or an event ("dentist tomorrow 10", "spent 12€ coffee"), opens an app or runs a command, with no AI. [[Ctrl+Alt+Shift+K]] opens the same bar from anywhere.
+
+## Ask the Dashboard
+- `Ask the Dashboard` takes a question about your day ("What should I do first today?"). It goes to the Assistant with your own AI service, together with the summaries of your apps, and the answer opens there. As with every briefing, the Assistant first shows the apps set to `Ask first`; apps set to `Never` are not read.
+- Its buttons start the `Briefing`, the `Evening briefing` (tomorrow first, in at most five lines) and the `Weekly review` (what is still late and the next seven days). On Sundays the weekly review is marked; in the evening, the evening briefing.
+- `Read my day aloud` reads five short lines about today with this device's own voices (Read aloud in Settings › Accessibility must be on). Nothing leaves the device and no amounts are read.
+- The card shows only when the Assistant is set up with a service that can read your data.
+- `Plan my day` asks for a plan of the rest of today in the free stretches between your events; `Next meeting` prepares a short card for your next meeting with other people (what is open with them, points to raise).
+- `Note it` hands what you typed to the Assistant to put in the right app (a task, an event, a note, an expense). Its cards ask before anything is added.
+- Lines in `Attention` carry their app's own action: `Paid` (Billing opens the payment, filled with what is owed), `Next column` (Kanban moves the card on, with Undo), `A day later` (Calendar opens the event a day on), `Sort` (Budget's bank entries without a category), `Tick it` (Habits), `Tomorrow` (To-Do). The first is a button on the line, the rest are in `⋯`. A window asks before anything is saved, or the app offers Undo.
+- In `Attention`, what has been late for two weeks or more moves to `Forgotten`, folded under one button: finish it, move it or let it go.
+
+## Everywhere in orOS
+- The Dashboard is the first item of the desktop's right-click menu (a long press on touch).
+- On Android, the `orOS Dashboard` widget shows the `NOW` count on the home screen. Android phones have no lock-screen widgets, so nothing of yours shows there.
+- [Assistant](app:assistant) and Claude through orOS Gate can read the whole Dashboard as it is now (`Now`, late, today, the next days and the 30-day cash), only from the apps you let them read, and only while orOS is open. The Assistant shows you what it would read first, unless every app in it is set to `Always`. With `Hide amounts` on, the cash goes without amounts.
 
 ## Keyboard shortcuts
 - [[Ctrl+Alt+Shift+Y]] opens Today from anywhere in orOS.
