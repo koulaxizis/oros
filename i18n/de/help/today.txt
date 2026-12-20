@@ -130,6 +130,7 @@ Das Widget füllt sich, während orOS offen ist, und bleibt von selbst aktuell, 
 
 ## Befehl oder Suche
 - Das Feld oben in der Übersicht ist die Befehlsleiste von orOS: Tippe, und sie öffnet sich mit deinem Text. Sie sucht in allen Apps, fügt eine Aufgabe oder einen Termin hinzu („Zahnarzt morgen 10“), öffnet eine App oder führt einen Befehl aus, ohne KI. [[Ctrl+Alt+Shift+K]] öffnet dieselbe Leiste von überall. Beim ersten Mal fragt eine kleine Karte außerdem drei Dinge, eins pro Schritt: was du hauptsächlich machst (das wählt die Karten), welche Apps sie zeigen soll, und einfach oder vollständig. Überspringen lässt alles, wie es ist; alles lässt sich später in Anpassen und in den Einstellungen ändern.
+- Die Einstellungen (das Zahnrad) haben vier Reiter: Allgemein, Braucht dich, Quellen und Mitteilungen. Das Feld darüber findet beim Tippen eine Einstellung in allen vier. Unter Braucht dich sind die Bereiche Chips: ein Tippen zeigt oder verbirgt einen; ein durchgestrichener Chip ist verborgen.
 
 ## Frag die Übersicht
 - `Frag die Übersicht` nimmt eine Frage zu deinem Tag. Sie geht mit den Zusammenfassungen deiner Apps an den Assistenten und deinen eigenen KI-Dienst; zuerst siehst du die Apps mit „Erst fragen“, Apps mit „Nie“ werden nicht gelesen.

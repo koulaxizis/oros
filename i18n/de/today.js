@@ -469,5 +469,10 @@ orosPack("de", "today", {
  "st.back": "Zurück",
  "st.next": "Weiter",
  "st.done": "Fertig",
- "st.ready": "Deine Übersicht ist bereit."
+ "st.ready": "Deine Übersicht ist bereit.",
+ "sg.gen": "Allgemein",
+ "sg.src": "Quellen",
+ "sg.notes": "Mitteilungen",
+ "sg.find": "Einstellung suchen",
+ "sg.none": "Keine Einstellung passt."
 });

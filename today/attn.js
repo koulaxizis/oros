@@ -617,29 +617,45 @@
   }
 
   // ---------- Settings section ----------
-  function settings(body, ctx) {
-    body.appendChild(ctx.el("div", "set-sub", ctx.t("s.attn")));
-    body.appendChild(ctx.check(ctx.t("a.hideAmounts"), ctx.t("s.hideHint"), !!state.hide, function (v) {
-      state = S.setHide(state, v); save(state); ctx.render();
-    }));
-    body.appendChild(ctx.el("div", "set-row hint", ctx.t("s.areasHint")));
-    S.AREAS.forEach(function (a) {
-      body.appendChild(ctx.check(ctx.t("ar." + a), "", S.areaOn(state, a), function (v) {
-        state = S.setArea(state, a, v); save(state); ctx.render();
+  // part (Πίνακας W16): "attn" = what Needs you shows, "src" = where it
+  // reads from (feed folder, web addresses); none = both.
+  function settings(body, ctx, part) {
+    if (part !== "src") {
+      body.appendChild(ctx.el("div", "set-sub", ctx.t("s.attn")));
+      body.appendChild(ctx.check(ctx.t("a.hideAmounts"), ctx.t("s.hideHint"), !!state.hide, function (v) {
+        state = S.setHide(state, v); save(state); ctx.render();
       }));
-    });
-    var muted = Object.keys(state.mute);
-    if (muted.length) {
-      var row = ctx.el("div", "set-row");
-      row.appendChild(ctx.el("span", "hint", ctx.t("s.mutedN", { l: muted.join(", ") })));
-      var b = button(ctx, "det-act", ctx.t("a.showAll"), function () {
-        var n = S.normState(state); n.mute = {}; state = n; save(state); b.remove(); ctx.render();
+      // The areas as chips (W16): one tap switches an area on or off.
+      var ar = ctx.el("div", "set-row set-chips");
+      ar.appendChild(ctx.el("span", "hint", ctx.t("s.areasHint")));
+      var chips = ctx.el("div", "det-acts");
+      S.AREAS.forEach(function (a) {
+        var c = button(ctx, "det-act area-chip", ctx.t("ar." + a), function () {
+          var on = !S.areaOn(state, a);
+          state = S.setArea(state, a, on); save(state);
+          c.setAttribute("aria-pressed", on ? "true" : "false");
+          ctx.render();
+        });
+        c.setAttribute("aria-pressed", S.areaOn(state, a) ? "true" : "false");
+        chips.appendChild(c);
       });
-      row.appendChild(b);
-      body.appendChild(row);
+      ar.appendChild(chips);
+      body.appendChild(ar);
+      var muted = Object.keys(state.mute);
+      if (muted.length) {
+        var row = ctx.el("div", "set-row");
+        row.appendChild(ctx.el("span", "hint", ctx.t("s.mutedN", { l: muted.join(", ") })));
+        var b = button(ctx, "det-act", ctx.t("a.showAll"), function () {
+          var n = S.normState(state); n.mute = {}; state = n; save(state); b.remove(); ctx.render();
+        });
+        row.appendChild(b);
+        body.appendChild(row);
+      }
     }
-    body.appendChild(folderForm(ctx));
-    body.appendChild(urlSection(ctx));
+    if (part !== "attn") {
+      body.appendChild(folderForm(ctx));
+      body.appendChild(urlSection(ctx));
+    }
   }
 
   window.OrosTodayAttn = {
