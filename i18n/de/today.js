@@ -487,5 +487,11 @@ orosPack("de", "today", {
  "ky.x": "Weiß ich (verborgen, bis sich etwas ändert)",
  "ky.s": "Morgen (bis morgen verborgen)",
  "ky.slash": "Die Befehlsleiste",
- "ky.q": "Diese Liste"
+ "ky.q": "Diese Liste",
+ "hl.now0": "Gerade braucht dich nichts",
+ "hl.now1": "Eine Sache braucht dich jetzt",
+ "hl.nowN": "{n} Dinge brauchen dich jetzt",
+ "hl.late1": "1 überfällig",
+ "hl.lateN": "{n} überfällig",
+ "hl.low": "niedrigster Kontostand {a} ({d})"
 });

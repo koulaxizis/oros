@@ -347,6 +347,15 @@
     return out;
   }
 
+  // Πίνακας W20 (BR-TODAY-47): how many lines of Needs you are «Τώρα»
+  // (every tab, snoozed and muted left out) for the headline.
+  function nowCount(ctx) {
+    var res = ctx.res;
+    if (!res || !S) return 0;
+    var own = S.fromRows(res, { late1: "", lateN: "", today: "", soon: "", open: "" });
+    return S.rank([own].concat(feedItems(ctx)), S.prune(load(), res.today), res.today).now.length;
+  }
+
   // W18: names of the sources (sites, feed files, web addresses) whose
   // last read is older than a day, each with its time.
   function staleSources(ctx) {
@@ -695,6 +704,7 @@
   window.OrosTodayAttn = {
     widget: widget, feedsWidget: feedsWidget, settings: settings, rows: rows, counts: counts,
     refreshFeeds: refreshFeeds, refreshUrls: refreshUrls, state: function () { return S.normState(state); },
+    nowCount: nowCount,
     keyAct: function (k, which) { var a = keyActs[k]; if (!a || !a[which]) return false; a[which](); return true; }
   };
 })();
