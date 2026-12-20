@@ -256,15 +256,18 @@
   // they are switched on in the summary. Never under Sensitive work.
   // → Promise<null | { strict: true } | { cur, start, other, moves, late }>
   // only (W11): the app ids the reader may read; others are left out.
+  // Budget and Billing give the days; Shop (creators' dues) and
+  // Timesheet (to invoice) only "possible" amounts (item 17).
+  var CASH_APPS = ["budget", "invoices", "shop", "timesheet"];
   function cash(days, only) {
     days = Math.max(7, Math.min(90, Math.floor(Number(days)) || 30));
     var e = env(), version = "";
     try { version = e ? e.version : ""; } catch (x) {}
     var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
     var apps = todayApps().filter(function (a) {
-      return (a.id === "budget" || a.id === "invoices") && A.appOn(data, a.id) && (!Array.isArray(only) || only.indexOf(a.id) >= 0);
+      return CASH_APPS.indexOf(a.id) >= 0 && A.appOn(data, a.id) && (!Array.isArray(only) || only.indexOf(a.id) >= 0);
     });
-    if (!apps.length) return Promise.resolve(null);
+    if (!apps.some(function (a) { return a.id === "budget" || a.id === "invoices"; })) return Promise.resolve(null);
     if (strictOn()) return Promise.resolve({ strict: true });
     return Promise.all(apps.map(function (a) { return loadApp(a, version); })).then(function () {
       var ctx = { today: today, horizon: days, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
@@ -278,9 +281,13 @@
       ctx.cur = b && b.cur ? b.cur : "EUR";
       var iv = ask("invoices");
       if (!b && !iv) return null;
+      // possible amounts in the main currency only
+      var sh = ask("shop"), ts = ask("timesheet"), cur = ctx.cur;
+      var maybe = { in: ts && ts.maybeIn && ts.maybeIn[cur] > 0 ? ts.maybeIn[cur] : 0,
+                    out: sh && sh.maybeOut && sh.maybeOut[cur] > 0 ? sh.maybeOut[cur] : 0 };
       return { cur: ctx.cur, start: b ? b.start : null, other: b ? b.other : 0,
                moves: (b && b.moves || []).concat(iv && iv.moves || []),
-               late: iv ? iv.late : { in: 0, out: 0 }, today: today };
+               late: iv ? iv.late : { in: 0, out: 0 }, maybe: maybe, today: today };
     });
   }
   // Πίνακας W26 (BR-TODAY-40): the figures of the number row and the

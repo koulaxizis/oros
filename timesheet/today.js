@@ -58,6 +58,21 @@
         }
       }
       return out;
+    },
+    // Πίνακας item 17 (BR-TODAY-51): the time still to invoice, as a
+    // possible income of the cash forecast (no day of its own). Read-only.
+    cash: function (ctx) {
+      var C = root.orosTimesheetCore;
+      if (!C || typeof C.unbilled !== "function") return null;
+      var raw = ctx.readRaw(C.STORAGE_KEY), data = raw ? C.parse(raw) : null;
+      if (!data) return null;
+      var amt = 0;
+      C.unbilled(data, ctx.today, ctx.now).forEach(function (r) { amt += r.amount; });
+      var cur = data.prefs && data.prefs.cur || "EUR";
+      if (!(amt > 0) || !/^[A-Z]{3}$/.test(cur)) return null;
+      var by = {};
+      by[cur] = Math.round(amt);
+      return { maybeIn: by };
     }
   };
 

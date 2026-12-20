@@ -86,6 +86,16 @@
         shops.push(o);
       });
       return shops.length ? { shops: shops } : null;
+    },
+    // Πίνακας item 17 (BR-TODAY-51): what the shops still owe their
+    // creators (Revenue Splitter), per currency: no day of its own, so
+    // the cash forecast shows it as a possible payment. Read-only.
+    cash: function (ctx) {
+      var st = PROVIDER.stats(ctx), by = {};
+      ((st && st.shops) || []).forEach(function (o) {
+        if (o.owe > 0 && /^[A-Z]{3}$/.test(o.cur)) by[o.cur] = (by[o.cur] || 0) + Math.round(o.owe);
+      });
+      return Object.keys(by).length ? { maybeOut: by } : null;
     }
     // no open(): Today falls back to __orosOpenAt("shop", target)
   };

@@ -135,7 +135,7 @@
       "w.attn": "Needs you",
       "st.title": "Set up your Dashboard", "st.step": "Step {n} of 3", "st.q1": "What do you mostly do?", "st.h1": "Pick the closest one: the Dashboard starts from its cards. You can change everything later in Customise.", "st.q2": "Which apps should it show?", "st.h2": "Untick the apps you do not want here. Private apps stay out unless you add them in Settings.", "st.q3": "Simple or full?", "st.h3": "Simple shows only what needs you, today and the next days; full shows every card, the tabs and the charts.", "st.simple": "Simple", "st.full": "Full", "st.skip": "Skip", "st.back": "Back", "st.next": "Next", "st.done": "Done", "st.ready": "Your Dashboard is ready.",
       "sg.gen": "General", "sg.src": "Sources", "sg.notes": "Notices", "sg.find": "Find a setting", "sg.none": "No setting matches.",
-      "hl.now0": "Nothing needs you now", "hl.now1": "One thing needs you now", "hl.nowN": "{n} things need you now", "hl.late1": "1 late", "hl.lateN": "{n} late", "hl.low": "lowest cash {a} ({d})", "sw.done": "Done", "ag.moreN": "Show {n} more",
+      "hl.now0": "Nothing needs you now", "hl.now1": "One thing needs you now", "hl.nowN": "{n} things need you now", "hl.late1": "1 late", "hl.lateN": "{n} late", "hl.low": "lowest cash {a} ({d})", "sw.done": "Done", "ag.moreN": "Show {n} more", "cs.maybe": "Possible: {l}.", "cs.mIn": "+{a} to invoice", "cs.mOut": "−{a} owed to creators", "cs.mEnd": "With them: {a} at the end.",
       "ky.title": "Keys", "ky.jk": "Next / previous line", "ky.enter": "Open the line", "ky.x": "I know (hide it until it changes)", "ky.s": "Tomorrow (hide it until tomorrow)", "ky.slash": "The command bar", "ky.q": "This list",
       "ab.what": "What is this?", "ab.whatOf": "What is {w}?",
       "sv.more": "Show the full Dashboard", "sv.on": "Simple view", "sv.onHint": "A short Dashboard: the command bar, the five most urgent lines and today. Customise and the tabs come with the full Dashboard.", "sv.off": "Full Dashboard. Simple view is in Settings (the gear button).", "a.cutN": "{n} more: show all",
@@ -330,7 +330,7 @@
       "w.attn": "Χρειάζονται εσένα",
       "st.title": "Στήσε τον Πίνακά σου", "st.step": "Βήμα {n} από 3", "st.q1": "Τι κάνεις κυρίως;", "st.h1": "Διάλεξε το πιο κοντινό: ο Πίνακας ξεκινά από τις κάρτες του. Όλα αλλάζουν αργότερα από την Προσαρμογή.", "st.q2": "Ποιες εφαρμογές να δείχνει;", "st.h2": "Ξετσέκαρε όσες δεν θέλεις εδώ. Οι προσωπικές εφαρμογές μένουν έξω, εκτός αν τις προσθέσεις από τις Ρυθμίσεις.", "st.q3": "Απλός ή πλήρης;", "st.h3": "Ο απλός δείχνει μόνο ό,τι σε χρειάζεται, το σήμερα και τις επόμενες μέρες· ο πλήρης όλες τις κάρτες, τις καρτέλες και τα γραφήματα.", "st.simple": "Απλός", "st.full": "Πλήρης", "st.skip": "Παράλειψη", "st.back": "Πίσω", "st.next": "Επόμενο", "st.done": "Τέλος", "st.ready": "Ο Πίνακάς σου είναι έτοιμος.",
       "sg.gen": "Γενικά", "sg.src": "Πηγές", "sg.notes": "Ειδοποιήσεις", "sg.find": "Βρες μια ρύθμιση", "sg.none": "Καμία ρύθμιση δεν ταιριάζει.",
-      "hl.now0": "Τίποτα δεν σε χρειάζεται τώρα", "hl.now1": "Ένα πράγμα σε χρειάζεται τώρα", "hl.nowN": "{n} πράγματα σε χρειάζονται τώρα", "hl.late1": "1 εκπρόθεσμο", "hl.lateN": "{n} εκπρόθεσμα", "hl.low": "χαμηλότερο ταμείο {a} ({d})", "sw.done": "Έγινε", "ag.moreN": "Δείξε ακόμη {n}",
+      "hl.now0": "Τίποτα δεν σε χρειάζεται τώρα", "hl.now1": "Ένα πράγμα σε χρειάζεται τώρα", "hl.nowN": "{n} πράγματα σε χρειάζονται τώρα", "hl.late1": "1 εκπρόθεσμο", "hl.lateN": "{n} εκπρόθεσμα", "hl.low": "χαμηλότερο ταμείο {a} ({d})", "sw.done": "Έγινε", "ag.moreN": "Δείξε ακόμη {n}", "cs.maybe": "Πιθανά: {l}.", "cs.mIn": "+{a} προς τιμολόγηση", "cs.mOut": "−{a} οφειλές σε δημιουργούς", "cs.mEnd": "Μαζί τους: {a} στο τέλος.",
       "ky.title": "Πλήκτρα", "ky.jk": "Επόμενη / προηγούμενη γραμμή", "ky.enter": "Άνοιγμα της γραμμής", "ky.x": "Το ξέρω (κρύβεται μέχρι να αλλάξει)", "ky.s": "Αύριο (κρύβεται ως αύριο)", "ky.slash": "Η γραμμή εντολών", "ky.q": "Αυτή η λίστα",
       "ab.what": "Τι είναι αυτό;", "ab.whatOf": "Τι είναι το «{w}»;",
       "sv.more": "Δείξε όλο τον Πίνακα", "sv.on": "Απλή προβολή", "sv.onHint": "Ένας σύντομος Πίνακας: η γραμμή εντολών, οι πέντε πιο επείγουσες γραμμές και το σήμερα. Η Προσαρμογή και οι καρτέλες έρχονται με τον πλήρη Πίνακα.", "sv.off": "Πλήρης Πίνακας. Η απλή προβολή είναι στις Ρυθμίσεις (το γρανάζι).", "a.cutN": "Άλλες {n}: δείξε όλες",
@@ -2857,6 +2857,13 @@
     } else go.appendChild(el("div", "more", t("cs.noAcc")));
     if (f.neg) go.appendChild(el("div", "cash-warn", t("cs.neg", { d: dayName(f.neg, res.today), a: cashMoney(f.low.a, cur) })));
     else if (f.known && f.low.a < f.start) go.appendChild(el("div", "more", t("cs.low", { a: cashMoney(f.low.a, cur), d: dayName(f.low.d, res.today) })));
+    // item 17: what may come in (to invoice) or go out (creators' dues)
+    if (f.maybe && (f.maybe.in || f.maybe.out)) {
+      var mbits = [];
+      if (f.maybe.in) mbits.push(t("cs.mIn", { a: cashMoney(f.maybe.in, cur) }));
+      if (f.maybe.out) mbits.push(t("cs.mOut", { a: cashMoney(f.maybe.out, cur) }));
+      go.appendChild(el("div", "more cash-maybe", t("cs.maybe", { l: mbits.join(" · ") }) + (f.known ? " " + t("cs.mEnd", { a: cashMoney(f.maybe.end, cur) }) : "")));
+    }
     if (!f.ins && !f.outs) go.appendChild(el("div", "more", t("cs.none", { n: f.days })));
     else {
       var io = el("div", "cash-io");
