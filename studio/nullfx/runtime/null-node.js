@@ -77,6 +77,13 @@
     for (var c = 0; c < ch; c++) { var src = buf.getChannelData(c); for (var j = 0; j < n; j++) data[j * ch + c] = src[j]; }
     this.node.port.postMessage({ type: "file", uid: uid, i: i, v: v, channels: ch, srate: buf.sampleRate, data: data }, [data.buffer]);
   };
+  // the files of an effect's filename:N lines (FX.filenames: Drum Kit's kits), as
+  // { N: { channels, srate, data } } from decodeFile(); the effect runs @init again and reads them
+  Chain.prototype.setFiles = function (uid, files) {
+    var transfer = [];
+    for (var k in files) if (files[k] && files[k].data && files[k].data.buffer) transfer.push(files[k].data.buffer);
+    this.node.port.postMessage({ type: "files", uid: uid, files: files }, transfer);
+  };
   // resolves with { live: Float64Array, mem?: { base, data } } for the @gfx mirror
   Chain.prototype.peek = function (uid) {
     var self = this, req = ++this.req;
@@ -90,7 +97,60 @@
   };
   Chain.prototype.disconnect = function () { try { this.node.disconnect(); } catch (e) { /* not connected */ } this.node.port.onmessage = null; };
 
-  var API = { load: load, Chain: Chain };
+  // the numbers of a text file as file_var reads them (the same as NULLFXHost.parseNumbers in
+  // runtime/null-fx.js, which runs in the worklet)
+  function parseNumbers(text) {
+    var out = [], parts = String(text).split(/[\n,]/);
+    for (var i = 0; i < parts.length; i++) {
+      var m = /^\s*[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?/.exec(parts[i]);
+      if (m) out.push(parseFloat(m[0]));
+    }
+    return Float64Array.from(out);
+  }
+  // the sample rate a WAV or FLAC file declares (0 when it is neither)
+  function fileRate(bytes) {
+    var b = new Uint8Array(bytes), dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    var tag = function (o) { return String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]); };
+    if (b.length > 22 && tag(0) === "fLaC") return (b[18] << 12) | (b[19] << 4) | (b[20] >> 4); // STREAMINFO
+    if (b.length > 12 && tag(0) === "RIFF" && tag(8) === "WAVE")
+      for (var o = 12; o + 8 <= b.length; o += 8 + dv.getUint32(o + 4, true) + (dv.getUint32(o + 4, true) & 1))
+        if (tag(o) === "fmt ") return dv.getUint32(o + 12, true);
+    return 0;
+  }
+  // a file for setFiles(): a .txt as its numbers (parseNumbers), audio decoded at the file's own
+  // rate (an OfflineAudioContext at that rate, so the browser does not resample it, as the JSFX
+  // engine does not), interleaved. Resolves with { channels, srate, data: Float64Array }.
+  function decodeFile(name, bytes) {
+    if (/\.txt$/i.test(name)) {
+      var text = new TextDecoder().decode(bytes);
+      return Promise.resolve({ channels: 0, srate: 0, data: parseNumbers(text) });
+    }
+    var rate = fileRate(bytes);
+    if (!rate) return Promise.reject(new Error(name + ": not a WAV or FLAC file"));
+    var Off = g.OfflineAudioContext || g.webkitOfflineAudioContext;
+    return new Off(1, 1, rate).decodeAudioData(bytes.slice(0)).then(function (buf) {
+      var ch = buf.numberOfChannels, n = buf.length, data = new Float64Array(n * ch);
+      for (var c = 0; c < ch; c++) { var src = buf.getChannelData(c); for (var j = 0; j < n; j++) data[j * ch + c] = src[j]; }
+      return { channels: ch, srate: buf.sampleRate, data: data };
+    });
+  }
+  // fetches and decodes the files of the filename:N lines given (indexes), from base + the
+  // line's path, or from base(path) when base is a function (e.g. the NULL JSFX Sounds
+  // repository at a commit, whose sets/kits/ holds what the JSFX reads as null_jsfx_kits/); a
+  // file that is missing is left out. Resolves with what setFiles() takes.
+  function fetchFiles(FX, base, indexes) {
+    var url = typeof base === "function" ? base : function (p) { return base + p; };
+    var out = {};
+    return Promise.all(indexes.map(function (n) {
+      var p = FX.filenames && FX.filenames[n];
+      if (!p) return null;
+      return fetch(url(p)).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (bytes) {
+        return bytes ? decodeFile(p, bytes).then(function (f) { out[n] = f; }) : null;
+      }).catch(function () { return null; });
+    })).then(function () { return out; });
+  }
+
+  var API = { load: load, Chain: Chain, decodeFile: decodeFile, fetchFiles: fetchFiles, fileRate: fileRate };
   g.NULLFXNode = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;
 })(typeof globalThis !== "undefined" ? globalThis : this);

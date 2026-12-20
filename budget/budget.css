@@ -1171,3 +1171,15 @@ div.ov-acc:hover { background: none; }
 .feed-stale .ic { flex: none; color: var(--warn, #b7791f); }
 /* MC-1 (10.22.00): a closed month */
 .month-closed { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -4px 0 12px; font-size: .9em; color: var(--muted, inherit); }
+/* YP-1: year plan (Plan tab) */
+.yp-area .fld { max-width: 320px; margin-bottom: 8px; }
+.yp-sum { margin-bottom: 8px; }
+.tile-s { display: block; font-size: 11px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.yp-m .tx-mid { display: flex; flex-direction: column; min-width: 0; }
+.yp-m .tx-note { white-space: normal; }
+.env-av-v.neg { color: var(--over); }
+.env-av-s { font-size: 11px; color: var(--text-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#bd-yp .ar-chk { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+#bd-yp .ar-chk input { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; }
+#bd-yp .ar-chk span { flex: 1; min-width: 0; text-align: start; overflow-wrap: anywhere; }
+.yp > .hint { margin: 0 4px 10px; }

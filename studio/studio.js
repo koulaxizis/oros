@@ -94,12 +94,12 @@
       "ed.takeFx": "Clip effects", "ed.selN": "{n} clips selected", "ed.props": "Properties…", "ed.glue": "Glue", "ed.reverse": "Reverse", "ed.normalize": "Normalize",
       "ed.sec": "Editing", "ed.rk": "REAPER keys (R loop, Ctrl+R record, Ctrl+D duplicate)", "ed.xf": "Crossfade clips that overlap",
       "ac.btn": "Actions", "ac.title": "Actions and keys", "ac.hint": "Every command of Studio by name. Click one to run it; click its keys to give it other keys (press the new key, Delete for none, Escape to stop). Your keys stay on this device. Press ? on the song to open this list.", "ac.find": "Find an action", "ac.none": "No action has that name.", "ac.reset": "All keys as they came", "ac.resetDone": "Every key is back as it came.", "ac.press": "Press a key…", "ac.noKey": "no key", "ac.setKey": "Keys of {name}", "ac.defKey": "Key as it came", "ac.keySet": "{key} now runs {name}.", "ac.keyMoved": "{key} now runs {name} (it ran {was} before).", "ac.keyNone": "{name} has no key now.", "ac.space": "Space", "ac.g.tr": "Transport", "ac.g.ed": "Editing", "ac.g.cl": "Clip", "ac.g.tk": "Track", "ac.g.vw": "View", "ac.g.mc": "Macro", "ac.play": "Play or stop", "ac.start": "Go to the start", "ac.end": "Go to the end of the song", "ac.record": "Record", "ac.loop": "Loop on or off", "ac.metro": "Click on or off", "ac.marker": "Add a marker here", "ac.markNext": "Next marker or region", "ac.markPrev": "Previous marker or region", "ac.undo": "Undo", "ac.redo": "Redo", "ac.selAll": "Select every clip", "ac.copy": "Copy clips", "ac.cut": "Cut clips", "ac.paste": "Paste clips at the cursor", "ac.split": "Split at the cursor", "ac.splitRange": "Split at the time selection", "ac.dup": "Duplicate clips", "ac.del": "Delete", "ac.delAll": "Delete the time selection on every track", "ac.group": "Group clips", "ac.ungroup": "Ungroup clips", "ac.glue": "Glue clips", "ac.fadeIn": "Fade in to the cursor", "ac.fadeOut": "Fade out from the cursor", "ac.nudgeL": "Nudge clips left", "ac.nudgeR": "Nudge clips right", "ac.props": "Clip properties", "ac.menu": "Clip menu", "ac.cmute": "Mute clip", "ac.clock": "Lock clip", "ac.reverse": "Reverse", "ac.normalize": "Normalize", "ac.pitchUp": "Pitch up a semitone", "ac.pitchDown": "Pitch down a semitone", "ac.rateUp": "Playrate up a semitone", "ac.rateDown": "Playrate down a semitone", "ac.rateReset": "Playrate back to 1", "ac.roll": "Edit notes", "ac.desel": "Deselect", "ac.tSolo": "Solo the track", "ac.tMute": "Mute the track", "ac.tArm": "Arm the track for recording", "ac.tDup": "Duplicate the track", "ac.tNext": "Next track", "ac.tPrev": "Previous track", "ac.tNew": "New track", "ac.zoomIn": "Zoom in", "ac.zoomOut": "Zoom out", "ac.zoomSel": "Zoom to the selection", "ac.zoomFit": "Zoom to the whole song", "ac.snap": "Snap on or off", "ac.mixer": "Mixer", "ac.actions": "Actions and keys", "ac.copied": "{n} clips copied.", "ac.pasted": "{n} clips pasted.", "ac.empty": "Copy clips first (Ctrl+C).", "ac.noTrack": "Add a track first.", "ac.noFit": "No track here fits these clips.", "ac.muted": "Clip muted.", "ac.unmuted": "Clip heard again.", "ac.locked": "Clip locked.", "ac.unlocked": "Clip unlocked.", "ac.isLocked": "A locked clip stays as it is (Shift+L unlocks it).", "ac.isMuted": "muted", "ac.isLockedS": "locked", "ac.pitchNow": "Pitch {n}", "ac.rateNow": "Playrate {n}", "ac.audioOnly": "Only for audio clips.", "ac.on": "on", "ac.off": "off", "ac.copyOf": "{name} copy", "ac.tDupDone": "{name} duplicated.",
-      "fz.freeze": "Freeze", "fz.unfreeze": "Unfreeze", "fz.again": "Freeze again", "fz.busy": "Freezing {name}…", "fz.done": "Frozen: {name}. Its effects rest; Unfreeze brings them back.", "fz.undone": "{name} plays through its effects again.", "fz.fail": "The track could not be frozen. Nothing was changed.", "fz.changed": "The track changed while it was being frozen: freeze it again.", "fz.noDisk": "Freezing needs the orOS disk.", "fz.stale": "Changed since it was frozen: it plays through its effects. Freeze again?", "fz.badge": "Frozen", "fz.no.none": "Choose a track first.", "fz.no.folder": "A folder cannot be frozen: freeze the tracks inside it.", "fz.no.bridge": "This track plays a plugin through orOS Bridge: use the plugin's own Freeze.", "fz.no.nofx": "This track has no effects or instrument to freeze.", "fz.no.keyed": "This track's effects listen to another track (sidechain), so it cannot be frozen alone.", "fz.no.keys": "Another track's effects listen to this one (sidechain), so it cannot be frozen.", "fz.no.empty": "This track has nothing to play.", "ac.freeze": "Freeze or unfreeze the track", "ac.perf": "Performance meter", "pf.btn": "Performance", "pf.title": "Performance meter", "pf.hint": "How hard Studio's effects work while the song plays, like REAPER's Performance Meter. It measures only while this window is open. Freezing a heavy track (its ⋮ menu or the table) plays it from a file instead.", "pf.load": "Audio load (Studio's effects)", "pf.worst": "Worst block", "pf.drops": "Dropouts", "pf.lat": "Latency", "pf.mem": "Memory", "pf.audio": "audio data {n} MB", "pf.heap": "page {n} MB", "pf.reset": "Reset", "pf.track": "Track", "pf.share": "Load", "pf.est": "estimate", "pf.idle": "Play the song to measure.", "pf.ms": "{n} ms of {b} ms", "pf.noStats": "not measured by this browser", "rt.btn": "Save to REAPER", "ac.rppSave": "Save into the REAPER project", "rt.saving": "Saving {name}…", "rt.saved": "Saved into {name}: {n} changes.", "rt.saved1": "Saved into {name}: 1 change.", "rt.reopened": "{name} opened. It is linked to its REAPER file.", "rt.nothing": "Nothing to write: the REAPER project already has every change.", "rt.changed": "{name} was changed in REAPER after Studio opened it, so nothing was written. Open it again from Files to get REAPER's version.", "rt.fail": "{name} could not be saved. Nothing was changed.", "rt.missing": "{name} is not on the orOS disk any more.", "rt.off": "Not in a REAPER song: REAPER could not play it, so the song would sound different there.", "rt.kept": "Kept only in Studio: {list}.", "rt.linked": "Linked to the REAPER file: Save to REAPER (Ctrl+S) writes your changes into it.", "rt.relinked": "The file was changed in REAPER, so it opened again as a new song. The earlier song «{name}» stays as it was, no longer linked.", "rt.r.folder": "folders", "rt.r.order": "the track order", "rt.r.send": "sends", "rt.r.lane": "new automation lanes", "rt.r.newfx": "new effects", "rt.r.learnt": "what an effect learnt (a noise profile, a pattern)", "rt.r.fxorder": "the effect order", "rt.r.fx": "an effect setting", "rt.r.frozen": "frozen tracks", "rt.r.take": "takes", "rt.r.midi": "notes of looped or shared MIDI items", "rt.r.clip": "clip settings REAPER keeps elsewhere", "rt.r.media": "clips whose file is outside the project folder", "rt.r.tempo": "tempo changes", "rt.r.master": "the master volume", "rt.r.inst": "instruments", "rt.title": "REAPER project", "rt.other": "Studio on another device", "rt.ro": "{who} has this project open, so Studio does not write into it.", "rt.roBtn": "Open in REAPER · Take over", "rt.take": "Take over", "rt.askTake": "{who} has this project open. If you take it over, Studio writes into it, and changes made there and not yet saved are lost when it saves. Take it over?", "rt.taken": "{who} took the project over: Studio no longer writes into it.", "rt.checking": "Checking whether REAPER has this project open… Try again in a moment.", "rt.free": "The project was closed elsewhere: Studio can write into it again.", "rt.conflict": "{name} was changed in REAPER after Studio opened it. Nothing was overwritten: your version is saved beside it as «{copy}». Open REAPER's version in Studio?", "rt.openReaper": "Open REAPER's version", "ac.rppInfo": "REAPER project size", "rt.size": "The REAPER project and its media: {n} in {k} files. The largest:", "rt.sizeMissing": "{n} files are not on the orOS disk.", "rt.space": "Free in your cloud: {free} of {total}.", "rt.noSpace": "Your cloud does not say how much space is free.", "rt.tooBig": "The project may not fit in your cloud's free space: free some space there, or collect fewer media.",
+      "fz.freeze": "Freeze", "fz.unfreeze": "Unfreeze", "fz.again": "Freeze again", "fz.busy": "Freezing {name}…", "fz.done": "Frozen: {name}. Its effects rest; Unfreeze brings them back.", "fz.undone": "{name} plays through its effects again.", "fz.fail": "The track could not be frozen. Nothing was changed.", "fz.changed": "The track changed while it was being frozen: freeze it again.", "fz.noDisk": "Freezing needs the orOS disk.", "fz.stale": "Changed since it was frozen: it plays through its effects. Freeze again?", "fz.badge": "Frozen", "fz.no.none": "Choose a track first.", "fz.no.folder": "A folder cannot be frozen: freeze the tracks inside it.", "fz.no.bridge": "This track plays a plugin through orOS Bridge: use the plugin's own Freeze.", "fz.no.nofx": "This track has no effects or instrument to freeze.", "fz.no.keyed": "This track's effects listen to another track (sidechain), so it cannot be frozen alone.", "fz.no.keys": "Another track's effects listen to this one (sidechain), so it cannot be frozen.", "fz.no.empty": "This track has nothing to play.", "ac.freeze": "Freeze or unfreeze the track", "ac.perf": "Performance meter", "pf.btn": "Performance", "pf.title": "Performance meter", "pf.hint": "How hard Studio's effects work while the song plays, like REAPER's Performance Meter. It measures only while this window is open. Freezing a heavy track (its ⋮ menu or the table) plays it from a file instead.", "pf.load": "Audio load (Studio's effects)", "pf.worst": "Worst block", "pf.drops": "Dropouts", "pf.lat": "Latency", "pf.mem": "Memory", "pf.audio": "audio data {n} MB", "pf.heap": "page {n} MB", "pf.reset": "Reset", "pf.track": "Track", "pf.share": "Load", "pf.est": "estimate", "pf.idle": "Play the song to measure.", "pf.ms": "{n} ms of {b} ms", "pf.noStats": "not measured by this browser", "rt.btn": "Save to REAPER", "ac.rppSave": "Save into the REAPER project", "rt.saving": "Saving {name}…", "rt.saved": "Saved into {name}: {n} changes.", "rt.saved1": "Saved into {name}: 1 change.", "rt.reopened": "{name} opened. It is linked to its REAPER file.", "rt.nothing": "Nothing to write: the REAPER project already has every change.", "rt.tunings": "{n} tuning file(s) written beside the .rpp (REAPER: orOS Studio script › Use this song's tunings).", "rt.changed": "{name} was changed in REAPER after Studio opened it, so nothing was written. Open it again from Files to get REAPER's version.", "rt.fail": "{name} could not be saved. Nothing was changed.", "rt.missing": "{name} is not on the orOS disk any more.", "rt.off": "Not in a REAPER song: REAPER could not play it, so the song would sound different there.", "rt.kept": "Kept only in Studio: {list}.", "rt.linked": "Linked to the REAPER file: Save to REAPER (Ctrl+S) writes your changes into it.", "rt.relinked": "The file was changed in REAPER, so it opened again as a new song. The earlier song «{name}» stays as it was, no longer linked.", "rt.r.folder": "folders", "rt.r.order": "the track order", "rt.r.send": "sends", "rt.r.lane": "new automation lanes", "rt.r.newfx": "new effects", "rt.r.learnt": "what an effect learnt (a noise profile, a pattern)", "rt.r.fxorder": "the effect order", "rt.r.fx": "an effect setting", "rt.r.frozen": "frozen tracks", "rt.r.take": "takes", "rt.r.midi": "notes of looped or shared MIDI items", "rt.r.clip": "clip settings REAPER keeps elsewhere", "rt.r.media": "clips whose file is outside the project folder", "rt.r.tempo": "tempo changes", "rt.r.master": "the master volume", "rt.r.inst": "instruments", "rt.r.lyrics": "lyrics of looped or shared MIDI items, or of items with other text events (Export MIDI carries them)", "rt.title": "REAPER project", "rt.other": "Studio on another device", "rt.ro": "{who} has this project open, so Studio does not write into it.", "rt.roBtn": "Open in REAPER · Take over", "rt.take": "Take over", "rt.askTake": "{who} has this project open. If you take it over, Studio writes into it, and changes made there and not yet saved are lost when it saves. Take it over?", "rt.taken": "{who} took the project over: Studio no longer writes into it.", "rt.checking": "Checking whether REAPER has this project open… Try again in a moment.", "rt.free": "The project was closed elsewhere: Studio can write into it again.", "rt.conflict": "{name} was changed in REAPER after Studio opened it. Nothing was overwritten: your version is saved beside it as «{copy}». Open REAPER's version in Studio?", "rt.openReaper": "Open REAPER's version", "ac.rppInfo": "REAPER project size", "rt.size": "The REAPER project and its media: {n} in {k} files. The largest:", "rt.sizeMissing": "{n} files are not on the orOS disk.", "rt.space": "Free in your cloud: {free} of {total}.", "rt.noSpace": "Your cloud does not say how much space is free.", "rt.tooBig": "The project may not fit in your cloud's free space: free some space there, or collect fewer media.",
       "aj.stems": "Separating for Claude", "aj.midi": "Turning sound into MIDI for Claude", "aj.hint": "Claude asked for this through orOS Gate. The files go into Claude's folder; your open song does not change. Stop ends it.", "aj.stop": "Stop", "rc.sec": "Recording", "rc.cin": "Count-in before recording", "rc.cin0": "Off", "rc.cin1": "1 bar", "rc.cin2": "2 bars", "rc.punch": "Punch: record only inside the time selection", "rc.hint": "Count-in: the click counts the bars in, then the song plays and records from the playhead; what you play during the count-in is not kept. Punch: with a time selection on the ruler and the loop off, only what lies inside it is kept, and recording stops at its end. With the loop on, every round becomes a take (audio and MIDI).", "rc.punchAt": "Punch: records {a} – {b}", "rc.counting": "Counting in, then recording", "rc.punchOn": "Punch on", "rc.punchOff": "Punch off", "ac.cin": "Count-in: off, 1 or 2 bars", "ac.punch": "Punch on or off", "sm.handle": "Stretch marker: drag to move, double-click to remove", "sm.dropped": "Stretch markers and envelopes removed: they do not apply backwards", "sm.none": "Select an audio clip under the playhead", "sm.added": "Stretch marker added", "sm.cleared": "Stretch markers cleared", "sm.removed": "Stretch marker removed", "sm.quant": "Warp to grid", "sm.quantDone": "{n} stretch markers on the grid", "ac.smAdd": "Add a stretch marker at the playhead", "ac.smClear": "Clear the stretch markers", "en.handle": "drag to move, double-click to remove", "en.showV": "Volume envelopes shown: Shift+click a clip to add a point", "en.showP": "Pitch envelopes shown: Shift+click a clip to add a point", "en.hide": "Envelopes hidden", "en.removed": "Envelope point removed", "en.cleared": "Envelope cleared", "en.scrubOn": "Scrub on", "en.scrubOff": "Scrub off", "en.btn": "Envelope", "en.btnV": "Envelope: volume", "en.btnP": "Envelope: pitch", "en.scrub": "Scrub: a drag on the ruler plays the sound under it (Shift+drag sets the loop range; Alt+drag always scrubs)", "ac.envVol": "Show the volume envelopes of the clips", "ac.envPitch": "Show the pitch envelopes of the clips", "ac.envClear": "Clear the shown envelope", "ac.scrub": "Scrub on or off", "rq.title": "Render queue", "rq.hint": "Add an export or stems to the queue from their dialogs, with the range and format they have now; Render all renders every job one after another, song by song, while you do something else. Mixes go to Files › Studio › Renders, stems to Studio › Stems. The queue stays on this device.", "rq.none": "The queue is empty.", "rq.add": "Add to the render queue", "rq.added": "Added to the render queue ({n} jobs)", "rq.full": "The render queue holds {n} jobs.", "rq.open": "Render queue ({n})…", "rq.remove": "Remove", "rq.clear": "Clear the queue", "rq.stop": "Stop after this job", "rq.go": "Render all", "rq.all": "whole song", "rq.loop": "loop", "rq.region": "region {n}", "rq.stems": "{n} stems", "rq.failed": "failed (its sounds may be missing)", "rq.busy": "Job {i} of {n}: {name}", "rq.done": "{n} jobs rendered.", "rq.doneBad": "{n} jobs rendered, {m} failed and stay in the queue.", "rq.stopped": "Stopped after {n} jobs.", "ac.renderQueue": "Render queue", "trm.props": "Track properties…", "trm.custom": "Exact colour…", "trm.exact": "Exact colour", "trm.shades": "Shades of its colour for the tracks inside", "trm.del": "Delete the track", "trm.noKids": "No tracks inside this folder.", "trm.shaded": "{n} tracks in shades of the folder's colour", "vw.btn": "Views", "vw.title": "Views", "vw.hint": "A view keeps the zoom, where the song is scrolled to, the open panels (keyboard, loops, mixer, effects) and the shown envelope, like REAPER's screensets. Save up to five and open one with a click or an action key (Actions › View 1 to 5). Views stay on this device.", "vw.save": "Save here", "vw.open": "Open", "vw.slot": "View {n}", "vw.name": "Name of view {n}", "vw.saved": "View {n} saved", "vw.empty": "View {n} is empty: save one first.", "vw.opened": "{name} opened", "ac.views": "Views", "ac.view1": "Open view 1", "ac.view2": "Open view 2", "ac.view3": "Open view 3", "ac.view4": "Open view 4", "ac.view5": "Open view 5", "ac.viewSave1": "Save view 1", "ac.viewSave2": "Save view 2", "ac.viewSave3": "Save view 3", "ac.viewSave4": "Save view 4", "ac.viewSave5": "Save view 5", "ac.tMenu": "Track menu", "spx.btn": "Spectral edit…", "spx.title": "Spectral edit", "spx.hint": "The clip's sound as a picture: time across, pitch up (low at the bottom). Drag a rectangle around a sound (a cough, a squeak, a hum, a too loud note), choose a gain and Apply: only that part turns down or up, with soft edges. Like REAPER's spectral edits.", "spx.cv": "The clip's spectrum; drag to select, or use the arrow keys to set a frequency band over the whole clip", "spx.gain": "Gain for the selection", "spx.add": "Apply to the selection", "spx.busy": "Working…", "spx.how": "Drag a rectangle over the picture.", "spx.band": "Band {lo} to {hi} Hz", "spx.zero": "Choose a gain other than 0 dB.", "spx.full": "A clip holds {n} spectral edits.", "spx.small": "The selection is too small.", "spx.done": "Spectral edit applied", "spx.item": "{a}–{b}, {lo}–{hi} Hz, {g} dB", "spx.none": "No spectral edits on this clip.", "ac.spectral": "Spectral edit",
       "ed.rip": "Ripple editing", "ed.ripOff": "Off", "ed.ripTrack": "This track", "ed.ripAll": "All tracks",
       "ed.keys": "Keys: S split (Shift+S at the time selection), G group, U ungroup, F fade in to the cursor, Shift+F fade out from it, N snap on or off, arrows nudge, Ctrl+click adds a clip, Ctrl+drag copies, Alt+drag slips the sound inside a clip, Delete with no clip removes the time selection, Ctrl+M the mixer, ? every action and its keys (you can change them).",
       "it.rate": "Playrate", "it.pp": "Preserve pitch", "it.st": "Pitch (semitones)", "it.lp": "Loop the source", "it.rv": "Reverse", "it.fm": "Keep formants (voices)", "it.ft": "Follow the tempo",
-      "tu.btn": "Tune…", "tu.title": "Tune: {name}", "tu.play": "Play", "tu.stop": "Stop", "tu.snap": "Snap to the key", "tu.reset": "Reset", "tu.drift": "Drift", "tu.vib": "Vibrato", "tu.apply": "Apply", "tu.grid": "The clip's notes: arrow keys pick and move them", "tu.how": "Drag a note up or down (it snaps to semitones; hold Alt for cents). Left and right arrows pick a note, up and down move it a semitone (Shift: 10 cents), S snaps it to the key, 0 puts it back. Drift pulls the note's wandering toward its pitch; Vibrato makes its wobble smaller or larger. Apply makes a new file: the original stays, and Tune opens it again later.", "tu.reading": "Listening to the notes…", "tu.none": "No notes were found in this clip. Tune works on one voice or one instrument playing one note at a time.", "tu.fail": "That did not work. Try again.", "tu.making": "Making the tuned sound…", "tu.done": "The clip plays the tuned sound. Undo puts the original back.", "tu.noSound": "The clip's sound is not here yet.", "tu.count": "{n} notes. Click one, or use the arrow keys.", "tu.selN": "{n} notes picked", "tu.sel1": "Note {i} of {n}: {from} → {to}", "tu.keyIs": "Key: {key}", "tu.noKey": "No key set (Snap goes to the nearest semitone)", "tu.suffix": "(tuned)", "tu.keyBtn": "Key", "tu.keyTitle": "Key", "tu.keyNote": "Key note", "tu.keyScale": "Scale", "tu.noKeyShort": "None", "tu.keyHint": "The song's key: Pitch Correction and the Harmonizer follow it, and Tune snaps to it.", "tu.detect": "Find the key", "tu.finding": "Listening to the song…", "tu.found": "The song is in {key}.", "tu.foundWeak": "Most likely {key}, but not clearly. Check it by ear.", "tu.noFound": "No key could be heard.", "tu.short": "The song is too short to find its key.", "tu.tuner": "Tuner", "tu.listen": "Listen to", "tu.input": "The input (microphone or sound card)", "tu.a4": "Reference A4 (Hz)", "tu.inputHint": "Play or sing one note.", "tu.trackHint": "The track is heard while the song plays.", "tu.pc": "Pitch correction", "tu.pcAudio": "Pitch correction is for voices and audio tracks.", "tu.pcNoKey": "Set the song's key (the Key button) and Pitch Correction follows it.",
+      "tu.btn": "Tune…", "tu.title": "Tune: {name}", "tu.zin": "Zoom in", "tu.zout": "Zoom out", "tu.hear": "Hear while dragging", "tu.play": "Play", "tu.stop": "Stop", "tu.snap": "Snap to the key", "tu.reset": "Reset", "tu.drift": "Drift", "tu.vib": "Vibrato", "tu.apply": "Apply", "tu.grid": "The clip's notes: arrow keys pick and move them", "tu.how": "Drag a note up or down (it snaps to semitones; hold Alt for cents). Left and right arrows pick a note, up and down move it a semitone (Shift: 10 cents), S snaps it to the key, 0 puts it back. Drift pulls the note's wandering toward its pitch; Vibrato makes its wobble smaller or larger. Apply makes a new file: the original stays, and Tune opens it again later.", "tu.reading": "Listening to the notes…", "tu.none": "No notes were found in this clip. Tune works on one voice or one instrument playing one note at a time.", "tu.fail": "That did not work. Try again.", "tu.making": "Making the tuned sound…", "tu.done": "The clip plays the tuned sound. Undo puts the original back.", "tu.noSound": "The clip's sound is not here yet.", "tu.count": "{n} notes. Click one, or use the arrow keys.", "tu.selN": "{n} notes picked", "tu.sel1": "Note {i} of {n}: {from} → {to}", "tu.keyIs": "Key: {key}", "tu.noKey": "No key set (Snap goes to the nearest semitone)", "tu.suffix": "(tuned)", "tu.keyBtn": "Key", "tu.keyTitle": "Key", "tu.keyNote": "Key note", "tu.keyScale": "Scale", "tu.noKeyShort": "None", "tu.keyHint": "The song's key: Pitch Correction and the Harmonizer follow it, and Tune snaps to it.", "tu.detect": "Find the key", "tu.finding": "Listening to the song…", "tu.found": "The song is in {key}.", "tu.foundWeak": "Most likely {key}, but not clearly. Check it by ear.", "tu.noFound": "No key could be heard.", "tu.short": "The song is too short to find its key.", "tu.tuner": "Tuner", "tu.listen": "Listen to", "tu.input": "The input (microphone or sound card)", "tu.a4": "Reference A4 (Hz)", "tu.inputHint": "Play or sing one note.", "tu.trackHint": "The track is heard while the song plays.", "tu.pc": "Pitch correction", "tu.pcAudio": "Pitch correction is for voices and audio tracks.", "tu.pcNoKey": "Set the song's key (the Key button) and Pitch Correction follows it.",
       "sb.title": "Backups", "sb.hint": "While you work, Studio keeps a copy of the song every 5 minutes on the orOS disk (Studio/backups), the newest 20. The sound files stay where they are. Restore puts the song back as it was then; Undo takes it back.", "sb.open": "Backups of this song…", "sb.none": "No backups of this song yet.", "sb.now": "Back up now", "sb.restore": "Restore", "sb.restored": "The song is back as it was then.", "sb.saved": "Backed up.", "sb.bad": "That backup could not be read.",
       "tc.btn": "Changes", "tc.title": "Tempo changes and regions", "tc.sec": "Tempo changes", "tc.start": "Start", "tc.row": "Bar {n} · {t}", "tc.add": "Add a change at the playhead", "tc.rm": "Remove this tempo change", "tc.at": "{t}: {bpm} BPM, {sig}/4", "tc.hint": "A change starts at the bar the playhead is in. The ruler, the grid, Snap, the click and the bar count follow every change; MIDI and clips that follow the tempo keep the song's first tempo.", "tc.dup": "There is a change at this bar already. Move the playhead to another bar.", "tc.max": "At most {n}.",
       "bl.live": "Plays live through orOS Bridge: what you change in its window is heard about a third of a second later. Export renders it the same way.", "bl.hint": "Plays live through orOS Bridge on this computer while the song plays and on Export. Without the bridge it is skipped and the rest of the chain plays.", "bl.second": "Only the first plugin of this computer in a chain plays live; this one is skipped.", "bl.added": "{name} is in the track's effects and plays live through orOS Bridge.", "bl.frozen": "This is a frozen track: add the plugin to the track it was frozen from.", "bl.instAudio": "An instrument plugin plays the notes of an instrument track.", "bl.failed": "{name} stopped answering. The song goes on without it; press Play again to try once more.", "bl.pair": "Pair orOS Bridge first (a track's ⋮ › Plugin on this computer): {name} is skipped until then.", "bl.off": "orOS Bridge is not running on this computer: {name} is skipped.", "bl.offExport": "orOS Bridge is not running: the export skips the plugins of this computer.", "bl.failExport": "A plugin of this computer could not render ({name}): the export goes on without it.", "bl.preparing": "Preparing the plugins of this computer…", "br.live": "Add to the effects (live)", "fx.brCat": "orOS Bridge", "fx.brWin": "Window",
@@ -117,11 +117,8 @@
       "cp.btn": "Compose a part…", "cp.title": "Compose a part", "cp.hint": "A new instrument track with a part that follows the song: its key, the chords the other instrument tracks play and, for a bass, the kick drum. Change it like any other notes.", "cp.role": "Part", "cp.role.bass": "Bass", "cp.role.chords": "Chords", "cp.role.arp": "Arpeggio", "cp.role.melody": "Melody", "cp.role.drums": "Drums",
       "cp.style": "Style", "cp.st.groove": "With the kick", "cp.st.root": "Roots", "cp.st.walk": "Walking", "cp.st.pad": "Held", "cp.st.stabs": "Stabs", "cp.st.rhythm": "Rhythm", "cp.st.up": "Up", "cp.st.updown": "Up and down", "cp.st.down": "Down", "cp.st.steps": "Steps", "cp.st.leaps": "Leaps", "cp.st.rock": "Rock", "cp.st.four": "Four on the floor", "cp.st.half": "Half time",
       "cp.from": "From bar", "cp.to": "to bar", "cp.dens": "Density", "cp.reg": "Register", "cp.reg.auto": "Usual", "cp.reg.low": "Low", "cp.reg.mid": "Middle", "cp.reg.high": "High", "cp.go": "Compose", "cp.again": "Another version",
-      "ace.title": "Sound with AI", "ace.btn": "Sound with AI…", "ace.hint": "ACE-Step 1.5 makes sound on this computer: a part that fits the song, a part taken out of a mix, a new song or a new take of a passage. Studio saves a job in Files (Studio/ACE); a runner on this computer does it, and you place what it made here. Nothing leaves the device.", "ace.addHint": "A part, a stem or a whole song made with ACE-Step on this computer (optional).", "ace.task": "What", "ace.track": "Instrument", "ace.seed": "Seed", "ace.src": "The audio it listens to", "ace.cap": "Description (in English)", "ace.lyr": "Lyrics (empty: instrumental)", "ace.lang": "Language of the lyrics", "ace.lm": "Planner (LM): needed for sung lyrics, adds about a minute", "ace.save": "Save the job", "ace.inTitle": "Results", "ace.inHint": "When the runner has finished, pick the job and place its sounds: each one goes on a new track at its place in the song (one step of Undo).", "ace.jobs": "Job", "ace.import": "Place the results", "ace.load": "Sound with AI did not load. Try again.", "ace.k.lego": "A new part that fits the song", "ace.k.extract": "Take a part out of the mix", "ace.k.text2music": "A new song from a description", "ace.k.repaint": "A new take of these bars", "ace.tr.vocals": "Vocals", "ace.tr.backing_vocals": "Backing vocals", "ace.tr.drums": "Drums", "ace.tr.bass": "Bass", "ace.tr.guitar": "Guitar", "ace.tr.keyboard": "Keyboard", "ace.tr.percussion": "Percussion", "ace.tr.strings": "Strings", "ace.tr.synth": "Synth", "ace.tr.fx": "Effects", "ace.tr.brass": "Brass", "ace.tr.woodwinds": "Woodwinds", "ace.lang.el": "Greek", "ace.lang.en": "English", "ace.lang.de": "German", "ace.lang.unknown": "Other", "ace.err.task": "Choose what to make.", "ace.err.track": "Choose an instrument.", "ace.err.short": "Choose at least {min} seconds.", "ace.err.long": "At most {max} seconds in one job.", "ace.err.caption": "Write a short description.", "ace.est": "{sec} s of sound, about {min} min on this computer (CPU).", "ace.noSrc": "Choose at least one track for it to listen to.", "ace.saving": "Saving the job…", "ace.saved": "Saved in Files › {path}. Run it on this computer, then place the results.", "ace.saveFail": "The job could not be saved.", "ace.placing": "Placing the results…", "ace.trackName": "AI {what}", "ace.placed": "Placed on new tracks: {n}.", "ace.none": "No results yet in this job.", "ace.left": "Not placed: {list}.", "ace.badJob": "This is not a Studio job folder.",
-      "ace.againHint": "Another version for «{name}»: Make it now puts it in a new take lane of that track, to comp there.", "ace.againNone": "This clip was not made with Sound with AI here.", "ace.part": "Part {i} of {n}", "ace.parts": "({n} parts on bar lines, crossfaded over one bar)", "ace.doneTake": "In take lane {n} (seed {seed}): comp it in the track's takes.", "ace.f.takes": "That track has no free take lane.", "ac.aceAgain": "Another version (Sound with AI)…",
-      "ace.run": "Make it now", "ace.cancel": "Stop", "ace.stopping": "Stopping…", "ace.brOn": "ACE-Step runs on this computer through orOS Bridge: Make it now places the sound itself.", "ace.brNo": "orOS Bridge has no ACE-Step on this computer yet: install it below, or save the job for another runner.", "ace.brOff": "Without orOS Bridge: save the job and run it with any ACE-Step runner on this computer.", "ace.prog": "{stage}: {pct} %", "ace.eta": "(about {min} min left)", "ace.st.render": "Preparing the source", "ace.st.start": "Waiting", "ace.st.load": "Loading the model", "ace.st.lm": "Planning", "ace.st.dit": "Making the sound", "ace.st.decode": "Finishing", "ace.done": "Placed on a new track (seed {seed}).", "ace.f.cancelled": "Stopped. Nothing was placed.", "ace.f.unapproved": "The model code on this computer was not reviewed, so orOS Bridge does not run it.", "ace.f.noace": "ACE-Step cannot be loaded on this computer.", "ace.f.nomodel": "The model this job needs is not installed.", "ace.f.stopped": "The ACE worker stopped (its log: ace/worker.log in orOS Bridge's settings folder).", "ace.f.nostart": "The ACE worker did not start (its log: ace/worker.log in orOS Bridge's settings folder).", "ace.f.full": "orOS Bridge holds too many jobs. Try again in a moment.", "ace.f.notinstalled": "orOS Bridge has no ACE-Step on this computer.", "ace.f.moved": "Another song is open now: the sound was not placed.", "ace.f.other": "It did not work: {error}", "ace.in.what": "Install ACE-Step here: about {gb} GB to download (from GitHub, PyPI and Hugging Face), about {disk} GB of disk in all.", "ace.in.pc": "This computer: {ram} GB of memory, {gpu}. Expected speed: {speed}.", "ace.in.gpu": "{name} with {vram} GB", "ace.in.nogpu": "no NVIDIA card", "ace.in.sp.gpu": "fast (graphics card)", "ace.in.sp.apple": "medium (Apple silicon)", "ace.in.sp.cpu": "slow (processor only, many minutes per job)", "ace.in.w.ram": "Less than the recommended {ram} GB of memory and no NVIDIA card with {vram} GB: you can install it, but jobs will be very slow and long ones may not fit in memory.", "ace.in.w.disk": "Not enough free disk: {free} GB free, about {need} GB needed. You can try, but it stops when the disk is full.", "ace.in.unsup": "orOS Bridge cannot install ACE-Step on this kind of computer.", "ace.in.old": "Update orOS Bridge to 0.16 or newer to install ACE-Step from here.", "ace.in.have": "ACE-Step is installed for orOS Bridge on this computer.", "ace.in.go": "Install ACE-Step", "ace.in.stop": "Cancel", "ace.in.rm": "Uninstall ACE-Step", "ace.in.rmSure": "Remove ACE-Step and its models? Click again", "ace.in.rmDone": "ACE-Step was removed from this computer.", "ace.in.rmFail": "Some files could not be removed. Try again in a moment.", "ace.in.starting": "Starting…", "ace.in.st.uv": "Getting the installer (uv)", "ace.in.st.python": "Getting Python", "ace.in.st.source": "Getting ACE-Step's code", "ace.in.st.packages": "Installing the Python packages (this takes a while)", "ace.in.st.models": "Downloading the models", "ace.in.st.check": "Checking every file", "ace.in.pct": "{pct} %", "ace.in.gbOf": "({done} of {total} GB)", "ace.in.done": "ACE-Step is installed: Make it now runs here.", "ace.in.f.download": "A download failed ({error}). Install again to continue where it stopped.", "ace.in.f.checksum": "A downloaded file is not the reviewed one, so it was not installed ({error}).", "ace.in.f.space": "The disk is full ({error}).", "ace.in.f.packages": "The Python packages could not be installed (its log: ace/install.log in orOS Bridge's settings folder).", "ace.in.f.tools": "It could not start: {error}", "ace.in.f.files": "orOS Bridge could not write its ACE folder.", "ace.in.f.cancelled": "Cancelled. What was downloaded stays for the next try.", "ace.in.f.busy": "An install is already running.", "ace.in.f.unsupported": "orOS Bridge cannot install ACE-Step on this kind of computer.", "ace.in.f.other": "The install did not work: {error}",
       "cp.done": "Composed on {name}, bars {a}-{b}.", "cp.song": "It follows the chords the other tracks play.", "cp.key": "No other track plays chords there: it follows the key, {key}.", "cp.c": "No key and no chords there: it is in C major (set the song's key with the Key button).", "cp.noBars": "Those bars are not in the song.", "cp.none": "There was nothing to write in those bars.", "cp.load": "The composer did not load. Try again.",
-      "mc.op.compose": "Compose a part", "mc.op.part": "Write a part", "mc.a.role": "part", "mc.a.style": "style", "mc.a.density": "density 1-5", "mc.a.register": "register", "mc.a.seed": "version", "mc.a.notes": "notes (pitch:beat:length)", "mc.v.bass": "bass", "mc.v.chords": "chords", "mc.v.arp": "arpeggio", "mc.v.melody": "melody", "mc.v.drums": "drums", "mc.v.low": "low", "mc.v.mid": "middle", "mc.v.high": "high",
+      "mc.op.compose": "Compose a part", "th.btn": "Score check…", "th.title": "Score check: {name}", "th.again": "Check again", "th.none": "Nothing to question in this part.", "th.load": "The score check did not load. Try again.", "th.noMidi": "This track has no notes to check.", "th.hint": "Each line is a question for your ears, not a rule. Pick a line to go to its bar.", "th.count": "{n} things to look at.", "th.count1": "1 thing to look at.", "tu.dromos": "Dromos", "tu.noDromos": "None", "tu.findDromos": "Find the dromos", "tu.dromosFound": "The notes fit {d} on {k} ({pct} %).", "tu.noDromosFound": "There are no instrument notes to read the dromos from.", "tu.dromosHint": "With a dromos, the score check lists notes outside it as information.", "dr.major": "major", "dr.minor": "natural minor", "dr.niaventi": "niaventi (harmonic minor)", "dr.rast": "rast", "dr.usak": "usak / kiourdi", "dr.hijaz": "hijaz", "dr.hijazkiar": "hijazkiar", "dr.sabah": "sabah", "dr.pireotikos": "pireotikos", "dr.nikriz": "nikriz", "mc.op.review": "Score check", "ly.btn": "Lyrics…", "ly.title": "Lyrics: {name}", "ly.label": "Lyrics, a line for each sung line", "ly.hint": "One syllable for each note, in time order. Greek words split into syllables by themselves (καρ-διά and μια are sung as one syllable each); a hyphen splits where you want (δι-ά). For other languages put hyphens between syllables (beau-ti-ful). A _ holds the syllable over one more note. Check prosody shows stressed syllables that fall on weaker beats.", "ly.sum": "{s} syllables for {n} notes", "ly.check": "Check prosody", "ly.save": "Save", "ly.saved": "Lyrics saved", "ly.cleared": "Lyrics removed", "mc.a.lyrics": "lyrics (- clears)", "mc.a.feel": "feel (humanize)", "mc.v.tight": "tight", "mc.v.medium": "medium", "mc.v.loose": "loose", "mc.v.lofi": "lo-fi", "mc.v.laiko": "laïko", "mc.a.dromos": "dromos", "mc.a.tonic": "on (C, F#, Bb…)", "mc.a.all": "findings (on = all)", "mc.v.major": "major", "mc.v.minor": "natural minor", "mc.v.niaventi": "niaventi", "mc.v.rast": "rast", "mc.v.usak": "usak / kiourdi", "mc.v.hijaz": "hijaz", "mc.v.hijazkiar": "hijazkiar", "mc.v.sabah": "sabah", "mc.v.pireotikos": "pireotikos", "mc.v.nikriz": "nikriz", "mc.op.part": "Write a part", "mc.a.role": "part", "mc.a.style": "style", "mc.a.density": "density 1-5", "mc.a.register": "register", "mc.a.seed": "version", "mc.a.notes": "notes (pitch:beat:length)", "mc.v.bass": "bass", "mc.v.chords": "chords", "mc.v.arp": "arpeggio", "mc.v.melody": "melody", "mc.v.drums": "drums", "mc.v.low": "low", "mc.v.mid": "middle", "mc.v.high": "high",
       "sa.btn": "Make a native instrument…", "sa.what": "What to sample", "sa.what.cur": "The sound set in its window", "sa.what.all": "Every preset of the plugin", "sa.group": "Presets", "sa.allN": "All ({n})", "sa.noGroup": "Without a group", "sa.finding": "Asking the plugin for its presets…", "sa.none": "{name} shows no presets to other programs. Choose each sound in its window and sample it on its own.", "sa.oldBridge": "Every preset needs orOS Bridge 0.13.0 or newer. Update the bridge on this computer and try again.", "sa.estAll": "{p} presets, {n} notes each: at most {time}, about {size} on your disk. Each preset becomes its own instrument.", "sa.hours": "about {n} h", "sa.mins": "about {n} min", "sa.gb": "{n} GB", "sa.mb": "{n} MB", "sa.cont": "Continue ({k} of {n} done)", "sa.presetAt": "Preset {k} of {n}: {name}", "sa.noteAt": "(note {k} of {n})", "sa.allDone": "{n} instruments made from {name}; they are in your instruments.", "sa.left": "{n} presets made no sound or were refused and were left out.", "sa.paused": "Stopped: {k} of {n} presets are done. Continue picks up with the next one, also after closing Studio.", "sa.title": "Make a native instrument", "sa.hint": "orOS Bridge plays {name} note by note, with the sound you set in its window, and Studio keeps each note as a sample of a new instrument on your orOS disk. It then plays here with no bridge and no delay. The samples are yours, for your own use under the plugin's licence: orOS never shares them.", "sa.name": "Name", "sa.lo": "Lowest note", "sa.hi": "Highest note", "sa.step": "A note every", "sa.step1": "semitone", "sa.stepN": "{n} semitones", "sa.vel": "Velocity layers", "sa.hold": "Hold each note (s)", "sa.tail": "Release time (s)", "sa.est": "{n} notes, about {min} min, about {mb} MB on your disk.", "sa.stop": "Stop", "sa.go": "Sample", "sa.progress": "Sampling note {k} of {n}…", "sa.saving": "Saving the instrument…", "sa.done": "{name} is ready ({n} samples) and plays on this track; the plugin's slot is off. Undo puts the plugin back.", "sa.stopped": "Stopped. Nothing was saved.", "sa.silent": "The plugin made no sound. Choose a sound in its window (Effects › Window), then try again.", "sa.fail": "The sampling did not work. Try again.",
       "tp.saveTrack": "Save as track template…", "tp.saveProject": "Save as project template…", "tp.name": "Template name", "tp.fromTrack": "From a template",
       "tp.fromProject": "New from a template:", "tp.saved": "Template «{n}» saved.", "tp.added": "Tracks from «{n}» added.", "tp.made": "New project from «{n}».",
@@ -408,7 +405,9 @@
       "fx.gfx": "{name} interface", "fx.unknown": "Unknown effect ({id})",
       "fx.unknownHint": "This effect comes from a newer Studio. It is kept, but does not play here.",
       "fx.cat1": "One Slider", "fx.cat2": "Essentials", "fx.cat3": "Advanced", "fx.catAssist": "Assisted", "fx.catMidi": "MIDI", "fx.catInst": "Instruments",
-      "fx.noFile": "No file", "fx.chooseFile": "Choose file", "fx.failed": "{name} stopped: it is bypassed",
+      "fx.noFile": "No file", "fx.chooseFile": "Choose file", "fx.tunHas": "User {n}: {name}", "fx.tunNone": "User {n}: no Scala file in this song (plays Equal)",
+      "fx.tunLoad": "Load Scala file", "fx.tunWhere": "Load one under All controls › Tuning.", "fx.tunDrop": "Remove", "fx.tunSet": "User {n} of this song: {name}",
+      "fx.tunBad": "{name}: not a Scala scale NULL can read", "fx.tun12": "{name}: NULL plays scales of 12 notes only", "fx.failed": "{name} stopped: it is bypassed",
       "fx.noCatalog": "The effects could not be loaded.", "fx.credit": "Effects: NULL JSFX by Christos Koulaxizis (nulljsfx.tech), MIT License.",
       "rm.title": "Remote control", "rm.sec": "Remote control", "rm.host": "Connect a tablet or phone", "rm.join": "Control Studio on another device",
       "rm.hint": "On the tablet or phone, scan the QR code with the camera or the Remote for orOS Studio app, or open Studio › Settings › Control Studio on another device and type this code.",
@@ -506,7 +505,7 @@
       "pr.max": "A clip has up to {n} notes", "pr.quantized": "{n} notes quantized", "pr.play": "Play from the clip",
       // STUDIO-DAW D5: the MIDI editor
       "pr.erase": "Erase", "pr.splitT": "Split", "pr.dock": "Dock under the tracks", "pr.more": "More tools",
-      "pr.qs": "Strength %", "pr.sw": "Swing %", "pr.hum": "Humanize", "pr.leg": "Legato", "pr.glue": "Glue",
+      "pr.qs": "Strength %", "pr.sw": "Swing %", "pr.hum": "Humanize", "pr.feel": "Feel", "pr.feel.tight": "Tight", "pr.feel.medium": "Medium", "pr.feel.loose": "Loose", "pr.feel.lofi": "Lo-fi", "pr.feel.laiko": "Laïko", "pr.leg": "Legato", "pr.glue": "Glue",
       "pr.tr": "Transpose", "pr.tdn12": "−8ve", "pr.tdn": "−1", "pr.tup": "+1", "pr.tup12": "+8ve",
       "pr.tdn12L": "Octave down", "pr.tdnL": "Semitone down", "pr.tupL": "Semitone up", "pr.tup12L": "Octave up",
       "pr.key": "Key", "pr.scale": "Scale", "pr.scOff": "No scale", "pr.fit": "Fit to scale",
@@ -550,12 +549,12 @@
       "ed.takeFx": "Εφέ του clip", "ed.selN": "Επιλεγμένα clip: {n}", "ed.props": "Ιδιότητες…", "ed.glue": "Κόλλημα", "ed.reverse": "Ανάποδα", "ed.normalize": "Κανονικοποίηση",
       "ed.sec": "Επεξεργασία", "ed.rk": "Πλήκτρα του REAPER (R επανάληψη, Ctrl+R εγγραφή, Ctrl+D αντίγραφο)", "ed.xf": "Διασταυρούμενο σβήσιμο όταν τα clip επικαλύπτονται",
       "ac.btn": "Ενέργειες", "ac.title": "Ενέργειες και πλήκτρα", "ac.hint": "Όλες οι εντολές του Studio με το όνομά τους. Πάτα μία για να γίνει· πάτα τα πλήκτρα της για να της δώσεις άλλα (πάτα το νέο πλήκτρο, Delete για κανένα, Escape για ακύρωση). Τα πλήκτρα σου μένουν σε αυτή τη συσκευή. Πάτα ? πάνω στο τραγούδι για να ανοίξει η λίστα.", "ac.find": "Βρες μια ενέργεια", "ac.none": "Καμία ενέργεια δεν έχει αυτό το όνομα.", "ac.reset": "Όλα τα πλήκτρα όπως ήταν", "ac.resetDone": "Όλα τα πλήκτρα ξανά όπως ήταν.", "ac.press": "Πάτα ένα πλήκτρο…", "ac.noKey": "χωρίς πλήκτρο", "ac.setKey": "Πλήκτρα για: {name}", "ac.defKey": "Πλήκτρο όπως ήταν", "ac.keySet": "Το {key} κάνει τώρα: {name}.", "ac.keyMoved": "Το {key} κάνει τώρα: {name} (πριν έκανε: {was}).", "ac.keyNone": "Το «{name}» δεν έχει πια πλήκτρο.", "ac.space": "Κενό", "ac.g.tr": "Αναπαραγωγή", "ac.g.ed": "Επεξεργασία", "ac.g.cl": "Clip", "ac.g.tk": "Κανάλι", "ac.g.vw": "Προβολή", "ac.g.mc": "Μακροεντολή", "ac.play": "Αναπαραγωγή ή στοπ", "ac.start": "Στην αρχή", "ac.end": "Στο τέλος του τραγουδιού", "ac.record": "Ηχογράφηση", "ac.loop": "Επανάληψη ναι ή όχι", "ac.metro": "Μετρονόμος ναι ή όχι", "ac.marker": "Σημάδι εδώ", "ac.markNext": "Επόμενο σημάδι ή περιοχή", "ac.markPrev": "Προηγούμενο σημάδι ή περιοχή", "ac.undo": "Αναίρεση", "ac.redo": "Επανάληψη αλλαγής", "ac.selAll": "Επιλογή όλων των clip", "ac.copy": "Αντιγραφή clip", "ac.cut": "Αποκοπή clip", "ac.paste": "Επικόλληση clip στον κέρσορα", "ac.split": "Κόψιμο στον κέρσορα", "ac.splitRange": "Κόψιμο στην επιλογή χρόνου", "ac.dup": "Αντίγραφο των clip", "ac.del": "Διαγραφή", "ac.delAll": "Διαγραφή της επιλογής χρόνου σε όλα τα κανάλια", "ac.group": "Ομαδοποίηση clip", "ac.ungroup": "Κατάργηση ομάδας", "ac.glue": "Ένωση clip", "ac.fadeIn": "Fade in ως τον κέρσορα", "ac.fadeOut": "Fade out από τον κέρσορα", "ac.nudgeL": "Μετακίνηση αριστερά", "ac.nudgeR": "Μετακίνηση δεξιά", "ac.props": "Ιδιότητες του clip", "ac.menu": "Μενού του clip", "ac.cmute": "Σίγαση clip", "ac.clock": "Κλείδωμα clip", "ac.reverse": "Ανάποδα", "ac.normalize": "Κανονικοποίηση", "ac.pitchUp": "Τονικό ύψος +1 ημιτόνιο", "ac.pitchDown": "Τονικό ύψος −1 ημιτόνιο", "ac.rateUp": "Ταχύτητα +1 ημιτόνιο", "ac.rateDown": "Ταχύτητα −1 ημιτόνιο", "ac.rateReset": "Ταχύτητα ξανά 1", "ac.roll": "Επεξεργασία νοτών", "ac.desel": "Καμία επιλογή", "ac.tSolo": "Σόλο στο κανάλι", "ac.tMute": "Σίγαση καναλιού", "ac.tArm": "Κανάλι έτοιμο για ηχογράφηση", "ac.tDup": "Αντίγραφο του καναλιού", "ac.tNext": "Επόμενο κανάλι", "ac.tPrev": "Προηγούμενο κανάλι", "ac.tNew": "Νέο κανάλι", "ac.zoomIn": "Μεγέθυνση", "ac.zoomOut": "Σμίκρυνση", "ac.zoomSel": "Ζουμ στην επιλογή", "ac.zoomFit": "Ζουμ σε όλο το τραγούδι", "ac.snap": "Μαγνήτης ναι ή όχι", "ac.mixer": "Μίκτης", "ac.actions": "Ενέργειες και πλήκτρα", "ac.copied": "Αντιγράφηκαν {n} clip.", "ac.pasted": "Επικολλήθηκαν {n} clip.", "ac.empty": "Αντίγραψε πρώτα clip (Ctrl+C).", "ac.noTrack": "Πρόσθεσε πρώτα ένα κανάλι.", "ac.noFit": "Κανένα κανάλι εδώ δεν ταιριάζει σε αυτά τα clip.", "ac.muted": "Το clip σε σίγαση.", "ac.unmuted": "Το clip ακούγεται ξανά.", "ac.locked": "Το clip κλείδωσε.", "ac.unlocked": "Το clip ξεκλείδωσε.", "ac.isLocked": "Ένα κλειδωμένο clip μένει όπως είναι (Shift+L για ξεκλείδωμα).", "ac.isMuted": "σε σίγαση", "ac.isLockedS": "κλειδωμένο", "ac.pitchNow": "Τονικό ύψος {n}", "ac.rateNow": "Ταχύτητα {n}", "ac.audioOnly": "Μόνο για clip ήχου.", "ac.on": "ναι", "ac.off": "όχι", "ac.copyOf": "{name} αντίγραφο", "ac.tDupDone": "Έγινε αντίγραφο: {name}.",
-      "fz.freeze": "Πάγωμα", "fz.unfreeze": "Ξεπάγωμα", "fz.again": "Πάγωμα ξανά", "fz.busy": "Πάγωμα του {name}…", "fz.done": "Παγώθηκε: {name}. Τα εφέ του ξεκουράζονται· το Ξεπάγωμα τα επαναφέρει.", "fz.undone": "Το {name} παίζει ξανά μέσα από τα εφέ του.", "fz.fail": "Το κανάλι δεν μπόρεσε να παγώσει. Δεν άλλαξε τίποτα.", "fz.changed": "Το κανάλι άλλαξε όσο πάγωνε: πάγωσέ το ξανά.", "fz.noDisk": "Το πάγωμα χρειάζεται τον δίσκο του orOS.", "fz.stale": "Άλλαξε μετά το πάγωμα: παίζει μέσα από τα εφέ του. Να παγώσει ξανά;", "fz.badge": "Παγωμένο", "fz.no.none": "Διάλεξε πρώτα ένα κανάλι.", "fz.no.folder": "Ένας φάκελος δεν παγώνει: πάγωσε τα κανάλια μέσα του.", "fz.no.bridge": "Αυτό το κανάλι παίζει ένα plugin μέσω του orOS Bridge: χρησιμοποίησε το δικό του Πάγωμα.", "fz.no.nofx": "Αυτό το κανάλι δεν έχει εφέ ή όργανο να παγώσει.", "fz.no.keyed": "Τα εφέ αυτού του καναλιού ακούν ένα άλλο κανάλι (sidechain), οπότε δεν παγώνει μόνο του.", "fz.no.keys": "Τα εφέ ενός άλλου καναλιού ακούν αυτό (sidechain), οπότε δεν παγώνει.", "fz.no.empty": "Αυτό το κανάλι δεν έχει τίποτα να παίξει.", "ac.freeze": "Πάγωμα ή ξεπάγωμα του καναλιού", "ac.perf": "Μετρητής απόδοσης", "pf.btn": "Απόδοση", "pf.title": "Μετρητής απόδοσης", "pf.hint": "Πόσο κοπιάζουν τα εφέ του Studio όσο παίζει το τραγούδι, όπως ο Performance Meter του REAPER. Μετρά μόνο όσο είναι ανοιχτό αυτό το παράθυρο. Ένα βαρύ κανάλι που παγώνει (από το μενού ⋮ του ή τον πίνακα) παίζει από αρχείο.", "pf.load": "Φόρτος ήχου (εφέ του Studio)", "pf.worst": "Χειρότερο μπλοκ", "pf.drops": "Διακοπές ήχου", "pf.lat": "Καθυστέρηση", "pf.mem": "Μνήμη", "pf.audio": "δεδομένα ήχου {n} MB", "pf.heap": "σελίδα {n} MB", "pf.reset": "Μηδενισμός", "pf.track": "Κανάλι", "pf.share": "Φόρτος", "pf.est": "εκτίμηση", "pf.idle": "Παίξε το τραγούδι για να μετρήσει.", "pf.ms": "{n} ms από {b} ms", "pf.noStats": "δεν το μετρά αυτός ο browser", "rt.btn": "Σώσιμο στο REAPER", "ac.rppSave": "Σώσιμο στο έργο του REAPER", "rt.saving": "Σώζω το {name}…", "rt.saved": "Σώθηκε στο {name}: {n} αλλαγές.", "rt.saved1": "Σώθηκε στο {name}: 1 αλλαγή.", "rt.reopened": "Άνοιξε το {name}. Είναι συνδεδεμένο με το αρχείο του στο REAPER.", "rt.nothing": "Τίποτα για γράψιμο: το έργο του REAPER έχει ήδη κάθε αλλαγή.", "rt.changed": "Το {name} άλλαξε στο REAPER αφού το άνοιξε το Studio, οπότε δεν γράφτηκε τίποτα. Άνοιξέ το ξανά από τα Αρχεία για να πάρεις την εκδοχή του REAPER.", "rt.fail": "Το {name} δεν σώθηκε. Δεν άλλαξε τίποτα.", "rt.missing": "Το {name} δεν είναι πια στον δίσκο του orOS.", "rt.off": "Όχι σε τραγούδι του REAPER: το REAPER δεν θα μπορούσε να το παίξει, οπότε το τραγούδι θα ακουγόταν αλλιώς εκεί.", "rt.kept": "Μένουν μόνο στο Studio: {list}.", "rt.linked": "Συνδέθηκε με το αρχείο του REAPER: το Σώσιμο στο REAPER (Ctrl+S) γράφει εκεί τις αλλαγές σου.", "rt.relinked": "Το αρχείο άλλαξε στο REAPER, οπότε άνοιξε ξανά ως νέο τραγούδι. Το προηγούμενο τραγούδι «{name}» μένει όπως ήταν, χωρίς σύνδεση.", "rt.r.folder": "φάκελοι", "rt.r.order": "η σειρά των καναλιών", "rt.r.send": "αποστολές", "rt.r.lane": "νέες γραμμές αυτοματισμού", "rt.r.newfx": "νέα εφέ", "rt.r.learnt": "ό,τι έμαθε ένα εφέ (προφίλ θορύβου, pattern)", "rt.r.fxorder": "η σειρά των εφέ", "rt.r.fx": "μια ρύθμιση εφέ", "rt.r.frozen": "παγωμένα κανάλια", "rt.r.take": "λήψεις (takes)", "rt.r.midi": "νότες σε MIDI που επαναλαμβάνεται ή μοιράζεται", "rt.r.clip": "ρυθμίσεις clip που το REAPER κρατά αλλού", "rt.r.media": "clip με αρχείο έξω από τον φάκελο του έργου", "rt.r.tempo": "αλλαγές τέμπο", "rt.r.master": "η ένταση του master", "rt.r.inst": "όργανα", "rt.title": "Έργο του REAPER", "rt.other": "Το Studio σε άλλη συσκευή", "rt.ro": "Το έργο είναι ανοιχτό στο {who}, οπότε το Studio δεν γράφει σε αυτό.", "rt.roBtn": "Ανοιχτό στο REAPER · Ανάληψη", "rt.take": "Ανάληψη", "rt.askTake": "Το έργο είναι ανοιχτό στο {who}. Αν το αναλάβεις, το Studio γράφει σε αυτό, και όσες αλλαγές έγιναν εκεί χωρίς σώσιμο χάνονται όταν σώσει. Να το αναλάβεις;", "rt.taken": "Το {who} ανέλαβε το έργο: το Studio δεν γράφει πια σε αυτό.", "rt.checking": "Ελέγχω αν το έργο είναι ανοιχτό στο REAPER… Δοκίμασε ξανά σε λίγο.", "rt.free": "Το έργο έκλεισε αλλού: το Studio μπορεί να γράψει ξανά σε αυτό.", "rt.conflict": "Το {name} άλλαξε στο REAPER αφού το άνοιξε το Studio. Δεν σβήστηκε τίποτα: η δική σου εκδοχή σώθηκε δίπλα του ως «{copy}». Να ανοίξει η εκδοχή του REAPER στο Studio;", "rt.openReaper": "Άνοιγμα της εκδοχής του REAPER", "ac.rppInfo": "Μέγεθος του έργου του REAPER", "rt.size": "Το έργο του REAPER με τα αρχεία ήχου του: {n} σε {k} αρχεία. Τα μεγαλύτερα:", "rt.sizeMissing": "{n} αρχεία δεν είναι στον δίσκο του orOS.", "rt.space": "Ελεύθερα στο cloud σου: {free} από {total}.", "rt.noSpace": "Το cloud σου δεν λέει πόσος χώρος είναι ελεύθερος.", "rt.tooBig": "Το έργο ίσως δεν χωρά στον ελεύθερο χώρο του cloud σου: ελευθέρωσε χώρο εκεί ή μάζεψε λιγότερα αρχεία ήχου.",
+      "fz.freeze": "Πάγωμα", "fz.unfreeze": "Ξεπάγωμα", "fz.again": "Πάγωμα ξανά", "fz.busy": "Πάγωμα του {name}…", "fz.done": "Παγώθηκε: {name}. Τα εφέ του ξεκουράζονται· το Ξεπάγωμα τα επαναφέρει.", "fz.undone": "Το {name} παίζει ξανά μέσα από τα εφέ του.", "fz.fail": "Το κανάλι δεν μπόρεσε να παγώσει. Δεν άλλαξε τίποτα.", "fz.changed": "Το κανάλι άλλαξε όσο πάγωνε: πάγωσέ το ξανά.", "fz.noDisk": "Το πάγωμα χρειάζεται τον δίσκο του orOS.", "fz.stale": "Άλλαξε μετά το πάγωμα: παίζει μέσα από τα εφέ του. Να παγώσει ξανά;", "fz.badge": "Παγωμένο", "fz.no.none": "Διάλεξε πρώτα ένα κανάλι.", "fz.no.folder": "Ένας φάκελος δεν παγώνει: πάγωσε τα κανάλια μέσα του.", "fz.no.bridge": "Αυτό το κανάλι παίζει ένα plugin μέσω του orOS Bridge: χρησιμοποίησε το δικό του Πάγωμα.", "fz.no.nofx": "Αυτό το κανάλι δεν έχει εφέ ή όργανο να παγώσει.", "fz.no.keyed": "Τα εφέ αυτού του καναλιού ακούν ένα άλλο κανάλι (sidechain), οπότε δεν παγώνει μόνο του.", "fz.no.keys": "Τα εφέ ενός άλλου καναλιού ακούν αυτό (sidechain), οπότε δεν παγώνει.", "fz.no.empty": "Αυτό το κανάλι δεν έχει τίποτα να παίξει.", "ac.freeze": "Πάγωμα ή ξεπάγωμα του καναλιού", "ac.perf": "Μετρητής απόδοσης", "pf.btn": "Απόδοση", "pf.title": "Μετρητής απόδοσης", "pf.hint": "Πόσο κοπιάζουν τα εφέ του Studio όσο παίζει το τραγούδι, όπως ο Performance Meter του REAPER. Μετρά μόνο όσο είναι ανοιχτό αυτό το παράθυρο. Ένα βαρύ κανάλι που παγώνει (από το μενού ⋮ του ή τον πίνακα) παίζει από αρχείο.", "pf.load": "Φόρτος ήχου (εφέ του Studio)", "pf.worst": "Χειρότερο μπλοκ", "pf.drops": "Διακοπές ήχου", "pf.lat": "Καθυστέρηση", "pf.mem": "Μνήμη", "pf.audio": "δεδομένα ήχου {n} MB", "pf.heap": "σελίδα {n} MB", "pf.reset": "Μηδενισμός", "pf.track": "Κανάλι", "pf.share": "Φόρτος", "pf.est": "εκτίμηση", "pf.idle": "Παίξε το τραγούδι για να μετρήσει.", "pf.ms": "{n} ms από {b} ms", "pf.noStats": "δεν το μετρά αυτός ο browser", "rt.btn": "Σώσιμο στο REAPER", "ac.rppSave": "Σώσιμο στο έργο του REAPER", "rt.saving": "Σώζω το {name}…", "rt.saved": "Σώθηκε στο {name}: {n} αλλαγές.", "rt.saved1": "Σώθηκε στο {name}: 1 αλλαγή.", "rt.reopened": "Άνοιξε το {name}. Είναι συνδεδεμένο με το αρχείο του στο REAPER.", "rt.nothing": "Τίποτα για γράψιμο: το έργο του REAPER έχει ήδη κάθε αλλαγή.", "rt.tunings": "{n} αρχεία κουρδίσματος γράφτηκαν δίπλα στο .rpp (REAPER: σενάριο orOS Studio › Use this song's tunings).", "rt.changed": "Το {name} άλλαξε στο REAPER αφού το άνοιξε το Studio, οπότε δεν γράφτηκε τίποτα. Άνοιξέ το ξανά από τα Αρχεία για να πάρεις την εκδοχή του REAPER.", "rt.fail": "Το {name} δεν σώθηκε. Δεν άλλαξε τίποτα.", "rt.missing": "Το {name} δεν είναι πια στον δίσκο του orOS.", "rt.off": "Όχι σε τραγούδι του REAPER: το REAPER δεν θα μπορούσε να το παίξει, οπότε το τραγούδι θα ακουγόταν αλλιώς εκεί.", "rt.kept": "Μένουν μόνο στο Studio: {list}.", "rt.linked": "Συνδέθηκε με το αρχείο του REAPER: το Σώσιμο στο REAPER (Ctrl+S) γράφει εκεί τις αλλαγές σου.", "rt.relinked": "Το αρχείο άλλαξε στο REAPER, οπότε άνοιξε ξανά ως νέο τραγούδι. Το προηγούμενο τραγούδι «{name}» μένει όπως ήταν, χωρίς σύνδεση.", "rt.r.folder": "φάκελοι", "rt.r.order": "η σειρά των καναλιών", "rt.r.send": "αποστολές", "rt.r.lane": "νέες γραμμές αυτοματισμού", "rt.r.newfx": "νέα εφέ", "rt.r.learnt": "ό,τι έμαθε ένα εφέ (προφίλ θορύβου, pattern)", "rt.r.fxorder": "η σειρά των εφέ", "rt.r.fx": "μια ρύθμιση εφέ", "rt.r.frozen": "παγωμένα κανάλια", "rt.r.take": "λήψεις (takes)", "rt.r.midi": "νότες σε MIDI που επαναλαμβάνεται ή μοιράζεται", "rt.r.clip": "ρυθμίσεις clip που το REAPER κρατά αλλού", "rt.r.media": "clip με αρχείο έξω από τον φάκελο του έργου", "rt.r.tempo": "αλλαγές τέμπο", "rt.r.master": "η ένταση του master", "rt.r.inst": "όργανα", "rt.r.lyrics": "στίχοι σε MIDI που επαναλαμβάνεται, μοιράζεται ή έχει άλλα κείμενα (η Εξαγωγή MIDI τους πηγαίνει)", "rt.title": "Έργο του REAPER", "rt.other": "Το Studio σε άλλη συσκευή", "rt.ro": "Το έργο είναι ανοιχτό στο {who}, οπότε το Studio δεν γράφει σε αυτό.", "rt.roBtn": "Ανοιχτό στο REAPER · Ανάληψη", "rt.take": "Ανάληψη", "rt.askTake": "Το έργο είναι ανοιχτό στο {who}. Αν το αναλάβεις, το Studio γράφει σε αυτό, και όσες αλλαγές έγιναν εκεί χωρίς σώσιμο χάνονται όταν σώσει. Να το αναλάβεις;", "rt.taken": "Το {who} ανέλαβε το έργο: το Studio δεν γράφει πια σε αυτό.", "rt.checking": "Ελέγχω αν το έργο είναι ανοιχτό στο REAPER… Δοκίμασε ξανά σε λίγο.", "rt.free": "Το έργο έκλεισε αλλού: το Studio μπορεί να γράψει ξανά σε αυτό.", "rt.conflict": "Το {name} άλλαξε στο REAPER αφού το άνοιξε το Studio. Δεν σβήστηκε τίποτα: η δική σου εκδοχή σώθηκε δίπλα του ως «{copy}». Να ανοίξει η εκδοχή του REAPER στο Studio;", "rt.openReaper": "Άνοιγμα της εκδοχής του REAPER", "ac.rppInfo": "Μέγεθος του έργου του REAPER", "rt.size": "Το έργο του REAPER με τα αρχεία ήχου του: {n} σε {k} αρχεία. Τα μεγαλύτερα:", "rt.sizeMissing": "{n} αρχεία δεν είναι στον δίσκο του orOS.", "rt.space": "Ελεύθερα στο cloud σου: {free} από {total}.", "rt.noSpace": "Το cloud σου δεν λέει πόσος χώρος είναι ελεύθερος.", "rt.tooBig": "Το έργο ίσως δεν χωρά στον ελεύθερο χώρο του cloud σου: ελευθέρωσε χώρο εκεί ή μάζεψε λιγότερα αρχεία ήχου.",
       "aj.stems": "Διαχωρισμός για τον Claude", "aj.midi": "Ήχος σε MIDI για τον Claude", "aj.hint": "Ο Claude το ζήτησε μέσω του orOS Gate. Τα αρχεία πηγαίνουν στον φάκελο του Claude· το ανοιχτό τραγούδι σου δεν αλλάζει. Η Διακοπή το σταματά.", "aj.stop": "Διακοπή", "rc.sec": "Ηχογράφηση", "rc.cin": "Μέτρημα πριν την ηχογράφηση", "rc.cin0": "Όχι", "rc.cin1": "1 μέτρο", "rc.cin2": "2 μέτρα", "rc.punch": "Punch: ηχογράφηση μόνο μέσα στην επιλογή χρόνου", "rc.hint": "Μέτρημα: ο μετρονόμος μετρά τα μέτρα και μετά το τραγούδι παίζει και ηχογραφεί από τον κέρσορα· ό,τι παίξεις στο μέτρημα δεν κρατιέται. Punch: με επιλογή χρόνου στον χάρακα και την επανάληψη κλειστή, κρατιέται μόνο ό,τι είναι μέσα της και η ηχογράφηση σταματά στο τέλος της. Με την επανάληψη ανοιχτή, κάθε γύρος γίνεται take (ήχος και MIDI).", "rc.punchAt": "Punch: ηχογραφεί {a} – {b}", "rc.counting": "Μέτρημα, μετά ηχογράφηση", "rc.punchOn": "Punch ναι", "rc.punchOff": "Punch όχι", "ac.cin": "Μέτρημα: όχι, 1 ή 2 μέτρα", "ac.punch": "Punch ναι ή όχι", "sm.handle": "Δείκτης stretch: σύρε για μετακίνηση, διπλό κλικ για αφαίρεση", "sm.dropped": "Οι δείκτες stretch και οι καμπύλες αφαιρέθηκαν: δεν ισχύουν ανάποδα", "sm.none": "Διάλεξε ένα κλιπ ήχου κάτω από τον κέρσορα", "sm.added": "Προστέθηκε δείκτης stretch", "sm.cleared": "Οι δείκτες stretch καθαρίστηκαν", "sm.removed": "Ο δείκτης stretch αφαιρέθηκε", "sm.quant": "Στρέβλωση στο πλέγμα", "sm.quantDone": "{n} δείκτες stretch στο πλέγμα", "ac.smAdd": "Δείκτης stretch στον κέρσορα", "ac.smClear": "Καθάρισμα δεικτών stretch", "en.handle": "σύρε για μετακίνηση, διπλό κλικ για αφαίρεση", "en.showV": "Φαίνονται οι καμπύλες έντασης: Shift+κλικ σε ένα clip προσθέτει σημείο", "en.showP": "Φαίνονται οι καμπύλες τόνου: Shift+κλικ σε ένα clip προσθέτει σημείο", "en.hide": "Οι καμπύλες κρύφτηκαν", "en.removed": "Το σημείο της καμπύλης αφαιρέθηκε", "en.cleared": "Η καμπύλη καθαρίστηκε", "en.scrubOn": "Scrub ναι", "en.scrubOff": "Scrub όχι", "en.btn": "Καμπύλη", "en.btnV": "Καμπύλη: ένταση", "en.btnP": "Καμπύλη: τόνος", "en.scrub": "Scrub: σύρσιμο στον χάρακα παίζει τον ήχο κάτω από αυτόν (Shift+σύρσιμο ορίζει την επανάληψη· Alt+σύρσιμο κάνει πάντα scrub)", "ac.envVol": "Εμφάνιση των καμπυλών έντασης των clips", "ac.envPitch": "Εμφάνιση των καμπυλών τόνου των clips", "ac.envClear": "Καθάρισμα της καμπύλης που φαίνεται", "ac.scrub": "Scrub ναι ή όχι", "rq.title": "Ουρά εξαγωγών", "rq.hint": "Πρόσθεσε μια εξαγωγή ή stems στην ουρά από τα παράθυρά τους, με το διάστημα και τη μορφή που έχουν τώρα· το Εξαγωγή όλων τα φτιάχνει ένα ένα, τραγούδι προς τραγούδι, ενώ κάνεις κάτι άλλο. Οι μίξεις πάνε στα Αρχεία › Studio › Renders, τα stems στο Studio › Stems. Η ουρά μένει σε αυτή τη συσκευή.", "rq.none": "Η ουρά είναι άδεια.", "rq.add": "Στην ουρά εξαγωγών", "rq.added": "Μπήκε στην ουρά εξαγωγών ({n} εργασίες)", "rq.full": "Η ουρά εξαγωγών χωράει {n} εργασίες.", "rq.open": "Ουρά εξαγωγών ({n})…", "rq.remove": "Αφαίρεση", "rq.clear": "Άδειασμα ουράς", "rq.stop": "Σταμάτημα μετά από αυτή", "rq.go": "Εξαγωγή όλων", "rq.all": "όλο το τραγούδι", "rq.loop": "loop", "rq.region": "περιοχή {n}", "rq.stems": "{n} stems", "rq.failed": "απέτυχε (ίσως λείπουν ήχοι του)", "rq.busy": "Εργασία {i} από {n}: {name}", "rq.done": "{n} εργασίες έγιναν.", "rq.doneBad": "{n} εργασίες έγιναν, {m} απέτυχαν και μένουν στην ουρά.", "rq.stopped": "Σταμάτησε μετά από {n} εργασίες.", "ac.renderQueue": "Ουρά εξαγωγών", "trm.props": "Ιδιότητες καναλιού…", "trm.custom": "Ακριβές χρώμα…", "trm.exact": "Ακριβές χρώμα", "trm.shades": "Αποχρώσεις του χρώματός του στα κανάλια μέσα", "trm.del": "Διαγραφή καναλιού", "trm.noKids": "Δεν υπάρχουν κανάλια μέσα σε αυτόν τον φάκελο.", "trm.shaded": "{n} κανάλια σε αποχρώσεις του χρώματος του φακέλου", "vw.btn": "Όψεις", "vw.title": "Όψεις", "vw.hint": "Μια όψη κρατά το ζουμ, το σημείο του τραγουδιού που φαίνεται, τα ανοιχτά πάνελ (πληκτρολόγιο, loops, μίκτη, εφέ) και την καμπύλη που φαίνεται, όπως τα screensets του REAPER. Αποθήκευσε έως πέντε και άνοιξε μία με ένα κλικ ή ένα πλήκτρο ενέργειας (Ενέργειες › Όψη 1 έως 5). Οι όψεις μένουν σε αυτή τη συσκευή.", "vw.save": "Αποθήκευση εδώ", "vw.open": "Άνοιγμα", "vw.slot": "Όψη {n}", "vw.name": "Όνομα της όψης {n}", "vw.saved": "Η όψη {n} αποθηκεύτηκε", "vw.empty": "Η όψη {n} είναι άδεια: αποθήκευσε πρώτα μία.", "vw.opened": "Άνοιξε: {name}", "ac.views": "Όψεις", "ac.view1": "Άνοιγμα όψης 1", "ac.view2": "Άνοιγμα όψης 2", "ac.view3": "Άνοιγμα όψης 3", "ac.view4": "Άνοιγμα όψης 4", "ac.view5": "Άνοιγμα όψης 5", "ac.viewSave1": "Αποθήκευση όψης 1", "ac.viewSave2": "Αποθήκευση όψης 2", "ac.viewSave3": "Αποθήκευση όψης 3", "ac.viewSave4": "Αποθήκευση όψης 4", "ac.viewSave5": "Αποθήκευση όψης 5", "ac.tMenu": "Μενού καναλιού", "spx.btn": "Φασματική επεξεργασία…", "spx.title": "Φασματική επεξεργασία", "spx.hint": "Ο ήχος του clip ως εικόνα: ο χρόνος οριζόντια, ο τόνος κάθετα (τα μπάσα κάτω). Σύρε ένα ορθογώνιο γύρω από έναν ήχο (βήχα, τρίξιμο, βουητό, μια νότα πολύ δυνατή), διάλεξε κέρδος και Εφαρμογή: μόνο εκείνο το κομμάτι χαμηλώνει ή δυναμώνει, με μαλακές άκρες. Όπως οι φασματικές επεξεργασίες του REAPER.", "spx.cv": "Το φάσμα του clip· σύρε για επιλογή ή χρησιμοποίησε τα βελάκια για μια ζώνη συχνοτήτων σε όλο το clip", "spx.gain": "Κέρδος για την επιλογή", "spx.add": "Εφαρμογή στην επιλογή", "spx.busy": "Επεξεργασία…", "spx.how": "Σύρε ένα ορθογώνιο πάνω στην εικόνα.", "spx.band": "Ζώνη {lo} έως {hi} Hz", "spx.zero": "Διάλεξε κέρδος διαφορετικό από 0 dB.", "spx.full": "Ένα clip χωράει {n} φασματικές επεξεργασίες.", "spx.small": "Η επιλογή είναι πολύ μικρή.", "spx.done": "Η φασματική επεξεργασία εφαρμόστηκε", "spx.item": "{a}–{b}, {lo}–{hi} Hz, {g} dB", "spx.none": "Δεν υπάρχουν φασματικές επεξεργασίες σε αυτό το clip.", "ac.spectral": "Φασματική επεξεργασία",
       "ed.rip": "Μετακίνηση των επόμενων (ripple)", "ed.ripOff": "Όχι", "ed.ripTrack": "Σε αυτό το κανάλι", "ed.ripAll": "Σε όλα τα κανάλια",
       "ed.keys": "Πλήκτρα: S κόψιμο (Shift+S στα άκρα του χρονικού διαστήματος), G ομάδα, U διάλυση ομάδας, F σβήσιμο αρχής ως τον δείκτη, Shift+F σβήσιμο τέλους από τον δείκτη, N κούμπωμα ναι ή όχι, βέλη μικρή μετακίνηση, Ctrl+κλικ προσθέτει clip, Ctrl+σύρσιμο αντιγράφει, Alt+σύρσιμο μετακινεί τον ήχο μέσα στο clip, Delete χωρίς clip σβήνει το χρονικό διάστημα, Ctrl+M η κονσόλα μίξης, ? όλες οι ενέργειες και τα πλήκτρα τους (μπορείς να τα αλλάξεις).",
       "it.rate": "Ταχύτητα", "it.pp": "Να μένει ο τόνος", "it.st": "Τόνος (ημιτόνια)", "it.lp": "Επανάληψη του αρχείου", "it.rv": "Ανάποδα", "it.fm": "Να μένει η χροιά (φωνές)", "it.ft": "Ακολουθεί το tempo",
-      "tu.btn": "Κούρδισμα…", "tu.title": "Κούρδισμα: {name}", "tu.play": "Αναπαραγωγή", "tu.stop": "Στοπ", "tu.snap": "Στην κλίμακα", "tu.reset": "Επαναφορά", "tu.drift": "Ολίσθηση", "tu.vib": "Βιμπράτο", "tu.apply": "Εφαρμογή", "tu.grid": "Οι νότες του clip: τα βελάκια τις διαλέγουν και τις μετακινούν", "tu.how": "Σύρε μια νότα πάνω ή κάτω (πάει ανά ημιτόνιο· με το Alt ανά cent). Τα βελάκια αριστερά και δεξιά διαλέγουν νότα, πάνω και κάτω τη μετακινούν ένα ημιτόνιο (Shift: 10 cents), το S τη φέρνει στην κλίμακα, το 0 την επαναφέρει. Η Ολίσθηση τραβά το πλανάρισμα της νότας προς τον τόνο της· το Βιμπράτο κάνει το κυμάτισμά της μικρότερο ή μεγαλύτερο. Η Εφαρμογή φτιάχνει νέο αρχείο: το αρχικό μένει, και το Κούρδισμα το ξανανοίγει αργότερα.", "tu.reading": "Ακούω τις νότες…", "tu.none": "Δεν βρέθηκαν νότες σε αυτό το clip. Το Κούρδισμα δουλεύει σε μία φωνή ή ένα όργανο που παίζει μία νότα τη φορά.", "tu.fail": "Δεν έγινε. Δοκίμασε ξανά.", "tu.making": "Φτιάχνω τον κουρδισμένο ήχο…", "tu.done": "Το clip παίζει τον κουρδισμένο ήχο. Η Αναίρεση φέρνει πίσω τον αρχικό.", "tu.noSound": "Ο ήχος του clip δεν είναι ακόμη εδώ.", "tu.count": "{n} νότες. Πάτησε μία ή χρησιμοποίησε τα βελάκια.", "tu.selN": "{n} νότες επιλεγμένες", "tu.sel1": "Νότα {i} από {n}: {from} → {to}", "tu.keyIs": "Κλίμακα: {key}", "tu.noKey": "Δεν έχει οριστεί τονικότητα (το «Στην κλίμακα» πάει στο πλησιέστερο ημιτόνιο)", "tu.suffix": "(κουρδισμένο)", "tu.keyBtn": "Τονικότητα", "tu.keyTitle": "Τονικότητα", "tu.keyNote": "Τονική", "tu.keyScale": "Κλίμακα", "tu.noKeyShort": "Καμία", "tu.keyHint": "Η τονικότητα του τραγουδιού: το Pitch Correction και ο Harmonizer την ακολουθούν, και το Κούρδισμα πάει σε αυτή.", "tu.detect": "Βρες την τονικότητα", "tu.finding": "Ακούω το τραγούδι…", "tu.found": "Το τραγούδι είναι σε {key}.", "tu.foundWeak": "Μάλλον {key}, αλλά όχι καθαρά. Έλεγξέ το με το αυτί.", "tu.noFound": "Δεν ακούστηκε τονικότητα.", "tu.short": "Το τραγούδι είναι πολύ μικρό για να βρεθεί η τονικότητά του.", "tu.tuner": "Κουρδιστήρι", "tu.listen": "Άκου", "tu.input": "Την είσοδο (μικρόφωνο ή κάρτα ήχου)", "tu.a4": "Αναφορά Λα4 (Hz)", "tu.inputHint": "Παίξε ή τραγούδησε μία νότα.", "tu.trackHint": "Το κανάλι ακούγεται όσο παίζει το τραγούδι.", "tu.pc": "Διόρθωση τόνου", "tu.pcAudio": "Η διόρθωση τόνου είναι για φωνές και κανάλια ήχου.", "tu.pcNoKey": "Όρισε την τονικότητα του τραγουδιού (το κουμπί Τονικότητα) και το Pitch Correction την ακολουθεί.",
+      "tu.btn": "Κούρδισμα…", "tu.title": "Κούρδισμα: {name}", "tu.zin": "Μεγέθυνση", "tu.zout": "Σμίκρυνση", "tu.hear": "Ακρόαση στο σύρσιμο", "tu.play": "Αναπαραγωγή", "tu.stop": "Στοπ", "tu.snap": "Στην κλίμακα", "tu.reset": "Επαναφορά", "tu.drift": "Ολίσθηση", "tu.vib": "Βιμπράτο", "tu.apply": "Εφαρμογή", "tu.grid": "Οι νότες του clip: τα βελάκια τις διαλέγουν και τις μετακινούν", "tu.how": "Σύρε μια νότα πάνω ή κάτω (πάει ανά ημιτόνιο· με το Alt ανά cent). Τα βελάκια αριστερά και δεξιά διαλέγουν νότα, πάνω και κάτω τη μετακινούν ένα ημιτόνιο (Shift: 10 cents), το S τη φέρνει στην κλίμακα, το 0 την επαναφέρει. Η Ολίσθηση τραβά το πλανάρισμα της νότας προς τον τόνο της· το Βιμπράτο κάνει το κυμάτισμά της μικρότερο ή μεγαλύτερο. Η Εφαρμογή φτιάχνει νέο αρχείο: το αρχικό μένει, και το Κούρδισμα το ξανανοίγει αργότερα.", "tu.reading": "Ακούω τις νότες…", "tu.none": "Δεν βρέθηκαν νότες σε αυτό το clip. Το Κούρδισμα δουλεύει σε μία φωνή ή ένα όργανο που παίζει μία νότα τη φορά.", "tu.fail": "Δεν έγινε. Δοκίμασε ξανά.", "tu.making": "Φτιάχνω τον κουρδισμένο ήχο…", "tu.done": "Το clip παίζει τον κουρδισμένο ήχο. Η Αναίρεση φέρνει πίσω τον αρχικό.", "tu.noSound": "Ο ήχος του clip δεν είναι ακόμη εδώ.", "tu.count": "{n} νότες. Πάτησε μία ή χρησιμοποίησε τα βελάκια.", "tu.selN": "{n} νότες επιλεγμένες", "tu.sel1": "Νότα {i} από {n}: {from} → {to}", "tu.keyIs": "Κλίμακα: {key}", "tu.noKey": "Δεν έχει οριστεί τονικότητα (το «Στην κλίμακα» πάει στο πλησιέστερο ημιτόνιο)", "tu.suffix": "(κουρδισμένο)", "tu.keyBtn": "Τονικότητα", "tu.keyTitle": "Τονικότητα", "tu.keyNote": "Τονική", "tu.keyScale": "Κλίμακα", "tu.noKeyShort": "Καμία", "tu.keyHint": "Η τονικότητα του τραγουδιού: το Pitch Correction και ο Harmonizer την ακολουθούν, και το Κούρδισμα πάει σε αυτή.", "tu.detect": "Βρες την τονικότητα", "tu.finding": "Ακούω το τραγούδι…", "tu.found": "Το τραγούδι είναι σε {key}.", "tu.foundWeak": "Μάλλον {key}, αλλά όχι καθαρά. Έλεγξέ το με το αυτί.", "tu.noFound": "Δεν ακούστηκε τονικότητα.", "tu.short": "Το τραγούδι είναι πολύ μικρό για να βρεθεί η τονικότητά του.", "tu.tuner": "Κουρδιστήρι", "tu.listen": "Άκου", "tu.input": "Την είσοδο (μικρόφωνο ή κάρτα ήχου)", "tu.a4": "Αναφορά Λα4 (Hz)", "tu.inputHint": "Παίξε ή τραγούδησε μία νότα.", "tu.trackHint": "Το κανάλι ακούγεται όσο παίζει το τραγούδι.", "tu.pc": "Διόρθωση τόνου", "tu.pcAudio": "Η διόρθωση τόνου είναι για φωνές και κανάλια ήχου.", "tu.pcNoKey": "Όρισε την τονικότητα του τραγουδιού (το κουμπί Τονικότητα) και το Pitch Correction την ακολουθεί.",
       "sb.title": "Αντίγραφα ασφαλείας", "sb.hint": "Όσο δουλεύεις, το Studio κρατά ένα αντίγραφο του τραγουδιού κάθε 5 λεπτά στον δίσκο του orOS (Studio/backups), τα 20 πιο πρόσφατα. Τα αρχεία ήχου μένουν εκεί που είναι. Η Επαναφορά φέρνει το τραγούδι όπως ήταν τότε· η Αναίρεση το γυρνά πίσω.", "sb.open": "Αντίγραφα αυτού του τραγουδιού…", "sb.none": "Δεν υπάρχουν ακόμη αντίγραφα αυτού του τραγουδιού.", "sb.now": "Αντίγραφο τώρα", "sb.restore": "Επαναφορά", "sb.restored": "Το τραγούδι είναι όπως ήταν τότε.", "sb.saved": "Το αντίγραφο έγινε.", "sb.bad": "Αυτό το αντίγραφο δεν διαβάστηκε.",
       "tc.btn": "Αλλαγές", "tc.title": "Αλλαγές τέμπο και περιοχές", "tc.sec": "Αλλαγές τέμπο", "tc.start": "Αρχή", "tc.row": "Μέτρο {n} · {t}", "tc.add": "Πρόσθεσε αλλαγή στη θέση αναπαραγωγής", "tc.rm": "Αφαίρεσε αυτή την αλλαγή τέμπο", "tc.at": "{t}: {bpm} BPM, {sig}/4", "tc.hint": "Μια αλλαγή ξεκινά στο μέτρο όπου βρίσκεται η θέση αναπαραγωγής. Ο χάρακας, το πλέγμα, το Snap, ο μετρονόμος και η μέτρηση των μέτρων ακολουθούν κάθε αλλαγή· το MIDI και τα clips που ακολουθούν το τέμπο κρατούν το πρώτο τέμπο του τραγουδιού.", "tc.dup": "Υπάρχει ήδη αλλαγή σε αυτό το μέτρο. Πήγαινε τη θέση αναπαραγωγής σε άλλο μέτρο.", "tc.max": "Το πολύ {n}.",
       "bl.live": "Παίζει ζωντανά μέσω του orOS Bridge: ό,τι αλλάζεις στο παράθυρό του ακούγεται περίπου ένα τρίτο του δευτερολέπτου αργότερα. Η Εξαγωγή το περνά με τον ίδιο τρόπο.", "bl.hint": "Παίζει ζωντανά μέσω του orOS Bridge σε αυτόν τον υπολογιστή όσο παίζει το τραγούδι και στην Εξαγωγή. Χωρίς το bridge παραλείπεται και παίζει η υπόλοιπη αλυσίδα.", "bl.second": "Μόνο το πρώτο plugin αυτού του υπολογιστή σε μια αλυσίδα παίζει ζωντανά· αυτό παραλείπεται.", "bl.added": "Το {name} μπήκε στα εφέ του καναλιού και παίζει ζωντανά μέσω του orOS Bridge.", "bl.frozen": "Αυτό είναι παγωμένο κανάλι: πρόσθεσε το plugin στο κανάλι από το οποίο πάγωσε.", "bl.instAudio": "Ένα plugin οργάνου παίζει τις νότες ενός καναλιού οργάνου.", "bl.failed": "Το {name} σταμάτησε να απαντά. Το τραγούδι συνεχίζει χωρίς αυτό· πάτα ξανά Αναπαραγωγή για να ξαναδοκιμάσεις.", "bl.pair": "Σύνδεσε πρώτα το orOS Bridge (⋮ ενός καναλιού › Plugin σε αυτόν τον υπολογιστή): ως τότε το {name} παραλείπεται.", "bl.off": "Το orOS Bridge δεν τρέχει σε αυτόν τον υπολογιστή: το {name} παραλείπεται.", "bl.offExport": "Το orOS Bridge δεν τρέχει: η εξαγωγή παραλείπει τα plugins αυτού του υπολογιστή.", "bl.failExport": "Ένα plugin αυτού του υπολογιστή δεν μπόρεσε να αποδώσει ήχο ({name}): η εξαγωγή συνεχίζει χωρίς αυτό.", "bl.preparing": "Ετοιμάζονται τα plugins αυτού του υπολογιστή…", "br.live": "Πρόσθεσε στα εφέ (ζωντανά)", "fx.brCat": "orOS Bridge", "fx.brWin": "Παράθυρο",
@@ -573,11 +572,8 @@
       "cp.btn": "Σύνθεση μέρους…", "cp.title": "Σύνθεση μέρους", "cp.hint": "Νέο κανάλι οργάνου με ένα μέρος που ακολουθεί το τραγούδι: την τονικότητά του, τις συγχορδίες που παίζουν τα άλλα κανάλια οργάνων και, για μπάσο, το μπάσο τύμπανο. Αλλάζει όπως όλες οι νότες.", "cp.role": "Μέρος", "cp.role.bass": "Μπάσο", "cp.role.chords": "Συγχορδίες", "cp.role.arp": "Αρπέζ", "cp.role.melody": "Μελωδία", "cp.role.drums": "Ντραμς",
       "cp.style": "Ύφος", "cp.st.groove": "Με το μπάσο τύμπανο", "cp.st.root": "Θεμέλια", "cp.st.walk": "Walking", "cp.st.pad": "Κρατημένες", "cp.st.stabs": "Κοφτές", "cp.st.rhythm": "Ρυθμικές", "cp.st.up": "Ανεβαίνει", "cp.st.updown": "Πάνω-κάτω", "cp.st.down": "Κατεβαίνει", "cp.st.steps": "Βηματικά", "cp.st.leaps": "Με άλματα", "cp.st.rock": "Ροκ", "cp.st.four": "Τέσσερα στο πάτωμα", "cp.st.half": "Μισός χρόνος",
       "cp.from": "Από το μέτρο", "cp.to": "έως το μέτρο", "cp.dens": "Πυκνότητα", "cp.reg": "Περιοχή", "cp.reg.auto": "Η συνηθισμένη", "cp.reg.low": "Χαμηλά", "cp.reg.mid": "Στη μέση", "cp.reg.high": "Ψηλά", "cp.go": "Σύνθεση", "cp.again": "Άλλη εκδοχή",
-      "ace.title": "Ήχος με ΤΝ", "ace.btn": "Ήχος με ΤΝ…", "ace.hint": "Το ACE-Step 1.5 φτιάχνει ήχο σε αυτόν τον υπολογιστή: ένα μέρος που ταιριάζει στο τραγούδι, ένα μέρος βγαλμένο από τη μίξη, ένα νέο τραγούδι ή μια νέα εκτέλεση ενός κομματιού. Το Studio αποθηκεύει μια εργασία στα Αρχεία (Studio/ACE)· ένα πρόγραμμα σε αυτόν τον υπολογιστή την κάνει και τοποθετείς εδώ ό,τι έφτιαξε. Τίποτα δεν φεύγει από τη συσκευή.", "ace.addHint": "Ένα μέρος, ένα stem ή ένα ολόκληρο τραγούδι φτιαγμένο με το ACE-Step σε αυτόν τον υπολογιστή (προαιρετικό).", "ace.task": "Τι", "ace.track": "Όργανο", "ace.seed": "Σπόρος", "ace.src": "Ο ήχος που ακούει", "ace.cap": "Περιγραφή (στα αγγλικά)", "ace.lyr": "Στίχοι (κενό: οργανικό)", "ace.lang": "Γλώσσα των στίχων", "ace.lm": "Σχεδιαστής (LM): χρειάζεται για τραγουδισμένους στίχους, προσθέτει περίπου ένα λεπτό", "ace.save": "Αποθήκευση εργασίας", "ace.inTitle": "Αποτελέσματα", "ace.inHint": "Όταν τελειώσει το πρόγραμμα, διάλεξε την εργασία και τοποθέτησε τους ήχους της: ο καθένας μπαίνει σε νέο κανάλι στη θέση του στο τραγούδι (ένα βήμα Αναίρεσης).", "ace.jobs": "Εργασία", "ace.import": "Τοποθέτηση αποτελεσμάτων", "ace.load": "Ο Ήχος με ΤΝ δεν φορτώθηκε. Δοκίμασε ξανά.", "ace.k.lego": "Νέο μέρος που ταιριάζει στο τραγούδι", "ace.k.extract": "Βγάλε ένα μέρος από τη μίξη", "ace.k.text2music": "Νέο τραγούδι από περιγραφή", "ace.k.repaint": "Νέα εκτέλεση αυτών των μέτρων", "ace.tr.vocals": "Φωνή", "ace.tr.backing_vocals": "Δεύτερες φωνές", "ace.tr.drums": "Τύμπανα", "ace.tr.bass": "Μπάσο", "ace.tr.guitar": "Κιθάρα", "ace.tr.keyboard": "Πλήκτρα", "ace.tr.percussion": "Κρουστά", "ace.tr.strings": "Έγχορδα", "ace.tr.synth": "Synth", "ace.tr.fx": "Εφέ", "ace.tr.brass": "Χάλκινα", "ace.tr.woodwinds": "Ξύλινα πνευστά", "ace.lang.el": "Ελληνικά", "ace.lang.en": "Αγγλικά", "ace.lang.de": "Γερμανικά", "ace.lang.unknown": "Άλλη", "ace.err.task": "Διάλεξε τι θα φτιαχτεί.", "ace.err.track": "Διάλεξε όργανο.", "ace.err.short": "Διάλεξε τουλάχιστον {min} δευτερόλεπτα.", "ace.err.long": "Το πολύ {max} δευτερόλεπτα σε μία εργασία.", "ace.err.caption": "Γράψε μια σύντομη περιγραφή.", "ace.est": "{sec} δ. ήχου, περίπου {min} λεπτά σε αυτόν τον υπολογιστή (CPU).", "ace.noSrc": "Διάλεξε τουλάχιστον ένα κανάλι να ακούσει.", "ace.saving": "Αποθήκευση της εργασίας…", "ace.saved": "Αποθηκεύτηκε στα Αρχεία › {path}. Τρέξε την σε αυτόν τον υπολογιστή και μετά τοποθέτησε τα αποτελέσματα.", "ace.saveFail": "Η εργασία δεν αποθηκεύτηκε.", "ace.placing": "Τοποθέτηση των αποτελεσμάτων…", "ace.trackName": "ΤΝ {what}", "ace.placed": "Τοποθετήθηκαν σε νέα κανάλια: {n}.", "ace.none": "Δεν υπάρχουν ακόμα αποτελέσματα σε αυτή την εργασία.", "ace.left": "Δεν τοποθετήθηκαν: {list}.", "ace.badJob": "Αυτός δεν είναι φάκελος εργασίας του Studio.",
-      "ace.againHint": "Άλλη εκδοχή για το «{name}»: το «Φτιάξ' το τώρα» τη βάζει σε νέα λωρίδα take αυτού του καναλιού, για comping εκεί.", "ace.againNone": "Αυτό το clip δεν φτιάχτηκε εδώ με τον Ήχο με ΤΝ.", "ace.part": "Μέρος {i} από {n}", "ace.parts": "({n} μέρη σε αρχές μέτρων, με crossfade ενός μέτρου)", "ace.doneTake": "Στη λωρίδα take {n} (σπόρος {seed}): κάνε comping στα takes του καναλιού.", "ace.f.takes": "Το κανάλι δεν έχει ελεύθερη λωρίδα take.", "ac.aceAgain": "Άλλη εκδοχή (Ήχος με ΤΝ)…",
-      "ace.run": "Φτιάξ' το τώρα", "ace.cancel": "Διακοπή", "ace.stopping": "Διακοπή…", "ace.brOn": "Το ACE-Step τρέχει σε αυτόν τον υπολογιστή μέσω του orOS Bridge: το «Φτιάξ' το τώρα» τοποθετεί τον ήχο μόνο του.", "ace.brNo": "Το orOS Bridge δεν έχει ακόμα ACE-Step σε αυτόν τον υπολογιστή: εγκατέστησέ το παρακάτω ή αποθήκευσε την εργασία για άλλο πρόγραμμα.", "ace.brOff": "Χωρίς orOS Bridge: αποθήκευσε την εργασία και τρέξε την με οποιοδήποτε πρόγραμμα ACE-Step σε αυτόν τον υπολογιστή.", "ace.prog": "{stage}: {pct} %", "ace.eta": "(απομένουν περίπου {min} λεπτά)", "ace.st.render": "Ετοιμασία της πηγής", "ace.st.start": "Αναμονή", "ace.st.load": "Φόρτωση του μοντέλου", "ace.st.lm": "Σχεδιασμός", "ace.st.dit": "Δημιουργία του ήχου", "ace.st.decode": "Ολοκλήρωση", "ace.done": "Τοποθετήθηκε σε νέο κανάλι (σπόρος {seed}).", "ace.f.cancelled": "Διακόπηκε. Δεν τοποθετήθηκε τίποτα.", "ace.f.unapproved": "Ο κώδικας του μοντέλου σε αυτόν τον υπολογιστή δεν έχει ελεγχθεί, οπότε το orOS Bridge δεν τον τρέχει.", "ace.f.noace": "Το ACE-Step δεν φορτώνει σε αυτόν τον υπολογιστή.", "ace.f.nomodel": "Το μοντέλο που χρειάζεται η εργασία δεν είναι εγκατεστημένο.", "ace.f.stopped": "Το πρόγραμμα του ACE σταμάτησε (το αρχείο του: ace/worker.log στον φάκελο ρυθμίσεων του orOS Bridge).", "ace.f.nostart": "Το πρόγραμμα του ACE δεν ξεκίνησε (το αρχείο του: ace/worker.log στον φάκελο ρυθμίσεων του orOS Bridge).", "ace.f.full": "Το orOS Bridge έχει πολλές εργασίες. Δοκίμασε ξανά σε λίγο.", "ace.f.notinstalled": "Το orOS Bridge δεν έχει ACE-Step σε αυτόν τον υπολογιστή.", "ace.f.moved": "Είναι ανοιχτό άλλο τραγούδι τώρα: ο ήχος δεν τοποθετήθηκε.", "ace.f.other": "Δεν πέτυχε: {error}", "ace.in.what": "Εγκατάσταση του ACE-Step εδώ: περίπου {gb} GB λήψη (από GitHub, PyPI και Hugging Face), περίπου {disk} GB στον δίσκο συνολικά.", "ace.in.pc": "Αυτός ο υπολογιστής: {ram} GB μνήμη, {gpu}. Αναμενόμενη ταχύτητα: {speed}.", "ace.in.gpu": "{name} με {vram} GB", "ace.in.nogpu": "χωρίς κάρτα NVIDIA", "ace.in.sp.gpu": "γρήγορη (κάρτα γραφικών)", "ace.in.sp.apple": "μέτρια (Apple silicon)", "ace.in.sp.cpu": "αργή (μόνο επεξεργαστής, πολλά λεπτά ανά εργασία)", "ace.in.w.ram": "Λιγότερη από τη συνιστώμενη μνήμη των {ram} GB και καμία κάρτα NVIDIA με {vram} GB: μπορείς να το εγκαταστήσεις, αλλά οι εργασίες θα είναι πολύ αργές και οι μεγάλες ίσως να μη χωρούν στη μνήμη.", "ace.in.w.disk": "Δεν υπάρχει αρκετός ελεύθερος χώρος: {free} GB ελεύθερα, χρειάζονται περίπου {need} GB. Μπορείς να δοκιμάσεις, αλλά θα σταματήσει όταν γεμίσει ο δίσκος.", "ace.in.unsup": "Το orOS Bridge δεν μπορεί να εγκαταστήσει το ACE-Step σε αυτό το είδος υπολογιστή.", "ace.in.old": "Ενημέρωσε το orOS Bridge στην 0.16 ή νεότερη για να εγκαταστήσεις το ACE-Step από εδώ.", "ace.in.have": "Το ACE-Step είναι εγκατεστημένο για το orOS Bridge σε αυτόν τον υπολογιστή.", "ace.in.go": "Εγκατάσταση ACE-Step", "ace.in.stop": "Ακύρωση", "ace.in.rm": "Απεγκατάσταση ACE-Step", "ace.in.rmSure": "Αφαίρεση του ACE-Step και των μοντέλων του; Πάτα ξανά", "ace.in.rmDone": "Το ACE-Step αφαιρέθηκε από αυτόν τον υπολογιστή.", "ace.in.rmFail": "Κάποια αρχεία δεν αφαιρέθηκαν. Δοκίμασε ξανά σε λίγο.", "ace.in.starting": "Ξεκινά…", "ace.in.st.uv": "Λήψη του εγκαταστάτη (uv)", "ace.in.st.python": "Λήψη της Python", "ace.in.st.source": "Λήψη του κώδικα του ACE-Step", "ace.in.st.packages": "Εγκατάσταση των πακέτων Python (θέλει λίγη ώρα)", "ace.in.st.models": "Λήψη των μοντέλων", "ace.in.st.check": "Έλεγχος κάθε αρχείου", "ace.in.pct": "{pct} %", "ace.in.gbOf": "({done} από {total} GB)", "ace.in.done": "Το ACE-Step εγκαταστάθηκε: το «Φτιάξ' το τώρα» τρέχει εδώ.", "ace.in.f.download": "Μια λήψη απέτυχε ({error}). Ξαναπάτα Εγκατάσταση για να συνεχίσει από εκεί που σταμάτησε.", "ace.in.f.checksum": "Ένα αρχείο που κατέβηκε δεν είναι αυτό που ελέγχθηκε, οπότε δεν εγκαταστάθηκε ({error}).", "ace.in.f.space": "Ο δίσκος γέμισε ({error}).", "ace.in.f.packages": "Τα πακέτα Python δεν εγκαταστάθηκαν (το αρχείο του: ace/install.log στον φάκελο ρυθμίσεων του orOS Bridge).", "ace.in.f.tools": "Δεν μπόρεσε να ξεκινήσει: {error}", "ace.in.f.files": "Το orOS Bridge δεν μπόρεσε να γράψει τον φάκελο του ACE.", "ace.in.f.cancelled": "Ακυρώθηκε. Ό,τι κατέβηκε μένει για την επόμενη φορά.", "ace.in.f.busy": "Μια εγκατάσταση τρέχει ήδη.", "ace.in.f.unsupported": "Το orOS Bridge δεν μπορεί να εγκαταστήσει το ACE-Step σε αυτό το είδος υπολογιστή.", "ace.in.f.other": "Η εγκατάσταση δεν πέτυχε: {error}",
       "cp.done": "Γράφτηκε στο {name}, μέτρα {a}-{b}.", "cp.song": "Ακολουθεί τις συγχορδίες που παίζουν τα άλλα κανάλια.", "cp.key": "Κανένα άλλο κανάλι δεν παίζει συγχορδίες εκεί: ακολουθεί την τονικότητα, {key}.", "cp.c": "Δεν υπάρχει τονικότητα ούτε συγχορδίες εκεί: είναι σε Ντο μείζονα (όρισε την τονικότητα του τραγουδιού με το κουμπί Τονικότητα).", "cp.noBars": "Αυτά τα μέτρα δεν υπάρχουν στο τραγούδι.", "cp.none": "Δεν υπήρχε τίποτα να γραφτεί σε αυτά τα μέτρα.", "cp.load": "Ο συνθέτης δεν φορτώθηκε. Δοκίμασε ξανά.",
-      "mc.op.compose": "Σύνθεση μέρους", "mc.op.part": "Γράψιμο μέρους", "mc.a.role": "μέρος", "mc.a.style": "ύφος", "mc.a.density": "πυκνότητα 1-5", "mc.a.register": "περιοχή", "mc.a.seed": "εκδοχή", "mc.a.notes": "νότες (τονικό ύψος:χτύπος:διάρκεια)", "mc.v.bass": "μπάσο", "mc.v.chords": "συγχορδίες", "mc.v.arp": "αρπέζ", "mc.v.melody": "μελωδία", "mc.v.drums": "ντραμς", "mc.v.low": "χαμηλά", "mc.v.mid": "στη μέση", "mc.v.high": "ψηλά",
+      "mc.op.compose": "Σύνθεση μέρους", "th.btn": "Έλεγχος παρτιτούρας…", "th.title": "Έλεγχος παρτιτούρας: {name}", "th.again": "Έλεγχος ξανά", "th.none": "Τίποτα για συζήτηση σε αυτό το μέρος.", "th.load": "Ο έλεγχος παρτιτούρας δεν φορτώθηκε. Δοκίμασε ξανά.", "th.noMidi": "Αυτό το κανάλι δεν έχει νότες για έλεγχο.", "th.hint": "Κάθε γραμμή είναι ερώτηση για τα αυτιά σου, όχι κανόνας. Διάλεξε μια γραμμή για να πας στο μέτρο της.", "th.count": "{n} σημεία να δεις.", "th.count1": "1 σημείο να δεις.", "tu.dromos": "Δρόμος", "tu.noDromos": "Κανένας", "tu.findDromos": "Βρες τον δρόμο", "tu.dromosFound": "Οι νότες ταιριάζουν στο {d} στο {k} ({pct} %).", "tu.noDromosFound": "Δεν υπάρχουν νότες οργάνων για να βρεθεί ο δρόμος.", "tu.dromosHint": "Με δρόμο, ο έλεγχος παρτιτούρας δείχνει τις νότες έξω από αυτόν ως πληροφορία.", "dr.major": "ματζόρε", "dr.minor": "φυσικό μινόρε", "dr.niaventi": "νιαβέντ (αρμονικό μινόρε)", "dr.rast": "ραστ", "dr.usak": "ουσάκ / κιουρντί", "dr.hijaz": "χιτζάζ", "dr.hijazkiar": "χιτζαζκιάρ", "dr.sabah": "σαμπάχ", "dr.pireotikos": "πειραιώτικο", "dr.nikriz": "νικρίζ", "mc.op.review": "Έλεγχος παρτιτούρας", "ly.btn": "Στίχοι…", "ly.title": "Στίχοι: {name}", "ly.label": "Στίχοι, μια γραμμή για κάθε τραγουδιστή γραμμή", "ly.hint": "Μία συλλαβή για κάθε νότα, με τη σειρά του χρόνου. Οι ελληνικές λέξεις χωρίζονται μόνες τους σε συλλαβές (το καρ-διά και το μια τραγουδιούνται με συνίζηση)· μια παύλα χωρίζει όπου θέλεις (δι-ά). Σε άλλες γλώσσες βάλε παύλες ανάμεσα στις συλλαβές (beau-ti-ful). Ένα _ κρατά τη συλλαβή σε μία ακόμη νότα. Ο Έλεγχος προσωδίας δείχνει τονισμένες συλλαβές που πέφτουν σε πιο αδύναμο χρόνο.", "ly.sum": "{s} συλλαβές για {n} νότες", "ly.check": "Έλεγχος προσωδίας", "ly.save": "Αποθήκευση", "ly.saved": "Οι στίχοι αποθηκεύτηκαν", "ly.cleared": "Οι στίχοι αφαιρέθηκαν", "mc.a.lyrics": "στίχοι (- τους σβήνει)", "mc.a.feel": "αίσθηση (ανθρώπινο παίξιμο)", "mc.v.tight": "σφιχτό", "mc.v.medium": "μέτριο", "mc.v.loose": "χαλαρό", "mc.v.lofi": "lo-fi", "mc.v.laiko": "λαϊκό", "mc.a.dromos": "δρόμος", "mc.a.tonic": "στο (C, F#, Bb…)", "mc.a.all": "ευρήματα (on = όλα)", "mc.v.major": "ματζόρε", "mc.v.minor": "φυσικό μινόρε", "mc.v.niaventi": "νιαβέντ", "mc.v.rast": "ραστ", "mc.v.usak": "ουσάκ / κιουρντί", "mc.v.hijaz": "χιτζάζ", "mc.v.hijazkiar": "χιτζαζκιάρ", "mc.v.sabah": "σαμπάχ", "mc.v.pireotikos": "πειραιώτικο", "mc.v.nikriz": "νικρίζ", "mc.op.part": "Γράψιμο μέρους", "mc.a.role": "μέρος", "mc.a.style": "ύφος", "mc.a.density": "πυκνότητα 1-5", "mc.a.register": "περιοχή", "mc.a.seed": "εκδοχή", "mc.a.notes": "νότες (τονικό ύψος:χτύπος:διάρκεια)", "mc.v.bass": "μπάσο", "mc.v.chords": "συγχορδίες", "mc.v.arp": "αρπέζ", "mc.v.melody": "μελωδία", "mc.v.drums": "ντραμς", "mc.v.low": "χαμηλά", "mc.v.mid": "στη μέση", "mc.v.high": "ψηλά",
       "sa.btn": "Φτιάξε εγγενές όργανο…", "sa.what": "Τι θα δειγματοληφθεί", "sa.what.cur": "Ο ήχος που ρυθμίστηκε στο παράθυρό του", "sa.what.all": "Όλα τα presets του plugin", "sa.group": "Presets", "sa.allN": "Όλα ({n})", "sa.noGroup": "Χωρίς ομάδα", "sa.finding": "Ζητώ από το plugin τα presets του…", "sa.none": "Το {name} δεν δείχνει presets σε άλλα προγράμματα. Διάλεξε κάθε ήχο στο παράθυρό του και δειγματολήψέ τον χωριστά.", "sa.oldBridge": "Για όλα τα presets χρειάζεται orOS Bridge 0.13.0 ή νεότερο. Ενημέρωσε το bridge σε αυτόν τον υπολογιστή και δοκίμασε ξανά.", "sa.estAll": "{p} presets, {n} νότες το καθένα: το πολύ {time}, περίπου {size} στον δίσκο σου. Κάθε preset γίνεται δικό του όργανο.", "sa.hours": "περίπου {n} ώρες", "sa.mins": "περίπου {n} λεπτά", "sa.gb": "{n} GB", "sa.mb": "{n} MB", "sa.cont": "Συνέχεια ({k} από {n} έτοιμα)", "sa.presetAt": "Preset {k} από {n}: {name}", "sa.noteAt": "(νότα {k} από {n})", "sa.allDone": "Έγιναν {n} όργανα από το {name}· είναι στα όργανά σου.", "sa.left": "{n} presets δεν έβγαλαν ήχο ή δεν φορτώθηκαν και παραλείφθηκαν.", "sa.paused": "Σταμάτησε: {k} από {n} presets είναι έτοιμα. Η Συνέχεια ξεκινά από το επόμενο, και αφού κλείσεις το Studio.", "sa.title": "Φτιάξε εγγενές όργανο", "sa.hint": "Το orOS Bridge παίζει το {name} νότα νότα, με τον ήχο που ρύθμισες στο παράθυρό του, και το Studio κρατά κάθε νότα ως sample ενός νέου οργάνου στον δίσκο του orOS σου. Μετά παίζει εδώ χωρίς bridge και χωρίς καθυστέρηση. Τα samples είναι δικά σου, για δική σου χρήση σύμφωνα με την άδεια του plugin: το orOS δεν τα μοιράζεται ποτέ.", "sa.name": "Όνομα", "sa.lo": "Χαμηλότερη νότα", "sa.hi": "Ψηλότερη νότα", "sa.step": "Μία νότα κάθε", "sa.step1": "ημιτόνιο", "sa.stepN": "{n} ημιτόνια", "sa.vel": "Επίπεδα έντασης", "sa.hold": "Διάρκεια νότας (δ)", "sa.tail": "Χρόνος σβησίματος (δ)", "sa.est": "{n} νότες, περίπου {min} λεπτά, περίπου {mb} MB στον δίσκο σου.", "sa.stop": "Διακοπή", "sa.go": "Δειγματοληψία", "sa.progress": "Δειγματοληψία νότας {k} από {n}…", "sa.saving": "Αποθήκευση του οργάνου…", "sa.done": "Το {name} είναι έτοιμο ({n} samples) και παίζει σε αυτό το κανάλι· η θέση του plugin είναι κλειστή. Η Αναίρεση φέρνει πίσω το plugin.", "sa.stopped": "Σταμάτησε. Δεν αποθηκεύτηκε τίποτα.", "sa.silent": "Το plugin δεν έβγαλε ήχο. Διάλεξε έναν ήχο στο παράθυρό του (Εφέ › Παράθυρο) και δοκίμασε ξανά.", "sa.fail": "Η δειγματοληψία δεν πέτυχε. Δοκίμασε ξανά.",
       "tp.saveTrack": "Αποθήκευση ως πρότυπο καναλιού…", "tp.saveProject": "Αποθήκευση ως πρότυπο project…", "tp.name": "Όνομα προτύπου", "tp.fromTrack": "Από πρότυπο",
       "tp.fromProject": "Νέο από πρότυπο:", "tp.saved": "Το πρότυπο «{n}» αποθηκεύτηκε.", "tp.added": "Προστέθηκαν τα κανάλια του «{n}».", "tp.made": "Νέο project από το «{n}».",
@@ -871,7 +867,9 @@
       "fx.gfx": "Περιβάλλον του {name}", "fx.unknown": "Άγνωστο εφέ ({id})",
       "fx.unknownHint": "Αυτό το εφέ έρχεται από νεότερο Studio. Κρατιέται, αλλά δεν παίζει εδώ.",
       "fx.cat1": "Ένα ρυθμιστικό", "fx.cat2": "Βασικά", "fx.cat3": "Προχωρημένα", "fx.catAssist": "Υποβοηθούμενα", "fx.catMidi": "MIDI", "fx.catInst": "Όργανα",
-      "fx.noFile": "Κανένα αρχείο", "fx.chooseFile": "Επιλογή αρχείου", "fx.failed": "Το {name} σταμάτησε: παρακάμπτεται",
+      "fx.noFile": "Κανένα αρχείο", "fx.chooseFile": "Επιλογή αρχείου", "fx.tunHas": "User {n}: {name}", "fx.tunNone": "User {n}: κανένα αρχείο Scala σε αυτό το τραγούδι (παίζει Equal)",
+      "fx.tunLoad": "Φόρτωση αρχείου Scala", "fx.tunWhere": "Φορτώστε ένα στο Όλα τα χειριστήρια › Tuning.", "fx.tunDrop": "Αφαίρεση", "fx.tunSet": "User {n} αυτού του τραγουδιού: {name}",
+      "fx.tunBad": "{name}: δεν είναι κλίμακα Scala που διαβάζει το NULL", "fx.tun12": "{name}: το NULL παίζει μόνο κλίμακες 12 φθόγγων", "fx.failed": "Το {name} σταμάτησε: παρακάμπτεται",
       "fx.noCatalog": "Τα εφέ δεν φόρτωσαν.", "fx.credit": "Εφέ: NULL JSFX του Christos Koulaxizis (nulljsfx.tech), άδεια MIT.",
       "rm.title": "Τηλεχειρισμός", "rm.sec": "Τηλεχειρισμός", "rm.host": "Σύνδεση tablet ή κινητού", "rm.join": "Χειρισμός του Studio άλλης συσκευής",
       "rm.hint": "Στο tablet ή στο κινητό σκάναρε το QR με την κάμερα ή με την εφαρμογή Remote for orOS Studio, ή άνοιξε Studio › Ρυθμίσεις › Χειρισμός του Studio άλλης συσκευής και γράψε αυτόν τον κωδικό.",
@@ -969,7 +967,7 @@
       "pr.max": "Ένα κλιπ έχει έως {n} νότες", "pr.quantized": "Κβαντίστηκαν {n} νότες", "pr.play": "Αναπαραγωγή από το κλιπ",
       // STUDIO-DAW D5: ο επεξεργαστής MIDI
       "pr.erase": "Σβήσιμο", "pr.splitT": "Κόψιμο", "pr.dock": "Κάτω από τα κανάλια", "pr.more": "Περισσότερα εργαλεία",
-      "pr.qs": "Ένταση %", "pr.sw": "Swing %", "pr.hum": "Ανθρώπινο παίξιμο", "pr.leg": "Legato", "pr.glue": "Ένωση",
+      "pr.qs": "Ένταση %", "pr.sw": "Swing %", "pr.hum": "Ανθρώπινο παίξιμο", "pr.feel": "Αίσθηση", "pr.feel.tight": "Σφιχτό", "pr.feel.medium": "Μέτριο", "pr.feel.loose": "Χαλαρό", "pr.feel.lofi": "Lo-fi", "pr.feel.laiko": "Λαϊκό", "pr.leg": "Legato", "pr.glue": "Ένωση",
       "pr.tr": "Μεταφορά τόνου", "pr.tdn12": "−8ve", "pr.tdn": "−1", "pr.tup": "+1", "pr.tup12": "+8ve",
       "pr.tdn12L": "Μια οκτάβα κάτω", "pr.tdnL": "Ένα ημιτόνιο κάτω", "pr.tupL": "Ένα ημιτόνιο πάνω", "pr.tup12L": "Μια οκτάβα πάνω",
       "pr.key": "Τονικότητα", "pr.scale": "Κλίμακα", "pr.scOff": "Χωρίς κλίμακα", "pr.fit": "Μέσα στην κλίμακα",
@@ -1187,6 +1185,8 @@
       prScale: window.StudioNotes && window.StudioNotes.SCALES[p.prScale] ? p.prScale : "",
       prQs: int(p.prQs, 0, 100, 100),
       prSw: int(p.prSw, 0, 100, 0),
+      prFeel: ["tight", "medium", "loose", "lofi", "laiko"].indexOf(p.prFeel) >= 0 ? p.prFeel : "medium",   // STUDIO-TH TH-3
+      tuneHear: p.tuneHear === 0 ? 0 : 1,                                    // TU-HEAR: a dragged note is heard
       prChords: p.prChords !== false,
       prVel: int(p.prVel, 1, 127, 100),
       lpG: typeof p.lpG === "string" && /^[a-z]{0,12}$/.test(p.lpG) ? p.lpG : "",
@@ -2936,11 +2936,9 @@
     if (!b || !(offline ? brOut && brOut[tr.id] : BL && BL.active(tr.id))) return null;
     return tr.fx.slice(b.k + 1);
   }
-  // only: one track id (a stem), or { id: 1 } for a set of tracks heard together (ACE-1's source)
-  function isOnly(id, only) { return typeof only === "object" ? !!only[id] : id === only; }
   function buildTracks(a, out, nodes, offline, extraFor, only, dry, brOut) {
     var trs = dry ? dryTracks() : tracks(), sr = a.sampleRate, lat = {}, rt = C.routing(trs);
-    var aud = C.audibleIn(only ? trs.map(function (x) { return Object.assign({}, x, { solo: isOnly(x.id, only), mute: isOnly(x.id, only) ? false : x.mute }); }) : trs, rt);
+    var aud = C.audibleIn(only ? trs.map(function (x) { return Object.assign({}, x, { solo: x.id === only, mute: x.id === only ? false : x.mute }); }) : trs, rt);
     trs.forEach(function (tr) { lat[tr.id] = !dry && fzBuf(tr) ? 0 : FX.isReady(a, [tr.fx]) ? FX.chainLatency(tr.fx, sr) : 0; });   // FRZ-1: the frozen sound has its delay cut already
     var pl = C.paths(trs, rt, lat), max = pl.max;
     // D0 folders: a track plays into its folder's input (the folder's
@@ -4730,7 +4728,9 @@
         song.tracks.forEach(function (p) { all = all.concat(p.notes); });
         if (!all.length) { showToast(t("mi.noNotes", { name: f.name })); return; }
         var notes = N.toSec(all, proj.bpm).slice(0, C.MAX_NOTES).map(function (q) { return [q[0], q[1] + c.off, q[2], q[3]]; });
-        setNotes(cid, notes);
+        var ly = song.tracks.map(function (p) { return p.ly || ""; }).filter(Boolean)[0];   // TH-4: the file's lyric events
+        if (ly) edit(function () { put("clips", C.normClip(Object.assign({}, withNotes(c, notes), { ly: ly })) || withNotes(c, notes)); });
+        else setNotes(cid, notes);
         showToast(t("mi.imported", { n: notes.length, name: f.name }));
       });
     });
@@ -4741,13 +4741,26 @@
   }
   function saveMidi(bytes, name) { saveBlob(new Blob([bytes], { type: "audio/midi" }), C.fileName(name, "mid"), "audio/midi", "MIDI", ".mid"); }
   // a clip: its window's notes from 0 (type 0)
+  // TH-4: with lyrics, theory.js turns them into lyric events first
+  function withTheory(need, fn) { if (!need || window.StudioTheory) fn(); else cmdLoad().then(fn, fn); }
+  // the lyric events of clip c in seconds from `zero`: [[beat, syllable]]
+  function smfLy(c, zero) {
+    var TH = window.StudioTheory;
+    if (!c.ly || !TH) return [];
+    var ns = C.clipNotes(c, 0, C.MAX_SEC).map(function (q) { return [q.p, q.at - zero, q.end - q.at, q.v]; });
+    return TH.smfLyrics(ns, c.ly, 0.03).map(function (y) { return [y[0] * proj.bpm / 60, y[1]]; });
+  }
   function exportClipMidi(cid) {
     var c = C.find(data, "clips", cid);
     if (!c || !C.isMidi(c)) return;
     var notes = C.clipNotes(c, c.at, C.clipEnd(c)).map(function (q) { return [q.p, q.at - c.at, q.end - q.at, q.v]; });
     if (!notes.length) { showToast(t("mi.noNotes", { name: clipName(c) })); return; }
     var tr = C.find(data, "tracks", c.t);
-    saveMidi(N.writeSmf({ bpm: proj.bpm, sig: proj.sig, name: clipName(c), tracks: [midiPart(tr, notes)] }, 0), clipName(c));
+    withTheory(!!c.ly, function () {
+      var part = midiPart(tr, notes);
+      part.lyrics = smfLy(c, c.at);
+      saveMidi(N.writeSmf({ bpm: proj.bpm, sig: proj.sig, name: clipName(c), tracks: [part] }, 0), clipName(c));
+    });
   }
   // a track: all its MIDI clips, in project time (type 1)
   function exportTrackMidi(tid) {
@@ -4756,7 +4769,13 @@
     var notes = [];
     clipsOf(tid).forEach(function (c) { if (c.mu !== 1) C.clipNotes(c, 0, C.MAX_SEC).forEach(function (q) { notes.push([q.p, q.at, q.end - q.at, q.v]); }); });
     if (!notes.length) { showToast(t("mi.noNotes", { name: tr.name })); return; }
-    saveMidi(N.writeSmf({ bpm: proj.bpm, sig: proj.sig, name: proj.name || tr.name, tracks: [midiPart(tr, notes)] }, 1), tr.name);
+    var sung = clipsOf(tid).filter(function (c) { return c.mu !== 1 && c.ly; });
+    withTheory(sung.length > 0, function () {
+      var part = midiPart(tr, notes);
+      part.lyrics = [];
+      sung.forEach(function (c) { smfLy(c, 0).forEach(function (y) { part.lyrics.push(y); }); });
+      saveMidi(N.writeSmf({ bpm: proj.bpm, sig: proj.sig, name: proj.name || tr.name, tracks: [part] }, 1), tr.name);
+    });
   }
   function pickFilesP(accept) {
     var dlg = dialogHost();
@@ -4822,7 +4841,6 @@
       mixParts: function (r, rate, onPart, progress) { return mixParts(r, rate, onPart, progress); },
       mixLen: function (r, rate) { return C.partPlan(r, rate).reduce(function (n, p) { return n + p.len; }, 0); },
       mixRange: function () { return proj ? C.exportRange(proj, projClips()) : null; },
-      aiId3: function (tags, r) { return proj && r ? aiId3(tags, C.aiInMix(data, proj.id, r.a, r.b)) : tags; },
       mixProblem: function () {
         var clips = projClips(), seq = proj && proj.loop.on && tracks().some(function (tr) { return !!nxOf(tr); });
         if (!proj || !(clips.length || seq)) return "export.empty";
@@ -4852,6 +4870,7 @@
       previewOut: function () { return actx ? synthBus(actx) : null; },
       showToast: showToast, live: live, showDlg: showDlg, hideDlg: hideDlg,
       importMidiInto: importMidiInto, exportClipMidi: exportClipMidi,
+      theory: function () { return cmdLoad().then(function () { return window.StudioTheory; }); },
       addLoop: addLoop, dropLoop: dropLoop, dropHint: dropHint,
       layout: function () { renderLanes(); },
       closed: function () { renderAll(); }
@@ -4895,7 +4914,7 @@
   var SCALE_KEY = { major: "pr.sc.major", minor: "pr.sc.minor", harm: "pr.sc.harm", dorian: "pr.sc.dorian", mixo: "pr.sc.mixo",
                     penta: "pr.sc.penta", mpenta: "pr.sc.mpenta", blues: "pr.sc.blues" };
   var KEY_NOTES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
-  function keyName(k) { return KEY_NOTES[k.k] + " " + t(SCALE_KEY[k.s]); }
+  function keyName(k) { return KEY_NOTES[k.k] + " " + t(SCALE_KEY[k.s]) + (k.d ? " · " + t("dr." + k.d) : ""); }
   var Tune = null;
   function tuneApi() {
     if (Tune) return Promise.resolve(Tune);
@@ -5159,7 +5178,7 @@
         return renderMix(r, rate, id, dry).then(function (chans) {
           var num = ("000" + (k + 1)).slice(-w);
           out.push({ name: C.fileName(num + " " + trLabel(tr) + (dry ? " (dry)" : ""), "wav"),
-                     blob: new Blob([C.wavBytes(chans, rate, prefs.bits, C.aiInMix(data, proj.id, r.a, r.b, id))], { type: "audio/wav" }), title: title });
+                     blob: new Blob([C.wavBytes(chans, rate, prefs.bits)], { type: "audio/wav" }), title: title });
         });
       });
     }, Promise.resolve()).then(function () { return out; });
@@ -5328,6 +5347,8 @@
       KEY_NOTES.forEach(function (n, i) { var o = el("option", "", n); o.value = String(i); ks.appendChild(o); });
       var none = el("option", "", t("tu.noKeyShort")); none.value = ""; ss.appendChild(none);
       C.KEY_SCALES.forEach(function (x) { var o = el("option", "", t(SCALE_KEY[x])); o.value = x; ss.appendChild(o); });
+      var ds = $("key-d"), dn = el("option", "", t("tu.noDromos")); dn.value = ""; ds.appendChild(dn);     // TH-2
+      C.DROMOI.forEach(function (x) { var o = el("option", "", t("dr." + x)); o.value = x; ds.appendChild(o); });
     }
     renderKey();
     $("key-status").textContent = "";
@@ -5338,10 +5359,11 @@
     $("key-k").value = String(k ? k.k : 0);
     $("key-s").value = k ? k.s : "";
     $("key-k").disabled = !k;
+    $("key-d").value = k && k.d ? k.d : ""; $("key-d").disabled = !k;
   }
   function setKeyFromDlg() {
-    var s = $("key-s").value, k = parseInt($("key-k").value, 10) || 0;
-    setProject({ key: s ? { k: k, s: s } : undefined });
+    var s = $("key-s").value, k = parseInt($("key-k").value, 10) || 0, d = $("key-d").value;
+    setProject({ key: s ? (d ? { k: k, s: s, d: d } : { k: k, s: s }) : undefined });
     renderKey(); renderTransport();
   }
   // the key of the whole song (its first 10 minutes): the mix at 22.05 kHz, its chroma, the best profile
@@ -5982,474 +6004,88 @@
     var from = env.notes.indexOf("composedSong") >= 0 ? t("cp.song") : env.notes.indexOf("composedKey") >= 0 && proj.key ? t("cp.key", { key: keyName(proj.key) }) : t("cp.c");
     $("cp-said").textContent = t("cp.done", { name: tr ? tr.name : "", a: a, b: b }) + " " + from;
   }
-  // ---------- STUDIO-DAW D12 paths 2-3, wave ACE-1: sound with AI ----------
-  // ace.js writes an ACE-Step job folder under /internal/Studio/ACE/ (the
-  // job, where its result goes back, and the source audio it listens to,
-  // rendered here at 48 kHz) and reads back the runner's results/, placing
-  // each sound as a new track, one step of Undo. Nothing leaves the device:
-  // a runner on this computer (Claude's ace-step skill now, orOS Bridge's
-  // ACE worker from ACE-2) does the job.
-  var ACE_DIR = "/internal/Studio/ACE";
-  var ace = { src: {}, autoCap: "", br: null, job: 0, again: null, inst: false, rmArm: 0, instMsg: "" };
-  function aceLoad() { return lazyScript("ace.js", "StudioAce"); }
-  function aceBarSec(bar) {
-    var map = tmap(), g = map[0];
-    for (var i = 1; i < map.length && map[i].b0 <= bar - 1 + 1e-9; i++) g = map[i];
-    return g.t + ((bar - 1) - g.b0) * g.sig * C.beatSec(g.bpm);
+  // ---------- STUDIO-TH TH-2: the score check of a track ----------
+  // theory.js (loaded with the commands) checks the track's notes against
+  // the song; each finding is a button that goes to its bar. Read only.
+  var th = { tid: "" };
+  function thLang() { return document.documentElement.lang || "en"; }
+  function openCheck(tid) {
+    var tr = C.find(data, "tracks", tid);
+    if (!tr || !proj) return;
+    th.tid = tid;
+    cmdLoad().then(function () {
+      if (!window.StudioTheory) throw new Error("theory");
+      $("th-title").textContent = t("th.title", { name: trLabel(tr) });
+      thRun();
+      showDlg("th-dlg");
+    }).catch(function () { showToast(t("th.load")); });
   }
-  // again (ACE-3): { tid, ai } = «Another version» of a clip made here: the
-  // dialog opens with its job, the next seed, and the result goes into a
-  // take lane of that track
-  function openAce(again) {
-    if (!ensureProject()) return Promise.resolve(false);
-    if (!fsApi()) { showToast(t("toast.noDisk")); return Promise.resolve(false); }
-    return aceLoad().then(function (A) {
-      if (!proj) return false;
-      cpOpts($("ace-task"), A.TASKS, function (v) { return t("ace.k." + v); });
-      cpOpts($("ace-track"), A.TRACKS, function (v) { return t("ace.tr." + v); });
-      cpOpts($("ace-lang"), A.LANGS, function (v) { return t("ace.lang." + v); });
-      var map = tmap(), ab = [1, 8];
-      if (proj.loop && proj.loop.on && proj.loop.b > proj.loop.a) ab = [C.barBeatAt(map, proj.loop.a).bar, Math.max(C.barBeatAt(map, proj.loop.a).bar, C.barBeatAt(map, proj.loop.b - 1e-3).bar)];
-      $("ace-from").value = ab[0]; $("ace-to").value = ab[1];
-      ace.src = {};
-      ace.again = null;
-      tracks().forEach(function (tr) { if (!tr.mute && tr.bus !== 1) ace.src[tr.id] = 1; });
-      $("ace-cap").value = ""; ace.autoCap = "";
-      $("ace-said").textContent = "";
-      var ai = again && again.ai;
-      if (ai) {
-        ace.again = { tid: again.tid };
-        $("ace-task").value = ai.t;
-        if (ai.k) $("ace-track").value = ai.k;
-        $("ace-from").value = ai.fb; $("ace-to").value = ai.tb;
-        ace.src = {};
-        (ai.src || []).forEach(function (id) { if (C.find(data, "tracks", id)) ace.src[id] = 1; });
-        $("ace-lyr").value = ai.l || ""; $("ace-lang").value = ai.g || "unknown"; $("ace-lm").checked = ai.lm === 1;
-        $("ace-seed").value = again.seed;
-      }
-      aceRenderSrc(); aceTaskUi();
-      if (ai) { $("ace-cap").value = ai.c || ""; ace.autoCap = ""; aceEst(); }
-      $("ace-again").hidden = !ai;
-      if (ai) $("ace-again").textContent = t("ace.againHint", { name: trLabel(C.find(data, "tracks", again.tid) || {}) });
-      aceJobs();
-      var br = aceBridge();
-      showDlg("ace-dlg");
-      return br.then(function () { return true; });
-    }).catch(function () { showToast(t("ace.load")); return false; });
-  }
-  function aceRenderSrc() {
-    var box = $("ace-srcs");
-    box.innerHTML = "";
-    tracks().forEach(function (tr) {
-      if (tr.bus === 1) return;
-      var b = el("button", "chip small", trLabel(tr));
+  function thRun() {
+    var TH = window.StudioTheory, list = $("th-list"), tr = C.find(data, "tracks", th.tid);
+    list.textContent = ""; $("th-guess").textContent = "";
+    if (!TH || !tr || !proj) return;
+    var inp = TH.partsOf(C, data, proj.id);
+    if (!inp.parts.some(function (x) { return x.id === th.tid; })) { $("th-sum").textContent = t("th.noMidi"); return; }
+    var k = proj.key, res = TH.check({ parts: inp.parts, lyrics: inp.lyrics, bars: inp.bars, where: inp.where, isBar: inp.isBar, key: k, bpm: inp.bpm, sig: inp.sig,
+      focus: th.tid, dromos: k && k.d ? { k: k.k, d: k.d } : null }), lang = thLang();
+    var n = res.findings.length;
+    $("th-sum").textContent = !n ? t("th.none") : n === 1 ? t("th.count1") : t("th.count", { n: n });
+    var map = tmap();
+    res.findings.slice(0, 200).forEach(function (f) {
+      var li = el("li"), b = el("button", "th-item th-" + f.sev, TH.text(f, lang));
       b.type = "button";
-      b.setAttribute("aria-pressed", ace.src[tr.id] ? "true" : "false");
-      b.addEventListener("click", function () { if (ace.src[tr.id]) delete ace.src[tr.id]; else ace.src[tr.id] = 1; b.setAttribute("aria-pressed", ace.src[tr.id] ? "true" : "false"); aceEst(); });
-      box.appendChild(b);
+      b.addEventListener("click", function () { seek(C.secAtBeat(map, f.at)); });
+      li.appendChild(b);
+      list.appendChild(li);
     });
+    if (res.guess && res.guess.fit >= 0.85) $("th-guess").textContent = TH.guessLine(res.guess, lang);
   }
-  function aceTaskUi() {
-    var A = window.StudioAce, task = $("ace-task").value, stem = task === "lego" || task === "extract";
-    $("ace-track").hidden = $("ace-track-l").hidden = !stem;
-    $("ace-lyr-sec").hidden = task !== "text2music";
-    $("ace-src-sec").hidden = task === "text2music";
-    $("ace-lm-row").hidden = !(task === "text2music" || task === "lego");
-    var cap = A ? A.caption({ track: stem ? $("ace-track").value : "", bpm: proj && proj.bpm, key: proj && proj.key, task: task }) : "";
-    if (!$("ace-cap").value.trim() || $("ace-cap").value === ace.autoCap) { $("ace-cap").value = task === "extract" ? "" : cap; ace.autoCap = $("ace-cap").value; }
-    aceEst();
+  // TH-4: a MIDI clip's lyrics (a syllable per note onset)
+  var lyCid = "";
+  function lyNotes(c) { return c.n.filter(function (q) { return q[1] >= c.off - 1e-9 && q[1] < c.off + c.len - 1e-9; }); }
+  function openLyrics(cid) {
+    var c = C.find(data, "clips", cid);
+    if (!c || !C.isMidi(c)) return;
+    lyCid = cid;
+    $("ly-title").textContent = t("ly.title", { name: clipName(c) });
+    $("ly-text").value = c.ly || "";
+    $("ly-sum").textContent = "";
+    showDlg("ly-dlg");
+    cmdLoad().then(lySum, function () { /* the count waits for theory.js */ });
   }
-  // the dialog's job(s) → { list: [{ entry, ctx }], a, b, fb, tb } or { err }:
-  // a stem job longer than a minute goes in parts on bar lines (ACE-3)
-  function aceJob() {
-    var A = window.StudioAce;
-    var a = clamp(Math.round(+$("ace-from").value || 1), 1, 2000), b = clamp(Math.round(+$("ace-to").value || a), a, 2000);
-    $("ace-from").value = a; $("ace-to").value = b;
-    var bars = [];
-    for (var k = a; k <= b + 1 && bars.length < 2002; k++) bars.push(aceBarSec(k));
-    var p = A.plan({ task: $("ace-task").value, track: $("ace-track").value, a: aceBarSec(a), b: aceBarSec(b + 1), caption: $("ace-cap").value,
-      lyrics: $("ace-lyr").value, lang: $("ace-lang").value, lm: $("ace-lm").checked, seed: +$("ace-seed").value,
-      bpm: proj.bpm, key: proj.key, ts: proj.sig, after: selTrack || "" }, bars);
-    if (p.err) return p;
-    p.fb = a; p.tb = b;
-    return p;
+  function lySum() {
+    var TH = window.StudioTheory, c = C.find(data, "clips", lyCid);
+    if (!TH || !c) return;
+    var r = TH.lyricMap(lyNotes(c), $("ly-text").value, 0.03);
+    $("ly-sum").textContent = t("ly.sum", { s: r.toks.length, n: r.map.length });
   }
-  function aceMax(task) { var A = window.StudioAce; return task === "text2music" ? A.MAX_TEXT_SEC : task === "lego" || task === "extract" || task === "repaint" ? A.MAX_LONG : A.MAX_SEC; }
-  function aceEst() {
-    var A = window.StudioAce, j = A && proj ? aceJob() : null;
-    if (!j) return;
-    if (j.err) { $("ace-est").textContent = t("ace.err." + j.err, { min: A.MIN_SEC, max: aceMax($("ace-task").value) }); return; }
-    var sec = 0, s = 0;
-    j.list.forEach(function (x) { sec += x.entry.duration; s += A.estimate(x.entry); });
-    s -= (j.list.length - 1) * 20;      // the model loads once
-    $("ace-est").textContent = t("ace.est", { sec: Math.round(sec), min: Math.max(1, Math.round(s / 60)) }) + (j.list.length > 1 ? " " + t("ace.parts", { n: j.list.length }) : "");
-  }
-  // the tracks it listens to, still in the song
-  function aceSrcIds() { return Object.keys(ace.src).filter(function (id) { return C.find(data, "tracks", id); }); }
-  function aceOnly(ids) { var o = {}; ids.forEach(function (id) { o[id] = 1; }); return o; }
-  // what a placed sound remembers (source.ai): enough for «Another version»
-  function aceAi(j, x, ids) {
-    var e = x.entry;
-    return { t: e.task_type, k: x.ctx.track || "", c: e.caption, l: e.lyrics || "", g: e.vocal_language, lm: e.thinking ? 1 : 0,
-             s: e.seed, a: x.ctx.at, d: x.ctx.dur, fb: j.fb, tb: j.tb, src: ids.slice(0, 64) };
-  }
-  function aceSave() {
-    var A = window.StudioAce, fs = fsApi();
-    if (!A || !proj || !fs) return;
-    var j = aceJob();
-    if (j.err) { $("ace-said").textContent = t("ace.err." + j.err, { min: A.MIN_SEC, max: aceMax($("ace-task").value) }); return; }
-    var task = j.list[0].entry.task_type, ids = aceSrcIds(), only = aceOnly(ids);
-    if (task !== "text2music" && !ids.length) { $("ace-said").textContent = t("ace.noSrc"); return; }
-    var dir = ACE_DIR + "/" + A.folderName(proj.name), files = A.folderFiles(proj, j.list);
-    var write = function (name, blob) { return Promise.resolve(fs.writeBlob(dir + "/" + name, blob)); };
-    $("ace-save").disabled = true;
-    busy(t("ace.saving"));
-    var src = j.list.reduce(function (p, x) {
-      if (task === "text2music") return p;
-      return p.then(function () { return renderMix({ a: x.ctx.at, b: x.ctx.at + x.ctx.dur }, A.RATE, only, false); }).then(function (chans) {
-        return write(x.entry.src_audio, new Blob([C.wavBytes(chans, A.RATE, 24)], { type: "audio/wav" }));
-      });
-    }, Promise.resolve());
-    src.then(function () { return write("job.json", new Blob([files["job.json"]], { type: "application/json" })); })
-      .then(function () { return write("context.json", new Blob([files["context.json"]], { type: "application/json" })); })
-      .then(function () {
-        $("ace-said").textContent = t("ace.saved", { path: dir.replace(/^\/internal\//, "") });
-        $("ace-seed").value = j.list[0].entry.seed + 1;       // the next job is another version
-        aceJobs(dir.replace(/^.*\//, ""));
-      }, function () { $("ace-said").textContent = t("ace.saveFail"); })
-      .then(function () { busy(null); $("ace-save").disabled = false; });
-  }
-  // ACE-2: orOS Bridge 0.15.0+ with ACE-Step installed runs the job here and
-  // now, with progress and Stop; without it the job folder stays the way.
-  function aceBridge() {
-    var show = function (B, key) {
-      ace.br = B;
-      $("ace-run").hidden = !B;
-      $("ace-save").classList.toggle("primary", !B);
-      $("ace-br").textContent = t(key);
-      if (key === "ace.brOff") $("ace-inst").hidden = true;
-      if (!ace.job) { $("ace-run").disabled = false; $("ace-cancel").hidden = true; }
-    };
-    if (ace.job) return Promise.resolve();
-    show(null, "ace.brOff");
-    return brLib().then(function (B) {
-      return B.connect().then(function (st) {
-        if (st !== "ok" || typeof B.aceStatus !== "function") return show(null, "ace.brOff");
-        return B.aceStatus().then(function (s) {
-          show(s && s.installed ? B : null, s && s.installed ? "ace.brOn" : "ace.brNo");
-          return aceInstUi(B);
-        }, function () { show(null, "ace.brNo"); });
-      });
-    }).catch(function () { show(null, "ace.brOff"); });
-  }
-  // ACE-4, the installer (bridge 0.16.0): what this computer has, Install with
-  // progress and Cancel, Uninstall. Below the recommended hardware it warns
-  // and still allows (Chris 2026-12-07); an older bridge says to update it.
-  var ACE_IN_STEPS = ["uv", "python", "source", "packages", "models", "check"];
-  var ACE_IN_FAILS = ["download", "checksum", "space", "packages", "tools", "files", "cancelled", "busy", "unsupported"];
-  function aceInstFail(code, error) {
-    return ACE_IN_FAILS.indexOf(code) >= 0 ? t("ace.in.f." + code, { error: error || "" }) : t("ace.in.f.other", { error: error || code || "" });
-  }
-  function aceInstShow(go, stop, rm) {
-    $("ace-inst-go").hidden = !go; $("ace-inst-stop").hidden = !stop; $("ace-inst-rm").hidden = !rm;
-    $("ace-inst-rm").textContent = t("ace.in.rm"); ace.rmArm = 0;
-  }
-  function aceInstUi(B) {
-    var box = $("ace-inst");
-    ace.instB = B;
-    if (typeof B.aceCheck !== "function") { box.hidden = true; return Promise.resolve(); }
-    return B.aceCheck().then(function (c) {
-      box.hidden = false;
-      var run = !!(c.install && c.install.state === "running"), warn = $("ace-inst-warn"), n = c.needs || {};
-      warn.innerHTML = "";
-      if (c.installed) $("ace-inst-say").textContent = t("ace.in.have");
-      else if (!c.supported) $("ace-inst-say").textContent = t("ace.in.unsup");
-      else {
-        var gpu = c.gpu ? t("ace.in.gpu", { name: String(c.gpu.name).slice(0, 80), vram: c.gpu.vramGB }) : t("ace.in.nogpu");
-        var sp = ["gpu", "apple", "cpu"].indexOf(c.speed) >= 0 ? c.speed : "cpu";
-        $("ace-inst-say").textContent = t("ace.in.what", { gb: c.downloadGB, disk: n.diskGB }) + " " +
-          t("ace.in.pc", { ram: c.ramGB, gpu: gpu, speed: t("ace.in.sp." + sp) });
-        (c.warnings || []).forEach(function (w) {
-          if (w === "ram" || w === "disk") warn.appendChild(el("li", "", t("ace.in.w." + w, { ram: n.ramGB, vram: n.vramGB, free: c.diskFreeGB, need: n.diskGB })));
-        });
-      }
-      if (ace.inst) { /* its own progress */ }
-      else if (ace.instMsg) { $("ace-inst-prog").textContent = ace.instMsg; ace.instMsg = ""; }
-      else $("ace-inst-prog").textContent = c.install && c.install.state === "failed" ? aceInstFail(c.install.code, c.install.error) : "";
-      aceInstShow(!c.installed && c.supported && !run, run, c.installed && !run);
-      if (run) aceInstGo(B, true);
-    }, function () {
-      box.hidden = false;
-      $("ace-inst-say").textContent = t("ace.in.old");
-      $("ace-inst-warn").innerHTML = ""; $("ace-inst-prog").textContent = "";
-      aceInstShow(false, false, false);
+  function saveLyrics() {
+    var c = C.find(data, "clips", lyCid);
+    if (!c) { hideDlg("ly-dlg"); return null; }
+    var v = C.normLyrics($("ly-text").value);
+    hideDlg("ly-dlg");
+    if (v === (c.ly || "")) return c;
+    edit(function () {
+      var x = Object.assign({}, c);
+      if (v) x.ly = v; else delete x.ly;
+      put("clips", C.normClip(x) || c);
     });
+    showToast(t(v ? "ly.saved" : "ly.cleared"));
+    if (Roll) Roll.render();
+    return c;
   }
-  function aceInstGo(B, follow) {
-    B = B || ace.instB;
-    if (ace.inst || !B) return;
-    ace.inst = true; ace.instB = B;
-    aceInstShow(false, true, false);
-    $("ace-inst-stop").disabled = false;
-    $("ace-inst-prog").textContent = t("ace.in.starting");
-    B.aceInstall(function (ev) {
-      if (ACE_IN_STEPS.indexOf(ev.step) < 0) return;
-      var pct = typeof ev.pct === "number" ? " " + t("ace.in.pct", { pct: Math.floor(ev.pct) }) : "";
-      var gb = pct && ev.total > 1e8 ? " " + t("ace.in.gbOf", { done: (ev.done / 1e9).toFixed(1), total: (ev.total / 1e9).toFixed(1) }) : "";
-      $("ace-inst-prog").textContent = t("ace.in.st." + ev.step) + pct + gb;
-    }, follow).then(function () {
-      ace.inst = false;
-      ace.instMsg = t("ace.in.done");
-      return aceBridge();
-    }, function (e) {
-      ace.inst = false;
-      ace.instMsg = aceInstFail(e && e.code, e && e.message);
-      return aceBridge();
-    });
-  }
-  function aceInstStop() {
-    if (!ace.inst || !ace.instB) return;
-    $("ace-inst-stop").disabled = true;
-    ace.instB.aceInstallCancel();
-  }
-  function aceInstRemove() {
-    var B = ace.instB || ace.br, now = Date.now();
-    if (!B || ace.job || ace.inst) return;
-    if (!ace.rmArm || now - ace.rmArm > 6000) { ace.rmArm = now; $("ace-inst-rm").textContent = t("ace.in.rmSure"); return; }
-    ace.rmArm = 0;
-    $("ace-inst-rm").disabled = true;
-    B.aceUninstall().then(function () { ace.instMsg = t("ace.in.rmDone"); }, function () { ace.instMsg = t("ace.in.rmFail"); })
-      .then(function () { $("ace-inst-rm").disabled = false; return aceBridge(); });
-  }
-  // finished sounds → clips at their places, one step of Undo: a new track
-  // (parts of one long job on the same one, crossfaded over their shared
-  // bar), or with to = { tid } a new take lane of that track (ACE-3).
-  // items: [{ c (ctx), name, chans, seed, ai? }]
-  function acePlace(A, items, to) {
-    var a = audio();
-    if (!a || !items.length) return Promise.reject(new Error("noaudio"));
-    var before = snapshot(), tr = null, ln = 0;
-    if (to) {
-      tr = C.find(data, "tracks", to.tid);
-      if (!tr) return Promise.reject(new Error("gone"));
-      var nums = C.laneNums(C.takesOfTrack(data, tr.id));
-      ln = (nums.length ? nums[nums.length - 1] : 0) + 1;
-      if (ln > C.MAX_TAKES) return Promise.reject(new Error("full"));
-    } else if (tracks().length >= C.MAX_TRACKS) return Promise.reject(new Error("full"));
-    var c0 = items[0].c;
-    return items.reduce(function (p, it, i) {
-      return p.then(function () {
-        if (!it.chans.length || !it.chans[0].length) throw new Error("noaudio");
-        var rate = it.rate || A.RATE, buf = a.createBuffer(it.chans.length, it.chans[0].length, rate);
-        it.chans.forEach(function (x, k) { buf.copyToChannel(x, k); });
-        return takeBlob(it.chans, rate, "gen").then(function (tk) {
-          if (!tr) tr = addTrack(t("ace.trackName", { what: c0.track ? t("ace.tr." + c0.track) : t("ace.k." + c0.task) }));
-          if (!tr) throw new Error("full");
-          return addSource(it.name + "." + tk.ext, tk.ext, tk.blob, buf, A.lic(it.c.task, it.c.track, it.seed, "local")).then(function (src) {
-            var mark = { aig: 1 };                                   // AI-MARK-A: made by AI, also in exports
-            if (it.ai) mark.ai = Object.assign({}, it.ai, { s: it.seed });
-            put("sources", C.normSource(Object.assign({}, src, mark)));
-            var prev = items[i - 1], len = Math.min(buf.duration, it.c.dur + (it.c.xf ? 0 : 2));
-            var clip = { id: C.newId("c", Math.random), m: 0, p: proj.id, t: tr.id, s: src.id, at: it.c.at, off: 0, len: len };
-            if (it.c.xf) clip.fo = it.c.xf;                          // the overlap with the next part
-            if (prev && prev.c.xf) clip.fi = prev.c.xf;
-            if (ln) clip.ln = ln;
-            put("clips", C.normClip(clip));
-          });
-        });
-      });
-    }, Promise.resolve()).then(function () {
-      undoStack.push(before); redoStack = [];
-      changed();
-      return { tr: tr, ln: ln };
-    });
-  }
-  // → { ok, tid, ln, seed, parts } | { why } (Gate's ace step reads it)
-  function aceRunNow() {
-    var A = window.StudioAce, B = ace.br;
-    if (!A || !proj) return Promise.resolve({ why: "error" });
-    if (!B) return Promise.resolve({ why: "nobridge" });
-    if (ace.job) return Promise.resolve({ why: "busy" });
-    var j = aceJob();
-    if (j.err) { $("ace-said").textContent = t("ace.err." + j.err, { min: A.MIN_SEC, max: aceMax($("ace-task").value) }); return Promise.resolve({ why: "len_" + j.err }); }
-    var task = j.list[0].entry.task_type, ids = aceSrcIds(), only = aceOnly(ids);
-    if (task !== "text2music" && !ids.length) { $("ace-said").textContent = t("ace.noSrc"); return Promise.resolve({ why: "nosrc" }); }
-    var pid = proj.id, to = ace.again, done = [], n = j.list.length;
-    ace.job = -1;
-    $("ace-run").disabled = true; $("ace-save").disabled = true; $("ace-cancel").hidden = false;
-    var say = function (i, stage, pct, eta) {
-      $("ace-said").textContent = (n > 1 ? t("ace.part", { i: i + 1, n: n }) + " · " : "") + t("ace.prog", { stage: t("ace.st." + stage), pct: pct }) + eta;
-    };
-    var one = function (x, i) {
-      if (ace.job === -2) { var e = new Error("cancelled"); e.code = "cancelled"; throw e; }
-      ace.job = -1;
-      say(i, "render", 0, "");
-      var src = task === "text2music" ? Promise.resolve([]) : renderMix({ a: x.ctx.at, b: x.ctx.at + x.ctx.dur }, A.RATE, only, false);
-      return src.then(function (chans) {
-        if (ace.job === -2) { var e2 = new Error("cancelled"); e2.code = "cancelled"; throw e2; }
-        return B.aceRun(x.entry, chans, function (ev) {
-          if (ev.event === "aceStart") { ace.job = ev.job; return; }
-          var eta = ev.eta_s > 0 ? " " + t("ace.eta", { min: Math.max(1, Math.round(ev.eta_s / 60)) }) : "";
-          say(i, ["start", "load", "lm", "dit", "decode"].indexOf(ev.stage) >= 0 ? ev.stage : "dit", Math.round(ev.pct) || 0, eta);
-        });
-      }).then(function (r) {
-        var seed = r.meta && r.meta.seed >= 0 ? r.meta.seed : x.entry.seed;
-        done.push({ c: x.ctx, name: x.entry.name, chans: r.chans, seed: seed, ai: aceAi(j, x, ids) });
-      });
-    };
-    return j.list.reduce(function (p, x, i) { return p.then(function () { return one(x, i); }); }, Promise.resolve()).then(function () {
-      if (!proj || proj.id !== pid) { var e = new Error("moved"); e.code = "moved"; throw e; }
-      return acePlace(A, done, to).then(function (r) {
-        $("ace-said").textContent = r.ln ? t("ace.doneTake", { n: r.ln, seed: done[0].seed }) : t("ace.done", { seed: done[0].seed });
-        $("ace-seed").value = j.list[0].entry.seed + 1;       // the next run is another version
-        return { ok: true, tid: r.tr.id, ln: r.ln, seed: done[0].seed, parts: n, at: done[0].c.at, task: task };
-      });
-    }).catch(function (e) {
-      var code = e && e.code, known = ["cancelled", "unapproved", "noace", "nomodel", "stopped", "nostart", "full", "notinstalled", "moved"];
-      if (!code && e && (e.message === "full" || e.message === "gone")) code = e.message === "full" ? "takes" : "moved";
-      $("ace-said").textContent = known.concat(["takes"]).indexOf(code) >= 0 ? t("ace.f." + code) : t("ace.f.other", { error: String(e && e.message || "?").slice(0, 160) });
-      return { why: known.concat(["takes"]).indexOf(code) >= 0 ? code : "other", error: String(e && e.message || "").slice(0, 160) };
-    }).then(function (res) {
-      ace.job = 0;
-      $("ace-run").disabled = false; $("ace-save").disabled = false; $("ace-cancel").hidden = true;
-      return res;
-    });
-  }
-  // ACE-3: «Another version» of a clip made with ACE here (its source keeps
-  // the job): the dialog opens with that job and the next seed; Make it now
-  // puts the result in a new take lane of the clip's track (comp them there).
-  function aceAiOf(c) {
-    var src = c && !C.isMidi(c) && C.find(data, "sources", c.s);
-    return src && src.ai ? src.ai : null;
-  }
-  // { tid, ai, seed } for «Another version» of clip c (the next seed: the
-  // highest of that track's clips made with the same job, + 1), or null
-  function aceAgainOf(c) {
-    var ai = aceAiOf(c);
-    if (!ai) return null;
-    var seed = ai.s;
-    C.takesOfTrack(data, c.t).concat(projClips().filter(function (x) { return x.t === c.t; })).forEach(function (x) {
-      var o = aceAiOf(x);
-      if (o && o.t === ai.t && o.k === ai.k && o.s > seed) seed = o.s;
-    });
-    return { tid: c.t, ai: ai, seed: seed + 1 };
-  }
-  function aceAgain() {
-    var g = aceAgainOf(selClip && C.find(data, "clips", selClip));
-    if (!g) { showToast(t("ace.againNone")); return false; }
-    openAce(g);
-  }
-  // ACE-3 Gate (edit_in_app studio step ace, assist.js): the dialog opens on
-  // the screen with the step's job, runs it through Bridge with its progress
-  // and Stop, and places the sound as Make it now does → aceRunNow's answer
-  function aceGate(st) {
-    if (!proj) return Promise.resolve({ why: "empty" });
-    if (ace.job) return Promise.resolve({ why: "busy" });
-    var again = null;
-    if (st.again) {
-      var c = C.find(data, "clips", st.again);
-      again = c && c.p === proj.id ? aceAgainOf(c) : null;
-      if (!again) return Promise.resolve({ why: "again" });
-    }
-    return openAce(again).then(function (open) {
-      if (!open || !proj) return { why: "error" };
-      var A = window.StudioAce;
-      if (!again) {
-        $("ace-task").value = st.task;
-        if (st.stem) $("ace-track").value = st.stem;
-      }
-      var m = /^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/.exec(st.bars || "");
-      if (m) { $("ace-from").value = +m[1]; $("ace-to").value = +(m[2] || m[1]); }
-      if (st.listen) {
-        ace.src = {};
-        var trs = tracks().filter(function (tr) { return tr.bus !== 1; }), all = tracks();
-        String(st.listen).split(",").forEach(function (q) {
-          q = q.trim().toLowerCase();
-          if (!q) return;
-          var hit = /^\d+$/.test(q) ? all[+q - 1] : all.filter(function (tr) { return tr.id === q || String(tr.name || "").toLowerCase() === q || trLabel(tr).toLowerCase() === q; })[0];
-          if (hit && trs.indexOf(hit) >= 0) ace.src[hit.id] = 1;
-        });
-        aceRenderSrc();
-      }
-      if (!again) aceTaskUi();
-      if (st.caption) { $("ace-cap").value = st.caption; ace.autoCap = ""; }
-      if (st.lyrics != null && st.lyrics !== "") $("ace-lyr").value = st.lyrics;
-      if (st.language && A.LANGS.indexOf(st.language) >= 0) $("ace-lang").value = st.language;
-      if (st.planner) $("ace-lm").checked = st.planner === "on";
-      if (st.seed) $("ace-seed").value = st.seed;
-      aceEst();
-      return aceRunNow();
-    });
-  }
-  function aceStop() {
-    if (ace.job > 0 && ace.br) ace.br.aceCancel(ace.job);
-    else if (ace.job === -1) ace.job = -2;   // still rendering the source: it stops before it is sent
-    $("ace-said").textContent = t("ace.stopping");
-  }
-  // the job folders, newest first (their names end in the time they were made)
-  function aceJobs(pick) {
-    var fs = fsApi(), sel = $("ace-jobs");
-    if (!fs || typeof fs.ls !== "function") return;
-    Promise.resolve().then(function () { return fs.ls(ACE_DIR); }).catch(function () { return []; }).then(function (list) {
-      var dirs = (list || []).filter(function (x) { return x.dir; }).map(function (x) { return x.name; })
-        .sort(function (x, y) { var a = x.slice(-15), b = y.slice(-15); return a < b ? 1 : a > b ? -1 : 0; }).slice(0, 50);
-      sel.innerHTML = "";
-      dirs.forEach(function (n) { var o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o); });
-      if (pick && dirs.indexOf(pick) >= 0) sel.value = pick;
-      $("ace-import").disabled = !dirs.length;
-    });
-  }
-  function aceImport() {
-    var A = window.StudioAce, fs = fsApi(), name = $("ace-jobs").value;
-    if (!A || !fs || !proj || !name) return;
-    var dir = ACE_DIR + "/" + name, readText = function (p) {
-      return Promise.resolve().then(function () { return fs.readBlob(p); }).then(function (b) { return b ? b.text() : null; }, function () { return null; });
-    };
-    var ctx, placed = 0, failed = [];
-    busy(t("ace.placing"));
-    readText(dir + "/context.json").then(function (txt) {
-      ctx = txt ? A.readContext(txt) : null;
-      if (!ctx) throw new Error("ctx");
-      return Promise.all([readText(dir + "/results/report.json"),
-        Promise.resolve().then(function () { return fs.ls(dir + "/results"); }).catch(function () { return []; })]);
-    }).then(function (two) {
-      var list = A.results(ctx, two[0], (two[1] || []).filter(function (x) { return !x.dir; }).map(function (x) { return x.name; }));
-      var groups = [], byGrp = {};
-      list.forEach(function (r) {
-        if (!r.ok) { failed.push(r.name + (r.error && r.error !== "missing" ? " (" + r.error + ")" : "")); return; }
-        var g = ctx.jobs[r.name].grp;
-        if (g && byGrp[g]) { byGrp[g].push(r); return; }
-        var arr = [r];
-        if (g) byGrp[g] = arr;
-        groups.push(arr);
-      });
-      // a long job's parts go on one track only when every part came back
-      groups = groups.filter(function (arr) {
-        var g = ctx.jobs[arr[0].name].grp;
-        if (!g) return true;
-        var all = Object.keys(ctx.jobs).filter(function (k) { return ctx.jobs[k].grp === g; });
-        if (all.length === arr.length) return true;
-        all.forEach(function (k) { if (!arr.some(function (r) { return r.name === k; })) return; failed.push(k); });
-        return false;
-      });
-      return groups.reduce(function (p, arr) {
-        return p.then(function () {
-          var items = [];
-          return arr.reduce(function (q, r) {
-            return q.then(function () {
-              return Promise.resolve(fs.readBlob(dir + "/results/" + r.file)).then(function (b) { return b.arrayBuffer(); }).then(decode).then(function (buf) {
-                var chans = [];
-                for (var k = 0; k < buf.numberOfChannels; k++) chans.push(buf.getChannelData(k));
-                items.push({ c: ctx.jobs[r.name], name: r.name, chans: chans, seed: r.seed, rate: buf.sampleRate });
-              });
-            });
-          }, Promise.resolve()).then(function () { return acePlace(A, items, null); }).then(function () { placed += items.length; },
-            function () { arr.forEach(function (r) { failed.push(r.name); }); });
-        });
-      }, Promise.resolve());
-    }).then(function () {
-      $("ace-said").textContent = (placed ? t("ace.placed", { n: placed }) : t("ace.none")) + (failed.length ? " " + t("ace.left", { list: failed.slice(0, 4).join(", ") }) : "");
-    }, function () { $("ace-said").textContent = t("ace.badJob"); }).then(function () { busy(null); });
+  // the dromos of the key (key.d) from the instrument notes
+  function findDromos() {
+    cmdLoad().then(function () {
+      var TH = window.StudioTheory;
+      if (!TH || !proj) throw new Error("theory");
+      var inp = TH.partsOf(C, data, proj.id), g = TH.guess(inp.parts, proj.key);
+      if (!g) { $("key-status").textContent = t("tu.noDromosFound"); return; }
+      var k = proj.key || { k: g.k, s: /minor|niaventi|usak|sabah|nikriz/.test(g.d) ? "minor" : "major" };
+      setProject({ key: { k: k.k, s: k.s, d: g.d } });
+      renderKey(); renderTransport();
+      $("key-status").textContent = t("tu.dromosFound", { d: t("dr." + g.d), k: KEY_NOTES[g.k], pct: Math.round(g.fit * 100) }) + (g.deg ? " " + TH.degLine(g, thLang()) : "");
+    }).catch(function () { $("key-status").textContent = t("th.load"); });
   }
   function tplItem(row, desc, acts) {
     var li = el("li", "row-item tpl-item");
@@ -7184,7 +6820,7 @@
   // the export: every live slot rendered over r (null when there are none)
   function blRender(r, rate, only) {
     var trs = tracks(), rt = C.routing(trs);       // only the slots this render hears (as buildTracks)
-    var aud = C.audibleIn(only ? trs.map(function (x) { return Object.assign({}, x, { solo: isOnly(x.id, only), mute: isOnly(x.id, only) ? false : x.mute }); }) : trs, rt);
+    var aud = C.audibleIn(only ? trs.map(function (x) { return Object.assign({}, x, { solo: x.id === only, mute: x.id === only ? false : x.mute }); }) : trs, rt);
     var want = function (tr) { return !!aud[tr.id]; };
     if (!trs.some(function (tr) { return !!C.bridgeSlot(tr.fx) && want(tr); })) return Promise.resolve(null);
     var failed = [], bridged = false;
@@ -7521,9 +7157,19 @@
   // falls back to the built-in sound.
   // D10: dry (stems without effects) plays every chain as dryFx and no
   // take or master effects.
+  // P5: a render keeps the computer awake (Quick settings › Keep awake ›
+  // While a long job runs); the shell lets go a little after the last part.
+  function awakeJob() {
+    try { var Q = window.parent !== window && window.parent.orosQS; if (Q && typeof Q.job === "function") return Q.job("studio", window); } catch (e) {}
+    return function () {};
+  }
   function renderMix(r, rate, only, dry) {
     var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OAC) return Promise.reject(new Error("noaudio"));
+    var done = awakeJob();
+    return renderMixRun(r, rate, only, dry).then(function (x) { done(); return x; }, function (e) { done(); throw e; });
+  }
+  function renderMixRun(r, rate, only, dry) {
     var clips = projClips(), oc, chains = dry ? dryTracks().map(function (tr) { return tr.fx; }) : fxChains(), skip = 0, len = Math.ceil((r.b - r.a) * rate), brOut = null;
     return FX.preparePage(chains).then(function () { return ensureStretch(true); }).then(function () {
       return dry ? null : blRender(r, rate, only).then(function (x) { brOut = x; });    // D8: your plugins, through orOS Bridge
@@ -7623,8 +7269,7 @@
     var rate = fmt === "opus" ? 48000 : prefs.rate;
     var fail = function (e) { exportWhy = whyOf(e); exportBusy(false); $("export-status").textContent = ""; showToast(t(e && e.message === "noaudio" ? "toast.noAudio" : "toast.exportFail")); give(null); };
     var title = (proj.name || t("proj.untitled")) + (reg && reg.n ? " " + reg.n : "");
-    var ai = C.aiInMix(data, proj.id, r.a, r.b), aiT = C.aiTags(ai);   // AI-MARK-A
-    if (mixLong(r, rate)) { exportLong(dest, r, fmt, rate, title, give, bits, ai); return; }
+    if (mixLong(r, rate)) { exportLong(dest, r, fmt, rate, title, give, bits); return; }
     $("export-status").textContent = t("export.busy");
     exportBusy(true);
     renderMix(r, rate).then(function (chans) { done(chans); }, fail);
@@ -7642,7 +7287,7 @@
       var pct = function (x) { $("export-status").textContent = t("export.encoding", { n: Math.floor(x * 100) }); };
       if (fmt === "mp3") {
         var enc;
-        try { enc = new E.Mp3Encoder(chans, rate, prefs.kbps, aiT ? { title: title, tags: aiId3({ title: title }, ai) } : { title: title }); } catch (e) { broke(); return; }
+        try { enc = new E.Mp3Encoder(chans, rate, prefs.kbps, { title: title }); } catch (e) { broke(); return; }
         var step = function () {                   // a slice at a time, so the page stays responsive
           try {
             if (enc.step(60)) { finish(enc.bytes(), "audio/mpeg", "mp3", "MP3"); return; }
@@ -7654,14 +7299,14 @@
         setTimeout(step, 0);
       } else if (fmt === "opus") {
         pct(0);
-        E.encodeOpus([new Float32Array(chans[0]), new Float32Array(chans[1])], prefs.okbps, { title: title, onProgress: pct, comments: aiT ? aiT.comments : undefined })
+        E.encodeOpus([new Float32Array(chans[0]), new Float32Array(chans[1])], prefs.okbps, { title: title, onProgress: pct })
           .then(function (bytes) { finish(bytes, "audio/ogg", "opus", "Opus"); }, broke);
       } else if (fmt === "flac") {
         // thelakia-3 (Chris 2026-12-07): lossless at about half a WAV's size
         pct(0);
         flacLoad().then(function (FL) {
           var enc;
-          try { enc = new FL.Encoder(chans, rate, bits, { title: title, comments: aiT ? aiT.comments : undefined }); } catch (e) { broke(); return; }
+          try { enc = new FL.Encoder(chans, rate, bits, { title: title }); } catch (e) { broke(); return; }
           var step = function () {
             try { if (enc.step(24)) { finish(enc.bytes(), "audio/flac", "flac", "FLAC"); return; } } catch (e) { broke(); return; }
             pct(enc.progress());
@@ -7669,14 +7314,14 @@
           };
           setTimeout(step, 0);
         }, broke);
-      } else finish(C.wavBytes(chans, rate, bits, ai), "audio/wav", "wav", "WAV");
+      } else finish(C.wavBytes(chans, rate, bits), "audio/wav", "wav", "WAV");
     };
   }
   // Export of a mix over an hour: rendered in parts, each part encoded as it
   // comes (MP3 through the streaming encoder, WAV as its samples after one
   // header), so the whole mix is never in memory at once. Opus stays for
   // mixes up to an hour (the browser's encoder wants the whole buffer).
-  function exportLong(dest, r, fmt, rate, title, give, bits, ai) {
+  function exportLong(dest, r, fmt, rate, title, give, bits) {
     give = give || function () {};
     bits = bits === 16 || bits === 24 ? bits : prefs.bits;
     if (fmt === "opus") { showToast(t("export.opusLong")); give(null); return; }
@@ -7685,9 +7330,8 @@
     var status = function (s) { $("export-status").textContent = s; };
     exportBusy(true);
     status(t("export.busy"));
-    var mark = ai && fmt !== "mp3" ? C.wavAiChunk(ai) : null;           // AI-MARK-A: in the header
-    if (fmt === "mp3") enc = new E.Mp3Encoder(null, rate, prefs.kbps, ai ? { title: title, tags: aiId3({ title: title }, ai), channels: 2, samples: total } : { title: title, channels: 2, samples: total });
-    else wav.push(C.wavHeader(total, 2, rate, bits, mark));
+    if (fmt === "mp3") enc = new E.Mp3Encoder(null, rate, prefs.kbps, { title: title, channels: 2, samples: total });
+    else wav.push(C.wavHeader(total, 2, rate, bits));
     mixParts(r, rate, function (chans, off, i, n) {
       parts = n;
       if (enc) { enc.push(chans); return drainMp3(enc, function (x) { status(t("export.encoding", { n: Math.floor(x * 100) })); }); }
@@ -8078,8 +7722,25 @@
     return Promise.resolve(FX.loadCatalog()).catch(function () { return null; }).then(function () {
       return Promise.all(Object.keys(ids).filter(rppKnown).map(function (id) {
         return Promise.resolve(FX.meta(id)).catch(function () { return null; });
-      }).concat([rppParamsLoad()]));
+      }).concat([rppParamsLoad(), rppStateLoad()]));
     });
+  }
+  // P2 part 2 (orOS-20261208-parity-1, null-jsfx 4.4): NULL JSFX's state
+  // conversion (nullfx/runtime/null-state.js, NULLState) carries what an
+  // effect learnt between Studio and a CLAP in REAPER; without it (offline,
+  // an older bundle) Save to REAPER reports rt.learnt as before
+  var rppStateP = null;
+  function rppStateLoad() {
+    if (window.NULLState) return Promise.resolve(window.NULLState);
+    if (rppStateP) return rppStateP;
+    rppStateP = new Promise(function (res) {
+      var sc = document.createElement("script");
+      sc.src = "nullfx/runtime/null-state.js?v=" + VER;
+      sc.onload = function () { res(window.NULLState || null); };
+      sc.onerror = function () { rppStateP = null; res(null); };
+      document.head.appendChild(sc);
+    });
+    return rppStateP;
   }
   // FX-MAP (inbox nulljsfx-20261206-1): NULL JSFX's parameter map
   // (nullfx/fx/params.json, null-jsfx web/STATE_FORMATS.md): a CLAP or
@@ -8116,15 +7777,16 @@
       var out;
       try {
         out = R.toPackage(text, { base: base, name: title || name.replace(/\.rpp$/i, ""),
-                                  fxMeta: rppMeta });
+                                  fxMeta: rppMeta, nullState: window.NULLState || null });
       } catch (e) { busy(null); showToast(t("rpp.bad", { name: name })); return { err: "notrpp" }; }
       return addOros({ content: out.content, media: {}, meta: {} }, name, title).then(function (r) {
         if (r.err) return r;
         r.report = out.report.map(function (x) { return { k: x.k, n: x.n, x: x.x, what: R.REPORT_EN[x.k] || x.k }; });
         r.counts = out.counts;
         rppShowLanes(r.pid, out.shown);
-        var linked = path ? rppLinkNew(r, text, path, R, { base: base, name: title || name.replace(/\.rpp$/i, ""), fxMeta: rppMeta }) : false;
+        var linked = path ? rppLinkNew(r, text, path, R, { base: base, name: title || name.replace(/\.rpp$/i, ""), fxMeta: rppMeta, nullState: window.NULLState || null }) : false;
         r.linked = linked;
+        if (base) rppTuningsIn(base, r.pid).catch(function () {});     // TUN-SONG
         showToast((linked ? t("rt.linked") + " " : "") + t("rpp.opened", { name: r.name, t: out.counts.tracks, c: out.counts.clips }) + (out.report.length ? " " + t("rpp.diff", { list: out.report.slice(0, 4).map(function (x) { return t("rpp.r." + x.k) + (x.n > 1 ? " (" + x.n + ")" : ""); }).join("; ") + (out.report.length > 4 ? "; …" : "") }) : ""));
         if (out.report.length) try { console.info("[orOS] studio: REAPER import\n" + rppReportText(out.report)); } catch (e) {}
         return r;
@@ -8211,6 +7873,12 @@
     b.title = ro ? t("rt.ro", { who: rtLock.who }) : "";
   }
   var rtBusy = false;
+  // TH-4: a MIDI clip's lyrics as [[seconds from the clip's source start, syllable]] (null: cannot place them)
+  function rppLyrics(c) {
+    var TH = window.StudioTheory;
+    if (!TH || !c.ly || !Array.isArray(c.n)) return c.ly ? null : [];
+    return TH.smfLyrics(c.n.map(function (q) { return [q[0], q[1], q[2], q[3]]; }), c.ly, 0.03);
+  }
   function rppSave() {
     var link = rppLink(), fs = fsApi();
     if (!link || rtBusy) return false;
@@ -8232,7 +7900,8 @@
       var p = C.find(data, "projects", pid);
       var cur = { project: p, tracks: C.ofProject(data, "tracks", pid), clips: C.ofProject(data, "clips", pid), sources: C.ofProject(data, "sources", pid) };
       return R.patch(text, cur, link, { base: link.path.replace(/\/[^\/]*$/, ""), name: p.name, SP: window.StudioPackage,
-                                        fxMeta: rppMeta,
+                                        fxMeta: rppMeta, nullState: window.NULLState || null,
+                                        lyrics: rppLyrics,
                                         guid: function () { return rppGuid(); } });
     };
     // RT2 (D4): REAPER changed the file since Studio read it: Studio's
@@ -8247,7 +7916,12 @@
         });
       }, function () { done(t("rt.fail", { name: name })); });
     };
-    rppApi().then(function (api) { R = api; return rppReadText(link.path); }).then(function (text) {
+    rppApi().then(function (api) {
+      R = api;
+      // TH-4: lyrics go into the .rpp as lyric events, placed on the notes by StudioTheory
+      var sung = C.ofProject(data, "clips", pid).some(function (c) { return !!c.ly; });
+      return sung && !window.StudioTheory ? cmdLoad().then(null, function () {}) : null;
+    }).then(function () { return rppReadText(link.path); }).then(function (text) {
       if (text === null) { done(t("rt.missing", { name: name })); return; }
       return rppEffects(text).then(function () {
         if (R.hash(text) !== link.h) return conflict(text);
@@ -8255,7 +7929,7 @@
         try { out = patchOf(text); } catch (e) { done(t("rt.fail", { name: name })); return; }
         var kept = out.report.length ? " " + t("rt.kept", { list: out.report.slice(0, 4).map(function (x) { return t("rt.r." + x.k.slice(3)) + (x.n > 1 ? " (" + x.n + ")" : ""); }).join("; ") + (out.report.length > 4 ? "; …" : "") }) : "";
         if (out.report.length) try { console.info("[orOS] studio: kept only in Studio\n" + out.report.map(function (x) { return x.k + " " + x.n + (x.x ? " " + x.x : ""); }).join("\n")); } catch (e) {}
-        if (!out.changed) { done(t("rt.nothing") + kept); return; }
+        if (!out.changed) { return rppTunings(link.path, pid).then(function (n) { done((n ? t("rt.tunings", { n: n }) : t("rt.nothing")) + kept); }); }
         // right before writing: nobody took it over, and the file is still the one read
         return rppOpenElsewhere(R, link.path, true).then(function (o) {
           if (o) {
@@ -8269,13 +7943,52 @@
               var q = C.find(data, "projects", pid);
               var nl = C.normRppLink(Object.assign({ path: link.path, h: R.hash(out.text) }, out.link));
               if (q && nl) { put("projects", Object.assign({}, q, { rpp: nl })); save(); if (proj && proj.id === pid) proj = C.find(data, "projects", pid); }
-              done(t(out.changed === 1 ? "rt.saved1" : "rt.saved", { name: name, n: out.changed }) + kept);
+              return rppTunings(link.path, pid).then(function (n) {
+                done(t(out.changed === 1 ? "rt.saved1" : "rt.saved", { name: name, n: out.changed }) + (n ? " " + t("rt.tunings", { n: n }) : "") + kept);
+              });
             }, function () { done(t("rt.fail", { name: name })); });
           });
         });
       });
     }).catch(function () { done(t("rt.fail", { name: name })); });
     return true;
+  }
+  // TUN-SONG: the song's Scala tunings (project.tu) beside its .rpp, in
+  // "null_jsfx_tuning/user-0N.txt", the names REAPER's NULL instruments
+  // read from Data/null_jsfx_tuning (orOS-Studio.lua › «Use this song's
+  // tunings» copies them there). A slot the song no longer has is removed
+  // from that folder; a file already the same is not written.
+  // → the number of files written or removed
+  function rppTunings(rppPath, pid) {
+    var fs = fsApi(), p = C.find(data, "projects", pid), dir = String(rppPath).replace(/\/[^\/]*$/, "") + "/null_jsfx_tuning";
+    if (!fs || !p) return Promise.resolve(0);
+    var tu = p.tu || {}, n = 0, jobs = [];
+    for (var k = 1; k <= C.TUN_SLOTS; k++) (function (k) {
+      var path = dir + "/" + C.tuningPath(k).replace(/^.*\//, ""), want = typeof tu[String(k)] === "string" ? tu[String(k)] : null;
+      jobs.push(rppReadText(path).then(function (have) {
+        if (want !== null && have !== want) return Promise.resolve(fs.writeBlob(path, new Blob([want], { type: "text/plain" }))).then(function () { n++; });
+        if (want === null && have !== null && typeof fs.rm === "function") return Promise.resolve(fs.rm(path)).then(function () { n++; });
+      }).catch(function () {}));
+    })(k);
+    return Promise.all(jobs).then(function () { return n; });
+  }
+  // and back: a .rpp opened with such a folder beside it gives the song its tunings
+  function rppTuningsIn(base, pid) {
+    if (!base || !pid) return Promise.resolve(0);
+    var tu = {}, n = 0, jobs = [];
+    for (var k = 1; k <= C.TUN_SLOTS; k++) (function (k) {
+      jobs.push(rppReadText(base + "/null_jsfx_tuning/" + C.tuningPath(k).replace(/^.*\//, "")).then(function (txt) {
+        var r = txt ? C.scalaParse(txt) : null;
+        if (r && r.ok) { tu[String(k)] = r.text; n++; }
+      }));
+    })(k);
+    return Promise.all(jobs).then(function () {
+      var p = C.find(data, "projects", pid);
+      if (!n || !p || JSON.stringify(p.tu || null) === JSON.stringify(tu)) return 0;
+      put("projects", Object.assign({}, p, { tu: tu })); save();
+      if (proj && proj.id === pid) proj = C.find(data, "projects", pid);
+      return n;
+    });
   }
   function rppGuid() {
     var b = new Uint8Array(16);
@@ -8547,7 +8260,6 @@
     // create: a file as a new project; rm: files an undone create wrote
     importFile: importPath,
     aiFile: aiFile,          // G-S4: stems / tomidi of an audio file → [{ name, blob }]
-    ace: aceGate,            // ACE-3: Sound with AI through Bridge → { ok, tid, ln, seed, parts } | { why }
     rm: function (paths) {
       var fs = fsApi();
       if (fs && typeof fs.rm === "function") (paths || []).forEach(function (p) { try { Promise.resolve(fs.rm(p)).catch(function () {}); } catch (e) {} });
@@ -8649,6 +8361,7 @@
       };
       assistP = (window.orosRecipes ? Promise.resolve() : load("../recipes/core.js"))
         .then(function () { return window.StudioCompose ? null : load("compose.js"); })     // D12: the commands' composer
+        .then(function () { return window.StudioTheory ? null : load("theory.js"); })       // TH-1: the commands' score check
         .then(function () { return load("commands.js"); }).then(function () { return load("assist.js"); }).then(function () {
           if (!window.StudioAssist) throw new Error("assist");
           return window.StudioAssist;
@@ -10209,28 +9922,18 @@
   function findBook(id) { return C.books(data).filter(function (b) { return b.id === id; })[0] || null; }
   function putBook(b) { var x = C.normBook(Object.assign({}, b)); if (x) { put("books", x); save(); } }
   // a take as FLAC for a book, else WAV as always
-  // AI-MARK-A: ID3 tags with the AI mark added (core.js aiTags), or tg as it was
-  function aiId3(tg, ai) {
-    var m = C.aiTags(ai);
-    if (!m) return tg;
-    var o = Object.assign({}, tg || {});
-    o.txxx = (Array.isArray(o.txxx) ? o.txxx : []).concat(m.id3.txxx);
-    if (!o.comment) o.comment = m.id3.comment;
-    return o;
-  }
-  // ai ("gen"): a sound an AI made, kept marked (AI-MARK-A)
-  function takeBlob(chans, rate, ai) {
-    var wav = function () { return { blob: new Blob([C.wavBytes(chans, rate, 24, ai)], { type: "audio/wav" }), ext: "wav" }; };
+  function takeBlob(chans, rate) {
+    var wav = function () { return { blob: new Blob([C.wavBytes(chans, rate, 24)], { type: "audio/wav" }), ext: "wav" }; };
     if (!proj || !proj.bk) return Promise.resolve(wav());
     // a take is never lost: if flac.js cannot load (offline before it was cached), it is kept as WAV
     return flacLoad().then(function (FL) {
-      return flacBlob(FL, chans, rate, function (x) { busy(t("bk.flac", { n: Math.floor(x * 100) })); }, ai).then(function (blob) { return { blob: blob, ext: "flac" }; });
+      return flacBlob(FL, chans, rate, function (x) { busy(t("bk.flac", { n: Math.floor(x * 100) })); }).then(function (blob) { return { blob: blob, ext: "flac" }; });
     }, wav);
   }
-  function flacBlob(FL, chans, rate, pct, ai) {
+  function flacBlob(FL, chans, rate, pct) {
     return new Promise(function (res, rej) {
-      var enc, m = C.aiTags(ai);
-      try { enc = new FL.Encoder(chans, rate, 24, m ? { comments: m.comments } : undefined); } catch (e) { rej(e); return; }
+      var enc;
+      try { enc = new FL.Encoder(chans, rate, 24); } catch (e) { rej(e); return; }
       var step = function () {
         try { if (enc.step(24)) { res(new Blob([enc.bytes()], { type: "audio/flac" })); return; } } catch (e) { rej(e); return; }
         if (pct) pct(enc.progress());
@@ -10758,7 +10461,7 @@
         var name = C.fileName(pad(i + 1) + " " + (x.p.name || t("proj.untitled")), "mp3");
         return mixPart(BOOK_RATE).then(function (chans) {
           if (!chans) { lines.push(t("bk.emptyPart", { name: x.p.name })); return null; }
-          return encodeMp3(monoOf(chans), kbps, aiId3(tagsFor(x.p.name || name, (i + 1) + "/" + n), proj ? C.aiInMix(data, proj.id, 0, Infinity) : null)).then(function (bytes) {
+          return encodeMp3(monoOf(chans), kbps, tagsFor(x.p.name || name, (i + 1) + "/" + n)).then(function (bytes) {
             return put2(name, bytes, "audio/mpeg").then(function () { return decode(bytes.slice().buffer); });
           }).then(function (buf) {
             total += buf.duration;
@@ -10774,7 +10477,7 @@
         var clips = projClips();
         if (clips.some(function (c) { return !C.isMidi(c) && C.clipEnd(c) > s.a && c.at < s.b && !buffers[c.s]; })) return null;
         return renderMix({ a: s.a, b: s.b }, BOOK_RATE).then(function (chans) {
-          return encodeMp3(monoOf(chans), kbps, aiId3(tagsFor(meta.title + " (sample)", ""), C.aiInMix(data, s.p, s.a, s.b)));
+          return encodeMp3(monoOf(chans), kbps, tagsFor(meta.title + " (sample)", ""));
         }).then(function (bytes) { lines.push("retail-sample.mp3  " + C.fmtTime(s.b - s.a).replace(/\.\d+$/, "")); return put2("retail-sample.mp3", bytes, "audio/mpeg"); });
       });
     }).then(function () {
@@ -11177,7 +10880,6 @@
       { id: "renderQueue", g: "vw", k: [], run: function () { openRq(); } },
       { id: "views", g: "vw", k: [], run: function () { openViews(); } },
       { id: "spectral", g: "cl", k: [], when: sel, run: function () { return openSpectral(); } },
-      { id: "aceAgain", g: "cl", k: [], when: sel, run: function () { return aceAgain(); } },
       { id: "view1", g: "vw", k: [], run: function () { return viewLoad(0); } },
       { id: "view2", g: "vw", k: [], run: function () { return viewLoad(1); } },
       { id: "view3", g: "vw", k: [], run: function () { return viewLoad(2); } },
@@ -11476,7 +11178,7 @@
   }
 
   // -- the clip menu (right-click, long press, Shift+F10) --
-  var CX_ITEMS = ["props", "cmute", "clock", "reverse", "normalize", "pitchUp", "pitchDown", "rateUp", "rateDown", "rateReset", "smAdd", "smClear", "envVol", "envPitch", "envClear", "spectral", "aceAgain",
+  var CX_ITEMS = ["props", "cmute", "clock", "reverse", "normalize", "pitchUp", "pitchDown", "rateUp", "rateDown", "rateReset", "smAdd", "smClear", "envVol", "envPitch", "envClear", "spectral",
                   "split", "dup", "copy", "cut", "paste", "glue", "group", "ungroup", "roll", "del"];
   function clipMenu(x, y) {
     var c = selClip && C.find(data, "clips", selClip);
@@ -11488,7 +11190,6 @@
       if (midi && (id === "reverse" || id === "normalize" || /^(rate|sm)/.test(id))) return;
       if (id === "smClear" && !selClips().some(function (x) { return x && x.sm; })) return;
       if (midi && (/^env/.test(id) || id === "spectral")) return;
-      if (id === "aceAgain" && !aceAiOf(c)) return;
       if (id === "envClear" && !(prefs.tenv && selClips().some(function (x) { return x && x[envKey()]; }))) return;
       if (!midi && id === "roll") return;
       if (id === "glue" && n < 2) return;
@@ -11568,6 +11269,7 @@
       if (!fzBuf(tr) && fzBufs[tr.fz.path] !== undefined) item(t("fz.again"), "", function () { freezeTrack(tid); });
       item(t("fz.unfreeze"), "", function () { unfreezeTrack(tid); });
     } else if (!C.freezeBlock(tracks(), tr, clipsOf(tid))) item(t("fz.freeze"), "", function () { freezeTrack(tid); });
+    if (isInst(tr) && tr.bus !== 1) item(t("th.btn"), "", function () { openCheck(tid); });          // TH-2
     item(t("trm.del"), "", function () { deleteTrack(tid); }, "danger");
     document.body.appendChild(m);
     placeMenu(m, x, y);
@@ -12153,7 +11855,7 @@
                  ["loop-btn", "loop", "btn.loop"], ["zoom-in", "zin", "btn.zoomIn"], ["zoom-out", "zout", "btn.zoomOut"],
                  ["clip-close", "close", "btn.close"], ["proj-close", "close", "btn.close"], ["track-close", "close", "btn.close"],
                  ["export-close", "close", "btn.close"], ["more-close", "close", "btn.close"], ["fx-close", "close", "btn.close"], ["loud-close", "close", "btn.close"], ["book-close", "close", "btn.close"],
-                 ["add-close", "close", "btn.close"], ["mc-close", "close", "btn.close"], ["act-close", "close", "btn.close"], ["cp-close", "close", "btn.close"], ["ace-close", "close", "btn.close"], ["as-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
+                 ["add-close", "close", "btn.close"], ["mc-close", "close", "btn.close"], ["act-close", "close", "btn.close"], ["cp-close", "close", "btn.close"], ["th-close", "close", "btn.close"], ["ly-close", "close", "btn.close"], ["as-close", "close", "btn.close"], ["item-close", "close", "btn.close"], ["pr-play", "play", "pr.play"],
                  ["tune-close", "close", "btn.close"]];
     icons.forEach(function (x) { $(x[0]).innerHTML = ICON[x[1]]; setLabel($(x[0]), t(x[2])); });
     var sig = $("sig-in");
@@ -12404,19 +12106,6 @@
     $("cp-dens").addEventListener("input", function () { $("cp-dens-out").textContent = $("cp-dens").value; });
     $("cp-go").addEventListener("click", function () { cpRun(false); });
     $("cp-again").addEventListener("click", function () { cpRun(true); });
-    // ACE-1: sound with AI
-    $("add-ace").addEventListener("click", function () { hideDlg("add-dlg"); openAce(); });
-    $("ace-close").addEventListener("click", function () { hideDlg("ace-dlg"); });
-    $("ace-task").addEventListener("change", aceTaskUi);
-    $("ace-track").addEventListener("change", aceTaskUi);
-    ["ace-from", "ace-to", "ace-lm", "ace-lyr"].forEach(function (id) { $(id).addEventListener("input", aceEst); $(id).addEventListener("change", aceEst); });
-    $("ace-save").addEventListener("click", aceSave);
-    $("ace-import").addEventListener("click", aceImport);
-    $("ace-run").addEventListener("click", aceRunNow);
-    $("ace-cancel").addEventListener("click", aceStop);
-    $("ace-inst-go").addEventListener("click", function () { aceInstGo(null, false); });
-    $("ace-inst-stop").addEventListener("click", aceInstStop);
-    $("ace-inst-rm").addEventListener("click", aceInstRemove);
     Roll.wire();
     $("track-auto").addEventListener("click", function () { var id = dlgTrack; hideDlg("track-dlg"); prefs.auto[id] = true; savePrefs(); renderRows(); });
     $("export-close").addEventListener("click", function () { hideDlg("export-dlg"); });
@@ -12526,6 +12215,16 @@
     $("key-k").addEventListener("change", setKeyFromDlg);
     $("key-s").addEventListener("change", setKeyFromDlg);
     $("key-detect").addEventListener("click", detectKey);
+    $("key-d").addEventListener("change", setKeyFromDlg);                     // TH-2
+    $("key-dfind").addEventListener("click", findDromos);
+    $("th-close").addEventListener("click", function () { hideDlg("th-dlg"); });
+    $("ly-close").addEventListener("click", function () { hideDlg("ly-dlg"); });          // TH-4
+    $("ly-save").addEventListener("click", function () { saveLyrics(); });
+    $("ly-check").addEventListener("click", function () { var c = saveLyrics(); if (c) openCheck(c.t); });
+    $("ly-text").addEventListener("input", lySum);
+    $("pr-lyrics").addEventListener("click", function () { if (Roll && Roll.clipId()) openLyrics(Roll.clipId()); });
+    $("th-again").addEventListener("click", thRun);
+    $("pr-check").addEventListener("click", function () { var c = Roll && C.find(data, "clips", Roll.clipId()); if (c) openCheck(c.t); });
     $("key-tuner").addEventListener("click", function () { hideDlg("key-dlg"); openTuner(prefs.arm || ""); });
     $("key-close").addEventListener("click", function () { hideDlg("key-dlg"); });
     $("track-pc").addEventListener("click", function () { var id = dlgTrack; hideDlg("track-dlg"); addPitchCorrection(id); });
@@ -12616,6 +12315,7 @@
       clipName: clipName,
       saveFile: function (blob, name, mime, desc, ext) { return saveFileP(blob, name, mime, desc, ext); },
       armLane: armLane, touched: touchedParam,
+      setTunings: function (tu) { setProject({ tu: tu || undefined }); },   // TUN-SONG
       brWindow: blWindow, brState: blState,           // D8
       setFx: function (key, items, opts) {
         if (key === "master") setProject({ fx: items }, opts);

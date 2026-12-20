@@ -315,7 +315,7 @@
     "sort natural (1_A, 2_a … 10, 27) | name | given (paths as listed), fit trim (the picture fills the trim) | bleed (it fills trim and bleed) | margins | proportional (whole picture, no crop), " +
     "at end | before | after page `page`, side any | right | left (a blank page goes first when the first picture would land on the other side); Layout copies the pictures into the document (each kept up to 6000 px a side, 300 ppi up to about 50 cm; keep_full true keeps the original up to 16000 px), the folder is never changed" +
     "\nbleedfill: the full-page pictures on `pages` that stop at the trim get a bleed: mode smart (the texture of paper, wood or cloth carried on) | mirror | stretch; the original picture is kept for undo" +
-    "\nthumbs: page pictures (PNG, dpi 36-150) of `pages`, spreads true = facing pages side by side, saved under /internal/Layout/Proofs/ (read them with files_link when that folder is one of Claude's folders), out a folder of Claude's on the orOS disk (e.g. Drive/Books/Proofs; Files at «may change») saves them there too; changes nothing" +
+    "\nthumbs: page pictures (PNG, dpi 36-150) of `pages`, spreads true = facing pages side by side, saved under /internal/Layout/Proofs/ (read them with files_link when that folder is one of Claude's folders), out a folder of Claude's on the orOS disk (e.g. Drive/Books/Proofs; Files at «may change») saves them there too; changes nothing; files are named by position and printed page number, e.g. page-013 (p15).png; at most 60 pictures a command (the result names the pages left over)" +
     "\ndefstyle: makes or changes a style by `name`: kind para (paragraph) | char (character), base the style it is based on, font a family as list_fonts shows it (serif, sans, mono, a family the document or the owner's fonts have, or any Fontsource family by name: Layout adds it to the document), " +
     "size, lead (leading) and track in pt (0 = as it is), align l|c|r|j, sb sa (space before, after) fi (first line indent) li ri (left, right indent) in pt (-1 = as it is), " +
     "bold ital caps under on|off, color (#rrggbb, cmyk(c,m,y,k) in % or a swatch's name such as Black), a nested style: nest_cs a character style for the start of each paragraph up to and including the first nest_to (e.g. \":\" for a speaker; nest_cs none removes it), " +
@@ -474,7 +474,7 @@
       } else o.margins = "bad";
     }
     // pages, images, combine: before / after N = at before|after, page N
-    var posN = function (v) { return typeof v === "number" && isFinite(v) && v >= 1; };
+    var posN = function (v) { return typeof v === "number" && isFinite(v) && v >= 1 && v <= 9999; };   // out of range stays, so the check refuses it as the relay does (GATE-PL11)
     if ((o.op === "pages" || o.op === "images" || o.op === "combine") && (posN(o.before) || posN(o.after)) && (o.at === undefined || o.at === null)) {
       var w = posN(o.before) ? "before" : "after";
       o.at = w;
@@ -1498,18 +1498,21 @@
       page_list: []
     };
     var seen = {}, rg = opts && Array.isArray(opts.pageRange) ? opts.pageRange : null;   // LY-PAGEREAD
+    // GL-L5-GAPS 19: anchored pictures count on the page Layout last set them on
+    var livA = opts && opts.livePages && !opts.livePages.none && opts.livePages.a && typeof opts.livePages.a === "object" ? opts.livePages.a : null;
     order.forEach(function (pg, i) {
       if ((rg && (i + 1 < rg[0] || i + 1 > rg[1])) || o.page_list.length >= OUT_PAGES) return;
       var e = { page: i + 1 };
       if (pg.ms) e.master = msName[pg.ms] || "";
       var texts = [], pics = 0;
       (doc.items || []).filter(function (it) { return it.pg === pg.id; }).forEach(function (it) {
-        if (it.t === "img") { pics++; return; }
+        if (it.t === "img") { if (!(livA && livA[it.id])) pics++; return; }
         if (it.t !== "text" || seen[it.story]) return;
         seen[it.story] = 1;
         var tx = textOf(M.find(doc.stories || [], it.story));
         if (tx) texts.push(tx.length > OUT_TEXT ? tx.slice(0, OUT_TEXT) + "…" : tx);
       });
+      if (livA) Object.keys(livA).forEach(function (id) { var it = M.find(doc.items || [], id); if (it && it.t === "img" && livA[id] === i + 1) pics++; });
       if (texts.length) e.text_starts = texts.slice(0, 6);
       if (pics) e.pictures = pics;
       o.page_list.push(e);

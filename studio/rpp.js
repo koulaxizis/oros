@@ -14,6 +14,11 @@
 //                          reported as rt.learnt; REAPER's own state stays.
 //                          1.9.0 (C30): a JSFX lane is named after the
 //                          plugin's desc: line, as REAPER names it.
+//                          1.11.0 (P2 part 2): the learnt state goes both
+//                          ways: a JSFX's <JS_SER> (@serialize, float32)
+//                          and a CLAP's DPF state keys through NULL JSFX's
+//                          NULLState (o.nullState); rt.learnt only where it
+//                          cannot (VST3, no NULLState, nothing to carry).
 //                          1.7.0 (P1, orOS-20261208-parity-1): also new NULL
 //                          effects (the project's NULL form, else o.nullForm,
 //                          else CLAP), their PARMENV lanes, new lanes of
@@ -200,6 +205,53 @@
     }
     return out;
   }
+  // TH-4: UTF-8 both ways, and a lyric text event (FF 05) of a <X block
+  function utf8Bytes(str) {
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.codePointAt(i);
+      if (c > 0xffff) i++;
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | c >> 6, 0x80 | c & 63);
+      else if (c < 0x10000) out.push(0xe0 | c >> 12, 0x80 | c >> 6 & 63, 0x80 | c & 63);
+      else out.push(0xf0 | c >> 18, 0x80 | c >> 12 & 63, 0x80 | c >> 6 & 63, 0x80 | c & 63);
+    }
+    return out;
+  }
+  function utf8Str(b) {
+    var s = "";
+    for (var i = 0; i < b.length; i++) {
+      var c = b[i], k = c >= 0xf0 ? 3 : c >= 0xe0 ? 2 : c >= 0xc0 ? 1 : 0, v = k === 3 ? c & 7 : k === 2 ? c & 15 : k === 1 ? c & 31 : c;
+      var ok = k && i + k < b.length;
+      for (var j = 1; ok && j <= k; j++) if ((b[i + j] & 0xc0) !== 0x80) ok = false;
+      if (ok) { for (j = 1; j <= k; j++) v = (v << 6) | (b[i + j] & 63); i += k; } else if (k) v = 0xfffd;
+      s += v >= 32 && v !== 127 ? String.fromCodePoint(v) : " ";
+    }
+    return s;
+  }
+  // a <X block's text if it is a lyric event, else null
+  function xLyric(x) {
+    var b = b64bytes(x.lines.map(function (l) { return l.raw !== undefined ? l.raw : l.join(""); }).join(""));
+    return b.length >= 2 && b[0] === 0xff && b[1] === 0x05 ? utf8Str(b.slice(2)) : null;
+  }
+  // the lyric events of a MIDI source, in order
+  function lyricEvents(src) {
+    var out = [];
+    src.kids.forEach(function (x) { if (x.tag === "X" || x.tag === "x") { var y = xLyric(x); if (y !== null) out.push(y); } });
+    return out;
+  }
+  // syllables as karaoke files hold them ("kar-" goes on, "/" a new line) → the clip's lyrics (notes.js lyricsText)
+  function lyricsText(list) {
+    var out = "";
+    list.forEach(function (raw) {
+      var x = String(raw), nl = /^\s*[\/\\]/.test(x);
+      x = x.replace(/^\s*[\/\\]/, "").trim();
+      if (!x) return;
+      if (out) out += nl ? "\n" : /-$/.test(out) ? "" : " ";
+      out += x;
+    });
+    return C.normLyrics ? C.normLyrics(out) : out.slice(0, 6000);
+  }
   // "__dpf_parameters_begin__\0sym\0value\0…__dpf_parameters_end__\0" → [{ sym, v }]
   function dpfParams(b64) {
     var bytes = b64bytes(b64), parts = [], cur = "";
@@ -211,6 +263,70 @@
     for (var j = at + 1; j + 1 < parts.length && parts[j] !== "__dpf_parameters_end__"; j += 2) out.push({ sym: parts[j], v: parseFloat(parts[j + 1]) });
     return out;
   }
+  // P2 part 2: the DPF state section ("__dpf_state_begin__\0key\0value\0…
+  // __dpf_state_end__\0", before the parameters; STATE_FORMATS.md 3) as
+  // { key: value } (values UTF-8), or null without one
+  function utf8In(bytes) { try { return decodeURIComponent(escape(String.fromCharCode.apply(null, bytes))); } catch (e) { return String.fromCharCode.apply(null, bytes); } }
+  function utf8Out(str) { var b = unescape(encodeURIComponent(String(str))), out = []; for (var i = 0; i < b.length; i++) out.push(b.charCodeAt(i)); return out; }
+  function dpfSplit(b64) {
+    var bytes = b64bytes(b64), parts = [], cur = [];
+    for (var i = 0; i < bytes.length; i++) { if (bytes[i] === 0) { parts.push(cur); cur = []; } else cur.push(bytes[i]); }
+    return { parts: parts, tail: cur };
+  }
+  function partIs(p, str) { if (p.length !== str.length) return false; for (var i = 0; i < str.length; i++) if (p[i] !== str.charCodeAt(i)) return false; return true; }
+  function dpfState(b64) {
+    var sp = dpfSplit(b64), parts = sp.parts, at = -1, out = {};
+    for (var j = 0; j < parts.length; j++) if (partIs(parts[j], "__dpf_state_begin__")) { at = j; break; }
+    if (at < 0) return null;
+    for (var q = at + 1; q + 1 < parts.length && !partIs(parts[q], "__dpf_state_end__"); q += 2) out[utf8In(parts[q])] = utf8In(parts[q + 1]);
+    return out;
+  }
+  // a DPF state with its state section's keys set from kv (other keys,
+  // the parameters and the closing bytes kept); a section is added before
+  // the parameters when there is none
+  function dpfStateWrite(b64, kv) {
+    var sp = dpfSplit(b64), parts = sp.parts, at = -1, end = -1, pb = -1, j;
+    for (j = 0; j < parts.length; j++) {
+      if (at < 0 && partIs(parts[j], "__dpf_state_begin__")) at = j;
+      else if (at >= 0 && end < 0 && partIs(parts[j], "__dpf_state_end__")) end = j;
+      if (pb < 0 && partIs(parts[j], "__dpf_parameters_begin__")) pb = j;
+    }
+    if (pb < 0) return null;
+    var keys = Object.keys(kv);
+    if (at < 0) {
+      var sec = [utf8Out("__dpf_state_begin__")];
+      keys.forEach(function (k) { sec.push(utf8Out(k), utf8Out(kv[k])); });
+      sec.push(utf8Out("__dpf_state_end__"));
+      parts = parts.slice(0, pb).concat(sec, parts.slice(pb));
+    } else {
+      if (end < 0) return null;
+      var seen = {};
+      for (j = at + 1; j + 1 < end; j += 2) { var k0 = utf8In(parts[j]); if (Object.prototype.hasOwnProperty.call(kv, k0)) { parts[j + 1] = utf8Out(kv[k0]); seen[k0] = 1; } }
+      var add = [];
+      keys.forEach(function (k) { if (!seen[k]) add.push(utf8Out(k), utf8Out(kv[k])); });
+      parts = parts.slice(0, end).concat(add, parts.slice(end));
+    }
+    var outB = [];
+    parts.forEach(function (p) { p.forEach(function (x) { outB.push(x); }); outB.push(0); });
+    sp.tail.forEach(function (x) { outB.push(x); });
+    return b64enc(outB);
+  }
+  // a JSFX's @serialize numbers as REAPER keeps them in <JS_SER> (base64 of
+  // little-endian float32) and back
+  function serRead(b64) {
+    var b = b64bytes(b64), out = [];
+    if (!b.length || b.length % 4) return null;
+    var dv = new DataView(new Uint8Array(b).buffer);
+    for (var i = 0; i < b.length; i += 4) { var v = dv.getFloat32(i, true); if (!isFinite(v)) return null; out.push(v); }
+    return out;
+  }
+  function serText(arr) {
+    var u = new Uint8Array(arr.length * 4), dv = new DataView(u.buffer);
+    arr.forEach(function (v, i) { dv.setFloat32(i * 4, +v || 0, true); });
+    return b64enc(Array.prototype.slice.call(u));
+  }
+  function serLines(b64, ind) { var L = []; for (var q = 0; q < b64.length; q += 128) L.push(ind + b64.slice(q, q + 128)); return L; }
+  function learnsMeta(m) { return !!(m && (m.serialize || (m.jsfx && m.jsfx.serialize))); }
   // FX-MAP: meta.params (params.json sliders) as symbol → { slider, param, min, max, def, step }
   function symMap(meta) {
     if (!meta || !Array.isArray(meta.params)) return null;
@@ -241,7 +357,7 @@
       var i = chain.items.indexOf(it);
       for (var j = i + 1; j < chain.items.length; j++) {
         var x = chain.items[j];
-        if (!Array.isArray(x)) { if (x.tag === "PARMENV") continue; break; }
+        if (!Array.isArray(x)) { if (x.tag === "PARMENV" || x.tag === "JS_SER") continue; break; }
         if (x[0] === "BYPASS") break;
         if (x[0] === "FXID") return x[1] || "";
       }
@@ -250,6 +366,7 @@
     var note = function (k, x) { var r = rep[k] = rep[k] || { k: k, n: 0 }; r.n++; if (x !== undefined && r.x === undefined) r.x = String(x).slice(0, 120); };
     if (P.tag !== "REAPER_PROJECT") throw new Error("notrpp");
     var fxMeta = typeof o.fxMeta === "function" ? o.fxMeta : function () { return null; };
+    var NS = o.nullState || null;
     var base = String(o.base || "").replace(/\/+$/, "");
 
     var tp = line(P, "TEMPO") || ["TEMPO", "120", "4", "4"];
@@ -265,6 +382,16 @@
       node.items.forEach(function (it) {
         if (Array.isArray(it)) { if (it[0] === "BYPASS") bypass = it[1] === "1"; return; }
         if (it.tag === "PARMENV") { if (out.length && lanesOut) envLane(it, out[out.length - 1], lanesOut); return; }
+        // P2 part 2: a JSFX's learnt state (@serialize) follows its block
+        if (it.tag === "JS_SER") {
+          var lastS = out[out.length - 1], la0 = lastS && at.f[lastS.u];
+          if (la0 && la0.kind === "JS" && la0.ser === undefined) {
+            la0.ser = it;
+            var sm = fxMeta(lastS.id), arr = learnsMeta(sm) ? serRead(it.lines.map(function (l) { return l.raw; }).join("")) : null;
+            if (arr && arr.length) lastS.st = arr;
+          }
+          return;
+        }
         if (it.tag !== "CLAP" && it.tag !== "CLAPi" && it.tag !== "JS" && it.tag !== "VST" && it.tag !== "VST3" && it.tag !== "LV2") return;
         var on = !bypass;
         bypass = false;
@@ -306,6 +433,11 @@
             if (isFinite(q.v)) slot.s[String(s.i)] = q.v;
           });
           if (!bySym) slot._map = (ps || []).map(function (q, k) { return byI[k + 1] ? k + 1 : 0; });
+          // P2 part 2: what the effect learnt in REAPER, through NULL JSFX's NULLState
+          if (st && NS && learnsMeta(meta) && it.tag !== "VST" && it.tag !== "VST3") {
+            var kv = dpfState(st.lines.map(function (l) { return l.raw; }).join("")), arr2 = kv ? NS.fromDpf(id, kv) : null;
+            if (Array.isArray(arr2) && arr2.length) slot.st = arr2;
+          }
         }
         out.push(slot);
         at.f[slot.u] = { g: fxGuid(node, it), n: it, chain: node, map: slot._map, pi: pi, kind: it.tag, sliders: sliders };
@@ -344,9 +476,18 @@
 
     // ---- MIDI ----
     // ccOut (STUDIO-DAW D5) gets the controller moves: [t, ctl, v] (C.clipCc's)
-    function midiNotes(src, off, len, loop, ccOut) {
+    function midiNotes(src, off, len, loop, ccOut, lyOut) {
       var hd = line(src, "HASDATA"), ppq = hd ? num(hd[2], 960) : 960, tick = 0, on = {}, notes = [], cc = [];
-      src.lines.forEach(function (l) {
+      // TH-4: every event in order, <X blocks too (their delta moves the time on); lyric events (FF 05) to lyOut
+      src.items.forEach(function (l) {
+        if (!Array.isArray(l)) {
+          if (l.tag !== "X" && l.tag !== "x") return;
+          tick += num(l.args[0], 0);
+          var ly = xLyric(l);
+          if (ly !== null && lyOut) lyOut.push(ly);
+          return;
+        }
+        if (l[0] === "X" || l[0] === "x") { tick += num(l[1], 0); return; }
         if (l[0] !== "E" && l[0] !== "e") return;
         tick += num(l[1], 0);
         var st = parseInt(l[2], 16), d1 = parseInt(l[3], 16), d2 = parseInt(l[4], 16), t = tick / ppq * beat, ty = st & 0xf0;
@@ -419,9 +560,10 @@
       var name = (tl("NAME") || line(item, "NAME") || [])[1];
       if (src.tag === "SOURCE" && src.args[0] === "MIDI") {
         c.name = String(name || "MIDI").slice(0, 80);
-        var ccs = [];
-        c.n = midiNotes(src, off, len, loop, ccs);
+        var ccs = [], lys = [];
+        c.n = midiNotes(src, off, len, loop, ccs, lys);
         if (ccs.length) c.cc = ccs;
+        if (lys.length) { var ly = lyricsText(lys); if (ly) c.ly = ly; }
         if (c.n.length >= C.MAX_NOTES) note("notes", name);
         return c;
       }
@@ -675,8 +817,9 @@
   }
   // a new NULL effect's unit as text lines, or null when the map (params.json)
   // lacks what the form needs: slot { id, on, s }, meta = fxMeta(id)
-  function fxUnitText(slot, meta, form, fxid) {
+  function fxUnitText(slot, meta, form, fxid, NS) {
     if (!meta || !Array.isArray(meta.params)) return null;
+    var learnt = learnsMeta(meta) && Array.isArray(slot.st) && slot.st.length ? slot.st : null, lost = !!learnt;
     var val = function (e) { var v = slot.s && slot.s[String(e.slider)]; return numTxt(typeof v === "number" && isFinite(v) ? v : (typeof e.def === "number" ? e.def : 0)); };
     var body;
     if (form === "js" || form === "gfx") {
@@ -686,12 +829,22 @@
       for (var i = 1; i <= 64; i++) row.push("-");
       meta.params.forEach(function (e) { if (typeof e.slider === "number" && e.slider >= 1 && e.slider <= 64 && !e.file) row[e.slider - 1] = val(e); });
       body = ["<JS " + tok(pth) + " \"\"", "  " + row.join(" "), ">"];
+      // P2 part 2: the learnt state as REAPER keeps a JSFX's @serialize
+      if (learnt) { body = body.concat(["<JS_SER"], serLines(serText(learnt), "  "), [">"]); lost = false; }
     } else {
       var cl = meta.clap || {};
       if (!cl.id || !cl.reaper) return null;
       var ps = meta.params.filter(function (e) { return typeof e.symbol === "string" && e.symbol && typeof e.param === "number" && !e.file; })
         .sort(function (a, b) { return a.param - b.param; });
-      var bytes = [], put = function (s) { for (var k = 0; k < s.length; k++) bytes.push(s.charCodeAt(k) & 255); bytes.push(0); };
+      var bytes = [], put = function (s) { utf8Out(s).forEach(function (x) { bytes.push(x); }); bytes.push(0); };
+      // P2 part 2: the learnt state as the CLAP keeps it (NULLState.toDpf)
+      var kv = learnt && NS ? NS.toDpf(slot.id, learnt) : null;
+      if (kv && Object.keys(kv).length) {
+        put("__dpf_state_begin__");
+        Object.keys(kv).forEach(function (k) { put(k); put(kv[k]); });
+        put("__dpf_state_end__");
+        lost = false;
+      }
       put("__dpf_parameters_begin__");
       ps.forEach(function (e) { put(e.symbol); put(val(e)); });
       put("__dpf_parameters_end__");
@@ -700,7 +853,7 @@
       for (var q = 0; q < b64.length; q += 128) st.push("    " + b64.slice(q, q + 128));
       body = ["<CLAP " + tok(cl.reaper) + " " + tok(cl.id) + " \"\"", "  CFG 4 0 0 \"\"", "  <STATE"].concat(st, ["  >", ">"]);
     }
-    return { head: ["BYPASS " + (slot.on === false ? 1 : 0) + " 0 0"], body: body, tail: ["FLOATPOS 0 0 0 0", "FXID " + fxid, "WAK 0 0"] };
+    return { lost: lost, head: ["BYPASS " + (slot.on === false ? 1 : 0) + " 0 0"], body: body, tail: ["FLOATPOS 0 0 0 0", "FXID " + fxid, "WAK 0 0"] };
   }
   // the plugin name REAPER puts after " / " in a lane's name: a CLAP gets
   // the plugin's name, a JSFX its desc: line, the GFX form with " GFX"
@@ -758,8 +911,15 @@
     }
   }
   // MIDI events of a clip's notes and controllers, in ticks (ppq a quarter)
-  function midiLines(notes, cc, ppq, beat, endT, ch) {
+  // texts (TH-4): [[seconds, syllable]] as lyric events; a row of those
+  // is ["X", delta, "0", "0", "0", "5", text] with .b64 its data, a <X block
+  function midiText(v) { return v.b64 ? ["<X " + v.slice(1, 6).join(" ") + " " + tok(v[6]), "  " + v.b64, ">"] : [v.join(" ")]; }
+  function midiLines(notes, cc, ppq, beat, endT, ch, texts) {
     var ev = [], tk = function (t) { return Math.max(0, Math.round(t / beat * ppq)); };
+    (texts || []).forEach(function (y) {
+      var x = String(y[1]).replace(/[\r\n\t]+/g, " ").replace(/`/g, "'").slice(0, 200);
+      if (x) ev.push({ t: tk(y[0]), o: 0.25, x: x });
+    });
     (notes || []).forEach(function (n) {
       ev.push({ t: tk(n[1]), o: 1, b: [0x90 | ch, n[0], Math.max(1, Math.min(127, Math.round(n[3])))] });
       ev.push({ t: tk(n[1] + n[2]), o: 0, b: [0x80 | ch, n[0], 0] });
@@ -771,7 +931,11 @@
     });
     ev.sort(function (a, b) { return a.t - b.t || a.o - b.o; });
     var out = [], last = 0, hx = function (x) { return ("0" + x.toString(16)).slice(-2); };
-    ev.forEach(function (e) { out.push(["E", String(e.t - last), hx(e.b[0]), hx(e.b[1]), hx(e.b[2])]); last = e.t; });
+    ev.forEach(function (e) {
+      if (e.x !== undefined) { var r = ["X", String(e.t - last), "0", "0", "0", "5", e.x]; r.b64 = b64enc([0xff, 0x05].concat(utf8Bytes(e.x))); out.push(r); }
+      else out.push(["E", String(e.t - last), hx(e.b[0]), hx(e.b[1]), hx(e.b[2])]);
+      last = e.t;
+    });
     var end = Math.max(last, tk(endT));
     out.push(["E", String(end - last), hx(0xB0 | ch), "7b", "00"]);
     return out;
@@ -814,7 +978,31 @@
 
     // ---- effects (one chain: pkg slots → the Studio chain) ----
     var fxMetaP = typeof o.fxMeta === "function" ? o.fxMeta : function () { return null; }, formP = nullForm(P, o);
-    var learns = function (id) { var m = fxMetaP(id); return !!(m && (m.serialize || (m.jsfx && m.jsfx.serialize))); };
+    var learns = function (id) { return learnsMeta(fxMetaP(id)); }, NS = o.nullState || null;
+    // P2 part 2: Studio's learnt state into the effect's own state in the
+    // .rpp: a JSFX's <JS_SER>, a CLAP's DPF state keys (NULLState.toDpf;
+    // a key it leaves out keeps REAPER's value); false = cannot (VST3, no
+    // NULLState, nothing to carry)
+    function writeLearnt(a, ss) {
+      var arr = Array.isArray(ss.st) ? ss.st : [];
+      if (a.kind === "JS") {
+        if (!arr.length) { if (a.ser) { dropItem(a.chain, a.ser); a.ser = undefined; } return true; }
+        var b64 = serText(arr);
+        if (a.ser) { setState(a.ser, b64); return true; }
+        var blk = frag(a.chain, ["<JS_SER"].concat(serLines(b64, "  "), [">"]))[0], items = a.chain.items.slice();
+        items.splice(items.indexOf(a.n) + 1, 0, blk);
+        setItems(a.chain, items);
+        a.ser = blk;
+        return true;
+      }
+      if ((a.kind !== "CLAP" && a.kind !== "CLAPi") || !NS) return false;
+      var kv = NS.toDpf(ss.id, arr), st = kid(a.n, "STATE");
+      if (!kv || !st || !Object.keys(kv).length) return false;
+      var nb = dpfStateWrite(st.lines.map(function (l) { return l.raw; }).join(""), kv);
+      if (!nb) return false;
+      setState(st, nb);
+      return true;
+    }
     function chainPatch(pkgFx, stFx, pkgAuto, stAuto, label, ro, host) {
       var stByU = {}, aOfSu = {}, chain = null;
       (stFx || []).forEach(function (x) { stByU[x.u] = x; });
@@ -831,7 +1019,7 @@
           while (j0 > 0 && Array.isArray(ch.items[j0 - 1]) && ch.items[j0 - 1][0] === "BYPASS") { j0--; break; }
           for (var j = i + 1; j < ch.items.length; j++) {
             var x = ch.items[j];
-            if (!Array.isArray(x) && x.tag !== "PARMENV") break;
+            if (!Array.isArray(x) && x.tag !== "PARMENV" && x.tag !== "JS_SER") break;
             if (Array.isArray(x) && x[0] === "BYPASS") break;
             j1 = j;
             if (Array.isArray(x) && x[0] === "WAK") break;
@@ -857,10 +1045,10 @@
             if (!nb) note("rt.fx", label); else { setState(st, nb); w(); }
           }
         }
-        // P2: what the effect learnt in Studio (a noise profile, a pattern) cannot
-        // be written into REAPER's state yet (NULL JSFX's state conversion first);
-        // REAPER's own learnt state stays in the file untouched
-        if (learns(ss.id) && JSON.stringify(ss.st || null) !== JSON.stringify(ps.st || null)) note("rt.learnt", label + ": " + ss.id);
+        // P2: what the effect learnt in Studio (a noise profile, a pattern) goes
+        // into its state in the .rpp (part 2); where it cannot, it is reported
+        // and REAPER's own learnt state stays in the file untouched
+        if (learns(ss.id) && JSON.stringify(ss.st || null) !== JSON.stringify(ps.st || null)) { if (writeLearnt(a, ss)) w(); else note("rt.learnt", label + ": " + ss.id); }
         // its lanes
         Object.keys(at.l).forEach(function (pkKey) {
           var la = at.l[pkKey];
@@ -901,9 +1089,9 @@
       var made = [], newU = {};
       (stFx || []).forEach(function (x) {
         if (fG[x.u]) return;
-        var meta = fxMetaP(x.id), g = guid(), tx = fxUnitText(x, meta, formP, g);
+        var meta = fxMetaP(x.id), g = guid(), tx = fxUnitText(x, meta, formP, g, NS);
         if (!tx) { note("rt.newfx", label + ": " + x.id); return; }
-        if (learns(x.id) && x.st && x.st.length) note("rt.learnt", label + ": " + x.id);
+        if (tx.lost) note("rt.learnt", label + ": " + x.id);
         made.push({ x: x, meta: meta, g: g, tx: tx });
       });
       if (made.length && !chain) {
@@ -1139,21 +1327,37 @@
         else if (!to) note("rt.clip", label);
       }
       if (Array.isArray(pcl.n) || Array.isArray(sc.n)) {
-        if (!same(sc.n, pcl.n) || !same(sc.cc, pcl.cc)) {
+        var lyCh = !same(sc.ly || "", pcl.ly || "");
+        if (!same(sc.n, pcl.n) || !same(sc.cc, pcl.cc) || lyCh) {
           var src = null;
           a.part.forEach(function (x) { if (!Array.isArray(x) && x.tag === "SOURCE") src = x; });
           var pooled = src && line(src, "POOLEDEVTS"), pid = pooled ? pooled[1] : "", shared = pid && text.split(pid).length > 2;
-          var hasX = src && (src.lines.some(function (l) { return l[0] === "X" || l[0] === "x"; }) || src.kids.length);
+          // TH-4: lyric events (<X with FF 05) are written again with the notes; any other <X (or X line) stays REAPER's
+          var xs = src ? src.kids.filter(function (x) { return x.tag === "X" || x.tag === "x"; }) : [];
+          var lyX = xs.filter(function (x) { return xLyric(x) !== null; });
+          var hasX = src && (src.lines.some(function (l) { return l[0] === "X" || l[0] === "x"; }) || src.kids.length > lyX.length);
           var evs = src ? src.lines.filter(function (l) { return l[0] === "E" || l[0] === "e"; }) : [];
-          if (!src || a.loop || shared || hasX || !evs.length) note("rt.midi", label);
+          var texts = sc.ly && Array.isArray(sc.n) ? (o.lyrics ? o.lyrics(sc) : null) : [];
+          var onlyLy = lyCh && same(sc.n, pcl.n) && same(sc.cc, pcl.cc);
+          if (!src || a.loop || shared || hasX || !evs.length) note(onlyLy ? "rt.lyrics" : "rt.midi", label);
+          else if (!texts) note("rt.lyrics", label);
+          else if (onlyLy && same(lyricEvents(src), midiLines([], [], num((line(src, "HASDATA") || [])[2], 960), beat, 0, 0, texts).filter(function (v) { return v.b64; }).map(function (v) { return v[6]; }))) { /* the file already sings these words */ }
           else {
-            var hd = line(src, "HASDATA"), ppq = hd ? num(hd[2], 960) : 960, first = evs[0], pos = src.items.indexOf(first);
-            var chn = 0;
+            var hd = line(src, "HASDATA"), ppq = hd ? num(hd[2], 960) : 960, first = evs[0];
+            var pos = Math.min.apply(null, evs.concat(lyX).map(function (x) { return src.items.indexOf(x); }));
+            var chn = 0, ind = /^\s*/.exec(first.src)[0];
             evs.some(function (l) { var s0 = parseInt(l[2], 16); if ((s0 & 0xf0) === 0x90) { chn = s0 & 15; return true; } return false; });
             evs.forEach(function (l) { dropItem(src, l); });
-            midiLines(sc.n, sc.cc, ppq, beat, sc.off + sc.len, chn).forEach(function (vals, k) {
-              var tk = vals.slice(); tk.raw = vals.join(" "); tk.src = /^\s*/.exec(first.src)[0] + tk.raw; tk.eol = first.eol; tk.lead = [];
-              src.items.splice(pos + k, 0, tk); src.lines.push(tk);
+            lyX.forEach(function (x) { dropItem(src, x); });
+            var k = 0;
+            midiLines(sc.n, sc.cc, ppq, beat, sc.off + sc.len, chn, texts).forEach(function (vals) {
+              if (vals.b64) {
+                var nodes = doc(midiText(vals).map(function (l) { return ind + l; }).join(first.eol || "\n") + (first.eol || "\n")).root.kids;
+                nodes.forEach(function (nd) { src.items.splice(pos + k++, 0, nd); src.kids.push(nd); });
+                return;
+              }
+              var tk = vals.slice(); tk.raw = vals.join(" "); tk.src = ind + tk.raw; tk.eol = first.eol; tk.lead = [];
+              src.items.splice(pos + k++, 0, tk); src.lines.push(tk);
             });
             w();
           }
@@ -1173,9 +1377,11 @@
         "  FADEIN " + (FI_CODE[sc.fis || "lin"] || 0) + " " + fmt(sc.fi || 0) + " 0 1 0 0 0", "  FADEOUT " + (FO_CODE[sc.fos || "lin"] || 0) + " " + fmt(sc.fo || 0) + " 0 1 0 0 0",
         "  MUTE " + (sc.mu ? 1 : 0) + " 0", "  SEL 0", "  IGUID " + g];
       if (Array.isArray(sc.n)) {
+        var txs = sc.ly ? (o.lyrics ? o.lyrics(sc) : null) : [];
+        if (!txs) { note("rt.lyrics", sc.name || "MIDI"); txs = []; }
         Ls.push("  NAME " + tok(sc.name || "MIDI"), "  VOLPAN 1 " + fmt((sc.pan || 0) / 100) + " " + fmt(dbLin(sc.gain || 0)) + " -1", "  SOFFS " + fmt(sc.off || 0), "  PLAYRATE 1 1 0 -1 0 0.0025", "  CHANMODE 0", "  GUID " + g2,
                 "  <SOURCE MIDI", "    HASDATA 1 960 QN");
-        midiLines(sc.n, sc.cc, 960, beat, (sc.off || 0) + sc.len, 0).forEach(function (v) { Ls.push("    " + v.join(" ")); });
+        midiLines(sc.n, sc.cc, 960, beat, (sc.off || 0) + sc.len, 0, txs).forEach(function (v) { midiText(v).forEach(function (l) { Ls.push("    " + l); }); });
         Ls.push("  >", ">");
       } else {
         var s = sS[sc.s], path = s ? (s.drive || s.path || "") : "", ext = (/\.([a-z0-9]+)$/i.exec(path) || [])[1];
@@ -1337,7 +1543,7 @@
     masterenv: "automation on the master's effects", tempomap: "tempo changes (MIDI follows the first tempo)"
   };
 
-  var api = { VERSION: "1.9.0", paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
+  var api = { VERSION: "1.11.0", dpfState: dpfState, dpfStateWrite: dpfStateWrite, serRead: serRead, serText: serText, paramVal: paramVal, symMap: symMap, lockPath: lockPath, studioLockPath: studioLockPath, elsewhere: elsewhere, lockText: lockText, lockState: lockState, beatState: beatState, conflictName: conflictName, LOCK_FRESH: LOCK_FRESH, LOCK_BEAT: LOCK_BEAT, parse: parse, doc: doc, serialize: serialize, tok: tok, setLine: setLine, guids: guids, patch: patch, linkOf: linkOf, hash: hash, dpfWrite: dpfWrite, tokens: tokens, dpfParams: dpfParams, toPackage: toPackage, REPORT_EN: REPORT_EN };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StudioRpp = api;
 })(typeof window !== "undefined" ? window : this);

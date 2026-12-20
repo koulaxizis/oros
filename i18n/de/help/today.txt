@@ -114,9 +114,35 @@ Wenn der Assistent eine App liest (und Claude über orOS Gate), bekommt er diese
 Deine Einstellungen für Heute werden über die [orOS-Synchronisierung](help:t/sync) zwischen deinen Geräten synchronisiert. Heute speichert sonst nichts: Jede Zeile wird in dem Moment, in dem du hinschaust, aus ihrer App gelesen. Welche Gruppen du eingeklappt hast, bleibt nur in diesem Tab. Deine Widget-Anordnung bleibt nur auf diesem Gerät, damit Handy und Computer jeweils ihre eigene haben können; sie wird nicht synchronisiert.
 
 ## Auf dem Android-Startbildschirm
-Drück in der orOS-App für Android lange auf den Startbildschirm, wähle `Widgets` und füge `orOS Today` hinzu. Es zeigt, was überfällig ist, die heutigen Termine und Aufgaben und die nächsten Tage, wie Heute. Tippe darauf, um Heute zu öffnen. Seine Buttons fügen eine Aufgabe, ein Glas Wasser oder eine Notiz hinzu. Es gibt auch ein kleines Widget `orOS quick add` nur mit den Buttons.
+Drück in der orOS-App für Android lange auf den Startbildschirm, wähle `Widgets` und füge `orOS Übersicht` hinzu. Oben zählt es, was dich jetzt braucht (`JETZT 3`: überfällig und heute fällig), dann zeigt es, was überfällig ist, die heutigen Termine und Aufgaben und die nächsten Tage, wie Heute. Tippe darauf, um Heute zu öffnen. Seine Buttons fügen eine Aufgabe, ein Glas Wasser oder eine Notiz hinzu. Es gibt auch ein kleines Widget `orOS quick add` nur mit den Buttons.
 
 Das Widget füllt sich, während orOS offen ist, und bleibt von selbst aktuell, wenn orOS geschlossen ist: Aufgaben, deren Tag vorbei ist, erscheinen als überfällig, und vorbeigegangene Termine verschwinden. Öffne orOS ab und zu, damit es von neuen Dingen erfährt.
+
+## Von deinen Websites und aus dem Web
+- Ein Shop oder eine Website mit orOS Connect kann der Übersicht zwei Dinge schicken: Zeilen für `Achtung` (zum Beispiel niedriger Bestand oder eine wartende Bestellung) und eigene Widgets. Sie kommen mit den Abrufen von Shop, alle 15 Minuten, solange orOS offen ist, beim Öffnen der Übersicht (ein Abruf älter als 5 Minuten) und mit Aktualisieren.
+- `Anpassen` zeigt die Widgets einer Website unter `Von deinen Websites`. Eine Website sendet nur Daten, die orOS selbst zeichnet, nie eigene Seiten oder Code.
+- `Feed-Dateien` liest auch Feeds von einer https-Adresse, alle 5, 15, 30 oder 60 Minuten. Es werden keine Cookies gesendet; die Website muss orOS das Lesen erlauben.
+- Solange Shop gesperrt oder in den Einstellungen der Übersicht ausgeschaltet ist, erscheint nichts von einer Website.
+
+## Dein Tag Stunde für Stunde
+- `Dein Tag` beginnt mit einem Balken von 08:00 bis 22:00: was belegt ist, was frei ist, und eine Linie für jetzt.
+- Aufgaben ohne Uhrzeit kommen in eine freie Zeit: zieh eine darauf (Computer) oder tippe auf `Hier einplanen` und wähle sie. Der Kalender öffnet einen neuen, ausgefüllten Termin für diese Stunde; speichere ihn dort. Die Aufgabe selbst bleibt in ihrer App, wie sie ist.
+
+## Befehl oder Suche
+- Das Feld oben in der Übersicht ist die Befehlsleiste von orOS: Tippe, und sie öffnet sich mit deinem Text. Sie sucht in allen Apps, fügt eine Aufgabe oder einen Termin hinzu („Zahnarzt morgen 10“), öffnet eine App oder führt einen Befehl aus, ohne KI. [[Ctrl+Alt+Shift+K]] öffnet dieselbe Leiste von überall.
+
+## Frag die Übersicht
+- `Frag die Übersicht` nimmt eine Frage zu deinem Tag. Sie geht mit den Zusammenfassungen deiner Apps an den Assistenten und deinen eigenen KI-Dienst; zuerst siehst du die Apps mit „Erst fragen“, Apps mit „Nie“ werden nicht gelesen.
+- Die Knöpfe starten `Briefing`, `Abend-Briefing` (zuerst morgen, höchstens fünf Zeilen) und `Wochenrückblick`.
+- `Plane meinen Tag` plant den Rest des Tages in den freien Zeiten; `Nächstes Treffen` bereitet eine kurze Karte für dein nächstes Treffen vor; `Notieren` gibt deinen Text an den Assistenten, der ihn nach Rückfrage in die richtige App legt.
+- Zeilen in `Achtung` tragen die Aktion ihrer App: `Bezahlt` (Abrechnung öffnet die Zahlung mit dem offenen Betrag), `Nächste Spalte` (Kanban schiebt die Karte weiter, mit Rückgängig), `Einen Tag später` (Kalender öffnet den Termin einen Tag später), `Einordnen` (Bankbuchungen im Budget ohne Kategorie), `Abhaken` (Gewohnheiten), `Morgen` (Aufgaben). Die erste ist ein Knopf in der Zeile, die anderen sind unter `⋯`. Vor dem Speichern fragt ein Fenster, oder die App bietet Rückgängig.
+- In `Achtung` landet, was seit zwei Wochen oder länger überfällig ist, unter `Vergessen`.
+- Was du in `Achtung` ausblendest (bis morgen, bis Montag, `Weiß ich`) und die Quellen, die du stoppst, folgen dir über die orOS-Synchronisierung auf deine anderen Geräte. Bereiche, `Beträge ausblenden`, der Feed-Ordner und Web-Feeds bleiben auf diesem Gerät.
+- `Lies mir meinen Tag vor` liest fünf kurze Zeilen mit den Stimmen dieses Geräts (Vorlesen in Einstellungen › Bedienungshilfen muss an sein). Nichts verlässt das Gerät, Beträge werden nicht gelesen.
+
+## Überall in orOS
+- Die Übersicht ist der erste Eintrag im Rechtsklickmenü des Desktops (langes Drücken auf Touch).
+- Auf Android zeigt das Widget `orOS Übersicht` die `JETZT`-Zahl auf dem Startbildschirm. Android-Handys haben keine Sperrbildschirm-Widgets, dort erscheint also nichts von dir.
 
 ## Tastenkürzel
 - [[Ctrl+Alt+Shift+Y]] öffnet Heute von überall in orOS.

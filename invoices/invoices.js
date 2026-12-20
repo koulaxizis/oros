@@ -4568,7 +4568,10 @@
   //   { new: {...} }          BR-INV-NEW prefill (CRM Lite, Quote, Timesheet,
   //                           Assistant): a new invoice draft, saved only
   //                           when the user saves or issues it
-  //   { invoice: id }         open that document (search, CRM Lite)
+  //   { invoice: id }         open that document (search, CRM Lite);
+  //                           with pay: 1 (Πίνακας W6) its payment dialog
+  //                           too, filled with the balance (saved on Save)
+  //   { bill: id, pay: 1 }    a received invoice's payment dialog (W6)
   //   { client: { id? | crm? | afm? | name? } }   that client's documents
   //   { bills: { crm?, afm? } } the Received tab, of one CRM partner when
   //                           given (CRM partner card); { bill: id } one
@@ -4612,6 +4615,9 @@
     if (typeof tg.invoice === "string") {
       if (view === "edit" && ed && ed.dirty) return;
       openDoc(tg.invoice);
+      // Πίνακας W6: { invoice, pay: 1 } → the payment dialog, filled
+      var pd = tg.pay === 1 ? findDoc(tg.invoice) : null;
+      if (pd && pd.st !== "draft" && C.balance(data, pd) > 0) paymentDialog(pd, null);
       return;
     }
     if (tg.bills && typeof tg.bills === "object") {
@@ -4632,7 +4638,12 @@
     }
     if (typeof tg.bill === "string") {
       if (view === "edit" && ed && ed.dirty) return;
-      if (C.bill(data, tg.bill)) { setTab("bills"); billView(tg.bill); }
+      var bb = C.bill(data, tg.bill);
+      if (bb) {
+        setTab("bills");
+        if (tg.pay === 1 && C.billBalance(data, bb) > 0) billPayDialog(bb, null);   // Πίνακας W6
+        else billView(tg.bill);
+      }
       return;
     }
     if (tg.client && typeof tg.client === "object") {
