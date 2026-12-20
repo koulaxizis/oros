@@ -3,6 +3,9 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
+## Version 10.52.00
+- **Sound with AI has left Studio.** Making new parts with ACE-Step through orOS Bridge, and the AI mark that came with it, are gone; orOS Bridge 0.17 no longer installs ACE-Step. The Assistant still helps in Studio as before: writing parts, notes, effects, sends and automation.
+
 ## Version 10.51.01
 - **The Downloads page follows new releases sooner.** The versions of orOS Portable and Setup, orOS USB and orOS Drive on the Downloads page are now checked with every orOS update as well, not only a few times a day.
 
@@ -80,10 +83,6 @@ orOS is free and made by one person. If it is useful to you, [here are three way
 
 ## Version 10.40.01
 - **The Author Portal finds more authors.** A Publishing author linked to a CRM partner by name now counts, and a shop you no longer have counts as your first shop. When Claude or the Assistant tries a push, every card that stays out says why (no partner, no name in Revenue Splitter, another shop) and what to check.
-
-## Version 10.40.00
-- **Sound with AI in Studio.** Studio can make new parts for your song with ACE-Step 1.5 on your own computer through orOS Bridge 0.16: pick a range, say what you want, and `Make it now` places the result as a new track, with progress and Stop. Long parts are made in pieces that meet on the bar, `Another version` adds a new take, and Claude or the Assistant can ask for a part through the Gate (one Undo). It is optional: nothing is downloaded until you press `Install ACE-Step` in the dialog, which shows what your computer has, warns on slower machines and never blocks them, and can remove everything again.
-- **Sound made with AI says so inside the file.** Exports, stems, audiobook chapters and podcast episodes that contain a part made with AI carry a mark in the file (WAV, FLAC, Opus and MP3), as the EU AI Act asks. The privacy page explains it.
 
 ## Version 10.39.01
 - **Frozen tracks in Studio stop using the processor.** A frozen track plays its frozen audio, and its effects (and its clips' own effects) no longer keep running unheard in the background, so the performance meter drops when you freeze a heavy track.

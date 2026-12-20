@@ -2533,7 +2533,6 @@ var PRECACHE_URLS = [
   "studio/stems.worker.js",
   "studio/tomidi.js",
   "studio/tomidi.worker.js",
-  "studio/ace.js",
   "voiceclean.js",
   "voiceclean.worker.js",
   "studio/podcast.js",

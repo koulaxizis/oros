@@ -174,7 +174,7 @@ test("Montage: reads only Claude's folders, shows progress and Cancel, Undo take
   assert.match(as, /var rec = \{ tok: newTok\(\), at: Date\.now\(\), projects: \[\], files: ex\.saved\.slice\(0, 10\) \};/, "transcribe: Undo removes the saved files");
   assert.match(as, /if \(rec\.files && rec\.files\.length && !rec\.projects\.length && H\.rm\) H\.rm\(rec\.files\);/);
   assert.match(ast, /var longer = p\.app === "montage" && p\.steps\.some\(function \(x\) \{ return x\.op === "subtitles" \|\| x\.op === "transcribe"; \}\);/);
-  assert.match(ast, /\}, longer \? 14400000 : ace \? 10800000 : long \? 1800000 : 120000\);/, "a job of hours is waited for");
+  assert.match(ast, /\}, longer \? 14400000 : long \? 1800000 : 120000\);/, "a job of hours is waited for");
   assert.match(ast, /j\.state === "running" \|\| now - \(j\.ended \|\| 0\) < 3600000/, "change_history lists a long job while it runs");
   // strings
   const de = read("i18n/de/montage.js"), dea = read("i18n/de/assistant.js");

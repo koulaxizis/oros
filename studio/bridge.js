@@ -16,11 +16,6 @@
 //     events "levels" {peaks, running, pos, live?} and "audioError".
 //   - a plugin live on the inputs (bridge 0.5.0): liveOpen(o), liveSet(o), liveClose();
 //     an instrument from a MIDI keyboard the bridge reads (0.6.0): midiDevices(), liveOpen({midi}), midiTake()
-//   - the ACE-Step installer (bridge 0.16.0, wave ACE-4): aceCheck(),
-//     aceInstall(onEvent, follow), aceInstallCancel(), aceUninstall()
-//   - ACE-Step on this computer (bridge 0.15.0, Studio wave ACE-2): aceStatus(),
-//     aceRun(job, chans, onEvent) → { chans, meta, job } (the source sent in
-//     ORA1 blocks, onEvent gets aceStart {job} and aceProgress), aceCancel(job)
 // Loaded before studio.js (window.StudioBridge).
 // ============================================================
 (function (root) {
@@ -28,7 +23,7 @@
 
   var PORT = 47621, URL_WS = "ws://127.0.0.1:" + PORT + "/", KEY = "oros-studio-bridge";
   var ID_RE = /^(vst3|clap):[\x21-\x7e]{1,200}$/;
-  var ws = null, next = 1, waits = {}, renders = {}, listeners = [], authed = false, lastTake = null, lastAce = null;
+  var ws = null, next = 1, waits = {}, renders = {}, listeners = [], authed = false, lastTake = null;
 
   function token() { try { return root.localStorage.getItem(KEY) || ""; } catch (e) { return ""; } }
   function keepToken(t) { try { if (t) root.localStorage.setItem(KEY, t); else root.localStorage.removeItem(KEY); } catch (e) {} }
@@ -48,7 +43,6 @@
     if (typeof m.data !== "string") {
       var tag = String.fromCharCode.apply(null, new Uint8Array(m.data, 0, Math.min(4, m.data.byteLength)));
       if (tag === "ORT1") { lastTake = m.data; return; }   // a take block; its answer follows
-      if (tag === "ORA1") { lastAce = m.data; return; }    // an ACE result block; its answer follows
       var dv = new DataView(m.data), key = dv.getUint32(4, true) + ":" + dv.getUint32(8, true), r = renders[key];
       if (!r) return;
       delete renders[key];
@@ -248,84 +242,12 @@
     return from(0);
   }
 
-  // ACE-Step on this computer (bridge 0.15.0): an older bridge answers "unknown op"
-  function aceStatus() { return cmd({ op: "aceStatus" }, 10000); }
-  // the ACE-Step installer (bridge 0.16.0, Studio wave ACE-4): an older bridge answers "unknown op"
-  function aceCheck() { return cmd({ op: "aceCheck" }, 20000); }
-  function aceInstallCancel() { return cmd({ op: "aceInstallCancel" }, 10000).then(null, function () {}); }
-  function aceUninstall() { return cmd({ op: "aceUninstall" }, 60000); }
-  // starts the install (follow: only listens to one already running) → resolves
-  // when it is done; rejects with e.code (download, checksum, space, cancelled…)
-  function aceInstall(onEvent, follow) {
-    return new Promise(function (res, rej) {
-      var off = on(function (ev) {
-        if (ev.event === "closed") { off(); rej(fail("closed")); }
-        else if (ev.event === "aceInstallProgress") { if (onEvent) onEvent(ev); }
-        else if (ev.event === "aceInstallDone") { off(); res(); }
-        else if (ev.event === "aceInstallError") { off(); var e = fail(ev.error || "install"); e.code = ev.code || "failed"; rej(e); }
-      });
-      if (!follow) cmd({ op: "aceInstall" }, 10000).then(null, function (e) { off(); e.code = e.message; rej(e); });
-    });
-  }
-  function aceCancel(id) { return cmd({ op: "aceCancel", job: id }, 10000).then(null, function () {}); }
-  // one job (an ACE-Step job.json entry) with its source [L, R] at 48 kHz (or
-  // none) → { chans, meta, job }; rejects with e.code (cancelled, unapproved…)
-  function aceRun(job, chans, onEvent) {
-    var frames = chans && chans.length ? chans[0].length : 0, id = 0, pending = [], off = null;
-    function readAll(ev) {
-      var n = ev.frames | 0, nch = ev.channels | 0, out = [];
-      if (n <= 0 || nch < 1 || nch > 2) return Promise.reject(fail("ace"));
-      for (var c = 0; c < nch; c++) out.push(new Float32Array(n));
-      function from(at) {
-        if (at >= n) return cmd({ op: "aceForget", job: id }, 10000).then(null, function () {}).then(function () { return { chans: out, meta: ev.meta || {}, job: id }; });
-        lastAce = null;
-        return cmd({ op: "aceRead", job: id, offset: at, frames: Math.min(BLOCK_FRAMES, n - at) }, 30000).then(function (j) {
-          var b = lastAce, got = j.frames | 0;
-          if (!b || got <= 0 || b.byteLength !== 20 + nch * got * 4) throw fail("ace");
-          var dv = new DataView(b);
-          if (dv.getUint32(4, true) !== id || dv.getUint32(8, true) !== at || dv.getUint16(16, true) !== nch) throw fail("ace");
-          for (var c2 = 0; c2 < nch; c2++) out[c2].set(new Float32Array(b.slice(20 + c2 * got * 4, 20 + (c2 + 1) * got * 4)), at);
-          return from(at + got);
-        });
-      }
-      return from(0);
-    }
-    return new Promise(function (res, rej) {
-      function handle(ev) {
-        if (ev.job !== id) return;
-        if (ev.event === "aceProgress") { if (onEvent) onEvent(ev); }
-        else if (ev.event === "aceError") { off(); var e = fail(ev.error || "ace"); e.code = ev.code || "failed"; rej(e); }
-        else if (ev.event === "aceDone") { off(); readAll(ev).then(res, rej); }
-      }
-      off = on(function (ev) {
-        if (ev.event === "closed") { off(); rej(fail("closed")); return; }
-        if (!id) { if (ev.job) pending.push(ev); return; }   // the bridge may speak before its answer
-        handle(ev);
-      });
-      cmd({ op: "aceRun", job: job, frames: frames, channels: frames ? chans.length : 0 }, 10000).then(function (j) {
-        id = j.job;
-        if (onEvent) onEvent({ event: "aceStart", job: id });
-        for (var at = 0; at < frames; at += BLOCK_FRAMES) {
-          var n = Math.min(BLOCK_FRAMES, frames - at), buf = new ArrayBuffer(20 + chans.length * n * 4), dv = new DataView(buf);
-          new Uint8Array(buf).set([79, 82, 65, 49], 0);   // "ORA1"
-          dv.setUint32(4, id, true); dv.setUint32(8, at, true); dv.setUint32(12, n, true); dv.setUint16(16, chans.length, true);
-          for (var c = 0; c < chans.length; c++) new Float32Array(buf, 20 + c * n * 4, n).set(chans[c].subarray(at, at + n));
-          ws.send(buf);
-        }
-        var p = pending; pending = [];
-        p.forEach(handle);
-      }, function (e) { off(); rej(e); });
-    });
-  }
-
   root.StudioBridge = {
     PORT: PORT, ID_RE: ID_RE, connect: connect, pair: pair, sendCode: sendCode, list: list, scan: scan,
     open: open, close: close, editor: editor, state: state, setState: setState, info: info, reset: reset, presets: presets, presetLoad: presetLoad,
     render: render, renderAll: renderAll, on: on,
     devices: devices, audioOpen: audioOpen, audioClose: audioClose, play: play, start: start, stop: stop, take: take,
-    liveOpen: liveOpen, liveSet: liveSet, liveClose: liveClose, midiDevices: midiDevices, midiTake: midiTake,
-    aceStatus: aceStatus, aceRun: aceRun, aceCancel: aceCancel,
-    aceCheck: aceCheck, aceInstall: aceInstall, aceInstallCancel: aceInstallCancel, aceUninstall: aceUninstall, connected: function () { return !!ws && ws.readyState === 1 && authed; },
+    liveOpen: liveOpen, liveSet: liveSet, liveClose: liveClose, midiDevices: midiDevices, midiTake: midiTake, connected: function () { return !!ws && ws.readyState === 1 && authed; },
     forget: function () { keepToken(""); if (ws) ws.close(); }
   };
 })(typeof window !== "undefined" ? window : this);
