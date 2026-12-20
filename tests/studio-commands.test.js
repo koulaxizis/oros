@@ -80,7 +80,7 @@ test("check: unknown commands, fields and values go back to the model; removals 
   assert.match(CMD.check([{ op: "deltrack" }]).err, /pick the tracks/);
   assert.match(CMD.check([{ op: "split", tracks: "1" }]).err, /give time or bar/);
   assert.match(CMD.check([{ op: "clip", time: 1, bar: 2 }]).err, /time or bar, not both/);
-  assert.match(CMD.check([{ op: "notes" }]).err, /give semis or vel/);
+  assert.match(CMD.check([{ op: "notes" }]).err, /give semis, vel, feel or lyrics/);
   assert.match(CMD.check([{ op: "addtrack", inst: "bass" }]).err, /inst is for a midi track/);
   assert.match(CMD.check([{ op: "clip", ids: "C1!" }]).err, /clip ids from read_in_app/);
   assert.match(CMD.check([{ op: "rename" }]).err, /title is missing/);
@@ -258,7 +258,7 @@ test("wiring: Studio loads the catalog on the first request and writes through i
 test("wiring: the Assistant reads Studio, and the card speaks of tracks and clips in EN, EL and DE", () => {
   assert.ok(!read("assistant/index.html").includes("../studio/"), "loaded on first use");
   const as = read("assistant/assistant.js");
-  assert.match(as, /studio: \["\.\.\/studio\/core\.js", "\.\.\/studio\/compose\.js", "\.\.\/studio\/commands\.js"\]/);   // D12: the composer before the commands
+  assert.match(as, /studio: \["\.\.\/studio\/core\.js", "\.\.\/studio\/compose\.js", "\.\.\/studio\/theory\.js", "\.\.\/studio\/commands\.js"\]/);   // D12 + TH-1: the composer and the score check before the commands
   assert.match(as, /studio: \{ mod: "StudioCommands", data: "oros-studio-data", prefs: "oros-studio-prefs", open: "cur", view: 1 \}/);
   assert.match(as, /s\.op === "remove" \|\| s\.op === "delpages" \|\| s\.op === "deltrack"/, "deleting tracks asks once more");
   assert.equal(C.EDIT_APP.studio.noun, "project");

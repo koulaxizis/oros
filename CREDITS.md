@@ -290,3 +290,4 @@ written from scratch after the idea.
 | App | Author | Licence of the app | In orOS |
 |---|---|---|---|
 | [Since Us](https://f-droid.org/packages/app.sinceus) | DerDieDasLian | GPL-3.0 | Together (counting the time together, milestones, moments) |
+| [music-skill](https://github.com/owoevan-dev/music-skill) (`review`) | owoevan-dev | MIT | Studio: the score check (`studio/theory.js`): which questions it asks, the held-clash and doubled-octave rules |

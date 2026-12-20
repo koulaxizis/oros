@@ -65,6 +65,8 @@
       var cal = OCC ? ctx.readJSON("oros-calendar-data") : null;
       // calendars shared with a household (calendar/house.js mirror)
       var hh = OCC ? ctx.readJSON("oros-calendar-hh") : null;
+      var own = {};
+      if (cal && Array.isArray(cal.events)) cal.events.forEach(function (x) { if (x && typeof x.id === "string") own[x.id] = 1; });
       if (hh && Array.isArray(hh.events) && hh.events.length) {
         cal = { events: (cal && Array.isArray(cal.events) ? cal.events : []).concat(hh.events),
                 deleted: cal && Array.isArray(cal.deleted) ? cal.deleted : [] };
@@ -91,6 +93,9 @@
             var note = typeof ev.note === "string" ? ev.note.split(/\r?\n/).filter(function (x) { return x.trim(); })[0] : "";
             if (note) more.push(note);
             if (place) acts.push({ k: "route", app: "maps", target: { routeTo: { query: place.slice(0, 200), name: title.slice(0, 120) } } });
+            // Πίνακας W6: an own event that does not repeat moves a day
+            // on in its window (saved on Save)
+            if (own[ev.id] && !OCC.validRecur(ev.recur)) acts.push({ k: "postpone", target: { postpone: { ev: ev.id, date: on } } });
             if (on === ctx.today && start && place && start > hmNow(ctx.now)) tip = w["tdy.tipLeave"].replace("{t}", start).replace("{p}", place);
             else if (on === ctx.addDays(ctx.today, 1) && start && start < "09:00") tip = w["tdy.tipEarly"].replace("{t}", start);
             out.push({ id: "ev:" + ev.id + ":" + on, due: on, kind: "event",

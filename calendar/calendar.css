@@ -1944,3 +1944,8 @@ dialog#gu-dlg::backdrop, dialog#gu-pick::backdrop, dialog#gu-tix::backdrop, dial
 .zn-name { font-weight: 600; overflow-wrap: anywhere; }
 .zn-sub { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
 .zn-msg:empty, .zn-msg[hidden] { display: none; }
+
+/* GL-CAL-YEARLY: more reminders under the first one (up to 4 more). */
+.rem-more { display: grid; gap: 6px; }
+.rem-more:empty { display: none; }
+.ev-form .rem-add { justify-self: start; }

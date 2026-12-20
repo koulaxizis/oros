@@ -34,7 +34,7 @@
   var LIM = { events: 50000, labels: 500, id: 200, title: 80, note: 500, location: 150, label: 40 };
   // The same lists as calendar.js (REMIND_PRESETS, VALID_COLORS =
   // LABEL_PALETTE + the Contacts brown).
-  var REMIND_PRESETS = [5, 15, 30, 60, 1440, 4320, 7200];
+  var REMIND_PRESETS = [5, 15, 30, 60, 1440, 4320, 7200, 10080, 20160, 43200];
   var VALID_COLORS = ["#d4af37", "#a78bfa", "#7aa2f7", "#9ece6a",
                       "#e06c75", "#ff9e64", "#4ec9b0", "#f28fb6", "#c8a96e"];
   // Untouched seed labels (mtime 0) are stored with one English name
@@ -100,6 +100,8 @@
       mtime: num(e.mtime)
     };
     if (start && validTzName(e.tz)) out.tz = e.tz;     // last key, only when set (as calendar.js)
+    var more = OCC && typeof OCC.normRemindMore === "function" ? OCC.normRemindMore(e.remindMore, out.remindMin) : null;
+    if (more) out.remindMore = more;                     // GL-CAL-YEARLY, after tz (as calendar.js)
     return out;
   }
   function normLabel(l) {

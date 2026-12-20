@@ -64,7 +64,10 @@ test("the Automations summary explains runs and never carries what a notice said
   assert.strictEqual(sum.runs[0].time, "09:05");
   assert.match(sum.runs[0].result, /notice shown/);
   assert.ok(sum.runs[1].gone);
-  assert.ok(!/said/.test(JSON.stringify(sum)));
+  // rule ids are random and may hold the letters "said" (CI health ci-health#13)
+  let js = JSON.stringify(sum);
+  for (const r of d.rules) js = js.split(r.id).join("#");
+  assert.ok(!/said/.test(js));
   const pv = S.preview(sum, "el");
   assert.ok(pv.some((l) => /09:05 · Urgent mail · εμφανίστηκε ειδοποίηση/.test(l)));
   assert.ok(pv.some((l) => /\(ανενεργός\)/.test(l)));
