@@ -3,8 +3,11 @@ The newest changes come first. When orOS updates itself, the update notice opens
 
 orOS is free and made by one person. If it is useful to you, [here are three ways to support it](https://useoros.online/support/): an orOS t-shirt, mug or sticker, a one-time donation, or hiring me. Nothing is unlocked: everything stays free.
 
-## Version 10.55.00
+## Version 10.56.00
 - **The Dashboard's feed folder on every device.** Set the folder of feed files once, on any device, and the Dashboard uses it on all of them.
+
+## Version 10.55.00
+- **Zip files from Mail for Claude.** Through orOS Gate, Claude can keep a mailed archive as it came, see a ZIP's file list, or put a ZIP's files in a folder of Claude's: only new files, each one you can undo, never a program, a script, an archive inside it or a path outside the folder. The Assistant can do the same, with a card for each file.
 
 ## Version 10.54.00
 - **The Dashboard at the start.** Open the Dashboard when orOS starts: a new switch in Settings › Appearance, on this device. On a new device the Dashboard is also the first icon of the Dock.
