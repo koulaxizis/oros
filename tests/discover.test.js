@@ -71,7 +71,7 @@ test("the shell notes first opens, ticks the weekly notice, and Settings names t
   assert.match(host, /registerSlice\("discover", sliceGet, sliceSet, null, C\.merge\)/);
   assert.match(host, /key: "week-" \+ week,/);
   assert.match(host, /var NOTICE_HOUR = 10;/);
-  assert.ok(read("notifications.js").includes("'gamecenter', 'discover'];"));
+  assert.ok(read("notifications.js").includes("'gamecenter', 'discover', 'programs'];"));
   assert.ok(read("settings/settings.js").includes('id === "discover" ? t("n.discover")'));
 });
 
