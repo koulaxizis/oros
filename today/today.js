@@ -1590,19 +1590,16 @@
     var head = node.querySelector(".group-head, .tips-head, .cash-head, .ai-head");
     var text = wDesc(it.id);
     if (!head || !text || text === "d." + it.id) return;
-    var b = el("button", "about-btn");
-    b.type = "button";
-    b.innerHTML = SVG.info;               // static icon, never data
-    b.title = t("ab.what");
-    b.setAttribute("aria-label", t("ab.whatOf", { w: shownName(it) }));
-    b.setAttribute("aria-expanded", "false");
     var p = el("p", "w-about", text);
     p.hidden = true;
-    b.addEventListener("click", function (e) {
+    var b = iconButton("about-btn", SVG.info, t("ab.whatOf", { w: shownName(it) }), function (e) {
       e.stopPropagation();
       p.hidden = !p.hidden;
       b.setAttribute("aria-expanded", p.hidden ? "false" : "true");
     });
+    b.className = "about-btn";
+    b.title = t("ab.what");
+    b.setAttribute("aria-expanded", "false");
     if (head.tagName === "BUTTON") {          // a fold button: the ⓘ goes beside it
       var row = el("div", "head-row");
       head.parentNode.insertBefore(row, head);
