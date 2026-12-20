@@ -133,6 +133,7 @@
       "s.eveOff": "Off", "wk.line": "Next 7 days: {l}",
       // Πίνακας W1a: «Προσοχή» + feed files (today/attn.js)
       "w.attn": "Attention",
+      "tab.bar": "Show", "tab.all": "Everything", "tab.money": "Money", "tab.work": "Work", "tab.shop": "Shop & publishing", "tab.life": "Home & me", "tab.empty": "Nothing here right now.", "tab.n": "{t}, {n} need you",
       "d.attn": "What needs you, from every app and feed: now, soon, deadlines, good to know",
       "w.feeds": "Feed files",
       "d.feeds": "A folder of feed files that routines, sites or other apps write",
@@ -309,6 +310,7 @@
       "s.eve": "Το αύριο από το βράδυ", "s.eveHint": "Από αυτή την ώρα το Σήμερα δείχνει πρώτα το αύριο, για να ετοιμαστείς από απόψε.",
       "s.eveOff": "Κλειστό", "wk.line": "Επόμενες 7 μέρες: {l}",
       "w.attn": "Προσοχή",
+      "tab.bar": "Προβολή", "tab.all": "Όλα", "tab.money": "Χρήματα", "tab.work": "Δουλειά", "tab.shop": "Κατάστημα & Εκδόσεις", "tab.life": "Σπίτι & εγώ", "tab.empty": "Τίποτα εδώ αυτή τη στιγμή.", "tab.n": "{t}, {n} σε χρειάζονται",
       "d.attn": "Ό,τι σε χρειάζεται, από κάθε εφαρμογή και ροή: τώρα, σύντομα, προθεσμίες, για να ξέρεις",
       "w.feeds": "Αρχεία ροής",
       "d.feeds": "Ένας φάκελος με αρχεία ροής που γράφουν ρουτίνες, sites ή άλλες εφαρμογές",
@@ -574,6 +576,59 @@
   }
   var editing = false;
 
+  // Tabs (Πίνακας W22, BR-TODAY-37): which lens is open, this device only.
+  var TAB_KEY = "oros-today-tab";
+  var tab = (function () { try { return L.normTab(localStorage.getItem(TAB_KEY)); } catch (e) { return "all"; } })();
+  function setTab(id) {
+    tab = L.normTab(id);
+    try { if (tab === "all") localStorage.removeItem(TAB_KEY); else localStorage.setItem(TAB_KEY, tab); } catch (e) {}
+  }
+  function lens() { return editing || sets.mode === "focus" ? "all" : tab; }
+  function areaOf(app) {
+    var S = window.OrosSignal, m = S && S.APP_AREA;
+    return m && typeof app === "string" && Object.prototype.hasOwnProperty.call(m, app) ? m[app] : "";
+  }
+  function focusTab() {
+    setTimeout(function () { var n = document.querySelector('.tabs .tab[aria-selected="true"]'); if (n) n.focus(); }, 0);
+  }
+  function tabBar() {
+    if (editing || sets.mode === "focus") return null;
+    var AT = window.OrosTodayAttn, counts = null;
+    try { counts = AT && typeof AT.counts === "function" ? AT.counts(attnCtx()) : null; } catch (e) { counts = null; }
+    var bar = el("div", "tabs");
+    bar.setAttribute("role", "tablist");
+    bar.setAttribute("aria-label", t("tab.bar"));
+    L.TAB_IDS.forEach(function (id, i) {
+      var on = id === tab;
+      var b = el("button", "tab");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+      b.appendChild(el("span", "tab-name", t("tab." + id)));
+      var n = counts && counts[id] ? counts[id] : 0;
+      if (n && id !== "all") {
+        b.appendChild(el("span", "count", String(n)));
+        b.setAttribute("aria-label", t("tab.n", { t: t("tab." + id), n: n }));
+      }
+      b.addEventListener("click", function () { if (id !== tab) { setTab(id); render(); focusTab(); } });
+      b.addEventListener("keydown", function (e) {
+        var k = e.key, j = -1;
+        if (k === "ArrowRight" || k === "ArrowDown") j = (i + 1) % L.TAB_IDS.length;
+        else if (k === "ArrowLeft" || k === "ArrowUp") j = (i + L.TAB_IDS.length - 1) % L.TAB_IDS.length;
+        else if (k === "Home") j = 0;
+        else if (k === "End") j = L.TAB_IDS.length - 1;
+        if (j < 0) return;
+        e.preventDefault();
+        setTab(L.TAB_IDS[j]);
+        render();
+        focusTab();
+      });
+      bar.appendChild(b);
+    });
+    return bar;
+  }
+
   // Saved layouts and modes (Πίνακας W2b): this device only.
   var SETS_KEY = "oros-today-sets";
   var sets = (function () {
@@ -714,9 +769,12 @@
     if (dc) main.appendChild(dc);
     var mb = modeBar();
     if (mb) main.appendChild(mb);
+    var tb = tabBar();
+    if (tb) main.appendChild(tb);
+    document.body.classList.toggle("has-tabs", !!tb);
     if (!editing && sets.mode === "focus") main.appendChild(el("div", "note", t("m.focusNote")));
     var on = L.ids(layout);
-    var parts = L.distribute(res.groups, on);
+    var parts = L.partsInTab(L.distribute(res.groups, on), lens(), areaOf);
     // "Nothing for today": nothing late or due today in any widget.
     var due = 0, soon = 0;
     on.forEach(function (id) {
@@ -734,7 +792,7 @@
       node.setAttribute("data-i", String(k++));
       cols.appendChild(node);
     }
-    var at = 0;
+    var at = 0, shown = 0;
     // W15: outside Customise the command bar, then «Προσοχή» (each on
     // its own, not in a group) come first under the title (stable sort).
     L.blocks(layout).sort(function (a, b) { return editing ? 0 : cmdFirst(b) - cmdFirst(a); }).forEach(function (b) {
@@ -744,10 +802,14 @@
         var i = at++;
         if (editing) { put(editCard(it, i)); return; }
         if (b.group && b.group.min) return;
-        put(win(widget(it, parts, res, !due && emptyAt === it.id, soon), it));
+        if (!L.inTab(it.id, lens())) return;
+        var node = widget(it, parts, res, !due && emptyAt === it.id && lens() === "all", soon);
+        if (node && it.id !== "cmd" && it.id !== "ask") shown++;
+        put(win(node, it));
       });
     });
     if (!layout.items.length) cols.appendChild(el("div", "empty wide", t("noWidgets")));
+    else if (!editing && lens() !== "all" && !shown) cols.appendChild(el("div", "empty wide tab-empty", t("tab.empty")));
     main.appendChild(cols);
     if (editing) main.appendChild(addPanel());
     paintClocks();
@@ -841,9 +903,9 @@
       return group(it, t(id === "overdue" ? "overdue" : "today"), headParts(list), id === "overdue" ? "late" : "", res.today);
     }
     if (id === "soon") {
-      if (!list.length && !weekLine()) return null;
+      var wl = lens() === "all" ? weekLine() : "";
+      if (!list.length && !wl) return null;
       var sg = group(it, t("soon"), headParts(list), "", res.today);
-      var wl = weekLine();
       if (wl) sg.appendChild(el("div", "more week", wl));
       return sg;
     }
@@ -870,7 +932,7 @@
   }
   function attnCtx() {
     return { t: t, el: el, shellOf: shellOf, iconFor: iconFor, host: host, toast: toast, locale: loc,
-             check: checkRow, res: last, focus: sets.mode === "focus", render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
+             check: checkRow, res: last, focus: sets.mode === "focus", tab: lens(), inTab: L.areaInTab, render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
   }
 
   function topLines(rows, it) {

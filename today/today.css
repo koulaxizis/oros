@@ -453,7 +453,8 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 @media (max-width: 600px) {
   .disc.slim { flex-wrap: wrap; row-gap: 4px; }
   .disc.slim .disc-head { flex-basis: 100%; }
-  .disc.slim .disc-acts { width: 100%; justify-content: flex-end; }
+  .disc.slim .disc-acts { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+  .disc.slim .disc-acts .txt-btn { white-space: nowrap; }
 }
 
 /* Tips of the day (T2, BR-TODAY-16) */
@@ -648,3 +649,27 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .ai-provs li { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
 .ai-provs .cash-t { flex: 0 1 auto; }
 .ai-provs .cash-a { flex: 0 1 auto; min-width: 0; white-space: normal; color: var(--text-dim); }
+
+/* ---------- Πίνακας W22: tabs (BR-TODAY-37) ---------- */
+.tabs { display: flex; gap: 6px; margin: 0 0 12px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs .tab {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 4px 14px; border-radius: 999px;
+  border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 0.9rem; cursor: pointer;
+}
+.tabs .tab:hover { background: var(--accent-soft); }
+.tabs .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #111); font-weight: 700; }
+.tabs .tab .count { margin: 0; }
+.tabs .tab[aria-selected="true"] .count { background: rgba(0, 0, 0, 0.18); color: inherit; }
+.tab-empty { padding: 24px 12px; text-align: center; color: var(--text-dim); }
+/* Phones: the tabs sit at the bottom, under the thumb. */
+@media (max-width: 600px) {
+  .tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--panel-bg, var(--bg)); border-top: 1px solid var(--border);
+  }
+  .tabs .tab { min-height: 40px; padding: 4px 12px; }
+  body.has-tabs #main { padding-bottom: 72px; }
+}

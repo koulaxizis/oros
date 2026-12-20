@@ -402,5 +402,13 @@ orosPack("de", "today", {
  "k.plan": "Plane meinen Tag",
  "k.meet": "Nächstes Treffen",
  "a.forgot": "Vergessen",
- "a.forgotN": "{n} seit zwei Wochen oder länger überfällig"
+ "a.forgotN": "{n} seit zwei Wochen oder länger überfällig",
+ "tab.bar": "Ansicht",
+ "tab.all": "Alles",
+ "tab.money": "Geld",
+ "tab.work": "Arbeit",
+ "tab.shop": "Shop & Verlag",
+ "tab.life": "Zuhause & ich",
+ "tab.empty": "Hier gerade nichts.",
+ "tab.n": "{t}, {n} brauchen dich"
 });

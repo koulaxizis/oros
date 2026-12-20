@@ -319,6 +319,26 @@
     return li;
   }
 
+  // Πίνακας W22 (BR-TODAY-37): a tab keeps the signals of its areas.
+  function inTab(ctx, lists, tab) {
+    tab = tab || ctx.tab;
+    if (!tab || tab === "all" || typeof ctx.inTab !== "function") return lists;
+    return lists.map(function (l) { return (l || []).filter(function (s) { return ctx.inTab(s && s.area, tab); }); });
+  }
+  // How many signals each tab holds (the tab bar's counts): what the
+  // tab's Attention would list, snoozed, muted and closed areas left out.
+  function counts(ctx) {
+    var res = ctx.res;
+    if (!res || !S) return null;
+    var own = S.fromRows(res, { late1: "", lateN: "", today: "", soon: "", open: "" });
+    var lists = [own].concat(feedItems(ctx));
+    var st = S.prune(load(), res.today), out = {};
+    ["all", "money", "work", "shop", "life"].forEach(function (id) {
+      out[id] = S.rank(inTab(ctx, lists, id), st, res.today).total;
+    });
+    return out;
+  }
+
   function widget(it, ctx) {
     var res = ctx.res, today = res.today;
     var own = S.fromRows(res, {
@@ -327,7 +347,7 @@
     });
     state = S.prune(load(), today);
     rowActs = actsFrom(res);
-    var r = S.rank([own].concat(feedItems(ctx)), state, today);
+    var r = S.rank(inTab(ctx, [own].concat(feedItems(ctx))), state, today);
     var box = ctx.shellOf(it);
     box.className += " group attn";
     var head = ctx.el("div", "group-head attn-head");
@@ -603,7 +623,7 @@
   }
 
   window.OrosTodayAttn = {
-    widget: widget, feedsWidget: feedsWidget, settings: settings, rows: rows,
+    widget: widget, feedsWidget: feedsWidget, settings: settings, rows: rows, counts: counts,
     refreshFeeds: refreshFeeds, refreshUrls: refreshUrls, state: function () { return S.normState(state); }
   };
 })();

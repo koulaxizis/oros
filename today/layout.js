@@ -635,6 +635,60 @@
     return out;
   }
 
+  // Πίνακας W22 (BR-TODAY-37): tabs over the Dashboard, each a lens
+  // over the same screen (nothing moves, nothing is saved per tab).
+  // A tab keeps the widgets that belong to it, and inside the shared
+  // lists (Attention, top lines, Overdue, Today, Coming up) only the
+  // rows of its areas (OrosSignal.APP_AREA). A row or a signal with no
+  // area (a feed or a site that sends none) counts as Work.
+  var TABS = [
+    { id: "all", areas: null },
+    { id: "money", areas: ["money"] },
+    { id: "work", areas: ["work", "system", "learning", ""] },
+    { id: "shop", areas: ["shop"] },
+    { id: "life", areas: ["home", "health", "family", "travel", "personal"] }
+  ];
+  var TAB_IDS = TABS.map(function (x) { return x.id; });
+  // "*" = every tab (rows filtered where it is a list); [] = Everything only.
+  var W_TABS = {
+    cmd: "*", ask: "*", attn: "*", top: "*", overdue: "*", today: "*", soon: "*",
+    agenda: ["work"], tips: [], clock: [], feeds: ["work"],
+    weather: ["life"], water: ["life"], habits: ["life"], together: ["life"],
+    events: ["work"], todos: ["work"], cash: ["money"], ai: ["money", "work"]
+  };
+  function normTab(id) { return TAB_IDS.indexOf(id) >= 0 ? id : "all"; }
+  function inTab(widgetId, tab) {
+    tab = normTab(tab);
+    if (tab === "all") return true;
+    if (isExt(widgetId)) return tab === "shop";
+    var w = Object.prototype.hasOwnProperty.call(W_TABS, widgetId) ? W_TABS[widgetId] : [];
+    return w === "*" || w.indexOf(tab) >= 0;
+  }
+  function areaInTab(area, tab) {
+    tab = normTab(tab);
+    if (tab === "all") return true;
+    var a = typeof area === "string" ? area : "";
+    for (var i = 0; i < TABS.length; i++) if (TABS[i].id === tab) return TABS[i].areas.indexOf(a) >= 0;
+    return false;
+  }
+  // parts (distribute()) with only the rows of the tab; areaOf(app) → area.
+  function partsInTab(parts, tab, areaOf) {
+    tab = normTab(tab);
+    if (tab === "all") return parts;
+    var out = {};
+    Object.keys(parts || {}).forEach(function (id) {
+      out[id] = (parts[id] || []).map(function (p) {
+        var rows = (p.rows || []).filter(function (r) { return areaInTab(areaOf(r && r.app), tab); });
+        var n = {};
+        Object.keys(p).forEach(function (k) { n[k] = p[k]; });
+        n.rows = rows;
+        if (rows.length !== (p.rows || []).length) n.more = 0;
+        return n;
+      }).filter(function (p) { return p.rows.length; });
+    });
+    return out;
+  }
+
   var api = {
     VER: VER, WIDGETS: WIDGETS, ORDER: ORDER, EXT_MAX: EXT_MAX, isExt: isExt, spec: spec, DEFAULT: DEFAULT, SIZES: SIZES,
     PROFILES: PROFILES, PROFILE_ORDER: PROFILE_ORDER, profile: profile, profileOf: profileOf,
@@ -648,6 +702,7 @@
     savedLayout: savedLayout, exportSets: exportSets, parseImport: parseImport, importInto: importInto,
     autoMode: autoMode, modeAt: modeAt, tap: tap, switchMode: switchMode, setTheme: setTheme,
     addAuto: addAuto, dropAuto: dropAuto, setChips: setChips,
+    TABS: TABS, TAB_IDS: TAB_IDS, normTab: normTab, inTab: inTab, areaInTab: areaInTab, partsInTab: partsInTab,
     distribute: distribute, FOLD_AT: FOLD_AT, isNameday: isNameday, fold: fold, stack: stack
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
