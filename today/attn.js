@@ -44,7 +44,7 @@
   }
   var state = load();
   var shownOpen = {};                    // session: which item's «Γιατί» is open
-  var showFolded = false;
+  var showFolded = false, showForgot = false;
 
   // ---------- Feed folder ----------
   var feeds = { folder: "", at: 0, list: [], busy: null };
@@ -276,6 +276,23 @@
     if (!ctx.focus) ["soon", "deadline", "fyi"].forEach(function (lv) {
       section(lv, r.rest.filter(function (s) { return s.level === lv; }));
     });
+    // «Ξεχασμένα» (W4b): folded under one button, after the rest.
+    if (r.forgotten.length && !ctx.focus) {
+      box.appendChild(ctx.el("div", "day-head attn-lv lv-forgot", ctx.t("a.forgot")));
+      var fl = ctx.el("ul", "rows");
+      r.forgotten.forEach(function (s) { fl.appendChild(itemEl(ctx, s, today)); });
+      fl.hidden = !showForgot;
+      var fw = ctx.el("div", "attn-fold");
+      var fgb = button(ctx, "det-act", ctx.t("a.forgotN", { n: r.forgotten.length }), function () {
+        showForgot = !showForgot;
+        fl.hidden = !showForgot;
+        fgb.setAttribute("aria-expanded", showForgot ? "true" : "false");
+      });
+      fgb.setAttribute("aria-expanded", showForgot ? "true" : "false");
+      fw.appendChild(fgb);
+      fw.appendChild(fl);
+      box.appendChild(fw);
+    }
     if (r.hidden || r.off) {
       var foot = ctx.el("div", "more attn-foot");
       var bits = [];
@@ -301,7 +318,7 @@
     var today = ctx.res ? ctx.res.today : "";
     state = S.prune(state, today);
     var r = S.rank([list], state, today);
-    var all = r.now.concat(r.folded, r.rest);
+    var all = r.now.concat(r.folded, r.rest, r.forgotten);
     if (!all.length) return null;
     var ul = ctx.el("ul", "rows");
     all.forEach(function (s) { ul.appendChild(itemEl(ctx, s, today)); });

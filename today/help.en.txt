@@ -157,6 +157,9 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - Its buttons start the `Briefing`, the `Evening briefing` (tomorrow first, in at most five lines) and the `Weekly review` (what is still late and the next seven days). On Sundays the weekly review is marked; in the evening, the evening briefing.
 - `Read my day aloud` reads five short lines about today with this device's own voices (Read aloud in Settings › Accessibility must be on). Nothing leaves the device and no amounts are read.
 - The card shows only when the Assistant is set up with a service that can read your data.
+- `Plan my day` asks for a plan of the rest of today in the free stretches between your events; `Next meeting` prepares a short card for your next meeting with other people (what is open with them, points to raise).
+- `Note it` hands what you typed to the Assistant to put in the right app (a task, an event, a note, an expense). Its cards ask before anything is added.
+- In `Attention`, what has been late for two weeks or more moves to `Forgotten`, folded under one button: finish it, move it or let it go.
 
 ## Keyboard shortcuts
 - [[Ctrl+Alt+Shift+Y]] opens Today from anywhere in orOS.

@@ -1131,7 +1131,10 @@
   //   weekly review: what is still late and the next 7 days), ask (the
   //   person's own question «Ρώτα τον Πίνακα», answered from the same
   //   summaries). The question rides on the message as brief.q.
-  var BRIEF_KINDS = ["day", "evening", "week", "ask"];
+  // W4b (Π20, Π25): plan (the rest of today in the free stretches),
+  // meet (a card for the next meeting with other people).
+  var BRIEF_KINDS = ["day", "evening", "week", "ask", "plan", "meet"];
+  var MEET_FIRST = ["calendar", "crm", "contacts", "todo", "invoices"];
   var BRIEF_Q_MAX = 500;
   function briefKind(k) { return BRIEF_KINDS.indexOf(k) >= 0 ? k : "day"; }
   function briefQ(q) {
@@ -1148,12 +1151,13 @@
     ids.forEach(function (id) {
       if (typeof id === "string" && /^[a-z0-9_-]{1,40}$/.test(id) && !BRIEF_SKIP[id]) have[id] = 1;
     });
-    BRIEF_FIRST.forEach(function (id) { if (have[id]) { out.push(id); delete have[id]; } });
+    (kind === "meet" ? MEET_FIRST : BRIEF_FIRST).forEach(function (id) { if (have[id]) { out.push(id); delete have[id]; } });
     ids.forEach(function (id) { if (have[id]) { out.push(id); delete have[id]; } });
     return out.slice(0, BRIEF_MAX).map(function (id) {
       var d = BRIEF_DAYS[id] || 1;
       if (kind === "evening") d = Math.max(d, 2);
       if (kind === "week" || kind === "ask") d = 7;
+      if (kind === "meet") d = Math.max(d, 2);
       return { app: id, days: d };
     });
   }
@@ -1186,6 +1190,16 @@
       "- the next 7 days, day by day, only what matters;",
       "- this month's money so far, if Budget is there;",
       "- at most 3 suggestions for the week (what to do first, what to move)."
+    ] : kind === "plan" ? [
+      "[Day plan] The user asked for a plan for the rest of today" + (date ? " (" + date + ")" : "") + ". From the summaries below, worked out on their device, in the user's language and at most 8 short lines:",
+      "- keep the events with a time where they are;",
+      "- put what is late and what is due today into the free stretches between them, the most urgent first, with a time for each;",
+      "- say what does not fit and could move to another day."
+    ] : kind === "meet" ? [
+      "[Next meeting] The user asked to get ready for their next meeting" + (date ? " (" + date + ")" : "") + ". From the summaries below, worked out on their device, find the next event today or tomorrow with other people and give a short card in the user's language:",
+      "- who, when and where;",
+      "- what is open with them (CRM, tasks, invoices, contracts) and any date of theirs coming up (a birthday, a name day);",
+      "- at most 3 points to raise. If there is no such meeting, say so in one line."
     ] : kind === "ask" ? [
       "[Ask the Dashboard] The user asked on their Dashboard" + (date ? " on " + date : "") + ": " + JSON.stringify(q),
       "Answer that question from the summaries below, worked out on their device, in the user's language, short and to the point. Say so when the summaries don't hold the answer."

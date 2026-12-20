@@ -343,5 +343,12 @@ orosPack("de", "today", {
  "k.today1": "Eine Sache für heute.",
  "k.todayN": "{n} Dinge für heute.",
  "k.first": "Zuerst: {t} um {h}.",
- "k.soon": "{n} weitere in den nächsten Tagen."
+ "k.soon": "{n} weitere in den nächsten Tagen.",
+ "k.cap": "Notieren",
+ "k.capHint": "Der Assistent legt es in der richtigen App ab (Aufgabe, Termin, Notiz, Ausgabe); er fragt vorher.",
+ "k.capPre": "Füge das in die richtige orOS-App ein: ",
+ "k.plan": "Plane meinen Tag",
+ "k.meet": "Nächstes Treffen",
+ "a.forgot": "Vergessen",
+ "a.forgotN": "{n} seit zwei Wochen oder länger überfällig"
 });

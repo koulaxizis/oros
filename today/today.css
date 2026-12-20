@@ -468,6 +468,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .attn-lv.lv-now::before { background: var(--danger); }
 .attn-lv.lv-soon::before { background: var(--accent); }
 .attn-lv.lv-deadline::before { background: #e0a35a; }
+.attn-lv.lv-forgot::before { background: var(--border); }
 .attn-row.lv-now .r-title { font-weight: 700; }
 .attn-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft); flex: none; }
 .attn-row .open[disabled] { cursor: default; }

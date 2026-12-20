@@ -72,6 +72,8 @@ orosPack("de", "assistant", {
  "brief.msg": "Briefing für {date}",
  "brief.msgEve": "Abend-Briefing für {date}",
  "brief.msgWeek": "Wochenrückblick für {date}",
+ "brief.msgPlan": "Tagesplan: {date}",
+ "brief.msgMeet": "Bereit für das nächste Treffen ({date})",
  "brief.no": "Ohne diese",
  "brief.noApps": "Erlaube zuerst einige Apps unter Einstellungen → Deine Daten.",
  "brief.none": "Nichts für ein Briefing: Deine Apps haben nichts für heute oder diese Woche.",

@@ -39,6 +39,7 @@
   // Personal sources are off until the person turns them on (spec §7).
   var AREAS_OFF = { personal: 1, health: 1, family: 1 };
   var NOW_MAX = 7;                 // «ΤΩΡΑ» items shown open (Π16)
+  var FORGOT_DAYS = 14;            // «Ξεχασμένα»: late this many days (Π19)
   var MAX_ITEMS = 200;             // per producer
   var LEN = { id: 80, title: 120, source: 40, label: 32, why: 200, link: 500, name: 40 };
   var FEED_MAX_BYTES = 512 * 1024;
@@ -170,6 +171,7 @@
     var why = plain(x.why, LEN.why);
     if (why) s.why = why;
     if (own && typeof x.app === "string" && APP_ID_RE.test(x.app)) s.app = x.app;
+    if (own && typeof x.late === "number" && x.late >= 1 && x.late < 100000) s.late = Math.floor(x.late);
     return s;
   }
 
@@ -370,7 +372,7 @@
     tr = isObj(tr) ? tr : {};
     function T(k, n) { var s = typeof tr[k] === "string" ? tr[k] : k; return s.split("{n}").join(String(n)); }
     var out = [];
-    function one(r, level, why) {
+    function one(r, level, why, late) {
       if (!r || r.kind !== "task" || typeof r.app !== "string" || !APP_ID_RE.test(r.app)) return;
       var rid = String(r.id == null ? "" : r.id).replace(/[^A-Za-z0-9._:-]/g, "_").slice(0, 60);
       if (!rid) return;
@@ -384,13 +386,14 @@
         app: r.app,
         action: { label: tr.open || "Open", kind: "app", app: r.app, target: r.target === undefined ? null : r.target }
       };
+      if (late) item.late = late;
       if (has(APP_AREA, r.app)) item.area = APP_AREA[r.app];
       var s = norm(item, { id: "oros", name: "orOS" }, true);
       if (s) out.push(s);
     }
     (g.overdue || []).forEach(function (r) {
       var n = r.due && res.today ? Math.max(1, Math.round((Date.parse(res.today + "T00:00:00Z") - Date.parse(r.due + "T00:00:00Z")) / 86400000)) : 1;
-      one(r, "now", n === 1 ? T("late1", 1) : T("lateN", n));
+      one(r, "now", n === 1 ? T("late1", 1) : T("lateN", n), n);
     });
     (g.today || []).forEach(function (r) { one(r, "now", T("today", 0)); });
     (g.soon || []).forEach(function (d) {
@@ -504,9 +507,12 @@
       });
     });
     all.sort(byUrgency);
-    var now = all.filter(function (s) { return s.level === "now"; });
+    // «Ξεχασμένα» (Π19, W4b): orOS's own rows late FORGOT_DAYS or more
+    // leave «ΤΩΡΑ» for a folded list of their own.
+    var forgotten = all.filter(function (s) { return s.level === "now" && s.late >= FORGOT_DAYS; });
+    var now = all.filter(function (s) { return s.level === "now" && !(s.late >= FORGOT_DAYS); });
     return {
-      now: now.slice(0, NOW_MAX), folded: now.slice(NOW_MAX),
+      now: now.slice(0, NOW_MAX), folded: now.slice(NOW_MAX), forgotten: forgotten,
       rest: all.filter(function (s) { return s.level !== "now"; }),
       hidden: hidden, off: off, total: all.length
     };
@@ -514,7 +520,7 @@
 
   var api = {
     VERSION: VERSION, LEVELS: LEVELS, AREAS: AREAS, AREAS_OFF: AREAS_OFF, APP_AREA: APP_AREA,
-    NOW_MAX: NOW_MAX, MAX_ITEMS: MAX_ITEMS, LEN: LEN, FEED_MAX_BYTES: FEED_MAX_BYTES,
+    NOW_MAX: NOW_MAX, FORGOT_DAYS: FORGOT_DAYS, MAX_ITEMS: MAX_ITEMS, LEN: LEN, FEED_MAX_BYTES: FEED_MAX_BYTES,
     STALE_FILE_S: STALE_FILE_S, STALE_URL_S: STALE_URL_S,
     plain: plain, normDue: normDue, dueDay: dueDay, normAmount: normAmount, normUrl: normUrl,
     norm: norm, sig: sig, cleanList: cleanList, parseFeed: parseFeed, stale: stale, fromRows: fromRows,

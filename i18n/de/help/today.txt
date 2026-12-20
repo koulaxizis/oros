@@ -127,6 +127,8 @@ Das Widget füllt sich, während orOS offen ist, und bleibt von selbst aktuell, 
 ## Frag die Übersicht
 - `Frag die Übersicht` nimmt eine Frage zu deinem Tag. Sie geht mit den Zusammenfassungen deiner Apps an den Assistenten und deinen eigenen KI-Dienst; zuerst siehst du die Apps mit „Erst fragen“, Apps mit „Nie“ werden nicht gelesen.
 - Die Knöpfe starten `Briefing`, `Abend-Briefing` (zuerst morgen, höchstens fünf Zeilen) und `Wochenrückblick`.
+- `Plane meinen Tag` plant den Rest des Tages in den freien Zeiten; `Nächstes Treffen` bereitet eine kurze Karte für dein nächstes Treffen vor; `Notieren` gibt deinen Text an den Assistenten, der ihn nach Rückfrage in die richtige App legt.
+- In `Achtung` landet, was seit zwei Wochen oder länger überfällig ist, unter `Vergessen`.
 - `Lies mir meinen Tag vor` liest fünf kurze Zeilen mit den Stimmen dieses Geräts (Vorlesen in Einstellungen › Bedienungshilfen muss an sein). Nichts verlässt das Gerät, Beträge werden nicht gelesen.
 
 ## Tastenkürzel

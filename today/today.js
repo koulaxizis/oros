@@ -186,6 +186,9 @@
       "k.l1": "Today is {d}.", "k.late0": "Nothing is late.", "k.late1": "One thing is late.", "k.lateN": "{n} things are late.",
       "k.today0": "Nothing else is due today.", "k.today1": "One thing for today.", "k.todayN": "{n} things for today.", "k.first": "First: {t} at {h}.",
       "k.soon": "{n} more in the next days.",
+      "k.cap": "Note it", "k.capHint": "The Assistant puts it in the right app (a task, an event, a note, an expense); it asks before adding.", "k.capPre": "Add this to the right orOS app: ",
+      "k.plan": "Plan my day", "k.meet": "Next meeting",
+      "a.forgot": "Forgotten", "a.forgotN": "{n} late for two weeks or more",
       // Πίνακας W3: sites' widgets (today/ext.js), feeds from a web address (today/attn.js)
       "x.sites": "From your sites", "x.sitesHint": "Widgets your shops and sites offer through orOS Connect. They send data only: orOS draws them itself.",
       "x.fromSite": "From {s}", "x.d": "A widget from {s}, drawn by orOS from its data", "x.newer": "Needs a newer orOS",
@@ -338,6 +341,9 @@
       "k.l1": "Σήμερα είναι {d}.", "k.late0": "Τίποτα δεν είναι εκπρόθεσμο.", "k.late1": "Ένα πράγμα είναι εκπρόθεσμο.", "k.lateN": "{n} πράγματα είναι εκπρόθεσμα.",
       "k.today0": "Τίποτε άλλο για σήμερα.", "k.today1": "Ένα πράγμα για σήμερα.", "k.todayN": "{n} πράγματα για σήμερα.", "k.first": "Πρώτο: {t} στις {h}.",
       "k.soon": "{n} ακόμη τις επόμενες μέρες.",
+      "k.cap": "Σημείωσέ το", "k.capHint": "Ο Βοηθός το βάζει στη σωστή εφαρμογή (εργασία, γεγονός, σημείωση, έξοδο)· ρωτά πριν το προσθέσει.", "k.capPre": "Πρόσθεσε αυτό στη σωστή εφαρμογή του orOS: ",
+      "k.plan": "Πλάνο ημέρας", "k.meet": "Επόμενη συνάντηση",
+      "a.forgot": "Ξεχασμένα", "a.forgotN": "{n} εκπρόθεσμα δύο εβδομάδες ή περισσότερο",
       "x.sites": "Από τα sites σου", "x.sitesHint": "Γραφικά στοιχεία που προσφέρουν τα καταστήματα και τα sites σου μέσω του orOS Connect. Στέλνουν μόνο δεδομένα: το orOS τα σχεδιάζει μόνο του.",
       "x.fromSite": "Από το {s}", "x.d": "Γραφικό στοιχείο από το {s}, που το σχεδιάζει το orOS από τα δεδομένα του", "x.newer": "Θέλει νεότερο orOS",
       "x.gone": "Το {s} δεν προσφέρει πια αυτό το γραφικό στοιχείο. Μπορείς να το αφαιρέσεις στην Προσαρμογή.", "x.waiting": "Τίποτα ακόμη από το {s}: έρχεται με την επόμενη ανάγνωση του καταστήματος.",
@@ -1952,7 +1958,7 @@
     var p = parentWin();
     if (!canBrief() || !p || typeof p.__orosOpenAt !== "function") return;
     var tg = { brief: 1 };
-    if (kind === "evening" || kind === "week" || kind === "ask") tg.kind = kind;
+    if (["evening", "week", "ask", "plan", "meet"].indexOf(kind) >= 0) tg.kind = kind;
     if (kind === "ask") tg.q = q;
     p.__orosOpenAt("assistant", tg);
   }
@@ -2005,9 +2011,15 @@
     inp.setAttribute("autocomplete", "off");
     var go = el("button", "det-act ask-go", t("k.go"));
     go.type = "submit";
+    // W4b (Π17): «Σημείωσέ το» hands the text to the Assistant to put
+    // in the right app; its cards ask before anything is added.
+    var cap = el("button", "det-act ask-cap", t("k.cap"));
+    cap.type = "button";
+    cap.title = t("k.capHint");
     form.appendChild(lab);
     form.appendChild(inp);
     form.appendChild(go);
+    form.appendChild(cap);
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var q = inp.value.trim();
@@ -2015,11 +2027,18 @@
       briefing("ask", q);
       inp.value = "";
     });
+    cap.addEventListener("click", function () {
+      var q = inp.value.trim(), p = parentWin();
+      if (!q) { inp.focus(); return; }
+      if (!canBrief() || !p || typeof p.__orosOpenAt !== "function") return;
+      p.__orosOpenAt("assistant", { ask: t("k.capPre") + q.slice(0, ASK_MAX), send: 1 });
+      inp.value = "";
+    });
     box.appendChild(form);
     var acts = el("div", "det-acts ask-acts");
     var sunday = new Date().getDay() === 0;
     var evening = !!document.querySelector(".w-eve");
-    [["day", "k.day"], ["evening", "k.eve"], ["week", "k.week"]].forEach(function (x) {
+    [["day", "k.day"], ["evening", "k.eve"], ["week", "k.week"], ["plan", "k.plan"], ["meet", "k.meet"]].forEach(function (x) {
       var b = el("button", "det-act" + ((x[0] === "week" && sunday) || (x[0] === "evening" && evening) ? " ask-now" : ""), t(x[1]));
       b.type = "button";
       b.addEventListener("click", function () { briefing(x[0]); });
