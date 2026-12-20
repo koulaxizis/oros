@@ -231,7 +231,7 @@
       "x.fromSite": "From {s}", "x.d": "A widget from {s}, drawn by orOS from its data", "x.newer": "Needs a newer orOS",
       "x.gone": "{s} no longer offers this widget. You can remove it in Customise.", "x.waiting": "Nothing from {s} yet: it comes with the shop's next read.",
       "x.missing": "The plugin behind this widget is not on {s} yet.", "x.openShop": "Open Shop", "x.open": "Open",
-      "x.more": "{n} more on the site", "x.empty": "Nothing here right now.", "x.old": "Last update {w}",
+      "x.more": "{n} more on the site", "x.empty": "Nothing here right now.", "x.old": "Last update {w}", "x.stale": "Not updated for over a day (last {w})", "x.refresh": "Refresh", "x.asked": "Asked…", "a.stale": "Old data from: {l}",
       "u.title": "From a web address", "u.none": "No web addresses yet.", "u.addr": "Web address", "u.every": "Read every", "u.min": "every {n} min",
       "u.add": "Add", "u.hint": "An https address that answers with an orOS feed (version 1). The site must allow orOS to read it (CORS); no cookies are sent.",
       "u.bad": "Only https addresses.", "u.full": "Up to 10 web addresses: remove one first.", "u.added": "Added: {u}", "u.del": "Remove {u}",
@@ -419,7 +419,7 @@
       "x.fromSite": "Από το {s}", "x.d": "Γραφικό στοιχείο από το {s}, που το σχεδιάζει το orOS από τα δεδομένα του", "x.newer": "Θέλει νεότερο orOS",
       "x.gone": "Το {s} δεν προσφέρει πια αυτό το γραφικό στοιχείο. Μπορείς να το αφαιρέσεις στην Προσαρμογή.", "x.waiting": "Τίποτα ακόμη από το {s}: έρχεται με την επόμενη ανάγνωση του καταστήματος.",
       "x.missing": "Το πρόσθετο πίσω από αυτό το γραφικό στοιχείο δεν υπάρχει ακόμη στο {s}.", "x.openShop": "Άνοιγμα Καταστήματος", "x.open": "Άνοιγμα",
-      "x.more": "{n} ακόμη στο site", "x.empty": "Τίποτα εδώ αυτή τη στιγμή.", "x.old": "Τελευταία ενημέρωση {w}",
+      "x.more": "{n} ακόμη στο site", "x.empty": "Τίποτα εδώ αυτή τη στιγμή.", "x.old": "Τελευταία ενημέρωση {w}", "x.stale": "Δεν ενημερώθηκε πάνω από μία μέρα (τελευταία {w})", "x.refresh": "Ανανέωση", "x.asked": "Ζητήθηκε…", "a.stale": "Παλιά δεδομένα από: {l}",
       "u.title": "Από διεύθυνση στο διαδίκτυο", "u.none": "Καμία διεύθυνση ακόμη.", "u.addr": "Διεύθυνση", "u.every": "Ανάγνωση κάθε", "u.min": "κάθε {n} λεπτά",
       "u.add": "Προσθήκη", "u.hint": "Μια διεύθυνση https που απαντά με ροή orOS (έκδοση 1). Το site πρέπει να επιτρέπει στο orOS να τη διαβάσει (CORS)· δεν στέλνονται cookies.",
       "u.bad": "Μόνο διευθύνσεις https.", "u.full": "Έως 10 διευθύνσεις: αφαίρεσε πρώτα μία.", "u.added": "Προστέθηκε: {u}", "u.del": "Αφαίρεση {u}",
@@ -2657,7 +2657,25 @@
       });
       box.appendChild(ul);
     });
+    staleNote(box, r.shop.shops);
     return box;
+  }
+
+  // Πίνακας W18 (BR-TODAY-45): a chart from a shop read older than an
+  // hour is dimmed with its time; older than a day it warns, both with
+  // Refresh.
+  function staleNote(box, shops) {
+    var X = window.OrosTodayExt;
+    if (!X || typeof X.ageOf !== "function") return;
+    var at = 0;
+    (shops || []).forEach(function (x) { if (x.at > 0 && (!at || x.at < at)) at = x.at; });
+    var age = at ? X.ageOf(at) : "";
+    if (!age) return;
+    box.classList.add("x-" + age);
+    var f = el("div", "det-acts x-foot");
+    f.appendChild(el("span", "more" + (age === "stale" ? " late" : ""), t(age === "stale" ? "x.stale" : "x.old", { w: X.when({ locale: loc }, at) })));
+    f.appendChild(X.refreshBtn(attnCtx()));
+    box.appendChild(f);
   }
 
   var CASH_DAYS = 30, cashRes = null, cashSeq = 0;

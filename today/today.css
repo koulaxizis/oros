@@ -774,3 +774,11 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .set-row.set-chips { display: block; }
 .area-chip[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
 .area-chip[aria-pressed="false"] { opacity: 0.7; text-decoration: line-through; }
+
+/* Πίνακας W18 (BR-TODAY-45): old reads dimmed, over a day a warning */
+.w.x-old > *:not(.x-foot):not(:first-child),
+.w.x-stale > *:not(.x-foot):not(:first-child) { opacity: 0.6; }
+.w.x-stale { border-color: var(--danger); }
+.x-foot .more.late, .attn-stale .more.late { color: var(--danger); }
+.attn-stale { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 12px 10px; }
+.x-refresh[disabled] { opacity: 0.6; cursor: default; }

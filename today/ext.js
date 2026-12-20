@@ -27,6 +27,15 @@
 
   var KEY = "oros-shop-data";
   var OLD_MS = 60 * 60 * 1000;            // PIN-FEED: a digest older than 1 h is marked
+  var STALE_MS = 24 * 60 * 60 * 1000;     // Πίνακας W18 (BR-TODAY-45): older than a day warns
+  // "" fresh, "old" (> 1 h: dimmed), "stale" (> 1 day: a warning)
+  function ageOf(m, now) { var a = (now || Date.now()) - (Number(m) || 0); return a > STALE_MS ? "stale" : a > OLD_MS ? "old" : ""; }
+  // The sites whose last read is older than a day → [{ site, m }].
+  function staleSites(ctx) {
+    if (!shopAllowed() || !shopOn(ctx)) return [];
+    var now = Date.now();
+    return sites().filter(function (s) { return s.m > 0 && ageOf(s.m, now) === "stale"; }).map(function (s) { return { site: s.site, m: s.m }; });
+  }
   function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
   function parentWin() {
     try { return (window.parent && window.parent !== window) ? window.parent : null; } catch (e) { return null; }
@@ -230,18 +239,37 @@
     if (!shown) box.appendChild(ctx.el("div", "more", ctx.t("x.empty")));
     var foot = [];
     if (d && d.more) foot.push(ctx.t("x.more", { n: d.more }));
-    if (Date.now() - site.m > OLD_MS) foot.push(ctx.t("x.old", { w: when(ctx, site.m) }));
+    // W18: an old read is dimmed, with its time and Refresh; over a day it warns
+    var age = ageOf(site.m);
+    if (age) {
+      box.classList.add("x-" + age);
+      foot.push(ctx.t(age === "stale" ? "x.stale" : "x.old", { w: when(ctx, site.m) }));
+    }
     if (foot.length || decl.link) {
       var f = ctx.el("div", "det-acts x-foot");
-      if (foot.length) f.appendChild(ctx.el("span", "more", foot.join(" · ")));
+      if (foot.length) f.appendChild(ctx.el("span", "more" + (age === "stale" ? " late" : ""), foot.join(" · ")));
+      if (age) f.appendChild(refreshBtn(ctx));
       if (decl.link) f.appendChild(button(ctx, "det-act", ctx.t("x.open"), function () { openUrl(decl.link); }));
       box.appendChild(f);
     }
     return box;
   }
 
+  // W18: one Refresh for old reads: the sites (fresh=1), feed files and
+  // web addresses, each through its own reader.
+  function refreshBtn(ctx) {
+    var b = button(ctx, "det-act x-refresh", ctx.t("x.refresh"), function () {
+      b.disabled = true;
+      b.textContent = ctx.t("x.asked");
+      ask(true);
+      var A = window.OrosTodayAttn;
+      if (A) { A.refreshFeeds(true, ctx.render); A.refreshUrls(true, ctx.render); }
+    });
+    return b;
+  }
+
   window.OrosTodayExt = {
     sites: sites, signals: signals, catalogue: catalogue, name: name, sizes: sizes,
-    widget: widget, ask: ask
+    widget: widget, ask: ask, ageOf: ageOf, staleSites: staleSites, refreshBtn: refreshBtn, when: when
   };
 })();

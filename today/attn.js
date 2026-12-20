@@ -339,6 +339,21 @@
     return out;
   }
 
+  // W18: names of the sources (sites, feed files, web addresses) whose
+  // last read is older than a day, each with its time.
+  function staleSources(ctx) {
+    var out = [], now = Date.now(), X = window.OrosTodayExt, DAY = 864e5;
+    if (X && typeof X.staleSites === "function") X.staleSites(ctx).forEach(function (s) { out.push(s.site + " (" + X.when(ctx, s.m) + ")"); });
+    feeds.list.forEach(function (x) {
+      if (x.feed && x.feed.ok && S.stale(x.feed, now, "file", DAY / 1000)) out.push(x.feed.name + " (" + when(ctx, x.feed.updated) + ")");
+    });
+    Object.keys(web).forEach(function (u) {
+      var f = web[u] && web[u].feed;
+      if (f && f.ok && S.stale(f, now, "url", DAY / 1000)) out.push(f.name + " (" + when(ctx, f.updated) + ")");
+    });
+    return out;
+  }
+
   function widget(it, ctx) {
     var res = ctx.res, today = res.today;
     var own = S.fromRows(res, {
@@ -444,6 +459,16 @@
         ctx.render();
       }));
       box.appendChild(foot);
+    }
+    // Πίνακας W18 (BR-TODAY-45): sources not read for over a day are
+    // named under the list, with one Refresh (their lines may be old).
+    var old = staleSources(ctx);
+    if (old.length) {
+      var sw = ctx.el("div", "attn-stale");
+      sw.appendChild(ctx.el("span", "more late", ctx.t("a.stale", { l: old.join(", ") })));
+      var X = window.OrosTodayExt;
+      if (X && typeof X.refreshBtn === "function") sw.appendChild(X.refreshBtn(ctx));
+      box.appendChild(sw);
     }
     return box;
   }
