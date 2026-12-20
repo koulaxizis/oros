@@ -267,7 +267,7 @@ orosPack("de", "today", {
  "a.showAll": "Wieder zeigen",
  "f.folder": "Ordner in Dateien",
  "f.save": "Speichern",
- "f.hint": "Eine JSON-Datei pro Absender (orOS-Feed, Version 1). Leer = kein Ordner.",
+ "f.hint": "Eine JSON-Datei pro Absender (orOS-Feed, Version 1). Leer = kein Ordner. Einmal festgelegt, gilt er auf all deinen Geräten.",
  "f.bad": "Dieser Ordnerpfad ist ungültig.",
  "f.none": "Wähle einen Ordner mit Feed-Dateien, zum Beispiel den, in den deine Routinen schreiben.",
  "f.reads": "Liest {p}",

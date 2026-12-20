@@ -40,12 +40,39 @@
   }
   // Snoozes, «ξέρω» and mutes live in the shell's synced "today" slice
   // (W5, BR-TODAY-26), so they follow the person to every device; the
-  // rest (areas, privacy, feed folder, web feeds) stays on this device.
+  // rest (areas, privacy, web feeds) stays on this device. Since W14
+  // (BR-TODAY-35) the feed folder is the slice's `feed` too: set once,
+  // read on every device; a device's own older choice is handed over
+  // once when no device has set one yet.
   // The first time, what this device had is handed over once.
   var MOVED_KEY = "oros-today-attn-moved";
   function hostAttn() {
     var p = parentWin();
     try { var h = p && p.orosToday; return h && typeof h.attn === "function" && typeof h.setAttn === "function" ? h : null; } catch (e) { return null; }
+  }
+  function hostFeed() {
+    var p = parentWin();
+    try { var h = p && p.orosToday; return h && typeof h.settings === "function" && typeof h.setSetting === "function" ? h : null; } catch (e) { return null; }
+  }
+  // The synced folder (string), or null when the shell has none to give.
+  function syncedFolder() {
+    var H = hostFeed();
+    if (!H) return null;
+    try { var f = H.settings().feed; return f && f.m > 0 && typeof f.v === "string" ? f.v : null; } catch (e) { return null; }
+  }
+  function setSyncedFolder(v) {
+    var H = hostFeed();
+    if (!H) return false;
+    try { return H.setSetting("feed", v) !== false; } catch (e) { return false; }
+  }
+  // Before each read: what another device set wins over this device's copy.
+  function followFolder() {
+    var f = syncedFolder();
+    if (f === null) {
+      if (state.folder && setSyncedFolder(state.folder)) return;   // hand over once
+      return;
+    }
+    if (f !== state.folder) { state = S.setFolder(state, f); writeLocal(state); }
   }
   function readLocal() {
     try { return S.normState(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return S.normState(null); }
@@ -94,6 +121,7 @@
   }
   // → Promise; ctx.render() is called when something new was read.
   function refreshFeeds(force, onDone) {
+    followFolder();
     var folder = state.folder, F = fsApi();
     if (!folder || !F) { feeds = { folder: folder, at: Date.now(), list: [], busy: null, none: !F }; return Promise.resolve(false); }
     if (feeds.busy) return feeds.busy;
@@ -419,6 +447,7 @@
       if (inp.value.trim() && !v) { ctx.toast(ctx.t("f.bad")); return; }
       state = S.setFolder(state, v);
       save(state);
+      setSyncedFolder(state.folder);
       refreshFeeds(true, ctx.render);
       if (onSaved) onSaved();
       ctx.render();
@@ -508,6 +537,7 @@
     var head = ctx.el("div", "group-head");
     head.appendChild(ctx.el("span", "", ctx.t("w.feeds")));
     box.appendChild(head);
+    followFolder();
     if (!state.folder) {
       box.appendChild(ctx.el("div", "more", ctx.t("f.none")));
       box.appendChild(folderForm(ctx));

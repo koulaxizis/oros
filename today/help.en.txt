@@ -148,7 +148,7 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - The `⋯` button of a line tells why it shows and lets you hide it until tomorrow, until Monday, or until it changes (`I know`), or stop a source (`Not interested`). `Show them again` brings everything back.
 - `Hide amounts` shows money as ••• when others can see your screen. In Settings you choose the areas Attention shows; health, family and personal start off.
 - `Feed files` reads a folder of the orOS disk where routines, sites or other apps write one JSON file each (the orOS feed format, version 1). Each file shows when it was last updated; one that is old or cannot be read says so.
-- What you hide (until tomorrow, until Monday, `I know`) and the sources you stop follow you to your other devices through orOS sync. The areas, `Hide amounts`, the feed folder and web feeds stay on this device.
+- What you hide (until tomorrow, until Monday, `I know`) and the sources you stop follow you to your other devices through orOS sync, and so does the feed folder (set it once on any device). The areas, `Hide amounts` and web feeds stay on this device.
 
 ## From your sites and the web
 - A shop or site with orOS Connect can send the Dashboard two things: lines for `Attention` (for example low stock or an order waiting) and its own widgets. They come with Shop's reads of that shop, every 15 minutes while orOS is open, when the Dashboard opens (a read older than 5 minutes) and when you tap Refresh.
