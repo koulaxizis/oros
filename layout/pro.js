@@ -409,13 +409,18 @@
       return { name: sy.n || sy.id, objects: (sy.it || []).length, placements: Object.keys(places).map(function (g) { return { group: g, page: places[g] }; }) };
     });
     if (framesCut) o.frames_note = "Only the first " + MAX_FRAMES + " frames are listed.";
-    var paras = 0;
+    var paras = 0, lp = opts.livePages && !opts.livePages.none ? opts.livePages : null;
+    if (opts.livePages && opts.livePages.none) o.paragraph_pages_note = opts.livePages.none;
+    else if (lp) o.paragraph_pages_note = "paragraphs[].page is the page (position, 1 = the first) the paragraph starts on in Layout's last layout on this device; a paragraph without one is overset or in a frame on no page.";
     o.stories = (doc.stories || []).map(function (st) {
       var chain = doc.items.filter(function (it) { return it.t === "text" && it.story === st.id; }).sort(M.chainCmp(doc));
       var e = { id: st.id, frames: chain.map(function (f) { return f.id; }), pages: chain.map(function (f) { return pos[f.pg]; }).filter(Boolean),
                 overset: !!(L && L.overset && L.overset[st.id]), paragraphs: [] };
       if (rg && !e.pages.some(inR)) return null;
-      (st.paras || []).forEach(function (p) {
+      // GL-L5-GAPS 21: the page (position) each paragraph starts on, from
+      // Layout's last layout on this device ([paragraph, page] runs)
+      var pmRuns = lp && lp.s && Array.isArray(lp.s[st.id]) ? lp.s[st.id] : null, pmK = 0;
+      (st.paras || []).forEach(function (p, pIdx) {
         if (paras >= MAX_PARAS) return;
         paras++;
         // opts.full (Chris 2026-11-18): whole paragraphs, for proofreading
@@ -430,6 +435,10 @@
           return d;
         });
         if (cs.length) q.runs = cs;
+        if (pmRuns) {
+          while (pmK + 1 < pmRuns.length && pmRuns[pmK + 1][0] <= pIdx) pmK++;
+          if (pmRuns[pmK] && pmRuns[pmK][0] <= pIdx) q.page = pmRuns[pmK][1];
+        }
         e.paragraphs.push(q);
       });
       return e;

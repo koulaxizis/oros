@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-VhIzjFkwNWP2Ofk87P1aw/0MZ7wtrkG3UaTyO08spvw='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https: wss: data: blob: http://localhost:* http://127.0.0.1:* ws://127.0.0.1:*; worker-src 'self' blob:; frame-src 'self' https: blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- WELCOME-1 stage 2: useoros.online/os/ always opens the orOS desktop.
+       It notes the choice (oros-front-door, never synced), so the root's
+       first-visit check never shows this browser the welcome page again,
+       and hands any query or hash on to the root. -->
+  <title>orOS</title>
+  <link rel="canonical" href="https://useoros.online/">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <script>try { localStorage.setItem("oros-front-door", "os"); } catch (e) {} location.replace("/" + location.search + location.hash);</script>
+</head>
+<body>
+  <p><a href="/">Open orOS · Άνοιξε το orOS · orOS öffnen</a></p>
+</body>
+</html>

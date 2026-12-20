@@ -1295,7 +1295,7 @@
     },
     {
       "id": "today",
-      "name": "Today",
+      "name": "Dashboard",
       "category": "System",
       "icon": "today",
       "url": "today/",

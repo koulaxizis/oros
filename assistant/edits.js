@@ -81,7 +81,7 @@
   var NOTE_IN = 5000, CT_NOTE = 2000;
   var SETTABLE = {
     todo:      { title: 1, date: 1, note: 1, label: 1, labels: 1, priority: 1 },
-    calendar:  { title: 1, date: 1, start: 1, end: 1, location: 1, note: 1, label: 1, labels: 1 },
+    calendar:  { title: 1, date: 1, start: 1, end: 1, location: 1, note: 1, label: 1, labels: 1, repeat: 1, reminders: 1 },
     budget:    { amount: 1, date: 1, category: 1, note: 1 },
     bookmarks: { title: 1, note: 1, label: 1, labels: 1 },
     contacts:  { title: 1, org: 1, phone: 1, email: 1, date: 1, note: 1, label: 1, labels: 1,
@@ -98,7 +98,7 @@
     plants:    { title: 1, note: 1 }
   };
   // The diff's fields, in the order the card shows them.
-  var VIEW_ORDER = ["title", "nickname", "board", "column", "list", "notebook", "folder", "deck", "kind", "roles", "rs", "status", "stage", "done", "read", "played", "queue", "watered", "org", "job", "vat", "taxoffice", "phone", "email", "address", "website", "birthday", "amount", "price", "probability", "date", "close", "due", "plan", "ms", "deps", "links", "start", "end", "project", "billed", "invoice", "event", "category", "location", "label", "priority", "url", "labels", "subtasks", "position", "reason", "author", "by", "sub", "translator", "illustrator", "editor", "credits", "series", "release", "lang", "format", "royalty", "kw", "servings", "km", "next", "paid", "owed", "songs", "front", "back", "blurb", "bio", "note", "text"];
+  var VIEW_ORDER = ["title", "nickname", "board", "column", "list", "notebook", "folder", "deck", "kind", "roles", "rs", "status", "stage", "done", "read", "played", "queue", "watered", "org", "job", "vat", "taxoffice", "phone", "email", "address", "website", "birthday", "amount", "price", "probability", "date", "close", "due", "plan", "ms", "deps", "links", "start", "end", "project", "billed", "invoice", "event", "category", "location", "repeat", "reminders", "label", "priority", "url", "labels", "subtasks", "position", "reason", "author", "by", "sub", "translator", "illustrator", "editor", "credits", "series", "release", "lang", "format", "royalty", "kw", "servings", "km", "next", "paid", "owed", "songs", "front", "back", "blurb", "bio", "note", "text"];
   // Budget's ready categories by the names the model knows (same
   // table as core.js BUDGET_CATS).
   var BUDGET_CATS = {
@@ -122,6 +122,15 @@
   var CTRL = /[\u0000-\u0008\u000b-\u001f\u007f\u2028\u2029]/g;
   var ID_RE = /^[A-Za-z0-9_.:-]{1,80}$/;
   function has(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+  // GL-CAL-YEARLY: calendar/occur.js (repeats, reminders): this page's,
+  // the shell's, or in node.
+  var REMIND = [5, 15, 30, 60, 1440, 4320, 7200, 10080, 20160, 43200];   // calendar.js REMIND_PRESETS
+  function occ() {
+    if (root && root.OrosCalOccur) return root.OrosCalOccur;
+    try { if (root && root.parent && root.parent !== root && root.parent.OrosCalOccur) return root.parent.OrosCalOccur; } catch (e) {}
+    if (typeof module !== "undefined" && typeof require === "function") { try { return require("../calendar/occur.js"); } catch (e2) {} }
+    return null;
+  }
   function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
   function clone(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
   function line(v, max) { return typeof v === "string" ? v.replace(CTRL, " ").replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : ""; }
@@ -186,6 +195,25 @@
     if (set.err) return bad(set.err);
     if (has(args, "location") && typeof args.location === "string") set.location = line(args.location, 150);
     if (has(args, "note") && typeof args.note === "string") set.note = para(args.note, NOTE_IN);
+    // GL-CAL-YEARLY: a Calendar event's repeat (checked against its day
+    // in calChange) and its whole list of reminders ([] = none).
+    if (has(args, "repeat") && args.repeat !== null && args.repeat !== undefined && args.repeat !== "") set.repeat = clone(args.repeat);
+    if (has(args, "reminders") && args.reminders !== null && args.reminders !== undefined) {
+      if (!Array.isArray(args.reminders) || args.reminders.length > 5) return bad("reminders must be a list of at most 5 numbers of minutes before ([] = none).");
+      var rms = [];
+      for (var rmi = 0; rmi < args.reminders.length; rmi++) {
+        var rmv = +args.reminders[rmi];
+        if (REMIND.indexOf(rmv) < 0) return bad("reminders: each must be minutes before: " + REMIND.join(", ") + ".");
+        if (rms.indexOf(rmv) < 0) rms.push(rmv);
+      }
+      set.reminders = rms;
+    }
+    if (has(args, "reminder") && args.reminder !== null && args.reminder !== undefined && args.reminder !== "") {
+      if (has(set, "reminders")) return bad("give reminder or reminders, not both.");
+      var rm1 = +args.reminder;
+      if (rm1 !== 0 && REMIND.indexOf(rm1) < 0) return bad("reminder must be minutes before: " + REMIND.join(", ") + " (0 = none).");
+      set.reminders = rm1 ? [rm1] : [];
+    }
     // TS-GATE (8.55.00): a Timesheet entry's project (by name, "" = none),
     // billed, and the refs of its invoice and event ("" clears; assistant.js
     // tsChangeRefs turns a ref into { id | src, title } before the change)
@@ -780,10 +808,26 @@
       end: hm(ev.end || ""),
       location: typeof ev.location === "string" ? ev.location : "",
       label: calLabelName(d, ev.labelId),
-      note: typeof ev.note === "string" ? ev.note : ""
+      note: typeof ev.note === "string" ? ev.note : "",
+      repeat: calRepCode(ev.recur),
+      reminders: calLeads(ev).join(",")
     };
   }
-  var CAL_RAW = ["date", "dateEnd", "start", "end", "title", "location", "labelId", "note"];
+  // GL-CAL-YEARLY: a repeat as the cards show it ("yearly", "weekly/2
+  // until 2027-01-01", "yearly ×6"; assistant.js repText) and every
+  // reminder of an event (remindMin, then remindMore).
+  function calRepCode(r) {
+    var O = occ(), v = r && O && typeof O.repeatView === "function" ? O.repeatView(r) : null;
+    if (!v) return r && typeof r === "object" ? "custom" : "";
+    return v.freq + (v.every ? "/" + v.every : "") + (v.count ? " ×" + v.count : v.until ? " until " + v.until : "");
+  }
+  function calLeads(ev) {
+    if (typeof ev.remindMin !== "number" || REMIND.indexOf(ev.remindMin) < 0) return [];
+    var out = [ev.remindMin];
+    (Array.isArray(ev.remindMore) ? ev.remindMore : []).forEach(function (v) { if (REMIND.indexOf(v) >= 0 && out.indexOf(v) < 0) out.push(v); });
+    return out;
+  }
+  var CAL_RAW = ["date", "dateEnd", "start", "end", "title", "location", "labelId", "note", "recur", "remindMin", "remindMore"];
   function calChange(d, target, ch, now) {
     var h = calFind(d, target);
     if (!h) return bad("That event is no longer in Calendar.");
@@ -812,6 +856,7 @@
     if (series && (s.date || s.start || s.end)) {
       return bad("That event repeats. Moving one occurrence or the whole series is done in Calendar: tell the user to open it there.");
     }
+    if (has(s, "repeat") && (s.date || s.start || s.end)) return bad("Give repeat in a change of its own, after the event is on its day.");
     var prev = {};
     CAL_RAW.forEach(function (k) { prev[k] = has(ev, k) ? clone(ev[k]) : null; });
     var nx = { date: ev.date, dateEnd: ev.dateEnd || null, start: before.start || null, end: before.end || null };
@@ -864,6 +909,24 @@
       }
       put("labelId", lb ? lb.id : null);
     }
+    // GL-CAL-YEARLY: a new repeat from the event's own day (the days
+    // already taken out of the series stay out), and its reminders.
+    if (has(s, "repeat")) {
+      var O = occ();
+      if (!O || typeof O.fromRepeat !== "function") return bad("repeat can't be changed right now (Calendar's rules did not load); tell the user to set it in Calendar.");
+      var rp = O.fromRepeat(s.repeat, ev.date, ev.recur && Array.isArray(ev.recur.exdates) ? ev.recur.exdates : []);
+      if (rp.err) return bad(rp.err);
+      if (JSON.stringify(ev.recur || null) !== JSON.stringify(rp.recur)) { ev.recur = rp.recur; changed = true; }
+    }
+    if (has(s, "reminders")) {
+      var sorted = s.reminders.slice().sort(function (a, b) { return a - b; });
+      var rmMin = sorted.length ? sorted[0] : null, rmMore = sorted.length > 1 ? sorted.slice(1) : null;
+      if (ev.remindMin !== rmMin && !(ev.remindMin == null && rmMin === null)) { ev.remindMin = rmMin; changed = true; }
+      if (JSON.stringify(ev.remindMore || null) !== JSON.stringify(rmMore)) {
+        if (rmMore) ev.remindMore = rmMore; else delete ev.remindMore;    // after everything, only when set
+        changed = true;
+      }
+    }
     if (!changed) return bad("Nothing would change: the event already looks like that.");
     ev.mtime = stampAfter(now, ev.mtime);
     var next = {};
@@ -885,17 +948,26 @@
     }
     var h = calFind(d, u.target);
     if (!h) return bad("That event is no longer in Calendar.");
-    for (var i = 0; i < CAL_RAW.length; i++) {
-      var k = CAL_RAW[i], cur = has(h.ev, k) ? h.ev[k] : null;
+    // An undo kept before GL-CAL-YEARLY has no recur / remindMin /
+    // remindMore: those stay as they are.
+    var rawKeys = CAL_RAW.filter(function (k) { return !isObj(u.next) || has(u.next, k); });
+    for (var i = 0; i < rawKeys.length; i++) {
+      var k = rawKeys[i], cur = has(h.ev, k) ? h.ev[k] : null;
       if (JSON.stringify(cur === undefined ? null : cur) !== JSON.stringify(u.next ? (u.next[k] === undefined ? null : u.next[k]) : null)) {
         return bad("The event changed since; nothing was undone.");
       }
     }
-    CAL_RAW.forEach(function (k) {
+    rawKeys.forEach(function (k) {
       var v = u.prev ? u.prev[k] : null;
-      if (v === null || v === undefined) { if (k === "title" || k === "location" || k === "note") h.ev[k] = ""; else if (k === "labelId" && !has(h.ev, k)) return; else h.ev[k] = null; }
+      if (v === null || v === undefined) {
+        if (k === "title" || k === "location" || k === "note") h.ev[k] = "";
+        else if (k === "remindMore") delete h.ev[k];                      // only when set
+        else if ((k === "labelId" || k === "recur" || k === "remindMin") && !has(h.ev, k)) return;
+        else h.ev[k] = null;
+      }
       else h.ev[k] = clone(v);
     });
+    if (has(h.ev, "remindMore")) { var rmK = h.ev.remindMore; delete h.ev.remindMore; h.ev.remindMore = rmK; }   // last key
     h.ev.mtime = stampAfter(now, h.ev.mtime);
     return { ok: true };
   }

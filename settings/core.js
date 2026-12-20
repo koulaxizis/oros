@@ -56,6 +56,7 @@
     ["menuicon", "appearance", "a.menuicon", "a.skin"],
     ["me", "appearance", "a.me"],
     ["greet", "appearance", "a.greet"],
+    ["dashstart", "appearance", "a.dashstart"],
     ["tips", "appearance", "a.tips"],
     ["seasonal", "appearance", "z.on", "z.title", null, "seasonal"],
     ["seasonal-motion", "appearance", "z.motion", "z.title", "z.on", "seasonal"],
@@ -198,6 +199,7 @@
     ["screentime-week", "screentime", "st.week", null, "st.on"],
     ["screentime-limits", "screentime", "st.limits", null, "st.on"],
     ["screentime-bed", "screentime", "st.bed", null, "st.on"],
+    ["screentime-breaks", "screentime", "st.brk"],
     ["screentime-clear", "screentime", "st.clear", null, "st.on"]
   ];
   // STRUCT-6: rows of a folded section live on the section that took it
@@ -437,7 +439,7 @@
       "a.wallpaper.hint": "★ marks the wallpaper suggested for your system colour. A new colour brings its own wallpaper, until you pick a wallpaper yourself.",
       "a.me": "Your name", "a.me.ph": "What should orOS call you?",
       "a.tips": "Show a tip the first time I open an app", "a.tips.hint": "One short line from the app's guide, once per app. Turning it on again shows every app's tip again. Only on this device.",
-      "a.greet": "Greet me when orOS starts", "a.greet.hint": "Once a day, at the first start: good morning, the date and what Today holds. Only on this device.",
+      "a.greet": "Greet me when orOS starts", "a.dashstart": "Open the Dashboard when orOS starts", "a.dashstart.hint": "Your day on one screen at every start, unless something else is opening. Only on this device.", "a.greet.hint": "Once a day, at the first start: good morning, the date and what Today holds. Only on this device.",
       "a.me.hint": "Only for greetings: at the start, in Today and on the Start page. It stays on your devices (synced encrypted) and never goes to the Assistant or anywhere else. Leave it empty for none.",
       "a.zoom": "Animate apps opening and closing", "a.zoom.hint": "An app grows out of its icon and shrinks back into it or into the Dock. Not with reduced motion or on a low battery. Shared between your computers.",
       "a.feel": "Motion feel", "a.feel.hint": "How apps, menus and panels open. Reduce motion (Accessibility or your system) always wins. Shared between your computers.",
@@ -838,7 +840,7 @@
       "v.hc.install": "Get Health Connect",
       "v.hc.none": "This phone does not have Health Connect.",
       "v.hc.last": "Last update {when}. From other apps: days with steps {steps} · drinks {water} · workouts {wo}",
-      "n.from": "From", "n.to": "To", "n.apps": "Which apps may notify", "n.discover": "Weekly app suggestion",
+      "n.from": "From", "n.to": "To", "n.apps": "Which apps may notify", "n.discover": "Weekly app suggestion", "n.programs": "Programs on this computer",
       "n.pos.top-left": "Top left", "n.pos.top": "Top", "n.pos.top-right": "Top right",
       "n.pos.right": "Right", "n.pos.bottom-right": "Bottom right", "n.pos.bottom": "Bottom",
       "n.pos.bottom-left": "Bottom left", "n.pos.left": "Left",
@@ -1821,6 +1823,7 @@
       "w.wpaccent": "accent wallpaper colour color material you dynamic",
       "w.icons": "icons icon pack tiles look",
       "w.greet": "greeting good morning welcome start hello",
+      "w.dashstart": "dashboard today start startup open my day",
       "w.tips": "tips tip hints first open guide help",
       "w.zoom": "animation motion open close zoom window genie effect",
       "w.wallpaper": "background desktop picture image",
@@ -2003,6 +2006,7 @@
       "st.clear": "Clear history",
       "st.limits": "Daily limits",
       "st.bed": "Bedtime",
+      "st.brk": "Breaks",
       "st.wait": "Screen time starts a few seconds after orOS. Open this section again in a moment.",
       "st.loading": "Loading screen time…",
       "st.link": "Screen time: time in each app",
@@ -2010,7 +2014,8 @@
       "w.screentime-week": "screen time week days chart history",
       "w.screentime-clear": "screen time clear delete history erase",
       "w.screentime-limits": "screen time limit daily limit break reminder time limit",
-      "w.screentime-bed": "bedtime sleep night grey greyscale gray wind down not tonight"
+      "w.screentime-bed": "bedtime sleep night grey greyscale gray wind down not tonight",
+      "w.screentime-breaks": "break reminder breaks eyes 20-20-20 eye strain rest stand up stretch move sitting posture"
     },
     el: {
       "app": "Ρυθμίσεις", "back": "Πίσω", "sections": "Ενότητες ρυθμίσεων",
@@ -2233,7 +2238,7 @@
       "a.wallpaper.hint": "Το ★ δείχνει την ταπετσαρία που προτείνεται για το χρώμα συστήματος. Ένα νέο χρώμα φέρνει τη δική του ταπετσαρία, μέχρι να διαλέξεις εσύ ταπετσαρία.",
       "a.me": "Πώς να σε λέω", "a.me.ph": "Πώς να σε φωνάζει το orOS;",
       "a.tips": "Συμβουλή την πρώτη φορά που ανοίγω μια εφαρμογή", "a.tips.hint": "Μία σύντομη γραμμή από τον οδηγό της εφαρμογής, μία φορά για κάθε εφαρμογή. Αν το ξανανοίξεις, ξαναβγαίνουν όλες. Μόνο σε αυτή τη συσκευή.",
-      "a.greet": "Χαιρετισμός στην εκκίνηση", "a.greet.hint": "Μία φορά τη μέρα, στο πρώτο άνοιγμα: καλημέρα, η ημερομηνία και ό,τι έχει το Σήμερα. Μόνο σε αυτή τη συσκευή.",
+      "a.greet": "Χαιρετισμός στην εκκίνηση", "a.dashstart": "Άνοιγμα του Πίνακα στην εκκίνηση", "a.dashstart.hint": "Η μέρα σου σε μία οθόνη σε κάθε άνοιγμα, εκτός αν ανοίγει κάτι άλλο. Μόνο σε αυτή τη συσκευή.", "a.greet.hint": "Μία φορά τη μέρα, στο πρώτο άνοιγμα: καλημέρα, η ημερομηνία και ό,τι έχει το Σήμερα. Μόνο σε αυτή τη συσκευή.",
       "a.me.hint": "Μόνο για τον χαιρετισμό: στην εκκίνηση, στο Σήμερα και στην Αρχική σελίδα. Μένει στις συσκευές σου (συγχρονίζεται κρυπτογραφημένο) και δεν πηγαίνει ποτέ στον Βοηθό ή αλλού. Άφησέ το κενό αν δεν θέλεις.",
       "a.zoom": "Κίνηση στο άνοιγμα και κλείσιμο εφαρμογών", "a.zoom.hint": "Η εφαρμογή βγαίνει από το εικονίδιό της και ξαναμπαίνει σε αυτό ή στο Dock. Όχι με μειωμένη κίνηση ή χαμηλή μπαταρία. Κοινό σε όλους τους υπολογιστές σου.",
       "a.feel": "Αίσθηση κίνησης", "a.feel.hint": "Πώς ανοίγουν οι εφαρμογές, τα μενού και τα πάνελ. Η μειωμένη κίνηση (Προσβασιμότητα ή σύστημα) υπερισχύει πάντα. Κοινό σε όλους τους υπολογιστές σου.",
@@ -2634,7 +2639,7 @@
       "v.hc.install": "Λήψη του Health Connect",
       "v.hc.none": "Αυτό το κινητό δεν έχει Health Connect.",
       "v.hc.last": "Τελευταία ενημέρωση {when}. Από άλλες εφαρμογές: μέρες με βήματα {steps} · ποτά {water} · προπονήσεις {wo}",
-      "n.from": "Από", "n.to": "Έως", "n.apps": "Ποιες εφαρμογές ειδοποιούν", "n.discover": "Εβδομαδιαία πρόταση εφαρμογής",
+      "n.from": "Από", "n.to": "Έως", "n.apps": "Ποιες εφαρμογές ειδοποιούν", "n.discover": "Εβδομαδιαία πρόταση εφαρμογής", "n.programs": "Προγράμματα του υπολογιστή",
       "n.pos.top-left": "Πάνω αριστερά", "n.pos.top": "Πάνω", "n.pos.top-right": "Πάνω δεξιά",
       "n.pos.right": "Δεξιά", "n.pos.bottom-right": "Κάτω δεξιά", "n.pos.bottom": "Κάτω",
       "n.pos.bottom-left": "Κάτω αριστερά", "n.pos.left": "Αριστερά",
@@ -3615,6 +3620,7 @@
       "w.wpaccent": "χρώμα έμφασης ταπετσαρία απόχρωση δυναμικό",
       "w.icons": "εικονίδια πακέτο εικονιδίων όψη",
       "w.greet": "χαιρετισμός καλημέρα καλωσόρισμα εκκίνηση γεια",
+      "w.dashstart": "πίνακας σήμερα εκκίνηση άνοιγμα η μέρα μου",
       "w.tips": "συμβουλές συμβουλή υποδείξεις πρώτο άνοιγμα οδηγός βοήθεια",
       "w.zoom": "κίνηση animation άνοιγμα κλείσιμο εφέ παράθυρο ζουμ",
       "w.wallpaper": "φόντο επιφάνεια εργασίας εικόνα",
@@ -3798,6 +3804,7 @@
       "st.clear": "Σβήσε το ιστορικό",
       "st.limits": "Όρια ανά ημέρα",
       "st.bed": "Ώρα για ύπνο",
+      "st.brk": "Διαλείμματα",
       "st.wait": "Ο χρόνος οθόνης ξεκινά λίγα δευτερόλεπτα μετά το orOS. Άνοιξε ξανά την ενότητα σε λίγο.",
       "st.loading": "Φορτώνω τον χρόνο οθόνης…",
       "st.link": "Χρόνος οθόνης: χρόνος σε κάθε εφαρμογή",
@@ -3805,7 +3812,8 @@
       "w.screentime-week": "χρόνος οθόνης εβδομάδα ημέρες γράφημα ιστορικό",
       "w.screentime-clear": "χρόνος οθόνης σβήσιμο διαγραφή ιστορικό",
       "w.screentime-limits": "χρόνος οθόνης όριο ημερήσιο όριο διάλειμμα υπενθύμιση",
-      "w.screentime-bed": "ύπνος ώρα για ύπνο νύχτα γκρι ασπρόμαυρο όχι απόψε"
+      "w.screentime-bed": "ύπνος ώρα για ύπνο νύχτα γκρι ασπρόμαυρο όχι απόψε",
+      "w.screentime-breaks": "υπενθύμιση διαλείμματος διάλειμμα διαλείμματα μάτια 20-20-20 κούραση ματιών ξεκούραση σήκωμα όρθιος τέντωμα κίνηση καθιστικό break reminder"
     }
   };
 

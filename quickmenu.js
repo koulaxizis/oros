@@ -1,5 +1,5 @@
 // ============================================================
-// orOS — quickmenu.js (desktop menu: Assistant tasks + apps, mini Assistant, selected text, from outside, v1.5.0)
+// orOS — quickmenu.js (desktop menu: Assistant tasks + apps, mini Assistant, selected text, from outside, v1.6.0)
 // ------------------------------------------------------------
 // A shell component, like launcher.js: it runs IN the shell document,
 // keeps its own storage and registers its own sync slice. shell.js
@@ -68,6 +68,8 @@
 //
 // Data (synced, slice "quickmenu", key oros-quick-menu):
 //   { ver:1, items:[{ id, k, n, p, app, send, o, d, m }] }
+//   • 1.6.0 (Πίνακας W5): the Dashboard (app "today") is the menu's
+//     first item; a user's own Dashboard item is not shown twice.
 //   • k    = "ask" | "app" | "brief";
 //   • n    = name ("" on an example = its translated name);
 //   • p    = the text for the Assistant (k "ask");
@@ -604,12 +606,15 @@
   function openMenu(x, y, kb) {
     showMenu(x, y, kb, tr("title"), function (item, sep) {
       var items = list(load()).filter(usable).filter(function (it) { return !needsSel(textOf(it)); }).slice(0, MAX_SHOWN);
+      // The Dashboard comes first (Πίνακας W5, BR-TODAY-26).
+      var dash = appById("today");
+      if (dash) { item(labelOf(dash), appIcon(dash), function () { if (host.open) host.open(dash); }); sep(); }
       if (hasAssistant()) item(tr("ask"), IC_ASK, function () { ask(null); });
       items.filter(function (it) { return it.k !== "app"; }).forEach(function (it) {
         item(nameOf(it), it.k === "brief" ? IC_ASK : IC_TASK, function () { runItem(it); }, it.send ? tr("sendMark") : "");
       });
       sep();
-      items.filter(function (it) { return it.k === "app"; }).forEach(function (it) {
+      items.filter(function (it) { return it.k === "app" && !(dash && it.app === "today"); }).forEach(function (it) {
         var a = appById(it.app);
         item(nameOf(it), a ? appIcon(a) : "", function () { runItem(it); });
       });

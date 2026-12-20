@@ -36,6 +36,16 @@
 // topath (a library shape's outline as its own); Atelier passes
 // env.textOutline(doc, it, now) and env.toPath(doc, it, now), the
 // Assistant's preview counts.
+// AT-PIC (1.3.0, Chris 2026-12-15, Γλαρόλυκοι birthday templates):
+// add what=photo places a picture file from Claude's folders (path),
+// with every photo field (mask shape, round, filter, blur…), a drop
+// shadow or glow (shadow*, also on photo: ext.pfx.sh of photofx.js)
+// and cutout (its background removed on the device when it runs); bg
+// takes a radial gradient (gtype, cx, cy; also colors on shapes) or a
+// picture (path, blur). Atelier reads the files first and passes them
+// as env.pics[path] = { a, iw, ih, nm }; it hands back the new photos
+// in env.added (for cutout). Without env.pics (the Assistant's
+// preview) a picture counts as one change.
 // Pure: no DOM. Exposes window.AtelierCommands (browser) or module.exports.
 // ============================================================
 (function (root) {
@@ -54,7 +64,11 @@
   var WHAT = ["", "text", "photo", "video", "shape", "icon", "line", "table", "chart", "bg"];
   var ANIMS = ["fade", "rise", "pop", "wipe", "type"], TRANSITIONS = ["none", "fade", "slide", "push", "zoom"];
   var DUR_DEF = 5, PTR_DEF = "fade";
-  var ADD_KINDS = ["text", "shape", "icon", "line"];
+  var ADD_KINDS = ["text", "shape", "icon", "line", "photo"];
+  var SHADOWS = ["drop", "glow"], GTYPES = ["linear", "radial"];
+  // photofx.js DEF.sh (a test keeps them equal)
+  var SH_DEF = { drop: { c: "#000000", op: 40, bl: 6, d: 3, ang: 45 }, glow: { c: "#ffde59", op: 80, bl: 10, d: 0, ang: 0 } };
+  var PIC = /\.(jpe?g|png|webp|gif|bmp|tiff?|avif)$/i;
   var SIZE = { t: "obj", f: { w: { t: "num", lo: 1, hi: 20000, req: 1 }, h: { t: "num", lo: 1, hi: 20000, req: 1 }, u: { t: "enum", v: ["px", "mm"], def: "px" } } };
   var TEXT_DEF = { font: "sans", size: 48, lh: 120, al: "l" }, TABLE_SIZE = 24, RD_DEF = 30, MAX_PAGES = 999;
   var PT_PER = { mm: 72 / 25.4, in: 72, pt: 1 };
@@ -76,6 +90,15 @@
   PHOTO.shape = oneOf([""].concat(SHAPES));
   PHOTO.round = int(0, 100);
   PHOTO.flip = oneOf(["", "h", "v", "none"]);
+  // AT-PIC: a drop shadow or a glow around the photo's outline (photofx.js)
+  PHOTO.shadow_kind = oneOf(["", "none"].concat(SHADOWS));
+  PHOTO.shadow_c = { t: "color" };
+  PHOTO.shadow_op = int(0, 100);
+  PHOTO.shadow_blur = int(0, 50);
+  PHOTO.shadow_d = int(0, 50);
+  PHOTO.shadow_ang = int(0, 359);
+  var GRAD = { gtype: oneOf([""].concat(GTYPES)), cx: int(0, 100), cy: int(0, 100) };
+  function withArgs(a, b) { var o = {}; [a, b].forEach(function (x) { Object.keys(x).forEach(function (k) { o[k] = x[k]; }); }); return o; }
 
   // kind: "doc" (edits the design here), "async" (Atelier runs it on
   // the device: background removal, colourize)
@@ -86,7 +109,7 @@
       align: oneOf(["", "l", "c", "r", "j"]), lh: int(70, 300), track: int(-200, 1000), effect: oneOf([""].concat(EFFECTS)), curve: int(-100, 100),
       outline: { t: "color" }, outline_w: int(0, 100) }) },
     recolor: { kind: "doc", args: sel({ from: { t: "color", req: 1 }, to: { t: "color", req: 1 } }) },
-    colors: { kind: "doc", args: sel({ fill: { t: "color" }, grad: { t: "color" }, ang: int(-360, 360), grad_from_opacity: int(0, 100), grad_to_opacity: int(0, 100), stroke: { t: "color" }, sw: num(0, 200) }) },
+    colors: { kind: "doc", args: sel(withArgs({ fill: { t: "color" }, grad: { t: "color" }, ang: int(-360, 360), grad_from_opacity: int(0, 100), grad_to_opacity: int(0, 100), stroke: { t: "color" }, sw: num(0, 200) }, GRAD)) },
     photo: { kind: "doc", args: sel(PHOTO) },
     cutout: { kind: "async", args: sel({}) },
     colorize: { kind: "async", args: sel({ amt: { t: "int", lo: 0, hi: 150, def: 100 }, fast: { t: "bool" } }) },
@@ -102,20 +125,23 @@
       page: { t: "int", lo: 0, hi: 9999, def: 0 }, dup: { t: "bool", def: 0 } } },
     delpages: { kind: "doc", args: { first: { t: "int", lo: 1, hi: 9999, def: 1, req: 1 }, last: { t: "int", lo: 0, hi: 9999, def: 0 } } },
     movepage: { kind: "doc", args: { page: { t: "int", lo: 1, hi: 9999, def: 1, req: 1 }, dest: { t: "int", lo: 1, hi: 9999, def: 1, req: 1 } } },
-    bg: { kind: "doc", args: { pages: SEL.pages, fill: { t: "color" }, grad: { t: "color" }, ang: int(-360, 360) } },
+    bg: { kind: "doc", args: withArgs({ pages: SEL.pages, fill: { t: "color" }, grad: { t: "color" }, ang: int(-360, 360) }, withArgs(GRAD, { path: { t: "str", max: 1024 }, blur: int(0, 100) })) },
     bleed: { kind: "doc", args: { mm: { t: "num", lo: 0, hi: 25, def: 3, req: 1 } } },
     rename: { kind: "doc", args: { title: { t: "str", max: 120, req: 1 } } },
     animate: { kind: "doc", args: sel({ anim: oneOf(["", "none"].concat(ANIMS)) }) },
     pagetime: { kind: "doc", args: { pages: SEL.pages, secs: int(1, 60), trans: oneOf([""].concat(TRANSITIONS)) } },
     add: { kind: "doc", args: { what: { t: "enum", v: ADD_KINDS, def: "text", req: 1 }, page: { t: "int", lo: 1, hi: 9999, def: 1 }, text: { t: "str", max: 5000 },
       x: num(-20000, 20000), y: num(-20000, 20000), w: num(0.5, 20000), h: num(0.5, 20000), font: { t: "font" }, size: num(2, 2000), c: { t: "color" },
-      align: oneOf(["", "l", "c", "r", "j"]), bold: ONOFF, fill: { t: "color" }, shape: oneOf([""].concat(SHAPES)), icon: { t: "str", max: 60 }, anim: oneOf(["", "none"].concat(ANIMS)) } },
+      align: oneOf(["", "l", "c", "r", "j"]), bold: ONOFF, fill: { t: "color" }, shape: oneOf([""].concat(SHAPES)), icon: { t: "str", max: 60 }, anim: oneOf(["", "none"].concat(ANIMS)),
+      path: { t: "str", max: 1024 }, cutout: { t: "bool" } } },
     brand: { kind: "doc", args: { fonts: { t: "bool", def: 1 }, palette: { t: "bool", def: 1 } } },
     resize: { kind: "size", args: { sizes: { t: "list", of: SIZE, min: 1, max: 12 }, copies: { t: "bool", def: 1 } } },
     export: { kind: "out", args: { fmt: { t: "enum", v: ["png", "jpg", "pdf"], def: "png" }, scale: { t: "enum", v: [1, 2, 3], def: 1 }, dpi: { t: "enum", v: [150, 300], def: 300 }, out: { t: "str", max: 1030 } } },
     create: { kind: "new", args: { title: { t: "str", max: 120 }, w: { t: "num", lo: 1, hi: 20000, def: 1080, req: 1 }, h: { t: "num", lo: 1, hi: 20000, def: 1080, req: 1 },
       u: { t: "enum", v: ["px", "mm"], def: "px" }, n: { t: "int", lo: 1, hi: 100, def: 1 }, fill: { t: "color" } } }
   };
+  // AT-PIC: a new photo takes every field of photo (shape is add's own)
+  Object.keys(PHOTO).forEach(function (k) { if (!CATALOG.add.args[k]) CATALOG.add.args[k] = PHOTO[k]; });
   var ORDER = Object.keys(CATALOG);
   var MAX_STEPS = 40;
   // Commands that pick elements: the ones that remove need a pick.
@@ -128,8 +154,8 @@
     "settext: the whole text of the picked text elements becomes `text` (pick them by ids)",
     "textstyle: font (sans|serif|mono or a Fontsource id like fs_open_sans), size (pt), c (text colour #rrggbb), bold, ital, under, caps (on|off), align l|c|r|j, lh (line height % 70-300), track (letter spacing 1/1000 em), effect " + EFFECTS.join("|") + " (none takes the effect away, the outline stays), outline (outline colour #rrggbb, goes WITH any effect, e.g. a shadow: one text, never stacked copies), outline_w (outline thickness 1-100, 0 = no outline; 30 when only outline is given), curve (-100..100, 0 = straight)",
     "recolor: every fill, outline, gradient end and table colour that is `from` becomes `to`",
-    "colors: fill (a shape's fill, a text's colour, an icon's or line's colour), grad (second colour: a gradient from fill to grad at angle ang), grad_from_opacity / grad_to_opacity (each end's opacity in percent, 100 solid, 0 see-through: a photo scrim is fill and grad #000000, ang 180, grad_from_opacity 0, grad_to_opacity 75), stroke (outline colour), sw (outline width)",
-    "photo: flt filter " + FILTERS.join("|") + " (mono = black and white), sliders " + ADJ.join(", ") + " (integers; fade, sepia, vignette, blur, sharpen 0..100, the rest -100..100), fit fit|fill, shape (the photo's mask " + SHAPES.join("|") + "), round (corners 0-100), flip h|v|none",
+    "colors: fill (a shape's fill, a text's colour, an icon's or line's colour), grad (second colour: a gradient from fill to grad at angle ang), grad_from_opacity / grad_to_opacity (each end's opacity in percent, 100 solid, 0 see-through: a photo scrim is fill and grad #000000, ang 180, grad_from_opacity 0, grad_to_opacity 75), gtype linear|radial (radial: fill at the centre cx, cy in % of the box, 50 50 by default, grad at the farthest corner; a glow is fill a colour, grad the background colour), stroke (outline colour), sw (outline width)",
+    "photo: flt filter " + FILTERS.join("|") + " (mono = black and white), sliders " + ADJ.join(", ") + " (integers; fade, sepia, vignette, blur, sharpen 0..100, the rest -100..100), fit fit|fill, shape (the photo's mask " + SHAPES.join("|") + "), round (corners 0-100), flip h|v|none, shadow_kind drop|glow|none (a shadow around the photo's outline and mask), shadow_c (its colour), shadow_op (opacity 0-100), shadow_blur (0-50, % of the shorter side), shadow_d (distance 0-50 %, drop only), shadow_ang (0-359, 0 = right, 90 = down, drop only); what bg picks a picture background (its blur, filter…)",
     "cutout: remove the background of the picked photos, on the device",
     "colorize: colours for the picked black-and-white or faded photos (DDColor, on the device, nothing is sent; each photo's picture is replaced): amt (strength 0-150 %, 100 by default), fast (true: four times faster, a little less good)",
     "place: x, y (position of the top-left corner), w, h (size; a photo keeps its proportions when only one is given), dx, dy (move by), pct (scale %), rot (degrees), opacity (0-100), pos tl|t|tr|l|c|r|bl|b|br (against the page, gap from its edges)",
@@ -141,12 +167,12 @@
     "pages: add n pages (1-100) at the end, or before | after page `page` (1 = first); dup true = copies of that page (else blank, with its background colour)",
     "delpages: remove pages first..last (last 0 = only first) with everything on them; at least one page stays",
     "movepage: page `page` moves to position `dest`",
-    "bg: the page background of `pages`: fill colour, grad (gradient end), ang",
+    "bg: the page background of `pages`: fill colour, grad (gradient end), ang, gtype linear|radial with cx, cy (radial centre in %, 50 50 by default); or path (a picture file in Claude's folders on the orOS disk, as files_list shows it) as the background, filling the page, with blur (0-100); fill or grad on a picture background is left out (note photoBg)",
     "bleed: the bleed in mm (print designs only)",
     "rename: the design's name becomes `title`",
     "animate: the entrance animation of the picked elements (for video, GIF and the preview): anim " + ANIMS.join("|") + " (type: texts only) or none",
     "pagetime: for `pages`, secs (how long each page shows in a video, 1-60) and trans (the transition to it: " + TRANSITIONS.join("|") + ")",
-    "add: a new element on page `page` (1 = first): what text (needs text; font, size, c, align l|c|r|j, bold) | shape (shape, fill) | icon (icon = a word for it, like heart, phone, star; c) | line (c); x, y, w, h in the design's unit (left out: centred, a sensible size); anim",
+    "add: a new element on page `page` (1 = first): what text (needs text; font, size, c, align l|c|r|j, bold) | shape (shape, fill) | icon (icon = a word for it, like heart, phone, star; c) | line (c) | photo (needs path: a picture file in Claude's folders on the orOS disk, as files_list shows it; w or h alone keeps its proportions, both crop it to fill the box; shape for its mask, e.g. circle, and every field of photo, e.g. shadow_kind glow, blur; cutout true removes its background on the device when the commands run); x, y, w, h in the design's unit (left out: centred, a sensible size); anim. Fonts: any Fontsource family by id (fs_ + its Fontsource id with _ for -, e.g. fs_eb_garamond, fs_noto_serif_display, fs_gfs_didot, fs_inter) works in add and textstyle without a collection; ital and bold use the family's own files where it has them (GFS Didot has only regular)",
     "brand: use the user's brand kit: fonts (titles get the heading font, the rest the body font) and palette (the design's main colours become the kit's colours, white and black stay); false skips one",
     "resize: new sizes: sizes [{w, h, u px|mm}] (1-12); copies true (the default) keeps the design and makes a copy per size, and the commands after it change the copies; copies false changes the design itself to the first size",
     "export: the designs as files: fmt png|jpg|pdf, scale 1|2|3 (png, jpg), dpi 150|300 (pdf); with out (a folder of Claude's on the orOS disk such as Drive/Designs with Files at «may change») they are saved there (never over a file) and the answer lists them, else the user saves them",
@@ -195,7 +221,10 @@
     if (!st) return { err: raw.op + ": " + (bad.join("; ") || "not valid") };
     if (raw.op === "remove" && !given(st.ids) && !given(st.pages) && !given(st.what) && !given(st.has)) return { err: "remove: pick the elements with ids, what, has or pages" };
     if (raw.op === "align" && !st.edge && !st.dist) return { err: "align: give edge or dist" };
-    if (raw.op === "bg" && !st.fill && !st.grad) return { err: "bg: give fill or grad" };
+    if (raw.op === "bg" && !st.fill && !st.grad && !st.path && st.blur === null && !st.gtype && st.cx === null && st.cy === null) return { err: "bg: give fill, grad, gtype or path" };
+    if ((raw.op === "bg" || raw.op === "add") && st.path && !PIC.test(String(st.path).trim())) return { err: raw.op + ": path is a picture file (.jpg, .png, .webp, .gif, .bmp, .tif or .avif)" };
+    if (raw.op === "add" && st.what === "photo" && !given(st.path)) return { err: "add: a photo needs path (a picture file in Claude's folders)" };
+    if (raw.op === "add" && st.what !== "photo" && (given(st.path) || st.cutout)) return { err: "add: path and cutout are for what photo" };
     if (raw.op === "animate" && !st.anim) return { err: "animate: give anim" };
     if (raw.op === "pagetime" && st.secs === null && !st.trans) return { err: "pagetime: give secs or trans" };
     if (raw.op === "add" && st.what === "text" && !given(st.text)) return { err: "add: a text needs text" };
@@ -280,6 +309,44 @@
     return pre + "-" + Math.random().toString(36).slice(2, 14);
   }
 
+  // AT-PIC: ext (R39) helpers. A field left in ext only while it holds something.
+  function extSet(it, k, v) {
+    if (v) { if (!it.ext) it.ext = {}; it.ext[k] = v; return; }
+    if (!it.ext) return;
+    delete it.ext[k];
+    if (!Object.keys(it.ext).length) delete it.ext;
+  }
+  // A radial gradient is the gradient's own stops (ax.js gradOf, ext.gs
+  // r 1) over ax.g; linear drops them. Touched only when the command
+  // names the gradient (gtype, grad, cx, cy).
+  function setGradType(it, st) {
+    var g = it.ax.g, was = it.ext && it.ext.gs;
+    if (!g) { extSet(it, "gs", null); return; }
+    if (!st.gtype && !st.grad && st.cx === null && st.cy === null) return;
+    var rad = st.gtype ? st.gtype === "radial" : !!(was && was.r === 1);
+    if (!rad) { if (was && (st.gtype || st.grad)) extSet(it, "gs", null); return; }
+    var c = was && Array.isArray(was.c) && was.c.length === 2 ? was.c.slice() : [0.5, 0.5];
+    if (st.cx !== null && st.cx !== undefined) c[0] = st.cx / 100;
+    if (st.cy !== null && st.cy !== undefined) c[1] = st.cy / 100;
+    extSet(it, "gs", { c: c, r: 1, st: [[0, g.a], [1, g.b]] });       // the stored (sorted) key order
+  }
+  // AT-PIC: a drop shadow or glow (photofx.js ext.pfx.sh, its key order)
+  function setShadow(it, st) {
+    var any = st.shadow_kind || st.shadow_c || [st.shadow_op, st.shadow_blur, st.shadow_d, st.shadow_ang].some(function (v) { return v !== null && v !== undefined; });
+    if (!any) return;
+    var pfx = it.ext && it.ext.pfx && typeof it.ext.pfx === "object" ? JSON.parse(JSON.stringify(it.ext.pfx)) : {};
+    if (st.shadow_kind === "none") delete pfx.sh;
+    else {
+      var old = pfx.sh && SHADOWS.indexOf(pfx.sh.t) >= 0 ? pfx.sh : null, ty = st.shadow_kind || (old ? old.t : "drop"), d = SH_DEF[ty];
+      var o = old && old.t === ty ? old : d;
+      function v(f, k) { return st[f] !== null && st[f] !== undefined ? st[f] : o[k]; }
+      // keys in the stored (sorted) order, so the same command twice changes nothing
+      var sh = { ang: ty === "glow" ? 0 : v("shadow_ang", "ang"), bl: v("shadow_blur", "bl"), c: st.shadow_c || o.c, d: ty === "glow" ? 0 : v("shadow_d", "d"), op: v("shadow_op", "op"), t: ty };
+      pfx.sh = sh;
+    }
+    extSet(it, "pfx", Object.keys(pfx).length ? pfx : null);
+  }
+
   function editItem(it, st, doc) {
     var ax = it.ax, k = ax.k, p;
     switch (st.op) {
@@ -331,6 +398,8 @@
         if (ax.tb) ["ac", "bf", "cf"].forEach(function (f) { if (lc(ax.tb[f]) === st.from) ax.tb[f] = st.to; });
         if (ax.tfx && lc(ax.tfx.color) === st.from) ax.tfx.color = st.to;
         if (ax.tfx && ax.tfx.ow > 0 && lc(ax.tfx.oc) === st.from) ax.tfx.oc = st.to;
+        if (it.ext && it.ext.gs && Array.isArray(it.ext.gs.st)) it.ext.gs.st.forEach(function (x) { if (Array.isArray(x) && lc(x[1]) === st.from) x[1] = st.to; });   // a gradient's own stops follow
+        if (it.ext && it.ext.pfx && it.ext.pfx.sh && lc(it.ext.pfx.sh.c) === st.from) it.ext.pfx.sh.c = st.to;
         break;
       case "colors":
         if (st.fill) {
@@ -350,6 +419,7 @@
             if (st[p[0]] === null || st[p[0]] === undefined) return;
             if (st[p[0]] < 100) ax.g[p[1]] = st[p[0]]; else delete ax.g[p[1]];
           });
+          setGradType(it, st);
         }
         if (st.stroke && (k === "shape" || k === "table")) ax.sc = st.stroke;
         if (st.sw !== null && k !== "photo" && k !== "text") it.sw = st.sw;
@@ -369,6 +439,7 @@
         if (st.flip === "h") ax.flh = 1;
         else if (st.flip === "v") ax.flv = 1;
         else if (st.flip === "none") { delete ax.flh; delete ax.flv; }
+        setShadow(it, st);
         break;
       case "place": {
         if (!movable(it, st) || ax.bg) break;
@@ -544,12 +615,23 @@
         pages.forEach(function (p, i) {
           if (!set[i]) return;
           var b = bgOf(doc, p.id);
-          if (b && b.ax.k !== "shape") { note(env, "photoBg"); return; }
+          // AT-PIC: a picture as the background (as Atelier's «Use as background»)
+          if (st.path) { n += picBg(doc, p.id, b, st, env); return; }
+          if (b && b.ax.k !== "shape") {
+            if (st.blur !== null && !st.fill && !st.grad) {
+              var was = JSON.stringify(b);
+              blurOf(b, st.blur);
+              if (JSON.stringify(b) !== was) { stamp(b, nw); n++; }
+            } else note(env, "photoBg");
+            return;
+          }
+          if (!st.fill && !st.grad && !(b && b.ax.g)) return;      // gtype, cx, cy: an existing gradient
           if (!b) { b = addBackground(doc, p.id, st.fill || "#ffffff", env); if (!b) return; n++; }
           var before = JSON.stringify(b);
           if (st.fill) b.ax.fc = st.fill;
           if (st.grad) b.ax.g = { a: st.fill || b.ax.fc || "#ffffff", b: st.grad, ang: st.ang !== null ? st.ang : b.ax.g ? b.ax.g.ang : 90 };
           else if (st.fill) delete b.ax.g;
+          setGradType(b, st);
           if (JSON.stringify(b) !== before) { stamp(b, nw); n++; }
         });
         return n;
@@ -596,6 +678,38 @@
     return 0;
   }
 
+  // AT-PIC: a photo's blur slider (photo command's adj.blur)
+  function blurOf(it, v) {
+    var adj = it.ax.adj && typeof it.ax.adj === "object" ? JSON.parse(JSON.stringify(it.ax.adj)) : {};
+    adj.blur = v;
+    if (ADJ.every(function (a) { return !adj[a]; })) delete it.ax.adj; else it.ax.adj = adj;
+  }
+  // The picture env.pics holds for a path (Atelier read it first), or
+  // null; without env.pics (the Assistant's preview) a stand-in.
+  function picFor(env, path) {
+    var key = String(path || "").trim();
+    if (!env.pics) return { a: "", iw: 0, ih: 0, nm: key.slice(key.lastIndexOf("/") + 1), dry: 1 };
+    var p = env.pics[key];
+    if (!p || !p.a) { note(env, "noPicture"); return null; }
+    return p;
+  }
+  function picBg(doc, pg, old, st, env) {
+    var pic = picFor(env, st.path);
+    if (!pic) return 0;
+    if (pic.dry) return 1;
+    var spec = { k: "photo", bg: 1, a: pic.a, iw: pic.iw, ih: pic.ih, nm: pic.nm || "", x: 0, y: 0, w: doc.setup.w, h: doc.setup.h, fit: "fill", z: -1e9, lock: 1 };
+    var it = null;
+    if (env.addItem) it = env.addItem(doc, pg, spec, env.now);
+    else {
+      it = { id: newId(env, "it"), m: env.now, t: "rect", pg: pg, x: 0, y: 0, w: spec.w, h: spec.h, z: -1e9, lock: 1, a: pic.a, nm: spec.nm, iw: pic.iw, ih: pic.ih, fit: "fill", ax: { k: "photo", bg: 1 } };
+      doc.items.push(it);
+    }
+    if (!it) return 0;
+    if (st.blur) { blurOf(it, st.blur); stamp(it, env.now); }
+    if (old) { doc.items = doc.items.filter(function (x) { return x !== old; }); doc.tombs[old.id] = env.now; }
+    return 1;
+  }
+
   // A size of resize / create in points, and the design unit.
   function ptSize(z) { var mm = z.u === "mm"; return { w: r2(mm ? z.w * PT_PER.mm : z.w), h: r2(mm ? z.h * PT_PER.mm : z.h), unit: mm ? "mm" : "pt" }; }
 
@@ -604,6 +718,7 @@
     var pages = pagesOf(doc);
     if (!pages.length) return 0;
     var pg = pages[Math.min(pages.length, st.page || 1) - 1], W = doc.setup.w, H = doc.setup.h, k = st.what;
+    if (k === "photo") return addPhoto(doc, pg, st, env);
     var w = st.w !== null ? toPt(doc, st.w) : k === "text" ? W * 0.8 : k === "line" ? W * 0.5 : Math.min(W, H) * (k === "icon" ? 0.15 : 0.3);
     var h = st.h !== null ? toPt(doc, st.h) : k === "line" ? 0 : k === "text" ? (st.size || TEXT_DEF.size) * 1.3 : w;
     var spec = { k: k, x: r2(st.x !== null ? toPt(doc, st.x) : (W - w) / 2), y: r2(st.y !== null ? toPt(doc, st.y) : (H - h) / 2), w: r2(w), h: r2(h) };
@@ -632,6 +747,38 @@
     Object.keys(spec).forEach(function (f) { if (["x", "y", "w", "h", "ext"].indexOf(f) < 0) it.ax[f] = spec[f]; });
     if (spec.ext) it.ext = spec.ext;
     doc.items.push(it);
+    return 1;
+  }
+
+  // AT-PIC: a picture file as a new photo. w or h alone keeps its
+  // proportions; neither: 60% of the page at most; the photo fields
+  // (mask, shadow, blur…) as the photo command sets them.
+  function addPhoto(doc, pg, st, env) {
+    var pic = picFor(env, st.path);
+    if (!pic) return 0;
+    if (pic.dry) return 1;
+    var W = doc.setup.w, H = doc.setup.h, iw = pic.iw || 1, ih = pic.ih || 1, w, h;
+    if (st.w !== null && st.h !== null) { w = toPt(doc, st.w); h = toPt(doc, st.h); }
+    else if (st.w !== null) { w = toPt(doc, st.w); h = w * ih / iw; }
+    else if (st.h !== null) { h = toPt(doc, st.h); w = h * iw / ih; }
+    else { var k = Math.min(W * 0.6 / iw, H * 0.6 / ih); w = iw * k; h = ih * k; }
+    var spec = { k: "photo", a: pic.a, iw: pic.iw, ih: pic.ih, nm: pic.nm || "", fit: "fill",
+      x: r2(st.x !== null ? toPt(doc, st.x) : (W - w) / 2), y: r2(st.y !== null ? toPt(doc, st.y) : (H - h) / 2), w: r2(w), h: r2(h) };
+    if (st.anim && st.anim !== "none" && st.anim !== "type") spec.an = st.anim;
+    var it;
+    if (env.addItem) it = env.addItem(doc, pg.id, spec, env.now);
+    else {
+      it = { id: newId(env, "it"), m: env.now, t: "rect", pg: pg.id, x: spec.x, y: spec.y, w: spec.w, h: spec.h, z: 1, a: spec.a, nm: spec.nm, iw: spec.iw, ih: spec.ih, fit: "fill", ax: { k: "photo" } };
+      if (spec.an) it.ax.an = spec.an;
+      doc.items.push(it);
+    }
+    if (!it) return 0;
+    editItem(it, Object.assign({}, st, { op: "photo" }), doc);
+    if (env.normItem) {
+      var n = env.normItem(it), i = doc.items.indexOf(it);
+      if (n && i >= 0) { doc.items[i] = n; it = n; }
+    }
+    if (env.added) env.added.push({ it: it, cut: !!st.cutout });
     return 1;
   }
 
@@ -848,6 +995,7 @@
     var s = Math.max(sx, sy);
     return s > 0 ? Math.round(72 / s) : 0;
   }
+  function radialOf(it) { var g = it.ext && it.ext.gs; return !!(g && g.r === 1); }
   // style: the stored My style profile (optional)
   function outline(doc, style) {
     var pages = pagesOf(doc), n = 0, cut = false;
@@ -858,8 +1006,8 @@
     pages.forEach(function (p, i) {
       var pg = { page: i + 1, elements: [] }, b = bgOf(doc, p.id);
       if (b) {
-        if (b.ax.k === "photo") pg.background = "photo " + (b.nm || "");
-        else pg.background = b.ax.g ? "gradient " + b.ax.g.a + " → " + b.ax.g.b : b.ax.fc || "";
+        if (b.ax.k === "photo") pg.background = "photo " + (b.nm || "") + (b.ax.adj && b.ax.adj.blur ? " (blur " + b.ax.adj.blur + ")" : "");
+        else pg.background = b.ax.g ? (radialOf(b) ? "radial " : "") + "gradient " + b.ax.g.a + " → " + b.ax.g.b : b.ax.fc || "";
         if (b.ax.dur) pg.secs = b.ax.dur;
         if (b.ax.ptr) pg.transition = b.ax.ptr;
       }
@@ -894,11 +1042,14 @@
           }
           if (ax.flt) e.filter = ax.flt;
           if (ax.shp) e.shape = ax.shp;
+          var sh = it.ext && it.ext.pfx && it.ext.pfx.sh;
+          if (sh && SHADOWS.indexOf(sh.t) >= 0) e.shadow = sh.t + " " + sh.c;
+          if (ax.adj && ax.adj.blur) e.blur = ax.adj.blur;
         }
         if (ax.k === "shape") {
           e.shape = ax.shp || "rect";
           if (ax.fc) e.fill = ax.fc;
-          if (ax.g) e.gradient = ax.g.a + (ax.g.oa !== undefined ? " " + ax.g.oa + "%" : "") + " → " + ax.g.b + (ax.g.ob !== undefined ? " " + ax.g.ob + "%" : "");
+          if (ax.g) e.gradient = (radialOf(it) ? "radial " : "") + ax.g.a + (ax.g.oa !== undefined ? " " + ax.g.oa + "%" : "") + " → " + ax.g.b + (ax.g.ob !== undefined ? " " + ax.g.ob + "%" : "");
         }
         if ((ax.k === "icon" || ax.k === "line") && ax.sc) e.color = ax.sc;
         if (ax.an) e.animation = ax.an;
@@ -912,7 +1063,7 @@
 
   var api = {
     CATALOG: CATALOG, ORDER: ORDER, GUIDE: GUIDE, MAX_STEPS: MAX_STEPS, FILTERS: FILTERS, SHAPES: SHAPES, EFFECTS: EFFECTS, ADJ: ADJ, WHAT: WHAT, POS: POS,
-    ANIMS: ANIMS, TRANSITIONS: TRANSITIONS,
+    ANIMS: ANIMS, TRANSITIONS: TRANSITIONS, SHADOWS: SHADOWS, SH_DEF: SH_DEF, GTYPES: GTYPES,
     check: check, pageSet: pageSet, pick: pick, apply: apply, targets: targets, preview: preview, outline: outline, picks: picks, placedPpi: placedPpi,
     makeNew: makeNew, ptSize: ptSize, styleKind: styleKind, styleOf: styleOf
   };
