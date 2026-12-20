@@ -558,6 +558,34 @@
     });
   }
 
+  // ---------- W12 (BR-TODAY-33): AI use for the Dashboard ----------
+  // The smart bar's own AI-BAL and CLAUDE-CARD figures (smartbar-apps.js
+  // aiSummary / claudeSummary, loaded from the precache on first need):
+  // the Assistant's use this month on the person's own keys (nothing
+  // while the Assistant is locked) and Claude's requests through orOS
+  // Gate today. Money is left out under Sensitive work. Device-local,
+  // read only. → Promise<null | { ai, claude, money, usage }>
+  function aiUse() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var P = root.orosSmartBarApps;
+    var p = P ? Promise.resolve(P) : loadOne("smartbar-apps.js" + (version ? "?v=" + encodeURIComponent(version) : "")).then(function () { return root.orosSmartBarApps || null; });
+    return p.then(function (B) {
+      if (!B || typeof B.aiSummary !== "function") return null;
+      var now = Date.now(), d = new Date(now), locked = false;
+      try { locked = !!(root.orosLock && root.orosLock.apps && root.orosLock.apps.state("assistant")); } catch (x) { locked = false; }
+      var ai = locked ? null : B.aiSummary(readJSON("oros-assistant-prefs"), A.ymdOf(d).slice(0, 7), now);
+      var wait = 0;
+      try { wait = root.orosGate && typeof root.orosGate.waiting === "function" ? root.orosGate.waiting().length : 0; } catch (x) { wait = 0; }
+      var cl = typeof B.claudeSummary === "function" ? B.claudeSummary(readJSON("oros-gate"), readJSON("oros-gate-log"), readJSON("oros-gate-changes"), wait,
+        new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) : null;
+      if (!ai && !cl) return null;
+      return { ai: ai, claude: cl, money: !strictOn(), usage: B.CLAUDE_USAGE || "", free: B.TAVILY_FREE || 1000,
+               names: ai ? ai.provs.map(function (x) { return typeof B.aiName === "function" ? B.aiName(x.pid) : x.pid; }) : [],
+               bname: ai && ai.bal && typeof B.aiName === "function" ? B.aiName(ai.bal.pid) : "" };
+    }, function () { return null; });
+  }
+
   root.orosToday = {
     VERSION: "1.0.0",
     build: build,
@@ -577,6 +605,7 @@
     setAttn: setAttn,
     cash: cash,
     board: board,
+    aiUse: aiUse,
     askText: A.askText
   };
   registerSlice();

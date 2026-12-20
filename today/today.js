@@ -192,6 +192,11 @@
       "cs.other": "{n} accounts in another currency are left out", "cs.noAcc": "No account in Budget: only what comes and goes",
       "cs.none": "Nothing comes or goes in the next {n} days", "cs.strict": "Hidden during Sensitive work",
       "cs.wait": "Working out…", "cs.hint": "A forecast only: nothing is booked. Tap to open Budget.", "cs.chart": "Balance day by day", "cs.open": "Open",
+      // Πίνακας W12: AI use
+      "w.ai": "AI use · this month", "d.ai": "What the Assistant used on your own AI keys this month, and Claude's requests through orOS Gate today",
+      "ai.open": "Open", "ai.est": "estimate from list prices", "ai.tok": "{n} tokens", "ai.near": "80% of your limit used", "ai.over": "Your limit is used up",
+      "ai.web": "{n} web searches by the service", "ai.tav": "Tavily searches {n} of {max} free", "ai.none": "The Assistant has used no AI service this month",
+      "ai.gate": "Claude today: {n} requests, {c} changes", "ai.wait": "Claude waits for your yes: {n}", "ai.see": "See", "ai.limits": "Claude plan limits (claude.ai)",
       // Πίνακας W4a: «Ρώτα τον Πίνακα»
       "w.ask": "Ask the Dashboard", "d.ask": "A question about your day, briefings and your day read aloud, through the Assistant",
       "k.label": "Your question", "k.ph": "What should I do first today?", "k.go": "Ask",
@@ -361,6 +366,10 @@
       "cs.other": "{n} λογαριασμοί σε άλλο νόμισμα μένουν έξω", "cs.noAcc": "Κανένας λογαριασμός στα Έσοδα & Έξοδα: μόνο τι μπαίνει και τι βγαίνει",
       "cs.none": "Τίποτα δεν μπαίνει ούτε βγαίνει τις επόμενες {n} μέρες", "cs.strict": "Κρυμμένο όσο είναι ενεργή η Ευαίσθητη δουλειά",
       "cs.wait": "Υπολογίζεται…", "cs.hint": "Μόνο πρόβλεψη: τίποτα δεν καταχωρείται. Πάτα για τα Έσοδα & Έξοδα.", "cs.chart": "Υπόλοιπο μέρα με τη μέρα", "cs.open": "Άνοιγμα",
+      "w.ai": "Χρήση AI · αυτόν τον μήνα", "d.ai": "Τι χρησιμοποίησε ο Βοηθός με τα δικά σου κλειδιά AI αυτόν τον μήνα, και τα αιτήματα του Claude μέσω του orOS Gate σήμερα",
+      "ai.open": "Άνοιγμα", "ai.est": "εκτίμηση από τις τιμές καταλόγου", "ai.tok": "{n} tokens", "ai.near": "Χρησιμοποιήθηκε το 80% του ορίου σου", "ai.over": "Το όριό σου εξαντλήθηκε",
+      "ai.web": "{n} αναζητήσεις στο διαδίκτυο από την υπηρεσία", "ai.tav": "Αναζητήσεις Tavily {n} από {max} δωρεάν", "ai.none": "Ο Βοηθός δεν χρησιμοποίησε υπηρεσία AI αυτόν τον μήνα",
+      "ai.gate": "Claude σήμερα: {n} αιτήματα, {c} αλλαγές", "ai.wait": "Το Claude περιμένει το ναι σου: {n}", "ai.see": "Δες", "ai.limits": "Όρια του πλάνου Claude (claude.ai)",
       "w.ask": "Ρώτα τον Πίνακα", "d.ask": "Μια ερώτηση για τη μέρα σου, ενημερώσεις και η μέρα σου φωναχτά, μέσω του Βοηθού",
       "k.label": "Η ερώτησή σου", "k.ph": "Τι να κάνω πρώτα σήμερα;", "k.go": "Ρώτα",
       "k.day": "Ενημέρωση ημέρας", "k.eve": "Βραδινή ενημέρωση", "k.week": "Εβδομαδιαία ανασκόπηση", "k.read": "Διάβασέ μου τη μέρα",
@@ -636,6 +645,7 @@
       assist = assistState(res);
       weekAhead(res);
       cashLoad(res);
+      aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
         window.OrosTodayAttn.refreshFeeds(false, function () { if (last && !document.querySelector(".w.dragging")) render(); });
@@ -799,6 +809,7 @@
     if (id === "ask") return askWidget(it, res);
     if (id === "cmd") return cmdWidget(it);
     if (id === "cash") return cashWidget(it, res);
+    if (id === "ai") return aiWidget(it, res);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -2258,6 +2269,110 @@
     }
     if (f.late.in || f.late.out) go.appendChild(el("div", "more", t("cs.late", { i: cashMoney(f.late.in, cur), o: cashMoney(f.late.out, cur) })));
     if (f.other) go.appendChild(el("div", "more", t("cs.other", { n: f.other })));
+    return box;
+  }
+  // Πίνακας W12 (BR-TODAY-33): AI use this month, the smart bar's own
+  // figures (orosToday.aiUse): what the Assistant used on your own keys,
+  // what a service itself says, Tavily's free searches, and Claude's
+  // requests through orOS Gate today. Money hides under Sensitive work
+  // and with Hide amounts. Read only.
+  var aiRes = null, aiSeq = 0;
+  function aiLoad(res) {
+    var H = host(), my = ++aiSeq;
+    if (!H || typeof H.aiUse !== "function" || L.ids(layout).indexOf("ai") < 0) return;
+    H.aiUse().then(function (o) {
+      if (my !== aiSeq) return;
+      var was = JSON.stringify(aiRes);
+      aiRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(aiRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function usd(v) {
+    try { return new Intl.NumberFormat(loc(), { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", maximumFractionDigits: 2 }).format(v); }
+    catch (e) { return "$" + (Math.round(v * 100) / 100).toFixed(2); }
+  }
+  function tokText(n) {
+    n = Math.max(0, Math.round(n || 0));
+    try { return new Intl.NumberFormat(loc(), { notation: "compact", maximumFractionDigits: 1 }).format(n); } catch (e) { return String(n); }
+  }
+  function aiBar(frac) {
+    var b = el("div", "ai-bar");
+    b.setAttribute("aria-hidden", "true");
+    var f = el("span", frac >= 1 ? "over" : frac >= 0.8 ? "near" : "");
+    f.style.width = Math.max(2, Math.min(100, Math.round(frac * 100))) + "%";
+    b.appendChild(f);
+    return b;
+  }
+  function aiWidget(it, res) {
+    var H = host();
+    if (!H || typeof H.aiUse !== "function") return null;
+    var r = aiRes && aiRes.today === res.today ? aiRes : null;
+    if (r && !r.v && !editing) return null;
+    var box = shellOf(it);
+    box.className += " tile ai-w";
+    var head = el("div", "cash-head");
+    head.appendChild(el("div", "tile-label", t("w.ai")));
+    var open = el("button", "det-act", t("ai.open"));
+    open.type = "button";
+    open.addEventListener("click", function () { if (!editing) H.open("assistant"); });
+    head.appendChild(open);
+    box.appendChild(head);
+    var body = el("div", "cash-body ai-body");
+    box.appendChild(body);
+    if (!r) { body.appendChild(el("div", "ai-line", t("cs.wait"))); return box; }
+    if (!r.v) { body.appendChild(el("div", "ai-line", t("d.ai"))); return box; }
+    var o = r.v, a = o.ai, money = o.money && !cashHidden();
+    if (a) {
+      var main = "", frac = 0, who = "";
+      if (money && a.bal) {
+        main = a.bal.of ? usd(a.bal.used) + " / " + usd(a.bal.of) : usd(a.bal.used);
+        frac = a.bal.of ? a.bal.used / a.bal.of : 0;
+        who = o.bname;
+      } else if (money && a.usd) {
+        main = "≈ " + usd(a.usd) + (a.cap ? " / " + usd(a.cap) : "");
+        frac = a.cap ? a.usd / a.cap : 0;
+        who = t("ai.est");
+      } else if (a.tok) main = t("ai.tok", { n: tokText(a.tok) });
+      if (main) {
+        body.appendChild(el("div", "cash-big", main));
+        if (who) body.appendChild(el("div", "ai-line", who));
+        if (frac) body.appendChild(aiBar(frac));
+      }
+      if (a.over || a.near) body.appendChild(el("div", "cash-warn", t(a.over ? "ai.over" : "ai.near")));
+      if (it.size !== "S" && a.provs.length) {
+        var ul = el("ul", "cash-next ai-provs");
+        a.provs.slice(0, 5).forEach(function (p, i) {
+          var li = el("li");
+          li.appendChild(el("span", "cash-t", o.names[i] || p.pid));
+          li.appendChild(el("span", "cash-a", t("ai.tok", { n: tokText(p.tok) }) + (money && p.usd ? " · ≈ " + usd(p.usd) : "")));
+          ul.appendChild(li);
+        });
+        body.appendChild(ul);
+      }
+      if (a.ws) body.appendChild(el("div", "ai-line", t("ai.web", { n: a.ws })));
+      if (a.tav) body.appendChild(el("div", "ai-line", t("ai.tav", { n: a.tav, max: o.free })));
+    } else body.appendChild(el("div", "ai-line", t("ai.none")));
+    var c = o.claude;
+    if (c) {
+      var cl = el("div", c.wait ? "cash-warn" : "ai-line", c.wait ? t("ai.wait", { n: c.wait }) : t("ai.gate", { n: c.calls, c: c.changes }));
+      body.appendChild(cl);
+      if (c.wait) {
+        var see = el("button", "det-act", t("ai.see"));
+        see.type = "button";
+        see.addEventListener("click", function () {
+          var p = parentWin();
+          if (!editing && p && typeof p.__orosOpenAt === "function") p.__orosOpenAt("settings", { section: "services", item: "gate-wait" });
+        });
+        body.appendChild(see);
+      }
+    }
+    if (o.usage && /^https:\/\/claude\.ai\//.test(o.usage)) {
+      var lk = el("a", "ai-line ai-limits", t("ai.limits"));
+      lk.href = o.usage;
+      lk.target = "_blank";
+      lk.rel = "noopener noreferrer";
+      body.appendChild(lk);
+    }
     return box;
   }
   function askWidget(it, res) {

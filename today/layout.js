@@ -58,7 +58,8 @@
     feeds:   { kind: "list", sizes: ALL, def: "M" },        // Πίνακας W1a feed folder (PIN-FEED)
     ask:     { kind: "tile", sizes: ALL, def: "F" },  // Πίνακας W4a «Ρώτα τον Πίνακα» (Π3)
     cmd:     { kind: "tile", sizes: ALL, def: "F" },  // Πίνακας W7: the command bar inside the Dashboard
-    cash:    { kind: "tile", sizes: ALL, def: "L" }   // Πίνακας W9: the cash of the next 30 days (today/cash.js)
+    cash:    { kind: "tile", sizes: ALL, def: "L" },  // Πίνακας W9: the cash of the next 30 days (today/cash.js)
+    ai:      { kind: "tile", sizes: ALL, def: "M" }   // Πίνακας W12: AI use this month (smartbar-apps.js AI-BAL)
   };
   // Πίνακας W3 (PIN-WG): a site's widget (orOS Connect digest
   // "widgets") is "x:<site host>:<widget id>"; orOS draws it from its
@@ -70,12 +71,12 @@
   var EXT_SPEC = { kind: "list", sizes: ALL, def: "M", ext: true };
   function isExt(id) { return typeof id === "string" && EXT_RE.test(id); }
   function spec(id) { return Object.prototype.hasOwnProperty.call(WIDGETS, id) ? WIDGETS[id] : isExt(id) ? EXT_SPEC : null; }
-  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash"];
+  var ORDER = ["top", "attn", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash", "ai"];
   // Profiles (Π9): «Όλα» opens every widget (Together, a personal app,
   // only by choice); the starter profiles are a smaller first screen.
   // A profile only replaces this device's layout (Undo in the app).
   var PROFILES = {
-    all:        ["top", "cmd", "attn", "ask", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "feeds", "cash"],
+    all:        ["top", "cmd", "attn", "ask", "tips", "agenda", "overdue", "today", "soon", "clock", "weather", "water", "habits", "events", "todos", "feeds", "cash", "ai"],
     freelancer: ["top", "attn", "agenda", "overdue", "today", "soon", "cash", "events", "todos", "clock", "feeds"],
     shop:       ["top", "attn", "overdue", "today", "soon", "cash", "feeds", "events", "todos", "clock"],
     creator:    ["top", "attn", "tips", "agenda", "today", "soon", "events", "todos", "habits"],

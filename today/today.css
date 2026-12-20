@@ -615,3 +615,15 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .plan-menu .det-act { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .plan-menu[hidden] { display: none; }
 @media (pointer: coarse) { .plan-chips { display: none; } }
+
+/* ---------- Πίνακας W12: AI use ---------- */
+.ai-bar { height: 6px; border-radius: 3px; background: var(--accent-soft); overflow: hidden; }
+.ai-bar span { display: block; height: 100%; background: var(--accent); }
+.ai-bar span.near { background: var(--accent-hover); }
+.ai-bar span.over { background: var(--danger); }
+.ai-body .det-act { align-self: flex-start; }
+.ai-limits { color: var(--accent); text-decoration: underline; }
+.ai-line { font-size: 0.86rem; color: var(--text-dim); overflow-wrap: anywhere; }
+.ai-provs li { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
+.ai-provs .cash-t { flex: 0 1 auto; }
+.ai-provs .cash-a { flex: 0 1 auto; min-width: 0; white-space: normal; color: var(--text-dim); }

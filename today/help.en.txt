@@ -165,6 +165,11 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - It says the lowest point and its day, or the day the balance would go below zero, the money in and out, a line of the balance day by day and the next five moves. Invoices already past their due day are summed apart, not counted on a day. Accounts in another currency are left out and counted.
 - A forecast only: nothing is booked. Tap it to open Budget. `Hide amounts` (in `Attention`) also hides these amounts, and nothing shows while Sensitive work is on.
 
+## AI use
+- `AI use · this month` (in Everything, or add it with `Add a widget`) shows the same figures as the AI card of the smart bar: what the [Assistant](app:assistant) used on your own AI keys this month (what a service itself says, such as OpenRouter's balance, else an estimate from list prices against your own monthly budget, else tokens), each service's tokens, web searches, and Tavily's free searches.
+- Under it, Claude's requests and changes through orOS Gate today; when Claude waits for your yes, `See` opens the list. `Claude plan limits` opens claude.ai, the only place that shows them.
+- Local models never count. Nothing shows while the Assistant is locked. Amounts hide with `Hide amounts` and while Sensitive work is on (tokens stay).
+
 ## Command or search
 - The field at the top of the Dashboard is orOS's command bar: type and it opens with what you typed. It searches all your apps, adds a task or an event ("dentist tomorrow 10", "spent 12€ coffee"), opens an app or runs a command, with no AI. [[Ctrl+Alt+Shift+K]] opens the same bar from anywhere.
 
