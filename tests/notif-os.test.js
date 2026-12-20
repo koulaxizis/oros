@@ -57,16 +57,21 @@ test("NOTIF-OS: notices go to the tray when nobody looks, private apps without t
     const errs = []; page.on("pageerror", (e) => errs.push(String(e)));
     const posts = [];
     let deskOk = true;
+    // Only the notices this test fires count (by their tag, or the title of
+    // one without a tag): the shell's own (the weekly suggestion, and
+    // others now and then) may reach the tray in between (CI health
+    // ci-health#18, about 1 run in 5).
+    const mine = new Set(["tag:old"]);
     await page.route(/\/__oros\/notify/, (r) => {
       const q = r.request();
       if (q.method() === "GET") return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: deskOk }) });
       const b = JSON.parse(q.postData());
-      if (b.app !== "discover") posts.push({ body: b, hdr: q.headers() });   // the shell's own weekly suggestion may come too
+      if (b.tag ? mine.has("tag:" + b.tag) : mine.has("title:" + b.title)) posts.push({ body: b, hdr: q.headers() });
       return r.fulfill({ status: deskOk ? 204 : 503, body: "" });
     });
     await page.addInitScript(() => {
       window.__webN = [];
-      function N(title, o) { window.__webN.push({ title: title, body: o && o.body }); }
+      function N(title, o) { window.__webN.push({ title: title, body: o && o.body, tag: o && o.tag }); }
       N.permission = "granted";
       window.Notification = N;
       window.__look = false;
@@ -75,8 +80,13 @@ test("NOTIF-OS: notices go to the tray when nobody looks, private apps without t
     await page.goto("http://127.0.0.1:47800/?standalone");
     await ready(page);
     await page.waitForFunction(() => window.orosNotifs.desk().ok === true, null, { timeout: 10000 });
-    const fire = (it) => page.evaluate((it) => window.orosNotifs.fireToast(Object.assign({ id: "n" + Math.random() }, it), false), it);
+    const fire = (it) => {
+      mine.add(it.dedupKey ? "tag:" + it.dedupKey : "title:" + it.title);
+      return page.evaluate((it) => window.orosNotifs.fireToast(Object.assign({ id: "n" + Math.random() }, it), false), it);
+    };
     const settle = () => page.waitForTimeout(300);
+    // the browser's own notifications of this test's notices (by tag, as above)
+    const webN = async () => (await page.evaluate(() => window.__webN)).filter((n) => n.tag ? mine.has("tag:" + n.tag) : mine.has("title:" + String(n.title).replace(/^orOS — /, "")));
 
     // 1) nobody looks: to the tray, with the app and the tag
     await fire({ ns: "calendar", title: "Dentist", body: "Tomorrow 10:00", dedupKey: "cal:1" });
@@ -84,7 +94,7 @@ test("NOTIF-OS: notices go to the tray when nobody looks, private apps without t
     assert.equal(posts.length, 1);
     assert.deepEqual(posts[0].body, { title: "Dentist", body: "Tomorrow 10:00", app: "calendar", tag: "cal:1" });
     assert.equal(posts[0].hdr["x-oros-notify"], "1");
-    assert.equal((await page.evaluate(() => window.__webN.length)), 0, "no second, browser notification");
+    assert.equal((await webN()).length, 0, "no second, browser notification");
 
     // 2) a private app: its name and "New notification", never its text
     await fire({ ns: "diary", title: "Secret entry", body: "Very private words", dedupKey: "diary:1" });
@@ -115,7 +125,7 @@ test("NOTIF-OS: notices go to the tray when nobody looks, private apps without t
     await fire({ ns: "calendar", title: "Off", body: "", dedupKey: "cal:off" });
     await settle();
     assert.equal(posts.length, 3, JSON.stringify(posts.slice(3).map((p) => p.body)));
-    assert.equal((await page.evaluate(() => window.__webN.length)), 0);
+    assert.equal((await webN()).length, 0);
     await page.evaluate(() => window.orosNotifs.setSetting("osNotify", true));
 
     // 5) the tray went away (503): the browser's own notification, private text hidden there too
@@ -123,14 +133,14 @@ test("NOTIF-OS: notices go to the tray when nobody looks, private apps without t
     await fire({ ns: "mood", title: "Feeling low", body: "details", dedupKey: "mood:1" });
     await settle();
     assert.equal(posts.length, 4);
-    const web = await page.evaluate(() => window.__webN);
+    const web = (await webN()).map((n) => ({ title: n.title, body: n.body }));
     assert.equal(web.length, 1);
     assert.ok(!/Feeling low|details/.test(JSON.stringify(web)), JSON.stringify(web));
     // ... and after that the browser's own directly
     await fire({ ns: "calendar", title: "Lunch", body: "13:00", dedupKey: "cal:2" });
     await settle();
     assert.equal(posts.length, 4);
-    assert.equal((await page.evaluate(() => window.__webN.length)), 2);
+    assert.equal((await webN()).length, 2);
     assert.deepEqual(errs, []);
   } finally {
     await br.close();
