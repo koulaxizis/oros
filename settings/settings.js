@@ -4942,6 +4942,26 @@
       return;
     }
 
+    // OPEN-ALL: videos and sounds play in Files' Preview unless an app
+    // is chosen here ("" = the Preview, the default).
+    var vg = F.viewGroups ? F.viewGroups() : [];
+    if (vg.length) {
+      var cv = card(t("f.view"), "fopen");
+      cv.appendChild(el("p", "hint", t("f.view.hint")));
+      vg.forEach(function (g) {
+        var opts = [{ value: "", label: t("f.view.preview") }].concat(g.apps.map(function (id) {
+          return { value: id, label: appName(id) };
+        }));
+        var cur = F.choice(g.exts[0]);
+        var key = "view:" + g.kind;
+        cv.appendChild(row(t("f.kind." + g.kind), select(opts, cur === "view" || cur === "ask" ? "" : cur, key, function (v) {
+          F.setChoices(g.exts, v);
+          render();
+        }), { forId: "f-" + key, hint: g.exts.join("  ") }));
+      });
+      host.appendChild(cv);
+    }
+
     var gs = F.groups ? F.groups() : F.shared().map(function (ext) { return { exts: [ext], apps: F.appsFor(ext) }; });
     if (gs.length) {
       var c3 = card(t("f.choose"), "fopen");

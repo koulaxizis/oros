@@ -369,6 +369,35 @@
       "pv.textFail":     "Text recognition could not start. Try again when online.",
       "pv.notFound":     "File not found.",
       "pv.bigFile":      "File is too large to preview ({n} KB). Use Edit instead.",
+      "vw.prev": "Previous",
+      "vw.next": "Next",
+      "vw.back10": "Back 10 seconds",
+      "vw.fwd10": "Forward 10 seconds",
+      "vw.speed": "Speed",
+      "vw.normal": "Normal speed",
+      "vw.shuffle": "Shuffle",
+      "vw.repeat.off": "Repeat: off",
+      "vw.repeat.all": "Repeat: the folder",
+      "vw.repeat.one": "Repeat: this one",
+      "vw.subs": "Subtitles",
+      "vw.subsOff": "Subtitles off",
+      "vw.subsAdd": "Add subtitles…",
+      "vw.pip": "Picture in picture",
+      "vw.full": "Full screen",
+      "vw.list": "Songs in this folder",
+      "vw.dock": "Playing in Files",
+      "vw.dockOpen": "Show",
+      "vw.stop": "Stop",
+      "vw.cantVideo": "This browser can't play this video (its format or codec).",
+      "vw.cantAudio": "This browser can't play this sound file (its format or codec).",
+      "vw.cantRead": "This file couldn't be read.",
+      "vw.copy": "Make a copy that plays",
+      "vw.copyTip": "A new MP4 or WebM file next to this one; the original stays as it is.",
+      "vw.copying": "Making a copy that plays…",
+      "vw.cancel": "Cancel",
+      "vw.copied": "Made “{name}”",
+      "vw.copyFail": "orOS can't read this format either. Download it, or open it with another app.",
+      "vw.copyStopped": "Stopped. Nothing was saved.",
       "menu.open":     "Open / Enter folder",
       "menu.download": "Download",
       "menu.moveTo":   "Move to…",
@@ -851,6 +880,35 @@
       "pv.textFail":     "Η αναγνώριση κειμένου δεν ξεκίνησε. Δοκίμασε ξανά με σύνδεση.",
       "pv.notFound":     "Το αρχείο δεν βρέθηκε.",
       "pv.bigFile":      "Το αρχείο είναι πολύ μεγάλο για προεπισκόπηση ({n} KB). Χρησιμοποίησε την Επεξεργασία.",
+      "vw.prev": "Προηγούμενο",
+      "vw.next": "Επόμενο",
+      "vw.back10": "Πίσω 10 δευτερόλεπτα",
+      "vw.fwd10": "Μπροστά 10 δευτερόλεπτα",
+      "vw.speed": "Ταχύτητα",
+      "vw.normal": "Κανονική ταχύτητα",
+      "vw.shuffle": "Τυχαία σειρά",
+      "vw.repeat.off": "Επανάληψη: όχι",
+      "vw.repeat.all": "Επανάληψη: ο φάκελος",
+      "vw.repeat.one": "Επανάληψη: αυτό",
+      "vw.subs": "Υπότιτλοι",
+      "vw.subsOff": "Χωρίς υπότιτλους",
+      "vw.subsAdd": "Προσθήκη υπότιτλων…",
+      "vw.pip": "Εικόνα σε εικόνα",
+      "vw.full": "Πλήρης οθόνη",
+      "vw.list": "Τραγούδια σε αυτόν τον φάκελο",
+      "vw.dock": "Παίζει στα Αρχεία",
+      "vw.dockOpen": "Εμφάνιση",
+      "vw.stop": "Διακοπή",
+      "vw.cantVideo": "Ο browser δεν μπορεί να παίξει αυτό το βίντεο (μορφή ή codec).",
+      "vw.cantAudio": "Ο browser δεν μπορεί να παίξει αυτό το αρχείο ήχου (μορφή ή codec).",
+      "vw.cantRead": "Το αρχείο δεν διαβάστηκε.",
+      "vw.copy": "Φτιάξε αντίγραφο που παίζει",
+      "vw.copyTip": "Νέο αρχείο MP4 ή WebM δίπλα σε αυτό· το πρωτότυπο μένει όπως είναι.",
+      "vw.copying": "Φτιάχνω αντίγραφο που παίζει…",
+      "vw.cancel": "Άκυρο",
+      "vw.copied": "Δημιουργήθηκε το «{name}»",
+      "vw.copyFail": "Ούτε το orOS διαβάζει αυτή τη μορφή. Κατέβασέ το ή άνοιξέ το με άλλη εφαρμογή.",
+      "vw.copyStopped": "Σταμάτησε. Δεν αποθηκεύτηκε τίποτα.",
       "menu.open":     "Άνοιγμα / είσοδος στον φάκελο",
       "menu.download": "Λήψη",
       "menu.moveTo":   "Μετακίνηση σε…",
@@ -1351,7 +1409,14 @@
     try { c = o.choice("." + m[1].toLowerCase()) || ""; } catch (e) { c = ""; }
     return c && c !== "ask" && appsForFile(name).indexOf(c) !== -1 ? c : "";
   }
+  // OPEN-ALL: what the Preview plays or shows (files/viewer.js) opens
+  // there on a double click; an app only when the person chose one.
+  function viewKindOf(name) {
+    var V = window.OrosViewer;
+    return V ? V.kind(name) : "";
+  }
   function opensInApp(name) {
+    if (viewKindOf(name)) return !!chosenApp(name);
     if (appsForFile(name).length && chosenApp(name)) return true;
     return !isTextExt(name) && !isImageExt(name) && CORE.extOf(name) !== "zip" && appsForFile(name).length > 0;
   }
@@ -7091,6 +7156,7 @@
     pvDirty = false;
     pvDiscardUntil = 0;
     pvTextOff();
+    vwClose(force === true);
     pvRevokeAll();
     pvOverlay.remove();
     pvOverlay = null;
@@ -7098,7 +7164,308 @@
   }
 
   function pvOnKey(e) {
-    if (e.key === "Escape") { e.preventDefault(); closePreview(); }
+    if (e.key === "Escape") { e.preventDefault(); closePreview(); return; }
+    if (vw.player && vw.inOverlay && vw.player.key(e)) e.preventDefault();
+  }
+
+  // ---------- OPEN-ALL V1: the video and sound player ----------
+  // files/viewer.js builds the player; this part finds the file, its
+  // subtitles and its folder's songs, and keeps a song playing in a
+  // small bar at the bottom when the Preview closes (the dock).
+  // Speed, shuffle and repeat stay on this device (oros-files-player).
+  var VW_PREFS = "oros-files-player";
+  var vw = { player: null, url: "", inOverlay: false, path: "", dock: null, auto: false, at: 0, pics: [] };
+  function vwPrefs() {
+    try {
+      var p = JSON.parse(localStorage.getItem(VW_PREFS) || "null") || {};
+      return { rate: +p.rate || 1, shuffle: p.shuffle === true, repeat: p.repeat === "all" || p.repeat === "one" ? p.repeat : "off" };
+    } catch (e) { return { rate: 1, shuffle: false, repeat: "off" }; }
+  }
+  function vwSavePrefs(p) {
+    try { localStorage.setItem(VW_PREFS, JSON.stringify({ rate: p.rate, shuffle: p.shuffle, repeat: p.repeat })); } catch (e) {}
+  }
+  function vwStop() {
+    if (vw.player) vw.player.destroy();
+    if (vw.url) { try { URL.revokeObjectURL(vw.url); } catch (e) {} }
+    vw.pics.splice(0).forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+    vw.player = null; vw.url = ""; vw.path = ""; vw.inOverlay = false;
+    if (vw.dock) { vw.dock.remove(); vw.dock = null; }
+  }
+  // The Preview closes: a song that plays moves to the dock (unless the
+  // close was forced, as when another file opens); anything else stops.
+  function vwClose(forced) {
+    if (!vw.player || !vw.inOverlay) return;
+    var m = vw.player.media;
+    if (!forced && m && m.tagName === "AUDIO" && !m.paused && !m.ended) {
+      vwDock();
+      return;
+    }
+    vwStop();
+  }
+  function vwDockShell(path) {
+    if (vw.dock) vw.dock.remove();
+    var d = document.createElement("div");
+    d.id = "vw-dock";
+    d.setAttribute("role", "region");
+    d.setAttribute("aria-label", t("vw.dock"));
+    var slot = document.createElement("div");
+    slot.className = "vw-slot";
+    var open = document.createElement("button");
+    open.type = "button";
+    open.className = "pv-btn vw-dock-open";
+    open.textContent = t("vw.dockOpen");
+    open.addEventListener("click", function () {
+      var at = vw.path || path;
+      var tm = vw.player ? vw.player.media.currentTime : 0, playing = vw.player && !vw.player.media.paused;
+      vwStop();
+      vw.auto = playing; vw.at = tm;
+      openPreview(at);
+    });
+    var x = document.createElement("button");
+    x.type = "button";
+    x.className = "pv-x";
+    x.title = t("vw.stop");
+    x.setAttribute("aria-label", t("vw.stop"));
+    x.innerHTML = X_SVG;
+    x.addEventListener("click", vwStop);
+    d.appendChild(slot);
+    d.appendChild(open);
+    d.appendChild(x);
+    document.body.appendChild(d);
+    vw.dock = d;
+    return slot;
+  }
+  function vwDock() {
+    var slot = vwDockShell(vw.path);
+    slot.appendChild(vw.player.el);
+    vw.inOverlay = false;
+  }
+  // "el" → "Ελληνικά" (in the page's language), else the tag as written.
+  function vwLangName(tag) {
+    if (!tag) return "";
+    try {
+      if (/^[a-z]{2,3}(-[A-Za-z]{2})?$/i.test(tag) && typeof Intl.DisplayNames === "function") {
+        var n = new Intl.DisplayNames([LANG], { type: "language" }).of(tag);
+        if (n && n.toLowerCase() !== tag.toLowerCase()) return n.charAt(0).toLocaleUpperCase(LOC) + n.slice(1);
+      }
+    } catch (e) {}
+    return tag;
+  }
+  function vwBlob(data, name) {
+    var tag = Object.prototype.toString.call(data);
+    if (tag === "[object Blob]" || tag === "[object File]") return data;
+    if (tag === "[object ArrayBuffer]") return new Blob([data], { type: mimeForExt(extOf(name)) });
+    if (data && typeof data.length === "number" && typeof data !== "string") return new Blob([new Uint8Array(data)], { type: mimeForExt(extOf(name)) });
+    return null;
+  }
+  function vwNames(dir) {
+    if (dir === cwd && lastEntries.length) {
+      return Promise.resolve(lastEntries.filter(function (e) { return !e.dir && !e.cloud && !e.missing; }).map(function (e) { return e.name; }));
+    }
+    return FS().ls(dir).then(function (list) {
+      return (list || []).filter(function (e) { return !e.dir && !(e.type === "dir" || e.kind === "directory"); }).map(function (e) { return e.name; });
+    }, function () { return []; });
+  }
+  // Music's tag reader (../music/core.js, loaded on the first song).
+  var musicCoreP = null;
+  function musicCore() {
+    if (window.OrosMusicCore) return Promise.resolve(window.OrosMusicCore);
+    if (musicCoreP) return musicCoreP;
+    musicCoreP = new Promise(function (res, rej) {
+      var sc = document.createElement("script");
+      sc.src = "../music/core.js" + (SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : "");
+      sc.onload = function () { window.OrosMusicCore ? res(window.OrosMusicCore) : rej(new Error("tags")); };
+      sc.onerror = function () { musicCoreP = null; sc.remove(); rej(new Error("tags")); };
+      document.head.appendChild(sc);
+    });
+    return musicCoreP;
+  }
+  function vwTags(blob, name) {
+    return musicCore().then(function (MC) {
+      var size = blob.size, headN = Math.min(size, 1024 * 1024);
+      return Promise.all([blob.slice(0, headN).arrayBuffer(), blob.slice(Math.max(0, size - 128)).arrayBuffer()]).then(function (r) {
+        var tg = MC.readTags({ name: name, size: size, head: new Uint8Array(r[0]), tail: new Uint8Array(r[1]) });
+        var out = { t: tg.t, a: tg.a, al: tg.al, pic: "" };
+        if (tg.pic && tg.pic.data && /^image\//.test(tg.pic.mime || "")) {
+          out.pic = URL.createObjectURL(new Blob([tg.pic.data], { type: tg.pic.mime }));
+          vw.pics.push(out.pic);
+        }
+        return out;
+      });
+    });
+  }
+  function renderMediaPreview(path, name, kind, size) {
+    vwStop();
+    pvBodySet('<div class="pv-loading">' + escapeHtml(t("status.loading")) + "</div>");
+    vwBuild(path, name, kind, size, false);
+  }
+  // Builds the player into the Preview (docked false) or into the dock.
+  function vwBuild(path, name, kind, size, docked) {
+    var dir = parentOf(path), auto = vw.auto, at0 = vw.at || 0;
+    vw.auto = false; vw.at = 0;
+    return Promise.all([FS().read(path), vwNames(dir)]).then(function (r) {
+      var host = docked ? vwDockShell(path) : $("pv-body");
+      if (!host || (!docked && !pvOverlay)) return;
+      var blob = vwBlob(r[0], name);
+      if (!blob) throw new Error("unreadable");
+      var names = r[1], prefs = vwPrefs();
+      var V = window.OrosViewer;
+      var url = URL.createObjectURL(blob);
+      var subs = [], pl = { list: [], at: -1 };
+      if (kind === "video") {
+        subs = V.subsFor(name, names).slice(0, 8).map(function (sf) {
+          return {
+            label: vwLangName(sf.lang) || sf.name,
+            load: function () {
+              return FS().read(join(dir, sf.name)).then(function (d) {
+                var b = vwBlob(d, sf.name);
+                if (!b || b.size > 4 * 1024 * 1024) return "";
+                return b.arrayBuffer().then(function (ab) { return V.toVtt(V.decodeSubs(new Uint8Array(ab), LANG), V.extOf(sf.name)); });
+              });
+            }
+          };
+        });
+      } else {
+        pl = V.playlist(names, name);
+        if (pl.list.length > 500) pl = { list: [name], at: 0 };
+      }
+      var msg = null, p = null;
+      p = V.player({
+        kind: kind, name: name, url: url, t: function (k) { return t(k); }, lang: LANG,
+        subs: subs, list: pl.list, at: pl.at, rate: prefs.rate, shuffle: prefs.shuffle, repeat: prefs.repeat,
+        onPrefs: function (np) { vwSavePrefs(np); },
+        go: function (i, play) {
+          var next = join(dir, pl.list[i]);
+          var inDock = !vw.inOverlay;
+          vwStop();
+          vw.auto = play !== false;
+          recentsTouch(next);
+          if (inDock) vwBuild(next, pl.list[i], "audio", 0, true);
+          else openPreview(next);
+        },
+        onError: function (code) {
+          if (msg || !p) return;
+          msg = vwCantPlay(path, name, kind, blob, code, blob.size);
+          p.el.appendChild(msg);
+        },
+        tags: kind === "audio" ? vwTags(blob, name) : null
+      });
+      host.innerHTML = "";
+      if (!docked) host.classList.add("vw-body");
+      host.appendChild(p.el);
+      vw.player = p; vw.url = url; vw.path = path; vw.inOverlay = !docked;
+      if (at0) p.media.currentTime = at0;
+      if (auto) p.play();
+    }).catch(function () {
+      if (!docked) pvBodySet('<div class="pv-msg">' + escapeHtml(t("pv.notFound")) + "</div>");
+      else vwStop();
+    });
+  }
+  // The browser can't play it: say so, and offer what can be done.
+  function vwCantPlay(path, name, kind, blob, code, size) {
+    var box = document.createElement("div");
+    box.className = "vw-cant";
+    box.setAttribute("role", "status");
+    var p = document.createElement("p");
+    p.textContent = code === "codec" ? t(kind === "video" ? "vw.cantVideo" : "vw.cantAudio") : t("vw.cantRead");
+    box.appendChild(p);
+    var row = document.createElement("div");
+    row.className = "vw-cant-row";
+    if (code === "codec" && size <= VW_COPY_MAX) {
+      var mk = document.createElement("button");
+      mk.type = "button";
+      mk.className = "pv-btn primary";
+      mk.textContent = t("vw.copy");
+      mk.title = t("vw.copyTip");
+      mk.addEventListener("click", function () { vwMakeCopy(path, name, kind, blob, box); });
+      row.appendChild(mk);
+    }
+    var dl = document.createElement("button");
+    dl.type = "button";
+    dl.className = "pv-btn";
+    dl.textContent = t("menu.download");
+    dl.addEventListener("click", function () { downloadEntry({ path: path, name: name, dir: false }); });
+    row.appendChild(dl);
+    box.appendChild(row);
+    return box;
+  }
+  // "Make a copy that plays": Mediabunny (vendor, already Montage's)
+  // reads mkv, mov, webm, mp4, ogg, MPEG-TS, wav, mp3, flac, aac and
+  // writes MP4 (H.264 + AAC) or WebM next to the file. Never changes
+  // the file itself. Up to VW_COPY_MAX (the copy is made in memory).
+  var VW_COPY_MAX = 1024 * 1024 * 1024;
+  var bunnyP = null;
+  function bunny() {
+    if (window.Mediabunny) return Promise.resolve(window.Mediabunny);
+    if (bunnyP) return bunnyP;
+    bunnyP = new Promise(function (res, rej) {
+      var sc = document.createElement("script");
+      sc.src = "../vendor/mediabunny.min.js" + (SCRIPT_V ? "?v=" + encodeURIComponent(SCRIPT_V) : "");
+      sc.onload = function () { window.Mediabunny ? res(window.Mediabunny) : rej(new Error("mb")); };
+      sc.onerror = function () { bunnyP = null; sc.remove(); rej(new Error("mb")); };
+      document.head.appendChild(sc);
+    });
+    return bunnyP;
+  }
+  function vwMakeCopy(path, name, kind, blob, box) {
+    box.textContent = "";
+    var p = document.createElement("p");
+    p.textContent = t("vw.copying");
+    var bar = document.createElement("progress");
+    bar.max = 1; bar.value = 0;
+    var cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "pv-btn";
+    cancel.textContent = t("vw.cancel");
+    box.appendChild(p); box.appendChild(bar); box.appendChild(cancel);
+    var conv = null, stopped = false;
+    cancel.addEventListener("click", function () { stopped = true; if (conv) conv.cancel(); });
+    function fail(key) {
+      box.textContent = "";
+      var m = document.createElement("p");
+      m.textContent = t(key);
+      box.appendChild(m);
+    }
+    bunny().then(function (M) {
+      var input = new M.Input({ source: new M.BlobSource(blob), formats: M.ALL_FORMATS });
+      return Promise.all([input.getPrimaryVideoTrack(), input.getPrimaryAudioTrack()]).then(function (tr) {
+        var vt = kind === "video" ? tr[0] : null, at = tr[1];
+        if (!vt && !at) throw new Error("none");
+        var vcP = vt ? M.getFirstEncodableVideoCodec(["avc", "vp9", "vp8"], { width: vt.displayWidth, height: vt.displayHeight }) : Promise.resolve(null);
+        return vcP.then(function (vc) {
+          if (vt && !vc) throw new Error("none");
+          var mp4 = !vt || vc === "avc";
+          return (at ? M.getFirstEncodableAudioCodec(mp4 ? ["aac", "opus"] : ["opus", "vorbis"]) : Promise.resolve(null)).then(function (ac) {
+            var ext = vt ? (mp4 ? "mp4" : "webm") : (ac === "aac" ? "m4a" : mp4 ? "m4a" : "weba");
+            var target = new M.BufferTarget();
+            var output = new M.Output({ format: mp4 ? new M.Mp4OutputFormat({ fastStart: "in-memory" }) : new M.WebMOutputFormat(), target: target });
+            var opts = { input: input, output: output };
+            if (vt) opts.video = { codec: vc }; else opts.video = { discard: true };
+            if (at && ac) opts.audio = { codec: ac }; else opts.audio = { discard: true };
+            return M.Conversion.init(opts).then(function (c) {
+              conv = c;
+              if (!c.isValid) throw new Error("none");
+              c.onProgress = function (f) { bar.value = f; };
+              if (stopped) { c.cancel(); throw new Error("stopped"); }
+              return c.execute();
+            }).then(function () {
+              var out = new Blob([target.buffer], { type: vt ? (mp4 ? "video/mp4" : "video/webm") : (mp4 ? "audio/mp4" : "audio/webm") });
+              var dir = parentOf(path);
+              return dstListChain(dir).then(function (taken) {
+                var nm = uniqueName(name.replace(/\.[^.]+$/, "") + " (orOS)." + ext, taken);
+                return FS().write(join(dir, nm), out).then(function () { return join(dir, nm); });
+              });
+            });
+          });
+        });
+      }).then(function (r) { if (input.dispose) input.dispose(); return r; }, function (e) { if (input.dispose) input.dispose(); throw e; });
+    }).then(function (newPath) {
+      transientNote(tfmt("vw.copied", { name: baseName(newPath) }));
+      if (parentOf(newPath) === cwd) refresh();
+      openPreview(newPath);
+    }, function (e) {
+      fail(stopped || (e && e.message === "stopped") ? "vw.copyStopped" : "vw.copyFail");
+    });
   }
 
   function openPreview(path) {
@@ -7107,6 +7474,15 @@
     FS().stat(path).then(function (st) {
       var size = (st && (st.size || st.bytes)) || 0;
       var mtime = (st && (st.mtime || st.modified)) || null;
+      // OPEN-ALL V1: video and sound play here, any size (the file is
+      // read from the disk as it plays, never copied).
+      var vk = viewKindOf(name);
+      if (vk === "video" || vk === "audio") {
+        buildPreviewShell(path, name, size, mtime);
+        injectOpenButton(path, name);
+        renderMediaPreview(path, name, vk, size);
+        return;
+      }
       // Pre-gate: reject extremely large images before loading blob
       if (size > 10 * 1024 * 1024 && CORE.extOf(name) !== "zip") { // 10 MB threshold
         buildPreviewShell(path, name, size, mtime);
