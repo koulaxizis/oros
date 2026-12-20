@@ -112,7 +112,7 @@ test("Files: video and sound open the Preview, an app only when chosen", () => {
 test("every vw.* and dv.* string has EN, EL and DE", () => {
   const src = read("files/files.js");
   const used = new Set();
-  (read("files/viewer.js") + read("files/docview.js") + src).replace(/"((?:vw|dv)\.[a-zA-Z.]*[a-zA-Z])"/g, (m, k) => used.add(k));
+  (read("files/viewer.js") + read("files/docview.js") + src).replace(/"((?:vw|dv|arc|card|font)\.[a-zA-Z.]*[a-zA-Z])"/g, (m, k) => used.add(k));
   ["vw.repeat.off", "vw.repeat.all", "vw.repeat.one"].forEach((k) => used.add(k));
   const de = read("i18n/de/files.js");
   const enBlock = src.slice(src.indexOf("en: {"), src.indexOf("el: {"));
@@ -256,7 +256,7 @@ test("documents: books, text documents, sheets and presentations", () => {
   assert.equal(V.kind("list.csv"), "sheet");
   assert.equal(V.kind("talk.pptx"), "slides");
   assert.equal(V.kind("talk.odp"), "slides");
-  assert.equal(V.kind("archive.zip"), "");
+  assert.equal(V.kind("archive.zip"), "archive");
   assert.equal(V.kind("old.doc"), "", "Word 97 is not read here (yet)");
   const groups = F.viewGroups().map((g) => g.kind);
   ["book", "document", "sheet", "slides"].forEach((k) => assert.ok(groups.indexOf(k) !== -1, k));
@@ -290,7 +290,7 @@ test("docview: text in through textContent, frames sandboxed with no script", ()
 
 test("Files: books open in Library without being added; other documents read-only here", () => {
   const src = read("files/files.js");
-  assert.match(src, /if \(vk === "book" && openBookPreview\(path\)\) return;/);
+  assert.match(src, /if \(vk === "book" && pvDisk\(\) && openBookPreview\(path\)\) return;/);
   assert.match(src, /__orosOpenAt\("library", \{ preview: \{ path: path \} \}\)/);
   assert.match(src, /renderDocPreview\(path, name, vk, size\)/);
   // Slides' reader needs designkit's model and text (else text boxes vanish)
@@ -301,4 +301,44 @@ test("Files: books open in Library without being added; other documents read-onl
   assert.ok(re.test("/internal/Layout/EPUB/book.epub"));
   assert.ok(!re.test("/other/x.pdf"));
   assert.match(lib, /PREVIEW_RE\.test\(pv\.path\) && !\/\\\/\\\.\\\.\?\(\\\/\|\$\)\/\.test\(pv\.path\)/, "dot segments refused");
+});
+
+test("archives and fonts: kinds, and every archive opens in the Preview", () => {
+  ["a.zip", "b.7z", "c.rar", "d.tar", "e.tgz", "f.tar.gz", "g.gz", "h.tar.bz2", "i.tbz2", "j.tar.xz", "k.txz"].forEach((n) => assert.equal(V.kind(n), "archive", n));
+  ["a.ttf", "b.OTF", "c.woff", "d.woff2"].forEach((n) => assert.equal(V.kind(n), "font", n));
+  assert.equal(V.kind("comic.cbz"), "book", "a comic stays a book");
+  assert.equal(V.kind("setup.exe"), "");
+  const src = read("files/files.js");
+  // the libarchive reader comes from vendor, on demand, in its own worker
+  assert.match(src, /new URL\("\.\.\/vendor\/libarchive\/", location\.href\)/);
+  assert.match(src, /import\(base \+ "libarchive\.js"\)/);
+  assert.match(src, /if \(vk === "archive" && !\(src && src\.arc\)\) \{ renderArchivePreview\(path, size\); return; \}/);
+  assert.match(src, /if \(vk === "font"\) \{ renderFontPreview\(path, name, size\); return; \}/);
+  // a locked archive is said, never asked for a password
+  assert.match(src, /\/encrypt\/i\.test\(String\(e && e\.message\)\) \? "locked" : "bad"/);
+  // tar names ("./a.txt") are cleaned like ZIP names
+  const CORE = require(path.join(ROOT, "files/files-core.js"));
+  const plan = CORE.extractPlan(["./a.txt", "./sub/b.txt", "../evil.txt"], () => 3);
+  assert.deepEqual(plan.items.map((i) => i.rel), ["a.txt", "sub/b.txt"]);
+  assert.equal(plan.skipped, 1);
+});
+
+test("the Preview reads from other places, and keeps disk-only buttons on the disk", () => {
+  const src = read("files/files.js");
+  assert.match(src, /function openPreview\(path, src\) \{\n    var name = baseName\(path\);\n    pvSrc = src \|\| null;\n    PV\(\)\.stat\(path\)/);
+  // Edit, Open in… and the playable copy write to the orOS disk: never elsewhere
+  assert.match(src, /if \(!acts \|\| acts\.dataset\.hasEdit \|\| !pvDisk\(\)\) return;/);
+  assert.match(src, /if \(!pvDisk\(\)\) return;\n    if \(!acts \|\| acts\.dataset\.hasOpen/);
+  assert.match(src, /code === "codec" && size <= VW_COPY_MAX && pvDisk\(\)/);
+  // the preview readers go through PV(), not straight to the disk
+  const body = src.slice(src.indexOf("function renderMediaPreview"), src.indexOf("function injectOpenButton"));
+  assert.doesNotMatch(body, /FS\(\)\.(read|stat)\(/, "preview code reads through PV()");
+  // This computer hands its own place to the same Preview
+  const cmp = read("files/computer.js");
+  assert.match(cmp, /ctx\.preview\(r\.path, pvSource\(\)\)/);
+  assert.match(cmp, /url: function \(p\) \{ return api\.rawUrl\(p\); \}/);
+  assert.match(src, /preview: function \(path, src\) \{ openPreview\(path, src\); \}/);
+  // a card for anything else: Download, Open with…, Open as text
+  assert.match(src, /function renderFileCard\(path, name, size, vk, note\)/);
+  assert.match(src, /renderTextPreview\(path, true, size\)/);
 });

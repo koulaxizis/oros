@@ -1826,3 +1826,15 @@ body:has(#vw-dock) #list-wrap { padding-bottom: 72px; }
 .dv-cap { font-size: 12px; color: var(--text-dim, #999); margin-top: 6px; }
 .dv-snotes { margin: 6px 0 0; font-size: 13px; white-space: pre-wrap; color: var(--text-dim, #999); border-left: 2px solid var(--border, #2c2b31);
   padding-left: 8px; }
+
+/* OPEN-ALL V4: archives, fonts, the card for any other file */
+.zip-list button.zn { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.zip-list button.zn:hover, .zip-list button.zn:focus-visible { text-decoration: underline; color: var(--accent, #7aa2ff); }
+.pv-card { max-width: 460px; margin: 8vh auto 0; padding: 24px 20px; text-align: center; background: var(--panel-bg, #1b1a20); border: 1px solid var(--border, #2c2b31); border-radius: 12px; overflow-wrap: anywhere; }
+.pv-card-ic { color: var(--text-dim, #999); margin-bottom: 8px; }
+.pv-card-ic svg { width: 48px; height: 48px; }
+.pv-card p { margin: 8px 0; }
+.pv-card-meta { color: var(--text-dim, #999); }
+.pv-card-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+.pv-font { max-width: 900px; margin: 0 auto; padding: 8px 4px; overflow-wrap: anywhere; }
+.pv-font p { margin: 0 0 14px; line-height: 1.25; }

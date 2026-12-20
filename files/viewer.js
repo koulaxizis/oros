@@ -52,6 +52,9 @@
   var DOCUMENT = ["docx", "odt", "rtf"];
   var SHEET = ["xlsx", "xlsm", "xls", "ods", "csv", "tsv"];
   var DECK = ["pptx", "odp"];
+  // OPEN-ALL V4: archives (ZIP itself, the rest through libarchive) and fonts
+  var ARCHIVE = ["zip", "7z", "rar", "tar", "tgz", "gz", "tbz", "tbz2", "bz2", "txz", "xz"];
+  var FONT = ["ttf", "otf", "woff", "woff2"];
   var SUB_EXT = ["vtt", "srt"];
   var SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
@@ -73,6 +76,8 @@
     if (DOCUMENT.indexOf(x) !== -1) return "document";
     if (SHEET.indexOf(x) !== -1) return "sheet";
     if (DECK.indexOf(x) !== -1) return "slides";
+    if (ARCHIVE.indexOf(x) !== -1) return "archive";
+    if (FONT.indexOf(x) !== -1) return "font";
     return "";
   }
   function imageWay(name) {
@@ -949,7 +954,7 @@
 
   var api = {
     VIDEO: VIDEO, AUDIO: AUDIO, PICTURES: PICTURES, SPEEDS: SPEEDS,
-    BOOK: BOOK, DOCUMENT: DOCUMENT, SHEET: SHEET, DECK: DECK, decodeText: decodeSubs,
+    BOOK: BOOK, DOCUMENT: DOCUMENT, SHEET: SHEET, DECK: DECK, ARCHIVE: ARCHIVE, FONT: FONT, decodeText: decodeSubs,
     imageWay: imageWay, gallery: gallery, decodeTiff: decodeTiff, imageView: imageView,
     extOf: extOf, kind: kind, subsFor: subsFor, decodeSubs: decodeSubs, toVtt: toVtt,
     playlist: playlist, clock: clock, player: player

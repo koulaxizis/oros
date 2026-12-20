@@ -431,6 +431,20 @@
       "dv.source": "Source",
       "dv.asPage": "As a page",
       "dv.noWrap": "One line each",
+      "arc.bad": "This archive can't be read: it is damaged, or of a kind orOS doesn't know.",
+      "arc.locked": "This archive is locked with a password. orOS can't open it.",
+      "arc.back": "Back to {name}",
+      "arc.openTip": "Open in the Preview",
+      "arc.extractOne": "Extract this file",
+      "arc.extractedOne": "{name} is now next to the archive",
+      "arc.extractFail": "The file couldn't be extracted",
+      "card.type": "{ext} file",
+      "card.plain": "File",
+      "card.none": "orOS has no preview for this kind of file.",
+      "card.book": "To read it in Library, put it on the orOS disk first.",
+      "card.asText": "Open as text",
+      "font.sample": "Ξεσκεπάζω την ψυχοφθόρα βδελυγμία. Grumpy wizards make toxic brew.",
+      "font.fail": "This font can't be read.",
       "menu.open":     "Open / Enter folder",
       "menu.download": "Download",
       "menu.moveTo":   "Move to…",
@@ -975,6 +989,20 @@
       "dv.source": "Κώδικας",
       "dv.asPage": "Ως σελίδα",
       "dv.noWrap": "Μία γραμμή η καθεμία",
+      "arc.bad": "Αυτό το συμπιεσμένο αρχείο δεν διαβάζεται: είναι χαλασμένο ή είδος που δεν γνωρίζει το orOS.",
+      "arc.locked": "Αυτό το συμπιεσμένο αρχείο έχει κωδικό. Το orOS δεν μπορεί να το ανοίξει.",
+      "arc.back": "Πίσω στο {name}",
+      "arc.openTip": "Άνοιγμα στην Προβολή",
+      "arc.extractOne": "Αποσυμπίεση αυτού του αρχείου",
+      "arc.extractedOne": "Το {name} είναι τώρα δίπλα στο συμπιεσμένο",
+      "arc.extractFail": "Το αρχείο δεν αποσυμπιέστηκε",
+      "card.type": "Αρχείο {ext}",
+      "card.plain": "Αρχείο",
+      "card.none": "Το orOS δεν έχει προβολή για αυτό το είδος αρχείου.",
+      "card.book": "Για να το διαβάσεις στη Βιβλιοθήκη, βάλ’ το πρώτα στον δίσκο του orOS.",
+      "card.asText": "Άνοιγμα ως κείμενο",
+      "font.sample": "Ξεσκεπάζω την ψυχοφθόρα βδελυγμία. Grumpy wizards make toxic brew.",
+      "font.fail": "Αυτή η γραμματοσειρά δεν διαβάζεται.",
       "menu.open":     "Άνοιγμα / είσοδος στον φάκελο",
       "menu.download": "Λήψη",
       "menu.moveTo":   "Μετακίνηση σε…",
@@ -2401,6 +2429,8 @@
       zipCreate: zipCreate,
       zipExtract: zipExtract,
       zipOpen: zipOpen,
+      // OPEN-ALL V4: This computer's files open in the same Preview
+      preview: function (path, src) { openPreview(path, src); },
       findDupes: openDupes,
       findSpace: openSpace,
       // DRIVE-OPEN: files of folders orOS Drive mirrors open from orOS
@@ -6251,14 +6281,15 @@
 
     // #9 FIX: binary-faithful downloads. Text files keep readText;
   // everything else streams the raw Blob with a reasonable MIME.
-  function downloadEntry(primary) {
+  // rd: read the bytes from elsewhere (the Preview's place, OPEN-ALL V4)
+  function downloadEntry(primary, rd) {
     if (!primary || primary.dir) return;
     var path = primary.path;
     var name = primary.name;
     var doDownload = function (blob, mime) {
       var m = mime || "text/plain";
       var done = function () {
-        recentsTouch(path);
+        if (!rd) recentsTouch(path);
         transientNote(t("toast.downloaded"));
       };
       var dlg = dialogHost();
@@ -6296,7 +6327,8 @@
     // a file in any other encoding (a Windows-1253 Greek .txt, a
     // UTF-16 export) came back with every non-ASCII character
     // replaced, and a UTF-8 BOM was dropped.
-    FS().read(path).then(function (blob) {
+    (rd ? rd(path) : FS().read(path)).then(function (blob) {
+      blob = vwBlob(blob, name) || blob;
       doDownload(blob, isTextExt(name) ? "text/plain" : mimeForExt(extOf(name)));
     }).catch(function () {
       transientNote(t("toast.downloadFail"));
@@ -6800,7 +6832,7 @@
     ctxMenu.appendChild(mkItem(ZIP_SVG, "menu.zip", function () {
       zipCreate(selectionPaths());
     }));
-    if (!p.dir && !many && CORE.extOf(p.name) === "zip") {
+    if (!p.dir && !many && ARC_EXT.test(p.name)) {
       ctxMenu.appendChild(mkItem(UNZIP_SVG, "menu.extract", function () {
         zipExtract(p.path);
       }));
@@ -7201,6 +7233,19 @@
 
   var pvOverlay = null;
 
+  // OPEN-ALL V4: where the Preview reads from. null = the orOS disk;
+  // else a place that hands its own stat / read / ls (This computer, a
+  // file inside an archive). Disk-only buttons (Open in, Edit, the
+  // playable copy) stay away from other places; src.buttons adds theirs.
+  var pvSrc = null;
+  var DISK_PV = {
+    stat: function (p) { return FS().stat(p); },
+    read: function (p) { return FS().read(p); },
+    ls: function (p) { return FS().ls(p); }
+  };
+  function PV() { return pvSrc || DISK_PV; }
+  function pvDisk() { return !pvSrc; }
+
   // FG5: registry of live preview object URLs — revoked on EVERY
   // close path (Esc / X button / overlay click / new preview),
   // replacing the old closePreview-reassignment hack that only
@@ -7231,6 +7276,9 @@
     pvTextOff();
     vwClose(force === true);
     picStop();
+    fontStop();
+    if (!arcKeep) arcDrop();
+    arcKeep = false;
     pvRevokeAll();
     pvOverlay.remove();
     pvOverlay = null;
@@ -7261,7 +7309,7 @@
   }
   function vwStop() {
     if (vw.player) vw.player.destroy();
-    if (vw.url) { try { URL.revokeObjectURL(vw.url); } catch (e) {} }
+    if (vw.url && vw.url.indexOf("blob:") === 0) { try { URL.revokeObjectURL(vw.url); } catch (e) {} }
     vw.pics.splice(0).forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
     vw.player = null; vw.url = ""; vw.path = ""; vw.inOverlay = false;
     if (vw.dock) { vw.dock.remove(); vw.dock = null; }
@@ -7333,11 +7381,12 @@
     if (data && typeof data.length === "number" && typeof data !== "string") return new Blob([new Uint8Array(data)], { type: mimeForExt(extOf(name)) });
     return null;
   }
-  function vwNames(dir) {
-    if (dir === cwd && lastEntries.length) {
+  function vwNames(dir, src) {
+    if (arguments.length < 2) src = pvSrc;
+    if (!src && dir === cwd && lastEntries.length) {
       return Promise.resolve(lastEntries.filter(function (e) { return !e.dir && !e.cloud && !e.missing; }).map(function (e) { return e.name; }));
     }
-    return FS().ls(dir).then(function (list) {
+    return (src || DISK_PV).ls(dir).then(function (list) {
       return (list || []).filter(function (e) { return !e.dir && !(e.type === "dir" || e.kind === "directory"); }).map(function (e) { return e.name; });
     }, function () { return []; });
   }
@@ -7378,21 +7427,25 @@
   function vwBuild(path, name, kind, size, docked) {
     var dir = parentOf(path), auto = vw.auto, at0 = vw.at || 0;
     vw.auto = false; vw.at = 0;
-    return Promise.all([FS().read(path), vwNames(dir)]).then(function (r) {
+    var src = docked ? (vw.src || null) : pvSrc;
+    // a place with its own address for the file (This computer) plays
+    // a video from there as it goes, never read whole into memory
+    var direct = kind === "video" && src && src.url ? src.url(path) : "";
+    return Promise.all([direct ? null : (src || DISK_PV).read(path), vwNames(dir, src)]).then(function (r) {
       var host = docked ? vwDockShell(path) : $("pv-body");
       if (!host || (!docked && !pvOverlay)) return;
-      var blob = vwBlob(r[0], name);
-      if (!blob) throw new Error("unreadable");
+      var blob = direct ? null : vwBlob(r[0], name);
+      if (!blob && !direct) throw new Error("unreadable");
       var names = r[1], prefs = vwPrefs();
       var V = window.OrosViewer;
-      var url = URL.createObjectURL(blob);
+      var url = direct || URL.createObjectURL(blob);
       var subs = [], pl = { list: [], at: -1 };
       if (kind === "video") {
         subs = V.subsFor(name, names).slice(0, 8).map(function (sf) {
           return {
             label: vwLangName(sf.lang) || sf.name,
             load: function () {
-              return FS().read(join(dir, sf.name)).then(function (d) {
+              return (src || DISK_PV).read(join(dir, sf.name)).then(function (d) {
                 var b = vwBlob(d, sf.name);
                 if (!b || b.size > 4 * 1024 * 1024) return "";
                 return b.arrayBuffer().then(function (ab) { return V.toVtt(V.decodeSubs(new Uint8Array(ab), LANG), V.extOf(sf.name)); });
@@ -7414,13 +7467,14 @@
           var inDock = !vw.inOverlay;
           vwStop();
           vw.auto = play !== false;
-          recentsTouch(next);
+          vw.src = src;
+          if (!src) recentsTouch(next);
           if (inDock) vwBuild(next, pl.list[i], "audio", 0, true);
-          else openPreview(next);
+          else openPreview(next, src);
         },
         onError: function (code) {
           if (msg || !p) return;
-          msg = vwCantPlay(path, name, kind, blob, code, blob.size);
+          msg = vwCantPlay(path, name, kind, blob, code, blob ? blob.size : size);
           p.el.appendChild(msg);
         },
         tags: kind === "audio" ? vwTags(blob, name) : null
@@ -7428,7 +7482,7 @@
       host.innerHTML = "";
       if (!docked) host.classList.add("vw-body");
       host.appendChild(p.el);
-      vw.player = p; vw.url = url; vw.path = path; vw.inOverlay = !docked;
+      vw.player = p; vw.url = url; vw.path = path; vw.inOverlay = !docked; vw.src = src;
       if (at0) p.media.currentTime = at0;
       if (auto) p.play();
     }).catch(function () {
@@ -7446,7 +7500,7 @@
     box.appendChild(p);
     var row = document.createElement("div");
     row.className = "vw-cant-row";
-    if (code === "codec" && size <= VW_COPY_MAX) {
+    if (code === "codec" && size <= VW_COPY_MAX && pvDisk()) {
       var mk = document.createElement("button");
       mk.type = "button";
       mk.className = "pv-btn primary";
@@ -7459,7 +7513,7 @@
     dl.type = "button";
     dl.className = "pv-btn";
     dl.textContent = t("menu.download");
-    dl.addEventListener("click", function () { downloadEntry({ path: path, name: name, dir: false }); });
+    dl.addEventListener("click", function () { pvDownload(path, name); });
     row.appendChild(dl);
     box.appendChild(row);
     return box;
@@ -7651,11 +7705,11 @@
     });
   }
   function picLoad(path, name) {
-    var V = window.OrosViewer, way = V.imageWay(name);
-    return FS().stat(path).then(function (st) {
+    var V = window.OrosViewer, way = V.imageWay(name), src = PV();
+    return src.stat(path).then(function (st) {
       var size = (st && (st.size || st.bytes)) || 0;
       if (size > PIC_MAX) throw picErr(tfmt("vw.imgBig", { size: fmtKB(size) }));
-      return FS().read(path).then(function (data) { return { size: size, data: data }; });
+      return src.read(path).then(function (data) { return { size: size, data: data }; });
     }).then(function (r) {
       var raw = vwBlob(r.data, name);
       if (!raw) throw picErr(t("vw.imgFail"));
@@ -7746,7 +7800,7 @@
             if (ob) ob.remove();
             if (acts) acts.dataset.hasOpen = "";
             injectOpenButton(p, nm);
-            recentsTouch(p);
+            if (pvDisk()) recentsTouch(p);
           }
           first = false;
           var tb = $("pv-text");
@@ -7800,7 +7854,7 @@
     }
     pvBodySet('<div class="pv-loading">' + escapeHtml(t("status.loading")) + "</div>");
     var o = { t: tfmt, lang: LANG, title: name };
-    Promise.all([dvLoad(kind), FS().read(path)]).then(function (r) {
+    Promise.all([dvLoad(kind), PV().read(path)]).then(function (r) {
       var blob = vwBlob(r[1], name);
       if (!blob) throw new Error("read");
       return blob.arrayBuffer();
@@ -7867,10 +7921,11 @@
     });
   }
 
-  function openPreview(path) {
+  // src: where to read (see pvSrc); left out = the orOS disk.
+  function openPreview(path, src) {
     var name = baseName(path);
-
-    FS().stat(path).then(function (st) {
+    pvSrc = src || null;
+    PV().stat(path).then(function (st) {
       var size = (st && (st.size || st.bytes)) || 0;
       var mtime = (st && (st.mtime || st.modified)) || null;
       // OPEN-ALL V1: video and sound play here, any size (the file is
@@ -7892,38 +7947,33 @@
       }
       // OPEN-ALL V3: books and PDF in Library (not added), the other
       // documents read-only here
-      if (vk === "book" && openBookPreview(path)) return;
+      if (vk === "book" && pvDisk() && openBookPreview(path)) return;
       if (vk === "document" || vk === "sheet" || vk === "slides") {
         buildPreviewShell(path, name, size, mtime);
         injectOpenButton(path, name);
         renderDocPreview(path, name, vk, size);
         return;
       }
-      // Pre-gate: reject extremely large images before loading blob
-      if (size > 10 * 1024 * 1024 && CORE.extOf(name) !== "zip") { // 10 MB threshold
-        buildPreviewShell(path, name, size, mtime);
+      buildPreviewShell(path, name, size, mtime);
+      injectOpenButton(path, name);
+      // OPEN-ALL V4: archives list what is inside (each file opens
+      // here), fonts show their letters, the rest gets a card
+      if (vk === "archive" && !(src && src.arc)) { renderArchivePreview(path, size); return; }
+      if (vk === "font") { renderFontPreview(path, name, size); return; }
+      if (!isTextExt(name) || vk) {
+        if (size > PV_TEXT_LIMIT || vk) { renderFileCard(path, name, size, vk); return; }
+        renderTextPreview(path, false, size);
+        return;
+      }
+      // Gate: do not read text files larger than the preview cap
+      if (size > PV_TEXT_LIMIT) {
         pvBodySet('<div class="pv-msg">' +
           escapeHtml(tfmt("pv.bigFile", { n: Math.round(size / 1024) })) +
           "</div>");
         injectEditButton(path, name);
         return;
       }
-      buildPreviewShell(path, name, size, mtime);
-      injectOpenButton(path, name);
-
-      if (CORE.extOf(name) === "zip") {
-        renderZipPreview(path);
-      } else {
-        // Gate: do not read text files larger than the preview cap
-        if (size > PV_TEXT_LIMIT) {
-          pvBodySet('<div class="pv-msg">' +
-            escapeHtml(tfmt("pv.bigFile", { n: Math.round(size / 1024) })) +
-            "</div>");
-          injectEditButton(path, name);
-          return;
-        }
-        renderTextPreview(path);
-      }
+      renderTextPreview(path, false, size);
     }).catch(function () {
       buildPreviewShell(path, name, 0, null);
       pvBodySet('<div class="pv-msg">' + escapeHtml(t("pv.notFound")) + '</div>');
@@ -7988,18 +8038,19 @@
     return (bytes / (1024 * 1024)).toFixed(1) + " MB";
   }
 
-  function renderTextPreview(path) {
+  // force: "Open as text" on the card (shown even with NUL bytes)
+  function renderTextPreview(path, force, size) {
     pvBodySet('<div class="pv-loading">' + escapeHtml(t("status.loading")) + "</div>");
     // OPEN-ALL V3: bytes, decoded as UTF-8 or else the old Windows code
     // page (a Greek .txt from an old PC reads right), up to 5 MB
-    FS().read(path).then(function (data) {
+    PV().read(path).then(function (data) {
       var blob = vwBlob(data, baseName(path));
       if (!blob) throw new Error("read");
       return blob.arrayBuffer();
     }).then(function (buf) {
       var V = window.OrosViewer;
       var bytes = new Uint8Array(buf);
-      if (looksBinary(bytes)) throw new Error("binary");
+      if (!force && looksBinary(bytes)) throw new Error("binary");
       var str = V ? V.decodeText(bytes, LANG) : new TextDecoder().decode(bytes);
       var name = baseName(path);
 
@@ -8032,9 +8083,11 @@
         injectWrapToggle();
       }
       pvBodySet(html);
-      injectEditButton(path, name);
-    }).catch(function () {
-      pvBodySet('<div class="pv-msg">' + escapeHtml(t("pv.binary")) + "</div>");
+      if (!force) injectEditButton(path, name);
+    }).catch(function (e) {
+      if (!pvOverlay) return;
+      if (e && e.message === "binary") renderFileCard(path, baseName(path), size || 0, "");
+      else pvBodySet('<div class="pv-msg">' + escapeHtml(t("pv.notFound")) + "</div>");
     });
   }
   // NUL bytes in the first 8 KB (not UTF-16, which decodeText reads)
@@ -8182,6 +8235,11 @@
   // "Open in Writer" (one app) / "Open with…" (several) in the preview.
   function injectOpenButton(path, name) {
     var acts = $("pv-actions"), apps = appsForFile(name);
+    if (acts && pvSrc && pvSrc.buttons && !acts.dataset.hasSrc) {
+      acts.dataset.hasSrc = "1";
+      pvSrc.buttons(acts, path, name);
+    }
+    if (!pvDisk()) return;
     if (!acts || acts.dataset.hasOpen || !apps.length) return;
     acts.dataset.hasOpen = "1";
     var b = document.createElement("button");
@@ -8250,7 +8308,7 @@
 
   function injectEditButton(path, name) {
     var acts = $("pv-actions");
-    if (!acts || acts.dataset.hasEdit) return;
+    if (!acts || acts.dataset.hasEdit || !pvDisk()) return;
     acts.dataset.hasEdit = "1";
     var b = document.createElement("button");
     b.type = "button";
@@ -9650,23 +9708,151 @@
     });
   }
 
-  // Read a ZIP of the disk with atelier/zip.js (AtelierZip.open).
+  // Read an archive: a ZIP with atelier/zip.js (AtelierZip.open), the
+  // others (7z, RAR, tar, tar.gz/.bz2/.xz) with libarchive.js
+  // (vendor/libarchive, already Library's for CBR: loaded on demand,
+  // in its own worker). A lone .gz is unpacked by the browser.
+  // → { names, size(name), bytes(name) → Uint8Array, all?() → { name:
+  // Blob }, close() }. Nothing in an archive is ever run.
+  var ARC_EXT = /\.(zip|7z|rar|tar|tgz|tbz2?|txz|gz|bz2|xz)$/i;
+  var arcLaP = null, arcWorker = null;
+  function arcLib() {
+    if (arcLaP) return arcLaP;
+    var base = new URL("../vendor/libarchive/", location.href).href;
+    arcLaP = import(base + "libarchive.js").then(function (m) {
+      if (!m || !m.Archive) throw new Error("bad");
+      // our own worker handle: one that fails to open is ended here
+      m.Archive.init({ getWorker: function () {
+        arcWorker = new Worker(base + "worker-bundle.js", { type: "module" });
+        return arcWorker;
+      } });
+      return m.Archive;
+    });
+    arcLaP.catch(function () { arcLaP = null; });
+    return arcLaP;
+  }
+  function arcLibOpen(u8, name) {
+    return arcLib().then(function (Archive) {
+      var file = new File([u8], name || "archive", { type: "application/octet-stream" });
+      arcWorker = null;
+      return Archive.open(file).then(function (arc) {
+        // a password-locked archive is said, never asked for
+        return arc.hasEncryptedData().then(function (locked) {
+          if (locked) throw new Error("encrypted");
+          return arc.getFilesArray();
+        }).then(function (list) {
+          var by = {}, names = [];
+          list.slice(0, 20001).forEach(function (x) {
+            if (!x || !x.file) return;
+            var n = String(x.path || "") + String(x.file.name || "");
+            if (!n || Object.prototype.hasOwnProperty.call(by, n)) return;
+            by[n] = x.file;
+            names.push(n);
+          });
+          var closed = false;
+          var close = function () { if (!closed) { closed = true; try { arc.close(); } catch (e) {} } };
+          // libarchive lists nothing for what it can't read
+          if (!names.length) { close(); throw new Error("bad"); }
+          return {
+            names: names,
+            size: function (n) { return by[n] ? by[n].size || 0 : 0; },
+            bytes: function (n) {
+              if (!by[n] || closed) return Promise.reject(new Error("bad"));
+              return by[n].extract().then(function (f) { return f.arrayBuffer(); }).then(function (b) { return new Uint8Array(b); }, function (e) {
+                // a 7z can list its names and lock only the contents
+                throw new Error(/encrypt/i.test(String(e && e.message)) ? "locked" : "bad");
+              });
+            },
+            // every file at once (one pass through a solid 7z); the
+            // worker ends after it
+            all: function () {
+              return arc.extractFiles().then(function (tree) {
+                var out = {};
+                (function walk(o, pre, depth) {
+                  if (!o || typeof o !== "object" || depth > 64) return;
+                  Object.keys(o).forEach(function (k) {
+                    var v = o[k];
+                    if (v instanceof Blob) out[pre + k] = v;
+                    else walk(v, pre + k + "/", depth + 1);
+                  });
+                })(tree, "", 0);
+                closed = true;
+                return out;
+              }, function (e) {
+                throw new Error(/encrypt/i.test(String(e && e.message)) ? "locked" : "bad");
+              });
+            },
+            close: close
+          };
+        }, function (e) {
+          try { arc.close(); } catch (x) {}
+          throw e;
+        });
+      }, function (e) {
+        if (arcWorker) { try { arcWorker.terminate(); } catch (x) {} arcWorker = null; }
+        throw e;
+      }).then(null, function (e) {
+        throw new Error(/encrypt/i.test(String(e && e.message)) ? "locked" : "bad");
+      });
+    });
+  }
+  function arcGunzip(u8) {
+    if (typeof DecompressionStream !== "function") return Promise.reject(new Error("bad"));
+    var cap = 1024 * 1048576;
+    var reader = new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+    var parts = [], total = 0;
+    return (function pump() {
+      return reader.read().then(function (r) {
+        if (r.done) return;
+        total += r.value.length;
+        if (total > cap) { try { reader.cancel(); } catch (e) {} throw new Error("big"); }
+        parts.push(r.value);
+        return pump();
+      });
+    })().then(function () {
+      var out = new Uint8Array(total), o = 0;
+      parts.forEach(function (p) { out.set(p, o); o += p.length; });
+      return out;
+    }, function (e) { throw new Error(e && e.message === "big" ? "big" : "bad"); });
+  }
+  function arcOne(name, bytes) {
+    var by = {}; by[name] = bytes;
+    return {
+      names: [name],
+      size: function (n) { return by[n] ? by[n].length : 0; },
+      bytes: function (n) { return by[n] ? Promise.resolve(by[n]) : Promise.reject(new Error("bad")); },
+      close: function () {}
+    };
+  }
   function zipOpen(path, io) {
     io = io || DISK_IO;
-    var Z = window.AtelierZip;
-    if (!Z || typeof Z.open !== "function") return Promise.reject(new Error("bad"));
+    var name = baseName(path);
     return io.stat(path).then(function (st) {
       if (st && st.size > ZIP_OPEN_MB * 1048576) throw new Error("big");
       return io.read(path);
     }).then(function (blob) {
-      return blob.arrayBuffer();
+      return (vwBlob(blob, name) || blob).arrayBuffer();
     }).then(function (buf) {
-      try { return Z.open(new Uint8Array(buf)); }
-      catch (e) { throw new Error("bad"); }
+      var u8 = new Uint8Array(buf);
+      if (u8[0] === 0x50 && u8[1] === 0x4b) {
+        var Z = window.AtelierZip;
+        if (!Z || typeof Z.open !== "function") throw new Error("bad");
+        try { var z = Z.open(u8); z.close = function () {}; return z; }
+        catch (e) { throw new Error("bad"); }
+      }
+      // a lone .gz: the browser unpacks it; a tar inside goes on to libarchive
+      if (u8[0] === 0x1f && u8[1] === 0x8b && !/\.(tgz|tar\.gz)$/i.test(name)) {
+        return arcGunzip(u8).then(function (out) {
+          var tar = out.length > 262 && String.fromCharCode(out[257], out[258], out[259], out[260], out[261]) === "ustar";
+          return tar ? arcLibOpen(out, name.replace(/\.gz$/i, ".tar")) : arcOne(name.replace(/\.gz$/i, "") || "file", out);
+        });
+      }
+      return arcLibOpen(u8, name);
     });
   }
   function zipErrorText(e) {
-    return e && e.message === "big" ? tfmt("zip.big", { mb: ZIP_OPEN_MB }) : t("zip.bad");
+    if (e && e.message === "locked") return t("arc.locked");
+    return e && e.message === "big" ? tfmt("zip.big", { mb: ZIP_OPEN_MB }) : t("arc.bad");
   }
 
   // Into a new folder named after the ZIP, next to it.
@@ -9676,12 +9862,15 @@
     zipBusy = true;
     var parent = io.parent(path);
     setJob(tfmt("zip.extracting", { n: 0, t: "…" }));
+    var zz = null;
     zipOpen(path, io).then(function (z) {
+      zz = z;
       var plan = CORE.extractPlan(z.names, z.size);
       if (plan.tooMany || plan.tooBig) { transientNote(tfmt("zip.tooBig", { n: 20000, mb: 1024 })); return null; }
       if (!plan.items.length) { transientNote(t("zip.empty")); return null; }
-      return io.list(parent).then(function (list) {
-        var base = plan.top || baseName(path).replace(/\.zip$/i, "") || t("zip.archive");
+      return Promise.all([io.list(parent), z.all ? z.all() : null]).then(function (got) {
+        var list = got[0], every = got[1];
+        var base = plan.top || baseName(path).replace(/\.tar\.(gz|bz2|xz)$/i, "").replace(ARC_EXT, "") || t("zip.archive");
         var folder = uniqueName(base, list.map(function (e) { return e.name; }));
         var dest = join(parent, folder);
         var cut = plan.top ? plan.top.length + 1 : 0;
@@ -9689,8 +9878,8 @@
           var ok = 0, fail = 0, chain = Promise.resolve();
           plan.items.forEach(function (it) {
             chain = chain.then(function () {
-              return z.bytes(it.name).then(function (b) {
-                return io.write(dest + "/" + it.rel.slice(cut), new Blob([b || new Uint8Array(0)]));
+              return (every ? (every[it.name] ? Promise.resolve(every[it.name]) : Promise.reject(new Error("bad"))) : z.bytes(it.name)).then(function (b) {
+                return io.write(dest + "/" + it.rel.slice(cut), b instanceof Blob ? b : new Blob([b || new Uint8Array(0)]));
               }).then(function () { ok++; }, function () { fail++; }).then(function () {
                 setJob(tfmt("zip.extracting", { n: ok + fail, t: plan.items.length }));
               });
@@ -9704,44 +9893,125 @@
         });
       });
     }).catch(function (e) {
-      transientNote((e && (e.message === "big" || e.message === "bad")) || !io.error ? zipErrorText(e) : (io.error(e) || zipErrorText(e)));
+      transientNote((e && (e.message === "big" || e.message === "bad" || e.message === "locked")) || !io.error ? zipErrorText(e) : (io.error(e) || zipErrorText(e)));
     }).then(function () {
+      if (zz && zz.close) zz.close();
       zipBusy = false;
       setJob("");
       io.refresh();
     });
   }
 
-  // Preview of a .zip: what is inside, and Extract.
-  function renderZipPreview(path) {
+  // ---------- OPEN-ALL V4: archives, fonts, any other file ----------
+  // An archive in the Preview: what is inside, Extract, and each file
+  // opens in the same Preview (read out of the archive in memory, never
+  // written anywhere). The open archive stays while you look inside it.
+  var arc = null;            // { path, z, plan, src } the archive open in the Preview
+  var arcKeep = false;       // the next close is a step inside it
+  function arcDrop() {
+    if (arc && arc.z && arc.z.close) { try { arc.z.close(); } catch (e) {} }
+    arc = null;
+  }
+  // The place that reads the files inside the open archive.
+  function arcSrc(a) {
+    var by = {};
+    a.plan.items.forEach(function (it) { by[a.path + "/" + it.rel] = it; });
+    var io = a.src && a.src.io ? a.src.io : DISK_IO;
+    var last = { p: "", blob: null };     // the file just opened, read once
+    return {
+      arc: a,
+      stat: function (p) { return by[p] ? Promise.resolve({ size: by[p].size }) : Promise.reject(new Error("nf")); },
+      read: function (p) {
+        if (!by[p] || arc !== a) return Promise.reject(new Error("nf"));
+        if (last.p === p && last.blob) return Promise.resolve(last.blob);
+        return a.z.bytes(by[p].name).then(function (b) {
+          last.p = p;
+          last.blob = new Blob([b], { type: mimeForExt(extOf(baseName(p))) });
+          return last.blob;
+        });
+      },
+      ls: function (dir) {
+        var out = [];
+        Object.keys(by).forEach(function (p) { if (parentOf(p) === dir) out.push({ name: baseName(p) }); });
+        return Promise.resolve(out);
+      },
+      buttons: function (acts, path, name) {
+        var back = document.createElement("button");
+        back.type = "button";
+        back.className = "pv-btn";
+        back.textContent = tfmt("arc.back", { name: baseName(a.path) });
+        back.addEventListener("click", function () { arcKeep = true; openPreview(a.path, a.src); });
+        acts.insertBefore(back, acts.firstChild);
+        var ex = document.createElement("button");
+        ex.type = "button";
+        ex.className = "pv-btn";
+        ex.innerHTML = UNZIP_SVG + "<span></span>";
+        ex.querySelector("span").textContent = t("arc.extractOne");
+        ex.addEventListener("click", function () { arcExtractOne(a, by[path], io); });
+        acts.appendChild(ex);
+      }
+    };
+  }
+  // One file out of the archive, next to it, under a free name.
+  function arcExtractOne(a, it, io) {
+    if (!it) return;
+    var parent = io.parent(a.path), leaf = it.rel.split("/").pop();
+    Promise.all([a.z.bytes(it.name), io.list(parent)]).then(function (r) {
+      var nm = uniqueName(leaf, (r[1] || []).map(function (e) { return e.name; }));
+      return io.write(join(parent, nm), new Blob([r[0]])).then(function () {
+        transientNote(tfmt("arc.extractedOne", { name: nm }));
+        io.done(null);
+        io.refresh();
+      });
+    }).catch(function (e) { transientNote(e && e.message === "locked" ? t("arc.locked") : t("arc.extractFail")); });
+  }
+  function renderArchivePreview(path, size) {
     pvBodySet('<div class="pv-loading">' + escapeHtml(t("status.loading")) + "</div>");
+    var src = pvSrc, io = src && src.io ? src.io : DISK_IO;
     var acts = $("pv-actions");
-    if (acts && !acts.dataset.hasZip) {
+    if (acts && !acts.dataset.hasZip && (!src || src.io)) {
       acts.dataset.hasZip = "1";
       var b = document.createElement("button");
       b.type = "button";
       b.className = "pv-btn";
       b.innerHTML = UNZIP_SVG + "<span></span>";
       b.querySelector("span").textContent = t("zip.extract");
-      b.addEventListener("click", function () { closePreview(true); zipExtract(path); });
+      b.addEventListener("click", function () { closePreview(true); zipExtract(path, io); });
       acts.appendChild(b);
     }
-    zipOpen(path).then(function (z) {
+    var got = arc && arc.path === path && arc.src === src ? Promise.resolve(arc) : zipOpen(path, io).then(function (z) {
+      arcDrop();
+      arc = { path: path, z: z, plan: CORE.extractPlan(z.names, z.size), src: src };
+      return arc;
+    });
+    got.then(function (a) {
       var body = $("pv-body");
-      if (!body) return;
-      var plan = CORE.extractPlan(z.names, z.size);
-      body.innerHTML = "";
+      if (!body || !pvOverlay) { if (!pvOverlay) arcDrop(); return; }
+      var plan = a.plan, inner = arcSrc(a), V = window.OrosViewer;
+      body.textContent = "";
       var info = document.createElement("p");
       info.className = "pv-zipinfo";
       info.textContent = tfmt("zip.entries", { n: plan.items.length, size: fmtKB(plan.total) });
       body.appendChild(info);
       var ul = document.createElement("ul");
       ul.className = "zip-list";
-      plan.items.slice(0, 500).forEach(function (it) {
+      plan.items.slice(0, 2000).forEach(function (it) {
         var li = document.createElement("li");
-        var n = document.createElement("span");
+        var n = document.createElement("button");
+        n.type = "button";
         n.className = "zn";
         n.textContent = it.rel;
+        n.title = t("arc.openTip");
+        n.addEventListener("click", function () {
+          // an archive in the archive: extract it first
+          if (V && V.kind(it.rel) === "archive") { arcExtractOne(a, it, io); return; }
+          var ip = a.path + "/" + it.rel;
+          inner.read(ip).then(function () {
+            if (!pvOverlay || arc !== a) return;
+            arcKeep = true;
+            openPreview(ip, inner);
+          }, function (e) { transientNote(zipErrorText(e)); });
+        });
         var s = document.createElement("span");
         s.className = "zs";
         s.textContent = fmtKB(it.size);
@@ -9749,15 +10019,121 @@
         li.appendChild(s);
         ul.appendChild(li);
       });
-      if (plan.items.length > 500) {
+      if (plan.items.length > 2000) {
         var more = document.createElement("li");
         more.textContent = "…";
         ul.appendChild(more);
       }
       body.appendChild(ul);
     }).catch(function (e) {
-      pvBodySet('<div class="pv-msg">' + escapeHtml(zipErrorText(e)) + "</div>");
+      if (pvOverlay) renderFileCard(path, baseName(path), size || 0, "archive", zipErrorText(e));
     });
+  }
+
+  // A font: its letters, Greek and Latin, at a few sizes. The browser's
+  // own font checker reads it (a font never runs anything); it is
+  // only for this Preview and leaves with it.
+  var FONT_MAX = 30 * 1024 * 1024, fontFace = null;
+  function fontStop() {
+    if (fontFace) { try { document.fonts.delete(fontFace); } catch (e) {} fontFace = null; }
+  }
+  function renderFontPreview(path, name, size) {
+    if (size > FONT_MAX || typeof FontFace !== "function") { renderFileCard(path, name, size, "font"); return; }
+    pvBodySet('<div class="pv-loading">' + escapeHtml(t("status.loading")) + "</div>");
+    PV().read(path).then(function (d) {
+      var b = vwBlob(d, name);
+      if (!b) throw new Error("read");
+      return b.arrayBuffer();
+    }).then(function (buf) {
+      fontStop();
+      var fam = "oros-pv-font-" + Date.now();
+      var ff = new FontFace(fam, buf);
+      return ff.load().then(function () {
+        var body = $("pv-body");
+        if (!body || !pvOverlay) return;
+        document.fonts.add(ff);
+        fontFace = ff;
+        body.textContent = "";
+        var box = document.createElement("div");
+        box.className = "pv-font";
+        box.style.fontFamily = '"' + fam + '", system-ui';
+        // the letters by code: Greek capital + small (no final-sigma gap), Latin
+        var pairs = function (a, z) {
+          var out = [];
+          for (var c = a; c <= z; c++) if (c !== 0x3A2) out.push(String.fromCharCode(c, c + 32));
+          return out.join(" ");
+        };
+        var gr = pairs(0x391, 0x3A9), cut = gr.indexOf(String.fromCharCode(0x39D));
+        var marks = [0x3AC, 0x3AD, 0x3AE, 0x3AF, 0x3CC, 0x3CD, 0x3CE, 0x3CA, 0x3CB, 0x390, 0x3C2].map(function (c) { return String.fromCharCode(c); }).join(" ");
+        [[gr.slice(0, cut), 40], [gr.slice(cut), 40], [pairs(0x41, 0x5A), 32],
+         ["0123456789 " + marks + " \u00ab \u00bb \u20ac & @ ? !", 28],
+         [t("font.sample"), 24], [t("font.sample"), 16], ["The quick brown fox jumps over the lazy dog.", 16]].forEach(function (row) {
+          var p = document.createElement("p");
+          p.textContent = row[0];
+          p.style.fontSize = row[1] + "px";
+          box.appendChild(p);
+        });
+        body.appendChild(box);
+      });
+    }).catch(function () {
+      if (pvOverlay) renderFileCard(path, name, size, "font", t("font.fail"));
+    });
+  }
+
+  // Any file the Preview can't show: what it is, and what can be done
+  // (Download, Open with…, Open as text).
+  function renderFileCard(path, name, size, vk, note) {
+    var body = $("pv-body");
+    if (!body) return;
+    body.textContent = "";
+    body.classList.remove("vw-body", "dv-body");
+    var card = document.createElement("div");
+    card.className = "pv-card";
+    var ic = document.createElement("div");
+    ic.className = "pv-card-ic";
+    ic.innerHTML = FILE_SVG;
+    card.appendChild(ic);
+    var nm = document.createElement("strong");
+    nm.textContent = name;
+    card.appendChild(nm);
+    var ext = extOf(name);
+    var meta = document.createElement("p");
+    meta.className = "pv-card-meta";
+    meta.textContent = (ext && ext !== "file" ? tfmt("card.type", { ext: ext.toUpperCase() }) : t("card.plain")) + (size ? " · " + fmtKB(size) : "");
+    card.appendChild(meta);
+    var msg = document.createElement("p");
+    msg.textContent = note || (vk === "book" && !pvDisk() ? t("card.book") : t("card.none"));
+    card.appendChild(msg);
+    var row = document.createElement("div");
+    row.className = "pv-card-row";
+    var dl = document.createElement("button");
+    dl.type = "button";
+    dl.className = "pv-btn primary";
+    dl.textContent = t("menu.download");
+    dl.addEventListener("click", function () { pvDownload(path, name); });
+    row.appendChild(dl);
+    if (pvDisk() && appsForFile(name).length) {
+      var ow = document.createElement("button");
+      ow.type = "button";
+      ow.className = "pv-btn";
+      ow.textContent = t("pv.openWith");
+      ow.addEventListener("click", function () { closePreview(); openInApp(path, true); });
+      row.appendChild(ow);
+    }
+    if (size <= PV_TEXT_LIMIT && vk !== "archive") {
+      var tx = document.createElement("button");
+      tx.type = "button";
+      tx.className = "pv-btn";
+      tx.textContent = t("card.asText");
+      tx.addEventListener("click", function () { renderTextPreview(path, true, size); });
+      row.appendChild(tx);
+    }
+    card.appendChild(row);
+    body.appendChild(card);
+  }
+  // Download from wherever the Preview reads.
+  function pvDownload(path, name) {
+    downloadEntry({ path: path, name: name, dir: false }, pvDisk() ? null : function (p) { return PV().read(p); });
   }
 
   // ---------- 17. Wiring & boot ----------

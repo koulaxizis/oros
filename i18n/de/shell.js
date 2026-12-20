@@ -319,7 +319,7 @@ orosPack("de", "shell", {
  "cr.cldr-emoji": "Emoji-Namen auf Englisch, Griechisch und Deutsch (Emoji-Auswahl)",
  "cr.unicode-emoji-json": "Emoji-Auswahl",
  "cr.leaflet": "Karten",
- "cr.libarchive-js": ".cbr-/RAR-Comics öffnen (Bibliothek)",
+ "cr.libarchive-js": ".cbr-/RAR-Comics öffnen (Bibliothek), 7z-, RAR- und tar-Archive (Dateien)",
  "cr.libraw-libraw": "RAW-Fotos von Kameras entwickeln (Fotolabor)",
  "cr.libheif": "HEIC-Fotos anzeigen (Dateien)",
  "cr.lic.anthropic-openai": "Ihre Bedingungen, dein eigener Schlüssel",
