@@ -21,7 +21,9 @@
 //   { a, m (ms, read at), cur, base: { today, month, year, top },
 //     xs ("" = extras read, or why not: "missing" | "auth" | "error"),
 //     x: { on: [areas], err: { area: code }, sales, titles, stock,
-//          splits, costs, stores } | null }
+//          splits, costs, stores, dates, site (the site's host name),
+//          att ([signal], Πίνακας W3), wg (widget declaration,
+//          PIN-WG) } | null }
 // Money is in cents (integers). One entry per shop, the newer read
 // wins whole (merge: higher m, then the larger JSON), so
 // merge(A,B) === merge(B,A) (R5) and get() is canonical (R26).
@@ -37,6 +39,25 @@
   var CUR = /^[A-Z]{3}$/;
   var MAX_TITLES = 300, MAX_STOCK = 100, MAX_PARTNERS = 200, MAX_STORES = 200, MAX_COST_ROWS = 300, MAX_TOP = 50;
   var PULL_MS = 15 * 60 * 1000;   // while the app is open
+  // Πίνακας W3 (PIN-WG): the digest areas "attention" (signals) and
+  // "widgets" (a declaration drawn by the Dashboard) are kept as the
+  // contract cleans them (today/signal.js, OrosSignal); without it
+  // they are left out. Not in AREAS: they open no tab here.
+  var PIN_AREAS = ["attention", "widgets"];
+  var ATT_MAX = 60;
+  var SIG = (function () {
+    if (root && root.OrosSignal) return root.OrosSignal;
+    try { return typeof require === "function" ? require("../today/signal.js") : null; } catch (e) { return null; }
+  })();
+  function isErrArea(k) { return AREAS.indexOf(k) >= 0 || PIN_AREAS.indexOf(k) >= 0; }
+  // the site's address → its producer id (host name) for the Dashboard
+  function siteOf(v) { return SIG && typeof v === "string" ? SIG.siteProducer(v) : ""; }
+  function pinAtt(list, site) {
+    if (!SIG || !site || !Array.isArray(list)) return null;
+    var l = SIG.cleanList(list, { id: site, name: site }, false).slice(0, ATT_MAX).map(SIG.signalOut);
+    return l.length ? l : null;
+  }
+  function pinWg(w, site) { return SIG && site ? SIG.normWidgets(w, { id: site, name: site }) : null; }
 
   function isObj(o) { return !!o && typeof o === "object" && !Array.isArray(o); }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -170,6 +191,41 @@
     return { asOf: ymd(x.as_of), rows: order.map(function (id) { return by[id]; }).slice(0, MAX_STORES) };
   }
 
+  // GL-SYNC2 W6: orOS Connect 1.6's «dates» area (Pre-Orders + Events):
+  // events { i, n, s "YYYY-MM-DDTHH:MM" local to the site, e, v venue,
+  // c city, o online } and pre-orders { id, n, r release, pe end of
+  // pre-order, st preorder|tba|released }, for Calendar. No addresses,
+  // no links: Calendar opens Shop.
+  var MAX_EV = 70, MAX_PRE = 200, DTL = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/;
+  function dt(v) { var m = typeof v === "string" ? DTL.exec(v) : null; return m ? m[1] + "T" + m[2] : ""; }
+  function nEv(r) {
+    if (!isObj(r)) return null;
+    var n = name(r.n !== undefined ? r.n : r.title), s = r.s !== undefined ? dt(r.s) : dt(r.start);
+    if (!n || !s) return null;
+    var v = isObj(r.venue) ? r.venue : {};
+    return { i: int(r.i !== undefined ? r.i : r.id), n: n, s: s, e: r.e !== undefined ? dt(r.e) : dt(r.end),
+             v: name(r.v !== undefined ? r.v : v.name, 80), c: name(r.c !== undefined ? r.c : v.city, 60), o: (r.o === 1 || r.online === true) ? 1 : 0 };
+  }
+  function nPre(r) {
+    if (!isObj(r)) return null;
+    var n = name(r.n !== undefined ? r.n : r.title), st = r.st !== undefined ? r.st : r.state;
+    if (!n || ["preorder", "tba", "released"].indexOf(st) < 0) return null;
+    return { id: int(r.id !== undefined ? r.id : r.product_id), n: n, r: ymd(r.r !== undefined ? r.r : r.release), pe: ymd(r.pe !== undefined ? r.pe : r.preorder_end), st: st };
+  }
+  function pDates(v) {
+    if (!isObj(v)) return null;
+    var ev = [], seen = {};
+    [v.upcoming, v.past].forEach(function (b) {
+      (isObj(b) && Array.isArray(b.events) ? b.events : []).forEach(function (r) {
+        var e = nEv(r);
+        if (e && !seen[e.i + "|" + e.s]) { seen[e.i + "|" + e.s] = 1; ev.push(e); }
+      });
+    });
+    var pre = (isObj(v.preorders) && Array.isArray(v.preorders.products) ? v.preorders.products : []).map(nPre).filter(Boolean);
+    if (!ev.length && !pre.length) return null;
+    return { ev: ev.slice(0, MAX_EV), pre: pre.slice(0, MAX_PRE) };
+  }
+
   // the digest → x (or null when it is not one)
   function parseDigest(d, today) {
     if (!isObj(d) || !isObj(d.areas)) return null;
@@ -188,7 +244,16 @@
       else if (k === "bookstores") r = pStores(v.now, today);
       if (r) { out[k === "bookstores" ? "stores" : k] = r; out.on.push(k); }
     });
-    if (isObj(d.errors)) Object.keys(d.errors).sort().forEach(function (k) { if (AREAS.indexOf(k) >= 0) out.err[k] = code(d.errors[k]); });
+    if (isObj(d.errors)) Object.keys(d.errors).sort().forEach(function (k) { if (isErrArea(k)) out.err[k] = code(d.errors[k]); });
+    var dd = isObj(a.dates) ? pDates(a.dates) : null;
+    if (dd) out.dates = dd;
+    var site = siteOf(d.site);
+    if (site) {
+      out.site = site;
+      var att = pinAtt(a.attention, site), wg = pinWg(a.widgets, site);
+      if (att) out.att = att;
+      if (wg) out.wg = wg;
+    }
     return out;
   }
 
@@ -235,7 +300,7 @@
     };
     if (isObj(e.x)) {
       var x = e.x, nx = { on: Array.isArray(x.on) ? AREAS.filter(function (k) { return x.on.indexOf(k) >= 0; }) : [], err: {} };
-      if (isObj(x.err)) Object.keys(x.err).sort().forEach(function (k) { if (AREAS.indexOf(k) >= 0) nx.err[k] = code(x.err[k]); });
+      if (isObj(x.err)) Object.keys(x.err).sort().forEach(function (k) { if (isErrArea(k)) nx.err[k] = code(x.err[k]); });
       if (isObj(x.sales)) {
         nx.sales = {};
         ["today", "month", "year"].forEach(function (k) {
@@ -270,7 +335,19 @@
                    val: int(s.val), col: int(s.col), owed: int(s.owed), od: int(s.od), due: ymd(s.due), t: int(s.t) };
         }).filter(function (s) { return s.n; }).slice(0, MAX_STORES) };
       }
-      out.x = pick(nx, ["on", "err", "sales", "titles", "stock", "splits", "costs", "stores"]);
+      if (isObj(x.dates)) {
+        var dv = { ev: (Array.isArray(x.dates.ev) ? x.dates.ev : []).map(nEv).filter(Boolean).slice(0, MAX_EV),
+                   pre: (Array.isArray(x.dates.pre) ? x.dates.pre : []).map(nPre).filter(Boolean).slice(0, MAX_PRE) };
+        if (dv.ev.length || dv.pre.length) nx.dates = dv;
+      }
+      var site = typeof x.site === "string" && SIG && /^[a-z0-9][a-z0-9.-]{0,62}$/.test(x.site) ? x.site : "";
+      if (site) {
+        nx.site = site;
+        var att = pinAtt(x.att, site), wg = pinWg(x.wg, site);
+        if (att) nx.att = att;
+        if (wg) nx.wg = wg;
+      }
+      out.x = pick(nx, ["on", "err", "sales", "titles", "stock", "splits", "costs", "stores", "dates", "site", "att", "wg"]);
     }
     return out;
   }
@@ -354,11 +431,11 @@
   function fold(s) { return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/ς/g, "σ"); }
 
   var api = {
-    VER: VER, KEY: KEY, AREAS: AREAS, PULL_MS: PULL_MS,
+    VER: VER, KEY: KEY, AREAS: AREAS, PIN_AREAS: PIN_AREAS, PULL_MS: PULL_MS,
     cents: cents, name: name, dayOf: dayOf,
     reqs: reqs, parseSales: parseSales, parseTop: parseTop, parseDigest: parseDigest, fromAnswers: fromAnswers,
     empty: empty, normalize: normalize, serialize: serialize, merge: merge, put: put,
-    period: period, products: products, partners: partners, stores: stores, tabs: tabs, stale: stale, old: old, OLD_MS: OLD_MS, missing: missing, fold: fold
+    period: period, pDates: pDates, products: products, partners: partners, stores: stores, tabs: tabs, stale: stale, old: old, OLD_MS: OLD_MS, missing: missing, fold: fold
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosShopCore = api;

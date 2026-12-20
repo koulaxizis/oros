@@ -134,6 +134,10 @@
     weather: {
       shortcuts: [{ do: "city", target: { addCity: true } }]
     },
+    // Πίνακας W2b: the Dashboard on its own (a PWA of its own).
+    today: {
+      shortcuts: [{ do: "edit", target: { customise: true } }]
+    },
     maps: {
       shortcuts: [{ do: "locate", target: { locate: true } },
                   { do: "park", target: { park: true } }],
@@ -307,6 +311,8 @@
           "sc.time.alarms": "Alarms",
           "name.weather": "orOS Weather",
           "sc.weather.city": "Add a city",
+          "name.today": "orOS Dashboard",
+          "sc.today.edit": "Customise",
           "name.maps": "orOS Maps",
           "sc.maps.locate": "My location",
           "sc.maps.park": "Where I parked",
@@ -421,6 +427,8 @@
           "sc.time.alarms": "Ξυπνητήρια",
           "name.weather": "orOS Καιρός",
           "sc.weather.city": "Νέα πόλη",
+          "name.today": "orOS Πίνακας",
+          "sc.today.edit": "Προσαρμογή",
           "name.maps": "orOS Χάρτες",
           "sc.maps.locate": "Η θέση μου",
           "sc.maps.park": "Πού πάρκαρα",
@@ -898,7 +906,7 @@
   var REPO_FP = "2A066758DF27F6AFDF6D96F72D575E3E04844B9F85A22A54B7F2C03905A11846";
   var MAIN_PKG = "online.useoros.twa";
   // Packages whose last word is not the app id (android/solo-apps.json)
-  var PKG_WORD = { feeds: "reader", fitness: "workouts", gamecenter: "games", scanpdf: "scanner" };
+  var PKG_WORD = { feeds: "reader", fitness: "workouts", gamecenter: "games", scanpdf: "scanner", today: "dashboard" };
   function pkgOf(id) {
     if (id === "oros") return MAIN_PKG;
     return has(id) ? "online.useoros." + (PKG_WORD[id] || id) : "";

@@ -167,6 +167,10 @@ final class Widgets {
         if (data != null && !day.isEmpty() && day.compareTo(ymd(now - 2 * DAY)) < 0) info = c.getString(R.string.widget_stale);
         v.setTextViewText(R.id.w_info, info);
         v.setViewVisibility(R.id.w_info, info.isEmpty() ? View.GONE : View.VISIBLE);
+        // The Dashboard's «ΤΩΡΑ» count (W5): late + due today.
+        int nowN = data != null && !day.isEmpty() && day.equals(ymd(now)) ? Math.max(0, data.optInt("now", 0)) : 0;
+        v.setTextViewText(R.id.w_now, c.getString(R.string.widget_now, nowN));
+        v.setViewVisibility(R.id.w_now, nowN > 0 ? View.VISIBLE : View.GONE);
 
         List<CharSequence> lines = data != null ? lines(c, data.optJSONArray("rows"), now) : Collections.emptyList();
         for (int i = 0; i < ROWS.length; i++) {
