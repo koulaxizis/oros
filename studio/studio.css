@@ -1297,3 +1297,7 @@ dialog .tm-item .ar-row select.ar-move { width: auto; flex: 1 1 140px; min-width
 .th-item.th-warn { border-inline-start-color: #e0a030; }
 .th-item.th-info { border-inline-start-color: var(--accent, #6a8caf); }
 .th-item:focus-visible { outline: 2px solid var(--accent, #6a8caf); outline-offset: 1px; }
+/* TUN-SONG: the song's Scala file under a NULL instrument's Tuning (User 1-8) */
+.fx-tun { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.fx-tun output { flex: 1 1 100%; font-size: .85em; opacity: .85; overflow-wrap: anywhere; }
+.fx-tun .chip { margin-top: 0; }
