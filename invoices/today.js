@@ -96,6 +96,29 @@
                    title: w.rec.replace("{n}", x.tpl.name), target: { recurring: 1 } });
       });
       return out.concat(quotes);
+    },
+    // Πίνακας W9 (BR-TODAY-30): what is owed to you and what you owe in
+    // the next days, in the Budget's main currency (ctx.cur); past their
+    // day = late, summed but not counted on a day. Read-only.
+    cash: function (ctx, days) {
+      var C = root.OrosInvoicesCore;
+      if (!C) return null;
+      var data = C.parse(ctx.readRaw(C.STORAGE_KEY));
+      if (!data) return null;
+      var cur = ctx.cur || "EUR", last = ctx.addDays(ctx.today, days), moves = [], late = { in: 0, out: 0 };
+      C.dueRows(data, ctx.today, last).forEach(function (r) {
+        if (r.cur !== cur || !(r.bal > 0)) return;
+        if (r.due < ctx.today) late.in += r.bal;
+        else moves.push({ d: r.due, a: r.bal, t: (r.num || r.id) + (r.who && !ctx.strict ? " · " + r.who : ""), app: "invoices" });
+      });
+      if (typeof C.billBalance === "function") C.live(data.bills || []).forEach(function (b) {
+        if (!b.due || b.due > last || b.cur !== cur) return;
+        var bal = C.billBalance(data, b);
+        if (!(bal > 0)) return;
+        if (b.due < ctx.today) late.out += bal;
+        else moves.push({ d: b.due, a: -bal, t: (b.num || "—") + (ctx.strict ? "" : " · " + b.sup.name), app: "invoices" });
+      });
+      return { moves: moves, late: late };
     }
   };
 

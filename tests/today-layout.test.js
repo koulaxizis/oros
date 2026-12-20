@@ -49,7 +49,7 @@ test("editing: move, move by id, reorder (lossless), add, remove, size", () => {
   l = L.add(l, "weather", 0);
   l = L.add(l, "nope");
   assert.deepEqual(L.ids(l), ["weather", "soon", "top", "overdue", "today", "clock"]);
-  assert.deepEqual(L.hidden(l), ["attn", "tips", "agenda", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd"]);
+  assert.deepEqual(L.hidden(l), ["attn", "tips", "agenda", "water", "habits", "events", "todos", "together", "feeds", "ask", "cmd", "cash"]);
   l = L.remove(l, "top");
   assert.ok(!L.ids(l).includes("top"));
   l = L.setSize(l, "clock", "L");

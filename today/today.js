@@ -183,6 +183,13 @@
       // Πίνακας W7: the command bar
       "w.cmd": "Command or search", "d.cmd": "Search all your apps, add a task or an event, or run a command, without AI",
       "c.ph": "Search, add or run… e.g. dentist tomorrow 10", "c.hint": "Also from anywhere: Ctrl+Alt+Shift+K",
+      // Πίνακας W9: the cash of the next 30 days
+      "w.cash": "Cash · next 30 days", "d.cash": "Your balance today and in 30 days, from Budget's recurring entries and loans and Billing's invoices",
+      "cs.now": "Now {a}", "cs.end": "In {n} days {a}", "cs.low": "Lowest {a} on {d}", "cs.neg": "Below zero from {d}, lowest {a}",
+      "cs.in": "In {a}", "cs.out": "Out {a}", "cs.late": "Late, not counted: owed to you {i}, to pay {o}",
+      "cs.other": "{n} accounts in another currency are left out", "cs.noAcc": "No account in Budget: only what comes and goes",
+      "cs.none": "Nothing comes or goes in the next {n} days", "cs.strict": "Hidden during Sensitive work",
+      "cs.wait": "Working out…", "cs.hint": "A forecast only: nothing is booked. Tap to open Budget.", "cs.chart": "Balance day by day", "cs.open": "Open",
       // Πίνακας W4a: «Ρώτα τον Πίνακα»
       "w.ask": "Ask the Dashboard", "d.ask": "A question about your day, briefings and your day read aloud, through the Assistant",
       "k.label": "Your question", "k.ph": "What should I do first today?", "k.go": "Ask",
@@ -344,6 +351,12 @@
       "f.change": "Αλλαγή φακέλου",
       "w.cmd": "Εντολή ή αναζήτηση", "d.cmd": "Αναζήτηση σε όλες τις εφαρμογές σου, προσθήκη εργασίας ή γεγονότος, ή μια εντολή, χωρίς AI",
       "c.ph": "Ψάξε, πρόσθεσε ή τρέξε… π.χ. οδοντίατρος αύριο 10", "c.hint": "Και από οπουδήποτε: Ctrl+Alt+Shift+K",
+      "w.cash": "Ταμείο · επόμενες 30 μέρες", "d.cash": "Το υπόλοιπό σου σήμερα και σε 30 μέρες, από τις επαναλαμβανόμενες κινήσεις και τα δάνεια στα Έσοδα & Έξοδα και τα τιμολόγια",
+      "cs.now": "Τώρα {a}", "cs.end": "Σε {n} μέρες {a}", "cs.low": "Χαμηλότερο {a} στις {d}", "cs.neg": "Κάτω από το μηδέν από {d}, χαμηλότερο {a}",
+      "cs.in": "Έσοδα {a}", "cs.out": "Έξοδα {a}", "cs.late": "Καθυστερημένα, δεν μετρούν: σου χρωστούν {i}, να πληρώσεις {o}",
+      "cs.other": "{n} λογαριασμοί σε άλλο νόμισμα μένουν έξω", "cs.noAcc": "Κανένας λογαριασμός στα Έσοδα & Έξοδα: μόνο τι μπαίνει και τι βγαίνει",
+      "cs.none": "Τίποτα δεν μπαίνει ούτε βγαίνει τις επόμενες {n} μέρες", "cs.strict": "Κρυμμένο όσο είναι ενεργή η Ευαίσθητη δουλειά",
+      "cs.wait": "Υπολογίζεται…", "cs.hint": "Μόνο πρόβλεψη: τίποτα δεν καταχωρείται. Πάτα για τα Έσοδα & Έξοδα.", "cs.chart": "Υπόλοιπο μέρα με τη μέρα", "cs.open": "Άνοιγμα",
       "w.ask": "Ρώτα τον Πίνακα", "d.ask": "Μια ερώτηση για τη μέρα σου, ενημερώσεις και η μέρα σου φωναχτά, μέσω του Βοηθού",
       "k.label": "Η ερώτησή σου", "k.ph": "Τι να κάνω πρώτα σήμερα;", "k.go": "Ρώτα",
       "k.day": "Ενημέρωση ημέρας", "k.eve": "Βραδινή ενημέρωση", "k.week": "Εβδομαδιαία ανασκόπηση", "k.read": "Διάβασέ μου τη μέρα",
@@ -618,6 +631,7 @@
       last = res;
       assist = assistState(res);
       weekAhead(res);
+      cashLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
         window.OrosTodayAttn.refreshFeeds(false, function () { if (last && !document.querySelector(".w.dragging")) render(); });
@@ -780,6 +794,7 @@
     if (id === "clock") return clockTile(it);
     if (id === "ask") return askWidget(it, res);
     if (id === "cmd") return cmdWidget(it);
+    if (id === "cash") return cashWidget(it, res);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -2129,6 +2144,116 @@
     inp.addEventListener("input", function () { if (inp.value.trim()) hand(); });
     form.addEventListener("submit", function (e) { e.preventDefault(); hand(); });
     box.appendChild(form);
+    return box;
+  }
+  // Πίνακας W9 (BR-TODAY-30): the cash of the next 30 days, worked
+  // out by today/cash.js from what Budget and Billing give the shell
+  // (orosToday.cash). Read-only: a tap opens Budget. "Hide amounts"
+  // (the Attention widget's switch) shows •••.
+  var CASH_DAYS = 30, cashRes = null, cashSeq = 0;
+  function cashLoad(res) {
+    var H = host(), my = ++cashSeq;
+    if (!H || typeof H.cash !== "function" || L.ids(layout).indexOf("cash") < 0) return;
+    H.cash(CASH_DAYS).then(function (o) {
+      if (my !== cashSeq) return;
+      var C = window.OrosTodayCash;
+      var v = !o ? { off: true } : o.strict ? { strict: true } : (C ? C.forecast(o, res.today, CASH_DAYS) : null);
+      var was = JSON.stringify(cashRes);
+      cashRes = { today: res.today, v: v };
+      if (was !== JSON.stringify(cashRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function cashHidden() {
+    try { var A = window.OrosTodayAttn; return !!(A && A.state().hide); } catch (e) { return false; }
+  }
+  function cashMoney(c, cur) {
+    if (cashHidden()) return "•••";
+    try { return new Intl.NumberFormat(loc(), { style: "currency", currency: cur }).format(c / 100); }
+    catch (e) { return (c / 100).toFixed(2) + " " + cur; }
+  }
+  function cashChart(f) {
+    var NS = "http://www.w3.org/2000/svg", W = 300, Hh = 48, pts = f.series, n = pts.length;
+    var lo = Math.min(0, f.low.a), hi = lo;
+    pts.forEach(function (p) { if (p.a > hi) hi = p.a; });
+    if (hi === lo) hi = lo + 1;
+    function y(a) { return (Hh - 4) - (a - lo) / (hi - lo) * (Hh - 8) + 2; }
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + Hh);
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("class", "cash-chart");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", t("cs.chart"));
+    if (lo < 0) {
+      var z = document.createElementNS(NS, "line");
+      z.setAttribute("x1", "0"); z.setAttribute("x2", String(W));
+      z.setAttribute("y1", String(y(0))); z.setAttribute("y2", String(y(0)));
+      z.setAttribute("class", "cash-zero");
+      svg.appendChild(z);
+    }
+    var d = "";
+    pts.forEach(function (p, i) {          // steps: a balance holds until the next move
+      var x = n > 1 ? i / (n - 1) * W : 0, yy = y(p.a).toFixed(1);
+      d += (i ? " H" + x.toFixed(1) + " V" + yy : "M0 " + yy);
+    });
+    var path = document.createElementNS(NS, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("class", "cash-line" + (f.neg ? " neg" : ""));
+    svg.appendChild(path);
+    return svg;
+  }
+  function cashWidget(it, res) {
+    var H = host();
+    if (!H || typeof H.cash !== "function") return null;
+    var r = cashRes && cashRes.today === res.today ? cashRes.v : null;
+    if (r && r.off && !editing) return null;
+    var box = shellOf(it);
+    box.className += " tile cash-w";
+    var head = el("div", "cash-head");
+    head.appendChild(el("div", "tile-label", t("w.cash")));
+    var open = el("button", "det-act cash-open", t("cs.open"));
+    open.type = "button";
+    open.title = t("cs.hint");
+    open.addEventListener("click", function (e) { e.stopPropagation(); if (!editing) H.open("budget"); });
+    head.appendChild(open);
+    box.appendChild(head);
+    var go = el("div", "cash-body");
+    go.title = t("cs.hint");
+    go.addEventListener("click", function () { if (!editing) H.open("budget"); });
+    box.appendChild(go);
+    if (!r) { go.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r.off) { go.appendChild(el("div", "more", t("d.cash"))); return box; }
+    if (r.strict) { go.appendChild(el("div", "more", t("cs.strict"))); return box; }
+    var f = r, cur = f.cur;
+    if (f.known) {
+      var big = el("div", "cash-big");
+      big.appendChild(el("span", "cash-now", t("cs.now", { a: cashMoney(f.start, cur) })));
+      big.appendChild(el("span", "cash-arrow", " → "));
+      big.appendChild(el("span", "cash-end" + (f.end < 0 ? " neg" : ""), t("cs.end", { n: f.days, a: cashMoney(f.end, cur) })));
+      go.appendChild(big);
+    } else go.appendChild(el("div", "more", t("cs.noAcc")));
+    if (f.neg) go.appendChild(el("div", "cash-warn", t("cs.neg", { d: dayName(f.neg, res.today), a: cashMoney(f.low.a, cur) })));
+    else if (f.known && f.low.a < f.start) go.appendChild(el("div", "more", t("cs.low", { a: cashMoney(f.low.a, cur), d: dayName(f.low.d, res.today) })));
+    if (!f.ins && !f.outs) go.appendChild(el("div", "more", t("cs.none", { n: f.days })));
+    else {
+      var io = el("div", "cash-io");
+      io.appendChild(el("span", "cash-in", t("cs.in", { a: cashMoney(f.ins, cur) })));
+      io.appendChild(el("span", "cash-out", t("cs.out", { a: cashMoney(f.outs, cur) })));
+      go.appendChild(io);
+      if (f.known || f.series.length > 1) go.appendChild(cashChart(f));
+      if (it.size !== "S" && f.next.length) {
+        var ul = el("ul", "cash-next");
+        f.next.forEach(function (m) {
+          var li = el("li", m.a < 0 ? "out" : "in");
+          li.appendChild(el("span", "cash-d", dayName(m.d, res.today)));
+          li.appendChild(el("span", "cash-t", m.t || ""));
+          li.appendChild(el("span", "cash-a", (m.a > 0 ? "+" : "") + cashMoney(m.a, cur)));
+          ul.appendChild(li);
+        });
+        go.appendChild(ul);
+      }
+    }
+    if (f.late.in || f.late.out) go.appendChild(el("div", "more", t("cs.late", { i: cashMoney(f.late.in, cur), o: cashMoney(f.late.out, cur) })));
+    if (f.other) go.appendChild(el("div", "more", t("cs.other", { n: f.other })));
     return box;
   }
   function askWidget(it, res) {

@@ -245,6 +245,35 @@
       return apps.filter(function (a) { return n[a.id]; }).map(function (a) { return { id: a.id, name: a.name, n: n[a.id] }; });
     });
   }
+  // Πίνακας W9 (BR-TODAY-30): the inputs of the cash forecast, from the
+  // Budget and Billing providers' cash(ctx, days) (read-only), when
+  // they are switched on in the summary. Never under Sensitive work.
+  // → Promise<null | { strict: true } | { cur, start, other, moves, late }>
+  function cash(days) {
+    days = Math.max(7, Math.min(90, Math.floor(Number(days)) || 30));
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var apps = todayApps().filter(function (a) { return (a.id === "budget" || a.id === "invoices") && A.appOn(data, a.id); });
+    if (!apps.length) return Promise.resolve(null);
+    if (strictOn()) return Promise.resolve({ strict: true });
+    return Promise.all(apps.map(function (a) { return loadApp(a, version); })).then(function () {
+      var ctx = { today: today, horizon: days, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
+                  addDays: A.addDays, diff: A.diff, strict: false };
+      function ask(id) {
+        var on = apps.some(function (a) { return a.id === id; }), p = on ? provider(id) : null;
+        if (!p || typeof p.cash !== "function") return null;
+        try { return p.cash(ctx, days); } catch (x) { return null; }
+      }
+      var b = ask("budget");
+      ctx.cur = b && b.cur ? b.cur : "EUR";
+      var iv = ask("invoices");
+      if (!b && !iv) return null;
+      return { cur: ctx.cur, start: b ? b.start : null, other: b ? b.other : 0,
+               moves: (b && b.moves || []).concat(iv && iv.moves || []),
+               late: iv ? iv.late : { in: 0, out: 0 }, today: today };
+    });
+  }
   function agendaApps() {
     return todayApps().map(function (a) { return a.id; }).filter(function (id) { return !NEVER_AGENDA[id]; });
   }
@@ -388,6 +417,7 @@
     setSetting: setSetting,
     attn: attn,
     setAttn: setAttn,
+    cash: cash,
     askText: A.askText
   };
   registerSlice();

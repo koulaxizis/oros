@@ -156,6 +156,11 @@ The widget fills in while orOS is open, and keeps up on its own when orOS is clo
 - `Your day` starts with a bar from 08:00 to 22:00: what is booked, what is free, and a line for now.
 - Tasks with no time can go into a free stretch: drag one onto it (computer), or tap `Plan here` and pick it. Calendar opens a new event for that hour, filled in; save it there. The task itself stays as it is in its app.
 
+## Cash of the next 30 days
+- `Cash · next 30 days` (in the Everything, Freelancer and Small e-shop profiles, or add it with `Add a widget`) shows your balance today, in [Budget](app:budget)'s accounts in its main currency, and what it will be in 30 days: Budget's recurring entries from tomorrow, entries you already wrote with a later day, each loan's next installment, and [Billing](app:invoices)'s invoices owed to you and received ones you have to pay, on their due days.
+- It says the lowest point and its day, or the day the balance would go below zero, the money in and out, a line of the balance day by day and the next five moves. Invoices already past their due day are summed apart, not counted on a day. Accounts in another currency are left out and counted.
+- A forecast only: nothing is booked. Tap it to open Budget. `Hide amounts` (in `Attention`) also hides these amounts, and nothing shows while Sensitive work is on.
+
 ## Command or search
 - The field at the top of the Dashboard is orOS's command bar: type and it opens with what you typed. It searches all your apps, adds a task or an event ("dentist tomorrow 10", "spent 12€ coffee"), opens an app or runs a command, with no AI. [[Ctrl+Alt+Shift+K]] opens the same bar from anywhere.
 
