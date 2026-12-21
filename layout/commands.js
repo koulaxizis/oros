@@ -484,7 +484,7 @@
       } else o.margins = "bad";
     }
     // pages, images, combine: before / after N = at before|after, page N
-    var posN = function (v) { return typeof v === "number" && isFinite(v) && v >= 1; };
+    var posN = function (v) { return typeof v === "number" && isFinite(v) && v >= 1 && v <= 9999; };   // out of range stays, so the check refuses it as the relay does (GATE-PL11)
     if ((o.op === "pages" || o.op === "images" || o.op === "combine") && (posN(o.before) || posN(o.after)) && (o.at === undefined || o.at === null)) {
       var w = posN(o.before) ? "before" : "after";
       o.at = w;

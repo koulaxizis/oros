@@ -867,7 +867,7 @@ test("CARDS-READ: the Gate and the Assistant read the same cards through orosSma
   const G = read("gate/gate.js"), A = read("assistant/assistant.js"), C = read("assistant/core.js"), S = read("smartbar.js");
   assert.match(S, /cards: function \(allowed\) \{\n\s+if \(!host \|\| !box \|\| locked\(\)\) return null;/);
   assert.match(S, /return cardsFor\(shown, allowed\);/);
-  assert.match(G, /args\.app === "mail" \|\| args\.app === "cards"\);/);
+  assert.match(G, /args\.app === "mail" \|\| args\.app === "cards" \|\| args\.app === "dashboard"\);/);
   assert.match(G, /if \(name === "app_summary" && args\.app === "cards"\) return Promise\.resolve\(cardsRun\(okIds\)\);/);
   assert.match(G, /B\.cards\(okIds\)/);
   assert.match(A, /if \(args && args\.app === "cards"\) return cardsSummary\(apps\);/);

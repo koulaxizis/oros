@@ -34,7 +34,7 @@ test("sitemap: the site's /sitemap.xml or the .xml given; addresses capped at 50
 test("offered with web search, in routines, only for sites the owner named, through the relay", () => {
   assert.deepEqual(C.toolsFor({ check: true }).map((x) => x.name), ["web_check"]);
   const as = fs.readFileSync(path.join(__dirname, "../assistant/assistant.js"), "utf8");
-  assert.match(as, /check: !builtin && !!wmode \}\);/);
+  assert.match(as, /check: !builtin && !!wmode(, music: true)? \}\);/);
   assert.match(as, /file_hash: 1, web_check: 1,/);
   const fn = as.slice(as.indexOf("function webCheck(c, a)"), as.indexOf("// A catalog too big"));
   assert.match(fn, /C\.pageAllowed\(c\.msgs, url\)/);

@@ -1,5 +1,5 @@
 // ============================================================
-// orOS — commands/bar.js (command bar, shell side, v1.3.0)
+// orOS — commands/bar.js (command bar, shell side, v1.4.0)
 // Loaded by shell.js on first use (with commands/core.js and
 // calendar/quickadd.js), never at boot. A small bar in the middle of
 // the screen, over whatever is open (Ctrl+Alt+Shift+K):
@@ -30,7 +30,8 @@
 //   Promise<[{ app, title, snippet, open() }]>, today: null |
 //   function () → Promise<null | { rows: [{ title, time, text, late,
 //   app, open() }], all() }>, closed(acted),
-//   full: true = fill the window (the Quick window) }
+//   full: true = fill the window (the Quick window), caret: true = the
+//   caret at the end of text instead of selecting it (1.4.0) }
 // closed(true) after a row ran, closed(false) when dismissed.
 // ============================================================
 (function () {
@@ -303,7 +304,9 @@
     window.addEventListener("keydown", onKey, true);
     paint();
     input.focus();
-    try { input.select(); } catch (e) {}
+    // host.caret (Πίνακας W7): the text was being typed elsewhere, so
+    // the caret goes to its end and typing goes on; else it is selected.
+    try { if (host.caret) input.setSelectionRange(input.value.length, input.value.length); else input.select(); } catch (e) {}
   }
 
   window.orosCmdBar = { open: open, isOpen: function () { return !!box; } };

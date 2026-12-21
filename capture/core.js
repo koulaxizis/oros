@@ -130,11 +130,50 @@
     return { left: r.x / iw * 100, top: r.y / ih * 100, width: r.w / iw * 100, height: r.h / ih * 100 };
   }
 
+  // ---------- Marks (QS-MARK-1, Soffitta wave 2 tool 3, Chris 2026-12-20) ----------
+  // Arrow, box and blur (pixelate) drawn on the picture before Save or
+  // Copy. A mark is { k, x0, y0, x1, y1 } in picture pixels.
+  var MARK_KINDS = ["arrow", "box", "blur"];
+  var MARK_MAX = 50;
+  // A point of the preview (screen pixels, bw × bh) → picture pixels,
+  // inside the picture.
+  function toImage(x, y, bw, bh, iw, ih) {
+    if (!(bw > 0 && bh > 0 && iw > 0 && ih > 0)) return null;
+    return { x: Math.round(clamp(x, 0, bw) * iw / bw), y: Math.round(clamp(y, 0, bh) * ih / bh) };
+  }
+  // A finished drag → a mark, or null when it is too small to mean one.
+  function mark(k, a, b, iw, ih) {
+    if (MARK_KINDS.indexOf(k) < 0 || !a || !b) return null;
+    var min = Math.max(6, Math.round(Math.min(iw, ih) / 100));
+    if (k === "arrow") {
+      if (Math.hypot(b.x - a.x, b.y - a.y) < min) return null;
+      return { k: k, x0: a.x, y0: a.y, x1: b.x, y1: b.y };
+    }
+    var x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), x1 = Math.max(a.x, b.x), y1 = Math.max(a.y, b.y);
+    if (x1 - x0 < min || y1 - y0 < min) return null;
+    return { k: k, x0: x0, y0: y0, x1: x1, y1: y1 };
+  }
+  // Line width and pixel block size follow the picture's size, so a
+  // 4K screen and a small window look alike.
+  function markWidth(iw, ih) { return Math.max(3, Math.round(Math.min(iw, ih) / 180)); }
+  function blurBlock(iw, ih) { return Math.max(8, Math.round(Math.min(iw, ih) / 60)); }
+  // The arrow head: two points back from the tip, at ±28°.
+  function arrowHead(m, w) {
+    var ang = Math.atan2(m.y1 - m.y0, m.x1 - m.x0);
+    var len = Math.min(Math.max(w * 5, 14), Math.hypot(m.x1 - m.x0, m.y1 - m.y0) * 0.6);
+    var a1 = ang + Math.PI - 0.49, a2 = ang + Math.PI + 0.49;
+    return [
+      { x: Math.round(m.x1 + Math.cos(a1) * len), y: Math.round(m.y1 + Math.sin(a1) * len) },
+      { x: Math.round(m.x1 + Math.cos(a2) * len), y: Math.round(m.y1 + Math.sin(a2) * len) }
+    ];
+  }
+
   var API = {
     RES: RES, QUALITY: QUALITY, AUDIO_BPS: AUDIO_BPS, videoBps: videoBps, mbPerMin: mbPerMin, recVideo: recVideo,
     DELAYS: DELAYS, MIN_CROP: MIN_CROP, FOLDER: FOLDER, VIDEOS: VIDEOS, MAX_BYTES: MAX_BYTES, REC_TYPES: REC_TYPES,
     prefs: prefs, fileName: fileName, pathFor: pathFor, cropRect: cropRect, rectStyle: rectStyle,
-    recType: recType, recExt: recExt, clock: clock, size: size
+    recType: recType, recExt: recExt, clock: clock, size: size,
+    MARK_KINDS: MARK_KINDS, MARK_MAX: MARK_MAX, toImage: toImage, mark: mark, markWidth: markWidth, blurBlock: blurBlock, arrowHead: arrowHead
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (root) root.CaptureCore = API;

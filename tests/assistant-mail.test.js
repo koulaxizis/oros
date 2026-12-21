@@ -62,8 +62,8 @@ test("read only: the Assistant reaches Mail only through the gate's readers", ()
   const gs = src("gate/gate.js");
   assert.match(gs, /assistMail: \{\s*list: function \(args\) \{ return mailListRun\(args, \["mail"\]\); \},/);
   assert.match(gs, /read: function \(ref\) \{ var r = mailRefParse\(ref\); return r \? mailReadRun\(r, \["mail"\]\)/);
-  assert.match(gs, /att: function \(args\) \{ return mailAttGet\(args, \["mail"\]\); \}/);
-  assert.match(gs, /function mailAttRun\(args, okIds\) \{\s*return mailAttGet\(args, okIds\)/, "the gate and the Assistant take the same file");
+  assert.match(gs, /att: function \(args\) \{ return mailAttGet\(args, \["mail"\], true\); \}/);
+  assert.match(gs, /function mailAttRun\(args, okIds\) \{\s*return mailAttGet\(args, okIds, true\)/, "the gate and the Assistant take the same file");
   const as = src("assistant/assistant.js");
   const body = as.slice(as.indexOf("// AS-MAIL (Chris 2026-12-11, parity card"), as.indexOf("function kbColsOn(chgApps)"));
   assert.ok(body.length > 1000);

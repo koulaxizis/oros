@@ -116,6 +116,7 @@
         if (C.isMidi(c)) {
           if (c.name) x.name = c.name;
           x.n = c.n.map(function (q) { return q.slice(); });
+          if (c.ly) x.ly = c.ly;                                       // TH-4: the clip's lyrics
         }
         CLIP_D0.forEach(function (k) { if (c[k] !== undefined) x[k] = c[k]; });
         if (c.fx && c.fx.length) x.fx = packFx(c.fx, fxKeys);          // take FX
@@ -267,7 +268,7 @@
       var x = { id: newId("c"), m: now, p: pid, t: t, at: c.at, off: c.off, len: c.len, gain: c.gain, fi: c.fi, fo: c.fo };
       CLIP_D0.forEach(function (k) { if (c[k] !== undefined) x[k] = c[k]; });
       if (Array.isArray(c.fx)) x.fx = unpackFx(c.fx, {});
-      if (midi) { x.n = c.n; x.name = c.name; }
+      if (midi) { x.n = c.n; x.name = c.name; if (typeof c.ly === "string") x.ly = c.ly; }   // normClip checks the lyrics
       else { if (!smap[c.s]) return; x.s = smap[c.s]; }
       var y = C.normClip(x);
       if (y) { clips.push(y); cmap[c.id] = y.id; }

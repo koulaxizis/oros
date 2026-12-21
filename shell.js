@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.45.01";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.63.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -2779,6 +2779,7 @@
       tickSafe("bankBgTick", bankBgTickThrottled);       // BK-AT: Budget's banks at the set times (60s throttle)
       tickSafe("shopBgTick", shopBgTickThrottled);       // SHOP-BG: Shop reads the shops every 15 min (60s throttle)
       tickSafe("stockBgTick", stockBgTickThrottled);     // ST-SYNC: Stock follows the shop's quantities hourly (60s throttle)
+      tickSafe("memgTick", memgTickThrottled);           // MEM-1: reload at a safe point before memory runs out (60s throttle)
       tickSafe("notifTick", notifTickThrottled);         // Wave 1A: notification sweep (60s throttle)
       tickSafe("syncPendingTick", syncPendingTickThrottled); // SY-D3: "changes waiting for a merge" notice (60s throttle)
       tickSafe("wxBriefTick", wxBriefTickThrottled);     // Weather unification: daily morning briefing (60s throttle)
@@ -4867,6 +4868,7 @@
         appsResumeStart();   // RS-1
         greetStart();
         safeStart();
+        memgTell();          // MEM-1: a reload by the memory guard says so
         supportAskStart();   // SUP-1: once, after 30 days
         if (SOLO) soloStart();
         // Files from the system's "Open with" (fileopen.js) wait for the app list.
@@ -5241,6 +5243,22 @@
   // background re-render (sync, install prompt) never wipes it.
   var menuQuery = "";
   // Case- and accent-insensitive ("ημερολογιο" finds "Ημερολόγιο").
+  // SOFFITTA-LINK: words of the Soffitta tools orOS does not carry
+  // (EN, EL, DE); "web" ones only where orOS has no part of its own.
+  var SOFFITTA_WORDS = {
+    autoclick: { web: false, w: "auto-clicker autoclicker auto clicker mouse clicker αυτόματο κλικ autoklicker" },
+    shutdown: { web: true, w: "shutdown timer χρονοδιακόπτης τερματισμού herunterfahren timer" },
+    clean: { web: true, w: "junk cleaner cleanup καθαριστής σκουπιδιών bereiniger" }
+  };
+  function menuSoffitta(q) {
+    var sys = document.documentElement.getAttribute("data-oros-qs-sys") === "1";
+    return Object.keys(SOFFITTA_WORDS).filter(function (k) {
+      var d = SOFFITTA_WORDS[k];
+      if (d.web && sys) return false;
+      return menuFold(d.w).indexOf(q) !== -1;
+    });
+  }
+
   function menuFold(s) {
     s = String(s || "").toLowerCase();
     try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {}
@@ -6670,6 +6688,28 @@
     for (var i = 0; i < state.apps.length; i++) if (state.apps[i].id === id) return true;
     return false;
   }
+  // SC-3: the Software Center of orOS USB / Portable (oros-usb SC-2).
+  function softCenterHere() {
+    return document.documentElement.getAttribute("data-oros-sys-soft") === "1";
+  }
+  function openSoftCenter() {
+    closeMenu();
+    document.dispatchEvent(new CustomEvent("oros-soft", { detail: "open" }));
+  }
+  // Its "Try orOS's own first" opens an orOS app by id (event
+  // "oros-app-open"); only an app this orOS lists, the normal way.
+  document.documentElement.setAttribute("data-oros-app-open", "1");
+  document.addEventListener("oros-app-open", function (e) {
+    var id = String((e && e.detail) || "");
+    if (!/^[a-z][a-z0-9]{1,31}$/.test(id) || !hasApp(id)) return;
+    openAppById(id);
+  });
+  // The extension says it is there after orOS drew its menu.
+  try {
+    new MutationObserver(function () {
+      if (document.getElementById("app-menu")) renderMenu();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-sys-soft"] });
+  } catch (e) {}
   // HELPER-1 (Settings › Connected services, synced through gate/gate.js):
   // "both" | "assistant" | "claude". With "claude" the Assistant leaves
   // the menu and every way into it opens Claude instead.
@@ -6918,6 +6958,8 @@
     opts = opts || {};
     cmdModule().then(function () {
       closeMenu();
+      var caret = typeof text === "function";
+      if (caret) text = cmdClean(text);
       window.orosCmdBar.open({
         lang: function () { return langBase(); },
         parse: cmdParse,
@@ -6933,6 +6975,7 @@
         data: cmdData,
         today: opts.today && hasApp("today") ? cmdTodayRows : null,
         full: !!opts.full,
+        caret: caret,
         closed: opts.closed || null
       }, text);
     }, function () {
@@ -6940,7 +6983,16 @@
     });
   }
   // The Android widget's command button (phone.js, ?phone-quick=cmd).
-  window.__orosOpenCmdBar = function () { openCmdBar(); };
+  // Πίνακας W7: the Dashboard's field hands over what was typed.
+  // text may be a function read when the bar opens (the bar loads on
+  // first use), so what is typed meanwhile is not lost.
+  function cmdClean(text) {
+    if (typeof text === "function") { try { text = text(); } catch (e) { text = ""; } }
+    return typeof text === "string" ? text.replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trimStart().slice(0, 300) : undefined;
+  }
+  window.__orosOpenCmdBar = function (text) {
+    openCmdBar(typeof text === "function" ? text : cmdClean(text));
+  };
 
   // Quick window (QW, 4.x): "#quick[=text]" opens the bar at once (the
   // manifest shortcut, the phone's shortcut, tile and widget);
@@ -7639,7 +7691,18 @@
         catAll[c] = (catAll[c] || 0) + 1;
         (cats[c] = cats[c] || []).push(app);
       });
+      // SC-3 (Software Center, oros-usb SC-2): orOS USB and Portable put
+      // the programs that are not orOS itself in a window of the System
+      // extension; while it says so (data-oros-sys-soft) the System
+      // category lists it, and its row opens it (event "oros-soft").
+      // Not an app: no star, no Dock, nothing in apps.json.
+      if (softCenterHere()) {
+        (cats.system = cats.system || []).push({ id: "softcenter", _soft: true, name: "Software Center", category: "System", icon: "shop" });
+        if (!catRaw.system) catRaw.system = "System";
+        catAll.system = (catAll.system || 0) + 1;
+      }
       function appLabelOf(app) {
+        if (app._soft) return window.t("menu.softCenter");
         var nameKey = "app." + app.id;
         var tName = window.t(nameKey);
         return (tName === nameKey) ? app.name : tName;   // #4: translated name, fallback to apps.json
@@ -7671,7 +7734,7 @@
             // Search words (apps.json "words" + app.<id>.words): an app is
             // also found by what people call what it does (Lyric Sync =
             // songbook, chords, setlist).
-            var wk = "app." + app.id + ".words", tw = window.t(wk);
+            var wk = app._soft ? "menu.softCenter.words" : "app." + app.id + ".words", tw = window.t(wk);
             return [appLabelOf(app), app.name, app.id, cl, app.words || "", tw === wk ? "" : tw].some(function (f) {
               return menuFold(f).indexOf(q) !== -1;
             });
@@ -7693,7 +7756,23 @@
           row._aliasLabel = old + " → " + appLabelOf(host);
           (cats[c] = cats[c] || []).push(row);
         });
-        if (!Object.keys(cats).length) {
+        // SOFFITTA-LINK (P3, Chris 2026-12-19): tools orOS leaves to the
+        // Soffitta desktop apps are found by their names and point to
+        // soffitta.site. The auto-clicker always (never in orOS); the
+        // shutdown timer and junk cleaner only where the System extension
+        // is absent (on orOS USB/Portable they live in Quick settings and
+        // Files › Space).
+        var softHits = q.length < 4 ? [] : menuSoffitta(q);
+        softHits.forEach(function (k) {
+          var a = document.createElement("a");
+          a.className = "menu-item menu-soffitta";
+          a.href = "https://soffitta.site/";
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = window.t("menu.soffitta").replace("{t}", window.t("menu.soffitta." + k));
+          appsHost.appendChild(a);
+        });
+        if (!Object.keys(cats).length && !softHits.length) {
           var none = document.createElement("div");
           none.className = "menu-empty menu-search-none";
           none.textContent = window.t("menu.search.none");
@@ -7745,7 +7824,7 @@
           var btn = document.createElement("button");
           btn.className = "menu-item" + (mtActive() && appLive(app.id) ? " mt-open" : "");
           btn.setAttribute("data-app", app.id);
-          if (!firstMatch && q) firstMatch = app;
+          if (!firstMatch && q && !app._soft) firstMatch = app;
           var label = app._alias ? app._aliasLabel : appLabelOf(app);
           if (ICONS[app.icon]) {
             btn.innerHTML =
@@ -7762,6 +7841,11 @@
             stO.title = window.t("st.over");
             stO.setAttribute("aria-label", window.t("st.over"));
             btn.appendChild(stO);
+          }
+          if (app._soft) {
+            btn.addEventListener("click", openSoftCenter);
+            catList.appendChild(btn);
+            return;
           }
           btn.addEventListener("click", function () { openApp(app); });
           // Favourites (launcher.js): the star at the end of the row.
@@ -11467,6 +11551,15 @@
         { name: "iptv-org", url: "https://github.com/iptv-org/iptv",
           by: "iptv-org contributors", lic: "Unlicense (public domain)",
           k: "cr.iptv-org" },
+        { name: "Free-TV/IPTV", url: "https://github.com/Free-TV/IPTV",
+          by: "Free-TV contributors", lic: { k: "cr.lic.free-tv" },
+          k: "cr.free-tv" },
+        { name: "NASA Image and Video Library", url: "https://images.nasa.gov/",
+          by: "NASA", lic: { k: "cr.lic.nasa-images" },
+          k: "cr.nasa-images" },
+        { name: "Sepia Search (PeerTube)", url: "https://sepiasearch.org/",
+          by: "Framasoft; each video by its uploader", lic: { k: "cr.lic.sepia-search" },
+          k: "cr.sepia-search" },
         { name: "Wikidata", url: "https://www.wikidata.org/",
           by: "Wikidata editors, Wikimedia Foundation", lic: "CC0 (data)",
           k: "cr.wikidata" },
@@ -11611,6 +11704,18 @@
         { name: "Raindrop.io API", url: "https://developer.raindrop.io/",
           by: "Raindrop.io; your own account", lic: { k: "cr.lic.invoice-ninja" },
           k: "cr.raindrop-io" },
+        { name: "Toggl Track, Clockify, Harvest, Kimai", url: "https://engineering.toggl.com/docs/",
+          by: "Each provider; your own account", lic: { k: "cr.lic.todoist-api" },
+          k: "cr.time-trackers" },
+        { name: "Buffer API", url: "https://developers.buffer.com/",
+          by: "Buffer, Inc.; your own account", lic: { k: "cr.lic.anthropic-openai" },
+          k: "cr.buffer-api" },
+        { name: "Printful API", url: "https://developers.printful.com/docs/",
+          by: "Printful, Inc.; your own store", lic: { k: "cr.lic.invoice-ninja" },
+          k: "cr.printful-api" },
+        { name: "Canva Connect API", url: "https://www.canva.dev/docs/connect/",
+          by: "Canva Pty Ltd; your own account", lic: { k: "cr.lic.canva-connect" },
+          k: "cr.canva-connect" },
         { name: "Lichess API", url: "https://lichess.org/api",
           by: "Lichess.org (open source, AGPL-3.0); your own account", lic: { k: "cr.lic.lichess-api" },
           k: "cr.lichess-api" },
@@ -11638,6 +11743,9 @@
         { name: "timologisi.online", url: "https://www.timologisi.online/",
           by: "Novus Conceptus; your own account", lic: { k: "cr.lic.timologisi-online" },
           k: "cr.timologisi-online" },
+        { name: "Cloudflare DNS over HTTPS (1.1.1.1)", url: "https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/",
+          by: "Cloudflare, Inc.", lic: { k: "cr.lic.cloudflare-doh" },
+          k: "cr.cloudflare-doh" },
         { name: "Dropbox", url: "https://www.dropbox.com/",
           by: "Dropbox, Inc.", lic: { k: "cr.lic.gpodder-net" },
           k: "cr.dropbox" },
@@ -11710,7 +11818,10 @@
       items: [
         { name: "Since Us", url: "https://f-droid.org/packages/app.sinceus",
           by: "DerDieDasLian", lic: { k: "cr.lic.ideas" },
-          k: "cr.since-us" }
+          k: "cr.since-us" },
+        { name: "music-skill", url: "https://github.com/owoevan-dev/music-skill",
+          by: "owoevan-dev", lic: { k: "cr.lic.ideas" },
+          k: "cr.music-skill" }
       ]
     }
   ];
@@ -11775,6 +11886,14 @@
 
   // Our own line in the footer (text nodes + fixed links, no innerHTML).
   function wireOwnCredits(ov) {
+    // SOFFITTA-LINK: the maker's other free projects (Chris 2026-12-19).
+    var more = ov.querySelector("#sc-more");
+    if (more) {
+      window.t("sc.info.more").split(/(\{s\})/).forEach(function (part) {
+        if (part === "{s}") more.appendChild(creditLink("https://soffitta.site/", "Soffitta"));
+        else if (part) more.appendChild(document.createTextNode(part));
+      });
+    }
     var cred = ov.querySelector("#sc-cred");
     if (!cred) return;
     // One sentence with three links: "own.cred" = "Designed with <3 by
@@ -11838,6 +11957,7 @@
           '<div class="sc-cred" id="sc-disc">' + escapeHtml(window.t("sc.info.disclaimer")) +
           ' <a href="privacy.html' + (window.orosLang === "el" ? "?lang=el#disclaimer-el" : "?lang=en#disclaimer") +
           '" target="_blank" rel="noopener">' + escapeHtml(window.t("sc.info.disclaimer.more")) + '</a></div>' +
+          '<div class="sc-cred" id="sc-more"></div>' +
           '<div class="sc-cred" id="sc-cred"></div></div>' +
       '</div>';
 
@@ -15190,7 +15310,7 @@
       wxdesk: (!SOLO && window.orosWxDesk) ? window.orosWxDesk.snapshot() : null,   // WX-DESK-1
       wpaccent: wpAccSnapshot(),                                                     // WPACC-1, this device
       me: { name: meName(), max: ME_MAX },
-      greet: SOLO ? null : { on: greetOn() },
+      greet: SOLO ? null : { on: greetOn(), dash: dashStartOn() },   // DASH-START: this device
       tips: SOLO ? null : { on: !!tipsRead().on },
       zoom: SOLO ? null : { on: zoomOn(), feel: feelNow(), feels: ["calm", "lively", "bouncy"] },   // ZOOM-1 + FEEL-1 (this device)
       osk: settingsOsk(),
@@ -15316,6 +15436,7 @@
       case "uiFont":       uifSetUser(value); return;
       case "me:name":      meSetName(value); return;
       case "greet":        greetSetUser(!!value); return;
+      case "dashstart":    dashStartSet(!!value); return;   // DASH-START
       case "tips":         tipsSetUser(!!value); return;
       case "zoom":         zoomSetUser(!!value); return;   // ZOOM-1
       case "feel":         feelSetUser(String(value || "")); return;   // FEEL-1
@@ -17164,13 +17285,33 @@
     var ids = shopBgAccts().map(function (a) { return a.id; });
     var now = Date.now(), mine = bankBgJson("oros-shop-bg") || {};
     if (!shopBgDue(bankBgJson("oros-shop-data"), ids, mine, now)) return;
-    try { localStorage.setItem("oros-shop-bg", JSON.stringify({ at: now, err: typeof mine.err === "string" ? mine.err : "" })); } catch (e) { return; }
+    shopBgStart(app, now, mine, "shopbg=1");
+  }
+  function shopBgStart(app, now, mine, query) {
+    try { localStorage.setItem("oros-shop-bg", JSON.stringify({ at: now, err: typeof mine.err === "string" ? mine.err : "" })); } catch (e) { return false; }
     var f = bgFrame("shopbg");
     shopBg = { el: f };
     shopBg.timer = setTimeout(function () { shopBgEnd(null); }, SHOPBG_LIMIT);
     document.body.appendChild(f);
-    frameGo(f, bgUrl(app, "shopbg=1"));
+    frameGo(f, bgUrl(app, query));
+    return true;
   }
+  // Πίνακας W3 (PIN-REF): the Dashboard asks for a read when it opens
+  // (a shop's last read 5+ minutes old) and on its Refresh (fresh: 1+
+  // minute old, the shop skips its kept answer); at most one hidden
+  // run a minute per device, never while Shop is open (it reads itself).
+  window.orosShopBgNow = function (o) {
+    var fresh = !!(o && o.fresh === true), age = fresh ? 60000 : 5 * 60000;
+    if (shopBg || SOLO || navigator.onLine === false || appLive("shop")) return false;
+    var app = davBgApp("shop");
+    if (!app) return false;
+    var ids = shopBgAccts().map(function (a) { return a.id; });
+    var now = Date.now(), mine = bankBgJson("oros-shop-bg") || {};
+    if (typeof mine.at === "number" && mine.at <= now && now - mine.at < 60000) return false;
+    var d = bankBgJson("oros-shop-data"), shops = d && d.shops && typeof d.shops === "object" ? d.shops : {};
+    if (!ids.some(function (id) { var e = shops[id]; return !e || typeof e.m !== "number" || now - e.m >= age; })) return false;
+    return shopBgStart(app, now, mine, "shopbg=1&age=" + (age / 1000) + (fresh ? "&fresh=1" : ""));
+  };
   function shopBgEnd(r) {
     if (!shopBg) return;
     var b = shopBg;
@@ -17283,6 +17424,70 @@
   });
   function stockBgStop(id) {
     if (id === "stock" && stockBg) stockBgEnd(null);
+  }
+
+  // ---------- 10u. Memory guard (MEM-1, 2026-12-21) ----------
+  // Chris's USB laptop: the renderer grew while orOS sat idle and hit
+  // its 8 GiB limit, a crash that took the screen and other apps with
+  // it. The cause (closed app frames kept alive by the shell) is fixed
+  // in i18n.js and watchPalette; this is the safety net for any leak
+  // still unknown. Once a minute the shell reads its own JavaScript
+  // memory (performance.memory, Chromium); above MEMG_HIGH it reloads
+  // itself at a safe point instead of crashing: nobody has touched
+  // orOS for MEMG_IDLE, and sync has nothing waiting to go up (or is
+  // off). Above MEMG_LAST it waits only for the idle time. A reload
+  // keeps everything: apps save as they go, and RS-1 opens the open
+  // apps again. At most once in MEMG_GAP; the next start says why.
+  //   oros-mem-guard  { at, mb } (device-local)
+  var MEMG_HIGH = 0.6, MEMG_LAST = 0.8, MEMG_CAP = 2.6e9, MEMG_IDLE = 5 * 60000, MEMG_GAP = 30 * 60000;
+  var memgInputAt = Date.now(), memgLastTick = 0;
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (t) {
+    window.addEventListener(t, function () { memgInputAt = Date.now(); }, { capture: true, passive: true });
+  });
+  // used, limit → "ok" | "high" | "last" (the share of the heap limit,
+  // never more than MEMG_CAP bytes for "high").
+  function memgLevel(used, limit) {
+    if (!(used > 0) || !(limit > 0)) return "ok";
+    if (used >= limit * MEMG_LAST) return "last";
+    if (used >= Math.min(limit * MEMG_HIGH, MEMG_CAP)) return "high";
+    return "ok";
+  }
+  // o: { level, idleMs, dirty, sinceLast } → reload now?
+  function memgShouldReload(o) {
+    if (!o || o.level === "ok") return false;
+    if (o.sinceLast < MEMG_GAP) return false;
+    if (o.idleMs < MEMG_IDLE) return false;
+    return o.level === "last" || !o.dirty;
+  }
+  window.__orosMemGuard = { level: memgLevel, shouldReload: memgShouldReload };   // tests
+  function memgTickThrottled() {
+    var now = Date.now();
+    if (now - memgLastTick < 60000) return;
+    memgLastTick = now;
+    memgTick(now);
+  }
+  function memgTick(now) {
+    var pm = window.performance && window.performance.memory;
+    if (!pm || osResetting) return;
+    var level = memgLevel(pm.usedJSHeapSize, pm.jsHeapSizeLimit);
+    if (level === "ok") return;
+    var last = bankBgJson("oros-mem-guard") || {}, sy = window.orosSync, dirty = false;
+    try { dirty = !!(sy && sy.isConnected() && sy.isDirty()); } catch (e) { dirty = false; }
+    var sinceLast = typeof last.at === "number" && last.at <= now ? now - last.at : Infinity;
+    if (!memgShouldReload({ level: level, idleMs: now - memgInputAt, dirty: dirty, sinceLast: sinceLast })) return;
+    var mb = Math.round(pm.usedJSHeapSize / 1048576);
+    try { localStorage.setItem("oros-mem-guard", JSON.stringify({ at: now, mb: mb, told: 0 })); } catch (e) { return; }
+    try { if (window.orosDiag) window.orosDiag.add({ app: "shell", kind: "error", msg: "memory guard: reload at " + mb + " MB" }); } catch (e) {}
+    osResetting = true;   // the unsynced-changes question stays silent: nothing waits, or the crash is closer
+    location.reload();
+  }
+  // The start after such a reload says so, once.
+  function memgTell() {
+    var last = bankBgJson("oros-mem-guard");
+    if (!last || last.told !== 0 || typeof last.at !== "number" || Date.now() - last.at > 10 * 60000) return;
+    last.told = 1;
+    try { localStorage.setItem("oros-mem-guard", JSON.stringify(last)); } catch (e) {}
+    setTimeout(function () { notifySys("info", window.t("memguard.reloaded"), "memguard"); }, 4000);
   }
 
   // ---------- 10d. Back key (BK-1) ----------
@@ -18874,7 +19079,40 @@
   }
   function greetStart() {
     if (SOLO) return;
-    lateWhen(function () { setTimeout(greetMaybe, 700); });
+    lateWhen(function () { setTimeout(dashMaybe, 500); setTimeout(greetMaybe, 700); });
+  }
+  // DASH-START (Πίνακας W13, Chris 2026-12-20): "Open the Dashboard when
+  // orOS starts", off until turned on, this device only (oros-greet
+  // .dash). Same quiet rules as the greeting: never on a new person's
+  // first start or the tour, over an app, a link, a share or the
+  // profiles screen; it waits for the unlock. The Dashboard opening ends
+  // the greeting.
+  var dashTries = 0;
+  function dashStartOn() { return !!greetRead().dash; }
+  function dashStartSet(on) {
+    var g = greetRead();
+    if (on) g.dash = 1; else delete g.dash;
+    greetWrite(g);
+    settingsNotify();
+  }
+  function dashMaybe() {
+    if (SOLO || !dashStartOn() || !hasApp("today")) return;
+    var tour = false, first = false;
+    try { tour = localStorage.getItem(TOUR_KEY) === "1"; first = localStorage.getItem(VERSION_KEY) === null; } catch (e) { return; }
+    if (tour || first || tourBox || profilesBusy) return;
+    if (state.running || late.open) return;
+    var L = window.orosLock;
+    if (L && L.isLocked && L.isLocked()) {
+      if (L.onChange) {
+        var off = L.onChange(function () { if (!L.isLocked()) { off(); setTimeout(dashMaybe, 300); } });
+      }
+      return;
+    }
+    if (document.getElementById("oro-splash") || document.hidden || document.readyState !== "complete") {
+      if (++dashTries < 20) setTimeout(dashMaybe, 500);
+      return;
+    }
+    openAppById("today");
   }
   function greetMaybe() {
     if (SOLO || greetBox) return;
@@ -20305,6 +20543,8 @@
       },
       a11y: { get: a11ySnapshot, set: a11ySetUser },
       media: qsMedia,
+      // QS-PICK-1: "{c} copied" after Pick a colour.
+      toast: function (kind, msg) { scToast(kind === "ok" ? "" : kind, msg); },
       // QS-SHOT-1: the menu search and a screenshot (not in a single app).
       search: SOLO ? null : function (text) { ovToMenu(String(text || "").slice(0, 200)); },
       shot: SOLO ? null : function (kind) { if (hasApp("capture")) shotTake(kind === "region" ? "region" : "screen"); },

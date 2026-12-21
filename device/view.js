@@ -94,6 +94,7 @@
       "n.type": "Type", "n.speed": "Estimated speed", "n.rtt": "Latency",
       "n.save": "Data saver", "n.na": "The browser does not share connection details. orOS runs no speed test.",
       "c.running": "Running now",
+      "c.computer": "Computer", "pc.os": "System", "pc.model": "Model", "pc.cpu": "Processor", "pc.cores": "{n} cores", "pc.ram": "Memory", "pc.disk": "{free} free of {total}", "pc.ips": "Local addresses", "pc.up": "On for", "pc.days": "{d} d {h} h", "pc.copy": "Copy all", "pc.save": "Save as .txt", "pc.wait": "Asking the computer…", "pc.fail": "The computer did not answer. Try Refresh.", "pc.hint": "orOS Portable or orOS USB reads this on this computer. Nothing is sent anywhere: copy it or save it for whoever helps you.", "pc.copied": "Computer details copied", "pc.file": "Computer",
       "r.front": "In front",
       "r.beside": "Beside",
       "r.left": "Left {t}",
@@ -182,6 +183,7 @@
       "n.type": "Τύπος", "n.speed": "Εκτιμώμενη ταχύτητα", "n.rtt": "Καθυστέρηση",
       "n.save": "Εξοικονόμηση δεδομένων", "n.na": "Ο browser δεν δίνει στοιχεία σύνδεσης. Το orOS δεν κάνει τεστ ταχύτητας.",
       "c.running": "Ανοιχτά τώρα",
+      "c.computer": "Υπολογιστής", "pc.os": "Σύστημα", "pc.model": "Μοντέλο", "pc.cpu": "Επεξεργαστής", "pc.cores": "{n} πυρήνες", "pc.ram": "Μνήμη", "pc.disk": "{free} ελεύθερα από {total}", "pc.ips": "Τοπικές διευθύνσεις", "pc.up": "Σε λειτουργία", "pc.days": "{d} ημ. {h} ώρ.", "pc.copy": "Αντιγραφή όλων", "pc.save": "Αποθήκευση σε .txt", "pc.wait": "Ρωτάω τον υπολογιστή…", "pc.fail": "Ο υπολογιστής δεν απάντησε. Δοκίμασε την Ανανέωση.", "pc.hint": "Το orOS Portable ή το orOS USB το διαβάζει σε αυτόν τον υπολογιστή. Δεν στέλνεται πουθενά: αντίγραψέ το ή αποθήκευσέ το για όποιον σε βοηθά.", "pc.copied": "Τα στοιχεία του υπολογιστή αντιγράφηκαν", "pc.file": "Υπολογιστής",
       "r.front": "Μπροστά",
       "r.beside": "Δίπλα",
       "r.left": "Έφυγες {t}",
@@ -600,6 +602,96 @@
     report.network = rows;
   }
 
+  // ---------- 6b. Computer (Q3, Soffitta wave 2 tool 10, Chris 2026-12-20) ----------
+  // On orOS Portable and orOS USB the System extension reads this
+  // computer for us: the shell document carries data-oros-sysinfo, we
+  // fire "oros-sysinfo" ("get") there and hear "oros-sysinfo-done" (a
+  // JSON string). Only checked strings and numbers are shown, always with
+  // textContent. Elsewhere the card stays hidden.
+  var pcText = "", pcAsk = 0;
+  function pcDoc() {
+    try { var P = parentWin(); return P && P.document && P.document.documentElement.getAttribute("data-oros-sysinfo") === "1" ? P : null; }
+    catch (e) { return null; }
+  }
+  function pcStr(v) { return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").slice(0, 120) : ""; }
+  function pcNum(v) { return typeof v === "number" && isFinite(v) && v >= 0 ? Math.floor(v) : 0; }
+  function pcUp(sec) {
+    if (!(sec > 0)) return "";
+    if (sec < 86400) return fmtDuration(sec);
+    return t("pc.days", { d: Math.floor(sec / 86400), h: Math.floor((sec % 86400) / 3600) });
+  }
+  // The answer → rows [[label, value]] (also the report's rows).
+  function pcRows(i) {
+    var rows = [];
+    if (pcStr(i.os)) rows.push([t("pc.os"), pcStr(i.os)]);
+    if (pcStr(i.model)) rows.push([t("pc.model"), pcStr(i.model)]);
+    var cpu = pcStr(i.cpu), n = pcNum(i.cores);
+    if (cpu || n) rows.push([t("pc.cpu"), [cpu, n ? t("pc.cores", { n: n }) : ""].filter(Boolean).join(" · ")]);
+    if (pcNum(i.ramMB)) rows.push([t("pc.ram"), bytes(pcNum(i.ramMB) * 1048576)]);
+    (Array.isArray(i.disks) ? i.disks : []).slice(0, 16).forEach(function (d) {
+      if (!d || !pcStr(d.name) || !pcNum(d.totalMB)) return;
+      rows.push([pcStr(d.name), t("pc.disk", { free: bytes(Math.min(pcNum(d.freeMB), pcNum(d.totalMB)) * 1048576), total: bytes(pcNum(d.totalMB) * 1048576) })]);
+    });
+    var ips = (Array.isArray(i.ips) ? i.ips : []).filter(function (a) { return typeof a === "string" && /^[0-9a-fA-F:.]{2,45}$/.test(a); }).slice(0, 16);
+    if (ips.length) rows.push([t("pc.ips"), ips.join(", ")]);
+    if (pcUp(pcNum(i.uptimeS))) rows.push([t("pc.up"), pcUp(pcNum(i.uptimeS))]);
+    return rows;
+  }
+  function pcPlain(rows) {
+    return C.buildReport(t("c.computer") + " · " + when(Date.now()), [{ title: t("c.computer"), rows: rows }]);
+  }
+  function pcSave() {
+    if (!pcText) return;
+    var name = t("pc.file") + " " + new Date().toISOString().slice(0, 10) + ".txt";
+    var blob = new Blob([pcText], { type: "text/plain;charset=utf-8" });
+    var dlg = null;
+    try { dlg = parentWin() && parentWin().orosDialog; } catch (e) { dlg = null; }
+    if (dlg && typeof dlg.saveFile === "function") { dlg.saveFile({ blob: blob, filename: name }); return; }
+    var a = el("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 40000);
+  }
+  function renderComputer() {
+    var card = root && root.querySelector("#dv-c-computer");
+    var P = pcDoc();
+    if (card) card.hidden = !P;
+    if (!P) { report.computer = null; pcText = ""; return; }
+    var my = ++pcAsk;
+    if (!pcText) fill("b-computer", [el("p", "hint", t("pc.wait"))]);
+    var doc = P.document, done = false;
+    function on(e) {
+      if (done) return;
+      done = true;
+      doc.removeEventListener("oros-sysinfo-done", on);
+      if (my !== pcAsk) return;
+      var r = null;
+      try { r = JSON.parse(typeof e.detail === "string" ? e.detail : ""); } catch (err) { r = null; }
+      var rows = r && r.ok && r.info && typeof r.info === "object" ? pcRows(r.info) : [];
+      if (!rows.length) { fill("b-computer", [el("p", "note", t("pc.fail"))]); report.computer = null; pcText = ""; return; }
+      report.computer = rows;
+      pcText = pcPlain(rows);
+      var bar = el("div", "dv-row-btns");
+      var cp = el("button", "btn dv-small", t("pc.copy"));
+      cp.type = "button";
+      cp.addEventListener("click", function () {
+        copyText(pcText).then(function () { showToast(t("pc.copied")); }, function () { showToast(t("toast.copyFail")); });
+      });
+      var sv = el("button", "btn dv-small", t("pc.save"));
+      sv.type = "button";
+      sv.addEventListener("click", pcSave);
+      bar.appendChild(cp);
+      bar.appendChild(sv);
+      fill("b-computer", [kvTable(rows), bar, el("p", "hint", t("pc.hint"))]);
+    }
+    doc.addEventListener("oros-sysinfo-done", on);
+    setTimeout(function () { on({ detail: "" }); }, 8000);
+    try { doc.dispatchEvent(new P.CustomEvent("oros-sysinfo", { detail: "get" })); } catch (e) { on({ detail: "" }); }
+  }
+
   // ---------- 7. Sync ----------
   function renderSync() {
     var s = syncApi();
@@ -885,8 +977,8 @@
   }
 
   // ---------- 11. Report + toast ----------
-  var ORDER = ["running", "storage", "apps", "battery", "network", "sync", "screen", "system", "features"];
-  var TITLES = { running: "c.running", storage: "c.storage", apps: "c.apps", battery: "c.battery", network: "c.network",
+  var ORDER = ["running", "computer", "storage", "apps", "battery", "network", "sync", "screen", "system", "features"];
+  var TITLES = { running: "c.running", computer: "c.computer", storage: "c.storage", apps: "c.apps", battery: "c.battery", network: "c.network",
                  sync: "c.sync", screen: "c.screen", system: "c.system", features: "c.features" };
   function reportText() {
     return C.buildReport(t("r.header", { date: when(Date.now()) }),
@@ -930,7 +1022,7 @@
   }
 
   // ---------- 12. Mount ----------
-  var CARDS = ["running", "storage", "apps", "battery", "network", "sync", "screen", "system", "features"];
+  var CARDS = ["running", "computer", "storage", "apps", "battery", "network", "sync", "screen", "system", "features"];
   // The refresh icon, built as SVG nodes (no HTML strings in this file).
   function refreshIcon() {
     var NS = "http://www.w3.org/2000/svg";
@@ -951,6 +1043,7 @@
   function refresh() {
     if (!root || refreshing) return Promise.resolve();
     refreshing = true;
+    renderComputer();
     renderNetwork();
     renderSync();
     renderRunning();
@@ -1061,6 +1154,7 @@
       root = build();
       host.appendChild(root);
       wire();
+      renderComputer();
       renderNetwork();
       renderSync();
       renderRunning();
