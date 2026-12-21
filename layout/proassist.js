@@ -396,11 +396,30 @@
           });
         }
         if (st.op === "addfont") return addFont(st, notes, ctl || {}).then(function (e) { env.font = e; });
+        // GL-L5-GAPS 16: importtext reads its text file (UTF-8, ≤ 2 MB)
+        if (st.op === "importtext") {
+          if (ctl && ctl.tick) ctl.tick(st.path);
+          var tp = isLocal(st.path) ? String(st.path).trim() : PRO.normPath(st.path);
+          if (!isLocal(tp)) {
+            var fl3 = folders();
+            if (!fl3.length) return Promise.reject({ why: "noFolders" });
+            if (PRO.pathOk(tp, fl3, true)) return Promise.reject({ why: "outside", path: st.path });
+          }
+          return readBytes(tp).then(function (blob) {
+            if (blob.size > TEXT_MAX) throw { why: "tooBig", path: st.path };
+            return blob.text();
+          }, function (e) { throw { why: isLocal(tp) ? localWhy(e) : "unreadable", path: st.path }; }).then(function (t) { env.text = String(t); });
+        }
         if ((st.op === "defstyle" || st.op === "masterfield") && st.font && !PRO.fontFor(scratch, st.font)) {
           if (ctl && ctl.tick) ctl.tick(st.font);
           return lib().then(function (l) { return LY.F.match(st.font, l); }).then(function (e) {
-            if (e) { env.fonts = {}; env.fonts[PRO.fontKey(st.font)] = e; }
-          }, function () {});
+            if (e) { env.fonts = {}; env.fonts[PRO.fontKey(st.font)] = e; return; }
+            // GL-L5-GAPS 10: a free family not in the owner's fonts yet
+            // (Caudex) is fetched from Fontsource as addfont would
+            return freeFont(st.font, notes, ctl || {}).then(function (e2) {
+              if (e2) { env.fonts = {}; env.fonts[PRO.fontKey(st.font)] = e2; }
+            });
+          }).catch(function () {});
         }
         // E6: an edition's file (pdfout.js; an EPUB edition goes on to epubout.js)
         if (st.op === "edition" && st.act === "export") {
@@ -433,7 +452,8 @@
     });
     return chain.then(function () { return { envs: envs, saved: saved, skipped: skipped, stopped: stopped }; });
   }
-  var FILE_OPS = { images: 1, placepage: 1, addfont: 1, picture: 1, place: 1, combine: 1 };
+  var FILE_OPS = { images: 1, placepage: 1, addfont: 1, picture: 1, place: 1, importtext: 1, combine: 1 };
+  var TEXT_MAX = 2 * 1024 * 1024;
   var COMBINE_PAGES = 200;
   var SKIPPABLE = /^(undecodable|notAllowedRoot|badPath|bridgePaused|needsReconnect|notHere|notThere|notFile|notFolder|unreadable|tooBig|outside|empty|noFolders|noBridge)$/;
 
@@ -460,6 +480,19 @@
     return true;
   }
   var VAR_NAME = { r: "regular", b: "bold", i: "italic", bi: "bold italic" };
+  // GL-L5-GAPS 10: a style's font that is a Fontsource family but not in
+  // the owner's fonts → added like addfont source free (else nothing:
+  // the step then notes noFont)
+  function freeFont(name, notes, ctl) {
+    var F = LY.F;
+    if (!F || !F.catalog) return Promise.resolve(null);
+    return F.catalog().then(function (cat) {
+      var k = PRO.fontKey(name), id = F.fsIdOf ? F.fsIdOf(name) : "";
+      var c = (cat || []).filter(function (x) { return x.id === id; })[0] || (cat || []).filter(function (x) { return PRO.fontKey(x.family) === k; })[0];
+      if (!c) return null;
+      return addFont({ source: "free", family: c.family }, notes, ctl);
+    });
+  }
   function addFont(st, notes, ctl) {
     var F = LY.F, col = st.collection || "Claude";
     function said(e, extra) { notes.push("fontAdded: " + e.name + " in the collection " + col + (extra ? ", " + extra : "")); }
