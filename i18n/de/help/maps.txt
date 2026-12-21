@@ -210,6 +210,10 @@ Mit Fahrplänen auf diesem Gerät (Öffentlicher Verkehr › Fahrpläne) markier
 
 Team-Kartierung: um ein Gebiet mit Freunden zu kartieren, ohne dasselbe doppelt zu beantworten, öffnet ihr `Einstellungen`, und alle wählen dieselben `Personen im Team` und einen anderen Buchstaben. Jede Person sieht dann nur ihren Teil der Fragen. Weder Konto noch Server sind nötig; wähle `Nur ich`, um wieder alle zu sehen.
 
+Noch da?: Bänke, Mülleimer, Briefkästen, Picknicktische, Infotafeln und Ähnliches werden nach 4 Jahren ohne Prüfung erneut abgefragt (Automaten, Telefone und Geldautomaten nach 2). `Noch da` setzt das heutige `check_date`; `Gibt es nicht mehr` hinterlässt eine OpenStreetMap-Notiz zum Prüfen und löscht nie etwas.
+
+Ohne Internet: unten in der Fragenliste lädt `Fragen in der Umgebung behalten` die Fragen von etwa 1,5 km um die Kartenmitte auf dieses Gerät (bis zu 5 Gebiete, jedes mit `Löschen`). Ohne Internet kommen die Fragen von dort; deine Antworten warten auf diesem Gerät und werden hochgeladen, sobald du wieder online bist.
+
 ### Ebenen
 
 Eine Ebene färbt die Straßen oder Gebäude um dich herum nach einer Eigenschaft ein, damit die Lücken auffallen (rote Striche heißen „noch unbekannt“), und ein Tippen ändert sie. Wähle eine unter `Ebene` oben im Fragen-Bereich:
