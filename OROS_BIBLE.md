@@ -16250,3 +16250,9 @@ Improvement item 15 wave 3 (approved plan). Kids mode (shorter lessons with kids
 - **Changes:** `studio/nullfx` runtime and fx from null-jsfx 4.5 (Spectral Edit, Tuning + User 1–8 on the 14 pitched instruments, Pitch Correction `no_note`, MPE, World Phrase / World Rhythm, `null-state.js`), sw.js precache block for studio/nullfx as the workflow wrote it, `studio/nullfx/rhythms.json` (lazy, never precached).
 - **Shared files:** What's new EN/EL; `shell.js`; `sw.js` (nullfx block, from the workflow).
 - **Verified:** full `node --test tests/*.test.js` after merging main 10.65.00; the tests that waited for 4.5 now run (TUN-SONG Pluck cents, P2 real NULLState, music_rhythms on the real file). Not tested: hearing the new instruments in a browser, real phone, Safari.
+
+### 2026-12-21 — orOS 10.66.00 — Layout: one paragraph through the Gate (para) and anchor off remove_host (GL-L5-BODY, GL-L5-FLOAT, #1557)
+- **Why:** shared inbox GL-L5-BODY and GL-L5-FLOAT (magazine issue 5 body text and floating pictures), coordinator relay 2026-12-20 of Chris «Δες inbox.».
+- **Changes:** Layout command `para` (act style | add | del | text on one paragraph of a story, by `para` number or `has` words; add anchors `frame` in the new paragraph; del only removes paragraphs holding nothing but spaces); `framemod` anchor off takes `remove_host` to drop the emptied host paragraph. Decision in Part IX (2026-12-20 · One paragraph through the Gate).
+- **Files:** `layout/commands.js`, `assistant/assistant.js`, `i18n/de/assistant.js`, `tests/layout-body-l5.test.js`, `tests/layout-commands.test.js`; shared: `shell.js`, What's new EN/EL, this Bible.
+- **Verified:** full `node --test tests/*.test.js` after merging main 10.65.01; E2E /mnt/project-files/layout-body/e2e-para.js in the real Layout earlier on this branch. Not tested: a real phone, Safari, Dropbox.
