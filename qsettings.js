@@ -37,7 +37,13 @@
 //                 Screenshot (1.6.0, QS-SHOT-1) and Screen recording
 //                 (1.7.0, QS-REC-1: tap = record, while it runs tap =
 //                 stop, › = its options in Screen Capture; hidden where
-//                 the browser cannot share the screen, e.g. phones);
+//                 the browser cannot share the screen, e.g. phones) and
+//                 Pick a colour (1.8.0, QS-PICK-1, Soffitta wave 2: tap =
+//                 the browser's eyedropper over the whole screen, the
+//                 colour's HEX is copied; › = HEX / RGB / HSL with Copy
+//                 and the last 8 colours, device-local "oros-qs-colours";
+//                 only where the browser has an EyeDropper: Chrome, Edge,
+//                 orOS Portable and USB);
 //       playing   one row per sound that plays in the shell (Music,
 //                 Podcasts, Radio, Sound Mixer) with Play / Pause.
 //     Every switch goes through the shell's own setter (theme,
@@ -106,7 +112,7 @@
 (function (root) {
   "use strict";
 
-  var VER = "1.7.0";
+  var VER = "1.8.0";
   var HOUR = 3600000;
 
   // ---------- 1. Model (pure) ----------
@@ -243,10 +249,68 @@
     return st.paused ? t("qs.rec.paused").replace("{t}", c) : c;
   }
 
+  // QS-PICK-1 (Soffitta wave 2, tool 2, Chris 2026-12-20): a colour
+  // picked from the screen. Only "#rrggbb" ever comes out; anything
+  // else is null, so a stored list or the browser's answer can never
+  // put more than a colour into a style.
+  function pickHex(v) {
+    var m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(String(v == null ? "" : v).trim());
+    if (m) {
+      var h = m[1].toLowerCase();
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      return "#" + h;
+    }
+    var r = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*[\d.]+\s*)?\)$/i.exec(String(v == null ? "" : v).trim());
+    if (!r) return null;
+    var out = "#";
+    for (var i = 1; i <= 3; i++) {
+      var n = +r[i];
+      if (n > 255) return null;
+      out += (n < 16 ? "0" : "") + n.toString(16);
+    }
+    return out;
+  }
+  // The three ways to write it, as CSS takes them.
+  function pickFormats(hex) {
+    hex = pickHex(hex);
+    if (!hex) return null;
+    var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    var rr = r / 255, gg = g / 255, bb = b / 255;
+    var mx = Math.max(rr, gg, bb), mn = Math.min(rr, gg, bb), d = mx - mn;
+    var l = (mx + mn) / 2, h = 0, s = 0;
+    if (d) {
+      s = d / (1 - Math.abs(2 * l - 1));
+      h = mx === rr ? ((gg - bb) / d) % 6 : mx === gg ? (bb - rr) / d + 2 : (rr - gg) / d + 4;
+      h = Math.round(h * 60);
+      if (h < 0) h += 360;
+      if (h === 360) h = 0;
+    }
+    return {
+      hex: hex.toUpperCase(),
+      rgb: "rgb(" + r + ", " + g + ", " + b + ")",
+      hsl: "hsl(" + h + ", " + Math.round(s * 100) + "%, " + Math.round(l * 100) + "%)"
+    };
+  }
+  // The last PICK_MAX colours, newest first, each once; junk dropped.
+  var PICK_MAX = 8;
+  function pickList(stored, add) {
+    var a = [];
+    try { a = JSON.parse(stored || "[]"); } catch (e) { a = []; }
+    if (!Array.isArray(a)) a = [];
+    var out = [], h = pickHex(add);
+    if (h) out.push(h);
+    for (var i = 0; i < a.length && out.length < PICK_MAX; i++) {
+      var c = pickHex(a[i]);
+      if (c && out.indexOf(c) < 0) out.push(c);
+    }
+    return out;
+  }
+
   var model = { VER: VER, recSub: recSub, dndUntil: dndUntil, dndSub: dndSub, syncKey: syncKey,
                 batteryShown: batteryShown, batteryPct: batteryPct, batteryAttr: batteryAttr, bigOn: bigOn, onAccent: onAccent, nightSub: nightSub,
                 awakeUntil: awakeUntil, awakeState: awakeState, awakeSub: awakeSub, jobsLive: jobsLive, lowBattery: lowBattery,
-                saverState: saverState, saverToggle: saverToggle, saverStored: saverStored, bedSub: bedSub };
+                saverState: saverState, saverToggle: saverToggle, saverStored: saverStored, bedSub: bedSub,
+                pickHex: pickHex, pickFormats: pickFormats, pickList: pickList };
   if (typeof module !== "undefined" && module.exports) module.exports = model;
   if (typeof document === "undefined") return;
 
@@ -321,6 +385,17 @@
     ".qs-menu-item svg { width: 18px; height: 18px; flex: none; }",
     ".qs-menu-item[role=switch]::after { content: ''; margin-left: auto; flex: none; width: 18px; text-align: center; font-weight: 700; }",
     ".qs-menu-item[aria-checked=true]::after { content: '\\2713'; }",
+    ".qs-pick-now { display: flex; align-items: center; gap: 10px; padding: 4px 8px 8px; }",
+    ".qs-pick-big { width: 44px; height: 44px; flex: none; border-radius: 12px; border: 1px solid var(--border, rgba(127,127,127,.4)); }",
+    ".qs-pick-vals { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }",
+    ".qs-pick-val { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 0 10px; border-radius: 10px; border: none;",
+    "  background: rgba(127,127,127,.12); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; text-align: left; }",
+    ".qs-pick-val code { font-family: ui-monospace, Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
+    ".qs-pick-val small { flex: none; opacity: .75; }",
+    ".qs-pick-val:hover, .qs-pick-val:focus-visible { background: rgba(127,127,127,.24); outline: none; }",
+    ".qs-pick-swatches { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 8px 8px; }",
+    ".qs-pick-sw { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border, rgba(127,127,127,.4)); cursor: pointer; padding: 0; }",
+    ".qs-pick-sw[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: 2px; }",
     ".qs-menu-item.on { background: var(--accent); color: var(--qs-on, var(--accent-ink, #fff)); font-weight: 700; }",
     ".qs-later { display: flex; flex-direction: column; gap: 8px; }",
     ".qs-later[hidden] { display: none; }",
@@ -384,6 +459,7 @@
     leaf: SV + '<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19l8-8"/></svg>',
     shot: SV + '<path d="M3 8V5a2 2 0 0 1 2-2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="3.5"/></svg>',
     rec: SV + '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>',
+    drop: SV + '<path d="M17 3l4 4-3 3-4-4z"/><path d="M14 6l-9 9-1 5 5-1 9-9"/><path d="M8 16h4"/></svg>',
     region: SV + '<path d="M4 4h4M4 4v4M20 4h-4M20 4v4M4 20h4M4 20v-4M20 20h-4M20 20v-4"/><rect x="8" y="8" width="8" height="8" rx="1" stroke-dasharray="2 2"/></svg>',
     search: SV + '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
   };
@@ -780,7 +856,13 @@
       close();
       R.start();
     }, then(function () { host.rec.settings(); }), t("qs.rec.more"));
-    [parts.net, parts.sync, parts.dark, parts.night, parts.bed, parts.dnd, parts.awake, parts.saver, parts.gate, parts.big, parts.contrast, parts.filter, parts.osk, parts.clip, parts.read, parts.emoji, parts.shot, parts.rec].forEach(function (p) { grid.appendChild(p.box); });
+    // QS-PICK-1: Pick a colour (tap = the eyedropper over the whole
+    // screen, its HEX is copied; › = HEX / RGB / HSL and the last 8).
+    // The panel closes first, in the same click, so the eyedropper
+    // keeps the click's permission and the panel hides nothing.
+    parts.pick = pill(IC.drop, function () { close(); pickColour(); },
+      function () { setSub(sub === "pick" ? "" : "pick"); }, t("qs.pick.more"));
+    [parts.net, parts.sync, parts.dark, parts.night, parts.bed, parts.dnd, parts.awake, parts.saver, parts.gate, parts.big, parts.contrast, parts.filter, parts.osk, parts.clip, parts.read, parts.emoji, parts.shot, parts.rec, parts.pick].forEach(function (p) { grid.appendChild(p.box); });
     panel.appendChild(grid);
 
     parts.shotMenu = el("div", "qs-menu");
@@ -789,6 +871,38 @@
     parts.shotMenu.appendChild(menuItem(IC.shot, t("qs.shot.screen"), then(function () { host.shot("screen"); })));
     parts.shotMenu.appendChild(menuItem(IC.region, t("qs.shot.region"), then(function () { host.shot("region"); })));
     panel.appendChild(parts.shotMenu);
+
+    parts.pickMenu = el("div", "qs-menu");
+    parts.pickMenu.setAttribute("role", "group");
+    parts.pickMenu.appendChild(el("h3")).textContent = t("qs.pick");
+    var pn = el("div", "qs-pick-now");
+    parts.pickBig = el("div", "qs-pick-big");
+    pn.appendChild(parts.pickBig);
+    var pv = el("div", "qs-pick-vals");
+    parts.pickVals = {};
+    ["hex", "rgb", "hsl"].forEach(function (f) {
+      var b = button("qs-pick-val", "", "", function () { copyColour(b.getAttribute("data-v")); });
+      b.appendChild(el("code"));
+      b.appendChild(el("small")).textContent = t("qs.pick.copy");
+      parts.pickVals[f] = b;
+      pv.appendChild(b);
+    });
+    pn.appendChild(pv);
+    parts.pickNow = pn;
+    parts.pickMenu.appendChild(pn);
+    parts.pickNone = el("p", "qs-pick-none");
+    parts.pickNone.style.cssText = "margin: 0 8px 8px; font-size: 13px; opacity: .8;";
+    parts.pickNone.textContent = t("qs.pick.none");
+    parts.pickMenu.appendChild(parts.pickNone);
+    parts.pickRecentH = el("h3");
+    parts.pickRecentH.textContent = t("qs.pick.recent");
+    parts.pickMenu.appendChild(parts.pickRecentH);
+    parts.pickSw = el("div", "qs-pick-swatches");
+    parts.pickSw.setAttribute("role", "group");
+    parts.pickSw.setAttribute("aria-label", t("qs.pick.recent"));
+    parts.pickMenu.appendChild(parts.pickSw);
+    parts.pickMenu.appendChild(menuItem(IC.drop, t("qs.pick.again"), function () { close(); pickColour(); }));
+    panel.appendChild(parts.pickMenu);
 
     parts.dndMenu = el("div", "qs-menu");
     parts.dndMenu.setAttribute("role", "group");
@@ -897,6 +1011,73 @@
   }
   function setSub(name) { sub = name; paint(); }
 
+  // ---------- QS-PICK-1: Pick a colour ----------
+  var PICK_KEY = "oros-qs-colours";
+  function pickOk() { return typeof root.EyeDropper === "function"; }
+  function pickRecent() {
+    return pickList(call(function () { return root.localStorage.getItem(PICK_KEY); }), null);
+  }
+  function pickKeep(hex) {
+    var a = pickList(call(function () { return root.localStorage.getItem(PICK_KEY); }), hex);
+    call(function () { root.localStorage.setItem(PICK_KEY, JSON.stringify(a)); });
+    return a;
+  }
+  function toast(kind, msg) { if (typeof host.toast === "function") call(function () { host.toast(kind, msg); }); }
+  function copyColour(v) {
+    if (!v) return;
+    var done = function () { toast("ok", t("qs.pick.copied").replace("{c}", v)); };
+    var c = navigator.clipboard;
+    if (c && typeof c.writeText === "function") c.writeText(v).then(done, function () { toast("err", t("qs.pick.nocopy")); });
+    else toast("err", t("qs.pick.nocopy"));
+  }
+  // The browser's eyedropper: Esc or a click elsewhere gives nothing.
+  function pickColour() {
+    if (!pickOk()) return;
+    var p;
+    try { p = new root.EyeDropper().open(); } catch (e) { return; }
+    p.then(function (r) {
+      var h = pickHex(r && r.sRGBHex);
+      if (!h) return;
+      pickKeep(h);
+      copyColour(pickFormats(h).hex);
+    }, function () {});
+  }
+  function paintPick() {
+    var ok = pickOk();
+    parts.pick.box.hidden = !ok;
+    parts.pickMenu.hidden = sub !== "pick" || !ok;
+    if (parts.pick.more) parts.pick.more.setAttribute("aria-expanded", sub === "pick" ? "true" : "false");
+    if (!ok) return;
+    var list = pickRecent(), cur = list[0] || "", f = pickFormats(cur);
+    setPill(parts.pick, t("qs.pick"), f ? f.hex : "", false, false);
+    if (sub !== "pick") return;
+    parts.pickNow.hidden = !f;
+    parts.pickNone.hidden = !!f;
+    if (f) {
+      parts.pickBig.style.backgroundColor = f.hex;
+      ["hex", "rgb", "hsl"].forEach(function (k) {
+        var b = parts.pickVals[k];
+        b.setAttribute("data-v", f[k]);
+        b.setAttribute("aria-label", t("qs.pick.copy") + " " + f[k]);
+        b.firstChild.textContent = f[k];
+      });
+    }
+    var key = list.join(",");
+    parts.pickRecentH.hidden = parts.pickSw.hidden = list.length < 2;
+    if (parts.pickSw.getAttribute("data-k") === key) return;
+    parts.pickSw.setAttribute("data-k", key);
+    parts.pickSw.textContent = "";
+    list.forEach(function (c, i) {
+      var b = button("qs-pick-sw", "", pickFormats(c).hex, function () {
+        pickKeep(c);   // moves it to the front: it becomes the colour shown
+        paint();
+      });
+      b.style.backgroundColor = c;
+      b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+      parts.pickSw.appendChild(b);
+    });
+  }
+
   function setDnd(v) {
     call(function () { root.orosNotifs.setDnd(v); });
     paintBtn();
@@ -972,6 +1153,7 @@
     if (canRec) setPill(parts.rec, t(rs ? "qs.rec.stop" : "qs.rec"), recSub(rs, t), !!rs, true);
     clearTimeout(recTick);
     recTick = rs ? setTimeout(paint, 1000) : 0;   // the time runs while the panel is open
+    paintPick();
     var sv = saver();
     setPill(parts.saver, t("qs.saver"), sv.auto ? t("qs.saver.auto") : "", sv.on, true);
 
