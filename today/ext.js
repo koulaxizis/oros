@@ -270,6 +270,7 @@
 
   window.OrosTodayExt = {
     sites: sites, signals: signals, catalogue: catalogue, name: name, sizes: sizes,
-    widget: widget, ask: ask, ageOf: ageOf, staleSites: staleSites, refreshBtn: refreshBtn, when: when
+    widget: widget, ask: ask, ageOf: ageOf, staleSites: staleSites, refreshBtn: refreshBtn, when: when,
+    allowed: function (ctx) { return shopAllowed() && shopOn(ctx); }, openUrl: openUrl   // Πίνακας proposal 20 (BR-TODAY-70)
   };
 })();

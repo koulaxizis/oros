@@ -217,6 +217,10 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.sites": "Your sites", "d.sites": "Each site's updates, backup, SSL, errors and Site Health, as its orOS Connect sends them",
+      "si.upd": "Updates", "si.bak": "Backup", "si.ssl": "SSL", "si.err": "Errors", "si.hlt": "Site Health", "si.ok": "No warning",
+      "si.none": "No site sends a digest yet. Connect a site with orOS Connect in Shop.", "si.need": "Backup and SSL need orOS Connect 1.8 or newer on the site",
+      "si.row": "{c}: {s}", "si.open": "Opens the site's admin page in a new tab",
       "w.ship": "Orders to send", "d.ship": "Your shop's orders waiting to be sent, read live: number, date, items and total, without names",
       "sh.shop": "Shop", "sh.again": "Read again", "sh.wait": "Reading your shop…", "sh.strict": "Hidden during Sensitive work",
       "sh.none": "Nothing waiting to be sent", "sh.keys": "{s}: no keys on this device. Enter them in Settings › Connected services.", "sh.err": "{s}: could not be read now",
@@ -477,6 +481,10 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.sites": "Οι ιστότοποί σου", "d.sites": "Ενημερώσεις, αντίγραφο ασφαλείας, SSL, σφάλματα και Υγεία ιστότοπου για κάθε site, όπως τα στέλνει το orOS Connect του",
+      "si.upd": "Ενημερώσεις", "si.bak": "Αντίγραφο", "si.ssl": "SSL", "si.err": "Σφάλματα", "si.hlt": "Υγεία ιστότοπου", "si.ok": "Καμία ειδοποίηση",
+      "si.none": "Κανένα site δεν στέλνει ακόμη σύνοψη. Σύνδεσε ένα site με το orOS Connect στο Κατάστημα.", "si.need": "Το αντίγραφο και το SSL θέλουν orOS Connect 1.8 ή νεότερο στο site",
+      "si.row": "{c}: {s}", "si.open": "Ανοίγει τη σελίδα διαχείρισης του site σε νέα καρτέλα",
       "w.ship": "Παραγγελίες για αποστολή", "d.ship": "Οι παραγγελίες του καταστήματός σου που περιμένουν αποστολή, ζωντανά: αριθμός, ημερομηνία, τεμάχια και σύνολο, χωρίς ονόματα",
       "sh.shop": "Κατάστημα", "sh.again": "Νέα ανάγνωση", "sh.wait": "Διαβάζω το κατάστημά σου…", "sh.strict": "Κρυφό όσο είναι ενεργή η Ευαίσθητη εργασία",
       "sh.none": "Τίποτα δεν περιμένει αποστολή", "sh.keys": "{s}: δεν υπάρχουν κλειδιά σε αυτή τη συσκευή. Πέρασέ τα στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες.", "sh.err": "{s}: δεν διαβάστηκε τώρα",
@@ -787,6 +795,18 @@
       localStorage.setItem("oros-today-focus", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 20: your sites join a saved layout once, after the
+  // orders to send.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-sites")) return;
+      localStorage.setItem("oros-today-sites", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["sites"], ["ship", "soon", "top"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1506,6 +1526,7 @@
     if (L.isCust(id)) return custWidget(it, res);
     if (id === "usage") return usageWidget(it, res);
     if (id === "ship") return shipWidget(it, res);
+    if (id === "sites") return sitesWidget(it, res);
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
     if (id === "kpi") return kpiWidget(it, res);
@@ -4035,6 +4056,72 @@
       }
     });
     if (total && it.size !== "S") box.appendChild(el("div", "more", t("sh.hint")));
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 20 (BR-TODAY-70): your sites ----------
+  // Each site's health, from the attention items its orOS Connect
+  // digest sends (Shop's last read, today/ext.js sites(); orOS Connect
+  // 1.8.0): updates (core, plugins, themes, PHP), backup, SSL, errors
+  // (fatal errors, paused extensions) and Site Health. A row with a
+  // warning opens the site's own admin page in a new tab. Nothing is
+  // asked of the site here; Refresh asks Shop for a read. Read only.
+  var SITE_CHECKS = [
+    ["upd", ["orc-updates-core", "orc-updates-plugins", "orc-updates-themes", "orc-php-eol"]],
+    ["bak", ["orc-backup-old", "orc-backup-none"]],
+    ["ssl", ["orc-ssl-expiry"]],
+    ["err", ["orc-fatal-errors", "orc-paused-extensions"]],
+    ["hlt", ["orc-health-critical"]]
+  ];
+  // A site's cleaned attention list → [{ c, list }] in SITE_CHECKS order.
+  function siteChecks(att) {
+    return SITE_CHECKS.map(function (c) {
+      return { c: c[0], list: (att || []).filter(function (s) {
+        return c[1].some(function (k) { return s.id === k || s.id.indexOf(k + "-") === 0; });
+      }) };
+    });
+  }
+  function sitesWidget(it, res) {
+    var X = window.OrosTodayExt, ctx = attnCtx();
+    if (!X || typeof X.sites !== "function" || !X.allowed(ctx)) return null;
+    var list = X.sites();
+    if (!list.length && !editing) return null;
+    var box = chartShell(it, "sites-w", t("w.sites"), "");
+    if (!list.length) { box.appendChild(el("div", "more", t("si.none"))); return box; }
+    var anyOld = false;
+    list.slice(0, it.size === "S" ? 1 : 6).forEach(function (s) {
+      var age = X.ageOf(s.m);
+      if (age) anyOld = true;
+      var sec = el("div", "site-b" + (age ? " x-" + age : ""));
+      var hd = el("div", "site-h");
+      hd.appendChild(el("span", "site-n", s.site));
+      if (s.m) hd.appendChild(el("span", "site-at" + (age === "stale" ? " late" : ""), X.when(ctx, s.m)));
+      sec.appendChild(hd);
+      var ul = el("ul", "site-checks");
+      siteChecks(s.att).forEach(function (c) {
+        var top = c.list[0], li = el("li");
+        var b = el("button", "site-c" + (top ? " lv-" + top.level : " ok"));
+        b.type = "button";
+        var st = top ? (c.list.length > 1 ? top.title + " +" + (c.list.length - 1) : top.title) : t("si.ok");
+        b.appendChild(el("span", "site-k", t("si." + c.c)));
+        b.appendChild(el("span", "site-s", st));
+        if (top && top.why && it.size !== "S") b.appendChild(el("span", "site-w", top.why));
+        b.setAttribute("aria-label", t("si.row", { c: t("si." + c.c), s: st }));
+        var link = top && (top.link || (c.list.filter(function (x) { return x.link; })[0] || {}).link);
+        if (link) {
+          b.title = t("si.open");
+          b.addEventListener("click", function () { if (!editing) X.openUrl(link); });
+        } else b.disabled = true;
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      sec.appendChild(ul);
+      box.appendChild(sec);
+    });
+    var f = el("div", "det-acts x-foot");
+    f.appendChild(el("span", "more", t("si.need")));
+    if (anyOld) f.appendChild(X.refreshBtn(ctx));
+    box.appendChild(f);
     return box;
   }
 

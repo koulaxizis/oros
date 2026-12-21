@@ -971,6 +971,26 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .ship-w .more.warn { color: var(--warn, #c0392b); }
 .ship-w.size-S .ship-n { display: none; }
 @media (max-width: 420px) { .ship-w .ship-n { display: none; } }
+/* Πίνακας proposal 20 (BR-TODAY-70): your sites */
+.sites-w .site-b { margin: 2px 12px 6px; }
+.sites-w .site-b.x-old { opacity: .75; }
+.sites-w .site-h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin: 4px 0 2px; }
+.sites-w .site-n { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.sites-w .site-at { color: var(--text-dim); font-size: .85em; white-space: nowrap; }
+.sites-w .site-at.late { color: var(--warn, #c0392b); }
+.sites-w .site-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.sites-w .site-c { display: grid; grid-template-columns: minmax(90px, auto) 1fr; gap: 0 10px; width: 100%; min-height: 32px; padding: 4px 6px; text-align: start; font: inherit; color: inherit; background: none; border: 0; border-inline-start: 3px solid var(--border); border-radius: 4px; cursor: pointer; }
+.sites-w .site-c:disabled { cursor: default; opacity: 1; }
+.sites-w .site-c:not(:disabled):hover { background: var(--accent-soft); }
+.sites-w .site-c:focus-visible { outline: 2px solid var(--accent, #d4b13a); outline-offset: 2px; }
+.sites-w .site-c.ok { border-inline-start-color: var(--ok, #3a9d5d); }
+.sites-w .site-c.ok .site-s { color: var(--text-dim); }
+.sites-w .site-c.lv-now { border-inline-start-color: var(--warn, #c0392b); }
+.sites-w .site-c.lv-deadline, .sites-w .site-c.lv-soon { border-inline-start-color: var(--accent, #d4b13a); }
+.sites-w .site-k { color: var(--text-dim); }
+.sites-w .site-s { min-width: 0; overflow-wrap: anywhere; }
+.sites-w .site-w { grid-column: 2; color: var(--text-dim); font-size: .85em; overflow-wrap: anywhere; }
+.sites-w .x-foot { margin: 2px 12px 6px; }
 /* Πίνακας proposal 12 (BR-TODAY-66): your own cards */
 .cust-w .cust-num { display: block; width: calc(100% - 24px); margin: 2px 12px 10px; padding: 4px 0; text-align: start; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; border-radius: 6px; }
 .cust-w .cust-num:hover { background: var(--accent-soft); }
