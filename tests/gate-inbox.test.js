@@ -237,6 +237,8 @@ test("GATE-YES: Approve in the list is the yes for an edit's removals, a held an
   assert.match(DEV, /fin\(done, why\);/);
   assert.match(DEV, /var WQ_RETRY = 3, WQ_RETRY_MS = 5000;/);
   assert.match(DEV, /return why\[r\.id\] === "elsewhere" \|\| why\[r\.id\] === "busy";/);
+  // a live file deletion nobody could answer is held for the list, not refused
+  assert.match(DEV, /askLast === "none" && \(core\.delCount\(q\.n, q\.a\) \|\| q\.n === "edit_in_app" \|\| q\.n === "files_delete"\)\) \{/);
   // the row says it removes things
   assert.match(DEV, /if \(x\.n === "edit_in_app" && editRemoves\(a\)\) it\.rm = true;/);
   const S = fs.readFileSync(path.join(__dirname, "..", "settings", "settings.js"), "utf8");
