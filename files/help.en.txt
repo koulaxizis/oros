@@ -49,6 +49,9 @@ Folders are on the left, the current folder's contents on the right. On a phone,
 ### Picture information
 - `Picture information…` (in the menu, for JPEG, PNG and WebP pictures) shows and changes the creator, copyright, credit, title and description written inside the file, where photo programs, agencies and sites read them. With several pictures selected, only the fields you fill in are written into each. The picture itself does not change, an AI mark stays, and a picture with Content Credentials (C2PA) is left as it is, because a change would break their seal.
 
+### Check a PDF, make it smaller
+- `Check PDF` (in the menu, for PDF files) reads each selected PDF with qpdf on this device and says whether it is sound, with warnings, or damaged, with its version, its pages and what qpdf found. `Make PDF smaller…` writes "name (small).pdf" next to the original: `Without any loss` packs the same pages tighter, `Smaller pictures too` also stores the photos in it as JPEG (quality 75). Text stays text and can still be searched. A PDF locked with a password is left as it is. For damaged files and very large ones, the qpdf and Ghostscript programs from the Software Center do more (see [qpdf](help:t/tool-qpdf)).
+
 ### Remove hidden details
 - `Remove hidden details` (in the menu) makes a clean copy, "name (clean).ext", next to each selected photo (JPEG, PNG, WebP), PDF, or Word, Excel, PowerPoint or OpenDocument file. The original stays as it is.
 - It removes what the file says about who made it, where, when and with what: GPS location and camera details from photos; author, program, dates and earlier saved versions from PDFs; author, last editor, dates, company, template, custom properties and Word's editing-session codes from office files. The picture and the text stay byte for byte; a turned photo keeps only its orientation.

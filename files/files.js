@@ -440,6 +440,31 @@
       "menu.extract":  "Extract here",
       "menu.convert":  "Convert to orOS",
       "menu.pdfTools": "Open in Scanner & PDF",
+      "menu.pdfCheck": "Check PDF",
+      "menu.pdfSmall": "Make PDF smaller…",
+      "pdfq.title": "PDF check",
+      "pdfq.checking": "Checking PDF {n}/{t}…",
+      "pdfq.ok": "{name}: no problems found.",
+      "pdfq.warn": "{name}: it opens, with warnings.",
+      "pdfq.bad": "{name}: damaged. Programs may not open it, or show it wrongly.",
+      "pdfq.locked": "{name}: locked with a password; it cannot be checked here.",
+      "pdfq.big": "{name}: bigger than {mb} MB, not checked here.",
+      "pdfq.fail": "{name}: could not be read.",
+      "pdfq.version": "PDF {v}",
+      "pdfq.pages": "pages: {n}",
+      "pdfq.encrypted": "encrypted",
+      "pdfq.linearized": "fast web view",
+      "pdfq.note": "Checked on this device by qpdf. A damaged PDF can often be saved again from the program that made it; the Software Center's qpdf or Ghostscript can repair more.",
+      "pdfq.smallTitle": "Make PDFs smaller ({n})",
+      "pdfq.lossless": "Without any loss (the same pages, packed tighter)",
+      "pdfq.pictures": "Smaller pictures too (photos as JPEG, quality 75)",
+      "pdfq.smallNote": "New files “name (small).pdf” go next to the originals, which stay as they are. Text stays text and can still be searched.",
+      "pdfq.go": "Make smaller",
+      "pdfq.working": "Making PDFs smaller {n}/{t}…",
+      "pdfq.saved": "{n} smaller: {a} → {b}.",
+      "pdfq.same": "{n} were already as small as qpdf can make them.",
+      "pdfq.lockedN": "{n} locked with a password were left.",
+      "pdfq.failed": "{n} could not be changed (damaged, or bigger than {mb} MB).",
       "menu.transfer": "Send with Transfer…",
       "menu.phone": "Send to a phone (Bluetooth)",
       "menu.clean": "Remove hidden details",
@@ -943,6 +968,31 @@
       "menu.extract":  "Αποσυμπίεση εδώ",
       "menu.convert":  "Μετατροπή σε orOS",
       "menu.pdfTools": "Άνοιγμα στο Σαρωτής & PDF",
+      "menu.pdfCheck": "Έλεγχος PDF",
+      "menu.pdfSmall": "Μικρότερο PDF…",
+      "pdfq.title": "Έλεγχος PDF",
+      "pdfq.checking": "Έλεγχος PDF {n}/{t}…",
+      "pdfq.ok": "{name}: δεν βρέθηκε πρόβλημα.",
+      "pdfq.warn": "{name}: ανοίγει, με προειδοποιήσεις.",
+      "pdfq.bad": "{name}: είναι χαλασμένο. Τα προγράμματα μπορεί να μην το ανοίγουν ή να το δείχνουν λάθος.",
+      "pdfq.locked": "{name}: είναι κλειδωμένο με κωδικό· δεν ελέγχεται εδώ.",
+      "pdfq.big": "{name}: πάνω από {mb} MB, δεν ελέγχεται εδώ.",
+      "pdfq.fail": "{name}: δεν διαβάστηκε.",
+      "pdfq.version": "PDF {v}",
+      "pdfq.pages": "σελίδες: {n}",
+      "pdfq.encrypted": "κρυπτογραφημένο",
+      "pdfq.linearized": "γρήγορη προβολή στο web",
+      "pdfq.note": "Ελέγχθηκε σε αυτή τη συσκευή από το qpdf. Ένα χαλασμένο PDF συχνά σώζεται ξανά από το πρόγραμμα που το έφτιαξε· το qpdf ή το Ghostscript από το Κέντρο λογισμικού επισκευάζουν περισσότερα.",
+      "pdfq.smallTitle": "Μικρότερα PDF ({n})",
+      "pdfq.lossless": "Χωρίς καμία απώλεια (οι ίδιες σελίδες, πιο σφιχτά)",
+      "pdfq.pictures": "Και μικρότερες εικόνες (φωτογραφίες σε JPEG, ποιότητα 75)",
+      "pdfq.smallNote": "Τα νέα αρχεία «όνομα (small).pdf» μπαίνουν δίπλα στα αρχικά, που μένουν όπως είναι. Το κείμενο μένει κείμενο και ψάχνεται.",
+      "pdfq.go": "Κάν' το μικρότερο",
+      "pdfq.working": "Μικρότερα PDF {n}/{t}…",
+      "pdfq.saved": "{n} μικρότερα: {a} → {b}.",
+      "pdfq.same": "{n} ήταν ήδη όσο μικρά τα κάνει το qpdf.",
+      "pdfq.lockedN": "{n} κλειδωμένα με κωδικό έμειναν.",
+      "pdfq.failed": "{n} δεν άλλαξαν (χαλασμένα ή πάνω από {mb} MB).",
       "menu.transfer": "Αποστολή με Μεταφορά…",
       "menu.phone": "Αποστολή σε κινητό (Bluetooth)",
       "menu.clean": "Αφαίρεση κρυφών στοιχείων",
@@ -1874,6 +1924,203 @@
       if (n.bad) msg.push(tfmt("meta.failed", { n: n.bad, mb: META_MAX_MB }));
       transientNote(msg.join(" ") || t("toast.opFail"));
     }).then(function () { metaBusy = false; setJob(""); io.refresh(); });
+  }
+  // ---------- «Check PDF» and «Make PDF smaller» (PDF-Q, image tools P7) ----------
+  // qpdf (../vendor/qpdf, WebAssembly) in pdfq-worker.js, with the fixed
+  // argument lists of pdfq-core.js. A check reports; a smaller copy
+  // "name (small).pdf" goes next to the original, which stays.
+  var PDFQ_MAX_MB = 200, pdfqBusy = false, pdfqW = null, pdfqSeq = 0, pdfqWait = {};
+  function pdfqPaths() {
+    var dirs = {};
+    lastEntries.forEach(function (e) { if (e.dir) dirs[entryPath(e)] = true; });
+    return selectionPaths().filter(function (p) { return !dirs[p] && !CORE.isTrashPath(p) && /\.pdf$/i.test(baseName(p)); });
+  }
+  function pdfqJob(msg) {
+    if (!pdfqW) {
+      pdfqW = new Worker("pdfq-worker.js");
+      pdfqW.onmessage = function (ev) {
+        var m = ev.data || {}, w = pdfqWait[m.id];
+        if (w) { delete pdfqWait[m.id]; w(m); }
+      };
+      pdfqW.onerror = function () {
+        Object.keys(pdfqWait).forEach(function (k) { var w = pdfqWait[k]; delete pdfqWait[k]; w({ ok: false, error: "fail" }); });
+        try { pdfqW.terminate(); } catch (e) {}
+        pdfqW = null;
+      };
+    }
+    var id = ++pdfqSeq;
+    return new Promise(function (res) {
+      pdfqWait[id] = res;
+      msg.id = id;
+      pdfqW.postMessage(msg, [msg.bytes]);
+    });
+  }
+  function pdfqRead(path, io) {
+    return io.stat(path).then(function (st) {
+      if (st && st.size > PDFQ_MAX_MB * 1048576) throw new Error("big");
+      return io.read(path);
+    }).then(function (b) { return b.arrayBuffer(); });
+  }
+  function pdfqEach(paths, label, one) {
+    var io = DISK_IO, results = [];
+    if (pdfqBusy) { transientNote(t("zip.busy")); return Promise.resolve(null); }
+    pdfqBusy = true;
+    setJob(tfmt(label, { n: 0, t: paths.length }));
+    return paths.reduce(function (ch, p, i) {
+      return ch.then(function () { return one(p, io); }).then(function (r) {
+        results.push(r);
+        setJob(tfmt(label, { n: i + 1, t: paths.length }));
+      });
+    }, Promise.resolve()).then(function () { return results; }, function () { return results; })
+      .then(function (r) { pdfqBusy = false; setJob(""); return r; });
+  }
+  function pdfCheck() {
+    var paths = pdfqPaths().slice(0, 20);
+    if (!paths.length) return;
+    pdfqEach(paths, "pdfq.checking", function (p, io) {
+      var name = baseName(p);
+      return pdfqRead(p, io).then(function (ab) { return pdfqJob({ job: "check", bytes: ab }); }).then(function (m) {
+        return m.ok ? { name: name, check: m.check, pages: m.pages || 0 } : { name: name, err: "fail" };
+      }, function (e) { return { name: name, err: e && e.message === "big" ? "big" : "fail" }; });
+    }).then(function (results) { if (results) pdfCheckReport(results); });
+  }
+  function pdfCheckReport(results) {
+    var old = $("dlg-pdfq");
+    if (old) old.remove();
+    var dlg = document.createElement("dialog");
+    dlg.id = "dlg-pdfq";
+    dlg.className = "f-dialog";
+    var h = document.createElement("h3");
+    h.textContent = t("pdfq.title");
+    dlg.appendChild(h);
+    results.forEach(function (r) {
+      var box = document.createElement("div");
+      box.className = "clean-file";
+      var p = document.createElement("p");
+      var st = r.err ? (r.err === "big" ? "big" : "fail") : r.check.state;
+      p.textContent = tfmt("pdfq." + st, { name: r.name, mb: PDFQ_MAX_MB });
+      box.appendChild(p);
+      if (r.check && st !== "locked") {
+        var bits = [];
+        if (r.check.version) bits.push(tfmt("pdfq.version", { v: r.check.version }));
+        if (r.pages) bits.push(tfmt("pdfq.pages", { n: r.pages }));
+        if (r.check.encrypted) bits.push(t("pdfq.encrypted"));
+        if (r.check.linearized) bits.push(t("pdfq.linearized"));
+        if (bits.length) { var i2 = document.createElement("p"); i2.className = "hint"; i2.textContent = bits.join(" · "); box.appendChild(i2); }
+      }
+      if (r.check && r.check.problems.length) {
+        var ul = document.createElement("ul");
+        r.check.problems.slice(0, 8).forEach(function (x) { var li = document.createElement("li"); li.textContent = x; ul.appendChild(li); });
+        box.appendChild(ul);
+      }
+      dlg.appendChild(box);
+    });
+    var note = document.createElement("p");
+    note.className = "hint";
+    note.textContent = t("pdfq.note");
+    dlg.appendChild(note);
+    var row = document.createElement("div");
+    row.className = "dlg-row";
+    var ok = document.createElement("button");
+    ok.type = "button";
+    ok.className = "primary";
+    ok.textContent = t("dlg.ok");
+    ok.addEventListener("click", function () { dlg.close(); });
+    row.appendChild(ok);
+    dlg.appendChild(row);
+    dlg.addEventListener("close", function () { dlg.remove(); });
+    document.body.appendChild(dlg);
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
+  }
+  function pdfSmallDialog() {
+    var paths = pdfqPaths();
+    if (!paths.length) return;
+    if (pdfqBusy) { transientNote(t("zip.busy")); return; }
+    var old = $("dlg-pdfsmall");
+    if (old) old.remove();
+    var dlg = document.createElement("dialog");
+    dlg.id = "dlg-pdfsmall";
+    dlg.className = "f-dialog";
+    var form = document.createElement("form");
+    form.method = "dialog";
+    var h = document.createElement("h3");
+    h.textContent = tfmt("pdfq.smallTitle", { n: paths.length });
+    form.appendChild(h);
+    var level = (prefs && prefs.pdfq === "pictures") ? "pictures" : "lossless";
+    ["lossless", "pictures"].forEach(function (k) {
+      var l = document.createElement("label");
+      l.className = "batch-check";
+      var r = document.createElement("input");
+      r.type = "radio"; r.name = "pdfq-level"; r.value = k; r.checked = k === level;
+      l.appendChild(r);
+      l.appendChild(document.createTextNode(" " + t("pdfq." + k)));
+      form.appendChild(l);
+    });
+    var note = document.createElement("p");
+    note.className = "batch-hint";
+    note.textContent = t("pdfq.smallNote");
+    form.appendChild(note);
+    var row = document.createElement("div");
+    row.className = "dlg-row";
+    var cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = t("dlg.cancel");
+    cancel.addEventListener("click", function () { dlg.close(); });
+    var go = document.createElement("button");
+    go.type = "submit";
+    go.className = "primary";
+    go.textContent = t("pdfq.go");
+    row.appendChild(cancel);
+    row.appendChild(go);
+    form.appendChild(row);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var pick = form.querySelector("input[name=pdfq-level]:checked");
+      var lv = pick && pick.value === "pictures" ? "pictures" : "lossless";
+      prefs.pdfq = lv;
+      savePrefs();
+      dlg.close();
+      pdfSmallRun(paths, lv);
+    });
+    dlg.appendChild(form);
+    dlg.addEventListener("close", function () { dlg.remove(); });
+    document.body.appendChild(dlg);
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); }
+  }
+  function pdfSmallRun(paths, level) {
+    pdfqEach(paths, "pdfq.working", function (p, io) {
+      var name = baseName(p), before = 0;
+      return pdfqRead(p, io).then(function (ab) {
+        before = ab.byteLength;
+        return pdfqJob({ job: "smaller", level: level, bytes: ab });
+      }).then(function (m) {
+        if (!m.ok) return { name: name, err: m.error === "locked" ? "locked" : "fail" };
+        var out = new Uint8Array(m.bytes);
+        if (out.length >= before) return { name: name, same: true };
+        var parent = io.parent(p);
+        return io.list(parent).then(function (list) {
+          var nm = uniqueName(name.replace(/\.pdf$/i, "") + " (small).pdf", list.map(function (e) { return e.name; }));
+          var dst = join(parent, nm);
+          return io.write(dst, new Blob([out], { type: "application/pdf" })).then(function () {
+            io.done(dst);
+            return { name: name, out: nm, before: before, after: out.length };
+          });
+        });
+      }, function (e) { return { name: name, err: e && e.message === "big" ? "big" : "fail" }; });
+    }).then(function (results) {
+      if (!results) return;
+      var ok = results.filter(function (r) { return r.out; }), b = 0, a = 0, msg = [];
+      ok.forEach(function (r) { b += r.before; a += r.after; });
+      if (ok.length) msg.push(tfmt("pdfq.saved", { n: ok.length, a: fmtKB(b), b: fmtKB(a) }));
+      var same = results.filter(function (r) { return r.same; }).length;
+      if (same) msg.push(tfmt("pdfq.same", { n: same }));
+      var locked = results.filter(function (r) { return r.err === "locked"; }).length;
+      if (locked) msg.push(tfmt("pdfq.lockedN", { n: locked }));
+      var bad = results.filter(function (r) { return r.err && r.err !== "locked"; }).length;
+      if (bad) msg.push(tfmt("pdfq.failed", { n: bad, mb: PDFQ_MAX_MB }));
+      transientNote(msg.join(" ") || t("toast.opFail"));
+      DISK_IO.refresh();
+    });
   }
   function cleanReport(results) {
     var old = document.getElementById("dlg-clean");
@@ -6858,6 +7105,10 @@
     }
     if (pdfToolPaths().length) {
       ctxMenu.appendChild(mkItem(PDFTOOLS_SVG, "menu.pdfTools", openPdfTools));
+    }
+    if (view !== "trash" && pdfqPaths().length) {
+      ctxMenu.appendChild(mkItem(PDFTOOLS_SVG, "menu.pdfCheck", pdfCheck));
+      ctxMenu.appendChild(mkItem(PDFTOOLS_SVG, "menu.pdfSmall", pdfSmallDialog));
     }
     if (view !== "trash" && transferPaths().length) {
       ctxMenu.appendChild(mkItem(TRANSFER_SVG, "menu.transfer", sendWithTransfer));
