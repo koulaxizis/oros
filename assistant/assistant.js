@@ -784,7 +784,7 @@
       "err.wlspace": "There is not enough memory or storage for this model. Pick a smaller one in Settings.",
       "set.model": "Model", "set.modelPick": "Pick a model from the list…", "set.models": "Load models", "set.modelsBusy": "Loading…",
       "set.modelsOk": "The key works · {n} models", "set.modelsNone": "No chat models came back",
-      "set.askAi": "Ask the AI in the apps", "set.askAiOn": "“Ask the AI to…” in every app’s right-click menu (long press on a phone)", "set.askAiPers": "Also in the personal apps (Mail, Diary, Health…): read only", "set.askAiHint": "You type what the AI should do with what you clicked. The AI chosen here does it (or Claude, with “Claude only” in Settings › Connected services). Nothing changes before you press Apply, and every change can be undone. Never in Passwords. Shift + right-click keeps the browser’s own menu.", "set.quick": "Desktop menu", "set.quickHint": "Your tasks and apps for a right-click or long press on the desktop.", "set.quickBtn": "Edit the desktop menu…",
+      "set.askAi": "Ask the AI in the apps", "set.askAiOn": "“Ask the AI to…” in every app’s right-click menu (long press on a phone)", "set.askAiPers": "Also in the personal apps (Mail, Diary, Health…): read only", "set.askAiHint": "You type what the AI should do with what you clicked. The AI chosen here does it (or Claude, with “Claude only” in Settings › Connected services). Nothing changes before you press Apply, and every change can be undone. Never in Passwords. Shift + right-click keeps the browser’s own menu.", "set.askAiClaude": "Send it to Claude through orOS Gate", "set.askAiClaudeHint": "orOS cannot start Claude by itself: the request is kept, copied and Claude opens. Claude sees the open requests in orOS Gate (list_apps); later you can tell Claude “do my orOS requests”. Requests leave after 7 days.", "set.asks": "Requests for Claude ({n})", "set.askDone": "Done", "set.askDel": "Remove", "set.quick": "Desktop menu", "set.quickHint": "Your tasks and apps for a right-click or long press on the desktop.", "set.quickBtn": "Edit the desktop menu…",
       "set.data": "Your data", "set.chatOnly": "Chat only: the assistant can't search my orOS data",
       "set.dataHint": "When the assistant needs your data it searches these apps. “Ask first” shows you every result before it is shared.",
       "perm.ask": "Ask first", "perm.always": "Always share", "perm.never": "Never",
@@ -1656,7 +1656,7 @@
       "err.wlspace": "Δεν φτάνει η μνήμη ή ο χώρος για αυτό το μοντέλο. Διάλεξε μικρότερο στις Ρυθμίσεις.",
       "set.model": "Μοντέλο", "set.modelPick": "Διάλεξε μοντέλο από τη λίστα…", "set.models": "Φόρτωση μοντέλων", "set.modelsBusy": "Φόρτωση…",
       "set.modelsOk": "Το κλειδί δουλεύει · {n} μοντέλα", "set.modelsNone": "Δεν ήρθαν μοντέλα συζήτησης",
-      "set.askAi": "Ζήτα από το AI στις εφαρμογές", "set.askAiOn": "«Ζήτα από το AI να…» στο δεξί κλικ κάθε εφαρμογής (παρατεταμένο πάτημα στο κινητό)", "set.askAiPers": "Και στις προσωπικές εφαρμογές (Mail, Ημερολόγιο, Υγεία…): μόνο ανάγνωση", "set.askAiHint": "Γράφεις τι να κάνει το AI με αυτό που πάτησες. Το κάνει το AI που έχεις διαλέξει εδώ (ή το Claude, με «Μόνο Claude» στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες). Τίποτα δεν αλλάζει πριν πατήσεις Εφαρμογή, και κάθε αλλαγή αναιρείται. Ποτέ στους Κωδικούς. Το Shift + δεξί κλικ κρατά το μενού του browser.", "set.quick": "Μενού επιφάνειας εργασίας", "set.quickHint": "Οι εργασίες και οι εφαρμογές σου για δεξί κλικ ή παρατεταμένο πάτημα στην επιφάνεια εργασίας.", "set.quickBtn": "Επεξεργασία μενού…",
+      "set.askAi": "Ζήτα από το AI στις εφαρμογές", "set.askAiOn": "«Ζήτα από το AI να…» στο δεξί κλικ κάθε εφαρμογής (παρατεταμένο πάτημα στο κινητό)", "set.askAiPers": "Και στις προσωπικές εφαρμογές (Mail, Ημερολόγιο, Υγεία…): μόνο ανάγνωση", "set.askAiHint": "Γράφεις τι να κάνει το AI με αυτό που πάτησες. Το κάνει το AI που έχεις διαλέξει εδώ (ή το Claude, με «Μόνο Claude» στις Ρυθμίσεις › Συνδεδεμένες υπηρεσίες). Τίποτα δεν αλλάζει πριν πατήσεις Εφαρμογή, και κάθε αλλαγή αναιρείται. Ποτέ στους Κωδικούς. Το Shift + δεξί κλικ κρατά το μενού του browser.", "set.askAiClaude": "Στείλ' το στο Claude μέσω του orOS Gate", "set.askAiClaudeHint": "Το orOS δεν μπορεί να ξεκινήσει μόνο του το Claude: το αίτημα κρατιέται, αντιγράφεται και ανοίγει το Claude. Το Claude βλέπει τα ανοιχτά αιτήματα στο orOS Gate (list_apps)· αργότερα μπορείς να του πεις «κάνε τα αιτήματα του orOS». Τα αιτήματα φεύγουν μετά από 7 ημέρες.", "set.asks": "Αιτήματα για το Claude ({n})", "set.askDone": "Έγινε", "set.askDel": "Αφαίρεση", "set.quick": "Μενού επιφάνειας εργασίας", "set.quickHint": "Οι εργασίες και οι εφαρμογές σου για δεξί κλικ ή παρατεταμένο πάτημα στην επιφάνεια εργασίας.", "set.quickBtn": "Επεξεργασία μενού…",
       "set.data": "Τα δεδομένα σου", "set.chatOnly": "Μόνο συζήτηση: ο βοηθός δεν ψάχνει στα δεδομένα μου στο orOS",
       "set.dataHint": "Όταν ο βοηθός χρειάζεται τα δεδομένα σου, ψάχνει σε αυτές τις εφαρμογές. Το «Ρώτα πρώτα» σού δείχνει κάθε αποτέλεσμα πριν μοιραστεί.",
       "perm.ask": "Ρώτα πρώτα", "perm.always": "Πάντα", "perm.never": "Ποτέ",
@@ -12529,6 +12529,34 @@
       aiP.parentNode.classList.add("check");
       aiP.disabled = !aiNow.on;
       secA.appendChild(el("p", "dlg-hint", t("set.askAiHint")));
+      // W5: Claude through orOS Gate (orOS cannot start Claude: the
+      // request is kept, Gate's list_apps shows it, the owner marks it done)
+      var aiC = checkbox(secA, "as-askaic", t("set.askAiClaude"), aiNow.who === "claude", function (on) {
+        var cur = qm.ai();
+        qm.setAi(!!cur.on, !!cur.pers, on ? "claude" : "");
+      });
+      aiC.parentNode.classList.add("check");
+      secA.appendChild(el("p", "dlg-hint", t("set.askAiClaudeHint")));
+      if (typeof qm.asks === "function") {
+        var asksBox = el("div", "as-asks");
+        secA.appendChild(asksBox);
+        var drawAsks = function () {
+          asksBox.textContent = "";
+          var list = qm.asks();
+          if (!list.length) return;
+          asksBox.appendChild(el("p", "dlg-hint", t("set.asks", { n: list.length })));
+          list.forEach(function (a) {
+            var row = el("div", "row as-ask");
+            var tx = el("span", "as-ask-q", a.q.replace(/\n+/g, " · "));
+            tx.title = new Date(a.at).toLocaleString(loc());
+            row.appendChild(tx);
+            row.appendChild(button(t("set.askDone"), "small", function () { qm.askMark(a.id, "done"); drawAsks(); }));
+            row.appendChild(button(t("set.askDel"), "small", function () { qm.askMark(a.id, "del"); drawAsks(); }));
+            asksBox.appendChild(row);
+          });
+        };
+        drawAsks();
+      }
     }
 
     // Web search (off by default): Claude's own, or orOS's tool with

@@ -186,3 +186,27 @@ test("ASK-AI: the question names the app and what was clicked, then the person's
   assert.equal(Q.aiCompose(ctx, "   ", L, "Layout", false), "", "nothing typed, nothing sent");
   assert.equal(Q.aiCompose(Q.aiCtx({}, "diary"), "what is this?", L, "Diary", true), "[Right-click in Diary, on the app]\nRead only.\nwhat is this?");
 });
+
+// ASK-AI W5: requests kept for Claude (synced asks, Gate list_apps)
+test("ASK-AI W5: requests for Claude merge by id, keep the later done, never Passwords, go after 7 days", () => {
+  const now = 1.8e12, day = 864e5;
+  let d = Q.aiSet(Q.normalize(null), true, false, now, "claude");
+  assert.equal(d.ai.who, "claude");
+  assert.equal(Q.aiSet(d, true, false, now + 1, "").ai.who, undefined, "back to the Assistant");
+  d = Q.asksAdd(d, "a000000001", "kanban", "[Kanban · card “x”]\nmove it", now);
+  d = Q.asksAdd(d, "a000000002", "passwords", "show my keys", now);
+  d = Q.asksAdd(d, "bad id", "todo", "x", now);
+  assert.deepEqual(Q.asksOpen(d, now).map((a) => a.id), ["a000000001"]);
+  assert.equal(Q.asksOpen(d, now)[0].q, "[Kanban · card “x”]\nmove it", "the line break stays");
+  const other = Q.asksAdd(Q.normalize(null), "a000000003", "todo", "tidy", now + 5);
+  const done = Q.asksMark(d, "a000000001", "done", now + 9);
+  const m1 = Q.merge(done, other), m2 = Q.merge(other, done);
+  assert.deepEqual(m1, m2, "the same both ways");
+  assert.deepEqual(Q.asksOpen(m1, now + 10).map((a) => a.id), ["a000000003"]);
+  assert.deepEqual(Q.asksOpen(Q.merge(m1, d), now + 10).map((a) => a.id), ["a000000003"], "a done mark is never lost");
+  assert.deepEqual(Q.asksOpen(m1, now + 8 * day), [], "after 7 days they go");
+  let many = Q.normalize(null);
+  for (let i = 0; i < 30; i++) many = Q.asksAdd(many, "a" + String(1e9 + i), "notes", "q" + i, now + i);
+  assert.equal(Object.keys(many.asks).length, Q.ASK_MAX);
+  assert.equal(Q.asksOpen(many, now + 40)[0].q, "q10", "the newest stay");
+});

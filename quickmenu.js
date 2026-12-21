@@ -151,7 +151,7 @@
   }
 
   var ITEM_KNOWN = ["id", "k", "n", "p", "app", "send", "o", "d", "m"];
-  var TOP_KNOWN = ["ver", "items", "ai"];
+  var TOP_KNOWN = ["ver", "items", "ai", "asks"];
   var KIND_RE = /^[a-z][a-z0-9]{0,15}$/;
 
   // ---------- 1. Model (pure) ----------
@@ -206,6 +206,8 @@
     var out = { ver: 1, items: ids.map(function (id) { return byId[id]; }) };
     var ai = aiNorm(data && data.ai);
     if (ai) out.ai = ai;                 // ASK-AI: only once someone set it
+    var asks = asksNorm(data && data.asks);
+    if (Object.keys(asks).length) out.asks = asks;
     return withMore(data, out, TOP_KNOWN, 8192);
   }
 
@@ -214,6 +216,7 @@
     var ai = na.ai && nb.ai ? aiNewer(na.ai, nb.ai) : (na.ai || nb.ai || null);
     var both = { items: na.items.concat(nb.items) };
     if (ai) both.ai = ai;
+    if (na.asks || nb.asks) both.asks = asksMerge(na.asks, nb.asks);
     return withMore(moreSrc(na, nb), normalize(both), TOP_KNOWN, 8192);
   }
 
@@ -335,16 +338,20 @@
   function aiNorm(v) {
     if (!v || typeof v !== "object") return null;
     var m = (typeof v.m === "number" && isFinite(v.m) && v.m >= 0) ? Math.floor(v.m) : 0;
-    return { on: v.on ? 1 : 0, pers: v.pers ? 1 : 0, m: m };
+    var o = { on: v.on ? 1 : 0, pers: v.pers ? 1 : 0, m: m };
+    if (v.who === "claude") o.who = "claude";      // ASK-AI W5: Claude through orOS Gate
+    return o;
   }
   function aiNewer(a, b) {
     if (a.m !== b.m) return a.m > b.m ? a : b;
     return JSON.stringify(a) >= JSON.stringify(b) ? a : b;
   }
-  function aiSet(data, on, pers, now) {
+  function aiSet(data, on, pers, now, who) {
     var d = normalize(data), cur = d.ai || { on: 0, pers: 0, m: 0 };
     var next = { on: on ? 1 : 0, pers: pers ? 1 : 0, m: Math.max(Math.floor(now), cur.m + 1) };
-    if (d.ai && next.on === cur.on && next.pers === cur.pers) return d;
+    var w = who === undefined ? cur.who : who;
+    if (w === "claude") next.who = "claude";
+    if (d.ai && next.on === cur.on && next.pers === cur.pers && (next.who || "") === (cur.who || "")) return d;
     var o = JSON.parse(JSON.stringify(d));
     o.ai = next;
     return normalize(o);
@@ -359,6 +366,70 @@
     if (!ai || !ai.on || typeof app !== "string" || !ID_RE.test(app) || AI_NEVER[app]) return "";
     if (AI_PERSONAL[app]) return ai.pers ? "ro" : "";
     return "rw";
+  }
+  // ASK-AI W5: requests for Claude. orOS cannot start Claude, so with
+  // "who: claude" a Send keeps the request here (synced, slice
+  // quickmenu, top-level asks { <id>: { at, app, q, done } }) and Gate's
+  // list_apps shows the open ones to Claude; the owner marks one done
+  // (or removes it) in the Assistant's settings; after ASK_DAYS it goes.
+  // Merge: the union by id, done = the later mark; the newest ASK_MAX.
+  var ASK_MAX = 20, ASK_Q = 1200, ASK_DAYS = 7, ASK_ID_RE = /^a[0-9a-z]{6,24}$/;
+  function asksNorm(v, now) {
+    var out = {};
+    if (!v || typeof v !== "object" || Array.isArray(v)) return out;
+    var cut = typeof now === "number" ? now - ASK_DAYS * 864e5 : -Infinity;
+    Object.keys(v).forEach(function (id) {
+      var a = v[id];
+      if (!ASK_ID_RE.test(id) || !a || typeof a !== "object") return;
+      var at = typeof a.at === "number" && isFinite(a.at) && a.at > 0 ? Math.floor(a.at) : 0;
+      if (!at || at < cut || typeof a.app !== "string" || !ID_RE.test(a.app) || AI_NEVER[a.app]) return;
+      var q = typeof a.q === "string" ? str(a.q, ASK_Q * 2).replace(/\r/g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, ASK_Q) : "";
+      if (!q) return;
+      var o = { at: at, app: a.app, q: q };
+      if (typeof a.done === "number" && isFinite(a.done) && a.done > 0) o.done = Math.floor(a.done);
+      if (a.del) o.del = 1;
+      out[id] = o;
+    });
+    var ids = Object.keys(out);
+    if (ids.length > ASK_MAX) {
+      ids.sort(function (x, y) { return out[y].at - out[x].at || (x < y ? -1 : 1); }).slice(ASK_MAX).forEach(function (id) { delete out[id]; });
+    }
+    return out;
+  }
+  function asksMerge(a, b) {
+    var x = asksNorm(a), y = asksNorm(b), out = {};
+    Object.keys(x).concat(Object.keys(y)).forEach(function (id) {
+      var p = x[id], q = y[id], o = JSON.parse(JSON.stringify(p || q));
+      if (p && q) {
+        var d = Math.max(p.done || 0, q.done || 0);
+        if (d) o.done = d;
+        if (p.del || q.del) o.del = 1;
+      }
+      out[id] = o;
+    });
+    return asksNorm(out);
+  }
+  function asksAdd(data, id, app, q, now) {
+    var d = normalize(data), o = JSON.parse(JSON.stringify(d));
+    o.asks = asksNorm(o.asks, now);
+    if (!ASK_ID_RE.test(id) || o.asks[id]) return normalize(o);
+    o.asks[id] = { at: Math.floor(now), app: app, q: q };
+    return normalize(o);
+  }
+  // how: "done" | "del" (the owner's own marks)
+  function asksMark(data, id, how, now) {
+    var d = normalize(data);
+    if (!d.asks || !d.asks[id]) return d;
+    var o = JSON.parse(JSON.stringify(d));
+    if (how === "del") o.asks[id].del = 1; else o.asks[id].done = Math.floor(now);
+    return normalize(o);
+  }
+  // The open requests, oldest first: [{ id, at, app, q }]
+  function asksOpen(data, now) {
+    var a = asksNorm(normalize(data).asks, now);
+    return Object.keys(a).filter(function (id) { return !a[id].done && !a[id].del; })
+      .sort(function (x, y) { return a[x].at - a[y].at || (x < y ? -1 : 1); })
+      .map(function (id) { return { id: id, at: a[id].at, app: a[id].app, q: a[id].q }; });
   }
   var AI_KINDS = ["", "page", "image", "text", "shape", "frame", "element", "clip", "track", "region", "note",
                   "cell", "range", "slide", "node", "item", "file", "folder", "row", "card", "event", "task",
@@ -391,7 +462,8 @@
   // the page ("" when the app said nothing).
   function aiWhat(ctx, L) {
     var k = ctx.kind && L.kinds && L.kinds[ctx.kind] ? L.kinds[ctx.kind] : "";
-    var out = k && ctx.label ? k + " “" + ctx.label + "”" : (k || ctx.label);
+    var quote = typeof L.quote === "string" && L.quote.indexOf("{t}") >= 0 ? L.quote : "“{t}”";
+    var out = k && ctx.label ? k + " " + quote.replace("{t}", function () { return ctx.label; }) : (k || ctx.label);
     if (ctx.page && L.page) out += (out ? ", " : "") + String(L.page).replace("{n}", String(ctx.page));
     return out;
   }
@@ -414,7 +486,7 @@
 
   var model = { normalize: normalize, merge: merge, list: list, put: put, remove: remove, move: move, reset: reset,
                 expand: expand, needsClip: needsClip, needsSel: needsSel, cleanSel: cleanSel, newId: newId,
-                aiNorm: aiNorm, aiSet: aiSet, aiMode: aiMode, aiCtx: aiCtx, aiCompose: aiCompose, aiWhat: aiWhat, AI_KINDS: AI_KINDS,
+                aiNorm: aiNorm, aiSet: aiSet, asksNorm: asksNorm, asksMerge: asksMerge, asksAdd: asksAdd, asksMark: asksMark, asksOpen: asksOpen, ASK_MAX: ASK_MAX, aiMode: aiMode, aiCtx: aiCtx, aiCompose: aiCompose, aiWhat: aiWhat, AI_KINDS: AI_KINDS,
                 AI_NEVER: AI_NEVER, AI_PERSONAL: AI_PERSONAL,
                 EXAMPLES: EXAMPLES, VER: VER, DATA_KEY: DATA_KEY,
                 MAX_SHOWN: MAX_SHOWN, MAX_NAME: MAX_NAME, MAX_TEXT: MAX_TEXT, MAX_SEL: MAX_SEL, MAX_ASK: MAX_ASK };
@@ -1345,18 +1417,35 @@
   var IC_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
   var IC_HELP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/></svg>';
   function aiGet() { return load().ai || { on: 0, pers: 0, m: 0 }; }
-  function aiPut(on, pers) { change(aiSet(load(), on, pers, Date.now())); if (!on) closeAiBox(false); }
+  function aiPut(on, pers, who) { change(aiSet(load(), on, pers, Date.now(), who)); if (!on) closeAiBox(false); }
+  // W5: the request goes to Claude (this switch, or HELPER-1 "Claude only")
+  function aiClaude() {
+    var H = root.orosAiHelper;
+    return aiGet().who === "claude" || !!(H && typeof H.mode === "function" && H.mode() === "claude");
+  }
+  function askId() {
+    var b = new Uint8Array(8);
+    try { root.crypto.getRandomValues(b); } catch (e) { for (var i = 0; i < 8; i++) b[i] = Math.floor(Math.random() * 256); }
+    return "a" + Array.prototype.map.call(b, function (x) { return (x + 256).toString(36).slice(-2); }).join("");
+  }
+  // Kept for Claude (Gate list_apps shows it), copied, and Claude opens.
+  function aiToClaude(app, q) {
+    change(asksAdd(load(), askId(), app, q, Date.now()));
+    toast(tr("ai.kept"));
+    var H = root.orosAiHelper;
+    if (H && typeof H.claude === "function") H.claude(q);
+  }
   function aiModeOf(app) { return hasAssistant() ? aiMode(load().ai, app) : ""; }
   function appName(id) { var a = appById(id); return a ? labelOf(a) : id; }
   function aiPieces() {
     var kinds = {};
     AI_KINDS.forEach(function (k) { if (k) kinds[k] = tr("ai.k." + k); });
     return { head: tr("ai.ctx"), ids: tr("ai.ctxIds"), doc: tr("ai.ctxDoc"), ref: tr("ai.ctxRef"), ro: tr("ai.ro"), whole: tr("ai.whole"),
-             page: tr("ai.page"), kinds: kinds };
+             page: tr("ai.page"), quote: tr("ai.quote"), kinds: kinds };
   }
   function aiWho() {
     var H = root.orosAiHelper;
-    return H && typeof H.mode === "function" && H.mode() === "claude" ? "Claude" : appName("assistant");
+    return aiClaude() || (H && typeof H.mode === "function" && H.mode() === "claude") ? "Claude" : appName("assistant");
   }
   function closeAiBox(refocus) {
     if (!aiBox) return;
@@ -1394,18 +1483,12 @@
     ta.placeholder = tr(mode === "ro" ? "ai.phRo" : "ai.ph");
     ta.setAttribute("autocomplete", "off");
     row.appendChild(ta);
-    var go = el("button", "qm-ai-btn qm-ai-go");
-    go.type = "button";
-    go.innerHTML = IC_SEND;                     // static shell icon, not data
-    go.setAttribute("aria-label", tr("ai.send"));
-    go.title = tr("ai.send");
+    var go = headBtn(IC_SEND, tr("ai.send"), function () {});   // the shell's icon button
+    go.className = "qm-ai-btn qm-ai-go";
     go.disabled = true;
     row.appendChild(go);
-    var x0 = el("button", "qm-ai-btn");
-    x0.type = "button";
-    x0.innerHTML = IC_X;                        // static shell icon, not data
-    x0.setAttribute("aria-label", tr("close"));
-    x0.title = tr("close");
+    var x0 = headBtn(IC_X, tr("close"), function () {});
+    x0.className = "qm-ai-btn";
     row.appendChild(x0);
     box.appendChild(row);
     box.appendChild(el("div", "qm-ai-by", tr("ai.by", { who: aiWho() })));
@@ -1418,6 +1501,7 @@
       var q = aiCompose(ctx, ta.value, aiPieces(), appName(app), mode === "ro");
       if (!q) return;
       closeAiBox(false);
+      if (aiClaude()) { aiToClaude(app, q); return; }   // W5: a request for Claude through orOS Gate
       ask({ ask: q, send: 1 });                // the person's own Send; consent cards still come first
     }
     ta.addEventListener("input", grow);
@@ -1452,7 +1536,14 @@
     var lab = t.closest("[aria-label]"), tit = t.closest("[title]");
     var text = (lab && lab.getAttribute("aria-label")) || (tit && tit.getAttribute("title")) || "";
     if (!text && t.textContent && t.children.length < 4) text = t.textContent;
-    return { label: text };
+    // ASK-AI W4: in a list (an event, a transaction, a contact…) the
+    // row's own words name the item; the AI finds it with search_data
+    var row = t.closest("li, tr, [role=row], [role=listitem], [role=option], article");
+    if (row && row.textContent) {
+      var rt = String(row.textContent).replace(/\s+/g, " ").trim();
+      if (rt && rt.length <= 200 && rt !== String(text).replace(/\s+/g, " ").trim()) text = text ? rt.indexOf(String(text).trim()) >= 0 ? rt : text + " · " + rt : rt;
+    }
+    return { label: text, kind: row ? "item" : "" };
   }
   function aiMenu(f, target, x, y) {
     var w = null;
@@ -1575,8 +1666,12 @@
     // Sticky Notes leaves the desktop's right-click to this menu.
     ownsDesktop: function () { return !!(host && host.desktop); },
     // ASK-AI: the switch, for the Assistant's settings.
-    ai: function () { var a = aiGet(); return { on: a.on, pers: a.pers }; },
-    setAi: function (on, pers) { aiPut(!!on, !!pers); },
+    ai: function () { var a = aiGet(); return { on: a.on, pers: a.pers, who: a.who === "claude" ? "claude" : "" }; },
+    setAi: function (on, pers, who) { aiPut(!!on, !!pers, who === undefined ? undefined : who === "claude" ? "claude" : ""); },
+    // W5: the open requests for Claude, oldest first (Gate list_apps and
+    // the Assistant's settings) and the owner's marks ("done" | "del")
+    asks: function () { return asksOpen(load(), Date.now()); },
+    askMark: function (id, how) { change(asksMark(load(), String(id), how === "del" ? "del" : "done", Date.now())); },
     selChip: function (on) { if (on !== undefined) setChipOn(!!on); return chipOn(); },
     items: function () { return list(load()).filter(usable).map(function (it) { return { id: it.id, k: it.k, name: nameOf(it) }; }); },
     run: function (id) { list(load()).forEach(function (it) { if (it.id === id && usable(it)) runItem(it); }); }

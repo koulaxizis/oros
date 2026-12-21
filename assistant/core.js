@@ -5921,7 +5921,7 @@
     // ASK-AI (Chris 2026-12-21): the right-click menu's "Ask the AI to…"
     if (!opts.builtin && opts.data) {
       lines.push("A message whose first line is in square brackets came from the right-click menu of an app: that line (in the user's language) names the app, what the user right-clicked, its ids (read_in_app's element, clip, track or item ids), its document and its ref (read_item / change_item). " +
-        "The words after it are about exactly that: act on it only, in that app (read_in_app, then edit_in_app with those ids; change_item for a ref). When the line says read only, change nothing and answer.");
+        "The words after it are about exactly that: act on it only, in that app (read_in_app, then edit_in_app with those ids; change_item for a ref). In an app without read_in_app (To-Do, Calendar, Kanban, Notes, Budget, Contacts, Files…) find the item with search_data by its app and the words in quotes, then change it with change_item or that app's own tool with the ref it returns. When the line says read only, change nothing and answer.");
     }
     if (!opts.builtin && opts.edits && opts.edits.length) {
       lines.push("To change anything in the user's documents in " + opts.edits.join(", ") + " (texts, fonts, colours, photos, positions, layers, pages, backgrounds, bleed), read the document with read_in_app and change it with edit_in_app; never give the user manual steps for what a command does. " +

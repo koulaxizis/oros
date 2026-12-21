@@ -1540,7 +1540,7 @@ orosPack("de", "shell", {
  "qm.ai.phRo": "Was soll die KI erklären oder beantworten?",
  "qm.ai.send": "Senden",
  "qm.ai.by": "{who} erledigt es. Nichts ändert sich, bevor du auf Anwenden tippst.",
- "qm.ai.help": "Hilfe zu {app}",
+ "qm.ai.help": "Hilfe zu {app}", "qm.ai.quote": "„{t}“", "qm.ai.kept": "Für Claude aufbewahrt und kopiert: jetzt in Claude einfügen oder Claude später sagen „erledige meine orOS-Anfragen“.",
  "qm.ai.page": "Seite {n}",
  "qm.ai.k.page": "Seite",
  "qm.ai.k.image": "Bild",

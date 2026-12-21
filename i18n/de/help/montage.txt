@@ -17,6 +17,8 @@ Die Zeitleiste hat fünf Zeilen: `Text`, `Overlay`, `Haupt`, `Musik` und `Stimme
 - `Teilen` schneidet den Clip unter dem Abspielkopf in zwei Teile.
 
 ## Clips bearbeiten
+Klicke einen Clip auf der Zeitleiste mit rechts an (am Handy oder Tablet lange tippen): Ein Menü zeigt dieselben Werkzeuge wie die Leiste unten, und zuerst `Die KI bitten, …`, wenn es in den Einstellungen des Assistenten eingeschaltet ist.
+
 Wenn ein Clip ausgewählt ist:
 - `Tempo` spielt ihn schneller oder langsamer ab. Das Tempo ändert auch die Tonhöhe. Eine `Tempokurve` ändert das Tempo, während der Clip läuft: Wähl `Held`, `Bullet`, `Montage`, `Jump Cut`, `Flash rein` oder `Flash raus`, oder mach `Eigene`, indem du den Abspielkopf entlang des Clips bewegst und `Tempo am Abspielkopf` änderst (0.1× bis 10×). Jede Änderung setzt an dieser Stelle des Videos einen Punkt, und zwischen den Punkten ändert sich das Tempo sanft. Die Grafik zeigt die Kurve, und die Länge des Clips folgt ihr; `Keine` kehrt zu einem einzigen Tempo zurück.
 - `Lautstärke` (bis 200 %), `Blende` (`Einblenden`, `Ausblenden`) und `Stumm` für seinen Ton. `Ton lösen` legt den Ton eines Videos in die Zeile `Musik` (oder `Stimme`, wenn `Musik` dort belegt ist), damit du ihn für sich verschieben kannst.
