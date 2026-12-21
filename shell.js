@@ -33,7 +33,7 @@
   // anything can open IndexedDB. True = boot halted, clean reload follows.
   if (factoryResetPending()) return;
 
-  var APP_VERSION = "10.68.00";   // bump on every deploy (shows welcome toast)
+  var APP_VERSION = "10.69.00";   // bump on every deploy (shows welcome toast)
   var VERSION_KEY = "oros-last-version";
   // notifications.js reads it to tell an update notice synced from
   // another device (a newer version) from this one's own.
@@ -11336,6 +11336,9 @@
         { name: "LibRaw 0.22.3 (libraw-wasm 1.6.0)", url: "https://www.libraw.org/",
           by: "LibRaw LLC; wrapper by Yanis Bouane; Little-CMS, libjpeg (IJG), Emscripten", lic: { k: "cr.lic.libraw-libraw" },
           k: "cr.libraw-libraw" },
+        { name: "libheif 1.23.7 (libde265 1.0.15, libheif-js)", url: "https://github.com/strukturag/libheif",
+          by: "struktur AG, Dirk Farin; libheif-js by Kiril Vatev; Emscripten", lic: { k: "cr.lic.libheif" },
+          k: "cr.libheif" },
         { name: "RNNoise 0.1.1", url: "https://github.com/xiph/rnnoise",
           by: "Jean-Marc Valin, Xiph.Org Foundation, Mozilla, Amazon", lic: "BSD-3-Clause",
           k: "cr.rnnoise" },
