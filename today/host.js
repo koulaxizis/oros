@@ -379,6 +379,24 @@
       try { return p.focus(ctx); } catch (x) { return null; }
     });
   }
+  // Πίνακας proposal 26 (BR-TODAY-72): Timesheet's time still to
+  // invoice per client (provider unbilled(ctx)). Never under Sensitive work.
+  // → Promise<null | { strict: true } | { cur, rows: [{ cid, name, ms, amount, since, n }] }>
+  function unbilled() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var app = todayApps().filter(function (a) { return a.id === "timesheet" && A.appOn(data, a.id); })[0];
+    if (!app) return Promise.resolve(null);
+    if (strictOn()) return Promise.resolve({ strict: true });
+    return loadApp(app, version).then(function () {
+      var p = provider("timesheet");
+      if (!p || typeof p.unbilled !== "function") return null;
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
+                  addDays: A.addDays, diff: A.diff, strict: false };
+      try { return p.unbilled(ctx); } catch (x) { return null; }
+    });
+  }
   var STATS_APPS = ["budget", "invoices", "shop", "habits"];
   function stats() {
     var e = env(), version = "";
@@ -725,6 +743,7 @@
     cash: cash,
     stats: stats,
     timer: timer,
+    unbilled: unbilled,
     board: board,
     aiUse: aiUse,
     ship: ship,

@@ -93,6 +93,23 @@
       out.ms = C.dayTotals(data, ctx.today, ctx.today, ctx.now)[ctx.today] || 0;
       out.goal = data.prefs && data.prefs.goal ? data.prefs.goal * 60000 : 0;
       return out;
+    },
+    // Πίνακας proposal 26 (BR-TODAY-72): the time and extra charges still
+    // to invoice, per client (core.unbilled, the To invoice tab's sums):
+    // { cur, rows: [{ cid, name, ms, amount, since, n }] } (≤ 20, largest
+    // first; only rows with an amount). Read-only; the host keeps it from
+    // the Dashboard under Sensitive work.
+    unbilled: function (ctx) {
+      var C = root.orosTimesheetCore;
+      if (!C || typeof C.unbilled !== "function") return null;
+      var raw = ctx.readRaw(C.STORAGE_KEY), data = raw ? C.parse(raw) : null;
+      var cur = data && data.prefs && /^[A-Z]{3}$/.test(data.prefs.cur || "") ? data.prefs.cur : "EUR";
+      if (!data) return { cur: cur, rows: [] };
+      var rows = C.unbilled(data, ctx.today, ctx.now).filter(function (r) { return r.amount > 0; }).slice(0, 20).map(function (r) {
+        var c = r.cid ? C.client(data, r.cid) : null;
+        return { cid: String(r.cid || ""), name: c && c.name ? String(c.name).slice(0, 80) : "", ms: r.ms, amount: Math.round(r.amount), since: r.since, n: r.n };
+      });
+      return { cur: cur, rows: rows };
     }
   };
 

@@ -217,6 +217,10 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.bill": "To invoice", "d.bill": "Time and extra charges from Timesheet not invoiced yet, per client, with Invoice now",
+      "bi.total": "{a} to invoice", "bi.none": "Nothing left to invoice", "bi.noCli": "No client", "bi.inv": "Invoice now",
+      "bi.invTo": "Invoice {c} now", "bi.since": "since {d}", "bi.row": "{c}: {t}, {a}, since {d}", "bi.more": "{n} more in Timesheet",
+      "bi.hint": "Invoice now opens a new invoice in Billing with these hours, filled in; nothing is saved until you save it there.",
       "w.rs": "Creators' shares", "d.rs": "What each shop still owes its creators (Revenue Splitter), with Paid to record the payment in Budget",
       "rs.owed": "{a} to pay", "rs.none": "Nothing owed to creators", "rs.paid": "Paid", "rs.paidTo": "Record the payment to {n} in Budget",
       "rs.row": "{n}: {a} to pay, {p} paid", "rs.payd": "{p} paid", "rs.note": "Revenue Splitter · {n}", "rs.more": "{n} more in Shop",
@@ -485,6 +489,10 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.bill": "Για τιμολόγηση", "d.bill": "Χρόνος και επιπλέον χρεώσεις από τις Ώρες εργασίας που δεν τιμολογήθηκαν ακόμη, ανά πελάτη, με το Τιμολόγησε τώρα",
+      "bi.total": "{a} για τιμολόγηση", "bi.none": "Δεν μένει τίποτα για τιμολόγηση", "bi.noCli": "Χωρίς πελάτη", "bi.inv": "Τιμολόγησε τώρα",
+      "bi.invTo": "Τιμολόγηση τώρα: {c}", "bi.since": "από {d}", "bi.row": "{c}: {t}, {a}, από {d}", "bi.more": "{n} ακόμη στις Ώρες εργασίας",
+      "bi.hint": "Το Τιμολόγησε τώρα ανοίγει νέο τιμολόγιο στην Τιμολόγηση με αυτές τις ώρες συμπληρωμένες· τίποτα δεν αποθηκεύεται πριν το αποθηκεύσεις εκεί.",
       "w.rs": "Μερίδια δημιουργών", "d.rs": "Τι χρωστά ακόμη κάθε κατάστημα στους δημιουργούς του (Revenue Splitter), με το Πληρώθηκε για καταχώριση της πληρωμής στα Έσοδα & Έξοδα",
       "rs.owed": "{a} για πληρωμή", "rs.none": "Δεν χρωστάς τίποτα σε δημιουργούς", "rs.paid": "Πληρώθηκε", "rs.paidTo": "Καταχώριση της πληρωμής προς {n} στα Έσοδα & Έξοδα",
       "rs.row": "{n}: {a} για πληρωμή, {p} πληρωμένα", "rs.payd": "{p} πληρωμένα", "rs.note": "Revenue Splitter · {n}", "rs.more": "{n} ακόμη στο Κατάστημα",
@@ -807,6 +815,18 @@
       }
     } catch (e) {}
   })();
+  // Πίνακας proposal 26: To invoice joins a saved layout once, after
+  // Creators' shares (or Owed).
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-bill")) return;
+      localStorage.setItem("oros-today-bill", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["bill"], ["rs", "owed", "flow", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
   // Πίνακας proposal 21: creators' shares join a saved layout once,
   // after Owed.
   (function () {
@@ -1088,6 +1108,7 @@
       glanceLoad(res);
       custLoad(res);
       shipLoad(res, false);
+      billLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -1548,6 +1569,7 @@
     if (id === "ship") return shipWidget(it, res);
     if (id === "sites") return sitesWidget(it, res);
     if (id === "rs") return rsWidget(it, res);
+    if (id === "bill") return billWidget(it, res);
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
     if (id === "kpi") return kpiWidget(it, res);
@@ -4201,6 +4223,70 @@
       }
     });
     if (any && budget && it.size !== "S") box.appendChild(el("div", "more", t("rs.hint")));
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 26 (BR-TODAY-72): to invoice ----------
+  // Timesheet's time and extra charges not invoiced yet, per client
+  // (host.unbilled → provider unbilled, the To invoice tab's own sums).
+  // Invoice now = Timesheet { tab: "bill", invoice: cid }: Billing's new
+  // invoice for that client, filled, saved only on Save (W17). Read only.
+  var billRes, billSeq = 0;
+  function billLoad(res) {
+    var H = host(), my = ++billSeq;
+    if (!H || typeof H.unbilled !== "function" || L.ids(layout).indexOf("bill") < 0) return;
+    H.unbilled().then(function (o) {
+      if (my !== billSeq) return;
+      var was = JSON.stringify(billRes);
+      billRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(billRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function billWidget(it, res) {
+    var H = host();
+    if (!H || typeof H.unbilled !== "function") return null;
+    var r = billRes ? billRes.v : undefined;
+    if (r === null && !editing) return null;            // no Timesheet
+    if (r && !r.strict && !r.rows.length && !editing) return null;
+    var box = chartShell(it, "bill-w", t("w.bill"), "timesheet");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r === null) { box.appendChild(el("div", "more", t("d.bill"))); return box; }
+    if (r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
+    if (!r.rows.length) { box.appendChild(el("div", "more", t("bi.none"))); return box; }
+    var inv = (res.apps || []).some(function (a) { return a.id === "invoices"; }), sum = 0;
+    r.rows.forEach(function (x) { sum += x.amount; });
+    box.appendChild(el("div", "cash-big", t("bi.total", { a: cashMoney(sum, r.cur) })));
+    var cap = it.size === "S" ? 2 : it.size === "M" ? 4 : 10;
+    var ul = el("ul", "rs-list");
+    r.rows.slice(0, cap).forEach(function (x) {
+      var li = el("li", "rs-row"), c = x.name || t("bi.noCli"), a = cashMoney(x.amount, r.cur);
+      var tm = x.ms > 0 ? dur(Math.round(x.ms / 60000)) : "", d = shipDate(x.since, res.today);
+      var nb = el("button", "rs-n");
+      nb.type = "button";
+      nb.appendChild(el("span", "rs-name", c));
+      nb.appendChild(el("span", "rs-a", a));
+      if (it.size !== "S") nb.appendChild(el("span", "rs-p", [tm, d ? t("bi.since", { d: d }) : ""].filter(Boolean).join(" · ")));
+      nb.setAttribute("aria-label", t("bi.row", { c: c, t: tm || "0", a: a, d: d || "—" }));
+      nb.addEventListener("click", function () { if (!editing) H.open("timesheet", { tab: "bill" }); });
+      li.appendChild(nb);
+      if (inv) {
+        var pb = el("button", "det-act rs-pay", t("bi.inv"));
+        pb.type = "button";
+        pb.title = t("bi.hint");
+        pb.setAttribute("aria-label", t("bi.invTo", { c: c }));
+        pb.addEventListener("click", function () { if (!editing) H.open("timesheet", { tab: "bill", invoice: x.cid }); });
+        li.appendChild(pb);
+      }
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (r.rows.length > cap) {
+      var m = el("button", "det-act ship-more", t("bi.more", { n: r.rows.length - cap }));
+      m.type = "button";
+      m.addEventListener("click", function () { if (!editing) H.open("timesheet", { tab: "bill" }); });
+      box.appendChild(m);
+    }
+    if (inv && it.size !== "S") box.appendChild(el("div", "more", t("bi.hint")));
     return box;
   }
 
