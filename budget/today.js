@@ -88,6 +88,34 @@
       }
       return out;
     },
+    // Πίνακας proposal 31 (BR-TODAY-76): the monthly EFKA contribution
+    // as Budget knows it: a recurring expense whose name or category says
+    // EFKA (ΕΦΚΑ, e-ΕΦΚΑ), else the latest such expense of the last 75
+    // days. → null | { a, cur, rec } (rec: the recurring entry's id).
+    efka: function (ctx) {
+      var raw = ctx.readJSON(KEY);
+      if (!raw || typeof raw !== "object") return null;
+      var F = root.OrosBudgetFeed, RX = /(^|[^a-zα-ω])(e-?)?(efka|εφκα|ε\.φ\.κ\.α)/i;
+      var cur = raw.set && typeof raw.set.cur === "string" && /^[A-Z]{3}$/.test(raw.set.cur) ? raw.set.cur : "EUR";
+      var tombs = raw.tombs && typeof raw.tombs === "object" ? raw.tombs : {};
+      function named(x) {
+        if (typeof x.n === "string" && RX.test(x.n)) return true;
+        var cn = F && typeof F.catNameOf === "function" ? F.catNameOf(raw, x.c, ctx.lang || "en") : "";
+        return !!cn && RX.test(cn);
+      }
+      var rec = (Array.isArray(raw.rec) ? raw.rec : []).filter(function (r) {
+        return r && r.k === "o" && typeof r.id === "string" && typeof r.a === "number" && r.a > 0 &&
+          !Object.prototype.hasOwnProperty.call(tombs, "rec:" + r.id) && named(r);
+      })[0];
+      if (rec) return { a: rec.a, cur: cur, rec: rec.id };
+      var from = ctx.addDays(ctx.today, -75), last = null;
+      (Array.isArray(raw.tx) ? raw.tx : []).forEach(function (x) {
+        if (!x || x.k !== "o" || typeof x.a !== "number" || x.a <= 0 || typeof x.d !== "string" || x.d < from || x.d > ctx.today) return;
+        if (typeof x.id === "string" && Object.prototype.hasOwnProperty.call(tombs, "tx:" + x.id)) return;
+        if (named(x) && (!last || x.d > last.d)) last = x;
+      });
+      return last ? { a: last.a, cur: cur, rec: "" } : null;
+    },
     // Πίνακας W9 (BR-TODAY-30): the cash of the next days. Read-only:
     // today's balance of the accounts in the main currency (budget/plan.js
     // balancesFx, the same the app shows; other currencies left out and
@@ -132,6 +160,96 @@
         due.forEach(function (d) { moves.push({ d: d.next, a: -d.a, t: String(d.n || ""), app: "budget" }); });
       }
       return { cur: cur, start: start, other: other, moves: moves };
+    },
+    // Πίνακας W26 (BR-TODAY-40): the balance and the income and expenses
+    // of the last 12 months as Budget counts them (match.js monthTotals:
+    // a Ledger record outside an account counts nowhere). Read-only.
+    stats: function (ctx) {
+      var raw = ctx.readJSON(KEY);
+      if (!raw || typeof raw !== "object") return null;
+      var P = root.OrosBudgetPlan;
+      var cur = raw.set && typeof raw.set.cur === "string" && /^[A-Z]{3}$/.test(raw.set.cur) ? raw.set.cur : "EUR";
+      var bal = null, acc = {};
+      (Array.isArray(raw.acc) ? raw.acc : []).forEach(function (a) { if (a && typeof a.id === "string") acc[a.id] = 1; });
+      if (P && typeof P.balancesFx === "function" && Array.isArray(raw.acc) && raw.acc.length) {
+        var b = {}, sum = 0, any = false;
+        try { b = P.balancesFx(raw, ctx.today, cur, null); } catch (e) { b = {}; }
+        raw.acc.forEach(function (a) {
+          if (!a || typeof b[a.id] !== "number" || (a.cur && a.cur !== cur)) return;
+          sum += b[a.id]; any = true;
+        });
+        if (any) bal = sum;
+      }
+      var y = +ctx.today.slice(0, 4), m = +ctx.today.slice(5, 7), months = [], idx = {};
+      var F = root.OrosBudgetFeed, cats = {}, byI = {}, byO = {};
+      // Πίνακας P5 (BR-TODAY-59): the same twelve months a year earlier.
+      var py = [], pidx = {};
+      (Array.isArray(raw.cats) ? raw.cats : []).forEach(function (c) { if (c && typeof c.id === "string") cats[c.id] = c; });
+      for (var i = 11; i >= 0; i--) {
+        var mm = m - i, yy = y;
+        while (mm < 1) { mm += 12; yy--; }
+        var mk = yy + "-" + (mm < 10 ? "0" : "") + mm;
+        idx[mk] = months.length;
+        months.push({ mk: mk, i: 0, o: 0 });
+        var pmk = (yy - 1) + mk.slice(4);
+        pidx[pmk] = py.length;
+        py.push({ mk: pmk, i: 0, o: 0 });
+      }
+      (Array.isArray(raw.tx) ? raw.tx : []).forEach(function (x) {
+        if (!x || typeof x.d !== "string" || typeof x.a !== "number" || x.d > ctx.today) return;
+        if (x.src === "pl" && !(x.ac && acc[x.ac])) return;
+        var pk = pidx[x.d.slice(0, 7)];
+        if (pk !== undefined) { if (x.k === "i") py[pk].i += x.a; else if (x.k === "o") py[pk].o += x.a; return; }
+        var k = idx[x.d.slice(0, 7)];
+        if (k === undefined) return;
+        if (x.k === "i") months[k].i += x.a; else if (x.k === "o") months[k].o += x.a;
+        // Πίνακας P4 (BR-TODAY-58): what each month is made of, by main
+        // category (a subcategory counts under its main one).
+        if (x.k === "i" || x.k === "o") {
+          var by = x.k === "i" ? (byI[k] || (byI[k] = {})) : (byO[k] || (byO[k] = {}));
+          var c = typeof x.c === "string" ? x.c : "", cat = c && cats[c];
+          if (cat && typeof cat.p === "string" && cats[cat.p]) c = cat.p;
+          if (c && !cats[c] && !(F && F.SEED_NAMES && F.SEED_NAMES.en && F.SEED_NAMES.en[c])) c = "";   // an unknown id counts as no category
+          by[c] = (by[c] || 0) + x.a;
+        }
+      });
+      function top(by) {
+        return Object.keys(by || {}).sort(function (a, b) { return by[b] - by[a] || (a < b ? -1 : 1); }).slice(0, 6).map(function (c) {
+          var n = "";
+          try { n = c && F && typeof F.catNameOf === "function" ? F.catNameOf(raw, c, ctx.lang) : ""; } catch (e) { n = ""; }
+          return { n: n, a: by[c] };
+        });
+      }
+      months.forEach(function (mo, i) { mo.ic = top(byI[i]); mo.oc = top(byO[i]); });
+      var out = { cur: cur, bal: bal, months: months, py: py };
+      // Πίνακας proposal 6 (BR-TODAY-63): this year's plan against what
+      // happened (plan.js yearPlan, the Plan tab's own sums), only when
+      // the year has a plan.
+      if (P && typeof P.yearPlan === "function" && Array.isArray(raw.pln) && raw.pln.some(function (c) { return c && typeof c.mk === "string" && +c.mk.slice(0, 4) === y; })) {
+        var counted = (Array.isArray(raw.tx) ? raw.tx : []).filter(function (x) {
+          return x && typeof x.d === "string" && typeof x.a === "number" && x.d <= ctx.today && !(x.src === "pl" && !(x.ac && acc[x.ac]));
+        });
+        var yp = null;
+        try { yp = P.yearPlan(raw.pln, counted, y, null, []); } catch (e) { yp = null; }
+        if (yp) out.plan = { y: y, months: yp.months.map(function (mo) { return { mk: mo.mk, pi: mo.i.p, po: mo.o.p, ai: mo.i.a, ao: mo.o.a }; }) };
+      }
+      return out;
+    },
+    // Πίνακας proposal 32 (BR-TODAY-86): money in and out between two
+    // days (inclusive), counted as stats does (a Ledger record outside
+    // an account counts nowhere, nothing after today). Read-only.
+    range: function (ctx, from, to) {
+      var raw = ctx.readJSON(KEY);
+      if (!raw || typeof raw !== "object") return null;
+      var cur = raw.set && typeof raw.set.cur === "string" && /^[A-Z]{3}$/.test(raw.set.cur) ? raw.set.cur : "EUR";
+      var acc = {}, o = { cur: cur, i: 0, o: 0 };
+      (Array.isArray(raw.acc) ? raw.acc : []).forEach(function (a) { if (a && typeof a.id === "string") acc[a.id] = 1; });
+      (Array.isArray(raw.tx) ? raw.tx : []).forEach(function (x) {
+        if (!x || typeof x.d !== "string" || typeof x.a !== "number" || x.d < from || x.d > to || x.d > ctx.today) return;
+        if (x.src === "pl" && !(x.ac && acc[x.ac])) return;
+        if (x.k === "i") o.i += x.a; else if (x.k === "o") o.o += x.a;
+      });
+      return o;
     }
   };
 

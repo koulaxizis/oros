@@ -389,6 +389,67 @@
     return best !== null ? best : biggest;
   }
 
+  // ---------- 7. Year plan (YP-1) ----------
+  // The year's planned income and expenses per month, per area and kind,
+  // optionally per category (Budget › Plan › Year plan; Gate budget_plan).
+  // A cell = { id, m, a (cents ≥ 0), ar (area id | "" = entries without
+  // an area), c (category id | "" = the whole kind), k "i" | "o", mk
+  // "YYYY-MM" }. One cell per (month, area, kind, category), its id made
+  // from them (plnId), so two devices that set the same cell converge on
+  // one value (LWW), never a sum. The plan of a month, area and kind is
+  // its whole-kind cell when there is one, else the sum of its category
+  // cells. Same id in budget.js normPln and gate/gate.js plnIdG.
+  function plnHash(s) {   // FNV-1a 32, base 36
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(36);
+  }
+  function plnId(mk, k, ar, c) { return mk.replace("-", "") + k + "-" + plnHash((ar || "") + "/" + (c || "")); }
+  // cells = the live cells; txs = the counted entries with subcategories
+  // rolled into their main one; areaOf(x) = an entry's area id ("" none);
+  // areas = the live area ids. → { year, months: [{ mk, i: { p, a }, o:
+  // { p, a } }], areas: [{ ar, months: [{ i: { p, a, set }, o }], i:
+  // { p, a }, o: { p, a } }], i: { p, a }, o: { p, a } }: p planned, a
+  // actual (cents); an area shows when it is live, planned or has entries.
+  function yearPlan(cells, txs, year, areaOf, areas) {
+    var y = String(year), byAr = {}, order = [];
+    function arRow(ar) {
+      if (!byAr[ar]) {
+        byAr[ar] = { ar: ar, months: [], i: { p: 0, a: 0 }, o: { p: 0, a: 0 } };
+        for (var j = 0; j < 12; j++) byAr[ar].months.push({ i: { p: 0, a: 0, set: false, all: false }, o: { p: 0, a: 0, set: false, all: false } });
+        order.push(ar);
+      }
+      return byAr[ar];
+    }
+    (areas || []).forEach(arRow);
+    (cells || []).forEach(function (x) {
+      if (!x || typeof x.mk !== "string" || x.mk.slice(0, 4) !== y || (x.k !== "i" && x.k !== "o")) return;
+      var cell = arRow(x.ar || "").months[+x.mk.slice(5, 7) - 1][x.k];
+      if (!x.c) { cell.all = true; cell.p = x.a; }
+      else if (!cell.all) cell.p += x.a;
+      cell.set = true;
+    });
+    (txs || []).forEach(function (x) {
+      if (!x || typeof x.d !== "string" || x.d.slice(0, 4) !== y || (x.k !== "i" && x.k !== "o")) return;
+      arRow(areaOf ? areaOf(x) || "" : "").months[+x.d.slice(5, 7) - 1][x.k].a += x.a || 0;
+    });
+    var out = { year: +y, months: [], areas: [], i: { p: 0, a: 0 }, o: { p: 0, a: 0 } };
+    for (var j = 0; j < 12; j++) out.months.push({ mk: y + "-" + pad2(j + 1), i: { p: 0, a: 0 }, o: { p: 0, a: 0 } });
+    order.forEach(function (ar) {
+      var r = byAr[ar];
+      r.months.forEach(function (m, j) {
+        ["i", "o"].forEach(function (k) {
+          r[k].p += m[k].p; r[k].a += m[k].a;
+          out.months[j][k].p += m[k].p; out.months[j][k].a += m[k].a;
+          out[k].p += m[k].p; out[k].a += m[k].a;
+          delete m[k].all;
+        });
+      });
+      out.areas.push(r);
+    });
+    return out;
+  }
+
   var api = {
     MAX_CENTS: MAX_CENTS, RC_DIR: RC_DIR, RC_RE: RC_RE, RC_MAX: RC_MAX,
     okMk: okMk, mkAdd: mkAdd, mkDiff: mkDiff, addDays: addDays, dayDiff: dayDiff, lastDay: lastDay,
@@ -397,7 +458,7 @@
     subscriptions: subscriptions, subsDue: subsDue,
     yearReport: yearReport, balancesFx: balancesFx, netWorth: netWorth, netWorthSeries: netWorthSeries, entryIn: entryIn,
     okCur: okCur, rcList: rcList, rcJoin: rcJoin, rcName: rcName, rcPath: rcPath, rcAll: rcAll, isPdfHead: isPdfHead,
-    amountFromText: amountFromText
+    amountFromText: amountFromText, plnId: plnId, yearPlan: yearPlan
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosBudgetPlan = api;

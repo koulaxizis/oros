@@ -65,7 +65,7 @@ test("Timesheet emits the events and takes stopTimer / tab targets", () => {
   assert.match(s, /orosEvent\("timesheet\.stop", "timesheet:" \+ x\.id \+ ":e", evText\(x\)\)/);
   assert.match(s, /w\.orosEvents\.emit\(name, key, text\)/);
   assert.match(s, /if \(t\.stopTimer === true\) \{ stopFromTarget\(\); return; \}/);
-  assert.match(s, /if \(t\.tab === "bill"\) \{ setTab\("bill"\); return; \}/);
+  assert.match(s, /if \(t\.tab === "bill"\) \{\n      setTab\("bill"\);/);
   const i = s.indexOf("function stopFromTarget"), body = s.slice(i, s.indexOf("function startFromTarget", i));
   assert.doesNotMatch(body, /startTimer\(/, "stopping never starts anything");
   assert.match(body, /showToast\(t\("toast\.noneRunning"\)\); return;/);

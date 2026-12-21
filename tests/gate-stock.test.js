@@ -134,8 +134,9 @@ test("wiring: Stock's own writes, queued, relay tools with version 9.84.00, noti
     assert.equal(t.annotations.readOnlyHint, false);
     assert.equal(R.pendApp(name, {}), "stock");
     assert.equal(R.minVer(name, {}), 98400);
-    // NL-SUBS (2026-12-15) pushed stock_shop_sync out of NEW_TOOLS (8 at most); gate_tools still lists it
-    assert.ok(name === "stock_shop_sync" ? R.INSTRUCTIONS.indexOf("gate_tools shows it") >= 0 : R.NEW_TOOLS.indexOf(name) >= 0);
+    // NL-SUBS (2026-12-15) pushed stock_shop_sync and YP-1 (10.62.00) stock_count out of NEW_TOOLS (8 at most); gate_tools still lists them
+    assert.equal(R.NEW_TOOLS.indexOf(name), -1);
+    assert.ok(R.INSTRUCTIONS.indexOf("gate_tools shows it") >= 0);
   });
   assert.equal(R.pendApp("stock_items", {}), "");
   assert.deepEqual(R.TOOLS.find((x) => x.name === "stock_count").inputSchema.properties.items.items.required, ["quantity"]);

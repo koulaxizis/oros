@@ -287,7 +287,7 @@ orosPack("de", "stock", {
  "nothing": "Alles ist schon hier.",
  "open.ref": "Anfangsbestand",
  "ord": "Status",
- "ordAll": "Alle",
+ "ordBack": "Storniert oder erstattet", "ordAll": "Alle",
  "ordDays": "Letzte 30 Tage, neueste zuerst.",
  "ordDone": "Erledigt",
  "ordLoad": "Bestellungen zeigen",

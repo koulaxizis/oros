@@ -37,7 +37,10 @@
       }
       var ms = C.dayTotals(data, ctx.today, ctx.today, ctx.now)[ctx.today] || 0;
       var goal = data.prefs && data.prefs.goal ? data.prefs.goal * 60000 : 0;
-      if (ms > 0 || goal) {
+      // Πίνακας item 10 (BR-TODAY-53): on a Saturday or Sunday with
+      // nothing tracked there is no "Tracked today: 0:00" line.
+      var wd = new Date(ctx.today + "T12:00:00").getDay(), off = wd === 0 || wd === 6;
+      if (ms > 0 || (goal && !off)) {
         out.push({ id: "day", kind: "info", target: { day: ctx.today },
                    title: goal ? w.goal.replace("{d}", C.fmtDur(ms)).replace("{g}", C.fmtDur(goal)) : w.day.replace("{d}", C.fmtDur(ms)) });
       }
@@ -49,11 +52,75 @@
         if (un.length && amt > 0) {
           var cur = data.prefs && data.prefs.cur || "EUR";
           var what = [bms > 0 ? C.fmtDur(bms) : "", amt > 0 ? C.fmtMoney(amt, cur, ctx.lang) : ""].filter(Boolean).join(" · ");
+          // W17 (BR-TODAY-44): one client → "Invoice" opens Billing's new
+          // invoice for that client, filled (nothing saved before Save);
+          // several → "See the list" opens the To invoice tab.
           out.push({ id: "bill", kind: "info", target: { tab: "bill" }, title: w.bill.replace("{d}", what),
-                     text: un.length === 1 ? w.bill1 : w.billN.replace("{n}", un.length) });
+                     text: un.length === 1 ? w.bill1 : w.billN.replace("{n}", un.length),
+                     acts: [un.length === 1 ? { k: "invoice", target: { tab: "bill", invoice: String(un[0].cid || "") } } : { k: "list", target: { tab: "bill" } }] });
         }
       }
       return out;
+    },
+    // Πίνακας item 17 (BR-TODAY-51): the time still to invoice, as a
+    // possible income of the cash forecast (no day of its own). Read-only.
+    cash: function (ctx) {
+      var C = root.orosTimesheetCore;
+      if (!C || typeof C.unbilled !== "function") return null;
+      var raw = ctx.readRaw(C.STORAGE_KEY), data = raw ? C.parse(raw) : null;
+      if (!data) return null;
+      var amt = 0;
+      C.unbilled(data, ctx.today, ctx.now).forEach(function (r) { amt += r.amount; });
+      var cur = data.prefs && data.prefs.cur || "EUR";
+      if (!(amt > 0) || !/^[A-Z]{3}$/.test(cur)) return null;
+      var by = {};
+      by[cur] = Math.round(amt);
+      return { maybeIn: by };
+    },
+    // Πίνακας proposal 3 (BR-TODAY-62): the Dashboard's Focus card, the
+    // timer that runs (start, project, description) and today's total
+    // against the daily goal. Read-only; under Sensitive work no names.
+    focus: function (ctx) {
+      var C = root.orosTimesheetCore;
+      if (!C) return null;
+      var raw = ctx.readRaw(C.STORAGE_KEY), data = raw ? C.parse(raw) : null;
+      if (!data) return { run: null, ms: 0, goal: 0 };
+      var run = C.running(data)[0] || null, out = { run: null, ms: 0, goal: 0 };
+      if (run) {
+        var p = C.project(data, run.p);
+        out.run = { s: run.s, name: !ctx.strict && p ? String(p.name || "") : "", desc: !ctx.strict ? String(run.desc || "") : "" };
+      }
+      out.ms = C.dayTotals(data, ctx.today, ctx.today, ctx.now)[ctx.today] || 0;
+      out.goal = data.prefs && data.prefs.goal ? data.prefs.goal * 60000 : 0;
+      return out;
+    },
+    // Πίνακας proposal 26 (BR-TODAY-72): the time and extra charges still
+    // to invoice, per client (core.unbilled, the To invoice tab's sums):
+    // { cur, rows: [{ cid, name, ms, amount, since, n }] } (≤ 20, largest
+    // first; only rows with an amount). Read-only; the host keeps it from
+    // the Dashboard under Sensitive work.
+    // Πίνακας proposal 32 (BR-TODAY-86): the time tracked between two
+    // days (inclusive; a running timer up to now), ms. Read-only.
+    range: function (ctx, from, to) {
+      var C = root.orosTimesheetCore;
+      if (!C) return null;
+      var raw = ctx.readRaw(C.STORAGE_KEY), data = raw ? C.parse(raw) : null;
+      if (!data) return null;
+      var t = C.dayTotals(data, from, to, ctx.now), ms = 0;
+      Object.keys(t).forEach(function (k) { ms += t[k]; });
+      return { ms: ms };
+    },
+    unbilled: function (ctx) {
+      var C = root.orosTimesheetCore;
+      if (!C || typeof C.unbilled !== "function") return null;
+      var raw = ctx.readRaw(C.STORAGE_KEY), data = raw ? C.parse(raw) : null;
+      var cur = data && data.prefs && /^[A-Z]{3}$/.test(data.prefs.cur || "") ? data.prefs.cur : "EUR";
+      if (!data) return { cur: cur, rows: [] };
+      var rows = C.unbilled(data, ctx.today, ctx.now).filter(function (r) { return r.amount > 0; }).slice(0, 20).map(function (r) {
+        var c = r.cid ? C.client(data, r.cid) : null;
+        return { cid: String(r.cid || ""), name: c && c.name ? String(c.name).slice(0, 80) : "", ms: r.ms, amount: Math.round(r.amount), since: r.since, n: r.n };
+      });
+      return { cur: cur, rows: rows };
     }
   };
 

@@ -27,6 +27,15 @@
 
   var KEY = "oros-shop-data";
   var OLD_MS = 60 * 60 * 1000;            // PIN-FEED: a digest older than 1 h is marked
+  var STALE_MS = 24 * 60 * 60 * 1000;     // Πίνακας W18 (BR-TODAY-45): older than a day warns
+  // "" fresh, "old" (> 1 h: dimmed), "stale" (> 1 day: a warning)
+  function ageOf(m, now) { var a = (now || Date.now()) - (Number(m) || 0); return a > STALE_MS ? "stale" : a > OLD_MS ? "old" : ""; }
+  // The sites whose last read is older than a day → [{ site, m }].
+  function staleSites(ctx) {
+    if (!shopAllowed() || !shopOn(ctx)) return [];
+    var now = Date.now();
+    return sites().filter(function (s) { return s.m > 0 && ageOf(s.m, now) === "stale"; }).map(function (s) { return { site: s.site, m: s.m }; });
+  }
   function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
   function parentWin() {
     try { return (window.parent && window.parent !== window) ? window.parent : null; } catch (e) { return null; }
@@ -108,6 +117,51 @@
   function sizes(id) {
     var x = S.parseExtId(id), w = x ? declOf(siteOf(x.producer), x.id) : null;
     return w ? w.sizes : null;
+  }
+
+  // Πίνακας proposal 21 (BR-TODAY-71): what each shop owes its creators
+  // (Revenue Splitter, digest x.splits, Shop's last read) →
+  // [{ acct, site, cur, m, since, rows: [{ n, inc, pay, rem }] }], owed first.
+  function splits(ctx) {
+    if (!shopAllowed() || !shopOn(ctx)) return [];
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { d = null; }
+    var out = [];
+    if (isObj(d) && isObj(d.shops)) Object.keys(d.shops).sort().forEach(function (a) {
+      var e = d.shops[a], x = isObj(e) && isObj(e.x) ? e.x : null;
+      if (!x || !isObj(x.splits) || !Array.isArray(x.splits.rows)) return;
+      var rows = x.splits.rows.filter(function (r) { return isObj(r) && typeof r.n === "string" && r.n; }).map(function (r) {
+        return { n: r.n.slice(0, 80), inc: Number(r.inc) || 0, pay: Number(r.pay) || 0, rem: Number(r.rem) || 0 };
+      }).sort(function (p, q) { return q.rem - p.rem || (p.n < q.n ? -1 : p.n > q.n ? 1 : 0); }).slice(0, 50);
+      if (!rows.length) return;
+      out.push({ acct: a, site: typeof x.site === "string" ? x.site : "", cur: typeof e.cur === "string" && /^[A-Z]{3}$/.test(e.cur) ? e.cur : "",
+                 m: Number(e.m) || 0, since: typeof x.splits.since === "string" ? x.splits.since : "", rows: rows });
+    });
+    return out;
+  }
+
+  // Πίνακας proposal 15 (BR-TODAY-73): each shop's pre-order titles
+  // (digest x.dates.pre, state preorder or tba) with this year's copies
+  // and orders of that product (x.titles rows, same id) →
+  // [{ acct, site, m, rows: [{ id, n, r, pe, st, q, o }] }], soonest first.
+  function preorders(ctx) {
+    if (!shopAllowed() || !shopOn(ctx)) return [];
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { d = null; }
+    var out = [];
+    if (isObj(d) && isObj(d.shops)) Object.keys(d.shops).sort().forEach(function (a) {
+      var e = d.shops[a], x = isObj(e) && isObj(e.x) ? e.x : null;
+      var pre = x && isObj(x.dates) && Array.isArray(x.dates.pre) ? x.dates.pre : [];
+      var by = {};
+      (x && isObj(x.titles) && Array.isArray(x.titles.rows) ? x.titles.rows : []).forEach(function (r) { if (isObj(r) && r.id > 0) by[r.id] = r; });
+      var rows = pre.filter(function (p) { return isObj(p) && typeof p.n === "string" && p.n && (p.st === "preorder" || p.st === "tba"); }).map(function (p) {
+        var t = by[p.id] || {};
+        return { id: Number(p.id) || 0, n: p.n.slice(0, 120), r: typeof p.r === "string" ? p.r : "", pe: typeof p.pe === "string" ? p.pe : "", st: p.st,
+                 q: Number(t.q) || 0, o: Number(t.o) || 0 };
+      }).sort(function (p, q) { return (p.r || "9999") < (q.r || "9999") ? -1 : (p.r || "9999") > (q.r || "9999") ? 1 : (p.n < q.n ? -1 : 1); }).slice(0, 30);
+      if (rows.length) out.push({ acct: a, site: typeof x.site === "string" ? x.site : "", m: Number(e.m) || 0, rows: rows });
+    });
+    return out;
   }
 
   // ---------- PIN-REF: ask for a read ----------
@@ -227,21 +281,43 @@
       var ul = A && typeof A.rows === "function" ? A.rows(ctx, S.cleanList(d.items, p, false)) : null;
       if (ul) { box.appendChild(ul); shown = true; }
     }
-    if (!shown) box.appendChild(ctx.el("div", "more", ctx.t("x.empty")));
+    if (!shown) box.appendChild(ctx.el("div", "more w-none", ctx.t("x.empty")));
     var foot = [];
     if (d && d.more) foot.push(ctx.t("x.more", { n: d.more }));
-    if (Date.now() - site.m > OLD_MS) foot.push(ctx.t("x.old", { w: when(ctx, site.m) }));
+    // W18: an old read is dimmed, with its time and Refresh; over a day it warns
+    var age = ageOf(site.m);
+    if (age) {
+      box.classList.add("x-" + age);
+      foot.push(ctx.t(age === "stale" ? "x.stale" : "x.old", { w: when(ctx, site.m) }));
+    }
     if (foot.length || decl.link) {
       var f = ctx.el("div", "det-acts x-foot");
-      if (foot.length) f.appendChild(ctx.el("span", "more", foot.join(" · ")));
+      if (foot.length) f.appendChild(ctx.el("span", "more" + (age === "stale" ? " late" : ""), foot.join(" · ")));
+      if (age) f.appendChild(refreshBtn(ctx));
       if (decl.link) f.appendChild(button(ctx, "det-act", ctx.t("x.open"), function () { openUrl(decl.link); }));
       box.appendChild(f);
     }
     return box;
   }
 
+  // W18: one Refresh for old reads: the sites (fresh=1), feed files and
+  // web addresses, each through its own reader.
+  function refreshBtn(ctx) {
+    var b = button(ctx, "det-act x-refresh", ctx.t("x.refresh"), function () {
+      b.disabled = true;
+      b.textContent = ctx.t("x.asked");
+      ask(true);
+      var A = window.OrosTodayAttn;
+      if (A) { A.refreshFeeds(true, ctx.render); A.refreshUrls(true, ctx.render); }
+    });
+    return b;
+  }
+
   window.OrosTodayExt = {
     sites: sites, signals: signals, catalogue: catalogue, name: name, sizes: sizes,
-    widget: widget, ask: ask
+    widget: widget, ask: ask, ageOf: ageOf, staleSites: staleSites, refreshBtn: refreshBtn, when: when,
+    allowed: function (ctx) { return shopAllowed() && shopOn(ctx); }, openUrl: openUrl,   // Πίνακας proposal 20 (BR-TODAY-70)
+    splits: splits,                                                                         // Πίνακας proposal 21 (BR-TODAY-71)
+    preorders: preorders                                                                    // Πίνακας proposal 15 (BR-TODAY-73)
   };
 })();

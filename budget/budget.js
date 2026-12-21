@@ -898,6 +898,25 @@
     var n = function (v) { return isInt(v) && v >= 0 && v <= MAX_CENTS * 100 ? v : 0; };
     return withExtras({ id: x.id, m: x.m, by: MC_BY[x.by] ? x.by : "owner", i: n(x.i), n: n(x.n), o: n(x.o), t: x.t }, x);
   }
+  // YP-1 (Γλαρόλυκοι inbox gl-20261219-budget-plan, Chris card 2026-12-18
+  // «Ναι, ανά μήνα με εποχικότητα»): a year plan cell (plan.js yearPlan) =
+  // { id (plnId), m, a (cents ≥ 0), ar (area id | "" = without an area),
+  // c (category id | "" = the whole kind), k "i" | "o", mk "YYYY-MM" }:
+  // keys in name order after id, m; one per cell (LWW, never summed).
+  function plnHash(s) {   // = plan.js plnHash, gate.js plnIdG
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(36);
+  }
+  function plnId(mk, k, ar, c) { return mk.replace("-", "") + k + "-" + plnHash((ar || "") + "/" + (c || "")); }
+  function normPln(x) {
+    if (!x || typeof x !== "object" || typeof x.id !== "string" || !ID_RE.test(x.id) || !okStamp(x.m) ||
+        typeof x.mk !== "string" || !MK_RE.test(x.mk) || !KINDS[x.k] || !isInt(x.a) || x.a < 0 || x.a > MAX_CENTS) return null;
+    var ar = typeof x.ar === "string" && ID_RE.test(x.ar) ? x.ar : "";
+    var c = typeof x.c === "string" && ID_RE.test(x.c) ? x.c : "";
+    if (x.id !== plnId(x.mk, x.k, ar, c)) return null;
+    return withExtras({ id: x.id, m: x.m, a: x.a, ar: ar, c: c, k: x.k, mk: x.mk }, x);
+  }
   // Envelope assignment (since wave 10) = { id "<yyyymm>-<category id |
   // none>", m, a (signed cents), c (category id, "" = uncategorised),
   // mk "YYYY-MM" }: one per envelope and month (LWW, never summed).
@@ -991,7 +1010,8 @@
     { key: "lpay", tomb: "lpay", norm: normLpay },   // since C5: a loan's repayments
     { key: "adj",  tomb: "adj",  norm: normAdj },    // since AC-2: balance corrections (after the others: an older version's place for it)
     { key: "area", tomb: "area", norm: normArea },   // since PL-2: areas of life / work (after adj: an older version's place for it)
-    { key: "mcl",  tomb: "mcl",  norm: normMcl }     // since MC-1: closed months (after area: an older version's place for it)
+    { key: "mcl",  tomb: "mcl",  norm: normMcl },    // since MC-1: closed months (after area: an older version's place for it)
+    { key: "pln",  tomb: "pln",  norm: normPln }     // since YP-1: year plan cells (after mcl: an older version's place for it)
   ];
   // Flexible budgets (C3): budget/budgets.js cleans them; without it
   // (tests that load only this file) they ride along like a newer
@@ -1012,10 +1032,10 @@
   // Known prefixes tx/cat/rec; a newer version's collection "<key>"
   // uses the tombstone prefix "<key>:" (2–8 lowercase letters).
   var TOMB_RE = /^[a-z]{2,8}:[a-z0-9-]{1,64}$/;
-  var KNOWN_TOP = { ver: 1, tx: 1, cats: 1, cat: 1, bud: 1, rec: 1, acc: 1, xfer: 1, asg: 1, goal: 1, rule: 1, prof: 1, bnk: 1, bgt: 1, loan: 1, lpay: 1, adj: 1, area: 1, mcl: 1, set: 1, tombs: 1 };
+  var KNOWN_TOP = { ver: 1, tx: 1, cats: 1, cat: 1, bud: 1, rec: 1, acc: 1, xfer: 1, asg: 1, goal: 1, rule: 1, prof: 1, bnk: 1, bgt: 1, loan: 1, lpay: 1, adj: 1, area: 1, mcl: 1, pln: 1, set: 1, tombs: 1 };
   var OTHER_RE = /^[a-z]{2,8}$/;
 
-  function emptyData() { return { ver: DATA_VER, tx: [], cats: [], bud: [], rec: [], acc: [], xfer: [], asg: [], goal: [], prof: [], rule: [], bnk: [], bgt: [], loan: [], lpay: [], adj: [], area: [], mcl: [], set: { m: 0, cur: "EUR" }, tombs: {} }; }
+  function emptyData() { return { ver: DATA_VER, tx: [], cats: [], bud: [], rec: [], acc: [], xfer: [], asg: [], goal: [], prof: [], rule: [], bnk: [], bgt: [], loan: [], lpay: [], adj: [], area: [], mcl: [], pln: [], set: { m: 0, cur: "EUR" }, tombs: {} }; }
 
   function laterOf(a, b) {
     if (!a) return b;
@@ -4120,6 +4140,7 @@
       centsToInput: function (c) { return centsToInput(c, LANG); }, zeroAmt: function () { return zeroAmt(LANG); },
       parseAmount: parseAmount, parseSigned: parseSigned,
       normText: normText, newId: newId, accs: accs, accName: accName, tombstone: tombstone, untomb: untomb,
+      areas: areas, areaOf: areaOf,   // YP-1: the year plan per area
       startCash: startCash, limitOf: budOf, accBalanceMain: accBalanceMain, recDialog: recDialog, recWhen: recWhen,
       icon: function (k) { return UI[k] || ""; },
       notifyHour: function () { return prefs.nh; }, setNotifyHour: function (h) { prefs.nh = h; savePrefs(); },
@@ -6281,12 +6302,14 @@
     // "Open with" an .orosbudget file (fileopen.js): { openFile: { token } },
     // the File taken once with window.parent.__orosTakeFile(token)
     if (x.openFile) { if (recFile) recFile.openTarget(x.openFile); return; }
-    // Single app (solo.js): { newTx: { n? } } → a new expense (icon
+    // Single app (solo.js): { newTx: { n?, a? } } → a new expense (icon
     // shortcut, or a shared text as its note); saved only on Save.
     if (x.newTx && typeof x.newTx === "object") {
       Array.prototype.forEach.call(document.querySelectorAll("dialog[open]"), function (d) { d.close(); });
       var nn = typeof x.newTx.n === "string" ? x.newTx.n.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, NOTE_LEN) : "";
-      txDialog(null, nn ? { k: "o", n: nn } : null);
+      // Πίνακας proposal 21 (BR-TODAY-71): { a } cents, the amount filled in
+      var na = typeof x.newTx.a === "number" && isFinite(x.newTx.a) && x.newTx.a >= 1 && x.newTx.a <= 1e11 ? Math.round(x.newTx.a) : 0;
+      txDialog(null, nn || na ? { k: "o", n: nn, a: na } : null);
       return;
     }
     var rec = typeof x.rec === "string" && /^[a-z0-9]{1,24}$/.test(x.rec) ? x.rec : "";

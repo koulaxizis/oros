@@ -63,6 +63,27 @@
         };
       });
     },
+    // Πίνακας proposal 7 (BR-TODAY-64): each habit's count this week
+    // (from Monday), this month and this year, for the Goals card: days
+    // done, or the sum of the values for a number habit. Read-only.
+    stats: function (ctx) {
+      var C = root.OrosHabitsCore, raw = ctx.readJSON(KEY);
+      if (!C || !raw || !Array.isArray(raw.habits)) return null;
+      var ix = C.index(raw), wd = new Date(ctx.today + "T12:00:00").getDay();
+      var mon = ctx.addDays(ctx.today, -((wd + 6) % 7)), m1 = ctx.today.slice(0, 8) + "01", y1 = ctx.today.slice(0, 5) + "01-01";
+      var list = raw.habits.filter(function (h) { return h && typeof h.id === "string" && !h.del && typeof h.name === "string"; }).slice(0, 40).map(function (h) {
+        var num = C.isNum(h), o = { id: h.id, n: h.name.slice(0, 80), num: num, u: num && h.num && typeof h.num.u === "string" ? h.num.u.slice(0, 20) : "", w: 0, m: 0, y: 0 };
+        for (var d = y1; d <= ctx.today; d = ctx.addDays(d, 1)) {
+          var v = num ? (C.valueOn(ix, h.id, d) || 0) : (C.isDone(ix, h.id, d) ? 1 : 0);
+          if (!v) continue;
+          o.y += v;
+          if (d >= m1) o.m += v;
+          if (d >= mon) o.w += v;
+        }
+        return o;
+      });
+      return { list: list };
+    },
     open: function (target, win) {
       if (typeof win.__orosOpenHabits === "function") win.__orosOpenHabits(0);
     }

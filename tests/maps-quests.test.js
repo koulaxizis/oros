@@ -17,8 +17,8 @@ const node = (id, tags, ts) => ({ t: "n", id, lat: 37.98, lon: 23.72, tags, ts: 
 const way = (id, tags, ts) => ({ t: "w", id, lat: 37.98, lon: 23.72, tags, ts: ts || NOW - 86400000 });
 const ids = (els, opts) => Q.openQuests(els, Object.assign({ now: NOW }, opts)).map((x) => x.el.t + x.el.id + ":" + x.q.id + ":" + x.mode);
 
-test("44 quests (16 + 20 in wave 8 + 8 in wave H7), unique ids, every text in EN and EL, every option tag valid", () => {
-  assert.equal(Q.QUESTS.length, 44);
+test("90 quests (16 + 20 in wave 8 + 8 in wave H7 + 46 in transit wave T9), unique ids, every text in EN and EL, every option tag valid", () => {
+  assert.equal(Q.QUESTS.length, 90);
   const seen = new Set();
   Q.QUESTS.forEach((q) => {
     assert.ok(!seen.has(q.id)); seen.add(q.id);
@@ -57,7 +57,7 @@ test("which quests apply: shops, benches, crossings, ways, buildings", () => {
     "n10:recycling:new", "n12:opening_hours:new"].forEach((x) => assert.ok(!got.some((g) => g.startsWith(x.replace(/:new$/, ""))), x));
   // off + hidden
   const off = ids(els, { off: ["way_lit", "way_surface"], hide: { "n3:bench_backrest": NOW } });
-  assert.ok(!off.some((x) => /way_lit|way_surface|n3:/.test(x)));
+  assert.ok(!off.some((x) => /way_lit|way_surface|n3:bench_backrest/.test(x)));
 });
 
 test("re-survey: old answers come back, check_date wins over the edit time", () => {
@@ -69,7 +69,7 @@ test("re-survey: old answers come back, check_date wins over the edit time", () 
   const generic = node(1, { shop: "kiosk", name: "K", opening_hours: "24/7", check_date: "2026-03" }, old);
   assert.ok(!ids([generic]).some((x) => x.includes("opening_hours")), "check_date YYYY-MM counts");
   // a quest without recheck never comes back
-  assert.ok(!ids([node(2, { amenity: "bench", backrest: "yes" }, 0)]).length);
+  assert.ok(!ids([node(2, { amenity: "bench", backrest: "yes" }, 0)]).some((x) => x.includes("bench_backrest")));
   // unsigned hours: not asked
   assert.ok(!ids([node(3, { shop: "kiosk", name: "K", "opening_hours:signed": "no" })]).some((x) => x.includes("opening_hours")));
   assert.equal(Q.parseDay("2026-02-30") > 0, true);
@@ -312,4 +312,53 @@ test("wave 8 wiring: stats slice registered, badges and team in the UI", () => {
   assert.match(js, /countDone\(used\.length, qid\)/);
   assert.match(js, /Q\.teamKeeps\(x\.el, stats\.team\)/);
   (js.match(/innerHTML\s*=\s*[^;]+;/g) || []).forEach((m) => assert.match(m, /innerHTML = ('<svg[^']*'|ICON);/, "innerHTML only from fixed icons: " + m.slice(0, 60)));
+});
+
+// Maps transit wave T9: 46 more quests, interest profiles
+test("T9 quests: stops, crossings, entrances, places, parking; answers as tags", () => {
+  const got = ids([
+    node(21, { highway: "bus_stop", name: "Σύνταγμα" }),
+    node(22, { highway: "crossing", crossing: "traffic_signals" }),
+    node(23, { barrier: "kerb" }),
+    node(24, { entrance: "main" }),
+    node(25, { amenity: "restaurant", name: "Τ" }),
+    node(26, { railway: "subway_entrance" }),
+    node(27, { information: "guidepost", hiking: "yes" }),
+    node(28, { amenity: "parking", capacity: "40" })
+  ]);
+  ["n21:stop_lit:new", "n21:stop_bin:new", "n21:stop_wheelchair:new", "n21:stop_route_ref:new", "n21:stop_departures:new",
+    "n22:crossing_sound:new", "n22:crossing_button:new", "n22:crossing_island:new", "n23:kerb_height:new",
+    "n24:entrance_wheelchair:new", "n24:entrance_automatic:new", "n25:cuisine:new", "n25:outdoor_seating:new", "n25:reservation:new",
+    "n26:subway_entrance_wheelchair:new", "n28:parking_disabled:new"].forEach((x) => assert.ok(got.includes(x), x));
+  assert.ok(!got.some((x) => x.startsWith("n27:guidepost_routes")), "a signpost already tagged for hiking");
+  assert.ok(!got.some((x) => x.startsWith("n28:parking_capacity")), "capacity known");
+  const Qn = (id) => Q.QUESTS.find((q) => q.id === id);
+  assert.deepEqual(Q.answerSet(Qn("stop_route_ref"), node(21, { highway: "bus_stop" }), "040;Α2", NOW).set, { route_ref: "040;Α2" });
+  assert.deepEqual(Q.answerSet(Qn("kerb_height"), node(23, { barrier: "kerb" }), "lowered", NOW).set, { kerb: "lowered" });
+  assert.deepEqual(Q.answerSet(Qn("guidepost_routes"), node(27, { information: "guidepost" }), ["hiking", "mtb"], NOW).set, { hiking: "yes", mtb: "yes" });
+  assert.deepEqual(Q.answerSet(Qn("parking_disabled"), node(28, { amenity: "parking", capacity: "40" }), "0", NOW).set, { "capacity:disabled": "0" });
+  assert.equal(Q.answerSet(Qn("stop_route_ref"), node(21, { highway: "bus_stop" }), "<b>", NOW), null);
+});
+
+test("T9 profiles: each one a non-empty subset, off lists round-trip", () => {
+  assert.deepEqual(Q.profileOff("all"), []);
+  assert.equal(Q.profileOff("nope"), null);
+  Q.PROFILES.forEach((p) => {
+    const on = Q.profileIds(p.id);
+    assert.ok(on.length >= 8 && on.length < Q.QUESTS.length, p.id + " " + on.length);
+    p.ids.concat(p.not).forEach((id) => assert.ok(Q.BY_ID[id], p.id + " names " + id));
+    const off = Q.profileOff(p.id);
+    assert.equal(off.length + on.length, Q.QUESTS.length);
+    assert.equal(Q.profileOf(off), p.id);
+  });
+  assert.ok(Q.profileIds("access").includes("kerb_height") && Q.profileIds("transit").includes("stop_route_ref"));
+  assert.equal(Q.profileOf([]), "all");
+  assert.equal(Q.profileOf(["way_lit"]), "");
+});
+
+test("T9 timetable stops missing in OSM", () => {
+  const stops = [{ id: "100", name: "Α", lat: 37.98, lon: 23.72 }, { id: "200", name: "Β", lat: 37.981, lon: 23.72 }, { id: "300", name: "Γ", lat: 99, lon: 1 }];
+  const els = [{ t: "n", id: 1, lat: 37.9802, lon: 23.7201, tags: { highway: "bus_stop" } }, { t: "n", id: 2, lat: 37.981, lon: 23.72, tags: { amenity: "bench" } }];
+  assert.deepEqual(Q.gtfsGaps(stops, els).map((s) => s.id), ["200"]);
+  assert.deepEqual(Q.gtfsGaps(stops, { n1: els[0] }, 200).map((s) => s.id), []);
 });
