@@ -405,6 +405,32 @@
     }
    ],
    "local": []
+  },
+  {
+   "id": "convert-pictures",
+   "name": {
+    "en": "Convert any picture",
+    "el": "Μετατροπή κάθε εικόνας",
+    "de": "Jedes Bild umwandeln"
+   },
+   "what": {
+    "en": "ImageMagick 7.1: HEIC, camera RAW, Photoshop, WebP, AVIF, JPEG XL, TIFF and more, from one to another on this device.",
+    "el": "ImageMagick 7.1: HEIC, RAW φωτογραφικής, Photoshop, WebP, AVIF, JPEG XL, TIFF και άλλα, από το ένα στο άλλο πάνω στη συσκευή.",
+    "de": "ImageMagick 7.1: HEIC, Kamera-RAW, Photoshop, WebP, AVIF, JPEG XL, TIFF und mehr, von einem ins andere auf diesem Gerät."
+   },
+   "apps": [
+    "converter",
+    "files"
+   ],
+   "hosted": [
+    {
+     "m": "tools",
+     "p": "magick/0.0.47/magick.wasm",
+     "size": 15647232,
+     "sha": "c4a8388424d5cd4989918ac953bb977d6c7ddccc1a76ad2a95fe3eeda86c0157"
+    }
+   ],
+   "local": []
   }
  ]
 }

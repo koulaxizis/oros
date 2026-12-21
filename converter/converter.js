@@ -67,6 +67,7 @@
       "drop.title": "Drop files or a folder here",
       "drop.hint": "Documents ({doc}), spreadsheets ({sheet}) and Anki card decks ({cards}) become orOS files that open in their app with nothing lost. Your files are never changed.",
       "drop.veil": "Drop to add",
+      "drop.hint.to": "These files become {fmt}: {list}. Your files are never changed.",
       "fmt.title": "Convert to",
       "fmt.oros": "orOS's own formats (Writer, Spreadsheet, Flashcards)",
       "fmt.oros.hint": "Opens and edits in orOS's apps, and syncs.",
@@ -76,6 +77,12 @@
       "fmt.n.tex": "LaTeX (.tex)", "fmt.n.typ": "Typst (.typ)", "fmt.n.rst": "reStructuredText (.rst)", "fmt.n.org": "Org (.org)",
       "fmt.n.adoc": "AsciiDoc (.adoc)", "fmt.n.fb2": "FictionBook (.fb2)", "fmt.n.ipynb": "Jupyter notebook (.ipynb)",
       "fmt.n.wiki": "MediaWiki (.wiki)", "fmt.n.opml": "Outline (.opml)", "fmt.n.dj": "Djot (.dj)",
+      "fmt.g.doc": "Documents", "fmt.g.pic": "Pictures",
+      "fmt.pic.hint": "Any picture to this format (also iPhone HEIC, camera RAW, Photoshop .psd), on this device, with ImageMagick. The first time it downloads ImageMagick once (about 16 MB), then it works without internet.",
+      "fmt.n.png": "PNG (.png)", "fmt.n.jpg": "JPEG (.jpg)", "fmt.n.webp": "WebP (.webp)", "fmt.n.avif": "AVIF (.avif)",
+      "fmt.n.jxl": "JPEG XL (.jxl)", "fmt.n.tiff": "TIFF (.tiff)", "fmt.n.gif": "GIF (.gif)", "fmt.n.bmp": "Bitmap (.bmp)",
+      "fmt.n.ico": "Icon (.ico)", "fmt.n.qoi": "QOI (.qoi)", "fmt.n.jp2": "JPEG 2000 (.jp2)", "fmt.n.tga": "Targa (.tga)",
+      "fmt.n.pdf": "PDF with the picture (.pdf)",
       "out.title": "Where the orOS files go", "out.titleAny": "Where the converted files go",
       "out.zip": "Download all as .zip", "out.folder": "Save to a folder in Files", "out.each": "Save each file",
       "out.zip.hint": "One .zip with every converted file, downloaded when the list is done.",
@@ -124,6 +131,7 @@
       "drop.title": "Άφησε εδώ αρχεία ή έναν φάκελο",
       "drop.hint": "Τα έγγραφα ({doc}), τα υπολογιστικά φύλλα ({sheet}) και οι τράπουλες καρτών Anki ({cards}) γίνονται αρχεία orOS που ανοίγουν στην εφαρμογή τους χωρίς απώλειες. Τα αρχεία σου δεν αλλάζουν ποτέ.",
       "drop.veil": "Άφησέ τα για προσθήκη",
+      "drop.hint.to": "Αυτά τα αρχεία γίνονται {fmt}: {list}. Τα αρχεία σου δεν αλλάζουν ποτέ.",
       "fmt.title": "Μετατροπή σε",
       "fmt.oros": "Μορφές του orOS (Writer, Spreadsheet, Flashcards)",
       "fmt.oros.hint": "Ανοίγουν και διορθώνονται στις εφαρμογές του orOS, και συγχρονίζονται.",
@@ -133,6 +141,12 @@
       "fmt.n.tex": "LaTeX (.tex)", "fmt.n.typ": "Typst (.typ)", "fmt.n.rst": "reStructuredText (.rst)", "fmt.n.org": "Org (.org)",
       "fmt.n.adoc": "AsciiDoc (.adoc)", "fmt.n.fb2": "FictionBook (.fb2)", "fmt.n.ipynb": "Σημειωματάριο Jupyter (.ipynb)",
       "fmt.n.wiki": "MediaWiki (.wiki)", "fmt.n.opml": "Διάρθρωση (.opml)", "fmt.n.dj": "Djot (.dj)",
+      "fmt.g.doc": "Έγγραφα", "fmt.g.pic": "Εικόνες",
+      "fmt.pic.hint": "Κάθε εικόνα σε αυτή τη μορφή (και HEIC του iPhone, RAW φωτογραφικής μηχανής, .psd του Photoshop), πάνω στη συσκευή, με το ImageMagick. Την πρώτη φορά κατεβάζει μία φορά το ImageMagick (περίπου 16 MB) και μετά δουλεύει χωρίς internet.",
+      "fmt.n.png": "PNG (.png)", "fmt.n.jpg": "JPEG (.jpg)", "fmt.n.webp": "WebP (.webp)", "fmt.n.avif": "AVIF (.avif)",
+      "fmt.n.jxl": "JPEG XL (.jxl)", "fmt.n.tiff": "TIFF (.tiff)", "fmt.n.gif": "GIF (.gif)", "fmt.n.bmp": "Bitmap (.bmp)",
+      "fmt.n.ico": "Εικονίδιο (.ico)", "fmt.n.qoi": "QOI (.qoi)", "fmt.n.jp2": "JPEG 2000 (.jp2)", "fmt.n.tga": "Targa (.tga)",
+      "fmt.n.pdf": "PDF με την εικόνα (.pdf)",
       "out.title": "Πού πάνε τα αρχεία orOS", "out.titleAny": "Πού πάνε τα αρχεία που μετατράπηκαν",
       "out.zip": "Λήψη όλων ως .zip", "out.folder": "Αποθήκευση σε φάκελο στα Αρχεία", "out.each": "Αποθήκευση ενός ενός",
       "out.zip.hint": "Ένα .zip με όλα τα αρχεία που μετατράπηκαν, κατεβαίνει όταν τελειώσει η λίστα.",
@@ -244,7 +258,7 @@
   function targetOf(name) {
     if (prefs.fmt === "oros" || !anyFmt()) return C.targetFor(name);
     var A = anyFmt();
-    return A.plan(name, prefs.fmt) ? { app: "anyformat", script: "converter/anyformat.js", to: prefs.fmt, from: A.from } : null;
+    return A.plan(name, prefs.fmt) ? { app: "anyformat", script: "converter/anyformat.js", to: prefs.fmt, from: A.fromFor(prefs.fmt) } : null;
   }
   // The choice in effect: "folder" needs Files.
   function outMode() { return prefs.out === "folder" && !fsApi() ? "zip" : prefs.out; }
@@ -378,7 +392,7 @@
   }
 
   function pickFiles() {
-    var dlg = dialogHost(), acc = (prefs.fmt !== "oros" && anyFmt() ? anyFmt().from : R.extensions()).join(",");
+    var dlg = dialogHost(), acc = (prefs.fmt !== "oros" && anyFmt() ? anyFmt().fromFor(prefs.fmt) : R.extensions()).join(",");
     if (dlg && typeof dlg.openFiles === "function") {
       dlg.openFiles(acc).then(function (files) { if (files && files.length) addFiles(files, false); });
       return;
@@ -547,14 +561,23 @@
     if (!sel.options.length) {
       var o = document.createElement("option");
       o.value = "oros"; o.textContent = t("fmt.oros"); sel.appendChild(o);
-      (A ? A.to : []).forEach(function (x) {
-        var op = document.createElement("option");
-        op.value = x; op.textContent = t("fmt.n." + x.slice(1)); sel.appendChild(op);
+      [["fmt.g.doc", A ? A.docTo : []], ["fmt.g.pic", A ? A.picTo : []]].forEach(function (g) {
+        if (!g[1].length) return;
+        var grp = document.createElement("optgroup");
+        grp.label = t(g[0]);
+        g[1].forEach(function (x) {
+          var op = document.createElement("option");
+          op.value = x; op.textContent = t("fmt.n." + x.slice(1)); grp.appendChild(op);
+        });
+        sel.appendChild(grp);
       });
     }
     sel.value = A || prefs.fmt === "oros" ? prefs.fmt : "oros";
-    $("fmt-hint").textContent = t(sel.value === "oros" ? "fmt.oros.hint" : "fmt.other.hint");
+    if (sel.value !== prefs.fmt) sel.value = "oros";
+    var pic = A && A.picTo.indexOf(sel.value) !== -1;
+    $("fmt-hint").textContent = t(sel.value === "oros" ? "fmt.oros.hint" : pic ? "fmt.pic.hint" : "fmt.other.hint");
     $("out-title").textContent = t(sel.value === "oros" ? "out.title" : "out.titleAny");
+    dropHint();
   }
   // A new format gives the waiting rows a new target.
   function retarget() {
@@ -975,6 +998,16 @@
     document.title = t("app.name") + " · orOS";
     $("clear-btn").innerHTML = ICON.clear;
     setLabel($("clear-btn"), t("btn.clear"));
+    dropHint();
+  }
+  // The drop hint follows «Convert to»: orOS's own formats, or which
+  // files become the chosen format.
+  function dropHint() {
+    var A = anyFmt();
+    if (prefs.fmt !== "oros" && A && A.fromFor(prefs.fmt).length) {
+      $("drop-hint").textContent = t("drop.hint.to", { fmt: t("fmt.n." + prefs.fmt.slice(1)), list: A.fromFor(prefs.fmt).join(" ") });
+      return;
+    }
     var doc = C.registry.byApp("writer"), sheet = C.registry.byApp("spreadsheet"), cards = C.registry.byApp("flashcards");
     $("drop-hint").textContent = t("drop.hint", {
       doc: doc ? doc.from.join(" ") : "",
