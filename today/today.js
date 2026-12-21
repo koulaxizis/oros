@@ -247,6 +247,14 @@
       "w.owed": "Owed to you · you owe", "d.owed": "What clients owe you, by how late, and the bills and creators' shares you still have to pay, from Billing and Shop",
       "ow.total": "{a} from {n} documents", "ow.due": "Not due yet", "ow.a": "1–30 days late", "ow.b": "31–60 days late", "ow.c": "Over 60 days late",
       "ow.nothing": "Nobody owes you anything.", "ow.iowe": "You owe:", "ow.bills": "bills {a} ({n})", "ow.creators": "creators {a} ({s})",
+      "w.cats": "Categories", "d.cats": "Where the money went (or came from) by category, over the period you pick, from Budget",
+      "w.plan": "Plan and actual", "d.plan": "This year's plan from Budget against what happened, month by month",
+      "w.clients": "Clients", "d.clients": "Who brought in the most in the last 12 months, from Billing's issued documents",
+      "w.week": "Sales by week", "d.week": "Billing's issued documents over the last 8 weeks",
+      "ct.out": "Expenses · {p}", "ct.in": "Income · {p}", "ct.list": "See the entries",
+      "pl.in": "Income {y}: {a} of {p} planned (planned months so far)", "pl.out": "Expenses {y}: {a} of {p} planned (planned months so far)", "pl.tip": "{a} of {p}", "pl.actual": "Actual", "pl.plan": "Plan",
+      "cl.sub": "Last 12 months, issued documents", "wk.sub": "This week {a}", "wk.prev": "last week {a}", "wk.aria": "Sales by week, this week {a}", "wk.of": "Week of {d}",
+      "op.k": "Show", "op.kO": "Expenses", "op.kI": "Income",
       "w.titles": "Best titles", "d.titles": "Your shop's best titles this year and this month's orders, from Shop",
       "ti.month": "This month: {o} orders {g}", "ti.q": "{q} sold", "ti.aria": "Best titles of the year",
       "w.ai": "AI use · this month", "d.ai": "What the Assistant used on your own AI keys this month, and Claude's requests through orOS Gate today",
@@ -465,6 +473,14 @@
       "w.owed": "Σου χρωστάνε · χρωστάς", "d.owed": "Τι σου χρωστάνε οι πελάτες, ανάλογα με την καθυστέρηση, και οι λογαριασμοί και τα μερίδια δημιουργών που έχεις να πληρώσεις, από την Τιμολόγηση και το Κατάστημα",
       "ow.total": "{a} από {n} παραστατικά", "ow.due": "Δεν έληξαν", "ow.a": "1–30 μέρες καθυστέρηση", "ow.b": "31–60 μέρες καθυστέρηση", "ow.c": "Πάνω από 60 μέρες",
       "ow.nothing": "Κανείς δεν σου χρωστάει.", "ow.iowe": "Χρωστάς:", "ow.bills": "λογαριασμοί {a} ({n})", "ow.creators": "δημιουργοί {a} ({s})",
+      "w.cats": "Κατηγορίες", "d.cats": "Πού πήγαν (ή από πού ήρθαν) τα χρήματα ανά κατηγορία, στην περίοδο που διαλέγεις, από τα Έσοδα & Έξοδα",
+      "w.plan": "Πλάνο και πραγματικά", "d.plan": "Το φετινό πλάνο από τα Έσοδα & Έξοδα απέναντι σε ό,τι έγινε, μήνα με μήνα",
+      "w.clients": "Πελάτες", "d.clients": "Ποιοι έφεραν τα περισσότερα τους τελευταίους 12 μήνες, από τα εκδομένα παραστατικά της Τιμολόγησης",
+      "w.week": "Πωλήσεις ανά εβδομάδα", "d.week": "Τα εκδομένα παραστατικά της Τιμολόγησης τις τελευταίες 8 εβδομάδες",
+      "ct.out": "Έξοδα · {p}", "ct.in": "Έσοδα · {p}", "ct.list": "Δες τις κινήσεις",
+      "pl.in": "Έσοδα {y}: {a} από {p} του πλάνου (στους μήνες με πλάνο ως τώρα)", "pl.out": "Έξοδα {y}: {a} από {p} του πλάνου (στους μήνες με πλάνο ως τώρα)", "pl.tip": "{a} από {p}", "pl.actual": "Πραγματικά", "pl.plan": "Πλάνο",
+      "cl.sub": "Τελευταίοι 12 μήνες, εκδομένα παραστατικά", "wk.sub": "Αυτή την εβδομάδα {a}", "wk.prev": "την προηγούμενη {a}", "wk.aria": "Πωλήσεις ανά εβδομάδα, αυτή την εβδομάδα {a}", "wk.of": "Εβδομάδα από {d}",
+      "op.k": "Δείχνει", "op.kO": "Έξοδα", "op.kI": "Έσοδα",
       "w.titles": "Κορυφαίοι τίτλοι", "d.titles": "Οι τίτλοι του καταστήματός σου με τις περισσότερες πωλήσεις φέτος και οι παραγγελίες του μήνα, από το Κατάστημα",
       "ti.month": "Αυτόν τον μήνα: {o} παραγγελίες {g}", "ti.q": "{q} πωλήσεις", "ti.aria": "Κορυφαίοι τίτλοι της χρονιάς",
       "w.ai": "Χρήση AI · αυτόν τον μήνα", "d.ai": "Τι χρησιμοποίησε ο Βοηθός με τα δικά σου κλειδιά AI αυτόν τον μήνα, και τα αιτήματα του Claude μέσω του orOS Gate σήμερα",
@@ -707,6 +723,17 @@
       localStorage.setItem("oros-today-focus", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 6: the four new charts join a saved layout once.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-charts2")) return;
+      localStorage.setItem("oros-today-charts2", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["cats", "plan", "clients", "week"], ["flow", "owed", "titles", "kpi", "top"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1352,6 +1379,10 @@
     if (id === "flow") return flowWidget(it, res);
     if (id === "owed") return owedWidget(it, res);
     if (id === "titles") return titlesWidget(it, res);
+    if (id === "cats") return catsWidget(it, res);
+    if (id === "plan") return planWidget(it, res);
+    if (id === "clients") return clientsWidget(it, res);
+    if (id === "week") return weekWidget(it, res);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -2241,10 +2272,11 @@
   }
   // Proposal 11 (BR-TODAY-61): the card's own settings (layout.js OPTS),
   // one select each; the first choice is the default.
-  var OPT_DEF = { per: "op.follow", ly: "op.show", days: "", rows: "op.auto" };
+  var OPT_DEF = { per: "op.follow", ly: "op.show", days: "", rows: "op.auto", k: "op.kO" };
   function optLabel(k, v) {
     if (k === "per") return t("pd." + v);
     if (k === "ly") return t("op.hide");
+    if (k === "k") return t("op.kI");
     return v;
   }
   function optTools(it, more) {
@@ -3201,7 +3233,7 @@
   function statsLoad(res) {
     var H = host(), my = ++statsSeq;
     var on = L.ids(layout);
-    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles", "tips"].some(function (id) { return on.indexOf(id) >= 0; })) return;
+    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles", "tips", "cats", "plan", "clients", "week"].some(function (id) { return on.indexOf(id) >= 0; })) return;
     H.stats().then(function (o) {
       if (my !== statsSeq) return;
       var was = JSON.stringify(statsRes);
@@ -3568,6 +3600,114 @@
     });
     staleNote(box, r.shop.shops);
     return box;
+  }
+
+  // ---------- Πίνακας proposal 6 (BR-TODAY-63): four more charts ----------
+  // Categories (Budget, over the card's period), plan against actual
+  // (Budget's year plan), clients and weeks (Billing's issued
+  // documents). Read-only, amounts through cashMoney (Hide amounts).
+  function catRows(ms, key) {
+    var by = {}, order = [];
+    ms.forEach(function (m) {
+      (m[key] || []).forEach(function (c) {
+        var n = c.n || "";
+        if (!(n in by)) { by[n] = 0; order.push(n); }
+        by[n] += c.a;
+      });
+    });
+    return order.map(function (n) { return { n: n, a: by[n] }; }).filter(function (x) { return x.a > 0; })
+      .sort(function (a, b) { return b.a - a.a || (a.n < b.n ? -1 : 1); }).slice(0, 6);
+  }
+  function catsWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "cats-w", t("w.cats"), "budget");
+    var st = chartState(box, r, function (v) { return v.budget && Array.isArray(v.budget.months) && v.budget.months.some(function (m) { return (m.oc && m.oc.length) || (m.ic && m.ic.length); }); });
+    if (st !== false) return st;
+    var b = r.budget, inc = L.opt(it, "k") === "i", per = perOf(it);
+    var len = periodLen(b.months, per), ms = b.months.slice(b.months.length - len);
+    var rows = catRows(ms, inc ? "ic" : "oc");
+    box.appendChild(el("div", "more", t(inc ? "ct.in" : "ct.out", { p: t("pd." + per) })));
+    if (!rows.length) { box.appendChild(el("div", "more", t("k.none"))); return box; }
+    box.appendChild(ddList(rows, b.cur));
+    var last = ms[ms.length - 1];
+    box.appendChild(ddGo(t("ct.list"), "budget", { list: inc ? "i" : "o", mk: last.mk }));
+    return box;
+  }
+  function planWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "plan-w", t("w.plan"), "budget");
+    var st = chartState(box, r, function (v) { return v.budget && v.budget.plan && Array.isArray(v.budget.plan.months); });
+    if (st !== false) return st;
+    var b = r.budget, pl = b.plan, k = L.opt(it, "k") === "i" ? "i" : "o", cur = b.cur;
+    var nowM = +res.today.slice(5, 7), ms = pl.months;
+    var P = 0, A = 0;
+    // the sums cover only the months that have a plan, up to this one
+    ms.slice(0, nowM).forEach(function (m) { if (m["p" + k] > 0) { P += m["p" + k]; A += m["a" + k]; } });
+    box.appendChild(el("div", "more", t(k === "i" ? "pl.in" : "pl.out", { a: cashMoney(A, cur), p: cashMoney(P, cur), y: pl.y })));
+    var hi = 1;
+    ms.forEach(function (m) { hi = Math.max(hi, m["p" + k], m["a" + k]); });
+    var W = 600, Hh = 150, top = 8, base = 124, slot = W / 12, bw = Math.max(4, slot * 0.5);
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + Hh, class: "flow-chart plan-chart", role: "img", "aria-label": t(k === "i" ? "pl.in" : "pl.out", { a: cashMoney(A, cur), p: cashMoney(P, cur), y: pl.y }) });
+    function h(v) { return (base - top) * v / hi; }
+    ms.forEach(function (m, i) {
+      var x = i * slot + slot / 2, p = m["p" + k], a = i < nowM ? m["a" + k] : 0;
+      var over = k === "o" ? a > p && p > 0 : a < p && i < nowM - 1;
+      var ra = svgEl("rect", { x: (x - bw / 2).toFixed(1), y: (base - h(a)).toFixed(1), width: bw.toFixed(1), height: Math.max(0, h(a)).toFixed(1), rx: 2, class: "bar-" + (k === "i" ? "in" : "out") + (over ? " over" : "") });
+      var tt = svgEl("title");
+      tt.textContent = monthShort(m.mk) + ": " + t("pl.tip", { a: cashMoney(a, cur), p: cashMoney(p, cur) });
+      ra.appendChild(tt);
+      svg.appendChild(ra);
+      if (p > 0) svg.appendChild(svgEl("line", { x1: (x - bw / 2 - 3).toFixed(1), x2: (x + bw / 2 + 3).toFixed(1), y1: (base - h(p)).toFixed(1), y2: (base - h(p)).toFixed(1), class: "plan-line" }));
+      var lab = svgEl("text", { x: x.toFixed(1), y: Hh - 8, "text-anchor": "middle", class: "bar-lab" + (i === nowM - 1 ? " now" : "") });
+      lab.textContent = monthShort(m.mk);
+      svg.appendChild(lab);
+    });
+    box.appendChild(svg);
+    var leg = el("div", "chart-leg");
+    var l1 = el("span", "leg " + (k === "i" ? "in" : "out")); l1.appendChild(el("i")); l1.appendChild(document.createTextNode(t("pl.actual")));
+    var l2 = el("span", "leg plan"); l2.appendChild(el("i")); l2.appendChild(document.createTextNode(t("pl.plan")));
+    leg.appendChild(l1); leg.appendChild(l2);
+    box.appendChild(leg);
+    return box;
+  }
+  function clientsWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "clients-w", t("w.clients"), "invoices");
+    var st = chartState(box, r, function (v) { return v.invoices && Array.isArray(v.invoices.cli) && v.invoices.cli.length; });
+    if (st !== false) return st;
+    var iv = r.invoices;
+    box.appendChild(el("div", "more", t("cl.sub")));
+    box.appendChild(ddList(iv.cli.map(function (c) { return { n: c.who, a: c.a }; }), iv.cur));
+    return box;
+  }
+  function weekWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "week-w", t("w.week"), "invoices");
+    var st = chartState(box, r, function (v) { return v.invoices && Array.isArray(v.invoices.wk) && v.invoices.wk.some(function (w) { return w.a; }); });
+    if (st !== false) return st;
+    var iv = r.invoices, wk = iv.wk, cur = iv.cur, n = wk.length, now = wk[n - 1], prev = wk[n - 2];
+    box.appendChild(el("div", "more", t("wk.sub", { a: cashMoney(now.a, cur) }) + (prev ? " · " + t("wk.prev", { a: cashMoney(prev.a, cur) }) : "")));
+    var hi = 1;
+    wk.forEach(function (w) { hi = Math.max(hi, w.a); });
+    var W = 600, Hh = 140, top = 8, base = 114, slot = W / n, bw = Math.max(6, slot * 0.55);
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + Hh, class: "flow-chart week-chart", role: "img", "aria-label": t("wk.aria", { a: cashMoney(now.a, cur) }) });
+    wk.forEach(function (w, i) {
+      var x = i * slot + slot / 2, v = Math.max(0, w.a), hh = (base - top) * v / hi;
+      var rc = svgEl("rect", { x: (x - bw / 2).toFixed(1), y: (base - hh).toFixed(1), width: bw.toFixed(1), height: hh.toFixed(1), rx: 2, class: "bar-in" + (i === n - 1 ? " now" : "") });
+      var tt = svgEl("title");
+      tt.textContent = t("wk.of", { d: dayShort(w.w) }) + ": " + cashMoney(w.a, cur);
+      rc.appendChild(tt);
+      svg.appendChild(rc);
+      var lab = svgEl("text", { x: x.toFixed(1), y: Hh - 8, "text-anchor": "middle", class: "bar-lab" + (i === n - 1 ? " now" : "") });
+      lab.textContent = dayShort(w.w);
+      svg.appendChild(lab);
+    });
+    box.appendChild(svg);
+    return box;
+  }
+  function dayShort(ymd) {
+    try { return new Date(ymd + "T12:00:00").toLocaleDateString(loc(), { day: "numeric", month: "numeric" }); }
+    catch (e) { return ymd.slice(8, 10) + "/" + ymd.slice(5, 7); }
   }
 
   // Πίνακας W18 (BR-TODAY-45): a chart from a shop read older than an

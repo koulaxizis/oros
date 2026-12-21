@@ -193,7 +193,19 @@
         });
       }
       months.forEach(function (mo, i) { mo.ic = top(byI[i]); mo.oc = top(byO[i]); });
-      return { cur: cur, bal: bal, months: months, py: py };
+      var out = { cur: cur, bal: bal, months: months, py: py };
+      // Πίνακας proposal 6 (BR-TODAY-63): this year's plan against what
+      // happened (plan.js yearPlan, the Plan tab's own sums), only when
+      // the year has a plan.
+      if (P && typeof P.yearPlan === "function" && Array.isArray(raw.pln) && raw.pln.some(function (c) { return c && typeof c.mk === "string" && +c.mk.slice(0, 4) === y; })) {
+        var counted = (Array.isArray(raw.tx) ? raw.tx : []).filter(function (x) {
+          return x && typeof x.d === "string" && typeof x.a === "number" && x.d <= ctx.today && !(x.src === "pl" && !(x.ac && acc[x.ac]));
+        });
+        var yp = null;
+        try { yp = P.yearPlan(raw.pln, counted, y, null, []); } catch (e) { yp = null; }
+        if (yp) out.plan = { y: y, months: yp.months.map(function (mo) { return { mk: mo.mk, pi: mo.i.p, po: mo.o.p, ai: mo.i.a, ao: mo.o.a }; }) };
+      }
+      return out;
     }
   };
 
