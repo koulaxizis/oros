@@ -58,7 +58,7 @@ test("the widget is on the board and reads only", () => {
   const i = tj.indexOf("  // ---------- Πίνακας BR-TODAY-75"), j = tj.indexOf("  // Πίνακας W7: the shell's command bar");
   assert.ok(i > 0 && j > i);
   assert.doesNotMatch(tj.slice(i, j), /localStorage|innerHTML|fetch\(|H\.act\(/);
-  assert.match(tj, /"week", "goals", "daily"\]/);
+  assert.match(tj, /"week", "goals", "daily"[,\]]/);
   assert.match(tj, /if \(id === "daily"\) return dailyWidget\(it, res\);/);
   assert.match(tj, /localStorage\.getItem\("oros-today-daily"\)/);
 });

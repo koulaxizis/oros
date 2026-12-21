@@ -4197,9 +4197,10 @@
     if (target.newItem && typeof target.newItem === "object") { openNewItem(target.newItem); return; }
     if (target.view === "reorder") { setTab("order"); return; }
     if (target.view === "reports") { setTab("reports"); return; }
-    if (target.view === "shop") {   // Πίνακας proposal 14: { view: "shop", tab: "orders", acct?, order? }
+    if (target.view === "shop") {   // Πίνακας proposal 14: { view: "shop", tab: "orders", acct?, order?, ost? } (ost "back", proposal 17)
       openShop(target.tab === "orders" ? { tab: "orders", acct: typeof target.acct === "string" ? target.acct.slice(0, 64) : "",
-        order: typeof target.order === "number" && target.order > 0 && target.order < 1e12 ? Math.floor(target.order) : 0 } : null);
+        order: typeof target.order === "number" && target.order > 0 && target.order < 1e12 ? Math.floor(target.order) : 0,
+        ost: target.ost === "back" ? "back" : "" } : null);
       return;
     }
     if (target.view === "cons") { openConsign(); return; }

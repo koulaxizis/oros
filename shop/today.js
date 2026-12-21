@@ -99,6 +99,16 @@
         // Πίνακας: the shop's sales per day (Store Pulse 1.10.0), or why not
         if (isObj(s.daily) && Array.isArray(s.daily.o) && Array.isArray(s.daily.g)) o.daily = { s: String(s.daily.s || ""), o: s.daily.o.slice(0, 92), g: s.daily.g.slice(0, 92) };
         else if (isObj(x.err) && x.err["sales.daily"]) o.dailyErr = String(x.err["sales.daily"]);
+        // Πίνακας proposal 17 (BR-TODAY-79): cancelled and refunded orders
+        // of the month and the year, beside the completed ones (counts and
+        // the refunded amount only).
+        var back = {};
+        ["month", "year"].forEach(function (k) {
+          var p = s[k];
+          if (isObj(p)) back[k] = { o: Number(p.o) || 0, ca: Number(p.ca) || 0, rf: Number(p.rf) || 0, ra: Number(p.ra) || 0 };
+        });
+        if (back.month || back.year) o.back = back;
+        if (typeof x.site === "string" && x.site) o.site = x.site.slice(0, 80);
         if (isObj(x.titles) && Array.isArray(x.titles.rows)) {
           o.titles = x.titles.rows.slice(0, 8).map(function (r) { return { n: String(r.n || ""), q: Number(r.q) || 0, s: Number(r.s) || 0 }; });
         }

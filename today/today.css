@@ -1099,3 +1099,10 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .gc-w .gc-done { flex: 0 0 auto; color: var(--text-dim); font-size: .85em; }
 .gc-w .rs-pay { flex: 0 0 auto; }
 .gc-w .rs-pay:focus-visible { outline: 2px solid var(--accent, #d4b13a); outline-offset: 2px; }
+.rt-w .rt-list { list-style: none; margin: 2px 12px 4px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rt-w .rt-row { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; }
+.rt-w .rt-k { color: var(--text-dim); }
+.rt-w .rt-v { font-weight: 600; text-align: end; }
+.rt-w .rt-p { grid-column: 1 / -1; text-align: end; color: var(--text-dim); font-size: .85em; }
+.rt-w .rt-p.late { color: var(--warn, #c0392b); font-weight: 600; }
+.rt-w .rt-acts { margin: 0 12px 8px; }

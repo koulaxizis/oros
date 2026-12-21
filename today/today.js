@@ -217,6 +217,9 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.returns": "Cancellations and refunds", "d.returns": "Your shop's cancelled and refunded orders this month and this year, against the completed ones",
+      "rt.mo": "This month", "rt.yr": "This year", "rt.line": "{c} cancelled · {r} refunded", "rt.amt": "{a} refunded", "rt.rate": "{p} of orders",
+      "rt.none": "No cancellations or refunds this month", "rt.see": "See them", "rt.seeFor": "See the cancelled and refunded orders of {s}",
       "w.gatechg": "Claude's changes today", "d.gatechg": "What Claude changed through orOS Gate today, on every device, with Undo",
       "gc.none": "Claude changed nothing today", "gc.items": "{n} items", "gc.item1": "1 item", "gc.undo": "Undo", "gc.undoFor": "Undo {w}", "gc.done": "Undone",
       "gc.more": "{n} more in Settings › orOS Gate", "gc.hint": "Undo opens Settings › orOS Gate and undoes that change there.", "gc.n": "{n} changes", "gc.n1": "1 change",
@@ -515,6 +518,9 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.returns": "Ακυρώσεις και επιστροφές", "d.returns": "Οι ακυρωμένες παραγγελίες και οι επιστροφές χρημάτων του καταστήματός σου τον μήνα και τη χρονιά, απέναντι στις ολοκληρωμένες",
+      "rt.mo": "Αυτόν τον μήνα", "rt.yr": "Φέτος", "rt.line": "{c} ακυρωμένες · {r} με επιστροφή", "rt.amt": "{a} επιστράφηκαν", "rt.rate": "{p} των παραγγελιών",
+      "rt.none": "Καμία ακύρωση ή επιστροφή αυτόν τον μήνα", "rt.see": "Δες τες", "rt.seeFor": "Δες τις ακυρωμένες παραγγελίες και τις επιστροφές του {s}",
       "w.gatechg": "Αλλαγές του Claude σήμερα", "d.gatechg": "Ό,τι άλλαξε σήμερα ο Claude μέσω του orOS Gate, σε κάθε συσκευή, με Αναίρεση",
       "gc.none": "Ο Claude δεν άλλαξε τίποτα σήμερα", "gc.items": "{n} στοιχεία", "gc.item1": "1 στοιχείο", "gc.undo": "Αναίρεση", "gc.undoFor": "Αναίρεση: {w}", "gc.done": "Αναιρέθηκε",
       "gc.more": "{n} ακόμη στις Ρυθμίσεις › orOS Gate", "gc.hint": "Η Αναίρεση ανοίγει τις Ρυθμίσεις › orOS Gate και αναιρεί εκεί αυτή την αλλαγή.", "gc.n": "{n} αλλαγές", "gc.n1": "1 αλλαγή",
@@ -863,6 +869,18 @@
       localStorage.setItem("oros-today-focus", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 17: Cancellations and refunds joins a saved layout
+  // once, after Shop sales per day.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-returns")) return;
+      localStorage.setItem("oros-today-returns", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["returns"], ["daily", "week", "titles"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1712,6 +1730,7 @@
     if (id === "tax") return taxWidget(it, res);
     if (id === "sync") return syncWidget(it);
     if (id === "gatechg") return gatechgWidget(it);
+    if (id === "returns") return returnsWidget(it, res);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -4607,6 +4626,60 @@
     return box;
   }
 
+  // ---------- Πίνακας proposal 17 (BR-TODAY-79): cancellations and refunds ----------
+  // Store Pulse's cancelled and refunded orders of the month and the
+  // year (shop provider stats back: counts and the refunded amount), as
+  // a share of the orders (completed + cancelled). «See them» opens
+  // Stock's shop orders on «Cancelled or refunded». Read only.
+  function rtPct(v) {
+    try { return new Intl.NumberFormat(loc(), { style: "percent", maximumFractionDigits: 1 }).format(v); } catch (e) { return Math.round(v * 100) + "%"; }
+  }
+  function returnsWidget(it, res) {
+    var r = statsOf(res), H = host();
+    var box = chartShell(it, "rt-w", t("w.returns"), "");
+    var st = chartState(box, r, function (v) { return v.shop && (v.shop.shops || []).some(function (x) { return x.back; }); });
+    if (st !== false) return st;
+    var stock = (res.apps || []).some(function (a) { return a.id === "stock"; });
+    r.shop.shops.forEach(function (x) {
+      if (!x.back) return;
+      var name = x.site || x.a, cur = x.cur || "EUR";
+      if (r.shop.shops.length > 1) box.appendChild(el("div", "day-head", name));
+      var ul = el("ul", "rt-list");
+      [["month", "rt.mo"], ["year", "rt.yr"]].forEach(function (k) {
+        var p = x.back[k[0]];
+        if (!p || (k[0] === "year" && it.size === "S")) return;
+        var li = el("li", "rt-row");
+        li.appendChild(el("span", "rt-k", t(k[1])));
+        if (!p.ca && !p.rf) {
+          li.appendChild(el("span", "rt-v", k[0] === "month" ? t("rt.none") : t("rt.line", { c: 0, r: 0 })));
+        } else {
+          var all = p.o + p.ca, share = all > 0 ? (p.ca + p.rf) / all : 0;
+          li.appendChild(el("span", "rt-v", t("rt.line", { c: p.ca, r: p.rf })));
+          var sub = (p.ra ? t("rt.amt", { a: cashMoney(p.ra, cur) }) : "") + (all > 0 ? (p.ra ? " · " : "") + t("rt.rate", { p: rtPct(share) }) : "");
+          if (sub) li.appendChild(el("span", "rt-p" + (share >= 0.1 ? " late" : ""), sub));
+        }
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      var m = x.back.month || {};
+      if (H && (m.ca || m.rf || (x.back.year && (x.back.year.ca || x.back.year.rf)))) {
+        var b = el("button", "det-act rt-see", t("rt.see"));
+        b.type = "button";
+        b.setAttribute("aria-label", t("rt.seeFor", { s: name }));
+        b.addEventListener("click", function () {
+          if (editing) return;
+          if (stock) H.open("stock", { view: "shop", tab: "orders", acct: x.a, ost: "back" });
+          else H.open("shop");
+        });
+        var row = el("div", "det-acts rt-acts");
+        row.appendChild(b);
+        box.appendChild(row);
+      }
+    });
+    staleNote(box, r.shop.shops);
+    return box;
+  }
+
   // ---------- Πίνακας proposal 28 (BR-TODAY-78): Claude's changes ----------
   // What Claude changed through orOS Gate today, on every device (host
   // gateChanges: the Gate's synced change list), newest first. Undo opens
@@ -4840,7 +4913,7 @@
   function statsLoad(res) {
     var H = host(), my = ++statsSeq;
     var on = L.ids(layout);
-    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles", "tips", "cats", "plan", "clients", "week", "goals", "daily"].some(function (id) { return on.indexOf(id) >= 0; }) && !on.some(L.isCust)) return;
+    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles", "tips", "cats", "plan", "clients", "week", "goals", "daily", "returns"].some(function (id) { return on.indexOf(id) >= 0; }) && !on.some(L.isCust)) return;
     H.stats().then(function (o) {
       if (my !== statsSeq) return;
       var was = JSON.stringify(statsRes);

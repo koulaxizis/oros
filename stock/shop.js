@@ -44,7 +44,7 @@
       sent: "Sent to the shop: {n}", sendFail: "{n} could not be sent",
       took: "Counted at the shop's quantity", countRef: "WooCommerce",
       importFirst: "Import the products first: these shop products aren't in Stock yet.",
-      ord: "Status", ordOpen: "To process", ordDone: "Completed", ordAll: "All",
+      ord: "Status", ordOpen: "To process", ordDone: "Completed", ordBack: "Cancelled or refunded", ordAll: "All",
       ordLoad: "Show orders", ordLoading: "Reading orders…", ordNone: "No orders in the last 30 days.",
       ordDays: "Last 30 days, newest first.",
       recSale: "Record the sale", recorded: "Sale recorded", invoice: "Invoice", crm: "Customer in CRM",
@@ -79,7 +79,7 @@
       sent: "Στάλθηκαν στο κατάστημα: {n}", sendFail: "{n} δεν στάλθηκαν",
       took: "Καταμετρήθηκε στην ποσότητα του καταστήματος", countRef: "WooCommerce",
       importFirst: "Κάνε πρώτα εισαγωγή: αυτά τα προϊόντα του καταστήματος δεν είναι ακόμα στο Απόθεμα.",
-      ord: "Κατάσταση", ordOpen: "Προς εκτέλεση", ordDone: "Ολοκληρωμένες", ordAll: "Όλες",
+      ord: "Κατάσταση", ordOpen: "Προς εκτέλεση", ordDone: "Ολοκληρωμένες", ordBack: "Ακυρωμένες ή με επιστροφή", ordAll: "Όλες",
       ordLoad: "Δείξε τις παραγγελίες", ordLoading: "Διαβάζω τις παραγγελίες…", ordNone: "Καμία παραγγελία τις τελευταίες 30 ημέρες.",
       ordDays: "Τελευταίες 30 ημέρες, οι νεότερες πρώτες.",
       recSale: "Καταχώριση πώλησης", recorded: "Η πώληση καταχωρίστηκε", invoice: "Παραστατικό", crm: "Πελάτης στο CRM",
@@ -148,7 +148,7 @@
     }
     var tab = start ? "orders" : "products";
     var mark = start && typeof start.order === "number" && start.order > 0 ? start.order : 0, autoLoad = !!start, allAges = false;
-    if (start) { cache.ost = "open"; cache.orders = null; }
+    if (start) { cache.ost = start.ost === "back" ? "back" : "open"; cache.orders = null; }
 
     function toSettings() {
       dlg.close();
@@ -370,9 +370,10 @@
     }
 
     // ---------- Orders ----------
-    var ST = { open: "processing,on-hold,pending", done: "completed", all: "" };
+    // Πίνακας proposal 17: "back" = cancelled and refunded orders
+    var ST = { open: "processing,on-hold,pending", done: "completed", back: "cancelled,refunded", all: "" };
     function drawOrders(pane) {
-      var sel = api.selectInput([["open", t("ordOpen")], ["done", t("ordDone")], ["all", t("ordAll")]], cache.ost);
+      var sel = api.selectInput([["open", t("ordOpen")], ["done", t("ordDone")], ["back", t("ordBack")], ["all", t("ordAll")]], cache.ost);
       var status = el("p", "hint");
       status.setAttribute("aria-live", "polite");
       function load() {
