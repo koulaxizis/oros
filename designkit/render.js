@@ -332,7 +332,7 @@
       objs[it.id] = { w: Math.max(0, it.w), h: Math.max(0, it.h) };
       anchored[it.id] = it;
     });
-    var styles = { ps: doc.pstyles, cs: doc.cstyles, obj: objs };
+    var styles = { ps: doc.pstyles, cs: doc.cstyles, obj: objs, hyx: hyxOfDoc(doc) };
     var masterIds = {};
     doc.masters.forEach(function (m) { masterIds[m.id] = 1; });
     var out = { frames: {}, master: {}, overset: {}, placed: {}, pageOf: idx, labels: labels };
@@ -430,7 +430,7 @@
           if (pg && pg.ms) owners.push(pg.ms);
           return geom(f, { pageLabel: pi.label, pageCount: pages.length, pg: f.pg, no: pi.no }, exclFor(f, owners, pi.side, f.pg));
         });
-        var sty = { ps: styles.ps, cs: styles.cs, obj: styles.obj, xr: xr, notes: { kind: nCfg.kind, ps: nCfg.ps, start: nCfg.r === "story" ? 1 : n } };
+        var sty = { ps: styles.ps, cs: styles.cs, obj: styles.obj, hyx: styles.hyx, xr: xr, notes: { kind: nCfg.kind, ps: nCfg.ps, start: nCfg.r === "story" ? 1 : n } };
         var nn = st ? T.notesOf(st, sty) : null;
         if (nn) n += nn.order.length;
         var res = T.layoutChain(st || { paras: [] }, g, sty);
@@ -534,6 +534,12 @@
       out[p.id] = first !== null ? first : cur;
     });
     return out;
+  }
+
+  // the document's hyphenation exceptions (T6, setup.ext.hyx)
+  function hyxOfDoc(doc) {
+    var x = doc && doc.setup && doc.setup.ext && doc.setup.ext.hyx;
+    return Array.isArray(x) && x.length ? x : null;
   }
 
   // ---------- 2b. Preflight ----------
@@ -701,7 +707,7 @@
   // Master editing view: master frames laid out with a sample page
   // number (the prefix, like InDesign shows "A").
   function computeMasterLayout(doc, master, side) {
-    var styles = { ps: doc.pstyles, cs: doc.cstyles }, per = {}, out = { frames: {}, overset: {} };
+    var styles = { ps: doc.pstyles, cs: doc.cstyles, hyx: hyxOfDoc(doc) }, per = {}, out = { frames: {}, overset: {} };
     doc.items.forEach(function (it) {
       if (it.t !== "text" || it.pg !== master.id) return;
       if (side && it.side && it.side !== side) return;

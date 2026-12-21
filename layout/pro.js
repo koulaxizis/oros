@@ -25,6 +25,7 @@
   if (!M) return;
   function Rd() { return node ? require("../designkit/render.js") : root.orosDK && root.orosDK.render; }
   function Tb() { return node ? require("../designkit/table.js") : root.orosDK && root.orosDK.table; }
+  function Tx() { return node ? require("../designkit/text.js") : root.orosDK && root.orosDK.text; }
   var MM = 72 / 25.4;
   var PT_PER = { pt: 1, mm: MM, cm: MM * 10, in: 72, px: 72 / 96 };
 
@@ -484,6 +485,8 @@
     o.editions = editionsOut(doc, opts.docs, opts.pub);
     o.print_checks = printChecksOut(doc, opts.livePf);
     o.swatches.forEach(function (e, i) { var w = doc.swatches[i]; if (w && w.ext && w.ext.op) e.overprint = true; });
+    // T6: the document's hyphenation exceptions
+    if (Array.isArray(x.hyx) && x.hyx.length) o.hyph_exceptions = x.hyx.slice();
     if (opts.lastExport) o.last_export = opts.lastExport;
     // E2: each barcode with its ISBN, price code, place and size (its group's box)
     var bcs = [];
@@ -2069,6 +2072,32 @@
     doc.m = Math.max(now, (doc.m || 0) + 1);
     return 1;
   }
+  // T6: the document's hyphenation exceptions (setup.ext.hyx, see
+  // text.js hyphenWord): add (a word again replaces its entry), remove
+  // (by word), clear. At most 400 words and 12000 letters, so setup.ext
+  // stays far under its size limit. → number of changes
+  var HYX_WORDS = 400, HYX_CHARS = 12000;
+  function setHyphenation(doc, st, now, notes) {
+    var s = doc.setup, ext = Object.assign({}, s.ext || {}), T = Tx();
+    var cur = Array.isArray(ext.hyx) ? ext.hyx.slice() : [], before = JSON.stringify(cur);
+    var keyOf = function (w) { var x = T.hyxEntry(w); return x ? x.k : null; };
+    if (st.act === "clear") cur = [];
+    else (st.words || []).forEach(function (w) {
+      var x = T.hyxEntry(String(w));
+      if (!x) { if (notes && notes.indexOf("hyxBad") < 0) notes.push("hyxBad"); return; }
+      cur = cur.filter(function (e) { return keyOf(e) !== x.k; });
+      if (st.act === "add") cur.push(String(w).trim());
+    });
+    // the newest words stay out when the list is full
+    var total = 0, all = cur.length;
+    cur = cur.filter(function (e, i) { total += e.length; return i < HYX_WORDS && total <= HYX_CHARS; });
+    if (cur.length < all && notes && notes.indexOf("hyxFull") < 0) notes.push("hyxFull");
+    if (JSON.stringify(cur) === before) return 0;
+    if (cur.length) ext.hyx = cur; else delete ext.hyx;
+    if (Object.keys(ext).length) s.ext = ext; else delete s.ext;
+    doc.m = Math.max(now, (doc.m || 0) + 1);
+    return 1;
+  }
   // overprint: the swatches `swatch` (names, comma-separated) or the
   // colours of the frames `frame` overprint (on) or knock out (off);
   // the PDF decides overprint by colour, so a frame's colour overprints
@@ -2281,7 +2310,7 @@
     return out;
   }
 
-  var api = { settleSizes: settleSizes, sameOwnSize: sameOwnSize, setSetup: setSetup, setOverprint: setOverprint, setEdition: setEdition, editionOf: editionOf, editionsOut: editionsOut, printChecksOut: printChecksOut, titleNamed: titleNamed, pageIdsAt: pageIdsAt, addShape: addShape, gradOf: gradOf, lookOf: lookOf, isbnOk: isbnOk, issnOk: issnOk, placeBarcode: placeBarcode, pubIsbn: pubIsbn, barcodeW: barcodeW, BC_MIN: BC_MIN, spellWords: spellWords, docDict: docDict, setComment: setComment, commentsOf: commentsOf, settleChanges: settleChanges, restoreInto: restoreInto, versionsList: versionsList, versionPick: versionPick, versionCompare: versionCompare, reviewOut: reviewOut,
+  var api = { settleSizes: settleSizes, sameOwnSize: sameOwnSize, setSetup: setSetup, setHyphenation: setHyphenation, HYX_WORDS: HYX_WORDS, HYX_CHARS: HYX_CHARS, setOverprint: setOverprint, setEdition: setEdition, editionOf: editionOf, editionsOut: editionsOut, printChecksOut: printChecksOut, titleNamed: titleNamed, pageIdsAt: pageIdsAt, addShape: addShape, gradOf: gradOf, lookOf: lookOf, isbnOk: isbnOk, issnOk: issnOk, placeBarcode: placeBarcode, pubIsbn: pubIsbn, barcodeW: barcodeW, BC_MIN: BC_MIN, spellWords: spellWords, docDict: docDict, setComment: setComment, commentsOf: commentsOf, settleChanges: settleChanges, restoreInto: restoreInto, versionsList: versionsList, versionPick: versionPick, versionCompare: versionCompare, reviewOut: reviewOut,
               ratioLocked: ratioLocked, sizeTyped: sizeTyped, rotSnap: rotSnap, combinePages: combinePages, combinePart: combinePart, pageCopier: pageCopier, coverSpine: coverSpine, setPicture: setPicture, swapPicture: swapPicture, pagesBack: pagesBack, setSwatch: setSwatch, inkOf: inkOf, rotOf: rotOf, placeFree: placeFree, outLimits: outLimits, setPage: setPage, setWrap: setWrap, anchorItem: anchorItem, releaseItem: releaseItem, links: links, setSection: setSection, setPageSize: setPageSize, movePages: movePages, dupPages: dupPages, masterPages: masterPages, defMaster: defMaster, natSort: natSort, natCmp: natCmp, normPath: normPath, pathOk: pathOk, makeDoc: makeDoc, frameFor: frameFor, placePictures: placePictures,
               fullPage: fullPage, bleedTargets: bleedTargets, needPx: needPx, applyFill: applyFill, noBleed: noBleed, outline: outline, PIC: PIC,
               styleNamed: styleNamed, defStyle: defStyle, fontFor: fontFor, fontKey: fontKey, listFont: listFont, swatchFor: swatchFor, playStyles: playStyles, parseParas: parseParas, addFrame: addFrame, modFrame: modFrame, masterField: masterField, setStory: setStory, addTable: addTable, setEffects: setEffects, clearPage: clearPage, housePages: housePages, PLAY: PLAY };

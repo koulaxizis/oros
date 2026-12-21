@@ -266,6 +266,10 @@
   CATALOG.setup = { kind: "doc", args: { language: { t: "str", max: 20 }, publishing_title: { t: "str", max: 200 },
     bleed_top: MMv(-1, 25, -1), bleed_bottom: MMv(-1, 25, -1), bleed_inside: MMv(-1, 25, -1), bleed_outside: MMv(-1, 25, -1) } };
   CATALOG.overprint = { kind: "doc", args: { state: { t: "enum", v: ["", "on", "off"], def: "" }, swatch: { t: "str", max: 300 }, frame: { t: "str", max: 400 }, black: OO } };
+  // T6 (chat-20261212-2): the document's hyphenation exceptions
+  // (setup.ext.hyx): act add | remove | clear, words as "αυ-το-κί-νη-το"
+  // (breaks only there) or a word without "-" (never breaks)
+  CATALOG.hyphenation = { kind: "doc", args: { act: { t: "enum", v: ["add", "remove", "clear"], def: "add" }, words: { t: "list", of: { t: "str", max: 64 }, max: 400 } } };
   CATALOG.edition = { kind: "doc", args: { act: { t: "enum", v: ["list", "set", "remove", "export"], def: "list" }, edition: { t: "str", max: 60 },
     kind: { t: "enum", v: ["", "print", "ebook", "epub"], def: "" }, new_name: { t: "str", max: 60 }, skip_empty: OO, skip_contents: OO, skip_pages: { t: "str", max: 200 },
     cover_doc: { t: "str", max: 200 }, back_doc: { t: "str", max: 200 }, epub_layout: { t: "enum", v: ["", "reflowable", "fixed", "pictures"], def: "" }, epub_fonts: OO, epub_page_list: OO, epub_a11y: { t: "str", max: 120 },
@@ -299,7 +303,7 @@
   CATALOG.contents = { kind: "doc", args: { title_styles: { t: "str", max: 600, req: 1 }, entry_styles: { t: "str", max: 200 }, sep: { t: "str", max: 30 }, page: { t: "int", lo: 0, hi: 9999, def: 0 }, title: { t: "str", max: 120 } } };
   CATALOG.unlink = { kind: "doc", args: { frames: { t: "str", max: 4000, req: 1 } } };
   CATALOG.setname = { kind: "doc", args: { name: { t: "str", max: 120 } } };
-  var W3 = ["chain", "unlink", "para", "note", "notes", "contents", "folder", "joinset", "setname", "delete", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
+  var W3 = ["chain", "unlink", "para", "note", "notes", "contents", "folder", "joinset", "setname", "delete", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine", "hyphenation"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -437,6 +441,7 @@
     "w (or h) in mm scales it: 100% = 37.29 × 30 mm (55.44 mm wide with price_code), never under 80% (80% = 29.83 × 24 mm, the GS1 minimum scanners read); " +
     "a barcode already on that page is replaced at its place (x, y given = moved): send barcode again for another size, never framemod or group on its parts (it stops being one barcode); " +
     "a magazine: issn (\"1234-5679\", its check digit right) makes the EAN-13 977… with \"ISSN …\" above (the linked title's ISBN is not used), issue = 2 digits for the EAN-2 add-on (the issue number, e.g. 05), variant = the 2-digit price/variant code inside the EAN (default 00)" +
+    "\nhyphenation: the document's hyphenation exceptions, for the Greek words the rules cut wrong: act add (words like \"πέμ-πτη\" break only at their -, a word without - never breaks; the same word again replaces it), remove (by word, with or without -), clear (all); at most 400 words of up to 64 letters, Greek only; matched whatever the case and accents; read back as hyph_exceptions; a house style's list goes into the books made from it" +
     "\nsetup: the document's language (language: el, en, de, en-GB, grc …; auto = the linked Publishing title's), publishing_title (the Publishing title's name: the book's ISBNs, people and details come from it; none = no link), " +
     "and the bleed per side in mm (bleed_top, bleed_bottom, bleed_inside, bleed_outside; -1 = as it is; read back as bleed_mm)" +
     "\noverprint: state on | off for the colours swatch (names, comma-separated) or the colours (fill, outline, gradient) of the frames `frame`; the PDF overprints by colour, so every object in that colour does (the note names them); " +
@@ -611,6 +616,7 @@
     if (lgBad) return { ok: false, err: "setup: language is a language code such as el, en, de, en-GB or grc (auto = the Publishing title's)" };
     if (steps.some(function (st) { return st.op === "setup" && !st.language && !st.publishing_title && !(st.bleed_top >= 0 || st.bleed_bottom >= 0 || st.bleed_inside >= 0 || st.bleed_outside >= 0); })) return { ok: false, err: "setup needs language, publishing_title or a bleed side" };
     if (steps.some(function (st) { return st.op === "overprint" && (st.swatch || st.frame) && !st.state; })) return { ok: false, err: "overprint needs state on or off for swatch or frame" };
+    if (steps.some(function (st) { return st.op === "hyphenation" && st.act !== "clear" && !(st.words && st.words.length); })) return { ok: false, err: "hyphenation add and remove need words (e.g. [\"αυ-το-κί-νη-το\"], or a word without - that never breaks)" };
     if (steps.some(function (st) { return st.op === "overprint" && !st.swatch && !st.frame && !st.black; })) return { ok: false, err: "overprint needs swatch (colour names), frame (ids) or black on|off" };
     if (steps.some(function (st) { return st.op === "edition" && st.act !== "list" && !st.edition; })) return { ok: false, err: "edition set, remove and export need edition (its name, or print, ebook, epub)" };
     if (steps.some(function (st) { return st.op === "edition" && st.skip_pages && st.skip_pages !== "none" && !/^\d{1,5}(-\d{1,5})?(,\d{1,5}(-\d{1,5})?)*$/.test(String(st.skip_pages).replace(/\s+/g, "")); })) return { ok: false, err: "edition: skip_pages are page positions like 1-2,5 (none = no pages left out)" };
@@ -812,6 +818,7 @@
     if (st.op === "charstyle") return applyCharStyle(doc, st, env, now);
     if (st.op === "setup") return PRO.setSetup(doc, st, now, env.pub !== undefined ? env.pub : pubData(), env.notes);
     if (st.op === "overprint") return PRO.setOverprint(doc, st, now, env.notes);
+    if (st.op === "hyphenation") return PRO.setHyphenation(doc, st, now, env.notes);
     if (st.op === "edition") {
       if (st.act === "list" || st.act === "export") return 0;   // list: answered at once; export: Layout makes the file (proassist.js)
       return PRO.setEdition(doc, st, now, { docs: env.docs, pub: env.pub !== undefined ? env.pub : pubData() }, env.notes);

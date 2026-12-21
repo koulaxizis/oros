@@ -261,7 +261,7 @@ orosPack("de", "layout", {
  "bg.every": "Alle",
  "bg.off": "aus",
  "bg.show": "Grundlinienraster zeigen",
- "bg.hint": "Absatzformate mit „Am Grundlinienraster ausrichten“ setzen ihre Zeilen darauf, damit sie über Spalten und gegenüberliegende Seiten fluchten. „Alle“ leer lassen für kein Raster.",
+ "bg.hint": "Absatzformate mit „Am Grundlinienraster ausrichten“ setzen ihre Zeilen darauf, damit sie über Spalten und gegenüberliegende Seiten fluchten. „Alle“ leer lassen für kein Raster.", "hyx.title": "Trennausnahmen", "hyx.hint": "Ein Wort pro Zeile, für die Wörter, die die griechische Silbentrennung falsch trennt: mit seinen Trennstellen schreiben (προ-ϊ-στά-με-νος) oder ohne, dann wird es nie getrennt. Groß- und Kleinschreibung und Akzente zählen nicht. Die Liste eines Hausstils geht in die Bücher, die daraus entstehen. Höchstens 400 Wörter.", "hyx.left": "Ausgelassen (nicht Griechisch oder länger als 64 Buchstaben): {w}",
  "brk.col": "Nächste Spalte",
  "brk.page": "Nächste Seite",
  "brk.odd": "Nächste ungerade Seite",

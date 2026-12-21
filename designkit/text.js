@@ -840,7 +840,7 @@
   // as its base letter (breathings, accents and the iota subscript
   // set aside, ῃ is η), and a dialytika still starts a new syllable.
   // i18n-inline-ok: Greek consonant pairs a word can start with
-  var GR_ONSET = " βγ βδ βλ βρ γδ γκ γλ γν γρ δρ θλ θν θρ κλ κν κρ κτ μν μπ ντ πλ πν πρ πτ σβ σγ σθ σκ σλ σμ σν σπ στ σφ σχ τζ τμ τρ τσ φθ φλ φρ φτ χθ χλ χν χρ χτ ";
+  var GR_ONSET = " βγ βδ βλ βρ γδ γκ γλ γν γρ δρ θλ θν θρ κλ κν κρ κτ μν μπ ντ πλ πν πρ πτ σβ σγ σθ σκ σλ σμ σν σπ στ σφ σχ τζ τλ τμ τρ τσ φθ φλ φρ φτ χθ χλ χν χρ χτ ";
   var GR_LET = /^[\u0386\u0388-\u03CE\u1F00-\u1FBC\u1FC2-\u1FCC\u1FD0-\u1FDB\u1FE0-\u1FEC\u1FF2-\u1FFC]+$/;
   var HY_MIN = 2, baseCache = {};
   // a Greek letter → { b: its base letter, lower case, σ for ς; d: 1
@@ -851,9 +851,18 @@
     var d = ch.normalize ? ch.normalize("NFD") : ch;
     var b = d.charAt(0).toLowerCase();
     if (b === "\u03C2") b = "\u03C3";
-    return (baseCache[ch] = { b: b, d: d.indexOf("\u0308") !== -1 ? 1 : 0 });
+    return (baseCache[ch] = { b: b, d: d.indexOf("\u0308") !== -1 ? 1 : 0, a: /[\u0300\u0301\u0342]/.test(d) ? 1 : 0 });
   }
   var GR_VOW_BASE = "\u03B1\u03B5\u03B7\u03B9\u03BF\u03C5\u03C9";
+  // Vowels (T6, LAYOUT_CASE_STUDY §10): a digraph (αι ει οι υι ου αυ
+  // ευ ηυ) or a diphthong with a dialytika (αϊ εϊ οϊ αϋ εϋ: λαϊ-κός)
+  // is one unit; with the accent on its first letter only άι έι όι
+  // are (τάι-σμα), the rest part (ά-υ-λος);
+  // two units part only after the accented one (βά-σε-ων, τα-μεί-ου,
+  // ομι-λί-ες), or before an accented one after a plain α ε η ο ω
+  // (νε-ό-τε-ρος): an unaccented ι or digraph may glide into the next (δια,
+  // ποιος, προη-γού-με-νος), so the word is not cut there.
+  var GR_DI = " αι ει οι υι ου αυ ευ ηυ ", GR_DIA = " αι ει οι αυ ευ ";
   // word → offsets where it may break (a "-" then shows)
   function hyphenGreek(word) {
     var out = [], n = word.length;
@@ -862,25 +871,78 @@
     for (var i = 0; i < n; i++) bs.push(grBase(word[i]));
     var w = bs.map(function (x) { return x.b; }).join("");
     var vow = function (k) { return GR_VOW_BASE.indexOf(w[k]) !== -1; };
+    // the vowel unit starting at k → its end
+    var unitEnd = function (k) {
+      if (k + 1 < n && vow(k + 1)) {
+        var pr = " " + w[k] + w[k + 1] + " ";
+        // an accent on the first: άι έι όι still sound as one (τάι-σμα)
+        if (!bs[k].a ? (bs[k + 1].d ? GR_DIA : GR_DI).indexOf(pr) !== -1 : !bs[k + 1].d && " αι ει οι ".indexOf(pr) !== -1) return k + 2;
+      }
+      return k + 1;
+    };
+    var unitAcc = function (a, b) { for (var j = a; j < b; j++) if (bs[j].a) return 1; return 0; };
     var k = 0;
     while (k < n && !vow(k)) k++;
     while (k < n) {
-      // the end of this vowel group
-      var e = k + 1;
-      while (e < n && vow(e) && !bs[e].d) e++;
+      // the end of this vowel unit
+      var e = unitEnd(k);
       if (e >= n) break;
-      if (vow(e)) { out.push(e); k = e; continue; }
+      if (vow(e)) {
+        // or before an accented one after α ε η ο ω (νε-ό-τε-ρος)
+        if (unitAcc(k, e) || (e - k === 1 && "αεηοω".indexOf(w[k]) !== -1 && unitAcc(e, unitEnd(e)))) out.push(e);
+        k = e;
+        continue;
+      }
       // consonants up to the next vowel
       var c = e;
       while (c < n && !vow(c)) c++;
       if (c >= n) break;
       var at;
       if (c - e === 1) at = e;
+      // μπ, ντ, γκ before another consonant but λ, ρ: the nasal stays
+      // (πέμ-πτη, παν-τζού-ρια; κέ-ντρο, συ-γκρί-νω go on whole)
+      else if (c - e >= 3 && " μπ ντ γκ ".indexOf(" " + w.substr(e, 2) + " ") !== -1 && w[e + 2] !== "λ" && w[e + 2] !== "ρ" && GR_ONSET.indexOf(" " + w.substr(e + 1, 2) + " ") !== -1) at = e + 1;
       else at = GR_ONSET.indexOf(" " + w.substr(e, 2) + " ") !== -1 ? e : e + 1;
       out.push(at);
       k = c;
     }
     return out.filter(function (o) { return o >= HY_MIN && n - o >= HY_MIN; });
+  }
+  // Hyphenation exceptions (T6): the document's own list
+  // (setup.ext.hyx, styles.hyx), up to 2000 words of up to 64 letters:
+  // "αυ-το-κί-νη-το" breaks only there, a word without "-" never
+  // breaks. Matched by base letters (case, accents and breathings
+  // aside). Greek words only, as the hyphenation itself.
+  var HYX_MAX = 2000, HYX_LEN = 64, curHyx = null, curHyxSrc = null, hyxMemo = { k: null, m: null };
+  function hyKey(word) { var s = ""; for (var i = 0; i < word.length; i++) s += grBase(word[i]).b; return s; }
+  function hyxEntry(e) {
+    var raw = typeof e === "string" ? e.trim() : "";
+    var word = raw.replace(/-/g, "");
+    if (!raw || raw.length > HYX_LEN || word.length < 2 || !GR_LET.test(word)) return null;
+    var at = [], k = 0;
+    for (var i = 0; i < raw.length; i++) {
+      if (raw[i] !== "-") { k++; continue; }
+      if (k > 0 && k < word.length && at[at.length - 1] !== k) at.push(k);
+    }
+    return { w: word, k: hyKey(word), at: at };
+  }
+  // the list → { key: offsets } or null
+  function hyxOf(list) {
+    if (!Array.isArray(list) || !list.length) return null;
+    var key = list.length + "\n" + list.join("\n");
+    if (hyxMemo.k === key) return hyxMemo.m;
+    var map = {}, n = 0;
+    for (var i = 0; i < list.length && n < HYX_MAX; i++) {
+      var x = hyxEntry(list[i]);
+      if (x) { map[x.k] = x.at; n++; }
+    }
+    hyxMemo = { k: key, m: n ? map : null };
+    return hyxMemo.m;
+  }
+  // where a word breaks with the list (the list wins, else the rules)
+  function hyphenWord(word, list) {
+    var map = list === undefined ? curHyx : hyxOf(list), x = map ? map[hyKey(word)] : undefined;
+    return x !== undefined ? x.slice() : hyphenGreek(word);
   }
   // A word token's break points as tokens (one-part words; the "h"
   // tokens take no character: auto 1).
@@ -890,7 +952,7 @@
     toks.forEach(function (tk) {
       var p = tk.k === "w" && tk.parts.length === 1 ? tk.parts[0] : null;
       var m = p && p.t !== null && p.t.length === p.n ? EDGE.exec(p.t) : null;
-      var at = m ? hyphenGreek(m[2]).map(function (o) { return o + m[1].length; }) : [];
+      var at = m ? hyphenWord(m[2]).map(function (o) { return o + m[1].length; }) : [];
       if (!at.length) { out.push(tk); return; }
       var from = 0;
       at.concat([p.t.length]).forEach(function (o, k) {
@@ -1146,8 +1208,8 @@
       var b = notes.base, sz = Math.max(5, Math.round(b.size * 0.8 * 10) / 10);
       ps = ps.concat([{ id: "_fn", m: 0, name: "", base: "ps-base", size: sz, lead: b.lead > 0 ? Math.max(sz * 1.15, b.lead * 0.8) : 0, align: b.align === "j" ? "j" : "l", sb: 0, sa: 1, fi: 0, li: 0, ri: 0, ext: { brk: "" } }]);
     }
-    var keepO = curObjs, keepN = curNotes, keepX = curXr;
-    var res = layoutChain({ paras: noteParas(notes, [id]) }, [{ id: "_fn", w: w, h: 1e6 }], { ps: ps, cs: st.cs });
+    var keepO = curObjs, keepN = curNotes, keepX = curXr, keepH = curHyxSrc;
+    var res = layoutChain({ paras: noteParas(notes, [id]) }, [{ id: "_fn", w: w, h: 1e6 }], { ps: ps, cs: st.cs, hyx: keepH });
     curObjs = keepO; curNotes = keepN; curXr = keepX;
     var ls = res.frames._fn.lines, last = ls[ls.length - 1];
     return { lines: ls, h: last ? last.y + last.d + 2 : 0 };
@@ -1344,6 +1406,8 @@
     var psMap = byId(styles.ps), csMap = byId(styles.cs);
     curObjs = styles.obj || null;
     curXr = styles.xr || null;
+    curHyxSrc = styles.hyx || null;
+    curHyx = hyxOf(curHyxSrc);
     var notes = curNotes = notesOf(story, styles);
     var out = { frames: {}, overset: false, placedParas: 0 };
     frames.forEach(function (f) { out.frames[f.id] = { lines: [] }; });
@@ -1504,7 +1568,7 @@
     function cellLines(text, psId, w) {
       var keepO = curObjs, keepN = curNotes, keepX = curXr;
       var cp = String(text || "").split("\n").map(function (s) { return { ps: psId, runs: [{ t: s }] }; });
-      var res = layoutChain({ paras: cp }, [{ id: "_tc", w: Math.max(1, w), h: 1e6 }], { ps: styles.ps, cs: styles.cs });
+      var res = layoutChain({ paras: cp }, [{ id: "_tc", w: Math.max(1, w), h: 1e6 }], { ps: styles.ps, cs: styles.cs, hyx: styles.hyx });
       curObjs = keepO; curNotes = keepN; curXr = keepX;
       var ls = res.frames._tc.lines, last = ls[ls.length - 1];
       return { lines: ls, h: last ? last.y + (last.d || 0) : 0 };
@@ -2050,7 +2114,7 @@
     parseTTF: parseTTF, register: register, load: load, isLoaded: isLoaded, setBaseUrl: setBaseUrl,
     fontBase64: fontBase64, faceParts: faceParts, metrics: metrics, measure: measure, ascent: ascent, descent: descent,
     resolvePs: resolvePs, resolveCs: resolveCs, capsText: capsText, runAttrs: runAttrs, byId: byId,
-    nestRuns: nestRuns, grepRuns: function (runs, rules) { var g = grepOf(rules); return g ? cutRuns(runs, grepCuts(textOfRuns(runs), g)) : runs; }, layoutChain: layoutChain, freeSegments: freeSegments, missingGlyphs: missingGlyphs, collate: collate, sortKey: sortKey, plainText: plainText, hasText: hasText, hyphenGreek: hyphenGreek,
+    nestRuns: nestRuns, grepRuns: function (runs, rules) { var g = grepOf(rules); return g ? cutRuns(runs, grepCuts(textOfRuns(runs), g)) : runs; }, layoutChain: layoutChain, freeSegments: freeSegments, missingGlyphs: missingGlyphs, collate: collate, sortKey: sortKey, plainText: plainText, hasText: hasText, hyphenGreek: hyphenGreek, hyphenWord: hyphenWord, hyxEntry: hyxEntry, HYX_MAX: HYX_MAX,
     LIST_FORMATS: Object.keys(LIST_FMT), listLabel: listLabel, listLabels: listLabels, notesOf: notesOf, greekNum: greekNum
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

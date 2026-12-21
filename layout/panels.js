@@ -1976,6 +1976,29 @@
       body.appendChild(gg);
       body.appendChild(check(t("bg.show"), LY.prefs.bgShow === 1, function (v) { if (v) LY.prefs.bgShow = 1; else delete LY.prefs.bgShow; LY.savePrefs(); ED.render(); }));
       body.appendChild(el("p", "hint", t("bg.hint")));
+      // hyphenation exceptions (T6): setup.ext.hyx, one word a line
+      body.appendChild(el("h3", "pn-h", t("hyx.title")));
+      var hyx = el("textarea", "inp");
+      hyx.rows = 4; hyx.spellcheck = false; hyx.lang = "el"; hyx.style.minHeight = "6.5em";
+      hyx.value = (s.ext && Array.isArray(s.ext.hyx) ? s.ext.hyx : []).join("\n");
+      var hyxLeft = el("p", "hint");
+      hyx.addEventListener("change", function () {
+        var TX = window.orosDK.text, keep = [], seen = {}, left = [], total = 0;
+        hyx.value.split(/\r?\n/).forEach(function (ln) {
+          var w = ln.trim(), x = w ? TX.hyxEntry(w) : null;
+          if (!w) return;
+          if (!x) { if (left.length < 10) left.push(w.slice(0, 30)); return; }
+          if (seen[x.k] !== undefined) keep.splice(seen[x.k], 1, w);
+          else if (keep.length < 400 && total + w.length <= 12000) { seen[x.k] = keep.length; keep.push(w); total += w.length; }
+        });
+        s.ext = s.ext || {};
+        if (keep.length) s.ext.hyx = keep; else delete s.ext.hyx;
+        if (!Object.keys(s.ext).length) delete s.ext;
+        hyxLeft.textContent = left.length ? t("hyx.left", { w: left.join(", ") }) : "";
+      });
+      body.appendChild(hyx);
+      body.appendChild(hyxLeft);
+      body.appendChild(el("p", "hint", t("hyx.hint")));
       // a new size (LY-W8): the contents follow it, as a designer would
       // move them; the text sizes only when asked
       var fit = { on: 1, text: 0 }, was = LY.doc.setup;
