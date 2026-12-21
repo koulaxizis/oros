@@ -88,6 +88,34 @@
       }
       return out;
     },
+    // Πίνακας proposal 31 (BR-TODAY-76): the monthly EFKA contribution
+    // as Budget knows it: a recurring expense whose name or category says
+    // EFKA (ΕΦΚΑ, e-ΕΦΚΑ), else the latest such expense of the last 75
+    // days. → null | { a, cur, rec } (rec: the recurring entry's id).
+    efka: function (ctx) {
+      var raw = ctx.readJSON(KEY);
+      if (!raw || typeof raw !== "object") return null;
+      var F = root.OrosBudgetFeed, RX = /(^|[^a-zα-ω])(e-?)?(efka|εφκα|ε\.φ\.κ\.α)/i;
+      var cur = raw.set && typeof raw.set.cur === "string" && /^[A-Z]{3}$/.test(raw.set.cur) ? raw.set.cur : "EUR";
+      var tombs = raw.tombs && typeof raw.tombs === "object" ? raw.tombs : {};
+      function named(x) {
+        if (typeof x.n === "string" && RX.test(x.n)) return true;
+        var cn = F && typeof F.catNameOf === "function" ? F.catNameOf(raw, x.c, ctx.lang || "en") : "";
+        return !!cn && RX.test(cn);
+      }
+      var rec = (Array.isArray(raw.rec) ? raw.rec : []).filter(function (r) {
+        return r && r.k === "o" && typeof r.id === "string" && typeof r.a === "number" && r.a > 0 &&
+          !Object.prototype.hasOwnProperty.call(tombs, "rec:" + r.id) && named(r);
+      })[0];
+      if (rec) return { a: rec.a, cur: cur, rec: rec.id };
+      var from = ctx.addDays(ctx.today, -75), last = null;
+      (Array.isArray(raw.tx) ? raw.tx : []).forEach(function (x) {
+        if (!x || x.k !== "o" || typeof x.a !== "number" || x.a <= 0 || typeof x.d !== "string" || x.d < from || x.d > ctx.today) return;
+        if (typeof x.id === "string" && Object.prototype.hasOwnProperty.call(tombs, "tx:" + x.id)) return;
+        if (named(x) && (!last || x.d > last.d)) last = x;
+      });
+      return last ? { a: last.a, cur: cur, rec: "" } : null;
+    },
     // Πίνακας W9 (BR-TODAY-30): the cash of the next days. Read-only:
     // today's balance of the accounts in the main currency (budget/plan.js
     // balancesFx, the same the app shows; other currencies left out and

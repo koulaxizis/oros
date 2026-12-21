@@ -217,6 +217,13 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.tax": "Tax days", "d.tax": "The next VAT return and EFKA contribution, with an estimate from Billing and Budget (Greece)",
+      "op.vp": "VAT return", "op.ef": "EFKA", "tx.q": "Every quarter", "tx.m": "Every month", "tx.off": "No VAT",
+      "tx.pq": "Q{q} {y}", "tx.vat": "VAT {p}", "tx.efka": "EFKA {p}", "tx.by": "by {d}", "tx.in": "in {n} days", "tx.in1": "tomorrow", "tx.in0": "today",
+      "tx.pay": "≈ {a} to pay", "tx.back": "≈ {a} to carry forward", "tx.sofar": "so far", "tx.calc": "{o} on your documents − {i} on received invoices",
+      "tx.efA": "≈ {a}", "tx.efNone": "Add EFKA as a recurring expense in Budget to see the amount",
+      "tx.note": "Estimate: weekends and public holidays are counted; an extension or your accountant's figures come first.",
+      "tx.row": "{w}, {d}, {l}: {a}", "tx.none": "Turn on Billing to see the VAT days",
       "w.daily": "Shop sales per day", "d.daily": "Your shop's orders and sales for each of the last weeks, from Store Pulse",
       "dy.last7": "Last 7 days: {a} · {o} orders", "dy.prev7": "the 7 before: {a}", "dy.day": "{d}: {a}, {o} orders", "dy.aria": "Sales per day, last {n} days",
       "dy.need": "{s}: daily sales need Store Pulse 1.10 and orOS Connect 1.9 on the site", "dy.best": "Best day: {d}, {a}",
@@ -500,6 +507,13 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.tax": "Φορολογικές ημερομηνίες", "d.tax": "Η επόμενη δήλωση ΦΠΑ και η εισφορά ΕΦΚΑ, με εκτίμηση από την Τιμολόγηση και τα Έσοδα & Έξοδα (Ελλάδα)",
+      "op.vp": "Δήλωση ΦΠΑ", "op.ef": "ΕΦΚΑ", "tx.q": "Κάθε τρίμηνο", "tx.m": "Κάθε μήνα", "tx.off": "Χωρίς ΦΠΑ",
+      "tx.pq": "{q}ο τρίμηνο {y}", "tx.vat": "ΦΠΑ {p}", "tx.efka": "ΕΦΚΑ {p}", "tx.by": "έως {d}", "tx.in": "σε {n} μέρες", "tx.in1": "αύριο", "tx.in0": "σήμερα",
+      "tx.pay": "≈ {a} για πληρωμή", "tx.back": "≈ {a} πιστωτικό υπόλοιπο", "tx.sofar": "μέχρι σήμερα", "tx.calc": "{o} στα παραστατικά σου − {i} στα τιμολόγια αγορών",
+      "tx.efA": "≈ {a}", "tx.efNone": "Βάλε τον ΕΦΚΑ ως επαναλαμβανόμενο έξοδο στα Έσοδα & Έξοδα για να φαίνεται το ποσό",
+      "tx.note": "Εκτίμηση: μετρά Σαββατοκύριακα και αργίες· μια παράταση ή τα ποσά του λογιστή σου έχουν προτεραιότητα.",
+      "tx.row": "{w}, {d}, {l}: {a}", "tx.none": "Άνοιξε την Τιμολόγηση για να φαίνονται οι ημερομηνίες ΦΠΑ",
       "w.daily": "Πωλήσεις καταστήματος ανά μέρα", "d.daily": "Οι παραγγελίες και οι πωλήσεις του καταστήματός σου για κάθε μέρα των τελευταίων εβδομάδων, από το Store Pulse",
       "dy.last7": "Τελευταίες 7 μέρες: {a} · {o} παραγγελίες", "dy.prev7": "οι 7 πριν: {a}", "dy.day": "{d}: {a}, {o} παραγγελίες", "dy.aria": "Πωλήσεις ανά μέρα, τελευταίες {n} μέρες",
       "dy.need": "{s}: οι ημερήσιες πωλήσεις θέλουν Store Pulse 1.10 και orOS Connect 1.9 στο site", "dy.best": "Καλύτερη μέρα: {d}, {a}",
@@ -837,6 +851,18 @@
       }
     } catch (e) {}
   })();
+  // Πίνακας proposal 31: Tax days joins a saved layout once, after
+  // Unbilled time.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-tax")) return;
+      localStorage.setItem("oros-today-tax", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["tax"], ["bill", "owed", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
   // Πίνακας BR-TODAY-75: Shop sales per day joins a saved layout once,
   // after Revenue by week.
   (function () {
@@ -1169,6 +1195,7 @@
       billLoad(res);
       preLoad(res);
       runoutLoad(res);
+      taxLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -1643,6 +1670,7 @@
     if (id === "clients") return clientsWidget(it, res);
     if (id === "week") return weekWidget(it, res);
     if (id === "daily") return dailyWidget(it, res);
+    if (id === "tax") return taxWidget(it, res);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -2536,11 +2564,13 @@
   }
   // Proposal 11 (BR-TODAY-61): the card's own settings (layout.js OPTS),
   // one select each; the first choice is the default.
-  var OPT_DEF = { per: "op.follow", ly: "op.show", days: "", rows: "op.auto", k: "op.kO" };
+  var OPT_DEF = { per: "op.follow", ly: "op.show", days: "", rows: "op.auto", k: "op.kO", vp: "tx.q", ef: "op.show" };
   function optLabel(k, v) {
     if (k === "per") return t("pd." + v);
     if (k === "ly") return t("op.hide");
     if (k === "k") return t("op.kI");
+    if (k === "vp") return t("tx." + v);
+    if (k === "ef") return t("op.hide");
     return v;
   }
   function optTools(it, more) {
@@ -2559,6 +2589,7 @@
       s0.addEventListener("change", function () {
         setLayout(L.setOpt(layout, it.id, k, s0.value));
         if (k === "days" && last) cashLoad(last);
+        if (k === "vp" && last) taxLoad(last);
         render();
         focusLater(it.id, "opt-" + k);
       });
@@ -4532,6 +4563,89 @@
       if (best >= 0) box.appendChild(el("div", "more", t("dy.best", { d: dayShort(dailyAt(x.daily.s, off + best)), a: cashMoney(g[best], cur) })));
     });
     staleNote(box, r.shop.shops);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 31 (BR-TODAY-76): tax days ----------
+  // The next VAT returns (quarterly, or monthly as the card's setting
+  // says) with an estimate from Billing (VAT on issued documents minus
+  // VAT on received invoices, by date, up to today) and the next EFKA
+  // day with the amount Budget knows (a recurring expense named EFKA).
+  // Days: the last working day of the next month, weekends and Greek
+  // public holidays counted (invoices/today.js taxDays). Read only: a
+  // line opens Billing or Budget.
+  var txRes, txSeq = 0;
+  function taxItem() { return (layout.items || []).filter(function (x) { return x.id === "tax"; })[0] || null; }
+  function taxLoad(res) {
+    var H = host(), my = ++txSeq;
+    if (!H || typeof H.tax !== "function" || L.ids(layout).indexOf("tax") < 0) return;
+    var vp = L.opt(taxItem(), "vp") || "q";
+    H.tax(vp).then(function (o) {
+      if (my !== txSeq) return;
+      var was = JSON.stringify(txRes);
+      txRes = { today: res.today, vp: vp, v: o || null };
+      if (was !== JSON.stringify(txRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function txDate(ymd) {
+    try { return new Date(ymd + "T12:00:00").toLocaleDateString(loc(), { weekday: "short", day: "numeric", month: "short" }); }
+    catch (e) { return ymd; }
+  }
+  function txLeft(today, ymd) {
+    var n = Math.round((new Date(ymd + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5);
+    return n <= 0 ? t("tx.in0") : n === 1 ? t("tx.in1") : t("tx.in", { n: n });
+  }
+  function txPeriod(p) {
+    var y = p.from.slice(0, 4), m = +p.from.slice(5, 7);
+    if (p.from.slice(0, 7) === p.to.slice(0, 7)) {
+      try { return new Date(p.from + "T12:00:00").toLocaleDateString(loc(), { month: "long", year: "numeric" }); }
+      catch (e) { return p.from.slice(0, 7); }
+    }
+    return t("tx.pq", { q: Math.floor((m - 1) / 3) + 1, y: y });
+  }
+  function txRow(today, what, due, amount, sub, onOpen, late) {
+    var li = el("li", "rs-row tx-row"), b = el("button", "rs-n");
+    b.type = "button";
+    b.appendChild(el("span", "rs-name", what));
+    b.appendChild(el("span", "rs-a" + (late ? " late" : ""), txLeft(today, due)));
+    b.appendChild(el("span", "rs-p", t("tx.by", { d: txDate(due) }) + (amount ? " · " + amount : "")));
+    if (sub) b.appendChild(el("span", "rs-p tx-sub", sub));
+    b.setAttribute("aria-label", t("tx.row", { w: what, d: txDate(due), l: txLeft(today, due), a: amount || "" }));
+    b.addEventListener("click", function () { if (!editing) onOpen(); });
+    li.appendChild(b);
+    return li;
+  }
+  function taxWidget(it, res) {
+    var H = host();
+    if (!H || typeof H.tax !== "function") return null;
+    var r = txRes ? txRes.v : undefined;
+    var box = chartShell(it, "tx-w", t("w.tax"), "invoices");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r === null) {
+      if (!editing) return null;
+      box.appendChild(el("div", "more", t("tx.none")));
+      return box;
+    }
+    var today = txRes.today, cur = r.cur || "EUR", ul = el("ul", "rs-list");
+    (r.vat || []).slice(0, it.size === "S" ? 1 : 2).forEach(function (p) {
+      var net = (p.out || 0) - (p.inp || 0);
+      var amt = net >= 0 ? t("tx.pay", { a: cashMoney(net, cur) }) : t("tx.back", { a: cashMoney(-net, cur) });
+      if (p.open) amt += " (" + t("tx.sofar") + ")";
+      var sub = it.size === "S" ? "" : t("tx.calc", { o: cashMoney(p.out || 0, cur), i: cashMoney(p.inp || 0, cur) });
+      ul.appendChild(txRow(today, t("tx.vat", { p: txPeriod(p) }), p.due, amt, sub, function () {
+        H.open("invoices", { dash: { from: p.from, to: p.to < today ? p.to : today } });
+      }, !p.open && p.due <= today));
+    });
+    if (L.opt(it, "ef") !== "off" && r.efka) {
+      var ef = r.ef, mp = txPeriod({ from: r.efka.m + "-01", to: r.efka.m + "-28" });
+      ul.appendChild(txRow(today, t("tx.efka", { p: mp }), r.efka.due, ef ? t("tx.efA", { a: cashMoney(ef.a, ef.cur || cur) }) : "",
+        ef || it.size === "S" ? "" : t("tx.efNone"), function () {
+          if (ef && ef.rec) H.open("budget", { rec: ef.rec });
+          else H.open("budget", { newTx: ef ? { n: "ΕΦΚΑ", a: ef.a } : { n: "ΕΦΚΑ" } });   // i18n-inline-ok: the fund's own name, the one Budget looks for
+        }, r.efka.due <= today));
+    }
+    box.appendChild(ul);
+    if (it.size !== "S") box.appendChild(el("div", "more", t("tx.note")));
     return box;
   }
 

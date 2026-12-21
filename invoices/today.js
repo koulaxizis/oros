@@ -53,6 +53,52 @@
     });
   }
 
+
+  // Πίνακας proposal 31 (BR-TODAY-76): Greek tax days. A VAT return is
+  // due the last working day of the month after its period (quarterly,
+  // or monthly with double-entry books); the self-employed EFKA
+  // contribution of a month the last working day of the next month.
+  // Weekends and Greek public holidays (fixed, and the ones Orthodox
+  // Easter moves) push the day back. An estimate: an accountant's or a
+  // ministry's extension wins.
+  function z2(n) { return (n < 10 ? "0" : "") + n; }
+  function utcYmd(d) { return d.getUTCFullYear() + "-" + z2(d.getUTCMonth() + 1) + "-" + z2(d.getUTCDate()); }
+  function orthEaster(y) {               // Meeus, Julian calendar, +13 days
+    var a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+    var m = Math.floor((d + e + 114) / 31), day = ((d + e + 114) % 31) + 1;
+    return new Date(Date.UTC(y, m - 1, day + 13));
+  }
+  function holidays(y) {
+    var h = {}, e = orthEaster(y);
+    ["01-01", "01-06", "03-25", "05-01", "08-15", "10-28", "12-25", "12-26"].forEach(function (md) { h[y + "-" + md] = 1; });
+    [-48, -2, 1, 50].forEach(function (n) { h[utcYmd(new Date(e.getTime() + n * 864e5))] = 1; });
+    return h;
+  }
+  function lastWork(y, m) {              // m = 1..12; months past 12 roll over
+    while (m > 12) { m -= 12; y++; }
+    var h = holidays(y), d = new Date(Date.UTC(y, m, 0));
+    while (d.getUTCDay() === 0 || d.getUTCDay() === 6 || h[utcYmd(d)]) d = new Date(d.getTime() - 864e5);
+    return utcYmd(d);
+  }
+  function monthEnd(y, m) { return utcYmd(new Date(Date.UTC(y, m, 0))); }
+  // → { vat: [{ from, to, due }] (the periods whose day has not passed,
+  // at most 2), efka: { m: "YYYY-MM", due } }. vp: "q" | "m" | "off".
+  function taxDays(today, vp) {
+    var y = +today.slice(0, 4), mo = +today.slice(5, 7), len = vp === "m" ? 1 : 3, vat = [];
+    if (vp !== "off") {
+      var ps = mo - (mo - 1) % len;
+      [-len, 0].forEach(function (k) {
+        var sy = y, sm = ps + k;
+        if (sm < 1) { sm += 12; sy--; }
+        var em = sm + len - 1, due = lastWork(sy, em + 1);
+        if (due >= today) vat.push({ from: sy + "-" + z2(sm) + "-01", to: monthEnd(sy, em), due: due });
+      });
+    }
+    var py = mo === 1 ? y - 1 : y, pm = mo === 1 ? 12 : mo - 1, edue = lastWork(py, pm + 1);
+    var efka = edue >= today ? { m: py + "-" + z2(pm), due: edue } : { m: y + "-" + z2(mo), due: lastWork(y, mo + 1) };
+    return { vat: vat, efka: efka };
+  }
+
   var PROVIDER = {
     id: "invoices",
     keys: ["oros-invoices-data", "oros-quote-data"],
@@ -172,8 +218,33 @@
       var cli = Object.keys(byCli).filter(function (k) { return byCli[k] > 0; }).sort(function (a, b) { return byCli[b] - byCli[a] || (a < b ? -1 : 1); })
         .slice(0, 6).map(function (k) { return { who: k, a: byCli[k] }; });
       return { cur: cur, owed: owed, n: n, age: age, top: top, iowe: iowe, bills: bills, other: Object.keys(per).length > 1, list: list.slice(0, 40), cli: cli, wk: wk, mo: mo, yr: yr };
+    },
+    // Πίνακας proposal 31 (BR-TODAY-76): the next VAT returns with an
+    // estimate (VAT on issued documents, a credit note negative, minus
+    // VAT on received invoices, by their dates, up to today) and the
+    // next EFKA day. Read-only; ctx.vp "q" (default), "m" or "off".
+    tax: function (ctx) {
+      var C = root.OrosInvoicesCore, days = taxDays(ctx.today, ctx.vp === "m" || ctx.vp === "off" ? ctx.vp : "q");
+      var data = C ? C.parse(ctx.readRaw(C.STORAGE_KEY)) : null, cur = ctx.cur || "EUR";
+      var full = !!data && ["counts", "sign", "totals", "live"].every(function (f) { return typeof C[f] === "function"; });
+      var vat = days.vat.map(function (p) {
+        var r = { from: p.from, to: p.to, due: p.due, out: 0, inp: 0, open: p.to >= ctx.today };
+        if (!full) return r;
+        var end = p.to < ctx.today ? p.to : ctx.today;
+        C.live(data.docs || []).forEach(function (d) {
+          if (!d || !C.counts(d) || d.cur !== cur || typeof d.date !== "string" || d.date < p.from || d.date > end) return;
+          r.out += C.sign(d) * C.totals(d).vat;
+        });
+        C.live(data.bills || []).forEach(function (b) {
+          if (!b || b.cur !== cur || typeof b.date !== "string" || b.date < p.from || b.date > end || typeof b.vat !== "number") return;
+          r.inp += b.vat;
+        });
+        return r;
+      });
+      return { cur: cur, books: !!data, vat: vat, efka: days.efka };
     }
   };
+  PROVIDER.taxDays = taxDays;
 
   if (typeof module !== "undefined" && module.exports) module.exports = PROVIDER;
   if (root && root.document) {

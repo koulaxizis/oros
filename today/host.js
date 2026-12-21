@@ -428,6 +428,28 @@
       try { return p.runout(ctx) || []; } catch (x) { return null; }
     });
   }
+  // Πίνακας proposal 31 (BR-TODAY-76): the next VAT and EFKA days with
+  // an estimate (Billing's provider tax(ctx), Budget's efka(ctx)), or
+  // null when Billing is off. Amounts only, no names.
+  function tax(vp) {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var apps = todayApps().filter(function (a) { return (a.id === "invoices" || a.id === "budget") && A.appOn(data, a.id); });
+    var inv = apps.filter(function (a) { return a.id === "invoices"; })[0], bud = apps.filter(function (a) { return a.id === "budget"; })[0];
+    if (!inv) return Promise.resolve(null);
+    var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw,
+                addDays: A.addDays, diff: A.diff, strict: false, vp: vp === "m" || vp === "off" ? vp : "q" };
+    return Promise.all([loadApp(inv, version), bud ? loadApp(bud, version) : null]).then(function () {
+      var p = provider("invoices"), b = bud ? provider("budget") : null, out = null;
+      if (!p || typeof p.tax !== "function") return null;
+      try { out = p.tax(ctx); } catch (x) { return null; }
+      if (out && b && typeof b.efka === "function") {
+        try { out.ef = b.efka(ctx); } catch (x) { out.ef = null; }
+      }
+      return out;
+    });
+  }
   var STATS_APPS = ["budget", "invoices", "shop", "habits"];
   function stats() {
     var e = env(), version = "";
@@ -777,6 +799,7 @@
     unbilled: unbilled,
     runs: runs,
     runout: runout,
+    tax: tax,
     board: board,
     aiUse: aiUse,
     ship: ship,
