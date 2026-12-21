@@ -26,11 +26,11 @@ test("LITE-1: live playback plays prepared tracks like frozen ones, exports neve
 });
 
 test("LITE-1: nothing is written: no setTrack, no disk, only memory on this device", () => {
-  const run = fn("liteRun");
+  const run = fn("liteRun") + fn("litePrepare");
   assert.ok(!/setTrack|writeBlob|put\(|save\(\)/.test(run), "the song and the disk stay as they are");
-  assert.match(run, /lite\[now\.id\] = \{ buf: buf, a: s0 \/ sr, b: L\.length \/ sr, sig: sig, sr: sr, pid: pid \};/);
-  assert.match(run, /fzSig\(now\) !== sig\) return;/, "a track changed while rendering stays live");
-  assert.match(run, /liteBytes\(\) > LITE_MB \* 1048576/);
+  assert.match(run, /lite\[id\] = \{ buf: buf, a: s0 \/ sr, b: L\.length \/ sr, sig: sig, sr: sr, pid: pid \};/);
+  assert.match(run, /fzSig\(now\) !== sig\) return false;/, "a track changed while rendering stays live");
+  assert.match(run, /liteBytes\(\) > liteCap\(\)/);
   assert.match(fn("liteBuf"), /x\.sr === actx\.sampleRate && x\.pid === proj\.id && x\.sig === fzSig\(tr\)/);
   assert.ok(!/rppOff/.test(run), "a song linked to REAPER can play light");
 });
@@ -48,9 +48,29 @@ test("LITE-1: the watch counts dropouts after the first moments and asks once pe
   assert.match(fn("perfHub"), /FX\.perf\(pf \|\| liteW \?/);
 });
 
-test("LITE-1: a phone plays with the larger buffer", () => {
-  assert.match(fn("audio"), /latencyHint: phone \? "playback" : "interactive"/);
+test("PHONE-1: phone mode keeps every worklet out of the live context and prepares the effects first", () => {
+  assert.match(fn("audio"), /pmOn = phoneMode\(\);/);
+  assert.match(fn("phoneMode"), /prefs\.pm === true \|\| \(prefs\.pm !== false && touchOnly\(\)\)/);
+  const play = fn("play");
+  assert.match(play, /if \(pmOn && !opts\.pm\) \{/);
+  assert.match(play, /pmPrep\(need\.ids, function \(\) \{ play\(fromSec, go\); \}\);/);
+  assert.match(play, /if \(!pmOn && !FX\.isReady\(a, chains\) && !fxFail\)/, "FX.ensure never runs on the live context");
+  assert.match(fn("ldNode"), /if \(pmOn\) return Promise\.resolve\(null\);/, "nor the live loudness meter");
+  assert.match(fn("stopNodes"), /pmJob\+\+;/, "Stop cancels a preparation that waits to play");
+  const need = fn("pmNeed");
+  assert.match(need, /if \(!aud\[tr\.id\] \|\| liveFz\(tr\)\) return;/);
+  assert.match(need, /if \(hasFx\(proj\.fx\)\) dry\.push\(t\("f\.master"\)\);/);
+  assert.ok(!/setTrack|writeBlob/.test(fn("pmPrep")), "nothing written");
+  assert.match(S, /pm: p\.pm === true \|\| p\.pm === false \? p\.pm : null,/);
   assert.match(S, /lite: p\.lite === true,/);
+  assert.ok(read("studio/index.html").includes('id="pm-in"'));
+  ["pm.label", "pm.hint", "pm.next", "pm.busy", "pm.fail", "pm.dry"].forEach((k) => {
+    assert.equal(S.split('"' + k + '":').length - 1, 2, k + " in EN and EL");
+    assert.ok(read("i18n/de/studio.js").includes('"' + k + '":'), k + " in DE");
+  });
+  assert.match(read("studio/help.en.txt"), /Phone mode:/);
+  assert.match(read("studio/help.el.txt"), /Λειτουργία κινητού:/);
+  assert.match(read("i18n/de/help/studio.txt"), /Handymodus:/);
 });
 
 test("LITE-1: strings in EN, EL and DE, the bar in the page, the help in three languages", () => {
