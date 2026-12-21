@@ -212,7 +212,7 @@
       "hs.noNamed": "There is no house style called “{n}”.", "ly.busy": "Close the open window first: the Assistant’s request was not started.", "hs.fileBad": "That file could not be used as a house style.",
       "hs.done": "House style ready",
       "hs.repWorks": "Learned from {n} works.",
-      "hs.repPages": "Kept {f} front matter pages and {b} back matter pages, with an empty body page between them.",
+      "hs.repPages": "Kept {f} front matter pages and {b} back matter pages, with an empty body page between them.", "hs.repNames": "The works' own author, title and subtitle became fields ({n}), filled in for each new book.",
       "hs.repRoles": "Styles found: {list}",
       "hs.repRules": "{n} rules came from the works; the Greek typographic rules are added. Check them in the rules sheet.",
       "hs.repSkipped": "{n} documents had no text and were left out.",
@@ -912,7 +912,7 @@
       "hs.noNamed": "Δεν υπάρχει ύφος έκδοσης με το όνομα «{n}».", "ly.busy": "Κλείσε πρώτα το ανοιχτό παράθυρο: το αίτημα του Βοηθού δεν ξεκίνησε.", "hs.fileBad": "Αυτό το αρχείο δεν μπορεί να χρησιμοποιηθεί ως ύφος έκδοσης.",
       "hs.done": "Το ύφος είναι έτοιμο",
       "hs.repWorks": "Μαθεύτηκε από {n} έργα.",
-      "hs.repPages": "Κρατήθηκαν {f} αρχικές και {b} τελικές σελίδες, με μια κενή σελίδα κειμένου ανάμεσα.",
+      "hs.repPages": "Κρατήθηκαν {f} αρχικές και {b} τελικές σελίδες, με μια κενή σελίδα κειμένου ανάμεσα.", "hs.repNames": "Το όνομα του συγγραφέα, ο τίτλος και ο υπότιτλος των έργων έγιναν πεδία ({n}), που συμπληρώνονται σε κάθε νέο βιβλίο.",
       "hs.repRoles": "Στυλ που βρέθηκαν: {list}",
       "hs.repRules": "{n} κανόνες ήρθαν από τα έργα και προστέθηκαν οι ελληνικοί τυπογραφικοί κανόνες. Έλεγξέ τους στο φύλλο κανόνων.",
       "hs.repSkipped": "{n} έγγραφα δεν είχαν κείμενο και έμειναν έξω.",
@@ -2798,9 +2798,9 @@
     // manuscript (a one-shot token or a path under /internal/) in one,
     // or add an own rule to one; the report goes back under `key`.
     if (tg && tg.house && typeof tg.house === "object" && /^(learn|book|rule)$/.test(tg.house.op)) {
-      if (document.querySelector("dialog[open]")) { toast(t("ly.busy")); assistBack(tg.house)({ failed: 1, why: "busy" }); return; }   // LY-G8
-      if (LY.doc) goHome();
-      houseFor(tg.house);
+      // chat-20261212-7 #4, -9 #1: in turn, waiting for an open window
+      // (a report of an earlier job does not count), as rebuilds (LY-RBQ)
+      houseTurn(tg.house);
       return;
     }
     // { epub: { title, fmt? } } from Publishing's "EPUB from Layout"
@@ -3028,6 +3028,29 @@
         var t0 = Date.now();
         (function go() {
           if (!busyDlg()) { res(rebuildNow(rq)); return; }
+          if (Date.now() - t0 > OUT_DLG_MS) { toast(t("ly.busy")); assistBack(rq)({ failed: 1, why: "busy" }); res(); return; }
+          setTimeout(go, 500);
+        })();
+      });
+    }).then(fin, fin);
+  }
+  var hsChain = Promise.resolve(), hsWaiting = 0;
+  function houseTurn(rq) {
+    if (hsWaiting >= OUT_MAX) { assistBack(rq)({ failed: 1, why: "busy" }); return; }
+    hsWaiting++;
+    var fin = function () { hsWaiting--; };
+    hsChain = hsChain.then(function () {
+      return new Promise(function (res) {
+        var t0 = Date.now();
+        (function go() {
+          if (!busyDlg()) {
+            if (LY.doc) goHome();
+            try { houseFor(rq); } catch (e) { assistBack(rq)({ failed: 1, why: "error" }); }
+            // the next job starts once this one's own windows (its
+            // questions) are closed; its report does not hold it
+            setTimeout(res, 300);
+            return;
+          }
           if (Date.now() - t0 > OUT_DLG_MS) { toast(t("ly.busy")); assistBack(rq)({ failed: 1, why: "busy" }); res(); return; }
           setTimeout(go, 500);
         })();

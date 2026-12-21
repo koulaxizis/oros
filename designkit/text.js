@@ -38,6 +38,9 @@
 //     unset, as Scribus and Word). Stops are left stops; the gap of a
 //     tab never stretches in a justified line, only the spaces after
 //     the line's last tab do.
+//     A style with ext.tabr (a leader: "." "·" "_" "-", or " " for
+//     none) makes a line's last tab a right tab: what follows it ends
+//     at the right edge, the gap shows the leader (contents pages).
 //   - a line whose sizes are all smaller than its paragraph style's
 //     size takes its metrics from them (a 7 pt header in a 9.8 pt
 //     frame of a 10.5 pt style still fits, as in Scribus).
@@ -631,6 +634,7 @@
     if (x.nest !== undefined) out.nest = nestOf(x.nest);
     if (x.tabw !== undefined) { var tw = Number(x.tabw); out.tabw = isFinite(tw) ? Math.max(1, Math.min(720, tw)) : 36; }
     if (x.tabs !== undefined) out.tabs = tabsOf(x.tabs);
+    if (x.tabr !== undefined) out.tabr = TABR[x.tabr] ? x.tabr : "";
     if (x.grep !== undefined) out.grep = grepOf(x.grep);
     if (x.bl !== undefined) out.bl = x.bl ? 1 : 0;
     // composition (LY-W6): comp "p" the paragraph composer (else the
@@ -1084,6 +1088,9 @@
     }
     return k || "";
   }
+  // the leaders of a right tab (ext.tabr; " " = none, the tab still
+  // right-aligns what follows it)
+  var TABR = { ".": 1, "\u00b7": 1, "_": 1, "-": 1, " ": 1 };
   // a tab at `pos` (points from the left indent) → the next stop
   function tabStop(ps, pos) {
     var st = ps.tabs || [];
@@ -1835,6 +1842,12 @@
           w += spW + ww; pendingSp = [];
           ti++;
         }
+        // a right tab with a leader (ext.tabr, contents pages): the line's
+        // last tab takes the room that is left, so what follows it ends
+        // at the right edge; its run shows the leader
+        if (ps.tabr && lastTab >= 0 && !(hyph && hyph.hy) && avail - w > 0) {
+          items[lastTab].w += avail - w; items[lastTab].lead = ps.tabr; w = avail;
+        }
         // optical margins (LY-W6): punctuation at the edges hangs out
         var hl = ps.opt && items.length && !items[0].tab ? hangLeft(items[0].tok, ctx) : 0;
         var hr0 = !ps.opt || !items.length ? 0 : hyph && hyph.hy ? hyW * HANG["-"] : items[items.length - 1].tab ? 0 : hangRight(items[items.length - 1].tok, ctx);
@@ -1876,6 +1889,13 @@
           if (it.tab) {
             // the tab: a blank run, so the caret and a selection find it
             line.runs.push({ x: x, y: base, t: " ", key: it.tok.a.key, size: it.tok.a.size, color: it.tok.a.color, u: 0, track: 0, w: it.w, p: curPi, o: it.tok.o, n: 1, f: 0 });
+            if (it.lead && it.lead !== " ") {
+              // the leader: its characters right-aligned in the gap, a space
+              // clear of the text on each side; no offsets (not text)
+              var la = it.tok.a, lw = measure(la.key, it.lead, la.size, 0), sp = measure(la.key, " ", la.size, 0);
+              var nl = lw > 0 ? Math.floor((it.w - sp * 2) / lw) : 0;
+              if (nl > 0) line.runs.push({ x: x + it.w - sp - nl * lw, y: base, t: new Array(nl + 1).join(it.lead), key: la.key, size: la.size, color: la.color, u: 0, track: 0, w: nl * lw, f: 0 });
+            }
             x += it.w;
             return;
           }

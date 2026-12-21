@@ -51,7 +51,8 @@
 
   // ---------- Learn ----------
   function learnDlg() {
-    var docs = LY.data().docs.filter(function (d) { return !H.houseOf(d) && !M.needsNewer(d); });
+    // a house style can be learned again too (chat-20261212-8 #1): after the works
+    var docs = LY.data().docs.filter(function (d) { return !M.needsNewer(d); }).sort(function (a, b) { return (H.houseOf(a) ? 1 : 0) - (H.houseOf(b) ? 1 : 0); });
     var pick = {};
     if (LY.doc && !H.houseOf(LY.doc)) pick[LY.doc.id] = 1;
     LY.openDialog(t("hs.learn"), function (body, close) {
@@ -83,7 +84,14 @@
   function learn(works, name, done, chat) {
     LY.flushStory && LY.flushStory();
     var res = null;
-    try { res = H.learn(works, { now: LY.now(), name: name, names: roleNames() }); } catch (e) { res = null; }
+    // each work's Publishing title (its author, title, subtitle become fields)
+    var metas = {}, pt = pubTitles();
+    works.forEach(function (d) {
+      var nm = LY.docTitle(d).replace(/\s*·.*$/, "").trim().toLocaleLowerCase();
+      var hit = pt.filter(function (x) { var k = x.title.trim().toLocaleLowerCase(); return k.length >= 4 && (k === nm || nm.indexOf(k) === 0); })[0];
+      if (hit) metas[d.id] = { author: hit.author, title: hit.title, subtitle: hit.subtitle };
+    });
+    try { res = H.learn(works, { now: LY.now(), name: name, names: roleNames(), metas: metas }); } catch (e) { res = null; }
     if (!res) { LY.toast(t("hs.none")); if (done) done(null); return; }
     LY.addDoc(res.doc);
     reportDlg(res.report, chat);
@@ -101,8 +109,11 @@
     var h = H.houseOf(LY.doc);
     LY.openDialog(t("hs.done"), function (body, close) {
       var p = function (txt, cls) { body.appendChild(el("p", cls || "", txt)); };
+      // a report: the next job from the Assistant or Gate does not wait for it (chat-20261212-9 #1)
+      if (body.parentNode && body.parentNode.classList) body.parentNode.classList.add("rb-rep");
       p(t("hs.repWorks", { n: rep.works }));
       p(t("hs.repPages", { f: rep.front, b: rep.back }));
+      if (rep.names) p(t("hs.repNames", { n: rep.names }), "hint");
       var ro = h.roles, names = [];
       H.ROLES.forEach(function (r) {
         var s = ro[r] && M.find(LY.doc.pstyles, ro[r]);
@@ -620,6 +631,8 @@
   function autoReport(rep, chat) {
     LY.openDialog(t("au.done"), function (body, close) {
       var p = function (txt, cls) { body.appendChild(el("p", cls || "", txt)); };
+      // a report: the next job from the Assistant or Gate does not wait for it (chat-20261212-9 #1)
+      if (body.parentNode && body.parentNode.classList) body.parentNode.classList.add("rb-rep");
       p(t("au.repPages", { n: rep.pages, b: rep.body }));
       p(t("au.repTitles", { n: rep.titles }));
       if (rep.guessed) p(t("au.repGuessed", { n: rep.guessed }), "hint warn");
@@ -702,15 +715,17 @@
     var fail = function (why, more) { var o = { failed: 1, why: why }; if (more) o.missing = more; done(o); };
     if (rq.op === "learn") {
       var docs = LY.data().docs.filter(function (d) { return !H.houseOf(d) && !M.needsNewer(d); }), works = [], missing = [];
+      var hsDocs = LY.data().docs.filter(function (d) { return H.houseOf(d) && !M.needsNewer(d); });
       (Array.isArray(rq.docs) ? rq.docs : []).slice(0, 40).forEach(function (n) {
-        var d = byName(docs, n);
+        // a work first, else a house style of that name (chat-20261212-8 #1)
+        var d = byName(docs, n) || byName(hsDocs, n);
         if (d && works.indexOf(d) < 0) works.push(d); else if (!d) missing.push(String(n).slice(0, 120));
       });
       if (!works.length) { LY.toast(t("hs.none")); fail("noDocs", missing); return; }
       learn(works, String(rq.name || "").trim().slice(0, 120) || t("hs.defName"), function (rep) {
         if (!rep) { fail("learn"); return; }
         var h = H.houseOf(LY.doc);
-        done({ works: rep.works, front: rep.front, back: rep.back, roles: rep.roles, rules: h ? h.rules.filter(function (r) { return r.src === "works"; }).length : 0, missing: missing });
+        done({ works: rep.works, front: rep.front, back: rep.back, names: rep.names || 0, roles: rep.roles, rules: h ? h.rules.filter(function (r) { return r.src === "works"; }).length : 0, missing: missing });
       }, chat);
       return;
     }

@@ -1092,7 +1092,7 @@ orosPack("de", "layout", {
  "hs.noNamed": "Es gibt keinen Hausstil namens „{n}“.", "ly.busy": "Schließe zuerst das offene Fenster: Die Anfrage des Assistenten wurde nicht gestartet.", "hs.fileBad": "Diese Datei kann nicht als Hausstil verwendet werden.",
  "hs.done": "Hausstil fertig",
  "hs.repWorks": "Aus {n} Werken gelernt.",
- "hs.repPages": "{f} Seiten Titelei und {b} Seiten am Ende behalten, mit einer leeren Textseite dazwischen.",
+ "hs.repPages": "{f} Seiten Titelei und {b} Seiten am Ende behalten, mit einer leeren Textseite dazwischen.", "hs.repNames": "Autor, Titel und Untertitel der Werke wurden zu Feldern ({n}), die jedes neue Buch füllt.",
  "hs.repRoles": "Gefundene Formate: {list}",
  "hs.repRules": "{n} Regeln stammen aus den Werken; die griechischen typografischen Regeln sind ergänzt. Prüfe sie im Regelblatt.",
  "hs.repSkipped": "{n} Dokumente hatten keinen Text und wurden ausgelassen.",

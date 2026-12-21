@@ -264,7 +264,8 @@
   // GL-L5-GAPS 6: a paragraph style whose paragraphs name their section;
   // a running head's {section} shows the page's one (designkit render.js
   // runningHeads, text.js ext.fld "sec")
-  CATALOG.defstyle.args.section = OO;
+  CATALOG.defstyle.args.section = OO;  // house style wave (chat-20261212-8 #3): a right tab with a leader
+  CATALOG.defstyle.args.right_tab = { t: "enum", v: ["", "dots", "middots", "line", "dashes", "space", "off"], def: "" };
   // E6 (Chris 2026-11-29): the document's language, Publishing title and
   // bleed per side; overprint by colour; the editions (Export › Editions)
   CATALOG.setup = { kind: "doc", args: { language: { t: "str", max: 20 }, publishing_title: { t: "str", max: 200 },
@@ -308,7 +309,10 @@
     at: { t: "enum", v: ["end", "start", "replace"], def: "end" }, style: { t: "str", max: 60 } } };
   CATALOG.unlink = { kind: "doc", args: { frames: { t: "str", max: 4000, req: 1 } } };
   CATALOG.setname = { kind: "doc", args: { name: { t: "str", max: 120 } } };
-  var W3 = ["chain", "unlink", "para", "note", "notes", "contents", "importtext", "folder", "joinset", "setname", "delete", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
+  // house style wave (chat-20261212-7 #2, -8 #1, -10): a page's part of
+  // the book in a house style document (ext.hsr; auto = from what is on it)
+  CATALOG.pagerole = { kind: "doc", args: { pages: { t: "str", max: 200, req: 1 }, role: { t: "enum", v: ["front", "body", "back", "auto"], def: "auto", req: 1 } } };
+  var W3 = ["chain", "unlink", "para", "note", "notes", "contents", "importtext", "pagerole", "folder", "joinset", "setname", "delete", "section", "movepages", "duppages", "masterpages", "defmaster", "pagesize", "picture", "placepage", "place", "combine", "framemod", "swatch", "masterfield", "colormode", "addfont", "cancel", "version", "table", "index", "effects", "symbol", "alternate", "link", "comment", "changes", "versions", "barcode", "shape", "charstyle", "setup", "overprint", "edition", "group", "trim", "spine"];
   var PRO_OPS = ["create", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"].concat(W3);
   var ORDER = ["create"].concat(OPS, ["rename", "images", "bleedfill", "thumbs", "defstyle", "styleset", "frame", "retext", "house_pages"], W3);
   var MAX_PICS = 400;
@@ -345,9 +349,9 @@
     "bold ital caps under on|off, color (#rrggbb, cmyk(c,m,y,k) in % or a swatch's name such as Black), a nested style: nest_cs a character style for the start of each paragraph up to and including the first nest_to (e.g. \":\" for a speaker; nest_cs none removes it), " +
     "smallcaps on|off (small capitals: lower-case letters drawn as smaller capitals), position sup | sub | normal (superscript, subscript; mostly for character styles, e.g. 1st, H2O), " +
     "grep with grep_cs (paragraph styles: every match of the regular expression grep, flags g and u, gets the character style grep_cs, e.g. grep \"\\\\d+\" grep_cs Numbers; the same grep again replaces its rule, at most 10; grep_clear true removes them all), " +
-    "level (paragraph styles: its heading level 1-3 for the contents, the EPUB's headings and the PDF's bookmarks; 0 = not a heading), section on|off (paragraph styles: its paragraphs name the section they open, which a running head's {section} shows on the pages that follow), " +
+    "level (paragraph styles: its heading level 1-3 for the contents, the EPUB's headings and the PDF's bookmarks; 0 = not a heading), section on|off (paragraph styles: its paragraphs name the section they open, which a running head's {section} shows on the pages that follow), right_tab dots|middots|line|dashes|space|off (paragraph styles: the last tab of a line is a right tab, so the page number after it ends at the right edge, with dot, middle dot, line or dash leaders, or space for none; contents pages), " +
     "next (paragraph styles: the style the next paragraph gets when Enter is pressed at the end of one in this style, e.g. a heading's next is Body text; none removes it), " +
-    "keep on = keep with the next paragraph, brk any|col|page|odd|even (start the paragraph there; any also undoes a start its base style has), hyph on|off, " +
+    "keep on = keep with the next paragraph, brk any|col|page|odd|even (start the paragraph there; any also undoes a start its base style has; it moves the paragraph along its story's chain, to the next column or frame, or the next frame on a new, odd or even page; a story's first paragraph needs none; in a free frame that is not chained there is nowhere to go, so the text from that paragraph on is overset), hyph on|off, " +
     "orphans 1-9 (the fewest lines of a paragraph left at the foot of a column) widows 1-9 (the fewest carried over to the next column), 0 = as it is. " +
     "A style name in another language than its own (Λεζάντα for Caption) changes that style; the result says so" +
     "\nstyleset: set play makes the styles of a play (lang el|en names): Speaker (character), Cast list heading, Cast list, Act heading (new page), Scene heading, Dialogue (speaker up to \":\" nested), Stage direction, Song; changes no existing style" +
@@ -395,6 +399,7 @@
     "(a story goes with its last frame; with other frames in its chain the text flows on in them); " +
     "wrap: text of other frames goes around it: none | box (its frame) | ell (an ellipse in the frame) | shape (its outline: a path's curve, a turned box) | alpha (a picture's opaque part, its transparent edges let the text in), wrap_mm the distance in mm (-1 = as it is); " +
     "anchor inline puts the first frame `frame` (a picture or shape) into the text of `anchor_in` (a text frame id or story id) at paragraph `anchor_para` (1 = the first), anchor_at start|end of it: it then sits on the line like a big letter and moves with the text; anchor off frees it where it is (remove_host true also removes the paragraph it leaves behind when that holds nothing but spaces)" +
+    "\npagerole: in a house style document, the pages `pages` (e.g. 1-4,9) get role front (front matter) | body (the sample chapter; layout_book puts the book's text there) | back (back matter) | auto (from what is on them: the pages from the first title or page of running text to the last running text are the body, the rest before and after front and back); layout_book and house_pages read the parts each time, so pages can be added, moved or removed in the house style itself; read_in_app shows each page's part" +
     "\nmasterfield: on the master `master` (by name), kind pagenum = the page number | runhead = a running head with `text` ({title} = the document's name, {section} = the title of the section the page is in: the last paragraph up to that page whose style has section on, see defstyle), " +
     "pos bc|bo|bi (bottom centre, outside, inside) | tc|to|ti (top), from_edge the distance from the trim edge in mm (-1 = 10), font and size (pt, 0 = 9) as defstyle; a second call changes it in place; " +
     "hide a page list (e.g. 1-6,23) keeps it off those pages of that master (front matter, picture pages), show puts it back there; remove true takes it off the master; lang el|en names its style" +
@@ -964,6 +969,17 @@
     if (st.op === "para") return applyPara(doc, st, env, now);
     if (st.op === "note") return applyNote(doc, st, env, now);
     if (st.op === "importtext") return applyImportText(doc, st, env, now);
+    if (st.op === "pagerole") {
+      var test = S.pageTest(st.pages), order = M.pagesInOrder(doc), nr = 0;
+      order.forEach(function (pg, i) {
+        if (!test(i + 1, order.length)) return;
+        var x = pg.ext || {}, want = st.role === "auto" ? undefined : st.role;
+        if (x.hsr === want) return;
+        if (want) x.hsr = want; else delete x.hsr;
+        pg.ext = x; M.touch(pg, now); nr++;
+      });
+      return nr;
+    }
     if (st.op === "notes") return applyNotes(doc, st, env, now);
     if (st.op === "contents") return applyContents(doc, st, env, now);
     if (st.op === "framemod") {
