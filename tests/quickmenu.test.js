@@ -138,3 +138,51 @@ test("selected text: {selection} tasks, cleaning and the size cap", () => {
   assert.equal(q.length, "Explain:\n\n".length + Q.MAX_SEL);
   assert.ok(Q.expand("{selection}{selection}", { sel: long.text }).length <= Q.MAX_ASK);
 });
+
+// ---------- ASK-AI: "Ask the AI to…" in every app (Chris 2026-12-21) ----------
+test("ASK-AI: the switch is absent (off) until set, synced by its own time", () => {
+  assert.equal(Q.normalize(null).ai, undefined);
+  const on = Q.aiSet(null, 1, 0, 100);
+  assert.deepEqual(on.ai, { on: 1, pers: 0, m: 100 });
+  assert.deepEqual(Q.aiSet(on, 1, 0, 200), on, "no change, no new stamp");
+  const off = Q.aiSet(on, 0, 0, 150);
+  assert.equal(off.ai.m, 150);
+  assert.deepEqual(Q.merge(on, off).ai, off.ai);
+  assert.deepEqual(Q.merge(off, on).ai, off.ai);
+  assert.deepEqual(Q.merge(on, Q.normalize(null)).ai, on.ai, "a device without the switch keeps it");
+  const tieA = { ver: 1, items: [], ai: { on: 1, pers: 0, m: 5 } }, tieB = { ver: 1, items: [], ai: { on: 1, pers: 1, m: 5 } };
+  assert.deepEqual(Q.merge(tieA, tieB).ai, Q.merge(tieB, tieA).ai);
+});
+
+test("ASK-AI: never in the Assistant or Passwords; personal apps only with pers, read only", () => {
+  const off = { on: 0, pers: 1, m: 1 }, on = { on: 1, pers: 0, m: 1 }, both = { on: 1, pers: 1, m: 1 };
+  assert.equal(Q.aiMode(off, "layout"), "");
+  assert.equal(Q.aiMode(null, "layout"), "");
+  assert.equal(Q.aiMode(on, "layout"), "rw");
+  assert.equal(Q.aiMode(both, "passwords"), "");
+  assert.equal(Q.aiMode(both, "assistant"), "");
+  assert.equal(Q.aiMode(on, "diary"), "");
+  assert.equal(Q.aiMode(both, "diary"), "ro");
+  assert.equal(Q.aiMode(both, "mail"), "ro");
+  assert.equal(Q.aiMode(on, "Bad App"), "");
+  for (const id of ["mail", "diary", "mood", "cycle", "health", "baby", "fitness", "together", "familytree", "petcare", "water", "zen"]) assert.ok(Q.AI_PERSONAL[id], id);
+});
+
+test("ASK-AI: what an app says it was clicked is cleaned; the app id is the shell's", () => {
+  const c = Q.aiCtx({ app: "passwords", kind: "clip", label: "  Vocals\n take\u0007 2 ", ids: ["c1", "c1", "bad id", 7, "<x>"], doc: "Song", ref: "todo:t1", hints: ["x"] }, "studio");
+  assert.deepEqual(c, { app: "studio", kind: "clip", label: "Vocals take 2", ids: ["c1", "7"], doc: "Song", ref: "todo:t1", page: 0 });
+  assert.equal(Q.aiCtx({ page: 3.7 }, "layout").page, 3);
+  assert.equal(Q.aiWhat(Q.aiCtx({ kind: "image", label: "kapaki.jpg", page: 3 }, "layout"), { kinds: { image: "picture" }, page: "page {n}" }), "picture “kapaki.jpg”, page 3");
+  assert.equal(Q.aiCtx({ kind: "weird" }, "layout").kind, "");
+  assert.equal(Q.aiCtx({ ids: Array.from({ length: 60 }, (_, i) => "e" + i) }, "layout").ids.length, 40);
+  assert.equal(Q.aiCtx(null, "x y").app, "");
+});
+
+test("ASK-AI: the question names the app and what was clicked, then the person's own words", () => {
+  const L = { head: "Right-click in {app}, on {what}", ids: " (ids {ids})", doc: ", document “{doc}”", ref: ", item {ref}", ro: "Read only.", whole: "the app" };
+  const ctx = Q.aiCtx({ label: "Picture kapaki.jpg, page 3", ids: ["f12"], doc: "Issue 5" }, "layout");
+  assert.equal(Q.aiCompose(ctx, "  rotate it 180°  ", L, "Layout", false),
+    "[Right-click in Layout, on Picture kapaki.jpg, page 3 (ids f12), document “Issue 5”]\nrotate it 180°");
+  assert.equal(Q.aiCompose(ctx, "   ", L, "Layout", false), "", "nothing typed, nothing sent");
+  assert.equal(Q.aiCompose(Q.aiCtx({}, "diary"), "what is this?", L, "Diary", true), "[Right-click in Diary, on the app]\nRead only.\nwhat is this?");
+});

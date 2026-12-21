@@ -442,6 +442,14 @@ Select some text in any orOS app, then right-click it for a menu: `Copy`, `Expla
 - [[Shift]]+right-click keeps the browser's own menu. Text fields keep their own right-click (for cut and paste); use the button there. Apps with their own right-click menu, such as Spreadsheet, keep it. Writer has its own sparkle button for this. Passwords and password fields are never offered.
 - Don't want the button? Untick `Show an Assistant button under text I select` in `Edit this menu…` (per device).
 
+## Ask the AI in any app
+Turn on `“Ask the AI to…” in every app’s right-click menu` in the assistant's Settings (it is off at first). Then right-click something in an app (on a phone or tablet, press and hold) and choose `Ask the AI to…`: a line opens inside the app's window. Write what you want done with what you clicked, in your own words, and press [[Enter]] or the arrow.
+- The question goes to the AI you chose here, with the app, what you clicked and its document. The answer and its card come in the small assistant window (or in the full assistant, when it is open or beside the app). Nothing changes before you press `Apply`, and `Undo` takes it back.
+- With `Claude only` in Settings › Connected services, Claude does it instead.
+- Apps with their own right-click menu put `Ask the AI to…` first in it. Elsewhere a small menu offers it and the app's help. [[Ctrl+Alt+Shift+Q]] with nothing selected opens the line for the app in front.
+- Never in Passwords. The personal apps (Mail, Diary, Mood, Cycle, Health, Baby, Workouts, Together, Family tree, Pet care, Water, Zen) show it only with `Also in the personal apps`, and then the AI only reads and answers.
+- [[Shift]]+right-click keeps the browser's own menu; text fields keep theirs.
+
 ## From outside orOS
 - On a computer, right-click the orOS icon in the taskbar or dock (on Android, press and hold the orOS app icon): `Ask the Assistant` opens the Assistant on its own, without the desktop.
 - Share text or a link to orOS from another app (Android's `Share`): orOS asks where it should go, and `Assistant` is one of the choices. A link can also go to Bookmarks, Notes and the other apps as before.

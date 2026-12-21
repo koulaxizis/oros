@@ -5918,6 +5918,11 @@
       lines.push("Questions about what you changed before (\"what did you change yesterday?\", \"undo what you added to my calendar\") are answered with change_history: it lists what was added, changed or linked on this device in the last 30 days. " +
         "Tell it from the result, briefly. When the user asks you to undo something you changed, call undo_change (last: true for what you just did, or ids from change_history): the user presses Undo once on its card. Changes from other devices or older than 30 days are not there.");
     }
+    // ASK-AI (Chris 2026-12-21): the right-click menu's "Ask the AI to…"
+    if (!opts.builtin && opts.data) {
+      lines.push("A message whose first line is in square brackets came from the right-click menu of an app: that line (in the user's language) names the app, what the user right-clicked, its ids (read_in_app's element, clip, track or item ids), its document and its ref (read_item / change_item). " +
+        "The words after it are about exactly that: act on it only, in that app (read_in_app, then edit_in_app with those ids; change_item for a ref). When the line says read only, change nothing and answer.");
+    }
     if (!opts.builtin && opts.edits && opts.edits.length) {
       lines.push("To change anything in the user's documents in " + opts.edits.join(", ") + " (texts, fonts, colours, photos, positions, layers, pages, backgrounds, bleed), read the document with read_in_app and change it with edit_in_app; never give the user manual steps for what a command does. " +
         "The user presses Apply on the card, so never say it is changed before the result says so; after it, say what changed in a sentence. A command that does not exist cannot be done: say so plainly. Use propose_automation only when the user wants steps to run again later. " +
