@@ -34,7 +34,11 @@ test("polytonic: hyphenation by base letters, monotonic unchanged", () => {
   const cut = (w) => T.hyphenGreek(w).map((o, i, a) => w.slice(i ? a[i - 1] : 0, o)).concat([w.slice(T.hyphenGreek(w).slice(-1)[0] || 0)]).join("-");
   assert.equal(cut("ἄνθρωπος"), "ἄν-θρω-πος");
   assert.equal(cut("ψυχῇ"), "ψυ-χῇ");
-  assert.equal(cut("προϊστάμενος"), "προ-ϊ-στά-με-νος", "a dialytika starts a syllable");
+  // οϊ may be one syllable (κο-ροϊ-δεύω) or two (προ-ϊ-στά-με-νος):
+  // never cut (T6); the document's exceptions take the second
+  assert.equal(cut("προϊστάμενος"), "προϊ-στά-με-νος");
+  assert.deepEqual(T.hyphenWord("προϊστάμενος", ["προ-ϊ-στά-με-νος"]), [3, 4, 7, 9]);
+  assert.equal(cut("πρωί") + cut("πραΰνω"), "πρωίπραΰ-νω");
   assert.equal(cut("άνθρωπος"), "άν-θρω-πος");
   assert.deepEqual(T.hyphenGreek("ᾠδή"), []);
   // polytonic words break inside a paragraph too
