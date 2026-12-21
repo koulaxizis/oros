@@ -4,7 +4,8 @@
  "mirrors": {
   "vision": "https://koulaxizis.github.io/oros-models-vision/",
   "large": "https://koulaxizis.github.io/oros-models-large/",
-  "translate": "https://koulaxizis.github.io/oros-models/translate/"
+  "translate": "https://koulaxizis.github.io/oros-models/translate/",
+  "tools": "https://koulaxizis.github.io/oros-tools/"
  },
  "packs": [
   {
@@ -378,6 +379,32 @@
      "sha": "4dec2f5e74de2ec0f496d39ef55ec23762e8c6ca58cb958e691c9f2350a7b1c8"
     }
    ]
+  },
+  {
+   "id": "convert",
+   "name": {
+    "en": "Convert any document",
+    "el": "Μετατροπή κάθε εγγράφου",
+    "de": "Jedes Dokument umwandeln"
+   },
+   "what": {
+    "en": "Pandoc 3.14: Word, OpenDocument, EPUB, Markdown, HTML, LaTeX, RTF, PowerPoint and more, from one to another on this device.",
+    "el": "Pandoc 3.14: Word, OpenDocument, EPUB, Markdown, HTML, LaTeX, RTF, PowerPoint και άλλα, από το ένα στο άλλο πάνω στη συσκευή.",
+    "de": "Pandoc 3.14: Word, OpenDocument, EPUB, Markdown, HTML, LaTeX, RTF, PowerPoint und mehr, von einem ins andere auf diesem Gerät."
+   },
+   "apps": [
+    "converter",
+    "files"
+   ],
+   "hosted": [
+    {
+     "m": "tools",
+     "p": "pandoc/3.14/pandoc.wasm",
+     "size": 62515002,
+     "sha": "ecd6fe2ec6a0f6a7ed6240f4df1d8aa4c6b42872cba0bf8d8b0c02f121dcd9ec"
+    }
+   ],
+   "local": []
   }
  ]
 }

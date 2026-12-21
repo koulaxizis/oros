@@ -483,6 +483,8 @@ orosPack("de", "shell", {
  "cr.radio-browser": "Senderverzeichnis (Radio)",
  "cr.raindrop-io": "Verbundene Dienste: Lesezeichen importieren (Lesezeichen)",
  "cr.rnnoise": "Rauschunterdrückung im Ton (Montage)",
+ "cr.pandoc": "Dokumente in andere Formate umwandeln (Konverter, beim ersten Gebrauch geladen)",
+ "cr.wasi-shim": "Pandoc im Browser ausführen (Konverter)",
  "cr.scowl-via": "Englische Wörter (Wordle, Galgenmännchen)",
  "cr.seclists-most": "Prüfung auf schwache Passwörter (Passwörter)",
  "cr.sheetjs-community": "Excel-/ODS-Dateien (Tabelle, Budget)",

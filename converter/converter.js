@@ -67,7 +67,16 @@
       "drop.title": "Drop files or a folder here",
       "drop.hint": "Documents ({doc}), spreadsheets ({sheet}) and Anki card decks ({cards}) become orOS files that open in their app with nothing lost. Your files are never changed.",
       "drop.veil": "Drop to add",
-      "out.title": "Where the orOS files go",
+      "fmt.title": "Convert to",
+      "fmt.oros": "orOS's own formats (Writer, Spreadsheet, Flashcards)",
+      "fmt.oros.hint": "Opens and edits in orOS's apps, and syncs.",
+      "fmt.other.hint": "Any document to this format, on this device, with Pandoc. The first time it downloads Pandoc once (about 63 MB), then it works without internet.",
+      "fmt.n.docx": "Word (.docx)", "fmt.n.odt": "OpenDocument text (.odt)", "fmt.n.epub": "E-book (.epub)", "fmt.n.pptx": "PowerPoint (.pptx)",
+      "fmt.n.html": "Web page (.html)", "fmt.n.md": "Markdown (.md)", "fmt.n.txt": "Plain text (.txt)", "fmt.n.rtf": "Rich text (.rtf)",
+      "fmt.n.tex": "LaTeX (.tex)", "fmt.n.typ": "Typst (.typ)", "fmt.n.rst": "reStructuredText (.rst)", "fmt.n.org": "Org (.org)",
+      "fmt.n.adoc": "AsciiDoc (.adoc)", "fmt.n.fb2": "FictionBook (.fb2)", "fmt.n.ipynb": "Jupyter notebook (.ipynb)",
+      "fmt.n.wiki": "MediaWiki (.wiki)", "fmt.n.opml": "Outline (.opml)", "fmt.n.dj": "Djot (.dj)",
+      "out.title": "Where the orOS files go", "out.titleAny": "Where the converted files go",
       "out.zip": "Download all as .zip", "out.folder": "Save to a folder in Files", "out.each": "Save each file",
       "out.zip.hint": "One .zip with every converted file, downloaded when the list is done.",
       "out.folder.hint": "Into Files › {dir}. Folders you added keep their sub-folders.",
@@ -115,7 +124,16 @@
       "drop.title": "Άφησε εδώ αρχεία ή έναν φάκελο",
       "drop.hint": "Τα έγγραφα ({doc}), τα υπολογιστικά φύλλα ({sheet}) και οι τράπουλες καρτών Anki ({cards}) γίνονται αρχεία orOS που ανοίγουν στην εφαρμογή τους χωρίς απώλειες. Τα αρχεία σου δεν αλλάζουν ποτέ.",
       "drop.veil": "Άφησέ τα για προσθήκη",
-      "out.title": "Πού πάνε τα αρχεία orOS",
+      "fmt.title": "Μετατροπή σε",
+      "fmt.oros": "Μορφές του orOS (Writer, Spreadsheet, Flashcards)",
+      "fmt.oros.hint": "Ανοίγουν και διορθώνονται στις εφαρμογές του orOS, και συγχρονίζονται.",
+      "fmt.other.hint": "Κάθε έγγραφο σε αυτή τη μορφή, πάνω στη συσκευή, με το Pandoc. Την πρώτη φορά κατεβάζει μία φορά το Pandoc (περίπου 63 MB) και μετά δουλεύει χωρίς internet.",
+      "fmt.n.docx": "Word (.docx)", "fmt.n.odt": "Κείμενο OpenDocument (.odt)", "fmt.n.epub": "Ηλεκτρονικό βιβλίο (.epub)", "fmt.n.pptx": "PowerPoint (.pptx)",
+      "fmt.n.html": "Ιστοσελίδα (.html)", "fmt.n.md": "Markdown (.md)", "fmt.n.txt": "Απλό κείμενο (.txt)", "fmt.n.rtf": "Μορφοποιημένο κείμενο (.rtf)",
+      "fmt.n.tex": "LaTeX (.tex)", "fmt.n.typ": "Typst (.typ)", "fmt.n.rst": "reStructuredText (.rst)", "fmt.n.org": "Org (.org)",
+      "fmt.n.adoc": "AsciiDoc (.adoc)", "fmt.n.fb2": "FictionBook (.fb2)", "fmt.n.ipynb": "Σημειωματάριο Jupyter (.ipynb)",
+      "fmt.n.wiki": "MediaWiki (.wiki)", "fmt.n.opml": "Διάρθρωση (.opml)", "fmt.n.dj": "Djot (.dj)",
+      "out.title": "Πού πάνε τα αρχεία orOS", "out.titleAny": "Πού πάνε τα αρχεία που μετατράπηκαν",
       "out.zip": "Λήψη όλων ως .zip", "out.folder": "Αποθήκευση σε φάκελο στα Αρχεία", "out.each": "Αποθήκευση ενός ενός",
       "out.zip.hint": "Ένα .zip με όλα τα αρχεία που μετατράπηκαν, κατεβαίνει όταν τελειώσει η λίστα.",
       "out.folder.hint": "Στα Αρχεία › {dir}. Οι φάκελοι που πρόσθεσες κρατούν τους υποφακέλους τους.",
@@ -220,6 +238,14 @@
   function savePrefs() {
     try { localStorage.setItem(C.PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
   }
+  // CONV-1: the target of a file under the chosen format: orOS's own
+  // (registry.js) or another format through anyformat.js (Pandoc).
+  function anyFmt() { return window.OrosConvert && window.OrosConvert.anyformat; }
+  function targetOf(name) {
+    if (prefs.fmt === "oros" || !anyFmt()) return C.targetFor(name);
+    var A = anyFmt();
+    return A.plan(name, prefs.fmt) ? { app: "anyformat", script: "converter/anyformat.js", to: prefs.fmt, from: A.from } : null;
+  }
   // The choice in effect: "folder" needs Files.
   function outMode() { return prefs.out === "folder" && !fsApi() ? "zip" : prefs.out; }
 
@@ -242,7 +268,7 @@
     keys[k] = true;
     var r = {
       id: nextId++, key: k, name: o.name, size: o.size || 0, mtime: o.mtime || 0, dir: o.dir || "",
-      target: C.targetFor(o.name), file: o.file || null, path: o.path || null,
+      target: targetOf(o.name), file: o.file || null, path: o.path || null,
       status: "waiting", p: 0, err: "", warnings: [], out: null
     };
     if (r.target && r.size > C.MAX_FILE) { r.status = "error"; r.err = "toobig"; }
@@ -274,7 +300,7 @@
       var name = String(f.name || "");
       if (!name) return;
       if (fromFolder || rel) {
-        if (C.skipInFolder(name) || !C.targetFor(name)) { skipped++; return; }
+        if (C.skipInFolder(name) || !targetOf(name)) { skipped++; return; }
       }
       var res = addRow({ name: name, size: f.size, mtime: f.lastModified, dir: C.relDir(rel), file: f });
       if (res === "full") full = true;
@@ -352,7 +378,7 @@
   }
 
   function pickFiles() {
-    var dlg = dialogHost(), acc = R.extensions().join(",");
+    var dlg = dialogHost(), acc = (prefs.fmt !== "oros" && anyFmt() ? anyFmt().from : R.extensions()).join(",");
     if (dlg && typeof dlg.openFiles === "function") {
       dlg.openFiles(acc).then(function (files) { if (files && files.length) addFiles(files, false); });
       return;
@@ -515,8 +541,38 @@
     $("clear-btn").disabled = running;
   }
 
+  function renderFmt() {
+    var sel = $("fmt-sel"), A = anyFmt();
+    if (!sel) return;
+    if (!sel.options.length) {
+      var o = document.createElement("option");
+      o.value = "oros"; o.textContent = t("fmt.oros"); sel.appendChild(o);
+      (A ? A.to : []).forEach(function (x) {
+        var op = document.createElement("option");
+        op.value = x; op.textContent = t("fmt.n." + x.slice(1)); sel.appendChild(op);
+      });
+    }
+    sel.value = A || prefs.fmt === "oros" ? prefs.fmt : "oros";
+    $("fmt-hint").textContent = t(sel.value === "oros" ? "fmt.oros.hint" : "fmt.other.hint");
+    $("out-title").textContent = t(sel.value === "oros" ? "out.title" : "out.titleAny");
+  }
+  // A new format gives the waiting rows a new target.
+  function retarget() {
+    rows.forEach(function (r) {
+      if (r.status === "waiting" || r.status === "error" || !r.target) {
+        r.target = targetOf(r.name);
+        if (r.status === "error" && r.err !== "toobig") { r.status = "waiting"; r.err = ""; }
+      }
+    });
+  }
   function renderOut() {
     var fs = fsApi(), mode = outMode();
+    $("fmt-sel").addEventListener("change", function () {
+      prefs.fmt = $("fmt-sel").value;
+      savePrefs();
+      retarget();
+      renderAll();
+    });
     [].forEach.call(document.querySelectorAll('input[name="out"]'), function (inp) {
       inp.checked = inp.value === mode;
       inp.disabled = (inp.value === "folder" && !fs);
@@ -559,7 +615,7 @@
 
   function renderAll() {
     document.body.classList.toggle("has-rows", rows.length > 0);
-    renderList(); renderOut(); renderFoot();
+    renderFmt(); renderList(); renderOut(); renderFoot();
   }
 
   // ---------- 5. Loading converters ----------
@@ -637,7 +693,7 @@
       r.p = 0; renderRow(r);
       var lastPaint = 0;
       return mod.convert(file, {
-        lang: LANG === "el" ? "el" : "en",
+        lang: LANG === "el" ? "el" : "en", to: r.target.to,
         onProgress: function (x) {
           var v = Math.max(0, Math.min(1, Number(x) || 0)), now = Date.now();
           r.p = v;
@@ -751,6 +807,7 @@
   function mimeOf(r) {
     try {
       var mod = window.OrosConvert && window.OrosConvert[r.target.app];
+      if (mod && typeof mod.mimeFor === "function") return mod.mimeFor(r.target.to);
       if (mod && typeof mod.mime === "string") return mod.mime;
     } catch (e) {}
     return "application/zip";

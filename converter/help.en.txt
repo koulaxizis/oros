@@ -8,6 +8,9 @@ Turn many documents and spreadsheets into orOS files at once. A Word or OpenDocu
 4. Press `Convert`. The files are converted one after the other; each row shows its progress, then `Done` or what went wrong.
 5. `Open` on a finished row opens the new file in its app.
 
+## Any document to another format
+`Convert to` at the top picks what the files become. `orOS's own formats` is the default (above). Pick another format, such as `Word (.docx)`, `E-book (.epub)`, `OpenDocument text (.odt)`, `PowerPoint (.pptx)`, `Web page (.html)`, `Markdown (.md)`, `LaTeX (.tex)`, `Typst (.typ)` or `Plain text (.txt)`, and every document turns into it: Word, OpenDocument, EPUB, Markdown, HTML, LaTeX, RTF, Org, reStructuredText, AsciiDoc, Typst, Jupyter notebooks, FictionBook, PowerPoint and Excel tables, CSV and more. It works on this device with Pandoc 3.14. The first time it downloads Pandoc once (about 63 MB, checked before use), then it works without internet; Settings › System › Tools › Without internet can keep it ahead of time (`Convert any document`). Pandoc reads only the file it converts and runs nothing inside it.
+
 ## What it converts
 - Documents → `.orosdoc` (Writer): .docx, .odt, .rtf, .html, .htm, .md, .markdown, .txt and .pdf (the PDF's text, with headings, bold, italic, alignment and lists).
 - Spreadsheets → `.orossheet` (Spreadsheet): .xlsx, .xls, .ods and .csv.

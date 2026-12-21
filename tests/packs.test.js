@@ -20,9 +20,10 @@ test("packs.json: each pack has a name and text in three languages, real apps an
     for (const a of p.apps) assert.ok(fs.existsSync(path.join(ROOT, a, "index.html")), p.id + ": app " + a);
     for (const m of ["vision", "large"]) for (const id of p[m] || []) assert.match(id, /^[a-z0-9][a-z0-9._-]+$/);
     for (const pair of p.translate || []) assert.match(pair, /^[a-z]{2}-[a-z]{2}$/);
-    assert.ok((p.vision || []).length + (p.large || []).length + (p.translate || []).length + (p.local || []).length > 0, p.id);
+    assert.ok((p.vision || []).length + (p.large || []).length + (p.translate || []).length + (p.local || []).length + (p.hosted || []).length > 0, p.id);
+    for (const h of p.hosted || []) { assert.ok(D.mirrors[h.m], p.id + ": mirror " + h.m); assert.match(h.p, /^[a-z0-9][a-z0-9._\/-]+$/); assert.ok(!h.p.includes("..")); assert.ok(h.size > 0); assert.match(h.sha, /^[0-9a-f]{64}$/); }
   }
-  for (const m of Object.values(D.mirrors)) assert.match(m, /^https:\/\/koulaxizis\.github\.io\/oros-models(-vision|-large)?\/([a-z]+\/)?$/);
+  for (const m of Object.values(D.mirrors)) assert.match(m, /^https:\/\/koulaxizis\.github\.io\/oros-(models(-vision|-large)?|tools)\/([a-z]+\/)?$/);
 });
 
 test("packs.json: local files match the files (else run node .github/scripts/packs.js)", () => {

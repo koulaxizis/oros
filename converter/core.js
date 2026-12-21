@@ -153,7 +153,9 @@
 
   function readPrefs(raw) {
     var p = raw && typeof raw === "object" ? raw : {};
-    return { out: OUTS.indexOf(p.out) !== -1 ? p.out : "zip" };
+    // fmt (CONV-1): "oros" (into orOS's own formats) or an output
+    // extension of anyformat.js, such as ".docx".
+    return { out: OUTS.indexOf(p.out) !== -1 ? p.out : "zip", fmt: typeof p.fmt === "string" && /^\.[a-z0-9]{1,6}$/.test(p.fmt) ? p.fmt : "oros" };
   }
 
   // Error → one of the contract's codes, or "failed".

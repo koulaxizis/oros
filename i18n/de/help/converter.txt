@@ -8,6 +8,9 @@ Wandle viele Dokumente und Tabellen auf einmal in orOS-Dateien um. Ein Word- ode
 4. Drücke `Umwandeln`. Die Dateien werden nacheinander umgewandelt; jede Zeile zeigt ihren Fortschritt, dann `Fertig` oder was schiefging.
 5. `Öffnen` in einer fertigen Zeile öffnet die neue Datei in ihrer App.
 
+## Jedes Dokument in ein anderes Format
+`Umwandeln in` oben wählt, was aus den Dateien wird. `Eigene Formate von orOS` ist die Voreinstellung (unten). Wähle ein anderes Format, etwa `Word (.docx)`, `E-Book (.epub)`, `OpenDocument-Text (.odt)`, `PowerPoint (.pptx)`, `Webseite (.html)`, `Markdown (.md)`, `LaTeX (.tex)`, `Typst (.typ)` oder `Reiner Text (.txt)`, und jedes Dokument wird dazu: Word, OpenDocument, EPUB, Markdown, HTML, LaTeX, RTF, Org, reStructuredText, AsciiDoc, Typst, Jupyter-Notebooks, FictionBook, PowerPoint- und Excel-Tabellen, CSV und mehr. Es läuft auf diesem Gerät mit Pandoc 3.14. Beim ersten Mal lädt es Pandoc einmal (etwa 63 MB, vor der Nutzung geprüft), danach geht es ohne Internet; Einstellungen › System › Werkzeuge › Ohne Internet kann es vorher behalten (`Jedes Dokument umwandeln`). Pandoc liest nur die Datei, die es umwandelt, und führt nichts darin aus.
+
 ## Was umgewandelt wird
 - Dokumente → `.orosdoc` (Texteditor): .docx, .odt, .rtf, .html, .htm, .md, .markdown, .txt und .pdf (der Text des PDFs, mit Überschriften, Fett, Kursiv, Ausrichtung und Listen).
 - Tabellen → `.orossheet` (Tabelle): .xlsx, .xls, .ods und .csv.

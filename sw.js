@@ -3272,7 +3272,7 @@ function strictFetch(event, url) {
 // mirrors changed). The list is read at start and again when packs.js
 // says it changed ("oros-packs-changed").
 var PACK_CACHE = "oros-packs";
-var PACK_RE = /^https:\/\/koulaxizis\.github\.io\/oros-models(-vision|-large)?\/|\/vendor\/(ort|tesseract|bergamot)\//;
+var PACK_RE = /^https:\/\/koulaxizis\.github\.io\/oros-(models(-vision|-large)?|tools)\/|\/vendor\/(ort|tesseract|bergamot)\//;
 var packMarks = null, packLocal = null;
 function packBase() {
   try { return new URL("./", self.location.href).href; } catch (e) { return ""; }

@@ -66,6 +66,11 @@
         });
       });
     });
+    // Files named in packs.json itself (oros-tools: Pandoc, …).
+    if (Array.isArray(pack.hosted)) pack.hosted.forEach(function (h) {
+      var base = h && mirrors[h.m];
+      if (base && okPath(h.p || "")) add(base + h.p, num(h.size), h.sha);
+    });
     var tr = idx.translate && idx.translate.pairs;
     if (mirrors.translate && tr && Array.isArray(pack.translate)) {
       pack.translate.forEach(function (pair) {
