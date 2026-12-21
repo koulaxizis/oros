@@ -780,6 +780,11 @@
     return assistP;
   }
 
+  // AI-JOB (Chris 2026-12-21): the AI commands from Photo Lab's own menu
+  PL.aiByHand = function (step) {
+    return assist().then(function (A) { return A.byHand(step); }, function () { PL.toast(PL.t("ain.aiFail")); return 0; });
+  };
+
   // ---------- Boot ----------
   PL.boot = function () {
     loadIndex();

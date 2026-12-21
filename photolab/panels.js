@@ -260,6 +260,42 @@
       }
     });
   }
+  // AI-JOB (Chris 2026-12-21: with no Assistant the owner does it all by
+  // hand): AI picture, generative fill and expand, as the Assistant's
+  // generate / fill / expand commands, with the image AI of Settings › Pictures.
+  function aiTextArea() { var ta = el("textarea"); ta.rows = 3; ta.maxLength = 2000; return ta; }
+  function aiPictureDialog() {
+    var ta = aiTextArea(), style = select(["", "photo", "illus", "paint", "three", "sketch", "pixel"].map(function (v) { return [v, t("aistyle." + (v || "none"))]; }), "");
+    PL.dialog({ title: t("dlg.aiPicture"), ok: t("btn.apply"), body: [field(t("f.aiWords"), ta), field(t("f.aiStyle"), style), hint(t("hint.aiPicture"))], onOk: function () {
+      var w = ta.value.trim();
+      if (!w) { PL.toast(t("ai.badArgs")); return false; }
+      var st0 = { op: "generate", prompt: w };
+      if (style.value) st0.style = style.value;
+      PL.aiByHand(st0);
+    } });
+  }
+  function aiFillDialog() {
+    if (!st.sel) { PL.toast(t("msg.noSel")); return; }
+    var b = PL.S.bounds(st.sel), d = st.doc;
+    var x = Math.max(0, Math.round(b.x)), y = Math.max(0, Math.round(b.y));
+    var w = Math.min(d.w - x, Math.round(b.w)), h = Math.min(d.h - y, Math.round(b.h));
+    if (!(w >= 8 && h >= 8)) { PL.toast(t("msg.noSel")); return; }
+    var ta = aiTextArea();
+    PL.dialog({ title: t("dlg.aiFill"), ok: t("btn.apply"), body: [field(t("f.aiWords"), ta), hint(t("hint.aiFill"))], onOk: function () {
+      var v = ta.value.trim();
+      if (!v) { PL.toast(t("ai.badArgs")); return false; }
+      PL.aiByHand({ op: "fill", prompt: v, x: x, y: y, w: w, h: h });
+    } });
+  }
+  function aiExpandDialog() {
+    var ratio = select(["1:1", "4:5", "5:4", "4:3", "3:4", "3:2", "2:3", "16:9", "9:16"].map(function (v) { return [v, v]; }), "16:9");
+    var pos = select(PL.R.ANCHORS.map(function (a) { return [a, t("anchor." + a)]; }), "c"), ta = aiTextArea();
+    PL.dialog({ title: t("dlg.aiExpand"), ok: t("btn.apply"), body: [el2("div", "row2", [field(t("f.aiRatio"), ratio), field(t("f.aiPlace"), pos)]), field(t("f.aiWordsOpt"), ta), hint(t("hint.aiExpand"))], onOk: function () {
+      var s0 = { op: "expand", ratio: ratio.value, pos: pos.value };
+      if (ta.value.trim()) s0.prompt = ta.value.trim();
+      PL.aiByHand(s0);
+    } });
+  }
   function rotateDialog() {
     var a = numIn(15, -359, 359, 0.1);
     PL.dialog({ title: t("dlg.rotate"), ok: t("btn.apply"), body: [field(t("f.angle"), a), hint(t("hint.rotate"))],
@@ -943,6 +979,9 @@
       { id: "resize", k: "Ctrl+Alt+I", run: resizeDialog, on: has },
       { id: "canvas", k: "Ctrl+Alt+C", run: canvasDialog, on: has },
       { id: "enlarge", run: function () { PL.enlargeTool().then(function (E) { E.open(); }, function () { PL.toast(t("msg.upFail", { why: t("subject.noLoader") })); }); }, on: has },
+      { id: "aiPicture", run: aiPictureDialog, on: has },
+      { id: "aiFill", run: aiFillDialog, on: hasSel },
+      { id: "aiExpand", run: aiExpandDialog, on: has },
       "-",
       { id: "rotCw", run: function () { ops().rotateImage(1); }, on: has },
       { id: "rotCcw", run: function () { ops().rotateImage(3); }, on: has },

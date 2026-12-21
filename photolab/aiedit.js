@@ -46,10 +46,13 @@
     });
   }
   var iaP = null;
+  // AI-JOB: whoever runs the picture (assist.js) hears where it waits
+  // through PL.aiOnWait (Horde's queue, ComfyUI's time).
+  function hook(IA) { IA.onWait = function (w) { if (typeof PL.aiOnWait === "function") PL.aiOnWait(w); }; return IA; }
   function imageAI() {
-    if (window.OrosImageAI) return Promise.resolve(window.OrosImageAI);
+    if (window.OrosImageAI) return Promise.resolve(hook(window.OrosImageAI));
     if (!iaP) {
-      iaP = load("../assistant/imgai.js").then(function () { if (!window.OrosImageAI) throw new Error("imgai"); return window.OrosImageAI; });
+      iaP = load("../assistant/imgai.js").then(function () { if (!window.OrosImageAI) throw new Error("imgai"); return hook(window.OrosImageAI); });
       iaP.catch(function () { iaP = null; });
     }
     return iaP;

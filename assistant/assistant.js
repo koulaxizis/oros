@@ -14547,12 +14547,20 @@
   }
   // GATE-UPD-BG: the shell asks before an update restart whether a job still runs here
   try { if (GATE && shell()) shell().__orosGateBusy = function () { return gateJobs.some(function (j) { return j.state === "running"; }); }; } catch (e) {}
+  // AI-JOB: the image AI steps that may wait minutes, per app
+  var AI_SLOW = { photolab: ["generate", "fill", "expand", "upscale", "nobg", "portrait", "colorize", "smartselect"], atelier: ["cutout"] };
   function jobsForModel() {
-    var now = Date.now();
+    var now = Date.now(), wp = attStore.rbp && typeof attStore.rbp === "object" ? attStore.rbp : {};
     // MT-ASR: a long job stays listed while it runs and for an hour after it ended
     return gateJobs.filter(function (j) { return now - j.started < 3600000 || j.state === "running" || now - (j.ended || 0) < 3600000; }).map(function (j) {
       var o = { job: j.job, app: j.app, state: j.state, started: new Date(j.started).toISOString() };
       if (j.tool) o.tool = j.tool;
+      // AI-JOB: where its picture waits (Photo Lab tells it, assist.js prog)
+      var w = j.state === "running" ? wp[j.job] : null;
+      if (w && now - (+w.at || 0) < 60000) {
+        o.waiting = w.prov === "horde" ? (w.queue > 0 ? "AI Horde queue: place " + w.queue + ", about " + Math.round(w.wait) + " s" : "AI Horde is making it (" + Math.round(w.secs) + " s so far)")
+          : (w.prov || "image AI") + " is making it (" + Math.round(w.secs) + " s so far)";
+      }
       if (j.ended) o.ended = new Date(j.ended).toISOString();
       if (j.result) o.result = j.result;
       return o;
@@ -14623,6 +14631,12 @@
         if (!yes) return { ok: false, c: "The owner did not confirm removing " + nDel + " things on the device; nothing was changed." };
         var ui = { key: attId() };
         var job = jobNew(ui.key, p.app, name);
+        // AI-JOB (Chris 2026-12-21, proposal 2): an image AI picture may
+        // wait minutes (AI Horde's queue up to 5, ComfyUI on a CPU up to
+        // 15, the on-device upscale and cutout): the job runs on, its
+        // place in the queue and its end land in change_history
+        var aiSlow = AI_SLOW[p.app] ? p.steps.some(function (x) { return AI_SLOW[p.app].indexOf(x.op) >= 0 || (p.app === "atelier" && x.op === "add" && x.cutout); }) : false;
+        if (aiSlow) job.ai = 1;
         if (!runEdit(ui, conv, p)) return jobEnd(job, { ok: false, c: "The commands could not be handed to " + name + ". Nothing was changed." });
         return new Promise(function (resolve) {
           var key = ui.key;
@@ -14632,7 +14646,7 @@
             // GATE-BIG (inbox thelakia-3 item 2): so do Studio's and Montage's
             // export and Studio's measure (an mp3 of a long mix, a video)
             var long = (p.app === "studio" && p.steps.some(function (x) { return x.op === "stems" || x.op === "tomidi" || x.op === "export" || x.op === "measure"; })) ||
-              (p.app === "montage" && p.steps.some(function (x) { return x.op === "export"; }));
+              (p.app === "montage" && p.steps.some(function (x) { return x.op === "export"; })) || aiSlow;
             // MT-ASR: speech to text of up to 3 hours of sound can take hours on a computer without a graphics card
             var longer = p.app === "montage" && p.steps.some(function (x) { return x.op === "subtitles" || x.op === "transcribe"; });
             setTimeout(function () {
@@ -14640,7 +14654,9 @@
               delete gateWait[key];
               jobEnd(job, { ok: false, c: name + " gave no answer in " + (longer ? "4 hours" : long ? "30 minutes" : "2 minutes") + " (it may have been closed); check the document with read_in_app." });
             }, longer ? 14400000 : long ? 1800000 : 120000);
-            resolve({ ok: true, a: [p.app], k: 0, c: name + " is open on the owner's screen and still applying the commands (job " + key + "). change_history lists this job as running, done or error with its result; check it in a moment before saying it is done." });
+            resolve({ ok: true, a: [p.app], k: 0, c: name + " is open on the owner's screen and still applying the commands (job " + key + ")." +
+              (aiSlow ? " An image AI step can take minutes (AI Horde's queue, ComfyUI on a CPU); the job goes on without this call." : "") +
+              " change_history lists this job as running, done or error with its result" + (aiSlow ? " and, while it waits, its place in the AI Horde queue" : "") + "; check it in a moment before saying it is done." });
           }, Math.max(2000, deadline - Date.now()));
           gateWait[key] = function (rep) { clearTimeout(timer); delete gateWait[key]; resolve(jobEnd(job, gateTake(rep, p, name))); };
           gateWatch();

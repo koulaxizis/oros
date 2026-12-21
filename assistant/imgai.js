@@ -78,6 +78,11 @@
   // (the Horde asks every client for a Client-Agent).
   var HORDE_ANON = "0000000000", HORDE_AGENT = "orOS:1.1:https://useoros.online";
   var HORDE_WAIT = 300000, HORDE_POLL = 3000;
+  // AI-JOB (Chris 2026-12-21, proposal 2): who waits for a picture hears
+  // where it is (Horde's place in the queue and its guess in seconds, or
+  // how long ComfyUI has been at it). One listener per frame: the app or
+  // job that runs the picture sets api.onWait and takes it away again.
+  function told(w) { try { if (typeof api.onWait === "function") api.onWait(w); } catch (e) {} }
 
   function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
   function str(v, max) { return typeof v === "string" ? v.slice(0, max) : ""; }
@@ -483,6 +488,7 @@
       return get("/generate/check/").then(function (c) {
         if (c.faulted) throw new ImageError("http", "faulted");
         if (c.is_possible === false) { stop(); throw new ImageError("http", "no worker for this model"); }
+        if (!c.done) told({ prov: "horde", queue: Math.max(0, +c.queue_position || 0), wait: Math.max(0, +c.wait_time || 0), secs: Math.round((now() - t0) / 1000) });
         if (c.done) return get("/generate/status/").then(function (s) {
           var list = (s.generations || []).filter(function (g) { return g && !g.censored && typeof g.img === "string" && g.img; });
           if (!list.length) throw new ImageError("bad");
@@ -542,7 +548,7 @@
         if (now() - t0 > COMFY_WAIT) return Promise.reject(new ImageError("http", "timeout"));
         return call(base + "/history/" + id).then(function (r) { return r.json(); }).then(function (h) {
           var e = h && h[id];
-          if (!e) return sleep(COMFY_POLL).then(loop);
+          if (!e) { told({ prov: "comfyui", secs: Math.round((now() - t0) / 1000) }); return sleep(COMFY_POLL).then(loop); }
           if (e.status && e.status.status_str === "error") throw new ImageError("http", "ComfyUI error");
           var pics = [];
           Object.keys(e.outputs || {}).forEach(function (k) { (e.outputs[k].images || []).forEach(function (im) { if (im && im.type === "output") pics.push(im); }); });
@@ -610,7 +616,8 @@
     STYLES: STYLES, STYLE_IDS: STYLE_IDS, styled: styled, MAX_PROMPT: MAX_PROMPT, sizeFor: sizeFor,
     buildGenerate: generateReq, buildEdit: editReq, buildExpand: expandReq, buildTest: buildTest, buildUpscale: buildUpscale, comfyFlow: comfyFlow,
     xmpPacket: xmpPacket, markBytes: markBytes, markBlob: markBlob, isAIBytes: isAIBytes,
-    run: run, ImageError: ImageError, b64Blob: b64Blob, hordeWait: hordeWait, HORDE_ANON: HORDE_ANON
+    run: run, ImageError: ImageError, b64Blob: b64Blob, hordeWait: hordeWait, HORDE_ANON: HORDE_ANON,
+    onWait: null
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OrosImageAI = api;

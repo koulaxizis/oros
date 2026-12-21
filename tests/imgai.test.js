@@ -171,3 +171,41 @@ test("AI Horde: waits for the volunteers, then returns the pictures", async () =
     await assert.rejects(IA.hordeWait(req, { id: "../x" }, null), (e) => e.code === "bad");
   } finally { delete global.fetch; }
 });
+
+test("AI-JOB: a picture that waits says its place in AI Horde's queue", async () => {
+  let checks = 0;
+  const heard = [];
+  global.fetch = async (url) => {
+    if (url.endsWith("/generate/async")) return { ok: true, json: async () => ({ id: "q-1" }) };
+    if (url.includes("/generate/check/q-1")) { checks++; return { ok: true, json: async () => ({ done: checks >= 3, is_possible: true, queue_position: 4 - checks, wait_time: 30 / checks }) }; }
+    if (url.includes("/generate/status/q-1")) return { ok: true, json: async () => ({ generations: [{ img: "AAAA" }] }) };
+    throw new Error("unexpected " + url);
+  };
+  IA.onWait = (w) => heard.push(w);
+  try {
+    const req = IA.buildGenerate(IA.use({}), "", { prompt: "p", w: 1, h: 1 });
+    await IA.run(req, null, { sleep: async () => {}, now: () => 0 });
+    assert.deepEqual(heard.map((w) => [w.prov, w.queue, w.wait]), [["horde", 3, 30], ["horde", 2, 15]]);
+    // a listener that throws never stops the picture
+    IA.onWait = () => { throw new Error("x"); };
+    checks = 0;
+    const pics = await IA.run(req, null, { sleep: async () => {}, now: () => 0 });
+    assert.equal(pics.length, 1);
+  } finally { delete global.fetch; IA.onWait = null; }
+});
+
+test("AI-JOB: Photo Lab's AI by hand and the Gate's long AI jobs are wired", () => {
+  const pan = read("photolab/panels.js"), as = read("photolab/assist.js"), ast = read("assistant/assistant.js"), str = read("photolab/strings.js"), de = read("i18n/de/photolab.js");
+  ["aiPicture", "aiFill", "aiExpand"].forEach((id) => {
+    assert.ok(pan.includes('{ id: "' + id + '"'), id);
+    assert.equal(str.split('"menu.' + id + '"').length, 3, id + " in EN and EL");
+    assert.ok(de.includes('"menu.' + id + '"'), id + " in DE");
+  });
+  assert.ok(pan.includes('PL.aiByHand({ op: "fill"') && pan.includes('PL.aiByHand(s0)') && pan.includes('PL.aiByHand(st0)'));
+  assert.ok(read("photolab/app.js").includes("A.byHand(step)"));
+  assert.ok(as.includes("PL.aiOnWait = function (w) { dlg.set(waitText(w)); prog(key, w); };"));
+  assert.ok(read("photolab/aiedit.js").includes("IA.onWait = function (w) { if (typeof PL.aiOnWait"));
+  assert.ok(/var AI_SLOW = \{ photolab: \[[^\]]*"generate"[^\]]*"fill"[^\]]*"expand"/.test(ast));
+  assert.ok(ast.includes("|| aiSlow;"));
+  assert.ok(ast.includes('o.waiting = w.prov === "horde"'));
+});
