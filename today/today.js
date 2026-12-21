@@ -217,6 +217,9 @@
       "ot.title": "Your tabs", "ot.hint": "Make tabs of your own, e.g. Publishing or Sound, then tick in each card's settings the tabs it belongs to. They stay on this device.",
       "ot.name": "Name of the tab {t}", "ot.n": "{n} cards", "ot.del": "Remove the tab {t}", "ot.deleted": "Tab {t} removed", "ot.full": "Up to {n} tabs.",
       "ot.ph": "e.g. Publishing", "ot.new": "Name of a new tab", "ot.add": "Add tab", "ot.added": "Tab {t} added: tick its cards in their settings", "ot.in": "In the tab {t}", "ot.empty": "No cards in this tab yet: in Customise, tick this tab in the settings of the cards you want here.",
+      "w.mailcli": "Mail from clients", "d.mailcli": "Per mail account, how many messages from your clients are unread and how many wait 2+ days for a reply: counts only, never who or what",
+      "mc.unread": "{n} unread", "mc.unread1": "1 unread", "mc.wait": "{n} waiting 2+ days", "mc.wait1": "1 waiting 2+ days", "mc.row": "{a}: {u}, {w}", "mc.empty": "Nothing from your clients waits for you",
+      "mc.hint": "Clients are the emails in CRM and Billing. Counted from what Mail last fetched on this device.",
       "w.consign": "Bookstore consignments", "d.consign": "The shops that hold your books on consignment: copies there, what they should bring, and the next settlement day",
       "cn.due": "settle by {d}", "cn.late": "settlement due since {d}", "cn.none": "no set settlement day", "cn.held": "{n} copies there", "cn.held1": "1 copy there",
       "cn.value": "≈ {a} to collect", "cn.last": "last settled {d}", "cn.row": "{n}: {d}, {u}", "cn.empty": "No books on consignment",
@@ -521,6 +524,9 @@
       "ot.title": "Οι καρτέλες σου", "ot.hint": "Φτιάξε δικές σου καρτέλες, π.χ. Εκδόσεις ή Ήχος, και μετά τσέκαρε στις ρυθμίσεις κάθε κάρτας σε ποιες ανήκει. Μένουν σε αυτή τη συσκευή.",
       "ot.name": "Όνομα της καρτέλας {t}", "ot.n": "{n} κάρτες", "ot.del": "Αφαίρεση της καρτέλας {t}", "ot.deleted": "Η καρτέλα {t} αφαιρέθηκε", "ot.full": "Έως {n} καρτέλες.",
       "ot.ph": "π.χ. Εκδόσεις", "ot.new": "Όνομα νέας καρτέλας", "ot.add": "Προσθήκη καρτέλας", "ot.added": "Η καρτέλα {t} προστέθηκε: τσέκαρε τις κάρτες της στις ρυθμίσεις τους", "ot.in": "Στην καρτέλα {t}", "ot.empty": "Δεν έχει κάρτες ακόμη αυτή η καρτέλα: στην Προσαρμογή, τσέκαρέ την στις ρυθμίσεις των καρτών που θέλεις εδώ.",
+      "w.mailcli": "Αλληλογραφία από πελάτες", "d.mailcli": "Ανά λογαριασμό, πόσα μηνύματα από τους πελάτες σου είναι αδιάβαστα και πόσα περιμένουν απάντηση 2+ μέρες: μόνο αριθμοί, ποτέ ποιος ή τι",
+      "mc.unread": "{n} αδιάβαστα", "mc.unread1": "1 αδιάβαστο", "mc.wait": "{n} περιμένουν 2+ μέρες", "mc.wait1": "1 περιμένει 2+ μέρες", "mc.row": "{a}: {u}, {w}", "mc.empty": "Τίποτα από τους πελάτες σου δεν σε περιμένει",
+      "mc.hint": "Πελάτες είναι τα email στο CRM και στην Τιμολόγηση. Μετριούνται από ό,τι έφερε τελευταία η Αλληλογραφία σε αυτή τη συσκευή.",
       "w.consign": "Παρακαταθήκες βιβλιοπωλείων", "d.consign": "Τα καταστήματα που έχουν τα βιβλία σου σε παρακαταθήκη: αντίτυπα εκεί, τι πρέπει να φέρουν και η επόμενη εκκαθάριση",
       "cn.due": "εκκαθάριση έως {d}", "cn.late": "η εκκαθάριση εκκρεμεί από {d}", "cn.none": "χωρίς ορισμένη εκκαθάριση", "cn.held": "{n} αντίτυπα εκεί", "cn.held1": "1 αντίτυπο εκεί",
       "cn.value": "≈ {a} για είσπραξη", "cn.last": "τελευταία εκκαθάριση {d}", "cn.row": "{n}: {d}, {u}", "cn.empty": "Κανένα βιβλίο σε παρακαταθήκη",
@@ -875,6 +881,18 @@
       localStorage.setItem("oros-today-focus", "1");
       if (localStorage.getItem(LAYOUT_KEY)) {
         layout = L.withNew(layout, ["focus"], ["btns", "quick", "kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας proposal 23: Mail from clients joins a saved layout once,
+  // after Tax days.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-mailcli")) return;
+      localStorage.setItem("oros-today-mailcli", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["mailcli"], ["tax", "mail", "inbox"]);
         localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
       }
     } catch (e) {}
@@ -1272,6 +1290,7 @@
       runoutLoad(res);
       taxLoad(res);
       consignLoad(res);
+      mailcliLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -1751,6 +1770,7 @@
     if (id === "gatechg") return gatechgWidget(it);
     if (id === "returns") return returnsWidget(it, res);
     if (id === "consign") return consignWidget(it);
+    if (id === "mailcli") return mailcliWidget(it);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -4643,6 +4663,53 @@
       if (best >= 0) box.appendChild(el("div", "more", t("dy.best", { d: dayShort(dailyAt(x.daily.s, off + best)), a: cashMoney(g[best], cur) })));
     });
     staleNote(box, r.shop.shops);
+    return box;
+  }
+
+  // ---------- Πίνακας proposal 23 (BR-TODAY-81): mail from clients ----------
+  // Per mail account, the messages from your clients (emails in CRM and
+  // Billing) in its Inbox as Mail last cached them on this device:
+  // unread, and 2+ days without a reply. Counts only, never a sender or
+  // a subject; hidden during Sensitive work. A row opens that Inbox.
+  var mcRes, mcSeq = 0;
+  function mailcliLoad(res) {
+    var H = host(), my = ++mcSeq;
+    if (!H || typeof H.mailClients !== "function" || L.ids(layout).indexOf("mailcli") < 0) return;
+    H.mailClients().then(function (o) {
+      if (my !== mcSeq) return;
+      var was = JSON.stringify(mcRes);
+      mcRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(mcRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function mailcliWidget(it) {
+    var H = host();
+    if (!H || typeof H.mailClients !== "function") return null;
+    var r = mcRes ? mcRes.v : undefined;
+    if (r === null && !editing) return null;
+    var box = chartShell(it, "mc-w", t("w.mailcli"), "");
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r && r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
+    if (!r || !r.length) {
+      box.appendChild(el("div", "more", t("mc.empty")));
+      if (it.size !== "S") box.appendChild(el("div", "more mc-hint", t("mc.hint")));
+      return box;
+    }
+    var ul = el("ul", "rs-list");
+    r.slice(0, it.size === "S" ? 3 : 8).forEach(function (x) {
+      var li = el("li", "rs-row"), b = el("button", "rs-n");
+      var u = x.unread === 1 ? t("mc.unread1") : t("mc.unread", { n: x.unread }), w = x.wait === 1 ? t("mc.wait1") : t("mc.wait", { n: x.wait });
+      b.type = "button";
+      b.appendChild(el("span", "rs-name", x.who));
+      b.appendChild(el("span", "rs-a" + (x.wait ? " late" : ""), x.wait ? w : u));
+      if (x.wait && x.unread) b.appendChild(el("span", "rs-p", u));
+      b.setAttribute("aria-label", t("mc.row", { a: x.who, u: u, w: w }));
+      b.addEventListener("click", function () { if (!editing) H.open("mail", { acct: x.acct, folder: "INBOX" }); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (it.size !== "S") box.appendChild(el("div", "more mc-hint", t("mc.hint")));
     return box;
   }
 

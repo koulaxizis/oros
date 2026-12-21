@@ -475,6 +475,23 @@
       try { return p.consign(ctx) || []; } catch (x) { return null; }
     });
   }
+  // Πίνακας proposal 23 (BR-TODAY-81): mail from clients per account,
+  // counts only (Mail's provider clients(ctx)); null when Mail is off,
+  // { strict: true } under Sensitive work.
+  function mailClients() {
+    var e = env(), version = "";
+    try { version = e ? e.version : ""; } catch (x) {}
+    var data = read(), now = Date.now(), today = A.ymdOf(new Date(now));
+    var app = todayApps().filter(function (a) { return a.id === "mail" && A.appOn(data, a.id); })[0];
+    if (!app) return Promise.resolve(null);
+    if (strictOn()) return Promise.resolve({ strict: true });
+    return loadApp(app, version).then(function () {
+      var p = provider("mail");
+      if (!p || typeof p.clients !== "function") return null;
+      var ctx = { today: today, now: now, lang: lang(), readJSON: readJSON, readRaw: readRaw, strict: false };
+      try { return Promise.resolve(p.clients(ctx)).then(function (r) { return r || []; }, function () { return null; }); } catch (x) { return null; }
+    });
+  }
   // Πίνακας proposal 28 (BR-TODAY-78): Claude's changes through orOS
   // Gate since the start of today, from every device (orosGate.changes,
   // synced), newest first: when, which app, which tool, how many items,
@@ -850,6 +867,7 @@
     onSync: onSync,
     gateChanges: gateChanges,
     consign: consign,
+    mailClients: mailClients,
     board: board,
     aiUse: aiUse,
     ship: ship,
