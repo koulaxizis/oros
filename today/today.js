@@ -117,7 +117,7 @@
       det: "Details and suggestions", detOf: "Details and suggestions: {t}", tip: "Tip",
       "act.route": "Directions", "act.contact": "Open the card", "act.gift": "Gift idea to To-Do", "act.todo": "Add to To-Do",
       "act.later": "Tomorrow", "act.tick": "Tick it", "act.sip": "+1 glass", "act.open": "Open", "act.renew": "Renew", "act.putoff": "Put off", "act.email": "Email",
-      "act.paid": "Paid", "act.next": "Next column", "act.postpone": "A day later", "act.sort": "Sort",
+      "act.paid": "Paid", "act.next": "Next column", "act.postpone": "A day later", "act.sort": "Sort", "act.invoice": "Invoice", "act.list": "See the list",
       "w.tips": "Tips of the day", "d.tips": "Short advice from your apps' rows together: rain and an appointment, heat, late tasks, a busy day",
       "tp.hide": "Not today", "tp.mute": "Don't show this kind", "tp.hidden": "Hidden until tomorrow",
       "tp.muted": "This kind of tip is off. Turn it back on in Settings.",
@@ -132,9 +132,16 @@
       "s.eve": "Tomorrow in the evening", "s.eveHint": "From this hour Today shows tomorrow on top, so you can get ready tonight.",
       "s.eveOff": "Off", "wk.line": "Next 7 days: {l}",
       // Πίνακας W1a: «Προσοχή» + feed files (today/attn.js)
-      "w.attn": "Attention",
+      "w.attn": "Needs you",
+      "st.title": "Set up your Dashboard", "st.step": "Step {n} of 3", "st.q1": "What do you mostly do?", "st.h1": "Pick the closest one: the Dashboard starts from its cards. You can change everything later in Customise.", "st.q2": "Which apps should it show?", "st.h2": "Untick the apps you do not want here. Private apps stay out unless you add them in Settings.", "st.q3": "Simple or full?", "st.h3": "Simple shows only what needs you, today and the next days; full shows every card, the tabs and the charts.", "st.simple": "Simple", "st.full": "Full", "st.skip": "Skip", "st.back": "Back", "st.next": "Next", "st.done": "Done", "st.ready": "Your Dashboard is ready.",
+      "sg.gen": "General", "sg.src": "Sources", "sg.notes": "Notices", "sg.find": "Find a setting", "sg.none": "No setting matches.",
+      "hl.now0": "Nothing needs you now", "hl.now1": "One thing needs you now", "hl.nowN": "{n} things need you now", "hl.late1": "1 late", "hl.lateN": "{n} late", "hl.low": "lowest cash {a} ({d})", "sw.done": "Done", "ag.moreN": "Show {n} more", "f.settings": "Sources in Settings", "tg.day": "The day", "cs.maybe": "Possible: {l}.", "cs.mIn": "+{a} to invoice", "cs.mOut": "−{a} owed to creators", "cs.mEnd": "With them: {a} at the end.",
+      "ky.title": "Keys", "ky.jk": "Next / previous line", "ky.enter": "Open the line", "ky.x": "I know (hide it until it changes)", "ky.s": "Tomorrow (hide it until tomorrow)", "ky.slash": "The command bar", "ky.q": "This list",
+      "ab.what": "What is this?", "ab.whatOf": "What is {w}?",
+      "sv.more": "Show the full Dashboard", "sv.on": "Simple view", "sv.onHint": "A short Dashboard: the command bar, the five most urgent lines and today. Customise and the tabs come with the full Dashboard.", "sv.off": "Full Dashboard. Simple view is in Settings (the gear button).", "a.cutN": "{n} more: show all",
+      "tab.bar": "Show", "tab.all": "Everything", "tab.money": "Money", "tab.work": "Work", "tab.shop": "Shop & publishing", "tab.life": "Home & me", "tab.empty": "Nothing here right now.", "tab.n": "{t}, {n} need you",
       "d.attn": "What needs you, from every app and feed: now, soon, deadlines, good to know",
-      "w.feeds": "Feed files",
+      "w.feeds": "From other programs",
       "d.feeds": "A folder of feed files that routines, sites or other apps write",
       "a.now": "Now",
       "a.soon": "Soon",
@@ -193,6 +200,18 @@
       "cs.none": "Nothing comes or goes in the next {n} days", "cs.strict": "Hidden during Sensitive work",
       "cs.wait": "Working out…", "cs.hint": "A forecast only: nothing is booked. Tap to open Budget.", "cs.chart": "Balance day by day", "cs.open": "Open",
       // Πίνακας W12: AI use
+      "w.kpi": "Your numbers", "d.kpi": "Balance, this month's money in and out, what you are owed and the month's orders, from Budget, Billing and Shop",
+      "k.bal": "Balance", "k.in": "In this month", "k.out": "Out this month", "k.owed": "Owed to you", "k.owedLate": "{m} late", "k.owedNone": "nothing late",
+      "k.orders": "Orders this month", "k.wait": "{n} waiting", "k.prev": "last month {m}", "k.open": "{k}: {v}. Open {app}",
+      "k.strict": "Hidden during Sensitive work", "k.none": "Budget, Billing and Shop fill this row as you use them.",
+      "w.flow": "Money in and out", "d.flow": "Your money in and out month by month, from Budget, with this month against your average",
+      "fl.in": "In", "fl.out": "Out", "fl.net": "This month {a}", "fl.avg": "Average of the last {n} months: in {i}, out {o}",
+      "fl.aria": "This month in {i}, out {o}; average in {ai}, out {ao}",
+      "w.owed": "Owed to you · you owe", "d.owed": "What clients owe you, by how late, and the bills and creators' shares you still have to pay, from Billing and Shop",
+      "ow.total": "{a} from {n} documents", "ow.due": "Not due yet", "ow.a": "1–30 days late", "ow.b": "31–60 days late", "ow.c": "Over 60 days late",
+      "ow.nothing": "Nobody owes you anything.", "ow.iowe": "You owe:", "ow.bills": "bills {a} ({n})", "ow.creators": "creators {a} ({s})",
+      "w.titles": "Best titles", "d.titles": "Your shop's best titles this year and this month's orders, from Shop",
+      "ti.month": "This month: {o} orders {g}", "ti.q": "{q} sold", "ti.aria": "Best titles of the year",
       "w.ai": "AI use · this month", "d.ai": "What the Assistant used on your own AI keys this month, and Claude's requests through orOS Gate today",
       "ai.open": "Open", "ai.est": "estimate from list prices", "ai.tok": "{n} tokens", "ai.near": "80% of your limit used", "ai.over": "Your limit is used up",
       "ai.web": "{n} web searches by the service", "ai.tav": "Tavily searches {n} of {max} free", "ai.none": "The Assistant has used no AI service this month",
@@ -214,14 +233,14 @@
       "x.fromSite": "From {s}", "x.d": "A widget from {s}, drawn by orOS from its data", "x.newer": "Needs a newer orOS",
       "x.gone": "{s} no longer offers this widget. You can remove it in Customise.", "x.waiting": "Nothing from {s} yet: it comes with the shop's next read.",
       "x.missing": "The plugin behind this widget is not on {s} yet.", "x.openShop": "Open Shop", "x.open": "Open",
-      "x.more": "{n} more on the site", "x.empty": "Nothing here right now.", "x.old": "Last update {w}",
+      "x.more": "{n} more on the site", "x.empty": "Nothing here right now.", "x.old": "Last update {w}", "x.stale": "Not updated for over a day (last {w})", "x.refresh": "Refresh", "x.asked": "Asked…", "a.stale": "Old data from: {l}",
       "u.title": "From a web address", "u.none": "No web addresses yet.", "u.addr": "Web address", "u.every": "Read every", "u.min": "every {n} min",
       "u.add": "Add", "u.hint": "An https address that answers with an orOS feed (version 1). The site must allow orOS to read it (CORS); no cookies are sent.",
       "u.bad": "Only https addresses.", "u.full": "Up to 10 web addresses: remove one first.", "u.added": "Added: {u}", "u.del": "Remove {u}",
       "u.wait": "Not read yet", "u.eNet": "could not be reached (offline, or the site does not let orOS read it)", "u.eHttp": "the site answered {c}",
-      "s.attn": "Attention",
+      "s.attn": "Needs you",
       "s.hideHint": "Amounts show as ••• (for screens others can see).",
-      "s.areasHint": "Areas shown in Attention. Health, family and personal start off.",
+      "s.areasHint": "Areas shown in Needs you. Health, family and personal start off.",
       "s.mutedN": "Not shown: {l}",
       "ar.work": "Work",
       "ar.money": "Money",
@@ -294,7 +313,7 @@
       det: "Λεπτομέρειες και προτάσεις", detOf: "Λεπτομέρειες και προτάσεις: {t}", tip: "Συμβουλή",
       "act.route": "Οδηγίες", "act.contact": "Άνοιγμα καρτέλας", "act.gift": "Ιδέα για δώρο στο To-Do", "act.todo": "Στο To-Do",
       "act.later": "Αύριο", "act.tick": "Τικ", "act.sip": "+1 ποτήρι", "act.open": "Άνοιγμα", "act.renew": "Ανανέωση", "act.putoff": "Αναβολή", "act.email": "Email",
-      "act.paid": "Πληρώθηκε", "act.next": "Επόμενη στήλη", "act.postpone": "Μια μέρα μετά", "act.sort": "Ταξινόμηση",
+      "act.paid": "Πληρώθηκε", "act.next": "Επόμενη στήλη", "act.postpone": "Μια μέρα μετά", "act.sort": "Ταξινόμηση", "act.invoice": "Τιμολόγησε", "act.list": "Δες τη λίστα",
       "w.tips": "Συμβουλές της ημέρας", "d.tips": "Σύντομες συμβουλές από τις γραμμές των εφαρμογών σου μαζί: βροχή και ραντεβού, ζέστη, καθυστερήσεις, γεμάτη μέρα",
       "tp.hide": "Όχι σήμερα", "tp.mute": "Να μη φαίνεται αυτό το είδος", "tp.hidden": "Κρύφτηκε ως αύριο",
       "tp.muted": "Αυτό το είδος συμβουλής είναι κλειστό. Το ξανανοίγεις από τις Ρυθμίσεις.",
@@ -308,9 +327,16 @@
       "eve.title": "Αύριο", "eve.none": "Τίποτα προγραμματισμένο για αύριο ακόμα.", "eve.first": "Αύριο ξεκινάς στις {t}.",
       "s.eve": "Το αύριο από το βράδυ", "s.eveHint": "Από αυτή την ώρα το Σήμερα δείχνει πρώτα το αύριο, για να ετοιμαστείς από απόψε.",
       "s.eveOff": "Κλειστό", "wk.line": "Επόμενες 7 μέρες: {l}",
-      "w.attn": "Προσοχή",
+      "w.attn": "Χρειάζονται εσένα",
+      "st.title": "Στήσε τον Πίνακά σου", "st.step": "Βήμα {n} από 3", "st.q1": "Τι κάνεις κυρίως;", "st.h1": "Διάλεξε το πιο κοντινό: ο Πίνακας ξεκινά από τις κάρτες του. Όλα αλλάζουν αργότερα από την Προσαρμογή.", "st.q2": "Ποιες εφαρμογές να δείχνει;", "st.h2": "Ξετσέκαρε όσες δεν θέλεις εδώ. Οι προσωπικές εφαρμογές μένουν έξω, εκτός αν τις προσθέσεις από τις Ρυθμίσεις.", "st.q3": "Απλός ή πλήρης;", "st.h3": "Ο απλός δείχνει μόνο ό,τι σε χρειάζεται, το σήμερα και τις επόμενες μέρες· ο πλήρης όλες τις κάρτες, τις καρτέλες και τα γραφήματα.", "st.simple": "Απλός", "st.full": "Πλήρης", "st.skip": "Παράλειψη", "st.back": "Πίσω", "st.next": "Επόμενο", "st.done": "Τέλος", "st.ready": "Ο Πίνακάς σου είναι έτοιμος.",
+      "sg.gen": "Γενικά", "sg.src": "Πηγές", "sg.notes": "Ειδοποιήσεις", "sg.find": "Βρες μια ρύθμιση", "sg.none": "Καμία ρύθμιση δεν ταιριάζει.",
+      "hl.now0": "Τίποτα δεν σε χρειάζεται τώρα", "hl.now1": "Ένα πράγμα σε χρειάζεται τώρα", "hl.nowN": "{n} πράγματα σε χρειάζονται τώρα", "hl.late1": "1 εκπρόθεσμο", "hl.lateN": "{n} εκπρόθεσμα", "hl.low": "χαμηλότερο ταμείο {a} ({d})", "sw.done": "Έγινε", "ag.moreN": "Δείξε ακόμη {n}", "f.settings": "Πηγές στις Ρυθμίσεις", "tg.day": "Η μέρα", "cs.maybe": "Πιθανά: {l}.", "cs.mIn": "+{a} προς τιμολόγηση", "cs.mOut": "−{a} οφειλές σε δημιουργούς", "cs.mEnd": "Μαζί τους: {a} στο τέλος.",
+      "ky.title": "Πλήκτρα", "ky.jk": "Επόμενη / προηγούμενη γραμμή", "ky.enter": "Άνοιγμα της γραμμής", "ky.x": "Το ξέρω (κρύβεται μέχρι να αλλάξει)", "ky.s": "Αύριο (κρύβεται ως αύριο)", "ky.slash": "Η γραμμή εντολών", "ky.q": "Αυτή η λίστα",
+      "ab.what": "Τι είναι αυτό;", "ab.whatOf": "Τι είναι το «{w}»;",
+      "sv.more": "Δείξε όλο τον Πίνακα", "sv.on": "Απλή προβολή", "sv.onHint": "Ένας σύντομος Πίνακας: η γραμμή εντολών, οι πέντε πιο επείγουσες γραμμές και το σήμερα. Η Προσαρμογή και οι καρτέλες έρχονται με τον πλήρη Πίνακα.", "sv.off": "Πλήρης Πίνακας. Η απλή προβολή είναι στις Ρυθμίσεις (το γρανάζι).", "a.cutN": "Άλλες {n}: δείξε όλες",
+      "tab.bar": "Προβολή", "tab.all": "Όλα", "tab.money": "Χρήματα", "tab.work": "Δουλειά", "tab.shop": "Κατάστημα & Εκδόσεις", "tab.life": "Σπίτι & εγώ", "tab.empty": "Τίποτα εδώ αυτή τη στιγμή.", "tab.n": "{t}, {n} σε χρειάζονται",
       "d.attn": "Ό,τι σε χρειάζεται, από κάθε εφαρμογή και ροή: τώρα, σύντομα, προθεσμίες, για να ξέρεις",
-      "w.feeds": "Αρχεία ροής",
+      "w.feeds": "Από άλλα προγράμματα",
       "d.feeds": "Ένας φάκελος με αρχεία ροής που γράφουν ρουτίνες, sites ή άλλες εφαρμογές",
       "a.now": "Τώρα",
       "a.soon": "Σύντομα",
@@ -366,6 +392,18 @@
       "cs.other": "{n} λογαριασμοί σε άλλο νόμισμα μένουν έξω", "cs.noAcc": "Κανένας λογαριασμός στα Έσοδα & Έξοδα: μόνο τι μπαίνει και τι βγαίνει",
       "cs.none": "Τίποτα δεν μπαίνει ούτε βγαίνει τις επόμενες {n} μέρες", "cs.strict": "Κρυμμένο όσο είναι ενεργή η Ευαίσθητη δουλειά",
       "cs.wait": "Υπολογίζεται…", "cs.hint": "Μόνο πρόβλεψη: τίποτα δεν καταχωρείται. Πάτα για τα Έσοδα & Έξοδα.", "cs.chart": "Υπόλοιπο μέρα με τη μέρα", "cs.open": "Άνοιγμα",
+      "w.kpi": "Τα νούμερά σου", "d.kpi": "Υπόλοιπο, έσοδα και έξοδα του μήνα, τι σου χρωστάνε και οι παραγγελίες του μήνα, από τα Έσοδα & Έξοδα, την Τιμολόγηση και το Κατάστημα",
+      "k.bal": "Υπόλοιπο", "k.in": "Έσοδα μήνα", "k.out": "Έξοδα μήνα", "k.owed": "Σου χρωστάνε", "k.owedLate": "{m} καθυστερούν", "k.owedNone": "τίποτα σε καθυστέρηση",
+      "k.orders": "Παραγγελίες μήνα", "k.wait": "{n} σε αναμονή", "k.prev": "προηγ. μήνας {m}", "k.open": "{k}: {v}. Άνοιγμα: {app}",
+      "k.strict": "Κρυφά όσο είναι ενεργή η Ευαίσθητη εργασία", "k.none": "Τα Έσοδα & Έξοδα, η Τιμολόγηση και το Κατάστημα γεμίζουν αυτή τη σειρά καθώς τα χρησιμοποιείς.",
+      "w.flow": "Έσοδα και έξοδα", "d.flow": "Τα έσοδα και τα έξοδά σου μήνα με τον μήνα, από τα Έσοδα & Έξοδα, με τον τρέχοντα μήνα δίπλα στον μέσο όρο",
+      "fl.in": "Έσοδα", "fl.out": "Έξοδα", "fl.net": "Αυτόν τον μήνα {a}", "fl.avg": "Μέσος όρος των τελευταίων {n} μηνών: έσοδα {i}, έξοδα {o}",
+      "fl.aria": "Αυτόν τον μήνα έσοδα {i}, έξοδα {o}· μέσος όρος έσοδα {ai}, έξοδα {ao}",
+      "w.owed": "Σου χρωστάνε · χρωστάς", "d.owed": "Τι σου χρωστάνε οι πελάτες, ανάλογα με την καθυστέρηση, και οι λογαριασμοί και τα μερίδια δημιουργών που έχεις να πληρώσεις, από την Τιμολόγηση και το Κατάστημα",
+      "ow.total": "{a} από {n} παραστατικά", "ow.due": "Δεν έληξαν", "ow.a": "1–30 μέρες καθυστέρηση", "ow.b": "31–60 μέρες καθυστέρηση", "ow.c": "Πάνω από 60 μέρες",
+      "ow.nothing": "Κανείς δεν σου χρωστάει.", "ow.iowe": "Χρωστάς:", "ow.bills": "λογαριασμοί {a} ({n})", "ow.creators": "δημιουργοί {a} ({s})",
+      "w.titles": "Κορυφαίοι τίτλοι", "d.titles": "Οι τίτλοι του καταστήματός σου με τις περισσότερες πωλήσεις φέτος και οι παραγγελίες του μήνα, από το Κατάστημα",
+      "ti.month": "Αυτόν τον μήνα: {o} παραγγελίες {g}", "ti.q": "{q} πωλήσεις", "ti.aria": "Κορυφαίοι τίτλοι της χρονιάς",
       "w.ai": "Χρήση AI · αυτόν τον μήνα", "d.ai": "Τι χρησιμοποίησε ο Βοηθός με τα δικά σου κλειδιά AI αυτόν τον μήνα, και τα αιτήματα του Claude μέσω του orOS Gate σήμερα",
       "ai.open": "Άνοιγμα", "ai.est": "εκτίμηση από τις τιμές καταλόγου", "ai.tok": "{n} tokens", "ai.near": "Χρησιμοποιήθηκε το 80% του ορίου σου", "ai.over": "Το όριό σου εξαντλήθηκε",
       "ai.web": "{n} αναζητήσεις στο διαδίκτυο από την υπηρεσία", "ai.tav": "Αναζητήσεις Tavily {n} από {max} δωρεάν", "ai.none": "Ο Βοηθός δεν χρησιμοποίησε υπηρεσία AI αυτόν τον μήνα",
@@ -385,14 +423,14 @@
       "x.fromSite": "Από το {s}", "x.d": "Γραφικό στοιχείο από το {s}, που το σχεδιάζει το orOS από τα δεδομένα του", "x.newer": "Θέλει νεότερο orOS",
       "x.gone": "Το {s} δεν προσφέρει πια αυτό το γραφικό στοιχείο. Μπορείς να το αφαιρέσεις στην Προσαρμογή.", "x.waiting": "Τίποτα ακόμη από το {s}: έρχεται με την επόμενη ανάγνωση του καταστήματος.",
       "x.missing": "Το πρόσθετο πίσω από αυτό το γραφικό στοιχείο δεν υπάρχει ακόμη στο {s}.", "x.openShop": "Άνοιγμα Καταστήματος", "x.open": "Άνοιγμα",
-      "x.more": "{n} ακόμη στο site", "x.empty": "Τίποτα εδώ αυτή τη στιγμή.", "x.old": "Τελευταία ενημέρωση {w}",
+      "x.more": "{n} ακόμη στο site", "x.empty": "Τίποτα εδώ αυτή τη στιγμή.", "x.old": "Τελευταία ενημέρωση {w}", "x.stale": "Δεν ενημερώθηκε πάνω από μία μέρα (τελευταία {w})", "x.refresh": "Ανανέωση", "x.asked": "Ζητήθηκε…", "a.stale": "Παλιά δεδομένα από: {l}",
       "u.title": "Από διεύθυνση στο διαδίκτυο", "u.none": "Καμία διεύθυνση ακόμη.", "u.addr": "Διεύθυνση", "u.every": "Ανάγνωση κάθε", "u.min": "κάθε {n} λεπτά",
       "u.add": "Προσθήκη", "u.hint": "Μια διεύθυνση https που απαντά με ροή orOS (έκδοση 1). Το site πρέπει να επιτρέπει στο orOS να τη διαβάσει (CORS)· δεν στέλνονται cookies.",
       "u.bad": "Μόνο διευθύνσεις https.", "u.full": "Έως 10 διευθύνσεις: αφαίρεσε πρώτα μία.", "u.added": "Προστέθηκε: {u}", "u.del": "Αφαίρεση {u}",
       "u.wait": "Δεν διαβάστηκε ακόμη", "u.eNet": "δεν ήταν προσβάσιμη (χωρίς σύνδεση, ή το site δεν αφήνει το orOS να τη διαβάσει)", "u.eHttp": "το site απάντησε {c}",
-      "s.attn": "Προσοχή",
+      "s.attn": "Χρειάζονται εσένα",
       "s.hideHint": "Τα ποσά φαίνονται ως ••• (για οθόνες που βλέπουν κι άλλοι).",
-      "s.areasHint": "Περιοχές που φαίνονται στην Προσοχή. Υγεία, οικογένεια και προσωπικά ξεκινούν κλειστά.",
+      "s.areasHint": "Περιοχές που φαίνονται στο «Χρειάζονται εσένα». Υγεία, οικογένεια και προσωπικά ξεκινούν κλειστά.",
       "s.mutedN": "Δεν φαίνονται: {l}",
       "ar.work": "Δουλειά",
       "ar.money": "Οικονομικά",
@@ -435,6 +473,7 @@
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     // details + suggested actions (BR-TODAY-15)
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5v.01"/></svg>',
     tip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
     route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.4-6-10.5a6 6 0 0 1 12 0C18 15.6 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>',
     contact: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
@@ -445,7 +484,7 @@
     mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
     go: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>'
   };
-  var ACT_ICON = { route: "route", contact: "contact", gift: "gift", todo: "plus", later: "later", tick: "check", sip: "sip", renew: "renew", putoff: "later", email: "mail", paid: "check", next: "go", postpone: "later", sort: "check", open: "go" };
+  var ACT_ICON = { route: "route", contact: "contact", gift: "gift", todo: "plus", later: "later", tick: "check", sip: "sip", renew: "renew", putoff: "later", email: "mail", paid: "check", next: "go", postpone: "later", sort: "check", invoice: "plus", list: "go", open: "go" };
 
   function host() { var p = parentWin(); try { return p && p.orosToday ? p.orosToday : null; } catch (e) { return null; } }
   // Weekly app suggestion (CH-2, discover/host.js in the shell).
@@ -454,8 +493,10 @@
   function discCard() {
     if (!disc || editing) return null;
     var D = discHost(), d = disc;
-    var box = el("section", "disc");
+    // W15: one slim line (the description is the line's tooltip).
+    var box = el("section", "disc slim");
     box.setAttribute("aria-label", t("disc.title"));
+    box.title = d.opened ? t("disc.opened") : (d.line || t(d.game ? "disc.game" : "disc.app"));
     var head = el("div", "disc-head");
     head.appendChild(iconFor(d.id));
     var txt = el("div", "disc-txt");
@@ -505,8 +546,9 @@
       U.onChange(function () { try { if (last && document.body) render(); } catch (e) {} });   // a pull while Today is open
     }
     if (!it) return null;
-    var box = el("section", "disc cont");
+    var box = el("section", "disc cont slim");
     box.setAttribute("aria-label", t("cont.title"));
+    box.title = it.line || "";
     var head = el("div", "disc-head");
     head.appendChild(iconFor(it.app));
     var txt = el("div", "disc-txt");
@@ -562,6 +604,28 @@
     try { var raw = localStorage.getItem(LAYOUT_KEY); return raw ? L.parse(raw) : L.defaults(); }
     catch (e) { return L.defaults(); }
   })();
+  // Πίνακας W26: the number row joins a saved layout once on this device.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-kpi")) return;
+      localStorage.setItem("oros-today-kpi", "1");
+      if (localStorage.getItem(LAYOUT_KEY) && L.ids(layout).indexOf("kpi") < 0) {
+        layout = L.withKpi(layout);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
+  // Πίνακας W27: the charts join a saved layout once on this device.
+  (function () {
+    try {
+      if (localStorage.getItem("oros-today-charts")) return;
+      localStorage.setItem("oros-today-charts", "1");
+      if (localStorage.getItem(LAYOUT_KEY)) {
+        layout = L.withNew(layout, ["flow", "owed", "titles"], ["kpi", "attn", "top"]);
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      }
+    } catch (e) {}
+  })();
   function setLayout(next) {
     layout = L.norm(next);
     try {
@@ -570,6 +634,90 @@
     } catch (e) {}
   }
   var editing = false;
+
+  // Tabs (Πίνακας W22, BR-TODAY-37): which lens is open, this device only.
+  var TAB_KEY = "oros-today-tab";
+  var tab = (function () { try { return L.normTab(localStorage.getItem(TAB_KEY)); } catch (e) { return "all"; } })();
+  function setTab(id) {
+    tab = L.normTab(id);
+    try { if (tab === "all") localStorage.removeItem(TAB_KEY); else localStorage.setItem(TAB_KEY, tab); } catch (e) {}
+  }
+  // Simple view (Πίνακας W23, BR-TODAY-38): on for a device that opens
+  // the Dashboard for the first time (none of its keys yet), off for
+  // everyone who already uses it; Settings switches it.
+  var SIMPLE_KEY = "oros-today-simple";
+  // First run (Πίνακας W25, BR-TODAY-42): "1" = the three-step card is
+  // still to do on this device; "done" afterwards (or skipped).
+  var START_KEY = "oros-today-start";
+  function startOn() { try { return localStorage.getItem(START_KEY) === "1"; } catch (e) { return false; } }
+  function startDone() { try { localStorage.setItem(START_KEY, "done"); } catch (e) {} delete ui.start; saveUi(); }
+  var SIMPLE_IDS = ["cmd", "attn", "overdue", "today", "soon"];
+  var simple = (function () {
+    try {
+      var v = localStorage.getItem(SIMPLE_KEY);
+      if (v === "1" || v === "0") return v === "1";
+      // Attention writes its (empty) state as the Dashboard loads, so
+      // only a state with something in it counts as use.
+      var used = ["oros-today-layout", "oros-today-sets", "oros-today-tab", "oros-today-tips"].some(function (k) { return localStorage.getItem(k) !== null; });
+      if (!used) try {
+        var a = JSON.parse(localStorage.getItem("oros-today-attn") || "null");
+        used = !!a && (a.hide || a.folder || ["s", "mute", "areas"].some(function (k) { return a[k] && Object.keys(a[k]).length; }) || (Array.isArray(a.urls) && a.urls.length));
+      } catch (e) {}
+      localStorage.setItem(SIMPLE_KEY, used ? "0" : "1");
+      if (!used) localStorage.setItem(START_KEY, "1");   // W25: the first-run card
+      return !used;
+    } catch (e) { return false; }
+  })();
+  function setSimple(on) {
+    simple = !!on;
+    try { localStorage.setItem(SIMPLE_KEY, simple ? "1" : "0"); } catch (e) {}
+  }
+  function isSimple() { return simple && !editing && sets.mode !== "focus"; }
+  function lens() { return editing || sets.mode === "focus" ? "all" : tab; }
+  function areaOf(app) {
+    var S = window.OrosSignal, m = S && S.APP_AREA;
+    return m && typeof app === "string" && Object.prototype.hasOwnProperty.call(m, app) ? m[app] : "";
+  }
+  function focusTab() {
+    setTimeout(function () { var n = document.querySelector('.tabs .tab[aria-selected="true"]'); if (n) n.focus(); }, 0);
+  }
+  function tabBar() {
+    if (editing || sets.mode === "focus" || isSimple()) return null;
+    var AT = window.OrosTodayAttn, counts = null;
+    try { counts = AT && typeof AT.counts === "function" ? AT.counts(attnCtx()) : null; } catch (e) { counts = null; }
+    var bar = el("div", "tabs");
+    bar.setAttribute("role", "tablist");
+    bar.setAttribute("aria-label", t("tab.bar"));
+    L.TAB_IDS.forEach(function (id, i) {
+      var on = id === tab;
+      var b = el("button", "tab");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+      b.appendChild(el("span", "tab-name", t("tab." + id)));
+      var n = counts && counts[id] ? counts[id] : 0;
+      if (n && id !== "all") {
+        b.appendChild(el("span", "count", String(n)));
+        b.setAttribute("aria-label", t("tab.n", { t: t("tab." + id), n: n }));
+      }
+      b.addEventListener("click", function () { if (id !== tab) { setTab(id); render(); focusTab(); } });
+      b.addEventListener("keydown", function (e) {
+        var k = e.key, j = -1;
+        if (k === "ArrowRight" || k === "ArrowDown") j = (i + 1) % L.TAB_IDS.length;
+        else if (k === "ArrowLeft" || k === "ArrowUp") j = (i + L.TAB_IDS.length - 1) % L.TAB_IDS.length;
+        else if (k === "Home") j = 0;
+        else if (k === "End") j = L.TAB_IDS.length - 1;
+        if (j < 0) return;
+        e.preventDefault();
+        setTab(L.TAB_IDS[j]);
+        render();
+        focusTab();
+      });
+      bar.appendChild(b);
+    });
+    return bar;
+  }
 
   // Saved layouts and modes (Πίνακας W2b): this device only.
   var SETS_KEY = "oros-today-sets";
@@ -645,6 +793,7 @@
       assist = assistState(res);
       weekAhead(res);
       cashLoad(res);
+      statsLoad(res);
       aiLoad(res);
       $("brief-btn").hidden = !canBrief();
       if (window.OrosTodayAttn && L.ids(layout).indexOf("feeds") + L.ids(layout).indexOf("attn") > -2) {
@@ -705,22 +854,33 @@
       main.appendChild(el("div", "note", t("oldNote", { d: dateLong(oldDay) })));
     }
     if (set && !set.on.v) main.appendChild(el("div", "note", t("off")));
-    var cc = contCard();
+    var hl = !editing && sets.mode !== "focus" ? headline(res) : null;
+    if (hl) main.appendChild(hl);
+    var sc = !editing && startOn() ? startCard(res) : null;
+    if (sc) main.appendChild(sc);
+    // The first-run card stands alone: no Continue or suggestion beside it.
+    var cc = sc ? null : contCard();
     if (cc) main.appendChild(cc);
-    var dc = discCard();
+    var dc = sc ? null : discCard();
     if (dc) main.appendChild(dc);
     var mb = modeBar();
     if (mb) main.appendChild(mb);
+    var tb = tabBar();
+    if (tb) main.appendChild(tb);
+    document.body.classList.toggle("has-tabs", !!tb);
     if (!editing && sets.mode === "focus") main.appendChild(el("div", "note", t("m.focusNote")));
     var on = L.ids(layout);
-    var parts = L.distribute(res.groups, on);
+    var parts = L.partsInTab(L.distribute(res.groups, on), lens(), areaOf);
     // "Nothing for today": nothing late or due today in any widget.
     var due = 0, soon = 0;
     on.forEach(function (id) {
       (parts[id] || []).forEach(function (p) { if (p.late || p.today) due += p.rows.length; else if (p.day) soon += p.rows.length; });
     });
     var emptyAt = on.indexOf("today") >= 0 ? "today" : on.indexOf("overdue") >= 0 ? "overdue" : "";
-    if (!editing) { var ev = eveningCard(res); if (ev) main.appendChild(ev); }
+    parts = withoutCovered(parts, on);
+    // The evening card (tomorrow) follows the command bar, Needs you and
+    // the number row (item 8: the command bar always comes first).
+    var ev = editing ? null : eveningCard(res);
     var cols = el("div", editing ? "editing" : "");
     cols.id = "cols";
     // Groups and windows (Πίνακας W2a): a group's heading stands
@@ -731,23 +891,187 @@
       node.setAttribute("data-i", String(k++));
       cols.appendChild(node);
     }
-    var at = 0;
-    L.blocks(layout).forEach(function (b) {
+    var at = 0, shown = 0, empties = [];
+    // W15: outside Customise the command bar, then «Προσοχή» and (W26)
+    // the number row (each on its own, not in a group) come first under
+    // the title (stable sort).
+    L.blocks(layout).sort(function (a, b) { return editing ? 0 : cmdFirst(b) - cmdFirst(a); }).forEach(function (b) {
+      if (ev && !cmdFirst(b)) { put(ev); ev = null; }
       var list = b.item ? [b.item] : b.items;
       if (b.group) put(editing ? groupEdit(b.group, b.items.length) : groupHead(b.group, b.items.length));
       list.forEach(function (it) {
         var i = at++;
         if (editing) { put(editCard(it, i)); return; }
         if (b.group && b.group.min) return;
-        put(win(widget(it, parts, res, !due && emptyAt === it.id, soon), it));
+        if (!L.inTab(it.id, lens())) return;
+        if (isSimple() && SIMPLE_IDS.indexOf(it.id) < 0) return;
+        var node = widget(it, parts, res, !due && emptyAt === it.id && lens() === "all", soon);
+        if (node && it.id !== "cmd" && it.id !== "ask") shown++;
+        // Πίνακας item 16 (BR-TODAY-50): a card with nothing in it folds
+        // to its title and one dim line, after the cards that have
+        // something (a group keeps its own order).
+        if (node && !b.group && EMPTY_OK.indexOf(it.id) < 0 && node.querySelector(".w-none")) {
+          node.classList.add("is-empty");
+          empties.push([node, it]);
+          return;
+        }
+        put(win(node, it));
       });
     });
+    if (ev) put(ev);
+    empties.forEach(function (x) { put(win(x[0], x[1])); });
     if (!layout.items.length) cols.appendChild(el("div", "empty wide", t("noWidgets")));
     main.appendChild(cols);
+    // flow() keeps only the widgets in #cols, so this line goes after it.
+    if (layout.items.length && !editing && lens() !== "all" && !shown) main.appendChild(el("div", "empty tab-empty", t("tab.empty")));
+    if (isSimple()) {
+      var more = el("div", "simple-more");
+      var mb2 = el("button", "txt-btn", t("sv.more"));
+      mb2.type = "button";
+      mb2.addEventListener("click", function () { setSimple(false); render(); toast(t("sv.off")); });
+      more.appendChild(mb2);
+      main.appendChild(more);
+    }
     if (editing) main.appendChild(addPanel());
     paintClocks();
     flow();
     main.scrollTop = keepScroll;
+  }
+
+  // ---------- Πίνακας 11 + 14: Needs you is the one place ----------
+  // When «Χρειάζονται εσένα» is on the board (and in this tab), the
+  // tasks it holds leave Overdue, Today and Coming up; events, habits and
+  // what it does not hold stay. Customise shows everything.
+  var DEDUPE_IDS = ["overdue", "today", "soon", "todos"];
+  // Cards that stay where they are even when empty (the empty day line
+  // lives in Today; the command bar and Needs you lead the board).
+  var EMPTY_OK = ["cmd", "attn", "today"];
+  var covNow = null;                       // this render's covered tasks, or null
+  function uncovered(rows) {
+    if (!covNow) return rows;
+    return rows.filter(function (r) {
+      if (r.kind !== "task") return true;
+      var rid = String(r.id == null ? "" : r.id).replace(/[^A-Za-z0-9._:-]/g, "_").slice(0, 60);
+      return !covNow[r.app + ":" + rid];
+    });
+  }
+  function withoutCovered(parts, on) {
+    var A = window.OrosTodayAttn;
+    covNow = null;
+    if (editing || on.indexOf("attn") < 0 || !L.inTab("attn", lens()) || !A || typeof A.covered !== "function") return parts;
+    covNow = A.covered(attnCtx());
+    var out = {};
+    Object.keys(parts).forEach(function (id) {
+      if (DEDUPE_IDS.indexOf(id) < 0) { out[id] = parts[id]; return; }
+      out[id] = (parts[id] || []).map(function (p) {
+        var rows = uncovered(p.rows);
+        var q = {};
+        Object.keys(p).forEach(function (k) { q[k] = p[k]; });
+        q.rows = rows;
+        return q;
+      }).filter(function (p) { return p.rows.length; });
+    });
+    return out;
+  }
+
+  // ---------- Πίνακας W20: the day in one sentence ----------
+  // «Τώρα σε χρειάζονται 3, 2 εκπρόθεσμα, χαμηλότερο ταμείο 120 € την
+  // Πέμπτη.» From Needs you (Now), the overdue tasks and, when the cash
+  // forecast is on the board, its lowest day.
+  function headline(res) {
+    var A = window.OrosTodayAttn, bits = [];
+    var now = A && typeof A.nowCount === "function" ? A.nowCount(attnCtx()) : 0;
+    var late = 0;
+    ((res.groups && res.groups.overdue) || []).forEach(function (g) { late += g.rows ? g.rows.length : 1; });
+    bits.push(now === 1 ? t("hl.now1") : now ? t("hl.nowN", { n: now }) : t("hl.now0"));
+    if (late) bits.push(late === 1 ? t("hl.late1") : t("hl.lateN", { n: late }));
+    var f = cashRes && cashRes.today === res.today ? cashRes.v : null;
+    if (f && f.known && f.low && f.low.a < f.start) bits.push(t("hl.low", { a: cashMoney(f.low.a, f.cur), d: dayName(f.low.d, res.today) }));
+    var p = el("p", "headline" + (now ? " has-now" : ""), bits.join(", ") + ".");
+    p.setAttribute("role", "status");
+    return p;
+  }
+
+  // ---------- Πίνακας W25: first run in three steps ----------
+  function startCard(res) {
+    var step = ui.start === 2 || ui.start === 3 ? ui.start : 1;
+    var box = el("section", "start-card");
+    box.setAttribute("aria-label", t("st.title"));
+    var head = el("div", "start-head");
+    head.appendChild(el("span", "start-kicker", t("st.step", { n: step })));
+    head.appendChild(el("h2", "start-q", t("st.q" + step)));
+    box.appendChild(head);
+    function go(n) { ui.start = n; saveUi(); render(); setTimeout(function () { var q = document.querySelector(".start-card .start-q"); if (q) { q.tabIndex = -1; q.focus(); } }, 0); }
+    var row = el("div", "start-body");
+    if (step === 1) {
+      row.appendChild(el("p", "hint", t("st.h1")));
+      var chips = el("div", "det-acts");
+      var cur = L.profileOf(layout);
+      L.PROFILE_ORDER.forEach(function (name) {
+        var b = el("button", "det-act prof-btn", t("p." + name));
+        b.type = "button";
+        b.setAttribute("aria-pressed", cur === name ? "true" : "false");
+        b.addEventListener("click", function () { setLayout(L.profile(name)); go(2); });
+        chips.appendChild(b);
+      });
+      row.appendChild(chips);
+    } else if (step === 2) {
+      row.appendChild(el("p", "hint", t("st.h2")));
+      var H = host(), list = el("div", "start-apps");
+      (res.apps || []).filter(function (a) { return !a.sensitive; }).forEach(function (a) {
+        var lab = el("label", "start-app");
+        var c = el("input");
+        c.type = "checkbox";
+        c.checked = a.on !== false;
+        c.addEventListener("change", function () { if (H && !H.setSetting("app", c.checked, a.id)) toast(t("s.fail")); });
+        lab.appendChild(c);
+        lab.appendChild(document.createTextNode(" " + a.name));
+        list.appendChild(lab);
+      });
+      if (!list.childNodes.length) list.appendChild(el("p", "hint", t("s.none")));
+      row.appendChild(list);
+    } else {
+      row.appendChild(el("p", "hint", t("st.h3")));
+      var opts = el("div", "det-acts");
+      [["simple", true], ["full", false]].forEach(function (o) {
+        var b = el("button", "det-act", t("st." + o[0]));
+        b.type = "button";
+        b.setAttribute("aria-pressed", simple === o[1] ? "true" : "false");
+        b.addEventListener("click", function () { setSimple(o[1]); render(); });
+        opts.appendChild(b);
+      });
+      row.appendChild(opts);
+    }
+    box.appendChild(row);
+    var foot = el("div", "start-foot");
+    var skip = el("button", "txt-btn quiet", t("st.skip"));
+    skip.type = "button";
+    skip.addEventListener("click", function () { startDone(); render(); });
+    foot.appendChild(skip);
+    var sp = el("span", "attn-sp");
+    foot.appendChild(sp);
+    if (step > 1) {
+      var back = el("button", "txt-btn", t("st.back"));
+      back.type = "button";
+      back.addEventListener("click", function () { go(step - 1); });
+      foot.appendChild(back);
+    }
+    var next = el("button", "txt-btn primary", step === 3 ? t("st.done") : t("st.next"));
+    next.type = "button";
+    next.addEventListener("click", function () {
+      if (step < 3) { go(step + 1); return; }
+      startDone();
+      refresh();
+      toast(t("st.ready"));
+    });
+    foot.appendChild(next);
+    box.appendChild(foot);
+    return box;
+  }
+
+  function cmdFirst(b) {
+    var id = b.item ? b.item.id : "";
+    return id === "cmd" ? 3 : id === "attn" ? 2 : id === "kpi" ? 1 : 0;
   }
 
   // Masonry (wave 49): from 900 px a run of one-column widgets is two
@@ -756,6 +1080,34 @@
   // customising, the widgets stay in the plain grid in their order.
   var WIDE = window.matchMedia ? window.matchMedia("(min-width: 900px)") : null;
   var GAP = 12;
+  // Πίνακας item 21 (BR-TODAY-52): a row that ends before the right
+  // edge gets its last card widened to the edge, so no hole is left
+  // (from 600 px; one card at a time, top to bottom).
+  function fillRows(cols) {
+    if (!cols || editing || cols.clientWidth < 560) return;
+    var gap = parseFloat(getComputedStyle(cols).columnGap) || GAP, W = cols.clientWidth;
+    var colW = (W - 11 * gap) / 12, left0 = cols.getBoundingClientRect().left;
+    for (var pass = 0; pass < 40; pass++) {
+      var rows = {}, kids = [].slice.call(cols.children);
+      kids.forEach(function (n) {
+        if (!n.offsetHeight) return;
+        var r = n.getBoundingClientRect(), top = Math.round(r.top);
+        var x = { n: n, l: r.left - left0, r: r.right - left0 };
+        if (!rows[top] || rows[top].r < x.r) rows[top] = x;
+      });
+      var tops = Object.keys(rows).map(Number).sort(function (a, b) { return a - b; }), fixed = false;
+      for (var k = 0; k < tops.length; k++) {
+        var last = rows[tops[k]];
+        if (W - last.r < colW / 2) continue;
+        var span = Math.round((W - last.l + gap) / (colW + gap));
+        if (span < 1 || last.n.style.gridColumn === "span " + span) continue;
+        last.n.style.gridColumn = "span " + span;
+        fixed = true;
+        break;
+      }
+      if (!fixed) return;
+    }
+  }
   function flow() {
     var cols = $("cols");
     if (!cols || editing) return;
@@ -763,8 +1115,8 @@
     nodes.sort(function (a, b) { return +a.getAttribute("data-i") - +b.getAttribute("data-i"); });
     if (!nodes.length) return;
     cols.textContent = "";
-    nodes.forEach(function (n) { cols.appendChild(n); });
-    if (!WIDE || !WIDE.matches) return;
+    nodes.forEach(function (n) { n.style.gridColumn = ""; cols.appendChild(n); });
+    if (!WIDE || !WIDE.matches) { fillRows(cols); return; }
     function one(n) { return n.classList.contains("size-M"); }
     var hs = nodes.map(function (n) { return n.offsetHeight + GAP; });
     for (var i = 0; i < nodes.length;) {
@@ -779,7 +1131,9 @@
       }
       i = j > i ? j : i + 1;
     }
+    fillRows(cols);
   }
+
   if (WIDE) {
     if (WIDE.addEventListener) WIDE.addEventListener("change", flow);
     else if (WIDE.addListener) WIDE.addListener(flow);
@@ -810,6 +1164,10 @@
     if (id === "cmd") return cmdWidget(it);
     if (id === "cash") return cashWidget(it, res);
     if (id === "ai") return aiWidget(it, res);
+    if (id === "kpi") return kpiWidget(it, res);
+    if (id === "flow") return flowWidget(it, res);
+    if (id === "owed") return owedWidget(it, res);
+    if (id === "titles") return titlesWidget(it, res);
     if (L.isExt(id)) return window.OrosTodayExt ? window.OrosTodayExt.widget(it, attnCtx()) : null;   // Πίνακας W3 (today/ext.js)
     if (id === "attn" || id === "feeds") {          // Πίνακας W1a (today/attn.js)
       var AT = window.OrosTodayAttn;
@@ -831,9 +1189,9 @@
       return group(it, t(id === "overdue" ? "overdue" : "today"), headParts(list), id === "overdue" ? "late" : "", res.today);
     }
     if (id === "soon") {
-      if (!list.length && !weekLine()) return null;
+      var wl = lens() === "all" ? weekLine() : "";
+      if (!list.length && !wl) return null;
       var sg = group(it, t("soon"), headParts(list), "", res.today);
-      var wl = weekLine();
       if (wl) sg.appendChild(el("div", "more week", wl));
       return sg;
     }
@@ -860,11 +1218,35 @@
   }
   function attnCtx() {
     return { t: t, el: el, shellOf: shellOf, iconFor: iconFor, host: host, toast: toast, locale: loc,
-             check: checkRow, res: last, focus: sets.mode === "focus", render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
+             check: checkRow, res: last, focus: sets.mode === "focus", tab: lens(), inTab: L.areaInTab, max: isSimple() ? 5 : 0,
+             showAll: function () { setSimple(false); if (last) render(); },
+             openSources: function () { setTab = "src"; settingsDialog(); }, render: function () { if (last && !document.querySelector(".w.dragging")) render(); } };
   }
 
+  // Πίνακας items 9 + 12 (BR-TODAY-53): the lines grouped by tab
+  // (money, work, shop, home) under small headings when there are two
+  // groups or more; name days and world days («Η μέρα») always last.
+  function trivia(r) { return r.app === "calendar" && /^(names|obs):/.test(String(r.id || "")); }
+  var TOP_ORDER = ["money", "work", "shop", "life"];
+  function topSection(r) {
+    if (trivia(r)) return "day";
+    var a = areaOf(r.app);
+    for (var i = 0; i < TOP_ORDER.length; i++) if (L.areaInTab(a, TOP_ORDER[i])) return TOP_ORDER[i];
+    return "work";
+  }
   function topLines(rows, it) {
     var box = shellOf(it);
+    var by = {}, order = TOP_ORDER.concat(["day"]);
+    rows.forEach(function (r) { var k = topSection(r); (by[k] = by[k] || []).push(r); });
+    var used = order.filter(function (k) { return by[k]; });
+    if (used.length < 2) { box.appendChild(topList(used.length ? by[used[0]] : [])); return box; }
+    used.forEach(function (k) {
+      box.appendChild(el("div", "day-head top-head", t(k === "day" ? "tg.day" : "tab." + k)));
+      box.appendChild(topList(by[k]));
+    });
+    return box;
+  }
+  function topList(rows) {
     var top = el("ul", "top");
     rows.forEach(function (r) {
       var li = el("li");
@@ -892,8 +1274,7 @@
       }
       top.appendChild(li);
     });
-    box.appendChild(top);
-    return box;
+    return top;
   }
 
   // ---------- 2a. Tips of the day (T2, BR-TODAY-16) ----------
@@ -982,6 +1363,7 @@
   // ---------- 2a2. The shape of the day (T3, BR-TODAY-17) ----------
   // "Your day": today's times in order with the free stretches between
   // them (today/dayline.js); a suggestion only, nothing is moved.
+  var PLAN_APPS = ["todo", "kanban"], CHIPS_MAX = 3;
   function agendaWidget(it, res) {
     var D = window.OrosTodayDay;
     if (!D) return null;
@@ -993,12 +1375,22 @@
     box.appendChild(head);
     // Πίνακας W8: the day at a glance (08:00–22:00), busy and free.
     if (sh.items.length || sh.gaps.length) box.appendChild(dayStrip(D.strip(sh, Date.now())));
-    var todo = D.unplaced(res.groups), canPlan = todo.length > 0 && calNew();
+    // Πίνακας item 15 (BR-TODAY-50): only to-dos and cards (To-Do,
+    // Kanban), the first CHIPS_MAX on one line, then «+N» for the rest.
+    var todo = D.unplaced(res.groups).filter(function (r) { return PLAN_APPS.indexOf(r.app) >= 0; }), canPlan = todo.length > 0 && calNew();
     // Tasks with no time, as chips to drag onto a free stretch.
     if (canPlan && sh.gaps.length) {
-      var chips = el("div", "plan-chips");
+      var chips = el("div", "plan-chips one-line");
       chips.appendChild(el("span", "hint", t("ag.drag")));
       todo.forEach(function (r, i) {
+        if (i === CHIPS_MAX && !ui.allChips) {
+          var mb = el("button", "plan-chip plan-more", "+" + (todo.length - CHIPS_MAX));
+          mb.type = "button";
+          mb.setAttribute("aria-label", t("ag.moreN", { n: todo.length - CHIPS_MAX }));
+          mb.addEventListener("click", function () { ui.allChips = true; render(); });
+          chips.appendChild(mb);
+        }
+        if (i >= CHIPS_MAX && !ui.allChips) return;
         var c = el("span", "plan-chip", r.title);
         c.draggable = true;
         c.addEventListener("dragstart", function (e) {
@@ -1026,7 +1418,7 @@
       ul.appendChild(rowEl(x.row, false, res.today));
     });
     while (gi < sh.gaps.length) ul.appendChild(gapEl(sh.gaps[gi++]));
-    if (!ul.children.length) ul.appendChild(el("li", "more", t("ag.none")));
+    if (!ul.children.length) ul.appendChild(el("li", "more w-none", t("ag.none")));
     box.appendChild(ul);
     return box;
   }
@@ -1105,7 +1497,7 @@
     if (!D.evening(Date.now(), eve)) return null;
     var tm = A.addDays(res.today, 1);
     var day = (res.groups.soon || []).filter(function (d) { return d.day === tm; })[0];
-    var rows = day ? day.rows : [];
+    var rows = uncovered(day ? day.rows : []);
     var it = { id: "soon", size: "F" };
     var box = group(it, t("eve.title"), [{ head: "", rows: rows, more: day ? day.more : {} }], "eve", res.today, t("eve.none"));
     box.className = box.className.replace("w-soon", "w-eve");
@@ -1184,7 +1576,7 @@
         if (r.text) b.appendChild(el("span", "tile-sub", r.text));
       });
     } else {
-      b.appendChild(el("span", "tile-sub", t("none." + it.id)));
+      b.appendChild(el("span", "tile-sub w-none", t("none." + it.id)));
     }
     b.addEventListener("click", function () {
       var H = host();
@@ -1227,7 +1619,7 @@
     box.appendChild(head);
     var body = el("div");
     body.hidden = !open;
-    if (!parts.length && none) body.appendChild(el("div", "more", none));
+    if (!parts.length && none) body.appendChild(el("div", "more w-none", none));
     parts.forEach(function (p) {
       if (p.head) body.appendChild(el("div", "day-head", p.head));
       var ul = el("ul", "rows");
@@ -1462,12 +1854,42 @@
     }
     var z = L.zoom(layout, it);
     if (z !== 1) node.style.zoom = String(z);
+    about(node, it);
     if (it.name) {
       var gh = node.querySelector(".group-head > span:nth-child(2)");
       if (gh) gh.textContent = it.name;
       else node.insertBefore(el("div", "w-title", it.name), node.firstChild);
     }
     return node;
+  }
+  // Πίνακας W24 (BR-TODAY-39): every card says what it is. An ⓘ by
+  // its title opens one plain sentence under it (wDesc); text only.
+  function about(node, it) {
+    if (it.id === "cmd") return;
+    var head = node.querySelector(".group-head, .tips-head, .cash-head, .ai-head");
+    var text = wDesc(it.id);
+    if (!head || !text || text === "d." + it.id) return;
+    var p = el("p", "w-about", text);
+    p.hidden = true;
+    var b = iconButton("about-btn", SVG.info, t("ab.whatOf", { w: shownName(it) }), function (e) {
+      e.stopPropagation();
+      p.hidden = !p.hidden;
+      b.setAttribute("aria-expanded", p.hidden ? "false" : "true");
+    });
+    b.className = "about-btn";
+    b.title = t("ab.what");
+    b.setAttribute("aria-expanded", "false");
+    if (head.tagName === "BUTTON") {          // a fold button: the ⓘ goes beside it
+      var row = el("div", "head-row");
+      head.parentNode.insertBefore(row, head);
+      row.appendChild(head);
+      row.appendChild(b);
+      row.parentNode.insertBefore(p, row.nextSibling);
+      return;
+    }
+    var firstBtn = head.querySelector(":scope > button");
+    head.insertBefore(b, firstBtn);
+    head.parentNode.insertBefore(p, head.nextSibling);
   }
   function countText(n) { return n === 1 ? t("g.count1") : t("g.count", { n: n }); }
   function groupHead(g, n) {
@@ -2165,6 +2587,234 @@
   // out by today/cash.js from what Budget and Billing give the shell
   // (orosToday.cash). Read-only: a tap opens Budget. "Hide amounts"
   // (the Attention widget's switch) shows •••.
+  // ---------- Πίνακας W26: the number row (BR-TODAY-40) ----------
+  var statsRes = null, statsSeq = 0;
+  function statsLoad(res) {
+    var H = host(), my = ++statsSeq;
+    var on = L.ids(layout);
+    if (!H || typeof H.stats !== "function" || !["kpi", "flow", "owed", "titles"].some(function (id) { return on.indexOf(id) >= 0; })) return;
+    H.stats().then(function (o) {
+      if (my !== statsSeq) return;
+      var was = JSON.stringify(statsRes);
+      statsRes = { today: res.today, v: o || null };
+      if (was !== JSON.stringify(statsRes) && !editing && !document.querySelector(".w.dragging")) render();
+    }, function () {});
+  }
+  function kpiTiles(v) {
+    var out = [], b = v.budget, iv = v.invoices, sh = v.shop;
+    if (b && b.cur) {
+      var ms = b.months || [], cur = ms[ms.length - 1], prev = ms[ms.length - 2];
+      if (typeof b.bal === "number") out.push({ k: "k.bal", v: cashMoney(b.bal, b.cur), app: "budget", tab: "money", neg: b.bal < 0 });
+      if (cur) {
+        out.push({ k: "k.in", v: cashMoney(cur.i, b.cur), sub: prev ? t("k.prev", { m: cashMoney(prev.i, b.cur) }) : "", app: "budget", tab: "money" });
+        out.push({ k: "k.out", v: cashMoney(cur.o, b.cur), sub: prev ? t("k.prev", { m: cashMoney(prev.o, b.cur) }) : "", app: "budget", tab: "money" });
+      }
+    }
+    if (iv && iv.cur && (iv.n || iv.bills)) {
+      var late = (iv.age ? iv.age.a + iv.age.b + iv.age.c : 0);
+      out.push({ k: "k.owed", v: cashMoney(iv.owed, iv.cur), sub: late > 0 ? t("k.owedLate", { m: cashMoney(late, iv.cur) }) : t("k.owedNone"), app: "invoices", tab: "money", warn: late > 0 });
+    }
+    if (sh && Array.isArray(sh.shops)) {
+      var o = 0, pe = 0, any = false;
+      sh.shops.forEach(function (x) { if (x.month) { any = true; o += x.month.o; pe += x.month.pe; } });
+      if (any) out.push({ k: "k.orders", v: String(o), sub: pe ? t("k.wait", { n: pe }) : "", app: "shop", tab: "shop", warn: pe > 0 });
+    }
+    return out;
+  }
+  function kpiWidget(it, res) {
+    var r = statsRes && statsRes.today === res.today ? statsRes.v : undefined;
+    if (r === null && !editing) return null;
+    var box = shellOf(it);
+    box.className += " tile kpi-w";
+    box.setAttribute("aria-label", t("w.kpi"));
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r === null) { box.appendChild(el("div", "more", t("k.none"))); return box; }
+    if (r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
+    var tab = lens(), list = kpiTiles(r).filter(function (x) { return tab === "all" || x.tab === tab; });
+    if (!list.length) return editing ? box : null;
+    var row = el("div", "kpi-row");
+    list.forEach(function (x) {
+      var b = el("button", "kpi" + (x.warn ? " warn" : "") + (x.neg ? " neg" : ""));
+      b.type = "button";
+      b.appendChild(el("span", "kpi-k", t(x.k)));
+      b.appendChild(el("span", "kpi-v", x.v));
+      if (x.sub) b.appendChild(el("span", "kpi-s", x.sub));
+      b.setAttribute("aria-label", t("k.open", { k: t(x.k), v: x.v + (x.sub ? " (" + x.sub + ")" : ""), app: appInfo(x.app).name }));
+      b.addEventListener("click", function () { if (editing) return; var H = host(); if (H) H.open(x.app); });
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+    return box;
+  }
+
+  // ---------- Πίνακας W27: charts (BR-TODAY-41) ----------
+  // SVG built node by node (never markup); amounts as text beside the
+  // bars, so Hide amounts (cashMoney) covers them; bars are relative.
+  var NS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs) {
+    var n = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, String(attrs[k])); });
+    return n;
+  }
+  function statsOf(res) { return statsRes && statsRes.today === res.today ? statsRes.v : undefined; }
+  function chartShell(it, cls, title, app) {
+    var box = shellOf(it);
+    box.className += " tile chart-w " + cls;
+    var head = el("div", "cash-head");
+    head.appendChild(el("div", "tile-label", title));
+    if (app) {
+      var open = el("button", "det-act cash-open", t("cs.open"));
+      open.type = "button";
+      open.addEventListener("click", function (e) { e.stopPropagation(); if (!editing) { var H = host(); if (H) H.open(app); } });
+      head.appendChild(open);
+    }
+    box.appendChild(head);
+    return box;
+  }
+  // A state (waiting, Sensitive work, nothing) as one line, or null.
+  function chartState(box, r, need) {
+    if (r === undefined) { box.appendChild(el("div", "more", t("cs.wait"))); return box; }
+    if (r && r.strict) { box.appendChild(el("div", "more", t("k.strict"))); return box; }
+    if (!r || !need(r)) return editing ? (box.appendChild(el("div", "more", t("k.none"))), box) : null;
+    return false;
+  }
+  function monthShort(mk) {
+    try { return new Date(Date.UTC(+mk.slice(0, 4), +mk.slice(5, 7) - 1, 15)).toLocaleDateString(loc(), { month: "short", timeZone: "UTC" }); }
+    catch (e) { return mk.slice(5, 7); }
+  }
+  function flowWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "flow-w", t("w.flow"), "budget");
+    var st = chartState(box, r, function (v) { return v.budget && Array.isArray(v.budget.months) && v.budget.months.some(function (m) { return m.i || m.o; }); });
+    if (st !== false) return st;
+    var b = r.budget, cur = b.cur, ms = b.months.slice(it.size === "M" ? -6 : -12), n = ms.length;
+    var hi = 1;
+    ms.forEach(function (m) { hi = Math.max(hi, m.i, m.o); });
+    var W = 600, Hh = 170, top = 8, base = 140, slot = W / n, bw = Math.max(4, slot * 0.32);
+    var past = ms.slice(0, -1).filter(function (m) { return m.i || m.o; });
+    var avgI = past.length ? past.reduce(function (a, m) { return a + m.i; }, 0) / past.length : 0;
+    var avgO = past.length ? past.reduce(function (a, m) { return a + m.o; }, 0) / past.length : 0;
+    var now = ms[n - 1];
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + Hh, class: "flow-chart", role: "img",
+      "aria-label": t("fl.aria", { i: cashMoney(now.i, cur), o: cashMoney(now.o, cur), ai: cashMoney(Math.round(avgI), cur), ao: cashMoney(Math.round(avgO), cur) }) });
+    function h(v) { return (base - top) * v / hi; }
+    ms.forEach(function (m, i) {
+      var x = i * slot + slot / 2;
+      var gi = svgEl("rect", { x: (x - bw - 1).toFixed(1), y: (base - h(m.i)).toFixed(1), width: bw.toFixed(1), height: Math.max(0, h(m.i)).toFixed(1), rx: 2, class: "bar-in" + (i === n - 1 ? " now" : "") });
+      var go = svgEl("rect", { x: (x + 1).toFixed(1), y: (base - h(m.o)).toFixed(1), width: bw.toFixed(1), height: Math.max(0, h(m.o)).toFixed(1), rx: 2, class: "bar-out" + (i === n - 1 ? " now" : "") });
+      var tip = monthShort(m.mk) + ": " + t("fl.in") + " " + cashMoney(m.i, cur) + " · " + t("fl.out") + " " + cashMoney(m.o, cur);
+      [gi, go].forEach(function (r0) { var tt = svgEl("title"); tt.textContent = tip; r0.appendChild(tt); svg.appendChild(r0); });
+      var lab = svgEl("text", { x: x.toFixed(1), y: Hh - 10, "text-anchor": "middle", class: "bar-lab" + (i === n - 1 ? " now" : "") });
+      lab.textContent = monthShort(m.mk);
+      svg.appendChild(lab);
+    });
+    if (avgO) svg.appendChild(svgEl("line", { x1: 0, x2: W, y1: (base - h(avgO)).toFixed(1), y2: (base - h(avgO)).toFixed(1), class: "avg-out" }));
+    svg.appendChild(svgEl("line", { x1: 0, x2: W, y1: base, y2: base, class: "bar-base" }));
+    box.appendChild(svg);
+    var leg = el("div", "chart-leg");
+    var a = el("span", "leg in"); a.appendChild(el("i")); a.appendChild(document.createTextNode(t("fl.in") + " " + cashMoney(now.i, cur))); leg.appendChild(a);
+    var o = el("span", "leg out"); o.appendChild(el("i")); o.appendChild(document.createTextNode(t("fl.out") + " " + cashMoney(now.o, cur))); leg.appendChild(o);
+    var net = now.i - now.o;
+    leg.appendChild(el("span", "leg net" + (net < 0 ? " neg" : ""), t("fl.net", { a: (net > 0 ? "+" : "") + cashMoney(net, cur) })));
+    box.appendChild(leg);
+    if (past.length) box.appendChild(el("div", "more", t("fl.avg", { i: cashMoney(Math.round(avgI), cur), o: cashMoney(Math.round(avgO), cur), n: past.length })));
+    return box;
+  }
+  function owedWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "owed-w", t("w.owed"), "invoices");
+    var st = chartState(box, r, function (v) {
+      var iv = v.invoices, owe = (v.shop && v.shop.shops || []).some(function (x) { return x.owe > 0; });
+      return (iv && (iv.n || iv.bills)) || owe;
+    });
+    if (st !== false) return st;
+    var iv = r.invoices;
+    if (iv && iv.n) {
+      var cur = iv.cur, ag = iv.age, tot = iv.owed || 1;
+      box.appendChild(el("div", "owed-big", t("ow.total", { a: cashMoney(iv.owed, cur), n: iv.n })));
+      var bar = el("div", "age-bar");
+      bar.setAttribute("role", "img");
+      var parts = [["due", ag.due], ["a", ag.a], ["b", ag.b], ["c", ag.c]];
+      bar.setAttribute("aria-label", parts.filter(function (p) { return p[1] > 0; }).map(function (p) { return t("ow." + p[0]) + " " + cashMoney(p[1], cur); }).join(", "));
+      parts.forEach(function (p) {
+        if (!(p[1] > 0)) return;
+        var seg = el("span", "age " + p[0]);
+        seg.style.width = (p[1] / tot * 100).toFixed(2) + "%";
+        seg.title = t("ow." + p[0]) + ": " + cashMoney(p[1], cur);
+        bar.appendChild(seg);
+      });
+      box.appendChild(bar);
+      var leg = el("div", "chart-leg");
+      parts.forEach(function (p) {
+        if (!(p[1] > 0)) return;
+        var l = el("span", "leg age-" + p[0]); l.appendChild(el("i")); l.appendChild(document.createTextNode(t("ow." + p[0]) + " " + cashMoney(p[1], cur))); leg.appendChild(l);
+      });
+      box.appendChild(leg);
+      if (iv.top && iv.top.length && it.size !== "S") {
+        var ul = el("ul", "cash-next");
+        iv.top.forEach(function (x) {
+          var li = el("li", "in");
+          li.appendChild(el("span", "cash-t", x.who));
+          li.appendChild(el("span", "cash-a", cashMoney(x.bal, cur)));
+          ul.appendChild(li);
+        });
+        box.appendChild(ul);
+      }
+    } else if (iv) box.appendChild(el("div", "more w-none", t("ow.nothing")));
+    var bits = [];
+    if (iv && iv.bills) bits.push(t("ow.bills", { a: cashMoney(iv.iowe, iv.cur), n: iv.bills }));
+    (r.shop && r.shop.shops || []).forEach(function (x) { if (x.owe > 0) bits.push(t("ow.creators", { a: cashMoney(x.owe, x.cur || (iv && iv.cur) || "EUR"), s: x.a })); });
+    if (bits.length) box.appendChild(el("div", "owe-line", t("ow.iowe") + " " + bits.join(" · ")));
+    return box;
+  }
+  function titlesWidget(it, res) {
+    var r = statsOf(res);
+    var box = chartShell(it, "titles-w", t("w.titles"), "shop");
+    var st = chartState(box, r, function (v) { return v.shop && (v.shop.shops || []).some(function (x) { return (x.titles && x.titles.length) || x.month; }); });
+    if (st !== false) return st;
+    r.shop.shops.forEach(function (x) {
+      if (!(x.titles && x.titles.length) && !x.month) return;
+      if (r.shop.shops.length > 1) box.appendChild(el("div", "day-head", x.a));
+      if (x.month) box.appendChild(el("div", "more", t("ti.month", { o: x.month.o, g: x.cur ? cashMoney(x.month.g, x.cur) : "" }) + (x.month.pe ? " · " + t("k.wait", { n: x.month.pe }) : "")));
+      if (!(x.titles && x.titles.length)) return;
+      var hi = 1;
+      x.titles.forEach(function (r0) { hi = Math.max(hi, r0.q); });
+      var ul = el("ul", "hbars");
+      ul.setAttribute("aria-label", t("ti.aria"));
+      x.titles.slice(0, it.size === "M" || it.size === "S" ? 5 : 8).forEach(function (r0) {
+        var li = el("li", "hbar");
+        li.appendChild(el("span", "hb-n", r0.n));
+        var track = el("span", "hb-track");
+        var fill = el("span", "hb-fill");
+        fill.style.width = Math.max(2, r0.q / hi * 100).toFixed(1) + "%";
+        track.appendChild(fill);
+        li.appendChild(track);
+        li.appendChild(el("span", "hb-v", t("ti.q", { q: r0.q }) + (x.cur ? " · " + cashMoney(r0.s, x.cur) : "")));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    });
+    staleNote(box, r.shop.shops);
+    return box;
+  }
+
+  // Πίνακας W18 (BR-TODAY-45): a chart from a shop read older than an
+  // hour is dimmed with its time; older than a day it warns, both with
+  // Refresh.
+  function staleNote(box, shops) {
+    var X = window.OrosTodayExt;
+    if (!X || typeof X.ageOf !== "function") return;
+    var at = 0;
+    (shops || []).forEach(function (x) { if (x.at > 0 && (!at || x.at < at)) at = x.at; });
+    var age = at ? X.ageOf(at) : "";
+    if (!age) return;
+    box.classList.add("x-" + age);
+    var f = el("div", "det-acts x-foot");
+    f.appendChild(el("span", "more" + (age === "stale" ? " late" : ""), t(age === "stale" ? "x.stale" : "x.old", { w: X.when({ locale: loc }, at) })));
+    f.appendChild(X.refreshBtn(attnCtx()));
+    box.appendChild(f);
+  }
+
   var CASH_DAYS = 30, cashRes = null, cashSeq = 0;
   function cashLoad(res) {
     var H = host(), my = ++cashSeq;
@@ -2214,6 +2864,17 @@
     path.setAttribute("d", d);
     path.setAttribute("class", "cash-line" + (f.neg ? " neg" : ""));
     svg.appendChild(path);
+    // W27 (proposal 28): the lowest day is marked on the curve.
+    var li = -1;
+    pts.forEach(function (p, i) { if (li < 0 && p.d === f.low.d && p.a === f.low.a) li = i; });
+    if (li >= 0 && f.low.a < (pts[0] ? pts[0].a : 0)) {
+      var dot = document.createElementNS(NS, "circle");
+      dot.setAttribute("cx", (n > 1 ? li / (n - 1) * W : 0).toFixed(1));
+      dot.setAttribute("cy", y(f.low.a).toFixed(1));
+      dot.setAttribute("r", "3");
+      dot.setAttribute("class", "cash-low");
+      svg.appendChild(dot);
+    }
     return svg;
   }
   function cashWidget(it, res) {
@@ -2248,6 +2909,13 @@
     } else go.appendChild(el("div", "more", t("cs.noAcc")));
     if (f.neg) go.appendChild(el("div", "cash-warn", t("cs.neg", { d: dayName(f.neg, res.today), a: cashMoney(f.low.a, cur) })));
     else if (f.known && f.low.a < f.start) go.appendChild(el("div", "more", t("cs.low", { a: cashMoney(f.low.a, cur), d: dayName(f.low.d, res.today) })));
+    // item 17: what may come in (to invoice) or go out (creators' dues)
+    if (f.maybe && (f.maybe.in || f.maybe.out)) {
+      var mbits = [];
+      if (f.maybe.in) mbits.push(t("cs.mIn", { a: cashMoney(f.maybe.in, cur) }));
+      if (f.maybe.out) mbits.push(t("cs.mOut", { a: cashMoney(f.maybe.out, cur) }));
+      go.appendChild(el("div", "more cash-maybe", t("cs.maybe", { l: mbits.join(" · ") }) + (f.known ? " " + t("cs.mEnd", { a: cashMoney(f.maybe.end, cur) }) : "")));
+    }
     if (!f.ins && !f.outs) go.appendChild(el("div", "more", t("cs.none", { n: f.days })));
     else {
       var io = el("div", "cash-io");
@@ -2351,7 +3019,7 @@
       }
       if (a.ws) body.appendChild(el("div", "ai-line", t("ai.web", { n: a.ws })));
       if (a.tav) body.appendChild(el("div", "ai-line", t("ai.tav", { n: a.tav, max: o.free })));
-    } else body.appendChild(el("div", "ai-line", t("ai.none")));
+    } else body.appendChild(el("div", "ai-line w-none", t("ai.none")));
     var c = o.claude;
     if (c) {
       var cl = el("div", c.wait ? "cash-warn" : "ai-line", c.wait ? t("ai.wait", { n: c.wait }) : t("ai.gate", { n: c.calls, c: c.changes }));
@@ -2444,6 +3112,67 @@
   }
 
   // ---------- 4. Settings dialog ----------
+  // ---------- Πίνακας W16: settings tabs + search ----------
+  var setTab = "gen";
+  function fold(x) { return String(x || "").toLocaleLowerCase(LANG).normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function setTabs(body, panes) {
+    var find = el("input", "set-find");
+    find.type = "search";
+    find.placeholder = t("sg.find");
+    find.setAttribute("aria-label", t("sg.find"));
+    var bar = el("div", "set-tabs");
+    bar.setAttribute("role", "tablist");
+    var none = el("div", "set-row hint set-none", t("sg.none"));
+    none.hidden = true;
+    var btns = panes.map(function (pp) {
+      var b = el("button", "set-tab", t(pp[0] === "attn" ? "s.attn" : "sg." + pp[0]));
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.id = "set-tab-" + pp[0];
+      pp[1].id = "set-pane-" + pp[0];
+      pp[1].setAttribute("role", "tabpanel");
+      pp[1].setAttribute("aria-labelledby", b.id);
+      b.setAttribute("aria-controls", pp[1].id);
+      b.addEventListener("click", function () { setTab = pp[0]; show(); });
+      b.addEventListener("keydown", function (e) {
+        var i = btns.indexOf(b), n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? btns.length - 1 : -2;
+        if (n === -2) return;
+        e.preventDefault();
+        n = (n + btns.length) % btns.length;
+        setTab = panes[n][0]; show(); btns[n].focus();
+      });
+      bar.appendChild(b);
+      return b;
+    });
+    function show() {
+      var q = fold(find.value.trim());
+      bar.hidden = !!q;
+      var hits = 0;
+      panes.forEach(function (pp, i) {
+        var on = q ? true : pp[0] === setTab;
+        pp[1].hidden = !on;
+        btns[i].setAttribute("aria-selected", pp[0] === setTab ? "true" : "false");
+        btns[i].tabIndex = pp[0] === setTab ? 0 : -1;
+        Array.prototype.forEach.call(pp[1].children, function (n) {
+          if (!q) { n.hidden = false; return; }
+          var m = fold(n.textContent).indexOf(q) >= 0 || Array.prototype.some.call(n.querySelectorAll("input[placeholder]"), function (x) { return fold(x.placeholder).indexOf(q) >= 0; });
+          n.hidden = !m || n.classList.contains("set-sub");
+          if (m && !n.classList.contains("set-sub")) hits++;
+        });
+      });
+      none.hidden = !q || hits > 0;
+    }
+    find.addEventListener("input", show);
+    body.appendChild(find);
+    body.appendChild(bar);
+    body.appendChild(none);
+    panes.forEach(function (pp) { body.appendChild(pp[1]); });
+    if (!panes.some(function (pp) { return pp[0] === setTab; })) setTab = "gen";
+    show();
+    // The open tab takes the focus, not the search (no keyboard popping up on a phone).
+    btns.forEach(function (b) { b.autofocus = b.getAttribute("aria-selected") === "true"; });
+  }
+
   function settingsDialog() {
     var H = host();
     if (!H) return;
@@ -2470,7 +3199,12 @@
       row.appendChild(box);
       return row;
     }
-    body.appendChild(check(t("s.on"), t("s.onHint"), s.on.v, function (v) { save("on", v); }));
+    // Πίνακας W16 (BR-TODAY-43): the settings in four tabs, with a search
+    // over all of them.
+    var gen = el("div", "set-pane"), attn = el("div", "set-pane"), src = el("div", "set-pane"), notes = el("div", "set-pane");
+    var PANES = [["gen", gen], ["attn", attn], ["src", src], ["notes", notes]];
+    gen.appendChild(check(t("sv.on"), t("sv.onHint"), simple, function (v) { setSimple(v); if (last) render(); }));
+    notes.appendChild(check(t("s.on"), t("s.onHint"), s.on.v, function (v) { save("on", v); }));
     var hr = el("div", "set-row");
     var hl = el("label");
     hl.htmlFor = "set-hour";
@@ -2487,13 +3221,13 @@
     sel.addEventListener("change", function () { save("hour", +sel.value); });
     hr.appendChild(hl);
     hr.appendChild(sel);
-    body.appendChild(hr);
-    body.appendChild(check(t("s.absorb"), t("s.absorbHint"), s.absorb.v, function (v) { save("absorb", v); }));
+    notes.appendChild(hr);
+    notes.appendChild(check(t("s.absorb"), t("s.absorbHint"), s.absorb.v, function (v) { save("absorb", v); }));
     var Ag = parentWin() && parentWin().OrosTodayAgg;
     // W10 (BR-TODAY-31): names in the notices, the evening notice
     if (Ag && typeof Ag.namesOf === "function") {
-      body.appendChild(check(t("s.names"), t("s.namesHint"), Ag.namesOf(s), function (v) { save("names", v); }));
-      body.appendChild(check(t("s.night"), t("s.nightHint"), Ag.nightOf(s), function (v) { save("night", v); }));
+      notes.appendChild(check(t("s.names"), t("s.namesHint"), Ag.namesOf(s), function (v) { save("names", v); }));
+      notes.appendChild(check(t("s.night"), t("s.nightHint"), Ag.nightOf(s), function (v) { save("night", v); }));
     }
     // Evening view (T3)
     if (Ag && typeof Ag.eveOf === "function") {
@@ -2514,12 +3248,12 @@
       es.addEventListener("change", function () { save("eve", +es.value); });
       er.appendChild(el2);
       er.appendChild(es);
-      body.appendChild(er);
+      notes.appendChild(er);
     }
     // Tips of the day (T2): the kinds muted on this device
     var ts = tipsState();
     if (ts) {
-      body.appendChild(el("div", "set-sub", t("s.tips")));
+      gen.appendChild(el("div", "set-sub", t("s.tips")));
       var tr = el("div", "set-row");
       var tn = el("span", "hint", ts.mute.length === 1 ? t("s.tipsN1") : ts.mute.length ? t("s.tipsN", { n: ts.mute.length }) : t("s.tipsNone"));
       tr.appendChild(tn);
@@ -2535,24 +3269,99 @@
         });
         tr.appendChild(tb);
       }
-      body.appendChild(tr);
+      gen.appendChild(tr);
     }
-    if (window.OrosTodayAttn && last) window.OrosTodayAttn.settings(body, attnCtx());
-    body.appendChild(el("div", "set-sub", t("s.apps")));
+    if (window.OrosTodayAttn && last) {
+      window.OrosTodayAttn.settings(attn, attnCtx(), "attn");
+      window.OrosTodayAttn.settings(src, attnCtx(), "src");
+    }
+    src.appendChild(el("div", "set-sub", t("s.apps")));
     var apps = last ? last.apps : [];
-    if (!apps.length) body.appendChild(el("div", "set-row", t("s.none")));
+    if (!apps.length) src.appendChild(el("div", "set-row", t("s.none")));
     var anySens = false;
     apps.forEach(function (a) {
       if (a.sensitive) anySens = true;
       var row = check(a.name, "", a.on, function (v) { save("app", v, a.id); });
       if (a.sensitive) row.querySelector("label").insertBefore(el("span", "tag", t("s.sens")), row.querySelector("label").childNodes[1] || null);
-      body.appendChild(row);
+      src.appendChild(row);
     });
-    if (anySens) body.appendChild(el("div", "set-row hint", t("s.sensHint")));
+    if (anySens) src.appendChild(el("div", "set-row hint", t("s.sensHint")));
+    setTabs(body, PANES);
     $("set-dlg").showModal();
   }
 
   // ---------- 5. Keyboard (Contract Β) + palette ----------
+  // Πίνακας W19 (BR-TODAY-46): single keys while nothing is being typed
+  // and no dialog is open: j / k next / previous line, x «Το ξέρω» and
+  // s «Αύριο» on a line of Needs you, / the command bar, ? the list of
+  // keys. Enter opens the line (it is a button).
+  var KEYS = ["j", "k", "x", "s", "/", "?"];
+  function typing(t0) {
+    return !!t0 && (t0.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t0.tagName));
+  }
+  function lineBtns() {
+    return Array.prototype.filter.call(document.querySelectorAll("#main .row > button.open"), function (b) {
+      return b.offsetParent !== null;
+    });
+  }
+  function keysDialog() {
+    var d = document.getElementById("keys-dlg");
+    if (!d) {
+      d = el("dialog", "keys-dlg");
+      d.id = "keys-dlg";
+      d.setAttribute("aria-labelledby", "keys-title");
+      document.body.appendChild(d);
+    }
+    d.textContent = "";
+    var h = el("h2", "", t("ky.title"));
+    h.id = "keys-title";
+    d.appendChild(h);
+    var dl = el("dl", "keys-list");
+    [["J / K", "ky.jk"], ["Enter", "ky.enter"], ["X", "ky.x"], ["S", "ky.s"], ["/", "ky.slash"], ["?", "ky.q"]].forEach(function (r) {
+      var dt = el("dt");
+      dt.appendChild(el("kbd", "", r[0]));
+      dl.appendChild(dt);
+      dl.appendChild(el("dd", "", t(r[1])));
+    });
+    d.appendChild(dl);
+    var c = el("button", "txt-btn primary", t("close"));
+    c.type = "button";
+    c.addEventListener("click", function () { d.close(); });
+    var f = el("div", "keys-foot");
+    f.appendChild(c);
+    d.appendChild(f);
+    d.showModal();
+  }
+  function wireKeys() {
+    document.addEventListener("keydown", function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      if (KEYS.indexOf(e.key) < 0 || typing(e.target) || document.querySelector("dialog[open]") || editing) return;
+      if (e.key === "?") { e.preventDefault(); keysDialog(); return; }
+      if (e.key === "/") {
+        var inp = document.querySelector(".cmd-form input");
+        if (inp) { e.preventDefault(); inp.focus(); }
+        return;
+      }
+      var list = lineBtns(), at = list.indexOf(document.activeElement);
+      if (e.key === "j" || e.key === "k") {
+        if (!list.length) return;
+        e.preventDefault();
+        var n = at < 0 ? (e.key === "j" ? 0 : list.length - 1) : Math.max(0, Math.min(list.length - 1, at + (e.key === "j" ? 1 : -1)));
+        list[n].focus();
+        list[n].scrollIntoView({ block: "nearest" });
+        return;
+      }
+      var li = document.activeElement && document.activeElement.closest ? document.activeElement.closest(".attn-row") : null;
+      var A = window.OrosTodayAttn;
+      if (!li || !A || typeof A.keyAct !== "function") return;
+      e.preventDefault();
+      if (A.keyAct(li.getAttribute("data-k"), e.key)) {
+        // the list was drawn again: the focus goes to the line now in its place
+        setTimeout(function () { var l2 = lineBtns(); if (l2.length) l2[Math.min(at, l2.length - 1)].focus(); }, 0);
+      }
+    });
+  }
+
   function wireKeyboard() {
     document.addEventListener("keydown", function (e) {
       if (!(e.ctrlKey || e.metaKey) || !e.altKey || !e.shiftKey) return;
@@ -2629,6 +3438,7 @@
     inheritPalette();
     watchPalette();
     wireKeyboard();
+    wireKeys();
     var tg = null, p = parentWin();
     try { if (p && typeof p.__orosTakeTarget === "function") tg = p.__orosTakeTarget("today"); } catch (e) {}
     var H = host();

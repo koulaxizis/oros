@@ -38,7 +38,8 @@
       if (!C || !raw || !Array.isArray(raw.items) || !raw.items.length) return [];
       var data = C.merge(raw, raw, ctx.now), out = [];
       var low = C.lowList(data);
-      if (low.length) out.push({ id: "low", due: null, title: tr(ctx.lang, "low", { n: low.length }), kind: "info", target: { view: "reorder" } });
+      if (low.length) out.push({ id: "low", due: null, title: tr(ctx.lang, "low", { n: low.length }), kind: "info", target: { view: "reorder" },
+                               acts: [{ k: "list", target: { view: "reorder" } }] });
       var last = ctx.addDays(ctx.today, ctx.horizon), sups = {};
       (data.sups || []).forEach(function (s) { sups[s.id] = s.name; });
       C.poViews(data).forEach(function (v) {

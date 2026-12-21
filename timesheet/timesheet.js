@@ -3431,7 +3431,17 @@
     // T4: an Automations "Stop the Timesheet timer" step; Today's
     // "To invoice" line opens its tab.
     if (t.stopTimer === true) { stopFromTarget(); return; }
-    if (t.tab === "bill") { setTab("bill"); return; }
+    if (t.tab === "bill") {
+      setTab("bill");
+      // Πίνακας W17: the Dashboard's "Invoice" for one client: the same
+      // as that client's Invoice button in the tab (only when it still
+      // has something to invoice)
+      if (typeof t.invoice === "string" && invoicesOpener()) {
+        var tk = todayKey(), un = C.unbilled(data, tk, Date.now());
+        if (un.some(function (r) { return String(r.cid || "") === t.invoice; })) createInvoiceFor("2000-01-01", tk, { client: t.invoice || "-", billed: "open" });
+      }
+      return;
+    }
     if (typeof t.entry === "string") {
       var x = findEntry(t.entry);
       if (!x) return;
