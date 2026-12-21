@@ -1,0 +1,383 @@
+{
+ "version": 1,
+ "note": "Offline packs (ΑΥΤ-2, PACKS-1). Model files come from the mirrors' index.json (sizes and SHA-256), local files are orOS's own vendor/ files. Read by packs.js and Settings › System › Tools.",
+ "mirrors": {
+  "vision": "https://koulaxizis.github.io/oros-models-vision/",
+  "large": "https://koulaxizis.github.io/oros-models-large/",
+  "translate": "https://koulaxizis.github.io/oros-models/translate/"
+ },
+ "packs": [
+  {
+   "id": "voices",
+   "name": {
+    "en": "Reading voices",
+    "el": "Φωνές ανάγνωσης",
+    "de": "Vorlesestimmen"
+   },
+   "what": {
+    "en": "Greek, English and German voices that read text aloud (Piper, Kokoro).",
+    "el": "Ελληνικές, αγγλικές και γερμανικές φωνές που διαβάζουν κείμενο (Piper, Kokoro).",
+    "de": "Griechische, englische und deutsche Stimmen, die Text vorlesen (Piper, Kokoro)."
+   },
+   "apps": [
+    "writer",
+    "notes",
+    "feeds"
+   ],
+   "vision": [
+    "piper-el-joy",
+    "piper-de-thorsten",
+    "kokoro-82m",
+    "kokoro-82m-card",
+    "misaki-en"
+   ],
+   "local": [
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.jsep.mjs",
+     "size": 44677,
+     "sha": "1cbcba8f2c769c1eecbab66a1b1e55ef11704515bf4306373e3db3c37cf6dcd8"
+    },
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.jsep.wasm",
+     "size": 21872216,
+     "sha": "b45970d0632383a057c27ca5b660b216f8e00c17cf8db9f6207b5e4abc839368"
+    },
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.mjs",
+     "size": 20856,
+     "sha": "30dd851d9c00622940500f71ddd2ff8820c5cb65270816080175b958705385a8"
+    },
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.wasm",
+     "size": 11210254,
+     "sha": "71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4"
+    },
+    {
+     "p": "vendor/ort/ort.wasm.min.js",
+     "size": 48327,
+     "sha": "65e09376df69107e881b5c34d2d37aed333a366b6d941073ec518168e269b87d"
+    },
+    {
+     "p": "vendor/ort/ort.webgpu.min.js",
+     "size": 357648,
+     "sha": "4dec2f5e74de2ec0f496d39ef55ec23762e8c6ca58cb958e691c9f2350a7b1c8"
+    }
+   ]
+  },
+  {
+   "id": "dictation",
+   "name": {
+    "en": "Dictation and subtitles",
+    "el": "Υπαγόρευση και υπότιτλοι",
+    "de": "Diktat und Untertitel"
+   },
+   "what": {
+    "en": "Speech to text on this device (Whisper tiny and base, voice detection).",
+    "el": "Ομιλία σε κείμενο πάνω στη συσκευή (Whisper tiny και base, ανίχνευση φωνής).",
+    "de": "Sprache zu Text auf diesem Gerät (Whisper tiny und base, Spracherkennung)."
+   },
+   "apps": [
+    "montage",
+    "notes",
+    "studio"
+   ],
+   "vision": [
+    "whisper-tiny",
+    "whisper-base",
+    "silero-vad"
+   ],
+   "local": [
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.jsep.mjs",
+     "size": 44677,
+     "sha": "1cbcba8f2c769c1eecbab66a1b1e55ef11704515bf4306373e3db3c37cf6dcd8"
+    },
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.jsep.wasm",
+     "size": 21872216,
+     "sha": "b45970d0632383a057c27ca5b660b216f8e00c17cf8db9f6207b5e4abc839368"
+    },
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.mjs",
+     "size": 20856,
+     "sha": "30dd851d9c00622940500f71ddd2ff8820c5cb65270816080175b958705385a8"
+    },
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.wasm",
+     "size": 11210254,
+     "sha": "71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4"
+    },
+    {
+     "p": "vendor/ort/ort.wasm.min.js",
+     "size": 48327,
+     "sha": "65e09376df69107e881b5c34d2d37aed333a366b6d941073ec518168e269b87d"
+    },
+    {
+     "p": "vendor/ort/ort.webgpu.min.js",
+     "size": 357648,
+     "sha": "4dec2f5e74de2ec0f496d39ef55ec23762e8c6ca58cb958e691c9f2350a7b1c8"
+    }
+   ]
+  },
+  {
+   "id": "translate",
+   "name": {
+    "en": "Translation",
+    "el": "Μετάφραση",
+    "de": "Übersetzung"
+   },
+   "what": {
+    "en": "Greek ↔ English and German ↔ English translation on this device (Firefox Translations models).",
+    "el": "Μετάφραση ελληνικά ↔ αγγλικά και γερμανικά ↔ αγγλικά πάνω στη συσκευή (μοντέλα Firefox Translations).",
+    "de": "Übersetzung Griechisch ↔ Englisch und Deutsch ↔ Englisch auf diesem Gerät (Firefox-Translations-Modelle)."
+   },
+   "apps": [
+    "texttools",
+    "writer",
+    "files"
+   ],
+   "translate": [
+    "el-en",
+    "en-el",
+    "de-en",
+    "en-de"
+   ],
+   "local": [
+    {
+     "p": "vendor/bergamot/bergamot-translator-worker.js",
+     "size": 80474,
+     "sha": "748b2418418a2ffc6e70721aeb10098d8e6fb589ea156b91f4ae8bc3490d8f7a"
+    },
+    {
+     "p": "vendor/bergamot/bergamot-translator-worker.wasm",
+     "size": 5174294,
+     "sha": "95a2b58dd6773bf1b3f345d71f9149928b9f75f4ec9c9064c0b3e42c298671b2"
+    }
+   ]
+  },
+  {
+   "id": "ocr",
+   "name": {
+    "en": "Text recognition (OCR)",
+    "el": "Αναγνώριση κειμένου (OCR)",
+    "de": "Texterkennung (OCR)"
+   },
+   "what": {
+    "en": "Reads Greek and English text in pictures and scans (Tesseract).",
+    "el": "Διαβάζει ελληνικό και αγγλικό κείμενο σε εικόνες και σαρώσεις (Tesseract).",
+    "de": "Liest griechischen und englischen Text in Bildern und Scans (Tesseract)."
+   },
+   "apps": [
+    "scanpdf",
+    "files",
+    "capture"
+   ],
+   "local": [
+    {
+     "p": "vendor/tesseract/ell.traineddata.gz",
+     "size": 1324749,
+     "sha": "e8a293abb398ec479176c1575aef24e2bacb0611c713f3fa996f97f0cd996fb3"
+    },
+    {
+     "p": "vendor/tesseract/eng.traineddata.gz",
+     "size": 2952873,
+     "sha": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91"
+    },
+    {
+     "p": "vendor/tesseract/tesseract-core-lstm.js",
+     "size": 124747,
+     "sha": "48a3ee8e00924cb8c7f0cc0d099b1318fea120af56b3ee8fb3a70dd2311806c2"
+    },
+    {
+     "p": "vendor/tesseract/tesseract-core-lstm.wasm",
+     "size": 2871085,
+     "sha": "220e2e87551edccb85519796a170469f8ab2a8055216789e3b8b1ada18b7bc2b"
+    },
+    {
+     "p": "vendor/tesseract/tesseract.min.js",
+     "size": 62920,
+     "sha": "6795ee3bde03681e64fa4ddd747c4d9acb388bb9f5e35870fe71dd22feaa1ea1"
+    },
+    {
+     "p": "vendor/tesseract/worker.min.js",
+     "size": 111269,
+     "sha": "f113187fae220d9f895d7bd28d2b94d7640261ae91031b0d6005c2773fcb9861"
+    }
+   ]
+  },
+  {
+   "id": "image",
+   "name": {
+    "en": "Picture AI",
+    "el": "AI εικόνας",
+    "de": "Bild-KI"
+   },
+   "what": {
+    "en": "Cut-out, erase, upscale, colourise, depth, faces, poses and picture captions on this device.",
+    "el": "Αποκοπή, σβήσιμο, μεγέθυνση, χρωματισμός, βάθος, πρόσωπα, στάσεις και λεζάντες εικόνων πάνω στη συσκευή.",
+    "de": "Freistellen, Entfernen, Vergrößern, Kolorieren, Tiefe, Gesichter, Posen und Bildbeschreibungen auf diesem Gerät."
+   },
+   "apps": [
+    "atelier",
+    "photolab",
+    "files",
+    "fitness"
+   ],
+   "vision": [
+    "u2netp",
+    "migan",
+    "slimsam-77-uniform",
+    "realesrgan",
+    "ddcolor",
+    "depth-anything-v2-small",
+    "yunet",
+    "movenet",
+    "clip-vit-base-patch32"
+   ],
+   "large": [
+    "birefnet-lite",
+    "realesrgan",
+    "florence-2-base-ft"
+   ],
+   "local": [
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.jsep.mjs",
+     "size": 44677,
+     "sha": "1cbcba8f2c769c1eecbab66a1b1e55ef11704515bf4306373e3db3c37cf6dcd8"
+    },
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.jsep.wasm",
+     "size": 21872216,
+     "sha": "b45970d0632383a057c27ca5b660b216f8e00c17cf8db9f6207b5e4abc839368"
+    },
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.mjs",
+     "size": 20856,
+     "sha": "30dd851d9c00622940500f71ddd2ff8820c5cb65270816080175b958705385a8"
+    },
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.wasm",
+     "size": 11210254,
+     "sha": "71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4"
+    },
+    {
+     "p": "vendor/ort/ort.wasm.min.js",
+     "size": 48327,
+     "sha": "65e09376df69107e881b5c34d2d37aed333a366b6d941073ec518168e269b87d"
+    },
+    {
+     "p": "vendor/ort/ort.webgpu.min.js",
+     "size": 357648,
+     "sha": "4dec2f5e74de2ec0f496d39ef55ec23762e8c6ca58cb958e691c9f2350a7b1c8"
+    }
+   ]
+  },
+  {
+   "id": "audio",
+   "name": {
+    "en": "Sound AI",
+    "el": "AI ήχου",
+    "de": "Audio-KI"
+   },
+   "what": {
+    "en": "Splits songs into stems, cleans voices and turns audio into notes on this device.",
+    "el": "Χωρίζει τραγούδια σε κανάλια, καθαρίζει φωνές και μετατρέπει ήχο σε νότες πάνω στη συσκευή.",
+    "de": "Trennt Songs in Spuren, säubert Stimmen und macht aus Audio Noten auf diesem Gerät."
+   },
+   "apps": [
+    "studio",
+    "montage",
+    "notes"
+   ],
+   "vision": [
+    "demucs",
+    "deepfilter",
+    "basic-pitch"
+   ],
+   "local": [
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.jsep.mjs",
+     "size": 44677,
+     "sha": "1cbcba8f2c769c1eecbab66a1b1e55ef11704515bf4306373e3db3c37cf6dcd8"
+    },
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.jsep.wasm",
+     "size": 21872216,
+     "sha": "b45970d0632383a057c27ca5b660b216f8e00c17cf8db9f6207b5e4abc839368"
+    },
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.mjs",
+     "size": 20856,
+     "sha": "30dd851d9c00622940500f71ddd2ff8820c5cb65270816080175b958705385a8"
+    },
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.wasm",
+     "size": 11210254,
+     "sha": "71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4"
+    },
+    {
+     "p": "vendor/ort/ort.wasm.min.js",
+     "size": 48327,
+     "sha": "65e09376df69107e881b5c34d2d37aed333a366b6d941073ec518168e269b87d"
+    },
+    {
+     "p": "vendor/ort/ort.webgpu.min.js",
+     "size": 357648,
+     "sha": "4dec2f5e74de2ec0f496d39ef55ec23762e8c6ca58cb958e691c9f2350a7b1c8"
+    }
+   ]
+  },
+  {
+   "id": "search",
+   "name": {
+    "en": "Search by meaning",
+    "el": "Αναζήτηση με νόημα",
+    "de": "Suche nach Bedeutung"
+   },
+   "what": {
+    "en": "Finds notes, files and mails by what they mean, not only by their words (e5).",
+    "el": "Βρίσκει σημειώσεις, αρχεία και μηνύματα από το νόημά τους, όχι μόνο από τις λέξεις (e5).",
+    "de": "Findet Notizen, Dateien und Mails nach ihrer Bedeutung, nicht nur nach ihren Wörtern (e5)."
+   },
+   "apps": [
+    "notes",
+    "files"
+   ],
+   "vision": [
+    "multilingual-e5-small"
+   ],
+   "local": [
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.jsep.mjs",
+     "size": 44677,
+     "sha": "1cbcba8f2c769c1eecbab66a1b1e55ef11704515bf4306373e3db3c37cf6dcd8"
+    },
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.jsep.wasm",
+     "size": 21872216,
+     "sha": "b45970d0632383a057c27ca5b660b216f8e00c17cf8db9f6207b5e4abc839368"
+    },
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.mjs",
+     "size": 20856,
+     "sha": "30dd851d9c00622940500f71ddd2ff8820c5cb65270816080175b958705385a8"
+    },
+    {
+     "p": "vendor/ort/ort-wasm-simd-threaded.wasm",
+     "size": 11210254,
+     "sha": "71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4"
+    },
+    {
+     "p": "vendor/ort/ort.wasm.min.js",
+     "size": 48327,
+     "sha": "65e09376df69107e881b5c34d2d37aed333a366b6d941073ec518168e269b87d"
+    },
+    {
+     "p": "vendor/ort/ort.webgpu.min.js",
+     "size": 357648,
+     "sha": "4dec2f5e74de2ec0f496d39ef55ec23762e8c6ca58cb958e691c9f2350a7b1c8"
+    }
+   ]
+  }
+ ]
+}

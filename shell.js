@@ -4977,6 +4977,22 @@
     try { if (window.orosWidgets && window.orosWidgets.refresh) window.orosWidgets.refresh(); } catch (e) {}
   });
 
+  // PACKS-1 (ΑΥΤ-2): once a day, online, and only on a device that kept
+  // offline packs (Settings › System › Tools › Without internet), what
+  // the mirrors changed in them is fetched again (packs.js refresh()).
+  lateWhen(function () {
+    try {
+      if (!localStorage.getItem("oros-packs-kept") || !navigator.onLine) return;
+      var at = +localStorage.getItem("oros-packs-at") || 0;
+      if (Date.now() - at < DAY_MS) return;
+      localStorage.setItem("oros-packs-at", String(Date.now()));
+      var s = document.createElement("script");
+      s.src = "packs.js?v=" + encodeURIComponent(APP_VERSION);
+      s.onload = function () { if (window.OrosPacks) window.OrosPacks.refresh().then(null, function () {}); };
+      document.body.appendChild(s);
+    } catch (e) {}
+  });
+
   // Launch shortcuts (manifest "shortcuts", long-press on the app
   // icon): "/?open=<id>" opens that app once the list is loaded. The
   // id must match a registered internal app, so a crafted link can only

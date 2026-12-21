@@ -5675,7 +5675,7 @@
   }
   function tlCtx() {
     return { C: C, LANG: LANG, t: t, el: el, card: card, row: row, actions: actions, button: button,
-             linkRow: linkRow, render: render, loadScript: loadScript, openHelpTopic: openHelpTopic };
+             linkRow: linkRow, render: render, loadScript: loadScript, openHelpTopic: openHelpTopic, act: act };
   }
   function secTools(host) {
     if (window.SettingsTools) { window.SettingsTools.draw(host, tlCtx()); return; }

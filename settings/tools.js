@@ -8,7 +8,8 @@
 // Loaded by settings/settings.js only when System first opens (Settings
 // size budget). Owns no setting: it reads tools.json, and only when the
 // person asks, asks orOS Bridge (localtools.js) which programs this
-// computer has and installs one of them. Nothing from tools.json or the
+// computer has and installs one of them. Without internet (PACKS-1):
+// ../packs.js keeps the offline packs only on a tap. Nothing from tools.json or the
 // bridge is inserted as HTML: textContent only. Strings used only here
 // are added to SettingsCore's tables on load (German: i18n/de pack).
 // ============================================================
@@ -17,6 +18,34 @@
 
   var STR = {
     en: {
+      "tl.off": "Without internet",
+      "tl.off.hint": "Keep what the apps download on first use on this device now, so they work with no internet from the first day. Each pack is downloaded once, checked file by file, and kept across updates.",
+      "tl.off.all": "Download everything ({mb} MB)",
+      "tl.off.get": "Download",
+      "tl.off.drop": "Remove",
+      "tl.off.cancel": "Stop",
+      "tl.off.kept": "Kept on this device",
+      "tl.off.part": "Partly kept ({p}%)",
+      "tl.off.none": "Not kept",
+      "tl.off.size": "{mb} MB",
+      "tl.off.busy": "Downloading {name}: {done} of {total} MB",
+      "tl.off.used": "Kept for use without internet: {have} of {total} MB.",
+      "tl.off.room": "This device has about {free} MB free for orOS, and this needs {need} MB. Free some space or download one pack at a time.",
+      "tl.off.sticky": "The browser keeps these files for good.",
+      "tl.off.loose": "The browser may clear these files when the device runs low on space; orOS asked it to keep them.",
+      "tl.off.fail.download": "A file could not be downloaded. Check the connection and try again: what arrived is kept.",
+      "tl.off.fail.hash": "A file did not arrive whole, so it was not kept. Try again.",
+      "tl.off.fail.quota": "The device ran out of space. Free some space and try again: what arrived is kept.",
+      "tl.off.fail.cancelled": "Stopped. What arrived is kept; Download goes on from there.",
+      "tl.off.fail.load": "The list of packs could not be read. Check the connection and open this page again.",
+      "tl.off.check": "Check without internet",
+      "tl.off.checkHead": "With no internet now:",
+      "tl.off.yes": "{name}: works",
+      "tl.off.no": "{name}: needs internet (download the pack)",
+      "tl.off.sw": "orOS itself opens with no internet on this device.",
+      "tl.off.nosw": "orOS itself is not stored for offline use yet on this device: open it once more with internet, then check again.",
+      "tl.off.llm": "The Assistant's model on this device (WebLLM, about 1 GB) is downloaded in Assistant › Settings.",
+      "tl.off.llmOpen": "Open the Assistant",
       "tl.intro": "Every tool orOS works with and where it lives. Everything works by hand in the apps; the Assistant and Claude use the same tools.",
       "tl.help": "What each tool does and which apps use it",
       "tl.byhand": "Everything by hand: the button for each Assistant job",
@@ -49,6 +78,34 @@
       "tl.fail": "Could not read the list of tools. Check the connection and open System again."
     },
     el: {
+      "tl.off": "Χωρίς internet",
+      "tl.off.hint": "Κράτα τώρα σε αυτή τη συσκευή ό,τι κατεβάζουν οι εφαρμογές την πρώτη φορά, ώστε να δουλεύουν χωρίς internet από την πρώτη μέρα. Κάθε πακέτο κατεβαίνει μία φορά, ελέγχεται αρχείο προς αρχείο και μένει και μετά τις ενημερώσεις.",
+      "tl.off.all": "Κατέβασε τα πάντα ({mb} MB)",
+      "tl.off.get": "Λήψη",
+      "tl.off.drop": "Αφαίρεση",
+      "tl.off.cancel": "Διακοπή",
+      "tl.off.kept": "Υπάρχει σε αυτή τη συσκευή",
+      "tl.off.part": "Υπάρχει εν μέρει ({p}%)",
+      "tl.off.none": "Δεν υπάρχει",
+      "tl.off.size": "{mb} MB",
+      "tl.off.busy": "Λήψη: {name}, {done} από {total} MB",
+      "tl.off.used": "Για χρήση χωρίς internet: {have} από {total} MB.",
+      "tl.off.room": "Η συσκευή έχει περίπου {free} MB ελεύθερα για το orOS και αυτό θέλει {need} MB. Ελευθέρωσε χώρο ή κατέβασε ένα πακέτο τη φορά.",
+      "tl.off.sticky": "Ο browser κρατά αυτά τα αρχεία μόνιμα.",
+      "tl.off.loose": "Ο browser μπορεί να σβήσει αυτά τα αρχεία αν γεμίσει η συσκευή· το orOS του ζήτησε να τα κρατήσει.",
+      "tl.off.fail.download": "Ένα αρχείο δεν κατέβηκε. Έλεγξε τη σύνδεση και δοκίμασε ξανά: ό,τι ήρθε μένει.",
+      "tl.off.fail.hash": "Ένα αρχείο δεν ήρθε ολόκληρο, οπότε δεν κρατήθηκε. Δοκίμασε ξανά.",
+      "tl.off.fail.quota": "Η συσκευή γέμισε. Ελευθέρωσε χώρο και δοκίμασε ξανά: ό,τι ήρθε μένει.",
+      "tl.off.fail.cancelled": "Σταμάτησε. Ό,τι ήρθε μένει· η Λήψη συνεχίζει από εκεί.",
+      "tl.off.fail.load": "Η λίστα των πακέτων δεν διαβάστηκε. Έλεγξε τη σύνδεση και άνοιξε ξανά αυτή τη σελίδα.",
+      "tl.off.check": "Έλεγχος χωρίς internet",
+      "tl.off.checkHead": "Χωρίς internet αυτή τη στιγμή:",
+      "tl.off.yes": "{name}: δουλεύει",
+      "tl.off.no": "{name}: θέλει internet (κατέβασε το πακέτο)",
+      "tl.off.sw": "Το ίδιο το orOS ανοίγει χωρίς internet σε αυτή τη συσκευή.",
+      "tl.off.nosw": "Το ίδιο το orOS δεν έχει αποθηκευτεί ακόμη για χρήση χωρίς internet σε αυτή τη συσκευή: άνοιξέ το άλλη μία φορά με internet και έλεγξε ξανά.",
+      "tl.off.llm": "Το μοντέλο του Βοηθού πάνω στη συσκευή (WebLLM, περίπου 1 GB) κατεβαίνει στον Βοηθό › Ρυθμίσεις.",
+      "tl.off.llmOpen": "Άνοιξε τον Βοηθό",
       "tl.intro": "Κάθε εργαλείο με το οποίο δουλεύει το orOS και πού βρίσκεται. Όλα γίνονται με το χέρι στις εφαρμογές· ο Βοηθός και το Claude χρησιμοποιούν τα ίδια εργαλεία.",
       "tl.help": "Τι κάνει κάθε εργαλείο και ποιες εφαρμογές το χρησιμοποιούν",
       "tl.byhand": "Όλα με το χέρι: το κουμπί για κάθε δουλειά του Βοηθού",
@@ -243,6 +300,122 @@
     }
   }
 
+  // ---- Without internet (PACKS-1, ΑΥΤ-2): ../packs.js ----
+  var off = { P: null, loading: false, failed: false, defs: null, files: {}, held: null, busy: "", done: 0, total: 0,
+              stop: false, msg: "", sticky: null, est: null, check: false };
+  function mb(n) { return Math.max(1, Math.round(n / 1e6)); }
+  function offLoad(ctx) {
+    if (off.P || off.loading) return;
+    off.loading = true;
+    ctx.loadScript("../packs.js").then(function () {
+      var P = window.OrosPacks;
+      return P.load().then(function (d) {
+        return Promise.all(d.packs.map(P.files)).then(function (lists) {
+          off.defs = d.packs.filter(function (p) { return p && ID_RE.test(p.id || ""); });
+          d.packs.forEach(function (p, i) { off.files[p.id] = lists[i]; });
+          return Promise.all([P.held(P.all(lists)), P.persisted(), P.estimate()]);
+        }).then(function (r) { off.held = r[0]; off.sticky = r[1]; off.est = r[2]; off.P = P; });
+      });
+    }).then(null, function () { off.failed = true; }).then(function () { off.loading = false; ctx.render(); });
+  }
+  function offAll() { return off.P.all(off.defs.map(function (p) { return off.files[p.id]; })); }
+  function offGet(ctx, ids) {
+    var P = off.P, files = P.all(ids.map(function (id) { return off.files[id]; }));
+    var todo = files.filter(function (f) { return !off.held.has(f.url); });
+    var need = todo.reduce(function (n, f) { return n + f.size; }, 0);
+    off.msg = "";
+    if (off.est && off.est.quota && off.est.quota - off.est.usage < need * 1.1) {
+      off.msg = t2(ctx, "tl.off.room", { free: mb(Math.max(0, off.est.quota - off.est.usage)), need: mb(need) });
+      ctx.render(); return;
+    }
+    off.busy = ids.length > 1 ? "all" : ids[0]; off.done = 0; off.total = need; off.stop = false;
+    var kept = P.kept();
+    ids.forEach(function (id) { if (kept.indexOf(id) === -1) kept.push(id); });
+    P.setKept(kept);
+    ctx.render();
+    P.persist().then(function (p) { off.sticky = p; });
+    P.get(files, {
+      onBytes: function (n) { off.done += n; var b = document.querySelector("[data-k=tools-off-progress]"); if (b) { b.value = off.done; b.setAttribute("aria-valuetext", mb(off.done) + " MB"); } },
+      cancelled: function () { return off.stop; }
+    }).then(null, function (e) {
+      var c = e && e.code;
+      off.msg = ctx.t(c === "hash" ? "tl.off.fail.hash" : c === "quota" ? "tl.off.fail.quota" : c === "cancelled" ? "tl.off.fail.cancelled" : "tl.off.fail.download");
+    }).then(function () {
+      return Promise.all([P.held(offAll()), P.estimate()]).then(function (r) { off.held = r[0]; off.est = r[1]; });
+    }).then(function () { off.busy = ""; ctx.render(); }, function () { off.busy = ""; ctx.render(); });
+  }
+  function offDrop(ctx, id) {
+    var P = off.P, kept = P.kept().filter(function (k) { return k !== id; });
+    P.setKept(kept);
+    var keep = P.all(kept.map(function (k) { return off.files[k] || []; }));
+    P.drop(off.files[id] || [], keep).then(function () {
+      return Promise.all([P.held(offAll()), P.estimate()]);
+    }).then(function (r) { off.held = r[0]; off.est = r[1]; ctx.render(); });
+  }
+  function t2(ctx, k, v) { return ctx.t(k, v); }
+  function offCard(host, ctx) {
+    var t = ctx.t, el = ctx.el;
+    var c = ctx.card(t("tl.off"));
+    c.setAttribute("data-k", "tools-off");
+    c.appendChild(el("p", "hint", t("tl.off.hint")));
+    host.appendChild(c);
+    if (!off.P) {
+      c.appendChild(el("p", "hint", t(off.failed ? "tl.off.fail.load" : "tl.loading")));
+      if (!off.failed) offLoad(ctx);
+      return;
+    }
+    var P = off.P, every = offAll(), sAll = P.status(every, off.held);
+    c.appendChild(el("p", "hint", t("tl.off.used", { have: Math.round(sAll.haveBytes / 1e6), total: mb(sAll.bytes) }) +
+      (sAll.have ? " " + t(off.sticky ? "tl.off.sticky" : "tl.off.loose") : "")));
+    off.defs.forEach(function (p) {
+      var st = P.status(off.files[p.id], off.held), ctl = null;
+      var state = st.n && st.have === st.n ? t("tl.off.kept") : st.have ? t("tl.off.part", { p: Math.floor(100 * st.haveBytes / st.bytes) }) : t("tl.off.none");
+      if (!off.busy) {
+        if (st.have === st.n && st.n) ctl = ctx.button(t("tl.off.drop"), "tools-off-drop-" + p.id, function () { offDrop(ctx, p.id); });
+        else ctl = ctx.button(t("tl.off.get"), "tools-off-get-" + p.id, function () { offGet(ctx, [p.id]); });
+        if (!st.n) ctl.disabled = true;
+      }
+      var hint = state + " · " + t("tl.off.size", { mb: mb(st.bytes) }) + ". " + pick(p.what, ctx.LANG);
+      c.appendChild(ctx.row(pick(p.name, ctx.LANG) || p.id, ctl, { hint: hint }));
+    });
+    if (off.busy) {
+      var name = off.busy === "all" ? t("tl.off") : pick((off.defs.filter(function (p) { return p.id === off.busy; })[0] || {}).name, ctx.LANG);
+      var pr = el("progress");
+      pr.max = Math.max(1, off.total); pr.value = off.done; pr.setAttribute("data-k", "tools-off-progress");
+      pr.setAttribute("aria-label", t("tl.off.busy", { name: name, done: mb(off.done), total: mb(off.total) }));
+      var line = el("p", "hint", t("tl.off.busy", { name: name, done: mb(off.done), total: mb(off.total) }));
+      line.setAttribute("role", "status");
+      c.appendChild(line); c.appendChild(pr);
+      c.appendChild(ctx.actions(ctx.button(t("tl.off.cancel"), "tools-off-stop", function () { off.stop = true; })));
+    } else {
+      var rest = every.filter(function (f) { return !off.held.has(f.url); }).reduce(function (n, f) { return n + f.size; }, 0);
+      var allB = ctx.button(t("tl.off.all", { mb: mb(rest || sAll.bytes) }), "tools-off-all", function () { offGet(ctx, off.defs.map(function (p) { return p.id; })); });
+      if (!rest) allB.disabled = true;
+      c.appendChild(ctx.actions(allB, ctx.button(t("tl.off.check"), "tools-off-check", function () { off.check = !off.check; ctx.render(); })));
+    }
+    if (off.msg) {
+      var m = el("p", "hint", off.msg);
+      m.setAttribute("role", "alert");
+      c.appendChild(m);
+    }
+    if (off.check) {
+      var box = el("div", "tl-check");
+      box.setAttribute("data-k", "tools-off-result");
+      box.appendChild(el("p", null, t("tl.off.checkHead")));
+      var ctl2 = navigator.serviceWorker && navigator.serviceWorker.controller;
+      box.appendChild(el("p", "hint", t(ctl2 ? "tl.off.sw" : "tl.off.nosw")));
+      var ul = el("ul");
+      off.defs.forEach(function (p) {
+        var st = P.status(off.files[p.id], off.held), ok = st.n && st.have === st.n;
+        ul.appendChild(el("li", ok ? "tl-yes" : "tl-no", t(ok ? "tl.off.yes" : "tl.off.no", { name: pick(p.name, ctx.LANG) || p.id })));
+      });
+      box.appendChild(ul);
+      box.appendChild(el("p", "hint", t("tl.off.llm")));
+      if (ctx.act) box.appendChild(ctx.actions(ctx.button(t("tl.off.llmOpen"), "tools-off-llm", function () { ctx.act("openApp", "assistant"); })));
+      c.appendChild(box);
+    }
+  }
+
   function draw(host, ctx) {
     var t = ctx.t, el = ctx.el;
     var top = ctx.card(null);
@@ -258,10 +431,11 @@
     }
     var by = { web: [], hosted: [], local: [] };
     list.forEach(function (x) { if (by[x.tier]) by[x.tier].push(x); });
+    offCard(host, ctx);
     tier(host, ctx, "web", by.web, false);
     tier(host, ctx, "hosted", by.hosted, false);
     localCard(host, ctx, by.local);
   }
 
-  window.SettingsTools = { draw: draw, STRINGS: STR };
+  window.SettingsTools = { draw: draw, STRINGS: STR, _off: off };
 })();
