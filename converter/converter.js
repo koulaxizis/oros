@@ -20,7 +20,7 @@
 // by Vault Drive when on) or wherever the user saves them.
 // Notifications: none (exemption, Checklist B item 9): the work is
 // done while the app is open and every row shows its own status.
-// Deep link: __orosOpenAt("converter", { paths: [orOS disk paths] })
+// Deep link: __orosOpenAt("converter", { paths: [orOS disk paths], any: 1 (Files › Convert to another format…) })
 // (Files › Convert to orOS); { openFile: { token } } (a File held by
 // the shell); { files: [File] } when called on this window directly.
 // Sections:
@@ -999,6 +999,14 @@
         var p = parentWin(), f = p && typeof p.__orosTakeFile === "function" ? p.__orosTakeFile(tg.token) : null;
         if (f) addFiles([f], false);
       } catch (e) {}
+    }
+    // Files › Convert to another format…: start from a format that fits
+    // the first file, and put the choice in front of the person.
+    var A = anyFmt();
+    if (target.any && A && tg.paths.length) {
+      var want = A.plan(tg.paths[0], prefs.fmt) ? prefs.fmt : A.suggest(tg.paths[0]);
+      if (want && want !== prefs.fmt) { prefs.fmt = want; savePrefs(); retarget(); renderFmt(); }
+      setTimeout(function () { var s = $("fmt-sel"); if (s) s.focus(); }, 0);
     }
     if (tg.paths.length) addPaths(tg.paths);
   }

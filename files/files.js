@@ -515,6 +515,7 @@
       "menu.zip":      "Compress to ZIP",
       "menu.extract":  "Extract here",
       "menu.convert":  "Convert to orOS",
+      "menu.convertAny": "Convert to another format…",
       "menu.pdfTools": "Open in Scanner & PDF",
       "menu.pdfCheck": "Check PDF",
       "menu.pdfSmall": "Make PDF smaller…",
@@ -1122,6 +1123,7 @@
       "menu.zip":      "Συμπίεση σε ZIP",
       "menu.extract":  "Αποσυμπίεση εδώ",
       "menu.convert":  "Μετατροπή σε orOS",
+      "menu.convertAny": "Μετατροπή σε άλλη μορφή…",
       "menu.pdfTools": "Άνοιγμα στο Σαρωτής & PDF",
       "menu.pdfCheck": "Έλεγχος PDF",
       "menu.pdfSmall": "Μικρότερο PDF…",
@@ -1570,6 +1572,26 @@
     var paths = convertiblePaths();
     if (!paths.length) return;
     try { window.parent.__orosOpenAt("converter", { paths: paths }); } catch (e) {}
+  }
+  // "Convert to another format…" (CONV, self-contained OS study AUT-3): the selected files the
+  // Converter turns into another document, picture, sound or video
+  // format (converter/anyformat.js); the Converter opens with them and
+  // its format choice in front.
+  function anyConvertPaths() {
+    var A = window.OrosConvert && window.OrosConvert.anyformat, env = null;
+    try { env = window.parent && window.parent !== window ? window.parent.orosTodayEnv : null; } catch (e) {}
+    if (!A || !env || typeof env.apps !== "function" ||
+        !env.apps().some(function (a) { return a && a.id === "converter"; })) return [];
+    var dirs = {};
+    lastEntries.forEach(function (e) { if (e.dir) dirs[entryPath(e)] = true; });
+    return selectionPaths().filter(function (p) {
+      return !dirs[p] && !CORE.isTrashPath(p) && A.from.indexOf(A.extOf(baseName(p))) !== -1;
+    });
+  }
+  function convertAnySelection() {
+    var paths = anyConvertPaths();
+    if (!paths.length) return;
+    try { window.parent.__orosOpenAt("converter", { paths: paths, any: 1 }); } catch (e) {}
   }
   // ---------- Open in an app / send to an app (app interop wave 2) ----------
   // A file of the orOS disk opens in the app that reads its type
@@ -2559,7 +2581,7 @@
   // cloud-only rows as they are.
   var NEED_LOCAL = { "pv.title": true };
   ["openWith", "dupes", "download", "moveTo", "copyTo", "sendApp", "sendAlbum",
-   "toDocs", "toDropbox", "toComputer", "zip", "extract", "convert", "pdfTools",
+   "toDocs", "toDropbox", "toComputer", "zip", "extract", "convert", "convertAny", "pdfTools",
    "transfer", "clean", "copyContent"].forEach(function (k) { NEED_LOCAL["menu." + k] = true; });
   function withLocal(fn) {
     return function () {
@@ -7340,6 +7362,9 @@
     if (convertiblePaths().length) {
       ctxMenu.appendChild(mkItem(CONVERT_SVG, "menu.convert", convertSelection));
     }
+    if (anyConvertPaths().length) {
+      ctxMenu.appendChild(mkItem(CONVERT_SVG, "menu.convertAny", convertAnySelection));
+    }
     if (pdfToolPaths().length) {
       ctxMenu.appendChild(mkItem(PDFTOOLS_SVG, "menu.pdfTools", openPdfTools));
     }
@@ -10026,6 +10051,7 @@
     }));
     bar.appendChild(selBtn("sb-zip", ZIP_SVG, "menu.zip", function () { zipCreate(selectionPaths()); }));
     bar.appendChild(selBtn("sb-conv", CONVERT_SVG, "menu.convert", convertSelection));
+    bar.appendChild(selBtn("sb-conv-any", CONVERT_SVG, "menu.convertAny", convertAnySelection));
     bar.appendChild(selBtn("sb-pdf", PDFTOOLS_SVG, "menu.pdfTools", openPdfTools));
     bar.appendChild(selBtn("sb-xfer", TRANSFER_SVG, "menu.transfer", sendWithTransfer));
     bar.appendChild(selBtn("sb-move", MV_SVG, "menu.moveTo", function () { openPickerDialog("move"); }));
@@ -10062,6 +10088,8 @@
     show("sb-zip", !trash, n > 0);
     var conv = !trash && n > 0 && convertiblePaths().length > 0;
     show("sb-conv", conv, conv);
+    var convAny = !trash && n > 0 && anyConvertPaths().length > 0;
+    show("sb-conv-any", convAny, convAny);
     var pdft = !trash && n > 0 && pdfToolPaths().length > 0;
     show("sb-pdf", pdft, pdft);
     var xfer = !trash && n > 0 && transferPaths().length > 0;

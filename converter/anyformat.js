@@ -149,9 +149,19 @@
     }
     return null;
   }
+  // A first format to offer for a file (Files › Convert to another
+  // format…): the person can change it before converting.
+  function suggest(name) {
+    var ext = extOf(name), pick = function (a, b) { return same(ext, a) ? b : a; };
+    if (AV_VIDEO_IN.indexOf(ext) !== -1) return pick(".mp4", ".webm");
+    if (AV_SOUND_IN.indexOf(ext) !== -1) return pick(".mp3", ".wav");
+    if (PIC_READ.indexOf(ext) !== -1) return pick(".jpg", ".png");
+    if (READ[ext]) return pick(".docx", ".odt");
+    return "";
+  }
   function uniq(list) { return list.filter(function (x, i) { return list.indexOf(x) === i; }); }
 
-  var api = { READ: READ, WRITE: WRITE, PIC_READ: PIC_READ, PIC_WRITE: PIC_WRITE, plan: plan, fromFor: fromFor, extOf: extOf,
+  var api = { READ: READ, WRITE: WRITE, PIC_READ: PIC_READ, PIC_WRITE: PIC_WRITE, plan: plan, fromFor: fromFor, suggest: suggest, extOf: extOf,
     from: uniq(Object.keys(READ).concat(PIC_READ, AV_VIDEO_IN, AV_SOUND_IN)),
     to: uniq(Object.keys(WRITE).concat(Object.keys(PIC_WRITE), Object.keys(AV_WRITE))),
     docTo: Object.keys(WRITE), picTo: Object.keys(PIC_WRITE), avTo: Object.keys(AV_WRITE),
@@ -348,7 +358,7 @@
   root.OrosConvert = root.OrosConvert || {};
   root.OrosConvert.anyformat = {
     from: api.from, to: api.to, convert: convert, plan: plan,
-    docTo: api.docTo, picTo: api.picTo, avTo: api.avTo, fromFor: fromFor,
+    docTo: api.docTo, picTo: api.picTo, avTo: api.avTo, fromFor: fromFor, suggest: suggest,
     mimeFor: function (ext) { var w = WRITE[ext] || PIC_WRITE[ext] || AV_WRITE[ext]; return w ? w[1] : "application/octet-stream"; }
   };
 })(typeof window !== "undefined" ? window : this);

@@ -152,3 +152,24 @@ test("sound and video: Mediabunny and Studio's encoders come from orOS itself, n
   const C = require("../converter/core.js");
   for (const c of ["toolong", "codec", "nosound"]) assert.equal(C.errorCode(Object.assign(new Error(c), { code: c })), c);
 });
+
+// Files › Convert to another format… (ΑΥΤ-3 wave 4)
+test("Files offers Convert to another format…; the Converter starts from a format that fits", () => {
+  assert.equal(A.suggest("IMG.HEIC"), ".jpg");
+  assert.equal(A.suggest("a.jpg"), ".png");
+  assert.equal(A.suggest("clip.mov"), ".mp4");
+  assert.equal(A.suggest("clip.mp4"), ".webm");
+  assert.equal(A.suggest("song.mp3"), ".wav");
+  assert.equal(A.suggest("book.md"), ".docx");
+  assert.equal(A.suggest("book.docx"), ".odt");
+  assert.equal(A.suggest("x.exe"), "");
+  for (const n of ["IMG.HEIC", "clip.mov", "song.flac", "book.md", "book.docx"]) assert.ok(A.plan(n, A.suggest(n)), n);
+  const files = read("files/files.js"), html = read("files/index.html");
+  assert.ok(html.indexOf("../converter/anyformat.js") > 0 && html.indexOf("../converter/anyformat.js") < html.indexOf("files.js?"));
+  assert.match(files, /__orosOpenAt\("converter", \{ paths: paths, any: 1 \}\)/);
+  assert.match(files, /"menu\.convertAny"/);
+  let de = null;
+  new Function("orosPack", read("i18n/de/files.js"))((c, a, t) => { de = t; });
+  assert.ok(de["menu.convertAny"]);
+  assert.match(read("converter/converter.js"), /target\.any && A/);
+});

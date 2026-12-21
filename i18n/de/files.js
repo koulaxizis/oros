@@ -414,6 +414,7 @@ orosPack("de", "files", {
  "keptToast": "Dieser Ordner wird heruntergeladen und auf diesem Gerät behalten",
  "loading": "Wird geladen…",
  "menu.convert": "In orOS umwandeln",
+ "menu.convertAny": "In ein anderes Format umwandeln…",
  "menu.copyContent": "Inhalt kopieren",
  "menu.checksum": "Prüfsumme\u2026",
  "menu.copyName": "Namen kopieren",
